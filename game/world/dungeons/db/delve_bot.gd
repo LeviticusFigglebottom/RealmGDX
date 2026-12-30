@@ -604,7 +604,7 @@ func _hall_moves(bl: DbBossLive, by: float) -> bool:
 	var b := bl.best
 	var me := b.world_to_cell(hero.global_position)
 	for f: Dictionary in hall.falls:
-		if LordEvent._under(me, f.roof) and _reads("roof@%s" % String(f.id)):
+		if not bool(f.his) and t >= float(f.from) and LordEvent._under(me, f.roof) and _reads("roof@%s" % String(f.key)):
 			var mid := (Vector2(f.roof[0]) + Vector2(f.roof[1])) * 0.5
 			var out := Vector3.INF
 			for k: Vector3i in _room_cells.get(String(bl.card.room), []):

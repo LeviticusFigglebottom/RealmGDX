@@ -53,6 +53,10 @@ var base_windup := 0.6
 var body_hp := 0.0                    # the body's own health before it was made a boss
 var lines: Array[String] = []         # every line said (the HUD gets each by `said`; tests read them)
 var cues: Array = []                  # every cue [kind, sound, visual]
+var drawn := false                    # somebody looks at this level
+var marks: Dictionary = {}            # a hazard's number -> BossSigns: what is seen of it
+var _mark_n := 0
+var _grit: Array = []                 # of stones that have landed
 var hazards: Array = []               # live stones and fire: {kind, at (world), lands, until, hit}
 var event: LordEvent = null            # his hall has pieces with a state: arrival, charge, a phase by a deed, an end (LordEvent)
 var sealed := false
@@ -125,10 +129,11 @@ static func make(p_sd: ValleySiteDungeons, p_slot: int, prep: Dictionary, site: 
 		n.fight.feints = int(n.plan.get("tier", 1)) >= int((DbBossBook.rules().get("feint", {}) as Dictionary).get("tier_min", 2))
 		n._take_body()
 		n._resume(save.boss_phase(n.site_id) if save != null else 0)
+	n.drawn = not (prep.get("meshes", []) as Array).is_empty()
 	if n.level == int(c.level) and not LordPieces.of(n.plan).is_empty():
 		n.best = bestiary
 		n.finished = settled
-		n.event = LordEvent.make(n, not (prep.get("meshes", []) as Array).is_empty())
+		n.event = LordEvent.make(n, n.drawn)
 	return n
 
 
@@ -429,6 +434,7 @@ func _process(_dt: float) -> void:
 			_trophy_rec["taken"] = true      # the figure is drawn without it (LordShow)
 			_trophy_rec = {}
 	step()
+	mark_hazards()
 
 
 ## One look at the fight (each frame; tests call it after a combat tick).
@@ -628,6 +634,8 @@ func on_hit(hit: Dictionary) -> void:
 		_say(DbBossBook.line(card, "intro"))
 	if event != null:
 		event.struck()
+		if bool(hit.get("blocked", false)):
+			event.turned_blow()
 	var ai: MonsterAI = rec.ai
 	_phases(fight.on_hp(ai.hp / maxf(ai.max_hp, 1.0)) if not bool(hit.get("defeated", false)) else [], int(hit.get("slot", 0)))
 	if bool(hit.get("defeated", false)):
@@ -915,6 +923,43 @@ func _room_tick(rec: Dictionary, now: float) -> void:
 						_hurt(act, float(fr.get("hurt", 5.0)), "room/fire_hurt")
 			keep.append(h)
 	hazards = keep
+
+
+const GRIT_LIES := 12                 # so many spots of grit stay where stones came down
+
+## Every stone on its way and every burning spot is seen where it does its harm (until 30 December they were a line of words alone).
+func mark_hazards() -> void:
+	if not drawn or not is_inside_tree() or best == null or not is_instance_valid(best) or hazards.is_empty() and marks.is_empty():
+		return
+	var now := best.sim_time
+	var there := {}
+	for h: Dictionary in hazards:
+		if not h.has("mark"):
+			_mark_n += 1
+			h["mark"] = _mark_n
+			var at := h.at as Vector3
+			if String(h.kind) == "fire":
+				marks[_mark_n] = BossSigns.fire(self, at, float(((DbBossBook.rules().room as Dictionary).fire as Dictionary).radius_m), _mark_n)
+			else:
+				var rm: Dictionary = (built.rooms as Dictionary)[String(card.room)]
+				var pal := built.pal as VoxelPalette
+				marks[_mark_n] = BossSigns.stone(self, at, Vector2.ONE * 2.0 * float(((DbBossBook.rules().room as Dictionary).collapse as Dictionary).radius_m), \
+					maxf(2.0, (int((rm.hi as Vector3i).y) - int(rm.floor_y) - 4) * 0.0625), maxf(0.05, float(h.lands) - now), pal.color_of(int((pal.groups[&"drock"] as Array)[0])), _mark_n, true)
+		there[int(h.mark)] = float(h.lands)
+		if String(h.kind) == "fire" and now >= float(h.lands):
+			(marks[int(h.mark)] as BossSigns).burn()
+	for k: int in marks.keys():
+		if there.has(k):
+			continue
+		var m := marks[k] as BossSigns
+		marks.erase(k)
+		if m.kind == "stone" and not finished:
+			m.lies()
+			_grit.append(m)
+			if _grit.size() > GRIT_LIES:
+				(_grit.pop_front() as Node).queue_free()
+		else:
+			m.queue_free()
 
 
 func _stone(h: Dictionary, rec: Dictionary) -> void:

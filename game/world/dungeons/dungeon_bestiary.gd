@@ -29,6 +29,7 @@ signal stirring(id: String, world_pos: Vector3)
 
 const S := 1.0 / 16.0
 const LordFireT := preload("res://creatures/lord_fire.gd")
+const LordWounds := preload("res://creatures/lord_wounds.gd")
 const AI_HZ := 10.0
 const WAKE_M := 9.0                  # a player this close (or one who struck it) is noticed
 const LEASH_M := 22.0                # beyond this the occupant forgets and the AI idles
@@ -591,6 +592,9 @@ const LOOK_UP_S := 0.35
 const HURRY := 1.6               # a body that hunts him round a corner goes at a run ...
 const HURRY_M := 3.0             # ... until this near, by the way it takes
 
+const TO_AND_FRO := 16.0           # cells walked and the next place of the way no nearer: it does not get there as wide as it is
+static var planted_to_and_fro := false      # (test: sliding along the wall is walking, however long it goes on)
+
 ## One step along a way (`w` as _way_to makes it) at `mps`. False when it stands where the way ends, or cannot go on.
 func _along(rec: Dictionary, w: Dictionary, mps: float) -> bool:
 	var pts: PackedVector3Array = w.way
@@ -599,6 +603,32 @@ func _along(rec: Dictionary, w: Dictionary, mps: float) -> bool:
 	var at := me
 	if not pts.is_empty():
 		w.i = paths.ahead(at, pts, int(w.i), _wide(rec))
+	# A corner narrower than itself turns every step it takes aside, now to the left and now to the right: it walks and gets nowhere
+	# (a troll that owed his charge stood so for twenty seconds before the man). Then it squeezes by, as far as the next place.
+	var squeezes := false
+	if _wide(rec) > DungeonPaths.TIGHT and not pts.is_empty() and not planted_to_and_fro:
+		var off := Vector2(pts[int(w.i)].x - at.x, pts[int(w.i)].z - at.z).length()
+		if int(w.get("near_i", -1)) != int(w.i) or off < float(w.near_d) - 0.5:
+			if int(w.get("near_i", -1)) != int(w.i) and int(w.get("anew", 0)) < 4 or float(w.get("fro", 0.0)) <= TO_AND_FRO:
+				w["fro"] = 0.0
+			elif int(w.get("near_i", -1)) != int(w.i):
+				w["fro"] = TO_AND_FRO + 0.1
+			w["near_i"] = int(w.i)
+			w["near_d"] = off
+		else:
+			w["fro"] = float(w.fro) + left
+			if float(w.fro) > TO_AND_FRO * 2.0 and int(w.get("anew", 0)) < 8:
+				# squeezing did not do it either: the place he makes for is no longer one he can go straight to. He looks for the way
+				# again from where he has come to, and in the end for one a man would take
+				w["anew"] = int(w.get("anew", 0)) + 1
+				var again := paths.way(at, pts[-1], _wide(rec) if int(w.anew) < 4 else DungeonPaths.TIGHT)
+				if not again.is_empty():
+					w["way"] = again
+					w["i"] = 0
+					w["near_i"] = -1
+					w["fro"] = TO_AND_FRO + 0.1 if int(w.anew) >= 4 else 0.0
+					pts = again
+		squeezes = float(w.fro) > TO_AND_FRO
 	while left > 0.01 and not pts.is_empty():
 		if int(w.i) < pts.size() - 1 and at.distance_to(pts[int(w.i)]) < 1.5:
 			w.i = paths.ahead(at, pts, int(w.i) + 1, _wide(rec))
@@ -607,7 +637,7 @@ func _along(rec: Dictionary, w: Dictionary, mps: float) -> bool:
 		if to.length() < 0.5:
 			break
 		var step := to.normalized() * minf(minf(left, STRIDE_CELLS), to.length())
-		var next := _move_clamped(rec, at, at + step)
+		var next := _move_clamped(rec, at, at + step) if not squeezes else at
 		if next.distance_to(at) < 0.01 and _wide(rec) > DungeonPaths.TIGHT:
 			var own := _wide(rec)                # between two places with room for it there is a corner without: it squeezes by
 			rec["room_c"] = DungeonPaths.TIGHT
@@ -1341,6 +1371,15 @@ func blood_of(target_id: String) -> Dictionary:
 	return {}
 
 
+## A blade has opened occupant `target_id` at `at` (the hall's metres), going `dir`, its edge along `swing`: a lord shows it there (LordWounds).
+func cut_at(target_id: String, at: Vector3, dir: Vector3, swing: Vector3, share: float) -> void:
+	for rec: Dictionary in occupants:
+		if String(rec.id) == target_id and rec.has("lies_at") and rec.has("drawn_by"):
+			var crowd: CreatureCrowd = _crowds.get(rec.drawn_by)
+			if crowd != null:
+				LordWounds.cut(rec, crowd.model, crowd.global_transform * (rec.lies_at as Transform3D), at, dir, swing, share, sim_time)
+
+
 func _impact_of(rec: Dictionary) -> String:
 	return String(IMPACT_MATERIAL.get(rec.species, MonsterLook.impact(String(rec.get("figure", "")))))
 
@@ -1494,9 +1533,14 @@ func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir
 	var least := float(rec.get("hp_floor", 0.0))      # cloud DB: a lord's part of the fight does not end before its own move has been seen (LordEvent)
 	if least > 0.0 and source != "room":
 		raw = minf(raw, maxf(0.0, ai.hp - least) / maxf(ai.damage_multiplier(dtype), 0.05))
+	var hp_before := ai.hp
 	var dealt := ai.apply_damage_from_slot(slot, maxf(1.0, raw), dtype)
 	if least > 0.0 and source != "room" and ai.hp > 0.0:
 		ai.hp = maxf(ai.hp, least)
+	var turned := least > 0.0 and source != "room" and hp_before - ai.hp < 0.05      # it did nothing to him: it sparks and rings, and does not shake him
+	if turned:
+		dealt = 0.0
+		poise_dmg = 0.0
 	rec.awake = true
 	rec.hurt_by_slot = slot
 	rec.hurt_t = 0.0
@@ -1542,14 +1586,14 @@ func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir
 		"damage_type": dtype,
 		"hp": snappedf(ai.hp, 0.1),
 		"max_hp": ai.max_hp,
-		"blocked": false,
+		"blocked": turned,
 		"guard_broken": false,
 		"staggered": staggered,
 		"is_headshot": false,
 		"defeated": defeated,
 		"hit_stop_ms": hit_stop_ms,
 		"spark_pos": contact if contact is Vector3 else cell_to_world(rec.cell) + Vector3(0.0, h * 0.6, 0.0),
-		"impact_material": _impact_of(rec),
+		"impact_material": String(rec.get("turned_as", "metal")) if turned else _impact_of(rec),
 		"loot_drop": loot,
 		"source": source,
 		"hit_dir": dir,
@@ -2133,7 +2177,7 @@ func _blow(rec: Dictionary, target: RigActor, dmg: float, guard_break := false) 
 		dir = push.normalized() if dist > 0.01 else Vector3.FORWARD, push = push,
 		swing = &"thrust", heavy = false, family = &"fist", kind = &"swing", style = &"simple", stance = &"guard",
 		from_back = behind, damage = dmg, dtype = "pierce" if String(rec.species) == "giant_spider" else "cut",
-		knock = 0.9, guard_break = guard_break, poise = 12.0 * (EncounterTuning.counter_poise_mult() if counter > 1.0 else 1.0),
+		knock = float(rec.get("blow_knock", 0.9)), guard_break = guard_break, poise = 12.0 * (EncounterTuning.counter_poise_mult() if counter > 1.0 else 1.0),
 		riposte = false, clip_t = 0.0, counter = counter > 1.0, foe_id = String(rec.id),
 		attack_id = "%s_strike" % String(rec.species), attacker_name = String(rec.display_name),
 		victor_kind = DefeatRules.victor_of((rec.ai as MonsterAI).species_data),
@@ -3613,7 +3657,7 @@ func _sync_crowds(dt: float) -> void:
 			rec.drawn_at = pos
 			rec.drawn_yaw = float(rec.yaw)
 		var play: CreatureCrowd.Play = rec.play
-		play.blood = LordShow.blood_on(CreatureLibrary.spec_of(String(rec.figure)), float(rec.get("blood", 0.0)))
+		play.blood = LordShow.blood_on(CreatureLibrary.spec_of(String(rec.figure)), float(rec.get("blood", 0.0)), (rec.get("cuts", []) as Array).size())
 		var lurking := bool(rec.alive) and bool(rec.lurk)
 		# The rules move it a cell at a time; the body follows smoothly and its feet go by what it covered.
 		var was: Vector3 = rec.drawn_at
@@ -3674,7 +3718,8 @@ func _sync_crowds(dt: float) -> void:
 				clip = "rear"
 				phase = clampf((w - float(rec.hold_t)) / maxf(w - OccupantBody.STRIKE_S, 0.05), 0.0, 1.0)
 		elif float(rec.get("leap_t", -1.0)) >= 0.0:
-			clip = "fly"
+			clip = "leap" if crowd.has_clip("leap") else "fly"      # out from under the rock with its wings laid, and only over the edge open
+			phase = clampf(float(rec.leap_t) / RoostBeast.LEAP_S, 0.0, 1.0)
 		elif lurking:
 			clip = "lurk"
 		elif float(rec.attack_t) >= 0.0:
@@ -3714,7 +3759,7 @@ func _sync_crowds(dt: float) -> void:
 		var sgn := {&"right": -1.0, &"left": 1.0}.get(StringName(String(rec.get("side", ""))), 0.0) as float
 		var turn := 0.0
 		if sgn != 0.0 and clip == "rear":
-			turn = smoothstep(0.0, 0.5, phase)
+			turn = smoothstep(0.0, LordShow.turned_by(_cur_windup(rec) - OccupantBody.STRIKE_S), phase)
 		elif sgn != 0.0 and clip == "strike":
 			turn = 1.0 - phase / STRIKE_LANDS if phase < STRIKE_LANDS else -0.7 * (phase - STRIKE_LANDS) / (1.0 - STRIKE_LANDS)
 		rec["turned"] = turn if clip in ["rear", "strike"] else lerpf(float(rec.get("turned", 0.0)), 0.0, 1.0 - exp(-dt * 7.0))
@@ -3743,6 +3788,8 @@ func _sync_crowds(dt: float) -> void:
 			rec["stump"] = bool(off[2])
 		elif kit and int(rec.swing_n) % 2 == 0 and clip in ["rear", "strike"] and crowd.has_clip(clip + "2"):
 			clip += "2"
+		if bool(rec.alive) and float(rec.hold_t) > OccupantBody.STRIKE_S:
+			phase = LordShow.wound(clip, phase, _cur_windup(rec) - OccupantBody.STRIKE_S)
 		if not crowd.has_clip(clip):
 			clip = "stand"
 		# It glides back from the lunge rather than snapping home.
@@ -3766,6 +3813,8 @@ func _sync_crowds(dt: float) -> void:
 		var wears := int(rec.coat)
 		if lord:
 			rec["lies_at"] = Transform3D(basis, at)
+			rec["drawn_by"] = key
+			LordWounds.show_on(crowd, rec, sim_time)
 			rec.coat = LordShow.coat(shows, LordShow.face(shows, int(rec.coat), int(rec.get("face", 0))), bool(rec.get("taken", false)), bool(rec.get("alone", false)))
 			wears = maxi(0, (shows["coats"] as Dictionary).keys().find("stump")) if bool(rec.get("stump", false)) else int(rec.coat)
 			if shows.has("fire"):

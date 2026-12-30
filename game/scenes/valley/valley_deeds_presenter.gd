@@ -34,6 +34,7 @@ const RESIST_GRACE_S := 4.0              # after "Resist" the guard comes at you
 var player_slot := 0
 var valley: Node = null                  # LivingValley (session, hud, ai_director, world, player_actor)
 var _card: InteractionCardPresenter = null
+var planted_floored_arrest := false      # tests only: a guard asks for his fine lying down, as until 29 December
 var _card_kind := ""                     # granary | board | stall | arrest
 var _card_ctx: Dictionary = {}
 var _tick_acc := 0.0
@@ -97,6 +98,11 @@ func observers(by_fire := false, upright := false) -> Array:
 	if life != null:
 		out.append_array(life.towns_of(valley).observers(dl.ensure()))        # in a town of the country: its own people
 	out.append_array(People.observers_woken(dl.ensure(), _residents(), _barking(), WOKEN_M, 2))
+	var tf: TownFighters = valley.call(&"town_fighters") if valley != null and valley.has_method(&"town_fighters") else null
+	if tf != null:                           # who lies on the floor sees, but is not sent for (ValleyLaw._charge_seen)
+		for o: Dictionary in out:
+			if tf.is_floored(String(o.get("key", ""))):
+				o["lies"] = true
 	return ValleyStealth.mark_rows(valley, out, by_fire, upright)
 
 
@@ -1029,6 +1035,8 @@ func _cry_words(rec: Dictionary) -> String:
 	var st: Object = _deeds().store
 	var guard := String(rec.get("hue_and_cry", ""))
 	var gid := int(st.person_by_key(StringName(guard))) if guard != "" else 0
+	if gid != 0 and gid == int(rec.get("victim", 0)):
+		return ""                            # it was done to him: he needs no cry
 	if gid != 0:
 		return ScreenWords.w("valley.deeds_presenter.the_cry_reaches_of_the_watch", {"st": st.display_name(gid)})
 	return ScreenWords.w("valley.deeds_presenter.no_guard_was_near_enough_to")
@@ -1287,6 +1295,8 @@ func tick(dt: float) -> void:
 		return                      # he stands before the bench: the watch waits for what it says
 	if is_card_open() or pos == Vector3.INF or law_hold or _resist_grace > 0.0 or _in_a_fight():
 		return
+	if valley is LivingValley and not planted_floored_arrest and (valley as LivingValley).town_fighters().is_floored(String(g.guard_key)):
+		return                      # who lies on the ground arrests nobody
 	if agent != null and (agent.get(&"pos") as Vector3).distance_to(pos) <= GUARD_REACH_M:
 		if PlotLife.stopped(valley, String(g.guard_name)):      # cloud U plot: a banished man is put out of the town, not fined
 			return

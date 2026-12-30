@@ -82,9 +82,12 @@ def one(sid):
     import falls
     if not d.get("grand"):
         return mk.dump(falls.dress(d))
-    import tuck                                           # a great one: nothing that hangs on it goes into the floor, and how far it reaches
+    import lord_event_clips
+    import tuck                                       # a great one: nothing that hangs on it goes into the floor, and how far it reaches
     tuck.dress(d)
     d = tuck.clear_fall(falls.dress(d))
+    if "glide" in d["clips"]:
+        lord_event_clips.leap(d)
     if "strike2" in d["clips"]:
         d["reach"] = tuck.reaches(d)
         d["needs"] = tuck.needs(d)

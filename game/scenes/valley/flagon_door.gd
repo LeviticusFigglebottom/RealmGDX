@@ -115,6 +115,22 @@ func own_hall() -> bool:
 	return marked(host.get("session") if host != null else null) and String(entry().get("source", "")) == "world"
 
 
+## The room of the hall in the world, eaves to floor: what falls from the sky is not drawn in it. Empty where the hall is another scene.
+func hall_box() -> AABB:
+	return box_of(entry()) if own_hall() else AABB()
+
+
+static func box_of(e: Dictionary) -> AABB:
+	if not (e.has("room_center") and e.has("out_dir") and e.has("door")):
+		return AABB()
+	var od: Vector3 = (e["out_dir"] as Vector3).normalized()
+	var side := Vector3(od.z, 0.0, -od.x)
+	var half := (od.abs() * 4.5 + side.abs() * 5.95) + Vector3(0.0, 4.0, 0.0)
+	var mid: Vector3 = e["room_center"]
+	mid.y = (e["door"] as Vector3).y + 3.6
+	return AABB(mid - half, half * 2.0)
+
+
 static func marked(session: Variant) -> bool:
 	return session is ValleySession and (session as ValleySession).rooms_rev >= RoomsSwitch.FIRST_PASS and ThemeTown.offers("door:flagon")
 

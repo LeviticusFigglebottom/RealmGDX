@@ -155,3 +155,15 @@ the pillars the last one had broken. (3) **The troll followed the hero out of hi
 **Built otherwise than written:** the troll strikes at a pillar that is kept between them for 1.2 s (two who went round one went round it for ever). His wide swing can be parried. The dragon's bite can be parried, its tail goes all round. The dragon does not
 push him with its wings. The queen: quays of a metre instead of a ring and galleries (`LordPieces.quays`); no crew, no crates that float, no wake of the chain; her blind side changes nothing yet; the wheel turns at one press; the ledger on its shelf is what her trophy was before. The breath, the hot floor and the roof never take the last health, like every harm of a room. Not built: the stones that slow him in snow and rain, the smoke over the villages, the way out over the heap, the dust of his steps on the way there.
 **Halls:** a generated boss hall is 13 m across; the troll wants 24 x 18, the dragon 34 x 28 (its largest body is 13 m tall and stands in 13 m today).
+
+## What holds for every lord with a move he owes (30 December)
+
+- **He is never kept from it.** When he has had enough and his part's own move has not come by itself, he does it from where he stands. One
+  who must run for it and has no room (the troll) first sweeps, with a sign, and throws the hero back. Chest to chest, in a corner, behind a
+  pillar: at most 7 s, for all three (`test_db_lords_owe` OW1; without it 20 s).
+- **A blow that does nothing says so.** It counts as turned (`blocked` in the hit's result: spark and ring on stone or metal), shakes him
+  not at all, and the reason is said once (`hall/turns_blows`).
+- **First the roof, then the stun.** He breaks a pillar, the roof over it hangs for `warn_s` (shadow, grit, words, every time), he has his
+  arms up and is no opening; it comes down, and then he stands stunned for `stuck_s`. No other roof or thrown stone comes down within his
+  reach while that lasts. A part his deed ends begins after it.
+- **The queen by the edge of her quay** owes nothing more: she can be slain there as well as spared.
