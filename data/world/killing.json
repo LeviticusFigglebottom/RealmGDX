@@ -1,0 +1,11 @@
+{
+ "format": "realm-killing",
+ "schema_version": 1,
+ "doc": "Cloud U, a killing counts everywhere (docs/cloud/u/KILLING.md): what becomes of somebody of the country's hamlets, villages and towns who was killed. Read by game/world/killing/land_dead.gd (LandDead). Hours are 0 to 24, days are the Chronicle's.",
+ "found_h": 6,
+ "taken_h": 8,
+ "buried_h": 12,
+ "graves": 8,
+ "hurt_days": 3,
+ "heirs": {"doc": "days a post stays empty before somebody has it, by the size of the place; in the places of `kin_only` nobody comes who is not of the house: with no grown one of it without a trade the post stays empty for good; keeper_days: an inn whose other keeper lives has him in the house so many days after", "days": {"farmstead": [4, 7], "hamlet": [4, 7], "village": [3, 6], "town": [2, 4], "city": [2, 3], "metropolis": [1, 3], "capital": [1, 3]}, "kin_only": ["farmstead", "hamlet"], "kin_p": 0.7, "ages": [19, 38], "keeper_days": 1}
+}

@@ -101,7 +101,7 @@ func observers(by_fire := false, upright := false) -> Array:
 	var tf: TownFighters = valley.call(&"town_fighters") if valley != null and valley.has_method(&"town_fighters") else null
 	if tf != null:                           # who lies on the floor sees, but is not sent for (ValleyLaw._charge_seen)
 		for o: Dictionary in out:
-			if tf.is_floored(String(o.get("key", ""))):
+			if tf.is_floored(String(o.get("key", ""))) or valley is LivingValley and (valley as LivingValley).land_fighters().is_floored(String(o.get("key", ""))):
 				o["lies"] = true
 	return ValleyStealth.mark_rows(valley, out, by_fire, upright)
 
@@ -1114,6 +1114,7 @@ func _law_holds(dl: Object, pos: Vector3, dt: float) -> bool:
 func on_combat_hit(hit: Dictionary) -> void:
 	if String(hit.get("target_kind", "")) == ValleyCombatEncounters.TOWNSMAN and valley is LivingValley:
 		(valley as LivingValley).town_fighters().on_hit(hit)
+		(valley as LivingValley).land_fighters().on_hit(hit)
 		return
 	if not bool(hit.get("defeated", false)) or String(hit.get("target_kind", "")) != "bandit":
 		return
@@ -1300,7 +1301,7 @@ func tick(dt: float) -> void:
 		return                      # he stands before the bench: the watch waits for what it says
 	if is_card_open() or pos == Vector3.INF or law_hold or _resist_grace > 0.0 or _in_a_fight():
 		return
-	if valley is LivingValley and not planted_floored_arrest and (valley as LivingValley).town_fighters().is_floored(String(g.guard_key)):
+	if valley is LivingValley and not planted_floored_arrest and ((valley as LivingValley).town_fighters().is_floored(String(g.guard_key)) or (valley as LivingValley).land_fighters().is_floored(String(g.guard_key))):
 		return                      # who lies on the ground arrests nobody
 	if agent != null and (agent.get(&"pos") as Vector3).distance_to(pos) <= GUARD_REACH_M:
 		if PlotLife.stopped(valley, String(g.guard_name)):      # cloud U plot: a banished man is put out of the town, not fined

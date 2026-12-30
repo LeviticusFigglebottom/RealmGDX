@@ -3855,6 +3855,7 @@ func _cands_places(pos: Vector3, fwd: Vector3) -> Array:
 	out.append_array(ValleyNeeds.of(self).interact_candidates(pos))  # lane N needs: the well, the river, the hatch, the healer
 	out.append_array(ValleyHamlet.of(self).interact_candidates(pos))  # lane DG: the hearth of the player's place
 	out.append_array(town_fighters().dead.candidates(pos))           # who lies there: a hand up, or what is on the dead
+	out.append_array(land_fighters().dead.candidates(pos))
 	out.append_array(FlagonHall.of(self).interact_candidates(pos))   # the pot, the cask and the guest book in the Flagon's hall
 	# A region settlement's inn bed or stall (region on only; worldgen: the start settlement's inn shows its prompt).
 	if SettlementServices.design_of(self) != null:
@@ -4037,7 +4038,7 @@ func pick_words(t: Dictionary) -> String:
 		ValleyHamlet.KIND:  # lane DG
 			return ValleyHamlet.of(self).prompt()
 		TownDead.KIND:
-			return town_fighters().dead.prompt_for(t)
+			return _fighters_of(t).dead.prompt_for(t)
 		FlagonHall.KIND:
 			return FlagonHall.of(self).prompt_for(t)
 		"theme_site":
@@ -4141,7 +4142,7 @@ func use_interact_target(t: Dictionary) -> bool:
 		ValleyHamlet.KIND:  # lane DG
 			return ValleyHamlet.of(self).interact(t)
 		TownDead.KIND:
-			return town_fighters().dead.use(t)
+			return _fighters_of(t).dead.use(t)
 		FlagonHall.KIND:
 			return FlagonHall.of(self).interact(t)
 		"theme_site":
@@ -5286,6 +5287,7 @@ func fight_hitstop(_slot: int, seconds: float) -> void:
 
 
 var _town_fighters: TownFighters = null
+var _land_fighters: LandFighters = null
 
 
 ## Belorgard's people when somebody raises a hand to them.
@@ -5293,6 +5295,19 @@ func town_fighters() -> TownFighters:
 	if _town_fighters == null:
 		_town_fighters = TownFighters.new(self)
 	return _town_fighters
+
+
+## Whose one who lies there is (`t`, a row of TownDead.candidates).
+func _fighters_of(t: Dictionary) -> TownFighters:
+	var key := String(t["ref"]).get_slice(":", 1)
+	return land_fighters() if land_fighters().dead.fallen().has(key) or not land_fighters().row_of(key).is_empty() else town_fighters()
+
+
+## The same for the people of the country's hamlets, villages and towns (cloud U).
+func land_fighters() -> LandFighters:
+	if _land_fighters == null:
+		_land_fighters = LandFighters.new(self)
+	return _land_fighters
 
 
 ## Which encounter target a swing reaches (DungeonFight.pick_target). {} = the swing hits air.
@@ -6167,6 +6182,7 @@ func _tick_live_combat(dt: float) -> void:
 			last_enemy_attack_event = {}
 			var we := WeWeatherLife.on(self)
 			town_fighters().tick(dt)
+			land_fighters().tick(dt)
 			combat_encounters.set_player_targets([{
 				"eyes": (we.eyes() if we != null else 1.0) * ValleyStealth.share(self), "scent": we.scent() if we != null else 1.0,
 				"slot": local_slot, "actor": player_actor, "sprinting": player_actor.sprint,
