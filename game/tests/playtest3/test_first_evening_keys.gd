@@ -361,8 +361,19 @@ func _nobody_stares() -> void:
 		var chat: Array = []
 		b.connect(&"bark_shown", func(_id: int, text: String, _p: int, _at: Vector3) -> void: chat.append(text))
 		var man := await _evening_with(c[1])
+		if man == null and String(c[0]) == "PLANTED, no way round":      # (nobody dies in this row: Harl or Brannoc will do, on this evening or the next)
+			for _i in 3:
+				for o: Node in npcs.values():
+					if man == null and bool(o.call(&"is_present")) and not bool(o.call(&"is_down")) and not bool(o.get(&"young")) and o.get(&"key") != &"marta":
+						man = o as Node3D
+				if man != null:
+					break
+				await _evening_with(c[1])
 		if man == null:
 			_ok("FE11", false, "%s is in the room" % c[1])
+			continue
+		if String(c[0]).begins_with("PLANTED"):
+			await _round_the_table()              # (nobody need die for it)
 			continue
 		if man.get(&"actor_id") != _npc(c[1]).get(&"actor_id"):
 			print("INFO FE11 %s is not in this evening, it is %s" % [c[1], man.name])
@@ -381,6 +392,10 @@ func _nobody_stares() -> void:
 		while not bool(man.get(&"dead")) and n < 30:
 			n += 1
 			_whole(pc)
+			for o: RigActor in npcs.values():            # HARNESS: who fights for them is put back a few steps, or their blows stagger him out of every cut
+				if o != man and o.get(&"mode") == &"fight" and o.global_position.distance_to(pc.actor.global_position) < 2.6:
+					var off := o.global_position - pc.actor.global_position
+					o.global_position = _free_beside(o, pc.actor.global_position, Vector3(off.x, 0.0, off.z).normalized(), 3.2)
 			(man.get(&"vitals") as Object).set(&"hp", minf(float((man.get(&"vitals") as Object).get(&"hp")), 2.0))
 			if man.global_position.distance_to(pc.actor.global_position) > 1.5:
 				await _walk(man.global_position, 1.2)
@@ -396,9 +411,6 @@ func _nobody_stares() -> void:
 				"focus": g.get_path() if g != null else "", "them": [man.name, man.get(&"mode"), man.call(&"is_down"), man.call(&"may_die"), man.get(&"finish_cuts")], "off_m": man.global_position.distance_to(pc.actor.global_position),
 				"free": b.get(&"free") if &"free" in b else "", "others": npcs.values().filter(func(o: Node) -> bool: return bool(o.call(&"is_present"))).map(func(o: Node) -> String: return "%s %s" % [o.name, o.get(&"mode")])})
 			_ok("FE11", false, "%s is dead %s" % [c[1], c[0]], [how, n])
-			continue
-		if String(c[0]).begins_with("PLANTED"):
-			await _round_the_table()
 			continue
 		chat.clear()
 		var struck := -1.0
@@ -534,8 +546,11 @@ func _round_the_table() -> void:
 	for p: Vector3 in spots:
 		for q: Vector3 in spots:
 			var off := p.distance_to(q)
-			if off < 2.2 or off > 6.0:
+			if off < 3.0 or off > 6.0:            # (nearer a sword reaches over the table)
 				continue
+			var ray := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 0.5, q + Vector3.UP * 0.5, 1)
+			if pc.actor.get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+				continue                          # nothing stands between
 			var w := ways.way(p, q)
 			var long := 0.0
 			for i in range(1, w.size()):

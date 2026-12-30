@@ -130,6 +130,7 @@ func _one(where: String) -> void:
 			await _physics(1)
 			if not tf.runs.values().any(func(x: Dictionary) -> bool: return String(x["what"]) == "away"):
 				break
+		print("INFO they are: %s" % [res.agents.filter(func(x: ValleyResidents.Agent) -> bool: return tf._sat_there.has(x.eid)).map(func(x: ValleyResidents.Agent) -> String: return "%s phase %s, %.0f m, %.0f s ago" % [x.key, x.phase, x.pos.distance_to(a.pos), tf._t - float(tf._sat_there[x.eid])])])
 		print("INFO still running from him: %s" % [tf.runs.values().map(func(x: Dictionary) -> String: return "%s %s" % [(x["a"] as ValleyResidents.Agent).key, x["what"]])])
 	await _cuts(a, 5)
 	ok("KH1", down and not _lives(a.key) and _kills().size() == 1, "%s %s is dead by his blade" % [a.key, where], [down, _kills().size()])
