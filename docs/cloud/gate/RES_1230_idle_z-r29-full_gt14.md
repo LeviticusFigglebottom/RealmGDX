@@ -1,9 +1,9 @@
 # Result 1230_idle_z-r29-full_gt14 (part, 33 to come, 05:03 UTC, by GT14)
 - branch: claude/cloud-z-r29 @ 75c42e4cc; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
-- **14 pass, 3 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 1
+- **14 pass, 4 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 2
 
-**Taken by GT14, still to come:** test_backlog_pois_integrated, test_barrow_end, test_barrow_halls, test_barrow_keeps_him, test_barrow_mouth, test_barrow_no_standstill, test_barrow_ways_round, test_bestiary_integrated, test_biome_fauna, test_biome_looks, test_body_rules, test_border_walk, test_boss_encounters_integrated, test_botanical_orangeries_integrated, test_botany_herbalism_integrated, test_brawl_cost, test_bubble_npc_ai_integrated, test_buon_fresco_integrated, test_cadastral_domesday_integrated, test_calendar_and_console, test_camera_lock_mouse, test_camp_ground, test_campcraft_hearth_integrated, test_canal_locks_integrated, test_canopy_fade, test_caravans_integrated, test_caravanserai_integrated, test_cartography_integrated, test_cathedral_megaproject_integrated, test_cave_plants, test_ceramics_majolica_integrated, test_another_ground (again, alone), test_arm_clear (again, alone). What is not named is free.
-Running now: test_backlog_pois_integrated, test_barrow_end
+**Taken by GT14, still to come:** test_barrow_end, test_barrow_halls, test_barrow_keeps_him, test_barrow_mouth, test_barrow_no_standstill, test_barrow_ways_round, test_bestiary_integrated, test_biome_fauna, test_biome_looks, test_body_rules, test_border_walk, test_boss_encounters_integrated, test_botanical_orangeries_integrated, test_botany_herbalism_integrated, test_brawl_cost, test_bubble_npc_ai_integrated, test_buon_fresco_integrated, test_cadastral_domesday_integrated, test_calendar_and_console, test_camera_lock_mouse, test_camp_ground, test_campcraft_hearth_integrated, test_canal_locks_integrated, test_canopy_fade, test_caravans_integrated, test_caravanserai_integrated, test_cartography_integrated, test_cathedral_megaproject_integrated, test_cave_plants, test_ceramics_majolica_integrated, test_another_ground (again, alone), test_arm_clear (again, alone), test_backlog_pois_integrated (again, alone). What is not named is free.
+Running now: test_barrow_end, test_barrow_halls
 
 **Nobody asked for this.** With the queue empty GT14 runs, on the newest claude/cloud-z-r29, first the reds of its own rows of 1229_222413_lead-core (are they cured?), then what the profile `full` has beyond `core` (419 suites, the core list leaves them out), in portions by the alphabet. Any request goes before it; a portion not named here is free.
 - **`test_db_barrow_traps_e2e` TE2 is still red here, NOT cured by round two** (same row, same figures as on 6cde80064; green on the owner's build). Cause and evidence, for UI: RES_1229_222413_lead-core_gt14.
@@ -27,6 +27,7 @@ Running now: test_backlog_pois_integrated, test_barrow_end
 | test_astronomy_omens_integrated | 75c42e4c | pass | 0 | 62 | 3202 | 0 | 0 | 1 |
 | test_attribution | 75c42e4c | pass | 0 | 48 | 3152 | 0 | 0 | 1 |
 | test_band_view_asks | 75c42e4c | pass | 0 | 44 | 3289 | 0 | 0 | 1 |
+| test_backlog_pois_integrated | 75c42e4c | **red** | 1 | 128 | 3302 | 0 | 1 | 1 |
 
 test_db_barrow_traps_e2e  (75c42e4c):
 ```
@@ -44,4 +45,10 @@ test_arm_clear  (75c42e4c):
 ```
 FAILED arm_clear: soldier bastard_longsword heavy left: the right arm's line (upper_arm_r) is 1.05 voxels inside the torso at tick 77 (limit 1.0), its surface (lower_arm_r) 1.14 at tick 77 (limit 1.6)
 FAILED arm_clear: knight bastard_longsword heavy left: the right arm's line (upper_arm_r) is 1.05 voxels inside the torso at tick 77 (limit 1.0), its surface (lower_arm_r) 1.14 at tick 77 (limit 1.6)
+```
+
+test_backlog_pois_integrated  (75c42e4c):
+```
+[FAIL] P9 Static Hygiene: 0 raw keys, 0 singletons, 0 raw RNG, 0 var_to_bytes across 119 scripts — var_to_bytes:test_dg_bodies_steep.gd:49
+=== BACKLOG POIS GATE SUMMARY: 36 passed, 1 failed (82688 ms) -> FAIL ===
 ```
