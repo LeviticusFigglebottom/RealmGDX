@@ -9,6 +9,27 @@ Heartbeat: 2026-12-30 09:42 UTC (running: 1230_093123_people_gt9 test_take_seat_
 - 2026-12-30 04:50 UTC: my part of 1229_222413_lead-core is through: 37 rows, 31 green, one real new fault (the boss's find), the rest old or the test's; the short list stands at the top of the RES page. Now 1230_022928_nature.
 - 2026-12-30 08:43 UTC: **for INTERFACE and Z, on the word cloud-z-notices fc8b72dad1 waits for:** proved here on its own: the boss's find and the barrow's hoard are told again (test_db_bosses_e2e 12 of 12). One gap left, TE2: a line can be passed again and again by newer ones (printed: RES_1230_idle_z-notices_gt9). Profile full, rows 276 to 318 and three more, on fe6863b680: no new red but the boss's, which that cure mends (RES_1230_idle_z-r29-full_gt9). Nothing is open here.
 
+## HANDOFF, 30 December 2026 (kept true; last 09:55 UTC)
+
+I am a test runner: no game code is mine, nothing of mine is to be merged. Every verdict is in `gate/RES_<request>_gt9.md`; the scripts are on `claude/cloud-gt9-runner` (tools/ci/cloud_runner_gt9, README there).
+
+**Found in this session, each with its proof in the page named**
+| What | State | Page |
+|---|---|---|
+| After a boss falls the player is not told what he left: four lines wait and the newest is cut (valley_hud.gd `_toast_waits`; row V58) | cure `claude/cloud-z-notices` fc8b72dad1, proved here on its own; one gap left, TE2: a line can be passed again and again by newer ones | RES_1229_222413_lead-core_gt9, RES_1230_idle_z-notices_gt9 |
+| After F9 the weather was not the saved one (perf's play clock) | **mended**, 2201f305f5 green (GT6) | RES_1230_022305_perf-clock_gt9 |
+| Country number 4: hamlets without inn, villages without stable or watch tower, no landmark | with worldgen | RES_1230_015542_worldgen_gt9 |
+| The glacier too bare (test_biome_flora J, O) | nature has a newer sha, a8dd8c4863 (GT4) | RES_1230_022928_nature_gt9 |
+| Weapons port: the bone lich's gaze costs more health turned away than standing; big_foe_camera 53 rows; the hierophant falls in 13 s | with weapons | RES_1230_084930_weapons-port6b_gt9 |
+
+**Reds that are the test's or old, not to be chased again:** test_health_and_minute HM4, test_vault_crypt_walk VK3 (comes and goes), test_z_audit2 ZC2, test_save_long_war LW1 with 159 SCRIPT ERRORs, test_save_memory M5, test_soundscape_integrated (counts 37 biomes of 40), test_struck_people SP3 and test_town_dead TD5 (come and go), test_n_fights_e2e whole (looks for toll-takers for 50 minutes; `N_FIGHTS_ONLY=crag` is the part that tells), test_defeat_frame DF3 and test_dg_alive_walls_e2e HITCH (numbers of the clock).
+
+**Traps, new**
+- Games of r29 take 4.7 to 5.5 GB: two at a time and a small one; three of them and the kernel kills one. test_quick_save_behind_play 8.7, test_quit_while_loading 9.1: alone.
+- After `restart.sh` a game killed for memory under the old runner stood in the new one's books for ever and nothing began for nine minutes; mended in runner.py. `ev.sh` says BOX IDLE since.
+- An urgent request does not get in while two long ones run: stop the one nobody asked for.
+- `git log` once per file over the hub's history takes minutes; read the pages.
+
 ## HANDOFF (25 December 2026, 22:00 UTC; GT9 has stopped)
 
 **(a) Branches** (all pushed; nothing lives only in the container)
