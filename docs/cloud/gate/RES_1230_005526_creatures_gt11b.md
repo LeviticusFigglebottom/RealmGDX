@@ -1,6 +1,6 @@
-# Result 1230_005526_creatures_gt11b (part, 3 to come, 05:31 UTC, by GT11's second session)
+# Result 1230_005526_creatures_gt11b (part, 3 to come, 05:32 UTC, by GT11's second session)
 - branch: claude/prod-creatures-b11 @ 7a0e9e44eb; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **7 pass, 3 not**; SCRIPT ERROR lines, all runs: 2
+- first runs: **7 pass, 4 not**; SCRIPT ERROR lines, all runs: 2
 
 taken by GT11b, but for test_every_script_loads and test_lord_bodies, which GT13 runs on 22d835f6 (RES_1230_005526_creatures_gt13.md).
 
@@ -19,6 +19,7 @@ Still to come: test_db_boss_bodies, test_lord_roofs, test_wild_monsters
 | test_vault_fire | 7a0e9e44eb | pass | 50 | 5.0 | 0 | 0 | 2 |
 | test_wild_monsters~base6cde8006 | 6cde800646 | pass | 67 | 3.1 | 0 | 0 | 2 |
 | test_creature_voices | 7a0e9e44eb | pass | 88 | 4.4 | 0 | 0 | 1 |
+| test_lord_roofs | 7a0e9e44eb | RED | 235 | 5.1 | 0 | 0 | 1 |
 
 ### test_creatures, run 1: RED (exit 1)
 ```
@@ -63,6 +64,56 @@ PASS: WILD-19 planted: with either gone from the data it is missed  (12 of 12)
 PASS: WILD-24 on a hill beasts stand along it, two legs stand upright, and the dead lie along it  ([])
 PASS: WILD-08 no lair without a region
 SUMMARY: 26/26 PASS, 0 FAIL
+```
+
+### test_lord_roofs, run 1: RED (exit 1)
+```
+[FAIL] LR2 :: boss_cult_hierophant in catacomb tier 2: room to raise it in 91
+[FAIL] LR2 :: boss_obsidian_warden in spire tier 2: room to raise it in 62
+[FAIL] LR2 :: boss_cult_hierophant in spire tier 2: room to raise it in 35
+[FAIL] LR2 :: boss_cult_hierophant in spire tier 3: room to raise it in 83
+[FAIL] LR2 :: boss_obsidian_warden in spire tier 5: room to raise it in 52
+[FAIL] LR2 :: boss_cult_hierophant in spire tier 5: room to raise it in 12
+[FAIL] LR2 :: boss_bone_lich in vault_library tier 3: room to raise it in 67
+[FAIL] LR2 :: boss_obsidian_warden in vault_library tier 3: room to raise it in 67
+[FAIL] LR2 :: boss_bog_hag in cult_shrine tier 2: room to raise it in 18
+[FAIL] LR2 :: boss_bog_hag in cult_shrine tier 5: room to raise it in 85
+[FAIL] LR2 :: boss_bandit_captain in siege_tunnel tier 2: room to raise it in 93
+[FAIL] LR2 :: boss_bandit_captain in siege_tunnel tier 3: room to raise it in 92
+[FAIL] LR2 :: boss_bandit_captain in siege_tunnel tier 5: room to raise it in 89
+[FAIL] LR2 :: boss_pillar_troll in mine tier 2: room to raise it in 89
+[FAIL] LR2 :: boss_bandit_captain in mine tier 3: room to raise it in 94
+[FAIL] LR2 :: boss_pillar_troll in mine tier 3: room to raise it in 0
+[FAIL] LR2 :: boss_bandit_captain in mine tier 5: room to raise it in 91
+[FAIL] LR2 :: boss_goblin_warchief in mine tier 5: room to raise it in 93
+[FAIL] LR2 :: boss_pillar_troll in mine tier 5: room to raise it in 0
+[FAIL] LR3 :: boss_pillar_troll in mine tier 5: a plain blow in 93
+[FAIL] LR2 :: boss_goblin_warchief in warren tier 2: room to raise it in 93
+[FAIL] LR2 :: boss_rat_king in warren tier 2: room to raise it in 91
+[FAIL] LR2 :: boss_goblin_warchief in warren tier 3: room to raise it in 92
+[FAIL] LR2 :: boss_rat_king in warren tier 3: room to raise it in 90
+[FAIL] LR2 :: boss_goblin_warchief in warren tier 5: room to raise it in 90
+[FAIL] LR3 :: boss_goblin_warchief in warren tier 5: a plain blow in 93
+[FAIL] LR2 :: boss_rat_king in warren tier 5: room to raise it in 88
+[FAIL] LR2 :: boss_goblin_warchief in cave tier 2: room to raise it in 95
+[FAIL] LR2 :: boss_pillar_troll in cave tier 2: room to raise it in 7
+[FAIL] LR3 :: boss_pillar_troll in cave tier 2: a plain blow in 95
+[FAIL] LR2 :: boss_den_mother in cave tier 2: room to raise it in 40
+[FAIL] LR3 :: boss_den_mother in cave tier 2: a plain blow in 90
+[FAIL] LR2 :: boss_deep_serpent in cave tier 2: room to raise it in 44
+[FAIL] LR3 :: boss_deep_serpent in cave tier 2: a plain blow in 84
+[FAIL] LR2 :: boss_pillar_troll in cave tier 3: room to raise it in 54
+[FAIL] LR2 :: boss_den_mother in cave tier 3: room to raise it in 73
+[FAIL] LR2 :: boss_deep_serpent in cave tier 3: room to raise it in 76
+[FAIL] LR3 :: boss_deep_serpent in cave tier 3: a plain blow in 95
+[FAIL] LR2 :: boss_goblin_warchief in cave tier 5: room to raise it in 94
+[FAIL] LR2 :: boss_pillar_troll in cave tier 5: room to raise it in 0
+... 107 more such lines
+--- last lines
+  [PASS] LR0 :: 195 halls asked for their lords
+  [PASS] LR0 :: planted: without the choice he strikes through the roof in 43993 places
+  [PASS] LR0 :: planted: a roof at 3 m has no room for the troll's pillar, and he strikes low
+LORD ROOFS: 588 checks, 147 failed
 ```
 
 test_creatures BAKED: 36 of 168 baked creatures are older than their data on 7a0e9e44 (the FAIL line names them, the three new lords among them). tools/creatures/bake_creatures.gd run on this commit is what the row asks for.
