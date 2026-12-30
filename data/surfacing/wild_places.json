@@ -690,7 +690,14 @@
   "reef_lead": "a sounding lead",
   "warm_chalk": "a warm white stone",
   "worn_ship_token": "a very old hat button",
-  "wreckers_tinder": "a wrecker's tinderbox"
+  "wreckers_tinder": "a wrecker's tinderbox",
+  "bench_tokens": "thirty tokens on a string",
+  "drowned_spoon": "a spoon from below",
+  "fish_in_a_leaf": "a piece of fish in a leaf",
+  "helm_pin": "the pin of a steering oar",
+  "supper_bread": "half a loaf from the drowned village",
+  "village_door_key": "a key to a house in the water",
+  "wrapped_drumstick": "a wrapped drumstick"
  },
  "templates": {
   "shrine": {

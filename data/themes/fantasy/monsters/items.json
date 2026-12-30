@@ -863,7 +863,14 @@
   "reef_lead": {"name": "Sounding lead", "desc": "Seven pounds, with tallow in the hollow, and in the tallow a splinter of the rock they did not hit."},
   "warm_chalk": {"name": "Warm white stone", "desc": "Chalk, as round as an egg. It has never been cold yet, not even in snow."},
   "worn_ship_token": {"name": "Very old hat button", "desc": "It came off when he lifted his hat. The thread in it is dry, after ninety years."},
-  "wreckers_tinder": {"name": "Wrecker's tinderbox", "desc": "Good steel, dry moss, and a lid that shuts without a sound. Somebody has thought about it."}
+  "wreckers_tinder": {"name": "Wrecker's tinderbox", "desc": "Good steel, dry moss, and a lid that shuts without a sound. Somebody has thought about it."},
+  "bench_tokens": {"name": "Thirty tokens on a string", "desc": "One for each bench, bone, with a name in runes. Shaken, they make a sound like a ship that comes in."},
+  "drowned_spoon": {"name": "Spoon from below", "desc": "Horn, worn thin on the left side by people who eat with the right hand. It smells of leeks."},
+  "fish_in_a_leaf": {"name": "Piece of fish in a leaf", "desc": "Somebody's, who does not like fish. Another somebody has been over it for bones."},
+  "helm_pin": {"name": "Pin of a steering oar", "desc": "Whalebone, as long as a finger. It is always as warm as if somebody had just let go of it."},
+  "supper_bread": {"name": "Half a loaf from the drowned village", "desc": "Wrapped in a cloth with a double knot. It is still warm. It has been warm for two hundred years."},
+  "village_door_key": {"name": "Key to a house in the water", "desc": "Iron, long as a hand, and never rusty. The door it fits stands open."},
+  "wrapped_drumstick": {"name": "Wrapped drumstick", "desc": "The head is bound in reindeer skin. In the hand it is quite still. On a table it turns until it points north."}
  },
  "instance_grammar": {
   "victim_belongings": [

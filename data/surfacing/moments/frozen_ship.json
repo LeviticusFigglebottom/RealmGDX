@@ -1,0 +1,195 @@
+{
+ "doc": "The oars: by day the first oar is laid down and the drum found; within hours he beats at the helm. Two beats closer than quick_s foul the oars, further than slow_s and they sleep again, and one that differs from the one before by more than uneven_s breaks the stroke. At nine she goes, mps metres a second, where he looks. mid_*: a word on the way, where the tale has one; mid_b_wakes 1: that answer stops her; mid_a_rows 1: he takes the empty bench and she steers herself. Ends: went, home, sit.",
+ "live_m": 150.0,
+ "shows": [
+  "up",
+  "went",
+  "home",
+  "sit"
+ ],
+ "hours": [
+  17.5,
+  5.0
+ ],
+ "quick_s": 1.3,
+ "slow_s": 4.2,
+ "uneven_s": 0.9,
+ "mps": 3.6,
+ "mid_a_rows": 0,
+ "mid_b_wakes": 0,
+ "said": "People say that on still nights one hears a drum from the ice, quite slow, and that it always breaks off before it has got anywhere.",
+ "words": {
+  "oar": "Warm the first man's hand",
+  "drum": "Look under the steering oar",
+  "beat": "Sit down at the helm and beat the drum",
+  "beat_on": "Beat",
+  "stop": "Lift the drumstick, and let her stop",
+  "answer": "Give them your answer",
+  "oar_down": "You hold his hand in both of yours and breathe on it. It takes a good while. Then the fingers open, one after the other, and the oar comes down on its rest; and across from him, where nobody has touched anybody, the next hand opens by itself. They want something to row to.",
+  "oar_last": "You hold his hand in both of yours and breathe on it. Then the fingers open, one after the other, and the oar comes down on its rest. Across from him the next hand opens by itself. And you have a drum. After dusk, then, and slowly.",
+  "drum_up": "Under the steering oar, in a skin, lies a small drum, and a stick with a wrapped head. The skin of it is not even stiff. But the men have their hands frozen to the oars.",
+  "drum_last": "Under the steering oar, in a skin, lies a small drum, and a stick with a wrapped head. The skin of it is not even stiff. Somebody ought to beat it, after dusk; slowly, as one breathes when one has a long way to go.",
+  "by_day": "It is a small dry sound under all that sky. A crow looks up. The men look at their hands. Not by day, it seems.",
+  "one": "One. You have sat down where the steersman stood. The sound goes along under the ice, and does not come back at once. Now the next, slow and even.",
+  "three": "Three. You had counted a dozen men by daylight. There are thirty. They have moved up for one another. Under the keel something says a very long word.",
+  "six": "Six. Twenty oars go out together, and the rime comes off them in one white sheet. Beside her the ice has a black line in it which was not there.",
+  "goes": "Nine. She lifts. It goes through her from the stern to the head, like a horse that gets up. Then the bank moves, and it is a while before you see that it is you. She goes where you look.",
+  "foul": "Too quick. Two oars strike together, then six, then all of them, and somebody laughs, or it is wood. They lie still again. From the beginning, and slower.",
+  "uneven": "That one limped. Half of them have pulled to it, and half to the one that should have come. From the beginning, and each as long as the last.",
+  "asleep": "You have waited too long. They have sunk back over their oars, and look as though they had never done anything else. That was one again.",
+  "got_up": "You get up, and the drum rolls from your knees. Behind you thirty backs let go. They have waited for a hundred years, and can do an evening more.",
+  "stopped": "You lift the stick, and they lift their oars, dripping. She stands. You climb down over the side; and when you look round there is snow, and your own track in it, and far back the ship, in her bed, with her sail frozen.",
+  "tent_ahead": "A light, right ahead, and low. It is a tent, with living people in it, and it stands where you are going. Look past it!",
+  "tent": "Somebody screams, very much alive. The oars stop as one oar. You stand in the snow before a tent, and a woman with a spear stands there too and looks at you, and past you, at nothing at all. It will have to be begun again, and with better steering.",
+  "mid_title": "",
+  "mid_text": "",
+  "mid_a": "",
+  "mid_b": "",
+  "mid_a_a": "",
+  "mid_b_a": "",
+  "end_title": "Where the ice ends",
+  "end_text": "She lies still. Before her head the ice is at an end, and there is black water with stars in it, and a smell of salt, though the sea is a hundred miles off. Thirty men have turned round on their benches, which rowers never do. The one whose hand you warmed speaks for them. \"That's it,\" he says. \"That's the way home. Are you coming, helmsman?\"",
+  "went": "\"Go. I know my own way from here.\"",
+  "home": "\"You have rowed enough. I will bring you ashore.\"",
+  "sit": "\"No. It is too late for that. Sit down again.\""
+ },
+ "ends": [
+  {
+   "id": "went",
+   "title": "Home by the ice",
+   "win": {
+    "item": "helm_pin",
+    "count": 1,
+    "boon": "quiet_dead",
+    "boon_days": 7
+   },
+   "text": "He nods; he had thought so. You climb down on the ice, and somebody puts something into your hand, a pin of whalebone, from the steering oar, still warm from yours. Then the drum begins again, and it is not you who beats it. She goes down the black lane with her thirty oars, in time, and one hears them for much longer than one sees them. When you go back there is water all the way to where she lay, and in her bed there is nothing but the shape of her.",
+   "after": "She has gone. Her bed is in the ice still, the whole hull of it, and a lane of black water that will not freeze runs from there to nowhere. Seals have been seen in it.",
+   "heard": "The ship's gone! The frozen one! There's a crack in the ice as straight as a street, and nobody in her bed! My old man says that it was a thaw. In this? I said. A thaw that rows?"
+  },
+  {
+   "id": "home",
+   "title": "Thirty cairns",
+   "win": {
+    "item": "bench_tokens",
+    "count": 1,
+    "boon": "humble_heart",
+    "boon_days": 5
+   },
+   "text": "They talk it over, without a word, along the benches. Then they turn her. It goes slowly; they are tired now, and one lets them be. Where she lay they lay her, and get up, stiffly, each with a hand on the next man's shoulder, and go over the side on to the land, the first one with his arms a little out, as one walks after a very long voyage. In the morning the benches are empty. On the bank stand thirty small cairns in two rows. On the last of them lie the tokens of the benches, on a string, all thirty.",
+   "after": "The ship lies in her ice with empty benches. On the land before her stand thirty cairns in two rows, and somebody has set a cup on the first.",
+   "heard": "They've got them ashore! All thirty! My grandfather used to go and shout to them, every winter, that it was only forty paces to the bank. It never helped. Was it you who told them how?"
+  },
+  {
+   "id": "sit",
+   "title": "They have shipped their oars",
+   "win": {
+    "item": "wrapped_drumstick",
+    "count": 1,
+    "boon": "warm_bones",
+    "boon_days": 4
+   },
+   "text": "It is quiet for a long time. Then he says: \"Aye,\" and he does not say it bitterly. The oars come in, all together, with that sound. Ice closes behind her as she goes back, and it is just as if a door were being shut by somebody careful. Each has pulled his hood down over his face, and folded his hands. They looked at you before, every one of them; you had not noticed how much, until now. The stick has stayed in your hand.",
+   "after": "The rowers sit in the frozen ship with their hoods over their faces, and their oars are shipped. One can walk between them now without being looked at.",
+   "heard": "They've stopped looking, on the ship. I used to run past there as a girl, I'd feel it in my back. Now they've got their hoods down like men asleep in a wagon. Who told them they could?"
+  }
+ ],
+ "tales": [
+  {},
+  {
+   "mid_b_wakes": 1,
+   "said": "People say that one may go aboard and talk to them, and that they are glad of it, and that there is one thing one must not say.",
+   "words": {
+    "oar_down": "You hold his hand in both of yours and breathe on it. The fingers open. \"Cold tonight,\" he says, quite clearly, without looking up. \"We'll be late.\" Then he is as he was. Across from him the next hand opens by itself. They want something to row to. He seems to think that it is still the same night.",
+    "oar_last": "You hold his hand in both of yours and breathe on it. The fingers open. \"Cold tonight,\" he says, quite clearly, without looking up. \"We'll be late.\" Then he is as he was. He seems to think that it is still the same night. You have the drum. After dusk, then, and slowly.",
+    "three": "Three. You had counted a dozen men by daylight. There are thirty, and they are talking, low, as men do at work: about a roof, a girl, a pig. Under the keel something says a very long word.",
+    "mid_title": "The man on the first bench",
+    "mid_text": "He leans on his stroke and speaks over his shoulder. \"Helmsman,\" he says. \"You'll know. My feet have been cold for a while now, and then today they weren't. And Ketil doesn't answer when I talk to him.\" He pulls, and pulls. \"Is something the matter with us?\"",
+    "mid_a": "\"It has been a long pull. Keep your stroke.\"",
+    "mid_b": "\"You froze, all of you. It is a hundred years ago.\"",
+    "mid_a_a": "\"Aye,\" he says. \"That'll be it.\" He looks at Ketil for a moment, and moves his shoulder against him, as if to keep him warm.",
+    "mid_b_a": "The oars stop. Nobody says anything. One after another they look at their hands. Then there is wind, and you stand in the snow, and far back lies the ship, and thirty men sit in it, bent, as they were. They have not taken it in. Tomorrow, or in an hour, it will be the same night for them again.",
+    "end_text": "She lies still. Before her head the ice is at an end, and there is black water with stars in it. On the other side there are lights, a slope, a landing stage with somebody on it, waving a lantern to and fro. It cannot be; the sea is a hundred miles off. \"That's my wife,\" says the first man. \"I told her not to wait up.\" He laughs. \"Come in with us and get warm, helmsman?\"",
+    "went": "\"Another time. They are waiting for you.\"",
+    "home": "\"Look again. Look at your hands. Then I will bring you ashore.\"",
+    "sit": "\"The tide is wrong. Rest a little first.\""
+   },
+   "ends": {
+    "went": {
+     "title": "A little late",
+     "text": "\"Another time,\" he says, and shakes hands with you over the side. His is quite warm. You stand on the ice and watch them go in. It is not far. The one with the lantern has stopped waving, and stands there with both hands before her mouth. Then there is a good deal of noise, dogs too, and then the dark shuts over it, gently, and you have a pin of whalebone in your fist.",
+     "after": "She has gone. Her bed is there still, the whole hull of it, and a lane of black water that will not freeze. Sometimes there is a smell of wood smoke over it, and frying.",
+     "heard": "I was out by the ice last night. The ship's not there! And I heard them, over the water, a whole feast of people, and a woman scolding somebody for being late. Laughing and scolding. I sat down in the snow and howled."
+    },
+    "home": {
+     "title": "He looked at his hands",
+     "text": "He looks at his hands. He turns them over. It goes along the benches without a word, and nobody cries out. \"And they waited up,\" he says at last. That is all. They turn her, and row her back, better than before, for now they know what they are doing. In the morning thirty cairns stand on the land in two rows, and on the last lie the tokens of the benches. Two of them have been tied together. One says KETIL.",
+     "after": "The ship lies in her ice with empty benches. On the land before her stand thirty cairns, and two of them lean on one another.",
+     "heard": "Somebody told them. After a hundred years, somebody had the heart to tell them. There are thirty cairns out there now. We took bread out. My husband said, what for? I said, because they'll have found out that they're hungry."
+    },
+    "sit": {
+     "title": "The tide is wrong",
+     "text": "\"The tide,\" he says. \"I might have known.\" They ship their oars, not sorry, and stretch their backs. She goes in to the ice again like a boat to her mooring, and they pull down their hoods and settle against each other, grumbling, the way one does who may sleep for an hour. \"You'll wake us,\" he says. You say yes. The stick has stayed in your hand, and it is not heavy, and you will never be quite rid of it.",
+     "after": "The rowers sit with their hoods over their faces, leaning on one another. They are waiting for the tide. If one is quiet one can hear them snore.",
+     "heard": "I went past the ship, and do you know what? They're asleep! Not frozen. Asleep! I went the last bit on my toes."
+    }
+   }
+  },
+  {
+   "mid_a_rows": 1,
+   "said": "People say that nobody should sit down on the empty bench there, not even for a moment, not even to try. It is a very comfortable bench.",
+   "words": {
+    "oar_down": "You hold his hand in both of yours and breathe on it. The fingers open, and the oar comes down on its rest. The place beside him is empty, you see. The bench is worn there as well. It looks to be about your width. They want something to row to.",
+    "oar_last": "You hold his hand in both of yours and breathe on it. The fingers open, and the oar comes down on its rest. The place beside him is empty, you see. The bench is worn there as well. It looks to be about your width. And you have the drum. After dusk, then, and slowly.",
+    "three": "Three. You had counted a dozen men by daylight. There are twenty-nine, and one oar that goes by itself. Under the keel something says a very long word.",
+    "mid_title": "The empty bench",
+    "mid_text": "The man on the first bench moves over by a hand's breadth. Beside him an oar goes to and fro with nobody at it. \"She knows the way from here,\" he says. \"You could sit down a bit. It's your size.\" He is right about that. The wood has a hollow in it, as a step has, and you know without trying it how it would fit.",
+    "mid_a": "Sit down, and take the oar",
+    "mid_b": "\"I would sooner steer.\"",
+    "mid_a_a": "It fits. Your hands find two smooth places. You pull, and thirty pull; and there is no more cold, nor any wondering what comes next. You have seldom been so good at anything. She goes round the light by herself.",
+    "mid_b_a": "\"As you like,\" he says. He does not move back again. The oar goes on beside him, by itself, a little out of time.",
+    "end_text": "She lies still. Before her head the ice is at an end, and there is black water with stars in it, and a smell of salt. \"We were always one short,\" says the man on the first bench. \"It's why we never got her through.\" None of them looks at you; they are being fair about it. \"It's a good bench,\" he says to his oar. \"One wouldn't have to be anybody.\"",
+    "went": "\"You have got her through. You do not need a thirtieth now.\"",
+    "home": "\"Come ashore, all of you. There is room on land.\"",
+    "sit": "\"Then let us all sit still. Nobody is going anywhere.\""
+   },
+   "ends": {
+    "went": {
+     "title": "One short",
+     "text": "They look at the black water, and then at one another. \"She's right through,\" says one, slowly. \"With twenty-nine.\" It seems never to have crossed their minds. You are over the side already; you did not trust yourself. Behind you the drum begins. When they are nearly out of sight the oar with nobody at it is lifted, straight up, as one salutes, and dips again. The pin of the helm is in your hand. For some days you will sit down on nothing without looking at it twice.",
+     "after": "She has gone, with twenty-nine. Her bed is in the ice still, and a lane of black water that will not freeze. On its edge stands a bench, all by itself. Nobody sits on it.",
+     "heard": "The ship's gone and they've left a bench behind. On the ice. My boy wanted to sit on it and I caught him by the collar, I couldn't tell you why. It looked so exactly right for him."
+    },
+    "home": {
+     "title": "Room on land",
+     "text": "\"Room,\" says the man on the first bench, as if he were trying a word in a strange language. They bring her back. They get up. The last of them stops by the empty place, takes out his knife, and cuts it from the bench, the whole hollow, and drops it over the side. Then they walk up the bank. In the morning thirty cairns stand there, though they were twenty-nine; and the last is quite small, and there is nothing under it, you look. It has your boot print beside it. The tokens hang on it, on a string.",
+     "after": "The ship lies in her ice with empty benches. On the land stand thirty cairns. Under the thirtieth there is nobody, and it had better stay like that.",
+     "heard": "Thirty cairns, and my father always said there were twenty-nine aboard. I counted the names, too. The last stone's blank. You've gone quite white, do you want to sit down? ... No? All right. All right, stand, then."
+    },
+    "sit": {
+     "title": "Nobody is going anywhere",
+     "text": "It is said more roughly than you meant it. \"No,\" says the man. \"No, I suppose not.\" He moves over again, to where he sat before, and that closes the gap; one would not see now that there had been one. They pull their hoods down. You sit at the helm until it is light, and only then dare to stand up. The bench has room for two, not for three. You hold a drumstick. You had been about to beat time with it, very softly, on your knee.",
+     "after": "The rowers sit with their hoods over their faces, and have moved together. There is no empty place on any bench.",
+     "heard": "My cousin says there's no room left on the frozen ship. I said, what do you mean, room? He says that there was always one place free, and that he used to think about it, some nights. And now it's gone and he's sleeping again."
+    }
+   }
+  }
+ ],
+ "items": {
+  "helm_pin": {
+   "name": "the pin of a steering oar",
+   "desc": "Whalebone, as long as a finger. It is always as warm as if somebody had just let go of it.",
+   "value": 22
+  },
+  "bench_tokens": {
+   "name": "thirty tokens on a string",
+   "desc": "One for each bench, bone, with a name in runes. Shaken, they make a sound like a ship that comes in.",
+   "value": 24
+  },
+  "wrapped_drumstick": {
+   "name": "a wrapped drumstick",
+   "desc": "The head is bound in reindeer skin. In the hand it is quite still. On a table it turns until it points north.",
+   "value": 15
+  }
+ }
+}

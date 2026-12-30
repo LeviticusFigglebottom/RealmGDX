@@ -2544,7 +2544,14 @@
   "reef_lead": {"tags": ["luxury"], "value": 18.0, "uses": ["trophy"], "doc": "Seven pounds, with tallow in the hollow, and in the tallow a splinter of the rock they did not hit.", "stack": 20, "unique": true},
   "warm_chalk": {"tags": ["luxury"], "value": 18.0, "uses": ["trophy"], "doc": "Chalk, as round as an egg. It has never been cold yet, not even in snow.", "stack": 20, "unique": true},
   "worn_ship_token": {"tags": ["luxury"], "value": 14.0, "uses": ["trophy"], "doc": "It came off when he lifted his hat. The thread in it is dry, after ninety years.", "stack": 20, "unique": true},
-  "wreckers_tinder": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "Good steel, dry moss, and a lid that shuts without a sound. Somebody has thought about it.", "stack": 20, "unique": true}
+  "wreckers_tinder": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "Good steel, dry moss, and a lid that shuts without a sound. Somebody has thought about it.", "stack": 20, "unique": true},
+  "bench_tokens": {"tags": ["luxury"], "value": 24.0, "uses": ["trophy"], "doc": "One for each bench, bone, with a name in runes. Shaken, they make a sound like a ship that comes in.", "stack": 20, "unique": true},
+  "drowned_spoon": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "Horn, worn thin on the left side by people who eat with the right hand. It smells of leeks.", "stack": 20, "unique": true},
+  "fish_in_a_leaf": {"tags": ["luxury"], "value": 6.0, "uses": ["trophy"], "doc": "Somebody's, who does not like fish. Another somebody has been over it for bones.", "stack": 20, "unique": true},
+  "helm_pin": {"tags": ["luxury"], "value": 22.0, "uses": ["trophy"], "doc": "Whalebone, as long as a finger. It is always as warm as if somebody had just let go of it.", "stack": 20, "unique": true},
+  "supper_bread": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "Wrapped in a cloth with a double knot. It is still warm. It has been warm for two hundred years.", "stack": 20, "unique": true},
+  "village_door_key": {"tags": ["luxury"], "value": 18.0, "uses": ["trophy"], "doc": "Iron, long as a hand, and never rusty. The door it fits stands open.", "stack": 20, "unique": true},
+  "wrapped_drumstick": {"tags": ["luxury"], "value": 15.0, "uses": ["trophy"], "doc": "The head is bound in reindeer skin. In the hand it is quite still. On a table it turns until it points north.", "stack": 20, "unique": true}
  },
  "hoards": {
   "none": {
