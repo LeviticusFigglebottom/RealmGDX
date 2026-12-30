@@ -1,9 +1,11 @@
 # STATUS T (cloud lead T: green test list, settings obeyed, second theme, modding kit)
 
-## 30 December, 03:35 UTC (newest): new session started
-Order of 30 December taken. Base `claude/cloud-z-r29` 2d2800f270.
-- **`claude/cloud-t-r29`** holds the commit left out on 25 December (04a222f6c, one reason in `unlisted.json`), merged without a clash. Nothing has been run on it yet.
-- **Running:** (2) the second theme walked by keys, on `claude/cloud-t-r29`; (3) the example mod with a beast of its own, on `claude/cloud-t-mod30`. At most two games at once.
+## 30 December, 06:10 UTC (newest)
+Order of 30 December. Base `claude/cloud-z-r29` 2d2800f270. **Not READY yet**: the second theme's fourteen suites run now. No `chronicle/`, no DLL, no golden, no cache.
+- **(1) done:** 04a222f6c is in `claude/cloud-t-r29`.
+- **(2) the second theme, `claude/cloud-t-r29`:** walked by keys. A hunt, a fight, places to find and an answer to a blow did not exist for that theme; they do now, as its data. Two faults cured: **a turf house's doorway caught the player for good**; heirs of the dead had the first theme's names. New Journey no longer offers it realms, forecasts and rules it has not; the hour bell is silent there. The list of what still looks and sounds like the first theme, for the PC: `docs/cloud/t/REACH_THEME.md`, section 00.
+  Green by itself so far: `test_camp_e2e` 59, `test_camp_wrong_e2e` 13 to 15, `test_camp_no_trap` on the turf house only. `test_camp_wild_e2e` has been green in its parts, not yet as one run.
+- **(3) the example mod, `claude/cloud-t-mod30`:** a beast of its own in `heathland_kit`; met, saved, taken out and put back in one suite (61 checks, by its session's word). Being finished.
 
 ## 25 December, 18:52 UTC
 **READY for Z: `claude/cloud-t-country2` 04a222f6c279e5bcbcd6ca53d8d50c2107b692fb** (holds 9356d50f3; adds tests, tools and one line in `collision_stream.gd`: a room begun with no player in it kept floor without collision). What ran and what did not: INBOX_Z, 18:52 and 17:42. No `chronicle/`, no DLL, no golden, no cache.
