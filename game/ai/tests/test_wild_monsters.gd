@@ -218,6 +218,8 @@ func _drawn(b: WildBestiary, seconds: float, rows: Array) -> Array:
 func _moments(world: Object, md: MonsterData) -> void:
 	var hero := RigActor.new()
 	root.add_child(hero)
+	var mat := StandardMaterial3D.new()
+	hero.setup(RigParts.villager(), RigWorld.style(&"default"), mat, mat)      # a whole man: a blow that lands gives him a command
 	var bad: Array = []
 	var caught := 0
 	for id: String in ["hill_troll", "leshy", "ghoul", "dire_boar", "griffin", "restless_ghost"]:

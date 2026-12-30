@@ -460,7 +460,7 @@ func _his_ways() -> void:
 	_tick(bl, 4.0, func() -> bool: return bl.event.charging == "")
 	seen.append(LordEvent.clip_of(r))
 	for drawn: bool in [false, true]:
-		LordEvent.has_clip = (func(_s: String, c: String) -> bool: return c == "to_stone") if drawn else Callable()
+		LordEvent.has_clip = (func(_s: String, c: String) -> bool: return c == "to_stone") if drawn else (func(_s: String, _c: String) -> bool: return false)
 		bl = _begun(mid, mid + Vector3(60, 0, 0))
 		r = bl.boss_rec()
 		var t0 := bl.best.sim_time

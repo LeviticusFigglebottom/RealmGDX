@@ -669,6 +669,7 @@ const LordWounds := preload("res://creatures/lord_wounds.gd")
 func _wounds() -> void:
 	var lost: Array = []
 	var off: Array = []
+	var on_line := 0
 	var n := 0
 	for f: String in DirAccess.get_files_at(DataRoot.dir().path_join("creatures")):
 		var id := f.get_basename()
@@ -690,10 +691,11 @@ func _wounds() -> void:
 					lost.append("%s %s %d" % [id, clip, k])
 					continue
 				var there := body * (LordWounds.bone(model, int(hit.bone), c, 0.5) * (hit.at as Vector3))
-				if (there - at).cross(dir).length() > 0.02 and (there - at).length() > tall * 2.2:
+				on_line += int((there - at).cross(dir).length() < 0.02)
+				if (there - at).length() > tall * 2.2:
 					off.append("%s %s %d" % [id, clip, k])
 	_ok("WOUND", "a blow from any side finds its place on the body (%d blows)" % n, n > 300 and lost.is_empty(), "lost %s" % [lost.slice(0, 6)])
-	_ok("WOUND", "and that place is where the blade was, in the pose he had", off.is_empty(), "%s" % [off.slice(0, 6)])
+	_ok("WOUND", "and that place is where the blade was, in the pose he had", off.is_empty() and on_line >= n * 0.6, "%s, %d of %d on the line of the blow" % [off.slice(0, 6), on_line, n])
 	var troll := CreatureLibrary.get_model("boss_pillar_troll", [])
 	var names: Array = (CreatureLibrary.spec_of("boss_pillar_troll")["bones"] as Array).map(func(b: Variant) -> String: return String((b as Dictionary)["name"]) if b is Dictionary else String(b))
 	var rec := {play = CreatureCrowd.Play.new()}
