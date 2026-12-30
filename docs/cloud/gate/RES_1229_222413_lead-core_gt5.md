@@ -1,4 +1,4 @@
-# Result 1229_222413_lead-core_gt5 (partial, 02:19 UTC, by GT5; 94 of 115)
+# Result 1229_222413_lead-core_gt5 (partial, 02:19 UTC, by GT5; 94 of 116)
 - taken by GT5, 2026-12-29 22:52 UTC
 - Part 3, rows named by GT5 so far: 3 to 597 (every sixth). GT10 has 705 to 1089 from the end; rows 603 to 699 are still nobody's: GT10, if you are there first, take them from 699 downwards.
 - **RED, NEW, row 1023 test_n_water_rules, 4 of 50 rows (all SADDLE):** green on 86ae5988 and on fed5ee5c, red on 6cde8006 (and on 45b7a5c5, asked by motion-dry): **the TEST's fault, not the game's, proved:** 20 frames after vm.mount() he is still climbing on (7 frames more, here), and a blow then puts him back on the ground, as the new break_off wants. The same test with a wait until vm._getting_on(slot) is null is 50 of 50 on 6cde8006 (row PROBE in RES_1229_224505_motion-dry_gt5). Cure: that wait in place of the second _frames(20).
@@ -10,6 +10,7 @@
 - **RED, NEW, row 345 test_old_deeds_live, 16 of 17: the TEST's fault, proved; the save is right.** Green on 86ae5988, red three times on 6cde8006. The rows PROBE print it: the test moves the Chronicle on by 356 days without s.sync_all(), so at its first look the town still lives on day 3966 (Sibley Sallow keeps the granary) and only catches up to day 4322 during that look (Orabel, her sister, since day 4186). Before the save and after the load the town is the same to the letter: day 4322, Orabel. On 86ae5988 the lag is there too, only nobody took that post over in those days. Cure: s.sync_all() after the last run_to_tick, before `var before`.
 - **RED, NEW, row 387 test_key_as_told, 7 of 13:** KT2, KT2b, KT3, KT4, KT7, KT8, the same six as on 160fd36d. INTERFACE has the cause: in a new journey the bed at the Flagon is had at the bar, no longer at the door where the test asks. The test's, not the game's. Its mended form is on claude/prod-ui-r29-second 0a1e37fc and runs next here (RES_1230_012937_ui-told_gt5). No run on 86ae5988, by their word.
 - **RED, OLD, row 417 test_life_house_inside, HI0 (1 of 2):** three houses of the open country (one in each of three hamlets: hamlet_1_b24, hamlet_2_b12, hamlet_3_b9) have no inside with bed, chest and hearth; the suite ends there, so its other rows did not run. 86ae5988 has the same three houses in the same words.
+- **RED, NEW by reading, row 441 test_sk_acts_keys, 5 of 9, 11 SCRIPT ERRORs, all one:** the test's Yard (its stand-in for the scene) has no fight_archetype(slot), which DungeonFight.pick_target asks since the new rule for the downed (dungeon_fight.gd:94; its own list of what a host must answer names it, line 16). The living valley and the vault have it. So the test's, not the game's. 86ae5988 and the same test with that function (PROBE) run now.
 - branch: claude/cloud-z-r29 @ 6cde8006; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
@@ -109,7 +110,7 @@
 | test_sk_presence_keys | PASS | 39 | 3.1 | 0 | 0 |
 | test_sk_acts_keys | **red** (exit 1) | 84 | 3.1 | 11 | 0 |
 
-Still to come: test_sk_acts_keys_on_base_86ae5988, test_sk_river, test_sk_wits, test_life_home_country, test_w_ledger_law, test_we_poaching_e2e, test_w_dear_morning, test_life_dungeon_defeat, test_town_trade_rooms, test_voice_names, test_wild_evenings_journey, test_war_recall, test_war_preset_dark, test_siege_host, test_country_rumours, test_country_war, test_enlist_peace, test_sk_places, test_sk_magic_bodies_keys, test_sk_magic_first_staff, test_sk_points, test_sk_magic_marks
+Still to come: PROBE_sk_acts_keys_yard_has_fight_archetype, test_sk_acts_keys_on_base_86ae5988, test_sk_river, test_sk_wits, test_life_home_country, test_w_ledger_law, test_we_poaching_e2e, test_w_dear_morning, test_life_dungeon_defeat, test_town_trade_rooms, test_voice_names, test_wild_evenings_journey, test_war_recall, test_war_preset_dark, test_siege_host, test_country_rumours, test_country_war, test_enlist_peace, test_sk_places, test_sk_magic_bodies_keys, test_sk_magic_first_staff, test_sk_points, test_sk_magic_marks
 
 ### test_pack_dungeon_e2e: failing lines
 ```
