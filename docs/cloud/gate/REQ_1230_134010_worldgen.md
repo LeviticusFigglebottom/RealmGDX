@@ -1,0 +1,12 @@
+# Request 1230_134010_worldgen
+- lane: worldgen
+- branch: claude/prod-country-b11-mend
+- commit: 5877ce1b9c7dc5f9e61dcc885814f08fd9c794ce
+- What is to become claude/prod-country-b11: the round for its name. GT9 or GT4, who have the old numbers, first.
+- 1. test_place_room whole and test_place_ground: the one red place (hillfort, seed 13) must be gone and no kind may have become rare: say how many places of how many kinds were met (545 of 86 before).
+- 2. test_every_script_loads, test_old_fences (its fixture is in the tree now), test_no_lawn, test_post_rail, test_yard_animals, test_region_switch, test_quarter_edge_places.
+- 3. The save suites, for the join of 3fe0adcbc1: test_another_ground, test_known_land, test_kept_ground, test_kept_ground_newer, test_owned_places, test_every_place_stands, test_home_land, the rumours' model suite and the map knowledge's.
+- 4. test_journey_countries SEEDS=1,5,9,11,13; test_village_ground default and seed=2.
+- 5. Country sums, seeds 1 and 9, numbers 0 to 2, old side 7d0542febb: none may differ.
+- 6. tools/ci/data_tools_ci.sh whole, with scipy.
+- What stands open in 1230_131949 (point 2 there) need not run on that sha any more; 1230_132037 (the planner's time) goes on as it is.
