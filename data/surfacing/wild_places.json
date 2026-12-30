@@ -658,7 +658,15 @@
   "hangmans_bill": "a copy of the hangman's bill",
   "dogs_collar_ring": "a ring from an old dog's collar",
   "foal_bell": "a foal's bell",
-  "red_felt_strip": "a strip of red felt with a white mark"
+  "red_felt_strip": "a strip of red felt with a white mark",
+  "corn_scale_weight": "an eight pound weight",
+  "seed_cake": "half a seed cake",
+  "sluice_key": "the key of a sluice",
+  "smoked_knuckle": "a smoked knuckle of ham",
+  "bird_bud": "a wooden bird on a stalk",
+  "first_leaf": "the first leaf of a tree",
+  "ripe_horseshoe": "a horseshoe, picked ripe",
+  "rust_leaf": "an iron leaf"
  },
  "templates": {
   "shrine": {

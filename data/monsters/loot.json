@@ -2512,7 +2512,15 @@
   "hangmans_bill": {"tags": ["luxury"], "value": 10.0, "uses": ["trophy"], "doc": "To one rope, to one drum, to beer. You have it by heart anyhow.", "stack": 20, "unique": true},
   "dogs_collar_ring": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "Worn thin on one side by guests' fingers. He knew how to behave.", "stack": 20, "unique": true},
   "foal_bell": {"tags": ["luxury"], "value": 10.0, "uses": ["trophy"], "doc": "So that one hears it at night, and knows which side of the camp it is on.", "stack": 20, "unique": true},
-  "red_felt_strip": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "The same mark is on a cushion somewhere on the grass. It moves twice a year.", "stack": 20, "unique": true}
+  "red_felt_strip": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "The same mark is on a cushion somewhere on the grass. It moves twice a year.", "stack": 20, "unique": true},
+  "corn_scale_weight": {"tags": ["luxury"], "value": 10.0, "uses": ["trophy"], "doc": "From a corn scale. It weighs as much as somebody did on one certain morning, less the cloth.", "stack": 20, "unique": true},
+  "seed_cake": {"tags": ["luxury"], "value": 5.0, "uses": ["trophy"], "doc": "Baked for a funeral, eaten at a christening. It has a dent in it the shape of a miller.", "stack": 20, "unique": true},
+  "sluice_key": {"tags": ["luxury"], "value": 15.0, "uses": ["trophy"], "doc": "Iron, as long as a hand. Twenty years of two men's bad temper hung on it.", "stack": 20, "unique": true},
+  "smoked_knuckle": {"tags": ["luxury"], "value": 7.0, "uses": ["trophy"], "doc": "From one of the two pigs in the valley. There have been a great many of those two.", "stack": 20, "unique": true},
+  "bird_bud": {"tags": ["luxury"], "value": 11.0, "uses": ["trophy"], "doc": "One wing is short. At times, when nobody holds it, it has its eyes open.", "stack": 20, "unique": true},
+  "first_leaf": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "Green, and it stays so. You knew the tree when it was in a hurry.", "stack": 20, "unique": true},
+  "ripe_horseshoe": {"tags": ["luxury"], "value": 14.0, "uses": ["trophy"], "doc": "It has a stalk. The farrier has asked you to put it away.", "stack": 20, "unique": true},
+  "rust_leaf": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "It clicks when a horse goes by. It has never yet been wrong.", "stack": 20, "unique": true}
  },
  "hoards": {
   "none": {

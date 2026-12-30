@@ -831,7 +831,15 @@
   "hangmans_bill": {"name": "Copy of the hangman's bill", "desc": "To one rope, to one drum, to beer. You have it by heart anyhow."},
   "dogs_collar_ring": {"name": "Ring from an old dog's collar", "desc": "Worn thin on one side by guests' fingers. He knew how to behave."},
   "foal_bell": {"name": "Foal's bell", "desc": "So that one hears it at night, and knows which side of the camp it is on."},
-  "red_felt_strip": {"name": "Strip of red felt with a white mark", "desc": "The same mark is on a cushion somewhere on the grass. It moves twice a year."}
+  "red_felt_strip": {"name": "Strip of red felt with a white mark", "desc": "The same mark is on a cushion somewhere on the grass. It moves twice a year."},
+  "corn_scale_weight": {"name": "Eight pound weight", "desc": "From a corn scale. It weighs as much as somebody did on one certain morning, less the cloth."},
+  "seed_cake": {"name": "Half a seed cake", "desc": "Baked for a funeral, eaten at a christening. It has a dent in it the shape of a miller."},
+  "sluice_key": {"name": "Key of a sluice", "desc": "Iron, as long as a hand. Twenty years of two men's bad temper hung on it."},
+  "smoked_knuckle": {"name": "Smoked knuckle of ham", "desc": "From one of the two pigs in the valley. There have been a great many of those two."},
+  "bird_bud": {"name": "Wooden bird on a stalk", "desc": "One wing is short. At times, when nobody holds it, it has its eyes open."},
+  "first_leaf": {"name": "First leaf of a tree", "desc": "Green, and it stays so. You knew the tree when it was in a hurry."},
+  "ripe_horseshoe": {"name": "Horseshoe, picked ripe", "desc": "It has a stalk. The farrier has asked you to put it away."},
+  "rust_leaf": {"name": "Iron leaf", "desc": "It clicks when a horse goes by. It has never yet been wrong."}
  },
  "instance_grammar": {
   "victim_belongings": [
