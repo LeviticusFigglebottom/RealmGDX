@@ -27,7 +27,7 @@ static func _rows() -> Array[Dictionary]:
 	var week := {"tick": 14 * DAY, "takings": 131, "goods": 23, "wages": 12, "rent": 28, "tax": 7, "robbed": 0, "net": 61}
 	return [
 		{"id": "shop:valley:general_shop", "kind": "shop", "name": "The Painted Cart", "town": "Belorgard", "sid": "valley", "pos": Vector3(12, 0, -40), "till": 112, "week": week,
-			"hands": [{"name": "Frey", "wage": 12, "trait": "quick"}], "owed": 0, "lost_in_days": -1, "urgent": ""},
+			"hands": [{"name": "Frey", "wage": 12, "trait": "quick"}], "stock": [{"good": "grain", "n": 3}], "owed": 0, "lost_in_days": -1, "urgent": ""},
 		{"id": "stall:s7:own:tailor", "kind": "stall", "name": "Galormar's Chalk-Mark Stall", "town": "Galormar", "sid": "s7", "pos": Vector3(300, 0, 90), "till": 5, "week": {}, "hands": [],
 			"owed": 40, "lost_in_days": 3, "urgent": "The rent, 40 coppers, to the reeve at Galormar, in three days.", "cure_pos": Vector3(310, 0, 95)},
 		{"id": "house:12", "kind": "house", "name": "Oaklane Cottage", "town": "Belorgard", "sid": "valley", "pos": Vector3(-20, 0, 15), "till": -1, "week": {}, "hands": [], "owed": 0,
@@ -36,7 +36,7 @@ static func _rows() -> Array[Dictionary]:
 			"urgent": "The estate owes the exchequer 90 coppers: pay them at the deeds office in Belorgard within fourteen days."},
 		{"id": "wood:s7", "kind": "wood", "name": "The Pines", "town": "Galormar", "sid": "s7", "pos": Vector3(420, 0, 120), "till": 0, "week": {}, "hands": [], "owed": 0, "lost_in_days": -1, "urgent": ""},
 		{"id": "cart:3", "kind": "cart", "name": "A share in the carter's load", "town": "Galormar", "sid": "s7", "pos": null, "till": -1, "week": {}, "hands": [], "owed": 0, "lost_in_days": -1, "urgent": "",
-			"where_text": "The cart is on the road to Halarmar, and back in two days."},
+			"where_text": "The cart is on the road to Halarmar, and back in two days.", "goods_text": "4 timber"},
 	]
 
 
@@ -149,7 +149,9 @@ func _run() -> void:
 		scr.select_holding(String(r["id"]))
 		await _frames(1)
 		var said := _text(scr)
-		var wanted: Array[String] = [String(r["name"]), String(r["urgent"]), String(r.get("where_text", ""))]
+		var wanted: Array[String] = [String(r["name"]), String(r["urgent"]), String(r.get("where_text", "")), String(r.get("goods_text", ""))]
+		for g: Dictionary in r.get("stock", []):
+			wanted.append("%d %s" % [int(g["n"]), ValleySurfaces.display_name(StringName(String(g["good"]))).to_lower()])
 		if int(r["till"]) >= 0:
 			wanted.append("%d copper" % int(r["till"]))
 		for k: String in r["week"]:

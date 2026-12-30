@@ -7,7 +7,8 @@ extends RefCounted
 ##   row {id, kind (shop | stall | house | estate | wood | cart | hands), name, town, sid ("valley", "s<settlement>"), pos (Vector3 or null),
 ##        till (-1: it has none), week {tick, takings, goods, wages, rent, tax, robbed, net} ({} before the first settled one),
 ##        hands [{name, wage, trait}], owed, lost_in_days (-1: in no danger), urgent (the danger AND what stops it, one sentence),
-##        cure_pos (Vector3 or null: where that is done), and of a house hearth, lives_here [names], building_id}
+##        cure_pos (Vector3 or null: where that is done), and of a house hearth, lives_here [names], building_id},
+##        stock [{good, n}] (what he has brought to its storeroom), and of a cart where_text and goods_text (what he put on it)}
 
 const SOURCES: Array[String] = [
 	"res://world/townlife/parts/town_own_trade.gd",          # shops and stalls (W)
@@ -73,7 +74,7 @@ static func whole(r: Dictionary) -> Dictionary:
 		"week": (r.get("week", {}) as Dictionary).duplicate(), "hands": (r.get("hands", []) as Array).duplicate(true), "owed": int(r.get("owed", 0)),
 		"lost_in_days": int(r.get("lost_in_days", -1)), "urgent": String(r.get("urgent", "")), "cure_pos": cure if cure is Vector3 else null,
 		"hearth": bool(r.get("hearth", false)), "lives_here": (r.get("lives_here", []) as Array).duplicate(), "building_id": int(r.get("building_id", -1)),
-		"where_text": String(r.get("where_text", ""))}
+		"where_text": String(r.get("where_text", "")), "goods_text": String(r.get("goods_text", "")), "stock": (r.get("stock", []) as Array).duplicate(true)}
 
 
 static func of_deed(d: Dictionary) -> Dictionary:
