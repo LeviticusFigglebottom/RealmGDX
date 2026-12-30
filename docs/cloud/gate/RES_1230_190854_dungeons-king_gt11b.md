@@ -110,3 +110,70 @@ BOT_ROW {"armoured":true,"blows_blocked":10,"blows_parried":15,"blows_taken":93,
   [PASS] BR3 steady: 0 falls to a blow nobody told of
 SUMMARY: 4/6 PASS, 2 FAIL
 ```
+
+## The road, as asked
+
+**seed 14, steady: cleared, falls 1, before the lord True, lord slain True**
+- at_s 191, room L1R08, by ['Skeleton:8%'], lord False, up_hp 0.85, back_s 58
+- posts: ["rest", "rest"]
+- notes: []
+
+**seed 14, careful: gave_up, falls 5, before the lord True, lord slain False**
+- at_s 495, room L0R06, by ['Hrodgar the Ring-Giver:25%'], lord True, up_hp 0.85, back_s 28
+- at_s 558, room L0R06, by ['Hrodgar the Ring-Giver:17%'], lord True, up_hp 0.85, back_s 28
+- at_s 606, room L0R06, by ['Hrodgar the Ring-Giver:26%'], lord True, up_hp 0.85, back_s 28
+- at_s 659, room L0R06, by ['Hrodgar the Ring-Giver:21%'], lord True, up_hp 0.85, back_s 28
+- at_s 708, room L0R06, by ['Hrodgar the Ring-Giver:24%'], lord True, up_hp 0.85, back_s None
+- posts: ["rest", "rest", "rest", "rest", "rest", "rest"]
+- notes: []
+
+**seed 14, steady: cleared, falls 1, before the lord True, lord slain True**
+- at_s 191, room L1R08, by ['Skeleton:8%'], lord False, up_hp 0.85, back_s 58
+- posts: ["rest", "rest"]
+- notes: []
+
+**seed 14, careful: gave_up, falls 5, before the lord True, lord slain False**
+- at_s 495, room L0R06, by ['Hrodgar the Ring-Giver:25%'], lord True, up_hp 0.85, back_s 28
+- at_s 558, room L0R06, by ['Hrodgar the Ring-Giver:17%'], lord True, up_hp 0.85, back_s 28
+- at_s 606, room L0R06, by ['Hrodgar the Ring-Giver:26%'], lord True, up_hp 0.85, back_s 28
+- at_s 659, room L0R06, by ['Hrodgar the Ring-Giver:21%'], lord True, up_hp 0.85, back_s 28
+- at_s 708, room L0R06, by ['Hrodgar the Ring-Giver:24%'], lord True, up_hp 0.85, back_s None
+- posts: ["rest", "rest", "rest", "rest", "rest", "rest"]
+- notes: []
+
+**seed 18, steady: gave_up, falls 5, before the lord True, lord slain False**
+- at_s 385, room L0R06, by ['Osric the Ring-Giver:72%'], lord True, up_hp 0.85, back_s 28
+- at_s 465, room L0R06, by ['Osric the Ring-Giver:21%'], lord True, up_hp 0.85, back_s 28
+- at_s 517, room L0R06, by ['Osric the Ring-Giver:15%'], lord True, up_hp 0.85, back_s 28
+- at_s 559, room L0R06, by ['Osric the Ring-Giver:23%'], lord True, up_hp 0.85, back_s 28
+- at_s 619, room L0R06, by ['Osric the Ring-Giver:9%'], lord True, up_hp 0.85, back_s None
+- posts: ["rest", "rest", "rest", "rest", "rest"]
+- notes: ["brought flanged_mace for the dwellers' weakness", "refused: L0 key:lock0 (the_mechanism_holds_it) from L0R02", "refused: L0 key:lock1 (the_mechanism_holds_it) from L0R05"]
+
+**seed 18, careful: gave_up, falls 5, before the lord True, lord slain False**
+- at_s 531, room L0R06, by ['Osric the Ring-Giver:29%'], lord True, up_hp 0.85, back_s 28
+- at_s 582, room L0R06, by ['Osric the Ring-Giver:23%'], lord True, up_hp 0.85, back_s 28
+- at_s 648, room L0R06, by ['Osric the Ring-Giver:17%'], lord True, up_hp 0.85, back_s 28
+- at_s 690, room L0R06, by ['Osric the Ring-Giver:26%'], lord True, up_hp 0.85, back_s 28
+- at_s 740, room L0R06, by ['Osric the Ring-Giver:19%'], lord True, up_hp 0.85, back_s None
+- posts: ["rest", "rest", "rest", "rest", "rest", "rest", "rest", "rest"]
+- notes: ["refused: L0 key:lock0 (the_mechanism_holds_it) from L0R02"]
+
+**seed 18, steady: gave_up, falls 5, before the lord True, lord slain False**
+- at_s 385, room L0R06, by ['Osric the Ring-Giver:72%'], lord True, up_hp 0.85, back_s 28
+- at_s 465, room L0R06, by ['Osric the Ring-Giver:21%'], lord True, up_hp 0.85, back_s 28
+- at_s 517, room L0R06, by ['Osric the Ring-Giver:15%'], lord True, up_hp 0.85, back_s 28
+- at_s 559, room L0R06, by ['Osric the Ring-Giver:23%'], lord True, up_hp 0.85, back_s 28
+- at_s 619, room L0R06, by ['Osric the Ring-Giver:9%'], lord True, up_hp 0.85, back_s None
+- posts: ["rest", "rest", "rest", "rest", "rest"]
+- notes: ["brought flanged_mace for the dwellers' weakness", "refused: L0 key:lock0 (the_mechanism_holds_it) from L0R02", "refused: L0 key:lock1 (the_mechanism_holds_it) from L0R05"]
+
+**seed 18, careful: gave_up, falls 5, before the lord True, lord slain False**
+- at_s 531, room L0R06, by ['Osric the Ring-Giver:29%'], lord True, up_hp 0.85, back_s 28
+- at_s 582, room L0R06, by ['Osric the Ring-Giver:23%'], lord True, up_hp 0.85, back_s 28
+- at_s 648, room L0R06, by ['Osric the Ring-Giver:17%'], lord True, up_hp 0.85, back_s 28
+- at_s 690, room L0R06, by ['Osric the Ring-Giver:26%'], lord True, up_hp 0.85, back_s 28
+- at_s 740, room L0R06, by ['Osric the Ring-Giver:19%'], lord True, up_hp 0.85, back_s None
+- posts: ["rest", "rest", "rest", "rest", "rest", "rest", "rest", "rest"]
+- notes: ["refused: L0 key:lock0 (the_mechanism_holds_it) from L0R02"]
+
