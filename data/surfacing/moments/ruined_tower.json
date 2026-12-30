@@ -1,0 +1,78 @@
+{
+ "doc": "The ruined tower: beyond the head of the stair steps steps go on in the air, apart_m from one another and rise_m higher each. Within hours the birds are home; when he has stood still for still_s one of them settles where the next is, and there it bears. Who treads elsewhere has fallen after fall_m, and is back at the start; farther off than gone_m he has given it up. At the end somebody (the tale's who; sits 1: sunk by sits_m behind the edge) and two answers: one (the whole stair stays), other (only the last step stays).",
+ "hours": [16.5, 22.5], "steps": 11, "apart_m": 0.78, "rise_m": 0.125, "still_s": 1.3, "fall_m": 0.9, "gone_m": 16.0, "sits_m": 0.55, "bird": "crow",
+ "cues": {"caw": "crow_caw_1", "wing": "wing_flutter_1", "claws": "wing_flap_1", "stone": "stone_drop_1"},
+ "said": "People say that the tower had one more floor once, and that nobody has yet told the crows that it is gone.",
+ "words": {
+  "wait": "Stand on the last step, and keep still", "up": "Up here somebody is sitting",
+  "by_day": "Here the stair ends. Beyond it small white marks hang in the air, one above the other, as pigeons and such leave them on a sill. There is no sill. The birds are out in the fields until the evening.",
+  "begins": "The crows come home. They do not settle on the wall. They look for something out there, where there is nothing, and the first sets its feet down on it and folds its wings. And at the far end of the nothing somebody sits, with their back to you. Keep still, and see where the crow goes.",
+  "begins_again": "They are home already, and circle, and look at you sideways. As far as you got, it is still there. Keep still.",
+  "bears": "You put your foot down on nothing, and it is stone, and a little worn in the middle. The crow has gone up. Keep still, and it will come again.",
+  "half_way": "Behind you is the tower. Under you is a good deal of evening. It would be as well not to be in a hurry now.",
+  "caught": "Nobody had sat there. For a moment there is a great number of wings, and a smell of hen house, and then you are standing on the last proper step again, with feathers in your collar.",
+  "top_title": "Room for two",
+  "top_text": "At the very end a girl of nine sits on the last step and lets her feet hang down over the whole country. She does not turn round. She moves over a little. \"They say that there's no stair here any more,\" she says, and breaks a crust for the crow. \"I said, well, then you mustn't look down.\" Far below you is a thin smoke in the dusk. \"That's our kitchen,\" she says. \"My mother's the cook. I'm to stay up here until I'm called.\" It is a field. There are beets in it.",
+  "one": "Sit down beside her", "other": "Call her in to supper"
+ },
+ "ends": [
+  {"id": "one", "title": "What the last step is for",
+   "text": "You sit down. After a while your stomach has come up the stair as well. She gives you half of the crust and does not say whether it is meant for you or for the crows. First the rivers go dark, and then the woods, and last of all there is only sky, and the two of you on the edge of it. \"It's for this,\" she says. \"The others are only for getting here.\" When it is quite night there is nobody beside you. The stone is warm there.",
+   "win": {"item": "sky_crust", "count": 1, "boon": "far_sight", "boon_days": 6, "reveal": 1},
+   "after": "Where the stair of the ruined tower ends it goes on, eleven steps, out into the air. In the evening crows sit on it in a row, and move up if somebody comes.",
+   "heard": "There was somebody sitting in the *sky*! Over the old tower, with their legs dangling. I ran and told my husband. He didn't even look up. \"One or two?\" he says."},
+  {"id": "other", "title": "Supper",
+   "text": "You do not know her name. So you put your hands to your mouth and call what is called everywhere, that it is getting cold, and that you will not say it twice. She is on her feet at once. \"Coming!\" she shouts, past your ear. She goes down before you two steps at a time, with one hand on a wall that is not there. On the last proper one she turns round. \"You had better come too,\" she says. \"There's always too much.\" Then one hears her running, a long way down, and a door, and behind it a great many people at table, and then the door is shut.",
+   "win": {"item": "sky_crust", "count": 1, "boon": "guest_right", "boon_days": 6},
+   "after": "Above the ruined tower one single step hangs in the air, and in the evening crows sit on it. The rest has gone in to supper.",
+   "heard": "We've the beet field under the tower. Last night it smelled of onions out there, frying. My wife stood in the beets with her apron on. She said that somebody had called, and that she'd only gone to see whether it was for her."}
+ ],
+ "tales": [
+  {"sits": 1, "who": {"role": "commoner", "sex": "f", "age_band": "child"}},
+  {"who": {"role": "healer", "sex": "m", "age_band": "old"},
+   "said": "People say that there was a stargazer in the tower who had it built one step higher every year, on account of a star that he could very nearly see. They say that he died of a step.",
+   "words": {
+    "begins": "The crows come home. They do not settle on the wall. They look for something out there, where there is nothing, and the first sets its feet down on it and folds its wings. And at the far end of the nothing somebody is standing on the tips of his toes. Keep still, and see where the crow goes.",
+    "up": "Up here somebody is standing on tiptoe",
+    "top_title": "One step short",
+    "top_text": "At the very end an old man stands on tiptoe with a brass tube at his eye. \"Don't talk,\" he says. \"It comes up behind that hill every night, as far as the edge, and goes along behind it, and goes down again. I had eleven steps built on for it. I had reckoned it out. I was wrong by one.\" He takes the tube from his eye. Then he looks at you, slowly, from your boots to your hat, as one looks at a ladder that somebody has left standing about.",
+    "one": "Take him on your shoulders", "other": "Climb on his shoulders, and tell him what you see"},
+   "ends": {
+    "one": {"title": "The twelfth step",
+     "text": "He weighs nothing. He is all coat. You hold him by the ankles, and he holds on to your ear. It is quiet for so long that you ask. \"Yes,\" he says. \"There it is.\" And after a time, \"It is quite small.\" You say that you are sorry. \"No, no,\" he says. \"There is another one with it. A still smaller one. And I always thought that it was by itself.\" Something drips on your hair, and it is not raining. When your shoulders begin to ache there is nobody on them, and you are holding a brass tube.",
+     "win": {"item": "star_tube", "count": 1, "boon": "far_sight", "boon_days": 6, "reveal": 1},
+     "after": "Where the stair of the ruined tower ends it goes on, eleven steps, out into the air. On the last of them are the prints of your boots, and they are rather deep, as if you had been carrying something.",
+     "heard": "There's a star over our hill that we never had. The shepherd says that it was always there, one only had to stand a bit higher. And there's another by it, like a grain of salt. We've called the big one the Old Man, and the little one after you."},
+    "other": {"title": "Not by itself",
+     "text": "He is remarkably strong. \"What do you see?\" he says, from below. \"Exactly, please.\" You say that it is reddish, and trembles, and that there is another one close beside it. He says nothing. \"Much smaller,\" you say. \"They go round each other, I think.\" You feel it through your boots, how he has begun to shake. \"Write that down,\" he says. \"Write that it is not by itself.\" You write it on the only thing there is, and that is your cuff. When you have finished you are standing on a step. It is the twelfth.",
+     "win": {"item": "star_cuff", "count": 1, "boon": "true_answer", "boon_days": 6},
+     "after": "Above the ruined tower one single step hangs in the air, a little higher than the others were. In the evening crows sit on it and look at the hill.",
+     "heard": "You're the one with the cuff! It's got as far as our schoolmaster. He had them all write it out, that it is not by itself. My girl asked, who? And he had to go outside for a moment."}}},
+  {"who": {"role": "merchant", "sex": "m", "age_band": "elder"},
+   "said": "People say that the last lord of the tower was afraid, and knocked the stair off behind him, step by step, as he went up. They say that he had thought of everything, except of how it was to go on.",
+   "words": {
+    "begins": "The crows come home. They do not settle on the wall. They look for something out there, where there is nothing, and the first sets its feet down on it and folds its wings. And at the far end of the nothing somebody in a good coat is making himself small. Keep still, and see where the crow goes.",
+    "up": "Up here somebody is hiding",
+    "top_title": "No stair",
+    "top_text": "At the very end stands a man in a very good coat with a hammer in his hand. \"Not a step nearer!\" he says. \"How did you get up here?\" By the stair, you say. \"There is no stair,\" he says. \"I knocked it off myself, one after the other, behind me, so that they shouldn't come after me. They were at the gate. I heard them. I have kept very still.\" He has, one can see; there is moss on his shoulders. He leans over a little. \"Are they still down there?\" he says softly. You look. There is no gate either. There is a wide dark country, and one light in it, and that is somebody's supper.",
+    "one": "\"They have all gone. You can come down.\"", "other": "\"They had brought you a cake.\""},
+   "ends": {
+    "one": {"title": "Every one of them",
+     "text": "\"Gone,\" he says. \"All of them?\" He puts down the hammer. One can see that he had expected to be glad. \"Did they ask for me?\" he says. \"At the end, I mean. Did nobody ask?\" You say that somebody did. He thinks about who that may have been. Then he goes down behind you and holds on to your coat, and at every step he stops, and feels for it with his foot, and says, \"But I knocked that one off,\" and it bears him. At the bottom he goes over to where there was a gate once, and holds it open for you.",
+     "win": {"item": "coat_button", "count": 1, "boon": "humble_heart", "boon_days": 6},
+     "after": "The steps that the last lord knocked off the ruined tower are all in their places, out in the air, and they bear. In the evening crows sit on them, and one of them always looks at the gate.",
+     "heard": "We were always told about him, up there, and how he'd knocked his own stair off. \"Eat, or you'll be like the lord in the tower.\" And now I hear that he's come *down*. And what am I to say to mine now?"},
+    "other": {"title": "The storming of the tower",
+     "text": "You say what every child down there knows, that it was the harvest, that they had come up with a cake, and a fiddle. He stands quite still. \"There was a fiddle,\" he says. \"I thought, now they are even doing it to music.\" He looks down at the one step that he had left for himself. For a while you believe that he is laughing. Then he holds the hammer out to you, with the handle first. \"Take it away,\" he says. When you look round once more the crows have come down on that step, and sit close, as one sits up with somebody.",
+     "win": {"item": "lords_hammer", "count": 1, "boon": "quiet_dead", "boon_days": 6},
+     "after": "Above the ruined tower one single step hangs in the air, the one that he had kept for himself. In the evening crows sit on it close together, as if there were somebody in the middle.",
+     "heard": "So he never got the cake? My great-grandmother *baked* that cake! They ate it themselves, on the way home, and she always said that it had been too dry anyhow. I'm going to put one out for the crows."}}}
+ ],
+ "items": {
+  "sky_crust": {"name": "half a crust, very old", "desc": "It was shared out on the last step. It is harder than the tower was.", "value": 7},
+  "star_tube": {"name": "a brass tube with a glass in it", "desc": "If one looks through it at anything at all, one sees whether it is by itself.", "value": 16},
+  "star_cuff": {"name": "a cuff with writing on it", "desc": "\"Not by itself.\" The writing shakes, though it was a good firm step.", "value": 10},
+  "coat_button": {"name": "a button from a very good coat", "desc": "It came off in your hand, on the way down. He was holding on rather hard.", "value": 11},
+  "lords_hammer": {"name": "a mason's hammer", "desc": "It has knocked off a whole stair, from above. One could put something up with it.", "value": 13}
+ }
+}

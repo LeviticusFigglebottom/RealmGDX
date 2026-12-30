@@ -712,7 +712,22 @@
   "ten_flakes": "a broken flake of black glass",
   "curtain_ring": "a curtain ring",
   "door_letter": "a letter A, in lead",
-  "nightcap_tassel": "a tassel off a nightcap"
+  "nightcap_tassel": "a tassel off a nightcap",
+  "box_label": "a label from a box",
+  "burners_glove": "a charcoal burner's left glove",
+  "clerks_page": "a page of the clerk's list",
+  "coal_ear": "a small black wooden ear",
+  "coat_button": "a button from a very good coat",
+  "drawn_nail": "a nail out of a door",
+  "lords_hammer": "a mason's hammer",
+  "nail_ring": "a ring twisted out of a nail",
+  "planed_curl": "a long curl of planed wood",
+  "ringing_coal": "a piece of charcoal that rings",
+  "sky_crust": "half a crust, very old",
+  "spring_soap": "a thin piece of soap",
+  "star_cuff": "a cuff with writing on it",
+  "star_tube": "a brass tube with a glass in it",
+  "toll_token": "a brass toll token"
  },
  "templates": {
   "shrine": {

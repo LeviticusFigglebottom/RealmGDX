@@ -885,7 +885,22 @@
   "ten_flakes": {"name": "Broken flake of black glass", "desc": "Your own work. She picked it out for you from the ten, as the one that had been the most hopeful."},
   "curtain_ring": {"name": "Curtain ring", "desc": "From the only tomb in the row that has curtains. She had one over."},
   "door_letter": {"name": "Letter A, in lead", "desc": "It came off a lintel in one piece. It has been wrong for a hundred and six years, and bears it well."},
-  "nightcap_tassel": {"name": "Tassel off a nightcap", "desc": "It is given for good work, and must not be played with during the lesson."}
+  "nightcap_tassel": {"name": "Tassel off a nightcap", "desc": "It is given for good work, and must not be played with during the lesson."},
+  "box_label": {"name": "Label from a box", "desc": "\"To my brother.\" \"To my sister.\" Each is crossed out for the other, eleven times, and there is no room left on it."},
+  "burners_glove": {"name": "Charcoal burner's left glove", "desc": "Black outside, and quite clean within. The right one has gone home."},
+  "clerks_page": {"name": "Page of the clerk's list", "desc": "\"All of them.\" It stands on every line, and the writing grows smaller towards the bottom."},
+  "coal_ear": {"name": "Small black wooden ear", "desc": "It came off by itself, and she says that you are to have it. It weighs nothing. One finds oneself telling it things."},
+  "coat_button": {"name": "Button from a very good coat", "desc": "It came off in your hand, on the way down. He was holding on rather hard."},
+  "drawn_nail": {"name": "Nail out of a door", "desc": "Four inches, made by hand, and driven in askew, by somebody who could not see properly just then."},
+  "lords_hammer": {"name": "Mason's hammer", "desc": "It has knocked off a whole stair, from above. One could put something up with it."},
+  "nail_ring": {"name": "Ring twisted out of a nail", "desc": "It is the first try. It was too large for her, and he said that you might have it, for the walk."},
+  "planed_curl": {"name": "Long curl of planed wood", "desc": "It came out from under a door. It is all in one piece, and smells as if it had been cut this morning."},
+  "ringing_coal": {"name": "Piece of charcoal that rings", "desc": "If one taps it with a fingernail it gives a clear note, like a glass. A piece only does that when nobody has been in a hurry."},
+  "sky_crust": {"name": "Half a crust, very old", "desc": "It was shared out on the last step. It is harder than the tower was."},
+  "spring_soap": {"name": "Thin piece of soap", "desc": "It was held out to you, a hand's breadth beside where you were. It smells of the mare."},
+  "star_cuff": {"name": "Cuff with writing on it", "desc": "\"Not by itself.\" The writing shakes, though it was a good firm step."},
+  "star_tube": {"name": "Brass tube with a glass in it", "desc": "If one looks through it at anything at all, one sees whether it is by itself."},
+  "toll_token": {"name": "Brass toll token", "desc": "A hand held up on the one side. On the other somebody has scratched a turnip."}
  },
  "instance_grammar": {
   "victim_belongings": [
