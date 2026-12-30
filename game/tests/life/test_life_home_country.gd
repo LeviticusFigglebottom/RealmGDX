@@ -13,6 +13,7 @@ extends SceneTree
 ##   HC9  behind the town's tavern the hooded man deals after dark
 ##   godot --headless --path game --script res://tests/life/test_life_home_country.gd
 
+const LJ := preload("res://tests/life/life_journey.gd")
 const LC := preload("res://tests/life/life_country.gd")
 
 var c: RefCounted = null
@@ -140,15 +141,17 @@ func _village(rec: Dictionary) -> void:
 		"his after F9", str(mine) + str(homes().deed(bid)).left(200))
 	if not ValleyOrientation.may_sleep(c.v):
 		await c.pass_to_hour(20.0)
-	var at := ValleyHomesLife.door_point(homes().house(String(b["h"]["site"])))
-	await c.walk_and_press(at, 0.4)
-	if "home_chest" in c.D.card_ids():
-		await c.D.click("home_chest")
+	var hs := homes().house(String(b["h"]["site"]))
+	for _i in 900:                                   # the room behind his door is read when he is near (CountryRoom)
+		if not hl().room.frame(c.v, String(hs["site"])).is_empty():
+			break
+		await c.D.frames(1)
+	if await LJ.at_home(self, c.v, hs, "chest"):
 		await c.D.click("chest_put_money")
 		await c.D.click("chest_back")
 	var held := int(homes().stash_of(c.v.local_slot, bid).get(ValleyHomes.MONEY_KEY, 0))
 	var t0: int = c.tick()
-	var slept: bool = await c.D.click("home_rest")
+	var slept: bool = await LJ.at_home(self, c.v, hs, "bed")
 	for _i in 900:
 		if c.hour() >= 5.0 and c.hour() < 12.0:
 			break

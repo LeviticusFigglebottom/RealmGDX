@@ -21,6 +21,7 @@ extends SceneTree
 ## (and an hour, where a theft no bystander saw waits for the robbed keeper to count the till).
 ##   GATE_PART=1 godot --headless --path game --script res://tests/townlife/test_town_services_gate.gd
 
+const GLJ := preload("res://tests/life/life_journey.gd")
 const LC := preload("res://tests/life/life_country.gd")
 const Lab := preload("res://world/settlement/tools/town_lab.gd")
 const PARTS := {
@@ -445,9 +446,12 @@ func _homes(rec: Dictionary, full: bool) -> Dictionary:
 		c.tl().pay(c.v, 1000)
 	var bought: bool = await c.D.click("home_buy")
 	await c.pass_to_hour(21.0)
-	await c.walk_and_press(ValleyHomesLife.door_point(h), 0.4)
+	for _i in 900:                                   # the room behind his door is read when he is near (CountryRoom)
+		if not GLJ._homes_life(c.v).room.frame(c.v, String(h["site"])).is_empty():
+			break
+		await c.D.frames(1)
 	var t0: int = c.tick()
-	var slept: bool = await c.D.click("home_rest")
+	var slept: bool = await GLJ.at_home(self, c.v, h, "bed")
 	for _i in 900:
 		if c.hour() >= 5.0 and c.hour() < 12.0:
 			break
