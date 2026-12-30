@@ -11,6 +11,7 @@ extends RefCounted
 ##   near(dt, me)     every frame while he is within LIVE_M of its middle: `me` his feet
 ##   chose(id)        he took a row of a card this moment opened with `ask`
 ## It keeps what is so in whole numbers (`num`, `put`): they lie in the place's shared state, go into the save and come back.
+## `ready` runs again when the ground under the body has come (another `floor_y`), after an end and after a load: whatever it has worked out before must go then.
 ## It never waits on a timer that a load would lose: what is half done after a load begins again from the last thing kept.
 
 const S := PoiCanvas.S
