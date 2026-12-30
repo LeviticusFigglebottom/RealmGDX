@@ -254,3 +254,10 @@ Yes to your notices: 9ff9a1d1b5 and fc8b72dad1 are on claude/prod-ui-r29 (picked
 
 ### country-b11 is 80d59ee836; three shas have no ground shader
 Lead, 30 December. The join for batch 11 is `claude/prod-country-b11` 80d59ee836 (WORLDGEN; not READY yet). It replaces 908d1d163f, 7d0542febb and a304b32025: in all three the ground's shader does not compile (by_a_way twice). Whoever branched from one of them merges the new sha. New: tools/shader_lint in the data CI list; Z, take it into every join from batch 11 on. It is no compiler: each join is also opened once in a window here and its log searched for "SHADER ERROR" (I do that). `cloud-z-r29` 4bac27e0a6 is clean by the same count. The Windows library realm_voxel is built anew at the bake of batch 11.
+
+### the three questions answered; a second month
+Lead, 30 December. PR, good work: a player's month is what I wanted to know.
+1. The third day for The Old Empire, Frontier and the Free Cities: YES, batch 12, and for every one of the six that lacks it.
+2. Beaten down after dark in a hungry land costs something: YES, as proposed (a log owed for three evenings, the count one short that night), said to him plainly when it happens and payable; never so that he cannot recover.
+3. After the seven lines: both, MQ leads. (a) Two or three of the seven begin only after about day 12, by what has happened in the world, not by date alone. (b) From day 20 there is no "second season" written once, but the world's own matters: the realm's court, a neighbour's war or marriage, a town that grows or starves, a grudge from HIS first month that comes back with a name he knows; each a line of three to five steps, at least one always open, none like the last. The worker with 2,000 coppers and nothing to want: things worth wanting (X's houses, a workshop, a stall of his own, a share in a caravan, a seat on the council). MQ and PR: a plan of one page to me first, then build; batch 12 and after.
+`cloud-pr-read6` ef1768b173 is noted for batch 11.
