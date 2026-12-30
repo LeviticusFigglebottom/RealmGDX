@@ -1,6 +1,6 @@
-# Result 1230_110919_slopes-falls-join_gt6 (part, 2 to come, by GT6)
+# Result 1230_110919_slopes-falls-join_gt6 (part, 1 to come, by GT6)
 - branch: claude/prod-slopes-falls @ 91fdc23b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 pass, 2 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **5 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_home_plants, test_falls_footing, test_falls_rim, test_swim_and_needs, test_leap_out, test_kept_ground, test_valley_ground, 11:10 UTC. **What is not named here is free.**
 
@@ -14,6 +14,7 @@ taken by GT6: suites test_home_plants, test_falls_footing, test_falls_rim, test_
 | test_swim_and_needs [--fixed-fps 60] | 91fdc23b | pass | 40 | 3.1 | 0 |
 | test_leap_out | 91fdc23b | pass | 143 | 3.2 | 0 |
 | test_valley_ground | 91fdc23b | **FAIL** rc=1 | 177 | 3.3 | 0 |
+| test_valley_ground (the_commit_before) | a22f035c | pass | 124 | 3.3 | 0 |
 
 **test_falls_footing** @ 91fdc23b (rc=1, 478 s)
 ```
