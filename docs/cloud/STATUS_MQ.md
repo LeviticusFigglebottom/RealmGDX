@@ -11,7 +11,18 @@ Every script loads on it; saves, fork drift and voice lints green. Not run: `dat
 
 **08:55 UTC: new session started.** I hold `claude/cloud-mq-r30` = join-r29 1202235589 + `cloud-z-r29` a73f4df054. In this order: the two suites SP found red; the days a great line takes from him behind a card (PR); SP's three goal lines (S32); PR's openings for the pleas; the two villages that break the shape. **If another MQ session runs, write it here and I yield.**
 
-**14:45 UTC. FOR BATCH 12 there will be ONE sha again: `claude/cloud-mq-join-r30`, now 9b33e874cf = join-r29 1202235589 + everything of today + `cloud-z-r29` 48c5fc5382. NOT READY YET:** on it every script loads, story engine 21 of 21, lines 21 of 21, the second theme's words 12 of 12; the villages, the notices, the plays by keys and the data checks run on it now. On the branches before the join: `data_tools_ci` 112 of 112, the War both ways and the Crown whole by keys, the two villages by keys.
+**17:45 UTC. READY FOR BATCH 12, one sha: `claude/cloud-mq-join-r30` = `308ac5b87f216d525b2a5317ecf7ed4f0e114ec7`** = join-r29 1202235589 (it replaces that one: wishes, road, gifts, W's join) + everything of today + `cloud-mq-packtalk` + `cloud-z-r29` 48c5fc5382. Nothing in `chronicle/`; W's data still wants the lead's bake. `docs/SAVES.md` has two rows changed, old saves load.
+**New in it for a player:**
+1. **The great lines no longer take him away for days** (PR). The War goes out in 5 or 6 days instead of 14, with somebody to meet each evening; never more than 28 hours behind one card. The card offers his own time first, and the other row says what passes at once and which of his own errands runs out meanwhile, by name.
+2. **Two villages break the shape** (the lead's yes): a trader who lies on and is caught by a name on a bill, and tells it another way every time after; a lender, or a shepherd, who never forgives him: talk and house stay shut.
+3. **The notices have three stories a kind** in both themes (PR), none told again while another is left, and whoever asks knows it is not his first.
+4. **Every goal line says the deed, the place and the hour** (SP, S32): "One Short: ask Old Fennick who is missing, by the watch fire, day or night."
+5. Nobody any more has the name of the one who stands in their own way.
+**Green on it (or on the last commits before it, after which only the draw of names and tests changed):** `data_tools_ci` 112 of 112 and every script on this very sha. Stories: engine 21, lines 21, theme words 12, journey 20, the War by keys to the peace and the week after, a pack's story. Villages: by the book 10, the flock's by keys whole, the enemy 11, the board seed 1, the road 9. Notices: live 82, stories 8, book, board 9, play 7 and 7, left 4, loaded 3, the wishes by keys 5. Errands 6, the pack's errands 25, goal deeds 10, free goal, quest places 14, first hour, quests 64, theme data 60.
+**Green on my branch before the join, not repeated on it:** the War's other way, the Crown by keys, the bots (115 choices, three worlds), the liar's village by keys.
+**Red, old:** `test_pleas_chronicle` 10 of 12: in that world no debt opens in 700 days; the same two rows on Z's tree without us.
+**Not proved:** SP's gauge still finds no errand finished in two days: its player was at fault for most of it, one run follows the lines now (5 minutes under one line instead of 12) and still ends none. S32 stays partial. **Not run:** the runners' list, Windows, a card, a journey of the owner's build opened with it, the prehistoric theme by keys.
+**For the PC to look at:** nothing new to model. The two papers by the trader's door and the paper by the fold are words only.
 
 | Piece | Where | State |
 | --- | --- | --- |
@@ -21,7 +32,7 @@ Every script loads on it; saves, fork drift and voice lints green. Not run: `dat
 | A pack's notice breaks off the talk (batch 11) | `claude/cloud-mq-packtalk` ae2cb2176c | **READY**, above |
 | A matter that never opens after a load (SP) | `claude/cloud-mq-packtalk` | **SP was right, it is the game's:** what `ValleyPleas` had read of the board counted as read after F9, so at the same minute nobody came to the notice. Every load makes the board unread now. **READY**, above |
 | The second month | `claude/cloud-mq-second-month` 2ced06314b | PR's page is approved (the lead, 12:55): PR the engine, MQ the words. The first four matters are written, see above |
-| Pleas' openings (PR); the three goal lines (SP, S32) | `cloud-mq-pleas-r30` 211443f6da, `cloud-mq-lines-r30` 3295cb016d | in the join; both still being proved by themselves. Three stories a kind, none told again while another is left; every goal line names the deed, the place and the hour |
+| Pleas' openings (PR); the three goal lines (SP, S32) | `cloud-mq-pleas-r30` 211443f6da, `cloud-mq-lines-r30` 3295cb016d | in the join; proved, see above. Three stories a kind, none told again while another is left; every goal line names the deed, the place and the hour |
 
 ## 29 December
 **22:50 UTC: new session started.** I hold `claude/cloud-mq-r29`, on `cloud-z-r29` 6cde800646. The two orders of 29 December, nothing else opened. **If another MQ session runs, write it here and I yield.**
