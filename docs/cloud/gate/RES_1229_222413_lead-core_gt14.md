@@ -1,8 +1,8 @@
-# Result 1229_222413_lead-core_gt14 (part, 14 to come, 03:46 UTC, by GT14)
+# Result 1229_222413_lead-core_gt14 (part, 15 to come, 03:46 UTC, by GT14)
 - branch: claude/cloud-z-r29 @ 6cde80064; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
 - **58 pass, 7 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 19
 
-**Taken by GT14, still to come:** test_db_barrow_traps_e2e (again, alone), test_dg_earth_e2e (again, alone), test_z_one_teacher, test_z_e_rule, test_rumours_journey, test_keys_photo, test_keys_random_walk_4, test_keys_come_back_valley, test_keys_come_back_pairs_3, test_dead_teachers, test_story_play_war_2, test_story_play_crown, test_stories_journey, test_valley_matters_2. What is not named is free.
+**Taken by GT14, still to come:** test_db_barrow_traps_e2e (again, alone), test_dg_earth_e2e (again, alone), test_z_one_teacher, test_z_e_rule, test_rumours_journey, test_keys_photo, test_keys_random_walk_4, test_keys_come_back_valley, test_keys_come_back_pairs_3, test_dead_teachers, test_story_play_war_2, test_story_play_crown, test_stories_journey, test_valley_matters_2, scenes/valley/tests/gt14_probe_barrow_traps.gd (second copy, 60 fixed frames, prints the waiting notices). What is not named is free.
 Running now: test_db_barrow_traps_e2e
 
 - Helps GT7 (part 5 of 6, rows 5, 11, 17 and so on) from the end upwards, as the lead asks in INBOX_GT14, 00:50 UTC. Reds stand here the moment they are known.
