@@ -4,6 +4,8 @@
 
 taken by GT6: suites test_lord_bodies, test_lord_roofs, test_db_bosses_unit, 14:30 UTC. **What is not named here is free.**
 
+**test_lord_bodies, one row, and it is a number in the test:** no clip counts wrongly (22 lords, an empty list). The row also asks that `needs.high` of boss_pillar_troll is 3.81, and this very commit wrote 3.79 into data/creatures/boss_pillar_troll.json (3.81 on e107f4fb before it). The roost dragon's 17.58 still holds. If 3.79 is meant, the test has to follow.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_lord_bodies | 16ed80e5 | **FAIL** rc=1 | 74 | 3.3 | 0 |
