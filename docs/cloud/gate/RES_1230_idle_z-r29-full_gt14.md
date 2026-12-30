@@ -1,8 +1,8 @@
-# Result 1230_idle_z-r29-full_gt14 (part, 3 to come, 06:55 UTC, by GT14)
+# Result 1230_idle_z-r29-full_gt14 (part, 66 to come, 06:55 UTC, by GT14)
 - branch: claude/cloud-z-r29 @ 75c42e4cc; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
 - **92 pass, 13 not**; SCRIPT ERROR lines: 24; suites with orphan or leak lines: 17
 
-**Taken by GT14, still to come:** test_far_water, test_far_words, test_fauna_ecology_integrated. What is not named is free.
+**Taken by GT14, still to come:** test_far_water, test_far_words, test_fauna_ecology_integrated, test_arm_clear (on 1587b934dc), test_arm_clear (on 1d38bb625f), test_arm_clear (on 1d38ea0a90), test_feelings, test_festivals_integrated, test_figure_bones, test_figure_sculpt, test_finished_houses, test_first_calls, test_first_look, test_flagon_first_minute, test_followups, test_forestry_glassworks_integrated, test_fp_ribbon, test_full_world_integration, test_gate_roads_clear, test_gauge_depth, test_goldsmith_lapidary_integrated, test_grand_tournament_integrated, test_ground_shortcuts, test_hamlet_board, test_hamlet_day_e2e, test_hamlet_hours, test_hamlet_integration, test_hamlet_place_name, test_hamlet_play, test_hand_grip, test_headgear, test_heraldry_atlas_integrated, test_herds_unseen, test_hero_look, test_home_land, test_home_land_climate, test_home_roads_ridden, test_horology_bells_integrated, test_horsemanship_stables_integrated, test_house_back, test_house_entries, test_house_room, test_houses_ahead, test_hydropower_mills_integrated, test_inn_captions_prose, test_inn_interact_pick, test_input_and_prefs_wiring, test_institutional_realm_hub, test_interact_pick, test_interior_kits_integrated, test_intrigue_integrated, test_item_loop, test_items_valley_live, test_kept_ground, test_knobs, test_l10n_runtime_bridge, test_l10n_string_table, test_ladder_in_play, test_land_haze, test_land_of, test_lands_asked, test_launcher, test_leap_out, test_libraries_press_integrated, test_live_play_fixes_a, test_live_play_fixes_b. What is not named is free.
 Running now: test_far_water, test_far_words
 
 **Nobody asked for this.** With the queue empty GT14 runs, on the newest claude/cloud-z-r29, first the reds of its own rows of 1229_222413_lead-core (are they cured?), then what the profile `full` has beyond `core` (419 suites, the core list leaves them out), in portions by the alphabet. Any request goes before it; a portion not named here is free.
@@ -13,6 +13,7 @@ Running now: test_far_water, test_far_words
 - `test_country_rim`: its 12 SCRIPT ERRORs are **OLD and the test's** (line 186 asks for the node `ValleyHeightMapShape`; the floor is laid in pieces now, `ValleyHeightMapShape_x_z`; the same 12 on the owner's build), so the rim against his feet is measured by nobody. **New are the rows "from built, as it should be"**: the shipped country is not taken, it is built. By reading that is the stale bake (as test_shipped_cache_fresh SF02) and goes with the lead's rebake; not proved.
 - `test_combat_blow_order` BO-07 (the skeleton stands idle at 1.46 m and never strikes): **OLD**, the same figures on the owner's build.
 - `test_arm_clear` is green on motion's ad7c07742e and 4c6749555f: it does not come from the motion lane.
+- `test_arm_clear` is red on 6cde80064 with the same figures, so it came with a join before it. Runs on the joins of motion e3ef681b1 (1587b934dc) and weapons 1d38ea0a90 (1d38bb625f) follow.
 
 | suite | commit | verdict | exit | seconds | peak MB | SCRIPT ERROR | leak lines | beside at start |
 |---|---|---|---|---|---|---|---|---|
