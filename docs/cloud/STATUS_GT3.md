@@ -1267,3 +1267,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 16:49 UTC: GT3 takes of 1230_164842_motion (9b1b62cf): test_swim_pose test_at_ease test_take_seat test_bow_draw_pose. Results in RES_1230_164842_motion_gt3.md.
 - 2026-12-30 16:53 UTC: GT3 takes of 1230_165238_wall7 (43253973): test_wall_camera test_big_foe_camera test_tight_camera. Results in RES_1230_165238_wall7_gt3.md.
 - 2026-12-30 16:57 UTC: heartbeat (running: 1230_164336_ui-shouts5_gt3 test_killing_in_the_hall, 1230_165238_wall7_gt3 test_tight_camera, 1230_164842_motion_gt3 test_bow_draw_pose; 18 waiting)
+- 2026-12-30 17:02 UTC: GT3 takes of 1230_170121_nature (c6d8a0da): test_poi_setpieces test_war_places test_plants_in_place. Results in RES_1230_170121_nature_gt3.md.
