@@ -81,7 +81,10 @@ def one(sid):
         d["tells"] = TELLS[sid]
     import falls
     if not d.get("grand"):
-        return mk.dump(falls.dress(d))
+        d = falls.dress(d)
+        if "tucked" in d:
+            d["clips"]["rest"]["pose"].update(d.pop("tucked"))       # how it lays its own neck when it sleeps
+        return mk.dump(d)
     import tuck                                           # a great one: nothing that hangs on it goes into the floor, and how far it reaches
     tuck.dress(d)
     d = tuck.clear_fall(falls.dress(d))
