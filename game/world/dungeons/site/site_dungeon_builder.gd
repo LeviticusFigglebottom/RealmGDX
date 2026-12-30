@@ -458,7 +458,7 @@ class _B extends RefCounted:
 			_carve_edge(e)
 		_tick("carve_edges")
 		for id: String in room_ids:
-			if int(rooms[id].lord_h) > 0 and not (rooms[id].tags as Array).has("roost"):
+			if int(rooms[id].lord_h) > 0:
 				_lord_air(rooms[id], 0)          # the mouths of the ways, where they lie in his hall (their doors stand at its edge)
 		for id: String in room_ids:
 			_skin_room(rooms[id])

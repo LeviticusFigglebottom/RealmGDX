@@ -3122,7 +3122,10 @@ static func _roost(L: Lay) -> Dictionary:
 	add.call(ids[0], "entrance", Vector2i(xs[0], row_z), Vector2i(76, 74), 62, ["quiet"], Vector2i(1, 1))
 	add.call(ids[1], "room", Vector2i(xs[1], row_z), Vector2i(76, 74), 70, [], Vector2i(2 if east else 0, 1))
 	add.call(ids[2], "side", Vector2i(xs[2], row_z), Vector2i(74, 72), 56, [], Vector2i(0 if east else 2, 1))
-	add.call(ids[3], "boss", Vector2i(cx, ROOST_LEDGE + ROOST_HALF), Vector2i(ROOST_HALF, ROOST_HALF), DungeonSpace.ROOST_H + 10, ["great", "roost"], Vector2i(1, 0))
+	var air: int = DungeonSpace.ROOST_HIGH if L.K.has("lord_h") else DungeonSpace.ROOST_H      # (a new journey: LordHalls)
+	add.call(ids[3], "boss", Vector2i(cx, ROOST_LEDGE + ROOST_HALF), Vector2i(ROOST_HALF, ROOST_HALF), air + 10, ["great", "roost"], Vector2i(1, 0))
+	if L.K.has("lord_h"):
+		rooms[ids[3]]["lord_h"] = air
 	var edges_out: Array = []
 	var tie := func(a: int, b: int, pts: Array, w: int, main: bool) -> void:
 		edges_out.append({id = "%sE%02d" % [L.prefix, edges_out.size()], a = ids[a], b = ids[b], kind = "open", w = w, h = L.corridor_h, path = pts,
@@ -3132,7 +3135,7 @@ static func _roost(L: Lay) -> Dictionary:
 	tie.call(0, 1, [Vector3i(cx + d1 * 76, fy, row_z), Vector3i(int(xs[1]) - d1 * 76, fy, row_z)], w, true)
 	tie.call(0, 2, [Vector3i(cx - d1 * 76, fy, row_z), Vector3i(int(xs[2]) + d1 * 74, fy, row_z)], w, false)
 	tie.call(1, 3, [Vector3i(int(xs[1]), fy, row_z - 74), Vector3i(int(xs[1]), fy, ROOST_LEDGE + 2 * ROOST_HALF)], w, true)
-	return {size = Vector3i(2 * cx, fy + DungeonSpace.ROOST_H + 26, row_z + 74 + 14), rooms = rooms, edges = edges_out, entry = ids[0], exit_down = "", boss = ids[3],
+	return {size = Vector3i(2 * cx, fy + air + 26, row_z + 74 + 14), rooms = rooms, edges = edges_out, entry = ids[0], exit_down = "", boss = ids[3],
 		cols = 3, rows = 2, pitch = 216, floors = [fy], variant = "roost"}
 
 

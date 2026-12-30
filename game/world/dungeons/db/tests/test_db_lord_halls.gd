@@ -6,6 +6,7 @@ extends SceneTree
 ##   LH3  journeys of the countries 0 to 2: nobody is called, every place comes out as it did (their digests with and without the rule)
 ##   LH4  in country 3 every other place comes out as in country 2, the measures of the halls apart (but for one laid out by hand that had to make room for him and moved)
 ##   LH8  every other lord of a new journey has a hall as high as his blow (test_lord_roofs measures it in the voxels)
+##   LH9  every new journey holds the great dragon: a roost made for her, her own body in it, a village near
 ##   LH6  built: his level stands, his fight waits in it, and a hero comes from the way in to within an arm's length of a pillar's foot
 ##   LH5  planted: where nobody is called LH1 finds none
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_lord_halls.gd [-- --worlds=10]
@@ -48,6 +49,7 @@ func _run() -> void:
 	var moved: Array = []
 	var old: Array = []
 	var low: Array = []
+	var lone: Array = []
 	var asked := 0
 	for w in range(1, n + 1):
 		var now := roster(w, 3)
@@ -85,6 +87,29 @@ func _run() -> void:
 		var gave_way := String((now.records_by_site_id[ids[0]] as Dictionary).get("in_place_of", "")) if not ids.is_empty() else ""
 		if gave_way != "":
 			print("     seed %d: his place is one laid out by hand (%s): the world has no other cave" % [w, gave_way])
+		# LH9: the great dragon lives in it, in a hall and a body of her own, by a village that can speak of her, and she can be come to
+		var hers: Array = (now.records_by_site_id as Dictionary).keys().filter(func(id: String) -> bool: return String((now.plans_by_site_id[id] as Dictionary).kind) == LordHalls.HERS)
+		var met := false
+		for id: String in hers:
+			var h: Dictionary = now.plans_by_site_id[id]
+			var hr: Dictionary = now.records_by_site_id[id]
+			var card := DbBossBook.card(h, hr.near)
+			var why := ""
+			if DbBossBook.body_of(h) != "boss_" + String(card.get("id", "")) or not bool(card.get("region", false)):
+				why = "a borrowed body"
+			elif LordPieces.of(h).is_empty() or not (card.def as Dictionary).has("event"):
+				why = "no stones in her hall"
+			elif String((hr.near as Dictionary).get("settlement", "")) == "" or float(hr.near.get("way_m", INF)) > DAY_M:
+				why = "nobody near"
+			elif String(heads.get(id, {}).get("kind", LordHalls.HERS)) != LordHalls.HERS:
+				why = "its mouth says %s" % heads[id].kind
+			elif not met:
+				var gone := Play.play(h.duplicate(true)) if w <= 3 else {ok = true}
+				why = "" if bool(gone.ok) else str(gone.why)
+			print("     seed %d: %s lives in %s (%s, tier %d), %.0f m from %s%s" % [w, card.get("name", "?"), id, hr.poi, int(h.tier), float(hr.near.get("way_m", 0.0)), hr.near.get("settlement", "?"), (": " + why) if why != "" else ""])
+			met = met or why == ""
+		if not met:
+			lone.append("seed %d (%d places of hers)" % [w, hers.size()])
 		# LH8: and every other lord there has a roof he can raise his arm under
 		for id: String in now.plans_by_site_id:
 			var q: Dictionary = now.plans_by_site_id[id]
@@ -107,7 +132,7 @@ func _run() -> void:
 		for id: String in was.plans_by_site_id:
 			if gave_way != "" and String((now.plans_by_site_id[id] as Dictionary).get("preset", "")) == gave_way:
 				continue
-			if not ids.has(id) and String((was.plans_by_site_id[id] as Dictionary).digest) != String((bare.plans_by_site_id[id] as Dictionary).digest):
+			if not ids.has(id) and String((bare.plans_by_site_id[id] as Dictionary).kind) != LordHalls.HERS and String((was.plans_by_site_id[id] as Dictionary).digest) != String((bare.plans_by_site_id[id] as Dictionary).digest):
 				moved.append("seed %d %s" % [w, id])
 		if not his(was).is_empty():
 			old.append("seed %d" % w)
@@ -127,6 +152,7 @@ func _run() -> void:
 	_ok(old.is_empty(), "LH3 no journey of the countries 0 to 2 has one, and none of its places changes", str(old))
 	_ok(moved.is_empty(), "LH4 for his sake no other place of a new world changes", str(moved.slice(0, 6)))
 	_ok(low.is_empty() and asked > n, "LH8 the %d other lords of the new worlds have halls high enough for them, and their places keep every rule" % asked, str(low.slice(0, 6)))
+	_ok(lone.is_empty(), "LH9 in each of the %d new worlds the great dragon is met: in her own body and hall, near people who know of her, and there is a way to her (gone in three)" % n, str(lone))
 	_stands()
 	LordHalls.planted_nobody = true
 	_ok(his(roster(1, 3)).is_empty(), "LH5 planted: where nobody is called none is found")

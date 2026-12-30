@@ -5,8 +5,10 @@ extends SceneTree
 ## him and whichever way he faces (tools/creatures/lord_tops.py). At MOST of the floor or more there is air for him
 ##   LM1  standing, seeing somebody, struck       LM2  walking and running
 ##   LM3  reeling and falling                     LM4  in what he shows when a new part of the fight begins
-##   LM5  flying and coming down (who flies)      LM6  with a pillar in his hands, in the place that is called his
-##   LM9  on her way down from the ledge she sleeps on (RoostBeast.on_the_way) the dragon passes neither rock nor the sky over the hole
+##   LM5  flying and coming down (who flies), over the middle: there she lands, and her shadow says so (the lead, 30 December)
+##                                                LM6  with a pillar in his hands, in the place that is called his
+##   LM9  on her way down from the ledge she sleeps on (RoostBeast.on_the_way) the dragon passes neither rock nor the sky over the hole;
+##        not asked where her hall has its stones: there she sleeps on no ledge and comes through the roof (LordRoost)
 ##   LM7  every lord with a body has a row in lord_tops.json, and a hall that was asked
 ## The end of the level's volume is a roof too: over a roost hangs its piece of sky there. Walls are not asked.
 ## Planted: in the halls as they were before (LordHalls.planted_low) some lord does not stand upright.
@@ -20,7 +22,8 @@ const CHEST := 24                      # cells: stone that stands higher than th
 const FOOT := 8                        # cells: with something solid between here and CHEST it is no roof that is over it but the next board of a rack,
                                        # the lintel of a niche: what bears it keeps him off (a crypt's hall, 5 m high all over, failed by one
                                        # rack for the dead in its corner; DB, 30 December). A step or a dais is lower, and its roof is asked
-const ROWS := [["LM1", ["stands", "struck"]], ["LM2", ["walks"]], ["LM3", ["reels", "falls"]], ["LM4", ["shows"]], ["LM5", ["flies"]]]
+const ROWS := [["LM1", ["stands", "struck"]], ["LM2", ["walks"]], ["LM3", ["reels", "falls"]], ["LM4", ["shows"]]]
+const LANDS_M := 5.0                   # so near the middle of her hall the dragon comes down
 
 var _pass := 0
 var _fail := 0
@@ -39,7 +42,7 @@ func _initialize() -> void:
 
 
 ## The air over each place of the boss's room of this plan: for every place the lowest roof in each ring of a metre about it, `rings` of them.
-static func air_of(plan: Dictionary, rings: int) -> Array[PackedFloat32Array]:
+static func air_of(plan: Dictionary, rings: int, within_m := INF) -> Array[PackedFloat32Array]:
 	var out: Array[PackedFloat32Array] = []
 	var pk := DbBossBook.boss_pack(plan)
 	if pk.is_empty():
@@ -92,6 +95,8 @@ static func air_of(plan: Dictionary, rings: int) -> Array[PackedFloat32Array]:
 				about.append(Vector3i(dx, ring, dz))
 	for z in range(lo.z + 4, hi.z - 4, step):
 		for x in range(lo.x + 4, hi.x - 4, step):
+			if Vector2(x - (lo.x + hi.x) * 0.5, z - (lo.z + hi.z) * 0.5).length() * S > within_m:
+				continue
 			for dy in range(-6, 24):
 				if not reach.has(Vector3i(x, fy + dy, z)):
 					continue
@@ -216,6 +221,9 @@ func _run() -> void:
 				_ok("LM7", false, "%s in %s tier %d: the place does not end in the hall made for this body" % [body, kind, jobs[j][1]])
 				continue
 			asked[body] = true
+			if (tops[body] as Dictionary).has("flies"):
+				var mid := air_of(plans[j], (tops[body]["flies"] as Array).size(), LANDS_M)
+				_ok("LM5", not mid.is_empty() and share(mid, tops[body]["flies"]) == 1.0, "%s comes down in %s tier %d: air for it on %.0f of a hundred of the places within %.0f m of the middle (%d)" % [body, kind, jobs[j][1], floorf(share(mid, tops[body]["flies"]) * 100.0), LANDS_M, mid.size()])
 			for row: Array in ROWS:
 				for posture: String in row[1]:
 					if (tops[body] as Dictionary).has(posture):
@@ -223,7 +231,7 @@ func _run() -> void:
 						_ok(row[0], s >= MOST, "%s %s in %s tier %d: air for it on %.0f of a hundred of the floor (%d places)" % [body, posture, kind, jobs[j][1], floorf(s * 100.0), air.size()])
 	for j in jobs.size():
 		for body: String in lords[jobs[j][0]]:
-			if (tops[body] as Dictionary).has("flies"):
+			if (tops[body] as Dictionary).has("flies") and LordPieces.of(plans[j]).is_empty():
 				var w := leap_of(plans[j], body, tops[body]["flies"])
 				_ok("LM9", float(w[0]) <= 0.0, "%s in %s tier %d comes down from her ledge: %.1f m through it at the worst (%s)" % [body, jobs[j][0], jobs[j][1], w[0], w[1]])
 	_called(tops, knobs, only)

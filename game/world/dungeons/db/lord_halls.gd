@@ -62,6 +62,40 @@ static func choose(rows: Array, country: int, world_seed: int) -> void:
 		(best.rec as Dictionary)["kind"] = best.kind
 		if by_hand.has(String(best.rec.site_id)):
 			(best.rec as Dictionary)["in_place_of"] = String(by_hand[String(best.rec.site_id)])      # (it may turn up at another mouth of that world)
+	_choose_hers(rows, by_hand)
+
+
+const HERS := "dragon_roost"              # theme-lint: ok (the kind whose lord is an event for the whole country: bosses.json `region`)
+const HER_TIERS := [3, 5]
+const HER_WAY_M := 700.0                 # so far from a village, if it may be: seen from there and spoken of, and not at its fence
+
+## The great dragon is met in every new journey (the lead, 30 December): where no place of it was drawn as a roost, one is hers. The best of
+## the mouths that may be one, of the third tier to the fifth, and of those one at some way from a village, whose people are to speak of
+## her (DbBossRegion). One laid out by hand or called the troll's stays what it is while there is any other.
+static func _choose_hers(rows: Array, by_hand: Dictionary) -> void:
+	var draws: Dictionary = SiteDungeonPlanner.theme_kinds().get("poi_kind", {})
+	var best := {}
+	var cost := INF
+	for r: Array in rows:
+		var rec: Dictionary = r[0]
+		if bool(rec.get("first", false)) or (r[2] as Dictionary).is_empty() or called(rec):
+			continue
+		var tier := int(rec.get("tier", 1))
+		var kind := String(rec.get("kind", ""))
+		if (kind if kind != "" else SiteDungeonRoster.kind_of(rec)) == HERS and tier >= int(HER_TIERS[0]) and not by_hand.has(String(rec.site_id)):
+			return                               # one was drawn: she lives there
+		var may: Dictionary = draws.get(String(rec.get("poi", "")), {})
+		var c := absf(float((r[2] as Dictionary).get("way_m", 0.0)) - HER_WAY_M) + (0.0 if tier >= int(HER_TIERS[0]) and tier <= int(HER_TIERS[1]) else 1.0e6 * absf(tier - 4.0)) \
+			+ (0.0 if may.has(HERS) else (1.0e5 if String(rec.get("origin_story", "")) == "cave" else 1.0e7)) + (1.0e8 if by_hand.has(String(rec.site_id)) else 0.0)
+		if c < cost or c == cost and String(rec.site_id) < String((best.get("site_id", "~"))):
+			cost = c
+			best = rec
+	if best.is_empty():
+		return
+	best["kind"] = HERS
+	best["tier"] = maxi(int(HER_TIERS[0]), int(best.get("tier", 1)))
+	if by_hand.has(String(best.site_id)):
+		best["in_place_of"] = String(by_hand[String(best.site_id)])
 
 
 static func called(record: Dictionary) -> bool:
@@ -103,6 +137,25 @@ static func call_in(p: Dictionary, record: Dictionary) -> void:
 	((p.mission as Dictionary).boss as Dictionary)["lord"] = {pieces = []}
 
 
+const STONES_M := 196                    # voxels from the middle: as far out as a man may stand behind them, for the body turns inside them
+const STONE_HALF := 20
+
+## A roost laid out for the great one is hers, with her stones in it: she comes through the roof (LordRoost).
+static func _roost(p: Dictionary) -> void:
+	var pk := DbBossBook.boss_pack(p)
+	if pk.is_empty():
+		return
+	var r: Dictionary = p.levels[int(pk.level)].rooms[String(pk.room)]
+	if not (r.get("tags", []) as Array).has("roost") or String((DbBossBook.pick(p).get("hall", {}) as Dictionary).get("play", "")) != "roost":
+		return
+	var boss: Dictionary = (p.mission as Dictionary).boss
+	boss["lord"] = {pieces = LordPieces.bow(r, 3, STONES_M, STONE_HALF)}
+	if LordPieces.violations(p).is_empty():
+		pk["escort"] = [0, 0]                # (her fight is measured against her alone; what lives in the other rooms stays)
+	else:
+		boss.erase("lord")
+
+
 ## Does `p` have the hall it was asked for?
 static func stands(p: Dictionary, record: Dictionary) -> bool:
 	return not called(record) or not ((((p.get("mission", {}) as Dictionary).get("boss", {}) as Dictionary).get("lord", {}) as Dictionary).get("pieces", []) as Array).is_empty()
@@ -110,6 +163,8 @@ static func stands(p: Dictionary, record: Dictionary) -> bool:
 
 static func furnish(p: Dictionary, record: Dictionary) -> bool:
 	if not called(record):
+		if fits(record):
+			_roost(p)
 		return true
 	var pk := DbBossBook.boss_pack(p)
 	if pk.is_empty() or String(DbBossBook.pick(p).get("id", "")) != LORD:

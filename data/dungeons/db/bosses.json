@@ -452,7 +452,7 @@
      {"at": 0.33, "own": "breath", "shows": 2, "windup_k": 0.95, "damage_k": 0.6, "strokes": ["tail", "bite"], "keeps": true, "room": []}
     ],
     "breath": {"warn_s": 1.8, "for_s": 2.5, "tick_s": 0.25, "hurt": 7.0, "cone_deg": 60.0, "far_m": 13.0, "near_m": 0.6, "stays_s": 4.0, "glow_hurt": 3.0, "open_s": 2.0, "every_s": 8.0},
-    "flight": {"passes": 2, "hover_s": 2.2, "shade_s": 1.5, "mps": 15.0, "high_m": 4.5, "wide_m": 1.9, "burns_s": 60.0, "hits": 3, "fall_s": 3.0},
+    "flight": {"passes": 2, "hover_s": 2.2, "shade_s": 1.5, "mps": 15.0, "high_m": 4.5, "high_own_m": 0.5, "wide_m": 1.9, "burns_s": 60.0, "hits": 3, "fall_s": 3.0},
     "guard": {"keep_m": 6.0, "every_s": 4.5}
    }
   },

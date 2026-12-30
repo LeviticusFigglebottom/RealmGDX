@@ -12,6 +12,7 @@ extends LordEvent
 
 const UP := 260.0                          # cells: out of everybody's sight
 
+const LANDS_M := 4.0                     # so far from the middle her own body comes down at most
 const LEAVES_S := 1.6                    # so long it is seen going up through the roof
 var mode := "away"                       # away | shadow | lands | offer | leaves | ground | breath_in | breath_out | hover | shade | pass | gone
 var _t := 0.0                            # when this mode ends
@@ -99,6 +100,16 @@ func _landing_place(who: Dictionary, rec: Dictionary) -> Vector3:
 	var plan := live.plan
 	var tree := SiteMission._tree(SiteMission.graph(plan), String((plan.levels[0] as Dictionary).entry))
 	var door := SceneParts._door(plan, live.built, tree, String(live.card.room))
+	if DbBossBook.body_of(plan) != "":           # the great body has air for its wings over the middle alone (test_lord_rooms LM5): there, and on the door's side of him if it can
+		var on := ((door - _mid) * Vector3(1, 0, 1)).normalized()
+		var best_c := _mid
+		for k: float in [LANDS_M, 0.0, -LANDS_M]:
+			var c := live.best.paths.roomy(_mid + on * k / S, live.best._wide(rec)) if live.best.paths != null else _mid
+			if c.is_finite() and c.distance_to(_mid) * S <= LANDS_M + 0.5 and c.distance_to(hero) * S > float(rec.radius) + 1.5:
+				return c
+			if c.is_finite() and c.distance_to(hero) > best_c.distance_to(hero) and c.distance_to(_mid) * S <= LANDS_M + 0.5:
+				best_c = c
+		return best_c
 	var to := (door - hero) * Vector3(1, 0, 1)
 	var want := hero + to.normalized() * minf(to.length() * 0.6, 110.0)
 	var at := live.best.paths.roomy(Vector3(want.x, _mid.y, want.z), live.best._wide(rec)) if live.best.paths != null else _mid
@@ -353,7 +364,7 @@ func phase_began(rec: Dictionary) -> void:
 ## Up, then along a line through where he stands: its shade first, the fire after it.
 func _flies(rec: Dictionary, who: Dictionary, now: float, dt: float) -> void:
 	var F: Dictionary = H.get("flight", {})
-	var high := float(F.get("high_m", 4.5)) / S
+	var high := float(F.get("high_own_m" if DbBossBook.body_of(live.plan) != "" else "high_m", 4.5)) / S      # (her own body lifts itself in the clip)
 	match mode:
 		"hover":
 			rec.cell = (rec.cell as Vector3).move_toward(_mid + Vector3(0.0, high, 0.0), dt * 8.0 / S)

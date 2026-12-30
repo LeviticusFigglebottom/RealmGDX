@@ -8,6 +8,7 @@ extends SceneTree
 ##   RO6 at two thirds it goes up: a shade first, then fire along it that stays; beside it nobody burns; then it lands
 ##   RO7 three hits in the air bring it down, and it lies open
 ##   RO8 at one third it keeps to its hoard; whoever stays off is only breathed at
+##   RO13 a roost laid out by the planner in a new journey: hers
 ##   RO9 a load in the middle; a dead dragon lies on the floor
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_lord_roost.gd
 
@@ -72,6 +73,7 @@ func _run() -> void:
 		root.add_child(world)
 		world.setup(vs)
 		_roost()
+		_hers()
 		world.release()
 		root.remove_child(world)
 		world.free()
@@ -138,6 +140,42 @@ func _breathe(bl: DbBossLive) -> void:
 		return ev.mode == "ground" and float(bl.boss_rec().reel_t) > 1.0 and String(bl.boss_rec().reel_kind) == "recover")
 	ev._next_breath = 1.0e9
 	bl.set_meta(&"after_breath", LordEvent.clip_of(bl.boss_rec()))
+
+
+## RO13: a roost as the planner lays it out in a new journey (LordHalls): she is there in her own body, comes through the roof between him and
+## his way out, breathes, goes up, and nothing of the hall is in her way.
+func _hers() -> void:
+	var p := SiteDungeonPlanner.plan(SiteDungeonRecord.from_dict({site_id = "ro_hers", seed = 4131, kind = "dragon_roost", tier = 3}).merged({"fits": true}, true), DungeonRoster.resolve_knobs({}))
+	var bk := DbBossBook.boss_pack(p)
+	var was := plan
+	plan = p
+	var bl := _mount(false)
+	plan = was
+	_ok(bl != null and bl.event is LordRoost and String(bl.boss_rec().figure) == "boss_roost_dragon" and LordPieces.of(p).size() == 3 and int(bk.level) == (p.levels as Array).size() - 1,
+		"RO13 a new journey's roost is hers: her body, her stones, the last level of %d" % (p.levels as Array).size(), "%s" % [bl.boss_rec().figure if bl != null else "no level"])
+	if bl == null or not bl.event is LordRoost:
+		return
+	var ev := bl.event as LordRoost
+	var rec := bl.boss_rec()
+	_put(bl, bl.best.paths.roomy(ev._mid + Vector3(0, 0, 40), DungeonPaths.TIGHT))
+	var seen := {}
+	hero.vitals.hp = hero.vitals.max_hp
+	_tick(bl, 9.0, func() -> bool:
+		seen[ev.mode] = true
+		return ev.mode == "ground" or ev.mode == "offer")
+	bl.points.erase("offer")
+	var lands := (rec.cell as Vector3).distance_to(ev._mid) * S
+	_tick(bl, 40.0, func() -> bool:
+		seen[ev.mode] = true
+		hero.vitals.hp = hero.vitals.max_hp
+		return seen.has("breath_out"))
+	bl._phases(bl.fight.on_hp(0.5), 0)
+	_tick(bl, 30.0, func() -> bool:
+		seen[ev.mode] = true
+		hero.vitals.hp = hero.vitals.max_hp
+		return seen.has("pass") and ev.mode == "ground")
+	_ok(["shadow", "lands", "breath_out", "hover", "shade", "pass", "ground"].all(func(m: String) -> bool: return seen.has(m)) and lands < 6.0 and ev.in_hall(rec.cell),
+		"RO13 shadow, landing by the middle, fire, flight and back to the ground, in the hall itself", "landed %.1f m from the middle; %s" % [lands, seen.keys()])
 
 
 func _roost() -> void:
