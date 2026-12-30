@@ -1143,3 +1143,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 12:39 UTC: heartbeat (running: 1230_123015_rooms_gt3 test_valley_site_dungeon_mount, 1230_123015_rooms_gt3 test_vault_interior_cut; 4 waiting)
 - 2026-12-30 12:41 UTC: GT3 takes of 1230_124107_rooms (e35d4327): test_site_shell test_every_script_loads test_valley_site_dungeon_mount. Results in RES_1230_124107_rooms_gt3.md.
 - 2026-12-30 12:45 UTC: GT3 takes of 1230_124510_motion (4ef8da89): test_fear_acts. Results in RES_1230_124510_motion_gt3.md.
+- 2026-12-30 12:46 UTC: GT3 takes of 1230_124538_worldgen (d04094e8): test_journey_countries#SEEDS_1_2_3 test_journey_countries#SEEDS_4_5_6 test_journey_countries#SEEDS_7_8_9 test_journey_countries#SEEDS_10_11_12 test_village_ground:seed=1 test_village_ground:seed=2 test_village_ground:seed=3 data_tools. Results in RES_1230_124538_worldgen_gt3.md.
