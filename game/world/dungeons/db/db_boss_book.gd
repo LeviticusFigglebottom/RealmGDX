@@ -13,6 +13,7 @@ extends RefCounted
 ## checked (each check has a planted fault in tests/test_db_bosses_unit.gd). arena(): the fair-arena check.
 ## Pure data, no nodes; SiteRng on the plan's own seed (no raw RNG). No theme nouns: every id comes from data.
 
+const NamesT := preload("res://people/valley_names.gd")
 const DATA_REL := "dungeons/db/bosses.json"
 const TEXT_SUB := "dungeons/boss_text.json"
 const SPECIES_REL := "monsters/species.json"
@@ -332,6 +333,24 @@ static func of_body(what: String, creature: String) -> Dictionary:
 ## Every fault in the boss data `D` and its theme text `T` (empty = sound). `species`: the monster species ids that
 ## exist (a body that is not one is a fault); `kinds`: the dungeon kind ids that exist, and `pending`: kind ids
 ## another part is adding (a boss may wait for one of those, never for an unknown one).
+## A lord bears no name of somebody whom the player knows by hand (data/names/canon.json): neither the first name nor the last. (The lord
+## of the blight was once Maud Harrow, who keeps his mare.)
+static func namesakes(id: String, names: Array) -> Array[String]:
+	var out: Array[String] = []
+	var C: Dictionary = NamesT.canon()
+	var known := {}
+	for p: Variant in C.get("people", []):
+		var w := Array(String(p).split(" ")).filter(func(x: String) -> bool: return not (C.get("titles", []) as Array).has(x))
+		if not w.is_empty():
+			known[w[0]] = p
+			known[w[-1]] = p
+	for n: Variant in names:
+		for w2: String in String(n).split(" "):
+			if known.has(w2) and not (C.get("titles", []) as Array).has(w2):
+				out.append("%s:namesake:%s:%s" % [id, n, known[w2]])
+	return out
+
+
 static func lint(D: Dictionary, T: Dictionary, species: Dictionary = {}, kinds: Dictionary = {}, pending: Array = []) -> Array[String]:
 	var errs: Array[String] = []
 	var R: Dictionary = D.get("rules", {})
@@ -486,6 +505,8 @@ static func lint(D: Dictionary, T: Dictionary, species: Dictionary = {}, kinds: 
 				errs.append("%s:text_no_phase_line:%d" % [id, i])
 		if bool(b.get("named", false)) and ((tx.get("names", []) as Array).is_empty() or (tx.get("epithets", []) as Array).is_empty()):
 			errs.append("%s:named_without_names" % id)
+		if not id.ends_with("@hall"):
+			errs.append_array(namesakes(id, tx.get("names", [])))
 		for s: Variant in from:
 			if String((tx.get("weakness", {}) as Dictionary).get(String(s), "")) == "":
 				errs.append("%s:text_no_weakness_line:%s" % [id, String(s)])
