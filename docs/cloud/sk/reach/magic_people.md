@@ -41,7 +41,20 @@ Storm; Belorgard licenses both). By a temple or the shrine a harmful or profane 
 4. Rot in the square: do they run without running into each other?
 
 ## A house set alight (ledger A121, V111)
-`test_sk_house_burns`, by the cast key at ten in the morning: the cottage by the Flagon catches at the third Flame on its thatch, in both runs; QA's
-twelve casts on 23 December lit none (another tree; whether they met thatch or daub is not known). It burns on, and it is one Arson in the book once enough
-of it is lost (within a minute). **Not shown:** in that minute nobody saw the fire and no bucket crew came, though the setting is "organised".
-Nor does fire in a house hurt whoever stands beside it, as far as this work has looked.
+`test_sk_house_burns`, by the cast key at ten in the morning: the cottage by the Flagon catches at the third Flame on its thatch, every run so far. (QA's twelve
+casts on 23 December lit none, on another tree.)
+- **The town comes with water.** It did not: people were counted to a house's fire response once, as the house woke, long before it was lit, and stayed counted to it.
+  A burning house now calls whoever is out and about within 30 m every two seconds (`ValleyFireCrew`). They act 20 s after they see it (the setting), the bold
+  fetch and throw, the others go away. A whole roof is more than a few buckets can put out.
+- **Whoever stands in it is burnt** (`TownFighters.burnt_by_fire`): after 30 of a hundred they drop the bucket, are hurt, alight and run home, or go down and come to.
+  The matter's own deeds hold it (Arson, Wound); nobody dies of a house fire, as nobody dies of a burn.
+- Fire from house to house (G144) was not looked at here.
+
+## Proof
+| Suite | Result |
+|---|---|
+| `test_sk_people_harm` | 21/21, planted faults caught |
+| `test_sk_street_eyes` | 9/9, planted faults caught |
+| `test_sk_house_burns` | green; with SK_ONCE=1 SK_AFAR=1 its HB3 and HB4 are red |
+| `test_magic_on_the_fallen` (PEOPLE's, its rows follow the new rule) | green |
+| `test_town_dead` (PEOPLE's) | green |
