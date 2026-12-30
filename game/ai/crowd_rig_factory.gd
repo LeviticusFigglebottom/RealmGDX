@@ -112,6 +112,16 @@ func forget(id: Variant) -> void:
 	_mutex.unlock()
 
 
+## Is what was asked for under `id` described?
+func has_desc(id: Variant) -> bool:
+	_mutex.lock()
+	var there := _ready.has(id)
+	_mutex.unlock()
+	if not there and _asked.has(id):
+		_pump()
+	return there
+
+
 func pending() -> int:
 	_mutex.lock()
 	var n := _queue.size() + _ready.size()

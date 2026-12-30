@@ -122,11 +122,13 @@ static func left_hand(lv: Node, slot: int, recipe: Dictionary, from: Vector3, to
 	if String(recipe.get("substance", "")) == "rot":
 		c.note_rot(slot)
 	BodyMarks.on_cast(lv, slot, recipe, bool(res.get("matter", false)) and not bool(recipe.get("plain", false)))
-	var judged := MagicLaw.on_cast(lv, slot, recipe, from, res, to)
+	var judged := MagicLaw.on_cast(lv, slot, recipe, from, res, to, SpellField.of(lv).meets_town(slot, recipe, from, to))
 	var ml := of(lv)
 	if ml != null:
 		ml.last_law = judged
 	SpellField.of(lv).strike(slot, recipe, from, to, bool(res.get("matter", false)))
+	if lv is LivingValley:
+		StreetEyes.of(lv).on_cast(lv as LivingValley, slot, recipe, from, judged)
 	OldRites.on_cast(lv, slot, recipe, from, to)          # a place of magic it was laid on
 	if not bool(res.get("matter", false)):
 		SpellTraces.of(lv).on_cast(slot, recipe, from, to)     # burnt grass, a watch-fire
