@@ -6,6 +6,8 @@ taken by GT6: suites test_defeat_frame, 13:38 UTC. **What is not named here is f
 
 PLANTED: DF6 is expected red here (PERF). All PASS and FAIL lines and those with "midnight" are quoted below.
 
+**DF6 is red as planted: it bites.** DF3 is a time, 102 ms where 100 are allowed, with another game beside it.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_defeat_frame | 138fcf58 | **FAIL** rc=1 | 239 | 4.9 | 0 |
