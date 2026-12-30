@@ -179,6 +179,7 @@ func _run() -> void:
 	# tell changes at midnight.
 	var tk := int(s.chronicle.call(&"get_tick"))
 	s.chronicle.call(&"run_to_tick", tk + posmod(480 - posmod(tk, 1440), 1440))
+	s.sync_all()                     # the town lives the year through now, and not in the middle of the look (GT5)
 	ValleyOrientation.sky_to_chronicle(lv)
 	await _settle(2)
 	var before := await _look(lv)

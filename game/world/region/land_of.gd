@@ -106,5 +106,5 @@ static func said_of(land: String) -> Dictionary:
 
 
 static func words() -> Dictionary:
-	var doc: Variant = DataRoot.load_json(WORDS_REL)
+	var doc: Variant = DataRoot.shared_json(WORDS_REL)      # (asked 14000 times as the map of a new journey is drawn)
 	return doc if doc is Dictionary else {}

@@ -1209,6 +1209,7 @@ $godotSuites = @(
     @{ Name = "test_struck_people"; Script = "res://tests/playtest3/test_struck_people.gd" },
     @{ Name = "test_flagon_own_hall"; Script = "res://tests/playtest3/test_flagon_own_hall.gd" },
     @{ Name = "test_first_evening_hall"; Script = "res://tests/playtest3/test_first_evening_hall.gd" },
+    @{ Name = "test_n_own_bar"; Script = "res://tests/townlife/test_n_own_bar.gd" },
     @{ Name = "test_rooms_audit"; Script = "res://tests/world/test_rooms_audit.gd" },
     @{ Name = "test_rooms_kinds_1"; Script = "res://tests/world/test_rooms_kinds_1.gd" },
     @{ Name = "test_rooms_kinds_2"; Script = "res://tests/world/test_rooms_kinds_2.gd" },
@@ -1438,6 +1439,7 @@ $godotSuites = @(
     @{ Name = "test_valley_site_dungeons_live_backend"; Script = "res://tests/world/test_valley_site_dungeons_live_backend.gd" },
     # Stage 3 C3: site dungeon levels mounted in their roster slots, region on (WIRING.md items 5-6; ~3 min).
     @{ Name = "test_valley_site_dungeon_mount"; Script = "res://scenes/valley/tests/test_valley_site_dungeon_mount.gd" },
+    @{ Name = "test_site_level_ahead"; Script = "res://scenes/valley/tests/test_site_level_ahead.gd" },
     # Cloud S live reach: banner purpose and story, clues and lore by the interact key into the save, a puzzle solved (~3 min).
     @{ Name = "test_s_site_dungeon_reach"; Script = "res://scenes/valley/tests/test_s_site_dungeon_reach.gd" },
     # Cloud DB kinds live: a new-kind mouth's prompt names kind and size, the key takes the player in, the entry
@@ -1834,6 +1836,7 @@ if ($Profile -eq "full") {
         @{ Name = "test_quest_sync_place"; Script = "res://tests/world/test_quest_sync_place.gd" },
         @{ Name = "test_quest_slice"; Script = "res://tests/world/test_quest_slice.gd" },
         @{ Name = "test_ground_shortcuts"; Script = "res://tests/world/test_ground_shortcuts.gd" },
+        @{ Name = "test_land_words_once"; Script = "res://tests/world/test_land_words_once.gd" },
     @{ Name = "test_place_shortcuts"; Script = "res://tests/world/test_place_shortcuts.gd" },
         @{ Name = "test_brawl_cost"; Script = "res://tests/world/test_brawl_cost.gd" },
         @{ Name = "test_swing_cost"; Script = "res://tests/world/test_swing_cost.gd" },

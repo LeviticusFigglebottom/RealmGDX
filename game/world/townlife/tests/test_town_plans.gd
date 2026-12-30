@@ -17,11 +17,14 @@ var _fails := 0
 
 class Towns:
 	extends TownLife
-	var place := 1
+	# Another place is another town far off: what towns() goes by (its key) is no longer what it was, and nothing else is forgotten.
+	var place := 1:
+		set(p):
+			if p != place:
+				_tk_away = -1
+				_towns_key = ""
+			place = p
 	var wealth := 1
-
-	func _towns_key_of(_lv: Node) -> String:
-		return "%d:7:8:%d" % [SEED, place]
 
 	func valley_town(_lv: Node) -> Dictionary:
 		return {"sid": "valley", "entity": 1, "name": "Town %d" % place, "tier": "village", "wealth": 1, "culture": "", "family": "", "trades": [],

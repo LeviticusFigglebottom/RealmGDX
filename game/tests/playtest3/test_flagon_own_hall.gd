@@ -132,6 +132,22 @@ func _run() -> void:
 	guest.phase = ValleyResidents.PH_AT
 	var pid := int(store.person_by_key(StringName(guest.key)))
 	var liked := int((store.rels.get(pid, {}).get(me, {}) as Dictionary).get("opinion", 0))
+	var mem: DialogueMemory = v.session.deeds.dialogue.memory(me)
+	mem.last_talk.erase(pid)
+	mem.first_talk.erase(pid)
+	var met := {}
+	for plant: String in ["stranger", ""]:
+		FlagonHall.planted = plant
+		hall._own_state().erase("round_day")
+		hall.choose("round")
+		v.session.deeds.dialogue.sessions.clear()
+		var words := str((v.session.deeds.dialogue._open(me, pid) as Dictionary).get("lines", []))
+		met[plant] = [v.session.deeds.dialogue.is_first_meeting(me, pid), words.left(200)]
+		mem.last_talk.erase(pid)
+		mem.first_talk.erase(pid)
+	hall._own_state().erase("round_day")
+	ok("FH7", met["stranger"][0] and not met[""][0], "whoever drank on him tonight does not take him for a new face; planted: does", met)
+	liked = int((store.rels[pid][me] as Dictionary)["opinion"])
 	var stood := hall.choose("round")
 	var again := hall.choose("round")
 	ok("FH7", bool(stood["ok"]) and int((store.rels[pid][me] as Dictionary)["opinion"]) > liked and not bool(again["ok"]), "a round for the house: they like him the better, once a day", [stood, again])
