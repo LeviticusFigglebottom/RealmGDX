@@ -178,7 +178,7 @@ Row 4, shortcut_clash_lint check (Python): pass, 0 errors.
 | test_town_blessing_live (ten_commits) | fed5ee5c | pass | 287 | 5.1 | 0 |
 | test_town_blessing_live (PROBE2) | 6cde8006 | **FAIL** rc=3 | 183 | 4.8 | 0 |
 | test_town_blessing_live (newest_join) | 11fb704d | **FAIL** rc=1 | 271 | 5.3 | 0 |
-| test_town_blessing_live (PROBE_newest) | 11fb704d | **FAIL** rc=3 | 179 | 5.0 | 0 |
+| test_town_blessing_live (PROBE_lens) | 11fb704d | **FAIL** rc=3 | 181 | 4.9 | 0 |
 
 **test_kin_greets_refused** @ 6cde8006 (rc=1, 372 s)
 ```
@@ -400,30 +400,43 @@ GT6PROBE opened false hint [] pressed false forced { "ok": false, "text": "" } p
 FAIL BT3p the temple's prayer is off that day; planted: asked for directly it is refused, no money taken
 ```
 
-**test_town_blessing_live (PROBE_newest)** @ 11fb704d (rc=3, 179 s)
+**test_town_blessing_live (PROBE_lens)** @ 11fb704d (rc=3, 181 s)
 ```
 ... last lines:
-region settlement hamlet_2 "Belunford" at (620, 40): timber, street round timber_yard, 28 buildings, fenfolk, deepwood
-region settlement hamlet_3 "Beliawyn" at (-500, -520): iron, street round forge_yard, 25 buildings, fenfolk, pine_upland
-PAIR wind back in a second: 28.80 without, 33.12 with the road's blessing (+15.0%)
-PASS BT2 a prayer at the wayside shrine gives a blessing with an end, on the card and on the HUD  [A little roofed shrine with a lamp that someone keeps lit. Travellers leave a copper and a prayer for the road. Between the step and the wall something shines: a pilgrim's badge, lost by a person who will have looked for it here first. Something in your chest unknots. The road's breath: your wind comes back 15% faster, until 03:11 tomorrow. You learn of the hedge-bank warren, about 110 m south-east of here. It is on your map now. | Who is here: a pilgrim kneeling, lips moving | State: tended | Yo
-PASS BT2b the wind comes back faster by its number  [28.80 -> 33.12, wanted +15%]
-PASS BT3 again the same day: words, no blessing  [A little roofed shrine with a lamp that someone keeps lit. Travellers leave a copper and a prayer for the road. You have had your blessing for today. Come back tomorrow.]
-GT6PROBE 0 of valley:temple: he (88.04537, 4.501078, -14.39926) looks (0.032408, 0.0, -0.99947), place (88.0, 4.5, -13.0), prompt [[@interact] Kneel at the wayside shrine], card false, places { "ok": true, "text": "", "refused": "", "choice": "leave", "poi": "wayshrine", "set": {  }, "leave": true }
-GT6PROBE 1 of valley:temple: he (88.04537, 4.501078, -14.39926) looks (0.032408, 0.0, -0.99947), place (88.0, 4.5, -13.0), prompt [[@interact] Kneel at the wayside shrine], card false, places { "ok": true, "text": "", "refused": "", "choice": "leave", "poi": "wayshrine", "set": {  }, "leave": true }
+GT6PROBE2 lens looks (-0.031763, -0.198669, 0.979552) from (88.0797, 6.076651, -15.45807); to the temple's place (-0.032409, -0.00077, 0.999474)
+GT6PROBE2   near: wp:wayshrine wayshrine at (88.0, 4.5, -14.4), 0.05 m, direction (-0.999587, -0.023742, -0.016199)
 GT6PROBE 2 of valley:temple: he (88.04537, 4.501078, -14.39926) looks (0.032408, 0.0, -0.99947), place (88.0, 4.5, -13.0), prompt [[@interact] Kneel at the wayside shrine], card false, places { "ok": true, "text": "", "refused": "", "choice": "leave", "poi": "wayshrine", "set": {  }, "leave": true }
+GT6PROBE2 lens looks (-0.031763, -0.198669, 0.979552) from (88.0797, 6.07807, -15.45807); to the temple's place (-0.032409, -0.00077, 0.999474)
+GT6PROBE2   near: wp:wayshrine wayshrine at (88.0, 4.5, -14.4), 0.05 m, direction (-0.999587, -0.023742, -0.016199)
 GT6PROBE 3 of valley:temple: he (88.04537, 4.501078, -14.39926) looks (0.032408, 0.0, -0.99947), place (88.0, 4.5, -13.0), prompt [[@interact] Kneel at the wayside shrine], card false, places { "ok": true, "text": "", "refused": "", "choice": "leave", "poi": "wayshrine", "set": {  }, "leave": true }
+GT6PROBE2 lens looks (-0.031763, -0.198669, 0.979552) from (88.0797, 6.08546, -15.45807); to the temple's place (-0.032409, -0.00077, 0.999474)
+GT6PROBE2   near: wp:wayshrine wayshrine at (88.0, 4.5, -14.4), 0.05 m, direction (-0.999587, -0.023742, -0.016199)
 GT6PROBE 4 of valley:temple: he (88.04537, 4.501078, -14.39926) looks (0.032408, 0.0, -0.99947), place (88.0, 4.5, -13.0), prompt [[@interact] Kneel at the wayside shrine], card false, places { "ok": true, "text": "", "refused": "", "choice": "leave", "poi": "wayshrine", "set": {  }, "leave": true }
+GT6PROBE2 lens looks (-0.031763, -0.198669, 0.979552) from (88.0797, 6.086194, -15.45807); to the temple's place (-0.032409, -0.00077, 0.999474)
+GT6PROBE2   near: wp:wayshrine wayshrine at (88.0, 4.5, -14.4), 0.05 m, direction (-0.999587, -0.023742, -0.016199)
 GT6PROBE 5 of valley:temple: he (88.04537, 4.501078, -14.39926) looks (0.032408, 0.0, -0.99947), place (88.0, 4.5, -13.0), prompt [[@interact] Kneel at the wayside shrine], card false, places { "ok": true, "text": "", "refused": "", "choice": "leave", "poi": "wayshrine", "set": {  }, "leave": true }
 ```
 
-test_town_blessing_live (PROBE_newest) @ 11fb704d, lines asked for:
+test_town_blessing_live (PROBE_lens) @ 11fb704d, lines asked for:
 ```
+GT6PROBE2 lens looks (-0.112148, -0.139543, -0.983845) from (1.102772, 5.778875, -17.71205); to the temple's place (-0.113256, -0.000139, -0.993566)
 GT6PROBE 0 of valley:general_shop: he (0.658559, 3.250195, -21.60901) looks (0.113256, 0.0, 0.993566), place (0.5, 3.25, -23.0), prompt [[@interact] Shop at Cobb and Daughters], card true, places {  }
+GT6PROBE2 lens looks (-0.031763, -0.198669, 0.979552) from (88.06663, 6.088205, -15.05461); to the temple's place (-0.032409, -0.00077, 0.999474)
+GT6PROBE2   near: wp:wayshrine wayshrine at (88.0, 4.5, -14.4), 0.05 m, direction (-0.999587, -0.023742, -0.016199)
 GT6PROBE 0 of valley:temple: he (88.04537, 4.501078, -14.39926) looks (0.032408, 0.0, -0.99947), place (88.0, 4.5, -13.0), prompt [[@interact] Kneel at the wayside shrine], card false, places { "ok": true, "text": "", "refused": "", "choice": "leave", "poi": "wayshrine", "set": {  }, "leave": true }
+GT6PROBE2 lens looks (-0.031763, -0.198669, 0.979552) from (88.07912, 6.075116, -15.44024); to the temple's place (-0.032409, -0.00077, 0.999474)
+GT6PROBE2   near: wp:wayshrine wayshrine at (88.0, 4.5, -14.4), 0.05 m, direction (-0.999587, -0.023742, -0.016199)
 GT6PROBE 1 of valley:temple: he (88.04537, 4.501078, -14.39926) looks (0.032408, 0.0, -0.99947), place (88.0, 4.5, -13.0), prompt [[@interact] Kneel at the wayside shrine], card false, places { "ok": true, "text": "", "refused": "", "choice": "leave", "poi": "wayshrine", "set": {  }, "leave": true }
+GT6PROBE2 lens looks (-0.031763, -0.198669, 0.979552) from (88.0797, 6.076651, -15.45807); to the temple's place (-0.032409, -0.00077, 0.999474)
+GT6PROBE2   near: wp:wayshrine wayshrine at (88.0, 4.5, -14.4), 0.05 m, direction (-0.999587, -0.023742, -0.016199)
 GT6PROBE 2 of valley:temple: he (88.04537, 4.501078, -14.39926) looks (0.032408, 0.0, -0.99947), place (88.0, 4.5, -13.0), prompt [[@interact] Kneel at the wayside shrine], card false, places { "ok": true, "text": "", "refused": "", "choice": "leave", "poi": "wayshrine", "set": {  }, "leave": true }
+GT6PROBE2 lens looks (-0.031763, -0.198669, 0.979552) from (88.0797, 6.07807, -15.45807); to the temple's place (-0.032409, -0.00077, 0.999474)
+GT6PROBE2   near: wp:wayshrine wayshrine at (88.0, 4.5, -14.4), 0.05 m, direction (-0.999587, -0.023742, -0.016199)
 GT6PROBE 3 of valley:temple: he (88.04537, 4.501078, -14.39926) looks (0.032408, 0.0, -0.99947), place (88.0, 4.5, -13.0), prompt [[@interact] Kneel at the wayside shrine], card false, places { "ok": true, "text": "", "refused": "", "choice": "leave", "poi": "wayshrine", "set": {  }, "leave": true }
+GT6PROBE2 lens looks (-0.031763, -0.198669, 0.979552) from (88.0797, 6.08546, -15.45807); to the temple's place (-0.032409, -0.00077, 0.999474)
+GT6PROBE2   near: wp:wayshrine wayshrine at (88.0, 4.5, -14.4), 0.05 m, direction (-0.999587, -0.023742, -0.016199)
 GT6PROBE 4 of valley:temple: he (88.04537, 4.501078, -14.39926) looks (0.032408, 0.0, -0.99947), place (88.0, 4.5, -13.0), prompt [[@interact] Kneel at the wayside shrine], card false, places { "ok": true, "text": "", "refused": "", "choice": "leave", "poi": "wayshrine", "set": {  }, "leave": true }
+GT6PROBE2 lens looks (-0.031763, -0.198669, 0.979552) from (88.0797, 6.086194, -15.45807); to the temple's place (-0.032409, -0.00077, 0.999474)
+GT6PROBE2   near: wp:wayshrine wayshrine at (88.0, 4.5, -14.4), 0.05 m, direction (-0.999587, -0.023742, -0.016199)
 GT6PROBE 5 of valley:temple: he (88.04537, 4.501078, -14.39926) looks (0.032408, 0.0, -0.99947), place (88.0, 4.5, -13.0), prompt [[@interact] Kneel at the wayside shrine], card false, places { "ok": true, "text": "", "refused": "", "choice": "leave", "poi": "wayshrine", "set": {  }, "leave": true }
 ```
