@@ -84,6 +84,7 @@ func _one(where: String) -> void:
 		await _physics(4)
 	for x: ValleyResidents.Agent in _here():          # nobody is so fond of him as to stand over him: who stands and fights is always met first
 		(tf._store().call(&"rel", tf._pid(x), tf._pid(a)) as Dictionary).merge({"opinion": 0, "bonds": 0}, true)
+	tf.planted_sit_on = where == "planted"
 	var down := await _fell(a)
 	await _physics(60)
 	if where == "planted":

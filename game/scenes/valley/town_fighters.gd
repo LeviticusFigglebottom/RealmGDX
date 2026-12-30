@@ -767,6 +767,8 @@ func _run_for_the_watch(a: ValleyResidents.Agent, ev: int, teller: int) -> bool:
 
 ## Out of his reach: straight away from him if the way is free, else the freest of the other ways.
 func _get_away(a: ValleyResidents.Agent, from: Vector3) -> void:
+	if planted_sit_on:
+		return
 	var here := Vector2(a.pos.x, a.pos.z)
 	var off := here - Vector2(from.x, from.z)
 	off = off.normalized() if off.length() > 0.05 else Vector2(sin(a.yaw), cos(a.yaw))

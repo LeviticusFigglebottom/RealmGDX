@@ -7,6 +7,7 @@ extends SceneTree
 ##   FH7  the pot, the cask and the guest book of the old room are in the hall and do what they did, and the book keeps
 ##   FH4  PLANTED: without the mark (a journey from before) the door leads into the old room as it did
 ##   FH5  the four who lived only in the old room are people of the town there, once each, and in the hall in the evening
+##   FH8  two places at the tables stay free for the player at every hour, nobody sits, stands or is bound there; PLANTED: without the mark they fill
 ##   godot --headless --path game --script res://tests/playtest3/test_flagon_own_hall.gd
 
 const LJ := preload("res://tests/life/life_journey.gd")
@@ -40,6 +41,29 @@ func _room_at(v: LivingValley, at: Vector3) -> int:
 		if bool(v.world.landscape.call(&"in_tavern", at + way)) and v.get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty():
 			n += 1
 	return n
+
+
+## The hall at `hour`: the kept places, who is on, by or bound for one, and who stands in another.
+func _kept(v: LivingValley, hour: float) -> Dictionary:
+	ValleyOrientation.pass_minutes(v, int(fposmod(hour - float(v.atmosphere_rig.get_hour()), 24.0) * 60.0))
+	for _i in 360:
+		await process_frame
+	var res := v.ai_director.residents
+	var keep: Array = res.places.seats.values().filter(func(s: Dictionary) -> bool: return bool(s["keep"]))
+	var there := res.agents.filter(func(a: ValleyResidents.Agent) -> bool: return a.phase == ValleyResidents.PH_AT and bool(v.world.landscape.call(&"in_tavern", a.pos)))
+	var on: Array = []
+	for s: Dictionary in keep:
+		if String(s["holder"]) != "":
+			on.append(s["holder"])
+		for a: ValleyResidents.Agent in there:
+			if Vector2(a.pos.x, a.pos.z).distance_to(s["pos"]) < 0.7:
+				on.append(a.key)
+	var into: Array = []
+	for i in there.size():
+		for k in i:
+			if (there[i].pos as Vector3).distance_to(there[k].pos) < 0.35:
+				into.append([there[i].key, there[k].key])
+	return {"places": keep.size(), "on": on, "there": there.size(), "sit": there.filter(func(a: ValleyResidents.Agent) -> bool: return a.seated).size(), "in each other": into}
 
 
 func _run() -> void:
@@ -143,6 +167,13 @@ func _run() -> void:
 	hall.open_card("cask")
 	ok("FH7", hall.card_open() and v._is_any_modal_open(), "the card opens and has the screen", "")
 	hall._on_choice("leave")
+	for h: float in [12.5, 18.5, 19.5, 22.0]:
+		var k := await _kept(v, h)
+		ok("FH8", int(k["places"]) == 2 and (k["on"] as Array).is_empty(), "two places at the tables free at %.1f" % h, k)
+	BelorgardPlaces.planted_no_keep = true
+	var full := await _kept(v, 20.0)
+	BelorgardPlaces.planted_no_keep = false
+	ok("FH8", not (full["on"] as Array).is_empty(), "PLANTED: without the mark somebody has them at eight", full)
 	v.session.rooms_rev = RoomsSwitch.OLD
 	ok("FH7", hall.interact_candidates(e["room_center"]).is_empty(), "none of it in a journey from before", "")
 	fam.build(v.world, false)
