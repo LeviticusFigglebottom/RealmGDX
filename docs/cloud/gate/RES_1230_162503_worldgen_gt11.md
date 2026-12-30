@@ -1,10 +1,10 @@
-# Result 1230_162503_worldgen_gt11 (part, 1 to come, 17:07 UTC, by GT11)
+# Result 1230_162503_worldgen_gt11 (part, 2 to come, 17:07 UTC, by GT11)
 - branch: claude/prod-worldgen-four-try4 @ 93897a24; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
 - first runs: **12 pass, 8 not**; SCRIPT ERROR lines, all runs: 0
 
 **Taken by GT11, 16:28 UTC: test_every_script_loads, test_settlement_placement, test_settlement_voice, test_settlement_looks, test_settlement_animals, test_settlement_services, test_settlement_dress, test_quarter_edge_places, test_quarters, test_hamlets_whole, test_biome_looks, test_roadside, test_region_pages, test_wide_journey, test_post_rail, test_wall_grain, test_db_mouths, test_we_water_unit, test_hamlet_book, tests/ui/test_place_signs.gd, test_we_settlement_sky.** What is not named here is free.
 
-**In short, against 3d268baf:** cured are hamlet_book, post_rail, we_water_unit (its plants bite again), we_settlement_sky, db_mouths. Better: quarter_edge_places from 19 faults to 10 and its QP3 gone; hamlet pads from 12,694 cells off their height to 8; settlement_dress from 3 red rows to 1; quarters from 5 to 3. **Untouched:** hamlets_whole (a field 1.06 m off its land; pens with a trough for a middle), roadside (36 of 38 milestones), and in region_pages 19 wet cells over a dry neighbour, the rise at the bounds and the two highroads out. The shipped field cache and "the rise is a slope" in region_pages are red on 62c9a3d8 as well.
+**In short, against 3d268baf:** cured are hamlet_book, post_rail, we_water_unit (its plants bite again), we_settlement_sky, db_mouths. Better: quarter_edge_places from 19 faults to 10 and its QP3 gone; hamlet pads from 12,694 cells off their height to 8 (but the row now looks at 24,694 cells, not at 236,732, so part of that is the measure); settlement_dress from 3 red rows to 1; quarters from 5 to 3. **Untouched:** hamlets_whole (a field 1.06 m off its land; pens with a trough for a middle), roadside (36 of 38 milestones), and in region_pages 19 wet cells over a dry neighbour, the rise at the bounds and the two highroads out. The shipped field cache and "the rise is a slope" in region_pages are red on 62c9a3d8 as well.
 - test_place_signs is the one of game/tests/ui, as asked; this morning's (1230_015542) was the one of game/tests/wild.
 - Newly faulty in test_quarters: seed 3 hamlet_5, its middle is a bench, not its market_cross (on 3d268baf the row there was "is one quarter"). Of the borders in test_biome_looks the narrowest are 13 and 15 m now (6, 10, 11 before).
 - test_settlement_placement, the settlements with faults, uncut (they stand above an "ok" line and are not in the extract below):
@@ -114,7 +114,7 @@ FAIL the bounds are closed by a rise: at 0 of 1726 places round them (134 more l
 FAIL each of the 2 highroads that leave the valley runs up a pass: the bed climbs at least -0.1 m in its first 120 m past the bounds, never steeper than 8%
 ```
 
-Still to come: test_wide_journey
+Still to come: test_biome_looks (again), test_wide_journey
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
