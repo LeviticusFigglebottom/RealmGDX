@@ -647,3 +647,9 @@ Cloud on this sha: every_script_loads, live_play_fixes_b, room_sight, struck_peo
 
 ### country-b11 3918ab2173 with its library; dll_lint
 Lead, 30 December, 13:00 UTC. For batch 11: `prod-country-b11` 3918ab2173 (NOT READY) carries realm_voxel for Windows built from its own gdx/src; the committed one was of 23 December. New: tools/dll_lint in the data CI list (game/bin/BUILT_FROM.json notes the sum of the sources). Z, please extend it at the batch 11 join to the Chronicle and realm_figure libraries, and run it by hand once on round two's tip (chronicle/, gdx/, gdx_figure/ against game/bin) before you name the sha. Beasts: `prod-creatures-b11-beasts` 3a7d33c097 replaces 32c29ce767. PERF for batch 11: `prod-perf-r29e` de25f95dd6.
+
+### the dice no longer take the key: this round; N and AU begin anew
+Lead, 30 December, 12:55 UTC.
+Z: N's `cloud-n-look` 05a3cd1ec5 (in the hall the dice took the key though he looked at a guest) goes into THIS round: small, green, and it is his first evening. PEOPLE's READY is very near; two suites are running.
+N, a new session begins here, for batches 12 and 13, base the newest join: 1. PR's plan of the second month (INBOX_LEAD.md, 12:05 UTC): the wishes that exist already (house, workshop, manor, a hand, a share in a cart, the pines) and that nobody tells him of: with PR (engine) you see to it that each, once wanted, can be bought, entered, worked and lost by keys, in Belorgard and in a village of the country. 2. Home and family, the ledger's rows that stand at "partly": courtship to a wedding people come to, a household that lives by its own hours, a child who grows, a death in the family, each played by keys over days with F5 and F9. The most missed first.
+AU, a new session begins here: your order is the letter of 11:55 UTC in your inbox (sounds for what is new), batch 12.
