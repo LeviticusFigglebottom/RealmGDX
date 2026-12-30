@@ -255,7 +255,25 @@ func _until_court_hours(v: LivingValley, ct: ValleyCourt, max_nights: int = 3) -
 
 
 ## Hears one case through the cards: the bench, the case, the verdict. Returns the court's last verdict ({} if none).
+## Whom the day's draw names depends on who lives in the town, and some have nobody. Then one who has people is reported.
+func _someone_with_kin(ct: ValleyCourt) -> void:
+	for cs: Dictionary in ct.docket():
+		if not ct.kin_of(int(cs["accused"])).is_empty():
+			return
+	var store := ct._store()
+	var ids: Array = store.persons.keys()
+	ids.sort()
+	for id: int in ids:
+		if ct._role(store, id) in (ct.cfg().get("accused_roles", []) as Array) and not ct.kin_of(id).is_empty():
+			for other: int in ids:
+				if other != id and ct._role(store, other) != "" and ct._alive_resident(store, other):
+					if not ct.add_report(id, other, "theft from %s" % store.display_name(other), "Theft", 20, 0, {}).is_empty():
+						return
+
+
 func _hear(v: LivingValley, ct: ValleyCourt, verdict: String, prefer_kin: bool = false) -> Dictionary:
+	if prefer_kin:
+		_someone_with_kin(ct)
 	var ids := await _open_bench(v)
 	var case_id := ""
 	for id: String in ids:
