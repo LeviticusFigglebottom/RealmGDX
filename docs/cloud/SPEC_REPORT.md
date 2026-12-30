@@ -78,10 +78,12 @@ The history is the same every time: 12 worlds, five ways of running them, not on
 
 So the worlds are told apart now and something can go wrong, but he reads two thirds of the time, and who simply follows the goal line still finishes no errand. The tax collector says one sentence up to eleven times in ten minutes; reported.
 
+**Depth:** 191 moments with a choice in town where it was 88, and 92 real decisions where it was 60. But half of the new moments are only something to look at. And loading a save does not give back everything: a villagers' matter that began before F9 does not begin again after it. Reported.
+
 ## What nobody has measured
 - Every picture, sound and frame time on this version: 40 demands, most of them for the PC.
 - A month of play in any world. Begun today by the presets lane.
-- Depth on this version: being measured now. My own instruments began their journeys in the old room of the Flagon; that is mended, and no number out of the old room is used here.
+- What a choice still means a week later: the instrument could not tell it this time.
 
 ## What only you can answer
 - Does the game open in first or in third person? The plan says first, the game opens in third.
