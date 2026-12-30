@@ -404,6 +404,19 @@ static func _even(g: SettlementCity.Ground, place: Dictionary) -> void:
 			var t := 1.0
 			while t > 0.55 and (absf(g.cx.lay_y(mid + arm * t) - y0) > arm.length() * t * RegionSites.WAY_GRADE * 0.8 + 0.25 or steps and _step_m(g, mid + arm * t) > OFF_LAND_M * 0.85):
 				t -= 0.05
+			if steps and _step_m(g, mid + arm * t) > OFF_LAND_M * 0.85:      # rock right through the arm: in as far as good ground goes, or where it breaks least
+				var least := INF
+				var kept := t
+				var u := 1.0
+				while u > 0.25:
+					var off := _step_m(g, mid + arm * u)
+					if off <= OFF_LAND_M * 0.85 and u < kept:
+						t = u
+						break
+					if off < least:
+						least = off
+						t = u
+					u -= 0.05
 			pts[i] = mid + arm * t
 		place[key] = pts
 	_boxed(place)
