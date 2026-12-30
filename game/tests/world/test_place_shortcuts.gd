@@ -177,7 +177,7 @@ func _long_town(tl: TownLife, pos: Vector3) -> Array:
 	var out: Array = []
 	var reach := float(TownCatalog.top().get("reach_m", 3.2))
 	for b: Dictionary in tl.businesses(lv):
-		if _flat(b["pos"], pos) <= reach:
+		if _flat(b["pos"], pos) <= reach and not TownLife.asked_at_its_bar(lv, b):      # the Flagon's own bar answers for it
 			out.append({"id": TownLife.ID_PREFIX + String(b["bid"]), "pos": Vector3(b["pos"].x, pos.y, b["pos"].z), "reach": reach})
 	for hn: String in tl.handlers.keys():
 		if (tl.handlers[hn] as Object).has_method(&"part_candidates"):
@@ -204,7 +204,11 @@ func _town_doors(tl: TownLife) -> Array:
 func _battles(wild: ValleyPlaces) -> Array:
 	var bad: Array = []
 	var of_one := 0
-	for p: Dictionary in wild.plan_list:
+	var rows := wild.plan_list.duplicate()
+	var now := int(lv.session.chronicle.call(&"get_year"))
+	for back in 3:                              # a country may have no battle of its own: three laid here, this year's too
+		rows.append({"id": "laid:%d" % back, "poi": "battlefield", "pos": Vector3(300.0, 0.0, 300.0 + back), "site": {"kind": "battlefield", "year": now - back * 4, "source": {}}})
+	for p: Dictionary in rows:
 		var years := int(wild.lore_facts(lv, p).get("battle_years_ago", -1))
 		of_one += int(years >= 0)
 		if wild.battle_years(lv, p) != years:
@@ -215,7 +219,7 @@ func _battles(wild: ValleyPlaces) -> Array:
 		wild.body_state(String(p["id"]), lv)
 	if wild.lore_asked != read:
 		bad.append(["the bodies' states read the lore", wild.lore_asked - read])
-	return [wild.plan_list.size(), bad, of_one, wild._years.size()]
+	return [rows.size(), bad, of_one, wild._years.size()]
 
 
 func _earth() -> Array:
