@@ -5,6 +5,7 @@ extends "res://tests/qa/pt14/pz_street.gd"
 ##          down; round the people. CAUGHT: under 0.12 m in half a second with W down. Then the sit key by two tables and four blows beside one
 ##   pages  each thing of the hall by E and by its card's rows (arrows, Enter)
 ##   kill   he goes for a guest with his sword till they lie, twice more by a press of its own, and 60 s of who does what; who=<key>
+##   comp   comp=N (0 to 4) companions walk with him (HARNESS: put into the party), and he asks for a bed at the bar by E, as he would
 const STEP := 0.15
 var caught := 0
 
@@ -444,6 +445,49 @@ func do_night() -> void:
 	await p.idle(1.0)
 	o_("out by the door: in the hall %s, in '%s'; journal %s" % [in_hall(), (p.j.launcher as RealmLauncher).active_scene_id, " | ".join(on_screen()).right(700).left(500)])
 	await p.close_all()
+
+
+func do_comp() -> void:
+	var cp := (p.v.session.progression as Object).get(&"companion_party") as CompanionParty
+	var n := 4
+	for s: String in OS.get_cmdline_user_args():
+		if s.begins_with("comp="):
+			n = int(s.trim_prefix("comp="))
+	var gate := cp.recruit_gate
+	cp.recruit_gate = Callable()                                                # HARNESS
+	for cid: String in ["comp_maren", "comp_bram", "comp_vespera", "comp_hilda"].slice(0, n):
+		o_("   joins: %s %s" % [cid, str(cp.recruit_companion(p.v.local_slot, cid, p.tick()).get("ok", false))])
+	cp.recruit_gate = gate
+	await p.idle(4.0)
+	await into()
+	var bar := FlagonDoor.of(p.v).rest_point(Vector3.ZERO)
+	for t in 6:
+		await leg("the bar", bar, 0.35)
+		p.look_at(FlagonHall.of(p.v).at("bed"))
+		var seen := {}
+		for _i in 30:
+			await p.idle(0.1)
+			seen[p.hud_prompt()] = int(seen.get(p.hud_prompt(), 0)) + 1
+		var w0 := p.hud_prompt()
+		await p.key("E")
+		await p.idle(1.2)
+		var rq := ValleyRest.of(p.v)
+		o_("   try %d: %.2f m from the bar's place, words in 3 s %s; E on '%s' -> bed card %s, page '%s'" % [t + 1, bar.distance_to(p.v.player_actor.global_position), str(seen), w0, rq.card_open(), p.panel()])
+		if not rq.card_open():
+			await p.close_all()
+			continue
+		var ids: PackedStringArray = rq.choice_ids()
+		o_("   rows %s: %s" % [str(ids), p.card_text().left(300)])
+		var t0: int = p.tick()
+		for want_: String in ["sleep", "night", "room"]:
+			if ids.has(want_):
+				rq._card.choice_selected.emit(want_)
+				break
+		await p.idle(6.0)
+		await p.close_all()
+		o_("   slept %d min; party %d; %s" % [p.tick() - t0, cp.get_party(p.v.local_slot).size(), " | ".join(on_screen()).left(300)])
+		break
+	await fit_("the night with %d companions" % n)
 
 
 func fit_(after: String) -> void:
