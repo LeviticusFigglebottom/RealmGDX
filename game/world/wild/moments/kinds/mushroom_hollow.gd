@@ -135,7 +135,7 @@ func _lay() -> void:
 	if ended() == 0:
 		folk("tenant", doc["tenant"], foot(pt(home_way() + 0.22, rule("outer_m") + 1.7)), home_way() + PI, "idle_look")
 		if not carries:
-			_low("stool", foot(pt(home_way() - 0.16, rule("outer_m") + 0.9)), "stool", 0.6)
+			_low("stool", foot(pt(home_way() - 0.16, rule("outer_m") + 0.9)), "stool_" + String(tale_row().get("load", "bell")), 0.6)
 	elif String(end_row().get("rim", "")) != "":
 		_low("at_rim", rim(), String(end_row()["rim"]), 0.5)
 
@@ -193,10 +193,16 @@ static func _draw_small(c: PoiCanvas) -> void:
 
 static func _draw_thing(c: PoiCanvas, what: String) -> void:
 	match what:
-		"stool":                              # a toadstool, with what has to go in lying on it
+		"stool_bell", "stool_shawl", "stool_paper":      # a toadstool, with what has to go in lying on it
 			box(c, "bone", Vector3(-0.1, 0.0, -0.1), Vector3(0.1, 0.5, 0.1))
 			lump(c, "door", Vector3(0.0, 0.62, 0.0), Vector3(0.5, 0.16, 0.5), 0.05)
-			box(c, "straw", Vector3(-0.1, 0.8, -0.1), Vector3(0.1, 0.98, 0.1))
+			match what:
+				"stool_bell":
+					box(c, "straw", Vector3(-0.1, 0.8, -0.1), Vector3(0.1, 0.98, 0.1))
+				"stool_shawl":
+					box(c, "accent", Vector3(-0.2, 0.8, -0.14), Vector3(0.2, 0.86, 0.14))
+				"stool_paper":
+					box(c, "bone", Vector3(-0.14, 0.8, -0.1), Vector3(0.14, 0.86, 0.1))
 		"tower", "tower_bell", "tower_flag", "tower_foot":
 			for x: float in [-0.4, 0.3]:
 				for z: float in [-0.4, 0.3]:

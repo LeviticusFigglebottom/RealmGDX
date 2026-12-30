@@ -153,7 +153,7 @@ static func _draw_stays(c: PoiCanvas, what: String) -> void:
 				c.ring("timber", c.vi(x), c.cz + 3, 1.9, 1.2, c.gy + 1, c.gy + 1)
 		"bare":
 			box(c, "stone", Vector3(-0.1, 0.0, -0.8), Vector3(0.1, 0.12, -0.6))
-			bar(c, "timber", Vector3(-0.9, 0.05, 0.6), Vector3(0.5, 0.05, 0.8), 1)      # a stick that somebody has thrown away
+			bar(c, "timber", Vector3(-0.9, 0.2, 0.6), Vector3(0.5, 0.2, 0.8), 1)      # a stick that somebody has thrown away
 		"mound":
 			lump(c, "soil", Vector3(0.0, 0.1, 0.0), Vector3(0.8, 0.3, 0.5), 0.15)
 			bar(c, "bark", Vector3(-0.6, 0.0, -0.8), Vector3(-0.2, 1.5, -0.6), 1)

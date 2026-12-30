@@ -1,5 +1,5 @@
 {
- "doc": "The mushroom hollow: a town as high as his boot in the grass before the small tenant's door. out_m: so far before the body its square lies, where the ground is evenest. Two walls of houses at outer_m and inner_m, one every house_m, with a gate of gate_m in each; he breaks a house within tread_m of his foot, and within tread_run_m when he goes faster than run_mps. `most` on one way in and he is sent out again; farther than away_m from the square counts as gone. Two answers in the square: one, other; an end says what stands in the square from then on (stands), whether a street was laid through the walls for him (lane) and what lies at the rim (rim). {trod}: trod0, trod1 or trod_more, by how many he has broken.",
+ "doc": "The mushroom hollow: a town as high as his boot in the grass before the small tenant's door. out_m: so far before the body its square lies, where the ground is evenest. Two walls of houses at outer_m and inner_m, one every house_m, with a gate of gate_m in each; he breaks a house within tread_m of his foot, and within tread_run_m when he goes faster than run_mps. `most` on one way in and he is sent out again; farther than away_m from the square counts as gone. Two answers in the square: one, other; an end says what stands in the square from then on (stands), whether a street was laid through the walls for him (lane) and what lies at the rim (rim). load: what lies on the toadstool (bell, shawl, paper). {trod}: trod0, trod1 or trod_more, by how many he has broken.",
  "out_m": [7.0, 9.5, 12.0], "outer_m": 4.7, "inner_m": 2.3, "house_m": 0.6, "gate_m": 2.1, "tread_m": 0.5, "tread_run_m": 0.95, "run_mps": 4.6, "most": 4, "away_m": 11.0, "walkers": 14,
  "tenant": {"role": "commoner", "sex": "f", "age_band": "child"}, "stands": "tower",
  "cues": {"take": "hand_lift_1", "set": "hand_peg_1", "crunch": "pe_break_wood_1", "stop": "pe_bell_small_1"},
@@ -37,7 +37,7 @@
  ],
  "tales": [
   {},
-  {"said": "People say that the one who lives there was not always as big as that.", "stands": "house",
+  {"said": "People say that the one who lives there was not always as big as that.", "stands": "house", "load": "shawl",
    "words": {
     "take": "Take the shawl on the tip of one finger", "set": "Lay the shawl on the step before the green door",
     "met_text": "\"Please, not one step more,\" says somebody at the height of your belt, in felt slippers. Before her in the grass stands a town. It has two walls of houses, one inside the other, the highest as high as your boot. \"I was born in there,\" she says. \"The third house on the left. It's gone. I stood up.\" They were very good about it. They carried her dinner out to her for as long as they could, forty of them to a spoon. Now she has lived at its edge for thirty years, as near as she dares. Her mother is still in there, on the square, at the green door, and before the winter she ought to have her shawl. It lies on the toadstool. It is as large as a violet, and took four winters and a needle made of one hair. \"My hands I can manage,\" she says. \"It's my feet. There's a gate in each wall. They're not behind one another.\"",
@@ -56,7 +56,7 @@
      "win": {"item": "hair_needle", "count": 1, "boon": "light_feet", "boon_days": 7},
      "after": "In the grass before the mushroom house stands a town as high as a boot. On its square they have taken up the paving before the green door, and laid moss, for the knees. Two pairs of felt slippers stand at the rim, one inside the other.",
      "heard": "She asked me whether I still had a mother, that small one in the slippers. I said yes. And how far it is. An hour, I said. She didn't say anything more. She just looked at me for so long that I went and got my coat."}}},
-  {"said": "People say that there is a war there, and that one can sit down on it if one does not look.", "stands": "table",
+  {"said": "People say that there is a war there, and that one can sit down on it if one does not look.", "stands": "table", "load": "paper",
    "words": {
     "take": "Take the peace between two fingers", "set": "Lay the peace on the table",
     "met_text": "\"Please, not one step more,\" says somebody at the height of your belt, in felt slippers. \"You'd be taking sides.\" Before her in the grass stands a town, as high as your boot: two walls of houses, one inside the other, and between them sparks fly to and fro. The outer wall is at war with the inner. It has been going on for sixty years; that is four summers. Nobody has been hurt, since they cannot aim, but nobody sleeps. Now both have put their names to a peace, on a sheet as large as a ladybird's wing. It lies on the toadstool. The outer mayor won't carry it in, and the inner mayor won't fetch it. \"You belong to neither,\" she says. \"Nobody could think so. It goes on the table in the square. There's a gate in each wall, and not behind one another, as you may imagine.\"",
