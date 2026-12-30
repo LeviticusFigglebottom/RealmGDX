@@ -5,7 +5,7 @@ extends SceneTree
 ##   CC2  the fine is paid and he goes his way; nobody asks him again that night
 ##   CC3  PLANTED (planted_stale_door): the way to him measured from where the watchman was last seen by daylight, he gives up on his own
 ##        doorstep, as he did (test_life_thief_country TH7)
-## STAGED by code: the town's curfew, the hours, and where the watchman was last seen (beside the player: by day he may stand there).
+## STAGED by code: the town's curfew and that the realm has none of its own, a clear night, the hours, and where the watchman was last seen (beside the player: by day he may stand there).
 ##   godot --headless --path game --script res://tests/life/test_curfew_country.gd [-- seed=N]
 
 const LC := preload("res://tests/life/life_country.gd")
@@ -28,7 +28,9 @@ func _night(town: Dictionary) -> void:
 	st["curfew"] = {}
 	st["curfew_over"] = -1
 	ValleyNight.step_curfew(c.v.session, ["unrest"], c.tick(), sid)
+	RealmLawBook.of(c.v.session).pins = {0: ["open_market"]}      # this realm may have a curfew of its own (batch 11: the Dusk Horn), whose card comes up first
 	await c.pass_to_hour(22.5)
+	c.v.set_live_weather("clear")                                  # in fog he may lose him, and rightly
 	await c.go(town["pos"])
 	var towns: ValleyLawTowns = c.life().towns_of(c.v)
 	var a: SettlementCrowd.Agent = towns.town(sid).by_key.get(towns.watch_key(sid), null)

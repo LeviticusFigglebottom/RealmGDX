@@ -271,11 +271,14 @@ func _run() -> void:
 		await c.D.click("arrest:pay")
 
 	head("7 a curfew in this town (STAGED: its troubles)")
+	c.law().answer_all(slot)      # STAGED: what the shutter left on the sheet is paid; the watch is after a wanted man for that, not for the hour
 	await c.pass_to_hour(18.0)
 	(ValleyNight.state(c.v.session) as Dictionary)["curfew"] = {}
 	(ValleyNight.state(c.v.session) as Dictionary)["curfew_over"] = -1
 	ValleyNight.step_curfew(c.v.session, ["unrest"], c.tick(), int(town["settlement_id"]))
+	RealmLawBook.of(c.v.session).pins = {0: ["open_market"]}      # STAGED: the realm has no curfew of its own, whose card would come up first (test_curfew_country)
 	await c.pass_to_hour(22.5)
+	c.v.set_live_weather("clear")                                  # STAGED: in fog the watchman may lose him, and rightly
 	var at_square: Vector2 = town["arrival"] if town.get("arrival") is Vector2 else p0
 	await c.go(p0)
 	var night := ValleyNightLife.of(c.v)
