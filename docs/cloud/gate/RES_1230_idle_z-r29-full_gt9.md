@@ -1,6 +1,6 @@
-# Result 1230_idle_z-r29-full_gt9 (part, 22 to come, by GT9)
+# Result 1230_idle_z-r29-full_gt9 (part, 23 to come, by GT9)
 - branch: claude/cloud-z-r29 @ fe6863b6; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **22 pass, 4 red, 22 to come**; SCRIPT ERROR lines: 159; leak or orphan lines: 2
+- **22 pass, 5 red, 23 to come**; SCRIPT ERROR lines: 159; leak or orphan lines: 2
 
 **Nobody asked for this; any request goes before it.** On claude/cloud-z-r29 fe6863b680: first GT9's two new reds of the core round (test_db_bosses_e2e BE5, test_n_water_e2e: cured or not?), then of what the profile `full` has beyond `core` (420 suites, by the alphabet) **rows 276 to 318, which stood on nobody's page.** Rows 319 to 360 (test_stall_manned to test_ui_reskin) and 235 (test_player_screens) are free still. A red runs once more, then on 86ae59887d.
 
@@ -29,6 +29,7 @@
 | test_saltworks_fishery_integrated | fe6863b6 | pass | 66 | 3.4 | 0 |
 | test_save_behind_play | fe6863b6 | pass | 1553 | 6.4 | 0 |
 | test_save_long_war | fe6863b6 | **FAIL** rc=1 | 346 | 4.7 | 159 |
+| test_save_memory | fe6863b6 | **FAIL** rc=1 | 579 | 5.1 | 0 |
 | test_settlement_looks | fe6863b6 | pass | 113 | 3.2 | 0 |
 | test_settlement_placement | fe6863b6 | pass | 257 | 3.2 | 0 |
 | test_shipyards_armada_integrated | fe6863b6 | pass | 80 | 3.3 | 0 |
@@ -87,6 +88,12 @@ SCRIPT ERROR: Invalid operands 'Dictionary' and 'float' in operator '=='.
 SCRIPT ERROR: Invalid operands 'Dictionary' and 'float' in operator '=='.
 SCRIPT ERROR: Invalid operands 'Dictionary' and 'float' in operator '=='.
 SCRIPT ERROR: Invalid operands 'Dictionary' and 'float' in operator '=='.
+```
+
+**test_save_memory** @ fe6863b6 (rc=1, 579 s)
+```
+FAIL M5 planted: one save kept decoded by its reader and its memo is 39.2 MB, which M2 would not pass
+SAVE MEMORY: FAIL (5/6)
 ```
 
 **test_soundscape_integrated** @ fe6863b6 (rc=1, 72 s)
