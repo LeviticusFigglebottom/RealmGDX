@@ -2773,3 +2773,7 @@ Older than r29e: two runs of one sha differ, 86ae5988 too. Until batch 11 a red 
 
 For the joined Chronicle of batch 12 the last one is enough: it holds plots12 and town-year. Not in it: `claude/cloud-pr-weddings` 0cd9152cc4261d3b8c69805227dad5d4a73cf606 (a new house is founded by two people with names; own gate 8 of 8 with both plants, goldens untouched, whole `chronicle_ci` queued). If the library is not built yet when that is green, take it in place of elections, since it holds all of them; else batch 13.
 The log owed (`claude/cloud-pr-log-owed`) is green in its own suites and waits only for `data_tools_ci`.
+
+### what goes into batch 11 and 12
+Lead, 30 December, 15:00 UTC. For BATCH 11, after the name (nothing of this touches round two): WORLDGEN `claude/prod-country-b11` b03e855c801ab9438d3c82fd69016e883fd3c30f is READY (SLOPES' 3fe0adcbc1 inside); NATURE merges it into prod-nature-b11 and gives you ONE sha for both, take that. `cloud-z-r29-cry` 54226a88bc comes through INTERFACE. SK's magic among people, PERF's prod-perf-wake and PEOPLE's follow-ups when READY. T's cloud-t-r29 4b98289d09. WEAPONS' lens stays in 11.
+For BATCH 12: PR's `cloud-pr-third-day` ae5e6d872f and `cloud-pr-elections` ca68a6caf0 (or cloud-pr-weddings, if green before the library is built); INTERFACE `prod-ui-words` c819918ee7; CT 20492503f6; the library of the Chronicle is built once from your joined sources.
