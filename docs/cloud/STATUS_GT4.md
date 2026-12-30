@@ -572,3 +572,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - heartbeat 2026-12-29 23:33 UTC (running: 1229_222413_lead-core_gt4 row 200: test_text_fit_in_world,1229_222413_lead-core_gt4 row 248: test_we_road_ahead_e2e,1229_222413_lead-core_gt4 row 686: test_w_bodies; 141 waiting)
 - heartbeat 2026-12-29 23:51 UTC (running: 1229_222413_lead-core_gt4 row 254: test_w_fix_trade_live,1229_231554_nature_gt4 test_country_plants; 135 waiting)
 - heartbeat 2026-12-30 00:10 UTC (running: 1229_231554_nature_gt4 test_country_plants,1229_222413_lead-core_gt4 row 212: test_pad_first_hour; 124 waiting)
+- heartbeat 2026-12-30 00:28 UTC (running: 1229_222413_lead-core_gt4 row 176: test_pack_story_play,1229_222413_lead-core_gt4 row 212, a copy of test_pad_first_hour that waits till he is in the saddle (trial); 121 waiting)
