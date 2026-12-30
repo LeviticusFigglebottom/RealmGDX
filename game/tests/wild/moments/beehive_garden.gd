@@ -11,6 +11,7 @@ static func _to(t: Variant, p: Variant, m: PlaceMoment, i: int) -> bool:
 	var me := PoiBody.turn(Vector2(m.me().x, m.me().z) - m.mid, -m.yaw)
 	await p.walk_keys(m.at(0.0, me.y), 0.5, 6.0)
 	await p.walk_keys(m.at(0.0, l.y), 0.5, 12.0)
+	await p.walk_keys(m.stands[i], 1.2, 6.0)       # (from two metres off `to_spot` would go round by the gate again, and into the beds)
 	return await t.to_spot(p, m, "h%d" % i)
 
 
