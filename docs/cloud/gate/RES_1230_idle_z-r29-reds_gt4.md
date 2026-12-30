@@ -1,11 +1,12 @@
-# Result 1230_idle_z-r29-reds_gt4 (part, 06:04 UTC, 13 to come)
+# Result 1230_idle_z-r29-reds_gt4 (part, 06:06 UTC, 12 to come)
 - branch: claude/cloud-z-r29; run on 8622dc8d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 1 pass, 0 not green; SCRIPT ERROR 0
+- 2 pass, 0 not green; SCRIPT ERROR 0
 
 **Nobody asked for this; any request goes before it.** GT4's reds of its rows of 1229_222413_lead-core, on the newest claude/cloud-z-r29 (8622dc8d): cured or not? First the four new ones (the watch, the horse at the rail, the fixtures, the river), then the old ones. **Taken by GT4: test_w_watch_comes, test_pad_first_hour, test_data_packs, test_sk_river_keys, test_news_has_words, test_pack_preset_off_e2e, test_world_key_receivers_saddle, test_town_own_card, test_pack_story_play, test_wild_country_nests, test_war_preset_old, test_valley_memory_journey, test_ws3_talk, test_war_brought.**
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_sk_river_keys | - | PASS | 65 | 3.0 | 0 | - | 8622dc8d |
+| test_w_watch_comes | - | PASS | 185 | 4.3 | 0 | - | 8622dc8d |
 
-To come: test_w_watch_comes, test_pad_first_hour, test_data_packs, test_news_has_words, test_pack_preset_off_e2e, test_world_key_receivers_saddle, test_town_own_card, test_pack_story_play, test_wild_country_nests, test_war_preset_old, test_valley_memory_journey, test_ws3_talk, test_war_brought
+To come: test_pad_first_hour, test_data_packs, test_news_has_words, test_pack_preset_off_e2e, test_world_key_receivers_saddle, test_town_own_card, test_pack_story_play, test_wild_country_nests, test_war_preset_old, test_valley_memory_journey, test_ws3_talk, test_war_brought
