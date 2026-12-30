@@ -1,10 +1,11 @@
-# Result 1229_224250_weapons-grace_gt9 (part, 1 to come, by GT9)
+# Result 1229_224250_weapons-grace_gt9 (part, 2 to come, by GT9)
 - branch: claude/prod-weapons-grace-1229 @ 1ca5d13b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 4 red, 1 to come**; SCRIPT ERROR lines: 7; leak or orphan lines: 2
+- **1 pass, 4 red, 2 to come**; SCRIPT ERROR lines: 7; leak or orphan lines: 2
 
 **Taken by GT9, 23:39 UTC: test_defeat_frame, test_every_script_loads, test_fix_defeat.** What is not named here is free.
 **test_fix_defeat does not compile on 1ca5d13b8: its line 359 names ScreenWords without a preload; test_every_script_loads is red by the same.** The test's fault, not the game's. The branch's newer head 2fc6087fa3 adds that one line: test_fix_defeat and test_every_script_loads run on it below (tag "mended").
 test_defeat_frame's DF3 measures time: its first run here had two games beside it. GT10 saw the sister commit 13c50cfae pass alone (178 s). It runs once more here with nothing beside it (tag "alone").
+test_fix_defeat DW1 (and DB1's skip): the wolves do not down him in the test's 150 seconds. That is the real clock, and two games stood beside it (795 s in all). The new grace does run out by itself in 8 s, by reading living_valley.gd:5975, so it need not be the branch's. No verdict until it has run alone (tag "alone").
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
