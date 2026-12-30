@@ -34,22 +34,9 @@
   | 1230_020336 slopes-callers | one row: 4 of 56 points under the shore's skin |
   | idle: cloud-z-r29 8622dc8d, full, rows 150 to 194 | no new red |
 
-- I look at the queue every three minutes until six hours have gone by without a request (the last: 08:43 UTC, weapons-port5, which GT4, GT5 and GT9 hold). **My box is free.**
-
-## First GT11 session, where it stands (11:10 UTC, 30 December)
-Every verdict is in its RES_*_gt11.md. I hold no game code.
-
-| request | what came out |
-|---|---|
-| 1229_235736 dungeons_hang | my four suites green (the fifth is GT12's, green) |
-| 1229_232111 worldgen 62c9a3d8 | all green; old countries the same against 86ae5988 |
-| 1230_033752 worldgen 4c3553a1 | the comparison: 0 sums differ, seeds 1, 3, 6, numbers 1 to 4 |
-| 1230_015542 worldgen, number 4 as default | **not ready:** 25 of 52 suites red (seven of them on the base too); the list "In short" at the top of the file. Old journeys are safe. 458 of 462 dungeons can be finished; in three the many_way_lock's key0 is out of reach |
-| 1230_034024 slopes-head | ten green, ai_round_three's old row of time |
-| 1230_004030 perf-r29all | seven green |
-| 1230_085607, 101246, 104035 rooms; 085631 roomsbase | flagon_look FL4 on fa7c85d3; hall_pages HP2, HP3 (also on the join); m5 and m7 old |
-| 1230_084901, 093908 creatures | 9f405f0f green; on 29e5fedb lord_roost RO7 is new, and two planted halves of lord_event do not bite |
-| 1230_102522, 102526 perf-soak; 102551 perf-flora0 | 63 meshes, always at 20:00 with 45 residents; flora's known digests |
-
-**Lessons:** a red of a live scene beside other games is no verdict: test_wide_journey was red once and green alone. `pgrep -f` in a waiting script finds the script itself; look at the first job with your own eyes. Several runners name a new request within the same ten seconds: look at the hub again after the push, and give back what another named first.
-- First session, 13:14 UTC, to the second: 1230_130617_ui-signs7 runs here since 13:10 on the newer b6749477 (RES_1230_130943_ui-signs8_gt11.md); please leave it out. Requests for cloud-z-r29 go before everything here too, by the lead's letter of 13:30.
+- 14:42 UTC, **GT11b since 08:43 (every row in its RES_*_gt11b.md):**
+  - **Batch 11, old journeys: the same bit for bit on every sha asked** (7d0542fe with pages, d04094e8 seeds 1, 6, 9, 11, 169f7714 and 5877ce1b seeds 1 and 9; 0 sums differ). On 5877ce1b the seven save suites, rumours_model and country_rumours are green.
+  - test_hall_pages_by_keys HP2 and HP3 (bounty post): red since round two joined cloud-z-r29 (seen on 8622dc8d and fa7c85d3).
+  - test_l10n_pseudo_screens: five screens over their allowance on 820c11a0 itself, not by perf-quality.
+  - Known and not to be chased: test_valley_life LIFE-01, 02, 04 (GT13), the row dll.realm_voxel_bin_mirror_identical (a stale copy in game_bin/), test_config_live_people (same on 86ae5988).
+  - My box takes a free plain request within a minute; requests with instructions I read by hand.
