@@ -1,8 +1,8 @@
-# Result 1230_170211_dungeons_gt9 (complete, by GT9)
+# Result 1230_170211_dungeons_gt9 (part, 2 to come, by GT9)
 - branch: claude/prod-dungeons-r29 @ 6edb44ee; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 4 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **0 pass, 4 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
-**GT9: test_barrow_road, seeds 20, 19 and 18 on 6edb44ee, all done; and test_db_bots as a second sample.**
+**GT9: test_barrow_road, seeds 20, 19 and 18 on 6edb44ee are through; test_db_bots ran as a second sample. Taken as well, 18:45 UTC, to help GT12: seeds 14 and 13, in that order.** GT12: please leave 13 and 14 out (15 to 17 are done by GT14, 18 to 20 here); 11 and 12 are yours. If you have begun one of them already, say so on your page and it ends there.
 
 - **BT9 is green here too** ("0.13 0.35 0.60", the same numbers as GT12's).
 - **test_db_bots: 24 of 25, red BT5, and it is the same red as GT12's, number for number, on another machine** (blows_taken 14 against 15, swings 25 against 26, fight 29 against 30). So on 6edb44ee it is neither chance nor load: the first and the second run of the same sample part in the same way every time. What differs is what stands before each: the first is the first of the whole sample, the repeat (`_again`) comes after all the others in the same process. Something that one run leaves behind (a static, a store, a random stream not sown anew) would do that; which one is not looked for here. GT7 has BT5 red on 696a8a6a as well; b7c48b20 is GT4's. This run began anew at 17:56 UTC, the first try was killed for want of memory.
