@@ -1,5 +1,5 @@
 # RES 1230_132815_ui-hubwin_gt7
-- **FINAL**, GT7, 2026-12-30 15:50 UTC. claude/prod-ui-signs 9dd98b1cd. **Taken by GT7, 13:29 UTC: test_every_script_loads, test_hub_window_rule, test_map_country, test_map_truth, test_pad_reach_all_screens, test_ten_screens_host.** What is not named here is not mine.
+- **FINAL**, GT7, 2026-12-30 15:52 UTC. claude/prod-ui-signs 9dd98b1cd. **Taken by GT7, 13:29 UTC: test_every_script_loads, test_hub_window_rule, test_map_country, test_map_truth, test_pad_reach_all_screens, test_ten_screens_host.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **5 green, 1 red.** SCRIPT ERROR lines: 1. Orphan or leak lines: 1 suites.
 
