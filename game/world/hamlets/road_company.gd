@@ -16,6 +16,8 @@ const SHARES: Array[float] = [0.05, 0.27, 0.5, 0.73, 1.0]     # how much of the 
 
 ## Tests only: he is met nowhere.
 static var planted_nobody := false
+## Tests only: a road ends at its next crossing, as it was (in some worlds nobody was ever met).
+static var planted_one_piece := false
 
 var last_no := ""                     # why nobody was met at the last look (tests)
 var _was: Array[Vector2] = []         # where he stood at the last looks, a second apart
@@ -88,11 +90,10 @@ func _why_not(lv: Node, vh: ValleyHamlets, b: HamletBook, slot: int, at: Vector2
 
 
 ## The road he goes along on to a village: {hid, path: the way from where somebody sits, some way ahead of him, to that village's
-## entrance}. {} when this road leads to none, or it is too near or too far.
+## entrance}. {} when this road leads to none, or it is too near or too far. A road is laid in pieces from crossing to crossing: it is
+## followed over them to the nearest village, but whoever sits there sits before the next crossing, where he comes by whichever way he takes.
 static func way_ahead(lv: Node, at: Vector2, going: Vector2) -> Dictionary:
 	var dz: RegionDesign = lv.get(&"world").get(&"region").get(&"design")
-	var from_m := HamletBook.rule("road_from_m")
-	var to_m := HamletBook.rule("road_to_m")
 	var ahead := HamletBook.rule("road_ahead_m")
 	for id: Variant in dz.road_splines:
 		var poly: PackedVector2Array = dz.road_splines[id]
@@ -106,19 +107,62 @@ static func way_ahead(lv: Node, at: Vector2, going: Vector2) -> Dictionary:
 			var on := near + step * 4
 			if on < 0 or on >= poly.size() or (poly[on] - poly[near]).dot(going) <= 0.0:
 				continue
-			var way := PackedVector2Array([poly[near]])
-			var i := near + step
-			while i >= 0 and i < poly.size():
-				way.append(poly[i])
-				i += step
-			var all := length_of(way)
-			if all < from_m or all > to_m:
-				continue
-			for t: SettlementCrowd.Town in SettlementTalk.crowd_of(lv).towns:
-				var gate: Vector2 = t.rec["arrival"]
-				if way[way.size() - 1].distance_to(gate) < 40.0 or way[way.size() - 1].distance_to(t.rec["pos"]) < float(t.rec["radius"]):
-					return {"hid": String(t.rec["hamlet_id"]), "path": _cut(way, ahead, t)}
+			var found := _on_to(lv, dz.road_splines, [id], _piece(poly, near, step), 0.0)
+			if not found.is_empty() and float(found["all"]) >= HamletBook.rule("road_from_m") and float(found["clear"]) >= ahead + 10.0:
+				return {"hid": String((found["town"] as SettlementCrowd.Town).rec["hamlet_id"]), "path": _cut(found["way"], ahead, found["town"])}
 	return {}
+
+
+static func _piece(poly: PackedVector2Array, from: int, step: int) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	var i := from
+	while i >= 0 and i < poly.size():
+		out.append(poly[i])
+		i += step
+	return out
+
+
+## Along `piece` and over the crossings after it to the nearest village by road, `gone` metres being behind: {town, way, all (metres to it),
+## clear (metres to the first crossing where the road parts)}, {} when there is none within road_to_m. `been`: the pieces walked already.
+static func _on_to(lv: Node, roads: Dictionary, been: Array, piece: PackedVector2Array, gone: float) -> Dictionary:
+	var way := PackedVector2Array()
+	var m := gone
+	for q: Vector2 in piece:
+		if not way.is_empty():
+			m += q.distance_to(way[way.size() - 1])
+		if m > HamletBook.rule("road_to_m"):
+			return {}
+		way.append(q)
+		var t := _village_at(lv, q)
+		if t != null:
+			return {"town": t, "way": way, "all": m, "clear": m}
+	if planted_one_piece:
+		return {}
+	var best := {}
+	var parts := 0
+	for id: Variant in roads:
+		var poly: PackedVector2Array = roads[id]
+		if id in been or poly.size() < 2:
+			continue
+		for from: int in [0, poly.size() - 1]:
+			if poly[from].distance_to(piece[piece.size() - 1]) > 1.0:
+				continue
+			parts += 1
+			var on := _on_to(lv, roads, been + [id], _piece(poly, from, 1 if from == 0 else -1), m)
+			if not on.is_empty() and (best.is_empty() or float(on["all"]) < float(best["all"])):
+				best = on
+			break
+	if best.is_empty():
+		return {}
+	return {"town": best["town"], "way": way + (best["way"] as PackedVector2Array).slice(1), "all": best["all"], "clear": m if parts > 1 else best["clear"]}
+
+
+## The village whose entrance or first houses are at `q`, null for none.
+static func _village_at(lv: Node, q: Vector2) -> SettlementCrowd.Town:
+	for t: SettlementCrowd.Town in SettlementTalk.crowd_of(lv).towns:
+		if q.distance_to(t.rec["arrival"]) < 40.0 or q.distance_to(t.rec["pos"]) < float(t.rec["radius"]):
+			return t
+	return null
 
 
 ## The way from `from_m` on, a point every eight metres or so, as far as the village's first houses.

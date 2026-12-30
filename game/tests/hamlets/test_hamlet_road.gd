@@ -2,6 +2,8 @@ extends SceneTree
 ## Cloud MQ (docs/cloud/mq/HAMLETS.md; the lead, 25 December: "one matter that meets him ON the road"). New Journey by its buttons, by keys.
 ## Set by code, and said so: the guided road is put aside by its own choice, and one village's matter is called over.
 ##   HR1  before a matter is behind him nobody sits by the road; after it somebody does, ahead of him, on the way he goes (planted: nobody)
+##   HR1b on the way from home to each of the three villages somebody can be met (planted: with a road that ends at its next crossing,
+##        as it was, not on all of them in seed 1)
 ##   HR2  E there: who it is, the paper, what he can say; the journal has it
 ##   HR3  he says he will walk along: they go at his side, wait when he stays behind, and speak five times on the way; F5 and F9 half way
 ##   HR4  at the village the one they were sent for by speaks to him first and alone; he says who is at the fence, and it is over
@@ -51,6 +53,16 @@ func _road() -> Dictionary:
 	return RoadCompany.run_in(ValleyHamlets.book(p.v), 0)
 
 
+## To how many of the villages a man who walks there from home comes by a place where somebody may sit ahead of him.
+func _ways_met(recs: Array) -> int:
+	p._lay_roads()
+	var n := 0
+	for r: Dictionary in recs:
+		var pts: PackedVector2Array = p.roads.get_point_path(p.roads.get_closest_point(Vector2.ZERO), p.roads.get_closest_point(r["arrival"]))
+		n += int(range(4, pts.size(), 4).any(func(i: int) -> bool: return pts[i].length() > ValleyHamlets.HOME_M and not RoadCompany.way_ahead(p.v, pts[i], pts[i] - pts[i - 2]).is_empty()))
+	return n
+
+
 func _all() -> void:
 	await p.close_all()
 	ValleyOrientation.of(p.v).choose("skip")
@@ -59,6 +71,11 @@ func _all() -> void:
 	var recs: Array = p.recs().duplicate()
 	recs.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return (a["pos"] as Vector2).length() < (b["pos"] as Vector2).length())
 	var hamlets: ValleyHamlets = p.hamlets()
+	var met := [_ways_met(recs), 0]
+	RoadCompany.planted_one_piece = true
+	met[1] = _ways_met(recs)
+	RoadCompany.planted_one_piece = false
+	_gate("HR1b", met[0] == recs.size() and met[1] <= met[0] and (seed_val != 1 or met[1] < met[0]), "on the way to each village somebody can be met", "%s of %d (planted, one piece of road: %s)" % [met[0], recs.size(), met[1]])
 	# along the road without a matter behind him, a good way out; then one is called over, and he goes on
 	var to: Dictionary = recs[0]
 	var goal := Vector3(to["pos"].x, 0.0, to["pos"].y)
@@ -79,6 +96,7 @@ func _all() -> void:
 	HamletBook.close(done, String((HamletBook.def(done)["ends"] as Dictionary).keys()[0]), p.day())
 	RoadCompany.planted_nobody = true
 	var planted := false
+	var why: Array = []
 	for i in range(k, pts.size()):
 		if (i - k) == 12:
 			planted = _road().is_empty()
@@ -87,9 +105,11 @@ func _all() -> void:
 			await p._leg(Vector3(pts[i].x, 0.0, pts[i].y), 2.5, Time.get_ticks_msec(), 40.0, 2)
 		if not _road().is_empty():
 			break
+		if why.is_empty() or String(why[-1][0]) != hamlets.company.last_no:
+			why.append([hamlets.company.last_no, "%d of %d, %.0f %.0f" % [i, pts.size(), p.pos().x, p.pos().z]])      # why nobody yet, for whoever reads a red
 	var run := _road()
 	if run.is_empty():
-		_gate("HR1", false, "somebody sits by the road to %s" % to["name"], "%s, at %s, %d points" % [hamlets.company.last_no, p.pos(), pts.size()])
+		_gate("HR1", false, "somebody sits by the road to %s" % to["name"], str(why))
 		return
 	var sits := RoadCompany.stands_at(run)
 	var ahead: float = Vector2(p.pos().x, p.pos().z).distance_to(sits)
@@ -119,7 +139,7 @@ func _all() -> void:
 	var waits: bool = RoadCompany.stands_at(_road()).distance_to(sits) <= stood + 1.0 and stood > 5.0
 	var half := false
 	var kept := true
-	for _i in 120:
+	for _i in 900:                                       # (the way is up to 450 m long, and they go no faster than he walks)
 		run = _road()
 		if not RoadCompany.walks(run):
 			break
