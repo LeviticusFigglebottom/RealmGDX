@@ -23,6 +23,7 @@ extends "res://scenes/valley/n/tests/test_n_country_family_e2e.gd"
 var home := false
 var hh: ValleyHousehold = null
 var love := ""
+var only := ""
 
 
 func _run() -> void:
@@ -164,6 +165,9 @@ func one_of(keys: Array, skip: Array) -> Array:
 
 
 func _play() -> void:
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("only="):
+			only = a.get_slice("=", 1)
 	hh = ValleyHousehold.of(v)
 	var slot := v.local_slot
 	await pass_to(10.0)
@@ -193,10 +197,6 @@ func _play() -> void:
 	await _wedding(slot)
 	if spouse().is_empty():
 		return
-	var only := ""
-	for a: String in OS.get_cmdline_user_args():
-		if a.begins_with("only="):
-			only = a.get_slice("=", 1)
 	if only in ["", "child"]:
 		await _child()
 	if only in ["", "hours"]:
@@ -238,7 +238,7 @@ func _wedding(slot: int) -> void:
 	await D.frames(500)
 	_ok("HW1", open and there.size() >= 6 and there.size() <= 12 and body.contains(String(there[0])) and vows and purse() == before - 40 and hh.last_line != "" and not spouse().is_empty(),
 		"the neighbours stand round the two, and are named", "%d there; '%s'; %s; purse %d" % [there.size(), body, vf.remarks.slice(-3), purse() - before])
-	if spouse().is_empty():
+	if spouse().is_empty() or not only in ["", "wed"]:
 		return
 	await pass_to(minf(TownLife.hour_of(v) + 1.2, 23.0))
 	await D.frames(900)
