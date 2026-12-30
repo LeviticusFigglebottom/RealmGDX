@@ -18,6 +18,9 @@ extends RefCounted
 ##
 ##   killed: whoever lies there and is struck again with an edge, by a press of its own after they fell, dies of it (TownDead), but
 ##   not while the first evening or a running quest without another ending needs them.
+##   from afar (cloud SK, 30 December): an arrow, a thrown weapon and a spell are blows like any other. They are always meant, for
+##   nobody looses one lightly; in the training yard, and with water, the first is the warning. With a foe at him nobody of the town
+##   is in their way unless he has locked on them. A burn goes on by itself, but whoever lies there dies only of a new shot or spell.
 ##
 ## Local slot; a wound lasts the day (`_hurt`); the dead are in the save (`lives.fallen`).
 
@@ -121,7 +124,7 @@ func _res() -> ValleyResidents:
 
 ## Is this one struck, fighting, down or running from him now? Then nobody asks them for a talk or a remedy.
 func in_a_fight(a: ValleyResidents.Agent) -> bool:
-	return rows.has(a.eid) or runs.has(a.eid)
+	return rows.has(a.eid) or (runs.has(a.eid) and not _looks_on(a))
 
 
 func row_of(key: String) -> Dictionary:
@@ -143,6 +146,7 @@ func tick(dt: float) -> void:
 	_eye_t -= dt
 	if _eye_t <= 0.0:
 		_eye_t = EYE_S
+		_stand_targets(lv)
 		_look_ahead(hero)
 		_in_a_fight_now(hero)
 	if hero.fsm != null and hero.fsm.state == ActionFSM.State.WINDUP and hero.fsm.swing_id != _swing and _strikes():
@@ -159,6 +163,7 @@ func tick(dt: float) -> void:
 		_go_on(rows[e], res, hero)
 	for e: int in runs.keys():
 		_run_on(runs[e], res, hero, dt)
+	StreetEyes.of(lv).tick(_t)
 
 
 ## A bow is drawn and a staff casts: their shots are no blow of this kind.
@@ -194,6 +199,8 @@ func _look_ahead(hero: RigActor) -> void:
 	var lv := valley()
 	var locked := lv.player_ctrl.lock.target_id if lv.player_ctrl != null and lv.player_ctrl.lock != null else ""
 	var a: ValleyResidents.Agent = _before(hero, locked) if hero.rig != null else null
+	if a == null and hero.rig != null and hero.fsm != null and hero.fsm.is_attack() and (not _strikes() or Throwing.model(lv._equipped_world_weapon) != ""):
+		a = _under_aim()
 	if a != null and rows.has(a.eid):
 		a = null
 	if a == _eyed or not _wait.is_empty():
@@ -232,13 +239,14 @@ func _try_body(hero: RigActor) -> void:
 		_lifted_against(a, r, sure)
 
 
-func _lifted_against(a: ValleyResidents.Agent, r: Dictionary, sure: bool) -> void:
+## `with`: "" for the weapon in his hand, else what came from afar ("shot" | "spell"); `deadly`: whether it can end a life.
+func _lifted_against(a: ValleyResidents.Agent, r: Dictionary, sure: bool, with := "", deadly := true) -> void:
 	var lv := valley()
 	var f: Dictionary = r["f"]
 	if String(f["state"]) == "floored":              # a press of its own, over one who lies there: that is meant for their life
 		var what := dead.needed_by(a.key)
 		var spared := what != "" or TownDead.young(a.age)
-		f["meant"] = not spared and valley().fight_archetype(0) != "unarmed"
+		f["meant"] = not spared and (deadly if with != "" else valley().fight_archetype(0) != "unarmed")
 		(f["actor"] as EncounterActor).set(&"mortal", bool(f["meant"]))
 		if spared:
 			dead.stays(a, what)
@@ -251,7 +259,245 @@ func _lifted_against(a: ValleyResidents.Agent, r: Dictionary, sure: bool) -> voi
 		warnings += 1
 		f["state"] = "startled"
 		f["state_t"] = 0.0
+		if with != "":
+			_say(a, "warned_" + with, 2)
+			return
 		_say(a, "warned_fist" if lv.fight_archetype(0) == "unarmed" else "warned", 2 if lv.fight_archetype(0) == "unarmed" else 3)
+
+
+# ------------------------------------------------------------------ from afar: arrows, thrown things, spells (cloud SK)
+
+const AIM_M := 45.0
+const LIES_R := 0.3
+const STANDS_R := 0.3
+const LIGHT_SCHOOLS := ["water"]      # it soaks and shoves: the first is a warning, as a light cut is
+const HARMLESS := ["sanctity"]        # it mends the living
+
+static var planted_afar := false       # tests only: shots and spells pass the town by, as until 30 December
+var _targets: TownTargets = null
+var came_to_them := 0                  # how often anything of his from afar has reached one of the town (StreetEyes: did the cast meet anybody?)
+
+
+func _stand_targets(lv: LivingValley) -> void:
+	if not is_instance_valid(_targets):
+		_targets = TownTargets.new(self)
+		lv.add_child(_targets)
+
+
+func _locked() -> String:
+	var lv := valley()
+	return lv.player_ctrl.lock.target_id if lv.player_ctrl != null and lv.player_ctrl.lock != null else ""
+
+
+func by_eid(eid: int) -> ValleyResidents.Agent:
+	if rows.has(eid):
+		return rows[eid]["a"]
+	for a: ValleyResidents.Agent in _res().agents:
+		if a.eid == eid:
+			return a
+	return null
+
+
+## May a blow find this one at all? Never a child, nobody indoors, nobody another matter holds (a talk, an errand).
+func _open_to_blows(a: ValleyResidents.Agent, warrant: String) -> bool:
+	if a.age == "child" or not (a.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK]):
+		return false
+	return rows.has(a.eid) or runs.has(a.eid) or a.key == warrant \
+		or not (a.hidden_as_duelist or a.summoned or (_res().external_hold.has(a.eid) and not _quarrels(a)))
+
+
+## Those who go about their day within `reach` of `at`, as SpellField sees a body; whoever has a fighter's body is in the encounters' list.
+func rows_near(at: Vector3, reach: float) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var res := _res()
+	if planted_afar or res == null or valley().player_actor == null:
+		return out
+	var locked := _locked()
+	var busy := _in_a_fight_now(valley().player_actor)
+	var warrant := _warrant_key()
+	for a: ValleyResidents.Agent in res.agents:
+		if absf(a.pos.x - at.x) > reach + STANDS_R or absf(a.pos.z - at.z) > reach + STANDS_R or rows.has(a.eid) or (busy and _id(a.eid) != locked):
+			continue
+		if _open_to_blows(a, warrant):
+			out.append({"host": self, "id": _id(a.eid), "rec": {}, "agent": a, "pos": a.pos, "h": _tall(a), "r": STANDS_R, "side": "town", "dead_k": 1.0, "name": a.speaker})
+	return out
+
+
+static func _tall(a: ValleyResidents.Agent) -> float:
+	var h := a.rig.height if a.rig != null and is_instance_valid(a.rig) else 1.7
+	return h * 0.75 if a.seated else h
+
+
+## The first of the town that the way from..to of a shot of his meets: whoever goes about their day, or lies struck down (whoever stands
+## in a fighter's body has a collider of their own). The answer of a TARGET_GROUP body.
+func swept(from: Vector3, to: Vector3, proj: Object) -> Dictionary:
+	var lv := valley()
+	if planted_afar or lv == null or _res() == null or lv.player_actor == null or lv._in_dungeon:
+		return {}
+	if proj != null and int(proj.get(&"shooter_id")) != lv.player_actor.actor_id:
+		return {}
+	var best := {}
+	var mid := (from + to) * 0.5
+	for x: Dictionary in rows_near(mid, from.distance_to(to) * 0.5 + 0.2):
+		best = _nearer(best, from, to, (x.pos as Vector3) + Vector3.UP * STANDS_R, (x.pos as Vector3) + Vector3.UP * (float(x.h) - STANDS_R * 0.6), STANDS_R, String(x.id), (x.pos as Vector3).y + float(x.h) * 0.84)
+	for e: int in rows:
+		var f: Dictionary = rows[e]["f"]
+		var body: Variant = f.get("actor")
+		if String(f["state"]) != "floored" or not is_instance_valid(body) or (body as RigActor).downed_t < RigActor.MERCY_S:
+			continue
+		for hb: Hurtbox in (body as RigActor)._hurt_areas():
+			if hb.zone != &"arm":
+				best = _nearer(best, from, to, hb.centre(), hb.centre() + Vector3.UP * 0.02, LIES_R, _id(e), INF)
+	return best
+
+
+static func _nearer(best: Dictionary, from: Vector3, to: Vector3, a: Vector3, b: Vector3, r: float, id: String, head_y: float) -> Dictionary:
+	var cp := Geometry3D.get_closest_points_between_segments(from, to, a, b)
+	var d := cp[0].distance_to(cp[1])
+	if d > r:
+		return best
+	var way := to - from
+	var long := way.length()
+	var t := clampf((cp[0].distance_to(from) - sqrt(maxf(0.0, r * r - d * d))) / maxf(long, 1e-5), 0.0, 1.0)
+	if not best.is_empty() and float(best["t"]) <= t:
+		return best
+	var at := from + way * t
+	var n := at - cp[1]
+	return {"t": t, "position": at, "normal": n.normalized() if n.length_squared() > 1e-8 else -way.normalized(), "target_id": id, "impact_material": "flesh", "is_headshot": at.y >= head_y}
+
+
+func _under_aim() -> ValleyResidents.Agent:
+	var ray := valley().player_ctrl.aim_ray() if valley().player_ctrl != null else {}
+	if ray.is_empty():
+		return null
+	var from: Vector3 = ray["origin"]
+	var hit := swept(from, from + (ray["forward"] as Vector3) * AIM_M, null)
+	return by_eid(int(String(hit["target_id"]).get_slice(":", 1))) if not hit.is_empty() else null
+
+
+## A shot of his has struck something (LivingValley._on_player_projectile_impacted, before its harm is dealt): was it one of the town?
+## Then they stand there in the body that can be hurt, and the encounters deal it as they do to an outlaw.
+func shot_meets(info: Dictionary) -> void:
+	var id := String(info.get("target_id", ""))
+	var col: Variant = info.get("collider")
+	if id == "" and is_instance_valid(col) and col is Node:
+		id = String((col as Node).get_meta(&"combat_target_id", ""))
+	if planted_afar or not id.begins_with("resident:"):
+		return
+	var a := by_eid(int(id.get_slice(":", 1)))
+	if a == null:
+		return
+	info["target_id"] = id
+	var school := SpellField.school_of(String(info.get("element", ""))) if String(info.get("variant", "")) == "spell_bolt" else ""
+	struck_from_afar(a, "spell" if String(info.get("variant", "")) == "spell_bolt" else "shot", school, false, info.get("position", a.pos))
+
+
+## Something of his from afar has reached `a`. Returns their row when it does them harm, {} when it does not (a warning, a foe is at him,
+## they lie there and must live, it was water on a burning coat). `spreads`: it goes on about him by itself, a mantle.
+func struck_from_afar(a: ValleyResidents.Agent, with: String, school := "", spreads := false, at := Vector3.INF) -> Dictionary:
+	var lv := valley()
+	var hero := lv.player_actor
+	var had: Dictionary = rows.get(a.eid, {})
+	var field := SpellField.of(lv)
+	if school in LIGHT_SCHOOLS and field.has_status(_id(a.eid), "burning"):
+		field.put_out(_id(a.eid))
+		if not had.is_empty():
+			had["f"]["meant"] = false
+		_say(a, "doused", 2)
+		return {}
+	if school in HARMLESS:
+		_mended(had)
+		return {}
+	var locked := _locked() == _id(a.eid)
+	if not locked and _in_a_fight_now(hero) and (had.is_empty() or not bool(had["f"].get("aggro", false))):
+		if not had.is_empty():
+			had["f"]["meant"] = false
+		return {}
+	var r := had
+	if r.is_empty():
+		var rigs := _res()._rigs
+		var made: Dictionary = rigs.take_desc("fight:%d" % a.eid) if rigs != null else {}
+		r = _step_in(a, made)
+		if _eyed == a:
+			_eyed = null
+	if r.is_empty():                     # every body is taken: this one runs
+		_get_away(a, hero.global_position)
+		return {}
+	var f: Dictionary = r["f"]
+	if String(f["state"]) == "floored" and (f["actor"] as RigActor).downed_t < RigActor.MERCY_S:
+		f["meant"] = false                   # what felled them is still in the air
+		return {}
+	var light := school in LIGHT_SCHOOLS
+	var sure := locked or not (light or spreads or MagicLaw.practising(lv, hero.global_position, at))
+	came_to_them += 1
+	_lifted_against(a, r, sure, with, not light)
+	return r if bool(f.get("meant", false)) else {}
+
+
+## A burning house has burnt `a` (ValleyFireCrew): they are hurt and alight, cry, and run home; who goes down of it comes to again. Whose
+## fire it was the matter's own deeds have written down (Arson, Wound), so nothing is booked here, and nobody goes for him for it.
+func burnt_by_fire(a: ValleyResidents.Agent, harm: float) -> void:
+	if planted_afar or a.age == "child" or rows.has(a.eid) or not _open_to_blows(a, ""):
+		return
+	var r := _step_in(a)
+	if r.is_empty():
+		_get_away(a, valley().player_actor.global_position)
+		return
+	var f: Dictionary = r["f"]
+	r["told"] = true
+	r["by_fire"] = true
+	f["meant"] = true
+	_enc()._apply_damage_to_target(f, {"raw_damage": harm, "armor_pierce": 0.5, "poise_damage": 0.0, "source": SpellField.SRC_TICK, "school": "heat",
+		"hit_pos": a.pos + Vector3.UP, "attacker_slot": valley().local_slot, "attacker_pos": a.pos})
+	if String(f["state"]) != "floored":
+		SpellField.of(valley()).set_alight(f)
+		_run_home(r, FLEE_MPS)
+		_say(a, "burns", 2)
+
+
+const CAST_FLIES_S := 6.0             # longer than any spell is on its way
+static var planted_twice := false      # tests only: the cast and its wound are both charged
+var _charged_casts: Array[Dictionary] = []      # {ev, until, rune}: casts the law has charged whose effect is still to come
+
+
+## The law has charged the cast itself (MagicLaw), deed event `ev`; its effect may still meet somebody. `rune`: it lies there and waits (0: no rune).
+func cast_charged(ev: int, rune := 0) -> void:
+	if ev != 0:
+		_charged_casts.append({"ev": ev, "until": INF if rune != 0 else _t + CAST_FLIES_S, "rune": rune, "sprung": rune == 0})
+
+
+## The rune `id` goes off: what it does now is still that one cast.
+func rune_sprung(id: int) -> void:
+	for c: Dictionary in _charged_casts:
+		if int(c.rune) == id and id != 0:
+			c["sprung"] = true
+			c["until"] = _t + 1.0
+
+
+## One cast, one charge: it has wounded somebody (deed event `wound`), and the wound is the graver, so the charge for the cast is lifted.
+func _one_charge(wound: int) -> void:
+	var law := ValleyLaw.of(valley().session)
+	for i in range(_charged_casts.size() - 1, -1, -1):
+		var c := _charged_casts[i]
+		if _t > float(c.until):
+			_charged_casts.remove_at(i)
+		elif bool(c.sprung) and wound != 0 and law != null and not planted_twice:
+			law.forgive(valley().local_slot, int(c.ev))
+			_charged_casts.remove_at(i)
+
+
+## Sanctity on one of the town: it mends them, and whoever lies struck down gets up.
+func _mended(r: Dictionary) -> void:
+	if r.is_empty():
+		return
+	var f: Dictionary = r["f"]
+	f["hp"] = minf(float(f["max_hp"]), float(f["hp"]) + MEND_HP)
+	if String(f["state"]) == "floored":
+		f["state_t"] = maxf(float(f["state_t"]), DOWN_S)
+		_say(r["a"], "mended", 2)
+
+
+const MEND_HP := 16.0
 
 
 static func _id(eid: int) -> String:
@@ -396,6 +642,7 @@ func _step_out(r: Dictionary, indoors: bool) -> void:
 	var a: ValleyResidents.Agent = r["a"]
 	var f: Dictionary = r["f"]
 	var res := _res()
+	SpellField.of(valley()).let_go(_id(a.eid))      # (the next body of the same name owes nothing to this one)
 	_hurt[a.key] = {"day": res.clock.day(), "frac": float(f["hp"]) / float(f["max_hp"])}
 	a.pos = f["pos"]
 	a.yaw = float(f["yaw"])
@@ -456,6 +703,7 @@ func _go_on(r: Dictionary, res: ValleyResidents, hero: RigActor) -> void:
 					return
 			_run_home(r, WALK_MPS)
 		return
+	_enc().stands_again(f)
 	if state == "startled":
 		return
 	if bool(r.get("begs", false)):
@@ -468,7 +716,7 @@ func _go_on(r: Dictionary, res: ValleyResidents, hero: RigActor) -> void:
 		return
 	var wants_him := bool(r["guard"]) and _warrant_key() == a.key
 	if bool(f["aggro"]):
-		if hero.is_down() or hero.yielded or far > GIVE_UP_M or _t - float(r["last_at"]) > FIGHT_S or (bool(r["guard"]) and _still_s > STILL_S):
+		if hero.is_down() or hero.yielded or far > maxf(GIVE_UP_M, float(r.get("from_m", 0.0)) + 6.0) or _t - float(r["last_at"]) > FIGHT_S or (bool(r["guard"]) and _still_s > STILL_S):
 			f["aggro"] = false
 			f["state"] = "idle"
 			f["state_t"] = 0.0
@@ -544,7 +792,10 @@ func on_hit(hit: Dictionary) -> void:
 	var a: ValleyResidents.Agent = r["a"]
 	var f: Dictionary = r["f"]
 	r["last_at"] = _t
-	_blow_at = _t
+	var burns := String(hit.get("source", "")) == SpellField.SRC_TICK      # what burns on is no new blow of his
+	if not burns:
+		_blow_at = _t
+		r["from_m"] = a.pos.distance_to(valley().player_actor.global_position)      # struck from afar they come that far for him
 	_res().hush_s = HUSH_S
 	if bool(hit.get("finished", false)):
 		dead.died(r)
@@ -559,8 +810,10 @@ func on_hit(hit: Dictionary) -> void:
 		if dp != null:
 			var rec := dp.struck_townsman(a.key)
 			r["ev"] = int(rec.get("event", 0))
+			if String(hit.get("source", "")) in [SpellField.SRC_HIT, SpellField.SRC_SPREAD]:
+				_one_charge(int(rec.get("event", 0)))
 			_alarm(rec, a)
-	if String(f["state"]) == "floored" or bool(f["aggro"]):
+	if String(f["state"]) == "floored" or bool(f["aggro"]) or burns:
 		return
 	if String(r["going"]) == "home":
 		if not bool(r.get("begs", false)):
@@ -577,7 +830,7 @@ func on_hit(hit: Dictionary) -> void:
 		_say(a, "fights", 2)
 	else:
 		_run_home(r, FLEE_MPS)
-		_say(a, "flees", 2)
+		_say(a, "burns" if String(hit.get("school", "")) == "heat" else "flees", 2)
 
 
 # ------------------------------------------------------------------ those who see it
@@ -608,8 +861,8 @@ func _alarm(rec: Dictionary, victim: ValleyResidents.Agent, killing := false) ->
 	var keeper := InnDeedsBridge.keeper(s)
 	var room := killing and _in_hall(victim.pos)
 	var near: Array = res.agents.filter(func(x: ValleyResidents.Agent) -> bool:
-		return x != victim and x.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK] and not rows.has(x.eid) and not runs.has(x.eid) \
-			and not x.hidden_as_duelist and not res.external_hold.has(x.eid) and not _is_guard(x))
+		return x != victim and x.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK] and not rows.has(x.eid) \
+			and (_looks_on(x) or not runs.has(x.eid) and not res.external_hold.has(x.eid)) and not x.hidden_as_duelist and not _is_guard(x))
 	near.sort_custom(func(x: ValleyResidents.Agent, y: ValleyResidents.Agent) -> bool: return x.pos.distance_squared_to(hero) < y.pos.distance_squared_to(hero))
 	if room:
 		_watch_rises(victim)
@@ -813,6 +1066,36 @@ func _get_away(a: ValleyResidents.Agent, from: Vector3) -> void:
 	_run(a, best, "away")
 
 
+## A few steps back from him, their eyes on him, and on with their day (StreetEyes).
+func step_back(a: ValleyResidents.Agent, from: Vector3) -> void:
+	var off := Vector2(a.pos.x - from.x, a.pos.z - from.z)
+	off = off.normalized() if off.length() > 0.05 else Vector2(sin(a.yaw), cos(a.yaw))
+	for turn: float in [0.0, 0.7, -0.7, 1.3, -1.3]:
+		var to := Vector2(a.pos.x, a.pos.z) + off.rotated(turn) * STEP_BACK_M
+		if _res().nav == null or _res().nav.box_index_at(to, 0.4) < 0:
+			var x := _run(a, to, "away")
+			x["left"] = 2.5
+			return
+
+
+## They walk up to within `near` of him, look on for `secs`, and go back to their day.
+func come_to_look(a: ValleyResidents.Agent, at: Vector3, near: float, secs: float) -> void:
+	var off := Vector2(a.pos.x - at.x, a.pos.z - at.z)
+	if off.length() <= near:
+		return
+	var x := _run(a, Vector2(at.x, at.z) + off.normalized() * near, "look")
+	x["left"] = secs
+	x["mps"] = WALK_MPS * 1.2
+
+
+const STEP_BACK_M := 2.6
+
+
+## Come to see a spell (StreetEyes): on nobody's errand, so whatever happens next they answer as the rest do.
+func _looks_on(a: ValleyResidents.Agent) -> bool:
+	return runs.has(a.eid) and String(runs[a.eid]["what"]) == "look"
+
+
 func _run_on(x: Dictionary, res: ValleyResidents, hero: RigActor, dt: float) -> void:
 	var a: ValleyResidents.Agent = x["a"]
 	if res.agent(a.key) != a:
@@ -872,7 +1155,7 @@ func _run_on(x: Dictionary, res: ValleyResidents, hero: RigActor, dt: float) -> 
 			runs.erase(a.eid)
 			res.back_to_day(a)
 		return
-	x["v"] = move_toward(float(x["v"]), RUN_MPS * (0.8 if a.age == "elder" else 1.0), 7.0 * dt)
+	x["v"] = move_toward(float(x["v"]), float(x.get("mps", RUN_MPS)) * (0.8 if a.age == "elder" else 1.0), 7.0 * dt)
 	var step := float(x["v"]) * dt
 	while step > 0.0 and int(x["i"]) < way.size():
 		var wp := way[int(x["i"])]

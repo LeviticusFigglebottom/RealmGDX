@@ -1297,6 +1297,8 @@ func register_projectile_hit(hit_info: Dictionary) -> Dictionary:
 		var cid := String(col_node.get_meta(&"combat_target_id", ""))
 		if not cid.is_empty() and _targets_by_id.has(cid):
 			target = _targets_by_id[cid] as Dictionary
+	if target.is_empty() and _targets_by_id.has(String(hit_info.get("target_id", ""))):      # one without a collider (TownFighters.swept)
+		target = _targets_by_id[String(hit_info["target_id"])]
 
 	# Spatial fallback if projectile hit near a target (useful in deterministic tests & area sweeps).
 	if target.is_empty():
@@ -1320,7 +1322,8 @@ func register_projectile_hit(hit_info: Dictionary) -> Dictionary:
 	var hit_dir := -(hit_info.get("normal", Vector3.FORWARD) as Vector3)
 	if hit_dir.length_squared() < 1e-6:
 		hit_dir = Vector3.FORWARD
-	var iron: Dictionary = SpellField.on_iron(SpellField.school_of(String(hit_info.get("element", ""))), String(target.get("armor_type", ""))) if variant == "spell_bolt" else {}   # cloud SK magic
+	var school := SpellField.school_of(String(hit_info.get("element", ""))) if variant == "spell_bolt" else ""
+	var iron: Dictionary = SpellField.on_iron(school, String(target.get("armor_type", ""))) if variant == "spell_bolt" else {}   # cloud SK magic
 	return _apply_damage_to_target(target, {
 		"raw_damage": float(hit_info.get("damage", 22.0)) * float(iron.get("mult", 1.0)),
 		"armor_pierce": maxf(float(hit_info.get("armor_pierce", 0.25)), float(iron.get("pierce", 0.0))),
@@ -1331,6 +1334,7 @@ func register_projectile_hit(hit_info: Dictionary) -> Dictionary:
 		"hit_dir": hit_dir.normalized(),
 		"is_headshot": is_hs,
 		"source": variant,
+		"school": school,
 		"intent": {"locked": String(hit_info.get("locked_id", "")) == String(target["id"]), "heavy": false, "swing": -1, "way": "" if variant == "spell_bolt" else "pierce", "fists": false},
 		"archetype": "spell_staff" if variant == "spell_bolt" else "recurve_bow",
 	})
@@ -1386,19 +1390,43 @@ func blood_of(target_id: String) -> Dictionary:
 ## the law keeps) is asked here, by target["kind"] and params["intent"] (DungeonFight.intent_of).
 func _may_finish(target: Dictionary, params: Dictionary) -> bool:
 	var body := target.get("actor", null) as EncounterActor
-	return body != null and body.finishable() and body.downed_t >= RigActor.MERCY_S and String(params.get("source", "")) == "melee" \
-		and Blood.way_of(String(params.get("archetype", ""))) in ["cut", "chop", "pierce"]
+	return body != null and body.finishable() and body.downed_t >= RigActor.MERCY_S and _ends_life(params)
+
+
+## An edge, a point that flies, and every school that hurts (cloud SK, 30 December); not what goes on burning by itself, nor a club, a
+## fist, a stone, water or an ally's blow.
+const POINTS_FLY := ["arrow", "bodkin", "fire_arrow", "bolt", "javelin", "throwing_axe", "throwing_knife"]
+
+static var planted_burn_kills := false      # tests only: what goes on burning ends a life
+
+static func _ends_life(params: Dictionary) -> bool:
+	var source := String(params.get("source", ""))
+	if planted_burn_kills and source == SpellField.SRC_TICK:
+		return true
+	if source in [SpellField.SRC_HIT, SpellField.SRC_SPREAD]:
+		return not (String(params.get("school", "")) in ["", "water", "sanctity"])
+	if source == "melee":
+		return Blood.way_of(String(params.get("archetype", ""))) in ["cut", "chop", "pierce"]
+	return source in POINTS_FLY
+
+
+## Who was struck down is on his feet again: shots meet his standing body once more.
+func stands_again(t: Dictionary) -> void:
+	var col := t.get("collider", null) as StaticBody3D
+	if col != null and is_instance_valid(col) and col.collision_layer == 0:
+		col.collision_layer = HIT_COLLIDER_LAYER
 
 
 ## The hero's edge on one who lies struck down but alive (state "floored", spec `mortal`): the second cut is his death, a heavy one
-## may be at once (RigActor.finishing). An arrow, a spell, a club, a fist or an ally's blow does nothing to him.
+## may be at once (RigActor.finishing); so do an arrow and a spell. A club, a fist or an ally's blow does nothing to him.
 func _finish_floored(target: Dictionary, params: Dictionary, damage: float, hit_pos: Vector3, hit_dir: Vector3) -> Dictionary:
 	var tid := String(target["id"])
 	var body := target.get("actor", null) as EncounterActor
 	var way := Blood.way_of(String(params.get("archetype", "")))
 	if not _may_finish(target, params):
 		return {"hit": false, "target_id": tid, "damage": 0.0, "hit_stop_ms": 0, "reason": "floored"}
-	var dead := body.finishing(damage, "pierce" if way == "pierce" else "cut", &"torso", &"heavy" if way == "chop" else &"blade")
+	var spell := String(params.get("source", "")) in [SpellField.SRC_HIT, SpellField.SRC_SPREAD]
+	var dead := body.finishing(damage, "heat" if spell else "pierce" if way == "pierce" else "cut", &"torso", &"heavy" if way == "chop" else &"blade")
 	if dead:
 		body.die(Vector3(hit_dir.x, 0.0, hit_dir.z))
 		target["alive"] = false
@@ -1413,7 +1441,7 @@ func _finish_floored(target: Dictionary, params: Dictionary, damage: float, hit_
 		"armor_type": String(target.get("armor_type", "none")), "armor_dr": 0.0, "effective_dr": 0.0, "damage": snappedf(damage, 0.1), "raw_damage": snappedf(damage, 0.1),
 		"damage_ratio": 1.0, "hp": 0.0, "max_hp": float(target["max_hp"]), "blocked": false, "guard_broken": false, "staggered": false, "is_headshot": false,
 		"defeated": dead, "finished": dead, "spar_yielded": false, "hit_stop_ms": int(params.get("hit_stop_ms", 60)), "spark_pos": hit_pos, "sparks_spawned": 0,
-		"impact_material": String(target.get("impact_material", "flesh")), "loot_drop": {}, "source": "melee", "intent": params.get("intent", {}),
+		"impact_material": String(target.get("impact_material", "flesh")), "loot_drop": {}, "source": String(params.get("source", "melee")), "school": String(params.get("school", "")), "intent": params.get("intent", {}),
 	}
 	_last_hit_target_id = tid
 	_last_hit_event = result.duplicate(true)
@@ -1575,9 +1603,12 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 				"victories": _spar_victories,
 			})
 		elif kind == TOWNSMAN and float(target["hp"]) <= 0.0:
-			# They go down and come to (TownFighters gets them up). Killing in the town is not switched on yet.
+			# They go down and come to (TownFighters gets them up), unless he strikes them again where they lie (_may_finish).
 			target["state"] = "floored"
 			target["state_t"] = 0.0
+			var stood := target.get("collider", null) as StaticBody3D
+			if stood != null and is_instance_valid(stood):
+				stood.collision_layer = 0          # a shot over one who lies there meets nobody (TownFighters.swept has the lying body)
 			target["blocking"] = false
 			target["aggro"] = false
 			_release_tokens(tid)
@@ -1635,6 +1666,7 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 		"impact_material": imp_mat,
 		"loot_drop": drop_info,
 		"source": String(params.get("source", "melee")),
+		"school": String(params.get("school", "")),
 		"intent": params.get("intent", {}),       # DungeonFight.intent_of: whether the hero meant it
 	}
 	if not sk_p.is_empty():

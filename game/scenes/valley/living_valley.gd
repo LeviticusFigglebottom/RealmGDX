@@ -5496,6 +5496,7 @@ func _valley_spells() -> ValleySpellCaster:
 	if ai_director != null and is_instance_valid(ai_director) and ai_director.residents != null:
 		_fire_crew = ValleyFireCrew.new()
 		_fire_crew.bind(_spells, ai_director.residents)
+		_fire_crew.burnt = func(a: ValleyResidents.Agent, harm: float) -> void: town_fighters().burnt_by_fire(a, harm)      # cloud SK
 		_fire_crew.thrown.connect(func(from: Vector3, to: Vector3) -> void:
 			spell_form_vfx().play("water", "cone", from, from + (to - from).limit_length(4.0), {}))
 	ValleyWorks.of(self).fire.bind(_spells)      # lane DG: what a player raised burns as a cottage does
@@ -5840,6 +5841,8 @@ func _set_staff_rig_charge(amount: float) -> void:
 func _on_player_projectile_impacted(hit_info: Dictionary) -> void:
 	hit_info["locked_id"] = player_ctrl.lock.target_id if player_ctrl != null and player_ctrl.lock != null else ""      # (DungeonFight.intent_of)
 	if combat_encounters != null and is_instance_valid(combat_encounters):
+		if not _in_dungeon:
+			town_fighters().shot_meets(hit_info)      # cloud SK: one of the town?
 		combat_encounters.register_projectile_hit(SpellField.of(self).bolt_meets(hit_info)   # cloud SK magic: water and metal on him
 			if String(hit_info.get("variant", "")) == "spell_bolt" else hit_info)
 	if String(hit_info.get("variant", "")) == "spell_bolt":
