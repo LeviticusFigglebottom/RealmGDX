@@ -1,4 +1,4 @@
-# Result 1230_131949_worldgen_gt11b (whole, 13:28 UTC, by GT11's second session)
+# Result 1230_131949_worldgen_gt11b (whole, 13:30 UTC, by GT11's second session)
 - branch: claude/prod-country-b11-mend @ 169f771489; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
 - first runs: **5 pass, 0 not**; SCRIPT ERROR lines, all runs: 0
 
@@ -41,3 +41,14 @@ ok   JC2 planted: a well taken away
 ok   JC2 planted: the plot of settlement_hamlet_1_b2 stripped
 ok   JC2 planted: no name board
 ```
+
+**Point 4** (pages=0 ground=3, numbers 0 to 2; A = 7d0542fe, B = 169f7714): 20717 sums on A, 20717 on B; **0 differing**.
+
+| journey | on A | on B | differing | only A | only B |
+|---|---|---|---|---|---|
+| s1 r0 | 2431 | 2431 | 0 | 0 | 0 |
+| s1 r1 | 5031 | 5031 | 0 | 0 | 0 |
+| s1 r2 | 2631 | 2631 | 0 | 0 | 0 |
+| s9 r0 | 2066 | 2066 | 0 | 0 | 0 |
+| s9 r1 | 6316 | 6316 | 0 | 0 | 0 |
+| s9 r2 | 2242 | 2242 | 0 | 0 | 0 |
