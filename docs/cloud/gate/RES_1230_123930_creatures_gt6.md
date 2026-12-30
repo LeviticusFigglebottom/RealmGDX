@@ -4,6 +4,8 @@
 
 taken by GT6: suites test_lord_rooms, test_roost_beast, 12:40 UTC. **What is not named here is free.**
 
+**test_lord_rooms against 7b4ec952 (RES_1230_120116_creatures_gt6), line by line: the same 870 green and 318 red, and 315 of the red lines word for word the same.** Only the three LM9 lines changed (the dragon comes down from her ledge): 3.9 m of rock in her at the worst, at the very start of the way (tiers 2, 3 and 5), where it was 10.4 to 11.1 m at its end. The row itself was rewritten between the two shas ("rock in her" for "through it"), so the two numbers are not the same measure. Every red line is quoted below.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_lord_rooms | e422ff97 | **FAIL** rc=1 | 408 | 5.5 | 0 |
