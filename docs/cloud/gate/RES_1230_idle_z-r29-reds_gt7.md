@@ -1,12 +1,22 @@
 # RES 1230_idle_z-r29-reds_gt7
-- **in work, 4 to go**, GT7, 2026-12-30 06:49 UTC. claude/cloud-z-r29 **fe6863b68**, its head at 06:18 UTC. Nobody asked for this list: the queue is quiet, and GT7 runs its own new reds of 6cde80064 (RES_1229_222413_lead-core_gt7) again on the join's head, with the suites it expected to fall for the same reason.
+- **in work, 3 to go**, GT7, 2026-12-30 06:50 UTC. claude/cloud-z-r29 **fe6863b68**, its head at 06:18 UTC. Nobody asked for this list: the queue is quiet, and GT7 runs its own new reds of 6cde80064 (RES_1229_222413_lead-core_gt7) again on the join's head, with the suites it expected to fall for the same reason.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **3 green, 3 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
+- **3 green, 4 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 2 suites.
 
 - **CURED: `test_town_fair_day`** (14 of 14: butts, ring, evening, a week on).
 - `test_combat_sys`: ["outlaw_caster.cast", "outlaw_caster.strike", "townsman.strike"]: still so.
 - **CURED: `test_w_lord_live`** (the bed is asked for at the bar now).
 - **`test_life_thief_country`: TH6 green, twice** (with a probe that reads the cards: "break in" is offered at the smithy, shut, half past midnight). TH7 and TH8 stay red, the old ones.
+- **CURED: `test_playtest3_wave2`** (B1).
+- `test_life_inheritance` HE6b: still red, still the test's patience (proof in RES_1229_222413_lead-core_gt7: the will stands on the screen by itself 5.2 s after the death). Mend, in `game/tests/life/test_life_inheritance.gd`, in place of `var alone := _estate_alone()`:
+  ```
+  var alone := _estate_alone()
+  for _i in 60 * 40:                # a notice waits its turn while a blade is at work
+      if alone:
+          break
+      await physics_frame
+      alone = _estate_alone()
+  ```
 
 ## Red
 - `test_combat_sys` rc 1, 34 s, 0 SCRIPT ERROR, peak 3164 MB, 1 beside at start
@@ -25,6 +35,8 @@
     - FAIL TH7 the town's own watch keeps its curfew, with a word first  [after 200 s, lost, told ["A door opens down the street, and a lantern comes out of it. Deara Kinbeg of the watch: \"Who\'s that?\"", "The watchman stops and lowers his lantern. He never saw your face."]]
     - FAIL TH8 the bounty has worn off; whom he robbed has not forgotten  [{ "": 32 }]
     - LIFE THIEF COUNTRY: 2 FAILED
+- `test_life_inheritance` rc 1, 605 s, 0 SCRIPT ERROR, peak 4923 MB, 1 beside at start
+    - FAIL HE6b the death is told first, then the will; the journal has them in that order too  [at once '', alone false, journal 13 < 14]
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
