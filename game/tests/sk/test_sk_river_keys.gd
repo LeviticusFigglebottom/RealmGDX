@@ -32,6 +32,10 @@ var fails := 0
 class MadeWorld:
 	extends ValleyWorld
 
+	func stand_y_at(x: float, z: float) -> float:
+		var top: float = ice.top_at(x, z) if ice != null else -INF
+		return top if top > -INF else ground_y_at(x, z)      # (the real one asks the landscape itself; this river is only here)
+
 	func ground_y_at(x: float, z: float) -> float:
 		if z > 100.0 and x < 0.0 and x >= -2.0:
 			return -0.5                              # a low strand, where the water is not asked for

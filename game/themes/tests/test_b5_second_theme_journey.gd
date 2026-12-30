@@ -47,6 +47,7 @@ func _walk_to(v: LivingValley, s: Dictionary) -> void:
 	at.y = v.world.ground_y_at(at.x, at.z) + 0.1
 	v.player_actor.global_position = at
 	v.player_actor.face_yaw = atan2(-away.x, -away.z)
+	v.player_ctrl.cam_yaw = v.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 	await _frames(2)
 
 
@@ -292,6 +293,7 @@ func _go() -> void:
 		"J11: the town's words are the theme's: %s" % ThemeData.word("talk.farewell", ""))
 	v.player_actor.global_position = Vector3(ValleyDeeds.NOTICE_BOARD_POS.x, v.world.ground_y_at(ValleyDeeds.NOTICE_BOARD_POS.x, ValleyDeeds.NOTICE_BOARD_POS.z + 1.0) + 0.1, ValleyDeeds.NOTICE_BOARD_POS.z + 1.0)
 	v.player_actor.face_yaw = PI
+	v.player_ctrl.cam_yaw = v.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 	await _frames(2)
 	var board := func() -> bool: return v.interact_candidates().any(func(c: Dictionary) -> bool: return String(c.get("kind", "")) == "deeds_board")
 	u.check(not board.call(), "J11: where the default town has its board, this one offers none", v.interact_candidates())

@@ -57,6 +57,7 @@ func _means(vm: ValleyMounts, slot: int, hb: HorseBody, deg: float, m: float, at
 	var p := hb.global_position + hb.forward().rotated(Vector3.UP, deg_to_rad(deg)) * m
 	await _to(a, p)
 	a.face_yaw = atan2(at.x - a.global_position.x, at.z - a.global_position.z)
+	v.player_ctrl.cam_yaw = a.face_yaw + PI          # and his eyes with him: the key goes by the look
 	var kind := String(vm.interact_target(slot).get("kind", "nothing"))
 	return "maud, before his eyes" if kind == "maud" and ValleyMounts._look_off(a, vm.master_pos) <= 25.0 else kind
 

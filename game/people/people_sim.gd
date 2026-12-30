@@ -240,7 +240,7 @@ static func _is_crime_event(ev: Dictionary, s: Object = null) -> bool:
 	# Nor is a blow in self-defence, when the deed says so (lane N): the road's toll-takers are no Persons of the town, so
 	# the rule above never saw them, and the watch hunted the traveller they had set upon.
 	var pay: Variant = ev.get("payload", [])
-	if pay is Array and (pay as Array).size() > 1 and (int((pay as Array)[1]) & E.DF_SELF_DEFENCE) != 0:
+	if pay is Array and (pay as Array).size() > 1 and (int((pay as Array)[1]) & (E.DF_SELF_DEFENCE | E.DF_SETTLED)) != 0:
 		return false
 	return true
 
