@@ -836,7 +836,7 @@ func extra_choices(tl: Object, lv: Node, biz: Dictionary, st: Dictionary) -> Arr
 		return out
 	if owns(rec, bid):
 		out.append(_manage_choice(rec, bid, word("manage")))
-	else:
+	elif not biz.has("house"):                 # a house the town knows by its keeper is not for sale
 		var crises: Array = tl.call(&"crises_at", lv, String(biz.get("sid", ""))) as Array
 		var why := willing(_seed(lv), biz, st, crises)
 		if why != "":
