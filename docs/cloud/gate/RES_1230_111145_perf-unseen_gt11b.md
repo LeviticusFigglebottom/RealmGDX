@@ -1,10 +1,8 @@
-# Result 1230_111145_perf-unseen_gt11b (part, 5 to come, 11:43 UTC, by GT11's second session)
+# Result 1230_111145_perf-unseen_gt11b (whole, 11:45 UTC, by GT11's second session)
 - branch: claude/prod-perf-unseen @ b99b382799; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
 - first runs: **6 pass, 5 not**; SCRIPT ERROR lines, all runs: 1
 
 Taken by GT11b, 11:12 UTC: the suites named here; what nobody has named is free.
-
-Still to come: test_ai_round_three, test_room_sight, test_struck_people, test_valley_life, test_valley_soak
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -13,6 +11,7 @@ Still to come: test_ai_round_three, test_room_sight, test_struck_people, test_va
 | test_room_sight | b99b382799 | RED | 150 | 4.3 | 0 | 1 | 2 |
 | test_stand_tick | b99b382799 | pass | 45 | 3.2 | 0 | 0 | 2 |
 | test_ai_round_three | b99b382799 | RED | 227 | 4.2 | 0 | 3 | 2 |
+| test_ai_round_three (run 2, alone) | b99b382799 | killed (memory?) | 24 | 3.0 | 0 | 0 | 0 |
 | test_room_sight~on_z-r29_8622dc8d | 8622dc8d71 | no such suite on this commit |  |  |  |  |  |
 | test_flagon_own_hall | b99b382799 | pass | 130 | 4.4 | 0 | 0 | 2 |
 | test_tavern_interior | b99b382799 | pass | 112 | 3.9 | 0 | 0 | 2 |
@@ -38,6 +37,13 @@ WARNING: 12 ObjectDB instances were leaked at exit (run with `--verbose` for det
 AI_ROUND_THREE_RESULT passed=8 failed=1
 WARNING: 13 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2609)
+```
+
+### test_ai_round_three, run 2: killed (memory?) (exit -9)
+```
+(no FAIL line)
+--- last lines
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
 ```
 
 ### test_struck_people, run 1: RED (exit 0, but SCRIPT ERROR) (exit 0)
