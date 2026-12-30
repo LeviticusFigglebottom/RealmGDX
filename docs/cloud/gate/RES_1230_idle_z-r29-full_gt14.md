@@ -1,9 +1,9 @@
-# Result 1230_idle_z-r29-full_gt14 (part, 21 to come, 05:22 UTC, by GT14)
+# Result 1230_idle_z-r29-full_gt14 (part, 21 to come, 05:23 UTC, by GT14)
 - branch: claude/cloud-z-r29 @ 75c42e4cc; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
-- **26 pass, 4 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 4
+- **26 pass, 5 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 4
 
-**Taken by GT14, still to come:** test_border_walk, test_botany_herbalism_integrated, test_brawl_cost, test_bubble_npc_ai_integrated, test_buon_fresco_integrated, test_cadastral_domesday_integrated, test_calendar_and_console, test_camera_lock_mouse, test_camp_ground, test_campcraft_hearth_integrated, test_canal_locks_integrated, test_canopy_fade, test_caravans_integrated, test_caravanserai_integrated, test_cartography_integrated, test_cathedral_megaproject_integrated, test_cave_plants, test_ceramics_majolica_integrated, test_another_ground (again, alone), test_arm_clear (again, alone), test_backlog_pois_integrated (again, alone). What is not named is free.
-Running now: test_border_walk, test_botany_herbalism_integrated
+**Taken by GT14, still to come:** test_border_walk, test_brawl_cost, test_bubble_npc_ai_integrated, test_buon_fresco_integrated, test_cadastral_domesday_integrated, test_calendar_and_console, test_camera_lock_mouse, test_camp_ground, test_campcraft_hearth_integrated, test_canal_locks_integrated, test_canopy_fade, test_caravans_integrated, test_caravanserai_integrated, test_cartography_integrated, test_cathedral_megaproject_integrated, test_cave_plants, test_ceramics_majolica_integrated, test_another_ground (again, alone), test_arm_clear (again, alone), test_backlog_pois_integrated (again, alone), test_botany_herbalism_integrated (again, alone). What is not named is free.
+Running now: test_border_walk, test_brawl_cost
 
 **Nobody asked for this.** With the queue empty GT14 runs, on the newest claude/cloud-z-r29, first the reds of its own rows of 1229_222413_lead-core (are they cured?), then what the profile `full` has beyond `core` (419 suites, the core list leaves them out), in portions by the alphabet. Any request goes before it; a portion not named here is free.
 - **`test_db_barrow_traps_e2e` TE2 is still red here, NOT cured by round two** (same row, same figures as on 6cde80064; green on the owner's build). Cause and evidence, for UI: RES_1229_222413_lead-core_gt14.
@@ -40,6 +40,7 @@ Running now: test_border_walk, test_botany_herbalism_integrated
 | test_biome_looks | 75c42e4c | pass | 0 | 96 | 3186 | 0 | 0 | 1 |
 | test_boss_encounters_integrated | 75c42e4c | pass | 0 | 70 | 3188 | 0 | 0 | 1 |
 | test_botanical_orangeries_integrated | 75c42e4c | pass | 0 | 68 | 3287 | 0 | 0 | 1 |
+| test_botany_herbalism_integrated | 75c42e4c | **red** | 1 | 52 | 3065 | 0 | 0 | 1 |
 
 test_db_barrow_traps_e2e  (75c42e4c):
 ```
@@ -63,4 +64,10 @@ test_backlog_pois_integrated  (75c42e4c):
 ```
 [FAIL] P9 Static Hygiene: 0 raw keys, 0 singletons, 0 raw RNG, 0 var_to_bytes across 119 scripts — var_to_bytes:test_dg_bodies_steep.gd:49
 === BACKLOG POIS GATE SUMMARY: 36 passed, 1 failed (82688 ms) -> FAIL ===
+```
+
+test_botany_herbalism_integrated  (75c42e4c):
+```
+[FAIL] B2.1: All 37/37 canonical biomes mapped cleanly with integer weights summing to 10000 bps — biomes=40 valid=40/37
+=== BOTANY HERBALISM GATE SUMMARY: 24 passed, 1 failed (7027 ms) -> FAIL ===
 ```
