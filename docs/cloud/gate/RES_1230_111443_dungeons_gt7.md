@@ -1,7 +1,7 @@
 # RES 1230_111443_dungeons_gt7
-- **in work, 1 to go**, GT7, 2026-12-30 12:08 UTC. claude/prod-dungeons-r29 38f788554. **Taken by GT7, 11:15 UTC: test_site_composer, test_last_procession, test_last_procession_live, test_db_posts, test_db_posts_e2e, test_db_kinds_e2e; point 1 seeds 14, 15, 16; point 2 both preset_check runs.** What is not named here is not mine.
+- **FINAL**, GT7, 2026-12-30 12:09 UTC. claude/prod-dungeons-r29 38f788554. **Taken by GT7, 11:15 UTC: test_site_composer, test_last_procession, test_last_procession_live, test_db_posts, test_db_posts_e2e, test_db_kinds_e2e; point 1 seeds 14, 15, 16; point 2 both preset_check runs.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **6 green, 4 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
+- **6 green, 5 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
 
 - `test_site_composer`: **45 of 54, 9 red; it was 16 red on 1b989dd74** (RES_1230_002523). Six kinds of red, each place at both sizes where it has two:
   - **made_pumps 1 and 2, play: the player bot never gets out of the first room** (18 of 19 rooms never reached, though walk, space and view are green; levels entered 1 of 2, lock0 to lock2 never opened, no puzzle met, the boss never reached). On 1b989dd74 "play" was not among the pumps' reds, so this is new.
@@ -12,14 +12,30 @@
 - `preset_check --ids=made_bearers_fire_1`: **faults=2**, the same two as in the composer: `walk: L1 HEADROOM_LOW:26<32@(535, 27, 88)` and `view: NO_SIGHT: shaft is not seen from promise`. shortcut, space and play are ok.
 - Green: test_last_procession, test_last_procession_live, test_db_posts, test_db_posts_e2e, test_db_kinds_e2e.
 
-**Seed 14: still running or cut, no verdict.**
-
 **Point 1, seed 14**
 ```
 BOT_ROW {"skill": "steady", "seed": 14, "ended": "cleared", "deaths": 3, "boss_reached": true, "boss_slain": true}
   falls [{"at_s": 568, "room": "L0R06", "by": ["Hrodgar the Ring-Giver:25%", "Skeleton:4%"], "lord": true, "level": 0}, {"at_s": 606, "room": "L0R06", "by": ["Hrodgar the Ring-Giver:2%"], "lord": true, "level": 0}, {"at_s": 638, "room": "L0R06", "by": ["Hrodgar the Ring-Giver:12%", "Skeleton:100%"], "lord": true, "level": 0}]
 BOT_ROW {"skill": "careful", "seed": 14, "ended": "gave_up", "deaths": 5, "boss_reached": true, "boss_slain": false}
   falls [{"at_s": 249, "room": "L1R09", "by": ["Mummy:85%", "Skeleton:41%"], "lord": false, "level": 1}, {"at_s": 536, "room": "L0R06", "by": ["Hrodgar the Ring-Giver:100%", "Skeleton:8%"], "lord": true, "level": 0}, {"at_s": 564, "room": "L0R06", "by": ["Hrodgar the Ring-Giver:59%"], "lord": true, "level": 0}, {"at_s": 602, "room": "L0R06", "by": ["Hrodgar the Ring-Giver:32%", "Skeleton:86%"], "lord": true, "level": 0}, {"at_s": 638, "room": "L0R06", "by": ["Skeleton:87%"], "lord": true, "level": 0}]
+BOT_ROW {"skill": "novice", "seed": 14, "ended": "gave_up", "deaths": 5, "boss_reached": false, "boss_slain": false}
+  falls [{"at_s": 150, "room": "L1R07", "by": ["Skeleton:27%"], "lord": false, "level": 1}, {"at_s": 264, "room": "L1R08", "by": ["Skeleton:8%", "Skeleton:100%"], "lord": false, "level": 1}, {"at_s": 381, "room": "L1R08", "by": ["Skeleton:86%"], "lord": false, "level": 1}, {"at_s": 495, "room": "L1R08", "by": ["Mummy:100%"], "lord": false, "level": 1}, {"at_s": 611, "room": "L1R08", "by": ["Mummy:65%", "Skeleton:74%"], "lord": false, "level": 1}]
+BOT_TABLE
+| kind | size | tier | skill | cleared | min | deaths | back up | supplies used/found | dead ends (longest) | revisits/seen | empty in a row | puzzles solved/forced/skipped | boss reached/slain | loot (chests + kills) | untold hits |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| barrow | hold | 2 | steady | yes | 11.2 | 3 | 0 | 15/10 | 0 (0) | 26/18 | 1 | 4/0/0 of 4 | yes/yes | 2 + 11 | 0 |
+| barrow | hold | 2 | careful | no (gave_up) | 10.6 | 5 | 0 | 15/10 | 0 (0) | 35/18 | 1 | 0/4/0 of 4 | yes/no | 2 + 8 | 0 |
+| barrow | hold | 2 | novice | no (gave_up) | 10.9 | 5 | 0 | 14/10 | 0 (0) | 46/11 | 1 | 0/2/0 of 2 | no/no | 0 + 7 | 0 |
+[FAIL] BR4 novice, seed 14: comes before the lord (gave_up), falls ["L1R07", "L1R08", "L1R08", "L1R08", "L1R08"]
+[FAIL] BR4 novice, seed 14: seconds back to where he fell [50, 58, 58, 58, -1]
+[PASS] BR4 novice, seed 14: health when he goes in again [0.85, 0.85, 0.85, 0.85, 0.85]
+[PASS] BR1 careful: 1 of 1 came before the lord (["gave_up"])
+[FAIL] BR2 careful: 5 falls in 1 journeys
+[PASS] BR3 careful: 0 falls to a blow nobody told of
+[PASS] BR1 steady: 1 of 1 came before the lord (["cleared"])
+[FAIL] BR2 steady: 3 falls in 1 journeys
+[PASS] BR3 steady: 0 falls to a blow nobody told of
+SUMMARY: 5/9 PASS, 4 FAIL
 ```
 
 **Point 1, seed 15**
@@ -170,6 +186,12 @@ SUMMARY: 6/9 PASS, 3 FAIL
     - [FAIL] BR4 novice, seed 15: seconds back to where he fell [3, 36, -1, 50, -1]
     - [FAIL] BR2 careful: 5 falls in 1 journeys
     - SUMMARY: 6/9 PASS, 3 FAIL
+- `barrow_road_seed14` rc 1, 551 s, 0 SCRIPT ERROR, peak 4350 MB, 2 beside at start
+    - [FAIL] BR4 novice, seed 14: comes before the lord (gave_up), falls ["L1R07", "L1R08", "L1R08", "L1R08", "L1R08"]
+    - [FAIL] BR4 novice, seed 14: seconds back to where he fell [50, 58, 58, 58, -1]
+    - [FAIL] BR2 careful: 5 falls in 1 journeys
+    - [FAIL] BR2 steady: 3 falls in 1 journeys
+    - SUMMARY: 5/9 PASS, 4 FAIL
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
