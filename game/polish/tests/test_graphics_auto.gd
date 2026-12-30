@@ -10,6 +10,8 @@ extends SceneTree
 ##   A7 a card that can draw the full picture (High, all its grass and shadows, full resolution) is never put below it.
 ## godot --headless --path game --script res://polish/tests/test_graphics_auto.gd
 
+const Card := preload("res://polish/graphics_card.gd")
+
 var fails := 0
 var checks := 0
 
@@ -102,8 +104,8 @@ func _initialize() -> void:
 	_ok(not GraphicsAuto.in_play(), "A7 nothing is detected under a tool: its pictures stay what they were")
 
 	var reg := "HKEY_LOCAL_MACHINE\\X\\0000\r\n    DriverDesc    REG_SZ    Small Card\r\n    HardwareInformation.qwMemorySize    REG_QWORD    0x80000000\r\n\r\nHKEY_LOCAL_MACHINE\\X\\0001\r\n    HardwareInformation.qwMemorySize    REG_QWORD    0x3fc000000\r\n    DriverDesc    REG_SZ    Big Card\r\n"
-	_ok(GraphicsAuto.parse_video_mb(reg, "Big Card") == 16320 and GraphicsAuto.parse_video_mb(reg, "Small Card") == 2048 and GraphicsAuto.parse_video_mb(reg, "Other") == 0
-			and GraphicsAuto.parse_video_mb("", "Big Card") == 0, "A3 the memory is the one of the card in use, 0 when it is not told")
+	_ok(Card.parse_video_mb(reg, "Big Card") == 16320 and Card.parse_video_mb(reg, "Small Card") == 2048 and Card.parse_video_mb(reg, "Other") == 0
+			and Card.parse_video_mb("", "Big Card") == 0, "A3 the memory is the one of the card in use, 0 when it is not told")
 
 	var prefs := ClientPrefsStore.new(true, "", "user://test_graphics_auto")
 	prefs.reset_slot(0)
@@ -137,15 +139,6 @@ func _initialize() -> void:
 	for p in GraphicsQuality.preset_count():
 		glow = glow and bool(GraphicsQuality.get_preset(p)["glow_enabled"]) and int(GraphicsQuality.get_preset(p)["directional_shadow_mode"]) != DirectionalLight3D.SHADOW_ORTHOGONAL
 	_ok(glow, "A4 every preset keeps the glow of lights and shadows in cascades")
-	# what a player chose before there was a preference for it (kept as the draw distance) still counts, until he chooses anew
-	var was := {}
-	for d8: int in [128, 192, 256, 384]:
-		prefs.set_pref(0, "display.render_distance", d8)
-		GraphicsQuality.apply_prefs(prefs, 0, null, null)
-		was[d8] = GraphicsQuality.get_current_preset_name()
-	_ok(was == {128: "Low", 192: "Medium", 256: "High", 384: "Ultra"}, "A8 an earlier choice is kept (%s)" % str(was))
-	GraphicsQuality.forget_chosen_before(prefs, 0)
-	_ok(int(prefs.get_pref(0, "display.render_distance")) == int(prefs.get_pref_def("display.render_distance")["default"]), "A8 and is put away by a new one")
 	var on := {}
 	for q: String in ["low", "medium", "high", "ultra"]:
 		prefs.set_pref(0, "graphics.quality", q)

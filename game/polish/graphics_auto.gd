@@ -4,9 +4,10 @@ extends RefCounted
 ## a resolution scale from data/config/graphics_auto.json, and says so in plain words. GraphicsMeter then measures the
 ## valley itself and moves the choice a rung at a time. The answer is kept in user://graphics_auto.json with a print of
 ## the hardware, so another card or screen asks afresh; Settings' "Detect Again" forgets it.
-## The choosing (choose, verdict, parse_video_mb) is pure: no display, no files (game/polish/tests/test_graphics_auto.gd).
+## The choosing (choose, verdict) is pure: no display, no files (game/polish/tests/test_graphics_auto.gd).
 
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
+const _Card := preload("res://polish/graphics_card.gd")
 const DATA_REL := "config/graphics_auto.json"
 const STORE := "user://graphics_auto.json"
 const TIERS: Array[String] = ["low", "medium", "high", "ultra"]
@@ -31,42 +32,12 @@ static func read_machine() -> Dictionary:
 	var win := DisplayServer.window_get_current_screen()
 	var hz := DisplayServer.screen_get_refresh_rate(win)
 	return {"gpu": name, "discrete": t == RenderingDevice.DEVICE_TYPE_DISCRETE_GPU, "integrated": t == RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU,
-		"software": t == RenderingDevice.DEVICE_TYPE_CPU, "video_mb": _video_mb(name), "threads": OS.get_processor_count(),
+		"software": t == RenderingDevice.DEVICE_TYPE_CPU, "video_mb": _Card.video_mb(name), "threads": OS.get_processor_count(),
 		"ram_mb": int(int(OS.get_memory_info().get("physical", 0)) / 1048576), "screen": DisplayServer.screen_get_size(win), "hz": hz if hz > 0.0 else 60.0}
 
 
-static func _video_mb(gpu: String) -> int:
-	if OS.get_name() == "Windows":
-		var out: Array = []
-		OS.execute("reg", ["query", "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}", "/s"], out)
-		return parse_video_mb(String(out[0]) if not out.is_empty() else "", gpu)
-	for k in 4:
-		var p := "/sys/class/drm/card%d/device/mem_info_vram_total" % k
-		if FileAccess.file_exists(p):
-			return int(int(FileAccess.get_file_as_string(p).strip_edges()) / 1048576)
-	return 0
-
-
-## The memory of the display adapter called `gpu` in the text of a `reg query /s` of the display class (0 = not there).
-static func parse_video_mb(text: String, gpu: String) -> int:
-	var desc := ""
-	var mb := 0
-	for raw: String in text.split("\n"):
-		var line := raw.strip_edges()
-		if line.begins_with("HKEY_"):
-			if desc == gpu and mb > 0:
-				return mb
-			desc = ""
-			mb = 0
-		elif line.begins_with("DriverDesc"):
-			desc = line.get_slice("REG_SZ", 1).strip_edges()
-		elif line.begins_with("HardwareInformation.qwMemorySize"):
-			mb = int(line.get_slice("REG_QWORD", 1).strip_edges().hex_to_int() / 1048576)
-	return mb if desc == gpu else 0
-
-
 ## Whether anything is detected in this run: not headless, and not under a tool's --script, whose pictures and times are
-## the same on every machine, as they were (GraphicsQuality._chosen_before).
+## the same on every machine, as they were (GraphicsQuality.chosen).
 static func in_play() -> bool:
 	return DisplayServer.get_name() != "headless" and not OS.get_cmdline_args().has("--script") and not OS.get_cmdline_args().has("-s")
 

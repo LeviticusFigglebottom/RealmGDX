@@ -22,6 +22,8 @@ enum Preset {
 	ULTRA = 3,
 }
 
+const _Card := preload("res://polish/graphics_card.gd")
+const KEY := "graphics.quality"      # a player's own choice; "auto": none was made
 const LOW := Preset.LOW
 const MEDIUM := Preset.MEDIUM
 const HIGH := Preset.HIGH
@@ -233,22 +235,32 @@ static func options_from(prefs: ClientPrefsStore, slot: int) -> Dictionary:
 	return out
 
 
-## Everything a player's preferences say about the picture, on `root` and `viewport`: the preset ("auto" = what
-## GraphicsAuto found), their single options over it, the resolution scale and the adaptive scale.
+## The quality a player plays at: the one reader for the title menu, the settings and the valley.
+##   1. their own choice (KEY);
+##   2. what was detected for this machine (GraphicsAuto, in play only);
+##   3. under a tool or headless, where nothing is detected: High; Medium on a card with less than 6 GB of memory.
+## The draw distance has no say. (A file from before there was a KEY kept a choice as one: ClientPrefsStore.load_slot
+## reads it, once.)
+static func chosen(prefs: ClientPrefsStore, slot: int) -> int:
+	return int(_chosen_rung(prefs, slot)[0])
+
+
+## [the preset, the resolution scale that goes with it].
+static func _chosen_rung(prefs: ClientPrefsStore, slot: int) -> Array:
+	if prefs != null and prefs.has_pref(KEY) and String(prefs.get_pref(slot, KEY)) != "auto":
+		return [parse_preset(prefs.get_pref(slot, KEY), HIGH), 1.0]
+	if GraphicsAuto.in_play():
+		var rung: Array = GraphicsAuto.rules()["ladder"][int(GraphicsAuto.detect()["rung"])]
+		return [parse_preset(rung[0], HIGH), float(rung[1])]
+	return [MEDIUM if _Card.is_small() else HIGH, 1.0]
+
+
+## Everything a player's preferences say about the picture, on `root` and `viewport`: the preset (`chosen`), their single
+## options over it, the resolution scale and the adaptive scale.
 static func apply_prefs(prefs: ClientPrefsStore, slot: int, root: Node, viewport: Viewport) -> Dictionary:
-	var q := String(prefs.get_pref(slot, "graphics.quality")) if prefs.has_pref("graphics.quality") else "high"
-	var pid := HIGH
-	var scale := 1.0
-	var chosen := _chosen_before(prefs, slot) if q == "auto" else -1
-	if chosen >= 0:
-		pid = chosen
-	elif q == "auto":
-		if GraphicsAuto.in_play():
-			var rung: Array = GraphicsAuto.rules()["ladder"][int(GraphicsAuto.detect()["rung"])]
-			pid = parse_preset(rung[0], HIGH)
-			scale = float(rung[1])
-	else:
-		pid = parse_preset(q, HIGH)
+	var rung := _chosen_rung(prefs, slot)
+	var pid := int(rung[0])
+	var scale := float(rung[1])
 	overrides = options_from(prefs, slot)
 	if prefs.has_pref("graphics.render_scale"):
 		scale = float(SCALE_VALUES.get(String(prefs.get_pref(slot, "graphics.render_scale")), scale))
@@ -259,23 +271,6 @@ static func apply_prefs(prefs: ClientPrefsStore, slot: int, root: Node, viewport
 		viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if scale < 0.999 or adaptive_on else Viewport.SCALING_3D_MODE_BILINEAR
 		viewport.scaling_3d_scale = scale
 	return apply_to_scene(root, pid, viewport)
-
-
-## The preset a player chose before there was a preference for it: it was kept as the draw distance (-1: the distance is at
-## its default, nothing was chosen). Choosing a quality anew puts the distance back (`forget_chosen_before`). Where nothing
-## is detected (a tool, headless) the default distance says what it always said, so pictures and times stay comparable.
-static func _chosen_before(prefs: ClientPrefsStore, slot: int) -> int:
-	if not prefs.has_pref("display.render_distance"):
-		return -1
-	var d := int(prefs.get_pref(slot, "display.render_distance"))
-	if GraphicsAuto.in_play() and d == int(prefs.get_pref_def("display.render_distance")["default"]):
-		return -1
-	return LOW if d <= 140 else (MEDIUM if d <= 200 else (ULTRA if d >= 340 else HIGH))
-
-
-static func forget_chosen_before(prefs: ClientPrefsStore, slot: int, is_host := true) -> void:
-	if prefs.has_pref("display.render_distance"):
-		prefs.set_pref(slot, "display.render_distance", prefs.get_pref_def("display.render_distance")["default"], true, is_host)
 
 
 static func get_current_preset_name() -> String:

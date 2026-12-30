@@ -159,7 +159,7 @@ func _test_client_prefs_store() -> void:
 	_check(ps.pref_count() == 57, "prefs_57_total", "got %d" % ps.pref_count())
 	_check(ps.per_player_count() == 51, "prefs_51_per_player", "got %d" % ps.per_player_count())
 	_check(ps.host_count() == 6, "prefs_6_host", "got %d" % ps.host_count())
-	_check(ps.groups_ordered.size() == 8, "prefs_8_groups", "got %d" % ps.groups_ordered.size())
+	_check(ps.groups_ordered.size() == 9, "prefs_9_groups", "got %d" % ps.groups_ordered.size())
 
 	# Range clamping + strict rejection + NaN/Inf + bad enum + host-only guard
 	var c_res := ps.set_pref(0, "audio.master_volume", 5.0, true)
@@ -483,9 +483,9 @@ func _test_main_menu_scene() -> void:
 	_check(bool(cont_res["ok"]) and loaded_events.size() == 1, "menu_continue_emits_load_world")
 	_check(not bool(menu.trigger_load_save(sav_bad)["ok"]), "menu_corrupt_save_refused")
 
-	# Verify Settings panel (all 46 prefs generated, live update & persistence outside world saves)
+	# Verify Settings panel (all 47 prefs generated, live update & persistence outside world saves)
 	menu.show_screen(MainMenu.SCREEN_SETTINGS)
-	_check(menu.settings_widget_registry.size() == 46, "menu_settings_all_46_widgets", "got %d" % menu.settings_widget_registry.size())
+	_check(menu.settings_widget_registry.size() == 47, "menu_settings_all_47_widgets", "got %d" % menu.settings_widget_registry.size())
 	menu.select_settings_tab("accessibility")
 	menu.prefs_store.set_pref(0, "accessibility.text_size", 1.15)
 	var sv_res := menu.apply_and_save_settings()
