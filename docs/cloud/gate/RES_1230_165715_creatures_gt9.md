@@ -6,7 +6,7 @@
 
 - **test_db_bosses_unit: 41 of 43, red BU18, two rows of one cause.** Eight entries belong on `tier_rules.crowd.heavy` by what they cost him and are not there: tier 2 giant_scorpion, vrykolakas, bone_coyote, dust_devil; tier 3 vrykolakas, dust_devil; tier 4 vrykolakas, dust_devil. The planted row counts the same difference. The same check was red on this lane's sha of 1230_131701 (GT7) and 1230_132714 (GT11b), there with the lords. Not checked: which commit of the trial brings the eight. The list has to be made anew from the new numbers, if they are kept.
 
-- **test_measure_fight_a, harpy_flock, 8 fights each, seed 7: every hero wins 6 of 8 (new, careless, skilled).** All six losses are against FOUR harpies; of the six fights against four, one was won (careless, 14 hp left). Against two or three: 18 of 18 won. rc 0; the word FAIL before MEASURE is the script's own way to print. All lines whole:
+- **test_measure_fight_a, harpy_flock, 8 fights each, seed 7: every hero wins 6 of 8 (new, careless, skilled).** By the number of harpies: against two 9 of 9 won, against three 8 of 9 (careless lost one), against four 1 of 6 (careless, 14 hp left). (Corrected 17:16 UTC: this first said that all losses were against four.) rc 0; the word FAIL before MEASURE is the script's own way to print. All lines whole:
 ```
 fight_log: boot 11515 ms, enc=wild:harpy_flock policies=new,careless,skilled runs=8 seed=7 frames=false
 fight_log: open ground at (42.0, 2.25, -72.0), unevenness 0.1
