@@ -129,9 +129,7 @@ func _run() -> void:
 	desk = MixDesk.new()
 	desk.cfg = DataRoot.load_json(MixDesk.DATA)
 	for bus in BUSES:
-		if AudioServer.get_bus_index(bus) < 0:
-			AudioServer.add_bus()
-			AudioServer.set_bus_name(AudioServer.bus_count - 1, bus)
+		AudioBuses.need([StringName(bus)])
 	var r := _rooms(0.0)
 	var p := _rooms(0.001)
 	for row: Array in [["VC1", (r.wrong as Array).is_empty() and r.refused > 300 and r.taken > 300 and r.free > 300 and r.busy > ROOMS, "%d rooms, %d told otherwise %s; refused %d, taken %d, a free one %d, %d playing" % [ROOMS, (r.wrong as Array).size(), str((r.wrong as Array).slice(0, 3)), r.refused, r.taken, r.free, r.busy]],

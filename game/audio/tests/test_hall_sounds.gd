@@ -330,8 +330,11 @@ func _blood() -> void:
 	await _physics(90)
 	print("INFO HL6 struck down: %s" % [_names()])
 	ok("HL6", _state(a) == "floored" and (_deeds("actor_humanoid_hurt").size() == 1 or _names().has("layer:actor_humanoid_hurt")), "struck down, they cry out", [_state(a), v.fight_archetype(0)])
+	var till := Time.get_ticks_msec() + 15000           # (by the clock: the fall is drawn in its own time)
+	while _deeds("pe_fall").is_empty() and Time.get_ticks_msec() < till:
+		await _physics(5)
 	var fell := _deeds("pe_fall")
-	ok("HL6", fell.size() == 1 and (fell[0]["pos"] as Vector3).distance_to(a.pos) < 1.5, "and their body meets the floor", fell.size())
+	ok("HL6", fell.size() == 1 and (fell[0]["pos"] as Vector3).distance_to(a.pos) < 1.5, "and their body meets the floor", fell.map(func(r: Dictionary) -> float: return (r["pos"] as Vector3).distance_to(a.pos)))
 	heard.clear()
 	tf.said.clear()
 	for _i in 20:                              # (the watch and their friends strike at him meanwhile, and a cut that is parried or reeled out of is none)
