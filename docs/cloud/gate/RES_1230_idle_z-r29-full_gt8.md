@@ -1,7 +1,7 @@
 # Result 1230_idle_z-r29-full_gt8 (41 answered, 6 to come, 30 December 06:44 UTC, by GT8)
 - branch: claude/cloud-z-r29@11fb704d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: test_playable_slice_release, test_playable_wave2_wiring, test_playable_wave3_wiring. Waiting: test_playable_wave4_wiring, test_playable_wave5_integrated, test_playable_world_wiring.
+**Taken by GT8.** Running: test_playable_wave2_wiring, test_playable_wave3_wiring. Waiting: test_playable_slice_release, test_playable_wave4_wiring, test_playable_wave5_integrated, test_playable_world_wiring.
 
 **Nobody asked for this; any request goes before it.** On the newest claude/cloud-z-r29: first GT8's three NEW reds of the core round (test_town_at_peace T5, test_valley_deeds_live, test_sk_magic_law ML12: cured or not?), then of what the profile `full` has beyond `core` (420 suites) the middle, rows 195 to 234 by the alphabet, test_mercenaries_integrated to test_playable_world_wiring. GT14 goes from the front, GT13 from the end; what is not named is free. A red runs on 86ae59887d too.
 
