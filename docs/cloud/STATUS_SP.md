@@ -25,6 +25,10 @@
 
 **Dropped features:** 54 branches, 37 features: 3 in the base, 9 carried, 9 carried in part, **16 by nobody**. Orders are in INBOX_LEAD, the table at the end of `SPEC_LEDGER.md`.
 
+**`cloud-z-r29` 820c11a05, 09:35 UTC, read only:** it cures the lost loot line after a lord (V58), the dead man's cry (O18, H1) and two dates of the journal (A72). Nobody has played them there, so no state moves.
+
+**Waiting, for a written reason:** the graded rows can move only when QA has played a named sha or a batch joins. All five points of the order of 30 December are done.
+
 **Next for SP:** when Z names the round-two sha and batch 11: `ledger.py --arrived REF`, then the rows its merges touch (O05 to O11, O04, V62 and the weapons' first). The next page for the owner then, or six hours from now.
 
 ## Now
