@@ -13,8 +13,9 @@ const SEED := 5
 const RECT := Rect2(-116.0, -208.0, 64.0, 64.0)
 const NODE_ROW := 1025                  # VoxelTerrainField.collision_heights: nodes of half a metre from the valley's corner
 const HALF := 256.0
-## What stays free (m): all but the cliff's two sides, the sheet, and the stream above it.
-const KEEP: Array[Rect2] = [Rect2(-140, -240, 120, 48), Rect2(-140, -158, 120, 60), Rect2(-140, -240, 24, 140), Rect2(-48, -240, 30, 140), Rect2(-91, -240, 12.5, 140), Rect2(-95, -240, 20, 57)]
+## What stays free (m): all but the cliff's two sides, the sheet, and the stream above it. (Beds in the turf of the stream's banks
+## showed a hand's breadth of dark front each, and looked like holes.)
+const KEEP: Array[Rect2] = [Rect2(-140, -240, 120, 58), Rect2(-140, -158, 120, 60), Rect2(-140, -240, 24, 140), Rect2(-48, -240, 30, 140), Rect2(-91, -240, 12.5, 140), Rect2(-95, -240, 20, 57)]
 
 ## Notches between two faces in which a man was held (test_falls_footing): where his feet came to rest. A fallen stone is wedged in each.
 const NOTCHES: Array[Vector4] = []      # (w: half the stone's width)

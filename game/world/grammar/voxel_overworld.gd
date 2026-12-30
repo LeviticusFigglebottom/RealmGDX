@@ -3141,6 +3141,8 @@ func _falls_task(out: Array) -> void:
 				if j > 0:
 					along += Vector2(FALLS_ROW_M, h - y[k - cols]).length()
 				var p := Vector3(FALLS_X0 + float(i) * FALLS_COL_M, h, z0 + float(j) * FALLS_ROW_M)
+				if bends and i == cols - 1:
+					p.x += 0.45                  # into the grown rock: the shaded side of the old channel stood beside it as a black line
 				var side := float(mini(i, cols - 1 - i)) * FALLS_COL_M
 				v.append(p + nr * (0.16 * float(layer)))
 				n.append(nr)

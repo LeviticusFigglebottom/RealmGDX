@@ -1638,7 +1638,7 @@ func _slip_out(before: Vector3, want: Vector3, dt: float) -> void:
 
 ## Between two faces both too steep to stand on (a notch in a crag) nothing bears him and nothing lets him fall: not on a floor he cannot
 ## jump either, and he hung there for good. So he works himself out of it: over the notch's lip, no higher than a jump, to where he comes
-## down lower than he hangs, or stands; hand over hand, not in a leap. Never higher than a jump over where he last stood: out of a true
+## down lower than he hangs; hand over hand, not in a leap. Never over a lip higher than a jump from where he last stood: out of a true
 ## pit it is no way, and no way up a crag.
 const WEDGE_S := 0.35                # so long he hangs before he does something
 const WEDGE_LIFT := [0.12, 0.25, 0.4, 0.6]
@@ -1677,13 +1677,12 @@ func _work_free(vy: float, dt: float) -> void:
 	if _wedge_t < WEDGE_S:
 		return
 	_wedge_t = 0.0
-	var firm := cos(floor_max_angle)
 	var best := -0.08                                                # so much lower at least, or it is no way out
 	var most := WEDGE_LIFT[-1] as float + minf(_stood_y, global_position.y) - global_position.y      # (he never stood: he was let down here)
 	var kc := KinematicCollision3D.new()
 	for lift: float in WEDGE_LIFT:
 		var up := Vector3.UP * lift
-		if test_move(global_transform, up, null, 0.001):
+		if lift > most + 0.001 or test_move(global_transform, up, null, 0.001):
 			break
 		for k in 16:
 			var dir := Vector3.RIGHT.rotated(Vector3.UP, TAU * float(k) / 16.0)
@@ -1693,9 +1692,7 @@ func _work_free(vy: float, dt: float) -> void:
 				var ends := global_transform.translated(up + dir * far)
 				var lands := test_move(ends, Vector3.DOWN * 2.5, kc)
 				var dy := lift + (kc.get_travel().y if lands else -2.5)
-				if dy > most:
-					continue
-				var worth := dy - (1.0 if lands and kc.get_normal().y > firm else 0.0) + far * 0.1
+				var worth := dy + far * 0.1
 				if worth < best:
 					best = worth
 					_wedge_way = [global_position + up, ends.origin]
