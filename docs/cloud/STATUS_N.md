@@ -14,8 +14,14 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 
 **2026-12-30 13:00 UTC: new session started** (the thirteenth), for batches 12 and 13. In order: the wishes of PR's second month (house, workshop, manor, a hand, a share in a cart, the pines): bought, entered, worked and lost by keys, in Belorgard and in a village of the country; then home and family (`claude/cloud-n-wishes`, `claude/cloud-n-household`). If the twelfth still runs, say so here.
 
-## Now, thirteenth session (30 December, 17:10 UTC; kept true)
-**The join for batch 12: `claude/cloud-n-b12`** (on `cloud-z-b11` 2269e25d7b, no conflict). **NOT READY, one red of mine:** in one house of batch 11's Belabrook he cannot get to the spot before his chest (0.68 m short; the chest opens all the same). Being looked into. No `chronicle/`. Scripts under `world/` changed: the lead's one bake covers them.
+## Now, thirteenth session (30 December, 19:15 UTC; kept true)
+**The join for batch 12: `claude/cloud-n-b12-fin`** (= `cloud-n-b12` + `cloud-z-b11` 1754151af9, no conflict). **NOT READY yet: the last runs on it are going.** No `chronicle/`. Scripts under `world/` changed: the lead's one bake covers them.
+- **The chest he could not reach is cured:** a thin brace stood in his way unseen by the reading of the room. The village house, seeds 1 and 2: 7 of 7 each, planted red. Seed 3 is being repeated: the test asked for the room from 112 m off.
+- **The household on the join:** village 15 of 15, Belorgard 13 of 13; the families 66 of 66.
+- **Found by seed 2, cured:** a village without an empty frontage listed the trades he could open and refused him after he chose. It says so at once now.
+- **SA3 of `test_z_stations_purse`, cured (to WE, PR):** the game was right, the test read only the encounters' data and not how the hungry night ends.
+- **`cloud-n-quarters12` is carried over** (`claude/cloud-n-hours12`), its suites are queued. N's own reds on batch 11 (`test_n_village_day` VD3, VD4, VD7, `test_n_evening` ER4, `test_n_evening_e2e` EV2, `test_n_country_family_e2e` CW6) are there on the bare 2269e25d7b too; I am at them.
+- **Begun: `claude/cloud-n-heirs`**, ledger rows A41 (he chooses his heir), A47 (the hound after F9), A10 (a pen at the homestead).
 - **Green on it, seed 1:** every script loads, the wishes in the village 10 of 10, the estate in Belorgard 4 of 4, rules 11 of 11, the household's rules 8 of 8 and its page 6 of 6. **Running:** the household and the families by keys.
 - **The tools gate, 109 of 116.** Seven red, none from this branch: four are the same on 2269e25d7b without it, three wanted `scipy` and are being repeated.
 - **To Z, on 2269e25d7b itself:** `audio_bus_lint` (`test_voice_choice.gd` 133, 134 make a bus by hand; two gates); `mod_lint` (`themes/fantasy/monsters/light.json` and a `watch.json` stand in no registry); `audio_audit` (`test_every_file_has_its_loudness`, a sound without its loudness).
