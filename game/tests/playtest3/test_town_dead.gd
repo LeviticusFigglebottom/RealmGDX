@@ -426,8 +426,11 @@ func _unmet() -> void:
 	await _physics(60)
 	for _i in 5:
 		if down and not tf.dead.fallen().has(key):
+			await _answered()                        # (at noon the watch is soon there: under its page no blade moves)
 			await _before(_lies(a))
 			await _blow()
+	if not tf.dead.fallen().has(key):
+		print("INFO TD10 lives: row %s, he %s at %s, they at %s, page %s, by %s" % [tf.row_of(key).get("f", {}).get("state", "none"), v.player_actor.fsm.state, v.player_actor.global_position, _lies(a), v._deeds_presenter().is_card_open(), tf.rows.values().map(func(x: Dictionary) -> String: return "%s %s" % [(x["a"] as ValleyResidents.Agent).key, x["f"]["state"]])])
 	var at := a.pos
 	ok("TD10", tf.dead.fallen().has(key) and tf._pid(a) == 0, "struck down unmet and in no book, they are dead", [key, down])
 	await _days_after(key, at)
@@ -445,6 +448,7 @@ func _unmet() -> void:
 	await _physics(60)
 	for _i in 5:
 		if _lives(key):
+			await _answered()
 			await _before(_lies(a))
 			await _blow()
 	at = a.pos

@@ -3241,6 +3241,8 @@ func _row_for_slot(slot: int) -> Dictionary:
 
 ## What the record's state adds to the body's pose when no attack clip is playing (the clips are the telegraphs).
 func _fighter_overlay(f: Dictionary) -> Dictionary:
+	if String(f["kind"]) == TOWNSMAN and String(f["state"]) in ["startled", "begs"]:
+		return {}                    # their fear is the animator's own (TownFighters._show_fear)
 	var D := PI / 180.0
 	match String(f["state"]):
 		"alert":

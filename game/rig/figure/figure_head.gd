@@ -736,12 +736,16 @@ func features() -> void:
 
 
 func _patch() -> void:
-	var dark := o.mat(&"patch", [Color("#3a2c24"), Color("#2a201a"), Color("#1c1512"), Color("#120d0b")], VoxelPalette.Surface.WOOD)
-	var x := float(n.eye_x)
-	o.ell(HEAD, dark, v(x, float(n.eye_y), 2.42), Vector3(0.86, 0.8, 0.46))
+	# Leather of its own brown, lighter than black hair and beard, so that one reads it for what it is on any head.
+	var strap := o.mat(&"patch_strap", [Color("#4e3220"), Color("#482d1c"), Color("#412818"), Color("#392314")], VoxelPalette.Surface.WOOD)
+	var hide := o.mat(&"patch", [Color("#8a5c3a"), Color("#6b452a"), Color("#4d301d"), Color("#352012")], VoxelPalette.Surface.WOOD)
+	var at := v(float(n.eye_x), float(n.eye_y) - 0.12, 2.42)
 	# One strap right round the head, over fringe and temple alike: from above the far ear across the brow and the patch, under the near
 	# ear to the nape. (Two thin cords sank into the hair and came out again in bits.) A hat lies over it.
 	# A hat is no thicker than the strap, which came through a kerchief in dashes and lay on top of a cap: under a hat it lies flat.
 	var flat := not FigureGarb.OPEN.has(str(f.hat))
 	for under: int in [skin, hair]:
-		o.box(HEAD, dark, v(0.0, float(n.eye_y) + 0.62, 0.0), Vector3(6.0, 0.2, 6.0), 0.0, {mode = FigureOps.PAINT if flat else FigureOps.SHELL, thick = 0.2, only = under, rot = Vector3(0.0, 0.0, -0.42)})
+		o.box(HEAD, strap, v(0.0, float(n.eye_y) + 0.62, 0.0), Vector3(6.0, 0.16, 6.0), 0.0, {mode = FigureOps.PAINT if flat else FigureOps.SHELL, thick = 0.2, only = under, rot = Vector3(0.0, 0.0, -0.42)})
+	# the patch over it: a rounded piece with a sewn rim, a shade darker, and the leather standing out in the middle
+	o.ell(HEAD, strap, at, Vector3(1.02, 0.98, 0.42))
+	o.ell(HEAD, hide, at + Vector3(0.0, 0.0, 0.08), Vector3(0.8, 0.76, 0.52))

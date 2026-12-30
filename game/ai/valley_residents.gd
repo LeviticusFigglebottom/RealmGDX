@@ -72,6 +72,7 @@ class Agent extends RefCounted:
 	var row_end := 1
 	var t := 0.0
 	var speed_now := 0.0
+	var fear: StringName = &""    # what fright does to the body (FearActs); set by whoever scares them (TownFighters)
 	var tier := 2
 	var drawn := false
 	var rig: CrowdRig = null
@@ -1212,6 +1213,7 @@ func _pose_agent(a: Agent, dt: float, pts: Array, night: bool) -> void:
 	_sync_props(a, night)
 	var sitting := a.seated and a.phase == PH_AT
 	a.anim.speed = a.speed_now
+	a.anim.fear = a.fear
 	a.anim.local_vel = Vector3(a.vel.x, 0.0, a.vel.y).rotated(Vector3.UP, -a.yaw) if a.vel != Vector2.ZERO else Vector3(0.0, 0.0, a.speed_now)
 	a.anim.sit = &"sit" if sitting else &""
 	a.anim.heading = a.yaw

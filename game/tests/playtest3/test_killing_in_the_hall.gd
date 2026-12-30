@@ -241,10 +241,23 @@ func _one(where: String) -> void:
 ## KH12: one is struck down in the full hall and the others run: at the door they go one behind the other, and all get out.
 func _one_door(planted: bool) -> void:
 	TownFighters.planted_through_each_other = planted
+	TownFighters.planted_calm = planted
+	var scared := {}
+	var trips := tf.tripped
+	var cups := tf.cups.cups.size()
 	var a: ValleyResidents.Agent = null
 	for x: ValleyResidents.Agent in _grown():
 		if a == null and not tf._is_guard(x) and x.key != "marta_quillfeather":
 			a = x
+	_bodies()
+	for _i in 900:                     # the figures are made one by one
+		if _grown().all(func(x: ValleyResidents.Agent) -> bool: return x.rig != null):
+			break
+		await _physics(1)
+	for x: ValleyResidents.Agent in _grown():            # HARNESS: one who will run has a cup in the hand
+		if x != a and not tf._is_guard(x) and x.key != "marta_quillfeather" and x.rig != null:
+			x.prop = &"tankard"
+	await _physics(20)
 	if a == null or not await _fell(a):
 		ok("KH12", false, "struck down")
 		return
@@ -273,7 +286,22 @@ func _one_door(planted: bool) -> void:
 					who = pair
 				held = held or were.has(pair) and d < 0.4
 		inside_s += 1.0 / 60.0 if held else 0.0
+		for x: Dictionary in run:
+			var p: ValleyResidents.Agent = x["a"]
+			if String(x["what"]) == "away" and float(x["v"]) > 1.0 and p.rig != null and p.rig.visible:
+				scared["runs"] = int(scared.get("runs", 0)) + 1
+				if p.anim.fear == &"flees" and p.rig._mood == &"afraid":
+					scared["shows"] = int(scared.get("shows", 0)) + 1
 	TownFighters.planted_through_each_other = false
+	TownFighters.planted_calm = false
+	var left := res.agents.filter(func(p: ValleyResidents.Agent) -> bool: return p.fear != &"" and not tf.runs.has(p.eid)).size()
+	var share := float(scared.get("shows", 0)) / maxf(1.0, float(scared.get("runs", 0)))
+	ok("KH13", int(scared.get("runs", 0)) > 60 and left == 0 and (share < 0.05 if planted else share > 0.9), "PLANTED: they flee with calm faces" if planted else "who flees shows it, in face and body, and nobody else does", [scared, left])
+	if not planted:
+		var fell: Array = tf.cups.cups.slice(cups)
+		var lie := fell.filter(func(c: Dictionary) -> bool: return bool(c["still"]) and absf((c["node"] as Node3D).global_basis.z.normalized().y) < 0.1 and absf((c["node"] as Node3D).global_position.y - float(c["floor"])) < 0.1 and not _inside((c["node"] as Node3D).global_position))
+		ok("KH14", fell.size() == 1 and lie.size() == 1, "one of them still has a cup in the hand: it falls at the door and lies there", [fell, tf.cups.heard])
+		ok("KH14", tf.tripped - trips == 1, "one trips, and only one", tf.tripped - trips)
 	var last: float = ran.values().max() if not ran.is_empty() else 0.0
 	var got := {"ran": ran.size(), "nearest_m": snappedf(nearest, 0.01), "who": who, "in_each_other_s": snappedf(inside_s, 0.1), "last_out_s": snappedf(last, 0.1)}
 	if planted:
@@ -395,16 +423,21 @@ func _youth() -> void:
 	ok("KH7", not v.hud._toasts_waiting.has("Somebody: Murderer!") and not v.hud._status_toast_lbl.text.contains("Murder"), "a save loaded, nothing of the undone evening is still said", v.hud._toasts_waiting)
 
 
+## Without a screen nobody has a body: from here on they do.
+func _bodies() -> void:
+	if not res.visuals:
+		res._rigs = CrowdRigFactory.new(false, res.culture)
+		res._own_rigs = true
+		res.visuals = true
+
+
 ## Whom one sees by the dead is on their knees, their eyes under 1.2 m, and not inside the man who stands there: read off the drawn body.
 func _drawn_kneeling() -> void:
 	for y: Dictionary in tf.runs.values():
 		var x: ValleyResidents.Agent = y["a"]
 		if String(y["what"]) != "kneel" or x.pose_kind != &"kneel":
 			continue
-		if not res.visuals:                  # without a screen nobody has a body: from here on they do
-			res._rigs = CrowdRigFactory.new(false, res.culture)
-			res._own_rigs = true
-			res.visuals = true
+		_bodies()
 		for _i in 900:
 			y["left"] = 30.0
 			await _physics(1)

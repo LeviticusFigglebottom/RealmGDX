@@ -66,6 +66,7 @@ const GUARD_HP := 78.0
 
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const E := preload("res://people/people_enums.gd")
+const Cups := preload("res://scenes/valley/cups_dropped.gd")
 
 var _lv: WeakRef = null
 var dead: TownDead = null
@@ -86,6 +87,8 @@ var last_said := "":                  # tests
 			said.pop_front()
 var said: Array[String] = []          # tests: the last sixteen
 var warnings := 0                     # tests
+var tripped := 0                      # tests
+var cups := Cups.new()
 var _wait: Dictionary = {}            # {a, heavy, frames}: whom he lifts it against, while the worker describes their body
 var _eyed: ValleyResidents.Agent = null      # whoever stands within a blow before him: their body is described before he strikes
 var _eye_t := 0.0
@@ -165,6 +168,8 @@ func tick(dt: float) -> void:
 	for e: int in runs.keys():
 		_run_on(runs[e], res, hero, dt)
 	_round_the_kneeler()
+	_show_fear()
+	cups.tick(dt, lv.sound_bank)
 	StreetEyes.of(lv).tick(_t)
 
 
@@ -934,6 +939,22 @@ func _alarm(rec: Dictionary, victim: ValleyResidents.Agent, killing := false) ->
 			sent = true
 		elif d <= SEEN_NEAR_M:
 			_get_away(x, hero)
+	if _in_hall(victim.pos) and _t - _trip_at > TRIP_AGAIN_S:
+		_one_trips()
+
+
+## In a hall that runs somebody trips, once: not the first out and nobody old.
+func _one_trips() -> void:
+	var may: Array = runs.values().filter(func(x: Dictionary) -> bool: return String(x["what"]) == "away" and float(x["v"]) == 0.0 and (x["a"] as ValleyResidents.Agent).age == "adult" and _in_hall((x["a"] as ValleyResidents.Agent).pos))
+	if may.size() < 4:
+		return
+	may.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return (x["a"] as ValleyResidents.Agent).eid < (y["a"] as ValleyResidents.Agent).eid)
+	may[may.size() / 2]["trips_in"] = 0.9
+	_trip_at = _t
+
+
+const TRIP_AGAIN_S := 60.0
+var _trip_at := -INF
 
 
 ## In the hall now, running from it, or in it when the blows began.
@@ -1072,11 +1093,15 @@ func _run(a: ValleyResidents.Agent, to: Vector2, what: String) -> Dictionary:
 	res.places.release_seat(a.key)
 	a.seated = false
 	a.pose_kind = &""
-	if a.prop in CUPS:
+	var takes := a.prop in CUPS and what in ["away", "watch"] and cups.room() and not runs.values().any(func(y: Dictionary) -> bool: return y["a"] != a and y.has("cup"))
+	var cup := a.prop
+	if a.prop in CUPS and not takes:
 		a.prop = &""
 	a.phase = ValleyResidents.PH_WALK
 	var here := Vector2(a.pos.x, a.pos.z)
 	var x := {"a": a, "way": res.nav.find_path(here, to) if res.nav != null else PackedVector2Array([to]), "i": 0, "what": what, "left": LOOK_BACK_S, "v": 0.0}
+	if takes:                            # one of them has it in the hand still, and sees at the door that he has
+		x["cup"] = cup
 	runs[a.eid] = x
 	return x
 
@@ -1157,8 +1182,19 @@ func _run_on(x: Dictionary, res: ValleyResidents, hero: RigActor, dt: float) -> 
 		runs.erase(a.eid)
 		return
 	res.external_hold[a.eid] = HOLD
-	if a.prop in CUPS:                   # the day's plan had put it back into the hand
-		a.prop = &""
+	if x.has("cup") and (not _in_hall(a.pos) or a.phase != ValleyResidents.PH_WALK):
+		if a.rig != null and a.rig.visible and a.rig.held(&"weapon_r") != null:
+			cups.let_fall(valley(), x["cup"], a.rig.held(&"weapon_r").global_position, Vector3(a.vel.x, 0.3, a.vel.y) * 0.5 if a.vel != Vector2.ZERO else Vector3(sin(a.yaw), 0.3, cos(a.yaw)) * 0.5 * float(x["v"]), a.pos.y)
+		x.erase("cup")
+	a.prop = x["cup"] if x.has("cup") else (&"" if a.prop in CUPS else a.prop)      # (the day's plan had put it back into the hand)
+	if x.has("trips_in"):
+		x["trips_in"] = float(x["trips_in"]) - dt
+		if float(x["trips_in"]) <= 0.0:              # a foot on a hem, a bench's leg: down with the shoulders, two short steps, and on
+			x.erase("trips_in")
+			x["v"] = float(x["v"]) * 0.3
+			tripped += 1
+			if a.anim != null:
+				a.anim.hit_react(Vector3(0.0, 0.0, 1.0), 1.5)
 	var here := Vector2(a.pos.x, a.pos.z)
 	if String(x["what"]) == "watch":
 		var g: ValleyResidents.Agent = x["guard"]
@@ -1211,6 +1247,7 @@ func _run_on(x: Dictionary, res: ValleyResidents, hero: RigActor, dt: float) -> 
 			res.back_to_day(a)
 		return
 	x["v"] = move_toward(float(x["v"]), float(x.get("mps", RUN_MPS)) * (0.8 if a.age == "elder" else 1.0), 7.0 * dt)
+	var stood := here
 	here = _behind_whom(x, here, way[int(x["i"])], dt)
 	var step := float(x["v"]) * dt
 	while step > 0.0 and int(x["i"]) < way.size():
@@ -1225,12 +1262,59 @@ func _run_on(x: Dictionary, res: ValleyResidents, hero: RigActor, dt: float) -> 
 			here += dir * step
 			step = 0.0
 			a.yaw = PathWalk.turn(a.yaw, atan2(dir.x, dir.y), dt)
-	a.pos = res.places.ground(here)
+	a.pos = res.places.ground(_round_whom(x, stood, here, dt))
 	a.speed_now = float(x["v"])
 
 
+## Fear in body and face, in the frame of its cause, and gone when it is over: the same for the cheap figure on the run and for the
+## fighting body, so that the change from one to the other is not seen.
+var _afraid: Dictionary = {}          # eid -> agent: whose face and body carry it now
+static var planted_calm := false      # op_lint: static ok, tests only (test_killing_in_the_hall KH13): they fled as if they went to market
+
+func _show_fear() -> void:
+	var now := {}
+	for x: Dictionary in runs.values():
+		var a: ValleyResidents.Agent = x["a"]
+		var what := String(x["what"])
+		if what in ["away", "watch"]:
+			_wears(a, &"flees" if float(x["v"]) > 0.4 else &"", &"afraid")
+			now[a.eid] = a
+		elif what in ["kneel", "home"]:
+			_wears(a, &"", &"grief" if what == "kneel" else &"sad")
+			now[a.eid] = a
+	for r: Dictionary in rows.values():
+		var f: Dictionary = r["f"]
+		var actor := f.get("actor") as EncounterActor
+		if actor == null or not is_instance_valid(actor) or actor.anim == null:
+			continue
+		var state := String(f["state"])
+		var act: StringName = &""
+		if state in ["startled", "begs"]:
+			act = StringName(state)
+			r["scared_at"] = _t
+		elif not bool(f["aggro"]) and not bool(r["guard"]) and state != "floored" and _t - float(r.get("scared_at", -INF)) < SCARED_S and String(r["going"]) == "home":
+			act = &"flees"
+		actor.anim.fear = &"" if planted_calm else act
+		actor.anim.hurt = state != "floored" and not bool(f["aggro"]) and float(f["hp"]) < 0.5 * float(f["max_hp"]) and not planted_calm
+		if actor.rig != null and _t - float(r.get("scared_at", -INF)) < SCARED_S and not planted_calm:
+			actor.rig.set_mood(&"afraid", 0.5)
+	for e: int in _afraid:
+		if not now.has(e):
+			_wears(_afraid[e], &"", &"rest")
+	_afraid = now
+
+
+func _wears(a: ValleyResidents.Agent, act: StringName, mood: StringName) -> void:
+	a.fear = &"" if planted_calm else act
+	if a.rig != null and is_instance_valid(a.rig):
+		a.rig.set_mood(&"rest" if planted_calm else mood)
+
+
+const SCARED_S := 12.0
 const APART_M := 0.54                 # between two who run: shoulder at shoulder, a press and no queue, but nobody in the other
 const SQUEEZE_S := 1.5                # so long he lets others go first; then he pushes past them, so that no door stays shut by two
+const BODIES_M := 0.44                # nearer than this they stand in one another, however great the haste
+const STUCK_S := 3.0
 static var planted_through_each_other := false      # op_lint: static ok, tests only (test_killing_in_the_hall KH12): as it was until 30 December
 
 
@@ -1267,6 +1351,32 @@ func _behind_whom(x: Dictionary, here: Vector2, wp: Vector2, dt: float) -> Vecto
 		return here
 	x["v"] = 0.0
 	return _aside(here, aside, dt)
+
+
+## Whatever haste and pushing make of this step (`stood` -> `here`): it ends in nobody. Whoever would come nearer than two bodies are
+## thick slides round the other; only one who has been stuck so for long goes through, so that no door is ever shut for good.
+func _round_whom(x: Dictionary, stood: Vector2, here: Vector2, dt: float) -> Vector2:
+	if planted_through_each_other:
+		return here
+	var a: ValleyResidents.Agent = x["a"]
+	var to := here
+	for y: Dictionary in runs.values():
+		var b: ValleyResidents.Agent = y["a"]
+		var mid := Vector2(b.pos.x, b.pos.z)
+		var was := stood.distance_to(mid)
+		if b == a or absf(b.pos.y - a.pos.y) > 1.0 or to.distance_to(mid) >= minf(BODIES_M, was):
+			continue
+		var out := (stood - mid) / was if was > 0.02 else Vector2.RIGHT.rotated(float(a.eid % 7))
+		var side := signf(out.cross(here - mid))
+		to = mid + out.rotated((side if side != 0.0 else 1.0) * minf(1.6 * dt / BODIES_M, 0.2)) * minf(BODIES_M, maxf(was, 0.05) + 1.2 * dt)
+	if to == here:
+		x["stuck"] = maxf(float(x.get("stuck", 0.0)) - dt, 0.0)
+		return here
+	x["stuck"] = float(x.get("stuck", 0.0)) + dt
+	if float(x["stuck"]) > STUCK_S:
+		return here
+	var nav := _res().nav
+	return to if nav == null or nav.box_index_at(to, 0.2) < 0 else stood
 
 
 func _aside(here: Vector2, off: Vector2, dt: float) -> Vector2:
