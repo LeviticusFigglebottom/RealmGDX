@@ -128,6 +128,10 @@ Array Chronicle::get_realms() const {
         d["army"] = (int64_t)f.army;
         const chr::Event* ls = f.last_succession ? find_event(w, f.last_succession) : nullptr;
         d["last_succession_tick"] = (int64_t)(ls ? ls->tick : -1);
+        // Who ruled before (cloud PR): the last succession's AR_VICTIM, "" when nobody did or the history has forgotten it.
+        chr::EntityId before = 0;
+        if (ls && ls->kind == chr::EK_SUCCESSION) for (const auto& ac : ls->actors) if (ac.role == chr::AR_VICTIM) before = ac.id;
+        d["ruler_before_name"] = before && w.person_exists(before) ? S(theme::person_name(w, before)) : String();
         // A succession crisis is public (a rival claimant's plot opened by EK_SUCCESSION_CRISIS); an ordinary plot is
         // secret and is never exposed here.
         chr::EntityId claimant = 0; int64_t crisis_since = -1;
