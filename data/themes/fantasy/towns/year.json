@@ -129,7 +129,7 @@
   "what": {"roofs": "the roofs", "granary": "the granary", "well": "the well", "road": "the road", "bridge": "the bridge"},
   "seen": {
    "roofs": "Beams in a heap, and a pail of nails. {who} looks at your hands, and then at the pail. \"You wouldn't have an hour? It's {coin} coppers. You needn't go up. Going up is for people with opinions.\"",
-   "granary": "They've boards here, and three ways of putting them on. \"We need a fourth pair of hands,\" says {who}. \"Not a fourth way. It's {coin} coppers the hour.\"",
+   "granary": "They've boards here, and three ways of putting them on. \"We need another pair of hands,\" says {who}. \"Not another way. It's {coin} coppers the hour.\"",
    "well": "A wet heap, and most of it was somebody's once. \"Somebody has to pull,\" says {who}, and holds out the rope. \"{coin} coppers an hour. What comes up is yours, if you want it. You won't.\"",
    "road": "There's a heap of gravel, and a road that hasn't got it yet. \"There's a tool over,\" says {who}. \"{coin} coppers an hour. You take it from here, and you put it there. I can show you again if it was too quick.\"",
    "bridge": "New boards on this side, old ones on that side. \"Can you hold a board?\" says {who}. \"{coin} coppers the hour. Holding's the most of it. Letting go is where it goes wrong.\""

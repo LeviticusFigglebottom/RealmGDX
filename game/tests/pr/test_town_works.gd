@@ -1,6 +1,6 @@
 extends SceneTree
 ## Cloud PR gate: the crown's works are seen, and he may lend a hand (WorksCrew, TownWorks, SettlementCrowd.set_to_work).
-## The near country's places without a window:
+## The near country's places, and two walled towns of the wide one, without a window:
 ##   TW1 every kind of work in every place has a heap clear of the houses, its people round it an arm's length apart, a tool for each and a model for all
 ##   TW2 at ten and at three they stand at it, tool in hand; at half past twelve and in the evening nobody does; the same ones the next day
 ##   TW3 a matter's call and a given word go before it, each in its hours
@@ -16,6 +16,7 @@ extends SceneTree
 const U := preload("res://people/tests/t_util.gd")
 const Cost := preload("res://world/region/tools/wide_cost.gd")
 const LJ := preload("res://tests/life/life_journey.gd")
+const FD := preload("res://tests/slice_ws2/test_flagon_door.gd")
 const TD := preload("res://tests/townlife/town_drive.gd")
 
 var u: Object = null
@@ -50,7 +51,8 @@ func _go() -> void:
 		if a.begins_with("only="):
 			only = a.trim_prefix("only=")
 	if only != "journey":
-		_laid()
+		_laid(0, "the near country")
+		_laid(1, "two towns of the wide country")
 	if only != "laid":
 		await _journey()
 	if launcher != null and is_instance_valid(launcher):
@@ -63,8 +65,18 @@ func _go() -> void:
 # ------------------------------------------------------------------ the places as they are laid
 
 func give(tw: SettlementCrowd.Town, st := {}) -> void:
-	sc.day_of_town(tw.idx, {"absent": {}, "season": 1, "feast": false, "sorrow": false, "rest": false, "market": false, "crises": []}.merged(st, true),
-		CityDay.context(tw.rec, tw.cast, {}, sc.seed_val) if CityDay.has_day(tw.rec) else VillageDay.context(tw.rec, tw.cast, sc.seed_val))
+	var ctx := {}
+	if CityDay.has_day(tw.rec):
+		var shops := {}
+		var as_town := TownSizes.from_record(tw.rec, {})
+		as_town["own_people"] = true
+		as_town["people"] = TownSizes.people_of(tw.cast)
+		for b: Dictionary in TownModel.plan_town(1, as_town):
+			shops[String(b["building_id"])] = String(b["kind"])
+		ctx = CityDay.context(tw.rec, tw.cast, shops, sc.seed_val)
+	else:
+		ctx = VillageDay.context(tw.rec, tw.cast, sc.seed_val)
+	sc.day_of_town(tw.idx, {"absent": {}, "season": 1, "feast": false, "sorrow": false, "rest": false, "market": false, "crises": []}.merged(st, true), ctx)
 
 
 ## The keys of those of `tw` who stand at the works at `hour`.
@@ -83,8 +95,8 @@ func plans(tw: SettlementCrowd.Town) -> String:
 	return str(out)
 
 
-func _laid() -> void:
-	var dz: RegionDesign = (Cost.lay("old_empire", 1, 0) as Dictionary)["design"]
+func _laid(rev: int, where: String) -> void:
+	var dz: RegionDesign = (Cost.lay("old_empire", 1, rev) as Dictionary)["design"]
 	var w := FakeWorld.new()
 	var rg := FakeRegion.new()
 	rg.design = dz
@@ -109,7 +121,7 @@ func _laid() -> void:
 		if AiVoxelModels.mesh(String(h[0])) == null:
 			set_down.append("no heap " + String(h[0]))
 	for tw: SettlementCrowd.Town in sc.towns:
-		if not (CityDay.has_day(tw.rec) or VillageDay.has_day(tw.rec)):
+		if not (CityDay.has_day(tw.rec) or (rev == 0 and VillageDay.has_day(tw.rec))) or (rev == 1 and n >= 2):
 			continue
 		n += 1
 		sc._wake(tw)
@@ -179,11 +191,11 @@ func _laid() -> void:
 		if plans(tw) != before or not at(tw, 10.0).is_empty() or tw.day.has("site"):
 			after.append(name_)
 		sc._sleep(tw)
-	u.check(n >= 2 and set_down.is_empty(), "TW1 a heap, stands and tools for every work in %d places" % n, set_down)
-	u.check(gone.is_empty(), "TW2 at it in its hours, the same people every day", gone)
-	u.check(called.is_empty(), "TW3 a matter and a given word go before it", called)
-	u.check(off.is_empty(), "TW4 not on a feast, at rest, in a siege, a plague, a curfew or a storm", off)
-	u.check(after.is_empty() and planted.is_empty(), "TW5 over, and their days are as they were; PLANTED: no works, nobody called", [after, planted])
+	u.check(n >= 2 and set_down.is_empty(), "TW1 a heap, stands and tools for every work in %d places of %s" % [n, where], set_down)
+	u.check(gone.is_empty(), "TW2 at it in its hours, the same people every day, " + where, gone)
+	u.check(called.is_empty(), "TW3 a matter and a given word go before it, " + where, called)
+	u.check(off.is_empty(), "TW4 not on a feast, at rest, in a siege, a plague, a curfew or a storm, " + where, off)
+	u.check(after.is_empty() and planted.is_empty(), "TW5 over, and their days are as they were; PLANTED: no works, nobody called, " + where, [after, planted])
 	sc.free()
 	w.free()
 
@@ -255,13 +267,30 @@ func to_heap(tw: SettlementCrowd.Town) -> void:
 	await D.frames(10)
 
 
+## Title, New Journey, a world of so many years: a crown has to have more than it needs before it pays for anything (in the first ten years
+## of most worlds none does), so the journey begins in an older one.
+func _begin(preset: String, seed_val: int, years: int) -> Dictionary:
+	launcher = FD.make_launcher(self, OS.get_user_data_dir().path_join("town_works_tmp"), "town_works")
+	await D.frames(3)
+	var menu: Variant = (launcher as RealmLauncher).menu_node
+	menu.select_preset(preset)
+	menu.set_world_seed(seed_val)
+	if not bool(menu.start_watch_world(years).get("ok", false)):
+		return {"ok": false, "error": "no world of %d years" % years}
+	var roster: Array = menu.spawn_picker.inspect_settlements(menu.watch_mode.ch)
+	var gen: Dictionary = menu.spawn_picker.generate_backgrounds(menu.watch_mode.ch, int(roster[0]["id"]), 0)
+	menu.spawn_picker.select_background(0, String(gen["backgrounds"][0]["id"]))
+	var cfg: Dictionary = menu.launch_new_world()
+	await D.frames(4)
+	v = (launcher as RealmLauncher).active_world as LivingValley
+	return {"ok": bool(cfg.get("ok", false)) and v != null and v.session != null, "error": str(cfg.get("error", ""))}
+
+
 func _journey() -> void:
 	D = TD.new(self, "town_works")
-	var j := await LJ.begin(self, "town_works", "old_empire", 1)
-	v = j.get("v")
+	var j := await _begin("shattered_provinces", 1, 50)
 	D.v = v
-	launcher = j.get("launcher")
-	if not bool(j.get("ok", false)) or v.world.region == null:
+	if not bool(j.get("ok", false)) or v == null or v.world.region == null:
 		u.check(false, "TW6 New Journey lays the country", str(j.get("error", "")))
 		return
 	v.world.arrival_timeout_s = 300.0
