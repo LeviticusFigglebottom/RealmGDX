@@ -4,6 +4,8 @@
 
 **Taken by GT4: point 1; point 2 whole (country_sums on A and B, seeds 1 and 6); point 3 whole (test_journey_countries, all twelve seeds, in four runs); point 4 whole (test_falls_rim, test_region_plan, test_region_callers, test_rock_bars, test_village_ground, also with seed 1, 2, 3).** Point 5 is free, whoever has a hand empty.
 
+Point 2, seed 1: **0 differing**, none only on A or only on B; 10,093 sums each (number 0: 2431, 1: 5031, 2: 2631).
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | country_sums A seed 1 | -- seeds=1 revs=0,1,2 pages=0 ground=3 | PASS | 358 | 3.2 | 0 | - | 7d0542fe |
