@@ -1,12 +1,13 @@
-# Result 1230_122859_perf-wake1_gt4 (part, 12:42 UTC, 2 to come)
+# Result 1230_122859_perf-wake1_gt4 (part, 12:46 UTC, 1 to come)
 - branch: claude/prod-perf-wake; run on 8427cfcb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 2 pass, 1 not green; SCRIPT ERROR 0
+- 3 pass, 1 not green; SCRIPT ERROR 0
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_player_screens | --fixed-fps 30 | PASS | 59 | 3.0 | 0 | - | 8427cfcb |
 | test_pages_ahead | - | PASS | 188 | 4.4 | 0 | - | 8427cfcb |
 | test_hub_window_rule | - | RED (exit 12) | 62 | 3.1 | 0 | - | 8427cfcb |
+| test_pages_after_load | - | PASS | 359 | 4.7 | 0 | - | 8427cfcb |
 
 test_hub_window_rule, the failing lines:
 ```
@@ -25,4 +26,4 @@ test_hub_window_rule, the failing lines:
 HUB_WINDOW_RULE_SUMMARY: passed=20 failed=12
 ```
 
-To come: test_pages_after_load, test_town_inn_bed
+To come: test_town_inn_bed
