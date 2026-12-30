@@ -1,6 +1,6 @@
-# Result 1230_093019_perf-presets_gt11b (part, 7 to come, 09:34 UTC, by GT11's second session)
+# Result 1230_093019_perf-presets_gt11b (part, 7 to come, 09:35 UTC, by GT11's second session)
 - branch: claude/prod-perf-presets @ 3944cdbedb; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **0 pass, 3 not**; SCRIPT ERROR lines, all runs: 152
+- first runs: **0 pass, 4 not**; SCRIPT ERROR lines, all runs: 219
 
 taken whole, 09:31 UTC.
 
@@ -11,6 +11,7 @@ Still to come: test_bench_ride, test_config_validator_and_calendar_hud, test_eve
 | test_config_validator_and_calendar_hud | 3944cdbedb | RED (exit 0, but SCRIPT ERROR) | 37 | 3.1 | 68 | 1 | 2 |
 | test_bench_ride | 3944cdbedb | RED (exit 0, but SCRIPT ERROR) | 38 | 3.1 | 19 | 0 | 2 |
 | test_every_script_loads | 3944cdbedb | RED | 113 | 3.1 | 65 | 0 | 2 |
+| test_l10n_string_table | 3944cdbedb | RED (exit 0, but SCRIPT ERROR) | 32 | 3.1 | 67 | 2 | 2 |
 
 ### test_config_validator_and_calendar_hud, run 1: RED (exit 0, but SCRIPT ERROR) (exit 0)
 ```
@@ -157,4 +158,54 @@ at: GDScript::reload (res://world/grammar/voxel_overworld.gd:0)
 FAIL ES0 3685 scripts load  [res://polish/graphics_auto.gd]
 PASS ES0b no script on the known list loads by now (take it off)  []
 PASS ES1 planted: a script that calls what is not there is caught
+```
+
+### test_l10n_string_table, run 1: RED (exit 0, but SCRIPT ERROR) (exit 0)
+```
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:141)
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:141)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "mem" variable because the value doesn't have a set type.
+at: GDScript::reload (res://polish/graphics_auto.gd:141)
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:142)
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:147)
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:147)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "res" variable because the value doesn't have a set type.
+at: GDScript::reload (res://polish/graphics_auto.gd:147)
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:148)
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:153)
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:154)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "out" variable because the value doesn't have a set type.
+at: GDScript::reload (res://polish/graphics_auto.gd:154)
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:156)
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:157)
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:159)
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:160)
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:161)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+at: GDScript::reload (res://polish/graphics_quality.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+at: GDScript::reload (res://world/nature/ground_carpet.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+at: GDScript::reload (res://world/nature/flora_field.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+at: GDScript::reload (res://world/grammar/voxel_overworld.gd:0)
+... 94 more such lines
+--- last lines
+PASS [G24_uiskin_15x_text_scale_pseudo_no_clip] — orphans=0 (delta=0) errors=[]
+PASS [G28_deterministic_master_digest] — sha256=34a8192cd1ddd16784c5990ff8fe0208807549152af2d29ad8b4a0b37ea71fb0
+L10N_SUMMARY: passed=28 failed=0 keys=399
+L10N_DIGEST=34a8192cd1ddd16784c5990ff8fe0208807549152af2d29ad8b4a0b37ea71fb0
 ```
