@@ -5,6 +5,11 @@
 
 
 - **test_we_settlement_sky, SS1 and SS2 on seed 4: back again.** 3 of 12 people are out at 11:00 where more than 3 are asked for. GT11 had the very same rows with the same numbers on 580f8a80 (twice, green on its base) and called them cured on the commit of 1230_162503. So they came back with something after it; the newest is 2a0f84a22a, "New journeys get country number 4", and that would fit: 580f8a80 may have been the new layout too. All else is green, SS3, SS7 and SS11 among it, and the storm itself: 0 of the 3 are out at 12:59.
+- **test_settlement_placement: 4 faults. Every indented line before the FAIL, whole:**
+```
+FAIL nothing loose, nothing askew: 4 faults { "hamlet_2": 1, "hamlet_1": 2, "hamlet_3": 1 }
+```
+- **test_quarters: one fault in all:** seed 3, hamlet_5, quarter q0 market_green: its middle is a bench and not its market_cross.
 
 Still to come: test_settlement_services
 
