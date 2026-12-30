@@ -1,6 +1,6 @@
-# Result 1229_222413_lead-core_gt6 (part, 26 to come, by GT6)
+# Result 1229_222413_lead-core_gt6 (part, 25 to come, by GT6)
 - branch: claude/cloud-z-r29 @ 6cde8006; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **52 pass, 9 red, 26 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 15
+- **52 pass, 10 red, 25 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 15
 
 <!--reds-->
 **Reds, each as it comes** (GT6 may push only to RES pages and its own status page, so they stand here and not in INBOX_Z):
@@ -53,6 +53,7 @@ Row 4, shortcut_clash_lint check (Python): pass, 0 errors.
 | test_combat_feedback_vfx | 6cde8006 | pass | 2 | 0.0 | 0 |
 | test_w_stray_far_live | 6cde8006 | pass | 159 | 4.5 | 0 |
 | test_w_trading_days_live | 6cde8006 | pass | 538 | 5.8 | 0 |
+| test_w_travel_live | 6cde8006 | **FAIL** rc=1 | 261 | 5.1 | 0 |
 | test_kin_greets_refused (again) | 6cde8006 | pass | 379 | 4.9 | 0 |
 | test_kin_greets_refused (old_build) | 86ae5988 | pass | 367 | 5.0 | 0 |
 | test_places_voice (again) | 6cde8006 | **FAIL** rc=1 | 66 | 3.2 | 0 |
@@ -106,6 +107,11 @@ PLACES VOICE: 35 checks, 1 failed
   [FAIL] 1440x900: the window rectangle is the same on all ten tabs ([P: (130.0, 60.0), S: (1180.0, 780.0)]) -- ground on journal: [P: (166.0, 216.0), S: (1108.0, 588.0)], on map: [P: (68.0, 188.0), S: (1304.0, 644.0)]
   [FAIL] 1440x900: the header and the tab row do not move between tabs -- ground on journal: [P: (166.0, 216.0), S: (1108.0, 588.0)], on map: [P: (68.0, 188.0), S: (1304.0, 644.0)]
   [FAIL] 1440x900: the page area is one rectangle on all ten tabs ([P: (166.0, 216.0), S: (1108.0, 588.0)]) -- ground on journal: [P: (166.0, 216.0), S: (1108.0, 588.0)], on map: [P: (68.0, 188.0), S: (1304.0, 644.0)]
+```
+
+**test_w_travel_live** @ 6cde8006 (rc=1, 261 s)
+```
+  [FAIL] [T5] the unpaid loan defaults: a bounty is posted (M8) and a fine stands on the slot's name -- debts 0 bounty 0 fines 0->0
 ```
 
 **test_places_voice (again)** @ 6cde8006 (rc=1, 66 s)
