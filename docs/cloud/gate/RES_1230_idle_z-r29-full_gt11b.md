@@ -1,4 +1,4 @@
-# Result 1230_idle_z-r29-full_gt11b (whole, 08:01 UTC, by GT11's second session)
+# Result 1230_idle_z-r29-full_gt11b (whole, 08:10 UTC, by GT11's second session)
 - branch: claude/cloud-z-r29 @ 8622dc8d71; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
 - first runs: **39 pass, 12 not**; SCRIPT ERROR lines, all runs: 2
 
@@ -209,8 +209,9 @@ WARNING: 9899 ObjectDB instances were leaked at exit (run with `--verbose` for d
    at: cleanup (core/object/object.cpp:2609)
 ```
 
-**All reds here but one are old: letter for letter the same on 86ae59887d, the build the owner has.** They were not repeated alone where the base shows the same row.
+**No new red: all six are old, letter for letter the same on 86ae59887d, the build the owner has.** They were not repeated alone where the base shows the same row.
 - test_m5_structures_integrated S6 and test_m7_structures_integrated M6: the TESTS are behind. They want the numbers 0 to 10 of a culture to give hearthfolk always; M4BiomeData.resolve_culture_id now asks CultureRegistry for the number's own culture. The rest of the row (culture_map, seeds, gore) reads right.
 - test_m9_magic_combat_integrated: every check passes; one SCRIPT ERROR in the test's own clearing up (line 399, bank.free() while the bank is still calling).
 - test_m14_ship_quality: the row wants "13/13" menu actions with a button of their own, a fixed number.
-- test_live_play_fixes_b ARCH: 133 mesh surfaces in Belorgard where 120 are allowed; see the row on86ae5988 for the owner's build.
+- test_live_play_fixes_b ARCH: 133 mesh surfaces in Belorgard where 120 are allowed; the owner's build shows the same numbers.
+- test_measured_ride: riding by the ways of daggerfall_classic he meets 3.4 wayside things a kilometre, 4.0 are wanted. It measures the world, so it was not repeated alone; 86ae5988 shows the same 3.4.
