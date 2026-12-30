@@ -1,8 +1,8 @@
-# Result 1230_170211_dungeons_gt12 (part, 9 to come, by GT12, 19:16 UTC)
+# Result 1230_170211_dungeons_gt12 (part, 8 to come, by GT12, 19:21 UTC)
 - branch: claude/prod-dungeons-r29 @ 6edb44ee05; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
-- **2 pass, 5 not, 9 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **2 pass, 6 not, 8 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
-**GT12 holds: test_barrow_road_seed14, test_barrow_road_seed15, test_barrow_road_seed16, test_barrow_road_seed17, test_barrow_road_seed18, test_barrow_road_seed19, test_barrow_road_seed20, test_db_boss_duels.again, test_db_bots.again.** What is not named here or below is free.
+**GT12 holds: test_barrow_road_seed15, test_barrow_road_seed16, test_barrow_road_seed17, test_barrow_road_seed18, test_barrow_road_seed19, test_barrow_road_seed20, test_db_boss_duels.again, test_db_bots.again.** What is not named here or below is free.
 
 **BT9 (new):**
 ```
@@ -50,6 +50,19 @@ BOT_ROW {"armoured":true,"blows_blocked":1,"blows_parried":9,"blows_taken":49,"b
   [PASS] BR1 steady: 1 of 1 came before the lord (["cleared"])
   [PASS] BR2 steady: 0 falls in 1 journeys
   [PASS] BR3 steady: 0 falls to a blow nobody told of
+seed 14, 6edb44ee05, 685 s
+BOT_ROW {"armoured":true,"blows_blocked":3,"blows_parried":16,"blows_taken":60,"boss_reached":true,"boss_slain":true,"cleared":true,"clues_read":5,"dead_ends":0,"deaths":1,"downtime_h":12.0,"empty_in_a_row":1,"ended":"cleared","faction":"restless_dead","falls":[{"at_s":191,"back_s":58,"before":{},"blows":["skeleton dodged 0 at 161.1","barrow_wight parried 0 at 177.4","barrow_wight dodged 0 at 180.3","barrow_wight blocked 3 at 181.8","skeleton hit 12 at 184.0","skeleton hit 13 at 185.5","skeleton hit 21 at 187.0","skeleton dodged 0 at 188.5","skeleton hit 22 at 190.0","skeleton downed 11 at 191.5"],"by":["Skeleton:8%"],"kit":{"bandages":7,"healing_draught":2},"level":1,"lord":false,"lord_blows":[],"room":"L1R08","up_hp":0.85,"up_s":236.4927}],"first_fight":{"boss":false,"fell":false,"from":18.4086,"lost":0.3327,"room":"L0R01","s":14.15,"share":1.0,"who":["Skeleton"]},"has_boss":true,"kill_loot":10,"kills":16,"kind":"barrow","levels":2,"longest_dead_end":0,"loot_found":2,"minutes":11.4,"minutes_band":[10.0,30.0],"notes":[],"own_used":0,"packs":["guard:skeleton","guard:restless_ghost","boss:barrow_wight","guard:skeleton","guard:skeleton","guard:barrow_wight","guard:mummy","guard:skeleton"],"posts":["rest","rest"],"purse_cp":114,"puzzles":4,"puzzles_far":0,"puzzles_forced":0,"puzzles_skipped":0,"puzzles_solved":4,"retreats":0,"revisits":28,"rooms":19,"rooms_seen":18,"secrets_found":0,"seed":14,"setting":"wayfarer","site_id":"bot_barrow_hold_t2_s14_steady","size":"hold","skill":"steady","spent":{"fight":127,"look":0,"mend":26,"solve":129,"use":18,"wait":60,"walk":324},"supplies_found":12,"supplies_used":15,"swing_hits":126,"swings":126,"tier":2,"traps_disarmed":0,"traps_sprung":0,"unexplained_hp":0.0,"untold_deaths":0,"untold_hits":0,"wall_ms":181328,"weapon":"rondel_dagger"}
+BOT_ROW {"armoured":true,"blows_blocked":6,"blows_parried":14,"blows_taken":49,"boss_reached":true,"boss_slain":true,"cleared":true,"clues_read":1,"dead_ends":0,"deaths":0,"downtime_h":6.0,"empty_in_a_row":1,"ended":"cleared","faction":"restless_dead","first_fight":{"boss":false,"fell":false,"from":10.7641,"lost":0.3457,"room":"L0R01","s":5.0,"share":1.0,"who":["Skeleton"]},"has_boss":true,"kill_loot":10,"kills":15,"kind":"barrow","levels":2,"longest_dead_end":0,"loot_found":2,"minutes":8.4,"minutes_band":[10.0,30.0],"notes":[],"own_used":0,"packs":["guard:skeleton","guard:restless_ghost","boss:barrow_wight","guard:skeleton","guard:skeleton","guard:barrow_wight","guard:mummy","guard:skeleton"],"posts":["rest","rest"],"purse_cp":117,"puzzles":4,"puzzles_far":0,"puzzles_forced":4,"puzzles_skipped":0,"puzzles_solved":0,"retreats":0,"revisits":21,"rooms":19,"rooms_seen":18,"secrets_found":0,"seed":14,"setting":"wayfarer","site_id":"bot_barrow_hold_t2_s14_careful","size":"hold","skill":"careful","spent":{"fight":109,"look":0,"mend":22,"solve":91,"use":14,"wait":16,"walk":255},"supplies_found":10,"supplies_used":13,"swing_hits":112,"swings":112,"tier":2,"traps_disarmed":0,"traps_sprung":0,"unexplained_hp":0.0,"untold_deaths":0,"untold_hits":0,"wall_ms":146151,"weapon":"rondel_dagger"}
+BOT_ROW {"armoured":true,"blows_blocked":3,"blows_parried":6,"blows_taken":51,"boss_reached":true,"boss_slain":false,"cleared":false,"clues_read":0,"dead_ends":0,"deaths":5,"downtime_h":30.0,"empty_in_a_row":1,"ended":"gave_up","faction":"restless_dead","falls":[{"at_s":107,"back_s":36,"before":{},"blows":["skeleton parried 0 at 12.1","skeleton hit 21 at 14.9","skeleton hit 14 at 38.2","skeleton parried 0 at 39.7","skeleton hit 20 at 101.6","skeleton hit 21 at 103.1","skeleton hit 12 at 104.6","skeleton downed 12 at 106.6"],"by":["Skeleton:21%"],"kit":{"bandages":10,"healing_draught":5},"level":1,"lord":false,"lord_blows":[],"room":"L1R04","up_hp":0.85,"up_s":151.5854},{"at_s":197,"back_s":36,"before":{},"blows":["skeleton hit 20 at 101.6","skeleton hit 21 at 103.1","skeleton hit 12 at 104.6","skeleton downed 12 at 106.6","skeleton parried 0 at 188.3","skeleton hit 21 at 191.1","skeleton hit 13 at 192.5","skeleton hit 22 at 194.0","skeleton hit 21 at 195.5","skeleton downed 8 at 197.0"],"by":["Skeleton:34%"],"kit":{"bandages":10,"healing_draught":4},"level":1,"lord":false,"lord_blows":[],"room":"L1R04","up_hp":0.85,"up_s":241.9557},{"at_s":344,"back_s":46,"before":{},"blows":["skeleton hit 22 at 194.0","skeleton hit 21 at 195.5","skeleton downed 8 at 197.0","skeleton parried 0 at 278.9","skeleton hit 13 at 305.0","skeleton dodged 0 at 306.5","barrow_wight hit 21 at 339.3","barrow_wight hit 22 at 341.0","barrow_wight hit 20 at 342.7","barrow_wight downed 9 at 344.4"],"by":["Barrow-Wight:3%","Skeleton:100%"],"kit":{"bandages":10,"healing_draught":3},"level":1,"lord":false,"lord_blows":[],"room":"L1R07","up_hp":0.85,"up_s":389.3718},{"at_s":451,"back_s":46,"before":{},"blows":["barrow_wight hit 22 at 341.0","barrow_wight hit 20 at 342.7","barrow_wight downed 9 at 344.4","barrow_wight hit 20 at 442.3","barrow_wight dodged 0 at 444.0","barrow_wight parried 0 at 445.5","skeleton hit 21 at 447.0","skeleton hit 20 at 448.5","skeleton hit 13 at 450.0","skeleton downed 10 at 451.5"],"by":["Skeleton:54%"],"kit":{"bandages":10,"healing_draught":2},"level":1,"lord":false,"lord_blows":[],"room":"L1R07","up_hp":0.85,"up_s":496.4512},{"at_s":795,"before":{"at_s":785,"hp":69,"kit":{"bandages":0,"healing_draught":0}},"blows":["restless_ghost hit 12 at 726.4","restless_ghost hit 21 at 728.2","restless_ghost hit 21 at 730.0","restless_ghost blocked 3 at 731.8","restless_ghost hit 20 at 733.6","restless_ghost hit 20 at 735.4","barrow_wight hit 29 at 787.4","barrow_wight hit 28 at 789.1","barrow_wight blocked 3 at 791.4","barrow_wight downed 9 at 794.7"],"by":["Hrodgar the Ring-Giver:82%"],"kit":{"bandages":0,"healing_draught":0},"level":0,"lord":true,"lord_blows":[{"bot_s":0.75,"breath":100,"busy":false,"counter":true,"dark":false,"how":"block","hp":40,"lord":true,"lost":29,"read":false,"res":"hit","shown_s":0.75,"stroke":"","t":787.4},{"bot_s":0.75,"breath":70,"busy":true,"counter":true,"dark":false,"how":"block","hp":12,"lord":true,"lost":28,"read":false,"res":"hit","shown_s":0.75,"stroke":"","t":789.1},{"bot_s":1.3,"breath":41,"busy":false,"counter":false,"dark":false,"how":"block","hp":9,"lord":true,"lost":3,"read":true,"res":"blocked","shown_s":1.3,"stroke":"heavy","t":791.4},{"bot_s":0.75,"breath":34,"busy":false,"counter":false,"dark":false,"how":"block","hp":0,"lord":true,"lost":9,"read":false,"res":"downed","shown_s":0.75,"stroke":"","t":794.7}],"room":"L0R06","up_hp":0.85,"up_s":794.7416}],"first_fight":{"boss":false,"fell":false,"from":10.8602,"lost":0.2096,"room":"L0R01","s":4.55,"share":1.0,"who":["Skeleton"]},"has_boss":true,"kill_loot":8,"kills":11,"kind":"barrow","levels":2,"longest_dead_end":0,"loot_found":1,"minutes":13.2,"minutes_band":[10.0,30.0],"notes":["refused: L0 key:lock1 (the_mechanism_holds_it) from L0R05"],"own_used":0,"packs":["guard:skeleton","guard:restless_ghost","boss:barrow_wight","guard:skeleton","guard:skeleton","guard:barrow_wight","guard:mummy","guard:skeleton"],"posts":[],"purse_cp":8,"puzzles":4,"puzzles_far":0,"puzzles_forced":4,"puzzles_skipped":0,"puzzles_solved":0,"retreats":0,"revisits":60,"rooms":19,"rooms_seen":18,"secrets_found":0,"seed":14,"setting":"wayfarer","site_id":"bot_barrow_hold_t2_s14_novice","size":"hold","skill":"novice","spent":{"fight":80,"look":0,"mend":25,"solve":85,"use":22,"wait":0,"walk":584},"supplies_found":10,"supplies_used":15,"swing_hits":96,"swings":96,"tier":2,"traps_disarmed":0,"traps_sprung":0,"unexplained_hp":0.0,"untold_deaths":0,"untold_hits":0,"wall_ms":293714,"weapon":"rondel_dagger"}
+  [PASS] BR4 novice, seed 14: comes before the lord (gave_up), falls ["L1R04", "L1R04", "L1R07", "L1R07", "L0R06"]
+  [FAIL] BR4 novice, seed 14: seconds back to where he fell [36, 36, 46, 46, -1]
+  [PASS] BR4 novice, seed 14: health when he goes in again [0.85, 0.85, 0.85, 0.85, 0.85]
+  [PASS] BR1 careful: 1 of 1 came before the lord (["cleared"])
+  [PASS] BR2 careful: 0 falls in 1 journeys
+  [PASS] BR3 careful: 0 falls to a blow nobody told of
+  [PASS] BR1 steady: 1 of 1 came before the lord (["cleared"])
+  [FAIL] BR2 steady: 1 falls in 1 journeys
+  [PASS] BR3 steady: 0 falls to a blow nobody told of
 ```
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | beside at start |
@@ -57,6 +70,7 @@ BOT_ROW {"armoured":true,"blows_blocked":1,"blows_parried":9,"blows_taken":49,"b
 | test_barrow_road_seed11 | 6edb44ee | **FAIL** rc=1 | 664 | 4.3 | 0 | 0 |
 | test_barrow_road_seed12 | 6edb44ee | **FAIL** rc=1 | 843 | 4.4 | 0 | 1 |
 | test_barrow_road_seed13 | 6edb44ee | **FAIL** rc=1 | 769 | 4.4 | 0 | 1 |
+| test_barrow_road_seed14 | 6edb44ee | **FAIL** rc=1 | 685 | 4.4 | 0 | 1 |
 | test_db_boss_duels | 6edb44ee | **FAIL** rc=1 | 992 | 5.2 | 0 | 1 |
 | test_db_bots | 6edb44ee | **FAIL** rc=1 | 1310 | 4.3 | 0 | 1 |
 | test_db_first_room | 6edb44ee | pass | 947 | 4.6 | 0 | 2 |
@@ -81,6 +95,13 @@ SUMMARY: 6/9 PASS, 3 FAIL
 ```
   [FAIL] BR4 novice, seed 13: seconds back to where he fell [36, 46, 55, 10, -1]
 SUMMARY: 8/9 PASS, 1 FAIL
+```
+
+**test_barrow_road_seed14** @ 6edb44ee (rc=1, 685 s)
+```
+  [FAIL] BR4 novice, seed 14: seconds back to where he fell [36, 36, 46, 46, -1]
+  [FAIL] BR2 steady: 1 falls in 1 journeys
+SUMMARY: 7/9 PASS, 2 FAIL
 ```
 
 **test_db_boss_duels** @ 6edb44ee (rc=1, 992 s)
