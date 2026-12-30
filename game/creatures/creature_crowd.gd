@@ -37,7 +37,7 @@ static func make(node_name: String, species: String, outfits: Array, cap: int, s
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
 	mm.use_custom_data = true
-	mm.mesh = c.model.crowd_mesh()
+	mm.mesh = c.model.crowd_mesh_if_free()       # null while a worker lays it: they are drawn from the frame it is there (finish)
 	mm.instance_count = cap
 	mm.visible_instance_count = 0
 	c.multimesh = mm
@@ -116,6 +116,8 @@ func add(xf: Transform3D, p: Play, coat := 0, tint := Color.WHITE) -> bool:
 
 
 func finish() -> int:
+	if _n > 0 and multimesh.mesh == null:
+		multimesh.mesh = model.crowd_mesh_if_free()
 	multimesh.visible_instance_count = _n
 	if _n > 0:
 		custom_aabb = _box.grow(_reach)       # tight, so a herd out of sight costs no draw, nor one in every shadow cascade
