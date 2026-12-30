@@ -916,6 +916,8 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	cx.lap("roads through")
 	var placed: Array = []
 	for cp2: Dictionary in comp:
+		if seat == "small" and String(cp2["id"]) == SeatPlan.ID:
+			cp2["aim"] = c + first * minf(reach * 0.55, 48.0)          # beside the road one comes in by: the first thing he sees
 		var at := _place_compound(g, cp2, districts, sq_rect, s, ent)
 		for more: Variant in cp2["rule"].get("reliefs", []) if at.is_empty() else []:      # no realm is without its seat for a little slope: every yard is looked at then
 			at = _place_compound(g, cp2, districts, sq_rect, s, ent, float(more), 2.0)
@@ -1329,6 +1331,7 @@ static func _place_compound(g: Ground, cp: Dictionary, districts: Array, sq_rect
 		if (rule.get("district", []) as Array).has(String(d["id"])):
 			aim = d["anchor"]
 			break
+	aim = cp.get("aim", aim)
 	var near := float(rule.get("near", 0.0))          # a share of the reach to keep off the centre
 	if aim == g.c and near > 0.0:
 		aim = g.c + g.dirs[int(RealmRng.draw_f01(s, ent, C_PLACE, 5 + int(cp.get("n", 0))) * 24.0) % 24] * near * g.out_r[0]

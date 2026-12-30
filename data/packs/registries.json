@@ -5038,6 +5038,11 @@
    "collections": []
   },
   {
+   "id": "themes.towns.hearing",
+   "match": "themes/*/towns/hearing.json",
+   "collections": []
+  },
+  {
    "id": "themes.towns.court",
    "match": "themes/*/towns/court.json",
    "collections": []

@@ -102,7 +102,8 @@ func tick(tl: Object, lv: Node, dt: float) -> void:
 	var got := all(tl as TownLife, lv)
 	for sid: String in got:
 		var row := PlaceCharacter.custom_row(String(got[sid]["custom"]))
-		crowd.keep_customs(int(sid.trim_prefix("s")), {} if row.is_empty() or planted == "empty" or not _held(tl as TownLife, lv, sid, row) else PlaceCharacter.hours_of(row, _places[sid], TownLife._seed(lv.get(&"session"))))
+		var kept_by := {} if row.is_empty() or planted == "empty" or not _held(tl as TownLife, lv, sid, row) else PlaceCharacter.hours_of(row, _places[sid], TownLife._seed(lv.get(&"session")))
+		crowd.keep_customs(int(sid.trim_prefix("s")), TownHearing.hours(tl as TownLife, lv, sid, kept_by))
 
 
 static func _held(tl: TownLife, lv: Node, sid: String, row: Dictionary) -> bool:
