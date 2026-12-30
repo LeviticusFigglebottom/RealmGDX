@@ -1,4 +1,4 @@
-# Result 1230_102221_slopes-falls_gt5 (partial, 10:32 UTC, by GT5; 5 of 7)
+# Result 1230_102221_slopes-falls_gt5 (partial, 10:37 UTC, by GT5; 6 of 7)
 - taken by GT5, 2026-12-30 10:23 UTC
 - branch: claude/prod-slopes-falls @ 556e67ea; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -9,5 +9,12 @@
 | test_falls_footing | PASS | 290 | 4.0 | 0 | 1 |
 | test_swim_and_needs | PASS | 37 | 2.9 | 0 | 0 |
 | test_leap_out | PASS | 135 | 2.9 | 0 | 0 |
+| test_another_ground | **red** (exit 1) | 303 | 4.5 | 0 | 1 |
 
-Still to come: test_home_plants, test_another_ground
+Still to come: test_home_plants
+
+### test_another_ground: failing lines
+```
+FAIL and the same when it is opened inside another journey: 878 differ
+SUMMARY 1 FAILED
+```
