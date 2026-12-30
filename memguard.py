@@ -40,7 +40,7 @@ while True:
         if imp or part: nx=max([json.load(open(f))['mem'] for f in q[:12]]+[3.3])   # the runner may pass over the first and take a big one
     except Exception: pass
     want=os.path.exists(W+'/PREPWAIT')                                              # an import asks for room: nobody else starts till it has it
-    if want and tot+3.9<=LIM and n<5: open(W+'/PREPOK','w').close()
+    if want and tot+3.9<=LIM+0.6 and n<5: open(W+'/PREPOK','w').close()
     elif os.path.exists(W+'/PREPOK') and not want: os.unlink(W+'/PREPOK')
     hold=want or tot+nx>LIM or n>=5 or os.path.exists(W+'/PAUSE')
     if hold: open(W+'/HOLD','w').write(f'{tot:.1f} reckoned + {nx} next, {n} running {what}{" an import waits" if want else ""}\n')
