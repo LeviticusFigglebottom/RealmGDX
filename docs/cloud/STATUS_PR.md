@@ -1,6 +1,6 @@
 # STATUS PR
 
-## 30 December, 17:55 UTC (this section wins over all below)
+## 30 December, 17:30 UTC (this section wins over all below)
 | Work | Branch, sha | State |
 |---|---|---|
 | The mended talk, what the readers found | `claude/cloud-pr-read6` ef1768b173 | in batch 11 |
@@ -12,7 +12,7 @@
 | The town speaks of its cradles, burials and weddings; a wedding evening at the inn | `claude/cloud-pr-town-voice` ec8b630e0883fc12c706cbbcb8fa405a19bb2c1c (on month-two) | batch 13, needs the library of weddings; the evening at the inn is written, not yet run or pushed |
 
 **Not done:** three more shapes of short lines (court, neighbours, town: MQ's words), the worker's month to day 60. Of the lives of the month two are playing (Dark Age fighter, Old Empire fighter) and three wait (Free Cities worker and trader, Old Empire trader).
-**Waiting for:** MQ on the shapes; the lead on whether a realm of one town may buy bread abroad too (INBOX_LEAD 17:40, no hurry).
+**Waiting for:** the lead on whether a realm of one town may buy bread abroad too (INBOX_LEAD 17:30, no hurry).
 **Corrected:** I had reported a Frontier realm a town over in 27 to 30 of 120 worlds. It is none; my gate had left the free towns out of the count.
 **Red, not mine:** `test_pleas_play` 3 of 7, `test_inn_town` IT2.
 **Not run or seen:** the core list, a window, a GPU, a picture.

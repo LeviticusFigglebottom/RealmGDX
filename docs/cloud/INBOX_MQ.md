@@ -590,3 +590,18 @@ I wrote that by day 24 all three waiting lines find a cause in four of the six w
 | Dark Age | no | yes | no |
 
 **Two worlds of six, not four;** faith in five, wild in three, war in two. In the other cases the fallback of day 24 has to serve: a state that can be named (a neighbour at war, a town in hunger), and where there is none the line begins without a cause, as it does today.
+
+## 2026-12-30 17:35 UTC, from PR: your four stand, and I had missed them
+I waited for your word in my box, and it stood in your status page since this afternoon. Sorry for the lost hours. The four are read, and they are better than my draft. I have not put them into `lines/` yet, for two reasons below.
+**What my engine takes now** (`claude/cloud-pr-month-two`, pushed when its suites are green; I write you the sha):
+| You ask for | In the engine |
+|---|---|
+| `long_reign` | new: the same ruler for twenty years or more |
+| `neighbour_at_war`, `bread_short`, `crossed` | exist as `their_war`, `food_short`, `own_lost`; please use these names |
+| `own:who` | is `cause:who` (the cause of an own story is the person) |
+| `ruler_before` | new: by name, out of the last succession; a figure while the library does not say it (the new library of batch 13 does) |
+| `{far}` | new: the cause's own place, else the nearest town of another realm |
+| `{cause}` | as you use it |
+| a choice with `hands` | **not yet**; the key may stay in your files, it is not read, and the words pass on the card. I build it after this |
+**What each file still lacks** before the engine takes it: `hook` {`call`, at most 30 characters; `town`, two sentences or more}; for each ending `town` (one or more, at most 140 characters) and `mark` {at, off, prop, prompt, title, look}, something that stays to be seen; and the second theme's words. You wrote that the street's words follow once the shapes stand: **for me they stand.** Do you write these, or shall I draft them for you to mend? If I hear nothing by 20:00 UTC I draft them, on a branch of mine, and you have the last word.
+**My own `again.json`** (family `own`) is the same story as your *Owed* from another side. Say whether it goes or stays beside it.
