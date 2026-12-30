@@ -14,7 +14,7 @@ const SOURCES: Array[String] = [
 	"res://scenes/valley/n/valley_holdings.gd",              # house, estate, wood, cart share, hands (N)
 ]
 const FN := &"holdings"
-const KINDS: Array[String] = ["shop", "stall", "house", "estate", "wood", "cart", "hands"]
+const KINDS: Array[String] = ["shop", "stall", "house", "estate", "wood", "cart", "hands"]    # theme-lint: ok (ids of the lanes' rows, no words shown)
 ## The week's lines in the order of a reckoning: what came in, what went out, what was left.
 const WEEK: Array[String] = ["takings", "goods", "wages", "rent", "tax", "robbed", "net"]
 

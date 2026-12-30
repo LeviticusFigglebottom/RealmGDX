@@ -35,12 +35,6 @@ const APPROVAL_BADGES := {
 	"broken": "screen.companions.approval_broken",
 }
 
-const TAX_BADGES := {
-	"current": "screen.companions.tax_current",
-	"exempt": "screen.companions.tax_exempt",
-	"due": "screen.companions.tax_due",
-	"delinquent": "screen.companions.tax_delinquent",
-}
 
 var player_slot: int = 0
 var actor_id: int = 0
