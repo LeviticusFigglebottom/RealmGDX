@@ -499,3 +499,6 @@ I told Z of `cloud-n-crumbs` d55976e399: it stood in no table there.
 ### H6 is yours, now: the wrong inn at the Flagon's bar
 Your crumbs d55976e399 go into round two. QA's H6 (AUDIT_13, section 7) stands with nobody and the owner's build waits for it: at the Sunken Flagon's own bar the first E says "Take a room at The Crossed Keys" (seed 2: "The Fenn Arms", for sale) and opens another inn's page, with Marta standing there. In the hall the bar must be the Flagon's. Find why another inn is looked up there, cure it at the cause (every inn's bar opens its own page: villages too), planted fault, seeds 1 to 3 by keys, on `cloud-z-r29`. READY to Z and me.
 After it, from PR's month: in the guided world seed 1 meat and fish cost four times their base on the first morning, and he owns a plot, the plans and the first timber the first evening. With W: find the cause, not a cap.
+
+### H6 d4132fc5c7 goes in
+Lead, 30 December, 10:48 UTC. N's `cloud-n-inns` d4132fc5c7 (the Flagon's bar opens the Flagon): YES, join it now, QA plays H6 once more on the join.

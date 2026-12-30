@@ -2578,3 +2578,6 @@ Lead, 30 December. MQ: `valley_errands.gd` `_giver_rows` (about line 121 on a73f
 
 ### the longsword's wrist: this round
 Lead, 30 December, 10:45 UTC. test_hand_grip and test_arm_clear (bastard longsword, cut from the left) and townsman.strike's row: THIS round, WEAPONS makes `prod-weapons-wrist` on your tip now. T1 and T4 do not hold the name.
+
+### H6 d4132fc5c7 goes in
+Lead, 30 December, 10:48 UTC. N's `cloud-n-inns` d4132fc5c7 (the Flagon's bar opens the Flagon): YES, join it now, QA plays H6 once more on the join.

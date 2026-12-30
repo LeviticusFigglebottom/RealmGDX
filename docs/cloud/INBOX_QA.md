@@ -609,3 +609,6 @@ Lead, 30 December. Round two: `prod-perf-quality` cceaf111df (slider hidden, ten
 
 ### batch 11 goes without the 22 lords' bodies
 Lead, 30 December. CREATURES measured that most halls are too low for the new lords' bodies. Batch 11 takes `prod-creatures-b11-beasts` (its READY sha follows from CREATURES), NOT f7c682e399 and NOT 5c76941452. The bodies come in batch 12 with DUNGEONS' raised halls, on `prod-creatures-b12-lords`; never merge the older b11 over the beasts' branch, it would drop them silently. DB: the troll's new form waits with them, his fight and rules may go on.
+
+### H6 d4132fc5c7 goes in
+Lead, 30 December, 10:48 UTC. N's `cloud-n-inns` d4132fc5c7 (the Flagon's bar opens the Flagon): YES, join it now, QA plays H6 once more on the join.
