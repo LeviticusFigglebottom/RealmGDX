@@ -84,9 +84,9 @@ func _court(rec: Dictionary) -> void:
 			break
 		await c.seconds(0.5)
 	var text := String(me.last.get("text", ""))
-	var journal := str(c.v.session.surfaces.player_state(c.v.local_slot).get("journal", []))
+	var journal: Array = (c.v.session.surfaces.player_state(c.v.local_slot).get("journal", []) as Array).map(func(e: Dictionary) -> String: return String(e.get("title", "")))
 	print("  TOLD %s\n  MAP %s" % [text, _map_title(id)])
-	c.gate("GV1", text.contains(String(rec["name"])) and text.contains("governor") and not text.contains("{") and (ruler == "" or not text.contains(ruler)) and _map_title(id) == name_ and journal.contains(name_), "told whose court it is; map and journal say '%s'" % name_, "journal %s" % journal.contains(name_))
+	c.gate("GV1", text.contains(String(rec["name"])) and text.contains("governor") and not text.contains("{") and (ruler == "" or not text.contains(ruler)) and _map_title(id) == name_ and journal.count(name_) == 1, "told whose court it is; map and journal say '%s'" % name_, "journal %s" % str(journal))
 	c.gate("planted", not _whole("a {ruler} b") and _whole("{ \"k\": 1 }"), "a word that is not filled is seen")
 	TownCourt.planted = "crowned"
 	var false_name := TownCourt.title_at(c.v, id)

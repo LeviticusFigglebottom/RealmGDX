@@ -8,6 +8,7 @@ extends Node3D
 const HIGH_M := 1.95                    # the middle of the picture
 const IN_M := 0.9                       # past the sill, where the look begins
 const DEEP_M := 24.0
+const RIB_M := 0.5                      # posts that stand out from a wall this far may carry the boards
 const APART_M := 0.62                   # picture and arms, each from the middle
 const PIC := Vector2i(16, 20)           # its own dots
 const DOT_M := 0.045
@@ -50,6 +51,8 @@ func _spot(lv: Node, hall: Dictionary) -> Dictionary:
 	var from := Vector3(door.x, floor_y + HIGH_M, door.y)
 	var half := APART_M + float(PIC.x) * DOT_M * 0.5 + 0.1
 	tried = []
+	var best := {}
+	var least := RIB_M
 	for look: Vector3 in [inward, side, -side]:
 		var across := Vector3.UP.cross(look)
 		var k := IN_M
@@ -69,10 +72,14 @@ func _spot(lv: Node, hall: Dictionary) -> Dictionary:
 					var d := _ray(sp, p + across * a + Vector3.UP * u, look, DEEP_M)
 					if d >= 0.0:
 						far.append(d)
-			tried.append(far.size())
-			if far.size() == 9 and float(far.max()) - float(far.min()) < 0.12 and float(far.min()) > 0.9:
-				return {"pos": p + look * float(far.min()), "face": -look}
-	return {}
+			var uneven := float(far.max()) - float(far.min()) if far.size() == 9 else INF
+			tried.append(snappedf(uneven, 0.01) if far.size() == 9 else far.size() - 10)
+			if uneven < least and float(far.min()) > 0.9:       # on the posts, where the wall has some
+				best = {"pos": p + look * float(far.min()), "face": -look}
+				least = uneven
+			if least < 0.12:
+				return best
+	return best
 
 
 ## How far a ray goes until it meets something that stands, -1 for as far as it is asked.
