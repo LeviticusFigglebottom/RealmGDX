@@ -1,6 +1,6 @@
 # Result 1229_222413_lead-core_gt10 (part, 16 to come, by GT10)
 - branch: claude/cloud-z-r29 @ 6cde8006; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **45 pass, 9 red, 16 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 12
+- **45 pass, 10 red, 16 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 13
 
 1 name(s) not on the branch, not run.
 
@@ -62,6 +62,7 @@
 | test_keys_come_back_pairs_4 | 6cde8006 | pass | 166 | 5.4 | 0 |
 | test_first_evening_keys | 6cde8006 | **FAIL** rc=1 | 283 | 6.8 | 0 |
 | test_rooms_kinds_1 | 6cde8006 | **FAIL** rc=1 | 164 | 3.2 | 0 |
+| test_playtest3_owner_route | 6cde8006 | **FAIL** rc=1 | 60 | 5.1 | 0 |
 | test_prop_collision (once more) | 6cde8006 | **FAIL** rc=4 | 104 | 4.5 | 0 |
 | test_prop_collision (base) | 86ae5988 | **FAIL** rc=4 | 78 | 4.4 | 0 |
 | test_villain_ears | 6cde8006 | pass | 40 | 3.1 | 0 |
@@ -106,6 +107,12 @@ FAIL FE5 he strikes a man dead by the mouse -- { "swings": 100, "deeds": ["Assau
   [FAIL] ROOM hold_store           1 P open 52 taken 21% uses 2 pieces 8 | clip 2 | loose 0 moved [] left [] # clip: small_sack in the building 10 at (38, 23, 102); small_sack in the building 10 at (108, 23, 102)
   [FAIL] ROOM hold_store           2 P open 52 taken 21% uses 2 pieces 8 | clip 2 | loose 0 moved [] left [] # clip: small_sack in the building 10 at (38, 23, 102); small_sack in the building 10 at (108, 23, 102)
   [FAIL] ROOM hold_store           3 P open 52 taken 21% uses 2 pieces 8 | clip 2 | loose 0 moved [] left [] # clip: small_sack in the building 10 at (38, 23, 102); small_sack in the building 10 at (108, 23, 102)
+```
+
+**test_playtest3_owner_route** @ 6cde8006 (rc=1, 60 s)
+```
+[FAIL] [ROUTE-B1] inn murder triggers Kill deed, Rusk summon, and Belorgard murder warrant (r2=killed rusk=false bounty=211)
+OWNER_ROUTE_SUMMARY: 11/12 PASS, 1 FAIL
 ```
 
 **test_prop_collision (once more)** @ 6cde8006 (rc=4, 104 s)
