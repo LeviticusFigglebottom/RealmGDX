@@ -1689,6 +1689,7 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 		result["sk"] = sk_p.duplicate()             # cloud SK: the tree's numbers this blow carried (tests, fight log)
 	if params.has("credit"):
 		result["credit"] = params["credit"]          # P5: a war band member's blow (apply_ally_melee_hit)
+		_others_blow("guard_break" if guard_broken else ("blocked" if blocked else "hit"), imp_mat, spark_pos)
 		ally_hit.emit(result)
 		return result
 	_last_hit_target_id = tid
@@ -1940,6 +1941,27 @@ func _on_fighter_blow(info: Dictionary, f: Dictionary) -> void:
 	_report_blow(info, f, "")
 
 
+const OTHERS_M := 26.0         # the blows of a fight beside him carry so far ...
+const OTHERS_GAP_S := 0.14     # ... and of a whole battle not more than one in this time is played: the crowd's bed says the rest
+var _others_at := -1.0
+
+
+## A blow between others (his band, the soldiers of a battle): heard where it falls, by what it struck. He feels nothing of it.
+func _others_blow(result: String, material: String, at: Vector3) -> void:
+	var host := get_parent()
+	var br: Variant = host.get(&"audio_bridge") if host != null else null
+	var hero: Variant = host.get(&"player_actor") if host != null else null
+	if not (br is WorldAudioBridge and is_instance_valid(br) and hero is Node3D and is_instance_valid(hero)):
+		return
+	if sim_time - _others_at < OTHERS_GAP_S and sim_time >= _others_at or (hero as Node3D).global_position.distance_to(at) > OTHERS_M:
+		return
+	_others_at = sim_time
+	match result:
+		"parried": (br as WorldAudioBridge).on_combat_parry(&"blade", at)
+		"blocked", "guard_break": (br as WorldAudioBridge).on_combat_block(material, at, result == "guard_break")
+		"hit", "downed", "killed": (br as WorldAudioBridge).on_combat_hit(material, at)
+
+
 func _report_blow(info: Dictionary, src: Dictionary, source: String) -> void:
 	var result := String(info.get("result", "hit"))
 	if result == "dead":
@@ -1950,6 +1972,7 @@ func _report_blow(info: Dictionary, src: Dictionary, source: String) -> void:
 		# (hit_taken). It is not the local player's blow to feel, so nothing is sent on.
 		src["attack_connected"] = true
 		swept_blows += 1
+		_others_blow(result, "metal" if result in ["blocked", "guard_break", "parried"] else "leather", target.global_position + Vector3.UP * 1.2)
 		return
 	var lost := float(info.get("hp_lost", 0.0))
 	var is_proxy := _proxy != null and target == _proxy
@@ -2081,6 +2104,7 @@ func get_lock_on_candidates(_slot: int = 0, lockable_only := true) -> Array:
 			"windup_frac": clampf(float(t.get("windup_clock", t.get("state_t", 0.0))) / windup, 0.0, 1.0) if state == "windup" else 0.0,
 			"windup_sec": windup,
 			"heavy": bool(t.get("attack_heavy", false)) or bool(t.get("guard_break", false)),
+			"shoots": String(t.get("attack_token", "melee")) == "ranged" and not t.has("caster"),
 			"hostile": (bool(t.get("aggro", false)) or bool(t.get("spar_active", false))) and not friendly,
 			"friendly": friendly,
 			"side": String(t.get("side", "")),

@@ -14,6 +14,7 @@ const GROUP := &"climb_lines"
 const BURN_S := 4.0               # a flame needs so long to eat through a rope
 
 var kind := &"ladder"             # or &"rope"
+var stuff := &"wood"              # what a hold on it is heard as: &"wood", &"iron", &"rope" (data/audio/deeds.json `climb.*`), &"" nothing
 var high := 3.0                   # m along it from the foot
 var wide := 0.6                   # m a ladder's rungs are
 var rung := 0.25                  # m from one rung to the next, the first at `rung`
@@ -26,6 +27,7 @@ var _burn_at := 0.0
 static func put(parent: Node, foot: Vector3, top: Vector3, out: Vector3, p_kind := &"ladder", p_wide := 0.6, p_rung := 0.25) -> ClimbLine:
 	var c := ClimbLine.new()
 	c.kind = p_kind
+	c.stuff = &"rope" if p_kind == &"rope" else &"wood"
 	c.high = foot.distance_to(top)
 	c.wide = p_wide
 	c.rung = maxf(p_rung, 0.05)

@@ -641,7 +641,9 @@
   "doc": "The hero's own shift at a workplace: the game tells it by one cue without a place; heard are some strokes of that work where he stands, then what ends it.",
   "anvil_hit": {"cue": "pe_tool_anvil", "strokes": 7, "beat_s": 0.74, "ends": "pe_tool_quench"},
   "saw_cut": {"cue": "pe_tool_saw", "strokes": 6, "beat_s": 0.8, "ends": "pe_tool_plane"},
-  "wheat_scythe": {"cue": "pe_tool_scythe", "strokes": 5, "beat_s": 1.25}
+  "wheat_scythe": {"cue": "pe_tool_scythe", "strokes": 5, "beat_s": 1.25},
+  "field_till": {"cue": "pe_tool_hoe", "strokes": 6, "beat_s": 1.05},
+  "field_water": {"cue": "pe_tool_pour", "strokes": 2, "beat_s": 2.4}
  },
  "works": {
   "doc": "Work behind a wall, where no hand is drawn: while somebody is at work there by the day's plan. cue, strokes in one bout, seconds between strokes, seconds between bouts (from, to). A well is worked by whoever stands at it.",

@@ -2092,10 +2092,13 @@ func _choose(slot: int, place_id: String, choice_id: String) -> Dictionary:
 			if not bool(r.get("ok", false)):
 				return {"ok": false, "line": ScreenWords.w("valley.land.the_soil_will_not_take_the_hoe", {"error": String(r.get("error", ""))})}
 			pass_time(minutes_of("till"))
+			WorldSound.tell(host, "work:field_till", Vector3.INF)
 			return {"ok": true, "line": ScreenWords.w("valley.land.after_with_the_hoe_the_strip", {"span_words": span_words(minutes_of("till"))})}
 		"water":
 			var r2 := _sim(slot, &"farm_water", {"plot_id": PLOT_ID})
 			pass_time(minutes_of("water"))
+			if bool(r2.get("ok", false)):
+				WorldSound.tell(host, "work:field_water", Vector3.INF)
 			return {"ok": bool(r2.get("ok", false)), "line": ScreenWords.w("valley.land.you_carry_pails_from_the_ditch")}
 		"harvest":
 			var fc3 := cfg("field")
@@ -2112,6 +2115,7 @@ func _choose(slot: int, place_id: String, choice_id: String) -> Dictionary:
 				_give(slot, good, qty)
 			rec["harvested"] = int(rec["harvested"]) + qty
 			pass_time(minutes_of("harvest"))
+			WorldSound.tell(host, "work:wheat_scythe", Vector3.INF)
 			if qty == 0:
 				return {"ok": true, "good": String(good), "qty": 0, "line": line("field_kept") % [cut, String(r3.get("crop_name", "")), per_measure(String(good)), over]}
 			return {"ok": true, "good": String(good), "qty": qty,
