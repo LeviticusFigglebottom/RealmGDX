@@ -242,9 +242,10 @@ func _in_world(tmp: String) -> void:
 	await _settle(8)
 	_learn_names(lv.session.chronicle)
 	_names[lv.session.settlement_name()] = true
-	var folk := ValleyTalk.of(lv)
-	for c: Dictionary in folk.call(&"_candidates"):
-		_names[String(c["name"])] = true
+	for a: ValleyResidents.Agent in lv.ai_director.residents.agents:
+		_names[a.speaker] = true
+		_names[String(a.person.get("name", ""))] = true
+	_names.erase("")
 	await _screen("valley, hud", lv.hud)
 	lv.pause_menu.call(&"open")
 	await _screen("valley, pause menu", lv.pause_menu)
