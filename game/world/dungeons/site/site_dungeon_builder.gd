@@ -542,7 +542,7 @@ class _B extends RefCounted:
 		var feats := {}
 		for f: Dictionary in r.get("features", []):
 			feats[String(f.id)] = true
-		return {id = String(r.id), r = r, lo = lo, hi = hi, fy = int(r.floor_y), top = hi.y,
+		return {id = String(r.id), lord_h = int(r.get("lord_h", 0)), clear_h = int(r.get("lord_h", 0)), r = r, lo = lo, hi = hi, fy = int(r.floor_y), top = hi.y,
 			c = Vector2i((lo.x + hi.x) / 2, (lo.z + hi.z) / 2), hx = (hi.x - lo.x) / 2, hz = (hi.z - lo.z) / 2,
 			shape = String(r.shape), role = String(r.role), feats = feats, lanes = [], props = [], doors = [],
 			tags = r.get("tags", []), purpose = String(r.get("purpose", "")), vault = 0,
@@ -621,6 +621,8 @@ class _B extends RefCounted:
 						carve(Vector3i(lo.x, hi.y - vh, lo.z + a), Vector3i(hi.x, hi.y - vh + extra, lo.z + a + 1))
 					else:
 						carve(Vector3i(lo.x + a, hi.y - vh, lo.z), Vector3i(lo.x + a + 1, hi.y - vh + extra, hi.z))
+		if int(rm.lord_h) > 0:
+			_lord_air(rm)
 		var c2: Vector2i = rm.c
 		carve(Vector3i(c2.x - PLAZA, fy, c2.y - PLAZA), Vector3i(c2.x + PLAZA, fy + maxi(HEAD + 4, mini(ch, 42)), c2.y + PLAZA))
 
@@ -682,6 +684,18 @@ class _B extends RefCounted:
 					continue
 				var up := DungeonSpace.FIGHT_H + 1 + int(float(rise) * maxf(0.0, 1.0 - d * d / float(cr * cr)) * 0.8 + 4.0 * VoxelVolume.value_noise((c.x + dx) / 6.0, (c.y + dz) / 6.0, 29))
 				carve(Vector3i(c.x + dx, fy, c.y + dz), Vector3i(c.x + dx + 2, fy + up, c.y + dz + 2))
+
+	## Over the floor a lord is fought on there is room for the highest blow of whoever may live here (LordHalls, new journeys only).
+	func _lord_air(rm: Dictionary) -> void:
+		var cr := mini(int(rm.clear) + 24, mini(int(rm.hx), int(rm.hz)) - 2)      # (and for a blow outward from its rim)
+		var c: Vector2i = rm.c
+		var fy := int(rm.fy)
+		var top := mini(fy + int(rm.lord_h) + 1, size.y - 6)
+		for dz in range(-cr, cr + 1, 2):
+			for dx in range(-cr, cr + 1, 2):
+				if dx * dx + dz * dz <= cr * cr:
+					var up := int(3.0 * VoxelVolume.value_noise((c.x + dx) / 6.0, (c.y + dz) / 6.0, 29))
+					carve(Vector3i(c.x + dx, fy, c.y + dz), Vector3i(c.x + dx + 2, mini(top + up, size.y - 5), c.y + dz + 2))
 
 	## On the floor a room is fought on (rm.clear about its middle).
 	func _on_fight(rm: Dictionary, x: int, z: int) -> bool:
@@ -2166,7 +2180,7 @@ class _B extends RefCounted:
 				y += 1
 			if y >= size.y - 2:
 				continue
-			var ln := mini(4 + R.i(0, 10), y - fy - (DungeonSpace.FIGHT_H + 3 if _on_fight(rm, x, z) else HEAD + 5))
+			var ln := mini(4 + R.i(0, 10), y - fy - (maxi(DungeonSpace.FIGHT_H, int(rm.lord_h)) + 3 if _on_fight(rm, x, z) else HEAD + 5))
 			if ln < 3:
 				continue
 			vol.fill_taper(Vector3(x + 0.5, y + 1, z + 0.5), Vector3(x + 0.5, y - ln, z + 0.5), 2.5, 0.4, ids(wall_g if wall_g != &"ddirt" else rock_g), x + z, true)
@@ -2212,7 +2226,7 @@ class _B extends RefCounted:
 				a += bay
 				continue
 			var top := fy
-			while top < hi.y + 12 and air(px, top, pz):
+			while top < maxi(hi.y + 12, fy + int(rm.get("lord_h", 0)) + 4) and air(px, top, pz):
 				top += 1
 			if top - fy < HEAD + 3:
 				a += bay
@@ -3745,7 +3759,7 @@ class _B extends RefCounted:
 					continue
 				while y < size.y - 1 and air(x, y, z):
 					y += 1
-				var ln := mini(int(maxlen * clampf((clump - 0.6) * 4.0, 0.3, 1.0)) - int(VoxelVolume.hash3(x, z, 52) * 3.0), y - fy - (DungeonSpace.FIGHT_H + 1 if _on_fight(rm, x, z) else HEAD + 2))
+				var ln := mini(int(maxlen * clampf((clump - 0.6) * 4.0, 0.3, 1.0)) - int(VoxelVolume.hash3(x, z, 52) * 3.0), y - fy - (maxi(DungeonSpace.FIGHT_H, int(rm.lord_h)) + 1 if _on_fight(rm, x, z) else HEAD + 2))
 				for k in range(1, ln):
 					put(x, y - k, z, g)
 

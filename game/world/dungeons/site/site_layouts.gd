@@ -89,6 +89,8 @@ class Lay extends RefCounted:
 		size_y = int(geo.get("level_height", 128))
 		side_rng = geo.get("side_w", side_rng)
 		boss_rng = geo.get("boss_half", boss_rng)
+		if int(K.get("lord_more", 0)) > 0:       # cloud DB: LordHalls
+			boss_rng = [int(boss_rng[0]) + int(K.lord_more), int(boss_rng[1]) + int(K.lord_more)]
 		floors = (K.get("floors", [24]) as Array).duplicate()
 		ceil_rng = K.get("ceil", [44, 56])
 		half_rng = K.get("room_half", [16, 24])
@@ -846,8 +848,9 @@ class Lay extends RefCounted:
 					hx = mini(hx, maxi(R.ir(boss_rng), half_rng[1]))
 					hz = mini(hz, maxi(R.ir(boss_rng), half_rng[1]))
 					# walled in, it cuts a little into the rock round its cell: its neighbours stand back in theirs
-					hx = maxi(hx, DungeonSpace.BOSS_R + 6)
-					hz = maxi(hz, DungeonSpace.BOSS_R + 6)
+					var least := maxi(DungeonSpace.BOSS_R + 6, mini(DungeonSpace.BOSS_R + 20 + int(K.get("lord_more", 0)), pitch / 2 - 8)) if K.has("lord_h") else DungeonSpace.BOSS_R + 6      # cloud DB: LordHalls
+					hx = maxi(hx, least)
+					hz = maxi(hz, least)
 					hx_max = maxi(hx_max, hx)
 					hz_max = maxi(hz_max, hz)
 			if String(r.shape) in ["chasm", "cistern"] or (r.features as Array).any(func(f: Dictionary) -> bool: return String(f.id) in ["lake", "lava", "chasm_edge", "chasm_bridge"]):
@@ -874,6 +877,8 @@ class Lay extends RefCounted:
 			var fy := int(r.floor_y)
 			if String(r.role) == "boss":             # a lord stands up in it (creatures: the tallest of them needs 4.8 m)
 				ch = maxi(ch, int(K.get("boss_ceil", BOSS_CEIL)))
+				if K.has("lord_h"):
+					r["lord_h"] = int(K.lord_h)      # cloud DB: the air over the floor he is fought on (LordHalls.kind)
 			ch = mini(ch, size_y - 8 - fy)
 			r.c = Vector2i(cx, cz)
 			r.h = Vector2i(hx, hz)
@@ -951,6 +956,8 @@ class Lay extends RefCounted:
 				role = String(r.role), purpose = "", zone = 0, depth = 0, tags = (r.tags as Array).duplicate(),
 				features = (r.features as Array).duplicate(true), cell = r.block,
 			}
+			if r.has("lord_h"):
+				rooms_out[r.id]["lord_h"] = r.lord_h
 		return {size = size, rooms = rooms_out, edges = out_edges, entry = entry, exit_down = exit_down, boss = boss,
 			cols = cols, rows = rows, pitch = pitch, floors = floors.duplicate(), variant = variant}
 

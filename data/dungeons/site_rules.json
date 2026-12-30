@@ -494,6 +494,14 @@
   "stair_rise": 4,
   "stair_going": 6,
   "level_height": 128,
+  "lord_fit": {
+   "doc": "New journeys (LordHalls.FROM on): a lord's hall is so wide (half, voxels) that he may stand at the rim of the floor he is fought on and strike outward, and as high over that floor he is fought on as the highest blow any lord of that kind of place raises (creatures' needs.tall and a hand's breadth; test_lord_roofs, test_db_lord_halls). `more`: where roots or other growth stand out from the walls. `last_style`: the kinds that end in a hall laid by hand, for a lord no common hall can hold (SiteLayouts._roost).",
+   "half": [126, 134],
+   "more": {"blight": 12},
+   "high": 68,
+   "by_kind": {"blight": 83, "cult_shrine": 83, "fey_hollow": 83, "haunted_manor": 83, "sunken_temple": 83},
+   "last_style": {"dragon_roost": "roost"}
+  },
   "max_level_xz": 1212,
     "side_w": [40, 46],
     "boss_half": [104, 116]

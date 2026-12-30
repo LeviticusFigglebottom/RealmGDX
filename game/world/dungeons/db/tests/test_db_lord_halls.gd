@@ -4,7 +4,8 @@ extends SceneTree
 ##   LH2  his fight is the event there (DbBossBook.card), and the place holds to the rules of every other (SiteDungeonLint)
 ##   LH7  each of the ten is built and gone through in its voxels to him (test_site_dungeon_play)
 ##   LH3  journeys of the countries 0 to 2: nobody is called, every place comes out as it did (their digests with and without the rule)
-##   LH4  in country 3 every other place comes out as in country 2 (but for one laid out by hand that had to make room for him and moved)
+##   LH4  in country 3 every other place comes out as in country 2, the measures of the halls apart (but for one laid out by hand that had to make room for him and moved)
+##   LH8  every other lord of a new journey has a hall as high as his blow (test_lord_roofs measures it in the voxels)
 ##   LH6  built: his level stands, his fight waits in it, and a hero comes from the way in to within an arm's length of a pillar's foot
 ##   LH5  planted: where nobody is called LH1 finds none
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_lord_halls.gd [-- --worlds=10]
@@ -46,6 +47,8 @@ func _run() -> void:
 	var shut: Array = []
 	var moved: Array = []
 	var old: Array = []
+	var low: Array = []
+	var asked := 0
 	for w in range(1, n + 1):
 		var now := roster(w, 3)
 		var was := roster(w, 2)
@@ -82,10 +85,29 @@ func _run() -> void:
 		var gave_way := String((now.records_by_site_id[ids[0]] as Dictionary).get("in_place_of", "")) if not ids.is_empty() else ""
 		if gave_way != "":
 			print("     seed %d: his place is one laid out by hand (%s): the world has no other cave" % [w, gave_way])
+		# LH8: and every other lord there has a roof he can raise his arm under
+		for id: String in now.plans_by_site_id:
+			var q: Dictionary = now.plans_by_site_id[id]
+			var bp := DbBossBook.boss_pack(q)
+			if ids.has(id) or bp.is_empty() or String(q.get("preset", "")) != "":
+				continue
+			var hall: Dictionary = q.levels[int(bp.level)].rooms[String(bp.room)]
+			var roost := (hall.tags as Array).has("roost")
+			asked += 1
+			if not roost and (int(hall.get("lord_h", 0)) < 60 or (hall.hi as Vector3i).y - int(hall.floor_y) < int(hall.lord_h)):
+				low.append("seed %d %s %s" % [w, id, q.kind])
+			var why: Array = SiteDungeonLint.lint(q, SiteDungeonPlanner.rules()).violations
+			if not why.is_empty():
+				low.append("seed %d %s %s: %s" % [w, id, q.kind, why.slice(0, 2)])
+		if w > 3:
+			continue
+		LordHalls.planted_low = true                     # (but for the measures of the halls)
+		var bare := roster(w, 3)
+		LordHalls.planted_low = false
 		for id: String in was.plans_by_site_id:
 			if gave_way != "" and String((now.plans_by_site_id[id] as Dictionary).get("preset", "")) == gave_way:
 				continue
-			if not ids.has(id) and String((was.plans_by_site_id[id] as Dictionary).digest) != String((now.plans_by_site_id[id] as Dictionary).digest):
+			if not ids.has(id) and String((was.plans_by_site_id[id] as Dictionary).digest) != String((bare.plans_by_site_id[id] as Dictionary).digest):
 				moved.append("seed %d %s" % [w, id])
 		if not his(was).is_empty():
 			old.append("seed %d" % w)
@@ -93,15 +115,18 @@ func _run() -> void:
 			for country in 3:
 				var with_rule := roster(w, country)
 				LordHalls.planted_nobody = true
+				LordHalls.planted_low = true
 				var without := roster(w, country)
 				LordHalls.planted_nobody = false
+				LordHalls.planted_low = false
 				if String(with_rule.digest) != String(without.digest) or not his(with_rule).is_empty():
 					old.append("seed %d country %d" % [w, country])
 	_ok(missing.is_empty(), "LH1 one place of his in each of %d new worlds, near a village" % n, str(missing))
 	_ok(bad.is_empty(), "LH2 his fight stands there, and the place keeps every rule", str(bad.slice(0, 4)))
 	_ok(shut.is_empty(), "LH7 each of them can be gone through in its voxels, lock by lock, to him", str(shut))
 	_ok(old.is_empty(), "LH3 no journey of the countries 0 to 2 has one, and none of its places changes", str(old))
-	_ok(moved.is_empty(), "LH4 no other place of a new world changes", str(moved.slice(0, 6)))
+	_ok(moved.is_empty(), "LH4 for his sake no other place of a new world changes", str(moved.slice(0, 6)))
+	_ok(low.is_empty() and asked > n, "LH8 the %d other lords of the new worlds have halls high enough for them, and their places keep every rule" % asked, str(low.slice(0, 6)))
 	_stands()
 	LordHalls.planted_nobody = true
 	_ok(his(roster(1, 3)).is_empty(), "LH5 planted: where nobody is called none is found")

@@ -171,7 +171,7 @@ static func _draw(record: Dictionary, knobs: Dictionary, p_rules: Dictionary, th
 	if family == "":
 		family = biome_family(String(record.biome))
 	var kind := choose_kind(record, family, TH, R.fork(K_KIND))
-	var K: Dictionary = (TH.kinds as Dictionary)[kind]
+	var K: Dictionary = LordHalls.kind(record, (TH.kinds as Dictionary)[kind], kind, RU.geometry)
 	R = R.fork(RealmRng.hash_string(kind) & 0x7fffffff)
 	var tier := clampi(int(record.tier), 1, 6)
 	var TR: Dictionary = (RU.tiers as Dictionary)[str(tier)]
@@ -234,7 +234,7 @@ static func _draw(record: Dictionary, knobs: Dictionary, p_rules: Dictionary, th
 		if i == breach_level:
 			lk = breach_kind
 			layer = "breach"
-		var LK: Dictionary = LordHalls.kind(record, (TH.kinds as Dictionary)[lk])
+		var LK: Dictionary = LordHalls.kind(record, (TH.kinds as Dictionary)[lk], lk, RU.geometry)
 		var st := String(LK.get("last_style", LK.style)) if ends and i == nlev - 1 else String(LK.style)      # (a dragon's lair ends in its roost)
 		var ctx := {style = st, level = i, n = int(per[i]), kind = LK, geo = LordHalls.geo(record, RU.geometry), first = i == 0,
 			last = i == nlev - 1, rng = R.fork(K_LEVEL + i), loop_ratio = loop_ratio, second_way = not den and loop_ratio > 0.0,

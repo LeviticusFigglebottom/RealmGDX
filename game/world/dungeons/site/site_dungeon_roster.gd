@@ -224,6 +224,7 @@ static func rows_of(region_plan: Dictionary, roster: Dictionary) -> Array:
 				reasons = near_reasons({kind_id = String(near_h.get("kind", ""))}, [])}
 		rec.near = near
 		if not near.is_empty() and int(region_plan.get("country_rev", RegionSwitch.number())) >= LordHalls.FROM:
+			rec["fits"] = true                # cloud DB: its lords' halls are made for them (LordHalls)
 			near["way_m"] = roundf((spec.get("pos", Vector2.ZERO) as Vector2).distance_to(near_h.get("pos", Vector2.ZERO) if near_h.get("pos") is Vector2 else Vector2.ZERO))
 		if first:
 			rec["first"] = true

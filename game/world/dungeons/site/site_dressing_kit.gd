@@ -232,7 +232,7 @@ static func wall_ribs(b: RefCounted, rm: Dictionary, pitch: int, g: StringName, 
 			for c in range(c0, c1 + 1):
 				var p := Vector2i(a + t, c) if along_x else Vector2i(c, a + t)
 				var top := ceiling(b, p.x, p.y, fy)
-				if top > fy + HANG + 3:
+				if top > fy + hang_of(rm) + 3:
 					b.put(p.x, top - 1, p.y, g)
 					b.put(p.x, top - 2, p.y, g)
 		a += pitch
@@ -378,9 +378,9 @@ static func chandelier(b: RefCounted, rm: Dictionary, g: StringName) -> void:
 	var c: Vector2i = rm.c
 	var fy := int(rm.fy)
 	var top := ceiling(b, c.x, c.y, fy)
-	if top < fy + HANG + 9:
+	if top < fy + hang_of(rm) + 9:
 		return
-	var y := maxi(fy + HANG + 1, top - 14)
+	var y := maxi(fy + hang_of(rm) + 1, top - 14)
 	for k in 40:
 		var ang := TAU * k / 40.0
 		var x := c.x + int(round(cos(ang) * 6.0))
@@ -403,9 +403,9 @@ static func hung_lamp(b: RefCounted, rm: Dictionary, g: StringName) -> void:
 	var c: Vector2i = rm.c
 	var fy := int(rm.fy)
 	var top := ceiling(b, c.x + 3, c.y + 3, fy)
-	if top < fy + HANG + 5:
+	if top < fy + hang_of(rm) + 5:
 		return
-	var y := maxi(fy + HANG, top - 9)
+	var y := maxi(fy + hang_of(rm), top - 9)
 	soft(b, "chains", {a = Vector3(c.x + 3.5, y + 4, c.y + 3.5), b = Vector3(c.x + 3.5, top, c.y + 3.5)})
 	for dy in 5:
 		var r: int = [0, 1, 2, 1, 0][dy]
@@ -439,7 +439,7 @@ static func sky_shaft(b: RefCounted, rm: Dictionary, r: int) -> void:
 					b.put_id(x + dx, y, z + dz, 0)
 				if d > r - 1.5 and VoxelVolume.hash3(x + dx, z + dz, 4) < 0.35:
 					for k in int(b.R.i(3, 9)):
-						if top - 3 - k > fy + HANG:
+						if top - 3 - k > fy + hang_of(rm):
 							b.put(x + dx, top - 3 - k, z + dz, &"hmoss")
 		for k in r * r:
 			var gx: int = x + int(b.R.i(-r, r))
@@ -457,12 +457,12 @@ static func glow_strands(b: RefCounted, rm: Dictionary, n: int) -> void:
 	for i in n:
 		var x: int = b.R.i(int(rm.lo.x) + 4, int(rm.hi.x) - 4)
 		var z: int = b.R.i(int(rm.lo.z) + 4, int(rm.hi.z) - 4)
-		if not bool(b.air(x, fy + HANG, z)):
+		if not bool(b.air(x, fy + hang_of(rm), z)):
 			continue
 		var top := ceiling(b, x, z, fy)
-		if top < fy + HANG + 4:
+		if top < fy + hang_of(rm) + 4:
 			continue
-		var ln := mini(top - fy - HANG, 5 + int(b.R.i(0, 12)))
+		var ln := mini(top - fy - hang_of(rm), 5 + int(b.R.i(0, 12)))
 		for k in range(1, ln):
 			b.put(x, top - k, z, &"hmoss")
 		b.put(x, top - ln, z, &"fungus", 2)
@@ -741,13 +741,13 @@ static func sick_roots(b: RefCounted, rm: Dictionary, n: int) -> void:
 			var r2 := r * 0.82
 			b.vol.fill_taper(pts[k], pts[k + 1], r, r2, ids, i * 7 + k, true)
 			if k > 0 and b.R.chance(0.6):
-				boil(b, pts[k], r + 1.4, fy)
+				boil(b, pts[k], r + 1.4, fy, hang_of(rm))
 			r = maxf(r2, 1.0)
 
 
 ## A swelling on a root or a wall, sick light in it.
-static func boil(b: RefCounted, p: Vector3, r: float, fy: int) -> void:
-	if p.y - r < fy + HANG and p.y > fy + 12:
+static func boil(b: RefCounted, p: Vector3, r: float, fy: int, hang := HANG) -> void:
+	if p.y - r < fy + hang and p.y > fy + 12:
 		return
 	b.vol.fill_blob(p, Vector3(r, r * 0.8, r), PackedInt32Array([b.gid(&"dtimber", 1), b.gid(&"cinder", 1), b.gid(&"dtimber", 0), b.gid(&"cinder", 0)]), 0.35, int(p.x) + int(p.z), true)
 	anchor(b, "fungus", p)

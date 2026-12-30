@@ -5,7 +5,8 @@ extends RefCounted
 ## may be his. It is laid out by the same planner, with a hall wide and high enough for him, his body in it, and the four pillars.
 ## No place of an older journey is asked, and no other place of a new one: they come out voxel for voxel as they did (test_db_lord_halls).
 ##   choose(rows, country, world_seed)   marks the row's record: `lord` = "pillar_troll", and its kind, so that the mouth and the plan agree
-##   geo(record, geo) / kind(record, K)   the measures of his hall, for the level it is on
+##   geo(record, geo) / kind(record, K, id, geo)   the measures of his hall, for the level it is on
+##   fits(record)   and every other lord of such a journey has a roof he can raise his arm under (site_rules geometry.lord_fit)
 ##   call_in(plan, record)   his body in place of the one drawn
 ##   furnish(plan, record)   the pieces; false when the hall came out too narrow (SiteDungeonPlanner.plan then prefers another try)
 
@@ -19,7 +20,10 @@ const CEIL := 94                         # with the pillar over his shoulder he 
 const HIGH := 144                       # of a level of that place: his hall may lie on its upper floor (128 is the rule)
 const GAP := 144
 
+const ARCH := 14                         # what a vault or a dome may take from the height at the sides
+
 static var planted_nobody := false       # (test: nobody is called)
+static var planted_low := false          # (test: the halls are as high as they ever were)
 
 
 static func choose(rows: Array, country: int, world_seed: int) -> void:
@@ -63,12 +67,30 @@ static func called(record: Dictionary) -> bool:
 	return String(record.get("lord", "")) == LORD
 
 
+## Is `record` of a journey whose halls are made for the lords in them (SiteDungeonRoster.rows_of marks its records `fits`)?
+static func fits(record: Dictionary) -> bool:
+	return bool(record.get("fits", false)) and not planted_low
+
+
 static func geo(record: Dictionary, g: Dictionary) -> Dictionary:
-	return g.merged({"boss_half": HALF, "level_height": HIGH}, true) if called(record) else g
+	if called(record):
+		return g.merged({"boss_half": HALF, "level_height": HIGH}, true)
+	if not fits(record):
+		return g
+	return g.merged({"level_height": HIGH, "boss_half": (g.get("lord_fit", {}) as Dictionary).get("half", g.get("boss_half", HALF))}, true)
 
 
-static func kind(record: Dictionary, K: Dictionary) -> Dictionary:
-	return K.merged({"boss_ceil": CEIL}, true) if called(record) else K
+## `lord_h` goes on to his room (SiteLayouts), and the builder keeps so much air over the floor he is fought on, however the rock swells.
+static func kind(record: Dictionary, K: Dictionary, id: String, g: Dictionary) -> Dictionary:
+	var out := K.merged({"boss_ceil": CEIL}, true) if called(record) else K
+	if not fits(record):
+		return out
+	var F: Dictionary = g.get("lord_fit", {})
+	var h := int((F.get("by_kind", {}) as Dictionary).get(id, F.get("high", 0)))
+	var last := String((F.get("last_style", {}) as Dictionary).get(id, ""))
+	if last != "" and not called(record):
+		out = out.merged({"last_style": last}, true)
+	return out.merged({"boss_ceil": maxi(int(out.get("boss_ceil", 0)), h + ARCH), "lord_h": h, "lord_more": int((F.get("more", {}) as Dictionary).get(id, 0))}, true) if h > 0 else out
 
 
 static func call_in(p: Dictionary, record: Dictionary) -> void:
