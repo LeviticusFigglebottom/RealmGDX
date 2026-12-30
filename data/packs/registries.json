@@ -4057,6 +4057,36 @@
    ]
   },
   {
+   "id": "surfacing.place_kin",
+   "match": "surfacing/place_kin.json",
+   "collections": [
+    {
+     "path": "families",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "surfacing.moments_list",
+   "match": "surfacing/moments/_moments.json",
+   "collections": []
+  },
+  {
+   "id": "surfacing.moments",
+   "match": "surfacing/moments/*.json",
+   "collections": [
+    {
+     "path": "ends",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
    "id": "surfacing.bodies",
    "match": "surfacing/bodies/*.json",
    "collections": [
