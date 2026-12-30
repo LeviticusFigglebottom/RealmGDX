@@ -58,6 +58,34 @@ func _keys(now: Array[StringName]) -> void:
 	_held = now
 
 
+var _roofs: Dictionary = {}              # pillar -> {since, seen, down}: the shade and the grit under a roof that is coming down
+
+
+func _in_roof(f: Dictionary, best: DungeonBestiary, at: Vector3, more: float) -> bool:
+	var c := best.world_to_cell(at)
+	var lo: Vector2i = f.roof[0]
+	var hi: Vector2i = f.roof[1]
+	return c.x > lo.x - more and c.x < hi.x + more and c.z > lo.y - more and c.z < hi.y + more
+
+
+## The shortest way out from under a roof that he sees coming; ZERO: none over him, or he has not seen it.
+func _out_from_under(ev: LordEvent, best: DungeonBestiary, at: Vector3) -> Vector3:
+	for f: Dictionary in ev.pieces.falls:
+		var known: Dictionary = _roofs.get(f.id, {})
+		if known.is_empty() or not bool(known.seen) or _t < float(known.since) + float(_args.get("sees", str(SEES_S))) or not _in_roof(f, best, at, 8.0):
+			continue
+		var c := best.world_to_cell(at)
+		var lo: Vector2i = f.roof[0]
+		var hi: Vector2i = f.roof[1]
+		var ways := [Vector3(lo.x - 12.0 - c.x, 0, 0), Vector3(hi.x + 12.0 - c.x, 0, 0), Vector3(0, 0, lo.y - 12.0 - c.z), Vector3(0, 0, hi.y + 12.0 - c.z)]
+		ways.sort_custom(func(p: Vector3, q: Vector3) -> bool: return p.length() < q.length())
+		for w: Vector3 in ways:
+			if not best.wall_between(c, c + w):
+				return w
+		return ways[0]
+	return Vector3.ZERO
+
+
 ## The movement keys that take him along `to` as his camera stands.
 func _towards(to: Vector3) -> Array[StringName]:
 	var out: Array[StringName] = []
@@ -230,6 +258,10 @@ func _fight(bl: DbBossLive, best: DungeonBestiary, a: RigActor, pc: PlayerContro
 			pillars_was = str(ev.pieces.state)
 			print("  %5.1f PILLARS %s" % [_t, ev.pieces.state])
 			due.append([_t + 0.1, "pillar"])
+		for f: Dictionary in ev.pieces.falls:                    # a roof is on its way: whether he has it in his eye is settled once
+			if not _roofs.has(f.id):
+				_roofs[f.id] = {since = _t, seen = _luck.randf() >= float(_args.get("misses", "0")), under = false}
+				print("  %5.1f A ROOF breaks over %s, down in %.1f s, the hero %s" % [_t, f.id, float(f.at) - best.sim_time, "under it" if _in_roof(f, best, a.global_position, 0.0) else "clear of it"])
 		var goes_on := sg.begins_with("charge") and before.begins_with("charge")
 		if sg == "charge_run" and before != sg:
 			_charges.ran += 1
@@ -248,6 +280,7 @@ func _fight(bl: DbBossLive, best: DungeonBestiary, a: RigActor, pc: PlayerContro
 		if sg != "":
 			last_till = _t + 0.7
 			last_seen = seen != ""
+		var under := _out_from_under(ev, best, a.global_position)
 		var open := float(rec.reel_t) > 0.0 and sg == ""
 		var keys: Array[StringName] = []
 		var out_of_line := Vector3(dir.z, 0.0, -dir.x) * side
@@ -260,6 +293,8 @@ func _fight(bl: DbBossLive, best: DungeonBestiary, a: RigActor, pc: PlayerContro
 				due.append([_t + 8.0, "over"])
 			if bl.finished and off < 4.0:
 				keys = _towards(-to)
+		elif under != Vector3.ZERO and not seen in ["fists", "club", "charge_run"]:
+			keys = _towards(under)
 		elif seen in ["fists", "club", "charge_scrape", "charge_run"]:
 			var lands := float(rec.hold_t)
 			keys = _towards(out_of_line - dir * 0.2)
@@ -309,7 +344,12 @@ func _fight(bl: DbBossLive, best: DungeonBestiary, a: RigActor, pc: PlayerContro
 			print("  %5.1f he is hit for %.0f, %.0f%% left" % [_t, his_was - ai.hp, 100.0 * ai.hp / ai.max_hp])
 		his_was = ai.hp
 		if a.vitals.hp < hp_was - 0.5:
-			if last_row.is_empty() or _t > last_till:
+			var by_roof := false
+			for id_v: Variant in _roofs:
+				by_roof = by_roof or not bool(_roofs[id_v].get("down", false)) and not ev.pieces.falls.any(func(f: Dictionary) -> bool: return f.id == id_v)
+			if by_roof:
+				_row(phase_was, "roof").hit_unseen += 1
+			elif last_row.is_empty() or _t > last_till:
 				_row(phase_was, "no_sign").hit_unseen += 1
 			else:
 				last_row["hit_seen" if last_seen else "hit_unseen"] += 1
@@ -318,6 +358,9 @@ func _fight(bl: DbBossLive, best: DungeonBestiary, a: RigActor, pc: PlayerContro
 			print("  %5.1f THE HERO is hit for %.0f, %.0f left (%s)" % [_t, hp_was - a.vitals.hp, a.vitals.hp, sg])
 			due.append([_t + 0.05, "hero_hit"])
 		hp_was = a.vitals.hp
+		for id_v: Variant in _roofs:
+			if not ev.pieces.falls.any(func(f: Dictionary) -> bool: return f.id == id_v):
+				_roofs[id_v]["down"] = true
 		var clip := String(rec.get("clip", ""))
 		if clip != clip_was:
 			clip_was = clip
