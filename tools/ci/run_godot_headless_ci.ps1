@@ -908,6 +908,10 @@ $godotSuites = @(
     @{ Name = "test_war_places"; Script = "res://tests/war/test_war_places.gd" },
     @{ Name = "test_roadside_clear"; Script = "res://tests/wayside/test_roadside_clear.gd" },
     @{ Name = "test_country_war"; Script = "res://tests/war/test_country_war.gd" },
+    # Cloud CT, a realm as a whole: whose land it is, the border crossed, its guard and his toll (pure), the banners, and the walk from New Journey.
+    @{ Name = "test_realm_here"; Script = "res://world/realm/tests/test_realm_here.gd" },
+    @{ Name = "test_realm_arms"; Script = "res://world/realm/tests/test_realm_arms.gd" },
+    @{ Name = "test_realm_crossed"; Script = "res://tests/war/test_realm_crossed.gd" },
     @{ Name = "test_siege_own_town"; Script = "res://tests/war/test_siege_own_town.gd" },
     @{ Name = "test_siege_own_town_faults"; Script = "res://tests/war/test_siege_own_town_faults.gd" },
     # Cloud U: Rule a Realm offers three crowns of the living world: the picker (5 seeds), the menu, a journey each.
