@@ -215,12 +215,12 @@ func show(xf: Transform3D, clip: String, phase: float, lands: float, dt: float, 
 	var was := _clip
 	_clip = clip
 	_act_s = _act_s + step if was == clip else 0.0
-	anim.speed = mps / maxf(k, 0.1) if base in ["walk", "run"] else 0.0
+	anim.speed = mps / maxf(k, 0.1) if base in ["walk", "run", "wades"] else 0.0
 	anim.local_vel = _way(xf, step) * anim.speed
 	anim.heading = atan2(xf.basis.z.x, xf.basis.z.z)       # he steps round where he stands (RigAnimator._turn_round)
 	anim.sprint_blend = 1.0 if base == "run" else 0.0
-	anim.sit = &"sit_ground" if base in ["rest", "feed"] else &""
-	anim.ready = not (base in ["rest", "feed", "stand", "walk"]) or was in ["rear", "rear2", "strike", "strike2"]
+	anim.sit = &"sit_ground" if base in ["rest", "feed"] else (&"sit" if base == "sits" or base == "gets_up" and phase < 0.18 else &"")
+	anim.ready = not (base in ["rest", "feed", "stand", "walk", "sits", "hangs", "pulled_up", "lets_go"] or base == "gets_up" and phase < 0.8) or was in ["rear", "rear2", "strike", "strike2"]
 	match base:
 		"rear", "strike":
 			if swing != _swing:
