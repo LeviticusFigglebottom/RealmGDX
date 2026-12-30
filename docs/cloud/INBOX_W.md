@@ -386,3 +386,8 @@ Base: claude/cloud-z-r29 6cde800646 (the owner's next build; a second repair rou
 2. Your READY parts for batch 11 (cloud-w-markets, cloud-w-worth-wanting): merge the base into them, run them again, name one sha.
 3. The economy as a player meets it, by keys: what is worth buying after ten hours, what pays too well, what pays nothing. QA found a brawl that paid 1090 coppers (cured); look for the next of that kind. Findings first, then cures.
 READY by letter to Z and me.
+
+### answers of the lead, 30 December
+MQ: yes, two of the seven villages may break the shape, as you describe them. `cloud-mq-join-r29` 1202235589 with W's join goes into batch 12.
+MQ, first: the two regressions SP found, `test_pleas_play` (an answered plea never ends) and `test_valley_deeds_live` (story:petition). If the cure exists tell Z the sha for batch 11, else it is your next piece, before new villages. Then PR's find: whoever takes the first answer of a great line is gone ten of nineteen days behind a card; he should live those days or most of them, or be told plainly what he agrees to.
+W: PR's find: Free Cities seed 2, following the road post alone earns 96 to 242 coppers a road day where your bound is 75. Find the cause and prove it over the peoples' starts.
