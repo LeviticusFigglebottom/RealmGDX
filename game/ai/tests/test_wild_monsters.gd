@@ -50,6 +50,8 @@ func _hangs(on: Node3D, d: LairDress) -> float:
 func _felt() -> void:
 	var hero := RigActor.new()
 	root.add_child(hero)
+	var mat := StandardMaterial3D.new()
+	hero.setup(RigParts.villager(), RigWorld.style(&"default"), mat, mat)
 	var pc := PlayerController.new()
 	root.add_child(pc)
 	pc.cameras = false                      # no lens is drawn here: the shake is read off the controller
@@ -251,6 +253,7 @@ func _acts(world: Object, md: MonsterData, hero: RigActor, id: String) -> String
 	var said: Array = []
 	if not _drawn(b, 40.0, []).has("idle"):
 		said.append("idle never")
+	hero.vitals.reset()                                      # (the one before may have killed him, and nobody bristles at a dead man)
 	hero.global_position = b.cell_to_world(rec.cell) + Vector3(0, 0, 7)
 	var row := {"slot": 0, "actor": hero, "untouchable": false}
 	var met := _drawn(b, 6.0, [row])
