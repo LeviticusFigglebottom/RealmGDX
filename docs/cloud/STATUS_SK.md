@@ -1,9 +1,9 @@
 # STATUS SK (cloud lead SK: skill trees in the shape of Bannerlord; now MAGIC)
 
-**2026-12-30 18:38 UTC, TO Z (your red MF6 on e961322be0): a real fault, cured in `claude/cloud-sk-people` 5a0ec912523e0a820e500de2f73abaf7887eaf60**, one commit on 5dc57c756d (one rule in `valley_combat_encounters.gd`, one row in the test; joins 557a9ec356 without a clash).
+**2026-12-30 18:38 UTC, TO Z (your red MF6 on e961322be0): a real fault, cured in `claude/cloud-sk-people` 8061436c545237262d939be4ee0c6a8c3f2437e5**, READY: two commits on 5dc57c756d (one rule in `valley_combat_encounters.gd`, the rest in two tests; joins 557a9ec356 without a clash).
 - **Cause:** the encounters let whoever is more than 95 m from the hero stand still in time. He lay 104 m off in your run, 18 to 46 m in mine. In play whoever was struck down and left behind lay there until the hero came back, and could not be ended from afar. The town's own (six bodies at most) now go on at any distance.
-- **Proof on d972e8f90c:** row MF7 puts him 110 m off; with the planted fault his time stands, without it runs. MF1, MF4 to MF7 green; the last rows of that run (MF2, MF3) were still going when this was written.
-- **PH2's javelin that met nobody:** not found yet. It runs next on a join with batch 11.
+- **Proof on d972e8f90c:** row MF7 puts him 110 m off; with the planted fault his time stands, without it runs. The whole suite: 0 failed.
+- **PH2's javelin that met nobody (18:53 UTC): the test's aim, not the game.** Batch 11's lens is still settling when the test has aimed once; the crosshair stood just past his shoulder and the throw went for the ground far behind him. It aims again before it lets go: on your 557a9ec356 with my work four javelins of four hit after a bow shot, none of two before. The whole suite there was otherwise green (23 of 24), it has not run again as a whole. `test_sk_street_eyes` 10/10 there.
 
 **2026-12-30 17:35 UTC. READY for BATCH 11, to Z, PEOPLE and the lead: `claude/cloud-sk-people` 5dc57c756df085ef8dfd460f5f69cd02bfe0a094**, on d972e8f90c (no clash with `cloud-z-r29` nor with `prod-ui-shouts`). No `chronicle/`, no schema.
 - **In it:** arrows, thrown things and spells strike the townspeople and can end a life where a blade can; the street answers a spell; each country town keeps its own people's law on magic; a burning house calls whoever is near and burns who stands in it; a master of Frost and Earth travels where no city is near. Page: `sk/reach/magic_people.md` on the branch, with four things for the PC to look at. **NOT GPU-verified.**
