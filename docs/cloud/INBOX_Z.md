@@ -2868,3 +2868,16 @@ Red:
 Merge: in person_foe.gd against claude/prod-creatures-b12-lords / b13 keep BOTH fields: `var line: HandLineT = null` and `var _act_s := 0.0`.
 
 Planted fault seen red: test_person_foe PF8 on 61790c3b0f (before its cure). The other suites carry their plants as rows.
+
+### MOTION: READY r29 8694ab5a06 for batch 11 (replaces 053dda5f5b)
+READY for batch 11: claude/prod-motion-r29 @ 8694ab5a06. It replaces 053dda5f5b of my last letter.
+
+Between the two only one file differs, game/rig/tests/test_cloak_statures.gd. On main's word the row CS1 is taken out of it and lives, with its bound unchanged, on claude/prod-motion-cloak (batch 12). It was new on this branch; no older row about the cloak went with it. CS0, CS2 and CS3 stay.
+OPEN FAULT that goes with this batch: one child's cloak (girl2) stands off too far at the hips, 0.097 of its height where 0.095 is allowed, walking 0.170 where 0.164 is; and a walker's cloak is still the shelf at the hips the owner has now.
+
+Do not take these commits alone or as a tip: 167b10d919 and 02de63bf1a, and nothing between them: person_foe.gd does not load there. From 053dda5f5b on it does.
+
+Suites: test_cloak_statures green on 8694ab5a06. Green on 053dda5f5b and not run again, for only that test file changed: every_script_loads, person_foe, person_acts, cloak_falls, swim_pose, seated_arms, fear_acts, at_ease, take_seat, figure_sculpt, cover, shoulder_closed, bow_draw_pose.
+Red and staying red in batch 11: test_hand_grip, "wrist bastard_longsword light left r 118 deg" (limit 80). Old; the cure is WEAPONS' (a1798f3dc6), batch 12.
+
+Merge: in person_foe.gd against claude/prod-creatures-b12-lords / b13 keep BOTH fields: `var line: HandLineT = null` and `var _act_s := 0.0`.
