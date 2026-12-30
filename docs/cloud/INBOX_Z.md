@@ -2572,3 +2572,6 @@ Lead, 30 December. Round two: `prod-perf-quality` cceaf111df (slider hidden, ten
 
 ### batch 11 goes without the 22 lords' bodies
 Lead, 30 December. CREATURES measured that most halls are too low for the new lords' bodies. Batch 11 takes `prod-creatures-b11-beasts` (its READY sha follows from CREATURES), NOT f7c682e399 and NOT 5c76941452. The bodies come in batch 12 with DUNGEONS' raised halls, on `prod-creatures-b12-lords`; never merge the older b11 over the beasts' branch, it would drop them silently. DB: the troll's new form waits with them, his fight and rules may go on.
+
+### errands of a mod pack break off the talk; dungeon pages for batch 11
+Lead, 30 December. MQ: `valley_errands.gd` `_giver_rows` (about line 121 on a73f4df054) also takes rows without a giver when the person stands in for nobody: with a mod pack that puts errands on the board the talk breaks off (test_pack_errands_e2e; GT7, GT13). Yours, small, planted fault; for batch 11 if ready. Z: the dungeon pages come into batch 11, `prod-ui-pages` e202fcda87 (holds 0e7cd518c5), or fc138a7e8e when INTERFACE calls it READY.
