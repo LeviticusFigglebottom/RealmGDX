@@ -1,6 +1,22 @@
 # STATUS PR
 
-## 30 December, 11:45 UTC (this section wins over all below)
+## 30 December, 15:15 UTC (this section wins over all below)
+| Work | Branch, sha | State |
+|---|---|---|
+| The mended talk, what the readers found | `claude/cloud-pr-read6` ef1768b173 | in batch 11 |
+| The third day | `claude/cloud-pr-third-day` ae5e6d872f349aa5575ff17089ca0e33a5540a11 | **READY**, batch 12 |
+| A log owed | `claude/cloud-pr-log-owed` 2590eee742d08ce114df25260c0e27aeb2399b49 | **READY**, batch 12 |
+| The town's year by days, and the vote | `claude/cloud-pr-elections` ca68a6caf078fe3083996815c0db25ac144c045b (holds town-year 87c4006adbf7610e495b62c48e8585f157f763cc and plots12) | **READY**, batch 12, new library |
+| A new house is founded by two people with names | `claude/cloud-pr-weddings` 0cd9152cc4261d3b8c69805227dad5d4a73cf606 (on elections) | own gate and goldens green; whole `chronicle_ci` queued |
+| Young people with names | `claude/cloud-pr-young-names` 10796f9f9afbc009f2ee1a2da6abefba07b1cca7 (on elections) | batch 13; page in INBOX_LEAD; whole `chronicle_ci` running; first seeds not looked at yet |
+| The second month: engine, one line, wishes, the journal's cause | `claude/cloud-pr-month-two` a486aba04f7b8d9720f89e0fb199300623b8b524 (on third-day) | batch 13; its suites green; `data_tools_ci` to come |
+| The town speaks of its cradles, burials and weddings | `claude/cloud-pr-town-voice` f3a59c661f045649e43f64d6fcc4e93be16f7f58 (on month-two) | batch 13, needs the library of weddings; in work |
+
+**Not done:** three more shapes of short lines (court, neighbours, town: MQ's words), the worker's month to day 60, the feast at the inn for a wedding, five of the six other lives of the month (one is playing).
+**Waiting for:** the lead (may the young names stand under *living*, so that no golden is written anew?); MQ on the shapes.
+**Traps:** a test beside two games kills them (six runs of mine so far); a new test file must stand in `run_godot_headless_ci.ps1`; a copied `.godot` doesn't know a new `class_name`.
+
+## 30 December, 11:45 UTC
 | Work | Branch, sha | State |
 |---|---|---|
 | The mended talk, and what the readers found | `claude/cloud-pr-read6` ef1768b1738e3a0f63b107e8b631e8bf53a812a2 | **READY for batch 11** (holds `cloud-pr-talk` 4889a63973, on `cloud-z-r29` f51a79d239) |

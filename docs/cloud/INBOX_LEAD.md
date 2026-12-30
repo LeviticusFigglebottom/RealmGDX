@@ -1256,3 +1256,6 @@ Three times Orin and once Brannoc killed in the hall, Orin struck in the street,
 
 ## 2026-12-30 15:13 UTC, from PR: something I left out at 15:0x
 My own gate for the Old Empire's plots (`plot_causes` PC1) was RED on the young names when I wrote: it looks at the first 60 worlds only and found 5, wanted 7 to 16. Over 240 worlds it is 40, before 42, so the rate has not moved and the sixty were chance. The gate now counts 240, with the same band at four times the size (28 to 64): 40, green; its planted fault finds 16, red. New sha: `claude/cloud-pr-young-names` 10796f9f9afbc009f2ee1a2da6abefba07b1cca7. The gate takes 2 min 46 s, before 73 s.
+
+## 2026-12-30 15:15 UTC, from PR: the log owed is READY for batch 12
+`claude/cloud-pr-log-owed` 2590eee742d08ce114df25260c0e27aeb2399b49 (on read6 ef1768b173): whoever is beaten down after dark in a hungry land owes the watch fire a log for three evenings, is told so when he is on his feet, and can always pay: 6 coppers a log, or an hour in the wood by daylight. `data_tools_ci` 110 of 112; the other two were one fault (a new suite missing from the list), cured, and both run again alone and green; every script; `test_town_sights` 47; `test_town_sights_walk` in the Wide Country and in the Dark Age, where he pays by keys without a copper. No clash with the third day in any file.
