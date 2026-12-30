@@ -198,7 +198,7 @@
    "over": "Your time on the roll of {trade} in {town} is over. The hall will take you again, for the usual.",
    "pitch_member": "The guild of {trade} has put in a word for you. Who is not on the roll pays {other} a week.",
    "pitch_stranger": "Who is on the roll of {trade} pays {member} a week.",
-   "pitch_charter": "By law only guildsmen sell on the square. For this much the warden looks at the pigeons. On the roll of {trade} you would pay {member} a week.",
+   "pitch_by_law": "By law only guildsmen sell on the square. For this much the warden looks at the pigeons. On the roll of {trade} you would pay {member} a week.",
    "pitch_outcast": "The guild of {trade} remembers you, and so does the rent. On their roll you would pay {member} a week.",
    "pitch_now_less": "{name}: the place on the square costs {n} {money} a week from now on, not {was}.",
    "pitch_now_more": "{name}: the place on the square costs {n} {money} a week from now on. It was {was}.",
