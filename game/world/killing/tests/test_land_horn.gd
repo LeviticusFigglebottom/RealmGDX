@@ -111,7 +111,7 @@ func _run() -> void:
 		if lf.horn.card_open():
 			break
 	words = c.card_text() if lf.horn.card_open() else ""
-	c.gate("LH4", lf.horn.card_open() and words.contains("Go with them") and not words.contains("Lay down"), "for a life no price is named", words.left(400))
+	c.gate("LH4", lf.horn.card_open() and Array(c.D.card_ids()).has("yield") and not Array(c.D.card_ids()).has("pay"), "for a life no price is named", str(c.D.card_ids()))
 	await c.D.click("go")
 	await c.D.frames(4)
 	var said: String = lf.horn.last_said

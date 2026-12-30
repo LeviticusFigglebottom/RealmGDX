@@ -305,7 +305,7 @@ func _on_choice(id: String) -> void:
 	match id:
 		"pay":
 			var here := law.charges_here(lv.local_slot)
-			if law.pay(lv.local_slot, cp) >= 0:
+			if cp > 0 and law.purse(lv.local_slot) >= cp and law.pay(lv.local_slot, -cp) >= 0:
 				law.answer_charges(lv.local_slot, here)
 				w["money"] = VoiceWords.money(cp)
 				_toast("paid", w)

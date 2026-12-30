@@ -47,7 +47,7 @@ func _inside() -> bool:
 func _guest() -> ValleyResidents.Agent:
 	for a: ValleyResidents.Agent in lf.folk.agents:
 		var f: SettlementCrowd.Agent = lf.folk.figures[a.key]
-		if ev.seated.has(a.key) and bool(ev.seated[a.key]["sit"]) and not a.age in ["child", "youth"] and int(f.r.get("person", 0)) == 0 and a.phase == ValleyResidents.PH_AT:
+		if ev.seated.has(a.key) and String(f.r.get("role", "")) != "innkeep" and not a.age in ["child", "youth"] and int(f.r.get("person", 0)) == 0 and a.phase == ValleyResidents.PH_AT:
 			return a
 	return null
 
