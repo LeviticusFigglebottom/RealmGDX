@@ -1,7 +1,7 @@
-# Result 1230_122859_perf-wake1_gt8 (4 answered, 2 to come, 30 December 13:05 UTC, by GT8)
+# Result 1230_122859_perf-wake1_gt8 (5 answered, 1 to come, 30 December 13:08 UTC, by GT8)
 - branch: claude/prod-perf-wake@8427cfcb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: AGAIN_test_sleep_frame. Waiting: BASE86AE_test_sleep_frame.
+**Taken by GT8.** Running: BASE86AE_test_sleep_frame. Waiting: nothing.
 
 Taken by GT8, 12:47 UTC, from GT11b's claim of 12:28 (nothing run yet by its page): test_life_captive test_ten_screens_host test_sleep_frame test_defeat_frame. The frame tests run with nothing or little beside them.
 
@@ -9,10 +9,17 @@ test_sleep_frame SF3: one frame of the sleep 109 ms of 100, nearly alone on the 
 
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
 |---|---|---|---|---|---|
+| AGAIN_test_sleep_frame | PASS | 0 | 250 | 0 | 1 |
 | test_defeat_frame | PASS | 0 | 217 | 0 | 1 |
 | test_life_captive | PASS | 0 | 303 | 0 | 1 |
 | test_sleep_frame | **FAIL** | 1 | 223 | 0 | 1 |
 | test_ten_screens_host | PASS | 0 | 55 | 0 | 0 |
+
+**AGAIN_test_sleep_frame** (rc=0, 250 s)
+```
+PASS SF10 zero script errors and zero orphan nodes  [errors=0 orphans=0 ]
+SLEEP FRAME: 15/15 passed
+```
 
 **test_defeat_frame** (rc=0, 217 s)
 ```
