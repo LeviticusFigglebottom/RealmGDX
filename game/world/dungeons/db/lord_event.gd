@@ -384,6 +384,8 @@ func _holds_his_hall(rec: Dictionary, who: Dictionary, now: float, dt: float) ->
 
 ## While he goes back and looks he has his arm before his face: a blow of a hand's weapon finds that, not him.
 func guard_k() -> float:
+	if not _tearing.is_empty():
+		return float((H.get("care", {}) as Dictionary).get("tears_k", 0.35))      # his back is to them, and his mind on the pillar: the way into his last part is not its end
 	if _back.is_empty():
 		return 1.0
 	_meets_blow(live.boss_rec())
@@ -430,7 +432,9 @@ static var planted_bold := false         # (test: he never does)
 
 ## Each part of his fight has a move of its own (a phase's `own`, a stroke or "charge"), seen `shows` times before the part can end: once
 ## to learn it, once to use it (the lead, 30 December). Until then no blow takes him past the part's end; at it he has had enough, and
-## goes back out of reach. What the room does to him counts always: that is the player's own doing.
+## goes back out of reach. The end comes down in steps, a showing at a time (of two: half the part's health before the second), so that every
+## opening pays (CREATURES, 30 December). What the room does to him counts always: that is the player's own doing.
+var _part_from := 1.0                    # his health as this part began, a share of the whole
 var _shown_own := 0                      # how often this part's own move has been carried out
 static var planted_cut_short := false    # (test: the parts end by his health alone)
 
@@ -441,6 +445,8 @@ func owes() -> bool:
 
 func _new_part(rec: Dictionary) -> void:
 	_shown_own = 0
+	var ai := rec.get("ai") as MonsterAI
+	_part_from = ai.hp / maxf(ai.max_hp, 1.0) if ai != null else 1.0
 	_let_off = false
 	_at_floor = -1.0
 	rec.erase("hp_floor")
@@ -463,8 +469,12 @@ func _keeps_on(rec: Dictionary) -> void:
 			live._phases(live.fight.on_deed({"down": pieces.count(LordPieces.DOWN)}), maxi(0, int(rec.get("hurt_by_slot", 0))))
 			by_deed = false
 		return
-	rec["hp_floor"] = ai.max_hp * ends
-	if ai.hp <= ai.max_hp * ends + 0.5:
+	var shows := maxi(1, int(live.fight.phase_row().get("shows", 2)))
+	var least := ai.max_hp * (ends + maxf(0.0, _part_from - ends) * float(maxi(0, shows - 1 - _shown_own)) / float(shows))
+	rec["hp_floor"] = minf(least, ai.hp)       # (what the room took from him is not given back)
+	if ai.hp > least + 0.5:
+		_at_floor = -1.0
+	else:
 		if _back.is_empty():
 			_bled = 99
 		if _at_floor < 0.0:
@@ -680,7 +690,7 @@ func starts_at_once() -> bool:
 func phase_began(rec: Dictionary) -> void:
 	_landing = ""
 	_new_part(rec)
-	_deed_due = false
+	_deed_due = live.fight.deed_done({"down": pieces.count(LordPieces.DOWN)})      # (what already lies ends this part too, once he has shown what is its own)
 	if not _back.is_empty():
 		_back = {}
 		rec["db_seated"] = false
