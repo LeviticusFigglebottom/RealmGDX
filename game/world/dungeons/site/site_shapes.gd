@@ -243,7 +243,7 @@ static func _bearer(h: Hand, tall: int, lit: bool) -> void:
 	var f := roundi(w * 0.5)
 	if h.wants:                                                # the dark under the hood is a hollow, not two rows of squares
 		h.ball(0.0, top + w * 0.6, w * 0.3, w * 0.34, w * 0.48, w * 0.34, &"dark")
-	for y3 in range(0) if h.wants else range(roundi(top + w * 0.25), roundi(top + w * 0.95)):       # a hood, and a dark where the face was
+	for y3: int in range(0) if h.wants else range(roundi(top + w * 0.25), roundi(top + w * 0.95)):       # a hood, and a dark where the face was
 		for u3 in range(-maxi(1, w / 4), maxi(1, w / 4) + 1):
 			h.dot(u3, y3, f, &"dark")
 	var hand := tall - 3

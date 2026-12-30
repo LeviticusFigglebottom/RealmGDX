@@ -437,7 +437,7 @@ static func _arch(h: SiteShapes.Hand) -> void:
 		h.box(s * 25 - 1, 36, -10, s * 25 + 1, 37, -10, &"dark")
 	if h.wants:
 		h.box(-34, 44, -23, 34, 52, -12, &"cstone")
-	for u in range(0) if h.wants else range(-34, 35):
+	for u: int in range(0) if h.wants else range(-34, 35):
 		var y0 := 44 + int(_n(u / 6, 4, 4) * 2.0)
 		h.box(u, 44, -23, u, y0 + 8, -12, &"cstone")
 	for i in 9:
