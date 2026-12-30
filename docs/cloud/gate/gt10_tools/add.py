@@ -16,6 +16,7 @@ with open(H+'/jobs.jsonl','a') as f:
         if j['suite'] in LONG: j['timeout']=LONG[j['suite']]
         for kv in o.split():
             k,v=kv.split('=',1); j[k]=int(v) if v.isdigit() else float(v) if k=='mem' else v
+        j['chain']=os.environ['CHAIN'].split() if os.environ.get('CHAIN') else []
         j['id']='|'.join([req,c[:8],n.strip(),a.strip(),str(j.get('tag',''))])
         if j['id'] in have: print('dup',j['id']); continue
         f.write(json.dumps(j)+'\n'); print('added',j['id'])

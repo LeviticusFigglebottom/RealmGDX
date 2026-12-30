@@ -14,3 +14,9 @@ container (`/home/user/...`); set them anew. The session line in `push.sh` must 
 - `restart.sh` and `adopt.py`: new runner code while games run; the old games are handed over with their verdict.
 - `red.sh SUITE`: its red lines here and its rows on the hub.
 - `results.jsonl`: every run of GT10: commit, suite, seconds, peak GB.
+
+Added on 30 December: `news.sh` (ends as soon as something needs a look: a settled red, a new request, the inbox, an empty list; start
+it in the background), `verdicts.py` (a red with its repeat and its base run), `round2.py [minutes] [all]` (requests with suites nobody
+has named, newest of each lane), `open_core.py` (rows of a full batch without a verdict), `grab.sh REQ suites...` (name and enter),
+`reds.sh [minutes]`. A red queues its own repeat and base run (`CHAIN` of `add.py`); a new tree is seeded from the first one, so its
+import takes two minutes. The runner's budget is 12.3 GB: at 12.8 the kernel killed two games.

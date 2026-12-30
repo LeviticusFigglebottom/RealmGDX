@@ -3,7 +3,7 @@
 import json,os,re,subprocess,threading,time,tempfile,shutil,signal
 H='/home/user/gt10'; HUB='/home/user/hub'; REPO='/home/user/RealmGDX'
 CACHE='/home/user/.cache/realmgdx-cloud'; G=CACHE+'/godot/godot'
-MAXJ=4; MEM=12.8; DEF=4.7
+MAXJ=4; MEM=12.3; DEF=4.7
 lk=threading.Lock(); running={}; tries={}; skipped={}; foreign=set()   # foreign: begun by an earlier runner that only drains
 def need(j):
     try: k=json.load(open(H+'/state/mem.json')).get(j['suite'])
@@ -43,6 +43,8 @@ def prep2(c,d):
     if not os.path.isdir(d):
         r=subprocess.run(['git','-C',REPO,'worktree','add','--detach',d,c],capture_output=True,text=True)
         if r.returncode: return False,'worktree: '+r.stderr[-600:]
+        # seed with the generated files of the first tree: the import then only looks at what differs
+        subprocess.run("cd /home/user/w/z && git ls-files -z --others game | tar --exclude='*.so' --null -T - -cf - | tar -xf - -C '%s' --skip-old-files"%d,shell=True)
     lf=H+'/logs/tc_'+c[:8]+'.log'
     with open(lf,'w') as f:
         r=subprocess.run(['bash','tools/ci/cloud_linux_toolchain.sh'],cwd=d,stdout=f,stderr=subprocess.STDOUT,env=dict(os.environ,REALMGDX_CLOUD_CACHE=CACHE))
@@ -53,13 +55,15 @@ def find(d,s):
         ds[:]=[x for x in ds if x!='.godot']
         if s+'.gd' in fs: return os.path.relpath(os.path.join(root,s+'.gd'),d+'/game')
 def fixed(path):
-    """the test's own head asks for a fixed frame rate: --fixed-fps N, else ''"""
-    try: L=open(path,errors='replace').read().splitlines()[:60]
+    """as run_godot_headless_ci.sh: a "##" line of the first 80 that names the file and says --fixed-fps N"""
+    try: L=open(path,errors='replace').read().splitlines()[:80]
     except Exception: return ''
     for l in L:
-        m=re.search(r'godot\b.*--fixed-fps[ =](\d+)',l)
-        if l.strip().startswith('#') and m and '--script' in l: return m[1]
+        m=re.search(r'--fixed-fps +(\d+)',l)
+        if l.startswith('##') and os.path.basename(path) in l and m: return m[1]
     return ''
+def scripterr(p):
+    return sum('SCRIPT ERROR' in l and not re.search(r'\b(0|no) SCRIPT ERROR|\[PASS\]',l) for l in lines(p))
 def run(j):
     c=j['commit']; res=dict(id=j['id'],t0=time.time())
     ok,d=prep(c)
@@ -90,14 +94,19 @@ def run(j):
                 tries[j['id']]=tries.get(j['id'],0)+1; learn(j['suite'],peak/1e6+1.5); shutil.rmtree(xdg,ignore_errors=True)
                 with lk: running.pop(j['id'],None)
                 log('OOM during',j['id'],'rc',pr.returncode,'- run again'); return
-            res.update(rc=pr.returncode,secs=round(time.time()-t),cut=cut,peak=round(peak/1e6,1),log=out)
+            rc=pr.returncode
+            if rc==0 and scripterr(out): rc=99     # a SCRIPT ERROR counts as red, as in the CI
+            res.update(rc=rc,secs=round(time.time()-t),cut=cut,peak=round(peak/1e6,1),log=out)
         shutil.rmtree(xdg,ignore_errors=True)
     with lk:
         running.pop(j['id'],None)
         with open(H+'/results.jsonl','a') as f: f.write(json.dumps(res)+'\n')
     log('done',j['id'],'rc',res['rc'],res['secs'],'s peak',res.get('peak'))
-    if j.get('redo') and res['rc'] not in (0,-1,-2):      # red with the switch on: once more with it off, to say whose it is
-        k=dict(j); k.pop('redo'); k['env']='REALM_REGION=0'; k['tag']='REALM_REGION=0'; k['id']='|'.join([j['req'],j['commit'][:8],j['suite'],j.get('args',''),k['tag']])
+    if res['rc'] not in (0,-1,-2) and j.get('chain'):      # red: once more alone-ish, then on the base, to say whose it is
+        k=dict(j); step=k['chain'][0]; k['chain']=k['chain'][1:]
+        if step=='again': k['tag']='once more'
+        else: k['commit']=step; k['tag']='base'
+        k['prio']=4; k['id']='|'.join([k['req'],k['commit'][:8],k['suite'],k.get('args',''),k['tag']])
         with lk:
             with open(H+'/jobs.jsonl','a') as f: f.write(json.dumps(k)+'\n')
     try: render(j['req'])
@@ -138,7 +147,8 @@ def render(req):
     if os.path.exists(H+'/notes/%s.md'%req): note=open(H+'/notes/%s.md'%req).read().rstrip()+'\n\n'
     b0=js[0]
     s=head+'- branch: %s @ %s; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly\n'%(b0['branch'],b0['commit'][:8])
-    s+='- **%d pass, %d red, %d to come**; SCRIPT ERROR lines: %d; leak or orphan lines: %d\n\n%s'%(len(done)-len(red)-len(miss),len(red),todo,se,leaks,('%d name(s) not on the branch, not run.\n\n'%len(miss) if miss else '')+note)
+    F=[j for j in done if j.get('tag') not in('once more','base') and 'probe' not in str(j.get('tag'))]; fr=[j for j in F if rs[j['id']]['rc'] not in(0,-2)]
+    s+='- **%d suites green, %d red at the first run, %d runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: %d; leak or orphan lines: %d\n\n%s'%(len([j for j in F if rs[j['id']]['rc']==0]),len(fr),todo,se,leaks,('%d name(s) not on the commit asked, not run.\n\n'%len(miss) if miss else '')+note)
     s+='| suite | commit | verdict | s | peak GB | SCRIPT ERROR |\n|---|---|---|---|---|---|\n'+'\n'.join(rows)+'\n\n'+'\n'.join(blocks)
     with lk: open(f,'w').write(s)
     fs=[f]
