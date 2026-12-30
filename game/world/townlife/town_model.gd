@@ -83,7 +83,7 @@ static func _plan(seed: int, town: Dictionary) -> Array:
 		var kid := String(pl.get("kind", ""))
 		if TownCatalog.kind(kid).is_empty() or have.has(kid):
 			continue
-		out.append(_make(seed, town, kid, out.size(), String(pl.get("building_id", "place:" + kid)), pl.get("pos", Vector3.ZERO)))
+		out.append(_known_house(_make(seed, town, kid, out.size(), String(pl.get("building_id", "place:" + kid)), pl.get("pos", Vector3.ZERO)), pl.get("house", {})))
 		have[kid] = true
 	var bs: Array = town.get("buildings", []) as Array
 	if allowed.size() > cap - out.size():
@@ -375,6 +375,20 @@ static func _make(seed: int, town: Dictionary, kid: String, index: int, building
 		"name": nm, "keeper": keeper, "staff": staff, "wealth": clampi(int(town.get("wealth", 1)), 0, 3),
 		"culture": String(town.get("culture", "")), "family": String(town.get("family", "")), "building_id": building_id,
 		"pos": pos if pos is Vector3 else Vector3.ZERO, "why": why, "town": String(town.get("name", ""))}
+
+
+## A place that is a house the town knows already (town_life.json valley.places `house`): its own name and keeper stand in place of the
+## drawn ones (QA H6: the Flagon's bar opened "The Crossed Keys", another keeper's). What was drawn beside them, and the id, stay.
+static func _known_house(b: Dictionary, house: Dictionary) -> Dictionary:
+	if house.is_empty():
+		return b
+	b["house"] = String(house["of"])
+	b["name"] = String(house["name"])
+	b["keeper"] = String(house["keeper"])
+	b["keeper_key"] = String(house["keeper_key"])
+	if not (b["staff"] as Array).is_empty():
+		(b["staff"] as Array)[0]["name"] = b["keeper"]
+	return b
 
 
 static func _names_pool() -> Array:

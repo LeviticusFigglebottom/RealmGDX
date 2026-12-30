@@ -20,6 +20,7 @@ extends Node3D
 ##     the dice table (stakes under a house limit a night) and the performer's barrel (tips by skill and crowd).
 ## Per slot (the local slot drives the scene; state is keyed by slot); RealmRng only; visuals off in headless.
 
+const FlagonLook := preload("res://world/grammar/flagon_look.gd")
 const NODE_NAME := "ValleyFamily"
 const DOC := "valley_family"
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
@@ -317,8 +318,14 @@ func _build_visuals() -> void:
 	var out := StandIns.yaw_to(door, (table_pos + stage_pos) * 0.5)
 	if FlagonDoor.of(host).own_hall():
 		out = StandIns.yaw_to(Vector3.ZERO, FlagonDoor.of(host).entry()["out_dir"])      # square to the walls, the singer's front to the room
-	_yard.prop([["dice_table", Vector3.ZERO, 0.0], ["stool", Vector3(-0.95, 0.0, 0.1), 0.0], ["stool", Vector3(0.95, 0.0, -0.15), 0.0]], table_pos, out, true)
-	_yard.prop([["barrel", Vector3.ZERO, 0.0], ["lute_case", Vector3(-0.85, 0.0, 0.1), PI * 0.5], ["minstrel_hat", Vector3(0.1, 0.0, 0.85), 0.0]], stage_pos, out, true)
+	var dice := _yard.prop([["dice_table", Vector3.ZERO, 0.0], ["stool", Vector3(-0.95, 0.0, 0.1), 0.0], ["stool", Vector3(0.95, 0.0, -0.15), 0.0]], table_pos, out, true)
+	var stage := _yard.prop([["barrel", Vector3.ZERO, 0.0], ["lute_case", Vector3(-0.85, 0.0, 0.1), PI * 0.5], ["minstrel_hat", Vector3(0.1, 0.0, 0.85), 0.0]], stage_pos, out, true)
+	if FlagonDoor.of(host).own_hall() and dice is MeshInstance3D and stage is MeshInstance3D:      # in the hall they are worked as the hall is, on the same bodies
+		(dice as MeshInstance3D).mesh = FlagonLook.dice_corner()
+		(stage as MeshInstance3D).mesh = FlagonLook.song_barrel()
+		var turned := Basis(Vector3.UP, out)
+		(_yard.prop("lute_case", stage_pos + turned * Vector3(-0.85, 0.0, 0.1), out + PI * 0.5) as MeshInstance3D).mesh = FlagonLook.lute_case()
+		(_yard.prop("minstrel_hat", stage_pos + turned * Vector3(0.1, 0.0, 0.85), out) as MeshInstance3D).mesh = FlagonLook.minstrel_hat()
 	for sid: Variant in stray_pos.keys():
 		_pet_bodies["stray:" + String(sid)] = _yard.beast(_pet_model(String(_stray(String(sid)).get("sim_kind", "hound"))), stray_pos[sid], out, "sit")
 
@@ -1200,6 +1207,8 @@ func _input(event: InputEvent) -> void:
 ## Cloud Z: what this system would answer the interact key with, unless the valley's own pick is nearer (ValleyKeyGate).
 func interact_target(slot: int) -> Dictionary:
 	var t := _own_interact_target(slot)
+	if _looks_past_it_in_the_hall(t):
+		return {}
 	if _goes_to_it_in_the_hall(t):
 		return t
 	if not t.is_empty() and ValleyKeyGate.yields(host, float(t.get("distance_m", 0.0)), String(PACED_AS.get(String(t["kind"]), ""))):
@@ -1209,6 +1218,25 @@ func interact_target(slot: int) -> Dictionary:
 	if String(t.get("kind", "")) in ["pet", "stray"] and not planted_hound_first and _waited_for():
 		return {}
 	return t
+
+
+## INTERFACE, 30 December: he looks straight at a guest beside the table (or at any other thing of the hall), and the table lies within the
+## middle of his view: what he looks at has the key, as everywhere (InteractPick 7 and 8), and not the table.
+static var planted_table_first := false      # tests only: the table has it, as it had
+
+
+func _looks_past_it_in_the_hall(t: Dictionary) -> bool:
+	if planted_table_first or not (String(t.get("kind", "")) in ["table", "stage"]) or not (host is LivingValley) or not FlagonDoor.of(host).own_hall():
+		return false
+	var lv := host as LivingValley
+	var at := float((lv.key_use().get("pick", {}) as Dictionary).get("angle_deg", 180.0))
+	return at <= InteractPick.LOOK_DEG and at + InteractPick.SAME_LINE_DEG < _off_look(table_pos if String(t["kind"]) == "table" else stage_pos)
+
+
+func _off_look(at: Vector3) -> float:
+	var to := at - (host as LivingValley).player_actor.global_position
+	var fwd := (host as LivingValley).interact_forward()
+	return absf(rad_to_deg(Vector2(to.x, to.z).angle_to(Vector2(fwd.x, fwd.z)))) if Vector2(to.x, to.z).length() > 0.05 else 0.0
 
 
 ## In the Flagon's own hall the dice and the singer's place stand among full benches: a guest is always nearer, and in the first

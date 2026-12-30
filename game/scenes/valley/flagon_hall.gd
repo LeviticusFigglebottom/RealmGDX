@@ -11,6 +11,7 @@ const NODE_NAME := "FlagonHall"
 
 var host: Node = null
 var last_result := {}
+static var planted := ""                        # tests: "stranger" (a round makes him known to nobody, as it was)
 var _card: InteractionCardPresenter = null
 var _open := ""
 
@@ -251,10 +252,14 @@ func choose(id: String) -> Dictionary:
 			var with := company()
 			var dl: ValleyDeeds = _lv().session.deeds
 			var me := int(dl.person_of(slot))
+			var mem: DialogueMemory = dl.dialogue.memory(me)
+			var at_home := KnownHere.greeting(dl.store, me) != ""      # (who has always lived here is met by name anyway)
 			for a: ValleyResidents.Agent in with:
 				var pid := int(dl.person_by_key(a.key))
 				if pid != 0:
 					dl.store.nudge_rel(pid, me, int(num("round_goodwill_pm")), 10, 0)
+					if not mem.last_talk.has(pid) and not at_home and planted != "stranger":      # whoever drank on him tonight does not greet "a new face" (QA AUDIT_12 row 3)
+						mem.mark_talk(pid, int(dl.store.day_of(int(dl.store.tick))))
 			_own_state()["round_day"] = _day()
 			return {"ok": true, "heads": with.size(), "line": ScreenWords.w("valley.hall.round_drunk", {"who": String((with[0] as ValleyResidents.Agent).speaker)})}
 		"sign":

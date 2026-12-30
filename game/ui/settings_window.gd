@@ -30,8 +30,12 @@ const TABS: Array[Dictionary] = [
 	{"id": "accessibility", "text": "settings.tab_accessibility"},
 	{"id": "gameplay", "text": "settings.tab_gameplay"},
 ]
+## Preferences with no row of the schema's: the quality has its own (_build_graphics_rows), and the draw distance changes
+## nothing that is drawn (it once stood for the quality), so it is kept and not shown.
+const NO_ROW: Array[String] = ["graphics.quality", "display.render_distance"]
 ## Schema group -> tab. A group that is not listed goes to Gameplay.
 const GROUP_TABS := {
+	"graphics": "display",
 	"display": "display",
 	"camera": "display",
 	"audio": "audio",
@@ -165,7 +169,6 @@ const ENUM_LABELS := {
 	"full": "settings.full",
 }
 const QUALITY_PRESETS: Array[String] = ["Low", "Medium", "High", "Ultra"]  # l10n: ok (ids; the list asks settings.quality.* / settings.fps.*)
-const QUALITY_RENDER_DISTANCE := {"Low": 128, "Medium": 192, "High": 256, "Ultra": 384}
 const FPS_CAP_VALUES: Array[int] = [0, 30, 60, 90, 120, 144]
 const FPS_CAP_LABELS: Array[String] = ["Uncapped", "30 FPS", "60 FPS", "90 FPS", "120 FPS", "144 FPS"]  # l10n: ok (ids; the list asks settings.quality.* / settings.fps.*)
 ## Used when there is no ClientPrefsStore: the rows that can still act on the scene.
@@ -587,6 +590,9 @@ func _build_pref_rows() -> void:
 			continue
 		var tab := String(GROUP_TABS.get(gid, "gameplay"))
 		var box := _page_boxes[tab] as VBoxContainer
+		defs = defs.filter(func(d: Dictionary) -> bool: return not String(d["key"]) in NO_ROW)
+		if defs.is_empty():
+			continue
 		_section(box, String(entry[1]))
 		for pd: Dictionary in defs:
 			_build_pref_row(box, tab, pd)
@@ -945,6 +951,8 @@ func _gq_script() -> Script:
 
 
 func _current_quality() -> String:
+	if prefs != null:
+		return GraphicsQuality.preset_name(GraphicsQuality.chosen(prefs, player_slot))
 	var gq := _gq_script()
 	if gq != null and gq.has_method(&"get_current_preset_name"):
 		return String(gq.call(&"get_current_preset_name"))
@@ -955,19 +963,17 @@ func _on_quality_selected(idx: int) -> void:
 	if _syncing or idx < 0 or idx >= QUALITY_PRESETS.size():
 		return
 	var preset := QUALITY_PRESETS[idx]
-	if prefs != null and prefs.has_pref("display.render_distance"):
-		var res := prefs.set_pref(player_slot, "display.render_distance", int(QUALITY_RENDER_DISTANCE[preset]), true, is_host)
-		if bool(res.get("ok", false)):
-			if _rows.has("display.render_distance"):
-				_refresh_row("display.render_distance")
-			_after_change("display.render_distance", res["value"])
 	var gq := _gq_script()
 	if gq != null and gq.has_method(&"apply_preset"):
 		if scene != null and is_instance_valid(scene):
 			gq.call(&"apply_preset", preset.to_lower(), get_viewport())
 		else:
 			gq.call(&"apply_preset", preset.to_lower())
-	pref_changed.emit("graphics.quality", preset)
+	if prefs != null and prefs.has_pref(GraphicsQuality.KEY):
+		var res := prefs.set_pref(player_slot, GraphicsQuality.KEY, preset.to_lower(), true, is_host)
+		_after_change(GraphicsQuality.KEY, res["value"])
+	else:
+		pref_changed.emit(GraphicsQuality.KEY, preset)
 
 
 func _on_fps_selected(idx: int) -> void:
@@ -995,6 +1001,8 @@ func _on_defaults_pressed() -> void:
 		input_binder.reset_slot(player_slot)
 		input_binder.sync_from_client_prefs(player_slot, prefs)
 	_dirty_slot = true
+	GraphicsQuality.apply_preset(GraphicsQuality.chosen(prefs, player_slot), scene if scene != null and is_instance_valid(scene) else null, get_viewport())
+	pref_changed.emit(GraphicsQuality.KEY, prefs.get_pref(player_slot, GraphicsQuality.KEY))
 	_refresh_all()
 	for key: String in _rows.keys():
 		var pd: Dictionary = (_rows[key] as Dictionary)["def"]
