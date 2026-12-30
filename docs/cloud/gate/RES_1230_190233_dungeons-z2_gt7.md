@@ -3,7 +3,7 @@
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **3 green, 3 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
-- **`test_db_barrow_king` is red on e92107fb2: 24 of 28.** On other branches it was green to the last (6cde80064, and 32988dd25 today by GT8). The dodger does not beat him (132 s, dead, the king at 28%), the guarding one beats him in 29 s mostly by parries, no sweep came, and BF1 is red. A second run and one on fc1ad3e4a (just before the king's two commits 612b42da0 and c829324aa) are under way; then a run with `circles_mps` alone taken out of `bosses.json`, the nearest suspect by reading only.
+- **`test_db_barrow_king` is red on e92107fb2: 24 of 28, the same to the digit in a second run, and the same to the digit on fc1ad3e4a. So it is not the king's guard and circling (612b42da0, c829324aa), as I had supposed here: it is older.** It is green on 6cde80064 and on 32988dd25 (GT8, today). The dodger does not beat him (132 s, dead, the king at 28%), the guarding one beats him in 29 s mostly by parries, no sweep came, and BF1 is red. I go through the shas between, the preview's f777cb9e0 first; the answer comes here.
 
 ## Red
 - `test_db_barrow_king` rc 1, 126 s, 0 SCRIPT ERROR, peak 3949 MB, 1 beside at start
