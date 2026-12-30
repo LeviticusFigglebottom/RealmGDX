@@ -3607,6 +3607,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	var ext_err := ValleyExtendedSave.apply_staged(self, valid_slots)
 	if ext_err != "":
 		push_warning("ValleySession.load_valley: %s" % ext_err)
+	InnDeedsBridge.living_wins(self)      # whom an older build booked as killed in the Flagon while they only lay there
 	migrate_gather_flora()  # cloud W ledger: an old save's gathered flora moves into the ledger once
 	var ld_ov := _JourneyKnobs.with_resets(_JourneyKnobs.overrides_of(self), rules_before)
 	if not ld_ov.is_empty():

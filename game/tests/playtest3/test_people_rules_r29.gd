@@ -14,6 +14,7 @@ extends SceneTree
 ##   PR9  a brawl fills nobody's purse by itself: twelve beaten by him move no coin, jail nobody and owe him nothing; PLANTED: as
 ##        it was, they do; beaten himself he can still be robbed
 ##   PR10 the one struck cries out for themselves, the onlookers for them; whoever is dead cries nothing
+##   PR11 after a blow nobody about has a habit in his cry or talks of the day; PLANTED: with no blow they do
 ##   godot --headless --path game --script res://tests/playtest3/test_people_rules_r29.gd
 
 const U := preload("res://people/tests/t_util.gd")
@@ -23,6 +24,18 @@ const Barks := preload("res://dialogue/bark_director.gd")
 const OpeningT := preload("res://people/opening.gd")
 const DirectorT := preload("res://people/opening_director.gd")
 const PEOPLE_STEPS := ["showcase_notable", "personal_tie", "boiling_situation"]
+
+
+## Stands in for the grammar: writes down what was asked for, and whether a habit was allowed in it.
+class Ear extends RefCounted:
+	var asked: Array = []
+
+	func has_symbol(_s: String) -> bool:
+		return true
+
+	func realise(symbol: String, _ctx: Dictionary, _seed: int, opts := {}) -> String:
+		asked.append([symbol, bool(opts.get("quirk_tics", true))])
+		return symbol
 
 
 class FakeInn extends RefCounted:
@@ -43,6 +56,7 @@ func _initialize() -> void:
 	_way_back()
 	_spoils()
 	_cries()
+	_no_habits()
 	quit(u.finish())
 
 
@@ -290,3 +304,28 @@ func _cries() -> void:
 		s.persons[ids[0]].flags = was
 		said[plant] = b2.log.filter(func(l: Dictionary) -> bool: return int(l["speaker"]) == ids[0]).size()
 	u.check(int(said[false]) == 0 and int(said[true]) > 0, "PR10 nor what was on their lips when they fell; planted: heard", said)
+
+
+func _no_habits() -> void:
+	var s: Object = _town(1)
+	var me: int = s.player_join(0, "Traveller", {"location": s.venue})
+	var ids: Array = s.persons.keys().filter(func(i: int) -> bool: return i != me)
+	ids.sort()
+	var got := {}
+	for blow: bool in [true, false]:
+		var ear := Ear.new()
+		var b: Object = Barks.new(s, ear)
+		if blow:
+			b.on_deed({"kind": "Assault", "agent": me, "targets": [ids[0]], "witnesses": [ids[0], ids[1]]})
+		b._queue.append({"speaker": ids[2], "symbol": "bark.quirk", "priority": 55, "kind": "quirk", "due": 0.5, "hearer": me, "ttl": 12.0, "force": true})
+		b._queue.append({"speaker": ids[3], "symbol": "bark.idle.any", "priority": 20, "kind": "idle", "due": 1.0, "hearer": me, "ttl": 12.0})
+		b.say(ids[4], "bark.guard.patrol", 60, me)
+		for _i in 150:
+			b.update(0.1, [], {})
+		got[blow] = ear.asked
+	var after: Array = got[true]
+	u.check(after.size() >= 3 and after.all(func(q: Array) -> bool: return not q[1] and not (q[0] in ["bark.quirk", "bark.idle.any"])),
+		"PR11 after a blow no cry carries a habit and nobody talks of the day", after)
+	var calm: Array = got[false]
+	u.check(calm.any(func(q: Array) -> bool: return q[1]) and calm.any(func(q: Array) -> bool: return q[0] == "bark.quirk") and calm.any(func(q: Array) -> bool: return q[0] == "bark.idle.any"),
+		"PR11 PLANTED: with no blow they have their habits and talk", calm)

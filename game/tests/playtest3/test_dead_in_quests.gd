@@ -11,6 +11,7 @@ extends SceneTree
 ##        not count against him
 ##   DQ7  who may not die yet (TownDead.needs): the innkeeper till the first night is over; whoever a quest without an ending for it
 ##        names, for either of two players; nobody for a quest that has one. The list is printed with the quests' names
+##   DQ8  an older build's false killing in the Flagon (fire or shock, they only lay there): on loading the living one wins
 ##   DQ4  PLANTED: with deaths unnoticed the sweep finds errands that hang
 ##   godot --headless --path game --script res://tests/playtest3/test_dead_in_quests.gd
 
@@ -42,6 +43,40 @@ func _kill(s: ValleySession, key: String, by_him: bool) -> int:
 	st.persons[pid].flags = int(st.persons[pid].flags) & ~E.P_ALIVE
 	st.persons[pid].death_tick = int(st.tick)
 	return pid
+
+
+## DQ8: a journey in which an older build booked Marta as killed by his flame in the Flagon while she only lay there. After `days` days
+## it is saved and loaded: she lives and has her post, no grave, no charge of murder. By a blade as well (`blade`): she stays dead.
+func _booked_dead(days: int, blade: bool) -> void:
+	var s := _world()
+	var pid := int(s.deeds.person_by_key("marta_quillfeather"))
+	var burnt := {"kind": "Kill", "subkind": "spell.ember_dart", "magnitude": 1.0, "victim": {"name": s.deeds.store.display_name(pid)},
+		"witnesses": [{"name": "Harl Tenpenny"}]}
+	InnDeedsBridge.apply_to_valley(s, 0, [burnt])
+	if blade:
+		s.deeds.record(0, &"Kill", {"victim_key": "marta_quillfeather", "observers": [], "magnitude": 1.0})
+	for d in days:
+		s.deeds.advance_days(1)
+	var st: Object = s.deeds.store
+	var before := {"alive": int(st.persons[pid].flags) & E.P_ALIVE, "empty": (st.lives["empty"] as Dictionary).has("marta_quillfeather"),
+		"charges": ValleyLaw.of(s).open_charges(0).map(func(c: Dictionary) -> String: return String(c.kind))}
+	var path := "user://dq8_%d_%s.rsav" % [days, blade]
+	var wrote: Dictionary = s.save_valley(path)
+	var u := ValleySession.new()
+	u.boot({"seed": 11, "preset": "old_empire", "player_slots": [0]})
+	var got: Dictionary = u.load_valley(path)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	st = u.deeds.store
+	var alive := (int(st.persons[pid].flags) & E.P_ALIVE) != 0
+	var now := {"alive": alive, "key": st.extra[pid]["key"], "empty": (st.lives["empty"] as Dictionary).has("marta_quillfeather"),
+		"mourned": (st.lives["funerals"] as Array).size() + (st.lives["graves"] as Array).filter(func(g: Dictionary) -> bool: return String(g["key"]) == "marta_quillfeather").size(),
+		"charges": ValleyLaw.of(u).open_charges(0).map(func(c: Dictionary) -> String: return String(c.kind))}
+	_ok("DQ8", bool(wrote.get("ok", false)) and bool(got.get("ok", false)) and int(before.alive) == 0 and (days == 0 or bool(before.empty)), "the older build's book: dead after %d days" % days, [before, wrote.get("error"), got.get("error")])
+	if blade:
+		_ok("DQ8", not alive, "whom a blade killed as well stays dead", now)
+	else:
+		_ok("DQ8", alive and String(now.key) == "marta_quillfeather" and not now.empty and int(now.mourned) == 0 and not ("Kill" in now.charges),
+			"loaded, she lives, has her post and no grave, and nobody charges him with murder", now)
 
 
 ## One errand, taken in a fresh town, `asked` first or not, `key` killed: what is wrong with it after DAYS days ("" for nothing).
@@ -93,6 +128,13 @@ func _sweep() -> Dictionary:
 
 
 func _initialize() -> void:
+	for days: int in [0, 1, 2]:
+		_booked_dead(days, false)
+	_booked_dead(1, true)
+	if "booked" in OS.get_cmdline_user_args():
+		print("RESULT %d failed" % _failed)
+		quit(1 if _failed > 0 else 0)
+		return
 	var sw := _sweep()
 	_ok("DQ1", int(sw.n) >= 30 and (sw.bad as Array).is_empty(), "%d deaths in ten errands: each goes on or is closed with the name" % sw.n, sw.bad)
 
