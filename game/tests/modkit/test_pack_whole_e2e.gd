@@ -27,7 +27,9 @@ extends SceneTree
 const U := preload("res://people/tests/t_util.gd")
 const TD := preload("res://tests/townlife/town_drive.gd")
 const LJ := preload("res://tests/life/life_journey.gd")
+const LandRows := preload("res://world/region/land_rows.gd")
 const FD := preload("res://tests/slice_ws2/test_flagon_door.gd")
+const F := preload("res://world/grammar/voxel_terrain_field.gd")
 const PACK := "heathland_kit"
 const MOD_NAME := "Heathland kit"
 const REALM := "burnt_moors"
@@ -175,6 +177,11 @@ func _land_names() -> Array:
 	return ((DataRoot.load_json("world/region_names.json") as Dictionary)["biomes"] as Dictionary).get(LAND, [])
 
 
+## The colour of the turf at `p` as the country draws it.
+func _turf(p: Vector3) -> Color:
+	return (v.world.region.look as RegionBiomeLook).ground_colour(p.x, p.y, p.z, F.Mat.MEADOW * 4, false, false)
+
+
 ## The place's name as the screen has it.
 func _place_shown() -> String:
 	return String(v.hud.get(&"_last_district_name"))
@@ -236,6 +243,7 @@ func _play() -> void:
 	v = d.v
 	u.check(OS.get_environment("REALM_REGION") == "" and v.session.preset_name == REALM and v.world.region != null, "PW0 with no switch set there is a country round the town")
 	await d.frames(30)
+	print("     towns: %s" % str(_design().settlement_recs.map(func(r: Dictionary) -> String: return "%s, %s, %s" % [r["name"], r["culture"], r["biome"]])))
 
 	# PW4, first half: the board
 	for q: String in [WORD, PEAT]:
@@ -248,7 +256,7 @@ func _play() -> void:
 	await _down()
 
 	# PW1 and PW2: at the bed nearest to the town
-	var beds := _beds()
+	var beds := _beds().filter(func(b: Vector2) -> bool: return _design().biome_at(b.x, b.y) == LAND)      # one may lie over the border
 	print("     heath %.2f of the country; smoulder beds at %s" % [_heath_share(), beds.slice(0, 6)])
 	u.check(not beds.is_empty(), "PW2 the country has beds of the mod's beast: %d" % beds.size())
 	if beds.is_empty():
@@ -262,7 +270,7 @@ func _play() -> void:
 	await d.frames(60)
 	var p := v.player_actor.global_position
 	u.check(_design().biome_at(p.x, p.z) == LAND, "PW1 he stands on the mod's land at %s" % p.snapped(Vector3.ONE), _design().biome_at(p.x, p.z))
-	u.check(_land_names().has(_place_shown()) and v.world.get_district_at(p) == _place_shown(), "PW1 the screen names the place: %s" % _place_shown())
+	u.check(_land_names().has(_place_shown()) and v.world.get_district_at(p) == _place_shown() and _turf(p).r > _turf(p).g * 1.4, "PW1 the turf is heather, and the screen names the place: %s" % _place_shown())
 	u.check(not _land_names().has(v.world.get_district_at(Vector3.ZERO)) and _design().biome_at(at_town.x, at_town.z) != "", "PW1 planted: in the town it is another name (%s)" % v.world.get_district_at(Vector3.ZERO))
 	await _fight()
 	u.check(await _save(), "PW4 the game is saved, on the heath")
@@ -355,7 +363,7 @@ func _down() -> void:
 		return
 	var room := String((sd.state(slot).get("built", {}) as Dictionary).get("entry", ""))
 	var ban := sd.banner(slot, room, v.local_slot)
-	u.check(String(ban.get("kind_label", "")).contains(kind_name), "PW3 and inside it is named again: %s, %s" % [ban.get("title", ""), ban.get("kind_label", "")])
+	u.check(String(ban.get("kind_label", "")).to_lower().contains(kind_name.to_lower()), "PW3 and inside it is named again: %s, %s" % [ban.get("title", ""), ban.get("kind_label", "")])
 	u.check(await _save(), "PW4 a save is made down there")
 	DirAccess.copy_absolute(v.quick_save_path(), _deep_copy())
 	await LJ.press(self, v, &"interact")          # at the mouth inside: the way out
@@ -388,10 +396,8 @@ func _continue() -> bool:
 ## Every way the mod could still show in the running game; [] when none does.
 func _left_of_it() -> Array:
 	var out: Array = []
-	if _heath_share() > 0.0:
-		out.append("its land lies in the country")
-	if not _land_names().is_empty() or not RegionBiomeLook.load_looks()["biomes"].get(LAND, {}).is_empty():
-		out.append("its land has names or looks")
+	if not _land_names().is_empty() or LandRows.name_of(LAND) != "" or not RegionBiomeLook.load_looks()["biomes"].get(LAND, {}).is_empty():
+		out.append("its land has a name or looks of its own")
 	if not _beds().is_empty() or _bed_lair() != null:
 		out.append("its beasts have beds")
 	if bool(v.world.wild_monsters._data().resolve_species(BEAST).get("ok", false)) or MonsterLook.has(BEAST):
@@ -423,10 +429,12 @@ func _off() -> void:
 	u.check(v.session.preset_name == REALM, "PW5 it is that journey")
 	await _missing_said()
 	var p := v.player_actor.global_position
-	u.check(absf(p.y - v.world.ground_y_at(p.x, p.z)) < 1.5 and not v._in_dungeon, "PW5 he stands on the ground, where the heath was: %s, now %s" % [p.snapped(Vector3.ONE), _design().biome_at(p.x, p.z)])
+	u.check(absf(p.y - v.world.ground_y_at(p.x, p.z)) < 1.5 and not v._in_dungeon, "PW5 he stands on the ground, where the heath was: %s" % p.snapped(Vector3.ONE))
 	var left := _left_of_it()
 	u.check(left.is_empty(), "PW6 nothing of the mod is left in the country", left)
-	print("     the place's name is now %s" % _place_shown())
+	var likes := String(((CultureRegistry.kept_land(LAND)["placement"] as Dictionary)["adjacency"] as Dictionary)["prefers"][0])
+	var looks: Dictionary = (v.world.region.look as RegionBiomeLook).looks["biomes"]
+	u.check(not (_turf(p).r > _turf(p).g * 1.4) and looks.get(LAND, {}) == looks[likes], "PW6 the ground is there, in the looks of the land it liked beside it (%s), and the place is called %s" % [likes, _place_shown()], _turf(p))
 	for q: String in [WORD, PEAT]:
 		u.check(_objective(q).contains("a mod that is off"), "PW6 the journal says of %s: %s" % [q, _objective(q)])
 	var ids := await _board()

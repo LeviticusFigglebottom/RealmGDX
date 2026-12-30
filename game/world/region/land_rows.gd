@@ -1,7 +1,7 @@
 extends RefCounted
 ## The country's tables hold a row for each land (its ground's colours, its plants, what grows underfoot): a land a pack adds
 ## may bring its own rows. For one that does not, the row of the land its own file likes for a neighbour
-## (`placement.adjacency.prefers`, the first that has one) stands in, and the log says so: never the start town's looks in
+## (`placement.adjacency.prefers`, the first that has one; with its pack off, by what the save kept of it) stands in, and the log says so: never the start town's looks in
 ## silence. Every land of the game's has its rows, so without packs a table is handed back as it is.
 
 static var _said := {}
@@ -37,7 +37,9 @@ static func whole(doc: Dictionary, ids: Array, what: String, key := "biomes") ->
 ## The first land `id` likes beside it that `table` knows, "" when none.
 static func neighbour(id: String, table: Dictionary) -> String:
 	var reg: Variant = DataRoot.load_json(DataRoot.biomes_dir().path_join(id + ".json"))
-	var pl: Variant = (reg as Dictionary).get("placement") if reg is Dictionary else null
+	if not (reg is Dictionary):                    # its mod is off: what the journey kept of it
+		reg = CultureRegistry.kept_land(id)
+	var pl: Variant = (reg as Dictionary).get("placement")
 	var adj: Variant = (pl as Dictionary).get("adjacency") if pl is Dictionary else null
 	var likes: Variant = (adj as Dictionary).get("prefers") if adj is Dictionary else null
 	for n: Variant in likes if likes is Array else []:

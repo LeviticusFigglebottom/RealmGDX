@@ -289,7 +289,7 @@ Every step is a JSON file in your pack's `data/` folder; no step needs code. The
 
 1. `data/biomes/<id>.json`: a whole biome file; the file name is the id. Start from a game biome
    (`data/biomes/temperate_meadow.json`) and change `id`, `name`, `tagline`, `placement` (temperature, rainfall,
-   height the biome likes), `palette` (your own colour groups; a group with the same colours as another biome is
+   height the biome likes: a land that likes 7 to 15 degrees lies nowhere in a warm realm, whatever its weight), `palette` (your own colour groups; a group with the same colours as another biome is
    reported) and `settlement` (walls, roofs, `economy`, `layout_bias`). `settlement.special_buildings` names only
    types the structure variation matrix maps; `[]` is fine.
 2. `data/biomes/_index.json`: `{ "biomes": [ { "id": "<id>", "name": "...", "family": "temperate", "rollout": "v1",
@@ -402,7 +402,8 @@ and pays 120.
 
 `id` is the file's name. `inherits` names a preset of the game or of your pack; `overrides` lists only what differs, by
 the rules in `data/config/schema.json`. A preset that cannot be read, names a rule that does not exist, or gives a value
-that is not allowed is not offered, and the page says which and why. A pack with `"themes"` offers it under those
+that is not allowed is not offered, and the page says which and why. It may ask for what your pack brings, and a mod's own realm should:
+`"biomes.weights": {"<land>": 6.0}` and `"culture.enabled": ["<people>"]`, both with `"world.generator": "v2"`, as the kit's does. A pack with `"themes"` offers it under those
 settings only, and only when the default setting is one of them (the page is drawn before another is chosen).
 `mod_lint` checks the file's shape; which rules exist and what they may be is checked by the game's page.
 A journey begun in your preset does not need the pack to go on: its save keeps the preset whole. With the pack off the
@@ -440,8 +441,8 @@ keep the row's shape), and rows of the same id beside it:
 | `loot.json` (`boss_hoards`, `dwellers.by_kind`), `judge.json`, `after.json`, `puzzles.json` (`kind_weights`) | what is found, how it ends, who moves in after, which puzzles |
 | `blueprints/<id>.json` | rooms of its own (optional; a purpose without one is dressed by the game's rules) |
 
-The kit's is `peat_cutting`. Dungeons of a kind stand out in the country: a near one has twelve mouths, and `poi_kind` and
-`origin_kind` say how often one of them becomes yours.
+The kit's is `peat_cutting`. Dungeons of a kind stand out in the country, some eighteen mouths in all, and `poi_kind` and
+`origin_kind` say which of them become yours, and how often. Not every country has one: another seed, another deal of the places.
 
 ### 8.10 What stays closed, and what to do instead
 
@@ -478,7 +479,7 @@ A beast is a row, a body and a place to live. The kit's is the smoulderback, a h
 
 The country is cut in cells of 176 m, and each may hold one lair, drawn from the rows of the land it lies in
 (`data/monsters/wilds.json`); **monsters.pressure** in New Journey says how many cells do. None lies within 300 m of the first town, on a
-road or beside another town. A lair that was emptied stays empty for that journey.
+road or beside another town. A lair that was emptied stays empty while the journey is being played; opened again, it may be lived in again.
 
 Not to be had from data: a spell or fire that the beast throws in the open, a beast among the farm animals or the game a hunter
 stalks, and an errand to kill one kind of beast (8.4's `clear` takes the two dens of the valley). Tell of it instead: the kit's errand

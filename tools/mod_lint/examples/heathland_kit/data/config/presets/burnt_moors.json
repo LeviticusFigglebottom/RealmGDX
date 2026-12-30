@@ -15,8 +15,8 @@
   "biomes.weights": {
    "ember_heath": 6.0
   },
-  "culture.weights": {
-   "heathkin": 8.0
-  }
+  "culture.enabled": [
+   "heathkin"
+  ]
  }
 }

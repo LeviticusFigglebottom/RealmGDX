@@ -86,7 +86,7 @@ def test_a_beast_that_names_what_is_not_there_is_refused(tmp_path):
     for i, (row, why) in enumerate([({"archetype": "galloper"}, "there is no way of living 'galloper' (archetype)"),
                                     ({"lairs": ["cloud"]}, "there is no lair 'cloud' (lairs[])"),
                                     ({"loot": [{"item": "horn", "chance": 1.0, "count": 1}]}, "there is no item 'horn' (loot[].item)")]):
-        code, text = lint(pack(tmp_path, beast(**row), "p%d" % i))
+        code, text = lint(pack(tmp_path, beast(**row), "gallop%d" % i))
         assert code == 1 and why in text, text
     land = {"biomes/temperate_meadow.json": {"monsters": [{"species": "unicorn", "weight": 1, "family": "beast", "lair": "wallow"}]}}
     code, text = lint(pack(tmp_path, land, "land"))
