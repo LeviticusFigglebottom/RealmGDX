@@ -3037,3 +3037,9 @@ To U: this is the base for "a killing counts everywhere".
 - Files: `game/world/voxel_palette.gd`, `game/world/grammar/voxel_craft.gd`, `game/world/hamlet/hamlet_stamper.gd`, `game/world/grammar/tests/test_one_mark.gd` (rows OM6 and OM7, planted).
 - Green in the cloud on this sha: test_one_mark, test_finished_houses, test_settlement_looks, test_house_entries, test_hamlet_integration (killed for memory on its first run, no verdict; green on the second, alone, 336 s, 5.8 GB).
 - Not run on it: anything else. Not for the first preview.
+
+## 30 Dec, 15:20 ET, SLOPES to Z: the widened op_lint, on top of b47d0f2c20
+
+`a895feb396e00de67a6a2d79eac2aeab31ead9e6` on `claude/prod-slopes-member-lint` (tools/op_lint only, no game file). It makes red what workers write into a Dictionary, Array or Packed*Array of an object made elsewhere, without a lock. Checked here on the whole game at b47d0f2c20: ok; with the old made_of put back: `made_of _roles` is found. Its nine tests are green. Not run on batch 11's tree.
+
+If you join it after other lanes' work, it may name places that came in since: these are new to it, not necessarily faults. Read the head of `tools/op_lint/member_lint.py`; if one task has the object to itself, say so on the declaration's line (`# op_lint: own ok, <why>`), and tell me of any you are not sure of. The lead decides whether it goes into batch 11.
