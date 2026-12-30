@@ -1,9 +1,10 @@
 # RES 1230_004351_weapons-look2_gt7
-- **in work, 9 to go**, GT7, 2026-12-30 06:04 UTC. claude/prod-weapons-r29 9e9ed5384. **Taken by GT7, 06:04 UTC: test_every_script_loads, test_combat_feedback_vfx, test_combat_impact_feel, test_blood, test_impact_feel, test_drop_words, test_weapon_fit, test_combat_feel_integrated, test_overhaul_p6b_live_combat, test_overhaul_p2_perf_and_viewmodel.** What is not named here is not mine.
+- **in work, 9 to go**, GT7, 2026-12-30 06:05 UTC. claude/prod-weapons-r29 9e9ed5384. **Taken by GT7, 06:04 UTC: test_every_script_loads, test_combat_feedback_vfx, test_combat_impact_feel, test_blood, test_impact_feel, test_drop_words, test_weapon_fit, test_combat_feel_integrated, test_overhaul_p6b_live_combat, test_overhaul_p2_perf_and_viewmodel.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **0 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 - With the open suites of the same lane's older requests 1229_234057_weapons-steel (8bb0df89f) and 1229_235736_weapons-sparks (4512f289e): this commit holds both.
+- `test_impact_feel` does not exist on 9e9ed5384; `test_combat_impact_feel` is likely meant and is in the list.
 
 ## Red
 none
