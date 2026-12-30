@@ -17,10 +17,30 @@ extends SceneTree
 ##   EVENT   what the hall makes of a lord is shown (LordShow.event): once and held, or going on; before a stagger, not after
 ##           death, but for the way he ends; with the pillar in his hand he goes and strikes with it and wears it, live in a
 ##           bestiary (planted: the same body with nothing told shows none of it)
+##   NAMED   every body a boss is given by name is there, so that no join loses one unseen (planted: a name nobody has)
 ## Run: godot --headless --path game --script res://creatures/tests/test_lord_bodies.gd
 
 var _passed := 0
 var _failed := 0
+
+
+## Which lords' own bodies (`body` in data/dungeons/db/bosses.json) are not all there: the figure's file, its bake, or its row among
+## the species, without which the game gives him a borrowed one. NOT_MADE: named there already, not made yet.
+const NOT_MADE := ["boss_smuggler_queen", "boss_gaoler", "boss_sapper_captain"]
+
+static func gone(bosses: Array, species: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	for b: Dictionary in bosses:
+		var id := String(b.get("body", ""))
+		if id == "" or id in NOT_MADE:
+			continue
+		if not FileAccess.file_exists(DataRoot.path("creatures/%s.json" % id)):
+			out.append(id + ": no figure")
+		elif not ResourceLoader.exists("res://creatures/baked/%s.res" % id):
+			out.append(id + ": no bake")
+		elif not species.has(id):
+			out.append(id + ": no row among the species")
+	return out
 
 
 func _initialize() -> void:
@@ -37,6 +57,12 @@ func _ok(gate: String, label: String, cond: bool, detail := "") -> void:
 
 
 func _run() -> void:
+	var bosses: Array = DbBossBook.data().get("bosses", [])
+	var named := bosses.filter(func(b: Dictionary) -> bool: return String(b.get("body", "")) != "" and not String(b.body) in NOT_MADE).size()
+	var gone_now := gone(bosses, DbBossBook.species_ids())
+	var fault := gone(bosses + [{"body": "boss_nobody"}], DbBossBook.species_ids())
+	_ok("NAMED", "every lord has the body he is given", named >= 22 and gone_now.is_empty(), "%d named; gone: %s" % [named, gone_now])
+	_ok("NAMED", "planted: a body that is not there is named", fault.has("boss_nobody: no figure"), str(fault))
 	var lords: Array[String] = []
 	for id: String in CreatureSpec.species_ids():
 		if LordShow.is_lord(CreatureLibrary.spec_of(id)):
