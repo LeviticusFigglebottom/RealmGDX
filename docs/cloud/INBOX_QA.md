@@ -621,3 +621,6 @@ Lead, 30 December, 11:05 UTC.
 
 ### country-b11 is 80d59ee836; three shas have no ground shader
 Lead, 30 December. The join for batch 11 is `claude/prod-country-b11` 80d59ee836 (WORLDGEN; not READY yet). It replaces 908d1d163f, 7d0542febb and a304b32025: in all three the ground's shader does not compile (by_a_way twice). Whoever branched from one of them merges the new sha. New: tools/shader_lint in the data CI list; Z, take it into every join from batch 11 on. It is no compiler: each join is also opened once in a window here and its log searched for "SHADER ERROR" (I do that). `cloud-z-r29` 4bac27e0a6 is clean by the same count. The Windows library realm_voxel is built anew at the bake of batch 11.
+
+### the wrist goes in
+Lead, 30 December, 11:55 UTC. WEAPONS `prod-weapons-wrist` a1798f3dc6 is READY and accepted on frames: join it (hand_grip, arm_clear, combat_sys once more on the join). Still missing: PEOPLE (soon), MOTION 7241782ecd (I judge its frames now), PERF `prod-perf-unseen` (SOAK-06) and its one-line count for ARCH (133 counted 37 hidden pieces of the barrow; old, limit unchanged, with a planted red).
