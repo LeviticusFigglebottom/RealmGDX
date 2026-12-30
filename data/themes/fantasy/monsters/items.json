@@ -769,7 +769,18 @@
   "giant_ring": {"name": "Giant's ring", "desc": "Bronze, and wide enough for your arm. Inside is scratched a mark, twice."},
   "king_tooth": {"name": "King's tooth in silver", "desc": "A great yellow molar in a silver claw. It lay under the rocking stone, where only a fool would put his arm."},
   "lamp_wick": {"name": "Wick that has burned at every shrine", "desc": "Braided cotton, black at both ends. It was lit at one lamp and has lit a whole road."},
-  "lead_stump": {"name": "Stump of writing lead", "desc": "Eighteen people have written their names with it. It is good for some two hundred more."}
+  "lead_stump": {"name": "Stump of writing lead", "desc": "Eighteen people have written their names with it. It is good for some two hundred more."},
+  "heart_slab": {"name": "Heart sawn out of a spruce", "desc": "Two names, forty rings wide. One of them married the miller."},
+  "paper_palace": {"name": "Empty wasps' nest", "desc": "Grey paper, in storeys, made by people who could not read. As big as a bell."},
+  "ringed_arrow": {"name": "Arrow head in a hundred rings", "desc": "Somebody shot at something, and hit a small tree. It took no notice, and grew."},
+  "bee_letter": {"name": "Letter with a wax thumb-print", "desc": "\"Dear Mother, I am NOT dead.\" The bees have sealed it a second time, to be on the safe side."},
+  "bog_key": {"name": "Key out of the bog", "desc": "Black oak, with three teeth. It fits a door that you have seen, and that is shut."},
+  "bog_rattle": {"name": "Rattle of cherry wood", "desc": "It has a pea in it, or something that has the size of a pea. It still sounds quite cheerful."},
+  "bronze_hook": {"name": "Hook of bronze", "desc": "It is older than iron. She had carried it in her jaw since then, and gave it back when she was asked nicely."},
+  "eel_bracelet": {"name": "Child's bracelet from an eel", "desc": "Bronze, thin, and quite smooth. It has been to the sea and back round somebody's neck."},
+  "gill_ring": {"name": "Ring that a salmon wore", "desc": "Gold. Inside it stands: Not yet."},
+  "silent_honey": {"name": "Jar from the silent hive", "desc": "Dark, and it does not run. They made it without a sound."},
+  "white_eye": {"name": "God's other eye", "desc": "White quartz, as big as a plum. If you lay it down, it lies so that it can see you."}
  },
  "instance_grammar": {
   "victim_belongings": [
