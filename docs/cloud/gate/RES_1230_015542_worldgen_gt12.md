@@ -1,8 +1,8 @@
-# Result 1230_015542_worldgen_gt12 (part, 3 to come, by GT12, 05:58 UTC)
+# Result 1230_015542_worldgen_gt12 (part, 3 to come, by GT12, 06:03 UTC)
 - branch: claude/prod-worldgen-number4 @ 580f8a80db; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
-- **15 pass, 17 not, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **15 pass, 18 not, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
-**GT12 holds: test_settlement_planner, test_settlement_doors, test_walk_smooth.on_base_62c9a3d8.** What is not named here or below is free.
+**GT12 holds: test_settlement_planner, test_settlement_doors.on_base_62c9a3d8, test_walk_smooth.on_base_62c9a3d8.** What is not named here or below is free.
 
 **Taken by GT12, 04:36 UTC, from the end of GT11's "still to come"** (claimed at 02:07, not begun): the suites named here. GT11 keeps the other nine: test_biome_looks, test_dress_countries, test_modkit_pack_e2e, test_n_angling_e2e, test_poi_setpieces, test_post_rail, test_site_puzzles_by_hand, test_we_settlement_sky, test_wide_journey. If GT11 has begun one of mine, both rows count.
 
@@ -29,6 +29,7 @@
 | test_roadside | 580f8a80 | **FAIL** rc=1 | 227 | 3.8 | 0 | 1 |
 | test_settlement_actors | 580f8a80 | pass | 173 | 3.2 | 0 | 2 |
 | test_settlement_animals | 580f8a80 | **FAIL** rc=1 | 142 | 3.2 | 0 | 2 |
+| test_settlement_doors | 580f8a80 | **killed (memory?)** rc=-9 | 321 | 9.9 | 0 | 1 |
 | test_settlement_looks | 580f8a80 | **FAIL** rc=1 | 307 | 3.2 | 0 | 1 |
 | test_settlement_looks.on_base_62c9a3d8 | 44d8c16e | pass | 92 | 3.2 | 0 | 2 |
 | test_settlement_people | 580f8a80 | pass | 157 | 3.2 | 0 | 2 |
@@ -83,6 +84,12 @@ ROADSIDE: 1 FAILED
 FAIL seed 1: the trade and buildings call for their animals (settlement_hamlet_1 inn: horse/mule; settlement_hamlet_2 inn: horse/mule; settlement_hamlet_3 inn: horse/mule; settlement_hamlet_3 grain: oxen; settlement_hamlet_4 inn: horse/mule; settlement_hamlet_5: sheep; settlement_hamlet_5 inn: horse/mule; settlement_hamlet_5 grain: oxen)
 FAIL seed 1: settlement_hamlet_4: after 8 s with a viewer circling, every animal is inside its pen (worst 0.00 m past the fence) and out of the walls
 FAILED (2)
+```
+
+**test_settlement_doors** @ 580f8a80 (rc=-9, 321 s)
+```
+FAIL seed 1: 197 of 199 doors face their street
+FAIL seed 1: 198 of 199 have a clear way at knee height from the step before the door to the street
 ```
 
 **test_settlement_looks** @ 580f8a80 (rc=1, 307 s)
