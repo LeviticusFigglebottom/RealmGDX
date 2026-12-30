@@ -1976,6 +1976,8 @@ func _wake_from_defeat() -> void:
 		defeat_plan = fall
 	elif not _in_dungeon:
 		defeat_plan = ValleyWater.rescue(self, defeat_plan)   # lane N: beaten by the water: pulled out, at a price
+	else:                                      # the valley's own barrow, where a beginner falls first: no weaker than out of any other place below
+		defeat_plan["hp"] = maxf(float(defeat_plan.get("hp", 0.4)), float((DelveSettings.doc().get("defeat", {}) as Dictionary).get("least_hp", 0.75)))
 	var plan := defeat_plan
 	_ValleyDefeat.pay(plan, session, local_slot)
 	var minutes := int(plan.get("hours", 0)) * 60

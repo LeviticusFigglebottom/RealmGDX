@@ -8,6 +8,10 @@ extends SceneTree
 ##   SH6 his people come out one after another
 ##   SH7 a blow of his and one of theirs never land within 0.6 s of each other; the one held back takes its own time again after that
 ##   SH8 his plain blow is shown 0.7 s at the least, in his dark too
+##   SH9 the words that end the fight are not on offer while he stands strong, nor to one who has not read his name; then they are
+##       (planted: a hall that does not say when offers them at once)
+##   SH10 between two blows he goes round the hero on his guard, no faster than a slow walk, and keeps his eyes on him (planted: one
+##       without the pace stands still)
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_lord_ship.gd
 
 const SLOT := 1
@@ -116,6 +120,7 @@ func _hall() -> void:
 	_ok(bl.engaged and steps == ["up", "call", "down", "to", ""], "SH1 he sits up, calls, comes down and out", str(steps))
 	_ok(float(struck_at[0]) > 4.0 and absf((rec.cell as Vector3).y - float(bl.event.get("_floor"))) <= 6.0 and (rec.cell as Vector3).distance_to(bed) > 24.0 and not rec.has("lies"),
 		"SH2 only out of his ship does he strike", "first wind-up after %.1f s, at %s" % [float(struck_at[0]), str(rec.cell)])
+	_circles(bl)
 	_mast(bl)
 	bl = _mount()
 	_put(bl, _far(bl, 230.0))
@@ -131,7 +136,21 @@ func _mast(bl: DbBossLive) -> void:
 	var ev := bl.event
 	_put(bl, _far(bl, 170.0))
 	_ok(String(ev.get("mast")) == "up", "SH3 the mast stands in his first phase")
+	var offered := func() -> bool: return bl.use_points().has("end:rest")
+	bl.points["end:rest"] = {kind = "end", ending = "rest", follow = true}
+	bl._save().learn_boss(0, String(bl.site_id), "record")
+	var early: bool = offered.call()
+	var why := String(bl.use("end:rest", 0).get("why", ""))
+	bl._save()._slot_site(0, String(bl.site_id)).erase("boss_known")
+	var said: Variant = ev.H.get("end_from")
+	ev.H.erase("end_from")
+	_ok(bool(offered.call()), "SH9 planted: a hall that does not say when offers the end at once")
+	ev.H["end_from"] = said
 	_last(bl)
+	var nameless: bool = offered.call()
+	_ok(not early and why == "needs_phase" and not nameless and not bl.finished, "SH9 no word of ending it while he is strong, nor to one who does not know his name", str([early, why, nameless]))
+	bl._save().learn_boss(0, String(bl.site_id), "record")
+	_ok(bool(offered.call()), "SH9 who knows his name can speak it when he is brought low")
 	_tick(bl, 2.5, func() -> bool:
 		hero.vitals.hp = hero.vitals.max_hp
 		return false)
@@ -166,6 +185,57 @@ func _mast(bl: DbBossLive) -> void:
 	DbBossLive.forget(vs)
 	var whole := _mount(false)
 	_ok(String(whole.event.get("mast")) == "up" and whole.event.arriving == "still" and whole.event.seen_before, "SH5 who comes back after a fall finds her whole, and him quicker on his feet")
+
+
+## Metres he goes round the hero in four seconds between blows, the most he makes in one, and how far his face strays from him.
+func _round(bl: DbBossLive) -> Array:
+	var rec := bl.boss_rec()
+	var out := [0.0, 0.0]
+	for _i in 4:
+		rec.cell = bl.best.paths.roomy(_far(bl, 150.0))
+		_put(bl, (rec.cell as Vector3) + Vector3(0.0, 0.0, 26.0))
+		for _k in 30:
+			hero.vitals.hp = hero.vitals.max_hp
+			rec.hold_t = 0.0
+			rec.reel_t = 0.0
+			rec.attack_t = -1.0
+			rec.hurt_t = -1.0
+			var was: Vector3 = rec.cell
+			bl.best._circle(rec, [{slot = 0, actor = hero, untouchable = false, gait = "walk"}])
+			out[0] += (rec.cell as Vector3).distance_to(was) * S
+			var to := bl.best.world_to_cell(hero.global_position) - (rec.cell as Vector3)
+			out[1] = maxf(out[1], absf(angle_difference(float(rec.yaw), atan2(to.x, to.z))))
+	return out
+
+
+func _circles(bl: DbBossLive) -> void:
+	var rec := bl.boss_rec()
+	var pace := float(rec.get("circles_mps", 0.0))
+	var secs := 120.0 / DungeonBestiary.AI_HZ
+	var way: Array = _round(bl)
+	_ok(pace > 0.0 and pace < 1.0 and float(way[0]) > pace * secs * 0.6 and float(way[0]) <= pace * secs * 1.05 and float(way[1]) < 0.2,
+		"SH10 he goes round the hero slowly, his eyes on him", "%.1f m in %.0f s, %.2f off" % [float(way[0]), secs, float(way[1])])
+	var round_him := _blows(bl, 40.0)
+	rec["circles_mps"] = 0.0
+	_ok(float(_round(bl)[0]) < 0.01, "SH10 planted: without the pace he stands")
+	var stood := _blows(bl, 40.0)
+	rec["circles_mps"] = pace
+	_ok(round_him >= 6 and absi(round_him - stood) <= 2, "SH10 and strikes as often as one who stands", "%d and %d wind-ups in 40 s" % [round_him, stood])
+
+
+## How often he winds up in `secs` at a hero who stands there.
+func _blows(bl: DbBossLive, secs: float) -> int:
+	var rec := bl.boss_rec()
+	rec.cell = bl.best.paths.roomy(_far(bl, 150.0))
+	_put(bl, (rec.cell as Vector3) + Vector3(0.0, 0.0, 26.0))
+	var n := [0, false]
+	_tick(bl, secs, func() -> bool:
+		hero.vitals.hp = hero.vitals.max_hp
+		var up := float(rec.hold_t) > 0.0
+		n[0] += int(up and not bool(n[1]))
+		n[1] = up
+		return false)
+	return n[0]
 
 
 func rec_away(bl: DbBossLive) -> void:
