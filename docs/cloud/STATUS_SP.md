@@ -1,6 +1,20 @@
 # STATUS SP: the spec ledger and its gauges
 
-**2026-12-30 03:35 UTC: new session started.** I carry out the lead's order of 30 December: every row graded anew on `claude/cloud-z-r29` 2d2800f270, first those that were missing or out of reach, then the rest; then the owner's later words as rows, the twelve widest gaps, the gauges. My branch: `claude/cloud-sp-r29`. **Everything under "Now" below is of 23 December and on 818bd4e47, until this line says otherwise.**
+**2026-12-30: new session, the lead's order of 30 December. Branch `claude/cloud-sp-r29`, measured on `claude/cloud-z-r29` 2d2800f270.** Everything under "Now" further down is of 23 December and on 818bd4e47.
+
+## The first pass: what was missing or out of reach (154 rows), and the owner's later words (25 rows)
+| | 23 December | now |
+| --- | --- | --- |
+| Out of reach | 85 | 17 |
+| Missing | 69 | 19, of them 7 of the owner's later words |
+| Met, all rows | 44 | 85, **27 of them only by a suite that presses keys** |
+
+- Of the 154, 37 are met now and most others are partly there. The open country, on by default (country number 2, the near one, 2 km), did most of it.
+- **To correct in the order: towns do not have quarters on this commit.** `claude/prod-worldgen-number4` is not in it; new journeys still get number 2. The same holds for the squares, the cliffs (slopes, waters), the composed dungeons and the foes' new senses. They stand as missing or partly there until they join (O01, O03 to O05, O07, O09, O10).
+- **"Met" by a suite is weaker than a play.** I let it count, as ordered, only if the suite presses keys itself or through its helpers and the gate has a green result; the ledger's check tests both and has planted faults for it. The number stands in brackets everywhere.
+- **My own gauges had QA's fault of 03:00:** fun, breadth, depth and the frame gauge began in the old room of the Flagon, through the shared launcher. Mended (`game/tests/gauges/as_player.gd`): they stop now when a journey is not a new player's. No number of 30 December came out of the old room.
+
+**Running:** the other 484 rows, five graders. **Next:** the twelve widest gaps, `SPEC_REPORT.md`, then breadth, fun and depth on this commit.
 
 ## Now
 **READY for Z: `claude/cloud-sp-gauges` `fdccb01ae749c8b11d3d6a1d18ede2257bb09500`,** on `claude/one` 818bd4e47. It adds the ledger's data and five gauges with their results; only files under `game/tests/gauges/`, `tools/gauges/`, `tools/spec_ledger/` and rows in `tools/ci/`. No game file, no `chronicle/`, no golden, no knob, no DLL. Gates on it: `data_tools_ci` 103/103, `test_gauge_depth` green, op_lint, signal_fit, public_lint clean. **Not run on it:** the core profile, `chronicle_ci`, `overhaul_checks_ci`; the long self-tests of breadth, fun and depth ran on earlier commits.
