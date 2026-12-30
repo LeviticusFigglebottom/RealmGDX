@@ -1,13 +1,13 @@
-# Result 1230_idle_z-r29-full_gt13 (part, 26 to come, 05:33 UTC, by GT13)
+# Result 1230_idle_z-r29-full_gt13 (part, 25 to come, 05:35 UTC, by GT13)
 - branch: claude/cloud-z-r29 @ 11fb704d5b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, run directly with the suite's own --fixed-fps, up to 3 other jobs beside
 - **Taken by GT13, 05:18 UTC: test_db_barrow_e2e, test_rooms_kinds_4, test_yard_animals, test_ws8b_valley_barrow, test_ws8_vault_hud, test_ws8_valley_dungeon_combat, test_worn_tools, test_world_codex_integrated, test_worker_readback, test_wildlife_ecology_integrated, test_wilderness_expeditions_integrated, test_wild_monsters, test_wild_keep_out, test_wide_places, test_wide_journey, test_wide_far, test_wide_country, test_wheelwright_integrated, test_weather_climate_integrated, test_weather_carry, test_weapon_fit, test_we_sight_journey, test_we_house_e2e, test_we_horse_keys, test_way_floor, test_way_back, test_wave9_wilderness_sites, test_wave9_realm_travel, test_wave9_hamlet_events, test_wave8_valley_encounters, test_wave8_inn_activities, test_wave8_hud_perf_l10n, test_yard_animals on 86ae59887d, test_rooms_kinds_4 on 86ae59887d, test_rooms_kinds_4 again, test_yard_animals again, test_zz_probe13_yard, test_zz_probe13_yard on 86ae59887d, test_yard_animals run 3, test_yard_animals run 4, test_yard_animals run 2 on 86ae59887d, test_zz_probe13_yard 2nd, test_ws8b_valley_barrow on 86ae59887d.** What is not named here is free.
-- **9 pass, 9 not, 26 to come**; SCRIPT ERROR lines: 0; runs with leaks or orphans at exit: 7
+- **10 pass, 9 not, 25 to come**; SCRIPT ERROR lines: 0; runs with leaks or orphans at exit: 7
 
 **Nobody asked for this; any request goes before it.** With the queue empty GT13 runs on the newest claude/cloud-z-r29 first two reds of its core rows (cured or not?), then what the profile `full` has beyond `core`, by the alphabet **from the END**; GT14 goes from the front (RES_1230_idle_z-r29-full_gt14, on 75c42e4cc). The portion named here is mine, the rest is free. A red runs on 86ae59887d, and once more here if that is green.
 - **test_rooms_kinds_4: NOT cured on 11fb704d5b**, the same three polder_hall lines as on 6cde800646.
 - **test_db_barrow_e2e BE2 and BE4: NOT cured on 11fb704d5b** (BE1 is old). Both green on 86ae59887d (RES_1229_222413_lead-core_gt13); GT14 finds test_db_barrow_traps_e2e TE2 still red beside it.
 
-Still to come: test_worn_tools, test_world_codex_integrated, test_worker_readback, test_wildlife_ecology_integrated, test_wilderness_expeditions_integrated, test_wild_keep_out, test_wide_places, test_wide_journey, test_wide_far, test_wide_country, test_wheelwright_integrated, test_weather_climate_integrated, test_weather_carry, test_we_sight_journey, test_we_house_e2e, test_we_horse_keys, test_way_floor, test_way_back, test_wave9_wilderness_sites, test_wave9_realm_travel, test_wave9_hamlet_events, test_wave8_valley_encounters, test_wave8_inn_activities, test_wave8_hud_perf_l10n, test_zz_probe13_yard 2nd, test_ws8b_valley_barrow on 86ae59887d
+Still to come: test_worn_tools, test_world_codex_integrated, test_worker_readback, test_wildlife_ecology_integrated, test_wilderness_expeditions_integrated, test_wild_keep_out, test_wide_places, test_wide_journey, test_wide_far, test_wide_country, test_wheelwright_integrated, test_weather_climate_integrated, test_weather_carry, test_we_sight_journey, test_we_house_e2e, test_we_horse_keys, test_way_floor, test_way_back, test_wave9_wilderness_sites, test_wave9_realm_travel, test_wave9_hamlet_events, test_wave8_valley_encounters, test_wave8_inn_activities, test_wave8_hud_perf_l10n, test_ws8b_valley_barrow on 86ae59887d
 
 | suite | commit | verdict | seconds | peak GB | jobs beside | SCRIPT ERROR |
 |---|---|---|---|---|---|---|
@@ -29,6 +29,7 @@ Still to come: test_worn_tools, test_world_codex_integrated, test_worker_readbac
 | test_yard_animals run 2 on 86ae59887d | 86ae59887d | PASS | 82 | 4.2 | 1 | 0 |
 | test_yard_animals run 3 | 11fb704d5b | PASS | 128 | 4.3 | 1 | 0 |
 | test_yard_animals run 4 | 11fb704d5b | PASS | 125 | 4.3 | 1 | 0 |
+| test_zz_probe13_yard 2nd | 11fb704d5b | PASS | 122 | 4.3 | 0 | 0 |
 
 ### test_yard_animals
 ```
@@ -131,5 +132,27 @@ PROBE dog (11.54067, 19.38258) y 3.04437342427578 home (14.0, 22.0) r 7.0 goal (
 
 ### test_yard_animals run 4
 ```
+  [PASS] GREET :: a dog runs up to somebody who comes quietly, wags, and stops short of him - nearest 1.25 m
+```
+
+### test_zz_probe13_yard 2nd
+```
+PROBE dog (11.33224, 24.69371) y 2.99037300782897 home (14.0, 22.0) r 7.0 goal (16.07224, 24.69371) mode 3 clip trot rest 50.0 guest (16.07224, 24.69371) clear true greet 1
+PROBE dog (12.89225, 24.69371) y 2.9756078668866 home (14.0, 22.0) r 7.0 goal (16.07224, 24.69371) mode 3 clip trot rest 49.4 guest (16.07224, 24.69371) clear true greet 1
+PROBE dog (14.45225, 24.69371) y 2.95487979922424 home (14.0, 22.0) r 7.0 goal (16.07224, 24.69371) mode 3 clip trot rest 48.8 guest (16.07224, 24.69371) clear true greet 1
+PROBE dog (14.82224, 24.69371) y 2.94801781079287 home (14.0, 22.0) r 7.0 goal (16.07224, 24.69371) mode 3 clip sit rest 48.2 guest (16.07224, 24.69371) clear true greet 1
+PROBE dog (14.82224, 24.69371) y 2.94801781079287 home (14.0, 22.0) r 7.0 goal (16.07224, 24.69371) mode 3 clip sit rest 47.6 guest (16.07224, 24.69371) clear true greet 1
+PROBE dog (14.82224, 24.69371) y 2.94801781079287 home (14.0, 22.0) r 7.0 goal (16.07224, 24.69371) mode 3 clip wag rest 47.0 guest (16.07224, 24.69371) clear true greet 1
+PROBE dog (14.82224, 24.69371) y 2.94801781079287 home (14.0, 22.0) r 7.0 goal (16.07224, 24.69371) mode 3 clip wag rest 46.3999999999999 guest (16.07224, 24.69371) clear true greet 1
+PROBE dog (14.82224, 24.69371) y 2.94801781079287 home (14.0, 22.0) r 7.0 goal (16.07224, 24.69371) mode 3 clip wag rest 45.7999999999999 guest (16.07224, 24.69371) clear true greet 1
+PROBE dog (14.82224, 24.69371) y 2.94801781079287 home (14.0, 22.0) r 7.0 goal (16.07224, 24.69371) mode 3 clip wag rest 45.1999999999999 guest (16.07224, 24.69371) clear true greet 1
+PROBE dog (14.82224, 24.69371) y 2.94801781079287 home (14.0, 22.0) r 7.0 goal (16.07224, 24.69371) mode 3 clip wag rest 44.5999999999999 guest (16.07224, 24.69371) clear true greet 1
+PROBE dog (14.82224, 24.69371) y 2.94801781079287 home (14.0, 22.0) r 7.0 goal (16.07224, 24.69371) mode 3 clip wag rest 43.9999999999999 guest (16.07224, 24.69371) clear true greet 1
+PROBE dog (14.82224, 24.69371) y 2.94801781079287 home (14.0, 22.0) r 7.0 goal (16.07224, 24.69371) mode 3 clip sit rest 43.3999999999999 guest (16.07224, 24.69371) clear true greet 1
+PROBE dog (14.82224, 24.69371) y 2.94801781079287 home (14.0, 22.0) r 7.0 goal (16.07224, 24.69371) mode 3 clip sit rest 42.7999999999999 guest (16.07224, 24.69371) clear true greet 1
+PROBE dog (14.82224, 24.69371) y 2.94801781079287 home (14.0, 22.0) r 7.0 goal (16.07224, 24.69371) mode 3 clip sit rest 42.1999999999999 guest (16.07224, 24.69371) clear true greet 1
+PROBE dog (14.82224, 24.69371) y 2.94801781079287 home (14.0, 22.0) r 7.0 goal (16.07224, 24.69371) mode 3 clip sit rest 41.5999999999999 guest (16.07224, 24.69371) clear true greet 1
+PROBE dog (14.82224, 24.69371) y 2.94801781079287 home (14.0, 22.0) r 7.0 goal (16.07224, 24.69371) mode 3 clip sit rest 40.9999999999999 guest (16.07224, 24.69371) clear true greet 1
+PROBE dog (14.82224, 24.69371) y 2.94801781079287 home (14.0, 22.0) r 7.0 goal (16.07224, 24.69371) mode 3 clip sit rest 40.3999999999999 guest (16.07224, 24.69371) clear true greet 1
   [PASS] GREET :: a dog runs up to somebody who comes quietly, wags, and stops short of him - nearest 1.25 m
 ```
