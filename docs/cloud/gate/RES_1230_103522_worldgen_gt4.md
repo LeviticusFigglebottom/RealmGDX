@@ -1,4 +1,4 @@
-# Result 1230_103522_worldgen_gt4 (part, 11:07 UTC, 5 to come)
+# Result 1230_103522_worldgen_gt4 (part, 11:08 UTC, 7 to come)
 - branch: claude/prod-country-b11; run on 7d0542fe, 908d1d16; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 11 pass, 2 not green; SCRIPT ERROR 1
 
@@ -13,6 +13,9 @@
 - The suite is not on A; seeds 9 and 11 are to run there with the suite copied in, to see whether these five are older.
 
 **Point 1: test_every_script_loads is green.** Point 5 is GT11b's.
+
+**Point 4:** test_falls_rim, test_region_plan, test_region_callers are green now.
+- **test_village_ground is red, by the test itself:** the new planted row gives a place `pos` as Vector2 (`r2["pos"] = q`), PlaceSigns.way_of wants a Vector3: SCRIPT ERROR, and the planted fault is therefore not seen. Trying `r2["pos"] = Vector3(q.x, (r["pos"] as Vector3).y, q.y)` in a copy.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -42,4 +45,4 @@ SCRIPT ERROR: Invalid type in function 'way_of' in base 'GDScript'. Cannot conve
 FAIL planted: a way laid as if nothing were tilled is seen: []
 ```
 
-To come: test_rock_bars, test_village_ground seed 1, test_village_ground seed 2, test_village_ground seed 3, test_journey_countries on A SEEDS=9_11
+To come: test_rock_bars, test_village_ground seed 1, test_village_ground seed 2, test_village_ground seed 3, test_journey_countries on A SEEDS=9_11, test_village_ground one line mended, test_village_ground one line mended seed 2
