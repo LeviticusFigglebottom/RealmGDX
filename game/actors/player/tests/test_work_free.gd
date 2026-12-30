@@ -3,8 +3,10 @@ extends SceneTree
 ##   WF1 a player in a notch whose lip is no higher than a jump: from where he came to rest he tries eight ways, each with and without
 ##       jumping. He is free if within three seconds two neighbouring ways, one of them the open side, bring him to ground he stands on
 ##       and can walk on from; one way out of eight is held. A townsman tries nothing: on the one way he goes he gets out within four
-##       seconds, or this frees him. Planted: the two shapes measured at the falls (ground of 58 and of 61 degrees against upright rock,
-##       90 and 94), without it: held
+##       seconds, or this frees him. The 66 degree notches are invented. The two shapes measured at the falls (ground of 58 and of 61
+##       degrees against upright rock, 90 and 94) stand beside them as rows, not as the plant: as two plain faces they hold nobody, with
+##       it or without. What it frees and nothing else does is shown on the real rock, planted there: test_falls_footing.gd, FF1.
+##       A townsman who runs up the steep face (RigActor._step_up; MOTION's to cure) is not out by that: CLIMBED.
 ##       What the row asked before (until 30 December, midday): that a player gets out on EACH of three fixed ways, jumping. Two of them led
 ##       into the high wall and into the closed end: he had a floor there to jump from, was held by nothing and had only to turn round,
 ##       and WF4 forbids that it comes over one who walks into a wall. So it was a wrong question, not one too hard: what was asked of one
@@ -22,6 +24,7 @@ var _wait := 0.0                     # another wait for all of them (0: their ow
 var _again := 0.0
 const Lib := preload("res://tests/saves/home_land_lib.gd")
 const JUMP := 0.62                   # m a jump gains (RigActor.JUMP_V)
+const CLIMBED := 1.0                 # m over where he was let down (1.2 m over the notch's bottom): no lip here and no jump brings him there
 const S := RigActor.S                # metres to a voxel
 
 var _fails := 0
@@ -247,13 +250,17 @@ func _notches() -> void:
 		var who := "a player" if player else "a townsman"
 		var out: PackedFloat32Array = got[0]
 		var was: PackedFloat32Array = bare[0]
-		var low := range(9).filter(func(i: int) -> bool: return out[i] > 0.9).size()
+		var up: PackedFloat32Array = got[1]
+		var ran := range(9).filter(func(i: int) -> bool: return up[i] > CLIMBED)
+		var low := range(9).filter(func(i: int) -> bool: return out[i] > 0.9 and up[i] <= CLIMBED).size()
 		if not player:
-			_ok(low == 9, "WF1 %s gets out of %d of 9 notches on his own way %s" % [who, low, out.slice(0, 9)])
+			_ok(low == 9, "WF1 %s gets out of %d of 9 notches on his own way %s; up the steep face he ran, which is no way out, at %s" % [who, low, out.slice(0, 9), ran])
 		for i in 9:
-			if not player and out[i] <= 0.9:
+			if not player and (out[i] <= 0.9 or up[i] > CLIMBED):
 				print("FAIL-LIST ", who, " notch ", i / 3, " way ", i % 3, ": ", (got[2] as Array)[i])
 		var more := range(9, 12).filter(func(i: int) -> bool: return out[i] > maxf(was[i], 0.9) or (got[1] as PackedFloat32Array)[i] > maxf((bare[1] as PackedFloat32Array)[i], 0.0) + 0.7)
+		var climbs := range(9, 12).filter(func(i: int) -> bool: return up[i] > CLIMBED)
+		_ok(climbs.is_empty(), "WF2 %s runs up the faces of the cleft on ways %s (with it off: highest %s)" % [who, climbs, (bare[1] as PackedFloat32Array).slice(9)])
 		_ok(more.is_empty(), "WF2 %s gets out of a cleft whose lip is 7 m up no better by it: aside %s, highest %s; without it %s, %s" % [who, out.slice(9), (got[1] as PackedFloat32Array).slice(9), was.slice(9), (bare[1] as PackedFloat32Array).slice(9)])
 	for k in 3:
 		var tried: Array = await _tries(Vector3(float(k) * 14.0, 41.2, 0.0), true)
@@ -266,9 +273,7 @@ func _notches() -> void:
 		_box(Vector3(-4.0, 40.1, 0.0) - Vector3(0.6 / tan(deg_to_rad(shape[0])), 0, 0), Vector3(8.0, 1.0, 4.0))
 		await physics_frame
 		var free: Array = await _tries(Vector3(-0.1, 41.2, 0.0), true)
-		var held: Array = await _tries(Vector3(-0.1, 41.2, 0.0), false)
 		_ok(free[0], "WF1 a player between ground of %d degrees and rock of %d: ways that bring him out %s, he rested at %s" % [shape[0], shape[1], free[1], free[2]])
-		_ok(not held[0], "WF1 planted: without it he is held there, ways out %s" % [held[1]])
 		for c: Node in _host.get_children():
 			c.free()
 	# WF4
