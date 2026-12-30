@@ -1453,6 +1453,15 @@ static func plan_all(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 			its.append_array(mended)
 			last["pads"] = its
 			design.site_pads.append_array(mended)
+	if design.country_rev >= RegionSwitch.QUARTERED:      # a wide country has more places than trades: what troubles the millers is told in one of them, a village before its hamlets
+		var told := {}
+		for parish: bool in [false, true]:
+			for rec: Dictionary in recs:
+				if rec.has("of") != parish:
+					continue
+				if told.has(rec["trade"]):
+					rec["matter_told"] = true
+				told[rec["trade"]] = true
 	return recs
 
 
