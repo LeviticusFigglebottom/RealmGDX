@@ -8,7 +8,7 @@ extends SceneTree
 ##   GV4  the court's page: the same name, who governs, in whose name, which capital; what only a ruler can give is refused, and the capital is named
 ##   GV5  the keepers speak of the governor and of the ruler far away; after F5 and F9 it is all the same
 ##   planted: "crowned", a governor who passes for the ruler, fails the names of GV1 and GV4
-##   godot --headless --path game --script res://tests/townlife/test_town_governor.gd [-- preset=old_empire] [seed=3]
+##   godot --headless --path game --script res://tests/townlife/test_town_governor.gd [-- preset=old_empire] [seed=11]
 
 const ChartSource := preload("res://ui/map/chart_source.gd")
 const LC := preload("res://tests/life/life_country.gd")
@@ -24,7 +24,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var seed_v := 3
+	var seed_v := 11
 	var knobs := {"preset": "old_empire"}
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("seed="):

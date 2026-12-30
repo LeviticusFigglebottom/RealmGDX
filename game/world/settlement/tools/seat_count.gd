@@ -1,8 +1,9 @@
 extends SceneTree
 ## Tool (not a test): how often a walked place of a New Journey is its realm's own capital, and how large it is there (docs/cloud/ct/SEATS.md).
-##   godot --headless --path game --script res://world/settlement/tools/seat_count.gd -- [presets=a,b] [seeds=1,2]
+##   godot --headless --path game --script res://world/settlement/tools/seat_count.gd -- [presets=a,b] [seeds=1,2] [rev=5]
 
 const WW := preload("res://tests/war/war_worlds.gd")
+const RegionPlanInputs := preload("res://world/region/region_plan_inputs.gd")
 const Knobs := preload("res://core/journey_knobs.gd")
 const TIERS := ["hamlet", "village", "town", "city", "metropolis"]
 
@@ -24,7 +25,8 @@ func _run() -> void:
 			var ch := WW.grow(preset, int(sd), "")
 			var home := int(Knobs.first_town(ch).get("id", 0))
 			WW.open(ch, home)
-			var plan := RegionDesign.make_plan(int(sd), ch.call(&"get_settlements"), home, {}, "?", RegionSwitch.NEW_JOURNEYS)
+			var rev := int(a.get("rev", RegionSwitch.NEW_JOURNEYS))
+			var plan := RegionDesign.make_plan(int(sd), RegionPlanInputs.with_rulers(ch.call(&"get_settlements"), ch, home, rev), home, {}, "?", rev)
 			var caps := {}
 			for r: Dictionary in ch.call(&"get_realms"):
 				if bool(r.get("alive", false)):
@@ -34,6 +36,8 @@ func _run() -> void:
 				tier[int(t["id"])] = int(t["tier"])
 			var here := 0
 			for h: Dictionary in plan.get("hamlets", []):
+				if h.has("ruled_by"):                    # number 5 on: a capital in reach, or a governor
+					print("  RULED %s %s: %s, tier %d, by a %s" % [preset, sd, h.get("name", "?"), int(h.get("tier", 0)), h["ruled_by"]])
 				var sid := int(h.get("settlement_id", 0))
 				if sid == home or not caps.has(sid):
 					continue
