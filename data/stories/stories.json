@@ -39,7 +39,7 @@
       "where": "at the land agent's table",
       "says": "{who}: \"There's a staked bit of ground, with a table on it and a man behind the table. {price}, and then you've somewhere to put a house. Or a shop. He sits there all day. Nobody has told him that nobody comes.\""
     },
-    "horse": {
+    "mount": {
       "title": "A horse",
       "where": "at the stable",
       "says": "{who}: \"You walk a great deal. One notices the boots. There's a horse at the stable, for {price}, that likes nearly everybody.\""
@@ -71,8 +71,8 @@
     "besieged": "{place} is shut in. Nobody goes in there, and nobody comes out.",
     "their_hunger": "They're hungry in {place}. The carts have begun to go round by another road.",
     "pact": "{realm} is bound to us. It says so on a paper, and somebody has found the paper.",
-    "bread_short": "There's bread in {home} for less than a month.",
-    "bread_long": "The granaries of {home} are so full that the doors won't shut.",
+    "food_short": "There's bread in {home} for less than a month.",
+    "food_long": "The granaries of {home} are so full that the doors won't shut.",
     "grown": "There are more of us in {home} than when you came. One notices it at the well.",
     "shrunk": "There are fewer of us in {home} than when you came. Nobody says so. They only sit closer.",
     "war_ours": "War has been declared between {realm} and {other_realm}, and we're in it.",
@@ -85,7 +85,7 @@
     "death": "There's been a burial at {place}.",
     "raid": "Something came down on {place} in the night.",
     "threat": "There's something out by {place}, and it comes a little nearer every week.",
-    "cart_lost": "The carts of {place} have been robbed.",
+    "load_lost": "The carts of {place} have been robbed.",
     "feud": "Two houses in {home} have stopped talking to each other, and begun to do things.",
     "dear": "Something at the market in {home} costs a good deal more than it did last week.",
     "wedding": "There's been a wedding at {place}."

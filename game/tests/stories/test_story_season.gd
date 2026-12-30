@@ -14,7 +14,7 @@ extends SceneTree
 ##   godot --headless --path game --script res://tests/stories/test_story_season.gd   (exit = failures)
 
 const FAMILY_CAUSES := {"court": ["old_ruler", "heirless", "new_ruler", "claimant", "heir_waits"], "neighbour": ["battle", "siege", "raid", "their_war", "pact", "their_hunger"],
-	"town": ["feud", "bread_short", "bread_long", "grown", "shrunk"], "own": ["own_lost", "own_helped"]}
+	"town": ["feud", "food_short", "food_long", "grown", "shrunk"], "own": ["own_lost", "own_helped"]}
 
 var checks := 0
 var fails := 0
@@ -90,7 +90,7 @@ func _run() -> void:
 
 	# ---- SS01
 	var raid := func(id: int, place: int, day: int) -> Dictionary: return {"id": id, "day": day, "kind": "MonsterRaid", "place": place, "realms": [other], "people": []}
-	var two := StoryCauses.best(_at(snap, d0, [raid.call(1, far, d0 - 1), raid.call(2, near, d0 - 3)]), ["heirless", "old_ruler", "bread_short", "raid"])
+	var two := StoryCauses.best(_at(snap, d0, [raid.call(1, far, d0 - 1), raid.call(2, near, d0 - 3)]), ["heirless", "old_ruler", "food_short", "raid"])
 	var old := StoryCauses.find(_at(snap, d0, [raid.call(3, near, d0 - 11)]), "raid")
 	var nameless := StoryCauses.find(_at(snap, d0, [{"id": 4, "day": d0, "kind": "WarDeclared", "place": near, "realms": [other], "people": []}]), "war_theirs")
 	var state := StoryCauses.best(_at(snap, d0), ["heirless", "old_ruler", "new_ruler", "claimant", "heir_waits"])
@@ -113,7 +113,7 @@ func _run() -> void:
 				began[lid] = [k, String(wait.run_of(0, lid).get("cause", "")), String(wait.run_of(0, lid).get("cause_text", ""))]
 	var great: Array = began.keys().filter(func(l: String) -> bool: return l in ["past", "crown", "below", "guilds", "war", "faith", "wild"])
 	var early := great.filter(func(l: String) -> bool: return int(began[l][0]) <= 10)
-	_gate("SS02a", great.size() == 7 and int(began["wild"][0]) >= 12 and int(began["war"][0]) >= 24 and int(began["faith"][0]) >= 24 and String(began["wild"][1]) in ["raid", "grown", "bread_short"],
+	_gate("SS02a", great.size() == 7 and int(began["wild"][0]) >= 12 and int(began["war"][0]) >= 24 and int(began["faith"][0]) >= 24 and String(began["wild"][1]) in ["raid", "grown", "food_short"],
 		"two of them wait for the world, and none is lost", began)
 	_gate("SS03", early.size() >= 4, "whoever plays ten days meets four of the seven", early)
 	var war_land := _at(snap, d0)

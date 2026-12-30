@@ -39,7 +39,7 @@
       "where": "at the staked ground",
       "says": "{who}: \"There's a staked bit of ground, and somebody sitting by it. {price}, and then you've somewhere to put a hut. They sit there all day. Nobody has told them that nobody comes.\""
     },
-    "horse": {
+    "mount": {
       "title": "Something to ride",
       "where": "at the pens",
       "says": "{who}: \"You walk a great deal. One notices the feet. There's a beast at the pens, for {price}, that likes nearly everybody.\""
@@ -71,8 +71,8 @@
     "besieged": "{place} is shut in. Nobody goes in there, and nobody comes out.",
     "their_hunger": "They're hungry in {place}. The sleds have begun to go round by another trail.",
     "pact": "{realm} is bound to us. There's a knot for it, and somebody has found the string.",
-    "bread_short": "There's food in {home} for less than a moon.",
-    "bread_long": "The drying racks of {home} are so full that they've begun to lean.",
+    "food_short": "There's food in {home} for less than a moon.",
+    "food_long": "The drying racks of {home} are so full that they've begun to lean.",
     "grown": "There are more of us in {home} than when you came. One notices it at the spring.",
     "shrunk": "There are fewer of us in {home} than when you came. Nobody says so. They only sit closer.",
     "war_ours": "The spears have been thrown between {realm} and {other_realm}, and we're in it.",
@@ -85,7 +85,7 @@
     "death": "There's been a burial at {place}.",
     "raid": "Something came down on {place} in the night.",
     "threat": "There's something out by {place}, and it comes a little nearer every moon.",
-    "cart_lost": "The sleds of {place} have been robbed.",
+    "load_lost": "The sleds of {place} have been robbed.",
     "feud": "Two huts in {home} have stopped talking to each other, and begun to do things.",
     "dear": "Somebody in {home} asks a good deal more for a good edge than they did before the last sleep.",
     "wedding": "There's been a joining at {place}."

@@ -31,12 +31,12 @@ const EVENTS := {
 	"death": {"kinds": ["Death"], "near": "any"},
 	"raid": {"kinds": ["MonsterRaid"], "near": "any"},
 	"threat": {"kinds": ["ThreatEscalated"], "near": "any"},
-	"cart_lost": {"kinds": ["CaravanLost"], "near": "any"},
+	"load_lost": {"kinds": ["CaravanLost"], "near": "any"},
 	"feud": {"kinds": ["FeudEscalated"], "near": "town"},
 	"dear": {"kinds": ["PriceShock"], "near": "town"},
 	"wedding": {"kinds": ["Married", "MarriagePact"], "near": "any"},
 }
-const STATES: Array[String] = ["our_war", "heirless", "old_ruler", "heir_waits", "claimant", "new_ruler", "their_war", "besieged", "their_hunger", "pact", "bread_short", "bread_long",
+const STATES: Array[String] = ["our_war", "heirless", "old_ruler", "heir_waits", "claimant", "new_ruler", "their_war", "besieged", "their_hunger", "pact", "food_short", "food_long",
 	"grown", "shrunk", "own_lost", "own_helped"]
 
 
@@ -218,10 +218,10 @@ static func _state(snap: Dictionary, id: String, own: Array) -> Dictionary:
 					holds = true
 					c.merge({"realm": int(p), "who": int(StoryCast.realm_row(snap, int(p)).get("leader", 0)), "place": int(StoryCast.realm_row(snap, int(p)).get("capital", 0))}, true)
 			c["dist"] = _dist(snap, int(c["place"]))
-		"bread_short":
+		"food_short":
 			holds = town.has("food_days") and float(town["food_days"]) < SHORT_DAYS
 			c["place"] = home
-		"bread_long":
+		"food_long":
 			holds = float(town.get("food_days", 0.0)) > LONG_DAYS
 			c["place"] = home
 		"grown", "shrunk":
