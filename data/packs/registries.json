@@ -4521,6 +4521,11 @@
    "collections": []
   },
   {
+   "id": "themes.people.ambitions",
+   "match": "themes/*/people/ambitions.json",
+   "collections": []
+  },
+  {
    "id": "themes.words.town",
    "match": "themes/*/words/town.json",
    "collections": []

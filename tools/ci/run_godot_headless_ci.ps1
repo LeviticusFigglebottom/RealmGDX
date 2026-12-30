@@ -1126,6 +1126,9 @@ $godotSuites = @(
     @{ Name = "test_pleas_play"; Script = "res://tests/pleas/test_pleas_play.gd" },
     @{ Name = "test_pleas_play_2"; Script = "res://tests/pleas/test_pleas_play_2.gd" },
     @{ Name = "test_pleas_left"; Script = "res://tests/pleas/test_pleas_left.gd" },
+    @{ Name = "test_wishes_live"; Script = "res://tests/pleas/test_wishes_live.gd" },
+    @{ Name = "test_wishes_play"; Script = "res://tests/pleas/test_wishes_play.gd" },
+    @{ Name = "test_wish_marks"; Script = "res://tests/pleas/test_wish_marks.gd" },
     # The same, and the town's own work: ten seeds, two presets, no notice without an end, no empty board (about 2 min).
     @{ Name = "test_pleas_board"; Script = "res://tests/pleas/test_pleas_board.gd" },
     # Cloud MQ: the residents' ten errands: both ends of each, what comes of them days later, three planted faults (about half a minute).
@@ -1375,6 +1378,7 @@ $godotSuites = @(
     # Lane scenes: the hamlet's resident tiers (only the nearest run the full physics tick; counts and ratios, ~1 min).
     @{ Name = "test_hamlet_resident_lod"; Script = "res://scenes/hamlet/tests/test_hamlet_resident_lod.gd" },
     @{ Name = "test_hamlet_people_names"; Script = "res://people/tests/test_hamlet_people_names.gd" },
+    @{ Name = "test_ambitions"; Script = "res://people/tests/test_ambitions.gd" },
     # Lane scenes: the Sunken Vault puts the player's created hero (body, weapon, controller) on its floor.
     @{ Name = "test_vault_hero"; Script = "res://scenes/dungeon/tests/test_vault_hero.gd" },
     @{ Name = "test_vault_fight"; Script = "res://scenes/dungeon/tests/test_vault_fight.gd" },

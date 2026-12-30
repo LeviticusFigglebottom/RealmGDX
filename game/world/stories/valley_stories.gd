@@ -631,7 +631,7 @@ func marks(lv: Node) -> Array:
 	var e := _engine(lv)
 	if e == null or AwayTown.is_away(lv):
 		return []
-	var out := e.marks_left()
+	var out := e.marks_left() + WishPleas.marks_left(lv)      # and what the townspeople's own wishes have come to
 	for m: Dictionary in out:
 		var a := anchor_pos(String(m["at"]))
 		m["pos"] = Vector3(a.x + float(m["off"][0]), 0.0, a.z + float(m["off"][1]))
@@ -718,7 +718,7 @@ func card_spec(lv: Node) -> Dictionary:
 	var def := StoryEngine.line(line_id)
 	if bool(_ctx.get("mark", false)):
 		var mk := _mark_of(lv, line_id)
-		return {"title": String(mk.get("title", "")), "subtitle": String(def.get("title", "")), "body": String(mk.get("look", "")),
+		return {"title": String(mk.get("title", "")), "subtitle": String(mk.get("of", def.get("title", ""))), "body": String(mk.get("look", "")),
 			"choices": [_choice("close", StoryEngine.word("leave"))], "show_hints": true}
 	if bool(_ctx.get("after", false)) and not run.is_empty():
 		var af := StoryEngine.after_of(run)

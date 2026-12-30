@@ -1,0 +1,70 @@
+{
+ "format": "realm-theme-ambitions/1",
+ "schema_version": 1,
+ "doc": "What this theme's people call the things they are after (people/data/ambitions.json, by template; PeopleAmbitions.want). Words only; `told` is how others say it.",
+ "wants": {
+  "guild_seat": {
+   "want": "the trade seat at the council fire"
+  },
+  "own_mill": {
+   "want": "the fish weir, stakes and all"
+  },
+  "second_wagon": {
+   "want": "a second sledge-cart"
+  },
+  "counting_house": {
+   "want": "a hut for my tallies",
+   "told": "a hut for their tallies"
+  },
+  "wide_loom": {
+   "want": "a loom wide enough for a tent"
+  },
+  "next_harvest": {
+   "want": "the whole of next year's drying"
+  },
+  "far_field": {
+   "want": "the far slope"
+  },
+  "kind_mule": {
+   "want": "a mule of my own",
+   "told": "a mule of their own"
+  },
+  "temple_bell": {
+   "want": "a drum for the circle"
+  },
+  "sick_hall": {
+   "want": "a long hut for the sick"
+  },
+  "watch_men": {
+   "want": "ten more spears"
+  },
+  "captains_post": {
+   "want": "the first spear's place"
+  },
+  "desk_by_window": {
+   "want": "a seat by the smoke-hole"
+  },
+  "avenge_wrong": {
+   "want": "an answer from {target}"
+  },
+  "marry_above": {
+   "want": "{target}'s hand"
+  },
+  "market_stall": {
+   "want": "a place by the trading stones"
+  },
+  "workshop": {
+   "want": "a hut to work in"
+  },
+  "own_roof": {
+   "want": "a roof that is mine",
+   "told": "a roof of their own"
+  },
+  "better_field": {
+   "want": "a slope with fewer stones"
+  },
+  "day_watch": {
+   "want": "the day watch"
+  }
+ }
+}
