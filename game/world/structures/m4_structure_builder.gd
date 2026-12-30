@@ -1846,6 +1846,9 @@ static func _scales6(st: _BuildState, p: Vector3i, a: Vector3i, d: Vector3i) -> 
 
 ## Compact 6-connected hanging iron lantern on straight rod attached to ceiling `ceiling_p`.
 static func _hanging_lantern(st: _BuildState, ceiling_p: Vector3i, drop := 1) -> void:
+	while drop >= 0 and int(st.plan.get("rooms", 0)) >= 1 and RoomFit.low(st.vol, ceiling_p - Vector3i(0, drop + 5, 0)):
+		drop -= 1
+	st.host.open(&"lantern")
 	var lamp_g: StringName = st.mats.lamp
 	for k in range(0, drop + 1):
 		st.put_w(ceiling_p - Vector3i(0, k, 0), st.pal.groups[&"iron"][0])
@@ -1859,6 +1862,7 @@ static func _hanging_lantern(st: _BuildState, ceiling_p: Vector3i, drop := 1) ->
 					st.put_w(Vector3i(ceiling_p.x + dx, y, ceiling_p.z + dz), st.pal.groups[&"iron"][1 if cap else 0])
 				elif dx == 0 and dz == 0:
 					st.put_w(Vector3i(ceiling_p.x, y, ceiling_p.z), st.pal.groups[lamp_g][0])
+	st.host.close()
 	st.add_light(Vector3(ceiling_p.x + 0.5, y0 + 2.0, ceiling_p.z + 0.5), &"COLD" if st.prof.is_underground else &"LAMP", 1.15, 5.5)
 
 

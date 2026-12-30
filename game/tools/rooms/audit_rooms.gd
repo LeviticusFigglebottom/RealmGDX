@@ -142,6 +142,7 @@ static func room(kind: String, sd: int, drawn := false) -> Dictionary:
 	seats(led, au, bad)
 	var dn := dense(au, bad)
 	idle(led, au, bad, RoomAudit.is_public(kind))
+	hangs(led, au, bad)
 	if BUILT_ROUND.has(kind):
 		bad.erase("door")
 	if BUILT_ROUND.has(kind) or au.open_air():
@@ -197,6 +198,19 @@ static func seats(led: RoomPieces, au: RoomAudit, bad: Dictionary) -> void:
 
 ## What stands on the floor and nobody can come near (0.8 m), or a seat with neither table, counter nor fire within 1.5 m (where
 ## the public comes in a bench needs none: people wait there, and listen).
+## A lamp that hangs lower than 2.1 m where one walks.
+static func hangs(led: RoomPieces, au: RoomAudit, bad: Dictionary) -> void:
+	if au.within.is_empty():
+		au.dense()
+	for p: Dictionary in led.list:
+		var up := (p["lo"] as Vector3i).y - au.fy
+		if String(p["kind"]) != "lantern" or int(p["n"]) == 0 or up < 12 or up >= RoomFit.HANGS:
+			continue
+		var c := ((p["lo"] as Vector3i).x + (p["hi"] as Vector3i).x) / 2 + au.sz.x * (((p["lo"] as Vector3i).z + (p["hi"] as Vector3i).z) / 2)
+		if au.within[c] == 1 and au.open[c] == 1:
+			(bad.get_or_add("hangs", []) as Array).append("lantern at %.2f m, %s" % [up / 16.0, p["lo"]])
+
+
 static func idle(led: RoomPieces, au: RoomAudit, bad: Dictionary, public := false) -> void:
 	if au.within.is_empty():
 		au.dense()

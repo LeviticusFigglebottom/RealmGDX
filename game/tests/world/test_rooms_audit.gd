@@ -18,13 +18,14 @@ func _initialize() -> void:
 	var good := audit("")
 	_ok(good.is_empty(), "a good room: nothing is told %s" % str(good))
 	for f: Array in [["way", "a cupboard across the way to the bed"], ["door", "a table before the door"], ["head", "a low beam across the way"], ["ghost", "a bush one walks through"],
-			["clip", "a crate in a barrel"], ["seat", "a stool of a table's height"], ["idle", "a stool before nothing"], ["dense", "crates on half the floor"]]:
+			["clip", "a crate in a barrel"], ["seat", "a stool of a table's height"], ["idle", "a stool before nothing"], ["dense", "crates on half the floor"], ["hangs", "a lantern at 2.06 m where one walks"]]:
 		var bad := audit(f[0])
 		_ok(bad.has(f[0]), "PLANTED %s: %s is told %s" % [f[0], f[1], str(bad.get(f[0], bad))])
 	var wall := audit("wall")
 	_ok(wall.has("clip"), "PLANTED clip: a crate in the wall is told")
 	var lap := audit("lap")
 	_ok(lap.has("seat"), "PLANTED seat: a table over the sitter's lap is told")
+	_ok(not audit("hung").has("hangs"), "a lantern at 2.13 m is let be")
 	_ok(not audit("lintel").has("head"), "a lintel at 2.0 m, 0.25 m deep, is let be")
 	_ok(audit("low").has("head"), "PLANTED head: 2.1 m over a metre of the way is told")
 	# RoomFit cures what is loose, the same way each time, and leaves a good room alone
@@ -100,6 +101,8 @@ func _room(f: String, fit: bool, mends: Array = []) -> Array:
 	match f:
 		"way": piece.call(&"wardrobe", Vector3i(8, FY, 44), Vector3i(56, 30, 8))
 		"door": piece.call(&"table", Vector3i(46, FY, 84), Vector3i(20, 12, 10))
+		"hangs": piece.call(&"lantern", Vector3i(56, FY + 33, 60), Vector3i(3, 4, 3))
+		"hung": piece.call(&"lantern", Vector3i(56, FY + 34, 60), Vector3i(3, 4, 3))
 		"stair":
 			host.box(Vector3i(8, FY, 74), Vector3i(40, FY + 30, 76), &"dplank")
 			piece.call(&"crate", Vector3i(32, FY, 77), Vector3i(8, 12, 26))
@@ -137,4 +140,5 @@ func _room(f: String, fit: bool, mends: Array = []) -> Array:
 	Tool.seats(led, a, bad)
 	Tool.idle(led, a, bad)
 	Tool.dense(a, bad)
+	Tool.hangs(led, a, bad)
 	return [bad, vol.get_data()]

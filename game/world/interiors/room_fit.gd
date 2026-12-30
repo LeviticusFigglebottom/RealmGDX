@@ -24,6 +24,7 @@ const MENDS := {
 	"bandit_hideout": [["pallet_bed", Vector3i(20, 14, 50), Vector3i(4, 0, -4)], ["pallet_bed", Vector3i(100, 14, 50), Vector3i(-4, 0, -4)],
 		["crate", Vector3i(88, 14, 22), Vector3i(-5, 0, 7)], ["barrel", Vector3i(101, 14, 22), Vector3i(-1, 0, 6)]],
 	"hillfort": [["crate", Vector3i(100, 14, 46), Vector3i(-5, 0, 0)]],
+	"stone_keep": [["trestle_table", Vector3i(50, 22, 68), Vector3i(-18, 0, 18)]],        # beside the fire, off the way in; not before the weapons
 	"watermill": [["sack", Vector3i(89, 21, 60), OUT]],          # behind the stones, where nobody comes; one stands upstairs  # theme-lint: ok (a key: the kind of building or piece)
 	"council_hall": [["stocked_shelf", Vector3i(45, 61, 57), Vector3i(2, 0, 0)]],          # their backs were in the wall
 	"guildhall": [["stocked_shelf", Vector3i(23, 61, 62), Vector3i(2, 0, 0)], ["trestle_table", Vector3i(46, 21, 52), Vector3i(-16, 0, 13)]],      # theme-lint: ok (a key: the kind of building or piece)
@@ -38,6 +39,7 @@ const NUDGE := 12                # as far off the ground floor (upstairs, in the
 const BEFORE_DOOR := 52          # 3.2 m: what one has before him coming in
 const WAY_TO_FIRE := 16
 const BY_COUNTER := 8
+const HANGS := 34               # nothing hangs lower than this where one walks (2.1 m)
 const BY := 26                   # a moved piece stands within this of a way
 
 var vol: VoxelVolume
@@ -171,6 +173,14 @@ func _ground(solid: PackedByteArray, door: Vector3i, out: Vector2i, uses: Array,
 func _weight(g: Array) -> int:
 	var k := String(led.list[g[0]]["kind"])
 	return 0 if k in BEDS else (1 if k in TABLES else (2 if k in SEATS else 3))
+
+
+## Whether what hangs with its lowest voxel over `p` is less than 2.1 m over what is under it.
+static func low(v: VoxelVolume, p: Vector3i) -> bool:
+	for y in range(p.y, maxi(p.y - HANGS, -1), -1):
+		if v.get_voxel(p.x, y, p.z) != 0:
+			return true
+	return false
 
 
 static func loose(kind: String) -> bool:
