@@ -1,7 +1,5 @@
-# Result 1230_031648_motion-benches_gt8 (7 answered, 1 to come, 30 December 03:52 UTC, by GT8)
+# Result 1230_031648_motion-benches_gt8 (final, 30 December 03:59 UTC, by GT8)
 - branch: claude/prod-motion-benches@7e6f5e05; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
-
-**Taken by GT8.** Running: test_town_tables_live. Waiting: nothing.
 
 Taken whole by GT8, 03:18 UTC.
 
@@ -20,6 +18,7 @@ FAIL SK5 benches in the town: ["from 1.1 and 0.55 m down: [\"-0.00 ValleyTerrain
 | test_sit_in_inns | **FAIL** | 1 | 244 | 0 | 0 |
 | test_take_seat | PASS | 0 | 192 | 0 | 0 |
 | test_take_seat_e2e | PASS | 0 | 184 | 0 | 1 |
+| test_town_tables_live | PASS | 0 | 614 | 0 | 1 |
 | test_ui_strings | PASS | 0 | 59 | 0 | 0 |
 
 **test_every_script_loads** (rc=0, 112 s)
@@ -67,6 +66,12 @@ N_EVENING_E2E_SUMMARY: passed=1 failed=3
 ```
   [PASS] ORPHANS :: teardown leaves no orphan nodes -- orphans=0
 N_WATER_E2E_SUMMARY: passed=10 failed=0
+```
+
+**test_town_tables_live** (rc=0, 614 s)
+```
+SUMMARY 5/5
+WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).
 ```
 
 **test_ui_strings** (rc=0, 59 s)
