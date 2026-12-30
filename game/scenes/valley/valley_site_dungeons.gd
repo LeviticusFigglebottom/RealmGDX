@@ -110,15 +110,20 @@ static func save_of(session: Object) -> SiteDungeonSave:
 ## (reach kept), occupants and lights, and (on the same worker) the collision faces per chunk and, with
 ## `want_vis`, the whole-volume mesh. Touches no node and no session state.
 static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool, slain: Array = [], delve: Dictionary = {}) -> Dictionary:
+	var ms := {_at = Time.get_ticks_usec()}
 	var built := SiteDungeonBuilder.build_level(plan, level)
+	_lap(ms, "stone")
 	SiteLive.site(plan)   # cloud DB: the rooms' furnishing, clues and puzzles, made here on the worker, not on the frame that first asks
+	_lap(ms, "furnish")
 	var cleared := {}
 	for id: Variant in opened:
 		if clear_blocker(built, String(id)):
 			cleared[String(id)] = true
 	SitePuzzlePieces.lay(built, plan, level)   # the puzzles' bells, levers and weights, before the walk is measured round them
 	SitePuzzleShapes.warm(built, plan)
+	_lap(ms, "puzzles")
 	var walk := SiteDungeonWalk.lint(built, plan, level, {keep_reach = true})
+	_lap(ms, "walk")
 	var reach: Dictionary = walk.get("reach", {})
 	# cloud DB: the journey's delve setting sizes the packs (and the party that goes down together); {} as before
 	var occ := SiteDungeonOccupants.plan(DelveNumbers.packs_for(plan, delve, int(delve.get("players", 1))) if not delve.is_empty() else plan, level, built, reach)
@@ -126,10 +131,12 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 	var posts := SitePostsLive.lay(plan, level, built, reach, occ.get("occupants", []), delve)   # cloud DB: what this level asks him to decide (POSTS.md)
 	occ["occupants"] = posts.rows
 	var fielded := field_roster(occ.get("occupants", []), slain)
+	_lap(ms, "who stands")
 	var best_seed := (int(plan.get("seed", 1)) * 31 + level) & 0x7fffffff
 	var best_pre := DungeonBestiary.plan_data(built, reach, best_seed, fielded.roster) if not (fielded.roster as Array).is_empty() else {}
 	if not best_pre.is_empty():
 		best_pre["layout"] = layout_of(occ.get("occupants", []), slain, best_pre["monster_data"])
+	_lap(ms, "their ways")
 	var vol: VoxelVolume = built["volume"]
 	var sz := vol.get_size()
 	var off := local_off_of(sz)
@@ -137,12 +144,14 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 	for cz in range(0, sz.z, CHUNK):
 		for cx in range(0, sz.x, CHUNK):
 			faces.append(vol.build_collision(Vector2i(cx, cz), Vector2i(mini(sz.x, cx + CHUNK), mini(sz.z, cz + CHUNK)), S, off))
+	_lap(ms, "collision")
 	var meshes: Array = []
 	if want_vis:
 		DungeonBestiary.warm(fielded.roster)       # the first sight of a species builds its model: 2.3 s in the frame
 		for cz in range(0, sz.z, VIS_CHUNK):
 			for cx in range(0, sz.x, VIS_CHUNK):
 				meshes.append(vis_mesh(vol, Vector2i(cx, cz), off))
+	_lap(ms, "meshes")
 	# The level's pools and flooded runs: a water field of their own (the barrow's kind), so swimming, drowning and
 	# wet feet work there; drawn as the barrow's water is, dry columns sunk out of sight while meshing.
 	var wf: RefCounted = null
@@ -162,6 +171,7 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 				wf.set("levels", sunk)
 				wm = wf.call(&"build_liquid_mesh", 8)
 				wf.set("levels", wet)
+	_lap(ms, "water")
 	return {
 		water_field = wf, water_mesh = wm,
 		built = built, level = level, cleared = cleared, local_off = off,
@@ -169,8 +179,15 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 		reach_n = reach.size(), occupants = occ.get("occupants", []), occupants_ok = bool(occ.get("ok", false)),
 		lights = SiteDungeonLights.plan(built), faces = faces, meshes = meshes,
 		reach = reach, roster = fielded.roster, pack_bodies = fielded.pack_bodies, best_seed = best_seed, best_pre = best_pre,
-		delve = delve, posts = posts,
+		delve = delve, posts = posts, ms = ms,
 	}
+
+
+## What each part of a level's build took its worker, for the tools (`ms` of what prepare gives).
+static func _lap(ms: Dictionary, what: String) -> void:
+	var now := Time.get_ticks_usec()
+	ms[what] = (now - int(ms._at)) / 1000.0
+	ms._at = now
 
 
 ## The drawn piece of the level whose first column is `at` (VIS_CHUNK a side), null when it is empty. What sways (roots, moss,

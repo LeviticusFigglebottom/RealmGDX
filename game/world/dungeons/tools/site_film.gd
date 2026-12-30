@@ -457,10 +457,14 @@ func _work(room: String, wrong_first := false) -> void:
 		if String(pz.room) != String(_names[room]):
 			continue
 		var pid := String(pz.id)
+		if bool(st.state_of(pid).solved):
+			continue
 		var steps: Array = SitePuzzleHands.way_from(pz, SitePuzzleHands.fresh(pz))
 		if wrong_first and String(pz.model) == "train":
 			steps.push_front(["fire%d" % int((pz.params.order as Array).back()), Vector2.ZERO])
 		for step: Array in steps:
+			if _lv.player_actor.is_down():
+				return
 			var id := String(step[0])
 			for p: Dictionary in (st._by_id[pid] as Dictionary).pieces:
 				if String(p.id) == id:
@@ -502,6 +506,47 @@ func _link(from: String) -> void:
 			while from != "king" and int(_sd.state(SLOT).get("level", -1)) == lv and Time.get_ticks_msec() - t < 30000:
 				await _frames(5)
 			await _frames(60)
+
+
+## By the stairs to level `to`, as long as he is on his feet.
+func _to_level(to: int) -> bool:
+	for _i in 4:
+		var lv := int(_sd.state(SLOT).get("level", -1))
+		if lv == to or lv < 0 or _lv.player_actor.is_down():
+			return lv == to
+		var by := "last_stair" if lv == 0 else ("work_stair" if to > lv else "")
+		if by == "":
+			print("FILM he is on level %d and wants to level %d: no stair known to him" % [lv, to])
+			return false
+		await _to_room(by)
+		if not _lv.player_actor.is_down():
+			await _link(by)
+	return false
+
+
+## Beaten down: he comes to where the game carries him, goes in at the mouth again and walks back. Tells how long that took.
+func _come_back(room: String) -> void:
+	var from := _clock
+	Input.action_release(&"move_forward")
+	Input.action_release(&"block")
+	while _lv.player_actor.is_down() and _clock - from < 120.0:
+		await _frames(5)
+	await _frames(60)
+	_sd = _lv.world.site_dungeons
+	print("FILM %6.1f s: he comes to, %.0f s after; below %s, health %d" % [_clock, _clock - from, str(_lv.site_dungeon_slot_here()), int(_lv.player_actor.vitals.hp)])
+	if not (_sd.state(SLOT).has("built") and _sd.room_at(SLOT, _lv.player_actor.global_position) != ""):
+		for e: Dictionary in _lv.world.region.design.entrances:
+			if int(e.slot) == SLOT:
+				SettlementEntrances.of(_lv).enter(e)
+		var t0 := Time.get_ticks_msec()
+		while Time.get_ticks_msec() - t0 < 400000:
+			await _frames(1)
+			_sd = _lv.world.site_dungeons
+			if _sd.state(SLOT).has("built") and _sd.room_at(SLOT, _lv.player_actor.global_position) != "":
+				break
+	var t := _clock
+	if await _to_level(SiteMission._lvl(String(_names[room]))) and await _to_room(room):
+		print("FILM %6.1f s: back in %s after %.0f s of walking" % [_clock, room, _clock - t])
 
 
 ## A riddle as he meets it, from the door: before, a wrong bowl, the right ones, what opens.
@@ -695,26 +740,28 @@ func _play() -> void:
 	print("FILM he goes in with %s in hand, %d health, %s" % [String(_lv.valley_gear.gear.in_hand().base_id) if _lv.valley_gear.gear.in_hand() != null else "nothing", int(a.vitals.max_hp), "crouched" if a.crouched else "upright"])
 	_filming = true
 	_clock = 0.0
-	await _to_room("nave")
-	await _to_room("chapel")
-	await _work("chapel", true)
-	await _to_room("last_stair")
-	await _link("last_stair")
-	await _to_room("low")
-	await _to_room("near")
-	await _work("near", true)
-	await _to_room("far")
-	await _to_room("well")
-	await _to_room("burial")
-	await _to_room("hoard")
-	await _work("hoard")
-	await _to_room("work")
-	await _to_room("work_stair")
-	await _link("work_stair")
-	await _to_room("draughts")
-	await _work("draughts", true)
-	await _to_room("king")
-	await _lord(400.0)
+	var beats: Array = [["to", "nave"], ["to", "chapel"], ["work", "chapel"], ["to", "last_stair"], ["to", "low"], ["to", "near"], ["work", "near"], ["to", "far"],
+		["to", "well"], ["to", "burial"], ["to", "hoard"], ["work", "hoard"], ["to", "work"], ["to", "work_stair"], ["to", "draughts"], ["work", "draughts"], ["to", "king"], ["lord", "king"]]
+	var i := 0
+	var fell := 0
+	while i < beats.size() and fell < 9:
+		var room := String(beats[i][1])
+		if await _to_level(SiteMission._lvl(String(_names[room]))):
+			match String(beats[i][0]):
+				"to": await _to_room(room)
+				"work": await _work(room, room != "hoard" and fell == 0)
+				"lord": await _lord(400.0)
+		if _lv.player_actor.is_down():
+			fell += 1
+			await _come_back(room)
+		else:
+			i += 1
+	a = _lv.player_actor
+	print("FILM %6.1f s: he fell %d times and drank %d" % [_clock, fell, _drunk])
+	var dear: Array = _sd.step_ms.keys()
+	dear.sort_custom(func(x: String, y: String) -> bool: return float(_sd.step_ms[x][2]) > float(_sd.step_ms[y][2]))
+	for k: String in dear.slice(0, 8):
+		print("FILM step on the main thread: %-28s %d times, %.0f ms in all, longest %.0f ms" % [k, int(_sd.step_ms[k][0]), float(_sd.step_ms[k][1]), float(_sd.step_ms[k][2])])
 	print("FILM %6.1f s: lord dead %s, he is down %s, health %d" % [_clock, str((_sd.state(SLOT).get("boss") as DbBossLive).finished if _sd.state(SLOT).get("boss") != null else null), str(a.is_down()), int(a.vitals.hp)])
 	await _link("king")
 	await _frames(60)
