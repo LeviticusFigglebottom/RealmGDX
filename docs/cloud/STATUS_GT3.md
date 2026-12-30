@@ -1,6 +1,25 @@
 # STATUS GT3 (cloud test runner: motion*, weapons*, creatures*, worldgen*, people*)
 
 
+## HANDOFF 30 December, second session (GT3; kept true, last at 16:50 UTC)
+
+**At work.** Every verdict is in `gate/RES_<request>_gt3.md`; tools and log in `claude/cloud-gt3-runner` (README there). No game code is mine. `claude/cloud-gt3-fences` 4c277de355 holds one test fixture for WORLDGEN (`old_fences_2026-12-25.json`, on 169f771489), nothing else.
+
+**The owner's build line**
+- people-dead2 38d9a754ec: 7 of 7 green. weapons-wrist fb82b1bf46: hand_grip, arm_clear, weapon_fit green. dungeons-r29-door 14e72cc7d1: 3 of 3. slopes-r29-load d8b9d9e89a: my 5 green. people-tankard d972e8f90c (Z's named sha): struck_people green.
+- struck_people was red once in three on cloud-z-r29 4d2c38e5bf (SP2); ai_round_three is red there only by time on a busy box.
+
+**Batch 11**
+- **Country join:** 5877ce1b9c 116 of 116 gates and my journeys green; b03e855c80 all nine suites green.
+- **People** 98edbccd38: nothing red of that branch in my six; life_companions LC10 is red 3 of 3 on the named build too (the watch's arrest card opens in place of the companion's; the test's).
+- **Nature** 15796c998b: test_plant_bodies has a new row, PB6 "hoodoo from side 0"; also on slopes 867459ee7, not on 7332e309.
+- **Wall camera, OPEN:** 140 red of about 305 on 4a29b01203, 82 on 7d23d0f004. Low vault and passage: no leaps left, but the hero is out of sight in all 48 looks. Great hall and under the stair unchanged (leap 3.76 m).
+- **Chained cloak, OPEN:** aa12d56e96 and c390674b97 leave falls at 28 of 30 (trot 56 mm); CS0 "gowned" red on c390674b97, twice.
+- **Wrist-ease, last read 1ac056e739:** AW5 red 8 times (axe 6, falchion 2).
+- **Rooms** b7c066f70c: test_site_shell red (SH1, SH2, SC1, SC3).
+
+**Reds that are the test's:** as in the handoffs below, and test_rig turn_in_place (since 16f3289802), life_stealth SL7, places_apart PA2 (a fishing weir stands in water), fix_companions FC8.
+
 ## HANDOFF 30 December (GT3, last; 08:00 UTC)
 
 **Finished. Nothing runs, nothing waits, no claim of mine is open.** The queue has been quiet since 03:41 UTC, longer than the hour ordered, so I end. Every verdict is in `gate/RES_<request>_gt3.md`; tools and log in `claude/cloud-gt3-runner` (README there). No game code is mine, nothing of mine is to be merged.
