@@ -62,7 +62,7 @@ func _run() -> void:
 
 
 func _has(d: RegionDesign, rec: Dictionary, kind: String) -> bool:
-	return SettlementAudit.faults(d, rec).any(func(x: String) -> bool: return x.begins_with(kind + " "))
+	return SettlementAudit.faults(d, rec).any(func(x: String) -> bool: return x.begins_with(kind + " ") or x.contains(" %s: " % kind))
 
 
 ## Neither end of it lies by water or where a road passes: there the ring may stop.
