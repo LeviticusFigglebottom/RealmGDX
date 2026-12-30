@@ -1,6 +1,6 @@
-# Result 1230_132037_worldgen_gt4 (part, 13:59 UTC, 2 to come)
+# Result 1230_132037_worldgen_gt4 (part, 14:08 UTC, 1 to come)
 - branch: claude/prod-country-b11-mend; run on 169f7714, 1d6a9896; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 2 pass, 2 not green; SCRIPT ERROR 0
+- 2 pass, 3 not green; SCRIPT ERROR 0
 
 **Taken by GT4, 13:23 UTC: the six runs, new, old, new, old, new, old, each with the box to itself.** They begin when the three suites and the Python gates of 1230_124538 have ended. A request for cloud-z-r29 would go before this.
 
@@ -13,6 +13,7 @@ Run 1 (new): 240.0 ms a settlement.
 | test_settlement_planner run 2, old | - | RED (exit 1) | 486 | 3.1 | 0 | - | 1d6a9896 |
 | test_settlement_planner run 3, new | - | RED (exit 1) | 447 | 3.1 | 0 | - | 169f7714 |
 | test_settlement_planner run 4, old | - | PASS | 414 | 3.1 | 0 | - | 1d6a9896 |
+| test_settlement_planner run 5, new | - | RED (exit 1) | 502 | 3.1 | 0 | - | 169f7714 |
 
 test_settlement_planner run 2, old, the failing lines:
 ```
@@ -26,4 +27,10 @@ FAIL the planner costs 455.9 ms a settlement at load (gate 400 ms)
 SUMMARY 22/23
 ```
 
-To come: test_settlement_planner run 5, new, test_settlement_planner run 6, old
+test_settlement_planner run 5, new, the failing lines:
+```
+FAIL the planner costs 439.3 ms a settlement at load (gate 400 ms)
+SUMMARY 22/23
+```
+
+To come: test_settlement_planner run 6, old
