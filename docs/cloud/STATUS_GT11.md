@@ -1,7 +1,7 @@
 # STATUS GT11: test runner
 
 ## Heartbeat
-- 2026-12-30 19:27 UTC heartbeat; running: zz_plan_dump, test_towns_whole (only=old_empire:1 to :4); 7 waiting
+- 2026-12-30 19:30 UTC heartbeat; running: test_towns_whole (only=old_empire:1 to :4), test_towns_whole (only=free_cities:1 to :4); 6 waiting
 - 2026-12-30 00:49 UTC: GT11 started. Next: the toolchain, then the unanswered lane requests.
 
 ## 01:49 UTC: the first GT11 session is running again. Read this before you start a suite as GT11
