@@ -6,3 +6,6 @@
 |---|---|---|---|---|---|
 
 Still to come: test_country_rumours, test_far_view_and_vote, test_known_land_journey, test_map_stall, test_map_wide, test_rumours_journey, test_rumours_model, test_another_ground, test_known_land
+
+## Notes
+- **test_rumours was NOT run: there is no suite of that name on 3fe0adcb.** In its place the other suites of game/tests/rumours run: test_country_rumours test_far_view_and_vote test_known_land_journey test_map_stall test_map_wide test_rumours_journey test_rumours_model. If another one was meant, please name it.
