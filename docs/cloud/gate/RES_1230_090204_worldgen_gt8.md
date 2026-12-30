@@ -1,9 +1,15 @@
-# Result 1230_090204_worldgen_gt8 (final, 30 December 09:31 UTC, by GT8)
+# Result 1230_090204_worldgen_gt8 (14 answered, 1 to come, 30 December 09:31 UTC, by GT8)
 - branch: claude/prod-country-b11@7d0542fe; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
+
+**Taken by GT8.** Running: AGAIN_test_rock_bars. Waiting: nothing.
 
 Taken by GT8, 09:04 UTC, of points 3 and 5: test_rock_in_country test_rock_body test_rock_bars test_falls_rim test_horse_ride test_herds_unseen test_walk_round_live test_river_fall test_built_waters test_pass_pages_kept test_kept_ground_newer test_horse_ground (there is no test_horse_terrain; this one holds the horse on the ground). What is not named here is free.
 
 **test_falls_rim does not load on the join** (so test_every_script_loads will name it): NATURE's `GroundCarpet._lips` has an eighth argument now, `home: bool` (ground_carpet.gd:855), and SLOPES' test still gives seven (test_falls_rim.gd:50). Two scratch copies, with `true` and with `false` (rows REPAIRED), are both green, FR1 to FR3: the mend is the one argument, `true`, since the falls lie in Belorgard.
+
+**test_rock_bars: 11 of 12, one PLANT does not bite.** RW9, "60 m of road under rock: 0 places of it in rock, a cart's box meets rock 0 times" is right for the game; the planted fault (the road laid aside) also finds 0 and 0, so the row cannot see a fault on this road. The same red on a304b320, green on SLOPES' ba0d5da3 (both on the hub): the join's other roads give the plant no rock to meet. Every other row is green.
+
+**All twelve are through:** ten green as they are, test_falls_rim green with one argument more, test_rock_bars as above.
 
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
 |---|---|---|---|---|---|
