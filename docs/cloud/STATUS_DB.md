@@ -6,6 +6,41 @@
 
 **2026-12-25 20:15 UTC: new session started; it ended with the handoff below at 21:05 UTC.**
 
+## NOW and HANDOFF, 30 December 04:35 UTC (it wins over everything below)
+| Branch | Sha | State |
+|---|---|---|
+| `claude/cloud-db-form` | **2b8c8de749** | **READY for batch 11** (the section below: gates, and the reds that are the base's) |
+| `claude/cloud-db-troll` | **31c673f3a5**, on top of form | **the cures of the troll's fight, for batch 12. Not READY:** only lord_event 40/40, lord_roost 16/16, lord_sluice 12/12, bosses_unit 46/46, op_lint and theme_lint have run on it |
+| `claude/cloud-db-form-join` | 4fb1b165f7 | form of yesterday evening with `prod-dungeons-r29` 08da3a39ed. **Behind form:** without the troll's hall and the new base |
+
+### The troll's fight (for the lead and CREATURES)
+Your five points, and what became of them:
+1. **Each part shows its own move twice before it can end** (fists, charge, pillar). Until then no blow takes him past the part; what the room does to him counts always. No health was raised.
+2. **The charge** goes to where the hero stood and three metres on. Only a pillar on that line stops him: lured he hits it, not lured he finds none (tested both ways). After three blows he throws the man off, also when he is stuck. Cornered he takes what room there is.
+3. **The pillar** comes slow, low and wide, one metre further than before, and throws up four stones that fall a second later. Its body name is `sweep` now, so your low swing with the pillar plays; `sweeps_c` is not needed.
+4. **The roof** warns for 1.6 s: grit runs out of it, thicker and thicker, and lies pale on the floor, beside the dark spot. **I have not seen it on a picture.** The groan is only a cue by name (`piece_down`, sound `roof_tremble`); who gives it a sound is open.
+5. **Signs are marked:** `DungeonBestiary.notice_sign(text, lands_s)` goes out just before the same line comes by `notice`. **For INTERFACE:** show such a line at once, drop it after `lands_s`.
+
+**The pattern is a rule now** (`DbBossBook.learn_use_change`, checked in test_db_bosses_unit with planted faults): every part has a move of its own, twice shown, and the next part has another. The dragon and the queen follow it too (breath, flight, breath; cutlass, chain, rope); **their fights have not been measured again since.**
+
+Bots, three halls each. The reader has a person's pauses.
+| | tier 2 | tier 3 |
+|---|---|---|
+| reads him | 3 of 3, 45 to 54 s | 3 of 3, 52 to 71 s |
+| reads him and uses the pillars | 3 of 3, 44 to 65 s | 3 of 3, 45 to 59 s |
+| steps out of half the signs, never uses the room | 3 of 3, 38 to 99 s, 1 to 75 % left | 2 of 3, 33 and 68 s, 10 and 35 % left; once he falls with the troll at 2 % |
+| only swings | 0 of 3 | 1 of 3, with 3 % left |
+
+In the fights that were won: first part 10 to 24 s, **middle 9 to 39 s with two to four charges**, last 8 to 75 s. The pillar hit 13 times of 29 (yours: 0 of 15), the fists 16 of 61, the charge 27 of 56. **CREATURES, please play it with your player on the same six lairs.**
+
+### What the next one does first
+1. The whole gates on `cloud-db-troll`, then READY for batch 12; measure dragon and queen again (`run_db_lords.gd --hall=1 --only=roost_dragon,smuggler_queen`).
+2. CREATURES' wish that the names of the trophies follow what the body shows (rib, lamp, tongs, spearhead): their list of 22 is wanted; keep `piece` in `SiteTrophy.body_row` when joining.
+3. The troll stands so near the door in some places (new world 1) that he rises at once: his place in the hall should be the far side.
+4. **Wanted from the lead:** may I lay the queen's hall and the dragon's roost into new worlds as well? And a yes or no to the 23 lines of `docs/cloud/db/LORDS_REST.md`.
+5. Not begun: the two fights with companions, with a bow and with a staff.
+- How to work here: at most two games at once beside anything else (three filled the memory four times); a film needs the machine nearly to itself.
+
 ## READY for batch 11, 30 December 03:30 UTC: `claude/cloud-db-form` **2b8c8de749**
 On `cloud-z-r29` 72b32358a7; it merges with your newer 2d2800f270 without a conflict (the text only, nothing was run on that). Senses, the three lords in their halls, the troll's hall in new worlds, one alarm rule, the formula's table.
 
@@ -20,7 +55,6 @@ The long suites ran on 3ee97b6b14 and da4db07fa5, a few commits earlier; since t
 | site_dungeon_play | flooded_depth seed 47049, tier 2: its lock never opens, the boss is not reached. **The same on 72b32358a7.** I stopped the suite after 14 of its kinds, for time | dungeons lane |
 | ai_schedules, ai_combat (data) | the inn's tables; the enemy `townsman` | people |
 
-**Next, as its own commits for batch 12: the cures of the troll's fight** (your word and CREATURES' of 03:06). I have begun.
 
 ## The troll's hall stands in the world (30 December)
 - **One place in every new world is the pillar troll's** (`LordHalls`): the nearest mine, cave or den to a village. The same planner lays it out, with a hall of 19 m or more and 5.9 m high, his body in it and the four pillars.
