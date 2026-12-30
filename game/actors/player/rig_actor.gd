@@ -2590,7 +2590,7 @@ func _wrist_roll(hand: Node3D, sock: Node3D, axis: Vector3, roll: float) -> void
 			good = share
 		else:
 			bad = share
-		share = (good if best >= most else best_share) if i == 6 else (good + bad) * 0.5      # (none is sound: the least bent)
+		share = (good if best >= most or not eased else best_share) if i == 6 else (good + bad) * 0.5      # (none is sound: the least bent)
 	if share < 1.0:
 		_let_slip(roll * (1.0 - share))            # (taken back before the next pose, _face_turn: it was left, and blow by blow the blade lay further round)
 
@@ -2758,7 +2758,8 @@ func _wrist_kept(hand: Node3D, axis: Vector3, roll: float) -> float:
 
 ## The wrist's own part of a planned roll `ang` for a blade that may turn in the fist: _wrist_kept, and where the keyed pose has
 ## the wrist beyond its limit, as far back as brings it within. The blade lies as planned either way (the grip gives the rest):
-## without this the bastard longsword's cut from the left kept a wrist of 118 degrees, for the edge that led lay on the other side.
+## with that, and with the least bent share when none is sound (_wrist_roll), the bastard longsword's cut from the left is within
+## it: it kept the keyed wrist, 118 degrees.
 func _wrist_eased(hand: Node3D, axis: Vector3, ang: float) -> float:
 	var kept := _wrist_kept(hand, axis, ang)
 	var c0 := style.clip(fsm.clip)
