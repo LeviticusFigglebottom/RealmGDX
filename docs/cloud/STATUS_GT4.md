@@ -649,3 +649,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - heartbeat 2026-12-30 13:41 UTC (running: 1230_132037_worldgen_gt4 test_settlement_planner run 2, old; 5 waiting)
 - heartbeat 2026-12-30 13:59 UTC (running: 1230_132037_worldgen_gt4 test_settlement_planner run 4, old; 3 waiting)
 - heartbeat 2026-12-30 14:17 UTC (running: 1230_141447_creatures_gt4 test_wild_arts,1230_141447_creatures_gt4 test_wild_monsters; 0 waiting)
+- heartbeat 2026-12-30 14:35 UTC (running: 1230_142719_people_gt4 test_struck_people,1230_142719_people_gt4 test_town_dead, once more,1230_142719_people_gt4 test_town_dead on 48c5fc53, the join before; 1 waiting)
