@@ -163,6 +163,7 @@ var reseats := 0                      # residents sent to another seat because a
 ## Residents whose body something else is walking for now (eid -> true): the valley's bucket response
 ## (scenes/valley/valley_fire_crew.gd). Their schedule waits; the holder writes pos / yaw / speed_now.
 var external_hold: Dictionary = {}
+var hush_s := 0.0                # so long nobody about him talks of the day: there is fighting, or one lies dead (TownFighters)
 ## What this tick did (AiDirector's frame notes): rig builds, schedule re-plans, path queries, settles, and their usec.
 var _fs := {}
 
@@ -1308,7 +1309,8 @@ func _calls_out(a: Agent, dt: float, d: float, listener_pos: Vector3, listener_f
 ## Lets nearby people speak through the gate: a greeting when a player comes within 3 m (chance 0.30), a hawker's
 ## call, a watch line. `listener` is one player slot's position and facing.
 func tick_barks(dt: float, listener_pos: Vector3, listener_forward: Vector3) -> void:
-	if gate == null:
+	hush_s = maxf(0.0, hush_s - dt)
+	if gate == null or hush_s > 0.0:
 		return
 	var rules := gate.rules()
 	var pass_r: Dictionary = rules.get("player_pass", {}) as Dictionary
@@ -1316,7 +1318,7 @@ func tick_barks(dt: float, listener_pos: Vector3, listener_forward: Vector3) -> 
 	var idle_r: Dictionary = rules.get("idle_role", {}) as Dictionary
 	var minute := clock.minute_of_day()
 	for a: Agent in agents:
-		if a.summoned or a.phase != PH_AT and a.phase != PH_WALK:
+		if a.summoned or a.hidden_as_duelist or a.phase != PH_AT and a.phase != PH_WALK:      # (who fights or lies there orders no ale)
 			a.near_last = false
 			continue
 		var d := Vector2(a.pos.x - listener_pos.x, a.pos.z - listener_pos.z).length()

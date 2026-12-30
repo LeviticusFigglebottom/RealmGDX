@@ -1342,6 +1342,8 @@ func _input(event: InputEvent) -> void:
 ## Cloud Z: what this system would answer the interact key with, unless the valley's own pick is nearer (ValleyKeyGate).
 func interact_target(slot: int) -> Dictionary:
 	var t := _own_interact_target(slot)
+	if _looks_past_it_in_the_hall(t):
+		return {}
 	if _goes_to_it_in_the_hall(t):
 		return t
 	if not t.is_empty() and ValleyKeyGate.yields(host, float(t.get("distance_m", 0.0)), String(PACED_AS.get(String(t["kind"]), "")),
@@ -1352,6 +1354,25 @@ func interact_target(slot: int) -> Dictionary:
 	if String(t.get("kind", "")) in ["pet", "stray"] and not planted_hound_first and _waited_for():
 		return {}
 	return t
+
+
+## INTERFACE, 30 December: he looks straight at a guest beside the table (or at any other thing of the hall), and the table lies within the
+## middle of his view: what he looks at has the key, as everywhere (InteractPick 7 and 8), and not the table.
+static var planted_table_first := false      # tests only: the table has it, as it had
+
+
+func _looks_past_it_in_the_hall(t: Dictionary) -> bool:
+	if planted_table_first or not (String(t.get("kind", "")) in ["table", "stage"]) or not (host is LivingValley) or not FlagonDoor.of(host).own_hall():
+		return false
+	var lv := host as LivingValley
+	var at := float((lv.key_use().get("pick", {}) as Dictionary).get("angle_deg", 180.0))
+	return at <= InteractPick.LOOK_DEG and at + InteractPick.SAME_LINE_DEG < _off_look(table_pos if String(t["kind"]) == "table" else stage_pos)
+
+
+func _off_look(at: Vector3) -> float:
+	var to := at - (host as LivingValley).player_actor.global_position
+	var fwd := (host as LivingValley).interact_forward()
+	return absf(rad_to_deg(Vector2(to.x, to.z).angle_to(Vector2(fwd.x, fwd.z)))) if Vector2(to.x, to.z).length() > 0.05 else 0.0
 
 
 ## In the Flagon's own hall the dice and the singer's place stand among full benches: a guest is always nearer, and in the first
