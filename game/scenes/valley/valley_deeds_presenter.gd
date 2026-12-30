@@ -1068,6 +1068,9 @@ func _law_holds(dl: Object, pos: Vector3, dt: float) -> bool:
 
 ## LivingValley._on_combat_hit: a crag bandit defeated by this slot is a Kill deed.
 func on_combat_hit(hit: Dictionary) -> void:
+	if String(hit.get("target_kind", "")) == ValleyCombatEncounters.TOWNSMAN and valley is LivingValley:
+		(valley as LivingValley).town_fighters().on_hit(hit)
+		return
 	if not bool(hit.get("defeated", false)) or String(hit.get("target_kind", "")) != "bandit":
 		return
 	var dl := _deeds()
@@ -1084,6 +1087,40 @@ func struck_aldric() -> Dictionary:
 		return {}
 	return dl.record(player_slot, &"Assault", {"victim_key": "ser_aldric", "pos": _player_pos(), "observers": observers(), "los": _los,
 		"magnitude": 0.8, "subkind": "yard", "report_to": ValleyDeeds.WATCH_CAPTAIN_KEY})
+
+
+## One of the town struck, and meant (TownFighters, once a quarrel): Assault.
+func struck_townsman(key: String) -> Dictionary:
+	var dl := _deeds()
+	if dl == null:
+		return {}
+	var rec: Dictionary = dl.record(player_slot, &"Assault", {"victim_key": key, "pos": _player_pos(), "observers": observers(), "los": _los,
+		"magnitude": 0.6, "place_key": "market"})
+	_done(rec)
+	return rec
+
+
+## One of the town killed (TownDead): Kill, whoever sees it.
+func killed_townsman(key: String) -> Dictionary:
+	var dl := _deeds()
+	if dl == null:
+		return {}
+	var rec: Dictionary = dl.record(player_slot, &"Kill", {"victim_key": key, "pos": _player_pos(), "observers": observers(), "los": _los,
+		"magnitude": 1.0, "place_key": "market"})
+	_done(rec)
+	return rec
+
+
+## The purse of one who lies dead: a theft like any other to whoever sees it; the dead tell nobody.
+func robbed_the_dead(key: String, coin: int) -> Dictionary:
+	var dl := _deeds()
+	if dl == null:
+		return {}
+	var rec: Dictionary = dl.record(player_slot, &"Theft", {"victim_key": key, "pos": _player_pos(), "observers": observers(), "los": _los,
+		"magnitude": 0.6, "coin": coin, "subkind": "purse", "place_key": "market", "by_stealth": true})
+	dl.pocket_coin(rec, coin, ScreenWords.w("valley.town_fighters.purse"), ScreenWords.w("valley.town_fighters.took", {"money": VoiceWords.money(coin), "name": dl.store.first_name(int(rec["victim"]))}))
+	_done(rec)
+	return rec
 
 
 # ------------------------------------------------------------------ matter and magic (WS6's deeds, downstream)

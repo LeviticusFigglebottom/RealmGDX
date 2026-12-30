@@ -7,10 +7,44 @@ extends DungeonBuilder
 ## palette plus alias groups (no new ids) for the dungeon names the town kit lacks.
 
 
+var pieces: RoomPieces = null          # who asks which voxels are one piece (the rooms' audit); null: nobody
+
+
 func _init(target: VoxelVolume, palette: VoxelPalette) -> void:
 	super(null)
 	volume = target
 	pal = palette
+
+
+func put(x: int, y: int, z: int, group: StringName, shade := -1) -> void:
+	if is_instance_valid(pieces):
+		var g: Array = pal.groups[group]
+		pieces.note(Vector3i(x, y, z), volume.get_voxel(x, y, z), g[clampi(shade, 0, g.size() - 1)] if shade >= 0 else pal.pick(group, x, y, z))
+	super(x, y, z, group, shade)
+
+
+func box(lo: Vector3i, hi: Vector3i, group: StringName) -> void:
+	if not is_instance_valid(pieces):
+		super(lo, hi, group)
+		return
+	var was := {}
+	for y in range(lo.y, hi.y):
+		for z in range(lo.z, hi.z):
+			for x in range(lo.x, hi.x):
+				was[Vector3i(x, y, z)] = volume.get_voxel(x, y, z)
+	super(lo, hi, group)
+	for p: Vector3i in was:
+		pieces.note(p, was[p], volume.get_voxel(p.x, p.y, p.z))
+
+
+func open(kind: StringName) -> void:
+	if is_instance_valid(pieces):
+		pieces.open(kind)
+
+
+func close() -> void:
+	if is_instance_valid(pieces):
+		pieces.close()
 
 
 ## The volume's palette (rebuilt, so its ids match the volume's) plus alias groups mapping every name

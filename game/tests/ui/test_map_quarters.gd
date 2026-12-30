@@ -7,7 +7,7 @@ extends SceneTree
 ##   QM5  the names lie under the houses: the strokes are parted between ways and houses
 ##   godot --headless --path game --script res://tests/ui/test_map_quarters.gd   (exit = failures)
 
-const U := preload("res://tests/compass/journey_util.gd")
+const U := preload("res://people/tests/t_util.gd")
 const Ground := preload("res://ui/map/chart_ground.gd")
 
 

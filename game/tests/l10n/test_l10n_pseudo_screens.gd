@@ -110,6 +110,7 @@ func _planted() -> void:
 	_ok(ScreenWords.put("{a} of {b}, {a}", [1, "x"]) == "1 of x, 1" and ScreenWords.put("%d left", [2]) == "2 left"
 		and String(rows[0]["word"]).contains("[!!") and String(rows[0]["id"]) == "low road" and int(rows[0]["n"]) == 3,
 		"PS3 a table is said word by word and its ids are left alone; what is set in late lands in its place (%s)" % str(rows))
+	var words := UiPanelModel.shared_strings()
 	words.set_pseudo_localize(false)
 	var apart := _rows_apart()
 	var acts: Array = (DataRoot.load_json("input/actions.json") as Dictionary)["actions"]

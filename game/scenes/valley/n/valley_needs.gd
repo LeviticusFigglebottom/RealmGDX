@@ -883,7 +883,7 @@ func interact_candidates(pos: Vector3) -> Array:
 		out.append(c)
 	var res := _residents()
 	var ed: ValleyResidents.Agent = res.by_key.get(HEALER_KEY) if res != null else null
-	if ed != null and (ed.phase == ValleyResidents.PH_AT or ed.phase == ValleyResidents.PH_WALK) \
+	if ed != null and not (host is LivingValley and (host as LivingValley).town_fighters().in_a_fight(ed)) and (ed.phase == ValleyResidents.PH_AT or ed.phase == ValleyResidents.PH_WALK) \
 			and Vector2(ed.pos.x - pos.x, ed.pos.z - pos.z).length() <= REACH_M + 0.5:
 		out.append({"id": "needs:healer", "kind": "needs", "ref": ref_h, "pos": Vector3(ed.pos.x, pos.y, ed.pos.z), "reach": REACH_M, "fixed": false,
 			"bias_deg": bias})
@@ -1010,10 +1010,18 @@ func eat_meal(slot: int) -> bool:
 	if s == null or not active():
 		return false
 	drain_to_now(slot, false)
+	return serve_stew(slot)
+
+
+## The bowl itself, at every needs setting: with them off it still warms and gives wind for its hours.
+func serve_stew(slot: int) -> bool:
+	var s := _session()
+	if s == null:
+		return false
 	var r := s.submit_sim_command(slot, &"needs_consume", {"kind": "food", "nutrition": 70.0,
 		"cooked_buff": {"id": "hearty_stew", "label": ScreenWords.w("valley.needs.hearty_stew"), "stamina_bonus": 0.10, "warmth_bonus": 0.15, "remaining_hours": 6.0, "slot": TableRules.MEAL}})
 	s.submit_sim_command(slot, &"needs_consume", {"kind": "drink", "amount": 40.0})
-	_after_drain(slot)
+	after_meal(slot)
 	return bool(r.get("ok", false))
 
 
