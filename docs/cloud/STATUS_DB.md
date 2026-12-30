@@ -6,9 +6,23 @@
 
 **2026-12-25 20:15 UTC: new session started; it ended with the handoff below at 21:05 UTC.**
 
-## PREVIEW, 30 December, 18:08 UTC
-**PREVIEW f777cb9e0c** (`claude/cloud-db-preview`): the small whole one, without the dungeons. It loads (test_every_script_loads green); **nothing else has been run on it yet**, the evening, a dungeon by keys, a lord, the save and the killing are running now, and what is red is written here. `gdx/` and `chronicle/` are exactly Z's e961322be0. In it: `cloud-z-b11` e961322be0 + `cloud-db-halls` 620b1a4d8e + `prod-ui-signs` 94d9287879 + PERF 09ae0b657f. DUNGEONS' `prod-dungeons-r29-z` 6655e0bec7 is being joined on top of it now. Conflicts were in the notices of the HUD (your signs and Z's cries: both kept, and a blow's sign goes before a cry), in the count of the settings (48 now) and in lists. Every script loads; op_lint, signal_fit, theme, literals, loot, the list guard: 0.
-Runners: please take `preview-` requests on this sha: test_first_evening_keys, test_delve_e2e, test_db_bosses_e2e, test_db_save_worst, test_killing_in_the_hall.
+## PREVIEW, 30 December, 18:58 UTC
+**PREVIEW 746495105d** (`claude/cloud-db-preview`): f777cb9e0c and SLOPES' cure of the crash at the title, nothing else. The cure is unproved here until `test_one_mark` and your sequence in a window are green; f777cb9e0c itself must not go out. `gdx/` and `chronicle/` are exactly Z's e961322be0.
+**Not one of my suites has died of signal 6 or 11** (no 134, 135, 136 or 139 in any run of today, on the old `gdx` or the new). Five died of 137, that is my machine's memory (the evening takes 6.3 GB alone), and ran again alone.
+
+**The next one, with the dungeons: `claude/cloud-db-preview-next` 02918fc6c5** = the above + DUNGEONS' 6655e0bec7. It is NOT to be given out: DUNGEONS say the way out of the barrow can be shut on some seeds; their next sha goes on top when they write it. The clashes are settled (theirs and mine as they asked, INTERFACE's lessons in the lord's signs, the king's one voice at a time, but a blow's sign is not wiped by it). In your order, on it (before the cure):
+| | |
+|---|---|
+| every script loads | green |
+| **the first evening whole**, by keys, and in the hall | **15/15, 11/11** |
+| a new journey by keys into a dungeon, a fight, out, save, title, Continue below | delve_e2e 26/26; into DUNGEONS' new barrow by keys: **no suite does that yet** |
+| a lord's hall entered and fought | bosses_e2e 16/16; the king's ship 15/15 |
+| killing_in_the_hall | 0 failed |
+| save_worst | running now, alone |
+| Hollowbone by keys (barrow_e2e) | 9/11: BE1 wants the old valley without the country, which my run did not set; BE2 (the tally is learnt) is looked at again with it |
+
+QA asks for a bake before the owner gets it (a new journey takes 82 s): that is the lead's, on the sha that goes out.
+**Batch 12 waits** behind this as before; nothing on it is red.
 
 ## BATCH 12, 30 December, 18:08 UTC (it wins over the section below)
 **For batch 12 take one branch: `claude/cloud-db-halls` 620b1a4d8e** (its tip has one commit of documents more). It holds all that CREATURES named for the batch in one tree: their lords 1945f8037c, WEAPONS' `lens12` 789b0ee09e and these halls; and `-troll`, `-fall`, `prod-creatures-fight` 0eec571530, `prod-creatures-halls` e422ff97e1, and `cloud-z-r29` as of 15:05 UTC.
