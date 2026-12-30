@@ -531,6 +531,26 @@ func _shows_it_twice() -> void:
 		stuck.event._shown_own = 0                        # (his move never comes, whatever the reason)
 		return not stuck.event.owes())
 	_ok(held and not stuck.event.owes(), "LE18 and where his move does not come he can be hurt again after %.0f s" % LordEvent.OWES_AT_MOST_S)
+	# LE22: at the end of the last part, a man on his heels: he goes back and comes again with the pillar, twice; planted: he only goes round
+	var came: Array = []
+	for round_he_goes: bool in [false, true]:
+		LordEvent.planted_goes_round = round_he_goes
+		var end := _mount()
+		var m2 := end.best.world_to_cell(end._centre_world())
+		end = _begun(m2, m2 + Vector3(40, 0, 0))
+		var er := end.boss_rec()
+		end.fight.phase = 2
+		end.event._new_part(er)
+		(er.ai as MonsterAI).hp = (er.ai as MonsterAI).max_hp * 0.02
+		_tick(end, 18.0, func() -> bool:
+			var his := end.best.cell_to_world(er.cell as Vector3)
+			var gap := (his - hero.global_position) * Vector3(1, 0, 1)
+			if gap.length() > 2.0:                       # he runs after him, as anybody would
+				hero.global_position += gap.normalized() * minf(4.0 / 30.0, gap.length() - 2.0)
+			return end.event._shown_own >= 2)
+		came.append(end.event._shown_own)
+	LordEvent.planted_goes_round = false
+	_ok(came[0] >= 2 and came[1] < 2, "LE22 followed at the end of his last part he comes again with the pillar, twice; planted, he goes round before the man", str(came))
 	# LE21: at the last of his health he fights on; planted: one with a beast's heart turns and runs
 	var ran: Array = []
 	for faint: bool in [false, true]:

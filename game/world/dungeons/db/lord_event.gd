@@ -443,6 +443,7 @@ func _new_part(rec: Dictionary) -> void:
 	_shown_own = 0
 	_let_off = false
 	_at_floor = -1.0
+	_back_at = -1
 	rec.erase("hp_floor")
 
 
@@ -465,8 +466,11 @@ func _keeps_on(rec: Dictionary) -> void:
 		return
 	rec["hp_floor"] = ai.max_hp * ends
 	if ai.hp <= ai.max_hp * ends + 0.5:
-		if _back.is_empty():
+		# He goes back out of reach, and comes again with what he owes. Without a charge that is once for each showing: told to at every
+		# step, he went round the hall before the player until the part let him off (played, 30 December: 21 s, his blow came once or never).
+		if _back.is_empty() and (_meets_him() or _back_at != _shown_own or planted_goes_round):
 			_bled = 99
+			_back_at = _shown_own
 		if _at_floor < 0.0:
 			_at_floor = live.best.sim_time
 		elif live.best.sim_time - _at_floor > OWES_AT_MOST_S:      # it does not come, whatever the reason: nobody hews at one who cannot be hurt
@@ -476,6 +480,8 @@ func _keeps_on(rec: Dictionary) -> void:
 var _deed_due := false
 var _let_off := false                    # this part owes nothing more
 var _at_floor := -1.0
+var _back_at := -1                       # how often he had shown it when he last went back at the part's end
+static var planted_goes_round := false   # (test: he goes back at every step)
 const OWES_AT_MOST_S := 20.0
 
 
