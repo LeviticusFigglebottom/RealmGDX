@@ -1152,8 +1152,8 @@ const CLOAK_TURNS := 2
 ## his next step is on its way, and freely once he stands. Where it meets him it swings out once more, a little.
 const CLOAK_SWINGS := [7.0, 6.2, 5.4]      # 1/s
 const CLOAK_DAMPS := 0.45
-const CLOAK_BACK_IN := Vector2(9.0, 0.34)  # rad/s: standing, going
-const CLOAK_FREE := 0.10                   # m: over so much of its end a foot comes to bear on it
+const CLOAK_BACK_IN := Vector2(9.0, 0.14)  # rad/s: standing, going
+const CLOAK_FREE := 0.10                   # m: from so far under its hem a foot begins to bear on it
 static var cloak_reaches := false         # a planted fault: feet under its hem carry it too
 const CLOAK_MEETS := 0.35                  # so much of its pace it keeps then
 static var cloak_stiff := false            # a planted fault: one straight board that comes in slowly (test_cloak_falls)
@@ -1166,7 +1166,7 @@ const CLOAK_FLARES := Vector2(0.28, 0.16)  # for each rad it slants, and at most
 const CLOAK_BENDS := 0.30                  # rad
 const CLOAK_SLANTS := [Vector2(0.0, 0.0), Vector2(1.4, 0.10), Vector2(2.8, 0.28), Vector2(5.0, 0.44)]      # m/s -> rad
 const CLOAK_SLANT_K := 12.0                # 1/s ...
-const CLOAK_SLANT_MOST := 2.1              # ... and rad/s
+const CLOAK_SLANT_MOST := 2.6              # ... and rad/s
 const CLOAK_LEFT := Vector2(0.07, 0.6)     # rad for each m/s2 with which he gets going, and at most: his cloak stays behind
 const CLOAK_MOST := 1.2                    # rad: no further out than this
 const CLOAK_AT_HIPS := 0.62
@@ -1275,7 +1275,7 @@ func _cloak_chain(trunk: Transform3D, here: Transform3D, s: Dictionary, w: float
 			var slow: Vector2 = CLOAK_SLANTS[i - 1]
 			var fast: Vector2 = CLOAK_SLANTS[i]
 			slants += (fast.y - slow.y) * clampf((_cloak_goes / _cloak_size().y - slow.x) / (fast.x - slow.x), 0.0, 1.0)
-		slants += clampf(_cloak_gains * CLOAK_LEFT.x, 0.0, CLOAK_LEFT.y) * minf(_cloak_goes / 5.0 + 0.2, 0.35)
+		slants += clampf(_cloak_gains * CLOAK_LEFT.x, 0.0, CLOAK_LEFT.y) * minf(_cloak_goes / 5.0 + 0.2, 0.65)
 	var first := _cloak_off.x < 0.0 or _cloak_a.size() != 3
 	if dt > 0.0:
 		_cloak_slant = slants if first else _cloak_slant + clampf((slants - _cloak_slant) * (1.0 - exp(-CLOAK_SLANT_K * dt)), -CLOAK_SLANT_MOST * dt, CLOAK_SLANT_MOST * dt)
@@ -1489,7 +1489,7 @@ func _cloak_under(inv: Transform3D, hinge: Vector3, down: Vector3, out: Vector3,
 		var low := p.dot(down)
 		if low > 0.0:
 			# (what is further from its hinge than it is long goes free of its hem: a foot that comes up behind him does not carry it)
-			var under := 1.0 if cloak_reaches else smoothstep(long, long - CLOAK_FREE, Vector2(low, far).length())
+			var under := 1.0 if cloak_reaches else smoothstep(long + CLOAK_FREE, long, Vector2(low, far).length())
 			rows.append(Vector2(low, lerpf(low * back, far, under * (1.0 if i >= his else w))))
 	return rows
 
