@@ -90,6 +90,10 @@ func stand() -> Vector3:                  # behind the bar, on the keeper's side
 	return at(_side * 0.5, _gate + 3.7)
 
 
+func fork() -> Vector3:                   # where the bar rests when it is down: there he takes it over, a step beside the place's own spot
+	return at(-_side * (_lane + 0.1), _gate + 3.3)
+
+
 ## Where they come from: over the bridge, or, who says so, from behind him.
 func _behind() -> bool:
 	return int(who.get("behind", 0)) != 0
@@ -121,7 +125,7 @@ func spots() -> Array:
 	if ended() != 0:
 		return []
 	if mode == IDLE:
-		return [{"key": "mind", "at": stand(), "text": word("mind" if num("bar") == 0 else "mind_on")}]
+		return [{"key": "mind", "at": fork(), "reach": 1.2, "text": word("mind" if num("bar") == 0 else "mind_on")}]
 	if mode == TALKS:
 		return [{"key": "lift", "at": stand(), "reach": 2.0, "text": word("lift")}]
 	return []

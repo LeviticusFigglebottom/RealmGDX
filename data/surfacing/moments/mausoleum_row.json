@@ -1,6 +1,6 @@
 {
  "doc": "The mausoleum row: within hours a light burns behind one of the gates (at most `most` of them count, from the head of the street). Nearer than shy_m it goes out, and after dark_s it burns behind the open gate that lies farthest from him. A chain on a gate keeps it out; fled three times without a new chain, one chain falls. With one gate left it stays, and he knocks. heap_z: where the chains lie, metres before the middle. Two answers: stay, go.",
- "hours": [20.0, 5.0], "most": 6, "shy_m": 4.3, "dark_s": 1.1, "heap_z": 13.2,
+ "hours": [20.0, 5.0], "most": 6, "shy_m": 4.3, "dark_s": 1.1, "heap_z": 14.2,
  "cues": {"chain": "pl_chain_1", "out": "wick_out_1", "lit": "lamp_wakes_1", "slippers": "pe_step_cloth_common_1", "knock": "pe_door_knock_2"},
  "said": "People say that there is a light in the tombs at night. They say that it goes out when one goes to look, and that then it burns next door.",
  "words": {
@@ -41,7 +41,7 @@
      "after": "Before one of the tombs lies a mat, with two pairs of shoes on it, and in the evening there is a light. Over the door stands a name with a letter in it that is newer than the others. The house across the street is to let.",
      "heard": "They're quarrelling at the parish office about who's buried where. There's a Hallam who's a Hollam now. Old Miss Hallam's been in about it, she's the last of them, she's ninety. She said, \"The more the merrier.\" And that she'll be bringing a cake."},
     "go": {"title": "Over the way",
-     "text": "It is eleven steps. He stops twice, to pull down his cuffs. Before the other gate he clears his throat, and nothing happens, and he clears it again. \"You are late,\" says somebody inside. \"There was a mistake with the names, my dear.\" \"A hundred and *six* years!\" \"You might have come across and knocked,\" says Mr. Hollam, with his hat in his hand. \"So might *you*.\" It is quiet for so long that you begin to look at the yews. \"Well, come in,\" she says then. \"You're letting the dark out.\" The light goes with him. In your hand there is only a lamp with no oil in it, and it is still warm.",
+     "text": "It is nine steps. He stops twice, to pull down his cuffs. Before the other gate he clears his throat, and nothing happens, and he clears it again. \"You are late,\" says somebody inside. \"There was a mistake with the names, my dear.\" \"A hundred and *six* years!\" \"You might have come across and knocked,\" says Mr. Hollam, with his hat in his hand. \"So might *you*.\" It is quiet for so long that you begin to look at the yews. \"Well, come in,\" she says then. \"You're letting the dark out.\" The light goes with him. In your hand there is only a lamp with no oil in it, and it is still warm.",
      "win": {"item": "door_letter", "count": 1, "boon": "ancestors_nod", "boon_days": 6},
      "after": "Before one of the tombs lies a mat, with a pair of shoes on it, and in the evening there is a light there and another across the street. They are to be seen to go on and off, like people who say good night.",
      "heard": "My grandmother was a Hollam. She always said that they had a ghost who apologised. It's been so quiet lately! We've left a chair out for him, and nothing. I think he's found somebody else to be sorry to."}}},

@@ -235,7 +235,7 @@ func load_at(n: int) -> Vector3:
 	if ts < 0.0 or ahead > 7.0 or door_m + ahead > long_m + 2.0:
 		return Vector3.INF
 	var turn := _turn_at(door_m)
-	return _way_at(door_m + ahead) + Vector3(cos(turn), 0.1, -sin(turn)) * (1.55 if n == 0 else -1.55)
+	return _way_at(door_m + ahead) + Vector3(cos(turn), 0.1, -sin(turn)) * (1.4 if n == 0 else -1.4)
 
 
 func spots() -> Array:
@@ -249,7 +249,7 @@ func spots() -> Array:
 		for n in 2:
 			var q := load_at(n)
 			if q != Vector3.INF and flat(q, me()) < rule("arm_m"):
-				return [{"key": ["left", "right"][n], "at": Vector3(q.x, me().y, q.z), "reach": rule("arm_m"), "text": word("take_left" if n == 0 else "take_right")}]
+				return [{"key": ["left", "right"][n], "at": Vector3(q.x, me().y, q.z), "reach": rule("arm_m") * 1.6, "text": word("take_left" if n == 0 else "take_right")}]
 	return []
 
 
@@ -344,11 +344,11 @@ static func _draw_water(c: PoiCanvas, w: float) -> void:
 			var e := absf(x) / w + (n - 0.5) * 0.3
 			if e > 0.95:
 				continue
-			var hv := 1 + int(n * 2.6) if e < 0.8 else 0
-			var f := VoxelVolume.value_noise(x * 2.3, z * 1.6 + 9.0, 72)
-			var id_v: int = sea[0] if n < 0.45 else (sea[1] if n < 0.62 else sea[2])
+			var hv := 1 + int(n + 0.45) if e < 0.8 else 0
+			var f := VoxelVolume.value_noise(x * 5.0 + sin(z * 3.0) * 0.6, z * 0.9 + 9.0, 72)      # it lies in streaks, the way the water goes
+			var id_v: int = sea[2] if VoxelVolume.value_noise(x * 1.4 + 5.0, z * 0.5, 73) > 0.55 else (sea[0] if n < 0.5 else sea[1])
 			c.fill_id(id_v, i, c.gy, k, i, c.gy + hv, k)
-			if f > (0.8 if e < 0.75 else 0.58):
+			if f > (0.8 if e < 0.75 else 0.6):
 				c.fill("snow", i, c.gy + hv, k, i, c.gy + hv, k)
 
 

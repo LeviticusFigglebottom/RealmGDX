@@ -68,8 +68,9 @@ static func _draw_mat(c: PoiCanvas) -> void:
 
 # ------------------------------------------------------------------ the street
 
-func heap() -> Vector3:                   # at the head of the street
-	return at(0.9, rule("heap_z"))
+func heap() -> Vector3:                   # at the head of the street, off the way in: the place's own spot is not to lie under it
+	var h := hook("act:read")
+	return at(-3.0 * (signf(local(h["pos"]).x + 0.01) if not h.is_empty() else 1.0), rule("heap_z"))
 
 
 func before(i: int, m: float) -> Vector3:      # so far before a gate, on the steps or the flags
@@ -129,7 +130,7 @@ func spots() -> Array:
 	if ended() != 0 or gates.size() < 2:
 		return []
 	if num("chains") == 0:
-		return [{"key": "chains", "at": heap(), "text": word("chains")}]
+		return [{"key": "chains", "at": heap(), "reach": 1.5, "text": word("chains")}]
 	var out: Array = []
 	for i in gates.size():
 		if flat(before(i, 0.9), me()) > 3.0:                      # (asked of the ground only where he is)

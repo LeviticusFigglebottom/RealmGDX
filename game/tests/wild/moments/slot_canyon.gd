@@ -40,11 +40,13 @@ static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
 		var there: bool = await t.until(p, func() -> bool: return _floats(t, m, END), 20.0)
 		var far: float = m.flat(from, m.me())
 		var sits: bool = m.flat(m.me(), m._raft()) < 0.8
+		p.look_at(m.load_at(0) if m.load_at(0) != Vector3.INF else m.me() + Vector3.FORWARD)
 		await p.key("E")
 		await p.frames(4)
 		if m.got == 0:
 			t._gate("SC3", rides and there and sits and far > 9.0, "on the door he rides out over the land, and has it with one hand", "%.0f m from where he stood, way %.0f m" % [far, m.long_m])
 			break
+		await p.close_all()
 		await t.until(p, func() -> bool: return m.mode == m.QUIET, 40.0)
 	await t.until(p, func() -> bool: return m.ended() != 0, 30.0)
 	t._gate("SC4", m._seat == null and m.flat(m.me(), m.door_at()) > 15.0, "it sets him down far out", "%.0f m from the door's place" % m.flat(m.me(), m.door_at()))

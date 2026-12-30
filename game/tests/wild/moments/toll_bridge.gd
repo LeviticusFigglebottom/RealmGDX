@@ -24,6 +24,7 @@ static func wrong(t: Variant, p: Variant, m: PlaceMoment) -> void:
 	var night: bool = m.mode == m.IDLE and m.num("bar") == 0
 	await t.to_hour(p, HOUR)
 	await t.do(p, m, "mind")
+	await p.walk_keys(m.stand(), 0.5, 6.0)
 	var came := await _comes(t, p, m)
 	p.look_at(m.me() * 2.0 - m.at_)
 	await t.until(p, func() -> bool: return m._away < -1.0, 12.0)
@@ -45,6 +46,7 @@ static func half(t: Variant, p: Variant, m: PlaceMoment) -> void:
 
 static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
 	await t.do(p, m, "mind")
+	await p.walk_keys(m.stand(), 0.5, 6.0)
 	await _comes(t, p, m)
 	await _look(t, p, m, 1)
 	await t.do(p, m, "lift")

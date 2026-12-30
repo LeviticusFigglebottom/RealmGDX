@@ -1,6 +1,6 @@
 {
  "doc": "The slot canyon: the flood. He lays his hand on the rock while he stands on a door on the sand; comes_s, and up to comes_more_s more, later the water is there (front_mps). Whoever stands on the door rides it over the land (out_m from the mouth, the first that the ground allows) for ride_s seconds; whoever stands in the slot otherwise is washed out of it (washed_mps). Out there two things come alongside, by_mps faster than he goes: loads [left, right], load_s: how long after the mouth each sets out, arm_m: how near he can take hold. drains_s: so long the water runs off. A tale's `beast`, in an end: what stands by the thing for good.",
- "out_m": [38.0, 32.0, 26.0], "comes_s": 9.0, "comes_more_s": 5.0, "front_mps": 6.5, "washed_mps": 5.5, "ride_s": 11.0, "load_s": [0.8, 4.9], "by_mps": 1.7, "arm_m": 2.2, "drains_s": 3.0,
+ "out_m": [38.0, 32.0, 26.0], "comes_s": 9.0, "comes_more_s": 5.0, "front_mps": 6.5, "washed_mps": 5.5, "ride_s": 13.0, "load_s": [1.6, 6.4], "by_mps": 1.4, "arm_m": 2.0, "drains_s": 3.0,
  "said": "People say that it has not rained up there since the old king. They say as well that one should not leave anything lying in the canyon that one is fond of.",
  "words": {
   "listen": "Stand on the door, and lay your hand on the rock", "hark": "Leave your hand where it is",
@@ -47,7 +47,7 @@
      "text": "It is heavier than hats are. There is a man under it. He comes up streaming, small and polite, gets his elbows on the door and looks after the tub, which grows smaller. \"She'll be through the next parish by noon,\" he says. \"She'll have the wind behind her.\" He does not say it as one says something sad. On the fourth day a letter comes from the coast. It says that a pig has landed there in a tub, and that the children have stood her a dinner, and do they have to give her back. He thinks for a long time. \"No,\" he writes. \"But tell me how she is.\"",
      "win": {"item": "wet_hatband", "count": 1, "boon": "road_news", "boon_days": 6},
      "after": "By the mouth of the canyon a black hat hangs on a post, beside a door that somebody has propped up. He has got a new one. This one, he says, knows the way.",
-     "heard": "We've had a card from the sea. It isn't for us, it's for him with the hat, but everybody's read it. She's put on two stone, and she's been to a christening."}}},
+     "heard": "We've had a letter from the sea. It isn't for us, it's for him with the hat, but everybody's read it. She's put on two stone, and she's been to a christening."}}},
   {"said": "People say that there is a churchyard somewhere up there, very well kept, and that the dead do not stay in it.",
    "loads": ["coffin", "board"],
    "words": {

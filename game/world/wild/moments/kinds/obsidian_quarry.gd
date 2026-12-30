@@ -72,7 +72,8 @@ func block() -> Vector3:
 
 
 func knapper() -> Vector3:
-	return hook_at("person:knapper", -5.0, 5.5)
+	var h := hook("person:knapper")
+	return h["pos"] if not h.is_empty() else over(-5.0, 0.0, 5.5)      # (asked from above one would stand on the awning)
 
 
 ## Sides from which a man can stand at it: nothing in the way there, and never the one he has just come from.
@@ -176,7 +177,7 @@ func other() -> Vector3:
 			var back := PoiBody.turn(Vector2(0.0, -1.0), yaw)
 			return Vector3(h.x + back.x * 1.1, floor_y, h.z + back.y * 1.1)
 		2:
-			return at(local(knapper()).x + 0.1, local(knapper()).y + 1.6)
+			return over(local(knapper()).x + 0.1, 0.0, local(knapper()).y + 1.6)
 	return knapper()
 
 
