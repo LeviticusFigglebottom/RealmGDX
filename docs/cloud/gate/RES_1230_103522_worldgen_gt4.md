@@ -1,6 +1,6 @@
-# Result 1230_103522_worldgen_gt4 (part, 11:08 UTC, 7 to come)
+# Result 1230_103522_worldgen_gt4 (part, 11:11 UTC, 7 to come)
 - branch: claude/prod-country-b11; run on 7d0542fe, 908d1d16; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 11 pass, 2 not green; SCRIPT ERROR 1
+- 11 pass, 3 not green; SCRIPT ERROR 2
 
 **Taken by GT4: point 1; point 2 whole (country_sums on A and B, seeds 1 and 6); point 3 whole (test_journey_countries, all twelve seeds, in four runs); point 4 whole (test_falls_rim, test_region_plan, test_region_callers, test_rock_bars, test_village_ground, also with seed 1, 2, 3).** Point 5 is free, whoever has a hand empty.
 
@@ -32,6 +32,7 @@
 | test_falls_rim | - | PASS | 282 | 4.3 | 0 | - | 908d1d16 |
 | test_region_callers | - | PASS | 233 | 4.1 | 0 | - | 908d1d16 |
 | test_village_ground | - | RED (exit 1) | 217 | 3.3 | 1 | - | 908d1d16 |
+| test_village_ground seed 1 | seed=1 | RED (exit 1) | 257 | 3.3 | 1 | - | 908d1d16 |
 
 test_journey_countries SEEDS=9_10_11_12, the failing lines:
 ```
@@ -45,4 +46,10 @@ SCRIPT ERROR: Invalid type in function 'way_of' in base 'GDScript'. Cannot conve
 FAIL planted: a way laid as if nothing were tilled is seen: []
 ```
 
-To come: test_rock_bars, test_village_ground seed 1, test_village_ground seed 2, test_village_ground seed 3, test_journey_countries on A SEEDS=9_11, test_village_ground one line mended, test_village_ground one line mended seed 2
+test_village_ground seed 1, the failing lines:
+```
+SCRIPT ERROR: Invalid type in function 'way_of' in base 'GDScript'. Cannot convert argument 3 from Vector2 to Vector3.
+FAIL planted: a way laid as if nothing were tilled is seen: []
+```
+
+To come: test_rock_bars, test_village_ground seed 2, test_journey_countries on A SEEDS=9_11, test_village_ground one line mended, test_village_ground one line mended seed 2, test_village_ground one line mended seed 1, test_village_ground one line mended seed 3
