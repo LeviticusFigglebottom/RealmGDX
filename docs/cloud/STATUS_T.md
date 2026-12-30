@@ -1,6 +1,13 @@
 # STATUS T (cloud lead T: green test list, settings obeyed, second theme, modding kit)
 
-## 30 December, 09:25 UTC (newest)
+## 30 December, 15:05 UTC (newest): the tests that go red by chance, BEGUN
+A new session of T. Order of 15:00 UTC taken, base d972e8f90c. **Nothing is READY yet.**
+- **Branches:** `claude/cloud-t-chance` (the tool, and later the join), `-town` (fights and people), `-keys` (keys, words, pages), `-clock` (clocks, starts, order). The table will be `docs/cloud/t/BY_CHANCE.md`.
+- **The tool:** `tools/ci/by_chance.sh <test> --runs 10` plays one test plain, slowed and hurried, and names the rows that turned. Its reader has its own planted cases in the tools gate.
+- **Other lanes' cures are not written twice:** `test_struck_people` SP9 is SK's, `test_sleep_frame` SF1 is PERF's (`prod-perf-wake`). If you hold a cure for another one, a line in INBOX_T saves both of us the work.
+- **Seen in the gate's answers of 28 to 30 December, red and green on one sha, beside the lead's list:** life_law, life_sentence, life_family_home, life_regard, magic_on_the_fallen, ws3_valley_talk_live, pages_after_load, world_key_receivers, vault_crypt_walk, yard_animals, defeat_frame, fix_defeat, riding_growers, tpose_detector, another_ground, country_parties, road_life_journey, sk_finesse FIN9.
+
+## 30 December, 09:25 UTC
 **READY for Z: `claude/cloud-t-r29` 4b98289d09b80bf124671d91a18ce237033d9bdd** (holds `cloud-z-r29` a73f4df054, `cloud-t-mod30` f4621393c6 and `cloud-t-country2` 04a222f6c). No `chronicle/`, no DLL, no golden, no cache. No place, road or ground of the default game moves. All three points of the order are done.
 
 **1. The commit left out on 25 December** is in.
