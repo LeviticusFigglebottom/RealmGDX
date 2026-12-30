@@ -55,6 +55,7 @@ MASK = re.compile(r"client_seq|/seq$|next_\w*seq|checksum|state_hash|_ms(/|$)|/c
                   r"(audio|vfx|caption)_log/|last_(badge|cue|summary)_by_|(decree|plot)_mode$|valley_craft/mode$|"      # sound, pictures and what page a card was on
                   r"needs(_sim)?/(body_temp_c|cold|wetness|stamina_regen_mult)$|store/_(arrival|serial|tag_index)|wild_encounters/last_min|"      # rain on the coat, counters
                   r"board/(proclamations|_open_seen|_seen_closed)|stride:|xp/athletics|valley_surfaces/tick|journey/shops/.*/week$|"
+                  r"store/schedule/|schedule_phase$|persons/\d+/(needs/\d+|mood)$|"                 # what somebody does and feels this minute
                   r"((^|/|_)tick(_i64)?|/day|_day|_days?_left|/date|/ms)$|persons/\d+/wealth")
 # Records: what happened is written down. Alone they are not a change that lasts.
 RECORD = re.compile(r"town_life/(biz/[^/]+/(done/|serial$)|parts/own/(serial|v)$)|rumours/told/|road_life/met/[^/]+/did|"
@@ -207,6 +208,10 @@ class Reader:
         self.noise = next((r for r in rows if r["kind"] == "noise"), {"same": {}, "idle": {}, "restore": {}})
         # What two more seconds of standing about change by themselves is no choice's doing.
         self.idle = {shape(k) for k in self.noise["idle"]}
+        # Nor is what differs between two weeks in which nobody did anything (30 December 2026: a plea that opens only before the
+        # first load, and one villager's hour). It stays a fault of the run (faults(), "two runs that did nothing differ"),
+        # and is kept out of the count: too few decisions are named by this, never too many.
+        self.idle |= {shape(k) for k in self.noise["same"]}
         self.end = self.noise.get("tick", 0) + 7 * 1440
 
     def kept(self, diff):
