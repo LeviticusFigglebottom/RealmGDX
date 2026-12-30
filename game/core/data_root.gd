@@ -196,7 +196,7 @@ static func shared_json(rel: String) -> Variant:
 		return hit
 	_cached_lock.unlock()
 	var v: Variant = load_json(rel)
-	if v != null:
+	if typeof(v) != TYPE_NIL:                 # (workers ask too: no open operator, tools/op_lint)
 		_cached_lock.lock()
 		var b2: Variant = _shared.get(d, null)
 		if not (b2 is Dictionary):

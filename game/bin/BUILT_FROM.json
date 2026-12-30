@@ -1,0 +1,13 @@
+{
+ "doc": "What the Windows voxel libraries were built from (tools/dll_lint).",
+ "libraries": {
+  "realm_voxel.windows.template_debug.x86_64.dll": {
+   "sources": "28d3d82e2b0413829ae38b5e77ab7630453334c5b5dd555a74f35fcf280da289",
+   "library": "86cd6a5cc49b00d2230fb671facaa85585ca440becc1969da2cffbfe5cf22a53"
+  },
+  "realm_voxel.windows.template_release.x86_64.dll": {
+   "sources": "28d3d82e2b0413829ae38b5e77ab7630453334c5b5dd555a74f35fcf280da289",
+   "library": "57f1f8508510594d1a917bd523f629c75ae4ad34e989d0829ee082c48788cdcf"
+  }
+ }
+}

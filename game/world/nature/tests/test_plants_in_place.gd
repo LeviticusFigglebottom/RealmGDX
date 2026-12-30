@@ -79,6 +79,8 @@ static func _count(bad: Dictionary, what: String) -> int:
 ## Metres of drawn water over the ground at (x, z), 0 where none is drawn.
 func _deep(rg: RegionPager, f: RegionPageField, x: float, z: float, y: float) -> float:
 	var top: float = RegionPager.Water.top(f, floori((x - f.x0) * 2.0), floori((z - f.z0) * 2.0))
+	if top > -999.0:
+		top = RegionPager.Water.drawn(f.landscape as RegionDesign, x, z, f.water_at(x, z))      # the sheet as it is drawn there
 	if _lift > 0.0:
 		top = f.water_at(x, z)             # (dry ground beside the water has a level too)
 	return maxf(top + _lift - y, 0.0) if top > -999.0 else 0.0

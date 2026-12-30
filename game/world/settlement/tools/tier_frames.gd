@@ -3,10 +3,10 @@ extends "res://tools/visual_audit/route_perf.gd"
 ## Chronicle places (site_plans.json) and the culture asked, as town_lab.gd does, then photographs. GPU:
 ##
 ##   REALM_REGION=1 godot --path game --script res://world/settlement/tools/tier_frames.gd -- out=<dir> --saves-root=<dir> \
-##       --prefs-dir=<dir> places=town:hearthfolk,city:imperial,capital:fjordfolk [only=1,2] [hour=12,19] [eye=1.7] [views=road,gate,square,street,above]
+##       --prefs-dir=<dir> places=town:hearthfolk,city:imperial,capital:fjordfolk [only=1,2] [hour=12,19] [eye=1.7] [shapes=green,quay] [views=road,gate,square,street,above]
 ##
 ## Views (tier_<n>_<culture>_<tier>_<view>.png): road 95 m out along the arrival road, gate before the first gate, square
-## across the market, street down a side street, quarter another, compound the castle or the close, wall along the outside, above from 75 m up,
+## across the market, wayin a quarter from just outside its edge, across the same from its open side, enter where the road comes onto it, inn from the inn's door, street down a side street, quarter another, compound the castle or the close, wall along the outside, above from 75 m up,
 ## slope and slope2 the steepest great street up and down, mouth the nearest dungeon's mouth from its road.
 
 const Lab := preload("res://world/settlement/tools/town_lab.gd")
@@ -25,7 +25,14 @@ func _run() -> void:
 	var places: PackedStringArray = String(args.get("places", "town:hearthfolk,city:imperial,capital:fjordfolk")).split(",", false)
 	for p: String in places:
 		facts.append(Lab.facts_of(p))
+	if args.has("tiers"):                      # tiers=0,1,2 [seed=1]: that journey's own places at these sizes, as square_plans.gd draws them
+		facts = []
+		places = String(args["tiers"]).split(",", false)
+		SettlementPlanner.tool_tiers = Array(places).map(func(x: String) -> int: return x.to_int())
+	Quarter.tool_on = args.has("quarters")     # quarters=1: laid as quarters, as square_plans.gd has them
 	SettlementPlanner.tool_facts = facts
+	SettlementPlanner.tool_shapes = Array(String(args.get("shapes", "")).split(",", false))      # shapes=green,quay: asked of hamlet_1, hamlet_2 ...
+	preload("res://world/region/region_planner.gd").tool_villages = range(SettlementPlanner.tool_shapes.size())
 	DirAccess.make_dir_recursive_absolute(_out)
 	create_timer(float(args.get("quit_s", "420"))).timeout.connect(func() -> void:
 		print("tier_frames: hard quit (watchdog)")
@@ -96,6 +103,8 @@ func _run() -> void:
 		if i >= places.size() or (not only.is_empty() and not only.has(str(i))):
 			continue
 		var tag := "tier_%d_%s_%s" % [i, rec["culture"], String(rec.get("tier", "hamlet"))]
+		if String(rec.get("shape", "")) != "":
+			tag = "tier_%s_s%s_%d_%s" % [rec["shape"], args.get("seed", "0"), i, rec["culture"]]
 		var ty := {}
 		for b: Dictionary in rec["buildings"]:
 			ty[String(b["type"])] = int(ty.get(String(b["type"]), 0)) + 1
@@ -147,7 +156,21 @@ func _run() -> void:
 		var crowd: Array = lv.find_children("*", "SettlementCrowd", true, false)
 		var snap: Dictionary = (lv.get("session").call("sync_weather_to_world", String(world.biome_id), -1, true) as Dictionary).duplicate(true)
 		snap["minute"] = 0
-		for v: Array in views_of(rg.design, rec):
+		var views := views_of(rg.design, rec)
+		if vw.has("way"):                         # the nearest trodden way to a place of the wild (PlaceSigns), from its road
+			var line := PackedVector2Array()
+			for sg: PlaceSigns in root.find_children("*", "PlaceSigns", true, false):
+				for id: String in sg.rows:
+					var w: PackedVector2Array = sg.rows[id]["way"]
+					if w.size() > 24 and (line.is_empty() or w[0].distance_to(c) < line[0].distance_to(c)):
+						line = w
+			if not line.is_empty():
+				views.append(["way", line[0] - (line[8] - line[0]).normalized() * 3.0, line[20], 1.7, 0.2])
+		print("tier_frames: %s has the views %s; its square %s" % [tag, str(views.map(func(v0: Array) -> String: return "%s %s to %s" % [v0[0], v0[1], v0[2]])), (rec.get("space", {}) as Dictionary).get("form", "of the old kind")])
+		var jetty: Dictionary = (rec.get("space", {}) as Dictionary).get("jetty", {})
+		if not jetty.is_empty():
+			await _walk_jetty(world, rider, jetty)
+		for v: Array in views:
 			if not vw.has(String(v[0])):
 				continue
 			var at: Vector2 = v[1]
@@ -165,19 +188,107 @@ func _run() -> void:
 				snap["hour"] = hr.to_int()
 				lv.get("atmosphere_rig").call("apply_snapshot", snap, {"target_center": Vector3(at.x, world.ground_y_at(at.x, at.y), at.y),
 					"volume_radius": 18.0, "volume_height": 13.0, "apply_shader_globals": true, "precip_density_scale": 1.0})
-				cam.global_position = Vector3(at.x, world.ground_y_at(at.x, at.y) + up, at.y)
+				cam.global_position = Vector3(at.x, float(v[5]) if v.size() > 5 else world.ground_y_at(at.x, at.y) + up, at.y)
 				cam.look_at(Vector3(tgt.x, world.ground_y_at(tgt.x, tgt.y) + float(v[4]), tgt.y))
 				cam.make_current()
 				rider.visible = up > 5.0
 				await _seconds(3.0)                       # the crowd finds who is near
-				await _save("%s_%s%s" % [tag, v[0], "" if hours.size() == 1 else "_h" + hr])
+				if args.has("probe") and v[0] == String(args.get("probe_at", "across")):
+					var pa := String(args["probe"]).split_floats(",")
+					for q in range(0, pa.size() - 1, 2):
+						_probe(Vector3(pa[q], world.ground_y_at(pa[q], pa[q + 1]), pa[q + 1]))
+				if DisplayServer.get_name() == "headless":      # a trial of the way there: nothing is drawn
+					print("tier_frames: would save %s_%s" % [tag, v[0]])
+					continue
+				var file := "%s_%s%s" % [tag, v[0], "" if hours.size() == 1 else "_h" + hr]
+				for go in 6:
+					await _until(func() -> bool: return RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME) > 100, 20.0)
+					await _save(file)
+					if not _blank(root.get_texture().get_image()):
+						break
+					print("tier_frames: %s came out blank, once more" % file)
+					await _seconds(4.0)
 				if not crowd.is_empty():
 					print("tier_frames: %d townsfolk drawn" % int(crowd[0].call("drawn_mesh_count")))
 				print("tier_frames: %s_%s eye (%.1f, %.1f) fps %d draws %d" % [tag, v[0], at.x, at.y, int(Engine.get_frames_per_second()), int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))])
 	OS.kill(OS.get_process_id())
 
 
-## [name, eye, target, eye height, target height] of a settlement's views.
+## One colour all over: nothing was drawn yet.
+static func _blank(im: Image) -> bool:
+	var first := im.get_pixel(0, 0)
+	for i in range(1, 400):
+		if im.get_pixel((i * 97) % im.get_width(), (i * 61) % im.get_height()) != first:
+			return false
+	return true
+
+
+## What draws at a spot (probe=x,z,x,z..., in a window: headless a mesh has no extent): each triangle over it, near the ground, with its owner,
+## its colour, its UV (the ground's material and kind) and what paints it.
+func _probe(at: Vector3) -> void:
+	var todo: Array[Node] = [root]
+	while not todo.is_empty():
+		var n: Node = todo.pop_back()
+		todo.append_array(n.get_children(true))
+		var g := n as GeometryInstance3D
+		if g == null or not g.is_visible_in_tree() or not (g.global_transform * g.get_aabb()).grow(0.3).has_point(at):
+			continue
+		if not g is MeshInstance3D:
+			print("PROBE %s %s %s" % [at.snappedf(0.01), g.get_path(), g.global_transform * g.get_aabb()])
+			continue
+		var me := (g as MeshInstance3D).mesh
+		var to := g.global_transform.affine_inverse() * at
+		for sf in me.get_surface_count():
+			var a := me.surface_get_arrays(sf)
+			var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+			var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(vs.size()))
+			for k in range(0, ix.size() - 2, 3):
+				var v0 := vs[ix[k]]
+				var v1 := vs[ix[k + 1]]
+				var v2 := vs[ix[k + 2]]
+				if absf(v0.y - to.y) < 0.6 and Geometry2D.point_is_inside_triangle(Vector2(to.x, to.z), Vector2(v0.x, v0.z), Vector2(v1.x, v1.z), Vector2(v2.x, v2.z)):
+					var m := g.material_override if g.material_override != null else (g as MeshInstance3D).get_active_material(sf)
+					print("PROBE %s %s y %.2f colour %s uv %s normal %s by %s" % [at.snappedf(0.01), g.get_path(), v0.y, a[Mesh.ARRAY_COLOR][ix[k]] if a[Mesh.ARRAY_COLOR] != null else "-",
+						a[Mesh.ARRAY_TEX_UV][ix[k]] if a[Mesh.ARRAY_TEX_UV] != null else "-", (v1 - v0).cross(v2 - v0).normalized().snappedf(0.01), (m as ShaderMaterial).shader.resource_path if m is ShaderMaterial else str(m)])
+
+
+## A body of his size walks from the yard to the jetty's head by its own feet: does it get there, and does it stand on the boards?
+func _walk_jetty(world: ValleyWorld, rider: RigActor, jt: Dictionary) -> void:
+	var d: Vector2 = jt["dir"]
+	var from := (jt["pos"] as Vector2) - d * (float(jt["half_len"]) + 3.0)
+	var head := (jt["pos"] as Vector2) + d * (float(jt["half_len"]) - 0.5)
+	world.teleport_player(rider, Vector3(from.x, world.ground_y_at(from.x, from.y) + 0.3, from.y))
+	await _until(func() -> bool: return world.region.collision_live(from.x, from.y) and world.region.collision_live(head.x, head.y), 60.0)
+	await _seconds(1.0)
+	var b := CharacterBody3D.new()
+	var cs := CollisionShape3D.new()
+	var cap := CapsuleShape3D.new()
+	cap.radius = 0.32
+	cap.height = 1.7
+	cs.shape = cap
+	cs.position.y = 0.85
+	b.add_child(cs)
+	b.floor_snap_length = 0.35
+	world.add_child(b)
+	b.global_position = Vector3(from.x, world.ground_y_at(from.x, from.y) + 0.4, from.y)
+	var low := 99.0
+	for k in 60 * 8:
+		var to := head - Vector2(b.global_position.x, b.global_position.z)
+		if to.length() < 0.25:
+			break
+		var go := to.normalized() * 2.0
+		b.velocity = Vector3(go.x, b.velocity.y - 9.8 / 60.0, go.y)
+		b.move_and_slide()
+		if to.length() < float(jt["half_len"]):
+			low = minf(low, b.global_position.y - float(jt["deck_y"]))
+		await physics_frame
+	var left := head.distance_to(Vector2(b.global_position.x, b.global_position.z))
+	print("tier_frames: JETTY %s: he comes within %.2f m of its head and stands %.2f m over the boards (lowest %.2f), %.2f m over the water" % [
+		"walked" if left < 0.6 and absf(low) < 0.25 else "NOT WALKED", left, b.global_position.y - float(jt["deck_y"]), low, b.global_position.y - float(jt["water_y"])])
+	b.queue_free()
+
+
+## [name, eye, target, eye height, target height, the eye's own level where it is not over ground] of a settlement's views.
 static func views_of(design: RegionDesign, rec: Dictionary) -> Array:
 	var c: Vector2 = rec["pos"]
 	var arms := SettlementPlanner.road_arms(design, {"id": rec["hamlet_id"], "node": rec["hamlet_id"]})
@@ -213,7 +324,73 @@ static func views_of(design: RegionDesign, rec: Dictionary) -> Array:
 		var tw := Vector2(-gd.y, gd.x)
 		out.append(["wall", (gate["pos"] as Vector2) + gd * 16.0 + tw * 34.0, (gate["pos"] as Vector2) - tw * 6.0, EYE_M, 3.0])
 	var sq: Rect2 = rec.get("square", Rect2(c - Vector2(10, 10), Vector2(20, 20)))
-	out.append(["square", sq.position + Vector2(1.0, 1.0), sq.get_center() + sq.size * 0.12, EYE_M, 2.4])
+	var stand := sq.position + Vector2(1.0, 1.0)       # its corner, drawn in to where one can stand: on the common ground, not in a house
+	var ground: PackedVector2Array = (rec.get("space", {}) as Dictionary).get("poly", PackedVector2Array())
+	for i in 40:
+		var inside := ground.size() < 3 or Geometry2D.is_point_in_polygon(stand, ground)
+		if inside and not (rec["buildings"] as Array).any(func(b: Dictionary) -> bool: return stand.distance_to(b["pos"]) < SettlementPlanner.own_half(b).length() + 1.0):
+			break
+		stand = stand.move_toward(sq.get_center(), 0.5)
+	out.append(["square", stand, sq.get_center() + sq.size * 0.12, EYE_M, 2.4])
+	var spc: PackedVector2Array = (rec.get("space", {}) as Dictionary).get("poly", PackedVector2Array())
+	if not arms.is_empty() and spc.size() > 2:
+		var way: PackedVector2Array = arms[0]["points"]
+		var ke := minf(SettlementPlanner.poly_len(way), 80.0)
+		while ke > 0.0 and not Geometry2D.is_point_in_polygon(SettlementPlanner.poly_at(way, ke)[0], spc):
+			ke -= 0.5
+		var mid := Vector2.ZERO
+		for q3: Vector2 in spc:
+			mid += q3 / float(spc.size())
+		out.append(["enter", SettlementPlanner.poly_at(way, ke + 2.0)[0], mid, EYE_M, 1.6])
+		for ib: Dictionary in rec["buildings"]:
+			if String(ib["role"]) == "inn":
+				var od := ((ib["door"] as Vector2) - (ib["pos"] as Vector2)).normalized()
+				out.append(["inn", (ib["door"] as Vector2) + od * 1.2, mid, EYE_M, 1.6])
+				break
+	for qr: Dictionary in rec.get("quarters", []):          # a quarter from outside its way in, and from the fields
+		var ed: PackedVector2Array = qr["edge"]
+		var in_at := SettlementCity.poly_mid(qr["poly"])
+		if not arms.is_empty():
+			var wy: PackedVector2Array = arms[0]["points"]
+			var kw := minf(SettlementPlanner.poly_len(wy), 110.0)
+			while kw > 0.0 and not Geometry2D.is_point_in_polygon(SettlementPlanner.poly_at(wy, kw)[0], ed):
+				kw -= 0.5
+			out.append(["wayin", SettlementPlanner.poly_at(wy, kw + 7.0)[0], in_at, EYE_M, 2.0])
+		if (qr["open"] as Vector2) != Vector2.ZERO:
+			var op: Vector2 = qr["open"]
+			var from2 := in_at + op * 34.0
+			if String(qr["lies"]) == "bank" or String(qr["lies"]) == "stream":      # along the bank, not out of the water
+				var al := Vector2(-op.y, op.x)
+				var far2 := 0.0
+				for pq: Vector2 in qr["poly"]:
+					far2 = maxf(far2, (pq - in_at).dot(al))
+				from2 = in_at + al * (far2 + 9.0)
+			var rim: Array = (rec["space"] as Dictionary).get("edge_at", [])
+			if not rim.is_empty() and Geometry2D.get_closest_point_to_segment(rim[0], from2, in_at).distance_to(rim[0]) < 9.0:      # not from behind the fold
+				var sd := Vector2(-op.y, op.x)
+				from2 += sd * (16.0 if (from2 - (rim[0] as Vector2)).dot(sd) >= 0.0 else -16.0)
+			out.append(["across", from2, in_at, EYE_M, 2.0])
+		var ac: Array = (rec["space"] as Dictionary).get("acres", [])
+		if not ac.is_empty():                             # from the road beyond them: the fields on one hand, the farm on the other
+			var am := Vector2.ZERO
+			for a1: Dictionary in ac:
+				am += (a1["pos"] as Vector2) / float(ac.size())
+			var best := Vector2.INF
+			for st1: Dictionary in rec["streets"]:
+				var sp1: PackedVector2Array = st1["points"]
+				var k1 := 0.0
+				while bool(st1["real"]) and k1 < SettlementPlanner.poly_len(sp1):
+					var pr: Vector2 = SettlementPlanner.poly_at(sp1, k1)[0]
+					k1 += 2.0
+					if pr.distance_to(am) < 48.0 and (not best.is_finite() or pr.distance_to(in_at) > best.distance_to(in_at)):
+						best = pr
+			if best.is_finite():
+				out.append(["fields", best, am.lerp(in_at, 0.55), EYE_M, 1.6])
+		var jt: Dictionary = (rec["space"] as Dictionary).get("jetty", {})
+		if not jt.is_empty():                             # as he sees it who comes over the water in a boat
+			var jd: Vector2 = jt["dir"]
+			out.append(["water", (jt["pos"] as Vector2) + jd * (float(jt["half_len"]) + 7.0) - Vector2(-jd.y, jd.x) * 4.0, jt["pos"], EYE_M, 1.6, float(jt["water_y"]) + 1.5])
+		break
 	# the side street with the most houses, and one in another district
 	var count := {}
 	for b2: Dictionary in rec["buildings"]:

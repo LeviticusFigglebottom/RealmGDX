@@ -3261,6 +3261,11 @@
    "collections": []
   },
   {
+   "id": "world.place_ground",
+   "match": "world/place_ground.json",
+   "collections": []
+  },
+  {
    "id": "ai.animal_voices",
    "match": "ai/animal_voices.json",
    "collections": [
@@ -4964,6 +4969,11 @@
    "collections": []
   },
   {
+   "id": "themes.towns.fronts",
+   "match": "themes/*/towns/fronts.json",
+    "collections": []
+   },
+   {
    "id": "themes.towns.walkers",
    "match": "themes/*/towns/walkers.json",
    "collections": []
@@ -5297,6 +5307,11 @@
   {
    "id": "world.village_day",
    "match": "world/village_day.json",
+   "collections": []
+  },
+  {
+   "id": "world.quarter_edges",
+   "match": "world/quarter_edges.json",
    "collections": []
   },
   {

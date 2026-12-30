@@ -385,7 +385,9 @@ func _want(focus: Array[Vector3]) -> void:
 			else:
 				(_cells[e[1]] as Dictionary)[c4] = {}
 				continue
-			list.append([e[1], c4, fld, home])
+			# The mountain's loose stones there (RegionPager.rock_spots), asked for here: a page's blocks are the main thread's.
+			var stones: Array = region.rock_spots(Rect2(Vector2(c4) * CELL, Vector2(CELL, CELL))) if region != null and not home else []
+			list.append([e[1], c4, fld, home, stones])
 			_busy[Vector3i(c4.x, RINGS.keys().find(e[1]), c4.y)] = true
 		if list.is_empty():
 			continue
@@ -814,8 +816,32 @@ var _grass_to := {}          # as it was when the job went out; ValleySight puts
 func _cells_job(list: Array, out: Array, k: float) -> void:
 	var t0 := Time.get_ticks_usec()
 	for e: Array in list:
-		out.append(cell_plants(e[0], e[1], e[2], e[3], k))
+		out.append(off_stones(cell_plants(e[0], e[1], e[2], e[3], k), e[4]))
 	stats["cell_us"] = int(float(Time.get_ticks_usec() - t0) / float(maxi(list.size(), 1)))
+
+
+## A cell's plants without those that would grow through a loose stone. `stones`: (x, z, radius) each; a stone's rim is round, so grass
+## stands close about its foot.
+static func off_stones(plants: Dictionary, stones: Array) -> Dictionary:
+	if stones.is_empty():
+		return plants
+	var out := {}
+	for kind: String in plants:
+		var buf: PackedFloat32Array = plants[kind]
+		if kind.begins_with("fly_") or kind == SHAFT:
+			out[kind] = buf
+			continue
+		var kept := PackedFloat32Array()
+		for o in range(0, buf.size(), STRIDE):
+			var free := true
+			for s: Vector3 in stones:
+				if Vector2(buf[o + 3] - s.x, buf[o + 11] - s.y).length_squared() < s.z * s.z * 0.72:
+					free = false
+					break
+			if free:
+				kept.append_array(buf.slice(o, o + STRIDE))
+		out[kind] = kept
+	return out
 
 
 static func _put(out: Dictionary, kind: String, x: float, y: float, z: float, yaw: float, s: float, sy: float, tint: Color, rnd: float) -> void:
@@ -894,6 +920,15 @@ func _air(out: Dictionary, c: Vector2i, fld: F, subs: Array, pieces: Array) -> v
 				Color(NatureDesign.h2(c.x, c.y, s + 3), lerpf(float(form[0]), float(form[1]), NatureDesign.h2(c.x, c.y, s + 4)), float(form[2])), u)
 
 
+## Whether a cell is drawn as a slope, and the height (cells) of one that stands: its own, or a crag's rim's (VoxelTerrainField.hang_at).
+static func _slopes(fld: F, ci: int, cj: int) -> bool:
+	return fld.cell_bends(ci, cj) and fld.hang_at(ci, cj) == F.NO_HANG
+
+
+static func _stands(fld: F, ci: int, cj: int) -> int:
+	return fld.hang_at(ci, cj) if fld.cell_bends(ci, cj) else fld.cell_h(ci, cj)
+
+
 ## Turf, moss and roots over every step the ground makes in earth: the lip of a terrace is grown over, not cut. One hanging at
 ## a lip, turned to the drop and as long as it is high; a fern now and then at its foot.
 func _lips(out: Dictionary, c: Vector2i, fld: F, rects: Array, circles: Array, bare: Array, look: RegionBiomeLook, home: bool) -> void:
@@ -906,12 +941,23 @@ func _lips(out: Dictionary, c: Vector2i, fld: F, rects: Array, circles: Array, b
 			var ci := ci0 + i
 			var cj := cj0 + j
 			var h := fld.cell_h(ci, cj)
+			var slopes := _slopes(fld, ci, cj)
+			if slopes and _slopes(fld, ci + 1, cj) and _slopes(fld, ci - 1, cj) and _slopes(fld, ci, cj + 1) and _slopes(fld, ci, cj - 1):
+				continue                                   # out on the open slope nothing hangs
+			if not slopes:
+				h = _stands(fld, ci, cj)
 			for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-				var drop := h - fld.cell_h(ci + d.x, cj + d.y)
-				if drop < LIP or drop > 24:
+				if _slopes(fld, ci + d.x, cj + d.y):
+					continue                               # the slope begins there, or goes on
+				var edge := float(h)
+				if slopes:                                 # the slope ends in a cut over ground that stands lower: it hangs from the slope's own rim
+					edge = fld.bend_at(float(ci) + 0.5 + 0.5 * float(d.x), float(cj) + 0.5 + 0.5 * float(d.y))
+				var drop := int(round(edge - float(_stands(fld, ci + d.x, cj + d.y))))
+				# By the falls the bank runs out level with the wet rock, or at the foot of it: no drop, no lip, and the turf ended there in a
+				# ruled line. Stones and fern lie over that line (ground 4 and newer: the rock of older journeys has another edge).
+				var flush := drop < 1 and drop > -24 and slopes and fld.land_rev >= F.SPRAY_REV and not (fld is RegionPageField) and fld.cell_m(ci + d.x, cj + d.y) >> 2 == F.Mat.WET
+				if not flush and (drop < (1 if slopes else LIP) or drop > 24):
 					continue
-				if fld.cell_bends(ci, cj):
-					break                                  # it slopes: nothing hangs from it
 				if NatureDesign.h2(ci + c.x * 32 + d.x * 7, cj + c.y * 32 + d.y * 5, seed_val + 9601) > 0.62:
 					continue
 				var mb := fld.cell_m(ci, cj)
@@ -927,7 +973,7 @@ func _lips(out: Dictionary, c: Vector2i, fld: F, rects: Array, circles: Array, b
 					ok = ok and Vector2(x - kc.x, z - kc.y).length() > kc.z + 0.2
 				if not ok:
 					continue
-				var y := float(h) * Q
+				var y := edge * Q
 				if not wade.is_empty() and _water_over(fld, home, x, z, y) > WET_M:
 					continue                               # a step of the bed: nothing hangs under water
 				if is_instance_valid(look) and y > look.snow_from and look.snow_at(x, y, z, (mb >> 2) * 4 + 1) > 0.3:
@@ -935,7 +981,20 @@ func _lips(out: Dictionary, c: Vector2i, fld: F, rects: Array, circles: Array, b
 				var u := NatureDesign.h2(ci + c.x * 32, cj + c.y * 32, seed_val + 9602)
 				var tint := look.ground_colour(x, y, z, mb, false) if is_instance_valid(look) else M.top_color(mb)
 				var yaw := atan2(-float(d.y), float(d.x)) + (u - 0.5) * 0.5
+				if flush:
+					if u < 0.45:
+						var size := lerpf(0.8, 2.1, fposmod(u * 57.0, 1.0))
+						_put(out, "rim_stones", x, y, z, yaw, size, size, M.top_color(int(F.Mat.WET) * 4 + int(u * 7.0)), u)
+					elif u < 0.62:
+						_put(out, "fern", x, y, z, u * 60.0, lerpf(0.6, 1.1, u), lerpf(0.6, 1.1, u), tint, u)
+					else:
+						_put(out, "hang_wood" if hab == "forest" else "hang", x, y, z, yaw, lerpf(0.9, 1.3, u), 0.6, tint, u)
+					continue
 				_put(out, "hang_wood" if hab == "forest" or (drop > 3 and u > 0.5) else "hang", x, y, z, yaw, lerpf(0.85, 1.25, u), clampf(float(drop) * Q / 0.5, 0.55, 2.2), tint, u)
+				if slopes and u > 0.86 or drop >= 3 and u > 0.95:      # a stone or three in the rim, or the cut lies on the bank like a ruler
+					var stone := look.ground_colour(x, y, z, int(F.Mat.ROCK) * 4 + 2, false) if is_instance_valid(look) else M.top_color(int(F.Mat.ROCK) * 4 + 2)
+					var big := lerpf(0.8, 1.6, fposmod(u * 57.0, 1.0))
+					_put(out, "rim_stones", x, y, z, yaw, big, big, stone, u)
 				if drop >= 3 and u < 0.10:
 					var fx := x + float(d.x) * 0.3
 					var fz := z + float(d.y) * 0.3
@@ -967,9 +1026,10 @@ func _water_over(fld: F, home: bool, x: float, z: float, y: float) -> float:
 	if fld is RegionPageField:
 		var pf := fld as RegionPageField
 		var w := pf.water_at(x, z)
-		if w < -999.0 or w - y < WET_M or RegionPager.Water.top(pf, floori((x - pf.x0) * 2.0), floori((z - pf.z0) * 2.0)) < -999.0:
+		if w < -999.0 or RegionPager.Water.top(pf, floori((x - pf.x0) * 2.0), floori((z - pf.z0) * 2.0)) < -999.0:
 			return 0.0
-		return w - y
+		w = RegionPager.Water.drawn(pf.landscape as RegionDesign, x, z, w)      # (over a riffle the sheet slopes from level to level)
+		return w - y if w - y >= WET_M else 0.0
 	var top := fld.water_level
 	if home and is_instance_valid(region) and not region.design.bel_reach.is_empty():
 		top = maxf(top, RegionPager.Water.reach_top(region.design, fld, floori((x - fld.x0) * 2.0), floori((z - fld.z0) * 2.0)))
@@ -1018,10 +1078,18 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 	if home:
 		src = [overworld.keep_rects, overworld.keep_clear]
 	elif is_instance_valid(region):
-		var ko: Array = RegionSites.keep_outs(region.design.sites, rect)
+		var ko: Array = RegionSites.keep_outs(region.design.grounds(), rect)
 		var clear: Array = (ko[1] as Array).duplicate()
 		if is_instance_valid(region.roadside):
 			clear.append_array(region.roadside.keep_clear(rect))
+		for jt: Dictionary in region.design.jetties:            # a boat goes in and out there: no reeds about a jetty's head
+			if (jt["pos"] as Vector2).distance_to(rect.get_center()) < CELL + 12.0:
+				var jl := float(jt["half_len"])
+				var jk := -jl
+				while jk <= jl + 2.0:
+					var jp: Vector2 = (jt["pos"] as Vector2) + (jt["dir"] as Vector2) * jk
+					clear.append(Vector3(jp.x, jp.y, 2.7))
+					jk += 1.5
 		src = [ko[0], clear]
 	var near := rect.grow(2.0)
 	for rc: Rect2 in src[0]:
@@ -1095,6 +1163,7 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 			trodden.append(Vector3((it["pos"] as Vector2).x, (it["pos"] as Vector2).y, float(it["radius"]) + 1.0))
 	if ring == "mid":
 		_lips(out, c, fld, rects, circles, bare, look, home)
+	var quartered := not home and is_instance_valid(region) and (Quarter.tool_on or region.design.country_rev >= RegionSwitch.QUARTERED)
 	var gx0 := c.x * n
 	var gz0 := c.y * n
 	var wet := false
@@ -1130,12 +1199,16 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 				continue
 			var river := fld.river_edge_at(x, z)
 			var hab := habitat(mat, river)
+			var sown := false                          # ridge and furrow in a country of quarters: corn stands close, its field's own discs do not keep it off
+			if quartered and (mat == F.Mat.SILT or mat == F.Mat.SOIL) and fld.cell_r(int(floor((x - fld.x0) * F.INV_CELL)), int(floor((z - fld.z0) * F.INV_CELL))) == F.LIES_WAY:
+				sown = true
+				hab = "wheat" if mat == F.Mat.SILT else "crop"
 			if hab == "":
 				# The wet rim of a stream bears nothing green, but its stones and roots lie there.
 				if ring == "mid" and mat == F.Mat.WET and by_banks and river < WATERLINE_M and river > -1.2:
 					_on_bank(out, "edge", fld, home, x, z, 0.0, float((subs[mini(int((z - oz) * 0.5), 3) * 4 + mini(int((x - ox) * 0.5), 3)] as Array)[7]) > 0.25, look, mb, gi, gj, sal, rects, circles, bare, snowy)
 				continue
-			if home and fld.height_at(x, z) < fld.water_level + 0.04:
+			if home and (fld.height_at(x, z) < fld.water_level + 0.04 or (river < 0.0 and z < ValleyLandscapeBuilder.FALLS_LIP_Z)):      # (above the falls the open country's river runs in its bed)
 				continue
 			var sub: Array = subs[mini(int((z - oz) * 0.5), 3) * 4 + mini(int((x - ox) * 0.5), 3)]
 			if float(sub[8]) < 1.0 and hab != "shore" and NatureDesign.h2(gi, gj, sal + 9) > float(sub[8]):
@@ -1263,7 +1336,7 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 					ok = false
 					break
 			for kc2: Vector3 in circles:
-				if ok and Vector2(x - kc2.x, z - kc2.y).length() < kc2.z + 0.15:
+				if ok and not sown and Vector2(x - kc2.x, z - kc2.y).length() < kc2.z + 0.15:
 					ok = false
 			if not ok or (not bare.is_empty() and NaturePlaces.in_bare(bare, x, z)):
 				continue
@@ -1322,6 +1395,12 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 				sc *= lerpf(1.0, low, 0.4)
 			var yaw := NatureDesign.h2(gi, gj, sal + 8) * TAU if kind != "wind_ridge" else 0.6 + 0.35 * (NatureDesign.h2(gi, gj, sal + 8) - 0.5) + 0.5 * (float(sub[5]) - 0.5)
 			_put(out, kind, x, hr.x - 0.012, z, yaw, sc, sy, tint, rnd)
+			if sown and kind == "wheat":                       # no bare floor under it: three more round the first
+				for more in 3:
+					var mx := x + (NatureDesign.h2(gi, gj, sal + 20 + more) - 0.5) * step
+					var mz := z + (NatureDesign.h2(gi, gj, sal + 24 + more) - 0.5) * step
+					if fld.cell_m(int(floor((mx - fld.x0) * F.INV_CELL)), int(floor((mz - fld.z0) * F.INV_CELL))) >> 2 == F.Mat.SILT:
+						_put(out, kind, mx, fld.surface_at(mx, mz) - 0.012, mz, NatureDesign.h2(gi, gj, sal + 28 + more) * TAU, sc, sy * lerpf(0.85, 1.1, NatureDesign.h2(gi, gj, sal + 32 + more)), tint, rnd)
 	return out
 
 

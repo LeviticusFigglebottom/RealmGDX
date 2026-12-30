@@ -172,6 +172,7 @@
   "bank_stones": [0, 0, 34, 56, "mid"],
   "bank_roots": [0, 0, 30, 50, "mid"],
   "hang": [0, 0, 40, 62, "mid"],
+  "rim_stones": [0, 0, 40, 62, "mid"],
   "hang_wood": [0, 0, 40, 62, "mid"]
  },
  "default": {
