@@ -1,11 +1,13 @@
-# Result 1230_135106_slopes-seas_gt14 (part, 3 to come, 14:19 UTC, by GT14)
+# Result 1230_135106_slopes-seas_gt14 (part, 2 to come, 14:20 UTC, by GT14)
 - branch: claude/prod-slopes-seas @ 33856ec33; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
 - **7 pass, 2 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 3
 
-**Taken by GT14, still to come:** test_region_pages, world/region/tools/country_sums.gd (B, seed 1), test_great_water (again, alone). What is not named is free.
+**Taken by GT14, still to come:** test_region_pages, world/region/tools/country_sums.gd (B = 87e4b1161d, seed 1). What is not named is free.
 Running now: test_region_pages
 
-- **`test_region_plan` RED, six rows RGN-D3: the plans of country numbers 2 and 3 have other digests than the goldens.** Not the old matter of ba0d5da3aa (that gave other sums, and was cured by 908d1d163f, which this branch holds). **The parent 3918ab2173 is green, so it came with 33856ec33d (the seas)**, which takes no part of the test's goldens along. To see whether journeys already begun move, or only the bookkeeping, the sums of seed 1 (country_sums.gd, numbers 0 to 2, ground=3) run on 3918ab2173 (A) and on this commit (B).
+- **`test_region_plan` RED here, six rows RGN-D3 (the plans of country numbers 2 and 3 have other digests), and it came with 33856ec33d, the seas:** the parent 3918ab2173 is green. **Cured by the lane in 07c25abcc1** (GT7, 1230_140158). Whether journeys already begun lie as before is asked of the newest commit, 87e4b1161d, against 3918ab2173: country_sums.gd, seed 1, numbers 0 to 2, ground=3. That runs now.
+- **`test_great_water` RED, 16 rows, in 8 of the 9 countries.** Three matters: (1) medium seed 1 in all three climates: one place of five stands in the water, and with it the plan is not sound ('hamlet_5' has no node, no road to it; the highroad from gate_west stops at hamlet_4); (2) small seed 3, frozen, temperate, hot: the highroad from gate_east stops at hamlet_4, not on the valley's edge; (3) landings that cannot be walked: 4 of 317 (frozen medium 1), 1 of 92 (temperate and hot medium 1), 1 of 86 (large 2), 2 of 64, both shut in above (small 3). Not repeated: nothing in it is chance, and GT7 has it on the newer commit.
+- every_script_loads, great_water_word, shore_landings, wide_country, country_kept are green.
 
 | suite | commit | verdict | exit | seconds | peak MB | SCRIPT ERROR | leak lines | beside at start |
 |---|---|---|---|---|---|---|---|---|
