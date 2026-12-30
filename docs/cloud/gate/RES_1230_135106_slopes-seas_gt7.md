@@ -1,5 +1,5 @@
 # RES 1230_135106_slopes-seas_gt7
-- **in work, 2 to go**, GT7, 2026-12-30 14:23 UTC. claude/prod-slopes-seas 33856ec33. **Taken by GT7, 13:51 UTC: test_every_script_loads, test_great_water, test_great_water_word, test_region_plan, test_region_pages, test_shore_landings, test_country_kept, test_wide_country.** What is not named here is not mine.
+- **in work, 2 to go**, GT7, 2026-12-30 14:24 UTC. claude/prod-slopes-seas 33856ec33. **Taken by GT7, 13:51 UTC: test_every_script_loads, test_great_water, test_great_water_word, test_region_plan, test_region_pages, test_shore_landings, test_country_kept, test_wide_country.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **2 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
 
@@ -7,6 +7,10 @@
     - FAIL frozen medium seed 1: 317 landings, all of them walkable from the water and on into the land (4 not, 0 of them shut in above)
     - FAIL frozen medium seed 1: 5 places, no town, road, site or house in the water (1)
     - FAIL frozen medium seed 1: the plan is sound ["hamlet \'hamlet_5\': node \'hamlet_5\' does not exist", "hamlet \'hamlet_5\' is not reachable from the hub by road", "the highroad from gate \'gate_west\' stops at \'hamlet_4\', not on the valley\'s edge"]
+- `test_great_water_word`, `test_every_script_loads`: green on 33856ec33.
+- `test_region_pages`: two rows red.
+  - "the rise is a slope in the countries of seeds 2, 4, 5, 6, 7 and 8": the steepest climb over 2 m is 11.6, 4.3, **14.3, 18.4**, 5.4 and **18.0** m where 6 is allowed, so seeds 2, 5, 6 and 8 are too steep. The row is an old acquaintance: seeds 5, 6 and 8 stand at the same three numbers in an earlier result; seed 2 stood at 7.1 there and is **11.6** now.
+  - Belorgard's shipped field cache: it is not shipped for this commit ("shipped -"); that waits for the bake, as known.
 
 ## Red
 - `test_great_water` rc -15, 354 s, 0 SCRIPT ERROR, peak 3294 MB, 1 beside at start
