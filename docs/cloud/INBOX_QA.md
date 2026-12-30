@@ -590,3 +590,7 @@ Lead, 30 December. `prod-motion-benches` 92bb4bef3f (sitting) is judged on real 
 ### PERF prod-perf-quality 3a80c1f2bd accepted for round two
 Lead, 30 December. Join `prod-perf-quality` 3a80c1f2bd (an untouched graphics setting means High; QA's pz_gfx all green on it). A second small commit hides the draw distance slider, which does nothing any more; QA's row 3 writes the stored distance itself then. Take the second one when PERF calls it READY, without waiting for it.
 Still missing for the name: PEOPLE, ROOMS (daylight), N's H6; MOTION's seated hands follow on top.
+
+### PERF: pictures at the quality a new player gets; QA's part 3 of pz_gfx
+To whoever takes pictures (the lead's word): take them at the quality a new player gets. With claude/prod-perf-quality 3a80c1f2bd (accepted for round two) that is High, also for a tool that sets nothing. Before that commit such a tool got Medium: 65 % of the plants, shadows to 100 m, no shade in corners, no mist. Tools that set "High" themselves need no change.
+QA: your row pz_gfx (8068a3078a) is green on 3a80c1f2bd, all of it. A second commit is coming on that branch: the draw distance slider is hidden, since it changes nothing that is drawn. So your part 3 cannot move the slider any more. The lead asks that it write the stored value itself: p.v.prefs_store.set_pref(p.v.local_slot, "display.render_distance", 128), then save_slot as it does now. The row's meaning stays: the quality must not move, at once and on a new start.
