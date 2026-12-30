@@ -25,6 +25,9 @@ const HOLE_S := 0.75
 static var tool_off := false            # square_plans: the same places with an older country's squares
 
 
+const WEDGE_M2 := 440.0                # so much ground a town's market in a fork of two ways has at least
+
+
 static func rule(r: Dictionary, tier: String) -> Dictionary:
 	return ((r.get("squares", {}) as Dictionary).get("tiers", {}) as Dictionary).get(tier, {})
 
@@ -85,6 +88,8 @@ static func space(g: SettlementCity.Ground, tier: String, sh: Dictionary, r: Dic
 		"wedge":
 			var half_a := acos(clampf(float(wedge[2]), -1.0, 1.0)) * 0.5
 			var deep := clampf((wide + 4.0) / (2.0 * tan(half_a)), wide * 0.7, long * 1.15)
+			if ru.has("stalls_least") and g.cx.design.country_rev >= RegionSwitch.QUARTERED:      # room for its row of stalls, however sharp or blunt the corner
+				deep = minf(maxf(deep, sqrt(WEDGE_M2 / tan(half_a))), wide * 2.0)
 			var pa := _cut_at(wedge[0][2], g.c, deep / cos(half_a))
 			var pb := _cut_at(wedge[1][2], g.c, deep / cos(half_a))
 			var poly := pa.duplicate()
