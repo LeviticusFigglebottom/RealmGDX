@@ -5,16 +5,40 @@ Order of 30 December, 15:00 UTC. Base `d972e8f90c`, branch `claude/cloud-t-chanc
 **Which:** G is a fault of the game, cured with a row. T is a fault of the test, cured without loosening what it asks. C is a clock on a shared box, replaced by a count.
 **Proved** means runs after the cure, with `tools/ci/by_chance.sh` on this branch (plain, slowed to 12 frames a second, hurried), unless the cell says otherwise. A cell without a number of runs is not proved yet.
 
+## Where it stands, 30 December, 20:20 UTC: this goes before the cells "proved" below
+
+Runs after the cure as plain/slowed/hurried, green of all. **Merged** = on the join 52af92f23a or later; **before** = on the part's own branch before the join, which changed `rig_actor.gd` and the road's life, so it is a hint and no proof. The parts' own notes: `BY_CHANCE_keys.md`, `BY_CHANCE_clock.md`, `BY_CHANCE_town.md`.
+
+| test, row | merged | before | state |
+|---|---|---|---|
+| test_key_as_told KT5, KT5c, KT5d | 2/2, 1/1, 1/1 | 1/1, 1/1, 1/1 | green; `test_z_e_rule` and `test_sit_by_key` not run, they cover the same key |
+| test_tpose_detector STRUCK, STAIR | 1/1, 1/1, 1/1 | red 2 of 2 without the cure | green; `test_rig` and `test_stairs_walked` not run |
+| test_ws3_valley_talk_live L4 | 1/1, 1/1, - | 1/1, 2/2, 3/3 | green |
+| test_road_life_model RL14b | 1/1, 1/1, 1/1 | | green |
+| **test_road_life_journey RJ5** | plain red, slowed green | | **NOT CURED:** a party still comes up at 42 m. A second cause, or the new look at every frame is wrong |
+| **test_road_life_journey RJ7, RJ8, RJ9** | slowed red | | the card does not open after the right words; whether this is old is not known. RJ20 was never reached |
+| **test_pages_after_load PG2** | 2/2, 2/2, **0/2** | 2/2, 1/1, - | **NOT CURED when hurried:** the journal says (17), then (18). The map's part (PG7) and the rain are cured |
+| test_n_evening_e2e EV2 | - | 1/1, 1/1, 1/1 | to be played on the join |
+| test_world_key_receivers | - | -, -, 2/2 | the same; `_below` and `_saddle` too |
+| test_vault_crypt_walk VK3, VK2 | - | 2/2, 2/2, 2/2 (VK2 after its own cure only one, hurried) | the same; `test_vault_way_up` too |
+| test_defeat_frame DF3 | - | 1/1, 1/1, 1/1 | it asks LESS than it did: hours without the card and saves, not other long frames. Only together with DF6 of `prod-perf-wake` |
+| test_sk_finesse FIN9 | - | 1/1, 1/1, 1/1 | that he was swimming is inferred, not shown |
+| test_yard_animals GREET | - | 2/2, -, 1/1 | planted: 4 of 360 starts red the old way, 0 the new way |
+| test_riding_growers, test_fix_defeat DW1 | - | 1/1, -, - | one run each |
+| test_country_parties CP1, test_another_ground | - | - | not played after the cure |
+
+**For all of them:** 656 suites open the valley, 610 of them on the real clock from the first frame, and after a long frame up to four physics frames pass before any node has its turn: `await physics_frame` two or three times proves nothing. No helper cures that from inside a test; `--fixed-fps 60` in the runner would. 211 of the 610 read the wall's clock too, so try it on ten suites first. Not tried yet.
+
 ## The lead's list
 
 | test, row | cause, and how it was shown | which | cure | commit | proved |
 |---|---|---|---|---|---|
 | test_first_evening_keys FE5 | in a brawl a cut is for a fallen man only when he looks down at him; the test held the lens level (GT10 traced each click: red in 3 of 10) | T | he looks down at the middle of the one who lies there. PEOPLE wrote the same cure (98edbccd38); theirs stands here, word for word | 394d516e17, then PEOPLE's text | not proved yet here; GT10: 6 of 6 in a copy |
 | test_first_evening_keys FE7 | slowed, the captain stops him before the door and he never comes in (seen in a slowed run) | T | the watch outside is answered before he goes in again | 12acf8447e | not proved yet |
-| test_struck_people SP2, SP2b, SP3 | (1) where he strikes from hangs on who is nearest: before a stall the blow meets nobody from the counter's side and lands from the free sides (planted cases, f091e14f6a). (2) who runs is no longer where he was when the blade was lifted (PEOPLE) | T | (1) a side with no wall and nobody on it; who has fewer than three such sides is not picked. (2) PEOPLE's `_in_their_way` (98edbccd38), word for word | 394d516e17, f091e14f6a, then PEOPLE's text | not proved yet |
+| test_struck_people SP2, SP2b, SP3 | (1) where he strikes from hangs on who is nearest: before a stall the blow meets nobody from the counter's side and lands from the free sides (planted cases, f091e14f6a). (2) who runs is no longer where he was when the blade was lifted (PEOPLE) | T | (1) a side with no wall and nobody on it; who has fewer than three such sides is not picked. (2) PEOPLE's `_in_their_way` (98edbccd38), word for word | 394d516e17, f091e14f6a, then PEOPLE's text | 3 of 3 on 52af92f23a (plain 204 s, slowed 232 s, hurried 203 s), 34 rows each |
 | test_struck_people SP9 | the row had put the foe into a house's wall (SK) | T | SK's: 6e44d2084f, 26e9c284e7, in batch 11. Not written here | - | SK's |
-| test_town_dead TD5, TD6 | the watch comes up over the dead and the page of the arrest holds the keys (GT4's log, red 2 of 2 on a full box; a planted watchman turns the same rows red, answered first he does not) | T | the page is answered before he bends down. PEOPLE's two lines (98edbccd38) stand here; before a blow the page is answered too, and nobody fights him while he strikes one who lies there | 394d516e17, f091e14f6a, then PEOPLE's text | not proved yet |
-| test_key_as_told KT5, KT5b | the words are asked ten times a second and the key asked the world at the press: who steps into reach between the two was known to the key and not to the screen (planted: KT5c, KT5d) | G | the key does what the screen says at the press; otherwise the words come up with that press and the next one is theirs | 7d37e0559c | not proved yet |
+| test_town_dead TD5, TD6 | the watch comes up over the dead and the page of the arrest holds the keys (GT4's log, red 2 of 2 on a full box; a planted watchman turns the same rows red, answered first he does not) | T | the page is answered before he bends down. PEOPLE's two lines (98edbccd38) stand here; before a blow the page is answered too, and nobody fights him while he strikes one who lies there | 394d516e17, f091e14f6a, then PEOPLE's text | 3 of 3 on 52af92f23a (plain 212 s, slowed 203 s, hurried 223 s), 20 rows each |
+| test_key_as_told KT5, KT5b | the words are asked ten times a second and the key asked the world at the press: who steps into reach between the two was known to the key and not to the screen (planted: KT5c, KT5d) | G | the key does what the screen says at the press; otherwise the words come up with that press and the next one is theirs | 7d37e0559c | 3 of 3 on 52af92f23a (plain 253 s, slowed 758 s, hurried 228 s), 18 rows each, the planted ones among them |
 | test_n_evening_e2e EV2 | a card shut early leaves him on his way to his own seat; set down beside a sitter he walks back to it (by reading) | T | he gets off the bench by a step, as a player does | 3db40f90e1, ec81986ec1 | not proved yet |
 | test_settlement_planner, cost | a clock on a shared box: 463 to 596 ms of 400 on full boxes, 218 to 277 alone | C | WORLDGEN's: a1fdd47d45, ba3e039f3f on `prod-worldgen-four` (places tried and points looked at, a planted double, the clock a gate on Windows only). The one written in fbcb98a2fb is taken out again | - | WORLDGEN's; it stays by chance here until number 4 is in |
 | test_hud_perf | no file of that name on any branch of the last month; `test_wave8_hud_perf_l10n` is the only one near it, and it is green in every answer of 25 to 30 December | - | - | - | to be played |
