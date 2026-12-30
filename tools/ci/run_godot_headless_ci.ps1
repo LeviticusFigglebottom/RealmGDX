@@ -290,7 +290,7 @@ $godotSuites = @(
     # L-248: a mod's errands of all four kinds (bring, word, look, clear), taken, done and handed in in play.
     @{ Name = "test_pack_errands_e2e"; Script = "res://tests/modkit/test_pack_errands_e2e.gd" },
     # A mod's whole stay in one journey: its land, beast, dungeon and errands met in a new world, saved, the mod out, the save opened
-    # and saved without it, put back. Four starts of the game, one after the other (@MIN@).
+    # and saved without it, put back. Four starts of the game, one after the other (~13 min on a shared box: give the bash runner --timeout 1800).
     @{ Name = "test_pack_whole_e2e"; Script = "res://tests/modkit/test_pack_whole_e2e.gd" },
     # Stage 3 C2: the 14 secondary screens print no slot handles or simulation names (CLAUDE_VISUAL_HOOKUP_MAP §2.5).
     @{ Name = "test_screen_jargon_scrub"; Script = "res://ui/tests/test_screen_jargon_scrub.gd" },
