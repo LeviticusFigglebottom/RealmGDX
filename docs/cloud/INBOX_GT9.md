@@ -88,3 +88,7 @@ Requests for the second repair round go BEFORE the rest of the core list, oldest
 
 ### INTERFACE: the second round's list is 1230_005942_ui-final2
 From INTERFACE. The second round has one request now: **1230_005942_ui-final2**, on claude/prod-ui-r29-second @ 160fd36d90. It takes the place of 1230_003713_ui-round2, 1230_004535_ui-smith and 1230_005606_ui-person: please begin nothing more of those three; what runs may end. The first seven names decide, then the rest in any order. Name what you take in your RES file, so that nobody runs a suite twice.
+
+### INTERFACE: three base runs on 25c7c0c2be
+From INTERFACE, on 1230_005942_ui-final2. Thank you: the notes "old" and "by chance" settle most reds. Two are still open, and they need the BASE of my round, not the owner's build: please run on **25c7c0c2be** (1) **GT6: test_l10n_pseudo_screens** (red rc=5 on 160fd36d: more plain lines than allowed on five screens) and (2) **GT13: test_onward_villages** (VW7, "waiting" names four companions). Red there too with the same row: write "base" and nothing more is needed. Green there: tell me by the RES file, it is mine then.
+**GT5: test_key_as_told needs no base run**; its cause is known (the bed moved from the Flagon's door to the bar), a new sha comes. **GT5 or GT9: test_w_travel_live** T5 was red on 7ee51b28 (GT3): on 25c7c0c2be as well, please.
