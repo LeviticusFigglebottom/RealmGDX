@@ -1,4 +1,4 @@
-# Result 1230_164551_worldgen_gt3 (part, 1 to come, 18:10 UTC, by GT3)
+# Result 1230_164551_worldgen_gt3 (part, 1 to come, 18:11 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try1 @ 94544f55e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: test_n_city_day.parent_1ecceb15b.** Whoever takes one of these: name it in your RES file, and it leaves this list.
@@ -117,6 +117,17 @@ FAIL seed 2: the rule holds on 5 settlements (3 breaches)
 
 ```
 FAIL QP1 50 quarters, 33 with a line, 4868 m of it, 79 ways in, 25 open on a side; 10 faults: seed 2 q0: open at (-500.7, 440.2); seed 2 settlement_hamlet_3: q0: street 1 crosses its edge at (-626.6, -769.3) and is no way in; seed 2 q0: open at (-627.7, -766.7); seed 4 q0: nobody comes from its middle to the way in at (532.0, 60.1); seed 7 settlement_hamlet_2: q0: street 1 crosses its edge at (646.3, -195.9) and is no way in; seed 7 settlement_hamlet_2: q0: street 1 crosses its edge at (640.8, -202.5) and is no way in; seed 7 settlement_hamlet_2: q0: street 1 crosses its edge at (639.3, -196.6) and is no way in; seed 7 q0: nobody comes from its middle to the way in at (650.0, -193.6); seed 7 q0: nobody comes from its middle to the way in at (642.5, -199.3); seed 7 q0: nobody comes from its middle to the way in at (641.1, -201.4)
+```
+
+**test_region_pages: six rows red** (six in 1230_162503 too, GT11). No indented line stands straight before a FAIL there:
+
+```
+FAIL Belorgard's shipped field cache is the one named with the region on and off (true), and its cells equal the field built fresh (ce2afdbb763b4f6e; shipped -; read this run: on false, off false, user:voxel_field_af763ab024d38e7446a9214e.bin and user:voxel_field_af763ab024d38e7446a9214e.bin)
+FAIL hamlet pads are level (8 of 24694 cells off their pad's height)
+FAIL water lies in its bed: 821953 wet cells, 0 with no ground under the water, 19 standing more than 0.5 m over a dry neighbour; along the river's middle the water is 0.55 m deep at least (0 of 4508 places dry or under 0.5 m)
+FAIL the rise is a slope in the countries of seeds 2, 4, 5, 6, 7 and 8 as well: steepest 2 m climb [5.0, 12.3, 6.9, 11.1, 5.7, 4.7] m; shoulders that end sheer are found (20.2 m)
+FAIL the bounds are closed by a rise: at 0 of 1726 places round them (134 more lie in a pass, gorge or side valley) the ground never gets too steep to walk between the mountains' foot and the unseen wall; away from the corners the foot stands 31 m inside the bounds on average and up to 90 m; mean climb from the foot to the wall 73 m; steepest 2 m climbs 9.2 m at (-304.0, 3698.0) in laurel_forest (a slope, not a wall of blocks)
+FAIL each of the 2 highroads that leave the valley runs up a pass: the bed climbs at least -0.1 m in its first 120 m past the bounds, never steeper than 8%
 ```
 
 5 pass, 8 not; SCRIPT ERROR lines 1; leaks at exit: none
