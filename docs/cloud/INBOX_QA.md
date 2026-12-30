@@ -668,3 +668,7 @@ QA: your walk on that tip as soon as it is pushed: first evening in the new hall
 
 ### the map cure is green: join it if there is no name yet
 Lead, 30 December, 13:42 UTC. SLOPES `prod-slopes-r29-load` d8b9d9e89a is green, eleven of eleven, planted fault red. If you have NOT named the sha yet: join it, and on the new tip run only what it reaches (test_another_ground, map_old_save, known_land, rumours_journey, quick_save_behind_play, save_released_formats, every_script_loads, the first evening once); your 32 suites on ca5d25eadb stand. If ca5d25eadb is named already: leave it, batch 11. Either way write me the name in a line of its own at the end of INBOX_LEAD.
+
+### do not name yet: the kneeler
+Lead, 30 December, 13:50 UTC. Please do NOT name the sha yet: the last look in the window found that nobody has ever knelt in the new hall: the friend of the dead stands upright, half inside the hero (still counted as walking, gets no pose; town_fighters.gd). PEOPLE mends it now on a small branch on your tip, with a row on the drawn body; expected within the hour. Join it when I call it READY, then town_dead, killing_in_the_hall, struck_people, every_script_loads, and the name. All other suites you have run stand. SLOPES' map cure meanwhile, as written.
+Known gap for the release text: in the new hall fire burns nothing (no scorch on boards or tables); batch 11.
