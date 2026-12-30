@@ -7,6 +7,7 @@ extends SceneTree
 ##   FJ5  it is here in its hour, from that side: the weather he stands in; the sky's light goes over by degrees
 ##   FJ6  over a land with a weather of its own a bank stands on that land's side; he walks over the border with W and that same bank is
 ##        the front that comes on: no leap, and it is what he then stands in
+##   FJ8  what it costs the main thread
 ##   FJ7  no SCRIPT ERROR (the log), nothing drawn in a cellar's stead: a load leaves none behind
 ## REALM_REGION is set here. godot --headless --path game --script res://tests/we/test_we_front_e2e.gd -- [part=front|lands]   (some minutes)
 
@@ -276,6 +277,16 @@ func _lands() -> void:
 	_gate("FJ6b", not bank.is_empty() and ((bank["face"] as Vector3) - v.player_actor.global_position).normalized().dot(way) > 0.2, "its weather stands on its side", [b, f.lands, f.drawn()])
 	if bank.is_empty():
 		return
+	# ---- what it costs the main thread, with a bank up and the ring looked round
+	var sum := 0
+	var top := 0
+	for _i in 600:
+		var us := Time.get_ticks_usec()
+		f.on_valley_tick(v, 0.016)
+		us = Time.get_ticks_usec() - us
+		sum += us
+		top = maxi(top, us)
+	_gate("FJ8", sum / 600 < 250, "it costs a frame next to nothing", "%d us on average, %d at most, %d drawn" % [sum / 600, top, f.drawn().size()])
 	v.player_ctrl.cam_yaw = atan2(-way.x, -way.z)
 	Input.action_press(&"move_forward")
 	Input.action_press(&"sprint")
