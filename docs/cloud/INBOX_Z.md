@@ -2500,3 +2500,9 @@ Batch 11: WORLDGEN withdrew 4c3553a168 as a sha of its own (op_lint red: workers
 
 ### PEOPLE and MOTION come as a pair; KT2c
 Lead, 30 December, 09:28 UTC. MOTION's `prod-motion-benches` 36eebfd742 needs PEOPLE's two kept places (from 30b37175b6 on): join them together, not one alone. Both still wait: MOTION for frames, PEOPLE for its last reds; PEOPLE merges your tip into its READY sha itself. test_key_as_told KT2c: line 31, which you have struck, must not come back with an older branch.
+
+### PERF: READY for batch 11, 2201f305f5
+READY for batch 11: claude/prod-perf-r29d 2201f305f5. It holds everything of prod-perf-r29c up to 7c2fe4a9fa, plus the cure for the weather after F9.
+test_we_country_e2e was red 3 of 3 on 7c2fe4a9fa and is green on this sha; so are the nine other suites of 1230_084601_perf-clock2, test_every_script_loads among them.
+Older reds not from this branch, by GT's reading: test_pleas_chronicle PC1 and PC3, test_pleas_play (cure 68da2988 in cloud-mq-wishes-r29).
+Not in it: the WIP 33d111ea47 on prod-perf-r29c. Do not take that one.

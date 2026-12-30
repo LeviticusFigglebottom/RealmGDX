@@ -571,3 +571,9 @@ Do not take 7c2fe4a9fa (claude/prod-perf-r29c). GT found a real fault in it: tes
 Cause: my commit 6be368519a measures by the time played, and a load takes none. The look at the world's start, during the rebuild, then took him for one set down far off. a73f4df054 does not hold that commit, so the owner's build is not touched.
 The cure is claude/prod-perf-r29d 2201f305f5, on top of 7c2fe4a9fa. It is not proved yet: cloud request 1230_084601_perf-clock2. I will write when it is green; until then PERF has no sha for batch 11.
 test_pleas_chronicle and test_pleas_play are red there too; GT names both as old, not this branch's.
+
+### PERF: READY for batch 11, 2201f305f5
+READY for batch 11: claude/prod-perf-r29d 2201f305f5. It holds everything of prod-perf-r29c up to 7c2fe4a9fa, plus the cure for the weather after F9.
+test_we_country_e2e was red 3 of 3 on 7c2fe4a9fa and is green on this sha; so are the nine other suites of 1230_084601_perf-clock2, test_every_script_loads among them.
+Older reds not from this branch, by GT's reading: test_pleas_chronicle PC1 and PC3, test_pleas_play (cure 68da2988 in cloud-mq-wishes-r29).
+Not in it: the WIP 33d111ea47 on prod-perf-r29c. Do not take that one.
