@@ -202,3 +202,13 @@ back. `docs/MODDING.md`, "From a copy to a world and back", is the same walk for
 | The looks of a mod's land, the mod off | none, so the start town's | those of the neighbour the kept row names (`CultureRegistry.kept_land`) |
 
 Proof: `test_pack_whole_e2e` (four starts of the game), `test_refs.py`, `test_heathland_kit.py`, `test_pack_refs`.
+
+**Limits.** The smoulderback's body is the great boar's, `extends`: smaller, peat-black, ash or turf, with glowing bristles and no bones or
+clips of its own; its blows set nothing alight, for no beast's do in the open. No errand can ask for one kind of beast (`clear` takes the
+valley's two dens). A lair he emptied is lived in again once the journey is opened anew: `WildMonsters.cleared` is not saved, for the
+game's own lairs too. The land of a mod that is off keeps its shape and its place on the map; only its looks, names and beasts go.
+
+**To photograph** (New Journey, The Burnt Moors, seed 3; no switch): by day, at (-39, 300) looking south to the smoulder bed at (-39, 324), and
+one of them close by, for the coals in its crest, by day and at dusk; the mouth of The Black Cutting of Quenuven at (-409, -620) and its
+first room; then the mod off and Continue: the notice with its three lines (does it fit at 1080p and 2560x1080?) and the same ground in the
+meadow's colours.
