@@ -1,7 +1,7 @@
 # RES 1230_144653_ui-shouts1_gt7
-- **in work, 4 to go**, GT7, 2026-12-30 15:06 UTC. claude/prod-ui-shouts 6f542ef54. **Taken by GT7, 14:47 UTC: test_every_script_loads, test_killing_in_the_hall, test_crime_notice, test_toast_whole, test_n_rv_words_e2e, test_we_sight, test_we_sight_journey, test_life_stealth, test_aldric_sweep, test_bout_and_guard, test_l10n_string_table.** What is not named here is not mine.
+- **in work, 3 to go**, GT7, 2026-12-30 15:08 UTC. claude/prod-ui-shouts 6f542ef54. **Taken by GT7, 14:47 UTC: test_every_script_loads, test_killing_in_the_hall, test_crime_notice, test_toast_whole, test_n_rv_words_e2e, test_we_sight, test_we_sight_journey, test_life_stealth, test_aldric_sweep, test_bout_and_guard, test_l10n_string_table.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **6 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 2 suites.
+- **8 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 3 suites.
 
 - `test_killing_in_the_hall`: red **KH9 twice, the row and its planted twin; both by how the test sets out the killing, as far as this run shows.** No line of a dead man came in either: every line read came while Orin lived. In the planted round he plainly was not dead: his five cuts went to a man who had got up again (cut 4 and 5: state `chase`, the last blow met somebody else). In the first round he was up at cuts 2 and 3, too, and lay down again at 4 and 5. KH1 to KH8 and KH10 are green. A copy that prints how long he waits before the cuts is queued.
 
@@ -21,3 +21,5 @@
 | test_n_rv_words_e2e | 6f542ef54 | pass | 228 | 4.7 | 0 |
 | test_we_sight | 6f542ef54 | pass | 40 | 3.1 | 0 |
 | test_we_sight_journey | 6f542ef54 | pass | 169 | 4.3 | yes |
+| test_aldric_sweep | 6f542ef54 | pass | 159 | 4.4 | 0 |
+| test_l10n_string_table | 6f542ef54 | pass | 36 | 3.2 | yes |
