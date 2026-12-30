@@ -2515,7 +2515,7 @@ func _restore_wizard_focus(path: NodePath, step: int) -> void:
 
 func _preset_label(pid: String) -> String:
 	var pd := schema_config.get_preset(pid)
-	return String(pd.get("label", pid.replace("_", " ").capitalize()))
+	return M6SchemaConfig.preset_label(pd, pid) if pd.has("label") else pid.replace("_", " ").capitalize()
 
 
 func _preset_picture(pid: String) -> Texture2D:
@@ -2730,7 +2730,7 @@ func _build_setting_row() -> void:
 		var full_name := String(pack.get("name", tid.capitalize()))
 		# "Steampunk: Age of Brass & Steam" is a button too wide for the row; the button carries the setting's
 		# short name and the rest is in its tooltip.
-		tb.text = full_name.get_slice(":", 0).strip_edges()
+		tb.text = ScreenWords.row("new_game.theme.%s.name" % tid, full_name.get_slice(":", 0).strip_edges())
 		tb.tooltip_text = ("%s. %s" % [full_name, _theme_tagline_for_pack(pack)]).strip_edges()
 		tb.toggle_mode = true
 		tb.set_pressed_no_signal(tid == active_theme_id)

@@ -225,6 +225,8 @@ func _rows_apart(jump := "") -> Array[String]:
 	for sym: String in talk:
 		if sym.begins_with("menu.") and (talk[sym] as Array).size() == 1:
 			own["dialogue.choice." + sym.trim_prefix("menu.")] = String(talk[sym][0])
+	for gid: String in ["world.size", "combat.difficulty"]:      # (a sample; tools/l10n_lint/data_rows.py asks for every row)
+		own["new_game.rule.%s.line" % gid] = String(((DataRoot.load_json("config/journey_words.json") as Dictionary)["rules"][gid] as Dictionary)["line"])
 	var out: Array[String] = []
 	for key: String in own:
 		if String(own[key]) != "" and (not UiPanelModel.shared_strings().has_key(key) or ScreenWords.raw(key) != String(own[key])):

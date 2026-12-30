@@ -78,9 +78,16 @@ func open(roster: Array, settlements: Array, world_seed: int, overrides: Diction
 		var e: Dictionary = (d as Dictionary).duplicate(true)
 		e["settlement_id"] = int(home.get("id", 0))
 		e["name"] = ValleyMap.HOME_NAME
+		var place := String(e.get("place", ""))
+		for k: String in ["kind", "line", "arrive"]:
+			e[k] = ScreenWords.row("new_game.start.%s.%s" % [place, k], String(e.get(k, "")))
+		for i in (e.get("sights", []) as Array).size():
+			var s: Dictionary = e["sights"][i]
+			s["title"] = ScreenWords.row("new_game.start.%s.sight%d.title" % [place, i], String(s["title"]))
+			s["text"] = ScreenWords.row("new_game.start.%s.sight%d.text" % [place, i], String(s["text"]))
 		var worn: Variant = (e.get("lands", {}) as Dictionary).get(_home_land)
 		if worn is String:                                 # the basin wears another land than the one of the picture
-			e["line"] = worn
+			e["line"] = ScreenWords.row("new_game.start.%s.land.%s" % [place, _home_land], String(worn))
 			var own := String(e.get("picture", "")).get_basename() + "_%s.jpg" % _home_land
 			e["picture"] = own if ResourceLoader.exists(own) else ""
 		e.erase("lands")
@@ -104,12 +111,13 @@ func open(roster: Array, settlements: Array, world_seed: int, overrides: Diction
 			# The kind by the settlement's tier now (a hamlet that grew is a village when the journey jumps in later).
 			var kinds: Array = c.get("kind_by_tier", [])
 			var tier := int(hd.get("tier", (by_id[sid] as Dictionary).get("tier", -1)))
-			var kind := String(kinds[clampi(tier, 0, kinds.size() - 1)]) if tier >= 0 and not kinds.is_empty() else String(c.get("kind", ScreenWords.w("new_game.village")))
-			var line := String(c.get("line", "%s"))
+			var rung := clampi(tier, 0, kinds.size() - 1)
+			var kind := ScreenWords.row("new_game.start.country.kind%d" % rung, String(kinds[rung])) if tier >= 0 and not kinds.is_empty() else String(c.get("kind", ScreenWords.w("new_game.village")))
+			var line := ScreenWords.row("new_game.start.country.line", String(c.get("line", "%s")))
 			line = line % [kind.to_lower(), biome.replace("_", " ")] if line.count("%s") == 2 else line % biome.replace("_", " ")
 			out.append({"place": String(hd.get("id", "")), "settlement_id": sid, "name": String((by_id[sid] as Dictionary).get("name", "")),
 				"kind": kind, "line": line,
-				"arrive": String(c.get("arrive", "")), "picture": "", "sights": [], "biome": biome})
+				"arrive": ScreenWords.row("new_game.start.country.arrive", String(c.get("arrive", ""))), "picture": "", "sights": [], "biome": biome})
 	_key = key if known else ""
 	_open = out
 	return out.duplicate(true)

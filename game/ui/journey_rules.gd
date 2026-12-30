@@ -57,7 +57,8 @@ static func entries(preset: String, seed_val: int, overrides: Dictionary, way: D
 		if not by_group.has(gid):
 			by_group[gid] = []
 		(by_group[gid] as Array).append(row)
-	var label := String(sc.get_preset(preset).get("label", M6SchemaConfig.option_label(preset)))
+	var pd := sc.get_preset(preset)
+	var label := M6SchemaConfig.preset_label(pd, preset) if pd.has("label") else M6SchemaConfig.option_label(preset)
 	out[0]["name"] = label if changed.all(func(r: Dictionary) -> bool: return bool(r["by_way"])) else Words.w("menu.realm.custom", {"realm": label})
 	out.append_array(changed)
 	for g: Dictionary in sc.groups_ordered:

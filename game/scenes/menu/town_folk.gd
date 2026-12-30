@@ -20,7 +20,11 @@ static func doc() -> Dictionary:
 
 
 static func word(key: String, with := {}) -> String:
-	return String((doc().get("words", {}) as Dictionary).get(key, "")).format(with)
+	return ScreenWords.row("new_game.town." + key, String((doc().get("words", {}) as Dictionary).get(key, "")), with)
+
+
+static func _more(i: int, with := {}) -> String:
+	return ScreenWords.row("new_game.town.more%d" % i, String(((doc()["words"] as Dictionary)["more"] as Array)[i]), with)
 
 
 static func role_word(role: String) -> String:
@@ -145,7 +149,7 @@ static func home_words(ch: Object, who: Dictionary) -> String:
 		named.append(word("one_of_house", {"name": String(p["name"]), "age": int(p["age"])}))
 	var left := others.size() - named.size()
 	if left > 0:
-		return word("with_more", {"who": ", ".join(named), "more": String(((doc()["words"] as Dictionary)["more"] as Array)[1]).format({"n": left})})
+		return word("with_more", {"who": ", ".join(named), "more": _more(1, {"n": left})})
 	var last: String = named.pop_back()
 	return word("with", {"who": last if named.is_empty() else ScreenWords.w("new_game.names_and", {"names": ", ".join(named), "last": last})})
 

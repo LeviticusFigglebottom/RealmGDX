@@ -185,7 +185,7 @@ func _build() -> void:
 		var pre := InputBinder.load_preset(pid)
 		if pre.is_empty():
 			continue
-		var pb := _button("ControlsPreset_" + pid, String(pre.get("label", pid.capitalize())), 0.0)
+		var pb := _button("ControlsPreset_" + pid, ScreenWords.row("controls.preset." + pid, String(pre.get("label", pid.capitalize()))), 0.0)
 		_tells(pb, func() -> String: return String(pre.get("doc", "")))
 		pb.pressed.connect(_ask_preset.bind(pid, pb))
 		_top.add_child(pb)
@@ -1018,6 +1018,6 @@ func apply_preset(pid: String) -> bool:
 	if not bool(res.get("ok", false)):
 		_status(ScreenWords.w("settings.that_layout_cannot_be_used", {"error": String(res.get("error", ""))}))
 		return false
-	_status(ScreenWords.w("settings.layout_in_use", {"label": String(InputBinder.load_preset(pid).get("label", pid))}))
+	_status(ScreenWords.w("settings.layout_in_use", {"label": ScreenWords.row("controls.preset." + pid, String(InputBinder.load_preset(pid).get("label", pid)))}))
 	_changed("")
 	return true

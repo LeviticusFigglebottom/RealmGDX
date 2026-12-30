@@ -1175,8 +1175,8 @@ func build_ui(parent: Control, opts := {}) -> Dictionary:
 		var pd: Dictionary = presets_by_id[pid]
 		var btn := Button.new()
 		btn.name = "Preset_" + pid
-		btn.text = String(pd.get("label", pid))
-		btn.tooltip_text = String(pd.get("pitch", ""))
+		btn.text = preset_label(pd, pid)
+		btn.tooltip_text = preset_pitch(pd, pid)
 		btn.toggle_mode = true
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.add_theme_font_size_override(&"font_size", 14)
@@ -1643,7 +1643,7 @@ func refresh_ui(ui_handle: Dictionary, do_forecast := false) -> void:
 	state_box["syncing"] = true
 
 	var pd := get_preset(active_preset_id)
-	(ui_handle["pitch_label"] as Label).text = "%s: %s" % [JourneyRules.realm_name(String(pd.get("label", active_preset_id)), _user_overrides, {}), String(pd.get("pitch", ""))]
+	(ui_handle["pitch_label"] as Label).text = "%s: %s" % [JourneyRules.realm_name(preset_label(pd, active_preset_id), _user_overrides, {}), preset_pitch(pd, active_preset_id)]
 
 	var preset_buttons: Dictionary = ui_handle["preset_buttons"]
 	for pid in preset_buttons.keys():
@@ -1956,7 +1956,16 @@ func rule_label(key: String) -> String:
 ## "old_empire" -> "Old empire"; values keep their own digits and signs.
 static func option_label(value: String) -> String:
 	var t := value.replace("_", " ").strip_edges()
-	return t.left(1).to_upper() + t.substr(1) if t != "" else value
+	return ScreenWords.row("new_game.option." + value.to_lower(), t.left(1).to_upper() + t.substr(1)) if t != "" else value
+
+
+## What the page calls a preset, and the one line on it.
+static func preset_label(pd: Dictionary, pid: String) -> String:
+	return ScreenWords.row("new_game.preset.%s.label" % pid, String(pd.get("label", pid)))
+
+
+static func preset_pitch(pd: Dictionary, pid: String) -> String:
+	return ScreenWords.row("new_game.preset.%s.pitch" % pid, String(pd.get("pitch", "")))
 
 
 ## A rule's description with the file paths, type notes and cross-references to other keys taken out.

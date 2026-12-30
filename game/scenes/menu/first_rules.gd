@@ -36,13 +36,13 @@ static func make(cfg: M6SchemaConfig, p_text_scale := 1.0) -> FirstRules:
 func _build() -> void:
 	var head := Label.new()
 	head.name = "FirstRulesHead"
-	head.text = String(JourneyWords.doc().get("first_page_title", ""))
+	head.text = JourneyWords.first_title()
 	head.theme_type_variation = &"SectionLabel"
 	head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(head)
 	var under := Label.new()
 	under.name = "FirstRulesUnder"
-	under.text = String(JourneyWords.doc().get("first_page_under", ""))
+	under.text = JourneyWords.first_under()
 	under.theme_type_variation = &"SubtitleLabel"
 	under.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(under)
@@ -77,7 +77,7 @@ func _row(r: Dictionary) -> Control:
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var nm := Label.new()
 	nm.name = "RuleName"
-	nm.text = String(r["name"])
+	nm.text = JourneyWords.first_name(r)
 	nm.theme_type_variation = &"HeadingLabel"
 	nm.add_theme_font_size_override(&"font_size", _fs(18))
 	nm.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -86,7 +86,7 @@ func _row(r: Dictionary) -> Control:
 	ob.name = "Choice"
 	ob.fit_to_longest_item = true
 	ob.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	ob.tooltip_text = "%s. %s" % [String(r["name"]), JourneyWords.line(key)]
+	ob.tooltip_text = "%s. %s" % [JourneyWords.first_name(r), JourneyWords.line(key)]
 	PadControls.wire_option(ob)
 	row.add_child(ob)
 	var ln := Label.new()
@@ -99,9 +99,9 @@ func _row(r: Dictionary) -> Control:
 	WholeWords.keep(ln)
 	row.add_child(ln)
 	var values: Array = []
-	for c: Dictionary in r["choices"]:
-		ob.add_item(String(c["text"]))
-		values.append(c["value"])
+	for i in (r["choices"] as Array).size():
+		ob.add_item(JourneyWords.first_choice(r, i))
+		values.append(r["choices"][i]["value"])
 	rows[key] = {"option": ob, "values": values, "line": ln, "name": nm, "own": values.size()}
 	ob.item_selected.connect(_on_chosen.bind(key))
 	return row

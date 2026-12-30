@@ -17,6 +17,7 @@ extends RefCounted
 ## A matter has two sides ("a", "b") or three ("c"): sides(id). No draw but RealmRng; the same seed and the same days give the same matters. MULTIPLAYER_READY: the words and works are kept
 ## by slot.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const SUB_NAME := "matters"
 const SCHEMA_VERSION := 1
 const DATA_PATH := "matters/matters.json"
@@ -60,7 +61,7 @@ static func rule(key: String) -> int:
 
 
 static func word(key: String, args: Dictionary = {}) -> String:
-	return String((data().get("words", {}) as Dictionary).get(key, "")).format(args)
+	return ScreenWords.row("matters.word." + key, String((data().get("words", {}) as Dictionary).get(key, "")), args)
 
 
 static func matter(id: String) -> Dictionary:

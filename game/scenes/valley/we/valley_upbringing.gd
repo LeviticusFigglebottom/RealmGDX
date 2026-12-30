@@ -7,6 +7,7 @@ extends RefCounted
 ##          the one purse, never past what they know themselves (SkillBook.lesson)
 ## Keeps nothing: skills are the learner's (SkillBook), the day's bound is ValleySkillLessons', both saved already.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const PREFIX := "raised:"
 const WORDS_REL := "progression/household.json"
 const LESSON_MINUTES := 60
@@ -57,7 +58,7 @@ static func talk_decorate(talk: ResidentTalk, resp: Dictionary, npc: int) -> Dic
 	var p := person(talk, npc)
 	if p.is_empty() or String(p["raised"]) == "":
 		return resp
-	resp["menu"] = _with(menu, {"id": PREFIX + "ask", "label": String(words()["ask"])})
+	resp["menu"] = _with(menu, {"id": PREFIX + "ask", "label": ScreenWords.row("dialogue.ask.trade", String(words()["ask"]))})
 	return resp
 
 

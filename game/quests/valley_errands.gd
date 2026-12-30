@@ -30,6 +30,7 @@ extends RefCounted
 ## with no save field of its own, and `learned_spells` is worked out from the journal.
 ## Per player slot; no singletons (the hoard roll is the ItemLedger's own seeded stream).
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const REL := "quests/errands.json"
 const ERRAND_PREFIX := "errand_"
 const QUEST_KIND := "errand"
@@ -550,7 +551,7 @@ var _tended := -1
 
 func words(key: String, args: Dictionary = {}) -> String:
 	rows()
-	return String(_words.get(key, "")).format(args)
+	return ScreenWords.row("errands.word." + key, String(_words.get(key, "")), args)
 
 
 func asked_rows() -> Array:

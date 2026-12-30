@@ -14,6 +14,7 @@ extends RefCounted
 ##
 ## Nothing here is saved: after a load the sky says the same again.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const WORDS_REL := "realm/weather_words.json"
 const READ_S := 0.25
 const COVER_S := 2.0
@@ -349,7 +350,7 @@ static func talk_row(host: Object, resp: Dictionary) -> Dictionary:
 			at = i + 1
 	if at < 0 or on(host) == null or WeatherActs.sim_of(host) == null:
 		return resp
-	menu.insert(at, {"id": ASK_ID, "label": String(doc().get("ask", ""))})
+	menu.insert(at, {"id": ASK_ID, "label": ScreenWords.row("dialogue.ask.weather", String(doc().get("ask", "")))})
 	resp["menu"] = menu
 	return resp
 
