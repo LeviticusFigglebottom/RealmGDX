@@ -9,10 +9,12 @@ extends SceneTree
 ##     PW1  he walks on the mod's land: the ground is it, the name on the screen is one of its names
 ##     PW2  the mod's beast is there, alive, with its own body; it comes for him, his blade meets it under its name, it falls
 ##     PW3  a mouth of the mod's kind of dungeon: the prompt names it, the key takes him in, the place names it again
-##     PW4  two of its errands are taken from the board; the game is saved on the heath, and once more down in the cutting
+##     PW4  three of its errands are taken from the board, one is done and paid with a thing and a spell of the mod's; the game is
+##          saved on the heath, and once more down in the cutting
 ##   off    the mod is out. Continue
 ##     PW5  the journey opens and the screen says which mod is off and what went with it
-##     PW6  no beast, no land, no kind of dungeon, no errand, spell or thing of it is left; its errands wait, with words
+##     PW6  no beast, bed, kind of dungeon, errand or spell of it is left; where its land lay the ground is in its neighbour's
+##          looks; its open errands wait, with words, and what he was given is still his
 ##     PW7  it saves, and that save opens; the save made down in the cutting opens too, in a place of the game's own
 ##   fresh  a new journey with the mod out shows nothing of it and says nothing of it, nor does its save
 ##   on     the mod is back: the same save has it all again, and the errand can be handed in
@@ -21,7 +23,7 @@ extends SceneTree
 ## What is a player's command and what is not: the title's, New Journey's and the board's buttons are pressed as a click presses
 ## them; E, F5, F9 and the blade are input events; walking is a step a frame along the ground (tests/townlife/town_drive.gd).
 ## He is SET DOWN near the heath, the mouth and the board: the way there on foot is not walked here. His health is kept up in the
-## fight. Coming up from the cutting is done by setting him down at its mouth.
+## fight. The timber is bought by the market's own order, without the way to the stall. Coming up from the cutting is done by setting him down at its mouth.
 ##   godot --headless --path game --script res://tests/modkit/test_pack_whole_e2e.gd   (exit = failures)
 
 const U := preload("res://people/tests/t_util.gd")
@@ -33,13 +35,16 @@ const F := preload("res://world/grammar/voxel_terrain_field.gd")
 const PACK := "heathland_kit"
 const MOD_NAME := "Heathland kit"
 const REALM := "burnt_moors"
-const SEED := 1
+const SEED := 3
 const LAND := "ember_heath"
 const BEAST := "smoulderback"
+const PEOPLE := "heathkin"
 const KIND := "peat_cutting"
 const LAIR := "smoulder_bed"
 const WORD := "errand_word_of_the_fires"
+const LOOK := "errand_stones_on_the_moor"
 const PEAT := "errand_peat_for_the_hearth"
+const CHARM := "heath_charm"
 const TAG := "pack_whole"
 
 var u: Object
@@ -216,6 +221,18 @@ func _shut() -> void:
 	await d.frames(4)
 
 
+static func _mods_errand(ids: PackedStringArray) -> bool:
+	return Array(ids).any(func(i: String) -> bool: return [WORD, LOOK, PEAT].any(func(q: String) -> bool: return i.ends_with(q)))
+
+
+## The mod's thing in his pack, by the name the pack's page shows; "" when it is not there.
+func _charm() -> String:
+	for it: ItemModel in v.session.m9_world.item_ledger.list_items(v.local_slot):
+		if it.base_id == CHARM:
+			return it.display_name
+	return ""
+
+
 func _objective(q: String) -> String:
 	return String(v.session.quest_log.get_entry(v.local_slot, q).get("objective", ""))
 
@@ -243,15 +260,27 @@ func _play() -> void:
 	v = d.v
 	u.check(OS.get_environment("REALM_REGION") == "" and v.session.preset_name == REALM and v.world.region != null, "PW0 with no switch set there is a country round the town")
 	await d.frames(30)
+	u.check(_design().settlement_recs.all(func(r: Dictionary) -> bool: return String(r["culture"]) == PEOPLE), "PW0 its towns are the mod's people's")
+	var whole: Dictionary = PackPresets.whole_doc(REALM)["overrides"]
+	PackPresets.planted_folk = true
+	u.check(not whole.has("culture.enabled") and (PackPresets.whole_doc(REALM)["overrides"] as Dictionary).has("culture.enabled"), "PW0 planted: told a list with the mod's people struck out, the history settles the game's own")
+	PackPresets.planted_folk = false
 	print("     towns: %s" % str(_design().settlement_recs.map(func(r: Dictionary) -> String: return "%s, %s, %s" % [r["name"], r["culture"], r["biome"]])))
 
 	# PW4, first half: the board
-	for q: String in [WORD, PEAT]:
+	for q: String in [WORD, LOOK, PEAT]:
 		var ids := await _board()
 		u.check(ids.has("accept:" + q) and LJ.press_card(v, "accept:" + q), "PW4 the board offers %s and it is taken" % q, ids)
 		await d.frames(4)
 		await _shut()
-	u.check(_objective(WORD) != "" and _objective(PEAT) != "", "PW4 both are in the journal: %s" % _objective(PEAT))
+	u.check(_objective(WORD) != "" and _objective(LOOK) != "", "PW4 they are in the journal: %s" % _objective(WORD))
+	v.session.surfaces.submit(v.local_slot, &"buy", {"source": &"market", "good": &"timber", "qty": 2})
+	v.session.surfaces.flush()
+	var done := await _board()
+	u.check(done.has("turn_in:" + PEAT) and LJ.press_card(v, "turn_in:" + PEAT), "PW4 one is done and handed in", done)
+	await d.frames(6)
+	await _shut()
+	u.check(_charm() == "Heath Charm" and v.session.quest_board.errand_book().learned_spells(v.local_slot).size() == 1, "PW4 it paid with a thing and a spell of the mod's: %s" % _charm())
 
 	await _down()
 
@@ -343,6 +372,7 @@ func _fight() -> void:
 
 func _down() -> void:
 	var mine := _mouths(KIND)
+	mine.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return (a["mouth"] as Vector2).length() < (b["mouth"] as Vector2).length())
 	var words: Dictionary = ((ThemeData.load_json("dungeons/site_text.json") as Dictionary)["kinds"] as Dictionary).get(KIND, {})
 	print("     mouths of the mod's kind: %s" % str(mine.map(func(e: Dictionary) -> Array: return [int(e["slot"]), e["poi"], e["mouth"]])))
 	u.check(not mine.is_empty() and not words.is_empty(), "PW3 the country has a mouth of the mod's kind of dungeon")
@@ -435,10 +465,11 @@ func _off() -> void:
 	var likes := String(((CultureRegistry.kept_land(LAND)["placement"] as Dictionary)["adjacency"] as Dictionary)["prefers"][0])
 	var looks: Dictionary = (v.world.region.look as RegionBiomeLook).looks["biomes"]
 	u.check(not (_turf(p).r > _turf(p).g * 1.4) and looks.get(LAND, {}) == looks[likes], "PW6 the ground is there, in the looks of the land it liked beside it (%s), and the place is called %s" % [likes, _place_shown()], _turf(p))
-	for q: String in [WORD, PEAT]:
+	for q: String in [WORD, LOOK]:
 		u.check(_objective(q).contains("a mod that is off"), "PW6 the journal says of %s: %s" % [q, _objective(q)])
+	u.check(String(v.session.quest_log.get_entry(v.local_slot, PEAT).get("status", "")) == "completed" and _charm() == "Heath Charm", "PW6 what he did is done, and what he was given is in his pack under its name: %s" % _charm())
 	var ids := await _board()
-	u.check(not Array(ids).any(func(i: String) -> bool: return i.contains(WORD) or i.contains(PEAT)), "PW6 the board has none of its errands", ids)
+	u.check(not _mods_errand(ids), "PW6 the board has none of its errands", ids)
 	await _shut()
 	u.check(await _save(), "PW7 it saves without the mod")
 	said.clear()
@@ -461,6 +492,13 @@ func _off() -> void:
 	u.check(_heard(LJ.ScreenWordsT.w("valley.living.journey_restored")) != "" and _left_of_it().is_empty(), "PW7 the save made down in the cutting opens, with nothing of the mod", [said.keys(), _left_of_it()])
 	await d.frames(60)
 	u.check(a.distance_to(v.player_actor.global_position) < 1.0 and v.player_actor.downed_t < 0.0, "PW7 he stands firm there")
+	if v._in_dungeon:
+		var slot := ValleyWorld.dungeon_slot_at(a)
+		var sd: ValleySiteDungeons = v.world.site_dungeons
+		var room := String((sd.state(slot).get("built", {}) as Dictionary).get("entry", ""))
+		u.check(String(sd.banner(slot, room, v.local_slot).get("title", "")) != "" and a.distance_to(v.world.dungeon_entry(slot).origin) < 4.0, "PW7 at the way out of a place of the game's own: %s, %s" % [_place_shown(), sd.banner(slot, room, v.local_slot).get("kind_label", "")])
+		await LJ.press(self, v, &"interact")
+		u.check(await _until(func() -> bool: return not v._in_dungeon, 30.0), "PW7 and the key takes him up into the daylight", v.interact_prompt())
 	SiteKept.planted_strange = true
 	v.session.site_dungeon_roster = {}
 	u.check(_mouths(KIND).size() == 1, "PW7 planted: a plan of the mod's kind laid all the same is a mouth of a kind nobody knows")
@@ -479,7 +517,7 @@ func _fresh() -> void:
 	await d.frames(120)
 	u.check(_left_of_it().is_empty(), "PW8 it has nothing of the mod", _left_of_it())
 	var ids := await _board()
-	u.check(not ids.is_empty() and not Array(ids).any(func(i: String) -> bool: return i.contains(WORD) or i.contains(PEAT)), "PW8 nor has the board", ids)
+	u.check(not ids.is_empty() and not _mods_errand(ids), "PW8 nor has the board", ids)
 	await _shut()
 	u.check(await _save() and v.session.packs_played.is_empty() and _heard("is off") == "", "PW8 nor its save, and nobody speaks of a mod", said.keys())
 
@@ -491,8 +529,9 @@ func _on() -> void:
 		return
 	await d.frames(120)
 	u.check(_heard("is off") == "", "PW9 nothing is said to be missing", said.keys())
-	u.check(_heath_share() > 0.0 and not _beds().is_empty() and _mouths(KIND).size() > 0 and MonsterLook.has(BEAST), "PW9 land, beasts and mouth are there again")
-	u.check(_left_of_it().size() >= 6, "PW9 planted: asked with the mod on, the question of PW6 finds it all", _left_of_it())
+	u.check(v.session.quest_board.errand_book().learned_spells(v.local_slot).size() == 1, "PW9 he has the mod's spell again")
+	u.check(_land_names().has(v.world.get_district_at(v.player_actor.global_position)) and not _beds().is_empty() and _mouths(KIND).size() > 0 and MonsterLook.has(BEAST), "PW9 land, beasts and mouth are there again")
+	u.check(_left_of_it().size() == 6, "PW9 planted: asked with the mod on, the question of PW6 finds it all", _left_of_it())
 	u.check(not _objective(WORD).contains("a mod that is off") and _objective(WORD).contains("Orin"), "PW9 the errand has its own words back: %s" % _objective(WORD))
 	var smith: ValleyResidents.Agent = v.ai_director.residents.agent("orin_forge")
 	await _set_down(smith.pos + Vector3(4.0, 0.0, 0.0), smith.pos)

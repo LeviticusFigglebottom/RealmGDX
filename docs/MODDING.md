@@ -60,28 +60,31 @@ You need the game, a text editor, and Python 3 for the checker. Nothing is compi
    A name you missed is told by file and row, with a list of the names there are.
 4. **Turn it on.** Title, **Mods**, **Turn on** beside your pack, **Keep these for next start**. Close the game and start it again.
 5. **Begin a new world.** New Journey, and among the realms the pack's own card, **The Burnt Moors**. That realm asks for the
-   pack's land and people (8.7), so you need not touch a rule. A journey already under way gets the errands, the beast's rules and
-   the dungeon's, but no new land: a country is laid when its journey begins.
-6. **Meet it.** With the kit as it is and seed @SEED@:
+   pack's land and people (8.7), so you need not touch a rule. A journey already under way gets the errands and
+   the story, but no new land: a country is laid when its journey begins.
+6. **Meet it.** With the kit as it is and **World seed** 3:
 
    | What | Where |
    |---|---|
    | the errands | Belorgard's notice board, by the market: "Take on: ..." |
-   | the land | walk out of the valley; the banner names it (@LANDNAME@). The nearest heath is at about @HEATH@ |
-   | the beast | a smoulder bed at about @BEAST@: @BEASTN@ of them, black with coals in the crest. They sleep or root about until they see you |
-   | the kind of dungeon | the mouth at about @MOUTH@: "an old peat cutting" |
+   | the land | some 300 m south of the town, past the rim of the valley: heather, gorse, peat. The screen names the stretch, *Gorsefold* |
+   | the beast | there, at about (-39, 324): two of them in one bed, black, with coals in the crest. They sleep or root about until they see you, and run when they are badly hurt |
+   | the kind of dungeon | *The Black Cutting of Quenuven*, "an old peat cutting", at about (-409, -620), north-west, beyond the town of Quenuven |
+   | the people | the country's three towns, Varunmar, Quenuven and Fenilven, are the Heathkin's |
 
-   The numbers are metres east and south of Belorgard's market. Another seed lays another country, with its own heaths, beds and mouths.
+   The numbers are metres east and south of the middle of the first town. Another seed lays another country, with its own heaths,
+   beds and mouths.
 7. **Save**, and leave the game.
 8. **Take it out.** Title, **Mods**, **Turn off**, **Keep these for next start**, start again (or take the folder away: that is the same).
    **Continue** opens the journey and says:
 
-   > @OFFWORDS@
+   > The mod "Heathland kit" is off. Gone with it: its beasts, deep places, errands, stories, spells, finds. This journey goes on
+   > without them.
 
    Nothing is broken and nothing is lost that was not the mod's. The beasts, the beds and the peat cuttings are gone; where a
    cutting was, that place is one of the game's own kinds. The heath is there as ground, in the looks of the land it is most like.
-   An errand you had taken stays in the journal and says that it waits for the mod. What you were given stays in your pack.
-   You can go on, save, and open that save again. A new journey knows nothing of the mod.
+   The towns and their people stay. An errand you had taken stays in the journal and says that it waits for the mod. What you were
+   given stays in your pack. You can go on, save, and open that save again. A new journey knows nothing of the mod.
 9. **Put it back**, and the same save has it all again: the errand has its own words and can be handed in.
 
 All of this is walked by `game/tests/modkit/test_pack_whole_e2e.gd`, each part in a new start of the game.

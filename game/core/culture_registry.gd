@@ -264,7 +264,7 @@ static func kept_land(id: String) -> Dictionary:
 	var rows: Array = _rows(_plan, "lands")
 	_lock.unlock()
 	for l: Dictionary in rows:
-		if l["id"] == id:
+		if String(l["id"]) == id:
 			return l
 	return {}
 
