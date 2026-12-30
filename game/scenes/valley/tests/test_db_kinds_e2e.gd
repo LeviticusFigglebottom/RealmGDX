@@ -114,6 +114,7 @@ func _run() -> void:
 		await physics_frame
 	await _frames(20)
 	lv.player_actor.face_yaw = atan2(to_arch.x, to_arch.y)
+	lv.player_ctrl.cam_yaw = lv.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 	lv.player_actor.rotation.y = lv.player_actor.face_yaw
 	await _frames(2)
 	# DK2: the prompt

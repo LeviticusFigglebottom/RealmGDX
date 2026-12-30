@@ -7,6 +7,10 @@ extends SceneTree
 ##   DQ3  an heir asks for no favour that was the dead one's, and hears no answer meant for them
 ##   DQ5  The Road In: with its giver dead a step has words of its own and no keepsake from the dead; the yard and the road still
 ##        end; the stable has a new keeper within DAYS days, who is a woman of the house; an heir teaches nobody in Ser Aldric's name
+##   DQ6  work in hand from the guild, the temple or the yard: a deputy or the heir settles it, and the days nobody held the post do
+##        not count against him
+##   DQ7  who may not die yet (TownDead.needs): the innkeeper till the first night is over; whoever a quest without an ending for it
+##        names, for either of two players; nobody for a quest that has one. The list is printed with the quests' names
 ##   DQ4  PLANTED: with deaths unnoticed the sweep finds errands that hang
 ##   godot --headless --path game --script res://tests/playtest3/test_dead_in_quests.gd
 
@@ -137,6 +141,8 @@ func _initialize() -> void:
 		"the smith's heir asks no favour of his, nobody sends one to him, the others ask as before", [first, heir, s3.deeds.store.first_name(heir)])
 
 	_road()
+	_work_in_hand()
+	_who_may_not_die()
 	ValleyErrands.planted_undying = true
 	var hung := 0
 	for r: Dictionary in _world().quest_board.errand_book().asked_rows():
@@ -146,6 +152,87 @@ func _initialize() -> void:
 	_ok("DQ4", hung > 0, "PLANTED: with deaths unnoticed the sweep finds errands that are wrong", hung)
 	print("RESULT %d failed" % _failed)
 	quit(1 if _failed > 0 else 0)
+
+
+func _work_in_hand() -> void:
+	for planted: bool in [false, true]:
+		var bad: Array = []
+		var n := 0
+		for r: Dictionary in _world().quest_board.errand_book().rows().filter(func(x: Dictionary) -> bool: return x.has("giver") and not x.has("ways")):
+			var s := _world()
+			var book := s.quest_board.errand_book()
+			var giver := String(r["giver"])
+			var id := String(r["id"])
+			if not bool(book.accept(0, id).get("ok", false)):
+				bad.append([id, "not taken"])
+				continue
+			n += 1
+			_kill(s, giver, false)
+			ValleyErrands.planted_undying = planted
+			for _d in DAYS:
+				s.deeds.advance_days(1)
+				var who := book.stands_for(giver)
+				if String(book.in_hand(0, who).get("id", "")) != id:
+					bad.append([id, giver, "day %d" % _d, String(s.quest_log.get_entry(0, ValleyErrands.quest_id_of(id)).get("status", ""))])
+					break
+			if planted and not bad.is_empty():
+				ValleyErrands.planted_undying = false
+				break
+			if s.deeds.person_by_key(giver) == 0 or (int(s.deeds.store.persons[s.deeds.person_by_key(giver)].flags) & E.P_ALIVE) == 0:
+				bad.append([id, "no heir after %d days" % DAYS])
+			ValleyErrands.planted_undying = false
+		if planted:
+			_ok("DQ6", not bad.is_empty(), "PLANTED: the days run on over an empty post, and work lapses", bad)
+		else:
+			_ok("DQ6", n >= 9 and bad.is_empty(), "%d works in hand outlive their giver" % n, bad)
+
+
+func _guarded(s: ValleySession) -> Dictionary:
+	var out := {}
+	for key: String in s.deeds.store.lives["base"]:
+		var what := TownDead.needs(s, key)
+		if what != "":
+			out[key] = what
+	return out
+
+
+func _who_may_not_die() -> void:
+	var s := _world()
+	var l := OrientationLine.of(s)
+	l.offer(0, "blade", "", 0, 0)
+	l.begin(0)
+	var seen := {}
+	var bad: Array = []
+	for sid: String in OrientationLine.step_ids():
+		var at := l.current_step_id(0)
+		var g := _guarded(s)
+		seen[at] = g
+		if at == "" or g.keys() != (["marta_quillfeather"] if at in ["arrival", "welcome", "rest"] else []):
+			bad.append([at, g])
+		for c: String in l.needs(0, at):
+			l.record(0, c, int(l.needs(0, at)[c]))
+	print("INFO who may not die, by step of the road: ", seen)
+	_ok("DQ7", bad.is_empty() and seen.size() == OrientationLine.step_ids().size(), "the innkeeper till the first night is over, and nobody else for the road", bad)
+
+	bad = []
+	for r: Dictionary in _world().quest_board.errand_book().rows():
+		var s2 := _world()
+		s2.surfaces.credit_coin(0, 200)
+		var id := String(r["id"])
+		if r.has("ways"):
+			s2.quest_board.errand_book().take_asked(0, id)
+		else:
+			s2.quest_board.errand_book().accept(0, id)
+		if not _guarded(s2).is_empty():
+			bad.append([id, _guarded(s2)])
+	_ok("DQ7", bad.is_empty(), "no errand and no work in hand guards anybody: each has its ending", bad)
+
+	var s3 := _world()
+	var smith := String(s3.deeds.store.first_name(s3.deeds.person_by_key("orin_forge")))
+	s3.quest_log.accept_quest(1, {"quest_id": "x_no_ending", "state": "active", "state_token": "open", "giver_name": smith, "surfaces": {"title": "The Unwritten End", "objective": "."}}, 0)
+	var g3 := _guarded(s3)
+	s3.quest_log.complete_quest(1, "x_no_ending", 1, "")
+	_ok("DQ7", g3 == {"orin_forge": "The Unwritten End"} and _guarded(s3).is_empty(), "a quest without an ending guards whom it names, the second player's too, and only while it runs", g3)
 
 
 func _road() -> void:

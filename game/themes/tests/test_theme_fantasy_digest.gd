@@ -32,11 +32,13 @@ const _ChronicleFormat = preload("res://core/chronicle_format.gd")
 ## `m4`/`m5` after cloud X voice names gave the quest rivals names no Belorgard person has (docs/cloud/x/VOICE.md 6).
 ## They were pinned before the voice pass over the same texts; again 2026-12-22 (Z) on the merge: compared line by line with
 ## the tree before it, only words moved (coppers for silver and pence, headings in sentence case, the rivals' names).
+## Again 2026-12-29 (Z), on the repair join: all four are those of the owner's build of 25 December, 86ae59887d, whose 968 texts the join
+## has byte for byte (both dumped and compared). What moved between 22 and 25 December was not read line by line here.
 const EXPECTED := {
-	"m4": "739813dc1db7f7023babf57df10345cace61298f0df697568815d18b399d30b2",
-	"m5": "0d61820a752b0321af3525d87a8a0c65b028afc79c9ea89b39aa7258f438e346",
-	"em": "f8bd41babce4ea983b328bf0630458eb2b7b6d78824451630f0b74d72075e03d",
-	"tg": "03d25d52bdfb8cbffdf237969e6d2bf09aeeeb20728778d75b955d62b8657dce",
+	"m4": "5042b659948587d1506a3af41d20631b066e7bf5450ec243c04ee60590ebcf8f",
+	"m5": "255a2073fd41a44d6d4efa668e9499e9cb7f5388e46c70d375ecb0ca49ce361f",
+	"em": "086581a695bd9d28afc20ae422d45ee23517bb094a1d8ba29ace6845d0e9d799",
+	"tg": "ede0f830560feb0577ea7cab2248e04f66ecaad4fa557267c0317b700eabad19",
 }
 
 var _dump_dir := ""

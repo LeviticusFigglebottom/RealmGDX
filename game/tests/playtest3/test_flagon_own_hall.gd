@@ -5,10 +5,12 @@ extends SceneTree
 ##   FH3  a bed is asked for at the bar, not at the door; on the first visit by day the bed is not offered before Marta's word
 ##   FH6  dice and songs are in the hall, with room to stand at them; in a journey from before they stand before the door
 ##   FH7  the pot, the cask and the guest book of the old room are in the hall and do what they did, and the book keeps
+##   FH8  the watch does not go out after one of the four for the old matter of the loaded dice (it was out for good, and answered nobody)
 ##   FH4  PLANTED: without the mark (a journey from before) the door leads into the old room as it did
 ##   FH5  the four who lived only in the old room are people of the town there, once each, and in the hall in the evening
 ##   godot --headless --path game --script res://tests/playtest3/test_flagon_own_hall.gd
 
+const E := preload("res://people/people_enums.gd")
 const LJ := preload("res://tests/life/life_journey.gd")
 
 var fails := 0
@@ -143,6 +145,16 @@ func _run() -> void:
 	hall.open_card("cask")
 	ok("FH7", hall.card_open() and v._is_any_modal_open(), "the card opens and has the screen", "")
 	hall._on_choice("leave")
+	var cheat := int(store.person_by_key(&"brannoc"))
+	var after_him := func() -> int:
+		return store.goals.values().filter(func(g: Dictionary) -> bool: return String(g.get("goal", "")) == "arrest" and int(g.get("target", 0)) == cheat).size()
+	store.advance_to(int(store.tick) + 2 * 1440)
+	ok("FH8", int(after_him.call()) == 0, "two nights on no guard is out after Brannoc for the old loaded dice", after_him.call())
+	var matter: Array = store.events.keys().filter(func(id: int) -> bool: return (store.events[id].actors as Array).any(func(x: Array) -> bool: return int(x[0]) == cheat and int(x[1]) == 0) and String(E.DEED_KINDS[int(store.events[id].deed_kind)]) == "Theft")
+	for id: int in matter:
+		store.events[id].payload[1] = 0
+	store.advance_to(int(store.tick) + 2 * 1440)
+	ok("FH8", int(after_him.call()) > 0, "PLANTED: a matter the watch does not hold for settled sends them out", [after_him.call(), matter])
 	v.session.rooms_rev = RoomsSwitch.OLD
 	ok("FH7", hall.interact_candidates(e["room_center"]).is_empty(), "none of it in a journey from before", "")
 	fam.build(v.world, false)
