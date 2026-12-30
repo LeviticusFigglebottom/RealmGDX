@@ -1,5 +1,5 @@
 # RES 1229_222413_lead-core_gt7
-- **in work, 112 to go**, GT7, 2026-12-29 23:59 UTC. claude/cloud-z-r29 **6cde80064**, the core list, **part 5 of 6: rows 5, 11, 17 and so on, 182 rows, taken by GT7, 22:36 UTC, before everything else.** Each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). A red runs once more alone, then on 86ae59887d.
+- **in work, 110 to go**, GT7, 2026-12-29 23:59 UTC. claude/cloud-z-r29 **6cde80064**, the core list, **part 5 of 6: rows 5, 11, 17 and so on, 182 rows, taken by GT7, 22:36 UTC, before everything else.** Each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). A red runs once more alone, then on 86ae59887d.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **73 green, 6 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 8 suites.
 
@@ -13,6 +13,7 @@
 - `test_w_lord_live`, L4 twice and L6 twice: **new, and the TEST's, one cause: "night 1 ... 120: slept 0 min".** The decree does not run out and the wall is not finished because no night passes. Its own `_rest_at_inn` (line 248) presses E two metres before the Flagon's street door for the card with "sleep"; since rooms_rev (FIRST_PASS) a new journey has the town's own hall there and the bed is asked for at the bar. The shared helper `LJ.stand_for_rest` was mended for that (d309edbe8), this private one not.
   By a search of the tests at this commit, five have a private helper of that kind (E at the Flagon's door, then "sleep", without `LJ.stand_for_rest` or `own_hall`): **test_w_lord_live, test_w_court_live, test_w_travel_live, test_n_weave_e2e, test_orientation_live** (the last by GT8 and others known to differ). Expect the first four red wherever a night is needed. Mend: `LJ.stand_for_rest(self, v)` in place of the stand and the spot. **Proved: 20 of 20 with `REALM_ROOMS=0`.**
 - `test_w_collector_live` DC4: after the first debt is paid off (DC3), a second loan lapses and **no collector comes in 120 s** (his name is empty), so nobody can be refused; the only debt at hand is still the first, `stage: settled`. DC1 to DC3 and DC6 green. Green on the hub until 25 December; `realm_collectors.gd` changed since the owner's build (+48, -15). Repeat alone and on 86ae59887d follow.
+- `test_shipped_cache_fresh` SF02: 20 stale files; known, waits for the lead's bake (as test_shipped_cache). Not repeated.
 
 ## Red
 - `test_plant_bodies` rc 1, 763 s, 0 SCRIPT ERROR, peak 3132 MB, 1 beside at start
