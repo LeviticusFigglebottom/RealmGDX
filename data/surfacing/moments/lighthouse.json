@@ -1,7 +1,7 @@
 {
  "doc": "The night the lamp fails (docs/cloud/y/GREAT_SIX.md 3). By day a can of oil goes up the stair no faster than fast_mps. Within hours the lamp goes out: the crank wants turn_s between two turns; each gives `gives` of light, which is gone in burns_s; under `dim` nothing out there is lit. At turn `wake` he sees the ship, ship_m off, that is over the reef (reef_m) in comes_s. The beam lies where he looks, right within aim_deg; what it lies on for rests_s decides: beam {reef, fire, bow: an end, blind (she comes on blind_k times as fast), or nothing}. blind and nothing take half the time. leaves_m: so far from the lamp it all begins again.",
  "live_m": 150.0, "seen_m": 380.0, "shows": ["dark"],
- "hours": [21.0, 3.0], "fast_mps": 4.2, "fast_s": 0.8, "turn_s": 1.6, "gives": 0.42, "burns_s": 55.0, "dim": 0.22, "wake": 3,
+ "hours": [21.0, 3.0], "fast_mps": 3.7, "fast_s": 0.8, "turn_s": 1.6, "gives": 0.42, "burns_s": 55.0, "dim": 0.22, "wake": 3,
  "ship_m": 290.0, "reef_m": 74.0, "fire_m": 118.0, "anchor_m": 120.0, "comes_s": 170.0, "aim_deg": 9.0, "rests_s": 12.0, "blind_k": 2.0, "end_s": 3.0, "leaves_m": 45.0,
  "beam": {"reef": "saved", "fire": "seen", "bow": "blind"},
  "said": "People say that the clockwork in the lighthouse is older than the tower, and has stopped only once. They do not say what became of that night.",

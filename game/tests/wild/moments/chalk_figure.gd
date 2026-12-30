@@ -90,12 +90,16 @@ static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
 	await t.do(p, m, "call")
 	var with_him: bool = m.led
 	if String(m.tale_row().get("gait", "walk")) != "run":        # once at a run: it turns back
-		for i in 8:                        # (by the clock on the wall: a slow machine runs him a shorter way)
+		var top := 0.0
+		for i in 12:                       # his breath is given back by code: chilled by a night in the grass he would be out of it
 			if not m.led or m.flat(m.me(), m.foot_of_hill()) < 20.0:
 				break
-			await p.walk_keys(m.foot_of_hill(), 18.0, 1.5, true)
+			if p.v.get(&"player_ctrl") != null:
+				p.v.player_actor.vitals.stamina = p.v.player_actor.vitals.max_stamina
+			await p.walk_keys(m.foot_of_hill(), 18.0, 4.0, true)
+			top = maxf(top, m.pace())
 		await p.frames(4)
-		t._gate("CF5", with_him and not m.led, "whoever runs before it goes alone")
+		t._gate("CF5", with_him and not m.led, "whoever runs before it goes alone", "with him before: %s; he ran %.1f m/s; run over %.0f m short of the hill" % [with_him, top, m.flat(m.me(), m.foot_of_hill())])
 		await _go(p, m.call_at(), 1.0)
 		await t.do(p, m, "call")
 	var most := 0.0

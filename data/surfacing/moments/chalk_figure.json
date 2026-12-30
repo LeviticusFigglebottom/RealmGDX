@@ -4,7 +4,7 @@
  "hours": [6.5, 19.5], "night": [21.0, 4.0], "dawn": [4.5, 8.5], "wakes_h": 6.2,
  "cut_min": 50, "lies_s": 9.0, "beat_s": 2.6,
  "bearings": [-1.45, -0.5, 0.45], "ask_m": 62.0, "rise_at": 1.4, "coat": 3,
- "fast_mps": 4.2, "fast_s": 0.9, "runs_mps": 3.6, "grazes_s": 2.5, "halt_m": 14.0, "halt_s": 5.0, "loses_m": 30.0, "behind_m": 6.5, "horse_mps": 4.4, "seen_again": 0.3,
+ "fast_mps": 3.7, "fast_s": 0.9, "runs_mps": 3.6, "grazes_s": 2.5, "halt_m": 14.0, "halt_s": 5.0, "loses_m": 30.0, "behind_m": 6.5, "horse_mps": 4.4, "seen_again": 0.3,
  "lines": [1, 0, 2], "gait": "walk", "name_is": 2,
  "names": ["Merrow, out of Thunder, that was never sold", "Marrow, out of Rain, that was never sold", "Merrow, out of Rain, that was never sold", "Merrow, out of Rain, that was never shod"],
  "said": "People say that the horse on the hill wants scouring every seventh year, and that this is the ninth. They say too that nobody should lie down in its eye by night, and when one asks why, they ask whether one is planning to.",
