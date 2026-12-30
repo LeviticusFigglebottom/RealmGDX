@@ -616,6 +616,12 @@ void fragment() {
 	float spec = 0.22;
 	int ms = int(mat_state + 0.5);
 	int mat = ms / 4;
+	if (falls_at.w > 0.5 && mat == M_WET && length(world_pos.xz - falls_at.xy) < 42.0) {
+		// The same stone as beside it (falls_at, below, wets it): cell by cell it was a black saw's edge at the lip, and black holes through the sheet.
+		alb = corner_shade(falls_rock, corner, 0.45, 2.2);
+		mat = M_ROCK;
+		ms = M_ROCK * 4 + 2;
+	}
 	int state = ms - mat * 4;
 	float fade = 1.0 - smoothstep(detail_near, detail_far, -VERTEX.z);
 	float px = length(fwidth(world_pos.xz));
@@ -732,9 +738,10 @@ void fragment() {
 		}
 	}
 	float body = region_look && fract(face_kind) > 0.05 && fract(face_kind) < 0.07 ? 1.0 : 0.0;      // RockBody.BODY_KIND; its overhangs look down
-	if (region_look && mat == M_ROCK && (world_nrm.y > 0.04 || (body > 0.5 && world_nrm.y < -0.04)) && steep > 0.3 && white < 0.9 && skin.w < 0.5) {
+	if (region_look && mat == M_ROCK && (world_nrm.y > 0.04 || body > 0.5) && (steep > 0.3 || (body > 0.5 && world_nrm.y <= 0.04)) && white < 0.9 && skin.w < 0.5) {
 		vec4 st = crag_stone(world_pos, world_nrm, px, body);
-		float k = smoothstep(0.3, 0.55, steep) * (1.0 - white) * (1.0 - skin.w);
+		float k = (world_nrm.y > 0.04 ? smoothstep(0.3, 0.55, steep) : 1.0)      // (a grown stone's plumb and hanging sides have no steepness here: they stood pale and blank)
+			 * (1.0 - white) * (1.0 - skin.w);
 		alb *= mix(vec3(1.0), st.rgb, k);
 		alb = mix(alb, vec3(dot(alb, vec3(0.36))) * vec3(1.04, 1.12, 0.78), st.a * 0.45 * k * skin.x);
 		if (!far_ground) {
@@ -745,21 +752,20 @@ void fragment() {
 		// The falls' cliff: the country's rock in the home valley, black and shining where the spray reaches it, moss in the damp beyond.
 		vec2 to = max(abs(world_pos.xz - falls_at.xy) - vec2(falls_at.z, 5.0), vec2(0.0));
 		bool grown_rock = fract(face_kind) > 0.05 && fract(face_kind) < 0.07;
-		if (length(to) < 34.0 && mat == M_WET && world_nrm.y > 0.04) {      // cell by cell it was a black saw's edge at the lip, and black holes through the sheet
-			alb = corner_shade(falls_rock, corner, 0.45, 2.2);
-			mat = M_ROCK;
-			ms = M_ROCK * 4 + 2;
-		}
 		if (length(to) < 34.0 && mat == M_ROCK && (world_nrm.y > 0.04 || grown_rock)) {      // (a stone's plumb sides too: they stood dry and pale beside the water)
 			float off = length(to) - 3.0 * (1.0 - smoothstep(-1.0, 5.0, world_pos.y)) + (vnoise(world_pos.xz * 0.45 + 7.0) - 0.5) * 3.5 + (vnoise3(world_pos * vec3(1.7, 0.6, 1.7)) - 0.5) * 1.6;
 			if (!region_look) {
 				vec4 st = crag_stone(world_pos, world_nrm, px, grown_rock ? 0.45 : 0.0);
 				st.rgb = pow(st.rgb, vec3(1.6));      // it has been washed for a thousand years: beds and joints stand deep
 				float k = max(smoothstep(0.25, 0.55, length(world_nrm.xz) / max(abs(world_nrm.y), 0.05)), 0.7);      // (level stone too: its tops and slants lay there blank)
-				alb *= mix(vec3(1.0), st.rgb, k) * mix(0.74, 1.0, smoothstep(16.0, 30.0, length(to)));
+				alb *= mix(vec3(1.0), st.rgb, k);
 				alb = mix(alb, vec3(dot(alb, vec3(0.36))) * vec3(1.04, 1.12, 0.78), st.a * 0.18 * k);
 				NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(crag_turn(world_pos, px), 0.0)).xyz * 0.7 * k);
+			} else if (steep < 0.55 && world_nrm.y > 0.04) {
+				vec4 st = crag_stone(world_pos, world_nrm, px, grown_rock ? 0.45 : 0.0);      // level stone too: the tops and slants lay there blank
+				alb *= mix(vec3(1.0), st.rgb, 0.8 * (1.0 - smoothstep(0.3, 0.55, steep)));
 			}
+			alb *= mix(0.68, 1.0, smoothstep(16.0, 30.0, length(to)));
 			float bed = world_pos.y * 0.95 + (vnoise(world_pos.xz * 0.19 + 3.0) - 0.5) * 1.8;
 			alb *= mix(1.0, 0.46 + 0.32 * smoothstep(0.25, 0.75, vnoise(vec2(bed, 8.5))), 1.0 - smoothstep(16.0, 30.0, length(to)));      // a dark stone in darker beds, paler out on the dry hill
 			float wet = 1.0 - smoothstep(2.5, 10.0, off);

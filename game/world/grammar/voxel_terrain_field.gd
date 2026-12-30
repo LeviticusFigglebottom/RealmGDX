@@ -1276,6 +1276,12 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 			if by_stream and river < 0.5:
 				# The bed comes down to the lip in tongues, not in bars across the stream.
 				h = design(d_h, x, z + riffle(x, z) + (ValleyLandscapeBuilder._vnoise(x * 1.3, z * 0.7, 6317) - 0.5) * 2.4)
+			if by_cliff and grown_cliff and x > -77.4 and x < -68.0 and z > -184.0 and z < -175.0 and h < 11.25:
+				# The stream's right bank down to the lip: the ground lay a hand under the water there, which ran out over the cliff's head and
+				# ended in a ruled edge.
+				var edge := -76.9 + (ValleyLandscapeBuilder._vnoise(z * 0.8, 3.0, 6318) - 0.5) * 1.1
+				var up := smoothstep(edge - 0.5, edge + 0.7, x) * smoothstep(-184.0, -181.5, z) * (1.0 - smoothstep(-176.4, -175.0, z))
+				h = lerpf(h, 11.25, up)
 			var q := int(round(h * INV_CELL / float(unit))) * unit if rock.y < 0 else rock.x
 			hq[lj * w + li] = q
 			if rock.y >= 0:
