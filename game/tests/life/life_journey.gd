@@ -152,7 +152,7 @@ static func stand_for_rest(tree: SceneTree, v: LivingValley, tries := 12) -> boo
 	for _t in tries:
 		for dist: float in [2.0, 1.5, 2.6]:
 			await walk_to(tree, v, door + od * dist, 0.0)
-			for turn: float in [0.0, 0.9, -0.9, 1.6, -1.6]:         # whom he looks at has the key: he looks past those who stand about him
+			for turn: float in [0.0, PI, 2.5, -2.5]:         # what he looks at has the key: with others about him he looks at the door
 				face(v, door + od * dist + od.rotated(Vector3.UP, turn) * 4.0)
 				for _f in 3:
 					await tree.process_frame
