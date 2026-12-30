@@ -1,6 +1,6 @@
-# Magic and fire that count among people (batch 12)
+# Magic and fire that count among people (batch 11)
 
-Order: INBOX_SK, 30 December. Branch `claude/cloud-sk-people`, on `cloud-z-r29` 4bac27e0a6 + PEOPLE's rules `prod-people-dead2-r29` 9db9a8cbee.
+Order: INBOX_SK, 30 December. Branch `claude/cloud-sk-people`, on d972e8f90c (the last piece of round two).
 What follows a blow is PEOPLE's and stays so (`town_fighters.gd`, `town_dead.gd`); this only lets other things than a blade begin it.
 
 ## What it was
@@ -22,7 +22,12 @@ a thrown axe, a bolt and a fan of flame went through him; and one who lay struck
 | practises in the yard | the first shot that meets somebody is a warning, the second within ten seconds is meant |
 | strikes from further off than 18 m | the bold and the watch come that far for him |
 
-The cast itself is not charged beside the wound: the wound is the deed (`MagicLaw.on_cast`, "harm").
+**One cast, one charge.** A spell that is seen to strike somebody as it leaves his hand is not charged as a cast: the wound is the deed (`MagicLaw.on_cast`,
+"harm"). If it then meets nobody, the law judges the cast 1.6 s later. And when a cast was charged first and somebody steps into its way, or treads into the fire of
+a rune, the wound is charged and the charge for the cast is lifted (`TownFighters._one_charge`).
+
+**Fire that goes on by itself ends nobody:** a burn on them, a second burn where they lie, a house in flames. Whoever is needed, whoever is young and any
+grown one is struck down and comes to; a child is not touched. To die takes a new shot, spell or blade at one who lies there, and those the rules keep live through that too.
 
 ## A spell seen in the street (`game/magic/street_eyes.gd`)
 What the place thinks of a school is its own people's law (`MagicLaw.regime_here`: a town of the fenfolk fears Flame, one of the wellfolk
