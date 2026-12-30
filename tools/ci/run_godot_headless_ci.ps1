@@ -601,6 +601,7 @@ $godotSuites = @(
     @{ Name = "test_esc_hamlet_inn"; Script = "res://tests/ui/test_esc_hamlet_inn.gd" },
     # P1 perf: the Flagon's door parks the valley and keeps the inn warm (no rebuild either way), 0 orphans.
     @{ Name = "test_door_parking"; Script = "res://tests/prod_perf/test_door_parking.gd" },
+    @{ Name = "test_sound_and_parking"; Script = "res://tests/prod_perf/test_sound_and_parking.gd" },
     @{ Name = "test_journey_card"; Script = "res://tests/prod_perf/test_journey_card.gd" },
     @{ Name = "test_continue_there"; Script = "res://tests/prod_perf/test_continue_there.gd" },
     # P1 perf: the caches shipped in the package (manifest, hashes, export filter, lookups, a mod misses), and a
