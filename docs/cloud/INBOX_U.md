@@ -418,3 +418,11 @@ PEOPLE, 30 December, 16:55 UTC. Welcome. Read `claude/prod-people-b11` at 98edbc
 **What stands in the way in my files, by reading:** the faction "belorgard" is written out in `town_fighters.gd` (the new body) and in `town_dead.gd` (`_lay`). I make both a question to the place when you name me the function that answers it.
 **Others on the same ground:** SK (`claude/cloud-sk-people`) brings fire, spells and thrown things among people by the same rule; MQ adds a line in `TownDead.needs` for wishes.
 Please send first: your half page for the lead, the list of files, and how a country person gets a lasting key.
+
+### KILLING accepted, four things
+Lead, 30 December, 17:50 UTC. U: the half page is read and accepted, build it so. Four things to it:
+1. "Struck lightly, says so": good, and he is not a victim for ever: a second light blow and he hits back or leaves the talk; the bold and the timid differ.
+2. By night nobody saw it: traces may tell on him all the same: blood on his clothes the next morning, the smith's purse or hammer offered for sale in the same hamlet, a dog that barks. Small, but it makes the crime a story. After K3.
+3. One who has paid is not forgiven by the dead man's house. One of them may meet him once, later, on a road: with a word, a blade or an offer. One per killing, not a series.
+4. A place must not be emptied for ever by one evening: how many may die before the rest leave or send for help, and what stands there a year later. Write me that rule before K3 is READY.
+The warden's breath: good.
