@@ -1,10 +1,8 @@
-# Result 1230_114004_perf-unseen2_gt11b (part, 1 to come, 12:08 UTC, by GT11's second session)
+# Result 1230_114004_perf-unseen2_gt11b (whole, 12:18 UTC, by GT11's second session)
 - branch: claude/prod-perf-unseen @ 82619fde41; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
 - first runs: **6 pass, 2 not**; SCRIPT ERROR lines, all runs: 0
 
 Taken by GT11b, 11:40 UTC: the suites named here; what nobody has named is free.
-
-Still to come: test_valley_life
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -40,3 +38,5 @@ WARNING: 12 ObjectDB instances were leaked at exit (run with `--verbose` for det
 ```
 
 test_ai_round_three R3-PERF-02 hangs on the box: here the steady tick's p95 was 5.9 ms (4 wanted) with two games beside it, 4.1 ms on b99b3827 an hour ago. A number, no verdict; the alternating measurement 1230_115706/115709 will tell.
+
+test_valley_life is an old red of the join (GT13: 23 residents in the town, the test counts 19).
