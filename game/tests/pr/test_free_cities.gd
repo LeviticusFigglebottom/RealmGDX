@@ -16,6 +16,7 @@ extends SceneTree
 ##   FC09 planted fault: the same world with a crown over it, or with few guilds, has no quarrel; without the preset's rules the
 ##        roads are The Old Empire's
 ##   FC11 sixty seeds: each of the three quarrels is met, and the hearing's odds are as the card says
+##   FC12 the day after is not empty: the map names who is looking for him, and he hears the morning's word there, once
 ##   FC10 0 SCRIPT ERROR
 ##   godot --headless --path game --script res://tests/pr/test_free_cities.gd   (exit = failures)
 ##   --planted: the line asks for nothing of the world and hangs on no board (FC03 and FC09 must fail)
@@ -75,6 +76,8 @@ func _go() -> void:
 	var alone := StoryEngine.new()
 	_alone(v, alone)
 	await _played(p)
+	var dawn: Dictionary = await p.morning_after("halls", TITLE)
+	u.check(bool(dawn["ok"]), "FC12 the day after the hearing somebody comes because of it", dawn)
 	u.check(p.trap.count == 0, "FC10 0 SCRIPT ERROR", p.trap.lines)
 	await p.finish()
 	quit(u.finish())

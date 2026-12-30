@@ -69,7 +69,8 @@ func _go() -> void:
 		"OS02 played by keys to a public end", [hist, end, r["days"], r["saved"], p.lost])
 	await _left(line, end, String(row["thing"]))
 	_spoken(line, run)
-	await _morning(line, String(row["title"]), end)
+	var dawn: Dictionary = await p.morning_after(line, String(row["title"]))
+	u.check(bool(dawn["ok"]), "OS10 the day after somebody comes because of it", dawn)
 	await _slept(e.run_of(v.local_slot, line), String(row["last"]))      # (a load has laid the run anew)
 	u.check(p.trap.count == 0, "OS07 0 SCRIPT ERROR", p.trap.lines)
 	await p.finish()
@@ -137,28 +138,6 @@ func _left(line: String, end: String, thing: String) -> void:
 		if String(t["id"]) == thing:
 			said = TownSights.say(((t["story"] as Dictionary)["said"] as Dictionary).get(end, []), TownSights.args_of(v.session, v.local_slot))
 	u.check(saw != "" and said != "" and words.contains(said.left(30)) and gone, "OS03 it is to be seen in the town, and the square says how it ended", [saw.left(160), words.left(200), gone])
-
-
-## The morning after: slept through, told, found by its pin, heard on a card, and then nobody asks again.
-func _morning(line: String, title: String, end: String) -> void:
-	var v: LivingValley = p.v
-	await p.close_all()
-	var e := StoryEngine.of(v.session)
-	for _n in 2:
-		if p.day() <= int(e.run_of(v.local_slot, line)["ended"]):
-			await p.sleep_flagon("(to the morning after)")
-			await p.close_all()
-	e = StoryEngine.of(v.session)
-	var run := e.run_of(v.local_slot, line)
-	await p.idle(3.0)
-	var waits := String(run.get("morning", ""))
-	var want := e.fmt(v.local_slot, run, String(StoryEngine.after_of(run, "morning").get("body", "?")))
-	var said: String = await p._hear_after_now(title)
-	await p.close_all()
-	await p.idle(2.0)
-	var again: String = await p._hear_after_now(title)
-	u.check(waits == "waiting" and p.day() == int(run["ended"]) + 1 and said.replace("\n", " ").contains(want.left(60)) and String(run.get("morning", "")) == "met" and again == "",
-		"OS10 the day after somebody comes because of it", [end, waits, p.day(), run["ended"], want.left(120), said.left(300), again.left(80)])
 
 
 func _spoken(line: String, run: Dictionary) -> void:

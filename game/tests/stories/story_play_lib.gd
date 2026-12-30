@@ -1077,6 +1077,27 @@ func hear_after(title: String) -> String:
 
 
 ## If the map says "X has a word for you (title)": goes there, hears it. The words on the card, or "".
+## The morning after a world's own story: slept through, told, found by its pin, heard on a card, and then nobody asks again.
+func morning_after(line: String, title: String) -> Dictionary:
+	await close_all()
+	for _n in 2:
+		if day() <= int(StoryEngine.of(v.session).run_of(v.local_slot, line)["ended"]):
+			await sleep_flagon("(to the morning after)")
+			await close_all()
+	var e := StoryEngine.of(v.session)
+	var run := e.run_of(v.local_slot, line)
+	await _hour_to(9.0)
+	await idle(3.0)
+	var waits := String(run.get("morning", ""))
+	var want := e.fmt(v.local_slot, run, String(StoryEngine.after_of(run, "morning").get("body", "?")))
+	var said := await _hear_after_now(title)
+	await close_all()
+	await idle(2.0)
+	var again := await _hear_after_now(title)
+	return {"ok": waits == "waiting" and day() == int(run["ended"]) + 1 and said.replace("\n", " ").contains(want.left(60)) and String(run.get("morning", "")) == "met" and again == "",
+		"ending": run["ending"], "waits": waits, "day": day(), "ended": run["ended"], "want": want.left(120), "said": said.left(300), "again": again.left(80)}
+
+
 func _hear_after_now(title: String) -> String:
 	for p: Dictionary in pins():
 		var lbl := String(p["label"])
