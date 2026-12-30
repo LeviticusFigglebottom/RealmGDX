@@ -146,6 +146,8 @@ func _fire_goes_on() -> void:
 		tf.burnt_by_fire(b, 5.0)
 		await _physics(4)
 		ok("MF5", over and not tf.row_of(b.key).is_empty() and field.has_status(TownFighters._id(b.eid), "burning"), "a burn ends with the body it was on, and the next one has its own", [b.key, over, tf.row_of(b.key).get("f", {}).get("hp")])
+		tf._step_out(tf.row_of(b.key), false)       # whole again, and back at his day for the rows that come
+		tf._hurt.erase(b.key)
 	else:
 		ok("MF5", false, "somebody grown is about")
 	var m := tf.row_of("marta_quillfeather")
