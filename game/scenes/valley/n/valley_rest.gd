@@ -3,7 +3,7 @@ extends Node
 ## Lane N time and sleep (QA audit 1 item 8; docs/cloud/n/reach/fix_time.md). One node under LivingValley
 ## (`ValleyRest.of(valley)`, built by the lane-N hook in ValleyEconomyBinding.after_world_ready).
 ##   wait   the `rest_wait` key (N) opens a card anywhere in the walked valley out of a fight: wait an hour, or until
-##          the next of midday, dusk and first light (at most 13 hours a press). Waiting rests nobody: the needs of
+##          the next of midday, dusk (the sun's), the evening the beds are let from and the morning (at most 15 hours a press). Waiting rests nobody: the needs of
 ##          player.needs = full keep draining on the clock.
 ##   inn    the interact key at the Sunken Flagon (LivingValley.legacy_key_action &"rest") asks first: by night a room
 ##          until first light at the inn's rate; by day the rooms are not let (one sleep a night), and the card offers
@@ -13,11 +13,14 @@ extends Node
 ## Per player slot (the scene's local slot); no RNG; nothing to save (the clock and the purse save themselves).
 
 const NODE_NAME := "ValleyRest"
-const MAX_WAIT_MIN := 13 * 60          # from dusk (18:00) to first light (07:00): who has no bed can wait out the night
+const MAX_WAIT_MIN := 15 * 60          # from a midwinter dusk (16:15) to the morning (07:00): who has no bed can wait out the night
+const APART_MIN := 60                  # dusk and the hour the beds are let from are two waits when they lie so far apart
 const MIDDAY_HOUR := 12
 
 ## Planted fault for the tests: the rule as it was, blind to an open battle.
 static var planted_no_battle_rule := false
+## Planted fault: dusk and first light are the clock's in every season, as they were.
+static var planted_clock := false
 
 var host: Node = null
 var _card: InteractionCardPresenter = null
@@ -50,20 +53,36 @@ static func clock_text(minute: int) -> String:
 
 ## Minutes from `now` (an absolute minute) to the next time the hour of the day is `hour` (never 0: a full day).
 static func minutes_until(now: int, hour: int) -> int:
-	var d := posmod(hour * 60 - posmod(now, 1440), 1440)
+	return minutes_to(now, hour * 60)
+
+
+static func minutes_to(now: int, minute: int) -> int:
+	var d := posmod(minute - posmod(now, 1440), 1440)
 	return d if d > 0 else 1440
 
 
-## The waits the card offers at `now`: [{id, minutes, until}] (an hour, then the next of midday, dusk, first light
-## that is more than an hour and at most MAX_WAIT_MIN away), in the order they come.
+## Dusk by the sun of the day the world stands at (DayLight), to five minutes; the hour the beds are let from while no world stands.
+static func dusk_minute() -> int:
+	return ValleyOrientation.SLEEP_FROM_HOUR * 60 if is_nan(DayLight.today) or planted_clock else roundi(DayLight.set_h() * 12.0) * 5
+
+
+## The waits the card offers at `now`: [{id, minutes, until, words (the key of its words, where not its id)}]: an hour, then the next of
+## midday, dusk, the evening (when the beds are let, where dusk is another hour) and morning that is more than an hour and at most
+## MAX_WAIT_MIN away, in the order they come. The morning is the clock's (WAKE_HOUR) and is called first light only when it is light then.
 static func wait_options(now: int) -> Array:
 	var out: Array = [{"id": "wait_hour", "minutes": 60, "until": ""}]
-	var marks: Array = [["wait_midday", MIDDAY_HOUR], ["wait_dusk", ValleyOrientation.SLEEP_FROM_HOUR], ["wait_dawn", ValleyOrientation.WAKE_HOUR]]
-	marks.sort_custom(func(a: Array, b: Array) -> bool: return minutes_until(now, int(a[1])) < minutes_until(now, int(b[1])))
+	var beds := ValleyOrientation.SLEEP_FROM_HOUR * 60
+	var marks: Array = [["wait_midday", MIDDAY_HOUR * 60], ["wait_dusk", dusk_minute()], ["wait_dawn", ValleyOrientation.WAKE_HOUR * 60]]
+	if absi(dusk_minute() - beds) > APART_MIN:
+		marks.append(["wait_beds", beds])
+	marks.sort_custom(func(a: Array, b: Array) -> bool: return minutes_to(now, int(a[1])) < minutes_to(now, int(b[1])))
 	for mk: Array in marks:
-		var d := minutes_until(now, int(mk[1]))
+		var d := minutes_to(now, int(mk[1]))
 		if d > 60 and d <= MAX_WAIT_MIN:
-			out.append({"id": String(mk[0]), "minutes": d, "until": clock_text(now + d)})
+			var o := {"id": String(mk[0]), "minutes": d, "until": clock_text(now + d)}
+			if String(mk[0]) == "wait_dawn" and not is_nan(DayLight.today) and DayLight.rise_h() > float(ValleyOrientation.WAKE_HOUR) + 0.25 and not planted_clock:
+				o["words"] = "wait_morning"
+			out.append(o)
 	return out
 
 
@@ -202,7 +221,7 @@ func card_spec() -> Dictionary:
 		else:
 			body = word("inn_day", {"from": clock_text(ValleyOrientation.SLEEP_FROM_HOUR * 60), "now": clock_text(now)})
 		for o: Dictionary in wait_options(now):
-			if String(o["id"]) == "wait_hour" or String(o["id"]) == "wait_dusk":
+			if String(o["id"]) == "wait_hour" or String(o["id"]) in ["wait_dusk", "wait_beds"]:
 				choices.append(_wait_choice(o, true))
 		choices.append_array(_meeting_choice(now))
 		var house := _house()
@@ -232,7 +251,7 @@ func _house() -> Dictionary:
 
 
 func _wait_choice(o: Dictionary, inn: bool) -> Dictionary:
-	var key := String(o["id"]) + ("_inn" if inn else "")
+	var key := String(o.get("words", o["id"])) + ("_inn" if inn else "")
 	return {"id": String(o["id"]), "text": word(key, {"until": String(o["until"])}), "enabled": true, "minutes": int(o["minutes"])}
 
 

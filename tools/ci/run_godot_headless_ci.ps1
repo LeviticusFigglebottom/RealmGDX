@@ -1659,6 +1659,7 @@ $godotSuites = @(
     @{ Name = "test_n_household_e2e"; Script = "res://scenes/valley/n/tests/test_n_household_e2e.gd" },
     @{ Name = "test_n_household_home_e2e"; Script = "res://scenes/valley/n/tests/test_n_household_home_e2e.gd" },
     # lane N, the wishes of the second month: their rules (1 min), then by keys in a village (house, estate, cart, wood, shop) and the estate in Belorgard (5 to 20 min each).
+    @{ Name = "test_n_light_hours"; Script = "res://scenes/valley/n/tests/test_n_light_hours.gd" },
     @{ Name = "test_n_wishes"; Script = "res://scenes/valley/n/tests/test_n_wishes.gd" },
     @{ Name = "test_n_wish_house_e2e"; Script = "res://scenes/valley/n/tests/test_n_wish_house_e2e.gd" },
     @{ Name = "test_n_wishes_e2e"; Script = "res://scenes/valley/n/tests/test_n_wishes_e2e.gd" },

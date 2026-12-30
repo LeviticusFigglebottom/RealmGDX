@@ -191,6 +191,26 @@ static func _season(st: Dictionary) -> int:
 	return clampi(int(st.get("season", 1)), 0, 3)
 
 
+## Work out of doors keeps the season's hours as far as there is light for it: [from, until) of the field, the last hour at the well.
+## `st.light` [sunrise, sunset] of that day; without it the season's table alone.
+static func field_hours(st: Dictionary) -> Array[int]:
+	var fi := _r("field")
+	var si := _season(st)
+	var from := int((fi["from"] as Array)[si])
+	var until := int((fi["until"] as Array)[si])
+	var light: Array = st.get("light", [])
+	if light.size() == 2 and planted != "clock":
+		from = maxi(from, ceili(float(light[0])))
+		until = mini(until, floori(float(light[1])))
+	return [from, until]
+
+
+static func well_latest(st: Dictionary) -> int:
+	var last := int((_r("well")["evening"] as Array)[1])
+	var light: Array = st.get("light", [])
+	return last if light.size() != 2 or planted == "clock" else clampi(floori(float(light[1])) - 1, int(_r("noon")["until"]) + 1, last)
+
+
 static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary, plain: Array, home: Array) -> Array:
 	var out: Array = plain.duplicate()
 	var id := String(r["id"])
@@ -225,7 +245,8 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 	var ages: Array = fi["reap_ages"] if si == 2 else fi["ages"]
 	if not job and not seller and int(ctx["fields"]) > 0 and (band in ages or (share < 1.0 and not band in (fi["ages"] as Array))) and planted != "idle" and float((ctx["land"] as Dictionary).get(id, 2.0 if band != "elder" else _f(ctx, ri, 2))) < float((fi["p"] as Array)[si]):
 		var plot: Array = ["field", str(_i(ctx, ri, 3, 0, int(ctx["fields"]) - 1))]
-		for h2 in range(int((fi["from"] as Array)[si]), int((fi["until"] as Array)[si])):
+		var fh := field_hours(st)
+		for h2 in range(fh[0], fh[1]):
 			if h2 < int(fi["noon"][0]) or h2 >= int(fi["noon"][1]):
 				out[h2] = plot
 			elif not still and si != 3 and _eats_out(ctx, id, share, float(fi["meal_p"])):
@@ -250,7 +271,8 @@ static func hours_of_day(r: Dictionary, ri: int, ctx: Dictionary, st: Dictionary
 	if (ctx["water"] as Dictionary).has(id) and String(ctx["well"]) != "" and not seller:
 		out[_i(ctx, ri, 4, int(we["morning"][0]), int(we["morning"][1]))] = ["centre", String(ctx["well"])]
 		if _f(ctx, ri, 5) < float(we["evening_p"]):
-			out[int(we["evening"][1]) if not (ctx["herds"] as Array).is_empty() else _i(ctx, ri, 6, int(we["evening"][0]), int(we["evening"][1]))] = ["centre", String(ctx["well"])]
+			var late := well_latest(st)
+			out[late if not (ctx["herds"] as Array).is_empty() else _i(ctx, ri, 6, mini(late, int(we["evening"][0])), late)] = ["centre", String(ctx["well"])]
 	# ---- the beasts, morning and evening, by whoever keeps the house; a child with the small ones before noon
 	var be := _r("beasts")
 	if (ctx["tends"] as Dictionary).has(id) and not still:
