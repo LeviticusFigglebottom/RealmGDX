@@ -1556,6 +1556,7 @@ const BIG_SLIDE_RATE := 0.6               # rad/s
 var _big_slide := 0.0
 var _big_drawn := false
 const WALL_SHOULDER_M := 0.9              # where there is no room for the arm: so far aside only, or he is out of the picture
+const WALL_UNDER_M := 0.08                # the arm's foot stays so far under a ceiling: touching it, no sweep from there got anywhere
 var _wall_pan := 0.0
 const WALL_PAN_AT := 0.7                  # of half the picture's width: no further out than this stand either of them
 const WALL_CLEAR_M := 1.1                 # so far from his head the lens shows him, however short its arm
@@ -1900,7 +1901,7 @@ func _lock_room(body_origin: Vector3, to_foe: Vector3, ang: float, pitch: float)
 		_tp_probe_query.motion = Vector3(0.0, _tp_pivot_h_cur - 1.0, 0.0)
 		var ur := actor.get_world_3d().direct_space_state.cast_motion(_tp_probe_query)
 		if ur.size() == 2:
-			foot.y = body_origin.y + 1.0 + (_tp_pivot_h_cur - 1.0) * float(ur[0])
+			foot.y = body_origin.y + 1.0 + (_tp_pivot_h_cur - 1.0) * float(ur[0]) - (WALL_UNDER_M if float(ur[0]) < 1.0 else 0.0)
 	_tp_probe_query.transform = Transform3D(Basis.IDENTITY, foot)
 	# Out to the shoulder first, as the lens itself goes, then back.
 	var shift := Vector3.UP.cross(back).normalized() * _lock_shoulder() * (1.0 if ang >= 0.0 else -1.0)
@@ -2138,7 +2139,7 @@ func update_camera(dt: float = -1.0) -> void:
 		_tp_probe_query.motion = to_pivot
 		var lr := space.cast_motion(_tp_probe_query)
 		if lr.size() == 2 and float(lr[0]) < 1.0:
-			pivot = anchor + to_pivot * float(lr[0])
+			pivot = anchor + to_pivot * (maxf(0.0, float(lr[0]) - WALL_UNDER_M / to_pivot.length()) if wall_view else float(lr[0]))
 			_tp_pivot_pos = pivot
 
 	# 5. Shoulder offset, kept clear of side walls.
