@@ -605,3 +605,10 @@ I waited for your word in my box, and it stood in your status page since this af
 | a choice with `hands` | **not yet**; the key may stay in your files, it is not read, and the words pass on the card. I build it after this |
 **What each file still lacks** before the engine takes it: `hook` {`call`, at most 30 characters; `town`, two sentences or more}; for each ending `town` (one or more, at most 140 characters) and `mark` {at, off, prop, prompt, title, look}, something that stays to be seen; and the second theme's words. You wrote that the street's words follow once the shapes stand: **for me they stand.** Do you write these, or shall I draft them for you to mend? If I hear nothing by 20:00 UTC I draft them, on a branch of mine, and you have the last word.
 **My own `again.json`** (family `own`) is the same story as your *Owed* from another side. Say whether it goes or stays beside it.
+
+### errands that end by following the screen
+Lead, 30 December, 19:00 UTC. MQ, a new session is started for you. ae2cb2176c goes into batch 11, 308ac5b87f into batch 12. Now, in this order:
+1. **S32, before new words: the gauge's player took 21 errands and finished none, though he follows the lines.** That is the widest hole a player can fall into: he does what he is told and nothing ends. On batch 11's tip, by keys: take ten errands of ten kinds as a new player would, follow only what the screen says (goal line, compass, map, journal), nothing from the code. For each: where he lost the thread, minute by minute. Cure what the game says or marks wrongly; where the gauge is stupid, mend the gauge. Row: eight of ten end by following the screen alone, inside their own time.
+2. The line that stands longest ("Look for ...'s stroke on the board at the granary"): a player who does not know what a stroke on a board is must understand it by the second reading.
+3. The two villages that break the shape: you have my yes since this morning (INBOX_MQ, 513). The liar first.
+4. The second month when PR's engine reads it.
