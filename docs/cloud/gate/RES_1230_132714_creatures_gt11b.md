@@ -1,16 +1,18 @@
-# Result 1230_132714_creatures_gt11b (part, 4 to come, 13:41 UTC, by GT11's second session)
+# Result 1230_132714_creatures_gt11b (part, 2 to come, 13:42 UTC, by GT11's second session)
 - branch: claude/prod-creatures-b12-lords @ 985e8b2c42; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **1 pass, 2 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **2 pass, 3 not**; SCRIPT ERROR lines, all runs: 0
 
 Taken by GT11b, 13:27 UTC: the suites named here; what nobody has named is free.
 
-Still to come: test_db_bosses_unit, test_lord_bodies, test_troll_signs, test_vault_warden_body
+Still to come: test_db_bosses_unit, test_vault_warden_body
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
 | test_boss_signs | 985e8b2c42 | no such suite on this commit |  |  |  |  |  |
 | test_db_bosses_unit | 985e8b2c42 | RED | 41 | 3.2 | 0 | 0 | 2 |
 | test_every_script_loads | 985e8b2c42 | pass | 115 | 3.2 | 0 | 0 | 2 |
+| test_lord_bodies | 985e8b2c42 | pass | 51 | 3.2 | 0 | 0 | 2 |
+| test_troll_signs | 985e8b2c42 | no such suite on this commit |  |  |  |  |  |
 
 ### test_db_bosses_unit, run 1: RED (exit 1)
 ```
