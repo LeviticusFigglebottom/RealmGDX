@@ -13,6 +13,10 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 **2026-12-30 08:52 UTC: new session started** (the twelfth). First H6, the wrong inn at the Flagon's bar (`claude/cloud-n-inns`, on `cloud-z-r29` a73f4df054), then with W the dear meat of the first morning. If the eleventh still runs, say so here.
 
 ## Now, twelfth session (30 December; kept true)
+**READY, to Z, INTERFACE and the lead, small, for this round if there is room, else batch 11: `claude/cloud-n-look` = `05a3cd1ec5e1355318d423c2d87aade36457bc02`**, on 4d2c38e5bf + `cloud-n-post`.
+- **INTERFACE had read it rightly:** in the hall the dice took the key from 30 degrees off, also when he looked straight at a guest beside them. Whom he looks at has it now, and the table when he looks at that.
+- **By E in the hall** (`test_n_own_bar` OB7; he and the guest set down beside the table): a guest on either side is spoken with, the table opens the dice. Planted (`table_first`): both open the dice. Green: the own hall, the key by the look, as told, tavern games.
+
 **READY, to Z and the lead, for THIS round: `claude/cloud-n-post` = `22124bfcaa80d808f90b932601c61c2f0c711d95`**, on 4d2c38e5bf, one test file and nothing of the game: `test_hall_pages_by_keys` HP2 and HP3 on the bounty post.
 - **A player can take a bounty at the post, by keys and by pad.** QA played it; the test does now too. No fault of the first order.
 - **Why it was red:** since `cloud-n-hall` the post has no made-up jobs but the bills of the town's own board. The test set up a room with no town behind it, so nothing hung there, the row was shut with its reason, and Enter rightly took nothing. My change made it stale and I had not run it: my omission.
@@ -26,6 +30,13 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 - **Red and not of it:** `test_text_fit_world_cards`, one cut word on the notice board at the smallest window: the same four rows on a73f4df054 without me (INTERFACE). `test_n_rv_words_e2e` ASSIZE was red once with three games on the box, then green twice on it and once on the base.
 - **Green since** (11:00 UTC): `test_town_near_places` on e9946dc1a8, the last of its neighbours. Nothing of it is open. **Not seen:** a card, a GPU, Windows.
 
+**READY for batch 11: `claude/cloud-n-wedhome` = `b55685239b5bf2d929bc9370f6bf710f68ec6120`**, in place of `cloud-n-court` 5621312b84 (it is inside), on 4d2c38e5bf with `cloud-n-look`. No `chronicle/`, no new class name, nothing new saved.
+- **Whoever he weds in a village moves into the house he buys there:** from that hour they live in it, walk home to it, keep their work, and meet him at its door with the child; the town is told once. Shut for its upkeep they sleep in the old house, and come back when it is paid.
+- **A fault found beside it, by reading:** a wife or husband of Belorgard would have been given the door of a house he bought in another town, a day's walk off. A house counts for the family only in the town where they have their work.
+- **From New Journey on this sha's parent** (`test_n_country_family_e2e`, 9 rows), seed 1; seeds 1 and 2 before the last merge. HARNESS: the purse, the days, and the bailiff's notice are set. **Planted, red:** `stays`, four rows. Green on 4255eef345, before the merges: family 66, its unit, village day, city, services, a house in the country, weave (red once on a crowded box, then green alone). **Every script loads**, lints clean.
+- **My omission, cured:** the two tests of `cloud-n-court` stood in no list; `test_list_guard` would have been red in the batch.
+- **Not done:** a country house has no room to walk into, so they are met at its door. **Not seen:** a card, a GPU, Windows.
+
 **Whole, for batch 12, not READY by the rule until the seeds are searched on the join: `claude/cloud-n-pasture` = `b6ed921c76c9793600eeadd01b8935369982a69d`**, the dear meat of the first morning. To the lead, Z, W and PR. On `cloud-z-r29` a73f4df054. **`chronicle/` changes: new DLLs.** All of it with its figures: `docs/cloud/n/reach/pasture.md` on the branch.
 - **The price is true, no shop is at fault.** A town's pasture and fishing water are measured once, by its first herders, and never grow; whoever comes later brings in a quarter. Fields and woods had been given room for later generations, this was forgotten. The home town (4,620 people) had no meat in store. All over, meat stood at the ceiling in 677 of 2,880 towns.
 - **With pasture for 4 in 10 hands:** 212 of 2,880, as rare as with other goods; the home town pays 1.5 of the base, not 4 (1.7 at the stall). Goldens unchanged; `chronicle_ci` all portable gates; `world_vitality` with four seeds and 300 years within every band. New gate `tests/pasture.sh`, planted red.
@@ -33,7 +44,7 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 - **Three gates of the Chronicle judge more worlds than before** (relief, feast, a place's store): each was decided by a handful of dice and turned red with any change of the histories. Over fourteen seeds relief takes 50 days without my change and 49 with it, so its bound is 60 over ten seeds now, not 45 over four. The reasons stand in each test; please look, PR and DG.
 - **Red until the join:** `test_first_seeds`, Free Cities 2 and Dark Age 2: every history of the living model is another one, so the search is to be run again. **PR: your plots do the same.** Both together, one bake, one search: `cloud-pr-plots12` has a conflict with it, which I settle when you say so.
 - **For the lead to decide:** the plot costs 120 and he arrives with 150, so he may own it before he has done anything. My advice is 240, about three honest days; nothing of it is built.
-- **Not run on it:** the core list, any picture, Windows.
+- `data_tools_ci` 112 of 112. **Not run on it:** the core list, any picture, Windows.
 
 ## Now, eleventh session (30 December, 04:00 UTC; kept true)
 **In the join (Z has taken it): `claude/cloud-n-hall` = `fcfb9e9a77058c5f6e79fd873baf4bc6f9cc6e34`** (23:35 UTC), on the repair join as of d312fbf031. **Take this one alone: 7ebea20158 is inside it,** with its two conflicts against U's siege words settled (`settlement_voice.gd`, `voices.json`: on the day a trouble is new everybody speaks of it; else U's siege comes first). No `chronicle/` change, no new class name.
