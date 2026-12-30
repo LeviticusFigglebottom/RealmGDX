@@ -5,8 +5,8 @@
   "check": {
     "cadence_game_hours": 6,
     "radius": "10 real minutes of travel at walking pace along the road graph (~ 1.2 km at default speeds); compressed travel counts by road distance",
-    "counts_as_active": "Situation state open/ripening/crisis, not yet offered-and-declined twice, and not a slow_burn hidden stage",
-    "quiet_threshold": "0 active within radius for 2 consecutive checks"
+    "counts_as_active": "Situation state open/ripening/crisis, not yet offered-and-declined twice, and not a slow_burn hidden stage; one nobody has taken up counts for 5 days / quests.director_strength (DensityDirector._is_old_news)",
+    "quiet_threshold": "0 active within radius for 2 / quests.director_strength consecutive checks (at least 1), while a town that may have a trouble has room for one"
   },
   "nudges": [
     {

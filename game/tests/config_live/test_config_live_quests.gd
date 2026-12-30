@@ -12,7 +12,8 @@ const DAYS := 14
 ## A moot (someone else settles the trouble) can only happen when a deadline runs out, so quests.moot_enabled is
 ## watched over a longer stretch: the first fortnight's deadlines all fell on draws that would have failed anyway.
 ## A complication is a chance at each trouble, and a fortnight brings only half a dozen of them: it gets the same.
-const LONG_DAYS := {"quests.moot_enabled": 40, "quests.complication_rate": 40}
+## Dark work is held back while little is open (max_dark_share), so a fortnight's two or three may be none with either value: likewise.
+const LONG_DAYS := {"quests.moot_enabled": 40, "quests.complication_rate": 40, "content.dark_events": 40}
 
 const CASES := {
 	"quests.density": 3.0,
@@ -54,8 +55,46 @@ func _initialize() -> void:
 		var got := _run(s, {k: CASES[k]}, days)
 		u.check(String(kd.get("reach", "")) == "live" and got != ref, "%s: %s against %s changes the valley's quests over %d days" % [k, str(CASES[k]), str(kd.get("default")), days],
 			got.substr(0, 160))
+	_strengths(u, s)
 	s.game_session.config_overrides = {}
 	quit(u.finish())
+
+
+## Each of the four strengths is another town for a man who does the work (he ends one open piece every third day): the stronger, the
+## fewer days with nothing on the board at home. Planted: with every old notice counted and one patience for all, as it was, normal and
+## insistent are the same town.
+func _strengths(u: Object, s: ValleySession) -> void:
+	var rows := {}
+	var empty := {}
+	for planted: bool in [false, true]:
+		SituationDensityDirector.planted_all_news = planted
+		for st: String in ["off", "gentle", "normal", "insistent"]:
+			var got := _works(s, st)
+			rows[[planted, st]] = got[0]
+			empty[[planted, st]] = got[1]
+	SituationDensityDirector.planted_all_news = false
+	var now := ["off", "gentle", "normal", "insistent"].map(func(st: String) -> int: return int(empty[[false, st]]))
+	var texts := {}
+	for st: String in ["off", "gentle", "normal", "insistent"]:
+		texts[rows[[false, st]]] = true
+	u.check(texts.size() == 4 and now[0] > now[2] and now[2] > now[3] and now[1] >= now[3], "quests.director_strength: four strengths, four towns; the stronger, the fewer empty days", now)
+	u.check(rows[[true, "normal"]] == rows[[true, "insistent"]], "planted: as it was, normal and insistent are one", ["off", "gentle", "normal", "insistent"].map(func(st: String) -> int: return int(empty[[true, st]])))
+
+
+func _works(s: ValleySession, strength: String) -> Array:
+	s.game_session.config_overrides = {"quests.director_strength": strength}
+	var bd := ValleyQuestBoard.new(s)
+	var d: Object = bd.ensure_density()
+	d.join_player(0, int(s.active_settlement_id), "")
+	var none := 0
+	for i in 60:
+		d.step_day()
+		var open: Array = d.beat_engine.get_quests_by_state("active")
+		if i % 3 == 2 and not open.is_empty():
+			d.resolve_quest_moot(String(open[0]["quest_id"]), "him", "ended")
+			open = d.beat_engine.get_quests_by_state("active")
+		none += int(open.is_empty())
+	return [str(d.beat_engine.get_all_quests().map(func(q: Dictionary) -> Array: return [q["situation_kind"], q["materialized_tick"]])), none]
 
 
 ## The work a fresh valley director posts over `days` days under `ov` (the live path: ValleyQuestBoard.ensure_density):
