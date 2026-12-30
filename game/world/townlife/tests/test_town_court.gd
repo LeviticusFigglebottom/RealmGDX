@@ -55,12 +55,12 @@ func _run() -> void:
 	_ok("CO3", bad.is_empty(), "27 days at court, every line with its facts", str(bad))
 	_ok("planted", not faults([TownCourt.word("war", {"realm": "A"}), "x"]).is_empty() and not faults(["x"]).is_empty(), "a line without its fact, and a day of one line, are seen")
 	var s := ValleySession.new() if ClassDB.class_exists(&"Chronicle") else null
-	var holds := func(day: int, slot: int, rid: int) -> bool: return TownCourt.letter(s, slot, rid, day) > 0
+	var holds := func(day: int, slot: int, rid: int) -> bool: return TownCourt.safe(s, slot, rid, day) > 0
 	if s == null:
 		_ok("CO4", false, "no Chronicle")
 	else:
 		var p := TownLifeLog.of(s).part(0, TownCourt.PART)
-		p["letters"] = {"1": 130}
+		p["safe"] = {"1": 130}
 		_ok("CO4", holds.call(100, 0, 1) and holds.call(129, 0, 1) and not holds.call(130, 0, 1) and not holds.call(100, 0, 2) and not holds.call(100, 1, 1), "thirty days, that realm, that player")
 		TownCourt.planted = "forged"
 		_ok("planted", holds.call(500, 1, 2), "a forged letter holds where it should not: the row above would see it")

@@ -123,7 +123,7 @@ func _home() -> void:
 			break
 		await D.press(&"ui_cancel")
 		await D.frames(40)
-	_gate("CT7", ids.has("motion") and ids.has("court:letter") == want, "the realm's hall at home %s" % ("has the letter" if want else "has none: no capital, or no toll"), "%s; %s" % [r.get("name", "no capital"), str(ids)])
+	_gate("CT7", ids.has("motion") and ids.has("court:safe") == want, "the realm's hall at home %s" % ("has the letter" if want else "has none: no capital, or no toll"), "%s; %s" % [r.get("name", "no capital"), str(ids)])
 	await D.press(&"ui_cancel")
 	await D.frames(4)
 
@@ -179,7 +179,7 @@ func _court(b: Dictionary) -> void:
 	var rc := RealmCollectors.of(v.session)
 	var before := rc.toll_quote(v.local_slot, rid)
 	if not bool(before["stands"]) or int(before["amount"]) <= 0:
-		_gate("CT3", not bool(_choice("court:letter").get("enabled", true)), "no toll there, no letter: the button says why", str(_choice("court:letter")))
+		_gate("CT3", not bool(_choice("court:safe").get("enabled", true)), "no toll there, no letter: the button says why", str(_choice("court:safe")))
 		return
 	var cost := TownCourt.price(int(before["amount"]))
 	var purse := TownLife.money_of(v.session, v.local_slot)
@@ -187,20 +187,20 @@ func _court(b: Dictionary) -> void:
 	await _shut()
 	await _open(b)
 	await D.click("court:go")
-	var poor: bool = not bool(_choice("court:letter").get("enabled", true)) and not await D.click("court:letter")
-	_gate("CT6", poor and TownLife.money_of(v.session, v.local_slot) == 3, "three copper: the button is out and says so", String(_choice("court:letter").get("hint", "")))
+	var poor: bool = not bool(_choice("court:safe").get("enabled", true)) and not await D.click("court:safe")
+	_gate("CT6", poor and TownLife.money_of(v.session, v.local_slot) == 3, "three copper: the button is out and says so", String(_choice("court:safe").get("hint", "")))
 	v.session.surfaces.credit_coin(v.local_slot, 500)
 	await _shut()
 	await _open(b)
 	await D.click("court:go")
 	var had := TownLife.money_of(v.session, v.local_slot)
-	var lit: bool = String(_choice("court:letter").get("text", "")).contains(str(cost)) and await D.click("court:letter")
+	var lit: bool = String(_choice("court:safe").get("text", "")).contains(str(cost)) and await D.click("court:safe")
 	var other := 0
 	for r2: Dictionary in v.session.chronicle.call(&"get_realms"):
 		if bool(r2["alive"]) and int(r2["id"]) != rid:
 			other = int(r2["id"])
 	var q := rc.toll_quote(v.local_slot, rid)
-	_gate("CT3", lit and TownLife.money_of(v.session, v.local_slot) == had - cost and not bool(_choice("court:letter").get("enabled", true)) and not bool(before["waived"]) and bool(q["waived"])
+	_gate("CT3", lit and TownLife.money_of(v.session, v.local_slot) == had - cost and not bool(_choice("court:safe").get("enabled", true)) and not bool(before["waived"]) and bool(q["waived"])
 		and not bool(rc.toll_quote(v.local_slot, other)["waived"]), "%d copper for thirty days without that realm's toll" % cost, "%s; %s" % [q["waive"], String(tl.last_card.get("body", ""))])
 	await _shut()
 	await D.press(&"quick_save")
@@ -210,4 +210,4 @@ func _court(b: Dictionary) -> void:
 	_take()
 	_gate("CT4", bool(RealmCollectors.of(v.session).toll_quote(v.local_slot, rid)["waived"]), "after F5 and F9 the letter is still his")
 	var day := TownCourt._day(v)
-	_gate("CT5", TownCourt.letter(v.session, v.local_slot, rid, day + 29) == 1 and TownCourt.letter(v.session, v.local_slot, rid, day + 30) == 0, "thirty days and no more")
+	_gate("CT5", TownCourt.safe(v.session, v.local_slot, rid, day + 29) == 1 and TownCourt.safe(v.session, v.local_slot, rid, day + 30) == 0, "thirty days and no more")

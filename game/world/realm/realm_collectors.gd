@@ -825,7 +825,7 @@ func _waiver(slot: int, rid: int, rname: String) -> String:
 			var e: Dictionary = m.sim.estates[eid]
 			if int(e.get("chronicle_realm_id", 0)) == rid:
 				return _fill(_line("waive_manor"), {"estate": String(e.get("name", "a manor"))})
-	if session != null and TownCourt.letter(session, slot, rid, _now() / TICKS_PER_DAY) > 0:      # cloud CT: safe conduct from that realm's court
+	if session != null and TownCourt.safe(session, slot, rid, _now() / TICKS_PER_DAY) > 0:      # cloud CT: safe conduct from that realm's court
 		return TownCourt.word("waive")
 	return ""
 

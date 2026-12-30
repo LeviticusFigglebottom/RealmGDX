@@ -1,9 +1,9 @@
 {
  "format": "realm-town-court",
  "schema_version": 1,
- "doc": "Cloud CT (docs/cloud/ct/SEATS.md): what a stranger can have done in the hall where a realm's ruler sits (game/world/townlife/parts/town_court.gd, TownCourt). `at`: the kinds of house that are the court where the place has no seat of its own (quarters and seats, lands/seats.json), the first that stands. letter: safe conduct through the realm's border posts: `tolls` times today's toll there, at least `least`, for `days`. Every {fact} is the Chronicle's; a line whose fact is not known is left out. order: which lines are said of the day, at most `most`.",
+ "doc": "Cloud CT (docs/cloud/ct/SEATS.md): what a stranger can have done in the hall where a realm's ruler sits (game/world/townlife/parts/town_court.gd, TownCourt). `at`: the kinds of house that are the court where the place has no seat of its own (quarters and seats, lands/seats.json), the first that stands. safe: a letter of safe conduct through the realm's border posts: `tolls` times today's toll there, at least `least`, for `days`. Every {fact} is the Chronicle's; a line whose fact is not known is left out. order: which lines are said of the day, at most `most`.",
  "at": ["town_hall", "courthouse", "noble_house", "barracks"],
- "letter": {"tolls": 8, "least": 10, "days": 30},
+ "safe": {"tolls": 8, "least": 10, "days": 30},
  "most": 4,
  "order": ["empty", "ruler", "war", "claims", "crisis", "tax", "poor", "rich", "pact", "still"],
  "words": {
@@ -30,13 +30,13 @@
   "fines_hint": "The clerk strikes it out while you watch",
   "fines_short": "It is {price} copper, and your purse holds {have}",
   "fines_none": "Nothing is posted on your name",
-  "letter": "Ask for a letter of safe conduct ({price} copper)",
-  "letter_hint": "For {days} days the guards at the border of {realm} let you in without a toll",
-  "letter_short": "It is {price} copper, and your purse holds {have}",
-  "letter_held": "You carry one, good for {left} more",
-  "letter_wanted": "Not while the watch here wants a word with you",
+  "safe": "Ask for a letter of safe conduct ({price} copper)",
+  "safe_hint": "For {days} days the guards at the border of {realm} let you in without a toll",
+  "safe_short": "It is {price} copper, and your purse holds {have}",
+  "safe_held": "You carry one, good for {left} more",
+  "safe_wanted": "Not while the watch here wants a word with you",
   "letter_no_toll": "{realm} asks no toll at its border",
-  "letter_done": "The clerk writes for a long time, asks how you spell your name, and spells it otherwise. The seal is still warm when you put it away.",
+  "safe_done": "The clerk writes for a long time, asks how you spell your name, and spells it otherwise. The seal is still warm when you put it away.",
   "waive": "you carry the court's letter",
   "shut": "The court sits by day"
  }

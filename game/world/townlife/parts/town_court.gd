@@ -5,10 +5,10 @@ extends RefCounted
 ## plea (SeatWays); here is what he can have done:
 ##   the day     who rules, the tax, war and peace, in a few lines, each one the Chronicle's
 ##   the clerk   strikes out what is posted on his name, for its price (ValleyLaw.pay_posted)
-##   the letter  safe conduct: the guards at that realm's border posts ask him no toll while it runs (RealmCollectors._waiver asks `letter`)
+##   the letter  safe conduct: the guards at that realm's border posts ask him no toll while it runs (RealmCollectors._waiver asks `safe`)
 ## The court is the seat's own hall where the country has one (rec["compounds"], SeatPlan), else the first house of `at` that is kept.
 ## At home the realm's own hall is it (ValleyFactionHall): its card has the letter too, while home is that realm's capital.
-## Kept in TownLifeLog.part(slot, "court"): {letters: {realm id: the day it ends}}. No draws. MULTIPLAYER_READY.
+## Kept in TownLifeLog.part(slot, "court"): {safe: {realm id: the day it ends}}. No draws. MULTIPLAYER_READY.
 
 const _ThemeData = preload("res://themes/theme_data.gd")
 const SUB := "towns/court.json"
@@ -126,15 +126,15 @@ static func _part(session: Object, slot: int) -> Dictionary:
 
 
 ## Days the slot's letter from the realm still holds (0: none). Asked by RealmCollectors at the border.
-static func letter(session: Object, slot: int, rid: int, day: int) -> int:
+static func safe(session: Object, slot: int, rid: int, day: int) -> int:
 	if planted == "forged":
 		return 1
 	var parts: Dictionary = TownLifeLog.of(session).slot(slot)["parts"]
-	return maxi(0, int(((parts.get(PART, {}) as Dictionary).get("letters", {}) as Dictionary).get(str(rid), 0)) - day)
+	return maxi(0, int(((parts.get(PART, {}) as Dictionary).get("safe", {}) as Dictionary).get(str(rid), 0)) - day)
 
 
 static func price(toll: int) -> int:
-	var l: Dictionary = doc()["letter"]
+	var l: Dictionary = doc()["safe"]
 	return maxi(int(l["least"]), toll * int(l["tolls"]))
 
 
@@ -172,8 +172,8 @@ func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 			var paid := law.pay_posted(slot)
 			_page(t, lv, r, String(paid["line"]))
 			return {"ok": bool(paid["ok"]), "text": String(paid["line"])}
-		"letter":
-			var got := take_letter(lv, r)
+		"safe":
+			var got := take_safe(lv, r)
 			if bool(got["ok"]):
 				_page(t, lv, r, String(got["text"]))
 			return got
@@ -181,7 +181,7 @@ func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 
 
 ## He pays and has it: {ok, text}.
-static func take_letter(lv: Node, r: Dictionary) -> Dictionary:
+static func take_safe(lv: Node, r: Dictionary) -> Dictionary:
 	var s: Object = lv.get(&"session")
 	var slot := TownLife._slot(lv)
 	var o := offer(lv, r)
@@ -189,14 +189,14 @@ static func take_letter(lv: Node, r: Dictionary) -> Dictionary:
 		return {"ok": false, "text": String(o["hint"])}
 	ValleyLaw.of(s).pay(slot, -int(o["price"]))
 	var p := _part(s, slot)
-	if not p.has("letters"):
-		p["letters"] = {}
-	(p["letters"] as Dictionary)[str(int(r["id"]))] = _day(lv) + int((doc()["letter"] as Dictionary)["days"])
-	return {"ok": true, "text": word("letter_done")}
+	if not p.has("safe"):
+		p["safe"] = {}
+	(p["safe"] as Dictionary)[str(int(r["id"]))] = _day(lv) + int((doc()["safe"] as Dictionary)["days"])
+	return {"ok": true, "text": word("safe_done")}
 
 
-static func _letter_row(o: Dictionary) -> Dictionary:
-	return {"id": PREFIX + "letter", "text": word("letter", {"price": int(o["price"])}), "enabled": bool(o["can"]), "hint": String(o["hint"])}
+static func _safe_row(o: Dictionary) -> Dictionary:
+	return {"id": PREFIX + "safe", "text": word("safe", {"price": int(o["price"])}), "enabled": bool(o["can"]), "hint": String(o["hint"])}
 
 
 # ------------------------------------------------------------------ at home, in the realm's hall
@@ -220,7 +220,7 @@ static func home_rows(lv: Node) -> Array:
 	if r.is_empty():
 		return []
 	var q := RealmCollectors.of(lv.get(&"session")).toll_quote(TownLife._slot(lv), int(r["id"]))
-	return [_letter_row(offer(lv, r))] if bool(q["stands"]) and int(q["amount"]) > 0 else []
+	return [_safe_row(offer(lv, r))] if bool(q["stands"]) and int(q["amount"]) > 0 else []
 
 
 ## What a letter costs him here now and why not: {price, can, hint}.
@@ -230,18 +230,18 @@ static func offer(lv: Node, r: Dictionary) -> Dictionary:
 	var rid := int(r["id"])
 	var q := RealmCollectors.of(s).toll_quote(slot, rid)
 	var cost := price(int(q["amount"]))
-	var v := {"price": cost, "have": TownLife.money_of(s, slot), "realm": String(r["name"]), "days": int((doc()["letter"] as Dictionary)["days"])}
-	var held := letter(s, slot, rid, _day(lv))
+	var v := {"price": cost, "have": TownLife.money_of(s, slot), "realm": String(r["name"]), "days": int((doc()["safe"] as Dictionary)["days"])}
+	var held := safe(s, slot, rid, _day(lv))
 	var no := ""
 	if held > 0:
-		no = word("letter_held", {"left": VoiceWords.count(held, "day")})
+		no = word("safe_held", {"left": VoiceWords.count(held, "day")})
 	elif not bool(q["stands"]) or int(q["amount"]) <= 0:
-		no = word("letter_no_toll", v)
+		no = word("safe_no_toll", v)
 	elif ValleyLaw.of(s).wanted_here(slot):
-		no = word("letter_wanted")
+		no = word("safe_wanted")
 	elif int(v["have"]) < cost:
-		no = word("letter_short", v)
-	return {"price": cost, "can": no == "", "hint": no if no != "" else word("letter_hint", v)}
+		no = word("safe_short", v)
+	return {"price": cost, "can": no == "", "hint": no if no != "" else word("safe_hint", v)}
 
 
 func _page(t: TownLife, lv: Node, r: Dictionary, first: String) -> void:
@@ -268,7 +268,7 @@ func _page(t: TownLife, lv: Node, r: Dictionary, first: String) -> void:
 	var o := offer(lv, r)
 	var rows: Array = [
 		{"id": PREFIX + "fines", "text": word("fines", v), "enabled": due > 0 and int(v["have"]) >= due, "hint": word("fines_none") if due <= 0 else word("fines_hint") if int(v["have"]) >= due else word("fines_short", v)},
-		_letter_row(o),
+		_safe_row(o),
 		{"id": "back", "text": TownCatalog.word("back"), "enabled": true, "hint": ""}]
 	if due <= 0:
 		rows.pop_front()

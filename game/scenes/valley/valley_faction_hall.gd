@@ -307,8 +307,8 @@ func _on_choice(id: String) -> void:
 		close_card()
 		TownCouncilHall.step(lv, true)
 		return
-	if id == TownCourt.PREFIX + "letter":
-		last_result = TownCourt.take_letter(lv, TownCourt.home_realm(lv))
+	if id == TownCourt.PREFIX + "safe":
+		last_result = TownCourt.take_safe(lv, TownCourt.home_realm(lv))
 		_say("", String(last_result["text"]))
 		open_hall()
 		return
