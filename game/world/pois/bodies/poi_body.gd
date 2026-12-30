@@ -17,6 +17,7 @@ const Crag := preload("res://world/pois/bodies/poi_crag.gd")
 const Water := preload("res://world/pois/bodies/poi_water.gd")
 const Roof := preload("res://world/pois/bodies/poi_roof.gd")
 const Gem := preload("res://world/pois/bodies/poi_gem.gd")
+const RockBody := preload("res://world/nature/rock_body.gd")
 const DIR := "surfacing/bodies/"
 const LANES: Array[String] = ["y", "sk", "w", "ct", "dg", "db", "cr", "u", "we"]
 const S := PoiCanvas.S
@@ -536,7 +537,7 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 		lo = minf(lo, v)
 		hi = maxf(hi, v)
 	var deep := clampf(maxf(DEEP_MIN_M, float(r.get("deep", 0.0))) - lo, DEEP_MIN_M, DEEP_MAX_M + float(r.get("deep", 0.0)))
-	var bank := clampf(-lo * 1.7, 0.0, BANK_M) if not open and lo < -0.2 and String(r.get("ground", "level")) not in CROSSINGS else 0.0
+	var bank := clampf(-lo * 1.7 + (0.75 if OwnGround.of(kind) else 0.0), 0.0, BANK_M) if not open and lo < -0.2 and String(r.get("ground", "level")) not in CROSSINGS else 0.0
 	var c := PoiCanvas.new(style, half_of(kind) + Vector2.ONE * bank, float(r.get("height", 6.0)) + (hi if open else 0.0), deep, int(spec["seed"]), String(spec["state"]), String(spec["gore"]))
 	c.coursed = true
 	c.lived = String(spec["state"]) in ["intact", "occupied"]
@@ -564,25 +565,42 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 		_fray(c, land, open)
 	PoiSky.lay(c, spec)
 	_found(c, land, open)
-	if bank > 0.0:
+	var skinned := OwnGround.of(kind)
+	if bank > 0.0 and not skinned:
 		_bank(c, land, float(spec["water"]))
 	c.clear_border()
 	c.sweep_floaters(land)
 	if bool(spec.get("only_canvas", false)):                      # what a test needs of twenty builds
 		return {"kind": kind, "canvas": c, "hooks": c.hooks}
 	# Its earth is one smooth skin, and no steps.
-	var sod := Sod.lay(c, land, visuals, r.get("earth", [])) if bool(r.get("sod", true)) and not scr.has_method(&"skin") else {}
+	var own: OwnGround = OwnGround.take(c, land, spec, open) if skinned else null      # its earth leaves the voxels: one skin with the land's
+	var sod := Sod.lay(c, land, visuals, r.get("earth", [])) if not skinned and bool(r.get("sod", true)) and not scr.has_method(&"skin") else {}
 	# And so is its living rock, where the kind's row names it.
 	var drawn: VoxelVolume = sod.get("vol", c.vol)
 	var crag := {}
+	var rock: Array = []
 	if r.has("crag") or r.has("crag_soft"):
 		crag = Crag.lay(c, drawn.get_data(), r.get("crag", []), r.get("crag_soft", []), visuals)
 		if not crag.is_empty():
 			drawn = _with(c, crag["data"])
+			if visuals and bool(r.get("rock", false)) and bool(spec.get("country_rock", false)):      # the hill's own stone, in the ground's own material
+				rock = [_country_rock(crag["near"], float(spec.get("yaw", 0.0))), _country_rock(crag["far"], float(spec.get("yaw", 0.0)))]
+				crag["near"] = []
+				crag["far"] = []
 	var gems := Gem.lay(c, drawn.get_data(), visuals)
 	if not gems.is_empty():
 		drawn = _with(c, gems["data"])
 	var out := _shape(c, visuals, Vector3(-c.cx, -c.gy, -c.cz), true, drawn, sod.get("grid", {}))
+	out["own"] = own
+	out["rock"] = rock
+	if own:
+		own.land_mat = int(spec.get("land_mat", 0))
+		var on: PackedVector3Array = out["faces"]
+		on.append_array(own.faces())
+		out["faces"] = on
+		out["skin"] = own.mesh() if visuals else null
+		own.seat(c.hooks)
+		own.seat(c.plants)
 	for skin: Dictionary in [crag, gems]:
 		if not skin.is_empty():
 			_add(out, skin, visuals, true)
@@ -640,6 +658,37 @@ static func _with(c: PoiCanvas, data: PackedByteArray) -> VoxelVolume:
 	c.pal.apply_to(vol)
 	vol.set_data(data)
 	return vol
+
+
+## Grown rock as the country's own (RockBody._arrays): the ground's material reads the stuff and its kind off the mesh, and takes normals as they
+## are, so everything is turned into the world's axes here and the node that shows it turned back.
+static func _country_rock(arr: Array, yaw: float) -> ArrayMesh:
+	if arr.is_empty():
+		return null
+	const MS := RockBody.ROCK * 4 + 2
+	var turned := Transform3D(Basis(Vector3.UP, yaw), Vector3.ZERO)
+	var v: PackedVector3Array = turned * (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array)
+	var n := v.size()
+	var ix := PackedInt32Array()
+	ix.resize(n)
+	for k in n:
+		ix[k] = k
+	var col := PackedColorArray()
+	col.resize(n)
+	col.fill(RockBody.M.top_color(MS))
+	var uv := PackedVector2Array()
+	uv.resize(n)
+	uv.fill(Vector2(float(MS), float(RockBody.M._kind[RockBody.ROCK]) + RockBody.BODY_KIND))
+	var out: Array = []
+	out.resize(Mesh.ARRAY_MAX)
+	out[Mesh.ARRAY_VERTEX] = v
+	out[Mesh.ARRAY_NORMAL] = turned * (arr[Mesh.ARRAY_NORMAL] as PackedVector3Array)
+	out[Mesh.ARRAY_COLOR] = col
+	out[Mesh.ARRAY_TEX_UV] = uv
+	out[Mesh.ARRAY_INDEX] = ix
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, out)
+	return mesh
 
 
 ## A skin's surfaces and walls with what was made of the voxels.

@@ -11,6 +11,7 @@ extends SceneTree
 ##   SD8  roofs and tent cloth (PoiRoof) slope from step to step and lie over their voxels
 ##   SD9  crystals and blades of glass (PoiGem) stand where their voxels stood, in either image of the place, and take those away with them
 ##   SD10 slanting timbers, ropes and boughs are straight and whole: their own body stands in their voxels' place, and what was cut away stays cut
+##   SD11 a place's living rock is handed over as the hill's own (RockBody's channels), in the world's axes, and is not drawn twice
 ##   planted: with the steps left in, and with a mound's fill all taken out, SD1 and SD4 are red
 ## Run: godot --headless --path game --script res://world/pois/bodies/tests/test_place_sod.gd   Exit code = failures.
 
@@ -292,6 +293,32 @@ func _limbs() -> void:
 	_ok(cut.size() == 96 and within == 0, "SD10 ... and sawn through it is two, with the gap between them (%d corners, %d in the gap)" % [cut.size(), within])
 
 
+func _hill_rock() -> void:
+	var bad: Array[String] = []
+	PoiBody.RockBody.M.ensure_tables()
+	for kind: String in ["natural_arch", "tor", "cliff_dwellings", "standing_stones"]:
+		var yaw := 0.7
+		var alone := PoiBody.make(PoiBody.spec_of(kind, 33, "temperate_meadow", "hearthfolk", {"keep_canvas": true}), true)
+		var made := PoiBody.make(PoiBody.spec_of(kind, 33, "temperate_meadow", "hearthfolk", {"keep_canvas": true, "country_rock": true, "yaw": yaw}), true)
+		var rock: Array = made["rock"]
+		if rock.size() != 2 or not (alone["rock"] as Array).is_empty() or rock[0] == null or rock[1] == null:
+			bad.append("%s: %d meshes" % [kind, rock.size()])
+			continue
+		var arr: Array = (rock[0] as ArrayMesh).surface_get_arrays(0)
+		var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var back := Transform3D(Basis(Vector3.UP, -yaw), Vector3.ZERO)
+		var here := astray(made["canvas"], back * v)
+		var there := astray(made["canvas"], v)
+		var uv: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
+		if here.y * 25 > here.x or (there.y * 25 <= there.x and kind != "standing_stones"):
+			bad.append("%s: %s turned back, %s as it is" % [kind, here, there])
+		if roundi(uv[0].x) != PoiBody.RockBody.ROCK * 4 + 2 or absf(fposmod(uv[0].y, 1.0) - fposmod(float(PoiBody.RockBody.M._kind[PoiBody.RockBody.ROCK]) + PoiBody.RockBody.BODY_KIND, 1.0)) > 0.001:
+			bad.append("%s: channels %s" % [kind, uv[0]])
+		if PoiBody._tris(alone["mesh"]) - PoiBody._tris(made["mesh"]) != floori(float(v.size()) / 3.0) or (alone["faces"] as PackedVector3Array).size() != (made["faces"] as PackedVector3Array).size():
+			bad.append("%s: drawn twice, or its walls changed" % kind)
+	_ok(bad.is_empty(), "SD11 living rock goes over to the hill's own stone: %s" % [bad])
+
+
 func _run() -> void:
 	var out: Array[String] = []
 	var far: Array[String] = []
@@ -365,5 +392,6 @@ func _run() -> void:
 	_roofs()
 	_gems()
 	_limbs()
+	_hill_rock()
 	print("FAILS %d" % _failed)
 	quit(_failed)

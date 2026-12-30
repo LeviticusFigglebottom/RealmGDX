@@ -33,6 +33,7 @@ Lanes: `y sk w ct dg db u`, `cr` (creatures). Nobody edits another lane's file, 
 | `earth` | more roles that are ground here and nothing built (`["chalk"]`): they join that skin |
 | `crag` | roles that are living rock here (`["rubble", "moss"]`): grown as one broken surface like the country's boulders (`PoiCrag`), no cubes. Dressed stone, walls and steps keep their voxels: draw them in another role |
 | `crag_soft` | the same, round and not broken: the bark of a great tree |
+| `rock` | `true`: what `crag` names is the hill's own stone and is drawn in the ground's material (SLOPES' RockBody: its edges, snow, rain), its shape grown from the voxels |
 | `roofs` | `false`: its roofs stay stairs. By itself whatever is drawn in the role `roof` and slopes gets a skin from step to step, in courses, with a cut edge (`PoiRoof`) |
 | `tents` | the roles of its tent cloth, e.g. `["canvas", "hide"]`: what slopes in them higher than 0.3 m gets the same skin, without courses |
 | `wet` | `false`: no water laid on it. By itself the country's own moving water lies on every open face of the role `water` (`PoiWater.skin`); the voxels are its bed. Falls and rills: `PoiWater.fall`, `PoiWater.sheet` in a `node` part (see `y/waterfall_grotto.gd`) |

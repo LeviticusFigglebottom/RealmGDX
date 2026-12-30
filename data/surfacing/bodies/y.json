@@ -40,7 +40,7 @@
    "by_card": ["look"], "passes": ["state"]
   },
   "waterfall_grotto": {
-   "crag": ["rubble", "stone", "bed", "moss"],
+   "rock": true, "crag": ["rubble", "stone", "bed", "moss"],
    "half": [8.0, 7.5], "height": 11.0, "lay": "level", "ground": "cliff",
    "spot": [0.0, 5.8], "seen": 520.0,
    "by_card": ["look"], "fray": false, "passes": ["state"],
@@ -49,7 +49,7 @@
    ]
   },
   "standing_stones": {
-   "crag": ["rubble"],
+   "rock": true, "crag": ["rubble"],
    "half": [10.5, 10.5], "height": 6.5, "lay": "open", "ground": "open",
    "spot": [0.0, 2.2], "seen": 600.0,
    "by_card": ["look"]
@@ -61,13 +61,13 @@
    "by_card": ["look", "climb"]
   },
   "natural_arch": {
-   "crag": ["rubble", "moss"],
+   "rock": true, "crag": ["rubble", "moss"],
    "half": [14.0, 6.9], "height": 14.0, "lay": "open", "ground": "cliff",
    "spot": [0.0, 4.6], "seen": 800.0,
    "by_card": ["look", "names"]
   },
   "tor": {
-   "crag": ["rubble", "moss"],
+   "rock": true, "crag": ["rubble", "moss"],
    "half": [8.8, 8.8], "height": 10.0, "lay": "open", "ground": "rise",
    "spot": [0.0, 7.0], "seen": 900.0,
    "by_card": ["look", "cairn"],
@@ -76,7 +76,7 @@
    ]
   },
   "slot_canyon": {
-   "crag": ["rubble", "stone2", "moss"],
+   "rock": true, "crag": ["rubble", "stone2", "moss"],
    "half": [9.0, 12.4], "height": 9.8, "lay": "open", "ground": "cliff",
    "spot": [0.0, 11.0], "seen": 700.0, "passes": ["state"],
    "by_card": ["look", "listen_water"]
