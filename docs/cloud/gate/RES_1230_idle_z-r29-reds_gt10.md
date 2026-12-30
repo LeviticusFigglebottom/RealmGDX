@@ -1,6 +1,6 @@
-# Result 1230_idle_z-r29-reds_gt10 (part, 5 to come, by GT10)
+# Result 1230_idle_z-r29-reds_gt10 (part, 4 to come, by GT10)
 - branch: claude/cloud-z-r29 @ 110e3c59; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 suites green, 4 red at the first run, 5 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 5
+- **4 suites green, 4 red at the first run, 4 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 5
 
 **Nobody asked for this: with the queue empty GT10 runs the reds of its rows of 1229_222413_lead-core on the newest cloud-z-r29 (110e3c59cd, 121 commits later, the second round in it).** So the lead sees which of them the round has cured. Any request goes before it.
 - **test_town_plans: green here** (red on 6cde800646).
@@ -32,6 +32,7 @@
 | test_first_evening_keys (probe_people1) | 0bf6d041 | pass | 267 | 6.9 | 0 |
 | test_first_evening_keys (probe_people2) | 0bf6d041 | pass | 271 | 6.6 | 0 |
 | test_first_evening_keys (probe_people3) | 0bf6d041 | **FAIL** rc=1 | 239 | 6.8 | 0 |
+| test_first_evening_keys (probe_people4) | 0bf6d041 | pass | 241 | 6.6 | 0 |
 
 **test_pleas_play** @ 110e3c59 (rc=4, 162 s)
 ```
