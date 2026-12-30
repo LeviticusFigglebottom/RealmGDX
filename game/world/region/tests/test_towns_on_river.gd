@@ -8,6 +8,8 @@ extends SceneTree
 ##   Planted: towns founded as before (RegionPlanner.tool_dry), and TR1 says so.
 ##   godot --headless --path game --script res://world/region/tests/test_towns_on_river.gd [-- seeds=1,2,3]
 
+const RegionPlan := preload("res://world/region/region_plan.gd")
+
 const JourneyCountry := preload("res://world/settlement/tools/journey_country.gd")
 const Planner := preload("res://world/region/region_planner.gd")
 const PRESETS: Array[String] = ["old_empire", "free_cities", "frontier_colonies", "dark_age", "shattered_provinces"]

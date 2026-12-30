@@ -106,7 +106,7 @@ func _planted(d: RegionDesign) -> void:
 	part["of"] = ""
 	_ok(_has(d, rec, "prop"), "a thing of nobody's is caught")
 	part["of"] = of
-	var mid: Dictionary = rec["centre_pieces"][0]
+	var mid: Dictionary = (rec["centre_pieces"] as Array).filter(func(o: Dictionary) -> bool: return String(o["by"]) != "heart")[0]      # (what is the very middle may have ways lead up to it)
 	var stood: Vector2 = mid["pos"]
 	var on := INF                                          # where every well stood until 2026-12-22: on the way that runs by the middle
 	for st5: Dictionary in rec["streets"]:

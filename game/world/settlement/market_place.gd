@@ -489,6 +489,7 @@ static func furnish(b: SettlementCity.Build, sp: Dictionary, tier: String, pf: D
 				st.put("market_stall", q2[0], q2[1], "row")
 				st.carts.append([(q2[0] as Vector2) + (q2[1] as Vector2) * (st.half("market_stall").y + CART_M * 0.5), q2[1], Vector2(st.half("market_stall").x, CART_M * 0.5)])
 				row_at.append(q2)
+		_odd_stalls(st, row_at, least)
 	if not row_at.is_empty():
 		var qa: Array = row_at[0]
 		var qb: Array = row_at.filter(func(o: Array) -> bool: return (o[1] as Vector2).dot(qa[1]) > 0.0)[-1]
@@ -694,6 +695,28 @@ static func _row(st: Stand, want: int, n: Vector2, t: Vector2, off_carts := fals
 		if best.size() >= want:
 			break
 	return best
+
+
+## Where no run of the ground is long enough for all, the rest of them stand by ones and twos on the first row's line, else facing it.
+static func _odd_stalls(st: Stand, row: Array, least: int) -> void:
+	var h := st.half("market_stall")
+	var from: Vector2 = row[0][0]
+	var face: Vector2 = row[0][1]
+	var t := Vector2(-face.y, face.x)
+	for k in 61:
+		if row.size() >= least:
+			return
+		var v := 0.0 if k == 0 else float((k + 1) / 2) * (1.0 if k % 2 == 1 else -1.0)
+		var d := face if k == 0 else -face
+		var u := -30.0
+		while u <= 30.0 and row.size() < least:
+			var p := from + face * v + t * u
+			if st.can("market_stall", p, d, 0.1, 0.25) and _cart_before(st, p, d, h) and not _on_carts(st, p, d, h):
+				st.put("market_stall", p, d, "row")
+				st.carts.append([p + d * (h.y + CART_M * 0.5), d, Vector2(h.x, CART_M * 0.5)])
+				row.append([p, d])
+				u += h.x * 2.0
+			u += 0.5
 
 
 ## The better of what was found and the middle of a run, so that both its ends are open to walk round; the front row first.
@@ -911,7 +934,7 @@ static func faults(rec: Dictionary, design: RegionDesign = null) -> Array:
 				var a := pts[k - 1] - at
 				var c := pts[k] - at
 				on_way = minf(on_way, SettlementCity.rect_seg_dist(own, Vector2(a.dot(x), a.dot(d)), Vector2(c.dot(x), c.dot(d))) - float(st["half_width"]))
-		if near > 0.0 and on_way > NEAR_WAY and String(p["by"]) != "worn":      # (that one stands by a line trodden to it: Quarter.on_green)
+		if near > 0.0 and on_way > NEAR_WAY and not ["worn", "quarter"].has(String(p["by"])):      # (that one stands by a line trodden to it: Quarter.on_green; or in the middle of its quarter's yard)
 			out.append("square: %s at %s stands alone, %.1f m from any way" % [p["type"], at, on_way])
 		if on_way < -0.8:
 			out.append("square: %s at %s stands in a way" % [p["type"], at])
