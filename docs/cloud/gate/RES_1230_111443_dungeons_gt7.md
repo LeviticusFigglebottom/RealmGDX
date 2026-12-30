@@ -12,6 +12,112 @@
 - `preset_check --ids=made_bearers_fire_1`: **faults=2**, the same two as in the composer: `walk: L1 HEADROOM_LOW:26<32@(535, 27, 88)` and `view: NO_SIGHT: shaft is not seen from promise`. shortcut, space and play are ok.
 - Green: test_last_procession, test_last_procession_live, test_db_posts, test_db_posts_e2e, test_db_kinds_e2e.
 
+**Seed 14: still running or cut, no verdict.**
+
+**Point 1, seed 14**
+```
+```
+
+**Seed 15: still running or cut, no verdict.**
+
+**Point 1, seed 15**
+```
+BOT_ROW {"skill": "steady", "seed": 15, "ended": "stuck", "deaths": 0, "boss_reached": true, "boss_slain": true}
+```
+
+**Point 1, seed 16**
+```
+BOT_ROW {"skill": "steady", "seed": 16, "ended": "stuck", "deaths": 0, "boss_reached": true, "boss_slain": true}
+BOT_ROW {"skill": "careful", "seed": 16, "ended": "gave_up", "deaths": 5, "boss_reached": true, "boss_slain": false}
+  falls [{"at_s": 246, "room": "L1R08", "by": ["Skeleton:37%"], "lord": false, "level": 1}, {"at_s": 359, "room": "L1R08", "by": ["Skeleton:21%"], "lord": false, "level": 1}, {"at_s": 473, "room": "L1R08", "by": ["Skeleton:21%"], "lord": false, "level": 1}, {"at_s": 586, "room": "L1R08", "by": ["Skeleton:34%"], "lord": false, "level": 1}, {"at_s": 897, "room": "L0R06", "by": ["Hrodgar the Ring-Giver:90%"], "lord": true, "level": 0}]
+BOT_ROW {"skill": "novice", "seed": 16, "ended": "gave_up", "deaths": 5, "boss_reached": false, "boss_slain": false}
+  falls [{"at_s": 151, "room": "L1R04", "by": ["Skeleton:54%"], "lord": false, "level": 1}, {"at_s": 243, "room": "L1R04", "by": ["Skeleton:27%"], "lord": false, "level": 1}, {"at_s": 364, "room": "L1R02", "by": ["Skeleton:4%", "Skeleton:50%"], "lord": false, "level": 1}, {"at_s": 499, "room": "L1R07", "by": ["Skeleton:74%"], "lord": false, "level": 1}, {"at_s": 615, "room": "L1R08", "by": ["Mummy:90%", "Skeleton:100%"], "lord": false, "level": 1}]
+BOT_TABLE
+| kind | size | tier | skill | cleared | min | deaths | back up | supplies used/found | dead ends (longest) | revisits/seen | empty in a row | puzzles solved/forced/skipped | boss reached/slain | loot (chests + kills) | untold hits |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| barrow | hold | 2 | steady | no (stuck) | 9.0 | 0 | 0 | 7/10 | 0 (0) | 19/18 | 1 | 4/0/0 of 4 | yes/yes | 3 + 11 | 0 |
+| barrow | hold | 2 | careful | no (gave_up) | 14.9 | 5 | 0 | 15/10 | 0 (0) | 59/18 | 1 | 0/4/0 of 4 | yes/no | 2 + 12 | 0 |
+| barrow | hold | 2 | novice | no (gave_up) | 11.0 | 5 | 0 | 8/10 | 0 (0) | 45/13 | 1 | 0/2/0 of 2 | no/no | 1 + 6 | 0 |
+[FAIL] BR4 novice, seed 16: comes before the lord (gave_up), falls ["L1R04", "L1R04", "L1R02", "L1R07", "L1R08"]
+[FAIL] BR4 novice, seed 16: seconds back to where he fell [36, 36, 55, 50, -1]
+[PASS] BR4 novice, seed 16: health when he goes in again [0.85, 0.85, 0.85, 0.85, 0.85]
+[PASS] BR1 careful: 1 of 1 came before the lord (["gave_up"])
+[FAIL] BR2 careful: 5 falls in 1 journeys
+[PASS] BR3 careful: 0 falls to a blow nobody told of
+[PASS] BR1 steady: 1 of 1 came before the lord (["stuck"])
+[PASS] BR2 steady: 0 falls in 1 journeys
+[PASS] BR3 steady: 0 falls to a blow nobody told of
+SUMMARY: 6/9 PASS, 3 FAIL
+```
+
+**Seed 15, steady: stuck; the last 30 bot and task lines before its row**
+```
+   task point reward:1 path=18
+  bot steady a=18 t=197s lv=1 room=L1R09 seen=12 hp=76 deaths=0 ms=76737 { "mount": 24315, "refresh": 10288, "flood": 3689, "tick": 1474, "ticks": 1318 }
+   task s puzzle:pz2 path=23
+  bot steady a=19 t=222s lv=1 room=L1R09 seen=12 hp=76 deaths=0 ms=77684 { "mount": 24315, "refresh": 10288, "flood": 4452, "tick": 1483, "ticks": 1413 }
+  bot steady a=20 t=235s lv=1 room=L1R11 seen=13 hp=76 deaths=0 ms=80966 { "mount": 24315, "refresh": 13124, "flood": 4861, "tick": 1484, "ticks": 1460 }
+  bot steady a=21 t=276s lv=1 room=L1R05 seen=14 hp=76 deaths=0 ms=81523 { "mount": 24315, "refresh": 13124, "flood": 5318, "tick": 1490, "ticks": 1603 }
+   task point reward:2 path=5
+  bot steady a=22 t=278s lv=1 room=L1R05 seen=14 hp=76 deaths=0 ms=81683 { "mount": 24315, "refresh": 13124, "flood": 5461, "tick": 1490, "ticks": 1613 }
+   task s lore:lore:robber path=13
+  bot steady a=23 t=286s lv=1 room=L1R05 seen=14 hp=76 deaths=0 ms=81850 { "mount": 24315, "refresh": 13124, "flood": 5601, "tick": 1491, "ticks": 1643 }
+   task s clue:clue:sec0:plan path=15
+  bot steady a=24 t=293s lv=1 room=L1R05 seen=14 hp=76 deaths=0 ms=82037 { "mount": 24315, "refresh": 13124, "flood": 5755, "tick": 1495, "ticks": 1673 }
+  bot steady a=25 t=303s lv=1 room=L1R03 seen=15 hp=76 deaths=0 ms=82534 { "mount": 24315, "refresh": 13124, "flood": 6217, "tick": 1496, "ticks": 1705 }
+   task s clue:clue:cache:1:L1R03:scrapes path=19
+  bot steady a=26 t=311s lv=1 room=L1R03 seen=15 hp=76 deaths=0 ms=82715 { "mount": 24315, "refresh": 13124, "flood": 6370, "tick": 1498, "ticks": 1736 }
+  bot steady a=27 t=363s lv=0 room=L0R04 seen=16 hp=76 deaths=0 ms=99474 { "mount": 37902, "refresh": 15536, "flood": 6985, "tick": 1504, "ticks": 1925 }
+   task point oneway:L0E07 path=66
+  bot steady a=28 t=372s lv=0 room=L0R05 seen=17 hp=76 deaths=0 ms=99524 { "mount": 37902, "refresh": 15536, "flood": 7004, "tick": 1505, "ticks": 1956 }
+   task point key:lock1 path=11
+  bot steady a=29 t=375s lv=0 room=L0R05 seen=17 hp=76 deaths=0 ms=102199 { "mount": 37902, "refresh": 18128, "flood": 7073, "tick": 1507, "ticks": 1969 }
+   task s puzzle:pz3 path=14
+  bot steady a=30 t=413s lv=0 room=L0R05 seen=17 hp=76 deaths=0 ms=102978 { "mount": 37902, "refresh": 18128, "flood": 7633, "tick": 1519, "ticks": 2115 }
+   task point key:lock1 path=15
+  bot steady a=31 t=417s lv=0 room=L0R05 seen=17 hp=76 deaths=0 ms=106361 { "mount": 37902, "refresh": 21319, "flood": 7799, "tick": 1524, "ticks": 2129 }
+   task foe site_0/L0R05/restless_ghost#0 path=27
+  bot steady a=32 t=436s lv=0 room=L0R05 seen=17 hp=73 deaths=0 ms=107531 { "mount": 37902, "refresh": 21319, "flood": 7969, "tick": 2334, "ticks": 2335 }
+  bot steady a=33 t=495s lv=0 room=L0R06 seen=18 hp=83 deaths=0 ms=112964 { "mount": 37902, "refresh": 21319, "flood": 9638, "tick": 4457, "ticks": 3335 }
+   task point reward:0 path=51
+  bot steady a=34 t=503s lv=0 room=L0R06 seen=18 hp=83 deaths=0 ms=113160 { "mount": 37902, "refresh": 21319, "flood": 9804, "tick": 4462, "ticks": 3363 }
+  bot steady a=35 t=545s lv=1 room=L1R00 seen=18 hp=83 deaths=0 ms=126473 { "mount": 47669, "refresh": 24121, "flood": 10450, "tick": 4463, "ticks": 3510 }
+```
+
+**Seed 16, steady: stuck; the last 30 bot and task lines before its row**
+```
+   task s clue:clue:sec0:tell path=115
+  bot steady a=17 t=189s lv=1 room=L1R09 seen=12 hp=78 deaths=0 ms=79359 { "mount": 24561, "refresh": 10753, "flood": 3901, "tick": 1652, "ticks": 1196 }
+   task point reward:1 path=18
+  bot steady a=18 t=193s lv=1 room=L1R09 seen=12 hp=78 deaths=0 ms=79542 { "mount": 24561, "refresh": 10753, "flood": 4053, "tick": 1662, "ticks": 1212 }
+   task s puzzle:pz2 path=23
+  bot steady a=19 t=217s lv=1 room=L1R09 seen=12 hp=78 deaths=0 ms=80480 { "mount": 24561, "refresh": 10753, "flood": 4809, "tick": 1671, "ticks": 1307 }
+  bot steady a=20 t=231s lv=1 room=L1R11 seen=13 hp=78 deaths=0 ms=83707 { "mount": 24561, "refresh": 13489, "flood": 5259, "tick": 1672, "ticks": 1354 }
+  bot steady a=21 t=271s lv=1 room=L1R05 seen=14 hp=78 deaths=0 ms=84204 { "mount": 24561, "refresh": 13489, "flood": 5677, "tick": 1673, "ticks": 1497 }
+   task point reward:2 path=5
+  bot steady a=22 t=274s lv=1 room=L1R05 seen=14 hp=78 deaths=0 ms=84387 { "mount": 24561, "refresh": 13489, "flood": 5795, "tick": 1673, "ticks": 1507 }
+   task s lore:lore:robber path=13
+  bot steady a=23 t=281s lv=1 room=L1R05 seen=14 hp=78 deaths=0 ms=84527 { "mount": 24561, "refresh": 13489, "flood": 5914, "tick": 1673, "ticks": 1536 }
+   task s clue:clue:sec0:plan path=15
+  bot steady a=24 t=289s lv=1 room=L1R05 seen=14 hp=78 deaths=0 ms=84673 { "mount": 24561, "refresh": 13489, "flood": 6033, "tick": 1677, "ticks": 1566 }
+  bot steady a=25 t=298s lv=1 room=L1R03 seen=15 hp=78 deaths=0 ms=85063 { "mount": 24561, "refresh": 13489, "flood": 6395, "tick": 1678, "ticks": 1598 }
+   task s clue:clue:cache:1:L1R03:scrapes path=11
+  bot steady a=26 t=305s lv=1 room=L1R03 seen=15 hp=78 deaths=0 ms=85206 { "mount": 24561, "refresh": 13489, "flood": 6517, "tick": 1678, "ticks": 1627 }
+  bot steady a=27 t=357s lv=0 room=L0R04 seen=16 hp=78 deaths=0 ms=102427 { "mount": 39063, "refresh": 15610, "flood": 6998, "tick": 1681, "ticks": 1813 }
+   task point oneway:L0E07 path=66
+  bot steady a=28 t=365s lv=0 room=L0R05 seen=17 hp=78 deaths=0 ms=102476 { "mount": 39063, "refresh": 15610, "flood": 7017, "tick": 1683, "ticks": 1844 }
+   task foe site_0/L0R05/restless_ghost#0 path=16
+  bot steady a=29 t=388s lv=0 room=L0R05 seen=17 hp=88 deaths=0 ms=105504 { "mount": 39063, "refresh": 17808, "flood": 7087, "tick": 2273, "ticks": 2131 }
+   task s puzzle:pz3 path=37
+  bot steady a=30 t=428s lv=0 room=L0R05 seen=17 hp=88 deaths=0 ms=106180 { "mount": 39063, "refresh": 17808, "flood": 7579, "tick": 2277, "ticks": 2284 }
+   task point key:lock1 path=4
+  bot steady a=31 t=430s lv=0 room=L0R05 seen=17 hp=88 deaths=0 ms=108665 { "mount": 39063, "refresh": 20148, "flood": 7707, "tick": 2278, "ticks": 2294 }
+  bot steady a=32 t=493s lv=0 room=L0R06 seen=18 hp=85 deaths=0 ms=113864 { "mount": 39063, "refresh": 20148, "flood": 9253, "tick": 4390, "ticks": 3294 }
+   task point reward:0 path=50
+  bot steady a=33 t=501s lv=0 room=L0R06 seen=18 hp=85 deaths=0 ms=114050 { "mount": 39063, "refresh": 20148, "flood": 9415, "tick": 4390, "ticks": 3323 }
+  bot steady a=34 t=541s lv=1 room=L1R00 seen=18 hp=85 deaths=0 ms=127037 { "mount": 48461, "refresh": 22996, "flood": 10058, "tick": 4392, "ticks": 3464 }
+```
+
 ## Red
 - `test_site_composer` rc 1, 183 s, 0 SCRIPT ERROR, peak 3784 MB, 1 beside at start
     - [FAIL] [CO2:made_bearers_fire_1] walk -- ["L1 HEADROOM_LOW:26<32@(535, 27, 88)"]
