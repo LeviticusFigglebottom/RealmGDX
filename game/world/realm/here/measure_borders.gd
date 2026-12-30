@@ -31,7 +31,7 @@ func _run() -> void:
 			var plan := RegionDesign.make_plan(int(sd), ch.call(&"get_settlements"), home, {}, "?", RegionSwitch.NEW_JOURNEYS)
 			for y: int in [0] + years:
 				if y > 0:
-					ch.call(&"run_to_tick", t0 + y * int(ch.call(&"ticks_per_year")) if ch.has_method(&"ticks_per_year") else t0 + y * 360 * 1440)
+					ch.call(&"run_to_tick", t0 + y * 360 * 1440)
 				var r := look(ch, plan)
 				print("%-20s seed %-3s +%-2d y  %d towns walked, %d realms of %d alive, %d borders (%d at war)  %s" % [preset, sd, y, r["towns"], r["realms"], r["alive"], r["borders"], r["war"], str(r["who"])])
 				var k: Array = tally.get_or_add(y, [0, 0, 0, 0])

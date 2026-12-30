@@ -5,10 +5,13 @@ extends SceneTree
 ##   RA2  each looks away from its town, to whoever comes
 ##   RA3  the banner: one plinth, a mast and a cloth, three metres and a half at most, its foot on the ground; two realms, two cloths
 ##   RA4  at a border post one for each land, on its own side, across the road from the hut
-## Run: godot --headless --path game --script res://world/realm/tests/test_realm_arms.gd -- [seeds=1,2,3]
+##   RA5  a realm's seat has them where its record says, turned as it says
+## Run: godot --headless --path game --script res://world/realm/tests/test_realm_arms.gd -- [seeds=1,2,3] [preset=old_empire]
 
 const RT := preload("res://tests/roadlife/test_road_routes.gd")
+const SitePlan := preload("res://world/grammar/valley_site_plan.gd")
 
+var preset := "old_empire"
 var checks := 0
 var fails := 0
 
@@ -30,15 +33,25 @@ func _run() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("seeds="):
 			seeds = a.get_slice("=", 1)
+		if a.begins_with("preset="):
+			preset = a.get_slice("=", 1)
 	for sd: String in seeds.split(","):
 		_land(int(sd))
 	_cloth()
 	_post()
+	_seat()
+
+
+func _seat() -> void:
+	var recs := [{"id": "hamlet_1", "settlement_id": 7, "compounds": [{"id": "seat", "arms": [[Vector2(10, 20), 0], [Vector2(14, 20), 1]]}]}, {"id": "hamlet_2", "settlement_id": 8, "compounds": []}, {"id": "hamlet_3", "settlement_id": 9}]
+	var r := RealmArms.at_seats(recs, {7: {}, 8: {}, 9: {}})
+	_gate("RA5", r.size() == 2 and int(r[0]["town"]) == 7 and (r[0]["at"] as Vector2) == Vector2(10, 20) and (r[0]["face"] as Vector2).is_equal_approx(SitePlan.turn(0, Vector2(0, 1))) and (r[1]["face"] as Vector2).is_equal_approx(SitePlan.turn(1, Vector2(0, 1))), "at a seat, where its record says", str(r))
+	_gate("RA5p", RealmArms.at_seats(recs, {8: {}, 9: {}}).is_empty(), "planted: a place that is not walked has none")
 
 
 func _land(sd: int) -> void:
 	var s := ValleySession.new()
-	if not bool(s.boot({"seed": sd, "player_slots": [0], "preset": "old_empire", "config_overrides": {}}).get("ok", false)):
+	if not bool(s.boot({"seed": sd, "player_slots": [0], "preset": preset, "config_overrides": {}}).get("ok", false)):
 		_gate("RA1", false, "a session")
 		return
 	var hub: Dictionary = s.valley_map.hamlets[0]
@@ -62,7 +75,14 @@ func _land(sd: int) -> void:
 	for r: Dictionary in g:
 		by[r["town"]] = int(by.get(r["town"], 0)) + 1
 		var at: Vector2 = r["at"]
-		if rs.spot_refusal(at, RealmArms.RADIUS_M) != "":
+		if String(r["id"]).ends_with(":in"):
+			var rec: Dictionary = d.settlement_recs.filter(func(q: Dictionary) -> bool: return int(q.get("settlement_id", 0)) == int(r["town"]))[0]
+			if not RealmArms._free(rs, rec, TownPride.solids_of(d, rec), at):
+				bad.append("%s stands on something" % r["id"])
+			for b: Dictionary in rec["buildings"]:
+				if (b["pos"] as Vector2).distance_to(at) < 2.5:
+					bad.append("%s stands in a house" % r["id"])
+		elif rs.spot_refusal(at, RealmArms.RADIUS_M) != "":
 			bad.append("%s: %s" % [r["id"], rs.spot_refusal(at, RealmArms.RADIUS_M)])
 		if g.any(func(q: Dictionary) -> bool: return q["id"] != r["id"] and (q["at"] as Vector2).distance_to(at) < 12.0):
 			bad.append("%s stands by another" % r["id"])
@@ -114,5 +134,13 @@ static func why(rs: RegionRoadside, sid: int) -> String:
 				if at < l:
 					var o := rs.road_at(e[0], at if e[1] else l - at)
 					no.append(rs.spot_refusal((o[0] as Vector2) + Vector2(-(o[1] as Vector2).y, (o[1] as Vector2).x) * (float(rs.road_rec[e[0]]["half_width"]) + 1.4), RealmArms.RADIUS_M))
+			for on: Array in RealmArms._ends(rs, String(e[2])):
+				var n2: Array = []
+				for m: float in RealmArms.PAST_M:
+					var l2 := float(rs.road_rec[on[0]]["length_m"])
+					if m < l2:
+						var o2 := rs.road_at(on[0], m if on[1] else l2 - m)
+						n2.append(rs.spot_refusal((o2[0] as Vector2) + Vector2(-(o2[1] as Vector2).y, (o2[1] as Vector2).x) * (float(rs.road_rec[on[0]]["half_width"]) + 1.4), RealmArms.RADIUS_M))
+				out.append("beyond %s %.0f m: %s" % [on[0], float(rs.road_rec[on[0]]["length_m"]), str(n2)])
 			out.append("%s %.0f m to %s, radius %.0f: %s" % [e[0], l, e[2], float(rs.places[node]["radius"]), str(no)])
 	return str(out)

@@ -92,7 +92,7 @@ func _run() -> void:
 	var book := RealmLawBook.of(v.session)
 	book.pins[to] = ["tolls", "curfew"]
 	book.pins[from] = ["tolls", "forest_law"]
-	print("  the post %s of %s; from %s to %s" % [post["id"], str(post["site"]["story"]), _name(from), _name(to)])
+	print("  the post %s at %s of %s; from %s to %s" % [post["id"], str(post["pos"]), str(post["site"]["story"]), _name(from), _name(to)])
 
 	await _put(way, 0)
 	await _settle(way[0])
@@ -202,9 +202,11 @@ func _hall(ch: Object, mine: int) -> void:
 
 func _banners(post: Dictionary, ch: Object) -> void:
 	var ra := ValleyLife.of(v).provider("realm_arms") as RealmArms
-	for _i in 30:
+	for _i in 300:                                   # their cloth is woven on a worker
 		ra.stand(v)
 		await process_frame
+		if ra.up.keys().filter(func(id: String) -> bool: return id.begins_with(String(post["id"]))).size() == 2:
+			break
 	var two: Array = ra.up.keys().filter(func(id: String) -> bool: return id.begins_with(String(post["id"])))
 	var ok := two.size() == 2
 	var why := str(ra.up.keys())
@@ -224,7 +226,7 @@ func _banners(post: Dictionary, ch: Object) -> void:
 	for g: Dictionary in ra._gates:
 		by[int(g["town"])] = int(by.get(int(g["town"]), 0)) + 1
 	var country: Array = (h.now(v)["towns"] as Dictionary).keys().filter(func(sid: int) -> bool: return sid != ValleyPlaces.home_sid(v.session))
-	_gate("RC5", country.all(func(sid: int) -> bool: return by.has(sid)), "every country town has one by a road into it", "%s of %s" % [str(by), str(country)])
+	_gate("RC5", country.all(func(sid: int) -> bool: return by.has(sid)), "every country town has one by a road into it", "%s of %s; %s" % [str(by), str(country), str(country.map(func(sid: int) -> String: return "" if by.has(sid) else (preload("res://world/realm/tests/test_realm_arms.gd") as GDScript).call(&"why", (v.world.region as RegionPager).roadside, sid)))])
 
 
 ## SETUP: the town he stands before is another realm's from now on; what stands by its road changes with it.
@@ -232,13 +234,13 @@ func _taken(sid: int, ra: RealmArms) -> void:
 	var to: int = (h.facts["realms"] as Dictionary).keys().filter(func(r: int) -> bool: return r != int(h.facts["towns"][sid]["owner"]))[0]
 	var g: Dictionary = ra._gates.filter(func(r: Dictionary) -> bool: return int(r["town"]) == sid)[0]
 	await _stand(g["at"] + g["face"] * 5.0, g["at"])
-	for _i in 12:
+	for _i in 300:
 		ra.stand(v)
 		await process_frame
 	var was := String((ra.up[g["id"]]["node"] as Node).get_meta(&"blazon")) if ra.up.has(g["id"]) else ""
 	h.facts["towns"][sid]["owner"] = to
 	RealmHere.planted = "stale"                          # the reading as set by hand is kept
-	for _i in 12:
+	for _i in 300:
 		ra.stand(v)
 		await process_frame
 	var isn := String((ra.up[g["id"]]["node"] as Node).get_meta(&"blazon")) if ra.up.has(g["id"]) else ""
