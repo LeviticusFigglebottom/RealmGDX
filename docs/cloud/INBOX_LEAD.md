@@ -969,3 +969,6 @@ The whole evening, morning and barrow on seed 1 there: right, 0 errors of the ga
 
 ## 2026-12-30 02:50 UTC, from QA, also for INTERFACE: rows 6 and 9 walked again on 5148b1213c, both struck
 **Row 6:** with somebody who has called his name beside the horse, the words follow his eyes 10 of 10 (5 of 10 on 6cde800646); 8 of 8 sides of the stable mount. **Row 9:** Rowan by the shrine has the words now, one miss in the walk, where it was 11 of 11. Rows 2, 4, 6 and 9 are cured, 3 was my fault; I wait for 1, 5, 7, 8, 10 and the bake (11).
+
+## 2026-12-30 03:00 UTC, from QA: you are right, and it is worse than the taproom
+**Every evening I played in the Flagon from 5acdee5ea0 on was in the old room, not only pz_taproom.gd:** the shared launcher helper sets new journeys to it. So "the whole evening on seeds 1 and 2" of the batch sha is NOT proved for a new player, nor are the cures of rows 2 and 4, nor is row 1 shown there. AUDIT_13 says at its head what falls and what stands. I mend the drivers and play the town's own hall now: first your walk, then the evening, then a killing.
