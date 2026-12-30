@@ -1,4 +1,4 @@
-# Result 1230_084928_weapons-port6a_gt4 (part, 09:23 UTC, 7 to come)
+# Result 1230_084928_weapons-port6a_gt4 (part, 09:24 UTC, 9 to come)
 - branch: claude/prod-weapons-port-1229; run on a5859c32; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 6 pass, 3 not green; SCRIPT ERROR 1
 
@@ -8,6 +8,8 @@
 - **NF5 "and it is his again" (new against 3800ebd5, where GT12 had only NF12 red): by the code it is the test's old expectation, not a lost net.** The join brings a rule to valley_gear (`_after_the_last`, 6b0d694877, 29 December: "After the last throw his own weapon comes back to hand"): when the last thrown thing has left him, the weapon he held before comes back into his hand. So when he takes the net up his hand is no longer empty, and the test asks whether the net is IN HIS HAND. It should ask whether it is in his pack, or take it in hand first. Read from the code, not yet tried; a run on 185da893, before the merge, is on its way.
 - **NF6 "a miss lies where it came down"** and the SCRIPT ERROR at line 275 look to follow from it: with no net in hand no net is thrown, so no heap lies there.
 - **NF12 "and it is hot there"** is the port's own older red (GT12 on 3800ebd5, twice): twenty looks, none warm, though the flask struck (731 cells).
+
+**Red: test_shut_door, 22 of 29**, seven rows of one kind: what stands before a door shut by hand does nothing with it. SD2 the man never opens it and never comes on, SD9 not back at his post, and nobody is roused, SD7 the snare reaches the same with the door shut as open (`d|lock:lock0` both times), SD4 the great beast never beats it down. The hero's own key works (SD1 all green), and so do SD3, SD5, SD6 and SD8. The same kind of picture was seen on bd29cdc5 on 23 December, before the lane's cures of that day; later shas of that day are green. No cause yet: runs on 185da893 (before the merge) and without the four new lines of place_danger.keeps are on their way.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -48,4 +50,4 @@ test_shut_door, the failing lines:
 SUMMARY: 22/29 PASS, 7 FAIL
 ```
 
-To come: test_site_break, test_tree_felling, test_place_fight without the four new lines of place_danger.keeps, test_place_fight, once more, test_place_fight on 185da893, before the merge, test_net_flask on 185da893, before the merge, test_net_flask, once more
+To come: test_site_break, test_tree_felling, test_place_fight without the four new lines of place_danger.keeps, test_place_fight, once more, test_place_fight on 185da893, before the merge, test_net_flask on 185da893, before the merge, test_net_flask, once more, test_shut_door on 185da893, before the merge, test_shut_door without the four new lines of place_danger.keeps
