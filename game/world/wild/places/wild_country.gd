@@ -46,6 +46,8 @@ class CountryTerrain extends WildPlaces.Terrain:
 		return []
 	func towns() -> Array:                       # [{pos: Vector2, radius: float, hub: bool}]
 		return []
+	func tilled() -> Array:                      # [PackedVector2Array] the ground of the places made of quarters, with their fields
+		return []
 	func keep_outs() -> Array:                   # [{pos, kind, id, gate, lane: Vector2 (a farmstead's gateway, its track's end on the lane)}]
 		return []
 	func stands() -> Array[Vector3]:             # (x, z, radius) of what is built out here: a ring of stones, a watchtower, a barrow's mouth
@@ -135,6 +137,20 @@ class RegionTerrain extends CountryTerrain:
 		if _towns.is_empty():
 			_towns = _all_towns()
 		return _towns
+	var _tilled: Array = []
+	func tilled() -> Array:
+		if _tilled.is_empty() and d is RegionDesign:
+			for rec: Dictionary in (d as RegionDesign).settlement_recs:
+				for q: Dictionary in rec.get("quarters", []):
+					var all := (q["edge"] as PackedVector2Array).duplicate()
+					for ac: Dictionary in (q["space"] as Dictionary)["acres"]:
+						var h: Vector2 = ac["half"]
+						var along := (ac["dir"] as Vector2) * h.y
+						var across := (ac["dir"] as Vector2).orthogonal() * h.x
+						for c: Vector2 in [along + across, along - across, -along + across, -along - across]:
+							all.append((ac["pos"] as Vector2) + c)
+					_tilled.append_array(Geometry2D.offset_polygon(Geometry2D.convex_hull(all), 6.0))
+		return _tilled
 	func keep_outs() -> Array:
 		if _keep.is_empty():
 			_keep = _all_keep_outs()

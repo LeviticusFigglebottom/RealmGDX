@@ -462,7 +462,7 @@ static func mains(g: Ground, style: Dictionary, tr: Dictionary, arms: Array, s: 
 			var done := false
 			for q in range(1, n + 1):
 				var p := pts[i - 1].lerp(pts[i], float(q) / float(n))
-				if not g.inside(p) and acc > 12.0:
+				if not g.inside(p) and acc > float(tr.get("road_m", 12.0)):
 					cut.append(p)
 					done = true
 					break
@@ -677,6 +677,7 @@ static func block_streets(g: Ground, style: Dictionary, tr: Dictionary, ms: Arra
 ## A town's plan: {record, sites, town, target, built} as SettlementPlanner.plan_one returns. `cx` is the planner's
 ## context (occupied holds the sites already standing), `tr` the tier's rules, `plan` the Chronicle's ({} on a classic world).
 static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, r: Dictionary, cplan: Dictionary, tier: String, tr: Dictionary) -> Dictionary:
+	cx.lap("between places")
 	var design := cx.design
 	var hm := cx.hm
 	var c: Vector2 = hm["pos"]
@@ -704,7 +705,9 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 		r = r.duplicate()
 		r["footprints"] = feet
 	cx.r = r
-	cx.smooth = not small                      # one level ground, its own streets
+	cx.smooth = not small or not Quarter.rule(r, tier).is_empty()      # one ground, its own streets; a quarter follows its land whatever its size
+	if not Quarter.rule(r, tier).is_empty():
+		cx.land_m = Quarter.LAND_M
 	cx.rows = is_town                          # houses wall to wall
 	var g := Ground.new()
 	g.cx = cx
@@ -722,6 +725,7 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	b.lk = knobs.get("look", {})
 	b.plots = plots
 	b.style = {"culture": culture, "biome": String(hm.get("biome", "")), "wealth": wealth}
+	cx.lap("ready")
 	# ---- what it holds: the plan's works, the trade's, a landmark, an inn; and its homes.
 	var pwork: Array = SettlementPlanner.plan_work(cplan, r) if not cplan.is_empty() else []
 	b.pwork = pwork
@@ -737,9 +741,27 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 			homes_n = int(round(float(homes_n) * clampf(float(pop) / 100.0, 0.6, 1.4)))
 		homes_n = maxi(homes_n - work.size(), 4)
 	homes_n = maxi(4 if small else 6, int(round(float(homes_n) * size_k)))
-	# What a people, a trade and a purse add takes the place of homes: no place grows by it (the owner, TOWNS_PLAN.md).
-	homes_n = maxi(mini(homes_n, 4 if small else 6), homes_n - work.filter(func(x: Dictionary) -> bool: return bool(x.get("own", false))).size())
+	var qr := Quarter.rule(r, tier)              # a place that is one quarter: few houses, all round one common thing
+	var qk := {}
+	if not qr.is_empty():
+		var lie0 := VillageShape.lie(design, c)
+		var wet_m := float(lie0["water"])
+		qk = Quarter.hamlet_kind(r, pf, culture, lie0, s, ent)
+		if String(qk.get("lives_by", "")) != "":      # its village does that already: it lives by what its own work is
+			pf = Quarter.live_by(r, pf, String(qk["lives_by"]))
+			trade = pf["trade_rec"]
+		if tier == "village":
+			qk = Quarter.village_kind(r, qr, qk, culture, s, ent)
+			tr = tr.duplicate()
+			tr["road_m"] = Quarter.CORE_ROAD_M         # its row stands along the road, which no outline cuts off
+		var own := Quarter.houses(r, qr, qk, homes_n, pf, work, wet_m, s, ent)
+		work = own["works"]
+		homes_n = int(own["homes"])
+	else:
+		# What a people, a trade and a purse add takes the place of homes: no place grows by it (the owner, TOWNS_PLAN.md).
+		homes_n = maxi(mini(homes_n, 4 if small else 6), homes_n - work.filter(func(x: Dictionary) -> bool: return bool(x.get("own", false))).size())
 	var target := homes_n + work.size()
+	cx.lap("what it holds")
 	# ---- the layout and its style
 	var cl: Dictionary = (SettlementPlanner.culture_rec(culture).get("settlement", {}) as Dictionary).get("layout", {})
 	var town := SettlementTown.layout_of(r, cplan, cl, tier, s, ent)
@@ -752,7 +774,7 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	var sq: Array = tr.get("square", [12.0, 10.0])
 	# ---- a village's shape: what its ground offers and its people like
 	var sh := {}
-	if tier == "village":
+	if tier == "village" and qr.is_empty():
 		g.lie = VillageShape.lie(design, c)
 		var shape := VillageShape.pick(r, cr, g.lie, String(hm.get("shape", pf.get("shape", ""))), s, ent)
 		town["shape"] = shape
@@ -795,11 +817,15 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 		style["spokes"] = spokes
 		var out_m := float(style["round_m"]) + 15.0 + spoke_m
 		area = maxf(area, PI * out_m * out_m)
+	cx.lap("shape")
 	outline(g, style, area, first, s, ent)
 	var reach := 0.0
 	for rr in g.out_r:
 		reach += rr / 24.0
 	var ms := mains(g, style, tr, arms, s, ent)
+	if not qr.is_empty() and ms.any(func(m2: Dictionary) -> bool: return bool(m2["real"])):
+		ms = ms.filter(func(m2: Dictionary) -> bool: return bool(m2["real"]))      # it has the roads that meet there and the lane round its green
+	cx.lap("outline, mains")
 	# ---- the region's roads near it (not only its own arms): nothing is built on them.
 	for rd: Dictionary in design.plan.get("roads", []):
 		var rp: PackedVector2Array = rd["points"]
@@ -816,13 +842,29 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 		sq_mat = "COBBLE"
 	var cmat := int(F.Mat.get(sq_mat, -1)) if sq_mat != "" else -1
 	var lev := minf(maxf(cx.level_r, 9.0), 12.0) if sh.has("square") else INF       # a long green follows the land, only its heart is level
-	SettlementPlanner._pad(cx, "c", PackedFloat64Array([c.x, c.y, 0.0, gy, float(cmat), minf(sqh.x, lev), minf(sqh.y, lev), 2.0]))
-	g.take(sq_rect)
+	var place := {}                              # the space its houses leave (MarketPlace), in a country whose villages have shapes
+	if r.has("squares") and not MarketPlace.tool_off:
+		place = MarketPlace.space(g, tier, sh, r, ms, first, s, ent) if qr.is_empty() \
+			else Quarter.lay(g, r, qr, tier, qk, homes_n + work.size(), work.map(func(w4: Dictionary) -> String: return String(w4["type"])), ms, first, s, ent)
+		sq_rect = place["rect"]
+		if not qk.is_empty():
+			place["common"] = qk["common"]
+			place["keep_off"] = Quarter.keep_off(design, hm, pf.get("parish", []))
+			place["ground"] = qk["ground"]
+			var mid4 := poly_mid(place["poly"])
+			if mid4.distance_to(c) > cx.level_r + 5.0:      # past the level the plan keeps for it, it lies as the land there does
+				gy = snappedf(design.sample_height(mid4.x, mid4.y), 0.25)
+		MarketPlace.ground(b, place, tier, wealth, String(cr.get("square_ground", "")), gy, cr.get("paving", ["DIRT", "DIRT", "GRAVEL", "COBBLE"]))
+		MarketPlace.take(g, place)
+	else:
+		SettlementPlanner._pad(cx, "c", PackedFloat64Array([c.x, c.y, 0.0, gy, float(cmat), minf(sqh.x, lev), minf(sqh.y, lev), 2.0]))
+		g.take(sq_rect)
 	if style.has("round_m"):                     # nobody builds on the green inside the ring
 		var ri := float(style["round_m"])
 		g.take(Rect2(c - Vector2(ri, ri) * 0.68, Vector2(ri, ri) * 1.36))
 		g.take(Rect2(c - Vector2(ri * 0.9, ri * 0.36), Vector2(ri * 1.8, ri * 0.72)))
 		g.take(Rect2(c - Vector2(ri * 0.36, ri * 0.9), Vector2(ri * 0.72, ri * 1.8)))
+	cx.lap("square")
 	# ---- streets: mains, the lane round the square, compounds with theirs, then the blocks'
 	var streets: Array = []
 	for m: Dictionary in ms:
@@ -853,10 +895,14 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	b.districts = districts
 	b.pull = float(tr.get("market_pull", 1.4))
 	var rim_hw := 1.75
-	streets.append(_ring_street(sq_rect.grow(rim_hw), rim_hw, "square"))
+	streets.append(_ring_street(sq_rect.grow(rim_hw), rim_hw, "square") if place.is_empty() else MarketPlace.lane(place))
+	for own4: String in ["way", "row"]:              # a quarter's own: from the road's end to its ground, and up its hill
+		if place.has(own4):
+			streets.append(_lane(place[own4], MarketPlace.LANE_HALF, 1).merged({"whole": own4 == "way", "main": own4 == "way", "row": own4 == "row"}, true))
 	for st0: Dictionary in streets:
 		if bool(st0.get("main", false)):
 			g.add_street(st0, -2)                # so a compound finds ground clear of the mains
+	cx.lap("roads through")
 	var placed: Array = []
 	for cp2: Dictionary in comp:
 		var at := _place_compound(g, cp2, districts, sq_rect, s, ent)
@@ -883,10 +929,13 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 		var rc: Rect2 = cp2["rect"]
 		g.take(rc)
 		streets.append(_ring_street(rc.grow(1.5), 1.5, String(cp2["id"])))
-	var cut_rects: Array[Rect2] = [sq_rect.grow(rim_hw)]
+	cx.lap("compounds' places")
+	var cut_rects: Array[Rect2] = []
+	if place.is_empty():
+		cut_rects.append(sq_rect.grow(rim_hw))
 	for cp3: Dictionary in placed:
 		cut_rects.append((cp3["rect"] as Rect2).grow(1.5))
-	var lanes_new := block_streets(g, style, tr, ms, first, s, ent)
+	var lanes_new: Array = block_streets(g, style, tr, ms, first, s, ent) if qr.is_empty() else []
 	for ln: Dictionary in lanes_new:
 		var pcs: Array = [ln["points"]]
 		for cr0 in cut_rects:
@@ -894,6 +943,13 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 			for pc0: PackedVector2Array in pcs:
 				np.append_array(clip_out(pc0, cr0, 7.0))
 			pcs = np
+		if not place.is_empty():                 # a lane ends at the square, it does not cross it
+			var np2: Array = []
+			for pc2: PackedVector2Array in pcs:
+				for bit: PackedVector2Array in Geometry2D.clip_polyline_with_polygon(pc2, place["poly"]):
+					if SettlementPlanner.poly_len(bit) >= 7.0:
+						np2.append(bit)
+			pcs = np2
 		for pc1: PackedVector2Array in pcs:
 			for dp: PackedVector2Array in ([pc1] if String(ln.get("round", "")) == "bank" else _dry_poly(design, pc1, 8.0)):      # the street on the bank was laid at its own distance from the water
 				if _beside_road(g, dp):
@@ -904,8 +960,10 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	for si in streets.size():
 		g.add_street(streets[si], si)
 	cx.streets = streets
-	var pieces: Array = _square(b, cr, crot, sqh, gy, is_town, cen["pieces"] if small else sh.get("pieces", []))
+	cx.lap("block streets")
+	var pieces: Array = [] if not place.is_empty() else _square(b, cr, crot, sqh, gy, is_town, cen["pieces"] if small else sh.get("pieces", []))
 	b.streets = streets
+	b.space = place
 	b.reach = maxf(reach, 1.0)
 	cx.streets = streets
 	# ---- compounds' own buildings
@@ -915,6 +973,7 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	b.setup_looks(pf, tr, cplan, s, ent)
 	b.few = small
 	var arrival := SettlementPlanner._arrival(design, hm, c, streets.filter(func(x: Dictionary) -> bool: return bool(x["real"])))
+	cx.lap("compounds built")
 	# ---- works first, each on its district's frontage
 	var first_on: Array = tr.get("on_square", [])       # the halls and the inn choose their places on the square first
 	if small or tier == "village":
@@ -927,8 +986,12 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 		in_order = in_order.filter(func(x: Dictionary) -> bool: return wet_works.has(String(x["type"]))) \
 			+ in_order.filter(func(x: Dictionary) -> bool: return not wet_works.has(String(x["type"])))
 	var ringed := -1
+	if not qr.is_empty():
+		ringed = Quarter.build(b, place, qk, in_order, homes_n, trade, first, gy)
+		homes_n = ringed                          # who finds no front on the green is not strung along the road
+		in_order = in_order.filter(func(x: Dictionary) -> bool: return bool(x.get("out", false)) and String(x["role"]) != "work")
 	for w: Dictionary in in_order:
-		if is_town and ringed < 0 and not first_on.has(String(w["type"])):
+		if (is_town or not place.is_empty()) and ringed < 0 and not first_on.has(String(w["type"])):
 			ringed = b.fill_homes(mini(homes_n / 4, 16), trade, spread, "square")      # the market's own ring of fronts, before the workshops
 		# What the place is known by stands on the road outside rather than nowhere.
 		if not b.place_work(w, pf) and not (String(w["role"]) == "landmark" and VillageShape.on(r) and b.place_work(w, pf, true)):
@@ -941,12 +1004,13 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 				break
 	for fr0: Array in sh.get("front", []):         # its own front first: round the green, in the ring, along the water
 		ringed = maxi(ringed, 0) + b.fill_homes(int(ceil(float(homes_n) * float(fr0[1]))), trade, spread, String(fr0[0]))
+	cx.lap("works, first ring")
 	# ---- homes, from the heart outward; a share is kept for the road outside the walls
 	var wspec: Dictionary = cplan.get("walls", {}) if not cplan.is_empty() else ((r["tiers"] as Dictionary).get("classic_walls", {}) as Dictionary).get(tier, {})
 	if String(cr.get("walls", "")) != "" and String(wspec.get("type", "none")) != "none":
 		wspec = wspec.duplicate()
 		wspec["type"] = String(cr["walls"])
-	var walled: bool = String(wspec.get("type", "none")) != "none" and not (tr.get("walls", {}) as Dictionary).get(String(wspec.get("type", "none")), {}).is_empty()
+	var walled: bool = qr.is_empty() and String(wspec.get("type", "none")) != "none" and not (tr.get("walls", {}) as Dictionary).get(String(wspec.get("type", "none")), {}).is_empty()
 	var suburb := int(round(float(homes_n) * float(tr.get("suburb", 0.08)))) if walled else 0
 	ringed = maxi(ringed, 0)
 	var made := ringed + b.fill_homes(homes_n - suburb - ringed, trade, spread)
@@ -976,12 +1040,14 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 		b.wall_poly = outline_poly(g)
 		b.suburbs(homes_n - made, ms, spread, 3.0)
 		b.wall_poly = PackedVector2Array()        # it has no wall: that was only where the road leaves its ground
+	cx.lap("homes")
 	# ---- the wall
 	var wall_recs: Array = []
 	if walled:
 		wall_recs = build_wall(b, wspec, tr, ms, s, ent)
 		b.wall_recs = wall_recs
 		b.suburbs(suburb, ms, spread)
+	cx.lap("wall, suburbs")
 	# ---- the streets that serve something are laid; the rest never were
 	if walled:
 		# A road's street runs on to its gate: where the ring stands farther out than the town's own ground, the road between is the town's.
@@ -1051,16 +1117,28 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	for ms2: Dictionary in b.streets:                    # main streets were drawn on to their gates: nothing is set down on those stretches
 		if bool(ms2.get("main", false)):
 			g.add_street(ms2, -2)
+	cx.lap("own ground")
+	if not place.is_empty():
+		pieces = MarketPlace.furnish(b, place, tier, pf, cr, sh, wealth, gy)
+	cx.lap("square furnished")
 	b.trim_streets(ms)
 	b.lay_streets(tr, lanes, wealth, cr, is_town)
+	if not qr.is_empty():
+		Quarter.worn(b, place, pieces)
 	if walled:
 		b.pockets()
-	b.outside(tr, trade, ms, s, ent, walled)
+	cx.lap("streets laid")
+	if qr.is_empty():                            # (a quarter's fields are laid with its houses: Quarter.acres)
+		b.outside(tr, trade, ms, s, ent, walled)
 	b.lamps_on(plots, wealth)
-	return SettlementPlanner.finish_place(cx, pf, r, cplan, {"sid": sid, "tier": tier, "own_houses": PlaceWorks.on(r), "layout": town["layout"], "net": town["net"], "districts": districts,
+	cx.lap("fields, lamps")
+	var made_of := SettlementPlanner.finish_place(cx, pf, r, cplan, {"sid": sid, "tier": tier, "own_houses": PlaceWorks.on(r), "layout": town["layout"], "net": town["net"], "districts": districts,
 		"walls": wall_recs, "town": true, "target": target, "wealth": wealth, "buildings": b.buildings, "pieces": pieces, "lamps": b.lamps,
 		"fields": b.fields, "arrival": arrival, "compounds": placed.map(b.seat_row),
-		"square": sq_rect, "own_ground": b.own_ground, "shape": String(town.get("shape", ""))})
+		"square": sq_rect, "own_ground": b.own_ground, "shape": String(town.get("shape", "")), "space": place,
+		"quarters": [Quarter.record(b, place, pieces, qk, pf, qr)] if not qr.is_empty() else []})
+	cx.lap("put into sites")
+	return made_of
 
 
 ## Every structure type the town rules may raise (they need a footprint).
@@ -1077,6 +1155,7 @@ static func _types_used(r: Dictionary, tr: Dictionary, cr: Dictionary) -> Array:
 	for row: Array in rows:
 		for h: Array in row:
 			out.append(String(h[0]))
+	out.append_array(Quarter.types(r))
 	out.append_array((cr.get("swap", {}) as Dictionary).values())
 	out.append_array(((r.get("village_shapes", {}) as Dictionary).get("keeps", {}) as Dictionary).values())
 	for cid: String in (r.get("compounds", {}) as Dictionary):
@@ -1092,10 +1171,11 @@ static func culture_rules(r: Dictionary, culture: String, tier := "") -> Diction
 	var tc: Dictionary = r.get("town_cultures", {})
 	var out: Dictionary = (tc.get("default", {}) as Dictionary).duplicate(true)
 	out.merge(tc.get(culture, {}) as Dictionary, true)
-	var order: Array = (r["tiers"] as Dictionary)["order"] if out.has("swap_from") and tier != "" else []
-	for t: String in order:
-		if order.find(t) <= order.find(tier) and (out["swap_from"] as Dictionary).has(t):
-			out["swap"] = (out.get("swap", {}) as Dictionary).merged(out["swap_from"][t], true)
+	for what: String in ["swap", "wall_swap"]:
+		var order: Array = (r["tiers"] as Dictionary)["order"] if out.has(what + "_from") and tier != "" else []
+		for t: String in order:
+			if order.find(t) <= order.find(tier) and (out[what + "_from"] as Dictionary).has(t):
+				out[what] = (out.get(what, {}) as Dictionary).merged(out[what + "_from"][t], true)
 	return out
 
 
@@ -2014,6 +2094,7 @@ static func _angle_key(v: Vector2) -> float:
 
 class Build:
 	extends RefCounted
+	var space := {}                       # its square (MarketPlace.space), in a country whose villages have shapes
 	var g: Ground
 	var r: Dictionary
 	var cr: Dictionary
@@ -2043,6 +2124,7 @@ class Build:
 	var ash_p := 0.0
 	var tier_rules: Dictionary = {}
 	var dwealth: Dictionary = {}
+	var last_spot := {}                  # where the last one was raised (Quarter)
 	var used := {}                       # street index -> [least, most] metres built along it
 
 	func district_at(p: Vector2) -> String:
@@ -2211,6 +2293,9 @@ class Build:
 			cx.miss("relief")
 			return false
 		var door := (sp["pos"] as Vector2) + dir * hl.y
+		if VillageShape.on(r) and not g.is_free(Rect2(door + dir * 0.75 - Vector2(0.4, 0.4), Vector2(0.8, 0.8))):      # one step out of the door stands a pen
+			cx.miss("door")
+			return false
 		var sy := SettlementPlanner._street_y(cx, streets[int(sp["street"])], sp["edge"])
 		if cx.smooth:
 			y = sy                                      # its floor is its street's
@@ -2323,7 +2408,8 @@ class Build:
 		var gname := SettlementPlanner._group(cx, p, 0, 0.0)
 		var wh := SettlementPlanner._world_half(lh, rot)
 		var mat := float(int(F.Mat.get(String(rule.get("ground", "")), -1))) if String(rule.get("ground", "")) != "" else -1.0
-		SettlementPlanner._pad(cx, gname, PackedFloat64Array([p.x, p.y, 0.0, y, mat, wh.x, wh.y, 3.0]))
+		var garth := not space.is_empty() and String(rule.get("wall", "")) == "" and not (cp["items"] as Array).is_empty()      # a close is a garth of grass with ways to its doors, not a paved yard
+		SettlementPlanner._pad(cx, gname, PackedFloat64Array([p.x, p.y, 0.0, y, -1.0 if garth else mat, wh.x, wh.y, 3.0]))
 		# its own way in, from the lane before its front to its heart: what stands inside faces it
 		var lane_end := float(rule.get("way", -4.0))
 		var way := PackedVector2Array([p + SitePlan.turn(rot, Vector2(0.0, lh.y + 1.5)), p + SitePlan.turn(rot, Vector2(0.0, lane_end))])
@@ -2362,6 +2448,11 @@ class Build:
 				extra["since"] = int(w["since"])
 				extra["fate"] = w.get("fate", [])
 			raise(sp, type, String(w.get("role", "work")), model, 0.3, extra)
+			if garth and mat >= 0.0:
+				var np := maxi(1, int(ceilf(door.distance_to(edge) / 1.0)))
+				for q9 in np + 1:
+					var pp9 := door.lerp(edge, float(q9) / float(np))
+					SettlementPlanner._pad(cx, gname, PackedFloat64Array([pp9.x, pp9.y, 1.25, y, mat, 0.0, 0.0, 0.75]))
 		g.taken_cells = free_was
 		g.take(rc.grow(0.5))
 		var n := 0
@@ -2455,7 +2546,8 @@ class Build:
 			run_half: Array = [], at_y: Variant = null, ring_y: Variant = null) -> bool:
 		if type == "":
 			return false
-		type = String((cr.get("wall_swap", {}) as Dictionary).get(type, type))      # a people's own wall, gate and tower
+		var own: Dictionary = cr.get("wall_swap", {})                               # a people's own wall, gate ("palisade:town") and tower
+		type = String(own.get(type + ":" + variant, own.get(type, type)))
 		var cx := g.cx
 		var fp: Array = [0.9, 0.9] if CultureProps.has(type) else run_half if not run_half.is_empty() else (r["footprints"] as Dictionary).get(type, [4.0, 3.0])
 		var h := Vector2(float(fp[0]) * sx, float(fp[1]))
@@ -2535,7 +2627,7 @@ class Build:
 			if st.has("court"):
 				continue
 			var sq_st := String(st.get("round", "")) == "square"
-			if not anyhow and not on_sq and sq_st and role == "work" and want != "market":
+			if not anyhow and not on_sq and sq_st and role == "work" and want != "market" and (space.is_empty() or not MarketPlace.HALLS.has(type)):
 				continue                                # the square's own frontage is for its halls, inns and shops
 			var lv := int(st.get("level", 1))
 			var pts: PackedVector2Array = st["points"]
@@ -2555,6 +2647,8 @@ class Build:
 						cost = p.distance_to(g.c) + float(lv) * 12.0
 					if on_sq:
 						cost = (0.0 if sq_st else 200.0) + absf(p.x - g.c.x) * absf(p.y - g.c.y) * 0.05 + p.distance_to(g.c) * 0.1   # its middle, not its corners
+						if not space.is_empty():
+							cost = (0.0 if sq_st else 200.0) + p.distance_to(space["head"])      # the halls take its head, the inn what is next
 					cand.append([cost, si, k])
 				k += 3.0
 		cand.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0] if a[0] != b[0] else (a[1] < b[1] if a[1] != b[1] else a[2] < b[2]))
@@ -2564,6 +2658,9 @@ class Build:
 				tries += 1
 				var sp := spot(int(cd[1]), float(cd[2]), side, model, 0.3 if cx.rows else 0.8)
 				if not fits(sp, 0.1 if cx.rows else 0.6, anyhow):
+					continue
+				if not space.is_empty() and MarketPlace.faces_it({"role": role, "type": type}) \
+						and MarketPlace.turns_away(sp["pos"], sp["dir"], half_of(model, 0), space["poly"]):
 					continue
 				var extra := {}
 				if w.has("since"):
@@ -2949,15 +3046,23 @@ class Build:
 			while k <= L + step * 0.5:
 				var at: Vector2 = SettlementPlanner.poly_at(pts, minf(k, L))[0]
 				k += step
+				if not real and cx.land_m > 0.0 and Quarter.by_road(streets, at, hw):
+					continue                               # where a yard's own lane runs along the road, the road is the lane
 				if real and (own_ground.size() < 3 or not Geometry2D.is_point_in_polygon(at, own_ground)):
 					continue                               # past its gate it is the region's road again
 				# Better paving in the market and the great streets, mud in the poor quarter.
 				var d := district_at(at)
 				var lv := int(st.get("level", 1))
 				var pw := clampi(w + (1 if lv == 0 or (tier_rules.get("fine_districts", []) as Array).has(d) else 0) - (1 if lv >= 3 or d == "slum" else 0), 0, 3)
-				var mat := int(F.Mat.get(String(paving[pw]), F.Mat.DIRT))
+				var mat := int(F.Mat.get(String(st.get("pave", paving[pw])), F.Mat.DIRT))
 				var y := float(st["y"]) if st.has("y") else SettlementPlanner._street_y(cx, st, at)
-				var pad := PackedFloat64Array([snappedf(at.x, 0.25), snappedf(at.y, 0.25), hw + (1.6 if cx.rows else 0.5 if cx.smooth else 0.0), y, float(mat) + RegionPageField.WAY, 0.0, 0.0, 3.5 if cx.smooth else float(lanes["apron_m"])])
+				var apron := 3.5 if cx.smooth else float(lanes["apron_m"])
+				if cx.land_m > 0.0:                    # a quarter's lanes are trodden, not built: earth, as the land lies, and the land comes close up to them
+					mat = int(F.Mat.DIRT)
+					apron = 1.25
+					if not st.has("y"):
+						y = cx.lay_y(at)
+				var pad := PackedFloat64Array([snappedf(at.x, 0.25), snappedf(at.y, 0.25), hw + (1.6 if cx.rows else 0.5 if cx.smooth else 0.0), y, float(mat) + (RegionPageField.SOFT if cx.land_m > 0.0 else RegionPageField.WAY), 0.0, 0.0, apron])
 				if cx.pads_ok(pad):
 					SettlementPlanner._pad(cx, SettlementPlanner._group(cx, at, si, k), pad)
 
@@ -2979,7 +3084,8 @@ class Build:
 				var tg: Vector2 = pa[1]
 				var p := SettlementPlanner._snap((pa[0] as Vector2) + Vector2(-tg.y, tg.x) * alt * (float(st["half_width"]) + 0.9))
 				var rc := Rect2(p - Vector2(0.5, 0.5), Vector2(1, 1))
-				if g.is_free(rc) and not g.street_hit(rc, 0.1) and cx.dry(rc) and not buildings.any(func(b0: Dictionary) -> bool: return (b0["door"] as Vector2).distance_to(p) < 1.7):
+				if g.is_free(rc) and not g.street_hit(rc, 0.1) and cx.dry(rc) and not buildings.any(func(b0: Dictionary) -> bool: return (b0["door"] as Vector2).distance_to(p) < 1.7 \
+						or VillageShape.on(cx.r) and SettlementCity.rect_seg_dist(rc, b0["door"], (b0["door"] as Vector2) + SettlementPlanner.in_world(b0, Vector2(0, 1)) * 1.2) < 0.4):
 					var ly: Variant = cx.level(rc)
 					if ly != null:
 						var grp := SettlementPlanner._group(cx, p, si, k)

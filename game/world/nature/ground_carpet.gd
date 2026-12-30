@@ -969,6 +969,14 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 		var clear: Array = (ko[1] as Array).duplicate()
 		if is_instance_valid(region.roadside):
 			clear.append_array(region.roadside.keep_clear(rect))
+		for jt: Dictionary in region.design.jetties:            # a boat goes in and out there: no reeds about a jetty's head
+			if (jt["pos"] as Vector2).distance_to(rect.get_center()) < CELL + 12.0:
+				var jl := float(jt["half_len"])
+				var jk := -jl
+				while jk <= jl + 2.0:
+					var jp: Vector2 = (jt["pos"] as Vector2) + (jt["dir"] as Vector2) * jk
+					clear.append(Vector3(jp.x, jp.y, 2.7))
+					jk += 1.5
 		src = [ko[0], clear]
 	var near := rect.grow(2.0)
 	for rc: Rect2 in src[0]:
@@ -1042,6 +1050,7 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 			trodden.append(Vector3((it["pos"] as Vector2).x, (it["pos"] as Vector2).y, float(it["radius"]) + 1.0))
 	if ring == "mid":
 		_lips(out, c, fld, rects, circles, bare, look, home)
+	var quartered := not home and is_instance_valid(region) and (Quarter.tool_on or region.design.country_rev >= RegionSwitch.QUARTERED)
 	var gx0 := c.x * n
 	var gz0 := c.y * n
 	var wet := false
@@ -1077,6 +1086,10 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 				continue
 			var river := fld.river_edge_at(x, z)
 			var hab := habitat(mat, river)
+			var sown := false                          # ridge and furrow in a country of quarters: corn stands close, its field's own discs do not keep it off
+			if quartered and (mat == F.Mat.SILT or mat == F.Mat.SOIL) and fld.cell_r(int(floor((x - fld.x0) * F.INV_CELL)), int(floor((z - fld.z0) * F.INV_CELL))) == F.LIES_WAY:
+				sown = true
+				hab = "wheat" if mat == F.Mat.SILT else "crop"
 			if hab == "":
 				continue
 			if home and fld.height_at(x, z) < fld.water_level + 0.04:
@@ -1195,7 +1208,7 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 					ok = false
 					break
 			for kc2: Vector3 in circles:
-				if ok and Vector2(x - kc2.x, z - kc2.y).length() < kc2.z + 0.15:
+				if ok and not sown and Vector2(x - kc2.x, z - kc2.y).length() < kc2.z + 0.15:
 					ok = false
 			if not ok or (not bare.is_empty() and NaturePlaces.in_bare(bare, x, z)):
 				continue
@@ -1251,6 +1264,12 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 				sy *= low
 				sc *= lerpf(1.0, low, 0.4)
 			_put(out, kind, x, hr.x - 0.012, z, NatureDesign.h2(gi, gj, sal + 8) * TAU, sc, sy, tint, rnd)
+			if sown and kind == "wheat":                       # no bare floor under it: three more round the first
+				for more in 3:
+					var mx := x + (NatureDesign.h2(gi, gj, sal + 20 + more) - 0.5) * step
+					var mz := z + (NatureDesign.h2(gi, gj, sal + 24 + more) - 0.5) * step
+					if fld.cell_m(int(floor((mx - fld.x0) * F.INV_CELL)), int(floor((mz - fld.z0) * F.INV_CELL))) >> 2 == F.Mat.SILT:
+						_put(out, kind, mx, fld.surface_at(mx, mz) - 0.012, mz, NatureDesign.h2(gi, gj, sal + 28 + more) * TAU, sc, sy * lerpf(0.85, 1.1, NatureDesign.h2(gi, gj, sal + 32 + more)), tint, rnd)
 	return out
 
 

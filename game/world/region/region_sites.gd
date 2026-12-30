@@ -329,7 +329,7 @@ static func _ease_ways(design: RegionDesign, pins: PackedInt32Array) -> void:
 	var at := PackedInt32Array()
 	var cells := {}
 	for p in range(0, pads.size(), 8):
-		if RegionPageField.is_way(pads, p):
+		if RegionPageField.is_way(pads, p) and pads[p + 4] - floorf(pads[p + 4]) < 0.8:      # (not RegionPageField.LAND)
 			(cells.get_or_add(Vector2i(floori(pads[p] / 6.5), floori(pads[p + 1] / 6.5)), []) as Array).append(at.size())
 			at.append(p)
 	var n := at.size()
@@ -1855,7 +1855,7 @@ static func _boundaries(st: Dictionary, craft: Craft, batch: Kit.Batch, faces: P
 		var wx2 := (float(c3.x) + 0.5) * 0.5
 		var wz2 := (float(c3.y) + 0.5) * 0.5
 		if is_instance_valid(batch):
-			batch.add_arrays(craft.boundary_piece("fence_post", 0), Transform3D(Basis.IDENTITY, Vector3(wx2, y, wz2)))
+			batch.add_arrays(craft.boundary_piece("rail_post", 0), Transform3D(Basis.IDENTITY, Vector3(wx2, y, wz2)))
 		VoxelOverworld._box_faces(faces, Vector3(wx2 - 0.25, y - 0.25, wz2 - 0.25), Vector3(wx2 + 0.25, y + 0.9, wz2 + 0.25))
 
 

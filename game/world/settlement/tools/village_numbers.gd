@@ -46,7 +46,9 @@ func _run() -> void:
 		_look(int(sv), d)
 	print("SHAPES ", made)
 	print("ALIKE ", alike)
-	print("SHUT ", shut)
+	print("SHUT %d" % shut.size())
+	for t: String in shut:
+		print("SHUT ", t)
 	print("LACKS of ", places, ": ", lacks)
 	print("VILLAGE_NUMBERS: done")
 	quit()
@@ -110,9 +112,21 @@ func _shut(d: RegionDesign, rec: Dictionary) -> Array[String]:
 					var q := c + Vector2(x, z) * CELL
 					if absi(x) <= half and absi(z) <= half and absf(q.x - at.x) < h.x + 0.2 and absf(q.y - at.y) < h.y + 0.2:
 						no[(z + half) * w + x + half] = 1
-	var from: Vector2 = ((rec["arrival"] as Vector2) - c) / CELL
-	var q2: Array[int] = [(int(roundf(from.y)) + half) * w + int(roundf(from.x)) + half]
-	no[q2[0]] = 2
+	# from every road that comes in, where it is free (its arrival alone lay in a pen once, and the whole place counted as shut)
+	var q2: Array[int] = []
+	for rs: Dictionary in rec["streets"]:
+		if not bool(rs["real"]):
+			continue
+		var L := SettlementPlanner.poly_len(rs["points"])
+		var k := 0.0
+		while k <= L:
+			var f0: Vector2 = ((SettlementPlanner.poly_at(rs["points"], k)[0] as Vector2) - c) / CELL
+			k += 2.0
+			var x3 := int(roundf(f0.x)) + half
+			var z3 := int(roundf(f0.y)) + half
+			if x3 >= 0 and x3 < w and z3 >= 0 and z3 < w and no[z3 * w + x3] == 0:
+				no[z3 * w + x3] = 2
+				q2.append(z3 * w + x3)
 	var i := 0
 	while i < q2.size():
 		var o := q2[i]

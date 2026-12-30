@@ -156,6 +156,7 @@ var _fn := 0
 var _forg := 0.0
 var hamlets: Array = []               # the plan's outlying hamlets (Dictionary each), for later lanes
 var bridges: Array = []               # the plan's region bridges: {pos, dir, half_len, half_width, deck_y, water_y}
+var jetties: Array = []               # the landings' jetties, the same record with one end over the water (Quarter.jetty)
 var road_ids: Array[String] = []      # region roads, in plan order (ids in road_splines)
 var road_kinds := {}                  # id -> 1 highroad, 2 lane or trail
 var setup_ms := 0
@@ -2894,7 +2895,7 @@ func way_at(x: float, z: float) -> Array:
 	var hit := _pads_at(x, z)
 	for k in range(0, hit.size(), 3):                   # as RegionPageField._ways: whatever lies over the street, its cells are way
 		var p := int(hit[k])
-		if RegionPageField.is_way(site_pads, p) and Vector2(x - site_pads[p], z - site_pads[p + 1]).length() < site_pads[p + 2] - 0.5:
+		if RegionPageField.is_way(site_pads, p) and Vector2(x - site_pads[p], z - site_pads[p + 1]).length() < RegionPageField.smooth_r(site_pads, p):
 			return [true, sample_height(x, z)]
 	var o := PackedFloat64Array()
 	o.resize(O_N)
@@ -3036,9 +3037,14 @@ func highroad_from(gate_id: String) -> PackedVector2Array:
 	return out
 
 
-## Deck height (m) of a region bridge over a point, or -INF.
+## Every deck one can stand on over water.
+func decks() -> Array:
+	return bridges if jetties.is_empty() else bridges + jetties
+
+
+## Deck height (m) of a region bridge or a jetty over a point, or -INF.
 func deck_y_at(x: float, z: float) -> float:
-	for bg: Dictionary in bridges:
+	for bg: Dictionary in decks():
 		var rel := Vector2(x, z) - (bg["pos"] as Vector2)
 		var bd: Vector2 = bg["dir"]
 		if absf(rel.dot(bd)) <= float(bg["half_len"]) and absf(rel.cross(bd)) <= float(bg["half_width"]):

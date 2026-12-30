@@ -1439,6 +1439,9 @@ $godotSuites = @(
     @{ Name = "test_crowd_leaves"; Script = "res://world/settlement/tests/test_crowd_leaves.gd" },
     @{ Name = "test_settlement_doors"; Script = "res://world/settlement/tests/test_settlement_doors.gd" },
     @{ Name = "test_town_duties"; Script = "res://world/settlement/tests/test_town_duties.gd" },
+    @{ Name = "test_post_rail"; Script = "res://world/grammar/tests/test_post_rail.gd" },
+    @{ Name = "test_quarter_edge"; Script = "res://world/settlement/dress/tests/test_quarter_edge.gd" },
+    @{ Name = "test_quarter_edge_places"; Script = "res://world/settlement/dress/tests/test_quarter_edge_places.gd" },
     # Cloud CT (the owner, 25 December): no two peoples and no two villages with one list of public houses, a bank in its own house, no arena in a home.
     @{ Name = "test_place_works"; Script = "res://world/settlement/tests/test_place_works.gd" },
     # Cloud CT (the lead, 30 December): each people's seat of a realm, its wall closed but for its gates, every door reached.
@@ -1447,6 +1450,8 @@ $godotSuites = @(
     @{ Name = "test_settlement_voice"; Script = "res://world/settlement/tests/test_settlement_voice.gd" },
     @{ Name = "test_settlement_actors"; Script = "res://world/settlement/tests/test_settlement_actors.gd" },
     @{ Name = "test_street_net"; Script = "res://world/settlement/tests/test_street_net.gd" },
+    @{ Name = "test_quarters"; Script = "res://world/settlement/tests/test_quarters.gd" },
+    @{ Name = "test_village_ground"; Script = "res://world/settlement/tests/test_village_ground.gd" },
     @{ Name = "test_valley_site_dungeons_live_backend"; Script = "res://tests/world/test_valley_site_dungeons_live_backend.gd" },
     # Stage 3 C3: site dungeon levels mounted in their roster slots, region on (WIRING.md items 5-6; ~3 min).
     @{ Name = "test_valley_site_dungeon_mount"; Script = "res://scenes/valley/tests/test_valley_site_dungeon_mount.gd" },

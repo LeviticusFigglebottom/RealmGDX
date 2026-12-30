@@ -5,7 +5,7 @@ extends RefCounted
 ## capital, in place of the common castle ward and palace court, where a country's rules have "seats" (over()); old journeys have none.
 ##
 ## The record of such a place has in rec["compounds"] a row {id: "seat", rect, rot, seat: <people>, serves: {rule: building id, ..},
-## arms: [[Vector2, quarter turns], ..], gates: [[Vector2, dir], ..]}. Tests: test_seats; the data: tools/town_life/seats_lint.py.
+## arms: [[Vector2, quarter turns], ..], gates: [[Vector2, dir], ..], walls: its own pieces, as in rec["walls"]}. Tests: test_seats; the data: tools/town_life/seats_lint.py.
 
 const TABLE := "lands/seats.json"
 const ID := "seat"
@@ -85,9 +85,9 @@ static func lies(rule: Dictionary, design: RegionDesign, p: Vector2, middle_y: f
 		var cost := 30.0
 		match want:
 			"high":
-				cost = clampf(30.0 - (design.height_at(p.x, p.y) - middle_y) * 6.0, 0.0, 60.0)
+				cost = clampf(30.0 - (design.sample_height(p.x, p.y) - middle_y) * 6.0, 0.0, 60.0)
 			"low":
-				cost = clampf(30.0 + (design.height_at(p.x, p.y) - middle_y) * 6.0, 0.0, 60.0)
+				cost = clampf(30.0 + (design.sample_height(p.x, p.y) - middle_y) * 6.0, 0.0, 60.0)
 			"flat":
 				cost = 12.0
 		best = minf(best, cost)

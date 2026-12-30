@@ -106,11 +106,15 @@ static func grow(t: StringName, seed_v: int, ctx: Dictionary) -> Dictionary:
 		f = (load(THINGS) as GDScript).new() as CultureForms
 	if not f.has_method("_" + String(t)):
 		f = (load(COMMONS) as GDScript).new() as CultureForms
+	return grow_form(f, t, LOT_SIZES.get(t, WALL_SIZES.get(t, THING_SIZES.get(t, Vector3i.ONE))), seed_v, ctx)
+
+
+## The form `f` draws under the name `t` (its method `_<t>`), in a volume of `lot`.
+static func grow_form(f: CultureForms, t: StringName, lot: Vector3i, seed_v: int, ctx: Dictionary) -> Dictionary:
 	f.shut = bool(ctx.get("shut", false))
 	f.sd = seed_v
 	f.rooms = int(ctx.get("rooms", 0))
 	f.wealth = clampi(int(ctx.get("wealth", 1)), 0, 3)
-	var lot: Vector3i = LOT_SIZES.get(t, WALL_SIZES.get(t, THING_SIZES.get(t, Vector3i.ONE)))
 	f.w = lot.x
 	f.h = lot.y
 	f.d = lot.z
