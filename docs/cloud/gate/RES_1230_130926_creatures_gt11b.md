@@ -1,16 +1,17 @@
-# Result 1230_130926_creatures_gt11b (part, 4 to come, 13:29 UTC, by GT11's second session)
+# Result 1230_130926_creatures_gt11b (part, 3 to come, 13:30 UTC, by GT11's second session)
 - branch: claude/prod-creatures-b12-lords @ f885ecef12; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **1 pass, 2 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **2 pass, 2 not**; SCRIPT ERROR lines, all runs: 0
 
 Taken by GT11b, 13:16 UTC: the suites named here; what nobody has named is free.
 
-Still to come: test_big_foe_camera, test_lord_bodies, test_vault_warden_body, test_wide_bodies
+Still to come: test_big_foe_camera, test_lord_bodies, test_wide_bodies
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
 | test_big_foe_camera | f885ecef12 | RED | 42 | 3.1 | 0 | 0 | 2 |
 | test_every_script_loads | f885ecef12 | pass | 100 | 3.2 | 0 | 0 | 2 |
 | test_lord_bodies | f885ecef12 | RED | 52 | 3.2 | 0 | 0 | 2 |
+| test_vault_warden_body | f885ecef12 | pass | 34 | 3.1 | 0 | 0 | 2 |
 
 ### test_big_foe_camera, run 1: RED (exit 4)
 ```
