@@ -250,6 +250,7 @@ $godotSuites = @(
     @{ Name = "test_mix_desk"; Script = "res://audio/world/tests/test_mix_desk.gd" },
     @{ Name = "test_deed_sounds"; Script = "res://audio/tests/test_deed_sounds.gd" },
     @{ Name = "test_told_sounds"; Script = "res://audio/tests/test_told_sounds.gd" },
+    @{ Name = "test_hall_sounds"; Script = "res://audio/tests/test_hall_sounds.gd" },
     @{ Name = "test_heard_gauge"; Script = "res://tools/audio/tests/test_heard_gauge.gd" },
     @{ Name = "test_places_voice"; Script = "res://audio/world/tests/test_places_voice.gd" },
     @{ Name = "test_people_voice"; Script = "res://audio/world/tests/test_people_voice.gd" },

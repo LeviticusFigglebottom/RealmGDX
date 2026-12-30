@@ -22,6 +22,8 @@ const FIRE_SPREAD_INTERVAL_S := 2.4
 const SUBMERGE_CUTOFF_HZ := 550.0
 const SUBMERGE_RESONANCE := 0.45
 const MAX_BRIDGE_LOG := 256
+## What a body does to itself: RigActor.noise -> the row of deeds.json.
+const BODY_DEEDS := {&"yield": "body.kneels", &"sits": "body.sits", &"rises": "body.rises", &"bench_takes": "seat.takes", &"bench_lets_go": "seat.lets_go"}
 
 ## Canonical weapon family -> Batch-1 swing cue (mirrors data/audio/sound_requests.json).
 const WEAPON_SWING_CUES := {
@@ -702,8 +704,8 @@ func _on_actor_noise(kind: StringName, at: Vector3, iid: int) -> void:
 		_record_bridge_event(&"dodge", r, {"actor_id": actor.actor_id, "kind": kind})
 		return
 
-	if kind == &"yield":                      # he goes down on his knees
-		deed("body.kneels", pos, slot)
+	if BODY_DEEDS.has(kind):                    # he kneels, sits down, gets up
+		deed(BODY_DEEDS[kind], pos, slot)
 		return
 
 	if kind == &"jump":

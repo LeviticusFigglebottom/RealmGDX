@@ -1,0 +1,14 @@
+{"rows": [
+  {"when": "seat.takes", "at_m": 0.8, "beside": ["music", "rain"], "why": "he sits down on a bench himself, in the hall with rain on its roof or out on a bench of the town"},
+  {"when": "seat.lets_go", "at_m": 0.8, "beside": ["music", "rain"], "why": "he gets up from it"},
+  {"when": "body.sits", "at_m": 1.2, "beside": ["music", "rain"], "why": "he sits down on the bare ground by the key"},
+  {"when": "body.rises", "at_m": 1.2, "beside": ["music", "rain"], "why": "up from the ground or off his knees"},
+  {"when": "body.kneels", "at_m": 1.2, "beside": ["music", "rain"], "why": "he kneels; also one of the hall who kneels by the dead, some 3 m off"},
+  {"when": "body.struck_down", "at_m": 1.5, "beside": ["music", "rain"], "why": "one of the town is felled at arm's length"},
+  {"when": "body.falls", "at_m": 1.8, "beside": ["music", "rain"], "why": "that body meets the ground; also an outlaw's in a fight, up to 26 m"},
+  {"when": "town.cries", "at_m": 8.0, "beside": ["music", "rain"], "why": "one who saw a murder and runs"},
+  {"when": "hand.takes", "at_m": 1.0, "beside": ["music", "rain"], "why": "the purse of the dead"},
+  {"when": "hand.mug", "at_m": 1.0, "beside": ["music", "rain"], "why": "a bowl of stew, a round for the house, in the hall"},
+  {"when": "hand.drinks", "at_m": 1.0, "beside": ["music", "rain"], "why": "a mug of ale at the cask"},
+  {"when": "hand.writes", "at_m": 1.0, "beside": ["music", "rain"], "why": "a line in the hall's guest book"}
+]}
