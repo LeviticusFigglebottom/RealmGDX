@@ -1019,6 +1019,7 @@ $godotSuites = @(
     @{ Name = "test_town_own_week"; Script = "res://tests/townlife/test_town_own_week.gd" },
     # Cloud CT, A48: the paired run from New Journey, with and without a prayer (the wind that comes back, what a keeper asks).
     @{ Name = "test_town_blessing_live"; Script = "res://tests/townlife/test_town_blessing_live.gd" },
+    @{ Name = "test_town_governor"; Script = "res://tests/townlife/test_town_governor.gd" },
     @{ Name = "test_town_first_seat"; Script = "res://tests/townlife/test_town_first_seat.gd" },
     @{ Name = "test_town_court_live"; Script = "res://tests/townlife/test_town_court_live.gd" },
     @{ Name = "test_ledger_as_player"; Script = "res://tests/ledger/test_ledger_as_player.gd" },

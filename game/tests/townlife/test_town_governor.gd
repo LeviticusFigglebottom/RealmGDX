@@ -1,6 +1,6 @@
 extends SceneTree
 ## Cloud CT (the lead, 30 December, 16:30 UTC): where no capital lies in reach the country has a governor's court, and it is never taken for the ruler's.
-## New Journey by the menu's buttons in the country of number 5 (REALM_COUNTRY=towns); then by keys:
+## New Journey by the menu's buttons in the country of number 5 (it asks for it itself); then by keys:
 ##   GV0  a place is ruled by a governor, the Chronicle's own of that province; its realm's capital is another place and stands nowhere in this country
 ##   GV1  on its ground he is told whose court it is; the journal and the map call it by the same name
 ##   GV2  in the hall hang the picture of the ruler of now and the realm's arms, on the wall that faces the door; the governor hears people before it
@@ -8,7 +8,7 @@ extends SceneTree
 ##   GV4  the court's page: the same name, who governs, in whose name, which capital; what only a ruler can give is refused, and the capital is named
 ##   GV5  the keepers speak of the governor and of the ruler far away; after F5 and F9 it is all the same
 ##   planted: "crowned", a governor who passes for the ruler, fails the names of GV1 and GV4
-##   REALM_COUNTRY=towns godot --headless --path game --script res://tests/townlife/test_town_governor.gd [-- preset=old_empire] [seed=3]
+##   godot --headless --path game --script res://tests/townlife/test_town_governor.gd [-- preset=old_empire] [seed=3]
 
 const ChartSource := preload("res://ui/map/chart_source.gd")
 const LC := preload("res://tests/life/life_country.gd")
@@ -19,6 +19,7 @@ var tl: TownLife = null
 
 func _initialize() -> void:
 	AudioServer.set_bus_mute(0, true)
+	OS.set_environment("REALM_COUNTRY", "towns")          # governors begin with number 5; this journey asks for it itself
 	_run.call_deferred()
 
 
