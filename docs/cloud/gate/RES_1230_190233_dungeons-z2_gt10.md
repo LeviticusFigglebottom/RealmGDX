@@ -9,7 +9,7 @@
 - **Green:** test_country_rumours, test_life_dungeon_defeat, test_delve_settings.
 - **test_lord_bodies EVENT, one row of 379, red twice, NEW or not yet known to me:** the barrow king's clips guard, guard_walk and guard_side count into how tall he is. The suite is not on 86ae59887d. CREATURES has just asked for the same suite on prod-creatures-guard 0bbb6cf8c8, so the cure may be on its way.
 - **test_sleep_frame SF1b: OLD, the TEST's** (road_life, spell_craft: RES_1230_idle_z-r29-tip-48c5fc53_gt10, with a cure tried there). On 86ae59887d SF1 was red too, by the people's hash after the third night: that rare one is old as well.
-- **test_defeat_frame DF3:** 109 and 140 ms of CPU against 100 with other games beside it, green on 86ae59887d; it runs once more with nothing beside it.
+- **test_defeat_frame DF3:** 109 and 140 ms of CPU against 100 with other games beside it, green on 86ae59887d. **Alone on the box: green, but with 98 ms of 100**, so it has no room left here; 86ae59887d was not measured alone.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
