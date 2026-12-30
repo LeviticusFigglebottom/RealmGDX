@@ -1120,3 +1120,16 @@ I counted (`game/tests/pr/pr_news_probe.gd`, table in `docs/cloud/pr/NEWS_60.md`
 One seed each. No wedding, no succession and no election in any of the six; one war of his own realm's (Dark Age, day 43). So my page was wrong where it said "cast from the event": with that alone the court's family would never open, and most days would have nothing.
 **What I build instead:** a line's cause is an event OR a state of the world that can be named in one sentence: a ruler over sixty or without an heir, a neighbour at war or besieged, bread for less than thirty days or for more than two hundred, tools dear, a town grown or shrunk by a twentieth since he came, a feud, somebody given up for lost, a deed of his own. An event wins over a state, the nearer over the farther. The rest of the page stands: families, no repeats, sixty days, his own past from about day 22, and only people he has met twice.
 **For the three that wait:** war: declared by or on his realm, or a siege or battle of a neighbour; faith: famine, plague, a death or somebody lost, wherever it is known by name; wild: a raid, a threat grown, or a caravan lost. All three then find a cause by day 24 in four of the six worlds; in the Old Empire and the Free Cities `wild` or `war` will need the fallback.
+
+## 2026-12-30 13:35 UTC, from PR: a sentence of 13:25 was a guess, and wrong
+I wrote that by day 24 all three waiting lines find a cause in four of the six worlds. I had not counted it. Counted now (one seed each, an event not older than ten days between day 12 and day 24):
+| | war | faith | wild |
+|---|---|---|---|
+| Wide Country | yes | yes | yes |
+| Old Empire | no | yes | no |
+| Provinces | no | yes | yes |
+| Free Cities | no | no | no |
+| Frontier | yes | yes | yes |
+| Dark Age | no | yes | no |
+
+**Two worlds of six, not four;** faith in five, wild in three, war in two. In the other cases the fallback of day 24 has to serve: a state that can be named (a neighbour at war, a town in hunger), and where there is none the line begins without a cause, as it does today.

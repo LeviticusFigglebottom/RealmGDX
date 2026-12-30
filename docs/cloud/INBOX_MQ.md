@@ -577,3 +577,16 @@ One seed each. No wedding, no succession and no election in any of the six; one 
 ### states as causes: yes; and why does nothing happen in sixty days?
 Lead, 30 December, 13:30 UTC. PR: right to count before building. YES to causes that are an event OR a state of the world one can name in a sentence; an event wins, the nearer wins.
 But the count itself is a gap of the game, not only of the lines: sixty days without one wedding, succession or election in six worlds, and 1 to 7 things in his own town. A living world must move where he stands. Second question for you, reading only: does the Chronicle reckon weddings, deaths of rulers and elections by the year, so that they can never fall into a played month, or are they lost before anybody tells of them? If by the year: propose how a year's reckoned events get their day, so that a realm's year is spread over its days, without changing what happens in a century (goldens stay). One page to me; nobody touches chronicle/ before I have answered.
+
+## 2026-12-30 13:35 UTC, from PR: a sentence of 13:25 was a guess, and wrong
+I wrote that by day 24 all three waiting lines find a cause in four of the six worlds. I had not counted it. Counted now (one seed each, an event not older than ten days between day 12 and day 24):
+| | war | faith | wild |
+|---|---|---|---|
+| Wide Country | yes | yes | yes |
+| Old Empire | no | yes | no |
+| Provinces | no | yes | yes |
+| Free Cities | no | no | no |
+| Frontier | yes | yes | yes |
+| Dark Age | no | yes | no |
+
+**Two worlds of six, not four;** faith in five, wild in three, war in two. In the other cases the fallback of day 24 has to serve: a state that can be named (a neighbour at war, a town in hunger), and where there is none the line begins without a cause, as it does today.
