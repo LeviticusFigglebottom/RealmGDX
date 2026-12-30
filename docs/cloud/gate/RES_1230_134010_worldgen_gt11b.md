@@ -1,10 +1,10 @@
-# Result 1230_134010_worldgen_gt11b (part, 7 to come, 13:59 UTC, by GT11's second session)
+# Result 1230_134010_worldgen_gt11b (part, 6 to come, 13:59 UTC, by GT11's second session)
 - branch: claude/prod-country-b11 @ 5877ce1b9c; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **4 pass, 0 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **5 pass, 0 not**; SCRIPT ERROR lines, all runs: 0
 
 Taken by GT11b, 13:54 UTC: **point 5** (seeds 1 and 9) and **point 3** (the save suites).
 
-Still to come: test_another_ground, test_country_rumours, test_every_place_stands, test_home_land, test_kept_ground, test_kept_ground_newer, test_owned_places
+Still to come: test_another_ground, test_every_place_stands, test_home_land, test_kept_ground, test_kept_ground_newer, test_owned_places
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -12,6 +12,7 @@ Still to come: test_another_ground, test_country_rumours, test_every_place_stand
 | country_sums~B_seed9 | 5877ce1b9c | pass | 118 | 3.2 | 0 | 0 | 2 |
 | test_known_land | 5877ce1b9c | pass | 2 | 0.2 | 0 | 0 | 2 |
 | test_rumours_model | 5877ce1b9c | pass | 35 | 3.0 | 0 | 0 | 2 |
+| test_country_rumours | 5877ce1b9c | pass | 152 | 4.2 | 0 | 0 | 2 |
 
 ### country_sums~B_seed1, run 1: the lines asked for (6)
 ```
