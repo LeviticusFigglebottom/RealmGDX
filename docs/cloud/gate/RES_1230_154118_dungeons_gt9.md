@@ -1,6 +1,6 @@
-# Result 1230_154118_dungeons_gt9 (part, 14 to come, by GT9)
+# Result 1230_154118_dungeons_gt9 (part, 13 to come, by GT9)
 - branch: claude/prod-dungeons-r29 @ b1495e93; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 1 red, 14 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **3 pass, 1 red, 13 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 1 name(s) not on the branch, not run.
 
@@ -20,6 +20,7 @@
 | test_db_lord_ship | b1495e93 | pass | 150 | 4.4 | 0 |
 | test_site_composer | b1495e93 | **FAIL** rc=1 | 459 | 3.9 | 0 |
 | test_last_procession | b1495e93 | pass | 148 | 3.8 | 0 |
+| test_db_bosses_unit | b1495e93 | pass | 62 | 3.4 | 0 |
 | test_site_composer (base fe6863b6) | fe6863b6 | **NOT RUN** | 0 |  | 0 |
 
 test_db_lord_ship @ b1495e93, lines asked for:
