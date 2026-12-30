@@ -33,7 +33,7 @@ static func wrong(rows: Array, keepers: Array) -> Array:
 
 static func case_faults(c: Dictionary) -> Array:
 	var out: Array = []
-	var v := F.merged({"a": "Ansa", "b": "Bero"})
+	var v := TownHearing.with_first(F.merged({"a": "Ansa Vik", "b": "Bero of Hall"}))
 	for k: String in ["body", "say_a", "say_b", "neither", "a", "b", "none", "after_a", "after_b", "after_none"]:
 		var t := TownModel.fill(String(c.get(k, "")), v)
 		if t == "" or t.contains("{"):
@@ -55,6 +55,9 @@ func _run() -> void:
 	_ok("HE1", got.size() == 7 and wrong(got, ["S0", "N1"]).is_empty() and TownHearing.people({"residents": folk.slice(2, 4)}, houses, biz, Vector2.ZERO, 5).is_empty() and TownHearing.people({}, [], [], Vector2.ZERO, 5).is_empty(),
 		"seven come, the first two of two houses", str(got.map(func(r: Dictionary) -> String: return r["name"])))
 	_ok("planted", not wrong(got + [{"name": "S0", "home": "b0", "age_band": "adult"}], ["S0"]).is_empty(), "a keeper among them is seen")
+	var one := {"home": "a", "name": "A"}
+	_ok("HE1b", TownHearing.first_two([one, {"home": "a", "name": "B"}, {"home": "c", "name": "C"}]).map(func(x: Dictionary) -> String: return x["name"]) == ["A", "C"] and TownHearing.first_two([one, one]).is_empty() and TownHearing.first_two([]).is_empty(),
+		"the two who quarrel are the first of two houses among those who came")
 	var all: Array = TownHearing.doc()["cases"]
 	var met := {}
 	var same := true

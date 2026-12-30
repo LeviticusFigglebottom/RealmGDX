@@ -972,6 +972,7 @@ $godotSuites = @(
     @{ Name = "test_town_plans"; Script = "res://world/townlife/tests/test_town_plans.gd" },
     # Cloud CT: what each town of the country is proud of, no two of a country the same (pure).
     @{ Name = "test_town_pride"; Script = "res://world/townlife/tests/test_town_pride.gd" },
+    @{ Name = "test_town_hearing"; Script = "res://world/townlife/tests/test_town_hearing.gd" },
     @{ Name = "test_town_court"; Script = "res://world/townlife/tests/test_town_court.gd" },
     @{ Name = "test_town_fronts"; Script = "res://world/townlife/tests/test_town_fronts.gd" },
     @{ Name = "test_table_sets"; Script = "res://world/townlife/tests/test_table_sets.gd" },
@@ -1008,6 +1009,7 @@ $godotSuites = @(
     @{ Name = "test_town_own_week"; Script = "res://tests/townlife/test_town_own_week.gd" },
     # Cloud CT, A48: the paired run from New Journey, with and without a prayer (the wind that comes back, what a keeper asks).
     @{ Name = "test_town_blessing_live"; Script = "res://tests/townlife/test_town_blessing_live.gd" },
+    @{ Name = "test_town_first_seat"; Script = "res://tests/townlife/test_town_first_seat.gd" },
     @{ Name = "test_town_court_live"; Script = "res://tests/townlife/test_town_court_live.gd" },
     @{ Name = "test_ledger_as_player"; Script = "res://tests/ledger/test_ledger_as_player.gd" },
     # Cloud Y parts 3/4: all 88 POI types resolved in wild_places.json, the planner and cards (headless, seconds).

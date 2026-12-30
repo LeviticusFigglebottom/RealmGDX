@@ -26,6 +26,8 @@ var _seats_t := 0.0
 var _of := 0
 var _t := 0.0
 var _stand: StandIns = null
+var _cloth: Dictionary = {}             # sid -> the realm's banner beside the ruler (RealmArms)
+var _pair: Dictionary = {}              # sid -> [a, b]: the two who quarrel before the door now, of those who came
 var last := {}                          # what was last told or said (tests)
 
 
@@ -88,6 +90,14 @@ static func arrival(f: Dictionary, hour: float, held: bool) -> String:
 	return out + " " + word(key, f.merged({"from": TownSights.number(int(d["hour"]))}))
 
 
+## The same names with the first names beside them: nobody says a neighbour's whole name three times.
+static func with_first(v: Dictionary) -> Dictionary:
+	var out := v.duplicate()
+	for k: String in ["a", "b", "ruler"]:
+		out[k + "1"] = String(v.get(k, "")).get_slice(" ", 0)
+	return out
+
+
 # ------------------------------------------------------------------ which places are seats today
 
 func seats(tl: TownLife, lv: Node) -> Dictionary:
@@ -147,7 +157,7 @@ static func hours(tl: TownLife, lv: Node, sid: String, with: Dictionary) -> Dict
 	var out := with.duplicate(true)
 	var those := me._those(tl, lv, sid)
 	for i in those.size():                       # of two rows for one hour the later holds: the two who quarrel stay, a listener goes to the custom
-		var row := [int(doc()["hour"]), int(doc()["until"]), "rite", String(me._seats[sid]["biz"]["building_id"])]
+		var row := [int(doc()["called"]), int(doc()["until"]), "rite", String(me._seats[sid]["biz"]["building_id"])]
 		var his: Array = out.get_or_add(String(those[i]["id"]), [])
 		if i < 2:
 			his.append(row)
@@ -159,6 +169,40 @@ static func hours(tl: TownLife, lv: Node, sid: String, with: Dictionary) -> Dict
 func open_now(tl: TownLife, lv: Node, sid: String) -> bool:
 	var h := TownLife.hour_of(lv)
 	return h >= float(doc()["hour"]) and h < float(doc()["until"]) and held(tl, lv, sid) and _those(tl, lv, sid).size() >= 2
+
+
+## Who of those that were called stands before the door now, the nearest neighbours first.
+func present(tl: TownLife, lv: Node, sid: String) -> Array:
+	var those := _those(tl, lv, sid)
+	var crowd := SettlementTalk.crowd_of(lv)
+	var out: Array = []
+	for tw: SettlementCrowd.Town in (crowd.towns if crowd != null else []):
+		if String(tw.rec["id"]) != String(_seats[sid]["rec"]["id"]):
+			continue
+		for x: Dictionary in those:
+			var a: SettlementCrowd.Agent = tw.by_key.get(String(x["id"]), null)
+			if a != null and a.phase == SettlementCrowd.PH_AT and a.place_kind == "rite" and a.pos2.distance_to(_seats[sid]["door"]) < 6.0:
+				out.append(x)
+	return out
+
+
+## The two who quarrel, of those who came: a neighbour whom the bread queue or a hedge kept is not waited for. They stay the two while both stand there.
+## [] while there are no two of two houses.
+func two(tl: TownLife, lv: Node, sid: String) -> Array:
+	var here := present(tl, lv, sid)
+	var ids := here.map(func(x: Dictionary) -> String: return String(x["id"]))
+	var was: Array = _pair.get(sid, [])
+	if was.size() == 2 and was.all(func(x: Dictionary) -> bool: return ids.has(String(x["id"]))):
+		return was
+	_pair[sid] = first_two(here)
+	return _pair[sid]
+
+
+static func first_two(here: Array) -> Array:
+	for x: Dictionary in here:
+		if String(x["home"]) != String(here[0]["home"]):
+			return [here[0], x]
+	return []
 
 
 func _ruler_at(sid: String) -> Vector2:
@@ -192,11 +236,17 @@ func _tell(tl: TownLife, lv: Node, sid: String) -> void:
 		return
 	var text := arrival(facts(tl, lv, sid), TownLife.hour_of(lv), held(tl, lv, sid))
 	var fh := lv.get_node_or_null(ValleyFirstHour.NODE_NAME) as ValleyFirstHour
-	if fh != null and not fh.may_show(text, NOTICE):          # it waits here for its turn: if he goes, it is told the next time
+	if fh != null and not _may_tell(fh, text):                # it waits here for its turn: if he goes, it is told the next time
 		return
 	told[sid] = TownLife.today(lv)
 	last = {"did": "told", "sid": sid, "text": text}
 	ValleyFirstHour.tell(lv, text, NOTICE, 7.0)
+
+
+## Whose seat he walks into is THE notice of this arrival, not news beside it: it may be the second of the two an arrival shows (first_hour.json
+## `arrival_doc`: one paced, one of his own act), never a third. In the journey's first hour it waits as everything does.
+func _may_tell(fh: ValleyFirstHour, text: String) -> bool:
+	return fh.may_show(text, NOTICE) or (fh.played_min() >= int(fh._r("first_hour_min", 60)) and fh.arriving() and fh.shown_since_arrival < 2)
 
 
 ## The ruler before their door, while people are heard.
@@ -210,6 +260,9 @@ func _show(tl: TownLife, lv: Node, sid: String, on: bool) -> void:
 		return
 	if not on:
 		_stand.drop_person(id)
+		if is_instance_valid(_cloth.get(sid)):
+			(_cloth[sid] as Node).queue_free()
+		_cloth.erase(sid)
 		return
 	var at := _ruler_at(sid)
 	var face: Vector2 = _seats[sid]["face"]
@@ -217,6 +270,14 @@ func _show(tl: TownLife, lv: Node, sid: String, on: bool) -> void:
 	var look: Dictionary = doc()["look"]
 	_stand.person(id, {"role": StringName(String(look["role"])), "wealth": StringName(String(look["wealth"])), "culture": StringName(String(tl.town_of(lv, sid).get("culture", _seats[sid]["rec"].get("culture", "")))),
 		"person_seed": absi(int(_seats[sid]["realm"].get("leader", 1))) % 1000003}, StandIns.low_ground(lv.get(&"world") as Object, Vector3(at.x, y, at.y)), atan2(face.x, face.y))
+	var arms := ValleyLife.of(lv).provider("realm_arms") as RealmArms
+	if arms != null:
+		var by := at + Vector2(-face.y, face.x) * 1.9 - face * 0.6
+		var n := arms.standard(lv.get(&"session").get(&"chronicle"), _seats[sid]["realm"])
+		n.name = "Seat_" + sid
+		n.transform = Transform3D(Basis(Vector3.UP, atan2(face.x, face.y)), StandIns.low_ground(lv.get(&"world") as Object, Vector3(by.x, y, by.y)))
+		_stand.add_child(n)
+		_cloth[sid] = n
 
 
 # ------------------------------------------------------------------ the key
@@ -253,18 +314,26 @@ func _case(lv: Node, sid: String) -> Dictionary:
 
 
 func _names(tl: TownLife, lv: Node, sid: String) -> Dictionary:
-	var two := _those(tl, lv, sid)
-	return facts(tl, lv, sid).merged({"a": String(two[0]["name"]), "b": String(two[1]["name"])})
+	var ab: Array = _pair.get(sid, [])
+	if ab.size() < 2:                            # nobody quarrels yet: two of those who are still on their way
+		var here := present(tl, lv, sid)
+		ab = _those(tl, lv, sid).filter(func(x: Dictionary) -> bool: return not here.has(x))
+	if ab.size() < 2:
+		ab = _those(tl, lv, sid)
+	return with_first(facts(tl, lv, sid).merged({"a": String(ab[0]["name"]), "b": String(ab[1]["name"])}))
 
 
 func _page(tl: TownLife, lv: Node, sid: String, first: String) -> void:
 	if not seats(tl, lv).has(sid) or not open_now(tl, lv, sid):
 		tl.put_down()
 		return
+	var quarrel := two(tl, lv, sid).size() == 2
 	var v := _names(tl, lv, sid)
 	var rows: Array = []
 	var body := first
-	if first == "" and _asks(lv, sid):
+	if first == "" and _asks(lv, sid) and not quarrel:
+		body = word("waits", v)
+	elif first == "" and _asks(lv, sid):
 		var c := _case(lv, sid)
 		body = TownModel.fill(String(c["body"]), v) + "\n\n" + word("ask", v)
 		for k: String in ["say_a", "say_b", "neither"]:
@@ -289,7 +358,7 @@ func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 		t._talk = hall
 		TownCourt.new()._page(t, lv, _seats[sid]["realm"], "")
 		return {"ok": true, "text": ""}
-	if not (k in ["say_a", "say_b", "neither"]) or not _asks(lv, sid) or not open_now(t, lv, sid):
+	if not (k in ["say_a", "say_b", "neither"]) or not _asks(lv, sid) or not open_now(t, lv, sid) or (_pair.get(sid, []) as Array).size() < 2:
 		return {"ok": false, "text": ""}
 	var c := _case(lv, sid)
 	var v := _names(t, lv, sid)
@@ -311,10 +380,10 @@ func _remember(lv: Node, sid: String, side: String) -> void:
 	var d: ValleyDeeds = lv.get(&"session").get(&"deeds") as ValleyDeeds
 	if d == null or d.store == null:
 		return
-	var two: Array = _seats[sid].get("people", [])
+	var ab: Array = _pair.get(sid, [])
 	var me := d.person_of(TownLife._slot(lv))
-	for i in mini(2, two.size()):
-		var them := d.person_by_key(String(two[i]["id"]))
+	for i in mini(2, ab.size()):
+		var them := d.person_by_key(String(ab[i]["id"]))
 		if them != 0:
 			d.store.nudge_rel(them, me, 15 if side == "none" else 60 if side == "ab"[i] else -45)
 
@@ -327,5 +396,5 @@ func about_more(_tl: Object, lv: Node, sid: String) -> Array:
 		return []
 	for c: Dictionary in doc()["cases"]:
 		if String(c["id"]) == String(s["case"]):
-			return [TownModel.fill(String(c["after_" + String(s["side"])]), s)]
+			return [TownModel.fill(String(c["after_" + String(s["side"])]), with_first(s))]
 	return []
