@@ -495,12 +495,13 @@
   "stair_going": 6,
   "level_height": 128,
   "lord_fit": {
-   "doc": "New journeys (LordHalls.FROM on): a lord's hall is so wide (half, voxels) that he may stand at the rim of the floor he is fought on and strike outward, and as high over that floor he is fought on as the highest blow any lord of that kind of place raises (creatures' needs.tall and a hand's breadth; test_lord_roofs, test_db_lord_halls). `more`: where roots or other growth stand out from the walls. `last_style`: the kinds that end in a hall laid by hand, for a lord no common hall can hold (SiteLayouts._roost).",
+   "doc": "New journeys (LordHalls.FROM on): a lord's hall is so wide (half, voxels) that he may stand at the rim of the floor he is fought on and strike outward, and as high over that floor he is fought on as the highest blow any lord of that kind of place raises (creatures' needs.tall and a hand's breadth; test_lord_roofs, test_db_lord_halls). `more`: where roots or other growth stand out from the walls. `wants`: a feature his hall gets when it has none of its kind (LordHalls.WATERS): what lives in water has some to come out of. `last_style`: the kinds that end in a hall laid by hand, for a lord no common hall can hold (SiteLayouts._roost).",
    "half": [126, 134],
    "more": {"blight": 12},
    "high": 72,
    "by_kind": {"beast_nest": 86, "cave": 86, "delve_hold": 86, "lair": 86, "mine": 86, "blight": 88, "cult_shrine": 86, "fey_hollow": 86, "haunted_manor": 86, "sunken_temple": 86},
-   "last_style": {"dragon_roost": "roost"}
+   "last_style": {"dragon_roost": "roost"},
+   "wants": {"deep_serpent": "lake", "flood_spirit": "lake", "naga_oracle": "sunken_pool"}
   },
   "max_level_xz": 1212,
     "side_w": [40, 46],

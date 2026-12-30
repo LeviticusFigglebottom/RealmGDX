@@ -7,6 +7,7 @@ extends SceneTree
 ##   LH4  in country 3 every other place comes out as in country 2, the measures of the halls apart (but for one laid out by hand that had to make room for him and moved)
 ##   LH8  every other lord of a new journey has a hall as high as his blow (test_lord_roofs measures it in the voxels)
 ##   LH9  every new journey holds the great dragon: a roost made for her, her own body in it, a village near
+##   LH10 who lives in water has some in his hall, in its voxels
 ##   LH6  built: his level stands, his fight waits in it, and a hero comes from the way in to within an arm's length of a pillar's foot
 ##   LH5  planted: where nobody is called LH1 finds none
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_lord_halls.gd [-- --worlds=10]
@@ -39,6 +40,10 @@ static func his(out: Dictionary) -> Array:
 
 
 func _run() -> void:
+	if "--wet" in OS.get_cmdline_user_args():
+		_wet()
+		quit(0 if fails == 0 else 1)
+		return
 	var n := 10
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--worlds="):
@@ -153,12 +158,37 @@ func _run() -> void:
 	_ok(moved.is_empty(), "LH4 for his sake no other place of a new world changes", str(moved.slice(0, 6)))
 	_ok(low.is_empty() and asked > n, "LH8 the %d other lords of the new worlds have halls high enough for them, and their places keep every rule" % asked, str(low.slice(0, 6)))
 	_ok(lone.is_empty(), "LH9 in each of the %d new worlds the great dragon is met: in her own body and hall, near people who know of her, and there is a way to her (gone in three)" % n, str(lone))
+	_wet()
 	_stands()
 	LordHalls.planted_nobody = true
 	_ok(his(roster(1, 3)).is_empty(), "LH5 planted: where nobody is called none is found")
 	LordHalls.planted_nobody = false
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [passes, passes + fails, fails])
 	quit(0 if fails == 0 else 1)
+
+
+## LH10: who lives in water has some in his hall; the place is walked as before, and the water is there in its voxels.
+func _wet() -> void:
+	var knobs := DungeonRoster.resolve_knobs({})
+	var n := 0
+	var bad: Array = []
+	for q: Array in [["deep_serpent", "giant_serpent", "cave"], ["deep_serpent", "giant_serpent", "lair"], ["deep_serpent", "giant_serpent", "beast_nest"], ["naga_oracle", "naga", "cult_shrine"], ["flood_spirit", "flood_spirit", "sewer"]]:
+		for s in 40:
+			var p := SiteDungeonPlanner.plan(SiteDungeonRecord.from_dict({site_id = "wet%d" % s, seed = 700 + s * 13, kind = q[2], tier = 3}).merged({"fits": true}, true), knobs)
+			if String(DbBossBook.pick(p).get("id", "")) != String(q[0]):
+				continue
+			n += 1
+			var pk := DbBossBook.boss_pack(p)
+			var r: Dictionary = p.levels[int(pk.level)].rooms[String(pk.room)]
+			var b := SiteDungeonBuilder.build_level(p, int(pk.level))
+			var w := SiteDungeonWalk.lint(b, p, int(pk.level))
+			var has := String(r.shape) in ["cistern", "chasm"] or (r.features as Array).any(func(f: Dictionary) -> bool: return LordHalls.WATERS.has(String(f.id)))
+			var wet := (b.water_pools as Array).any(func(v: Variant) -> bool: return str(v).contains(String(pk.room))) or not (b.water_pools as Array).is_empty()
+			print("     %s in %s: %s, %d waters on his level, walk %s" % [q[0], q[2], (r.features as Array).map(func(f: Dictionary) -> String: return String(f.id)), (b.water_pools as Array).size(), w.ok])
+			if not has or not wet or not bool(w.ok):
+				bad.append("%s in %s: has %s, wet %s, %s" % [q[0], q[2], has, wet, w.get("violations", [])])
+			break
+	_ok(bad.is_empty() and n >= 2, "LH10 who lives in water has some to come out of (%d halls built and walked)" % n, str(bad))
 
 
 func _stands() -> void:
