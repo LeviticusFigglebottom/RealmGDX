@@ -8675,6 +8675,7 @@
     "valley.deeds_presenter.ss_stall": "{a}'s Stall",
     "valley.deeds_presenter.the_market_square": "The market square",
     "valley.deeds_presenter.s_is_busy_with_another_customer": "{a} is busy with another customer. Coin and wares sit within easy reach.",
+    "valley.deeds_presenter.asked_for": "You carry {n} of the {m} you were asked for.",
     "valley.deeds_presenter.deals_in_s": "Deals in {a}.",
     "valley.deeds_presenter.charged_with": "Charged with",
     "valley.deeds_presenter.the_watch_of": "The watch of {session}",
