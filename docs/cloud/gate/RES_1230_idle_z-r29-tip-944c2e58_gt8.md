@@ -1,7 +1,7 @@
-# Result 1230_idle_z-r29-tip-944c2e58_gt8 (9 answered, 2 to come, 30 December 14:38 UTC, by GT8)
+# Result 1230_idle_z-r29-tip-944c2e58_gt8 (10 answered, 1 to come, 30 December 14:41 UTC, by GT8)
 - branch: claude/cloud-z-r29@944c2e58; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: CURED_48c5fc53_run1_test_another_ground, CURED_48c5fc53_run2_test_another_ground. Waiting: nothing.
+**Taken by GT8.** Running: CURED_48c5fc53_run1_test_another_ground. Waiting: nothing.
 
 **Begun before Z asks (cloud-z-r29 first).** 944c2e58 is ca5d25ea (GT8: seven green there, RES_1230_idle_z-r29-tip-ca5d25ea) and SLOPES' load of an old journey: what that reaches, saves and the map. Taken by GT8, 13:40 UTC: test_another_ground test_save_released_formats test_map_old_save test_two_journeys test_load_paths test_continue_there test_save_behind_play test_known_land.
 
@@ -12,6 +12,7 @@ The rest of the list is green on 944c2e58: continue_there, known_land, load_path
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
 |---|---|---|---|---|---|
 | AGAIN_test_another_ground | **FAIL** | 1 | 261 | 0 | 0 |
+| CURED_48c5fc53_run2_test_another_ground | PASS | 0 | 288 | 0 | 0 |
 | test_another_ground | **FAIL** | 1 | 289 | 0 | 0 |
 | test_continue_there | PASS | 0 | 465 | 0 | 0 |
 | test_known_land | PASS | 0 | 1 | 0 | 0 |
@@ -32,6 +33,11 @@ FAIL and the same when it is opened inside another journey: 2 differ
      /MemoryPlaces~1.rows[1][mid]  (45.9923, 3.0, 123.961), by itself (16.41384, 2.0, 84.48788)
 ok   planted: the stable where the other ground had it is found
 SUMMARY 1 FAILED
+```
+
+**CURED_48c5fc53_run2_test_another_ground** (rc=0, 288 s)
+```
+SUMMARY PASS
 ```
 
 **test_another_ground** (rc=1, 289 s)
