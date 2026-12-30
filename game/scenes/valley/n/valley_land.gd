@@ -228,6 +228,7 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 func _hands_day(slot: int) -> void:
 	hands.day(slot)
 	upland.day(slot)
+	CountryPines.day(self, slot)
 
 
 func _clear() -> void:

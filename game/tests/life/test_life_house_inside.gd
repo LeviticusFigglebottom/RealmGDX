@@ -189,10 +189,12 @@ func _run() -> void:
 	var slot := v.local_slot
 	var east := _homes().house("cottage_e")
 	var bid := int(east["bid"])
-	var bare: Array = _homes().site_ids().filter(func(s: String) -> bool:
+	# Belorgard's own three; the empty houses of the country are their peoples' and have a room of another kind (test_n_wish_house_e2e WH6).
+	var own: Array = _homes().site_ids().filter(func(s: String) -> bool: return not s.contains(":"))
+	var bare: Array = own.filter(func(s: String) -> bool:
 		var fr := _frame(s)
 		return fr.is_empty() or not ["bed", "chest", "hearth"].all(func(k: String) -> bool: return ValleyHouseRoom.look_at_kind(fr, k).is_finite()))
-	_gate("HI0", _homes().site_ids().size() == 3 and bare.is_empty(), "New Journey boots; each house has an inside with a bed, a chest and a hearth", "without: %s" % str(bare))
+	_gate("HI0", own.size() == 3 and bare.is_empty(), "New Journey boots; each house has an inside with a bed, a chest and a hearth", "without: %s" % str(bare))
 	if not bare.is_empty():
 		await _end(j)
 		return

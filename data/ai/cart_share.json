@@ -21,12 +21,12 @@
     "risk_words": [[0.12, "quiet"], [0.25, "uneasy"], [2.0, "bad"]]
   },
   "ride": {"doc": "The player may walk out beside the cart in the last from_min before it leaves; the stretch is ValleyCaravanParties' escort (90 m beside it, its fee, the Chronicle's deed for a Chronicle caravan).", "from_min": 360, "road": "east_caravan_highroad"},
-  "town_purse_cp": 600,
+  "village": {"doc": "The carter of a town of the country: the `towns` nearest towns by turns; ask_bp: what the stalls ask for a good over what they pay, dearer_bp: and each unit over the last.", "towns": 3, "ask_bp": 11500, "dearer_bp": 300}, "town_purse_cp": 600,
   "tell": {"reach_m": 6.0, "keep_days": 12},
   "words": {
     "title_news": "The carts",
     "body": "\"Tessa Merrow's cart goes round the hamlets, and there is always a corner of it for another man's goods. She sells them with her own, and keeps a tenth for the carriage.\"",
-    "body_caravan": " \"And the town's caravan is loading today, for {to}. The same tenth.\"",
+    "village_body": "\"There is a cart goes from here every fourth day, and always a corner of it for another man's goods. The carter sells them with his own and keeps a tenth.\"", "village_leave": "Not today", "village_none": "\"No cart goes out from here now. Nobody would open a gate to it.\"", "village_who": "Our cart", "cart_village": "the cart", "village_elsewhere": "With the carter of {town}", "village_ride": "Go with the cart to {to}", "village_ride_hint": "You sit beside your goods all the way, and are paid there.", "village_rides": "You climb up beside the carter. {to} lies a good way off.", "village_there": "The cart rolls into {to}. {story} The carter counts {money} into your hand.", "village_back": "The cart is back from {to}. Your share waits with the carter of {town}.", "body_caravan": " \"And the town's caravan is loading today, for {to}. The same tenth.\"",
     "body_out": "\"{who}'s on the road with your load, bound for {to}. Look for it {when}.\"",
     "body_held": "\"{who} should have been back. {why} Give it a day.\"",
     "body_home": "\"{who} is back from {to}, and here is how it went. {story}\"",
