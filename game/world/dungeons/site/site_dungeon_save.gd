@@ -20,7 +20,7 @@ const SLOT_INT_SETS := ["levels_visited"]
 ## Cloud S (puzzles, clues): sets written only when they hold something, so a save without them stays byte-equal.
 ## cloud DB: delve_falls (falls the place remembers), boss_end (how its boss was settled), trophy (what its slain boss left to be taken by hand: SiteTrophy), posts (prices paid, rests taken, what a den asked: SitePostsSave); delve_marks (supplies found,
 ## falls of this player, DelveRecord), boss_phase (the phase a fight now on has come to: ["1"], DbBossLive._resume), boss_known (where its boss's weakness was learnt)
-const SHARED_OPT_SETS := ["puzzles_solved", "puzzles_skipped", "delve_falls", "boss_end", "trophy", "boss_phase", "posts", "puzzle_marks"]
+const SHARED_OPT_SETS := ["puzzles_solved", "puzzles_skipped", "delve_falls", "boss_end", "trophy", "boss_phase", "boss_hall", "posts", "puzzle_marks"]
 const SLOT_OPT_SETS := ["clues_read", "delve_marks", "boss_known"]
 const STAGES := ["", "open", "done"]
 
@@ -606,6 +606,25 @@ func set_boss_phase(site_id: String, n: int) -> Dictionary:
 	else:
 		_site(site_id)["boss_phase"] = [str(n)]
 	return _r(true, was != n)
+
+
+## How the hall of `site_id`'s boss stands (LordEvent): "<piece>=<state>", "seen=1", "stone=<x>_<z>_<yaw>" and, in the fight, "hp=<share>",
+## joined by ";". What is not of that form is left out. "" forgets it.
+func set_boss_hall(site_id: String, arg: String) -> Dictionary:
+	if site_id == "" or arg.length() > 600:
+		return _r(false, false)
+	var tags: Array = []
+	for t: String in arg.split(";", false):
+		if t.count("=") == 1 and t.length() <= 48 and tags.size() < 24:
+			tags.append(t)
+	tags.sort()
+	var was: Array = site_state(site_id).get("boss_hall", [])
+	if tags.is_empty():
+		if not was.is_empty():
+			_site(site_id).erase("boss_hall")
+	else:
+		_site(site_id)["boss_hall"] = tags
+	return _r(true, was != tags)
 
 
 func boss_phase(site_id: String) -> int:

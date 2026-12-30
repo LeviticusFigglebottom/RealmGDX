@@ -11,7 +11,9 @@ extends RefCounted
 const S := 1.0 / 16.0
 const WAKES_M := 14.0                  # from where it will land: he may see it asleep before it sees him
 const LEAP_S := 1.3
-const LEAP_UP_M := 2.2                 # over the straight line, at the most
+const LEAP_UP_M := 1.2                 # over the straight line, at the most
+const LEAP_SLIDES := 0.3                # so much of it, on its belly over its own stone: over the bed there is no air for more
+const LEAP_DOWN := 0.93                # then its feet are on the floor (the clip `leap`)
 const CLEAR_M := 2.5                   # it does not come down on anybody: this much between its body and him
 const RAY := 420
 const SAME := 14                       # of one ledge: its top is uneven by this much
@@ -101,12 +103,13 @@ static func bed(ledge: Dictionary, vol: VoxelVolume, figure: String, size_k: flo
 	return {"at": at, "yaw": yaw}
 
 
-## Places to come down on, best first: before the ledge, clear of the hoard at its foot, a third of the way across.
+## Places to come down on, best first: near the middle, where its wings have room to all sides (a third of the way across they went
+## through the wall and the ledge); far enough from one another that a man on one of them leaves another free.
 static func landings(ledge: Dictionary) -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	var to := ledge.out as Vector3
 	var over := Vector3(to.z, 0.0, -to.x)
-	for k: Vector2 in [Vector2(0.36, 0.0), Vector2(0.3, 0.42), Vector2(0.3, -0.42), Vector2(-0.15, 0.45), Vector2(-0.15, -0.45)]:
+	for k: Vector2 in [Vector2(0.18, 0.0), Vector2(0.12, 0.26), Vector2(0.12, -0.26), Vector2(-0.2, 0.2), Vector2(-0.2, -0.2)]:
 		out.append((ledge.crater as Vector3) + (to * k.x + over * k.y) * float(ledge.lip))
 	return out
 
@@ -114,7 +117,8 @@ static func landings(ledge: Dictionary) -> Array[Vector3]:
 ## Where it is `u` (0..1) of the way down: out over the edge first, then falling.
 static func on_the_way(from: Vector3, to: Vector3, u: float) -> Vector3:
 	var flat := from.lerp(to, smoothstep(0.0, 1.0, u) * 0.35 + u * 0.65)
-	flat.y = lerpf(from.y, to.y, u * u) + LEAP_UP_M / S * sin(PI * minf(1.0, u * 1.15)) * (1.0 - u)
+	var w := clampf((u - LEAP_SLIDES) / (LEAP_DOWN - LEAP_SLIDES), 0.0, 1.0)
+	flat.y = lerpf(from.y, to.y, w * w) + LEAP_UP_M / S * sin(PI * minf(1.0, w * 1.15)) * (1.0 - w)
 	return flat
 
 
