@@ -6,6 +6,8 @@
 
 **2026-12-25 20:15 UTC: new session started; it ended with the handoff below at 21:05 UTC.**
 
+**2026-12-30 08:55 UTC: new session started.** First: `test_db_trophy` with CREATURES' bodies (their a2747b614c) and the troll (form + fight) joined on `cloud-z-r29`, one READY sha for batch 12. Then: each lord's fall told, shown and remembered.
+
 ## NOW and HANDOFF, 30 December, last written at the end of this session (it wins over everything below)
 | Branch | Sha | State |
 |---|---|---|
