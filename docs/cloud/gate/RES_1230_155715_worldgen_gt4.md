@@ -12,6 +12,7 @@
 - **test_biome_looks: 354 of 356, two rows red** (corrected 16:20 UTC: at first this said one row and all borders ok, which was wrong).
   - **"every border changes colour over >= 20 m": six of 54 are narrower: 10, 14, 15, 16, 17 and 18 m.** **All six are one stretch of one border: birch_hills to pine_upland from (-471, 167) to (-486, 119), some fifty metres long;** there the steps back are larger too, 5 to 17 %. Their lines are in the list at the end. The three other rows of each border (step, monotone, patchy) are all ok.
   - The clock's: the map took 69.2 s to build on workers, with two other games on the four cores (earlier rounds, other boxes: 29.7 to 44.9 s). start() on the main thread 12.8 ms.
+- **test_hamlets_whole: one row red, two faults in it, both in seed 4 on hot ground:** hamlet_2, a field lies 1.06 m off its land at (431.2, 60.9); hamlet_4, quarter q0 pens, its middle is a water_trough and not its great_pens.
 
 Every FAIL line uncut, with the indented lines before it:
 
@@ -69,6 +70,11 @@ CHECK FAIL VO4 a dearth is told by those it touches, and only then [[" of seed 1
 FAIL the map builds on workers in 69183 ms
 FAIL every border changes colour over >= 20 m ([10, 14, 15, 16, 17, 18, 22, 25, 33, 34, 36, 37, 41, 41, 43, 45, 45, 47, 48, 48, 49, 49, 49, 50, 52, 52, 54, 58, 61, 63, 64, 66, 68, 70, 71, 73, 78, 79, 79, 80, 81, 82, 83, 90, 104, 105, 107, 108, 111, 113, 119, 120, 120, 122])
 FAIL: 354 passed, 2 failed
+```
+
+### test_hamlets_whole
+```
+FAIL the audit finds no fault in any of them ["4 hot hamlet_2: hamlet_2 quarter: a field lies 1.06 m off its land at (431.1891, 60.93359)", "4 hot hamlet_4: hamlet_4 quarter q0 pens: its middle is a water_trough, not its great_pens"]
 ```
 
 ### test_settlement_animals, its flock lines
