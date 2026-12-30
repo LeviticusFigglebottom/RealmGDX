@@ -1,15 +1,18 @@
 # STATUS SK (cloud lead SK: skill trees in the shape of Bannerlord; now MAGIC)
 
-**2026-12-30 11:22 UTC, NOW.** Order: INBOX, 30 December. Base of all three: `cloud-z-r29` 4bac27e0a6 + PEOPLE's `prod-people-dead2-r29` 9db9a8cbee.
+**2026-12-30 13:35 UTC, NOW.** Order: INBOX, 30 December. Base of all three: `cloud-z-r29` 4bac27e0a6 + PEOPLE's `prod-people-dead2-r29` 9db9a8cbee (both have moved since; the join comes last).
 | Part | Branch, sha | State |
 |---|---|---|
-| fire, spells, arrows, thrown things strike the townspeople; the street answers a spell; a master of Frost and Earth travels where no city is | `claude/cloud-sk-people` da18ce17ef3d97c6e66f337d1e610bfbad535795 | WIP, its suites run |
-| NPC casters by temper and law; Tide then Storm; overcasting; wards and the dead | `claude/cloud-sk-casters` | WIP |
-| skill trees: the climbing perk, dead perks | `claude/cloud-sk-trees` | WIP, not pushed: that helper waits for a permission of the account's owner since 11:00 UTC |
+| fire, spells, arrows, thrown things strike the townspeople; the street answers a spell; a burning house calls its crew and burns who stands in it; a master of Frost and Earth travels where no city is | `claude/cloud-sk-people` 2dbb28f1840a4c2c525f7652b6ede13e53367a2d | WIP, last cure being run |
+| NPC casters by temper and law; Tide then Storm; overcasting; wards and the dead | `claude/cloud-sk-casters` 57a2eeec2fb52d7654bb24b6573412769a763080 | WIP, its suites run |
+| skill trees: the climbing perk, dead perks | `claude/cloud-sk-trees` | written, being run, not pushed yet |
 
-- Green so far on the first: every script loads (3696), `test_sk_schools` 10/10, `test_sk_street_eyes` 8 of 9 (the ninth is the test's own, mended, runs again), `test_sk_people_harm` up to PH4 but the arrow (the test's aim, mended, runs again).
-- PEOPLE's `test_magic_on_the_fallen` is changed for the new rule: a grown one may die of what flies and burns. Page: `sk/reach/magic_people.md` on the branch.
-- All runs are local, two games at once. No request files for the runners: this session pushes to its own branches and this page only.
+- **Green on `cloud-sk-people`, on the commits of the last two hours, not all on this sha:** `test_sk_people_harm` 21/21, `test_sk_street_eyes` 9/9, `test_sk_house_burns` (its two planted faults red), `test_magic_on_the_fallen` (rows follow the new rule), `test_town_dead`, `test_sk_magic_core` 10/10, `test_sk_magic_bodies` 11/11, `_bodies_keys` 22/22, `test_sk_schools` 10/10, `test_valley_fire_crew`, 3696 scripts load.
+- **Red and mine:** `test_sk_magic_law` ML7 to ML9: a Flame past somebody was taken for a wound and went free of the law. Cured on this sha, not run yet.
+- **Red, whose is open:** `test_struck_people` SP9 (19 and 23 blows of 50 land, 25 asked; the untouched base had 26): repeated on both now. `test_yard_lessons_near` YN5, one of 38: runs on the base next.
+- **Red on the untouched base too:** `test_killing_in_the_hall` KH6 (nobody kneels when nobody is fond of the dead): PEOPLE's.
+- **Data gates:** red only where this machine lacks `scipy` (sound and music tools); `mod_lint`'s fixture was stale since the Flagon's two kept seats and is made anew on the branch.
+- Page: `sk/reach/magic_people.md` on the branch. NOT GPU-verified. All runs are local, two games at once.
 
 **2026-12-25 19:00 UTC. HANDOFF, the newest; read this one.**
 | Part | Branch, sha | State |
