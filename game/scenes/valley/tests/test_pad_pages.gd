@@ -368,6 +368,10 @@ func _cards(lv: LivingValley) -> void:
 		var qid := String(first.get_meta(&"choice_id", "")).trim_prefix("accept:") if first != null else ""
 		await _pad(JOY_BUTTON_A)
 		await _settle(2)
+		for _i in 180:                  # a story of the town is told to the journal once a second (ValleyStories.POLL_S)
+			if String(s.quest_log.get_entry(0, qid).get("status", "")) == "active":
+				break
+			await _settle(1)
 		u.check(qid != "" and String(s.quest_log.get_entry(0, qid).get("status", "")) == "active", "notice board: A takes the focused notice into the journal", qid)
 		u.check(orch.is_interaction_card_open() and _inside(orch.interaction_card), "notice board: the card stays open and keeps focus after the choice", _fname())
 		await _pad(JOY_BUTTON_DPAD_DOWN)

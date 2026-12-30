@@ -545,6 +545,15 @@
       "doc": "Show where the tracked quest leads: its banner on the compass and over the goal itself when near, and the player's own map pin. Off: the goal line's words only. Presentation only."
     },
     {
+      "key": "gameplay.blow_marks",
+      "type": "bool",
+      "default": true,
+      "group": "gameplay",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "The arc over a foe that fills while a blow is on its way (LivingValley._tick_combat_feedback). Off: over nobody, a lord neither. On: over a lord only until his stroke is learnt, and as the journal's hints say (BossLessons). The sound of the blow comes either way. Presentation only."
+    },
+    {
       "key": "gameplay.aim_assist",
       "type": "float",
       "default": 1.0,

@@ -364,6 +364,42 @@ func _initialize() -> void:
 	var bg1 := fnt.windup(3, 0.6, false)
 	var bg2 := fnt.windup(6, 0.6, false)
 	_ok([dk1, dk2, bg1, bg2].all(func(w: Dictionary) -> bool: return (w.into as Dictionary).is_empty()), "BU14 none in the dark, none where the place is for beginners")
+	# ---------------------------------------------------------------- BU42: learn, use, change
+	var lords := (DbBossBook.data().bosses as Array).filter(func(b: Dictionary) -> bool: return b.has("hall"))
+	var odd: Array = []
+	for b: Dictionary in lords:
+		odd.append_array(DbBossBook.learn_use_change(b))
+	var bad_one: Dictionary = (lords[0] as Dictionary).duplicate(true)
+	bad_one.hall.phases[0]["own"] = "sings"
+	bad_one.hall.phases[1]["shows"] = 1
+	bad_one.hall.phases[2].erase("own")
+	var named := DbBossBook.learn_use_change(bad_one)
+	_ok(lords.size() >= 3 and odd.is_empty(), "BU42 every part of the %d fights in a hall has a move of its own, twice shown, and the next part another: %s" % [lords.size(), odd])
+	_ok(["cannot_do_it_there", "shown_only_once", "no_move_of_its_own"].all(func(w: String) -> bool: return named.any(func(x: String) -> bool: return x.begins_with(w))), "BU42 planted: one that sings, one shown once, one with none are named: %s" % [named])
+	# ---------------------------------------------------------------- BU41: no blow is shown for less than a man needs to answer it
+	for loose: bool in [false, true]:
+		var R0 := DbBossBook.rules().duplicate(true)
+		if loose:
+			R0["tell_s"] = [0.45, 2.6]
+			R0["tell_dark_min_s"] = 0.45
+		var short: Array[String] = []
+		var asked := 0
+		for b_v: Variant in DbBossBook.data().get("bosses", []):
+			for def: Dictionary in ([b_v, DbBossBook.in_hall(b_v)] if (b_v as Dictionary).has("hall") else [b_v]):
+				var ff := DbBossFight.new(def, R0)
+				for ph in ff.phases().size():
+					ff.phase = ph
+					for in_dark: bool in [false, true]:
+						ff.dark = in_dark
+						for n in range(1, 7):
+							asked += 1
+							var s := float(ff.windup(n, 0.2, false).s)
+							if s < (0.55 if in_dark else 0.51) - 0.001:
+								short.append("%s/%d%s %.2f" % [String(def.id), ph + 1, " dark" if in_dark else "", s])
+		if loose:
+			_ok(not short.is_empty(), "BU41 planted: with 0.45 s allowed it is found: %d blows" % short.size())
+		else:
+			_ok(short.is_empty() and asked > 300, "BU41 no blow is shown for less than 0.51 s, none in the dark for less than 0.55: %d asked, %s" % [asked, short.slice(0, 4)])
 	var short_gaze: Array[String] = []
 	for b_v: Variant in D.bosses:
 		var gf := DbBossFight.new(b_v)
@@ -604,9 +640,12 @@ func _room_built(across: float, h: float, cluttered := false) -> Dictionary:
 ## Who stands wrongly in site_rules tier_rules.crowd.heavy, or is missing there ("3 -fire_elemental").
 static func heavy_wrong(C: Dictionary) -> Array:
 	var out: Array = []
+	var lords: Array = (DbBossBook.data().bosses as Array).map(func(b: Dictionary) -> String: return String(b.get("body", "")))      # one body for one lord: they come alone, never as a pack
 	for tier in range(2, 7):
 		var l: Array = (C.heavy as Dictionary).get(str(tier), [])
 		for sp: String in DelveDanger.monsters().species:
+			if lords.has(sp) and not l.has(sp):
+				continue
 			if (DelveNumbers.full_share(sp, tier) >= float(C.share)) != l.has(sp):
 				out.append("%d %s%s" % [tier, "+" if l.has(sp) else "-", sp])
 	return out

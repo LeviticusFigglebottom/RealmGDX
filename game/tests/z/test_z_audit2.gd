@@ -14,7 +14,7 @@ extends SceneTree
 ##   ZB3  whatever asks (the card's trip, the map), the player is not moved and no hour goes by;
 ##   ZC1  at the wayside shrine one prompt, "Kneel at the wayside shrine", and E opens the wayside shrine's card, also
 ##        the second time;
-##   ZC2  the sky is read there by night, once: plain words, no notice beside the card, refused the second time;
+##   ZC2  the sky is read there by night, once: plain words, no notice beside the card, the button shut the second time;
 ##   ZE1  walking up to and away from the sellswords, the muster and the stable, the words on the HUD are at every frame
 ##        what E would do there (they used to lag), and what is drawn never holds a raw "@";
 ##   ZA5  after dark the open goal no longer says "before full dark" (goal line and journal), a journey left at its first
@@ -37,6 +37,7 @@ var trap := QL.ErrorTrap.new()
 
 
 func _initialize() -> void:
+	RoomsSwitch.new_journeys = RoomsSwitch.OLD      # this suite asks for the words at the old Flagon's own door; new journeys have the open hall there (people, 29 December)
 	AudioServer.set_bus_mute(0, true)
 	OS.set_environment("REALM_REGION", "0")
 	OS.add_logger(trap)
@@ -338,12 +339,13 @@ func _shrine() -> void:
 	await p.click_choice(["stars"])
 	var first := String(p.read_card().get("notice", ""))
 	await p.click_choice(["stars"])
-	var second := String(p.read_card().get("notice", ""))
+	var shut: Array = (p.read_card().get("choices", []) as Array).filter(func(c: Dictionary) -> bool: return c["id"] == "stars")
 	var known1 := (v.wilderness_sites.astronomy_sim.get_slot_state(v.local_slot).get("charted_constellations", []) as Array).size()
 	_gate("ZC2", first.contains("moon") and first.contains("among the stars") and not first.contains("alignment") and not first.contains("charted") and known1 - known0 == 1
 			and v.session.notice_feed.get_journal(v.local_slot).size() == journal0,
 		"the sky is read in plain words on the card, one star shape learnt, no notice beside it", "'%s' known %d -> %d" % [first, known0, known1])
-	_gate("ZC2", second.contains("today") and second != first, "a second reading the same night is refused", "'%s'" % second)
+	_gate("ZC2", shut.size() == 1 and not bool(shut[0]["on"]) and (String(shut[0]["hint"]) + String(shut[0]["text"])).contains("today")
+			and String(p.read_card().get("notice", "")) in ["", first] and known1 - known0 == 1, "a second reading the same night: the button is shut and says why", str(shut))
 	await p.close_all()
 
 

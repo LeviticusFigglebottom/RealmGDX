@@ -253,6 +253,8 @@ func _rest_at_inn(v: LivingValley) -> int:
 	var spot := door + Vector3(od.x, 0.0, od.z).normalized() * 2.0   # under the rest's words: no words, no act (QA audit 1 item 3)
 	var t0 := int(v.session.chronicle.call(&"get_tick"))
 	await _stand(v, spot, spot + Vector3(od.x, 0.0, od.z))
+	if FlagonDoor.of(v).own_hall():      # a journey of the town's own hall: the bed is asked for at the bar
+		await preload("res://tests/life/life_journey.gd").stand_for_rest(self, v)
 	await _press_action(&"interact")
 	await _frames(3)
 	# Lane N time (QA audit 1 item 8): the Flagon asks on a card; by night its "sleep" takes the room, by day the

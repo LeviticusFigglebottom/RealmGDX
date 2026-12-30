@@ -24,7 +24,11 @@ const ALLOWED_SWAY := [0.0, 0.35, 0.4, 0.5, 0.95, 1.0]
 # plants went and 109 came round them, no other changed (11199). Then the ground sloped by itself (11263).
 # Then no plant stood in or within a metre of anything solid, a pen, a prop's place or the sellswords' tents any more (BuiltGround): 137 fewer.
 # Then no tree's crown reached into a wild place's clearing (234a3370f): the same number, other trees at the clearings' edges.
-const BEL_DIGEST := "e49e11a9e773e9be/11126"
+# Then a wild place with a form of its own kept the ground behind it free as well (ValleySight.clearings, batch 9 dca0b2f0e): 66 plants
+# gone and 4 new, listed plant by plant (docs/cloud/gate/RES_1225_062708_nature_gt10.md on the hub). They lie in six new clearings,
+# (4.6, -219.1) 17, (-204, 67) 15, (-108, 211) 9, (-129, -125) 9, (168.7, -73.7) 7, (28.6, -78.7) 5, and 8 along the way to the
+# boars' wallow, which begins 3 m further on. No other plant moved.
+const BEL_DIGEST := "a02d0c922049fc0a/11064"
 ## The woods the game plants there now (RegionFlora.choose_home, fine flora): which tree stands where, no meshes. BEL_DIGEST above
 ## guards the voxel plants, which only REALM_FINE_FLORA=0 still draws (before-and-after pictures); it goes when that does.
 ## It was 4533 plants: the same clearings took 192, the trees' feet 4, and 1948 came with the slopes, where each kind now climbs
@@ -33,7 +37,8 @@ const BEL_DIGEST := "e49e11a9e773e9be/11126"
 ## beeches of a wood's edge are kinds of their own (`rim`): the same trees in the same places by other names.
 ## The other past made it 6078, the natural slopes 6244. Clear ground round everything built (BuiltGround) took 46.
 ## Crowns out of the clearings (234a3370f): 2 fewer.
-const LIVE_DIGEST := "958a15b216946b3b/6196"
+## The six clearings and the way to the wallow, as above: 46 fewer.
+const LIVE_DIGEST := "eac46e3a7b81416c/6150"
 
 var fails := 0
 

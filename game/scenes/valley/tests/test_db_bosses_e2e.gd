@@ -269,6 +269,11 @@ func _descended() -> void:
 
 
 ## True when one of the lines shown says what the hoard was (SiteLoot's own words for a find).
+static func _answers(live: DbBossLive, sg: String, l: String) -> bool:
+	var ans := DbBossBook.line(live.card, "answer/%s" % sg)
+	return ans != "" and l.contains(ans)
+
+
 static func hoard_told(lines: Array) -> bool:
 	var took := SiteLootCatalog.get_default().text("took").get_slice("{list}", 0).strip_edges()
 	return took != "" and lines.any(func(l: String) -> bool: return l.contains(took) and not l.contains(" falls. "))
@@ -328,6 +333,10 @@ func _fight_site(e: Dictionary) -> void:
 	var intro := live.lines.filter(func(l: String) -> bool: return l.contains(String(c.name).split(" ")[0]) or l.contains(String(live.card.body))).size() > 0
 	_ok(live.engaged and intro and (live.lines as Array).any(func(l: String) -> bool: return l.contains(DbBossBook.line(live.card, "weakness/known"))),
 		"BE3 into the boss room: %s wakes; intro said with what was learnt: \"%s\"" % [String(live.card.name), live.lines[0] if not live.lines.is_empty() else ""])
+	# (the screen is listened to from the first blow on: what he kept is said in the frame he falls in, and four frames later is too late)
+	var told: Array[String] = []
+	var hook: Callable = lv.hud.shown_hook
+	lv.hud.shown_hook = func(t: String) -> void: told.append(t)
 	# BE4: the fight
 	var rec := live.boss_rec()
 	var ai: MonsterAI = rec.ai
@@ -338,6 +347,7 @@ func _fight_site(e: Dictionary) -> void:
 	var swings := 0
 	var hits := 0
 	var known_answers := 0
+	var arcs := {true: [], false: []}
 	var waited := 0
 	for _round in 400:
 		if not bool(rec.alive):
@@ -367,8 +377,9 @@ func _fight_site(e: Dictionary) -> void:
 		if lv.player_actor.fsm != null:
 			lv.player_actor.fsm.hitstop = 0.0
 		# In the last phase, hold the blows until a signature wind-up has been seen (at most 60 rounds): the check
-		# is that its tell is told, not that it happens to come before the last of about a dozen blows.
-		var hold := tells == 0 and int(live.fight.phase) == (c.def.phases as Array).size() - 1 and waited < 60
+		# is that its tell is told, not that it happens to come before the last of about a dozen blows. The learnt answer is
+		# told when that blow has fallen (BossLessons), so he is not cut out of it either.
+		var hold := (tells == 0 or not live.lines.any(func(l: String) -> bool: return ["heavy", "sweep", "gaze"].any(func(sg: String) -> bool: return _answers(live, sg, l)))) and int(live.fight.phase) == (c.def.phases as Array).size() - 1 and waited < 60
 		if hold:
 			waited += 1
 		else:
@@ -379,6 +390,13 @@ func _fight_site(e: Dictionary) -> void:
 		# the boss's answer: a few frames of the valley's combat frame
 		for _k in 6:
 			_tick(0.05)
+			for row: Dictionary in live.best.get_lock_on_candidates(slot, false):      # BE9: his own switch for the arc, one wind-up on, one off
+				if String(row.id) == live.boss_id and DungeonBestiary.mark_shown(row):
+					var on := int(live.swing_n) % 2 == 0
+					lv.prefs_store.set_pref(lv.local_slot, "gameplay.blow_marks", on)
+					lv.combat_feedback_vfx.clear_telegraph(live.boss_id)
+					lv._tick_combat_feedback(0.0)
+					arcs[on].append(lv.combat_feedback_vfx.has_telegraph(live.boss_id))
 			await process_frame
 		if OS.get_environment("REALM_BE_SAY") == "1":
 			var ha := lv.player_actor
@@ -392,8 +410,7 @@ func _fight_site(e: Dictionary) -> void:
 		live.cues.clear()
 	for l: String in live.lines:
 		for sg: String in ["heavy", "sweep", "gaze"]:
-			var ans := DbBossBook.line(live.card, "answer/%s" % sg)
-			if ans != "" and l.contains(ans):
+			if _answers(live, sg, l):
 				known_answers += 1
 	for ph: Variant in c.def.phases:
 		for a: Variant in (ph as Dictionary).get("room", []):
@@ -401,6 +418,9 @@ func _fight_site(e: Dictionary) -> void:
 				rooms_seen["adds"] = live.add_ids.all(func(id: String) -> bool: return not bool(live.best.find(id).get("db_held", false)))
 			if String(a) == "ward" and live.fight.phase >= 1:
 				rooms_seen["ward"] = true
+	lv.prefs_store.set_pref(lv.local_slot, "gameplay.blow_marks", true)
+	_ok((arcs[true] as Array).has(true) and not (arcs[true] as Array).has(false) and not (arcs[false] as Array).is_empty() and not (arcs[false] as Array).has(true),
+		"BE9 the arc over him is drawn with \"Blow Marks over Foes\" on and never with it off -- on %d, off %d wind-up frames" % [(arcs[true] as Array).size(), (arcs[false] as Array).size()])
 	var all_phases := phases_seen.size() == (c.def.phases as Array).size()
 	var want_hp := float(DbBossBook.body_band(body_hp * float(c.def.hp_k), 1.0, int(vw.site_dungeons.state(slot).plan.tier)).health) * float(c.def.get("band_k", 1.0))   # the body x hp_k, in the tier's band
 	print("     %d swings, %d on the boss; phases %s; room %s; tells %d (%d with the answer)" % [swings, hits, str(phases_seen.keys()), str(rooms_seen.keys()), tells, known_answers])
@@ -413,14 +433,11 @@ func _fight_site(e: Dictionary) -> void:
 	_ok(not bool(rec.alive) and int(st.boss_slain) == 1 and named_ok and live.finished and live.lines.has(DbBossBook.line(live.card, "slain")),
 		"BE5 %s falls: slain in the save, %s, \"%s\"" % [String(c.name), "named in the deed history" if bool(c.named) else "unnamed", DbBossBook.line(live.card, "slain")])
 	# BE5b: what he kept goes into the pack with his fall, and the player is told
-	var told: Array[String] = []
-	var hook: Callable = lv.hud.shown_hook
-	lv.hud.shown_hook = func(t: String) -> void: told.append(t)
 	var t_tell := Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t_tell < 30000 and not hoard_told(told):
 		await process_frame
 	lv.hud.shown_hook = hook
-	_ok(hoard_told(told), "BE5 what he kept is told on the screen: \"%s\"" % (told.back() if not told.is_empty() else ""))
+	_ok(hoard_told(told), "BE5 what he kept is told on the screen: \"%s\"" % (told.filter(func(l: String) -> bool: return hoard_told([l])).front() if hoard_told(told) else str(told.slice(-12))))
 	_ok(not hoard_told(["The bandit falls. You take: Old Weapon."]), "planted: a dweller's pockets are not taken for the hoard")
 	# the one boss engine (BossEncounterSim) has it: defeated under its own name, its deed, its relic in the ledger
 	var sim: BossEncounterSim = lv.session.boss_sim

@@ -57,6 +57,16 @@ def no_legs(k):
     k.parts = [q for q in k.parts if not q["name"].startswith(("leg_", "foot_", "toe", "nail"))]
 
 
+def goes_out(k, deep, cycle=1.5):
+    """Air, fire and water leave no body: it falls in a heap, and the ground has it. (Kept up on its hands it hung there.)"""
+    d = k.clips["dead"]
+    heap = d["keys"][-1]
+    b = (heap["pose"]["body"] + [0] * 6)[:6]
+    d["keys"] = [dict(q, t=r(q["t"] * .7, 3)) for q in d["keys"]] + [dict(heap, pose=dict(heap["pose"], body=b[:4] + [r(b[4] - deep), b[5]]))]
+    d["cycle_s"] = cycle
+    k.sinks = True
+
+
 def hover(k, h=2.0, bob=1.0, still=("dead", "rest")):
     """Lifts a legless body off the ground and lets it drift."""
     k.hovers = True
@@ -156,6 +166,7 @@ def serpent_clips(k, lift=(-40, -34, 10, 26), level=36, swim=False, attacks=("lu
     k.once("hurt", [(0, base), (.35, mix(base, {n0: [10, 22, 8], nz: [0, -26, 0], "head": [-12, 20, 16], "jaw": [26, 0, 0]})), (1, base)], .34)
     limp = mix({n: [0, r(30 * math.cos(i * 1.7 + .6)), 0] for i, n in enumerate(order)}, {"body": [0, 0, 180]}, {"jaw": [26, 0, 0]})
     k.once("dead", [(0, base), (.3, mix(base, {n0: [-20, 20, 30], "head": [-30, 0, 0], "jaw": [40, 0, 0]})), (.55, {"body": [0, 0, 90, 0, 1.5 * u, 0], "jaw": [34, 0, 0]}, None, 1), (.85, limp, None, 1), (1, mix(limp, {"head": [0, 8, 0]}), None, 1)], 1.1)
+    k.long = True
     turn = 312.0 / max(1, len(k.aft))
     k.loop("rest", mix({n: [0, r(turn), 0] for n in k.aft}, {n: [0, r(-160 / len(k.fore)), 0] for n in k.fore}), [{"bone": n0, "ch": "rx", "amp": .8}, {"bone": "head", "ch": "ry", "amp": 1.5}], 6.0)
     k.loop("feed", mix(low, {n0: [30, 0, 0], nz: [10, 0, 0], "head": [4, 0, 0], "jaw": [16, 0, 0]}, s_curve), [{"bone": "head", "ch": "rx", "amp": 6, "k": 3}, {"bone": "jaw", "ch": "rx", "amp": 12, "k": 3}, {"bone": nz, "ch": "ry", "amp": 9}], 2.6)

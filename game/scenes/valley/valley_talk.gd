@@ -249,7 +249,9 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 	if opening and _resident_key(npc) == "marta_quillfeather":
 		out = ValleyOrientation.marta_opens(host, out, _store())
 	if opening:
-		var wet := ValleyWater.heard_line(host)              # lane N: Osric Wade had him out of the pond, and it has gone round
+		# lane N: Osric Wade had him out of the pond, and it has gone round; not in one breath with what somebody saw him do.
+		var wet := "" if (out.get("lines", []) as Array).any(func(l: Dictionary) -> bool: return String(l.get("kind", "")) == "deed") else ValleyWater.heard_line(host, player_slot, _resident_key(npc),
+			String(((_store().get(&"extra") as Dictionary).get(npc, {}) as Dictionary).get("age_band", "adult")) == "child")
 		if wet != "":
 			(out.get_or_add("lines", []) as Array).append({"who": npc, "text": wet, "kind": "place"})
 		_offer.erase(npc)

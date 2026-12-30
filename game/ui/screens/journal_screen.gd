@@ -27,7 +27,7 @@ const FormatLib := preload("res://core/chronicle_format.gd")
 const BookLib := preload("res://ui/chronicle_book.gd")
 const PlayerWords := preload("res://ui/kit/player_words.gd")
 
-const TAB_ORDER: Array[StringName] = [&"active", &"settled", &"rumours", &"chronicle"]
+const TAB_ORDER: Array[StringName] = [&"active", &"settled", &"rumours", &"places", &"chronicle"]
 const HINT_LEVELS: PackedStringArray = ["full", "light", "none"]
 
 var player_slot: int = 0
@@ -60,6 +60,9 @@ var _error_message: String = ""
 var _cached_active: Array[Dictionary] = []
 var _cached_settled: Array[Dictionary] = []
 var _cached_rumours: Array[Dictionary] = []
+var _cached_places: Array[Dictionary] = []
+## (player_slot) -> [{site_id, title, texts: [{riddle, solved, text}]}]: what he has read below ground (SiteReadings.places).
+var places_read: Callable = Callable()
 var _cached_chronicle: Dictionary = {}
 var _chronicle_read := true
 var _book_key := []                  # what the book was put together from: [chronicle, place, slot, day, events]
@@ -77,6 +80,8 @@ var _hint_buttons: Dictionary = {}       # level: String -> Button
 var quest_actions_provider: Callable = Callable()
 ## () -> {title, body, told_hint}: who you are and where to go first, shown while no quest is open ({}: nothing to say).
 var opening_words: Callable = Callable()
+## The goal line as it stands outside ("Find work in town ..."): with no quest under way it is what he has to do, and the page says the same.
+var goal_words: Callable = Callable()
 ## (entry) -> bool: true for a closed entry that was never lived, so it is not listed as settled.
 var unlived: Callable = Callable()
 var _error_panel: PanelContainer
@@ -282,11 +287,16 @@ func refresh() -> void:
 	_cached_active.clear()
 	_cached_settled.clear()
 	_cached_rumours.clear()
+	_cached_places.clear()
 
 	if player_slot < 0:
 		set_error(ScreenWords.w("screen.journal.invalid_player_slot", {"player_slot": player_slot}))
 		_render_current_view()
 		return
+
+	if places_read.is_valid():
+		for p: Dictionary in places_read.call(player_slot):
+			_cached_places.append(p.merged({"_row_kind": "place", "_row_id": "place:" + String(p.site_id)}))
 
 	# 1. Quests from PlayerQuestLog (strictly scoped to player_slot)
 	if _quest_log != null:
@@ -686,11 +696,12 @@ func _render_current_view() -> void:
 		&"active": _cached_active.size(),
 		&"settled": _cached_settled.size(),
 		&"rumours": _cached_rumours.size(),
+		&"places": _cached_places.size(),
 	}
 	for tid: StringName in TAB_ORDER:
 		var tb: Button = _tab_buttons[tid]
 		var base_lbl: String = tr_key("screen.journal.tab_" + String(tid))
-		var cnt: int = int(counts.get(tid, 0))
+		var cnt: int = int(counts.get(tid, 0)) + (1 if tid == &"active" and _aim() != "" else 0)
 		tb.text = "%s (%d)" % [base_lbl, cnt] if tid != &"chronicle" else base_lbl
 		tb.visible = ThemeTown.offers("page:journal.%s" % String(tid))      # B5: a section the theme's town has not
 		Page.toolbar_button(tb, page_theme(), text_scale, tid == _active_tab)
@@ -707,6 +718,9 @@ func _render_current_view() -> void:
 		&"rumours":
 			_left_sec_lbl.text = tr_key("screen.journal.sec_rumours")
 			rows = _cached_rumours
+		&"places":
+			_left_sec_lbl.text = tr_key("screen.journal.sec_places")
+			rows = _cached_places
 		&"chronicle":
 			_left_sec_lbl.text = tr_key("screen.journal.sec_chronicle")
 			_render_chronicle_tab()
@@ -723,7 +737,11 @@ func _render_current_view() -> void:
 			_selected_entry = rows[0]
 			_selected_id = String(_selected_entry.get("_row_id", ""))
 
-	if rows.is_empty():
+	if _active_tab == &"active" and _aim() != "":
+		var aim := Page.line(_aim())
+		aim.name = "AimLine"
+		_left_list.add_child(aim)
+	elif rows.is_empty():
 		var empty_key: String = "screen.journal.empty_" + String(_active_tab)
 		var empty_lbl := Label.new()
 		empty_lbl.name = "EmptyStateLabel"
@@ -744,6 +762,11 @@ func _render_current_view() -> void:
 			_left_list.add_child(btn)
 
 	_render_detail_pane()
+
+
+## What he has to do though he owes nobody anything ("" with a quest under way, or no goal line outside).
+func _aim() -> String:
+	return String(goal_words.call()).strip_edges() if _cached_active.is_empty() and goal_words.is_valid() else ""
 
 
 func _format_row_button_text(r: Dictionary) -> String:
@@ -770,6 +793,8 @@ func _format_row_button_text(r: Dictionary) -> String:
 		if place_s != "" and not title_s.to_lower().contains(place_s.to_lower()):
 			return "%s — %s" % [prefix, place_s]
 		return prefix
+	if rk == "place":
+		return String(r.get("title", ""))
 	# Rumour or Notice
 	var bdg: String = String(r.get("badge", ScreenWords.w("screen.journal.rumour_2")))
 	var date_s: String = PlayerWords.dated(String(r.get("date", "")))
@@ -793,7 +818,7 @@ func _render_detail_pane() -> void:
 	if _selected_entry.is_empty():
 		var rest_lbl := Label.new()
 		rest_lbl.theme_type_variation = "SubtitleLabel"
-		rest_lbl.text = tr_key("screen.journal.empty_selection")
+		rest_lbl.text = tr_key("screen.journal.aim_hint" if _active_tab == &"active" and _aim() != "" else "screen.journal.empty_selection")
 		rest_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		rest_lbl.custom_minimum_size = Vector2(80, 0)
 		_right_box.add_child(Page.empty_state(rest_lbl))
@@ -802,6 +827,8 @@ func _render_detail_pane() -> void:
 	var rk: String = String(_selected_entry.get("_row_kind", ""))
 	if rk == "quest":
 		_render_quest_detail(_selected_entry)
+	elif rk == "place":
+		_render_place_detail(_selected_entry)
 	else:
 		_render_rumour_notice_detail(_selected_entry)
 
@@ -955,6 +982,47 @@ func _render_quest_detail(q: Dictionary) -> void:
 					quest_action_requested.emit(player_slot, q_id, a_id)
 					refresh())
 				act_row.add_child(a_btn)
+
+
+## A place below ground: riddle by riddle what he has read there, those still open first.
+func _render_place_detail(place: Dictionary) -> void:
+	_right_box.add_child(Page.line(String(place.get("title", "")), "HeadingLabel"))
+	var texts: Array = place.get("texts", [])
+	for part: String in ["open", "solved", "lore"]:
+		var of: Array = texts.filter(func(t: Dictionary) -> bool: return (part == "lore") == (String(t.riddle) == "") and (part == "lore" or bool(t.solved) == (part == "solved")))
+		if of.is_empty():
+			continue
+		_right_box.add_child(HSeparator.new())
+		_right_box.add_child(Page.line(tr_key("screen.journal.read_" + part), "SectionLabel"))
+		for t: Dictionary in of:
+			_right_box.add_child(_reading(t))
+	var lord: Dictionary = place.get("lord", {})
+	if not lord.is_empty():
+		_right_box.add_child(HSeparator.new())
+		_right_box.add_child(Page.line(String(lord.name).left(1).to_upper() + String(lord.name).substr(1), "SectionLabel"))
+		for p: Dictionary in lord.parts:
+			_right_box.add_child(_reading({"solved": false, "parts": [p]}))
+
+
+const READING_GAP := 12                  # between one riddle's texts and the next one's
+const SOLVED_ALPHA := 0.68               # a solved riddle steps back and can still be read
+
+
+## One riddle's texts (or one other text), each under the room it was read in.
+func _reading(t: Dictionary) -> Control:
+	var col := VBoxContainer.new()
+	col.name = "Reading"
+	if bool(t.solved):
+		col.modulate.a = SOLVED_ALPHA
+	for p: Dictionary in t.parts:
+		if String(p.at) != "":
+			col.add_child(Page.line(String(p.at), "SubtitleLabel"))
+		col.add_child(Page.line(String(p.text), ""))
+	var gap := MarginContainer.new()
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gap.add_theme_constant_override(&"margin_bottom", READING_GAP)
+	gap.add_child(col)
+	return gap
 
 
 func _render_rumour_notice_detail(item: Dictionary) -> void:

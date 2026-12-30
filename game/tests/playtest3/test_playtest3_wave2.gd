@@ -5,7 +5,7 @@ extends SceneTree
 ##   D3 — ValleyErrandTalk: Marta's unpaid watch slate ("the_slate") mirrors into Inn Journal & HUD, and Watchman Rusk directs player to Garren.
 ##   D4 — Dialogue camera: InnEvening & ResidentTalk do not jump-cut on repeated clicks or sub-0.75 m idle sway.
 ##   B1 — Inn killing: lethal blow or coup de grace emits Kill deed, alerts full taproom (>=4 witnesses), patrons flee / watch engages,
-##        Watchman Rusk is summoned if away, and InnDeedsBridge posts murder bounty + warrant in Belorgard ValleyLaw.
+##        Watchman Rusk is fetched if away, and InnDeedsBridge posts murder bounty + warrant in Belorgard ValleyLaw.
 ##
 ## Run:
 ##   godot --headless --path game --script res://tests/playtest3/test_playtest3_wave2.gd
@@ -248,7 +248,7 @@ func _test_d3_d4_b1_live_inn() -> void:
 	var tobble_id := int(bubble.store.person_by_key(&"tobble"))
 	var victim: RigActor = bubble.npcs.get(tobble_id)
 	var rusk: RigActor = bubble.npcs.get(rusk_id)
-	# Ensure Rusk starts away to verify murder summons him immediately!
+	# Ensure Rusk starts away so that somebody has to run for him.
 	if rusk != null:
 		rusk.go_away()
 	# Place player beside Tobble and strike him down with a sword/axe until killed (testing coup de grace too!).
@@ -287,7 +287,7 @@ func _test_d3_d4_b1_live_inn() -> void:
 			calm_seated += 1
 	var victim_store_dead := (int(bubble.store.persons[tobble_id].flags) & E.P_ALIVE) == 0
 	var player_outlaw := (int(bubble.store.persons[a.actor_id].flags) & E.P_OUTLAW) != 0
-	var rusk_summoned: bool = rusk != null and bool(rusk.call(&"is_present")) and rusk.get(&"mode") == &"fight"
+	var rusk_at_once: bool = rusk != null and bool(rusk.call(&"is_present"))      # somebody runs for him first (InnBubble.FETCH_S)
 
 	_ok("B1", "downed NPC finished by edged follow-up strike (coup de grace) dies and emits Kill deed",
 		r1 == &"downed" and r2 == &"killed" and victim.dead and not kill_rec.is_empty() and victim_store_dead,
@@ -295,9 +295,14 @@ func _test_d3_d4_b1_live_inn() -> void:
 	_ok("B1", "taproom killing alerts the room (>=4 witnesses, patrons flee/engage, 0 calm seated bystanders)",
 		kill_wits.size() >= 4 and reacting >= 4 and calm_seated == 0 and player_outlaw,
 		"witnesses=%d reacting=%d calm_seated=%d outlaw=%s" % [kill_wits.size(), reacting, calm_seated, player_outlaw])
-	_ok("B1", "killing a patron summons Watchman Rusk immediately even when he was away on patrol",
-		rusk_summoned,
-		"rusk_present=%s rusk_mode=%s" % [bool(rusk.call(&"is_present")) if rusk != null else false, String(rusk.get(&"mode")) if rusk != null else ""])
+	for _w in int((float(bubble.FETCH_S) + 3.0) * Engine.physics_ticks_per_second):
+		if rusk == null or (bool(rusk.call(&"is_present")) and rusk.get(&"mode") == &"fight"):
+			break
+		await physics_frame
+	var rusk_summoned: bool = rusk != null and bool(rusk.call(&"is_present")) and rusk.get(&"mode") == &"fight"
+	_ok("B1", "after a killing somebody who saw it runs for Watchman Rusk, away on patrol, and he comes to fight",
+		rusk_summoned and not rusk_at_once,
+		"at_once=%s rusk_present=%s rusk_mode=%s" % [rusk_at_once, bool(rusk.call(&"is_present")) if rusk != null else false, String(rusk.get(&"mode")) if rusk != null else ""])
 
 	# Bridge inn deeds through InnDeedsBridge into Belorgard ValleySession & check ValleyLaw bounty + warrant!
 	var exported := InnDeedsBridge.export_from_inn(bubble, 0, a.actor_id, deeds_before)

@@ -1,0 +1,14 @@
+{
+ "doc": "What the older beasts leave on the ground (game/world/fauna/beast_tracks.gd). `prints`: a sort of foot, its shape in cells, a cell's size, the stride and the width of the trail; `whose`: the species that go on it. A species whose own file has a `track` needs no row. `blood`: the colour of a wounded beast's drops; `dressed`: how a carcass is tinted when it has been dressed.",
+ "blood": [0.115, 0.012, 0.009],
+ "dressed": [0.72, 0.6, 0.56],
+ "prints": {
+  "cloven": {"prints": {"hind": [".##.##.", ".##.##.", "###.###", "###.###", "###.###", "###.###", ".##.##."]}, "cell_m": 0.0095, "stride_m": 0.62, "gauge_m": 0.16},
+  "cow": {"prints": {"hind": ["..##.##..", ".###.###.", "####.####", "####.####", "####.####", "####.####", ".###.###.", "..##.##.."]}, "cell_m": 0.0145, "stride_m": 0.8, "gauge_m": 0.3},
+  "hoof": {"prints": {"hind": ["..#####..", ".#######.", "####.####", "###...###", "###.#.###", "##..#..##", "##.###.##", ".#.###.#."]}, "cell_m": 0.0145, "stride_m": 0.95, "gauge_m": 0.26},
+  "paw": {"prints": {"hind": ["..#...#..", "..#...#..", "#.##.##.#", "#.......#", "...###...", "..#####..", ".#######.", ".##...##."]}, "cell_m": 0.0068, "stride_m": 0.36, "gauge_m": 0.07},
+  "hare": {"prints": {"hind": [".#.", "###", "###", "###", "###", ".#."]}, "cell_m": 0.011, "stride_m": 0.4, "gauge_m": 0.09},
+  "claw": {"prints": {"hind": ["...#...", "#..#..#", "##.#.##", ".#####.", "..###..", "...#...", "...#..."]}, "cell_m": 0.0095, "stride_m": 0.2, "gauge_m": 0.07}
+ },
+ "whose": {"deer": "cloven", "stag": "cloven", "goat": "cloven", "wild_antelope": "cloven", "boar": "cloven", "cow": "cow", "horse": "hoof", "fox": "paw", "wolf": "paw", "rabbit": "hare", "hen": "claw", "wild_heron": "claw"}
+}

@@ -1122,7 +1122,11 @@ func _wire_ui() -> void:
 		_journal_wired = weakref(js)
 		(js as Object).set(&"quest_actions_provider", Callable(self, &"journal_actions"))
 		(js as Object).set(&"opening_words", Callable(self, &"way_words"))
+		(js as Object).set(&"goal_words", func() -> String:
+			var hud: Variant = host.get(&"hud") if is_instance_valid(host) else null
+			return String((hud as Object).call(&"goal_text")) if hud is Object and is_instance_valid(hud) and (hud as Object).has_method(&"goal_text") else "")
 		(js as Object).set(&"unlived", Callable(self, &"journal_unlived"))
+		(js as Object).set(&"places_read", func(slot: int) -> Array[Dictionary]: return SiteReadings.places(host.get(&"session"), slot))
 		(js as Object).connect(&"quest_action_requested", _on_journal_action)
 
 

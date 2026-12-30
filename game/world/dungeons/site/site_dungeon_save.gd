@@ -19,9 +19,9 @@ const SLOT_SETS := ["keys_taken", "secrets_found", "rewards_taken", "packs_slain
 const SLOT_INT_SETS := ["levels_visited"]
 ## Cloud S (puzzles, clues): sets written only when they hold something, so a save without them stays byte-equal.
 ## cloud DB: delve_falls (falls the place remembers), boss_end (how its boss was settled), trophy (what its slain boss left to be taken by hand: SiteTrophy), posts (prices paid, rests taken, what a den asked: SitePostsSave); delve_marks (supplies found,
-## falls of this player, DelveRecord), boss_phase (the phase a fight now on has come to: ["1"], DbBossLive._resume), boss_known (where its boss's weakness was learnt)
-const SHARED_OPT_SETS := ["puzzles_solved", "puzzles_skipped", "delve_falls", "boss_end", "trophy", "boss_phase", "posts", "puzzle_marks"]
-const SLOT_OPT_SETS := ["clues_read", "delve_marks", "boss_known"]
+## falls of this player, DelveRecord), boss_phase (the phase a fight now on has come to: ["1"], DbBossLive._resume), boss_known (where its boss's weakness was learnt), boss_strokes (what he has learnt of its strokes, BossLessons)
+const SHARED_OPT_SETS := ["puzzles_solved", "puzzles_skipped", "delve_falls", "boss_end", "trophy", "boss_phase", "boss_hall", "posts", "puzzle_marks"]
+const SLOT_OPT_SETS := ["clues_read", "delve_marks", "boss_known", "boss_strokes"]
 const STAGES := ["", "open", "done"]
 
 var shared: Dictionary = {}          # site_id -> {SHARED_SETS: Array[String], SHARED_FLAGS: int 0/1}
@@ -553,6 +553,32 @@ func learn_boss(player_slot: int, site_id: String, source: String) -> Dictionary
 	return _r(true, _add(st["boss_known"], source))
 
 
+## What `player_slot` learnt of one stroke of `site_id`'s boss: `arg` "<lord>/<stroke>|told", "|answer", "|right" (kept as right1, right2), "|felled" (both gone).
+func learn_stroke(player_slot: int, site_id: String, arg: String) -> Dictionary:
+	var k := arg.get_slice("|", 0)
+	var what := arg.get_slice("|", 1)
+	if not is_valid_slot(player_slot) or site_id == "" or k == "" or not what in ["told", "answer", "right", "felled"]:
+		return _r(false, false)
+	if what == "felled":
+		for sid: String in slots.get(player_slot, {}):
+			var row: Dictionary = slots[player_slot][sid]
+			if row.has("boss_strokes"):
+				(row["boss_strokes"] as Array).erase(k + "|right1")
+				(row["boss_strokes"] as Array).erase(k + "|right2")
+				if (row["boss_strokes"] as Array).is_empty():
+					row.erase("boss_strokes")
+		return _r(true, false)
+	var st := _slot_site(player_slot, site_id)
+	if not st.has("boss_strokes"):
+		st["boss_strokes"] = []
+	var has: Array = st["boss_strokes"]
+	return _r(true, _add(has, "%s|%s" % [k, what] if what != "right" else k + ("|right2" if has.has(k + "|right1") else "|right1")))
+
+
+func boss_strokes(player_slot: int, site_id: String) -> Array:
+	return (slot_state(player_slot, site_id).get("boss_strokes", []) as Array)
+
+
 ## Where `player_slot` learnt the weakness of `site_id`'s boss ([] = not at all).
 func boss_known(player_slot: int, site_id: String) -> Array:
 	return (slot_state(player_slot, site_id).get("boss_known", []) as Array)
@@ -601,6 +627,25 @@ func set_boss_phase(site_id: String, n: int) -> Dictionary:
 	else:
 		_site(site_id)["boss_phase"] = [str(n)]
 	return _r(true, was != n)
+
+
+## How the hall of `site_id`'s boss stands (LordEvent): "<piece>=<state>", "seen=1", "stone=<x>_<z>_<yaw>" and, in the fight, "hp=<share>",
+## joined by ";". What is not of that form is left out. "" forgets it.
+func set_boss_hall(site_id: String, arg: String) -> Dictionary:
+	if site_id == "" or arg.length() > 600:
+		return _r(false, false)
+	var tags: Array = []
+	for t: String in arg.split(";", false):
+		if t.count("=") == 1 and t.length() <= 48 and tags.size() < 24:
+			tags.append(t)
+	tags.sort()
+	var was: Array = site_state(site_id).get("boss_hall", [])
+	if tags.is_empty():
+		if not was.is_empty():
+			_site(site_id).erase("boss_hall")
+	else:
+		_site(site_id)["boss_hall"] = tags
+	return _r(true, was != tags)
 
 
 func boss_phase(site_id: String) -> int:

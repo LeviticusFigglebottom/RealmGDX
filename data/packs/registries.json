@@ -2058,6 +2058,17 @@
    "collections": []
   },
   {
+   "id": "monsters.remains",
+   "match": "monsters/remains.json",
+   "collections": [
+    {
+     "path": "kinds",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
    "id": "monsters.species",
    "match": "monsters/species.json",
    "collections": [
@@ -3537,6 +3548,31 @@
   {
    "id": "dungeons.db.posts",
    "match": "dungeons/db/posts.json",
+   "collections": []
+  },
+  {
+   "id": "dungeons.db.senses",
+   "match": "dungeons/db/senses.json",
+   "collections": []
+  },
+  {
+   "id": "themes.monsters.light",
+   "match": "themes/*/monsters/light.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.watch",
+   "match": "themes/*/dungeons/watch.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.lord_things",
+   "match": "themes/*/dungeons/lord_things.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.senses_text",
+   "match": "themes/*/dungeons/senses_text.json",
    "collections": []
   },
   {

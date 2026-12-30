@@ -105,6 +105,10 @@ func _run() -> void:
 	u.check(target != "", "work is posted on the board", notices.size())
 	u.check(_press(lv, "accept:" + target), "the board's notice can be taken")
 	await _settle(2)
+	for _i in 180:                  # a story of the town is told to the journal once a second (ValleyStories.POLL_S)
+		if String(s.quest_log.get_entry(0, target).get("status", "")) == "active":
+			break
+		await _settle(1)
 	u.check(String(s.quest_log.get_entry(0, target).get("status", "")) == "active", "the quest is in the player's journal", target)
 	orch.close_interaction_card()
 	await _settle(1)

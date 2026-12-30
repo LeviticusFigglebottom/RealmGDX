@@ -235,7 +235,8 @@ func _apply_spec() -> void:
 	_keep_joined = false
 	_low_subtitle.visible = false                # set_title below shows the window's own line again
 	var th: Variant = _spec.get("theme_override", null)
-	window.configure({realm_material = realm_material, max_size = _max_size(), text_scale = text_scale, theme_override = th as Theme})
+	window.configure({realm_material = realm_material, max_size = _max_size(), text_scale = text_scale, theme_override = th as Theme,
+		show_close = bool(_spec.get("show_close", true))})      # (false: one of its choices says the same)
 	window.set_title(PlainWords.line(String(_spec.get("title", ""))), String(_spec.get("subtitle", "")))
 	body_label.text = PlainWords.line(String(_spec.get("body", "")))
 	body_label.visible = body_label.text.strip_edges() != ""
