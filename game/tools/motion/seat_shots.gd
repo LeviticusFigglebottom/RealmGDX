@@ -20,6 +20,8 @@ func _initialize() -> void:
 			_seats = s.substr(6).split(",")
 		elif s.begins_with("hours="):
 			_hours = s.substr(6).split(",")
+		elif s == "without=flat":
+			FigureModel.without = [&"flat"]
 	_run.call_deferred()
 
 
@@ -96,6 +98,38 @@ func _run() -> void:
 	quit()
 
 
+## What the figures here cost: how many are drawn near, their corners, and the frame's time on the card and off it (`without=flat`: the same
+## without that shape of hand).
+func _cost(sid: String) -> void:
+	var near := 0
+	var corners := 0
+	var hands := 0
+	var todo: Array[Node] = [root]
+	while not todo.is_empty():
+		var n: Node = todo.pop_back()
+		todo.append_array(n.get_children())
+		if n is VoxelRig and (n as VoxelRig)._full and (n as VoxelRig).is_visible_in_tree():
+			near += 1
+			for sk in (n as VoxelRig).skins:
+				if sk.mesh != null and sk.mesh.get_surface_count() > 0:
+					corners += (sk.mesh as ArrayMesh).surface_get_array_len(0)
+	for side: bool in [true, false]:
+		hands += HandMesh.build(&"flat", side, 1.0, &"skin").verts.size()
+	var vp := root.get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(vp, true)
+	await _wait(30)
+	var gpu: Array[float] = []
+	var cpu: Array[float] = []
+	for i in 240:
+		await process_frame
+		gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(vp))
+		cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(vp))
+	gpu.sort()
+	cpu.sort()
+	RenderingServer.viewport_set_measure_render_time(vp, false)
+	print("SEAT COST %s, without %s: %d near figures, %d corners; two flat hands are %d; frame gpu %.2f ms, cpu %.2f ms (medians of 240)" % [sid, FigureModel.without, near, corners, hands, gpu[120], cpu[120]])
+
+
 func _hour(tag: String) -> void:
 	var a := _lv.player_actor
 	var pc := _lv.player_ctrl
@@ -144,6 +178,7 @@ func _hour(tag: String) -> void:
 			continue
 		await _wait(90)
 		await _shot(tag + sid + "_3_third")
+		await _cost(sid)
 		pc.set_view(&"fp")
 		pc.cam_yaw = a.rotation.y + PI
 		pc.cam_pitch = -0.1
@@ -152,6 +187,12 @@ func _hour(tag: String) -> void:
 		pc.cam_pitch = -0.75
 		await _wait(30)
 		await _shot(tag + sid + "_5_own_down")
+		pc.cam_pitch = -1.15
+		await _wait(30)
+		await _shot(tag + sid + "_5b_own_lap")
+		var knee := (a.rig.bones[&"lower_leg_r"] as Node3D).global_position - feet
+		print("SEAT %s: his knee %.2f m before the seat's middle and %.2f high, the table's edge %.2f before it and %.2f high, his eye %.2f and %.2f" % [sid, knee.rotated(Vector3.UP, -yaw).z, knee.y,
+			a.bench._edge.y / 16.0, a.bench._edge.x / 16.0 + a.bench.at.y - y, (pc.cam.global_position - feet).rotated(Vector3.UP, -yaw).z, pc.cam.global_position.y - y])
 		print("SEAT %s: sits at %s, yaw %.3f, his eyes at %s; '%s'" % [sid, a.global_position.snappedf(0.001), a.rotation.y, pc.cam.global_position.snappedf(0.001) if pc.cam != null else Vector3.INF, _lv.interact_prompt()])
 		pc.set_view(&"tp")
 		pc.cam_pitch = -0.2

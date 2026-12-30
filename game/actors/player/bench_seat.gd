@@ -63,6 +63,8 @@ var _x := 0.0                     # where in OVER_* he is
 var _put := Vector3.INF
 var _own := Vector2.ZERO          # how far before his middle his right and his left ankle were as he stood there
 var _hit: Dictionary = {}
+const HIPS_SAT := Vector3(0.0, 8.5, -2.0)
+const HANDS_UP_S := 0.55
 const HANDS_S := 0.9              # s from his side to where they rest
 var _edge := Vector2(INF, INF)   # the table before him (SeatedArms)
 var _edge_known := false
@@ -370,15 +372,21 @@ func lay(pose: Dictionary, rig: VoxelRig) -> void:
 		_legs_over(pose, rig)
 	pose[&"head"] = (pose.get(&"head", Vector3.ZERO) as Vector3) - Vector3(lean * 0.6, 0.0, 0.0)
 	if phase == UP or k > 0.15:            # (who is only helped off a bench had his hands elsewhere)
-		_rests = move_toward(_rests, 0.0 if phase == UP else 1.0, _dt / HANDS_S)
+		_rests = move_toward(_rests, 0.0 if phase == UP else 1.0, _dt / (HANDS_UP_S if phase == UP else HANDS_S))
 	SeatedArms.lay(pose, _edge, _rests, _sat_s,
-		["r", "l"].filter(func(s: String) -> bool: return _loose(rig, s)), ["r", "l"].filter(func(s: String) -> bool: return _girt(rig, s)))
+		["r", "l"].filter(func(s: String) -> bool: return _loose(rig, s)), ["r", "l"].filter(func(s: String) -> bool: return _girt(rig, s)), _risen(rig) if phase == UP else Vector3.INF)
 
 
 ## Nothing in that hand: what is put away hangs at him, though it is still what he holds.
 static func _loose(rig: VoxelRig, side: String) -> bool:
 	var it := rig.held(StringName("weapon_" + side))
 	return it == null or it.has_meta(&"in_hand") or it.get_parent() != null and it.get_parent().name in [&"shield_back", &"buckler_belt"]
+
+
+## How far his hips are from where they were as he sat, in body voxels and his own axes.
+func _risen(rig: VoxelRig) -> Vector3:
+	var hips := (rig.bones[&"hips"] as Node3D).global_position - at
+	return Basis(Vector3.UP, yaw).inverse() * hips / (RigActor.S * maxf(rig.scale.y, 0.01)) - HIPS_SAT
 
 
 static func _girt(rig: VoxelRig, side: String) -> bool:

@@ -10,6 +10,7 @@ extends SceneTree
 ##       hat has a colour stated, and nobody else's clothes (the items lane's worn_kit) are put over them
 ##   PF8 the smugglers' queen: her chain hangs from her left fist and flies out at the blow, her rope goes through both and is
 ##       caught, her blade is away while she holds it, and nothing of it is seen in any other clip or on anybody else
+##   PF9 far off he is posed ten times a second, but stands in every frame where his act has carried him (chain, pulled_up, lets_go)
 ##   PF6 dragons are met young, grown and ancient; none is taller than its roof; a leader is no hatchling
 ## godot --headless --path game --script res://ai/tests/test_person_foe.gd
 
@@ -107,6 +108,21 @@ func _run() -> void:
 	FallRoom.on = true
 	wall.free()
 	_ok("PF8 felled before a wall he lies before it, not in it", float(into[true]) < 5.5 and float(into[false]) > 5.5, "his head at z %s, the wall's face at 5.5 (false: planted)" % [into])
+	# PF9
+	var her := PersonFoe.make(world, PersonFoe.rows().keys()[0], (PersonFoe.rows().values()[0] as Dictionary).keys()[0], 3, 11)
+	her._got[0] = PersonFoe._describe(her.row, int(her._got[1]))
+	her._raise()
+	var astray := 0.0
+	var carried := 0.0
+	for act: String in ["chain", "pulled_up", "lets_go"]:
+		for i in 40:                         # a call every sixtieth of a second, posed at every sixth or so
+			var xf := Transform3D(Basis.IDENTITY, Vector3(5, 0, 5))
+			her.show(xf, act, i / 39.0, 0.55, 1.0 / 60.0, 0.0, 1, Vector3.ZERO, PersonFoe.FINE_M + 8.0)
+			var want := PersonActs.placed(xf, StringName(act), i / 39.0)
+			astray = maxf(astray, her.rig.transform.origin.distance_to(want.origin) + her.rig.transform.basis.orthonormalized().z.distance_to(want.basis.z))
+			carried = maxf(carried, xf.origin.distance_to(want.origin))
+	her.free_all()
+	_ok("PF9 far off too he is where his act has carried him, between two poses as well", astray < 0.01 and carried > 0.9, "%.3f m off, carried up to %.2f m" % [astray, carried])
 	# PF7
 	var strange: Array = []
 	for sp: String in PersonFoe.rows():

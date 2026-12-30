@@ -140,9 +140,8 @@ static func mesh(model_name: String) -> ArrayMesh:
 		surfs.append(int(VoxelGear.SURFACES.get(String(mat.get("surface", "MATTE")), 0)))
 	var sz: Array = m.get("size", [1, 1, 1])
 	var o: Array = m.get("origin", [0, 0, 0])
-	var full: ArrayMesh = VoxelGear._volume_mesh(cells_of(model_name), Vector3i(int(sz[0]), int(sz[1]), int(sz[2])),
-			colors, glows, surfs, voxel_m(m), Vector3(float(o[0]), float(o[1]), float(o[2])))
-	var out: ArrayMesh = RigBake.merge([{mesh = full}]) if is_instance_valid(full) else null
+	var out: ArrayMesh = RigBake.merge_arrays(VoxelGear._volume_surfaces(cells_of(model_name), Vector3i(int(sz[0]), int(sz[1]), int(sz[2])),
+			colors, glows, surfs, voxel_m(m), Vector3(float(o[0]), float(o[1]), float(o[2]))))
 	_lock.lock()
 	if _meshes.has(model_name):
 		out = _meshes[model_name]              # another thread was quicker: one mesh for everybody
