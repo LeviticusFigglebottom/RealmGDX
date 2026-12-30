@@ -6,6 +6,8 @@ extends "res://tests/playtest3/test_town_dead.gd"
 ##   TW4  PLANTED: the arrest is asked from the ground
 ##   TW5  a sergeant struck down with nobody else about reports it himself when he gets up
 ##   TW6  who argues in the street is struck as anybody is, and the quarrel lets go of them; PLANTED: nothing at all
+##   TW7  a life is not bought off: the guard's card shows the fine shut, the road patrol's settling leaves the charge standing, going
+##        quietly is the court, the coin, half of it to whoever stood nearest to the dead, and the cell. PLANTED: he pays and walks on
 ## Run: "$GODOT" --headless --path game --script res://tests/playtest3/test_taken_by_the_watch.gd
 
 
@@ -30,6 +32,8 @@ func _run() -> void:
 	await _his_own_word()
 	await _fresh()
 	await _quarrel()
+	await _fresh()
+	await _not_bought()
 	LJ.finish(self, j)
 	print("TAKEN BY THE WATCH: %d failed" % fails)
 	quit(1 if fails > 0 else 0)
@@ -221,3 +225,70 @@ func _quarrel() -> void:
 		else:
 			ok("TW6", not r.is_empty() and not (res.external_hold[a.eid] as Dictionary).has("matters"), "one who argues in the street is struck at and answers, the quarrel has let go of them", [a.key, r.get("f", {}).get("state", ""), tf.last_said])
 	tf.planted_quarrel_shields = false
+
+
+func _row(id: String) -> Dictionary:
+	for c: Dictionary in (v.hud_orchestrator.interaction_card.get(&"_spec") as Dictionary).get("choices", []):
+		if String(c.get("id", "")) == id:
+			return c
+	return {}
+
+
+func _not_bought() -> void:
+	var a := _agent(["dain_copper", "tobble", "orin_forge", "vela_loom", "wendel_marsh"])
+	if a == null:
+		ok("TW7", false, "a townsman is out of doors")
+		return
+	var law := ValleyLaw.of(v.session)
+	await _fell(a)
+	await _physics(60)
+	await _answered()
+	for _i in 5:
+		for x: Dictionary in tf.rows.values():
+			if x["a"] != a and bool(x["f"]["aggro"]) and String(x["f"]["state"]) != "floored":
+				x["f"]["pos"] = a.pos + Vector3(6.0, 0.0, 0.0)
+		await _cuts(a, 1)
+	var dp := v._deeds_presenter()
+	for _i in 2400:                              # till one of the watch has the warrant
+		v.player_actor.vitals.hp = v.player_actor.vitals.max_hp
+		if not (v.session.deeds.arrest_goal(0) as Dictionary).is_empty():
+			break
+		await _physics(1)
+	for r: Dictionary in tf.rows.values():       # the fight is over: he stands with his hands down
+		r["f"]["aggro"] = false
+	dp.close_card()
+	law.pay(0, 1000)
+	var kinds: Array = law.charges_here(0).map(func(c: Dictionary) -> String: return String(c.kind))
+	if not ("Kill" in kinds) or (v.session.deeds.arrest_goal(0) as Dictionary).is_empty():
+		ok("TW7", false, "he is dead, it is on the sheet, and a guard comes for him", [kinds, _lives(a.key)])
+		return
+	ValleyLaw.planted_life_for_coin = true
+	dp.open_arrest()
+	ok("TW7", bool(_row("arrest:pay").get("enabled", false)), "PLANTED: the guard takes coin for a life", _row("arrest:pay"))
+	dp.close_card()
+	ValleyLaw.planted_life_for_coin = false
+	dp.open_arrest()
+	ok("TW7", not _row("arrest:pay").is_empty() and not bool(_row("arrest:pay").get("enabled", true)) and bool(_row("arrest:jail").get("enabled", false)), "the guard's card shows the fine shut", [_row("arrest:pay").get("hint", ""), _row("arrest:jail").get("hint", "")])
+	dp.close_card()
+	# Outlawed for it (he denied it, and was not believed), he would never get free of it by coin: the longest term answers it.
+	var tr: Object = law.cc(0).trials
+	var kept := [(tr.crimes_by_slot.get(0, []) as Array).duplicate(true), int(tr.bounty_by_slot.get(0, 0)), (tr.exiled_factions_by_slot.get(0, []) as Array).duplicate()]
+	tr.exiled_factions_by_slot[0] = [ValleyLaw.JURISDICTION]
+	tr.bounty_by_slot[0] = int(kept[1]) + 150
+	law._answered_in_the_cell(0, law.charges_here(0))
+	ok("TW7", law.charges_here(0).is_empty() and law.bounty(0) == 0 and not bool(tr.wanted_by_slot.get(0, true)), "outlawed for a life and the term laid on him: nothing stands against him afterwards", [law.charges_here(0).size(), law.bounty(0)])
+	tr.crimes_by_slot[0] = kept[0]
+	tr.bounty_by_slot[0] = kept[1]
+	tr.exiled_factions_by_slot[0] = kept[2]
+	tr.wanted_by_slot[0] = true
+	law.settle(0)
+	ok("TW7", law.charges_here(0).any(func(c: Dictionary) -> bool: return String(c.kind) == "Kill") and law.bounty(0) > 0, "the road patrol's settling leaves the life on the sheet", law.bounty(0))
+	var s: Object = v.session.deeds.store
+	var near := TownLives.close_to(s, tf._pid(a))
+	var had := int(s.persons[near[0]].wealth) if not near.is_empty() else 0
+	var purse := law.purse(0)
+	dp.arrest_act("jail")
+	var paid := purse - law.purse(0)
+	ok("TW7", law.serving(0) and int(law.sentence(0).get("hours", 0)) >= ValleyLaw.SENTENCE_MAX_H / 2 and paid > 0, "he goes quietly: the court, his coin, and the cell", [law.sentence(0).get("hours", 0), paid, law.sentence(0).get("reason", "")])
+	ok("TW7", not near.is_empty() and int(s.persons[near[0]].wealth) - had == paid / 2 * E.FX_ONE, "half of it goes to whoever stood nearest to the dead", [near.map(func(id: int) -> String: return s.first_name(id)), paid])
+	ok("TW7", law.charges_here(0).is_empty(), "and the matter is answered", law.charges_here(0).size())

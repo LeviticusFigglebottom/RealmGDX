@@ -162,6 +162,7 @@ func tick(dt: float) -> void:
 			_tf._enc().remove_battle_fighter(String(f["id"]))
 			bodies.erase(key)
 	for key: String in there:
+		_in_the_book(key)
 		if bodies.has(key):
 			continue
 		var d: Dictionary = there[key]
@@ -169,6 +170,21 @@ func tick(dt: float) -> void:
 		if at.distance_to(lv.player_actor.global_position) <= DRAW_M:
 			_lay(key, d, at)
 			return                       # one in a look
+
+
+## One who died unentered, in a save of 30 December or before: a person of the town now, and dead, so that the morning takes them up.
+func _in_the_book(key: String) -> void:
+	var s := _tf._store()
+	var a := _tf._res().agent(key)
+	if a == null or int(s.call(&"person_by_key", StringName(key))) != 0 or TownFighters.planted_unentered:
+		return
+	var id := ValleyTalk.of(_tf.valley()).enter(a)
+	if id == 0:
+		return
+	var p: Dictionary = (s.get(&"persons") as Dictionary)[id]
+	p.flags = int(p.flags) & ~E.P_ALIVE
+	p.death_tick = int((fallen()[key] as Dictionary)["day"]) * TownLives.DAY
+	s.call(&"_touch", "persons", id)
 
 
 ## A body out of a save: the same person, lying as they lay.

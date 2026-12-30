@@ -664,12 +664,14 @@ static func _arrest_row(id: String, label: String, r: Dictionary) -> Dictionary:
 	var purse := int(r.get("purse", 0))
 	match id:
 		"arrest:pay":
+			if bool(r.get("life", false)):
+				return {"id": id, "text": label, "enabled": false, "hint": ScreenWords.w("valley.deeds_presenter.a_life_is_not_paid_for")}
 			if bool(r.get("affordable", true)):
 				return {"id": id, "text": label, "enabled": true, "hint": ScreenWords.w("valley.deeds_presenter.the_watch_takes_from_your_purse", {"money": VoiceWords.money(fine)})}
 			return {"id": id, "text": label, "enabled": false,
 				"hint": ScreenWords.w("valley.deeds_presenter.your_purse_holds_short_of_the", {"money": VoiceWords.money(purse), "fine": int(fine - purse)})}
 		"arrest:jail":
-			return {"id": id, "text": label, "enabled": true, "hint": ScreenWords.w("valley.deeds_presenter.a_night_in_the_cells_and_the")}
+			return {"id": id, "text": label, "enabled": true, "hint": ScreenWords.w("valley.deeds_presenter.before_the_court" if bool(r.get("life", false)) else "valley.deeds_presenter.a_night_in_the_cells_and_the")}
 		_:
 			return {"id": id, "text": label, "enabled": true, "harm": true, "hint": ScreenWords.w("valley.deeds_presenter.steel_against_the_watch_the")}
 

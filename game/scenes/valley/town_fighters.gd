@@ -49,7 +49,7 @@ const AWAY_M := 15.0
 const RUN_MPS := 3.9
 const LOOK_BACK_S := 9.0
 const GET_UP_S := 0.18                # one after another they leave a hall with a dead man in it
-const KNEEL_M := 0.85
+const KNEEL_M := 0.62                 # off the middle of the body, at its side
 const KNEEL_OFF_HIM_M := 1.0
 const KNEELS_S := 60.0
 const WAS_THERE_S := 90.0             # who sat in the hall when it began may still be the one who comes back in, on his way home or not
@@ -97,6 +97,7 @@ var planted_sit_on := false           # tests only: they sit on by the dead
 const WAIT_FRAMES := 5                # a fist needs 0.12 s to land: after these the body is described at once
 var last_build_ms := 0.0              # tests and measuring: what the last change of bodies cost its frame
 var last_parts: Array = []            # measuring: [described beforehand, looking them over ms, the fighter ms, the face taken over ms]
+static var planted_unentered := false   # tests only (test_town_dead TD10): who was never talked with is in no book, as until 30 December
 static var planted_all_meant := false # tests only (test_struck_people): every blow counts as meant
 
 
@@ -159,6 +160,7 @@ func tick(dt: float) -> void:
 		_go_on(rows[e], res, hero)
 	for e: int in runs.keys():
 		_run_on(runs[e], res, hero, dt)
+	_round_the_kneeler()
 
 
 ## A bow is drawn and a staff casts: their shots are no blow of this kind.
@@ -350,6 +352,8 @@ func _new_body(a: ValleyResidents.Agent, made: Dictionary) -> Dictionary:
 		return {}
 	var enc := _enc()
 	var res := _res()
+	if _pid(a) == 0 and not planted_unentered:       # never talked with: they are one of the town from the first blow, or nobody would bury them
+		ValleyTalk.of(valley()).enter(a)
 	var guard := _is_guard(a)
 	var most := GUARD_HP if guard else float(HP.get(a.age, 46.0))
 	var us := Time.get_ticks_usec()
@@ -631,9 +635,11 @@ func _alarm(rec: Dictionary, victim: ValleyResidents.Agent, killing := false) ->
 					and (mourner == null or x.pos.distance_squared_to(victim.pos) < mourner.pos.distance_squared_to(victim.pos)):
 				mourner = x
 	var comes_back := mourner != null and (runs.has(mourner.eid) or not _in_hall(mourner.pos))      # out of doors by now, running or not
+	var lies: Dictionary = dead.bodies.get(victim.key, {})
+	var mid := TownDead.middle(lies) if not lies.is_empty() else victim.pos          # they lie a pace away from where their feet stood
 	if comes_back:
-		var back := _run(mourner, _beside(victim.pos, mourner.pos, hero), "kneel")
-		back["body"] = victim.pos
+		var back := _run(mourner, _beside(mid, victim.pos, mourner.pos, hero), "kneel")
+		back["body"] = mid
 	var hall := _in_hall(victim.pos) and not planted_sit_on
 	for x: ValleyResidents.Agent in near:
 		if comes_back and x == mourner:
@@ -663,8 +669,8 @@ func _alarm(rec: Dictionary, victim: ValleyResidents.Agent, killing := false) ->
 				_say(x, "helps", 2)
 				continue
 		if x == mourner:
-			var by := _run(x, _beside(victim.pos, x.pos, hero), "kneel")
-			by["body"] = victim.pos
+			var by := _run(x, _beside(mid, victim.pos, x.pos, hero), "kneel")
+			by["body"] = mid
 		elif not sent and _run_for_the_watch(x, int(rec.get("event", 0)), id):
 			sent = true
 		elif d <= SEEN_NEAR_M:
@@ -682,15 +688,46 @@ func _in_hall(at: Vector3) -> bool:
 	return land is Object and is_instance_valid(land) and (land as Object).has_method(&"in_tavern") and bool((land as Object).call(&"in_tavern", at))
 
 
-static func _beside(body: Vector3, from: Vector3, hero := Vector3.INF) -> Vector2:
-	var off := Vector2(from.x - body.x, from.z - body.z)
-	off = off.normalized() if off.length() > 0.05 else Vector2.RIGHT
-	var at := Vector2(body.x, body.z)
-	for turn: float in [0.0, 0.7, -0.7, 1.4, -1.4, 2.1, -2.1, PI]:       # not into him who stands over the dead
-		var to := at + off.rotated(turn) * KNEEL_M
-		if hero == Vector3.INF or to.distance_to(Vector2(hero.x, hero.z)) >= KNEEL_OFF_HIM_M:
-			return to
-	return at + off * KNEEL_M
+## A place at the side of one who lies there (`mid` the middle, `feet` where they stood): the mourner's own side if it is free, not in
+## a table and not in him who stands over the dead.
+func _beside(mid: Vector3, feet: Vector3, from: Vector3, hero := Vector3.INF) -> Vector2:
+	var at := Vector2(mid.x, mid.z)
+	var off := Vector2(from.x - mid.x, from.z - mid.z)
+	var along := Vector2(feet.x - mid.x, feet.z - mid.z)
+	var side := along.normalized().orthogonal() if along.length() > 0.3 else (off.normalized() if off.length() > 0.05 else Vector2.RIGHT)
+	if side.dot(off) < 0.0:
+		side = -side
+	var nav := _res().nav
+	var his := Vector2(hero.x, hero.z)
+	var far := at + side * KNEEL_M            # between tables, with him in the only gap: as far from him as may be, never inside him
+	for m: float in [KNEEL_M, KNEEL_M + 0.25]:
+		for turn: float in [0.0, 0.5, -0.5, PI, PI + 0.5, PI - 0.5, 1.0, -1.0, PI + 1.0, PI - 1.0, PI * 0.5, -PI * 0.5]:
+			var to := at + side.rotated(turn) * m
+			var free := nav == null or nav.box_index_at(to, 0.2) < 0
+			if free and (hero == Vector3.INF or to.distance_to(his) >= KNEEL_OFF_HIM_M):
+				return to
+			if hero != Vector3.INF and to.distance_to(his) > far.distance_to(his) and (free or far.distance_to(his) < 0.7):
+				far = to
+	return far
+
+
+## Who fights in the hall goes round one who kneels there, not through them.
+func _round_the_kneeler() -> void:
+	for x: Dictionary in runs.values():
+		var a: ValleyResidents.Agent = x["a"]
+		if String(x["what"]) != "kneel" or a.pose_kind != &"kneel" or planted_through_the_kneeler:
+			continue
+		for r: Dictionary in rows.values():
+			var f: Dictionary = r["f"]
+			var off := (f["pos"] as Vector3) - a.pos
+			off.y = 0.0
+			if String(f["state"]) != "floored" and off.length() < ROUND_M:
+				var out := off.normalized() if off.length() > 0.02 else Vector3(cos(a.yaw), 0.0, -sin(a.yaw))
+				f["pos"] = (f["pos"] as Vector3) + out * (ROUND_M - off.length())
+
+
+const ROUND_M := 0.6
+var planted_through_the_kneeler := false       # tests only: as until 30 December
 
 
 static var planted_kneels_walking := false      # op_lint: static ok, tests only (test_killing_in_the_hall KH6): as it was until 30 December

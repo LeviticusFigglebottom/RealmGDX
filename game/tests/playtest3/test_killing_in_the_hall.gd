@@ -132,6 +132,10 @@ func _one(where: String) -> void:
 				break
 		print("INFO they are: %s" % [res.agents.filter(func(x: ValleyResidents.Agent) -> bool: return tf._sat_there.has(x.eid)).map(func(x: ValleyResidents.Agent) -> String: return "%s phase %s, %.0f m, %.0f s ago" % [x.key, x.phase, x.pos.distance_to(a.pos), tf._t - float(tf._sat_there[x.eid])])])
 		print("INFO still running from him: %s" % [tf.runs.values().map(func(x: Dictionary) -> String: return "%s %s" % [(x["a"] as ValleyResidents.Agent).key, x["what"]])])
+	if where == "planted: they forget":      # who has walked back in by now is there, forgotten or not: they are at home for this one
+		for x: ValleyResidents.Agent in _here():
+			if x != a and not tf._is_guard(x) and x.key != "marta_quillfeather" and not tf.rows.has(x.eid):
+				tf.dead._home(x)
 	await _cuts(a, 5)
 	ok("KH1", down and not _lives(a.key) and _kills().size() == 1, "%s %s is dead by his blade" % [a.key, where], [down, _kills().size()])
 	if _lives(a.key):
@@ -185,6 +189,8 @@ func _one(where: String) -> void:
 	var marta := res.agent("marta_quillfeather")
 	var bar_at := res.places.anchor("inn_bar", "bar")
 	var from_bar := Vector2(marta.pos.x, marta.pos.z).distance_to(bar_at)
+	if from_bar >= 1.0:
+		print("INFO Marta is not by her bar: phase %s, held %s, run %s, row %s, bar %s, she %s" % [marta.phase, res.external_hold.get(marta.eid, "no"), tf.runs.get(marta.eid, {}).get("what", "none"), tf.rows.has(marta.eid), bar_at, marta.pos])
 	ok("KH3", sit.is_empty() and _inside(marta.pos) and from_bar < 1.0, "nobody sits on by the dead, and Marta is by her bar", [sit, snappedf(from_bar, 0.1)])
 	var cups: Array = []
 	for x: ValleyResidents.Agent in _here():
@@ -254,6 +260,24 @@ func _drawn_kneeling() -> void:
 		var eyes := x.rig.eye_global().y - x.pos.y
 		var off := Vector2(x.pos.x - v.player_actor.global_position.x, x.pos.z - v.player_actor.global_position.z).length()
 		ok("KH6", eyes < 1.2 and off > 0.6, "who kneels is seen on their knees, and not inside him", [x.key, snappedf(eyes, 0.01), snappedf(off, 0.01)])
+		var there: Array = tf.dead.bodies.values()
+		if there.is_empty():
+			ok("KH6", false, "the body lies there")
+			return
+		var to := TownDead.middle(there[0]) - x.pos
+		var turned := absf(wrapf(atan2(to.x, to.z) - x.yaw, -PI, PI))
+		ok("KH6", Vector2(to.x, to.z).length() < 0.95 and turned < 0.35, "close beside the dead, and turned to them", [snappedf(Vector2(to.x, to.z).length(), 0.01), snappedf(turned, 0.01)])
+		var guard: ValleyResidents.Agent = res.agent("garren_pike")
+		var g := tf.row_of("garren_pike") if not tf.row_of("garren_pike").is_empty() else tf._step_in(guard)
+		if not g.is_empty():
+			if String(g["f"]["state"]) == "floored":
+				g["f"]["state"] = "idle"
+			for planted: bool in [true, false]:
+				tf.planted_through_the_kneeler = planted
+				g["f"]["pos"] = x.pos + Vector3(0.05, 0.0, 0.05)
+				tf._round_the_kneeler()
+				var m := (g["f"]["pos"] as Vector3).distance_to(x.pos)
+				ok("KH6", (m < 0.2) == planted, "PLANTED: a guard springs through them" if planted else "who fights there goes round them", snappedf(m, 0.01))
 		TownFighters.planted_kneels_walking = true
 		x.phase = ValleyResidents.PH_WALK
 		await _physics(40)

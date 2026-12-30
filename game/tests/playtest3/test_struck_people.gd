@@ -83,6 +83,22 @@ func _before(a: ValleyResidents.Agent, m := 1.25) -> void:
 	await _physics(2)
 
 
+## Before one who runs: where they will be when the blade comes down, not where they were when he lifted it.
+func _in_their_way(a: ValleyResidents.Agent) -> void:
+	var was := a.pos
+	await _physics(6)
+	var went := Vector3(a.pos.x - was.x, 0.0, a.pos.z - was.z)
+	if went.length() < 0.1:
+		await _before(a)
+		return
+	LJ.stand(v, a.pos + went.normalized() * (went.length() * 3.0 + 1.0), a.pos)
+	LJ.face(v, a.pos)
+	if v.player_ctrl != null:
+		v.player_ctrl.cam_yaw = v.player_actor.face_yaw + PI
+		v.player_ctrl.cam_pitch = 0.0
+	await _physics(1)
+
+
 func _blow(each := Callable()) -> void:
 	v.player_actor.vitals.stamina = v.player_actor.vitals.max_stamina
 	Input.action_press(&"attack")
@@ -246,6 +262,22 @@ func _with_a_foe() -> void:
 	_clear()
 
 
+## The way from `want` on round him where no wall, stall or post stands within a blade's reach: by one, fifty blows met wood.
+func _open_side(hero: Vector3, want: Vector3) -> Vector3:
+	var space := v.player_actor.get_world_3d().direct_space_state
+	for i in 16:
+		var to := want.rotated(Vector3.UP, TAU / 16.0 * float((i + 1) >> 1) * (1.0 if i % 2 == 0 else -1.0))
+		var free := true
+		for up: float in [0.5, 1.0, 1.5]:
+			for aside: float in [-0.7, 0.0, 0.7]:
+				var from := hero + Vector3.UP * up
+				free = free and space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + to * 2.6 + to.cross(Vector3.UP) * aside, 1)).is_empty()
+		if free:
+			return to
+	print("INFO nowhere round him is it open")
+	return want
+
+
 ## The thing itself: a foe before him with three of the town at the foe's sides and one behind him, and fifty blows.
 func _a_fight_among_them() -> void:
 	_clear()
@@ -262,7 +294,7 @@ func _a_fight_among_them() -> void:
 	var hero := v.player_actor.global_position
 	var to: Vector3 = (near[0].pos - hero)
 	to.y = 0.0
-	to = to.normalized()
+	to = _open_side(hero, to.normalized())
 	var side := to.cross(Vector3.UP)
 	var foe := v.combat_encounters.spawn_battle_fighter({"id": "sp9_foe", "brain_id": "bandit_skirmisher", "kind": "bandit", "display_name": "Raider",
 		"faction": "bandits", "side": "b", "archetype": "falchion", "hp": 90000.0, "pos": hero + to * 1.5})
@@ -468,7 +500,7 @@ func _beg() -> void:
 		for _i in 8:                     # they run faster than he turns: a cut at their back may miss
 			if bool(tf.row_of(d.key).get("begs", false)):
 				break
-			await _before(d)
+			await _in_their_way(d)
 			await _blow()
 			var hit: Dictionary = tf.row_of(d.key)
 			if not hit.is_empty():

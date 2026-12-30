@@ -264,6 +264,7 @@ func _show(on: bool) -> void:
 	collision_layer = ACTOR_LAYER if on and not is_down() else 0
 	for hb in _hurt_areas():
 		hb.monitorable = on and not dead
+		hb.collision_layer = HitSweeper.HURT_LAYER if on else 0      # a sweep asks the space, which does not mind `monitorable`: who has left took blows
 
 
 func may_die() -> bool:
