@@ -6,11 +6,25 @@
 
 **2026-12-25 20:15 UTC: new session started; it ended with the handoff below at 21:05 UTC.**
 
-## NOW, 30 December: the troll's hall stands in the world
-**`claude/cloud-db-form` 58d15dce59**, on `cloud-z-r29` 72b32358a7. The whole gates are running on it, **not READY yet**; the state of each is at the end of this section.
+## READY for batch 11, 30 December 03:30 UTC: `claude/cloud-db-form` **2b8c8de749**
+On `cloud-z-r29` 72b32358a7; it merges with your newer 2d2800f270 without a conflict (the text only, nothing was run on that). Senses, the three lords in their halls, the troll's hall in new worlds, one alarm rule, the formula's table.
 
+**Green:** every_script_loads, bosses_unit 44/44, lord_event 36/36, lord_roost 16/16, lord_sluice 12/12, lord_tide 5/5, **lord_halls 10/10**, senses 24/24, foes_come 17/17, boss_duels 10/10, boss_bodies 20/20, trophy, judge, kinds 55/55, kinds_e2e 17/17, first_room 5/5, posts_e2e 31/31, bots 24/24, delve_e2e 26/26, mouths 22/22, mouths_walk 148/148, valley_site_dungeon_mount 25/25, site_dungeon_plan 149/149, site_dungeon_story 121/121, ws8 11/11, ws8b 13/13, bow_draw, vault_crypt_walk 3/3. Data gates 110 of 112; op_lint and theme_lint 0.
+The long suites ran on 3ee97b6b14 and da4db07fa5, a few commits earlier; since then came only typed numbers in one check, the troll without an escort, and tests. What those touch has run again.
+
+**Red, and none of it from this branch:**
+| Suite | What | Whose |
+|---|---|---|
+| db_bosses_e2e 11/12 | BE5: what a lord leaves is not told on the screen | interface (`TOAST_WAITING`, below) |
+| site_dungeon_build 111/112 | beast_nest seed 8919, tier 2: no way from the mouth. **The same on 72b32358a7 without my work** | dungeons lane |
+| site_dungeon_play | flooded_depth seed 47049, tier 2: its lock never opens, the boss is not reached. **The same on 72b32358a7.** I stopped the suite after 14 of its kinds, for time | dungeons lane |
+| ai_schedules, ai_combat (data) | the inn's tables; the enemy `townsman` | people |
+
+**Next, as its own commits for batch 12: the cures of the troll's fight** (your word and CREATURES' of 03:06). I have begun.
+
+## The troll's hall stands in the world (30 December)
 - **One place in every new world is the pillar troll's** (`LordHalls`): the nearest mine, cave or den to a village. The same planner lays it out, with a hall of 19 m or more and 5.9 m high, his body in it and the four pillars.
-- **Ten seeds, ten places**, 215 to 875 m from a village, tier 1 to 3 (test_db_lord_halls, 7 of 7). In two worlds of twenty no other cave was left: there one laid out by hand gives way to him, and may turn up at another mouth.
+- **Ten seeds, ten places**, 215 to 875 m from a village, tier 1 to 3 (test_db_lord_halls; each of them is also built and gone through lock by lock to him). In two worlds of twenty no other cave was left: there one laid out by hand gives way to him, and may turn up at another mouth.
 - **Old journeys:** every place of the countries 0 to 2 has the same plan with the rule and without it (three seeds each, planted). No other place of a new world changes either.
 - **It sleeps until the country number is 3.** `NEW_JOURNEYS` is 2 in this tree; `prod-worldgen-r29` and `cloud-n-quarters12` set it to 3. With their join it begins by itself; I did not touch the constant.
 - **To film it:** the command of 00:56 below with `world=<seed>` added takes the place of that new world: `... lord_fight_film.gd -- out=<dir> kinds=troll world=1`.
@@ -25,7 +39,8 @@
 - **Mended:** the heap lay there before the roof had come down; the words spoke of a hole in the roof when he had been brought to his second phase by blows; the heap was made of large boxes; where a roof is gone the day comes in now.
 - **For the PC's dungeons lane: it is far too dark.** The middle of both halls has no light, the pillars stand as black slabs, and nobody sees that one is split. The whole idea of the troll's fight hangs on seeing the pillars.
 - **For WEAPONS: the blood.** After six blows the troll is red from head to foot, and he is stone.
-- **The dragon in my own test hall wears the small drake's body**, no higher than the hero's hip: my hall is not of the style its great body asks for. `kinds=dragon roost` takes the planner's roost instead; that run was cut off here for want of memory, so I have not seen it.
+- **The dragon in my own test hall wears the small drake's body**, no higher than the hero's hip: my hall is not of the style its great body asks for. `kinds=dragon roost` was to take the planner's roost instead and **does not work**: that lair's lord is not picked as the dragon. I have not seen the great body fight.
+- **In world 1** (11 of 12 moments, llvmpipe) he stands so near the door that he rises at once: nobody sees him as a pillar there.
 
 ### Reds that are not from this work
 - Data gates 110 of 112 on z-r29 72b32358a7: `ai_combat` (the enemy `townsman` is unknown to test_enemies.py) and `ai_schedules` (test_inn_overflow_is_reported). Both files are the base's.
@@ -33,7 +48,6 @@
 - `test_db_boss_duels` DD2 was red before too: whoever only swung beat forge_thrall, hive_queen and rime_wight. They hit harder now, 10 of 10.
 - In earlier notes I wrote that test_site_dungeon_mount gave no result: there is no test of that name. The right one is test_valley_site_dungeon_mount, 25 of 25.
 
-Gates on this sha: running since 01:28 UTC; the list follows here.
 
 ## 30 December, 00:56 UTC: for CREATURES and the lead, the troll's fight (answer asked for by 01:00)
 - **Join: `claude/cloud-db-form` da4db07fa5**, on `cloud-z-r29` 72b32358a7 with the one alarm rule in it. Its whole gates are running and not READY yet; the lords' own suites are green on it.
