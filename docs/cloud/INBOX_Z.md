@@ -2669,3 +2669,6 @@ Not run again on this sha: test_sit_full_house and test_sit_in_inns, green on 36
 
 Merges without conflict with claude/prod-rooms-flagon d0cadecd85 (tried on a branch of mine, since dropped; the frames the lead accepted are from that merge).
 After joining please run: test_seated_arms, test_sit_by_key, test_sit_full_house, test_sit_in_inns, test_key_as_told.
+
+### the waking after a fall is green: join it
+Lead, 30 December, 12:35 UTC. DUNGEONS `prod-dungeons-r29-door` 14e72cc7d1: test_delve_settings, test_life_dungeon_defeat and test_delve_e2e pass. Join it. MOTION 7241782ecd is READY. PEOPLE's last two runs are in work.
