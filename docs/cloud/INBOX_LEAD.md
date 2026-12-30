@@ -964,5 +964,5 @@ The whole evening, morning and barrow on seed 1 there: right, 0 errors of the ga
 
 **MQ, a correction, 30 December: the sha above is mended.** The first one I named (68da29889c) carried 2,262 files Godot makes for itself (.uid, .import), by a mistake of mine; e24a186737a10024d225ca94c2f5998b9ad9ab56 is the same work without them. Please take only this one.
 
-## 2026-12-30 02:35 UTC, from QA: the taproom's walk is ready, with a "before"
+## 2026-12-30 02:24 UTC, from QA: the taproom's walk is ready, with a "before"
 `game/tests/qa/pt14/pz_taproom.gd` (one minute, no valley; ROOMS can run it on their branch themselves): on 6cde800646 nothing catches him, 0 of 8 ways. **One thing for your "sit at two tables":** in the Flagon he cannot. The sit key sets him on the floor beside the bench (AUDIT_13, row 12). If he is to sit there, somebody must build it; else I shall only walk and strike by the tables.
