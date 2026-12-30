@@ -1,16 +1,16 @@
-# Result 1229_222413_lead-core_gt3 (part, 2 to come, 05:23 UTC, by GT3)
+# Result 1229_222413_lead-core_gt3 (part, 1 to come, 05:24 UTC, by GT3)
 - branch: claude/cloud-z-r29 @ 6cde80064; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_wild_country_places.again, test_wild_country_places.words_waited.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_wild_country_places.words_waited.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **Part 1 of 6: 170 of 183 rows run, 156 green, 14 to look at.** 6cde80064, core profile, each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). Not run yet: 13.
 
 To look at: test_ai_round_three (red), test_bout_and_guard (red), test_config_live_quests (red), test_dg_perils_beasts_e2e (red), test_inn_town (red), test_pad_reach_all_screens (PASS, 1 SCRIPT ERROR), test_sk_finesse_keys (red, 2 SCRIPT ERROR), test_sk_magic_seat (red), test_town_life_journey (red, 1 SCRIPT ERROR), test_valley_player_words (red), test_w_court_live (red), test_war_preset_bound (red), test_wild_country_places (red), test_world_key_receivers_below (red).
 
-### PART 1, THE ACCOUNT (GT3, 30 December, 04:45 UTC): 183 rows = 154 green, 12 red, 17 with GT10 and GT13
+### PART 1, THE ACCOUNT (GT3, 30 December, 04:45 UTC): 183 rows = 157 green, 13 red, 13 with GT10 and GT13 (counted anew 05:25 UTC)
 **No new red of part 1 lies in the game.** New against 86ae59887, each proved to be the test's own, with its mend below:
 test_sk_finesse_keys FINK6 (mended by 289b338a65), test_bout_and_guard BT4 (mended by 444eb3d2d1), test_w_court_live, test_sk_magic_seat, test_world_key_receivers_below (`rest_wait`).
-Old, red on 86ae59887 or known from before it: test_config_live_quests, test_valley_player_words, test_inn_town, test_ai_round_three (time), test_town_life_journey (hangs), test_war_preset_bound, test_dg_perils_beasts_e2e (time), and `dig_tool` in test_world_key_receivers_below; test_pad_reach_all_screens is green with one old SCRIPT ERROR that leaves three rows unasked.
+Old, red on 86ae59887 or known from before it: test_config_live_quests, test_valley_player_words, test_inn_town, test_ai_round_three (time), test_town_life_journey (hangs), test_war_preset_bound, test_dg_perils_beasts_e2e (time), test_wild_country_places (by chance), and `dig_tool` in test_world_key_receivers_below; test_pad_reach_all_screens is green with one old SCRIPT ERROR that leaves three rows unasked.
 Of the old ones these are seen by a player: test_inn_town (nobody in the inn says the town's name), test_war_preset_bound (the card speaks of a war that is barred), test_dg_perils_beasts_e2e (a hitch of about 34 ms when a raiding pack comes).
 
 ### Reds, each as it comes
@@ -30,9 +30,9 @@ Of the old ones these are seen by a player: test_inn_town (nobody in the inn say
 - **test_world_key_receivers_below** KR3: two actions do nothing to be seen below ground and have no reason in the list: `dig_tool` (OLD, as in the sister tests) and **`rest_wait`** (the wait key; not known before). Every key and pad route does what its action does (KR1, KR2 green). Green on 25 December. **`dig_tool` OLD, `rest_wait` NEW:** both missing twice on 6cde80064, `dig_tool` alone on 86ae59887 (put right 04:07 UTC; for a minute I had called both old). **Proved the test's:** since 4f311ad336 the same line is not said twice while a fight lasts; the test presses the wait key more than once with foes about, so its refusal ("not below ground") is not shown again. With `ValleyHUD.planted_fight_again = true` the line is there and only `dig_tool` is left. Mend: set that in the test.
 - **Given over:** to GT10 test_stop_and_ask_tithe, test_envoys, test_war_march, test_life_births_deaths, test_life_law, test_life_friends (test_sk_magic_foes was in its fifth minute here and ends here); to GT13 the 13 it names in its file (04:12 UTC). None was begun here.
 - **Taken back from GT13, 04:49 UTC, as GT3 is free again: test_wild_country_places, test_story_anchor_reach, test_story_play_past_2, test_w_table_live.** test_war_march and test_stop_and_ask_tithe are done by GT10.
-- **test_wild_country_places** (taken back from GT13) WC5 and WC6, 6 of 8: at the farmstead and at a cairn E works, the card opens, a button does its thing; only the WORDS were empty when the test read them, at once after the walk. Green on earlier shas. A copy that reads them again after 12 frames, and 86ae59887, are queued.
+- **test_wild_country_places** (taken back from GT13) WC5 and WC6, 6 of 8: at the farmstead and at a cairn E works, the card opens, a button does its thing; only the WORDS were empty when the test read them, at once after the walk. Green on earlier shas. **OLD, by chance:** 8 of 8 in the repeat; 86ae59887 has the same empty words at the cairn (WC6).
 
-164 pass, 28 not; SCRIPT ERROR lines 8; leaks at exit: test_ai_round_three, test_ai_round_three.again, test_ai_round_three.on_86ae5988, test_border_walk_2, test_bout_and_guard.on_86ae5988, test_days_pass, test_door_parking, test_free_goal, test_leaving_asks, test_n_weave_e2e, test_pad_reach_all_screens, test_pad_reach_all_screens.again, test_pad_reach_all_screens.on_86ae5988, test_shot_as_drawn, test_sk_magic_foes, test_sk_magic_seat.on_86ae5988, test_sk_traces_country, test_story_anchor_reach, test_valley_mounts, test_valley_player_words.on_86ae5988, test_w_court_live.on_86ae5988, test_w_road_days_live, test_war_preset_bound, test_war_preset_bound.on_86ae5988, test_waystone_stones, test_we_open_sky_journey, test_wild_country_places, test_wild_country_places.on_86ae5988, test_wild_encounters_journey, test_world_furnished_inn, test_world_key_receivers_below, test_world_key_receivers_below.again, test_world_key_receivers_below.lines_again, test_world_key_receivers_below.on_86ae5988
+165 pass, 28 not; SCRIPT ERROR lines 8; leaks at exit: test_ai_round_three, test_ai_round_three.again, test_ai_round_three.on_86ae5988, test_border_walk_2, test_bout_and_guard.on_86ae5988, test_days_pass, test_door_parking, test_free_goal, test_leaving_asks, test_n_weave_e2e, test_pad_reach_all_screens, test_pad_reach_all_screens.again, test_pad_reach_all_screens.on_86ae5988, test_shot_as_drawn, test_sk_magic_foes, test_sk_magic_seat.on_86ae5988, test_sk_traces_country, test_story_anchor_reach, test_valley_mounts, test_valley_player_words.on_86ae5988, test_w_court_live.on_86ae5988, test_w_road_days_live, test_war_preset_bound, test_war_preset_bound.on_86ae5988, test_waystone_stones, test_we_open_sky_journey, test_wild_country_places, test_wild_country_places.again, test_wild_country_places.on_86ae5988, test_wild_encounters_journey, test_world_furnished_inn, test_world_key_receivers_below, test_world_key_receivers_below.again, test_world_key_receivers_below.lines_again, test_world_key_receivers_below.on_86ae5988
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -213,6 +213,7 @@ Of the old ones these are seen by a player: test_inn_town (nobody in the inn say
 | test_we_water_unit | PASS | 119 | 3.9 | 2 |
 | test_weather_lands | PASS | 52 | 3.0 | 2 |
 | test_wild_country_places | **red** | 690 | 5.1 | 1 |
+| test_wild_country_places.again | PASS | 726 | 5.2 | 0 |
 | test_wild_country_places.on_86ae5988 | **red** | 680 | 4.9 | 1 |
 | test_wild_encounters_journey | PASS | 291 | 4.5 | 1 |
 | test_wild_nests | PASS | 39 | 3.0 | 2 |
