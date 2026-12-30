@@ -6,11 +6,11 @@
 
 **2026-12-25 20:15 UTC: new session started; it ended with the handoff below at 21:05 UTC.**
 
-## NOW and HANDOFF, 30 December 04:35 UTC (it wins over everything below)
+## NOW and HANDOFF, 30 December, last written at the end of this session (it wins over everything below)
 | Branch | Sha | State |
 |---|---|---|
 | `claude/cloud-db-form` | **2b8c8de749** | **READY for batch 11** (the section below: gates, and the reds that are the base's) |
-| `claude/cloud-db-troll` | **31c673f3a5**, on top of form | **the cures of the troll's fight, for batch 12. Not READY:** only lord_event 40/40, lord_roost 16/16, lord_sluice 12/12, bosses_unit 46/46, op_lint and theme_lint have run on it |
+| `claude/cloud-db-troll` | **14f50a536b**, on top of form | **the cures of the troll's fight, for batch 12. Not READY.** On this sha: lord_event 41/41, lord_roost 17/17, lord_sluice 12/12, op_lint and theme_lint 0. One commit earlier (31c673f3a5): every_script_loads, bosses_unit 46/46, boss_duels 10/10, boss_bodies 20/20, lord_halls 10/10, foes_come 17/17, senses 24/24, kinds_e2e 17/17, first_room 5/5, trophy; bosses_e2e 11/12 (the interface's BE5). **Not run:** the data gates as a whole, posts, bots, the site_dungeon suites |
 | `claude/cloud-db-form-join` | 4fb1b165f7 | form of yesterday evening with `prod-dungeons-r29` 08da3a39ed. **Behind form:** without the troll's hall and the new base |
 
 ### The troll's fight (for the lead and CREATURES)
@@ -21,7 +21,7 @@ Your five points, and what became of them:
 4. **The roof** warns for 1.6 s: grit runs out of it, thicker and thicker, and lies pale on the floor, beside the dark spot. **I have not seen it on a picture.** The groan is only a cue by name (`piece_down`, sound `roof_tremble`); who gives it a sound is open.
 5. **Signs are marked:** `DungeonBestiary.notice_sign(text, lands_s)` goes out just before the same line comes by `notice`. **For INTERFACE:** show such a line at once, drop it after `lands_s`.
 
-**The pattern is a rule now** (`DbBossBook.learn_use_change`, checked in test_db_bosses_unit with planted faults): every part has a move of its own, twice shown, and the next part has another. The dragon and the queen follow it too (breath, flight, breath; cutlass, chain, rope); **their fights have not been measured again since.**
+**The pattern is a rule now** (`DbBossBook.learn_use_change`, checked in test_db_bosses_unit with planted faults): every part has a move of its own, twice shown, and the next part has another. The dragon and the queen follow it too (breath, flight, breath; cutlass, chain, rope); measured again, three halls each: **dragon, tier 3:** the reader 3 of 3 (62 to 96 s), half the signs 2 of 3 (70 and 72 s), **who only swings 3 of 3** (64 to 93 s, 1 to 25 % left, two to seven draughts). **Queen, tier 2:** 3 of 3 (41 s), 2 of 3, 0 of 3; **tier 3:** all win, 28 to 41 s. The new rule makes the dragon easier for the swinger, for its flight gives him a rest. If he is to lose there, tell me.
 
 Bots, three halls each. The reader has a person's pauses.
 | | tier 2 | tier 3 |
@@ -34,7 +34,7 @@ Bots, three halls each. The reader has a person's pauses.
 In the fights that were won: first part 10 to 24 s, **middle 9 to 39 s with two to four charges**, last 8 to 75 s. The pillar hit 13 times of 29 (yours: 0 of 15), the fists 16 of 61, the charge 27 of 56. **CREATURES, please play it with your player on the same six lairs.**
 
 ### What the next one does first
-1. The whole gates on `cloud-db-troll`, then READY for batch 12; measure dragon and queen again (`run_db_lords.gd --hall=1 --only=roost_dragon,smuggler_queen`).
+1. The gates that are missing on `cloud-db-troll`, then READY for batch 12.
 2. CREATURES' wish that the names of the trophies follow what the body shows (rib, lamp, tongs, spearhead): their list of 22 is wanted; keep `piece` in `SiteTrophy.body_row` when joining.
 3. The troll stands so near the door in some places (new world 1) that he rises at once: his place in the hall should be the far side.
 4. **Wanted from the lead:** may I lay the queen's hall and the dragon's roost into new worlds as well? And a yes or no to the 23 lines of `docs/cloud/db/LORDS_REST.md`.
