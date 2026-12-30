@@ -5,6 +5,7 @@ extends SceneTree
 ##   QU3 the wheel holds it for one turn of the glass, and no longer
 ##   QU4 her chain takes him on the floor and goes under him on a quay
 ##   QU5 her hook: who stays is pulled in; who has gone from there leaves it in the wood, and her open
+##   QU11 who only walks aside, a third of a second after her sign, is not where the hook comes down; who starts too late is
 ##   QU6 in the last water she stands on quays, never on his, and goes from one to another; who takes her hand has spared her
 ##   QU7 when it is over the water falls; a load in the middle finds the water of that phase coming
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_lord_sluice.gd
@@ -203,6 +204,27 @@ func _hall() -> void:
 			_ok(sign_s >= 0.6 and hero.vitals.hp < hero.vitals.max_hp and c.y < q.y - 8.0 and LordPieces._gap(LordPieces._box(ev.pieces.specs.q1), c) > 4.0, "QU5 who stays is pulled in", "sign %.2f s, %.0f health, %.1f m lower" % [sign_s, hero.vitals.max_hp - hero.vitals.hp, (q.y - c.y) * S])
 		else:
 			_ok(hero.vitals.hp == hero.vitals.max_hp and float(rec.reel_t) > 2.0, "QU5 who has gone from there leaves it in the wood", "she hangs on to it %.1f s" % float(rec.reel_t))
+	# QU11: the hook flies to where he stood when she threw. He walks, he does not run; a third of a second goes by before he starts
+	for late: bool in [false, true]:
+		bl = _on()
+		ev = bl.event as LordSluice
+		rec = bl.boss_rec()
+		var q2 := _on_quay(bl, "q1")
+		rec.cell = bl.best.paths.roomy(Vector3(q2.x - 84.0, ev.pieces._floor, q2.z))
+		_put(bl, q2)
+		hero.vitals.hp = hero.vitals.max_hp
+		ev._throw(rec, {actor = hero, slot = 0}, bl.best.sim_time)
+		var lasts := float(rec.hold_t)
+		var from_s := lasts - 0.2 if late else 0.35
+		var gone := [0.0, 0.0]                       # s since the sign, m he has gone
+		_tick(bl, 3.0, func() -> bool:
+			gone[0] += 1.0 / 30.0
+			if ev._own != "" and gone[0] > from_s and gone[1] < 1.4:
+				gone[1] += RigActor.WALK / 30.0
+				_put(bl, q2 + Vector3(0, 0, gone[1] / S))
+			return ev._own == "")
+		var hurt := hero.vitals.max_hp - hero.vitals.hp
+		_ok((hurt > 0.0) == late, "QU11 %s" % ("planted: who starts a fifth of a second before it comes down is caught" if late else "a walk aside, begun a third of a second after her sign, saves him"), "sign %.2f s, %.2f m aside, %.0f health" % [lasts, gone[1], hurt])
 	# QU6
 	bl = _on()
 	ev = bl.event as LordSluice

@@ -5,6 +5,8 @@ extends "res://tools/visual_audit/dungeon_kind_frames.gd"
 ## He is kept alive; and a lord who has not come to his next phase after `phase` seconds (20) is brought to it, so that all of it is seen.
 ## world: the troll in the place that is his in the new world of that seed (LordHalls), in place of the test's lair.
 ## roost: the dragon in the roost the planner makes, with its own great body, in place of the test's hall (which is low: a small drake).
+## rope: of the queen her rope alone, in strips (a picture each tenth of a second), from his eye and from the side: the hook thrown at who stays
+## and at who steps aside, the swing, drawn up over the edge, slain there. The hero is set on a quay and she is brought to each; the rest is played.
 ## cpu: on a machine without a graphics card nothing is drawn between the pictures (needs --fixed-fps; to be taken out if the game gets
 ## GPU particles). side: each moment a second time, from the side (without the words on the screen).
 
