@@ -1,0 +1,12 @@
+{
+ "strokes": {
+  "hammer": {"cue": "pe_tool_mortar", "reach": 34, "db": 2},
+  "tally": {"cue": "pe_tool_sew", "sound_at_s": 0.1}
+ },
+ "shifts": {
+  "anvil_hit": {"cue": "pe_tool_mortar", "ends": "pe_tool_mortar"}
+ },
+ "bells": {
+  "home": []
+ }
+}

@@ -5,6 +5,7 @@ extends "res://themes/tests/camp_spear.gd"
 ##   W9  one of them killed: the goal line names the price of a life, Nira asks for nothing else, the hides are laid before the lodge;
 ##       by morning the dead has been taken up, who follows them has a name of the theme, and who keeps a place of the camp
 ##       cannot be killed
+##   W11 what is heard: no hour bell, no hammer on an anvil
 ##   W10 the sweep: nothing drawn all the while speaks of the default theme, its law or its money
 ##   Planted: a word of the watch is caught by the sweep
 ##   godot --headless --path game --script res://themes/tests/test_camp_wrong_e2e.gd [-- whom=ser_aldric]   (exit = failures)
@@ -54,6 +55,12 @@ func _go() -> void:
 	if a != null:
 		u.check(d.v.town_fighters().dead.fallen().is_empty(), "W9: by morning the dead has been taken up", d.v.town_fighters().dead.fallen())
 	_heirs()
+	# W11
+	var ws := WorldSound.of(v)
+	var people: Object = ws.layer(&"people") if ws != null else null
+	var cfg: Dictionary = people.get(&"cfg") if people != null else {}
+	u.check(people != null and ((people.get(&"ears") as Object).get(&"towns") as Array).is_empty() and String(cfg["strokes"]["hammer"]["cue"]) != "pe_tool_anvil", "W11: no bell strikes the hours over the camp, and no hammer rings on iron",
+		[people, cfg.get("bells", {}).get("home"), cfg.get("strokes", {}).get("hammer")])
 	_sweep()
 	quit(u.finish())
 
