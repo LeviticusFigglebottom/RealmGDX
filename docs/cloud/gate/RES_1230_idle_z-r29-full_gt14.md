@@ -1,8 +1,8 @@
-# Result 1230_idle_z-r29-full_gt14 (part, 7 to come, 06:47 UTC, by GT14)
+# Result 1230_idle_z-r29-full_gt14 (part, 7 to come, 06:52 UTC, by GT14)
 - branch: claude/cloud-z-r29 @ 75c42e4cc; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
 - **89 pass, 12 not**; SCRIPT ERROR lines: 24; suites with orphan or leak lines: 17
 
-**Taken by GT14, still to come:** test_every_place_stands_b, test_every_place_stands_c, test_extra_screens, test_far_water, test_far_words, test_fauna_ecology_integrated, test_combat_blow_order (again, alone). What is not named is free.
+**Taken by GT14, still to come:** test_every_place_stands_b, test_every_place_stands_c, test_extra_screens, test_far_water, test_far_words, test_fauna_ecology_integrated, test_arm_clear (on 6cde80064). What is not named is free.
 Running now: test_every_place_stands_b, test_every_place_stands_c
 
 **Nobody asked for this.** With the queue empty GT14 runs, on the newest claude/cloud-z-r29, first the reds of its own rows of 1229_222413_lead-core (are they cured?), then what the profile `full` has beyond `core` (419 suites, the core list leaves them out), in portions by the alphabet. Any request goes before it; a portion not named here is free.
@@ -10,6 +10,9 @@ Running now: test_every_place_stands_b, test_every_place_stands_c
 - `test_another_ground` (a journey opened inside another: 6 of 39,653 places differ, the windmill's body among them): **OLD and by chance**: red on the owner's build with the same row, green here when alone. The windmill's row is missing or there, two rows of `MemoryPlaces` stand elsewhere: an order or a moment that is not always the same when the old journey opens inside the running new one.
 - `test_backlog_pois_integrated` P9 (`var_to_bytes` in the test file `test_dg_bodies_steep.gd`, line 49: a hygiene row that reads tests too) and `test_botany_herbalism_integrated` B2.1 (40 biomes where the test counts 37, all 40 valid): **OLD**, the same on the owner's build; the tests are behind.
 - **NEW: `test_arm_clear`**, two rows: soldier and knight, bastard longsword, heavy blow from the left: the right upper arm's line lies 1.05 voxels inside the torso at tick 77 (1.0 allowed). Green on the owner's build and on motion's e3ef681b1 (GT3). Which commit: follows.
+- `test_country_rim`: its 12 SCRIPT ERRORs are **OLD and the test's** (line 186 asks for the node `ValleyHeightMapShape`; the floor is laid in pieces now, `ValleyHeightMapShape_x_z`; the same 12 on the owner's build), so the rim against his feet is measured by nobody. **New are the rows "from built, as it should be"**: the shipped country is not taken, it is built. By reading that is the stale bake (as test_shipped_cache_fresh SF02) and goes with the lead's rebake; not proved.
+- `test_combat_blow_order` BO-07 (the skeleton stands idle at 1.46 m and never strikes): **OLD**, the same figures on the owner's build.
+- `test_arm_clear` is green on motion's ad7c07742e and 4c6749555f: it does not come from the motion lane.
 
 | suite | commit | verdict | exit | seconds | peak MB | SCRIPT ERROR | leak lines | beside at start |
 |---|---|---|---|---|---|---|---|---|
