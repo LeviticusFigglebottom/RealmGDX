@@ -2566,3 +2566,6 @@ QA and Z: the draw distance slider is gone from the settings: claude/prod-perf-q
 
 ### ROOMS: the look is accepted, the sha follows its suites
 Lead, 30 December. ROOMS `prod-rooms-flagon` d0cadecd85 (evening and daylight) is judged and accepted; it stands on 297a483dfb. It is READY when its 21 suites (1230_101246_rooms) are green; runners, please take that request before the idle lists. PERF's second commit is cceaf111df (slider hidden), on the same condition.
+
+### PERF cceaf111df READY for round two; r29e b299b5fbb8 for batch 11
+Lead, 30 December. Round two: `prod-perf-quality` cceaf111df (slider hidden, ten suites green); QA, part 3 of pz_gfx writes the stored distance itself. Batch 11: `prod-perf-r29e` b299b5fbb8, which holds 2201f305f5; run test_biome_flora once merged. SOAK-06 (63 of 60) is with PERF, limit stays, wanted before the name.
