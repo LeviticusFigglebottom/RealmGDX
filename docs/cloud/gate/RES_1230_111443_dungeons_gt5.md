@@ -1,5 +1,6 @@
 # Result 1230_111443_dungeons_gt5 (final, 11:51 UTC, by GT5; 6 of 6)
 - taken by GT5, 2026-12-30 11:16 UTC
+- **RED twice: test_valley_site_dungeon_mount, SM8 only (24 of 25). The test's, not the dungeons':** a copy that waits 90 s instead of 8 for the country's workers passes 25 of 25 on this commit, so nothing is left behind. ca07e9a4e8 and be8267c92b mend it (60 s); both are in a73f4df0 and not in this branch.
 - branch: claude/prod-dungeons-r29 @ 38f78855; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
