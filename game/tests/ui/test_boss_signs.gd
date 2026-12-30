@@ -80,7 +80,7 @@ func _all(long := false) -> Array:
 					here[st] = [w, float(w.s)]
 			if bool(row.get("charge", false)):
 				var c := fight.shape("charge")
-				here["charge"] = [c, clampf(_base(l.def) * float(row.get("windup_k", 1.0)) * float(c.windup_k), 0.6, 2.6)]
+				here["charge"] = [c, clampf(_base(l.def) * float(row.get("windup_k", 1.0)) * float(c.windup_k), maxf(0.6, float(((DbBossBook.data().get("rules", {}) as Dictionary).get("tell_s", [0.6]) as Array)[0])), 2.6)]
 			for st: String in here:
 				var w: Dictionary = here[st][0]
 				var words := BossLessons.sentence(card, st, String(w.read), false) if long else BossLessons.short(card, st, String(w.read), bool(w.guard_break), true)

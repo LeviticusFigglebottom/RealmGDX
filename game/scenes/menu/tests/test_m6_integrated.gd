@@ -485,7 +485,7 @@ func _test_main_menu_scene() -> void:
 
 	# Verify Settings panel (all 47 prefs generated, live update & persistence outside world saves)
 	menu.show_screen(MainMenu.SCREEN_SETTINGS)
-	_check(menu.settings_widget_registry.size() == 46, "menu_settings_all_46_widgets", "got %d" % menu.settings_widget_registry.size())
+	_check(menu.settings_widget_registry.size() == 47, "menu_settings_all_47_widgets", "got %d" % menu.settings_widget_registry.size())
 	menu.select_settings_tab("accessibility")
 	menu.prefs_store.set_pref(0, "accessibility.text_size", 1.15)
 	var sv_res := menu.apply_and_save_settings()
