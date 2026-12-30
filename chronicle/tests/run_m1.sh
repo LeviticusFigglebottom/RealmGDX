@@ -140,6 +140,11 @@ bash tests/relief.sh > $OUT/m1_relief.txt; rlrc=$?
 cat $OUT/m1_relief.txt
 (( rlrc == 0 )) || fail "relief"
 bash tests/relief.sh --plant > /dev/null && fail "relief does not catch its planted fault"
+echo "== (4q) pasture for later generations (tests/pasture.sh): meat is not at the price ceiling more often than other goods; a planted fault"
+bash tests/pasture.sh > $OUT/m1_pasture.txt; psrc=$?
+cat $OUT/m1_pasture.txt
+(( psrc == 0 )) || fail "pasture"
+bash tests/pasture.sh --plant > /dev/null && fail "pasture does not catch its planted fault"
 echo "== (4l) older saves keep every name (tests/old_names.sh); a new living world has names of its own; a planted fault"
 bash tests/old_names.sh > $OUT/m1_old_names.txt; onrc=$?
 cat $OUT/m1_old_names.txt

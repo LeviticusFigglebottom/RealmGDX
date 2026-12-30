@@ -543,6 +543,10 @@ void generate_world(World& w) {
         if (P.economy_living) { u32 all = 0; for (int g = 0; g < NUM_GOODS; ++g) all += s.workers[g]; s.land[GOOD_STAPLE] = std::max(s.land[GOOD_STAPLE], all * 8 / 10 + 8);
             // Nor were the woods felled to the last tree at the founding: a town twice the size still finds its timber.
             s.land[GOOD_FUEL] = std::max(s.land[GOOD_FUEL], all * 3 / 10 + 8);
+            // Nor the pastures and the fishing water: measured by the first herders alone they were full within a generation, the
+            // later ones brought in a quarter each, and in one town of five meat stood at the price ceiling for good, in the
+            // greatest first (tests/pasture_test.cpp). A share of 4 in 10 keeps it as often dear as any other good.
+            s.land[GOOD_FARE] = std::max(s.land[GOOD_FARE], all * 4 / 10 + 8);
             // world.wilderness_share: what is left wild round a town is neither ploughed nor grazed (0.35 is ordinary).
             if (P.wilderness != FXR(35, 100)) {
                 const fx open = fx_clamp(fx_add(fx_sub(FX_ONE, P.wilderness), FXR(35, 100)), F(1, 4), F(135, 100));
