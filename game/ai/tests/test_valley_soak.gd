@@ -134,7 +134,7 @@ func _run() -> void:
 		if phase == "wolves":
 			# By day in a calm world the pack starts on nobody (cloud Y, 25 December): it fought only when his first cut happened to land.
 			# This row is about a fight, so the rest is called off, as test_wolves_wary WW5 does.
-			var pl := ValleyPlaces.of(lv)
+			var pl := ValleyLife.of(lv).provider("places") as ValleyPlaces
 			if pl != null:
 				pl._rests = ["%d:%d:%d" % [lv.session.get_instance_id(), ValleyPlaces.today(lv), int(ValleyPlaces.hour(lv) * 2.0)], false]
 			ce.call(&"set_wolves_wary", false)
