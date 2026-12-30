@@ -3395,6 +3395,8 @@ func _sync_crowds(dt: float) -> void:
 			else:
 				clip = "rear"
 				phase = clampf((w - float(rec.hold_t)) / maxf(w - OccupantBody.STRIKE_S, 0.05), 0.0, 1.0)
+		elif rec.has("lies"):                              # he lies where he was laid, until he sits up (LordShip)
+			clip = "rest"
 		elif lurking:
 			clip = "lurk"
 		elif float(rec.attack_t) >= 0.0:
@@ -3439,7 +3441,7 @@ func _sync_crowds(dt: float) -> void:
 		rec.lunged = lunge if lunge > 0.0 else lerpf(float(rec.get("lunged", 0.0)), 0.0, 1.0 - exp(-dt * 7.0))
 		at += Vector3(sin(float(rec.drawn_yaw)), 0.0, cos(float(rec.drawn_yaw))) * float(rec.lunged)
 		rec["drawn"] = world_base + at
-		crowd.advance(play, clip, dt, metres, 0.05 if clip == "strike" else 0.1)
+		crowd.advance(play, clip, dt, metres, (0.05 if clip == "strike" else 0.1) if not rec.has("rises") else float((rec.rises as Dictionary).s) * 0.9)
 		if phase >= 0.0:
 			play.phase = phase
 		if float(rec.size_k) != 1.0:

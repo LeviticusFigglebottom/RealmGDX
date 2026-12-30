@@ -3,6 +3,9 @@ extends SceneTree
 ##   godot --path game --script res://world/dungeons/tools/site_film.gd -- out=<dir> id=last_procession rooms [fp]
 ##       one frame of each room from the door he comes in by (<out>/room_<nn>_<name>.jpg), with the frame time there
 ##       only=a,b: these rooms and no others, each from the door and from the far corner (_b)
+##   ... -- out=<dir> id=made_bearers_fire_1 lord
+##       how he comes and what breaks: the hero walks up his hall, a frame every 0.4 s until he fights; then his last phase, the bowls lit
+##       one after another, and what follows (lord_<nn>.jpg, the clock and the event's state in the FILM lines)
 ##   ... -- out=<dir> id=last_procession play [god]
 ##       he walks it from mouth to way out by keys alone: move_forward, interact, the attack key; a frame every two seconds,
 ##       the riddles by their friezes, foes met on the way fought with the attack key. Prints FILM lines: when he came into each
@@ -119,6 +122,8 @@ func _run() -> void:
 		_lv.player_ctrl.call(&"set_view", &"fp")
 	if _args.has("rooms"):
 		await _rooms()
+	if _args.has("lord"):
+		await _his_coming()
 	if _args.has("riddle"):
 		await _riddle(String(_args.riddle))
 	if _args.has("play"):
@@ -231,6 +236,71 @@ func _rooms() -> void:
 					_shot("room_%02d_%s_b" % [k, String(r.get("name", id))])
 		if not _args.has("only"):
 			await _road(lv, best)
+
+
+func _his_coming() -> void:
+	var a := _lv.player_actor
+	a.vitals.max_hp = 1.0e6
+	a.vitals.hp = 1.0e6
+	var id := String((_plan.occupants.packs as Array).filter(func(p: Dictionary) -> bool: return String(p.role) == "boss")[0].room)
+	var lv := 0
+	while not ((_plan.levels[lv] as Dictionary).rooms as Dictionary).has(id):
+		lv += 1
+	_level(lv)
+	await _frames(20)
+	var r: Dictionary = _plan.levels[lv].rooms[id]
+	var mid := (Vector3(r.lo as Vector3i) + Vector3(r.hi as Vector3i)) * 0.5
+	mid.y = float(r.floor_y)
+	var b := _sd.state(SLOT).get("boss") as DbBossLive
+	if b == null:
+		print("FILM no lord on level %d" % lv)
+		return
+	var ship: Dictionary = LordBowls.of(_plan).get("ship", {})
+	var bed := _sd.cell_world(SLOT, Vector3(float(ship.bed[0]), mid.y, float(ship.bed[1]))) if not ship.is_empty() else _sd.cell_world(SLOT, mid)
+	var way := Vector3(float(ship.way[0]), 0.0, float(ship.way[1])) if not ship.is_empty() else Vector3.BACK
+	var side := way.cross(Vector3.UP)
+	# up the hall, and where he can be seen to rise
+	for q: Array in [[14.0, 0.0, 3], [10.5, 1.2, 1]]:
+		_lv.world.teleport_player(a, bed + way * float(q[0]) + side * float(q[1]) + Vector3(0, 0.1, 0))
+		_turn(bed)
+		for i in int(q[2]) * 20:
+			await _frame()
+	var n := 0
+	var began := _clock
+	while _clock - began < 11.0 and n < 28:
+		_shot("lord_%02d" % n)
+		var rec := b.boss_rec()
+		print("FILM lord %02d %.1f s: %s, at %s, engaged %s, hold %.1f" % [n, _clock - began, String(b.event.arriving) if b.event != null else "no event", str(rec.get("cell")), str(b.engaged), float(rec.get("hold_t", 0.0))])
+		n += 1
+		var till := _clock + 0.4
+		while _clock < till:
+			await _frame()
+	# his last phase, seen from the side
+	_lv.world.teleport_player(a, bed + way * 9.0 + side * 6.5 + Vector3(0, 0.1, 0))
+	_turn(bed + way * 3.0)
+	var ai := b.boss_rec().ai as MonsterAI
+	for share: float in [0.6, 0.3]:
+		ai.hp = ai.max_hp * share
+		b._phases(b.fight.on_hp(share), SLOT * 0)
+		await _frames(40)
+		_shot("lord_%02d" % n)
+		n += 1
+	for i2 in 4:
+		b.use("bowl:%d" % i2, 0)
+		await _frames(10)
+	began = _clock
+	while _clock - began < 6.0:
+		_turn(bed + way * 3.0)
+		_shot("lord_%02d" % n)
+		print("FILM lord %02d %.1f s: mast %s, dark %s" % [n, _clock - began, str(b.event.get("mast")) if b.event != null else "-", str(b.fight.dark)])
+		n += 1
+		var till2 := _clock + 0.5
+		while _clock < till2:
+			await _frame()
+	_lv.world.teleport_player(a, bed + way * 16.0 + Vector3(0, 0.1, 0))
+	_turn(bed)
+	await _frames(30)
+	_shot("lord_%02d" % n)
 
 
 ## What helps him on his way, on level `lv`: the ladder and its grate, the fire, and what hangs over the far bank from where its rope ends.

@@ -318,6 +318,8 @@ static func _wide(what: String, extra: Array) -> int:
 		"harness", "prop": return 18
 		"fallen", "boat": return 34
 		"bearer": return 14
+		"arms": return int(extra[0]) * 15 + 4
+		"goods": return 26
 	return 11
 
 
@@ -367,6 +369,9 @@ static func _great(rm: Dictionary, doors: Array, kept: Array) -> void:
 		var s := _by_wall(rm, best, 0, 78)
 		var way: Vector2i = -(SiteShapes.SIDES[best] as Vector2i)
 		rm["seat"] = [s[0], s[1], roundi(rad_to_deg(atan2(way.x, way.y)))]
+		var bed := _by_wall(rm, best, 0, 45)
+		var mast := _by_wall(rm, best, 0, 22)
+		rm["ship"] = {bed = [bed[0], bed[1]], out = [s[0], s[1]], mast = [mast[0], mast[1]], way = [way.x, way.y], wide = wide}
 	for k in range(-1, 2):
 		var a := _by_wall(rm, best, k * wide / 3, deep / 2 + 2)
 		kept.append([a[0], a[1], deep / 2 + 2])
@@ -493,6 +498,7 @@ static func _dress(rm: Dictionary, doors: Array, kept: Array, R: SiteRng) -> voi
 				"rowers":                                       # four benches of them, about the floor, looking in on it
 					if rm.has("great_at"):
 						var m2 := _before(rm)
+						var nth := 0
 						for q4: Vector2i in [Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(1, 1)]:
 							var v4: Vector2i = SiteShapes.SIDES[String(rm.great_at[0])]
 							var w4 := Vector2i(-v4.y, v4.x)
@@ -500,8 +506,19 @@ static func _dress(rm: Dictionary, doors: Array, kept: Array, R: SiteRng) -> voi
 							var free4 := _beside(kept, rm, p4.x, p4.y, 31)
 							if not free4.is_empty():
 								var to := Vector2(m2) - Vector2(int(free4[0]), int(free4[1]))
-								out.append(["rowers", free4[0], free4[1], ("e" if to.x > 0.0 else "w") if absf(to.x) > absf(to.y) else ("s" if to.y > 0.0 else "n")])
+								out.append(["rowers", free4[0], free4[1], ("e" if to.x > 0.0 else "w") if absf(to.x) > absf(to.y) else ("s" if to.y > 0.0 else "n"), nth % 3])
+								nth += 1
 								kept.append([free4[0], free4[1], 31])
+				"tiers":                                        # two graves of his guard at the far end, to stand on, one on each hand
+					if rm.has("great_at"):
+						var m3 := _before(rm)
+						var v5: Vector2i = SiteShapes.SIDES[String(rm.great_at[0])]
+						for q5: int in [-1, 1]:
+							var p5 := Vector2i(m3) + Vector2i(-v5.y, v5.x) * q5 * 84 - v5 * 92
+							var free5 := _beside(kept, rm, p5.x, p5.y, 40)
+							if not free5.is_empty():
+								out.append(["tier", free5[0], free5[1], String(rm.great_at[0])])
+								kept.append([free5[0], free5[1], 40])
 				"aisles":                                       # both long sides a step higher than the way between them
 					var deep := 24
 					if hx >= hz:
@@ -599,7 +616,7 @@ static func _put(rm: Dictionary, doors: Array, kept: Array, out: Array, what: St
 		var r := wide if k.size() < 4 else (16 if what == "wheel" else (-2 if inset <= 14 and wide < 20 else 10))
 		if Vector2(int(p[0]) - int(k[0]), int(p[1]) - int(k[1])).length() < r + int(k[2]):
 			return false
-	if not what in ["cloth", "pipe"]:
+	if not what in ["cloth", "pipe", "arms"]:
 		kept.append([p[0], p[1], wide])
 	out.append([what, p[0], p[1]] + ([] if UNSIDED.has(what) else [p[2]]) + ex)
 	return true
@@ -802,10 +819,19 @@ static func _document(C: Dictionary, I: Dictionary, F: Dictionary, idea: String,
 	return {format = "realm-site-preset", schema_version = 1, id = id, doc = String(F.doc), kind = String(I.kind), tier = 2, size = "hold", faction = String(I.faction),
 		danger = 0.3, boss_id = String(I.boss), era_layers = [{era = "builder", culture = String(I.culture[0]), years_ago = int(I.culture[1]), style = "axial"}], place = {}, quiet = true,
 		story = {reason = String(words.get("reason", "")), reward = "relic"}, levels = levels, links = links, short_ways = short,
-		mission = {posts = posts, boss = lord, rewards = rewards, traps = [], set_pieces = (by_beat.get("quiet", []) as Array).slice(0, 1), lord = {pieces = pieces}.merged(T.get("bowls", {}) if String(I.lord) == "bowls" else {}),
+		mission = {posts = posts, boss = lord, rewards = rewards, traps = [], set_pieces = (by_beat.get("quiet", []) as Array).slice(0, 1), lord = {pieces = pieces}.merged(T.get("bowls", {}) if String(I.lord) == "bowls" else {}).merged(_ship_of(levels, lord)),
 			moment = {type = "procession", room = String((by_beat.lesson as Array)[0])}, choice = String(I.choice), way_out = String(I.way_out[0])},
 		stores = {"0": [["healing_draught", 1], ["bandages", 1]], "1": [["healing_draught", 1], ["bandages", 2]]}, packs = packs, puzzles = riddles,
 		secrets = {"sec0": {tell = String(words.get("tell", "")), note_room = String((by_beat.get("side", by_beat.quiet) as Array)[0]), note = String(words.get("note", ""))}}, notes = [], words = words, made = true, sees = F.sees}
+
+
+## Where in the hall his ship has her bed and her mast (LordShip); nothing when there is none.
+static func _ship_of(levels: Array, lord: String) -> Dictionary:
+	for L: Dictionary in levels:
+		var rm: Dictionary = (L.rooms as Dictionary).get(lord, {})
+		if rm.has("ship"):
+			return {ship = rm.ship}
+	return {}
 
 
 ## He waits in what stands along his wall (his ship, its bow broken open), not in the middle of an empty floor.

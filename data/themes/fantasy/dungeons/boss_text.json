@@ -346,7 +346,8 @@
    "tells": {"heavy": "{name} lifts the old blade high over his head with both hands.", "sweep": "{name} drags the blade back low along the flagstones: it will sweep."},
    "answer": {"heavy": "His ring hand is open now: strike before it falls.", "sweep": "Step in under it; the old oath-ring leaves his left side bare."},
    "cues": [{"sound": "iron_scrape_on_stone", "visual": "frost_creeping_from_feet"}, {"sound": "horn_call_muffled", "visual": "niche_dust_bursts"}, {"sound": "candle_hiss_out", "visual": "eyes_kindle_blue"}],
-   "weakness": {
+   "hall": {"calls": "Along the walls the dead men lift their heads. The oars come down on the stone, all together.", "groans": "Over the ship the old mast groans, and leans."},
+      "weakness": {
     "record": "The grave-warden's tally says: \"He was burned once and did not rise for a hundred years. And mark this: when he lifts his blade his ring hand opens, and he is open with it.\"",
     "survivor": "\"He let me live to tell it. Fire, he hates fire. And watch his hand, the one with the ring: when it opens, go in.\"",
     "rumour": "",

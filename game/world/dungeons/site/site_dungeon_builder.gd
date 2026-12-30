@@ -1551,7 +1551,7 @@ class _B extends RefCounted:
 		lanes.append_array(legs)
 		var fy := int(rm.fy)
 		var hh := HEAD + 4
-		var low := bool(rm.get("relief", false))              # a floor laid lower by hand is no hole: no causeway goes over it
+		var low := bool(rm.get("relief", false)) and bool((rm.r as Dictionary).get("fine", false))              # a floor laid lower by hand is no hole: no causeway goes over it
 		var keep: Array = []
 		for pr: Rect2i in rm.props:
 			keep.append(pr.grow(1))

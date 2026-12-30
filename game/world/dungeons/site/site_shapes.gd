@@ -43,7 +43,7 @@ extends RefCounted
 const GREAT := preload("res://world/dungeons/site/site_great.gd")
 const HOWE := preload("res://world/dungeons/site/site_howe.gd")
 const FINE := preload("res://world/dungeons/site/site_fine.gd")
-const HUNG := ["cloth", "pipe", "ragged", "scratched", "cage", "crown", "bier_hung", "coffin_hung", "web", "net", "dais", "sunk", "stair", "carved", "daylight"]
+const HUNG := ["arms", "cloth", "pipe", "ragged", "scratched", "cage", "crown", "bier_hung", "coffin_hung", "web", "net", "dais", "sunk", "stair", "carved", "daylight"]
 const SIDES := {"n": Vector2i(0, -1), "s": Vector2i(0, 1), "e": Vector2i(1, 0), "w": Vector2i(-1, 0)}
 
 
@@ -122,6 +122,9 @@ static func lay(b: Variant, rm: Dictionary) -> void:
 		if h.fine:
 			h.fine.settle()
 			(b.fine as Array).append(h.fine)
+		for m: FINE in h.movers:
+			m.settle()
+			(b.fine as Array).append(m)
 
 
 ## Writes in a thing's own frame: u to its right hand, v the way it faces, y from the floor.
@@ -134,6 +137,9 @@ class Hand extends RefCounted:
 	var out := Vector2i(0, 1)
 	var wants := false                                          # its room is drawn finer than its voxels (SiteFine)
 	var fine: FINE = null
+	var movers: Array = []                                      # what of it can move, each a FINE of its own
+	var _kept: FINE = null
+	var _airy := false
 
 	func _init(p_b: Variant, p_rm: Dictionary, q: Array) -> void:
 		b = p_b
@@ -151,7 +157,25 @@ class Hand extends RefCounted:
 			while fy > int(rm.fy) - 24 and bool(b.air(x, fy - 1, z)):
 				fy -= 1
 
+	## What is laid from here to stays() can move: drawn by itself, about `pivot` (this frame). `airy`: it is only drawn, nobody walks into it.
+	## In a room that is not drawn finer it stays where it is, as voxels.
+	func moves(id: String, kind: String, pivot: Vector3, way := Vector2(0, 1), airy := false) -> void:
+		if not wants:
+			return
+		_kept = fine
+		fine = FINE.new(b, self)
+		_airy = airy
+		fine.mover = {id = "%d_%d_%s" % [x, z, id], kind = kind, at = at(pivot.x, pivot.y, pivot.z), way = Vector3(out.y * way.x + out.x * way.y, 0.0, -out.x * way.x + out.y * way.y).normalized()}
+		movers.append(fine)
+
+	func stays() -> void:
+		if wants:
+			fine = _kept
+			_airy = false
+
 	func dot(u: int, y: int, v: int, g: StringName, shade := -1) -> void:
+		if _airy:
+			return
 		var px := x + out.y * u + out.x * v
 		var pz := z - out.x * u + out.y * v
 		if wants and y >= 0 and _fine().takes(px, fy + y, pz):

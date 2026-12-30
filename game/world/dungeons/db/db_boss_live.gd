@@ -139,7 +139,7 @@ static func make(p_sd: ValleySiteDungeons, p_slot: int, prep: Dictionary, site: 
 		t = _lap(p_sd, "his numbers", t)
 		n._resume(save.boss_phase(n.site_id) if save != null else 0)
 		t = _lap(p_sd, "body", t)
-	if n.level == int(c.level) and not LordPieces.of(n.plan).is_empty():
+	if n.level == int(c.level) and (c.def as Dictionary).has("event"):
 		n.best = bestiary
 		n.finished = settled
 		n.event = LordEvent.make(n, not (prep.get("meshes", []) as Array).is_empty())
@@ -506,8 +506,12 @@ func step() -> void:
 		fight.dark = was_dark and SiteLoot.spare_k(_session(), striker, "dark") > 0.0       # (one who sees in the dark has his whole tell)
 		var w := fight.windup(swing_n, base_windup, known(striker), rec.has("maimed_s"))
 		fight.dark = was_dark
+		if String(w.sig) == "" and String(w.stroke) == "":      # his everyday blow comes fast, never faster than one can see it
+			w.s = maxf(float(w.s), float(DbBossBook.rules().get("plain_min_s", 0.0)))
 		_cur = w
 		rec.hold_t = maxf(0.05, float(w.s) - (now - float(rec.windup_at)))
+		if was_dark:
+			_heard(rec)
 		rec.windup_s = float(w.s)
 		_shape(rec, w)
 		rec["turns_s"] = float(w.turns_s)      # a false stroke is one from the start: its sign shows (0: it is what it seems)
@@ -547,8 +551,67 @@ func step() -> void:
 		_gaze(rec)
 	if event != null:
 		event.tick(rec, who, now)
+	_apart(rec, now)
 	BossCaster.tick(self, rec, who, now)              # cloud SK magic: the one spell of a boss that has one
 	_room_tick(rec, now)
+
+
+## Two blows from two sides never land closer together than `blows_apart_s`: the later one is held back, and shown as much longer.
+func _apart(rec: Dictionary, now: float) -> void:
+	var least := float(DbBossBook.rules().get("blows_apart_s", 0.0))
+	if least <= 0.0:
+		return
+	var by: Array = []
+	for o: Dictionary in [rec] + (add_ids + household).map(func(id: String) -> Dictionary: return best.find(id)):
+		if o.is_empty() or by.has(o):
+			continue
+		if o.has("held_back") and float(o.hold_t) <= 0.0:      # his next blow takes as long as ever
+			o.windup_s = float(o.windup_s) - float(o.held_back)
+			o.erase("held_back")
+		if bool(o.alive) and float(o.hold_t) > 0.0 and not bool(o.get("db_held", false)) and float(o.hold_t) < 10.0:
+			o["lands_at"] = now + float(o.hold_t)
+		if float(o.get("lands_at", -INF)) > now - least:
+			by.append(o)
+	by.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a.lands_at) < float(b.lands_at))
+	for i in range(1, by.size()):
+		var o2: Dictionary = by[i]
+		var late := float((by[i - 1] as Dictionary).lands_at) + least - float(o2.lands_at)
+		if late <= 0.0 or float(o2.hold_t) <= 0.0:
+			continue
+		if o2 == rec and (_gaze_at > now or event != null and (event.at_stone() or event.charging != "")):
+			continue                                # (these go by a clock of their own)
+		o2.hold_t = float(o2.hold_t) + late
+		o2.windup_s = float(o2.windup_s) + late
+		o2.lands_at = float(o2.lands_at) + late
+		if o2 != rec:                               # (the lord's own is told anew for every blow)
+			o2["held_back"] = float(o2.get("held_back", 0.0)) + late
+
+
+## In his dark one hears him before one sees him: a breath, his foot on the stone, and the crown catches what light there is.
+func _heard(rec: Dictionary) -> void:
+	_cue(fight.phase, "breath")
+	var at := best.cell_to_world(rec.cell as Vector3)
+	var v: Variant = sd.get(&"host") if sd != null else null
+	var bank: Variant = (v as Object).get(&"sound_bank") if v is Object and is_instance_valid(v) else null
+	if bank is SoundBank and is_instance_valid(bank):
+		(bank as SoundBank).play_3d(&"pl_breath_near", at + Vector3.UP * 1.6, SoundBank.BUS_SFX, 12, slot, 0.8, 3.0, 28.0, "")
+		(bank as SoundBank).play_3d(&"pe_step_stone_heavy", at, SoundBank.BUS_SFX, 11, slot, 0.85, 3.0, 24.0, "")
+	if not is_inside_tree() or DisplayServer.get_name() == "headless":
+		return
+	if _glint == null:
+		_glint = OmniLight3D.new()
+		_glint.name = "Glint"
+		_glint.top_level = true
+		_glint.light_color = Color("ffd98a")
+		_glint.omni_range = 1.8
+		_glint.shadow_enabled = false
+		add_child(_glint)
+	_glint.global_position = at + Vector3.UP * (best._height_of(rec) + 0.15) + Vector3(sin(float(rec.yaw)), 0.0, cos(float(rec.yaw))) * 0.45
+	var tw := _glint.create_tween()
+	tw.tween_property(_glint, ^"light_energy", 0.0, 0.5).from(2.4)
+
+
+var _glint: OmniLight3D = null
 
 
 ## The sign of the named stroke `st`: told once in a fight, its cue every time.
@@ -828,7 +891,12 @@ func _start_room(actions: Array, striker: int) -> void:
 		match a:
 			"adds":
 				var n := 0
+				var one := not LordBowls.of(plan).is_empty()      # in a hall laid by hand they come one after another: three who strike by turns leave no breath between two blows
 				for id: String in add_ids:
+					if one and n > 0:
+						_next_add = maxf(_next_add, 0.0)
+						_add_for = striker
+						break
 					var rec := best.find(id)
 					if household.has(id) and not rec.is_empty() and _bones_whole(rec):
 						rec.rise_at = now + DungeonBestiary.STIR_S      # felled, and nobody broke his bones: he comes again
@@ -866,7 +934,29 @@ func _start_room(actions: Array, striker: int) -> void:
 				_room[a] = {next = now}
 
 
+## In a hall laid by hand: the next of his people steps out some seconds after the one before him has fallen.
+var _next_add := -1.0                     # -1: nobody is to come; 0: when the one who is out falls; else at this time
+var _add_for := 0
+
+func _add_tick(now: float) -> void:
+	if _next_add < 0.0:
+		return
+	var out := add_ids.any(func(id: String) -> bool:
+		var a := best.find(id)
+		return not a.is_empty() and bool(a.alive) and not bool(a.get("db_held", false)))
+	if out:
+		_next_add = 0.0
+		return
+	if _next_add == 0.0:
+		_next_add = now + float(DbBossBook.rules().get("next_add_s", 6.0))
+	elif now >= _next_add:
+		_next_add = -1.0
+		if add_ids.any(func(id2: String) -> bool: return bool(best.find(id2).get("db_held", false))):
+			_start_room(["adds"], _add_for)
+
+
 func _room_tick(rec: Dictionary, now: float) -> void:
+	_add_tick(now)
 	var R: Dictionary = (DbBossBook.rules().get("room", {}) as Dictionary)
 	for a: String in _room.keys():
 		var st: Dictionary = _room[a]

@@ -21,6 +21,7 @@ extends RefCounted
 ## most); collision, walk lint, play and banners are checked headless (test_valley_site_dungeon_mount).
 
 const SiteFine := preload("res://world/dungeons/site/site_fine.gd")
+const SiteMovers := preload("res://world/dungeons/site/site_movers.gd")
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const S := 1.0 / 16.0
 const CHUNK := 32               # one collision shape a chunk: its tree is built on the main thread, a chunk a step
@@ -155,6 +156,7 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 	_lap(ms, "collision")
 	var meshes: Array = []
 	var fines: Array = []
+	var movers: Array = []                             # what of a room's own things can move (SiteMovers)
 	if want_vis:
 		var under := SiteFine.hide(built)              # what is drawn finer than its voxels is not drawn twice
 		DungeonBestiary.warm(fielded.roster)       # the first sight of a species builds its model: 2.3 s in the frame
@@ -164,7 +166,11 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 		SiteFine.show_again(built, under)
 		_lap(ms, "meshes")
 		for f: RefCounted in built.get("fine", []):
-			fines.append(f.call(&"mesh", off))
+			var mv: Dictionary = f.get("mover")
+			if mv.is_empty():
+				fines.append(f.call(&"mesh", off))
+			else:
+				movers.append(mv.merged({mesh = f.call(&"mesh", -(mv.at as Vector3)), at = ((mv.at as Vector3) + off) * S}, true))
 	for f2: RefCounted in built.get("fine", []):
 		f2.call(&"done")
 	_lap(ms, "fine")
@@ -193,7 +199,7 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 		built = built, level = level, cleared = cleared, local_off = off,
 		walk_ok = bool(walk.get("ok", false)),
 		reach_n = reach.size(), occupants = occ.get("occupants", []), occupants_ok = bool(occ.get("ok", false)),
-		lights = SiteDungeonLights.plan(built), faces = faces, meshes = meshes, fines = fines,
+		lights = SiteDungeonLights.plan(built), faces = faces, meshes = meshes, fines = fines, movers = movers,
 		reach = reach, roster = fielded.roster, pack_bodies = fielded.pack_bodies, best_seed = best_seed, best_pre = best_pre,
 		delve = delve, posts = posts, room_cells = room_cells, near_cells = near_cells, ms = ms,
 	}
@@ -573,6 +579,8 @@ func _assembly(slot: int, prep: Dictionary, ctx: Dictionary) -> Array:
 		for i3 in fines.size():
 			if fines[i3] != null:
 				steps.append(["mesh", _as_fine.bind(vis, i3, fines[i3])])
+		if not (prep.get("movers", []) as Array).is_empty():
+			steps.append(["movers", _as_movers.bind(vis, prep.movers)])
 		steps.append(["dressing", _as_dressing.bind(vis, prep)])
 		if prep.get("water_mesh", null) != null:
 			steps.append(["water", _as_water.bind(n, prep)])
@@ -815,6 +823,12 @@ func _as_fine(vis: Node3D, i: int, m: ArrayMesh) -> void:
 	vis.add_child(mi)
 
 
+func _as_movers(vis: Node3D, list: Array) -> void:
+	var n := SiteMovers.new()
+	n.setup(list, func(mi: MeshInstance3D) -> void: _dress_mesh(mi, world.get(&"dungeon_view")))
+	vis.add_child(n)
+
+
 static func _dress_mesh(mi: MeshInstance3D, view: Variant) -> void:
 	if view is InteriorView:
 		for si in mi.mesh.get_surface_count():
@@ -970,12 +984,13 @@ func room_at(slot: int, w: Vector3) -> String:
 	var c := world_cell(slot, w) + Vector3(origin)
 	var ids: Array = (built.rooms as Dictionary).keys()
 	ids.sort()
-	for id: Variant in ids:
-		var rm: Dictionary = built.rooms[id]
-		var lo: Vector3i = rm.lo
-		var hi: Vector3i = rm.hi
-		if c.x >= lo.x and c.x < hi.x and c.z >= lo.z and c.z < hi.z and c.y >= lo.y - 2 and c.y < hi.y:
-			return String(id)
+	for deep: int in [2, 14]:                      # (a floor laid by hand goes down in steps: who stands in the pit is in the room, unless another lies there)
+		for id: Variant in ids:
+			var rm: Dictionary = built.rooms[id]
+			var lo: Vector3i = rm.lo
+			var hi: Vector3i = rm.hi
+			if c.x >= lo.x and c.x < hi.x and c.z >= lo.z and c.z < hi.z and c.y >= lo.y - deep and c.y < hi.y:
+				return String(id)
 	return ""
 
 
