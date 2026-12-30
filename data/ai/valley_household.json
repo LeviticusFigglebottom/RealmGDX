@@ -4,7 +4,7 @@
   "version": 1,
   "doc": "Lane N, the household (docs/cloud/n/reach/household.md): who comes to the wedding, the children as they grow, the family's own hours, an illness and a death. Read by game/scenes/valley/n/valley_household.gd. Hours are of the clock, `to` left out. Days are days since the birth, the wedding or the first cough. {tokens} are filled by code.",
   "wedding": {"doc": "days: so many mornings the neighbours come, after that the two are wed alone. feast_h: hours at the inn after the vows. treat_cp: ale for everybody; those who drank it think treat_pm better of him. shy_pm: whoever thinks less of him stays away.",
-    "from": 9, "until": 14, "days": 3, "least": 6, "most": 12, "feast_h": 3, "treat_cp": 40, "treat_pm": 40, "shy_pm": -150, "talk_days": 2, "shut": ["siege", "plague", "fire"],
+    "from": 9, "until": 14, "days": 3, "least": 9, "most": 12, "feast_h": 3, "treat_cp": 40, "treat_pm": 40, "shy_pm": -150, "talk_days": 2, "shut": ["siege", "plague", "fire"],
     "never": ["night_watch", "marta_quillfeather", "maud_harrow"], "never_roles": ["child", "guard"], "ring_m": 3.2},
   "stages": {"doc": "from which day after the birth: a cradle by the door, small (before the door), child (plays), youth (lends a hand); grown is children.grown_after_days of valley_family.json",
     "small": 3, "child": 8, "youth": 14, "small_scale": 0.78},

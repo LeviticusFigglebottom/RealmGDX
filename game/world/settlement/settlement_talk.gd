@@ -173,7 +173,19 @@ func _person_for(cand: Dictionary) -> int:
 		return 0
 	_cur = String(tw.rec["id"])
 	var st := _store()
-	return int(st.call(&"person_by_key", StringName(String(cand.key)))) if st != null else 0
+	var id := int(st.call(&"person_by_key", StringName(String(cand.key)))) if st != null else 0
+	return id if id != 0 or st == null else _born_since(st, tw, String(cand.key))
+
+
+## Lane N: a child of the player's (ValleyHousehold) came to the place after its people had been laid out: it is one of them from now on.
+func _born_since(st: Object, tw: SettlementCrowd.Town, key: String) -> int:
+	for r: Dictionary in tw.cast["residents"]:
+		if String(r["id"]) == key and r.has("of_him"):
+			var id := int(st.call(&"add_person", {"key": key, "name": String(r["name"]), "first": String(r["name"]).get_slice(" ", 0), "role": "role.laborer", "age_band": String(r["age_band"]),
+				"sex": String(r["sex"]), "wealth": 0, "home": st.get(&"venue"), "location": st.get(&"venue")}))
+			st.call(&"advance_ticks", 0)
+			return id
+	return 0
 
 
 ## Opens a talk with a drawn resident by key (tests, captures): the same path as the interact key.
