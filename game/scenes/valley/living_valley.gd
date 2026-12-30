@@ -5496,7 +5496,7 @@ func _valley_spells() -> ValleySpellCaster:
 	if ai_director != null and is_instance_valid(ai_director) and ai_director.residents != null:
 		_fire_crew = ValleyFireCrew.new()
 		_fire_crew.bind(_spells, ai_director.residents)
-		_fire_crew.burnt = func(a: ValleyResidents.Agent, harm: float) -> void: town_fighters().burnt_by_fire(a, harm)      # cloud SK
+		_fire_crew.burnt = town_fighters().burnt_by_fire      # cloud SK
 		_fire_crew.thrown.connect(func(from: Vector3, to: Vector3) -> void:
 			spell_form_vfx().play("water", "cone", from, from + (to - from).limit_length(4.0), {}))
 	ValleyWorks.of(self).fire.bind(_spells)      # lane DG: what a player raised burns as a cottage does
