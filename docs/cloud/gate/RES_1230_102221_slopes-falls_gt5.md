@@ -1,4 +1,4 @@
-# Result 1230_102221_slopes-falls_gt5 (partial, 10:46 UTC, by GT5; 9 of 13)
+# Result 1230_102221_slopes-falls_gt5 (partial, 10:49 UTC, by GT5; 10 of 13)
 - taken by GT5, 2026-12-30 10:23 UTC
 - branch: claude/prod-slopes-falls @ 556e67ea; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -13,8 +13,9 @@
 | test_home_plants | **red** (exit 1) | 437 | 4.7 | 0 | 1 |
 | test_another_ground_again | **red** (exit 1) | 291 | 4.5 | 0 | 1 |
 | test_home_plants_again | **red** (exit 1) | 438 | 4.8 | 0 | 1 |
+| test_another_ground_before_the_falls | **red** (exit 1) | 259 | 4.5 | 0 | 1 |
 
-Still to come: test_another_ground_on_base, test_home_plants_on_base, test_another_ground_before_the_falls, test_home_plants_before_the_falls
+Still to come: test_another_ground_on_base, test_home_plants_on_base, test_home_plants_before_the_falls
 
 
 
@@ -39,4 +40,10 @@ SUMMARY 1 FAILED
 ```
 FAIL playtest-2026-12-23_slopes_f3: none in the way of anything (6008 looked at)
 FAIL playtest-2026-12-23_slopes_f3, the thing in the tree: none in the way of anything (6007 looked at)
+```
+
+### test_another_ground_before_the_falls: failing lines
+```
+FAIL and the same when it is opened inside another journey: 1279 differ
+SUMMARY 1 FAILED
 ```
