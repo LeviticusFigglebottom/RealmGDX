@@ -1,6 +1,6 @@
-# Result 1229_235501_weapons-round2b_gt6 (part, 4 to come, by GT6)
+# Result 1229_235501_weapons-round2b_gt6 (part, 3 to come, by GT6)
 - branch: claude/prod-weapons-round2-1229 @ 61241e44; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 3 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **3 pass, 4 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 4
 
 1 name(s) not on the branch, not run.
 
@@ -17,6 +17,7 @@ GT6 takes besides, 00:14 UTC: test_throwing; .
 | test_town_dead | 61241e44 | pass | 179 | 4.6 | 0 |
 | test_deaths_valley | 61241e44 | **NOT RUN** | 0 |  | 0 |
 | test_throwing [--fixed-fps 60] | 61241e44 | pass | 131 | 4.7 | 0 |
+| test_defeat_frame (old_build) | 86ae5988 | **FAIL** rc=1 | 201 | 4.7 | 0 |
 
 **test_wind_mercy_lock [--fixed-fps 60]** @ 61241e44 (rc=1, 90 s)
 ```
@@ -39,4 +40,9 @@ FAIL DF3 no frame of the defeat or the wake over 100 ms  [longest, best of up to
 **test_deaths_valley** @ 61241e44 (rc=-2, 0 s)
 ```
 no such suite on this commit
+```
+
+**test_defeat_frame (old_build)** @ 86ae5988 (rc=1, 201 s)
+```
+FAIL DF3 no frame of the defeat or the wake over 100 ms  [longest, best of up to 3: cpu 108 ms, clock 111 ms, an hour's step 0.1 ms]
 ```
