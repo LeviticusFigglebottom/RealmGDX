@@ -1298,3 +1298,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 18:31 UTC: heartbeat (running: 1230_174953_motion_gt3 test_out_of_the_water, 1230_174953_motion_gt3 test_plant_bodies, 1230_182430_people_gt3 test_person_foe; 40 waiting)
 - 2026-12-30 18:32 UTC: GT3 takes of 1230_183011_wall15 (766bcba2): test_wall_camera. Results in RES_1230_183011_wall15_gt3.md.
 - 2026-12-30 18:35 UTC: GT3 takes test_first_evening_keys of the preview (f777cb9e), before everything else.
+- 2026-12-30 18:38 UTC: GT3 takes test_db_bosses_e2e of the preview (f777cb9e); test_first_evening_keys is GT5's.
