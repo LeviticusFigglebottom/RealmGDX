@@ -12,8 +12,12 @@ const NEAR := 4                        # voxels: so much covered air before some
 const FAR := 40                        # 2.5 m under a roof all the way: a room
 
 
+static var took_us := 0                # what the last house cost, for whoever measures
+
+
 ## Marks the panes in `surfs` ([[arrays, glows], ..]), meshed from `vol` at `offset` voxels.
 static func mark(surfs: Array, vol: VoxelVolume, offset: Vector3) -> void:
+	var t0 := Time.get_ticks_usec()
 	var data := PackedByteArray()
 	var tops := {}
 	for sf: Array in surfs:
@@ -23,7 +27,7 @@ static func mark(surfs: Array, vol: VoxelVolume, offset: Vector3) -> void:
 		var v: PackedVector3Array = sf[0][Mesh.ARRAY_VERTEX]
 		var nn: PackedVector3Array = sf[0][Mesh.ARRAY_NORMAL]
 		var asked := {}                       # a hand's breadth of glass and its way -> -1 street, 1 room
-		var votes := {}                       # a window or so of one wall -> the sum of them
+		var votes := {}                       # a window or so of one wall -> [the sum of them, how many, where one of them is]
 		var keys: Array = []
 		keys.resize(v.size())
 		for i in v.size():
@@ -42,18 +46,22 @@ static func mark(surfs: Array, vol: VoxelVolume, offset: Vector3) -> void:
 			if asked.has(k):
 				continue
 			asked[k] = _side(data, vol.get_size(), c, n, tops)
-			var had: Vector2 = votes.get(wall, Vector2.ZERO)
-			votes[wall] = had + Vector2(float(asked[k]), 1.0)
-		if keys.is_empty() or votes.is_empty():
+			var had: Array = votes.get(wall, [0.0, 0.0, c])
+			votes[wall] = [float(had[0]) + float(asked[k]), float(had[1]) + 1.0, had[2]]
+		if votes.is_empty():
 			continue
+		var rooms := {}
+		for w: Array in votes:
+			rooms[w] = _room(w, votes, data, vol.get_size(), tops)
 		for i in v.size():
 			if typeof(keys[i]) == TYPE_ARRAY:
-				uv[i].y = TO_ROOM if _room(keys[i], votes) else TO_STREET
+				uv[i].y = TO_ROOM if bool(rooms[keys[i]]) else TO_STREET
 		sf[0][Mesh.ARRAY_TEX_UV] = uv
+	took_us = Time.get_ticks_usec() - t0
 
 
 ## The two faces of a window are asked together: what one leaves open the other settles.
-static func _room(k: Array, votes: Dictionary) -> bool:
+static func _room(k: Array, votes: Dictionary, data: PackedByteArray, sz: Vector3i, tops: Dictionary) -> bool:
 	var own := _mean(votes[k])
 	var n: Vector3i = k[0]
 	var other := NAN
@@ -62,13 +70,44 @@ static func _room(k: Array, votes: Dictionary) -> bool:
 		if votes.has(k2):
 			other = _mean(votes[k2])
 			break
-	if is_nan(other) or own > 0.1 or own < -0.5:      # it knows by itself: a pane between two rooms has two of them, one in a ruin none
+	if own > 0.1 and other > 0.1:             # a roof on both sides: two rooms, or a window under a gate's arch, in an open hall
+		return _open_ways(data, sz, (votes[k] as Array)[2], n, tops) < 3
+	if is_nan(other) or own > 0.1 or own < -0.5:      # it knows by itself
 		return own > 0.0
 	return own > other
 
 
-static func _mean(v: Vector2) -> float:
-	return v.x / v.y
+static func _mean(v: Array) -> float:
+	return float(v[0]) / float(v[1])
+
+
+## Of eight ways from before the pane, how many lead out under the sky: under a gate's arch three and more, as for an eye (VoxelOverworld.room_of).
+static func _open_ways(data: PackedByteArray, sz: Vector3i, c: Vector3i, n: Vector3i, tops: Dictionary) -> int:
+	var layer := sz.x * sz.z
+	var out := 0
+	for k in 8:
+		var way := Vector2.from_angle(TAU * float(k) / 8.0)
+		for d in range(1, 176):
+			var p := c + n * 12 + Vector3i(roundi(way.x * d), 0, roundi(way.y * d))
+			if p.x < 0 or p.z < 0 or p.x >= sz.x or p.z >= sz.z or p.y < 0 or p.y >= sz.y:
+				out += 1
+				break
+			var col := p.x + sz.x * p.z
+			if data[col + layer * p.y] != 0:
+				break
+			if _top(data, sz, col, tops) <= p.y:
+				out += 1
+				break
+	return out
+
+
+static func _top(data: PackedByteArray, sz: Vector3i, col: int, tops: Dictionary) -> int:
+	if not tops.has(col):
+		var y := sz.y - 1
+		while y > 0 and data[col + sz.x * sz.z * y] == 0:
+			y -= 1
+		tops[col] = y
+	return tops[col]
 
 
 ## 1 when from `c` along `n` one stays under a roof or comes to a wall, -1 when the sky opens, 0 when it opens behind something that stands close.
@@ -83,17 +122,12 @@ static func _side(data: PackedByteArray, sz: Vector3i, c: Vector3i, n: Vector3i,
 		if p.y < 0 or p.y >= sz.y:
 			return -1
 		var col := p.x + sz.x * p.z
-		if not tops.has(col):
-			var y := sz.y - 1
-			while y > 0 and data[col + layer * y] == 0:
-				y -= 1
-			tops[col] = y
 		if data[col + layer * p.y] != 0:
 			if free > NEAR:
 				return 1
 			shut = true
 			free = 0
-		elif int(tops[col]) <= p.y:
+		elif _top(data, sz, col, tops) <= p.y:
 			return 0 if shut else -1
 		else:
 			free += 1

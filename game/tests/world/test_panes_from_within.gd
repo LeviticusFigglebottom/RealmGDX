@@ -9,6 +9,7 @@ extends SceneTree
 ##        a room whose walls come half a second after the eye (a load) is right in the frame they come. Planted "walk", as it was: later than that
 ##   PW5  a lens at rest in the doorway, over the hero's shoulder, sees the room's side; so does one in the street through the open door. Planted: panes
 ##        that carry nothing, judged by the eye alone
+##   PW7  a house of its own making: a room with a window on a gate's passage, and one on an open hall on posts: from there they burn at night, from the room not
 ##   PW6  every pane of every house carries its side
 ##   godot --headless --path game --script res://tests/world/test_panes_from_within.gd [-- kinds=temple,inn]
 
@@ -21,6 +22,8 @@ const STAIR := Vector3(-5.3, 2.45, 0.3)      # over the lower steps of the Flago
 var bad := 0
 var through := 0                             # panes of a room seen from the street
 var told := {}
+var us := 0
+var most := 0
 var arch := 0
 var _door := Vector3.ZERO
 var _door_n := Vector3.BACK
@@ -76,14 +79,64 @@ func _wrong(at: Vector3, panes: Array, from_room: bool, bare := false) -> Vector
 		# from the street one sees through an open door too: then it is the room's side
 		var room := from_room or _by_door(at, p[0])
 		if not room and _ow.room_of((p[0] as Vector3) + (p[1] as Vector3) * 0.8) > 0.0:
-			arch += 1                        # a window under a gate's arch or in an open hall: either side of it is somebody's room
-			continue
-		through += 1 if room and not from_room else 0
+			arch += 1                        # a window under a gate's arch or in an open hall: a room by the same measure as for an eye, or it is the street
+			room = true
 		var good := b.x < 0.06 and b.y > 0.28 if room else b.x > 0.4 and b.y < 0.08
 		out.y += 0 if good else 1
 		if not good and not bare:
 			told["%s to %s, room before it %s: %s" % [(p[0] as Vector3).snappedf(0.1), p[1], room, _walls((p[0] as Vector3) + (p[1] as Vector3) * 0.8)]] = true
 	return out
+
+
+## A volume made here: a closed room, a passage under a roof along its one side, a hall on posts at its other, a pane towards each.
+func _arches() -> void:
+	var craft: Object = (load("res://world/grammar/voxel_craft.gd") as GDScript).new()
+	craft.set("surfaces_only", true)
+	var from: VoxelVolume = (craft.call("grow_structure", "inn", 114, {}) as Dictionary)["vol"]
+	var pal := from.get_data()
+	var sf: Array = from.call(&"mesh_surfaces", Vector2i.ZERO, Vector2i(from.get_size().x, from.get_size().z), S, Vector3.ZERO, true)
+	var glass := 0
+	for a: Array in sf:                      # the inn's own glass and one of its stones
+		if bool(a[1]):
+			for i in (a[0][Mesh.ARRAY_VERTEX] as PackedVector3Array).size():
+				if absf((a[0][Mesh.ARRAY_TEX_UV] as PackedVector2Array)[i].y - PANE) < 0.5:
+					var q := (((a[0][Mesh.ARRAY_VERTEX] as PackedVector3Array)[i] / S) - (a[0][Mesh.ARRAY_NORMAL] as PackedVector3Array)[i] * 0.5).floor()
+					glass = maxi(glass, pal[int(q.x) + from.get_size().x * (int(q.z) + from.get_size().z * int(q.y))])
+	var stone := 0
+	for b: int in pal:
+		if b != 0 and b != glass:
+			stone = b
+			break
+	var sz := from.get_size()
+	var d := PackedByteArray()
+	d.resize(pal.size())
+	var put := func(x0: int, x1: int, y0: int, y1: int, z0: int, z1: int, id: int) -> void:
+		for y in range(y0, y1):
+			for z in range(z0, z1):
+				for x in range(x0, x1):
+					d[x + sz.x * (z + sz.z * y)] = id
+	put.call(8, 100, 40, 43, 10, 74, stone)            # one roof over all
+	put.call(8, 12, 0, 40, 10, 74, stone)              # the passage's far wall: x 12 to 36, open at both ends
+	put.call(36, 38, 0, 40, 10, 74, stone)             # the room, x 38 to 68
+	put.call(68, 70, 0, 40, 10, 74, stone)
+	put.call(36, 70, 0, 40, 10, 12, stone)
+	put.call(36, 70, 0, 40, 72, 74, stone)
+	for z in [10, 40, 72]:
+		put.call(97, 99, 0, 40, z, z + 2, stone)       # the hall on posts, x 70 to 99
+	put.call(36, 38, 18, 30, 36, 44, glass)
+	put.call(68, 70, 18, 30, 36, 44, glass)
+	from.set_data(d)
+	var surfs: Array = from.call(&"mesh_surfaces", Vector2i.ZERO, Vector2i(sz.x, sz.z), S, Vector3.ZERO, true)
+	PaneSides.mark(surfs, from, Vector3.ZERO)
+	var got := {}
+	for a: Array in surfs:
+		if bool(a[1]):
+			for i in (a[0][Mesh.ARRAY_VERTEX] as PackedVector3Array).size():
+				var n: Vector3 = a[0][Mesh.ARRAY_NORMAL][i]
+				if absf(n.x) > 0.9:
+					got["%s %s" % ["passage" if a[0][Mesh.ARRAY_VERTEX][i].x < 50.0 * S else "hall", "room's" if (n.x > 0.0) == (a[0][Mesh.ARRAY_VERTEX][i].x < 50.0 * S) else "street's"]] = snappedf(a[0][Mesh.ARRAY_TEX_UV][i].y, 0.01)
+	_ok(got.size() == 4 and got["passage room's"] > PANE and got["hall room's"] > PANE and got["passage street's"] < PANE and got["hall street's"] < PANE,
+			"PW7 a window on a gate's passage and one on an open hall burn there and not in the room", str(got))
 
 
 ## In at the door and out again at 1.6 m a second: [frames between what room_of says of the eye and the glass having it, at the most;
@@ -161,6 +214,8 @@ func _run() -> void:
 			continue
 		_door = door["at"]
 		_door_n = door["n"]
+		us += PaneSides.took_us
+		most = maxi(most, PaneSides.took_us)
 		var panes: Array = []
 		for sf: Array in kit._surface_arrays(kit.part_key(part)):
 			if not bool(sf[1]):
@@ -244,9 +299,11 @@ func _run() -> void:
 			VoxelOverworld.within_planted = ""
 			_ok(low.x > 0 and low.y == low.x, "PW3 PLANTED: no roof seen over the stair, %d of %d panes are lit from within" % [low.y, low.x])
 		body.free()
+	_arches()
 	_ok(houses >= mini(8, kinds.size()) and inside.y == 0, "PW1 in %d houses %d panes seen from within: dark at 23:00, day at noon; %d are not" % [houses, inside.x, inside.y], "; ".join(wrong))
 	_ok(unsaid == 0, "PW6 every pane says which side it is, %d do not" % unsaid)
-	_ok(outside.x > arch * 4 and outside.y == 0, "PW2 from the street %d: lit at 23:00, dim at noon; %d are not (%d more under an arch, not judged)" % [outside.x, outside.y, arch])
+	_ok(outside.x > 0 and outside.y == 0, "PW2 from the street %d: lit at 23:00, dim at noon; %d are not (%d of them stand under a roof there)" % [outside.x, outside.y, arch])
 	_ok(slow.y == slow.x and slow.x > 0, "PW3 PLANTED: a cut seen late, %d of %d are lit from within" % [slow.y, slow.x])
+	print("  marking the panes: %.1f ms a house, %.1f at the most (0 for one read from the disk)" % [us / 1000.0 / kinds.size(), most / 1000.0])
 	print("test_panes_from_within: %s" % ("PASS" if bad == 0 else "FAIL (%d)" % bad))
 	quit(0 if bad == 0 else 1)
