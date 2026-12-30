@@ -79,7 +79,7 @@
   "crowfoot": [0, 0, 34, 56, "mid"],
   "wild_tulip": [0, 0, 34, 56, "mid"],
   "tumbleweed": [0, 0, 34, 56, "mid"],
-  "termite_mound": [0, 0, 34, 56, "mid"],
+  "termite_mound": [0, 0, 16, 28, "mid"],
   "spear_aloe": [0, 0, 34, 56, "mid"],
   "desert_melon": [0, 0, 26, 48, "mid"],
   "dune_bones": [0, 0, 26, 48, "mid"],
@@ -167,6 +167,7 @@
   "sea_lavender": [0, 0, 34, 56, "mid"],
   "wheat": [0, 0, 42, 60, "mid"],
   "hang": [0, 0, 40, 62, "mid"],
+  "rim_stones": [0, 0, 40, 62, "mid"],
   "hang_wood": [0, 0, 40, 62, "mid"]
  },
  "default": {

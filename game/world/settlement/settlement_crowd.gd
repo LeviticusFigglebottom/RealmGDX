@@ -258,7 +258,7 @@ func setup(p_world: Object, p_clock: ValleyClock, design: Object, opts: Dictiona
 		tw.rec = rec
 		var sid := int(rec.get("settlement_id", 0))
 		var mine: Array = notables.filter(func(n: Variant) -> bool:
-			return sid != 0 and n is Dictionary and int((n as Dictionary).get("residence", 0)) == sid)
+			return sid != 0 and not rec.has("of") and n is Dictionary and int((n as Dictionary).get("residence", 0)) == sid)
 		tw.cast = SettlementPeople.cast(rec, seed_val, mine)
 		if CityDay.has_day(rec) or VillageDay.has_day(rec):      # (in a village: who keeps the chapel and the churchyard, no watch)
 			CityDay.appoint(rec, tw.cast, seed_val)
@@ -1536,6 +1536,8 @@ func _spot(tw: Town, a: Agent, ri: int, kind: String, id: String, bmap: Dictiona
 	if kind == "centre" and tw.keeps.has(ri) and id == SettlementStall.TYPE:      # lane N: behind the counter of his own stall
 		var own: int = tw.keeps[ri]
 		var turn := float(int(pieces[own].get("rot", 0))) * PI * 0.5
+		if pieces[own].has("dir"):                             # it stands along its square, whichever way that lies
+			turn = atan2((pieces[own]["dir"] as Vector2).x, (pieces[own]["dir"] as Vector2).y)
 		var sp: Vector2 = pieces[own]["pos"]
 		var at := func(l: Vector2) -> Vector2:
 			var w := Basis(Vector3.UP, turn) * Vector3(l.x, 0.0, l.y)

@@ -13,7 +13,7 @@ static func record_of(design: RegionDesign, settlement_id: int) -> Dictionary:
 	if design == null or settlement_id == 0:
 		return {}
 	for rec: Dictionary in design.settlement_recs:
-		if int(rec["settlement_id"]) == settlement_id:
+		if int(rec["settlement_id"]) == settlement_id and not rec.has("of"):      # the village, not a hamlet of its parish
 			return rec
 	return {}
 

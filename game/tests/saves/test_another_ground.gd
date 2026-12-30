@@ -117,11 +117,18 @@ func _run() -> void:
 			lv.action_quick_save()
 			DirAccess.copy_absolute(p, lv.quick_save_path())
 			var before := Vector3(ValleyMounts.of(lv).stable["pos"])
-			# The running journey has seen the ground where the old one's windmill stands, and heard something: the old save, from before either was
-			# kept, took both over, and its places have bodies only where nobody has been.
+			# What was chance: the running journey has seen the ground where the old one's windmill stands (its places have bodies only where
+			# nobody has been), and the forms of the two places the past has left are in a worker's hands at the very moment of the load.
 			var seen := MapKnowledge.register(lv.session).reveal(lv.local_slot, Vector3(120.0, 0.0, -48.0), 90.0)
+			var past := lv.find_child("MemoryPlaces", true, false) as MemoryStand
+			var shaping := 0
+			for r: Dictionary in past.rows if past != null else []:
+				if past.is_up(String(r["id"])):
+					past._drop(String(r["id"]))
+				past._start(r)
+				shaping += 1
 			RumourBook.register(lv.session).slot(lv.local_slot)["planted"] = true
-			_ok(seen > 0, "planted: the new one has uncovered %d squares round the old one's windmill" % seen)
+			_ok(seen > 0 and shaping == 2, "the new one has uncovered %d squares round the old one's windmill, %d forms are being shaped" % [seen, shaping])
 			_ok(bool(lv.action_quick_load().get("ok", false)), "the old journey is opened inside the running new one")
 			_ok(not RumourBook.register(lv.session).slot(lv.local_slot).has("planted"), "and nothing that was heard in the new one is known in it")
 			_ok(not MapKnowledge.register(lv.session).is_revealed(lv.local_slot, 120.0, -48.0), "nor is the ground uncovered that the new one has seen")

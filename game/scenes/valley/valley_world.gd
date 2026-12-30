@@ -353,11 +353,15 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		region.use_native = OS.get_environment("REALM_REGION_NATIVE") != "0"
 		var rplan := RegionDesign.plan_for(session, settlement_id, world_seed_val, opts)
 		var settle_in := SettlementPlanner.journey_inputs(session, rplan, RegionLay.key_of(world_seed_val, settlement_id))
-		if session != null:
-			settle_in["country_rev"] = session.country_rev
 		settle_in["roadside"] = RegionRoadside.journey_facts(session, rplan, String(culture_id))   # cloud L roadside
 		if session != null:
 			SitePlansAhead.start(rplan, preload("res://core/journey_knobs.gd").overrides_of(session))
+		if session != null:
+			settle_in["country_rev"] = session.country_rev
+			var kept := RegionLay.register(session)
+			var said := kept.said(RegionLay.key_of(world_seed_val, settlement_id), "places") if kept != null else ""
+			if said != "":
+				settle_in["places"] = RegionLay.rows_of(said)
 		region.prepare(landscape, world_seed_val, rplan, settle_in)
 		world_bounds = region.bounds()
 	# Every player's camera sees to the end of the far ring with the region on (the sky's green ground showed past
@@ -366,6 +370,8 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	if region != null:
 		_adopt_plan_roster()             # PLACES.md: the session's hamlets are the plan's settlements, by plan id
 	hamlet_places = _region_hamlet_places(opts) if region != null else ([] as Array[Dictionary])
+	if region != null and session != null and hamlet_idx == 0:
+		ValleyPlaces.grow_country(landscape, region, hamlet_places, session, self, world_seed_val, settlement_id)
 	SettlementReasons.bind(session, self if region != null else null)   # cloud F: work points into this country (region on only)
 
 	_stage("prepare_field")
@@ -427,6 +433,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		overworld.built_ground = built
 		var ow_stats := overworld.build(landscape, landscape.voxel_field, {"seed": ground_seed, "visuals": build_visuals_enabled})
 		mill_wheel = overworld.mill_wheel
+		overworld.built_waters.session_fn = get.bind(&"session")
 		if region != null:
 			region.focus_fn = _region_focus_points
 			region.priority_fn = held_points
@@ -898,6 +905,11 @@ func is_walkable(pos: Vector3) -> bool:
 	return hr.y - hr.x <= 1.0
 
 
+## Rock that stands over the ground there (RegionPager.rock_at): no body moved without physics goes in.
+func rock_at(x: float, z: float) -> bool:
+	return region != null and region.rock_at(x, z)
+
+
 func get_landmarks() -> Dictionary:
 	return landscape.landmarks.duplicate(true) if landscape != null else {}
 
@@ -921,6 +933,8 @@ func get_district_at(pos: Vector3, prev: String = "") -> String:
 				for r: Variant in roster:
 					if nm == "" and sid != 0 and r is Dictionary and int((r as Dictionary).get("settlement_id", 0)) == sid:
 						nm = String((r as Dictionary).get("name", ""))
+				if h.has("of"):                          # an outlying hamlet of a village: "Draunbrook Mill"
+					nm = String(SettlementPlanner.record_at(region.design.settlement_recs, RegionPlaces.hamlet_pos(h)).get("name", nm))
 				hs.append({"pos": RegionPlaces.hamlet_pos(h), "radius_m": float(h.get("radius_m", 0.0)), "name": nm})
 			_region_names = RegionNames.new()
 			_region_names.setup(region.design, region.seed_val, hs)
@@ -2056,7 +2070,12 @@ func natural_water_y(w_pos: Vector3) -> float:
 	if not w_pos.is_finite():
 		return -INF
 	var wx := w_pos.x
-	if wx >= DUNGEON_WORLD_OFFSET.x - DUNGEON_SLOT_M * 0.5:
+	var below := wx >= DUNGEON_WORLD_OFFSET.x - DUNGEON_SLOT_M * 0.5
+	if overworld != null and overworld.built_waters != null and not below:
+		var basin := overworld.built_waters.level_at(w_pos)
+		if basin > -INF:
+			return basin
+	if below:
 		var dslot := dungeon_slot_at(w_pos)
 		if site_dungeons != null and site_dungeons.has_site(dslot):
 			var swf: Variant = site_dungeons.state(dslot).get("water_field", null)   # a site level's own pools

@@ -283,6 +283,11 @@ func dug(x: float, z: float) -> bool:
 	return e is ValleyEarth and is_instance_valid(e) and (e as ValleyEarth).dug_depth(x, z) > 0.2
 
 
+## True where rock stands over the ground (RockBody): `ground_y` is the ground beneath it.
+func rock(x: float, z: float) -> bool:
+	return world != null and world.has_method(&"rock_at") and bool(world.call(&"rock_at", x, z))
+
+
 ## True on a road bed (VoxelTerrainField.road_edge_at <= 0: inside the road's edge).
 func on_road(x: float, z: float) -> bool:
 	if _step_active:

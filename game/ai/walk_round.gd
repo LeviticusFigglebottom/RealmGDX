@@ -14,6 +14,7 @@ const WARM_US := 60
 const TURNS := 6                   # so many times at most somebody lets another go first with a dear search (below)
 const OUT_MPS := 3.0               # somebody caught inside when a thing is put up comes out at this pace
 
+static var rock_fn := Callable()                 # op_lint: static ok, main thread only; (x, z) -> bool: rock stands over the ground (RegionPager.rock_at)
 static var on := true                            # tests: false = as it was, straight through
 static var _standing: Dictionary = {}            # op_lint: static ok, body instance id -> [centre, half x, half z, axis x, axis z]; main thread only: a body comes into the tree and leaves it there (a worker reaches the name alone)
 static var _doors: Dictionary = {}               # op_lint: static ok, body instance id -> the ground before its way in; as _standing
@@ -218,7 +219,14 @@ func _climbs(from: Vector2) -> bool:
 ## that is where the step leads; a step that leads elsewhere (a side step, a flight) is bent by what is just ahead.
 func next(from: Vector3, to: Vector3, dt: float, goal := Vector3.INF) -> Vector3:
 	bent = false
-	if not on or _nothing():
+	if not on:
+		return to
+	if rock_fn.is_valid():
+		var past := by_rock(Vector2(from.x, from.z), Vector2(to.x, to.z))
+		if past != Vector2(to.x, to.z):
+			bent = true
+			return Vector3(past.x, to.y, past.y)
+	if _nothing():
 		return to
 	var a := Vector2(from.x, from.z)
 	var b := Vector2(to.x, to.z)
@@ -240,6 +248,32 @@ func next(from: Vector3, to: Vector3, dt: float, goal := Vector3.INF) -> Vector3
 	if hands and b != a and HandBars.about(b):
 		HandBars.knock(b, (b - a).normalized())
 	return Vector3(b.x, to.y, b.y)
+
+
+const ROCK_AHEAD_M := 0.8                  # a walker looks so far ahead for a wall of rock ...
+const ROCK_TURNS: Array[float] = [0.6, -0.6, 1.2, -1.2, 1.7, -1.7]      # ... and turns off so far
+
+
+## Where a step from `a` to `b` ends beside the country's rock: along it, on the side that leads on; `a` where none is open. Whom rock stands
+## round already is let out.
+static func by_rock(a: Vector2, b: Vector2) -> Vector2:
+	if not rock_fn.is_valid() or a == b or a.distance_to(b) > 1.5 or not _rock_on(a, b - a) or bool(rock_fn.call(a.x, a.y)):
+		return b
+	for off: float in ROCK_TURNS:
+		var side := (b - a).rotated(off)
+		if not _rock_on(a, side):
+			return a + side
+	return a
+
+
+## Rock where `step` leads from `p`, or a little beyond, for a body half a metre broad.
+static func _rock_on(p: Vector2, step: Vector2) -> bool:
+	var d := step.normalized() * ROCK_AHEAD_M
+	var side := d.orthogonal() * 0.35
+	for q: Vector2 in [p + step, p + d * 0.5, p + d, p + step + side, p + step - side]:
+		if bool(rock_fn.call(q.x, q.y)):
+			return true
+	return false
 
 
 ## Nobody ends a step inside a box: along its side if the step led in, out of it if they already were.
