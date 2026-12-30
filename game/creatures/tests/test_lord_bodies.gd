@@ -697,7 +697,7 @@ func _wounds() -> void:
 	_ok("WOUND", "a blow from any side finds its place on the body (%d blows)" % n, n > 300 and lost.is_empty(), "lost %s" % [lost.slice(0, 6)])
 	_ok("WOUND", "and that place is where the blade was, in the pose he had", off.is_empty() and on_line >= n * 0.6, "%s, %d of %d on the line of the blow" % [off.slice(0, 6), on_line, n])
 	var troll := CreatureLibrary.get_model("boss_pillar_troll", [])
-	var names: Array = (CreatureLibrary.spec_of("boss_pillar_troll")["bones"] as Array).map(func(b: Variant) -> String: return String((b as Dictionary)["name"]) if b is Dictionary else String(b))
+	var names := CreatureMotion.new(CreatureLibrary.spec_of("boss_pillar_troll")).names
 	var rec := {play = CreatureCrowd.Play.new()}
 	(rec.play as CreatureCrowd.Play).clip = troll.clip_index("stand_c")
 	var on_stone := 0

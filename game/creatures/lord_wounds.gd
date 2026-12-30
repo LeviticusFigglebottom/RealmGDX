@@ -22,12 +22,9 @@ static func _of(model: CreatureModel) -> Dictionary:
 	if _tris.has(model.key):
 		return _tris[model.key]
 	var held: Array = []
-	var names: Array = []
-	if model.spec.get("bones") is Array:
-		names = model.spec["bones"]
+	var names := CreatureMotion.new(model.spec).names      # as the shader counts them: the file names only one of a pair
 	for i in names.size():
-		var n: Variant = names[i]
-		if HELD.has(String((n as Dictionary).get("name", "")) if n is Dictionary else String(n)):
+		if HELD.has(names[i]):
 			held.append(i)
 	var v: PackedVector3Array = model.arrays[Mesh.ARRAY_VERTEX]
 	var u: PackedVector2Array = model.arrays[Mesh.ARRAY_TEX_UV2]
@@ -105,6 +102,16 @@ static func find(model: CreatureModel, body: Transform3D, clip: int, phase: floa
 				close = c2.distance_to(p) - float(parts[b].r)
 				m = c2
 		d = (m - p).normalized() if m.distance_to(p) > 0.01 else d
+	if best.is_empty():                # between his parts both times: the hide nearest to the blade
+		for b: int in parts:
+			var pose := bone(model, b, clip, phase)
+			var tris: PackedVector3Array = parts[b].tris
+			for t in range(0, tris.size(), 3):
+				var c3 := (tris[t] + tris[t + 1] + tris[t + 2]) / 3.0
+				var gap := (pose * c3).distance_to(p)
+				if gap < near:
+					near = gap
+					best = {at = c3, bone = b, n = (tris[t + 2] - tris[t]).cross(tris[t + 1] - tris[t]).normalized(), way = (pose.affine_inverse().basis * d).normalized()}
 	if not best.is_empty() and (best.n as Vector3).dot(best.way) > 0.0:
 		best.n = -(best.n as Vector3)
 	return best

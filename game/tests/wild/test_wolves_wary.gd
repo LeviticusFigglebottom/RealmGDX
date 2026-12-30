@@ -45,6 +45,8 @@ func _followed(ce: Object, den: Vector3) -> void:
 	w["pos"] = den
 	w["home_pos"] = den
 	w.erase("wary")
+	var pack: Array = (ce.get(&"_wolves") as Array).duplicate()      # it is the pack for now: "one goes, all go" looks for it there
+	(ce.get(&"_wolves") as Array).assign([w])
 	var man := den + Vector3(-20.0, 0.0, 0.0)
 	var dt := 0.05
 	var stretch := 0.0
@@ -80,6 +82,7 @@ func _followed(ce: Object, den: Vector3) -> void:
 			break
 		w["pos"] = (w["pos"] as Vector3) + (w["wary_step"] as Vector3) * dt
 	var left := ((w["pos"] as Vector3) - den).length()
+	(ce.get(&"_wolves") as Array).assign(pack)
 	_gate("WW7", left < 4.0 or (man - den).length() < 20.0, "and let be it goes home, not through him", "%.1f m from the den, never nearer than %.1f m, he %.0f m from it" % [left, close, (man - den).length()])
 
 
