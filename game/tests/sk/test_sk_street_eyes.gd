@@ -190,7 +190,7 @@ func _run() -> void:
 		c._st(v.local_slot)["warned"] = true
 		ValleyMagicLife.of(v).last_law = {"what": "harm"}
 		StreetEyes.of(v)._again.clear()
-		StreetEyes.of(v).taken_for_harm(v, v.local_slot, ValleyMagicLife.plain_recipe("heat", "bolt"), near + Vector3.UP * 1.3, near + Vector3.UP * 30.0, {})
+		StreetEyes.of(v).taken_for_harm(v, v.local_slot, ValleyMagicLife.plain_recipe("heat", "bolt"), near + Vector3.UP * 1.3, near + Vector3.UP * 30.0, {}, tf.came_to_them)
 		await _physics(130)
 		after.append(ValleyMagicLife.of(v).last_law.get("what"))
 	StreetEyes.planted_no_second = false

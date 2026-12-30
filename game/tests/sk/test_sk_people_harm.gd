@@ -6,6 +6,7 @@ extends SceneTree
 ##   PH1  PLANTED (planted_afar): as it was, an arrow and a bolt of Flame aimed at a man go through him; nobody is hurt
 ##   PH2  an arrow, a javelin, Flame and Storm off the staff, Flame by touch, a written fan: each wounds one who goes about their day;
 ##        it is an Assault in the book; Flame sets them alight and they cry that they burn; MagicLaw leaves the cast to the wound
+##        and no charge for the cast comes after it: a fan strikes at once, and was judged a second time (30 December)
 ##   PH3  who burns loses blood by it and dies of no burn: struck down they lie there
 ##   PH4  one who lies there and is shot at again dies of it: one Kill in the book, the body stays; the same by Flame
 ##   PH5  Marta and a youth under Flame, standing and lying: whoever a quest needs and whoever is young is struck down and not killed. (In
@@ -98,6 +99,7 @@ func _alone(a: ValleyResidents.Agent) -> void:
 
 
 func _hold(a: ValleyResidents.Agent, at: Vector3) -> void:
+	_kept = null
 	tf._hurt.erase(a.key)
 	_spot = at
 	a.phase = ValleyResidents.PH_AT
@@ -145,6 +147,15 @@ func _middle(a: ValleyResidents.Agent) -> Vector3:
 	return (r["f"]["pos"] if not r.is_empty() else a.pos) + Vector3.UP * 1.05
 
 
+## He stays there while a bow is drawn and a mark looked for: held each frame until he has a fighter's body.
+var _kept: ValleyResidents.Agent = null
+
+func _keep() -> void:
+	if _kept != null and tf != null and tf.row_of(_kept.key).is_empty() and _kept.phase == ValleyResidents.PH_AT:
+		_kept.pos = _spot
+		_kept.put = _spot
+
+
 ## Whoever a row is about stands on his spot as the next shot comes: the town's own matters take them back to their day between two
 ## shots, and one who was struck runs home. Who lies there lies where he fell.
 func _pin(a: ValleyResidents.Agent) -> void:
@@ -153,6 +164,7 @@ func _pin(a: ValleyResidents.Agent) -> void:
 		if _lives(a.key):
 			var hp: Variant = tf._hurt.get(a.key)
 			_hold(a, _spot)
+			_kept = a
 			if hp != null:
 				tf._hurt[a.key] = hp
 		return
@@ -247,6 +259,7 @@ func _run() -> void:
 		return
 	await _physics(20)
 	tf = v.town_fighters()
+	physics_frame.connect(_keep)
 	res = v.ai_director.residents
 	v.ai_director.set_hour(10.0)
 	LJ.dry_sky(v)
@@ -278,6 +291,9 @@ func _run() -> void:
 		var d := await _shoot(way, a)
 		var hot := way in ["flame", "touch", "fan"]
 		ok("PH2", _hurt(d) and _log("Assault") == n + 1, "%s wounds them, and it is an Assault" % way, d)
+		if way == "fan":
+			await _physics(140)
+			ok("PH2", String(ValleyMagicLife.of(v).last_law.get("what", "")) == "harm", "... and it is not judged once more a moment later", ValleyMagicLife.of(v).last_law.get("what"))
 		if hot:
 			ok("PH2", bool(d.burning) and String(d.law) == "harm", "... Flame has set them alight, and the wound is the deed, not the cast", [d.burning, d.law, d.said])
 		a = _somebody()
@@ -446,4 +462,4 @@ func _run() -> void:
 	TownFighters.planted_twice = false
 	await LJ.finish(self, j)
 	print("sk_people_harm: %d checks, %d failed" % [checks, fails])
-	quit(1 if fails > 0 or checks < 23 else 0)
+	quit(1 if fails > 0 or checks < 24 else 0)

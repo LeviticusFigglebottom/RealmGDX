@@ -203,9 +203,9 @@ func _country(lv: LivingValley, pos: Vector3, seen: Array, mood: String, harm: b
 			(last["said"] as Array).append(line)
 
 
-## This cast looks like striking one of the town; whether it does is known in a moment.
-func taken_for_harm(lv: LivingValley, slot: int, recipe: Dictionary, from: Vector3, to: Vector3, res: Dictionary) -> void:
-	_taken.append({"lv": weakref(lv), "slot": slot, "recipe": recipe, "from": from, "to": to, "res": res, "until": lv.town_fighters()._t + MET_S, "met": lv.town_fighters().came_to_them})
+## This cast looks like striking one of the town; whether it does is known in a moment. `met`: TownFighters.came_to_them before it struck.
+func taken_for_harm(lv: LivingValley, slot: int, recipe: Dictionary, from: Vector3, to: Vector3, res: Dictionary, met: int) -> void:
+	_taken.append({"lv": weakref(lv), "slot": slot, "recipe": recipe, "from": from, "to": to, "res": res, "until": lv.town_fighters()._t + MET_S, "met": met})
 
 
 func tick(now: float) -> void:
