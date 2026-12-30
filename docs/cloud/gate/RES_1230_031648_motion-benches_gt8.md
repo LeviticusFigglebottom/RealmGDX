@@ -10,6 +10,8 @@ Taken whole by GT8, 03:18 UTC.
 FAIL SK5 benches in the town: ["from 1.1 and 0.55 m down: [\"-0.00 ValleyTerrainCollision\", \"-0.00 ValleyTerrainCollision\"]; he: sitting \'\', yielded false, floor true, holder \'\', about [{ \"id\": \"forge_bench\", \"x\": 19.285888671875, \"z\": 11.6326665878296, \"yaw\": -2.35, \"held\": false }] forge_bench NOT", "from 1.1 and 0.55 m down: [\"-0.00 ValleyTerrainCollision\", \"-0.00 ValleyTerrainCollision\"]; he: sitting \'\', yielded false, floor true, holder \'\', about [{ \"id\": \"market_bench_0\", \"x\": -10.1999998092651, \"z\": -23.6000003814697, \"yaw\": 1.5707963267949, \"held\": false }] market_bench_0 NOT", "from 1.1 and 0.55 m down: [\"-0.00 ValleyTerrainCollision\", \"-0.00 ValleyTerrainCollision\"]; he: sitting \'\', yielded false, floor true, holder \'\', about [{ \"id\": \"market_bench_1\", \"x\": -10.1999998092651, \"z\": -19.7999992370605, \"yaw\": 1.5707963267949, \"held\": false }] market_bench_1 NOT", "from 1.1 and 0.55 m down: [\"-0.00 ValleyTerrainCollision\", \"-0.00 ValleyTerrainCollision\"]; he: sitting \'\', yielded false, floor true, holder \'\', about [{ \"id\": \"market_bench_2\", \"x\": -7.0, \"z\": -17.3999996185303, \"yaw\": 3.14159265358979, \"held\": false }] market_bench_2 NOT"]
 ```
 
+**test_sit_in_inns: 1 of 4.** In both village inns he gets up from some places jammed ("up false, jammed true": Belabrook place 1; Evebrook 3, 4, 5), one offers no sit prompt (Evebrook 6). SI2 in Belabrook is red with an empty list and three guests: by its words nothing is wrong there, the row may ask for more guests.
+
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
 |---|---|---|---|---|---|
 | test_every_script_loads | PASS | 0 | 112 | 0 | 0 |
