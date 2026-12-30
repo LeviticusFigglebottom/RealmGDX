@@ -4,3 +4,7 @@
 
 **GT12 holds: test_db_bots, test_db_first_room, test_last_procession, test_db_boss_duels, test_barrow_road_seed11, test_barrow_road_seed12, test_barrow_road_seed13, test_barrow_road_seed14, test_barrow_road_seed15, test_barrow_road_seed16, test_barrow_road_seed17, test_barrow_road_seed18, test_barrow_road_seed19, test_barrow_road_seed20.** What is not named here or below is free.
 
+**The road of ten seeds, commit 6edb44ee05, one job a seed, BOT_ROW lines whole:**
+```
+```
+

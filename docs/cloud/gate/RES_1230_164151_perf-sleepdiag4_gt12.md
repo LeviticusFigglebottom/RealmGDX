@@ -1,6 +1,11 @@
-# Result 1230_164151_perf-sleepdiag4_gt12 (complete, by GT12, 17:03 UTC)
+# Result 1230_164151_perf-sleepdiag4_gt12 (complete, by GT12, 17:05 UTC)
 - branch: claude/prod-perf-sleepdiag-4 @ df16c073cf; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
 - **0 pass, 2 not, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+
+**What the two runs say, read by GT12** (the whole lines below):
+- After each of the three sleeps the hash is the same in all four lives and in both runs (0xc09b555d…, 0x524f5876…, 0x9ffa421f…).
+- After `wait_dusk` it hangs on the idling before: life 0 and life 1 (idle 0 s) 0x467ae27a7a4bd623 in both runs; life 2 (idle 1 s) 0xa4780baddcf317ef in both; **life 3 (idle 3 s) 0x97385b74b2cb811d beside other jobs and 0xbe8c24befb654576 alone.**
+- Otherwise the runs differ only in the sky's minute, by one.
 
 The lines are the answer; it ends red on purpose.
 
