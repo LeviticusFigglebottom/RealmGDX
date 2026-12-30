@@ -1,6 +1,6 @@
 # Result 1230_190233_dungeons-z2_gt10 (part, 3 to come, by GT10)
 - branch: claude/prod-dungeons-r29-z @ e92107fb; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 suites green, 1 red at the first run, 3 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **3 suites green, 2 red at the first run, 3 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 3
 
 **Taken by GT10, 19:07 UTC: test_country_rumours, test_life_dungeon_defeat, test_defeat_frame, test_sleep_frame, test_delve_settings, test_lord_bodies.** What is not named here is free.
 
@@ -9,9 +9,15 @@
 | test_country_rumours | e92107fb | pass | 142 | 4.9 | 0 |
 | test_life_dungeon_defeat | e92107fb | pass | 468 | 5.9 | 0 |
 | test_defeat_frame | e92107fb | **FAIL** rc=1 | 233 | 5.1 | 0 |
+| test_sleep_frame | e92107fb | **FAIL** rc=1 | 249 | 5.1 | 0 |
 | test_delve_settings | e92107fb | pass | 40 | 3.6 | 0 |
 
 **test_defeat_frame** @ e92107fb (rc=1, 233 s)
 ```
 FAIL DF3 no frame of the defeat or the wake over 100 ms  [longest, best of up to 3: cpu 109 ms, clock 109 ms, an hour's step 0.2 ms]
+```
+
+**test_sleep_frame** @ e92107fb (rc=1, 249 s)
+```
+FAIL SF1b and the same save, section by section  [3:PLYR/0/road_life, 3:PLYR/0/spell_craft]
 ```
