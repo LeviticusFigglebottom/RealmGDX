@@ -1,6 +1,6 @@
 # STATUS GT13 (cloud test runner)
 
-Heartbeat: 2026-12-30 16:27 UTC; running: test_life_thief_country test_life_betrayal; 11 waiting
+Heartbeat: 2026-12-30 16:42 UTC; running: test_killing_in_the_hall test_first_evening_keys; 8 waiting
 
 - 30 Dec 00:49 UTC: started. Reading the queue, then building the toolchain.
 - 30 Dec 01:02 UTC: took 8 suites of 1230_003713_ui-round2, then GT8's part of 1229_222413_lead-core from the end (the lead, 00:50 UTC). Because the core list goes before every lane's request, **1230_005526_creatures is NOT taken by me and is free for GT11 and GT12**; nothing of the withdrawn two had begun here.
