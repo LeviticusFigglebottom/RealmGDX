@@ -109,7 +109,7 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 	SitePuzzleShapes.warm(built, plan)
 	# The volume is finished: its faces and meshes are made beside the walk and the occupants, which only read it too.
 	var shell := {}
-	var shell_task := WorkerThreadPool.add_task(ValleySiteDungeons._shell_of.bind(built["volume"], want_vis, shell), true, "site dungeon shell")
+	var shell_task := WorkerThreadPool.add_task(ValleySiteDungeons._shell_of.bind(built["volume"], want_vis, shell), true, "site dungeon shell")   # l10n: ok (a task's name in the profiler)
 	var walk := SiteDungeonWalk.lint(built, plan, level, {keep_reach = true})
 	var reach: Dictionary = walk.get("reach", {})
 	# cloud DB: the journey's delve setting sizes the packs (and the party that goes down together); {} as before
