@@ -8,6 +8,8 @@ extends SceneTree
 ##   FR4 the still water above the falls ends at the ground's own line: no wet cell lies beside a dry one whose ground is under the water.
 ##       Where bare rock is its bank, and no shore's skin, it goes on to where the ground as drawn rises out of it (it ended in steps there).
 ##       Planted: the water cut three metres from the river's bank line, whatever the ground does there
+##   FR6 who swims, wades or steps there is told the water that is drawn (ValleyWorld.query_water_y), and none where none is drawn.
+##       Planted: the edge a metre and a half from the river's line, which it was told before
 ##   FR5 where the beds go into the ground at the cliff's foot something has fallen (FallsRock._rubble): two thirds of that seam has a stone
 ##       within 0.8 m, every stone lies on the ground, none stands in the sheet's way. Planted: every fourth stone only; all of them a metre up
 ## What the row was before (until 30 December): more than 60 places where turf lies LEVEL with wet rock, three quarters of them dressed, and in
@@ -141,6 +143,25 @@ func _open_ends(lv: LivingValley, f: VoxelTerrainField, cut: float) -> PackedVec
 	return out
 
 
+## Places a quarter of a metre apart where the world's word on that water is not what is drawn over the ground. `cut`: as in _open_ends.
+func _told_wrong(lv: LivingValley, f: VoxelTerrainField, cut: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for j in range(0, int((-176.3 - STILL.position.y) * 4.0)):
+		for i in int(STILL.size.x * 4.0):
+			var x := STILL.position.x + (float(i) + 0.5) * 0.25
+			var z := STILL.position.y + (float(j) + 0.5) * 0.25
+			var w := _wet(lv, f, floori((x - f.x0) * 2.0), floori((z - f.z0) * 2.0))
+			var under := w - f.surface_at(x, z) if w > -999.0 else -1.0
+			if under > 0.0 and under < 0.12:
+				continue                             # a wet sole more or less
+			var says := lv.world.query_water_y(Vector3(x, 10.0, z))
+			if f.river_edge_at(x, z) > cut:
+				says = -INF
+			if is_finite(says) != (under > 0.0) or is_finite(says) and absf(says - w) > 0.15:
+				out.append(Vector2(x, z))
+	return out
+
+
 ## A map of the still water for the eye, asked with -- map: ground under the water's level in quarters, `.` wet, `#` ground above it.
 func _map(lv: LivingValley, f: VoxelTerrainField) -> void:
 	var rows := PackedStringArray()
@@ -231,6 +252,10 @@ func _run() -> void:
 	var cut := _open_ends(lv, f, 3.0)
 	_ok(ends.is_empty(), "FR4 the still water ends in the air at %d places %s" % [ends.size(), str(ends.slice(0, 12))])
 	_ok(cut.size() > 8, "FR4 planted, the water cut three metres from the river's line: %d places" % cut.size())
+	var wrong := _told_wrong(lv, f, 1.0e6)
+	var wrong_cut := _told_wrong(lv, f, 1.5)
+	_ok(wrong.is_empty(), "FR6 at %d places the world tells another water than is drawn %s" % [wrong.size(), str(wrong.slice(0, 8))])
+	_ok(wrong_cut.size() > 8, "FR6 planted, told only so far as a metre and a half from the river's line: %d places" % wrong_cut.size())
 	if not ends.is_empty() or OS.get_cmdline_user_args().has("map"):
 		_map(lv, f)
 	var nodes := f.collision_heights()
