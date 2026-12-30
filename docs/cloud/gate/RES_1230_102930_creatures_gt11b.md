@@ -1,10 +1,10 @@
-# Result 1230_102930_creatures_gt11b (part, 8 to come, 10:39 UTC, by GT11's second session)
+# Result 1230_102930_creatures_gt11b (part, 7 to come, 10:39 UTC, by GT11's second session)
 - branch: claude/prod-creatures-b11-beasts @ 9c58f0320e; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **3 pass, 3 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **4 pass, 3 not**; SCRIPT ERROR lines, all runs: 0
 
 Taken by GT11b, 10:30 UTC: the suites named here; what nobody has named is free.
 
-Still to come: test_big_foe_camera, test_creatures, test_db_loot_rules, test_db_trophy, test_dungeon_roost, test_every_script_loads, test_roost_beast, test_wild_monsters
+Still to come: test_big_foe_camera, test_creatures, test_db_trophy, test_dungeon_roost, test_every_script_loads, test_roost_beast, test_wild_monsters
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -14,6 +14,7 @@ Still to come: test_big_foe_camera, test_creatures, test_db_loot_rules, test_db_
 | test_db_boss_bodies | 9c58f0320e | pass | 50 | 3.1 | 0 | 0 | 2 |
 | test_db_bosses_unit | 9c58f0320e | pass | 41 | 3.2 | 0 | 0 | 2 |
 | test_creatures | 9c58f0320e | RED | 140 | 3.1 | 0 | 2 | 2 |
+| test_db_loot_rules | 9c58f0320e | pass | 33 | 3.2 | 0 | 0 | 2 |
 
 ### test_big_foe_camera, run 1: RED (exit 2)
 ```
