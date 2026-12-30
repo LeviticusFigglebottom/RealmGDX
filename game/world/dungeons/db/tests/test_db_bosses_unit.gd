@@ -640,9 +640,12 @@ func _room_built(across: float, h: float, cluttered := false) -> Dictionary:
 ## Who stands wrongly in site_rules tier_rules.crowd.heavy, or is missing there ("3 -fire_elemental").
 static func heavy_wrong(C: Dictionary) -> Array:
 	var out: Array = []
+	var lords: Array = (DbBossBook.data().bosses as Array).map(func(b: Dictionary) -> String: return String(b.get("body", "")))      # one body for one lord: they come alone, never as a pack
 	for tier in range(2, 7):
 		var l: Array = (C.heavy as Dictionary).get(str(tier), [])
 		for sp: String in DelveDanger.monsters().species:
+			if lords.has(sp) and not l.has(sp):
+				continue
 			if (DelveNumbers.full_share(sp, tier) >= float(C.share)) != l.has(sp):
 				out.append("%d %s%s" % [tier, "+" if l.has(sp) else "-", sp])
 	return out
