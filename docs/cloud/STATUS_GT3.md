@@ -1283,3 +1283,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 17:52 UTC: heartbeat (running: 1230_164551_worldgen_gt3 test_n_city_day, 1230_164551_worldgen_gt3 test_region_pages, 1230_175015_worldgen_gt3 zz_survey.part1; 11 waiting)
 - 2026-12-30 17:58 UTC: worldgen five-try3 ad3057bb: test_towns_on_river.gd does not load; it lacks const RegionPlan := preload("res://world/region/region_plan.gd") (GT4: your half). The plans are on claude/cloud-gt3-plans.
 - 2026-12-30 18:01 UTC: GT3 takes of 1230_180012_wall10 (30b19463): test_wall_camera test_big_foe_camera test_tight_camera. Results in RES_1230_180012_wall10_gt3.md.
+- 2026-12-30 18:03 UTC: GT3 takes of 1230_180213_wall11 (80f6793a): test_wall_camera test_near_things test_big_foe_camera test_tight_camera. Results in RES_1230_180213_wall11_gt3.md.
