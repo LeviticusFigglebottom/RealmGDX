@@ -382,7 +382,10 @@ Array Chronicle::events_since(int64_t index, double min_importance, bool major_o
         d["payload1"] = (int64_t)e.payload[1]; d["subkind"] = (int64_t)e.subkind;
         // A player's town, day by day: who it was (they have no row, and the dead no household any more), how old, how many.
         if (e.kind == chr::EK_TOWN_BIRTH || e.kind == chr::EK_TOWN_DEATH || e.kind == chr::EK_TOWN_HOUSE) {
-            d["who"] = S(theme::given_name((chr::u64)e.payload[0])); d["age"] = (int64_t)(e.payload[1] & 0xFF);
+            d["who"] = S(theme::given_name((chr::u32)(chr::u64)e.payload[0]));
+            const chr::u32 with = (chr::u32)((chr::u64)e.payload[0] >> 32);
+            d["with"] = with ? S(theme::given_name(with)) : String();
+            d["age"] = (int64_t)(e.payload[1] & 0xFF);
             d["sex"] = (int64_t)((e.payload[1] >> 8) & 0xFF); d["many"] = (int64_t)((e.payload[1] >> 16) & 0xFF);
         }
         out.push_back(d);

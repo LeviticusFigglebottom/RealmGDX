@@ -192,7 +192,8 @@ std::string describe(const World& w, const Event& e) {
     case EK_DEBUG_NUDGE: std::snprintf(b, sizeof b, "NUDGE     %s: %s %+lld", person_name(w, A(0)).c_str(), kTrait[e.payload[0] & 7], (long long)e.payload[1]); break;
     case EK_TOWN_BIRTH: std::snprintf(b, sizeof b, "CRADLE    %s born at %s, %s", ((e.payload[1] >> 16) & 0xFF) > 1 ? "twins are" : "a child is", town(w, e.place).c_str(), given_name((u64)e.payload[0]).c_str()); break;
     case EK_TOWN_DEATH: std::snprintf(b, sizeof b, "BURIAL    %s is buried at %s, aged %lld", given_name((u64)e.payload[0]).c_str(), town(w, e.place).c_str(), (long long)(e.payload[1] & 0xFF)); break;
-    case EK_TOWN_HOUSE: std::snprintf(b, sizeof b, "HEARTH    %s moves into a new house at %s", given_name((u64)e.payload[0]).c_str(), town(w, e.place).c_str()); break;
+    case EK_TOWN_HOUSE: std::snprintf(b, sizeof b, "HEARTH    %s%s%s into a new house at %s", given_name((u32)(u64)e.payload[0]).c_str(),
+                                    (u64)e.payload[0] >> 32 ? (" and " + given_name((u32)((u64)e.payload[0] >> 32))).c_str() : "", (u64)e.payload[0] >> 32 ? " move" : " moves", town(w, e.place).c_str()); break;
     case EK_MARRIED: std::snprintf(b, sizeof b, "MARRIAGE  %s weds %s at %s", person_name(w, A(0)).c_str(), person_name(w, A(1)).c_str(), town(w, e.place).c_str()); break;
     case EK_MARRIAGE_PACT: std::snprintf(b, sizeof b, "PACT      %s and %s are bound by marriage", realm_name(w, A(0)).c_str(), realm_name(w, A(1)).c_str()); break;
     case EK_BIRTH: std::snprintf(b, sizeof b, "BIRTH     a child, %s, is born to %s", person_name(w, A(0)).c_str(), person_name(w, A(1)).c_str()); break;

@@ -102,8 +102,8 @@ enum EventKind : u16 {
     // actors = {the governor, the ruler, the realm}, payload = {the levy, what its towns bear; basis points}.
     EK_HEAVY_TAXES,
     // A player's town, day by day (town_days, docs/cloud/pr/YEAR_TO_DAYS.md; only while a player lives there): somebody without a row of
-    // their own is born, dies, or moves out into a new house. actors = {the town, the household, the new household}, payload = {the name's
-    // seed, age in years | sex << 8 | how many of them << 16}.
+    // their own is born, dies, or moves out into a new house with somebody of another. actors = {the town, the household, the new household}, payload = {the name's
+    // seed (of a new house also whom with, << 32), age in years | sex << 8 | how many of them << 16}.
     EK_TOWN_BIRTH, EK_TOWN_DEATH, EK_TOWN_HOUSE,
     EK_COUNT
 };
