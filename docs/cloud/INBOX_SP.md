@@ -32,3 +32,61 @@ A new session of yours starts. The ledger stands on 818bd4e47 of 23 December; si
 3. Out of it: the twelve widest gaps, each with the lane that works on it now or NOBODY. The NOBODY list comes to me as orders I can give, by letter in INBOX_LEAD.
 4. Breadth, depth and fun gauges again on the join; two journeys at once at the most.
 SPEC_REPORT.md new, plain words, one table by pillar.
+
+### Part of your order: the features that were built and dropped
+43 finished or nearly finished features lie on old branches that are in no live line. Some are being carried over now (WEAPONS: doors, trees, arrows, foes under fire; WORLDGEN: walls and halls; PEOPLE: country folk, court day; MQ: wishes; AU: sounds). For each row: find on origin whether a live branch of 29 or 30 December carries it (search its files), and write in the ledger: carried by, batch, or NOBODY. The NOBODY rows come to me as orders with the lane in the last column.
+
+-  prod-worldgen-forms | Harbours with ships, town walls and great halls in each people's own style, burial plains, dunes | worldgen 
+-  prod-weapons-next | Smash or shut dungeon doors, fell trees with an axe, count your arrows, foes that charge when shot at | weapons (doors: dungeons) 
+-  prod-people-places-next | People live and work at the 88 country places; court day and council meetings; each people greets its own way; no twins in a town; food at true size | people 
+-  cloud-mq-ambitions | Townspeople pursue wishes that come true or fail, and ask you to help when somebody blocks them | people 
+-  cloud-au-calls-trees-2 | Sounds for tree felling | weapons 
+-  cloud-au-calls-trees | Sounds for tree felling | weapons 
+-  prod-weapons-cardout | The old card duel with the Vault Warden is taken out | weapons 
+-  cloud-dg-mine | Newest moments, plus digging through a dungeon cell wall | dungeons 
+-  cloud-au-calls-stuck-2 | Sound of a blade stuck in the ground | weapons 
+-  cloud-au-calls-stuck | Sound of a blade stuck in the ground | weapons 
+-  prod-weapons-place | Foes (and you) can be pushed into lava, deep water, traps and over edges | weapons 
+-  cloud-au-calls-moments | Sounds for the moments of twenty kinds | dungeons 
+-  prod-moments-one | Dungeon rooms with an event of their own: a falling gallery, a rising tide, the dark, watchers | dungeons 
+-  prod-perf-ride-wip | Graphics set themselves to your PC and adapt while playing; whole towns are drawn from afar | perf 
+-  prod-burnt | A house that burns stays a ruin until the town has paid to rebuild it; the town raises the alarm | dungeons (fire) + people 
+-  prod-perf-visit | Graphics set themselves to your PC and adapt while playing; whole towns are drawn from afar | perf 
+-  prod-moments | Dungeon rooms with an event of their own: a falling gallery, a rising tide, the dark, watchers | dungeons 
+-  prod-perf-redraw | Graphics set themselves to your PC and adapt while playing; whole towns are drawn from afar | perf 
+-  prod-people-walk-next | Same country folk, newer clothes: fur, shawls and cloaks close at the shoulder, right skin colour | people 
+-  cloud-n-hours | Hamlet people follow a day that fits their quarter: shepherd, ferryman, sawyers | people 
+-  prod-perf-graphics | Graphics set themselves to your PC and adapt while playing; whole towns are drawn from afar | perf 
+-  cloud-mq-shelf | Ten errands with a choice and a consequence later | people 
+-  cloud-w-looks | Siege camp with cloth tents and a throwing trebuchet; bodies for carters, pilgrims and guards on the road | people (camp: worldgen) 
+-  prod-creatures-quarters | Own camels, reindeer and ponies, flocks out by day and folded at night, and the fossil hill | creatures 
+-  prod-worldgen-water | A sea or great lake in four worlds of ten: fjords, islands, beaches, landing places | slopes / worldgen 
+-  prod-slopes-shores | A sea or great lake in four worlds of ten: fjords, islands, beaches, landing places | slopes / worldgen 
+-  cloud-u-ladder | Climb the storm ladders in a siege; hands, shoves and landings look right; wake on the bank after drowning | motion 
+-  prod-weapons-openings | Four bosses leave a fair opening after a missed or heavy blow and have a little less health | weapons 
+-  prod-weapons-view-guard | The first person guard protects as its table says | weapons 
+-  prod-places | Caves look like broken rock, with ledges and bays, not like drums; higher halls for lords | dungeons / rooms 
+-  prod-perf-graphics-wip | Graphics set themselves to your PC and adapt while playing; whole towns are drawn from afar | perf 
+-  cloud-au-calls-horse-2 | Sounds for the bitten horse | weapons 
+-  prod-weapons-horse | Wolves bite your horse; she shies, throws you when badly hurt and can be mended; she also steps over sills and round obstacles | weapons + motion 
+-  cloud-au-calls-horse | Sounds for the bitten horse | weapons 
+-  prod-ui-quarters | The whole country fills the map; a place's quarters are drawn and named on the finest sheet | interface 
+-  cloud-l-landforms | Waterfalls and cave mouths in the open country | worldgen 
+-  cloud-au-day | Birds and night woods no longer repeat the same phrase; places sound different through the day | nature 
+-  prod-motion-horse | Wolves bite your horse; she shies, throws you when badly hurt and can be mended; she also steps over sills and round obstacles | weapons + motion 
+-  cloud-au-calls-beasts-2 | A great beast's fall and each lord's body are heard; beasts in dungeon halls have voices | creatures 
+-  cloud-au-calls-beasts | A great beast's fall and each lord's body are heard; beasts in dungeon halls have voices | creatures 
+-  prod-weapons-spider | A growing shadow and dust show where the ceiling spider will land | weapons 
+-  cloud-au-calls-light | The torch in your hand lights the walls evenly and is heard | rooms 
+-  look-round-walls-one | Round dungeon rooms no longer look like corrugated iron beside a lamp | rooms 
+-  look-round-walls | Round dungeon rooms no longer look like corrugated iron beside a lamp | rooms 
+-  cloud-l-pois2 | Waterfalls and cave mouths in the open country | worldgen 
+-  prod-weapons-aldric | Ser Aldric does not let himself be hit by heavy blows over and over | weapons 
+-  pt-weapons-batch | After getting up you have six seconds to step away before foes strike | weapons 
+-  prod-light | The torch in your hand lights the walls evenly and is heard | rooms 
+-  prod-key-looks | E goes to whoever you look at, not whoever your feet point at | interface 
+-  cloud-au-calls-ladders-2 | Hands and feet are heard on a ladder | motion 
+-  cloud-au-calls-ladders | Hands and feet are heard on a ladder | motion 
+-  cloud-au-calls-puzzles | Each hand-worked puzzle piece has its own sound | dungeons 
+-  cloud-n-dry | You no longer choke on dry land after being pulled out of the river | motion 
+-  people-captain | A named captain looks like one certain person | people 
