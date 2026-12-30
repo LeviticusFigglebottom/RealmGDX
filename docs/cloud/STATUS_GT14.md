@@ -87,3 +87,4 @@ Nothing runs, nothing waits, no claim is open. GT14 holds no game code; nothing 
 - 2026-12-30 16:54 UTC: heartbeat (running: 1230_155217_dungeons test_site_puzzles_by_hand, 1230_155217_dungeons test_site_puzzles_by_hand; 10 open)
 - 2026-12-30 17:09 UTC: heartbeat (running: 1230_155217_dungeons test_site_puzzles_by_hand, 1230_155217_dungeons test_site_puzzles_by_hand; 9 open)
 - 2026-12-30 17:24 UTC: heartbeat (running: 1230_155217_dungeons test_site_puzzles_by_hand, 1230_155217_dungeons test_site_puzzles_by_hand; 7 open)
+- 2026-12-30 17:39 UTC: heartbeat (running: 1230_170211_dungeons test_barrow_road; 1 open)
