@@ -1,6 +1,6 @@
 # Result 1230_idle_z-r29-reds_gt10 (part, 7 to come, by GT10)
 - branch: claude/cloud-z-r29 @ 110e3c59; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 suites green, 3 red at the first run, 7 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **4 suites green, 4 red at the first run, 7 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 **Nobody asked for this: with the queue empty GT10 runs the reds of its rows of 1229_222413_lead-core on the newest cloud-z-r29 (110e3c59cd, 121 commits later, the second round in it).** So the lead sees which of them the round has cured. Any request goes before it.
 - **test_town_plans: green here** (red on 6cde800646).
@@ -18,6 +18,7 @@
 | test_town_plans | 110e3c59 | pass | 36 | 3.2 | 0 |
 | test_first_evening_keys | 110e3c59 | pass | 261 | 6.4 | 0 |
 | test_n_bread_eases_e2e [--fixed-fps 60] | 110e3c59 | **FAIL** rc=2 | 136 | 4.6 | 0 |
+| test_prop_collision | 110e3c59 | **FAIL** rc=4 | 104 | 4.5 | 0 |
 | test_pleas_play (once more) | 110e3c59 | **FAIL** rc=4 | 160 | 5.0 | 0 |
 | test_pleas_play_2 (once more) | 110e3c59 | **FAIL** rc=3 | 201 | 5.0 | 0 |
 
@@ -42,6 +43,15 @@ FAIL PP6 it is one of the kinds the town can ask (which one is the world's: ever
 ```
   [FAIL] BE03 :: while it is dear and falls the keeper has a word for it -- on 0 of 5 such days
   [FAIL] BE07 :: whenever a ruler's grain is on the road the keeper tells of it -- 9 days with a cart on the road
+```
+
+**test_prop_collision** @ 110e3c59 (rc=4, 104 s)
+```
+  [FAIL] SHAPE :: 16 grounded props to check (10 placed, the raided cart, 5 waystone stones) — found 18
+  [FAIL] REACH :: hunters_trailhead opens from 1.5 m beyond its use point, a spot 1.38 m clear of every prop box — open=false nearest=hunters_trailhead
+  [FAIL] REACH :: wildlife_tracking_blind opens from 1.5 m beyond its use point, a spot 1.25 m clear of every prop box — open=false nearest=wildlife_tracking_blind
+  [FAIL] REACH :: every mechanic on a grounded prop still opens (17 of them) — 15/17
+SUMMARY 41/45
 ```
 
 **test_pleas_play (once more)** @ 110e3c59 (rc=4, 160 s)
