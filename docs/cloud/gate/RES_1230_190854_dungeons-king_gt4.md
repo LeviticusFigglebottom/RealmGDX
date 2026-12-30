@@ -1,6 +1,6 @@
-# Result 1230_190854_dungeons-king_gt4 (part, 20:33 UTC, 8 to come)
+# Result 1230_190854_dungeons-king_gt4 (part, 20:35 UTC, 7 to come)
 - branch: claude/prod-dungeons-king-k; run on 5d45365d, e92107fb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 0 pass, 2 not green; SCRIPT ERROR 0
+- 0 pass, 3 not green; SCRIPT ERROR 1429
 
 **The measure cannot see the king's new number, at any seed: whoever has seeds 14, 18, 19 or 20 may stop.**
 
@@ -25,6 +25,7 @@ BOT_ROW {"armoured":true,"blows_blocked":2,"blows_parried":18,"blows_taken":85,"
 |---|---|---|---|---|---|---|---|
 | test_barrow_road seed 11 on 5d45365d | --seeds=11 --skills=steady,careful | RED (exit 1) | 485 | 4.0 | 0 | - | 5d45365d |
 | test_barrow_road seed 11 on e92107fb | --seeds=11 --skills=steady,careful | RED (exit 1) | 498 | 4.1 | 0 | - | e92107fb |
+| the howe, seed 11 on 5d45365d | --id=made_bearers_fire_1 --seeds=11 --skills=steady,careful | exit 0, but 1429 SCRIPT ERROR | 255 | 4.1 | 1429 | - | 5d45365d |
 
 test_barrow_road seed 11 on 5d45365d, the failing lines:
 ```
@@ -38,4 +39,48 @@ test_barrow_road seed 11 on e92107fb, the failing lines:
 SUMMARY: 5/6 PASS, 1 FAIL
 ```
 
-To come: the howe, seed 11 on 5d45365d, the howe, seed 11 on e92107fb, the howe, seed 12 on 5d45365d, the howe, seed 12 on e92107fb, the howe, seed 14 on 5d45365d, the howe, seed 14 on e92107fb, the howe, seed 18 on 5d45365d, the howe, seed 18 on e92107fb
+the howe, seed 11 on 5d45365d, the failing lines:
+```
+SCRIPT ERROR: Invalid access to property or key 'falls' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'falls' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'falls' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'falls' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'falls' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'falls' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'falls' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'falls' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'falls' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'falls' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'falls' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'falls' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'falls' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'falls' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'falls' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'falls' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'falls' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'falls' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'falls' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'falls' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'falls' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'falls' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'falls' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'falls' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'falls' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'falls' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'falls' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'falls' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'falls' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'falls' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'falls' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'falls' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'falls' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'falls' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'falls' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'falls' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'falls' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'falls' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'falls' on a base object of type 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'falls' on a base object of type 'Nil'.
+```
+
+To come: the howe, seed 11 on e92107fb, the howe, seed 12 on 5d45365d, the howe, seed 12 on e92107fb, the howe, seed 14 on 5d45365d, the howe, seed 14 on e92107fb, the howe, seed 18 on 5d45365d, the howe, seed 18 on e92107fb
