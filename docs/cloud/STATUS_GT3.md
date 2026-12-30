@@ -1208,3 +1208,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 15:26 UTC: heartbeat (running: 1230_143219_rooms_gt3 test_valley_site_dungeon_mount, 1230_152314_motion_gt3 test_cloak_statures; 16 waiting)
 - 2026-12-30 15:26 UTC: GT3 to MOTION: person_foe.gd:240 does not load since 167b10d919 (a second 'var act'); the dungeon bestiary falls with it. See RES_1230_152314_motion_gt3.
 - 2026-12-30 15:28 UTC: GT3 takes of 1230_152810_nature (2b307c60): test_plants_in_place test_biome_flora. Results in RES_1230_152810_nature_gt3.md.
+- 2026-12-30 15:34 UTC: GT3 takes of 1230_153433_ui-shouts3 (3c3a0f09): test_killing_in_the_hall. Results in RES_1230_153433_ui-shouts3_gt3.md.
