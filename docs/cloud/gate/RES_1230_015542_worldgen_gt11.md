@@ -1,4 +1,4 @@
-# Result 1230_015542_worldgen_gt11 (part, 1 to come, 11:02 UTC, by GT11)
+# Result 1230_015542_worldgen_gt11 (final, 11:09 UTC, by GT11)
 - branch: claude/prod-worldgen-number4 @ 580f8a80; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
 - first runs: **26 pass, 25 not**; SCRIPT ERROR lines, all runs: 0
 
@@ -61,8 +61,6 @@ seed 32 : place_hillfort_-2072_128 stands only 0.7 m over its land
 - test_poi_setpieces with time enough: **it ends after 2947 s (base: 292 s), 175 of 176**; the one red row is the density knob (60 against 60).
 - test_biome_looks once more alone: both rows red again, the look map built in 29.2 s with nothing beside it (base 7.0 s, 20 allowed): **not the box, the wide country.** The borders are the same to the metre.
 - test_walk_smooth: **green on the base (953 s, alone), red twice here, the same two rows:** the gallop through a settlement at 18 to 33 m, the standing foot at 0.54 and 0.56 of the body's speed. The switch's: it rides through another settlement now.
-
-Still to come: test_wide_journey (again, alone)
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -159,6 +157,7 @@ Still to come: test_wide_journey (again, alone)
 | test_walk_smooth (again, alone) | 580f8a80 | **FAIL** rc=2 | 1115 | 9.1 | 0 | 0 | 0 |
 | test_walk_smooth (base 62c9a3d8) | 62c9a3d8 | pass | 953 | 9.2 | 0 | 0 | 0 |
 | test_we_settlement_sky (again, alone) | 580f8a80 | **FAIL** rc=1 | 113 | 3.2 | 0 | 1 | 0 |
+| test_wide_journey (again, alone) | 580f8a80 | pass | 370 | 5.1 | 0 | 1 | 0 |
 
 **test_wide_journey** @ 580f8a80 (rc=1, 424 s)
 ```
