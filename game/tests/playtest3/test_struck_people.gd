@@ -258,8 +258,8 @@ func _a_fight_among_them() -> void:
 	if near.size() < 4:
 		ok("SP9", false, "four are out of doors", near.size())
 		return
-	# On the open square, not where the first of them happens to stand: at (-16.2, -19.5) 11 to 17 blows of 50 landed, on the square 38 to 41,
-	# before and after cloud SK's change alike (30 December, three rounds each on both).
+	# On the open square, not where the first of them happens to stand: by (-16.2, -19.5) the row put the foe into a house's wall (its
+	# collision 1.1 m before the hero's breast), and the wall stopped 20 of 25 blows, with the town about them or not (traced 30 December).
 	LJ.stand(v, Vector3(0.0, 3.3, 4.0), Vector3(0.0, 3.3, 2.0))
 	_place(near[0], Vector3(0.0, 3.3, 2.75))
 	await _physics(4)
