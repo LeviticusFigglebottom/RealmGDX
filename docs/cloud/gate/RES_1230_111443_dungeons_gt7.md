@@ -16,6 +16,8 @@
 
 **Point 1, seed 14**
 ```
+BOT_ROW {"skill": "steady", "seed": 14, "ended": "cleared", "deaths": 3, "boss_reached": true, "boss_slain": true}
+  falls [{"at_s": 568, "room": "L0R06", "by": ["Hrodgar the Ring-Giver:25%", "Skeleton:4%"], "lord": true, "level": 0}, {"at_s": 606, "room": "L0R06", "by": ["Hrodgar the Ring-Giver:2%"], "lord": true, "level": 0}, {"at_s": 638, "room": "L0R06", "by": ["Hrodgar the Ring-Giver:12%", "Skeleton:100%"], "lord": true, "level": 0}]
 ```
 
 **Seed 15: still running or cut, no verdict.**
