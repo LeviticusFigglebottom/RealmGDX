@@ -1721,7 +1721,7 @@ func _spot(tw: Town, a: Agent, ri: int, kind: String, id: String, bmap: Dictiona
 			var rad := RealmRng.draw_float_range(seed_val, ent * 1000 + ri, RealmRng.STREAM_PPL_SCHEDULE, 300 + i, 0, 1.5, 5.0)
 			var pt := pp + d * rad
 			for turn in range(1, 24):
-				if _room(tw, "piece:%d" % pick, pt):
+				if _room(tw, "piece:%d" % pick, pt) and not QuarterDay._in_a_house(tw.rec, pt, 0.3):      # (a common thing may stand near a wall)
 					break
 				di = (di + 5) % (dirs.size() * 2)
 				d = dirs[di >> 1] if di % 2 == 0 else (dirs[di >> 1] + dirs[((di >> 1) + 1) % dirs.size()]).normalized()

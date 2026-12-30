@@ -292,7 +292,7 @@ func _place(tw: SettlementCrowd.Town, who: String, table: bool) -> void:
 			if not sh.is_empty() and there[i2]["phase"] == "at" and String(_spot_of(there[i2]).get("row", "")) == "dusk" and ((there[i2]["pos"] as Vector2) - (sh[0] as Vector2)).dot(sh[1]) > 0.0:
 				bad[5].append("%s, season %d: one stands in the water" % [who, si2])
 			if there[i2]["phase"] == "at" and _in_house(tw.rec, there[i2]["pos"]):
-				bad[5].append("%s, season %d: one in a house" % [who, si2])
+				bad[5].append("%s, season %d: one in a house (%s, %s, %s at %s)" % [who, si2, there[i2]["key"], there[i2]["kind"], _spot_of(there[i2]).get("anchor", ""), (there[i2]["pos"] as Vector2).snappedf(0.1)])
 	_give(tw, {}, &"pour")
 	if _at(18 * 60.0 + 55.0).any(func(y: Dictionary) -> bool: return y["phase"] == "at" and String(_spot_of(y).get("row", "")) == "dusk"):
 		bad[5].append("%s: they stand in the rain" % who)
