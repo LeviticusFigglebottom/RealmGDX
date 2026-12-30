@@ -1,7 +1,7 @@
 # RES 1230_154118_dungeons_gt7
-- **in work, 8 to go**, GT7, 2026-12-30 16:08 UTC. claude/prod-dungeons-r29 b1495e93d. **Taken by GT7, 15:43 UTC: test_db_lord_ship, test_site_composer, test_last_procession, test_last_procession_live, test_db_bosses_unit, test_db_lord_sluice, test_db_lord_roost, test_slain_stay_down, test_site_late_ways; seeds 14 and 15 on b1495e93d and on 3cd6d29b7; the preset_check.** What is not named here is not mine.
+- **in work, 6 to go**, GT7, 2026-12-30 16:08 UTC. claude/prod-dungeons-r29 b1495e93d. **Taken by GT7, 15:43 UTC: test_db_lord_ship, test_site_composer, test_last_procession, test_last_procession_live, test_db_bosses_unit, test_db_lord_sluice, test_db_lord_roost, test_slain_stay_down, test_site_late_ways; seeds 14 and 15 on b1495e93d and on 3cd6d29b7; the preset_check.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **5 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
+- **7 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
 
 - **`test_db_lord_ship`, asked for first: green, 110 s, on b1495e93d.** Its lines:
 
@@ -45,3 +45,5 @@ SUMMARY: 18/18 PASS, 0 FAIL
 | test_last_procession_live | b1495e93d | pass | 358 | 5.2 | yes |
 | test_db_bosses_unit | b1495e93d | pass | 50 | 3.4 | 0 |
 | test_db_lord_sluice | b1495e93d | pass | 173 | 4.0 | 0 |
+| test_db_lord_roost | b1495e93d | pass | 187 | 4.0 | 0 |
+| test_slain_stay_down | b1495e93d | pass | 38 | 3.3 | 0 |
