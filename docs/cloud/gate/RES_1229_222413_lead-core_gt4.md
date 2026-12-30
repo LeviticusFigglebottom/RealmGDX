@@ -15,6 +15,7 @@ My orders let me push to RES pages and STATUS_GT4 only, not to INBOX_Z: **every 
 - **OLD** row 632 test_town_own_card: every row green, exit 0, but 5 SCRIPT ERRORs: the townlife asks ensure_election_sim of the session (town_election.gd:160) and the test's own small Sess has no such function. The same five on 8858bd92, which 86ae59887d holds (GT7, 25 December, RES_1225_111441_z-b9-core_gt7, with test_town_credit beside it). The test's: one line in Sess.
 - **OLD** row 866 test_ws3_talk T3, two rows (the clerk's hook: "Bad Blood at Draidor" on the board, errand_guild_timber in the journal): the same two in batch 10, 267183680, which 86ae59887d holds (GT7, RES_1225_182733_z-b10-gate_gt7). MQ's (errands) or T's; nobody has said yet whether the game or the test is right.
 - **OLD** row 176 test_pack_story_play M1, two rows: the row counts eight story lines, the game has twelve (beams, below, count, crown, drum, faith, guilds, halls, past, petition, war, wild); the same twelve files stand in data/stories/lines on 86ae59887d (compared, not run there), and with the mod there are thirteen, one more, as meant. The test's: 12 and 13 for 8 and 9, or better the difference alone.
+- **OLD** row 218 test_journey_continuity JC15 (F7 to the inn and back changes the Chronicle's hash): the same row with the very same two values on 9ea60e94, 25 December, in T's table of known reds (RES_1225_111441_z-b9-core_gt4).
 
 Row 2, raw_rng_lint check (Python): pass: 0 errors; 0 global or unseeded uses in 0 files
 
