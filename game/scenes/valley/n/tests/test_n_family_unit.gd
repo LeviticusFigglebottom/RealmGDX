@@ -132,10 +132,13 @@ func _run() -> void:
 	talk.choose("family:household")
 	_ok("RETIRE", "it offers to hand the road on", ValleyFamily.has_menu_row(talk.last_response, "family:retire"))
 	var c0 := vf.coin(slot)
+	var kept := TownBank.norm(TownLifeLog.of(sess).part(slot, TownBank.PART))      # cloud X: what lies at a bank of the towns
+	TownBank.deposit(kept, TownBank.cfg_of({"kind": "bank"}), "s7", 90, 90, vf.day())
 	var heir := vf.heir_of(slot)
 	var rr := talk.choose("family:retire")
 	_ok("RETIRE", "the heir is the player now", String(rr.get("outcome", "")) == "succeeded" and int(vf.state(slot).get("generation", 1)) == 2
 		and String(vf.state(slot).get("given_name", "")) == String(heir.get("given_name", "?")), String(vf.state(slot).get("full_name", "")))
+	_ok("RETIRE", "the heir finds the account at the bank", TownBank.balance(TownBank.norm(TownLifeLog.of(sess).part(slot, TownBank.PART)), "s7") == 90)
 	# QA rows 3: "Court Orin", said to Orin's own child.
 	talk.talk_to(npc)
 	var pid_h: int = vf._player_person(slot)
