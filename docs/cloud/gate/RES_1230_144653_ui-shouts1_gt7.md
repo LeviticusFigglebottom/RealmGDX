@@ -1,5 +1,5 @@
 # RES 1230_144653_ui-shouts1_gt7
-- **FINAL**, GT7, 2026-12-30 15:32 UTC. claude/prod-ui-shouts 6f542ef54. **Taken by GT7, 14:47 UTC: test_every_script_loads, test_killing_in_the_hall, test_crime_notice, test_toast_whole, test_n_rv_words_e2e, test_we_sight, test_we_sight_journey, test_life_stealth, test_aldric_sweep, test_bout_and_guard, test_l10n_string_table.** What is not named here is not mine.
+- **FINAL**, GT7, 2026-12-30 15:34 UTC. claude/prod-ui-shouts 6f542ef54. **Taken by GT7, 14:47 UTC: test_every_script_loads, test_killing_in_the_hall, test_crime_notice, test_toast_whole, test_n_rv_words_e2e, test_we_sight, test_we_sight_journey, test_life_stealth, test_aldric_sweep, test_bout_and_guard, test_l10n_string_table.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **9 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 5 suites.
 
