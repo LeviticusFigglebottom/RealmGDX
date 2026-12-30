@@ -1,6 +1,11 @@
-# Result 1230_103331_weapons-port8_gt11b (by GT11's second session)
-- branch: claude/prod-weapons-port-1229 @ 9b2f3c6a0c
+# Result 1230_103331_weapons-port8_gt11b (part, 3 to come, 10:54 UTC, by GT11's second session)
+- branch: claude/prod-weapons-port-1229 @ 9b2f3c6a0c; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
+- first runs: **1 pass, 0 not**; SCRIPT ERROR lines, all runs: 0
 
 Taken by GT11b, 10:41 UTC: the suites named here; what nobody has named is free.
 
-Taken, nothing run yet: test_net_flask, test_tree_felling, test_db_by_the_door, test_foe_temper
+Still to come: test_db_by_the_door, test_net_flask, test_tree_felling
+
+| suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
+|---|---|---|---|---|---|---|---|
+| test_foe_temper | 9b2f3c6a0c | pass | 112 | 3.3 | 0 | 0 | 2 |
