@@ -80,7 +80,7 @@ const RUN_STATES: Array[String] = ["lead", "active", "done", "left", "refused"]
 const PURE_EFFECTS: Array[String] = ["mark", "mood", "price", "song", "renown", "var"]
 const WORLD_EFFECTS: Array[String] = ["purse", "deed", "kill", "nudge", "bounty", "rumour", "notice", "proclaim", "pin", "plot", "fight", "item", "seat", "standing", "expose", "village"]  # theme-lint: ok (story data keys, Chronicle role tokens and the UI skin id, not words shown)
 const WHEN_KINDS: Array[String] = ["dead", "town_fallen", "war", "peace", "ruler_changed"]
-const BUILTIN_ARGS: Array[String] = ["home", "realm", "you", "days", "cost", "village", "cause"]
+const BUILTIN_ARGS: Array[String] = ["home", "realm", "you", "days", "cost", "village", "cause", "far"]
 ## The village a line's people go out to (ValleyStories.out_village, at every sync), "" without a country.
 static var village := ""
 ## The first hour of a new journey (AUDIT1_ORDERS item 7): game minutes from the slot's first day in the stories
@@ -398,7 +398,7 @@ static func validate_line(def: Dictionary, short := false) -> Array[String]:
 		known_args.append(r)
 		var spec: Dictionary = roles[r]
 		var rule := String(spec.get("rule", ""))
-		if not StoryCast.PERSON_RULES.has(rule) and not StoryCast.PLACE_RULES.has(rule) and not rule.begins_with("figure:") and rule != "past" and not rule.trim_prefix("cause:") in (["who", "other", "realm", "other_realm", "place"] if rule.begins_with("cause:") else []):
+		if not StoryCast.PERSON_RULES.has(rule) and not StoryCast.PLACE_RULES.has(rule) and not rule.begins_with("figure:") and rule != "past" and rule != StoryCast.RULER_BEFORE and not rule.trim_prefix("cause:") in (["who", "other", "realm", "other_realm", "place"] if rule.begins_with("cause:") else []):
 			errs.append("%s: role %s has unknown rule %s" % [id, r, rule])
 	for k: String in (def.get("args", {}) as Dictionary).keys():
 		known_args.append(k)
@@ -710,6 +710,7 @@ func args_of(s: int, run: Dictionary) -> Dictionary:
 	for r: String in (run.get("cast", {}) as Dictionary).keys():
 		a[r] = String(((run["cast"] as Dictionary)[r] as Dictionary).get("name", ""))
 	a["cause"] = String(run.get("cause_text", ""))
+	a["far"] = String(run.get("far", ""))
 	if a["you"] == "":
 		a["you"] = word("you")
 	return a
@@ -1549,6 +1550,7 @@ func _begin_run(snap: Dictionary, s: int, best: String, d: int, cause: Dictionar
 	if String(cause.get("id", "")) != "":
 		run["cause"] = String(cause["id"])                # why it begins now, said by the one who asks (args {cause}; the card's first page)
 		run["cause_text"] = StoryCauses.said(snap, cause)
+		run["far"] = StoryCauses.far_name(snap, cause)     # {far}: where the others come from
 	runs(s)[best] = run
 
 

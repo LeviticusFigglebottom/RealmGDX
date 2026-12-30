@@ -11,6 +11,8 @@ extends SceneTree
 ##   SS05 his own past comes back only by whom he has met on two days, from day 22, once, with what he did in the asker's mouth
 ##   SS06 saved and loaded in the middle, the same days come the same way
 ##   SS07 PLANTED: shut off, not one comes; a season of no family, without a cause or with an unknown one, of two stages, is refused
+##   SS08 what MQ's first four ask for: a reign of twenty years is a cause and one of nineteen is not; the ruler before by name (a figure
+##        with a library that does not say); {far} is another town than his, the cause's own where it has one; all through a save
 ##   godot --headless --path game --script res://tests/stories/test_story_season.gd   (exit = failures)
 
 const FAMILY_CAUSES := {"court": ["old_ruler", "heirless", "new_ruler", "claimant", "heir_waits"], "neighbour": ["battle", "siege", "raid", "their_war", "pact", "their_hunger"],
@@ -199,5 +201,29 @@ func _run() -> void:
 		faults[k] = StoryEngine.validate_line(d).size()
 	_gate("SS07", (off[0] as Array).is_empty() and StoryEngine.validate_line(StoryEngine.line("t_court_0")).is_empty() and faults.values().all(func(n: int) -> bool: return n > 0),
 		"PLANTED: shut off none comes; a faulty season is refused", [off[0].size(), StoryEngine.validate_line(StoryEngine.line("t_court_0")), faults])
+
+	# ---- SS08
+	var reign := func(years: int) -> Dictionary:
+		var w8 := _at(snap, 30 * 360)
+		w8["realms"] = (snap["realms"] as Array).map(func(r: Dictionary) -> Dictionary: return r.merged({"last_succession_tick": (30 - years) * 360 * 1440, "ruler_before_name": "Old Wend"}, true) if int(r["id"]) == ours else r)
+		return w8
+	var long: Dictionary = StoryCauses.find(reign.call(21), "long_reign")
+	var short: Dictionary = StoryCauses.find(reign.call(19), "long_reign")
+	var line8: Dictionary = StoryEngine.line("t_court_0").duplicate(true)
+	line8["id"] = "t_reign"
+	line8["roles"]["late"] = {"rule": "ruler_before", "fallback": "figure:ruler"}
+	line8["stages"]["s1"]["body"] = "{late} knew them, over in {far}."
+	StoryEngine.inject(line8)
+	var e8 := StoryEngine.new()
+	e8.join(0)
+	e8._begin_run(reign.call(21), 0, "t_reign", 30 * 360, long)
+	var told := e8.fmt(0, e8.run_of(0, "t_reign"), String(line8["stages"]["s1"]["body"]))
+	var kept8 := StoryEngine.new()
+	kept8.from_dict(0, JSON.parse_string(JSON.stringify(e8.to_dict(0))))
+	var older := StoryCast.cast_role(snap.merged({"realms": (snap["realms"] as Array).map(func(r: Dictionary) -> Dictionary: return r.merged({"ruler_before_name": ""}, true))}, true), "t_reign", "late", line8["roles"]["late"], {})
+	var away := StoryCauses.far_name(snap, {"place": home})
+	_gate("SS08", not long.is_empty() and short.is_empty() and StoryEngine.validate_line(line8).is_empty() and told == "Old Wend knew them, over in %s." % away and away != "" and away != String(snap["home_name"])
+		and StoryCauses.far_name(snap, {"place": far}) == String(snap["settlements"][far]["name"]) and kept8.fmt(0, kept8.run_of(0, "t_reign"), String(line8["stages"]["s1"]["body"])) == told
+		and String(older["name"]) != "" and String(older["kind"]) == "figure", "a long reign, who ruled before, and where the others come from; an older library names a figure", [told, short, older])
 	print("SUMMARY %d/%d" % [checks - fails, checks])
 	quit(fails)

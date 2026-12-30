@@ -409,10 +409,18 @@ static func figure(seed_v: int, line_id: String, role: String, key: String) -> D
 	return {"kind": "figure", "ref": 0, "name": nm, "rule": "figure:" + key}
 
 
+## Who ruled his realm before the one who rules it now (Chronicle get_realms `ruler_before_name`; an older library has none: a figure).
+const RULER_BEFORE := "ruler_before"
+
+
 ## Casts one role spec {rule, fallback} against the snapshot. Never {}: the last resort is a figure.
 static func cast_role(snap: Dictionary, line_id: String, role: String, spec: Dictionary, taken: Dictionary) -> Dictionary:
 	var rule := String(spec.get("rule", ""))
 	var out := {}
+	if rule == RULER_BEFORE:             # dead, as a rule, and out of the lists: known by name alone, and never met
+		var nm := String(realm_row(snap, int(snap.get("realm", 0))).get("ruler_before_name", ""))
+		if nm != "":
+			return {"kind": "figure", "ref": 0, "name": nm, "rule": rule, "role": role}
 	if PERSON_RULES.has(rule):
 		out = cast_person(snap, rule, taken)
 	elif PLACE_RULES.has(rule):

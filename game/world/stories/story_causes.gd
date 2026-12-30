@@ -12,6 +12,7 @@ extends RefCounted
 const WITHIN_DAYS := 10
 const OLD_AGE := 60
 const NEW_RULER_DAYS := 90
+const LONG_REIGN_YEARS := 20
 const GROWN := 0.05                 # by so much of what it was when he came has the town grown, or shrunk
 const SHORT_DAYS := 30.0            # the town's bread
 const LONG_DAYS := 200.0
@@ -37,7 +38,7 @@ const EVENTS := {
 	"wedding": {"kinds": ["Married", "MarriagePact"], "near": "any"},
 }
 const STATES: Array[String] = ["our_war", "heirless", "old_ruler", "heir_waits", "claimant", "new_ruler", "their_war", "besieged", "their_hunger", "pact", "food_short", "food_long",
-	"grown", "shrunk", "own_lost", "own_helped"]
+	"grown", "shrunk", "long_reign", "own_lost", "own_helped"]
 
 
 ## How a notice he ended left the people in it (data/pleas/pleas.json, kind.end): who lost by him, and who was helped.
@@ -203,6 +204,10 @@ static func _state(snap: Dictionary, id: String, own: Array) -> Dictionary:
 			var since := int(rr.get("last_succession_tick", -1))
 			holds = not ruler.is_empty() and since >= 0 and today - since / StoryEngine.TICKS_PER_DAY <= NEW_RULER_DAYS
 			c.merge({"who": int(rr.get("leader", 0)), "realm": ours}, true)
+		"long_reign":
+			var from := int(rr.get("last_succession_tick", -1))
+			holds = not ruler.is_empty() and from >= 0 and today - from / StoryEngine.TICKS_PER_DAY >= LONG_REIGN_YEARS * 360
+			c.merge({"who": int(rr.get("leader", 0)), "realm": ours}, true)
 		"their_war":
 			var a := _nearest_realm(snap, func(r: Dictionary) -> bool: return not Array(r.get("at_war_with", [])).is_empty() and not Array(r.get("at_war_with", [])).has(ours))
 			holds = not a.is_empty()
@@ -305,6 +310,18 @@ static func _nearest_realm(snap: Dictionary, holds: Callable) -> Dictionary:
 			best_d = d
 			out = r
 	return out
+
+
+## The word {far}: where the others of the matter come from. The cause's own place, unless that is his town; else the nearest town of
+## another realm, else the nearest town there is; "" in a world of one town.
+static func far_name(snap: Dictionary, c: Dictionary) -> String:
+	var home := int(snap.get("home", 0))
+	var sid := int(c.get("place", 0))
+	if sid == home or StoryCast.settlement(snap, sid).is_empty():
+		sid = _nearest_town(snap, func(s: Dictionary) -> bool: return int(s.get("owner", 0)) != int(snap.get("realm", 0)))
+	if sid == 0:
+		sid = _nearest_town(snap, func(_s: Dictionary) -> bool: return true)
+	return String(StoryCast.settlement(snap, sid).get("name", ""))
 
 
 ## The nearest town but his own for which `holds`, 0 for none.
