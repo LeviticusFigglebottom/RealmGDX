@@ -1,11 +1,11 @@
-# Result 1230_085504_worldgen_gt13 (part, 5 to come, 09:03 UTC, by GT13)
+# Result 1230_085504_worldgen_gt13 (part, 4 to come, 09:04 UTC, by GT13)
 - branch: claude/prod-country-b11 @ a304b32025; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, run directly with the suite's own --fixed-fps, up to 3 other jobs beside
 - **Taken by GT13, 08:56 UTC: test_place_works, test_settlement_dress, test_settlement_planner, test_quarters, test_region_plan, test_region_switch, test_two_countries, test_dungeon_roster, test_house_room.** What is not named here is free.
-- **4 pass, 0 not, 5 to come**; SCRIPT ERROR lines: 0; runs with leaks or orphans at exit: 0
+- **4 pass, 1 not, 4 to come**; SCRIPT ERROR lines: 0; runs with leaks or orphans at exit: 1
 
 From section 4 the second half. Sections 1, 2, 3 and the first half of 4, and 5 are free as far as I am concerned.
 
-Still to come: test_region_plan, test_region_switch, test_two_countries, test_dungeon_roster, test_house_room
+Still to come: test_region_switch, test_two_countries, test_dungeon_roster, test_house_room
 
 | suite | commit | verdict | seconds | peak GB | jobs beside | SCRIPT ERROR |
 |---|---|---|---|---|---|---|
@@ -13,3 +13,14 @@ Still to come: test_region_plan, test_region_switch, test_two_countries, test_du
 | test_place_works | a304b32025 | PASS | 161 | 3.1 | 0 | 0 |
 | test_settlement_planner | a304b32025 | PASS | 317 | 3.1 | 2 | 0 |
 | test_quarters | a304b32025 | PASS | 236 | 3.2 | 2 | 0 |
+| test_region_plan | a304b32025 | **red** | 78 | 3.1 | 2 | 0 |
+
+### test_region_plan
+```
+  [FAIL] [RGN-D3] golden digest of country number 2, seed1_default (Linux-measured) -- expected 921b47e2abc3111f00558c515090503b68b3cec232bcd6ccc97273ddd1d472a0 got 2649d49ef27a4b6c42baf3b079fdfc8b279593446943f622186bc4270dccd4b4
+  [FAIL] [RGN-D3] golden digest of country number 2, seed7_default (Linux-measured) -- expected d87bde7a83472970f8756cd7a0a48cbf00c3c45578191d4f84968c2562f2ee17 got f9f84a33b266b9c79af5bb4493d24d16617c742477104567c2c0fd86aaa61166
+  [FAIL] [RGN-D3] golden digest of country number 2, seed424242_tiny_cold (Linux-measured) -- expected b9f6cf7dc7be973a83898ba1ef796fcdee45d1a85528152bfab29d6e6e4561a2 got 68029ec755ace6d89512c2d1f6c602ebe22340cfc86f71b8250f9d13b7b890d3
+  [FAIL] [RGN-D3] golden digest of country number 3, seed1_default (Linux-measured) -- expected 966df167936ee57e104df4694004c549ba1a49846eb8a6ec9af7fded42fd0daf got 701496ec5aba3991811da1ea5060f41d1484f9cbd33a92df6d9be4b98752b1fe
+  [FAIL] [RGN-D3] golden digest of country number 3, seed7_default (Linux-measured) -- expected 00fc6d32fb26d9bcc6cd6dfc03934c0c7a771308fa7b67805d9f38e72d19a4b9 got c6b595b70833d40017fd0ec278efb2490cb1a1fafdb97bff49aa7e54ff104848
+  [FAIL] [RGN-D3] golden digest of country number 3, seed424242_tiny_cold (Linux-measured) -- expected 5646cf2bffa9975dbb30c3d988872611409d36eca7b0b6409238d665e8d2111a got 689b0f31ce15e8a69636f88b560b559071b72177229f78c495e2216285ab7cd0
+```
