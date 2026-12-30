@@ -15,6 +15,7 @@ extends SceneTree
 ## for ten minutes of play with nothing on the screen. Both are faults the gauge must name.
 
 const QuestGoal := preload("res://quests/quest_goal.gd")
+const Reader := preload("res://tests/errands/screen_reader.gd")
 const EYES := preload("res://tests/gauges/fun_eyes.gd")
 const FD := preload("res://tests/slice_ws2/test_flagon_door.gd")
 ## QA's walks: the first-timer's town round (qa_play_firsttimer.gd TOWN), the explorer's and fighter's places (PLAY_1.md).
@@ -33,6 +34,7 @@ var tries := {}
 var bouts := 0
 var met := {}
 var line_tries := {}                   # goal line -> how often he went where it sends him
+var under_line := {}                   # goal line -> {row id: how often he took it while the line said so}
 var line_rest := {}                    # goal line -> let be until this played minute
 var spot_i := 0
 var _thefts := {}
@@ -229,6 +231,14 @@ func cards(depth: int) -> void:
 		await p.click_choice(c, id)
 
 
+## What he is about, in the words he has read: the goal line and the journal's page of what it speaks of. "" on the guided road.
+func about() -> String:
+	if not p.in_valley():
+		return ""
+	var e := QuestGoal.tracked(p.v, p.v.local_slot)
+	return "" if e.is_empty() or String(e.get("quest_id", "")).begins_with("orient_") else "%s %s %s" % [p.goal(), e.get("title", ""), e.get("objective", "")]
+
+
 ## The acts of the town's businesses that are a thief's, or that the law may answer: the town's own data says which.
 func thefts() -> Dictionary:
 	if _thefts.is_empty():
@@ -253,6 +263,13 @@ func choose_on(c: Dictionary) -> String:
 		if bool(x.get("enabled", true)) and not NOT_A_CHOICE.any(func(w: String) -> bool: return id == w or id.begins_with(w + "_")) \
 				and not CRIMES.any(func(w: String) -> bool: return id.contains(w)) and not thefts().has(id):
 			open_.append(id)
+	if String(opt.who) == "goal" and about() != "":               # he looks for the row that has to do with what the line asks (S32)
+		var r := Reader.choose((c.choices as Array).filter(func(x: Dictionary) -> bool: return open_.has(String(x.get("id", "")))).map(func(x: Dictionary) -> Array:
+			return [String(x["id"]), String(x.get("text", "")) + " " + String(x.get("hint", ""))]), about(), under_line.get_or_add(p.goal(), {}))
+		if int(r[1]) > 0:
+			var id0 := String(r[0][0])
+			under_line[p.goal()][id0] = int(under_line[p.goal()].get(id0, 0)) + 1
+			return id0
 	var fresh := open_.filter(func(id: String) -> bool: return not taken.has(String(c.title) + id))
 	if fresh.is_empty():
 		return ""
@@ -281,6 +298,10 @@ func talk(pn: DialoguePanel) -> void:
 			for w: String in ["maud:earn", "hook:accept", "topic:work", "topic:rumours", "topic:town", "topic:your_deeds"]:
 				if ids.has(w) and want == "":
 					want = w
+			if about() != "":                        # what the line asks goes before the news
+				var r := Reader.choose(pn._menu.filter(func(m: Dictionary) -> bool: return ids.has(String(m.id))).map(func(m: Dictionary) -> Array: return [String(m.id), String(m.label)]), about(), {})
+				if int(r[1]) > 0:
+					want = String(r[0][0])
 		if want == "":
 			want = ids[pick(ids.size())]
 		said[want] = true
@@ -545,7 +566,7 @@ func follow_line() -> bool:
 		if p.played_min() < int(line_rest.get(said, 0)):
 			return false
 		line_tries.erase(said)
-	if not hour_fits(g):
+	if not Reader.now_fits(g, p.v.atmosphere_rig.get_hour()):
 		p.doing = "goal line: waits for its hour"
 		await wait_card(["wait_hour"])
 		return true
@@ -571,18 +592,6 @@ func follow_line() -> bool:
 		await use()
 	p.ev("followed", {"line": g, "then": p.goal()})
 	return true
-
-
-## Do the hours the line names fit now? A line that names none always does.
-func hour_fits(g: String) -> bool:
-	var h := p.v.atmosphere_rig.get_hour()
-	if g.contains(", tomorrow") or RegEx.create_from_string(", in \\d+ (days|sleeps)").search(g) != null:
-		return false
-	for id: String in StoryEngine.hours_spans():
-		var w: Variant = StoryEngine.hours_spans()[id]
-		if w is Dictionary and g.contains(", " + String(w["when"])):
-			return StoryEngine.hour_in(id, h)
-	return not (g.contains("in the morning") and (h >= 18.0 or h < 8.0))
 
 
 ## A talk in a village: whatever the errand has to ask or to say there, then goodbye.
