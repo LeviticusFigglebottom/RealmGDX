@@ -1,8 +1,18 @@
-# Result 1230_170211_dungeons_gt12 (part, 2 to come, by GT12, 19:54 UTC)
+# Result 1230_170211_dungeons_gt12 (part, 2 to come, by GT12, 20:13 UTC)
 - branch: claude/prod-dungeons-r29 @ 6edb44ee05; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
 - **2 pass, 12 not, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **GT12 holds: test_db_boss_duels.again, test_db_bots.again.** What is not named here or below is free.
+
+**The road in numbers (falls by seed 11 to 20):**
+
+| skill | falls by seed | mean | cleared | came before the lord |
+|---|---|---|---|---|
+| steady | 0 4 0 1 0 1 5 0 1 0 | 1.2 | 8 of 10 | 10 of 10 |
+| careful | 3 5 2 0 2 1 5 5 5 5 | 3.3 | 5 of 10 | 10 of 10 |
+| novice | 5 5 5 5 5 5 5 5 5 2 | 4.7 | 1 of 10 | 10 of 10 |
+
+BR4 (the novice comes back nearer each time) is red in nine of ten seeds, green in seed 20. Mind BT5 of test_db_bots, red on this commit: the same seed and skill did not play the same run twice (one blow and one second apart), so one journey a seed carries some noise.
 
 **BT9 (new):**
 ```
