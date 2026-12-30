@@ -1,6 +1,6 @@
-# Result 1229_222413_lead-core_gt6 (part, 46 to come, by GT6)
+# Result 1229_222413_lead-core_gt6 (part, 45 to come, by GT6)
 - branch: claude/cloud-z-r29 @ 6cde8006; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **73 pass, 11 red, 46 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 20
+- **73 pass, 12 red, 45 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 20
 
 <!--reds-->
 **Reds, each as it comes** (GT6 may push only to RES pages and its own status page, so they stand here and not in INBOX_Z):
@@ -100,6 +100,7 @@ Row 4, shortcut_clash_lint check (Python): pass, 0 errors.
 | test_pack_swim_words | 6cde8006 | pass | 175 | 4.5 | 0 |
 | test_sk_book | 6cde8006 | pass | 66 | 3.3 | 0 |
 | test_sk_presence | 6cde8006 | pass | 173 | 4.6 | 0 |
+| test_sk_acts_rules | 6cde8006 | **FAIL** rc=1 | 48 | 3.3 | 0 |
 | test_sk_magic_binding_balance | 6cde8006 | pass | 436 | 3.2 | 0 |
 | test_shipped_cache (again) | 6cde8006 | **FAIL** rc=1 | 58 | 3.3 | 0 |
 | test_shipped_cache (old_build) | 86ae5988 | pass | 48 | 3.4 | 0 |
@@ -190,6 +191,11 @@ PLACES VOICE: 35 checks, 1 failed
   [FAIL] [SC04] the default inn finds its file; anything else takes the cold path; the switch turns it off -- inn= other= field= off=
   [FAIL] [SC05] a mod that changes terrain or prefab data misses the shipped files; the shipped data finds them again -- changed 2 files, inn before= mod= back=, data key cbe60c2b -> 8ab324dc
   [FAIL] [SC07] the shipped inn is what its building scripts make today -- dungeon_af08d73b92ed97b411e31593.bin, built in 8.6 s; STALE: the game shows the old level. Rebake with tools/ci/shipped_cache_check.sh --write
+```
+
+**test_sk_acts_rules** @ 6cde8006 (rc=1, 48 s)
+```
+FAIL ACTR1 athletics.act_climb: a jump at a 1.5 m wall ends on top, for wind; not without the perk, not winded, and no house is climbed  [{ "perk": [1.51, 1, 85.0, 100.0], "other side": [1.53, 0, 96.4, 100.0], "no wind": [1.53, 0, 1.9, 100.0], "house wall": [0.0, 0, 100.0, 100.0] }]
 ```
 
 **test_shipped_cache (again)** @ 6cde8006 (rc=1, 58 s)
