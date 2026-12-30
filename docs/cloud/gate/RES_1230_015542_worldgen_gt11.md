@@ -1,4 +1,4 @@
-# Result 1230_015542_worldgen_gt11 (part, 11 to come, 05:33 UTC, by GT11)
+# Result 1230_015542_worldgen_gt11 (part, 10 to come, 05:35 UTC, by GT11)
 - branch: claude/prod-worldgen-number4 @ 580f8a80; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
 - first runs: **26 pass, 24 not**; SCRIPT ERROR lines, all runs: 0
 
@@ -33,8 +33,10 @@ seed 2 : place_hillfort_-264_-808 stands only 0.3 m over its land
 - test_region_sites on the base: its row of time is red there as well ("the same seed and plan give the same sites", 1.9 s; here 31.8 s). The pad's ground (1.264 m of 0.78 allowed) is the switch's. test_roadside: green on the base, the switch's (two milestones missing).
 - test_post_rail Y 2: red here; only 47 m of yard rails found, no fault among them, so the row wants more yards than its place now has. Base run below.
 - test_walk_smooth: two rows of the gallop in a settlement (the standing foot moves at 0.54 and 0.56 of the body's speed); it took 9.1 GB. Base run follows.
+- test_dress_countries on the base: red too, with 2 breaches in 108 settlements (an inn without a hitching rail, seeds 6 and 9). Every breach named above is the switch's. test_post_rail: green on the base. test_modkit_pack_e2e M5: red on the base as well, not the switch's.
+- test_place_room in parts, faults by name: seed 7 place_oracle_cave_2940_1512, a slope goes through its wall at (2950.5, 1523.0); seed 9 place_hillfort_-2824_-800 only 0.9 m over its land; seed 11 frozen place_hillfort_-1592_240, 0.1 m; seed 13 place_hillfort_2192_-1344, 0.5 m. **It is always the hillfort** (test_place_ground names two more, and a tor): its ground is not raised as its kind asks. 839 places in ten countries take 678 s.
 
-Still to come: test_biome_looks (again, alone), test_modkit_pack_e2e (again, alone), test_place_room (seeds 21 to 30), test_place_room (seeds 31 to 40), test_poi_setpieces (again, 5400 s), test_site_puzzles_by_hand, test_walk_smooth (again, alone), test_walk_smooth (base 62c9a3d8), test_we_roof_every_km, test_we_settlement_sky (again, alone), test_wide_journey (again, alone)
+Still to come: test_biome_looks (again, alone), test_place_room_part2, test_place_room_part3, test_poi_setpieces (again, 5400 s), test_site_puzzles_by_hand, test_walk_smooth (again, alone), test_walk_smooth (base 62c9a3d8), test_we_roof_every_km, test_we_settlement_sky (again, alone), test_wide_journey (again, alone)
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
