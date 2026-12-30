@@ -88,7 +88,7 @@ static func _skull(g: FigureGear) -> void:
 	var h := g.h
 	var bn := _bone(g)
 	var dk := g.m(&"dark")
-	o.loft(H, bn, 0, 3, [[h + 0.5, 0, 1.45, 1.65, 1.75], [h + 1.7, 0, 1.4, 2.0, 1.95], [h + 3.2, 0, 1.2, 2.45, 2.15], [h + 4.8, 0, 0.9, 2.65, 2.35], [h + 6.0, 0, 0.5, 2.5, 2.3]])
+	o.loft(H, bn, 0, 3, [[h + 0.3, 0, 0.95, 2.1, 2.25], [h + 1.7, 0, 0.9, 2.65, 2.45], [h + 3.2, 0, 0.75, 2.9, 2.6], [h + 4.8, 0, 0.6, 2.95, 2.65], [h + 6.0, 0, 0.4, 2.6, 2.4]])
 	for sd: int in [-1, 1]:
 		o.ell(H, dk, g.v(sd * 1.12, 3.75, 3.2), Vector3(0.78, 0.72, 1.4), {mode = FigureOps.PAINT})
 		o.box(H, bn, g.v(sd * 1.15, 4.65, 3.15), Vector3(0.95, 0.24, 0.3), 0.1, {shade = -0.4, rot = Vector3(0, 0, sd * 0.18)})
@@ -127,7 +127,7 @@ static func _serpent(g: FigureGear, high: bool) -> void:
 	var h := g.h
 	var mt := g.m(&"iron")
 	var dk := g.m(&"dark")
-	o.loft(H, mt, 0, 2, [[h + 0.9, 0, 1.9, 1.1, 1.9], [h + 2.2, 0, 1.6, 1.85, 2.25], [h + 3.8, 0, 1.1, 2.5, 2.35], [h + 5.4, 0, 0.6, 2.7, 2.4], [h + 6.3, 0, 0.2, 2.3, 2.2]], {pat = FigureOps.MAIL, pf = 2.6, ps = 0.35})
+	o.loft(H, mt, 0, 2, [[h + 0.5, 0, 1.2, 1.9, 2.5], [h + 2.2, 0, 0.9, 2.75, 2.8], [h + 3.8, 0, 0.6, 3.0, 2.75], [h + 5.4, 0, 0.4, 3.0, 2.6], [h + 6.3, 0, 0.2, 2.5, 2.3]], {pat = FigureOps.MAIL, pf = 2.6, ps = 0.35})
 	var glow := o.mat(&"foe_snake", [Color("#d8f07a"), Color("#8fb83a")], VoxelPalette.Surface.MATTE, true)
 	for sd: int in [-1, 1]:
 		o.ell(H, dk, g.v(sd * 1.35, 3.95, 3.0), Vector3(0.7, 0.42, 1.3), {mode = FigureOps.PAINT})
@@ -149,7 +149,7 @@ static func _beak(g: FigureGear) -> void:
 	var H := FigureGear.HEAD
 	var h := g.h
 	var lt := g._ramp(&"g_beak", ["#4a3a2e", "#362a22", "#251d18", "#171210"], VoxelPalette.Surface.WOOD)
-	o.loft(H, lt, 0, 2, [[h + 0.3, 0, 0.9, 1.9, 2.1], [h + 2.6, 0, 0.8, 2.6, 2.35], [h + 5.3, 0, 0.5, 2.75, 2.4]])
+	o.loft(H, lt, 0, 2, [[h + 0.1, 0, 0.7, 2.3, 2.4], [h + 2.6, 0, 0.55, 2.95, 2.6], [h + 5.5, 0, 0.4, 2.95, 2.55]])
 	o.tube(H, lt, [[0, h + 3.1, 2.6, 1.15], [0, h + 2.7, 4.4, 0.85], [0, h + 1.8, 6.2, 0.5], [0, h + 0.8, 7.3, 0.14]], {k = 0.4})
 	var gl := o.mat(&"foe_glass", [Color("#c9d6c0"), Color("#7f9483"), Color("#3d4b43")], VoxelPalette.Surface.GLASS)
 	for sd: int in [-1, 1]:

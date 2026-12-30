@@ -43,6 +43,9 @@ func needed_by(key: String) -> String:
 	var lv := _tf.valley()
 	if planted_unneeded or lv == null or lv.session == null or lv.session.quest_log == null:
 		return ""
+	var ts := lv.get_node_or_null(ThemeSites.NODE_NAME) as ThemeSites      # B5: who keeps a place of a theme's town has nobody to follow them there
+	if ts != null and ts.keeps(key):
+		return ts.kept_by(key)
 	return needs(lv.session, key)
 
 

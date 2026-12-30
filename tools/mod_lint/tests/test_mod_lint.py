@@ -744,9 +744,10 @@ def test_cli_example_pack_is_clean_and_merged_tree_passes_datalint(tmp_path):
 
 
 def test_cli_datalint_catches_a_dangling_reference(tmp_path):
-    """Reuse of the existing lint rules: a species pointing at an archetype nobody defines is datalint R111."""
+    """Reuse of the existing lint rules: a species that throws by an attack its archetype has not is datalint R111. (An
+    archetype nobody defines is refused by the loader itself, test_refs.py.)"""
     p = make_pack(tmp_path, "dangling_pack", {"monsters/species.json": {"species": {
-        "pack_beast": {"archetype": "arch.no_such_archetype"}}}})
+        "pack_beast": {"archetype": "great_beast", "hooks": [{"kind": "throws", "attack": "no_such_attack"}]}}}})
     res = run_cli(p)
     assert res.returncode == 1 and "R111" in res.stdout, res.stdout
     assert run_cli(p, "--no-datalint").returncode == 0

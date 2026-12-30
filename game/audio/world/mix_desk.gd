@@ -182,7 +182,7 @@ func choose_voice(pool: Array[AudioStreamPlayer3D], cues: Array[StringName], cue
 	var mine: float
 	if has_ear:
 		var d0 := ear.distance_to(at)
-		mine = -80.0 if (reach > 0.0 and d0 >= reach) else volume_db - 20.0 * log(maxf(d0 * 0.4, 0.35)) * INV_LN10
+		mine = -80.0 if (reach > 0.0 and d0 >= reach) else volume_db - 20.0 * log(maxf(d0 / 2.5, 0.35)) * INV_LN10
 	else:
 		mine = volume_db
 	if mine < _silent_below_db:

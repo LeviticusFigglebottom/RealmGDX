@@ -148,13 +148,14 @@ static func unpark(w: Node) -> int:
 	for r: NavigationRegion3D in st["nav"]:
 		if is_instance_valid(r):
 			r.enabled = true
-	for e: Array in st.get("audio", []):
-		if is_instance_valid(e[0]):
-			e[0].set(&"stream_paused", bool(e[1]))
 	w.process_mode = int(st["process_mode"]) as Node.ProcessMode
 	for e: Array in st["modes"]:
 		if is_instance_valid(e[0]):
 			(e[0] as Node).process_mode = int(e[1]) as Node.ProcessMode
+	# Last: the engine lets every player go on as its node may work again, also one that was held on purpose before.
+	for e: Array in st.get("audio", []):
+		if is_instance_valid(e[0]):
+			e[0].set(&"stream_paused", bool(e[1]))
 	for c: Camera3D in st["cams"]:
 		if is_instance_valid(c):
 			c.make_current()

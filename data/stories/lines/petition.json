@@ -507,7 +507,7 @@
   "endings": {
     "counted": {
       "title": "It Doesn't Say New",
-      "text": "{officer} rides up to the quarry with you and counts to forty in the wet grass, aloud. Then the order is signed, on a stone, and folded. It takes nine wagons, and by evening the first of the blocks stand in the square with moss still on them. \"They'll be pleased,\" says {officer}. \"Nobody ever sends the right number.\"",
+      "text": "{officer} rides up to the quarry with you and counts to forty in the wet grass, aloud. Then the order is signed, on a stone, and folded. It will take nine wagons. The first of them is loaded while you watch, with the moss still on. \"They'll be pleased,\" says {officer}. \"Nobody ever sends the right number.\"",
       "after": {
         "at": "green",
         "who": "writer",

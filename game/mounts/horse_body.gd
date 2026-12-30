@@ -854,6 +854,15 @@ func _blocked_along(d: Vector3, reach: float, from_p := Vector3.INF) -> StringNa
 		return &"wall" if is_finite(_wall_at(p, d, up_f, w_reach)) else &""
 	if not terrain.inside(bx, bz):
 		return &"edge"
+	# Rock on the way to there. Whom it stands at already may go wherever the way ends free of it.
+	# (The short way above is Belorgard's own ground, which has no such rock.)
+	var by := terrain.rock(bx, bz)
+	if not by and not terrain.rock(p.x, p.z):
+		for k in 4:
+			var t := 0.35 + 0.18 * float(k)
+			by = by or terrain.rock(lerpf(p.x, bx, t), lerpf(p.z, bz, t))
+	if by:
+		return &"wall"
 	if not _in_step:
 		_here_at = Vector2.INF
 	_ask_here(p)

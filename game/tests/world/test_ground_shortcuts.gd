@@ -4,6 +4,8 @@ extends SceneTree
 ## jetties and the river; on ground as made, dug and filled again.
 ##   GS1  the bent surface                 GS2  the ground (decks and bridge)   GS3  the water, with and without a horse's step
 ##   GS4  the disk a horse holds for clear is clear                             GS5  the same on dug ground, at once
+##   GS7  what is underfoot (ValleyGround.surface_at), the material and the road's edge, on the ground, on a deck and under it, bare and with
+##        the river frozen by a spell; PLANTED: rock told as soil is found
 ##   GS6  heights kept elsewhere go when the ground is dug (EarthLedger.ground_rev)
 ##   godot --headless --path game --script res://tests/world/test_ground_shortcuts.gd [-- --planted]
 
@@ -153,6 +155,7 @@ func _run() -> void:
 			x += 0.7
 	t.finish_step()
 	_ok("GS4", held > 2000 and no.is_empty(), "%d steps on ground held for clear, %d points in it that are not (%s)" % [held, no.size(), str(no.slice(0, 2))])
+	await _underfoot(pts)
 	var e := ValleyEarth.new()
 	root.add_child(e)
 	e.build(vw, false)
@@ -161,6 +164,62 @@ func _run() -> void:
 	await _dug(t)
 	print("GROUND SHORTCUTS: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 	quit(fails)
+
+
+## What is underfoot, as it was asked before the short way.
+func _foot(at: Vector3) -> int:
+	var wy := -INF if vw.ice != null and vw.ice.covers(at) else _water(at.x, at.z)
+	if is_finite(wy) and at.y < wy:
+		return VoxelPalette.Surface.SEEP
+	if vw.overworld != null and int(vw.overworld.stats.get("ice_boxes", 0)) > 0 and vw.overworld.on_ice(at):
+		return VoxelPalette.Surface.GLASS
+	var by := ls.sample_bridge_deck_y(at.x, at.z)
+	if is_finite(by) and at.y >= by - ValleyGround.DECK_REACH_M:
+		return VoxelPalette.Surface.STONE
+	for d: Dictionary in ls.site_plan.decks if ls.site_plan != null else []:
+		if (d["rect"] as Rect2).has_point(Vector2(at.x, at.z)) and at.y >= float(d["y"]) - ValleyGround.DECK_REACH_M:
+			return VoxelPalette.Surface.WOOD
+	return int(ValleyGround.MAT_SURFACE.get(vf.mat_at(at.x, at.z), VoxelPalette.Surface.SOIL))
+
+
+func _foot_wrong(pts: PackedVector2Array, seen: Dictionary) -> Array:
+	var bad: Array = []
+	for i in range(0, pts.size(), 3):
+		var p := pts[i]
+		if vw.ground_mat_at(p.x, p.y) != vf.mat_at(p.x, p.y) or vw.road_edge_at(p.x, p.y) != vf.road_edge_at(p.x, p.y):
+			bad.append([p, "material or road"])
+		var g := _ground(p.x, p.y)
+		for dy: float in [0.0, 0.5, -1.2]:
+			var at := Vector3(p.x, g + dy, p.y)
+			var want := _foot(at)
+			seen[want] = int(seen.get(want, 0)) + 1
+			if ValleyGround.surface_at(vw, at) != want:
+				bad.append([at, ValleyGround.surface_at(vw, at), want])
+	return bad
+
+
+func _underfoot(pts: PackedVector2Array) -> void:
+	var seen := {}
+	var bad := _foot_wrong(pts, seen)
+	var ice := RiverIce.new(null)
+	for p: Vector2 in pts:
+		if (floori(p.x / 6.0) + floori(p.y / 6.0)) % 2 == 0 and _water(p.x, p.y) > -INF:
+			ice._top[Vector2i(floori(p.x), floori(p.y))] = _water(p.x, p.y) + 0.05
+	vw.ice = ice
+	var n_ice: int = ice._top.size()
+	bad.append_array(_foot_wrong(pts, {}))
+	for i in range(0, pts.size(), 3):
+		var p := pts[i]
+		var top := ice.top_at(p.x, p.y)
+		if not _same(vw.stand_y_at(p.x, p.y), top if top > -INF else _ground(p.x, p.y)):
+			bad.append([p, "standing on ice"])
+	vw.ice = null
+	_ok("GS7", bad.is_empty() and seen.size() >= 4 and n_ice > 20, "underfoot: %d told wrong; kinds met %s, %d metres frozen (%s)" % [bad.size(), seen, n_ice, str(bad.slice(0, 3))])
+	var had := ValleyGround._mat_lut.duplicate()
+	ValleyGround._mat_lut[VoxelTerrainField.Mat.ROCK] = VoxelPalette.Surface.SOIL
+	var found := _foot_wrong(pts, {}).size()
+	ValleyGround._mat_lut = had
+	_ok("GS7p", found > 0, "PLANTED: rock told as soil is found (%d)" % found)
 
 
 func _dug(t: HorseTerrain) -> void:

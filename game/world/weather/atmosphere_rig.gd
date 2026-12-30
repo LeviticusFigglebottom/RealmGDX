@@ -435,6 +435,7 @@ func ensure_built() -> void:
 	sun_light = DirectionalLight3D.new()
 	sun_light.name = "AtmosphereSunLight"
 	sun_light.shadow_enabled = true
+	sun_light.add_to_group(FigureModel.SUNS)
 	# (0.04 / 1.2 drew fine slanting lines on every flat stone the low sun strikes: the ground's own shadow.)
 	sun_light.shadow_bias = 0.06
 	sun_light.shadow_normal_bias = 2.0

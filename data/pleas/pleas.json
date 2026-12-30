@@ -46,6 +46,7 @@
  },
  "kinds": {
   "debt": {
+   "whom": "a",
    "money": {
     "sum": [
      24,
@@ -210,6 +211,7 @@
    }
   },
   "feud": {
+   "whom": "a",
    "money": {
     "pay": [
      18,
@@ -359,6 +361,7 @@
    }
   },
   "missing_person": {
+   "whom": "x",
    "variants": [
     "left",
     "hurt",
@@ -634,6 +637,7 @@
    }
   },
   "caravan_missing": {
+   "whom": "g",
    "variants": [
     "stuck",
     "robbed"
@@ -836,6 +840,7 @@
      }
     },
     "tolled": {
+     "whom": "h",
      "chron": "escort_caravan",
      "people": "Trade",
      "m5": "ransom_recover",
@@ -870,6 +875,7 @@
    }
   },
   "threat": {
+   "whom": "s",
    "variants": [
     "band"
    ],
@@ -997,6 +1003,7 @@
    }
   },
   "lost_item": {
+   "whom": "g",
    "money": {
     "sum": [
      16,
@@ -1160,6 +1167,7 @@
    }
   },
   "ambition_blocked": {
+   "whom": "b",
    "money": {
     "cost": [
      22,
@@ -1301,6 +1309,7 @@
    }
   },
   "threat_wolves": {
+   "whom": "w",
    "money": {
     "pay": [
      24,

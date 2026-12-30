@@ -496,6 +496,24 @@ static func compute_seasonal_impacts(
 	}
 
 
+## How the ways truly are (cloud WE: WeatherActs, what he walks and rides in), "" where the sky's own word above says enough. The page told of mud
+## whenever it rained and of fair roads the day after.
+static func ground_words(ws: WeatherClimateSim) -> String:
+	var lost := roundi((1.0 - WeatherActs.pace(ws, WeatherActs.FOOT)) * 100.0)
+	var lies := WeatherActs.lies(ws)
+	if WeatherActs.sleet(ws):
+		return ScreenWords.w("calendar.sleet_find_roof")
+	if lies == WeatherActs.LIES_SLUSH:
+		return ScreenWords.w("calendar.snow_thaws", {"lost": lost})
+	if lies == WeatherActs.LIES_SNOW:
+		return ScreenWords.w("calendar.snow_lies", {"lost": lost})
+	if lies == WeatherActs.LIES_MUD:
+		return ScreenWords.w("calendar.mud_lies", {"lost": lost})
+	if lies == WeatherActs.LIES_DAMP or ws.weather_state == "rain":
+		return ScreenWords.w("calendar.damp_earth")
+	return ""
+
+
 # ==============================================================================
 # DataRoot Cultural Holidays & `_observances.json` Schedule Loader
 # ==============================================================================
@@ -821,6 +839,11 @@ func refresh() -> Dictionary:
 		is_severe = bool(w_snap.get("is_severe", false))
 
 	var impacts := compute_seasonal_impacts(season_name, w_state, temp_dc, wind_dkts, precip_bps, visibility_m)
+	if weather_sim != null and WeatherActs.strength(weather_sim) > 0.0:
+		var underfoot := ground_words(weather_sim)
+		if underfoot != "":
+			impacts["travel_impact"] = underfoot
+			impacts["badge_text"] = ScreenWords.w("calendar.crops_travel", {"crop_status": impacts["crop_impact"], "travel_status": underfoot})
 	var wind_dir := compass_for_azimuth(wind_az)
 	var temp_str := format_temp_c(temp_dc)
 

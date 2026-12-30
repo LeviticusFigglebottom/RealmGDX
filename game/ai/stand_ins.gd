@@ -219,8 +219,12 @@ func _draw_person(id: String, w: Dictionary, dt: float, pp: Vector3) -> void:
 	w["owed"] = float(w.get("owed", 0.0)) + dt
 	if not rig.visible or (d > POSE_FAR_M and _tick % 3 != 0):
 		return
-	var pose: Dictionary = (w["anim"] as RigAnimator).evaluate(float(w["owed"]))
+	(w["anim"] as RigAnimator).heading = float(w["yaw"])
+	var due := rig.pose_due(float(w["owed"]))
 	w["owed"] = 0.0
+	if due <= 0.0:
+		return
+	var pose: Dictionary = (w["anim"] as RigAnimator).evaluate(due)
 	if w["look"] != null:
 		pose = NpcAssembler.apply_posture(pose, w["look"], false, 7.0)
 	ResidentPoses.apply(pose, w["kind"], float(w["t"]), rig.leg_drop_m)

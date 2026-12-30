@@ -248,6 +248,8 @@ func _say(key: String) -> void:
 	var t := String(words().get(key, ""))
 	if t != "":
 		_said_t = 3.0
+		if key.ends_with("_seen"):
+			best.notice_hint.emit(t)
 		best.notice.emit(t)
 
 

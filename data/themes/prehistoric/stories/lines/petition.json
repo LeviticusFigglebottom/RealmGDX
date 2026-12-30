@@ -259,7 +259,7 @@
  "endings": {
   "counted": {
    "title": "It Doesn't Say New",
-   "text": "{officer} goes up to the quarry with you and counts to forty in the wet grass, aloud. Then a last knot is tied, on a stone, and the string is rolled up. It takes nine sleds, and by evening the first of the flint stands on the dancing ground with moss still on it. \"They'll be pleased,\" says {officer}. \"Nobody ever sends the right number.\"",
+   "text": "{officer} goes up to the quarry with you and counts to forty in the wet grass, aloud. Then a last knot is tied, on a stone, and the string is rolled up. It will take nine sleds. The first of them is loaded while you watch, with the moss still on. \"They'll be pleased,\" says {officer}. \"Nobody ever sends the right number.\"",
    "after": {
     "title": "The Right Number",
     "body": "\"They've sent again,\" says {writer}, and holds the string a long way off. \"They thank {home} for its forty sleds, and look forward to next winter's.\" You both feel along it. It is very well tied. \"I'm going to answer,\" says {writer}. \"I thought, in seven winters I shall have all the time there is.\""

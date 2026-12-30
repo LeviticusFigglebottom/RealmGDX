@@ -21,7 +21,7 @@ const MM_CAP := {"deer": 48, "rabbit": 48, "birds": 96, "crow": 32, "boar": 16, 
 ## The model each species is drawn with, and which of them cast a shadow (one more draw per cascade and frame).
 const MODEL := {"deer": "deer", "rabbit": "rabbit", "birds": "bird", "crow": "crow", "boar": "boar", "fox": "fox"}
 const CASTS := {"deer": true, "boar": true}
-const CREATURE := {"deer": "deer", "rabbit": "rabbit", "birds": "songbird", "crow": "crow", "boar": "boar", "fox": "fox"}
+const CREATURE := {"deer": "deer", "rabbit": "rabbit", "birds": "songbird", "crow": "crow", "boar": "wild_boar", "fox": "fox"}
 const UNSEEN_S := 0.2          # an animal too far to be drawn, grazing in peace, is moved on this often, by all the time since
 const SLOPE_M := 45.0          # an animal this near stands along the slope it is on
 ## An amble between mouthfuls: speed, metres per walk-frame pair, and how many of the data's steps one amble is.
@@ -111,6 +111,8 @@ var _stream_wait := 0.0          # the cells are looked at five times a second (
 ## Region on (cloud L fauna): (species, Vector2) -> bool, whether a herd of that species belongs at a point of the
 ## country (RegionFauna.wildlife_allows, by the biomes there). Unset = everywhere, as before; Belorgard always.
 var allow_fn := Callable()
+## (key: String) -> bool, whether an animal ("v" + its id) was hunted and none has taken its place yet (BeastHunt).
+var gone_fn := Callable()
 var _twilight: Array = [[4.5, 7.5], [18.0, 21.5]]
 
 
@@ -125,6 +127,8 @@ func setup(p_world: Object, opts: Dictionary = {}) -> void:
 		_flee[String(a["id"])] = a["flee_m"]
 	var rg: Variant = world.get(&"region") if world != null else null
 	streamed = rg != null
+	if rg is RegionPager:
+		(rg as RegionPager).rock_shown.connect(_rock_came)
 	_place_all(opts.get("landmarks", {}) as Dictionary)
 
 
@@ -185,6 +189,8 @@ func _place_ok(p: Vector2, species := "", edges := true) -> bool:
 		if p.distance_to(k["c"] as Vector2) < float(k["r"]):
 			return false
 	if HandBars.barred(p, false):          # lane DG: no beast stands in a wall a player set
+		return false
+	if not (species in ["birds", "crow"]) and _rock(p):
 		return false
 	if world != null:
 		var ls: Variant = world.get(&"landscape")
@@ -357,6 +363,8 @@ func _place_cell(cx: int, cz: int) -> void:
 		a.y = _ground(a.pos.x, a.pos.y)
 		a.beat = cur.next_range(1.0, 8.0)
 		a.head_down = cur.next_f01() < 0.7
+		if gone_fn.is_valid() and bool(gone_fn.call("v%d" % a.id)):
+			continue
 		animals.append(a)
 		if _asked_in:
 			_in_or_out(a, true)
@@ -831,9 +839,39 @@ func _leave_town(a: Animal) -> void:
 	a.t = 0.0                    # nowhere level to go: looks again in two seconds
 
 
+func _rock(p: Vector2) -> bool:
+	return world != null and world.has_method(&"rock_at") and bool(world.call(&"rock_at", p.x, p.y))
+
+
+## A block's rock has come in (RegionPager.rock_shown): what grazed there stands beside it now, or is gone where there is no room.
+func _rock_came(rect: Rect2) -> void:
+	for a: Animal in animals.duplicate():
+		if a.species in ["birds", "crow"] or not rect.has_point(a.pos) or not _rock(a.pos):
+			continue
+		var to := Vector2.INF
+		for k in 14 * 8:
+			var q := a.pos + Vector2.RIGHT.rotated(TAU * float(k & 7) / 8.0) * float((k >> 3) + 1)
+			if not _rock(q) and _place_ok(q, a.species):
+				to = q
+				break
+		if to == Vector2.INF:
+			animals.erase(a)
+			continue
+		a.pos = to
+		a.home = to
+		a.walk_to = Vector2.INF
+		a.y = _ground(to.x, to.y)
+
+
 ## One step to `to` on the way to `goal`, round the walls and pits hands have made (lane DG). False once it has come no
 ## further for a second.
 func _go(a: Animal, to: Vector2, goal: Vector2, dt: float) -> bool:
+	if a.lift <= 1.5 and not (a.species in ["birds", "crow"]):
+		var past := WalkRound.by_rock(a.pos, to)
+		if past != to:
+			a.pushed += dt * (1.0 if past == a.pos else 0.25)
+			a.pos = past
+			return a.pushed < 1.0
 	if a.lift > 1.5 or a.species in ["birds", "crow"] and a.state == FLEE or not HandBars.about(a.pos):
 		a.pos = to
 		return true
@@ -906,6 +944,19 @@ func _bolt(a: Animal, from: Vector2, delay: float, re: Dictionary) -> void:
 	flee_events += 1
 
 
+## An animal is struck: it and its herd run from `from`.
+func scare(a: Animal, from: Vector2) -> void:
+	for o: Animal in animals:
+		if o == a or (o.herd == a.herd and o.pos.distance_to(a.pos) < 30.0):
+			_bolt(o, from, 0.0 if o == a else 0.12 * float(o.id & 3), _doc.get("reactions", {}) as Dictionary)
+
+
+func take_away(a: Animal) -> void:
+	if animals.has(a):
+		animals.erase(a)
+		counts[a.species] = int(counts[a.species]) - 1
+
+
 ## The pose frame an animal shows now.
 static func frame_of(a: Animal) -> String:
 	var moving := a.state == FLEE and a.delay <= 0.0
@@ -965,7 +1016,7 @@ static func clip_of(a: Animal) -> String:
 	if a.state != GRAZE:
 		return "alert"
 	if a.head_down:
-		return "root" if a.species == "boar" else ("stand" if a.species == "fox" else "graze")
+		return ("stand" if a.species == "fox" else "graze")
 	return "sit" if a.species == "fox" else "stand"
 
 

@@ -92,6 +92,9 @@
  "about": "If you want to learn: {list}.",
  "about_one": "{who} for {what}",
  "and": " and ",
+ "about_road": "{who} is at {house} for this week, come from far, and shows {what} to whoever brings a gift. After that, the next camp.",
+ "about_road_far": "{who}, who shows {what}, walks from camp to camp. This week it is {town}, they say.",
+ "road_who": ["Far-Walker Oru", "Far-Walker Sen", "Far-Walker Akka", "Far-Walker Tuu"],
  "about_dark": "There are things nobody here shows. When it is dark, at {house}, they do not show them either.",
  "hamlet_hint": [
   "{who} knows {what} better than anybody this side of the river. You must ask.",
@@ -206,6 +209,13 @@
   }
  },
  "schools": {
+  "road": {
+   "name": "A sky-caller on the long walk",
+   "first": "\"Give for the next walk. It is long.\"",
+   "says": "\"Seven sleeps, then I go. Open the hand. Wait.\"",
+   "pupil": "\"You found me again. That is half of it.\"",
+   "master": "\"My bag is empty for you. Walk well.\""
+  },
   "yard": {
    "name": "The spears' ground",
    "first": "\"Hit the ground three times. Hard. I look at your feet.\"",

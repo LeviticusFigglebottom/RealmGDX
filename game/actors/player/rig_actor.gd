@@ -35,6 +35,7 @@ const HEIGHT := 26.0 * S
 const CROUCH_HEIGHT := 17.0 * S
 const RADIUS := 4.5 * S
 const GRAVITY := 9.8
+const STOOP_SEC := 0.6                 # a stoop of his own under a low roof in the water lasts so long, or he bobs up at every pace
 const JUMP_V := 3.6           # m/s: about 0.65 m (10 voxels)
 const MAX_FALL := 15.0        # m/s terminal fall speed: 0.25 m a 60 Hz tick, under the capsule radius (fall-through fix)
 const MAX_STEP := 4           # voxels climbed without jumping (smoothly)
@@ -149,6 +150,8 @@ var _leap_from := Vector3.ZERO
 
 # ---- state ----
 var crouched := false
+var stoops := true                      # under a roof too low for him in the water he stoops by himself (_move); a test plants the fault here
+var _stoop_t := 0.0           # so long he stays stooped of himself
 var step_smooth := 0.0        # visual offset (m) that eases the body over steps
 var knock := Vector3.ZERO
 var last_hit := {}            # the last hit this actor took
@@ -864,7 +867,14 @@ func _move(dt: float) -> void:
 			if move_dir.length_squared() > 0.01:
 				anim.down_walks = true
 	var on_floor := is_on_floor()
-	_crouch(want_crouch and not is_down() and not is_swimming)
+	# Bed under his feet and a roof on his head (a jetty's boards where the river shoals): he stoops by himself, or no step and no
+	# stroke moves him. He stands up again where there is room (_crouch).
+	# So too before a step of the bed that he could climb but for the roof: in plate he stood there under the boards for good.
+	_stoop_t = maxf(0.0, _stoop_t - dt)
+	if stoops and in_water and on_floor and move_dir.length_squared() > 0.01 \
+			and (is_on_ceiling() or (is_on_wall() and test_move(global_transform, Vector3(0, MAX_STEP * S, 0)))):
+		_stoop_t = STOOP_SEC
+	_crouch(((_stoop_t > 0.0 and in_water) or (want_crouch and not is_swimming)) and not is_down())
 	var sm := CombatRules.stance_mods(stance)
 	var fwd := global_transform.basis.z
 	var md := move_dir.normalized() if move_dir.length_squared() > 0.0001 else Vector3.ZERO
@@ -1191,7 +1201,14 @@ func _line_step(dt: float) -> void:
 		velocity = out * 1.8 + Vector3.UP * 2.0
 		return
 	var was := l.s
+	var slid := l.slides
 	var ended := l.step(push, want_crouch, vitals.is_winded(), dt)
+	if l.caught and l.line.stuff != &"":
+		noise.emit(StringName("rung_%s" % l.line.stuff), global_position + Vector3.UP)
+	if l.slides != slid and ended == &"":
+		noise.emit(&"slide_on" if l.slides else &"slide_off", global_position)
+	elif slid and ended != &"":
+		l.slides = true                              # (`_leave_line` ends it)
 	vitals.spend(minf(vitals.stamina, (maxf(l.s - was, 0.0) * float(LineClimb.WIND[l.line.kind]) + float(LineClimb.HOLD_WIND[l.line.kind]) * dt) * (1.0 + l.kg / 45.0)))
 	var to := l.where()
 	if l.held() < 1.0:
@@ -1220,6 +1237,9 @@ func _line_step(dt: float) -> void:
 
 func _leave_line(how: StringName) -> void:
 	var c := on_line.line
+	if on_line.slides:
+		on_line.slides = false
+		noise.emit(&"slide_off", global_position)
 	_line_was = on_line
 	_line_fade = on_line.held()
 	on_line = null
@@ -1952,6 +1972,7 @@ func _animate(dt: float) -> void:
 	anim.saddle = saddle
 	anim.throwing = Throwing.row(Throwing.model(weapon)).get("pose", &"") if throwing == fsm.swing_id and fsm.is_attack() else &""
 	anim.yaw_rate = _yaw_rate if is_on_floor() or is_swimming else 0.0
+	anim.heading = rotation.y
 	_swim_look(dt)
 	anim.aim_pitch = aim_pitch
 	_aim_along(dt)
@@ -1960,6 +1981,7 @@ func _animate(dt: float) -> void:
 	anim.sprint_blend = sprint_blend
 	anim.landing_impact = landing_impact
 	_step_room()
+	anim.tired = 1.0 if vitals.is_winded() else smoothstep(0.45, 0.1, vitals.stamina / maxf(vitals.max_stamina, 1.0))
 	var pose := anim.evaluate(dt)
 	if work_pose != &"":
 		var trunk := (rig.bones[&"torso"] as Node3D).global_position

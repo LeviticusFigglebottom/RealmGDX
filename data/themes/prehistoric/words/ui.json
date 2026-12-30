@@ -5,6 +5,12 @@
  "doc": "Interface sentences this theme says in its own words, by the keys of game/ui/strings/en_ui.json (ThemeWording.ui).",
  "strings": {
   "screen.journal.empty_active": "Nothing is asked of you just now. Ask Nira at the bone lodge, or listen at the long hearth.",
+  "valley.town_fighters.watch_1": "Put it down! Down, I said!",
+  "valley.town_fighters.watch_2": "Enough! We do not do that here!",
+  "valley.town_fighters.cannot": "Your arm will not do it. Without {name} there would be no camp. ({quest})",
+  "valley.town_fighters.cannot_young": "Your arm will not do it. {name} has hardly begun.",
+  "hud.help.journal_satchel_map": "Journal, satchel",
+  "hud.help.pass_the_time_build": "Pass the time",
   "hud.goal.free": "The day is yours: work for Nira or Ukko, trade at the ring, hear Kael at the totems."
  }
 }

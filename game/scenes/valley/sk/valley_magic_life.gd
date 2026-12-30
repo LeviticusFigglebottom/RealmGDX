@@ -122,11 +122,19 @@ static func left_hand(lv: Node, slot: int, recipe: Dictionary, from: Vector3, to
 	if String(recipe.get("substance", "")) == "rot":
 		c.note_rot(slot)
 	BodyMarks.on_cast(lv, slot, recipe, bool(res.get("matter", false)) and not bool(recipe.get("plain", false)))
-	var judged := MagicLaw.on_cast(lv, slot, recipe, from, res, to)
+	var judged := MagicLaw.on_cast(lv, slot, recipe, from, res, to, SpellField.of(lv).meets_town(slot, recipe, from, to))
 	var ml := of(lv)
 	if ml != null:
 		ml.last_law = judged
-	SpellField.of(lv).strike(slot, recipe, from, to, bool(res.get("matter", false)))
+	var met := (lv as LivingValley).town_fighters().came_to_them if lv is LivingValley else 0      # (a fan strikes at once)
+	var done := SpellField.of(lv).strike(slot, recipe, from, to, bool(res.get("matter", false)))
+	if String(judged["what"]) == "charged" and lv is LivingValley:
+		var laid: Dictionary = done.get("laid", {}) if done.get("laid") is Dictionary else {}
+		(lv as LivingValley).town_fighters().cast_charged(int((judged["rec"] as Dictionary).get("event", 0)), int(laid.get("id", 0)))
+	if lv is LivingValley:
+		if String(judged["what"]) == "harm":
+			StreetEyes.of(lv).taken_for_harm(lv as LivingValley, slot, recipe, from, to, res, met)
+		StreetEyes.of(lv).on_cast(lv as LivingValley, slot, recipe, from, judged)
 	OldRites.on_cast(lv, slot, recipe, from, to)          # a place of magic it was laid on
 	if not bool(res.get("matter", false)):
 		SpellTraces.of(lv).on_cast(slot, recipe, from, to)     # burnt grass, a watch-fire

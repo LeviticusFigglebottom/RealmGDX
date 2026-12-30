@@ -677,6 +677,8 @@ func stage_mesh(slot: int) -> ArrayMesh:
 		(pf["pal"] as VoxelPalette).apply_to(cut)
 		cut.set_data(v.get_data())
 		cut.fill_box(Vector3i(0, cy + 1, 0), sz - Vector3i.ONE, 0)
+	if cut.has_method(&"mark_cover"):
+		cut.call(&"mark_cover")                           # no snow under what is built over it
 	# build_mesh counts its offset in voxels; given metres, the drawn house stood 3 m beside its own walls (V118)
 	var m: Variant = cut.build_mesh(Vector2i(0, 0), Vector2i(sz.x, sz.z), S, (hv.get("off", Vector3.ZERO) as Vector3) / S)
 	return m as ArrayMesh if m is ArrayMesh else null
@@ -1212,7 +1214,7 @@ func _tell(slot: int, line: String) -> void:
 ## Cloud Z: what this system would answer the interact key with, unless the valley's own pick is nearer (ValleyKeyGate).
 func interact_target(slot: int) -> Dictionary:
 	var t := _own_interact_target(slot)
-	if not t.is_empty() and ValleyKeyGate.yields(host, float(t.get("distance_m", 0.0)), "land"):
+	if not t.is_empty() and ValleyKeyGate.yields(host, float(t.get("distance_m", 0.0)), "land", false, ValleyKeyGate.looks_at(host, t["at"], 0.6)):
 		return {}
 	return t
 
@@ -1236,7 +1238,7 @@ func _own_interact_target(slot: int) -> Dictionary:
 		var d := Vector2(p.x - q.x, p.z - q.z).length()
 		if d <= best_d and absf(p.y - q.y) < 2.5:
 			best_d = d
-			best = {"kind": k, "distance_m": d}
+			best = {"kind": k, "distance_m": d, "at": q}
 	return best
 
 

@@ -8,6 +8,9 @@ extends SceneTree
 ##   PF5 a long body bites from its jaws and is struck at its flank: a dragon's reach is not its belly's
 ##   PF7 he wears his own: every garment the sculptor is given has the colours his row states, his hat is his row's, a cloth
 ##       hat has a colour stated, and nobody else's clothes (the items lane's worn_kit) are put over them
+##   PF8 the smugglers' queen: her chain hangs from her left fist and flies out at the blow, her rope goes through both and is
+##       caught, her blade is away while she holds it, and nothing of it is seen in any other clip or on anybody else
+##   PF9 far off he is posed ten times a second, but stands in every frame where his act has carried him (chain, pulled_up, lets_go)
 ##   PF6 dragons are met young, grown and ancient; none is taller than its roof; a leader is no hatchling
 ## godot --headless --path game --script res://ai/tests/test_person_foe.gd
 
@@ -45,9 +48,9 @@ func _run() -> void:
 		var coats: Array = (CreatureLibrary.spec_of(sp).get("coats", {}) as Dictionary).keys()
 		var looks: Dictionary = PersonFoe.rows()[sp]
 		for l: String in looks:
-			if not coats.has(l):
+			if not coats.has(l) and not (looks[l] as Dictionary).get("by_name", false):           # by_name: only a record that asks for it wears it
 				names.append(sp + ":" + l)
-		if looks.size() != coats.size():
+		if looks.values().filter(func(r: Dictionary) -> bool: return not r.get("by_name", false)).size() != coats.size():
 			names.append(sp)
 		for l: String in looks:
 			n += 1
@@ -105,6 +108,21 @@ func _run() -> void:
 	FallRoom.on = true
 	wall.free()
 	_ok("PF8 felled before a wall he lies before it, not in it", float(into[true]) < 5.5 and float(into[false]) > 5.5, "his head at z %s, the wall's face at 5.5 (false: planted)" % [into])
+	# PF9
+	var her := PersonFoe.make(world, PersonFoe.rows().keys()[0], (PersonFoe.rows().values()[0] as Dictionary).keys()[0], 3, 11)
+	her._got[0] = PersonFoe._describe(her.row, int(her._got[1]))
+	her._raise()
+	var astray := 0.0
+	var carried := 0.0
+	for act: String in ["chain", "pulled_up", "lets_go"]:
+		for i in 40:                         # a call every sixtieth of a second, posed at every sixth or so
+			var xf := Transform3D(Basis.IDENTITY, Vector3(5, 0, 5))
+			her.show(xf, act, i / 39.0, 0.55, 1.0 / 60.0, 0.0, 1, Vector3.ZERO, PersonFoe.FINE_M + 8.0)
+			var want := PersonActs.placed(xf, StringName(act), i / 39.0)
+			astray = maxf(astray, her.rig.transform.origin.distance_to(want.origin) + her.rig.transform.basis.orthonormalized().z.distance_to(want.basis.z))
+			carried = maxf(carried, xf.origin.distance_to(want.origin))
+	her.free_all()
+	_ok("PF9 far off too he is where his act has carried him, between two poses as well", astray < 0.01 and carried > 0.9, "%.3f m off, carried up to %.2f m" % [astray, carried])
 	# PF7
 	var strange: Array = []
 	for sp: String in PersonFoe.rows():
@@ -125,6 +143,35 @@ func _run() -> void:
 			if hat != "" and not hat in ["helmet", "nasal_helm", "mail_coif", "great_helm"] and not (r["kit"]["ramps"] as Dictionary).has("hat"):
 				strange.append("%s:%s no colour for his %s" % [sp, l, hat])
 	_ok("PF7 every one wears his own kit in its own colours", strange.is_empty(), str(strange.slice(0, 8)))
+	# PF8
+	var qn := PersonFoe.make(world, "smugglers", "queen", 3, 11)
+	qn._got[0] = PersonFoe._describe(qn.row, 991)
+	qn._raise()
+	var off: Array = []
+	var feet := Vector3(5, 0, 5)
+	var tips := {}
+	for m: Array in [["chain", 0.1], ["chain", 0.55], ["hook", 0.2], ["hook", 0.9], ["hook_stuck", 0.5], ["swings_over", 0.1], ["swings_over", 0.9], ["stand", 0.5], ["rear", 1.0]]:
+		qn.show(Transform3D(Basis.IDENTITY, feet), String(m[0]), float(m[1]), 0.55, 0.05, 0.0, 1, Vector3.ZERO, 5.0)
+		var has_line := not String(m[0]) in ["stand", "rear"]
+		var lh := (qn.rig.sockets[&"weapon_l"] as Node3D).global_position
+		var rh := (qn.rig.sockets[&"weapon_r"] as Node3D).global_position
+		if qn.line == null or qn.line.visible != has_line:
+			off.append("%s: line seen %s" % [m[0], qn.line != null and qn.line.visible])
+			continue
+		if qn.rig.held(&"weapon_r").visible == (has_line and m[0] != "chain"):
+			off.append("%s: the blade" % [m[0]])
+		if not has_line:
+			continue
+		var pts: PackedVector3Array = qn.line.points
+		for h: Vector3 in ([lh] if m[0] == "chain" else [lh, rh]):
+			if not Array(pts).any(func(p: Vector3) -> bool: return p.distance_to(h) < 0.03):
+				off.append("%s %.2f: not in the fist" % m)
+		if Array(pts).any(func(p: Vector3) -> bool: return not p.is_finite() or p.y < 0.0):
+			off.append("%s %.2f: under the floor" % m)
+		tips["%s %.2f" % m] = pts[pts.size() - 1] - feet
+	_ok("PF8 the queen's chain and rope hang from her fists", off.is_empty() and float((tips.get("chain 0.55", Vector3.ZERO) as Vector3).z) > 2.4 and float((tips.get("chain 0.10", Vector3.ZERO) as Vector3).z) < 0.0
+		and (tips.get("hook 0.90", Vector3.ZERO) as Vector3).is_equal_approx(tips.get("hook_stuck 0.50", Vector3.ONE) as Vector3), "%s %s" % [off, tips])
+	qn.free_all()
 	# PF3
 	var nodes0 := world.get_child_count()
 	var q := PersonFoe.make(world, "bandit", "baron", 1, 5)

@@ -265,7 +265,24 @@ static func entries_for(p_scene_id: StringName, scene: Object = null) -> Array:
 			rows.append([[&"open_character"], ScreenWords.w("hud.help.character")])
 			rows.append([[&"quick_save"], ScreenWords.w("hud.help.quick_save")])
 			rows.append([[&"pause"], ScreenWords.w("hud.help.pause_and_settings")])
+			return _answered(rows)
 	return rows
+
+
+## B5: only the keys the active theme's town answers (ThemeTown "keys"; all of them for the default theme). A row whose words
+## speak of a key that is gone has its own sentence in that theme's words/ui.json.
+static func _answered(rows: Array) -> Array:
+	var out: Array = []
+	for row: Array in rows:
+		var left: Array = (row[0] as Array).filter(func(a: Variant) -> bool: return a == LOOK or ThemeTown.answers_key(String(a)))
+		if left.is_empty():
+			continue
+		var r := row.duplicate()
+		if left.size() < (row[0] as Array).size():
+			r[0] = left
+			r.resize(2)                      # what stood between the two keys ("to") goes with the second
+		out.append(r)
+	return out
 
 
 ## Pad <-> keys, or new bindings: the list is drawn again for the device in use, within a frame.

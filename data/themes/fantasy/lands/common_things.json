@@ -1,0 +1,59 @@
+{
+ "format": "realm-common-things",
+ "schema_version": 1,
+ "doc": "The things of a village's and a town's common ground (lane DG, docs/cloud/dg/COMMON_GROUND.md; read by CommonRules). Each stands for a reason or not at all. for: what it is for. sizes: of the place. beside: what it stands by, the first that is there; beside_m: metres from its edge to that, least and most. front_m: free ground before it; round_m: free on every side, a wall it leans on aside. most: how many in one place by size; none where a size is not named. rank: who comes first when the ground is full. when: only if (trades: the niche's trade; wealth: at least; water_m: water so near; has: one of these buildings; law: there is a hall or a reeve; paved: the ground is; bank_m: a step in the ground so high). instead_of: takes the place of these, never both. not_with: never on one common ground with these. off_middle_m: so far from the middle at least. apart_m: from the next of its kind. at_way_m: only where a way passes so near. from_thatch_m: from any thatch. wall: its back against a house. over_way: the way goes through its middle. joins: side by side without a gap. crown: only its stem (2.2 m) needs the room at the ground. rise_m: the ground behind is so much higher. faces: what its front looks at. open: of one common ground, things: how many of these and other loose things (stalls count by rows) at most, share: how much of it at least stays free, cart_m: the way kept between two things. paving: SquarePaving. wheels: what lies under wheels by wealth 0 to 3; feet: where only people go; own: what the rest is, \"\" the land's own; kerb_from, gutter_from: the wealth that pays for them; wheel_m: how much wider than the way; worn_m: earth worn beside it; least_m2: no smaller piece of paving is ever laid.",
+ "things": {
+  "village_cross": {"label": "the market cross", "for": "bargains are sworn and news is cried at it; it marks the ground where market is held", "sizes": ["village"], "beside": ["ways_meet", "middle"], "beside_m": [0.0, 9.0], "front_m": 3.0, "round_m": 2.5, "most": {"village": 1}, "rank": 1, "when": {"trades": ["trade", "grain", "cloth"]}, "instead_of": ["market_cross"], "not_with": ["bench_tree"], "faces": "way"},
+  "bench_tree": {"label": "the tree with its bench", "for": "shade, and the seat where the old men sit; the place grew round it", "sizes": ["village"], "beside": ["middle"], "beside_m": [0.0, 7.0], "front_m": 2.0, "round_m": 2.0, "most": {"village": 1}, "rank": 2, "instead_of": ["tree_ring", "bench"], "not_with": ["village_cross"], "faces": "way", "crown": true},
+  "well_house": {"label": "the well under its roof", "for": "water for whoever has no well of his own; everybody comes here twice a day", "sizes": ["village"], "beside": ["ways_meet", "way"], "beside_m": [0.5, 6.0], "front_m": 2.5, "round_m": 1.2, "most": {"village": 1}, "rank": 3, "instead_of": ["village_well", "roadside_well"], "faces": "way"},
+  "common_oven": {"label": "the common oven", "for": "bread for all homes from one fire; it stands apart, for sparks", "sizes": ["village"], "beside": ["edge", "homes"], "beside_m": [0.0, 8.0], "front_m": 3.0, "round_m": 3.0, "most": {"village": 1}, "rank": 6, "not_with": ["bakery"], "from_thatch_m": 6.0, "faces": "square"},
+  "wash_stage": {"label": "the wash place", "for": "linen is beaten on its stones, below the place where water is drawn", "sizes": ["village"], "beside": ["water"], "beside_m": [0.0, 1.5], "front_m": 2.0, "round_m": 1.0, "most": {"village": 1}, "rank": 5, "when": {"water_m": 60.0}, "instead_of": ["washing_line"], "not_with": ["wash_house"], "downstream_of": ["well_house"], "faces": "from_water"},
+  "stray_pound": {"label": "the pound", "for": "strayed beasts stand here till their owner has paid; carts and herds pass it", "sizes": ["village"], "beside": ["way_in", "edge"], "beside_m": [0.5, 14.0], "front_m": 3.0, "round_m": 1.5, "most": {"village": 1}, "rank": 7, "when": {"trades": ["grain", "cloth", "trade"]}, "not_with": ["great_pens"], "off_middle_m": 12.0, "faces": "way"},
+  "village_stocks": {"label": "the stocks", "for": "a small wrong is paid for in everybody's sight", "sizes": ["village"], "beside": ["hall", "village_cross"], "beside_m": [1.0, 9.0], "front_m": 3.0, "round_m": 1.5, "most": {"village": 1}, "rank": 8, "when": {"law": true}, "faces": "square"},
+  "notice_post": {"label": "the notice post", "for": "what is wanted, forbidden and offered; read out for those who cannot", "sizes": ["village"], "beside": ["hall", "inn", "ways_meet"], "beside_m": [0.6, 7.0], "front_m": 2.5, "round_m": 0.6, "most": {"village": 1}, "rank": 4, "instead_of": ["notice_board"], "faces": "way"},
+  "bier_house": {"label": "the bier house", "for": "a dead man lies his last night in it; it belongs to the shrine", "sizes": ["village"], "beside": ["shrine"], "beside_m": [1.0, 10.0], "front_m": 3.0, "round_m": 1.0, "most": {"village": 1}, "rank": 9, "when": {"has": ["chapel", "temple", "grove_sanctuary"]}, "off_middle_m": 10.0, "faces": "shrine"},
+  "charcoal_clamp": {"label": "the clamp", "for": "wood becomes coal in it for a week, and somebody watches it", "sizes": ["hamlet"], "beside": ["middle"], "beside_m": [0.0, 6.0], "front_m": 3.0, "round_m": 3.0, "most": {"hamlet": 2}, "rank": 1, "when": {"trades": ["burners", "timber"]}, "from_thatch_m": 8.0, "faces": "way"},
+  "conduit_house": {"label": "the conduit", "for": "the town's water, brought in pipes; pails are filled on three sides", "sizes": ["town", "city", "seat"], "beside": ["ways_meet", "middle"], "beside_m": [0.0, 12.0], "front_m": 3.0, "round_m": 3.0, "most": {"town": 1, "city": 2, "seat": 2}, "rank": 1, "instead_of": ["market_fountain", "village_well", "roadside_well"], "apart_m": 90.0, "faces": "way"},
+  "arcade": {"label": "the arcade", "for": "buyers stand dry before the shops; it joins the fronts along one side of the market", "sizes": ["town", "city", "seat"], "beside": ["shop_fronts"], "beside_m": [0.0, 0.4], "front_m": 2.5, "round_m": 0.0, "most": {"town": 2, "city": 5, "seat": 5}, "rank": 2, "when": {"wealth": 1}, "joins": true, "faces": "square"},
+  "weigh_beam": {"label": "the town's beam", "for": "goods are weighed with weights nobody else may own", "sizes": ["town", "city", "seat"], "beside": ["stalls", "hall"], "beside_m": [2.0, 8.0], "front_m": 3.0, "round_m": 1.2, "most": {"town": 1, "city": 1, "seat": 1}, "rank": 3, "not_with": ["weigh_house"], "instead_of": ["town_scales"], "faces": "stalls"},
+  "guild_boards": {"label": "the guilds' boards", "for": "which trades are worked here and may be asked for", "sizes": ["town", "city", "seat"], "beside": ["hall", "guild", "way_in"], "beside_m": [0.6, 6.0], "front_m": 2.5, "round_m": 0.6, "most": {"town": 1, "city": 1, "seat": 1}, "rank": 4, "when": {"has": ["guildhall", "market_hall"]}, "faces": "way"},
+  "corner_stone": {"label": "the corner stone", "for": "keeps wheels off a house's corner; a rein is tied to its ring", "sizes": ["village", "town", "city", "seat"], "beside": ["house_corner"], "beside_m": [0.0, 0.6], "front_m": 0.0, "round_m": 0.0, "most": {"village": 2, "town": 8, "city": 14, "seat": 14}, "rank": 8, "at_way_m": 1.6, "apart_m": 6.0, "wall": true, "faces": "way"},
+  "wall_lamp": {"label": "the lamp on the wall", "for": "light where a way comes in or bends, on a wall, so that no post stands in the street", "sizes": ["town", "city", "seat"], "beside": ["way_in", "corner"], "beside_m": [0.0, 5.0], "front_m": 0.0, "round_m": 0.0, "most": {"town": 8, "city": 14, "seat": 16}, "rank": 7, "when": {"wealth": 1}, "instead_of": ["lamp_post"], "apart_m": 11.0, "wall": true, "faces": "way"},
+  "toll_court": {"label": "the toll court", "for": "what comes in is counted and pays; who has to wait has a bench", "sizes": ["town", "city", "seat"], "beside": ["gate"], "beside_m": [2.0, 9.0], "front_m": 0.0, "round_m": 0.0, "most": {"town": 1, "city": 2, "seat": 2}, "rank": 5, "when": {"has": ["gatehouse", "stockade_gate"]}, "over_way": true, "not_with": ["road_bar"], "apart_m": 60.0, "faces": "gate"},
+  "old_steps": {"label": "the old town's steps", "for": "the short way up a bank too steep for a cart", "sizes": ["town", "city", "seat"], "beside": ["bank"], "beside_m": [0.0, 1.0], "front_m": 2.0, "round_m": 0.0, "most": {"town": 2, "city": 4, "seat": 4}, "rank": 9, "when": {"bank_m": [1.1, 1.9]}, "rise_m": 1.5, "apart_m": 20.0, "faces": "downhill"},
+  "terrace_garden": {"label": "the little garden", "for": "herbs, beans and a vine on a plot too small for a house", "sizes": ["town", "city", "seat"], "beside": ["old_steps", "garden_plot"], "beside_m": [0.0, 12.0], "front_m": 1.5, "round_m": 0.0, "most": {"town": 3, "city": 6, "seat": 8}, "rank": 10, "off_way": true, "apart_m": 8.0, "faces": "way"},
+  "gutter_mouth": {"label": "the gutter's end", "for": "rain and slops leave the paving here; it stands at the lowest point", "sizes": ["town", "city", "seat"], "beside": ["low_point"], "beside_m": [0.0, 1.2], "front_m": 0.6, "round_m": 0.0, "most": {"town": 2, "city": 4, "seat": 4}, "rank": 6, "when": {"paved": true}, "apart_m": 16.0, "faces": "gutter"}
+ },
+ "anchors": {
+  "middle": "the middle of the open ground",
+  "ways_meet": "where its ways cross",
+  "way": "the edge of a way",
+  "way_in": "where a way comes in over its rim",
+  "edge": "its rim",
+  "corner": "where two rims meet",
+  "homes": "the homes round it",
+  "hall": "the hall's door",
+  "inn": "the inn's door",
+  "shrine": "the chapel's or shrine's wall",
+  "guild": "a guild's door",
+  "shop_fronts": "the front walls of the shops",
+  "house_corner": "a house's corner",
+  "stalls": "the row of stalls",
+  "gate": "the inner side of the gate",
+  "water": "the bank",
+  "bank": "a step in the ground",
+  "garden_plot": "a plot left without a house",
+  "low_point": "the lowest point of its gutter"
+ },
+ "open": {
+  "hamlet": {"things": 4, "share": 0.6, "cart_m": 3.0},
+  "village": {"things": 6, "share": 0.6, "cart_m": 3.0},
+  "town": {"things": 7, "share": 0.55, "cart_m": 3.0},
+  "city": {"things": 9, "share": 0.55, "cart_m": 3.0},
+  "seat": {"things": 9, "share": 0.55, "cart_m": 3.0}
+ },
+ "paving": {
+  "village": {"wheels": ["DIRT", "GRAVEL", "GRAVEL", "COBBLE"], "feet": ["", "", "", "GRAVEL"], "own": ["", "", "", ""], "kerb_from": 3, "gutter_from": 2, "wheel_m": 0.4, "worn_m": 1.0, "least_m2": 12.0},
+  "town": {"wheels": ["GRAVEL", "COBBLE", "COBBLE", "COBBLE"], "feet": ["DIRT", "GRAVEL", "COBBLE", "FLAG"], "own": ["DIRT", "GRAVEL", "COBBLE", "FLAG"], "kerb_from": 1, "gutter_from": 1, "wheel_m": 0.6, "worn_m": 1.0, "least_m2": 20.0}
+ }
+}

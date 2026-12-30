@@ -1214,6 +1214,7 @@ func _pose_agent(a: Agent, dt: float, pts: Array, night: bool) -> void:
 	a.anim.speed = a.speed_now
 	a.anim.local_vel = Vector3(a.vel.x, 0.0, a.vel.y).rotated(Vector3.UP, -a.yaw) if a.vel != Vector2.ZERO else Vector3(0.0, 0.0, a.speed_now)
 	a.anim.sit = &"sit" if sitting else &""
+	a.anim.heading = a.yaw
 	var pose := a.anim.evaluate(pdt)
 	pose = NpcAssembler.apply_posture(pose, a.look, sitting, 7.0, a.rig.bearing_of(a.look))
 	var kind := a.pose_kind

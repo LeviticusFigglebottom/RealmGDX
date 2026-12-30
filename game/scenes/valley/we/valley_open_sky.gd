@@ -446,7 +446,10 @@ func _signs(lv: Node, s: ValleySession, _w: ValleyWorld, a: RigActor, design: Re
 		_sign(lv, "sleet", day, word("sleet"))
 	# What is coming here, as the land shows it.
 	var c := WeatherActs.coming(ws, int(WeOpenSky.rules("signs").get("coming_h", 6)))
-	if not c.is_empty():
+	var sl := WeatherActs.sleet_in_h(ws, int(WeOpenSky.rules("signs").get("coming_h", 6)))
+	if sl > 0.0:                                     # before any other: it is what he should be under a roof for
+		_sign(lv, "coming:sleet", roundi((float(now) + sl * 60.0) / 360.0), String(_row("coming").get("sleet", "")).format([WeWeatherLife.when_word(float(posmod(now, 1440)), sl)]))
+	elif not c.is_empty():
 		_sign(lv, "coming:" + String(c["state"]), roundi((float(now) + float(c["in_hours"]) * 60.0) / 360.0),      # the turn of the weather that brings it: by the hour one front was told twice
 			String(_row("coming").get(String(c["state"]), "")).format([WeWeatherLife.when_word(float(posmod(now, 1440)), float(c["in_hours"]))]))
 	elif hour >= 17.0 and WeOpenSky.mist_ahead(ws):

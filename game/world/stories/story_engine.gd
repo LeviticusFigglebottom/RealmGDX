@@ -710,6 +710,7 @@ func cast_line(snap: Dictionary, line_id: String) -> Dictionary:
 	var def := line(line_id)
 	var cast := {}
 	var taken := {}
+	StoryCast.names_taken(snap, {}, taken)
 	var role_ids: Array = (def.get("roles", {}) as Dictionary).keys()
 	role_ids.sort()
 	for r: String in role_ids:
@@ -720,6 +721,7 @@ func cast_line(snap: Dictionary, line_id: String) -> Dictionary:
 		cast[r] = e
 		if String(e.get("kind", "")) == "person":
 			taken[int(e["ref"])] = true
+		StoryCast.names_taken(snap, {r: e}, taken)
 	return cast
 
 
@@ -1231,6 +1233,7 @@ func _answer(snap: Dictionary, s: int, run: Dictionary, def: Dictionary, ev: Str
 			for e: Dictionary in (run["cast"] as Dictionary).values():
 				if String(e.get("kind", "")) == "person":
 					taken[int(e["ref"])] = true
+			StoryCast.names_taken(snap, run["cast"], taken)
 			var ne := StoryCast.cast_role(snap, String(run["line"]), role, spec, taken)
 			if not bool(spec.get("no_recast", false)) and String(ne.get("kind", "")) != "" and String(ne.get("name", "")) != old_name:
 				(run["cast"] as Dictionary)[role] = ne

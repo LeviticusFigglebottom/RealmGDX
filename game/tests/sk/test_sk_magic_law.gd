@@ -162,6 +162,8 @@ func cast_up(want := "") -> Dictionary:
 		if String(ml().last_law.get("form", "")) == "touch":
 			print("  something stepped before the staff at %s: a touch, cast again" % here())
 			continue
+		if want != "" and String(ml().last_law.get("what", "")) != want:
+			print("  wanted '%s', the law says '%s' at %s, eyes %d, the street: %s" % [want, ml().last_law.get("what", ""), here(), eyes_now(), StreetEyes.of(v).last])
 		if want == "" or String(ml().last_law.get("what", "")) != "unseen":
 			return ml().last_law
 	return ml().last_law
