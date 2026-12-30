@@ -652,3 +652,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - heartbeat 2026-12-30 14:35 UTC (running: 1230_142719_people_gt4 test_struck_people,1230_142719_people_gt4 test_town_dead, once more,1230_142719_people_gt4 test_town_dead on 48c5fc53, the join before; 1 waiting)
 - heartbeat 2026-12-30 14:53 UTC (running: 1230_141757_dungeons_gt4 test_barrow_road seed 11,1230_141757_dungeons_gt4 test_barrow_road seed 12; 0 waiting)
 - heartbeat 2026-12-30 15:11 UTC (running: 1230_150412_worldgen_gt4 test_settlement_planner,1230_150412_worldgen_gt4 test_settlement_tiers,1230_150412_worldgen_gt4 test_settlement_looks; 6 waiting)
+- heartbeat 2026-12-30 15:29 UTC (running: 1230_150412_worldgen_gt4 test_settlement_services,1230_150412_worldgen_gt4 test_settlement_start,1230_150412_worldgen_gt4 test_settlement_doors; 0 waiting)
