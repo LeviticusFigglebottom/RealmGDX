@@ -104,6 +104,9 @@ static func add_house(s: Object, doc: Dictionary) -> int:
 			var who := int(s.person_by_key(StringName(String(h[0]))))
 			if who != 0:
 				s.add_info(who, id, int(h[1]), int(h[2]), int(h[3]), 0, 200, at)
+		# An old matter of the house, settled among them: the watch of the town does not go out for it. (Told of it by night, all four
+		# guards went after Brannoc on the same tick and never came back from it, and no crime of the player's was answered.)
+		Sim._close_warrant(s, id)
 	return fresh.size()
 
 
