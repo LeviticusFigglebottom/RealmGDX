@@ -117,6 +117,22 @@ func to_point(at: Vector3, stop: float) -> float:
 	return Vector2(at.x - a.global_position.x, at.z - a.global_position.z).length()
 
 
+## By key, or with `pad` in the arguments by the pad's button.
+func press_(key: Key, button: JoyButton) -> void:
+	var by_pad := OS.get_cmdline_user_args().has("pad")
+	for on: bool in [true, false]:
+		if by_pad:
+			var je := InputEventJoypadButton.new()
+			je.button_index = button
+			je.pressed = on
+			je.pressure = 1.0 if on else 0.0
+			Input.parse_input_event(je)
+		else:
+			p.raw_key(key, on)
+		await fr(4)
+	await fr(4)
+
+
 func stations() -> void:
 	var one := ""
 	for s0: String in OS.get_cmdline_user_args():
@@ -164,15 +180,12 @@ func stations() -> void:
 					var tx := bt.text
 					var moves_ := 0
 					while root.gui_get_focus_owner() != card.call(&"choice_button", String(ids[i])) and moves_ < 12:
-						p.raw_key(KEY_DOWN, true)
-						await fr(3)
-						p.raw_key(KEY_DOWN, false)
-						await fr(4)
+						await press_(KEY_DOWN, JOY_BUTTON_DPAD_DOWN)
 						moves_ += 1
 					var on_it: bool = root.gui_get_focus_owner() == card.call(&"choice_button", String(ids[i]))
 					var pu0 := purse_in()
 					if on_it:
-						await tap("ENTER")
+						await press_(KEY_ENTER, JOY_BUTTON_A)
 					else:
 						bad += 1
 					await fr(60)
