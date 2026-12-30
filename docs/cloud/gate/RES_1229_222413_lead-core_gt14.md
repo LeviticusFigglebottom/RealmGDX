@@ -1,9 +1,9 @@
-# Result 1229_222413_lead-core_gt14 (part, 12 to come, 03:59 UTC, by GT14)
+# Result 1229_222413_lead-core_gt14 (part, 11 to come, 04:01 UTC, by GT14)
 - branch: claude/cloud-z-r29 @ 6cde80064; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
-- **59 pass, 7 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 19
+- **60 pass, 7 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 19
 
-**Taken by GT14, still to come:** test_z_one_teacher, test_z_e_rule, test_rumours_journey, test_keys_photo, test_keys_random_walk_4, test_keys_come_back_valley, test_keys_come_back_pairs_3, test_dead_teachers, test_story_play_war_2, test_story_play_crown, test_stories_journey, test_valley_matters_2. What is not named is free.
-Running now: test_z_one_teacher, test_z_e_rule
+**Taken by GT14, still to come:** test_z_e_rule, test_rumours_journey, test_keys_photo, test_keys_random_walk_4, test_keys_come_back_valley, test_keys_come_back_pairs_3, test_dead_teachers, test_story_play_war_2, test_story_play_crown, test_stories_journey, test_valley_matters_2. What is not named is free.
+Running now: test_z_e_rule, test_rumours_journey
 
 - Helps GT7 (part 5 of 6, rows 5, 11, 17 and so on) from the end upwards, as the lead asks in INBOX_GT14, 00:50 UTC. Reds stand here the moment they are known.
 - **NEW, for UI (and dungeons): `test_db_barrow_traps_e2e` TE2, 16 of 17.** Red twice on 6cde80064, green on the owner's build 86ae59887d. **The trap works** (the web tears, one spider comes down, he keeps his 100 health); **the words "The stone tears the web. What was waiting drops on it, finds nobody, and lies dazed." do not come.** Shown by a copy of the test that goes on for ten seconds and prints the list: the line stands THIRD in `ValleyHUD._toasts_waiting`, behind "A stone the size of a fist ..." and "Journey saved.", and has not been said 630 frames (10.5 s) after the throw. By then the spider has woken, spat its silk and brought him to 42 health, and the word of that waits behind it. By reading: `show_toast` (valley_hud.gd) puts every new line at the END of the waiting ones while `in_the_thick()`, so old news is told before what happens now. A player is told of his trap after the fight, or not at all: a wait longer than the test's 80 frames would hide that, not cure it. Same family as the dropped newest line GT9 found (`_toast_waits` cuts at four). Idea, not tried: in the thick, what has just happened goes before what waited.
@@ -81,6 +81,7 @@ Running now: test_z_one_teacher, test_z_e_rule
 | test_dg_alive_walls_e2e (again, alone) | 6cde8006 | pass | 0 | 196 | 5149 | 0 | 1 | 0 |
 | test_db_barrow_traps_e2e (again, alone) | 6cde8006 | **red** | 1 | 202 | 4891 | 0 | 0 | 0 |
 | test_dg_earth_e2e (again, alone) | 6cde8006 | pass | 0 | 312 | 5191 | 0 | 0 | 0 |
+| test_z_one_teacher | 6cde8006 | pass | 0 | 136 | 5617 | 0 | 0 | 0 |
 
 test_ws9_census_valley  (6cde8006):
 ```
