@@ -1401,9 +1401,12 @@ func _build_bodies(lv: Node, e: Dictionary) -> void:
 			var o: Array = r["at"]
 			parts.append([String(r["model"]), Vector3(float(o[0]), float(o[1]), float(o[2])) / 16.0, 0.0])
 		var cp := at - fwd * 2.4 + side * 1.9
-		si.prop(parts, StandIns.low_ground(world, cp), face + 1.15, true)
+		var cart := si.prop(parts, StandIns.low_ground(world, cp), face + 1.15, true)
+		if cart != null and row.has("sunk"):              # cloud WE: in the mud to the axle, one side deeper
+			cart.global_position.y -= float((row["sunk"] as Array)[0])
+			cart.rotate_object_local(Vector3.BACK, deg_to_rad(float((row["sunk"] as Array)[1])))
 	for th: Array in row.get("things", []):
-		si.prop(String(th[0]), StandIns.low_ground(world, at + fwd * float(th[1]) + side * float(th[2])), face + float(th[3]), true)
+		si.prop(String(th[0]), StandIns.low_ground(world, at + fwd * float(th[1]) + side * float(th[2])), face + float(th[3]), true, float(th[4]) if th.size() > 4 else 1.0)
 	if row.has("watcher"):
 		var wt: Array = row["watcher"]
 		si.beast(String(wt[0]), StandIns.low_ground(world, at - fwd * float(wt[4]) + side * 2.0), face, String(wt[3]), int(wt[1]), float(wt[2]))

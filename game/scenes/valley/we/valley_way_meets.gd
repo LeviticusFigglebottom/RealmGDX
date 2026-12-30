@@ -249,7 +249,9 @@ func _tend_fire(lv: Node, e: Dictionary, wanted: bool) -> void:
 		_fire_id = 0
 	if on and _fire == null:
 		_fire_id = int(e["id"])
-		_fire = (ValleyLife.of(lv).provider(WaysideLife.PROVIDER) as WaysideLife).make_fire(lv, (e["pos"] as Vector3) + Vector3(sin(float(e.get("face", 0.0))), 0.0, cos(float(e.get("face", 0.0)))) * 1.1)
+		var face := float(e.get("face", 0.0))
+		var at := (e["pos"] as Vector3) + Vector3(sin(face), 0.0, cos(face)) * 1.3
+		_fire = ValleyShelter.small_fire(lv, Vector3(at.x, WildEncounters._ground(lv, at.x, at.z, at.y), at.z))
 
 
 # ------------------------------------------------------------------ after

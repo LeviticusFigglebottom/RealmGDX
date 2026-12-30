@@ -84,9 +84,14 @@ func _run() -> void:
 		cam.global_position = eye
 		cam.look_at((e["pos"] as Vector3) + Vector3(0.0, 1.1, 0.0))
 		cam.current = true
+		v.player_actor.visible = false
+		RenderingServer.render_loop_enabled = false          # nothing is drawn while the bodies are made (a box without a GPU); on again for the picture
 		var t0 := Time.get_ticks_msec()
 		while Time.get_ticks_msec() - t0 < 9000 or v.world.is_held(v.player_actor):
 			await process_frame
+		for l: Node in root.find_children("*", "CanvasLayer", true, false):      # the loading card came back when he was set down
+			(l as CanvasLayer).visible = false
+		RenderingServer.render_loop_enabled = true
 		root.disable_3d = false
 		cam.current = true
 		for _i in 4:

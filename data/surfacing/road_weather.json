@@ -28,7 +28,7 @@
    17.0,
    7.0
   ],
-  "doc": "per_day: so many of these on one day, each kind once, and then not for rest_days days. again_days: from and to how many days after it somebody who knows him may stand on the road. quiet_s, quiet_m: so much play and road after the last meeting of any kind (the road's own quiet_play_s is 210). words_s, town_ahead_m: so long after anybody's words, and with no town nearer than this ahead, one of these may come where an ordinary meeting would still wait (hold_words_s, hold_ahead_m of wild_encounters.json). ahead_m: how far before him a spot is looked for. over_min: so long after the weather that made it a meeting he has not spoken with goes home."
+  "doc": "fire_hours: by the sun of a middling day (DayLight.sun_hour). per_day: so many of these on one day, each kind once, and then not for rest_days days. again_days: from and to how many days after it somebody who knows him may stand on the road. quiet_s, quiet_m: so much play and road after the last meeting of any kind (the road's own quiet_play_s is 210). words_s, town_ahead_m: so long after anybody's words, and with no town nearer than this ahead, one of these may come where an ordinary meeting would still wait (hold_words_s, hold_ahead_m of wild_encounters.json). ahead_m: how far before him a spot is looked for. over_min: so long after the weather that made it a meeting he has not spoken with goes home."
  },
  "kinds": {
   "sky_oak": {
@@ -910,7 +910,11 @@
      ""
     ]
    ],
-   "beside": "cart"
+   "beside": "cart",
+   "sunk": [
+    0.42,
+    7.0
+   ]
   },
   "sky_river": {
    "people": [
@@ -951,13 +955,25 @@
      "poker"
     ]
    ],
-   "fire": true,
    "things": [
     [
-     "old_kettle",
-     0.9,
-     -0.4,
-     0.3
+     "bedroll",
+     0.5,
+     -1.3,
+     0.6
+    ],
+    [
+     "watch_fire",
+     1.3,
+     0.0,
+     0.0,
+     0.5
+    ],
+    [
+     "stand_stump",
+     2.3,
+     0.5,
+     0.4
     ]
    ]
   },
