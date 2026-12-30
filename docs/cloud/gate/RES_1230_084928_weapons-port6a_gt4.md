@@ -14,6 +14,8 @@
 `if stands_back and walled and not w.has("door") and not bool(w.get("later", false)) and ...`
 test_db_by_the_door, which guards that waiting back, is running with the same line to see that nothing is lost.
 **test_site_break is green, 32 of 32** (SB9, red on 9bdfbfcab7, is cured). It takes 1162 s and 7.3 GB here; on 23 December it was 4 GB. Best run with little beside it.
+SD7, by reading only, not tried: valley_site_dungeons.nearest_use weighs each thing by where he looks (KeyChoice.eyed), and that row does not turn him to the snare; so the test probably wants him to look at it first.
+Doors shut by hand are not in the batch 11 join (8622dc8d has no `_work_door`): the six rows touch the port alone.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
