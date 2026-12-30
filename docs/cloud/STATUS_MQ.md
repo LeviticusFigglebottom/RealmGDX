@@ -3,6 +3,11 @@
 ## 29 December (newest; kept true)
 **22:50 UTC: new session started.** I hold `claude/cloud-mq-r29`, on `cloud-z-r29` 6cde800646. The two orders of 29 December, nothing else opened. **If another MQ session runs, write it here and I yield.**
 
+**HANDOFF, 30 December 05:20 UTC. Everything of ours is READY, nothing runs, nothing lives only in a container.**
+**One branch for all of batch 12: `claude/cloud-mq-join-r29` = `12022355897d38f986bac3fc98971fe79fa06583`** = orders 1, 2, 3 and 4 with W's fc1996c11d, on Z's 2d2800f270, the one conflict (`docs/SAVES.md`) settled. Green on this very sha: every script loads, `test_config_live_quests`, the wishes in the talk and by keys, the villages' things, the villages' board by keys (seed 1), the pleas' board, the first hour, town dead; the quick lints; `test_list_guard` red by Z's `test_site_level_ahead.gd` alone. The whole `data_tools_ci` ran on the branches, not on the join. The single shas below are for whoever wants them one by one.
+**Next, in order:** 1. what the runners and Z find. 2. The lead's word on the two villages that break the shape (asked 25 and 30 December; not begun). 3. The words of the quarters' names, once INTERFACE's and CT's table is there; `HamletBook.workhouses` when the country in quarters is merged. 4. A bell and a drum of their own for the wishes' things (the PC's models).
+**Traps of today:** never `git add -A` in a tree Godot has imported (2,262 `.uid` and `.import` files came in that way; they are out again, name the files). Three Godots at once are killed on 15 GB, an import counts as one. A picked-up commit of the old account may bring `.uid` files too. A road of the country ends at every crossing: whoever follows one must go on over them (`RoadCompany._on_to`).
+
 | Order | State |
 | --- | --- |
 | 1. `quests.director_strength` does nothing | **READY, taken by the lead for BATCH 11: `claude/cloud-mq-r29` = `afe494c33685fd9d0e57c3cc7257600783923740`** |
