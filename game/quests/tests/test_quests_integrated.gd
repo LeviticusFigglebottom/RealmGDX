@@ -1086,6 +1086,7 @@ func _m5_q3_density_director_pacing(catalog: _Catalog) -> void:
 	var dir_high := _DensityDirector.new(catalog, 101)
 	dir_high.configure({"valley_concurrent_cap": 6, "per_settlement_cap": 2, "kind_cooldown_days": 3, "dark_events": 2.0})
 	dir_high.join_player(0, 1001, "Aldric")
+	dir_high.join_player(1, 1004, "Maren")               # the same two as beside 1.0: only the knob differs
 	var rep_high := dir_high.simulate_valley_days(120, 61)
 	_check("M5-Q3", int(rep_zero["dark_spawned"]) == 0 and int(rep_high["dark_spawned"]) > 0 \
 		and float(rep_high["dark_rate"]) >= float(rep_norm["dark_rate"]) and float(rep_high["dark_rate"]) <= 0.65,
