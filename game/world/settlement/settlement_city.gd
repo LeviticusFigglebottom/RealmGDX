@@ -2251,6 +2251,7 @@ class Build:
 	var sight_to: Array[Vector2] = []
 
 	func fits(sp: Dictionary, gap: float, any_where := false, row := "") -> bool:
+		SettlementPlanner._Ctx.spots += 1
 		if row != "":
 			# House against house along the row: their walls may meet, not cross.
 			for m: Dictionary in rows_of.get(row, []):

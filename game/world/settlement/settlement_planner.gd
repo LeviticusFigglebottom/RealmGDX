@@ -951,6 +951,11 @@ class _Ctx:
 	extends RefCounted
 	static var on_lap := Callable()        # told the name of each step as it ends: only tools/plan_times.gd sets it (a planner reads no clock)
 
+	## What the planning has asked for so far, without a clock: places for a house tried, and points of the land and of the roads
+	## looked at. Only counted up; test_settlement_planner sets them to 0 and holds them to a limit.
+	static var spots := 0
+	static var points := 0
+
 	static func lap(what: String) -> void:
 		if on_lap.is_valid():
 			on_lap.call(what)
@@ -1009,6 +1014,7 @@ class _Ctx:
 						return false
 				var o := PackedFloat64Array()
 				o.resize(RegionDesign.O_N)
+				points += 1
 				design._road(x, z, o)
 				if o[RegionDesign.O_ROAD] < margin:
 					return false
@@ -1036,6 +1042,7 @@ class _Ctx:
 		return out
 
 	func _roads_here(p: Vector2, m: float) -> Array:
+		points += 1
 		var c: Vector2 = hm["pos"]
 		if not _road_parts_made:
 			_road_parts_made = true
@@ -1067,6 +1074,7 @@ class _Ctx:
 		while x <= rc.end.x + 0.01:
 			var z := rc.position.y
 			while z <= rc.end.y + 0.01:
+				points += 1
 				var h := design.sample_height(x, z)
 				lo = minf(lo, h)
 				hi = maxf(hi, h)
@@ -1107,12 +1115,14 @@ class _Ctx:
 				var at := Vector2i(i + a * 2, j + b * 2)      # its neighbours ask for most of the same points: each is sampled once
 				var y: float = _land.get(at, NAN)
 				if is_nan(y):
+					points += 1
 					y = design.sample_height(p.x + float(a) * 4.0, p.y + float(b) * 4.0)
 					_land[at] = y
 				h += y
 		h /= 25.0
 		var o := PackedFloat64Array()
 		o.resize(RegionDesign.O_N)
+		points += 1
 		design._road(p.x, p.y, o)
 		if o[RegionDesign.O_ROAD] < 14.0:
 			h = lerpf(o[RegionDesign.O_BED], h, RegionDesign._ss(1.0, 14.0, o[RegionDesign.O_ROAD]))

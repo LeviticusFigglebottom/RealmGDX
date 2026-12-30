@@ -31,11 +31,18 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 
+## The country the rows are about: the last near one, whose hamlets and villages are made by the shapes and the trades asked for here.
+## Places made of quarters (RegionSwitch.QUARTERED) have their own suites (test_quarters, test_quarter_edge_places); here they get
+## one row: houses, roads, doors, pads.
+var rev := RegionSwitch.GROUNDED
+
+
 func _design(seed_v: int, overrides := {}, knobs := {}, facts := {}) -> RegionDesign:
 	var d := RegionDesign.new()
 	d.settlement_knobs = knobs
 	d.settlement_facts = facts
-	d.setup(bel, seed_v, D.make_plan(seed_v, [], 0, overrides), true)
+	d.country_rev = rev
+	d.setup(bel, seed_v, D.make_plan(seed_v, [], 0, overrides, "?", rev), true)
 	return d
 
 
@@ -91,7 +98,7 @@ func _shapes(seeds: Array, kept: Dictionary, out: Array[String]) -> void:
 	for sv: int in seeds:
 		var over := {"world.climate": ["temperate", "cold", "warm", "hot"][sv % 4]}
 		var d := _design(sv, over)
-		var plan := RegionDesign.make_plan(sv, [], 0, over)
+		var plan := RegionDesign.make_plan(sv, [], 0, over, "?", rev)
 		var given := kept.duplicate()
 		var ids: Array = []
 		for h: Dictionary in plan["hamlets"]:
@@ -110,6 +117,7 @@ func _shapes(seeds: Array, kept: Dictionary, out: Array[String]) -> void:
 			h["shape"] = best
 			ids.append(String(h["id"]))
 		var d2 := RegionDesign.new()
+		d2.country_rev = rev
 		d2.setup(bel, sv, plan, true)
 		for rec: Dictionary in d2.settlement_recs:
 			if String(rec.get("tier", "")) != "village" or not ids.has(String(rec["hamlet_id"])):
@@ -257,6 +265,8 @@ func _run() -> void:
 	var total_b := 0
 	var n_set := 0
 	var plan_ms := 0.0
+	var most_spots := 0.0
+	var most_points := 0.0
 	var water_n := 0
 	var water_far := 0
 	var water_worst := 0.0
@@ -302,7 +312,11 @@ func _run() -> void:
 		var t1 := Time.get_ticks_usec()
 		d.sites = []
 		d.site_pads = PackedFloat64Array()
+		SettlementPlanner._Ctx.spots = 0
+		SettlementPlanner._Ctx.points = 0
 		SettlementPlanner.plan_all(d)
+		most_spots = maxf(most_spots, SettlementPlanner._Ctx.spots / maxf(float(recs.size()), 1.0))
+		most_points = maxf(most_points, SettlementPlanner._Ctx.points / maxf(float(recs.size()), 1.0))
 		plan_ms = maxf(plan_ms, (Time.get_ticks_usec() - t1) / 1000.0 / maxf(float(recs.size()), 1.0))
 	_ok(faults == 0, "%d settlements over seeds %s: %d faults in footprints, roads, doors, pads and reach" % [n_set, str(SEEDS), faults])
 	_ok(shared == 0 and hub_form == 0, "no two settlements of a valley share a form (%d shared), none has the hub's (%d); forms seen %s" % [shared, hub_form, str(forms)])
@@ -402,8 +416,19 @@ func _run() -> void:
 		if String(d1.settlement_recs[k3]["biome"]) != String(cold.settlement_recs[k3]["biome"]):
 			changed += 1
 	_ok(bio_ok and changed > 0, "buildings follow their hamlet's biome; world.climate frozen changes %d hamlet biome(s) (%s)" % [changed, str(cold.settlement_recs.map(func(x: Dictionary) -> String: return String(x["biome"])))])
-	# ---- 5 cost
+	# ---- 5 places made of quarters
+	rev = RegionSwitch.QUARTERED
+	var q_bad := 0
+	var q_n := 0
+	for sv_q in SEEDS:
+		var dq := _design(sv_q)
+		q_bad += _check_plan(dq, "quarters, seed %d" % sv_q)
+		q_n += dq.settlement_recs.size()
+	rev = RegionSwitch.GROUNDED
+	_ok(q_bad == 0 and q_n > n_set, "%d places made of quarters over the same seeds: %d faults in footprints, roads, doors, pads and reach" % [q_n, q_bad])
+	# ---- 6 cost
 	print("     design setup with settlements %.0f ms; planner at most %.1f ms a settlement" % [setup_ms, plan_ms])
+	print("     at most %.0f places tried and %.0f points looked at a settlement" % [most_spots, most_points])
 	_ok(plan_ms < 400.0, "the planner costs %.1f ms a settlement at load (gate 400 ms)" % plan_ms)
 	print("SETTLEMENT PLANNER: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 	print("SUMMARY %d/%d" % [checks - fails, checks])
