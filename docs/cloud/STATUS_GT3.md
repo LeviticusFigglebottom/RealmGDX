@@ -1311,3 +1311,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 19:50 UTC: GT3 takes of 1230_194808_worldgen (27cff3aa): test_settlement_dress test_quarter_edge_places. Results in RES_1230_194808_worldgen_gt3.md.
 - 2026-12-30 19:53 UTC: GT3 takes 1230_195101 (BK5's dodger, ten seeds on two shas).
 - 2026-12-30 19:54 UTC: GT3 takes of 1230_194808_worldgen (27cff3aa): test_settlement_dress test_quarter_edge_places. Results in RES_1230_194808_worldgen_gt3.md.
+- 2026-12-30 19:56 UTC: GT3 takes of 1230_195502_dungeons-z3 (373f2e84): test_every_script_loads test_site_made test_site_composer test_site_way_out test_db_mouths. Results in RES_1230_195502_dungeons-z3_gt3.md.
