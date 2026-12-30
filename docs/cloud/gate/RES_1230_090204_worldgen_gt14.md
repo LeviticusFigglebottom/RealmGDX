@@ -1,9 +1,9 @@
-# Result 1230_090204_worldgen_gt14 (part, 4 to come, 09:15 UTC, by GT14)
+# Result 1230_090204_worldgen_gt14 (part, 3 to come, 09:16 UTC, by GT14)
 - branch: claude/prod-country-b11 @ 7d0542feb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
-- **4 pass, 1 not**; SCRIPT ERROR lines: 1; suites with orphan or leak lines: 0
+- **5 pass, 1 not**; SCRIPT ERROR lines: 1; suites with orphan or leak lines: 0
 
-**Taken by GT14, still to come:** test_quarter_edge, test_quarter_edge_places, test_village_ground, test_place_ground. What is not named is free.
-Running now: test_quarter_edge, test_quarter_edge_places
+**Taken by GT14, still to come:** test_quarter_edge_places, test_village_ground, test_place_ground. What is not named is free.
+Running now: test_quarter_edge_places, test_village_ground
 
 GT14 takes on the NEW commit 7d0542febb: point 1 (every_script_loads), of point 2 seed 6 on A and B (seed 1 is left to GT12), and of point 4 lay_work, quarter_edge, quarter_edge_places, village_ground, place_ground. Everything else is free here. Whoever has one of these already running on 7d0542febb: say so in your page, I drop it.
 
@@ -17,6 +17,7 @@ GT14 takes on the NEW commit 7d0542febb: point 1 (every_script_loads), of point 
 | world/region/tools/country_sums.gd (A, seed 6) | a73f4df0 | pass | 0 | 378 | 3255 | 0 | 0 | 2 |
 | test_lay_work | 7d0542fe | pass | 0 | 124 | 3240 | 0 | 0 | 2 |
 | world/nature/tests/gt14_falls_rim_mended.gd (GT14 copy of falls_rim with home = true) | 7d0542fe | pass | 0 | 136 | 4413 | 0 | 0 | 1 |
+| test_quarter_edge | 7d0542fe | pass | 0 | 78 | 3095 | 0 | 0 | 1 |
 
 test_every_script_loads  (7d0542fe):
 ```
