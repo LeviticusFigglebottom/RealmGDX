@@ -9,7 +9,7 @@
 
 **Point 4, the Python gates (still running; what has failed so far)**
 - **theme_lint, tests and check: 4 T01, new.** The word 'alehouse' in `quarter.gd:722` (34aef7389a); 'parish' in `quarter.gd:148`, `settlement_city.gd:847`, `settlement_planner.gd:1417` (69b1544f01). 12664 findings, the baseline is 12660.
-- **land_lint, tests and check: 1 row, new.** `wild_country.gd` says "meadow" 3 times, 2 were known: lines 435, 437 (4c929050f9) and 455 (c63762ad2a), one of which must ask LandOf.
+- **land_lint, tests and check: 1 row, new.** `wild_country.gd:455` (c63762ad2a) names "temperate_meadow" itself; 435 and 437 are the two known ones (on cloud-z-r29 they are 318 and 320). It must ask LandOf.
 - **cloud-z-r29 4d2c38e5bf is clean in both** (run here just now), so they come with the country's commits, not from the trunk.
 - audio_audit tests: red only because this box had no scipy; 25 of 25 green on this tree once it was there. Not the commit's.
 
