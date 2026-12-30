@@ -1889,6 +1889,7 @@ const NIGHT_GLOW_ENERGY := 1.8
 const NIGHT_LIGHT_REACH := 1.6
 var night_t := 0.0                  # what the window lights were last set to (0 by day, 1 in full night)
 const WINDOW_LIGHTS := &"window_light"   # every building's prefab light: this file's, SettlementDress's, RegionSites'
+const ROOM_LIGHTS := &"valley_room_lights"          # those of a finely worked room, which throw shadows (_room_shadows)
 var _lights_seen := -1               # how many were in the group when last set (a page streamed in: set the new ones)
 var _rig_host: Object = null        # the node holding `atmosphere_rig` (LivingValley), found once
 var night_override := -1.0          # tools (first_look `nightab`): >= 0 holds the windows at that night factor
@@ -1956,6 +1957,20 @@ func _within_step(dt: float, look: bool) -> void:
 		for i in _within.size():
 			row[i] = _within[i]
 		glow_material().set_shader_parameter(&"within", row)
+	if look and visuals:
+		_room_shadows()
+
+
+## The lamps and the hearth of a finely worked room throw shadows while somebody is in it, or stands at its door: elsewhere they are light alone.
+const ROOM_SHADOW_M := 9.0
+func _room_shadows() -> void:
+	for n: Node in get_tree().get_nodes_in_group(ROOM_LIGHTS) if is_inside_tree() else []:
+		var ol := n as OmniLight3D
+		var near := false
+		for w: Vector4 in _within:
+			near = near or Vector3(w.x, w.y, w.z).distance_to(ol.global_position) < ROOM_SHADOW_M
+		if ol.shadow_enabled != near:
+			ol.shadow_enabled = near
 
 
 ## Whether an eye at `p` is in a room: something over it, and walls on six sides of eight at least. (Of four sides three were
@@ -2432,7 +2447,7 @@ func _build_dressing(between := Callable()) -> void:
 			mill_wheel = wmi
 			_mill_works(axle, float(spec["radius"]))
 		for fl: Dictionary in pf.get("flames", []):
-			fires.append([xf * (fl["pos"] as Vector3), float(fl["size"])])
+			fires.append([xf * (fl["pos"] as Vector3), float(fl["size"]), bool(fl.get("fine", false))])
 		if visuals:
 			for l: Dictionary in pf["lights"]:
 				var ol := OmniLight3D.new()
@@ -2446,6 +2461,8 @@ func _build_dressing(between := Callable()) -> void:
 				ol.position = xf * (l["pos"] as Vector3)
 				ol.set_meta(&"craft_site", i)          # CraftCellPatch: a changed building's lights change with it
 				ol.add_to_group(WINDOW_LIGHTS)
+				if bool(l.get("casts", false)):
+					ol.add_to_group(ROOM_LIGHTS)
 				root.add_child(ol)
 				light_n += 1
 		var node := Node3D.new()
@@ -2698,14 +2715,45 @@ func _build_smoke(root: Node3D) -> void:
 ## The valley's open fires, every cube of every flame in one MultiMesh (rendering/voxel_fire.gdshader): fire rings, the
 ## trailhead's baskets, the barrow's bowls and candles, the forge, the braziers, the hall's hearth.
 func _build_fires(root: Node3D) -> void:
+	_fires_of(root, fires.filter(func(f: Array) -> bool: return not bool(f[2])), "ValleyFires", null)
+	_fires_of(root, fires.filter(func(f: Array) -> bool: return bool(f[2])), "HearthFires", _tongue())
+	stats["fires"] = fires.size()
+
+
+## One tongue of a hearth's fire, a voxel high and round zero: what a finely worked room burns in place of cubes.
+func _tongue() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var prof: Array[Vector2] = [Vector2(0.0, -0.5), Vector2(0.36, -0.28), Vector2(0.42, -0.08), Vector2(0.24, 0.2), Vector2(0.0, 0.5)]
+	for s in 6:
+		var a := Vector2.from_angle(TAU * float(s) / 6.0)
+		var b := Vector2.from_angle(TAU * float(s + 1) / 6.0)
+		for i in range(1, prof.size()):
+			var p := prof[i - 1]
+			var q := prof[i]
+			for v: Vector3 in [Vector3(a.x * p.x, p.y, a.y * p.x), Vector3(b.x * q.x, q.y, b.y * q.x), Vector3(a.x * q.x, q.y, a.y * q.x),
+					Vector3(a.x * p.x, p.y, a.y * p.x), Vector3(b.x * p.x, p.y, b.y * p.x), Vector3(b.x * q.x, q.y, b.y * q.x)]:
+				st.add_vertex(v / 16.0)
+	return st.commit()
+
+
+func _fires_of(root: Node3D, fires: Array, called: String, piece: ArrayMesh) -> void:
 	if fires.is_empty():
 		return
-	var counts: Array = fires.map(func(f: Array) -> int: return 8 if float(f[1]) < 0.5 else 42)
-	var cube := BoxMesh.new()
-	cube.size = Vector3.ONE / 16.0
+	var many := 1 if piece == null else 2
+	var counts: Array = fires.map(func(f: Array) -> int: return (8 if float(f[1]) < 0.5 else 42) * many)
+	var cube: Mesh = piece
+	if cube == null:
+		var box := BoxMesh.new()
+		box.size = Vector3.ONE / 16.0
+		cube = box
 	var sm := ShaderMaterial.new()
 	sm.shader = load("res://rendering/voxel_fire.gdshader")
-	cube.material = sm
+	if piece == null:
+		(cube as BoxMesh).material = sm
+	else:
+		sm.set_shader_parameter(&"grain", Vector2(0.72, 1.9))
+		cube.surface_set_material(0, sm)
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_custom_data = true
@@ -2720,13 +2768,12 @@ func _build_fires(root: Node3D) -> void:
 					0.0 if n < 10 or k % 2 == 0 else (0.5 if k % 4 == 1 else 1.0), _h2(fi, 3, 29), float(fires[fi][1]) / 4.0))
 			i += 1
 	var mmi := MultiMeshInstance3D.new()
-	mmi.name = "ValleyFires"
+	mmi.name = called
 	mmi.visibility_range_end = 800.0        # one set, one draw, for every fire of the valley: in range all over it, not from outside
 	mmi.multimesh = mm
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mmi.custom_aabb = AABB(Vector3(-320, -20, -320), Vector3(640, 80, 640))
 	root.add_child(mmi)
-	stats["fires"] = fires.size()
 
 
 # ------------------------------------------------------------------ water
