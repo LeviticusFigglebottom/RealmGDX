@@ -1,6 +1,6 @@
-# Result 1230_103522_worldgen_gt4 (part, 10:44 UTC, 15 to come)
+# Result 1230_103522_worldgen_gt4 (part, 10:49 UTC, 14 to come)
 - branch: claude/prod-country-b11; run on 7d0542fe, 908d1d16; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 2 pass, 0 not green; SCRIPT ERROR 0
+- 3 pass, 0 not green; SCRIPT ERROR 0
 
 **Taken by GT4: point 1; point 2 whole (country_sums on A and B, seeds 1 and 6); point 3 whole (test_journey_countries, all twelve seeds, in four runs); point 4 whole (test_falls_rim, test_region_plan, test_region_callers, test_rock_bars, test_village_ground, also with seed 1, 2, 3).** Point 5 is free, whoever has a hand empty.
 
@@ -8,5 +8,6 @@
 |---|---|---|---|---|---|---|---|
 | country_sums A seed 1 | -- seeds=1 revs=0,1,2 pages=0 ground=3 | PASS | 358 | 3.2 | 0 | - | 7d0542fe |
 | country_sums B seed 1 | -- seeds=1 revs=0,1,2 pages=0 ground=3 | PASS | 337 | 3.2 | 0 | - | 908d1d16 |
+| country_sums A seed 6 | -- seeds=6 revs=0,1,2 pages=0 ground=3 | PASS | 312 | 3.2 | 0 | - | 7d0542fe |
 
-To come: country_sums A seed 6, country_sums B seed 6, test_journey_countries SEEDS=1_2, test_journey_countries SEEDS=5_6, test_journey_countries SEEDS=3_4_7_8, test_journey_countries SEEDS=9_10_11_12, test_every_script_loads, test_falls_rim, test_region_plan, test_region_callers, test_rock_bars, test_village_ground, test_village_ground seed 1, test_village_ground seed 2, test_village_ground seed 3
+To come: country_sums B seed 6, test_journey_countries SEEDS=1_2, test_journey_countries SEEDS=5_6, test_journey_countries SEEDS=3_4_7_8, test_journey_countries SEEDS=9_10_11_12, test_every_script_loads, test_falls_rim, test_region_plan, test_region_callers, test_rock_bars, test_village_ground, test_village_ground seed 1, test_village_ground seed 2, test_village_ground seed 3
