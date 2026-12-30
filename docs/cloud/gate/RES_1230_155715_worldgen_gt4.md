@@ -1,6 +1,6 @@
-# Result 1230_155715_worldgen_gt4 (part, 16:08 UTC, 6 to come)
+# Result 1230_155715_worldgen_gt4 (part, 16:09 UTC, 5 to come)
 - branch: claude/prod-worldgen-four-try3; run on be583258; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 1 pass, 1 not green; SCRIPT ERROR 0
+- 1 pass, 2 not green; SCRIPT ERROR 0
 
 **GT4 has eight: test_quarter_edge, test_settlement_looks, test_settlement_animals, test_settlement_voice, test_quarter_edge_places, test_biome_looks, test_hamlets_whole, test_quarters. In work.** The rest is GT11b's.
 
@@ -35,6 +35,7 @@ FAILED (1)
 |---|---|---|---|---|---|---|---|
 | test_quarter_edge | - | PASS | 100 | 3.0 | 0 | - | be583258 |
 | test_settlement_animals | - | RED (exit 1) | 249 | 3.2 | 0 | - | be583258 |
+| test_settlement_looks | - | RED (exit 1) | 458 | 3.2 | 0 | - | be583258 |
 
 test_settlement_animals, the failing lines:
 ```
@@ -42,4 +43,10 @@ FAIL seed 2: settlement_hamlet_5: after 8 s with a viewer circling, every animal
 SUMMARY 52/53
 ```
 
-To come: test_settlement_looks, test_settlement_voice, test_quarter_edge_places, test_biome_looks, test_hamlets_whole, test_quarters
+test_settlement_looks, the failing lines:
+```
+FAIL plots_of: 234 plots, every one sound (33 faults)
+SUMMARY 13/14
+```
+
+To come: test_settlement_voice, test_quarter_edge_places, test_biome_looks, test_hamlets_whole, test_quarters
