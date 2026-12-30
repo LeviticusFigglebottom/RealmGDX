@@ -62,13 +62,13 @@ static func rate(key: String) -> float:
 static func word(key: String, args: Dictionary = {}) -> String:
 	if in_town != "":            # the woods of a town of the country (CountryPines): the same rules, that town's words
 		var own: Dictionary = (data().get("country", {}) as Dictionary).get("words", {})
-		return VoiceWords.fill(String(own.get(key, (data().get("words", {}) as Dictionary).get(key, key))).replace("Halungard", in_town), args)
+		return VoiceWords.fill(String(own.get(key, (data().get("words", {}) as Dictionary).get(key, key))).replace("Halungard", in_town), args)  # l10n: ok (the name in the data the town's stands for)
 	return VoiceWords.fill(String((data().get("words", {}) as Dictionary).get(key, key)), args)
 
 
 static func folk_word(kind: String) -> String:
 	var own: Dictionary = (data().get("country", {}) as Dictionary).get("folk", {})
-	return String(own.get(kind, data()["folk"][kind])).replace("Halungard", in_town) if in_town != "" else String((data()["folk"] as Dictionary)[kind])
+	return String(own.get(kind, data()["folk"][kind])).replace("Halungard", in_town) if in_town != "" else String((data()["folk"] as Dictionary)[kind])  # l10n: ok (as in word)
 
 
 static func ask_row(id: String) -> Dictionary:

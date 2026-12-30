@@ -86,6 +86,10 @@ func _debt(s: ValleySession, planted := "") -> Array:
 		_week(s, eid, owed)
 		held.append(m.estate_here(0) == eid)
 	ValleyManor.planted = ""
+	if planted != "":
+		m.sim.estates[eid]["treasury_cp"] = -400
+		var r := m.sim.resolve_night_raid(eid, 999)
+		_ok("DEBT", "raiders take nothing from an estate in debt, and do not pay it", int(m.sim.estates[eid]["treasury_cp"]) == -400 and int(r.get("stolen_coin_cp", -1)) == 0, str(r).left(160))
 	if m.estate_here(0) == eid:
 		m._end(0, eid)
 	return [held, JSON.stringify(s.notice_feed.to_dict(0)).count("owes the exchequer") - before, JSON.stringify(s.notice_feed.to_dict(0)).count("has taken")]
