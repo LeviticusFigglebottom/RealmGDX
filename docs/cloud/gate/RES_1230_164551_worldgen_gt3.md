@@ -1,7 +1,7 @@
-# Result 1230_164551_worldgen_gt3 (part, 3 to come, 17:47 UTC, by GT3)
+# Result 1230_164551_worldgen_gt3 (part, 2 to come, 17:52 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try1 @ 94544f55e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_n_city_day, test_quarter_edge_places, test_region_pages.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_n_city_day, test_region_pages.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 (row MY_STRAY_FILE_not_the_commit) **test_every_script_loads, first run: red by my fault, not the commit's.** A script of mine (zz_gt3_falls_solve.gd) lay in the tree from an earlier request on the slopes. It is out; the row `.again` is the commit's verdict.
 
@@ -113,12 +113,13 @@ FAIL seed 2: the rule holds on 5 settlements (3 breaches)
 
 **looks, animals, services, voice: green.**
 
-5 pass, 5 not; SCRIPT ERROR lines 1; leaks at exit: none
+5 pass, 6 not; SCRIPT ERROR lines 1; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | MY_STRAY_FILE_not_the_commit | **red** | 151 | 3.0 | 2 |
 | test_every_script_loads.again | PASS | 146 | 3.0 | 2 |
+| test_quarter_edge_places | **red** | 760 | 3.3 | 2 |
 | test_quarters | **red** | 298 | 3.3 | 1 |
 | test_settlement_animals | PASS | 169 | 3.2 | 1 |
 | test_settlement_dress | **red** | 323 | 3.2 | 2 |
@@ -132,6 +133,11 @@ MY_STRAY_FILE_not_the_commit:
 ```
 SCRIPT ERROR: Parse Error: Could not resolve super class path "res://world/nature/tests/test_falls_footing.gd".
 FAIL ES0 3753 scripts load  [res://world/nature/tests/zz_gt3_falls_solve.gd]
+```
+
+test_quarter_edge_places:
+```
+FAIL QP1 50 quarters, 33 with a line, 4868 m of it, 79 ways in, 25 open on a side; 10 faults: seed 2 q0: open at (-500.7, 440.2); seed 2 settlement_hamlet_3: q0: street 1 crosses its edge at (-626.6, -769.3) and is no way in; seed 2 q0: open at (-627.7, -766.7); seed 4 q0: nobody comes from its middle to the way in at (532.0, 60.1); seed 7 settlement_hamlet_2: q0: street 1 crosses its edge at (646
 ```
 
 test_quarters:
