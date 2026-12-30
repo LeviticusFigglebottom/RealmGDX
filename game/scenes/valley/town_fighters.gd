@@ -51,6 +51,7 @@ const LOOK_BACK_S := 9.0
 const GET_UP_S := 0.18                # one after another they leave a hall with a dead man in it
 const KNEEL_M := 0.85
 const KNEELS_S := 60.0
+const WAS_THERE_S := 90.0             # who sat in the hall when it began may still be the one who comes back in, on his way home or not
 const NEXT_TO_M := 14.0                # with no friend of theirs in the hall, the nearest within this kneels by the dead
 const HUSH_S := 12.0
 const CUPS: Array[StringName] = [&"tankard"]      # let go of before anybody fights, runs or kneels
@@ -88,6 +89,8 @@ var _hall_t := 0.0
 var _hall_dead := false               # somebody lies dead in the Flagon's hall
 var planted_nearest := false          # tests only: over the fallen the blow is for whoever sits nearest, as until 29 December
 var planted_quarrel_shields := false  # tests only: nobody who argues in the street can be struck
+var _sat_there := {}                      # eid -> when he was last seen in the hall as somebody was struck there
+var planted_forgets := false          # tests only: whoever is back at his day was never there
 var planted_sit_on := false           # tests only: they sit on by the dead
 const WAIT_FRAMES := 5                # a fist needs 0.12 s to land: after these the body is described at once
 var last_build_ms := 0.0              # tests and measuring: what the last change of bodies cost its frame
@@ -590,6 +593,10 @@ func _alarm(rec: Dictionary, victim: ValleyResidents.Agent, killing := false) ->
 	if rec.is_empty() or s == null:
 		return
 	var hero := valley().player_actor.global_position
+	if _in_hall(victim.pos):
+		for x: ValleyResidents.Agent in res.agents:
+			if x.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK] and _in_hall(x.pos):
+				_sat_there[x.eid] = _t
 	var vid := _pid(victim)
 	var helpers := 0
 	for e: int in rows:
@@ -611,13 +618,13 @@ func _alarm(rec: Dictionary, victim: ValleyResidents.Agent, killing := false) ->
 			about.append(y["a"])
 	for x: ValleyResidents.Agent in about:
 		var id := _pid(x)
-		if room and id != 0 and id != keeper and x.age != "child" and (_in_hall(x.pos) or runs.has(x.eid)) and int(s.call(&"opinion", id, vid)) >= FRIEND_PM \
+		if room and id != 0 and id != keeper and x.age != "child" and _was_there(x) and int(s.call(&"opinion", id, vid)) >= FRIEND_PM \
 				and (mourner == null or int(s.call(&"opinion", id, vid)) > int(s.call(&"opinion", _pid(mourner), vid))):
 			mourner = x
 	if room and mourner == null and not planted_sit_on:             # nobody there was fond of them: the nearest who is no fighter, if he sat close by
 		for x: ValleyResidents.Agent in about:
 			var id := _pid(x)
-			if id != 0 and id != keeper and x.age != "child" and (_in_hall(x.pos) or runs.has(x.eid)) and x.pos.distance_to(victim.pos) <= NEXT_TO_M \
+			if id != 0 and id != keeper and x.age != "child" and _was_there(x) and x.pos.distance_to(victim.pos) <= NEXT_TO_M \
 					and E.pole(s.get(&"persons")[id].traits, &"bold") < 30 \
 					and (mourner == null or x.pos.distance_squared_to(victim.pos) < mourner.pos.distance_squared_to(victim.pos)):
 				mourner = x
@@ -657,6 +664,11 @@ func _alarm(rec: Dictionary, victim: ValleyResidents.Agent, killing := false) ->
 			sent = true
 		elif d <= SEEN_NEAR_M:
 			_get_away(x, hero)
+
+
+## In the hall now, running from it, or in it when the blows began.
+func _was_there(x: ValleyResidents.Agent) -> bool:
+	return _in_hall(x.pos) or runs.has(x.eid) or _t - float(_sat_there.get(x.eid, -INF)) < WAS_THERE_S and not planted_forgets
 
 
 ## In the Flagon's own hall.

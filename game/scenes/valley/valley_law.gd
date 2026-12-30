@@ -2513,5 +2513,6 @@ func from_dict(slot: Variant, d: Variant = null) -> Dictionary:
 	if dd.has("atoned_day"):      # optional: no penance yet
 		_slots[s]["atoned_day"] = int(dd["atoned_day"])
 	_blaze.erase(s)
+	_hue.erase(s)                # a cry of the evening that is undone reaches nobody
 	_known_sig.erase(s)
 	return {"ok": true, "error": ""}

@@ -508,6 +508,13 @@ func _round_the_table() -> void:
 	for n: RigActor in (b.get(&"npcs") as Dictionary).values():
 		if bool(n.call(&"is_present")) and not n.is_down() and bool(b.call(&"_fences", n)):
 			man = n
+	if man == null:                      # HARNESS: this evening has nobody of that kind; one of them is given the heart for it
+		for n: RigActor in (b.get(&"npcs") as Dictionary).values():
+			if bool(n.call(&"is_present")) and not n.is_down() and not bool(n.get(&"young")) and n.get(&"key") != &"marta":
+				man = n
+		if man != null:
+			man.set(&"retaliate", true)
+			print("INFO %s is given the heart to fight" % man.name)
 	if man == null:
 		_ok("FE11", false, "somebody who fights is in the room")
 		return

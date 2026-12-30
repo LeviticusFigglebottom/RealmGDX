@@ -144,6 +144,14 @@ func _on_the_ground(planted: bool) -> void:
 	var law := ValleyLaw.of(v.session)
 	var r := tf.row_of(g.key)
 	law.inform(0, int(r.get("ev", 0)), tf._pid(g), g.key)
+	await _physics(4)                     # (the cry is with the watch now, and goes to another than the one struck: the warrant is put into this one's hand)
+	var st: Object = v.session.deeds.store
+	var me := int(v.session.deeds.person_of(0))
+	for id2: int in (st.goals as Dictionary).keys():
+		if int((st.goals[id2] as Dictionary).get("target", 0)) == me:
+			st.goals.erase(id2)
+			st._touch("goals", id2)
+	PeopleSim._apply_goal(st, {"issuer": tf._pid(g), "target": me, "event": int(r.get("ev", 0))})
 	var from_the_ground := false
 	var standing := false
 	for _i in 60 * 75:

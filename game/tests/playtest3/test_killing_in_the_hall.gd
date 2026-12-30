@@ -8,6 +8,7 @@ extends "res://tests/playtest3/test_town_dead.gd"
 ##   KH7  what was still to be said of an undone evening is not said after a load
 ##   KH6  a friend of the dead who is no fighter kneels by them
 ##   KH8  a watchman who is struck, or lies on the floor, is not the one the cry goes to
+##        On the open floor also when it took so long that all of them were back at their day; PLANTED: who is back at his day was never there
 ##   KH4  a youth struck down there does not die
 ## Run: "$GODOT" --headless --path game --script res://tests/playtest3/test_killing_in_the_hall.gd
 
@@ -50,6 +51,10 @@ func _run() -> void:
 	await _back()
 	await _one("planted")
 	await _back()
+	tf.planted_forgets = true
+	await _one("planted: they forget")
+	tf.planted_forgets = false
+	await _back()
 	await _youth()
 	LJ.finish(self, j)
 	print("KILLING IN THE HALL: %d failed" % fails)
@@ -79,7 +84,7 @@ func _one(where: String) -> void:
 	for x: ValleyResidents.Agent in all:
 		if where in ["at a table", "planted"] and x.seated and not a.seated or where == "by the bar" and x.pos.distance_to(bar) < a.pos.distance_to(bar):
 			a = x
-	if where == "on the open floor":
+	if where in ["on the open floor", "planted: they forget"]:
 		a.pos = _c + _od * 2.2
 		a.seated = false
 		await _physics(4)
@@ -119,6 +124,13 @@ func _one(where: String) -> void:
 			(tf.row_of(a.key)["f"] as Dictionary)["state_t"] = 0.0
 			await _physics(60)
 			await _answered()
+	if where in ["on the open floor", "planted: they forget"]:            # it takes him a while: all who ran are on their way home again
+		for _i in 60 * 30:
+			(tf.row_of(a.key)["f"] as Dictionary)["state_t"] = 0.0
+			await _physics(1)
+			if not tf.runs.values().any(func(x: Dictionary) -> bool: return String(x["what"]) == "away"):
+				break
+		print("INFO still running from him: %s" % [tf.runs.values().map(func(x: Dictionary) -> String: return "%s %s" % [(x["a"] as ValleyResidents.Agent).key, x["what"]])])
 	await _cuts(a, 5)
 	ok("KH1", down and not _lives(a.key) and _kills().size() == 1, "%s %s is dead by his blade" % [a.key, where], [down, _kills().size()])
 	if _lives(a.key):
@@ -156,6 +168,9 @@ func _one(where: String) -> void:
 	var sit: Array = _here().filter(func(x: ValleyResidents.Agent) -> bool: return x.seated and x.pos.distance_to(at) < HEARS_M).map(func(x: ValleyResidents.Agent) -> String: return x.key)
 	if where == "planted":
 		ok("KH5", not sit.is_empty(), "PLANTED: they sit on by the dead", sit)
+		return
+	if where == "planted: they forget":
+		ok("KH6", anybody == "", "PLANTED: with who is back at his day forgotten, nobody kneels", anybody)
 		return
 	if where == "by the bar":
 		ok("KH6", knelt, "a friend of the dead who is no fighter kneels by them", friend.key if friend != null else "nobody")

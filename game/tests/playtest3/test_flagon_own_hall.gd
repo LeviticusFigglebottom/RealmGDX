@@ -49,7 +49,7 @@ func _kept(v: LivingValley, hour: float) -> Dictionary:
 	for _i in 360:
 		await process_frame
 	var res := v.ai_director.residents
-	var keep: Array = res.places.seats.values().filter(func(s: Dictionary) -> bool: return bool(s["keep"]))
+	var keep: Array = res.places.seats.values().filter(func(s: Dictionary) -> bool: return bool(s.get("keep", false)))
 	var there := res.agents.filter(func(a: ValleyResidents.Agent) -> bool: return a.phase == ValleyResidents.PH_AT and bool(v.world.landscape.call(&"in_tavern", a.pos)))
 	var on: Array = []
 	for s: Dictionary in keep:
