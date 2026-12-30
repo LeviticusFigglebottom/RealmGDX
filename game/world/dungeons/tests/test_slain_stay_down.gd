@@ -94,7 +94,6 @@ func _initialize() -> void:
 ## The posts of a place with its save and plan put in by hand.
 class HearthProbe extends SitePostsLive:
 	var save: SiteDungeonSave
-	var plan: Dictionary
 	func _init() -> void:
 		site_id = "s"
 	func _save() -> SiteDungeonSave:

@@ -655,15 +655,23 @@ func _as_occupants(slot: int, n: Node3D, prep: Dictionary, ctx: Dictionary) -> v
 	var best := DungeonBestiary.new()
 	n.add_child(best)
 	best.pre_planned = prep.get("best_pre", {})
+	var t := Time.get_ticks_usec()
 	best.delve = prep.get("delve", {})   # cloud DB: the setting's wits, damage and tells (DelveWits)
 	best.setup(prep.built, prep.reach, int(prep.best_seed), ValleyWorld.dungeon_origin(slot), prep.local_off, not (prep.get("meshes", []) as Array).is_empty(), prep.roster)
 	for what: String in best.took:
 		_note("occupants: " + what, Time.get_ticks_usec() - int(best.took[what]))
+	_note("occupants: setup, all", t)
+	t = Time.get_ticks_usec()
 	var here_plan: Dictionary = site_for_slot(slot).get("plan", {})
+	_note("occupants: the plan", t)
+	t = Time.get_ticks_usec()
 	DelveNumbers.dweller_band(best.occupants, int(here_plan.get("tier", 1)), "site_%s#0" % SiteDungeonSave.pack_key(DbBossBook.boss_pack(here_plan)))
 	DelveNumbers.sense_floor(best.occupants)    # cloud DB: a body without sight feels who stands by it
 	DelveNumbers.weapon_floor(best.occupants)   # cloud DB: a haunting feels steel a little (site_rules weapon_floor)
+	_note("occupants: numbers", t)
+	t = Time.get_ticks_usec()
 	SceneParts.seat(best, here_plan, prep.built)   # cloud DB: what they see and hear, and their part in a scene (SENSES.md)
+	_note("occupants: seats", t)
 	best.set_meta(&"scene_fell", _on_site_hit.bind(slot))
 	best.combat_hit.connect(_on_site_hit.bind(slot))
 	ctx.bestiary = best
