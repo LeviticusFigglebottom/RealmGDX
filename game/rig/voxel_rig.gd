@@ -1154,7 +1154,7 @@ const CLOAK_FALLS_S := 0.9
 ## under it, and between two of them it bends no more than CLOAK_BENDS.
 const CLOAK_BENDS := 0.30                  # rad
 const CLOAK_SLANTS := [Vector2(0.0, 0.0), Vector2(1.4, 0.20), Vector2(3.0, 0.32), Vector2(5.5, 0.46)]      # m/s -> rad
-const CLOAK_SLANT_K := 4.0                 # 1/s
+const CLOAK_SLANT_K := 7.0                 # 1/s
 const CLOAK_MOST := 1.2                    # rad: no further out than this
 const CLOAK_BACK := [0.12, 0.25, 0.4]      # of its length: so far down his own back is under it
 static var cloak_one_size := false         # a planted fault: a grown man's measures for everybody (test_cloak_statures)
@@ -1247,7 +1247,7 @@ func _cloak_chain(trunk: Transform3D, here: Transform3D, s: Dictionary, w: float
 	var lags := clampf(atan2(d.dot(out), d.dot(down)) - back, -0.1, 0.3) * 0.5 * (1.0 - maxf(cloak_heavy, aims))
 	if dt > 0.0 and is_inside_tree():
 		var gone := global_position.distance_to(_cloak_at)
-		_cloak_goes = lerpf(_cloak_goes, gone / dt if gone < 1.0 else 0.0, minf(dt * 8.0, 1.0))
+		_cloak_goes = lerpf(_cloak_goes, gone / dt if gone < 1.0 else 0.0, minf(dt * 14.0, 1.0))
 		_cloak_air(dt, (global_position.y - _cloak_at.y) / dt if gone < 1.0 else 0.0)
 		_cloak_at = global_position
 	var slants := 0.0
