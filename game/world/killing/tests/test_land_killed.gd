@@ -7,6 +7,7 @@ extends SceneTree
 ##   LK5  F5 and F9: still dead, and the body lies where it lay. PLANTED: without the book they stand in the street again
 ##   LK6  no child is ever struck
 ##   LK7  the next day: taken up, buried, a grave; the place mourned
+##   LK10 what it costs a frame while nobody is struck (his place full of people)
 ##   LK9  the grave stands and is read
 ##   LK8  one of the Chronicle's own people gets away wounded, and is gone for some days
 ## HARNESS: their health is lowered between blows, his is kept up; hours are passed by the call every wait ends in.
@@ -143,6 +144,13 @@ func _run() -> void:
 	if a == null:
 		quit(await c.end("LAND KILLED"))
 		return
+	var us := PackedFloat32Array()
+	for _i in 240:
+		var t0 := Time.get_ticks_usec()
+		lf.tick(1.0 / 60.0)
+		us.append(float(Time.get_ticks_usec() - t0))
+	us.sort()
+	c.gate("LK10", us[120] < 250.0, "a quiet frame among them costs little", "%d read; middle %.0f us, worst %.0f us" % [lf.folk.agents.size(), us[120], us[239]])
 	var log0 := (c.v.session.deeds.log as Array).size()
 	await _before(a.pos, 1.25)
 	await _blow()
