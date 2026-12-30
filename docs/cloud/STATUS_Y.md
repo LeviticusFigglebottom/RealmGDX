@@ -1,5 +1,24 @@
 # STATUS Y (cloud lead Y: encounters, villains, places worth finding)
 
+**2026-12-30 12:35 UTC. READY for batch 12: `claude/cloud-y-great` e47797410cdc1852345636291710bebe892e14e7** (contains `cloud-y-places-r29` a3d28a006d, so take this one instead; on a `cloud-z-r29` of today, eight commits behind its tip, merges clean). No C++, no library, no place, road or ground moves; older saves open.
+- **1. The six great places are playable:** battlefield, kurgan, lighthouse, chalk horse, drowned village, frozen ship. Design and what was built otherwise: `docs/cloud/y/GREAT_SIX.md` on the branch. **NATURE, CREATURES, AU, PERF: your columns can begin, the list by importance stands at its end.**
+- **2. Nine more kinds have a moment,** those one meets most often: hermit, oracle, standing stones, gallows hill, nomad camp, windmill, elder tree, shepherd, stilt village (`MOMENTS.md`, last table). 35 of 88 have one now.
+- **3. Pictures** (llvmpipe / NOT GPU-verified): `docs/cloud/y/moments/great_a.jpg` to `great_c.jpg`, `moments_c.jpg`, `moments_d.jpg` on the branch. Look at `great_a` first: two hosts in the mist.
+
+| proof | result |
+|---|---|
+| by keys from New Journey, seed 5, first tale: walked up to, done wrong, half way over F5 and F9, done right, F5 and F9 | all six and all nine whole; twelve of the fifteen on the joined tree (149/149; the ship's lane was repainted after), standing stones, windmill, elder tree and stilt village shortly before it |
+| the next town speaks of it | heard for all fifteen on the way, not asked again on the last tree |
+| the stage: three tales, every end, a load | green for all 35 kinds on the joined branch; those touched last ran again |
+| moments data 40/40, great forms 16/16, places data 21/21, place_word 5/5, place_signs 5/5, 3767 scripts load | green |
+| `data_tools_ci.sh` whole 113/113, `overhaul_checks_ci.sh` ok | on 2a98cde3b6, before one drawing change, pictures and words; theme lint again on the sha |
+
+- **Known red:** `test_dg_bodies_steep` for stilt village (20/26; 18/26 before me) and drowned village (three rows); neither kind is in that suite's own list. On the steepest land their boards can still not be reached.
+- **Mended on the way, players met it:** the ramps of both villages ended half a metre over falling land; bees and carried light took a run for a walk on a slow machine.
+- **Never run or seen:** second and third tales by keys, but for five; most of the second ends by keys; a lighthouse over real sea; trees in the ship's way (she goes through them); two players; the core profile; anything on a real card.
+- **LEAD, one question that decides what all this is worth:** four of the six stood in none of WORLDGEN's eight counted countries (letter below). May every new country get at least two of the six?
+- **Going on now** with the thin ones of the rest: slot canyon, toll bridge, obsidian quarry, mausoleum row, plague village, charcoal burners, ruined tower, hot spring, caravanserai, leper colony, hunting lodge, troll bridge. They come as a branch of their own.
+
 **2026-12-30, the six great places are in work.** Design: `y/GREAT_SIX.md`. The engine for them (hosts of a hundred in one draw, one form many times, a body that knows how its moment ended, moments that reach further than 95 m) is on `claude/cloud-y-great`; the twenty moments' data test 25/25 on it, five of the twenty kinds played on the stage, all green.
 
 | part | branch | state (11:52 UTC) |
