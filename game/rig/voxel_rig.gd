@@ -1981,6 +1981,7 @@ func slack(w: float) -> void:
 
 const HUNG_UNDER := Vector2(5.0, 5.0)          # voxels to the side of his middle, and behind it
 const HUNG_DOWN := 0.1            # rad behind the plumb line
+const THIGH_MID := 0.24           # m down a grown man's thigh
 func _swing_hung() -> void:
 	_pinned = false
 	for name in OVER_CLOAK:
@@ -2022,7 +2023,7 @@ func _swing_hung() -> void:
 		var up := lerpf(HILT_UP, 0.15, smoothstep(0.08, 0.14, thigh))
 		var ribs := _moved(&"torso", &"hips", seat + Vector3(0.0, up, 0.13)).dot(out)
 		ribs = clampf(lerpf(maxf(ribs, _moved(&"torso", &"hips", seat + Vector3(0.0, up, -0.13)).dot(out)), ribs, smoothstep(0.08, 0.14, thigh)), -0.05, 0.10)
-		var roll := (thigh - ribs) / (up + 0.33)
+		var roll := (thigh - ribs) / (up + 0.33 * _cloak_size().y)
 		var off := maxf(ribs + roll * up, 0.0) * clampf(1.0 - absf(want - back - pitch) / 0.8, 0.0, 1.0)
 		at.transform = Transform3D(base.basis * Basis(Vector3.BACK, side * clampf(roll, -0.3, 0.6)), seat + out * off)
 		if want > back:
@@ -2090,9 +2091,10 @@ func _off_ground(at: Node3D, g: Transform3D) -> void:
 	at.position += (g.basis.inverse() * Vector3.UP).normalized() * clampf(0.012 - under, 0.0, 0.2)
 
 
-## How far (m) a thigh's middle stands out `way` in the hips' space, more than at rest.
+## How far (m) a thigh's middle stands out `way` in the hips' space, more than at rest. (On a small rider the middle is higher: a grown
+## man's is near his knee, and pushed a dagger 6 cm off him.)
 func _thigh_out(bone: StringName, way: Vector3) -> float:
-	var mid := Vector3(0.0, -0.24, 0.0)
+	var mid := Vector3(0.0, -THIGH_MID * _cloak_size().y, 0.0)
 	return maxf((((bones[bone] as Node3D).transform * mid) - ((rest[bone] as Vector3) + mid)).dot(way), 0.0)
 
 
