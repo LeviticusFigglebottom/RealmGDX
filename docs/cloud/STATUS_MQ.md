@@ -5,8 +5,25 @@
 
 | Order | State |
 | --- | --- |
-| 1. `quests.director_strength` does nothing (`test_config_live_quests`) | being read |
-| 2. the townspeople's wishes and pleas carried onto the base | being read |
+| 1. `quests.director_strength` does nothing | **READY: `claude/cloud-mq-r29` = `afe494c33685fd9d0e57c3cc7257600783923740`**, on 6cde800646 |
+| 2. the townspeople's wishes and pleas | **WIP: `claude/cloud-mq-wishes-r29`**, on 6cde800646 with PEOPLE's 3c6dca3ca8 merged in; its suites run now |
+
+### Order 1: the setting was half dead
+**What was wrong.** "Off" did something, but only for a man who works the board empty: one open notice at home, however old, counted as "something is going on", so the director waited for weeks. And gentle, normal and insistent were one and the same in every world I measured (seeds 1 and 5, 60 days): only the daily limit was scaled, and that was never reached.
+**Now** (`density_director.gd`): a notice nobody has taken up stops counting after 5 days / strength (gentle 10, insistent not quite 3); the quiet it waits for is scaled as well; no nudge is spent while the town is full. Never more than two open at home, as before.
+
+| 60 days, he ends a piece of work every third day; seeds 5, 1, 7, 11 | off | gentle | normal | insistent |
+| --- | --- | --- | --- | --- |
+| open work at a time, mean | 1.05, 1.17, 1.27, 0.92 | 1.22, 1.22, 1.32, 1.10 | 1.15, 1.30, 1.20, 1.18 | 1.32, 1.55, 1.55, 1.30 |
+| days with nothing open | 15, 9, 7, 19 | 6, 6, 5, 7 | 7, 5, 7, 5 | 2, 0, 0, 11 |
+
+So off and insistent are clearly other towns; gentle and normal lie near each other. **It changes the default a little:** a new or running journey at "normal" gets other notices on other days than on the base.
+**Green on it:** `test_config_live_quests` 13 of 13 (two new rows: four strengths are four towns; planted, the old rule makes normal and insistent one), `test_quests_integrated` 64 of 64, `test_place_troubles`, `test_pleas_board`, `test_z_first_hour`, every script loads, datalint, fork_drift.
+**Two rows of tests I changed, not the game:** `content.dark_events` is watched 40 days instead of 14, as two others already are (dark work is held back while little is open, and in seed 5 the first fortnight now had none with either value); M5-Q3 compared a valley of two players with one of a single player, now both have two. In eight seeds with equal players 2.0 is darker than 1.0 in all, before and after.
+**Not run on it:** `data_tools_ci` as a whole, the runners' core list, Windows.
+
+### Looked for in the base first (the order "before you carry old work over")
+Not overtaken: on the base a townsman's want is one sentence (`wants.json`); nothing moves it, nobody stops it, no notice, no end. The guild seat (ValleyMatters) stands and is not touched.
 
 ## HANDOFF, 25 December 20:56 UTC, for a new session on another account (the owner's word: finish and pause)
 Read this, then `docs/cloud/mq/HAMLETS.md` ("What stands") and `docs/cloud/mq/ENDINGS.md` (on `claude/cloud-mq-hamlets11`). Everything older below is history. Nothing of ours lives only in a container.
