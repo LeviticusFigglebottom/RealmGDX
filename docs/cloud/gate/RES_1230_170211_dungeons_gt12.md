@@ -1,8 +1,8 @@
-# Result 1230_170211_dungeons_gt12 (part, 3 to come, by GT12, 19:53 UTC)
+# Result 1230_170211_dungeons_gt12 (part, 2 to come, by GT12, 19:53 UTC)
 - branch: claude/prod-dungeons-r29 @ 6edb44ee05; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
-- **2 pass, 11 not, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **2 pass, 12 not, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
-**GT12 holds: test_barrow_road_seed19, test_db_boss_duels.again, test_db_bots.again.** What is not named here or below is free.
+**GT12 holds: test_db_boss_duels.again, test_db_bots.again.** What is not named here or below is free.
 
 **BT9 (new):**
 ```
@@ -140,6 +140,7 @@ BOT_ROW {"armoured":true,"blows_blocked":4,"blows_parried":15,"blows_taken":42,"
 | test_barrow_road_seed16 | 6edb44ee | **FAIL** rc=1 | 507 | 4.4 | 0 | 1 |
 | test_barrow_road_seed17 | 6edb44ee | **FAIL** rc=1 | 732 | 4.3 | 0 | 1 |
 | test_barrow_road_seed18 | 6edb44ee | **FAIL** rc=1 | 578 | 4.4 | 0 | 1 |
+| test_barrow_road_seed19 | 6edb44ee | **FAIL** rc=1 | 614 | 4.4 | 0 | 1 |
 | test_barrow_road_seed20 | 6edb44ee | **FAIL** rc=1 | 526 | 4.4 | 0 | 1 |
 | test_db_boss_duels | 6edb44ee | **FAIL** rc=1 | 992 | 5.2 | 0 | 1 |
 | test_db_bots | 6edb44ee | **FAIL** rc=1 | 1310 | 4.3 | 0 | 1 |
@@ -200,6 +201,14 @@ SUMMARY: 6/9 PASS, 3 FAIL
   [FAIL] BR4 novice, seed 18: seconds back to where he fell [36, 10, 10, 10, -1]
   [FAIL] BR2 careful: 5 falls in 1 journeys
 SUMMARY: 7/9 PASS, 2 FAIL
+```
+
+**test_barrow_road_seed19** @ 6edb44ee (rc=1, 614 s)
+```
+  [FAIL] BR4 novice, seed 19: seconds back to where he fell [46, 10, 10, 10, -1]
+  [FAIL] BR2 careful: 5 falls in 1 journeys
+  [FAIL] BR2 steady: 1 falls in 1 journeys
+SUMMARY: 6/9 PASS, 3 FAIL
 ```
 
 **test_barrow_road_seed20** @ 6edb44ee (rc=1, 526 s)
