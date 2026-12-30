@@ -23,7 +23,7 @@ if he is still there.
   first he can still pay. After it the watch of every town of that realm asks for him. Another realm does not ask, but it has heard.
 - **His name goes before him:** on the road and in the next places they tell of the smith, and those who know his face say it to him.
 - **The post:** in a village a son or a journeyman lights the forge again after some days, and knows whose blade it was. In a hamlet of twelve there is
-  often nobody: then the forge stays cold for good, and they say how far the next one is.
+  often nobody who knows the work: then the forge stays cold, till after some months somebody from elsewhere settles there.
 
 ## Rules
 - Children never, and nobody who is not grown (the town's own rule, `TownDead.young`).
@@ -31,11 +31,45 @@ if he is still there.
   of "he cannot die" only where neither is possible; each such name goes to the lead in a list.
 - Belorgard's own rules stay PEOPLE's. Nothing of them is written twice: who is warned, struck, down and killed is the same everywhere.
 
-## Parts, each with a planted fault, each holding under save and load
-| Part | What | Branch |
+## One evening empties no place for ever
+All numbers in `data/world/killing.json`, "toll". Counted are the killed of a place within 30 days.
+- **From two dead, or 6 in 100 of its souls if that is more:** on its guard for 30 days: five neighbours come instead of three, and the
+  alarm is raised at the sight of him, once a day, until he has answered for it.
+- **From three dead, or 15 in 100:** the rest leave in the night for their kin. The oldest stays, and three in ten of the households
+  without children. Doors are nailed shut and say so.
+- **After 60 to 90 days** they come home over 20 days, and heirs take the posts.
+- **Without an heir** somebody from elsewhere follows after 120 to 300 days. A year on every house has its people; the graves stay.
+
+## When nobody saw it
+A dog within 35 m of the body barks and gets somebody up. For two days the blood on him is seen by whoever stands near him by day, unless
+water has taken it. For six days the dead one's money, spent in the same place, may be known. A hood at the deed keeps his face out of it.
+
+## One of the house
+Five to twenty days after his name was known somebody of the dead one's house stands on a road before him, by day and away from every town: with
+a word, a blade or an offer. Who has paid or sat for it meets the blade seldomer. Once a killing, and one a place within thirty days.
+
+## What is built, and by which test it is played
+| Part | Files (`game/world/killing/`) | Test |
 | --- | --- | --- |
-| K1 | hamlets, villages, towns: struck, down, killed; the book of the dead; nobody walks again after a load | `cloud-u-killing` |
-| K2 | the horn, the neighbours, the reeve who sends, the word on its way | `cloud-u-killing` |
-| K3 | burial by custom, mourning, the grave, the post empty or taken over | `cloud-u-killing` |
-| K4 | road folk | `cloud-u-killing-road` |
-| K5 | inns of the country | `cloud-u-killing-inn` |
+| The country's people in the town's own rules (TownFighters) | `land_folk.gd`, `land_fighters.gd` | `test_land_killed` |
+| The book of the dead, heirs, the toll | `land_dead.gd` | `test_land_dead` |
+| The alarm, the neighbours, who speaks for the place | `land_horn.gd` | `test_land_horn` |
+| Graves by a people's customs | `land_graves.gd` | `test_land_killed` LK9 |
+| Traces | `land_traces.gd` | `test_land_traces` |
+| One of the house | `land_kin.gd`, kinds `kin_*` in `data/surfacing/wild_encounters.json` | `test_land_kin` |
+| Inns of the country | `land_folk.gd` (TownEvening's guests) | `test_land_inn` |
+| Road folk | `road_folk.gd`, `road_fighters.gd`, `road_dead.gd` | `test_road_killed`, `_country`, `test_road_dead` |
+
+**Whom the blade does not take:** nobody under age. One of the Chronicle's own people, or who still has a part in his journal, gets away wounded
+and is not seen for three days. There is no list of names.
+
+**Not covered:** Belorgard's own carts and walkers on the road (RoadTraffic), travellers who stand at places (RoadsideTravellers), the people of
+staged meetings before he has chosen, the collector and other callers, men of the seat who would stand guard in a place.
+
+## To film (nobody has looked at any of it: every test ran without a picture)
+1. New Journey, The Old Empire, seed 1, the country on. Caelunmund, the hamlet of twenty houses, 10:30: strike somebody by the well twice. The
+   runner, the alarm, doors, three neighbours with spears. Stand still: the oldest speaks.
+2. The same and kill. The body, next noon the grave: is it the form of their people, does it stand well on its plot?
+3. Seed 5, Corathas, 20:00, its inn: strike a guest on the bench. **Known:** the body lies on the ground's height, 12 cm under the boards.
+4. A pedlar on a road by day: the others scatter, the body, the cairn a day later.
+5. By night: a dog, a door, somebody who comes to look.
