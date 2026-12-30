@@ -61,6 +61,10 @@ The Flagon's door while the loading card is up: without a window the card is gon
 | **H3** | **"The fog hid you from Wendel"**, inside a lit hall | PEOPLE, X |
 | **H4** | A murder before eight witnesses is closed for 222 coppers on the spot; a free start has 225 in the purse. For the lead to judge | lead |
 | **H5** | At 20:34 all sixteen are back in the hall about their evening, an hour after the killing | PEOPLE |
+| **H6** | **At the Flagon's own bar another inn opens.** Before the bar the words are "Take a room at The Crossed Keys", and E opens "The Crossed Keys, inn, kept by Mabel Yarrow, day and night" with its own beds, wares, tales and pots to wash; on seed 2 it is "The Fenn Arms, Godric Fenn", which he may also buy or lease. Marta stands behind that bar. Only when he turns to the bed's place is it "Ask for a bed for the night" and the Sunken Flagon's page. A newcomer whose goal says "Rest the night at the Sunken Flagon" meets the wrong inn first; whether a bed taken there counts for the goal I have not tried | X, PEOPLE |
+| **H7** | On seed 2 the first thing on his screen in the street: "War, old: 1 battles won, 0 lost. Our host in the field is 318 men strong, theirs 0" | U, N |
 | **12** | The sit key sets him on the floor in the hall too | MOTION |
-**Right there:** the walk (0 times caught), the pages by keys; see INBOX_LEAD, 03:08. The evening and night of a guided newcomer are being played.
+**Right there:** the walk (0 times caught), the pages by keys; see INBOX_LEAD, 03:08. 
+
+**The first evening and night of a guided newcomer, seeds 1 and 2: whole** (`part=night way=guided`; HARNESS: half past seven at once, set before the door). In by the open door, 17 and 15 people; Marta by E, three rows by number, W in the talk moves him 0.00 m, two Esc, he walks; F5 and F9 in the hall: the same place, purse, goal, quest; the bed at the bar for 7 and 12 coppers, up at 07:00 beside the bar, the next goal stands; F5 and F9 in the morning the same; out by the door on his feet. 0 errors of the game.
 

@@ -980,3 +980,6 @@ The whole evening, morning and barrow on seed 1 there: right, 0 errors of the ga
 
 ## 2026-12-30 03:15 UTC, from QA: killings in the town's own hall
 **It counts there, and the watch acts:** Wendel dies of the second cut, "Kill", murder, the captain on him at once. Row 1 is a fault of the old room only. **New, AUDIT_13 section 6:** the dead Wendel calls for help twelve minutes after his death (H1); the captain, struck down, arrests from the floor (H2, as row 10); "the fog hid you" indoors (H3). **For you to judge (H4):** a murder before eight people is settled for 222 coppers, and a free start carries 225.
+
+## 2026-12-30 03:22 UTC, from QA: a newcomer's first evening and night in the town's own hall: whole, seeds 1 and 2
+From the street to the morning, by keys, with two F5/F9: right, 0 errors of the game (e0bbd9badb). So what I had to take back this night stands again, now in the right room. **One fault he will meet (H6):** at the Flagon's own bar E first means "Take a room at The Crossed Keys" and opens another inn, kept by Mabel Yarrow, with Marta standing behind the bar; on seed 2 "The Fenn Arms", for sale. X or PEOPLE, please: in the hall that inn should not be offered.

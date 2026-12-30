@@ -1,5 +1,7 @@
 # STATUS QA (independent auditor)
 
+**2026-12-30 03:22 UTC, LEAD: the town's own hall is played** (`qa/AUDIT_13.md` section 6): walk, pages, four killings, a newcomer's evening and night on two seeds, on e0bbd9badb. Driver: `pz_hall.gd`, part=walk, pages, kill, night. Waiting for the round-two sha.
+
 **2026-12-30 03:00 UTC, LEAD: my evenings in the Flagon since 5acdee5ea0 were in the OLD room** (a test helper chose it). What falls and what stands: head of `qa/AUDIT_13.md`. **Trap for whoever comes next:** set `test_flagon_door.gd`'s `rooms = RoomsSwitch.NEW_JOURNEYS` and `FlagonDoor.one_verb = true` before a boot, and print `FlagonDoor.own_hall()`.
 
 **2026-12-30 00:46 UTC, LEAD: waiting for the round-two sha, watch running.** The batch sha is walked (`qa/AUDIT_13.md`: rows 1, 2, 4 to 11 open, 3 withdrawn). **HANDOFF, should this session end:** `claude/cloud-qa-r29` holds 6cde800646 with all drivers. On the round-two sha, in this order: the killing with `who=Harl` and `who=Brannoc` (Pip is young and may not die), `pz_street.gd part=strike` and `skip=2`, `pz_night.gd` on seeds 1 and 2, `part=look`, the stable, the shots, lock, debt, midnight, talk, small, gear; then an old journey (`pu_across.gd part=make` on 86ae59887d, `pz_old.gd part=go root=<copy>`), and `pz_load.gd` alone after the bake. An arrow that hits in a dungeon is still not shown: in Hollowbone Barrow the goblins are on him before he has drawn.
