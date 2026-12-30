@@ -1,6 +1,7 @@
-extends "res://tests/gauges/rows/e_law_base.gd"
+extends "res://tests/gauges/rows/e_night.gd"
 ## Rows V125, G045, V127, G049, V126, G046: two residents followed from waking to bed (every quarter of an hour he stands by and looks), and
 ## a dozen neighbours asked of themselves, of others and why. HARNESS: a quarter of an hour passes at once between two looks.
+## Then, in the same journey: M1 the eight goods bought and sold at the stalls (G057), a light cart robbed (e_cart.gd), the hound and the night (e_night.gd).
 ##   S0 CONTROL: the same count over the same day with their day frozen (the first look repeated) finds one doing, not three.
 const WATCHED := ["dain_copper", "vela_loom", "baker", "garren_pike"]
 
@@ -85,3 +86,46 @@ func play() -> void:
 		say("TALK %s: opens '%s' | self '%s' | why '%s' / '%s' | town '%s' | people '%s' %s" % [k, open_, me, y, y2, town, pe, str(told)])
 		await _esc()
 	_gate("S2", done >= 8 and bonds >= 4, "neighbours speak of one another", "%d spoken with, %d spoke of others, %d gave a reason" % [done, bonds, why])
+	await _esc()
+	await goods()
+	await rob_light()
+	law().pay(slot, 300)
+	await super.play()
+
+
+## Every row of every kept stall that buys or sells a good, pressed once: what the purse and the pack say after.
+func goods() -> void:
+	law().pay(slot, 900)      # HARNESS
+	await to_hour(10.0)
+	var done := {}
+	for i in 8:
+		var st := await _manned_stall(func(q: Dictionary) -> float: return -1.0 if done.has("stall%d" % int(q.i)) else 1.0, 25.0)
+		if st.is_empty():
+			break
+		done["stall%d" % int(st.i)] = true
+		var kp: Vector3 = st.front
+		for o: Dictionary in st.obs:
+			if int(o.id) == int(st.keeper):
+				kp = o.pos
+		await LJ.walk_to(self, v, st.front + (Vector3(kp.x, st.front.y, kp.z) - st.front) * 0.35, 0.0)
+		LJ.face(v, kp)
+		await _frames(2)
+		await _key(&"interact")
+		await _frames(4)
+		if done.size() == 1:
+			say("a stall: %s" % card())
+		for verb: String in ["buy", "sell"]:
+			for id: String in LJ.card_ids(v):
+				if not id.begins_with(verb) or done.has(id):
+					continue
+				var c0 := purse()
+				if not LJ.card_ids(v).has(id):
+					await _key(&"interact")
+					await _frames(4)
+				await _press_card(id)
+				if purse() != c0:
+					done[id] = purse() - c0
+		await _esc()
+	say("bought and sold: %s" % str(done))
+	var both: Array = ["grain", "meat_fish", "timber", "stone", "iron", "tools_weapons", "cloth", "luxury"].filter(func(g: String) -> bool: return (done.has("buy:" + g) or done.has("buy_" + g)) and done.has("sell:" + g))
+	_gate("M1", both.size() == 8, "each of the eight goods is bought and sold at a stall", str(both))

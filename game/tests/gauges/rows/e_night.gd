@@ -1,4 +1,4 @@
-extends "res://tests/gauges/rows/e_law_base.gd"
+extends "res://tests/gauges/rows/e_cart.gd"
 ## Rows A47, A15, A14, G036, V130, S16: the hound over F5 and F9 with it at heel; and one night alone outside the town, by N.
 ##   H1 the hound taken home and fed by its card; H2 it follows him walking; H3 F5, F9 with it at heel: it follows on
 ##   N1 what the wait's card offers a man alone in the fields at nine in the evening: a bed roll, a fire? N2 the night passes to first light

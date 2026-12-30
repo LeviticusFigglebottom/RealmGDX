@@ -105,3 +105,36 @@ func play() -> void:
 			say("day %d after, %s: before %s | now %s" % [d + 1, v.session.settlement_name(dest), before, prices(dest)])
 	else:
 		say("the cart belongs to no caravan of the Chronicle: nobody waits for it")
+
+
+## A carter with few guards, robbed by the card until it is done or he has tried on three carts: does the load come to him, and is the word out?
+func rob_light() -> void:
+	var tried := {}
+	var got := false
+	for _n in 40:
+		var best := {}
+		for g: Dictionary in v.ai_director.traffic.roster():
+			if bool(g.get("moving", false)) and String(g.get("type", "")) in ValleyCaravanParties.CART_TYPES and not tried.has(int(g["id"])):
+				var pt := ValleyEconomyBinding.of(v).caravans.get_party(int(g["id"]))
+				if not pt.is_empty() and (best.is_empty() or int(pt["troops"]) < int(best["troops"])):
+					best = pt
+		if best.is_empty() or tried.size() >= 3:
+			await pass_min(20)
+			if tried.size() >= 3:
+				break
+			continue
+		var tid := int(best["traffic_id"])
+		tried[tid] = true
+		if not await open_card(tid):
+			continue
+		var b0 := law().bounty(slot)
+		await _press_card("raid")
+		await _frames(10)
+		var o: Dictionary = ValleyEconomyBinding.of(v).caravans.last_outcome
+		say("falls on a cart with %d guards, of caravan %d: %s; owed %d -> %d; body %.0f of health, down %s; loot %s; %s" % [int(best["troops"]), int(best["caravan_id"]), str(o.get("outcome", "?")), b0, law().bounty(slot), v.player_actor.hp, v.player_actor.is_down(), str(o.get("loot", {})).left(400), card().left(300)])
+		await _esc()
+		if String(o.get("outcome", "")) == "raid_plundered":
+			got = true
+			break
+	print("ROW V107 a cart robbed: %s after %d carts" % [got, tried.size()])
+	_gate("R4", got, "one of three carts is robbed by the card", str(tried.size()))

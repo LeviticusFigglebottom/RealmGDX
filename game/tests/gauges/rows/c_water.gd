@@ -60,7 +60,7 @@ func boat() -> void:
 	await p.close_all()
 	say("A22", "hired %s for %d" % [str(vw.hires), c0 - p.purse()])
 	var step := Vector3(ValleyWater.JETTY_STEP.x, 0, ValleyWater.JETTY_STEP.y)
-	how = await p.go(step, 1.0, false)
+	how = await p.go(step, 0.35, false)
 	p.look_at(Vector3(ValleyWater.MOOR_AT.x, 0, ValleyWater.MOOR_AT.y))
 	await p.idle(0.8)
 	say("A22", "on the jetty's head (%s) at %s: '%s'" % [how, str(me().global_position.snappedf(0.1)), p.hud_prompt()])
@@ -191,8 +191,8 @@ func sink() -> void:
 			if is_finite(wl) and wl - w.ground_y_at(x, z) > 1.7 and (best == Vector3.INF or wl - w.ground_y_at(x, z) > best.y):
 				best = Vector3(x, wl - w.ground_y_at(x, z), z)
 	say("A26", "the pond's deepest place %s (depth in the middle number)" % str(best))
-	for c: Array in [["in a shirt", []], ["in plate", ["arm.breastplate", "arm.greaves", "arm.great_helm", "arm.gauntlets", "arm.spaulders"]]]:
-		for sl: String in ["chest", "legs", "head", "hands", "shoulders", "body", "feet", "off_hand", "main_hand", "back"]:
+	for c: Array in [["in a shirt", []], ["in plate", ["arm.breastplate", "arm.greaves", "arm.great_helm", "arm.gauntlets", "arm.spaulders", "arm.vambraces", "arm.sabatons"]]]:
+		for sl: String in ["torso", "legs", "head", "hands", "arms", "feet", "off_hand", "main_hand", "cloak"]:
 			g.unequip(sl)
 		for id: String in c[1]:
 			var it := GearMaker.make(g.ledger.data, id, GearMaker.context(p.v.session, 0, "rich", 720), {"tier": "steel"})
@@ -201,6 +201,7 @@ func sink() -> void:
 		await p.idle(1.5)
 		await down(Vector3(best.x, w.water_level_at(best.x, best.z) - 1.2, best.z))
 		var kg: float = a.swim_controller.armour_of(SwimController.actor_key(a.slot, a.actor_id)) if a.swim_controller != null else -1.0
+		a.vitals.stamina = a.vitals.max_stamina                    # HARNESS: rested
 		# 1. nothing pressed: does he float?
 		var y0 := a.global_position.y
 		await ticks(180)
@@ -226,7 +227,7 @@ func sink() -> void:
 				break
 		Input.action_release(&"move_forward")
 		say("A26", "%s (%.1f kg on him): head %.2f m under after 3 s with no key; after 4 s of Space %.2f m under; then W for the bank: %.1f m, %s; told %s" % [c[0], kg, w.water_level_at(best.x, best.z) - y1 - 1.7, w.water_level_at(best.x, best.z) - y2 - 1.7, swam,
-			"DROWNED after %.1f s" % down_at if down_at > 0.0 else ("ashore" if not a.in_water else "still in it after 40 s"), str(p.toasts.slice(-4).map(func(x: Dictionary) -> String: return String(x.text)))])
+			"DROWNED after %.1f s" % down_at if down_at > 0.0 else (("ashore after %.1f s, wind left %.0f" % [(Engine.get_physics_frames() - t) / 60.0, a.vitals.stamina]) if not a.in_water else "still in it after 40 s"), str(p.toasts.slice(-4).map(func(x: Dictionary) -> String: return String(x.text)))])
 		for _w in 80:
 			if not me().is_down():
 				break

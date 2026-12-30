@@ -5,6 +5,8 @@ extends SceneTree
 ## there is asked for again after a wait by N, up to `tries` times a notice. Each notice gets one line at the end: ERRAND ...
 ##   godot --headless --path game --script res://tests/gauges/rows/d_errands.gd -- seed=11 preset=old_empire days=3 [plant=mute] [once=1]
 ## once=1       he goes to each pin once, as the fun gauge's player does
+## follow=compass   he pins the notice in his journal (the page's own pin, by its call) and goes where the compass, the sign and the map's
+##              mark for the goal lead (QuestGoal), not where the map's list of pins says; the default, follow=marks, is the fun gauge's way
 ## plant=mute   he never chooses a row: no notice may be ended, so ER1 must be red
 ##   ER1 at least one notice ended   ER2 no script error   ER3 what is ended leaves the goal line and the map
 ## What the harness does that a player cannot: the seed is typed, the clicks press the button without the pointer, the walker sees walls.
@@ -12,11 +14,13 @@ extends SceneTree
 const HL := preload("res://tests/hamlets/hamlet_play_lib.gd")
 const AP := preload("res://tests/gauges/as_player.gd")
 const CARD := preload("res://ui/kit/modal_card.gd")
+const GOAL := preload("res://quests/quest_goal.gd")
+const WHERE := preload("res://quests/quest_where.gd")
 const OUT := ["close", "leave", "later", "no", "refuse", "cancel", "farewell", "story:leave", "back", "wait_hour", "decline", "not_now"]
 const TALK := ["topic:", "attitude:", "people:", "rumours:", "farewell", "trade", "gift", "arrest", "company", "court:", "bond", "teach", "bank", "round:"]
 
 var p: HL
-var opt := {"seed": "11", "preset": "", "days": "3", "plant": "", "once": "0", "tries": "5"}
+var opt := {"seed": "11", "preset": "", "days": "3", "plant": "", "once": "0", "tries": "5", "follow": "marks"}
 var log_ := {}            # quest id -> {title, source, taken, tries: [], end}
 var used := {}            # card or person + row -> times chosen
 var fails := 0
@@ -78,6 +82,7 @@ func _run() -> void:
 		if hour() < 8.0:
 			await p.to_daytime(8.0, 17.0)
 		await board()
+		await read_map()
 		for q: String in log_.keys():
 			if status(q) != "active" or p.day() != today:
 				continue
@@ -99,7 +104,7 @@ func _run() -> void:
 	for q: String in log_:
 		var r: Dictionary = log_[q]
 		var e: Dictionary = p.v.session.quest_log.get_entry(p.v.local_slot, q)
-		n += int(status(q) == "completed")
+		n += int(status(q) == "completed" and (r.tries as Array).any(func(t: String) -> bool: return t.contains("=> [\"")))      # by something he did: a story may end without him
 		print("ERRAND %s | %s | %s | %s | note: %s | %s" % [r.source, r.title, status(q), r.get("end", "open"), String(e.get("outcome_note", "")).left(160), " > ".join(PackedStringArray(r.tries))])
 	_ok("ER1", n > 0, "%d of %d notices taken are ended in %s days" % [n, log_.size(), opt.days])
 	_ok("ER3", stays.is_empty(), "what is ended leaves the goal line and the map", stays)
@@ -107,6 +112,18 @@ func _run() -> void:
 	print("D ERRANDS seed %s %s: %d failed; keys %s" % [opt.seed, opt.preset, fails, p.keys_used])
 	await p.finish()
 	quit(fails)
+
+
+## M: what the page draws of his notices, against the list of pins behind it (the list the older players go by).
+func read_map() -> void:
+	await p.key(KEY_M)
+	await p.frames(40)
+	for m: Node in root.find_children("*", "MapScreen", true, false):
+		if m is CanvasItem and (m as CanvasItem).is_visible_in_tree():
+			var cv: Object = m.get(&"_map_canvas")
+			print("MAP drawn: pins %s | goal %s | in the list behind it: %s" % [str((cv.get(&"pins") as Array).map(func(x: Dictionary) -> String: return "%s %s %s" % [x.get("label", ""), x.get("kind", ""), str(x.get("at", ""))])).left(900), str(cv.get(&"goal")).left(300),
+				str(p.pins().map(func(x: Dictionary) -> String: return "%s (%d,%d)" % [x.label, roundi(x.x), roundi(x.z)])).left(900)])
+	await p.close_all()
 
 
 ## The board read whole, every row that can be taken taken, every row that can be handed in handed in.
@@ -155,6 +172,9 @@ func pins_of(q: String) -> Array:
 
 ## One walk to where the map says this notice goes on, and whatever can be done there.
 func step(q: String) -> void:
+	if opt.follow == "compass":
+		await by_compass(q)
+		return
 	var r: Dictionary = log_[q]
 	r["miss"] = true
 	await p.close_all()
@@ -285,3 +305,103 @@ func fight(vp: ValleyPleas) -> void:
 				await physics_frame
 		for _f in 14:
 			await physics_frame
+
+
+## The same by the compass: the notice pinned, then to the goal's own mark, which moves with a living person.
+func by_compass(q: String) -> void:
+	var r: Dictionary = log_[q]
+	r["miss"] = true
+	await p.close_all()
+	p.v.session.quest_log.pin_quest(p.v.local_slot, q)
+	await p.frames(20)
+	var e: Dictionary = p.v.session.quest_log.get_entry(p.v.local_slot, q)
+	var obj := String(e.get("objective", ""))
+	var g: Dictionary = GOAL.goal(p.v, p.v.local_slot)
+	if g.is_empty() or String(g["key"]) != q:
+		r.tries.append("%s NO MARK (%s; the goal line: %s)" % [p.clock_str(), "the compass keeps '%s'" % g["title"] if not g.is_empty() else "why: '%s'" % WHERE.why_none(p.v, p.v.local_slot, e), p.goal().left(120)])
+		print("  STEP %s: %s | journal: %s" % [r.title, r.tries[-1], obj.left(200)])
+		return
+	var at: Vector3 = g["pos"]
+	var far: float = p._flat(p.pos(), at)
+	var t0 := Time.get_ticks_msec()
+	var left := 0.0
+	if far > 90.0:
+		left = await p.travel(at, 4.0, 420.0)
+	for _i in 4:
+		g = GOAL.goal(p.v, p.v.local_slot)
+		if g.is_empty() or String(g["key"]) != q:
+			break
+		at = g["pos"]
+		left = await p.go(at, 1.7) if far <= 90.0 or p._flat(p.pos(), at) < 60.0 else await p.travel(at, 2.0, 200.0)
+		p.look_at(at)
+		await p.frames(12)
+		if left < 2.6 and p.prompt() != "":
+			break
+	var pr: String = p.prompt()
+	var known := func(w: String) -> bool: return w.length() > 2 and obj.contains(w)
+	var named: bool = Array(pr.replace(",", " ").split(" ", false)).any(func(w: String) -> bool: return w[0] == w[0].to_upper() and w[0] != "[" and not (w in ["Speak", "Talk", "Trade", "Read", "The", "Look", "Listen"]) and known.call(w))
+	if not named and (pr == "" or pr.contains("Speak") or pr.contains("Talk")):          # round to the other side
+		for ang: float in [0.0, PI * 0.5, PI, PI * 1.5]:
+			await p.walk_keys(at + Vector3(cos(ang), 0, sin(ang)) * 1.5, 0.6, 4.0)
+			p.look_at(at)
+			await p.frames(6)
+			pr = p.prompt()
+			if Array(pr.replace(",", " ").split(" ", false)).any(func(w: String) -> bool: return w[0] == w[0].to_upper() and known.call(w)):
+				break
+	var line := "%s mark %.0f m off, %.1f left, words '%s'" % [p.clock_str(), far, left, pr]
+	if pr == "":
+		r.tries.append(line + " => nothing to press")
+		print("  STEP %s: %s | journal: %s | goal %s" % [r.title, r.tries[-1], obj.left(200), p.goal()])
+		return
+	await p.key(KEY_E)
+	await p.frames(12)
+	var did: Array = []
+	if opt.plant != "mute":
+		if p.card_open() and Array(p.card_ids()).any(func(i: String) -> bool: return i.begins_with("buy:")):
+			did = await buy(obj)
+		else:
+			for _d in 6:
+				var c := await choose()
+				if c == "":
+					break
+				did.append(c)
+				if status(q) != "active":
+					break
+	await p.close_all()
+	var vp := ValleyLife.of(p.v).provider("pleas") as ValleyPleas
+	if vp.fight_id() != "":
+		await fight(vp)
+		did.append("fought, health %d" % roundi(p.v.player_actor.hp))
+	await p.idle(1.5)
+	r["miss"] = did.is_empty()
+	r.tries.append(line + " => " + str(did))
+	print("  STEP %s: %s (%d s) | now %s | journal: %s" % [r.title, r.tries[-1], (Time.get_ticks_msec() - t0) / 1000, status(q), String(p.v.session.quest_log.get_entry(p.v.local_slot, q).get("objective", "")).left(200)])
+	if status(q) != "active":
+		var g2: Dictionary = GOAL.goal(p.v, p.v.local_slot)
+		print("  DONE %s: %s | goal now '%s' | compass '%s' | pins left %s" % [r.title, status(q), p.goal(), g2.get("title", ""), pins_of(q)])
+		if p.goal().begins_with(String(r.title)) or String(g2.get("key", "")) == q:
+			stays.append(r.title)
+
+
+## At a stall: the thing the journal asks for, as many as it says ("Bring 2 bolts of cloth"), one click each.
+func buy(obj: String) -> Array:
+	var n := 1
+	for w: String in obj.split(" ", false):
+		if w.is_valid_int():
+			n = int(w)
+			break
+	var out: Array = []
+	print("    STALL %s | purse %d" % [(p.card_spec().get("choices", []) as Array).map(func(c: Dictionary) -> String: return "%s%s" % [c.text, "" if c.enabled else " (off)"]).filter(func(t: String) -> bool: return t.begins_with("Buy")), p.purse()])
+	for _i in n:
+		var hit := ""
+		for c: Dictionary in p.card_spec().get("choices", []):
+			if String(c.id).begins_with("buy") and bool(c.enabled) and Array(String(c.text).to_lower().replace(",", " ").split(" ", false)).any(func(w: String) -> bool: return w.length() > 3 and not (w in ["measure", "copper", "coppers"]) and obj.to_lower().contains(w)):
+				hit = String(c.id)
+				break
+		if hit == "":
+			out.append("this stall has none of it")
+			break
+		await p.press_card(hit)
+		await p.frames(10)
+		out.append(hit)
+	return out
