@@ -9,6 +9,7 @@ extends SceneTree
 ##   OP3  saved and loaded with refugees in town: the same prices, that day and the next
 ##   OP4  a save of before (no board kept, the season in its prices twice): right at the first settling, the stalls' stock untouched
 ##   OP5  planted: a second hand that reads the price back and writes on it is caught by OP1's row
+##   OP6  the moment after a price sync, before any hand has looked: a lot's second measure goes by the same board as its first
 ##   OP_DAYS=30 for a short look (default 360, a year)
 ##   godot --headless --path game --script res://tests/w_travel/test_w_one_price.gd
 const SLOT := 0
@@ -254,6 +255,19 @@ func _planted() -> void:
 	_ok("OP5", rc._food_bp() > 0 and not _wrong(_due(board, 0)).is_empty(), "planted: a second hand at the market is caught", _wrong(_due(board, 0)))
 
 
+func _lot() -> void:
+	var bad: Array = []
+	(land.shared["glut"] as Dictionary).clear()
+	land.shared["base_bp"] = {}
+	s._sync_market_prices_from_chronicle(s.active_settlement_id)
+	for g: StringName in ValleySurfaces.BASE_PRICES:
+		var one := sf.buy_price_for(SLOT, g)
+		var two := sf.buy_price_for(SLOT, g, &"", 1)
+		if two < one or two > one * 3 / 2 + 1:      # a step of luxury's is 18 in the hundred
+			bad.append([g, one, two])
+	_ok("OP6", bad.is_empty(), "a lot's second measure after a sync goes by the same board", bad)
+
+
 func _run() -> void:
 	print("== W: one price, one writer ==")
 	if _ok("OP0", _open(), "the session opens"):
@@ -261,6 +275,7 @@ func _run() -> void:
 		_year(days if days > 0 else 360)
 		_saves()
 		_planted()
+		_lot()
 		land.free()
 		works.free()
 		host.free()
