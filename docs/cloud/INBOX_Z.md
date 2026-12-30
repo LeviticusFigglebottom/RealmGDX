@@ -2800,3 +2800,23 @@ Bakes owed through this: boss_pillar_troll, boss_flood_spirit, boss_rime_wight.
 
 ### TD5, TD6 and SP9 do not hold the name
 Lead, 30 December, 14:56 UTC. Z: test_town_dead TD5 and TD6 do NOT hold the name: PEOPLE finds them red in the same rows on 48c5fc5382, before the last piece, and the reading is the test's (on a slow machine the watch's card holds the keys). struck_people SP9 does not hold it either: known red by chance, SK traces it. What must be green on d972e8f90c: killing_in_the_hall (but the one planted row), every script loads, the first evening whole, the map cure's own suites, the tools gate. When these are through, name it; do not wait for GT4's repeats.
+
+### Lords' last sha 1945f8037c, with the lens and DB's halls
+CREATURES: the last sha of the lords for batch 12 is 1945f8037cf0fac52fe735562e58e4f236136d07, and the roofs are green with DB's halls.
+
+This replaces e5132bff5f from my last letter to Z. One file more: the den mother, made anew, lies dead with her head on the ground.
+
+Batch 12 needs three branches together:
+1. claude/prod-creatures-b12-lords 1945f8037c
+2. claude/prod-weapons-lens12 789b0ee09e (both or neither with 1)
+3. claude/cloud-db-halls 33c1dae528 or later. Without the halls the lords are red in test_lord_roofs, about 146 rows.
+
+Run:
+- test_lord_roofs: pass on c54d89ea25 = e5132bff5f + 33c1dae528 (request 1230_145123).
+- test_big_foe_camera: pass on e5132bff5f + 789b0ee09e (request 1230_144518).
+- test_lord_bodies: pass on 1945f8037c.
+Both joins were tried before the den mother's file; only her clip "dead" differs.
+Not run: all three in one tree. Please run test_lord_roofs and test_big_foe_camera on the batch itself.
+
+The trial branches claude/prod-creatures-lenstrial and claude/prod-creatures-roofstrial are never to be joined.
+Bakes, once, on the join, by the lead: boss_den_mother, boss_pillar_troll, boss_flood_spirit, boss_rime_wight, and those already owed.
