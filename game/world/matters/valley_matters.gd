@@ -1678,6 +1678,8 @@ static func talk_choice(talk: Object, choice: String) -> Dictionary:
 		"menu": _with_rows(lv, svc.call(&"_menu", pid, npc, c, sess), key, what != "name"), "closed": false, "outcome": "matters"}
 
 
+## Tests only (test_life_lines LN1): everybody tells the whole tale again.
+static var planted_one_tale := false
 var _asked_of: Dictionary = {}           # who has been asked how often about which matter: the second answer goes further
 
 
@@ -1707,18 +1709,36 @@ func _about(lv: Node, t: TownMatters, key: String, tell: String) -> Array[String
 	else:
 		hand = TownMatters.word("self_paper" if paper else "self_work", {"need": int(w.get("need", 3))})
 	if _nth(t, key) == 0:
-		return [tell + " " + when_text(t), hand]
+		if _first(t, "tell") or planted_one_tale:
+			return [tell + " " + when_text(t), hand]
+		var knows: Array = (TownMatters.data()["words"] as Dictionary)["self_known"]      # another has told him what it is about
+		return [String(knows[posmod(_nth(t, "self") + t.count, knows.size())]).format({"when": when_text(t)}).strip_edges(), hand]
 	var out := _further(lv, t, key, s, paper and why == "")
 	out.append(hand)
 	return out
 
 
-## Anybody else is asked: the first time what it is, whom he holds with, and where the paper is or what that one needs; after
-## that what is to be had of the other, how it stands and who would sign.
+## Whether `what` of the matter that is on has not been told him yet today (and now it has). The story of a matter was told whole by
+## everybody he asked: nineteen mouths, the same eight sentences (cloud X, test_life_lines LN1).
+func _first(t: TownMatters, what: String) -> bool:
+	return _nth(t, "%s@%d" % [what, t.day]) == 0
+
+
+## Anybody else is asked: the first time what it is, whom he holds with, and where the paper is or what that one needs; who is asked
+## after another has told it that day says in a word of their own whom they hold with. Asked again: what is to be had of the other, how
+## it stands and who would sign.
 func _folk(lv: Node, t: TownMatters, key: String, tell: String) -> Array[String]:
 	var mine := t.holds_with(key)
 	if _nth(t, key) == 0:
-		return [tell + " " + TownMatters.word("folk_holds", _folk_args(t, key)), _where(t, mine)]
+		var out0: Array[String] = []
+		if _first(t, "tell") or planted_one_tale:
+			out0.append(tell + " " + TownMatters.word("folk_holds", _folk_args(t, key)))
+		else:
+			var says: Array = (TownMatters.data()["words"] as Dictionary)["folk_known"]
+			out0.append(String(says[posmod(_nth(t, "known") + t.count * 5, says.size())]).format(_folk_args(t, key)).strip_edges())
+		if _first(t, "where_" + mine) or planted_one_tale:
+			out0.append(_where(t, mine))
+		return out0
 	var out := _further(lv, t, key, t.task_of(_slot(lv)) if t.task_of(_slot(lv)) != "" else mine, true)
 	for s: String in TownMatters.sides(String(t.cur["id"])):
 		if s != mine:
