@@ -5,6 +5,7 @@ extends SceneTree
 ##   QC3  the draw distance alone changes nothing, chosen or not
 ##   QC4  a card with less than 6 GB, or none of its own memory, starts at Medium; one whose memory is not told at High
 ##   QC6  a file from before, whose choice was kept as a distance, keeps the choice and the distance
+##   QC7  the settings show a row for the quality and none for the draw distance, which changes nothing that is drawn
 ##   QC5  "Restore defaults" goes back to nothing chosen
 ##   godot --headless --path game --script res://tests/ui/test_quality_chosen.gd
 
@@ -102,6 +103,17 @@ func _run() -> void:
 		p = _open()
 		was[d] = _three(p) if int(p.get_pref(0, "display.render_distance")) == d else ["the distance was changed"]
 	_ok("QC6", was == {128: ["Low", "Low", "Low"], 192: ["High", "High", "High"], 256: ["High", "High", "High"], 384: ["Ultra", "Ultra", "Ultra"]}, "files from before: %s" % [was])
+
+	p.reset_slot(0)
+	var shown := Settings.new()
+	root.add_child(shown)
+	shown.setup(p, 0, {"persist": false})
+	shown.open("display")
+	await process_frame
+	var rows := ["GraphicsRow_quality", "PrefRow_display_vsync", "PrefRow_display_render_distance", "PrefRow_graphics_quality"].map(func(n: String) -> bool: return shown.find_child(n, true, false) != null)
+	_ok("QC7", rows == [true, true, false, false], "on the page: the quality, the vertical sync, the draw distance, the quality a second time: %s" % [rows])
+	shown.queue_free()
+	await process_frame
 
 	var own := RenderingDevice.DEVICE_TYPE_DISCRETE_GPU
 	_ok("QC4", Card.small(own, 4096) and Card.small(RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU, 0) and not Card.small(own, 6128) and not Card.small(own, 16304) and not Card.small(own, 0),
