@@ -1,0 +1,237 @@
+extends SceneTree
+## The worked shell of the built dungeons (SiteShell): only drawn, and never a lie about the wall.
+##   SH0 levels of every family have one, the same to the last corner when built again, and the volume is as it was
+##   SH1 no stone stands before the wall one bumps into, none lies deeper than a hand's breadth behind it (planted: moved out by one)
+##   SH2 no stone lies on a door, a niche, a tell, a plate, nor on any voxel that is not bare wall or floor (planted: a sign of another
+##       stuff cut into the wall after the fact is told, and drawn anew it is left free)
+##   SH3 behind every voxel left out the wall goes on: nobody sees through it (planted: a hole behind one)
+##   SH4 what was cleared after the planning (a door) is not put back by drawing (planted: the old way, with everything put back)
+## Prints what it costs: the time to work a level out and the triangles before and after, and the time for the largest one.
+## godot --headless --path game --script res://tests/world/test_site_shell.gd
+
+const V := preload("res://scenes/valley/valley_site_dungeons.gd")
+const Shell := preload("res://world/dungeons/site/site_shell.gd")
+const Fine := preload("res://world/dungeons/site/site_fine.gd")
+const S := 1.0 / 16.0
+const HAND := 1.05                      # voxels: 6.6 cm
+
+var fails := 0
+
+
+func _ok(c: bool, what: String) -> void:
+	print(("  ok   " if c else "  FAIL ") + what)
+	if not c:
+		fails += 1
+
+
+func _initialize() -> void:
+	var seen := {}
+	var drawn_twice := 0
+	var changed := 0
+	var out := 0
+	var out_planted := 0
+	var on := 0
+	var holes := 0
+	var thin := 0
+	var stones := 0
+	var most := [0, "", 0.0, 0.0, 0, 0]
+	var trial: Array = []
+	var kinds: Array = Shell.FAMILY.keys()
+	kinds.sort()
+	for i in kinds.size():
+		var kind := String(kinds[i])
+		var plan := SiteDungeonPlanner.plan(SiteDungeonRecord.from_dict({site_id = "shell_%s" % kind, seed = 9100 + i * 37, kind = kind, tier = 2}), {})
+		if plan.is_empty():
+			print("  (no plan for %s)" % kind)
+			continue
+		var built := SiteDungeonBuilder.build_level(plan, 0)
+		SitePuzzlePieces.lay(built, plan, 0)
+		var vol: VoxelVolume = built["volume"]
+		var off := V.local_off_of(vol.get_size())
+		var was := _sum(vol)
+		var under := Fine.hide(built)
+		var t0 := Time.get_ticks_usec()
+		var shell := Shell.draw(built, off)
+		var ms := (Time.get_ticks_usec() - t0) / 1000.0
+		var again := Shell.draw(built, off)
+		if var_to_bytes(shell).hex_encode().sha256_text() != var_to_bytes(again).hex_encode().sha256_text():
+			drawn_twice += 1
+		var tri0 := 0
+		var tri1 := 0
+		var mesh0 := 0.0
+		var mesh1 := 0.0
+		for cz in range(0, vol.get_size().z, V.VIS_CHUNK):
+			for cx in range(0, vol.get_size().x, V.VIS_CHUNK):
+				var t := Time.get_ticks_usec()
+				var a := V.vis_mesh(vol, Vector2i(cx, cz), off)
+				mesh0 += (Time.get_ticks_usec() - t) / 1000.0
+				t = Time.get_ticks_usec()
+				var b := V.vis_mesh(vol, Vector2i(cx, cz), off, null, [] as Array[PackedVector4Array], shell.get(Vector2i(cx, cz), {}))
+				mesh1 += (Time.get_ticks_usec() - t) / 1000.0
+				tri0 += _tris(a)
+				tri1 += _tris(b)
+		Fine.show_again(built, under)
+		if _sum(vol) != was:
+			changed += 1
+		Fine.hide(built)
+		var cells := _cells(shell)
+		var fam := Shell.family(built)
+		seen[fam] = int(seen.get(fam, 0)) + (1 if not cells.is_empty() else 0)
+		stones += cells.size()
+		out += _before(shell, vol, cells, off, 0.0)
+		out_planted += _before(shell, vol, cells, off, 1.0)
+		on += _covered(built, cells)
+		holes += _seen_through(vol, cells)
+		var n := vol.get_size().x * vol.get_size().y * vol.get_size().z
+		print("  %-14s %-6s %7d voxels left out, worked out in %5.0f ms, meshed in %5.0f (%5.0f without), %7d triangles (%7d without)" % [kind, fam, cells.size(), ms, mesh1, mesh0, tri1, tri0])
+		if n > int(most[0]):
+			most = [n, kind, ms + mesh1, mesh0, tri1, tri0]
+		if trial.is_empty() and cells.size() > 400:
+			trial = [built, off, cells, shell]
+		else:
+			thin += 0
+	print("  the largest level (%s): %.0f ms on the worker with the shell, %.0f without" % [most[1], most[2], most[3]])
+	for fam2: String in Shell.LOOKS:
+		_ok(int(seen.get(fam2, 0)) > 0, "SH0 a level of family '%s' has its shell" % fam2)
+	_ok(drawn_twice == 0, "SH0 built again it is the same, %d are not" % drawn_twice)
+	_ok(changed == 0, "SH0 the volume is as it was, %d are not" % changed)
+	_ok(stones > 0 and out == 0, "SH1 nothing stands before the wall or deep behind it, %d corners do" % out)
+	_ok(out_planted > 0, "SH1 PLANTED: moved out by one voxel it is told, %d" % out_planted)
+	_ok(on == 0, "SH2 nothing lies on a door, niche, tell, plate or other stuff, %d voxels do" % on)
+	_ok(holes == 0, "SH3 the wall goes on behind, %d holes" % holes)
+	if trial.is_empty():
+		_ok(false, "a level to plant faults in")
+	else:
+		_plant(trial)
+	print("test_site_shell: %s" % ("PASS" if fails == 0 else "FAIL (%d)" % fails))
+	quit(0 if fails == 0 else 1)
+
+
+func _plant(trial: Array) -> void:
+	var built: Dictionary = trial[0]
+	var off: Vector3 = trial[1]
+	var cells: Dictionary = trial[2]
+	var vol: VoxelVolume = built["volume"]
+	var c: Vector3i = cells.keys()[int(cells.size() / 2.0)]
+	var other := 0
+	var bare := _stuffs(built)
+	for id in range(1, 250):
+		if not bare.has(id):
+			other = id
+			break
+	var id0 := vol.get_voxel(c.x, c.y, c.z)
+	vol.set_voxel(c.x, c.y, c.z, other)
+	_ok(_covered(built, cells) == 1, "SH2 PLANTED: a sign cut in under a stone is told")
+	_ok(not _cells(Shell.draw(built, off)).has(c), "SH2 drawn anew the sign is left free")
+	vol.set_voxel(c.x, c.y, c.z, id0)
+	# a hole behind one: the voxel behind it, away from the room
+	var b := c
+	for d: Vector3i in [Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 0, -1), Vector3i(0, 1, 0), Vector3i(0, -1, 0)]:
+		if vol.get_voxel(c.x + d.x, c.y + d.y, c.z + d.z) == 0:
+			b = c - d
+			break
+	var id1 := vol.get_voxel(b.x, b.y, b.z)
+	vol.set_voxel(b.x, b.y, b.z, 0)
+	_ok(b != c and _seen_through(vol, cells) >= 1, "SH3 PLANTED: a hole behind a stone is told")
+	vol.set_voxel(b.x, b.y, b.z, id1)
+	# SH4: cleared after the planning
+	var shell: Dictionary = trial[3]
+	var at := Vector2i(floori(c.x / float(Shell.CHUNK)) * Shell.CHUNK, floori(c.z / float(Shell.CHUNK)) * Shell.CHUNK)
+	vol.set_voxel(c.x, c.y, c.z, 0)
+	V.vis_mesh(vol, at, off, null, [] as Array[PackedVector4Array], shell.get(at, {}))
+	_ok(vol.get_voxel(c.x, c.y, c.z) == 0, "SH4 what was cleared stays cleared")
+	Shell.show_again(vol, (shell[at] as Dictionary)["cells"])
+	_ok(vol.get_voxel(c.x, c.y, c.z) != 0, "SH4 PLANTED: with everything put back it would stand again")
+
+
+static func _sum(vol: VoxelVolume) -> int:
+	var sz := vol.get_size()
+	var h := 0
+	for z in range(0, sz.z, 2):
+		for x in range(0, sz.x, 2):
+			for y in sz.y:
+				h = hash([h, vol.get_voxel(x, y, z)]) if posmod(x + y + z, 3) == 0 else h
+	return h
+
+
+static func _tris(m: ArrayMesh) -> int:
+	var n := 0
+	for si in (m.get_surface_count() if m != null else 0):
+		n += int(m.surface_get_array_index_len(si) / 3.0)
+	return n
+
+
+## Every voxel the stones stand for -> what lay there.
+static func _cells(shell: Dictionary) -> Dictionary:
+	var out := {}
+	for p: Dictionary in shell.values():
+		var cs: PackedInt32Array = p["cells"]
+		for i in range(0, cs.size(), 4):
+			out[Vector3i(cs[i], cs[i + 1], cs[i + 2])] = cs[i + 3]
+	return out
+
+
+## Corners of the stones, `push` voxels along their faces' own way, that lie in none of the voxels left out (a hair's breadth allowed).
+static func _before(shell: Dictionary, vol: VoxelVolume, cells: Dictionary, off: Vector3, push: float) -> int:
+	var n := 0
+	for p: Dictionary in shell.values():
+		var a: Array = p["arrays"]
+		if a.is_empty():
+			continue
+		var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var ns: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+		for i in range(0, vs.size(), 4):
+			var q := (vs[i] + vs[i + 1] + vs[i + 2] + vs[i + 3]) * 0.25 / S - off + ns[i] * (push - 0.02)
+			var c := Vector3i(q.floor())
+			if cells.has(c):
+				continue
+			# the foot of a stone lies on the voxel behind: within a hand of one left out, and behind it
+			var near := false
+			for d: Vector3i in [Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 0, -1), Vector3i(0, 1, 0), Vector3i(0, -1, 0)]:
+				if cells.has(c + d) and vol.get_voxel(c.x, c.y, c.z) != 0 and AABB(Vector3(c + d), Vector3.ONE).grow(HAND - 1.0).has_point(q):
+					near = true
+			if not near:
+				n += 1
+	return n
+
+
+static func _stuffs(built: Dictionary) -> Dictionary:
+	var ok := {}
+	var pal: VoxelPalette = built["pal"]
+	for g: Variant in pal.groups:
+		if String(g) in Shell.WALLS or String(g) in Shell.FLOORS:
+			for id: Variant in pal.groups[g]:
+				ok[int(id)] = true
+	return ok
+
+
+static func _covered(built: Dictionary, cells: Dictionary) -> int:
+	var vol: VoxelVolume = built["volume"]
+	var ok := _stuffs(built)
+	var boxes: Array[AABB] = []
+	var o := Vector3(built.get("origin", Vector3i.ZERO))
+	for b: Dictionary in built.get("blockers", []):
+		boxes.append(AABB(Vector3(b["lo"]) + o, Vector3(b["hi"]) - Vector3(b["lo"])))
+	for k: Dictionary in built.get("keep_wall", []):
+		boxes.append(AABB(Vector3(k["lo"]), Vector3(k["hi"]) - Vector3(k["lo"])))
+	var n := 0
+	for c: Vector3i in cells:
+		var bad := not ok.has(vol.get_voxel(c.x, c.y, c.z))
+		for b2: AABB in boxes:
+			bad = bad or b2.has_point(Vector3(c) + Vector3.ONE * 0.5)
+		n += 1 if bad else 0
+	return n
+
+
+## Voxels left out with air beside them that is not the room before them: a hole one looks through.
+static func _seen_through(vol: VoxelVolume, cells: Dictionary) -> int:
+	var n := 0
+	for c: Vector3i in cells:
+		var hole := true
+		for d: Vector3i in [Vector3i(1, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 1, 0)]:
+			var one := vol.get_voxel(c.x + d.x, c.y + d.y, c.z + d.z) == 0
+			var two := vol.get_voxel(c.x - d.x, c.y - d.y, c.z - d.z) == 0
+			if one != two:
+				hole = false
+		n += 1 if hole else 0
+	return n
