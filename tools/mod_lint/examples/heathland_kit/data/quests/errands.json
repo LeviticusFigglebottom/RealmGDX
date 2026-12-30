@@ -19,15 +19,15 @@
   },
   {
    "id": "word_of_the_fires",
-   "title": "Word of the heath fires",
-   "offer": "The heath burns under the turf this summer. Somebody should tell the smith to keep sand by his forge.",
+   "title": "Word of the smoulderbacks",
+   "offer": "The heath burns under the turf this summer, and smoulderbacks bed down in the coals. When they are roused they carry fire on their backs. Somebody should tell the smith to keep sand by his forge.",
    "objective": "Speak to Mastersmith Orin Hartley, then come back to the notice board.",
    "done_line": "The cutters nod. One warning is worth ten buckets.",
    "days": 6,
    "goal": {
     "kind": "word",
     "to": "orin_forge",
-    "say": "Fire under the turf, you say? Then I'll keep a barrel of sand by the door. Tell the cutters I am obliged."
+    "say": "Smoulderbacks, you say? Then I'll keep a barrel of sand by the door. Tell the cutters I am obliged."
    },
    "reward": {
     "pay": 60

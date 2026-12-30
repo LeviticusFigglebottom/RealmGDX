@@ -77,12 +77,41 @@ def test_an_errand_that_loses_money_is_warned_of(tmp_path):
     assert code == 0 and "loses money" not in text, text
 
 
+def beast(**row):
+    return {"monsters/species.json": {"species": {"unicorn": {"archetype": "great_beast", "tone": {"whimsy": 0.9, "dread": 0.1},
+                                                              "family": "beast", "lairs": ["wallow"], **row}}}}
+
+
+def test_a_beast_that_names_what_is_not_there_is_refused(tmp_path):
+    for i, (row, why) in enumerate([({"archetype": "galloper"}, "there is no way of living 'galloper' (archetype)"),
+                                    ({"lairs": ["cloud"]}, "there is no lair 'cloud' (lairs[])"),
+                                    ({"loot": [{"item": "horn", "chance": 1.0, "count": 1}]}, "there is no item 'horn' (loot[].item)")]):
+        code, text = lint(pack(tmp_path, beast(**row), "gallop%d" % i))
+        assert code == 1 and why in text, text
+    land = {"biomes/temperate_meadow.json": {"monsters": [{"species": "unicorn", "weight": 1, "family": "beast", "lair": "wallow"}]}}
+    code, text = lint(pack(tmp_path, land, "land"))
+    assert code == 1 and "there is no kind of beast 'unicorn' (species)" in text, text
+
+
+def test_a_beast_nobody_would_meet_is_warned_of(tmp_path):
+    body = {"creatures/unicorn.json": {"id": "unicorn", "extends": "horse"}}
+    land = {"biomes/temperate_meadow.json": {"monsters": [{"species": "unicorn", "weight": 1, "family": "beast", "lair": "wallow",
+                                                           "matter_hook": "none", "night_only": False}]}}
+    code, text = lint(pack(tmp_path, {**beast(), **land}, "bodiless"))
+    assert "unicorn: has no body" in text or "has no body (data/creatures/unicorn.json)" in text, text
+    code, text = lint(pack(tmp_path, {**beast(), **body}, "homeless"))
+    assert "it lives nowhere" in text, text
+    code, text = lint(pack(tmp_path, {**beast(), **body, **land}, "met"))
+    assert code == 0 and "nobody will ever meet it" not in text and "it lives nowhere" not in text, text
+
+
 def test_the_kit_pays_and_says_what_waits_for_the_wide_country(tmp_path):
     code, text = lint(os.path.join(EXAMPLES, "heathland_kit"), "--strict")
     assert code == 0 and "loses money" not in text, text
-    assert "Good to know (1)" in text and "met only in the wide country" in text and "land, people, buildings" in text, text
+    assert "Good to know (1)" in text and "which every new journey has" in text and "land, people, buildings, beasts, deep places" in text, text
+    assert "no setting" not in text and "turns on today" not in text, text
     code, text = lint(pack(tmp_path, {"quests/errands.json": errand()}))
-    assert "wide country" not in text, text
+    assert "country round the town" not in text, text
 
 
 def test_a_row_of_the_games_goes_back_to_what_it_was(tmp_path):
@@ -115,7 +144,12 @@ def test_the_game_itself_names_only_what_is_there():
         for col in reg.get("collections") or []:
             if not col.get("refs"):
                 continue
-            for rel in ([reg["match"]] if "*" not in reg["match"] else [reg["match"].replace("*", "prehistoric")]):
+            if reg["match"].endswith("/*.json"):
+                folder = reg["match"][:-len("*.json")]
+                rels = [folder + f for f in sorted(os.listdir(os.path.join(DATA, folder))) if f.endswith(".json") and f[0] != "_"]
+            else:
+                rels = [reg["match"].replace("*", "prehistoric")]
+            for rel in rels:
                 doc = load(rel)
                 rows = doc.get(col["path"], [])
                 for row in (rows.values() if isinstance(rows, dict) else rows):

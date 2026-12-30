@@ -1,0 +1,15 @@
+{
+ "lairs": {
+  "smoulder_bed": {
+   "class": "den",
+   "site_role": "lair",
+   "capacity": 4,
+   "terrain": [
+    "heath"
+   ],
+   "builder": "a hollow in burning turf, trodden to ash",
+   "hoard": "smoulder_bed_ash",
+   "on_cleared": "ruin_then_recolonise"
+  }
+ }
+}
