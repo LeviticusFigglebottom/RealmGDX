@@ -1,7 +1,5 @@
-# Result 1230_015542_worldgen_gt3 (part, 1 to come, 05:47 UTC, by GT3)
+# Result 1230_015542_worldgen_gt3 (final, 05:48 UTC, by GT3)
 - branch: claude/prod-worldgen-r29 (the base of 580f8a80) @ 62c9a3d8e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
-
-**Still GT3's, running or waiting: test_town_duties.on_base_62c9a3d8.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 - GT3 helps GT12 with three runs on the BASE 62c9a3d8e, 05:40 UTC: test_settlement_placement, test_settlement_services, test_we_roof_every_km.
 
@@ -13,7 +11,7 @@
 
 - **test_settlement_voice and test_settlement_tiers on the base: GREEN** (74 s, 257 s). Their reds on 580f8a80 (GT12) come with the switch.
 
-4 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: none
+5 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -21,6 +19,7 @@
 | test_settlement_services.on_base_62c9a3d8 | PASS | 87 | 3.2 | 1 |
 | test_settlement_tiers.on_base_62c9a3d8 | PASS | 257 | 3.3 | 0 |
 | test_settlement_voice.on_base_62c9a3d8 | PASS | 74 | 3.2 | 1 |
+| test_town_duties.on_base_62c9a3d8 | PASS | 111 | 3.2 | 0 |
 | test_town_pride.on_base_62c9a3d8 | PASS | 87 | 3.2 | 1 |
 | test_we_roof_every_km.on_base_62c9a3d8 | **red** | 255 | 3.2 | 1 |
 
