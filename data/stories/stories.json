@@ -91,6 +91,7 @@
     "dear": "Something at the market in {home} costs a good deal more than it did last week.",
     "wedding": "There's been a wedding at {place}."
   },
+  "hands_why": "{why} ({done} of {all}).",
   "morning": {
     "subtitle": "{title} - the morning after"
   },

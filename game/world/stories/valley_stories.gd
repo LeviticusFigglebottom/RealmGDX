@@ -19,6 +19,7 @@ const ASK_ID := "stories:ask"
 const ID_PREFIX := "stories:"
 const REACH_M := 2.6
 const MARK_REACH_M := 2.4
+const HANDS_M := 1.9                 # a piece of the work he does himself
 const MEET_FIRST_DEG := 25.0      # who has a meeting with him goes before a passer-by or a companion who has stopped beside them
 const MARK_LAST_DEG := 40.0       # a thing to look at gives way to anybody who stands there to be spoken to (InteractPick score)
 const POLL_S := 1.0
@@ -39,6 +40,7 @@ var _ctx: Dictionary = {}                 # the open card: {line} or {singer: tr
 var _fight: Dictionary = {}               # {line, fid, slot, at}
 var _bodies: Node3D = null
 var _body_sig := ""
+var _hand_spots := {}                 # "<line>:<choice>" -> where the pieces of that work lie
 var _told: Dictionary = {}                # "line:stage" journal lines already written to the quest log
 var last_result: Dictionary = {}
 var applied: Array[Dictionary] = []       # every world effect carried out {do, ok, ...} (tests and the doc read it)
@@ -348,8 +350,7 @@ func _wayfind(lv: Node, e: StoryEngine, slot: int) -> void:
 			continue                    # the first hour's quiet (MQ night): this lead is not offered yet
 		if state == "lead" and StoryEngine.beside(line_id):
 			continue                    # it hangs on the board, and nobody runs after him with it
-		var at := String(e.stage_of(e.run_of(slot, line_id)).get("at", ""))
-		var where := anchor_pos(at)
+		var where := anchor_pos(e.next_at(e.run_of(slot, line_id)))
 		# play: the pin says when, too; while the guided road holds the goal line nothing else on screen does (PLAY.md G12)
 		var words := StoryEngine.word("pin.lead" if state == "lead" else "pin.meet", {"who": String(j["who"]), "title": String(j["title"]),
 			"when": pin_when(e, e.run_of(slot, line_id)) if state == "active" else ""})
@@ -633,12 +634,75 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 		out.append({"id": "%s%s" % [ID_PREFIX, String(s["line"]) if String(s["line"]) != "" else "singer"], "line": String(s["line"]),
 			"after": bool(s.get("after", false)), "singer": bool(s.get("singer", false)), "pos": Vector3(at.x, pos.y, at.z), "reach": REACH_M, "fixed": true, "person": true,
 			"bias_deg": 0.0 if bool(s.get("singer", false)) else MEET_FIRST_DEG})
+	for w: Dictionary in works(lv):
+		for q: Vector3 in w["pos"]:
+			if Vector2(q.x - pos.x, q.z - pos.z).length() <= HANDS_M * 2.0:
+				out.append({"id": "%shands:%s:%s" % [ID_PREFIX, w["line"], q], "line": w["line"], "hands": true, "pos": Vector3(q.x, pos.y, q.z), "reach": HANDS_M, "fixed": true, "bias_deg": MEET_FIRST_DEG})
 	for m: Dictionary in marks(lv):
 		var at: Vector3 = m["pos"]
 		if Vector2(at.x - pos.x, at.z - pos.z).length() <= MARK_REACH_M:
 			out.append({"id": "%smark:%s" % [ID_PREFIX, m["line"]], "line": m["line"], "mark": true, "pos": Vector3(at.x, pos.y, at.z), "reach": MARK_REACH_M,
 				"fixed": true, "bias_deg": -MARK_LAST_DEG})
 	return out
+
+
+## The work he does with his own hands (StoryEngine.hands_of), each with the places where its pieces lie, the next one first:
+## [{line, model, pos: [Vector3]}]. Beside the anchor, where one can stand; a `one` stays in one place till it is done.
+func works(lv: Node) -> Array:
+	var out: Array = []
+	var e := _engine(lv)
+	if e == null or AwayTown.is_away(lv):
+		return out
+	var slot := int(lv.get(&"local_slot"))
+	for line_id: String in e.runs(slot):
+		var h := StoryEngine.hands_of(e.run_of(slot, line_id))
+		if h.is_empty():
+			continue
+		var n := 1 if bool(h.get("one", false)) else int(h["n"])
+		var sig := "%s:%s" % [line_id, h["choice"]]
+		var all: Array = _hand_spots.get(sig, [])
+		if all.size() != n:
+			all = _lay_out(lv, String(h["at"]), n)
+			_hand_spots[sig] = all
+		out.append({"line": line_id, "model": String(h["model"]), "pos": all if n == 1 else all.slice(int(h["done"]))})
+	return out
+
+
+static func _lay_out(lv: Node, anchor_id: String, n: int) -> Array:
+	var world: Object = lv.get(&"world")
+	var c := anchor_pos(anchor_id)
+	var ahead := anchor_face(anchor_id) - c
+	ahead = Vector3(ahead.x, 0.0, ahead.z).normalized() if Vector2(ahead.x, ahead.z).length() > 0.1 else Vector3.BACK
+	var side := ahead.cross(Vector3.UP)
+	var res := ValleyPleas._residents(lv)
+	var from := StandIns.low_ground(world, c + ahead * 1.5)
+	var all: Array = []
+	for far: float in [3.4, 4.8, 6.2, 7.6]:
+		for off: float in [-1.5, 1.5, -3.2, 3.2, -4.9, 4.9]:
+			var q := StandIns.low_ground(world, c + ahead * far + side * off)
+			if all.size() < n and ValleyPleas._clear(lv, res, q, from):
+				all.append(q)
+	while all.size() < n:                                # nowhere clear: round the anchor itself, so that the work can always be done
+		all.append(StandIns.low_ground(world, c + ahead * 1.6 + side * (float(all.size()) - 0.5 * (n - 1)) * 1.2))
+	return all
+
+
+## A piece of it done: its words, and with the last the choice itself, on a card.
+func lend_a_hand(lv: Node, line_id: String) -> bool:
+	var e := _engine(lv)
+	var got := e.lend_a_hand(int(lv.get(&"local_slot")), line_id) if e != null else {}
+	if got.is_empty():
+		return false
+	var over: Dictionary = got["over"]
+	if over.is_empty():
+		ValleyFirstHour.tell(lv, String(got["say"]), "story")
+		sync(lv)
+		return true
+	apply_effects(lv, over.get("effects", []))
+	_ctx = {"line": line_id}
+	_present(lv)
+	_moved_on(lv, line_id, "", over.merged({"text": "%s\n\n%s" % [got["say"], over.get("text", "")]}, true))
+	return true
 
 
 ## What the ended lines have left to be seen in the home town (StoryEngine.marks_left), each beside its anchor.
@@ -661,6 +725,10 @@ func _mark_of(lv: Node, line_id: String) -> Dictionary:
 
 
 func interact_prompt(lv: Node, t: Dictionary) -> String:
+	if bool(t.get("hands", false)):
+		var he := _engine(lv)
+		var hr := he.run_of(int(lv.get(&"local_slot")), String(t["line"]))
+		return he.fmt(int(lv.get(&"local_slot")), hr, String(StoryEngine.hands_of(hr).get("prompt", "")))
 	if bool(t.get("mark", false)):
 		return StoryEngine.word("prompt_custom", {"text": String(_mark_of(lv, String(t["line"])).get("prompt", ""))})
 	if bool(t.get("singer", false)):
@@ -684,6 +752,8 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 func use_interact_target(lv: Node, t: Dictionary) -> bool:
 	_lv_ref = weakref(lv)
 	sync(lv)
+	if bool(t.get("hands", false)):
+		return lend_a_hand(lv, String(t["line"]))
 	if bool(t.get("singer", false)):
 		_ctx = {"singer": true}
 	elif bool(t.get("mark", false)):
@@ -839,7 +909,7 @@ func choose(lv: Node, id: String) -> Dictionary:
 		return r
 	# play: where this meeting is, read before the choice moves the run on (run is the engine's live dictionary)
 	var at_before := String(e.stage_of(run).get("at", ""))
-	var res := e.choose(slot, line_id, id, {"purse": _purse(lv)})  # theme-lint: ok (story data keys, Chronicle role tokens and the UI skin id, not words shown)
+	var res := e.choose(slot, line_id, id, {"purse": _purse(lv), "by_hand": true})  # theme-lint: ok (story data keys, Chronicle role tokens and the UI skin id, not words shown)
 	if not bool(res.get("ok", false)):
 		return res
 	apply_effects(lv, res.get("effects", []))
@@ -848,8 +918,20 @@ func choose(lv: Node, id: String) -> Dictionary:
 		last_result = res
 		_close(lv)
 		return res
+	if bool(res.get("hands", false)):                    # he has said he will: what they answer, and the work waits for him
+		last_result = res
+		if _card != null and is_instance_valid(_card) and not _ctx.is_empty():
+			_card.present({"title": String(StoryEngine.line(line_id).get("title", "")), "body": String(res["text"]), "choices": [_choice("close", StoryEngine.word("leave"))], "show_hints": true})
+		sync(lv)
+		return res
+	return _moved_on(lv, line_id, at_before, res)
+
+
+## After a choice: the next meeting at the same place, today, follows on the same card; anything else says where to go and closes it.
+func _moved_on(lv: Node, line_id: String, at_before: String, res: Dictionary) -> Dictionary:
+	var e := _engine(lv)
+	var slot := int(lv.get(&"local_slot"))
 	last_result = res
-	# the next meeting at the same place, today, follows on the same card; anything else closes it
 	var nrun := e.run_of(slot, line_id)
 	if _card != null and is_instance_valid(_card) and not _ctx.is_empty():
 		var same := e.ready(nrun) and String(e.stage_of(nrun).get("at", "")) == at_before and String(nrun.get("state", "")) == "active"
@@ -1297,6 +1379,9 @@ func _sync_bodies(lv: Node) -> void:
 	var left := marks(lv)
 	for m: Dictionary in left:
 		sig += "%s:%s|" % [m["line"], m["ending"]]
+	var work := works(lv)
+	for w: Dictionary in work:
+		sig += "%s:%s:%d|" % [w["line"], w["model"], (w["pos"] as Array).size()]
 	if sig == _body_sig and _bodies != null and is_instance_valid(_bodies):
 		return
 	_body_sig = sig
@@ -1321,6 +1406,10 @@ func _sync_bodies(lv: Node) -> void:
 			si.person("story_" + String(s["line"]), look, at, yaw, StringName(String(spec.get("pose", "idle_look"))), StringName(String(spec.get("holds", ""))))
 		else:
 			si.person("story_singer", {"role": &"commoner", "wealth": &"poor"}, at, yaw, &"idle_look", &"lute")
+	for w: Dictionary in work:
+		for q: Vector3 in w["pos"]:
+			var up := float((AiVoxelModels.model(w["model"]).get("origin", [0, 0, 0]) as Array)[1]) * AiVoxelModels.voxel_m(AiVoxelModels.model(w["model"]))
+			si.prop(String(w["model"]), StandIns.low_ground(world, q, 0.4) + Vector3(0.0, up, 0.0), fposmod(q.x * 1.7, TAU))
 	for m: Dictionary in left:
 		var model := String(m["prop"])
 		var lift := float((AiVoxelModels.model(model).get("origin", [0, 0, 0]) as Array)[1]) * AiVoxelModels.voxel_m(AiVoxelModels.model(model))   # a thing made to be held stands on the ground here

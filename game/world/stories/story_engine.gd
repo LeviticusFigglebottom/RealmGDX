@@ -215,7 +215,7 @@ static func is_here(line_id: String) -> bool:
 # ------------------------------------------------------------------ theme words (docs/cloud/mq/STORIES.md "Theme words")
 
 ## Fields of a line whose strings are words (shown text); everything else in a line is structure and never re-worded.
-const WORD_FIELDS: Array[String] = ["objective", "title", "summary", "label", "prompt", "body", "journal", "text", "hint", "result", "later", "note", "town", "abroad", "look", "prop", "won", "lost", "call"]
+const WORD_FIELDS: Array[String] = ["objective", "title", "summary", "label", "prompt", "body", "journal", "text", "hint", "result", "later", "note", "town", "abroad", "look", "prop", "won", "lost", "call", "why", "begin", "steps"]
 
 static var _words_theme := ""
 static var _cache_lock := Mutex.new()      # words(), lines(), forget(): a worker may ask for a word while the main thread does
@@ -499,6 +499,19 @@ static func validate_line(def: Dictionary, short := false) -> Array[String]:
 							errs.append("%s: %s choice %s: the dice say nothing (a result, or won and lost)" % [id, where, cid])
 					if part == "fight" and not roles.has(String(p.get("role", ""))):
 						errs.append("%s: %s choice %s fights unknown role" % [id, where, cid])
+			if c.has("hands"):
+				var h: Dictionary = c["hands"] if c["hands"] is Dictionary else {}
+				var steps: Array = h.get("steps", []) if h.get("steps") is Array else []
+				if not anc.has(String(h.get("at", ""))) or int(h.get("n", 0)) < 1 or steps.size() != int(h.get("n", 0)) or String(h.get("model", "")) == "":
+					errs.append("%s: %s choice %s: work by hand wants a known at, a model, and a word for each of its n pieces" % [id, where, cid])
+				if not c.has("next") or int(c.get("cost", 0)) > 0 or bool(c.get("stay", false)):
+					errs.append("%s: %s choice %s: work by hand goes to a next, costs nothing and is no dice" % [id, where, cid])
+				for hk0: String in ["prompt", "why", "begin"]:
+					if String(h.get(hk0, "")) == "":
+						errs.append("%s: %s choice %s: work by hand has no %s" % [id, where, cid, hk0])
+					check_text.call(where, String(h.get(hk0, "")))
+				for x: Variant in steps:
+					check_text.call(where, str(x))
 			if n_targets != 1 and not bool(c.get("stay", false)):
 				errs.append("%s: %s choice %s needs exactly one of next/check/fight (or stay)" % [id, where, cid])
 			if String(c.get("next", "")) in ["end:refused", "end:left"]:
@@ -1586,6 +1599,37 @@ func ready(run: Dictionary) -> bool:
 	return minutes_to_hours(st) == 0
 
 
+## The work he has said he will do with his own hands (a choice's `hands`): it with {choice, done}, {} for none. The stage waits for it;
+## when the world moves the line on meanwhile, the work is over.
+static func hands_of(run: Dictionary) -> Dictionary:
+	var h: Dictionary = run.get("hands", {})
+	if h.is_empty() or String(run.get("state", "")) != "active" or String(h["stage"]) != String(run.get("stage", "")):
+		return {}
+	for c: Dictionary in ((line(String(run["line"])).get("stages", {}) as Dictionary).get(String(run["stage"]), {}) as Dictionary).get("choices", []):
+		if String(c.get("id", "")) == String(h["choice"]) and c.has("hands"):
+			return (c["hands"] as Dictionary).merged({"choice": String(h["choice"]), "done": int(h["done"])})
+	return {}
+
+
+## Where the run has him go next: to its work, else to its meeting.
+func next_at(run: Dictionary) -> String:
+	return String(hands_of(run).get("at", stage_of(run).get("at", "")))
+
+
+## One piece of that work done: {say, over: what the choice came to (as choose), {} before the last piece}. {} when there is none.
+func lend_a_hand(s: int, line_id: String) -> Dictionary:
+	var run := run_of(s, line_id)
+	var h := hands_of(run)
+	if h.is_empty():
+		return {}
+	var n := int(h["done"])
+	(run["hands"] as Dictionary)["done"] = n + 1
+	var out := {"say": fmt(s, run, String((h["steps"] as Array)[n])), "over": {}}
+	if n + 1 >= int(h["n"]):
+		out["over"] = choose(s, line_id, String(h["choice"]), {"hands_done": true})
+	return out
+
+
 ## Game minutes until a run's meeting is offered (its days, then its hours; a day meeting: from the hour he would be there,
 ## MEET_HOUR), 0 when it is now. What "along" passes.
 func minutes_to_meeting(run: Dictionary) -> int:
@@ -1633,6 +1677,7 @@ func _enter(s: int, run: Dictionary, sid: String, d: int) -> void:
 
 
 func _go(s: int, run: Dictionary, target: String, d: int) -> void:
+	run.erase("hands")
 	if target.begins_with("end:"):
 		var en := target.substr(4)
 		if en in BUILTIN_ENDS:
@@ -1819,7 +1864,8 @@ func odds(run: Dictionary, chk: Dictionary) -> float:
 ## unmet need is refused and changes nothing.
 func choose(s: int, line_id: String, choice_id: String, ctx: Dictionary = {}) -> Dictionary:
 	var run := run_of(s, line_id)
-	if run.is_empty() or not ready(run):
+	var by_hand := bool(ctx.get("hands_done", false)) and not hands_of(run).is_empty()      # the last piece may fall after the hour he agreed to it in
+	if run.is_empty() or not (ready(run) or by_hand):
 		return {"ok": false, "why": "not_ready"}
 	var c := {}
 	for c_v: Variant in stage_of(run).get("choices", []):
@@ -1843,6 +1889,10 @@ func choose(s: int, line_id: String, choice_id: String, ctx: Dictionary = {}) ->
 			sl["lead"] = ""
 		if not beside(line_id):
 			sl["next_lead_day"] = d + LEAD_GAP_DAYS
+	if c.has("hands") and bool(ctx.get("by_hand", false)):          # said, and now to be done (without the word, as for the bots, it passes on the card)
+		if String(hands_of(run).get("choice", "")) != choice_id:     # said twice, it is not begun twice
+			run["hands"] = {"stage": stage_id, "choice": choice_id, "done": 0}
+		return res.merged({"hands": true, "text": fmt(s, run, String((c["hands"] as Dictionary)["begin"])), "next": "", "state": String(run["state"]), "ending": ""})
 	if c.has("check"):
 		var chk: Dictionary = c["check"]
 		var p := odds(run, chk)
@@ -2014,6 +2064,11 @@ func journal(s: int) -> Array:
 			"word_from": StoryWishes.word_from(run),              # over, and somebody has a word for him: {name, where, sid, pos}
 			"why": fmt(s, run, String(st.get("journal", ""))), "clock_days": days_open(run),
 			"waiting_days": maxi(0, due_day(run) - day), "ending": String(run.get("ending", "")), "notes": (run.get("notes", []) as Array).duplicate(true)}
+		var work := hands_of(run)
+		if not work.is_empty():                                  # his own work is what comes next
+			var left := fmt(s, run, String(work["why"]))
+			e["why"] = word("hands_why", {"why": left.left(1).to_upper() + left.substr(1), "done": int(work["done"]), "all": int(work["n"])})
+			e["where"] = where_name(String(work["at"]))
 		var en: Dictionary = (def.get("endings", {}) as Dictionary).get(String(run.get("ending", "")), {})
 		if not en.is_empty():
 			e["ending_title"] = fmt(s, run, String(en.get("title", "")))
@@ -2123,6 +2178,8 @@ func from_dict(slot_v: Variant, d_in: Variant = null) -> Dictionary:
 		for role: Variant in (r.get("cast", {}) as Dictionary).keys():
 			var ce: Dictionary = (r["cast"] as Dictionary)[role]
 			ce["ref"] = int(ce.get("ref", 0))
+		if r.has("hands"):
+			r["hands"]["done"] = int(r["hands"]["done"])
 		var w: Dictionary = r.get("world", {})
 		for f: String in ["realm", "enemy", "ruler", "owner"]:
 			if w.has(f):

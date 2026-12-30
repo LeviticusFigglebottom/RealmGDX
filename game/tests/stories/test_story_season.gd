@@ -13,6 +13,8 @@ extends SceneTree
 ##   SS07 PLANTED: shut off, not one comes; a season of no family, without a cause or with an unknown one, of two stages, is refused
 ##   SS08 what MQ's first four ask for: a reign of twenty years is a cause and one of nineteen is not; the ruler before by name (a figure
 ##        with a library that does not say); {far} is another town than his, the cause's own where it has one; all through a save
+##   SS09 a choice with work in it (`hands`): the choice comes to pass with the last piece, not before; saved in the middle; PLANTED: a piece without
+##        its word, and work that costs money, are refused
 ##   godot --headless --path game --script res://tests/stories/test_story_season.gd   (exit = failures)
 
 const FAMILY_CAUSES := {"court": ["old_ruler", "heirless", "new_ruler", "claimant", "heir_waits"], "neighbour": ["battle", "siege", "raid", "their_war", "pact", "their_hunger"],
@@ -225,5 +227,39 @@ func _run() -> void:
 	_gate("SS08", not long.is_empty() and short.is_empty() and StoryEngine.validate_line(line8).is_empty() and told == "Old Wend knew them, over in %s." % away and away != "" and away != String(snap["home_name"])
 		and StoryCauses.far_name(snap, {"place": far}) == String(snap["settlements"][far]["name"]) and kept8.fmt(0, kept8.run_of(0, "t_reign"), String(line8["stages"]["s1"]["body"])) == told
 		and String(older["name"]) != "" and String(older["kind"]) == "figure", "a long reign, who ruled before, and where the others come from; an older library names a figure", [told, short, older])
+
+	# ---- SS09
+	var line9: Dictionary = StoryEngine.line("t_court_0").duplicate(true)
+	line9["id"] = "t_hands"
+	(line9["stages"]["s1"]["choices"][0] as Dictionary).merge({"result": "It holds.", "effects": [{"do": "renown", "by": 1}],
+		"hands": {"at": "terraces", "n": 2, "model": "rubble", "prompt": "Set a stone", "why": "build a wall for {a}", "begin": "Big ones first.", "steps": ["One.", "Two, says {a}."]}}, true)
+	StoryEngine.inject(line9)
+	var bad9: Dictionary = line9.duplicate(true)
+	(bad9["stages"]["s1"]["choices"][0]["hands"]["steps"] as Array).pop_back()
+	bad9["stages"]["s1"]["choices"][0]["cost"] = 5
+	var e9 := StoryEngine.new()
+	e9.join(0)
+	e9.day = d0
+	e9._begin_run(snap, 0, "t_hands", d0, long)
+	var said9 := e9.choose(0, "t_hands", "on", {"by_hand": true})
+	var j9: Dictionary = e9.journal(0)[0]
+	var first := e9.lend_a_hand(0, "t_hands")
+	var twice := e9.choose(0, "t_hands", "on", {"by_hand": true})
+	var k9 := StoryEngine.new()
+	k9.from_dict(0, JSON.parse_string(JSON.stringify(e9.to_dict(0))))
+	k9.day = d0
+	var at9 := k9.next_at(k9.run_of(0, "t_hands"))
+	var last9 := k9.lend_a_hand(0, "t_hands")
+	var none9 := k9.lend_a_hand(0, "t_hands")
+	var by_word := StoryEngine.new()                 # the bots, who have no hands
+	by_word.join(0)
+	by_word.day = d0
+	by_word._begin_run(snap, 0, "t_hands", d0, long)
+	var passed := by_word.choose(0, "t_hands", "on")
+	_gate("SS09", StoryEngine.validate_line(line9).is_empty() and StoryEngine.validate_line(bad9).size() >= 2 and bool(said9["ok"]) and bool(said9["hands"]) and (said9["effects"] as Array).is_empty()
+		and String(j9["why"]).contains("0 of 2") and String(j9["where"]) == StoryEngine.where_name("terraces") and (first["over"] as Dictionary).is_empty() and bool(twice["hands"]) and at9 == "terraces"
+		and String(last9["say"]).begins_with("Two") and not String(last9["say"]).contains("{") and bool((last9["over"] as Dictionary).get("ok", false)) and String(k9.run_of(0, "t_hands")["stage"]) == "s2"
+		and none9.is_empty() and k9.next_at(k9.run_of(0, "t_hands")) == "green" and String(passed["next"]) == "s2",
+		"work he does with his own hands: said, done piece by piece, through a save, once; the bots pass it by word", [said9, j9["why"], first, last9, StoryEngine.validate_line(line9), StoryEngine.validate_line(bad9)])
 	print("SUMMARY %d/%d" % [checks - fails, checks])
 	quit(fails)
