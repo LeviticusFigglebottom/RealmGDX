@@ -6,6 +6,7 @@
 //   Y4 saved and loaded in the middle of a year: bit for bit the same world a year on; and a save made before (no TDAY) loads, goes
 //      the old way to the town's next own day, and by days from there
 //   Y5 five years by the old way and by the new: births and deaths within 5 in 100 over all worlds
+//   Y7 who moves out does so with somebody of another house, both with a name; nobody is taken from a marriage, no house is left empty
 //   Y6 what a day costs in the largest town
 //   --plant 1: every town by days, without a player: Y1 must fail.  --plant 2: by days from the first midnight, not from the town's own
 //   day: Y2 must fail.
@@ -147,9 +148,44 @@ int main(int argc, char** argv) {
         check(l2 && b0 == hash_of(was) && since == own + 131 * DAY && by_then == 0 && bad == 0, "Y4b", "an old save: its row on the first midnight, nobody reckoned again in the year that was, everybody once in the next (" +
               std::to_string(by_then) + ", " + std::to_string(bad) + ")");
     }
+    {   // Y7
+        long houses = 0, couples = 0, one_name = 0, lost = 0, broken = 0; std::string line;
+        for (u64 seed = 1; seed <= 3; ++seed) {
+            Chronicle ch(nullptr, 1u << 30);
+            if (!make(ch, "old_empire", seed)) return 1;
+            ch.run_until(30 * YEAR, nullptr);
+            const EntityId town = largest(ch.world());
+            const Tick own = town_year_begin(town, ch.world().tick) + YEAR;
+            join(ch, town, true);
+            ch.run_until(own - 1, nullptr);
+            const World& w = ch.world();
+            size_t cur = w.events.size();
+            for (int d = 0; d < 720; ++d) {
+                std::map<EntityId, std::vector<Member>> was; for (EntityId h : w.settlement(town).households) was[h] = w.household(h).members;
+                ch.run_until(own + d * DAY, nullptr);
+                for (; cur < w.events.size(); ++cur) {
+                    const Event& e = w.events[cur];
+                    if (e.kind != EK_TOWN_HOUSE) continue;
+                    ++houses;
+                    const u32 a = (u32)(u64)e.payload[0], b = (u32)((u64)e.payload[0] >> 32);
+                    if (!b) continue;
+                    ++couples; one_name += a == b;
+                    if (line.empty()) line = theme::describe(w, e);
+                    // whom with: in the new house, out of a house where the two eldest stayed
+                    const Member& m = w.household(e.actors[2].id).members.back(); int from = 0;
+                    for (auto& [h, ms] : was) for (size_t i = 0; i < ms.size(); ++i) if (ms[i].birth_tick == m.birth_tick && ms[i].twin_index == m.twin_index && ms[i].sex == m.sex && h != e.actors[1].id) {
+                        int older = 0; for (auto& o : ms) older += o.birth_tick < m.birth_tick; from += older >= 2; }
+                    broken += !from;
+                }
+                ch.run_until(own + d * DAY + DAY - 1, nullptr);
+            }
+            for (EntityId h : w.settlement(town).households) lost += w.household(h).members.empty();
+        }
+        check(couples * 100 >= houses * 60 && houses > 30 && one_name * 20 <= couples && broken == 0 && lost == 0, "Y7", std::to_string(couples) + " of " + std::to_string(houses) + " new houses by two of two houses, " + std::to_string(broken) + " taken from a marriage, " + std::to_string(lost) + " empty houses; " + line);
+    }
     {   // Y5
         Sum s[2]; int pop = 0;
-        for (const char* p : presets) for (u64 seed = 1; seed <= 3; ++seed) for (int off = 0; off < 2; ++off) {
+        for (const char* p : presets) for (u64 seed = 1; seed <= 6; ++seed) for (int off = 0; off < 2; ++off) {
             Chronicle ch(nullptr, 1u << 30);
             if (!make(ch, p, seed)) return 1;
             ch.world_mut().town_days_off = off;
@@ -164,7 +200,7 @@ int main(int argc, char** argv) {
             std::set<EntityId> of; for (EntityId h : w.settlement(town).households) of.insert(h);
             for (int d = 0; d < 5 * 360; ++d) {
                 const Tick t = own + d * DAY;
-                const bool due = off ? town_year_begin(town, t) == t : true;
+                const bool due = true;                                 // every midnight for both: who is lost to a war or a raid on another day is lost in both
                 std::map<EntityId, u32> before; std::set<EntityId> prom;
                 if (due) for (EntityId h : w.settlement(town).households) before[h] = (u32)w.household(h).members.size();
                 const size_t nh = w.households.size();
@@ -179,7 +215,7 @@ int main(int argc, char** argv) {
             }
         }
         const double b = (double)s[0]["born"] / (double)s[1]["born"], d = (double)s[0]["dead"] / (double)s[1]["dead"];
-        char t[200]; std::snprintf(t, sizeof t, "five years in 18 towns of %d people: born %ld by days, %ld in one (%.3f); dead %ld, %ld (%.3f)", pop, s[0]["born"], s[1]["born"], b, s[0]["dead"], s[1]["dead"], d);
+        char t[200]; std::snprintf(t, sizeof t, "five years in 36 towns of %d people: born %ld by days, %ld in one (%.3f); dead %ld, %ld (%.3f)", pop, s[0]["born"], s[1]["born"], b, s[0]["dead"], s[1]["dead"], d);
         check(b > 0.95 && b < 1.05 && d > 0.95 && d < 1.05, "Y5", t);
     }
     {   // Y6

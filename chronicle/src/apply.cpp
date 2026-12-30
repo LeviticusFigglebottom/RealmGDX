@@ -295,6 +295,49 @@ static void roof_freed(World& w, EntityId sid) {
     if (w.P.economy_living && s.ruined && !s.fire_active) s.ruined--;
 }
 
+namespace {
+// The one somebody who founds a house in a player's town founds it with: a grown person of another house of the town, eighteen to forty-five,
+// at most ten years older or younger, not one of the two who keep their house; of the other sex in nineteen of twenty; who it is a hash decides, no
+// draw. They move in. Returns the seed of their name, 0 when there is nobody.
+u64 partner_for(World& w, EntityId sid, EntityId nh, EntityId parents) {
+    const Household& n = w.household(nh);
+    if (n.members.empty() || n.members.size() >= MAX_MEMBERS) return 0;
+    size_t e = 0;
+    for (size_t i = 1; i < n.members.size(); ++i) if (n.members[i].birth_tick < n.members[e].birth_tick) e = i;
+    const Member me = n.members[e];
+    const bool same = mix64(nh ^ 0x50414952ull) % 20 == 0;
+    const int today = (int)((w.tick - town_year_begin(sid, w.tick)) / TICKS_PER_DAY);
+    EntityId bh = 0; u32 bi = 0; u64 bk = ~0ull;
+    for (EntityId hid : w.settlement(sid).households) {
+        if (hid == nh || hid == parents) continue;
+        const Household& h = w.household(hid);
+        u32 grown = 0; Tick b1 = w.tick, b2 = w.tick;                 // the two eldest keep the house: nobody is taken from a marriage
+        for (const Member& m : h.members) {
+            grown += w.tick - m.birth_tick >= 18 * TICKS_PER_YEAR;
+            if (m.birth_tick < b1) { b2 = b1; b1 = m.birth_tick; } else if (m.birth_tick < b2) b2 = m.birth_tick;
+        }
+        if (grown < 3) continue;
+        const bool done = town_day_of(hid) <= today;                  // whose house has had its day this year: their year is reckoned, as the house's is
+        for (u32 i = 0; i < h.members.size(); ++i) {
+            const Member& m = h.members[i];
+            const Tick age = w.tick - m.birth_tick, gap = m.birth_tick > me.birth_tick ? m.birth_tick - me.birth_tick : me.birth_tick - m.birth_tick;
+            if (m.promoted_id || m.birth_tick <= b2 || age < 18 * TICKS_PER_YEAR || age >= 46 * TICKS_PER_YEAR || gap > 10 * TICKS_PER_YEAR || (m.sex == me.sex) != same) continue;
+            const u64 k = (mix64(mix64(hid ^ nh) + (u64)m.birth_tick + m.twin_index) >> 1) | (done ? 0 : 1ull << 63);
+            if (k < bk) { bk = k; bh = hid; bi = i; }
+        }
+    }
+    if (!bh) return 0;
+    const Person p = w.member_person(bh, bi);
+    if (!p.id) return 0;
+    Household& h = w.household(bh);
+    Member m = h.members[bi];
+    h.members.erase(h.members.begin() + bi);
+    m.role = w.household(nh).role;
+    w.household(nh).members.push_back(m);
+    return p.name_seed ? p.name_seed : 1;
+}
+} // namespace
+
 void apply_command(World& w, const Command& c, const i64* ext) {
     if (c.op == OP_LEAGUE) { apply_league(w, c); return; }
     if (c.op == OP_FEAST) { apply_people(w, c, ext); return; }
@@ -407,6 +450,10 @@ void apply_command(World& w, const Command& c, const i64* ext) {
             n.members = moved;
             for (auto& m : n.members) m.role = n.role;
             n.food = fx_from_int(10);
+            if (tell) {                                    // a player's town: who moves out does so with somebody (§20.23)
+                const u64 with = partner_for(w, sid, nh, hid);
+                for (Told& x : told) if (with && x.kind == EK_TOWN_HOUSE) x.seed |= with << 32;
+            }
         }
         if (empty_now) {
             w.household(hid).flags &= ~HF_ALIVE;
