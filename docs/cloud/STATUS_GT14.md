@@ -3,3 +3,4 @@
 ## Log
 - 2026-12-30 00:50 UTC: GT14 started. Reads the briefs, then builds the toolchain; first request: 1230_003713_ui-round2 from its end.
 - 2026-12-30 00:51 UTC: toolchain building; GT14 takes 8 rows of 1230_003713_ui-round2 from its end (RES_1230_003713_ui-round2_gt14).
+- 2026-12-30 01:00 UTC: toolchain nearly built (two of three libraries). GT14 takes 8 suites of 1230_005942_ui-final2 (instead of 003713) and the last 12 rows of GT7's part of 1229_222413_lead-core.
