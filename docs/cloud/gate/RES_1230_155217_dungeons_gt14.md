@@ -1,9 +1,8 @@
-# Result 1230_155217_dungeons_gt14 (part, 12 to come, 16:35 UTC, by GT14)
+# Result 1230_155217_dungeons_gt14 (part, 12 to come, 16:43 UTC, by GT14)
 - branch: claude/prod-dungeons-r29 @ 6d233bf51; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
 - **2 pass, 8 not**; SCRIPT ERROR lines: 35896; suites with orphan or leak lines: 0
 
 **Taken by GT14, still to come:** test_site_puzzles_by_hand (PH6, seed 1), test_site_puzzles_by_hand (PH6, seed 2), test_site_puzzles_by_hand (PH6, seed 3), test_site_puzzles_by_hand (PH6, seed 4), test_site_puzzles_by_hand (PH6, seed 5), test_site_puzzles_by_hand (PH6, seed 6), test_site_puzzles_by_hand (PH6, seed 7), test_site_puzzles_by_hand (PH6, seed 8), test_site_puzzles_by_hand (PH6, seed 9), test_site_puzzles_by_hand (PH6, seed 10), test_site_puzzles_by_hand (PH6, seed 11), test_site_puzzles_by_hand (PH6, seed 12). What is not named is free.
-Running now: test_site_puzzles_by_hand, test_site_puzzles_by_hand, test_site_puzzles_by_hand
 
 test_site_puzzles_by_hand would take over five hours in one piece. It runs in parts, by its own switches: everything but PH6 (REALM_PZ_PURE=1), then PH6 place by place (REALM_PZ_QUICK=1 with REALM_PZ_ONLY=<name> or s<seed>_). **GT14 goes from seed 1 upwards; whoever is free takes seeds from 12 downwards: name them in your page and I drop them.**
 <!-- -->
@@ -68,6 +67,44 @@ test_site_puzzles_by_hand, everything but PH6, all lines (cut at 700 letters):
   [PASS] PH4 115 things of 13 families have words and a shape -- []
   [PASS] PH7 118 doors locked with a key say truly where it lies -- { "on this level": 107, "above": 11 } []
   [PASS] PH7 planted: "somewhere below" at every door, as it was, is wrong -- 118 of 118
+  [PASS] PH7 6 locks: offered while shut, silent once open; 1 stairs back lead up and say so -- []
+  [PASS] PH5 the key is for what he looks at (the bells, 119 places, 1 more are inside the next thing) -- 0 wrong []
+  [PASS] PH5 planted: with the elbow counting as before, another bell than the one he looks at rings -- 7 places
+  [PASS] PH5 a blow rings the bell before him -- pz0/bell3 { &"v": [1], &"hold": -1, &"force": 0, "solved": false }
+  [PASS] PH5 a blow the other way rings nothing
+  [PASS] PH5 a wrong bell begins the verse again and says so -- Emmon is called. 0 / 5 names are told in their order.
+  [PASS] PH5 an arrow rings it too -- pz0/bell3
+  [PASS] PH5 what the other did stands, also after the level was left -- { &"v": [2], &"hold": -1, &"force": 0, "solved": false }
+  [PASS] PH5 a save loaded in the middle has it as it was
+  [PASS] PH5 the verse rung through solves it
+  [PASS] PH4 planted: one bell without a prompt is found -- ["pz0/bell0"]
+  [PASS] PH5 fire lights a cold brazier, water smothers it, a plain arrow does neither -- s1_site_2
+  [PASS] PH5 planted: the torch put out, the words are the old ones -- [@interact] Strike a light to it
+  [PASS] PH5 with a torch in his hand he lights it from the torch -- [@interact] Strike a light to it / [@interact] Light it from your torch
+  [PASS] PH5 a thing let fall sinks the next plate; a foe on a sunken one gets the darts and all come up -- s1_site_8 3,12;0;0
+  [PASS] PH5 the key is for what he looks at (levers of s2_site_2, 112 places, 8 more are inside the next thing) -- 0 wrong []
+  [PASS] PH5 the needle stays where the last try left it, for whoever comes later -- s2_site_2 4 of 5, at -0.66
+SUMMARY: 25/27 PASS, 2 FAIL
+```
+**PH6 lines so far**: 17 places played, 0 not to the end.
+```
+  [PASS] PH6 s1_site_1 blight: 2 puzzles, 10 rooms, 3 min -- []  (48790 ms)
+  [PASS] PH6 s1_site_2 cult_shrine: 2 puzzles, 16 rooms, 4 min -- []  (55396 ms)
+  [PASS] PH6 s1_site_3 crypt: 2 puzzles, 14 rooms, 5 min -- []  (38105 ms)
+  [PASS] PH6 s1_site_4 haunted_manor: 2 puzzles, 10 rooms, 4 min -- []  (35102 ms)
+  [PASS] PH6 s1_site_5 blight: 3 puzzles, 30 rooms, 9 min -- []  (123823 ms)
+  [PASS] PH6 s1_site_6 delve_hold: 3 puzzles, 22 rooms, 8 min -- []  (72111 ms)
+  [PASS] PH6 s1_site_7 barrow: 4 puzzles, 23 rooms, 11 min -- []  (114634 ms)
+  [PASS] PH6 s1_site_8 warren: 2 puzzles, 14 rooms, 4 min -- []  (48402 ms)
+  [PASS] PH6 s2_site_1 crypt: 2 puzzles, 14 rooms, 5 min -- []  (38951 ms)
+  [PASS] PH6 s2_site_2 barrow: 4 puzzles, 24 rooms, 9 min -- []  (105626 ms)
+  [PASS] PH6 s3_site_1 barrow: 2 puzzles, 9 rooms, 3 min -- []  (41220 ms)
+  [PASS] PH6 last_shift delve_hold: 3 puzzles, 22 rooms, 8 min -- []  (79491 ms)
+  [PASS] PH6 widows_light smugglers_cove: 2 puzzles, 14 rooms, 5 min -- []  (52696 ms)
+  [PASS] PH6 drowned_choir sunken_temple: 4 puzzles, 37 rooms, 12 min -- []  (145519 ms)
+  [PASS] PH6 tower_downward spire: 3 puzzles, 29 rooms, 9 min -- []  (110303 ms)
+  [PASS] PH6 borrowed_supper fey_hollow: 2 puzzles, 7 rooms, 4 min -- []  (21513 ms)
+  [PASS] PH6 house_that_counts crypt: 2 puzzles, 14 rooms, 5 min -- []  (41053 ms)
 ```
 
 | suite | commit | verdict | exit | seconds | peak MB | SCRIPT ERROR | leak lines | beside at start |
