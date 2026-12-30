@@ -1593,6 +1593,27 @@ func sync_blockers(slot: int) -> Array:
 	return done
 
 
+## Where one sees the wall that a thing struck at `p`, on a face that looks along `n`: a cave's drawn skin lies some centimetres before
+## or behind the body one bumps into. [place, normal]; [] where the two are the same.
+func drawn_face(p: Vector3, n: Vector3) -> Array:
+	var st: Dictionary = slots.get(ValleyWorld.dungeon_slot_at(p), {})
+	if st.is_empty() or not is_instance_valid(st.get("node")):
+		return []
+	var shell: Dictionary = (st.built as Dictionary).get("shell", {})
+	var node: Node3D = st.node
+	var q := node.to_local(p)
+	var way := (node.global_basis.inverse() * n).normalized()
+	var cell := q / S - (st.local_off as Vector3)
+	var home := Vector2i(floori(cell.x / VIS_CHUNK) * VIS_CHUNK, floori(cell.z / VIS_CHUNK) * VIS_CHUNK)
+	for o: Vector2i in [Vector2i.ZERO, Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		if o != Vector2i.ZERO and Vector2i(floori((cell.x + o.x * 8) / VIS_CHUNK) * VIS_CHUNK, floori((cell.z + o.y * 8) / VIS_CHUNK) * VIS_CHUNK) == home:
+			continue                                 # (a neighbouring piece only at its edge)
+		var got := SiteShell.SiteCave.face_at(shell.get(home + o * VIS_CHUNK, {}), q, way)
+		if not got.is_empty():
+			return [node.to_global(got[0] as Vector3), (node.global_basis * (got[1] as Vector3)).normalized()]
+	return []
+
+
 func _rebuild_chunks(slot: int, chunks: Array) -> void:
 	var st: Dictionary = slots[slot]
 	var n: Node3D = st.node

@@ -12,6 +12,8 @@ extends SceneTree
 ##   SC3 no built thing goes with the rock it stands in, and nothing of the rock near one (planted: a cube of a door's box)
 ##   SC4 a secret way is covered like the wall beside it, and nothing of stone or skin is left in it once it is opened (planted: not
 ##       told to the shell); its tell is drawn before the wall
+##   SC5 what strikes a cave's wall marks the skin one sees: nearly every struck face finds its place there (planted: without the
+##       question the mark lies off the skin)
 ## godot --headless --path game --script res://tests/world/test_site_shell.gd
 
 const V := preload("res://scenes/valley/valley_site_dungeons.gd")
@@ -84,8 +86,12 @@ func _initialize() -> void:
 		var fam := Shell.family(built)
 		seen[fam] = int(seen.get(fam, 0)) + (1 if not cells.is_empty() else 0)
 		stones += cells.size()
-		out += _before(shell, vol, cells, off, 0.0, hung)
-		out_planted += _before(shell, vol, cells, off, 1.0, hung)
+		var tells: Array[AABB] = []
+		for q9: Dictionary in built.get("keep_wall", []):
+			if String(q9["what"]) == "tell":
+				tells.append(AABB(Vector3(q9["lo"]), Vector3(q9["hi"]) - Vector3(q9["lo"])).grow(6.0))
+		out += _before(shell, vol, cells, off, 0.0, hung, tells)
+		out_planted += _before(shell, vol, cells, off, 1.0, hung, tells)
 		on += _covered(built, cells)
 		holes += _seen_through(vol, cells)
 		var n := vol.get_size().x * vol.get_size().y * vol.get_size().z
@@ -125,6 +131,10 @@ func _caves() -> void:
 	var far := 0
 	var pushed := 0
 	var planted_near := 0
+	var struck := 0
+	var lost := 0
+	var off_skin := 0
+	var us := 0
 	for kind: String in ["cave", "lair", "ice_cavern", "warren"]:
 		var plan := SiteDungeonPlanner.plan(SiteDungeonRecord.from_dict({site_id = "skin_%s" % kind, seed = 9500, kind = kind, tier = 2}), {})
 		if plan.is_empty():
@@ -148,15 +158,34 @@ func _caves() -> void:
 		cave.call("_read", built["pal"])
 		var cls: PackedByteArray = cave.get("_cls")
 		for i in was.size():                              # what is gone was rock, or hangs and is drawn by itself
-			if bare[i] != was[i] and cls[was[i]] == 4:
+			if bare[i] != was[i] and cls[was[i]] == 4 and not _told(built, i, vol.get_size()):      # (a scratch is drawn as one)
 				built_gone += 1
 		near += _in_boxes(built, was, bare, 0.0)
 		planted_near += _in_boxes(built, was, bare, 40.0)
 		var got := _apart(shell, vol, off, 0.0)
 		all += got.x
 		far += got.y
+		print("  ", dbg)
+		dbg.clear()
 		pushed += _apart(shell, vol, off, 4.0).y
 		none += 1 if got.x == 0 else 0
+		var sz := vol.get_size()
+		for h: Vector2i in shell:
+			var hollowed: PackedInt32Array = (shell[h] as Dictionary).get("cubes", PackedInt32Array())
+			for i in range(0, hollowed.size(), 23):
+				var at := Vector3i(posmod(hollowed[i], sz.x), floori(hollowed[i] / float(sz.x * sz.z)), floori(posmod(hollowed[i], sz.x * sz.z) / float(sz.x))) + Vector3i(2, 2, 2)
+				for w: Vector3i in [Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 0, -1), Vector3i(0, 1, 0)]:
+					if vol.get_voxel(at.x, at.y, at.z) == 0 or vol.get_voxel(at.x + w.x, at.y + w.y, at.z + w.z) != 0 or _narrow(vol, at + w):
+						continue
+					var p := (Vector3(at) + Vector3.ONE * 0.5 + Vector3(w) * 0.5 + off) * S
+					var t2 := Time.get_ticks_usec()
+					var found: Array = Shell.SiteCave.face_at(shell[h], p, Vector3(w))
+					us += Time.get_ticks_usec() - t2
+					struck += 1
+					if found.is_empty():
+						lost += 1
+					elif (found[0] as Vector3).distance_to(p) > 0.01:
+						off_skin += 1
 		print("  %-12s skin of %d facets looked at, %d further than a hand; the volume hollowed in %.0f ms" % [kind, got.x, got.y, ms])
 	_ok(none == 0, "SC1 every cave has a skin")
 	_ok(all > 0 and far < all * 0.06, "SC1 the skin lies within a hand of the rock, %d of %d do not" % [far, all])
@@ -164,6 +193,9 @@ func _caves() -> void:
 	_ok(twice == 0 and changed == 0, "SC2 the same twice, the volume as it was")
 	_ok(built_gone == 0, "SC3 nothing built goes with the rock, %d voxels do" % built_gone)
 	_ok(near == 0, "SC3 the rock at a door, a niche stays, %d voxels do not" % near)
+	print("  %d faces struck, %d without a place on the skin, %.2f ms each" % [struck, lost, us / 1000.0 / maxf(struck, 1.0)])
+	_ok(struck > 0 and lost < struck * 0.05, "SC5 a mark finds the skin, %d of %d do not" % [lost, struck])
+	_ok(off_skin > struck * 0.3, "SC5 PLANTED: not asked, %d would lie off it by a centimetre and more" % off_skin)
 	_ok(planted_near > 0, "SC3 PLANTED: further from them it goes, %d" % planted_near)
 
 
@@ -221,7 +253,16 @@ static func _inside(shell: Dictionary, box: AABB, off: Vector3, what: Array) -> 
 	return n
 
 
+static func _told(built: Dictionary, i: int, sz: Vector3i) -> bool:
+	var p := Vector3(posmod(i, sz.x), floori(i / float(sz.x * sz.z)), floori(posmod(i, sz.x * sz.z) / float(sz.x))) + Vector3.ONE * 0.5
+	for q: Dictionary in built.get("keep_wall", []):
+		if String(q["what"]) == "tell" and AABB(Vector3(q["lo"]), Vector3(q["hi"]) - Vector3(q["lo"])).has_point(p):
+			return true
+	return false
+
+
 ## Of every seventh facet: x looked at, y those further from the rock's old face than a hand and a half, along their own normal.
+static var dbg := {}
 static func _apart(shell: Dictionary, vol: VoxelVolume, off: Vector3, push: float) -> Vector2i:
 	var out := Vector2i.ZERO
 	for p: Dictionary in shell.values():
@@ -243,6 +284,9 @@ static func _apart(shell: Dictionary, vol: VoxelVolume, off: Vector3, push: floa
 					break
 			out.x += 1
 			out.y += 0 if ok else 1
+			if not ok and push == 0.0:
+				var why := ("behind " if way > 0.0 else "before ") + ("floor" if n.y > 0.75 else ("roof" if n.y < -0.6 else "wall"))
+				dbg[why] = int(dbg.get(why, 0)) + 1
 	return out
 
 
@@ -352,7 +396,7 @@ static func _cells(shell: Dictionary) -> Dictionary:
 
 
 ## Corners of the stones, `push` voxels along their faces' own way, that lie in none of the voxels left out (a hair's breadth allowed).
-static func _before(shell: Dictionary, vol: VoxelVolume, cells: Dictionary, off: Vector3, push: float, hung: Dictionary) -> int:
+static func _before(shell: Dictionary, vol: VoxelVolume, cells: Dictionary, off: Vector3, push: float, hung: Dictionary, tells: Array[AABB]) -> int:
 	var n := 0
 	for p: Dictionary in shell.values():
 		var a: Array = p["arrays"]
@@ -360,8 +404,14 @@ static func _before(shell: Dictionary, vol: VoxelVolume, cells: Dictionary, off:
 			continue
 		var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 		var ns: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
-		for i in range(0, vs.size(), 4):
-			var q := (vs[i] + vs[i + 1] + vs[i + 2] + vs[i + 3]) * 0.25 / S - off + ns[i] * (push - 0.02)
+		var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] is PackedInt32Array else PackedInt32Array(range(vs.size()))
+		for t in range(0, ix.size() - 2, 3):
+			var q := (vs[ix[t]] + vs[ix[t + 1]] + vs[ix[t + 2]]) / 3.0 / S - off + ns[ix[t]] * (push - 0.02)
+			var told := false
+			for b: AABB in tells:                            # (a tell is meant to be seen: SC4)
+				told = told or b.has_point(q)
+			if told:
+				continue
 			var c := Vector3i(q.floor())
 			if cells.has(c):
 				continue
@@ -421,7 +471,7 @@ static func _covered(built: Dictionary, cells: Dictionary) -> int:
 		boxes.append(AABB(Vector3(k["lo"]), Vector3(k["hi"]) - Vector3(k["lo"])))
 	var n := 0
 	for c: Vector3i in cells:
-		var bad := not ok.has(vol.get_voxel(c.x, c.y, c.z))
+		var bad := not ok.has(vol.get_voxel(c.x, c.y, c.z)) and not _told(built, c.x + vol.get_size().x * (c.z + vol.get_size().z * c.y), vol.get_size())
 		for b2: AABB in boxes:
 			bad = bad or b2.has_point(Vector3(c) + Vector3.ONE * 0.5)
 		n += 1 if bad else 0

@@ -30,6 +30,7 @@ static var _lock := Mutex.new()
 
 var level := Callable()                # () -> "off" | "low" | "full"
 var shows := Callable()                # (where) -> how much of what falls there is seen, 0..1 (none given: all of it)
+var seen_at := Callable()              # (place, normal) -> where that wall is seen, [] as it is
 var drops: Array[Dictionary] = []
 var marked: Array[Dictionary] = []     # {rig: WeakRef, wounds: [{bone, at: Transform3D, r}], look: Color, still: float}
 var pools: Array[Dictionary] = []
@@ -95,6 +96,7 @@ static func on(host: Node) -> Blood:
 		b.top_level = true
 		b.level = b._level_of.bind(weakref(host))
 		b.shows = _shows_at.bind(weakref(host))
+		b.seen_at = _seen_at.bind(weakref(host))
 		host.add_child(b)
 	return b
 
@@ -124,6 +126,15 @@ static func _shows_at(p: Vector3, h: WeakRef) -> float:
 	if look != null and p.y > look.snow_from and look.snow_at(p.x, p.y, p.z, world.ground_mat_at(p.x, p.z) * 4 + 1) > 0.3:
 		return 1.0
 	return ON_GRASS
+
+
+## Where the wall that was struck is seen: [place, normal], [] where it is seen where it is.
+static func _seen_at(p: Vector3, n: Vector3, h: WeakRef) -> Array:
+	var host: Variant = h.get_ref()
+	var world := (host as Node).get(&"world") as ValleyWorld if host is Node else null
+	if world == null or world.site_dungeons == null or not world.in_dungeon(p):
+		return []
+	return world.site_dungeons.drawn_face(p, n)
 
 
 func _init() -> void:
@@ -257,6 +268,10 @@ func _where(p: Vector3, v: Vector3) -> Array:
 ## One spot of blood at `p` on a face with this normal, `wide` m across, drawn out by `long` along `way`. Where blood lies
 ## already it is wet again. `wet`: it stands and shines, for a while.
 func _lay(p: Vector3, n: Vector3, fresh: Color, dry: Color, way := Vector3.ZERO, wide := VOXEL, long := 1.0, wet := 0.0) -> void:
+	var on_skin: Array = seen_at.call(p, n) if seen_at.is_valid() else []
+	if not on_skin.is_empty():                       # (a cave's wall is drawn finer than the body it stands for)
+		p = on_skin[0]
+		n = on_skin[1]
 	var c := (p / (VOXEL * 0.25)).floor()
 	var ax := n.abs().max_axis_index()
 	c[ax] = roundf(p[ax] / 0.02)

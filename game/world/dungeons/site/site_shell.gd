@@ -59,7 +59,7 @@ var _scratch := {}                     # voxel -> true: chalk of a tell on a flo
 var _chalk := {}
 var _told: Array[AABB] = []            # where a tell is
 var _cold := false
-var _day := Vector3.INF                # the way in from the open: leaves grow near it alone
+var _day: Array[Vector3] = []          # the way in from the open, holes to the sky: leaves grow near them alone
 
 
 ## The family of a level's kind, "" when its shell is left alone.
@@ -83,9 +83,12 @@ static func draw(built: Dictionary, off: Vector3, fam := "") -> Dictionary:
 		shell._cave_things(cave, built)
 	shell._marks(built)
 	shell._cold = String(built.get("kind", "")) == "ice_cavern"
-	shell._day = Vector3(built.get("entrance_pos", Vector3i.ZERO)) if int(built.get("level", 0)) == 0 else Vector3.INF
+	if int(built.get("level", 0)) == 0:
+		shell._day.append(Vector3(built.get("entrance_pos", Vector3i.ZERO)))
+	for sky: Variant in (built.get("anchors", {}) as Dictionary).get("sky", []):
+		shell._day.append(Vector3(sky))
 	for h: Dictionary in built.get("hung", []):
-		shell._strand(h["at"], int(h["long"]), String(h["g"]))
+		shell._strand(h["at"], int(h["long"]), String(h["g"]), bool(h.get("holds", false)))
 	for id: Variant in _sorted((built["rooms"] as Dictionary).keys() if LOOKS.has(f) else []):
 		var r: Dictionary = built["rooms"][id]
 		if String(r.get("shell", "")) != "own":
@@ -116,6 +119,7 @@ static func draw(built: Dictionary, off: Vector3, fam := "") -> Dictionary:
 			out[h2] = {arrays = [], cells = PackedInt32Array()}
 		out[h2].rock = skin[h2].arrays
 		out[h2].cubes = skin[h2].cubes
+		out[h2].near = skin[h2].get("near", {})
 		out[h2].gone = skin[h2].get("gone", PackedInt32Array())
 	return out
 
@@ -224,6 +228,8 @@ static func open(built: Dictionary, id: String, off: Vector3) -> void:
 				var a: Array = p.get(w, [])
 				if not a.is_empty():
 					p[w] = _without(a, drawn)
+					if w == "rock":
+						p["near"] = SiteCave.near_of(p[w] as Array) if not (p[w] as Array).is_empty() else {}
 			var cubes := PackedInt32Array()
 			for i: int in p.get("cubes", PackedInt32Array()):
 				var lo := Vector3(posmod(i, size.x), floori(i / float(lay)), floori(posmod(i, lay) / float(size.x)))
@@ -496,28 +502,38 @@ func _lay(o: Vector3, u: Vector3, v: Vector3, n: Vector3, at: Rect2, gap: Array,
 			fc.quad(foot[i], foot[e], top[e], top[i], (n * edge + (s[3] as Vector3) * deep).normalized(), worn, worn, face, face, kind)
 
 
+## Whether daylight comes there: near the way in, or under a hole in the roof.
+func _lit(at: Vector3i) -> bool:
+	for d: Vector3 in _day:
+		if Vector2(at.x - d.x, at.z - d.z).length() < DAY:
+			return true
+	return false
+
+
 ## A root or a strand of moss from the roof, `long` voxels down from `at`: a stem that winds and thins, with side roots or small leaves. It
 ## stays within a voxel and a half of the strand it stands for.
-func _strand(at: Vector3i, long: int, g: String) -> void:
+func _strand(at: Vector3i, long: int, g: String, holds := false) -> void:
 	var n := 0
 	while long > 0 and String(_of.get(vol.get_voxel(at.x, at.y, at.z), "")) != g:      # (its head was built over)
 		at.y -= 1
 		long -= 1
-	while n < long and String(_of.get(vol.get_voxel(at.x, at.y - n, at.z), "")) == g:       # (what was built through it later is left)
-		n += 1
+	for k0 in long:                                        # (what was built through it later is left)
+		if String(_of.get(vol.get_voxel(at.x, at.y - k0, at.z), "")) == g:
+			n = k0 + 1
 	if n < 1 or not _shades.has(g):
 		return
 	_take_piece(Vector2i(floori(at.x / float(CHUNK)) * CHUNK, floori(at.z / float(CHUNK)) * CHUNK))
 	for k in n:
-		_cells[at - Vector3i(0, k, 0)] = true
+		if String(_of.get(vol.get_voxel(at.x, at.y - k, at.z), "")) == g:
+			_cells[at - Vector3i(0, k, 0)] = true
 	_salt = absi(at.x * 131 + at.z * 57)
 	var p := Vector3(at) + Vector3(0.5, 1.15, 0.5)
-	var leaves := g == "hmoss" and not _cold and Vector2(at.x - _day.x, at.z - _day.z).length() < DAY
-	if g == "hmoss" and _cold:
-		_cone(p + Vector3.UP * 0.6, float(n) * lerpf(0.7, 1.15, _dice(9, 1)), lerpf(0.35, 0.9, _dice(9, 2)), Color(0.66, 0.80, 0.92), 5)      # theme-lint: ok (an icicle, no skin)
+	var leaves := g == "hmoss" and not _cold and _lit(at)
+	if g == "hmoss" and _cold and not holds:
+		_cone(p + Vector3.UP * 1.5, float(n) * lerpf(0.7, 1.15, _dice(9, 1)) + 1.5, lerpf(0.25, 0.6, _dice(9, 2)), Color(0.46, 0.62, 0.76), 5)      # theme-lint: ok (an icicle, no skin)
 		return
 	if g == "hmoss" and not leaves:                    # no light, no leaf: a bare root here and there
-		if _dice(9, 3) > 0.4:
+		if _dice(9, 3) > 0.4 and not holds:
 			return
 		g = "root" if _shades.has("root") else g
 	var root := not leaves
@@ -553,13 +569,13 @@ func _strand(at: Vector3i, long: int, g: String) -> void:
 
 
 ## A cone from the roof, flowing: dripstone, or an icicle.
-func _cone(top: Vector3, long: float, r0: float, c: Color, sides: int) -> void:
+func _cone(top: Vector3, long: float, r0: float, c: Color, sides: int, root := Color.BLACK) -> void:
 	var rings := maxi(3, ceili(long / 3.0))
 	var was: Array[Vector3] = []
 	var lean := Vector3(_dice(41, 1) - 0.5, 0.0, _dice(41, 2) - 0.5) * r0 * 0.6
 	for j in rings + 1:
 		var t := float(j) / float(rings)
-		var wide := r0 * (pow(1.0 - t, 0.8) + 0.5 * maxf(0.0, 0.25 - t) * 4.0) * lerpf(0.86, 1.14, _dice(j, 43))
+		var wide := r0 * (pow(1.0 - t, 1.15) * 0.8 + 1.1 * pow(maxf(0.0, 0.3 - t) / 0.3, 2.0)) * lerpf(0.86, 1.14, _dice(j, 43))
 		var now: Array[Vector3] = []
 		for s in sides:
 			var a := TAU * float(s) / float(sides) + _dice(s, 47) * 0.4
@@ -574,7 +590,8 @@ func _cone(top: Vector3, long: float, r0: float, c: Color, sides: int) -> void:
 					n = out
 				n = n.normalized() * (1.0 if n.dot(out) >= 0.0 else -1.0)
 				var k := lerpf(0.82, 1.1, _dice(s2 + j * 9, 49))
-				var q := Color(c.r * k, c.g * k, c.b * k, c.a)
+				var of := c if root == Color.BLACK else root.lerp(c, clampf(t * 3.0 - 0.6, 0.0, 1.0))      # it grows out of the roof's own rock
+				var q := Color(of.r * k, of.g * k, of.b * k, c.a)
 				_tri(was[s2], was[e], now[e], n, q, FineCraft.STONE)
 				_tri(was[s2], now[e], now[s2], n, q, FineCraft.STONE)
 		was = now
@@ -641,15 +658,18 @@ func _cave_things(cave: RefCounted, built: Dictionary) -> void:
 		_salt = absi(int(p3.x) * 97 + int(p3.z) * 61)
 		_at_piece(p3)
 		var most := float(h[1])
-		var c: Color = tint[int(h[2])] * 1.2
+		var c: Color = tint[int(h[2])] * 1.1
+		var rock_c: Color = tint[int(h[2])]
 		if bool(cave.get("cold")):
-			c = Color(0.62, 0.76, 0.88)                # theme-lint: ok (ice, no skin)
-		_cone(p3 + Vector3.UP * 1.5, minf(most, lerpf(9.0, 26.0, _dice(7, 1))), lerpf(1.8, 4.2, _dice(7, 2)), c, 8)
+			if _dice(7, 9) < 0.5:
+				continue
+			c = Color(0.42, 0.58, 0.72)                # theme-lint: ok (ice, no skin)
+		_cone(p3 + Vector3.UP * 2.5, minf(most, lerpf(9.0, 26.0, _dice(7, 1))) + 1.0, lerpf(1.6, 3.6, _dice(7, 2)), c, 9, rock_c)
 		for k3 in 2 + int(_dice(7, 3) * 3.0):
 			_salt += 1019
 			var by := p3 + Vector3(_dice(8, 1) - 0.5, 0.0, _dice(8, 2) - 0.5) * 11.0
 			if _solid_over(by):
-				_cone(by + Vector3.UP * 1.5, minf(most, lerpf(3.0, 9.0, _dice(8, 3))), lerpf(0.6, 1.5, _dice(8, 4)), c, 6)
+				_cone(by + Vector3.UP * 2.5, minf(most, lerpf(4.0, 10.0, _dice(8, 3))) + 1.0, lerpf(0.5, 1.3, _dice(8, 4)), c, 6, rock_c)
 
 
 func _solid_over(p: Vector3) -> bool:

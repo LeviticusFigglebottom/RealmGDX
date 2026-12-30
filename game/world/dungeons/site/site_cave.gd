@@ -54,6 +54,7 @@ static func draw(built: Dictionary, off: Vector3, kept: Array[AABB], hand: RefCo
 	c.cold = String(built.get("kind", "")) == "ice_cavern" or String(built.get("style", "")) == "drift"
 	c._read(built["pal"] as VoxelPalette)
 	c._under_marks(built)
+	c._crumbs(built["pal"] as VoxelPalette, kept)
 	return c._skin(off, kept)
 
 
@@ -103,6 +104,30 @@ func _under_marks(built: Dictionary) -> void:
 					var i := x + sz.x * (z + sz.z * y)
 					if _chalk.has(d[i]):
 						d[i] = _plain
+
+
+## Lone voxels of laid stone in the living rock, left from the mixing of its stuffs, are rock.
+func _crumbs(pal: VoxelPalette, kept: Array[AABB]) -> void:
+	var lay := sz.x * sz.z
+	var steps: Array[int] = [1, -1, sz.x, -sz.x, lay, -lay]
+	for g: String in ["dflag", "dmortar", "sice"]:
+		for id: Variant in pal.groups.get(g, []):
+			var i := d.find(int(id))
+			while i >= 0:
+				var same := 0
+				var rock := 0
+				for s: int in steps:
+					if i + s >= 0 and i + s < d.size():
+						same += 1 if _cls[d[i + s]] == 4 else 0
+						rock += 1 if _cls[d[i + s]] == 2 else 0
+				if same < 3 and rock > 0:
+					var p := Vector3(posmod(i, sz.x), floori(i / float(lay)), floori(posmod(i, lay) / float(sz.x))) + Vector3.ONE * 0.5
+					var free := true
+					for b: AABB in kept:
+						free = free and not b.has_point(p)
+					if free:
+						d[i] = _plain
+				i = d.find(int(id), i + 1)
 
 
 func _skin(off: Vector3, kept: Array[AABB]) -> Dictionary:
@@ -453,7 +478,8 @@ func _faces(off: Vector3, node: PackedByteArray, mark: PackedInt32Array, cubes: 
 		bufs[last] = idx
 	var out := {}
 	for home2: Vector2i in bufs:
-		out[home2] = {arrays = _piece(bufs[home2], place, tint, off), cubes = PackedInt32Array()}
+		var arr := _piece(bufs[home2], place, tint, off)
+		out[home2] = {arrays = arr, cubes = PackedInt32Array(), near = near_of(arr)}
 	_stand_for(out, cubes, sound, nx, nz)
 	return out
 
@@ -487,6 +513,7 @@ func _piece(idx: PackedInt32Array, place: PackedVector3Array, tint: PackedColorA
 	uv.fill(Vector2(FineCraft.GRAINED, KIND))
 	var uv2 := PackedVector2Array()
 	uv2.resize(v.size())
+	uv2.fill(Vector2(1.0 if cold else 0.0, 0.0))
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = v
@@ -496,6 +523,55 @@ func _piece(idx: PackedInt32Array, place: PackedVector3Array, tint: PackedColorA
 	arr[Mesh.ARRAY_TEX_UV2] = uv2
 	arr[Mesh.ARRAY_INDEX] = ix
 	return arr
+
+
+## Which facets lie in which cube of the drawn space: {cube: the first corner of each}, for face_at().
+static func near_of(a: Array) -> Dictionary:
+	var out := {}
+	var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	for t in range(0, ix.size() - 2, 3):
+		var c := Vector3i(((vs[ix[t]] + vs[ix[t + 1]] + vs[ix[t + 2]]) * (1.0 / (3.0 * CUBE * S))).floor())
+		if not out.has(c):
+			out[c] = []
+		(out[c] as Array).append(t)
+	return out
+
+
+## The place on the skin one sees at `p` on the body, whose face looks along `n`: [place, its normal], or [] where there is no skin
+## within half a metre. All in the drawn space.
+static func face_at(piece: Dictionary, p: Vector3, n: Vector3) -> Array:
+	var a: Array = piece.get("rock", [])
+	var near: Dictionary = piece.get("near", {})
+	if a.is_empty() or near.is_empty():
+		return []
+	var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	var from := p + n * 0.5
+	var best := 1.0
+	var got: Array = []
+	var beside := 0.45                                 # else the nearest facet: a step's own side has no skin before it
+	var other: Array = []
+	var home := Vector3i((p * (1.0 / (CUBE * S))).floor())
+	for y in range(-2, 3):
+		for z in range(-2, 3):
+			for x in range(-2, 3):
+				for t: int in near.get(home + Vector3i(x, y, z), []):
+					var t0 := vs[ix[t]]
+					var t1 := vs[ix[t + 1]]
+					var t2 := vs[ix[t + 2]]
+					var way := (t2 - t0).cross(t1 - t0)
+					var mid := (t0 + t1 + t2) * (1.0 / 3.0)
+					if mid.distance_to(p) < beside:
+						beside = mid.distance_to(p)
+						other = [mid, way.normalized()]
+					if way.dot(n) <= 0.0:
+						continue
+					var hit: Variant = Geometry3D.ray_intersects_triangle(from, -n, t0, t1, t2)
+					if hit is Vector3 and from.distance_to(hit as Vector3) < best:
+						best = from.distance_to(hit as Vector3)
+						got = [hit, way.normalized()]
+	return got if not got.is_empty() else other
 
 
 ## What each piece leaves out while it is meshed: whole cubes, by their first voxel's index, and single voxels.

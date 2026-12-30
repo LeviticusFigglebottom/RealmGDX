@@ -273,6 +273,7 @@ static func vines(b: RefCounted, rm: Dictionary, n: int) -> void:
 		var y := int(rm.top) - int(rm.vault) - 1
 		for u in 12:
 			var p := face(w, a + u, 1)
+			b.hung.append({at = Vector3i(p.x, y, p.y), long = 6 + int(VoxelVolume.value_noise((a + u) / 2.5, i, 31) * 30.0), g = "hmoss"})
 			for k in 6 + int(VoxelVolume.value_noise((a + u) / 2.5, i, 31) * 30.0):
 				if y - k > int(rm.fy) + 8 and b.air(p.x, y - k, p.y) and VoxelVolume.hash3(p.x, y - k, p.y) < 0.72:
 					b.put(p.x, y - k, p.y, &"hmoss")
@@ -438,6 +439,7 @@ static func sky_shaft(b: RefCounted, rm: Dictionary, r: int) -> void:
 				for y in range(top - 2, int(b.size.y)):
 					b.put_id(x + dx, y, z + dz, 0)
 				if d > r - 1.5 and VoxelVolume.hash3(x + dx, z + dz, 4) < 0.35:
+					b.hung.append({at = Vector3i(x + dx, top - 3, z + dz), long = 9, g = "hmoss"})
 					for k in int(b.R.i(3, 9)):
 						if top - 3 - k > fy + HANG:
 							b.put(x + dx, top - 3 - k, z + dz, &"hmoss")
@@ -465,6 +467,7 @@ static func glow_strands(b: RefCounted, rm: Dictionary, n: int) -> void:
 		var ln := mini(top - fy - HANG, 5 + int(b.R.i(0, 12)))
 		for k in range(1, ln):
 			b.put(x, top - k, z, &"hmoss")
+		b.hung.append({at = Vector3i(x, top - 1, z), long = ln - 1, g = "hmoss", holds = true})      # (a light hangs on it)
 		b.put(x, top - ln, z, &"fungus", 2)
 		if i % 4 == 0:
 			anchor(b, "fungus", Vector3(x + 0.5, top - ln, z + 0.5))

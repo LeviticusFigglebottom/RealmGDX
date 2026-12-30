@@ -140,7 +140,24 @@ void fragment() {
 		NORMAL = normalize(cross(dFdx(VERTEX), dFdy(VERTEX)));      // every facet flat: its corners are shared
 		NORMAL *= NORMAL.z * -VERTEX.z < dot(NORMAL.xy, VERTEX.xy) ? -1.0 : 1.0;      // toward the lens
 		vec4 st = crag_stone(wp * 2.0, normalize(face_way), px * 2.0, 1.0);
-		tone = mix(st.rgb, st.rgb * vec3(0.72, 1.0, 0.55), st.a * 0.5);
+		tone = mix(st.rgb, st.rgb * vec3(0.72, 1.0, 0.55), st.a * 0.3);
+		if (on_face.x > 0.5) {               // frozen: neither rust nor lichen, rime instead
+			tone = mix(vec3(dot(st.rgb, vec3(0.333))) * vec3(0.94, 1.0, 1.07), vec3(1.25, 1.3, 1.35), st.a * 0.5);
+		}
+		// its grain, as fine as the skin and cloth of whoever stands before it: pits and crumbs, felt by the light
+		float fine = 1.0 - smoothstep(0.006, 0.030, px);
+		if (fine > 0.0) {
+			float pit = vnoise3(wp * vec3(19.0, 27.0, 19.0)) * 0.55 + vnoise3(wp * 47.0 + 5.0) * 0.45;
+			pit = mix(0.5, smoothstep(0.22, 0.70, pit), fine);
+			tone *= 0.80 + 0.40 * pit;
+			vec3 ax = dFdx(VERTEX);
+			vec3 ay = dFdy(VERTEX);
+			vec3 r1 = cross(ay, NORMAL);
+			vec3 r2 = cross(NORMAL, ax);
+			float det = dot(ax, r1);
+			vec3 up_hill = sign(det) * (dFdx(pit) * r1 + dFdy(pit) * r2);
+			NORMAL = normalize(abs(det) * NORMAL - 0.007 * up_hill);
+		}
 	}
 	ALBEDO = COLOR.rgb * tone * (1.0 - glow);
 	EMISSION = COLOR.rgb * glow;
