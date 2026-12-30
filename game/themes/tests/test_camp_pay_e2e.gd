@@ -108,10 +108,18 @@ func _pages() -> void:
 		if k == KEY_ESCAPE and await d.press_named(d.v.pause_menu, "SettingsMenuButton"):
 			await d.frames(10)
 			d.look()
-		if k == KEY_F1:
-			await d.tap(k)
+		if k == KEY_F1:                      # the first keys, then all of them, then none
+			for _i in 3:
+				if d.v.hud.is_help_visible():
+					await d.tap(k)
+					await d.frames(4)
+					d.look()
 		await d.shut()
 	u.check(not d.v.hud.is_help_visible() and not d.v._is_any_modal_open(), "P6: and every one shuts")
+	var help: Array = preload("res://ui/hud/controls_help.gd").entries_for(&"valley", d.v)
+	var dead: Array = help.filter(func(r: Array) -> bool: return (r[0] as Array).any(func(a: Variant) -> bool: return String(a) != "look" and not String(a).begins_with("look") and not ThemeTown.answers_key(String(a))))
+	u.check(help.size() > 12 and dead.is_empty() and not help.any(func(r: Array) -> bool: return String(r[1]).containsn("map") or String(r[1]).containsn("spell")),
+		"P6: the key page names %d things, and every key of them answers here" % help.size(), [dead, help.map(func(r: Array) -> String: return String(r[1]))])
 
 
 func _go() -> void:

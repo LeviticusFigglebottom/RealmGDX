@@ -981,6 +981,7 @@
   },
   {
    "id": "spear_stone",
+   "type": "knapping_stone",
    "stands_at": "forge_yard",
    "use": "look",
    "uses": ["acts"],
@@ -1074,6 +1075,7 @@
   },
   {
    "id": "old_stones",
+   "type": "standing_stones_or_fairy_ring",
    "stands_at": "standing_stones",
    "use": "look",
    "uses": ["acts"],

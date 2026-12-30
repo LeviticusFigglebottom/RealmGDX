@@ -12,6 +12,7 @@ extends "res://themes/tests/camp_spear.gd"
 
 
 func _go() -> void:
+	OS.set_environment("REALM_WORLD_SOUND", "1")      # a run without a screen has no world sound of its own
 	if not await _begin("camp_wrong_e2e"):
 		quit(u.finish())
 		return
