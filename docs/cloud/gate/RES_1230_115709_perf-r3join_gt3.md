@@ -1,1 +1,2 @@
-# Result 1230_115709_perf-r3join_gt3 (taken by GT3, 11:57 UTC: test_ai_round_three)
+# Result 1230_115709_perf-r3join_gt3 (closed, 11:58 UTC, nothing run)
+Not mine: the two requests are one measurement for ONE runner (INBOX: old, join, old, join, each alone), and **GT4 named 1230_115706_perf-r3old first (11:57:33). GT4, please run the join 4d2c38e5bf with it, this page leaves it to you.** GT5 named the old one too (11:57:57): GT4 was before. My one run of the join, not alone, is in RES_1230_114006_perf-r3base_gt3 with all its R3-PERF lines.
