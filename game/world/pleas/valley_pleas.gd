@@ -182,7 +182,7 @@ static func _ctx_of(s: ValleySession, q: Dictionary, day: int) -> Dictionary:
 			if int(sit.get("id", 0)) == int(q.get("situation_id", 0)):
 				out["subkind"] = int(sit.get("subkind", 0))
 	else:
-		var d: Dictionary = s.quest_board.density.beat_engine.drawn_names(int(q.get("situation_id", 0)))
+		var d: Dictionary = s.quest_board.density.beat_engine.drawn_names(int(q.get("situation_id", 0)), String(q.get("giver_name", "")))
 		out["names"].merge({"s0": d["s0"], "s1": d["s1"]})
 		out["item"] = String(d["item"])
 		if String(q.get("situation_kind", "")) == "caravan_missing":

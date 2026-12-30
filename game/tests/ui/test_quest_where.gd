@@ -141,7 +141,11 @@ func _pleas() -> Array:
 		var kind := scene.trim_suffix("_wolves")
 		var qid := "t_plea_" + scene
 		var q := _quest(qid, kind, home)
-		var run := book.begin(0, q, {"seed": 9, "day": 1, "names": {"giver": "Ada", "s0": "Bela", "s1": "Cass"}, "place": "Belorgard"})
+		var ctx := {"seed": 9, "day": 1, "names": {"giver": "Ada", "s0": "Bela", "s1": "Cass"}, "place": "Belorgard"}
+		if scene.begins_with("wish_"):               # two of the town's own, as WishPleas.ctx brings them
+			ctx.merge({"names": {"a": "Wendel Marsh", "b": "Ser Aldric"}, "firsts": {"a": "Wendel", "b": "Aldric"}, "ids": {"a": v.session.deeds.person_by_key("wendel_marsh"), "b": v.session.deeds.person_by_key("ser_aldric")},
+				"keys": {"a": "wendel_marsh", "b": "ser_aldric"}, "variant": "ser_aldric", "third": "Marta"}, true)
+		var run := book.begin(0, q, ctx)
 		v.session.quest_log.accept_quest(0, q, int(v.session.chronicle.call(&"get_tick")))
 		if run.is_empty():
 			wrong.append([scene, "no run"])
