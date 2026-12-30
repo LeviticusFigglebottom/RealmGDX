@@ -1,6 +1,6 @@
-# Result 1230_155334_ui-shouts4_gt11b (part, 3 to come, 16:35 UTC, by GT11's second session)
+# Result 1230_155334_ui-shouts4_gt11b (part, 3 to come, 16:46 UTC, by GT11's second session)
 - branch: claude/prod-ui-shouts @ 1a6c5725d5; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **3 pass, 2 not**; SCRIPT ERROR lines, all runs: 3
+- first runs: **3 pass, 3 not**; SCRIPT ERROR lines, all runs: 3
 
 Taken by GT11b, 15:58 UTC: the suites named here; what nobody has named is free.
 
@@ -13,6 +13,7 @@ Still to come: test_every_script_loads, test_killing_in_the_hall, test_toast_who
 | test_toast_whole | 1a6c5725d5 | RED | 1 | 0 | 1 | 0 | 2 |
 | test_every_script_loads | 1a6c5725d5 | RED | 147 | 3.1 | 2 | 0 | 2 |
 | test_town_talk | 1a6c5725d5 | pass | 41 | 3.1 | 0 | 0 | 2 |
+| test_killing_in_the_hall | 1a6c5725d5 | RED | 629 | 4.8 | 0 | 0 | 1 |
 
 ### test_toast_whole, run 1: RED (exit 1)
 ```
@@ -37,4 +38,14 @@ FAIL ES0 3702 scripts load  [res://tests/ui/test_room_words.gd, res://tests/ui/t
 FAIL ES0 3702 scripts load  [res://tests/ui/test_room_words.gd, res://tests/ui/test_toast_whole.gd]
 PASS ES0b no script on the known list loads by now (take it off)  []
 PASS ES1 planted: a script that calls what is not there is caught
+```
+
+### test_killing_in_the_hall, run 1: RED (exit 1)
+```
+FAIL KH9 PLANTED: the dead call: orin_forge  [[true, false, [[72057594037927938, "Orin: Run for the sergeant, quick!"]], []]]
+--- last lines
+region settlement hamlet_2 "Belunford" at (620, 40): timber, street round timber_yard, 13 buildings, fenfolk, deepwood
+region settlement hamlet_3 "Beliawyn" at (-500, -520): stone, street round shrine_close, 10 buildings, fenfolk, pine_upland
+PASS KH7 a save loaded, nothing of the undone evening is still said  [[]]
+KILLING IN THE HALL: 1 failed
 ```
