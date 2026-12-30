@@ -301,6 +301,8 @@ func _journey_boot_opts(base: Dictionary) -> Dictionary:
 		opts["home_land_rev"] = int(session_config.get("home_land_rev", ValleySession.GROUND_REV))
 	if session_config.has(RegionSwitch.KEY):
 		opts[RegionSwitch.KEY] = int(session_config[RegionSwitch.KEY])
+	if session_config.has(RoomsSwitch.KEY):
+		opts[RoomsSwitch.KEY] = int(session_config[RoomsSwitch.KEY])
 	if session_config.get("country_rows") is Array and mode == "new_game":
 		opts["country_rows"] = session_config["country_rows"]
 	if session_config.has("home_land"):
@@ -355,6 +357,7 @@ func journey_state() -> Dictionary:
 		out["home_land"] = session.home_land if session.lands_told else "?"
 		out["home_land_rev"] = session.home_land_rev
 		out[RegionSwitch.KEY] = session.country_rev
+		out[RoomsSwitch.KEY] = session.rooms_rev
 		out["preset"] = session.preset_name
 		out["theme_id"] = session.theme_id
 		out["settlement_id"] = session.active_settlement_id
@@ -2144,8 +2147,8 @@ func _lock_on_candidates(p_slot: int = 0) -> Array:
 		var hero_pos := player_actor.global_position
 		if ai_director != null and is_instance_valid(ai_director) and ai_director.residents != null and is_instance_valid(ai_director.residents):
 			for ag: ValleyResidents.Agent in ai_director.residents.agents:
-				if ag == null or ag.phase not in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK]:
-					continue
+				if ag == null or ag.phase not in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK] or ag.age == "child" or ag.hidden_as_duelist:
+					continue                          # (no child is ever locked; whoever stands in a fighter's body has that body's row)
 				if hero_pos.distance_to(ag.pos) > LockOnTargeter.BREAK_RANGE_M:
 					continue
 				rows.append({
@@ -2166,7 +2169,7 @@ func _lock_on_candidates(p_slot: int = 0) -> Array:
 				if not tw.live:
 					continue
 				for ca: SettlementCrowd.Agent in tw.agents:
-					if ca == null or not ca.drawn or ca.rig == null or not is_instance_valid(ca.rig):
+					if ca == null or ca.age == "child" or not ca.drawn or ca.rig == null or not is_instance_valid(ca.rig):
 						continue
 					var cpos := ca.rig.global_position
 					if hero_pos.distance_to(cpos) > LockOnTargeter.BREAK_RANGE_M:
@@ -3718,6 +3721,8 @@ func interact_candidates() -> Array:
 	out.append_array(ValleyWorks.of(self).interact_candidates(pos))  # lane DG: the doors, beds and fires players built
 	out.append_array(ValleyNeeds.of(self).interact_candidates(pos))  # lane N needs: the well, the river, the hatch, the healer
 	out.append_array(ValleyHamlet.of(self).interact_candidates(pos))  # lane DG: the hearth of the player's place
+	out.append_array(town_fighters().dead.candidates(pos))           # who lies there: a hand up, or what is on the dead
+	out.append_array(FlagonHall.of(self).interact_candidates(pos))   # the pot, the cask and the guest book in the Flagon's hall
 	# A region settlement's inn bed or stall (region on only; worldgen: the start settlement's inn shows its prompt).
 	if SettlementServices.design_of(self) != null:
 		var sp := SettlementServices.of(self).point_near(pos, fwd)
@@ -3885,6 +3890,10 @@ func pick_words(t: Dictionary) -> String:
 			return ValleyNeeds.of(self).healer_said(ValleyNeeds.of(self).prompt_of(String(t.get("ref", "")))) + (RealmLawLife.well_suffix(self) if String(t.get("ref", "")) == "well" else "")
 		ValleyHamlet.KIND:  # lane DG
 			return ValleyHamlet.of(self).prompt()
+		TownDead.KIND:
+			return town_fighters().dead.prompt_for(t)
+		FlagonHall.KIND:
+			return FlagonHall.of(self).prompt_for(t)
 		"theme_site":
 			var tsp := get_node_or_null(ThemeSites.NODE_NAME) as ThemeSites
 			return tsp.prompt_for(t) if tsp != null else ""
@@ -3979,6 +3988,10 @@ func use_interact_target(t: Dictionary) -> bool:
 			return ValleyNeeds.of(self).interact(t)
 		ValleyHamlet.KIND:  # lane DG
 			return ValleyHamlet.of(self).interact(t)
+		TownDead.KIND:
+			return town_fighters().dead.use(t)
+		FlagonHall.KIND:
+			return FlagonHall.of(self).interact(t)
 		"theme_site":
 			var tsu := get_node_or_null(ThemeSites.NODE_NAME) as ThemeSites
 			return tsu != null and tsu.interact(String(t.ref))
@@ -4083,7 +4096,10 @@ func legacy_use(pos: Vector3) -> Dictionary:
 			continue
 		var wp: Vector3 = ValleyHUD._anchor_point(world, ad, k)
 		if k == "tavern_door":
-			wp = FlagonDoor.rest_point_for(self, wp)  # WS2: the rest is offered at the Flagon's door
+			wp = FlagonDoor.rest_point_for(self, wp)  # WS2: the rest is offered at the Flagon's door (in the town's own hall: at the bar)
+			var fd := FlagonDoor.of(self)
+			if fd.own_hall() and fd.first_visit():
+				continue                          # the first word there is Marta's
 		var d := Vector2(pos.x - wp.x, pos.z - wp.z).length()
 		if k == "smithy_yard":    # the smithy is a building: its work is offered along its front, not at one point
 			d = maxf(0.0, d - (ValleyHUD.SMITHY_REACH_M - ValleyHUD.PROXIMITY_PROMPT_RADIUS_M))
@@ -5108,6 +5124,16 @@ func fight_hitstop(_slot: int, seconds: float) -> void:
 	_hitstop_t = seconds
 
 
+var _town_fighters: TownFighters = null
+
+
+## Belorgard's people when somebody raises a hand to them.
+func town_fighters() -> TownFighters:
+	if _town_fighters == null:
+		_town_fighters = TownFighters.new(self)
+	return _town_fighters
+
+
 ## Which encounter target a swing reaches (DungeonFight.pick_target). {} = the swing hits air.
 func _pick_melee_target(reach: float, arc_cos: float) -> Dictionary:
 	return dungeon_fight().pick_target(local_slot, reach, arc_cos)
@@ -5967,6 +5993,7 @@ func _tick_live_combat(dt: float) -> void:
 			# stamina come off, and where he staggers or goes down. Nothing is applied a second time here.
 			last_enemy_attack_event = {}
 			var we := WeWeatherLife.on(self)
+			town_fighters().tick(dt)
 			combat_encounters.set_player_targets([{
 				"eyes": (we.eyes() if we != null else 1.0) * ValleyStealth.share(self), "scent": we.scent() if we != null else 1.0,
 				"slot": local_slot, "actor": player_actor, "sprinting": player_actor.sprint,

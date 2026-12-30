@@ -94,7 +94,12 @@ static func pick(facts: Dictionary, r: Dictionary, now: Dictionary, day: int, sa
 	var nth := int(said.get("n:" + String(r["id"]), 0))
 	var salt := day * 64 + nth
 	var asked := float(int(said.get("asked", 0)))
-	var matter := not (facts["crises"] as Array).is_empty() and float(int(said.get("matter", 0))) <= asked * float(d.get("matter_share", 0.3))
+	# Cloud U: a town with a host before its walls speaks of that first, and more than of any other matter.
+	var foremost := ""
+	for f: Variant in (d.get("matter_first", []) as Array):
+		if foremost == "" and (facts["crises"] as Array).has(String(f)):
+			foremost = String(f)
+	var matter := not (facts["crises"] as Array).is_empty() and float(int(said.get("matter", 0))) <= asked * float(d.get("matter_share_first" if foremost != "" else "matter_share", 0.3))
 	var see := float(int(said.get("see", 0))) <= asked * float(d.get("see_share", 0.4))
 	var own := _own(facts, r)
 	var rows: Array = []
@@ -112,6 +117,7 @@ static func pick(facts: Dictionary, r: Dictionary, now: Dictionary, day: int, sa
 			var k := RealmRng.draw_f01(seed, who, S_VOICE, salt, 10 + i)
 			k += 0.0 if row.has("matter") == matter else 4.0 if matter else 2.0
 			k += 0.0 if _sees(row) == see or (matter and row.has("matter")) else 1.0
+			k += 1.5 if foremost != "" and matter and String(row.get("matter", "")) != foremost else 0.0
 			k -= 0.9 if row.has("past") else 0.0
 			k -= 0.6 if row.has("job") or row.has("when") else 0.0
 			k += 0.9 if heard.has(int(i)) and i < n_all else 0.0

@@ -1054,6 +1054,10 @@ static func _lying_arm(left: bool, how: Array) -> Array:
 	return [Vector3(rad_to_deg(up.x), rad_to_deg(up.y), rad_to_deg(up.z)), Vector3(-float(how[2]), 0, 0)]
 
 
+const LEGS_SLOPE := 6.5
+static var legs_reach := true      # a planted fault (test_tpose_detector FEET): his heels stay a hand over the ground
+
+
 func _lying(on_back: bool) -> Dictionary:
 	var out := {torso = Vector3(-2, 0, 4), head = Vector3(-4 if on_back else -6, (34 if on_back else 42) * (1 if lies_as & 8 else -1), 0)}
 	var ways := LIES_ON_BACK if on_back else LIES_ON_FACE
@@ -1069,10 +1073,13 @@ func _lying(on_back: bool) -> Dictionary:
 		out[StringName("lower_arm" + sd)] = arm[1]
 		out[StringName("hand" + sd)] = Vector3(0, (70.0 if (lies_as >> (4 + i)) & 1 else -25.0) * k, 0)          # a palm up, or down
 		var knee: Array = way[2 + i]
+		# (the hip joint lies a hand over the ground: the leg slopes down from it, or the heels hang in the air)
+		var down := Basis(Vector3.RIGHT, deg_to_rad((LEGS_SLOPE if on_back else -LEGS_SLOPE) if legs_reach else 0.0))
 		if float(knee[0]) > 0.0:
-			var th := (Basis(Vector3.BACK, deg_to_rad(float(knee[0]) * k)) * Basis(Vector3.UP, deg_to_rad(80.0 * k))).get_euler()
-			out[StringName("upper_leg" + sd)] = Vector3(rad_to_deg(th.x), rad_to_deg(th.y), rad_to_deg(th.z))
-			out[StringName("lower_leg" + sd)] = Vector3(float(knee[1]), 0, 0)
+			down = down * Basis(Vector3.BACK, deg_to_rad(float(knee[0]) * k)) * Basis(Vector3.UP, deg_to_rad(80.0 * k))
+		var th := down.get_euler()
+		out[StringName("upper_leg" + sd)] = Vector3(rad_to_deg(th.x), rad_to_deg(th.y), rad_to_deg(th.z))
+		out[StringName("lower_leg" + sd)] = Vector3(float(knee[1]), 0, 0)
 	return out
 
 

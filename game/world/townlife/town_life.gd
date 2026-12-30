@@ -330,6 +330,10 @@ func crises_at(lv: Node, sid: String) -> Array:
 		for c: Variant in _region_crises(lv, sid):
 			if not (String(c) in out):
 				out.append(String(c))
+		# Cloud U: a siege laid by the console (`siege`, for a film) is no word of the Chronicle's; the people of the town he is in feel it all the same.
+		var walked := ValleySiege.state_of(s)
+		if walked != null and not walked.siege.is_empty() and sid == "s%d" % int(walked.siege.sid) and not ("siege" in out):
+			out.append("siege")
 	return out
 
 

@@ -366,6 +366,9 @@ func tick(_dt: float) -> void:
 	var l := line()
 	if l == null:
 		return
+	if l.read_anew.erase(slot) and l.marta_knows(slot) == LineT.MARTA_KNOWS:
+		_event("at_flagon")          # saved in her room after she had welcomed him: the save stood still at that step. Asked at every
+		_event("welcomed")           # reading and not in _boot: a quick load reads it into the session that runs
 	_apply_journey_road(l)
 	_poll_facts()
 	var vm := visible_minute(host)
@@ -894,13 +897,18 @@ func _on_combat_hit(h: Dictionary) -> void:
 
 
 func _on_parry(p: Dictionary) -> void:
-	if _yard_open() and String(p.get("attacker_id", "")) == DUELIST_ID and _for_me(p):
+	if _yard_open() and _teaches(String(p.get("attacker_id", ""))) and _for_me(p):
 		_lesson("parry")
 
 
 func _on_enemy_attack(ev: Dictionary) -> void:
-	if _yard_open() and String(ev.get("attacker_id", "")) == DUELIST_ID and String(ev.get("result", "")) == "blocked" and _for_me(ev):
+	if _yard_open() and _teaches(String(ev.get("attacker_id", ""))) and String(ev.get("result", "")) == "blocked" and _for_me(ev):
 		_lesson("guard")
+
+
+## Guard and parry are Ser Aldric's to teach; with him dead they are learnt from whoever strikes at him.
+func _teaches(attacker: String) -> bool:
+	return attacker == DUELIST_ID or line().giver_gone("yard")
 
 
 ## Ser Aldric's lessons count from the first day on, whatever the card is at.
@@ -923,7 +931,7 @@ func _lesson(lesson: String) -> void:
 	var had := l.count(slot, "yard", lesson)
 	_event(lesson)
 	if had + 1 >= need:
-		_toast(LineT.lesson_text(lesson, "done", fl))
+		_toast(LineT.lesson_text(lesson, "done", "gone" if l.giver_gone("yard") else fl))
 
 
 # ------------------------------------------------------------------ talk (WS3's ValleyTalk, when it is there)
@@ -934,7 +942,7 @@ func talk_lines(speaker_key: String, npc: int = 0) -> Array:
 	if not ThemeTown.runs("road"):
 		return []
 	var l := line()
-	if l == null or not l.is_active(slot):
+	if l == null or not l.is_active(slot) or l.is_gone(speaker_key):      # an heir has not the dead one's words
 		return []
 	var out: Array = []
 	for t: Variant in LineT.talk_lines(speaker_key, l.current_step_id(slot), l.words_key(slot, l.current_step_id(slot))):
@@ -1043,6 +1051,8 @@ func step_now() -> String:
 		return ""
 	var sid := l.current_step_id(slot)
 	match sid:
+		"welcome":
+			return "within" if _in_the_flagon() and FlagonDoor.of(host).own_hall() else ""      # he need not be told to go in
 		"rest":
 			return "early" if l.count(slot, sid, "rested") < 1 and not may_sleep(host) else ""
 		"errand":
@@ -1051,7 +1061,11 @@ func step_now() -> String:
 			var held := "away" if ValleyDeedsPresenter.stalls_kept_at(visible_minute(host)) else "shut"
 			return held + ("_read" if l.count(slot, sid, "board_read") > 0 else "")
 		"yard":
+			if l.giver_gone(sid):
+				return "gone"
 			return "straw" if l.next_lesson(slot) in LineT.ON_STRAW else ""
+		"stable":
+			return "gone" if mounts() != null and mounts().master_dead() else ""
 	return ""
 
 

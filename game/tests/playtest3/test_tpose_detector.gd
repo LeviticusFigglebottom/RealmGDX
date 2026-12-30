@@ -154,6 +154,16 @@ const LIES_IN := Vector2(-0.12, 0.42)       # m over his ground: a joint of one 
 const LYING := [&"head", &"torso", &"hand_l", &"hand_r", &"lower_leg_l", &"lower_leg_r", &"foot_l", &"foot_r"]
 
 
+## How high over his own ground the highest ankle is of those who lie on their backs (the joint is a heel's height, 0.06 m, up).
+func _ankles(folk: Array) -> float:
+	var most := 0.0
+	for n: RigActor in folk:
+		if (n.rig.bones[&"hips"] as Node3D).global_basis.z.y > 0.7:
+			for f: StringName in [&"foot_l", &"foot_r"]:
+				most = maxf(most, (n.rig.bones[f] as Node3D).global_position.y - n.global_position.y)
+	return most
+
+
 ## Who does not lie as the dead lie: {who: the joints that are in the ground or in the air}.
 func _not_lying(folk: Array[RigActor]) -> Dictionary:
 	var out := {}
@@ -287,6 +297,14 @@ func _run() -> void:
 	for n in folk:
 		ways["%d %s" % [n.anim.lies_as % RigAnimator.LIES_ON_BACK.size(), n.anim.lies_left]] = true
 	_ok("THROWN", "WAYS: they do not all lie alike", ways.size() >= 3, "%d ways" % ways.size())
+	_ok("THROWN", "FEET: on his back his heels are on the ground", _ankles(folk) < 0.125, "the highest ankle %.2f m over it" % _ankles(folk))
+	await _back()
+	RigAnimator.legs_reach = false
+	for n in folk:
+		_blow(n, hero, 500.0, true)
+	await _watch(folk, 2.6)
+	RigAnimator.legs_reach = true
+	_ok("PLANT", "FEET: legs straight out from the hips: the heels hang in the air", _ankles(folk) > 0.17, "the highest ankle %.2f m over it" % _ankles(folk))
 	await _back()
 	RigAnimator.lies_alike = true
 	for n in folk:

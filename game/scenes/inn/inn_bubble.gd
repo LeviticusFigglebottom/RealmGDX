@@ -89,6 +89,8 @@ var door_at := Vector3.ZERO             # where arrivals come in
 var strongbox_at := Vector3.ZERO
 var props: Dictionary = {}              # name -> {pos, kind, owner, taken}
 var doors: Array = []                   # DungeonDoor nodes (use op)
+const FETCH_S := 12.0                  # to the watch house and back at a run
+var _fetching := {}                    # a killing the watch is being fetched for: {killer, s}
 var arrest_opened := {}                 # "guard:player:event" -> true
 var down_t := {}                        # slot -> seconds downed
 var _clock_acc := 0.0
@@ -261,11 +263,15 @@ func spawn_npc(id: int, mat: Material, glow: Material) -> void:
 		npc.setup(desc, RigWorld.style(&"brute" if is_guard else &"default"), mat, glow, &"blade" if is_guard else &"")
 		npc.begin(int(id & 0x7fffffff))
 		npc.configure(id, _key_of(id), store.persons[id].traits, is_guard)
+		npc.young = TownDead.young(String(ex.get("age_band", "adult")))
 		npc.safe_pos = door_at
 		npcs[id] = npc
 		actors_by_id[id] = npc
 		host.add_actor(npc)
 		npc.hit_taken.connect(func(info: Dictionary) -> void: _on_npc_hit(npc, info))
+		npc.downed.connect(func(info: Dictionary) -> void:
+			if not npc.may_die() and store.is_player(int(info.get("attacker_id", 0))):      # why no further blow will end them
+				caption.emit(TownDead.why_not(store.display_name(id), npc.needed), "crime"))
 		npc.go_away()
 
 
@@ -370,6 +376,7 @@ func _physics_process(delta: float) -> void:
 		_matter_acc -= MATTER_DT
 		matter_tick()
 	var tp := Time.get_ticks_usec()
+	_fetch_watch(delta)
 	_people_tick(delta)
 	perf.people = float(perf.get("people", 0.0)) * 0.9 + (Time.get_ticks_usec() - tp) / 10000.0
 
@@ -1169,18 +1176,20 @@ func _on_npc_hit(npc: RigActor, info: Dictionary) -> void:
 
 
 ## B1: A killing inside the Sunken Flagon breaks the room open immediately — every witness reacts (watch & bold
-## patrons engage, timid patrons stand and flee shouting alarm), and Watchman Rusk rushes through the door if away.
+## patrons engage, timid patrons stand and flee shouting alarm). If the watch is away, one who saw it has him fetched.
 func _on_inn_murder(agent: int, victim: int, _pos: Vector3, wit: Array) -> void:
 	var killer: RigActor = actors_by_id.get(agent)
 	if killer == null or not is_instance_valid(killer):
 		return
 	var guard_engaged := false
+	var saw := false
 	for id: int in npcs:
 		var n = npcs[id]
 		if id == victim or not n.is_present() or n.is_down():
 			continue
 		if not (id in wit) and (n as Node3D).global_position.distance_to(killer.global_position) > 16.0:
 			continue
+		saw = true
 		if n.guard or n.retaliate or store.opinion(id, victim) >= 20:
 			n.engage(killer, 60.0)
 			if n.guard:
@@ -1195,17 +1204,30 @@ func _on_inn_murder(agent: int, victim: int, _pos: Vector3, wit: Array) -> void:
 			n.mode = &"flee"
 			n.fight_t = 25.0
 			barks.say(id, "bark.crime.kill", 94, 0, "crime")
-	# Summon Watchman Rusk through the Flagon door if no watchman was already inside when blood was spilled.
-	if not guard_engaged:
-		var rusk_id := int(store.person_by_key(&"rusk"))
-		var rusk = npcs.get(rusk_id)
-		if rusk != null and not rusk.is_down() and not rusk.dead:
-			if not rusk.is_present():
-				rusk.arrive(door_at, killer.global_position, 0.0, &"watch", true)
-				_bind_actor(rusk)
-			rusk.engage(killer, 60.0)
-			barks.say(rusk_id, "bark.crime.kill", 100, 0, "crime")
-			caption.emit(ScreenWords.w("inn.bubble.watch_bursts", {"who": store.first_name(rusk_id)}), "crime")
+	if saw and not guard_engaged and _fetching.is_empty():
+		_fetching = {"killer": agent, "s": FETCH_S}
+
+
+## Somebody has run for Watchman Rusk: he comes through the door when they can have been there and back (C5: he stood in it in the
+## instant of the killing).
+func _fetch_watch(dt: float) -> void:
+	if _fetching.is_empty():
+		return
+	_fetching["s"] = float(_fetching["s"]) - dt
+	if float(_fetching["s"]) > 0.0:
+		return
+	var killer: RigActor = actors_by_id.get(int(_fetching["killer"]))
+	_fetching = {}
+	var rusk_id := int(store.person_by_key(&"rusk"))
+	var rusk = npcs.get(rusk_id)
+	if killer == null or not is_instance_valid(killer) or killer.is_down() or rusk == null or rusk.is_down() or rusk.dead:
+		return
+	if not rusk.is_present():
+		rusk.arrive(door_at, killer.global_position, 0.0, &"watch", true)
+		_bind_actor(rusk)
+	rusk.engage(killer, 60.0)
+	barks.say(rusk_id, "bark.crime.kill", 100, 0, "crime")
+	caption.emit(ScreenWords.w("inn.bubble.watch_bursts", {"who": store.first_name(rusk_id)}), "crime")
 
 
 ## A harmful spell that lands on a regular is an attack on them, as a blow is: they turn on the caster (Bold /

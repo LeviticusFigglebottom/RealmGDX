@@ -89,8 +89,8 @@ func _test_d1_d2_opening_and_director() -> void:
 	legacy_st["tie_line_delivered"] = false
 	var hp_legacy: Dictionary = dir1._build_horizon_prompt(legacy_st)
 	var legacy_title := String(hp_legacy.get("title", ""))
-	_ok("D1", "empty partner_name fallback never produces leading space ' Knows Your Face'",
-		not legacy_title.begins_with(" ") and legacy_title == "Someone Here Knows Your Face",
+	_ok("D1", "a partner who is not there is not asked for, by a blank or by \"Someone Here\"",
+		legacy_title != "" and not legacy_title.contains("Knows Your Face"),
 		"title='%s'" % legacy_title)
 
 	# D2: Non-matching fallback partner (only a guard named Delia in town, no priest/innkeeper/farmer/drover).
@@ -128,8 +128,8 @@ func _test_d1_d2_opening_and_director() -> void:
 	var p3: int = s3.player_join(0, "PilgrimTest", {"location": s3.venue})
 	var op3: Dictionary = OpeningT.apply(s3, p3, "preset", "pilgrim")
 	var odile_id := int(s3.person_by_key(&"odile"))
-	_ok("D2", "matching Flagon cast preserves Pilgrim -> Odile canonical hook",
-		int(op3.tie.partner) == odile_id and String(op3.hook).contains("sister at the inn"),
+	_ok("D2", "matching Flagon cast gives the Pilgrim Odile, by name",
+		int(op3.tie.partner) == odile_id and String(op3.hook).contains(s3.first_name(odile_id)),
 		"partner=%d hook='%s'" % [int(op3.tie.partner), String(op3.hook)])
 
 
