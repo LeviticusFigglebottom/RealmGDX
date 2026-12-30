@@ -1,6 +1,6 @@
-# Result 1230_002352_motion-spear_gt11b (part, 3 to come, 02:19 UTC, by GT11's second session)
+# Result 1230_002352_motion-spear_gt11b (part, 3 to come, 02:24 UTC, by GT11's second session)
 - branch: claude/prod-motion-r29 @ dfa70f57f7; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **12 pass, 4 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **12 pass, 5 not**; SCRIPT ERROR lines, all runs: 0
 
 taken whole, together with the suites of 1229_231236_motion-turn (ad667c3d) and 1229_232547_motion-bow (0b5e16df): both commits are in this one, so every suite runs once, here. test_spear_stands runs also on 30f0248b, the branch's next commit, which says it lifts the butt.
 
@@ -25,6 +25,7 @@ Still to come: test_bow_draw_pose, test_spear_stands, test_walk_smooth
 | test_tpose_detector | dfa70f57f7 | pass | 98 | 4.6 | 0 | 0 | 1 |
 | test_stairs_walked | dfa70f57f7 | pass | 291 | 6.5 | 0 | 0 | 1 |
 | test_spear_stands~on30f0248b | 30f0248b02 | RED | 36 | 3.2 | 0 | 0 | 1 |
+| test_walk_smooth | dfa70f57f7 | killed (memory?) | 472 | 7.7 | 0 | 0 | 1 |
 
 ### test_at_ease, run 1: RED (exit 1)
 ```
@@ -111,6 +112,17 @@ ok   SP3 the hero at his ease, halberd (polearm): 2 degrees off upright at most,
 FAIL SP3 the hero at his ease, lucerne_warhammer (heavy_2h): 61 degrees off upright at most, a neighbour 0.59 m from an end
 FAIL SP3 the hero at his ease, great_dane_axe (heavy_2h): 60 degrees off upright at most, a neighbour 0.57 m from an end
 SPEAR STANDS: 2 FAILED
+```
+
+### test_walk_smooth, run 1: killed (memory?) (exit -9)
+```
+[FAIL] crowds@30 settlement at a gallop 0-6 m feet -- the standing foot moves at 0.36 of the body's speed, 0 frames a foot jumps
+[FAIL] hamlet@30 rows -- no measurement came back: Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+--- last lines
+ -- hamlet at 30 fps (30 s)
+  [FAIL] hamlet@30 rows -- no measurement came back: Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
+Killed
 ```
 
 test_at_ease: the two rows of the small body in the saddle (ride arms_hip, ride stow_hip with the tower and kite shield) are the ones GT3's handoff of 29 December names as the test's own, already known; nothing new is red there.
