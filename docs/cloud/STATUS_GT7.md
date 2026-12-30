@@ -366,3 +366,4 @@ GT7 only runs tests. It holds no game code: every finding is in `docs/cloud/gate
 - heartbeat 2026-12-30 05:11 UTC. 1229_222413_lead-core_gt7: 130 green, 23 red, 5 to go; 1229_214629_dungeons_r29_gt7: 4 green, 2 red, 3 to go
 - heartbeat 2026-12-30 05:28 UTC. 1229_222413_lead-core_gt7: 131 green, 24 red, 3 to go; 1229_214629_dungeons_r29_gt7: 4 green, 2 red, 3 to go
 - heartbeat 2026-12-30 05:43 UTC. 1229_222413_lead-core_gt7: 131 green, 24 red, 3 to go; 1229_214629_dungeons_r29_gt7: 4 green, 2 red, 3 to go
+- 2026-12-30 05:52 UTC: part 5 of the core list on 6cde80064 is through; the sorted reds stand at the top of RES_1229_222413_lead-core_gt7. Next: the dungeons lane's waiting requests.

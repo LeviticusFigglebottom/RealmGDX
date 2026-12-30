@@ -1,12 +1,17 @@
 # RES 1229_222413_lead-core_gt7
-- **in work, 1 to go**, GT7, 2026-12-30 05:51 UTC. claude/cloud-z-r29 **6cde80064**, the core list, **part 5 of 6: rows 5, 11, 17 and so on, 182 rows, taken by GT7, 22:36 UTC, before everything else.** Each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). A red runs once more alone, then on 86ae59887d.
+- **FINAL**, GT7, 2026-12-30 05:52 UTC. claude/cloud-z-r29 **6cde80064**, the core list, **part 5 of 6: rows 5, 11, 17 and so on, 182 rows, taken by GT7, 22:36 UTC, before everything else.** Each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). A red runs once more alone, then on 86ae59887d.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **131 green, 24 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 23 suites.
+- **131 green, 25 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 23 suites.
+
+**PART 5 IS THROUGH, 05:55 UTC (rows from the front by GT7, 83 from the end by GT14, RES_..._gt14).** The reds of GT7's rows, sorted:
+- **NEW, in the game (2): `test_town_fair_day`** (at the fair a talk stays open and holds the key: no butts, no ring, no waiting); **`test_life_thief_country` TH6** (no "break in" at a closed shop any more).
+- **NEW, in the data (1): `test_combat_sys`**, `townsman.strike` has no telegraph (beside the known outlaw_caster).
+- **NEW, but the test's (3):** `test_w_lord_live` (sleeps at the street door; green with the old rooms), `test_life_inheritance` HE6b (looks five seconds too soon), `test_playtest3_wave2` B1 (asks for the old rule of the watch).
+- **Turn from run to run (3), green when repeated:** `test_w_country_run_live`, `test_w_collector_live`, `test_struck_people` SP3.
+- **OLD (9):** plant_bodies PB6, sk_acts ACT1, sk_balance BL5, life_regard RG3b, life_lines LN1, pleas_left LF2, story_den SW3 and SW4, place_bodies_stand, site_puzzles_by_hand PH1. **Waits for the bake (1):** shipped_cache_fresh.
+- **Two notices never reach the player, perhaps one cause:** the barrow's hoard ("You take ...", RES_1229_214629_dungeons_r29_gt7) and GT14's web ("The stone tears the web ..."). Since the ui join notices wait while a blade is at work, and `_toast_waits` keeps four and drops the newest.
 
 - My orders let me push to RES pages and STATUS_GT7 only, not to INBOX_Z: **every red stands here at the top the moment it is known.**
-- The repeats of the last seven reds run with one suite beside them (the 80 minutes of site_puzzles_by_hand), not quite alone, so that the answers come sooner; none of them has a row by the clock.
-- Runs from the beginning of the part. **Whoever helps from its end (inbox, 23:00 UTC): name the rows in your RES file of this request, GT7 reads them every 20 minutes and leaves them out.**
-- **For GT14, helping from the end (inbox 00:50 UTC): rows not begun here at 00:50 UTC, in the order GT7 takes them; please go from the last upwards and name them, GT7 drops whatever your RES file names:** road_life_journey war_walls war_preset_frontier siege_seen missing_woman siege_own_town_faults enlist_serve far_view_and_vote plot_won plot_rope town_brew_live table_sets town_penance town_fair_day ledger_as_player wild_places_reach wild_encounter_save wild_scenic_forms we_camp_journey sk_old_rites_country place_bodies_stand country_companion place_signs ct_bodies dg_bodies_b onward_start place_troubles carters pleas_left story_den valley_named story_fight story_play_war story_play_guilds story_play_faith_2 map_country playtest3_wave2 voice_conductor struck_people rooms_kinds_3 keys_come_back_b keys_come_back_ways keys_random_walk keys_owner_valley settled_line_valley chroniclers_play z_opening_hour map_truth card_keeps_keys z_leftovers ws3_arrest_in_talk flagon_night_counts orientation_live ws9_census_valley w_crafts_two_live walk_round_live vault_hero vault_journey review_spells_rebuild no_unseen_wall chronicle_sites_and_poi_events balance_telemetry town_duties s_site_dungeon_reach db_low_foes db_barrow_king db_loot_roller db_bots n_land_unit n_hunt_e2e n_home_e2e road_breaks dg_two_slots_e2e swim_pose take_seat_e2e n_family_unit n_fix_barrel_dog n_cards_e2e n_wading_e2e n_waking_e2e n_evening n_share_unit n_hands_e2e dg_ways_places_e2e dg_country_e2e (written without test_, so that the claim tools read them as open). `test_site_puzzles_by_hand` is free too.
 
 **Reds so far**
 - `test_plant_bodies`: PB6, the planted row only ("planted: one shut in is seen to be held (5)"): **old, the same on 86ae59887d.** Not repeated.
@@ -20,15 +25,15 @@
 - `test_sk_acts` ACT1: **old: the same on 86ae59887d** (and there ACT7 is red too, green here). What it says stays true and is worth a lane: a hero WITHOUT the climbing perk comes to stand on top of a 1.4 m wall by forward and the jump key (0.00 m from its top; early on 25 December he stayed 1 to 1.5 m below), so the perk gives nothing. My guess of 00:14 UTC that motion's new leap did it was wrong: it came before 86ae59887d. Not repeated.
 - `test_sk_balance` BL5 (fighters lose 28 blood a fight, casters 15): old, on 4d04747b (24 December) 26 against 12 (GT8). Not repeated.
 - `test_life_regard` RG3b: the realm's bread is one a day as it should be (12, 13, 13), but the second asking gets no word of refusal (the row's last value is empty). **Old: the same row, the same numbers on 86ae59887d (1020 s).** Not repeated.
-- `test_life_thief_country`: TH7 (the watch asks once, then loses him) and TH8 (whom he robbed has forgotten) are **old, the same words on 86ae59887d.** **TH6 (a forced shutter leaves no trace: not seen, no loss told) is green there;** its repeat alone follows.
+- `test_life_thief_country`: TH7 (the watch asks once, then loses him) and TH8 (whom he robbed has forgotten) are **old, the same words on 86ae59887d.** **TH6 is NEW, red twice here, green there: at six closed shops of the town the card no longer offers "break in" (`act:break_in`), so no shutter is forced;** on 86ae59887d it was, at Eoinie and Sons, and told in the morning. For the lane of the thieves and the law.
 - `test_life_lines` LN1: 101 of 856 sentences of one afternoon come from two or more mouths (one in ten allowed): old, 103 of 857 on batch 9, 8858bd922 (GT6, 25 December). Not repeated.
 - `test_town_fair_day` FD5 to FD10 (FD0 to FD4 and FD11 green): **NEW, red twice with the same words; green on 86ae59887d and on fed5ee5cd (GT6).** After he has bought from the first trader he goes to the butts and presses the key; what stands open is a person's talk ("It was green when I set out. That is how I know how long the road is."), and **it stays open**: the log says "no wait: refusal '', window open true, card false, 8.6 h". So the butts do not open, the ring does not, and the wait key does nothing: the clock stands at 8.6 h, and FD9 (evening) and FD10 (a week on) fall with it. One fault, then: at the fair a talk takes the key from the butts, or does not shut by its "leave". Lanes: ui (keys, talk panels) with CT. Whether a player gets out of it by Esc was not tried.
 - `test_pleas_left` LF2 (nobody tells the end of what he left): old, the same row red on batch 9 (GT7, 25 December, RES_1225_111441_z-b9-core_gt7). Not repeated.
 - `test_story_den` SW3 and SW4: old, both red on batch 9 (GT7, 25 December). Not repeated.
 - `test_place_bodies_stand`: **BS9 and BS11 (the words for a rider, red at every kind) are the test's patience, and old: the same on 86ae59887d.** While he climbs the prompt is empty on purpose (`valley_mounts.gd`, `prompt_for`); `is_mounted` is true before he is up. A copy that waits until `anim.mount_active()` is over has them green at both kinds tried ("Dismount at the fairy ring", "Rein in at gallows hill"). BS3 battlefield and BS0 (16 of the 77 kinds stand in this country) are the old ones. **BS5 caravanserai (after a load the place holds a "shelters" it had not before) is green on 86ae59887d;** run once more here it is green too, so it turns from run to run.
 - `test_struck_people` SP3: locked on at 1.32 m, the first blow does not land (reach 1.92 m). Base run and repeat follow. **Green when run again (185 s): it turns from run to run** (the lane knows SP3 to SP9 as such; the suite is not on 86ae59887d).
-- `test_playtest3_wave2` B1 (a killing in the inn calls Watchman Rusk at once, though he is away): the same thing as ROUTE-B1 of `test_playtest3_owner_route`, row 795, in another part of this list. Since 861c5690e the watch is fetched by somebody who saw the killing, by design; so this row of the ten commits asks for the old rule. For PEOPLE to say. The suite is not on 86ae59887d; one repeat alone follows.
-- `test_site_puzzles_by_hand`: cut by my two-hour clock in the tenth country, no verdict as a whole; **114 places played to their end by hand, none failed.** PH1 `s3_site_12 pz1` plate4 is the known old one. Countries 10, 11 and 12 and the six places laid by hand run by themselves now (`:s10`, `:s11`, `:s12`, `:laid_by_hand`).
+- `test_playtest3_wave2` B1 (a killing in the inn calls Watchman Rusk at once, though he is away): red twice; the same thing as ROUTE-B1 of `test_playtest3_owner_route`, row 795. Since 861c5690e the watch is fetched by somebody who saw the killing, by design; so this row of the ten commits asks for the old rule. For PEOPLE to say. Not on 86ae59887d.
+- `test_site_puzzles_by_hand`: cut by my two-hour clock as a whole, then finished by parts: **all twelve countries and the six places laid by hand are played to their end, none failed.** PH1 `s3_site_12 pz1` plate4 is the known old one.
 
 ## Red
 - `test_plant_bodies` rc 1, 763 s, 0 SCRIPT ERROR, peak 3132 MB, 1 beside at start
@@ -170,6 +175,14 @@
 - `test_site_puzzles_by_hand:s12` rc 1, 1309 s, 0 SCRIPT ERROR, peak 4242 MB, 1 beside at start
     - [FAIL] PH1 9801 tangles, every one has a way on -- ["s3_site_12 pz1 pressure_plates: [\"plate4\", (0.0, 0.0)] refused in "]
     - SUMMARY: 37/38 PASS, 1 FAIL
+    - 86ae59887d (the owner's build): still to run
+- `test_site_puzzles_by_hand:laid_by_hand` rc 1, 2112 s, 0 SCRIPT ERROR, peak 4131 MB, 1 beside at start
+    - [FAIL] PH1 9801 tangles, every one has a way on -- ["s3_site_12 pz1 pressure_plates: [\"plate4\", (0.0, 0.0)] refused in "]
+    - SUMMARY: 29/30 PASS, 1 FAIL
+    - [FAIL] PH1 9801 tangles, every one has a way on -- ["s3_site_12 pz1 pressure_plates: [\"plate4\", (0.0, 0.0)] refused in "]
+    - SUMMARY: 26/27 PASS, 1 FAIL
+    - [FAIL] PH1 9801 tangles, every one has a way on -- ["s3_site_12 pz1 pressure_plates: [\"plate4\", (0.0, 0.0)] refused in "]
+    - SUMMARY: 26/27 PASS, 1 FAIL
     - 86ae59887d (the owner's build): still to run
 
 ## Green
