@@ -155,7 +155,7 @@ func _mast(bl: DbBossLive) -> void:
 	var p: Array = ev.call("_patch")
 	var hc := bl.best.world_to_cell(hero.global_position)
 	_ok(String(ev.get("mast")) == "down" and float(hurt[0]) > 5.0, "SH4 it strikes who stands in its shadow", "%.0f of his health" % float(hurt[0]))
-	_ok(not bool(ev.call("_inside", p, hc, 0.0)), "SH4 nobody is left standing in it", str(hc))
+	_ok(not bool(ev.call("_in_patch", p, hc, 0.0)), "SH4 nobody is left standing in it", str(hc))
 	_ok(not bl.best.paths.way(_far(bl, 170.0), ev.get("_out"), bl.best._wide(bl.boss_rec())).is_empty(), "SH4 the way to him is open")
 	var side: float = ev.get("_side")
 	(bl.boss_rec().ai as MonsterAI).hp = (bl.boss_rec().ai as MonsterAI).max_hp * 0.25
