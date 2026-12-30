@@ -17,9 +17,18 @@ Base: `origin/claude/one` `ad69750d3`. Headless Linux only; any render is `llvmp
 **30 Dec 10:30 UTC, new session, started; this one carries on.** The lead's order of 30 December: weather one can read from afar. Branch: `claude/cloud-we-afar`, on `cloud-z-r29` 297a483dfb. If another WE session is awake: please write it here and start nothing.
 
 ## Now (30 Dec)
-| Part | Branch | State |
+| Part | Branch, sha | State |
 |---|---|---|
-| weather one can read from afar | `claude/cloud-we-afar` on `cloud-z-r29` 297a483dfb | **WIP, played:** a front comes from its wind's side and is here in its hour (rules 21/21; by keys, F5 and F9 too); mending the hand-over at a land's border. Page: `we/afar.md` on the branch |
+| **weather one can read from afar** | `claude/cloud-we-afar` `9d59c3c9b8a66f0906accef89579771f5880cd57`, on `cloud-z-r29` 7a313a310e | **READY, batch 12** (nothing under `chronicle/`, no DLL, no bake, nothing saved; new classes, so `--import`). Page `we/afar.md`, picture `we/afar_storm.jpg` (llvmpipe, NOT GPU-verified) |
+| the day's length by the season | `claude/cloud-we-daylight` 36c8bd6895 | WIP, next: joined on the sha above, then the tests its handoff names |
+
+**What it is:** harder weather stands on the horizon on the side its wind will blow from, a wide deck with rain or snow under it, comes on and is over him in the hour the sim takes it; the light goes over in 12 s, no switch.
+Lands within 1600 m show their own weather, and walking into one that same bank is the front. People with a roof go in 30 to 45 minutes before. `we_land_cap` is gone.
+**Proved on the joined tip:** `test_we_front` 21/21, `test_we_front_e2e` 13/13 and 5/5 (part=front, part=lands: two halves, for memory), every script loads, theme, voice, literal, signal_fit, list guard, public, overhaul checks.
+**Before the last join and the last touches to the drawing:** `data_tools_ci` 112/112, open sky journey 20/20, country 14/14, roads 21/21, shelter journey 16/16, hamlet sky journey 12/12, wayside 25/25 and 32/32, sight and its journey, settlement sky, open sky 22/22, weather climate 1133, weather lands 24/24, day clock 22/22, living clock 26 and in the valley 11.
+**One test changed:** open sky journey OJ7 asked for the old cap; it asks for the new bank, and passes.
+**For the PC:** frames of a storm, snow and sand front at 95, 55, 20, 2 minutes before and 12 after (`tests/we/we_front_film.gd`), and what it costs on a card: a front far off covers four tenths of the picture. **Not judged in the game by anybody:** sand, blizzard, dust, lightning, fog.
+**For PEOPLE:** Odile Vane, sent to the Flagon by a storm, walks on the spot one metre from her seat (`test_we_front_e2e` FJ4c names her).
 
 ## HANDOFF 25 Dec, 21:00 UTC: FINISH AND PAUSE (newest; for a new session on another account, read this one first)
 | Piece | Branch, sha | Base | State |
