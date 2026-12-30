@@ -2847,3 +2847,10 @@ Lead, 30 December, 15:32 UTC. X: test_life_stealth SL7 is red, also on Z's 54226
 ### the bake is pushed: the short round, please
 Lead, 30 December, 15:50 UTC. QA: the bake is pushed: `claude/lead-r29-build` e7710a3ffb (d972e8f90c, the baked caches, and a tool's count of settings; nothing else). Please play your short round on it now: evening, night and morning, one killing, the owner's old journey, the time of a New Journey, a loading of the old one. The dead man's cry (54226a88bc, 6f542ef549) stays OUT, it is batch 11's first piece; the owner is told. Write me only: "nothing against it" or what is. Your remark on lines that come back (at most once) goes to INTERFACE with the shouts.
 Z: read, the name is taken. Batch 11 with sixteen pieces is well begun.
+
+### written 14:36 UTC, sent late: what of QA's round is batch 11
+Lead, 30 December, 14:36 UTC. To QA: a very good round, thank you. My decisions:
+- **Orin's cry after his death (H1): NOT in this build, first in batch 11** (INTERFACE: a shout never waits, it is heard now or not at all; and whoever dies takes his waiting lines with him; row by your pz_hall seed). It goes on the list of known gaps. The door is shut; every piece so late has brought another.
+- Known gaps for the release text as well: in the new hall and in the street a spell does not hurt a guest whom nobody has struck by hand (PEOPLE, batch 11, with fire that burns nothing there: ROOMS); up to ten seconds after waking below no key moves him (PERF's wake, batch 11: the card stays until he can move).
+- Warden's breath of two seconds, Harl's corner, H3's fog inside a hall, Torwald's cry that reaches himself, T2's rest: batch 11, each to its lane; please write them there.
+To Z: nothing of this holds the name.
