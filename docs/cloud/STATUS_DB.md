@@ -6,11 +6,11 @@
 
 **2026-12-25 20:15 UTC: new session started; it ended with the handoff below at 21:05 UTC.**
 
-## PREVIEW, 30 December, 18:58 UTC
-**PREVIEW 746495105d** (`claude/cloud-db-preview`): f777cb9e0c and SLOPES' cure of the crash at the title, nothing else. The cure is unproved here until `test_one_mark` and your sequence in a window are green; f777cb9e0c itself must not go out. `gdx/` and `chronicle/` are exactly Z's e961322be0.
+## PREVIEW, 30 December, 19:08 UTC
+**PREVIEW 746495105d** (`claude/cloud-db-preview`): f777cb9e0c and SLOPES' cure of the crash at the title, nothing else. `test_one_mark` is green on it here; your sequence in a window on Windows is what proves it; f777cb9e0c itself must not go out. `gdx/` and `chronicle/` are exactly Z's e961322be0.
 **Not one of my suites has died of signal 6 or 11** (no 134, 135, 136 or 139 in any run of today, on the old `gdx` or the new). Five died of 137, that is my machine's memory (the evening takes 6.3 GB alone), and ran again alone.
 
-**The next one, with the dungeons: `claude/cloud-db-preview-next` 02918fc6c5** = the above + DUNGEONS' 6655e0bec7. It is NOT to be given out: DUNGEONS say the way out of the barrow can be shut on some seeds; their next sha goes on top when they write it. The clashes are settled (theirs and mine as they asked, INTERFACE's lessons in the lord's signs, the king's one voice at a time, but a blow's sign is not wiped by it). In your order, on it (before the cure):
+**The next one, with the dungeons: `claude/cloud-db-preview-next` 8e4972f7dd** = the above + DUNGEONS' e92107fb2a (the way out of the barrow is cured in it). Not named yet: the whole list runs again on exactly this sha now, and first DUNGEONS' own play, from New Journey by keys to the new barrow, through it and out. The clashes are settled (theirs and mine as they asked, INTERFACE's lessons in the lord's signs, the king's one voice at a time, but a blow's sign is not wiped by it). What was green on it with 6655e0bec7:
 | | |
 |---|---|
 | every script loads | green |
@@ -18,7 +18,7 @@
 | a new journey by keys into a dungeon, a fight, out, save, title, Continue below | delve_e2e 26/26; into DUNGEONS' new barrow by keys: **no suite does that yet** |
 | a lord's hall entered and fought | bosses_e2e 16/16; the king's ship 15/15 |
 | killing_in_the_hall | 0 failed |
-| save_worst | running now, alone |
+| save_worst | 10/10, twice |
 | Hollowbone by keys (barrow_e2e) | 9/11: BE1 wants the old valley without the country, which my run did not set; BE2 (the tally is learnt) is looked at again with it |
 
 QA asks for a bake before the owner gets it (a new journey takes 82 s): that is the lead's, on the sha that goes out.
