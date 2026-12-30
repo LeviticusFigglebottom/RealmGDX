@@ -7,7 +7,8 @@ extends SceneTree
 ##   PN5  other colours than at the last dressing: the pages are dressed again
 ##   PN6  a door into the dark: closed pages (but the journal, whose skin the window wears) take their new dress as they are
 ##        opened, and look as they do when all are dressed at the door
-## The planted fault (`-- --planted`): closed pages filled and dressed on the spot, as before. PN1 and PN6 must fail.
+##   PN7  the same for the almanac over the HUD, which is hidden till its key is pressed
+## The planted fault (`-- --planted`): closed pages filled and dressed on the spot, as before. PN1, PN6 and PN7 must fail.
 ##   godot --headless --path game --script res://tests/ui/test_pages_new_day.gd [-- --planted]   (exit = failures)
 
 const U := preload("res://people/tests/t_util.gd")
@@ -62,7 +63,27 @@ func _look(host: PlayerScreensHost, sid: StringName) -> PackedStringArray:
 	host.open_screen(sid)
 	await _frames(3)
 	var out := PackedStringArray([str([host.active_skin_id, host.active_rot_ground])])
-	for n: Node in ((host.get(&"_screens") as Dictionary)[sid] as Control).find_children("*", "Control", true, false):
+	out.append_array(_seen((host.get(&"_screens") as Dictionary)[sid] as Control))
+	host.close()
+	await _frames(2)
+	return out
+
+
+## The almanac as the key opens it, and shut again.
+func _almanac(o: WorldHudOrchestrator) -> PackedStringArray:
+	o.toggle_season_almanac(true)
+	await _frames(3)
+	var h := o.calendar_season_hud
+	var out := PackedStringArray([str([h.is_visible_in_tree(), h.active_skin_id, h.culture_id, h.text_scale, h.ui_scale])])
+	out.append_array(_seen(h))
+	o.toggle_season_almanac(false)
+	await _frames(2)
+	return out
+
+
+func _seen(page: Control) -> PackedStringArray:
+	var out := PackedStringArray()
+	for n: Node in page.find_children("*", "Control", true, false):
 		if n.is_queued_for_deletion():
 			continue
 		var c := n as Control
@@ -75,8 +96,6 @@ func _look(host: PlayerScreensHost, sid: StringName) -> PackedStringArray:
 		elif box is StyleBoxTexture:
 			ground = str([(box as StyleBoxTexture).modulate_color, box.content_margin_left])
 		out.append(str([c.get_class(), String(c.get(&"text")) if &"text" in c else "", c.get_theme_font_size(&"font_size"), c.get_theme_color(&"font_color"), ground, c.modulate, c.visible]))
-	host.close()
-	await _frames(2)
 	return out
 
 
@@ -201,6 +220,27 @@ func _go() -> void:
 	host.set_culture_context("hearthfolk", "hearthfolk", false, false)
 	u.check(not (host.get(&"_undressed") as Dictionary).has(&"map"), "PN6: the page before his eyes is dressed at once")
 	host.close()
+
+	# PN7: the almanac over the HUD, hidden till its key is pressed.
+	var o := v.hud_orchestrator
+	var alm := o.calendar_season_hud
+	var day_look := await _almanac(o)
+	CalendarSeasonHud.planted_dress_at_once = _planted
+	o.dress_hud("northmen", "northmen", true, false)
+	CalendarSeasonHud.planted_dress_at_once = false
+	u.check(not alm.visible and alm.active_skin_id != "dark", "PN7: hidden, the almanac waits for its dress", alm.active_skin_id)
+	var late_look := await _almanac(o)
+	o.dress_hud("hearthfolk", "hearthfolk", false, false)
+	var back := await _almanac(o)
+	CalendarSeasonHud.planted_dress_at_once = true
+	o.dress_hud("northmen", "northmen", true, false)
+	CalendarSeasonHud.planted_dress_at_once = false
+	var now_look := await _almanac(o)
+	u.check(now_look == late_look and late_look != day_look and now_look.size() > 20, "PN7: opened, it looks the same either way, and not as in the light", [now_look.size(), _first_apart(now_look, late_look)])
+	u.check(back == day_look, "PN7: and back in the light as before", _first_apart(back, day_look))
+	o.dress_hud("northmen", "northmen", true, false)
+	alm.call(&"_on_viewport_resized")
+	u.check(alm.active_skin_id == "dark", "PN7: a window made larger meanwhile loses nothing of it", alm.active_skin_id)
 	launcher.queue_free()
 	await _frames(4)
 	quit(u.finish())

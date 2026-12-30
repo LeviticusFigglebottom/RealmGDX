@@ -218,6 +218,7 @@ func bind_systems(
 	p_world_seed: int = -1,
 	p_slot: int = -1
 ) -> Dictionary:
+	_put_on()
 	if p_weather != null:
 		weather_sim = p_weather
 		current_tick = p_weather.current_tick
@@ -252,6 +253,28 @@ func set_tick(tick: int, sync_sims: bool = false) -> Dictionary:
 	return refresh()
 
 
+var _owed_dress := []                 # culture, skin, text scale, viewport height, rot ground: what `dress` left for later
+## Tests only: hidden, it is dressed on the spot, as before.
+static var planted_dress_at_once := false
+
+
+## The place's culture and skin. Hidden, as it is all through ordinary play, it puts them on when it is next shown or asked
+## for anything (some 35 ms, at every door and every wake).
+func dress(p_culture_id: String, p_skin_id: String, p_text_scale: float, p_viewport_h: int, p_rot: bool) -> void:
+	_owed_dress = [p_culture_id, p_skin_id, p_text_scale, p_viewport_h, p_rot]
+	if visible or planted_dress_at_once:
+		_put_on()
+
+
+func _put_on() -> void:
+	if _owed_dress.is_empty():
+		return
+	var d := _owed_dress
+	_owed_dress = []
+	set_culture(d[0], false)
+	apply_skin(d[1], d[2], clampf(ui_scale, 0.75, 1.5), d[3], d[4])
+
+
 ## Switches the active `UiSkin` (`neutral`, `dark`, `dark_rot`, or any culture in `data/cultures/`).
 func apply_skin(
 	p_skin_id: String,
@@ -260,6 +283,7 @@ func apply_skin(
 	p_viewport_h: int = 0,
 	p_use_rot_ground: bool = false
 ) -> Dictionary:
+	_put_on()
 	var sid := _norm_id(p_skin_id)
 	if sid == "":
 		sid = "neutral"
@@ -296,6 +320,7 @@ func apply_skin(
 
 ## Switches settlement culture (optionally syncing skin to match the culture unless `keep_skin` is true).
 func set_culture(p_culture_id: String, sync_skin: bool = true) -> Dictionary:
+	_put_on()
 	var cid := _norm_id(p_culture_id)
 	if cid == "":
 		cid = "hearthfolk"
@@ -309,6 +334,7 @@ func set_culture(p_culture_id: String, sync_skin: bool = true) -> Dictionary:
 ## Applies `ClientPrefs` (`display.ui_scale`, `accessibility.text_size`, `accessibility.colour_blind_cues`)
 ## from a `ConfigOverrideValidator`, `ClientPrefsStore`, or plain Dictionary.
 func apply_client_prefs(prefs_source: Variant, p_slot: int = -1) -> Dictionary:
+	_put_on()
 	var use_slot := p_slot if (p_slot >= 0 and p_slot <= 254) else player_slot
 	var prefs: Dictionary = {}
 	if prefs_source is Dictionary:
@@ -366,6 +392,8 @@ func is_suppressed() -> bool:
 
 func _sync_visibility() -> void:
 	var should_show := not is_suppressed()
+	if should_show:
+		_put_on()
 	visible = should_show
 	visibility_suppression_changed.emit(should_show, {
 		"photo_mode": _photo_mode_hidden,
@@ -376,6 +404,7 @@ func _sync_visibility() -> void:
 
 ## Expands or collapses the 4-Season Festival Almanac & Lunar Calendar Drawer.
 func set_almanac_expanded(expanded: bool) -> void:
+	_put_on()
 	almanac_expanded = expanded
 	_ensure_ui()
 	if _drawer_panel != null:
@@ -771,6 +800,7 @@ func evaluate_holiday_tracker(total_days: int, day_of_year: int, p_culture_id: S
 
 ## Recomputes all calendar, weather, astronomy & cultural holiday fields and updates all UI controls.
 func refresh() -> Dictionary:
+	_put_on()
 	_ensure_data_loaded()
 	_ensure_ui()
 	if _active_theme == null:
@@ -1821,6 +1851,7 @@ func _effective_viewport_h() -> int:
 
 
 func _on_viewport_resized() -> void:
+	_put_on()
 	apply_skin(active_skin_id, text_scale, ui_scale, _effective_viewport_h(), use_rot_ground)
 
 
