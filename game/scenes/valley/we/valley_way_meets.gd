@@ -118,11 +118,36 @@ func _spot(lv: Node, wild: WildEncounters, place: Dictionary, kind: String) -> V
 		"sky_ice":
 			return _by_bridge(lv, w, place, true)
 		"sky_cart":
-			if _paved(w, wild.place_ahead(lv, place)):
+			var on := _ahead(lv, wild, place)
+			if not on.is_finite() or _paved(w, on):
 				return Vector3.INF
 		"sky_fire":
-			return _beside(lv, wild, place, 4.5)
-	return wild.place_ahead(lv, place)
+			for side: float in [4.5, -4.5, 6.0, -6.0]:
+				var by := _beside(lv, wild, place, side)
+				if by.is_finite() and _clear(w, by):
+					return by
+			return Vector3.INF
+	return _ahead(lv, wild, place)
+
+
+## How much farther ahead than for a walker, by his pace: a rider wants the time to see them and draw rein.
+static func _farther(lv: Node) -> float:
+	var a := lv.get(&"player_actor") as RigActor
+	var hb := a.carrier as HorseBody if a != null and is_instance_valid(a) else null
+	return hb.speed * RoadWeather.num("notice_s") if hb != null else 0.0
+
+
+## On the road before him, where WildEncounters would set somebody down, or farther for a rider.
+static func _ahead(lv: Node, wild: WildEncounters, place: Dictionary) -> Vector3:
+	var more := _farther(lv)
+	var r: Dictionary = wild.roads(lv).get(String(place["road"]), {})
+	if more < 1.0 or r.is_empty():
+		return wild.place_ahead(lv, place)
+	var s := float(place["s"]) + float(place.get("s_dir", 1.0)) * (RoadWeather.span("ahead_m").x + more)
+	if s < float(r["s0"]) + 2.0 or s > float(r["s1"]) - 2.0:
+		return Vector3.INF                               # the road ends before that
+	var q := WildEncounters._road_xz(r, s)
+	return Vector3(q.x, WildEncounters._ground(lv, q.x, q.y, 0.0), q.y)
 
 
 ## Laid ways are never mud (the lead, 25 December).
@@ -130,9 +155,24 @@ static func _paved(w: ValleyWorld, at: Vector3) -> bool:
 	return ValleyWeRoads.paved_at(w, at)
 
 
-## `side` metres off the road, where place_ahead has somebody stand.
+## Is there room for somebody to sit at `at` with a fire before them: no stone, trunk or wall in it.
+static func _clear(w: ValleyWorld, at: Vector3) -> bool:
+	if w == null or not w.is_inside_tree():
+		return true
+	var ball := SphereShape3D.new()
+	ball.radius = 1.5
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = ball
+	q.transform.origin = at + Vector3(0.0, 2.0, 0.0)              # over the ground itself: what stands higher than half a metre
+	q.collision_mask = 1
+	return w.get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
+
+
+## `side` metres off the road, where one would stand on it.
 static func _beside(lv: Node, wild: WildEncounters, place: Dictionary, side: float) -> Vector3:
-	var at := wild.place_ahead(lv, place)
+	var at := _ahead(lv, wild, place)
+	if not at.is_finite():
+		return at
 	var d: Vector2 = place["dir"]
 	var q := Vector2(at.x, at.z) + Vector2(-d.y, d.x) * side
 	return Vector3(q.x, WildEncounters._ground(lv, q.x, q.y, at.y), q.y)
@@ -143,8 +183,9 @@ static func _by_tree(lv: Node, wild: WildEncounters, place: Dictionary, w: Valle
 	if r.is_empty():
 		return Vector3.INF
 	var ahead := RoadWeather.span("ahead_m")
-	var m := ahead.x
-	while m <= ahead.y:
+	var more := _farther(lv)
+	var m := ahead.x + more
+	while m <= ahead.y + more:
 		var q := WildEncounters._road_xz(r, clampf(float(place["s"]) + float(place.get("s_dir", 1.0)) * m, float(r["s0"]) + 2.0, float(r["s1"]) - 2.0))
 		var tree := ValleyOpenSky.tree_near(w, q, RoadWeather.num("tree_m"))
 		if tree.is_finite():

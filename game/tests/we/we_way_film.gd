@@ -99,6 +99,11 @@ func _run() -> void:
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png(String(o["out"]).path_join("way_%s.png" % kind))
 		root.disable_3d = true
+		var f := wm._fire
+		if f != null:
+			print("  the fire at %s, ground there %.2f, seen %s; tick %s" % [f.global_position.snappedf(0.01), v.world.ground_y_at(f.global_position.x, f.global_position.z), f.is_visible_in_tree(), e.get("state")])
+			for n: Node in f.find_children("*", "", true, false):
+				print("    ", n, " ", (n as Node3D).global_position.snappedf(0.01) if n is Node3D else "")
 		print("%s at %s, %s %s" % [kind, (e["pos"] as Vector3).snappedf(0.1), v.session.weather_sim.surface_land(), WeatherActs.state(v)])
 	await LJ.finish(self, j)
 	quit()
