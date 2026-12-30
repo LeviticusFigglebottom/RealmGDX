@@ -11,6 +11,8 @@
 
 Seeds 7 and 8 of test_town_services_gate were not run (five places); the lane has moved on. Ulilmund on 86ae59887d still runs.
 
+**Ulilmund on 86ae59887d, alone: green, the court is there and the plea is heard.** So the missing bench on 4e7fda67 is new since then, or comes of the places before it in the same boot; the same place runs on the newest join (RES_1230_idle_z-r29-reds_gt4).
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_interact_pick | - | PASS | 3 | 0 | 0 | - | 4e7fda67 |
