@@ -1,6 +1,6 @@
-# Result 1229_224250_weapons-grace_gt9 (part, 2 to come, by GT9)
+# Result 1229_224250_weapons-grace_gt9 (part, 1 to come, by GT9)
 - branch: claude/prod-weapons-grace-1229 @ 1ca5d13b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 3 red, 2 to come**; SCRIPT ERROR lines: 7; leak or orphan lines: 1
+- **1 pass, 4 red, 1 to come**; SCRIPT ERROR lines: 7; leak or orphan lines: 2
 
 **Taken by GT9, 23:39 UTC: test_defeat_frame, test_every_script_loads, test_fix_defeat.** What is not named here is free.
 **test_fix_defeat does not compile on 1ca5d13b8: its line 359 names ScreenWords without a preload; test_every_script_loads is red by the same.** The test's fault, not the game's. The branch's newer head 2fc6087fa3 adds that one line: test_fix_defeat and test_every_script_loads run on it below (tag "mended").
@@ -11,6 +11,7 @@ test_defeat_frame's DF3 measures time: its first run here had two games beside i
 | test_defeat_frame | 1ca5d13b | **FAIL** rc=1 | 494 | 4.9 | 0 |
 | test_every_script_loads | 1ca5d13b | **FAIL** rc=1 | 209 | 3.2 | 5 |
 | test_fix_defeat | 1ca5d13b | **FAIL** rc=1 | 2 | 0.0 | 2 |
+| test_fix_defeat (mended) | 2fc6087f | **FAIL** rc=1 | 795 | 4.9 | 0 |
 | test_every_script_loads (mended) | 2fc6087f | pass | 197 | 3.2 | 0 |
 
 **test_defeat_frame** @ 1ca5d13b (rc=1, 494 s)
@@ -32,4 +33,9 @@ FAIL ES0 3667 scripts load  [res://tests/life/test_fix_defeat.gd, res://tests/li
 ```
 SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
 SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+```
+
+**test_fix_defeat (mended)** @ 2fc6087f (rc=1, 795 s)
+```
+FAIL DW1 the pack downs him (standing still at the den)  [seq 1]
 ```
