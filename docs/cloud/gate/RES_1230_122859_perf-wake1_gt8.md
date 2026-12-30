@@ -1,7 +1,11 @@
-# Result 1230_122859_perf-wake1_gt8 (final, 30 December 13:01 UTC, by GT8)
+# Result 1230_122859_perf-wake1_gt8 (4 answered, 2 to come, 30 December 13:02 UTC, by GT8)
 - branch: claude/prod-perf-wake@8427cfcb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
+**Taken by GT8.** Running: nothing. Waiting: AGAIN_test_sleep_frame, BASE86AE_test_sleep_frame.
+
 Taken by GT8, 12:47 UTC, from GT11b's claim of 12:28 (nothing run yet by its page): test_life_captive test_ten_screens_host test_sleep_frame test_defeat_frame. The frame tests run with nothing or little beside them.
+
+test_sleep_frame SF3: one frame of the sleep 109 ms of 100, nearly alone on the box (4 cloud cores; the number, no verdict). The wait is 56 ms. It runs once more quite alone, and 86ae59887d the same way.
 
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
 |---|---|---|---|---|---|
