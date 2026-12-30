@@ -1,7 +1,10 @@
-# Result 1230_104112_creatures_gt13 (finished, 10:48 UTC, by GT13)
+# Result 1230_104112_creatures_gt13 (finished, 10:49 UTC, by GT13)
 - branch: claude/prod-creatures-b11 @ 5c76941452; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, run directly with the suite's own --fixed-fps, up to 3 other jobs beside
 - **Taken by GT13, 10:42 UTC: test_big_foe_camera, test_big_foe_camera on 86ae59887d.** What is not named here is free.
 - **0 pass, 2 not, 0 to come**; SCRIPT ERROR lines: 0; runs with leaks or orphans at exit: 0
+
+
+- **test_big_foe_camera: 34 of 38, four BC1 rows** (smuggler_queen, deep_serpent, gaoler, den_mother), each hidden for a few looks with the lens at 0.8 m, mostly from behind (`rear2`). 86ae59887d has no such suite, so there is nothing to compare with.
 
 | suite | commit | verdict | seconds | peak GB | jobs beside | SCRIPT ERROR |
 |---|---|---|---|---|---|---|
