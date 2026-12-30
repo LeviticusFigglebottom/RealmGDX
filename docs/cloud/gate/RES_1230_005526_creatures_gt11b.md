@@ -1,10 +1,8 @@
-# Result 1230_005526_creatures_gt11b (part, 1 to come, 05:35 UTC, by GT11's second session)
+# Result 1230_005526_creatures_gt11b (whole, 05:36 UTC, by GT11's second session)
 - branch: claude/prod-creatures-b11 @ 7a0e9e44eb; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **7 pass, 5 not**; SCRIPT ERROR lines, all runs: 2
+- first runs: **7 pass, 5 not**; SCRIPT ERROR lines, all runs: 4
 
 taken by GT11b, but for test_every_script_loads and test_lord_bodies, which GT13 runs on 22d835f6 (RES_1230_005526_creatures_gt13.md).
-
-Still to come: test_wild_monsters
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -17,6 +15,7 @@ Still to come: test_wild_monsters
 | test_vault_warden_body | 7a0e9e44eb | pass | 34 | 3.3 | 0 | 0 | 2 |
 | test_dungeon_roost | 7a0e9e44eb | pass | 91 | 3.9 | 0 | 0 | 2 |
 | test_wild_monsters | 7a0e9e44eb | RED (exit 0, but SCRIPT ERROR) | 70 | 3.3 | 2 | 0 | 2 |
+| test_wild_monsters (run 2, alone) | 7a0e9e44eb | RED (exit 0, but SCRIPT ERROR) | 53 | 3.3 | 2 | 0 | 0 |
 | test_vault_fire | 7a0e9e44eb | pass | 50 | 5.0 | 0 | 0 | 2 |
 | test_wild_monsters~base6cde8006 | 6cde800646 | pass | 67 | 3.1 | 0 | 0 | 2 |
 | test_creature_voices | 7a0e9e44eb | pass | 88 | 4.4 | 0 | 0 | 1 |
@@ -67,6 +66,20 @@ SUMMARY: 19/20 PASS, 1 FAIL
 ```
 
 ### test_wild_monsters, run 1: RED (exit 0, but SCRIPT ERROR) (exit 0)
+```
+SCRIPT ERROR: Invalid access to property or key 'getting_on' on a base object of type 'Nil'.
+at: RigActor.execute (res://actors/player/rig_actor.gd:495)
+SCRIPT ERROR: Invalid access to property or key 'getting_on' on a base object of type 'Nil'.
+at: RigActor.execute (res://actors/player/rig_actor.gd:495)
+SUMMARY: 26/26 PASS, 0 FAIL
+--- last lines
+PASS: WILD-19 planted: with either gone from the data it is missed  (12 of 12)
+PASS: WILD-24 on a hill beasts stand along it, two legs stand upright, and the dead lie along it  ([])
+PASS: WILD-08 no lair without a region
+SUMMARY: 26/26 PASS, 0 FAIL
+```
+
+### test_wild_monsters, run 2: RED (exit 0, but SCRIPT ERROR) (exit 0)
 ```
 SCRIPT ERROR: Invalid access to property or key 'getting_on' on a base object of type 'Nil'.
 at: RigActor.execute (res://actors/player/rig_actor.gd:495)
