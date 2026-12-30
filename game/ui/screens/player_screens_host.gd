@@ -353,6 +353,9 @@ func _ensure_ui() -> void:
 ## The page `sid`, built now if it is not yet (null for an unknown id).
 func _scr(sid: StringName, opening := false) -> Control:
 	if _screens.has(sid):
+		if _undressed.erase(sid):
+			_apply_skin_one(sid)
+			_floor_dirty = true
 		_fill_held(sid, opening)
 		return _screens[sid] as Control
 	if not SCREEN_TYPES.has(sid):
@@ -517,6 +520,9 @@ func _fill_held(sid: StringName, opening := false) -> void:
 		page.call(&"refresh")
 
 
+var _undressed := {}               # pages built and closed whose dress is of the place he was in before
+## Tests only: closed pages are dressed on the spot, as before.
+static var planted_dress_at_once := false
 var _held := {}                    # page -> key -> what fills it when it is next asked for
 ## Tests only: closed pages are filled on the spot, as before.
 static var planted_fill_at_once := false
@@ -849,7 +855,7 @@ func set_culture_context(
 	is_rot_site = p_rot_site and p_dark_place
 	if p_text_scale > 0.0:
 		text_scale = p_text_scale
-	_apply_all_skins()
+	_apply_all_skins(true)
 
 
 func open_screen(screen_id: StringName) -> bool:
@@ -1210,12 +1216,19 @@ func _format_tab_text(spec: Dictionary) -> String:
 	return "%s [%s]" % [String(spec["label"]), _resolved_hotkey_label(spec)]
 
 
-func _apply_all_skins() -> void:
+## `closed_wait`: a page nobody looks at is dressed when it is next asked for (_scr). At each door and each wake all ten were
+## dressed again in one frame. The journal is not left out: the closed window wears its skin (_sync_host_skin_to_active).
+func _apply_all_skins(closed_wait := false) -> void:
 	if not _ui_built:
 		return
 	for sid: StringName in SCREEN_ORDER:
-		if _screens.has(sid):
-			_apply_skin_one(sid)
+		if not _screens.has(sid):
+			continue
+		if closed_wait and not planted_dress_at_once and sid != &"journal" and not (_open and _active_screen_id == sid):
+			_undressed[sid] = true
+			continue
+		_undressed.erase(sid)
+		_apply_skin_one(sid)
 
 	_sync_host_skin_to_active()
 	_sync_tab_bar()
