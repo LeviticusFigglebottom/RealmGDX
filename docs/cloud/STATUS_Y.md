@@ -2,11 +2,13 @@
 
 **2026-12-30, the six great places are in work.** Design: `y/GREAT_SIX.md`. The engine for them (hosts of a hundred in one draw, one form many times, a body that knows how its moment ended, moments that reach further than 95 m) is on `claude/cloud-y-great`; the twenty moments' data test 25/25 on it, five of the twenty kinds played on the stage, all green.
 
-| part | branch | state |
+| part | branch | state (09:55 UTC) |
 |---|---|---|
-| battlefield, then kurgan | `claude/cloud-y-great-battle-kurgan` | begun |
-| lighthouse, then chalk horse | `claude/cloud-y-great-light-horse` | begun |
-| drowned village, then frozen ship | `claude/cloud-y-great-village-ship` | begun |
+| battlefield, kurgan | `claude/cloud-y-great-battle-kurgan` | WIP, both green on the stage; journeys by keys running |
+| lighthouse, chalk horse | `claude/cloud-y-great-light-horse` | WIP, both green on the stage; journeys by keys running |
+| drowned village, frozen ship | `claude/cloud-y-great-village-ship` | WIP, both green on the stage; not yet by keys |
+| kinds met most often: hermit, oracle, gallows hill | `claude/cloud-y-moments2` | **each whole by keys, 14/14, seed 5, first tale**: walked up to, done wrong, done right, F5 and F9, the next town. All three tales on the stage |
+| nomad camp | the same | written, not yet run |
 
 Nothing here is for the running batch.
 
