@@ -89,13 +89,16 @@ func gone_of(residents: Array, day: int) -> Dictionary:
 	if planted_walks_again or (dead.is_empty() and hurt.is_empty() and left.is_empty()):
 		return out
 	var kids := {}
+	var old := {}                            # the oldest does not go, whatever happens: somebody keeps a fire in the place
 	if not left.is_empty():
 		for r: Dictionary in residents:
+			if not r.has("visitor") and not is_dead(r) and (old.is_empty() or int(r.get("age", 0)) > int(old["age"])):
+				old = r
 			if String(r.get("age_band", "")) == "child":
 				kids[String(r.get("household", ""))] = true
 	for r: Dictionary in residents:
 		var key := String(r["id"])
-		if is_dead(r) or int(hurt.get(key, -1)) > day or _away(r, day, kids.has(String(r.get("household", "")))):
+		if is_dead(r) or int(hurt.get(key, -1)) > day or r != old and _away(r, day, kids.has(String(r.get("household", "")))):
 			out[key] = true
 	return out
 

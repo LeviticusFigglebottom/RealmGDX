@@ -214,7 +214,7 @@ func _step_out(r: Dictionary, indoors: bool) -> void:
 func _alarm(rec: Dictionary, victim: ValleyResidents.Agent, killing := false) -> void:
 	if killing:
 		var c: SettlementCrowd.Agent = folk.figures.get(victim.key)
-		var seen := not (rec.get("witnesses", []) as Array).is_empty() or c != null and horn.on.get("tw") == c.town and bool(horn.on.get("blown", false))      # the whole place is up for what he did before
+		var seen: bool = not (rec.get("witnesses", []) as Array).is_empty() or c != null and horn.on.get("tw") == c.town and bool(horn.on.get("blown", false))      # the whole place is up for what he did before
 		if c != null and c.town != null:
 			var d := book().enter(c.town.rec, c.town.cast, c.r, TownMemory.tick_of(valley().session), int(rec.get("event", 0)), seen, seen and bool(rec.get("identified", true)))
 			if seen:
