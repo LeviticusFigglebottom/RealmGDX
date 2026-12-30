@@ -1265,3 +1265,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 16:45 UTC: GT3 takes of 1230_164041_motion (9b1b62cf): test_cloak_statures test_cloak_falls. Results in RES_1230_164041_motion_gt3.md.
 - 2026-12-30 16:46 UTC: GT3 takes of 1230_164551_worldgen (94544f55): test_who_stands_where:seeds=1,2,3,4 test_every_script_loads test_settlement_placement test_quarters test_settlement_looks test_settlement_animals test_settlement_services test_settlement_voice test_settlement_dress test_quarter_edge_places test_n_city_day test_region_pages. Results in RES_1230_164551_worldgen_gt3.md.
 - 2026-12-30 16:49 UTC: GT3 takes of 1230_164842_motion (9b1b62cf): test_swim_pose test_at_ease test_take_seat test_bow_draw_pose. Results in RES_1230_164842_motion_gt3.md.
+- 2026-12-30 16:53 UTC: GT3 takes of 1230_165238_wall7 (43253973): test_wall_camera test_big_foe_camera test_tight_camera. Results in RES_1230_165238_wall7_gt3.md.
