@@ -22,7 +22,8 @@ It also fails on a task whose id nobody keeps (unclaimed()), and on a worker tha
 that, between its frames: a worker that asks stands still until then, and for ever when the main thread is waiting for the
 worker. It hung every foe let go while his body was being made (2026-12-22). Work with the arrays before they become a mesh,
 or read them on the main thread and hand them over. ANSWERED names the few that may ask, and who answers them.
-And it fails on a static variable that workers fill without a lock (static_lint.py), and on a lambda that uses its owner and is
+And it fails on a static variable that workers fill without a lock (static_lint.py), on a dictionary or an array of an object
+made on the main thread that workers write without one (member_lint.py, with a list of its own), and on a lambda that uses its owner and is
 kept by something that may outlive it (lambda_lint.py, with a baseline of its own).
 
 What it does: parses every script under game/ (gdparse.py), infers types (the engine's from gdx/extension_api.json, our own
@@ -47,6 +48,7 @@ from collections import defaultdict
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gdparse import Cls, Func, Parser  # noqa: E402
 import lambda_lint  # noqa: E402
+import member_lint  # noqa: E402
 import static_lint  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -110,6 +112,7 @@ class World:
                 self.ops[(c["name"], o["name"])][o.get("right_type")] = o["return_type"]
         self.classes, self.by_path, self.errors = {}, {}, []
         self.methods, self.kids = defaultdict(list), defaultdict(list)
+        self.births = []                              # (class, the function an object of it is made in)
         for d, dirs, files in os.walk(root):
             dirs[:] = [x for x in dirs if x not in (".godot", "addons")]
             for fn in files:
@@ -666,6 +669,8 @@ class Walk:
         if isinstance(t, tuple) and t[0] in ("obj", "meta"):
             if name == "new" and t[0] == "meta":
                 f = self.find_func(t[1], "_init")
+                if isinstance(t[1], Cls):
+                    w.births.append((t[1], self.f))
                 if isinstance(f, Func):
                     self.calls.append(f)
                 return ("obj", t[1])
@@ -929,10 +934,15 @@ def main():
     bare = static_lint.unlocked(a.root, reached)
     for x in bare:
         print("op_lint: NO LOCK %s before a lock is taken: workers share it (the head of tools/op_lint/static_lint.py)" % x)
+    open_to_all, unread = member_lint.check(a.root, w, reached, w.births)
+    if unread:
+        print("op_lint: %d writes to an object's lists by workers that nobody has read yet (\"unread\" in tools/op_lint/members.json)" % unread)
+    for x in open_to_all:
+        print("op_lint: SHARED  %s: a worker changes it without a lock (the head of tools/op_lint/member_lint.py)" % x)
     kept = lambda_lint.check(a.root, a.api)
     for x in kept:
         print("op_lint: OUTLIVES %s: give a method's name (the head of tools/op_lint/lambda_lint.py)" % x)
-    if worse or lost or bare or kept or w.asks or any(not any(k in "/" + x for k in SKIP) for x in w.errors):
+    if worse or lost or bare or open_to_all or kept or w.asks or any(not any(k in "/" + x for k in SKIP) for x in w.errors):
         print("op_lint: FAIL. The head of tools/op_lint/op_lint.py says why, and what to write instead.")
         return 1
     print("op_lint: ok (baseline %d)" % sum(base.values()))
