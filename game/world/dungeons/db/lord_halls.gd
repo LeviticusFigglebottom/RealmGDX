@@ -139,19 +139,20 @@ static func call_in(p: Dictionary, record: Dictionary) -> void:
 
 const WATERS := ["lake", "pool", "sunken_pool"]
 
-## Who lives in water has some in his hall (site_rules geometry.lord_fit `wants`): round the floor he is fought on, or knee-deep over it.
-static func _waters(p: Dictionary) -> void:
+## What belongs to him is in his hall (site_rules geometry.lord_fit `wants`): who lives in water has some, round the floor he is fought on
+## or knee-deep over it; who serves an altar sees it from there (SiteDressingRooms.his_altar).
+static func _his_own(p: Dictionary) -> void:
 	var pk := DbBossBook.boss_pack(p)
 	if pk.is_empty():
 		return
 	var W: Dictionary = ((SiteDungeonPlanner.rules().geometry as Dictionary).get("lord_fit", {}) as Dictionary).get("wants", {})
 	var want := String(W.get(String(DbBossBook.pick(p).get("id", "")), ""))
 	var r: Dictionary = p.levels[int(pk.level)].rooms[String(pk.room)]
-	if want == "" or String(r.shape) in ["cistern", "chasm"]:
+	if want == "" or WATERS.has(want) and String(r.shape) in ["cistern", "chasm"]:
 		return
 	var feats: Array = r.features
 	for f: Dictionary in feats:
-		if WATERS.has(String(f.id)):
+		if WATERS.has(want) and WATERS.has(String(f.id)) or want == String(f.id):
 			return
 	feats.append({id = want})
 
@@ -184,7 +185,7 @@ static func furnish(p: Dictionary, record: Dictionary) -> bool:
 	if not called(record):
 		if fits(record):
 			_roost(p)
-			_waters(p)
+			_his_own(p)
 		return true
 	var pk := DbBossBook.boss_pack(p)
 	if pk.is_empty() or String(DbBossBook.pick(p).get("id", "")) != LORD:

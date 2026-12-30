@@ -300,6 +300,61 @@ static func last_camp(b: RefCounted, rm: Dictionary) -> void:
 				b.put(q.x, y, q.y, &"chalk")
 
 
+const SEES := 44                          # voxels: so wide is the floor kept bare between the altar and the middle
+
+## The altar of the lord who serves it (LordHalls, new journeys): against the wall across from where one comes in, on three steps between
+## two standing lights, and the floor from there to the middle of the hall is kept bare: from where he fights he sees it, and so does
+## whoever comes in behind him.
+static func his_altar(b: RefCounted, rm: Dictionary) -> bool:
+	var c: Vector2i = rm.c
+	var fy := int(rm.fy)
+	var from := Vector2.ZERO
+	for d: Dictionary in rm.doors:
+		var p: Vector3i = d.p
+		from += Vector2(p.x - c.x, p.z - c.y).normalized()
+	var sides: Array = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
+	sides.sort_custom(func(u: Vector2i, v: Vector2i) -> bool: return from.dot(Vector2(u)) < from.dot(Vector2(v)))
+	for out: Vector2i in sides:
+		var tan := Vector2i(absi(out.y), absi(out.x))
+		var most := int(rm.hx) if out.x != 0 else int(rm.hz)
+		for d in range(most, int(most * 0.55), -2):
+			for off: int in [0, 14, -14, 28, -28]:
+				var m := c + out * d + tan * off
+				var half := tan * 17 + Vector2i(absi(out.x), absi(out.y)) * 11
+				var r := Rect2i(m - half, half * 2)
+				if not b._foot_ok(rm, r, 40) or not b._rect_free(rm, r.grow(1)) or not _bare(b, c, m - out * 12, fy):
+					continue
+				(rm.props as Array).append(r)
+				(rm.lanes as Array).append(Rect2i(m, Vector2i.ONE).merge(Rect2i(c, Vector2i.ONE)).grow_individual(SEES / 2 * tan.x, SEES / 2 * tan.y, SEES / 2 * tan.x, SEES / 2 * tan.y))
+				for k in 3:                              # three steps, up to it
+					var h := half - Vector2i(2, 2) * k
+					b.box(Vector3i(m.x - h.x, fy + k * 3, m.y - h.y), Vector3i(m.x + h.x, fy + k * 3 + 3, m.y + h.y), b.trim_g)
+				var y := fy + 9
+				var t := tan * 9 + Vector2i(absi(out.x), absi(out.y)) * 4
+				b.box(Vector3i(m.x - t.x, y, m.y - t.y), Vector3i(m.x + t.x, y + 9, m.y + t.y), &"cstone")
+				b.box(Vector3i(m.x - t.x - 1, y + 9, m.y - t.y - 1), Vector3i(m.x + t.x + 1, y + 11, m.y + t.y + 1), b.trim_g)
+				K.bowl(b, m.x, y + 11, m.y, 2, K.GOLD, &"stain")
+				for s: int in [-1, 1]:
+					var q := m + tan * (s * 7)
+					b.put(q.x, y + 11, q.y, &"wax", 2)
+					b.put(q.x, y + 13, q.y, &"lamp")
+					K.anchor(b, "candles", Vector3(q.x + 0.5, y + 14, q.y + 0.5))
+				K.anchor(b, "his_altar", Vector3(m.x, y + 11, m.y))
+				return true
+	return false
+
+
+## Nothing stands between `a` and `z` from a man's knee to over his head?
+static func _bare(b: RefCounted, a: Vector2i, z: Vector2i, fy: int) -> bool:
+	var n := maxi(absi(z.x - a.x), absi(z.y - a.y))
+	for i in range(0, n, 2):
+		var p := Vector2(a).lerp(Vector2(z), float(i) / n)
+		for y: int in [fy + 8, fy + 24, fy + 36]:
+			if b.solid(int(p.x), y, int(p.y)):
+				return false
+	return true
+
+
 ## A block altar on two steps before whatever is worshipped here: bowls, a stain down its face, offerings.
 static func altar(b: RefCounted, rm: Dictionary) -> void:
 	var p: Vector3i = b.spot(rm, 18, 14, 20, false, 30)

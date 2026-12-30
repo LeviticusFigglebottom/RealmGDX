@@ -8,6 +8,7 @@ extends SceneTree
 ##   LH8  every other lord of a new journey has a hall as high as his blow (test_lord_roofs measures it in the voxels)
 ##   LH9  every new journey holds the great dragon: a roost made for her, her own body in it, a village near
 ##   LH10 who lives in water has some in his hall, in its voxels
+##   LH11 the hierophant's altar stands in his hall, and from the floor he is fought on he sees it; planted: a hall as it was has none
 ##   LH6  built: his level stands, his fight waits in it, and a hero comes from the way in to within an arm's length of a pillar's foot
 ##   LH5  planted: where nobody is called LH1 finds none
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_lord_halls.gd [-- --worlds=10]
@@ -42,6 +43,7 @@ static func his(out: Dictionary) -> Array:
 func _run() -> void:
 	if "--wet" in OS.get_cmdline_user_args():
 		_wet()
+		_altar()
 		quit(0 if fails == 0 else 1)
 		return
 	var n := 10
@@ -159,6 +161,7 @@ func _run() -> void:
 	_ok(low.is_empty() and asked > n, "LH8 the %d other lords of the new worlds have halls high enough for them, and their places keep every rule" % asked, str(low.slice(0, 6)))
 	_ok(lone.is_empty(), "LH9 in each of the %d new worlds the great dragon is met: in her own body and hall, near people who know of her, and there is a way to her (gone in three)" % n, str(lone))
 	_wet()
+	_altar()
 	_stands()
 	LordHalls.planted_nobody = true
 	_ok(his(roster(1, 3)).is_empty(), "LH5 planted: where nobody is called none is found")
@@ -216,3 +219,55 @@ func _stands() -> void:
 	root.remove_child(world)
 	world.free()
 	vs.release()
+
+
+## LH11: from three places of four on the floor he is fought on (and from its middle) a line runs free to the top of his altar.
+func _altar() -> void:
+	var knobs := DungeonRoster.resolve_knobs({})
+	var bad: Array = []
+	var kinds: Array = []
+	var none_before := 0
+	for kind: String in DbBossBook.def_of("cult_hierophant").kinds:
+		for s in 25:
+			var rec := SiteDungeonRecord.from_dict({site_id = "altar%d" % s, seed = 900 + s * 17, kind = kind, tier = 3})
+			var p := SiteDungeonPlanner.plan(rec.merged({"fits": true}, true), knobs)
+			if String(DbBossBook.pick(p).get("id", "")) != "cult_hierophant":
+				if s < 24:
+					continue
+				var bp := DbBossBook.boss_pack(p)          # (no cult drew this kind here: its hall is asked all the same)
+				((p.levels[int(bp.level)].rooms[String(bp.room)] as Dictionary).features as Array).append({id = "his_altar"})
+			kinds.append(kind)
+			var pk := DbBossBook.boss_pack(p)
+			var b := SiteDungeonBuilder.build_level(p, int(pk.level))
+			var w := SiteDungeonWalk.lint(b, p, int(pk.level))
+			var at: Array = (b.anchors as Dictionary).get("his_altar", [])
+			var rm: Dictionary = (b.rooms as Dictionary)[String(pk.room)]
+			var vol := b.volume as VoxelVolume
+			var mid := Vector3((rm.lo.x + rm.hi.x) * 0.5, int(rm.floor_y) + 24.0, (rm.lo.z + rm.hi.z) * 0.5)
+			var sees := 0
+			var n := 0
+			if not at.is_empty():
+				for x in range(-5, 6):
+					for z in range(-5, 6):
+						var e := mid + Vector3(x, 0, z) * 14.0
+						if Vector2(x, z).length() > 5.2 or vol.get_voxel(int(e.x), int(e.y), int(e.z)) != 0:
+							continue
+						n += 1
+						var ok := true
+						var to: Vector3 = (at[0] as Vector3) + Vector3(0, 4, 0)
+						var steps := int(e.distance_to(to) - 8.0)
+						for i in steps:
+							var q := e.lerp(to, float(i) / e.distance_to(to))
+							if vol.get_voxel(int(q.x), int(q.y), int(q.z)) != 0:
+								ok = false
+								break
+						sees += int(ok)
+			print("     hierophant in %s: altar %s, seen from %d of %d places, walk %s" % [kind, at, sees, n, w.ok])
+			if at.is_empty() or n < 40 or float(sees) / n < 0.75 or not bool(w.ok):
+				bad.append("%s: altar %s, seen from %d of %d, %s" % [kind, at, sees, n, w.get("violations", [])])
+			if kinds.size() == 1:
+				var p0 := SiteDungeonPlanner.plan(rec, knobs)
+				none_before = ((SiteDungeonBuilder.build_level(p0, int(DbBossBook.boss_pack(p0).level)).anchors as Dictionary).get("his_altar", []) as Array).size()
+			break
+	_ok(bad.is_empty() and kinds.size() >= 2, "LH11 the hierophant sees his altar from the floor he is fought on (%s)" % ", ".join(PackedStringArray(kinds)), str(bad))
+	_ok(none_before == 0, "LH11 planted: a hall as it was has none")
