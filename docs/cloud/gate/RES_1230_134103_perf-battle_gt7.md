@@ -17,4 +17,4 @@
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
 |---|---|---|---|---|---|
-| test_defeat_frame | 16816bb61 | pass | 235 | 4.7 | yes |
+| test_defeat_frame | bac134bd3 | pass | 235 | 4.7 | yes |
