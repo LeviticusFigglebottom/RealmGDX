@@ -70,7 +70,7 @@
  "rain": {"stay_away_bp": 5000, "spoils": ["cloth", "grain", "luxury"], "spoil_n": 2},
  "stand": {
   "table": "table",
-  "goods": {"grain": "sack", "meat_fish": "barrel", "timber": "timber_stack", "stone": "stone_stack", "iron": "crate", "tools_weapons": "hammer", "cloth": "yarn_basket", "luxury": "jug_wine"},
+  "goods": {"grain": "sack", "meat_fish": "barrel", "timber": "timber_stack", "stone": "stone_stack", "iron": "crate", "tools_weapons": "crate", "cloth": "yarn_basket", "luxury": "guild_strongbox"},
   "other": "basket_goods",
   "comers": ["commoner", "farmer", "artisan", "merchant", "laborer", "herder"],
   "doc": "What one sees of it: the table, beside it a prop for each good that still lies there (voxel_props.json), and the trades of those who walk up (the same dress as the town's own)."
@@ -112,7 +112,7 @@
   "go": "Let them go",
   "pack": "Pack up for today",
   "pack_hint": "What is left goes back in the pack.",
-  "wants": "{Good}: {n}",
+  "wants": "Wanted: {good}, {n}.",
   "goods": {"grain": "grain", "meat_fish": "meat and fish", "timber": "timber", "stone": "stone", "iron": "iron", "tools_weapons": "ironware", "cloth": "cloth", "luxury": "finery"},
   "missed": ["{who} asks for {good}. You have none, and they go on.", "\"No {good}?\" says {who}, and has already turned to go.", "{who} looks for {good} under everything you have, and finds everything you have.", "\"Everybody has everything but {good},\" says {who} to nobody, and goes.", "{who} wanted {good}. They look at you as if you had eaten it."],
   "sold_hold": ["Paid, without a word more.", "They count it out slowly, but they count it out.", "\"It is what it is,\" they say, and pay.", "They pay as one pays who has asked at every other stall.", "\"Fair,\" they say. It costs them something to say it."],

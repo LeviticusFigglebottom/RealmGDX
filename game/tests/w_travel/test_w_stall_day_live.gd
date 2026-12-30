@@ -54,6 +54,8 @@ func _serve(most := 99) -> Dictionary:
 		var purse0 := p.purse()
 		var says := String(p.read_card().get("body", ""))
 		out["lines"][says] = true
+		if says == "" or says.contains("[") or not w.has("event") and not says.contains("Wanted: "):
+			(out["wrong"] as Array).append("what they want is not to be read: " + says)
 		if says == "" or says.contains("{") or (p.read_card().get("choices", []) as Array).any(func(c: Dictionary) -> bool: return String(c["text"]).contains("{") or String(c["hint"]).contains("{")):
 			(out["wrong"] as Array).append("a gap in the words: " + says)
 		await _click(pick)

@@ -330,9 +330,14 @@ func _call_next(tl: Object, lv: Node, said: String) -> Dictionary:
 		return _finish(tl, lv, "evening", said)
 	var notes := StallDay.next(t, board(_surfaces(lv), _market(tl, lv, r["sid"])), WeatherActs.rain01(lv) > 0.0)
 	var lines: Array = [said] if said != "" else []
+	var names := maxi(1, (TownModel._names_pool()[0] as Array).size())
+	var before := posmod(int((t["who"] as Dictionary).get("name", -1)), names)
 	for m: Dictionary in notes.slice(-2):
 		var pool: Array = StallDay.doc()["words"]["missed"]
-		lines.append(_fill(tl, lv, String(pool[int(m["i"]) % pool.size()]), {"good": m["missed"], "name": hash(m["i"] * 7919 + int(t["day"]))}))
+		var name := posmod(hash(int(m["i"]) * 7919 + int(t["day"])), names)
+		name = (name + 1) % names if name == before else name          # two in a row are two people
+		before = name
+		lines.append(_fill(tl, lv, String(pool[int(m["i"]) % pool.size()]), {"good": m["missed"], "name": name}))
 	r["said"] = "\n".join(PackedStringArray(lines))
 	if bool(t["over"]):
 		return _finish(tl, lv, String(t["why"]), r["said"])
@@ -564,7 +569,7 @@ func _day_page(tl: Object, lv: Node) -> Dictionary:
 		if int(w["said"]) == 0:
 			var pool: Array = words["lines"][w["kind"]][w["tell"]]
 			line = _fill(tl, lv, String(pool[int(w["line"]) % pool.size()]), v)
-		line = (line + "\n" + "[" + _fill(tl, lv, word("wants"), {"n": w["n"], "good": w["good"]}) + "]").strip_edges()
+		line = (line + "\n" + _fill(tl, lv, word("wants"), {"n": w["n"], "good": w["good"]})).strip_edges()      # no square brackets: the card reads them as marks and shows nothing
 		for a: Dictionary in StallDay.answers(t):
 			choices.append(_choice("say:" + String(a["id"]), TownModel.fill(word(a["id"]), {"cp": a["cp"], "money": mw}), TownModel.fill(word(String(a["id"]) + "_hint"), v)))
 	choices.append(_choice("pack", word("pack"), word("pack_hint")))
