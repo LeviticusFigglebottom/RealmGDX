@@ -1,7 +1,7 @@
 # RES 1230_162603_creatures_gt7
-- **in work, 1 to go**, GT7, 2026-12-30 16:44 UTC. claude/prod-creatures-measure 5585f6f85. **Taken by GT7, 16:26 UTC: test_measure_fight_a, test_measure_fight_c.** What is not named here is not mine.
+- **FINAL**, GT7, 2026-12-30 16:46 UTC. claude/prod-creatures-measure 5585f6f85. **Taken by GT7, 16:26 UTC: test_measure_fight_a, test_measure_fight_c.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **1 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **2 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 **Measures, not reds**: the tool marks every line FAIL so that it is shown. 8 fights a line, on 5585f6f85, `--fixed-fps 60`.
 
@@ -30,3 +30,4 @@ none
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
 |---|---|---|---|---|---|
 | test_measure_fight_a | 5585f6f85 | pass | 702 | 4.8 | 0 |
+| test_measure_fight_c | 5585f6f85 | pass | 331 | 4.7 | 0 |
