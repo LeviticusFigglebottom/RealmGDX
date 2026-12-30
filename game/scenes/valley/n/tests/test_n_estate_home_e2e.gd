@@ -72,8 +72,8 @@ func _home() -> void:
 		return
 	var bid := int(h["bid"])
 	var f := await frame(String(h["site"]))
-	await before(f, "chest")
-	await D.press(&"interact")
+	var opened: bool = await LJ.at_home(self, v, h, "chest")
+	print("NOTE the chest: %s" % opened)
 	await D.frames(8)
 	await D.click("chest_put_money")
 	await shut()

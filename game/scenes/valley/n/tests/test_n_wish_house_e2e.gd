@@ -131,15 +131,22 @@ func _lost(slot: int, homes: ValleyHomes, h: Dictionary, bid: int, site: String)
 	var have := homes.purse_of(slot)
 	v.session.surfaces.credit_coin(slot, -have)          # STAGED: he has lost all he had
 	v.session.purse.reconcile(slot)
+	var late := {}
 	for _w in 6:
 		if homes.is_seized(slot, bid):
 			break
+		if late.is_empty() and int(homes.home_state(slot, bid)["weeks_late"]) > 0:
+			late = holding("house:%d" % bid)
 		for _d in 7:
 			ValleyOrientation.pass_minutes(v, 1440)
 			await D.frames(20)
 		await shut()
 	await hour_to(11.0)
 	var seized := homes.is_seized(slot, bid)
+	var shut_row := holding("house:%d" % bid)
+	var told: bool = String(late.get("urgent", "")).contains("at its door") and int(late["lost_in_days"]) in range(1, 22) and late["cure_pos"] is Vector3 and int((late["week"] as Dictionary).get("tick", 0)) > 0 \
+		and int(shut_row.get("lost_in_days", -1)) == 0 and String(shut_row["urgent"]).contains("yours again")
+	_ok("WH5", told, "the page of what he owns names the danger, its day and its cure", str(late.get("urgent", "no row")))
 	var f := await frame(site)
 	var card := await home_door(h)
 	var barred := life().room.is_shut(site) and not inside(f)
@@ -155,6 +162,24 @@ func _lost(slot: int, homes: ValleyHomes, h: Dictionary, bid: int, site: String)
 	await D.press(&"interact")
 	await D.frames(30)
 	_ok("WH5", seized and barred and owed > 0 and paid and not homes.is_seized(slot, bid) and inside(f), "unpaid for weeks the town shuts it to him; paid, and he goes in again", str([seized, barred, owed, paid, inside(f), card.left(160)]))
+
+
+## The row `id` begins with of the page of what he owns; asked twice it must be the same and change nothing.
+func holding(begins: String) -> Dictionary:
+	var state := func() -> String:
+		var s := v.session
+		return str([ValleyHomes.of(s).to_dict(v.local_slot), ValleyManor.of(s).to_dict(v.local_slot), ValleyLand.of(v).capture_slot(v.local_slot), ValleyShare.of(v).capture_slot(v.local_slot),
+			s.surfaces.coin_of(v.local_slot), v.get_child_count()])
+	var was: String = state.call()
+	var a := ValleyHoldings.holdings(v.session, v.local_slot)
+	if str(a) != str(ValleyHoldings.holdings(v.session, v.local_slot)) or was != state.call():
+		print("NOTE the page changed what it read")
+		return {}
+	for r: Dictionary in a:
+		if String(r["id"]).begins_with(begins):
+			print("NOTE holding: %s" % str(r))
+			return r
+	return {}
 
 
 func _every() -> void:

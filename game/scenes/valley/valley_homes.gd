@@ -958,7 +958,9 @@ func _week(slot: int) -> void:
 	if book == null or not book.has_slot(slot):
 		return
 	var charge: Array = []
+	var before := {}                       # what came in and what was owed, for the page of what he owns (ValleyHoldings)
 	for bid: int in homes_of(slot):
+		before[bid] = [0, int(deed(bid).get("tax_arrears_cp", 0)), upkeep_of(bid)]
 		var hs := home_state(slot, bid)
 		var label := String(house_by_bid(bid).get("label", ""))
 		if bool(hs["seized"]):
@@ -968,6 +970,7 @@ func _week(slot: int) -> void:
 		elif String(hs["lodger"]) != "":
 			var rent := rent_of(slot, bid)
 			purse_move(slot, rent)
+			before[bid][0] = rent
 			_say(slot, word("week_rent", {"lodger": String(hs["lodger"]), "rent": rent, "label": label}))
 		charge.append(bid)
 	if charge.is_empty():
@@ -986,6 +989,7 @@ func _week(slot: int) -> void:
 		var hs2 := home_state(slot, bid2)
 		var label2 := String(house_by_bid(bid2).get("label", ""))
 		var owed := int(deed(bid2).get("tax_arrears_cp", 0))
+		hs2["last"] = {"day": int(_st(slot)["day0"]) + (int(_st(slot)["weeks_done"]) + 1) * DAYS_PER_WEEK, "rent": int(before[bid2][0]), "paid": maxi(0, int(before[bid2][1]) + int(before[bid2][2]) - owed)}
 		if not late.has(bid2) and upkeep_of(bid2) > 0:      # (an estate's house has no weeks of its own)
 			_say(slot, word("week_paid", {"label": label2, "cost": upkeep_of(bid2)}))
 		if owed <= 0:
@@ -1037,6 +1041,8 @@ func to_dict(slot: int = -1) -> Dictionary:
 			"pieces": (hs["pieces"] as Array).duplicate(true), "store": (hs["store"] as Dictionary).duplicate()}
 		if int(hs.get("ahead", 0)) > 0:
 			homes[str(int(k))]["ahead"] = int(hs["ahead"])       # cloud SK act: only when there is any (old saves unchanged)
+		if hs.has("last"):
+			homes[str(int(k))]["last"] = (hs["last"] as Dictionary).duplicate()       # lane N: the last week settled, once there was one
 	return {"schema_version": SCHEMA_VERSION, "day0": int(st["day0"]), "weeks_done": int(st["weeks_done"]), "homes": homes}
 
 
@@ -1062,6 +1068,9 @@ func from_dict(slot: Variant, d: Variant = null) -> Dictionary:
 		homes[String(k).to_int()] = {"sets": clampi(int(hd.get("sets", 0)), 0, max_sets), "lodger": String(hd.get("lodger", "")),
 			"weeks_late": maxi(0, int(hd.get("weeks_late", 0))), "seized": bool(hd.get("seized", false)), "ahead": clampi(int(hd.get("ahead", 0)), 0, AHEAD_WEEKS),
 			"pieces": [], "store": {}}
+		if hd.get("last") is Dictionary:
+			var lw: Dictionary = hd["last"]
+			homes[String(k).to_int()]["last"] = {"day": int(lw.get("day", 0)), "rent": maxi(0, int(lw.get("rent", 0))), "paid": maxi(0, int(lw.get("paid", 0)))}
 		_read_pieces(homes[String(k).to_int()], hd)
 	_slots[s] = {"day0": int(dd.get("day0", -1)), "weeks_done": maxi(0, int(dd.get("weeks_done", 0))), "homes": homes}
 	return {"ok": true, "error": ""}

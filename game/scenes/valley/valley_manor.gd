@@ -716,6 +716,7 @@ func _raid(eid: int, strength: int, day: int) -> Dictionary:
 		_notice(owner, "event.MonsterRaid", text, 0.8)
 		return {"day": day, "strength": strength, "repelled": true, "by": "levy", "stolen_coin_cp": 0}
 	var res := sim.resolve_night_raid(eid, strength)
+	m["robbed"] = int(m.get("robbed", 0)) + int(res.get("stolen_coin_cp", 0))
 	return {"day": day, "strength": strength, "repelled": bool(res.get("repelled", false)), "by": "watchman" if bool(res.get("repelled", false)) else "",
 		"stolen_coin_cp": int(res.get("stolen_coin_cp", 0))}
 
@@ -776,7 +777,8 @@ func _week(eid: int) -> Dictionary:
 	var last := {"week": int(m["weeks"]), "rent_cp": int(rep.get("collected_rent_cp", 0)), "produce_cp": produce_cp, "produce_units": units,
 		"produce_price_cp": price, "upkeep_cp": int(rep.get("upkeep_cp", 0)), "tax_cp": tax, "tax_rate_bp": int(est["tax_rate_bp"]),
 		"grain_index_bp": int(est["grain_index_bp"]), "wages_cp": wages, "wage_from": wage_from, "net_cp": net,
-		"treasury_cp": int(est["treasury_cp"]), "risk_bp": int(m["risk_bp"]), "sheet": sheet}
+		"treasury_cp": int(est["treasury_cp"]), "risk_bp": int(m["risk_bp"]), "sheet": sheet, "tick": now_tick(), "robbed_cp": int(m.get("robbed", 0))}
+	m["robbed"] = 0
 	m["last"] = last
 	ValleyManorDues.begin(self, eid, int(rep.get("collected_rent_cp", 0)) + produce_cp)      # cloud W: it is brought to the lord
 	last["treasury_cp"] = int(est["treasury_cp"])

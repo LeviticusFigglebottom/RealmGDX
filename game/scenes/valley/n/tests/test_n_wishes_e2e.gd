@@ -180,9 +180,13 @@ func _deed() -> void:
 	_ok("WI3", eid2 == eid and not h.is_empty() and homes().owner_of(int(h["bid"])) == slot and manor().sim.has_active_retainer(eid2, "steward") and await go_in(h), "after F5 and F9 all of it is his", str([eid2 == eid, h.get("label", "")]))
 	var bid := int(h["bid"])
 	var told := ""
+	var row_ok := false
 	for _w in 5:
 		if manor().estate_here(slot) == 0:
 			break
+		var er := holding("estate:%d" % eid)
+		if int(er.get("owed", 0)) > 0:
+			row_ok = String(er["urgent"]).contains("owes the exchequer") and int(er["lost_in_days"]) >= 0 and er["cure_pos"] is Vector3 and int((er["week"] as Dictionary).get("tick", 0)) > 0 and not (er["hands"] as Array).is_empty()
 		manor().sim.estates[eid]["treasury_cp"] = -400          # STAGED: a bad year
 		await go_by(7)
 		told = str(v.session.notice_feed.to_dict(slot))
@@ -198,7 +202,7 @@ func _deed() -> void:
 	var had := purse()
 	await D.click("manor_sell")
 	await D.frames(12)
-	_ok("WI4", warned and gone and again and manor().estate_here(slot) == 0 and purse() > had, "in the red for four weeks he is warned and loses it; another he sells back", str([warned, gone, again, purse() - had]))
+	_ok("WI4", row_ok and warned and gone and again and manor().estate_here(slot) == 0 and purse() > had, "in the red for four weeks he is warned and loses it; another he sells back", str([row_ok, warned, gone, again, purse() - had]))
 	await shut()
 
 
@@ -228,6 +232,8 @@ func _cart() -> void:
 	await reload()
 	sh = ValleyShare.of(v)
 	var kept := String(sh.load_on(slot, "village").get("stage", "")) in ["out", "back"] and int(sh.load_on(slot, "village").get("from", 0)) == sid
+	var on_road := holding("cart:village")
+	kept = kept and int(on_road.get("till", 0)) == -1 and String(on_road["where_text"]).contains("On the road") and String(on_road["goods_text"]).contains("4") and on_road["pos"] is Vector3
 	for _d in 8:
 		if String(sh.load_on(slot, "village").get("stage", "home")) == "home":
 			break
@@ -342,6 +348,8 @@ func _wood() -> void:
 	_ok("WI7", refused and bought and hired and stack > 0 and met and carried > 0 and sold and earned > 0, "the wood by the village: a roof first, then bought, a hand, timber felled, kept over F5 and F9, carried and sold",
 		str([at, refused, bought, hire, stack, met, hand_card.left(120), carried, earned]))
 	mine = CountryPines.rec_of(land, slot)
+	var wr := holding("wood:")
+	_ok("WI7", int(wr.get("till", 0)) >= 0 and (wr["hands"] as Array).size() == 1 and wr["pos"] is Vector3 and String(wr["sid"]) == "s%d" % sid, "the page of what he owns has the wood and its hand", str(wr).left(200))
 	mine["hand"] = {}                                      # STAGED: he let the hand go
 	mine["away"] = ValleyUpland.rule("let_days") - 2
 	await go_by(4)
