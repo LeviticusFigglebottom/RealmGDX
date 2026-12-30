@@ -58,6 +58,7 @@ func _keys(now: Array[StringName]) -> void:
 	_held = now
 
 
+const STONE_M := 1.9                    # from the middle of a falling stone, his own width with it
 var _roofs: Dictionary = {}              # pillar -> {since, seen, down}: the shade and the grit under a roof that is coming down
 
 
@@ -68,22 +69,35 @@ func _in_roof(f: Dictionary, best: DungeonBestiary, at: Vector3, more: float) ->
 	return c.x > lo.x - more and c.x < hi.x + more and c.z > lo.y - more and c.z < hi.y + more
 
 
-## The shortest way out from under a roof that he sees coming; ZERO: none over him, or he has not seen it.
-func _out_from_under(ev: LordEvent, best: DungeonBestiary, at: Vector3) -> Vector3:
-	for f: Dictionary in ev.pieces.falls:
+## The shortest way out from under what he sees coming down on him, and the seconds it still gives him: a roof (LordPieces.falls), or a
+## single stone with its shade (DbBossLive.hazards). [ZERO, INF]: nothing over him, or he has not seen it.
+func _out_from_under(bl: DbBossLive, best: DungeonBestiary, at: Vector3) -> Array:
+	var sees := float(_args.get("sees", str(SEES_S)))
+	var c := best.world_to_cell(at)
+	for f: Dictionary in bl.event.pieces.falls:
 		var known: Dictionary = _roofs.get(f.id, {})
-		if known.is_empty() or not bool(known.seen) or _t < float(known.since) + float(_args.get("sees", str(SEES_S))) or not _in_roof(f, best, at, 8.0):
+		if known.is_empty() or not bool(known.seen) or _t < float(known.since) + sees or not _in_roof(f, best, at, 8.0):
 			continue
-		var c := best.world_to_cell(at)
 		var lo: Vector2i = f.roof[0]
 		var hi: Vector2i = f.roof[1]
 		var ways := [Vector3(lo.x - 12.0 - c.x, 0, 0), Vector3(hi.x + 12.0 - c.x, 0, 0), Vector3(0, 0, lo.y - 12.0 - c.z), Vector3(0, 0, hi.y + 12.0 - c.z)]
 		ways.sort_custom(func(p: Vector3, q: Vector3) -> bool: return p.length() < q.length())
 		for w: Vector3 in ways:
 			if not best.wall_between(c, c + w):
-				return w
-		return ways[0]
-	return Vector3.ZERO
+				return [w / 16.0, float(f.at) - best.sim_time]
+		return [(ways[0] as Vector3) / 16.0, float(f.at) - best.sim_time]
+	var out := Vector3.ZERO
+	var left := INF
+	for h: Dictionary in bl.hazards:
+		if String(h.kind) != "collapse" or bool(h.hit):
+			continue
+		if not h.has("bot_seen"):
+			h["bot_seen"] = _t + sees if _luck.randf() >= float(_args.get("misses", "0")) else INF
+		var off := (at - (h.at as Vector3)) * Vector3(1, 0, 1)
+		if _t >= float(h.bot_seen) and off.length() < STONE_M:
+			out += (off.normalized() if off.length() > 0.05 else Vector3.RIGHT) * (STONE_M - off.length())
+			left = minf(left, float(h.lands) - best.sim_time)
+	return [out, left]
 
 
 ## The movement keys that take him along `to` as his camera stands.
@@ -280,7 +294,8 @@ func _fight(bl: DbBossLive, best: DungeonBestiary, a: RigActor, pc: PlayerContro
 		if sg != "":
 			last_till = _t + 0.7
 			last_seen = seen != ""
-		var under := _out_from_under(ev, best, a.global_position)
+		var flee := _out_from_under(bl, best, a.global_position)
+		var under: Vector3 = flee[0]
 		var open := float(rec.reel_t) > 0.0 and sg == ""
 		var keys: Array[StringName] = []
 		var out_of_line := Vector3(dir.z, 0.0, -dir.x) * side
@@ -295,6 +310,11 @@ func _fight(bl: DbBossLive, best: DungeonBestiary, a: RigActor, pc: PlayerContro
 				keys = _towards(-to)
 		elif under != Vector3.ZERO and not seen in ["fists", "club", "charge_run"]:
 			keys = _towards(under)
+			if under.length() > 2.4 * float(flee[1]):              # a walk does not get him out of it: he runs, and at the last he rolls
+				keys.append(&"sprint")
+			if float(flee[1]) < 0.5 and under.length() < 3.0 and _t > dodged + 0.9:
+				dodged = _t
+				keys.append(&"dodge")
 		elif seen in ["fists", "club", "charge_scrape", "charge_run"]:
 			var lands := float(rec.hold_t)
 			keys = _towards(out_of_line - dir * 0.2)
