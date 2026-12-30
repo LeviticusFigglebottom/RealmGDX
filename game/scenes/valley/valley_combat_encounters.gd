@@ -3718,8 +3718,10 @@ func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 			var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state if (is_inside_tree() and get_world_3d() != null) else null
 			for info: Dictionary in [] if _on_a_point(w, pos, ldir, move_spd, rows) else striker.sweep(pos + Vector3(0.0, _wolf_jaw_up(w), 0.0), float(w["yaw"]), _row_actors(rows), _untouchables(rows), String(w["display_name"]), space):
 				_report_blow(info, w, "")
+			pos = _beside_horse(pos, row)              # (a nip goes low, under her belly: it is her body that stops his)
 		elif state == "recover":
 			frame = "stand"
+			pos = _beside_horse(pos, row)
 		else:
 			# Circling. The alpha holds the player's front, the stalker and the runner take the flanks at 70 degrees.
 			var lz: Dictionary = _brain.leash("wolf")
@@ -3966,6 +3968,22 @@ static func jaw_in_leap(u: float) -> float:
 		if u <= LEAP_JAW[i].x:
 			return lerpf(LEAP_JAW[i - 1].y, LEAP_JAW[i].y, clampf(inverse_lerp(LEAP_JAW[i - 1].x, LEAP_JAW[i].x, u), 0.0, 1.0))
 	return LEAP_JAW[-1].y
+
+
+## `pos`, but no nearer to the line of a ridden horse's back than HORSE_KEEP_M: a wolf comes up against her, never into her.
+const HORSE_KEEP_M := 0.85
+func _beside_horse(pos: Vector3, row: Dictionary) -> Vector3:
+	var a := row.get("actor") as RigActor
+	var hb := a.carrier as HorseBody if a != null and is_instance_valid(a) else null
+	if hb == null:
+		return pos
+	var q := hb.global_transform.affine_inverse() * pos
+	var off := Vector2(q.x, q.z - clampf(q.z, -0.75, 0.62))
+	if off.length() >= HORSE_KEEP_M:
+		return pos
+	off = (off.normalized() if off.length_squared() > 0.0001 else Vector2(1.0, 0.0)) * HORSE_KEEP_M
+	var to := hb.global_transform * Vector3(off.x, q.y, clampf(q.z, -0.75, 0.62) + off.y)
+	return Vector3(to.x, pos.y, to.z)
 
 
 static func _wolf_leaps() -> bool:
