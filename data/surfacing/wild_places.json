@@ -697,7 +697,13 @@
   "helm_pin": "the pin of a steering oar",
   "supper_bread": "half a loaf from the drowned village",
   "village_door_key": "a key to a house in the water",
-  "wrapped_drumstick": "a wrapped drumstick"
+  "wrapped_drumstick": "a wrapped drumstick",
+  "chest_spoon": "a silver spoon with an M",
+  "coffin_nail": "a coffin nail",
+  "cross_splinter": "a splinter from a wooden cross",
+  "drowned_ribbon": "a ribbon off a cradle",
+  "tub_hoop": "the hoop of a wash tub",
+  "wet_hatband": "a hatband, still damp"
  },
  "templates": {
   "shrine": {

@@ -870,7 +870,13 @@
   "helm_pin": {"name": "Pin of a steering oar", "desc": "Whalebone, as long as a finger. It is always as warm as if somebody had just let go of it."},
   "supper_bread": {"name": "Half a loaf from the drowned village", "desc": "Wrapped in a cloth with a double knot. It is still warm. It has been warm for two hundred years."},
   "village_door_key": {"name": "Key to a house in the water", "desc": "Iron, long as a hand, and never rusty. The door it fits stands open."},
-  "wrapped_drumstick": {"name": "Wrapped drumstick", "desc": "The head is bound in reindeer skin. In the hand it is quite still. On a table it turns until it points north."}
+  "wrapped_drumstick": {"name": "Wrapped drumstick", "desc": "The head is bound in reindeer skin. In the hand it is quite still. On a table it turns until it points north."},
+  "chest_spoon": {"name": "Silver spoon with an M", "desc": "There were twelve. She said that eleven were enough for two people."},
+  "coffin_nail": {"name": "Coffin nail", "desc": "It was over. He was better nailed down than you thought, and nicer."},
+  "cross_splinter": {"name": "Splinter from a wooden cross", "desc": "Hold it between your teeth and blow, and it gives a note. It is not your note."},
+  "drowned_ribbon": {"name": "Ribbon off a cradle", "desc": "It was tied by somebody with small fingers. A cat has given it up to you, after some thought."},
+  "tub_hoop": {"name": "Hoop of a wash tub", "desc": "There are trotter marks along the upper edge, very evenly set."},
+  "wet_hatband": {"name": "Hatband, still damp", "desc": "It has been under water as far as the next parish, and on a gentleman the whole time."}
  },
  "instance_grammar": {
   "victim_belongings": [

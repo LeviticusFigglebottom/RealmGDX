@@ -2551,7 +2551,13 @@
   "helm_pin": {"tags": ["luxury"], "value": 22.0, "uses": ["trophy"], "doc": "Whalebone, as long as a finger. It is always as warm as if somebody had just let go of it.", "stack": 20, "unique": true},
   "supper_bread": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "Wrapped in a cloth with a double knot. It is still warm. It has been warm for two hundred years.", "stack": 20, "unique": true},
   "village_door_key": {"tags": ["luxury"], "value": 18.0, "uses": ["trophy"], "doc": "Iron, long as a hand, and never rusty. The door it fits stands open.", "stack": 20, "unique": true},
-  "wrapped_drumstick": {"tags": ["luxury"], "value": 15.0, "uses": ["trophy"], "doc": "The head is bound in reindeer skin. In the hand it is quite still. On a table it turns until it points north.", "stack": 20, "unique": true}
+  "wrapped_drumstick": {"tags": ["luxury"], "value": 15.0, "uses": ["trophy"], "doc": "The head is bound in reindeer skin. In the hand it is quite still. On a table it turns until it points north.", "stack": 20, "unique": true},
+  "chest_spoon": {"tags": ["luxury"], "value": 15.0, "uses": ["trophy"], "doc": "There were twelve. She said that eleven were enough for two people.", "stack": 20, "unique": true},
+  "coffin_nail": {"tags": ["luxury"], "value": 5.0, "uses": ["trophy"], "doc": "It was over. He was better nailed down than you thought, and nicer.", "stack": 20, "unique": true},
+  "cross_splinter": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "Hold it between your teeth and blow, and it gives a note. It is not your note.", "stack": 20, "unique": true},
+  "drowned_ribbon": {"tags": ["luxury"], "value": 7.0, "uses": ["trophy"], "doc": "It was tied by somebody with small fingers. A cat has given it up to you, after some thought.", "stack": 20, "unique": true},
+  "tub_hoop": {"tags": ["luxury"], "value": 6.0, "uses": ["trophy"], "doc": "There are trotter marks along the upper edge, very evenly set.", "stack": 20, "unique": true},
+  "wet_hatband": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "It has been under water as far as the next parish, and on a gentleman the whole time.", "stack": 20, "unique": true}
  },
  "hoards": {
   "none": {
