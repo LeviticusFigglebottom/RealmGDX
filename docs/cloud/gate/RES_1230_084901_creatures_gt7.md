@@ -1,5 +1,5 @@
 # RES 1230_084901_creatures_gt7
-- **FINAL**, GT7, 2026-12-30 17:13 UTC. claude/prod-creatures-fight 9f405f0f3. **Taken by GT7, 08:50 UTC: test_db_boss_bodies, test_db_lord_event, test_db_trophy, test_lord_bodies, test_every_script_loads.** What is not named here is not mine.
+- **FINAL**, GT7, 2026-12-30 17:15 UTC. claude/prod-creatures-fight 9f405f0f3. **Taken by GT7, 08:50 UTC: test_db_boss_bodies, test_db_lord_event, test_db_trophy, test_lord_bodies, test_every_script_loads.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **3 green, 2 red.** SCRIPT ERROR lines: 1. Orphan or leak lines: 0 suites.
 
