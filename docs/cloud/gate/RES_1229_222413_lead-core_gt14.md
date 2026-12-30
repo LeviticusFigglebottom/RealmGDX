@@ -1,8 +1,8 @@
-# Result 1229_222413_lead-core_gt14 (part, 4 to come, 04:17 UTC, by GT14)
+# Result 1229_222413_lead-core_gt14 (part, 9 to come, 04:23 UTC, by GT14)
 - branch: claude/cloud-z-r29 @ 6cde80064; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
 - **67 pass, 7 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 20
 
-**Taken by GT14, still to come:** test_story_play_war_2, test_story_play_crown, test_stories_journey, test_valley_matters_2. What is not named is free.
+**Taken by GT14, still to come:** test_story_play_war_2, test_story_play_crown, test_stories_journey, test_valley_matters_2, test_errands_walked, test_pleas_chronicle, test_villains_journey, test_wild_scenic_reach, test_place_worth. What is not named is free.
 Running now: test_story_play_war_2, test_story_play_crown
 
 - Helps GT7 (part 5 of 6, rows 5, 11, 17 and so on) from the end upwards, as the lead asks in INBOX_GT14, 00:50 UTC. Reds stand here the moment they are known.
@@ -12,6 +12,7 @@ Running now: test_story_play_war_2, test_story_play_crown
 - `test_orientation_live` OQ11 alone (18 of 19, `rode` false): **OLD and the test's**, same row and shape on 86ae5988 and fed5ee5c; he must look at the mare (GT3). It is **green on the ui round, 160fd36d90** (GT13, RES_1230_005942_ui-final2), so it goes when that joins. The bed at the Flagon's door that GT7 feared for this suite fells no row here. Not repeated.
 - GT7's part (5) being through, GT14 goes on with **GT4's part 2 from row 1088 upwards**: the rows are named in the line "Taken by GT14" above.
 - `test_dg_earth_e2e` HITCH, **a time**: finished ground is put in place in 8.5 ms where 8 are allowed, with one game beside it; everything else green. It swings with the box: red on 7ee51b28, green on 160fd36d today. Alone once more: see its row.
+- `test_dg_earth_e2e`: the repeat alone is green (its red was a time beside another game).
 
 | suite | commit | verdict | exit | seconds | peak MB | SCRIPT ERROR | leak lines | beside at start |
 |---|---|---|---|---|---|---|---|---|
