@@ -11,3 +11,5 @@
   [FAIL][ARCH] Belorgard architecture: voxel scene budget (<= 120 mesh surfaces, <= 560 MultiMeshes), >= 14 structures, 0 floating (dc=116, mesh_surfaces=133, multimeshes=18, structures=36, floating=0)
   [FAIL][ARCH] Belorgard architecture: voxel scene budget (<= 120 mesh surfaces, <= 560 MultiMeshes), >= 14 structures, 0 floating (dc=116, mesh_surfaces=133, multimeshes=18, structures=36, floating=0)
 ```
+
+**The ARCHPART lines are the same 125 nodes and 133 surfaces as on fa67e373; the list is in RES_1230_110841_perf-arch-e_gt5.md.** The only differences in the ARCH line: 18 MultiMeshes instead of 17, and so dc 116 instead of 115.
