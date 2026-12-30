@@ -1,8 +1,8 @@
 """How much air each lord needs, by what he is doing, for the halls that are built for him.
 
 Writes data/dungeons/db/lord_tops.json from data/creatures/boss_*.json: for every lord and every posture the height of
-his body over the floor he stands on, ring by ring (metre by metre from his middle outward, whichever way he faces), and
-the width of his way. game/world/dungeons/tests/test_lord_rooms.gd holds the halls against it.
+his body over the floor he stands on, by direction (WAYS of them, the first straight
+ahead, then round towards his +x side) and metre by metre from his middle outward, and the width of his way. game/world/dungeons/tests/test_lord_rooms.gd holds the halls against it.
 
   python -B tools/creatures/lord_tops.py          write it
   python -B tools/creatures/lord_tops.py check    exit 1 when it is not what the bodies say
@@ -20,6 +20,7 @@ import tuck  # noqa: E402
 
 OUT = os.path.join(ROOT, "data", "dungeons", "db", "lord_tops.json")
 STEPS = 25
+WAYS = 16
 # what he cannot choose by the roof, first; `_c` (and the tearing): with a pillar of his own place in his hands
 POSTURES = {
     "stands": ["stand", "notice", "rest", "feed", "idle", "offer"],
@@ -56,10 +57,15 @@ def tops(spec):
                 if name != "carries":
                     p = p[bare]
                 ring = np.floor(np.hypot(p[:, 0], p[:, 2])).astype(int)
-                for r in np.unique(ring):
-                    rings[int(r)] = max(rings.get(int(r), 0.0), float(p[ring == r, 1].max()))
+                way = np.round(np.arctan2(p[:, 0], p[:, 2]) / (2.0 * np.pi) * WAYS).astype(int) % WAYS
+                key = way * 1000 + ring
+                for k in np.unique(key):
+                    rings[int(k)] = max(rings.get(int(k), 0.0), float(p[key == k, 1].max()))
         if rings:
-            out[name] = [round(max(0.0, rings.get(r, 0.0)), 2) for r in range(max(rings) + 1)]
+            out[name] = []
+            for w in range(WAYS):
+                far = max([k % 1000 for k in rings if k // 1000 == w], default=-1)
+                out[name].append([round(max(0.0, rings.get(w * 1000 + r, 0.0)), 2) for r in range(far + 1)])
     if left:
         out["other"] = sorted(left)
     wide = 0.0
@@ -79,8 +85,8 @@ def text():
         with open(f, encoding="utf8") as h:
             spec = json.load(h)
         lords[spec["id"]] = tops(spec)
-        print(spec["id"], {k: (max(v) if k not in ("way_m", "other") else v) for k, v in lords[spec["id"]].items()})
-    doc = ("What air each lord needs: by posture, the height of his body (metres over his floor) in each ring of a metre from his middle outward; "
+        print(spec["id"], {k: (max(max(w, default=0.0) for w in v) if k not in ("way_m", "other") else v) for k, v in lords[spec["id"]].items()})
+    doc = ("What air each lord needs: by posture, the height of his body (metres over his floor) in 16 directions (the first ahead of him), metre by metre from his middle outward; "
            "`carries`: with a pillar of his own place in his hands; `way_m`: how wide he goes. tools/creatures/lord_tops.py writes it.")
     body = ",\n".join('  %s: {\n%s\n  }' % (json.dumps(k), ",\n".join("   %s: %s" % (json.dumps(c), json.dumps(v[c])) for c in v)) for k, v in lords.items())
     return '{\n "doc": %s,\n "lords": {\n%s\n }\n}\n' % (json.dumps(doc), body)
