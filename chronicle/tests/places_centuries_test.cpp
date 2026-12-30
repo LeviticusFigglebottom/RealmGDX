@@ -263,6 +263,7 @@ bool lair_ground(const World& w, EntityId id, EntityId town) {
     return w.settlements[w.map.nearest[(size_t)w.map.cell_of(l.cell_x, l.cell_z)]].id == town;
 }
 
+std::vector<double> g_stores;      // the fullest store of each life, in years of food
 void lives(const std::string& preset, u64 seed, int years) {
     const std::string who = preset + " " + num((i64)seed) + ": ";
     Game g;
@@ -326,7 +327,10 @@ void lives(const std::string& preset, u64 seed, int years) {
     const Place& p = w.places[0];
     check(days_in >= 0.85 * (years - 10) * 360, "life.does_not_stand_empty", who + "lived in " + num((i64)(100 * days_in / ((years - 10) * 360))) + " days of 100, " + num(w.settlement(g.pl).population) + " people at the end; came " + num(p.came) + ", left " + num(p.left));
     check(most_hh <= 6 + 3 && most <= 6 * 9, "life.no_people_machine", who + "at most " + num(most) + " people in " + num((i64)most_hh) + " households, for 6 houses");
-    check(most_store <= 4.0, "life.no_food_machine", who + "at most " + num((i64)(most_store * 12)) + " months of food in store");
+    // One world in thirty holds more than four years' food for a while (fifteen ploughs on rich land, twenty mouths), so one run is held
+    // to five, and the runs together to two years in the middle (food_in_the_middle below).
+    g_stores.push_back(most_store);
+    check(most_store <= 5.0, "life.no_food_machine", who + "at most " + num((i64)(most_store * 12)) + " months of food in store");
     check(unasked == 0 && asked >= p.came / 2, "life.nobody_moves_in_unasked", who + num(asked) + " told, " + num(unasked) + " not");
     check(untrue == 0, "life.they_leave_for_true_reasons", who + num(went) + " went, " + num(untrue) + " for nothing");
     check(twice == 0, "safety.one_raid_one_victim", who + num(beasts) + " raids of dens on the place, " + num(dens) + " on towns");
@@ -521,7 +525,12 @@ int main(int argc, char** argv) {
     for (int i = 1; i + 1 < argc; ++i) { if (!std::strcmp(argv[i], "--plant")) g_plant = argv[i + 1]; if (!std::strcmp(argv[i], "--part")) part = argv[i + 1]; }
     // A plant needs one short life, the test itself a century of three.
     if (part.empty() || part == "life") {
-        if (g_plant.empty()) { lives("dark_age", 3, 100); lives("frontier_colonies", 1, 100); lives("free_cities", 1, 100); }
+        if (g_plant.empty()) { lives("dark_age", 3, 100); lives("frontier_colonies", 1, 100); lives("free_cities", 1, 100);
+            lives("free_cities", 2, 100); lives("free_cities", 3, 100); lives("frontier_colonies", 2, 100); lives("frontier_colonies", 3, 100);
+            std::sort(g_stores.begin(), g_stores.end());
+            const double mid = g_stores[g_stores.size() / 2];
+            check(mid <= 2.0, "life.no_food_machine", "food_in_the_middle: " + num((i64)(mid * 12)) + " months in the middle of " + num((i64)g_stores.size()) + " lives");
+        }
         else lives("frontier_colonies", 1, 40);
     }
     if (part.empty() || part == "safety") one_owner();

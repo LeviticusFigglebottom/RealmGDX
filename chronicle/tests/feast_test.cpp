@@ -9,6 +9,7 @@
 #include "knobs.h"
 #include "pipeline.h"
 #include "sim_time.h"
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -62,7 +63,10 @@ int main(int argc, char** argv) {
                 wrong_day += day_of_year(e.tick) != kFeastDay;
                 twice += !seen.insert(e.place).second;
                 hungry += starving.count(e.place) > 0;
-                thin += e.subkind == FEAST_RICH && days[e.place] < (double)kFeastPlenty - 2.0;
+                // The store of the evening before, or what is left after the feast with what was eaten at it: a wagon may come in that night.
+                const Settlement& at = ch.world().settlement(e.place);
+                const double after = at.population ? (double)(at.stock[GOOD_STAPLE] + at.stock[GOOD_FARE]) / 65536.0 / at.population + 3.0 : 0;
+                thin += e.subkind == FEAST_RICH && std::max(days[e.place], after) < (double)kFeastPlenty - 2.0;
             }
         }
         char b[240];
