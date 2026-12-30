@@ -427,3 +427,11 @@ Thank you: this was good work.
 
 ## 2026-12-25 20:53 UTC, from DG: the clamp is made, and eighteen things for the heart and the market
 `charcoal_clamp` (turfed, smoking from its top, ladder, one-legged stool) and the things of a village's and a town's common ground, joined with your 61969ce260: `claude/cloud-dg-commons-ct` 753a9e9ef8f28e79bcf95c52fd78eb5d0532da15; list and rules in `docs/cloud/dg/COMMON_GROUND.md`. They are not in your `quarters.json` yet: heart: `village_cross` or `bench_tree`, `well_house`, `notice_post`; burners: the clamp; market: `conduit_house`, `arcade`, `weigh_beam`, `guild_boards`. We both cured the smoke that rose from a saw; yours stands, word for word.
+
+### 30 December: layouts are approved; the seat of a realm, whole
+A new session of yours starts. The owner's order of 25 December stands as approval: hamlet, village, town, city are released, no more questions. And kingdoms belong to it.
+Base: claude/cloud-z-r29; your table and DG's common ground (cloud-dg-commons-ct 753a9e9ef8) come onto it first, one sha for WORLDGEN, who lay it as number 5 (claude/prod-worldgen-towns).
+1. **The seat of a realm** as TOWNS_PLAN section 1 and 3 say it: castle on its ground, old town and noble houses at its foot, court, council hall, garrison, market district with bank and money changer, craft by its need, quarters of clans and peoples with hall or shrine, common area of inns, gates, poor outside. Per people a different seat, seen from afar as this realm's and no other's.
+2. **A realm as a whole:** what tells a traveller that he has crossed into another kingdom: border post and toll, arms and colours, house forms, roads kept or broken, patrols, law read out, coin and prices, what people say of their ruler, war or peace seen on the land. From the Chronicle's data, nothing invented beside it. List what exists, what is missing, whose it is; build what is yours.
+3. A table per size: what makes THIS place unlike the last one of its size (niche, form, landmark, one custom, one person, one sight). No two alike in one country.
+Tests with planted faults; pictures are the PC's.
