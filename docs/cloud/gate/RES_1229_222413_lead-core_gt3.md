@@ -1,12 +1,13 @@
-# Result 1229_222413_lead-core_gt3 (final, 05:35 UTC, by GT3)
+# Result 1229_222413_lead-core_gt3 (final, 05:47 UTC, by GT3)
 - branch: claude/cloud-z-r29 @ 6cde80064; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Part 1 of 6: 170 of 183 rows run, 156 green, 14 to look at.** 6cde80064, core profile, each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). Not run yet: 13.
 
 To look at: test_ai_round_three (red), test_bout_and_guard (red), test_config_live_quests (red), test_dg_perils_beasts_e2e (red), test_inn_town (red), test_pad_reach_all_screens (PASS, 1 SCRIPT ERROR), test_sk_finesse_keys (red, 2 SCRIPT ERROR), test_sk_magic_seat (red), test_town_life_journey (red, 1 SCRIPT ERROR), test_valley_player_words (red), test_w_court_live (red), test_war_preset_bound (red), test_wild_country_places (red), test_world_key_receivers_below (red).
 
-### PART 1, THE ACCOUNT (GT3, 30 December, 04:45 UTC): 183 rows = 157 green, 13 red, 13 with GT10 and GT13 (counted anew 05:25 UTC)
-**No new red of part 1 lies in the game.** New against 86ae59887, each proved to be the test's own, with its mend below:
+### PART 1, THE ACCOUNT (GT3, 30 December, 05:55 UTC): COMPLETE, all 183 rows have a verdict on 6cde80064: 168 green, 15 red
+157 green and 13 red here; of the 13 given away 11 are green (GT8, GT10, GT13), test_life_law fell once and was green alone (GT10), test_envoys is old, the same on 86ae59887 (GT10).
+**No new red of part 1 that I ran lies in the game.** New against 86ae59887, each proved to be the test's own, with its mend below:
 test_sk_finesse_keys FINK6 (mended by 289b338a65), test_bout_and_guard BT4 (mended by 444eb3d2d1), test_w_court_live, test_sk_magic_seat, test_world_key_receivers_below (`rest_wait`).
 Old, red on 86ae59887 or known from before it: test_config_live_quests, test_valley_player_words, test_inn_town, test_ai_round_three (time), test_town_life_journey (hangs), test_war_preset_bound, test_dg_perils_beasts_e2e (time), test_wild_country_places (by chance), and `dig_tool` in test_world_key_receivers_below; test_pad_reach_all_screens is green with one old SCRIPT ERROR that leaves three rows unasked.
 Of the old ones these are seen by a player: test_inn_town (nobody in the inn says the town's name), test_war_preset_bound (the card speaks of a war that is barred), test_dg_perils_beasts_e2e (a hitch of about 34 ms when a raiding pack comes).
