@@ -94,7 +94,7 @@ func observers(by_fire := false, upright := false) -> Array:
 	var life := ValleyLawLife.of(valley)
 	if life != null:
 		out.append_array(life.towns_of(valley).observers(dl.ensure()))        # in a town of the country: its own people
-	var tf := TownFighters.of(valley)
+	var tf: TownFighters = valley.call(&"town_fighters") if valley != null and valley.has_method(&"town_fighters") else null
 	if tf != null:                           # who lies on the floor sees, but is not sent for (ValleyLaw._charge_seen)
 		for o: Dictionary in out:
 			if tf.is_floored(String(o.get("key", ""))):
