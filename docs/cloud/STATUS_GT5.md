@@ -1,6 +1,6 @@
 # STATUS GT5 (cloud test runner: nature*, look*, perf*)
 
-**30 December, 08:40 UTC: GT5 is alive, its queue is empty, it looks every three minutes** (until 09:40 UTC, six hours after the last request, if none comes). Session began 29 December 15:26 UTC. No claim of mine is open.
+**30 December, 08:40 UTC: GT5 is alive, its queue is empty, it looks every three minutes** (until six hours pass without a request; the last came at 08:43 UTC). Session began 29 December 15:26 UTC. No claim of mine is open.
 
 ## HANDOFF 30 December
 GT5 is a test runner: no game code of its own. Every verdict is in `gate/RES_<request>_gt5.md`; the reasons stand at the top or under Notes there.
