@@ -1,4 +1,4 @@
-# Result 1229_222413_lead-core_gt8 (127 answered, 31 to come, 30 December 02:42 UTC, by GT8)
+# Result 1229_222413_lead-core_gt8 (127 answered, 31 to come, 30 December 02:43 UTC, by GT8)
 - branch: claude/cloud-z-r29@6cde8006; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
 **Taken by GT8.** Running: test_enlist_absent, test_toll_takers_strike. Waiting: THIRD_test_world_key_receivers, test_beast_places, test_country_night, test_dg_bodies_a, test_dg_bodies_steep, test_fair_on_its_feast, test_hamlet_book, test_onward_journey, test_onward_villages, test_place_bodies, test_place_materials, test_plea_book, test_pleas_board, test_plot_expose, test_sk_traces, test_stop_and_ask_toll, test_story_engine, test_story_play_past, test_story_play_wild, test_town_bank, test_town_blessing, test_town_election_session, test_town_kinds3, test_town_model, test_valley_habits, test_wild_country_data, test_wild_places_change, test_wild_places_data, test_wild_scenic_forms_d.
@@ -26,6 +26,7 @@ Taken by GT8, 22:41 UTC (late: my watcher did not wake me for it): part 6 of 6, 
 - **test_sk_magic_words: OLD.** MG1, the prehistoric theme lacks refuse.cast_bowl and refuse.bowl on 86ae59887d as well.
 - **test_sk_finesse: OLD in FIN4** (the lead's list; red on 86ae59887d). FIN9, the whistle from 232 m, turns: red in the first run here (not arrived in 60 s), green in the second (47 s) and on 86ae59887d (7 s). The time she needs is the box's or the way's, 60 s is close to it.
 - **test_sk_magic_lich: OLD.** ML1 with the same words on 86ae59887d.
+- **test_country_parties turns:** CP1 red in the first run (two parties "Belunford" to "Belorgard" that travel Belorgard to Belorgard), green in the second, and green on 86ae59887d in its one run. No verdict that it is new; the first run had two others beside.
 
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
 |---|---|---|---|---|---|
