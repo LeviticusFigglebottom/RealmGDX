@@ -1,8 +1,8 @@
-# Result 1230_085504_worldgen_gt12 (part, 2 to come, by GT12, 09:40 UTC)
+# Result 1230_085504_worldgen_gt12 (part, 1 to come, by GT12, 09:41 UTC)
 - branch: claude/prod-country-b11 @ a304b32025; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
-- **19 pass, 5 not, 2 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 9
+- **20 pass, 5 not, 1 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 9
 
-**GT12 holds: test_region_callers.on_A_a73f4df0, test_village_ground.again.** What is not named here or below is free.
+**GT12 holds: test_village_ground.again.** What is not named here or below is free.
 
 **This request was replaced at 09:02 UTC by 1230_090204_worldgen (7d0542febb: one commit more, two typed comparisons, in data_root.gd and settlement_planner.gd).** I saw that only at 09:42. All rows here ran on a304b32025; the lane says that points 3 and 5 stay good. Nothing more is begun here.
 
@@ -86,6 +86,7 @@ test_rock_bars RW9 red again alone, the same numbers. The rooms' fitting: test_h
 | test_place_ground | a304b320 | pass | 237 | 3.2 | 0 | 1 |
 | test_post_rail | a304b320 | pass | 119 | 3.9 | 0 | 1 |
 | test_region_callers | a304b320 | **FAIL** rc=1 | 127 | 4.2 | 0 | 2 |
+| test_region_callers.on_A_a73f4df0 | a73f4df0 | pass | 99 | 3.9 | 0 | 2 |
 | test_river_fall | a304b320 | pass | 149 | 3.9 | 0 | 1 |
 | test_rock_bars.again | a304b320 | **FAIL** rc=1 | 236 | 5.2 | 0 | 0 |
 | test_rock_bars | a304b320 | **FAIL** rc=1 | 279 | 4.9 | 0 | 1 |
