@@ -477,7 +477,7 @@ func _build_banner(v: Node) -> void:
 	v.add_child(root)
 	var realm := _realm_row(v)
 	_banner_of = int(realm.get("id", 0))
-	var pole: Node3D = RealmArms.standard((v.get(&"session") as Object).get(&"chronicle") as Object, realm) if not realm.is_empty() else null      # cloud CT: the realm's own arms by the door, facing whoever comes
+	var pole: Node3D = (ValleyLife.of(v).provider("realm_arms") as RealmArms).standard((v.get(&"session") as Object).get(&"chronicle") as Object, realm) if not realm.is_empty() and ValleyLife.of(v).provider("realm_arms") is RealmArms else null      # cloud CT: the realm's own arms by the door, facing whoever comes
 	if pole != null:
 		root.add_child(pole)
 		pole.global_position = StandIns.low_ground(world, at + out_dir * 0.55 + side * 2.5)

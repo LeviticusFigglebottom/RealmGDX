@@ -22,9 +22,9 @@ const RADIUS_M := 0.75
 const POST_ALONG_M := 6.0
 const PAD := HeraldryGenerator.BANNER_PAD_DEPTH
 
-static var _meshes: Dictionary = {}                    # digest -> ArrayMesh
+var _meshes: Dictionary = {}                           # digest -> ArrayMesh (not static: a mesh must not outlive the renderer)
 static var _arms: Dictionary = {}
-static var _baking: Dictionary = {}                    # digest -> [task, [mesh]]
+var _baking: Dictionary = {}                           # digest -> [task, [mesh]]
 static var planted := ""                               # tests only: "blue": one banner for all; "stale": the first owner's for good
 
 var rows: Array = []                                   # {id, at: Vector2, face: Vector2, town} or {.., realm} at a post
@@ -57,28 +57,41 @@ static func _arms_new(ch: Object, realm: Dictionary) -> Dictionary:
 
 
 ## The banner's mesh is made on a worker (it is thirty milliseconds of work); true once it is there.
-static func ready(arms: Dictionary) -> bool:
+func ready(arms: Dictionary) -> bool:
+	_claim(false)
 	var key := HeraldryGenerator.arms_digest(arms)
-	if _meshes.has(key):
-		return true
-	if not _baking.has(key):
+	if not _meshes.has(key) and not _baking.has(key):
 		var out: Array = []
-		_baking[key] = [WorkerThreadPool.add_task(func() -> void: out.append(_bake(arms))), out]
-	elif WorkerThreadPool.is_task_completed(int(_baking[key][0])):
-		WorkerThreadPool.wait_for_task_completion(int(_baking[key][0]))
-		if _meshes.size() > 24:
-			_meshes.clear()
-		_meshes[key] = _baking[key][1][0]
-		_baking.erase(key)
-		return true
-	return false
+		_baking[key] = [WorkerThreadPool.add_task(_bake_into.bind(out, arms)), out]
+	return _meshes.has(key)
 
 
-static func mesh_of(arms: Dictionary) -> ArrayMesh:
+## Takes what the workers have done; `all`: waits for the rest (a task nobody claims keeps its mesh past the renderer's end).
+func _claim(all: bool) -> void:
+	for key: String in _baking.keys():
+		if all or WorkerThreadPool.is_task_completed(int(_baking[key][0])):
+			WorkerThreadPool.wait_for_task_completion(int(_baking[key][0]))
+			if not all:
+				if _meshes.size() > 24:
+					_meshes.clear()
+				_meshes[key] = _baking[key][1][0]
+			_baking.erase(key)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		_claim(true)
+
+
+func mesh_of(arms: Dictionary) -> ArrayMesh:
 	var key := HeraldryGenerator.arms_digest(arms)
 	if not _meshes.has(key):
 		_meshes[key] = _bake(arms)
 	return _meshes[key]
+
+
+static func _bake_into(out: Array, arms: Dictionary) -> void:
+	out.append(_bake(arms))
 
 
 static func _bake(arms: Dictionary) -> ArrayMesh:
@@ -91,7 +104,7 @@ static func _bake(arms: Dictionary) -> ArrayMesh:
 
 
 ## The banner of `realm` (a row of get_realms) as a node; its cloth looks to +Z.
-static func standard(ch: Object, realm: Dictionary) -> Node3D:
+func standard(ch: Object, realm: Dictionary) -> Node3D:
 	var arms := arms_of(ch, realm)
 	var n := MeshInstance3D.new()
 	n.name = "Standard"
@@ -273,6 +286,7 @@ func stand(lv: Node) -> void:
 			if (f["realms"] as Dictionary).has(int(f["towns"][sid]["owner"])):
 				ready(arms_of((lv.get(&"session") as Object).get(&"chronicle"), f["realms"][int(f["towns"][sid]["owner"])]))
 		_gates = gates(rs, f["towns"]) + at_seats((region.get(&"design") as RegionDesign).settlement_recs, f["towns"])
+	_claim(false)
 	rows = _gates + _posts(lv, w, region, f)
 	var p := Vector2((a as Node3D).global_position.x, (a as Node3D).global_position.z)
 	var want := {}

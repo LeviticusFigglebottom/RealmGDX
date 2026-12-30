@@ -104,10 +104,11 @@ func _land(sd: int) -> void:
 func _cloth() -> void:
 	var a := HeraldryGenerator.generate_for_faction({"id": 1, "name": "the Kingdom of Aa"}, 11, "")
 	var b := HeraldryGenerator.generate_for_faction({"id": 2, "name": "the Duchy of Bee"}, 11, "")
-	var ma := RealmArms.mesh_of(a)
+	var ra := RealmArms.new()
+	var ma := ra.mesh_of(a)
 	var box := ma.get_aabb()
 	_gate("RA3", box.size.y > 3.0 and box.size.y < 3.6 and absf(box.position.y) < 0.13 and absf(box.get_center().x) < 0.2 and box.size.x < 2.4, "a banner of a man's height and as much again, its foot on the ground", str(box))
-	_gate("RA3", RealmArms.mesh_of(a) == ma and RealmArms.mesh_of(b) != ma and String(a["blazon"]) != String(b["blazon"]), "one mesh a coat of arms, another realm another", "%s / %s" % [a["blazon"], b["blazon"]])
+	_gate("RA3", ra.mesh_of(a) == ma and ra.mesh_of(b) != ma and String(a["blazon"]) != String(b["blazon"]), "one mesh a coat of arms, another realm another", "%s / %s" % [a["blazon"], b["blazon"]])
 
 
 func _post() -> void:
