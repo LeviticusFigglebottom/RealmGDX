@@ -99,7 +99,7 @@ static func build(nodes: PackedFloat32Array) -> Dictionary:
 		if is_nan(lz):
 			continue
 		var turn := atan2(_face_z(tops, lx - 1.0, ly - 0.4) - _face_z(tops, lx + 1.0, ly - 0.4), 2.0)
-		var half := Vector3(float(led[2]), 0.6, float(led[3]))
+		var half := Vector3(float(led[2]), 1.1, float(led[3]))      # (down into the face: its flat underside was a dark slot)
 		var xf := Transform3D(Basis(Vector3.UP, clampf(turn if is_finite(turn) else 0.0, -0.6, 0.6)), Vector3(lx, ly - half.y, lz))
 		RockBody._stone(buf, shapes, xf, half, RockBody._cut(half, 0.93, k * 7, 41, SEED), true)
 		trees.append(Vector3(lx + (0.5 if k == 1 else -0.4), ly - 0.05, lz))

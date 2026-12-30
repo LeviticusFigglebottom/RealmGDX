@@ -744,7 +744,7 @@ void fragment() {
 		// The falls' cliff: the country's rock in the home valley, black and shining where the spray reaches it, moss in the damp beyond.
 		vec2 to = max(abs(world_pos.xz - falls_at.xy) - vec2(falls_at.z, 5.0), vec2(0.0));
 		bool grown_rock = fract(face_kind) > 0.05 && fract(face_kind) < 0.07;
-		if (length(to) < 34.0 && mat == M_ROCK && (world_nrm.y > 0.04 || (grown_rock && world_nrm.y < -0.04))) {
+		if (length(to) < 34.0 && mat == M_ROCK && (world_nrm.y > 0.04 || grown_rock)) {      // (a stone's plumb sides too: they stood dry and pale beside the water)
 			float off = length(to) - 3.0 * (1.0 - smoothstep(-1.0, 5.0, world_pos.y)) + (vnoise(world_pos.xz * 0.45 + 7.0) - 0.5) * 3.5 + (vnoise3(world_pos * vec3(1.7, 0.6, 1.7)) - 0.5) * 1.6;
 			if (!region_look) {
 				vec4 st = crag_stone(world_pos, world_nrm, px, grown_rock ? 0.45 : 0.0);
@@ -755,7 +755,7 @@ void fragment() {
 				NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(crag_turn(world_pos, px), 0.0)).xyz * 0.7 * k);
 			}
 			float bed = world_pos.y * 0.95 + (vnoise(world_pos.xz * 0.19 + 3.0) - 0.5) * 1.8;
-			alb *= mix(1.0, 0.56 + 0.34 * smoothstep(0.25, 0.75, vnoise(vec2(bed, 8.5))), 1.0 - smoothstep(16.0, 30.0, length(to)));      // a dark stone in darker beds, paler out on the dry hill
+			alb *= mix(1.0, 0.46 + 0.32 * smoothstep(0.25, 0.75, vnoise(vec2(bed, 8.5))), 1.0 - smoothstep(16.0, 30.0, length(to)));      // a dark stone in darker beds, paler out on the dry hill
 			float wet = 1.0 - smoothstep(2.5, 10.0, off);
 			float grows = smoothstep(0.50, 0.66, vnoise3(world_pos * vec3(0.9, 1.4, 0.9) + 11.0) * 0.7 + vnoise(world_pos.xz * 3.1) * 0.3 + 0.24 * smoothstep(0.45, 0.85, world_nrm.y));
 			float mossy = grows * smoothstep(0.5, 2.5, off) * (1.0 - smoothstep(12.0, 22.0, off)) * (1.0 - white);
