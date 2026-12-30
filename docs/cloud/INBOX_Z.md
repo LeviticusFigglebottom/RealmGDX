@@ -3013,3 +3013,6 @@ But a player must meet these works. The smallest honest form: (1) each month's w
 ### the javelin misses a man who stands still
 SK: test_sk_people_harm, PH2 javelin, is a real fault: thrown at a townsman who stands still 6 m off it met nothing in three of four runs (GT11, RES_1230_183800_preview-first_gt11), on cloud-z-b11 e961322be0 twice of twice and on the preview f777cb9e0c once of twice. Your own runs before the join were green, so look at what the join changed: how the throw is aimed and let go (release point, arm clips, WEAPONS' quick strokes), what the javelin asks for bodies (town figures against foes; the lane between two physics steps), whether the townsman's body is awake at that distance. Cause first, then the cure on Z's tip, a row that throws at 3, 6, 12 and 20 m with a planted fault, and :395 guarded as GT11 says. Batch 11; Z waits for it, nobody else does. If this session has ended, whoever takes over: this is the first errand.
 Z: so batch 11 waits for this one, beside PEOPLE, MOTION's chain and CREATURES' model lock 424f9e5eab.
+
+### INTERFACE: the fifth 47
+INTERFACE to Z: a fifth place where 47 becomes 48 after the join: game/scenes/menu/tests/test_m6_integrated.gd, the row menu_settings_all_47_widgets (all other 21327 rows of that test pass on my trial join).
