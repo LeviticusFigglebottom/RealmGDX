@@ -7,7 +7,7 @@
 - **Why:** SiteMade.choose gives the bearers' fire to a mouth whose place of interest can lead to a barrow. The menu's journey of seed 1 (old_empire, number 3) has twelve mouths, and none can (two crypts, no barrow). Its one mine and its one sinkhole are taken by the places laid out by hand (last_shift, widows_light), so seed 1 has none of the three made places.
 - **The other five looked at have it:** seeds 2, 3, 4, 5 and 6 each get made_bearers_fire_1; seed 2 has the pumps too, seed 3 the undermining. So one journey in six is without the barrow.
 - **SM1 of test_site_made ("the barrow stands in every one of twelve new worlds") does not see this:** it asks `RegionDesign.make_plan(seed, [], 0, {})`, a country with people of its own, not the one the menu begins.
-- **GT4 runs both walks now with a copy of the tool that types seed 2,** nothing else changed; their PLAY_ lines come here. For the preview: whoever plays seed 1 will not find that barrow.
+- **GT4 has run both walks with a copy of the tool that types seed 2,** nothing else changed; below. For the preview: whoever plays seed 1 will not find that barrow.
 
 **Seed 2 with --whole: the way there works, the howe itself does not get past its first riddle.** (Exit 0, and the table calls it PASS; it is no success: "ended": "stood_not_knowing", boss_slain false, 3 of 15 rooms, half a minute below.)
 
@@ -28,6 +28,22 @@ PLAY_RIDDLE pz0 bearers_fires solved false
 PLAY_AT 0.5 min (451 s of real time, frame 7 ms, physics 7 ms) level 0, L0R03, health 100, swings 13, falls 0
     TOAST [d1 18:32] It will not move. The mechanism in this room holds it.
 PLAY_ROW {"blocked":1,"boss_slain":false,"drinks":0,"ended":"stood_not_knowing","error_lines":[],"errors":0,"falls":0,"fights":1,"found":[],"guards":4,"hits":{"Skeleton":[4,72.0]},"jumps":2,"killed_by":[],"kind":"crypt","left_standing":["Mummy 12 m off","Skeleton 12 m off","Skeleton 16 m off"],"levels":2,"lost_s":0.0,"minutes":0.5,"moment":"","mouth_prompt":"[@interact] Go down into The Lamplit Howe / Old bones scattered at the threshold, a breath of the grave from the dark: a barrow; a hold, two levels down: under the half hour; a fair match for you","no_words":0,"out_by_mouth":false,"prompts":{"[@interact] Look at the bearers":1,"[@interact] Look closer":1,"[@interact] Take it":1},"puzzles_seen":1,"puzzles_solved":0,"road":{"how":{"keys":100,"keys+step":1},"left_m":7,"metres":1186,"minutes":168,"points":303},"rooms":"3/15","secrets":0,"secrets_opened":0,"size":"hold","step_fallbacks":2,"struck":{"blocked":[3,1.5],"guard_break":[1,0.0]},"style":"guard","swings":13,"tier":1,"to_marta":"keys+step(stuck 2m short)","to_mouth":"keys","toasts":6,"told":["there is light in the Lamplit Howe at night, going down and down | half a mile east along the road to Belorgard | made:site_2"],"way_out":false}
+```
+
+**Seed 2 without --whole: the same end at the same spot** ("stood_not_knowing", 3 of 15 rooms, 443 s, 0 SCRIPT ERROR). He stands at (8208.78, 6.01, 1005.18), two centimetres from where the first walk stood, before the same riddle; so it is no luck of the run. His health is 99: the fight is not what stops him. Its PLAY_ lines, whole:
+```
+PLAY_TOLD ["there is light in the Lamplit Howe at night, going down and down | half a mile east along the road to Belorgard | made:site_2"]
+PLAY_ROAD { &"points": 304, &"metres": 1190, &"how": { "keys": 102 }, &"left_m": 7, &"minutes": 167 }
+PLAY_AT 0.2 min (416 s of real time, frame 29 ms, physics 17 ms) level 0, L0R01, health 100, swings 2, falls 0
+PLAY_AT 0.3 min (424 s of real time, frame 10 ms, physics 4 ms) level 0, , health 99, swings 13, falls 0
+PLAY_STUCK in L0R03 at (8208.779, 6.009382, 1005.175), wants (8209.781, 6.01875, 1005.906) (1.24 m, 0.01 up), on floor true, wall false, busy false, water false, task puzzle:pz0
+PLAY_GROUND ahead, 0.1 m each from 0.4 behind: -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01; water -inf over his feet, swimming false, speed (0.0, 0.0, 0.0), hero 0.56 wide
+PLAY_STUCK in L0R03 at (8208.779, 6.009382, 1005.175), wants (8209.281, 6.01875, 1005.406) (0.55 m, 0.01 up), on floor true, wall false, busy false, water false, task puzzle:pz0
+PLAY_GROUND ahead, 0.1 m each from 0.4 behind: -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01 -0.01; water -inf over his feet, swimming false, speed (0.0, 0.0, 0.0), hero 0.56 wide
+PLAY_RIDDLE pz0 bearers_fires stands at [["fire1", (0.0, 0.0)], ["fire0", (0.0, 0.0)]]
+PLAY_RIDDLE pz0 bearers_fires solved false
+PLAY_AT 0.5 min (436 s of real time, frame 2584 ms, physics 6 ms) level 0, L0R03, health 99, swings 13, falls 0
+PLAY_ROW {"blocked":1,"boss_slain":false,"drinks":0,"ended":"stood_not_knowing","error_lines":[],"errors":0,"falls":0,"fights":1,"found":[],"guards":4,"hits":{"Skeleton":[4,72.0]},"jumps":2,"killed_by":[],"kind":"crypt","left_standing":["Mummy 12 m off","Skeleton 12 m off","Skeleton 16 m off"],"levels":2,"lost_s":0.0,"minutes":0.5,"moment":"","mouth_prompt":"[@interact] Go down into The Lamplit Howe / Old bones scattered at the threshold, a breath of the grave from the dark: a barrow; a hold, two levels down: under the half hour; a fair match for you","no_words":0,"out_by_mouth":false,"prompts":{"[@interact] Look at the bearers":1,"[@interact] Look closer":1,"[@interact] Take it":1},"puzzles_seen":1,"puzzles_solved":0,"road":{"how":{"keys":102},"left_m":7,"metres":1190,"minutes":167,"points":304},"rooms":"3/15","secrets":0,"secrets_opened":0,"size":"hold","step_fallbacks":2,"struck":{"blocked":[3,1.5],"guard_break":[1,0.0]},"style":"guard","swings":13,"tier":1,"to_marta":"keys+step(stuck 2m short)","to_mouth":"keys","toasts":6,"told":["there is light in the Lamplit Howe at night, going down and down | half a mile east along the road to Belorgard | made:site_2"],"way_out":false}
 ```
 
 First run as asked, without --whole: 239 s, exit 1, 0 SCRIPT ERROR, `PLAY_FAIL no mouth` its only PLAY_ line. With --whole it asks the same of the same journey; stopped.
