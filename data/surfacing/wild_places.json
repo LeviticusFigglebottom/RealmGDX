@@ -640,7 +640,11 @@
   "judges_ring": "the ring the judge was paid with",
   "mothers_thimble": "a robber's mother's thimble",
   "sextons_sheet": "the sexton's sheet",
-  "tenth_pebble": "a tenth pebble"
+  "tenth_pebble": "a tenth pebble",
+  "drowned_spoon": "a spoon from below",
+  "fish_in_a_leaf": "a piece of fish in a leaf",
+  "supper_bread": "half a loaf from the drowned village",
+  "village_door_key": "a key to a house in the water"
  },
  "templates": {
   "shrine": {

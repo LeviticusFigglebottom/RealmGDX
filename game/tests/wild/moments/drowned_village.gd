@@ -1,0 +1,97 @@
+extends RefCounted
+## The ninth bell. The stone is read, the bell freed; rung by day, or into the eight, it brings nothing. The ninth raises the village; whoever
+## goes down and stays down when the bell goes again is put on the bank and has it to do again the next evening. An evening broken off by a load
+## begins again. Two true answers of three, back up on the boards in time: they know.
+const END := "told"
+const HOUR := 15.0
+const FIRST := "stone"
+
+
+static func _way(m: PlaceMoment) -> Array:                 # the body's own: before the tower's door, in, corner by corner up to the bell
+	return m.pm.pl.bodies.hooks_of(m.id, "way").map(func(h: Dictionary) -> Vector3: return h["pos"])
+
+
+static func _up(p: Variant, m: PlaceMoment) -> void:
+	if p.v.player_actor.global_position.y - m.floor_y < 2.0:
+		await p.walk_keys(m.spot(), 1.0, 40.0)
+		for q: Vector3 in _way(m):
+			await p.walk_keys(q, 0.45, 12.0)
+	await p.walk_keys(m._belfry(), 0.5, 12.0)
+
+
+static func _down(p: Variant, m: PlaceMoment) -> void:
+	var w := _way(m)
+	w.reverse()
+	for q: Vector3 in w:
+		await p.walk_keys(q, 0.45, 12.0)
+
+
+static func _evening(t: Variant, p: Variant, m: PlaceMoment) -> bool:      # listens to the eight, and rings the ninth
+	var ok: bool = await t.until(p, func() -> bool: return m._rung >= 8, 60.0)
+	await t.do(p, m, "bell")
+	return ok and m.on()
+
+
+static func wrong(t: Variant, p: Variant, m: PlaceMoment) -> void:
+	await t.do(p, m, "stone")
+	await p.press_card("leave")
+	var again: bool = m.spots().any(func(s: Dictionary) -> bool: return s["key"] == "stone")
+	await _up(p, m)
+	await t.do(p, m, "bell")
+	var free := m.num("clear")
+	await t.do(p, m, "bell")
+	t._gate("DV1", not again and free == 1 and not m.on() and m.pm.said.has(m.word("by_day")), "the stone is read, the bell is free; by day it is a bell", str(m.pm.said.slice(-2)))
+	await t.to_hour(p, 19.0)
+	await t.until(p, func() -> bool: return m._rung >= 3, 30.0)
+	await t.do(p, m, "bell")
+	var into: bool = m.pm.said.has(m.word("into")) and m._rung == 0 and not m.on()
+	var nine := await _evening(t, p, m)
+	await t.until(p, func() -> bool: return m.has_thing("table"), 20.0)
+	t._gate("DV2", into and nine and m.folks._people.size() == int(m.rule("people")) and m._y < 0.0 and m._roofs.size() > 0 and m.has_thing("house0"),
+		"rung into the eight they begin again; the ninth, and the water is gone, the houses stand, twelve people have come out", "%d people, %d houses, water %.2f" % [m.folks._people.size(), m._roofs.size(), m._y])
+	await _down(p, m)
+	await t.to_spot(p, m, "sit")
+	m._bell = m.time                                          # (nobody waits out the street's three minutes here)
+	await t.until(p, func() -> bool: return m._rung >= 4, 20.0)
+	var high: float = m._face()
+	await t.until(p, func() -> bool: return not m.on(), 30.0)
+	t._gate("DV3", m.pm.said.has(m.word("caught")) and high > -0.1 and m.ended() == 0 and m.num("up") == 0 and m.flat(m.me(), m.spot()) < 2.0, "who stays in the street is put on the bank; that evening is spent",
+		"%.1f m from the spot, said %s" % [m.flat(m.me(), m.spot()), str(m.pm.said.slice(-1))])
+	t._gate("DV4", not m.calls(), "and it does not call again before tomorrow")
+	for q in m.asks().size():                                 # (every word of this tale that a script makes up from two pieces)
+		for k: String in ["", "_who", "_text", "_true", "_kind", "_true_a", "_kind_a"]:
+			if m.word("q%d%s" % [q, k]) == "":
+				t._gate("DV0", false, "no word q%d%s" % [q, k])
+
+
+## The next evening: the village is up when he saves.
+static func half(t: Variant, p: Variant, m: PlaceMoment) -> void:
+	await t.to_hour(p, 12.0)
+	await t.to_hour(p, 19.0)
+	await _up(p, m)
+	t._gate("DV5", await _evening(t, p, m), "the next evening it calls again")
+	m.put("up", 0)                                            # (what a load leaves of it: the test compares the numbers before and after)
+
+
+static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
+	t._gate("DV6", not m.on() and m.num("up") == 0 and not m.has_thing("house0") and m.num("clear") == 1, "broken off by a load it is water again, and the bell is still free")
+	m.put("up", 1)                                            # saved in the middle of it, the number says that they stand
+	m.again()
+	t._gate("DV8", m.num("up") == 0 and not m.on() and not "mo_up" in PlaceMoments.body_marks(m.kind, m.state()), "a save out of the middle does not leave the village standing")
+	if m.hour() < 18.5 or m.hour() > 23.0:
+		await t.to_hour(p, 19.0)
+	await _up(p, m)
+	await _evening(t, p, m)
+	await t.until(p, func() -> bool: return m.has_thing("table"), 20.0)
+	await _down(p, m)
+	for q in 3:
+		await t.do(p, m, "ask%d" % q)
+		await p.press_card("kind" if q == 2 else "true")
+		await p.frames(6)
+	t._gate("DV7", str(m._asked) == "[1, 1, 2]" and m._bell > 0.0, "three answers are given, and the bell is not far", str(m._asked))
+	await p.walk_keys(m.spot(), 0.8, 30.0)
+	await t.until(p, func() -> bool: return m.ended() != 0, 60.0)
+
+
+static func after(_t: Variant, _p: Variant, m: PlaceMoment) -> bool:
+	return m.has_thing("house0") and m.has_thing("light0") and not m.has_thing("table") and m.spots().is_empty()

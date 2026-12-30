@@ -70,7 +70,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	if nave > 0:
 		_nave(c, e, tx, tz, gone, nave == 2)
 	_loft(c, e, spec, lx, lz, gone)
-	_roofs(c, e, gone)
+	_roofs(c, e, spec, gone)
 	_drowned_things(e, tx, side, gone)
 	if D.used(spec, "burnt"):
 		D.scorch(c, 0.55)
@@ -401,7 +401,9 @@ static func _chimney(f: D.Frame, p: Vector3, top: float) -> void:
 
 
 ## The other roofs, each sunk and tilted its own way; one carries a boat.
-static func _roofs(c: PoiCanvas, e: PoiCanvas, gone: float) -> void:
+## (Each tells where it lies, hook `roof`. When the village has got up, `mo_up`, or the first of them for good, `mo_told`, the moment sets the
+## house down there (world/wild/moments/kinds/drowned_village.gd) and the sunk one is left out, with the same throws of the dice.)
+static func _roofs(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, gone: float) -> void:
 	var n := 3 if D.pitch(c) < 1.15 and not D.swept(c) else 2      # where they build steep, a roof is twice a roof
 	var made := 0
 	var boat := false
@@ -420,6 +422,9 @@ static func _roofs(c: PoiCanvas, e: PoiCanvas, gone: float) -> void:
 			continue
 		c.take(x, z, hx, hz)
 		made += 1
+		c.hook("roof", Vector3(x, 0.0, z), PI * 0.5 if turn else 0.0)
+		var up := D.used(spec, "mo_up") or made == 1 and D.used(spec, "mo_told")
+		var was := [c.vol.get_data(), e.vol.get_data()] if up else []
 		var ruin := clampf(gone * c.rrange(0.45, 1.15), 0.0, 0.95)
 		var sink := c.rrange(-0.5, 0.35) - ruin * 0.35
 		# Each has settled its own way: by the ridge or by the side.
@@ -440,6 +445,9 @@ static func _roofs(c: PoiCanvas, e: PoiCanvas, gone: float) -> void:
 			var top := eave + d * 0.5 * D.pitch(c)
 			var b := D.Frame.new(e, f.at, f.b).sub(Vector3(0.4, top - 0.06, 0.2), Basis(Vector3.UP, PI * 0.5 + 0.5) * Basis(Vector3.RIGHT, 0.2) * Basis(Vector3.BACK, 0.12))
 			D.skiff(b, 4.2, 0.0)
+		if up:
+			c.vol.set_data(was[0])
+			e.vol.set_data(was[1])
 
 
 ## Lane and yard under water: posts, the well's sweep, trees, gravestones, reeds at the edge.

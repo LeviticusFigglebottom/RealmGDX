@@ -813,7 +813,11 @@
   "judges_ring": {"name": "Ring the judge was paid with", "desc": "Gold, thin, a lady's or a rich man's little finger's. It has a dent, as if somebody had tried to bite it back into money."},
   "mothers_thimble": {"name": "Robber's mother's thimble", "desc": "Silver, and worn through at the tip. It was wrapped up better than the money."},
   "sextons_sheet": {"name": "Sexton's sheet", "desc": "Five lines in a careful hand. The last one has been added to, in yours."},
-  "tenth_pebble": {"name": "Tenth pebble", "desc": "Flat, wet to the touch, and white with lime on one side. The other nine lie in a row by the plague pit, by size."}
+  "tenth_pebble": {"name": "Tenth pebble", "desc": "Flat, wet to the touch, and white with lime on one side. The other nine lie in a row by the plague pit, by size."},
+  "drowned_spoon": {"name": "Spoon from below", "desc": "Horn, worn thin on the left side by people who eat with the right hand. It smells of leeks."},
+  "fish_in_a_leaf": {"name": "Piece of fish in a leaf", "desc": "Somebody's, who does not like fish. Another somebody has been over it for bones."},
+  "supper_bread": {"name": "Half a loaf from the drowned village", "desc": "Wrapped in a cloth with a double knot. It is still warm. It has been warm for two hundred years."},
+  "village_door_key": {"name": "Key to a house in the water", "desc": "Iron, long as a hand, and never rusty. The door it fits stands open."}
  },
  "instance_grammar": {
   "victim_belongings": [
