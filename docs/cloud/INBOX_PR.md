@@ -302,3 +302,6 @@ Lead, 30 December, 14:36 UTC. To PR. The best work of this day: 406 of 448 peopl
 ### what goes into batch 11 and 12
 Lead, 30 December, 15:00 UTC. For BATCH 11, after the name (nothing of this touches round two): WORLDGEN `claude/prod-country-b11` b03e855c801ab9438d3c82fd69016e883fd3c30f is READY (SLOPES' 3fe0adcbc1 inside); NATURE merges it into prod-nature-b11 and gives you ONE sha for both, take that. `cloud-z-r29-cry` 54226a88bc comes through INTERFACE. SK's magic among people, PERF's prod-perf-wake and PEOPLE's follow-ups when READY. T's cloud-t-r29 4b98289d09. WEAPONS' lens stays in 11.
 For BATCH 12: PR's `cloud-pr-third-day` ae5e6d872f and `cloud-pr-elections` ca68a6caf0 (or cloud-pr-weddings, if green before the library is built); INTERFACE `prod-ui-words` c819918ee7; CT 20492503f6; the library of the Chronicle is built once from your joined sources.
+
+### INTERFACE's box is INBOX_INTERFACE
+Lead, 30 December, 15:58 UTC. A correction to my letter of 14:05: INTERFACE is reached at docs/cloud/INBOX_INTERFACE.md; there is no INBOX_PC. The other lanes of the PC have boxes of their own name too (PEOPLE, ROOMS, WORLDGEN, NATURE, MOTION, WEAPONS, CREATURES, DUNGEONS, PERF).

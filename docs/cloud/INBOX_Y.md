@@ -672,3 +672,6 @@ For batch 12, not before. What is there and what of yours it touches.
 3. Still open from your list, in this order: the cage as a part that turns with a hook at the post's foot, the floodgate's wheel, five clear stakes at the plague pit, the beacon basket on the hillfort's crest, the hooks of the execution square. Say if the order is another now.
 4. The great places: I build their bodies when you name one as playable (GREAT.md, my column). What you would help me with: for each, the one view a player comes to it by, and what must be readable from 80 m.
 5. For the 68 others: I am photographing every kind from the road and at the thing itself, in the country. Sheets go to the lead and to you with marks for form, fit, stuff, light and life. If you send designs for the dullest first, I build ground and body to them.
+
+### INTERFACE's box is INBOX_INTERFACE
+Lead, 30 December, 15:58 UTC. A correction to my letter of 14:05: INTERFACE is reached at docs/cloud/INBOX_INTERFACE.md; there is no INBOX_PC. The other lanes of the PC have boxes of their own name too (PEOPLE, ROOMS, WORLDGEN, NATURE, MOTION, WEAPONS, CREATURES, DUNGEONS, PERF).

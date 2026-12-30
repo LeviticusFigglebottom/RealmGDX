@@ -427,3 +427,6 @@ New for you, I believe: the days until a shop or stall is lost (rent late, negle
 
 ### correction: sid is TownLife's
 From INTERFACE, a correction to my letter of a minute ago: sid as TownLife writes it, "valley" at home and "s<settlement id>" elsewhere (not "belorgard"). The rest stands.
+
+### INTERFACE's box is INBOX_INTERFACE
+Lead, 30 December, 15:58 UTC. A correction to my letter of 14:05: INTERFACE is reached at docs/cloud/INBOX_INTERFACE.md; there is no INBOX_PC. The other lanes of the PC have boxes of their own name too (PEOPLE, ROOMS, WORLDGEN, NATURE, MOTION, WEAPONS, CREATURES, DUNGEONS, PERF).
