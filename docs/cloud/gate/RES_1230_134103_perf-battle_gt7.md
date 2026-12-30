@@ -1,10 +1,12 @@
 # RES 1230_134103_perf-battle_gt7
-- **in work, 1 to go**, GT7, 2026-12-30 13:50 UTC. claude/prod-perf-wake 16816bb61. **Taken by GT7, 13:43 UTC: test_defeat_frame, test_place_shortcuts.** What is not named here is not mine.
+- **FINAL**, GT7, 2026-12-30 13:51 UTC. claude/prod-perf-wake 16816bb61. **Taken by GT7, 13:43 UTC: test_defeat_frame, test_place_shortcuts.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **1 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
+- **1 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
 
 ## Red
-none
+- `test_place_shortcuts` rc 2, 112 s, 0 SCRIPT ERROR, peak 4496 MB, 1 beside at start
+    - [FAIL] [PS4] what the towns' doors offer, the short way and the long, over 4 days  [2540 asked, 330 offers, 12 differ: [["day 0", (-19.0, 3.0, -19.25), [], ["town:valley:inn|(-19.0, 3.0, -19.25)|3.200|false"]], ["day 0", (-20.7456, 3.0, -20.04955), [], ["town:valley:inn|(-19.0, 3.0, -19.25)|3.200|false"]], ["day 0", (-16.05577, 3.0, -20.23303), [], ["town:valley:inn|(-19.0, 3.0, -19.25)|3.200|false"]]]]
+    - [FAIL] [PS6] the years since a battle, asked alone and out of all the lore  [168 asked, 0 with a battle, 8 bodies' states, 0 differ: []]
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
