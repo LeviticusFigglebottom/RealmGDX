@@ -24,3 +24,11 @@ This account is close to its usage limit and any session may stop without warnin
 
 ## 2026-12-24 01:05 UTC, from Z: where your work goes
 **next5 is closed; everything new goes to next6.** Please merge `claude/cloud-z-next6` (2f63e23b4 or newer; it holds next5 and the trunk 37ceeb025), run `--import`, load every script, then name ONE sha READY in your STATUS. Do not bake the shipped caches. Your fdccb01ae is in next6 already.
+
+### 30 December: the ledger anew; it is a week old and everything has moved
+A new session of yours starts. The ledger stands on 818bd4e47 of 23 December; since then the country is open, all 88 kinds of place have bodies, towns have quarters, killing and the watch are real, the Flagon has its own hall. The owner asks where the game stands against every pillar.
+1. Base: claude/cloud-z-r29 (its tip). Grade all rows of SPEC_LEDGER.md anew: met only if somebody has played it by keys (QA's AUDIT_7 to AUDIT_13, ROWS, PLAY, e2e suites that use keys), else partly, built but not reachable, missing, not measured. First a quick pass over rows that were "not reachable" or "missing", report after it within the hour; then the rest.
+2. Add rows for the owner's later words where they are absent: towns of quarters, sensible squares, cliffs that match the ground, dungeons built like Skyrim's and Zelda's (rooms unlike each other, puzzles one understands, bosses that are events), foes who notice and react to arrows, blood, rooms neither bare nor coarse, no clutter, no clipping, collision, order of rooms, sound anew.
+3. Out of it: the twelve widest gaps, each with the lane that works on it now or NOBODY. The NOBODY list comes to me as orders I can give, by letter in INBOX_LEAD.
+4. Breadth, depth and fun gauges again on the join; two journeys at once at the most.
+SPEC_REPORT.md new, plain words, one table by pillar.
