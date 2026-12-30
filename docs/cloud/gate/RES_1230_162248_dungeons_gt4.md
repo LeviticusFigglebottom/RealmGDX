@@ -2,8 +2,10 @@
 - branch: claude/prod-dungeons-r29; run on 9d4e9a2d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 1 pass, 3 not green; SCRIPT ERROR 0
 
-**GT4 has all four points on 9d4e9a2da8.** To come: test_site_composer (killed by memory once, runs again), preset_check.
+**GT4 has all four points on 9d4e9a2da8.** **Final.** (Points 1 and 3 are an hour and a half late: they stood behind newer work here, which was GT4's fault.)
 
+- **(1) test_site_composer: 53 of 54, 0 SCRIPT ERROR** (45,741 on 6c82ca94, GT6): `rm["raised"]` is cured. made_bearers_fire_2 L1R02 and made_undermining_2 L0R07, red there, pass here. Red is one row: `[CO2:made_undermining_1] space -- ["L0 FIGHT_ROOM_TIGHT:L0R07:60<64"]`.
+- **(3) preset_check of the five: 3 faults, 0 SCRIPT ERROR.** The same room of made_undermining_1 (60 of 64), and last_procession's door L1E08 to L1R07: DOOR_BLOCKED_W 1, DOOR_BLOCKED_H 18, which you have mended since (eedbe8a49c). The other three are ok in every line. Whole output at the bottom.
 - (4) test_last_procession: green (98 s), 0 SCRIPT ERROR.
 - **(2) test_site_puzzles_by_hand, REALM_PZ_PURE=1: 26 of 27, 0 SCRIPT ERROR (1075 s, up to three games beside it). PH4, PH5 and PH8 all green.** Red is PH1 alone, the known row, word for word as on the hub from before: "9801 tangles, every one has a way on -- s3_site_12 pz1 pressure_plates: [plate4, (0.0, 0.0)] refused in"; the place itself was played to its end there (PH6 s3_site_12).
 
@@ -31,6 +33,52 @@ PH4, PH5 and PH8, whole:
 And the red one:
 ```
   [FAIL] PH1 9801 tangles, every one has a way on -- ["s3_site_12 pz1 pressure_plates: [\"plate4\", (0.0, 0.0)] refused in "]
+```
+
+preset_check, whole:
+```
+== last_procession (seed 4242, mixed_forest): The Last Procession, 19 rooms, 2 levels, digest da150ebfd535
+  plan: ok
+  built in 13252 ms, the end seen from 0 places in the first room
+  steps: 32 down, 53 wide, risers 4, 64 high over them, disc 98, 133697 stands (294 off the walked floor), 0 out of his reach
+  walk: ["L1 DOOR_BLOCKED_W:L1E08:L1R07:1", "L1 DOOR_BLOCKED_H:L1E08:L1R07:18"]
+  shortcut: ok
+  space: ok
+  view: ok
+  play: ok
+== made_bearers_fire_1 (seed 4242, mixed_forest): The Lamplit Howe, 15 rooms, 2 levels, digest a70744329703
+  plan: ok
+  built in 15731 ms, the end seen from 0 places in the first room
+  walk: ok
+  shortcut: ok
+  space: ok
+  view: ok
+  play: ok
+== made_bearers_fire_2 (seed 4242, mixed_forest): The Lamplit Howe, 15 rooms, 2 levels, digest f7131188ff3f
+  plan: ok
+  built in 14336 ms, the end seen from 0 places in the first room
+  walk: ok
+  shortcut: ok
+  space: ok
+  view: ok
+  play: ok
+== made_undermining_1 (seed 4242, mixed_forest): The Hanging Bridges, 16 rooms, 2 levels, digest 409c905ea39b
+  plan: ok
+  built in 11564 ms, the end seen from 0 places in the first room
+  walk: ok
+  shortcut: ok
+  space: ["L0 FIGHT_ROOM_TIGHT:L0R07:60<64"]
+  view: ok
+  play: ok
+== made_undermining_2 (seed 4242, mixed_forest): The Hanging Bridges, 16 rooms, 2 levels, digest 995a83e74ca2
+  plan: ok
+  built in 17246 ms, the end seen from 0 places in the first room
+  walk: ok
+  shortcut: ok
+  space: ok
+  view: ok
+  play: ok
+PRESET CHECK faults=3
 ```
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
