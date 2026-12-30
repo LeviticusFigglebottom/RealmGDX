@@ -198,3 +198,4 @@ test_creatures BAKED: 36 of 168 baked creatures are older than their data on 7a0
 On the base 6cde8006 (rows base6cde8006) test_db_boss_bodies and test_wild_monsters are green: both reds came with this branch.
 - test_db_boss_bodies BB3: a body without faces is no longer staggered (on the base it is: "(staggered)", here "()").
 - test_wild_monsters: its rows pass; two SCRIPT ERRORs, both by way of the test's own _felt (line 56): it attaches a player_controller to a RigActor whose `anim` is still null, and rig_actor.gd:495 asks anim.getting_on.
+- test_lord_roofs is new on this branch, so there is no base row. 147 of 588 checks are red, the same 147 beside another game and alone: LR2 112 (the hall is lower than the blow he raises over too much of the floor), LR3 35 (a plain blow too). At nought in a hundred: the roost dragon in his own roost at every tier (LR2 and LR3), the hierophant and the bog hag in a blight, the naga oracle in a flooded depth.
