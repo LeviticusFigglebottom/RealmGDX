@@ -1,7 +1,7 @@
-# Result 1230_idle_z-r29-full_gt8 (37 answered, 10 to come, 30 December 06:32 UTC, by GT8)
+# Result 1230_idle_z-r29-full_gt8 (38 answered, 9 to come, 30 December 06:38 UTC, by GT8)
 - branch: claude/cloud-z-r29@11fb704d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: test_out_of_the_water, test_place_troubles_journey. Waiting: test_place_troubles_journey_2, test_plague_medicine_integrated, test_playable_slice_release, test_playable_wave2_wiring, test_playable_wave3_wiring, test_playable_wave4_wiring, test_playable_wave5_integrated, test_playable_world_wiring.
+**Taken by GT8.** Running: test_out_of_the_water, test_place_troubles_journey_2. Waiting: test_plague_medicine_integrated, test_playable_slice_release, test_playable_wave2_wiring, test_playable_wave3_wiring, test_playable_wave4_wiring, test_playable_wave5_integrated, test_playable_world_wiring.
 
 **Nobody asked for this; any request goes before it.** On the newest claude/cloud-z-r29: first GT8's three NEW reds of the core round (test_town_at_peace T5, test_valley_deeds_live, test_sk_magic_law ML12: cured or not?), then of what the profile `full` has beyond `core` (420 suites) the middle, rows 195 to 234 by the alphabet, test_mercenaries_integrated to test_playable_world_wiring. GT14 goes from the front, GT13 from the end; what is not named is free. A red runs on 86ae59887d too.
 
@@ -50,6 +50,7 @@
 | test_papermill_vellum_integrated | PASS | 0 | 48 | 0 | 0 |
 | test_person_foe | PASS | 0 | 53 | 0 | 0 |
 | test_place_shortcuts | PASS | 0 | 108 | 0 | 0 |
+| test_place_troubles_journey | PASS | 0 | 433 | 0 | 0 |
 | test_sk_magic_law | PASS | 0 | 289 | 0 | 0 |
 | test_town_at_peace | PASS | 0 | 126 | 0 | 0 |
 | test_valley_deeds_live | PASS | 0 | 97 | 0 | 1 |
