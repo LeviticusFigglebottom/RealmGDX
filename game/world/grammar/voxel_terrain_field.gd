@@ -1293,9 +1293,8 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 					mb = _shelf_material(x, z, h, _pool_bank(x, z, h, mb, river, s), s)
 				if grown_cliff and land_rev >= SPRAY_REV and _pool_shore(x, z) and (mb >> 2) in [Mat.MOSS, Mat.SCREE]:
 					mb = Mat.ROCK * 4 + 2                 # one shelf of stone: what is moss on it and what is wet the shader draws (falls_at), these lay there in squares
-				if grown_cliff and (mb >> 2) == Mat.WET and (by_cliff or (land_rev >= SPRAY_REV and _pool_shore(x, z))) and _beside_sheet(x, z) \
-						and h > ((11.05 if z < ValleyLandscapeBuilder.FALLS_LIP_Z - 2.2 else 9.0) if z < ValleyLandscapeBuilder.FALLS_LIP_Z else water_level + 0.1):      # (on the lip beside the sheet no water is drawn: VoxelOverworld.lip_rock)
-					mb = Mat.ROCK * 4 + 2                 # over the water: the shader wets it by how near the falls are, cell by cell it had a black saw's edge
+				if grown_cliff and (mb >> 2) == Mat.WET and (by_cliff or (land_rev >= SPRAY_REV and _pool_shore(x, z))) and h > water_level + 0.1:
+					mb = Mat.ROCK * 4 + 2                 # bed and bank are one stone: the shader wets it by how near the falls are. Cell by cell it showed as a black saw's edge where the water bends down to the lip, and as black holes through the sheet
 				if by_cliff and grown_cliff and h > water_level + 0.4 and (river > 0.6 or _beside_sheet(x, z)) and slope > _turf_holds(x, z, river, s):
 					mb = Mat.ROCK * 4 + 2                 # too steep for turf
 				elif by_cliff and grown_cliff and river > 1.0 and h > water_level + 1.5 and (mb >> 2) in [Mat.ROCK, Mat.SCREE, Mat.SAND, Mat.SOIL, Mat.GRAVEL, Mat.WET, Mat.LUSH, Mat.MOSS]:
@@ -1313,7 +1312,7 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 					if road < 1.5 and river > 2.0 and not padded and square_weight(x, z) <= 0.0:
 						rr[(lj - MARGIN) * nw + (li - MARGIN)] = 1
 					continue
-				if grown_cliff and not on_road and not padded and land_rev >= SPRAY_REV and ((by_cliff and (river > 0.6 and h > water_level + 0.1 or _beside_sheet(x, z))) or _pool_shore(x, z)):
+				if grown_cliff and not on_road and not padded and land_rev >= SPRAY_REV and (by_cliff or _pool_shore(x, z)):      # (under the sheet too: its steps stood beside the water as a pillar of blocks)
 					rr[(lj - MARGIN) * nw + (li - MARGIN)] = LIES_BENT
 					continue
 				if by_stream and z < -181.0:

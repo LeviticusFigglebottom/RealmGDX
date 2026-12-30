@@ -1098,6 +1098,11 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 			trodden.append(Vector3((it["pos"] as Vector2).x, (it["pos"] as Vector2).y, float(it["radius"]) + 1.0))
 	if ring == "mid":
 		_lips(out, c, fld, rects, circles, bare, look, home)
+		if home and is_instance_valid(overworld):
+			for g: Array in overworld.falls_growth:          # what holds on to the rock beside the falls (FallsRock._growth)
+				if rect.has_point(Vector2(g[1], g[3])) and not (snowy and look.snow_at(g[1], g[2], g[3], F.Mat.ROCK * 4 + 2) > 0.3):
+					var of: int = (F.Mat.LUSH if float(g[7]) < 0.5 else F.Mat.FOREST) * 4 + int(float(g[7]) * 3.9)
+					_put(out, g[0], g[1], g[2], g[3], g[4], g[5], g[6], look.ground_colour(g[1], g[2], g[3], of, false) if is_instance_valid(look) else M.top_color(of), g[7])
 	var quartered := not home and is_instance_valid(region) and (Quarter.tool_on or region.design.country_rev >= RegionSwitch.QUARTERED)
 	var gx0 := c.x * n
 	var gz0 := c.y * n

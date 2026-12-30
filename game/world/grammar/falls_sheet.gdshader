@@ -47,14 +47,17 @@ void strands(vec4 how, vec2 at, float down, float px, out vec3 col, out float al
 	col = mix(col, mix(vec3(0.040, 0.105, 0.100), body_color * 0.6, smoothstep(0.62, 0.9, b) * 0.35) * (0.72 + 0.56 * boil), still);
 	white *= 1.0 - still;
 	alpha = smoothstep(0.0, 0.18, how.b * 1.5 - (1.0 - strand) * 0.9);
-	// Where the strands part one sees the rock.
+	// Where the strands part one sees deeper water, and only where a step's rock stands out of the wall the rock itself: these places stay
+	// where they are while the water runs by. Torn everywhere, the sheet was full of dark holes.
+	float juts = smoothstep(0.64, 0.76, vnoise(vec2(at.x * 0.55 + 3.0, at.y * 0.30 - 7.0))) * smoothstep(0.30, 0.60, down) * (1.0 - smoothstep(0.86, 1.0, down));
 	float open = smoothstep(0.15, 1.0, down) * 0.46;
 	float torn = smoothstep(open - 0.03, open + 0.10, mix(strand, strand * 0.55 + clots * 0.45, smoothstep(0.4, 0.95, down)));
 	if (veil > 0.5) {
 		alpha *= smoothstep(0.55, 0.66, mix(strand, clots, 0.35 + 0.4 * down)) * 0.8 * smoothstep(0.05, 0.4, how.r);
 		col = mix(col, foam_color, 0.7);
 	} else {
-		alpha *= mix(0.93, 1.0, max(white, how.g)) * mix(1.0, torn, step(0.001, down));
+		alpha *= mix(0.93, 1.0, max(white, how.g)) * mix(1.0, torn, juts);
+		col = mix(col, deep_color * 1.15, (1.0 - torn) * (1.0 - juts) * step(0.001, down) * 0.45);
 	}
 }
 

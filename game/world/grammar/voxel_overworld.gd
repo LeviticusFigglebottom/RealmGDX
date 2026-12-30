@@ -3147,8 +3147,12 @@ func _mount_falls(arr: Array) -> void:
 	_build_falls_spray()
 
 
+var falls_growth: Array = []          # what grows on that rock: GroundCarpet lays it
+
+
 ## The rock of the falls' cliff (FallsRock): drawn in the ground's own material, walked on as it is drawn.
 func _mount_cliff(job: int, made: Array) -> void:
+	falls_growth = []
 	if job < 0:
 		return
 	WorkerThreadPool.wait_for_task_completion(job)
@@ -3158,6 +3162,17 @@ func _mount_cliff(job: int, made: Array) -> void:
 	add_child(FallsRock.body_of(got))
 	if not visuals:
 		return
+	falls_growth = got["growth"]
+	for k in (got["trees"] as Array).size():
+		var kind := "birch_a" if k != 1 else "pine_b"
+		if bank != null and bank.meshes.has(kind):      # a seedling that found a crack: small, crooked, out over the water
+			var mt := MeshInstance3D.new()
+			mt.name = "FallsSeedling%d" % k
+			mt.mesh = bank.meshes[kind]
+			var small := [0.36, 0.24, 0.30][k] as float
+			mt.transform = Transform3D(Basis.from_euler(Vector3(0.20, 1.3 + 2.1 * float(k), 0.10)).scaled(Vector3(small, small * 0.9, small)), got["trees"][k])
+			mt.visibility_range_end = 120.0
+			add_child(mt)
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, got["arrays"])
 	mesh.surface_set_material(0, home_ground_material())

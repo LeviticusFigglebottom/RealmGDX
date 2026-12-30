@@ -219,21 +219,6 @@ float worn(vec2 xz, int own, float px) {
 	return sum;
 }
 
-// How near a way, a yard or a doorstep is, 0..1 (1 = under foot): two rings of looks at the covers, 0.9 and 2.1 m out.
-float by_a_way(vec2 xz, float px) {
-	if (px > 0.5) {
-		return 0.0;
-	}
-	float sum = 0.0;
-	for (int k = 0; k < 12; k++) {
-		float a = float(k) * 0.5236;
-		int m = cover_at(xz + vec2(cos(a), sin(a)) * ((k & 1) == 0 ? 2.1 : 0.9));
-		int c = m / 4;
-		sum += m >= 0 && ((c >= M_DIRT && c <= M_GRAVEL) || c == M_YARD || c == M_COBBLE_Z || c == M_KERB) ? 1.0 : 0.0;
-	}
-	return min(sum / 6.0, 1.0);
-}
-
 // How far up the slope the cover at xz is rooted: turf hangs down over what lies under it, blade by blade, a hand long here and
 // two feet there. Without it a patch on a hillside ended in the covers' own quarter metres, a saw's teeth seen from thirty metres.
 vec2 hung(vec2 xz, vec3 nrm, float px) {
@@ -760,19 +745,22 @@ void fragment() {
 		vec2 to = max(abs(world_pos.xz - falls_at.xy) - vec2(falls_at.z, 5.0), vec2(0.0));
 		bool grown_rock = fract(face_kind) > 0.05 && fract(face_kind) < 0.07;
 		if (length(to) < 34.0 && mat == M_ROCK && (world_nrm.y > 0.04 || (grown_rock && world_nrm.y < -0.04))) {
-			float off = length(to) + (vnoise(world_pos.xz * 0.45 + 7.0) - 0.5) * 3.5 + (vnoise3(world_pos * vec3(1.7, 0.6, 1.7)) - 0.5) * 1.6;
+			float off = length(to) - 3.0 * (1.0 - smoothstep(-1.0, 5.0, world_pos.y)) + (vnoise(world_pos.xz * 0.45 + 7.0) - 0.5) * 3.5 + (vnoise3(world_pos * vec3(1.7, 0.6, 1.7)) - 0.5) * 1.6;
 			if (!region_look) {
-				vec4 st = crag_stone(world_pos, world_nrm, px, grown_rock ? 1.0 : 0.0);
+				vec4 st = crag_stone(world_pos, world_nrm, px, grown_rock ? 0.45 : 0.0);
+				st.rgb = pow(st.rgb, vec3(1.6));      // it has been washed for a thousand years: beds and joints stand deep
 				float k = smoothstep(0.25, 0.55, length(world_nrm.xz) / max(abs(world_nrm.y), 0.05));
 				alb *= mix(vec3(1.0), st.rgb, k);
-				alb = mix(alb, vec3(dot(alb, vec3(0.36))) * vec3(1.04, 1.12, 0.78), st.a * 0.45 * k);
+				alb = mix(alb, vec3(dot(alb, vec3(0.36))) * vec3(1.04, 1.12, 0.78), st.a * 0.18 * k);
 				NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(crag_turn(world_pos, px), 0.0)).xyz * 0.7 * k);
 			}
-			float wet = 1.0 - smoothstep(1.0, 6.5, off);
+			float bed = world_pos.y * 0.95 + (vnoise(world_pos.xz * 0.19 + 3.0) - 0.5) * 1.8;
+			alb *= mix(1.0, 0.56 + 0.34 * smoothstep(0.25, 0.75, vnoise(vec2(bed, 8.5))), 1.0 - smoothstep(16.0, 30.0, length(to)));      // a dark stone in darker beds, paler out on the dry hill
+			float wet = 1.0 - smoothstep(2.5, 10.0, off);
 			float grows = smoothstep(0.50, 0.66, vnoise3(world_pos * vec3(0.9, 1.4, 0.9) + 11.0) * 0.7 + vnoise(world_pos.xz * 3.1) * 0.3 + 0.24 * smoothstep(0.45, 0.85, world_nrm.y));
-			float mossy = grows * smoothstep(0.5, 2.5, off) * (1.0 - smoothstep(9.0, 15.0, off)) * (1.0 - white);
-			alb = mix(alb, vec3(0.105, 0.150, 0.045) * (0.75 + 0.5 * vnoise(world_pos.xz * 5.0 + world_pos.y * 3.0)), mossy * 0.85);
-			alb *= 1.0 - 0.48 * wet;
+			float mossy = grows * smoothstep(0.5, 2.5, off) * (1.0 - smoothstep(12.0, 22.0, off)) * (1.0 - white);
+			alb = mix(alb, vec3(0.052, 0.088, 0.024) * (0.75 + 0.5 * vnoise(world_pos.xz * 5.0 + world_pos.y * 3.0)), mossy * 0.85);
+			alb *= 1.0 - 0.42 * wet;
 			falls_wet = wet * (1.0 - mossy * 0.7);
 		}
 	}
@@ -1109,8 +1097,8 @@ void fragment() {
 		// the level ground at its foot. Snow and chalk on it keep theirs.
 		spec *= mix(0.2, 1.0, pale);
 	}
-	rough = mix(rough, 0.38, falls_wet);
-	spec = mix(spec, 0.5, falls_wet);
+	rough = mix(rough, 0.24, falls_wet);
+	spec = mix(spec, 0.62, falls_wet);
 	ALBEDO = alb * albedo_gain;
 	ROUGHNESS = rough;
 	SPECULAR = spec;
