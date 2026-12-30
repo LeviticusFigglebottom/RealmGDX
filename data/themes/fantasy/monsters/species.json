@@ -282,6 +282,18 @@
     "Keep away from the cliff edge when they're about."
    ]
   },
+  "harpy_flock": {
+   "name": "Snatcher",
+   "plural": "Snatchers",
+   "collective": "flock",
+   "blurb": "A vulture as tall as a man's chest with an old woman's face, which it keeps perfectly still. They come down on a laid table together, and what they cannot carry off they foul.",
+   "rumours": [
+    "Up on the terraces they eat indoors now. The snatchers had the wedding table, and then they had the cloth.",
+    "Never look for the one that is looking at you. The other two are behind.",
+    "Burn green olive wood when they come. They cannot see in smoke, and they cannot bear it.",
+    "They have a new one on the ledge over {lair}. My wife says she knows the face."
+   ]
+  },
   "roc": {
    "name": "Roc",
    "plural": "Rocs",
@@ -950,6 +962,18 @@
    "rumours": [
     "A gust that blew against the weather.",
     "Keep away from edges."
+   ]
+  },
+  "dust_devil": {
+   "name": "Dust Devil",
+   "plural": "Dust Devils",
+   "collective": "dance",
+   "blurb": "A pillar of red grit that walks the flats at noon, with everything it ever picked up going round in it. Water ends it.",
+   "rumours": [
+    "It had a steer's skull going round and round in it. Then the skull stopped, and looked at me.",
+    "Wet your cloak before you cross the flats. It will not hold together over water.",
+    "Old Teo's hat is in the one by {lair}. Nobody has gone to ask after Old Teo.",
+    "If it comes at you against the wind, that is no wind."
    ]
   },
   "crystal_golem": {

@@ -127,6 +127,11 @@ def harpy_flock():
     run["osc"] = [o for o in run["osc"] if not (o.get("bone") == "body" and o["ch"] in ("rz", "ry", "y"))] + [{"bone": "body", "ch": "y", "amp": -2.4, "k": 1, "at": .15}, {"bone": "body", "ch": "rx", "amp": 5, "k": 1, "at": .3}]
     for w, v in (("wing0", 16), ("wing1", 7)):
         run["osc"] += [{"bone": w + "_l", "ch": "rz", "amp": v, "at": .65}, {"bone": w + "_r", "ch": "rz", "amp": -v, "at": .65}]
+    # who comes near is shown the wings, and under them the face, low, and it alone does not move
+    low = mix(k.clips["walk"]["pose"], {"neck1": [4, 0, 0]})
+    low = {b: v for b, v in low.items() if not b.startswith("wing")}
+    low.update(up)
+    k.clips["threat"] = {"cycle_s": 1.9, "pose": low, "osc": [{"bone": "wing0_l", "ch": "rz", "amp": 7}, {"bone": "wing0_r", "ch": "rz", "amp": -7}, {"bone": "wing1_l", "ch": "rz", "amp": 5, "at": .15}, {"bone": "wing1_r", "ch": "rz", "amp": -5, "at": .15}, {"bone": "chest", "ch": "rx", "amp": 1.6, "k": 2}]}
     # she listens with her head on one side, further than a neck should go
     k.clips["stand"]["osc"] += [{"bone": "head", "ch": "rz", "amp": 13, "at": .1}, {"bone": "neck2", "ch": "ry", "amp": 8, "at": .35}]
     n = k.clips["notice"]["keys"]
@@ -272,6 +277,9 @@ def dust_devil():
     whirls("stand", {}, 3, 3.2, 3.0)
     whirls("feed", bent((0, 4), (0, 3), (0, 0), (0, -5), (0, -6)), 3, 3.4, 4.5)
     whirls("walk", lean, 3, 2.4, 4.0, stride=3.4)
+    whirls("threat", bent((-4, 0), (-3, 0), (2, 0), (5, 0), (7, 0)), 4, 2.2, 1.6)      # it means him: the skull has stopped going round
+    for q in k.clips["threat"]["keys"]:
+        q["pose"]["head"] = [0, 0, 0]
     whirls("run", bent((13, 0), (8, 0), (4, 0), (-7, 0), (-14, 0)), 3, 1.7, 5.0, stride=6.4)
     low = {"seg1": [0, 0, 0, 0, -8.4, 0], "seg2": [0, 0, 0, 0, -8.6, 0], "seg3": [0, 0, 0, 0, -8.4, 0], "seg4": [0, 0, 0, 0, -8.2, 0]}
     whirls("rest", mix(low, {"head": [0, 0, 0]}), 1, 6.0, .8)

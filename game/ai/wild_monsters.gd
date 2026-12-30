@@ -14,6 +14,7 @@ var world: Object = null
 var world_seed := 1
 var visuals := true
 var hour := 12.0
+var sky := "clear"                     # the weather now (WeatherActs.state): some are not abroad in some (wilds.json `airs`)
 signal warned(species: String, at: Vector3, how: String)      # one of them lets him know (WildBestiary.warned)
 
 var lairs: Dictionary = {}             # cell id -> WildBestiary standing now
@@ -105,7 +106,7 @@ func tick(dt: float, points: Array) -> void:
 			near = minf(near, Vector2(p.x - b.centre.x, p.z - b.centre.z).length())
 		if b.alive_count() == 0:
 			cleared[id] = true
-		if near > reach + 40.0 or (b.night_only and not is_night() and near > 45.0):
+		if near > reach + 40.0 or ((b.night_only and not is_night() or kept_in(b.species)) and near > 45.0 and not visitors.values().has(b)):
 			_drop(id)
 	var built := 0
 	var r := int(ceil(reach / cell))
@@ -120,7 +121,7 @@ func tick(dt: float, points: Array) -> void:
 				if built >= LAIRS_PER_TICK or lairs.has(id) or cleared.has(id):
 					continue
 				var pl := plan(cx + dx, cz + dz)
-				if pl.is_empty() or (bool(pl.night_only) and not is_night()):
+				if pl.is_empty() or (bool(pl.night_only) and not is_night()) or kept_in(String(pl.species)):
 					continue
 				if Vector2(p.x - float(pl.at.x), p.z - float(pl.at.y)).length() > reach:
 					continue
@@ -129,6 +130,11 @@ func tick(dt: float, points: Array) -> void:
 
 
 const OPEN_WOODS := 0.12               # of RegionDesign.woods, 0..1
+
+
+## Whether the sky keeps `species` at home now.
+func kept_in(species: String) -> bool:
+	return ((_doc.get("airs", {}) as Dictionary).get(species, []) as Array).has(sky)
 
 
 func is_night() -> bool:

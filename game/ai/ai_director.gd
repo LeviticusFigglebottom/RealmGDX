@@ -517,6 +517,7 @@ func tick(dt: float, in_dungeon: bool = false) -> void:
 		if _season_wait <= 0.0:
 			_season_wait = 5.0
 			wild.turn_of_year(int(_fauna_weather().get("season", -1)))
+			wild.sky = String(_fauna_weather().get("state", "clear"))
 		wild.tick(dt, pts)
 	if yard != null:
 		yard.tick(dt, threats)

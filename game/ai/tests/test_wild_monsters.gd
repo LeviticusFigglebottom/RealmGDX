@@ -453,6 +453,27 @@ func _run() -> void:
 		a.tick(0.6, [Vector3(spot.x, 2.0, spot.y)])
 	var lair := a.foes_at(Vector3(spot.x, 2.0, spot.y), 20.0)
 	_ok("WILD-09 a lair stands up round its own ground", lair != null and lair.alive_count() > 0, "%d lairs near" % a.lairs.size())
+	# WILD-10: a weather that keeps a species at home (wilds.json `airs`) takes its lair away while nobody stands by it, and brings it back
+	if lair != null:
+		var airs: Dictionary = a._doc.airs
+		var off := Vector3(spot.x + 80.0, 2.0, spot.y)
+		var at := Vector3(spot.x, 2.0, spot.y)
+		airs[lair.species] = ["rain"]
+		for k in 4:
+			a.tick(0.6, [off])
+		var dry := a.foes_at(at, 20.0) != null
+		a.sky = "rain"
+		a.tick(0.6, [at])
+		var beside := a.foes_at(at, 20.0) != null
+		for k in 4:
+			a.tick(0.6, [off])
+		var wet := a.foes_at(at, 20.0) != null
+		a.sky = "clear"
+		for k in 40:
+			a.tick(0.6, [at])
+		lair = a.foes_at(at, 20.0)
+		airs.erase(lair.species if lair != null else "")
+		_ok("WILD-10 rain keeps them away, but not from under his eyes, and they come again", dry and beside and not wet and lair != null, "dry %s, beside him %s, in the rain %s" % [dry, beside, wet])
 	if lair != null:
 		var killed := String(lair.occupants[0].id)
 		lair.occupants[0].alive = false
