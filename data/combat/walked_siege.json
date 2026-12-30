@@ -29,6 +29,8 @@
   "words": {
     "fighting": "There is fighting before the town already",
     "taken": "%s has fallen: %s holds it now.",
+    "sacked": "They are over the walls of %s. The host of %s takes what it can carry.",
+    "sacked_gone": "%s has been sacked. The host of %s goes, and its carts are full.",
     "men": "%d men",
     "done": "%d in a hundred",
     "fact.host": "Our host",

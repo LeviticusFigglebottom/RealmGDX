@@ -10,6 +10,7 @@ extends "res://tests/w_travel/test_w_far_haggle_live.gd"
 ##   SS6  forty men do not offer battle to nine hundred round the town he stands in; six hundred do (planted: the old rule)
 ##   SS7  the town falls: the camp is gone, the stall trades, food is still dearer than plain; people are out again
 ##   SS8  what the siege did to the prices is there after a quick save and load
+##   SS10 the end is told as the Chronicle has it: sacked where the host stormed the town and left it (test_siege_sack), lifted else
 ##   SS9  the console's `siege` (debug builds, for a film) does the same in a town of the country: the stall shut, the people in; `siege lift` ends it
 ##   godot --headless --path game --script res://tests/war/test_siege_seen.gd
 
@@ -388,6 +389,12 @@ func _end(ch: Object, pt: Dictionary, good: String, calm: int) -> void:
 	var said := str(_vs().caption_log.slice(-2))
 	_gate("SS7", not _besieged() and _vs().props == null and _vs()._ruins != null and now > plain and sf.closed_reason(StringName(SettlementServices.market_id(pt["rec"]))) == "" and int(out[0]) * 2 > calm,
 		"the siege is over: the camp gone, the stall open, food still dear, people out again", "%s at %d (siege %d, plain %d); out %s; %s" % [good, now, under, plain, str(out), said])
+	var since := int(ValleySiege.aftermath(v.session, sid).get("since_tick", 1 << 60))
+	var sacks := 0
+	for ev: Dictionary in ch.call(&"events_since", 0, 0.5, false):
+		sacks += int(PeopleEnums.EVENT_KINDS[int(ev.kind)] == &"Sacked" and int(ev.place) == sid and int(ev.tick) >= since)
+	var ended := String(ValleySiege.aftermath(v.session, sid).get("outcome", ""))
+	_gate("SS10", (sacks > 0) == (ended == "sacked") and said.contains("sacked") == (sacks > 0), "how it ended is told as the Chronicle has it", "%d sacks written, '%s'; %s" % [sacks, ended, said])
 	print("  PHOTO after: works in ruins %s, burnt %s, %s" % [str(_vs()._ruins != null), str(ValleySiege.burnt_sites(v.session, sid)), str(ValleySiege.aftermath(v.session, sid))])
 	var press := str(sf.siege_press)
 	await _press_action(&"quick_save")
