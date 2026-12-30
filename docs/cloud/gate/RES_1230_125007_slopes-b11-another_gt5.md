@@ -36,3 +36,4 @@ FAIL KJ1a the map key opens the atlas on the valley's sheet
 
 ## Notes
 - **test_rumours was NOT run: there is no suite of that name on 3fe0adcb.** In its place the other suites of game/tests/rumours run: test_country_rumours test_far_view_and_vote test_known_land_journey test_map_stall test_map_wide test_rumours_journey test_rumours_model. If another one was meant, please name it.
+- **test_known_land_journey: OLD, the test's.** Red the same way on 86ae5988, twice here. By the code: the map key opens the drawn map now (route_open_map_to_atlas is false, living_valley.gd:1500; row G03 of test_playable_wave4_wiring asks for just that), and this suite still waits for the old atlas, so it stops at its first row with the SCRIPT ERROR at line 103 and checks nothing more. Not of this commit.
