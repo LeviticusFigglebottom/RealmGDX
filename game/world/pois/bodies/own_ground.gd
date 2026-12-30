@@ -13,6 +13,8 @@ const W := 2                             # columns a cell
 const CELL := 0.25
 const EARTH: Array[String] = ["ground", "soil", "path", "sand", "ash", "char", "snow", "moss", "stain", "accent"]      # PoiBody.EARTH
 const SLOPE := 0.58                      # a bank falls so much a metre: a man walks up it (30 degrees)
+static var unsure_m := 0.45                  # the land under a body is known at points metres apart (PoiBody.relief), between them it is a guess: so far under it the bank
+                                         # still goes on. Ended where the guess said land, it left dark pits at the rim where the land lay lower
 const DIVE_M := 0.10                     # its rim runs so deep into the turf: no line where it ends
 const FLAT_M := 0.03                     # trodden earth lies this much over the land
 const THIN := 2                          # columns of earth so many voxels thick are trodden ground, no heap
@@ -286,7 +288,7 @@ func _shape(full: PackedByteArray, level: PackedFloat32Array, ln: PackedFloat32A
 			var at3 := b * w + a
 			var over := maxf(maxf(h[at3] - ln[at3], h[at3 + 1] - ln[at3 + 1]), maxf(h[at3 + w] - ln[at3 + w], h[at3 + w + 1] - ln[at3 + w + 1]))
 			if m[k3] == NONE:
-				if over <= 0.0 or (full[k3] == 1 and (not shut.is_empty() or _within(full, a, b))):
+				if over <= -unsure_m or (full[k3] == 1 and (not shut.is_empty() or _within(full, a, b))):
 					continue
 				m[k3] = 254
 			area += CELL * CELL
@@ -302,7 +304,7 @@ func _shape(full: PackedByteArray, level: PackedFloat32Array, ln: PackedFloat32A
 		if used[at4] == 0:
 			h[at4] = GONE
 		elif h[at4] < ln[at4] + 0.005:
-			h[at4] = ln[at4] - DIVE_M
+			h[at4] = minf(h[at4], ln[at4] - DIVE_M)
 
 
 func _bank(fixed: PackedByteArray, steep: float, sd: int, stop: PackedByteArray) -> void:
