@@ -99,13 +99,17 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		return
 	var now := minute_f(lv)
 	var run := now - _was_min
-	var leapt := is_nan(run) or run < 0.0 or run > LEAP_MIN
+	var leapt := is_nan(run) or run < -2.0 or run > LEAP_MIN      # (the sky is set back a breath when it takes a tick: that is none)
 	if leapt:
 		_look = LOOK_S
 		gone = {}
 	var pos := a.global_position
-	var moved := Vector3.ZERO if leapt or not _was_at.is_finite() or pos.distance_to(_was_at) > 40.0 else pos - _was_at
-	_was_min = now
+	var set_down := _was_at.is_finite() and pos.distance_to(_was_at) > 40.0      # a waystone: the lands about are others
+	if set_down:
+		lands.clear()
+		_hits.clear()
+	var moved := Vector3.ZERO if leapt or set_down or not _was_at.is_finite() else pos - _was_at
+	_was_min = now if leapt else maxf(now, _was_min)
 	_was_at = pos
 	_live = true
 	_look += dt
@@ -113,7 +117,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		_look = 0.0
 		_take_turns(lv, s)
 		_read(lv, s, pos, now, leapt)
-	var play := 0.0 if leapt else run * minute_s(lv)
+	var play := 0.0 if leapt else maxf(run, 0.0) * minute_s(lv)
 	_move_front(lv, now, moved, play)
 	_move_gone(moved, play)
 	_look_about(lv, s, pos, dt)
@@ -246,7 +250,11 @@ func _look_about(lv: Node, s: ValleySession, pos: Vector3, dt: float) -> void:
 	for b: Dictionary in lands:                          # the land he has come into, until its weather is on its way to him
 		if String(b["land"]) == here and (ws.surface_land() != here or ws.land_turn_tick > 0) and _seen_over(here, ws) == String(b["state"]):
 			keep.append(b)
-	for row: Dictionary in WeFront.banks_of(_hits, pos, 2 - keep.size()):
+	for row: Dictionary in WeFront.banks_of(_hits, pos, 3):
+		if keep.size() >= 2:
+			break
+		if String(row["land"]) == here or String(row["land"]) == ws.surface_land():
+			continue                                         # looked at before he came into it: its weather is the front now
 		var at: Vector3 = row["at"]
 		at.y = design.sample_height(at.x, at.z)
 		row["to"] = at
