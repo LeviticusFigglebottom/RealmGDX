@@ -7,6 +7,7 @@ extends RefCounted
 ##                           room before it, and free places to stand [{at, face}]; in the house's own space, metres
 ##                           With `people`: `tables` too, the small ones that people sets before benches without any (cloud CT, TableSets.
 ##                           stands), and no place to stand within TABLE_CLEAR_M of one
+##                           `grid`: the cells themselves (free floor, reached from the door), in the house's own space
 ##   world_of(b, room)       the same in the world, for the building `b` of a settlement record
 ##
 ## The house is laid on a grid of CELL_M. Of each cell the top that a foot or a hand would meet is kept, up to TOP_M over the floor:
@@ -79,21 +80,10 @@ static func measure(col: PackedVector3Array, door: Vector3, n: Vector3, people :
 	free.resize(w * d)
 	for i2 in w * d:
 		free[i2] = 1 if absf(top[i2] - fy) < 0.13 and under[i2] - top[i2] > HEAD_M else 0
-	var stand := PackedByteArray()
-	stand.resize(w * d)
-	for z in range(WIDE, d - WIDE):
-		for x in range(WIDE, w - WIDE):
-			var ok := 1
-			for dz in range(-WIDE, WIDE + 1):
-				for dx in range(-WIDE, WIDE + 1):
-					if dx * dx + dz * dz <= WIDE * WIDE + 1 and free[x + dx + (z + dz) * w] == 0:
-						ok = 0
-						break
-				if ok == 0:
-					break
-			stand[x + z * w] = ok
+	var stand := standing(free, w, d)
 	var seen := _flood(stand, w, d, lo, Vector2(door.x, door.z), inward)
 	out["cells"] = seen.size()
+	out["grid"] = {"free": free, "seen": seen, "w": w, "d": d, "lo": lo}      # for whoever sets a piece in it (CountryRoom); the house's own space
 	if seen.is_empty():
 		return out
 	var way := func(p: Vector2) -> bool:           # the way in from the door
@@ -137,6 +127,24 @@ static func measure(col: PackedVector3Array, door: Vector3, n: Vector3, people :
 		stands = stands.filter(func(s5: Dictionary) -> bool: return tables.all(func(t: Dictionary) -> bool: return Vector2(t["pos"].x, t["pos"].z).distance_to(Vector2(s5["at"].x, s5["at"].z)) >= TABLE_CLEAR_M))
 	out["stands"] = stands
 	return out
+
+
+## Of the `free` cells those a man can stand on: clear floor for WIDE cells round him.
+static func standing(free: PackedByteArray, w: int, d: int) -> PackedByteArray:
+	var stand := PackedByteArray()
+	stand.resize(w * d)
+	for z in range(WIDE, d - WIDE):
+		for x in range(WIDE, w - WIDE):
+			var ok := 1
+			for dz in range(-WIDE, WIDE + 1):
+				for dx in range(-WIDE, WIDE + 1):
+					if dx * dx + dz * dz <= WIDE * WIDE + 1 and free[x + dx + (z + dz) * w] == 0:
+						ok = 0
+						break
+				if ok == 0:
+					break
+			stand[x + z * w] = ok
+	return stand
 
 
 static func _cell(p: Vector2, lo: Vector2, w: int, d: int) -> int:

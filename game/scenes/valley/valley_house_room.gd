@@ -16,6 +16,7 @@ const GRID_M := 1.0 / 16.0
 const HOLD_GAP_M := 0.45             # the near edge of a carried piece is this far before him
 const FLOOR_STEP_M := 0.35
 const S := 1.0 / 16.0
+const COUNTRY_M := 60.0              # a town's house is read when he is this near
 
 ## The piece in his arms ("" none) and the house it belongs to.
 var held := ""
@@ -32,6 +33,8 @@ var _leaves: Dictionary = {}         # site -> Node3D
 var _ghost: Node3D = null
 var _ghost_kind := ""
 var _child_bodies: StandIns = null
+var _lay_task := -1                  # a country house's room being read (CountryRoom.lay), and whose
+var _laying: Dictionary = {}
 
 
 # ------------------------------------------------------------------ the house in the world
@@ -46,6 +49,8 @@ func frame(lv: Node, site: String) -> Dictionary:
 		_frames_of = w.get_instance_id()
 	if _frames.has(site):
 		return _frames[site]
+	if site.contains(":"):
+		return _country_frame(lv, w, site)      # a house in a town of the country
 	var h: Dictionary = w.home_inside(site)
 	if h.is_empty():
 		return {}
@@ -56,6 +61,37 @@ func frame(lv: Node, site: String) -> Dictionary:
 			h["side"] = Vector3(-o.z, 0.0, o.x)
 			_frames[site] = h
 			return h
+	return {}
+
+
+## A country house's room (lane N, CountryRoom): read on a worker once its house has grown and he is near; {} until then, and for
+## one without floor behind its door. While it is {} the house answers with its card at the door.
+func _country_frame(lv: Node, w: ValleyWorld, site: String) -> Dictionary:
+	var homes := ValleyHomes.of(lv.get(&"session"))
+	var pc := lv.get(&"player_actor") as Node3D
+	if homes == null or w.region == null or pc == null or not is_instance_valid(pc):
+		return {}
+	var h := homes.house(site)
+	if h.is_empty() or not h.has("rec") or not bool(h["raised"]) \
+			or Vector2(pc.global_position.x, pc.global_position.z).distance_to((h["building"] as Dictionary)["pos"]) > COUNTRY_M:
+		return {}
+	if _lay_task >= 0:
+		if not WorkerThreadPool.is_task_completed(_lay_task):
+			return {}
+		WorkerThreadPool.wait_for_task_completion(_lay_task)
+		_lay_task = -1
+		if int(_laying["world"]) == _frames_of:
+			_frames[String(_laying["site"])] = CountryRoom.frame(_laying["b"], _laying["door"], _laying["room"])
+		_laying = {}
+		return _frames.get(site, {})
+	var kit: Object = w.region.sites_kit
+	var door := SettlementDoors.door_of(h["rec"], h["building"], h["part"], kit)
+	if not is_instance_valid(kit) or not bool(door["walk_in"]):
+		return {}
+	_laying = {"site": site, "b": h["building"], "door": door, "world": _frames_of, "room": {}}
+	var part: Dictionary = h["part"]
+	var into := _laying
+	_lay_task = WorkerThreadPool.add_task(func() -> void: into["room"] = CountryRoom.lay(kit.call(&"prefab", part)), false, "the room of his house")
 	return {}
 
 
@@ -73,6 +109,9 @@ static func to_world(f: Dictionary, q: Vector3) -> Vector3:
 static func in_house(f: Dictionary, p: Vector3) -> bool:
 	if f.is_empty():
 		return false
+	if f.has("room"):
+		var q := to_house(f, p)
+		return q.z > 0.2 and absf(q.y) < HomeVisits.FLOOR_H_M and (f["room"] as Rect2).has_point(Vector2(q.x, q.z))
 	var c: Vector2 = f["centre"]
 	var half: Vector2 = f["half"]
 	if to_house(f, p).z > 0.2 and absf(p.x - c.x) < half.x and absf(p.z - c.y) < half.y:
@@ -288,6 +327,20 @@ func _build(lv: Node, site: String, f: Dictionary, rows: Array, sig: String) -> 
 			n.add_child(mi)
 		var size := piece_size(String(r["k"]))
 		n.add_child(_solid(size, Vector3(0.0, size.y * 0.5, 0.0)))
+	for p: Dictionary in f.get("fitted", []):              # the bed and the chest a town's house had none of
+		var own := Node3D.new()
+		own.name = "Own_" + String(p["kind"])
+		g.add_child(own)
+		own.global_transform = Transform3D(Basis(Vector3.UP, float(p["yaw"])), p["pos"])
+		var high := float(CountryRoom.HIGH[String(p["kind"])])
+		own.add_child(_solid(Vector3((p["size"] as Vector2).x, high, (p["size"] as Vector2).y), Vector3(0.0, high * 0.5, 0.0)))
+		if DisplayServer.get_name() != "headless":
+			var m := MeshInstance3D.new()
+			m.mesh = CountryRoom.mesh(String(p["kind"]), p["size"])
+			var ow: Variant = (lv.get(&"world") as ValleyWorld).overworld
+			if ow is Object and (ow as Object).has_method(&"material"):
+				m.material_override = (ow as Object).call(&"material") as Material
+			own.add_child(m)
 
 
 static func _solid(size: Vector3, at: Vector3) -> StaticBody3D:

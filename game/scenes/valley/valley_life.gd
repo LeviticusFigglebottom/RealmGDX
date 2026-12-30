@@ -89,6 +89,7 @@ func register_all(_lv: Node) -> void:
 	add_provider("villages", ValleyVillages.new())  # cloud Y: the towns down the road, each with its own people and trouble (game/world/wild/villages)
 	add_provider("wayside", WaysideLife.new())  # cloud U parts 2/3: life beside the road, animals crossing (game/world/wayside)
 	add_provider("ways_down", ValleyWaysDown.new())  # cloud PR: people who live by the old holes under the hills (game/world/ways_down)
+	add_provider("pines", CountryPines.new())  # lane N: a stand of wood by a town of the country (docs/cloud/n/reach/wishes.md)
 	add_provider("wild", WildEncounters.new())  # cloud Y part 1: encounters on the road and in the wild
 
 
