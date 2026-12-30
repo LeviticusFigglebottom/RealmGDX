@@ -1,4 +1,3 @@
-# Result 1230_200530_creatures_gt11 (begun, by GT11)
-- branch: claude/prod-creatures-queen @ 5b45e3f8
+# Result 1230_200530_creatures_gt11 (final, by GT11)
 
-**Taken by GT11, 20:06 UTC: test_every_script_loads.**
+The same commit 5b45e3f8 is run for 1230_200417_creatures, whose suites hold this one: RES_1230_200417_creatures_gt11.md. **Taken by GT11, 20:06 UTC.**
