@@ -1,4 +1,4 @@
-# Result 1230_103522_worldgen_gt4 (part, 11:00 UTC, 8 to come)
+# Result 1230_103522_worldgen_gt4 (part, 11:01 UTC, 9 to come)
 - branch: claude/prod-country-b11; run on 7d0542fe, 908d1d16; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 8 pass, 1 not green; SCRIPT ERROR 0
 
@@ -6,8 +6,13 @@
 
 **Point 2: 0 differing, none only on A or only on B, both seeds.** Seed 1: 10,093 sums on each (number 0: 2431, 1: 5031, 2: 2631). Seed 6: 9733 on each (1632, 6232, 1869). Run with pages=0 ground=3, as asked.
 
-Point 3 so far (four runs, 4, 7, 8, 10, 11, 12 still to come): seeds 1, 2, 3, 5, 6 without a fault (seed 5 with its known OPEN line), JC2's four planted ones all told.
-- **FAIL JC1 seed 9, country 3: 3 places, 3 faults:** "settlement_hamlet_2: the inn settlement_hamlet_2_b6 has no hitching rail"; "settlement_hamlet_2: the plot of settlement_hamlet_2_b65 is bare (0 pieces)"; "settlement_hamlet_2 way hamlet_2: no paving 15 m inside the gate at (-580, -240)".
+**Point 3: twelve seeds, ten without a fault, 9 and 11 with five faults between them** (seed 5 has its known OPEN line; JC2's four planted ones were told in all four runs).
+- **FAIL JC1 seed 9, country 3, 3 faults:** "settlement_hamlet_2: the inn settlement_hamlet_2_b6 has no hitching rail"; "settlement_hamlet_2: the plot of settlement_hamlet_2_b65 is bare (0 pieces)"; "settlement_hamlet_2 way hamlet_2: no paving 15 m inside the gate at (-580, -240)".
+- **FAIL JC1 seed 11, country 3, 2 faults:** "settlement_hamlet_1: the plot of settlement_hamlet_1_b29 is bare (0 pieces)"; "settlement_hamlet_1 wall hamlet_1: two pieces overlap at (298, -576)".
+- ok JC1: seeds 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, each 3 places, 0 faults.
+- The suite is not on A; seeds 9 and 11 are to run there with the suite copied in, to see whether these five are older.
+
+**Point 1: test_every_script_loads is green.** Point 5 is GT11b's.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -27,4 +32,4 @@ FAIL JC1 seed 9, country 3: 3 places, 3 faults ["settlement_hamlet_2: the inn se
 FAIL JC1 seed 11, country 3: 3 places, 2 faults ["settlement_hamlet_1: the plot of settlement_hamlet_1_b29 is bare (0 pieces)", "settlement_hamlet_1 wall hamlet_1: two pieces overlap at (298, -576)"]
 ```
 
-To come: test_falls_rim, test_region_plan, test_region_callers, test_rock_bars, test_village_ground, test_village_ground seed 1, test_village_ground seed 2, test_village_ground seed 3
+To come: test_falls_rim, test_region_plan, test_region_callers, test_rock_bars, test_village_ground, test_village_ground seed 1, test_village_ground seed 2, test_village_ground seed 3, test_journey_countries on A SEEDS=9_11
