@@ -33,7 +33,26 @@ FAIL JC1 seed 2, country 5: 38 places, 11 faults ["q0: open at (-389.8, 483.0)",
 FAIL JC1 seed 5, country 5: 15 places, 1 faults ["settlement_hamlet_4: the plot of settlement_hamlet_4_b43 is bare (0 pieces)"]
 FAIL JC1 seed 6, country 5: 22 places, 7 faults ["settlement_hamlet_5: the inn settlement_hamlet_5_b12 has no hitching rail", "q0: nobody comes from its middle to the way in at (-898.7, 3322.9)", "q0: nobody comes from its middle to the way in at (-866.8, 3308.2)", "q0: open at (-3013.3, -2099.3)", "settlement_hamlet_2 hamlet_2 quarter q0 landing: no barn or posting_house or caravanserai or stabbur", "settlement_hamlet_4 hamlet_4 square: 4 stalls, 6 are the least for a town", "settlement_hamlet_9 hamlet_9 quarter q0 pens: its middle is a bench, not its tree_ring"]
 ```
-It runs with REV=4 as well, to say what is new with 5. test_seats part 0 with rev=5 is green, test_two_countries too.
+test_seats part 0 with rev=5 is green, test_two_countries too.
+
+**Beside REV=4: 17 faults on number 4, 22 on number 5.** New with 5:
+- seed 2: settlement_hamlet_4: the inn settlement_hamlet_4_b6 has no hitching rail
+- seed 2: settlement_hamlet_10 hamlet_10 quarter: palace settlement_hamlet_10_b0 at (2405.0, -1060.0) belongs to none
+- seed 2: settlement_hamlet_10 hamlet_10 quarter: barracks settlement_hamlet_10_b1 at (2390.5, -1066.0) belongs to none
+- seed 2: settlement_hamlet_10 hamlet_10 quarter: granary settlement_hamlet_10_b2 at (2390.5, -1054.0) belongs to none
+- seed 2: settlement_hamlet_13 hamlet_13 quarter: stone_keep settlement_hamlet_13_b0 at (2475.0, 1643.5) belongs to none
+- seed 2: settlement_hamlet_13 hamlet_13 quarter: barracks settlement_hamlet_13_b1 at (2467.5, 1658.5) belongs to none
+- seed 2: settlement_hamlet_13 hamlet_13 quarter: granary settlement_hamlet_13_b2 at (2480.5, 1658.5) belongs to none
+- seed 5: settlement_hamlet_4: the plot of settlement_hamlet_4_b43 is bare (0 pieces)
+- seed 6: settlement_hamlet_5: the inn settlement_hamlet_5_b12 has no hitching rail
+
+Gone with 5:
+- seed 2: settlement_hamlet_13 hamlet_13 quarter q0 farmyard: 13 houses round it, [14.0, 24.0] is right
+- seed 5: settlement_hamlet_2: q0: no way in
+- seed 5: q0: nobody comes from its middle to the way in at (-1895.3, 1791.1)
+- seed 5: q0: nobody comes from its middle to the way in at (-1922.2, 1817.7)
+
+**Through.** The rest is green: test_seats in four parts and small=1, town_forms, people_walls, people_halls, two_countries, journey_countries on number 3.
 
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
 |---|---|---|---|---|---|
