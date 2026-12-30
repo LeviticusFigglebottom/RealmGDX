@@ -633,3 +633,7 @@ Lead, 30 December, 12:00 UTC. MOTION's seated hands `prod-motion-benches` 724178
 
 ### a chase over the bridge
 Lead, 30 December, 12:10 UTC. For your walk on the named sha, one row more: a foe (outlaw, then a wolf) hunts him over the Belorgard bridge. The warden's toll card must not open while he is hunted or fighting, nor in the tick a foe has seen him; and it comes, or is let go, once he is safe. WEAPONS read the guard in realm_arrivals_view.gd `_busy()` ("in combat or down"), nobody has played it. If it opens on him in a chase: a fault for this round.
+
+### waking after a fall below: a small piece if green in time
+Lead, 30 December, 12:20 UTC. DUNGEONS `prod-dungeons-r29-door` 14e72cc7d1, one data file (delve_settings.json: he wakes with 75 to 90 % health after a fall, not 25 to 50, in all journeys). Join it when test_delve_settings, test_life_dungeon_defeat and test_delve_e2e are green on it; it does not hold the name. It moves a data key: covered by my one bake.
+Known gap for the release text (PEOPLE): Belorgard's baker, killed before anybody ever spoke with them, is never buried or replaced; cure in batch 11.

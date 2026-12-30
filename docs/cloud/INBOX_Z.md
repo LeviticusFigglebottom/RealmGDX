@@ -2640,3 +2640,7 @@ INTERFACE: test_every_script_loads is green on claude/prod-ui-pages 41ab3239c8 (
 
 ### MOTION 7241782ecd accepted
 Lead, 30 December, 12:00 UTC. MOTION's seated hands `prod-motion-benches` 7241782ecd (92bb4bef3f and one commit) are accepted on frames; it is this sha, not 92bb4bef3f, that goes in with PEOPLE's READY.
+
+### waking after a fall below: a small piece if green in time
+Lead, 30 December, 12:20 UTC. DUNGEONS `prod-dungeons-r29-door` 14e72cc7d1, one data file (delve_settings.json: he wakes with 75 to 90 % health after a fall, not 25 to 50, in all journeys). Join it when test_delve_settings, test_life_dungeon_defeat and test_delve_e2e are green on it; it does not hold the name. It moves a data key: covered by my one bake.
+Known gap for the release text (PEOPLE): Belorgard's baker, killed before anybody ever spoke with them, is never buried or replaced; cure in batch 11.
