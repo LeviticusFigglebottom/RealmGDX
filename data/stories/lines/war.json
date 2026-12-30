@@ -51,7 +51,7 @@
     "camp": {
       "act": 1, "at": "yard", "hours": "day", "who": "recruit", "wait_days": 1,
       "title": "Camp Bread",
-      "body": "{recruit} has been fighting the camp bread with a knife and losing. \"Fourteen days of this. They say {enemy}'s lot eat worse. Can't see how.\" Raw palms from the drill pole, a folded letter in the shirt that nobody in this tent can read. \"Sergeant drills again at dusk. Anyone who wants to live, the sergeant says. The rest of us are dicing for a dead man's boots.\"",
+      "body": "{recruit} has been fighting the camp bread with a knife and losing. \"A week of this. They say {enemy}'s lot eat worse. Can't see how.\" Raw palms from the drill pole, a folded letter in the shirt that nobody in this tent can read. \"Sergeant drills again at dusk. Anyone who wants to live, the sergeant says. The rest of us are dicing for a dead man's boots.\"",
       "journal": "Camp at the training yard. {recruit} shares your tent and your bread.",
       "choices": [
         {"id": "drill", "text": "Drill at dusk with the sergeant.",
@@ -85,12 +85,12 @@
          "next": "march", "set": {"drilled": 1}},
         {"id": "dice", "text": "Dice for the good boots.",
          "hint": "Ten copper in the helmet, and it's anyone's throw. Good boots are worth more than a good sword.",
-         "cost": 10,
+         "cost": 10, "hidden": true, "needs": {"not_var": {"kitted": 1}},
          "check": {"base": 0.5, "win": "march", "lose": "march",
            "won": "Two sixes. The boots fit. Nobody will tell you whose they were, and they all look at your feet when you walk by.",
            "lost": "A two and a one. \"Ooh,\" says everybody, very kindly. The cook wins the boots. The cook has a wooden leg."}},
         {"id": "sleep", "text": "Sleep while you can.",
-         "hint": "Nothing gained, nothing owed, and you'll wake up rested.",
+         "hint": "Nothing gained, nothing owed.",
          "result": "You are asleep before you've finished lying down.",
          "next": "march"}
       ],
@@ -142,7 +142,7 @@
          "next": "eve", "set": {"hard": 1, "counted": 1}},
         {"id": "keep", "text": "Keep him by the fire till it's over. Feed him.",
          "hint": "Nobody over there learns anything, and nobody here does. The levy likes having him about.",
-         "result": "He eats like a grown man and falls asleep on {recruit}. {recruit} doesn't move until morning, not even for the horns.",
+         "result": "He eats like a grown man and falls asleep on {recruit}. {recruit} doesn't move until morning, and then can't, both legs have gone to sleep.",
          "next": "eve", "set": {"trusted": 1}}
       ],
       "clock": {"days": 1, "next": "eve", "text": "They caught a boy counting the levy's fires. You weren't there. {sergeant} let him go, and won't say what he had counted."},
@@ -201,7 +201,7 @@
     "ditch": {
       "halt": true, "act": 2, "at": "south_road", "who": "recruit", "wait_days": 1, "hours": "day",
       "title": "Digging In",
-      "body": "You are digging a ditch round somebody else's town. {recruit} digs beside you and talks to the wall. \"There's one up there in a red hat. Four, five years old. Waves every time I stand up straight. Is that allowed, waving?\" A basket comes down the wall on a rope. There is a pair of wool socks in it, and a note with a drawing of salt. \"She does that all day. Socks for salt. {captain} says anyone who trades gets the lash. {captain}'s wearing the socks.\"",
+      "body": "You are digging a ditch round somebody else's town. {recruit} digs beside you and talks to the wall. \"There's one up there in a red hat. Four, five years old. Waves every time I stand up straight. Is that allowed, waving?\" A basket comes down the wall on a rope. There is a pair of wool socks in it, and a note with a drawing of salt. \"There's an old woman on the other end of that. She does it all day. Socks for salt. {captain} says anyone who trades gets the lash. {captain}'s wearing the socks.\"",
       "journal": "The levy digs in before {enemy}'s wall. {recruit} has found out that people live there.",
       "choices": [
         {"id": "salt", "text": "Put salt in the basket. Take the socks.",

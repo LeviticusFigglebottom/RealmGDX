@@ -35,7 +35,7 @@
     },
     "camp": {
       "title": "Band Meat",
-      "body": "{recruit} has been fighting a strip of dried meat with a flint and losing. \"Fourteen days of this. They say {enemy}'s lot eat worse. Can't see how.\" Raw palms from the throwing pole, a scratched message-stick in the shirt that nobody at this fire can read. \"The old spear drills again at dusk. Anyone who wants to live, the old spear says. The rest of us are throwing knucklebones for a dead man's boots.\"",
+      "body": "{recruit} has been fighting a strip of dried meat with a flint and losing. \"Seven sleeps of this. They say {enemy}'s lot eat worse. Can't see how.\" Raw palms from the throwing pole, a scratched message-stick in the shirt that nobody at this fire can read. \"The old spear drills again at dusk. Anyone who wants to live, the old spear says. The rest of us are throwing knucklebones for a dead man's boots.\"",
       "journal": "The band camps at the spear ground. {recruit} shares your fire and your meat.",
       "choices": {
         "drill": {"text": "Drill at dusk with the old spear.",
@@ -66,7 +66,7 @@
                  "check": {"won": "All four land standing. The boots fit. Nobody will tell you whose they were, and they all look at your feet when you walk by.",
                            "lost": "All four fall flat. \"Ooh,\" says everybody, very kindly. The one who minds the meat wins the boots, and has only the one foot."}},
         "sleep": {"text": "Sleep while you can.",
-                  "hint": "Nothing gained, nothing owed, and you'll wake up rested.",
+                  "hint": "Nothing gained, nothing owed.",
                   "result": "You are asleep before you've finished lying down."}
       },
       "clock": {"text": "The band went on without you from the first camp. {recruit} told {sergeant} you were behind a thorn."},
@@ -106,7 +106,7 @@
                 "result": "It takes no time at all. He draws it in the mud with a stick, the dogs and the gap by the willow. Then he asks if his father is by the willow, and nobody has an answer ready."},
         "keep": {"text": "Keep him by the fire till it's over. Feed him.",
                  "hint": "Nobody over there learns anything, and nobody here does. The band likes having him about.",
-                 "result": "He eats like a grown man and falls asleep on {recruit}. {recruit} doesn't move until morning, not even for the horns."}
+                 "result": "He eats like a grown man and falls asleep on {recruit}. {recruit} doesn't move until morning, and then can't, both legs have gone to sleep."}
       },
       "clock": {"text": "They caught a boy counting the band's fires. You weren't there. {sergeant} let him go, and won't say what he had counted."},
       "along": {"text": "Walk on with them.", "note": "South, then. The songs go first. Somebody starts the one about the goose, and before long nobody remembers the goose."}
@@ -151,7 +151,7 @@
     },
     "ditch": {
       "title": "Digging In",
-      "body": "You are digging a ditch round somebody else's hill. {recruit} digs beside you and talks to the stakes. \"There's one up there in a red cap. Four winters, five. Waves every time I stand up straight. Is that allowed, waving?\" A basket comes over the stakes on a cord. There is a pair of felt foot-wraps in it, and a lump of clay with a finger-mark licked into it. \"That means salt. She does it all day. Foot-wraps for salt. {captain} says anyone who swaps gets the switch. {captain}'s wearing the foot-wraps.\"",
+      "body": "You are digging a ditch round somebody else's hill. {recruit} digs beside you and talks to the stakes. \"There's one up there in a red cap. Four winters, five. Waves every time I stand up straight. Is that allowed, waving?\" A basket comes over the stakes on a cord. There is a pair of felt foot-wraps in it, and a lump of clay with a finger-mark licked into it. \"That means salt. There's an old woman on the other end. She does it all day. Foot-wraps for salt. {captain} says anyone who swaps gets the switch. {captain}'s wearing the foot-wraps.\"",
       "journal": "The band digs in before {enemy}'s stakes. {recruit} has found out that people live there.",
       "choices": {
         "salt": {"text": "Put salt in the basket. Take the foot-wraps.",
