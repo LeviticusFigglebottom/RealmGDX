@@ -4,6 +4,12 @@
 
 taken by GT6: suites test_falls_rim, 18:27 UTC. **What is not named here is free.**
 
+`test_falls_rim` on 084866ed, 3 red, against the earlier runs of this lane (GT13, GT14):
+- FR4, the still water ends in the air: **4 places, down from 13** on 85384973 and c33d56ab59. All four are at x -76.75, z -190.75 and -186.25 (each told twice).
+- FR4 planted, new: the cut water shows only 4 places and the row wants more than 8. So the plant is no longer told apart from the true water, which has 4 as well.
+- FR5 is green now, planted row too (red from a36c3560 to c33d56ab59).
+- FR6: 308 places where the world tells another water than is drawn, the same number and the same first places as on c33d56ab59.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_falls_rim | 084866ed | **FAIL** rc=1 | 163 | 4.5 | 0 |
