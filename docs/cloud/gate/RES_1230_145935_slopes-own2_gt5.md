@@ -1,5 +1,6 @@
 # Result 1230_145935_slopes-own2_gt5 (final, 15:37 UTC, by GT5; 3 of 3)
 - taken by GT5, 2026-12-30 15:00 UTC
+- **RED: test_place_bodies, two rows, both NEW on this branch: they pass on 86ae5988.** PB16: with water the windmill's shore keeps 5,939 of 17,493 columns of earth there, here 29,269 of 29,269. PB2 waterhole passes there for its three seeds, here seed 2 has 24,730 wall triangles, 24,000 allowed. (The base run's own red row is a clock: fossil_bed grown in 2,718 ms, 2,500 allowed.)
 - branch: claude/prod-slopes-ground @ 85a1fa87; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
