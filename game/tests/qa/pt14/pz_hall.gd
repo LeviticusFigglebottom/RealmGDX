@@ -6,6 +6,8 @@ extends "res://tests/qa/pt14/pz_street.gd"
 ##   pages  each thing of the hall by E and by its card's rows (arrows, Enter)
 ##   kill   he goes for a guest with his sword till they lie, twice more by a press of its own, and 60 s of who does what; who=<key>
 ##   seat   he goes to the free places on the hall's benches, reads the words, sits by the key and gets up by it or by W
+##   bar    what E means at the Flagon's bar: the bed's page, from there the house's own page, its name and keeper, its beds and wares, Esc,
+##          he walks, E again; other places round the bar where the key may mean another house
 ##   comp   comp=N (0 to 4) companions walk with him (HARNESS: put into the party), and he asks for a bed at the bar by E, as he would
 const STEP := 0.15
 var caught := 0
@@ -492,6 +494,65 @@ func do_seat() -> void:
 			o_("   up by the key: on a bench %s, sitting '%s'" % [a.bench != null, a.sitting])
 		await fit_("sitting")
 	o_("sat on %d of those tried" % done)
+
+
+func do_bar() -> void:
+	(load("res://ui/kit/modal_card.gd") as GDScript).set(&"force", true)                                                     # HARNESS: the card a player with a window sees
+	await into()
+	var bar := FlagonDoor.of(p.v).rest_point(Vector3.ZERO)
+	var words := {}
+	for at: Vector3 in [Vector3.ZERO, Vector3(1, 0, 0), Vector3(-1, 0, 0), Vector3(0, 0, 1), Vector3(0, 0, -1)]:
+		await leg("the bar %s" % str(at), bar + at, 0.35)
+		for q in 8:
+			p.v.player_ctrl.cam_yaw = q * PI / 4.0
+			await p.idle(0.25)
+			words[p.hud_prompt()] = int(words.get(p.hud_prompt(), 0)) + 1
+	o_("round the bar, eight ways from each of five places, the words: %s" % str(words))
+	for round_ in 2:
+		await leg("the bar", bar, 0.35)
+		p.look_at(FlagonHall.of(p.v).at("bed"))
+		await p.idle(0.6)
+		var w0 := p.hud_prompt()
+		await p.key("E")
+		await p.idle(1.2)
+		var rq := ValleyRest.of(p.v)
+		o_("E on '%s': page '%s', bed card %s, rows %s; %s" % [w0, p.panel(), rq.card_open(), str(rq.choice_ids()) if rq.card_open() else str(p.card_ids()), p.card_text().left(260)])
+		if rq.card_open() and rq.choice_ids().has("house"):
+			await onto("house")
+			await p.idle(1.5)
+			o_("   the house: page '%s', rows %s: %s" % [p.panel(), str(p.card_ids()), " | ".join(on_screen()).left(700)])
+			if p.card_ids().has("beds"):
+				await onto("beds")
+				await p.idle(1.2)
+				o_("   its beds: page '%s', rows %s: %s" % [p.panel(), str(p.card_ids()), " | ".join(on_screen()).left(500)])
+			if round_ == 0 and p.card_ids().has("buy"):
+				await onto("buy")
+				await p.idle(1.2)
+				o_("   its wares: page '%s': %s" % [p.panel(), " | ".join(on_screen()).left(500)])
+		var n := await p.close_all()
+		await fit_("the page (%d Esc)" % n)
+
+
+## The row `id` of the card that is up, by Down and Enter as a player goes to it; its button pressed when the arrows do not come there.
+func onto(id: String) -> void:
+	var way: Array = []
+	for _i in 14:
+		var f := root.gui_get_focus_owner()
+		if f is Button and (String(f.name).contains(id) or String(f.get_meta(&"choice_id", "")) == id):
+			await p.key("ENTER")
+			o_("   row '%s' by the arrows" % id)
+			return
+		way.append("%s '%s'" % [f.name, (f as Button).text.left(24) if f is Button else ""] if f != null else "nobody")
+		p.raw_key(KEY_DOWN, true)
+		await p.frames(3)
+		p.raw_key(KEY_DOWN, false)
+		await p.frames(4)
+	for b: Node in root.find_children("*", "Button", true, false):
+		if (b as Button).is_visible_in_tree() and String(b.name).contains(id):
+			o_("   row '%s' by its button (the arrows did not come there: %s)" % [id, str(way.slice(0, 8))])
+			(b as Button).pressed.emit()
+			return
+	o_("   row '%s' NOT FOUND   <<<<<" % id)
 
 
 func do_comp() -> void:
