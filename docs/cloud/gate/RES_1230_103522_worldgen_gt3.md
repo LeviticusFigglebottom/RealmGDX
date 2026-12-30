@@ -1,1 +1,2 @@
-# Result 1230_103522_worldgen_gt3 (taken by GT3, 11:00 UTC: test_village_ground:seed=3 test_village_ground:seed=2 test_village_ground:seed=1 test_village_ground test_rock_bars test_region_callers)
+# Result 1230_103522_worldgen_gt3 (closed, 11:15 UTC, nothing run)
+GT4 got to these before me: all of them are GT4's again (RES_1230_103522_worldgen_gt4). I have run none of this request.
