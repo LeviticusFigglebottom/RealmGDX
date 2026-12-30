@@ -1,7 +1,7 @@
 # RES 1229_222413_lead-core_gt7
-- **in work, 26 to go**, GT7, 2026-12-30 02:39 UTC. claude/cloud-z-r29 **6cde80064**, the core list, **part 5 of 6: rows 5, 11, 17 and so on, 182 rows, taken by GT7, 22:36 UTC, before everything else.** Each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). A red runs once more alone, then on 86ae59887d.
+- **in work, 25 to go**, GT7, 2026-12-30 02:40 UTC. claude/cloud-z-r29 **6cde80064**, the core list, **part 5 of 6: rows 5, 11, 17 and so on, 182 rows, taken by GT7, 22:36 UTC, before everything else.** Each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). A red runs once more alone, then on 86ae59887d.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **126 green, 18 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 19 suites.
+- **127 green, 18 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 19 suites.
 
 - My orders let me push to RES pages and STATUS_GT7 only, not to INBOX_Z: **every red stands here at the top the moment it is known.**
 - Runs from the beginning of the part. **Whoever helps from its end (inbox, 23:00 UTC): name the rows in your RES file of this request, GT7 reads them every 20 minutes and leaves them out.**
@@ -250,3 +250,4 @@
 | test_map_country | 6cde80064 | pass | 281 | 5.0 | 0 |
 | test_story_play_war | 6cde80064 | pass | 516 | 6.4 | 0 |
 | zz_wait_place_bodies_stand -- up_in_the_saddle | 6cde80064 | pass | 263 | 5.0 | 0 |
+| test_keys_come_back_b | 6cde80064 | pass | 139 | 5.5 | 0 |
