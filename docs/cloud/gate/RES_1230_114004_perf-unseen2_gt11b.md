@@ -1,10 +1,10 @@
-# Result 1230_114004_perf-unseen2_gt11b (part, 2 to come, 12:07 UTC, by GT11's second session)
+# Result 1230_114004_perf-unseen2_gt11b (part, 1 to come, 12:08 UTC, by GT11's second session)
 - branch: claude/prod-perf-unseen @ 82619fde41; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **5 pass, 2 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **6 pass, 2 not**; SCRIPT ERROR lines, all runs: 0
 
 Taken by GT11b, 11:40 UTC: the suites named here; what nobody has named is free.
 
-Still to come: test_valley_life, test_valley_soak
+Still to come: test_valley_life
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -15,6 +15,7 @@ Still to come: test_valley_life, test_valley_soak
 | test_struck_people | 82619fde41 | pass | 198 | 4.5 | 0 | 0 | 1 |
 | test_town_dead | 82619fde41 | pass | 196 | 4.2 | 0 | 0 | 1 |
 | test_valley_life | 82619fde41 | RED | 241 | 4.2 | 0 | 3 | 2 |
+| test_valley_soak | 82619fde41 | pass | 221 | 4.4 | 0 | 3 | 2 |
 
 ### test_ai_round_three, run 1: RED (exit 1)
 ```
