@@ -3,6 +3,8 @@
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **0 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
+- With the open suites of the same lane's older requests 1229_234057_weapons-steel (8bb0df89f) and 1229_235736_weapons-sparks (4512f289e): this commit holds both.
+
 ## Red
 none
 
