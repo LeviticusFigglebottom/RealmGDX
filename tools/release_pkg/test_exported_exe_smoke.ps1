@@ -404,7 +404,8 @@ try {
             if ($bl -notmatch "chronicle=ok\b") { $bootProblems.Add("chronicle!=ok") }
             if ($bl -notmatch "realm_voxel=ok\b") { $bootProblems.Add("realm_voxel!=ok") }
             if ($bl -notmatch "input=([1-9]\d*)/\1\b") { $bootProblems.Add("input: not every action of the data has its key") }   # the launcher holds the count against actions.json
-            if ($bl -notmatch "prefs=46\b") { $bootProblems.Add("prefs!=46") }
+            $prefsWant = @((Get-Content -Raw -Encoding UTF8 (Join-Path $StageDir "data\config\client_prefs.json") | ConvertFrom-Json).prefs).Count   # the staged data says how many
+            if ($prefsWant -lt 40 -or $bl -notmatch "prefs=$prefsWant\b") { $bootProblems.Add("prefs!=$prefsWant") }
             if ($bl -notmatch "menu=ok\b") { $bootProblems.Add("menu!=ok") }
             foreach ($w in @("valley", "hamlet", "inn", "dungeon")) {
                 if ($bl -notmatch "`"$w`":\s*true") {
@@ -415,7 +416,7 @@ try {
 
         if ($bootProblems.Count -eq 0) {
             Add-SmokeResult -Check "exe_check_boot" -Ok $true -ExitCode $bootRes.ExitCode -Seconds $bootRes.Seconds `
-                -Details "DataRoot=staged, Chronicle=ok, realm_voxel=ok, every action, 46 prefs, MainMenu=ok, 4/4 worlds"
+                -Details "DataRoot=staged, Chronicle=ok, realm_voxel=ok, every action, $prefsWant prefs, MainMenu=ok, 4/4 worlds"
         } else {
             Add-SmokeResult -Check "exe_check_boot" -Ok $false -ExitCode $bootRes.ExitCode -Seconds $bootRes.Seconds `
                 -Details ($bootProblems -join "; ")
