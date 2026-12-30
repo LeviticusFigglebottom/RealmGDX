@@ -2451,7 +2451,16 @@
   "king_tooth": {"tags": ["luxury"], "value": 16.0, "uses": ["trophy"], "doc": "A great yellow molar in a silver claw. It lay under the rocking stone, where only a fool would put his arm.", "stack": 20, "unique": true},
   "lamp_wick": {"tags": ["luxury"], "value": 7.0, "uses": ["trophy"], "doc": "Braided cotton, black at both ends. It was lit at one lamp and has lit a whole road.", "stack": 20, "unique": true},
   "lead_stump": {"tags": ["luxury"], "value": 4.0, "uses": ["trophy"], "doc": "Eighteen people have written their names with it. It is good for some two hundred more.", "stack": 20, "unique": true},
-  "beast_spare": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "It fitted nowhere, and the beast stands without it. One lies awake over such things.", "stack": 20, "unique": true}
+  "beast_spare": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "It fitted nowhere, and the beast stands without it. One lies awake over such things.", "stack": 20, "unique": true},
+  "camel_tag": {"tags": ["luxury"], "value": 6.0, "uses": ["trophy"], "doc": "It says twenty-three. Somebody has scratched a smaller name on the back.", "stack": 20, "unique": true},
+  "guide_map": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "Goatskin, folded to a hand's breadth. Every well on it is where it says.", "stack": 20, "unique": true},
+  "milk_tusk": {"tags": ["luxury"], "value": 18.0, "uses": ["trophy"], "doc": "As long as a finger, and worn on one side by a tongue.", "stack": 20, "unique": true},
+  "red_wool": {"tags": ["luxury"], "value": 14.0, "uses": ["trophy"], "doc": "It came from nothing that lives about here, or about now. It has not cooled.", "stack": 20, "unique": true},
+  "spice_chest": {"tags": ["luxury"], "value": 25.0, "uses": ["trophy"], "doc": "Cloves, cardamom and something brown. It has been dinner time in there for a very long while.", "stack": 20, "unique": true},
+  "quiet_button": {"tags": ["luxury"], "value": 5.0, "uses": ["trophy"], "doc": "It was left as a thank you for nothing whatever.", "stack": 20, "unique": true},
+  "two_hairs": {"tags": ["luxury"], "value": 3.0, "uses": ["trophy"], "doc": "Wound round one another by the water. One was a wolf's.", "stack": 20, "unique": true},
+  "white_antler": {"tags": ["luxury"], "value": 20.0, "uses": ["trophy"], "doc": "White all through, like bread. It was left where somebody lay still.", "stack": 20, "unique": true},
+  "white_hide": {"tags": ["luxury"], "value": 25.0, "uses": ["trophy"], "doc": "Without a mark on it, but one. Nobody will look at it for long.", "stack": 20, "unique": true}
  },
  "hoards": {
   "none": {

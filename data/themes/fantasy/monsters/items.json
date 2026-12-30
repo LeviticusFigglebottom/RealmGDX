@@ -770,7 +770,16 @@
   "king_tooth": {"name": "King's tooth in silver", "desc": "A great yellow molar in a silver claw. It lay under the rocking stone, where only a fool would put his arm."},
   "lamp_wick": {"name": "Wick that has burned at every shrine", "desc": "Braided cotton, black at both ends. It was lit at one lamp and has lit a whole road."},
   "lead_stump": {"name": "Stump of writing lead", "desc": "Eighteen people have written their names with it. It is good for some two hundred more."},
-  "beast_spare": {"name": "Bone that was left over", "desc": "It fitted nowhere, and the beast stands without it. One lies awake over such things."}
+  "beast_spare": {"name": "Bone that was left over", "desc": "It fitted nowhere, and the beast stands without it. One lies awake over such things."},
+  "camel_tag": {"name": "Camel's brass tag", "desc": "It says twenty-three. Somebody has scratched a smaller name on the back."},
+  "guide_map": {"name": "Guide's map", "desc": "Goatskin, folded to a hand's breadth. Every well on it is where it says."},
+  "milk_tusk": {"name": "Milk tusk", "desc": "As long as a finger, and worn on one side by a tongue."},
+  "red_wool": {"name": "Tuft of red wool", "desc": "It came from nothing that lives about here, or about now. It has not cooled."},
+  "spice_chest": {"name": "Small chest of old spices", "desc": "Cloves, cardamom and something brown. It has been dinner time in there for a very long while."},
+  "quiet_button": {"name": "Horn button", "desc": "It was left as a thank you for nothing whatever."},
+  "two_hairs": {"name": "Grey hair and a red one", "desc": "Wound round one another by the water. One was a wolf's."},
+  "white_antler": {"name": "White antler", "desc": "White all through, like bread. It was left where somebody lay still."},
+  "white_hide": {"name": "White hide", "desc": "Without a mark on it, but one. Nobody will look at it for long."}
  },
  "instance_grammar": {
   "victim_belongings": [

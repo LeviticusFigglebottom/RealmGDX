@@ -597,7 +597,16 @@
   "king_tooth": "a king's tooth in silver",
   "lamp_wick": "a wick that has burned at every shrine",
   "lead_stump": "a stump of writing lead",
-  "beast_spare": "a bone that was left over"
+  "beast_spare": "a bone that was left over",
+  "camel_tag": "a camel's brass tag",
+  "guide_map": "the guide's map",
+  "milk_tusk": "a milk tusk",
+  "red_wool": "a tuft of red wool",
+  "spice_chest": "a small chest of old spices",
+  "quiet_button": "a horn button",
+  "two_hairs": "a grey hair and a red one",
+  "white_antler": "a white antler",
+  "white_hide": "a white hide"
  },
  "templates": {
   "shrine": {

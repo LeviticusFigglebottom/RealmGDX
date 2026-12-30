@@ -43,4 +43,15 @@ static func after(t: Variant, p: Variant, m: PlaceMoment) -> bool:
 	await p.frames(10)
 	var told: String = t.card_words(p)
 	await p.close_all()
-	return not early and m.on_it(2) == 1 and told.contains("Velipodosaurus retrospectans") and m.turned() == (m.tale % 3 == 2)
+	var there: bool = not early and m.on_it(2) == 1 and told.contains("Velipodosaurus retrospectans") and m.turned() == (m.tale % 3 == 2)
+	if t.has_method("step"):                     # on the stage the other end too: the skull where one expects it
+		for k: String in ["end", "s0", "s1", "s2"]:
+			m.put(k, 0)
+		m.again()
+		await _put(t, p, m, 1, 1)
+		await _put(t, p, m, 1, 0)
+		await _put(t, p, m, 3, 2)
+		t._gate("FB4", String(m.end_row().get("id", "")) == "stands" and t.card_words(p).contains("Dentocephalosaurus navigans"), "a fin at the end is another end", t.card_words(p).left(60))
+		await p.close_all()
+		m.put("end", 2)
+	return there

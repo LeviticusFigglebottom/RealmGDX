@@ -29,8 +29,10 @@ func ready() -> void:
 			thing("heap%d" % sort, _heap(sort), yaw, Vector2(0.8, 0.6), 0.9, func(c: PoiCanvas) -> void:
 				var f := D.Frame.new(c, Vector3.ZERO)
 				f.box("ground", Vector3(-0.6, -0.2, -0.4), Vector3(0.6, 0.12, 0.4))
-				f.b = Basis(Vector3.UP, 0.5) * Basis(Vector3.BACK, 1.1)
-				_bone(f, sort, Vector3(0.0, 0.1, 0.0), 0.8))
+				if sort == 2:                    # a leg lies along the clay
+					_bone(D.Frame.new(c, Vector3(-0.5, 0.2, 0.0), Basis(Vector3.UP, 1.3) * Basis(Vector3.RIGHT, -PI * 0.5)), sort, Vector3.ZERO, 0.75)
+				else:
+					_bone(D.Frame.new(c, Vector3(0.0, 0.25, -0.25), Basis(Vector3.UP, 0.5)), sort, Vector3.ZERO, 0.75))
 	elif board_up():
 		_draw_board()
 
