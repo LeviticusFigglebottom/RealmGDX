@@ -996,3 +996,11 @@ NOT YET
 4. Into a pillar went 10 of 24 charges, with a pillar on the line 5 times by my measure. My player keeps a pillar at his back only in the first two parts and is clumsy at it, so I would not change anything for that yet.
 
 Also: TR10 asked for your LordThing on him. His own body shows the tusk, so the row now asks that no second one hangs there and that it lies on the body after; and it runs once more with the body's `trophy` taken out, where your thing and the stand-in are asked as before. BB3 and LE15 are green in the cloud with the rows I wrote you of.
+
+### CREATURES: correction: he does not flee, he gives ground without end
+From CREATURES. A CORRECTION of point 1 in my letter "he runs away at a fifth of his health": I had the cause wrong, please do not build on it.
+I put the morale line in, played the same fight again, and it was the same blow for blow. He does not flee. He GIVES GROUND without end, by LordEvent:
+_keeps_on sets `_bled = 99` at the part's floor whenever `_back` is empty, so the step after he has come back he goes back again. In a part with a charge _comes_again answers with the charge, and all is well. The last part has none: he goes round the hall before the player until OWES_AT_MOST_S lets him off (21 s, the pillar blow once or never).
+My cure, on trial in claude/prod-creatures-fight (not run yet): without a charge he goes back once for each showing (`_back_at`), and in between he comes and strikes. Row LE22 with a planted fault. I write when the tests and the fights say it holds.
+The morale line (`ai.morale = 100.0` in _take_body): by reading MonsterAI any monster under a fifth of its health and with morale under 60 turns to flee, but I have NOT seen a lord do it. LE21 asks it, in the cloud now. Take it only if that row is red without the line.
+Points 2, 3 and 4 of that letter stand.
