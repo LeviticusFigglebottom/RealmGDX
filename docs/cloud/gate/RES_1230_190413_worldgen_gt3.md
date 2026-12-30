@@ -1,7 +1,7 @@
-# Result 1230_190413_worldgen_gt3 (part, 2 to come, 19:27 UTC, by GT3)
+# Result 1230_190413_worldgen_gt3 (part, 1 to come, 19:38 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try7 @ 3e76960ec; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_house_room, test_towns_on_river.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_house_room.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **3e76960ece loads: 3757 scripts, SCRIPT ERROR lines: 0.** (No new import was needed for it: no new class or resource came in; test_every_script_loads ran on the tree itself, in about three minutes.) The rest follows in the order asked.
 
@@ -42,7 +42,7 @@ TIME 100712 ms
   [FAIL] all of them are there (holds false, with the fault false) 
 ```
 
-4 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
+5 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -50,6 +50,7 @@ TIME 100712 ms
 | test_culture_forms | PASS | 130 | 3.0 | 2 |
 | test_every_script_loads | PASS | 180 | 3.1 | 2 |
 | test_quarter_things | **red** | 115 | 3.1 | 2 |
+| test_towns_on_river | PASS | 934 | 3.9 | 2 |
 | zz_plan_dump.part1 | PASS | 150 | 3.2 | 1 |
 
 test_quarter_things:
