@@ -1847,6 +1847,16 @@ func _past_things(space: PhysicsDirectSpaceState3D, from: Vector3, want: Vector3
 	return got / maxf(far, 0.001)
 
 
+## Is `at` in, or at, a whole thing that goes for the lens?
+func _in_a_thing(at: Vector3) -> bool:
+	if interior != null:
+		for list: Array in interior.blocks.values():
+			for b: Dictionary in list:
+				if (b.box as AABB).grow(TP_NEAR_GUARD + 0.03).has_point(at):
+					return true
+	return false
+
+
 ## Before a big foe the lens looks ahead where its arm is swinging: what will be in the way there brings it in evenly, before it gets there
 ## (it came in by half a metre and more in one tick). `raw`: the room it has now; what it may be this tick.
 func _in_time(space: PhysicsDirectSpaceState3D, feet: Vector3, pivot: Vector3, want: Vector3, raw: float, eff_dt: float) -> float:
@@ -1855,9 +1865,17 @@ func _in_time(space: PhysicsDirectSpaceState3D, feet: Vector3, pivot: Vector3, w
 		return raw
 	var least := raw
 	# (and a little to both sides always: along a wall a hundredth of a turn is half a metre of arm)
-	for by: float in [_yaw_speed * WALL_AHEAD_S * 0.5, _yaw_speed * WALL_AHEAD_S, WALL_GRAZE, -WALL_GRAZE]:
-		var turn := Basis(Vector3.UP, by)
-		var from := feet + turn * (pivot - feet)
+	var drift := (pivot - _foot_before) / eff_dt if _foot_before.is_finite() else Vector3.ZERO       # (its foot goes too, most as it changes sides)
+	_foot_before = pivot
+	drift = drift.limit_length(WALL_SWING_MPS) if drift.length() < 60.0 else Vector3.ZERO
+	for ahead: Vector2 in [Vector2(_yaw_speed * WALL_AHEAD_S * 0.5, WALL_AHEAD_S * 0.5), Vector2(_yaw_speed * WALL_AHEAD_S * 0.25, WALL_AHEAD_S * 0.25),
+			Vector2(_yaw_speed * WALL_AHEAD_S, WALL_AHEAD_S), Vector2(WALL_GRAZE, 0.0), Vector2(-WALL_GRAZE, 0.0)]:
+		var turn := Basis(Vector3.UP, ahead.x)
+		var from := pivot + drift * ahead.y if ahead.y > 0.0 else feet + turn * (pivot - feet)
+		_tp_guard_query.exclude = _tp_probe_query.exclude
+		_tp_guard_query.transform = Transform3D(Basis.IDENTITY, from)
+		if ahead.y > 0.0 and not space.intersect_shape(_tp_guard_query, 1).is_empty():
+			continue                             # (it will not go there)
 		_tp_probe_query.transform = Transform3D(Basis.IDENTITY, from)
 		_tp_probe_query.motion = turn * want
 		var r := space.cast_motion(_tp_probe_query)
@@ -1871,6 +1889,7 @@ var _yaw_speed := 0.0          # rad/s the locked view is turning
 var _yaw_before := 0.0
 var _wall_brake := 1.0
 var _wall_sf := 1.0
+var _foot_before := Vector3.INF
 
 
 ## P3: how much room there is behind each angle of the locked camera, and the best of them when the usual one has none.
@@ -2252,7 +2271,7 @@ func update_camera(dt: float = -1.0) -> void:
 			if eased > sf:
 				_tp_guard_query.exclude = _tp_probe_query.exclude
 				_tp_guard_query.transform = Transform3D(Basis.IDENTITY, pivot + shoulder_vec * eased)
-				if not space.intersect_shape(_tp_guard_query, 1).is_empty():
+				if not space.intersect_shape(_tp_guard_query, 1).is_empty() and not _in_a_thing(pivot + shoulder_vec * eased):
 					eased = sf
 			sf = eased
 		_wall_sf = sf
