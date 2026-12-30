@@ -422,6 +422,9 @@ func _fight_site(e: Dictionary) -> void:
 		await process_frame
 	lv.hud.shown_hook = hook
 	_ok(hoard_told(told), "BE5 what he kept is told on the screen: \"%s\"" % (told.filter(func(l: String) -> bool: return hoard_told([l])).front() if hoard_told(told) else str(told.slice(-12))))
+	# BE5d: what his fight sounds like is known to the ear of the real scene
+	var mute := live.heard.filter(func(h: Array) -> bool: return lv.sound_bank.variants_of(StringName(String(h[1]))).is_empty())
+	_ok(not live.heard.is_empty() and mute.is_empty(), "BE5 his phases, signs and fall are heard: %s%s" % [str(live.heard.slice(-4)), "" if mute.is_empty() else ", unknown to the bank: " + str(mute)])
 	# BE5c: how he fell is one thing to read, at once and alone, with what became of his people; what else there is to tell comes after it
 	var fell_line := DbBossBook.line(live.card, "slain")
 	var k := -1
