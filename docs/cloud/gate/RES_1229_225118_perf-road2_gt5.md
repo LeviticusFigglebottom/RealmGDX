@@ -1,4 +1,4 @@
-# Result 1229_225118_perf-road2_gt5 (partial, 04:12 UTC, by GT5; 3 of 5)
+# Result 1229_225118_perf-road2_gt5 (partial, 04:12 UTC, by GT5; 3 of 6)
 - taken by GT5, 2026-12-30 03:06 UTC
 - branch: claude/prod-perf-r29b @ 7336b6a9; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -8,7 +8,7 @@
 | test_road_round | **red** (exit 2) | 489 | 6.0 | 0 | 1 |
 | test_road_life_journey | **red** (exit 1) | 473 | 5.1 | 0 | 1 |
 
-Still to come: test_road_round_again, test_unseen_rest
+Still to come: test_road_life_journey_again, test_road_round_again, test_unseen_rest
 
 ### test_road_round: failing lines
 ```
