@@ -1,6 +1,6 @@
-# Result 1230_015542_worldgen_gt11 (part, 25 to come, 03:53 UTC, by GT11)
+# Result 1230_015542_worldgen_gt11 (part, 24 to come, 03:59 UTC, by GT11)
 - branch: claude/prod-worldgen-number4 @ 580f8a80; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
-- first runs: **21 pass, 13 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **21 pass, 14 not**; SCRIPT ERROR lines, all runs: 0
 
 taken by GT11, 02:07 UTC: the whole request, the six that decide first.
 
@@ -18,7 +18,7 @@ taken by GT11, 02:07 UTC: the whole request, the six that decide first.
 - test_db_mouths MO8: green on the base. **The test's count, not a fault of the country:** the wide country has two cliff_dwellings, and test_db_mouths.gd:395 wants exactly as many stood bodies as there are kinds (1). Its list of faults is empty. The row wants every kind at least once.
 - test_biome_flora: its two red rows (Belorgard's plants, digests 59bccb21 and e7d27af0) are red on the base with the very same digests: old, known since 25 December, not the switch's. The base run was killed for memory after these two rows; since nothing else is red here, I do not repeat it.
 
-Still to come: test_biome_flora (again, alone), test_biome_looks (again, alone), test_db_mouths (again, alone), test_dress_countries, test_gate_roads_clear, test_modkit_pack_e2e, test_n_angling_e2e, test_place_ground, test_place_room, test_poi_setpieces, test_post_rail, test_region_lay, test_region_pages, test_region_sites, test_roadside, test_site_puzzles_by_hand, test_walk_smooth, test_we_hamlet_sky (again, alone), test_we_road_ahead, test_we_roof_every_km, test_we_settlement_sky (again, alone), test_we_water_unit (again, alone), test_wide_country, test_wide_journey (again, alone), test_wild_monsters
+Still to come: test_biome_flora (again, alone), test_biome_looks (again, alone), test_db_mouths (again, alone), test_dress_countries, test_gate_roads_clear, test_modkit_pack_e2e, test_n_angling_e2e, test_place_ground, test_place_room, test_post_rail, test_region_lay, test_region_pages, test_region_sites, test_roadside, test_site_puzzles_by_hand, test_walk_smooth, test_we_hamlet_sky (again, alone), test_we_road_ahead, test_we_roof_every_km, test_we_settlement_sky (again, alone), test_we_water_unit (again, alone), test_wide_country, test_wide_journey (again, alone), test_wild_monsters
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -64,6 +64,7 @@ Still to come: test_biome_flora (again, alone), test_biome_looks (again, alone),
 | test_country_ahead | 580f8a80 | pass | 145 | 3.2 | 0 | 0 | 2 |
 | test_biome_flora (base 62c9a3d8) | 62c9a3d8 | **killed, probably for memory: no verdict** | 424 | 4.1 | 0 | 0 | 2 |
 | test_far_water | 580f8a80 | pass | 766 | 3.2 | 0 | 0 | 2 |
+| test_poi_setpieces | 580f8a80 | **no end, cut at 1801 s** | 1802 | 4.1 | 0 | 0 | 2 |
 
 **test_wide_journey** @ 580f8a80 (rc=1, 424 s)
 ```
@@ -151,4 +152,9 @@ FAIL A the woods the game plants in Belorgard unchanged (e7d27af0738d2c44/6147, 
 ```
 FAIL A Belorgard's flora scatter and shared variants unchanged (59bccb21f39f632e/11055, expected e49e11a9e773e9be/11126)
 FAIL A the woods the game plants in Belorgard unchanged (e7d27af0738d2c44/6147, expected 958a15b216946b3b/6196)
+```
+
+**test_poi_setpieces** @ 580f8a80 (rc=-9, 1802 s)
+```
+  FAIL world.poi_density 2: more places (60 vs 60)
 ```
