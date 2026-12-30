@@ -18,22 +18,25 @@ func _run() -> void:
 		return
 	p.v.session.surfaces.credit_coin(0, 300)                      # HARNESS
 	p.v.session.purse.reconcile(0)
-	if on("boat"):
-		await boat()
 	if on("wall"):
 		await wall()
 	if on("out"):
 		await out_of()
 	if on("sink"):
 		await sink()
-	if on("ford") or on("wolves") or on("saddle"):
+	if on("ford") or on("wolves") or on("wolves2") or on("saddle"):
 		await mount_home()
 	if on("ford"):
 		await ford()
-	if on("wolves"):
+	if on("wolves") or on("wolves2"):
 		await wolves()
 	if on("saddle"):
 		await fight_from_it()
+	if on("boat"):
+		if ValleyMounts.of(p.v).is_mounted(0):
+			ValleyMounts.of(p.v).dismount(0)
+			await p.idle(2.0)
+		await boat()
 	fin()
 
 
@@ -70,24 +73,25 @@ func boat() -> void:
 	if not vw.is_aboard(0):
 		return
 	var at0 := me().global_position
-	for goal: Vector3 in [Vector3(-82, 0, 12), Vector3(-70, 0, 45), Vector3(-95, 0, 30)]:
-		p.look_at(goal)
+	for goal: Vector3 in [Vector3(-82, 0, 12), Vector3(-90, 0, 5), Vector3(-70, 0, 55), Vector3(-80, 0, 62), Vector3(-110, 0, 35)]:
 		Input.action_press(&"move_forward")
 		var t := Engine.get_physics_frames()
 		var last := me().global_position
-		while Engine.get_physics_frames() - t < 60 * 25:
+		while Engine.get_physics_frames() - t < 60 * 30:
 			p.look_at(goal)
 			await ticks(60)
-			if me().global_position.distance_to(last) < 0.15 and Engine.get_physics_frames() - t > 200:
+			if me().global_position.distance_to(last) < 0.1 and Engine.get_physics_frames() - t > 200:
 				break
 			last = me().global_position
 		Input.action_release(&"move_forward")
-		await p.idle(1.0)
-		say("A22", "rowed toward %s: now %s, %.0f m from the jetty, prompt '%s'" % [str(goal), str(me().global_position.snappedf(0.1)), me().global_position.distance_to(at0), p.hud_prompt()])
-		if p.hud_prompt().containsn("ashore") or p.hud_prompt().containsn("land"):
+		await p.idle(0.7)
+		var pr := p.hud_prompt()
+		var n0 := p.toasts.size()
+		await p.key("E")
+		await p.idle(2.5)
+		say("A22", "rowed toward %s: %s, %.0f m from the jetty, prompt '%s'; E: aboard %s, told %s" % [str(goal), str(me().global_position.snappedf(0.1)), me().global_position.distance_to(at0), pr, vw.is_aboard(0), str(p.toasts.slice(n0).map(func(x: Dictionary) -> String: return String(x.text)))])
+		if not vw.is_aboard(0):
 			break
-	await p.key("E")
-	await p.idle(2.0)
 	var q := me().global_position
 	say("A22", "E: aboard %s, on the floor %s, in water %s at %s, %.0f m from where he boarded" % [vw.is_aboard(0), me().is_on_floor(), me().in_water, str(q.snappedf(0.1)), q.distance_to(at0)])
 	await p.walk_keys(q + (q - at0).normalized() * 6.0, 1.0, 6.0)
@@ -316,6 +320,9 @@ func wolves() -> void:
 				m.dismount(0)
 				await p.idle(2.0)
 		me().vitals.hp = me().vitals.max_hp
+		if "wolves2" in parts:                                  # HARNESS: near him, and the pack has seen him
+			await down((ws[0]["pos"] as Vector3) + Vector3(5, 0.1, 0))
+			ce._alert_wolf_pack(String(ws[0]["id"]))
 		var hp0 := me().vitals.hp
 		var t := Engine.get_physics_frames()
 		var hurt := 0

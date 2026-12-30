@@ -69,7 +69,7 @@ func click(c: Control, what := "") -> bool:
 	var mv := InputEventMouseMotion.new()
 	mv.position = at
 	mv.global_position = at
-	t.root.push_input(mv)
+	t.root.push_input(mv, true)
 	await frames(1)
 	for down: bool in [true, false]:
 		var ev := InputEventMouseButton.new()
@@ -77,7 +77,7 @@ func click(c: Control, what := "") -> bool:
 		ev.pressed = down
 		ev.position = at
 		ev.global_position = at
-		t.root.push_input(ev)
+		t.root.push_input(ev, true)
 		await frames(3)
 	if hit[0] or not c is BaseButton:
 		clicks += 1

@@ -17,6 +17,9 @@ const CARD := preload("res://ui/kit/modal_card.gd")
 const GOAL := preload("res://quests/quest_goal.gd")
 const WHERE := preload("res://quests/quest_where.gd")
 const OUT := ["close", "leave", "later", "no", "refuse", "cancel", "farewell", "story:leave", "back", "wait_hour", "decline", "not_now"]
+const CRIMES := ["break_in", "steal", "lift", "rob", "raid", "resist", "bribe", "threat", "burn", "attack", "kill", "skim"]
+const HOUSE := ["act:", "about:", "service:", "board:", "buy", "sell", "lease", "own:", "room", "bed", "laws"]      # what a house or a stall offers anybody: not his errand's business
+const OURS := ["hamlet:", "errand:", "story:", "turn_in:", "say:", "plea"]
 const TALK := ["topic:", "attitude:", "people:", "rumours:", "farewell", "trade", "gift", "arrest", "company", "court:", "bond", "teach", "bank", "round:"]
 
 var p: HL
@@ -83,7 +86,10 @@ func _run() -> void:
 			await p.to_daytime(8.0, 17.0)
 		await board()
 		await read_map()
-		for q: String in log_.keys():
+		var todo: Array = log_.keys()
+		if opt.follow == "compass":                    # what is in the town before what is a walk away
+			todo.sort_custom(func(a: String, b: String) -> bool: return int(a.begins_with("hamlet")) < int(b.begins_with("hamlet")))
+		for q: String in todo:
 			if status(q) != "active" or p.day() != today:
 				continue
 			for t in int(opt.tries):
@@ -96,7 +102,10 @@ func _run() -> void:
 					var w: String = await p.wait_for(["wait_meeting", "wait_hour"])
 					log_[q].tries.append("waited:%s to %s" % [w, p.clock_str()])
 		if p.day() == today:
-			await p.sleep_flagon("the night of day %d" % today)
+			if p._flat(p.pos(), ValleyDeeds.NOTICE_BOARD_POS) > 150.0:
+				await p.wait_for(["wait_dawn", "wait_dusk", "wait_hour"])
+			else:
+				await p.sleep_flagon("the night of day %d" % today)
 		for q: String in log_:
 			if status(q) != "active" and not log_[q].has("end"):
 				log_[q]["end"] = "%s on %s" % [status(q), p.clock_str()]
@@ -130,6 +139,11 @@ func read_map() -> void:
 func board() -> void:
 	for round_ in 7:
 		await p.close_all()
+		if p._flat(p.pos(), ValleyDeeds.NOTICE_BOARD_POS) > 150.0:
+			await p.travel(ValleyDeeds.NOTICE_BOARD_POS, 6.0, 240.0)
+		if p._flat(p.pos(), ValleyDeeds.NOTICE_BOARD_POS) > 150.0:
+			print("  he is %.0f m from home and does not go back for the board" % p._flat(p.pos(), ValleyDeeds.NOTICE_BOARD_POS))
+			return
 		await p.go(ValleyDeeds.NOTICE_BOARD_POS, 1.8)
 		var pr: String = await p.find_prompt(ValleyDeeds.NOTICE_BOARD_POS, "otice")
 		await p.key(KEY_E)
@@ -250,8 +264,11 @@ func choose() -> String:
 			if not (String(c.id) in en):
 				off.append("%s: %s" % [c.text, String(c.get("hint", "")).left(90)])
 		print("    CARD %s | %s | on %s | off %s" % [title, String(sp.get("body", "")).replace("\n", " ").left(300), en, off])
-		for id: String in en:
-			if id in OUT or OUT.any(func(o: String) -> bool: return id.ends_with(":" + o)) or int(used.get(title + id, 0)) >= 2:
+		var order: Array = Array(en).filter(func(i: String) -> bool: return OURS.any(func(o: String) -> bool: return i.begins_with(o))) + Array(en).filter(func(i: String) -> bool: return not OURS.any(func(o: String) -> bool: return i.begins_with(o)))
+		if "arrest:pay" in en:
+			order = ["arrest:pay"]
+		for id: String in order:
+			if id in OUT or OUT.any(func(o: String) -> bool: return id.ends_with(":" + o)) or int(used.get(title + id, 0)) >= 2 or CRIMES.any(func(o: String) -> bool: return id.contains(o)) or HOUSE.any(func(o: String) -> bool: return id.begins_with(o)):
 				continue
 			used[title + id] = int(used.get(title + id, 0)) + 1
 			await p.press_card(id)
@@ -326,7 +343,7 @@ func by_compass(q: String) -> void:
 	var t0 := Time.get_ticks_msec()
 	var left := 0.0
 	if far > 90.0:
-		left = await p.travel(at, 4.0, 420.0)
+		left = await p.travel(at, 4.0, 240.0)
 	for _i in 4:
 		g = GOAL.goal(p.v, p.v.local_slot)
 		if g.is_empty() or String(g["key"]) != q:
