@@ -98,9 +98,14 @@ static func _bend(p: Dictionary, b: StringName, deg: Vector3, w: float) -> void:
 	p[b] = (p.get(b, Vector3.ZERO) as Vector3).lerp(deg * _D, w)
 
 
-## Where in her turn she is, radians against her front (chain): once round with the blow. The chain flies out this way.
+## Where in her turn she is, radians against her front (chain): once round, her front where she aims as the blow lands, for the chain
+## flies out this way; its pull carries her on past that, and she turns back.
+const CHAIN_ROUND := 0.36          # of the act: the turn before the blow ...
+const CHAIN_PAST := 0.4            # ... and the pull after it
 static func chain_turn(phase: float) -> float:
-	return -TAU * smoothstep(LANDS - 0.17, LANDS + 0.2, phase)
+	var x := clampf((phase - (LANDS - CHAIN_ROUND)) / CHAIN_ROUND, 0.0, 1.0)
+	var u := clampf((phase - LANDS) / CHAIN_PAST, 0.0, 1.0)
+	return -TAU * x * x * (1.7 - 0.7 * x) - TAU * 1.3 * CHAIN_PAST / CHAIN_ROUND * u * pow(1.0 - u, 4.0)
 
 
 ## Where she stands in the act: `xf`, turned over her right foot as far as the chain has carried her round. (The pose's own root would

@@ -3287,13 +3287,16 @@ const PROP_BIAS_DEG := -30.0         # the hearth, the well and the thatch, and 
 
 ## Everything E / T can reach from where the hero stands, as InteractPick candidates; each carries the result
 ## interaction() returns for it ("out"). The strongbox keeps its hard priority (bias_deg).
+## Who bars the door on a killer, runs, kneels by the dead, calls the watch or fights has no "Hail and well met" for him.
+const NOT_FOR_A_TALK: Array[StringName] = [&"hold", &"out", &"flee", &"kneel", &"calls", &"fight"]
+
 func interaction_candidates() -> Array:
 	var out: Array = []
 	var a := pc.actor
 	var feet := a.global_position
 	for id: int in bubble.npcs:
 		var n: RigActor = bubble.npcs[id]
-		if not n.is_present() or n.is_down():
+		if not n.is_present() or n.is_down() or n.mode in NOT_FOR_A_TALK:
 			continue
 		out.append({"id": "npc:%d" % id, "pos": n.global_position, "reach": 3.0, "fixed": false,
 			"out": {kind = "npc", id = id, name = bubble.store.first_name(id)}})

@@ -628,6 +628,7 @@ $godotSuites = @(
     # Cloud T: the interact key does what the screen says and nothing where it says nothing (valley, Flagon, Vault; planted faults).
     @{ Name = "test_key_as_told"; Script = "res://scenes/valley/tests/test_key_as_told.gd" },
     @{ Name = "test_key_as_told_country"; Script = "res://scenes/valley/tests/test_key_as_told_country.gd" },
+    @{ Name = "test_inn_gone_guest"; Script = "res://scenes/inn/tests/test_inn_gone_guest.gd" },
     @{ Name = "test_inn_key_as_told"; Script = "res://scenes/inn/tests/test_inn_key_as_told.gd" },
     @{ Name = "test_hall_pages_by_keys"; Script = "res://scenes/inn/tests/test_hall_pages_by_keys.gd" },
     # Cloud T: the awareness eye (who sees him while he sneaks or does wrong), valley and Flagon.
@@ -1842,6 +1843,7 @@ if ($Profile -eq "full") {
         @{ Name = "test_crafting_integrated"; Script = "res://crafting/tests/test_crafting_integrated.gd" },
         @{ Name = "test_wheelwright_integrated"; Script = "res://crafting/wheelwrights/tests/test_wheelwright_integrated.gd" },
         @{ Name = "test_creature_voices"; Script = "res://creatures/tests/test_creature_voices.gd" },
+        @{ Name = "test_creature_model_turns"; Script = "res://creatures/tests/test_creature_model_turns.gd" },
         @{ Name = "test_creatures"; Script = "res://creatures/tests/test_creatures.gd" },
         @{ Name = "test_m7_craft_crime_integrated"; Script = "res://crime/tests/test_m7_craft_crime_integrated.gd" },
         @{ Name = "test_m13_depth_integrated"; Script = "res://depth/tests/test_m13_depth_integrated.gd" },
