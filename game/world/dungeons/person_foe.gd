@@ -205,6 +205,9 @@ func show(xf: Transform3D, clip: String, phase: float, lands: float, dt: float, 
 	rig.transform = xf
 	var k := float(row.get("scale", 1.0))
 	rig.scale = xf.basis.get_scale() * k
+	var act := StringName(clip.trim_suffix("2") if clip != "reassemble" else clip)
+	if PersonActs.has(act):                                  # where the act has carried him, posed anew or not
+		rig.transform = PersonActs.placed(rig.transform, act, clampf(phase, 0.0, 1.0))
 	_accum += dt
 	if metres > FINE_M and _accum < 0.1 and clip == _clip:
 		return
@@ -269,7 +272,6 @@ func show(xf: Transform3D, clip: String, phase: float, lands: float, dt: float, 
 	if PersonActs.has(base):
 		var ph := clampf(phase, 0.0, 1.0)
 		PersonActs.lay(pose, StringName(base), ph, _act_s)
-		rig.transform = PersonActs.placed(rig.transform, StringName(base), ph)
 	rig.set_pose(pose)
 	rig.set_thrust_grip(anim.thrust_grip)
 
