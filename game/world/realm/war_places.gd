@@ -317,6 +317,8 @@ static func read(ch: Object, net: Dictionary, country: Dictionary, basin: Rect2)
 			hosts[int(p["id"])] = p
 	var at := {}
 	for h: Dictionary in country.get("hamlets", []):
+		if h.has("of"):
+			continue                                 # an outlying hamlet: the army comes to its village
 		at[int(h.get("settlement_id", 0))] = h
 	for st: Dictionary in ch.call(&"get_settlements"):
 		var sid := int(st["id"])

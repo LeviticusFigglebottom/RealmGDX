@@ -1123,6 +1123,7 @@ func _wire_ui() -> void:
 		(js as Object).set(&"quest_actions_provider", Callable(self, &"journal_actions"))
 		(js as Object).set(&"opening_words", Callable(self, &"way_words"))
 		(js as Object).set(&"unlived", Callable(self, &"journal_unlived"))
+		(js as Object).set(&"places_read", func(slot: int) -> Array[Dictionary]: return SiteReadings.places(host.get(&"session"), slot))
 		(js as Object).connect(&"quest_action_requested", _on_journal_action)
 
 

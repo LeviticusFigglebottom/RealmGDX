@@ -119,5 +119,9 @@
   "plague": {"price_bp": 12000, "hours": {"open": 10, "close": 14}},
   "war": {"price_bp": 13000},
   "unrest": {"hours": {"open": 9, "close": 15}}
+ },
+ "pledge": {
+  "doc": "Where no pawnbroker is, the shop takes a thing for coin (the part `pledge`, TownPledge; the words and numbers are the pawnbroker's).",
+  "alone": true
  }
 }

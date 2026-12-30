@@ -243,25 +243,27 @@
  },
  "refs_doc": "A collection's `refs`: what its rows name that must exist, checked on the merged data for every row a pack wrote. `field` is a dotted place in the row ('[]' each entry of a list, '{}' each key of an object); `what` is the word for it in a report; the names are the keys of `market.base_price` (`market`: true) or the rows at `at` in the document `doc` ('*' is the theme of the file itself). `key` is the rows' id field when it is not 'id'; `file` asks instead for a file of that name ('{}'). `choices`: a field that says what kind a row is (`of`: kind -> the keys it needs beside it; `default` when it says none). A row that names something that is not there is refused: it goes back to what it was without the pack.",
  "wide_country": {
-  "doc": "Kinds of rows met only in the wide country round the start town. No setting in the game turns that country on today (DataRoot.country_on), so mod_lint and the Mods page say it of a pack that has them.",
-  "words": "{kinds}: met only in the wide country round the town, which no setting in the game turns on today. The rest of the pack is there without it.",
+  "doc": "Kinds of rows met only in the country round the start town. Every journey begun now has it (RegionSwitch.NEW_JOURNEYS); one begun before there was a country stays in the valley. mod_lint says it of a pack that has such rows; the Mods page says it only where the next journey would not have the country.",
+  "words": "{kinds}: met in the country round the town, which every new journey has. A journey begun in the old valley, before there was a country, does not have them.",
   "kinds": [
-   {
-    "match": "biomes/*.json",
-    "what": "land"
-   },
-   {
-    "match": "cultures/*.json",
-    "what": "people"
-   },
-   {
-    "match": "structures/types/*.json",
-    "what": "buildings"
-   },
-   {
-    "match": "themes/*/dungeons/kinds.json",
-    "what": "deep places"
-   }
+   {"match": "biomes/*.json", "what": "land"},
+   {"match": "cultures/*.json", "what": "people"},
+   {"match": "structures/types/*.json", "what": "buildings"},
+   {"match": "monsters/species.json", "what": "beasts"},
+   {"match": "themes/*/dungeons/kinds.json", "what": "deep places"}
+  ]
+ },
+ "brings": {
+  "doc": "What a player is told of a journey that was played with a mod which is off now (game/core/pack_roll.gd; the save keeps each mod's name and the ids of the kinds below that it brought). A kind is there when the mod has a file that matches.",
+  "off": "The mod \"{mod}\" is off. Gone with it: its {kinds}. This journey goes on without them.",
+  "off_bare": "The mod \"{mod}\" is off. This journey goes on without it.",
+  "kinds": [
+   {"id": "beasts", "match": "monsters/species.json", "what": "beasts"},
+   {"id": "deep_places", "match": "themes/*/dungeons/kinds.json", "what": "deep places"},
+   {"id": "errands", "match": "quests/errands.json", "what": "errands"},
+   {"id": "stories", "match": "stories/lines/*.json", "what": "stories"},
+   {"id": "spells", "match": "magic/spells.json", "what": "spells"},
+   {"id": "goods", "match": "monsters/loot.json", "what": "finds"}
   ]
  },
  "registries": [
@@ -339,6 +341,15 @@
       "weight"
      ],
      "shape": "biome_poi"
+    },
+    {
+     "path": "monsters",
+     "kind": "list",
+     "key": "species",
+     "required": [
+      "species"
+     ],
+     "refs": [{"field": "species", "what": "kind of beast", "doc": "monsters/species.json", "at": "species"}]
     }
    ]
   },
@@ -1985,7 +1996,8 @@
     {
      "path": "lairs",
      "kind": "map",
-     "required": []
+     "required": [],
+     "refs": [{"field": "hoard", "what": "hoard", "doc": "monsters/loot.json", "at": "hoards"}]
     }
    ]
   },
@@ -2058,6 +2070,17 @@
    "collections": []
   },
   {
+   "id": "monsters.remains",
+   "match": "monsters/remains.json",
+   "collections": [
+    {
+     "path": "kinds",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
    "id": "monsters.species",
    "match": "monsters/species.json",
    "collections": [
@@ -2067,7 +2090,12 @@
      "required": [
       "archetype"
      ],
-     "shape": "species"
+     "shape": "species",
+     "refs": [
+      {"field": "archetype", "what": "way of living", "doc": "monsters/archetypes.json", "at": "archetypes"},
+      {"field": "lairs[]", "what": "lair", "doc": "monsters/lairs.json", "at": "lairs"},
+      {"field": "loot[].item", "what": "item", "doc": "monsters/loot.json", "at": "items"}
+     ]
     }
    ]
   },
@@ -3258,6 +3286,11 @@
   {
    "id": "world.region_rules",
    "match": "world/region_rules.json",
+   "collections": []
+  },
+  {
+   "id": "world.place_ground",
+   "match": "world/place_ground.json",
    "collections": []
   },
   {
@@ -4949,6 +4982,11 @@
    "collections": []
   },
   {
+   "id": "themes.towns.fronts",
+   "match": "themes/*/towns/fronts.json",
+    "collections": []
+   },
+   {
    "id": "themes.towns.walkers",
    "match": "themes/*/towns/walkers.json",
    "collections": []
@@ -5282,6 +5320,11 @@
   {
    "id": "world.village_day",
    "match": "world/village_day.json",
+   "collections": []
+  },
+  {
+   "id": "world.quarter_edges",
+   "match": "world/quarter_edges.json",
    "collections": []
   },
   {

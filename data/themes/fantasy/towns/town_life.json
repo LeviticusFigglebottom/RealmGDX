@@ -50,6 +50,44 @@
   "stay_away": ["siege", "plague"],
   "words": {"eve": "Tomorrow is market day. Coming to the cross: {who}.", "and": "%s and %s"}
  },
+ "duties_quarters": {
+  "doc": "The same for a place laid in quarters (settlement record quarters, docs/cloud/TOWNS_PLAN.md; the lead, 25 December): a village of ten to twenty houses keeps bed, shop and hall; healer and shrine live in a home or the hall; smith, stable and watch come with its niche or not at all, and the board names the nearest.",
+  "hamlet": [],
+  "village": [["general_shop"], ["inn"], ["apothecary", "hospital"], ["temple"]],
+  "town": [["general_shop"], ["inn"], ["smith"], ["apothecary", "hospital"], ["temple"], ["guard_tower"], ["stable"], ["gaol"], ["courthouse"]]
+ },
+ "own_house_kinds_quarters": ["smith", "stable", "guard_tower", "wharf"],
+ "own_house_kinds_quarters_doc": "Besides own_house_kinds, in a place laid in quarters: they come with a niche's own house (a forge, a pen, a tower, a landing) or not at all.",
+ "own_house_kinds": ["arena", "theatre", "academy", "town_hall", "bank", "barracks", "gaming_house", "library", "hospital", "bathhouse"],
+ "names_by_people": {
+  "town_hall": {
+   "wellfolk": ["The Water Court of {town}", "The Court of the Seven Basins"],
+   "clanfolk": ["The Hall of the Chief", "{owner}'s Hall", "The High Seat of {town}"],
+   "fjordfolk": ["The Mead Hall of {town}", "The Long Hall", "The Hall of the Ravens"],
+   "steppe_riders": ["The Khan's Round", "The White Tent of {town}", "The Tent of the Nine Tails"],
+   "fenfolk": ["The Dyke Hall of {town}", "The Hall on the Mound"],
+   "canopy_kin": ["The Longhouse of {town}", "The House of the Elders"],
+   "hedgefolk": ["The Moot Under the Roots", "The Round Door of {town}"],
+   "forgefolk": ["The Hold Hall of {town}", "The Hall of the First Fire"],
+   "imperial": ["The Curia of {town}", "The Basilica of {town}"]},
+  "temple": {
+   "wellfolk": ["The Dome of the Spring", "The Dome of {town}"],
+   "fjordfolk": ["The Stave Church of {town}", "The House of the Dragon Heads"],
+   "imperial": ["The Temple of {town}", "The Temple of the Seven Lamps"],
+   "clanfolk": ["The Kil of {town}", "Saint {owner}'s Cell"],
+   "fenfolk": ["The Dyke Chapel", "The Chapel Above the Flood"],
+   "steppe_riders": ["The Blue Tent", "The Rag Cairn of {town}"],
+   "canopy_kin": ["The Spirit House of {town}", "The House of the Leaves"],
+   "hedgefolk": ["The Grove of {town}", "The Old Ring"],
+   "forgefolk": ["The Forge Temple", "The Hall of the Ancestors"]},
+  "inn": {
+   "steppe_riders": ["The Guest Tent", "{owner}'s Hearth Tent"],
+   "fjordfolk": ["The Ale Hall of {town}", "The Guest Benches", "{owner}'s Rest"],
+   "clanfolk": ["The Change House", "{owner}'s Black House", "The Piper's Rest"],
+   "wellfolk": ["The Caravanserai of {town}", "The Court of the Travellers", "{owner}'s Rest"]}
+ },
+ "names_by_people_doc": "What a people calls its own house for a kind, in place of the kind's names, in a place whose public houses follow its people (own_houses).",
+ "own_house_kinds_doc": "In a place whose public houses follow its people (settlement record own_houses, PlaceWorks; journeys of the grounded country on) these stand in a house of their own type or not at all: no arena in a home.",
  "act_minutes": 10,
  "act_minutes_doc": "What an act takes when it names no length. An act's own: `minutes`, or `from_hour` + `until_hour` for a night's work (on offer between them, and it lasts until the second). An act whose effects are a night's sleep takes the sleep's hours; a part's page (handler) keeps its own time.",
  "break_in_doc": "What a barred door leaves a thief (QA AUDIT_6: a shut shop still offered the theft of its open hours). Any kind with a shelf, unless it is in `not_at` or its own thief's act is a night's work already (open_only false); between from_hour and until_hour, while the shop is shut. `watched` is the running buff that holds every other shutter in town shut to him till the next evening: one try a night.",

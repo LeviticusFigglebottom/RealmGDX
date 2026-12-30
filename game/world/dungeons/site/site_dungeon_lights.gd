@@ -33,8 +33,9 @@ const SPEC := {
 	"crystal": [Color.WHITE, 1.6, 6.0, 1],
 	"moon": [Color.WHITE, 2.4, 8.0, 1],
 	"vents": [Color.WHITE, 1.8, 5.0, 1],
+	"crater": [Color.LIGHT_STEEL_BLUE, 11.0, 30.0, 1],      # the open roof of a roost: daylight over the whole floor
 }
-const ORDER := ["fill", "way", "bowls", "braziers", "hearth", "wisps", "sky", "moon", "torches", "lamps", "lava", "wglow", "crystal", "vents", "candles", "fungus"]
+const ORDER := ["fill", "way", "bowls", "crater", "braziers", "hearth", "wisps", "sky", "moon", "torches", "lamps", "lava", "wglow", "crystal", "vents", "candles", "fungus"]
 
 
 ## `b`: SiteDungeonBuilder.build_level(...). Returns [{pos (voxels, like the anchors), color, energy, range, kind}].
