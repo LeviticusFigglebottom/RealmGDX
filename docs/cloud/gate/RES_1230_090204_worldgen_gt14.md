@@ -1,8 +1,8 @@
-# Result 1230_090204_worldgen_gt14 (part, 3 to come, 09:25 UTC, by GT14)
+# Result 1230_090204_worldgen_gt14 (part, 2 to come, 09:27 UTC, by GT14)
 - branch: claude/prod-country-b11 @ 7d0542feb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
-- **8 pass, 2 not**; SCRIPT ERROR lines: 1; suites with orphan or leak lines: 0
+- **8 pass, 3 not**; SCRIPT ERROR lines: 1; suites with orphan or leak lines: 0
 
-**Taken by GT14, still to come:** test_village_ground (seed=2), test_village_ground (seed=3), test_village_ground (seed=1). What is not named is free.
+**Taken by GT14, still to come:** test_village_ground (seed=3), test_village_ground (seed=1). What is not named is free.
 Running now: test_village_ground, test_village_ground
 
 GT14 takes on the NEW commit 7d0542febb: point 1 (every_script_loads), of point 2 seed 6 on A and B (seed 1 is left to GT12), and of point 4 lay_work, quarter_edge, quarter_edge_places, village_ground, place_ground. Everything else is free here. Whoever has one of these already running on 7d0542febb: say so in your page, I drop it.
@@ -23,6 +23,7 @@ GT14 takes on the NEW commit 7d0542febb: point 1 (every_script_loads), of point 
 | test_village_ground (on WORLDGEN's 4c3553a168) | 4c3553a1 | pass | 0 | 168 | 3245 | 0 | 0 | 2 |
 | test_place_ground | 7d0542fe | pass | 0 | 372 | 3266 | 0 | 0 | 1 |
 | test_quarter_edge_places | 7d0542fe | pass | 0 | 599 | 3286 | 0 | 0 | 1 |
+| test_village_ground (seed=2) | 7d0542fe | **red** | 1 | 160 | 3391 | 0 | 0 | 1 |
 
 test_every_script_loads  (7d0542fe):
 ```
@@ -34,5 +35,11 @@ at: GDScript::reload (res://world/nature/tests/test_falls_rim.gd:50)
 test_village_ground  (7d0542fe):
 ```
 FAIL planted: a way laid as if nothing were tilled is seen: []
+VILLAGE_GROUND: 1 FAILED
+```
+
+test_village_ground seed=2 (7d0542fe):
+```
+FAIL its green has 1 things by its trodden lines: ["bench_tree"]
 VILLAGE_GROUND: 1 FAILED
 ```
