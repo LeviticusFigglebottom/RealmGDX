@@ -282,6 +282,16 @@ static func days_ago_key(days: int) -> String:
 const KIND_ALIAS := {"event.CaravanLost": "situation.caravan_missing", "event.SiegeBegun": "situation.siege"}
 
 
+## What moved a price, as the haggle lines ask for it (`price.cause`): the event under the name its words go by. {} for a
+## kind the theme has no word for, so that nobody says "ever since caravanlost at Belorgard".
+static func price_cause(grammar: Object, kind: String, place: String) -> Dictionary:
+	var k := String(KIND_ALIAS.get(kind, kind))
+	var named := grammar == null or bool(grammar.call(&"has_word", k))      # a noun of its own ("war at ..."); else only the phrase made for it
+	if not named and not bool(grammar.call(&"names_kind", "prices.cause_phrase", k)):
+		return {}
+	return {"kind": k, "place": place, "named": named}
+
+
 ## News nobody says "poor souls" to.
 const GLAD: Array[String] = ["event.Feast", "event.Peace", "event.Married", "event.Birth", "event.MarriagePact", "event.CaravanRecovered",
 	"event.PlagueEnded", "event.SiteCleared", "event.OreStrike", "event.Reconciled", "event.Rebuilt", "event.Harvest", "event.AmbitionFulfilled"]
