@@ -1,10 +1,10 @@
-# Result 1230_094908_perf-quality_gt11b (part, 9 to come, 09:52 UTC, by GT11's second session)
+# Result 1230_094908_perf-quality_gt11b (part, 8 to come, 09:53 UTC, by GT11's second session)
 - branch: claude/prod-perf-quality @ 3a80c1f2bd; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **5 pass, 2 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **6 pass, 2 not**; SCRIPT ERROR lines, all runs: 0
 
 Taken by GT11b, 09:49 UTC: the suites named here; what nobody has named is free.
 
-Still to come: test_l10n_pseudo_screens, test_leaving_asks, test_overhaul_p1_ui_detox, test_overhaul_p2_perf_and_viewmodel, test_pad_reach_all_screens, test_player_words, test_press_every_button, test_quality_chosen, test_text_fit_largest
+Still to come: test_l10n_pseudo_screens, test_leaving_asks, test_overhaul_p2_perf_and_viewmodel, test_pad_reach_all_screens, test_player_words, test_press_every_button, test_quality_chosen, test_text_fit_largest
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -15,6 +15,7 @@ Still to come: test_l10n_pseudo_screens, test_leaving_asks, test_overhaul_p1_ui_
 | test_l10n_string_table | 3a80c1f2bd | pass | 32 | 3.1 | 0 | 2 | 2 |
 | test_m6_integrated | 3a80c1f2bd | pass | 40 | 3.1 | 0 | 1 | 2 |
 | test_l10n_pseudo_screens | 3a80c1f2bd | RED | 115 | 4.2 | 0 | 1 | 2 |
+| test_overhaul_p1_ui_detox | 3a80c1f2bd | pass | 37 | 3.1 | 0 | 2 | 2 |
 
 ### test_l10n_pseudo_screens, run 1: RED (exit 5)
 ```
