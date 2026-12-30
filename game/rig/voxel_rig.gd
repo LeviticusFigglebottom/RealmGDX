@@ -1149,6 +1149,8 @@ var _blow := 0.0                           # 0..1: he strikes, and his hips and 
 var _cloak_laid := false
 const CLOAK_EACH_M := 7.0                  # nearer the eye than this, and in a fight, it is worked out every frame; further off in turns
 const CLOAK_TURNS := 2
+const CLOAK_SLANT := 0.5                   # so much of what the hips would have to stand off is done by the hem
+const CLOAK_SLANT_K := 5.0                 # 1/s
 const CLOAK_FALLS_S := 0.9
 const CLOAK_GOING := Vector2(0.2, 2.0)     # it stands off this far (m) for somebody who goes this fast (m/s)
 static var cloak_one_size := false         # a planted fault: a grown man's measures for everybody (test_cloak_statures)
@@ -1157,6 +1159,8 @@ static var cloak_flaps := false            # a planted fault: it follows every s
 var _cloak_want := Vector2.ZERO            # how far it has to stand off now ...
 var _cloak_off := Vector2(-1.0, 0.0)       # ... and how far it does
 var _cloak_turn := 0
+var _cloak_slant := 0.0                    # how much further out its hem hangs than it must, for its slant ...
+var _cloak_slants := 0.0                   # ... and how much it is on its way to (m)
 var _cloak_at := Vector3.INF
 var _cloak_goes := 0.0                     # how fast he goes (m/s, eased)
 static var CLOAK_LEGS := [["upper_leg_r", "lower_leg_r", "foot_r"], ["upper_leg_l", "lower_leg_l", "foot_l"]].map(
@@ -1226,6 +1230,10 @@ func _cloak_hangs(dt: float) -> void:
 		# It has to stand off by so much at each height, and goes with this bone the less the higher up: so the bone is carried out
 		# far enough for the uppermost, and turned in again until the hem hangs as far out as the furthest thing under it.
 		_cloak_turn += 1
+		if _cloak_off.x < 0.0:                             # (seen for the first time: it hangs already)
+			_cloak_stands(_cloak_needs(trunk.affine_inverse(), hung, s, maxf(w, room)))
+			_cloak_slant = _cloak_slants
+		_cloak_slant = lerpf(_cloak_slant, _cloak_slants, 1.0 - exp(-CLOAK_SLANT_K * dt))
 		if _eye_m < CLOAK_EACH_M or _blow > 0.001 or _aim.z > 0.001 or _cloak_turn % CLOAK_TURNS == 0 or _cloak_off.x < 0.0:
 			_cloak_want = _cloak_stands(_cloak_needs(trunk.affine_inverse(), hung, s, maxf(w, room)))
 		# Who gets going has it open before his heel is at it, or the first long step kicks it out in one frame.
@@ -1258,13 +1266,21 @@ func _cloak_stands(needs: PackedVector2Array) -> Vector2:
 	var hem := 0.0
 	for n in needs:
 		hem = maxf(hem, n.y)
-	hem = minf(hem, CLOAK_HEM * S * _cloak_size().y)
+	var most := CLOAK_HEM * S * _cloak_size().y
+	hem = minf(hem, most)
 	# It slants from the shoulders to the hem. Carried out at the hips as far as at the hem it stood off a walker like a shelf, and
-	# hung plumb from there. (Its hem no further than it must: what the hips ask for changes too fast for it.)
+	# hung plumb from there. What it has to stand off for half way down it does by its slant: the hem goes out for it, in its own time
+	# (_cloak_slant; what the thighs ask for changes too fast), and only what the slant does not give is asked of the hips.
 	var out := hem if cloak_shelf else 0.0
+	var plain := 0.0
+	var far := hem if cloak_shelf else minf(hem + _cloak_slant, most)
 	for n in needs:
-		out = maxf(out, (n.y / maxf(smoothstep(0.0, FigureBody.CLOAK_GOES, n.x), 0.3) - hem * n.x) / maxf(1.0 - n.x, 0.25))
-	return Vector2(hem, minf(out, CLOAK_OUT * S * _cloak_size().y))
+		var off := n.y / maxf(smoothstep(0.0, FigureBody.CLOAK_GOES, n.x), 0.3)
+		var under := maxf(1.0 - n.x, 0.25)
+		out = maxf(out, (off - far * n.x) / under)
+		plain = maxf(plain, (off - hem * n.x) / under)
+	_cloak_slants = minf(plain * CLOAK_SLANT, most - hem)
+	return Vector2(far, minf(out, CLOAK_OUT * S * _cloak_size().y))
 
 
 ## The measures above are those of a grown man of middle height: how broad, tall and deep this body is beside his (RigPhysique).
