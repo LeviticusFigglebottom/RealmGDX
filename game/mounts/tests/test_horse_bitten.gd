@@ -49,6 +49,10 @@ func _meet(ride: bool) -> void:
 	Input.action_release(&"sprint")
 	if vm.is_mounted(0):
 		vm.dismount(0, true)
+	var pl := ValleyLife.of(lv).provider("places") as ValleyPlaces
+	if pl != null:                                 # the pack's rest by day called off, as test_every_foe_hurts does
+		pl._rests = ["%d:%d:%d" % [lv.session.get_instance_id(), ValleyPlaces.today(lv), int(ValleyPlaces.hour(lv) * 2.0)], false]
+	ce.set_wolves_wary(false)
 	ce._wolf_pack_break_off()
 	for w: Dictionary in ce._wolves:
 		w["hp"] = float(w["max_hp"])
