@@ -2320,12 +2320,21 @@ func _bind_lock_on_and_aim_hud() -> void:
 
 
 func _process(dt: float) -> void:
+	var _pt := Time.get_ticks_usec()
 	if not _ready_done or session == null or world == null:
 		return
+	LoadTrace.add("p.2323", _pt)
+	_pt = Time.get_ticks_usec()
 	_unsaved_s += dt
+	LoadTrace.add("p.2325", _pt)
+	_pt = Time.get_ticks_usec()
 	_play_s += dt
 	# A9 watchdog: if any modal had disabled input and all modals are now closed, guarantee input/cursor/focus recovery.
+	LoadTrace.add("p.2326", _pt)
+	_pt = Time.get_ticks_usec()
 	var modal_now := _is_any_modal_open()
+	LoadTrace.add("p.2328", _pt)
+	_pt = Time.get_ticks_usec()
 	if modal_now:
 		if not _modal_blocked_input:
 			_modal_blocked_input = true
@@ -2338,11 +2347,19 @@ func _process(dt: float) -> void:
 		if vp_w != null and vp_w.gui_get_focus_owner() != null:
 			vp_w.gui_release_focus()
 		sync_modal_input_state(true)
+	LoadTrace.add("p.2329", _pt)
+	_pt = Time.get_ticks_usec()
 	if _in_dungeon:
 		site_dungeon_room_tick(dt)
 		site_dungeon_trap_tick()
+	LoadTrace.add("p.2341", _pt)
+	_pt = Time.get_ticks_usec()
 	_dungeon_ahead_tick(dt)
+	LoadTrace.add("p.2344", _pt)
+	_pt = Time.get_ticks_usec()
 	_sync_form_vfx(dt)
+	LoadTrace.add("p.2345", _pt)
+	_pt = Time.get_ticks_usec()
 	if player_actor != null and is_instance_valid(player_actor):
 		var sst: Dictionary = session.swim.state_of(local_slot)
 		var hearth_w := ValleyGround.on_ground(world, ValleyWorld.SWIM_HEARTH_VOX)   # B1 readers: on the ground, not at GROUND_Y
@@ -2377,34 +2394,64 @@ func _process(dt: float) -> void:
 					near_h,
 					true
 				)
+	LoadTrace.add("p.2346", _pt)
+	_pt = Time.get_ticks_usec()
 	world.pump_streamer(1, 2000)
+	LoadTrace.add("p.2380", _pt)
+	_pt = Time.get_ticks_usec()
 	_look_t += dt
+	LoadTrace.add("p.2381", _pt)
+	_pt = Time.get_ticks_usec()
 	if _look_t > 2.0 and not _in_dungeon and world.region != null and world.region.look != null and player_actor != null and is_instance_valid(player_actor):
 		_look_t = 0.0                      # cloud L looks: re-apply sky, weather and sound when the biome blend moves
 		if world.region.look.viewer_key(player_actor.global_position) != _look_key or (_weather_carry != null and _weather_carry.pending != ""):
 			apply_live_weather_to_scene()
+	LoadTrace.add("p.2382", _pt)
+	_pt = Time.get_ticks_usec()
 	if not _in_dungeon and road_encounters != null and is_instance_valid(road_encounters) and road_encounters.auto_tick_enabled:
 		road_encounters.tick_encounters(dt)
 
+	LoadTrace.add("p.2386", _pt)
+	_pt = Time.get_ticks_usec()
 	_tick_live_combat(dt)
+	LoadTrace.add("p.2389", _pt)
+	_pt = Time.get_ticks_usec()
 	ValleyWarBand.of(self).frame(dt)  # P5 war band: the band's bodies, orders and fights (game/combat/warband)
+	LoadTrace.add("p.2390", _pt)
+	_pt = Time.get_ticks_usec()
 	if ThemeTown.runs("siege"):
 		ValleySiege.of(self).frame(dt)  # a Chronicle siege of the walked town: camp, shortage, the four answers
+	LoadTrace.add("p.2391", _pt)
+	_pt = Time.get_ticks_usec()
 	if not _in_dungeon:
 		ValleyLife.of(self).tick(self, dt)  # B2 cloud X: the life systems' own frame (skills, factions, companions, property, law)
 		ValleyWeatherFire.of(self).tick(dt)  # cloud WE: lightning, and sparks carried from roof to roof
 	else:
 		ValleyMagicLife.of(self).on_valley_tick(self, dt)  # cloud SK magic: spells on bodies run on underground too
+	LoadTrace.add("p.2393", _pt)
+	_pt = Time.get_ticks_usec()
 	if ai_director != null and is_instance_valid(ai_director):
 		ai_director.tick(dt, _in_dungeon)
+	LoadTrace.add("p.2398", _pt)
+	_pt = Time.get_ticks_usec()
 	if not _in_dungeon:
 		_deeds_presenter().tick(dt)
+	LoadTrace.add("p.2400", _pt)
+	_pt = Time.get_ticks_usec()
 	ValleyOrientation.of(self).tick(dt)  # prod-quest: the orientation questline (card, journal, events)
+	LoadTrace.add("p.2402", _pt)
+	_pt = Time.get_ticks_usec()
 	ValleyAwareness.of(self).tick(dt)  # cloud T: the awareness eye
+	LoadTrace.add("p.2403", _pt)
+	_pt = Time.get_ticks_usec()
 	ValleyFirstHour.of(self).tick(dt)  # cloud Z first hour: one goal on screen, notices paced (data/ui/first_hour.json)
+	LoadTrace.add("p.2404", _pt)
+	_pt = Time.get_ticks_usec()
 	_sync_district_banner(false)
 
 	# Advance host AutosaveManager timer & flush any pending autosave cleanly at tick boundary.
+	LoadTrace.add("p.2405", _pt)
+	_pt = Time.get_ticks_usec()
 	if autosave_manager != null and enable_autosave and not is_automated_mode() and session.game_session != null:
 		# A save falls neither in a defeat nor in its wake: it waits out the grace (ValleyPassage).
 		var combat_busy := _downed_t >= 0.0 or _revive_grace_t > 0.0 or (player_actor != null and is_instance_valid(player_actor) \
@@ -2420,7 +2467,11 @@ func _process(dt: float) -> void:
 				"background": autosave_behind_play,
 			})
 
+	LoadTrace.add("p.2408", _pt)
+	_pt = Time.get_ticks_usec()
 	_hud_accum += dt
+	LoadTrace.add("p.2423", _pt)
+	_pt = Time.get_ticks_usec()
 	if _hud_accum >= 0.25:
 		_hud_accum = 0.0
 		_refresh_hud_if_dirty()
@@ -2436,6 +2487,7 @@ func _process(dt: float) -> void:
 				hud_orchestrator.acoustics_director.tick(0.25)
 				if was_m or DisplayServer.get_name() == "headless":
 					AudioServer.set_bus_mute(0, true)
+	LoadTrace.add("p.2424", _pt)
 
 
 func toggle_camera_view() -> void:
@@ -3054,7 +3106,11 @@ func action_toggle_dungeon(restoring := false) -> void:
 	else:
 		if by_mouth.is_empty():
 			by_mouth = world.barrow_way_up()
+		LoadTrace.add("leave.way", lt)
+		lt = Time.get_ticks_usec()
 		world.teleport_player(player_actor, by_mouth["pos"])  # B1: out by the mouth gone in by, facing out
+		LoadTrace.add("leave.place", lt)
+		lt = Time.get_ticks_usec()
 		if not restoring and world.site_dungeons != null:
 			world.site_dungeons.left(int(by_mouth.get("slot", 0)))      # cloud DB: the mouth leads to the first level again
 			PlaceWord.came_out(self, int(by_mouth.get("slot", 0)))      # cloud Y: the next town speaks of it
@@ -3063,17 +3119,28 @@ func action_toggle_dungeon(restoring := false) -> void:
 			player_actor.rotation.y = player_actor.face_yaw
 			if player_ctrl != null and player_ctrl.get("cam_yaw") != null:
 				player_ctrl.set("cam_yaw", wrapf(player_actor.face_yaw + PI, -PI, PI))
+		LoadTrace.add("leave.word", lt)
+		lt = Time.get_ticks_usec()
 		if audio_bridge != null and is_instance_valid(audio_bridge):
 			audio_bridge.set_biome_ambience(String(world.biome_id), 0.0 if is_automated_mode() else 1.0, SoundBank.DEFAULT_AMBIENCE_DB)
 		if caption_strip != null and is_instance_valid(caption_strip):
 			caption_strip.set_dark_override(false, false)
+		LoadTrace.add("leave.sound", lt)
+		lt = Time.get_ticks_usec()
 		apply_site_mood(false)
+		LoadTrace.add("leave.mood", lt)
+		lt = Time.get_ticks_usec()
 		apply_live_weather_to_scene()
+		LoadTrace.add("leave.weather", lt)
+		lt = Time.get_ticks_usec()
 		_pages_and_music(AdaptiveMusicDirector.STATE_WILDERNESS_TRAVEL, "valley_dungeon_exit")
+		LoadTrace.add("leave.pages", lt)
+		lt = Time.get_ticks_usec()
 		if hud != null:
 			hud.refresh(session, world, current_camera_label(), _in_dungeon)
 			if not restoring:
 				hud.show_toast(SettlementEntrances.out_line(self, String(BarrowEnd.text()["coming_out"])), 3.5, true)  # B1: the mouth come out by
+		LoadTrace.add("leave.hud", lt)
 
 
 ## The pages' dress for where he is now, then the music's mood: some 50 and 100 ms, so in play each has a frame of its own
@@ -3087,7 +3154,9 @@ func _pages_and_music(mood: StringName, why: String) -> void:
 			await get_tree().process_frame
 			if _torn_down or not is_inside_tree() or _in_dungeon != here:
 				return
+		var pt := Time.get_ticks_usec()
 		part.call()
+		LoadTrace.add("pages." + String(part.get_method()), pt)
 
 
 func _door_music(mood: StringName, why: String) -> void:

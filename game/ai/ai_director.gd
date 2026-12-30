@@ -502,6 +502,7 @@ func _animal_sound(cue: StringName, p: Vector3, db: float, reach: float, pitch: 
 
 
 func _part(parts: Dictionary, k: String, since: int) -> int:
+	LoadTrace.add("A."+k, since)
 	var now := _now_us()
 	parts[k] = now - since
 	return now

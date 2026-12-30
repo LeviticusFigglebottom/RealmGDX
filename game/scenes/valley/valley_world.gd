@@ -2134,17 +2134,29 @@ func _draw_levels() -> void:
 
 
 func _process(dt: float) -> void:
+	var _pt := Time.get_ticks_usec()
 	_sim_time += dt
+	LoadTrace.add("w.2137", _pt)
+	_pt = Time.get_ticks_usec()
 	_draw_levels()
+	LoadTrace.add("w.2138", _pt)
+	_pt = Time.get_ticks_usec()
 	_clear_fight(dt)
+	LoadTrace.add("w.2139", _pt)
+	_pt = Time.get_ticks_usec()
 	if site_dungeons != null:
 		site_dungeons.advance(SITE_LEVEL_BUDGET_US)      # a prefetched site level is assembled a little a frame
+	LoadTrace.add("w.2140", _pt)
+	_pt = Time.get_ticks_usec()
 	if granary_mesh != null:
 		granary_mesh.poll()
 
 	# Rotate the undershot wooden watermill paddlewheel smoothly in the river current!
+	LoadTrace.add("w.2142", _pt)
+	_pt = Time.get_ticks_usec()
 	if mill_wheel != null and is_instance_valid(mill_wheel):
 		mill_wheel.rotation.x -= dt * 0.78
+	LoadTrace.add("w.2146", _pt)
 
 
 ## No crown hides a foe who fights the player, whichever view he plays in: the tree material's cut follows those who know
