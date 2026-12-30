@@ -755,7 +755,7 @@ void fragment() {
 			float off = length(to) - 3.0 * (1.0 - smoothstep(-1.0, 5.0, world_pos.y)) + (vnoise(world_pos.xz * 0.45 + 7.0) - 0.5) * 3.5 + (vnoise3(world_pos * vec3(1.7, 0.6, 1.7)) - 0.5) * 1.6;
 			if (!region_look) {
 				vec4 st = crag_stone(world_pos, world_nrm, px, grown_rock ? 0.45 : 0.0);
-				st.rgb = pow(st.rgb, vec3(1.6));      // it has been washed for a thousand years: beds and joints stand deep
+				st.rgb = pow(st.rgb, vec3(2.2));      // it has been washed for a thousand years: beds and joints stand deep
 				float k = max(smoothstep(0.25, 0.55, length(world_nrm.xz) / max(abs(world_nrm.y), 0.05)), 0.7);      // (level stone too: its tops and slants lay there blank)
 				alb *= mix(vec3(1.0), st.rgb, k);
 				alb = mix(alb, vec3(dot(alb, vec3(0.36))) * vec3(1.04, 1.12, 0.78), st.a * 0.18 * k);
@@ -764,7 +764,7 @@ void fragment() {
 				vec4 st = crag_stone(world_pos, world_nrm, px, grown_rock ? 0.45 : 0.0);      // level stone too: the tops and slants lay there blank
 				alb *= mix(vec3(1.0), st.rgb, 0.8 * (1.0 - smoothstep(0.3, 0.55, steep)));
 			}
-			alb *= mix(0.68, 1.0, smoothstep(16.0, 30.0, length(to)));
+			alb *= mix(0.56, 1.0, smoothstep(16.0, 30.0, length(to)));
 			float bed = world_pos.y * 0.95 + (vnoise(world_pos.xz * 0.19 + 3.0) - 0.5) * 1.8;
 			alb *= mix(1.0, 0.46 + 0.32 * smoothstep(0.25, 0.75, vnoise(vec2(bed, 8.5))), 1.0 - smoothstep(16.0, 30.0, length(to)));      // a dark stone in darker beds, paler out on the dry hill
 			float wet = 1.0 - smoothstep(2.5, 10.0, off);
