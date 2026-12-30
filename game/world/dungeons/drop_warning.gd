@@ -10,7 +10,6 @@ const DARK := 0.62
 const MOTES := 14
 const FROM_M := 2.5                   # the dust starts this high over the floor (or under a lower ceiling)
 const FALL_MPS := 1.7
-const MOTE := Color(0.62, 0.59, 0.53)
 
 var _shadow: MeshInstance3D
 var _dust: MultiMeshInstance3D
@@ -34,7 +33,7 @@ func _init() -> void:
 	var cube := BoxMesh.new()
 	cube.size = Vector3.ONE * VOXEL * 0.35
 	var cm := StandardMaterial3D.new()
-	cm.albedo_color = MOTE
+	cm.albedo_color = Color.html(((((CombatData.combat("impact_feel").vfx as Dictionary).classes as Dictionary).dust as Dictionary).colors as Array)[2])
 	cm.roughness = 1.0
 	cube.material = cm
 	var mm := MultiMesh.new()
@@ -59,7 +58,7 @@ static func _blot() -> ImageTexture:
 			var r := p.length()
 			var leg := absf(sin(p.angle() * 4.0)) > 0.86 and r < 0.95
 			var a := 1.0 if r < 0.42 else (0.75 if r < 0.56 else (0.5 if leg else 0.0))
-			img.set_pixel(x, y, Color(0.0, 0.0, 0.0, a))
+			img.set_pixel(x, y, Color(Color.BLACK, a))
 	return ImageTexture.create_from_image(img)
 
 
@@ -70,7 +69,7 @@ func show_at(at: Vector3, grown: float, yaw: float, dt: float) -> void:
 	position = at
 	var g := clampf(grown, 0.0, 1.0)
 	_shadow.transform = Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * SHADOW_M * lerpf(0.35, 1.0, g)), Vector3(0.0, 0.03, 0.0))
-	_mat.albedo_color = Color(1.0, 1.0, 1.0, DARK * lerpf(0.35, 1.0, g))
+	_mat.albedo_color = Color(Color.WHITE, DARK * lerpf(0.35, 1.0, g))
 	for i in MOTES:
 		var down := fposmod(_t * FALL_MPS * (0.8 + 0.05 * float((i * 5) % 9)) + FROM_M * float(i) / MOTES, FROM_M)
 		var ang := 2.399963 * float(i)

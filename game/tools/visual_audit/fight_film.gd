@@ -78,10 +78,20 @@ func _film(secs: float, each: Callable) -> void:
 
 
 ## He keeps his guard up until the other is out of breath; then he strikes.
+var _blown_since := -1.0
+var _nearest := 9.0
 func _patient() -> void:
 	_look(_foe["pos"])
-	var open := FoeTemper.blown(_foe) and String(_foe["state"]) in ["chase", "staggered"]
 	var gap := _flat_gap()
+	if gap < _nearest - 0.05:
+		_nearest = gap
+		print("%.1f nearest yet %.2f m, state %s" % [_t, gap, _foe["state"]])
+	if not FoeTemper.blown(_foe):
+		_blown_since = -1.0
+	elif _blown_since < 0.0:
+		_blown_since = _t
+	# a second to see him as he stands
+	var open := FoeTemper.blown(_foe) and _t - _blown_since > 1.0 and String(_foe["state"]) in ["chase", "staggered"]
 	_a.command(&"block", {"on": not open, "dir": &""})
 	if open:
 		var way := ((_foe["pos"] as Vector3) - _a.global_position) * Vector3(1, 0, 1)

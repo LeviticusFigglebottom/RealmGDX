@@ -73,6 +73,10 @@ var air_drag: float = 0.0
 var wind: Vector3 = Vector3.ZERO       # m/s2, set by the shooter's host before or after launch
 var base_damage: float = 22.0
 var armor_pierce: float = 0.10
+## How much of what he wears the missile of `hit_info` goes through, 0..1.
+static func goes_through(hit_info: Dictionary) -> float:
+	return float(hit_info.get("armor_pierce", 0.0))
+
 var poise := -1.0                      # what it takes from the footing of whom it strikes; -1: the host's own number
 var damage_type := ""                  # what a thrown weapon does ("cut", "crush", "pierce"); "" leaves it to whoever is struck
 var headshot_mult: float = 1.5         # cloud SK: a head shot's bonus (the shooter's ranged.headshot_mult raises it)

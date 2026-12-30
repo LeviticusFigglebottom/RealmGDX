@@ -1594,14 +1594,14 @@ func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir
 
 
 ## Silver on what fears a blessing: so many times the blow, for the body's own answer to `dtype` to come out at the silver's
-## share of what a blessing does (encounter_tuning barrow.bite.silver); 1 for steel, and for a body that has nothing to fear.
+## share of what a blessing does (encounter_tuning barrow.bite.blessed); 1 for steel, and for a body that has nothing to fear.
 var _silvered := 1.0
 func _silver(rec: Dictionary, dtype: String, tier: String) -> float:
 	if tier != "silvered":
 		return 1.0
 	var weak: Dictionary = ((rec.ai as MonsterAI).species_data.get("matter", {}) as Dictionary).get("weak", {})
 	var own := (rec.ai as MonsterAI).damage_multiplier(dtype)
-	var want := float(weak.get("sanctity", 0.0)) * float(EncounterTuning.bite().get("silver", 0.0))
+	var want := float(weak.get("sanctity", 0.0)) * float(EncounterTuning.bite().get("blessed", 0.0))
 	_silvered = want / own if own > 0.001 and want > own else 1.0
 	return _silvered
 
@@ -3368,14 +3368,14 @@ func register_projectile_hit(hit_info: Dictionary) -> Dictionary:
 	if not rec.is_empty():
 		var dtype := String(ELEMENT_DTYPE.get(element, "arcane"))
 		if variant != "spell_bolt":
-			dtype = String(hit_info.get("damage_type", ""))      # a thrown weapon says what it does; an arrow pierces
+			dtype = String(hit_info.get("damage_type", ""))      # a thrown weapon says what it does; an arrow pierces, a stone from a sling breaks
 			if dtype == "":
-				dtype = "pierce"
+				dtype = "crush" if variant == "sling_stone" else "pierce"
 		if bool(rec.lurk):
 			rec.lurk = false                     # a wounded spider lets go of the ceiling
 		var silver := _silver(rec, dtype, String(hit_info.get("tier", ""))) if variant != "spell_bolt" else 1.0
 		if variant == "bolt" and is_equal_approx(silver, 1.0):
-			silver = _through(rec, dtype, float(hit_info.get("armor_pierce", 0.0)))
+			silver = _through(rec, dtype, RangedArrowProjectile.goes_through(hit_info))
 		res = _damage_occupant(rec, float(hit_info.get("damage", 22.0)) * silver, dtype, slot, Vector3(dir.x, 0.0, dir.z).normalized(),
 				50, variant, maxf(0.0, float(hit_info.get("poise", 0.0))) if String(hit_info.get("damage_type", "")) != "" else 0.0)
 		res["is_headshot"] = bool(hit_info.get("is_headshot", false))
