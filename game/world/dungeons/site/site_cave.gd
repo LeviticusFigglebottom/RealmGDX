@@ -2,7 +2,7 @@ extends RefCounted
 ## The living rock of a cave: one skin of small facets through the steps of its voxels, bedded and hollowed as the country's own rock is
 ## (RockBody's beds and joints, at a room's scale), damp where water runs, with dripstone under the roof. Only drawn: the voxels stay the
 ## body. The rock is read by the lattice cube of CUBE voxels; each cube the face runs through holds one corner of the skin, and never leaves
-## it, so skin and body are never further apart than that. What stands out before the skin by more than a hand is left as voxels.
+## it, so skin and body are never further apart than that. Where some rock stands out by more than a hand the skin comes forward to it.
 ## Runs on a worker. Lengths are voxels, 1/16 m.
 
 const RockBody := preload("res://world/nature/rock_body.gd")
@@ -11,6 +11,7 @@ const S := 1.0 / 16.0
 const CUBE := 4
 const ROCK := ["drock", "ddirt", "sbasalt", "silt", "sash", "dmoss", "seep", "dcobble", "dplaster"]      # what a cave's shell is mixed of
 const HAND := 1.6                      # voxels
+const DEEP := 1.3                      # a bed's hollow behind its brow
 const KIND := 6.0                      # the shader's mark for living rock
 const MEASURE := 2                     # RockBody's broken faces: the thinnest beds, the nearest joints ...
 const SCALE := 5.0                     # ... built so many times too large and shrunk to a room
@@ -29,7 +30,7 @@ var _jump := PackedFloat32Array()      # by the lattice's column: how far its jo
 var _wide := 0
 
 
-## The skin of a level: {first column of a drawn piece: {arrays, cubes, gone: what it stands for (_stand_for)}}.
+## The skin of a level: {first column of a drawn piece: {arrays, cubes: what it stands for (_stand_for)}}.
 static func draw(built: Dictionary, off: Vector3, kept: Array[AABB]) -> Dictionary:
 	var c := new()
 	c.sz = (built["volume"] as VoxelVolume).get_size()
@@ -158,24 +159,25 @@ func _corner(lo: Vector3i, place: PackedVector3Array, tint: PackedColorArray, so
 	var shade := 1.0
 	if n.y < 0.6:                                      # beds, joints and hollows: a wall's and a roof's
 		var got := _bedded(p, n)
-		deep = 0.4 + 1.7 * got.x
+		deep = 0.2 + DEEP * got.x
 		shade = lerpf(1.12, 0.66, got.x) * got.y
 	p -= n * deep
+	# rock that would stand out unseen before the skin: the skin comes forward to it
+	if (absf(n.x) + absf(n.y) + absf(n.z)) * 2.0 + (mid - p).dot(n) > HAND:
+		var over := 0.0
+		for q in 27:
+			if (seen >> q) & 1 == 1:
+				over = maxf(over, (mid + Vector3(posmod(q, 3) - 1, floori(q / 9.0) - 1, posmod(floori(q / 3.0), 3) - 1) * 1.5 - p).dot(n))
+		p += n * maxf(0.0, over + 0.4 - HAND)
 	p = p.clamp(Vector3(lo) + Vector3.ONE * 0.05, Vector3(lo) + Vector3.ONE * (CUBE - 0.05))
 	place.append(p)
-	var proud := false                                 # rock that would stand out unseen before the skin
-	if (absf(n.x) + absf(n.y) + absf(n.z)) * 2.0 + (mid - p).dot(n) > HAND:
-		for q in 27:
-			if (seen >> q) & 1 == 1 and (mid + Vector3(posmod(q, 3) - 1, floori(q / 9.0) - 1, posmod(floori(q / 3.0), 3) - 1) * 1.5 - p).dot(n) > HAND:
-				proud = true
-				break
 	tone *= 1.0 / float(maxi(rock, 1))
 	var run := VoxelVolume.value_noise((p.x + p.z) / 7.0, p.y / 70.0, 811)          # where water comes down
 	var damp := maxf(smoothstep(0.62, 0.80, run) * (1.0 if n.y < 0.6 else 0.3), float(wet) / float(maxi(rock, 1)))
 	shade *= lerpf(1.10, 0.62, clampf((float(rock) / 27.0 - 0.35) * 1.6, 0.0, 1.0)) * lerpf(1.0, 0.5, damp)       # dark in the hollows
 	shade *= 0.86 + 0.28 * VoxelVolume.value_noise(p.x / 21.0 + p.y / 40.0, p.z / 21.0 - p.y / 33.0, 812)
 	tint.append(Color(tone.r * shade, tone.g * shade, tone.b * shade, 0.16 + 0.5 * damp))
-	sound.append(0 if other > 0 else (2 if proud else 1))
+	sound.append(0 if other > 0 else 1)
 
 
 ## How deep the rock is weathered out at `p` (0 the brow of a bed, 1 its hollow), and the bed's own tone. The country's beds and joints.
@@ -244,7 +246,7 @@ func _faces(off: Vector3, node: PackedByteArray, mark: PackedInt32Array, place: 
 		bufs[last] = idx
 	var out := {}
 	for home2: Vector2i in bufs:
-		out[home2] = {arrays = _piece(bufs[home2], place, tint, off), cubes = PackedInt32Array(), gone = PackedInt32Array()}
+		out[home2] = {arrays = _piece(bufs[home2], place, tint, off), cubes = PackedInt32Array()}
 	_stand_for(out, mark, place, cubes, sound, nx, nz)
 	return out
 
@@ -289,12 +291,10 @@ func _piece(idx: PackedInt32Array, place: PackedVector3Array, tint: PackedColorA
 	return arr
 
 
-## What each piece leaves out while it is meshed: whole cubes (their first voxel's index), and single voxels where some rock stands out
-## before the skin and stays.
+## What each piece leaves out while it is meshed: whole cubes, by their first voxel's index.
 func _stand_for(out: Dictionary, mark: PackedInt32Array, place: PackedVector3Array, cubes: PackedInt32Array, sound: PackedByteArray, nx: int, nz: int) -> void:
 	var up := nx * nz
 	var whole_of := {}                                 # (plain arrays: a packed one in a dictionary is handed out as a copy)
-	var single_of := {}
 	for ci in cubes.size():
 		var n := cubes[ci]
 		if sound[ci] == 0:
@@ -309,9 +309,6 @@ func _stand_for(out: Dictionary, mark: PackedInt32Array, place: PackedVector3Arr
 			continue
 		var lo := Vector3i(posmod(n, nx), floori(n / float(up)), posmod(floori(n / float(nx)), nz)) * CUBE
 		var first := lo.x + sz.x * (lo.z + sz.z * lo.y)
-		var single := PackedInt32Array()
-		if sound[ci] == 2:
-			single = _behind(lo, place[ci])
 		for hz in range(floori((lo.z - 2) / 128.0), floori((lo.z + CUBE + 1) / 128.0) + 1):
 			for hx in range(floori((lo.x - 2) / 128.0), floori((lo.x + CUBE + 1) / 128.0) + 1):
 				var home := Vector2i(hx, hz) * 128
@@ -319,31 +316,8 @@ func _stand_for(out: Dictionary, mark: PackedInt32Array, place: PackedVector3Arr
 					continue
 				if not whole_of.has(home):
 					whole_of[home] = []
-					single_of[home] = []
-				if sound[ci] == 2:
-					(single_of[home] as Array).append_array(single)
-				else:
-					(whole_of[home] as Array).append(first)
+				(whole_of[home] as Array).append(first)
 	for h: Vector2i in whole_of:
 		if not out.has(h):
 			out[h] = {arrays = []}
 		out[h].cubes = PackedInt32Array(whole_of[h] as Array)
-		out[h].gone = PackedInt32Array(single_of[h] as Array)
-
-
-## The rock of a cube that does not stand out before its corner of the skin.
-func _behind(lo: Vector3i, face: Vector3) -> PackedInt32Array:
-	var out := PackedInt32Array()
-	var full := Vector3.ZERO
-	var cells: Array[Vector3i] = []
-	for y in CUBE:
-		for z in CUBE:
-			for x in CUBE:
-				if _cls[d[lo.x + x + sz.x * (lo.z + z + sz.z * (lo.y + y))]] == 2:
-					cells.append(Vector3i(x, y, z))
-					full += Vector3(x - 1.5, y - 1.5, z - 1.5)
-	var lie := (-full).normalized()
-	for c: Vector3i in cells:
-		if (Vector3(lo + c) + Vector3.ONE * 0.5 - face).dot(lie) < HAND:
-			out.append(lo.x + c.x + sz.x * (lo.z + c.z + sz.z * (lo.y + c.y)))
-	return out

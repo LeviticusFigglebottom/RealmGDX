@@ -7,6 +7,9 @@ extends SceneTree
 ##   SH3 behind every voxel left out the wall goes on: nobody sees through it (planted: a hole behind one)
 ##   SH4 what was cleared after the planning (a door) is not put back by drawing (planted: the old way, with everything put back)
 ## Prints what it costs: the time to work a level out and the triangles before and after, and the time for the largest one.
+##   SC1 a cave's skin lies within a hand of the rock one bumps into, nearly all of it, and never further than its cube (planted: pushed out)
+##   SC2 drawn twice it is the same, and the volume is as it was; a built level has none
+##   SC3 no built thing goes with the rock it stands in, and nothing of the rock near one (planted: a cube of a door's box)
 ## godot --headless --path game --script res://tests/world/test_site_shell.gd
 
 const V := preload("res://scenes/valley/valley_site_dungeons.gd")
@@ -100,12 +103,112 @@ func _initialize() -> void:
 	_ok(out_planted > 0, "SH1 PLANTED: moved out by one voxel it is told, %d" % out_planted)
 	_ok(on == 0, "SH2 nothing lies on a door, niche, tell, plate or other stuff, %d voxels do" % on)
 	_ok(holes == 0, "SH3 the wall goes on behind, %d holes" % holes)
+	_caves()
 	if trial.is_empty():
 		_ok(false, "a level to plant faults in")
 	else:
 		_plant(trial)
 	print("test_site_shell: %s" % ("PASS" if fails == 0 else "FAIL (%d)" % fails))
 	quit(0 if fails == 0 else 1)
+
+
+func _caves() -> void:
+	var none := 0
+	var twice := 0
+	var changed := 0
+	var built_gone := 0
+	var near := 0
+	var all := 0
+	var far := 0
+	var pushed := 0
+	var planted_near := 0
+	for kind: String in ["cave", "lair", "ice_cavern", "warren"]:
+		var plan := SiteDungeonPlanner.plan(SiteDungeonRecord.from_dict({site_id = "skin_%s" % kind, seed = 9500, kind = kind, tier = 2}), {})
+		if plan.is_empty():
+			continue
+		var built := SiteDungeonBuilder.build_level(plan, 0)
+		SitePuzzlePieces.lay(built, plan, 0)
+		var vol: VoxelVolume = built["volume"]
+		var off := V.local_off_of(vol.get_size())
+		var was := vol.get_data()
+		var shell := Shell.draw(built, off)
+		if var_to_bytes(shell) != var_to_bytes(Shell.draw(built, off)):
+			twice += 1
+		var t := Time.get_ticks_usec()
+		var solid := Shell.hollow(vol, shell)
+		var ms := (Time.get_ticks_usec() - t) / 1000.0
+		var bare := vol.get_data()
+		vol.set_data(solid if not solid.is_empty() else was)
+		if vol.get_data() != was:
+			changed += 1
+		var cave := Shell.SiteCave.new()
+		cave.call("_read", built["pal"])
+		var cls: PackedByteArray = cave.get("_cls")
+		for i in was.size():                              # what is gone was rock, or hangs and is drawn by itself
+			if bare[i] != was[i] and cls[was[i]] == 4:
+				built_gone += 1
+		near += _in_boxes(built, was, bare, 0.0)
+		planted_near += _in_boxes(built, was, bare, 40.0)
+		var got := _apart(shell, vol, off, 0.0)
+		all += got.x
+		far += got.y
+		pushed += _apart(shell, vol, off, 4.0).y
+		none += 1 if got.x == 0 else 0
+		print("  %-12s skin of %d facets looked at, %d further than a hand; the volume hollowed in %.0f ms" % [kind, got.x, got.y, ms])
+	_ok(none == 0, "SC1 every cave has a skin")
+	_ok(all > 0 and far < all * 0.06, "SC1 the skin lies within a hand of the rock, %d of %d do not" % [far, all])
+	_ok(pushed > all * 0.5, "SC1 PLANTED: pushed out by a quarter metre it is told, %d" % pushed)
+	_ok(twice == 0 and changed == 0, "SC2 the same twice, the volume as it was")
+	_ok(built_gone == 0, "SC3 nothing built goes with the rock, %d voxels do" % built_gone)
+	_ok(near == 0, "SC3 the rock at a door, a tell, a niche stays, %d voxels do not" % near)
+	_ok(planted_near > 0, "SC3 PLANTED: further from them it goes, %d" % planted_near)
+
+
+## Of every seventh facet: x looked at, y those further from the rock's old face than a hand and a half, along their own normal.
+static func _apart(shell: Dictionary, vol: VoxelVolume, off: Vector3, push: float) -> Vector2i:
+	var out := Vector2i.ZERO
+	for p: Dictionary in shell.values():
+		var a: Array = p.get("rock", [])
+		if a.is_empty():
+			continue
+		var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+		for t in range(0, ix.size() - 2, 21):
+			var n := (vs[ix[t + 2]] - vs[ix[t]]).cross(vs[ix[t + 1]] - vs[ix[t]]).normalized()
+			var c := (vs[ix[t]] + vs[ix[t + 1]] + vs[ix[t + 2]]) / 3.0 / S - off + n * push
+			var f := Vector3i(c.floor())
+			var way := 1.0 if vol.get_voxel(f.x, f.y, f.z) != 0 else -1.0
+			var ok := false
+			for k in 3:
+				f = Vector3i((c + n * way * (float(k) + 0.5)).floor())
+				if (vol.get_voxel(f.x, f.y, f.z) == 0) == (way > 0.0):
+					ok = true
+					break
+			out.x += 1
+			out.y += 0 if ok else 1
+	return out
+
+
+## Voxels gone in the boxes of doors and of what is to be kept, those boxes `wider`.
+static func _in_boxes(built: Dictionary, was: PackedByteArray, bare: PackedByteArray, wider: float) -> int:
+	var sz := (built["volume"] as VoxelVolume).get_size()
+	var o := Vector3(built.get("origin", Vector3i.ZERO))
+	var n := 0
+	var boxes: Array[AABB] = []
+	for b: Dictionary in built.get("blockers", []):
+		boxes.append(AABB(Vector3(b["lo"]) + o, Vector3(b["hi"]) - Vector3(b["lo"])).grow(wider))
+	for k: Dictionary in built.get("keep_wall", []):
+		boxes.append(AABB(Vector3(k["lo"]), Vector3(k["hi"]) - Vector3(k["lo"])).grow(wider))
+	for b2: AABB in boxes:
+		var lo := Vector3i(b2.position.floor()).max(Vector3i.ZERO)
+		var hi := Vector3i(b2.end.ceil()).min(sz)
+		for y in range(lo.y, hi.y):
+			for z in range(lo.z, hi.z):
+				for x in range(lo.x, hi.x):
+					var i := x + sz.x * (z + sz.z * y)
+					if was[i] != bare[i]:
+						n += 1
+	return n
 
 
 func _plant(trial: Array) -> void:

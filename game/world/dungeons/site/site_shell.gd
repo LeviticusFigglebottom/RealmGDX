@@ -101,7 +101,6 @@ static func draw(built: Dictionary, off: Vector3, fam := "") -> Dictionary:
 			if not out.has(h2):
 				out[h2] = {arrays = [], cells = PackedInt32Array()}
 			out[h2].rock = skin[h2].arrays
-			out[h2].gone = skin[h2].gone
 			out[h2].cubes = skin[h2].cubes
 	return out
 
@@ -119,9 +118,6 @@ static func hollow(vol: VoxelVolume, shell: Dictionary, at := Vector2i(-1, -1)) 
 		for i: int in p.get("cubes", PackedInt32Array()):
 			var lo := Vector3i(posmod(i, size.x), floori(i / float(lay)), floori(posmod(i, lay) / float(size.x)))
 			vol.fill_box(lo, lo + Vector3i.ONE * (SiteCave.CUBE - 1), 0)
-			any = true
-		for i2: int in p.get("gone", PackedInt32Array()):
-			vol.set_voxel(posmod(i2, size.x), floori(i2 / float(lay)), floori(posmod(i2, lay) / float(size.x)), 0)
 			any = true
 	return was if any else PackedByteArray()
 
