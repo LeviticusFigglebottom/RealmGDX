@@ -102,6 +102,8 @@ static func violations(plan: Dictionary) -> Array[String]:
 	var b: Dictionary = (plan.mission as Dictionary).boss
 	var L: Dictionary = plan.levels[int(b.level)]
 	var r: Dictionary = L.rooms[String(b.room)]
+	var r0: Vector3i = r.lo                                   # (workers lay the halls out: every number here has its type, op_lint)
+	var r1: Vector3i = r.hi
 	var seen := {}
 	var boxes: Array = []
 	for p: Dictionary in of(plan):
@@ -117,7 +119,9 @@ static func violations(plan: Dictionary) -> Array[String]:
 		for what: Array in [_box(p), _rect(p.get("heap", {}))]:
 			if what.is_empty():
 				continue
-			if what[0].x < r.lo.x + 4 or what[0].y < r.lo.z + 4 or what[1].x > r.hi.x - 4 or what[1].y > r.hi.z - 4:
+			var lo: Vector2i = what[0]
+			var hi: Vector2i = what[1]
+			if lo.x < r0.x + 4 or lo.y < r0.z + 4 or hi.x > r1.x - 4 or hi.y > r1.z - 4:
 				v.append("%s:out_of_the_room" % id)
 			for e: Dictionary in L.edges:
 				if String(e.a) != String(r.id) and String(e.b) != String(r.id):
@@ -126,11 +130,15 @@ static func violations(plan: Dictionary) -> Array[String]:
 				if path.is_empty():
 					continue
 				var d: Vector3i = path[0] if String(e.a) == String(r.id) else path[-1]
-				if Vector2(d.x, d.z).distance_to(Vector2(clampf(d.x, what[0].x, what[1].x), clampf(d.z, what[0].y, what[1].y))) < 40.0:
+				if Vector2(d.x, d.z).distance_to(Vector2(clampf(d.x, lo.x, hi.x), clampf(d.z, lo.y, hi.y))) < 40.0:
 					v.append("%s:before_a_door:%s" % [id, e.id])
 		var bx := _box(p)
+		var b0: Vector2i = bx[0]
+		var b1: Vector2i = bx[1]
 		for o: Array in boxes:
-			if bx[0].x < o[1].x + 20 and bx[1].x > o[0].x - 20 and bx[0].y < o[1].y + 20 and bx[1].y > o[0].y - 20:
+			var o0: Vector2i = o[0]
+			var o1: Vector2i = o[1]
+			if b0.x < o1.x + 20 and b1.x > o0.x - 20 and b0.y < o1.y + 20 and b1.y > o0.y - 20:
 				v.append("%s:too_near_another" % id)
 		boxes.append(bx)
 	return v

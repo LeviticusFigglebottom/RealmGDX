@@ -2,12 +2,14 @@ extends SceneTree
 ## Where the pillar troll's fight stands in the world (LordHalls). Ten seeds, each its own country with its own mouths:
 ##   LH1  a journey of country 3 has one place of his: wide and high enough, his body in it, four pillars nothing is wrong with, near a village
 ##   LH2  his fight is the event there (DbBossBook.card), and the place holds to the rules of every other (SiteDungeonLint)
+##   LH7  each of the ten is built and gone through in its voxels to him (test_site_dungeon_play)
 ##   LH3  journeys of the countries 0 to 2: nobody is called, every place comes out as it did (their digests with and without the rule)
 ##   LH4  in country 3 every other place comes out as in country 2 (but for one laid out by hand that had to make room for him and moved)
 ##   LH6  built: his level stands, his fight waits in it, and a hero comes from the way in to within an arm's length of a pillar's foot
 ##   LH5  planted: where nobody is called LH1 finds none
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_lord_halls.gd [-- --worlds=10]
 
+const Play := preload("res://world/dungeons/tests/test_site_dungeon_play.gd")
 const DAY_M := 4000.0                    # a day's ride of this country, end to end and with room to spare: its places lie within 1.5 km
 
 var passes := 0
@@ -41,6 +43,7 @@ func _run() -> void:
 			n = int(a.get_slice("=", 1))
 	var missing: Array = []
 	var bad: Array = []
+	var shut: Array = []
 	var moved: Array = []
 	var old: Array = []
 	for w in range(1, n + 1):
@@ -73,6 +76,9 @@ func _run() -> void:
 			var v: Array = SiteDungeonLint.lint(p, SiteDungeonPlanner.rules()).violations
 			if not v.is_empty():
 				bad.append("seed %d: %s" % [w, v])
+			var walked := Play.play(p.duplicate(true))          # built, and gone through lock by lock to him
+			if not bool(walked.ok):
+				shut.append("seed %d: %s" % [w, walked.why])
 		var gave_way := String((now.records_by_site_id[ids[0]] as Dictionary).get("in_place_of", "")) if not ids.is_empty() else ""
 		if gave_way != "":
 			print("     seed %d: his place is one laid out by hand (%s): the world has no other cave" % [w, gave_way])
@@ -93,6 +99,7 @@ func _run() -> void:
 					old.append("seed %d country %d" % [w, country])
 	_ok(missing.is_empty(), "LH1 one place of his in each of %d new worlds, near a village" % n, str(missing))
 	_ok(bad.is_empty(), "LH2 his fight stands there, and the place keeps every rule", str(bad.slice(0, 4)))
+	_ok(shut.is_empty(), "LH7 each of them can be gone through in its voxels, lock by lock, to him", str(shut))
 	_ok(old.is_empty(), "LH3 no journey of the countries 0 to 2 has one, and none of its places changes", str(old))
 	_ok(moved.is_empty(), "LH4 no other place of a new world changes", str(moved.slice(0, 6)))
 	_stands()
