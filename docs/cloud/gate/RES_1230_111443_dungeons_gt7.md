@@ -1,10 +1,26 @@
 # RES 1230_111443_dungeons_gt7
-- **in work, 11 to go**, GT7, 2026-12-30 11:25 UTC. claude/prod-dungeons-r29 38f788554. **Taken by GT7, 11:15 UTC: test_site_composer, test_last_procession, test_last_procession_live, test_db_posts, test_db_posts_e2e, test_db_kinds_e2e; point 1 seeds 14, 15, 16; point 2 both preset_check runs.** What is not named here is not mine.
+- **in work, 10 to go**, GT7, 2026-12-30 11:27 UTC. claude/prod-dungeons-r29 38f788554. **Taken by GT7, 11:15 UTC: test_site_composer, test_last_procession, test_last_procession_live, test_db_posts, test_db_posts_e2e, test_db_kinds_e2e; point 1 seeds 14, 15, 16; point 2 both preset_check runs.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **0 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **0 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+
+- `test_site_composer`: **45 of 54, 9 red; it was 16 red on 1b989dd74** (RES_1230_002523). Six kinds of red, each place at both sizes where it has two:
+  - **made_pumps 1 and 2, play: the player bot never leaves the first level** (levels entered 1 of 2, lock0 to lock2 never opened, no puzzle met, the boss never reached). On 1b989dd74 "play" was not among the pumps' reds, so this is new.
+  - made_bearers_fire 1 and 2: L1 HEADROOM_LOW 26<32 at (535, 27, 88); the shaft is not seen from "promise"; size 2 also ROOM_OUT_OF_BOUNDS:L1R01.
+  - made_undermining 1 and 2: L1 WAY_LOW:L1E04 37<40 at (214, 56, 120); size 2 also FIGHT_ROOM_TIGHT:L0R07 62<64.
+  - Every STAIR, OVERLAP, UNREACHABLE and CO3 red of 1b989dd74 is gone.
 
 ## Red
-none
+- `test_site_composer` rc 1, 183 s, 0 SCRIPT ERROR, peak 3784 MB, 1 beside at start
+    - [FAIL] [CO2:made_bearers_fire_1] walk -- ["L1 HEADROOM_LOW:26<32@(535, 27, 88)"]
+    - [FAIL] [CO2:made_bearers_fire_1] view -- ["NO_SIGHT: shaft is not seen from promise"]
+    - [FAIL] [CO2:made_pumps_1] play -- ["levels entered 1 of 2", "lock lock0 never opened", "lock lock1 never opened", "lock lock2 never opened", "the boss was never reached", "puzzle pz0 never met", "puzzle pz1 never met", "puzzle pz2 never met", "rooms not reached without a secret: [\"promise\", \"lesson\", \"down1\", \"up1\", \"mastery\", \"lord\", \"up2\", \"fight1\", \"trial\", \"deep\", \"across\", \"side\", \"shaft
+    - [FAIL] [CO2:made_undermining_1] space -- ["L1 WAY_LOW:L1E04:37<40@(214, 56, 120)"]
+    - [FAIL] [CO2:made_bearers_fire_2] plan -- ["ROOM_OUT_OF_BOUNDS:L1R01"]
+    - [FAIL] [CO2:made_bearers_fire_2] walk -- ["L1 HEADROOM_LOW:26<32@(535, 27, 88)"]
+    - [FAIL] [CO2:made_bearers_fire_2] view -- ["NO_SIGHT: shaft is not seen from promise"]
+    - [FAIL] [CO2:made_pumps_2] play -- ["levels entered 1 of 2", "lock lock0 never opened", "lock lock1 never opened", "lock lock2 never opened", "the boss was never reached", "puzzle pz0 never met", "puzzle pz1 never met", "puzzle pz2 never met", "rooms not reached without a secret: [\"promise\", \"lesson\", \"down1\", \"up1\", \"mastery\", \"lord\", \"up2\", \"fight1\", \"trial\", \"deep\", \"across\", \"side\", \"shaft
+    - [FAIL] [CO2:made_undermining_2] space -- ["L0 FIGHT_ROOM_TIGHT:L0R07:62<64", "L1 WAY_LOW:L1E04:37<40@(214, 56, 120)"]
+    - SUMMARY: 45/54 PASS, 9 FAIL
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
