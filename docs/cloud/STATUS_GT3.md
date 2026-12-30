@@ -1241,3 +1241,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 16:38 UTC: GT3 takes of 1230_163658_wall5 (7d23d0f0): test_wall_camera test_big_foe_camera test_tight_camera. Results in RES_1230_163658_wall5_gt3.md.
 - 2026-12-30 16:38 UTC: GT3 takes of 1230_163619_nature (51e37957): test_places_apart test_every_script_loads test_place_sod. Results in RES_1230_163619_nature_gt3.md.
 - 2026-12-30 16:38 UTC: heartbeat (running: 1230_162735_nature_gt3 test_plant_bodies, 1230_163608_motion_gt3 test_cloak_falls, 1230_163608_motion_gt3 test_shoulder_closed; 12 waiting)
+- 2026-12-30 16:41 UTC: GT3 takes of 1230_164041_motion (9b1b62cf): test_cloak_statures test_cloak_falls. Results in RES_1230_164041_motion_gt3.md.
