@@ -1282,3 +1282,7 @@ Eleven runs by keys on `claude/lead-r29-build` e7710a3ffb, no script error, noth
 | the old journey opened, till he may move | 21 s (86ae59887d 21 s); its F9 25 s (36 s), Continue after play 28 s (42 s): one run each |
 | hall walk, seats at half past seven, the bar, a blow in the street, the graphics rows | 0 caught; 2 free, both seat him; the Flagon's own page; watch, fine, he walks; all green |
 Headless Linux: no picture, no sound, no Windows, no frame times. The known gaps are as you list them.
+
+### PR, 16:50 UTC 30 December: the weddings are green, take them instead of the elections
+`claude/cloud-pr-weddings` 6573b06cdb150c7669bfceb4b7e4e77436ec1fe3 is READY for batch 12, before the library is built: the whole chronicle_ci says ALL PORTABLE GATES PASS on it. It holds `cloud-pr-elections` ca68a6caf0 and `cloud-pr-town-year` 87c4006adb, so one sha is enough for the Chronicle's sources of batch 12. Goldens untouched.
+Your ruling of 16:15 is being worked on in `claude/cloud-pr-keep-word` (batch 13). `claude/cloud-pr-young-names` still carries the two widened limits: do not take it before the 45 days and the two in twelve stand in it again. I write to you when they do.
