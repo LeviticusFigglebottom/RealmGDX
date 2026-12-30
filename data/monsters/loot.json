@@ -2494,7 +2494,12 @@
   "judges_ring": {"tags": ["luxury"], "value": 22.0, "uses": ["trophy"], "doc": "Gold, thin, a lady's or a rich man's little finger's. It has a dent, as if somebody had tried to bite it back into money.", "stack": 20, "unique": true},
   "mothers_thimble": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "Silver, and worn through at the tip. It was wrapped up better than the money.", "stack": 20, "unique": true},
   "sextons_sheet": {"tags": ["luxury"], "value": 5.0, "uses": ["trophy"], "doc": "Five lines in a careful hand. The last one has been added to, in yours.", "stack": 20, "unique": true},
-  "tenth_pebble": {"tags": ["luxury"], "value": 4.0, "uses": ["trophy"], "doc": "Flat, wet to the touch, and white with lime on one side. The other nine lie in a row by the plague pit, by size.", "stack": 20, "unique": true}
+  "tenth_pebble": {"tags": ["luxury"], "value": 4.0, "uses": ["trophy"], "doc": "Flat, wet to the touch, and white with lime on one side. The other nine lie in a row by the plague pit, by size.", "stack": 20, "unique": true},
+  "bell_tongue": {"tags": ["luxury"], "value": 16.0, "uses": ["trophy"], "doc": "It has said the hours for eight men. On one side it is flat with saying them.", "stack": 20, "unique": true},
+  "key_of_forty": {"tags": ["luxury"], "value": 20.0, "uses": ["trophy"], "doc": "Forty people have agreed that it is the best thing they have. The door is gone. The key turns very easily.", "stack": 20, "unique": true},
+  "reef_lead": {"tags": ["luxury"], "value": 18.0, "uses": ["trophy"], "doc": "Seven pounds, with tallow in the hollow, and in the tallow a splinter of the rock they did not hit.", "stack": 20, "unique": true},
+  "worn_ship_token": {"tags": ["luxury"], "value": 14.0, "uses": ["trophy"], "doc": "It came off when he lifted his hat. The thread in it is dry, after ninety years.", "stack": 20, "unique": true},
+  "wreckers_tinder": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "Good steel, dry moss, and a lid that shuts without a sound. Somebody has thought about it.", "stack": 20, "unique": true}
  },
  "hoards": {
   "none": {

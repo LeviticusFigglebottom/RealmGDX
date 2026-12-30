@@ -640,7 +640,12 @@
   "judges_ring": "the ring the judge was paid with",
   "mothers_thimble": "a robber's mother's thimble",
   "sextons_sheet": "the sexton's sheet",
-  "tenth_pebble": "a tenth pebble"
+  "tenth_pebble": "a tenth pebble",
+  "bell_tongue": "the tongue of a ship's bell",
+  "key_of_forty": "the key of a burnt house",
+  "reef_lead": "a sounding lead",
+  "worn_ship_token": "a very old hat button",
+  "wreckers_tinder": "a wrecker's tinderbox"
  },
  "templates": {
   "shrine": {

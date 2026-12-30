@@ -123,7 +123,7 @@ static func _lamp(c: PoiCanvas, ci: int, ck: int, hv: int, sides: int, spec: Dic
 	# the lamp on the newel
 	c.disc("stone2", ci, ck, 3.4, y, y + 5, 2)
 	c.disc(PoiCanvas.METAL, ci, ck, 4.4, y + 6, y + 6, 1)
-	if B.lived_in(c):
+	if B.lived_in(c) and not PoiBody.did(spec, "mo_dark"):      # (the night its light fails, moments/kinds/lighthouse.gd: no fire, no shutter that turns by itself)
 		c.disc("ember", ci, ck, 3.0, y + 7, y + 7, 1)
 		c.disc("lamp", ci, ck, 3.6, y + 8, y + 13, 1)
 		c.flame(c.at_m(ci, y + 9, ck), 1.5)

@@ -813,7 +813,12 @@
   "judges_ring": {"name": "Ring the judge was paid with", "desc": "Gold, thin, a lady's or a rich man's little finger's. It has a dent, as if somebody had tried to bite it back into money."},
   "mothers_thimble": {"name": "Robber's mother's thimble", "desc": "Silver, and worn through at the tip. It was wrapped up better than the money."},
   "sextons_sheet": {"name": "Sexton's sheet", "desc": "Five lines in a careful hand. The last one has been added to, in yours."},
-  "tenth_pebble": {"name": "Tenth pebble", "desc": "Flat, wet to the touch, and white with lime on one side. The other nine lie in a row by the plague pit, by size."}
+  "tenth_pebble": {"name": "Tenth pebble", "desc": "Flat, wet to the touch, and white with lime on one side. The other nine lie in a row by the plague pit, by size."},
+  "bell_tongue": {"name": "Tongue of a ship's bell", "desc": "It has said the hours for eight men. On one side it is flat with saying them."},
+  "key_of_forty": {"name": "Key of a burnt house", "desc": "Forty people have agreed that it is the best thing they have. The door is gone. The key turns very easily."},
+  "reef_lead": {"name": "Sounding lead", "desc": "Seven pounds, with tallow in the hollow, and in the tallow a splinter of the rock they did not hit."},
+  "worn_ship_token": {"name": "Very old hat button", "desc": "It came off when he lifted his hat. The thread in it is dry, after ninety years."},
+  "wreckers_tinder": {"name": "Wrecker's tinderbox", "desc": "Good steel, dry moss, and a lid that shuts without a sound. Somebody has thought about it."}
  },
  "instance_grammar": {
   "victim_belongings": [
