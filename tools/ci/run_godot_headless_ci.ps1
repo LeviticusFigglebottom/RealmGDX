@@ -1463,6 +1463,8 @@ $godotSuites = @(
     # Cloud DB posts: a price, a held room, a fire, what a den asks: the deal over every kind, places, save (unit, ~3 min); then in the
     # valley with the region on, by the interact key, the hours on both clocks (planted faults; ~5 min).
     @{ Name = "test_db_senses"; Script = "res://world/dungeons/db/tests/test_db_senses.gd" },
+    @{ Name = "test_vault_warden_body"; Script = "res://scenes/dungeon/tests/test_vault_warden_body.gd" },
+    @{ Name = "test_hero_framing"; Script = "res://actors/player/tests/test_hero_framing.gd" },
     @{ Name = "test_db_lord_event"; Script = "res://world/dungeons/db/tests/test_db_lord_event.gd" },
     @{ Name = "test_db_lord_fall"; Script = "res://world/dungeons/db/tests/test_db_lord_fall.gd" },
     @{ Name = "test_db_lord_halls"; Script = "res://world/dungeons/db/tests/test_db_lord_halls.gd" },
