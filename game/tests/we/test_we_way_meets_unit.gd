@@ -7,6 +7,7 @@ extends SceneTree
 ##   WM5  the record goes through a save as it was; a broken one opens empty; a save without it opens
 ##   WM6  whoever can be bound says later what it was
 ##   WM8  their quiet stretch is shorter than the road's own, and there is one
+##   WM9  a kind that comes again has another scene
 ##   WM7  without a hook the road's own draw never brings one (fast travel, older journeys)
 ## Each with a planted fault.
 ## godot --headless --path game --script res://tests/we/test_we_way_meets_unit.gd
@@ -77,8 +78,14 @@ func _run() -> void:
 	RoadWeather.placed(st, "sky_oak", 7)
 	var one := RoadWeather.may_come(st, "sky_oak", 7) == false and RoadWeather.may_come(st, "sky_cart", 7)
 	RoadWeather.placed(st, "sky_cart", 7)
-	_gate("WM3", one and not RoadWeather.may_come(st, "sky_fog", 7) and RoadWeather.may_come(st, "sky_oak", 8), "each once and two in a day, and the next day afresh")
+	_gate("WM3", one and not RoadWeather.may_come(st, "sky_fog", 7) and RoadWeather.may_come(st, "sky_fog", 8) and not RoadWeather.may_come(st, "sky_oak", 8)
+		and not RoadWeather.may_come(st, "sky_oak", 11) and RoadWeather.may_come(st, "sky_oak", 12), "each once and two in a day; another the next day, the same one after five days")
+	var spoken := {}
+	for n in 3:
+		spoken[WildEncounters.scene_of(d["kinds"]["sky_oak"]["texts"], {"id": 9, "vars": {"scene": n}})] = true
+	_gate("WM9", spoken.size() == 3 and RoadWeather.times(st, "sky_oak") == 1 and WildEncounters.scene_of({"body": "one"}, {"id": 4, "vars": {}}) == "one", "each time another scene, and a kind with one keeps it")
 	st["way"]["met"] = []
+	st["way"]["came"] = {}
 	_gate("WM3 planted", RoadWeather.may_come(st, "sky_oak", 7), "a record that forgets the day lets the same one come again")
 
 	st = {}

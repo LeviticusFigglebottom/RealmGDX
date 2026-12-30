@@ -1,10 +1,11 @@
 {
  "format": "realm-road-weather",
  "schema_version": 1,
- "doc": "Meetings on the road that the weather makes (docs/cloud/we/between.md). Read with wild_encounters.json, whose kinds and looks these join (WildEncounterDirector.doc); same fields and effects. They have no weight of their own: ValleyWayMeets offers those the sky, the ground and the spot allow (`sky`), so they take the place of an ordinary meeting and never come beside one. Further keys of a choice: `dry` (keep: the time passes under cover; soak: he is wet through), `warm` (dry and warm, as at any fire), `bond` (this one will know him again: helped, wronged, shared), `settles` (what lay between them is done), needs `goods` or `mounted`.",
+ "doc": "Meetings on the road that the weather makes (docs/cloud/we/between.md). Read with wild_encounters.json, whose kinds and looks these join (WildEncounterDirector.doc); same fields and effects. They have no weight of their own: ValleyWayMeets offers those the sky, the ground and the spot allow (`sky`), so they take the place of an ordinary meeting and never come beside one. `bodies`: the scenes of a kind, one for each time it comes. Further keys of a choice: `dry` (keep: the time passes under cover; soak: he is wet through), `warm` (dry and warm, as at any fire), `bond` (this one will know him again: helped, wronged, shared), `settles` (what lay between them is done), needs `goods` or `mounted`.",
  "pacing": {
   "weight": 3.0,
   "per_day": 2,
+  "rest_days": 5,
   "quiet_s": 75.0,
   "quiet_m": 80.0,
   "words_s": 25.0,
@@ -27,7 +28,7 @@
    17.0,
    7.0
   ],
-  "doc": "per_day: so many of these on one day, each kind once. again_days: from and to how many days after it somebody who knows him may stand on the road. quiet_s, quiet_m: so much play and road after the last meeting of any kind (the road's own quiet_play_s is 210). words_s, town_ahead_m: so long after anybody's words, and with no town nearer than this ahead, one of these may come where an ordinary meeting would still wait (hold_words_s, hold_ahead_m of wild_encounters.json). ahead_m: how far before him a spot is looked for. over_min: so long after the weather that made it a meeting he has not spoken with goes home."
+  "doc": "per_day: so many of these on one day, each kind once, and then not for rest_days days. again_days: from and to how many days after it somebody who knows him may stand on the road. quiet_s, quiet_m: so much play and road after the last meeting of any kind (the road's own quiet_play_s is 210). words_s, town_ahead_m: so long after anybody's words, and with no town nearer than this ahead, one of these may come where an ordinary meeting would still wait (hold_words_s, hold_ahead_m of wild_encounters.json). ahead_m: how far before him a spot is looked for. over_min: so long after the weather that made it a meeting he has not spoken with goes home."
  },
  "kinds": {
   "sky_oak": {
@@ -59,7 +60,12 @@
     "title": "Room for two",
     "body": "{name} stands with their back to the trunk, on the one side of it where the rain comes only by drops. There is a dry patch as wide as a door. {name} looks at you, looks at the rain, and moves over.",
     "travel": "Shared a tree with a stranger until the rain thinned.",
-    "rumour_seen": "Somebody stood under a tree by {road} the whole of the rain, with room beside them."
+    "rumour_seen": "Somebody stood under a tree by {road} the whole of the rain, with room beside them.",
+    "bodies": [
+     "{name} stands with their back to the trunk, on the one side of it where the rain comes only by drops. There is a dry patch as wide as a door. {name} looks at you, looks at the rain, and moves over.",
+     "The tree is hardly a tree, and {name} is hardly under it, but it is the only one on this stretch of {road}. A pack has the best place. {name} takes it into their arms like a child and nods at the dry earth where it was.",
+     "{name} has hung a cloak between two boughs, and the rain has found the middle of it. Every so often {name} pushes it up with a stick, and a bucketful goes over the side. \"Left of that,\" says {name}, by way of good day."
+    ]
    },
    "choices": [
     {
@@ -143,7 +149,12 @@
     "title": "The wrong tree",
     "body": "The tallest tree on {road} stands quite alone, and {name} has found it. {name} waves you in. Up in the crown there is an old black scar, as long as a man, that has been there since the last one.",
     "travel": "Called somebody out from under a tree in a storm.",
-    "rumour_seen": "There was somebody under the lone tree on {road} in all that thunder."
+    "rumour_seen": "There was somebody under the lone tree on {road} in all that thunder.",
+    "bodies": [
+     "The tallest tree on {road} stands quite alone, and {name} has found it. {name} waves you in. Up in the crown there is an old black scar, as long as a man, that has been there since the last one.",
+     "{name} came under the tree with the first drops, and has just begun to count between the light and the noise. The last count was four. There is not another tree as tall as this one the whole length of {road}.",
+     "There is a cow under the tree as well, which {name} takes for a good sign. It is not one. The hair is standing up along the cow's back, and along yours."
+    ]
    },
    "choices": [
     {
@@ -230,7 +241,12 @@
     "title": "In to the axle",
     "body": "The cart went into {road} as a spoon goes into porridge, and stopped. {name} has put down brushwood, a coat and a door. The mule has stopped pulling and is waiting for a better idea.",
     "travel": "Helped a cart out of the mud.",
-    "rumour_seen": "A cart sat in the mud on {road} so long that people have begun to use it as a mark."
+    "rumour_seen": "A cart sat in the mud on {road} so long that people have begun to use it as a mark.",
+    "bodies": [
+     "The cart went into {road} as a spoon goes into porridge, and stopped. {name} has put down brushwood, a coat and a door. The mule has stopped pulling and is waiting for a better idea.",
+     "Two wheels are on {road} and two are not. {name} has unloaded everything, carried it ten steps, found that the cart is no lighter to speak of, and sat down on the load to think. It is turnips.",
+     "\"It was dry on the way out,\" says {name}, from under the cart. There is a spade, there is a hole, and the hole is filling up from below. The mule has eaten the brushwood that was meant for the wheels."
+    ]
    },
    "choices": [
     {
@@ -324,7 +340,12 @@
     "title": "Where the ford was",
     "body": "{name} stands beside the bridge with a pack and one bare foot, looking at brown water. There was a ford below here on every dry day for thirty years. {name} has never paid a bridge the compliment of using it.",
     "travel": "Talked a packman out of a river in spate.",
-    "rumour_seen": "Somebody stood at the river by {road} with one boot off, for hours, waiting for it to be reasonable."
+    "rumour_seen": "Somebody stood at the river by {road} with one boot off, for hours, waiting for it to be reasonable.",
+    "bodies": [
+     "{name} stands beside the bridge with a pack and one bare foot, looking at brown water. There was a ford below here on every dry day for thirty years. {name} has never paid a bridge the compliment of using it.",
+     "{name} throws in a stick and walks along with it, to see how fast the water goes. {name} has to run. This is done three times. The bridge stands just there, and {name} has not looked at it once.",
+     "The stepping stones that {name}'s father laid are somewhere under that. {name} knows how many there are and how far apart. What {name} does not know, and is saying aloud, is whether they are all still there."
+    ]
    },
    "choices": [
     {
@@ -411,7 +432,12 @@
     "title": "The bell in the fog",
     "body": "First the bell, then a sheep, then {name}, all out of the same grey, and all surprised. {name} has gone in a ring since first light. \"Is this {road}?\" It has the sound of a question that has been asked of a good many trees.",
     "travel": "Led somebody out of the fog by a bell.",
-    "rumour_seen": "There was a bell in the fog by {road} all day, going round and round."
+    "rumour_seen": "There was a bell in the fog by {road} all day, going round and round.",
+    "bodies": [
+     "First the bell, then a sheep, then {name}, all out of the same grey, and all surprised. {name} has gone in a ring since first light. \"Is this {road}?\" It has the sound of a question that has been asked of a good many trees.",
+     "\"Stand still!\" says the fog, and rings a bell at you. Then it is {name}, with an arm round the neck of a sheep. The others are roped to that one, in a row that goes back into the white. {name} asks if you have seen the end of it.",
+     "The bell stops when you stop. When you go on, it goes on. After a while you both say \"Who is there?\" at the same moment, and {name} comes out of it a good deal nearer than either of you had thought, with one sheep, and a bell that belongs to another."
+    ]
    },
    "choices": [
     {
@@ -496,7 +522,12 @@
     "title": "Somebody makes room",
     "body": "There is a small fire off {road}, well laid, and {name} on one side of it. {name} looks up, takes the pack off the other side, and pats the ground where it was. It is the best place, out of the smoke.",
     "travel": "Sat an hour at somebody's fire.",
-    "rumour_seen": "There was a fire by {road}, and room at it."
+    "rumour_seen": "There was a fire by {road}, and room at it.",
+    "bodies": [
+     "There is a small fire off {road}, well laid, and {name} on one side of it. {name} looks up, takes the pack off the other side, and pats the ground where it was. It is the best place, out of the smoke.",
+     "The fire is in a ring of stones that others laid. {name} is only the one who has it tonight. There is a second stone to sit on, worn smooth. \"It is always somebody's turn,\" says {name}, and turns the pot so that the handle is on your side.",
+     "{name} heard you a long way off and has put on another stick, which can be read in more ways than one. Then the light falls on you, and {name}'s hand comes away from the poker. \"Sit, sit. I had you down for something larger.\""
+    ]
    },
    "choices": [
     {
@@ -592,7 +623,12 @@
     "title": "The short way",
     "body": "By the bridge the river has put on ice along its bank, and {name} stands before it with a loaded sledge. Over the ice it is forty steps. Over the bridge the runners scrape bare plank all the way. {name} knocks on it with a heel. It answers in a high voice.",
     "travel": "Told somebody what thin ice sounds like.",
-    "rumour_seen": "Somebody was knocking on the ice by {road} and listening to it."
+    "rumour_seen": "Somebody was knocking on the ice by {road} and listening to it.",
+    "bodies": [
+     "By the bridge the river has put on ice along its bank, and {name} stands before it with a loaded sledge. Over the ice it is forty steps. Over the bridge the runners scrape bare plank all the way. {name} knocks on it with a heel. It answers in a high voice.",
+     "{name} has pushed the sledge out as far as it will go with a foot still on the bank, and is looking at the dark line that has run out from under the runners. \"That was there before,\" says {name}, to you or to the ice.",
+     "Somebody went over here yesterday, says {name}, and shows you the track. It goes out from the bank quite straight. You both look for the place where it comes up on the other side, and {name} looks for longer."
+    ]
    },
    "choices": [
     {

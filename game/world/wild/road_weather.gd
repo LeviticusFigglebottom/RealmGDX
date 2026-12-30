@@ -4,10 +4,10 @@ extends RefCounted
 ## data (data/surfacing/road_weather.json) and the slot's record; ValleyWayMeets reads the sky and the ground and offers them to WildEncounters.
 ##
 ##   which   a kind's `sky` names what must be so out there (one of them is enough): rain, storm, mud, river, fog, cold, night, ice
-##   few     `per_day` of them in a day, each kind once in a day; they take the place of an ordinary meeting, so the road is no fuller
+##   few     `per_day` of them in a day, each kind once and then not for `rest_days`, each time with another scene; they take the place of an ordinary meeting, so the road is no fuller
 ##   after   a choice's `bond` keeps a name: helped, wronged or shared. Whoever was helped or wronged may stand on the road again some days later,
 ##           once, in fair weather, to thank him or to have it back; `settles` ends it
-## Record: the slot's `way` in WildEncounterLog: {day, met: [kinds of that day], bonds: [{id, name, who, how, kind, where, day, last}]}. Plain ints and
+## Record: the slot's `way` in WildEncounterLog: {day, met: [kinds of that day], came: {kind: the day it came last}, times: {kind: how often}, bonds: [{id, name, who, how, kind, where, day, last}]}. Plain ints and
 ## texts; absent in older saves and before the first such meeting.
 
 const DOC_PATH := "surfacing/road_weather.json"
@@ -60,19 +60,28 @@ static func shorten(view: Dictionary, q: Dictionary) -> void:
 
 # ------------------------------------------------------------------ the slot's record
 
+static func blank() -> Dictionary:
+	return {"day": -1, "met": [], "bonds": [], "came": {}, "times": {}}
+
+
 static func record(st: Dictionary) -> Dictionary:
 	if not (st.get("way") is Dictionary):
-		st["way"] = {"day": -1, "met": [], "bonds": []}
+		st["way"] = blank()
 	return st["way"]
 
 
 ## The record of a save, whole or none: what is no record of ours is dropped, a row that is none of ours too.
 static func unpack(v: Variant) -> Dictionary:
-	var out := {"day": -1, "met": [], "bonds": []}
+	var out := blank()
 	if v is Dictionary:
 		out["day"] = int((v as Dictionary).get("day", -1))
 		if v.get("met") is Array:
 			out["met"] = (v["met"] as Array).filter(func(k: Variant) -> bool: return k is String and is_own(k))
+		for part: String in ["came", "times"]:
+			if v.get(part) is Dictionary:
+				for k: Variant in v[part]:
+					if is_own(String(k)) and v[part][k] is int:
+						out[part][String(k)] = v[part][k]
 		if v.get("bonds") is Array:
 			for b: Variant in v["bonds"]:
 				if b is Dictionary and b.has_all(["id", "name", "who", "how", "kind", "where", "day", "last"]):
@@ -85,6 +94,9 @@ static func may_come(st: Dictionary, kind: String, day: int) -> bool:
 	if not (st.get("way") is Dictionary):
 		return true
 	var w: Dictionary = st["way"]
+	var last := int((w["came"] as Dictionary).get(kind, -1000))
+	if last < day and day - last < int(num("rest_days")) and not kind in [THANKS, GRUDGE]:
+		return false
 	if int(w["day"]) != day:
 		return true
 	var met: Array = w["met"]
@@ -98,6 +110,13 @@ static func placed(st: Dictionary, kind: String, day: int) -> void:
 		w["day"] = day
 		w["met"] = []
 	(w["met"] as Array).append(kind)
+	(w["came"] as Dictionary)[kind] = day
+	(w["times"] as Dictionary)[kind] = int((w["times"] as Dictionary).get(kind, 0)) + 1
+
+
+## How often `kind` has stood on this slot's road: which of its scenes is next.
+static func times(st: Dictionary, kind: String) -> int:
+	return int((st["way"]["times"] as Dictionary).get(kind, 0)) if st.get("way") is Dictionary else 0
 
 
 ## Somebody will know him again.

@@ -893,8 +893,14 @@ func open_card(lv: Node) -> Dictionary:
 	]
 	_ensure_card(lv, slot)
 	return _card.present({"title": WildEncounterDirector.fill(String(tx.get("title", kind)), v), "subtitle": String(v.get("road", "")),
-		"body": WildEncounterDirector.fill(String(tx.get("body", "")), v), "facts": facts, "choices": choices,
+		"body": WildEncounterDirector.fill(scene_of(tx, e), v), "facts": facts, "choices": choices,
 		"show_hints": true, "realm_material": "manuscript"})
+
+
+## The scene's words: a kind may have several (`bodies`), told one after the other by the encounter's number.
+static func scene_of(tx: Dictionary, e: Dictionary) -> String:
+	var many: Array = tx.get("bodies", [])
+	return String(tx.get("body", "")) if many.is_empty() else String(many[posmod(int((e["vars"] as Dictionary).get("scene", e["id"])), many.size())])
 
 
 ## Whether a choice is a robbery, a bribe or a fight, read from what it already says it does.

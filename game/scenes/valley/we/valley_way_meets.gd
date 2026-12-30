@@ -74,7 +74,7 @@ func encounter_hooks(lv: Node, pos: Vector3) -> Array:
 			continue
 		var at := _spot(lv, wild, place, k)
 		if at.is_finite():
-			out.append(_hook(lv, k, at, {"name": _name(lv, int(st["seq"]))}, 0))
+			out.append(_hook(lv, k, at, {"name": _name(lv, int(st["seq"])), "scene": RoadWeather.times(st, k)}, 0))
 	var b := RoadWeather.again(st, day) if bool(sky["fair"]) else {}
 	if not b.is_empty():
 		var k2 := RoadWeather.THANKS if String(b["how"]) == RoadWeather.HELPED else RoadWeather.GRUDGE

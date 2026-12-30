@@ -281,6 +281,8 @@ func _fog() -> void:
 		words = await _answer(e, "pay")
 		_gate("WJ8b", _coin() < coin and RoadWeather.again(_st(), ValleyWayMeets._day(v) + 1).is_empty(), "paid, and it is done", "%d to %d; %s" % [coin, _coin(), words])
 	await _to_hour(10.0, 1)
+	_gate("WJ9a", not RoadWeather.may_come(_st(), "sky_fog", ValleyWayMeets._day(v)), "not the same one again so soon")
+	await _to_hour(10.0, 5)
 	_weather("fog")
 	e = await _until_met("sky_fog", road)
 	_gate("WJ9", not e.is_empty(), "another day of fog, the bell again")
