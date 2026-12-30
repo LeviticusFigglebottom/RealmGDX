@@ -9,6 +9,7 @@ const META := &"poi_gems"
 const SLIM := {"rope": 0.24, "string": 0.2, "net": 0.2, "chain": 0.3}      # half as thick as it is, in voxels: one voxel is a ship's hawser
 const LEAST := 0.9                      # voxels it must move along a second axis to have stairs
 const WIDEST := 4.5                     # radius in voxels above which a limb is a rock or a tower, and keeps its own body
+const PIECE := 6.0                      # voxels of a board or slab that are there or gone together
 const LENGTH := 5.0                     # voxels of one piece: what was cut away again leaves its gap
 
 
@@ -95,11 +96,35 @@ static func _limb_told(c: PoiCanvas, a: Vector3, b: Vector3, ra: float, rb: floa
 	told(c, {"form": "limb", "a": a, "b": b, "ra": maxf(ra * slim, 0.2), "rb": maxf(rb * slim, 0.2), "sides": sides, "ids": ids}, cells)
 
 
+## Whether an oriented box has stairs: `bb` its axes, `half` its half sizes in voxels.
+static func leans(bb: Basis, half: Vector3) -> bool:
+	for q in 3:
+		var a := bb[q].abs()
+		var most := maxf(a.x, maxf(a.y, a.z))
+		var off := sqrt(maxf(a.length_squared() - most * most, 0.0))
+		if half[q] * 2.0 * off > LEAST:
+			return true
+	return false
+
+
+## A board, a slab, a stone laid askew: `m` its middle (voxels), `bb` its axes, `half` its half sizes (voxels).
+static func slab(c: PoiCanvas, id_v: int, m: Vector3, bb: Basis, half: Vector3, cells: PackedInt32Array) -> void:
+	if c.has_meta(META) and not cells.is_empty():
+		told(c, {"form": "slab", "m": m, "bb": bb, "half": Vector3(maxf(half.x, 0.3), maxf(half.y, 0.3), maxf(half.z, 0.3)), "ids": PackedInt32Array([id_v])}, cells)
+
+
+## Planks bent to a hull or laid as a deck: `strips` each {"lo", "hi" (its edges, voxels, a point a station), "back" (its thickness, a vector a
+## station), "ids" (a shade a station)}; `ids` all their shades. Where the canvas has none of it any more there is none.
+static func planks(c: PoiCanvas, strips: Array, ids: PackedInt32Array, cells: PackedInt32Array) -> void:
+	if c.has_meta(META) and not cells.is_empty():
+		told(c, {"form": "planks", "strips": strips, "ids": ids}, cells)
+
+
 ## The canvas's voxels without those of its limbs: a wall a rope is made fast to is whole behind it.
 static func beside(c: PoiCanvas) -> PackedByteArray:
 	var data := c.vol.get_data()
 	for gem: Dictionary in (c.get_meta(META) if c.has_meta(META) else []):
-		if String(gem["form"]) == "limb":
+		if String(gem["form"]) in ["limb", "slab", "planks"]:
 			for q: int in gem["cells"]:
 				if q >= 0:
 					data[q] = 0
@@ -108,6 +133,7 @@ static func beside(c: PoiCanvas) -> PackedByteArray:
 
 ## The place is turned over (K.finish): its crystals with it. Column i goes to 2 cx - i.
 static func turned(c: PoiCanvas) -> void:
+	PoiRound.turned(c)
 	if not c.has_meta(META):
 		return
 	for gem: Dictionary in c.get_meta(META):
@@ -133,24 +159,43 @@ static func lay(c: PoiCanvas, vol_d: PackedByteArray, visuals: bool) -> Dictiona
 	var kinds := PackedByteArray()
 	kinds.resize(256)
 	for gem: Dictionary in gems:
-		if String(gem["form"]) != "limb":
+		if String(gem["form"]) in ["prism", "blade"]:
 			for id_v: int in gem["ids"]:
 				kinds[id_v] = 1
 	var was := vol_d.duplicate()
+	var worn := PackedInt32Array()                                  # what the weather and a fire made of a plank: it is still that plank
+	for r: String in ["moss", "char"]:
+		if c.roles.has(r):
+			worn.append_array(PackedInt32Array(c.ids(r)))
 	for gem: Dictionary in gems:
 		var of: PackedInt32Array = gem["ids"]
-		var is_limb := String(gem["form"]) == "limb"
+		var form := String(gem["form"])
+		var is_limb := form == "limb"
+		if form == "slab" or form == "planks":
+			for q: int in gem["cells"]:
+				if q >= 0 and vol_d[q] != 0 and (of.has(vol_d[q]) or worn.has(vol_d[q])):
+					vol_d[q] = 0
+			continue
 		for q: int in gem["cells"]:
 			if q >= 0 and vol_d[q] != 0 and (of.has(vol_d[q]) if is_limb else kinds[vol_d[q]] == 1):
 				vol_d[q] = 0
 	var o := Vector3(-c.cx, -c.gy, -c.cz)
 	var near := Heap.new()
 	var far := Heap.new()
+	var bent := Heap.new()                                         # planks as they are seen: walked against plainer
+	var stiff := Heap.new()                                        # ... and as they are walked against
 	for gem: Dictionary in gems:
 		near.over = bool(gem.get("over", false))
 		far.over = near.over
+		bent.over = near.over
+		stiff.over = near.over
 		if String(gem["form"]) == "limb":
 			_limb(c, near, far, gem, o, was)
+		elif String(gem["form"]) == "slab":
+			_slab(c, near, far, gem, o, was, worn)
+		elif String(gem["form"]) == "planks":
+			for strip: Dictionary in gem["strips"]:
+				_strip(c, bent, stiff, far, strip, gem["ids"], o, was, worn)
 		elif String(gem["form"]) == "prism":
 			_prism(c, near, gem, o)
 			if (gem["b"] as Vector3).y - (gem["a"] as Vector3).y > 8.0:
@@ -158,8 +203,14 @@ static func lay(c: PoiCanvas, vol_d: PackedByteArray, visuals: bool) -> Dictiona
 		else:
 			_blade(c, near, gem, o, 1, true, was)
 			_blade(c, far, gem, o, 4, false, PackedByteArray())
-	var out := {"data": vol_d, "faces": near.v}
+	var walls := near.v.duplicate()
+	walls.append_array(stiff.v)
+	var out := {"data": vol_d, "faces": walls}
 	if visuals:
+		near.v.append_array(bent.v)
+		near.n.append_array(bent.n)
+		near.cl.append_array(bent.cl)
+		near.uv.append_array(bent.uv)
 		out["near"] = _arrays(near)
 		out["far"] = _arrays(far)
 	return out
@@ -350,6 +401,122 @@ static func _still(c: PoiCanvas, was: PackedByteArray, ids: PackedInt32Array, at
 				if q >= 0 and ids.has(was[q]):
 					return true
 	return false
+
+
+## The shade that is there on the canvas: `own` where it is one of `ids`, that of its wear where it is worn, 0 where nothing of it is left.
+static func _shade_there(c: PoiCanvas, was: PackedByteArray, ids: PackedInt32Array, worn: PackedInt32Array, own: int, at: Vector3, over: bool) -> int:
+	var i := int(floorf(at.x))
+	if over:
+		i = 2 * c.cx - i
+	var got := 0
+	for dy: int in [0, -1, 1]:
+		for dz: int in [0, -1, 1]:
+			for dx: int in [0, -1, 1]:
+				var q := cell(c, i + dx, int(floorf(at.y)) + dy, int(floorf(at.z)) + dz)
+				if q < 0 or was[q] == 0:
+					continue
+				if ids.has(was[q]):
+					return own
+				if got == 0 and worn.has(was[q]):
+					got = was[q]
+	return got
+
+
+## The six sides of a box, `x`, `y`, `z` its half axes in voxels.
+static func _box(c: PoiCanvas, b: Heap, m: Vector3, x: Vector3, y: Vector3, z: Vector3, id_v: int, o: Vector3) -> void:
+	var core := (m + o) * PoiCanvas.S
+	var uv := Vector2(0.0, float(c.pal.surface_of(id_v)))
+	var col := _paint(c, id_v, 0.10 * c.h(int(m.x), int(m.y), int(m.z)))
+	for t: Array in [[x, y, z], [y, z, x], [z, x, y]]:
+		for s: float in [-1.0, 1.0]:
+			var f: Vector3 = core + (t[0] as Vector3) * s * PoiCanvas.S
+			var u: Vector3 = (t[1] as Vector3) * PoiCanvas.S
+			var w: Vector3 = (t[2] as Vector3) * PoiCanvas.S
+			_tri(b, f - u - w, f + u - w, f - u + w, core, col, uv)
+			_tri(b, f + u - w, f + u + w, f - u + w, core, col, uv)
+
+
+static func _slab(c: PoiCanvas, near: Heap, far: Heap, gem: Dictionary, o: Vector3, was: PackedByteArray, worn: PackedInt32Array) -> void:
+	var bb: Basis = gem["bb"]
+	var half: Vector3 = gem["half"]
+	var m: Vector3 = gem["m"]
+	var ids: PackedInt32Array = gem["ids"]
+	var thin := half.min_axis_index()
+	var u := (thin + 1) % 3
+	var w := (thin + 2) % 3
+	if half[u] < half[w]:
+		var t := u
+		u = w
+		w = t
+	var nu := maxi(roundi(half[u] * 2.0 / PIECE), 1)
+	var nw := maxi(roundi(half[w] * 2.0 / PIECE), 1)
+	var hw := bb[w] * (half[w] / float(nw))
+	var deep := bb[thin] * half[thin]
+	for j in nw:
+		var row := m + bb[w] * (half[w] * ((2.0 * float(j) + 1.0) / float(nw) - 1.0))
+		var from := 0
+		var had := 0
+		for i in nu + 1:
+			var id_v := 0
+			if i < nu:
+				id_v = _shade_there(c, was, ids, worn, ids[0], row + bb[u] * (half[u] * ((2.0 * float(i) + 1.0) / float(nu) - 1.0)), near.over)
+			if id_v == had and i < nu:
+				continue
+			if had != 0:
+				var a := half[u] * (2.0 * float(from) / float(nu) - 1.0)
+				var e := half[u] * (2.0 * float(i) / float(nu) - 1.0)
+				var at := row + bb[u] * (a + e) * 0.5
+				_box(c, near, at, bb[u] * (e - a) * 0.5, hw, deep, had, o)
+				if half[thin] >= 0.45 and half[u] > 3.0:
+					_box(c, far, at, bb[u] * (e - a) * 0.5, hw, deep, had, o)
+			from = i
+			had = id_v
+
+
+static func _strip(c: PoiCanvas, seen: Heap, walls: Heap, far: Heap, strip: Dictionary, ids: PackedInt32Array, o: Vector3, was: PackedByteArray, worn: PackedInt32Array) -> void:
+	var lo: PackedVector3Array = strip["lo"]
+	var hi: PackedVector3Array = strip["hi"]
+	var back: PackedVector3Array = strip["back"]
+	var own: PackedInt32Array = strip["ids"]
+	var n := lo.size() - 1
+	var shade := PackedInt32Array()
+	for s in n:
+		var at := (lo[s] + hi[s] + lo[s + 1] + hi[s + 1]) * 0.25 + (back[s] + back[s + 1]) * 0.25
+		shade.append(_shade_there(c, was, ids, worn, own[s], at, seen.over) if own[s] > 0 else 0)
+	for s in n:
+		if shade[s] == 0:
+			continue
+		var a := (lo[s] + o) * PoiCanvas.S
+		var b := (hi[s] + o) * PoiCanvas.S
+		var d := (lo[s + 1] + o) * PoiCanvas.S
+		var e := (hi[s + 1] + o) * PoiCanvas.S
+		var t0 := back[s] * PoiCanvas.S
+		var t1 := back[s + 1] * PoiCanvas.S
+		var core := (a + b + d + e) * 0.25 + (t0 + t1) * 0.25
+		var uv := Vector2(0.0, float(c.pal.surface_of(shade[s])))
+		var col := _paint(c, shade[s], 0.05 * c.h(int(lo[0].y * 3.0), int(lo[0].x), 7))
+		_quad(seen, a, b, d, e, core, col, uv)
+		_quad(seen, a + t0, b + t0, d + t1, e + t1, core, col, uv)
+		_quad(seen, a, a + t0, d, d + t1, core, col, uv)
+		_quad(seen, b, b + t0, e, e + t1, core, col, uv)
+		if s == 0 or shade[s - 1] == 0:
+			_quad(seen, a, b, a + t0, b + t0, core, col, uv)
+		if s == n - 1 or shade[s + 1] == 0:
+			_quad(seen, d, e, d + t1, e + t1, core, col, uv)
+		if s % 2 == 0 or shade[s - 1] == 0:                           # walls and the far view: two stations at a time
+			var to := s + 2 if s % 2 == 0 and s + 1 < n and shade[s + 1] != 0 else s + 1
+			var d2 := (lo[to] + o) * PoiCanvas.S
+			var e2 := (hi[to] + o) * PoiCanvas.S
+			var t2 := back[to] * PoiCanvas.S
+			_quad(walls, a, b, d2, e2, core, col, uv)
+			_quad(walls, a + t0, b + t0, d2 + t2, e2 + t2, core, col, uv)
+			_quad(far, a, b, d2, e2, core, col, uv)
+
+
+## p and q one edge, r and s the one over against it.
+static func _quad(b: Heap, p: Vector3, q: Vector3, r: Vector3, s: Vector3, core: Vector3, col: Color, uv: Vector2) -> void:
+	_tri(b, p, q, r, core, col, uv)
+	_tri(b, q, s, r, core, col, uv)
 
 
 static func _tube(c: PoiCanvas, b: Heap, p: Vector3, q: Vector3, r0: float, r1: float, side: Vector3, up: Vector3, sides: int, ids: PackedInt32Array, o: Vector3) -> void:

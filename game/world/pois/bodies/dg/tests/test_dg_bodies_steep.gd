@@ -254,5 +254,10 @@ const T := preload("res://tests/wild/test_place_bodies.gd")
 
 
 func _planted_level(kind: String) -> void:
-	var ok := await _place(kind, 11, _fine("aslant", kind), PoiBody.spot_of(kind), "planted", true)
+	# (On the hills he has just been over: a skin without stairs lets him up on some of them all the same.)
+	var ok := true
+	for q in range(LANDS_OF.size() - 1, -1, -1):
+		ok = ok and await _place(kind, 11, _fine(LANDS_OF[q], kind), PoiBody.spot_of(kind), "planted", true)
+		if not ok:
+			break
 	_gate("ST4 " + kind, not ok, "planted: one that does not know its ground is told")

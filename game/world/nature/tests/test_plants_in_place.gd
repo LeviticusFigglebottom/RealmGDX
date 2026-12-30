@@ -200,6 +200,8 @@ func _home(lv: LivingValley, carpet: GroundCarpet, bad: Dictionary) -> int:
 						var top := f.water_level
 						if not d.bel_reach.is_empty():
 							top = maxf(top, RegionPager.Water.reach_top(d, f, floori((at.x - f.x0) * 2.0), floori((at.z - f.z0) * 2.0)))
+						if f.land_rev >= VoxelTerrainField.SPRAY_REV and at.z > -184.0 and at.z < -174.0 and absf(at.x + 84.75) < 14.0:
+							top = maxf(top, 10.95)                       # the sheet above the falls
 						if top - at.y > 0.075:
 							wet += 1
 							var over := float(_high[kind]) * buf[o + 5] - (top - at.y)

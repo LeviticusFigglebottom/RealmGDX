@@ -1059,9 +1059,13 @@ func _water_over(fld: F, home: bool, x: float, z: float, y: float) -> float:
 	var top := fld.water_level
 	if home and is_instance_valid(region) and not region.design.bel_reach.is_empty():
 		top = maxf(top, RegionPager.Water.reach_top(region.design, fld, floori((x - fld.x0) * 2.0), floori((z - fld.z0) * 2.0)))
+	# (Ground 4: above the falls the sheet lies wider than its channel, over whatever is lower.)
+	if home and fld.land_rev >= F.SPRAY_REV and z >= VoxelOverworld.UPPER_FOOT_Z and z < VoxelOverworld.FALLS_TOP_Z + 1.0 and absf(x - ValleyLandscapeBuilder.WATERFALL_CENTER.x) < LIP_M:
+		top = maxf(top, VoxelOverworld.UPPER_WATER_Y)
 	return maxf(top - y, 0.0)
 
 
+const LIP_M := 17.0                   # so far to either side of the falls' middle
 var afloat := {}              # kind -> [least and most water under it (m), chance inside its patch, how rare patches are 0..1, true: in running water, false: in still]
 var _flow_home: WaterFlow = null
 var _wades := 0.0             # the deepest any of them stands (m)

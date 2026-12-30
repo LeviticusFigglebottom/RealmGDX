@@ -12,9 +12,13 @@ extends SceneTree
 ##   SD9  crystals and blades of glass (PoiGem) stand where their voxels stood, in either image of the place, and take those away with them
 ##   SD10 slanting timbers, ropes and boughs are straight and whole: their own body stands in their voxels' place, and what was cut away stays cut
 ##   SD11 a place's living rock is handed over as the hill's own (RockBody's channels), in the world's axes, and is not drawn twice
+##   SD12 a round wall is round and a cone slopes (PoiRound): each corner lies on the true circle, in either image, none has gone farther than to it, and
+##        every edge of the mesh still has its fellow, a doorway's too
+##   SD13 a ship's planks run from end to end where their voxels were, a stove hole stays a hole, and none of the voxels is left
 ##   planted: with the steps left in, and with a mound's fill all taken out, SD1 and SD4 are red
 ## Run: godot --headless --path game --script res://world/pois/bodies/tests/test_place_sod.gd   Exit code = failures.
 
+const Hull := preload("res://world/pois/bodies/dg/dg_draw_b.gd")
 const Crag := preload("res://world/pois/bodies/poi_crag.gd")
 const Sod := preload("res://world/pois/bodies/poi_sod.gd")
 const Gem := preload("res://world/pois/bodies/poi_gem.gd")
@@ -293,6 +297,90 @@ func _limbs() -> void:
 	_ok(cut.size() == 96 and within == 0, "SD10 ... and sawn through it is two, with the gap between them (%d corners, %d in the gap)" % [cut.size(), within])
 
 
+## A tower with a door under a cone. How far the corners of its faces lie off the true wall: [the farthest, how many were asked].
+func _off_round(c: PoiCanvas, faces: PackedVector3Array, ci: float) -> Vector2:
+	var out := Vector2.ZERO
+	for p in faces:
+		var q := p * PoiCanvas.INV + Vector3(c.cx, c.gy, c.cz)
+		var d := Vector2(q.x - ci - 0.5, q.z - float(c.cz) - 0.5).length()
+		var y := q.y - float(c.gy)
+		var r := 20.25
+		if y > 30.5:
+			r = 20.0 - 1.0 * (y - 30.5) + 0.25
+		if absf(d - r) < 1.6 and y > 0.5 and y < 44.0 and absf(y - 30.0) > 0.6:
+			out = Vector2(maxf(out.x, absf(d - r)), out.y + 1.0)
+	return out
+
+
+func _rounds() -> void:
+	var worst := Vector2.ZERO
+	var least := 1.0e9
+	var ribbed := 0.0
+	for over: bool in [false, true]:
+		var c := PoiCanvas.new(PoiStyle.make("hearthfolk", "temperate_meadow"), Vector2(6.0, 4.0), 8.0, 0.5, 5, "intact", "low")
+		Gem.open(c)
+		var ci := c.cx + 9
+		c.ring("stone", ci, c.cz, 20.0, 12.0, c.gy, c.gy + 29)
+		c.cone("plank", ci, c.cz, c.gy + 30, 16, 20.0, 5.0)
+		c.clear(ci - 4, c.gy, c.cz + 8, ci + 4, c.gy + 15, c.cz + 24)
+		if over:                                                   # the same turned: what K.finish does with a place
+			ci = 2 * c.cx - ci
+			var turned := PoiCanvas.new(PoiStyle.make("hearthfolk", "temperate_meadow"), Vector2(6.0, 4.0), 8.0, 0.5, 5, "intact", "low")
+			turned.ring("stone", ci, c.cz, 20.0, 12.0, c.gy, c.gy + 29)
+			turned.cone("plank", ci, c.cz, c.gy + 30, 16, 20.0, 5.0)
+			turned.clear(ci - 4, c.gy, c.cz + 8, ci + 4, c.gy + 15, c.cz + 24)
+			c.vol.set_data(turned.vol.get_data())
+			Gem.turned(c)
+		var off := Vector3(-c.cx, -c.gy, -c.cz)
+		var raw: PackedVector3Array = c.vol.build_collision(Vector2i.ZERO, Vector2i(c.sx, c.sz), PoiCanvas.S, off)
+		var faces := PoiRound.faces(c, raw, off)
+		var got := _off_round(c, faces, float(ci))
+		worst.x = maxf(worst.x, got.x)
+		least = minf(least, got.y)
+		ribbed = maxf(ribbed, _off_round(c, raw, float(ci)).x)
+		for q in raw.size():
+			worst.y = maxf(worst.y, raw[q].distance_to(faces[q]) * PoiCanvas.INV)
+		var made := PoiBody._shape(c, true, off)
+		var at := astray(c, made["faces"])
+		_ok(at.x > 200 and at.y == 0, "SD12 the round body stands where it was drawn, turned over %s: %s" % [over, at])
+		var arr := (made["mesh"] as ArrayMesh).surface_get_arrays(0)
+		var no: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+		var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var askew := 0
+		var asked := 0
+		for q in vs.size():
+			var p := vs[q] * PoiCanvas.INV + Vector3(c.cx - ci, 0.0, 0.0) - Vector3(0.5, 0.0, 0.5)
+			var d := Vector2(p.x, p.z)
+			if absf(d.length() - 20.25) < 0.1 and p.y > 17.0 and p.y < 29.0 and absf(no[q].y) < 0.5:
+				asked += 1
+				askew += int(Vector2(no[q].x, no[q].z).normalized().dot(d.normalized()) < 0.95)
+		_ok(asked > 100 and askew == 0, "SD12 ... and takes the light as a round wall does: %d of %d corners askew" % [askew, asked])
+	_ok(worst.x < 0.02 and least > 100.0, "SD12 every corner of the wall and the cone lies on it: off by %.3f voxels, %d asked" % [worst.x, int(least)])
+	_ok(worst.y < 3.0 and ribbed > 0.4, "SD12 ... none went farther than to it (%.2f); the voxels themselves are red (%.2f)" % [worst.y, ribbed])
+
+
+func _hulls() -> void:
+	var c := PoiCanvas.new(PoiStyle.make("hearthfolk", "archipelago"), Vector2(8.0, 12.0), 8.0, 1.0, 5, "intact", "low")
+	Gem.open(c)
+	var f := Hull.Frame.new(c, Vector3(0.0, 0.3, 0.0), Basis(Vector3.BACK, 0.35))
+	Hull.skin(f, Hull.Lines.new(), "plank", -0.95, 0.95, func(u: float, h: float, side: float) -> bool: return side > 0.0 and absf(u) < 0.15 and h > 0.4 and h < 0.8, 400.0)
+	var gem: Dictionary = (c.get_meta(Gem.META) as Array).filter(func(g: Dictionary) -> bool: return String(g["form"]) == "planks")[0]
+	c.set_meta(Gem.META, [gem])                                  # (the ribs apart)
+	var got := Gem.lay(c, c.vol.get_data(), true)
+	var left := 0
+	for q: int in gem["cells"]:
+		left += int(q >= 0 and (got["data"] as PackedByteArray)[q] != 0)
+	var at := astray(c, got["faces"])
+	_ok(at.x > 400 and float(at.y) < float(at.x) * 0.01 and left == 0, "SD13 the planks lie where the hull was drawn, no voxel of it left: %s, %d" % [at, left])
+	var in_hole := 0
+	var l := Hull.Lines.new()
+	var mid := f.w(l.at(0.0, 0.6, 1.0))
+	var arr: Array = got["near"]
+	for p: Vector3 in arr[Mesh.ARRAY_VERTEX]:
+		in_hole += int(p.distance_to(mid) < 0.7)
+	_ok(in_hole == 0, "SD13 ... and the stove hole is open: %d corners in it" % in_hole)
+
+
 func _hill_rock() -> void:
 	var bad: Array[String] = []
 	PoiBody.RockBody.M.ensure_tables()
@@ -392,6 +480,8 @@ func _run() -> void:
 	_roofs()
 	_gems()
 	_limbs()
+	_rounds()
+	_hulls()
 	_hill_rock()
 	print("FAILS %d" % _failed)
 	quit(_failed)

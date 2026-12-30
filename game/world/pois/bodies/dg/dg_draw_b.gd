@@ -210,6 +210,8 @@ class Frame:
 		var k0 := maxi(int(ceil(m.z - ext.z - 0.5)), PoiCanvas.BORDER)
 		var k1 := mini(int(floor(m.z + ext.z - 0.5)), c.sz - 1 - PoiCanvas.BORDER)
 		var v := c.vol
+		var tell := id_v != 0 and PoiGem.leans(bb, half * 8.0)
+		var cells := PackedInt32Array()
 		for y in range(y0, y1 + 1):
 			var dy := float(y) + 0.5 - m.y
 			for k in range(k0, k1 + 1):
@@ -238,8 +240,15 @@ class Frame:
 					for i in range(i0, i1 + 1):
 						if v.get_voxel(i, y, k) == 0:
 							v.set_voxel(i, y, k, id_v)
+							if tell:
+								cells.append(PoiGem.cell(c, i, y, k))
 				else:
 					v.fill_box(Vector3i(i0, y, k), Vector3i(i1, y, k), id_v)
+					if tell:
+						for i in range(i0, i1 + 1):
+							cells.append(PoiGem.cell(c, i, y, k))
+		if tell:
+			PoiGem.slab(c, id_v, m, bb, half * 8.0, cells)
 
 
 # ------------------------------------------------------------------ ships
@@ -282,6 +291,7 @@ static func skin(f: Frame, l: Lines, r: String, u0: float, u1: float, holes: Cal
 	var strakes := maxi(int(arc / 0.45), 3)
 	var v := c.vol
 	var ribs := maxi(int((u1 - u0) * l.ln * 0.5 / rib), 1)
+	var cells := PackedInt32Array()
 	var over := f.b.x
 	var inner := Vector3i(int(signf(over.x)), 0, 0) if absf(over.x) > absf(over.z) else Vector3i(0, 0, int(signf(over.z)))
 	for t in nt + 1:
@@ -301,12 +311,51 @@ static func skin(f: Frame, l: Lines, r: String, u0: float, u1: float, holes: Cal
 				if at.y < c.gy - 1:
 					continue                         # what the earth holds nobody sees
 				v.set_voxel(at.x, at.y, at.z, id_v)
+				cells.append(PoiGem.cell(c, at.x, at.y, at.z))
 				at -= inner * int(side)
 				v.set_voxel(at.x, at.y, at.z, id_v)
+				cells.append(PoiGem.cell(c, at.x, at.y, at.z))
+	_strakes(f, l, r, u0, u1, h1, holes, wet, wet_h, strakes, cells)
 	# Ribs lie inside the skin: seen through its holes, and in nobody's way (`on`: the canvas they are drawn on).
 	var rf := f if on == null else Frame.new(on, f.at, f.b)
 	for q2 in ribs + 1:
 		frame_rib(rf, l, lerpf(u0, u1, float(q2) / float(ribs)), h1)
+
+
+## The same skin told as what it is: planks from end to end, each lapped over the one below it (PoiGem).
+static func _strakes(f: Frame, l: Lines, r: String, u0: float, u1: float, high: float, holes: Callable, wet: String, wet_h: float, strakes: int, cells: PackedInt32Array) -> void:
+	var c := f.c
+	var n := maxi(int((u1 - u0) * l.ln * 0.5 / 0.3), 2)
+	var strips: Array = []
+	var all := PackedInt32Array(c.ids(r))
+	if wet != "":
+		all.append_array(PackedInt32Array(c.ids(wet)))
+	for side: float in [-1.0, 1.0]:
+		for st in ceili(float(strakes) * high - 0.01):
+			var h0 := float(st) / float(strakes)
+			var h1 := minf(float(st + 1) / float(strakes), high)
+			var hm := (h0 + h1) * 0.5
+			var lo := PackedVector3Array()
+			var hi := PackedVector3Array()
+			var back := PackedVector3Array()
+			var ids := PackedInt32Array()
+			for t in n + 1:
+				var u := lerpf(u0, u1, float(t) / float(n))
+				var a := vox(c, f.w(l.at(u, h0, side)))
+				var b := vox(c, f.w(l.at(u, h1, side)))
+				var on := vox(c, f.w(l.at(minf(u + 0.02, 1.0), hm, side))) - vox(c, f.w(l.at(maxf(u - 0.02, -1.0), hm, side)))
+				var out := on.cross(b - a).normalized()
+				if out.dot(f.b.x * side) < 0.0:
+					out = -out
+				lo.append(a + out * 0.75)                               # its foot stands out over the head of the one below
+				hi.append(b + out * 0.25)
+				back.append(-out * 1.25)
+				var um := minf(u + (u1 - u0) * 0.5 / float(n), u1)
+				var p := l.at(um, hm, side)
+				var there := t < n and not bool(holes.call(um, hm, side)) and vox(c, f.w(p)).y >= float(c.gy - 2)
+				ids.append(c.shade(r if wet == "" or p.y > wet_h + 0.25 * sin(p.z * 1.3) else wet, st, int(p.z / 5.0 + float(st % 3) * 0.33 + 9.0), int(side)) if there else 0)
+			strips.append({"lo": lo, "hi": hi, "back": back, "ids": ids})
+	PoiGem.planks(c, strips, all, cells)
 
 
 ## One rib, keel to rail on both sides, a hand thick inside the skin.
@@ -329,6 +378,7 @@ static func deck(f: Frame, l: Lines, r: String, y: float, u0: float, u1: float, 
 	var n := maxi(int((u1 - u0) * l.ln * 0.5 * INV * 1.7), 2)
 	var n_up := f.b.y.abs()
 	var thick := 2 if n_up.x + n_up.y + n_up.z > 1.05 else 1
+	var cells := PackedInt32Array()
 	for t in n + 1:
 		var u := lerpf(u0, u1, float(t) / float(n))
 		var hw := l.half_at(u, y)
@@ -344,6 +394,31 @@ static func deck(f: Frame, l: Lines, r: String, y: float, u0: float, u1: float, 
 				if g.y < float(c.gy - 1):
 					continue
 				c.vol.set_voxel(int(floorf(g.x)), int(floorf(g.y)), int(floorf(g.z)), id_v)
+				cells.append(PoiGem.cell(c, int(floorf(g.x)), int(floorf(g.y)), int(floorf(g.z))))
+	if thick == 1:
+		return
+	# Heeled over: boards from end to end, no flight of stairs.
+	var strips: Array = []
+	var wide := l.beam * 0.5
+	var seg := maxi(int((u1 - u0) * l.ln * 0.5 / 0.4), 1)
+	for bi in range(int(floorf(-wide / 0.25)), int(ceilf(wide / 0.25))):
+		var lo := PackedVector3Array()
+		var hi := PackedVector3Array()
+		var back := PackedVector3Array()
+		var ids := PackedInt32Array()
+		var xm := (float(bi) + 0.5) * 0.25
+		for t in seg + 1:
+			var u := lerpf(u0, u1, float(t) / float(seg))
+			var hw := l.half_at(u, y)
+			var z := l.at(u, clampf(y / l.rail(u), 0.0, 1.0), 1.0).z
+			lo.append(vox(c, f.w(Vector3(clampf(float(bi) * 0.25, -hw, hw), y, z))) + f.b.y * 0.5)
+			hi.append(vox(c, f.w(Vector3(clampf(float(bi + 1) * 0.25 - 0.012, -hw, hw), y, z))) + f.b.y * 0.5)
+			back.append(-f.b.y * 0.9)
+			var um := minf(u + (u1 - u0) * 0.5 / float(seg), u1)
+			var there := t < seg and absf(xm) < l.half_at(um, y) + 0.1 and not bool(holes.call(um, clampf(xm, -hw, hw)))
+			ids.append(c.shade(r, bi + 50, int(floorf(z / 5.0 + float(bi & 1) * 0.5)) + 50, 9) if there else 0)
+		strips.append({"lo": lo, "hi": hi, "back": back, "ids": ids})
+	PoiGem.planks(c, strips, PackedInt32Array(c.ids(r)), cells)
 
 
 # ------------------------------------------------------------------ houses
@@ -1071,6 +1146,8 @@ static func dress_draw(c: PoiCanvas, spec: Dictionary) -> void:
 		c.vol.set_data(e.vol.get_data())
 		if e.has_meta(PoiGem.META):
 			c.set_meta(PoiGem.META, e.get_meta(PoiGem.META))      # its ropes and spars were told on the first canvas
+		if e.has_meta(PoiRound.META):
+			c.set_meta(PoiRound.META, e.get_meta(PoiRound.META))
 
 
 ## The land's weather on what stands here, in whole patches rather than specks: moss on stone and old wood by the land's

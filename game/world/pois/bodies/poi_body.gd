@@ -912,8 +912,10 @@ static func _shape(c: PoiCanvas, visuals: bool, off: Vector3, solid := true, oth
 	if visuals:
 		if vol.has_method(&"mark_cover"):
 			vol.call(&"mark_cover")                       # no snow under its roofs
-		out["mesh"] = vol.build_mesh_merged(a, b, S, off) if not is_instance_valid(other) else _shut_mesh(c, vol, b, S, off, vol.get_data(), SHUT_NEAR)
+		out["mesh"] = _whole_mesh(c, vol, b, S, off, 1) if not is_instance_valid(other) else _shut_mesh(c, vol, b, S, off, vol.get_data(), SHUT_NEAR)
 		out["far"] = _far_mesh(c, off, vol, skin)
+	if solid and c.has_meta(PoiRound.META):                    # what was drawn round is round
+		out["faces"] = PoiRound.faces(c, out["faces"], off)
 	return out
 
 
@@ -932,8 +934,17 @@ static func _shut_walls(c: PoiCanvas, drawn: VoxelVolume, faces: PackedVector3Ar
 	return left
 
 
+## The mesh of `vol`, `cell` voxels a cell, its round walls round (PoiRound).
+static func _whole_mesh(c: PoiCanvas, vol: VoxelVolume, to: Vector2i, scale: float, off: Vector3, cell: int) -> ArrayMesh:
+	if not c.has_meta(PoiRound.META):
+		return vol.build_mesh_merged(Vector2i.ZERO, to, scale, off)
+	return _shut_mesh(c, vol, to, scale, off, PackedByteArray(), 1 << 28, cell)
+
+
 ## ... and the mesh of `vol` (the canvas without its earth, or that in coarse cells: `now` empty). `least`: triangles from which on it is looked for.
-static func _shut_mesh(c: PoiCanvas, vol: VoxelVolume, to: Vector2i, scale: float, off: Vector3, now: PackedByteArray, least: int) -> ArrayMesh:
+static func _shut_mesh(c: PoiCanvas, vol: VoxelVolume, to: Vector2i, scale: float, off: Vector3, now: PackedByteArray, least: int, cell := 1) -> ArrayMesh:
+	var walls: Array = []
+	var by := PoiRound.field(c, cell, walls)
 	var recs: Array = vol.mesh_surfaces(Vector2i.ZERO, to, scale, off, true)
 	var was := Gem.beside(c)
 	var mesh := ArrayMesh.new()
@@ -949,6 +960,10 @@ static func _shut_mesh(c: PoiCanvas, vol: VoxelVolume, to: Vector2i, scale: floa
 					kept.append_array(ix.slice(t, t + 3))
 			if not kept.is_empty():
 				arr[Mesh.ARRAY_INDEX] = kept
+		if not by.is_empty():
+			PoiRound.surface(c, arr, off * float(cell), cell, by, walls)
+			if (arr[Mesh.ARRAY_INDEX] as PackedInt32Array).is_empty():
+				continue
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 		mesh.surface_set_name(mesh.get_surface_count() - 1, "glow" if bool(rec[1]) else ("sway" if (arr[Mesh.ARRAY_TEX_UV] as PackedVector2Array)[0].x > 0.0 else "solid"))
 	return mesh
@@ -1021,7 +1036,7 @@ static func _far_mesh(c: PoiCanvas, off: Vector3, vol: VoxelVolume, skin: Dictio
 					v.set_voxel(i, y, k, id_v)
 				if got == 1 and y > 0:
 					tips.append(i + k * nx + y * nx * nz)
-	var mesh := v.build_mesh_merged(Vector2i.ZERO, Vector2i(nx, nz), S * float(FAR), off / float(FAR))
+	var mesh := _whole_mesh(c, v, Vector2i(nx, nz), S * float(FAR), off / float(FAR), FAR)
 	if _tris(mesh) > FAR_MANY:                                    # a great fort: from so far each stuff in one shade, not stone by stone
 		var one := PackedByteArray()
 		one.resize(256)
@@ -1041,5 +1056,5 @@ static func _far_mesh(c: PoiCanvas, off: Vector3, vol: VoxelVolume, skin: Dictio
 			if cells[q] != 0:
 				cells[q] = one[cells[q]]
 		v.set_data(cells)
-		mesh = _shut_mesh(c, v, Vector2i(nx, nz), S * float(FAR), off / float(FAR), PackedByteArray(), SHUT_FAR)
+		mesh = _shut_mesh(c, v, Vector2i(nx, nz), S * float(FAR), off / float(FAR), PackedByteArray(), SHUT_FAR, FAR)
 	return mesh

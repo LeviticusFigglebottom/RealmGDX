@@ -103,8 +103,9 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 					at["r"] = "ground"
 				return h
 			var e := off(spec, x, z)
+			var trod := z > FACE - 0.4 and Kit.off_lanes(Vector2(x, z), ways) < 0.62        # laid flat stones: feet go here, so no living rock (its row)
 			if e < 0.0:                                                                     # its bed, a voxel at a time
-				at["r"] = "bed" if Kit.noise(sd + 16, x, z, 0.6) < 0.62 else "stone"
+				at["r"] = "stone2" if trod else ("bed" if Kit.noise(sd + 16, x, z, 0.6) < 0.62 else "stone")
 				return maxf(WATER - 0.125 * (1.0 + floorf(-e / 0.2)), 0.0)
 			var t := WATER + 0.125 - 0.125 * floorf(maxf(e - 0.5, 0.0) / 0.32 + 0.8 * Kit.noise(sd + 18, x, z, 0.8))
 			var way := z > 0.0 and Kit.off_lanes(Vector2(x, z), ways) < 0.95                                             # where feet go, one voxel a step
@@ -118,7 +119,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 			if run < 0.8 and z > 1.5:
 				at["r"] = "stone"
 				return maxf(t, 0.125) if z < 6.8 else Kit.NONE
-			at["r"] = "bed" if e < 0.35 else ("moss" if Kit.noise(sd + 22, x, z, 0.8) < 0.45 else "ground")
+			at["r"] = "stone2" if trod and e < 1.6 else "bed" if e < 0.35 else ("moss" if Kit.noise(sd + 22, x, z, 0.8) < 0.45 else "ground")
 			if t < 0.13 and not way and Kit.noise(sd + 24, x, z, 0.5) < 0.6:                  # its rim frays out into the land
 				return Kit.NONE
 			return t if t > 0.06 else Kit.NONE,
@@ -151,7 +152,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 				var k := c.vk(float(f["z"]) + 0.3)
 				c.fill("blue", i, c.vy(float(f["foot"])) + int(c.h(i, 81) * 5.0 * float(q)), k, i, c.vy(float(f["top"])) - 1, k + int(c.h(i, 83) * 2.0))
 	Kit.tread(c, "waterfall_grotto")
-	PoiBody.steps(c, spec, Vector2(0.0, 5.9), Vector2(0.0, 7.4), 1.4)
+	PoiBody.steps(c, spec, Vector2(0.0, 5.9), Vector2(0.0, 7.4), 1.4, "stone2")
 
 
 ## The hollow behind the water: an arched room in the rock, its walls wet, moss on what is flat.

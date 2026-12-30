@@ -203,6 +203,7 @@ func courses(role: String, i0: int, y0: int, k0: int, i1: int, y1: int, k1: int)
 
 ## A solid disc, rows of one shade per `band` layers.
 func disc(role: String, ci: int, ck: int, r: float, y0: int, y1: int, band := 2) -> void:
+	PoiRound.told(self, ci, ck, r, r, 0.0, y0, y1, 0)
 	var ri := int(floor(r))
 	var y := y0
 	while y <= y1:
@@ -215,6 +216,7 @@ func disc(role: String, ci: int, ck: int, r: float, y0: int, y1: int, band := 2)
 
 ## A ring wall (outer radius ro, inner ri voxels), stones by angle and course.
 func ring(role: String, ci: int, ck: int, ro: float, ri_v: float, y0: int, y1: int, sides := 0) -> void:
+	PoiRound.told(self, ci, ck, ro, ro, ri_v, y0, y1, sides)
 	var ms: Dictionary = style.get("masonry", {})
 	var ch := int(ms.get("course", 2))
 	var rr := int(ceil(ro))
@@ -250,6 +252,7 @@ func _dist(di: int, dk: int, sides: int) -> float:
 
 ## A cone or tapered drum, layer by layer (roofs, spires, mounds).
 func cone(role: String, ci: int, ck: int, y0: int, hv: int, r0: float, r1: float, sides := 0) -> void:
+	PoiRound.told(self, ci, ck, r0, r1, 0.0, y0, y0 + hv - 1, sides)
 	for t in hv:
 		var r := lerpf(r0, r1, float(t) / float(maxi(hv - 1, 1)))
 		if r < 0.5:

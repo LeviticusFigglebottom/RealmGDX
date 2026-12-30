@@ -24,13 +24,14 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	# the shaft, narrowing as it rises
 	var r0 := 23.0
 	var r1 := 17.0
-	var y := 0
-	while y < hv:
-		var r := lerpf(r0, r1, floorf(float(y) / float(hv) * 4.0) / 3.0)
-		var ye := mini(y + 11, hv - 1)
-		var role := "canvas" if white and (y / 24) % 2 == 1 else "stone"
-		c.ring(role, ci, ck, r, 13.0, c.gy + y, c.gy + ye, sides)
-		y = ye + 1
+	PoiRound.one(c, ci, ck, r0, r1, 13.0, c.gy, c.gy + hv - 1, sides, func() -> void:
+		var y := 0
+		while y < hv:
+			var ye := mini(y + 5, hv - 1)
+			var r := lerpf(r0, r1, (float(y + ye) * 0.5) / float(hv - 1))
+			var role := "canvas" if white and (y / 24) % 2 == 1 else "stone"
+			c.ring(role, ci, ck, r, 13.0, c.gy + y, c.gy + ye, sides)
+			y = ye + 1)
 	c.ring("stone2", ci, ck, r0 + 1.5, 13.0, c.gy, c.gy + 2, sides)
 	c.disc("stone2", ci, ck, 13.5, c.gy, c.gy, 1)
 	# the way in, from the yard
