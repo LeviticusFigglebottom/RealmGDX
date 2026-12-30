@@ -175,6 +175,9 @@ func _shoot(way: String, a: ValleyResidents.Agent, off := 6.0) -> Dictionary:
 		print("INFO %s: in hand %s, let go %s, met %s, he is %.1f m off" % [way, v.fight_archetype(0), v.last_projectile_fired.get("variant", "nothing"),
 			str((pr as RangedArrowProjectile).last_hit_info.get("target_id", "?")) + " at " + str((pr as RangedArrowProjectile).last_hit_info.get("position")) if is_instance_valid(pr) else "?", v.player_actor.global_position.distance_to(a.pos)])
 	v.combat_encounters.combat_hit.disconnect(ear)
+	if heard.is_empty():
+		print("INFO %s did nothing to %s: he holds %s, down %s, card %s, law '%s', spell %s; they are %s at %s" % [way, a.key, v.fight_archetype(0), v.player_actor.is_down(), v._deeds_presenter().is_card_open(),
+			ValleyMagicLife.of(v).last_law.get("what", ""), SpellField.of(v).last, a.phase, a.pos])
 	var r := tf.row_of(a.key)
 	return {"heard": heard, "burning": SpellField.of(v).has_status(TownFighters._id(a.eid), "burning"), "law": ValleyMagicLife.of(v).last_law.get("what", ""),
 		"state": r["f"]["state"] if not r.is_empty() else ("dead" if not _lives(a.key) else "his day"), "said": tf.said.duplicate(), "hp": r["f"]["hp"] if not r.is_empty() else -1.0}
@@ -294,7 +297,7 @@ func _run() -> void:
 		var b := res.agent(key)
 		b.phase = ValleyResidents.PH_AT
 		_alone(b)
-		_hold(b, green + Vector3(-1.5, 0.0, 0.0))
+		_hold(b, green)
 		var was_age := b.age
 		if key == "rowan_ash":
 			b.age = "youth"
@@ -343,6 +346,10 @@ func _run() -> void:
 		await _shoot("flame", a)
 		var r := tf.row_of(a.key)
 		r["f"]["hp"] = 40.0
+		r["f"]["state"] = "idle"                    # they stand still for the water
+		r["f"]["way"] = PackedVector2Array()
+		r["going"] = ""
+		r["last_at"] = tf._t + 6.0
 		SpellField.of(v)._put(SpellField._row(v.combat_encounters, r["f"]), 0, "burning", 4.0)
 		var n := _log("Assault")
 		var d := await _shoot("tide", a, 3.0)
@@ -362,6 +369,7 @@ func _run() -> void:
 		tf._warned.erase(a.eid)
 		var yard: Vector3 = (v.world.get_combat_anchors()["village_training_yard"] as Dictionary)["center"]
 		_hold(a, LJ.ground(v, yard + Vector3(0.0, 0.0, 1.0)))
+		LJ.stand(v, a.pos + Vector3(0.0, 0.0, 6.0), a.pos)      # before the line, as a pupil stands
 		tf.said.clear()
 		var first := tf.struck_from_afar(a, "shot", "", false, a.pos)
 		var second := tf.struck_from_afar(a, "shot", "", false, a.pos)

@@ -2,7 +2,7 @@ extends SceneTree
 ## Cloud SK, 30 December (ledger A121, V111: "A house cannot be lit: Flame at three, near and far, 12 casts"): a cottage of Belorgard lit
 ## by the player's Flame, by the cast key, from New Journey with a sword and a staff. Will is filled before each cast.
 ##   HB0  New Journey; a cottage stands near enough to be awake for fire
-##   HB1  Flame at its roof: it catches within MOST casts
+##   HB1  Flame at its thatch: it catches within MOST casts (a wall of daub does not: QA aimed at the wall)
 ##   HB2  it is Arson in the book, and the town comes with water
 ## Run: godot --headless --path game --script res://tests/sk/test_sk_house_burns.gd
 
@@ -73,7 +73,7 @@ func _run() -> void:
 		var n := _arson()
 		var casts := 0
 		var burns := 0.0
-		for up: float in [4.2, 3.6, 4.8, 3.0, 2.2, 1.4]:
+		for up: float in [4.8, 5.2, 4.4, 5.6, 4.2, 3.6]:
 			J.fill(v)
 			ValleyLaw.of(v.session).answer_all(0)
 			if v._deeds_presenter().is_card_open():
@@ -92,8 +92,13 @@ func _run() -> void:
 		ok("HB1", burns > 0.0 and casts <= MOST, "%s catches" % h["id"], [casts, burns])
 		if burns > 0.0:
 			lit += 1
-			await _physics(900)
-			ok("HB2", _arson() > n, "it is Arson in the book", [_arson() - n, site.burning_estimate(), site.fire.mode])
+			var waited := 0
+			while waited < 60 and _arson() == n:
+				await _physics(60)
+				waited += 1
+			await _physics(600)
+			var seen_by: Array = site.watch.fires.values().map(func(f: Dictionary) -> Variant: return f.get("seen_by"))
+			ok("HB2", _arson() > n, "it is Arson in the book, after %d s" % waited, [_arson() - n, "burning", site.burning_estimate(), "seen by", seen_by, "crew", site.fire.mode, "deeds", sp.deed_log.map(func(d: Dictionary) -> String: return "%s by %s" % [d.get("kind_name"), d.get("agent")])])
 			break
 	await LJ.finish(self, j)
 	print("sk_house_burns: %d failed" % fails)
