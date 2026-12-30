@@ -708,6 +708,16 @@ static func gardens(b: SettlementCity.Build, qs: Array, line: PackedVector2Array
 	return out
 
 
+## From every quay a jetty out to where a boat floats, and its way down to it, before anybody builds across it.
+static func jetties(b: SettlementCity.Build, qs: Array, gy: float) -> void:
+	for q: Dictionary in qs:
+		if q.has("rect") and not q.has("by") and String(ground_of(b.r, q["kind"]).get("form", "")) == "quay":
+			var mid := SettlementCity.poly_mid(q["poly"])
+			q["jetty"] = Quarter.jetty(b, {"poly": q["poly"], "open": -_off_water(b.g.cx.design, mid)}, gy)
+			if not (q["jetty"] as Dictionary).is_empty():
+				q["jetty"]["id"] = "%s_%s_jetty" % [b.sid, q["id"]]
+
+
 ## The homes round each yard, up to nine houses with its works; how many were raised.
 static func homes(b: SettlementCity.Build, qs: Array, most: int, trade: Dictionary, spread: float) -> int:
 	var made := 0
@@ -760,6 +770,8 @@ static func record(b: SettlementCity.Build, qs: Array, pf: Dictionary) -> Array:
 		if q.has("rect"):
 			out.append({"id": q["id"], "kind": q["kind"], "label": q.get("label", ""), "people": String(pf["culture"]), "common": q.get("common_at", {}), "rect": q["rect"], "why": q.get("why", ""), "gate_at": q.get("gate_at", []), "gate": q.get("gate", false), "ground": q.get("mat", ""),
 				"poly": q.get("poly", PackedVector2Array()), "by": String(q.get("by", "")), "works": q["works"], "houses": []})
+			if not (q.get("jetty", {}) as Dictionary).is_empty():
+				out[-1]["jetty"] = q["jetty"]
 	var near: Array = []                   # who stands in the quarter or on its lane first, then the nearest houses, up to its nine
 	for h: Dictionary in b.buildings:
 		var d0 := INF

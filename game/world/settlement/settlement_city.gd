@@ -1039,6 +1039,7 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	# ---- compounds' own buildings
 	for cp4: Dictionary in placed:
 		b.compound(cp4)
+	TownQuarters.jetties(b, tqs, gy)
 	var old_line := PackedVector2Array()         # a great capital has two walls: the first round its heart, with the ways through it
 	if target >= TownQuarters.GREAT_N and not tqs.is_empty():
 		old_line = TownQuarters.old_line(b, tqs, placed, sq_rect, reach)
@@ -3119,15 +3120,15 @@ class Build:
 		var smith := false
 		while made < want and n < want * 12 + 60:
 			n += 1
-			var si: int = order[mini(int(pow(f.call(n * 5), 2.2) * order.size()), order.size() - 1)]
+			var si: int = order[mini(int(pow(f.call(n * 5), 2.2) * order.size()), order.size() - 1)] if smith else order[0]      # it begins at the smithy, on the greatest road
 			var side := 1.0 if f.call(n * 5 + 1) < 0.62 else -1.0      # one side of the road is the better one
 			var key := "%d/%d" % [si, int(side)]
-			var k := float(at.get(key, from_m + 5.0 * f.call(n * 5 + 2)))
+			var k := float(at.get(key, from_m + 5.0 * f.call(n * 5 + 2) + (0.0 if not smith else 9.0)))      # the two sides are never in step
 			var L := minf(SettlementPlanner.poly_len(streets[si]["points"]), 108.0)
 			if k >= L:
 				continue
 			var model: String = form_of("smithy", "smithy") if not smith else home_model("edge", 5000 + n)
-			var back: float = 1.4 + 7.5 * pow(f.call(n * 5 + 3), 1.7) if smith else 3.5
+			var back: float = 1.2 + 9.0 * f.call(n * 5 + 3) if smith else 3.5
 			var gap: float = 2.0 + 5.0 * f.call(n * 5 + 4) + (9.0 if f.call(n * 5 + 2) > 0.66 else 0.0) + k * 0.05
 			for _slide in 14:
 				var sp := spot(si, k, side, model, back)

@@ -145,9 +145,7 @@ func _run() -> void:
 	_ok("TW0", seen >= list.size() * 3 / 2, "%d towns and cities in %d journeys" % [seen, list.size()])
 	var what := {"TW1": "nothing askew, open or loose", "TW2": "no twin gates", "TW3": "the wall ends at the water in a tower", "TW4": "no quarter of a handful", "TW5": "nobody looks out of the town from the market", "TW6": "no suburb in a row"}
 	for k2: String in bad:
-		_ok(k2, (bad[k2] as Array).is_empty(), "%s: %d faults" % [what[k2], (bad[k2] as Array).size()])
-		for line2: String in bad[k2]:
-			print("       ", line2)
+		_ok(k2, (bad[k2] as Array).is_empty(), "%s: %d faults" % [what[k2], (bad[k2] as Array).size()], "; ".join(PackedStringArray(bad[k2])))
 	if high[0] > 0:
 		_ok("TW7", high[1] * 2 >= high[0] and low[1] * 4 <= low[0], "of the clans' homes %d of %d inside are tall, %d of %d outside" % [high[1], high[0], low[1], low[0]])
 	if sample.is_empty():

@@ -1505,6 +1505,9 @@ static func plan_all(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 		var jt: Dictionary = ((out["record"] as Dictionary).get("space", {}) as Dictionary).get("jetty", {})
 		if not jt.is_empty():
 			design.jetties.append(jt)
+		for tq: Dictionary in (out["record"] as Dictionary).get(TownQuarters.KEY, []):
+			if tq.has("jetty"):
+				design.jetties.append(tq["jetty"])
 		for st: Dictionary in out["sites"]:
 			design.sites.append(st)
 			design.site_pads.append_array(st["pads"])

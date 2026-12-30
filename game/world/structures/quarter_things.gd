@@ -1374,6 +1374,7 @@ func _harbour_crane() -> void:
 				put(at(ix), 33, iz, &"plank")
 	for y0 in range(0, 30):                                              # its door, shut
 		bx(-7, y0, z1 + 1, 7, y0, z1 + 1, &"doak" if posmod(y0, 12) == 3 else &"plank")
+	bx(-26, 34, z0 - 2, 26, 35, z1 + 2, &"goak")                         # its floor lies on the foot and carries the walls
 	for y in range(34, 96):                                              # the house that turns, a little wider than its foot
 		for iz2 in range(z0 - 2, z1 + 3):
 			for ix2 in range(-26, 27):
@@ -1407,13 +1408,25 @@ func _harbour_crane() -> void:
 	bx(-4, 154, 144, 4, 162, 152, IRON)
 	bar(Vector3(0, 120, 34), Vector3(0, 160, 146), 0.6, &"rope")
 	var yb := 34 + int(rnd(3) * 50.0)
-	bx(0, yb + 18, 149, 0, 156, 149, &"rope")
+	bx(0, yb + 10, 149, 0, 156, 149, &"rope")
 	for c: int in [-9, 9]:
 		bar(Vector3(c, yb + 11, 149), Vector3(0, yb + 20, 149), 0.5, &"rope")
 	bx(-9, yb, 142, 9, yb + 10, 156, &"linen")
 	for w0: int in [-5, 5]:
 		bx(w0, yb - 1, 141, w0, yb + 11, 157, &"rope")
-	works_at("crane", 18, z1 + 8, 0, z1 + 60)
+	tub(0, 96, 0, 15, 0.0, 4.6, &"goak")                                # the capstan its rope is held by, two bars through its head
+	bx(-9, 12, 95, 9, 13, 97, &"oak")
+	bx(-1, 12, 87, 1, 13, 105, &"oak")
+	works_at("crane", 0, 82, 0, 96)
+	pole(-30, 84, 50, 2, &"goak")
+	lamp(-30, 84, 42, 6)
+	for c2 in 2 + int(rnd(5) * 3.0):                                     # what came off the last boat
+		var xc := 18 + 9 * (c2 % 2) + int(rnd(20 + c2) * 4.0)
+		var zc := 84 + 15 * (c2 / 2) + int(rnd(30 + c2) * 4.0)
+		if rnd(40 + c2) < 0.5:
+			tub(xc, zc, 0, 13, 0.0, 4.2, &"plank")
+		else:
+			bx(xc - 4, 0, zc - 4, xc + 3, 6 + int(rnd(50 + c2) * 6.0), zc + 4, &"linen" if rnd(60 + c2) < 0.4 else &"plank")
 
 
 ## Where nets are dried and mended: black boards over an open floor, the nets hung from its beams, a door in the gable and a tackle over it.
@@ -1443,12 +1456,15 @@ func _net_loft() -> void:
 	bx(0, 58, 94, 0, 97, 94, &"rope")
 	for z3: int in [28, 60]:                                             # the nets, in long bights
 		for ix3 in range(-32, 33):
+			if z3 == 60 and ix3 > 32 - int(rnd(7) * 5.0) * 9:                 # drawn aside as far as the last mender left it
+				continue
 			var sag := int(10.0 * absf(sin(float(ix3) * 0.098)))
 			for y3 in range(16 + sag, 41):
-				if posmod(ix3 + y3, 4) == 0 or posmod(ix3 - y3, 4) == 0:
+				if posmod(ix3, 4) == 0 or posmod(y3, 4) == 0:
 					put(at(ix3), y3, z3, &"rope")
 			if posmod(ix3, 9) == 0:
 				bx(ix3, 15 + sag, z3 - 1, ix3 + 1, 16 + sag, z3 + 1, &"freshoak")
-	for k in 3:
-		tub(-24 + k * 15, 70, 0, 11, 0.0, 6.0, &"plank")
-	works_at("nets", 12, 52, 12, 28)
+	for k in 2 + int(rnd(8) * 3.0):
+		tub(-24 + k * 14 + int(rnd(9 + k) * 5.0), 69 + int(rnd(14 + k) * 5.0), 0, 11, 0.0, 6.0, &"plank")
+	lamp(34, 79, 30, -6)
+	works_at("nets", 12, 45, 12, 28)
