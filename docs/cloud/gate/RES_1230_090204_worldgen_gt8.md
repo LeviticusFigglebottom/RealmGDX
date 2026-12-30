@@ -1,7 +1,7 @@
-# Result 1230_090204_worldgen_gt8 (11 answered, 3 to come, 30 December 09:27 UTC, by GT8)
+# Result 1230_090204_worldgen_gt8 (13 answered, 1 to come, 30 December 09:30 UTC, by GT8)
 - branch: claude/prod-country-b11@7d0542fe; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: test_rock_in_country, test_walk_round_live. Waiting: test_rock_bars.
+**Taken by GT8.** Running: test_rock_bars. Waiting: nothing.
 
 Taken by GT8, 09:04 UTC, of points 3 and 5: test_rock_in_country test_rock_body test_rock_bars test_falls_rim test_horse_ride test_herds_unseen test_walk_round_live test_river_fall test_built_waters test_pass_pages_kept test_kept_ground_newer test_horse_ground (there is no test_horse_terrain; this one holds the horse on the ground). What is not named here is free.
 
@@ -20,6 +20,8 @@ Taken by GT8, 09:04 UTC, of points 3 and 5: test_rock_in_country test_rock_body 
 | test_pass_pages_kept | PASS | 0 | 278 | 0 | 0 |
 | test_river_fall | PASS | 0 | 159 | 0 | 0 |
 | test_rock_body | PASS | 0 | 57 | 0 | 0 |
+| test_rock_in_country | PASS | 0 | 238 | 0 | 1 |
+| test_walk_round_live | PASS | 0 | 215 | 0 | 1 |
 
 **REPAIRED_home_false_test_falls_rim** (rc=0, 122 s)
 ```
@@ -76,4 +78,15 @@ SUMMARY test_river_fall: 16 checks, 0 failed
 
 **test_rock_body** (rc=0, 57 s)
 ```
+```
+
+**test_rock_in_country** (rc=0, 238 s)
+```
+WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+```
+
+**test_walk_round_live** (rc=0, 215 s)
+```
+== test_walk_round_live: 14 passed, 0 failed ==
+WARNING: 11 ObjectDB instances were leaked at exit (run with `--verbose` for details).
 ```
