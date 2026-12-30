@@ -1,6 +1,9 @@
 # STATUS SP: the spec ledger and its gauges
 
-**2026-12-30, 16:55 UTC: new session, the lead's order of 16:50 (the whole measure again). Branch `claude/cloud-sp-m2`, measured on the named round-two sha d972e8f90c.** The toolchain is building. The section below is of this morning, on 2d2800f270.
+**2026-12-30, 16:55 UTC: new session, the lead's order of 16:50 (the whole measure again). Branch `claude/cloud-sp-m2`, measured on the named round-two sha d972e8f90c.** The section below is of this morning, on 2d2800f270.
+- **17:40 UTC, running:** six graders play their rows by keys (drivers in `game/tests/gauges/rows/`), the ledger's 227 cited key suites run on the sha itself (`tools/spec_ledger/graded/results.tsv`), breadth goes over the six presets. Memory holds three games at most, so this takes the evening.
+- **Done:** determinism of the history, 12 worlds, five ways: no difference. World events, 18 histories: **no election, trial, riot or flood ever happens, and plots are rare** (in none of 3 histories of the Frontier, 1 of 3 of the Old Empire within a hundred years); batch 12's `cloud-pr-weddings` is to be measured against this.
+- **Dropped features:** three more have a carrier since this morning: round rooms (batch 11), the great water (`prod-slopes-seas`), the named captain (`prod-people-b11`). 13 are still with nobody.
 
 **2026-12-30, begun 03:20 UTC: new session, the lead's order of 30 December. Branch `claude/cloud-sp-r29`, measured on `claude/cloud-z-r29` 2d2800f270.** Everything under "Now" further down is of 23 December and on 818bd4e47.
 
