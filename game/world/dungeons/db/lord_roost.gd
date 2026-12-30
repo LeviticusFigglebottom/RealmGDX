@@ -415,6 +415,8 @@ func _comes_down(rec: Dictionary, _who: Dictionary, hurt: bool) -> void:
 	rec.cell = at if at.is_finite() else _mid
 	rec.reel_t = float((H.get("flight", {}) as Dictionary).get("fall_s", 3.0)) if hurt else 0.8
 	rec.reel_kind = "staggered" if hurt else "recover"
+	if hurt:
+		live.turns_until = -1.0                # (a fall ends whatever face it was turning)
 	_next_breath = live.best.sim_time + (5.0 if hurt else 3.0)
 	_say_hall("falls" if hurt else "lands")
 	live._cue(live.fight.phase, "falls" if hurt else "lands")

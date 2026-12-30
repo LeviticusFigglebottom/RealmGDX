@@ -41,6 +41,8 @@
   "cyclamen": ["#2c5438", "#8cac90", "#7c3448", "#d04c90", "#f4a4cc"],
   "field_rose": ["#3c5c30", "#6c8c48", "#f0c4cc", "#fff0ec", "#5c4430", "#e0b43c"],
   "sundew": ["#5a6c2c", "#a83428", "#d84838", "#ffe8e0"],
+  "water_lily": ["#2f5a34", "#5a8a48", "#7a4a34", "#e8dce0", "#fffaf6", "#d880a4", "#f8d4e0", "#f0c030"],
+  "crowfoot": ["#2c4c26", "#5e8440", "#f0e8b0", "#ffffff"],
   "bogbean": ["#3c6c34", "#6c9c50", "#f0dce4", "#ffffff", "#c86c84"],
   "wild_tulip": ["#5c7c58", "#8ca47c", "#c8201c", "#f04c2c", "#e8a81c", "#ffd850", "#2c1c1c"],
   "tumbleweed": ["#6c5838", "#98805c", "#c4ac80"],

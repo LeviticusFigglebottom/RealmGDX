@@ -111,7 +111,11 @@ func pick_target(slot: int, reach: float, arc_cos: float) -> Dictionary:
 			continue
 		# (the target's own radius is its body, not a wall: a yard's straw men are drawn and collided as world)
 		if space != null and HitSweeper.world_blocks(space, chest, row["point"] as Vector3, sight_excl, float(row.get("radius", 0.45))):
-			continue
+			# (over the edge of a table the arm still reaches one who lies behind it: the blade comes down from before his breast)
+			var over := hero + Vector3(0.0, 1.45, 0.0) + face * minf(0.55, dist * 0.6)
+			if not lying or HitSweeper.world_blocks(space, chest, over, sight_excl) \
+					or HitSweeper.world_blocks(space, over, row["point"] as Vector3, sight_excl, float(row.get("radius", 0.45))):
+				continue
 		if lying:
 			fallen.append(row)
 			continue

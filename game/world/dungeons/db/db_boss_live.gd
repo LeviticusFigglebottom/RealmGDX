@@ -564,6 +564,8 @@ func _near_reach(rec: Dictionary) -> float:
 ## is done; one without is staggered as ever. (DungeonBestiary.show_phase comes with the bodies.)
 func _show_phase(rec: Dictionary, n: int) -> void:
 	rec["face"] = n
+	if event != null and event.starts_at_once():
+		return                                 # (what his hall has him do then is the sign of it: he does not stand to be looked at first)
 	var by: Object = faces if faces != null else best
 	# signal_fit: ok (DungeonBestiary.show_phase comes with the bosses' own bodies, claude/prod-roost-beast; until then no face turns)
 	if not by.has_method(&"show_phase"):

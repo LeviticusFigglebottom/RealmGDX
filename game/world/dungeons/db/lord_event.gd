@@ -129,8 +129,42 @@ func let_go(_result: String) -> void:
 ## Before anybody has come: how he is there, or is not.
 func _waits(_saved: Dictionary) -> void:
 	arriving = "still"
+	_stands_far(live.boss_rec())
 	_show(live.boss_rec(), "pillar")
 	live.boss_rec()["db_seated"] = true
+
+
+const FAR_MORE_M := 3.0                  # so much more than the reach at which he wakes lies between the door and him
+
+## He stands across the hall from the door, not beside it: else he wakes as one comes in, and nobody has taken him for a pillar.
+func _stands_far(rec: Dictionary) -> void:
+	var door := _door_cell()
+	if live.best.paths == null or not door.is_finite():
+		return
+	var want := (float((H.get("arrival", {}) as Dictionary).get("near", 9.0)) + FAR_MORE_M) / S
+	if (rec.cell as Vector3).distance_to(door) >= want:
+		return
+	var mid := live.best.world_to_cell(live._centre_world())
+	var on := ((mid - door) * Vector3(1, 0, 1)).normalized()
+	var got := Vector3.INF
+	for k: float in [120.0, 96.0, 72.0, 48.0, 24.0, 0.0]:
+		for side: float in [0.0, 40.0, -40.0]:
+			var c := live.best.paths.roomy(mid + on * k + on.rotated(Vector3.UP, PI * 0.5) * side, live.best._wide(rec))
+			if c.is_finite() and in_hall(c) and pieces.standing().all(func(id: String) -> bool: return _middle(id).distance_to(c) > 32.0) \
+					and (not got.is_finite() or c.distance_to(door) > got.distance_to(door)):
+				got = c
+	if got.is_finite() and got.distance_to(door) > (rec.cell as Vector3).distance_to(door):
+		rec.cell = got
+		rec.home = got
+		live.best._face(rec, live.best.cell_to_world(door))
+
+
+## Where one comes into his hall, in cells; INF when the plan does not say.
+func _door_cell() -> Vector3:
+	if (live.plan.get("levels", []) as Array).is_empty():
+		return Vector3.INF
+	var tree := SiteMission._tree(SiteMission.graph(live.plan), String((live.plan.levels[0] as Dictionary).entry))
+	return SceneParts._door(live.plan, live.built, tree, String(live.card.room))
 
 
 # ------------------------------------------------------------------ what the save knows
@@ -384,6 +418,8 @@ func _holds_his_hall(rec: Dictionary, who: Dictionary, now: float, dt: float) ->
 
 ## While he goes back and looks he has his arm before his face: a blow of a hand's weapon finds that, not him.
 func guard_k() -> float:
+	if not _tearing.is_empty():
+		return float((H.get("care", {}) as Dictionary).get("tears_k", 0.35))      # his back is to them, and his mind on the pillar: the way into his last part is not its end
 	if _back.is_empty():
 		return 1.0
 	_meets_blow(live.boss_rec())
@@ -430,7 +466,9 @@ static var planted_bold := false         # (test: he never does)
 
 ## Each part of his fight has a move of its own (a phase's `own`, a stroke or "charge"), seen `shows` times before the part can end: once
 ## to learn it, once to use it (the lead, 30 December). Until then no blow takes him past the part's end; at it he has had enough, and
-## goes back out of reach. What the room does to him counts always: that is the player's own doing.
+## goes back out of reach. The end comes down in steps, a showing at a time (of two: half the part's health before the second), so that every
+## opening pays (CREATURES, 30 December). What the room does to him counts always: that is the player's own doing.
+var _part_from := 1.0                    # his health as this part began, a share of the whole
 var _shown_own := 0                      # how often this part's own move has been carried out
 static var planted_cut_short := false    # (test: the parts end by his health alone)
 
@@ -441,6 +479,8 @@ func owes() -> bool:
 
 func _new_part(rec: Dictionary) -> void:
 	_shown_own = 0
+	var ai := rec.get("ai") as MonsterAI
+	_part_from = ai.hp / maxf(ai.max_hp, 1.0) if ai != null else 1.0
 	_let_off = false
 	_at_floor = -1.0
 	_back_at = -1
@@ -464,10 +504,14 @@ func _keeps_on(rec: Dictionary) -> void:
 			live._phases(live.fight.on_deed({"down": pieces.count(LordPieces.DOWN)}), maxi(0, int(rec.get("hurt_by_slot", 0))))
 			by_deed = false
 		return
-	rec["hp_floor"] = ai.max_hp * ends
-	if ai.hp <= ai.max_hp * ends + 0.5:
+	var shows := maxi(1, int(live.fight.phase_row().get("shows", 2)))
+	var least := ai.max_hp * (ends + maxf(0.0, _part_from - ends) * float(maxi(0, shows - 1 - _shown_own)) / float(shows))
+	rec["hp_floor"] = minf(least, ai.hp)       # (what the room took from him is not given back)
+	if ai.hp > least + 0.5:
+		_at_floor = -1.0
+	else:
 		# He goes back out of reach, and comes again with what he owes. Without a charge that is once for each showing: told to at every
-		# step, he went round the hall before the player until the part let him off (played, 30 December: 21 s, his blow came once or never).
+		# step, he went round the hall before the player until the part let him off (CREATURES played it, 30 December: 21 s).
 		if _back.is_empty() and (_meets_him() or _back_at != _shown_own or planted_goes_round):
 			_bled = 99
 			_back_at = _shown_own
@@ -677,10 +721,16 @@ func _roof_down(_id: String, _hurt: Array) -> void:
 
 
 ## A later phase begins (DbBossLive._phases): one that `tears` has him pull the nearest pillar out; its roof holds a while yet.
+## Does the part he has just come into begin with a move of his own (he goes up, he goes for a pillar)?
+func starts_at_once() -> bool:
+	var row := live.fight.phase_row()
+	return bool(row.get("flies", false)) or bool(row.get("tears", false))
+
+
 func phase_began(rec: Dictionary) -> void:
 	_landing = ""
 	_new_part(rec)
-	_deed_due = false
+	_deed_due = live.fight.deed_done({"down": pieces.count(LordPieces.DOWN)})      # (what already lies ends this part too, once he has shown what is its own)
 	if not _back.is_empty():
 		_back = {}
 		rec["db_seated"] = false

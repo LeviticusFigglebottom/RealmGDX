@@ -75,6 +75,7 @@ const DF_FALSE_ACCUSATION := 2
 const DF_AIDING_FUGITIVE := 4
 const DF_PUBLIC := 8
 const DF_SELF_DEFENCE := 16
+const DF_SETTLED := 64            # made up among those it was done to, before he came: told of, but no matter for the watch
 const DF_UNSEEN_BY_VICTIM := 32   # the victim was not there: wronged, but with no memory of who did it
 
 # Situation state

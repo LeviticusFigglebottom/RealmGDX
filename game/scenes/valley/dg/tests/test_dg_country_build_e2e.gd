@@ -292,6 +292,7 @@ func _house(c: Vector2) -> void:
 	var leaf := w.door_of(slot, int(door["id"]))
 	await stand(Vector3(o.x + 1.0, 0.0, o.z + 5.1))
 	lv.player_actor.face_yaw = PI
+	lv.player_ctrl.cam_yaw = lv.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 	await frames(3)
 	var prompt := lv.interact_prompt()
 	var at_door := lv.player_actor.global_position
@@ -302,6 +303,7 @@ func _house(c: Vector2) -> void:
 	await put_away(says)
 	await stand(at_door)
 	lv.player_actor.face_yaw = PI
+	lv.player_ctrl.cam_yaw = lv.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 	await frames(3)
 	await press(&"interact")
 	ok("HOUSE", "E opens its door", leaf.is_open, far, prompt)
@@ -311,6 +313,7 @@ func _house(c: Vector2) -> void:
 	await to_hour(23)
 	await stand(o + Vector3(2.0, 0.0, 1.6))
 	lv.player_actor.face_yaw = -PI * 0.5
+	lv.player_ctrl.cam_yaw = lv.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 	await frames(3)
 	var t0 := w._tick_now()
 	var night := func() -> bool:
@@ -447,6 +450,7 @@ func _press_card(id: String) -> bool:
 func _open_hearth(c: Vector2, off := 1.6) -> bool:
 	await stand(Vector3(c.x, 0.0, c.y + off))
 	lv.player_actor.face_yaw = PI
+	lv.player_ctrl.cam_yaw = lv.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 	await frames(3)
 	await press(&"interact")
 	return hm.card_open()

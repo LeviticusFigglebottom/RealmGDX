@@ -42,6 +42,7 @@ func _open(land: ValleyLand, id: String) -> bool:
 	for d: Vector3 in [Vector3(0, 0, 1.2), Vector3(1.2, 0, 0), Vector3(0, 0, -1.2), Vector3(-1.2, 0, 0)]:
 		await _stand(at + d)
 		lv.player_actor.face_yaw = atan2(-d.x, -d.z)
+		lv.player_ctrl.cam_yaw = lv.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 		await _look(at + Vector3(0.0, 0.8, 0.0))
 		await _key(KEY_E)
 		if land.card_open() and land._card_place == id:

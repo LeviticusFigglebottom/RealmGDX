@@ -436,6 +436,7 @@ func pick_fallen(beset: bool) -> RigActor:
 
 
 const UNDERFOOT_M := 0.95             # nearer than this to the fallen one's middle a long axe comes down beyond him,
+const FALLEN_NEAR_M := 1.25          # from farther off than this he steps in to strike him
 const UNDERFOOT_BLADE_M := 0.6       # and a one-handed weapon passes over him
 
 
@@ -618,6 +619,9 @@ func _press_attack(d: StringName) -> void:
 		if off.length() < room and is_on_floor() and not fsm.is_attack():
 			# He stands over him: a step back first.
 			knock -= (off.normalized() if off.length() > 0.05 else global_transform.basis.z) * (room - off.length()) / 0.19
+		elif off.length() > FALLEN_NEAR_M and is_on_floor() and not fsm.is_attack():
+			# He is looked at and a hand's breadth too far: a step in, as far as the room lets him.
+			knock += off.normalized() * minf(off.length() - FALLEN_NEAR_M, 0.6) / 0.19
 	_auto_swing = d == &"auto"
 	if _auto_swing:
 		var chain := CombatData.simple_chain(_chain_family())
@@ -3071,6 +3075,19 @@ static func swings_aside(from: Array, to: Array) -> float:
 	return maxf((from[0] as Vector3).distance_to(to[0]), (from[1] as Vector3).distance_to(to[1])) * 0.5 + 0.05
 
 
+static var over_tables := true      # (false: the test's planted fault)
+
+## One who lies beside a table or a bench: the line from the shoulder to him runs through its edge, but the arm goes over it and
+## the blade comes down before it. What counts is the way the weapon itself has: shoulder to hand, and hand to his body; or that
+## he sees the struck part with his own eyes, over the edge.
+func _reaches_over(space: PhysicsDirectSpaceState3D, shoulder: Vector3, hand: Vector3, hb: Hurtbox, at: Vector3) -> bool:
+	if not over_tables:
+		return false
+	var eye := (rig.bones[&"head"] as Node3D).global_position + Vector3(0.0, 0.1, 0.0)
+	return not HitSweeper.world_blocks(space, eye, hb.centre()) or not HitSweeper.world_blocks(space, eye, at) \
+			or (not HitSweeper.world_blocks(space, shoulder, hand) and not HitSweeper.world_blocks(space, hand, hb.centre()))
+
+
 func _try_hit(r: Dictionary, fam: Dictionary, seg: Array, space: PhysicsDirectSpaceState3D, prev_seg: Array = []) -> bool:
 	var hb: Hurtbox = r.hurtbox
 	var target := hb.actor as RigActor
@@ -3081,7 +3098,7 @@ func _try_hit(r: Dictionary, fam: Dictionary, seg: Array, space: PhysicsDirectSp
 		return false
 	# A swing does not cut through walls between the shoulder and the hit.
 	var shoulder := (rig.bones[&"upper_arm_r"] as Node3D).global_position
-	if HitSweeper.world_blocks(space, shoulder, r.point):
+	if HitSweeper.world_blocks(space, shoulder, r.point) and not (target.is_down() and _reaches_over(space, shoulder, seg[0], hb, r.point)):
 		return false
 	seen[target] = true
 	_hit_ids = {fsm.swing_id: seen}
@@ -3493,6 +3510,7 @@ func _topple(push: Vector3) -> void:
 		anim.lies_left = local.x < 0.0 if absf(local.x) > 0.15 * local.length() else bool(anim.lies_as >> 6 & 1)
 		anim.hips_drawn = (rig.bones[&"hips"] as Node3D).position - (rig.rest[&"hips"] as Vector3)
 		anim.begin_death(Vector3(local.x, 0, local.z).normalized() if local.length() > 0.01 else Vector3(0, 0, -1), w)
+		FallRoom.turn(anim, self)
 	collision_layer = 0                         # the body no longer blocks; the world still holds it up
 	if not finishable():
 		for hb in _hurt_areas():

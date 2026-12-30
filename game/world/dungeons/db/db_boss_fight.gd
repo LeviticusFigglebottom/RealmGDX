@@ -50,16 +50,17 @@ func on_hp(frac: float) -> Array:
 	return _on_to(phase_at(frac))
 
 
-## A deed done in his hall ({"down": pillars that lie}): a phase with a `deed` begins when so much of it is done, whatever his health.
+## A deed done in his hall ({"down": pillars that lie}): a phase with a `deed` begins when so much of it is done, whatever his health. One part at a
+## time: with two pillars down in his first the middle is still fought (CREATURES played it, 30 December: its words were never said).
 func on_deed(done: Dictionary) -> Array:
-	var to := phase
+	return _on_to(phase + 1) if deed_done(done) else []
+
+
+## Has what is done brought him to his next part?
+func deed_done(done: Dictionary) -> bool:
 	var ph := phases()
-	for i in range(phase + 1, ph.size()):
-		var d: Dictionary = (ph[i] as Dictionary).get("deed", {})
-		if d.is_empty() or not d.keys().all(func(k: String) -> bool: return int(done.get(k, 0)) >= int(d[k])):
-			break
-		to = i
-	return _on_to(to)
+	var d: Dictionary = (ph[phase + 1] as Dictionary).get("deed", {}) if phase + 1 < ph.size() else {}
+	return not d.is_empty() and d.keys().all(func(k: String) -> bool: return int(done.get(k, 0)) >= int(d[k]))
 
 
 func _on_to(to: int) -> Array:

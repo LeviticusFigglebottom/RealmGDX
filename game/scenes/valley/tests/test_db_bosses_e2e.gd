@@ -176,6 +176,7 @@ func _hear_rumour() -> void:
 		await _frames(4)
 		var to := ap - lv.player_actor.global_position
 		lv.player_actor.face_yaw = atan2(to.x, to.z)
+		lv.player_ctrl.cam_yaw = lv.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 		lv.player_actor.rotation.y = lv.player_actor.face_yaw
 		lv.action_context_interact()
 		await _frames(3)
@@ -224,6 +225,7 @@ func _enter(e: Dictionary) -> bool:
 		await _frames(1)
 	await _frames(20)
 	lv.player_actor.face_yaw = atan2(to_arch.x, to_arch.y)
+	lv.player_ctrl.cam_yaw = lv.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 	lv.player_actor.rotation.y = lv.player_actor.face_yaw
 	lv.action_context_interact()
 	await _descended()
@@ -362,6 +364,7 @@ func _fight_site(e: Dictionary) -> void:
 			await _frames(1)
 		var to := bw - lv.player_actor.global_position
 		lv.player_actor.face_yaw = atan2(to.x, to.z)
+		lv.player_ctrl.cam_yaw = lv.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 		lv.player_actor.rotation.y = lv.player_actor.face_yaw
 		_heal()
 		lv._hitstop_t = 0.0

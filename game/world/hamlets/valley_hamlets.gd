@@ -850,7 +850,7 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	for key: String in wanted(lv):
 		var a := agent(lv, key)
 		if a != null and a.drawn and a.phase != SettlementCrowd.PH_INDOORS and _flat(a.pos).distance_to(_flat(pos)) <= TALK_M:
-			out.append({"id": ID + "person:" + key, "key": key, "who": a.name, "pos": a.pos, "reach": TALK_M, "fixed": true, "bias_deg": GOAL_FIRST_DEG if key in first else PERSON_FIRST_DEG})
+			out.append({"id": ID + "person:" + key, "key": key, "who": a.name, "pos": a.pos, "reach": TALK_M, "fixed": true, "person": true, "bias_deg": GOAL_FIRST_DEG if key in first else PERSON_FIRST_DEG})
 	for run: Dictionary in b.runs(_slot(lv)).values():
 		if not HamletBook.hands(run).is_empty():
 			for q: Vector3 in work_spots(lv, run):

@@ -53,6 +53,9 @@ var log: Array = []                # [{t, speaker, text, kind, priority, hearer}
 var memory_of: Callable = Callable()
 
 
+var planted_dead_cry := false      # tests only: whoever died with a cry on his lips still utters it, as it was (QA AUDIT_13, H1)
+
+
 func _init(p_store: Object, p_grammar: Object = null) -> void:
 	store = p_store
 	grammar = p_grammar if is_instance_valid(p_grammar) else Grammar.shared()
@@ -170,7 +173,7 @@ func on_deed(deed: Dictionary) -> void:
 	var i := 0
 	for w in ws:
 		var wid := int(w)
-		if not store.persons.has(wid) or store.is_player(wid):
+		if not store.persons.has(wid) or store.is_player(wid) or not _alive(wid):
 			continue
 		var own := tg.size() > 0 and wid == int(tg[0])      # it was done to them: "Leave them alone!" is for the others to shout
 		if own and kind == "Kill":
@@ -195,6 +198,12 @@ func _own_cry(kind: String, sym: String) -> String:
 	return cry if grammar.has_symbol(cry) else sym
 
 
+## The dead are not heard: not what they were about to cry when they fell, nor as somebody who saw the next deed.
+func _alive(id: int) -> bool:
+	var p: Dictionary = store.persons.get(id, {})
+	return p.is_empty() or (int(p.get("flags", E.P_ALIVE)) & E.P_ALIVE) != 0 or planted_dead_cry
+
+
 ## Speak `symbol` now if allowed (for scripted beats: a guard's challenge, a greeting from across the room).
 func say(speaker: int, symbol: String, priority: int = 60, hearer: int = 0, kind: String = "scripted") -> void:
 	_queue.append({"speaker": speaker, "symbol": symbol, "priority": priority, "kind": kind, "due": t, "hearer": hearer,
@@ -202,7 +211,7 @@ func say(speaker: int, symbol: String, priority: int = 60, hearer: int = 0, kind
 
 
 func _drain(hearers: Array, speakers: Dictionary) -> void:
-	_queue = _queue.filter(func(q): return float(q.ttl) > t)
+	_queue = _queue.filter(func(q): return float(q.ttl) > t and _alive(int(q.speaker)))
 	_queue.sort_custom(func(a, b):
 		if int(a.priority) != int(b.priority):
 			return int(a.priority) > int(b.priority)

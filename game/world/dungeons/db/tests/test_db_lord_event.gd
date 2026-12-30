@@ -64,6 +64,7 @@ static func troll_place(id: String, seed_v := 4131, tier := 2) -> Dictionary:
 
 func _run() -> void:
 	plan = troll_place("le")
+	var only := "only=ways" in OS.get_cmdline_user_args()      # (the parts of his fight alone)
 	_ok(not plan.is_empty(), "a lair with a hall for him")
 	if not plan.is_empty():
 		_pure()
@@ -71,7 +72,12 @@ func _run() -> void:
 		world = DelveBotWorld.new()
 		root.add_child(world)
 		world.setup(vs)
-		_hall()
+		if "only=again" in OS.get_cmdline_user_args():
+			_comes_again()
+		elif only:
+			_his_ways()
+		else:
+			_hall()
 		world.release()
 		root.remove_child(world)
 		world.free()
@@ -340,6 +346,14 @@ func _begun(c: Vector3, h: Vector3) -> DbBossLive:
 
 func _his_ways() -> void:
 	var bl := _mount()
+	# LE26: set down beside the door he stands across the hall all the same; planted: with nobody asking he would wake as one comes in
+	var dc := bl.event._door_cell()
+	var h0 := bl.best.world_to_cell(bl._centre_world())
+	bl.boss_rec().cell = bl.best.paths.roomy(dc + ((h0 - dc) * Vector3(1, 0, 1)).normalized() * 40.0, bl.best._wide(bl.boss_rec()))
+	var at_door := (bl.boss_rec().cell as Vector3).distance_to(dc) * S
+	bl.event._stands_far(bl.boss_rec())
+	var across := (bl.boss_rec().cell as Vector3).distance_to(dc) * S
+	_ok(at_door < 9.0 and across > 11.0 and bl.event.in_hall(bl.boss_rec().cell), "LE26 he stands across the hall from the door, not beside it", "%.1f m, set down at %.1f" % [across, at_door])
 	var mid := bl.best.world_to_cell(bl._centre_world())
 	var a := _by(bl, "p0", -24.0)
 	_shows_it_twice()
@@ -500,13 +514,20 @@ func _shows_it_twice() -> void:
 		var ev := bl.event
 		_tick(bl, 0.1)
 		var at_part: Array = []
+		var half: Array = []
 		for part in 3:
 			bl.best._damage_occupant(rec, 1.0e6, "cut", 0, Vector3.FORWARD, 0, "melee")
 			at_part.append([bl.fight.phase, bool(rec.alive)])
 			if cut:
 				break
-			for n in 2:
-				ev._saw(String(bl.fight.phase_row().own))
+			var from := ev._part_from
+			var ends := float((bl.fight.phases()[part + 1] as Dictionary).at) if part < 2 else 0.02
+			half.append(absf((rec.ai as MonsterAI).hp / (rec.ai as MonsterAI).max_hp - (from + ends) * 0.5) < 0.02)
+			ev._saw(String(bl.fight.phase_row().own))
+			_tick(bl, 0.1)
+			bl.best._damage_occupant(rec, 1.0e6, "cut", 0, Vector3.FORWARD, 0, "melee")
+			half.append(absf((rec.ai as MonsterAI).hp / (rec.ai as MonsterAI).max_hp - ends) < 0.02 and bl.fight.phase == part)
+			ev._saw(String(bl.fight.phase_row().own))
 			ev._back = {}
 			_tick(bl, 0.1)
 			bl.best._damage_occupant(rec, (rec.ai as MonsterAI).max_hp * 0.02 / maxf((rec.ai as MonsterAI).damage_multiplier("cut"), 0.05) * 3.0, "cut", 0, Vector3.FORWARD, 0, "melee")
@@ -519,6 +540,7 @@ func _shows_it_twice() -> void:
 			_ok(not bool(rec.alive), "LE18 planted: where health alone counts one great blow ends it all")
 		else:
 			_ok(at_part == [[0, true], [1, true], [2, true]] and not bool(rec.alive), "LE18 no part ends before its own move has come twice, whatever the blow; then the next begins, and at the end he falls", str(at_part))
+			_ok(half.size() == 6 and not half.has(false), "LE22 a part's end comes down in steps: half of its health before his move has come once, the rest before it has come twice", str(half))
 	LordEvent.planted_cut_short = false
 	var stuck := _mount()
 	var m0 := stuck.best.world_to_cell(stuck._centre_world())
@@ -531,32 +553,20 @@ func _shows_it_twice() -> void:
 		stuck.event._shown_own = 0                        # (his move never comes, whatever the reason)
 		return not stuck.event.owes())
 	_ok(held and not stuck.event.owes(), "LE18 and where his move does not come he can be hurt again after %.0f s" % LordEvent.OWES_AT_MOST_S)
-	# LE22: at the end of the last part, a man on his heels: he goes back and comes again with the pillar, twice; planted: he only goes round
-	var came: Array = []
-	for round_he_goes: bool in [false, true]:
-		LordEvent.planted_goes_round = round_he_goes
-		var end := _mount()
-		var m2 := end.best.world_to_cell(end._centre_world())
-		end = _begun(m2, m2 + Vector3(40, 0, 0))
-		var er := end.boss_rec()
-		end.fight.phase = 2
-		end.event._new_part(er)
-		(er.ai as MonsterAI).hp = (er.ai as MonsterAI).max_hp * 0.02
-		_tick(end, 18.0, func() -> bool:
-			var his := end.best.cell_to_world(er.cell as Vector3)
-			var gap := (his - hero.global_position) * Vector3(1, 0, 1)
-			if gap.length() > 2.0:                       # he runs after him, as anybody would
-				hero.global_position += gap.normalized() * minf(4.0 / 30.0, gap.length() - 2.0)
-			return end.event._shown_own >= 2)
-		came.append(end.event._shown_own)
-	LordEvent.planted_goes_round = false
-	_ok(came[0] >= 2 and came[1] < 2, "LE22 followed at the end of his last part he comes again with the pillar, twice; planted, he goes round before the man", str(came))
-	# LE21: at the last of his health he fights on; planted: one with a beast's heart turns and runs
+	_comes_again()
+	# LE21: at the last of his health he fights on, in a common hall too (his own keeps him by other means); planted: one with a beast's heart
+	# turns and runs
 	var ran: Array = []
+	var whole := plan
+	plan = whole.duplicate(true)
+	(plan.mission.boss as Dictionary).erase("lord")
 	for faint: bool in [false, true]:
 		var last := _mount()
 		var m1 := last.best.world_to_cell(last._centre_world())
-		last = _begun(m1, m1 + Vector3(40, 0, 0))
+		last.engaged = true
+		last.boss_rec().awake = true
+		last.boss_rec().cell = last.best.paths.roomy(m1, last.best._wide(last.boss_rec()))
+		_put(last, m1 + Vector3(40, 0, 0))
 		var lai := last.boss_rec().ai as MonsterAI
 		lai.hp = lai.max_hp * 0.1
 		if faint:
@@ -566,7 +576,34 @@ func _shows_it_twice() -> void:
 			fled[0] = fled[0] or lai.state == &"flee"
 			return fled[0])
 		ran.append(fled[0])
+	plan = whole
 	_ok(ran == [false, true], "LE21 at the last of his health he does not run; planted with a beast's heart he does", str(ran))
+	# LE23: two pillars down in his first part, and the middle is fought all the same; then what lies brings the last
+	var two := _mount()
+	var m2 := two.best.world_to_cell(two._centre_world())
+	two = _begun(m2, m2 + Vector3(40, 0, 0))
+	_tick(two, 0.1)
+	for id: String in ["p0", "p1"]:
+		for _k in 2:
+			two.event.pieces.happens(id, "stroke", 0.0)
+	for _k in 2:
+		two.event._saw("fists")
+	two.event._deed_due = true
+	_tick(two, 0.1)
+	var middle := two.fight.phase
+	_tick(two, 0.3)
+	var stays := two.fight.phase
+	for _k in 2:
+		two.event._saw("charge")
+	_tick(two, 0.1)
+	_ok(middle == 1 and stays == 1 and two.fight.phase == 2, "LE23 with two pillars down the middle still comes, stays until he has charged twice, and then the last", "%d, %d, %d" % [middle, stays, two.fight.phase])
+	# LE24: while he tears a pillar out he is not cut down to his end
+	var rt := two.boss_rec()
+	var tears := two.event.guard_k()
+	var was_t := two.event._tearing
+	two.event._tearing = {}
+	two.event._back = {}
+	_ok(not was_t.is_empty() and tears < 0.5 and two.event.guard_k() == 1.0 and bool(rt.alive), "LE24 with his arms round the pillar a third of a blow finds him, and all of it after", "%.2f" % tears)
 	LordEvent.planted_cut_short = true
 	# LE19
 	var bl := _mount()
@@ -601,3 +638,32 @@ func _shows_it_twice() -> void:
 	bl.event._throws_stones(bl.boss_rec(), "club", {actor = hero, slot = 0}, bl.best.sim_time)
 	_ok(bl.hazards.size() >= 2 and bl.hazards.all(func(h: Dictionary) -> bool: return float(h.lands) - bl.best.sim_time > 1.0) and known_as == "sweep" and signs.size() == 1 and String(signs[0][0]).contains("pillar") and float(signs[0][1]) > 1.0,
 		"LE20 the pillar comes low and all round, is told as a sign with its time, and throws up stones a second before they fall", "%d stones, %s, %s" % [bl.hazards.size(), known_as, signs])
+
+
+func _comes_again() -> void:
+	# LE25: at the end of the last part, a man on his heels: he goes back and comes again with the pillar, twice; planted: he only goes round
+	LordEvent.planted_cut_short = false
+	var came: Array = []
+	var walked: Array = []
+	for round_he_goes: bool in [false, true]:
+		LordEvent.planted_goes_round = round_he_goes
+		var end := _mount()
+		var m2 := end.best.world_to_cell(end._centre_world())
+		end = _begun(m2, m2 + Vector3(40, 0, 0))
+		var er := end.boss_rec()
+		end.fight.phase = 2
+		end.event._new_part(er)
+		(er.ai as MonsterAI).hp = (er.ai as MonsterAI).max_hp * 0.02
+		var way := [0.0]                                  # for so long he went back before the man
+		_tick(end, 18.0, func() -> bool:
+			var his := end.best.cell_to_world(er.cell as Vector3)
+			var gap := (his - hero.global_position) * Vector3(1, 0, 1)
+			if gap.length() > 2.0:                       # he runs after him, as anybody would
+				hero.global_position += gap.normalized() * minf(4.0 / 30.0, gap.length() - 2.0)
+			if not end.event._back.is_empty():
+				way[0] += 1.0 / 30.0
+			return end.event._shown_own >= 2)
+		came.append(end.event._shown_own)
+		walked.append(snappedf(way[0], 0.1))
+	LordEvent.planted_goes_round = false
+	_ok(came[0] >= 2 and float(walked[1]) > float(walked[0]) * 1.5, "LE25 followed at the end of his last part he comes again with the pillar, twice; planted, he goes round before the man far longer", "shown %s, seconds gone back %s" % [came, walked])

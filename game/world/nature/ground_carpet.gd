@@ -118,6 +118,12 @@ func setup(p_overworld: VoxelOverworld, p_region: RegionPager, p_seed: int, basi
 	for wk: String in _data.get("winter", []):
 		_winter_kinds[wk] = true
 	_kinds = _data.get("kinds", {})
+	wade = _data.get("wade", {})
+	afloat = _data.get("afloat", {})
+	for wk2: String in wade:
+		_wades = maxf(_wades, float((wade[wk2] as Array)[0]))
+	if is_instance_valid(p_overworld.landscape):
+		_flow_home = WaterFlow.belorgard(p_overworld.landscape)
 	var def: Dictionary = _data.get("default", {})
 	var land: RegionDesign = region.design if is_instance_valid(region) else null
 	var table: Dictionary = preload("res://world/region/land_rows.gd").whole(_data, land.biome_ids if is_instance_valid(land) else [], "what grows on its ground").get("biomes", {})
@@ -240,12 +246,17 @@ func _process(dt: float) -> void:
 			_snow_look = of_land
 			if of_land != null:
 				of_land.dress_plants(_mat)
+				var ground: ShaderMaterial = region.get(&"_page_mat") if is_instance_valid(region) else null
+				if ground != null:               # the pools it paints in a fen's hollows end by a way, so the plants must know the ways too
+					for map: StringName in [&"shown_map", &"cover_map", &"shown_rect"]:
+						_mat.set_shader_parameter(map, ground.get_shader_parameter(map))
 	if bloom != null and overworld != null:
 		bloom.tick(dt, [(overworld.call(&"home_ground_material") if overworld.has_method(&"home_ground_material") else overworld.terrain_material()), region.get(&"_page_mat") if is_instance_valid(region) else null])
 	var focus: Array[Vector3] = focus_fn.call() if focus_fn.is_valid() else ([] as Array[Vector3])
 	if focus.is_empty():
 		return
 	_push(focus, dt)
+	_go_round(dt)
 	if weather_fn.is_valid():
 		var wx: Dictionary = weather_fn.call()
 		var want := float(CALM.get(String(wx.get("state", "clear")), 1.0))
@@ -423,6 +434,115 @@ func _without_bare(plants: Dictionary) -> Dictionary:
 	return out
 
 
+# What people set down (benches, tents, a stall, a rampart) comes after the plants, and some of it on another day: the cells near a lens
+# are gone over again and again, one a frame, and what grows inside a body goes.
+
+var _round: Array = []                       # cells still to be gone over: [ring, cell]
+const FEEL_M := 0.12                         # so high over its foot a plant is asked for
+const FEEL_US := 150                         # and so long a frame at the most
+const REST_S := 1.5                          # from one round to the next
+var _rest := 0.0
+
+func _go_round(dt: float) -> void:
+	_rest -= dt
+	if _rest > 0.0 or not is_inside_tree() or get_world_3d() == null:
+		return
+	if _round.is_empty():
+		for ring: String in ["near", "mid"]:
+			for c: Vector2i in _cells.get(ring, {}):
+				_round.append([ring, c])
+	var t0 := Time.get_ticks_usec()
+	while not _round.is_empty() and Time.get_ticks_usec() - t0 < FEEL_US:
+		var e: Array = _round.pop_back()
+		var have: Dictionary = _cells[e[0]]
+		if not have.has(e[1]) or (have[e[1]] as Dictionary).is_empty():
+			continue
+		var less := out_of_bodies(have[e[1]], e[1], get_world_3d().direct_space_state)
+		if not less.is_empty():
+			have[e[1]] = less
+			_dirty = true
+	if _round.is_empty():
+		_rest = REST_S
+
+
+## A cell's plants without those that stand inside something solid; {} when none does. Trees and stones do not count: grass at their feet is right.
+static func out_of_bodies(plants: Dictionary, c: Vector2i, space: PhysicsDirectSpaceState3D) -> Dictionary:
+	var low := INF
+	var high := -INF
+	for kind: String in plants:
+		var b0: PackedFloat32Array = plants[kind]
+		for o in range(0, b0.size(), STRIDE):
+			low = minf(low, b0[o + 7])
+			high = maxf(high, b0[o + 7])
+	if low == INF:
+		return {}
+	var box := BoxShape3D.new()
+	box.size = Vector3(CELL, high - low + 0.5, CELL)
+	var ask := PhysicsShapeQueryParameters3D.new()
+	ask.shape = box
+	ask.collision_mask = 1
+	ask.transform.origin = Vector3((float(c.x) + 0.5) * CELL, (low + high) * 0.5 + FEEL_M, (float(c.y) + 0.5) * CELL)
+	var over: Array[Rect2] = []
+	for hit: Dictionary in space.intersect_shape(ask, 128):
+		var body := hit["collider"] as StaticBody3D
+		if not is_instance_valid(body) or _of_nature(body):
+			continue
+		var owner_id := body.shape_find_owner(int(hit["shape"]))
+		var sh: Shape3D = null
+		for k in body.shape_owner_get_shape_count(owner_id):
+			if body.shape_owner_get_shape_index(owner_id, k) == int(hit["shape"]):
+				sh = body.shape_owner_get_shape(owner_id, k)
+		if sh == null or sh is ConcavePolygonShape3D or sh is HeightMapShape3D:
+			continue                                   # a skin has no inside
+		var xf := body.global_transform * body.shape_owner_get_transform(owner_id)
+		var pts: PackedVector3Array = (sh as ConvexPolygonShape3D).points if sh is ConvexPolygonShape3D else PackedVector3Array()
+		if pts.is_empty():
+			var half := Vector3.ONE * 2.0
+			if sh is BoxShape3D:
+				half = (sh as BoxShape3D).size * 0.5
+			elif sh is CylinderShape3D:
+				half = Vector3((sh as CylinderShape3D).radius, (sh as CylinderShape3D).height * 0.5, (sh as CylinderShape3D).radius)
+			for k in 8:
+				pts.append(Vector3(half.x if k & 1 else -half.x, half.y if k & 2 else -half.y, half.z if k & 4 else -half.z))
+		var r := Rect2(Vector2((xf * pts[0]).x, (xf * pts[0]).z), Vector2.ZERO)
+		for q: Vector3 in pts:
+			var w := xf * q
+			r = r.expand(Vector2(w.x, w.z))
+		over.append(r)
+	if over.is_empty():
+		return {}
+	var out := {}
+	var gone := 0
+	var at := PhysicsPointQueryParameters3D.new()
+	at.collision_mask = 1
+	for kind: String in plants:
+		var buf: PackedFloat32Array = plants[kind]
+		if kind.begins_with("fly_") or kind == SHAFT:
+			out[kind] = buf
+			continue
+		var kept := PackedFloat32Array()
+		for o in range(0, buf.size(), STRIDE):
+			var p := Vector3(buf[o + 3], buf[o + 7] + FEEL_M, buf[o + 11])
+			var inside := false
+			for r: Rect2 in over:
+				if r.has_point(Vector2(p.x, p.z)):
+					at.position = p
+					for hit2: Dictionary in space.intersect_point(at, 8):
+						inside = inside or (hit2["collider"] is StaticBody3D and not _of_nature(hit2["collider"]))
+					break
+			if inside:
+				gone += 1
+			else:
+				kept.append_array(buf.slice(o, o + STRIDE))
+		out[kind] = kept
+	return out if gone > 0 else {}
+
+
+static func _of_nature(body: Node) -> bool:
+	var up := body.get_parent()
+	return is_instance_valid(up) and (up.name == &"FloraCollision" or up.name == &"FloraWood" or String(body.name).begins_with("Flora_") or body.has_meta(SoundFacts.NO_ROOM))
+
+
 ## A buffer of instances (origin at floats 3 and 11) without those over the bare columns.
 static func thin(buf: PackedFloat32Array, stride: int, bare: Dictionary) -> PackedFloat32Array:
 	var out := PackedFloat32Array()
@@ -549,7 +669,13 @@ func _node(kind: String) -> Dictionary:
 		mi.set_instance_shader_parameter(&"style", FLIERS.find(kind))
 		return {"mi": mi, "mm": mms, "cap": [0, 0], "on": 0}
 	mi.set_instance_shader_parameter(&"reach", _reach_of(kind))
+	mi.set_instance_shader_parameter(&"wades", 1.0 if wet_feet(kind) else 0.0)
 	return {"mi": mi, "mm": mms, "cap": [0, 0], "on": 0}
+
+
+## Whether a kind may stand in the pools a wet land's ground paints in its hollows (shaders/include/ground_pool.gdshaderinc).
+func wet_feet(kind: String) -> bool:
+	return wade.has(kind) or afloat.has(kind)
 
 
 func _reach_of(kind: String) -> Vector4:
@@ -629,6 +755,7 @@ func _push(focus: Array[Vector3], dt: float) -> void:
 
 # ------------------------------------------------------------------ a cell's plants (pool threads; pure)
 
+var wade := {}               # kind -> [deepest water it stands in (m), how high the lowest of its leaves or heads reaches at size 1 (none: it lies on the bed)]
 var _grass_to := {}          # as it was when the job went out; ValleySight puts a new one there, it never changes this one
 
 func _cells_job(list: Array, out: Array, k: float) -> void:
@@ -716,7 +843,7 @@ func _air(out: Dictionary, c: Vector2i, fld: F, subs: Array, pieces: Array) -> v
 
 ## Turf, moss and roots over every step the ground makes in earth: the lip of a terrace is grown over, not cut. One hanging at
 ## a lip, turned to the drop and as long as it is high; a fern now and then at its foot.
-func _lips(out: Dictionary, c: Vector2i, fld: F, rects: Array, circles: Array, bare: Array, look: RegionBiomeLook) -> void:
+func _lips(out: Dictionary, c: Vector2i, fld: F, rects: Array, circles: Array, bare: Array, look: RegionBiomeLook, home: bool) -> void:
 	const Q := 0.25
 	var m := int(CELL / Q)
 	var ci0 := int(round((float(c.x) * CELL - fld.x0) * F.INV_CELL))
@@ -748,6 +875,8 @@ func _lips(out: Dictionary, c: Vector2i, fld: F, rects: Array, circles: Array, b
 				if not ok:
 					continue
 				var y := float(h) * Q
+				if not wade.is_empty() and _water_over(fld, home, x, z, y) > WET_M:
+					continue                               # a step of the bed: nothing hangs under water
 				if is_instance_valid(look) and y > look.snow_from and look.snow_at(x, y, z, (mb >> 2) * 4 + 1) > 0.3:
 					continue                               # no green fringe hangs out of the snow
 				var u := NatureDesign.h2(ci + c.x * 32, cj + c.y * 32, seed_val + 9602)
@@ -757,7 +886,9 @@ func _lips(out: Dictionary, c: Vector2i, fld: F, rects: Array, circles: Array, b
 				if drop >= 3 and u < 0.10:
 					var fx := x + float(d.x) * 0.3
 					var fz := z + float(d.y) * 0.3
-					_put(out, "fern", fx, fld.surface_at(fx, fz), fz, u * 60.0, lerpf(0.7, 1.1, u * 10.0), lerpf(0.7, 1.1, u * 10.0), tint, u)
+					var fy := fld.surface_at(fx, fz)
+					if wade.is_empty() or _water_over(fld, home, fx, fz, fy) <= WET_M:
+						_put(out, "fern", fx, fy, fz, u * 60.0, lerpf(0.7, 1.1, u * 10.0), lerpf(0.7, 1.1, u * 10.0), tint, u)
 
 
 ## Per style: least and most height over the ground, how far it strays (m).
@@ -772,6 +903,54 @@ static func _hollow(design: RegionDesign, x: float, z: float) -> float:
 	const R := 16.0
 	var hs := design.design_heights(PackedFloat64Array([x, x + R, x - R, x, x]), PackedFloat64Array([z, z, z, z + R, z - R]))
 	return clampf(((hs[1] + hs[2] + hs[3] + hs[4]) * 0.25 - hs[0]) / 0.5 + 0.25, 0.02, 1.0)
+
+
+const WET_M := 0.05                   # water no deeper than this over a foot is a wet foot
+const SHOW_M := 0.3                   # so much of a plant that stands in water is seen over it, at the least
+const STRETCH := 1.55                 # ... and no plant grows taller than this for it
+
+## Metres of drawn water over the ground at (x, z), `y` high: the rule the water's own mesh is made by (RegionWater).
+func _water_over(fld: F, home: bool, x: float, z: float, y: float) -> float:
+	if fld is RegionPageField:
+		var pf := fld as RegionPageField
+		var w := pf.water_at(x, z)
+		if w < -999.0 or w - y < WET_M or RegionPager.Water.top(pf, floori((x - pf.x0) * 2.0), floori((z - pf.z0) * 2.0)) < -999.0:
+			return 0.0
+		return w - y
+	var top := fld.water_level
+	if home and is_instance_valid(region) and not region.design.bel_reach.is_empty():
+		top = maxf(top, RegionPager.Water.reach_top(region.design, fld, floori((x - fld.x0) * 2.0), floori((z - fld.z0) * 2.0)))
+	return maxf(top - y, 0.0)
+
+
+var afloat := {}              # kind -> [least and most water under it (m), chance inside its patch, how rare patches are 0..1, true: in running water, false: in still]
+var _flow_home: WaterFlow = null
+var _wades := 0.0             # the deepest any of them stands (m)
+const STILL := 0.12                   # water no faster than this (m/s) lets a lily's leaves lie
+const SWIFT := 1.1                    # ... and faster than this it tears out what roots in it
+
+## What floats on the water at (x, z), `deep` over its bed: {kind, yaw}, or {} for open water. Only where the land's shores bear cattails:
+## no lilies on a glacier's melt. In running water a plant trails down the current.
+func _floats(shore: Array, home: bool, x: float, z: float, deep: float, u: float) -> Dictionary:
+	var bears := false
+	for e: Array in shore:
+		var nm: String = e[0]
+		bears = bears or nm == "cattail"
+	if not bears or (home and _winter):
+		return {}
+	var fl: WaterFlow = _flow_home if home else (region.water_flow if is_instance_valid(region) else null)
+	var way := fl.at(x, z) if is_instance_valid(fl) else Vector2.ZERO
+	var fast := way.length()
+	var salt := 0
+	for kind: String in afloat:
+		salt += 17
+		var can: Array = afloat[kind]
+		if deep < float(can[0]) or deep > float(can[1]) or (fast < STILL or fast > SWIFT if bool(can[4]) else fast >= STILL):
+			continue
+		var patch := VLB._vnoise(x * 0.10 + float(salt), z * 0.10 - float(salt), seed_val + 9700 + salt)
+		if u < float(can[2]) * smoothstep(float(can[3]), float(can[3]) + 0.14, patch):
+			return {"kind": kind, "yaw": atan2(way.x, way.y) if bool(can[4]) else u * 700.0}
+	return {}
 
 
 ## The plants of one cell for one ring: {kind: buffer}. `home`: the ground is Belorgard's own.
@@ -862,9 +1041,15 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 		for it: Dictionary in region.places.items_in(rect.grow(9.0)):
 			trodden.append(Vector3((it["pos"] as Vector2).x, (it["pos"] as Vector2).y, float(it["radius"]) + 1.0))
 	if ring == "mid":
-		_lips(out, c, fld, rects, circles, bare, look)
+		_lips(out, c, fld, rects, circles, bare, look, home)
 	var gx0 := c.x * n
 	var gz0 := c.y * n
+	var wet := false
+	for q in 25:
+		var wx := ox + float(q % 5) * 0.25 * CELL
+		var wz := oz + floorf(float(q) / 5.0) * 0.25 * CELL
+		if not wet and _water_over(fld, home, wx, wz, fld.surface_at(wx, wz)) > 0.0:
+			wet = true
 	for j in n:
 		for i in n:
 			var gi := gx0 + i
@@ -874,6 +1059,18 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 			var z := oz + (float(j) + 0.08 + 0.84 * NatureDesign.h2(gi, gj, sal + 1)) * step
 			var mb := fld.cell_m(int(floor((x - fld.x0) * F.INV_CELL)), int(floor((z - fld.z0) * F.INV_CELL)))
 			var mat := mb >> 2
+			# Under deep water nothing of the carpet grows: there leaves lie on it, or nothing.
+			if wet and not wade.is_empty():
+				var under := _water_over(fld, home, x, z, fld.surface_at(x, z))
+				if under > 0.12 and ring == "mid" and not village:
+					var fits := _floats((subs[mini(int((z - oz) * 0.5), 3) * 4 + mini(int((x - ox) * 0.5), 3)][0] as Dictionary)["shore"], home, x, z, under, NatureDesign.h2(gi, gj, sal + 13))
+					if not fits.is_empty():
+						if not circles.any(func(q: Vector3) -> bool: return Vector2(x - q.x, z - q.y).length() < q.z + 0.6) and not rects.any(func(q: Rect2) -> bool: return q.grow(0.6).has_point(Vector2(x, z))):
+							var big := lerpf(0.75, 1.3, NatureDesign.h2(gi, gj, sal + 4))
+							_put(out, fits["kind"], x, fld.surface_at(x, z) + under + 0.038, z, fits["yaw"], big, big, Color.WHITE, NatureDesign.h2(gi, gj, sal + 2))
+						continue
+				if under > _wades:
+					continue
 			var road := fld.road_edge_at(x, z)
 			# (Turf laid over a road's bed, as beside the stone bridge, bears grass like any other.)
 			if road < 0.25 and (mat != F.Mat.VERGE or ring == "mid") and not (road < -0.3 and (mat == F.Mat.LUSH or mat == F.Mat.MEADOW or mat == F.Mat.DRY)):
@@ -1008,6 +1205,18 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 				hr.x = fld.surface_at(x, z)                 # on a terrace's lip it leans out over the edge
 				if ring == "mid" and hr.y - hr.x > 0.2:
 					continue
+			# In water stands only what grows in water, no deeper than its kind wades (data `wade`) and tall enough to be seen over it.
+			var deep := _water_over(fld, home, x, z, hr.x) if not wade.is_empty() else 0.0
+			var wades := false                              # it stands in water and is as tall as that asks
+			if deep > WET_M:
+				var can: Array = wade.get(kind, [])
+				if can.is_empty() or deep > float(can[0]):
+					continue
+				if can.size() > 1:
+					wades = true
+					sy = maxf(sy, (deep + SHOW_M) / float(can[1]))
+					if sy > STRETCH:
+						continue
 			# Where the ground is white only what stands over snow is seen, and here and there a tuft of straw.
 			var straw := false
 			if snowy and hr.x > look.snow_from and look.snow_at(x, hr.x, z, mat * 4 + 1) > lerpf(0.25, 0.5, rnd):
@@ -1037,7 +1246,7 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 			if hab == "forest":                                      # the floor of a shut stand lies in deep shade
 				var dim := lerpf(1.0, 0.62, float(sub[7]))
 				tint = Color(tint.r * dim, tint.g * dim, tint.b * dim)
-			if not bare.is_empty() or not let_near.is_empty():
+			if not wades and (not bare.is_empty() or not let_near.is_empty()):
 				var low := _shorter(bare, let_near, x, z)
 				sy *= low
 				sc *= lerpf(1.0, low, 0.4)
