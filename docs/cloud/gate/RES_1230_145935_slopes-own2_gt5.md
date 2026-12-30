@@ -8,4 +8,4 @@
 Still to come: test_place_bodies, test_own_ground
 
 ## Notes
-- test_place_bodies, test_own_ground: GT6 claimed them first.
+- GT6 claimed both first (14:59:53); the runs here had begun already and stay as a second voice.
