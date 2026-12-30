@@ -328,7 +328,11 @@ func still_wanted(slot: int, quest_id: String) -> String:
 ## errand, whose objective says it). The objective itself is the notice's sentence, too long for the line, and says "here" (S32).
 func line_now(slot: int, errand_id: String) -> String:
 	var r := row(errand_id)
-	if not bool(r.get("town", false)) or planted_notice_line:
+	if r.is_empty() or planted_notice_line:
+		return ""
+	if r.has("giver") and not r.has("ways"):               # done but for telling whoever gave it: the mark is theirs, and so is the line
+		return giver_word("goal_told" if (r["goal"] as Dictionary).has("tell") else "goal_give").format({"name": _name_of(stands_for(String(r["giver"])))}) if goal_met(slot, errand_id) else ""
+	if not bool(r.get("town", false)):
 		return ""
 	var good := String((r["goal"] as Dictionary).get("good", ""))
 	var n := int((r["goal"] as Dictionary).get("count", 0))

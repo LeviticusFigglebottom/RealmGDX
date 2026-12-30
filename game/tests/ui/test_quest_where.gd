@@ -3,7 +3,7 @@ extends SceneTree
 ## one with no place now says why (lead, 23 December). The true places are read off the things themselves: the bodies of the
 ## town's people, the cards' own spots, the granary, the checkpoint.
 ##   QW1  the ten residents' errands: the one to ask on the way, then whoever it can be ended with
-##   QW2  the work one person gives: word to its hearer, goods to a stall, and back to the giver
+##   QW2  the work one person gives: word to its hearer, goods to a stall, and back to the giver, in the mark and on the line
 ##   QW3  every kind of plea, before each goal of its scene: the one named by its words, where that one stands
 ##   QW4  grain: the home town's and, with the roads shut, another town's to the granary
 ##   QW5  the shift promised to the watch: the checkpoint
@@ -128,6 +128,8 @@ func _givers(book: ValleyErrands) -> Array:
 			if not (p == Vector3.INF and Where.why_none(v, 0, _entry(qid)) == "shut") and not stalls.any(func(s: Vector2) -> bool: return s.distance_to(Vector2(p.x, p.z)) < 0.1):
 				wrong.append([id, "stall", p])
 			v.session.surfaces.credit_goods(0, StringName(String(g["good"])), int(g["count"]))
+		if not book.line_now(0, id).contains(book._name_of(String(r["giver"]))):
+			wrong.append([id, "the line does not say back to whom", book.line_now(0, id)])
 		if not _is_one_of(qid, _at(qid), [String(r["giver"])]):
 			wrong.append([id, "back to the giver"])
 		if not g.has("tell"):

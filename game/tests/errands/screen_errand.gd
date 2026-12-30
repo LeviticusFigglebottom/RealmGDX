@@ -389,14 +389,14 @@ func _answer(g: String) -> void:
 					rows_.append([String(c["id"]), String(c.get("text", "")) + " " + String(c.get("hint", "")), null])
 		else:
 			if _d == 0:
-				_say("nothing opened", p.v.hud.get(&"_status_toast_lbl").text if p.v.hud.get(&"_status_toast_lbl") != null else "")
+				_say("nothing opened", (p.v.hud.get(&"_status_toast_lbl").text if p.v.hud.get(&"_status_toast_lbl") != null else "") + " | the talk: %s %s" % [tk.talking_key, str(tk.get(&"last_response")).left(500)])
 			return
 		var about := "%s %s %s %s" % [g, title, _entry().get("objective", ""), told if p.card_open() else ""]
 		var best: Array = []
 		var score := 0
 		for r: Array in rows_:
 			var id := String(r[0])
-			if WAY_OUT.any(func(w: String) -> bool: return id == w or id.begins_with(w + ":") or id.begins_with(w + "_")) or CRIMES.any(func(w: String) -> bool: return id.contains(w)) or id.begins_with("accept:") or id in ["laws", "abroad"]:
+			if WAY_OUT.any(func(w: String) -> bool: return id == w or id.begins_with(w + ":") or id.begins_with(w + "_")) or CRIMES.any(func(w: String) -> bool: return id.contains(w)) or id.begins_with("accept:") or id in ["laws", "abroad"] or id.get_slice(":", 0) in ["act", "tutor", "rumours", "sell"]:
 				continue
 			var n := shared(String(r[1]), about) * 2 - int(pressed.get(g + id, 0)) * 3
 			if best.is_empty() or n > score:

@@ -18,6 +18,8 @@
  "words": {
   "turn_in": "It's done: {title}",
   "days": "{n} days to do it in",
+  "goal_told": "The word is given. Go back and tell {name}.",
+  "goal_give": "You have what {name} asked for. Go and hand it over.",
   "lapsed": "The days ran out.",
   "reminder": "\"And the other thing? {objective}\"",
   "paid": "{pay} copper"
