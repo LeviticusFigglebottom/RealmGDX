@@ -219,7 +219,7 @@
           "id": "watch",
           "text": "Call the watch.",
           "hint": "The flour's safe, and everybody knows now that there is flour.",
-          "result": "They come with lanterns. The girl outside says, \"He works here,\" to each of them, one after another.",
+          "result": "They come with lanterns. The girl outside says, \"We work here,\" to each of them, one after another.",
           "next": "end:barred",
           "effects": [
             {
