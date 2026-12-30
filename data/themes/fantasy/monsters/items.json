@@ -929,7 +929,19 @@
   "spare_button": {"name": "Button like all your others", "desc": "One less to lose. The hill counted it out to you."},
   "gnawed_buckle": {"name": "Buckle, much gnawed", "desc": "It belongs to a strap, and that belongs to a leg, and that is a long story."},
   "hounds_burr": {"name": "Burr out of an old hound's coat", "desc": "She held still for it. That does not happen to everybody."},
-  "saints_candle": {"name": "Candle end from Saint Alduin's", "desc": "It smells of wax and, when it is warm, ever so little of dog."}
+  "saints_candle": {"name": "Candle end from Saint Alduin's", "desc": "It smells of wax and, when it is warm, ever so little of dog."},
+  "cliff_honey_cake": {"name": "Honey cake in a leaf", "desc": "It does not go stale. On the underside is the print of a thumb, and of a short little finger."},
+  "drawn_bolt": {"name": "Bolt from a ship's door", "desc": "Rusted through these sixty years, and on one side quite freshly scraped. There is some skin on it. It is yours."},
+  "fifteenth_bowl": {"name": "Ship's bowl, washed", "desc": "Wood, with a 15 scratched into the bottom, by somebody who did not want to be any trouble."},
+  "grey_shell_shard": {"name": "Shard of grey shell", "desc": "As thick as a plate, and broken from the inside. Whoever it was did not look back."},
+  "grey_stocking": {"name": "One grey stocking", "desc": "She says that you are to put it on. She says that she can wait."},
+  "husk_broom": {"name": "Small broom of husks", "desc": "It is meant for the corners. She will ask."},
+  "nine_hundred_crust": {"name": "Crust nine hundred years old", "desc": "From the first two evenings. They had shared it fairly: the marks of the one are the size of a thumb, and those of the other are the size of a door."},
+  "prison_spoon": {"name": "Spoon, worn down on one side", "desc": "It will open a good many things if one has from Sunday until Tuesday."},
+  "red_paint_pot": {"name": "Little pot with red in it", "desc": "Enough for one hand. One is not to tell anybody."},
+  "soot_kings_head": {"name": "Piece of soot with a king's head in it", "desc": "The wrong way round, and very sharp. It is what gold leaves behind if one lies on it for long enough."},
+  "thin_grey_scale": {"name": "Grey scale, worn thin", "desc": "As big as a hand. One side is worn quite smooth, from lying round something for a very long time."},
+  "worn_rung": {"name": "Rung, worn thin", "desc": "It is worn in two places, by feet. On the one side it is worn in a third, by a hand that held it from below."}
  },
  "instance_grammar": {
   "victim_belongings": [

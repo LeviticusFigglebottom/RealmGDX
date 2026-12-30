@@ -756,7 +756,19 @@
   "spare_button": "a button like all your others",
   "gnawed_buckle": "a buckle, much gnawed",
   "hounds_burr": "a burr out of an old hound's coat",
-  "saints_candle": "a candle end from Saint Alduin's"
+  "saints_candle": "a candle end from Saint Alduin's",
+  "cliff_honey_cake": "a honey cake in a leaf",
+  "drawn_bolt": "a bolt from a ship's door",
+  "fifteenth_bowl": "a ship's bowl, washed",
+  "grey_shell_shard": "a shard of grey shell",
+  "grey_stocking": "one grey stocking",
+  "husk_broom": "a small broom of husks",
+  "nine_hundred_crust": "a crust nine hundred years old",
+  "prison_spoon": "a spoon, worn down on one side",
+  "red_paint_pot": "a little pot with red in it",
+  "soot_kings_head": "a piece of soot with a king's head in it",
+  "thin_grey_scale": "a grey scale, worn thin",
+  "worn_rung": "a rung, worn thin"
  },
  "templates": {
   "shrine": {

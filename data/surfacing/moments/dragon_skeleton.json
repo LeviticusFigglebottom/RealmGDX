@@ -1,0 +1,76 @@
+{
+ "doc": "The dragon's bones by night: within hours he lies down in the hollow, and is held. The heart beats every period_s (asleep, stirred, nearly awake); for beat_s it covers his steps, grace_s more he may use to stop; then heard_m of going is heard, and so is a run (over runs_mps) at any time. After calm_beats without a step it is calmer by one. Heard for the third time he is put back, and back_min minutes are gone. Past mouth_z (metres before the body's middle) he is out. Two ends: stay (the inner ribs close round what he leaves in his place, and it goes on beating), open (they stand open for good, open_rad outwards).",
+ "hours": [20.0, 5.0], "period_s": [4.6, 3.7, 2.9], "beat_s": 0.9, "grace_s": 0.4, "heard_m": 0.3, "runs_mps": 4.3, "calm_beats": 3, "back_min": 20, "rise_s": 2.2, "mouth_z": 12.5, "open_rad": 0.85,
+ "cues": {"heart": "drum_below", "closes": "pl_bone_fall_1", "opens": "pl_bone_fall_2", "stirs": "bone_rattle", "lifts": "pl_breath_near_1"},
+ "said": "People say that the soot in there has never gone cold. They say that whoever has slept there had it warmer than at home.",
+ "words": {
+  "lie": "Lie down in the warm soot", "look": "Turn round once more",
+  "by_day": "It is warm here, like a bed that somebody has only just got out of. You put your ear to the ground. Nothing. Then, when you have given up, one single thud, and after it nothing for as long as it takes to count to twenty. By night it would be quieter.",
+  "begins": "The soot is as warm as a stable. Then something beats under you, once, slowly, and very large; and out of the grass between the ribs come other ribs, and close over you like a hand. It is not rough. In the pause one could hear a mouse breathe. Under the beat nobody would hear a man get up and go.",
+  "begins_again": "You lie down. It beats, and the hand closes, as if it had only been waiting to see whether you had forgotten something. Go when it beats. Stand when it does not.",
+  "slip1": "That was your boot, in the middle of the quiet. The bones creak, and come a little nearer. It beats sooner now.",
+  "slip2": "Again. It goes as a heart does when somebody is all but awake. Stand still, and let it think that it was the wind.",
+  "calmer": "It goes more slowly. All round you the bones let go, by a finger's breadth.",
+  "back": "Something takes you by the collar, quite gently, and puts you back where you lay. Your collar is wet. The heart goes slowly again, and it sounds contented.",
+  "out": "Grass, and stars, and your own heart, which is quite quick enough. Behind you the bones have gone back into the ground. It beats on in there, round a warm place with nobody in it.",
+  "look_title": "The fifth",
+  "look_text": "From out here one sees what you lay in. It is a hollow, worn round and smooth, and it was not made for you, though you fitted. Beside it are four more, and in each lies grey shell as thick as a plate, broken from the inside. Yours is the fifth. There is no shell in it. She has kept it warm all the same, dead or not, for nine hundred years. She thinks that it is only a little late.",
+  "stay": "Warm a round stone, and lay it in your place", "open": "\"It hatched. It was I. I have grown.\""
+ },
+ "ends": [
+  {"id": "stay", "title": "The fifth",
+   "text": "You choose it with care, as one does for somebody else: round, heavy, as big as a head. You let it lie in the soot until it is as warm as you were. Then you go, under the beat, and the ribs come up and close round it, one after another, as fingers do round a thing that had been lost. The heart goes quickly for three beats. Then it slows down, and stays like that. You have never been replaced so completely by a stone, and you find that you do not mind.",
+   "win": {"item": "grey_shell_shard", "count": 1, "boon": "warm_bones", "boon_days": 9},
+   "after": "In the dragon's ribs other ribs have closed round a stone. It is always warm, and by night, if one stands quite still, one hears that nobody in there has given it up.",
+   "heard": "My hens have stopped laying, all but the grey one. And where does the grey one sit? Up there, in the *dragon!* On a stone! I've fetched her down twice. She looks at me as if I had called her out of church."},
+  {"id": "open", "title": "Grown",
+   "text": "It is quiet for a whole pause, and for another. You turn round once, slowly, so that you can be seen from all sides. You say what you live on, and that it is enough; that you have good boots, and a cloak, and that you do not always put it on. You had not meant to say that. Then something very large breathes out that has held its breath for nine hundred years, and the ribs come up and open, all of them, outwards, like a hand that lets something fly. It beats once more. You wait until morning for the next. You have put on the cloak.",
+   "win": {"item": "thin_grey_scale", "count": 1, "boon": "dragon_awe", "boon_days": 9},
+   "after": "The inner ribs stand open like a hand. For the first time the soot there is cold, and larks nest in it. In four of the hollows lies shell, and in the fifth is the print of a boot.",
+   "heard": "I was up there after a ewe of mine, and it isn't warm any longer. So I went home and had a letter written to my son. He's thirty-four, and has a mill. I only wanted to know whether he wears something on his head."}
+ ],
+ "tales": [
+  {},
+  {"said": "People say that there was gold under her, enough to pave the road with. They say that the town did a good deal better than that.",
+   "words": {
+    "begins": "The soot is as warm as a stable. Then something beats under you, once, slowly, and very large; and out of the grass between the ribs come other ribs, and close over you like a hand over a coin. In the pause one could hear a mouse breathe. Under the beat nobody would hear a man get up and go.",
+    "back": "Something takes you by the collar, holds you up against the moon, turns you over, and puts you back exactly where you lay. You have the feeling that you have been counted.",
+    "look_title": "One",
+    "look_text": "From out here one sees what you lay on. The soot has been pressed as hard as glass, and it is full of prints, edge to edge, some thousands, each with a small king's head in it the wrong way round. There is not one coin. They came for it with carts when she was hardly cold. She has counted what is left every night for nine hundred years, and always come to none. And then you lay down. \"One,\" went the heart. You had thought that it was only beating.",
+    "stay": "Lay a copper in your place", "open": "Tell her what it was all spent on"},
+   "ends": {
+    "stay": {"title": "One",
+     "text": "It is a thin copper with a hole in it, and you would not have got a bun for it. You lay it in the middle of all that soot, and go. The bones come up round it so slowly that you have time to be ashamed, and to wish that you had taken a better one. Then it starts again, down there, very evenly, and now that you know you hear it quite plainly. \"One,\" it goes. \"One. One.\" You have met rich people who did not sound like that.",
+     "win": {"item": "soot_kings_head", "count": 1, "cost_cp": 1, "boon": "small_wish", "boon_days": 9},
+     "after": "In the dragon's ribs other ribs have closed round a copper with a hole in it. One could get at it. One puts one's arm in as far as the elbow, and hears how it is being counted, and takes the arm out again.",
+     "heard": "My brother-in-law went up there after that copper. That's a man who would take the pennies from a dead aunt's eyes! And he comes home, and he's put one *down*. He won't speak of it. He says only that two sounds better."},
+    "open": {"title": "What it was spent on",
+     "text": "You tell her what you have seen on the way, and it is not little. That the bridge is of it, the one with the three arches. The bell. The long roof under which the old people live who have nobody. That a good deal was drunk as well. That over the school door there is a picture of her, rather small, with a friendly face. As long as you talk it beats, as if somebody were making strokes on a slate. \"All of it?\" says the pause. All of it, you say. Nobody has any left. Then the ribs open like a hand that is shown to be empty, and it is quite calm about it.",
+     "win": {"item": "thin_grey_scale", "count": 1, "boon": "guest_right", "boon_days": 9},
+     "after": "The inner ribs stand open like an empty hand. On the first of every month the schoolchildren come up, stand in a row, and tell her what the money is being spent on now.",
+     "heard": "I always thought that it was the old count who gave the bell. And now they say that it was her, up there, and that nobody had *asked* her! We rang it for her on Sunday. The priest did it himself. He looked at the ceiling all the while."}}},
+  {"said": "People say that a knight fought with her up there for three days, and was called away. They say that he meant to be back directly.",
+   "words": {
+    "back": "Something takes you by the collar, smells at your face for a long time, and puts you back. It had not been sure. The heart goes slowly again, but not as slowly as before.",
+    "look_title": "Three words",
+    "look_text": "From out here one sees that there are two hollows. One goes from the shoulder all the way to the tail. The other lies in the crook of it and is as long as a man, with a place for the shoulders, and that is where you lay. On the rib above it somebody has scratched strokes: one, two, three, for the days. They fought from early until it was too dark to see, and the nights are cold up here. Under the third stroke stand three words. \"Gone for bread.\"",
+    "stay": "Lay your bread where you lay. \"It took longer.\"", "open": "\"He is dead. He would have come.\""},
+   "ends": {
+    "stay": {"title": "It took longer",
+     "text": "You have half a loaf, and you lay it in the smaller hollow, and say that there were a great many people at the baker's. It is the first thing that comes into your head. The ribs come up and close round it. Something breathes in over the bread, and in, and in. Then there is a sound under the grass like a gate that has not been used since the old king, and it takes you a while to be sure, for you have never heard one laugh. In the morning there is a fourth stroke on the rib.",
+     "win": {"item": "nine_hundred_crust", "count": 1, "boon": "warm_bones", "boon_days": 9},
+     "after": "In the dragon's ribs other ribs have closed round half a loaf. It is fresh every morning, and nobody admits to it. On the rib are strokes for the days, and each day there is one more.",
+     "heard": "There were eleven of us at home, and when one of us went out my mother called after him, gone for bread? And nobody knew where that came from. It was from her own people. There'd been a knight. He got *married* on the way to the baker's."},
+    "open": {"title": "He would have come",
+     "text": "You say it as one says it at doors, with your hat in your hand. That he is dead, and has been for a long time; in a bed, you suppose. That he would have come. You do not know that. But whoever writes down where he is going means to be back. It beats, once, no quicker than before. So does somebody nod who has known it since about the second winter, and wanted to hear it from a person. The ribs come up and open. And high up in the dark, where the head would be, something is laid down that had been held up all this time, to see along the road.",
+     "win": {"item": "thin_grey_scale", "count": 1, "boon": "quiet_dead", "boon_days": 9},
+     "after": "The inner ribs stand open like a hand that has let go. In the smaller of the two hollows lies a rusty spur, and people leave bread beside it. The ravens see to it that it does not go stale.",
+     "heard": "We've a knight in our chapel, on his stone, and where the others have a dog under their feet he has a little dragon. Asleep! We always laughed about that. My wife went in yesterday with a duster. She did the dragon *first.*"}}}
+ ],
+ "items": {
+  "grey_shell_shard": {"name": "a shard of grey shell", "desc": "As thick as a plate, and broken from the inside. Whoever it was did not look back.", "value": 14},
+  "thin_grey_scale": {"name": "a grey scale, worn thin", "desc": "As big as a hand. One side is worn quite smooth, from lying round something for a very long time.", "value": 16},
+  "soot_kings_head": {"name": "a piece of soot with a king's head in it", "desc": "The wrong way round, and very sharp. It is what gold leaves behind if one lies on it for long enough.", "value": 12},
+  "nine_hundred_crust": {"name": "a crust nine hundred years old", "desc": "From the first two evenings. They had shared it fairly: the marks of the one are the size of a thumb, and those of the other are the size of a door.", "value": 11}
+ }
+}
