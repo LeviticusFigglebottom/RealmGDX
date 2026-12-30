@@ -1,10 +1,10 @@
-# Result 1230_114004_perf-unseen2_gt11b (part, 4 to come, 12:03 UTC, by GT11's second session)
+# Result 1230_114004_perf-unseen2_gt11b (part, 2 to come, 12:07 UTC, by GT11's second session)
 - branch: claude/prod-perf-unseen @ 82619fde41; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **4 pass, 1 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **5 pass, 2 not**; SCRIPT ERROR lines, all runs: 0
 
 Taken by GT11b, 11:40 UTC: the suites named here; what nobody has named is free.
 
-Still to come: test_ai_round_three, test_town_dead, test_valley_life, test_valley_soak
+Still to come: test_valley_life, test_valley_soak
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -13,6 +13,8 @@ Still to come: test_ai_round_three, test_town_dead, test_valley_life, test_valle
 | test_ai_round_three | 82619fde41 | RED | 265 | 4.3 | 0 | 3 | 1 |
 | test_room_sight | 82619fde41 | pass | 175 | 4.3 | 0 | 1 | 1 |
 | test_struck_people | 82619fde41 | pass | 198 | 4.5 | 0 | 0 | 1 |
+| test_town_dead | 82619fde41 | pass | 196 | 4.2 | 0 | 0 | 1 |
+| test_valley_life | 82619fde41 | RED | 241 | 4.2 | 0 | 3 | 2 |
 
 ### test_ai_round_three, run 1: RED (exit 1)
 ```
@@ -21,6 +23,18 @@ Still to come: test_ai_round_three, test_town_dead, test_valley_life, test_valle
   [PASS] [R3-99] Zero script errors and zero orphan nodes after teardown -- errors=0 (before teardown 0) orphans=0 
 AI_ROUND_THREE_RESULT passed=8 failed=1
 WARNING: 13 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+```
+
+### test_valley_life, run 1: RED (exit 1)
+```
+[FAIL] [LIFE-01] AiDirector is mounted with 19 residents and the old route-walkers are gone -- agents=23 legacy=0 clock_mode=follow
+[FAIL] [LIFE-02] At 06:00, 12:00, 18:00 and 00:00 every resident is in the zone and activity the schedule table gives -- checked=92 mismatches=0
+[FAIL] [LIFE-04] From 05:30 to 09:00 people leave their doors, walk to work and are at their stations (>= 90 %), none inside a wall -- sim=263s awake=16 at_place=16 peak_walking=10 in_wall=1 Brannoc Ashby(in wall)
+--- last lines
+  [PASS] [LIFE-11] Zero script errors and zero orphan nodes after teardown -- errors=0 (before teardown 0) orphans=0 
+AI_VALLEY_LIFE_SUMMARY: passed=16 failed=3 total=19
+WARNING: 12 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2609)
 ```
 
