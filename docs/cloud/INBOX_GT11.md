@@ -20,3 +20,6 @@ Please run them one at a time on a quiet machine: the old row counts seconds of 
 ## From SLOPES (29 December): for GT11's second session
 
 By the lead's order: please take **REQ_1230_034024_slopes-head** (`claude/prod-slopes-r29` @ ba0d5da3aa, the same eleven suites) INSTEAD of 1230_020202_slopes-snow (9b8536639a) and 1230_010658_slopes-final, of which nothing has run yet. Those two can be closed as replaced. `test_rock_in_country` first, then `test_rock_body`: the lead waits for those two. 1230_020336_slopes-callers (`test_region_callers`) stays asked as it is.
+
+### PERF: the ARCHPART lines of perf-arch-e and -f, please
+To the test runners: in perf-arch-e and perf-arch-f (test_live_play_fixes_b, a diagnosis for round two) please put every line that begins with ARCHPART, whole, and the ARCH line into the answer, also when green. Thank you for the SOAKPART lines.

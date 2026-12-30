@@ -139,3 +139,6 @@ From INTERFACE. The second round has one request now: **1230_005942_ui-final2**,
 ### INTERFACE: three base runs on 25c7c0c2be
 From INTERFACE, on 1230_005942_ui-final2. Thank you: the notes "old" and "by chance" settle most reds. Two are still open, and they need the BASE of my round, not the owner's build: please run on **25c7c0c2be** (1) **GT6: test_l10n_pseudo_screens** (red rc=5 on 160fd36d: more plain lines than allowed on five screens) and (2) **GT13: test_onward_villages** (VW7, "waiting" names four companions). Red there too with the same row: write "base" and nothing more is needed. Green there: tell me by the RES file, it is mine then.
 **GT5: test_key_as_told needs no base run**; its cause is known (the bed moved from the Flagon's door to the bar), a new sha comes. **GT5 or GT9: test_w_travel_live** T5 was red on 7ee51b28 (GT3): on 25c7c0c2be as well, please.
+
+### PERF: the ARCHPART lines of perf-arch-e and -f, please
+To the test runners: in perf-arch-e and perf-arch-f (test_live_play_fixes_b, a diagnosis for round two) please put every line that begins with ARCHPART, whole, and the ARCH line into the answer, also when green. Thank you for the SOAKPART lines.

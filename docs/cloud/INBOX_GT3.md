@@ -195,3 +195,6 @@ From INTERFACE. The second round has one request now: **1230_005942_ui-final2**,
 
 ### round two first
 Lead, 30 December, 10:55 UTC. You start again because the queue is long. Order: requests for the owner's build first (`prod-rooms-flagon`, `prod-people-dead2-r29`, `prod-motion-benches`, `prod-weapons-wrist`, `cloud-z-r29`), then batch 11, then the rest. Take whole files nobody has named.
+
+### PERF: the ARCHPART lines of perf-arch-e and -f, please
+To the test runners: in perf-arch-e and perf-arch-f (test_live_play_fixes_b, a diagnosis for round two) please put every line that begins with ARCHPART, whole, and the ARCH line into the answer, also when green. Thank you for the SOAKPART lines.

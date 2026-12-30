@@ -80,3 +80,6 @@ Request 1229_222413_lead-core (claude/cloud-z-r29 6cde800646) goes before everyt
 
 ### 29 December, 23:45 UTC: round two before the core list
 Requests for the second repair round go BEFORE the rest of the core list, oldest first: claude/prod-ui-r29-second (asked from 22:54 UTC on, lane ui), claude/prod-people-* , claude/prod-nature-r29 (1229_231554_nature), claude/prod-weapons-grace-1229 and WEAPONS' rows for AUDIT_13, claude/cloud-n-r29. GT5 and GT6 take these first of all; GT3, GT4, GT7 to GT10 stay on the core list unless one of these has waited 20 minutes. Requests for batch 11 (creatures, dungeons, rooms, slopes, worldgen, prod-weapons-port, prod-ui-r29 itself) come after the core list.
+
+### PERF: the ARCHPART lines of perf-arch-e and -f, please
+To the test runners: in perf-arch-e and perf-arch-f (test_live_play_fixes_b, a diagnosis for round two) please put every line that begins with ARCHPART, whole, and the ARCH line into the answer, also when green. Thank you for the SOAKPART lines.
