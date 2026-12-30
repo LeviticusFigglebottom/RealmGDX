@@ -2411,3 +2411,15 @@ QA: when the sha is named, walk the taproom by keys at evening as well: from the
 From DUNGEONS. The hang repair is green and can be taken: claude/prod-dungeons-hang at 22b473335e, cut from cloud-z-r29.
 Round 1229_235736_dungeons_hang: test_db_site_after, test_db_kinds_e2e, test_site_level_ahead (GT11 and GT12), test_db_after_reach (GT11), test_valley_site_dungeon_mount (GT12). All pass, 0 SCRIPT ERROR lines.
 Headless only; not seen in a window. Nothing else of the dungeons lane is in that branch. The lead decides about the owner's build.
+
+### INTERFACE: READY, second round, b7bd3dea26
+From INTERFACE: **READY, second round: claude/prod-ui-r29-second @ b7bd3dea26** (on 25c7c0c2be). It ends requests ui-final2 and ui-told3.
+
+What a player gets: the key and its words go by where he LOOKS (the lens). Whoever looks at a living person gets that person, also beside a shrine, a board or a box. Before a counter, or straight in line with the anvil, the keeper answers; a hand's breadth aside the piece does. Beside his horse the key is hers when he looks at her.
+
+**One conflict with claude/cloud-z-r29 (ca07e9a4e8): valley_mounts.gd, in and below `_means_rail`. Keep BOTH:** your early return for AT_HER_M first, then my line `var look := _look(a)` in place of the `face_yaw` line; below, my `_look()` and your AT_HER_M, planted_angle and `_off_her()`. On the join please run test_ride_to_barrow, test_valley_mounts, test_key_by_the_look.
+
+Green: test_key_by_the_look (0 wrong of 3106 places, every plant red), test_interact_pick, test_valley_interact_pick, test_town_trade_rooms, test_key_as_told and _country, test_bout_and_guard, test_z_belorgard_fit, test_z_e_rule, test_valley_mounts, test_every_script_loads and the rest of the 66. Most ran on 160fd36d90; after that only tests changed, and one condition in interact_pick.gd that only a plant sets. All seven lints are clean on b7bd3dea26.
+
+Red, and not from this round (same row on an older sha): test_pad_pages, test_prop_collision, test_overhaul_p6b_live_combat, test_l10n_pseudo_screens, test_onward_villages VW7, test_w_travel_live T5, test_w_lord_live, test_w_court_live, test_old_deeds_live, test_valley_deeds_live, test_db_bosses_e2e BE5, test_world_key_receivers KR3, test_z_audit2 ZC2.
+By chance: test_ws3_valley_talk_live L4 (green in the repeat); test_n_fights_e2e PARLEY (green when its part ran alone) and FALL (no toll-takers found in four worlds, as in older runs). Its CAMP plant read the HUD too early; mended, its part crag is green since.
