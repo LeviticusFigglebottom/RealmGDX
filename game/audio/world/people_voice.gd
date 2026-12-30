@@ -1145,6 +1145,9 @@ func hear(what: String, pos: Vector3) -> void:
 		if what == "door:locked":
 			caption("locked", pos)
 		return
+	if what.begins_with("work:"):                       # the hero's own work, by a row of `shifts`
+		own_hands(StringName(what.substr(5)), pos, facts.slot)
+		return
 	if what == "cheer":
 		play(&"cheer", "pe_cheer", pos)
 		return

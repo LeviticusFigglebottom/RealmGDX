@@ -25,5 +25,5 @@
   "lord.wings_last": ["queen_wings_last", 0.0, 34.0],
   "site.opens": ["hand_solved", 0.0, 34.0], "site.locked": ["hand_no", 0.0, 18.0], "site.key": ["hand_key", 0.0, 16.0], "site.disarms": ["hand_metal", 0.0, 20.0], "trap.bell": ["hand_bell", 0.0, 60.0],
   "hand.takes": ["hand_lift", 0.0, 12.0], "hand.sets": ["hand_lift", -3.0, 12.0], "hand.binds": ["thud_cloth", -10.0, 10.0], "hand.drinks": ["sip", 0.0, 10.0], "hand.mug": ["mug_set", 0.0, 12.0], "hand.scoops": ["splash", -8.0, 14.0],
-  "body.kneels": ["thud_cloth", -4.0, 20.0]
+  "floor.burns": ["matter_ignite", -8.0, 12.0], "post.looses": ["wpn_ranged_release", 0.0, 40.0], "body.kneels": ["thud_cloth", -4.0, 20.0]
 }

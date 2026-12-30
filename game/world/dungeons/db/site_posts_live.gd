@@ -1011,6 +1011,9 @@ func _draw(id: String) -> void:
 func _loose(from: Vector3, to: Vector3) -> void:
 	if not best.visuals_built or not is_inside_tree():
 		return
+	var lv := _valley()
+	if lv != null:
+		WorldAudioBridge.told(lv, "post.looses", from)
 	if _arrow == null:
 		_arrow = MeshInstance3D.new()
 		var m := BoxMesh.new()

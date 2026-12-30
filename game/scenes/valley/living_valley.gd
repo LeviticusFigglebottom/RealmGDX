@@ -3129,6 +3129,7 @@ func _site_burn_tick(slot: int) -> void:
 		return
 	_site_burn_t = 0.5
 	player_actor.vitals.hp = maxf(1.0, player_actor.vitals.hp - 7.0)
+	WorldAudioBridge.told(self, "floor.burns", player_actor.global_position)
 	spell_form_vfx().play("heat", "touch", player_actor.global_position + Vector3(0.0, 0.6, 0.0), player_actor.global_position, {scale = 1.2})
 	_hud_last_sig = ""
 
