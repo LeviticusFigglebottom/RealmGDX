@@ -27,7 +27,7 @@ static func mark(surfs: Array, vol: VoxelVolume, offset: Vector3) -> void:
 		var v: PackedVector3Array = sf[0][Mesh.ARRAY_VERTEX]
 		var nn: PackedVector3Array = sf[0][Mesh.ARRAY_NORMAL]
 		var asked := {}                       # a hand's breadth of glass and its way -> -1 street, 1 room
-		var votes := {}                       # a window or so of one wall -> [the sum of them, how many, where one of them is]
+		var votes := {}                       # a strip of one wall -> {height, by hands: [the sum of them, how many, where one of them is]}
 		var keys: Array = []
 		keys.resize(v.size())
 		for i in v.size():
@@ -46,42 +46,60 @@ static func mark(surfs: Array, vol: VoxelVolume, offset: Vector3) -> void:
 			if asked.has(k):
 				continue
 			asked[k] = _side(data, vol.get_size(), c, n, tops)
-			var had: Array = votes.get(wall, [0.0, 0.0, c])
-			votes[wall] = [float(had[0]) + float(asked[k]), float(had[1]) + 1.0, had[2]]
+			if not votes.has(wall):
+				votes[wall] = {}
+			var had: Array = votes[wall].get(spot.y, [0.0, 0.0, c])
+			votes[wall][spot.y] = [float(had[0]) + float(asked[k]), float(had[1]) + 1.0, had[2]]
 		if votes.is_empty():
 			continue
+		var windows := {}                     # the strip -> its windows one over the other: [lowest, highest, sum, how many, where]
+		for w: Array in votes:
+			windows[w] = _windows(votes[w])
 		var rooms := {}
 		for w: Array in votes:
-			rooms[w] = _room(w, votes, data, vol.get_size(), tops)
+			for one: Array in windows[w]:
+				var is_room := _room(w, one, windows, data, vol.get_size(), tops)
+				for y in range(int(one[0]), int(one[1]) + 1):
+					rooms[[w, y]] = is_room
 		for i in v.size():
 			if typeof(keys[i]) == TYPE_ARRAY:
-				uv[i].y = TO_ROOM if bool(rooms[keys[i]]) else TO_STREET
+				uv[i].y = TO_ROOM if bool(rooms[[keys[i], floori((v[i].y / S - offset.y + nn[i].y * 0.5)) >> 2]]) else TO_STREET
 		sf[0][Mesh.ARRAY_TEX_UV] = uv
 	took_us = Time.get_ticks_usec() - t0
 
 
+## A strip of wall by its windows: glass that goes on within half a metre upward is one.
+static func _windows(by_y: Dictionary) -> Array:
+	var ys: Array = by_y.keys()
+	ys.sort()
+	var out: Array = []
+	for y: int in ys:
+		var q: Array = by_y[y]
+		if out.is_empty() or y - int(out[-1][1]) > 2:
+			out.append([y, y, 0.0, 0.0, q[2]])
+		out[-1][1] = y
+		out[-1][2] = float(out[-1][2]) + float(q[0])
+		out[-1][3] = float(out[-1][3]) + float(q[1])
+	return out
+
+
 ## The two faces of a window are asked together: what one leaves open the other settles.
-static func _room(k: Array, votes: Dictionary, data: PackedByteArray, sz: Vector3i, tops: Dictionary) -> bool:
-	var own := _mean(votes[k])
+static func _room(k: Array, one: Array, windows: Dictionary, data: PackedByteArray, sz: Vector3i, tops: Dictionary) -> bool:
+	var own := float(one[2]) / float(one[3])
 	var n: Vector3i = k[0]
 	var other := NAN
 	for t in range(1, 6):                     # the face behind it, up to five voxels of glass and frame off
-		var k2 := [-n, int(k[1]) - t * (n.x + n.z), k[2]]
-		if votes.has(k2):
-			other = _mean(votes[k2])
-			break
+		for back: Array in windows.get([-n, int(k[1]) - t * (n.x + n.z), k[2]], []):
+			if is_nan(other) and int(back[0]) <= int(one[1]) and int(back[1]) >= int(one[0]):
+				other = float(back[2]) / float(back[3])
 	if own > 0.1 and other > 0.1:             # a roof on both sides: two rooms, or a window under a gate's arch, in an open hall
-		return _open_ways(data, sz, (votes[k] as Array)[2], n, tops) < 3
+		return _open_ways(data, sz, one[4], n, tops) < 2
 	if is_nan(other) or own > 0.1 or own < -0.5:      # it knows by itself
 		return own > 0.0
 	return own > other
 
 
-static func _mean(v: Array) -> float:
-	return float(v[0]) / float(v[1])
-
-
-## Of eight ways from before the pane, how many lead out under the sky: under a gate's arch three and more, as for an eye (VoxelOverworld.room_of).
+## Of eight ways from before the pane, how many lead out under the sky: out of a room one at the most, its door; under a gate's arch two and more.
 static func _open_ways(data: PackedByteArray, sz: Vector3i, c: Vector3i, n: Vector3i, tops: Dictionary) -> int:
 	var layer := sz.x * sz.z
 	var out := 0

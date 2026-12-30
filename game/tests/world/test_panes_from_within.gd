@@ -20,7 +20,6 @@ const KINDS: Array[String] = ["tavern_hall", "tavern", "inn", "wayside_inn", "gu
 const STAIR := Vector3(-5.3, 2.45, 0.3)      # over the lower steps of the Flagon's stair
 
 var bad := 0
-var through := 0                             # panes of a room seen from the street
 var told := {}
 var us := 0
 var most := 0
@@ -78,8 +77,11 @@ func _wrong(at: Vector3, panes: Array, from_room: bool, bare := false) -> Vector
 		out.x += 1
 		# from the street one sees through an open door too: then it is the room's side
 		var room := from_room or _by_door(at, p[0])
-		if not room and _ow.room_of((p[0] as Vector3) + (p[1] as Vector3) * 0.8) > 0.0:
-			arch += 1                        # a window under a gate's arch or in an open hall: a room by the same measure as for an eye, or it is the street
+		var before := (p[0] as Vector3) + (p[1] as Vector3) * 0.8
+		if not room and not _in_stone(before) and _ow.room_of(before) > 0.0 and _ow.room_of(before + (p[1] as Vector3)) > 0.0:      # (not under the gallery of a yard)
+			arch += 1
+			if _walls(before).contains("-"):
+				continue                     # a niche of the front, open on one or two ways of eight: either will do
 			room = true
 		var good := b.x < 0.06 and b.y > 0.28 if room else b.x > 0.4 and b.y < 0.08
 		out.y += 0 if good else 1
@@ -96,25 +98,28 @@ func _arches() -> void:
 	var pal := from.get_data()
 	var sf: Array = from.call(&"mesh_surfaces", Vector2i.ZERO, Vector2i(from.get_size().x, from.get_size().z), S, Vector3.ZERO, true)
 	var glass := 0
+	var tally := {}
 	for a: Array in sf:                      # the inn's own glass and one of its stones
 		if bool(a[1]):
 			for i in (a[0][Mesh.ARRAY_VERTEX] as PackedVector3Array).size():
 				if absf((a[0][Mesh.ARRAY_TEX_UV] as PackedVector2Array)[i].y - PANE) < 0.5:
 					var q := (((a[0][Mesh.ARRAY_VERTEX] as PackedVector3Array)[i] / S) - (a[0][Mesh.ARRAY_NORMAL] as PackedVector3Array)[i] * 0.5).floor()
-					glass = maxi(glass, pal[int(q.x) + from.get_size().x * (int(q.z) + from.get_size().z * int(q.y))])
+					var id := pal[int(q.x) + from.get_size().x * (int(q.z) + from.get_size().z * int(q.y))]
+					tally[id] = int(tally.get(id, 0)) + 1
+					glass = id if id != 0 and int(tally[id]) > int(tally.get(glass, 0)) else glass
 	var stone := 0
 	for b: int in pal:
 		if b != 0 and b != glass:
 			stone = b
 			break
 	var sz := from.get_size()
-	var d := PackedByteArray()
-	d.resize(pal.size())
+	var d: Array[PackedByteArray] = [PackedByteArray()]      # (a packed array would be the lambda's own copy)
+	d[0].resize(pal.size())
 	var put := func(x0: int, x1: int, y0: int, y1: int, z0: int, z1: int, id: int) -> void:
 		for y in range(y0, y1):
 			for z in range(z0, z1):
 				for x in range(x0, x1):
-					d[x + sz.x * (z + sz.z * y)] = id
+					d[0][x + sz.x * (z + sz.z * y)] = id
 	put.call(8, 100, 40, 43, 10, 74, stone)            # one roof over all
 	put.call(8, 12, 0, 40, 10, 74, stone)              # the passage's far wall: x 12 to 36, open at both ends
 	put.call(36, 38, 0, 40, 10, 74, stone)             # the room, x 38 to 68
@@ -125,7 +130,7 @@ func _arches() -> void:
 		put.call(97, 99, 0, 40, z, z + 2, stone)       # the hall on posts, x 70 to 99
 	put.call(36, 38, 18, 30, 36, 44, glass)
 	put.call(68, 70, 18, 30, 36, 44, glass)
-	from.set_data(d)
+	from.set_data(d[0])
 	var surfs: Array = from.call(&"mesh_surfaces", Vector2i.ZERO, Vector2i(sz.x, sz.z), S, Vector3.ZERO, true)
 	PaneSides.mark(surfs, from, Vector3.ZERO)
 	var got := {}
@@ -136,7 +141,7 @@ func _arches() -> void:
 				if absf(n.x) > 0.9:
 					got["%s %s" % ["passage" if a[0][Mesh.ARRAY_VERTEX][i].x < 50.0 * S else "hall", "room's" if (n.x > 0.0) == (a[0][Mesh.ARRAY_VERTEX][i].x < 50.0 * S) else "street's"]] = snappedf(a[0][Mesh.ARRAY_TEX_UV][i].y, 0.01)
 	_ok(got.size() == 4 and got["passage room's"] > PANE and got["hall room's"] > PANE and got["passage street's"] < PANE and got["hall street's"] < PANE,
-			"PW7 a window on a gate's passage and one on an open hall burn there and not in the room", str(got))
+			"PW7 a window on a gate's passage and one on an open hall burn there and not in the room", "%s, glass %d stone %d surfaces %d" % [got, glass, stone, surfs.size()])
 
 
 ## In at the door and out again at 1.6 m a second: [frames between what room_of says of the eye and the glass having it, at the most;
@@ -164,6 +169,14 @@ func _walk(at: Vector3, n: Vector3, plant: String) -> Vector2i:
 			turns += 1
 	VoxelOverworld.within_planted = ""
 	return Vector2i(most, turns)
+
+
+## In a post or a wall, not before it.
+func _in_stone(p: Vector3) -> bool:
+	var near := 0
+	for d: Vector3 in [Vector3.RIGHT, Vector3.LEFT, Vector3.BACK, Vector3.FORWARD]:
+		near += 0 if root.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p, p + d * 0.2, 1)).is_empty() else 1
+	return near >= 3
 
 
 ## Whether the look from `eye` to `to` goes through the doorway.
@@ -263,7 +276,7 @@ func _run() -> void:
 		outside += out
 		houses += 1 if here.x > 0 else 0
 		print("  %-16s %4d facets of glass, %2d eyes: %d seen from within, %d wrong; from the street %d, %d wrong" % [kind, panes.size(), eyes.size(), here.x, here.y, out.x, out.y])
-		for t: String in told.keys().slice(0, 4):
+		for t: String in told.keys().slice(0, 3):
 			print("      ", t)
 		told.clear()
 		if kind == "tavern_hall":
@@ -275,7 +288,7 @@ func _run() -> void:
 			var far := Vector2i.ZERO
 			for m: float in [2.0, 3.0, 4.5]:
 				far += _wrong((door["at"] as Vector3) + (door["n"] as Vector3) * m + Vector3.UP * 1.6, panes, false, true)
-			_ok(through > 0 and far.y > 0, "PW5 PLANTED: from the street through the door, %d of the back window's are lit" % far.y)
+			_ok(far.y > 0, "PW5 PLANTED: from the street through the door, %d of the back window's are lit" % far.y)
 			var was := _walk(door["at"], door["n"], "walk")
 			var now := _walk(door["at"], door["n"], "")
 			_ok(now.x <= 8 and now.y == 2, "PW4 through the door at a walk: wrong for %d frames of 60 a second at the most, changed %d times" % [now.x, now.y])
