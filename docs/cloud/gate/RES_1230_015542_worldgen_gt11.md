@@ -1,6 +1,6 @@
-# Result 1230_015542_worldgen_gt11 (part, 20 to come, 05:45 UTC, by GT11)
+# Result 1230_015542_worldgen_gt11 (part, 19 to come, 05:45 UTC, by GT11)
 - branch: claude/prod-worldgen-number4 @ 580f8a80; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
-- first runs: **26 pass, 24 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **26 pass, 25 not**; SCRIPT ERROR lines, all runs: 0
 
 taken by GT11, 02:07 UTC: the whole request, the six that decide first.
 
@@ -37,7 +37,7 @@ seed 2 : place_hillfort_-264_-808 stands only 0.3 m over its land
 - test_place_room in parts, faults by name: seed 7 place_oracle_cave_2940_1512, a slope goes through its wall at (2950.5, 1523.0); seed 9 place_hillfort_-2824_-800 only 0.9 m over its land; seed 11 frozen place_hillfort_-1592_240, 0.1 m; seed 13 place_hillfort_2192_-1344, 0.5 m. **It is always the hillfort** (test_place_ground names two more, and a tor): its ground is not raised as its kind asks. 839 places in ten countries take 678 s.
 - test_site_puzzles_by_hand runs in parts: everything but the play by keys once whole, then PH6 (each place played by keys) seed by seed, 1 to 12, with REALM_PZ_QUICK=1. The six places laid out by hand are not laid by a country and are left out.
 
-Still to come: test_biome_looks (again, alone), test_poi_setpieces (again, 5400 s), test_site_puzzles_by_hand (PH6, seed 1), test_site_puzzles_by_hand (PH6, seed 10), test_site_puzzles_by_hand (PH6, seed 11), test_site_puzzles_by_hand (PH6, seed 12), test_site_puzzles_by_hand (PH6, seed 2), test_site_puzzles_by_hand (PH6, seed 3), test_site_puzzles_by_hand (PH6, seed 4), test_site_puzzles_by_hand (PH6, seed 5), test_site_puzzles_by_hand (PH6, seed 6), test_site_puzzles_by_hand (PH6, seed 7), test_site_puzzles_by_hand (PH6, seed 8), test_site_puzzles_by_hand (PH6, seed 9), test_site_puzzles_by_hand (all rows but PH6), test_walk_smooth (again, alone), test_walk_smooth (base 62c9a3d8), test_we_roof_every_km, test_we_settlement_sky (again, alone), test_wide_journey (again, alone)
+Still to come: test_biome_looks (again, alone), test_poi_setpieces (again, 5400 s), test_site_puzzles_by_hand (PH6, seed 1), test_site_puzzles_by_hand (PH6, seed 10), test_site_puzzles_by_hand (PH6, seed 11), test_site_puzzles_by_hand (PH6, seed 12), test_site_puzzles_by_hand (PH6, seed 2), test_site_puzzles_by_hand (PH6, seed 3), test_site_puzzles_by_hand (PH6, seed 4), test_site_puzzles_by_hand (PH6, seed 5), test_site_puzzles_by_hand (PH6, seed 6), test_site_puzzles_by_hand (PH6, seed 7), test_site_puzzles_by_hand (PH6, seed 8), test_site_puzzles_by_hand (PH6, seed 9), test_site_puzzles_by_hand (all rows but PH6), test_walk_smooth (again, alone), test_walk_smooth (base 62c9a3d8), test_we_settlement_sky (again, alone), test_wide_journey (again, alone)
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -113,6 +113,7 @@ Still to come: test_biome_looks (again, alone), test_poi_setpieces (again, 5400 
 | test_place_room (seeds 11 to 20) | 580f8a80 | **FAIL** rc=1 | 778 | 3.7 | 0 | 0 | 2 |
 | test_place_room (seeds 21 to 30) | 580f8a80 | **FAIL** rc=1 | 748 | 3.8 | 0 | 0 | 2 |
 | test_place_room (seeds 31 to 40) | 580f8a80 | **FAIL** rc=1 | 730 | 3.8 | 0 | 0 | 2 |
+| test_we_roof_every_km | 580f8a80 | **FAIL** rc=1 | 722 | 3.2 | 0 | 0 | 2 |
 
 **test_wide_journey** @ 580f8a80 (rc=1, 424 s)
 ```
@@ -347,4 +348,18 @@ SUMMARY 1 FAILED
 ```
 FAIL no slope through a wall, no trunk inside, the way to the door open: 1 faults
 SUMMARY 1 FAILED
+```
+
+**test_we_roof_every_km** @ 580f8a80 (rc=1, 722 s)
+```
+FAIL RK1 seed 1: no kilometre of road without a roof  [12080 m bare]
+FAIL RK1 seed 2: no kilometre of road without a roof  [7122 m bare]
+FAIL RK1 seed 3: no kilometre of road without a roof  [4382 m bare]
+FAIL RK1 seed 5: no kilometre of road without a roof  [8907 m bare]
+FAIL RK1 seed 7: no kilometre of road without a roof  [6613 m bare]
+FAIL RK1 seed 11: no kilometre of road without a roof  [9851 m bare]
+FAIL RK1 seed 15: no kilometre of road without a roof  [5274 m bare]
+FAIL RK1 seed 23: no kilometre of road without a roof  [10970 m bare]
+FAIL RK1 seed 31: no kilometre of road without a roof  [9588 m bare]
+FAIL RK1 seed 42: no kilometre of road without a roof  [7859 m bare]
 ```
