@@ -1,4 +1,4 @@
-# Result 1230_015542_worldgen_gt11 (part, 19 to come, 04:20 UTC, by GT11)
+# Result 1230_015542_worldgen_gt11 (part, 19 to come, 04:23 UTC, by GT11)
 - branch: claude/prod-worldgen-number4 @ 580f8a80; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
 - first runs: **23 pass, 14 not**; SCRIPT ERROR lines, all runs: 0
 

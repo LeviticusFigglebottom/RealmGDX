@@ -1,10 +1,12 @@
-# Result 1230_034024_slopes-head_gt11 (final, 04:07 UTC, by GT11)
+# Result 1230_034024_slopes-head_gt11 (final, 04:23 UTC, by GT11)
 - branch: claude/prod-slopes-r29 @ ba0d5da3; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
 - first runs: **10 pass, 1 not**; SCRIPT ERROR lines, all runs: 0
 
 taken by GT11, first session: all eleven suites; test_rock_in_country and test_rock_body first.
 
 **test_rock_in_country and test_rock_body: green** (03:49 UTC). Everything else green too, but for one row of time in test_ai_round_three: R3-PERF-02, only the ticks with a rig build (p95 19.1 ms of 16 allowed, 31 ticks), beside another game. The same row is red on 86ae5988 and on 6cde8006 by GT3 (1229_222413_lead-core). Once more alone follows.
+
+test_ai_round_three once more alone: red in the same row, p95 with a rig build 20.2 ms (31 ticks); steady ticks 3.6 and 4.6 ms, within their budget. Old and of the box, not this branch's.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
