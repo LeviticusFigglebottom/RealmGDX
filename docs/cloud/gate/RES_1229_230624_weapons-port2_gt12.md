@@ -1,10 +1,16 @@
-# Result 1229_230624_weapons-port2_gt12 (part, 8 to come, by GT12, 01:34 UTC)
+# Result 1229_230624_weapons-port2_gt12 (part, 10 to come, by GT12, 01:36 UTC)
 - branch: claude/prod-weapons-port-1229 @ 3800ebd51c; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
-- **0 pass, 1 not, 8 to come**; SCRIPT ERROR lines: 196; leak or orphan lines: 0
+- **0 pass, 1 not, 10 to come**; SCRIPT ERROR lines: 196; leak or orphan lines: 0
 
-**GT12 holds: test_foe_throws, test_net_flask, test_under_fire, test_valley_under_fire, test_ws8b_species_hooks, test_ws8c_lurk_lock, test_every_script_loads, test_brace.again.** What is not named here or below is free.
+**GT12 holds: test_foe_throws, test_net_flask, test_every_script_loads, test_brace.REPAIRED, test_foe_throws.REPAIRED, test_net_flask.REPAIRED, test_under_fire.REPAIRED, test_valley_under_fire.REPAIRED, test_ws8b_species_hooks.REPAIRED, test_ws8c_lurk_lock.REPAIRED.** What is not named here or below is free.
 
 Run on the branch's newest asked commit 3800ebd51c (1230_000608_weapons-vaultbow), which contains 571fc06855. test_every_script_loads runs once for all of them, in RES_1229_230624_weapons-port2_gt12.md; test_under_fire likewise.
+
+**The branch does not compile at 3800ebd51c, its tip.** Two breaks:
+1. `valley_site_dungeons.gd:1362` calls `chunks_of(lo, hi)`, which no file of this branch has. It came in with 2e7a13e21c (doors); the function is from the Moments work and was not ported (see 3601d96885, valley_site_dungeons.gd:1116). So every commit since a1cd807e57 has it. `ValleySiteDungeons` and all that needs it do not load.
+2. `arrow_stock.gd:67`, `var g := gear.gear`: since 3800ebd51c `gear` is an `Object`, so the type cannot be inferred.
+
+Cure, tried here: `var g: PlayerGear = gear.gear`, and `chunks_of` taken over from 3601d96885 as it stands there. Rows named **.REPAIRED** ran on 3800ebd51c with these two changes and nothing else: they tell what the tests say once it compiles, and are no pass for the commit. Rows without it ran on the commit itself.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | beside at start |
 |---|---|---|---|---|---|---|

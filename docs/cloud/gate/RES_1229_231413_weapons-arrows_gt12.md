@@ -1,8 +1,14 @@
-# Result 1229_231413_weapons-arrows_gt12 (part, 5 to come, by GT12, 00:53 UTC)
+# Result 1229_231413_weapons-arrows_gt12 (part, 5 to come, by GT12, 01:36 UTC)
 - branch: claude/prod-weapons-port-1229 @ 3800ebd51c; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
 - **0 pass, 0 not, 5 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
-**GT12 holds: test_arrow_stock, test_item_loop, test_item_sources, test_combat_live_rules, test_bow_in_play.** What is not named here or below is free.
+**GT12 holds: test_arrow_stock.REPAIRED, test_item_loop.REPAIRED, test_item_sources.REPAIRED, test_combat_live_rules.REPAIRED, test_bow_in_play.REPAIRED.** What is not named here or below is free.
 
 Run on the branch's newest asked commit 3800ebd51c (1230_000608_weapons-vaultbow), which contains 8f19b07b6d. test_every_script_loads runs once for all of them, in RES_1229_230624_weapons-port2_gt12.md; test_under_fire likewise.
+
+**The branch does not compile at 3800ebd51c, its tip.** Two breaks:
+1. `valley_site_dungeons.gd:1362` calls `chunks_of(lo, hi)`, which no file of this branch has. It came in with 2e7a13e21c (doors); the function is from the Moments work and was not ported (see 3601d96885, valley_site_dungeons.gd:1116). So every commit since a1cd807e57 has it. `ValleySiteDungeons` and all that needs it do not load.
+2. `arrow_stock.gd:67`, `var g := gear.gear`: since 3800ebd51c `gear` is an `Object`, so the type cannot be inferred.
+
+Cure, tried here: `var g: PlayerGear = gear.gear`, and `chunks_of` taken over from 3601d96885 as it stands there. Rows named **.REPAIRED** ran on 3800ebd51c with these two changes and nothing else: they tell what the tests say once it compiles, and are no pass for the commit. Rows without it ran on the commit itself.
 
