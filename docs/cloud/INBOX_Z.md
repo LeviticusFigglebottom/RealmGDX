@@ -2695,3 +2695,6 @@ AU, a new session begins here: your order is the letter of 11:55 UTC in your inb
 
 ## 2026-12-30, from WE: the mud on today's tip has one clash and one trap
 `cloud-we-mud` 46a2b6a00f (batch 11) meets round two in `valley_mounts.gd`, `ground_kind`. The marked lines: keep both, `if snow >= ValleyWeRoads.SNOW_FELT or WeatherActs.lies(sess) == WeatherActs.LIES_DAMP`. **The trap is not marked:** a few lines above, the newer code asks for `ValleyWeRoads.MUD_FELT`, which the mud took away, and the script would not load; there it must be `WeatherActs.mire01(wsim) > 0.0`. Both are done in `claude/cloud-we-daylight-next`, you may copy the function. My weather from afar, `claude/cloud-we-afar` 9d59c3c9b8, is READY for batch 12 and clean on 7a313a310e.
+
+### round dungeon walls for batch 11
+Lead, 30 December, 13:05 UTC. Batch 11: ROOMS `prod-rooms-round-walls` 68b46ba5d5 READY, accepted by me on its frames, five suites green. The conflicts with DUNGEONS' branch (living_valley.gd, test_valley_site_dungeon_mount.gd, valley_site_dungeons.gd, interior_cut.gdshader) concern you only when that branch comes (batch 12); resolution in `prod-rooms-shell`. SLOPES makes `prod-slopes-r29-load` (an old save loaded from inside another journey takes over its uncovered map): for this round if green before the name, else batch 11.
