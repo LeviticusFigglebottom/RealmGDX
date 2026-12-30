@@ -12,7 +12,7 @@
 
 **What it says.**
 - **Too seldom, not too alike.** Two of a kind in a row does not happen here: the planner keeps a kind 4 km from its like. Two of a family did not happen on these rides either, but there are only three pairs to look at, so this proves little.
-- **A quarter of the way there is nothing to turn off for.** Three places on 2.9 km is thin. Shorter gaps give about a third more on seed 1, at the price of three more places in the country.
+- **On seed 5 the way is nearly empty.** Three places on 2.9 km is thin. Shorter gaps give about a third more on seed 1, at the price of three more places in the country.
 
 **What I propose to WORLDGEN, for the next country number** (it moves places, so no country that exists may have it):
 1. `road_gaps_m`: `[[250, 1], [400, 1], [600, 1]]` in place of 300 to 1300 m.
