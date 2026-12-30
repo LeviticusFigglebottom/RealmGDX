@@ -36,7 +36,7 @@ static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
 		if m.at_home():
 			break
 	t._gate("ST3", m.at_home() and m.seen, "led backwards it stands over the hole", "%.2f m from it" % m.flat(m.at_, m.socket()))
-	await p.key("E")
+	await t.do(p, m, "hold")
 	await p.press_card("home")
 
 

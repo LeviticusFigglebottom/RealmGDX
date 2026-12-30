@@ -851,7 +851,10 @@
   "two_cheeses": {"name": "Two cheeses of one goat", "desc": "From two people who have never met. They taste of the same hill."},
   "worn_spade_edge": {"name": "Worn edge of a spade", "desc": "Thin as a spoon with leeks and people. He has a new one now, and does not trust it."},
   "bent_grass": {"name": "Wisp of flattened grass", "desc": "It was lain on by several tons that were in excellent spirits. It does not straighten."},
-  "warm_pebble": {"name": "Pebble that is warm on one side", "desc": "Always on the side where your hand is. It is a small one, and has all its time before it."}
+  "warm_pebble": {"name": "Pebble that is warm on one side", "desc": "Always on the side where your hand is. It is a small one, and has all its time before it."},
+  "net_needle": {"name": "Net-maker's needle", "desc": "Bone. It has mended more nets than there are fish, by somebody who would not go near a boat."},
+  "roll_finger": {"name": "Wooden finger for reading names", "desc": "It went down seven names every evening. The tip is as smooth as a tooth."},
+  "two_half_biscuits": {"name": "Two halves of one biscuit", "desc": "From two people who do not know of each other. It fits, all but a crumb."}
  },
  "instance_grammar": {
   "victim_belongings": [

@@ -67,7 +67,8 @@ func spots() -> Array:
 	if num("counts") < 3:
 		return [{"key": "count", "at": middle(), "reach": 2.2, "text": word("count" if num("counts") == 0 else "count_again")}]
 	if at_home() and seen:
-		return [{"key": "hold", "at": at_, "reach": 2.6, "text": word("hold")}]
+		var to := Vector3(me().x - at_.x, 0.0, me().z - at_.z).normalized()
+		return [{"key": "hold", "at": foot(at_ + to * 1.15), "reach": 1.8, "text": word("hold")}]      # on the side he comes from
 	return []
 
 

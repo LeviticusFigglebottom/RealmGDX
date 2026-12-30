@@ -678,7 +678,10 @@
   "two_cheeses": "two cheeses of one goat",
   "worn_spade_edge": "the worn edge of a spade",
   "bent_grass": "a wisp of flattened grass",
-  "warm_pebble": "a pebble that is warm on one side"
+  "warm_pebble": "a pebble that is warm on one side",
+  "net_needle": "a net-maker's needle",
+  "roll_finger": "a wooden finger for reading names",
+  "two_half_biscuits": "two halves of one biscuit"
  },
  "templates": {
   "shrine": {

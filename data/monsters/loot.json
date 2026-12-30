@@ -2532,7 +2532,10 @@
   "two_cheeses": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "From two people who have never met. They taste of the same hill.", "stack": 20, "unique": true},
   "worn_spade_edge": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "Thin as a spoon with leeks and people. He has a new one now, and does not trust it.", "stack": 20, "unique": true},
   "bent_grass": {"tags": ["luxury"], "value": 7.0, "uses": ["trophy"], "doc": "It was lain on by several tons that were in excellent spirits. It does not straighten.", "stack": 20, "unique": true},
-  "warm_pebble": {"tags": ["luxury"], "value": 11.0, "uses": ["trophy"], "doc": "Always on the side where your hand is. It is a small one, and has all its time before it.", "stack": 20, "unique": true}
+  "warm_pebble": {"tags": ["luxury"], "value": 11.0, "uses": ["trophy"], "doc": "Always on the side where your hand is. It is a small one, and has all its time before it.", "stack": 20, "unique": true},
+  "net_needle": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "Bone. It has mended more nets than there are fish, by somebody who would not go near a boat.", "stack": 20, "unique": true},
+  "roll_finger": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "It went down seven names every evening. The tip is as smooth as a tooth.", "stack": 20, "unique": true},
+  "two_half_biscuits": {"tags": ["luxury"], "value": 3.0, "uses": ["trophy"], "doc": "From two people who do not know of each other. It fits, all but a crumb.", "stack": 20, "unique": true}
  },
  "hoards": {
   "none": {
