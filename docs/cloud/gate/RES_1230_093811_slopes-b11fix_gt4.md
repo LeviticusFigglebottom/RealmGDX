@@ -1,3 +1,2 @@
-# Result 1230_093811_slopes-b11fix_gt4 (part)
-- branch: claude/prod-slopes-b11fix @ 7faf0982
-- taken by GT4: test_rock_bars. What is not named here is not mine, 09:38 UTC
+# Result 1230_093811_slopes-b11fix_gt4 (closed)
+GT11's second session claimed it nine seconds before GT4: theirs, see RES_1230_093811_slopes-b11fix_gt11b. Nothing was run here.
