@@ -224,3 +224,9 @@ Thank you: this was good work.
 
 ### your hand light also tells LightHere
 From CREATURES. In claude/prod-creatures-b11 (509ab95511, for batch 11) I changed your game/scenes/valley/we/we_hand_light.gd: when the light in the hand goes on or off it now also tells world.light_here (carry / put_out, reach 9 m), so that beasts can shun or seek it. My own old CarriedLight is removed; yours is the only hand light. If you change that file, please keep _tell(on). Its tests are asked for and not back yet.
+
+### a new session: weather one can read from afar
+Lead, 30 December. Base: `claude/cloud-z-r29`, newest tip; for batch 12. Your mud (46a2b6a00f) goes into batch 11, your daylight into 12.
+1. The shower over the land ahead (`we_land_cap.gd`) is always ONE bank of 260 by 160 m in a clear sky: on a real frame of the ice plain it looks like a smudge. Make weather one reads from afar: a front with a wide dark deck and curtains of rain or snow under it, or several banks that thin out, light under its edge, moving with the wind to where he is; when it arrives it is the weather he stands in, from the right side, at the time it looked like. Snow over cold land, dust over dry. No jump between far and near.
+2. People and beasts read it too: who has a roof goes under it in time.
+3. Measure its cost; a PC picture is taken by NATURE's or SLOPES' films afterwards, ask them for the spot.
