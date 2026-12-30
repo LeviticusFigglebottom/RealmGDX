@@ -144,6 +144,9 @@ func _open_ends(lv: LivingValley, f: VoxelTerrainField, cut: float) -> PackedVec
 					under = minf(under, VoxelOverworld.drawn_low(f, li + d.x, lj + d.y) - there + 0.02)
 				if under < 0.0:
 					out.append(Vector3(nx, snappedf(under, 0.01), nz))
+					if cut > 100.0:
+						print("FAIL-LIST open end: water %.2f at (%.2f, %.2f), beside it %s ground %.2f, level there %.2f, drawn %.2f, river %.2f, bare %s, wet there %.2f" % [w, x, z, Vector2(nx, nz), float(lo) * 0.25, there,
+							VoxelOverworld.drawn_low(f, li + d.x, lj + d.y), f.river_edge_at(nx, nz), VoxelOverworld.cliff_bare(f, nx, nz), _wet(lv, f, li + d.x, lj + d.y)])
 	return out
 
 

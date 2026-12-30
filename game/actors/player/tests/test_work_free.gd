@@ -18,6 +18,8 @@ extends SceneTree
 ##       two and a half seconds, nobody gets more than a jump higher than he gets without it; planted, one who is drawn up his wall: he is told
 ## godot --headless --fixed-fps 60 --path game --script res://actors/player/tests/test_work_free.gd
 
+var _wait := 0.0                     # another wait for all of them (0: their own)
+var _again := 0.0
 const Lib := preload("res://tests/saves/home_land_lib.gd")
 const JUMP := 0.62                   # m a jump gains (RigActor.JUMP_V)
 const S := RigActor.S                # metres to a voxel
@@ -62,12 +64,15 @@ func _notch(at: Vector3, low_deg: float, lip: float, high_deg := -1.0) -> void:
 ## Lets a man go at every place, walking at `dirs` and jumping, for `ticks`: [how far he got aside, how much higher he stood or hung at the end]
 func _go(at: PackedVector3Array, dirs: PackedVector3Array, ticks: int, player := false, drawn := false) -> Array:
 	var men: Array[RigActor] = []
+	assert(at.size() == dirs.size())
 	for i in at.size():
 		var a := RigWorld.spawn_actor(_host, at[i], 0.0, _mat, _mat, RigParts.villager(), &"blade", 7900 + i)
 		a.collision_mask = 1
 		a.collision_layer = 0
 		a.standalone = false
 		a.slot = 0 if player else -1
+		a.wedge_wait = _wait
+		a.wedge_again = _again
 		men.append(a)
 	var far := PackedFloat32Array()
 	var high := PackedFloat32Array()
@@ -141,6 +146,8 @@ func _tries(drop: Vector3, works: bool) -> Array:
 		a.collision_layer = 0
 		a.standalone = false
 		a.slot = 0
+		a.wedge_wait = _wait
+		a.wedge_again = _again
 		men.append(a)
 	var stood := PackedInt32Array()
 	stood.resize(16)
@@ -215,7 +222,13 @@ func _climbers(at: PackedVector3Array, ways: PackedVector3Array, drawn := false)
 func _run() -> void:
 	AudioServer.set_bus_mute(0, true)
 	root.add_child(_host)
-	# WF1, WF2
+	await _rows()
+	print("%s: %s" % [(get_script() as Script).resource_path.get_file().get_basename(), "PASS" if _fails == 0 else "%d FAILED" % _fails])
+	quit(1 if _fails > 0 else 0)
+
+
+## WF1, WF2, WF4, WF5: what is built here (test_work_free_notch.gd runs them, a minute; the walls below take twenty).
+func _notches() -> void:
 	var at := PackedVector3Array()
 	var ways := PackedVector3Array()
 	var lips := [0.6, 0.8, 0.95, 7.0]
@@ -304,6 +317,9 @@ func _run() -> void:
 		_ok(range(3).any(func(i: int) -> bool: return out[i] > 1.2), "WF5 planted: with nothing between he is on the ground behind: %s" % out.slice(0, 3))
 	for c: Node in _host.get_children():
 		c.free()
+
+
+func _rows() -> void:
 	# WF3 dungeons
 	for row: Array in [["crypt", 3], ["barrow", 2], ["sewer", 3]]:
 		var rec := SiteDungeonRecord.from_dict({site_id = "walls_%s" % row[0], seed = 4100, kind = row[0], tier = row[1], size = "delve"})
@@ -352,5 +368,3 @@ func _run() -> void:
 			var told := await _climbers((got[0] as PackedVector3Array).slice(0, 3), (got[1] as PackedVector3Array).slice(0, 3), true)
 			_ok(told.size() == 1, "WF3 planted: one of three is drawn up the wall, %d told" % told.size())
 	await Lib.close(self, lv)
-	print("test_work_free: %s" % ("PASS" if _fails == 0 else "%d FAILED" % _fails))
-	quit(1 if _fails > 0 else 0)

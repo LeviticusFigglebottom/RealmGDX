@@ -1640,8 +1640,10 @@ func _slip_out(before: Vector3, want: Vector3, dt: float) -> void:
 ## jump either, and he hung there for good. So he works himself out of it: over the notch's lip, no higher than a jump, to where he comes
 ## down lower than he hangs, or stands; hand over hand, not in a leap. Never over a lip higher than a jump from where he last stood: out of a true
 ## pit it is no way, and no way up a crag.
-const WEDGE_S := 0.75                # so long he hangs, touching the faces that hold him, before he does something (longer than a jump up a wall)
-const WEDGE_AGAIN := 0.15
+const WEDGE_S := 0.5                 # so long he hangs, touching the faces that hold him, before he does something (longer than a jump up a wall)
+const WEDGE_PLAYER_S := 0.9          # a player presses into walls on purpose: longer than a jump up one
+var wedge_wait := 0.0                # tests: another wait
+var wedge_again := 0.0               # after a look that found nothing he looks again so soon (0: he waits the whole time anew)
 const WEDGE_ROOM := 0.35             # m: who twitches and hops within it, never on a floor, hangs (pressed against a wall he never lay still)
 const WEDGE_LIFT := [0.12, 0.25, 0.4, 0.6]
 const WEDGE_FAR := [0.3, 0.6, 1.0, 1.4]
@@ -1689,9 +1691,10 @@ func _work_free(vy: float, dt: float) -> void:
 	if get_slide_collision_count() > 0:
 		_wedge_t += dt
 	_wedge_low = minf(_wedge_low, global_position.y)
-	if _wedge_t < WEDGE_S or vy > 0.0:
+	var wait := wedge_wait if wedge_wait > 0.0 else (WEDGE_PLAYER_S if slot >= 0 else WEDGE_S)
+	if _wedge_t < wait or vy > 0.0:
 		return
-	_wedge_t = WEDGE_S - WEDGE_AGAIN                                 # (found none from here: he hangs still, and looks again soon)
+	_wedge_t = wait - wedge_again if wedge_again > 0.0 else 0.0
 	var firm := cos(floor_max_angle)
 	var best := -0.08                                                # so much lower at least, or it is no way out
 	var most := WEDGE_LIFT[-1] as float + minf(_stood_y, _wedge_low) - global_position.y      # (he never stood: he was let down here)
