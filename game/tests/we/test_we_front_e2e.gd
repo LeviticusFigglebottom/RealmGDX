@@ -124,6 +124,7 @@ func _front() -> void:
 	var up := 0.0
 	var quick := 0.0
 	var loaded := false
+	var told := 0                             # before the load; what is told is not saved, so he hears it again after it, as he does every sign
 	var ran := false
 	var early := &""
 	var early_at := -1.0
@@ -148,8 +149,8 @@ func _front() -> void:
 				ms.append(roundi(f.m))
 			was = f.m
 			was_ms = t
-			if drawn.is_empty() and not f.drawn().is_empty() and float((f.drawn()[0] as Array)[3]) >= 1.0:
-				drawn = f.drawn()
+			if drawn.is_empty():
+				drawn = f.drawn().filter(func(r: Array) -> bool: return r[0] == "front" and float(r[3]) >= 1.0)
 		if not ran and left < 92.0:
 			ran = true
 			v.player_ctrl.cam_yaw = atan2(-(c["from"] as Vector3).x, -(c["from"] as Vector3).z)
@@ -167,7 +168,7 @@ func _front() -> void:
 			loaded = true
 			await LJ.press(self, v, &"quick_save")
 			await _frames(5)
-			var told := f.said.size()
+			told = f.said.size()
 			var kept := [f.front.duplicate(), f.m]
 			var ch := v.session.chronicle.get_instance_id()
 			await LJ.press(self, v, &"quick_load")
@@ -192,8 +193,8 @@ func _front() -> void:
 	var ws := v.session.weather_sim
 	_gate("FJ1b", not drawn.is_empty() and String((drawn[0] as Array)[1]) == String(c["state"]), "it stands before his eyes", drawn)
 	var way := ValleyFront.way_word(c["from"])
-	_gate("FJ1c", f.said.size() <= 1 and (ValleyOpenSky.of(v).said.any(func(t: String) -> bool: return t.contains(way) and t.length() > 30) or f.said.any(func(t: String) -> bool: return t.contains(way))),
-		"he is told from which side", [way, f.said, ValleyOpenSky.of(v).said])
+	_gate("FJ1c", told <= 1 and f.said.size() - told <= 1 and (ValleyOpenSky.of(v).said.any(func(t: String) -> bool: return t.contains(way) and t.length() > 30) or f.said.any(func(t: String) -> bool: return t.contains(way))),
+		"he is told from which side, once", [way, told, f.said])
 	_gate("FJ2", ms.size() > 40 and up < 5.0 and quick < 75.0 and int(ms[0]) > 900, "it comes nearer all the time and never leaps", ["up %.1f" % up, "quickest %.0f m/s" % quick, ms.slice(0, 4), ms.slice(ms.size() - 6)])
 	_gate("FJ4", early != &"" and fair and early_at > 20.0 and early_at <= 46.0, "people go in before it is here, under a fair sky", [early, "%.0f min before" % early_at])
 	_gate("FJ4p", blind == &"", "planted: blind to it they stay out", blind)
@@ -296,6 +297,8 @@ func _lands() -> void:
 		if is_finite(m):
 			if is_finite(near):
 				leap = maxf(leap, absf(near - m) / gap)
+				if absf(near - m) / gap >= 70.0:
+					print("  LEAP %.0f -> %.0f m, front %s, lands %s, sky %s" % [near, m, f.front, f.lands, [s.weather_sim.surface_land(), s.weather_sim.land_turn_tick, s.weather_sim.current_tick]])
 			near = m
 			trace.append(roundi(m))
 		if s.weather_sim.surface_land() == String(b["land"]) and s.weather_sim.weather_state == String(b["state"]):

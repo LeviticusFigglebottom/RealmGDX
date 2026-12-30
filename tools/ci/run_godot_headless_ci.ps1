@@ -78,6 +78,7 @@ $godotSuites = @(
     @{ Name = "test_we_water_unit"; Script = "res://tests/we/test_we_water_unit.gd" },
     # Cloud WE: what keeps the weather off, at every kind of place (a minute).
     @{ Name = "test_we_shelter"; Script = "res://tests/we/test_we_shelter.gd" },
+    @{ Name = "test_we_front"; Script = "res://tests/we/test_we_front.gd" },
     @{ Name = "test_we_land_snow"; Script = "res://tests/we/test_we_land_snow.gd" },
     @{ Name = "test_we_road_ahead"; Script = "res://tests/we/test_we_road_ahead.gd" },
     # Cloud WE: a roof on every kilometre of road, asked of country number 3 and later; of an earlier one it is measured.
@@ -1040,6 +1041,7 @@ $godotSuites = @(
     @{ Name = "test_we_camp"; Script = "res://tests/we/test_we_camp.gd" },
     @{ Name = "test_we_places_journey"; Script = "res://tests/we/test_we_places_journey.gd" },
     @{ Name = "test_we_shelter_journey"; Script = "res://tests/we/test_we_shelter_journey.gd" },
+    @{ Name = "test_we_front_e2e"; Script = "res://tests/we/test_we_front_e2e.gd" },
     @{ Name = "test_we_camp_journey"; Script = "res://tests/we/test_we_camp_journey.gd" },
     @{ Name = "test_place_bodies"; Script = "res://tests/wild/test_place_bodies.gd" },
     # Cloud SK's eight strange places: the isle climbed, the garden walked through, the shrine's two hours, the lake that keeps off, water that climbs (~1 min).

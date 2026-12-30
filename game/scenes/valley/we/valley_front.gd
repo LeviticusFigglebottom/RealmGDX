@@ -244,7 +244,7 @@ func _look_about(lv: Node, s: ValleySession, pos: Vector3, dt: float) -> void:
 	_ring_at = 0
 	var keep: Array[Dictionary] = []
 	for b: Dictionary in lands:                          # the land he has come into, until its weather is on its way to him
-		if String(b["land"]) == here and ws.surface_land() != here and _seen_over(here, ws) == String(b["state"]):
+		if String(b["land"]) == here and (ws.surface_land() != here or ws.land_turn_tick > 0) and _seen_over(here, ws) == String(b["state"]):
 			keep.append(b)
 	for row: Dictionary in WeFront.banks_of(_hits, pos, 2 - keep.size()):
 		var at: Vector3 = row["at"]

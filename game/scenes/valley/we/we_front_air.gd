@@ -66,6 +66,7 @@ func put(p_state: String, p_face: Vector3, p_into: Vector3, p_wide: float, p_dee
 	_air.global_transform = Transform3D(Basis.looking_at(p_into, Vector3.UP), p_face + p_into * p_deep * 0.5 + Vector3(0.0, (tall - 90.0) * 0.5, 0.0))
 	_mat.set_shader_parameter(&"tint", Color(l["c"] as Color, float(l["solid"]) * p_solid * smoothstep(0.0, 1.0, shown)))
 	_mat.set_shader_parameter(&"foot_tint", Color(DUST, p_dry * (0.8 if p_state == "storm" else (0.5 if p_state == "rain" else 0.0))))
+	_mat.set_shader_parameter(&"flicker", 1.0 if p_state == "storm" else 0.0)
 	_mat.set_shader_parameter(&"into", Vector2(p_into.x, p_into.z))
 	_mat.set_shader_parameter(&"face", p_face)
 	_mat.set_shader_parameter(&"body", Vector4(float(l["low"]), float(l["top"]), p_deep, p_wide))

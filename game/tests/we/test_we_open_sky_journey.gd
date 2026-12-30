@@ -374,7 +374,7 @@ func _lands(a: RigActor, o: ValleyOpenSky) -> void:
 		"what stands over the land ahead is told, and it is what blows there", "%s -> %s" % [str(spot), want])
 	var fr := ValleyFront.of(v)                # (the ring of the lands about is looked round in some three seconds)
 	var seen := await _until(func() -> bool: return fr.lands.any(func(l: Dictionary) -> bool: return String(l["state"]) == String(spot["over"])) and not fr.drawn().is_empty(), 12.0)
-	_gate("OJ7", seen, "and is there to be seen", [fr.lands, fr.drawn()])
+	_gate("OJ7", seen, "and is there to be seen", str([fr.lands, fr.drawn()]))
 	# the same moment, two greetings: the place he has just left speaks first, the land's word when that one is gone; neither is lost
 	for fault: bool in [false, true]:
 		o.planted_over = fault

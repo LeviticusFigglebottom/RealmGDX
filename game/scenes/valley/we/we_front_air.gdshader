@@ -18,6 +18,8 @@ uniform vec3 face = vec3(0.0);                // where its face stands: s = 0 an
 uniform vec4 body = vec4(150.0, 420.0, 900.0, 1400.0);   // underside and top over the ground, how deep, half as wide (m)
 uniform vec4 fall = vec4(0.8, 0.35, 1.0, 0.0);           // how much falls, its slant, how streaked (rain 1, snow 0), how far it rolls (sand)
 
+uniform float flicker = 0.0;                  // lightning within it: 0 none, 1 a thunderstorm
+
 varying vec3 at;
 
 const int SHEETS = 6;
@@ -28,6 +30,18 @@ float n2(vec2 p) {
 
 vec3 lin(vec3 c) {
 	return pow(max(c, vec3(0.0)), vec3(2.2));
+}
+
+// Lightning somewhere in the cloud, seen from without: a place along it glows for a moment, every few seconds or not.
+float glow_at(float w) {
+	float turn = floor(TIME / 2.7);
+	float h = fract(sin(turn * 12.9898) * 43758.5453);
+	if (flicker <= 0.0 || h < 0.45) {
+		return 0.0;
+	}
+	float since = fract(TIME / 2.7) * 2.7;
+	float off = (w - (fract(h * 17.0) - 0.5) * 1.3 * body.w) / 330.0;
+	return flicker * smoothstep(0.0, 0.05, since) * exp(-since * 6.0) * exp(-off * off);
 }
 
 void vertex() {
@@ -72,14 +86,14 @@ void fragment() {
 	float a = 0.0;
 	bool level_done = t_under > 100000.0;
 	for (int k = 0; k <= SHEETS; k++) {
-		int i = ds > 0.0 ? SHEETS - 1 - k : k;      // the farthest first
-		float t = -1.0;
+		int i = ds > 0.0 ? k : SHEETS - 1 - k;      // the nearest first: what is hidden is not reckoned
+		float t = 1000000000.0;
 		float share = float(i) / float(SHEETS - 1);
 		float s = share * share * body.z * 0.85 + share * 60.0;
 		if (k < SHEETS) {
 			t = (s - s0) / ds;
 		}
-		if (!level_done && t < t_under) {
+		if (!level_done && t > t_under) {
 			// The underside: rolls of cloud across its way, darkest well inside, paling to its rim.
 			level_done = true;
 			if (t_under < thing) {
@@ -89,12 +103,16 @@ void fragment() {
 				float rim = us + (roll - 0.5) * 150.0;
 				float ua = smoothstep(-10.0, 90.0, rim) * (1.0 - smoothstep(body.z * 0.7, body.z, us)) * (1.0 - smoothstep(0.62, 1.0, abs(uw) / body.w + (roll - 0.5) * 0.3));
 				vec3 uc = tint.rgb * air * mix(0.62, 0.34, smoothstep(0.0, 260.0, rim)) * (0.72 + 0.56 * roll);
+				uc += vec3(0.62, 0.70, 0.95) * glow_at(uw) * (0.15 + 0.5 * roll);
 				uc = mix(uc, hor, (1.0 - exp(-t_under / 7000.0)) * 0.8);
-				col = mix(col, uc, ua);
-				a = mix(a, 1.0, ua);
+				col += uc * ua * (1.0 - a);
+				a += (1.0 - a) * ua;
 			}
 		}
-		if (t <= 2.0) {
+		if (a > 0.985) {
+			break;
+		}
+		if (k == SHEETS || t <= 2.0) {
 			continue;
 		}
 		float before = clamp((thing - t) / 40.0 + 0.5, 0.0, 1.0);
@@ -104,6 +122,9 @@ void fragment() {
 		float w = w0 + dw * t;
 		float along = along0 + dw * t;
 		float y = eye.y + rd.y * t - face.y;
+		if (y < -90.0 || y > body.y * 1.35 + 90.0 || abs(w) > body.w * 1.4) {
+			continue;
+		}
 		float fi = float(i);
 		float big = n2(vec2(along / 2600.0, fi * 0.173 + 0.07));
 		float wisp = n2(vec2(along / 640.0 + fi * 0.31, y / 420.0 + TIME * 0.0015));
@@ -143,6 +164,7 @@ void fragment() {
 		vec3 c = tint.rgb * air * max(lit, 0.16);
 		vec3 rc = tint.rgb * air * mix(0.95, 0.40, smoothstep(0.0, 0.9, y / max(body.x, 1.0))) * (0.85 + 0.3 * torn);      // dark under the deck, paler down where light comes in from the sides
 		rc = mix(rc, hor, 0.05 + 0.09 * (1.0 - faced));
+		c += vec3(0.62, 0.70, 0.95) * glow_at(w) * (0.10 + 0.75 * torn) * (1.0 - 0.6 * lift);
 		c = mix(rc, c, clamp(deck / max(max(deck, drops), 0.001), 0.0, 1.0));
 		if (body.x > 1.0) {
 			c = mix(c, hor, 0.16 * smoothstep(45.0, 0.0, abs(y - low + 12.0)) * (1.0 - share) * (1.0 - share) * up_sun);     // light under its edge
@@ -154,8 +176,8 @@ void fragment() {
 			sa = max(sa, dust * smoothstep(6.0, 90.0, t));
 		}
 		c = mix(c, hor, (1.0 - exp(-t / 7000.0)) * 0.8);                                         // and the air between
-		col = mix(col, c, sa);
-		a = 1.0 - (1.0 - a) * (1.0 - sa);
+		col += c * sa * (1.0 - a);
+		a += (1.0 - a) * sa;
 	}
 	if (a <= 0.003) {
 		discard;
