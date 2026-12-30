@@ -1,9 +1,9 @@
-# Result 1230_idle_z-r29-full_gt14 (part, 36 to come, 05:57 UTC, by GT14)
+# Result 1230_idle_z-r29-full_gt14 (part, 35 to come, 06:04 UTC, by GT14)
 - branch: claude/cloud-z-r29 @ 75c42e4cc; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
-- **59 pass, 9 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 11
+- **60 pass, 9 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 11
 
-**Taken by GT14, still to come:** test_country_holds, test_country_kept, test_country_plants, test_country_rim, test_country_settings, test_country_year, test_cover, test_coverage, test_craft_guilds_integrated, test_crafting_integrated, test_creature_voices, test_creatures, test_culinary_integrated, test_culture_forms, test_culture_order, test_defeat_order, test_directional_hud, test_directional_live, test_distilleries_integrated, test_door_burn, test_dry_after_water, test_dungeon_polish_integrated, test_dungeon_puzzles_integrated, test_dungeon_roster, test_dynamic_quests, test_elbows, test_election_campaign_sim, test_emergent_contracts_integrated, test_every_place_stands, test_every_place_stands_b, test_every_place_stands_c, test_extra_screens, test_far_water, test_far_words, test_fauna_ecology_integrated, test_combat_blow_order (again, alone). What is not named is free.
-Running now: test_country_holds, test_country_kept
+**Taken by GT14, still to come:** test_country_kept, test_country_plants, test_country_rim, test_country_settings, test_country_year, test_cover, test_coverage, test_craft_guilds_integrated, test_crafting_integrated, test_creature_voices, test_creatures, test_culinary_integrated, test_culture_forms, test_culture_order, test_defeat_order, test_directional_hud, test_directional_live, test_distilleries_integrated, test_door_burn, test_dry_after_water, test_dungeon_polish_integrated, test_dungeon_puzzles_integrated, test_dungeon_roster, test_dynamic_quests, test_elbows, test_election_campaign_sim, test_emergent_contracts_integrated, test_every_place_stands, test_every_place_stands_b, test_every_place_stands_c, test_extra_screens, test_far_water, test_far_words, test_fauna_ecology_integrated, test_combat_blow_order (again, alone). What is not named is free.
+Running now: test_country_kept, test_country_plants
 
 **Nobody asked for this.** With the queue empty GT14 runs, on the newest claude/cloud-z-r29, first the reds of its own rows of 1229_222413_lead-core (are they cured?), then what the profile `full` has beyond `core` (419 suites, the core list leaves them out), in portions by the alphabet. Any request goes before it; a portion not named here is free.
 - **`test_db_barrow_traps_e2e` TE2 is still red here, NOT cured by round two** (same row, same figures as on 6cde80064; green on the owner's build). Cause and evidence, for UI: RES_1229_222413_lead-core_gt14.
@@ -78,6 +78,7 @@ Running now: test_country_holds, test_country_kept
 | test_coop_net_integrated | 75c42e4c | pass | 0 | 48 | 3162 | 0 | 0 | 1 |
 | test_country_biomes | 75c42e4c | pass | 0 | 2 | 0 | 0 | 0 | 1 |
 | test_country_ahead | 75c42e4c | pass | 0 | 152 | 3314 | 0 | 0 | 1 |
+| test_country_holds | 75c42e4c | pass | 0 | 562 | 7556 | 0 | 0 | 1 |
 
 test_db_barrow_traps_e2e  (75c42e4c):
 ```
