@@ -296,7 +296,7 @@ func _show(lv: Node, s: ValleySession, pos: Vector3, dt: float) -> void:
 		var air := _air_of(lv, "front")
 		air.wanted = true
 		air.far = m
-		air.put(String(front["state"]), pos + (front["from"] as Vector3) * m, front["from"], float(front.get("wide", _wide())), deep, dry, smoothstep(far, far * 0.8, m))
+		air.put(String(front["state"]), pos + (front["from"] as Vector3) * m, front["from"], float(front.get("wide", _wide())), deep, dry, smoothstep(far, far * 0.8, m), 1.0)
 	if not gone.is_empty() and gone_m < far:
 		var air2 := _air_of(lv, "gone")
 		air2.wanted = true
@@ -321,7 +321,7 @@ func _show(lv: Node, s: ValleySession, pos: Vector3, dt: float) -> void:
 			_airs.erase(k)
 			continue
 		if a.state != "" and not a.wanted:                        # it goes as it stood
-			a.put(a.state, a.base, a.into, a.wide, a.deep, a.dry, a.solid)
+			a.put(a.state, a.base, a.into, a.wide, a.deep, a.dry, a.solid, a.pale)
 		if not a.fade(dt) and k.begins_with("land:"):
 			a.queue_free()
 			_airs.erase(k)

@@ -12,10 +12,12 @@ extends SceneTree
 
 const LJ := preload("res://tests/life/life_journey.gd")
 const SEED := 15
+const THERE_M := 6.0                      # so near the seat or the bed he goes to he is in: a walk that ends a step short of a taken seat is no walk in the rain
 
 var checks := 0
 var fails := 0
 var v: LivingValley = null
+var _late_who := {}                      # who was still walking when last asked, and where to
 
 
 func _initialize() -> void:
@@ -99,12 +101,21 @@ func _to_front(before: int) -> Dictionary:
 	return {}
 
 
-## Of the townspeople who are not on duty, how many stand out of doors.
-func _out() -> int:
+## The townspeople whom the weather sends under a roof now: [how many, how many of them are still on their way there, more than THERE_M off].
+func _sent() -> Array:
+	var d := v.ai_director
 	var n := 0
-	for a: ValleyResidents.Agent in v.ai_director.residents.agents:
-		n += 1 if a.phase == ValleyResidents.PH_AT or a.phase == ValleyResidents.PH_WALK else 0
-	return n
+	var late := 0
+	_late_who.clear()
+	for a: ValleyResidents.Agent in d.residents.agents:
+		var plan := d.table.at_person(a.person, int(d.clock.minute_f()), d.clock.is_market_day())
+		if String(plan.get("source", "")).begins_with("town:weather"):
+			n += 1
+			var to_go := Vector2(a.pos.x, a.pos.z).distance_to(a.target)
+			late += 1 if a.phase == ValleyResidents.PH_WALK and to_go > THERE_M else 0
+			if a.phase == ValleyResidents.PH_WALK:
+				_late_who[a.key] = "%s %s to %s (%s, then %s), %.0f m to go, %.1f m/s, step %d of %d" % [a.key, plan.get("was", ""), a.zone, a.activity, a.final_phase, to_go, a.speed_now, a.path_i, a.path.size()]
+	return [n, late]
 
 
 func _front() -> void:
@@ -130,6 +141,7 @@ func _front() -> void:
 	var early_at := -1.0
 	var blind: StringName = &"?"
 	var fair := true
+	var under_way: Array = []                 # _sent() as time goes on
 	var drawn: Array = []
 	var arrived := false
 	var last_m := INF
@@ -149,6 +161,8 @@ func _front() -> void:
 				ms.append(roundi(f.m))
 			was = f.m
 			was_ms = t
+			if early != &"":
+				under_way.append(_sent())
 			if drawn.is_empty():
 				drawn = f.drawn().filter(func(r: Array) -> bool: return r[0] == "front" and float(r[3]) >= 1.0)
 		if not ran and left < 92.0:
@@ -198,6 +212,10 @@ func _front() -> void:
 	_gate("FJ2", ms.size() > 40 and up < 5.0 and quick < 75.0 and int(ms[0]) > 900, "it comes nearer all the time and never leaps", ["up %.1f" % up, "quickest %.0f m/s" % quick, ms.slice(0, 4), ms.slice(ms.size() - 6)])
 	_gate("FJ4", early != &"" and fair and early_at > 20.0 and early_at <= 46.0, "people go in before it is here, under a fair sky", [early, "%.0f min before" % early_at])
 	_gate("FJ4p", blind == &"", "planted: blind to it they stay out", blind)
+	var most: int = under_way.map(func(r: Array) -> int: return int(r[1])).max() if not under_way.is_empty() else 0
+	var last: Array = under_way.back() if not under_way.is_empty() else [0, 99]
+	_gate("FJ4c", most >= 2 and int(last[0]) >= 3 and int(last[1]) * 5 <= int(last[0]), "whoever is sent in is under a roof when it is here",
+		["most on the way at once", most, "sent and still on the way at the hour", last, _late_who, under_way.slice(0, 200).filter(func(r: Array) -> bool: return under_way.find(r) % 6 == 0)])
 	var wind := WeatherActs.wind_ms(v).normalized()
 	_gate("FJ5a", arrived and absf(_now() - float(c["at"])) < 4.0 and last_m < 60.0, "it is here in its hour", ["%.1f min off" % (_now() - float(c["at"])), last_m])
 	_gate("FJ5b", wind.distance_to(-(c["from"] as Vector3)) < 0.03, "and the wind blows from where it stood", [wind, c["from"]])
@@ -206,7 +224,7 @@ func _front() -> void:
 	_gate("FJ5c", share < 0.5 and v.atmosphere_rig.turn_share() >= 1.0 and String(v.atmosphere_rig.get_rig_telemetry()["weather_state"]) == String(c["state"]) and _f().front.is_empty(),
 		"the light goes over by degrees", [share, v.atmosphere_rig.turn_share()])
 	_gate("FJ5d", _f().drawn().filter(func(r: Array) -> bool: return r[0] == "front").is_empty(), "then only the weather he stands in is left", _f().drawn())
-	_gate("FJ4b", _out() >= 0 and life.shelter == WeatherActs.shelter(v), "and people are in for what is here", [life.shelter, _out(), ws.weather_state])
+	_gate("FJ4b", life.shelter == WeatherActs.shelter(v), "and what is asked of them is what is here", [life.shelter, ws.weather_state])
 
 
 ## A stretch of a border in the country whose far side has a harder weather than the one above him, and hours to walk it in; {}.

@@ -5,6 +5,9 @@ extends Node3D
 ## draw; nothing of it when it is not seen. The snow that falls out of it is pale and soft, rain hangs in strands, sand rolls on the ground.
 
 const FADE_S := 4.0
+const OVER_M := 60.0
+const OVER_FADE_S := 11.0
+const PALE_M := 450.0                     # from here on it takes on the paler grey one stands in when it is here
 const NOISE_PX := 256
 ## state -> colour, underside and top over the ground (m), how solid, how much falls, its slant, how streaked, how it rolls
 const LOOK := {
@@ -29,6 +32,7 @@ var deep := 900.0
 var base := Vector3.ZERO
 var dry := 0.0
 var solid := 1.0
+var pale := 0.0
 
 var _air: MeshInstance3D = null
 var _mat: ShaderMaterial = null
@@ -49,14 +53,16 @@ static func noise() -> ImageTexture:
 
 
 ## It stands with its face at `p_face` (y: the ground there) and reaches from there along `p_into`, `p_wide` m to each side. `p_dry`: it comes
-## over dry land and drives dust before it. `p_solid`: 0..1 besides its own fade (how much of it can be seen from so far).
-func put(p_state: String, p_face: Vector3, p_into: Vector3, p_wide: float, p_deep: float, p_dry := 0.0, p_solid := 1.0) -> void:
+## over dry land and drives dust before it. `p_solid`: 0..1 besides its own fade (how much of it can be seen from so far). `p_pale`: 1 for the one that
+## comes over him.
+func put(p_state: String, p_face: Vector3, p_into: Vector3, p_wide: float, p_deep: float, p_dry := 0.0, p_solid := 1.0, p_pale := 0.0) -> void:
 	var l: Dictionary = LOOK.get(p_state, LOOK["rain"])
 	if _air == null:
 		_build()
 	state = p_state
 	dry = p_dry
 	solid = p_solid
+	pale = p_pale
 	base = p_face
 	into = p_into
 	wide = p_wide
@@ -64,7 +70,8 @@ func put(p_state: String, p_face: Vector3, p_into: Vector3, p_wide: float, p_dee
 	var tall := float(l["top"]) * 1.35 + 90.0
 	(_air.mesh as BoxMesh).size = Vector3(p_wide * 2.0, tall + 90.0, p_deep + 120.0)
 	_air.global_transform = Transform3D(Basis.looking_at(p_into, Vector3.UP), p_face + p_into * p_deep * 0.5 + Vector3(0.0, (tall - 90.0) * 0.5, 0.0))
-	_mat.set_shader_parameter(&"tint", Color(l["c"] as Color, float(l["solid"]) * p_solid * smoothstep(0.0, 1.0, shown)))
+	var near := p_pale * (1.0 - smoothstep(0.0, PALE_M, far))
+	_mat.set_shader_parameter(&"tint", Color((l["c"] as Color).lightened(0.38 * near), float(l["solid"]) * p_solid * smoothstep(0.0, 1.0, shown)))
 	_mat.set_shader_parameter(&"foot_tint", Color(DUST, p_dry * (0.8 if p_state == "storm" else (0.5 if p_state == "rain" else 0.0))))
 	_mat.set_shader_parameter(&"flicker", 1.0 if p_state == "storm" else 0.0)
 	_mat.set_shader_parameter(&"into", Vector2(p_into.x, p_into.z))
@@ -88,9 +95,9 @@ func _build() -> void:
 	add_child(_air)
 
 
-## Its fade over `dt` seconds: true while something of it is seen.
+## Its fade over `dt` seconds: true while something of it is seen. What was over his head goes as slowly as the sky's light goes over.
 func fade(dt: float) -> bool:
-	shown = move_toward(shown, 1.0 if wanted else 0.0, dt / FADE_S)
+	shown = move_toward(shown, 1.0 if wanted else 0.0, dt / (FADE_S if wanted or far > OVER_M else OVER_FADE_S))
 	if _air != null:
 		_air.visible = shown > 0.0
 	if shown <= 0.0 and not wanted:
