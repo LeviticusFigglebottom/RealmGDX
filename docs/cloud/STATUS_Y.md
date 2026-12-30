@@ -1,5 +1,15 @@
 # STATUS Y (cloud lead Y: encounters, villains, places worth finding)
 
+**2026-12-30, the six great places are in work.** Design: `y/GREAT_SIX.md`. The engine for them (hosts of a hundred in one draw, one form many times, a body that knows how its moment ended, moments that reach further than 95 m) is on `claude/cloud-y-great`; the twenty moments' data test 25/25 on it, five of the twenty kinds played on the stage, all green.
+
+| part | branch | state |
+|---|---|---|
+| battlefield, then kurgan | `claude/cloud-y-great-battle-kurgan` | begun |
+| lighthouse, then chalk horse | `claude/cloud-y-great-light-horse` | begun |
+| drowned village, then frozen ship | `claude/cloud-y-great-village-ship` | begun |
+
+Nothing here is for the running batch.
+
 **2026-12-30 08:52 UTC. New session started** on the lead's choice of the six great places. Order of work: battlefield, kurgan, lighthouse, chalk horse, drowned village, frozen ship; after them the 68 kinds without a moment. Base `claude/cloud-y-places-r29` a3d28a006d. If another Y session is awake: write here before you take any of it.
 
 **2026-12-30 08:35 UTC. READY for batch 12: `claude/cloud-y-places-r29` a3d28a006dd7034bfef64fe0689eeae564a0943d** (on `claude/cloud-z-r29` 29fac0fece; no C++, no library, no place, road or ground moves; an older save opens, its places simply have a moment now, those without a body have none).
