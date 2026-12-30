@@ -18,7 +18,20 @@ static func _out(p: Variant, m: PlaceMoment) -> void:
 ## From the bank up the ramp and over the boards: straight from the post he would go into the water.
 static func _in(p: Variant, m: PlaceMoment) -> void:
 	for q: Vector3 in [m.at(0.0, 13.0), m.at(0.0, 9.8), m.at(0.0, 6.2), m.hook_at("way", 0.0, 2.0), m.hall()]:
-		await p.walk_keys(q, 0.5, 15.0)
+		var left: float = await p.walk_keys(q, 0.5, 15.0)
+		if left > 1.0:
+			print("    not up to %s: %.1f m short, he %s in the body's own metres, height %.2f; touches %s" % [m.local(q), left, m.local(m.me()), m.me().y - m.floor_y, _touches(p)])
+
+
+## What bars his way.
+static func _touches(p: Variant) -> Array:
+	var a: Variant = p.v.player_actor
+	var out: Array = []
+	if a is CharacterBody3D:
+		for i in (a as CharacterBody3D).get_slide_collision_count():
+			var c := (a as CharacterBody3D).get_slide_collision(i)
+			out.append("%s at %s, normal %s" % [(c.get_collider() as Node).get_path() if c.get_collider() is Node else "?", c.get_position() - (a as Node3D).global_position, c.get_normal()])
+	return out
 
 
 static func _roll(t: Variant, p: Variant, m: PlaceMoment) -> bool:

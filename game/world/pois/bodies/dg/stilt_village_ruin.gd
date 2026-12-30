@@ -26,6 +26,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	c.take(0.0, 7.0, 1.6, 7.0)
 	D.tread(c, spec, 0.0, 9.6, 14.4, 1.4)
 	D.ramp(c, "plank", Vector3(0.0, 0.0, 9.4), Vector3(0.0, DECK, 6.4), 1.5)
+	_foot(c)
 	for x: float in [-0.66, 0.66]:
 		for q in 2:
 			D.box(c, "timber", x - 0.12, FOOT, 6.4 + 1.3 * float(q) - 0.12, x + 0.12, DECK - 0.3 - 0.8 * float(q), 6.4 + 1.3 * float(q) + 0.12)
@@ -86,6 +87,18 @@ static func _platform(c: PoiCanvas, p: Vector3, w: float, d: float) -> void:
 		f.box("timber", Vector3(-w * 0.5, -0.3, z - 0.1), Vector3(w * 0.5, -0.125, z + 0.1))
 		for x: float in [-w * 0.5 + 0.15, w * 0.5 - 0.15]:
 			f.box("timber", Vector3(x - 0.125, FOOT - p.y, z - 0.125), Vector3(x + 0.125, -0.125, z + 0.125))
+
+
+## Where the bank falls away the ramp goes on down to it, a foot for two along: it had ended at the floor's height, 0.4 m over the land, and
+## whoever came to it stood before its edge (found by keys on seed 5; the drowned village had the same).
+static func _foot(c: PoiCanvas) -> void:
+	for k in range(c.vk(9.4), c.vk(12.6)):
+		var y := c.gy - 1 - int((float(k - c.vk(9.4)) + 0.5) * 0.5)
+		for i in range(c.vi(-0.75), c.vi(0.75)):
+			var l := c.ground_at(i, k)
+			if y >= l and l < c.gy:
+				c.fill("soil", i, maxi(l - 2, 1), k, i, y, k)
+				c.fill_id(c.shade("plank", (k - c.vk(9.4)) / 4, 3, 1), i, y, k, i, y, k)
 
 
 ## A walk between two points of the same height; its rails and ropes are of the dress.
