@@ -1,7 +1,7 @@
-# Result 1230_161035_worldgen_gt8 (0 answered, 13 to come, 30 December 16:21 UTC, by GT8)
+# Result 1230_161035_worldgen_gt8 (6 answered, 7 to come, 30 December 16:24 UTC, by GT8)
 - branch: claude/prod-worldgen-five@a66afba4; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: test_seats_part0, test_seats_part1, test_seats_part2. Waiting: test_journey_countries, test_journey_countries_REV5, test_people_halls, test_people_walls, test_seats_part0_rev5, test_seats_part3, test_seats_small1, test_settlement_placement_towns, test_town_forms, test_two_countries.
+**Taken by GT8.** Running: test_journey_countries, test_people_walls, test_town_forms. Waiting: test_journey_countries_REV5, test_seats_part0_rev5, test_settlement_placement_towns, test_two_countries.
 
 Taken by GT8, 16:17 UTC, everything GT14 does not name: test_seats (its parts and small=1), test_town_forms, test_people_walls, test_people_halls, test_two_countries, test_journey_countries, test_settlement_placement with REALM_COUNTRY=towns.
 
@@ -9,3 +9,34 @@ By their own code test_seats lays the country of number GROUNDED and test_journe
 
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
 |---|---|---|---|---|---|
+| test_people_halls | PASS | 0 | 61 | 0 | 0 |
+| test_seats_part0 | PASS | 0 | 166 | 0 | 0 |
+| test_seats_part1 | PASS | 0 | 130 | 0 | 0 |
+| test_seats_part2 | PASS | 0 | 147 | 0 | 0 |
+| test_seats_part3 | PASS | 0 | 110 | 0 | 0 |
+| test_seats_small1 | PASS | 0 | 118 | 0 | 0 |
+
+**test_people_halls** (rc=0, 61 s)
+```
+SUMMARY PASS
+```
+
+**test_seats_part0** (rc=0, 166 s)
+```
+```
+
+**test_seats_part1** (rc=0, 130 s)
+```
+```
+
+**test_seats_part2** (rc=0, 147 s)
+```
+```
+
+**test_seats_part3** (rc=0, 110 s)
+```
+```
+
+**test_seats_small1** (rc=0, 118 s)
+```
+```
