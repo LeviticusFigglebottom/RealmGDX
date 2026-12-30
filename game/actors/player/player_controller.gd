@@ -1555,6 +1555,7 @@ const BIG_SLIDE_NEAR_M := 2.0
 const BIG_SLIDE_RATE := 0.6               # rad/s
 var _big_slide := 0.0
 var _big_drawn := false
+const WALL_SHOULDER_M := 0.9              # where there is no room for the arm: so far aside only, or he is out of the picture
 const WALL_CLEAR_M := 1.1                 # so far from his head the lens shows him, however short its arm
 static var wall_view := true              # (test_wall_camera plants false)
 const BIG_RATE := 1.6                     # per second, 0 to 1
@@ -1701,7 +1702,7 @@ func _tilt_for(lens: Vector3, pitch: float, feet: Vector3) -> float:
 
 ## The locked view's shoulder for the foe he is at.
 func _lock_shoulder() -> float:
-	return lerpf(float(TP_PROFILES[&"locked"]["shoulder"]), BIG_SHOULDER_M, _big)
+	return lerpf(float(TP_PROFILES[&"locked"]["shoulder"]), WALL_SHOULDER_M if wall_view and lock_tight and is_locked() else BIG_SHOULDER_M, _big)
 
 
 func _lock_side_angle() -> float:
@@ -1834,6 +1835,14 @@ func _lock_view_score(body_origin: Vector3, to_foe: Vector3, dist: float, v: Vec
 	# (Stage four: 4 was less than a long boom could win. From a corner of the cistern the lens stood 3.4 m off, square to the
 	# line, with the locked spider out of the picture: nothing outweighs losing the foe now, his own view included.)
 	score -= clampf((off_axis - half_h * 0.7) / (half_h * 0.3), 0.0, 1.0) * 10.0
+	if wall_view and _big > 0.0:
+		# Before a big foe, at a wall: the hero himself has to be in the picture too (the lens came to stand beside him, looking past him),
+		# and the lens not in the foe's skin.
+		var him := cb.inverse() * (body_origin + Vector3(0.0, 1.25 * body_scale, 0.0) - lens)
+		var aside := atan2(absf(him.x), maxf(-him.z, 0.01))
+		score -= clampf((aside - half_h * 0.65) / (half_h * 0.3), 0.0, 1.0) * 8.0 * _big
+		var skin := Vector2(foe.x - lens.x, foe.z - lens.z).length() - 0.5
+		score -= clampf((1.0 - skin) / 0.5, 0.0, 1.0) * 5.0 * _big
 	var space := actor.get_world_3d().direct_space_state
 	# How much of the frame is a wall at the lens: the open distance toward the left and right thirds of the view.
 	var open := 0.0
