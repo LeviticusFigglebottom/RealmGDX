@@ -1,7 +1,7 @@
-# Result 1230_145732_perf-sleepdiag2_gt13 (part, 1 to come, 15:19 UTC, by GT13)
+# Result 1230_145732_perf-sleepdiag2_gt13 (finished, 15:37 UTC, by GT13)
 - branch: claude/prod-perf-sleepdiag-2 @ bef6eeb867; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, run directly with the suite's own --fixed-fps, up to 3 other jobs beside
 - **Taken by GT13, 14:58 UTC: test_sleep_diag, test_sleep_diag run 2.** What is not named here is free.
-- **1 pass, 0 not, 1 to come**; SCRIPT ERROR lines: 0; runs with leaks or orphans at exit: 0
+- **2 pass, 0 not, 0 to come**; SCRIPT ERROR lines: 0; runs with leaks or orphans at exit: 0
 
 **Run 1, all 14 lines with SLEEPDIAG, whole:**
 ```
@@ -21,8 +21,7 @@ SLEEPDIAG      000,"town":869199999},"elders":{},"empty":{},"expect":[],"funeral
 SLEEPDIAG wake card tick 2879640 people 526870023
 ```
 
-Still to come: test_sleep_diag run 2
-
 | suite | commit | verdict | seconds | peak GB | jobs beside | SCRIPT ERROR |
 |---|---|---|---|---|---|---|
 | test_sleep_diag | bef6eeb867 | PASS | 335 | 4.6 | 1 | 0 |
+| test_sleep_diag run 2 | bef6eeb867 | PASS | 307 | 4.6 | 1 | 0 |
