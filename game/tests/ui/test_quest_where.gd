@@ -10,6 +10,11 @@ extends SceneTree
 ##   QW6  every stage of the seven great lines meets at a place that has a point; a line that waits says so
 ##   QW7  the gate: day and night, every entry above has a place or a reason. Planted: a kind nobody knows is caught
 ##   QW9  whoever is at home is marked by their own door, and the goal line says they are in; planted: as it was, no mark
+##   QW10 the line and the mark speak of the same thing (S32): the caller of his past has given him something to do, and the mark goes
+##        there although an errand is pinned; he follows the errand by hand, and both speak of that. Planted: the mark went on to the errand
+##   QW11 the town's own work: the line says what to buy and where, then where to hand it in; the mark goes to a stall that sells it,
+##        and what no kept stall deals in is behind one counter. Planted: any stall, the notice's own sentence, and not to be had
+##   QW12 a step before a kept counter the key trades; planted: a bare board
 ##   QW8  planted: the old rule (whoever gave it) fails QW1 to QW3
 ##   godot --headless --path game --script res://tests/ui/test_quest_where.gd   (exit = failures)
 
@@ -120,7 +125,7 @@ func _givers(book: ValleyErrands) -> Array:
 				wrong.append([id, "hearer"])
 			(v.session.quest_log.accepted_entry(0, qid)["notes"] as Array).append(String(r["told_note"]))
 		else:
-			if not stalls.any(func(s: Vector2) -> bool: return s.distance_to(Vector2(p.x, p.z)) < 0.1):
+			if not (p == Vector3.INF and Where.why_none(v, 0, _entry(qid)) == "shut") and not stalls.any(func(s: Vector2) -> bool: return s.distance_to(Vector2(p.x, p.z)) < 0.1):
 				wrong.append([id, "stall", p])
 			v.session.surfaces.credit_goods(0, StringName(String(g["good"])), int(g["count"]))
 		if not _is_one_of(qid, _at(qid), [String(r["giver"])]):
@@ -128,6 +133,99 @@ func _givers(book: ValleyErrands) -> Array:
 		if not g.has("tell"):
 			v.session.surfaces.credit_goods(0, StringName(String(g["good"])), -int(g["count"]))
 	return wrong
+
+
+## The line as the HUD asks for it.
+func _line() -> String:
+	return ValleyFirstHour.of(v).goal()
+
+
+func _a_word() -> void:
+	var book := v.session.quest_board.errand_book()
+	var ql := v.session.quest_log
+	ValleyOrientation.of(v).choose("skip")
+	book.take_asked(0, "the_slate")
+	ql.pin_quest(0, ValleyErrands.quest_id_of("the_slate"))
+	var parts: Dictionary = TownLifeLog.of(v.session).slot(0)["parts"]
+	var was: Variant = parts.get(TownKin.PART)
+	parts[TownKin.PART] = {"v": 1, "kind": "mentor", "world": "hungry", "name": "Edyth Barrow", "caller": "Edyth Barrow", "pid": "0", "key": "edyth_barrow", "role": "priest", "op": 20,
+		"sid": str(int(v.session.active_settlement_id)), "state": "taken", "step": 0, "start": 0, "day": 0, "quiet": 0}
+	var at: Vector3 = TownDuty._spot(v, TownKin.open_step(TownKin.record(v)))
+	var line := _line()
+	var g := Goal.goal(v, 0)
+	Goal.planted_wordless = true
+	var old := Goal.goal(v, 0)
+	Goal.planted_wordless = false
+	ql.mark_entry(0, ValleyErrands.quest_id_of("the_slate"), Goal.BY_HAND, 1)
+	var line2 := _line()
+	var g2 := Goal.goal(v, 0)
+	u.check(line.contains("granary") and at.is_finite() and Goal._flat2(g.get("pos", Vector3.INF), at) < 0.5 and not String(old.get("key", "")).begins_with("given"),
+		"QW10 the caller's word: the line and the mark go to the same place; planted, the mark leads elsewhere", [line, g, at, old])
+	u.check(line2.contains("slate") and String(g2.get("key", "")) == ValleyErrands.quest_id_of("the_slate"), "QW10 what he follows by hand goes before it, in both", [line2, g2])
+	if was == null:
+		parts.erase(TownKin.PART)
+	else:
+		parts[TownKin.PART] = was
+
+
+func _town_work() -> void:
+	var s := v.session
+	var book := s.quest_board.errand_book()
+	var dp := v.call(&"_deeds_presenter") as ValleyDeedsPresenter
+	var board := s.price_board()
+	var iron: Dictionary = (board.get("goods", []) as Array).filter(func(x: Dictionary) -> bool: return String(x["theme_id"]) == "iron")[0]
+	var doc := ThemeData.table(ValleyErrands.TOWN_REL)
+	var r := book._town_row(doc, (doc["work"] as Array).filter(func(w: Dictionary) -> bool: return String(w["good"]) == "iron")[0], iron, 1)
+	r["until"] = 999999
+	(s.quest_board.town_work.get_or_add("rows", []) as Array).append(r)
+	var qid := ValleyErrands.quest_id_of(String(r["id"]))
+	book.accept(0, String(r["id"]))
+	s.quest_log.pin_quest(0, qid)
+	var places := (v.ai_director.residents as ValleyResidents).places
+	var keeper := _agent("maelis_coin")
+	var out: Array = []
+	for i: int in [3, 2]:                                   # timber and stone; then iron
+		for a: ValleyResidents.Agent in (v.ai_director.residents as ValleyResidents).agents:
+			a.activity = "stroll"
+		var at := places.anchor("market", "stall_vendor", i)
+		keeper.pos = places.ground(at)
+		keeper.activity = "stall_front"
+		keeper.phase = ValleyResidents.PH_AT
+		v.remove_meta(&"goal_stalls_seen")
+		v.remove_meta(&"goal_stall")
+		var front := dp.stall_front_at(i, 0.0)
+		out.append(Goal._flat2(_at(qid), front) < 0.1 and dp.goods_at(i).has("iron"))
+		ValleyDeedsPresenter.planted_no_errand_goods = true
+		out.append(dp.goods_at(i).has("iron"))
+		out.append(_at(qid).is_finite())
+		Goal.planted_any_goods = true
+		out.append(_at(qid).is_finite())
+		Goal.planted_any_goods = false
+		ValleyDeedsPresenter.planted_no_errand_goods = false
+		mute.clear()
+	u.check(out == [true, false, false, true, true, true, true, true], "QW11 the mark goes to a counter that has it, and one has it whoever keeps the stalls; planted, a stall without", out)
+	var buy := _line()
+	ValleyErrands.planted_notice_line = true
+	var old := _line()
+	ValleyErrands.planted_notice_line = false
+	s.surfaces.credit_goods(0, &"iron", int((r["goal"] as Dictionary)["count"]))
+	var hand := _line()
+	s.surfaces.credit_goods(0, &"iron", -int((r["goal"] as Dictionary)["count"]))
+	u.check(buy.begins_with("Buy ") and buy.contains("stall") and hand.contains("notice board") and old.contains(" here ") and not old.contains("stall"),
+		"QW11 the line says what to buy and where, then where to hand it in; planted, the notice's own sentence", [buy, hand, old])
+
+	var front2 := dp.stall_front_at(2, 0.0)
+	var vendor := places.anchor("market", "stall_vendor", 2)
+	var off := (Vector2(front2.x, front2.z) - vendor).normalized() * 1.5
+	var was := v.player_actor.global_position
+	v.player_actor.global_position = places.ground(Vector2(front2.x, front2.z) + off)
+	var ids := func() -> Array: return v._cands_people(v.player_actor.global_position, Vector3(-off.x, 0, -off.y)).map(func(c: Dictionary) -> String: return String(c["kind"])).filter(func(k: String) -> bool: return k.begins_with("deeds_stall"))
+	var now: Array = ids.call()
+	ValleyDeedsPresenter.planted_deaf_counter = true
+	var then: Array = ids.call()
+	ValleyDeedsPresenter.planted_deaf_counter = false
+	v.player_actor.global_position = was
+	u.check(now == ["deeds_stall"] and then == ["deeds_stall_shut"], "QW12 a step before a kept counter he can trade; planted, a bare board", [now, then])
 
 
 func _quest(qid: String, kind: String, sid: int) -> Dictionary:
@@ -255,6 +353,10 @@ func _go() -> void:
 
 	(v.ai_director.residents as ValleyResidents).agents.map(func(a: ValleyResidents.Agent) -> void: a.phase = ValleyResidents.PH_AT)
 	PleaBook.of(s).runs(0).clear()
+	clean.call()
+	_a_word()
+	clean.call()
+	_town_work()
 	clean.call()
 	Where.planted_giver = true
 	var o := [_errands(book).size(), _givers(book).size(), _pleas().size()]
