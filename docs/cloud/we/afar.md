@@ -26,3 +26,20 @@ sim); numbers: `front` in `data/world/weather_acts.json`; walked by `game/scenes
 ## For other lanes
 `WeFront.asks(host, minute)` is what weather asks of whoever has a roof, before it is here; `WeatherActs.shelter` stays what it asks now. `WeFront.coming(host)` is the front itself.
 The rig takes `turn_fade_s` on a snapshot. Nothing is saved, nothing under `chronicle/`, no DLL, no bake.
+
+## Proof (Linux headless; pictures on llvmpipe, NOT GPU-verified)
+- `test_we_front` 21/21: 230 fronts of 24 worlds came in the state, the hour, the wind and the pace they were seen in, none came unsaid; a front from the wrong side, one that
+  keeps its pace, a light that switches and one who asks only today's sky are caught.
+- `test_we_front_e2e` 13/13 and 5/5 (New Journey, `part=front`, `part=lands`; two halves, for memory): in its hour to 0.2 minutes, no faster than 20 m/s; after F9 within 3 m; 7 of the 8 whom a storm
+  sends in are in at its hour (2 of them seen walking); over a border by keys the bank becomes the front, no faster than 12 m/s.
+- Cost: 47 us of the main thread a frame, 3.3 ms at most (once, when an hour's weather of a land is asked first). Drawing, on llvmpipe at 640 x 360 over an empty frame: old cap 10 ms far
+  (a tenth of the picture) and 36 ms from within; new front 23 ms far (four tenths of the picture) and 27 ms from within. No number of a graphics card.
+- `we_front_film.gd` takes the pictures: `-- out=<dir> state=storm|snow|rain at=95,55,20,2,-12`.
+
+## Not proved, or open
+- Sand, blizzard, dust and lightning were seen in a bare scene only, not in the game. A fog front is a low bank; nobody has judged it in the game.
+- Travellers on the road take shelter when it is here, not before.
+- After a load he is told of the front once more, as of every sign.
+- After an entry in the last minutes of an hour a land's weather has only that long to come: it then comes at up to 40 m/s.
+- Odile Vane, sent to the Flagon by a storm, walks on the spot one metre from her seat (PEOPLE).
+- One nameless object leaks at the exit of two WE journeys, with this work and without it.
