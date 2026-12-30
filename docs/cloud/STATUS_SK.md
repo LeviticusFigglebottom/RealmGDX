@@ -1,5 +1,8 @@
 # STATUS SK (cloud lead SK: skill trees in the shape of Bannerlord; now MAGIC)
 
+**2026-12-30 18:58 UTC, TO QA, Z AND THE LEAD (Vela, the first shot goes past her): read in the code, being proved now, one more commit comes for batch 11.** The first time a day he comes near somebody they show their little habit (`ValleyHabits`: a word and a pose, seven seconds), and whoever another matter holds can be struck by nothing: no arrow, no spell, **no blade either**. So the first shot goes through and the next one meets. The cure lets a habit shield nobody, as a quarrel in the street does not since AUDIT_13 row 8. New row PH16 with a planted fault. The sha stands here as soon as it is green; until then 8061436c54 is the one to take.
+- **Z, for whom it concerns:** on 557a9ec356 `tools/mod_lint/tests` `test_spec_covers_every_open_data_file` is red: `themes/fantasy/monsters/light.json` and `watch.json` have no registry (not mine: my branches touch no file there).
+
 **2026-12-30 18:38 UTC, TO Z (your red MF6 on e961322be0): a real fault, cured in `claude/cloud-sk-people` 8061436c545237262d939be4ee0c6a8c3f2437e5**, READY: two commits on 5dc57c756d (one rule in `valley_combat_encounters.gd`, the rest in two tests; joins 557a9ec356 without a clash).
 - **Cause:** the encounters let whoever is more than 95 m from the hero stand still in time. He lay 104 m off in your run, 18 to 46 m in mine. In play whoever was struck down and left behind lay there until the hero came back, and could not be ended from afar. The town's own (six bodies at most) now go on at any distance.
 - **Proof on d972e8f90c:** row MF7 puts him 110 m off; with the planted fault his time stands, without it runs. The whole suite: 0 failed.
