@@ -1,8 +1,8 @@
-# Result 1230_085504_worldgen_gt12 (part, 5 to come, by GT12, 09:26 UTC)
+# Result 1230_085504_worldgen_gt12 (part, 9 to come, by GT12, 09:26 UTC)
 - branch: claude/prod-country-b11 @ a304b32025; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
-- **11 pass, 2 not, 5 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 5
+- **13 pass, 2 not, 9 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 5
 
-**GT12 holds: test_wild_monsters, test_horse_ride, test_homes_inside, test_culture_halls, test_rock_bars.again.** What is not named here or below is free.
+**GT12 holds: test_homes_inside, test_culture_halls, test_rock_bars.again, test_horse_ground, test_place_ground, test_post_rail, test_region_callers, test_river_fall, test_village_ground.** What is not named here or below is free.
 
 **Point 2, the old journeys: nothing differs.** 20,397 sums on A, all of them there on B with the same value, seeds 1 and 6, numbers 0, 1 and 2. B has 56 more, only the new keys `own_houses` and `shape` of its hamlets, as the lane expects.
 **Point 1, test_every_script_loads: red, one file, a test:** `world/nature/tests/test_falls_rim.gd:50` calls `_lips()` with 7 arguments where 8 are wanted. No script of the game is named. Until that is mended test_falls_rim (point 3) cannot load. Not repeated: a parse error stays.
@@ -58,6 +58,11 @@ B: DONE s6 r2: 3 places, 87 sites, 15 pages, 1914 sums
 **Cause of the red file:** cloud-z's `_lips` has an eighth argument `home` (a73f4df054, ground_carpet.gd:846), SLOPES' test_falls_rim (ba0d5da3aa) calls it with seven. Cure: `null, false)` at line 50. The row zz_falls_rim_repaired is that test with this one word added, in a copy.
 **Also taken by GT12, 09:12 UTC:** test_rock_body, test_rock_in_country, test_rock_bars, test_built_waters, test_wild_monsters, test_horse_ride, test_homes_inside, test_culture_halls.
 
+**Also taken by GT12, 09:28 UTC, nobody having named them:** test_place_ground, test_post_rail, test_region_callers, test_river_fall, test_village_ground, and test_horse_ground: there is no test_horse_terrain on this commit, and that is the nearest name.
+
+**test_rock_bars RW9: green on ba0d5da3aa** (RES_1230_034024_slopes-head_gt11), red on the join. The good halves hold (no rock on the road, no cart met, the man walks 56 of 56 m). What fails is the plant: looked for beside the road, rock is found at 0 places. So either the join's country has the road nearest a steep side somewhere else, where no rock stands beside it, or that rock is no longer laid; test_rock_in_country, green here, speaks against the second.
+**zz_falls_rim_repaired is green:** with the one word at line 50 test_falls_rim passes on the join.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | beside at start |
 |---|---|---|---|---|---|---|
 | country_sums_A_seed1 | a73f4df0 | pass | 277 | 3.2 | 0 | 1 |
@@ -67,11 +72,13 @@ B: DONE s6 r2: 3 places, 87 sites, 15 pages, 1914 sums
 | test_built_waters | a304b320 | pass | 44 | 3.1 | 0 | 1 |
 | test_country_kept | a304b320 | pass | 686 | 4.8 | 0 | 2 |
 | test_every_script_loads | a304b320 | **FAIL** rc=1 | 173 | 3.0 | 1 | 2 |
+| test_horse_ride | a304b320 | pass | 57 | 3.1 | 0 | 2 |
 | test_kept_ground_newer | a304b320 | pass | 309 | 4.8 | 0 | 1 |
 | test_pass_pages_kept | a304b320 | pass | 269 | 3.2 | 0 | 1 |
 | test_rock_bars | a304b320 | **FAIL** rc=1 | 279 | 4.9 | 0 | 1 |
 | test_rock_body | a304b320 | pass | 44 | 3.0 | 0 | 1 |
 | test_rock_in_country | a304b320 | pass | 237 | 5.0 | 0 | 1 |
+| test_wild_monsters | a304b320 | pass | 93 | 3.1 | 0 | 2 |
 | zz_falls_rim_repaired | a304b320 | pass | 118 | 4.3 | 0 | 1 |
 
 **test_every_script_loads** @ a304b320 (rc=1, 173 s)
