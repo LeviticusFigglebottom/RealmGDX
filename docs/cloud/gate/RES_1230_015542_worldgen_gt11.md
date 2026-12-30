@@ -1,6 +1,6 @@
-# Result 1230_015542_worldgen_gt11 (part, 38 to come, 03:11 UTC, by GT11)
+# Result 1230_015542_worldgen_gt11 (part, 37 to come, 03:11 UTC, by GT11)
 - branch: claude/prod-worldgen-number4 @ 580f8a80; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
-- first runs: **8 pass, 10 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **8 pass, 11 not**; SCRIPT ERROR lines, all runs: 0
 
 taken by GT11, 02:07 UTC: the whole request, the six that decide first.
 
@@ -13,7 +13,7 @@ taken by GT11, 02:07 UTC: the whole request, the six that decide first.
 - test_we_settlement_sky SS1, SS2, seed 4: 3 of 12 people out at 11:00; green on the base. It is the same kind of row as WJ4: few people out of doors by day.
 - test_country_holds: green on both, but 1527 s here against 468 s on the base (each beside other games).
 
-Still to come: test_biome_fauna, test_biome_flora, test_biome_looks (again, alone), test_country_ahead, test_db_mouths, test_dress_countries, test_dungeon_roster, test_far_water, test_gate_roads_clear, test_modkit_pack_e2e, test_n_angling_e2e, test_n_roles_count, test_over_the_way, test_place_asks, test_place_ground, test_place_room, test_places_apart, test_poi_setpieces, test_post_rail, test_region_lay, test_region_pages, test_region_sites, test_roadside, test_site_dungeon_story, test_site_presets, test_site_puzzles_by_hand, test_snow_rule, test_walk_smooth, test_we_hamlet_sky (again, alone), test_we_road_ahead, test_we_roof_every_km, test_we_settlement_sky (again, alone), test_we_water_unit, test_wide_country, test_wide_journey (again, alone), test_wild_country_data, test_wild_monsters, test_wild_scenic_lands
+Still to come: test_biome_fauna, test_biome_flora, test_biome_looks (again, alone), test_country_ahead, test_db_mouths, test_dress_countries, test_dungeon_roster, test_far_water, test_gate_roads_clear, test_modkit_pack_e2e, test_n_angling_e2e, test_n_roles_count, test_over_the_way, test_place_asks, test_place_ground, test_place_room, test_places_apart, test_poi_setpieces, test_post_rail, test_region_lay, test_region_pages, test_region_sites, test_roadside, test_site_dungeon_story, test_site_presets, test_site_puzzles_by_hand, test_snow_rule, test_walk_smooth, test_we_hamlet_sky (again, alone), test_we_road_ahead, test_we_roof_every_km, test_we_settlement_sky (again, alone), test_wide_country, test_wide_journey (again, alone), test_wild_country_data, test_wild_monsters, test_wild_scenic_lands
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -40,6 +40,7 @@ Still to come: test_biome_fauna, test_biome_flora, test_biome_looks (again, alon
 | test_we_hamlet_sky | 580f8a80 | **FAIL** rc=1 | 138 | 3.2 | 0 | 1 | 2 |
 | test_hamlet_book (base 62c9a3d8) | 62c9a3d8 | pass | 214 | 3.2 | 0 | 0 | 2 |
 | test_we_hamlet_sky (base 62c9a3d8) | 62c9a3d8 | **FAIL** rc=1 | 69 | 3.2 | 0 | 1 | 2 |
+| test_we_water_unit | 580f8a80 | **FAIL** rc=1 | 136 | 3.9 | 0 | 0 | 2 |
 
 **test_wide_journey** @ 580f8a80 (rc=1, 424 s)
 ```
@@ -103,4 +104,10 @@ FAIL HS5 seed 1: they go in under it on their own feet, and come out  [[0, 6], i
 **test_we_hamlet_sky (base 62c9a3d8)** @ 62c9a3d8 (rc=1, 69 s)
 ```
 FAIL HS5 seed 1: they go in under it on their own feet, and come out  [[0, 7], in the storm [4, 7], after [0, 7], fastest 0.90 m/s]
+```
+
+**test_we_water_unit** @ 580f8a80 (rc=1, 136 s)
+```
+FAIL H (fault) with a cell before her that she never asked about she slipped through at 0
+FAIL H (fault) a horse that does not scramble up a bank is caught in the river at 0 places
 ```
