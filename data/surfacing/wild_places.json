@@ -742,7 +742,19 @@
   "straw_from_hat": "a straw out of somebody's hat",
   "three_ribbons": "three ribbons in a knot",
   "toll_stone_chip": "a warm chip of the toll stone",
-  "wall_pear": "a dried pear from the best garden"
+  "wall_pear": "a dried pear from the best garden",
+  "grey_shell_shard": "a shard of grey shell",
+  "nine_hundred_crust": "a crust nine hundred years old",
+  "soot_kings_head": "a piece of soot with a king's head in it",
+  "thin_grey_scale": "a grey scale, worn thin",
+  "drawn_bolt": "a bolt from a ship's door",
+  "fifteenth_bowl": "a ship's bowl, washed",
+  "grey_stocking": "one grey stocking",
+  "prison_spoon": "a spoon, worn down on one side",
+  "cliff_honey_cake": "a honey cake in a leaf",
+  "husk_broom": "a small broom of husks",
+  "red_paint_pot": "a little pot with red in it",
+  "worn_rung": "a rung, worn thin"
  },
  "templates": {
   "shrine": {

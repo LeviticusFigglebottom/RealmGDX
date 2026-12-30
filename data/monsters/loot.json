@@ -2596,7 +2596,19 @@
   "straw_from_hat": {"tags": ["luxury"], "value": 6.0, "uses": ["trophy"], "doc": "It came over a wall with the ball, and nobody wants it back.", "stack": 20, "unique": true},
   "three_ribbons": {"tags": ["luxury"], "value": 10.0, "uses": ["trophy"], "doc": "All three, and home. A hound has had one of them in his mouth.", "stack": 20, "unique": true},
   "toll_stone_chip": {"tags": ["luxury"], "value": 14.0, "uses": ["trophy"], "doc": "It has been held for a long time in a large hand. Whoever shows it at a bridge is not asked for coppers.", "stack": 20, "unique": true},
-  "wall_pear": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "It grew flat against a wall, on the warm side. Say that it is from a cousin.", "stack": 20, "unique": true}
+  "wall_pear": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "It grew flat against a wall, on the warm side. Say that it is from a cousin.", "stack": 20, "unique": true},
+  "grey_shell_shard": {"tags": ["luxury"], "value": 14.0, "uses": ["trophy"], "doc": "As thick as a plate, and broken from the inside. Whoever it was did not look back.", "stack": 20, "unique": true},
+  "nine_hundred_crust": {"tags": ["luxury"], "value": 11.0, "uses": ["trophy"], "doc": "From the first two evenings. They had shared it fairly: the marks of the one are the size of a thumb, and those of the other are the size of a door.", "stack": 20, "unique": true},
+  "soot_kings_head": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "The wrong way round, and very sharp. It is what gold leaves behind if one lies on it for long enough.", "stack": 20, "unique": true},
+  "thin_grey_scale": {"tags": ["luxury"], "value": 16.0, "uses": ["trophy"], "doc": "As big as a hand. One side is worn quite smooth, from lying round something for a very long time.", "stack": 20, "unique": true},
+  "drawn_bolt": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "Rusted through these sixty years, and on one side quite freshly scraped. There is some skin on it. It is yours.", "stack": 20, "unique": true},
+  "fifteenth_bowl": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "Wood, with a 15 scratched into the bottom, by somebody who did not want to be any trouble.", "stack": 20, "unique": true},
+  "grey_stocking": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "She says that you are to put it on. She says that she can wait.", "stack": 20, "unique": true},
+  "prison_spoon": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "It will open a good many things if one has from Sunday until Tuesday.", "stack": 20, "unique": true},
+  "cliff_honey_cake": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "It does not go stale. On the underside is the print of a thumb, and of a short little finger.", "stack": 20, "unique": true},
+  "husk_broom": {"tags": ["luxury"], "value": 7.0, "uses": ["trophy"], "doc": "It is meant for the corners. She will ask.", "stack": 20, "unique": true},
+  "red_paint_pot": {"tags": ["luxury"], "value": 11.0, "uses": ["trophy"], "doc": "Enough for one hand. One is not to tell anybody.", "stack": 20, "unique": true},
+  "worn_rung": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "It is worn in two places, by feet. On the one side it is worn in a third, by a hand that held it from below.", "stack": 20, "unique": true}
  },
  "hoards": {
   "none": {

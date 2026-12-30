@@ -915,7 +915,19 @@
   "straw_from_hat": {"name": "Straw out of somebody's hat", "desc": "It came over a wall with the ball, and nobody wants it back."},
   "three_ribbons": {"name": "Three ribbons in a knot", "desc": "All three, and home. A hound has had one of them in his mouth."},
   "toll_stone_chip": {"name": "Warm chip of the toll stone", "desc": "It has been held for a long time in a large hand. Whoever shows it at a bridge is not asked for coppers."},
-  "wall_pear": {"name": "Dried pear from the best garden", "desc": "It grew flat against a wall, on the warm side. Say that it is from a cousin."}
+  "wall_pear": {"name": "Dried pear from the best garden", "desc": "It grew flat against a wall, on the warm side. Say that it is from a cousin."},
+  "grey_shell_shard": {"name": "Shard of grey shell", "desc": "As thick as a plate, and broken from the inside. Whoever it was did not look back."},
+  "nine_hundred_crust": {"name": "Crust nine hundred years old", "desc": "From the first two evenings. They had shared it fairly: the marks of the one are the size of a thumb, and those of the other are the size of a door."},
+  "soot_kings_head": {"name": "Piece of soot with a king's head in it", "desc": "The wrong way round, and very sharp. It is what gold leaves behind if one lies on it for long enough."},
+  "thin_grey_scale": {"name": "Grey scale, worn thin", "desc": "As big as a hand. One side is worn quite smooth, from lying round something for a very long time."},
+  "drawn_bolt": {"name": "Bolt from a ship's door", "desc": "Rusted through these sixty years, and on one side quite freshly scraped. There is some skin on it. It is yours."},
+  "fifteenth_bowl": {"name": "Ship's bowl, washed", "desc": "Wood, with a 15 scratched into the bottom, by somebody who did not want to be any trouble."},
+  "grey_stocking": {"name": "One grey stocking", "desc": "She says that you are to put it on. She says that she can wait."},
+  "prison_spoon": {"name": "Spoon, worn down on one side", "desc": "It will open a good many things if one has from Sunday until Tuesday."},
+  "cliff_honey_cake": {"name": "Honey cake in a leaf", "desc": "It does not go stale. On the underside is the print of a thumb, and of a short little finger."},
+  "husk_broom": {"name": "Small broom of husks", "desc": "It is meant for the corners. She will ask."},
+  "red_paint_pot": {"name": "Little pot with red in it", "desc": "Enough for one hand. One is not to tell anybody."},
+  "worn_rung": {"name": "Rung, worn thin", "desc": "It is worn in two places, by feet. On the one side it is worn in a third, by a hand that held it from below."}
  },
  "instance_grammar": {
   "victim_belongings": [
