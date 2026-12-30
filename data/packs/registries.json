@@ -4913,6 +4913,11 @@
    ]
   },
   {
+   "id": "themes.towns.locks",
+   "match": "themes/*/towns/locks.json",
+   "collections": []
+  },
+  {
    "id": "themes.towns.duties",
    "match": "themes/*/towns/duties.json",
    "collections": []
