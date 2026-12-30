@@ -416,8 +416,8 @@ func texel_at(x: float, z: float) -> Array:
 	if b == a:
 		tt = 0.0
 	for home: Array in tilled:
-		var off := Vector2(x, z).distance_to(home[0]) + (cn - 0.5) * TILLED_FADE_M \
-				+ (VLB._vnoise(x / 45.0 + 5.0, z / 45.0 - 8.0, seed_val + 7015) - 0.5) * TILLED_FADE_M      # (the line wanders: it is no ring)
+		var off := Vector2(x, z).distance_to(home[0]) + (cn - 0.5) * TILLED_RAGGED_M \
+				+ (VLB._vnoise(x / 45.0 + 5.0, z / 45.0 - 8.0, seed_val + 7015) - 0.5) * TILLED_RAGGED_M      # (the line wanders: it is no ring)
 		var k := 1.0 - smoothstep(float(home[1]), float(home[1]) + TILLED_FADE_M, off)
 		if k <= 0.0:
 			continue
@@ -436,7 +436,8 @@ func texel_at(x: float, z: float) -> Array:
 
 ## Where a village of quarters lives and ploughs the ground is its own land's, though another land's edge runs through its fields: no corn
 ## grows out of the cracked floor of the land beside it. Each: middle, radius, slot. A country without quarters has none.
-const TILLED_FADE_M := 40.0
+const TILLED_FADE_M := 96.0             # over so much the next land begins: where a border runs close by, the two lines together stay a soft one
+const TILLED_RAGGED_M := 40.0
 var tilled: Array = []
 
 func _find_tilled() -> void:
@@ -464,7 +465,9 @@ func _map_rows(strip: int) -> void:
 	for bi in range(0, map_n, BLOCK):
 		var i1 := mini(bi + BLOCK, map_n)
 		var r := Rect2(map_origin + Vector2(bi, j0) * map_cell, Vector2(i1 - bi, j1 - j0) * map_cell)
-		var one := _one_land(r) if not _in_tilled(r) else -1
+		var one := _one_land(r)
+		if one >= 0 and not _tilled_as(r, one):
+			one = -1
 		if one >= 0 and _far_from_belorgard(r):
 			for j in range(j0, j1):
 				var o0 := (j * map_n + bi) * 4
@@ -492,11 +495,12 @@ func _map_rows(strip: int) -> void:
 				o += 4
 
 
-func _in_tilled(r: Rect2) -> bool:
+## Whether every village about `r` has the ground of land `one` too: there is nothing to blend there.
+func _tilled_as(r: Rect2, one: int) -> bool:
 	for home: Array in tilled:
-		if r.grow(float(home[1]) + TILLED_FADE_M * 2.0).has_point(home[0]):
-			return true
-	return false
+		if int(home[2]) != one and r.grow(float(home[1]) + TILLED_FADE_M + TILLED_RAGGED_M).has_point(home[0]):
+			return false
+	return true
 
 
 ## Whether belorgard_weight is 0 all over `r`, however ragged its edge.
