@@ -1,5 +1,6 @@
 extends SceneTree
-## The hub window rule: one frame, one position, one size on all ten tabs.
+## The hub window rule: one frame, one position, one size on all tabs but the map, which since 2026-12-23 ("One map") has a
+## window of its own, wider for the chart: centred too, and the same each time.
 ## Opens every page of PlayerScreensHost in turn at four canvas shapes and checks that the window, its header,
 ## its tab row and the page area keep exactly the same rectangles and the same frame art, that the window is
 ## centred and leaves the world visible round it, and that the page area alone follows the page.
@@ -51,6 +52,7 @@ func _check_shape(shape: Vector2i) -> void:
 	await process_frame
 	var win: Control = host.get("_win")
 	var first := {}
+	var chart := {}
 	var same_window := true
 	var same_header := true
 	var same_tabs := true
@@ -72,6 +74,9 @@ func _check_shape(shape: Vector2i) -> void:
 			"material": String(win.get("realm_material")),
 		}
 		grounds[String((host.get("_page_ground") as Control).get_meta(&"page_material", ""))] = true
+		if sid == &"map":
+			chart = now
+			continue
 		if first.is_empty():
 			first = now
 			continue
@@ -86,10 +91,10 @@ func _check_shape(shape: Vector2i) -> void:
 		if now["frame"] != first["frame"] or now["material"] != first["material"]:
 			same_frame = false
 	var tag := "%dx%d" % [shape.x, shape.y]
-	_ok(same_window, "%s: the window rectangle is the same on all ten tabs (%s)%s" % [tag, str(first["window"]), "" if same_window else " -- " + worst])
+	_ok(same_window, "%s: the window rectangle is the same on the nine tabs beside the map (%s)%s" % [tag, str(first["window"]), "" if same_window else " -- " + worst])
 	_ok(same_header and same_tabs, "%s: the header and the tab row do not move between tabs%s" % [tag, "" if same_header and same_tabs else " -- " + worst])
-	_ok(same_ground, "%s: the page area is one rectangle on all ten tabs (%s)%s" % [tag, str(first["ground"]), "" if same_ground else " -- " + worst])
-	_ok(same_frame and String(first["material"]) == HostT.WINDOW_MATERIAL, "%s: one frame art and one window material (%s) on all ten tabs" % [tag, String(first["material"])])
+	_ok(same_ground, "%s: the page area is one rectangle on the nine tabs beside the map (%s)%s" % [tag, str(first["ground"]), "" if same_ground else " -- " + worst])
+	_ok(same_frame and String(first["material"]) == HostT.WINDOW_MATERIAL, "%s: one frame art and one window material (%s) on the nine tabs beside the map" % [tag, String(first["material"])])
 	# Written things on the vellum leaf, worked goods on the window's iron, and nothing else: council, crime and market
 	# wore a flat culture skin until 2026-12-21, the one ground that looked like a form.
 	_ok(grounds.size() == 2 and grounds.has("manuscript") and grounds.has("forge_iron"), "%s: the page area follows the page (%s)" % [tag, ", ".join(grounds.keys())])
@@ -99,6 +104,15 @@ func _check_shape(shape: Vector2i) -> void:
 	var share := w.get_area() / (canvas.x * canvas.y)
 	_ok(centred, "%s: the window is centred on the canvas (centre %s of %s)" % [tag, str(w.get_center()), str(canvas)])
 	_ok(share <= 0.80 and w.size.x <= HostT.WINDOW_MAX_SIZE.x and w.size.y <= HostT.WINDOW_MAX_SIZE.y, "%s: it covers %.0f%% of the canvas, the world shows round it" % [tag, share * 100.0])
+	host.open_screen(&"journal")
+	await process_frame
+	host.open_screen(&"map")
+	await process_frame
+	await process_frame
+	var cw: Rect2 = chart["window"]
+	_ok(cw.is_equal_approx(_rect(win.get("panel"))) and chart["frame"] == first["frame"] and chart["material"] == first["material"], "%s: the map's window is the same each time, in the same frame (%s)" % [tag, cw])
+	_ok(cw.get_center().distance_to(canvas * 0.5) <= 1.5 and cw.size.x > w.size.x and cw.size.x <= HostT.MAP_MAX_SIZE.x and cw.size.y <= HostT.MAP_MAX_SIZE.y
+		and Rect2(Vector2.ZERO, canvas).encloses(cw), "%s: the map's window is centred, wider than the others and on the canvas (%s of %s)" % [tag, cw, canvas])
 	var scrim: ColorRect = win.get("scrim")
 	_ok(scrim != null and scrim.visible and scrim.color.a >= 0.3, "%s: the world behind it is dimmed (scrim alpha %.2f)" % [tag, scrim.color.a if scrim != null else 0.0])
 	host.close()

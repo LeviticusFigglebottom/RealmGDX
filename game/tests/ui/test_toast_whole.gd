@@ -8,6 +8,9 @@ extends SceneTree
 ##   TW6 a line that is no longer so and had to wait is not said late; what waited with it is
 ##   TW7 planted: one taken back that comes all the same is seen
 ##   TW9 the same line never comes twice while a fight lasts, and may come again in the next
+##   TW10 in a long fight with four lines waiting, what has just happened is told next, and what belongs to one moment in its order;
+##        planted, as it was: the newest of all is never told
+##   TW11 the hour a wait has brought him to is told at once or never (TW12 planted: told an hour late, it is seen)
 ##   TW5 planted: without the waiting the long line is never seen again
 ## godot --headless --path game --script res://tests/ui/test_toast_whole.gd
 
@@ -127,6 +130,28 @@ func _run() -> void:
 			hud.tick_hud_effects(0.05)
 	HudT.planted_fight_again = false
 	_ok(times[false] == 1 and int(times[true]) > 3, "TW9 the same line once in a fight; planted, again and again", str(times))
+	for planted_old: bool in [false, true]:
+		HudT.planted_old_first = planted_old
+		hud.set_blade(false, 99.0)
+		hud.toasts_anew()
+		p = []
+		for t in 1600:
+			hud.set_blade(t < 1400, 0.05)
+			if t < 240 and t % 40 == 0:                # every two seconds of the fight something is said that takes long to read
+				hud.show_toast("Blow number %d falls, and it is told in a line that takes a good long while to read to its very end, longer than two seconds." % (t / 40))
+			if t == 250:                               # and then it is over
+				hud.show_toast("He falls.")
+				hud.show_toast("You take the sword he kept.")
+			if hud._status_toast_timer > 0.0 and (p.is_empty() or p[-1] != hud._status_toast_lbl.text):
+				p.append(hud._status_toast_lbl.text)
+			hud.tick_hud_effects(0.05)
+		var fell := p.find("He falls.")
+		var took := p.find("You take the sword he kept.")
+		if planted_old:
+			_ok(took < 0, "TW10 planted, as it was: what he kept is never told", str(p))
+		else:
+			_ok(fell >= 0 and took == fell + 1 and p.slice(took + 1).all(func(x: String) -> bool: return x.begins_with("Blow")), "TW10 what has just happened is told next, in its order", str(p))
+	HudT.planted_old_first = false
 	hud.set_blade(false, 99.0)
 	hud.show_toast("Saved.")
 	await process_frame
@@ -149,6 +174,21 @@ func _run() -> void:
 		else:
 			_ok(not late and _all(p).contains("quiet again"), "TW6 what is no longer so is not said late; what waited beside it is", str(p))
 	HudT.planted_stale = false
+	for planted: bool in [false, true]:
+		HudT.planted_late = planted
+		hud.toasts_anew()
+		hud._status_toast_timer = 0.0
+		hud.show_toast_now("You wait 1 h. It is 19:01.")
+		var first := hud._status_toast_lbl.text.contains("19:01")
+		hud.tick_hud_effects(0.2)
+		hud.show_toast(long)
+		p = await _panels(hud)
+		var again := p.any(func(x: Array) -> bool: return String(x[0]).contains("19:01"))
+		if planted:
+			_ok(again, "TW12 planted: an hour told when it is past is seen", str(p))
+		else:
+			_ok(first and not again and _all(p).contains(long), "TW11 what is true only now is said at once or never", str(p))
+	HudT.planted_late = false
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [_good, _good + _bad, _bad])
 	hud.free()
 	quit(0 if _bad == 0 else 1)
