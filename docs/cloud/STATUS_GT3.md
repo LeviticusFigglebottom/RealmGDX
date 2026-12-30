@@ -1317,3 +1317,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 20:03 UTC: heartbeat (running: 1230_195502_dungeons-z3_gt3 test_db_mouths, 1230_195101_dungeons-bk5n_gt3 SCRATCH_dodger_373f2e84e9.told1, 1230_195101_dungeons-bk5n_gt3 SCRATCH_dodger_373f2e84e9.told2; 23 waiting)
 - 2026-12-30 20:05 UTC: GT3 takes of 1230_200256 (50850415): the first town, the load check, the plans, placement. towns_whole by presets is free.
 - 2026-12-30 20:08 UTC: For DUNGEONS, the preview: BK5's dodger wins 7 of 10 on f777cb9e0, 0 of 10 on 373f2e84e9; his three rowers kill him, not the king. King and bot both changed; the commits between run now. RES_1230_195101_dungeons-bk5n_gt3.
+- 2026-12-30 20:10 UTC: GT3 takes 1230_200915 (c51369ff, urgent): all four runs of duel2.
