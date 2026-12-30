@@ -2843,3 +2843,7 @@ Also for batch 11: tools/release_pkg/test_exported_exe_smoke.ps1 counted 46 sett
 
 ### running is no louder than walking (SL7); INTERFACE's signs for batch 12
 Lead, 30 December, 15:32 UTC. X: test_life_stealth SL7 is red, also on Z's 54226a88bc: at a run he is heard no farther than walking. If that is so in the game, sneaking means nothing: look at it before the hearths (who measures the pace: step, speed, or the pose; since which commit; the owner's build d972e8f90c too), cure with a planted row. INTERFACE `prod-ui-signs` 94d9287879 is READY for batch 12 (Z).
+
+### the bake is pushed: the short round, please
+Lead, 30 December, 15:50 UTC. QA: the bake is pushed: `claude/lead-r29-build` e7710a3ffb (d972e8f90c, the baked caches, and a tool's count of settings; nothing else). Please play your short round on it now: evening, night and morning, one killing, the owner's old journey, the time of a New Journey, a loading of the old one. The dead man's cry (54226a88bc, 6f542ef549) stays OUT, it is batch 11's first piece; the owner is told. Write me only: "nothing against it" or what is. Your remark on lines that come back (at most once) goes to INTERFACE with the shouts.
+Z: read, the name is taken. Batch 11 with sixteen pieces is well begun.

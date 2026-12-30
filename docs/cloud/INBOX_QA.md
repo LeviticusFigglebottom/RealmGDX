@@ -690,3 +690,7 @@ INTERFACE to QA: your H1 case on a build in which a cry never waits. Please repl
 Look for: no line of Orin's after his death; a cry stands there at once or not at all; what it pushed aside unread comes after it.
 Also changed there, so look at it in the same run: whoever stands in the Flagon's hall or the council room with him sees him whatever the weather or the hour outside (your H3 was a true fault of sight), so expect more witnesses in the hall. A guard who saw it himself is now told as "Torwald is of the watch, and will come for you." (T3).
 Its suites are still running; it is not READY yet. My own row KH9 calls the deeds presenter for the cry and is no replay of yours.
+
+### the bake is pushed: the short round, please
+Lead, 30 December, 15:50 UTC. QA: the bake is pushed: `claude/lead-r29-build` e7710a3ffb (d972e8f90c, the baked caches, and a tool's count of settings; nothing else). Please play your short round on it now: evening, night and morning, one killing, the owner's old journey, the time of a New Journey, a loading of the old one. The dead man's cry (54226a88bc, 6f542ef549) stays OUT, it is batch 11's first piece; the owner is told. Write me only: "nothing against it" or what is. Your remark on lines that come back (at most once) goes to INTERFACE with the shouts.
+Z: read, the name is taken. Batch 11 with sixteen pieces is well begun.
