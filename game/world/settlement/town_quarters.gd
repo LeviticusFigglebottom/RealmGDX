@@ -22,6 +22,7 @@ const BACK := 1.7                      # half the back lane: two who meet with a
 const WIND := Vector2(0.866, -0.5)      # where the usual wind blows to (WeatherClimateSim: from 240 degrees)
 const APART := 22.0                    # two yards' rims: a row of houses to each, and their gardens between
 const MOST := 16
+const BANK_M := 170.0                   # from its middle to the water
 const GARDEN_M := 13.0
 const ROUND := 9                       # and of them round the yard itself
 const OUTSIDE := ["industry", "poor"]    # what stinks and who has nothing: before the gate
@@ -54,6 +55,8 @@ static func pick(r: Dictionary, pf: Dictionary, tier: String, seat: String, cult
 	add.call("market")
 	if seat != "":
 		add.call("castle")
+	if float(lie["water"]) < BANK_M:       # it stands on the river: its landing is why it is there
+		add.call("landing")
 	var niche := String(Quarter.hamlet_kind(r, pf, culture, lie, s, ent).get("kind", ""))
 	if ((t["quarters"].get(niche, {}) as Dictionary).get("sizes", []) as Array).has("town"):
 		add.call(niche)

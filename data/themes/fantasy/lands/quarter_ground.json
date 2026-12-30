@@ -288,7 +288,7 @@
    "through_share": 0.34
   }
  },
- "region_towns": {"far": {"seat": {"reach_k": 1.6, "outline_m": 260, "relief_m": 27, "edge_m": 520}}},
+ "region_towns": {"far": {"on_river": {"off_share": {"town": {"mine": 0.7, "quarry": 0.7, "crossroads": 0.6}, "city": {"mine": 0.3, "quarry": 0.3, "crossroads": 0.1}}, "pad_share": 0.72, "gap_m": [14, 40], "above_m": 11, "bridge_m": 260, "head_m": 24, "on_m": 3200}, "seat": {"reach_k": 1.6, "outline_m": 260, "relief_m": 27, "edge_m": 520}}},
  "names": {
   "farmyard": ["%s Grange", "%s Crofts", "Nether %s"],
   "mill_yard": ["%s Mill", "%s Mill End"],

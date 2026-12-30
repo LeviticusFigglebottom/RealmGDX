@@ -220,15 +220,18 @@ static func reduce_settlements(settlements: Array) -> Array:
 		for word: String in RULERS:                       # (only with_rulers says them)
 			if bool(d.get(word, false)):
 				row[word] = true
+		if String(d.get("founded_for", "")) != "":
+			row["founded_for"] = String(d["founded_for"])
 		out.append(row)
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["id"]) < int(b["id"]))
 	return out
 
 
 const RULERS: Array[String] = ["seat", "own"]
+const FOUNDED: Array[String] = ["", "fields", "pasture", "woods", "quarry", "mine", "harbour", "crossroads"]      # the Chronicle's FoundReason, in its order
 
 ## The Chronicle's rows with a word more, for a journey whose country has a realm's seat in it (RegionSwitch.TOWNED): `seat`, a living
-## realm is ruled from there; `own`, it answers to the realm of the journey's home. Any other journey's rows are as they came.
+## realm is ruled from there; `own`, it answers to the realm of the journey's home; `founded_for`, why people settled there. Any other journey's rows are as they came.
 static func with_rulers(rows: Array, chronicle: Object, focus: int, rev: int) -> Array:
 	if rev < RegionSwitch.TOWNED or chronicle == null or not chronicle.has_method(&"get_realms"):
 		return rows
@@ -245,6 +248,7 @@ static func with_rulers(rows: Array, chronicle: Object, focus: int, rev: int) ->
 		var owner := int(r2.get("owner", 0))
 		out["seat"] = owner != 0 and int(capitals.get(int(r2.get("id", 0)), 0)) == owner
 		out["own"] = owner != 0 and owner == home
+		out["founded_for"] = FOUNDED[clampi(int(r2.get("founding_reason", 0)), 0, FOUNDED.size() - 1)]
 		return out)
 
 

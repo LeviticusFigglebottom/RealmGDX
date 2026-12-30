@@ -1896,7 +1896,18 @@ func _place_far(out: Array, placed: Array[Vector2], ids: Array) -> void:
 		var best_s := -1.0e30
 		var relax := 1.0
 		var window := float(fr["window_m"])
-		for turn in 5:
+		var by_river := fr.has("on_river") and great and _wants_river(fk, rec, String(fp["role"]))
+		if by_river:
+			var bank: Dictionary = fr["on_river"]
+			var small := P.q16(radius * float(bank["pad_share"]))      # its level middle is less, so that its lower houses stand on the bank
+			for ask: Array in ([[outline, relief]] if seat_ground else []) + [[float(fr["outline_by_tier"][t_i]), float(fr["relief_by_tier"][t_i])]]:
+				best = _bank_site(fp, small, float(ask[0]), float(ask[1]), placed, bank)
+				if best >= 0:
+					radius = small
+					outline = float(ask[0])
+					break
+		var on_bank := best >= 0
+		for turn in (0 if on_bank else 5):
 			var last := turn == 4                # whatever its slope: the most level ground in the widest window
 			if last and not great:
 				break
@@ -1951,7 +1962,7 @@ func _place_far(out: Array, placed: Array[Vector2], ids: Array) -> void:
 			fp["node"] = -1
 			continue
 		fp["node"] = best
-		var ground := P.q16(_level_pad(best % n, best / n, radius, maxf(3.0 * cell, radius * float(fr["feather_of_radius"]))))
+		var ground := P.q16(_level_pad(best % n, best / n, radius, maxf(3.0 * cell, radius * float(fr["feather_of_radius"])), on_bank))
 		var pos := Vector2(_gx(best % n), _gx(best / n))
 		placed.append(pos)
 		var hid := "hamlet_%d" % out.size()
@@ -1961,7 +1972,115 @@ func _place_far(out: Array, placed: Array[Vector2], ids: Array) -> void:
 			"ground_y": ground, "biome": String(ids[g_dom[best]]), "culture": String(rec.get("culture", "")),
 			"population": int(rec.get("population", 0)), "tier": tier, "node": hid, "part": String(fp["role"]),
 		})
+		if fr.has("on_river") and great:
+			(out[-1] as Dictionary)["founded_on"] = "river" if on_bank else _founded_on(rec, best)
 		hamlet_nodes.append(best)
+
+
+## Does a town or a city stand on the river? People settle at fords, bridges and landings: nearly every city does, and a town unless it was a
+## mine, a quarry or a crossing of roads that drew them (rules far.on_river, from country number 5 on).
+func _wants_river(fk: int, rec: Dictionary, role: String) -> bool:
+	var off: Dictionary = rules["far"]["on_river"]["off_share"]
+	var share := float((off.get(role, {}) as Dictionary).get(String(rec.get("founded_for", "")), 0.0))
+	return _f01(RealmRng.STREAM_WG_SITE_FOUNDING, 100 + fk, 7) >= share
+
+
+## Why a town lies away from the river, in one word that is so.
+func _founded_on(rec: Dictionary, o: int) -> String:
+	var why := String(rec.get("founded_for", ""))
+	if ["mine", "quarry"].has(why):
+		return why
+	var up := 0
+	for d: int in 8:
+		var i := clampi(o % n + int(DI[d]) * int(roundf(160.0 / cell)), 0, n - 1)
+		var j := clampi(o / n + int(DJ[d]) * int(roundf(160.0 / cell)), 0, n - 1)
+		up += int(g_elev[o] > g_elev[j * n + i] + 3.0)
+	return "hill" if up >= 5 else "crossroads"
+
+
+## The bank where a far place is founded: within its own band of distances from home, wherever the river crosses it, as near its bearing as may be;
+## its houses down to the water, the bridge and the landing before them. -1: no such place.
+func _bank_site(fp: Dictionary, radius: float, outline: float, relief: float, placed: Array[Vector2], bank: Dictionary) -> int:
+	var hr: Dictionary = rules["hamlets"]
+	var at: Vector2 = fp["at"]
+	var b := _unit(at.x, at.y)
+	var gap: Array = bank["gap_m"]
+	var spacing := float(hr["min_spacing_m"])
+	var best := -1
+	var best_s := -1.0e30
+	for ask in 2:                            # the second time a rougher bank will do
+		for j in n:
+			for i in n:
+				var o := j * n + i
+				if g_redge[o] < radius + float(gap[0]) or g_redge[o] > radius + float(gap[1]):
+					continue
+				var x := _gx(i)
+				var z := _gx(j)
+				var cheb := maxf(absf(x), absf(z))
+				var r := sqrt(x * x + z * z)
+				if cheb + minf(outline, 180.0) + float(hr["edge_margin_m"]) > half or cheb - outline < basin_half + float(hr["basin_clear_m"]) or r < float(fp["lo"]) or r > float(fp["hi"]):
+					continue
+				if placed.any(func(p: Vector2) -> bool: return p.distance_squared_to(Vector2(x, z)) < spacing * spacing):
+					continue
+				var rough := _pad_range(i, j, outline) / relief
+				var above := g_elev[o] - float(_river_at_z(z)[2])
+				if rough > 1.0 + 0.35 * ask or above < 1.0 or above > float(bank["above_m"]):
+					continue
+				var s := 1.6 * (x * b.x + z * b.y) / maxf(r, 1.0) - 0.8 * rough - 0.4 * absf(r - at.length()) / maxf(float(fp["hi"]) - float(fp["lo"]), 1.0) \
+						+ 0.6 * float((sel_defs[g_dom[o]] as Dictionary).get("habitability", 0.5))
+				if s > best_s:
+					best_s = s
+					best = o
+		if best >= 0:
+			break
+	return best
+
+
+## A town on the river has a bridge: where no road crosses near it, its own lane does, and goes on to the next road beyond. A bank with no road
+## beyond it that a lane could reach has its landing only.
+func _town_bridges(hamlets: Array) -> void:
+	var bank: Dictionary = rules["far"]["on_river"]
+	for hi in range(1, hamlets.size()):
+		if String((hamlets[hi] as Dictionary).get("founded_on", "")) != "river":
+			continue
+		var node := hamlet_nodes[hi - 1]
+		var at := _node_pos(node)
+		var side := signf(at.x - float(_river_at_z(at.y)[0]))
+		var crossed := false
+		var head := -1
+		var least := INF
+		var w := int(ceilf(float(bank["bridge_m"]) / cell))
+		for dj in range(-w, w + 1):
+			for di in range(-w, w + 1):
+				var i := node % n + di
+				var j := node / n + dj
+				if i < 0 or j < 0 or i >= n or j >= n:
+					continue
+				var o := j * n + i
+				var d := _node_pos(o).distance_to(at)
+				if g_water[o] != 0:
+					crossed = crossed or g_net[o] != 0 and d < float(bank["bridge_m"])
+				elif signf(_node_pos(o).x - float(_river_at_z(_node_pos(o).y)[0])) != side and g_redge[o] > float(bank["head_m"]) and g_block[o] == 0 and d < least:
+					least = d
+					head = o
+		if crossed or head < 0:
+			hamlets[hi]["bridge"] = crossed
+			continue
+		var over := PackedByteArray()
+		over.resize(n * n)
+		var any := g_net[head] != 0
+		for o2 in n * n:
+			if g_net[o2] != 0 and g_water[o2] == 0 and signf(_node_pos(o2).x - float(_river_at_z(_node_pos(o2).y)[0])) != side:
+				over[o2] = 1
+		var on := PackedInt32Array() if any else _route(head, over, false, false, false, float(bank["on_m"]))
+		var to := _route_to(node, head)
+		if to.size() < 2 or on.size() < 2 and not any:
+			hamlets[hi]["bridge"] = false
+			continue
+		_add_path(to, RANK_LINK)
+		if on.size() >= 2:
+			_add_path(on, RANK_LINK)
+		hamlets[hi]["bridge"] = true
 
 
 ## Tools and tests only: these outlying places (0, 1, ...) are founded as villages are, whatever their records say; empty in the game.
@@ -2030,7 +2149,8 @@ func _pad_range(i: int, j: int, radius: float) -> float:
 
 
 ## Levels the design ground under a hamlet pad to its mean height and feathers it out; returns that height.
-func _level_pad(i: int, j: int, radius: float, feather := 0.0) -> float:
+## `bank`: the river keeps the banks it has.
+func _level_pad(i: int, j: int, radius: float, feather := 0.0, bank := false) -> float:
 	var reach := int(ceilf(radius / cell))
 	var total := 0.0
 	var count := 0
@@ -2051,6 +2171,8 @@ func _level_pad(i: int, j: int, radius: float, feather := 0.0) -> float:
 				continue
 			var d := sqrt(float(di * di + dj * dj)) * cell
 			var t := 1.0 - _sstep(radius, radius + feather, d)
+			if bank:
+				t *= _sstep(2.0, 14.0, g_redge[jj * n + ii])
 			if t > 0.0:
 				var o := jj * n + ii
 				g_elev[o] = g_elev[o] + (ground - g_elev[o]) * t
@@ -2545,6 +2667,8 @@ func _build_roads(hamlets: Array) -> Dictionary:
 		_second_way(hamlets)
 	if rr.has("through_share"):
 		_go_on(hamlets, float(rr["through_share"]))
+	if rules.has("far") and (rules["far"] as Dictionary).has("on_river"):
+		_town_bridges(hamlets)
 	return net
 
 
