@@ -1,5 +1,7 @@
 # STATUS SK (cloud lead SK: skill trees in the shape of Bannerlord; now MAGIC)
 
+**2026-12-30 10:52 UTC: new SK session started** (carries on from the Handoff of 25 December). Order: INBOX, 30 December, "magic and fire that count among people". Branch `claude/cloud-sk-people`, base `cloud-z-r29` 4bac27e0a6 + PEOPLE's rules `prod-people-dead2-r29` 9db9a8cbee, for batch 12. First: what fire, spells, arrows and thrown things do to townspeople.
+
 **2026-12-25 19:00 UTC. HANDOFF, the newest; read this one.**
 | Part | Branch, sha | State |
 |---|---|---|
