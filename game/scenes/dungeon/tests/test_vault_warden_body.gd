@@ -52,6 +52,13 @@ func _run() -> void:
 		if absf(last - VaultWardenBody.LANDS) > 1e-4 or VaultWardenBody.stroke_t(0.0, total) > 0.01:
 			bad = "%.2f s ends at %.3f" % [total, last]
 	_ok("WB2 up, held, and down on the instant", bad == "", bad)
+	var stands := {}
+	for total2: float in [0.68, 0.74, 1.1]:
+		for i in 1001:
+			if VaultWardenBody.stroke_t(total2 * i / 1000.0, total2) >= VaultWardenBody.RAISED * 0.75:
+				stands[total2] = total2 - VaultWardenBody.swing_s(total2) - total2 * i / 1000.0
+				break
+	_ok("WB2 a quick cut is told by the body: he stands raised 0.4 s before it falls", stands.size() == 3 and (stands.values() as Array).min() >= LordShow.CLEAR_S - 0.005, str(stands))
 	var reach: Array = []
 	var short: Array = []
 	for two: bool in [false, true]:

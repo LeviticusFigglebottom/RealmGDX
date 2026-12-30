@@ -76,6 +76,7 @@ func _run() -> void:
 		_ends(id)
 		_lies(id)
 	_far_planted()
+	_told_in_time(lords)
 	_phases(lords)
 	_after_the_fall()
 	_rows()
@@ -87,6 +88,63 @@ func _run() -> void:
 	_gives_ground()
 	print("SUMMARY %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
+
+
+## A quick blow is told by the body alone (LordShow.wound). How long it stands in the shape of its stroke before it strikes: from when
+## three quarters of the way from how it stood are behind it, by its joints, in a wind-up of `whole` seconds.
+func _stands_clear(id: String, clip: String, top: float, whole: float) -> float:
+	var sp := CreatureLibrary.spec_of(id)
+	var m := CreatureMotion.new(sp)
+	var wind := whole - OccupantBody.STRIKE_S
+	var first := _joints(m, clip, 0.0)
+	var end := _joints(m, clip, top)
+	var all := _off(first, end)
+	var clear := wind
+	for i in range(60, -1, -1):
+		if _off(_joints(m, clip, LordShow.wound(sp, clip, top * i / 60.0, wind)), end) > all * 0.25:
+			break
+		clear = wind * i / 60.0
+	return wind - clear
+
+
+func _joints(m: CreatureMotion, clip: String, phase: float) -> PackedVector3Array:
+	m.begin()
+	m.add(m.clips[clip], phase)
+	m.solve()
+	var out := PackedVector3Array()
+	for x: Transform3D in m.xf:
+		out.append(x * Vector3.ZERO)
+		out.append(x * Vector3(0.0, 2.0, 1.0))
+	return out
+
+
+func _off(a: PackedVector3Array, b: PackedVector3Array) -> float:
+	var sum := 0.0
+	for i in a.size():
+		sum += a[i].distance_to(b[i])
+	return sum
+
+
+## The six of game/tests/ui/test_boss_signs.gd that fall too quickly for words, at the time they have there, and every lord's strokes at
+## the shortest of them.
+func _told_in_time(lords: Array[String]) -> void:
+	var rows: Array = [["smugglers", "rear", 1.0, 0.66], ["smugglers", "rear2", 1.0, 0.66], ["boss_goblin_warchief", "rear2", 1.0, 0.74], ["boss_den_mother", "rear2", 1.0, 0.70], ["boss_thorn_queen", "rear2", 1.0, 0.69]]
+	for id in lords:
+		for c: Array in [["rear", 1.0], ["rear2", 1.0], ["blow", 0.5]]:
+			if (CreatureLibrary.spec_of(id)["clips"] as Dictionary).has(c[0]):
+				rows.append([id, c[0], c[1], 0.66])
+	var short: Array = []
+	var was := 0
+	for r: Array in rows:
+		var s := _stands_clear(r[0], r[1], r[2], r[3])
+		if s < LordShow.CLEAR_S - 0.011:
+			short.append("%s %s of %.2f s: %.2f" % [r[0], r[1], r[3], s])
+		LordShow.planted_slow = true
+		was += int(_stands_clear(r[0], r[1], r[2], r[3]) < LordShow.CLEAR_S - 0.011)
+		LordShow.planted_slow = false
+	_ok("TOLD", "a quick blow is told by the body: it stands clear %.1f s before it strikes" % LordShow.CLEAR_S, short.is_empty(), "%d strokes; %s" % [rows.size(), short])
+	_ok("TOLD", "planted: spread over its time, most are not", was > rows.size() / 4, "%d of %d" % [was, rows.size()])
+	print("  and quicker still: the thorn queen's sweep on the hardest delve, 0.52 s: %.2f; 0.44 s: %.2f" % [_stands_clear("boss_thorn_queen", "rear2", 1.0, 0.52), _stands_clear("boss_thorn_queen", "rear2", 1.0, 0.44)])
 
 
 ## {top, left, right}: metres, over all of a body at one moment; the sides only above the knee of a man.
