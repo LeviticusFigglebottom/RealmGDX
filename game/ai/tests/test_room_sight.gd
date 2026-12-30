@@ -7,6 +7,8 @@ extends SceneTree
 ##        its open door whoever stands in line with it is
 ##   RS4  he walks up to the door, in, and down the hall, an eye behind him as in third person: whoever a ray of the real walls
 ##        reaches is there whole, in every step; and all inside are there before he is at the door
+##   RS6  he stands inside and the eye is pulled back through a wall, each of the four: everybody inside is there
+##   RS7  at ten at night, looked at through the open door from 20 m, from seven places: whoever a ray reaches is there
 ##   RS5  PLANTED: the hall's door said to be in its back wall: RS4's measure finds somebody missing
 ##   godot --headless --path game --script res://ai/tests/test_room_sight.gd
 
@@ -146,6 +148,50 @@ func _walk_in(cam: Camera3D) -> Dictionary:
 	return got
 
 
+func _whole(a: ValleyResidents.Agent) -> bool:
+	return a.rig.visible and float(a.rig.get("_here")) >= 1.0
+
+
+func _through_walls(cam: Camera3D) -> void:
+	var e: Dictionary = lv.world.landscape.tavern_entry
+	var c: Vector3 = e["room_center"]
+	var h: Vector3 = e["room_half"]
+	var gone := []
+	var n := 0
+	for w: Vector3 in [Vector3.RIGHT, Vector3.BACK, Vector3.LEFT, Vector3.FORWARD]:
+		for _i in 40:
+			_put(c + w * h * 0.8 + Vector3.UP * 0.05)
+			cam.look_at_from_position(c + w * (h + Vector3.ONE * 2.5) + Vector3.UP * 2.0, c + Vector3.UP)
+			await process_frame
+			for a: ValleyResidents.Agent in _inside():
+				n += 1
+				if not _whole(a):
+					gone.append(a.key)
+	_ok("RS6", n > 0 and gone.is_empty(), "the eye behind each wall, he inside: %d looks at those within, not there: %s" % [n, gone.slice(0, 5)])
+
+
+func _by_night(cam: Camera3D) -> void:
+	var e: Dictionary = lv.world.landscape.tavern_entry
+	var od: Vector3 = e["out_dir"]
+	var space := lv.world.get_world_3d().direct_space_state
+	var gone := []
+	var reached := 0
+	for k in 7:
+		var p: Vector3 = (e["door"] as Vector3) + od.rotated(Vector3.UP, (k - 3) * 0.22) * 20.0
+		p.y = lv.world.ground_y_at(p.x, p.z)
+		for _i in 60:
+			_put(p)
+			cam.look_at_from_position(p + Vector3.UP * 1.7, (e["door"] as Vector3) + Vector3.UP * 1.2)
+			await process_frame
+		for a: ValleyResidents.Agent in _inside():
+			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(cam.global_position, a.rig.head_global(), 1))
+			if hit.is_empty() or (hit["position"] as Vector3).distance_to(a.rig.head_global()) < 0.4:
+				reached += 1
+				if not _whole(a):
+					gone.append(a.key)
+	_ok("RS7", reached > 0 and gone.is_empty(), "%s at night, 20 m off: %d reached through the door, not there: %s" % [lv.ai_director.clock.hhmm(), reached, gone.slice(0, 5)])
+
+
 func _live() -> void:
 	var j: Dictionary = await LJ.begin(self, "room_sight")
 	lv = j.get("v") as LivingValley
@@ -181,6 +227,14 @@ func _live() -> void:
 	var got: Dictionary = await _walk_in(cam)
 	_ok("RS4", (got["missing"] as Array).is_empty() and int(got["reached"]) > 50 and int(got["before"]) == 0, "%d looks reach somebody inside, missing: %s; not there yet as he stands before the door: %d" % [got["reached"], (got["missing"] as Array).slice(0, 5), got["before"]])
 	print("     from inside: %d meshes in all" % d.drawn_mesh_count())
+	await _through_walls(cam)
+	d.set_hour(22.0)
+	await _by_night(cam)
+	d.set_hour(20.0)
+	for _i in 120:
+		_put(sq)
+		cam.global_position = sq + Vector3.UP * 2.0
+		await process_frame
 	var was := e.duplicate()
 	e["door"] = (e["room_center"] as Vector3) * 2.0 - (e["door"] as Vector3)
 	e["out_dir"] = -(e["out_dir"] as Vector3)

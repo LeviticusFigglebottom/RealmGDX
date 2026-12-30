@@ -676,6 +676,7 @@ func tick(dt: float, players: Array = []) -> void:
 	var eyes := _eye_points(pts)
 	var ls: Variant = world.get(&"landscape") if world != null else null
 	var rooms: Array = ls.call(&"walled_rooms") if ls is Object and (ls as Object).has_method(&"walled_rooms") else []
+	var eye_in := rooms.any(func(r: Dictionary) -> bool: return eyes.any(func(e: Vector3) -> bool: return RoomSight.inside(r, e)))
 	_see_players(dt, pts)
 	for a: Agent in agents:
 		_tick_agent(a, dt)
@@ -690,7 +691,9 @@ func tick(dt: float, players: Array = []) -> void:
 				_fs["build_us"] = int(_fs["build_us"]) + Time.get_ticks_usec() - tb
 		if a.rig != null:
 			# Behind the walls of a room nobody looks into: they go on with their day, only the body is not drawn nor moved.
-			var seen := want_draw and (rooms.is_empty() or RoomSight.any_sees(rooms, eyes, a.pos))
+			var seen := want_draw
+			if seen and (eye_in or rooms.any(func(r: Dictionary) -> bool: return RoomSight.inside(r, a.pos))):      # (else no wall stands between)
+				seen = RoomSight.any_sees(rooms, eyes, a.pos)
 			if seen or a.rig.visible:
 				a.rig.come_or_go(seen, dt)
 			a.drawn = want_draw
