@@ -1,6 +1,6 @@
-# Result 1230_150412_worldgen_gt11 (part, 1 to come, 17:10 UTC, by GT11)
+# Result 1230_150412_worldgen_gt11 (final, 17:34 UTC, by GT11)
 - branch: claude/prod-worldgen-four-try1 @ 3d268baf; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
-- first runs: **1 pass, 15 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **1 pass, 16 not**; SCRIPT ERROR lines, all runs: 0
 
 **Taken by GT11, 15:12 UTC: test_map_rim, test_wide_country, test_region_sites, test_roadside, test_quarter_edge_places, test_settlement_dress, test_hamlets_whole, test_hamlet_book, test_quarters, test_dress_countries, test_biome_looks, test_post_rail, test_we_settlement_sky, test_db_mouths, test_region_pages, test_we_water_unit, test_walk_smooth.** What is not named here is free.
 
@@ -256,8 +256,6 @@ FAIL the bounds are closed by a rise: at 0 of 1726 places round them (134 more l
 FAIL each of the 2 highroads that leave the valley runs up a pass: the bed climbs at least -0.1 m in its first 120 m past the bounds, never steeper than 8%
 ```
 
-Still to come: test_walk_smooth
-
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
 | test_map_rim | 3d268baf | **FAIL** rc=1 | 71 | 3.3 | 0 | 0 | 0 |
@@ -277,6 +275,7 @@ Still to come: test_walk_smooth
 | test_db_mouths | 3d268baf | **FAIL** rc=1 | 975 | 3.2 | 0 | 0 | 2 |
 | test_region_pages | 3d268baf | **FAIL** rc=1 | 1017 | 5.1 | 0 | 1 | 2 |
 | test_biome_looks (again) | 3d268baf | **FAIL** rc=1 | 219 | 3.1 | 0 | 0 | 2 |
+| test_walk_smooth | 3d268baf | **FAIL** rc=2 | 1068 | 9.3 | 0 | 0 | 0 |
 
 **test_map_rim** @ 3d268baf (rc=1, 71 s)
 ```
@@ -398,4 +397,10 @@ REGION PAGES: 6 FAILED
 FAIL the map builds on workers in 41813 ms
 FAIL every border changes colour over >= 20 m ([6, 10, 11, 13, 21, 25, 33, 34, 34, 36, 37, 41, 41, 43, 45, 45, 47, 48, 48, 49, 49, 49, 50, 51, 52, 52, 54, 58, 61, 63, 64, 66, 68, 70, 71, 73, 78, 79, 79, 80, 81, 82, 83, 90, 104, 105, 107, 108, 111, 113, 119, 120, 120, 122])
 FAIL: 354 passed, 2 failed
+```
+
+**test_walk_smooth** @ 3d268baf (rc=2, 1068 s)
+```
+  [FAIL] crowds@30 settlement at a gallop 18-33 m feet -- the standing foot moves at 0.54 of the body's speed, 0 frames a foot jumps
+  [FAIL] load@60 settlement at a gallop 18-33 m feet -- the standing foot moves at 0.56 of the body's speed, 0 frames a foot jumps
 ```
