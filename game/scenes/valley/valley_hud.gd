@@ -1248,8 +1248,19 @@ func _hero_at_work() -> bool:
 	return (a as RigActor).fsm.state in [ActionFSM.State.WINDUP, ActionFSM.State.ACTIVE, ActionFSM.State.RECOVER, ActionFSM.State.BLOCK, ActionFSM.State.SHOVE, ActionFSM.State.HITSTUN, ActionFSM.State.STAGGER]
 
 
+## A word that is true only now ("You wait 1 h. It is 19:01."): what pushes it off the panel ends it, for an hour later it is false.
+var _only_now := {}
+static var planted_late := false       # tests only: it waits its turn like any other
+
+
+func show_toast_now(msg: String, duration := 3.5) -> void:
+	_only_now.clear()                    # the one before is over with this one
+	_only_now[VoiceWords.say(InputPrompt.fill(msg.strip_edges()))] = true
+	show_toast(msg, duration)
+
+
 func _toast_waits(line: String, first := false) -> void:
-	if line == "" or _toasts_waiting.has(line):
+	if line == "" or _toasts_waiting.has(line) or (_only_now.has(line) and not planted_late):
 		return
 	if first:
 		_toasts_waiting.push_front(line)
