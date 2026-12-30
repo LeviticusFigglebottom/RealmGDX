@@ -300,6 +300,9 @@ func _witness(rec: Dictionary) -> Dictionary:
 				_why("no talk with %s" % a.name, Vector3(a.pos2.x, 0.0, a.pos2.y))
 				await _leave()
 				SettlementServices.of(c.v).close_card()
+				if (c.D.card_ids() as PackedStringArray).has("leave"):      # somebody else's card, a village's elder: left up it swallowed every talk after it
+					await c.D.click("leave")
+					await c.D.frames(3)
 			if talk.is_open():
 				for l: Dictionary in talk.last_response.get("lines", []):
 					if String(l.get("kind", "")) == "witness" and not said.any(func(s: String) -> bool: return s.begins_with(talk.talking_key)):
