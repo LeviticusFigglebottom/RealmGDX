@@ -1,6 +1,49 @@
 # STATUS PR
 
-## 30 December, 19:26 UTC (this section wins over all below)
+## HANDOFF 30 December, evening (20:25 UTC; this section wins over all below)
+Everything is pushed. Whoever takes over needs only this section and the pages it names.
+
+| For | Branch, full sha | State |
+|---|---|---|
+| Batch 12 | `claude/cloud-pr-third-day` ae5e6d872f349aa5575ff17089ca0e33a5540a11 | **READY** |
+| Batch 12 | `claude/cloud-pr-log-owed` 2590eee742d08ce114df25260c0e27aeb2399b49 | **READY** |
+| Batch 12, new library | `claude/cloud-pr-weddings` b539dc8dd160825008c511a297f230cb4a5563d1 (holds town-year and elections; take neither alone) | **READY.** Never build 6573b06cdb: with it no game can be saved |
+| Batch 13, new library | `claude/cloud-pr-b13` 3f4ef5905f777e86b0772a535db8d615431bb94f | **not READY**, one join of all my pieces for 13, see below |
+| Batch 13 | `claude/cloud-pr-works-seen` d02511974bf979d6dfcd695dd15519c42e8a913f (on b13) | **WIP**: townsmen at the crown's works, an hour's work by the key |
+| Batch 14, new library | `claude/cloud-pr-riot` 00f811e8dc92325e0c7d38e593860cbc5c7d465e (on `cloud-pr-works`) | the Chronicle's half only |
+
+**What `cloud-pr-b13` holds** (its parts stand alone too): `cloud-pr-keep-word` 3b509ba571 (young people with names, bread bought abroad, the coin that flows, first seeds; page `docs/cloud/pr/KEEP_WORD.md`), `cloud-pr-works` b4f0065a2c (each month's wages have a name), `cloud-pr-month-two-mq` 8e9c2fb41a (the second month, MQ's four stories, work by hand, wishes; on MQ's join 308ac5b87f), `cloud-pr-town-voice` ef83e1b617 (cradles, burials, weddings and an evening at the inn), `cloud-pr-log-owed`, `cloud-pr-weddings`.
+
+**Proved**
+- *weddings:* `chronicle_ci` all gates before the cure (which changes nothing in `chronicle/`); the evening with F5 and F9 on its library 10 of 10 (on town-voice); `data_tools_ci` 110 of 112 (on keep-word), both red rows the one file `test_site_level_ahead.gd` that stood in no list; MQ's join and `cloud-z-r29` list it.
+- *keep-word:* `chronicle_ci` all gates; first seeds, three own stories, town sights 41.
+- *works:* `chronicle_ci` all gates.
+- *month-two* 4993922d9e (without MQ's stories): `data_tools_ci` 112 of 112. *With MQ's stories:* season 9 rows, lines, theme words, engine, wishes, every script, work by hand in the valley 10 of 10, marks.
+- *By keys to an ending and the week after:* Eleven Names (carried) 13 of 13, Bread for One Street (open) all rows. The Guests (late): the story whole; one red row, P12, was the test's own setup and is mended, not run again.
+- *b13:* `test_town_year` 8 of 8, every script loads.
+- *riot:* its own gate with two planted faults, relief, works, own_rule. Goldens untouched.
+
+**Not proved**
+- b13 as a whole: `data_tools_ci`, the evening with F5 and F9, and **the first seeds.** They were found on keep-word; the works moved the wages, so the histories are others now. Run `test_first_seeds`, and search again where a card is no longer true (`game/tests/pr/pr_first_seeds.gd`). Last found: Old Empire 1, Provinces 2, Free Cities 2, Frontier 1, Dark Age 14, Wide Country 1.
+- riot: the whole `chronicle_ci` was begun and not finished; the first seeds must be looked at once more with it.
+- *Owed* was being played as this was written; the other endings of the four stories have not been played.
+- Never run by me: the core list, Windows, a window, a picture.
+
+**Red:** nothing known in batch 12 but the list row above. `test_town_works` on works-seen, see there. `test_n_evening_e2e` EV8 goes red when a save fails, whatever the row says: look for "quick save failed" in its log.
+
+**Next, in this order**
+1. b13: first seeds, `data_tools_ci`, one real F5 and F9 on its library; then it is READY for batch 13.
+2. works-seen: finish (below), join into b13. After it: a player who rules chooses town and work (accepted by the lead, not begun).
+3. The riot in the game: the word on the road, the crowd and the three ways (plan in INBOX_LEAD, accepted in principle at 19:45; the half page of 19:50 has no answer yet). Then trial and flood, half a page each.
+**After that:** the worker's month to day 60 as proof of the second month; every ending of the four stories (`test_story_play_season.gd -- line=<line> path=<path>`), then MQ writes the next four; the lives of the month still missing (Old Empire fighter and trader, Free Cities worker; the Dark Age fighter was cut off on day 27 and is not kept).
+
+**Letters not answered**
+- **SP, 20:30:** (a) new hearths are written as `EK_TOWN_HOUSE` (117), not `EK_MARRIED`; count that row where `with` is set. (b) With a player the same worlds lose 4,699 caravans instead of 319 and have 332 famines instead of 272: do the 300-year bands hold with a player joined from the start? Not measured. It touches relief too: a lost cart feeds nobody.
+- To the lead: the riot's half page.
+
+**Traps:** a new section in `chronicle/src/save.cpp` wants its line in `save_game.gd` and `envelope.py`, and only `data_tools_ci` sees it. A box of 14 GB bears two games at once and nothing beside them. A test whose script breaks hangs until its time is up. A new `class_name` is unknown to a copied `.godot`.
+
+## 30 December, 19:26 UTC
 | Work | Branch | State |
 |---|---|---|
 | The third day | `claude/cloud-pr-third-day` ae5e6d872f349aa5575ff17089ca0e33a5540a11 | **READY**, batch 12 |
