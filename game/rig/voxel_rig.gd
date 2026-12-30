@@ -1152,17 +1152,17 @@ const CLOAK_TURNS := 2
 ## his next step is on its way, and freely once he stands. Where it meets him it swings out once more, a little.
 const CLOAK_SWINGS := [7.0, 6.2, 5.4]      # 1/s
 const CLOAK_DAMPS := 0.45
-const CLOAK_BACK_IN := Vector2(9.0, 0.24)  # rad/s: standing, going
+const CLOAK_BACK_IN := Vector2(9.0, 0.34)  # rad/s: standing, going
 const CLOAK_MEETS := 0.35                  # so much of its pace it keeps then
 static var cloak_stiff := false            # a planted fault: one straight board that comes in slowly (test_cloak_falls)
 ## It leaves his back by and by, not at the shoulders at once: the first link hangs closer than the whole of it slants, the last further out.
-const CLOAK_FLARES := Vector2(0.45, 0.16)  # for each rad it slants, and at most (rad)
+const CLOAK_FLARES := Vector2(0.28, 0.16)  # for each rad it slants, and at most (rad)
 ## A cloak is a chain of three links from the shoulder blades (FigureBody.CLOAK_JOINTS). It hangs by its own weight; the pace, the
 ## wind and the air under it slant the whole of it, never one link. Where back, gown, leg, seat or saddle is in its way it lies on
 ## that: stretched from the shoulders to what stands out furthest, and hanging on from there. So no link hangs steeper than the one
 ## under it, and between two of them it bends no more than CLOAK_BENDS.
 const CLOAK_BENDS := 0.30                  # rad
-const CLOAK_SLANTS := [Vector2(0.0, 0.0), Vector2(1.4, 0.14), Vector2(2.8, 0.30), Vector2(5.0, 0.44)]      # m/s -> rad
+const CLOAK_SLANTS := [Vector2(0.0, 0.0), Vector2(1.4, 0.10), Vector2(2.8, 0.28), Vector2(5.0, 0.44)]      # m/s -> rad
 const CLOAK_SLANT_K := 12.0                # 1/s ...
 const CLOAK_SLANT_MOST := 2.1              # ... and rad/s
 const CLOAK_LEFT := Vector2(0.07, 0.6)     # rad for each m/s2 with which he gets going, and at most: his cloak stays behind

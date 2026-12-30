@@ -22,6 +22,7 @@ const HEM_TURN := 0.10
 const LATE := 0.06
 const SLANT := {"walk": Vector2(5.0, 20.0), "trot": Vector2(10.0, 28.0), "run": Vector2(18.0, 36.0)}      # degrees, of the line from shoulder to hem
 const CURVE := 6.0                 # degrees
+const TELLS := 0.08                # m: by so much each pace shows in the hem
 const SWING := 0.015               # m
 const BEGINS := 0.25               # s: by then a fifth of the way
 const HANGS := 0.03                # m: so near to where it comes to rest
@@ -50,10 +51,12 @@ func _run() -> void:
 		_ok("CF0", a.rig._full and a.rig._sway.has(VoxelRig.CLOAK_LOW), "%s: his near body is there, and the cloak on it" % who)
 		if not a.rig._full:
 			break
+		var outs: Array[float] = []
 		for pace: String in PACES:
 			var r := _go(a, PACES[pace], 0.0)
 			_ok("CF1", r.most <= HEM_FRAME, "%s, %s: the hem goes %.0f mm in a frame at most (%d frames after he sets off), a foot %.0f; %s" % [who, pace, r.most * 1000.0, r.at, r.foot * 1000.0, r.by])
 			_ok("CF2", r.turns == 0, "%s, %s: it turns back by more than %.0f mm %d times in %.1f s; it hangs between %.0f and %.0f mm out" % [who, pace, HEM_TURN * 1000.0, r.turns, STEADY * DT, r.lo * 1000.0, r.hi * 1000.0])
+			outs.append(r.out)
 			_ok("CF7", _slants(r, pace), "%s, %s: it slants %.0f degrees, its last link %.0f more than its first; the hem swings %.0f mm" % [who, pace, r.slant, r.curve, (r.hi - r.lo) * 1000.0])
 			_ok("CF8", _settles(r), "%s, from a %s: %s" % [who, pace, r.stops])
 			VoxelRig.cloak_stiff = true
@@ -66,6 +69,7 @@ func _run() -> void:
 			var p := _go(a, PACES[pace], 0.0)
 			VoxelRig.cloak_flaps = false
 			_ok("CF4", p.most > HEM_FRAME or p.turns > 0, "%s, %s planted: %.0f mm in a frame, and %d times back" % [who, pace, p.most * 1000.0, p.turns])
+		_ok("CF7", outs[1] - outs[0] >= TELLS and outs[2] - outs[1] >= TELLS, "%s: the hem hangs %.0f mm out at a walk, %.0f at a trot, %.0f at a run (on the mean)" % [who, outs[0] * 1e3, outs[1] * 1e3, outs[2] * 1e3])
 		var j := _leap(a)
 		_ok("CF5", j.up < 0.02 and j.down > 0.12 and j.late >= 2 and j.end < 0.02 and j.frame < 0.05, "%s, a leap: its hem is lifted %.0f mm going up, %.0f falling, bent the most %d ticks after that; %.0f a second after he landed; %.0f in a frame at most" % [who, j.up * 1e3, j.down * 1e3, j.late, j.end * 1e3, j.frame * 1e3])
 		VoxelRig.cloak_board = true
@@ -187,7 +191,7 @@ func _settles(r: Dictionary) -> bool:
 const STAND := 60
 const STEADY := 240
 func _go(a: RigActor, pace: float, eye: float) -> Dictionary:
-	var r := {most = 0.0, at = 0, turns = 0, short = 0.0, lo = INF, hi = 0.0, foot = 0.0, by = "", slant = 0.0, curve = 0.0, stops = "", after = PackedFloat32Array()}
+	var r := {most = 0.0, at = 0, turns = 0, short = 0.0, lo = INF, hi = 0.0, foot = 0.0, by = "", slant = 0.0, out = 0.0, curve = 0.0, stops = "", after = PackedFloat32Array()}
 	var speed := 0.0
 	var was := NAN
 	var feet := [Vector3.INF, Vector3.INF]
@@ -223,6 +227,7 @@ func _go(a: RigActor, pace: float, eye: float) -> Dictionary:
 		if f >= STAND + 90 and f < STAND + 30 + STEADY:
 			var l := a.rig._cloak_a
 			r.slant += rad_to_deg(l[0] * 0.36 + l[1] * 0.32 + l[2] * 0.32) / (STEADY - 60)
+			r.out += hem / (STEADY - 60)
 			r.curve += rad_to_deg(l[2] - l[0]) / (STEADY - 60)
 		if f >= STAND + 30 and f < STAND + 30 + STEADY:
 			r.lo = minf(r.lo, hem)
