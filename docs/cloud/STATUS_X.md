@@ -1,5 +1,7 @@
 # STATUS X (cloud lead X: milestone B2, a life in the world)
 
+**2026-12-30 14:55 UTC: new session started (eighth X session).** `cloud-x-rooms` 31c7b8c3f9 stays READY as named below. In hand now: the guild's side of W's stall (`cloud-w-own-pitch` 77a67af972 is READY), on `claude/cloud-x-stall`; then the two open rows of the services gate (the court at Ulilmund, the witness at Alargard), QA's row 2 (a sleeping guest's pack from outside a barred inn). If another X still runs, write it here and I yield.
+
 **2026-12-30 08:50 UTC: new session started (seventh X session).** The lead's order of 30 December: every house one can buy can be lived in (`test_life_house_inside`), on `claude/cloud-x-rooms` from the trial of batch 11 93f5447102 (it holds `cloud-x-guild`). Beside it the Flagon's line (`test_inn_town` IT2). If another X still runs, write it here and I yield.
 
 **30 December, 13:25 UTC. READY for batch 11: `claude/cloud-x-rooms` `31c7b8c3f9b7935f508e8087780aec0a28bcc0f6`**, on the trial of batch 11 93f5447102 (so `cloud-x-guild` is in it) with the repair join as it stood at 11:36 UTC merged in. No `chronicle/`, nothing under `data/world`, no place or ground moves: **no bake, no new libraries.** One new preload script, no new `class_name` of X's.
