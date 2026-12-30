@@ -1,4 +1,4 @@
-# Result 1230_085312_motion-seats_gt5 (partial, 09:10 UTC, by GT5; 6 of 8)
+# Result 1230_085312_motion-seats_gt5 (partial, 09:12 UTC, by GT5; 7 of 8)
 - taken by GT5, 2026-12-30 08:54 UTC
 - branch: claude/prod-motion-seats-try @ b397343d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -10,8 +10,9 @@
 | test_ui_strings | PASS | 41 | 3.1 | 0 | 0 |
 | test_sit_by_key | PASS | 380 | 4.6 | 0 | 0 |
 | test_n_fix_barrel_dog | PASS | 141 | 4.3 | 0 | 0 |
+| test_every_script_loads | PASS | 145 | 3.1 | 0 | 0 |
 
-Still to come: test_key_as_told, test_every_script_loads
+Still to come: test_key_as_told
 
 ### test_sit_in_inns: failing lines
 ```
