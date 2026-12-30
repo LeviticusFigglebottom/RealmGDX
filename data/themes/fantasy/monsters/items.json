@@ -839,7 +839,9 @@
   "bird_bud": {"name": "Wooden bird on a stalk", "desc": "One wing is short. At times, when nobody holds it, it has its eyes open."},
   "first_leaf": {"name": "First leaf of a tree", "desc": "Green, and it stays so. You knew the tree when it was in a hurry."},
   "ripe_horseshoe": {"name": "Horseshoe, picked ripe", "desc": "It has a stalk. The farrier has asked you to put it away."},
-  "rust_leaf": {"name": "Iron leaf", "desc": "It clicks when a horse goes by. It has never yet been wrong."}
+  "rust_leaf": {"name": "Iron leaf", "desc": "It clicks when a horse goes by. It has never yet been wrong."},
+  "folded_fleece": {"name": "Fleece, more or less folded", "desc": "Somebody has worn it who was not a sheep, and was careful with it."},
+  "notched_stick": {"name": "Counting stick with seven notches", "desc": "The seventh is newer than the others, and cut deeper, as one underlines a word."}
  },
  "instance_grammar": {
   "victim_belongings": [

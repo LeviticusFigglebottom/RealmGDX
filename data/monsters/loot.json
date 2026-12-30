@@ -2520,7 +2520,9 @@
   "bird_bud": {"tags": ["luxury"], "value": 11.0, "uses": ["trophy"], "doc": "One wing is short. At times, when nobody holds it, it has its eyes open.", "stack": 20, "unique": true},
   "first_leaf": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "Green, and it stays so. You knew the tree when it was in a hurry.", "stack": 20, "unique": true},
   "ripe_horseshoe": {"tags": ["luxury"], "value": 14.0, "uses": ["trophy"], "doc": "It has a stalk. The farrier has asked you to put it away.", "stack": 20, "unique": true},
-  "rust_leaf": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "It clicks when a horse goes by. It has never yet been wrong.", "stack": 20, "unique": true}
+  "rust_leaf": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "It clicks when a horse goes by. It has never yet been wrong.", "stack": 20, "unique": true},
+  "folded_fleece": {"tags": ["luxury"], "value": 13.0, "uses": ["trophy"], "doc": "Somebody has worn it who was not a sheep, and was careful with it.", "stack": 20, "unique": true},
+  "notched_stick": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "The seventh is newer than the others, and cut deeper, as one underlines a word.", "stack": 20, "unique": true}
  },
  "hoards": {
   "none": {

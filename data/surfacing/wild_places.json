@@ -666,7 +666,9 @@
   "bird_bud": "a wooden bird on a stalk",
   "first_leaf": "the first leaf of a tree",
   "ripe_horseshoe": "a horseshoe, picked ripe",
-  "rust_leaf": "an iron leaf"
+  "rust_leaf": "an iron leaf",
+  "folded_fleece": "a fleece, more or less folded",
+  "notched_stick": "a counting stick with seven notches"
  },
  "templates": {
   "shrine": {

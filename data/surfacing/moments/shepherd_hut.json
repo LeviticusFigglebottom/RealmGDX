@@ -1,0 +1,70 @@
+{
+ "doc": "The shepherd: went_out sheep and one more, field_m before the hurdle. They go from whoever is nearer than shy_m, and into the fold from gate_m, or from led_m once one is in. Then they pass him one by one (pass_s each, a line of `sheep` for each, `odd_one` for the one that is none), and he holds one. Two answers: stay, go.",
+ "went_out": 6, "field_m": [15.0, 12.0, 9.0], "shy_m": 4.6, "gate_m": 3.4, "led_m": 9.0, "pass_s": 3.0,
+ "sheep": ["She has a burr behind the ear, and a grudge.", "She has forgotten why she came, and stands there till the next one pushes.", "She tries whether your sleeve is grass.", "She jumps over something that is not there. So will all the others.", "She has only one horn and carries it like two.", "She sneezes, and is frightened by it.", "She looks for the hole in the hurdle, where it was last year."],
+ "said": "People say that the shepherd counts them twice every evening, and that it is not because one might be missing.",
+ "words": {
+  "look": "Offer to bring the flock in", "count": "Let them past one by one", "hold": "Hold this one",
+  "drive": "\"Six,\" she says. \"They're out there, to the {dir}. Walk behind them, not at them, and don't shout. When one is in, the rest think that it was their idea.\"",
+  "they_go": "They lift their heads, all of them, and discover that they had been meaning to go that way.",
+  "seven": "They are in. She counts with her crook. She counts again. \"Six went out,\" she says quietly, \"and there are seven in there. I'll not say it louder. Let them past you, one by one. You have fresh eyes.\"",
+  "pass": "You lift the hurdle by a sheep's width.",
+  "odd_one": "She goes by neatly, in step with the one in front, and wipes her feet.",
+  "only_sheep": "That is a sheep. She tells you so, at length, and then they are all in there again, and have to begin afresh.",
+  "all_past": "That was all of them. You are not sure. They are quite willing to do it again.",
+  "odd_title": "Not very good at it",
+  "odd_text": "You have her by the wool, and the wool comes off. Under it there is a wolf, an old one, grey about the mouth, with very few teeth. He does not even show them. He looks at your hand, and then over his shoulder at the straw, where it is warm, and where they had left a place for him between the one with the horn and the one that sneezes. \"Three weeks,\" says the shepherd behind you. \"And not a scratch on any of them. I had been wondering why they slept so well.\"",
+  "stay": "Put the fleece back on him", "go": "Lift the hurdle for him, and look away"
+ },
+ "ends": [
+  {"id": "stay", "title": "Seven",
+   "text": "You lay it over him, and pull it straight at the neck, where it had slipped. He holds quite still for it, as one does at the tailor's. Then he goes in, neatly, in step, and wipes his feet. The one with the horn moves over. \"Seven,\" says the shepherd, rather loudly, and makes a notch in her crook, and that is what there have been ever since.",
+   "win": {"item": "notched_stick", "count": 1, "boon": "shepherds_eye", "boon_days": 7},
+   "after": "There are seven in the fold, and nobody has lost a lamb on this side of the hill since. One of the seven does not like to be shorn.",
+   "heard": "She's bought meat, the shepherd. Every week, a pound of the cheap. She's never eaten meat in her life! I said, is it for the dog? She said, it's for one that has trouble chewing."},
+  {"id": "go", "title": "Look away",
+   "text": "You look at the sky. When you look back the straw is empty, and there is a fleece, folded, more or less, as somebody folds who has only teeth for it. That night the flock does not sleep. They stand at the hurdles and look out, all six, and the one with the horn calls. In the morning six hares lie by the gate in a row. It is rent, you think.",
+   "win": {"item": "folded_fleece", "count": 1, "boon": "hunters_tip", "boon_days": 7},
+   "after": "There are six in the fold. On some mornings there is a hare by the gate, and the one with the horn stands there and looks up the hill.",
+   "heard": "Something sits above the shepherd's fold at night and looks in. My husband wanted to go up with the fork. She said, \"You leave him be. He's homesick.\""}
+ ],
+ "tales": [
+  {},
+  {"said": "People say that a boy has gone missing from the tannery, and that nobody has looked for him very hard.",
+   "words": {
+    "odd_one": "She goes by on four knees, and says \"baa\", quite clearly, as one reads it off a page.",
+    "odd_text": "You have her by the wool, and the wool sits up. He is nine perhaps. There is straw in his hair, and on both his arms the brown of the tan pits goes up past the elbow, and there are other marks that do not come from the pits. \"I'm no trouble,\" he says. \"I eat hardly anything. I can do grass.\" The shepherd has turned round and is looking at the hill with great attention. \"I did wonder,\" she says to it, \"who had been darning the hurdles.\"",
+    "stay": "\"Seven went out. I counted them myself.\"", "go": "Give him your cloak, and tell him the way to the next town but one"},
+   "ends": {
+    "stay": {"title": "I counted them myself",
+     "text": "It takes her a moment. \"So did I,\" she says then. \"Seven.\" In the afternoon the tanner comes by, a big man, out of breath, with a strap round his fist, and wants to know whether anybody has seen a boy. You both look at the fold. He counts, moving his lips. \"Seven,\" says the shepherd, \"as every evening.\" He goes. It is some time before one of the sheep begins to laugh, and has to have a hand put over its mouth.",
+     "win": {"item": "notched_stick", "count": 1, "boon": "humble_heart", "boon_days": 7},
+     "after": "The shepherd has six sheep and a boy. In front of strangers she says seven. He can do the whole flock, and the dog.",
+     "heard": "The tanner's still looking for that lad. I told him that I'd seen him going north. My sister told him south. The priest told him he'd drowned. That man has walked a good deal this month."},
+    "go": {"title": "The next town but one",
+     "text": "You tell him the way, twice, and he says it back without a mistake. Your cloak trails on the ground behind him. At the top he turns and waves, and then, since he is nine, he drops on all fours for the last bit, and goes over the hill as a sheep. \"He could have stayed,\" says the shepherd. You say that the tannery can be seen from here. She looks. \"So it can,\" she says.",
+     "win": {"item": "folded_fleece", "count": 1, "boon": "safe_passage", "boon_days": 7},
+     "after": "There are six in the fold. A letter has come for the shepherd, from the next town but one, with one word in it. It says \"Baa\".",
+     "heard": "A lad came through here in a man's cloak, all by himself, with a whole speech ready about an uncle. I gave him a pie. I said, and what does your uncle do? \"Sheep,\" he says, like a shot."}}},
+  {"said": "People say that her old ewe Bess died in the snow the winter before last, and that she has not let anybody have the bell.",
+   "words": {
+    "odd_one": "She goes by without bending the grass, and there is snow on her back.",
+    "odd_text": "You put out your hand to hold her, and it is like putting it into a stream. She stops all the same, out of politeness. There is snow in her wool, on a warm evening, and it does not melt. She looks past you, and you hear the crook fall. \"Bess,\" says the shepherd. She does not come nearer. \"I went out for her three times. The third time I only went as far as the wall. I have never told anybody that it was only as far as the wall.\"",
+    "stay": "\"She's come in. That is what she was told to do.\"", "go": "\"She has come to be let off. Say it to her.\""},
+   "ends": {
+    "stay": {"title": "Come in",
+     "text": "\"So she was,\" says the shepherd after a while. She goes into the hut, and comes back with a small bell on a strap, and kneels down and fastens it where there is nothing, and it stays there. It hangs in the air at the height of a sheep. Every evening since then, seven go in, and one of them can only be heard. The others lie down round the place. It is cool there, they seem to find, and very comfortable in summer.",
+     "win": {"item": "notched_stick", "count": 1, "boon": "ancestors_nod", "boon_days": 7},
+     "after": "Six sheep and a bell go into the fold of an evening. She counts seven. On hot days they all want to lie next to the bell.",
+     "heard": "I was up there at dusk, with the salt. She let them in and counted, and there was one that you could only hear. I'm not saying anything. I held the gate a bit longer, that's all."},
+    "go": {"title": "As far as the wall",
+     "text": "\"I ought to have gone on,\" she says. It is all she says. Bess thinks about it, chewing. Then she takes the two steps across, puts her forehead against the woman's knee and pushes, hard, as one pushes at a door that sticks. The snow slides off her back into the grass. When you look again there is only that, a little heap of snow, on a summer evening, and it takes until morning to melt.",
+     "win": {"item": "folded_fleece", "count": 1, "boon": "quiet_dead", "boon_days": 7},
+     "after": "There are six in the fold. The bell hangs on the hut's door now. By the wall, higher up, somebody has set a stone, on the far side of it.",
+     "heard": "She's hung Bess's bell up on the door, where all the world can ring it. I did. I said, I'm sorry about your ewe. \"Yes,\" she says. \"So was I. It's better now that I've said it to *her*.\""}}}
+ ],
+ "items": {
+  "notched_stick": {"name": "a counting stick with seven notches", "desc": "The seventh is newer than the others, and cut deeper, as one underlines a word.", "value": 9},
+  "folded_fleece": {"name": "a fleece, more or less folded", "desc": "Somebody has worn it who was not a sheep, and was careful with it.", "value": 13}
+ }
+}
