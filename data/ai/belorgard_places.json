@@ -1329,6 +1329,12 @@
       "face": "face",
       "pose": "kneel"
     },
+    "wedding_guest": {
+      "anchor": "guest",
+      "face": "pair",
+      "pose": "idle_look",
+      "doc": "lane N: round the pair on the green (ValleyHousehold lays the places)"
+    },
     "mourning": {
       "anchor": "graveside",
       "pose": "mourn"

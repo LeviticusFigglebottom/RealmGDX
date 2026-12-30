@@ -4301,6 +4301,11 @@
    ]
   },
   {
+   "id": "ai.valley_household",
+   "match": "ai/valley_household.json",
+   "collections": []
+  },
+  {
    "id": "ai.valley_weave",
    "match": "ai/valley_weave.json",
    "collections": []

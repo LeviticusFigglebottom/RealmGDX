@@ -175,6 +175,8 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 			var fits := bool(room.spot(lv, room.frame(lv, String(t["site"])), room.held).get("fits", false))
 			return ValleyHomes.word("prompt_put" if fits else "prompt_no_room", {"the": String(ValleyHomes.piece_def(room.held).get("the", ""))})
 		"child":
+			if String((t["child"] as Dictionary).get("stage", "")) == "cradle":
+				return "[@interact] " + HouseholdDay.word("look_in", {"child": String((t["child"] as Dictionary)["name"])})
 			return "[@interact] " + ScreenWords.w("hamlet.demo.talk_to", {"nm": String((t["child"] as Dictionary)["name"])})
 		_:
 			return ValleyHomes.word("prompt_" + String(t["do"]), {"label": label})
@@ -270,6 +272,9 @@ func _use_inside(lv: Node, h: ValleyHomes, t: Dictionary) -> bool:
 			var talk := ValleyTalk.of(lv)
 			if talk.is_open():
 				return false
+			if String(c.get("stage", "")) == "cradle":      # lane N
+				ValleyHousehold.of(lv).look_in(slot, String(c["heir"]))
+				return true
 			talk.talking_key = String(c["key"])
 			return not talk.talk_to(int(c["person"])).is_empty()
 		_:
