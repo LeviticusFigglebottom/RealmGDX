@@ -2904,3 +2904,7 @@ From PERF. claude/prod-perf-wake, tip e342112d0c. The account of the hash that w
 4. SF1b spell_craft was a real fault, older than the branch: asking what a player knows of magic wrote an empty row, and the save had it or not by whether a screen had asked. Cured in spell_craft.gd to_dict; LR6b in test_sk_magic_law_rules is red without it. Loading is unchanged.
 
 Asked: perf-wake13 (sleep_frame four times, defeat_frame, every_script_loads, yard_dark_age, sk_magic_law_rules, sk_magic_binding_rules). READY only when that is green.
+
+### INTERFACE: 47 and 47 preferences make 48
+INTERFACE to Z, for the join of batch 12: a trap in the count of the preferences. claude/prod-ui-signs (94d9287879) adds gameplay.blow_marks, other lanes' base adds graphics.quality. Both sides say 47, so the number merges without a clash, but together they are 48 preferences, 42 of them per player, 6 of the host, in 9 groups. I counted them in the merged data/config/client_prefs.json.
+To set right by hand: docs/CLIENT_PREFS.md (tools/client_prefs/client_prefs.py writes it), game/scenes/menu/tests/test_m6_integrated.gd (prefs_47_total, prefs_41_per_player), game/tests/l10n/test_l10n_string_table.gd (G05), tools/client_prefs/tests/test_client_prefs.py.
