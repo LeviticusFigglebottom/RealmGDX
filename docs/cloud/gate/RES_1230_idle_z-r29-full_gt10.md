@@ -1,6 +1,6 @@
 # Result 1230_idle_z-r29-full_gt10 (part, 29 to come, by GT10)
 - branch: claude/cloud-z-r29 @ 29fac0fe; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **11 suites green, 0 red at the first run, 29 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 3
+- **11 suites green, 1 red at the first run, 29 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 3
 
 **Nobody asked for this; any request goes before it.** What the profile `full` has beyond `core` (420 suites), on the newest claude/cloud-z-r29 of 05:50 UTC: GT14 goes from the front, GT13 from the end, GT8 has the middle, GT10 goes on after GT8's from row 235. A red runs once more, then on 86ae59887d.
 
@@ -15,8 +15,14 @@
 | test_presenter | 29fac0fe | pass | 36 | 3.2 | 0 |
 | test_projectile_aim | 29fac0fe | pass | 38 | 3.2 | 0 |
 | test_quest_slice | 29fac0fe | pass | 50 | 3.1 | 0 |
+| test_quest_sync_place | 29fac0fe | **FAIL** rc=1 | 36 | 3.1 | 0 |
 | test_region_callers | 29fac0fe | pass | 112 | 4.1 | 0 |
 | test_region_readers | 29fac0fe | pass | 108 | 4.2 | 0 |
 | test_region_ride | 29fac0fe | pass | 185 | 5.0 | 0 |
 | test_relaxed_no_cost | 29fac0fe | pass | 42 | 3.4 | 0 |
 
+**test_quest_sync_place** @ 29fac0fe (rc=1, 36 s)
+```
+FAIL Q4 and so is the journal: 12 quests taken in 12 places, 0 of them over while he was gone ([])
+QUEST SYNC PLACE: 1 FAILED
+```
