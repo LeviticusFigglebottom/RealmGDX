@@ -69,7 +69,7 @@
     "fame": 0.55,
     "infamy": 0.0,
     "rep": 20,
-    "hook": "#subject0# and #subject1# reset the boundary stone together in #place#."
+    "hook": "#subject0# and #subject1# shook hands on it in #place#."
    },
    {
     "choice_id": "win_by_force",

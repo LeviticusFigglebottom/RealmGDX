@@ -70,13 +70,13 @@
       "rumour": {
         "low": [
           "Those two families at #place# won't sit in the same pew.",
-          "Someone moved the boundary stone again.",
+          "Someone cut the other lot's washing line again.",
           "The two of them passed in the lane without a nod. That's how it starts.",
           "Somebody's goat ended up in somebody else's well. Accident, they say.",
           "Old grudge at #place#. Older than either of them."
         ],
         "mid": [
-          "There was a brawl at the #tavern# over a fence, of all things.",
+          "There was a brawl at the #tavern# over who sat where, of all things.",
           "Somebody fired a haystack out at #place#.",
           "The #tavern# keeper's put the two families at opposite ends of the room. With a bench between.",
           "Somebody's hay rick went up and the other lot were seen laughing.",
@@ -108,7 +108,7 @@
         "Don't sit there, that's THEIR side.",
         "My father hated them and his father hated them. It's tradition.",
         "They started it. Whatever it was.",
-        "If you're asking about the fence, I've nothing to say. It's MY fence."
+        "If you're asking about those two, I've nothing to say. Ask me again, though."
       ]
     },
     "threat": {
@@ -160,7 +160,7 @@
           "#subject# has started drinking at the far tavern, where nobody knows him."
         ],
         "high": [
-          "They're carting out #subject#'s loom tomorrow.",
+          "They're coming for #subject#'s things tomorrow.",
           "#subject# is to be put in the stocks for it. Or worse - the debtors' gang.",
           "They'll take #subject#'s daughter into service to work it off.",
           "#subject# was seen at the river bridge at midnight, just looking down. Somebody walked him home."
@@ -308,7 +308,7 @@
     "ambition_blocked": {
       "rumour": {
         "low": [
-          "#wanting# wants the mill. Old #subject# won't sell for any money.",
+          "#wanting# wants what #subject# has. Old #subject# won't sell for any money.",
           "#wanting# has offered for it three times now.",
           "#subject# laughed at #wanting#'s offer. In the market. Loudly.",
           "#wanting# walks past that place slowly. Every day."
@@ -620,7 +620,7 @@
     },
     "end_feud": {
       "title": [
-        "The Boundary Stone",
+        "Not on Speaking Terms",
         "Bad Blood at #place#",
         "Two Houses"
       ],
@@ -631,8 +631,8 @@
       },
       "offer": {
         "grievance": [
-          "That field was my grandfather's. Ask anyone. Well, ask anyone but THEM.",
-          "Their goat ate my washing, and then their boy laughed. There's no coming back from the laughing."
+          "I'm in the right. Ask anyone. Well, ask anyone but THEM.",
+          "They did it, and then their boy laughed. There's no coming back from the laughing."
         ],
         "peace": [
           "They were friends once. Children together. Can you remind them?",
@@ -651,19 +651,19 @@
       },
       "thanks": [
         "Saw them drinking together last night. Never thought I'd live to see it.",
-        "They've put the boundary stone back exactly halfway. Measured it with string, twice, glaring the whole time."
+        "They shook hands on it. Counted their fingers after, the both of them."
       ],
       "moot": [
         "The parson sat them both down after the service. It's over, God be thanked.",
-        "Old #subject1# died in his sleep. His son doesn't care about the field.",
-        "The flood took the fence and the field with it. Hard to fight over mud at the bottom of the river."
+        "Old #subject1# died in his sleep. His son says he never knew what it was about.",
+        "They caught the same fever and had the same nurse. Hard to go on hating somebody you've groaned beside."
       ]
     },
     "settle_debt": {
       "title": [
         "What #subject# Owes",
         "The Ledger",
-        "Debts and Dowries"
+        "Owed and Owing"
       ],
       "objective_variants": {
         "collect": "Recover what #debtor# owes #creditor#.",
@@ -687,7 +687,7 @@
         "labour": "Work the debt off at the creditor's."
       },
       "thanks": [
-        "The cow stays. The children cried when I told them.",
+        "It all stays. The children cried when I told them.",
         "We burned the ledger page in the hearth. It smelled like freedom. And a bit like ink."
       ],
       "moot": [

@@ -126,7 +126,7 @@ const M5_EXTRA_QUEST_SPECS := {
 	},
 	"break_deadlock": {
 		"situation_kind": "ambition_blocked",
-		"titles": ["The Mill and the Grudge", "A Closed Door in #place#", "The Stubborn Bargain"],
+		"titles": ["Wants and Won't", "A Closed Door in #place#", "The Stubborn Bargain"],
 		"objective": "Resolve the deadlock between #wanting# and #subject# in #place#.",
 		"offers": {
 			"duty": [
@@ -135,15 +135,15 @@ const M5_EXTRA_QUEST_SPECS := {
 			],
 			"worry": [
 				"#subject# now sleeps with a cudgel by the bed, and #wanting# was seen buying lamp oil in #place#.",
-				"This stubborn quarrel over the mill is stalling trade across #place#. Settle it one way or another."
+				"This stubborn quarrel is stalling trade across #place#. Settle it one way or another."
 			]
 		},
 		"thanks": [
-			"The deed is signed in ink instead of ash, and the wheel turns again in #place#.",
+			"It was signed in ink instead of ash, and #place# has gone back to work.",
 			"Both parties have walked away from the brink — #place# breathes easier for it."
 		],
 		"moot": [
-			"Old #subject# finally sold the lease to a passing merchant, leaving #wanting# empty-handed.",
+			"Old #subject# finally sold up to a passing merchant, leaving #wanting# empty-handed.",
 			"#wanting# found a new venture downriver and dropped the quarrel in #place#."
 		],
 		"approaches": {
