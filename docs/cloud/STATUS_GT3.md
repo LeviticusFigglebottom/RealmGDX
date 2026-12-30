@@ -1234,3 +1234,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 16:28 UTC: GT3 takes of 1230_162808_wall3 (dd626bad): test_wall_camera test_big_foe_camera. Results in RES_1230_162808_wall3_gt3.md.
 - 2026-12-30 16:29 UTC: GT3 takes of 1230_162758_rooms (5a69baf9): test_every_script_loads test_flagon_look. Results in RES_1230_162758_rooms_gt3.md.
 - 2026-12-30 16:32 UTC: GT3 takes of 1230_163134_motion (aa12d56e): test_cloak_statures test_cloak_falls. Results in RES_1230_163134_motion_gt3.md.
+- 2026-12-30 16:33 UTC: GT3 takes of 1230_163304_wall4 (d272c769): test_wall_camera test_big_foe_camera. Results in RES_1230_163304_wall4_gt3.md.
