@@ -1,6 +1,6 @@
-# Result 1230_170211_dungeons_gt9 (part, 3 to come, by GT9)
+# Result 1230_170211_dungeons_gt9 (part, 2 to come, by GT9)
 - branch: claude/prod-dungeons-r29 @ 6edb44ee; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 1 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **0 pass, 2 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT9: test_barrow_road, seeds 20, 19 and 18 (in that order) on 6edb44ee, since 17:44 UTC, when BT9 was green.** Claimed since 17:05. **GT12: please leave these three seeds out;** the rest is not mine. test_db_bots runs here as a second sample.
 
@@ -8,7 +8,14 @@
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
+| test_db_bots | 6edb44ee | **FAIL** rc=1 | 2007 | 4.5 | 0 |
 | test_barrow_road -- --seeds=20 --skills=steady,careful,novice | 6edb44ee | **FAIL** rc=1 | 909 | 4.6 | 0 |
+
+**test_db_bots** @ 6edb44ee (rc=1, 2007 s)
+```
+  [FAIL] BT5 the same sample, seed and skill play the same run -- ["blows_taken: 14 vs 15", "blows_blocked: 1 vs 2", "swings: 25 vs 26", "swing_hits: 25 vs 26", "spent: { \"walk\": 27, \"fight\": 29, \"solve\": 6, \"use\": 0, \"look\": 0, \"mend\": 9, \"wait\": 20 } vs { \"walk\": 27, \"fight\": 30, \"solve\": 6, \"use\": 0, \"look\": 0, \"mend\": 9, \"wait\": 20 }"]
+SUMMARY: 24/25 PASS, 1 FAIL (1939610 ms)
+```
 
 **test_barrow_road -- --seeds=20 --skills=steady,careful,novice** @ 6edb44ee (rc=1, 909 s)
 ```
