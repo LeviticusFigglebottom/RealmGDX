@@ -354,5 +354,17 @@
  "1230_034059_people_gt3": {
   "branch": "claude/prod-people-dead2-r29",
   "commit": "0bf6d0413"
+ },
+ "1230_015542_worldgen_gt3": {
+  "branch": "claude/prod-worldgen-r29 (the base of 580f8a80)",
+  "commit": "62c9a3d8e"
+ },
+ "1230_idle_z-r29-reds_gt3": {
+  "branch": "claude/cloud-z-r29",
+  "commit": "fe6863b68"
+ },
+ "1230_idle_z-r29-full_gt3": {
+  "branch": "claude/cloud-z-r29",
+  "commit": "fe6863b68"
  }
 }

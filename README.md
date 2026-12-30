@@ -32,3 +32,8 @@ They expect to lie in `/home/user/w` of a cloud box, the repository in `/home/us
 - Memory: `memguard.py` and `peaks.py` read peaks only from RES files of GT3 (other runners' tables have other columns: some suites then counted for nothing, and three started at once). Unknown suites count 4.6 GB, an import 3.9, nothing less than 3.2.
 - `cmp3run.py` compares `country_sums` of two commits (the sums of 86ae59887 are res/1229_190751_worldgen_gt3 of that day's box; lay them again: twelve minutes).
 - A probe outside the queue killed a neighbour for memory: put probes into the queue too (`add.py 05 zz_gt3_probe <tree> <copy>`).
+
+## Added on 30 December
+- `handoff30.py`: puts `handoff_text.md` at the head of STATUS_GT3.md.
+- `redidle.sh <suite>`: for a red of the full list: shows why, queues the repeat and the row on the last build.
+- `bis.sh <tree> <sha>...`: one suite on one commit after the other, to find the commit that broke it.
