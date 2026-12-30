@@ -1,7 +1,7 @@
 # STATUS GT11: test runner
 
 ## Heartbeat
-- 2026-12-30 03:15 UTC heartbeat; running: test_wild_country_data, test_wild_scenic_lands; 33 waiting
+- 2026-12-30 03:18 UTC heartbeat; running: test_wild_scenic_lands, test_over_the_way; 32 waiting
 - 2026-12-30 00:49 UTC: GT11 started. Next: the toolchain, then the unanswered lane requests.
 
 ## 01:49 UTC: the first GT11 session is running again. Read this before you start a suite as GT11
