@@ -763,7 +763,13 @@
   "caravan_seal": {
    "name": "Bale seal of lead",
    "desc": "The mark of a house that no longer exists, on a bale that never arrived."
-  }
+  },
+  "adder_shift": {"name": "Whole adder's skin", "desc": "Shed in one piece, with the eyes in it, like two small windows."},
+  "giant_marble": {"name": "Giant's marble", "desc": "A ball of green stone as big as a head of cabbage, worn by a thumb."},
+  "giant_ring": {"name": "Giant's ring", "desc": "Bronze, and wide enough for your arm. Inside is scratched a mark, twice."},
+  "king_tooth": {"name": "King's tooth in silver", "desc": "A great yellow molar in a silver claw. It lay under the rocking stone, where only a fool would put his arm."},
+  "lamp_wick": {"name": "Wick that has burned at every shrine", "desc": "Braided cotton, black at both ends. It was lit at one lamp and has lit a whole road."},
+  "lead_stump": {"name": "Stump of writing lead", "desc": "Eighteen people have written their names with it. It is good for some two hundred more."}
  },
  "instance_grammar": {
   "victim_belongings": [

@@ -100,6 +100,7 @@ var scenic: ScenicStand = null      # the scenic places' own forms (the country 
 var dens := BeastLairs.new()          # the grown beasts of the dens with a body, live as he comes near
 var bodies: PoiBodyStand = null     # the bodies of the 88 kinds, those that have one (world/pois/bodies)
 var memory := ValleyMemory.new()    # the picture stone and the dark place: this world's past, near home
+var moments := PlaceMoments.new(self)    # what is done in the world at the thing itself (world/wild/moments)
 var _wolf_alive: Dictionary = {}
 
 
@@ -1044,6 +1045,11 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 				var hdz := hp.z - pz
 				if hdx * hdx + hdz * hdz <= AT_THING_M * AT_THING_M:
 					at_thing[hid] = true
+	for h: Dictionary in moments.candidates(pos):       # a moment of the place, at the thing itself
+		var mp: Vector3 = h["pos"]
+		out.append({"id": CAND + String(h["id"]) + MOMENT + String(h["key"]), "pos": mp, "reach": float(h["reach"]), "fixed": true, "bias_deg": -25.0})
+		if Vector2(mp.x - px, mp.z - pz).length() <= maxf(AT_THING_M, float(h["reach"]) * 0.7):
+			at_thing[String(h["id"])] = true
 	var has_thing := not at_thing.is_empty()
 	for i in plan_list.size():
 		var p: Dictionary = plan_list[i]
@@ -1113,6 +1119,7 @@ func place_beside(lv: Node, pos: Vector3) -> String:
 
 
 const ACT := "#act:"
+const MOMENT := "#mom:"
 const AT_THING_M := 1.0
 const NEST_CLEAR_M := 6.5
 const OWN_WALLS_M := 30.0          # the far wall of the largest body lies this far from its spot
@@ -1153,6 +1160,8 @@ func _magic_at(lv: Node, key: String) -> Dictionary:
 
 func interact_prompt(lv: Node, t: Dictionary) -> String:
 	var id := String(t.get("id", "")).trim_prefix(CAND)
+	if id.contains(MOMENT):
+		return "[@interact] " + moments.prompt(id.get_slice(MOMENT, 0), id.get_slice(MOMENT, 1))
 	if id.contains(ACT):
 		var own := _magic_at(lv, id)
 		if not own.is_empty():
@@ -1174,6 +1183,8 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 func use_interact_target(lv: Node, t: Dictionary) -> bool:
 	ValleyLife.of(lv).quiet.heard()                      # to use it is a deed; to pass it by is none (road_quiet.json, passing)
 	var id := String(t.get("id", "")).trim_prefix(CAND)
+	if id.contains(MOMENT):
+		return moments.use(id.get_slice(MOMENT, 0), id.get_slice(MOMENT, 1))
 	if id.contains(ACT):                                 # done here and now; the card says how it went
 		var own := _magic_at(lv, id)
 		open_card(lv, "place", id.get_slice(ACT, 0), {})
@@ -1227,6 +1238,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	_lv = lv
 	_track_speed(lv, dt)
 	hunt.tick(lv, dt)
+	moments.tick(lv, dt)
 	_acc += dt
 	if _acc < TICK_S:
 		return
@@ -1733,7 +1745,16 @@ static func told(raw: String) -> String:
 
 # ------------------------------------------------------------------ the card
 
-func open_card(lv: Node, type: String, id: String, notice: Dictionary) -> void:
+## A card of a place's moment (PlaceMoments): its own words and rows, on the same card.
+func open_moment(lv: Node, id: String, spec: Dictionary) -> void:
+	_ready_card(lv)
+	_open = {"type": "moment", "id": id}
+	_card.present(spec)
+	if lv.has_method(&"sync_modal_input_state"):
+		lv.call(&"sync_modal_input_state", true)
+
+
+func _ready_card(lv: Node) -> void:
 	_lv = lv
 	if _card == null or not is_instance_valid(_card):
 		_card = InteractionCardPresenter.new()
@@ -1742,6 +1763,10 @@ func open_card(lv: Node, type: String, id: String, notice: Dictionary) -> void:
 		_card.choice_selected.connect(_on_card_choice)
 		_card.dismissed.connect(_on_card_dismissed)
 	_card.bind(lv.get(&"hud_orchestrator"), _slot(lv))
+
+
+func open_card(lv: Node, type: String, id: String, notice: Dictionary) -> void:
+	_ready_card(lv)
 	_open = {"type": type, "id": id}
 	PlaceMagic.fresh(lv)
 	live_to_today(lv)
@@ -1840,8 +1865,9 @@ func _place_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 	choices = choices.slice(0, choices.size() - 1) + trade + choices.slice(choices.size() - 1)
 	choices = PlaceMagic.rows(lv, id, poi, choices)        # cloud SK magic: what is done at this place and nowhere else
 	var pride := TownPrides.told_at(lv, id)                # cloud CT: a town is proud of something that came from here, and here is where it is missing
+	var moment := PlaceMoments.card_line(poi, ctx["st"]) if PoiBody.stands(p) else ""
 	var card := {"title": WildPlaces.cap(String(e.get("title", poi))), "subtitle": "" if String(e.get("title", poi)).to_lower().trim_prefix("the ") == String(wp.registry_row(poi).get("name", "")).to_lower() else String(wp.registry_row(poi).get("name", "")),
-		"body": (String(e.get("line", "")) + "\n" + PlaceWord.again(store(lv).slot(_slot(lv))["used"], wp, id, poi, int(ctx["day"]))).strip_edges() + ("\n" + pride if pride != "" else ""), "facts": facts, "notice": notice, "choices": choices, "show_hints": true}
+		"body": (String(e.get("line", "")) + "\n" + PlaceWord.again(store(lv).slot(_slot(lv))["used"], wp, id, poi, int(ctx["day"]))).strip_edges() + ("\n" + moment if moment != "" else "") + ("\n" + pride if pride != "" else ""), "facts": facts, "notice": notice, "choices": choices, "show_hints": true}
 	OldRites.on_card(lv, self, id, card)                  # cloud SK magic: the one thing done here and nowhere else
 	SpellTraces.on_card(lv, p, card)                      # ... and what a fire on a high place is good for
 	return card
@@ -1921,6 +1947,12 @@ func choose(lv: Node, choice_id: String) -> Dictionary:
 	var type := String(_open.get("type", ""))
 	var id := String(_open.get("id", ""))
 	var res: Dictionary
+	if type == "moment":                                   # its card goes; what follows is the moment's
+		_open = {}
+		_card.dismiss()
+		moments.chose(choice_id)
+		last_outcome = {"ok": true, "moment": id, "choice": choice_id}
+		return last_outcome
 	if choice_id.begins_with(ValleyMagicLife.VIGIL):       # cloud SK magic
 		res = ValleyMagicLife.keep_vigil(lv, choice_id)
 	elif choice_id.begins_with(PlaceMagic.ACT):

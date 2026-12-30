@@ -590,7 +590,13 @@
   "pirate_earring": "a gold earring",
   "childs_slate": "a child's slate",
   "giant_button": "a button like a plate",
-  "caravan_seal": "a bale seal of lead"
+  "caravan_seal": "a bale seal of lead",
+  "adder_shift": "a whole adder's skin",
+  "giant_marble": "a giant's marble",
+  "giant_ring": "a giant's ring",
+  "king_tooth": "a king's tooth in silver",
+  "lamp_wick": "a wick that has burned at every shrine",
+  "lead_stump": "a stump of writing lead"
  },
  "templates": {
   "shrine": {

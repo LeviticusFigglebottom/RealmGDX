@@ -1,0 +1,436 @@
+class_name PlaceMoments
+extends RefCounted
+## The moments of the places (docs/cloud/y/MOMENTS.md): something to do in the world at the thing itself, one of its own for each kind that
+## has a file in data/surfacing/moments/. ValleyPlaces owns it, asks it for the key's spots (`candidates`), and lets it `tick` every frame.
+## A PlaceMoment lives while he is within LIVE_M of its place and the place's body stands; at most LIVE_MOST at once. What it keeps is whole
+## numbers in the place's shared state (WildPlacesStore, "mo_..."), so there is no save section of its own.
+##
+## Three tales: the first place of a kind he comes to tells the first tale, the next one the second; which one is written down there (mo_tale).
+
+const DIR := "surfacing/moments/"
+const LIVE_M := 95.0
+const DROP_M := 120.0
+const LIVE_MOST := 3
+const LOOK_S := 0.4
+const REACH_M := 1.7
+const TALE := "mo_tale"
+const ENDED := "mo_end"
+const TOLD := "moment_"                  # what the town speaks of: the act's name in PlaceWord, with the end's id
+
+static var _docs: Dictionary = {}        # kind -> its file
+static var _common: Dictionary = {}
+
+var pl: ValleyPlaces = null
+var live: Dictionary = {}                # place id -> PlaceMoment
+var said: Array[String] = []             # the last lines told (tests)
+var sounds: Array = []                   # the last cues played, [cue, place] (tests)
+var wind_said: Dictionary = {}           # tests: a wind instead of the world's
+var _acc := 0.0
+var _gen := -1
+var _asking: PlaceMoment = null
+var _styles: Dictionary = {}
+var carried: Dictionary = {}             # what he carries from one place to another: {what, from (place id), ...}; a load puts it down
+var _hand: OmniLight3D = null
+var beacons: Dictionary = {}             # place id -> the light over a place that ended with one
+
+
+func _init(p_pl: ValleyPlaces) -> void:
+	pl = p_pl
+
+
+# ------------------------------------------------------------------ the files (pure)
+
+static func kinds() -> Array[String]:
+	var out: Array[String] = []
+	for k: String in (common_doc().get("kinds", []) as Array):
+		out.append(k)
+	return out
+
+
+static func common_doc() -> Dictionary:
+	if _common.is_empty():
+		var v: Variant = DataRoot.load_json(DIR + "_moments.json")
+		_common = v if v is Dictionary else {"kinds": [], "words": {}}
+	return _common
+
+
+static func common(key: String) -> String:
+	return String((common_doc().get("words", {}) as Dictionary).get(key, ""))
+
+
+static func doc_of(kind: String) -> Dictionary:
+	if not kind in kinds():
+		return {}
+	if not _docs.has(kind):
+		var v: Variant = DataRoot.load_json(DIR + kind + ".json")
+		_docs[kind] = v if v is Dictionary else {}
+	return _docs[kind]
+
+
+static func script_of(kind: String) -> GDScript:
+	return load("res://world/wild/moments/kinds/%s.gd" % kind) as GDScript
+
+
+## The end a place's number stands for: its row, with the tale's own words over the file's. {} while it is open.
+static func end_of(doc: Dictionary, n: int, tale: int) -> Dictionary:
+	var ends: Array = doc.get("ends", [])
+	if n < 1 or n > ends.size():
+		return {}
+	var r: Dictionary = (ends[n - 1] as Dictionary).duplicate(true)
+	var ts: Array = doc.get("tales", [])
+	if not ts.is_empty():
+		var own: Dictionary = (ts[posmod(tale, ts.size())] as Dictionary).get("ends", {})
+		r.merge(own.get(String(r["id"]), {}), true)
+	return r
+
+
+static func end_no(doc: Dictionary, how: String) -> int:
+	var ends: Array = doc.get("ends", [])
+	for i in ends.size():
+		if String(ends[i]["id"]) == how:
+			return i + 1
+	return 0
+
+
+## What the place's own card says of it: while it is open what people say of the place, afterwards what became of it.
+static func card_line(kind: String, pst: Dictionary) -> String:
+	var doc := doc_of(kind)
+	if doc.is_empty():
+		return ""
+	var tale := int(pst.get(TALE, 0))
+	var r := end_of(doc, int(pst.get(ENDED, 0)), tale)
+	if not r.is_empty():
+		return String(r.get("after", ""))
+	var ts: Array = doc.get("tales", [])
+	var own: Dictionary = (ts[posmod(tale, ts.size())] as Dictionary) if not ts.is_empty() else {}
+	return String(own.get("said", doc.get("said", "")))
+
+
+## The town's words for how it ended (PlaceWord.row asks): {heard, again}, {} when `act` is no moment's. `again` is empty: the card has `after`.
+static func word_row(kind: String, act: String) -> Dictionary:
+	if not act.begins_with(TOLD):
+		return {}
+	var doc := doc_of(kind)
+	var how := act.trim_prefix(TOLD)
+	var tale := int(how.get_slice("-", 1))
+	var r := end_of(doc, end_no(doc, how.get_slice("-", 0)), tale)
+	return {"heard": r["heard"], "again": ""} if r.has("heard") else {}
+
+
+# ------------------------------------------------------------------ who is near
+
+func tick(p_lv: Node, dt: float) -> void:
+	var a := p_lv.get(&"player_actor") as Node3D
+	if a == null or not is_instance_valid(a) or not is_instance_valid(pl.bodies):
+		return
+	var st := pl.store(p_lv)
+	if st == null:
+		return
+	if st.gen != _gen:                                       # another state was loaded: what stood of the old one goes
+		_gen = st.gen
+		clear()
+	_acc += dt
+	var at := a.global_position
+	if _acc >= LOOK_S:
+		_acc = 0.0
+		_look(p_lv, at)
+		_tend_beacons(p_lv, at)
+	for id: String in live.keys():
+		var m: PlaceMoment = live[id]
+		m.time += dt
+		m.near(dt, at)
+	if carried.has("what"):                                  # (his kind tends it on the road: carry(pm, lv, dt))
+		script_of(String(carried.get("kind", "wayshrine"))).call(&"carry", self, p_lv, dt)
+	elif is_instance_valid(_hand):
+		_hand.queue_free()
+		_hand = null
+
+
+func _look(p_lv: Node, at: Vector3) -> void:
+	for id: String in live.keys():
+		var m: PlaceMoment = live[id]
+		var r: Dictionary = pl.bodies.rows.get(id, {})
+		if m.lv != p_lv or r.is_empty() or String(r["kind"]) != m.kind or not pl.bodies.is_up(id) or PlaceMoment.flat(at, r["pos"]) > DROP_M:
+			drop(id)
+		elif absf(float(r["floor"]) - m.floor_y) > 0.05:         # its ground came, and it was set down anew
+			_lie(m, r)
+			m.again()
+	if live.size() >= LIVE_MOST:
+		return
+	for id: String in pl.bodies.rows:
+		var r: Dictionary = pl.bodies.rows[id]
+		if live.has(id) or doc_of(String(r["kind"])).is_empty() or PlaceMoment.flat(at, r["pos"]) > LIVE_M or not pl.bodies.is_settled(id):
+			continue
+		_begin(p_lv, id, r)
+		if live.size() >= LIVE_MOST:
+			return
+
+
+func _begin(p_lv: Node, id: String, r: Dictionary) -> void:
+	var kind := String(r["kind"])
+	var m: PlaceMoment = script_of(kind).new()
+	m.pm = self
+	m.lv = p_lv
+	m.id = id
+	m.kind = kind
+	m.doc = doc_of(kind)
+	var st: Dictionary = pl.store(p_lv).place(id)
+	if not st.has(TALE):
+		st[TALE] = next_tale(pl.store(p_lv).places, pl.plan_list, kind)
+	m.tale = int(st[TALE])
+	m.node = Node3D.new()
+	m.node.name = "Moment_" + kind
+	pl.bodies.add_child(m.node)
+	m.folks = StandIns.make(m.node, "Folk")
+	m.folks.host = p_lv
+	_lie(m, r)
+	live[id] = m
+	m.ready()
+
+
+func _lie(m: PlaceMoment, r: Dictionary) -> void:
+	m.mid = r["lie"]["mid"]
+	m.yaw = float(r["lie"]["yaw"])
+	m.floor_y = float(r["floor"])
+	m.half = PoiBody.half_of(m.kind)
+
+
+## How many places of this kind have a tale already: the next one's number.
+static func next_tale(places: Dictionary, plan: Array, kind: String) -> int:
+	var n := 0
+	for p: Dictionary in plan:
+		if String(p["poi"]) == kind and (places.get(String(p["id"]), {}) as Dictionary).has(TALE):
+			n += 1
+	return n
+
+
+func drop(id: String) -> void:
+	var m: PlaceMoment = live[id]
+	live.erase(id)
+	if _asking == m:
+		_asking = null
+	if is_instance_valid(m.folks):
+		m.folks.clear()
+	if is_instance_valid(m.node):
+		m.node.queue_free()
+
+
+func clear() -> void:
+	carried = {}
+	for id: String in live.keys():
+		drop(id)
+	for id: String in beacons:
+		if is_instance_valid(beacons[id]):
+			(beacons[id] as Node3D).queue_free()
+	beacons.clear()
+
+
+# ------------------------------------------------------------------ lights that are seen from afar
+
+## The beacon of a place, if it ended with one: {role, y_m, m}, {} for none.
+func beacon_of(p_lv: Node, id: String, kind: String) -> Dictionary:
+	var pst: Dictionary = pl.store(p_lv).places.get(id, {})
+	return end_of(doc_of(kind), int(pst.get(ENDED, 0)), int(pst.get(TALE, 0))).get("beacon", {})
+
+
+## A place that ended with a light has it by night, seen over the land from as far as its row says; as large to the eye at 600 m as at 60.
+func _tend_beacons(p_lv: Node, at: Vector3) -> void:
+	var dark := ValleyPlaces.darkness(ValleyPlaces.hour(p_lv))
+	for id: String in pl.bodies.rows:
+		var r: Dictionary = pl.bodies.rows[id]
+		var b := beacon_of(p_lv, id, String(r["kind"]))
+		if b.is_empty():
+			continue
+		var d := PlaceMoment.flat(at, r["pos"])
+		var on := dark > 0.02 and d <= float(b["m"])
+		if on and not beacons.has(id) and pl.bodies.visuals:
+			beacons[id] = _light_node(r, b)
+		if beacons.has(id):
+			var n: Node3D = beacons[id]
+			n.visible = on
+			n.scale = Vector3.ONE * clampf(d / 60.0, 0.6, 9.0) * dark
+
+
+func _light_node(r: Dictionary, b: Dictionary) -> Node3D:
+	var n := Node3D.new()
+	n.name = "Beacon"
+	var c := PoiCanvas.new(PoiStyle.make(String(r["culture"]), String(r["biome"])), Vector2(0.5, 0.5), 0.8, 0.5, 1, "intact", "low")
+	c.blob(String(b["role"]), Vector3(0.0, 0.3, 0.0), Vector3(0.18, 0.24, 0.18), 0.1)
+	c.clear_border()
+	var mats: Array = pl.bodies._mats()
+	PoiBodyStand._meshes(n, PoiBody._shape(c, true, Vector3(-c.cx, -c.gy, -c.cz), false), mats[0], mats[1], float(b["m"]) + 50.0)
+	pl.bodies.add_child(n)
+	var on: Vector2 = r["lie"]["mid"]
+	n.global_position = Vector3(on.x, ground(pl._lv, Vector3(on.x, 0.0, on.y)) + float(b["y_m"]), on.y)
+	return n
+
+
+# ------------------------------------------------------------------ the key
+
+## The spots the key works at near `pos`: [{id (place), key, pos, reach, text}].
+func candidates(pos: Vector3) -> Array:
+	var out: Array = []
+	for id: String in live:
+		for s: Dictionary in (live[id] as PlaceMoment).spots():
+			var p: Vector3 = s["at"]
+			var reach := float(s.get("reach", REACH_M))
+			if Vector2(p.x - pos.x, p.z - pos.z).length() <= reach and absf(p.y - pos.y) < 2.4:
+				out.append({"id": id, "key": String(s["key"]), "pos": p, "reach": reach, "text": String(s["text"])})
+	return out
+
+
+func prompt(id: String, key: String) -> String:
+	if live.has(id):
+		for s: Dictionary in (live[id] as PlaceMoment).spots():
+			if String(s["key"]) == key:
+				return String(s["text"])
+	return ""
+
+
+func use(id: String, key: String) -> bool:
+	if not live.has(id) or prompt(id, key) == "":
+		return false
+	(live[id] as PlaceMoment).use(key)
+	return true
+
+
+func open_card(m: PlaceMoment, title: String, text: String, rows: Array) -> void:
+	_asking = m
+	pl.open_moment(m.lv, m.id, {"title": title, "subtitle": "", "body": text, "facts": [], "choices": rows.map(func(r: Dictionary) -> Dictionary:
+		return {"id": String(r["id"]), "text": String(r["text"]), "hint": String(r.get("hint", "")), "enabled": bool(r.get("enabled", true))}), "show_hints": true})
+
+
+## A row of that card was taken. The card is closed first; the moment may open another.
+func chose(choice: String) -> void:
+	var m := _asking
+	_asking = null
+	if m != null and choice != "leave":
+		m.chose(choice)
+
+
+# ------------------------------------------------------------------ what comes of it
+
+func give(m: PlaceMoment, w: Dictionary) -> String:
+	var lv := m.lv
+	var st := pl.store(lv)
+	var slot := ValleyPlaces._slot(lv)
+	var text := WildPlaces.fill(String(w.get("text", "")), {"item_name": pl.wp.item_name(String(w.get("item", "")))})
+	m.pass_minutes(int(w.get("minutes", 0)))
+	pl._pay(lv, int(w.get("pay_cp", 0)) - int(w.get("cost_cp", 0)))
+	pl._heal(lv, float(w.get("heal", 0.0)) - float(w.get("hurt", 0.0)))
+	if String(w.get("item", "")) != "":
+		if not bool(pl.give(lv, [{"id": String(w["item"]), "count": int(w.get("count", 1))}]).get("ok", false)):
+			text += " " + String((pl.wp.data["words"] as Dictionary).get("no_pack", ""))
+	var boon := String(w.get("boon", ""))
+	if boon != "":
+		var b: Dictionary = st.slot(slot)["boons"]
+		b[boon] = maxi(int(b.get(boon, -1)), ValleyPlaces.today(lv) + int(w.get("boon_days", 1)) - 1)
+		text += " " + String(((pl.wp.data["boons"] as Dictionary)[boon] as Dictionary)["text"])
+	var n := int(w.get("reveal", 0))
+	if n > 0:
+		var rs := pl.reveal_near(lv, pl.plan_row(m.id)["pos"], 10000.0, n)
+		if not rs.is_empty():
+			text += " " + WildPlaces.fill(String((pl.wp.data["words"] as Dictionary).get("boon_reveal", "")), {"list": ValleyPlaces._titles(rs)})
+	return text.strip_edges()
+
+
+func end(m: PlaceMoment, how: String, with: Dictionary) -> void:
+	var n := end_no(m.doc, how)
+	if n == 0 or m.ended() != 0:
+		return
+	m.put(PlaceMoment.END, n)
+	m.put("end_day", m.day())
+	var r := m.end_row()
+	var got := give(m, r.get("win", {}))
+	var used: Dictionary = pl.store(m.lv).slot(ValleyPlaces._slot(m.lv))["used"]
+	if r.has("heard"):
+		used["did|%s|%s%s-%d" % [m.id, TOLD, how, m.tale]] = m.day()
+	pl.store(m.lv).add_log(m.day(), "moment", m.id, WildPlaces.fill(String(r.get("title", "")), with))
+	m.again()
+	m.show(WildPlaces.fill(String(r.get("title", "")), with), (WildPlaces.fill(String(r.get("text", "")), with) + "\n" + got).strip_edges())
+
+
+## A line told by what no moment stands for just now (something he carries).
+func tell(p_lv: Node, text: String) -> void:
+	if text != "":
+		said.append(text)
+		pl._toast(p_lv, text)
+
+
+## The light in his hand while he carries one, `k` of its strength.
+func hand_light(p_lv: Node, k: float) -> void:
+	var a := p_lv.get(&"player_actor") as Node3D
+	if not is_instance_valid(_hand):
+		_hand = OmniLight3D.new()
+		_hand.name = "CarriedLight"
+		_hand.shadow_enabled = false
+		_hand.omni_range = 9.0
+		var c := PoiCanvas.new(PoiStyle.make("hearthfolk", "temperate_meadow"), Vector2(0.5, 0.5), 0.5, 0.5, 1, "intact", "low")      # land: ok, a flame's colour is the same in every land
+		c.lamp_light("lamp", Vector3.ZERO)
+		_hand.light_color = (c.lights[0] as Dictionary)["color"]
+		a.add_child(_hand)
+		var fl := VoxelFlame.new()
+		fl.size = 0.12
+		_hand.add_child(fl)
+		_hand.position = Vector3(0.18, 1.15, -0.42)
+	_hand.light_energy = 1.5 * k * (0.9 + 0.1 * sin(float(Time.get_ticks_msec()) * 0.013))
+
+
+# ------------------------------------------------------------------ sounds, shapes
+
+static func ground(lv: Node, p: Vector3) -> float:
+	var w: Variant = lv.get(&"world")
+	return float((w as Object).call(&"ground_y_at", p.x, p.z)) if w is Object and is_instance_valid(w) and (w as Object).has_method(&"ground_y_at") else p.y
+
+
+func sound(cue: String, p: Vector3, db: float, pitch: float, far: float) -> void:
+	sounds.append([cue, p])
+	if sounds.size() > 60:
+		sounds.remove_at(0)
+	var br: Variant = pl._lv.get(&"audio_bridge") if pl._lv != null else null
+	if br is WorldAudioBridge and is_instance_valid(br):
+		(br as WorldAudioBridge).play_deed(StringName(cue), p, -1, pitch, db, far, 0.0)
+
+
+## The shades of the land and people a place lies in.
+func _style(m: PlaceMoment) -> Dictionary:
+	var r: Dictionary = pl.bodies.rows[m.id]
+	var key := "%s|%s" % [r["culture"], r["biome"]]
+	if not _styles.has(key):
+		_styles[key] = PoiStyle.make(String(r["culture"]), String(r["biome"]))
+	return _styles[key]
+
+
+func colour(m: PlaceMoment, role: String) -> Color:
+	var c := PoiCanvas.new(_style(m), Vector2(0.5, 0.5), 0.5, 0.5, 1, "intact", "low")
+	c.lamp_light(role, Vector3.ZERO)
+	return (c.lights[0] as Dictionary)["color"]
+
+
+func shape(m: PlaceMoment, name: String, half_m: Vector2, high: float, draw: Callable, solid: bool) -> Node3D:
+	var n := Node3D.new()
+	n.name = name
+	var shown: bool = pl.bodies.visuals
+	if not shown and not solid:
+		return n
+	var c := PoiCanvas.new(_style(m), half_m, high, 0.5, int((pl.bodies.rows[m.id] as Dictionary)["seed"]) ^ (hash(name) & 0xFFFF), "intact", "low")
+	draw.call(c)
+	c.clear_border()
+	var made := PoiBody._shape(c, shown, Vector3(-c.cx, -c.gy, -c.cz), solid)
+	if shown:
+		var mats: Array = pl.bodies._mats()
+		PoiBodyStand._meshes(n, made, mats[0], mats[1], LIVE_M)
+		for f: Dictionary in c.flames:
+			var fl := VoxelFlame.new()
+			fl.size = float(f["size"])
+			fl.position = f["pos"]
+			n.add_child(fl)
+	if solid:
+		var b := StaticBody3D.new()
+		var sh := PoiBodyStand.shape_of(made["faces"])
+		if sh != null:
+			var cs := CollisionShape3D.new()
+			cs.shape = sh
+			b.add_child(cs)
+		n.add_child(b)
+	return n

@@ -2444,7 +2444,13 @@
    "doc": "The mark of a house that no longer exists, on a bale that never arrived.",
    "stack": 20,
    "unique": true
-  }
+  },
+  "adder_shift": {"tags": ["luxury"], "value": 6.0, "uses": ["trophy"], "doc": "Shed in one piece, with the eyes in it, like two small windows.", "stack": 20, "unique": true},
+  "giant_marble": {"tags": ["luxury"], "value": 18.0, "uses": ["trophy"], "doc": "A ball of green stone as big as a head of cabbage, worn by a thumb.", "stack": 20, "unique": true},
+  "giant_ring": {"tags": ["luxury"], "value": 22.0, "uses": ["trophy"], "doc": "Bronze, and wide enough for your arm. Inside is scratched a mark, twice.", "stack": 20, "unique": true},
+  "king_tooth": {"tags": ["luxury"], "value": 16.0, "uses": ["trophy"], "doc": "A great yellow molar in a silver claw. It lay under the rocking stone, where only a fool would put his arm.", "stack": 20, "unique": true},
+  "lamp_wick": {"tags": ["luxury"], "value": 7.0, "uses": ["trophy"], "doc": "Braided cotton, black at both ends. It was lit at one lamp and has lit a whole road.", "stack": 20, "unique": true},
+  "lead_stump": {"tags": ["luxury"], "value": 4.0, "uses": ["trophy"], "doc": "Eighteen people have written their names with it. It is good for some two hundred more.", "stack": 20, "unique": true}
  },
  "hoards": {
   "none": {
