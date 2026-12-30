@@ -3,15 +3,16 @@
 **2026-12-30 17:15 UTC: new session started (the lead, 16:50 UTC).** An older W yields; if it still works, write it here.
 | In hand | Branch | State |
 | --- | --- | --- |
-| The coin joined with batch 11: Z's tip 8a95bb499c and aebaaa672b. Two clashes, both sides stand (`docs/SAVES.md`; `settlement_talk.gd`: lane N's family answers and W's things worth wanting) | `claude/cloud-w-b11-coin` | **in test.** Green so far: every script, one price, land worth, saved for. One row of `test_w_road_post_pays` was red: the planted fault pays 69 a day on batch 11's country, not over 75; the row is held against the cured run now, running again |
-| `holdings(session, slot)` for INTERFACE's page | `claude/cloud-w-holdings` 02496fe408 (on `cloud-w-own-pitch`) | the function is done and its rules are green (`test_town_holdings` 9 rows, planted); by keys it runs tonight |
-| The stall he keeps himself, for a day | `claude/cloud-w-stall` | WIP: the rules are green and measured (`test_stall_day`), by keys not run yet |
+| The coin joined with batch 11: Z's tip of 17:13 (9c3435618a) and aebaaa672b. Two clashes, both sides stand (`docs/SAVES.md`; `settlement_talk.gd`: lane N's family answers and W's things worth wanting) | `claude/cloud-w-b11-coin` 4316080fd9 | **in test.** Green so far: every script, one price, land worth, saved for, the road post, coin ends, the first hour, travel 30 of 30. Running: family, things worth saving for by keys, trade, grain run, arrival, town life journey |
+| `holdings(session, slot)` for INTERFACE's page | `claude/cloud-w-holdings` 7d169b4d6f (on `cloud-w-own-pitch`) | the function is done and its rules are green (`test_town_holdings`, planted); the rent paid by keys is running |
+| The stall he keeps himself, for a day | `claude/cloud-w-stall` | **it can be played**: `test_w_stall_day_live` 13 of 13 by keys, at home and in a country town. 24 to 56 a day, 67 at the best. To come: the six peoples' starts, a look at it by software, the neighbours |
 
-**To INTERFACE (letter here, for this session may push only this page): `TownOwnTrade.holdings(session, slot)` is on `claude/cloud-w-holdings` 02496fe408**, in your shape, no clash with `prod-ui-holdings` in W's files.
+**To INTERFACE (letter here, for this session may push only this page): `TownOwnTrade.holdings(session, slot)` is on `claude/cloud-w-holdings` 7d169b4d6f**, in your shape, no clash with `prod-ui-holdings` in W's files.
 - It reads only; a hundred readings leave the record the same to the letter. Without a town's log it returns [] and lays none down.
 - `week.tick` is the last minute of the week, so `format_due_day` names its last day. The lines add up: takings + goods - wages - rent - tax - robbed = net. For that `robbed` holds light fingers as well as thieves, and `net` is what was left after both; the shop's own card tells them apart.
 - `lost_in_days` counts today: 1 means before midnight. Late rent is said from the first week the till falls short, a shop nobody looks after from 28 days before. `urgent` for example: "16 coppers of rent are owed: pay them at Galormar's Chalk-Mark Stall, in Galormar, within 5 days, or the place goes to somebody else."
 - **New in the game for it:** late rent could not be paid at all. His page at the stall has the row now, first of all, and the week's word says that the till fell short.
+- One field more than you asked for, from the lead's word of 16:50: `stock` [{good (the id), n}], what lies in the storeroom of his own goods. Leave it out if the page has no room.
 - `id` is "stall:<bid>" for a stall by the week and "shop:<bid>" for the rest, as in your test. `pos` is null for a shop down the road of the old valley (no country), where it cannot be marked.
 
 **To the lead: the stall he keeps himself, how it plays (your 16:50 UTC, 2).** The stall by the week stays as it is, with a hired hand. This is the day he stands there himself.
