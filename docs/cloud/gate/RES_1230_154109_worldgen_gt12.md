@@ -1,8 +1,8 @@
-# Result 1230_154109_worldgen_gt12 (part, 3 to come, by GT12, 16:11 UTC)
+# Result 1230_154109_worldgen_gt12 (part, 2 to come, by GT12, 16:12 UTC)
 - branch: claude/prod-worldgen-four-try2 @ f32e8a6fbc; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
-- **3 pass, 1 not, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **4 pass, 1 not, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
-**GT12 holds: test_player_words, test_quarter_edge_places, test_biome_looks.again.** What is not named here or below is free.
+**GT12 holds: test_quarter_edge_places, test_biome_looks.again.** What is not named here or below is free.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | beside at start |
 |---|---|---|---|---|---|---|
@@ -10,6 +10,7 @@
 | test_hamlet_book | f32e8a6f | pass | 503 | 3.3 | 0 | 2 |
 | test_map_rim | f32e8a6f | pass | 74 | 3.3 | 0 | 2 |
 | test_place_signs | f32e8a6f | pass | 48 | 3.0 | 0 | 2 |
+| test_player_words | f32e8a6f | pass | 304 | 4.4 | 0 | 2 |
 
 **test_biome_looks** @ f32e8a6f (rc=1, 273 s)
 ```
