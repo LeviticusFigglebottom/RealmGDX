@@ -32,11 +32,16 @@ const ORDER := ["free", "licensed", "feared", "banned"]
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const E := preload("res://people/people_enums.gd")
 
+## A cast taken for a wound (MagicLaw "harm") that has met nobody of the town after this long is judged as the cast it was.
+const MET_S := 1.6
+
+static var planted_no_second := false  # tests only: it is never judged then (a cast past somebody's shoulder was free of the law)
 static var planted_blind := false      # tests only: nobody in the street takes notice, as until 30 December
 
 var last: Dictionary = {}              # tests: {mood, back: [keys], fled, look, said: [lines]}
 var _again: Dictionary = {}            # key -> until when they have had their answer
 var _shows: Dictionary = {}            # "day" and how many shows were come to on it
+var _taken: Array[Dictionary] = []     # casts taken for a wound: {lv, slot, recipe, from, to, res, until, met}
 var _heads: Array[Dictionary] = []     # {crowd, key, until}: the country's people who look round
 
 
@@ -198,7 +203,24 @@ func _country(lv: LivingValley, pos: Vector3, seen: Array, mood: String, harm: b
 			(last["said"] as Array).append(line)
 
 
+## This cast looks like striking one of the town; whether it does is known in a moment.
+func taken_for_harm(lv: LivingValley, slot: int, recipe: Dictionary, from: Vector3, to: Vector3, res: Dictionary) -> void:
+	_taken.append({"lv": weakref(lv), "slot": slot, "recipe": recipe, "from": from, "to": to, "res": res, "until": lv.town_fighters()._t + MET_S, "met": lv.town_fighters().came_to_them})
+
+
 func tick(now: float) -> void:
+	for i in range(_taken.size() - 1, -1, -1):
+		var t := _taken[i]
+		var lv := (t.lv as WeakRef).get_ref() as LivingValley
+		if lv == null or lv.town_fighters().came_to_them != int(t.met) or planted_no_second:
+			_taken.remove_at(i)
+		elif now >= float(t.until):
+			_taken.remove_at(i)
+			var judged := MagicLaw.on_cast(lv, int(t.slot), t.recipe, t.from, t.res, t.to)
+			var ml := ValleyMagicLife.of(lv)
+			if ml != null:
+				ml.last_law = judged
+			on_cast(lv, int(t.slot), t.recipe, t.from, judged)
 	for i in range(_heads.size() - 1, -1, -1):
 		var h := _heads[i]
 		if now >= float(h.until):

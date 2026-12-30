@@ -273,6 +273,7 @@ const HARMLESS := ["sanctity"]        # it mends the living
 
 static var planted_afar := false       # tests only: shots and spells pass the town by, as until 30 December
 var _targets: TownTargets = null
+var came_to_them := 0                  # how often anything of his from afar has reached one of the town (StreetEyes: did the cast meet anybody?)
 
 
 func _stand_targets(lv: LivingValley) -> void:
@@ -426,6 +427,7 @@ func struck_from_afar(a: ValleyResidents.Agent, with: String, school := "", spre
 		return {}
 	var light := school in LIGHT_SCHOOLS
 	var sure := locked or not (light or spreads or MagicLaw.practising(lv, hero.global_position, at))
+	came_to_them += 1
 	_lifted_against(a, r, sure, with, not light)
 	return r if bool(f.get("meant", false)) else {}
 

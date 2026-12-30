@@ -688,9 +688,10 @@ func meets_town(slot: int, recipe: Dictionary, from: Vector3, to: Vector3) -> bo
 		return false
 	var ctx := _ctx(slot, recipe)
 	var a := _actor(slot)
-	var start := Vector3(a.global_position.x, from.y, a.global_position.z) if a != null else from
-	var dir := (to - from).normalized()
 	var form := String(ctx.form)
+	# (a known bolt leaves from the hand as a shot of its own; a written one and a touch begin at his breast)
+	var start := Vector3(a.global_position.x, from.y, a.global_position.z) if a != null and not (form == "bolt" and bool(ctx.plain)) else from
+	var dir := (to - from).normalized()
 	match form:
 		"bolt":
 			return String(_first_on(start, to + dir * float(shape(form).get("past_m", 0.0)), float(shape(form).get("width_m", 0.0)) * float(ctx.width), {}).get("side", "")) == "town"

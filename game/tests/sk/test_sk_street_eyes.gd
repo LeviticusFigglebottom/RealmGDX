@@ -9,6 +9,7 @@ extends SceneTree
 ##   SE4  Rot, banned here: they run
 ##   SE5  after four shows in a day nobody comes to look; tomorrow they do
 ##   SE6  the town's own law: a town of the wellfolk fears Storm where Belorgard licenses it. PLANTED: planted_one_law
+##   SE8  a cast taken for a wound that meets nobody is judged by the law a moment later. PLANTED: planted_no_second
 ##   SE7  PLANTED: with planted_blind the same casts move nobody, as until 30 December
 ## Run: godot --headless --path game --script res://tests/sk/test_sk_street_eyes.gd
 
@@ -180,6 +181,22 @@ func _run() -> void:
 		ok("SE3", false, "somebody stands where one can stand by them")
 
 	await _settle()
+	var after: Array = []
+	for planted: bool in [true, false]:
+		StreetEyes.planted_no_second = planted
+		near = _spot(2.0, 12.0)
+		LJ.stand(v, near, near + Vector3(0.0, 0.0, 5.0))
+		await _physics(4)
+		c._st(v.local_slot)["warned"] = true
+		ValleyMagicLife.of(v).last_law = {"what": "harm"}
+		StreetEyes.of(v)._again.clear()
+		StreetEyes.of(v).taken_for_harm(v, v.local_slot, ValleyMagicLife.plain_recipe("heat", "bolt"), near + Vector3.UP * 1.3, near + Vector3.UP * 30.0, {})
+		await _physics(130)
+		after.append(ValleyMagicLife.of(v).last_law.get("what"))
+	StreetEyes.planted_no_second = false
+	ok("SE8", after[0] == "harm" and after[1] in ["warned", "charged", "unseen"], "a cast that met nobody is a cast, and the law's", after)
+
+	await _settle()
 	await _physics(200)
 	var shows: Array = []
 	for _i in 5:
@@ -217,4 +234,4 @@ func _run() -> void:
 		ok("SE6", false, "a town in the country")
 	await LJ.finish(self, j)
 	print("sk_street_eyes: %d checks, %d failed" % [checks, fails])
-	quit(1 if fails > 0 or checks < 9 else 0)
+	quit(1 if fails > 0 or checks < 10 else 0)

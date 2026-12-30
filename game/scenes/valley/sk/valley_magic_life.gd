@@ -128,6 +128,8 @@ static func left_hand(lv: Node, slot: int, recipe: Dictionary, from: Vector3, to
 		ml.last_law = judged
 	SpellField.of(lv).strike(slot, recipe, from, to, bool(res.get("matter", false)))
 	if lv is LivingValley:
+		if String(judged["what"]) == "harm":
+			StreetEyes.of(lv).taken_for_harm(lv as LivingValley, slot, recipe, from, to, res)
 		StreetEyes.of(lv).on_cast(lv as LivingValley, slot, recipe, from, judged)
 	OldRites.on_cast(lv, slot, recipe, from, to)          # a place of magic it was laid on
 	if not bool(res.get("matter", false)):
