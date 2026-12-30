@@ -1,7 +1,7 @@
-# Result 1230_161035_worldgen_gt8 (9 answered, 4 to come, 30 December 16:27 UTC, by GT8)
+# Result 1230_161035_worldgen_gt8 (10 answered, 3 to come, 30 December 16:30 UTC, by GT8)
 - branch: claude/prod-worldgen-five@a66afba4; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: test_journey_countries_REV5, test_settlement_placement_towns, test_two_countries. Waiting: test_seats_part0_rev5.
+**Taken by GT8.** Running: test_journey_countries_REV5, test_seats_part0_rev5, test_two_countries. Waiting: nothing.
 
 Taken by GT8, 16:17 UTC, everything GT14 does not name: test_seats (its parts and small=1), test_town_forms, test_people_walls, test_people_halls, test_two_countries, test_journey_countries, test_settlement_placement with REALM_COUNTRY=towns.
 
@@ -17,6 +17,7 @@ By their own code test_seats lays the country of number GROUNDED and test_journe
 | test_seats_part2 | PASS | 0 | 147 | 0 | 0 |
 | test_seats_part3 | PASS | 0 | 110 | 0 | 0 |
 | test_seats_small1 | PASS | 0 | 118 | 0 | 0 |
+| test_settlement_placement_towns | **FAIL** | 1 | 214 | 0 | 0 |
 | test_town_forms | PASS | 0 | 47 | 0 | 0 |
 
 **test_journey_countries** (rc=0, 278 s)
@@ -51,6 +52,20 @@ SUMMARY PASS (10 peoples)
 
 **test_seats_small1** (rc=0, 118 s)
 ```
+```
+
+**test_settlement_placement_towns** (rc=1, 214 s)
+```
+FAIL nothing loose, nothing askew: 2 faults { "way": 1, "hamlet_1": 1 }
+FAIL a well in the middle of the way is caught
+SUMMARY 2 FAILED
+(tail)
+ok   a gate with its sill a foot above the road is caught
+ok   a gate with turf behind it is caught
+ok   a stair across the way in is caught
+ok   a missing run is caught
+ok   a run a metre and a half too high is caught
+SUMMARY 2 FAILED
 ```
 
 **test_town_forms** (rc=0, 47 s)
