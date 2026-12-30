@@ -6,6 +6,7 @@ extends SceneTree
 ##   SE4  where the realm's arms hang nothing stands, and one gets there
 ##   SE5  no two peoples have the same line of wall or the same hall
 ##   SE6  no second castle in the town: palace, citadel and keep stand in the seat or nowhere
+##   SE8  who lives near whom: a capital's noble houses stand nearer the seat than its poor do, and nearer than its houses do on the whole
 ##        small=1: the same of a village and a town where a small realm's ruler sits (the Chronicle's fact "seat"): SE1 to SE4, SE6
 ##   SE7  a town that is no capital, and a country without seats, is laid as it was to the last house
 ##   planted: a wall with a gap, a wall without its gate, a house before the gate, arms inside a house, and rules without seats are all seen
@@ -174,6 +175,17 @@ static func faults(rec: Dictionary, r: Dictionary) -> Array:
 	for b2: Dictionary in rec["buildings"]:
 		if String(b2["type"]) in ["palace", "citadel", "concentric_castle", "stone_keep"] and String(b2.get("compound", "")) != SeatPlan.ID:      # theme-lint: ok (ids of building types)
 			out.append(["SE6", "%s: a second %s in the town" % [people, b2["type"]]])
+	if String(rec["tier"]) == "capital":
+		var near := {}
+		for b3: Dictionary in rec["buildings"]:
+			if String(b3["role"]) == "home":
+				for k3: String in ["all", String(b3.get("district", ""))]:
+					(near.get_or_add(k3, []) as Array).append((b3["pos"] as Vector2).distance_to(mid))
+		var mean := func(id: String) -> float: return (near[id] as Array).reduce(func(x: float, y: float) -> float: return x + y, 0.0) / float((near[id] as Array).size()) if near.has(id) else -1.0
+		var nb: float = mean.call("noble")
+		var sl: float = mean.call("slum")
+		if nb < 0.0 or nb > float(mean.call("all")) or (sl >= 0.0 and nb > sl):
+			out.append(["SE8", "%s: homes stand %d m from the seat, the noble ones %d, the poor %d" % [people, mean.call("all"), nb, sl]])
 	return out
 
 
@@ -219,7 +231,7 @@ func _run() -> void:
 				var w := Walk.new(rec, seat)
 				var half: Array = SeatPlan.of(r, String(rec["culture"]), small)["half"]
 				print(w.drawn(w.reach((seat["rect"] as Rect2).get_center() + SettlementPlanner.SitePlan.turn(int(seat["rot"]), Vector2(0.0, float(half[1]) + 3.0)), seat["gates"])))
-	for row: String in ["SE1", "SE2", "SE3", "SE4", "SE6"]:
+	for row: String in ["SE1", "SE2", "SE3", "SE4", "SE6", "SE8"]:
 		var those := bad.filter(func(f: Array) -> bool: return f[0] == row).map(func(f: Array) -> String: return f[1])
 		_ok(row, those.is_empty() and n == some.size(), "%d of %d seats" % [n, some.size()], "; ".join(PackedStringArray(those)))
 	var lines := {}
@@ -265,8 +277,13 @@ func _planted(kept: Dictionary, r: Dictionary) -> void:
 	(less["buildings"] as Array).erase((less["buildings"] as Array).filter(func(b: Dictionary) -> bool: return b["id"] == seat_of(less)["serves"]["rule"])[0])
 	_ok("planted", says.call(less, "SE2"), "a seat without its hall is seen")
 	var twice := rec.duplicate(true)
-	(twice["buildings"] as Array).append({"id": "x", "type": "palace", "model": "palace", "compound": "", "pos": Vector2.ZERO})      # theme-lint: ok (id of a building type)
+	(twice["buildings"] as Array).append({"id": "x", "type": "palace", "model": "palace", "compound": "", "role": "work", "pos": Vector2.ZERO})      # theme-lint: ok (id of a building type)
 	_ok("planted", says.call(twice, "SE6"), "a second castle is seen")
+	if not small:
+		var swapped := rec.duplicate(true)
+		for b: Dictionary in swapped["buildings"]:
+			b["district"] = {"noble": "slum", "slum": "noble"}.get(b.get("district", ""), b.get("district", ""))
+		_ok("planted", says.call(swapped, "SE8"), "the poor at the castle's foot are seen")
 	var bare := rec.duplicate(true)
 	bare["compounds"] = [{"id": "castle", "rect": Rect2(), "rot": 0}]      # theme-lint: ok (id of the rules)
 	_ok("planted", says.call(bare, "SE1"), "the common ward is seen")

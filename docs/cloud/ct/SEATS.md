@@ -17,10 +17,18 @@ planner's own step (`SettlementCity`, a compound). The data: `data/themes/fantas
 | hedgefolk | **the Great Hedge**: no castle: a hedge in rings, one door in each, and a warm hall for whoever finds it | 10 corners, 1 gate, a second ring inside; 68 x 68 m | burrow long | burrow long | a round green hill of leaves, smoke coming out of the middle of it | dead ends between the rings |
 | forgefolk | **the Gate**: a hall whose back is the mountain: only a front, and nobody has seen how far it goes in | 4 corners, 1 gate, open at the back; 60 x 44 m | hold hall | vent house | one dark front against the hill, two smokes over it, a red door | the front itself, 24 m of it in the rock, with its bronze door |
 
+## Where a small realm's ruler sits
+
+Most realms a journey walks through are small: a colony's or a free city's ruler sits in a town or a village. There the same people's **small seat** stands:
+hall, guard and store in one ring, some 32 to 38 m across (`small` in the same file). Which place is a seat is the Chronicle's word: `SettlementPlanner.facts_from`
+writes `seat: true` for the capital of a living realm into the facts a journey keeps, so a country is laid the same at every opening. When a realm later moves its
+capital the walls stay where they are, as walls do; the court itself (`TownCourt`, branch `claude/cloud-ct-court`) goes by who rules today.
+`tools/seat_count.gd` counts how often a walked place is a capital.
+
 ## For WORLDGEN: how it comes into number 5
 - One line where the rules of the number are made (`SettlementPlanner.towned_rules`): `r = SeatPlan.laid_over(r)`. Without it nothing changes: older
   numbers have no key `seats` in their rules.
-- It is laid in a place of tier `capital`, instead of the compounds `castle` and `palace_court`; what the plan names of palace, citadel and keep stands in
+- It is laid in a place of tier `capital`, and in any other from a village up whose facts say `seat` (a city or metropolis the great one, a town or village the small), instead of the compounds `castle` and `palace_court`; what the plan names of palace, citadel and keep stands in
   the seat or nowhere. Walls, gates and towers go through your `wall_swap`, so each ring is built of its people's own wall.
 - `rec["compounds"]` has a row `{id: "seat", rect, rot, y, seat: people, serves: {rule, council, guard, holy, store: building id}, gates: [[pos, dir]],
   arms: [[pos, quarter turns]]}`. At `arms` the realm's banner is to hang; the land it looks for is `land`, best first.
@@ -31,4 +39,10 @@ planner's own step (`SettlementCity`, a compound). The data: `data/themes/fantas
 
 ## Checks
 - `tools/town_life/seats_lint.py` (S01 to S10, in the data CI): ground, wall, street, gates, who serves, no two alike; each with a planted fault.
-- `test_seats` (SE1 to SE7, four parts): ten capitals laid by the planner; one walks from the gate to every door, and in by the gates alone.
+- `test_seats` (SE1 to SE7, four parts; `small=1` for the small ones): ten capitals laid by the planner; one walks from the gate to every door, and in by the gates alone.
+- What it does not prove: that a seat fits on every ground. Where no yard within 110 m of the middle holds it at 6 m of relief, the place is laid without
+  one and `misses` says `compound_seat`.
+
+## For the PC to photograph
+With number 5 (`REALM_COUNTRY=towns`), a capital of each people, from the gate at 11:00 and from 250 m on the road in at 17:00: does one know whose it is
+by its outline alone? Then its small one in a village or a town of `frontier_colonies` (most of its realms have one place).

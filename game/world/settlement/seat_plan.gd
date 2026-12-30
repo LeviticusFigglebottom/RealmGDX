@@ -118,6 +118,27 @@ static func lies(rule: Dictionary, design: RegionDesign, p: Vector2, middle_y: f
 	return best if best < INF else 0.0
 
 
+## Who lives near whom, once the seat has its ground (TOWNS_PLAN.md section 3): the noble houses between it and the old middle, the garrison
+## at its side towards the main gate, the poor on the far side of the town, where there is land.
+static func gather(districts: Array, design: RegionDesign, seat: Vector2, half: float, c: Vector2, reach: float, first: Vector2) -> void:
+	var away := (c - seat).normalized() if seat.distance_to(c) > 1.0 else first
+	var beside := Vector2(-away.y, away.x)
+	if beside.dot(first) < 0.0:
+		beside = -beside
+	for d: Dictionary in districts:
+		var to: Vector2 = d["anchor"]
+		match String(d["id"]):
+			"noble":
+				to = seat + away * (half + 14.0)
+			"garrison":
+				to = seat + beside * (half + 12.0)
+			"slum":
+				if to.distance_to(seat) < reach:
+					to = c + away * reach * 0.85
+		if design.water_at(to.x, to.y) <= RegionDesign.NO_WATER:
+			d["anchor"] = SettlementPlanner._snap(to)
+
+
 ## The walls of a ring as spans in the seat's own metres: [middle, outward, length, is a gate]. A gate stands in the middle of its edge.
 static func spans(ring: Dictionary, gate_m: float) -> Array:
 	var out: Array = []
