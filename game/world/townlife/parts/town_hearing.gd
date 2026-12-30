@@ -226,7 +226,8 @@ func tick(tl: Object, lv: Node, dt: float) -> void:
 		var rec: Dictionary = _seats[sid]["rec"]
 		var far := p.distance_to(rec["pos"])
 		_show(t, lv, sid, far < 160.0 and open_now(t, lv, sid))
-		if far <= float(rec.get("radius", 60.0)) and planted != "deaf":
+		var way_in := (rec.get("arrival", rec["pos"]) as Vector2).distance_to(rec["pos"])      # a town built as a cross is entered beyond its radius
+		if far <= maxf(float(rec.get("radius", 60.0)), way_in) + 2.0 and planted != "deaf":
 			_tell(t, lv, sid)
 
 

@@ -24,7 +24,7 @@ seat and its court and is not meant here.
 | Loruholt, village (Frontier Colonies, seed 11) | imperial | Emeric of Ashilric, Colony of Caeliabrook | 4 | the hedge; his who planted it. "So it's Munatia's, and so are the leaves in Avidatia's gutter." |
 | Loruholt again, in number 5 (`REALM_COUNTRY=towns`), before the seat's own hall | imperial | the same | 5 | the hedge; his who kept it alive |
 | Alador, village (Frontier Colonies, seed 5) | hearthfolk | Thora of Rosorwick, Colony of Zanilwick | 4 | the hedge; down to the knee. "They go off with one pair of shears between them." |
-| Moraedor, TOWN (Frontier Colonies, seed 3) | fjordfolk | Ragna of Wilaestead, Colony of Evaemere | 7 | @MORAEDOR@ |
+| Moraedor, TOWN (Frontier Colonies, seed 3) | fjordfolk | Ragna of Wilaestead, Colony of Evaemere | 7 | the goat's bell; a goat is for finding. "Eyvkel looks at you for some time, as somebody looks who will be awake tonight and will think of you." |
 
 Planted, and seen: a journey in which nobody tells him, one in which nobody comes, a keeper dragged from the counter, a quarrel without an end, a line without its fact.
 
@@ -32,6 +32,7 @@ Planted, and seen: a journey in which nobody tells him, one in which nobody come
 
 - The two who were to quarrel stood in the bread queue, or were still on the road. Now the quarrel is between two of those who came; until two are there, the ruler says who is on the way.
 - In a busy town the notice never got its turn (one paced notice an arrival). It may now be the second of the two an arrival shows, never a third; if his own acts have filled the line, it waits for ten quiet minutes.
+- A town built as a cross is entered from beyond its own radius: there he was told nothing. Now the way in counts as its ground.
 - The court in number 5 opened in the town hall, not in the seat's own hall. Cured in batch 12 itself (20492503f6).
 
 ## Limits
