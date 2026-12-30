@@ -11,6 +11,7 @@ extends SceneTree
 ## FL6. every voxel of tableware has a worked thing of its size, within a finger each way, and nobody's old journey gets one.
 
 const Craft := preload("res://world/grammar/voxel_craft.gd")
+const FlagonLook := preload("res://world/grammar/flagon_look.gd")
 const S := 1.0 / 16.0
 const HAND := 0.16
 var _bad := 0
@@ -55,12 +56,13 @@ func _run() -> void:
 	var gy := int(pf["gy"])
 	var a: Array = w[0]
 	_ok(_in_the_way(a, vol, gy) == "", "FL4 nothing drawn stands in a way %s" % _in_the_way(a, vol, gy))
-	var fault := a.duplicate()
-	var v2 := (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).duplicate()
-	v2.append_array(PackedVector3Array([Vector3(1.6, 1.0, 1.0), Vector3(1.6, 1.1, 1.0), Vector3(1.6, 1.1, 1.3)]))
-	fault[Mesh.ARRAY_VERTEX] = v2
-	_ok(_in_the_way(fault, vol, gy) != "", "FL4 PLANTED: a bar across the way is told")
+	for plant: Array in [[Vector3(1.6, 1.0, 1.0), "a bar across the way"], [Vector3(-4.3, 0.9, 3.3), "a body beside the stair, on the side one walks"]]:
+		var fault := a.duplicate()
+		var at: Vector3 = plant[0]
+		fault[Mesh.ARRAY_VERTEX] = PackedVector3Array([at, at + Vector3(0.0, 0.1, 0.0), at + Vector3(0.0, 0.1, 0.3)])
+		_ok(_in_the_way(fault, vol, gy) != "", "FL4 PLANTED: %s is told %s" % [plant[1], _in_the_way(fault, vol, gy)])
 	_benches(a)
+	_panes(pf, a)
 	_ware()
 	_dry()
 	print("test_flagon_look: %s" % ("PASS" if _bad == 0 else "FAIL (%d)" % _bad))
@@ -100,13 +102,14 @@ static func _open_way(p: Vector3) -> bool:
 	return (p.z > 4.0 and absf(p.x) < 0.85 and p.y < 2.7) or p.y > 3.4
 
 
-## The first worked vertex more than a hand out of the solid body, between the ankle and the head of who walks there ("" for none).
+## The worked places more than a hand out of the solid body, between the ankle and the head of who walks there ("" for none).
 func _in_the_way(a: Array, vol: VoxelVolume, gy: int) -> String:
 	var sz := vol.get_size()
 	var off := Vector3(float(sz.x) * 0.5, float(gy), float(sz.z) * 0.5)
 	var mid := Vector3(float(int(sz.x / 2.0)) + 0.5, float(gy), float(int(sz.z / 2.0)) + 0.5)
 	off = mid
 	var r := int(ceilf(HAND / S))
+	var said := {}
 	for p: Vector3 in a[Mesh.ARRAY_VERTEX]:
 		if p.y < 0.16 or p.y > 1.75 or absf(p.x) > 5.5 or absf(p.z) > 3.85 or (p.z < -3.6 and absf(p.x) < 1.1):      # against a wall, in the firebox
 			continue
@@ -117,9 +120,13 @@ func _in_the_way(a: Array, vol: VoxelVolume, gy: int) -> String:
 				for dz in range(-r, r + 1):
 					if not held and vol.get_voxel(q.x + dx, q.y + dy, q.z + dz) != 0:
 						held = true
+		for up in range(r + 1, 11):                    # a baluster: its rail, which stops who walks there, runs over it
+			held = held or vol.get_voxel(q.x, q.y + up, q.z) != 0 or vol.get_voxel(q.x - 1, q.y + up, q.z) != 0 or vol.get_voxel(q.x + 1, q.y + up, q.z) != 0
+		for down in range(r + 1, 11):                  # a candle: it stands on a counter or a table, not on the floor
+			held = held or (q.y - down > gy + 8 and vol.get_voxel(q.x, q.y - down, q.z) != 0)
 		if not held:
-			return "(%.2f, %.2f, %.2f)" % [p.x, p.y, p.z]
-	return ""
+			said["(%.1f, %.1f, %.1f)" % [p.x, p.y, p.z]] = true
+	return " ".join(PackedStringArray(said.keys().slice(0, 12)))
 
 
 func _benches(a: Array) -> void:
@@ -134,6 +141,43 @@ func _benches(a: Array) -> void:
 			if absf(absf(d.y) - 0.8125) < 0.15 and absf(d.x) < 1.2:
 				on = "(%.2f, %.2f, %.2f)" % [p.x, p.y, p.z]
 	_ok(on == "", "FL5 the benches are bare %s" % on)
+
+
+## FL8. daylight comes in where there is glass, or the door, and nowhere else; it is out at night, dull under cloud, and leaves the lamps their evening.
+func _panes(pf: Dictionary, worked: Array) -> void:
+	var panes: Array = pf.get("panes", [])
+	var m := ArrayMesh.new()                            # the worked faces alone: glass is no part of them
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, worked)
+	var drawn := m.generate_triangle_mesh()
+	var walled: Array[String] = []
+	for p: Array in panes + [[Vector3(-92.5, 29.5, 2.0), Vector3.RIGHT, 7.5, 11.5]]:
+		var at: Vector3 = (p[0] as Vector3) * S
+		var hit := drawn.intersect_ray(at + (p[1] as Vector3) * 0.02 + Vector3(0.17, 0.13, 0.17) * (Vector3.ONE - (p[1] as Vector3).abs()), -(p[1] as Vector3))
+		if not hit.is_empty() and absf(((hit["position"] as Vector3) - at).dot(p[1] as Vector3)) < 0.12:
+			walled.append(str(p[0]))
+	_ok(panes.size() == 10 and walled.size() == 1, "FL8 day only where an opening is (PLANTED: one in the bare wall is told) %s" % str(walled))
+	# The sun of half past twelve falls through the front windows to the floor (PLANTED: beside one of them it does not).
+	var ray := Vector3(0.0, 0.80, 0.60).normalized()
+	var sunny := 0
+	var barred := ""
+	for px: Array in [[-64.0, true], [-40.0, true], [28.0, true], [52.0, true], [-20.0, false]]:
+		var open := 0
+		for ox: float in [-5.0, -2.5, 2.5, 5.0]:
+			var through := Vector3(float(px[0]) + ox, 33.0, 67.5) * S
+			open += 1 if drawn.intersect_segment(through - ray * 1.8, through + ray * 0.15).is_empty() else 0
+		sunny += 1 if bool(px[1]) == (open > 0) else 0
+		barred += "%s:%d " % [px[0], open]
+	_ok(sunny == 5, "FL8 the sun comes in at the front windows (PLANTED: not through the wall) %s" % barred)
+	var day := preload("res://world/grammar/room_daylight.gd").new()
+	root.add_child(day)
+	day.set_up(panes, 1 << 19)
+	day.follow(0.0, null, true)
+	var noon: Vector3 = day.fill_rgb()
+	var lit := day.get_children().all(func(l: Node) -> bool: return (l as Light3D).visible)
+	day.follow(1.0, null, true)
+	var dark := day.get_children().all(func(l: Node) -> bool: return not (l as Light3D).visible)
+	_ok(lit and noon.length() > 0.4 and dark and (day.fill_rgb() as Vector3).length() < 0.001 and day.lamp_keeps(1.0, false) == 1.0 and day.lamp_keeps(0.0, false) < 0.6, "FL8 bright at noon, out at night, the lamps the other way round")
+	day.free()
 
 
 ## FL7. no rain is drawn in the room, whichever way the house is turned (FlagonDoor.box_of, ValleyShelter.rain_box).
@@ -168,6 +212,10 @@ func _ware() -> void:
 		if AiVoxelModels.mesh(n) == before[n] or not was.grow(0.02 / k).encloses(now):
 			off.append(n)
 	_ok(off.is_empty(), "FL6 worked tableware keeps the size and place of the old %s" % str(off))
+	var feast := AiVoxelModels.mesh("dish_feast").get_aabb()
+	_ok(maxf(maxf(-feast.position.x, feast.end.x), maxf(-feast.position.z, feast.end.z)) * 0.16 <= TableSets.half_of("dish_feast") + 0.005 and feast.position.y > -0.01, "FL6 the full board takes the room it is given %s" % feast)
+	var lute := FlagonLook.lute_case().get_aabb()
+	_ok(AiVoxelModels.mesh("lute_case").get_aabb().grow(0.1).encloses(lute) and AiVoxelModels.mesh("minstrel_hat").get_aabb().grow(0.08).encloses(FlagonLook.minstrel_hat().get_aabb()), "FL6 lute and hat lie where the voxel ones lay %s" % lute)
 	RoomsSwitch.play(RoomsSwitch.OLD)
 	_ok(TableWare.NAMES.all(func(n: String) -> bool: return AiVoxelModels.mesh(n) == before[n]), "FL6 an older journey has its own")
 	RoomsSwitch.leave()

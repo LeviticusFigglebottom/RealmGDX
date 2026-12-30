@@ -1890,6 +1890,7 @@ const NIGHT_LIGHT_REACH := 1.6
 var night_t := 0.0                  # what the window lights were last set to (0 by day, 1 in full night)
 const WINDOW_LIGHTS := &"window_light"   # every building's prefab light: this file's, SettlementDress's, RegionSites'
 const LightCasters := preload("res://world/light_caster_sets.gd")
+const RoomDaylight := preload("res://world/grammar/room_daylight.gd")
 const ROOM_LIGHTS := &"valley_room_lights"          # those of a finely worked room, which throw shadows (_room_shadows)
 var _lights_seen := -1               # how many were in the group when last set (a page streamed in: set the new ones)
 var _rig_host: Object = null        # the node holding `atmosphere_rig` (LivingValley), found once
@@ -1964,16 +1965,37 @@ func _within_step(dt: float, look: bool) -> void:
 
 ## The lamps and the hearth of a finely worked room throw shadows while somebody is in it, or stands at its door: elsewhere they are light alone.
 const ROOM_SHADOW_M := 9.0
+func _rig() -> Object:
+	return _rig_host.get(&"atmosphere_rig") as Object if is_instance_valid(_rig_host) else null
+
+
 func _room_shadows() -> void:
+	var rooms: Array[Node3D] = []
 	for n: Node in get_tree().get_nodes_in_group(ROOM_LIGHTS) if is_inside_tree() else []:
 		var at := (n as Node3D).global_position
 		var near := false
 		for w: Vector4 in _within:
 			near = near or Vector3(w.x, w.y, w.z).distance_to(at) < ROOM_SHADOW_M
+		if n is RoomDaylight:
+			(n as RoomDaylight).follow(night_t, _rig(), near)
+			rooms.append(n as Node3D)
+			continue
+		if n is OmniLight3D and n.has_meta(&"full"):                 # by day the windows light the room, the lamps are only warm
+			var full := float(n.get_meta(&"full"))
+			(n as OmniLight3D).light_energy = full * RoomDaylight.lamp_keeps(night_t, full > 3.0)
 		if n is MeshInstance3D:
 			(n as MeshInstance3D).visible = near
 		elif (n as OmniLight3D).shadow_enabled != near:
 			(n as OmniLight3D).shadow_enabled = near
+	if rooms.is_empty() or _rig() == null:
+		return
+	material().set_shader_parameter(&"room_day", (rooms[0] as RoomDaylight).fill_rgb())
+	var in_there := 1.0                                 # as far as the one of them who is least in such a room
+	for w2: Vector4 in _within:
+		var home := rooms.any(func(r: Node3D) -> bool: return (r as RoomDaylight).holds(Vector3(w2.x, w2.y, w2.z)))
+		in_there = minf(in_there, w2.w if home else 0.0)
+	in_there = in_there if not _within.is_empty() else 0.0
+	_rig().call(&"shut_in", 0.88 * in_there, 0.45 * in_there * RoomDaylight.day_of(night_t))
 
 
 ## Whether an eye at `p` is in a room: something over it, and walls on six sides of eight at least. (Of four sides three were
@@ -2469,6 +2491,7 @@ func _build_dressing(between := Callable()) -> void:
 					ol.shadow_caster_mask = LightCasters.AREA_LAYER      # the room's own things only: the town's chunks are a hundred million corners to six faces
 					ol.shadow_blur = 2.6
 					ol.shadow_opacity = float(l.get("shade", 0.85))
+					ol.set_meta(&"full", ol.light_energy)
 				root.add_child(ol)
 				light_n += 1
 		if visuals and pf.has("cast"):
@@ -2487,6 +2510,13 @@ func _build_dressing(between := Callable()) -> void:
 			caster.visible = false
 			caster.add_to_group(ROOM_LIGHTS)
 			root.add_child(caster)
+		if visuals and not (pf.get("panes", []) as Array).is_empty():
+			var daylight := RoomDaylight.new()
+			daylight.name = "RoomDay_" + String(st["id"])
+			daylight.transform = xf
+			daylight.set_up(pf["panes"], LightCasters.AREA_LAYER)
+			daylight.add_to_group(ROOM_LIGHTS)
+			root.add_child(daylight)
 		var node := Node3D.new()
 		node.name = String(st["id"])
 		node.position = xf.origin

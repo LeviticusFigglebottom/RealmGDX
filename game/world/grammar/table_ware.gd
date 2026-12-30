@@ -9,6 +9,8 @@ const FineCraftT := preload("res://world/grammar/fine_craft.gd")
 const U := Vector3.UP
 const NAMES: Array[String] = ["tankard", "mug_wood", "mug_wood_e", "mug_clay", "mug_clay_e", "mug_pewter", "mug_pewter_e", "jug_clay", "candle_lit",  # theme-lint: ok (a model's key)
 	"dish_porridge", "dish_stew", "dish_trencher", "dish_pie", "dish_done", "loaf_cut", "loaf_round", "cheese_cut", "dice_cup", "card_game"]
+## What only the worked rooms have: no voxel model stands behind it.
+const NEW: Array[String] = ["dish_feast"]
 const ROLES := {
 	"stave": ["#84582f", "#75491f", "#946738", "#6a4526"],  # theme-lint: ok (house stuff)
 	"wrought": ["#2c2a29", "#383534"],  # theme-lint: ok (house stuff)
@@ -31,6 +33,8 @@ const ROLES := {
 	"root": ["#b57f4c", "#c08a55"],  # theme-lint: ok (house stuff)
 	"onion": ["#d8c9a0"],  # theme-lint: ok (house stuff)
 	"herb": ["#5d8040", "#4f7036"],  # theme-lint: ok (house stuff)
+	"roast": ["#a8622c", "#955224", "#b87236"],  # theme-lint: ok (house stuff)
+	"apple": ["#97402c", "#a8562f", "#8d9242"],  # theme-lint: ok (house stuff)
 	"cheese": ["#d0ac5e", "#c5a156"],  # theme-lint: ok (house stuff)
 	"rind": ["#8a8574"],  # theme-lint: ok (house stuff)
 	"bone": ["#d8d0b8"],  # theme-lint: ok (house stuff)
@@ -115,6 +119,8 @@ func _make(model: String) -> void:
 			_disc("stew", Vector3(-1.5, 1.8, -3.0), 2.4, 0.06)
 			for n3 in 8:
 				_lump("crumb", Vector3(-6.0 + 1.7 * float(n3), 1.8, 3.0 + 2.0 * sin(float(n3) * 2.4)), 0.4, 0.4)
+		"dish_feast":
+			_feast()
 		"loaf_round":
 			_loaf_round()
 		"loaf_cut":
@@ -231,6 +237,25 @@ func _wedge(at: Vector3, r: float, tall: float, yaw: float) -> void:
 	var d := Vector3(cos(yaw), 0, sin(yaw))
 	c.bar("crust", at - d * r + U * tall * 0.5, at + d * r + U * tall * 0.5, U, r * 0.62, tall * 0.5, {"segs": 2, "strips": 1, "edge": 0.5})
 	c.bar("crumb", at - d * r * 0.8 + U * (tall + 0.05), at + d * r * 0.8 + U * (tall + 0.05), U, r * 0.46, 0.1, {"segs": 2, "strips": 2, "edge": 0.05})
+
+
+## The board in the middle of the table: a roast fowl, apples and onions heaped round it, a heel of bread, leaves under all.
+func _feast() -> void:
+	_trencher(23.0, 16.0)
+	for n in 9:
+		var a := TAU * float(n) / 9.0 + 0.2
+		_sprig(Vector3(cos(a) * 7.6, 1.9, sin(a) * 5.2), 1.9)
+	_prof("roast", Vector3(-6.0, 5.0, 0), [Vector2(0.0, 0.0), Vector2(2.2, 0.4), Vector2(3.6, 2.6), Vector2(4.1, 5.2), Vector2(3.4, 8.4), Vector2(1.7, 10.6), Vector2(0.0, 11.2)], 9, 0.10, Vector3(1, 0.06, 0).normalized())
+	for s: float in [-1.0, 1.0]:                                 # its legs drawn up, a knuckle at each end; its wings
+		_prof("roast", Vector3(-0.6, 4.4, s * 3.0), [Vector2(0.0, 0.0), Vector2(1.7, 0.7), Vector2(1.9, 2.2), Vector2(0.8, 4.6), Vector2(0.0, 5.0)], 7, 0.10, Vector3(0.85, 0.42, s * 0.1).normalized())
+		c.rod("bone", [Vector3(3.4, 6.3, s * 3.4), Vector3(5.0, 7.0, s * 3.5)], 0.42, 5)
+		_lump("bone", Vector3(5.1, 6.6, s * 3.5), 0.7, 0.8)
+		_prof("roast", Vector3(-4.4, 5.4, s * 3.3), [Vector2(0.0, 0.0), Vector2(1.0, 0.6), Vector2(0.9, 2.6), Vector2(0.0, 3.6)], 6, 0.10, Vector3(0.9, -0.25, s * 0.25).normalized())
+	for f: Array in [[7.9, 1.8, -2.6, 1.9], [8.3, 1.8, 1.4, 2.0], [9.0, 4.0, -0.7, 1.7], [5.2, 1.8, 5.2, 1.7], [-8.8, 1.8, 3.4, 1.9], [-9.2, 1.8, -0.4, 1.7], [-7.0, 1.8, -5.0, 1.8]]:
+		var r := float(f[3])
+		_prof("apple", Vector3(float(f[0]), float(f[1]), float(f[2])), [Vector2(r * 0.5, 0.0), Vector2(r, r * 0.8), Vector2(r * 0.85, r * 1.45), Vector2(r * 0.3, r * 1.75), Vector2(0.0, r * 1.5)], 8, 0.08)
+	for g: Array in [["onion", 1.6, 5.8], ["root", -1.8, 6.0], ["onion", -4.6, 5.6], ["root", 2.2, -5.8], ["onion", -1.2, -5.9]]:
+		_lump(String(g[0]), Vector3(float(g[1]), 1.8, float(g[2])), 1.45, 1.1)
 
 
 func _loaf_round() -> void:

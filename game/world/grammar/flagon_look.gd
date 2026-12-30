@@ -74,6 +74,7 @@ const WIN := {"front": [-64.0, -40.0, 28.0, 52.0], "west": [-44.0, 20.0], "east"
 
 var k := FineCraft.new()
 var tables: Array[Vector3] = []
+var _day := PackedFloat32Array()        # how much of the sky comes in, in cells of four voxels over the floor (_day_in)
 
 
 ## Draws the room into `p` (a VoxelCraft.Pen whose furniture is laid): p.shown is the volume without what is drawn here, p.fine the rest.
@@ -97,6 +98,8 @@ func _go(p: Object) -> void:
 	shown.fill_box(c + Vector3i(-92, 56, -40), c + Vector3i(-77, 59, 30), 0)
 	p.set(&"shown", shown)
 	k.set_roles(ROLES, KINDS)
+	_day_in()
+	_openings()
 	k.tint = _grime
 	k.uneven = 0.045
 	_floor()
@@ -130,7 +133,7 @@ func _stack(p: Object) -> void:
 
 ## Smoke over the fire and under the boards, damp and boots at the foot of the walls, feet on the way from door to bar and fire.
 func _grime(p: Vector3, c: Color) -> Color:
-	var g := lerpf(1.0, 0.62, smoothstep(20.0, 58.0, _lit_from(p)))
+	var g := lerpf(1.0, 0.44, smoothstep(18.0, 56.0, _lit_from(p)))
 	if p.z < -57.05 and p.y > 24.0:                      # the breast over its fire: a tongue of soot, wider as it climbs
 		var plume := absf(p.x + 0.5) / (12.0 + 0.45 * (p.y - 24.0)) + 0.12 * _soft(p.x * 0.23, p.y * 0.16)
 		g *= lerpf(0.30, 1.0, smoothstep(0.45, 1.5, plume))
@@ -144,7 +147,42 @@ func _grime(p: Vector3, c: Color) -> Color:
 		g *= _under(p)
 	elif p.y < 16.0 and (p.x < W0 + 2.0 or p.x > E0 - 2.0 or p.z < N0 + 2.0 or p.z > F0 - 2.0):
 		g *= lerpf(0.80, 1.0, smoothstep(1.0, 16.0, p.y))
-	return Color(c.r * g, c.g * g, c.b * g, c.a)
+	var cell := clampi(int((p.z - N0) * 0.25), 0, 33) * 46 + clampi(int((p.x - W0) * 0.25), 0, 45)
+	return Color(c.r * g, c.g * g, c.b * g, c.a + _day[cell])
+
+
+## The windows and the open door, for the day that comes in at them.
+func _openings() -> void:
+	for w: float in WIN["front"]:
+		k.panes.append([Vector3(w, 29.5, F0), -Z, 7.5, 11.5])
+	for w2: float in WIN["back"]:
+		k.panes.append([Vector3(w2, 29.5, N0), Z, 7.5, 11.5])
+	for w3: float in WIN["west"]:
+		k.panes.append([Vector3(W0, 29.5, w3), X, 7.5, 11.5])
+	for w4: float in WIN["east"]:
+		k.panes.append([Vector3(E0, 29.5, w4), -X, 7.5, 11.5])
+	k.panes.append([Vector3(-0.5, 26.0, F0), -Z, 11.0, 15.0])
+
+
+## By day the room is lit from its windows and the door: near them more of the sky counts, never so much that rain or snow would (0.45).
+func _day_in() -> void:
+	var from: Array[Vector2] = [Vector2(0.0, F0)]
+	for w: float in WIN["front"]:
+		from.append(Vector2(w, F0))
+	for w2: float in WIN["back"]:
+		from.append(Vector2(w2, N0))
+	for w3: float in WIN["west"]:
+		from.append(Vector2(W0, w3))
+	for w4: float in WIN["east"]:
+		from.append(Vector2(E0, w4))
+	_day.resize(34 * 46)
+	for iz in 34:
+		for ix in 46:
+			var at := Vector2(W0 + 4.0 * float(ix) + 2.0, N0 + 4.0 * float(iz) + 2.0)
+			var sum := 0.0
+			for q: Vector2 in from:
+				sum += exp(-at.distance_to(q) / 24.0)
+			_day[iz * 46 + ix] = 0.26 * minf(sum, 1.0)
 
 
 ## How far from the nearest flame, along the floor: the lamps over the tables and the bar, and the fire.
@@ -183,7 +221,7 @@ static func _from(p: Vector3, a: Vector2, b: Vector2) -> float:
 
 func _floor() -> void:
 	k.plain("dark", Vector3(W0, 0.3, N0), Vector3(E0, 0.3, N0), Vector3(E0, 0.3, F0), Vector3(W0, 0.3, F0), U)
-	for zone: Array in [[-92.5, -76.5, 2, 49.5, 67.5], [-76.5, -26.5, 8, -68.5, 67.5], [-26.5, 25.5, 8, -49.5, 67.5], [25.5, 91.5, 10, -68.5, 67.5]]:
+	for zone: Array in [[-92.5, -76.5, 2, 49.5, 67.5], [-92.5, -76.5, 2, -68.5, -40.6], [-76.5, -26.5, 8, -68.5, 67.5], [-26.5, 25.5, 8, -49.5, 67.5], [25.5, 91.5, 10, -68.5, 67.5]]:
 		var n := int(zone[2])
 		var wide := (float(zone[1]) - float(zone[0])) / float(n)
 		for i in n:
@@ -505,8 +543,8 @@ func _stair() -> void:
 		k.block("wrought", c + X * 0.5, Z, U, X, -16.0, y2, -4.0, y2 + 1.3, 0.25, 0.1, 0.3)  # theme-lint: ok (a stuff to draw in)
 	k.hoop("wrought", c + Vector3(0.95, 14.0, -1.6), X, 0.9, 0.2, 8)  # theme-lint: ok (a stuff to draw in)
 	# posts and turned balusters, one rail down to the hand
-	k.bar("beam", Vector3(-75.5, 1, 47.0), Vector3(-75.5, 18.6, 47.0), Z, 1.4, 1.4)
-	k.turned("beam", Vector3(-75.5, 18.6, 47.0), U, [Vector2(1.7, 0.0), Vector2(1.7, 0.6), Vector2(0.8, 1.0), Vector2(1.5, 2.2), Vector2(1.1, 3.4), Vector2(0.0, 3.8)], 8)
+	k.bar("beam", Vector3(-75.5, 1, 47.0), Vector3(-75.5, 17.4, 47.0), Z, 1.4, 1.4)
+	k.turned("beam", Vector3(-75.5, 17.4, 47.0), U, [Vector2(1.7, 0.0), Vector2(1.7, 0.6), Vector2(0.8, 1.0), Vector2(1.5, 2.2), Vector2(1.1, 3.4), Vector2(0.0, 3.8)], 8)
 	k.bar("beam", Vector3(-75.5, 1, -39.6), Vector3(-75.5, TOP, -39.6), Z, 1.4, 1.4, {"no_ends": true})
 	var r0 := Vector3(-75.6, 15.2, 45.8)
 	k.bar("bar", r0, r0 + slope * 66.0, U, 1.0, 0.7, {"segs": 3, "no_ends": true})
@@ -626,11 +664,11 @@ func _casks() -> void:
 		var hz := -31.5 + 4.9 * float(h)
 		k.rod("wrought", [Vector3(83.0, 40.6, hz), Vector3(83.0, 38.6, hz)], 0.14, 4)  # theme-lint: ok (a stuff to draw in)
 		k.mug(Vector3(83.0, 34.9, hz + 0.9), "plate" if posmod(h, 3) == 0 else "stave", -PI * 0.5, 0.95)
-	# onions on a cord at the end of the rack
-	k.rod("cord", [Vector3(78.0, 40.0, 13.0), Vector3(78.0, 28.0, 13.0)], 0.16, 4)
-	for on in 11:
+	# onions on a cord at the end of the rack, over the head of who serves there
+	k.rod("cord", [Vector3(78.0, 40.0, 12.0), Vector3(78.0, 34.0, 12.0)], 0.16, 4)
+	for on in 6:
 		var a := 2.4 * float(on)
-		k.turned("onion", Vector3(78.0 + cos(a) * 1.0, 28.0 + 1.0 * float(on), 13.0 + sin(a) * 1.0), U, [Vector2(0.0, 0.0), Vector2(0.95, 0.5), Vector2(0.85, 1.2), Vector2(0.0, 2.0)], 7)
+		k.turned("onion", Vector3(78.0 + cos(a) * 1.0, 34.0 + 1.0 * float(on), 12.0 + sin(a) * 1.0), U, [Vector2(0.0, 0.0), Vector2(0.95, 0.5), Vector2(0.85, 1.2), Vector2(0.0, 2.0)], 7)
 
 
 func _tap(p: Vector3, drip: bool) -> void:
@@ -927,4 +965,54 @@ static func dice_corner() -> ArrayMesh:
 static func song_barrel() -> ArrayMesh:
 	var c: FineCraft = _of_its_own().get(&"k")
 	c.cask(Vector3.ZERO, U, 13.0, 5.6, 0.95)
+	return c.mesh()
+
+
+## The singer's lute in its open case, in the size and place of the voxel one: a long low box, its lid off, lined with madder.
+static func lute_case() -> ArrayMesh:
+	var c: FineCraft = _of_its_own().get(&"k")
+	c.uneven = 0.045
+	var x0 := -7.6
+	var x1 := 4.6
+	var z0 := -9.6
+	var z1 := 10.4
+	c.plain("madder", Vector3(x0, 1.2, z0), Vector3(x1, 1.2, z0), Vector3(x1, 1.2, z1), Vector3(x0, 1.2, z1), U, 0.0, 0.75)
+	for x: float in [x0, x1]:
+		c.bar("leather", Vector3(x, 1.5, z0), Vector3(x, 1.5, z1), U, 0.4, 1.5, {"segs": 4, "strips": 1, "wob": 0.05})
+	for z: float in [z0, z1]:
+		c.bar("leather", Vector3(x0, 1.5, z), Vector3(x1, 1.5, z), U, 0.4, 1.5, {"segs": 2, "strips": 1})
+	for e: Vector3 in [Vector3(x0, 0, z0), Vector3(x1, 0, z0), Vector3(x1, 0, z1), Vector3(x0, 0, z1)]:
+		c.bar("bell", e + U * 0.4, e + U * 3.1, X, 0.55, 0.55)
+	var o := Vector3(-1.5, 1.7, 4.2)                              # the belly of the lute: a pear, cut in eleven sides
+	var rim: Array[Vector3] = []
+	for i in 14:
+		var a := TAU * float(i) / 14.0
+		var r := 4.3 * (1.0 if cos(a) > 0.0 else 1.0 + 0.55 * cos(a) * cos(a))
+		rim.append(o + Vector3(sin(a) * 4.0 * (1.0 if cos(a) > -0.4 else 0.9 + 0.5 * (cos(a) + 0.4)), 0, cos(a) * r))
+	for j in 14:
+		var p := rim[j]
+		var q := rim[posmod(j + 1, 14)]
+		var out := (p + q - o * 2.0).normalized()
+		c.plain("stave", p - U * 0.5, q - U * 0.5, q + U * 1.2, p + U * 1.2, out, 0.6)
+		c.plain("cut", o + U * 1.3, p + U * 1.2, q + U * 1.2, o + U * 1.3, U, 0.0 if posmod(j, 3) > 0 else 0.9)
+	c.turned("dark", o + Vector3(0, 1.31, -1.2), U, [Vector2(1.05, 0.0), Vector2(0.0, 0.03)], 8)
+	c.hoop("bar", o + Vector3(0, 1.33, -1.2), U, 1.2, 0.12, 9)
+	c.bar("bar", o + Vector3(-1.5, 1.5, 2.4), o + Vector3(1.5, 1.5, 2.4), U, 0.3, 0.25)
+	c.bar("bar", o + Vector3(0, 1.5, -2.6), o + Vector3(0, 1.5, -10.6), U, 0.75, 0.35, {"segs": 2})
+	c.bar("bar", o + Vector3(0, 1.4, -10.6), o + Vector3(0, 0.7, -13.0), U, 0.8, 0.35)
+	for s in 5:
+		var sx := -0.5 + 0.25 * float(s)
+		c.rod("linen", [o + Vector3(sx * 1.8, 1.75, 2.4), o + Vector3(sx, 1.95, -10.6)], 0.05, 3)
+		c.rod("beam", [o + Vector3(-1.6 if posmod(s, 2) == 0 else 1.6, 1.1, -11.2 - 0.35 * float(s)), o + Vector3(0, 1.1, -11.2 - 0.35 * float(s))], 0.16, 4)
+	return c.mesh()
+
+
+## His hat, put down crown up for what one gives, a feather in its band.
+static func minstrel_hat() -> ArrayMesh:
+	var c: FineCraft = _of_its_own().get(&"k")
+	c.uneven = 0.06
+	c.turned("moss", Vector3.ZERO, U, [Vector2(0.0, 0.15), Vector2(4.6, 0.1), Vector2(4.9, 0.6), Vector2(2.9, 0.9), Vector2(2.6, 2.6), Vector2(2.0, 3.4), Vector2(0.0, 3.2)], 11, 0.08, 0.2, 0.7)
+	c.turned("madder", U * 0.9, U, [Vector2(2.95, 0.0), Vector2(2.85, 0.8), Vector2(2.6, 0.8)], 11, 0.04)
+	for f: float in [-1.0, 1.0]:
+		c.plain("linen", Vector3(2.6, 1.2, 0.6), Vector3(3.3, 2.2, -1.0), Vector3(2.8, 4.4, -4.0), Vector3(2.4, 2.8, -1.6), Vector3(f, 0.2, 0).normalized(), 0.3)
 	return c.mesh()
