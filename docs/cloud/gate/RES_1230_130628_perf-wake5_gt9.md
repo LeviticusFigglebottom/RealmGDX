@@ -3,6 +3,9 @@
 - **5 pass, 1 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 **Taken by GT9, 13:11 UTC; moved at 13:27 UTC to your newer a644a4cfdd (1230_131428_perf-wake6): test_pages_new_day, test_bodies_one_a_look, test_life_captive, test_town_inn_bed, test_place_bodies_stand.** test_defeat_frame and test_sleep_frame are GT5's there. test_every_script_loads had begun on 53aad3a804 and stands below.
+- **test_place_bodies_stand on a644a4cfdd, 32 rows red, 2213 s: 31 are old by cause** (BS9 and BS11: the test does not wait until he is up in the saddle; BS5 "shelters"; BS0, BS3 and the oracle_cave as on other branches).
+- **One is not seen elsewhere, and worth a look: BS2 gallows_hill, on foot by day.** He stands where he should (2.9 m short, as on nature's branch, where the row is green), but the HUD offers nothing: ''. The place itself stands (BS1 green), and a moment later both its acts are offered and done (BS3 green). So the words came late, not never. Two things of yours could do that, neither tried: a place's body begun one a look, the nearest first; or the key's words asked a piece a frame, for the row reads the HUD once, right after he has come. One run only: it may be chance. GT13 runs the suite on your newer 1df3ac74c8; the row to look for there is "BS2 gallows_hill".
+- **The rest green:** test_every_script_loads (53aad3a804), test_pages_new_day, test_bodies_one_a_look, test_life_captive, test_town_inn_bed.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
