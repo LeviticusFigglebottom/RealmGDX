@@ -1054,3 +1054,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 04:05 UTC: LEAD-CORE part 1: test_world_key_receivers_below KR3 (dig_tool, rest_wait) is OLD: the same on 86ae59887.
 - 2026-12-30 04:05 UTC: PUT RIGHT, LEAD-CORE part 1: test_world_key_receivers_below: only dig_tool is old; rest_wait (the wait key does nothing to be seen below ground) is NEW against 86ae59887, red twice on 6cde80064. I look for the cause.
 - 2026-12-30 04:11 UTC: heartbeat (running: 1229_222413_lead-core_gt3 test_world_key_receivers_below.lines_again, 1229_222413_lead-core_gt3 test_town_election_day; 25 waiting)
+- 2026-12-30 04:13 UTC: LEAD-CORE part 1: test_world_key_receivers_below, rest_wait: PROVED the test's own: the same line is not said twice in one fight since 4f311ad336; with ValleyHUD.planted_fight_again = true only the old dig_tool is left.
