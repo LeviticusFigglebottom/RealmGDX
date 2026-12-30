@@ -162,23 +162,28 @@ static func _custom(p: Dictionary, seed_v: int, c: Dictionary, used: Dictionary)
 ## (the clock runs on while they walk: from the edge of a city nobody is there within the hour), whoever has work elsewhere after those
 ## without. The same ones every day.
 static func keepers_of(row: Dictionary, p: Dictionary, seed_v: int) -> Array:
-	var busy := {}
+	var busy := {}                            # name -> does he keep the house, or lend a hand there
 	for b: Dictionary in p["businesses"]:
 		for s: Variant in b.get("staff", []):
-			busy[String((s as Dictionary).get("name", ""))] = true
+			busy.get_or_add(String((s as Dictionary).get("name", "")), false)
 		busy[String(b.get("keeper", ""))] = true
 	var at := spot(row, p["rec"])
 	var homes := {}
 	for hb: Dictionary in p["rec"].get("buildings", []):
 		homes[String(hb["id"])] = (hb.get("door", hb["pos"]) as Vector2).distance_to(at)
-	var rows: Array = []
+	var free: Array = []
+	var hands: Array = []
 	for r: Dictionary in (p["cast"] as Dictionary).get("residents", []):
-		if not String(r.get("age_band", "")) in (row["who"] as Array) or r.has("watch") or r.has("visitor") or busy.has(String(r["name"])):
+		var n := String(r["name"])
+		if not String(r.get("age_band", "")) in (row["who"] as Array) or r.has("watch") or r.has("visitor") or bool(busy.get(n, false)):
 			continue
 		var far := float(homes.get(String(r.get("home", "")), 999.0)) + (rule("works_m") if String(r.get("work", "")) != "" else 0.0)
-		rows.append([int(far / 10.0) if planted != "far" else 0, int(RealmRng.hash_string("custom|%d|%s" % [seed_v, r["id"]]) & 0x7fffffff), String(r["id"])])
-	rows.sort()
-	return rows.slice(0, int(rule("crowd"))).map(func(x: Array) -> String: return x[2])
+		(hands if busy.has(n) else free).append([int(far / 10.0) if planted != "far" else 0, int(RealmRng.hash_string("custom|%d|%s" % [seed_v, r["id"]]) & 0x7fffffff), String(r["id"])])
+	free.sort()
+	hands.sort()
+	free = free.slice(0, int(rule("crowd")))
+	free.append_array(hands.slice(0, maxi(0, int(rule("few")) - free.size())))      # a small place where nearly everybody serves a house: its hands come
+	return free.map(func(x: Array) -> String: return x[2])
 
 
 ## Their hour as SettlementCrowd.keep_customs takes it: {resident id: [[from, until, kind, id]]}.
