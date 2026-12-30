@@ -6,12 +6,11 @@ const END := "righted"
 ## To a place: the worn boards and the block by the steps.
 static func _to(t: Variant, p: Variant, m: PlaceMoment, key: String) -> bool:
 	if key in ["knot", "name", "block", "wet"] and p.v.player_actor.global_position.y < m._deck.y - 0.4:
+		await p.walk_keys(m.spot(), 0.8, 20.0)
 		for q: Vector3 in m.steps():
 			await p.walk_keys(q, 0.5, 20.0)
-	elif key in ["rail", "seat"]:                # to the rail from behind, to the stone from before it
-		var a: Vector3 = m._where[key]
-		var to := Vector3(m._deck.x - a.x, 0.0, m._deck.z - a.z).normalized()
-		await p.walk_keys(a - to * 1.6 if key == "rail" else a + to * 1.6, 0.5, 40.0)
+	elif key in ["rail", "seat"]:                # by the place's own spot, where the ground is level
+		await p.walk_keys(m.spot(), 0.8, 40.0)
 	return await t.do(p, m, key)
 
 

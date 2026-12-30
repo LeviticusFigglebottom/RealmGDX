@@ -6,7 +6,7 @@ extends PlaceMoment
 
 const LEVEL_M := 0.4
 const PLACES: Array[String] = ["rail", "seat", "knot"]
-const GROUND := [[-3.2, 4.2], [3.2, 4.2], [-4.4, 4.8], [4.4, 4.8], [-5.8, 3.6], [5.8, 3.6], [-3.0, 8.2], [3.0, 8.2], [-5.4, 7.2], [5.4, 7.2], [0.0, 8.8], [-6.8, 5.4], [6.8, 5.4]]
+const GROUND := [[-3.4, 6.2], [3.4, 6.2], [-5.0, 6.0], [5.0, 6.0], [-3.0, 6.7], [3.0, 6.7], [-3.2, 4.2], [3.2, 4.2], [-4.4, 4.8], [4.4, 4.8], [-5.8, 3.6], [5.8, 3.6], [-3.0, 8.2], [3.0, 8.2], [-5.4, 7.2], [5.4, 7.2], [0.0, 8.8], [-6.8, 5.4], [6.8, 5.4]]
 const CLEAR := 2.8                        # so far to the side of the steps
 
 var plays := ""                           # the scene he hears just now
@@ -89,9 +89,10 @@ func _ground_places() -> void:
 				_where[what] = p
 
 
-## Level with the scaffold's floor, and so the way from there to the steps: on uneven land there are dips beside it he does not climb out of.
+## Level with the floor, and so all the way to the place's own spot (from there the body has its way to the steps): on falling land the
+## scaffold stands in a hollow, up to 0.85 m deep on seeds 5 and 11, and whoever stood at a rail in it did not get out by walking.
 func _level(p: Vector3) -> bool:
-	var to := _deck - _back() * 4.4 - p
+	var to := spot() - p
 	for t: float in [0.0, 0.2, 0.4, 0.6, 0.8, 1.0]:
 		var q := p + to * t
 		if absf(foot(Vector3(q.x, floor_y, q.z)).y - floor_y) > LEVEL_M:
