@@ -52,3 +52,9 @@ Traps found on 29 and 30 December
 - A process that waits with `pgrep -f NAME` finds itself when NAME stands in its own command line.
 - Look at the hub (fetch) right before a claim: several runners take the same request within a minute.
 - **Before a red is called a fault of the game: read what the test pressed and what stood on the screen.** Three of GT7's "new in the game" were the test's (a card shut by "close", not "leave"; a notice that comes five seconds later; a bed asked for at the bar).
+
+## 30 December, noon
+- `grab.sh REQ TREE PRIO suites...` takes a part in one line: it shows who is there already (and stops, unless `FORCE=1`), claims, and seeds the import from the newest built tree. `g.sh WAKE_OUTPUT` gives what is new, what is free and the queue.
+- `w.sh` looks at the hub every 30 s while three jobs or fewer wait. With 100 s others had claimed everything first.
+- A probe is a copy of the test that prints one line more, run beside it (`zz_...`), removed after. It settled the frozen guard (GIVE_UP_M), the two of fifty blows and the troll's bone list.
+- Check a folder variable for being empty before `cp ... $D/`.
