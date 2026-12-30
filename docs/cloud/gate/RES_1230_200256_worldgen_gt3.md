@@ -1,7 +1,7 @@
-# Result 1230_200256_worldgen_gt3 (part, 5 to come, 20:08 UTC, by GT3)
+# Result 1230_200256_worldgen_gt3 (part, 4 to come, 20:09 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try12 @ 508504155; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_every_script_loads, test_quarter_things, test_settlement_placement, zz_plan_dump.part1, zz_plan_dump.round2.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_quarter_things, test_settlement_placement, zz_plan_dump.part1, zz_plan_dump.round2.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **test_towns_whole, only=old_empire:1: ALL GREEN on 508504155c.** SCRIPT ERROR lines: 0. The whole output:
 
@@ -26,8 +26,9 @@ PASS P4 planted: a way like a ruler is named
 test_towns_whole: PASS
 ```
 
-1 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+2 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
+| test_every_script_loads | PASS | 182 | 3.0 | 2 |
 | test_towns_whole_old_empire_1 | PASS | 136 | 3.2 | 2 |
