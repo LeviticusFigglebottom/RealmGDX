@@ -15,6 +15,8 @@ extends SceneTree
 const QP := preload("res://tests/qa/qa_play_lib.gd")
 const LJ := preload("res://tests/life/life_journey.gd")
 var part := "all"
+var sd := 5
+var only := ""                          # only=river: that row of the spots alone
 var checks := 0
 var fails := 0
 var p: Variant = null
@@ -107,6 +109,8 @@ func _until_met(kind: String, road: Array, seconds := 40.0, still_off := false) 
 	await p.frames(5)
 	Input.action_press(&"move_forward")
 	var out := {}
+	var said := {}
+	var from: Variant = null
 	var most := int(seconds * 60.0)
 	for n in most:
 		if n % 60 == 0:
@@ -122,6 +126,10 @@ func _until_met(kind: String, road: Array, seconds := 40.0, still_off := false) 
 			Input.action_release(&"move_forward")
 			await p.close_all()
 			Input.action_press(&"move_forward")
+		var ld := _wild().last_draw
+		if str(ld.get("from")) != str(from):
+			from = ld.get("from")
+			said[ld.get("reason", "")] = int(said.get(ld.get("reason", ""), 0)) + 1
 		var e := _live()
 		if not e.is_empty() and String(e["state"]) == "waiting":
 			if String(e["kind"]) == kind or still_off:
@@ -132,7 +140,12 @@ func _until_met(kind: String, road: Array, seconds := 40.0, still_off := false) 
 	await p.frames(10)
 	if out.is_empty():
 		var a := v.player_actor.global_position
-		print("  nobody: he walked to %s; sky %s; %s; way %s" % [a.snappedf(1.0), ValleyWayMeets.sky_of(v), _wild().last_draw.get("reason", ""), _st().get("way", {})])
+		print("  nobody: he walked from %s to %s, road %.0f of %.0f m; checks %s; sky %s" % [at.round(), a.snappedf(1.0), s, r["s1"], said, ValleyWayMeets.sky_of(v)])
+		for m: float in [20.0, 35.0, 50.0]:
+			var q2 := WildEncounters._road_xz(r, float(road[1]) + m)
+			var pl := _wild().place_info(v, Vector3(q2.x, 0, q2.y))
+			pl["s_dir"] = 1.0
+			print("    at %.0f m on %s (%.1f m off): would stand at %s" % [m, pl["road"], pl["dist"], ValleyWayMeets.of(v)._spot(v, _wild(), pl, kind)])
 	return out
 
 
@@ -182,8 +195,12 @@ func _run() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("part="):
 			part = a.get_slice("=", 1)
+		if a.begins_with("seed="):
+			sd = int(a.get_slice("=", 1))
+		if a.begins_with("only="):
+			only = a.get_slice("=", 1)
 	p = QP.new(self, "we_way_" + part)
-	var ok: bool = await p.boot(false, "old_empire", 5, {})
+	var ok: bool = await p.boot(false, "old_empire", sd, {})
 	v = p.v if ok else null
 	if v == null or v.world == null or v.world.region == null:
 		_gate("WJ0", false, "New Journey boots with the country on")
@@ -294,7 +311,10 @@ func _spots() -> void:
 	var road := _road()
 	_plant(road)
 	var day := 0
+	print("  bridges: ", v.world.region.design.bridges.map(func(b: Dictionary) -> String: return "%s half %.0f" % [(b["pos"] as Vector2).round(), b["half_len"]]))
 	for row: Array in [["sky_oak", "rain", 0, 0, "talk"], ["sky_storm_oak", "storm", 0, 0, "help"], ["sky_river", "clear", 0, 9000, "help"], ["sky_fire", "clear", 0, 0, "rest"]]:
+		if only != "" and not String(row[0]).contains(only):
+			continue
 		var kind: String = row[0]
 		await _to_hour(19.0 if kind == "sky_fire" else 10.0, day)
 		day = 1

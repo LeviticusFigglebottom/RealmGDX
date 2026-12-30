@@ -50,6 +50,14 @@ static func fitting(sky: Dictionary) -> Array[String]:
 	return out
 
 
+## The road's own quiet stretch (`q`: WildEncounterDirector.quiet_bounds) is `quiet_s` of play and `quiet_m` for these, and a town just left holds
+## them back no longer: `view` is what the director reads its stretch from.
+static func shorten(view: Dictionary, q: Dictionary) -> void:
+	view["hold_until_s"] = 0.0
+	view["last_play_s"] = float(view["last_play_s"]) - maxf(0.0, float(q["play_s"]) - num("quiet_s"))
+	view["last_m"] = float(view["last_m"]) - maxf(0.0, float(q["m"]) - num("quiet_m"))
+
+
 # ------------------------------------------------------------------ the slot's record
 
 static func record(st: Dictionary) -> Dictionary:

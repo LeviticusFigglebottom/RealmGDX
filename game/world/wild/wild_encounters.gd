@@ -155,13 +155,11 @@ func on_valley_tick(lv: Node, _dt: float) -> void:
 	_next_check[slot] = walked + cm
 	var busy := road_busy(lv, rate_of(s))
 	if busy != "":
-		if ValleyWayMeets.may_break_in(lv):         # cloud WE: what the weather makes of this road does not wait for the next town
-			check(lv, pos, now, true)
-			last_draw["from"] = pos
-			return
-		last_draw = {"kind": "", "reason": busy, "from": pos}
-		return
-	check(lv, pos, now)
+		last_draw = {"kind": "", "reason": busy}
+	else:
+		check(lv, pos, now)
+	if (busy != "" or String(last_draw["reason"]) == "quiet") and ValleyWayMeets.may_break_in(lv):
+		check(lv, pos, now, true)                    # cloud WE: what the weather makes of this road does not wait so long
 	last_draw["from"] = pos                         # where the player stood for this check
 
 
@@ -262,6 +260,8 @@ func check(lv: Node, pos: Vector3, now: float, weather_only := false) -> Diction
 	var view := {"walked_m": st["walked_m"], "now_min": now, "last_m": st["last_m"], "last_min": st["last_min"],
 		"checks": st["checks"], "memory": st["memory"], "play_s": float(st.get("play_s", 0.0)), "last_play_s": float(st.get("last_play_s", 0.0)),
 		"hold_until_s": float(st.get("hold_until_s", 0.0)), "eager": (INF if overdue(lv) else float(d["pacing"].get("country_eager", 1.0))) if is_country(lv) else 1.0}
+	if weather_only:
+		RoadWeather.shorten(view, WildEncounterDirector.quiet_bounds(d, rate))
 	var place := place_info(lv, pos)
 	_track_direction(slot, place)
 	var asked := WildEncounterDirector.due(d, view, rate, seed, slot)

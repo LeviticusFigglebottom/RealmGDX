@@ -6,6 +6,7 @@ extends SceneTree
 ##   WM4  a name stays: somebody helped or wronged comes again once from the next day on, never one who only shared a tree; settled it is done
 ##   WM5  the record goes through a save as it was; a broken one opens empty; a save without it opens
 ##   WM6  whoever can be bound says later what it was
+##   WM8  their quiet stretch is shorter than the road's own, and there is one
 ##   WM7  without a hook the road's own draw never brings one (fast travel, older journeys)
 ## Each with a planted fault.
 ## godot --headless --path game --script res://tests/we/test_we_way_meets_unit.gd
@@ -20,10 +21,10 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 
-func _gate(id: String, ok: bool, what: String, detail := "") -> void:
+func _gate(id: String, ok: bool, what: String, detail: Variant = "") -> void:
 	checks += 1
 	fails += 0 if ok else 1
-	print("%s %s %s%s" % ["PASS" if ok else "FAIL", id, what, "  [%s]" % detail if detail != "" else ""])
+	print("%s %s %s%s" % ["PASS" if ok else "FAIL", id, what, "  [%s]" % str(detail) if str(detail) != "" else ""])
 
 
 ## What is wrong with the rows of `d`, in words.
@@ -124,5 +125,12 @@ func _run() -> void:
 	_gate("WM7", ours.size() == 9 and ours.all(func(k: String) -> bool: return float(w[k]) == 0.0), "without a hook none of them is ever drawn", str(ours.size()))
 	var hooked := D.weights(full, facts, [{"kind": "sky_fog", "weight": RoadWeather.num("weight")}])
 	_gate("WM7b", float(hooked["sky_fog"]) == 3.0, "with one it is", str(hooked["sky_fog"]))
+	var view := {"walked_m": 100.0, "last_m": 0.0, "now_min": 1.0e5, "last_min": 0.0, "play_s": 100.0, "last_play_s": 0.0, "hold_until_s": 500.0, "checks": 1, "eager": INF}
+	var plain := String(D.due(full, view, 1.0, 5, 0)["reason"])
+	RoadWeather.shorten(view, D.quiet_bounds(full, 1.0))
+	var short_q := String(D.due(full, view, 1.0, 5, 0)["reason"])
+	var soon := view.duplicate()
+	soon["play_s"] = 60.0
+	_gate("WM8", plain == "quiet" and short_q != "quiet" and String(D.due(full, soon, 1.0, 5, 0)["reason"]) == "quiet", "their quiet stretch is shorter than the road's, and there is one", [plain, short_q])
 	print("WAY MEETS UNIT: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)
