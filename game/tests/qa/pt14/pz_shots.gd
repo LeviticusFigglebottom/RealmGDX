@@ -30,7 +30,17 @@ func at_() -> Vector3:
 		var st: Dictionary = p.v.combat_encounters.get_target_status("dummy_timber")
 		return (st.get("pos", Vector3.INF) as Vector3) + Vector3(0, 1.1, 0)
 	var f := p.nearest_foe(25.0)
+	for r: Dictionary in p.foes():
+		if open_to(r) and (not open_to(f) or p.v.player_actor.global_position.distance_to(r["pos"]) < p.v.player_actor.global_position.distance_to(f["pos"])):
+			f = r
 	return (f["pos"] as Vector3) + Vector3(0, 1.0, 0) if not f.is_empty() else p.v.player_actor.global_position + Vector3(sin(p.v.player_actor.face_yaw), 0.15, cos(p.v.player_actor.face_yaw)) * 6.0 + Vector3(0, 1.2, 0)
+
+
+func open_to(f: Dictionary) -> bool:
+	var a := p.v.player_actor
+	var q := PhysicsRayQueryParameters3D.create(a.global_position + Vector3(0, 1.4, 0), (f["pos"] as Vector3) + Vector3(0, 1.0, 0), 1)
+	q.exclude = [a.get_rid()]
+	return a.global_position.distance_to(f["pos"]) < 14.0 and a.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
 
 func want(archs: Array) -> bool:
@@ -77,10 +87,21 @@ func _run() -> void:
 	else:
 		await p.teleport(at_() + Vector3(0.3, 0, 8.0))
 	await p.idle(0.6)
+	if where_ == "barrow":                                                   # on by keys until a foe stands in the open before him
+		await want(["recurve_bow", "longbow", "bow"])
+		for _k in 60:
+			a.vitals.hp = a.vitals.max_hp
+			var f := p.nearest_foe(80.0)
+			if f.is_empty() or p.foes().any(func(r: Dictionary) -> bool: return open_to(r)):
+				break
+			await p.seek(f["pos"], 3.0, 1.2)
+		var li: Array = p.foes().filter(func(r: Dictionary) -> bool: return open_to(r))
+		var f2: Dictionary = li[0] if not li.is_empty() else p.nearest_foe(80.0)
+		o_("the nearest foe: %s at %.1f m, in the open %s" % [f2.get("name", "none"), a.global_position.distance_to(f2.get("pos", Vector3.INF)), not f2.is_empty() and open_to(f2)])
 	var hits: Array = []
 	p.v.combat_encounters.combat_hit.connect(func(h: Dictionary) -> void: hits.append("%s>%s %.0f" % [h.get("source", "?"), String(h.get("target_id", "?")).right(12), float(h.get("damage", 0))]))
 	o_("bow: %s; %s" % [await want(["recurve_bow", "longbow", "bow"]), inhand2()])
-	for row: Array in [["tapped", 0.06], ["tapped", 0.06], ["tapped", 0.06], ["half drawn", 0.5], ["full drawn", 1.4], ["full drawn", 1.4], ["held 4 s", 4.0]]:
+	for row: Array in ([["full drawn", 1.2], ["full drawn", 1.2]] if where_ == "barrow" else []) + [["tapped", 0.06], ["tapped", 0.06], ["tapped", 0.06], ["half drawn", 0.5], ["full drawn", 1.4], ["full drawn", 1.4], ["held 4 s", 4.0]]:
 		a.vitals.hp = a.vitals.max_hp
 		await aim(at_())
 		var n0 := hits.size()
