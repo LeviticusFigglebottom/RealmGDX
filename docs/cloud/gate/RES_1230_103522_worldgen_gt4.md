@@ -21,6 +21,8 @@
 **Point 4: all green but one, and that one by a slip in the test.** test_falls_rim, test_region_plan, test_region_callers, test_rock_bars PASS.
 - **test_village_ground is red, by the test itself:** the new planted row gives a place `pos` as Vector2 (`r2["pos"] = q`), PlaceSigns.way_of wants a Vector3: SCRIPT ERROR, and the planted fault is therefore not seen. **With `r2["pos"] = Vector3(q.x, (r["pos"] as Vector3).y, q.y)` in a copy of GT4 the suite is GREEN** (seed 6, the default; the planted way is seen). Seeds 1 and 3 with that line are green, seed 2 has only its known row left ("its green has 1 things by its trodden lines: ["bench_tree"]").
 
+(`908dtry` is GT4's copy of 908d1d163f with that one line, nothing pushed.)
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | country_sums A seed 1 | -- seeds=1 revs=0,1,2 pages=0 ground=3 | PASS | 358 | 3.2 | 0 | - | 7d0542fe |
