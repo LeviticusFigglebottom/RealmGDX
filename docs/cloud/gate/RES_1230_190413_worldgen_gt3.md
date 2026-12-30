@@ -1,11 +1,11 @@
-# Result 1230_190413_worldgen_gt3 (part, 2 to come, 19:26 UTC, by GT3)
+# Result 1230_190413_worldgen_gt3 (part, 2 to come, 19:27 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try7 @ 3e76960ec; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: test_house_room, test_towns_on_river.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **3e76960ece loads: 3757 scripts, SCRIPT ERROR lines: 0.** (No new import was needed for it: no new class or resource came in; test_every_script_loads ran on the tree itself, in about three minutes.) The rest follows in the order asked.
 
-**The four forms:** `docs/cloud/gate/files/forms_1230_190413.jpg` on `claude/cloud-gt3-plans` (dump_forms without a SCRIPT ERROR; a drawn sheet of the voxels by form_sheet.py, no picture of the game). The harbour crane shows only its stone base in all three seeds: jib and wheel are a moving work of their own (`works: crane` in its meta), which the sheet does not draw; they are unseen, not judged.
+**The four forms:** `docs/cloud/gate/files/forms_1230_190413.jpg` on `claude/cloud-gt3-plans` (dump_forms without a SCRIPT ERROR; a drawn sheet of the voxels by form_sheet.py, no picture of the game). The harbour crane is only its stone base in all three seeds: see the next lines.
 
 **The nine other journeys do not run here:** the lane asks for them again in 1230_191700.
 
@@ -25,6 +25,21 @@ DUMP old_empire:1:5 settlement_hamlet_4 Fenothas city of clanfolk, 127 houses, 1
   misses { "taken": 2532, "street": 209, "outline": 119, "door": 9, "row": 89 }
 DUMP old_empire:1:5 settlement_hamlet_5 Rosiador town of clanfolk, 66 houses, 6 quarters, ruled by -, river 1208 m, water 921 m, walls 0, wealth 3
 TIME 100712 ms
+```
+
+**test_quarter_things: 7 rows red, all of harbour_crane and net_loft. test_culture_forms: green.**
+- **harbour_crane: the whole upper half is taken away as loose, about 49,570 voxels** (house, wheels, jib, load). By reading, not tried: `_harbour_crane` builds the foot out to x = 24 and z0..z1, and above it (y 34 on) only the rim of the house at x = 26, z0 - 2 and z1 + 2. Nothing joins 24 to 26, so nothing of the house touches its foot. A floor of beams at y = 34 across the whole house would do it.
+- **net_loft: 1052 voxels trimmed**; the sheet shows no nets, so it is probably those.
+- "nothing in reach", "dark" and "1 plans" are red for both besides.
+
+```
+  [FAIL] harbour_crane: the rules know the ground it covers (holds false, with the fault false) (1.5625, 4.25)
+  [FAIL] harbour_crane: worked at, lit and kept on eight seeds (holds false, with the fault false) 101: 49570 trimmed, 101: nothing in reach at crane, 101: dark, 202: 49566 trimmed, 202: nothing in reach at crane, 202: dark, 303: 49554 trimmed, 303: nothing in reach at crane, 303: dark, 404: 49591 trimmed, 404: nothing in reach at crane, 404: dark, 505: 49588 trimmed, 505: nothing in reach at crane, 505: dark, 606: 49569 trimmed, 606: nothing in reach at crane, 606: dark, 707: 49560 trimmed, 707: nothing in reach at crane, 707: dark, 808: 49592 trimmed, 808: nothing in reach at crane, 808: dark
+  [FAIL] harbour_crane: eight builds, not one (holds false, with the fault false) 1 plans
+  [FAIL] net_loft: the rules know the ground it covers (holds false, with the fault false) (2.625, 3.125)
+  [FAIL] net_loft: worked at, lit and kept on eight seeds (holds false, with the fault false) 101: 1052 trimmed, 101: nothing in reach at nets, 101: dark, 202: 1052 trimmed, 202: nothing in reach at nets, 202: dark, 303: 1052 trimmed, 303: nothing in reach at nets, 303: dark, 404: 1052 trimmed, 404: nothing in reach at nets, 404: dark, 505: 1052 trimmed, 505: nothing in reach at nets, 505: dark, 606: 1052 trimmed, 606: nothing in reach at nets, 606: dark, 707: 1052 trimmed, 707: nothing in reach at nets, 707: dark, 808: 1052 trimmed, 808: nothing in reach at nets, 808: dark
+  [FAIL] net_loft: eight builds, not one (holds false, with the fault false) 1 plans
+  [FAIL] all of them are there (holds false, with the fault false) 
 ```
 
 4 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
