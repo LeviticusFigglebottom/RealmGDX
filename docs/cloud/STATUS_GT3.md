@@ -1173,3 +1173,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 14:12 UTC: heartbeat (running: 1230_134010_worldgen_gt3 data_tools, 1230_141007_nature_gt3 test_nature, 1230_141007_nature_gt3 test_plants_in_place; 12 waiting)
 - 2026-12-30 14:13 UTC: GT3 takes of 1230_141309_creatures (6b88f166): test_big_foe_camera. Results in RES_1230_141309_creatures_gt3.md.
 - 2026-12-30 14:14 UTC: GT3 takes of 1230_141423_slopes-blocks (b6401ba0): test_falls_footing. Results in RES_1230_141423_slopes-blocks_gt3.md.
+- 2026-12-30 14:28 UTC: GT3 takes of 1230_142719_people (d972e8f9): test_town_dead test_struck_people test_every_script_loads. Results in RES_1230_142719_people_gt3.md.
