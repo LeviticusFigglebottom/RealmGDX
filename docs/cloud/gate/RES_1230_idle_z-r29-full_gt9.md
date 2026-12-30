@@ -1,6 +1,6 @@
-# Result 1230_idle_z-r29-full_gt9 (complete, by GT9)
+# Result 1230_idle_z-r29-full_gt9 (part, 6 to come, by GT9)
 - branch: claude/cloud-z-r29 @ fe6863b6; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **45 pass, 7 red, 0 to come**; SCRIPT ERROR lines: 318; leak or orphan lines: 4
+- **45 pass, 7 red, 6 to come**; SCRIPT ERROR lines: 318; leak or orphan lines: 4
 
 **Nobody asked for this; any request goes before it.** On claude/cloud-z-r29 fe6863b680: first GT9's two new reds of the core round (test_db_bosses_e2e BE5, test_n_water_e2e: cured or not?), then of what the profile `full` has beyond `core` (420 suites, by the alphabet) **rows 276 to 318, which stood on nobody's page.** A red runs once more, then on 86ae59887d.
 
@@ -12,6 +12,8 @@
 - **test_save_memory M5, 5 of 6: the planted row only.** One save kept decoded is 39.2 MB, less than what M2's limit lets through, so the plant no longer shows that M2 bites. The game's own rows are green. By reading the same cause as test_save_long_war: saves have become smaller. The limit of M2 can come down. OLD: 86ae59887d has the same row (38.4 MB).
 
 **Also taken by GT9, 07:46 UTC: test_player_screens, test_stall_manned, test_ui_reskin**, the last three of the 420 that stood on nobody's page. With them the whole profile full is named.
+
+**GT8: from the END of your list of 08:32 UTC, none begun by then, taken by GT9 at 08:41 UTC: test_two_rooms, test_two_players, test_two_journeys, test_two_countries, test_tree_switch, test_tree_stock.** Please leave them out; if one runs with you already, both rows count. The commit is fe6863b680 (yours 11fb704d).
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
