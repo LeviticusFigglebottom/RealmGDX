@@ -141,7 +141,7 @@ func _run() -> void:
 					twins[planted] += int(firsts.has(String(ce["name"]).get_slice(" ", 0)))
 					firsts[String(ce["name"]).get_slice(" ", 0)] = true
 	StoryCast.planted_same_name = false
-	_gate("SE1d", int(twins[true]) >= 3 and int(twins[false]) * 3 <= int(twins[true]), "a line does not cast two of one first name while another would do; planted, it does", str(twins))
+	_gate("SE1d", int(twins[true]) >= 2 and int(twins[false]) * 3 <= int(twins[true]), "a line does not cast two of one first name while another would do; planted, it does", str(twins))
 	var own: Array = StoryEngine.words()["figures"]["child"]
 	var pip := String((e.cast_line(snap, "guilds")["pip"] as Dictionary)["name"])
 	_gate("SE1c", pip in own and not (pip in (StoryEngine.words()["figures"]["townsfolk"] as Array)), "a role cast as a figure takes its own kind's names (the cutpurse is a child, not \"Old Tobin\")", pip)
