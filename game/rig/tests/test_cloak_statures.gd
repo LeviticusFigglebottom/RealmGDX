@@ -17,7 +17,7 @@ const BEND := 21.0                  # degrees
 const FOLK := {
 	"grown": {"sex": "m", "person_seed": 77}, "woman": {"sex": "f", "person_seed": 78},
 	"boy": {"sex": "m", "person_seed": 41, "age_band": "child"}, "girl": {"sex": "f", "person_seed": 42, "age_band": "child"},
-	"girl2": {"sex": "f", "person_seed": 7, "age_band": "child"}, "gowned": {"sex": "f", "person_seed": 78, "role": "healer"}, "old": {"sex": "m", "person_seed": 12, "age_band": "elder"},
+	"girl2": {"sex": "f", "person_seed": 7, "age_band": "child"}, "dress": {"garb": "dress"}, "robe": {"garb": "robe"}, "old": {"sex": "m", "person_seed": 12, "age_band": "elder"},
 }
 
 
@@ -80,10 +80,30 @@ func _tall(a: RigActor) -> float:
 
 func _one(recipe: Dictionary) -> RigActor:
 	var desc := NpcAssembler.build_rig_desc(recipe.merged({"role": "commoner", "lineage_seed": 5}))
+	if recipe.has("garb"):
+		return await _stands(_garbed(recipe.garb))
 	var kit := {"pieces": {}}
 	WornLook._lay(kit, GearCatalog.doc().get("body", {}))
 	WornLook._lay(kit, (GearCatalog.doc().get("gear_look", {}) as Dictionary).get("arm.cloak", {}))
 	desc["worn_kit"] = kit
+	return await _stands(desc)
+
+
+## The first of the townspeople who wears a cloak of their own over a dress or a robe.
+func _garbed(garb: String) -> Dictionary:
+	for seed in 400:
+		for role: String in ["priest", "healer", "merchant", "scholar"]:
+			var desc := NpcAssembler.build_rig_desc({"role": role, "sex": "mf"[seed % 2], "person_seed": seed, "lineage_seed": seed % 17, "culture": ["hearthfolk", "fjordfolk", "fenfolk", "forgefolk"][seed % 4], "wealth": ["common", "wealthy"][seed / 4 % 2]})
+			var spec := FigureSpec.from_desc(desc, FigureOps.new())
+			if String(spec.get("garb", "")) == garb and String(spec.get("over", "")) in ["cloak", "fur_cloak"]:
+				return desc
+	return {}
+
+
+func _stands(desc: Dictionary) -> RigActor:
+	if desc.is_empty():
+		_ok("CS0", false, "nobody found with a cloak over that")
+		return RigWorld.spawn_actor(root, Vector3.ZERO, 0.0, RigBake.material(), RigBake.material(), NpcAssembler.build_rig_desc({"role": "commoner", "sex": "m", "person_seed": 77}))
 	var a: RigActor = RigWorld.spawn_actor(root, Vector3.ZERO, 0.0, RigBake.material(), RigBake.material(), desc)
 	a.standalone = false
 	a.family = &""

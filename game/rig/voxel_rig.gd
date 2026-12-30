@@ -1154,10 +1154,10 @@ const CLOAK_FALLS_S := 0.9
 ## that: stretched from the shoulders to what stands out furthest, and hanging on from there. So no link hangs steeper than the one
 ## under it, and between two of them it bends no more than CLOAK_BENDS.
 const CLOAK_BENDS := 0.30                  # rad
-const CLOAK_SLANTS := [Vector2(0.0, 0.0), Vector2(1.4, 0.22), Vector2(2.8, 0.44), Vector2(5.0, 0.62)]      # m/s -> rad
+const CLOAK_SLANTS := [Vector2(0.0, 0.0), Vector2(1.4, 0.22), Vector2(2.8, 0.46), Vector2(5.0, 0.62)]      # m/s -> rad
 const CLOAK_SLANT_K := 12.0                # 1/s ...
 const CLOAK_SLANT_MOST := 2.1              # ... and rad/s
-const CLOAK_LEFT := Vector2(0.04, 0.4)     # rad for each m/s2 with which he gets going, and at most: his cloak stays behind
+const CLOAK_LEFT := Vector2(0.07, 0.6)     # rad for each m/s2 with which he gets going, and at most: his cloak stays behind
 const CLOAK_MOST := 1.2                    # rad: no further out than this
 const CLOAK_AT_HIPS := 0.62
 const CLOAK_BACK := [0.12, 0.25, 0.4]      # of its length: so far down his own back is under it
@@ -1264,7 +1264,7 @@ func _cloak_chain(trunk: Transform3D, here: Transform3D, s: Dictionary, w: float
 			var slow: Vector2 = CLOAK_SLANTS[i - 1]
 			var fast: Vector2 = CLOAK_SLANTS[i]
 			slants += (fast.y - slow.y) * clampf((_cloak_goes / _cloak_size().y - slow.x) / (fast.x - slow.x), 0.0, 1.0)
-		slants += clampf(_cloak_gains * CLOAK_LEFT.x, 0.0, CLOAK_LEFT.y) * minf(_cloak_goes / 5.0 + 0.15, 1.0)
+		slants += clampf(_cloak_gains * CLOAK_LEFT.x, 0.0, CLOAK_LEFT.y) * minf(_cloak_goes / 5.0 + 0.2, 0.35)
 	var first := _cloak_off.x < 0.0 or _cloak_a.size() != 3
 	if dt > 0.0:
 		_cloak_slant = slants if first else _cloak_slant + clampf((slants - _cloak_slant) * (1.0 - exp(-CLOAK_SLANT_K * dt)), -CLOAK_SLANT_MOST * dt, CLOAK_SLANT_MOST * dt)
