@@ -132,6 +132,13 @@ $godotSuites = @(
     @{ Name = "test_camp_mod_e2e"; Script = "res://themes/tests/test_camp_mod_e2e.gd" },
     # P68: four days in that world by keys: goods pay for work, a bed, a place and a wrong; no word for coin (planted) (~8 min).
     @{ Name = "test_camp_pay_e2e"; Script = "res://themes/tests/test_camp_pay_e2e.gd" },
+    # The camp's country by keys and mouse: spears lent, a deer hunted and cut up, the wolves fought, places found, F5/F9, and what
+    # people say of it; nothing drawn speaks of the default theme, its law or its money (planted) (~9 min: --timeout 1500).
+    @{ Name = "test_camp_wild_e2e"; Script = "res://themes/tests/test_camp_wild_e2e.gd" },
+    # A blow and a killing in that camp, which has no watch: its own words, the price of a life, who follows the dead (~5 min).
+    @{ Name = "test_camp_wrong_e2e"; Script = "res://themes/tests/test_camp_wrong_e2e.gd" },
+    # Nobody is caught in a doorway of the camp: at everything that stands there from every side, and off again (planted) (~6 min).
+    @{ Name = "test_camp_no_trap"; Script = "res://themes/tests/test_camp_no_trap.gd" },
     # V173: the example mod's seventh world preset, begun from the Title by keys; five broken ones refused with words (~6 min).
     @{ Name = "test_pack_preset_e2e"; Script = "res://tests/modkit/test_pack_preset_e2e.gd" },
     # V173: the same journey with the mod switched off: it goes on by what its save kept, and says so (~3 min).

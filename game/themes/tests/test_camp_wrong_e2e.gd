@@ -42,6 +42,7 @@ func _go() -> void:
 		await d.frames(120)
 		d.look()
 		if killed:
+			d.note("he stands at %s, a page open: %s, down: %s" % [d.at(), v._is_any_modal_open(), v.player_actor.is_down()])
 			var hides := _carried("mammoth_hide")
 			var p := await d.at_site("bone_lodge", ["act:blood_price"])
 			u.check(bool(p.ok) and _flag("blood_paid") and not _flag("killed_one") and _carried("mammoth_hide") == hides - 4.0, "W9: the hides are laid before the lodge", [p, hides, _carried("mammoth_hide")])
