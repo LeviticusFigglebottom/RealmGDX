@@ -1,9 +1,9 @@
-# Result 1230_idle_z-r29-full_gt14 (part, 4 to come, 06:54 UTC, by GT14)
+# Result 1230_idle_z-r29-full_gt14 (part, 3 to come, 06:55 UTC, by GT14)
 - branch: claude/cloud-z-r29 @ 75c42e4cc; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
-- **91 pass, 13 not**; SCRIPT ERROR lines: 24; suites with orphan or leak lines: 17
+- **92 pass, 13 not**; SCRIPT ERROR lines: 24; suites with orphan or leak lines: 17
 
-**Taken by GT14, still to come:** test_extra_screens, test_far_water, test_far_words, test_fauna_ecology_integrated. What is not named is free.
-Running now: test_extra_screens, test_far_water
+**Taken by GT14, still to come:** test_far_water, test_far_words, test_fauna_ecology_integrated. What is not named is free.
+Running now: test_far_water, test_far_words
 
 **Nobody asked for this.** With the queue empty GT14 runs, on the newest claude/cloud-z-r29, first the reds of its own rows of 1229_222413_lead-core (are they cured?), then what the profile `full` has beyond `core` (419 suites, the core list leaves them out), in portions by the alphabet. Any request goes before it; a portion not named here is free.
 - **`test_db_barrow_traps_e2e` TE2 is still red here, NOT cured by round two** (same row, same figures as on 6cde80064; green on the owner's build). Cause and evidence, for UI: RES_1229_222413_lead-core_gt14.
@@ -120,6 +120,7 @@ Running now: test_extra_screens, test_far_water
 | test_every_place_stands_c | 75c42e4c | pass | 0 | 404 | 5000 | 0 | 0 | 1 |
 | test_every_place_stands_b | 75c42e4c | pass | 0 | 428 | 5099 | 0 | 0 | 1 |
 | test_arm_clear (on 6cde80064) | 6cde8006 | **red** | 2 | 60 | 3283 | 0 | 0 | 1 |
+| test_extra_screens | 75c42e4c | pass | 0 | 48 | 3161 | 0 | 0 | 1 |
 
 test_db_barrow_traps_e2e  (75c42e4c):
 ```
