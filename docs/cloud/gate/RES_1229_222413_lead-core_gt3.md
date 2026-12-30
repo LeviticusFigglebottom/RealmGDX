@@ -1,9 +1,9 @@
-# Result 1229_222413_lead-core_gt3 (final, 04:42 UTC, by GT3)
+# Result 1229_222413_lead-core_gt3 (final, 04:46 UTC, by GT3)
 - branch: claude/cloud-z-r29 @ 6cde80064; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Part 1 of 6: 166 of 183 rows run, 147 green, 19 to look at.** 6cde80064, core profile, each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). Not run yet: 17.
+**Part 1 of 6: 166 of 183 rows run, 153 green, 13 to look at.** 6cde80064, core profile, each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). Not run yet: 17.
 
-To look at: test_ai_round_three (red), test_any_sword (PASS, 1 SCRIPT ERROR), test_bout_and_guard (red), test_config_live_quests (red), test_dg_perils_beasts_e2e (red), test_dg_ways_siege_e2e (PASS, 1 SCRIPT ERROR), test_inn_town (red, 1 SCRIPT ERROR), test_n_rv_plots_e2e (PASS, 1 SCRIPT ERROR), test_own_story_dark (PASS, 1 SCRIPT ERROR), test_pad_reach_all_screens (PASS, 1 SCRIPT ERROR), test_pleas_live (PASS, 1 SCRIPT ERROR), test_sk_finesse_keys (red, 2 SCRIPT ERROR), test_sk_magic_seat (red), test_sk_traces_country (PASS, 1 SCRIPT ERROR), test_town_life_journey (red, 1 SCRIPT ERROR), test_valley_player_words (red), test_w_court_live (red), test_war_preset_bound (red), test_world_key_receivers_below (red).
+To look at: test_ai_round_three (red), test_bout_and_guard (red), test_config_live_quests (red), test_dg_perils_beasts_e2e (red), test_inn_town (red), test_pad_reach_all_screens (PASS, 1 SCRIPT ERROR), test_sk_finesse_keys (red, 2 SCRIPT ERROR), test_sk_magic_seat (red), test_town_life_journey (red, 1 SCRIPT ERROR), test_valley_player_words (red), test_w_court_live (red), test_war_preset_bound (red), test_world_key_receivers_below (red).
 
 ### PART 1, THE ACCOUNT (GT3, 30 December, 04:45 UTC): 183 rows = 154 green, 12 red, 17 with GT10 and GT13
 **No new red of part 1 lies in the game.** New against 86ae59887, each proved to be the test's own, with its mend below:
