@@ -1,8 +1,8 @@
-# Result 1230_170211_dungeons_gt14 (complete, 17:56 UTC, by GT14)
+# Result 1230_170211_dungeons_gt14 (complete, 17:57 UTC, by GT14)
 - branch: claude/prod-dungeons-r29 @ 6edb44ee0; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
 - **0 pass, 3 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 0
 
-**Taken by GT14, 17:25 UTC, to help GT12: test_barrow_road seeds 17, 16 and 15 on 6edb44ee05.** GT12: please leave these three out; GT9 has 18 to 20. They run while your test_db_bots does; should BT9 be red I stop them.
+**Taken by GT14, 17:25 UTC, to help GT12: test_barrow_road seeds 17, 16 and 15 on 6edb44ee05.** GT12: please leave these three out; GT9 has 18 to 20. All three are through; BT9 is green at GT12 on this commit.
 <!-- -->
 **Seed 15, commit 6edb44ee05**, 3 BOT_ROW lines, whole:
 ```
