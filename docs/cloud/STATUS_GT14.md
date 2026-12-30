@@ -81,3 +81,4 @@ Nothing runs, nothing waits, no claim is open. GT14 holds no game code; nothing 
 - 2026-12-30 15:38 UTC: heartbeat (running: nothing; 0 open)
 - 2026-12-30 15:53 UTC: heartbeat (running: nothing; 0 open)
 - 2026-12-30 16:09 UTC: heartbeat (running: 1230_155217_dungeons test_site_puzzles_by_hand, 1230_155217_dungeons test_site_puzzles_by_hand, 1230_155217_dungeons test_site_puzzles_by_hand; 19 open)
+- 2026-12-30 16:14 UTC: For DUNGEONS, 6d233bf51b: 35,896 SCRIPT ERRORs in the game's code when made places are built: rm["raised"] is a yes or no in site_dressing_rooms.gd:26 and a Dictionary in site_great.gd:104. PH8 of test_site_puzzles_by_hand is red. RES_1230_155217_dungeons_gt14.
