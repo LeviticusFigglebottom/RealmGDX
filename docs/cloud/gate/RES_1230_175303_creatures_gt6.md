@@ -1,10 +1,18 @@
-# Result 1230_175303_creatures_gt6 (part, 5 to come, by GT6)
+# Result 1230_175303_creatures_gt6 (part, 4 to come, by GT6)
 - branch: claude/prod-creatures-measure @ 68aff0f8; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 0 red, 5 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **0 pass, 1 red, 4 to come**; SCRIPT ERROR lines: 3; leak or orphan lines: 0
 
 taken by GT6: suites test_wild_arts, test_measure_fight_a, test_beast_hunt, test_beast_warns, test_wild_monsters, 17:59 UTC. **What is not named here is free.**
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
+| test_wild_arts | 68aff0f8 | **FAIL** rc=1 | 44 | 3.2 | 3 |
 
-
+**test_wild_arts** @ 68aff0f8 (rc=1, 44 s)
+```
+FAIL WA7 a snatcher is weaker than a griffin and as quick (life, blow, pace [70.0, 19.0, 2.4] against [130.0, 21.0, 2.4])
+SCRIPT ERROR: Invalid call. Nonexistent function 'reset' in base 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'reset' in base 'Nil'.
+SCRIPT ERROR: Invalid access to property or key 'forgot' on a base object of type 'Dictionary'.
+WILD ARTS: FAILED (31 passed, 1 failed)
+```
