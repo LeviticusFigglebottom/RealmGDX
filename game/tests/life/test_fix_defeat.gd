@@ -306,6 +306,7 @@ func _run() -> void:
 		return
 	await _frames(60)
 
+	physics_frame.connect(_trace)
 	# ---- the bandits' camp ----
 	var via := await go(LOOKOUT, 3.0)
 	via += " / " + await go(CAMP, 6.0)
@@ -336,6 +337,7 @@ func _run() -> void:
 	# ---- the wolf den ----
 	via = await go(WOLF_DEN, 4.0)
 	print("    walked to the wolf den by %s; foes in sight %d" % [via, foes().size()])
+	print("TRACE the row begins")
 	down = await stand_until_down()
 	if _gate("DW1", down, "the pack downs him (standing still at the den)", "seq %d" % seq()):
 		w = await fall_and_wake("den")
@@ -350,6 +352,10 @@ func _run() -> void:
 			_gate("DW5", bool(ns.ok), "no second defeat", "defeats +%d, lowest hp %.0f" % [int(ns.seq), float(ns.lowest)])
 			clock_check("DW6", w)
 
+	if not down:
+		print("TRACE after the row: 150 s more, down %s" % await stand_until_down())
+	if physics_frame.is_connected(_trace):
+		physics_frame.disconnect(_trace)
 	# ---- the barrow ----
 	via = await go(barrow_at(), 1.0)
 	await key(KEY_E)
@@ -437,3 +443,21 @@ func _end(j: Dictionary, base_orphans: int) -> void:
 	OS.remove_logger(_log)
 	print("FIX DEFEAT: %d/%d passed (walks: keys %d, step %d)" % [checks - fails, checks, int(how.keys), int(how.step)])
 	quit(1 if fails > 0 else 0)
+
+
+## The trace of 30 December: every 5 of the game's seconds the hour, the pack and his health, until the barrow.
+var _tr0 := -1
+func _trace() -> void:
+	var n := Engine.get_physics_frames()
+	if v == null or not is_instance_valid(v) or v.player_actor == null:
+		return
+	if _tr0 < 0:
+		_tr0 = n
+	if (n - _tr0) % 300 != 0:
+		return
+	var enc := v.combat_encounters
+	var rows: Array = []
+	for w: Dictionary in enc._wolves:
+		rows.append("%s%s %.0f" % [w["state"], "*" if bool(w["aggro"]) else "", v.player_actor.global_position.distance_to(w["pos"])])
+	print("TRACE game %d s wall %d s | chron %.2f sky %.2f | wary %s | hp %.0f down %s grace %.1f | den %.0f m | wolves %s" % [(n - _tr0) / 60, Time.get_ticks_msec() / 1000, float(posmod(chron(), 1440)) / 60.0, sky_min() / 60.0,
+		enc.get(&"wolves_wary"), v.player_actor.hp, downed(), float(v.get(&"_revive_grace_t")), flat(v.player_actor.global_position, WOLF_DEN), rows])
