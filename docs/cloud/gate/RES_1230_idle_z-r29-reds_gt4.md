@@ -1,4 +1,4 @@
-# Result 1230_idle_z-r29-reds_gt4 (part, 06:22 UTC, 5 to come)
+# Result 1230_idle_z-r29-reds_gt4 (part, 06:23 UTC, 6 to come)
 - branch: claude/cloud-z-r29; run on 8622dc8d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 7 pass, 3 not green; SCRIPT ERROR 0
 
@@ -6,6 +6,8 @@
 - **CURED: test_w_watch_comes (the watch comes again), test_sk_river_keys, test_news_has_words, test_town_own_card.**
 - test_ws3_talk T3 is still red, the same two rows as in batch 10 (old).
 - **test_data_packs: down from 29 red rows to the one the bake cures** (cache.no_pack_still_hits_the_shipped_files, inn key 32476c30).
+- **CURED too: test_pack_preset_off_e2e.** Ulilmund's court (test_town_services_gate, seed 6 place 2) is green here as on 86ae59887d: the missing bench on perf's 4e7fda67 is not in the join.
+- test_world_key_receivers_saddle: dig_tool is cured; **KR3 is red for a new reason, the test's list: call_horse is answered now, take it off the list of the unseen.** KR1, green on 6cde8006, is red once: the sprint key turned pitch and yaw a little beside what its action does; it runs once more.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -44,4 +46,4 @@ test_world_key_receivers_saddle, the failing lines:
 WORLD_KEY_RECEIVERS_SUMMARY: passed=4 failed=2
 ```
 
-To come: test_pack_story_play, test_wild_country_nests, test_war_preset_old, test_valley_memory_journey, test_war_brought
+To come: test_pack_story_play, test_wild_country_nests, test_war_preset_old, test_valley_memory_journey, test_war_brought, test_world_key_receivers_saddle, once more
