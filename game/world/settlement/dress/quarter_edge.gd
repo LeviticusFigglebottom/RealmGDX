@@ -122,11 +122,12 @@ static func led_through(q: Dictionary, all: Array, streets: Array) -> PackedInt3
 	for i in streets.size():
 		if (q.get("way_streets", []) as Array).has(i):
 			continue
-		var pts: PackedVector2Array = streets[i]["points"]
+		var near: Array = _by([streets[i]], ring)[0]
 		var hit := false
-		for j in range(1, pts.size()):
-			for k in range(1, ring.size()):
-				hit = hit or Geometry2D.segment_intersects_segment(pts[j - 1], pts[j], ring[k - 1], ring[k]) != null
+		for k in range(1, ring.size()):
+			var n := maxi(1, ceili(ring[k - 1].distance_to(ring[k]) / STEP_M))
+			for s in n:
+				hit = hit or not near.is_empty() and _on_way(near, ring[k - 1].lerp(ring[k], float(s) / n))
 		if hit:
 			out.append(i)
 	return out

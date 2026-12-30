@@ -545,6 +545,8 @@ static func plan_one(design: RegionDesign, rec: Dictionary, doc: Dictionary) -> 
 	_worn(cx)
 	_outskirts(cx)
 	_trees(cx)
+	if cx.design.country_rev >= RegionSwitch.QUARTERED and not (rec.get("quarters", []) as Array).is_empty():
+		rec["drifts"] = LeafDrifts.of(rec, cx.design.seed_val, cx.solids_near, _dry.bind(cx.design))
 	summary["props"] = cx.n_props
 	rec["dress"] = summary
 	# ---- hand each site its share: the dress, its keep-outs (no wild tree through a woodpile) and its pads.
@@ -1649,6 +1651,7 @@ static func audit(design: RegionDesign) -> Array:
 						break
 		if not fences_before(design):
 			out.append_array(free_ends(rec, by_set.get(id, [])))
+		out.append_array(LeafDrifts.faults(rec, _dry.bind(design)))
 		for q9: Dictionary in rec.get("quarters", []):
 			var pl9: Dictionary = q9.get("line", {})
 			if not pl9.is_empty():

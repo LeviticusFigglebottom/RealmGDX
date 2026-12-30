@@ -13,6 +13,8 @@ extends SceneTree
 const D := preload("res://world/region/region_design.gd")
 const SEEDS: Array[int] = [1, 2, 3, 4, 5, 6, 7, 8]
 const MIN_FORM_DISTANCE := 1.5
+const SPOTS_MAX := 450               # a settlement: 310 and 568 on 30 December
+const POINTS_MAX := 800
 const PEOPLES: Array[String] = ["hearthfolk", "imperial", "fenfolk", "clanfolk", "fjordfolk", "wellfolk", "forgefolk", "hedgefolk", "canopy_kin", "steppe_riders"]
 
 var fails := 0
@@ -159,6 +161,28 @@ func _road_edge(d: RegionDesign, p: Vector2) -> float:
 	return o[RegionDesign.O_ROAD]
 
 
+## The road or lane that the outline of `b` touches, each quarter of a metre of it asked; "" where it stands clear.
+func _outline_hit(d: RegionDesign, rec: Dictionary, b: Dictionary) -> String:
+	var hl := SettlementPlanner.own_half(b)
+	var c := PackedVector2Array()
+	for q: Vector2 in [Vector2(-hl.x, -hl.y), Vector2(hl.x, -hl.y), hl, Vector2(-hl.x, hl.y)]:
+		c.append((b["pos"] as Vector2) + SettlementPlanner.in_world(b, q))
+	for i in 4:
+		var n := ceili(c[i].distance_to(c[(i + 1) % 4]) * 4.0)
+		for k in n:
+			var p := c[i].lerp(c[(i + 1) % 4], float(k) / float(n))
+			if _road_edge(d, p) < 0.0:
+				return "a road at (%.1f, %.1f)" % [p.x, p.y]
+			for st: Dictionary in rec["streets"]:
+				if not bool(st["real"]) and SettlementPlanner.poly_dist(p, st["points"]) < float(st["half_width"]):
+					return "a lane"
+	return ""
+
+
+static func _dear(spots: float, points: float) -> bool:
+	return spots > SPOTS_MAX or points > POINTS_MAX
+
+
 ## Section 2 for one design: returns the number of faults found (printed).
 func _check_plan(d: RegionDesign, label: String) -> int:
 	var bad := 0
@@ -182,8 +206,9 @@ func _check_plan(d: RegionDesign, label: String) -> int:
 					bad += 1
 					say.call("%s and %s overlap" % [bs[i]["id"], bs[j]["id"]])
 			# On its own ground, however it is turned (SettlementCity.foot_of): no road, no lane under it.
-			var hit := ""
-			for rc: Rect2 in SettlementCity.foot_of(bs[i], -0.2):
+			# One of a quarter stands at any angle: its own outline, walked round, and it touches neither.
+			var hit := _outline_hit(d, rec, bs[i]) if bs[i].has("dir") and not (rec.get("quarters", []) as Array).is_empty() else ""
+			for rc: Rect2 in SettlementCity.foot_of(bs[i], -0.2) if not bs[i].has("dir") or (rec.get("quarters", []) as Array).is_empty() else []:
 				for p: Vector2 in [rc.position, rc.end, Vector2(rc.position.x, rc.end.y), Vector2(rc.end.x, rc.position.y), rc.get_center()]:
 					if _road_edge(d, p) < 0.3:
 						hit = "a road at (%.1f, %.1f)" % [p.x, p.y]
@@ -424,12 +449,21 @@ func _run() -> void:
 		var dq := _design(sv_q)
 		q_bad += _check_plan(dq, "quarters, seed %d" % sv_q)
 		q_n += dq.settlement_recs.size()
+		if sv_q == SEEDS[0]:
+			var moved: Dictionary = (dq.settlement_recs[0]["buildings"][0] as Dictionary).duplicate()
+			var on: PackedVector2Array = dq.settlement_recs[0]["streets"][int(moved["street"])]["points"]
+			moved["pos"] = SettlementPlanner.poly_at(on, 6.0)[0] + SettlementPlanner.in_world(moved, Vector2(SettlementPlanner.own_half(moved).x, 0.0))      # its side wall on the way's middle
+			_ok(_outline_hit(dq, dq.settlement_recs[0], moved) != "", "planted: a house with its side wall in the way is seen")
 	rev = RegionSwitch.GROUNDED
 	_ok(q_bad == 0 and q_n > n_set, "%d places made of quarters over the same seeds: %d faults in footprints, roads, doors, pads and reach" % [q_n, q_bad])
 	# ---- 6 cost
 	print("     design setup with settlements %.0f ms; planner at most %.1f ms a settlement" % [setup_ms, plan_ms])
 	print("     at most %.0f places tried and %.0f points looked at a settlement" % [most_spots, most_points])
-	_ok(plan_ms < 400.0, "the planner costs %.1f ms a settlement at load (gate 400 ms)" % plan_ms)
+	_ok(most_spots > 0 and not _dear(most_spots, most_points), "it does no more work than it did (at most %d places tried, %d points looked at a settlement)" % [SPOTS_MAX, POINTS_MAX])
+	_ok(_dear(most_spots * 2.0, most_points) and _dear(most_spots, most_points * 2.0), "planted: twice the work is seen")
+	# A clock on a shared box goes red by chance: there it is told, and it is a gate where the machine is our own.
+	if OS.get_name() == "Windows":
+		_ok(plan_ms < 400.0, "the planner costs %.1f ms a settlement at load (gate 400 ms)" % plan_ms)
 	print("SETTLEMENT PLANNER: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 	print("SUMMARY %d/%d" % [checks - fails, checks])
 	quit(0 if fails == 0 else 1)
