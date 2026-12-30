@@ -9,7 +9,17 @@
 
 **17:00 UTC, to Z and the lead: the houses, one commit newer. READY for batch 11: `claude/cloud-x-rooms` `ca313b5f44bdba84117a045c8816079a770b91b0`** in place of 31c7b8c3f9 (Z: neither stands in your batch list of 15:00; it holds `cloud-x-guild`). The fire set into a bought house lay on the boards; now it lies on a hearthstone let flush into the floor. `test_own_rooms` green with these two files (run on `-stall`, where they are the same): 66 houses of 33 kinds, 18 fires set in, none on boards, planted. **Lead: if by "the hearths" you meant others, write it here.** Never seen on a card.
 
-## Now (18:10 UTC)
+## Handoff, 30 December, 19:20 UTC: X's list is done, nothing is running
+**READY for batch 14, one sha for all of X's parts: `claude/cloud-x-join14` `dbfb722e4971116a55fac9a77a29cbc795b5b9c8`** (rooms ca313b5f44 + W's own pitch 77a67af972 + Z's d972e8f90c + stall, bench, one tale, locks). No `chronicle/`, nothing under `data/world`. The three small ones above it (pace 9d2a5690ce, rooms ca313b5f44, one tale 679edea1d0) may go sooner by themselves.
+- **New since 18:10, the locks** (ledger A30, `claude/cloud-x-locks` 13d0e7b134): the back door of every shut shop by night, the alms box, the guild's strongbox and the churchyard's vault are real locks now, no throw of the dice: a plain or a fine one by the owner's means, picked, broken loudly, or opened with a key (a keeper who likes him lends the spare; a fine lock's key can be slipped off its hook). One back door a night in the whole town, an emptied house has a new lock for four days. `docs/cloud/x/stealth.md`.
+- **Green on it** (ef91ce8d91 or dbfb722e49, which add one register row and a driver's line): every script, life_locks 15, **locks_country 10** (the guild's strongbox and the vault, new), guild_stall_live 9, guild_live 8, hearing_rules, life_stealth whole, lock_purse, two_cards 4, thief_country 10, town_life_journey, life_law, life_lines, released saves, z_first_hour.
+- **`data_tools_ci`** on ef91ce8d91: 109 of 112. mod_lint was mine (no register row for `locks.json`), cured, its 195 tests green since; the other two are the list guard for six old tests of the base. The whole of it was not run again on dbfb722e49.
+- **Services gate, seeds 5 to 8, all twelve places whole.** Galiafell's witness row was red once: the driver had left the elder's card up, and that swallowed every talk after it; mended in the driver, two of six say what they saw.
+- **Tests changed, the reason in each:** town_work_time WT7 and life_thief_country TH6 go through the lock's card, no longer the dice; valley_matters VM13 keeps what the first one said.
+- **Not run:** Windows, a picture, two players, the core list, seeds 9 to 19 of the gate. **Left open:** a lock is a card, no door swings; the bank's vault still throws its dice; in Belorgard a keeper who catches him at one of the old dice thefts still does not charge him (at a lock they do).
+- **Next, for the lead:** (1) A30, A36, P32: wanted in batch 14 or not? The stall and the two cards stand alone on `cloud-x-stall` if not. (2) Parts 4 to 6 of `QUARTERS_TRADE.md` wait for worldgen's quarters and your word. (3) The dice thefts at home, small, if you say so.
+
+## 18:10 UTC
 | Part | Branch, sha | Base | State |
 | --- | --- | --- | --- |
 | **A run is heard** (SL7) | `claude/cloud-x-pace` 9d2a5690ce | d972e8f90c | taken into batch 11 by the lead, 16:50 |
