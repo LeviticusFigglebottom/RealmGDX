@@ -1,19 +1,59 @@
 # STATUS MQ (cloud lead MQ: the story engine and the major quest lines)
 
-## 30 December (newest; kept true)
-**18:55 UTC: new session started.** Order of 19:00 read. I hold `claude/cloud-mq-r31` = join-r30 308ac5b87f + `cloud-z-b11` 557a9ec356. The autosaves' memory: done and taken long ago. **If another MQ session runs, write it here and I yield.**
+## HANDOFF 30 December, evening (20:24 UTC; written for a new session on another account, read this first)
+The lead's word: save and stop. **Everything of ours is pushed, nothing runs, nothing lives only in a container.** MQ holds no lane now; whoever reads this may take it.
 
-**S32, errands that end by following the screen (WIP, `claude/cloud-mq-r31` f339f6fbf9, 19:58 UTC).** A new player (`tests/errands/screen_errand.gd`) takes one errand of a kind by keys and reads only the line, the compass, the journal, the prompts and the rows. **Six kinds of ten end so far, each inside its time:** what was lost, a feud, a resident's errand, the town's own work, a word carried, a story from the board. Playing now: a village's matter; queued: missing person, shortage, work below, muster, a wish.
-**What was wrong in the game, cured on the branch:**
-1. **The line and the compass spoke of two things.** What the caller of his past, or his master, gives him stood on the line, and the mark went on to another errand or was missing. One source for both now; what he follows by hand in the journal goes before it.
-2. **The town's work could not be done as told.** The line was cut before it said where to buy, and said "here". The mark led him who was to buy iron to a counter with grain and timber. In The Old Empire (seed 11) nobody sold meat or fish in three days and the board may ask for it. Now: "Buy 4 bars of iron at a market stall, by day", the mark goes to who has it, one kept stall always has what he was asked for, then "Hand in ... at the notice board"; what the stalls have not enough of is not asked for.
-3. **A manned stall said "nobody has traded here since the carts stopped"** to whoever stood a step before the counter. It trades now.
-4. **The board's card shows five; the sixth notice was never read by anybody** ("A Hall for the Sick", five days, seed 11; one first evening in twenty has twelve). The last place goes round, a day each.
-5. **21 goals in each theme told a state and no deed** ("Something is gone that Ansel was keeping for a brother"), all from today's new stories; now "ask what is gone ...", and the data's check refuses the other.
-6. A word carried: once it is told, the line says back to whom. Whoever is at home: the line says from what hour they are out.
-**The stroke on the granary's board** (order 2) is said anew: "Read the board at the granary: was Edyth Barrow home last night? A chalk stroke is a yes."
-**The gauge's player** was stupid at the counter and in talks (the first row, not the one he came for): mended, not run yet.
-**Green on it:** `test_quest_where` 20 of 20 (three new rows, planted faults), `test_plea_book` 13, `test_pleas_board` 10 (one new row), every script loads. The two villages of order 3 are in join-r30 already.
+### Branches
+| For | Branch, full sha | State |
+| --- | --- | --- |
+| Batch 11 | `claude/cloud-mq-packtalk` = `ae2cb2176c307b58277cd8bb08af4309f96ae26a` | READY (not in `cloud-z-b11` 557a9ec356 by name; that tip has a cure of its own for its first point) |
+| Batch 12 | `claude/cloud-mq-join-r30` = `308ac5b87f216d525b2a5317ecf7ed4f0e114ec7` | READY, replaces join-r29, holds the one above |
+| Batch 12, after it | `claude/cloud-mq-r31` = `042a549166719b770fb9531228dbc6a35d2f4fc6` | **WIP, not READY.** join-r30 + `cloud-z-b11` 557a9ec356 + S32 below. When it is READY it replaces join-r30 |
+| Batch 13 | `claude/cloud-mq-second-month` = `39a7304243972a05244a2655fe0f20e8615a0647` | words only; PR has them on `cloud-pr-month-two-mq` (not pushed at 19:26) |
+
+### S32: errands that end by following the screen (the lead's order of 19:00)
+`game/tests/errands/screen_errand.gd -- kind=... seed=... preset=...` begins at New Journey, takes one errand of a kind by keys and then reads only the line, the compass, the journal, the prompts and the rows of cards and talks. Every step is printed with the clock.
+| Kind | Seed, world | Ended? | Game clock |
+| --- | --- | --- | --- |
+| lost thing (plea) | 11, Dark Age | yes | 1 h |
+| feud (plea) | 5, Dark Age | yes | under 1 h |
+| late wagons (plea) | 7, Dark Age | yes | 1 h |
+| a resident's errand | 11, Dark Age | yes | under 1 h |
+| a word carried for the sister | 11, Dark Age | yes | 1 h (27 h before the cure) |
+| the town's own work (4 bars of iron) | 11, Dark Age | yes | 1 h (before the cure: its eight days ran out) |
+| a story from the board ("One Short") | 11, Dark Age | yes | 3 h |
+| a village's matter, 616 m on foot | 11, Dark Age | yes | 4 h |
+| work below, muster, shortage, a wish, missing person, debt | | **never played to an end** | below: he reached the barrow and went down, the driver could not walk there (mended, not run); wish (seed 11): it hung there from the fifth day and was never on the card, see 4; shortage and muster: the first seeds had none |
+**So eight kinds have ended and none that was played through has failed, but the other six kinds are open:** the lead's row (eight of ten) can be called only when at least two of them have been played to an end or a failure. Each kind once, one seed; seven of the eight in one world. The kinds were run on commits of this evening, not all on the tip.
+
+**Cured in the game:**
+1. **The line and the compass spoke of two things.** What the caller of his past or his master gives him stood on the line, and the mark went on to another errand or was missing. `QuestGoal.given` is the one source for both; what he follows by hand in the journal goes before it (a mark on the journal entry, saved, row in `SAVES.md`).
+2. **The town's work could not be done as told.** The line was cut before it said where to buy; the mark led to any stall. Seed 11, The Old Empire: no stall sold meat or fish in three days. Now "Buy 4 bars of iron at a market stall, by day, for the town.", the mark goes to who sells it, one kept stall always has what an errand in hand wants, then "Hand in ... at the notice board"; what the stalls have not enough of is not asked for; the counter says how many he has of how many.
+3. **A manned stall said "nobody has traded here since the carts stopped"** to whoever stood a step before it. It trades now.
+4. **The board's card shows five, the sixth was never read** ("A Hall for the Sick" stood sixth from the day it came). The last place goes round, a day each.
+5. **Goals that told a state and no deed**, about twenty in each theme, all in the new stories of join-r30 ("Something is gone that Ansel was keeping for a brother"). Now "ask what is gone ..."; `PleaBook.validate` refuses the other.
+6. A word carried or goods bought: the line then says back to whom. Whoever is at home: the line says from what hour they are out.
+**Order 2, the stroke:** "Read the board at the granary: was Edyth Barrow home last night? A chalk stroke is a yes." and the asker explains the strokes. No cold reader has read it.
+**Order 3, the two villages:** in join-r30 already.
+**The fun gauge's player** (`fun_play.gd`) now looks for the row that has to do with the line (`screen_reader.gd`, one reader for both). **The gauge was not run since;** S32 stays partial.
+
+### Proved, not proved, red
+**Green on r31:** `test_quest_where` 20 of 20 (QW10 to QW12 new, planted), `test_plea_book` 13, `test_pleas_board` 10 (PN9 new, planted). Each ran before the last commits; after them came the counter's count, the giver's line and the test driver. **`test_quest_where` has not run since its QW2 row and the giver's line were changed.** Every script loaded at 19:35 UTC; after that only the changed scripts were loaded. On the tip: theme, voice, l10n (three), raw_rng, input, datalint, save_audit, fork_drift, list_guard clean.
+**`data_tools_ci`: not whole.** I stopped it after 100 gates passed, and it ran while I was committing. Red in it, **not ours** (our tree has no change in audio against `cloud-z-b11`): `audio_audit tests` (2 of 25: sound levels not listed), `audio_bus_lint` tests and check (`game/audio/world/tests/test_voice_choice.gd:133` makes a bus without the lock). For AU or Z.
+**Not run on r31 at all:** the suites join-r30 was green on (stories, hamlets, wishes, pleas live and play, first hour, errands, the pack's errands), `test_kin_greets`, W's stall tests, `test_errands_by_screen` (new, in the long list) and its `-- planted`, the prehistoric theme by keys, Windows, a card, the runners' list.
+**Seen, not looked into:** the board counts a stall as bare (`ValleySiegeLook.BARE`) that keepers do trade at in the same world; the toast says so at night. PR's.
+
+### Next, in order
+1. On r31: the suites named above, then the kinds not played: `kind=wish`, `kind=below`, `kind=shortage seed=1`, `kind=muster seed=1 preset=shattered_provinces`, `kind=plea:missing_person seed=5`, `kind=plea:debt seed=1 preset=old_empire`, and the town's work in `old_empire`. `probe_kinds.gd` prints which world has which kind. Then READY.
+2. The gauge: `python3 tools/gauges/fun.py --who goal --presets old_empire --seeds 5,11 --days 2`, and row S32.
+3. When PR's engine has the four matters: each by keys to every ending, two cold readers; then the next four.
+
+### Letters not answered
+None is open to us. PR's of 17:35 was answered by the words on 39a7304243 (its `again.json` goes). The lead's of 20:09 (stop) is answered here.
+**Traps:** a play takes 4.5 to 5 GB and about three minutes to begin: two at a time on 15 GB, and no compile check beside them (two runs were killed so). Run from a second worktree, or an edit reaches a game that is loading. `var x := _board().errand_book()...` does not compile (untyped) and takes half the scripts with it: load the changed scripts before every push.
+
+## 30 December (newest; kept true)
+(The handoff of 18:45 below is older than the section at the top.)
 
 **HANDOFF, 18:45 UTC. Everything of ours is pushed, nothing runs, nothing lives only in a container.**
 | For | Branch, full sha | State |
