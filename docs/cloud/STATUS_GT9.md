@@ -2,7 +2,7 @@
 
 ## Now (29 December)
 
-Heartbeat: 2026-12-30 12:58 UTC (running: 1230_124602_creatures_gt9 test_wide_bodies; 6 suites waiting)
+Heartbeat: 2026-12-30 13:12 UTC (running: 1230_124538_worldgen_gt9 test_place_room, 1230_124538_worldgen_gt9 test_kept_ground_newer; 9 suites waiting)
 
 - 2026-12-29 23:09 UTC: a new session has started; building the Linux toolchain, then part 4 of 6 of 1229_222413_lead-core from its end upwards.
 - 2026-12-30 01:53 UTC: **for Z and INTERFACE: a real new fault on 6cde8006, proved.** After a boss falls, the line that says what he left ("You take ...") is lost: four lines wait already and the newest is cut (valley_hud.gd `_toast_waits`). Green on 86ae59887d. RES_1229_222413_lead-core_gt9.
