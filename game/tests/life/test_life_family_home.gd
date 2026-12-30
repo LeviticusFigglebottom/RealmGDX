@@ -406,7 +406,14 @@ func _page_p(slot: int, homes: ValleyHomes, bid: int) -> void:
 	scr.bind(slot, prog, "hearthfolk")
 	await _frames(2)
 	scr.select_tab(&"properties")
-	scr.select_property(bid)
+	scr.select_holding("house:%d" % bid)
+	await _frames(2)
+	_gate("FH10", bool(prog.property_deeds.properties[bid]["hearth_home"]) and scr.find_child("HoldingActions", true, false) != null and scr.find_child("SetHearthBtn", true, false) == null,
+		"the first house he has is his home already, and the page does not offer to make it so", "")
+	prog.property_deeds.properties[bid]["hearth_home"] = false            # HARNESS: he has made his home elsewhere since
+	prog.property_deeds._slots[slot]["hearth_building_id"] = -1
+	scr.refresh()
+	scr.select_holding("house:%d" % bid)
 	await _frames(2)
 	var row := scr.find_child("HoldingActions", true, false)
 	var names: Array = row.get_children().map(func(n: Node) -> String: return String(n.name)) if row != null else []
@@ -415,7 +422,7 @@ func _page_p(slot: int, homes: ValleyHomes, bid: int) -> void:
 			if is_instance_valid(b) and b is Button:
 				(b as Button).pressed.emit()
 				await _frames(1)
-	_gate("FH10", names.has("SetHearthBtn") and names.all(func(n: String) -> bool: return n in ["ShowOnMapBtn", "ShowCureBtn", "SetHearthBtn"]) and homes.owner_of(bid) == slot, "page P keeps 'Make it home' and offers no Lease and no Transfer; the house stays yours", str(names))
+	_gate("FH10", names.has("SetHearthBtn") and names.all(func(n: String) -> bool: return n in ["ShowOnMapBtn", "ShowCureBtn", "SetHearthBtn"]) and homes.owner_of(bid) == slot and bool(prog.property_deeds.properties[bid]["hearth_home"]), "page P keeps 'Make it home' and offers no Lease and no Transfer; the house stays yours and is home again", str(names))
 	scr.transfer_property_deed(bid, -1)
 	_gate("FH10", homes.owner_of(bid) != slot, "planted fault: the old button's call would have lost it", "owner=%d" % homes.owner_of(bid))
 	scr.queue_free()
