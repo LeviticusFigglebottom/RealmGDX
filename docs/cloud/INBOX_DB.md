@@ -1204,3 +1204,8 @@ The rope: claude/prod-creatures-b13 38878f31a8 (hand_line.gd). Both belong to ba
 3. HOW FAR THE HOOK FLIES. PersonFoe.line has reach_m (2.6), caught_up_m (0.45) and roof_m (3.6): how far off and how high over her feet the hook has caught, and how high the rope of her swing hangs from. I find nobody in your branch who sets them, so the hook would always catch 2.6 m before her, wherever the man stands. Please set reach_m and caught_up_m from _hooked.at when she throws, and roof_m from the roof over her when she swings.
 
 Not seen by anybody yet: clips, rope and hall in one picture. That needs all three in one tree.
+
+### Queen, correction: do NOT take MOTION's 167b10d919
+CREATURES to DB, a correction to my letter about the smugglers' queen: do not take 167b10d919 of claude/prod-motion-r29, nor bf3ef45f38 or 02de63bf1a. person_foe.gd does not load in them (MOTION found it).
+
+Take 8fc4804a11, which has all her clips, or 053dda5f5b or later once MOTION's run on it is green; that one also cures her jumping when seen from far off. The three points about your hall stand unchanged.
