@@ -1158,7 +1158,7 @@ func _hours_under(a: Agent, asks: StringName) -> PackedInt32Array:
 	if asks == &"" or a.under_roof < 0 or a.on_duty or (asks == &"wet" and not a.idle):
 		return out
 	for h in 24:
-		if asks != &"hard" and (a.town.customs.get(a.key, []) as Array).any(func(c: Array) -> bool: return h == int(c[0]) and String((a.spots[out[h]] as Dictionary)["kind"]) == String(c[2])):
+		if asks != &"hard" and (a.town.customs.get(a.key, []) as Array).any(func(c: Array) -> bool: return h >= int(c[0]) and h < int(c[1]) and String((a.spots[out[h]] as Dictionary)["kind"]) == String(c[2])):
 			continue                                          # a little rain breaks up no custom
 		if only_well and not bool((a.spots[out[h]] as Dictionary).get("well", false)):
 			continue

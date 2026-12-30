@@ -887,7 +887,7 @@ HOURS_SAID = {6: "at six", 7: "at seven", 8: "at eight", 9: "at nine", 10: "at t
 
 
 def validate_characters(d: dict, quirks: set[str], forms: set[str], middles: set[str], pieces: set[str], poi: set[str], crises: set[str], asked: set[str]) -> list[str]:
-    """U01 a custom held in the dark, whose sentence does not say its hour, or whose act does not end within it
+    """U01 a custom that would end in the dark (winter's dusk bell is at 17, and it lasts two hours), whose sentence does not say its hour, or whose act does not end within it
     U02 a custom at a thing no square has, off in no crisis there is, or that needs a thing and names none
     U03 its deed: a prompt without its key, a missing text, an effect that is not one, more than one copper, more fame or friendship than 3
     U04 a quirk of the country's people without words, or words for none
@@ -896,11 +896,12 @@ def validate_characters(d: dict, quirks: set[str], forms: set[str], middles: set
     U07 a word the code asks for that is missing
     U08 two customs of one name, one hour with one clause, or fewer than five (a near country has up to four places)"""
     out: list[str] = []
+    acts = json.loads((ROOT / "data/surfacing/nature_acts.json").read_text(encoding="utf-8"))["places"]
     rows = d.get("customs", [])
     for r in rows:
         i, a = r.get("id"), r.get("act", {})
         h = r.get("hour", -1)
-        if not 6 <= h <= 17 or HOURS_SAID.get(h, "?") + " " not in r.get("clause", "") or not 1 <= a.get("minutes", 99) <= 45:
+        if not 6 <= h <= 15 or HOURS_SAID.get(h, "?") + " " not in r.get("clause", "") or not 1 <= a.get("minutes", 99) <= 45:
             out.append(f"U01 {i}")
         if not set(r.get("at", [])) <= pieces or not r.get("off") or not set(r["off"]) <= crises or (r.get("needs_piece") and not r.get("at")) or not set(r.get("who", ["?"])) <= {"youth", "adult", "elder"}:
             out.append(f"U02 {i}")
@@ -913,7 +914,7 @@ def validate_characters(d: dict, quirks: set[str], forms: set[str], middles: set
     out += [f"U04 {q}" for q in sorted(quirks ^ set(d.get("traits", {})))]
     out += [f"U05 form {f}" for f in sorted(forms - {k for k, v in d.get("forms", {}).items() if v})]
     out += [f"U05 middle {k}" for k, v in d.get("middles", {}).items() if not v or k not in middles]
-    out += [f"U06 {k}" for k in d.get("sight_not", []) if k not in poi]
+    out += [f"U06 {k}" for k in d.get("sight_not", []) if k not in poi and (not k.startswith("site:") or k not in acts)]
     out += [f"U07 {w}" for w in sorted(asked) if not d.get("words", {}).get(w)]
     if len({r.get("id") for r in rows}) != len(rows) or len({r.get("clause") for r in rows}) != len(rows) or len(rows) < 5:
         out.append("U08")

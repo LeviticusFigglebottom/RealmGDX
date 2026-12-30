@@ -130,7 +130,7 @@ func part_candidates(tl: Object, lv: Node, pos: Vector3) -> Array:
 	var at := Vector2(pos.x, pos.z)
 	for sid: String in all(tl as TownLife, lv):
 		var row := PlaceCharacter.custom_row(String(_all[sid]["custom"]))
-		if row.is_empty() or int(row["hour"]) != h:
+		if row.is_empty() or h < int(row["hour"]) or h >= int(row["hour"]) + int(PlaceCharacter.rule("hours")):
 			continue
 		var c := PlaceCharacter.spot(row, _places[sid]["rec"])
 		if at.distance_to(c) <= PlaceCharacter.rule("reach_m") and gathered(lv, sid) >= int(PlaceCharacter.rule("least")):

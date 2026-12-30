@@ -73,26 +73,32 @@ func _place(tag: String, rec: Dictionary, sid: String, first: bool) -> void:
 	var ch: Dictionary = _part().all(tl, c.v)[sid]
 	var row := PlaceCharacter.custom_row(String(ch["custom"]))
 	var l := TownCharacter.line_of(tl, c.v, sid)
-	await c.into(rec)
-	await c.pass_to_hour(float(row["hour"]) - 0.7)
-	await c.into(rec)
 	var at := PlaceCharacter.spot(row, rec)
 	var spot := Vector3(at.x, 0.0, at.y)
+	await c.into(rec)
+	if first:                                      # the day before, as it was without the part
+		TownCharacter.planted = "empty"
+		await c.pass_to_hour(float(row["hour"]) - 0.7)
+		await c.D.run_to(LC.LJ.ground(c.v, spot), Vector3.INF, 1.5)
+		await c.pass_to_hour(float(row["hour"]) + 0.25)
+		await c.seconds(5.0)
+		c.gate("UJ2p", _part().part_candidates(tl, c.v, c.v.player_actor.global_position).is_empty(), "planted: nobody comes together, and there is nothing to join")
+		TownCharacter.planted = ""
+		await c.pass_to_hour(float(row["hour"]) + 2.0)
+	await c.pass_to_hour(float(row["hour"]) - 0.7)
+	await c.into(rec)
 	# Before the hour: nobody, and nothing to press.
 	await c.D.run_to(LC.LJ.ground(c.v, spot), Vector3.INF, 1.5)
 	await c.seconds(1.5)
 	var early: bool = _part().part_candidates(tl, c.v, c.v.player_actor.global_position).is_empty()
 	await c.pass_to_hour(float(row["hour"]) + 0.25)
-	if first:
-		TownCharacter.planted = "empty"
-		await c.seconds(3.0)
-		c.gate("UJ2p", _part().part_candidates(tl, c.v, c.v.player_actor.global_position).is_empty(), "planted: nobody comes together, and there is nothing to join")
-		TownCharacter.planted = ""
-	for _i in 40:                                  # they are on their way
+	_where(rec)
+	for _i in 120:                                 # they are on their way
 		await c.seconds(0.5)
 		if _part().gathered(c.v, sid) >= 4:
 			break
 	var there := _part().gathered(c.v, sid)
+	_where(rec)
 	var want := String(row["prompt"]).get_slice("] ", 1)
 	var said := ""
 	for stop: float in [1.5, 2.5, 0.8, 3.2]:       # the people stand round it: he comes up from here or there
@@ -117,6 +123,15 @@ func _place(tag: String, rec: Dictionary, sid: String, first: bool) -> void:
 	var sight: Array = (ValleyLife.of(c.v).provider("places") as ValleyPlaces).country_list.filter(func(p: Dictionary) -> bool: return String(p["id"]) == ch["sight"])
 	c.gate("UJ%s4" % tag, sight.size() == 1 and l.contains(String(ch["sight_title"])) and SettlementVoice._dir(Vector2(sight[0]["pos"].x, sight[0]["pos"].z) - (rec["pos"] as Vector2)) == ch["dir"],
 		"%s lies %s of %s" % [ch["sight_title"], ch["dir"], rec["name"]])
+
+
+## Where those who keep it are now (for whoever reads the log).
+func _where(rec: Dictionary) -> void:
+	for tw: SettlementCrowd.Town in SettlementTalk.crowd_of(c.v).towns:
+		if String(tw.rec["id"]) == String(rec["id"]):
+			print("  KEEPERS %.2f h, day %s, live %s, sky %s: %s" % [c.hour(), str(tw.day.keys()), tw.live, SettlementTalk.crowd_of(c.v).sky_asks, "; ".join(PackedStringArray(tw.customs.keys().map(func(k: String) -> String:
+				var a: SettlementCrowd.Agent = tw.by_key.get(k, null)
+				return "%s none" % k if a == null else "%s %s %s ill %s %.0f m" % [k, a.phase, a.place_kind, a.ill, a.pos2.distance_to(tw.rec["pos"])])))])
 
 
 func _said(tag: String, rec: Dictionary, sid: String, l: String) -> void:

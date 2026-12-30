@@ -1,14 +1,14 @@
 {
  "format": "realm-place-characters",
  "schema_version": 1,
- "doc": "Cloud CT (docs/cloud/ct/UNLIKE.md): what makes this place unlike the last one of its size. PlaceCharacter (game/world/townlife/place_character.gd) composes it out of what stands there already: the niche (lands/niches.json), the form (lands/village_shapes.json, settlement_rules.json patterns), the landmark (towns/prides.json), one custom (the rows here, kept by its people at their hour and joined by the key: parts/town_character.gd), one person (a keeper and the quirk they have in talk) and one sight (the nearest place of the country no other place is told by). Said in one sentence on the board and by a keeper who is asked. `forms`: said after the size: the shape of a village (lands/village_shapes.json), the net of a town's streets (settlement_rules.json styles), or an older place's pattern. `middles`: put behind the form when two places of one size would else be alike: the first of these that this one has and the other has not. `traits`: by quirk (game/people/data/quirks.json), said after the name. `sight_not`: kinds nobody sends a stranger to, or that do not stay where they are. `customs`: `hour` when they gather, `at` the first of these pieces of the square ([] or none there: round its middle), `rite` they stand still in a half ring, `who` by age, `needs_piece` the square has to have one, `off` crises in which it is not kept, `clause` in the sentence, `act` what the player does there, once a day (the effects of town_life.json; its minutes end within the hour).",
- "rules": {"near_m": 2600, "crowd": 6, "least": 2, "reach_m": 4.0, "bias_deg": 12, "hears_m": 14},
+ "doc": "Cloud CT (docs/cloud/ct/UNLIKE.md): what makes this place unlike the last one of its size. PlaceCharacter (game/world/townlife/place_character.gd) composes it out of what stands there already: the niche (lands/niches.json), the form (lands/village_shapes.json, settlement_rules.json patterns), the landmark (towns/prides.json), one custom (the rows here, kept by its people at their hour and joined by the key: parts/town_character.gd), one person (a keeper and the quirk they have in talk) and one sight (the nearest place of the country no other place is told by). Said in one sentence on the board and by a keeper who is asked. `forms`: said after the size: the shape of a village (lands/village_shapes.json), the net of a town's streets (settlement_rules.json styles), or an older place's pattern. `middles`: put behind the form when two places of one size would else be alike: the first of these that this one has and the other has not. `traits`: by quirk (game/people/data/quirks.json), said after the name. `sight_not`: kinds nobody sends a stranger to, or that do not stay where they are. `rules`: `hours` they stay, for the way there takes some of them half of one. `customs`: `hour` when they gather, `at` the first of these pieces of the square ([] or none there: round its middle), `rite` they stand still in a half ring, `who` by age, `needs_piece` the square has to have one, `off` crises in which it is not kept, `clause` in the sentence, `act` what the player does there, once a day (the effects of town_life.json; its minutes end within the hour).",
+ "rules": {"near_m": 2600, "hours": 2, "crowd": 6, "least": 2, "reach_m": 4.0, "bias_deg": 12, "hears_m": 14},
  "sizes": {"farmstead": "farm", "hamlet": "hamlet", "village": "village", "town": "town", "city": "city", "metropolis": "city", "capital": "city"},
  "forms": {
   "green": "round a long green", "street": "along one street", "round": "in a ring that looks inward", "terrace": "in steps up a slope", "quay": "along the water",
   "keep": "under its keep", "green_bank": "round a green by the water", "street_keep": "along a street up to its keep", "cluster": "with its houses huddled close",
   "cross": "where two lanes cross", "strand": "on one side of its lane", "scatter": "scattered along its roads", "ring": "in a small ring",
-  "organic": "grown together along its old ways", "grid": "laid out as if with a ruler", "radial": "with its streets running out like spokes", "linear": "strung out along its high street",
+  "organic": "grown together along its old ways", "grid": "laid out as if with a ruler", "radial": "with its streets running out like spokes", "linear": "strung out along its road",
   "scattered": "spread wide, with gardens between", "compact": "packed tight, lane by lane", "huddled": "huddled close in crooked lanes", "terraced": "in terraces, one roof over another", "rings": "in rings, one street round the other"
  },
  "middles": {
@@ -21,7 +21,7 @@
   "gambler": "will bet on anything", "drinker": "is seldom far from a cup", "fears_water": "won't go near water", "fears_dark": "is afraid of the dark", "vain": "has a look in every puddle",
   "curious": "asks more than they tell", "whistles": "whistles through a gap in their teeth"
  },
- "sight_not": ["bandit_camp", "monster_lair", "smugglers_cove", "wolf_den", "nomad_camp"],
+ "sight_not": ["bandit_camp", "monster_lair", "smugglers_cove", "wolf_den", "nomad_camp", "site:camp_ground", "site:farmstead"],
  "customs": [
   {"id": "count_at_well", "hour": 7, "at": ["village_well", "roadside_well", "market_fountain"], "needs_piece": true, "who": ["youth", "adult", "elder"], "off": ["siege", "plague", "fire"],
    "clause": "at seven the neighbours count each other at the well",
@@ -58,25 +58,25 @@
    "act": {"label": "Hold out your hands", "hint": "It comes from the right.", "minutes": 20, "effects": [{"eat": {"nutrition": 30.0}}, {"friend": 1}],
     "text": "Barley, and something smoked, and more pepper than anybody owns to. A woman three places down watches you until you've finished, and then looks away, very pleased."},
    "after": "The bowls are being washed, each by somebody else."},
-  {"id": "three_lies", "hour": 16, "at": ["bench", "tree_ring", "notice_board"], "who": ["elder", "adult"], "off": ["siege", "plague", "fire", "unrest"],
-   "clause": "at four the old ones tell lies, and the best is kept for a year",
+  {"id": "three_lies", "hour": 14, "at": ["bench", "tree_ring", "notice_board"], "who": ["elder", "adult"], "off": ["siege", "plague", "fire", "unrest"],
+   "clause": "at two the old ones tell lies, and the best is kept for a year",
    "prompt": "[@interact] Listen to the liars", "title": "The liars",
    "body": "One of them is telling how he shod a trout. The others nod as if they'd been there. A stranger may tell one too, and is judged without mercy.",
    "act": {"label": "Tell one of your own", "hint": "It has to be good, and it mustn't be true.", "minutes": 15, "chance": {"p": 0.4, "win": [{"fame": 3}, {"friend": 2}], "lose": [{"fame": 1}],
      "win_text": "Silence. Then the oldest wipes his eyes. \"That one stays,\" he says, and from tomorrow it will have happened here.",
      "lose_text": "\"That could be true,\" says the oldest, and there's nothing worse he could have said."}},
    "after": "They're still at yours. It has grown by a cow and a bishop."},
-  {"id": "shake_hands", "hour": 17, "at": [], "who": ["youth", "adult", "elder"], "off": ["siege", "plague", "fire", "unrest"],
-   "clause": "at five whoever has quarrelled shakes hands before all the rest",
+  {"id": "shake_hands", "hour": 15, "at": [], "who": ["youth", "adult", "elder"], "off": ["siege", "plague", "fire", "unrest"],
+   "clause": "at three whoever has quarrelled shakes hands before all the rest",
    "prompt": "[@interact] Step into the round", "title": "The shaking of hands",
-   "body": "Two of them stand in the middle and look at their boots. The rest are waiting for their supper and won't go before it's done. It's seldom long.",
+   "body": "Two of them stand in the middle and look at their boots. The rest have work waiting and won't go back to it before it's done. It's seldom long.",
    "act": {"label": "Shake a hand", "hint": "You haven't quarrelled with anybody yet. That can be mended.", "minutes": 10, "effects": [{"fame": 1}, {"friend": 2}],
     "text": "A man you've never seen holds out his hand and says he forgives you. You say you forgive him too. It does more good than it has any right to."},
-   "after": "Everybody has gone home friends. It has to last until five tomorrow."}
+   "after": "Everybody has gone home friends. It has to last until three tomorrow."}
  ],
  "words": {
   "sentence": "{town} is known for {known}; it's {a} {niche} {form}, where {told}.", "sentence_short": "{town} is known for {known}; it's {a} {niche} {form}.",
-  "person": "{who} at {house} {trait}", "sight": "{title} lies {dir} of it", "and": ", and ", "a": "a", "an": "an",
+  "person": "{who} at {house} {trait}", "sight": "{dir} of it you'll find {title}", "and": ", and ", "a": "a", "an": "an",
   "gathered": "They gather again tomorrow at {hour}.", "leave": "Leave them to it", "short": "You haven't a copper on you."
  }
 }

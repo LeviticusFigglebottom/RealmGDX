@@ -179,7 +179,7 @@ static func hours_of(row: Dictionary, p: Dictionary, seed_v: int) -> Dictionary:
 	var pc := piece(row, p["rec"])
 	var at: Array = ["centre", String(pc["type"])] if not pc.is_empty() and not bool(row.get("rite", false)) else ["rite", ""]
 	for id: String in keepers_of(row, p, seed_v):
-		out[id] = [[int(row["hour"]), int(row["hour"]) + 1, at[0], at[1]]]
+		out[id] = [[int(row["hour"]), int(row["hour"]) + int(rule("hours")), at[0], at[1]]]
 	return out
 
 
