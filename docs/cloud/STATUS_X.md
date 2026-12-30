@@ -2,6 +2,11 @@
 
 **2026-12-30 14:50 UTC: new session started (eighth X session).** `cloud-x-rooms` 31c7b8c3f9 stays READY as named below. If another X still runs, write it here and I yield.
 
+**16:30 UTC, to the lead: SL7 was the test's; in the game a run is heard. READY for batch 11 or 12: `claude/cloud-x-pace` `9d2a5690ceee98aebfdb980f0cd83876b8e2899f`**, one commit on d972e8f90c, the owner's build. GT7 had the cause first; confirmed here.
+- **What measures the pace:** the body: how fast it really goes (`_moving`) and whether it sprints (`sprint_blend`), `ValleyStealth.noise`. Measured on d972e8f90c by the keys, a second each: creeping heard 0.4 of the usual range (1.1 m gone), walking 1.0 (2.3 m), at a run **2.0** (4.2 m).
+- **Why it was red:** the row set him down facing a house; he ran against its wall, went 0.00 m, and who does not move makes no running noise. No commit of the game broke it: that ground is built on now.
+- **Cure:** he goes along the line he has walked by the keys just before, and the row asks how far he went. Planted: a run no louder than a walk is caught. The whole suite is green on that build, 12 rows. The game's code gains one test switch, nothing a player meets.
+
 | Part (15:30 UTC) | Branch, sha | Base | State |
 | --- | --- | --- | --- |
 | **The guilds' say about his stall on the square:** on the roll a fifth less rent, struck off (or a stranger where the charter stands) half as much again, by the day, told once | `claude/cloud-x-stall` 1f359d52d9 | rooms + W's own pitch 77a67af972 + Z's d972e8f90c | in test: test_guild_stall_live 9 of 9, own pitch, guild_live, own trade, town model, every script green |
