@@ -64,3 +64,4 @@ FAIL PB16 no earth is heaped into the water  [[29269, 29269]]
 ## Notes
 - GT6 claimed both first (14:59:53); the runs here had begun already and stay as a second voice.
 - test_own_ground: nothing new. The 73 red rows are the census (64 kinds lay earth, 10 water, 35 a bank), the same sums as on 35d0f674; GT6 compared the kinds by name with 8fa131d5 on this very commit and finds the same 73. Not run again.
+- test_place_bodies: the same two rows as GT6, so not by chance. PB2 waterhole, seed 2: it is the walls that are over the row's bound, 24,730 against 24,000 (near 59,126 of 140,000 and far 5,006 of 14,000 are well inside). PB16: GT6 has it in words. It runs once on 86ae5988 to see whether either is older than this branch.
