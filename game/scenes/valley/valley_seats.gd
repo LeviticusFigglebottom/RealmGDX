@@ -113,12 +113,15 @@ static func sit(lv: Node) -> bool:
 
 ## The HUD's words with the sit key's beside them, as long as that key does something about a bench.
 static func with_seat(lv: Node, words: String) -> String:
-	var a := lv.get(&"player_actor") as RigActor
-	var w := ""
-	if a != null and a.on_seat() and a.bench.phase != BenchSeat.UP:
-		w = "[@sit] " + ScreenWords.w("valley.seat.up")
-	elif not near(lv).is_empty():
-		w = "[@sit] " + ScreenWords.w("valley.seat.down")
+	var w := key_words(lv)
 	if w == "":
 		return words
 	return w if words == "" else words + "   " + w
+
+
+## The sit key's own words by a bench or on one; "" elsewhere.
+static func key_words(lv: Node) -> String:
+	var a := lv.get(&"player_actor") as RigActor
+	if a != null and a.on_seat() and a.bench.phase != BenchSeat.UP:
+		return "[@sit] " + ScreenWords.w("valley.seat.up")
+	return "[@sit] " + ScreenWords.w("valley.seat.down") if not near(lv).is_empty() else ""

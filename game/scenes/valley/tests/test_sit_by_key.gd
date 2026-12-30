@@ -96,6 +96,7 @@ func _run() -> void:
 	places = v.ai_director.places
 	v.ai_director.set_hour(10.0)
 	await _ticks(60)
+	var sit_words := ValleySeats.ScreenWords.w("valley.seat.down")
 	var ids: Array = places.seat_order["inn_tables"]
 	var sat := []
 	var bad := []
@@ -110,7 +111,9 @@ func _run() -> void:
 			continue
 		var words := v.interact_prompt()
 		var meant := ValleySeats.near(v)
-		if meant.is_empty() or not words.contains("[@sit]"):
+		v.hud.ask_prompt_now()
+		if meant.is_empty() or not words.contains("[@sit]") or not v.hud.words_shown().contains(sit_words):      # (and on the screen itself, whoever else has words there)
+			bad.append("%s: on the screen '%s'" % [sid, v.hud.words_shown()])
 			bad.append("%s: '%s', from %s" % [sid, words, _why(s)])
 			continue
 		var t: Dictionary = places.seats[meant["id"]]        # (of two side by side it may be the other)
