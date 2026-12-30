@@ -1,6 +1,6 @@
-# Result 1230_090204_worldgen_gt10 (part, 7 to come, by GT10)
+# Result 1230_090204_worldgen_gt10 (part, 6 to come, by GT10)
 - branch: claude/prod-country-b11 @ 7d0542fe; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 suites green, 0 red at the first run, 7 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **2 suites green, 0 red at the first run, 6 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT10, 09:05 UTC: test_two_countries, test_dungeon_roster, test_house_room, test_wild_monsters, test_nature, test_culture_halls, test_culture_forms, test_rooms_audit.** What is not named here is free. 
 On 7d0542febb, of points 3, 4 and 5 what nobody had named at 09:07 UTC. A red runs again, then on A = a73f4df054.
@@ -8,4 +8,5 @@ On 7d0542febb, of points 3, 4 and 5 what nobody had named at 09:07 UTC. A red ru
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_dungeon_roster | 7d0542fe | pass | 389 | 3.6 | 0 |
+| test_wild_monsters | 7d0542fe | pass | 68 | 3.3 | 0 |
 
