@@ -1,7 +1,7 @@
-# Result 1230_idle_z-r29-full_gt8 (26 answered, 19 to come, 30 December 06:10 UTC, by GT8)
+# Result 1230_idle_z-r29-full_gt8 (27 answered, 18 to come, 30 December 06:13 UTC, by GT8)
 - branch: claude/cloud-z-r29@11fb704d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: test_out_of_the_water, test_overhaul_p6b_live_combat. Waiting: test_owned_places, test_p5_rank_manor_scene, test_pack_rules, test_pageant_fireworks_integrated, test_pages_after_load, test_papermill_vellum_integrated, test_person_foe, test_place_shortcuts, test_place_troubles_journey, test_place_troubles_journey_2, test_plague_medicine_integrated, test_playable_slice_release, test_playable_wave2_wiring, test_playable_wave3_wiring, test_playable_wave4_wiring, test_playable_wave5_integrated, test_playable_world_wiring.
+**Taken by GT8.** Running: test_out_of_the_water, test_owned_places. Waiting: test_p5_rank_manor_scene, test_pack_rules, test_pageant_fireworks_integrated, test_pages_after_load, test_papermill_vellum_integrated, test_person_foe, test_place_shortcuts, test_place_troubles_journey, test_place_troubles_journey_2, test_plague_medicine_integrated, test_playable_slice_release, test_playable_wave2_wiring, test_playable_wave3_wiring, test_playable_wave4_wiring, test_playable_wave5_integrated, test_playable_world_wiring.
 
 **Nobody asked for this; any request goes before it.** On the newest claude/cloud-z-r29: first GT8's three NEW reds of the core round (test_town_at_peace T5, test_valley_deeds_live, test_sk_magic_law ML12: cured or not?), then of what the profile `full` has beyond `core` (420 suites) the middle, rows 195 to 234 by the alphabet, test_mercenaries_integrated to test_playable_world_wiring. GT14 goes from the front, GT13 from the end; what is not named is free. A red runs on 86ae59887d too.
 
@@ -18,6 +18,7 @@
 | BASE86AE_test_one_money_word | **FAIL** | 1 | 37 | 0 | 0 |
 | test_one_money_word | **FAIL** | 1 | 35 | 0 | 0 |
 | test_overhaul_p2_perf_and_viewmodel | **FAIL** | 1 | 43 | 0 | 0 |
+| test_overhaul_p6b_live_combat | **FAIL** | 1 | 123 | 0 | 1 |
 | test_mercenaries_integrated | PASS | 0 | 46 | 0 | 0 |
 | test_mining_foundry_integrated | PASS | 0 | 50 | 0 | 0 |
 | test_monastic_abbeys_integrated | PASS | 0 | 52 | 0 | 0 |
@@ -76,4 +77,18 @@ Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
 FAIL [dll.realm_voxel_bin_mirror_identical]
 OVERHAUL_P2_DIGEST: 2a25b7b007ff23c18ffbfeb8806e4d56fae8437619fae127667f1faa5a758244
 OVERHAUL_P2_TESTS: passed=165 failed=1 digest=2a25b7b007ff23c18ffbfeb8806e4d56fae8437619fae127667f1faa5a758244
+```
+
+**test_overhaul_p6b_live_combat** (rc=1, 123 s)
+```
+  [FAIL] [P6B-03] Live 4-slot weapon switching updates RigActor stances & single-pass ViewModel with 0 SubViewports -- archs=["arming_sword", "great_dane_axe", "recurve_bow", "spell_staff"] stances=["shield_guard", "heavy_2h", "bow_draw", "staff_channel"] subviewports=1
+  [PASS] [P6B-10] Full LivingValley + CombatEncounters + MainMenu 3D Vista teardown leaves 0 leaked orphan nodes -- vista_3d=true orphans_delta=0 combat_digest=b2ece5f579f6c353
+PHASE6B_LIVE_COMBAT_SUMMARY: passed=9 failed=1 total=10
+(tail)
+  [PASS] [P6B-09] District transitions trigger ValleyHUD location banner & dirty-flag HUD skips redundant rebuilds -- districts=["Belorgard Village", "West River Bend & Watermill", "Watchtower Crag & Hollowbone Barrow"] banner_vis=true refreshes=15->16->16 skips=5
+  [PASS] [P6B-10] Full LivingValley + CombatEncounters + MainMenu 3D Vista teardown leaves 0 leaked orphan nodes -- vista_3d=true orphans_delta=0 combat_digest=b2ece5f579f6c353
+==========================================================================
+PHASE6B_LIVE_COMBAT_DIGEST=c5b3da5ed225b353f0aeb29da55a291c5502dcb08e6d2eff1fad3dcac6333f0b
+PHASE6B_LIVE_COMBAT_SUMMARY: passed=9 failed=1 total=10
+==========================================================================
 ```
