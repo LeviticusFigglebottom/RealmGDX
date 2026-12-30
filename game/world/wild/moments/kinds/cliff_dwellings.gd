@@ -97,7 +97,7 @@ static func _draw_hand(c: PoiCanvas, mark: int, role: String) -> void:
 
 func _print(name: String, b: Basis, p: Vector3, mark: int, big: float, role: String) -> void:
 	var n := thing(name, p, 0.0, Vector2(1.0, 0.5), 2.2, _draw_hand.bind(mark, role), false, mark * 10 + (1 if role == "ember" else 0))
-	n.global_transform = Transform3D(b.scaled(Vector3.ONE * big), p)
+	n.global_transform = Transform3D(b * Basis.from_scale(Vector3(big, big, big * 0.3)), p)      # (paint is thin)
 
 
 ## The `i`th hand at the `n`th place.
@@ -115,13 +115,35 @@ func _hand(n: int, i: int) -> void:
 ## What is at the edge up there: two of them side by side, or a great many, or one that is wet; and one more afterwards, by the tale.
 func _rim(how: String) -> void:
 	var over_it := Basis(out.cross(Vector3.UP), out, Vector3.UP)      # flat on the roof, the fingers outwards
-	var side := out.cross(Vector3.UP)
+	var side := _roof_side()
 	var n := int(rule("rim"))
-	for q in n:
-		var p := head_at - out * (0.42 + 0.24 * float(q % 2)) + side * (0.62 + 0.3 * float(q / 2)) * (1.0 if q % 4 < 2 else -1.0) + Vector3(0.0, 0.03, 0.0)
-		_print("rim%d" % q, over_it, p, 0 if n > 2 else (3 if q == 1 else int(rule("mark"))), 0.26, String(doc["paint"]))
+	var q := 0
+	for row in 3:
+		for k in 10:                          # beside the ladder, and wherever there is roof along the edge
+			for e: float in [1.0, -1.0]:
+				var p := head_at - out * (0.42 + 0.3 * float(row)) + side * e * (0.55 + 0.32 * float(k))
+				if q < n and _roof(p):
+					_print("rim%d" % q, over_it, p + Vector3(0.0, 0.03, 0.0), 0 if n > 2 else (3 if q == 1 else int(rule("mark"))), 0.26, String(doc["paint"]))
+					q += 1
 	if how != "":
-		_print("rim_more", over_it, head_at - out * 0.9 + side * 0.65 + Vector3(0.0, 0.03, 0.0), int(rule("more")), 0.34, "ember")
+		_print("rim_more", over_it, head_at - out * 1.0 + side * 0.4 + Vector3(0.0, 0.03, 0.0), int(rule("more")), 0.34, "ember")
+
+
+## Is there roof under that point, at the height of the edge?
+func _roof(p: Vector3) -> bool:
+	var hit := _ray(p + Vector3(0.0, 0.5, 0.0), p - Vector3(0.0, 0.4, 0.0))
+	return not hit.is_empty() and absf((hit["position"] as Vector3).y - head_at.y) < 0.15
+
+
+## Along the edge from the ladder's head, to the side on which the roof goes on.
+func _roof_side() -> Vector3:
+	var side := out.cross(Vector3.UP)
+	return side if _roof(head_at - out * 0.75 + side * 0.95) or not _roof(head_at - out * 0.75 - side * 0.95) else -side
+
+
+func _she() -> void:                      # she sits up there, if this is her tale
+	var p := head_at - out * 0.75 + _roof_side() * 0.85
+	folk("she", tale_row()["who"], p, atan2(out.x, out.z), "idle_look")
 
 
 # ------------------------------------------------------------------ where things are
@@ -280,7 +302,7 @@ func use(key: String) -> void:
 	cue("ladder", head_at, 6.0, 0.9, 60.0)
 	_let_down()
 	if int(rule("lives")) != 0:
-		folk("she", tale_row()["who"], head_at - out * 0.75 + out.cross(Vector3.UP) * 0.85, StandIns.yaw_to(head_at, head_at + out), "idle_look")
+		_she()
 
 
 func chose(id_c: String) -> void:
@@ -298,7 +320,7 @@ func chose(id_c: String) -> void:
 
 func near(dt: float, _p: Vector3) -> void:
 	if ended() == 0 and num("found") >= PLACES and int(rule("lives")) != 0 and not folks.has_person("she"):
-		folk("she", tale_row()["who"], head_at - out * 0.75 + out.cross(Vector3.UP) * 0.85, StandIns.yaw_to(head_at, head_at + out), "idle_look")
+		_she()
 	if _glow_s > 0.0:
 		_glow_s -= dt
 		var l := get_thing("warm") as OmniLight3D

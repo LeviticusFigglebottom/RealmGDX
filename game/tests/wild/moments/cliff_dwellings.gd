@@ -61,11 +61,18 @@ static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
 			await p.walk_keys(m.head_at - m.out * 0.7, 0.35, 16.0)
 			if m.me().y > m.head_at.y - 0.3:
 				break
+			print("    not up the ladder: he %s, on it %s, it stands at %s so badly %.1f, over the edge %s" % [m.local(m.me()), p.v.player_actor.on_line != null, m.local(m.foot_at), m.bad_, SwimController.edge_over(p.v.player_actor, -m.out, -INF, RigActor.RADIUS)])
 		await p.frames(20)
 		t._gate("CD3", m.me().y > m.head_at.y - 0.3, "he goes up it on his own hands and feet", "%.2f m over its foot, the edge is at %.2f" % [m.me().y - m.foot_at.y, m.head_at.y - m.foot_at.y])
 	await t.do(p, m, "last", 12.0)
 	await p.press_card("down")
 
 
-static func after(_t: Variant, _p: Variant, m: PlaceMoment) -> bool:
+static func after(t: Variant, p: Variant, m: PlaceMoment) -> bool:
+	if p.v.player_actor is CharacterBody3D:                    # and down it again, and off the roofs
+		await p.walk_keys(m.foot_at + m.out * 1.3, 0.4, 16.0)
+		await p.frames(20)
+		t._gate("CD4", m.me().y < m.foot_at.y + 0.5, "and down it again", "%.2f m over its foot" % (m.me().y - m.foot_at.y))
+		if m.foot_at.y > m.floor_y + 1.6:
+			await _down(p, m)
 	return m.has_thing("ladder") and m.has_thing("rim_more") and is_instance_valid(m.line)

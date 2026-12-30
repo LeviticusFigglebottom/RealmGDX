@@ -200,7 +200,8 @@ func _find() -> void:
 		var front := float(zs.max())
 		var bad := (front - float(zs.min())) * 1.5 + maxf(front - 3.6, 0.0) * 4.0 + maxf(-0.6 - front, 0.0) * 4.0
 		for up2: float in [0.35, 1.1]:                            # can one come to it from the beach?
-			bad += 2.0 * float(_wall(x, up2, 12.0) > front + 0.3)
+			for side2: float in [-0.45, 0.0, 0.45]:
+				bad += 2.0 * float(_wall(x + side2, up2, 8.5) > front + 0.45)
 		var clear := at(x, front + 1.2)                           # (its foot is on the sand, not on what is over it)
 		all.append({"pos": Vector3(over(x, 0.0, front + 0.12).x, clear.y, over(x, 0.0, front + 0.12).z), "out": _to(Vector2(0.0, 1.0)), "bad": bad, "x": x})
 	all.sort_custom(func(p: Dictionary, q: Dictionary) -> bool: return float(p["bad"]) < float(q["bad"]))
