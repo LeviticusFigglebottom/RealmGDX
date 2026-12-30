@@ -1,7 +1,7 @@
-# Result 1230_161035_worldgen_gt8 (10 answered, 4 to come, 30 December 16:31 UTC, by GT8)
+# Result 1230_161035_worldgen_gt8 (11 answered, 3 to come, 30 December 16:34 UTC, by GT8)
 - branch: claude/prod-worldgen-five@a66afba4; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: test_journey_countries_REV5, test_seats_part0_rev5, test_two_countries. Waiting: CONTROL_without_towns_test_settlement_placement.
+**Taken by GT8.** Running: CONTROL_without_towns_test_settlement_placement, test_journey_countries_REV5, test_two_countries. Waiting: nothing.
 
 Taken by GT8, 16:17 UTC, everything GT14 does not name: test_seats (its parts and small=1), test_town_forms, test_people_walls, test_people_halls, test_two_countries, test_journey_countries, test_settlement_placement with REALM_COUNTRY=towns.
 
@@ -32,6 +32,7 @@ The same without REALM_COUNTRY runs beside it, to say whether the towns bring th
 | test_people_halls | PASS | 0 | 61 | 0 | 0 |
 | test_people_walls | PASS | 0 | 83 | 0 | 0 |
 | test_seats_part0 | PASS | 0 | 166 | 0 | 0 |
+| test_seats_part0_rev5 | PASS | 0 | 204 | 0 | 0 |
 | test_seats_part1 | PASS | 0 | 130 | 0 | 0 |
 | test_seats_part2 | PASS | 0 | 147 | 0 | 0 |
 | test_seats_part3 | PASS | 0 | 110 | 0 | 0 |
@@ -54,6 +55,10 @@ SUMMARY PASS (10 peoples)
 ```
 
 **test_seats_part0** (rc=0, 166 s)
+```
+```
+
+**test_seats_part0_rev5** (rc=0, 204 s)
 ```
 ```
 
