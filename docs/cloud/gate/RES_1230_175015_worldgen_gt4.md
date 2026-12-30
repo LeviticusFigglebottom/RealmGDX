@@ -1,6 +1,6 @@
-# Result 1230_175015_worldgen_gt4 (part, 18:01 UTC, 1 to come)
+# Result 1230_175015_worldgen_gt4 (final)
 - branch: claude/prod-worldgen-five-try3; run on ad3057bb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 2 pass, 0 not green; SCRIPT ERROR 0
+- 2 pass, 1 not green; SCRIPT ERROR 1
 
 **GT4 has zz_survey.gd and test_towns_on_river.** To come: free_cities:2, 3 and 4, and test_towns_on_river.
 
@@ -90,5 +90,9 @@ SURVEY shattered_provinces:3 done 6 facts
 |---|---|---|---|---|---|---|---|
 | zz_survey last ten | frontier_colonies:1 frontier_colonies:2 frontier_colonies:3 frontier_colonies:4 old_empire:1 old_empire:2 old_empire:3 shattered_provinces:1 shattered_provinces:2 shattered_provinces:3 | PASS | 355 | 3.3 | 0 | - | ad3057bb |
 | zz_survey first ten | daggerfall_classic:1 daggerfall_classic:2 daggerfall_classic:3 dark_age:1 dark_age:2 dark_age:3 free_cities:1 free_cities:2 free_cities:3 free_cities:4 | PASS | 462 | 3.4 | 0 | - | ad3057bb |
+| test_towns_on_river | - | RED (exit 1) | 3 | 0 | 1 | - | ad3057bb |
 
-To come: test_towns_on_river
+test_towns_on_river, the failing lines:
+```
+SCRIPT ERROR: Parse Error: Identifier "RegionPlan" not declared in the current scope.
+```
