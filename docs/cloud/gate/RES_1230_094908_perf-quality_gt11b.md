@@ -1,10 +1,8 @@
-# Result 1230_094908_perf-quality_gt11b (part, 1 to come, 10:10 UTC, by GT11's second session)
+# Result 1230_094908_perf-quality_gt11b (whole, 10:11 UTC, by GT11's second session)
 - branch: claude/prod-perf-quality @ 3a80c1f2bd; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **10 pass, 6 not**; SCRIPT ERROR lines, all runs: 2
+- first runs: **10 pass, 6 not**; SCRIPT ERROR lines, all runs: 3
 
 Taken by GT11b, 09:49 UTC: the suites named here; what nobody has named is free.
-
-Still to come: test_pad_reach_all_screens
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -20,6 +18,7 @@ Still to come: test_pad_reach_all_screens
 | test_overhaul_p2_perf_and_viewmodel | 3a80c1f2bd | RED | 33 | 3.1 | 0 | 0 | 2 |
 | test_text_fit_largest | 3a80c1f2bd | pass | 82 | 3.2 | 0 | 1 | 2 |
 | test_pad_reach_all_screens | 3a80c1f2bd | RED (exit 0, but SCRIPT ERROR) | 105 | 3.2 | 1 | 1 | 2 |
+| test_pad_reach_all_screens (run 2, alone) | 3a80c1f2bd | RED (exit 0, but SCRIPT ERROR) | 112 | 3.2 | 1 | 1 | 0 |
 | test_leaving_asks | 3a80c1f2bd | pass | 231 | 5.6 | 0 | 1 | 2 |
 | test_quality_chosen | 3a80c1f2bd | pass | 34 | 3.1 | 0 | 0 | 2 |
 | test_l10n_pseudo_screens~parent_820c11a0 | 820c11a057 | RED | 106 | 4.3 | 0 | 1 | 2 |
@@ -65,6 +64,17 @@ OVERHAUL_P2_TESTS: passed=165 failed=1 digest=2a25b7b007ff23c18ffbfeb8806e4d56fa
 ```
 
 ### test_pad_reach_all_screens, run 1: RED (exit 0, but SCRIPT ERROR) (exit 0)
+```
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+at: _audit (res://tests/ui/test_pad_reach_all_screens.gd:74)
+--- last lines
+WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+```
+
+### test_pad_reach_all_screens, run 2: RED (exit 0, but SCRIPT ERROR) (exit 0)
 ```
 SCRIPT ERROR: Trying to assign invalid previously freed instance.
 at: _audit (res://tests/ui/test_pad_reach_all_screens.gd:74)
