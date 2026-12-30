@@ -2,7 +2,7 @@
 - branch: claude/prod-worldgen-four-try4; run on 93897a24; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 6 pass, 0 not green; SCRIPT ERROR 0
 
-**GT11 has named the whole round and goes from the FRONT; GT4 goes from the BACK.** Green so far on 93897a24d9: test_place_signs (game/tests/ui), test_hamlet_book, test_we_water_unit, test_wall_grain (whole below). To come: test_db_mouths, test_post_rail. test_we_settlement_sky ran on try5 instead (RES_1230_162942_worldgen_gt4).
+**GT11 has named the whole round and goes from the FRONT; GT4 goes from the BACK.** All green on 93897a24d9: test_place_signs (game/tests/ui), test_hamlet_book, test_we_water_unit, test_wall_grain (whole below), test_db_mouths (22 of 22), test_post_rail (15 checks). **Final for GT4.** test_we_settlement_sky ran on try5 instead (RES_1230_162942_worldgen_gt4).
 
 test_wall_grain, whole:
 ```
