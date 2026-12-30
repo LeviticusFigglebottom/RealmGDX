@@ -1,6 +1,11 @@
-# Result 1230_180509_preview-dungeons_gt11b (by GT11's second session)
-- branch: claude/prod-dungeons-r29-z @ 6655e0bec7
+# Result 1230_180509_preview-dungeons_gt11b (part, 9 to come, 18:09 UTC, by GT11's second session)
+- branch: claude/prod-dungeons-r29-z @ 6655e0bec7; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
+- first runs: **1 pass, 0 not**; SCRIPT ERROR lines, all runs: 0
 
 Taken by GT11b, 18:06 UTC: the suites named here; what nobody has named is free.
 
-Taken, nothing run yet: test_every_script_loads, test_site_made, test_slain_stay_down, test_db_mouths, test_site_late_ways, test_db_lord_ship, test_last_procession, test_dungeon_watch, test_valley_site_dungeon_mount, test_site_composer
+Still to come: test_db_lord_ship, test_db_mouths, test_dungeon_watch, test_every_script_loads, test_last_procession, test_site_composer, test_site_late_ways, test_slain_stay_down, test_valley_site_dungeon_mount
+
+| suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
+|---|---|---|---|---|---|---|---|
+| test_site_made | 6655e0bec7 | pass | 43 | 3.2 | 0 | 0 | 2 |
