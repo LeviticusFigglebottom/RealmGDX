@@ -54,12 +54,14 @@ static func tris(m: ArrayMesh) -> int:
 
 ## Can a man (0.5 m wide, 1.75 m high) stand at (x, z) with his feet within `up` of `foot` (metres over the floor)? The height his
 ## feet are at, or INF. His feet may be on the land or on anything drawn.
-static func stands(c: PoiCanvas, land: PackedInt32Array, x: float, z: float, foot: float, up := 0.3) -> float:
+static func stands(c: PoiCanvas, land: PackedInt32Array, x: float, z: float, foot: float, up := 0.3, own: OwnGround = null) -> float:
 	var i0 := c.vi(x)
 	var k0 := c.vk(z)
 	if i0 < 2 or k0 < 2 or i0 >= c.sx - 2 or k0 >= c.sz - 2:
 		return foot                                     # past its ground: the open land
 	var l := (land[i0 + k0 * c.sx] if not land.is_empty() else c.gy)
+	if own:                                             # its own earth, a skin and no voxels
+		l = maxi(l, c.gy + int(roundf(maxf(own.local_y(x, z), -100.0) * PoiCanvas.INV)))
 	var from := c.vy(foot + up)
 	var y := from
 	while y > l and not _wide(c, i0, k0, y - 1):
@@ -86,7 +88,7 @@ static func way_in(kind: String, made: Dictionary) -> String:
 	var z := maxf(PoiBody.half_of(kind).y + 1.0, float(c.sz - c.cz) / 8.0 - 0.75)      # from the foot of its bank, where it has one
 	foot = 0.0 if (made["land"] as PackedInt32Array).is_empty() else PoiBody.land_at(made["spec"], spot.x, z)
 	while z >= spot.y:
-		var f := stands(c, made["land"], spot.x, z, foot, 0.55)
+		var f := stands(c, made["land"], spot.x, z, foot, 0.55, made.get("own"))
 		if f == INF:
 			return "stopped %.2f m before its middle" % z
 		foot = f
@@ -98,11 +100,18 @@ static func way_in(kind: String, made: Dictionary) -> String:
 static func hanging(made: Dictionary, open: bool) -> int:
 	var c: PoiCanvas = made["canvas"]
 	var land: PackedInt32Array = made["land"]
+	var own: OwnGround = made.get("own")
 	var n := 0
 	for k in range(4, c.sz - 4):
 		for i in range(4, c.sx - 4):
 			var l := land[i + k * c.sx]
 			if not open and l < c.gy - 1 and (c.vol.get_voxel(i, c.gy, k) != 0 or c.vol.get_voxel(i, c.gy - 1, k) != 0) and c.vol.get_voxel(i, l, k) == 0:
+				if own:                                 # what goes down into the place's own earth does not hang either
+					var b := c.gy if c.vol.get_voxel(i, c.gy - 1, k) == 0 else c.gy - 1
+					while b > l and c.vol.get_voxel(i, b - 1, k) != 0:
+						b -= 1
+					if own.local_y((float(i - c.cx) + 0.5) * PoiCanvas.S, (float(k - c.cz) + 0.5) * PoiCanvas.S) >= float(b - c.gy) * PoiCanvas.S - 0.03:
+						continue
 				n += 1
 	return n
 
@@ -179,8 +188,11 @@ func _run() -> void:
 	for wtr: float in [NAN, -0.6]:
 		var sp := PoiBody.spec_of("windmill", 11, "temperate_meadow", "hearthfolk", {"water": wtr, "keep_canvas": true})
 		sp["relief"] = PoiBody.relief("windmill", Vector2.ZERO, 0.0, 0.0, func(_x: float, z: float) -> float: return minf(0.0, -(z + 9.0) * 0.14))
-		var mc: PoiCanvas = PoiBody.make(sp, false)["canvas"]
+		var made16 := PoiBody.make(sp, false)
+		var mc: PoiCanvas = made16["canvas"]
 		var n16 := 0
+		if made16.get("own"):                                # its earth is a skin: as many columns as lie under it
+			n16 = int((made16["own"] as OwnGround).area / (PoiCanvas.S * PoiCanvas.S))
 		for k in mc.sz:
 			for i in mc.sx:
 				n16 += int(mc.vol.get_column_top(i, k) >= 0)
@@ -250,7 +262,7 @@ func _one(kind: String, wp: WildPlaces) -> void:
 		for h: Dictionary in made[i]["hooks"]:
 			var hk := String(h["kind"])
 			var q: Vector3 = h["pos"]
-			if (hk.begins_with("act:") or hk.begins_with("person:")) and stands(made[i]["canvas"], made[i]["land"], q.x, q.z, q.y) == INF:
+			if (hk.begins_with("act:") or hk.begins_with("person:")) and stands(made[i]["canvas"], made[i]["land"], q.x, q.z, q.y, 0.3, made[i].get("own")) == INF:
 				shut.append("seed %d no room at %s" % [i, hk])
 	_gate("PB4", shut.is_empty(), kind + ": he can walk up to it and stand at its things", ", ".join(shut))
 	var card := card_of(wp, kind)
