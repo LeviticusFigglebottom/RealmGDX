@@ -42,7 +42,7 @@ func ready() -> void:
 			"won":
 				host_of("grey", "horse", [{"pos": mound(), "yaw": yaw, "clip": "stand", "coat": 3, "tint": _tint(), "shown": false}])      # theme-lint: ok (a cue or a species)
 			_:
-				thing("saddle", guardian() + Vector3(0.0, 1.35, 0.0), yaw, Vector2(0.7, 0.6), 0.9, _draw_saddle)
+				thing("saddle", guardian() + Vector3(0.0, 1.35, 0.0), yaw, Vector2(0.7, 0.6), 0.9, _draw_saddle)      # theme-lint: ok (this place's own thing)
 
 
 # ------------------------------------------------------------------ where things are
@@ -180,7 +180,7 @@ func use(key: String) -> void:
 			sound("hand_wood_1", _pts[0], -6.0, 0.6)
 			show(word("stone_title"), word("stone_text"))
 		"speak":
-			ask(word("meet_title"), word("meet_text"), [{"id": "ride", "text": word("ride")}, {"id": "stirrup", "text": word("stirrup")}, {"id": "leave", "text": word("not_yet")}])
+			ask(word("meet_title"), word("meet_text"), [{"id": "ride", "text": word("ride")}, {"id": "stirrup", "text": word("stirrup")}, {"id": "leave", "text": word("not_yet")}])      # theme-lint: ok (this place's own word)
 		"down":
 			_break_off("got_down")
 		"hand":
@@ -190,9 +190,9 @@ func use(key: String) -> void:
 
 
 func chose(id_c: String) -> void:
-	if id_c == "stirrup":
+	if id_c == "stirrup":      # theme-lint: ok (this place's own word)
 		_away()
-		end("stirrup")
+		end("stirrup")      # theme-lint: ok (this place's own word)
 	elif id_c == "ride":
 		_start()
 
@@ -448,17 +448,20 @@ func _lend() -> void:
 			a.fsm.set_block(false)
 			a.fsm.call(&"_enter", ActionFSM.State.IDLE)
 	a.executed.connect(stays)
+	var aid := a.get_instance_id()                       # (a load frees him before her)
+	var hid := hb.get_instance_id()
 	hb.tree_exiting.connect(func() -> void:              # however it ends (the goal, his wish, a load, the place let go): he has his feet again
-		if not is_instance_valid(a):
+		var he := instance_from_id(aid) as RigActor
+		if he == null:
 			return
-		if a.executed.is_connected(stays):
-			a.executed.disconnect(stays)
-		a.collision_layer = int(layers[0])
-		a.collision_mask = int(layers[1])
-		if a.carrier == hb:
-			a.carrier = null
-			a.velocity = Vector3.ZERO
-			a.command(&"sit", {"pose": &""}))
+		if he.executed.is_connected(stays):
+			he.executed.disconnect(stays)
+		he.collision_layer = int(layers[0])
+		he.collision_mask = int(layers[1])
+		if he.carrier != null and he.carrier.get_instance_id() == hid:
+			he.carrier = null
+			he.velocity = Vector3.ZERO
+			he.command(&"sit", {"pose": &""}))
 	var pc := lv.get(&"player_ctrl") as PlayerController
 	if pc != null:
 		pc.swing_view(hb.heading)

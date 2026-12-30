@@ -33,6 +33,13 @@ static func wrong(t: Variant, p: Variant, m: PlaceMoment) -> void:
 	await p.close_all()
 	await p.frames(60)
 	t._gate("BF1", up and m.num("pole") == 1 and m.mode == m.DAY and cut.contains(".....") and m.host_rows("host0").is_empty(), "by day the pole stands, the stone tells two words with a gap, and nobody comes", cut.right(150))
+	if t.has_method("step"):                     # on the stage a Chronicle that knows it, and one that knows nobody who fell
+		t.pl.lore = {"battle": {"dead": 412, "year": 203, "sides": "Arn against Velm", "story": ""}}
+		var knows: String = m.battle()
+		t.pl.lore = {"battle": {"dead": 0, "year": 203, "sides": "", "story": ""}}
+		t._gate("BF1b", knows.contains("412") and knows.contains("203") and knows.contains("Arn against Velm") and not knows.contains("{") and m.battle() == m.word("nobody_knows"), "the stone counts the Chronicle's own dead, and is silent when there are none", knows)
+		t.pl.lore = {}
+	print("    the Chronicle of it: %s" % m.pm.pl.lore_facts(m.lv, m.pm.pl.plan_row(m.id)).get("battle", "nothing"))
 	await t.to_hour(p, 21.5)
 	var stood := await _stands(t, p, m)
 	await _order(t, p, m, "home", 2, 2)
@@ -63,9 +70,10 @@ static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
 	var r: Array = m.tale_row()["right"]
 	await _order(t, p, m, "home", int(r[0]), int(r[1]))
 	var goes: bool = m.mode == m.HOME
-	await p.frames(240)
 	var a: Dictionary = m.host_rows("host0")[0]
-	t._gate("BF6", goes and m.flat(a["pos"], m.at(m.man_at(0, 0).x, m.man_at(0, 0).y)) > 1.5, "with both words they turn about, and go")
+	var stood_at: Vector3 = m.at(m.man_at(0, 0).x, m.man_at(0, 0).y)
+	var off: bool = await t.until(p, func() -> bool: return m.flat(a["pos"], stood_at) > 1.5, 8.0)      # by the clock: frames run as fast as the machine can
+	t._gate("BF6", goes and off, "with both words they turn about, and go", "%.1f m" % m.flat(a["pos"], stood_at))
 	await t.until(p, func() -> bool: return m.ended() != 0, 25.0)
 
 

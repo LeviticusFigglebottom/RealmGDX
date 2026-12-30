@@ -79,8 +79,9 @@ class StagePlaces extends ValleyPlaces:
 		return PoiSky.MILD
 	func reveal_near(_l: Node, _f: Vector3, _r: float, _n := 1) -> Array:
 		return []
-	func lore_facts(_l: Node, _p: Dictionary) -> Dictionary:      # nobody keeps a Chronicle on a stage
-		return {}
+	var lore: Dictionary = {}                                 # nobody keeps a Chronicle on a stage; a walkthrough may
+	func lore_facts(_l: Node, _p: Dictionary) -> Dictionary:
+		return lore
 	func _money(_l: Node) -> int:
 		return purse
 	func _pay(_l: Node, d: int) -> void:
