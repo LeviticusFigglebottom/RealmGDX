@@ -1,14 +1,15 @@
-# Result 1230_134010_worldgen_gt11b (part, 10 to come, 13:56 UTC, by GT11's second session)
+# Result 1230_134010_worldgen_gt11b (part, 9 to come, 13:57 UTC, by GT11's second session)
 - branch: claude/prod-country-b11 @ 5877ce1b9c; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **1 pass, 0 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **2 pass, 0 not**; SCRIPT ERROR lines, all runs: 0
 
 Taken by GT11b, 13:54 UTC: **point 5** (seeds 1 and 9) and **point 3** (the save suites).
 
-Still to come: country_sums~B_seed9, test_another_ground, test_country_rumours, test_every_place_stands, test_home_land, test_kept_ground, test_kept_ground_newer, test_known_land, test_owned_places, test_rumours_model
+Still to come: test_another_ground, test_country_rumours, test_every_place_stands, test_home_land, test_kept_ground, test_kept_ground_newer, test_known_land, test_owned_places, test_rumours_model
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
 | country_sums~B_seed1 | 5877ce1b9c | pass | 123 | 3.2 | 0 | 0 | 2 |
+| country_sums~B_seed9 | 5877ce1b9c | pass | 118 | 3.2 | 0 | 0 | 2 |
 
 ### country_sums~B_seed1, run 1: the lines asked for (6)
 ```
@@ -18,4 +19,14 @@ LAID s1 r1: 5619 ms, 48 files read
 DONE s1 r1: 6 places, 240 sites, 0 pages, 5031 sums
 LAID s1 r2: 3055 ms, 10 files read
 DONE s1 r2: 3 places, 125 sites, 0 pages, 2631 sums
+```
+
+### country_sums~B_seed9, run 1: the lines asked for (6)
+```
+LAID s9 r0: 1991 ms, 62 files read
+DONE s9 r0: 3 places, 96 sites, 0 pages, 2066 sums
+LAID s9 r1: 5771 ms, 51 files read
+DONE s9 r1: 9 places, 299 sites, 0 pages, 6316 sums
+LAID s9 r2: 1887 ms, 12 files read
+DONE s9 r2: 3 places, 106 sites, 0 pages, 2242 sums
 ```
