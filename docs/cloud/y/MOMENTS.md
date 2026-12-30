@@ -80,8 +80,8 @@
 
 ## 19. Wayshrine: carry the light
 *Do not run.* One shrine burns and the next has gone out. He takes the flame in his hands and carries it over the road to the nearest dark one. Running puts it out, so does water, so does rain if he has no cloak. By night it is all the light he has, and things keep their distance from it.
-Where no other shrine lies within 900 m a dead lamp on a post by the way takes its place.
-**Each he lights stays lit,** and is seen from the one before. With the third a chain runs over the land. **Tales:** who walks with him for a while: a pilgrim who is always a little behind; a dog; the woman the shrine was built for. **After:** lamps along the road, for good; travellers on it by night. **Won:** with the third, nothing evil stops him on that road after dark, for as long as they burn. **Body:** none.
+Where no other shrine lies within 350 m a dead lamp on a post by the way takes its place.
+**Each he lights stays lit,** and is seen from the one before. The third makes a chain, wherever they stand. **Tales:** who walks with him for a while: a pilgrim who is always a little behind; a dog; the woman the shrine was built for. **After:** lamps along the road, for good; travellers on it by night. **Won:** with the third, nothing evil stops him on that road after dark, for as long as they burn. **Body:** none.
 
 ## 20. Natural arch: the hour of the light
 *Be there, and stand right.* Once a day, for a few minutes, the low sun comes through the arch and lays its shape on the ground, and it wanders. Where the light ends stands a small stone nobody notices. Whoever is in the light, on the stone, when the sun touches the edge of the land, has two shadows.

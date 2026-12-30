@@ -28,5 +28,8 @@ static func right(t: Variant, p: Variant, m: PlaceMoment) -> String:
 		if await p.walk_keys(to["pos"], 3.0, 60.0) <= 3.5:
 			break
 	var m2: PlaceMoment = await t.moment(p, String(to["id"]))
+	if m2 == null:
+		t._gate("WS3", false, "he comes to the other shrine")
+		return m.id
 	await t.do(p, m2, "set")
 	return m2.id

@@ -77,7 +77,7 @@ func use(key: String) -> void:
 			put("post", 1)
 			pm.carried = {}
 			sound("wick_takes", post_at())
-			end("lit")
+			_burns()
 
 
 ## This one takes the light; the one it came from has given it, and both are seen from now on.
@@ -87,6 +87,11 @@ func _light(from: String) -> void:
 	var pst: Dictionary = pm.pl.store(lv).place(from)
 	if int(pst.get(PRE + END, 0)) == 0:
 		pst[PRE + END] = PlaceMoments.end_no(doc, "gave")
+	_burns()
+
+
+## It burns: the third of them all (or the last there is) makes the chain.
+func _burns() -> void:
 	var lit := 1
 	var all := 0
 	for r: Dictionary in pm.pl.plan_list:
