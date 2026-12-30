@@ -138,3 +138,20 @@ WORLDGEN counted 112 places in eight new countries. Chosen by how often a kind s
 **New in the engine:** `way_out` and `way_cost` (a dry, even, open way out into the land, asked of the ground and of the walls), `cue` (a sound its file names), `host_of`, `many`, `bear`, `body_marks`, `live_m`, `seen_m`.
 
 **What bodies, beasts and sound would do better:** the windmill's sails and brake as they are read here (its own sails obey the moment already); a black goat's own coat (now a tint); a horse that falls; a rope brake one sees move; one standing stone of the body's own make, so that the walking one is no stranger among them; a wolf that walks like a sheep.
+
+# Twelve more (30 December, evening; `claude/cloud-y-next`)
+
+| kind | he remembers | how it is worked | the three tales | what stays |
+|---|---|---|---|---|
+| slot canyon | "I rode a door out of the canyon." | hand on the rock till it hums, then on to the door before the water comes; of two things that float up he can catch one | cradle or chest; pig or hat; coffin or cross | the door at the mouth, with what he caught |
+| toll bridge | "I minded the bar and said nothing, and they told me everything." | whoever is looked at in silence admits more, and pays a copper for each thing; looked at too long he goes home | the king leaving; nineteen years of burnt soup; the keeper in a false beard | a slate under the board |
+| obsidian quarry | "Through the blade I saw who was not there." | go round the block till it winks, and strike from there; three good blows | the old knapper at nineteen; the one inside the wall; the one behind one's back | the flakes in a row |
+| mausoleum row | "Somebody lives in number four." | a light flees in slippers from gate to gate; chain them one by one, then knock | the schoolmaster; the man in the wrong tomb; the sexton's wife | a mat, and a light in the evenings |
+| plague village | "They have talked through the doors all this time." | carry a word from door to door; who lives where one only hears | they stay in for the others' sake; a wedding; the reeve who asks whether it was right | the doors open, or lights before them |
+| charcoal burners | "I kept the clamp, and he slept." | yellow smoke wants a sod, white the pole; six times, on the right side, in time | thirty years without a night's sleep; the wooden horse; the dead lad who knows where it breaks next | a bed, a likeness, a stool on one leg |
+| ruined tower | "I walked up a stair of birds." | at dusk, standing still: a crow settles on the next step that is not there, and there it bears | the girl waiting to be called; the stargazer one step short; the lord who knocked his stair away | the stair in the air, or its last step |
+| hot spring | "One cannot lie in that water." | they ask what is in his purse and how much he has brought to an end, and the game knows; at a lie it boils | the driver who no longer sees; the box that goes to and fro; the toll-keeper without his hat | a peg of his own |
+| caravanserai | "I told them about a goat, and by the gate it was a dragon." | what he says goes round the court from mouth to mouth and grows; stand where it goes next and set it right, or let it grow | a goat on a roof; a blue cap, and a wife who has waited seven years; a dead pigeon in a well | a chalk drawing by the gate |
+| troll bridge | "The answer was my own shadow." | the riddle's answer is not said but laid on the stone | his shadow; silence, while the voice does all it can; seven steps | what lay there, or two hats |
+| leper colony | "I played ball over that wall for an hour." | throw to the straw hat, run to where it comes down, five in a row | the girl with nobody to play with; Corvin of the Seven Balls; the husband on the road every Sunday | chalk strokes, worn grass, the ball |
+| hunting lodge | "I was the stag." | three ribbons out of the land with five hounds on his own track, which puzzles them where it crosses itself | the man in the cage; the old hound who waits; the hind who ran beside him | antlers on a board with his name |

@@ -900,7 +900,22 @@
   "spring_soap": {"name": "Thin piece of soap", "desc": "It was held out to you, a hand's breadth beside where you were. It smells of the mare."},
   "star_cuff": {"name": "Cuff with writing on it", "desc": "\"Not by itself.\" The writing shakes, though it was a good firm step."},
   "star_tube": {"name": "Brass tube with a glass in it", "desc": "If one looks through it at anything at all, one sees whether it is by itself."},
-  "toll_token": {"name": "Brass toll token", "desc": "A hand held up on the one side. On the other somebody has scratched a turnip."}
+  "toll_token": {"name": "Brass toll token", "desc": "A hand held up on the one side. On the other somebody has scratched a turnip."},
+  "blue_ball": {"name": "Collar button on a blue thread", "desc": "From a shirt that has become a ball. She had left it on so that he should know it."},
+  "blue_thread": {"name": "Reel of blue thread", "desc": "For mending a cap, should one come by."},
+  "cap_tine": {"name": "Tine from the stag's cap", "desc": "It came off on a branch, while somebody was running for his life and his supper."},
+  "careful_pen": {"name": "Careful man's second pen", "desc": "It has never written down a number that anybody was glad of, or one that was wrong."},
+  "corvins_ball": {"name": "One of Master Corvin's balls", "desc": "Heavier on one side, on purpose. The other six are in use."},
+  "gnawed_button": {"name": "Coat button, gnawed all round", "desc": "Taken from somebody in place of two coppers, thought about for a hundred years, and given back."},
+  "goat_chalk": {"name": "Bit of chalk, used for a goat", "desc": "Whatever is drawn with it had better be so."},
+  "good_spoon": {"name": "Good spoon", "desc": "Horn, with a silver rim. It has been laid for somebody who is only washing his hands."},
+  "patient_wick": {"name": "Lamp wick, burnt out", "desc": "It has burned for seven years for somebody who could not abide onions."},
+  "plate_shard": {"name": "Shard of a white plate", "desc": "One of forty-one. It was dropped at the right moment."},
+  "story_glass": {"name": "Tea glass with a gold rim", "desc": "For somebody with a share in the business. One drinks from it and says nothing."},
+  "straw_from_hat": {"name": "Straw out of somebody's hat", "desc": "It came over a wall with the ball, and nobody wants it back."},
+  "three_ribbons": {"name": "Three ribbons in a knot", "desc": "All three, and home. A hound has had one of them in his mouth."},
+  "toll_stone_chip": {"name": "Warm chip of the toll stone", "desc": "It has been held for a long time in a large hand. Whoever shows it at a bridge is not asked for coppers."},
+  "wall_pear": {"name": "Dried pear from the best garden", "desc": "It grew flat against a wall, on the warm side. Say that it is from a cousin."}
  },
  "instance_grammar": {
   "victim_belongings": [

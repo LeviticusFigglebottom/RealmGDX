@@ -50,6 +50,7 @@ class StageValley extends Node3D:
 	var local_slot := 0
 	var player_actor: StageActor = null
 	var world: StageWorld = null
+	var ai_director: RefCounted = null          # moment_shots.gd: who builds the bodies of the people that stand there
 
 
 class StageMoments extends PlaceMoments:

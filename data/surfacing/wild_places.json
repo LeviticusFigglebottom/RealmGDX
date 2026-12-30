@@ -727,7 +727,22 @@
   "spring_soap": "a thin piece of soap",
   "star_cuff": "a cuff with writing on it",
   "star_tube": "a brass tube with a glass in it",
-  "toll_token": "a brass toll token"
+  "toll_token": "a brass toll token",
+  "blue_ball": "a collar button on a blue thread",
+  "blue_thread": "a reel of blue thread",
+  "cap_tine": "a tine from the stag's cap",
+  "careful_pen": "a careful man's second pen",
+  "corvins_ball": "one of Master Corvin's balls",
+  "gnawed_button": "a coat button, gnawed all round",
+  "goat_chalk": "a bit of chalk, used for a goat",
+  "good_spoon": "the good spoon",
+  "patient_wick": "a lamp wick, burnt out",
+  "plate_shard": "a shard of a white plate",
+  "story_glass": "a tea glass with a gold rim",
+  "straw_from_hat": "a straw out of somebody's hat",
+  "three_ribbons": "three ribbons in a knot",
+  "toll_stone_chip": "a warm chip of the toll stone",
+  "wall_pear": "a dried pear from the best garden"
  },
  "templates": {
   "shrine": {

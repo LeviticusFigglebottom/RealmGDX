@@ -163,7 +163,7 @@ static func _poacher(c: PoiCanvas, x: int, z: int, spec: Dictionary) -> void:
 	B.box(c, "timber", x, 37, z, x + 14, 38, z + 1)
 	B.rod(c, "timber", Vector3(x + 1, 28, z), Vector3(x + 9, 37, z), 2)
 	var m := B.mover(c, "cage", c.at_m(c.cx + x + 13, c.gy + 37, c.cz + z), Vector2(0.7, 0.7), 4.0, B.swing(c, 4.0))
-	B.cage(m, B.hang_top(m) - 5, B.done(spec, "laid"))
+	B.cage(m, B.hang_top(m) - 5, B.done(spec, "laid") or PoiBody.did(spec, "mo_cut"))      # (cut down: its moment)
 	# the snare that hanged him, nailed to the post
 	B.box(c, "rope", x - 1, 14, z, x - 1, 17, z)
 	B.at(c, "look:law", c.cx + x + 4, c.gy, c.cz + z + 8)
