@@ -1601,6 +1601,8 @@ func _build_bubble() -> void:
 	if _resolved_knobs.is_empty():
 		_resolve_world_knobs()
 	bubble.setup(self, region, registry, _validated_overrides)
+	if mview != null:
+		mview.watch_magic(bubble.magic)      # his spell is seen to fly and to burst, as in the valley: also on the bench it did not get past
 	arrival_director = bubble.arrival_director
 	arrival_director.place = String(interior_entry.get("place", ""))
 	bubble.doors = _doors
@@ -1842,6 +1844,8 @@ func _blp_talk_hud() -> void:
 	add_child(hud)
 	panel.bottom_px = get_viewport().get_visible_rect().size.y - hud.bars_top    # never over the bars
 	panel.sits_low = true                                                       # which leave for the talk (hud.dialogue_open)
+	if FlagonDoor.launcher_of(self) != null:
+		bubble.taken_out.connect(_taken_out)
 	bubble.caption.connect(func(t: String, k: String) -> void:
 		# "(Pip: sing)" is a cue for the figure, which acts it; only what reads as prose goes into the log.
 		if not (k == "tell" and t.begins_with("(")):
@@ -3531,7 +3535,12 @@ func _room_choice(choice: String) -> void:
 
 
 ## `to_room`: he has taken Marta's room: the way out leads through the night (RealmLauncher.leave_interior).
-func action_leave_interior(to_room: bool = false) -> Dictionary:
+func _taken_out(slot: int, guard: String) -> void:
+	if slot == local_slot:
+		action_leave_interior(false, {"taken": guard})
+
+
+func action_leave_interior(to_room: bool = false, more := {}) -> Dictionary:
 	if not is_interior():
 		return {"ok": false, "reason": "not_an_interior"}
 	var launcher := FlagonDoor.launcher_of(self)
@@ -3540,7 +3549,7 @@ func action_leave_interior(to_room: bool = false) -> Dictionary:
 	if panel != null and panel.visible:
 		panel.close()
 	launcher.call_deferred(&"leave_interior_veiled" if launcher.has_method(&"leave_interior_veiled") else &"leave_interior",
-		{"slot": local_slot, "interior_elapsed_min": interior_elapsed_minutes(), "to_room": to_room})  # P1 perf: behind the loading card
+		{"slot": local_slot, "interior_elapsed_min": interior_elapsed_minutes(), "to_room": to_room}.merged(more))  # P1 perf: behind the loading card
 	return {"ok": true, "deferred": true, "elapsed_min": interior_elapsed_minutes()}
 
 
