@@ -1,4 +1,4 @@
-# Result 1230_150412_worldgen_gt4 (part, 15:26 UTC, 4 to come)
+# Result 1230_150412_worldgen_gt4 (part, 15:27 UTC, 4 to come)
 - branch: claude/prod-worldgen-four-try1; run on 3d268baf; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 1 pass, 4 not green; SCRIPT ERROR 0
 
@@ -7,6 +7,7 @@
 - The planner's new line: `design setup with settlements 5555 ms; planner at most 442.5 ms a settlement` / `at most 310 places tried and 568 points looked at a settlement`. Its clock row says little on this box: the same commit swung between 225 and 456 ms alone (RES_1230_132037_worldgen_gt4). The other row of the planner is real: 40 faults, all of one kind, a house of the `quarters` standing on a lane or a road, on every one of the eight seeds.
 - test_settlement_looks prints only the first twelve of its 33; all twelve are an inn that grows a form of house its variant does not go with.
 - **test_settlement_animals, seed 1, two rows.** The list in brackets is what is ASKED (green seed 2 prints one too), not what is missing. By the flocks printed above it, what is missing is all in settlement_hamlet_5 (grain, green a fold): **no sheep and no oxen**; it has cockerel, dog, hens, horses, mule, pig. The inns all have their horses. The other row, settlement_hamlet_4: worst 0.00 m past the fence, so not the fence: one stands in a wall. Seed 2 is green throughout. All lines of seed 1 are at the end.
+- **test_settlement_placement:** 19 faults, sixteen of them in hamlet_3; and two planted rows bite no more (a well in the middle of the way, a missing run): they are planted on a place that has no such way or run now, or their fault drowns.
 
 Every FAIL line uncut, with the indented lines before it:
 
@@ -80,6 +81,13 @@ FAIL the planner costs 442.5 ms a settlement at load (gate 400 ms)
 FAIL seed 1: the trade and buildings call for their animals (settlement_hamlet_1 inn: horse/mule; settlement_hamlet_2 inn: horse/mule; settlement_hamlet_3 inn: horse/mule; settlement_hamlet_3 grain: oxen; settlement_hamlet_4 inn: horse/mule; settlement_hamlet_5: sheep; settlement_hamlet_5 inn: horse/mule; settlement_hamlet_5 grain: oxen)
 FAIL seed 1: settlement_hamlet_4: after 8 s with a viewer circling, every animal is inside its pen (worst 0.00 m past the fence) and out of the walls
 FAILED (2)
+```
+
+### test_settlement_placement
+```
+FAIL nothing loose, nothing askew: 19 faults { "hamlet_3": 16, "hamlet_2": 1, "hamlet_1": 2 }
+FAIL a well in the middle of the way is caught
+FAIL a missing run is caught
 ```
 
 ### test_settlement_animals, all lines of seed 1
