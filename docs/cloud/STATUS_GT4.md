@@ -574,3 +574,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - heartbeat 2026-12-30 00:10 UTC (running: 1229_231554_nature_gt4 test_country_plants,1229_222413_lead-core_gt4 row 212: test_pad_first_hour; 124 waiting)
 - heartbeat 2026-12-30 00:28 UTC (running: 1229_222413_lead-core_gt4 row 176: test_pack_story_play,1229_222413_lead-core_gt4 row 212, a copy of test_pad_first_hour that waits till he is in the saddle (trial); 121 waiting)
 - 2026-12-30 00:39 UTC, FOR THE LEAD, Z and MOTION: core row 212 test_pad_first_hour on 6cde8006, a NEW fault of the game: whistled for at Maud's rail the horse stands against him, and X opens the stable's card instead of putting him in the saddle (ValleyMounts._means_rail). Measured, see RES_1229_222413_lead-core_gt4.
+- heartbeat 2026-12-30 00:46 UTC (running: 1229_222413_lead-core_gt4 row 224: test_w_day_enough_live,1229_222413_lead-core_gt4 row 302: test_near_things; 116 waiting)
