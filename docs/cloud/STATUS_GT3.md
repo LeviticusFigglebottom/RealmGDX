@@ -1037,3 +1037,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 02:49 UTC: GT3 takes of 1230_024912_people (ca231694): test_ws3_talk test_ws3_bribe_kept test_voice_names test_voice_lines test_valley_town_voices test_town_acts test_said_gestures test_road_meet test_road_breaks. Results in RES_1230_024912_people_gt3.md.
 - 2026-12-30 02:56 UTC: 1230_024912_people (ca231694): test_ws3_talk T3 (the clerk offers the board's work) red twice, OLD: the same on 6cde80064 and 86ae59887. Green so far: test_ws3_bribe_kept, test_voice_names, test_voice_lines.
 - 2026-12-30 02:56 UTC: heartbeat (running: 1230_024912_people_gt3 test_valley_town_voices, 1230_024912_people_gt3 test_town_acts; 41 waiting)
+- 2026-12-30 02:58 UTC: 1230_024912_people (ca231694): test_valley_town_voices TV3 red, OLD (86ae59887 and batch 9 the same). test_town_acts, test_said_gestures, test_road_meet, test_road_breaks run or have run.
