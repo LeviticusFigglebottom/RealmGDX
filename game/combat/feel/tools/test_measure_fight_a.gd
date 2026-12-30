@@ -7,6 +7,6 @@ func _initialize() -> void:
 	_encs = PackedStringArray(["wild:harpy_flock", "wild:dust_devil"])
 	_enc = _encs[0]
 	_policies.assign(["new", "careless", "skilled"])
-	_runs = 6
+	_runs = 8
 	_timeout_s = 100.0
 	_main.call_deferred()
