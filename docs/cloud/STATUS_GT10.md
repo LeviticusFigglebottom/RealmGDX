@@ -1,6 +1,6 @@
 # STATUS GT10
 
-Heartbeat: 2026-12-30 19:45 UTC (running: 1230_sp-whole_gt10 test_n_fast_road_e2e; 17 suites waiting)
+Heartbeat: 2026-12-30 19:59 UTC (running: 1230_sp-whole_gt10 test_town_market_day, 1230_sp-whole_gt10 test_w_far_haggle_live; 12 suites waiting)
 
 ## 29 and 30 December, session 2 (true at 15:22 UTC, 30 December)
 - **The full batch 1229_222413_lead-core on 6cde800646, GT10's rows: all answered**, 102 suites green, 12 red at the first run; each cause stands in `gate/RES_1229_222413_lead-core_gt10.md`. New against the last build and to be mended in the test: test_town_plans (green again on 110e3c59), test_playtest3_owner_route. Not steady: test_first_evening_keys, test_life_law, test_wild_scenic_stand.
