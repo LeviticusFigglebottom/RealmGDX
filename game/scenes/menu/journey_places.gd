@@ -113,8 +113,7 @@ func open(roster: Array, settlements: Array, world_seed: int, overrides: Diction
 			var tier := int(hd.get("tier", (by_id[sid] as Dictionary).get("tier", -1)))
 			var rung := clampi(tier, 0, kinds.size() - 1)
 			var kind := ScreenWords.row("new_game.start.country.kind%d" % rung, String(kinds[rung])) if tier >= 0 and not kinds.is_empty() else String(c.get("kind", ScreenWords.w("new_game.village")))
-			var line := ScreenWords.row("new_game.start.country.line", String(c.get("line", "%s")))
-			line = line % [kind.to_lower(), biome.replace("_", " ")] if line.count("%s") == 2 else line % biome.replace("_", " ")
+			var line := ScreenWords.row("new_game.start.country.line", String(c.get("line", "{land}")), {"kind": kind.to_lower(), "land": biome.replace("_", " ")})
 			out.append({"place": String(hd.get("id", "")), "settlement_id": sid, "name": String((by_id[sid] as Dictionary).get("name", "")),
 				"kind": kind, "line": line,
 				"arrive": ScreenWords.row("new_game.start.country.arrive", String(c.get("arrive", ""))), "picture": "", "sights": [], "biome": biome})

@@ -9,6 +9,8 @@ extends SceneTree
 ##   PS3  planted faults: a label written in code is named; one out of the table is not
 ##   PS4  the rows of data files whose words the table holds by their ids say there what their file says; planted: one that differs is named
 ## Headless: godot --headless --path game --script res://tests/l10n/test_l10n_pseudo_screens.gd   (exit = failures)
+##   PS5  a line that is the whole name of a person or place of this very world is counted apart ("names"): no tongue says it otherwise.
+##        A name of nothing but words the table writes small is English; planted: a sentence with a name in it is, and a name of another world
 ## `-- --write` writes the counts found, never above those that stand.
 
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
@@ -23,6 +25,10 @@ var _failed := 0
 var _audit: LeakAudit = null
 var _allowed: Dictionary = {}
 var _counts: Dictionary = {}
+var _allowed_names: Dictionary = {}
+var _name_counts: Dictionary = {}
+var _names: Dictionary = {}          # name -> true: people and places of the world on the screen
+var _small: Dictionary = {}          # the words the table writes small somewhere: English ones
 
 
 func _initialize() -> void:
@@ -49,7 +55,13 @@ func _screen(tag: String, page: Node) -> void:
 	if page == null:
 		_ok(false, "%s is open" % tag)
 		return
-	var plain := _audit.plain_texts(page, tag)
+	var plain: Array[Dictionary] = []
+	var named: Array[String] = []
+	for r: Dictionary in _audit.plain_texts(page, tag):
+		if _is_name(String(r["text"])):
+			named.append(String(r["text"]))
+		else:
+			plain.append(r)
 	var bare := _audit.scan_tree(page, tag)
 	_ok(bare.is_empty(), "%s: no key is shown as it stands (%s)" % [tag, LeakAudit.summary(bare)])
 	var said := 0
@@ -57,6 +69,9 @@ func _screen(tag: String, page: Node) -> void:
 		said += 1 if String(row[1]).contains("[!!") else 0
 	for r: Dictionary in plain:
 		print("    plain  %s | %s" % [r["where"], r["text"]])
+	if not named.is_empty() or int(_allowed_names.get(tag, 0)) > 0:
+		_name_counts[tag] = named.size()
+		_ok(named.size() <= int(_allowed_names.get(tag, 0)), "PS5 %s: %d names of this world (allowed %d): %s" % [tag, named.size(), int(_allowed_names.get(tag, 0)), ", ".join(named)])
 	_counts[tag] = plain.size()
 	var most := int(_allowed.get(tag, 0))
 	_ok(said > 0 and plain.size() <= most, "%s: %d lines out of the tables, %d plain (allowed %d)" % [tag, said, plain.size(), most])
@@ -64,12 +79,40 @@ func _screen(tag: String, page: Node) -> void:
 		print("  NOTE: %s does better than its number: lower it to %d in %s" % [tag, plain.size(), ALLOWED])
 
 
+## Whether `line` is the whole name of somebody or some place of this world, and not a thing the table has English words for.
+func _is_name(line: String) -> bool:
+	if not _names.has(line):
+		return false
+	for word: String in line.split(" ", false):
+		if word.length() >= 3 and not _small.has(word.to_lower()):
+			return true
+	return false
+
+
+## The people and places of `ch`, a Chronicle.
+func _learn_names(ch: Object) -> void:
+	_names.clear()
+	for n: Dictionary in ch.call(&"get_notables", 0):
+		_names[String(n["name"])] = true
+	for s: Dictionary in ch.call(&"get_settlements"):
+		_names[String(s["name"])] = true
+		if ch.has_method(&"commoners"):
+			for m: Dictionary in ch.call(&"commoners", int(s["id"])):
+				_names[String(m["name"])] = true
+	_names.erase("")
+
+
 func _run() -> void:
 	print("=== test_l10n_pseudo_screens ===")
 	root.size = Vector2i(1600, 900)
 	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(ALLOWED))
 	_allowed = (doc as Dictionary).get("plain_lines", {}) if doc is Dictionary else {}
+	_allowed_names = (doc as Dictionary).get("names", {}) if doc is Dictionary else {}
 	var words := UiPanelModel.shared_strings()
+	var small := RegEx.create_from_string("(?<![A-Za-z{_])[a-z]{3,}(?![a-z_}])")
+	for k_v: Variant in words.all_keys():
+		for hit: RegExMatch in small.search_all(words.english_of(String(k_v))):
+			_small[hit.get_string()] = true
 	words.set_pseudo_localize(true)
 	_audit = LeakAudit.new(words)
 	await _planted()
@@ -82,10 +125,13 @@ func _run() -> void:
 	if "--write" in OS.get_cmdline_user_args():
 		for k: String in _counts:
 			_counts[k] = mini(int(_counts[k]), int(_allowed.get(k, 9999)))
+		for k: String in _name_counts:
+			_name_counts[k] = mini(int(_name_counts[k]), int(_allowed_names.get(k, 9999)))
 		var f := FileAccess.open(ALLOWED, FileAccess.WRITE)
 		f.store_string(JSON.stringify({"format": "realm-l10n-pseudo-leaks/1",
 			"doc": "Plain English lines each screen still shows in the pseudo tongue (test_l10n_pseudo_screens): names, lines of data files, and words still in code. A number may only fall.",
-			"plain_lines": _counts}, " ") + "\n")
+			"names_doc": "Whole names of people and places of the world on the screen: no tongue says them otherwise. A number may only fall.",
+			"names": _name_counts, "plain_lines": _counts}, " ") + "\n")
 		f.close()
 	print("L10N_PSEUDO_SCREENS_SUMMARY: passed=%d failed=%d" % [_passed, _failed])
 	quit(_failed)
@@ -105,6 +151,12 @@ func _planted() -> void:
 	_ok(got.size() == 1 and String(got[0]["text"]) == b.text, "PS3 planted: a line written in code is named (%s)" % str(got))
 	b.text = "3 x menu.back, twice"
 	_ok(_audit.scan_tree(box, "plant").size() == 1, "PS3 planted: a key drawn inside a line is named")
+	_names = {"Katla of Quenewyn": true, "Steel knife": true}
+	_ok(_is_name("Katla of Quenewyn"), "PS5 a name of this world is a name")
+	_ok(not _is_name("Katla of Quenewyn is waiting at the well"), "PS5 planted: an English sentence with a name in it stays English")
+	_ok(not _is_name("Thora of Corilias"), "PS5 planted: a name of another world is none here")
+	_ok(not _is_name("Steel knife") and _small.size() > 500, "PS5 planted: English words are no name, though somebody bore them (%d words)" % _small.size())
+	_names.clear()
 	box.queue_free()
 	var rows: Array = ScreenWords.said([{"id": "low road", "word": "menu.back", "n": 3}])
 	_ok(ScreenWords.put("{a} of {b}, {a}", [1, "x"]) == "1 of x, 1" and ScreenWords.put("%d left", [2]) == "2 left"
@@ -139,6 +191,8 @@ func _title_side(tmp: String) -> void:
 	await _screen("new journey, advanced", menu.get("_advanced_view") as Control)
 	menu.set_advanced_world_rules_open(false)
 	menu.set_wizard_step(menu.STEP_ORIGIN)
+	await _settle()
+	_learn_names((menu.get("watch_mode") as Object).get("ch") as Object)
 	await _screen("new journey, where you begin", ng)
 	for row: Array in [["load_game", "_load_view", "load journey"], ["credits", "_credits_view", "credits"]]:
 		menu.show_screen(String(row[0]))
@@ -161,6 +215,10 @@ func _in_world(tmp: String) -> void:
 	lv.enable_autosave = false
 	root.add_child(lv)
 	await _settle(8)
+	_learn_names(lv.session.chronicle)
+	var folk := ValleyTalk.of(lv)
+	for c: Dictionary in folk.call(&"_candidates"):
+		_names[String(c["name"])] = true
 	await _screen("valley, hud", lv.hud)
 	lv.pause_menu.call(&"open")
 	await _screen("valley, pause menu", lv.pause_menu)

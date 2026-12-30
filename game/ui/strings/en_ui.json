@@ -11164,7 +11164,6 @@
     "new_game.start.country.kind2": "Town",
     "new_game.start.country.kind3": "City",
     "new_game.start.country.kind4": "City",
-    "new_game.start.country.line": "A %s in the %s, with an inn for the night.",
     "new_game.start.hub.arrive": "You come in at dusk, with the market still out and the inn's lamps lit.",
     "new_game.start.hub.kind": "Village",
     "new_game.start.hub.land.birch_hills": "A village of timber and thatch among white birches, with mountains all round.",
@@ -11206,6 +11205,7 @@
     "new_game.where.chronicle": "In the Chronicle only; the land you walk in stays the same:",
     "new_game.where.country": "In the wide country:",
     "new_game.where.crown": "When you rule:",
-    "new_game.where.realm": "Out in the realm:"
+    "new_game.where.realm": "Out in the realm:",
+    "new_game.start.country.line": "A {kind} in the {land}, with an inn for the night."
   }
 }

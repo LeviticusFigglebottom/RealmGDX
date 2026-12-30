@@ -29,7 +29,7 @@
     "open": true,
     "kind": "Village",
     "kind_by_tier": ["Hamlet", "Village", "Town", "City", "City"],
-    "line": "A %s in the %s, with an inn for the night.",
+    "line": "A {kind} in the {land}, with an inn for the night.",
     "arrive": "You come in by its road at dusk. The inn keeps a bed for travellers."
   }
 }
