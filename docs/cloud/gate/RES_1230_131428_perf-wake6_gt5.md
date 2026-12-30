@@ -18,3 +18,4 @@ FAIL SF1b and the same save, section by section  [3:PLYR/0/road_life]
 
 ## Notes
 - GT4 and GT8 already have it red on 86ae5988.
+- **test_sleep_frame SF1/SF1b: OLD, by chance, not of this commit.** Red here with 0xa4780baddcf317ef against 0x467ae27a7a4bd623; GT4 has the very same two hashes on 86ae5988 and on 6cde8006, there in either order (RES_1229_222413_lead-core), and GT8 has it red on 86ae5988 and green on a second run of perf-wake1. The section named is PLYR/0/road_life here and with GT8, spell_craft with GT4: a night's sleep ends in one of two states. It runs once more here.
