@@ -2,16 +2,19 @@ extends SceneTree
 ## The living valley, its sound on: New Journey, then the home valley's fall and wet ground as they are really asked for.
 ##   LL1  the fall is read where the water is drawn; from the meadow he hears its roar, at its foot the crash, on the way no jump
 ##   LL2  the hero, a hoof and the weather say the same of the ground at the same places, in all five states
+##   LL4  every other fall of this country (the river's step, each grotto) is found when he is near it, with its height and width, and heard: the
+##        crash beside it, the roar from farther off, never more than two at once (planted: a place with no fall gives none)
 ##   LL3  walking with W in mud he treads mud and is held; on the dried ground he is not (planted)
 ## godot --headless --path game --script res://audio/world/tests/test_land_live.gd
 
-const CHECKS := 12                      # so many there are: one that an error swallowed is missed
+const CHECKS := 16                      # so many there are: one that an error swallowed is missed
 const LJ := preload("res://tests/life/life_journey.gd")
 
 var _pass := 0
 var _fail := 0
 var v: LivingValley = null
 var ws: WorldSound = null
+var _at_home := false
 
 
 func _initialize() -> void:
@@ -41,6 +44,7 @@ func _run() -> void:
 		await _fall()
 		await _ground()
 		await _walk()
+		await _others()
 	await LJ.finish(self, j)
 	print("LAND LIVE: %d of %d" % [_pass, _pass + _fail])
 	quit(1 if _fail > 0 or _pass < CHECKS else 0)
@@ -168,3 +172,45 @@ func _walk() -> void:
 		got[k] = own.map(func(r: Dictionary) -> String: return r["base"])
 	_ok("LL3", (got[&"mud"] as Array).any(func(b: String) -> bool: return b.begins_with("pe_step_mud") or b == "pe_run_mud") and (got[&"mud"] as Array).has("pe_pull_mud"), "with W held in mud: the step and the pull", [got[&"mud"], how])
 	_ok("LL3", not (got[&""] as Array).is_empty() and not (got[&""] as Array).any(func(b: String) -> bool: return b.contains("mud")), "(planted) on the same way, dried, neither", got[&""])
+
+
+## Everything FallsNear knows of in this world, whatever the distance, against what the world itself holds.
+func _others() -> void:
+	LJ.dry_sky(v)
+	var all := FallsNear.read(v, Vector3.ZERO, INF)
+	var design: Object = v.world.region.design if v.world.region != null else null
+	var steps: int = (design.get(&"falls") as Array).size() if design != null else 0
+	var places := (v.get_meta(ValleyLife.META) as ValleyLife).provider("places") as ValleyPlaces
+	var grottos := 0
+	for p: Dictionary in places.plan_list:
+		if String(p["poi"]) == FallsNear.GROTTO:
+			if bool(p.get("anchor", false)):               # the valley's own grotto is its fall: no body of its own stands there
+				_at_home = (p["pos"] as Vector3).distance_to(all[0]["foot"]) < 40.0
+			else:
+				grottos += 1
+	for r: Dictionary in all:
+		print("       %s: foot %s, %.1f m high, %.1f m wide, heard to %.0f m" % [r["id"], r["foot"], r["height"], 2.0 * (r["across"] as Vector3).length(), ws.layer(&"places").falls.reach_of(r)])
+	_ok("LL4", _at_home and all.size() == 1 + steps + grottos and all.size() > 1, "all the falls of this world are found: the valley's own, the river's steps, the grottos", [all.size(), steps, grottos, _at_home])
+	var bad: Array = []
+	var most := 0
+	var heard := {}
+	for r: Dictionary in all:
+		var id := String(r["id"])
+		if id == "home":
+			continue
+		var foot: Vector3 = r["foot"]
+		var out := (r["across"] as Vector3).cross(Vector3.UP).normalized()
+		var row := []
+		for d: float in [5.0, 45.0]:
+			LJ.stand(v, foot + out * d, foot)
+			ws.facts.pos = v.player_actor.global_position
+			await _frames(420)
+			row.append((ws.layer(&"places").falls.row() as Dictionary).get(id, []))
+			most = maxi(most, ws.layer(&"places").falls.heard().size())
+		heard[id] = row
+		if (row[0] as Array).is_empty() or (row[1] as Array).is_empty() or float(row[0][0]) < float(row[0][1]) or float(row[1][1]) < float(row[1][0]):
+			bad.append([id, row])
+	_ok("LL4", bad.is_empty() and heard.size() == steps + grottos, "beside each the crash, 45 m off the roar", [heard, bad])
+	_ok("LL4", most in [1, 2], "one or two at once", most)
+	var bare := FallsNear.read(v, Vector3(-60.0, 0.0, 200.0), 40.0)
+	_ok("LL4", bare.is_empty(), "(planted) where no water falls there is none", bare)
