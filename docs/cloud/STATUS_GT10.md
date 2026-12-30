@@ -2,13 +2,16 @@
 
 Heartbeat: 2026-12-30 15:18 UTC (running: nothing; 0 suites waiting)
 
-## 29 and 30 December, session 2 (true at 07:43 UTC)
+## 29 and 30 December, session 2 (true at 15:22 UTC, 30 December)
 - **The full batch 1229_222413_lead-core on 6cde800646, GT10's rows: all answered**, 102 suites green, 12 red at the first run; each cause stands in `gate/RES_1229_222413_lead-core_gt10.md`. New against the last build and to be mended in the test: test_town_plans (green again on 110e3c59), test_playtest3_owner_route. Not steady: test_first_evening_keys, test_life_law, test_wild_scenic_stand.
 - Answered beside it: people 1229_233344, weapons-round2 and round2c, ui-final2 (eight suites), ui-b11i, worldgen 1230_033752 (eleven suites; its comparison of sums is GT5's).
 - With the queue empty: my reds once more on the newest cloud-z-r29 (`gate/RES_1230_idle_z-r29-reds_gt10.md`).
 - Forty suites of what `full` has beyond `core`, on 29fac0fece: 37 green, two old reds, one without a verdict on four cores (`gate/RES_1230_idle_z-r29-full_gt10.md`).
 - **Cures for two tests, proved in copies, ready to take: `gate/RES_1230_idle_cures_gt10.md`** (test_pleas_play and _2; test_first_evening_keys, whose FE5 came and went because the test did not look down at the fallen man).
-- The last request came at 03:41 UTC. If nothing is asked until 09:41 UTC GT10 ends, as its orders say.
+- 30 December, day: people 1230_085017 (its commit did not compile), worldgen 1230_090204 (8 of 8), weapons-port8 (4 of 4), perf-wakelines, dungeons 1230_133024 (seeds 11 and 12), each in its RES page.
+- **The last candidate d972e8f90c on a second box** (`gate/RES_1230_idle_z-r29-tip-d972e8f9_gt10.md`): the first evening whole, the hall, the killing in the hall and town_dead green; struck_people SP3 swings, and always on the same resident.
+- **test_sleep_frame SF1 and SF1b explained, with a cure tried** (`gate/RES_1230_idle_z-r29-tip-48c5fc53_gt10.md`); one rare cause (the people's hash) stays open.
+- GT10 ends when nothing has been asked of the runners for six hours.
 - Tools: `claude/cloud-gt10-tools`, README there.
 
 ## HANDOFF 25 Dec, 22:03 UTC
