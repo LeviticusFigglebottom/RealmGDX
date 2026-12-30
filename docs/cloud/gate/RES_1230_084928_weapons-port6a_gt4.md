@@ -1,11 +1,11 @@
-# Result 1230_084928_weapons-port6a_gt4 (part, 09:23 UTC, 8 to come)
+# Result 1230_084928_weapons-port6a_gt4 (part, 09:23 UTC, 7 to come)
 - branch: claude/prod-weapons-port-1229; run on a5859c32; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 6 pass, 2 not green; SCRIPT ERROR 1
+- 6 pass, 3 not green; SCRIPT ERROR 1
 
 **Red: test_place_fight PF12 and PF13**, three rows that belong together: "he sees the hero before the drop, and that is told", "his boot is meant to put him over", "driven over, he is hurt by the height" (nothing happened in the 420 steps). The bandit stops at (-47.23, 11.5, 137.09), 1.7 m from the hero, still in `chase`, and never comes near enough to strike. First suspect, not proved yet: d0a61c7775's new rule in place_danger.keeps, which refuses a step when the ground 0.75 m on is an edge's depth lower; the hero stands 0.25 m from the drop. Running to see: the suite once more, the same without those four lines, and on 185da893 (before the merge).
 
 **Red: test_net_flask NF5, NF6, NF12.**
-- **NF5 "and it is his again" (new against 3800ebd5, where GT12 had only NF12 red): by the code it is the test's old expectation, not a lost net.** The join brings a rule to valley_gear (`_after_the_last`): when the last thrown thing has left him, the weapon he held before comes back into his hand. So when he takes the net up his hand is no longer empty, and the test asks whether the net is IN HIS HAND. It should ask whether it is in his pack, or take it in hand first. Read from the code, not yet tried; a run on 185da893, before the merge, is on its way.
+- **NF5 "and it is his again" (new against 3800ebd5, where GT12 had only NF12 red): by the code it is the test's old expectation, not a lost net.** The join brings a rule to valley_gear (`_after_the_last`, 6b0d694877, 29 December: "After the last throw his own weapon comes back to hand"): when the last thrown thing has left him, the weapon he held before comes back into his hand. So when he takes the net up his hand is no longer empty, and the test asks whether the net is IN HIS HAND. It should ask whether it is in his pack, or take it in hand first. Read from the code, not yet tried; a run on 185da893, before the merge, is on its way.
 - **NF6 "a miss lies where it came down"** and the SCRIPT ERROR at line 275 look to follow from it: with no net in hand no net is thrown, so no heap lies there.
 - **NF12 "and it is hot there"** is the port's own older red (GT12 on 3800ebd5, twice): twenty looks, none warm, though the flask struck (731 cells).
 
@@ -19,6 +19,7 @@
 | test_foe_temper | - | PASS | 202 | 3.3 | 0 | - | a5859c32 |
 | test_place_fight | --fixed-fps 60 | RED (exit 1) | 358 | 4.4 | 0 | - | a5859c32 |
 | test_net_flask | --fixed-fps 60 | RED (exit 1) | 461 | 4.8 | 1 | - | a5859c32 |
+| test_shut_door | - | RED (exit 1) | 375 | 4.3 | 0 | - | a5859c32 |
 
 test_place_fight, the failing lines:
 ```
@@ -35,4 +36,16 @@ SCRIPT ERROR: Out of bounds get index '0' (on base: 'Array[Dictionary]')
 CHECK FAIL NF12 and it is hot there [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], { &"actor": 1001, &"spell": "wpn.thrown.flask", &"point": (0.90625, 0.007812, 2.03125), &"hit": 0, &"slot": 1, &"cells": 731, &"tick": 0 }]
 ```
 
-To come: test_shut_door, test_site_break, test_tree_felling, test_place_fight without the four new lines of place_danger.keeps, test_place_fight, once more, test_place_fight on 185da893, before the merge, test_net_flask on 185da893, before the merge, test_net_flask, once more
+test_shut_door, the failing lines:
+```
+  [FAIL] [SD2] he opens it after -1.0 s
+  [FAIL] [SD2] and comes on (-1.0 s)
+  [FAIL] [SD9] he looks about and is at his post again after -1.0 s
+  [FAIL] [SD9] and one he passed is roused: notices from 9.0 m, before 9.0 m
+  [FAIL] [SD7] a snare 1.3 m off, the door open: d|lock:lock0; shut: d|lock:lock0
+  [FAIL] [SD4] a great beast has it down after -1.0 s, and one saw the planks go (2754 of 2754)
+  [FAIL] [SD4] a broken door has no leaf to shut
+SUMMARY: 22/29 PASS, 7 FAIL
+```
+
+To come: test_site_break, test_tree_felling, test_place_fight without the four new lines of place_danger.keeps, test_place_fight, once more, test_place_fight on 185da893, before the merge, test_net_flask on 185da893, before the merge, test_net_flask, once more
