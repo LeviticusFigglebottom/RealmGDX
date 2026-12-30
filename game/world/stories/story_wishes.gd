@@ -14,9 +14,9 @@ extends RefCounted
 
 const FROM_DAY := 3                # nobody tells a man of houses on his first two days
 const GAP_DAYS := 2                # and nobody the day after somebody else has
-const IDS: Array[String] = ["hand", "plot", "horse", "house", "holding", "seat"]
+const IDS: Array[String] = ["hand", "plot", "mount", "house", "holding", "seat"]
 const HOLDING := "rustic_cottage"  # the least of the holdings (ManorEstateSim.ESTATE_TIERS)
-const TELLERS := {"hand": "farmer", "plot": "official", "horse": "herder", "house": "elder", "holding": "official", "seat": "noble"}
+const TELLERS := {"hand": "farmer", "plot": "official", "mount": "herder", "house": "elder", "holding": "official", "seat": "noble"}      # theme-lint: ok (rules of StoryCast by which somebody is found, not words shown)
 
 
 static func _e(session: Object) -> StoryEngine:
@@ -125,7 +125,7 @@ static func _offer(lv: LivingValley, slot: int, id: String) -> Dictionary:
 				wage = ww if wage == 0 or ww > 0 and ww < wage else wage
 			var at := land.place_pos(ValleyHands.PLACE)
 			return {"price": wage, "pos": at, "had": int((land._ensure_slot(slot).get("hands", {}) as Dictionary).get("n", 0)) > 0} if wage > 0 and at.is_finite() else {}
-		"horse":
+		"mount":
 			var vm := ValleyMounts.of(lv)
 			return {"price": ValleyMounts.price_cp(), "pos": vm.stable_anchor(), "had": vm.owns_horse(slot)} if vm != null and vm.stable_anchor() != Vector3.ZERO else {}
 	return {}
@@ -149,7 +149,7 @@ static func poll(lv: Node) -> String:
 	var best := ""
 	var got := {}
 	for id: String in IDS:
-		if kept.has(id) and not (id in ["plot", "horse", "hand"]) or not kept.has(id) and not may:
+		if kept.has(id) and not (id in ["plot", "mount", "hand"]) or not kept.has(id) and not may:
 			continue
 		var o := _offer(v, slot, id)
 		if o.is_empty():
