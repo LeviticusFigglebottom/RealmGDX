@@ -108,7 +108,7 @@ static func context(ctx: Dictionary, rec: Dictionary, cast: Dictionary, core := 
 	old.sort()
 	var kinds := {}
 	for q: Dictionary in rec["quarters"]:
-		kinds[String(q["kind"])] = true
+		kinds[String(q.get("kind", ""))] = true
 	for k: String in _r("stay")["kinds"]:
 		if kinds.has(k) and String(ctx["stays"]) == "" and not stay.is_empty():
 			ctx["stays"] = String((stay[0] as Array)[2])
@@ -116,7 +116,7 @@ static func context(ctx: Dictionary, rec: Dictionary, cast: Dictionary, core := 
 	for w: String in free:
 		(free[w] as Array).erase(ctx["stays"])
 	for q2: Dictionary in rec["quarters"]:
-		for row: Dictionary in (rules()["parts"] as Dictionary).get(String(q2["kind"]), []):
+		for row: Dictionary in (rules()["parts"] as Dictionary).get(String(q2.get("kind", "")), []):
 			if planted != "alone":
 				_give(ctx, rec, folk, q2, row, free, flock)
 	var du := _r("dusk")

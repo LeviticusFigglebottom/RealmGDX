@@ -45,7 +45,7 @@ func _initialize() -> void:
 
 
 func give(tw: SettlementCrowd.Town, st: Dictionary) -> void:
-	sc.day_of_town(tw.idx, {"absent": {}, "season": 1, "feast": false, "sorrow": false, "crises": []}.merged(st, true), VillageDay.context(tw.rec, tw.cast, sc.seed_val))
+	sc.day_of_town(tw.idx, {"absent": {}, "season": 1, "feast": false, "sorrow": false, "crises": []}.merged(st, true), VillageDay.context(tw.rec, tw.cast, sc.seed_val, sc.day_opts(tw)))
 
 
 func at(minute: float) -> Array:
@@ -68,7 +68,7 @@ func _carried(dz: RegionDesign, w: FakeWorld, sv: int) -> String:
 		if out != "" or String(tw.rec.get("tier", "")) != "village":
 			continue
 		ck.set_minute(23.6 * 60.0)
-		c.day_of_town(tw.idx, {"absent": {}, "season": 1, "feast": false, "sorrow": false, "crises": []}, VillageDay.context(tw.rec, tw.cast, c.seed_val))
+		c.day_of_town(tw.idx, {"absent": {}, "season": 1, "feast": false, "sorrow": false, "crises": []}, VillageDay.context(tw.rec, tw.cast, c.seed_val, c.day_opts(tw)))
 		for _w in 400:
 			c.tick(0.05, [Vector3((tw.rec["pos"] as Vector2).x, 0.0, (tw.rec["pos"] as Vector2).y)])
 			if tw.live and not tw.waking:
