@@ -15,6 +15,12 @@
   "tap": "Let water in", "plug": "Let the water out", "gate": "Let it run to basin {n}",
   "sign": "Read what is cut here", "clue": "Read what is cut here", "heart": "Break the old bolt ({n} of {of})"
  },
+ "names": {
+  "bell": "the bell with {n}", "fire": "the {n} bowl", "lever": "the {n} lever", "handle": "the handle", "pan": "the {n} pan", "weight": "the weight of {n} stone",
+  "mirror": "the {n} mirror", "ring": "the {n} ring", "dial": "the {n} ring of the seal", "press": "the heart of the seal", "niche": "the bones in the {n} niche",
+  "lock": "the great lock", "plate": "the plates", "gutter": "the {n} gutter", "statue": "the statue", "winch": "the winch",
+  "tap": "the wheel over the {n} basin", "plug": "the plug of the {n} basin", "gate": "the sluice of the {n} basin"
+ },
  "nth": ["first", "second", "third", "fourth", "fifth", "sixth", "seventh"],
  "notches": ["one notch", "two notches", "three notches", "four notches", "five notches", "six notches", "seven notches"],
  "sides": ["left", "right"],
@@ -29,6 +35,7 @@
   "tone": "The bell with {n} sounds. {of} of the verse is sung.", "discord": "That voice was wrong; the verse begins again with it, or not at all.", "needle": "The needle climbs to {n} of {of}.",
   "tilt.0": "The beam hangs level.", "tilt.1": "The left pan is heavier by {n}.", "tilt.2": "The right pan is heavier by {n}.",
   "water": "Basin {n} stands at {of} hands.", "wrong": "The seal grinds, bites your hand and does not give.",
+  "needle_at": "The needle rests at {n} of {of}.",
   "strain": "It cracks: {n} of {of}.", "broken": "The old bolt gives way.", "wound_back": "The statue stands where it stood.", "key": "You take the key from its nail."
  },
  "sounds": {

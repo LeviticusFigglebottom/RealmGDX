@@ -253,6 +253,57 @@ func prompt(id: String) -> String:
 	return "[@interact] " + line if line != "" else ""
 
 
+## How thing `id` stands, where the eye does not tell: which way the beam hangs and by how much, how deep a basin is, where
+## the needle came to rest. "" for whatever one can see (a fire, a lever, a plate) and for what has been solved.
+func state_word(id: String) -> String:
+	var wp := _split(id)
+	if wp.is_empty():
+		return ""
+	var w: Dictionary = wp[0]
+	var pz: Dictionary = w.pz
+	var s := state_of(String(w.id))
+	if bool(s.solved):
+		return ""
+	var n := int((wp[1] as Dictionary).n)
+	match String((wp[1] as Dictionary).kind):
+		"pan", "scale", "weight":
+			var d := SitePuzzleModels.balance_diff(pz.params, s.v)
+			return say("told", "tilt.%d" % (0 if d == 0 else (1 if d > 0 else 2)), {n = absi(d)})
+		"tap", "plug", "basin", "gate":
+			var b := n >> 3 if String((wp[1] as Dictionary).kind) == "gate" else n
+			return say("told", "water", {n = b + 1, of = int((s.v as Array)[b])})
+		"handle":
+			return say("told", "needle_at", {n = int(s.hold), of = int((pz.params as Dictionary).n)}) if int(s.hold) >= 0 else ""
+	return ""
+
+
+## The things of puzzle `pid` nobody has tried since this level was entered, in words, in their order. It never says which of them
+## matters, or how. Nothing of it is saved.
+func untouched(pid: String) -> PackedStringArray:
+	var out := PackedStringArray()
+	if not has_puzzle(pid) or bool(state_of(pid).solved):
+		return out
+	var w: Dictionary = _by_id[pid]
+	var pz: Dictionary = w.pz
+	var hands: Dictionary = pz.get("hands", {})
+	for p: Dictionary in w.pieces:
+		var kind := String(p.kind)
+		if kind in ["tablet", "key", "heart", "scale", "basin"] or (_tried.get(pid, {}) as Dictionary).has("plate" if kind == "plate" else String(p.id)):
+			continue
+		var n := int(p.n)
+		var args := {n = _count("nth", n)}
+		match kind:
+			"weight": args.n = int(((pz.params as Dictionary).masses as Array)[n])
+			"pan": args.n = String((words().sides as Array)[n])
+			"bell": args.n = _count("notches", int(((pz.params as Dictionary).pitch as Array)[n]))
+			"gate": args.n = _count("nth", n >> 3)
+		var own: Array = hands.get("things", [])
+		var word := String(own[n]) if n < own.size() and kind in ["bell", "fire"] and not (words().nth as Array).has(own[n]) else _own(pz, "names", kind, args)
+		if word != "" and not out.has(word):
+			out.append(word)
+	return out
+
+
 ## The words of a puzzle laid out by hand, else everybody's.
 func _own(pz: Dictionary, part: String, key: String, args: Dictionary = {}) -> String:
 	var raw := String(((pz.get("hands", {}) as Dictionary).get(part, {}) as Dictionary).get(key, ""))
@@ -352,12 +403,14 @@ func use(id: String, who: int) -> Dictionary:
 	return out
 
 
+var _tried: Dictionary = {}                   # puzzle id -> {thing: true}: what somebody has put a hand to on this visit
 var _caught := ""                             # the bowl whose flame went out again as it was lit
 
 
 func _done(w: Dictionary, p: Dictionary, r: Dictionary, who: int, out: Dictionary) -> void:
 	var pz: Dictionary = w.pz
 	var pid := String(w.id)
+	(_tried.get_or_add(pid, {}) as Dictionary)["plate" if String(p.kind) == "plate" else String(p.id)] = true
 	out.ok = bool(r.ok)
 	var at := _at(w, p)
 	if String(r.say) != "":

@@ -9,6 +9,7 @@ extends SceneTree
 ##       same; a wrong try answers and costs, and it goes on
 ##   PH6 a player with keys only (DelveBot, nothing solved for him, the dwellers gone) gets from the door to the end of every
 ##       place: every lock open, every puzzle solved by its own things, every room of the main way seen
+##   PH8 what one cannot see of how a thing stands has a word; the things nobody has tried yet are named, and a tried one no more
 ##   PH7 a locked door without its key says which way the key lies, as the stairs go (planted: the words that always said
 ##       "below"), and once it stands open no lock is offered any more
 ## REALM_PZ_QUICK=1: seed 1, the bell house and the place named by ONLY. REALM_PZ_ONLY=<part of a name> plays only those places in PH6; REALM_PZ_PURE=1 leaves PH6 out.
@@ -191,6 +192,7 @@ func _words(world: DelveBotWorld, plans: Dictionary) -> void:
 	var bad: Array = []
 	var seen := {}
 	var n := 0
+	var told := {bad = [], states = 0, names = 0}
 	for name: String in plans:
 		for pz: Dictionary in (SiteLive.site(plans[name]).puzzles as Dictionary).get("puzzles", []):
 			if seen.has(pz.family):
@@ -206,7 +208,33 @@ func _words(world: DelveBotWorld, plans: Dictionary) -> void:
 				for p: Dictionary in w.pieces:
 					if not (w.nodes as Dictionary).has(String(p.id)) and String(p.kind) != "tablet":
 						bad.append("%s %s/%s is not to be seen" % [name, w.id, p.id])
+				if bool(w.here):
+					_words_of(st, w, name, told)
+	_ok((told.bad as Array).is_empty() and int(told.states) > 0 and int(told.names) > 0, "PH8 %d things say how they stand where the eye cannot tell, %d are named until somebody has tried them" % [int(told.states), int(told.names)], str((told.bad as Array).slice(0, 8)))
 	_ok(bad.is_empty() and (seen.size() == 13 or OS.get_environment("REALM_PZ_QUICK") == "1"), "PH4 %d things of %d families have words and a shape" % [n, seen.size()], str(bad.slice(0, 8)))
+
+
+## The state word and the names of what nobody has tried (SitePuzzleStage.state_word, untouched), of one puzzle just entered.
+func _words_of(st: SitePuzzleStage, w: Dictionary, name: String, told: Dictionary) -> void:
+	var pid := String(w.id)
+	var first := st.untouched(pid)
+	told.names = int(told.names) + first.size()
+	if first.is_empty() or Array(first).any(func(x: String) -> bool: return x.contains("{") or x == ""):
+		(told.bad as Array).append("%s %s names %s" % [name, pid, str(first)])
+	for p: Dictionary in w.pieces:
+		var id := "%s/%s" % [pid, String(p.id)]
+		var word := st.state_word(id)
+		var hidden: bool = String(p.kind) in ["pan", "weight", "tap", "plug", "gate"]
+		told.states = int(told.states) + int(word != "")
+		if hidden != (word != "") or word.contains("{"):
+			(told.bad as Array).append("%s says '%s'" % [id, word])
+	for p2: Dictionary in w.pieces:
+		if String(p2.kind) in ["bell", "fire", "lever", "mirror", "ring", "tap"]:      # one of them is tried: its name goes, the others stay
+			st.use("%s/%s" % [pid, String(p2.id)], 0)
+			var then := st.untouched(pid)
+			if not bool(st.state_of(pid).solved) and first.size() > 1 and (then.size() >= first.size() or then.is_empty()):
+				(told.bad as Array).append("%s %s after one try: %s" % [name, pid, str(then)])
+			return
 
 
 ## How deep each level lies as the player goes: by the stairs, shafts, ladders and holes that lead down from one to the other,
