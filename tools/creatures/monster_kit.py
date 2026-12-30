@@ -513,15 +513,17 @@ def biped_clips(k, style="man", hold=None, attacks=("chop", "sweep"), rest="sit"
     return k
 
 
-def guard_clips(k, hold, arm=None):
+def guard_clips(k, hold=None, whole=None, feet=None):
     """On his guard: between two blows, awake and in a fight. The blade stands up between him and his man, the knees are bent, the weight is
     forward; `guard_walk` is the same on the move, `guard_side` sideways (metres > 0 to his left, < 0 to his right). Nothing here
-    goes above the shoulder or behind the back: that is how a blow is announced, and only that."""
+    goes above the shoulder or behind the back: that is how a blow is announced, and only that. `whole`: the pose from head to foot, for a
+    body whose hands are posed one by one, and its `feet`."""
     u, L = k.u, k.geo["hip"] / 16.0
     way = [n["name"] for n in k.bones if n["name"].startswith("sway")]
-    g = mix(both(hold), {"body": [3, -14, 0, 0, -1.5 * u, .5 * u], "chest": [7, -8, 0], "head": [-9, 20, 0]})
-    g.update(both(arm or {"upper_arm_r": [-26, 0, 8], "lower_arm_r": [-58, 40, 0], "hand_r": [12, 0, -26], "upper_arm_l": [-30, 0, 14], "lower_arm_l": [-74, 0, -16]}))
-    feet = {"leg_l": [r(.5 * u), 0, r(1.7 * u)], "leg_r": [r(-.7 * u), 0, r(-1.5 * u)]}
+    g = whole or mix(both(hold), {"body": [3, -14, 0, 0, -1.5 * u, .5 * u], "chest": [7, -8, 0], "head": [-9, 20, 0]})
+    if not whole:
+        g.update(both({"upper_arm_r": [-26, 0, 8], "lower_arm_r": [-58, 40, 0], "hand_r": [12, 0, -26], "upper_arm_l": [-30, 0, 14], "lower_arm_l": [-74, 0, -16]}))
+    feet = feet or {"leg_l": [r(.5 * u), 0, r(1.7 * u)], "leg_r": [r(-.7 * u), 0, r(-1.5 * u)]}
     hang = [{"bones": way, "ch": "rx", "amp": 2.6, "at": .35}, {"bones": way, "ch": "rz", "amp": 2.0, "at": .1}] if way else []
     k.loop("guard", g, [{"bone": "body", "ch": "y", "amp": r(.16 * u), "k": 2, "at": .2}, {"bone": "body", "ch": "x", "amp": r(.4 * u)}, {"bone": "chest", "ch": "rx", "amp": 1.4, "k": 2, "at": .3}, {"bone": "chest", "ch": "ry", "amp": 2.2, "at": .1},
                         {"bone": "lower_arm_r", "ch": "rx", "amp": 2.6, "k": 2, "at": .4}, {"bone": "hand_r", "ch": "rz", "amp": 3.0, "at": .3}, {"bone": "head", "ch": "rx", "amp": 1.2, "k": 2, "at": .55}] + hang, 3.4, feet)
