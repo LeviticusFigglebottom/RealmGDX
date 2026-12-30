@@ -14,6 +14,17 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 
 **2026-12-30 13:00 UTC: new session started** (the thirteenth), for batches 12 and 13. In order: the wishes of PR's second month (house, workshop, manor, a hand, a share in a cart, the pines): bought, entered, worked and lost by keys, in Belorgard and in a village of the country; then home and family (`claude/cloud-n-wishes`, `claude/cloud-n-household`). If the twelfth still runs, say so here.
 
+## Now, thirteenth session (30 December, 13:30 UTC; kept true)
+| Part | Branch | State |
+| --- | --- | --- |
+| The six wishes, in Belorgard and in a village | `claude/cloud-n-wishes` (on `cloud-n-wedhome` + `cloud-z-r29` 4156164b19) | **WIP, batch 12.** All six can be had in a village; `docs/cloud/n/reach/wishes.md` on the branch says what each was and is, and for PR where the prices and places are read |
+| The household | `claude/cloud-n-household` | WIP: guests at a wedding, a child one sees, their own hours, an illness and a death |
+
+- **By keys in Belabrook (seed 1), green once each:** a stead bought at the village's papers, its house entered, a steward, the week's count, F5 and F9; a stall of his own with a hand, sold up; the ride with the cart, paid there. A village house bought and lived in: seed 2, 6 of 6. **Red and mended, running again:** the estate lost for its debts, the cart's load over a save, the wood's sale.
+- **What was missing:** a village house had no room for its owner; the manor was a paper in Belorgard only, without a house, a sale or an end; a cart and the pines were nowhere but in Belorgard and Halungard.
+- **A fault of the game, cured there:** the week's dues set an estate's debt to nothing, so no estate could ever owe.
+- Changes in others' files, small: `voxel_craft.gd` (a town house says where its hearth and beds are used from), `inn_room.gd`, `property_deeds.gd`, `valley_manor*.gd`, `valley_homes*.gd`, `valley_house_room.gd`. No `chronicle/`. Scripts under `world/` changed, so the caches want the lead's bake.
+
 ## Now, twelfth session (30 December; kept true)
 **READY, to Z, INTERFACE and the lead, small, for this round if there is room, else batch 11: `claude/cloud-n-look` = `05a3cd1ec5e1355318d423c2d87aade36457bc02`**, on 4d2c38e5bf + `cloud-n-post`.
 - **INTERFACE had read it rightly:** in the hall the dice took the key from 30 degrees off, also when he looked straight at a guest beside them. Whom he looks at has it now, and the table when he looks at that.
