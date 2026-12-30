@@ -1,8 +1,6 @@
-# Result 1230_150412_worldgen_gt12 (part, 2 to come, by GT12, 16:22 UTC)
+# Result 1230_150412_worldgen_gt12 (complete, by GT12, 16:24 UTC)
 - branch: claude/prod-worldgen-four-try1 @ 3d268baf0a; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
-- **2 pass, 3 not, 2 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 2
-
-**GT12 holds: test_region_places.again, test_we_water_unit.again.** What is not named here or below is free.
+- **2 pass, 4 not, 0 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 2
 
 **Skipped at the lane's word (1230_154109_worldgen):** test_place_signs and test_player_words, not begun here. They run on f32e8a6fbc.
 
@@ -12,10 +10,25 @@
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | beside at start |
 |---|---|---|---|---|---|---|
 | test_place_ground | 3d268baf | pass | 531 | 3.2 | 0 | 2 |
+| test_region_places.again | 3d268baf | **killed (memory?)** rc=-9 | 102 | 4.2 | 0 | 0 |
 | test_region_places | 3d268baf | **FAIL** rc=1 | 317 | 6.9 | 1 | 1 |
 | test_town_duties | 3d268baf | **FAIL** rc=1 | 310 | 3.2 | 0 | 1 |
 | test_town_pride | 3d268baf | pass | 165 | 3.1 | 0 | 2 |
 | test_we_water_unit | 3d268baf | **FAIL** rc=1 | 219 | 3.9 | 0 | 1 |
+
+**test_region_places.again** @ 3d268baf (rc=-9, 102 s)
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
+ok   P0 the roster becomes the plan's hamlets in the plan's order (["hub", "hamlet_1", "hamlet_2", "hamlet_3"])
+ok   P0 the hub keeps its entry; each other hamlet carries its plan settlement id, name, place, biome and culture; a synthetic one gets its own id
+ok   P0 the roster finds each by settlement id, and its roads join them all
+ok   P0 RegionPlaces matches plan to roster by plan id, the synthetic hamlet too ([0, 1, 2, 3])
+ok   P0 a roster not made from the plan is still matched by settlement id ([0, 2])
+ok   P0 a roster built again from the Chronicle (a load) is the country's again
+ok   P0 the save names the plan's settlements
+--- region on, seed 1
+```
 
 **test_region_places** @ 3d268baf (rc=1, 317 s)
 ```
