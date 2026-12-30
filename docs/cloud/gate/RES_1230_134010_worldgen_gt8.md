@@ -3,6 +3,8 @@
 
 **Taken by GT8, 13:51 UTC: point 3, whole:** test_another_ground test_known_land test_kept_ground test_kept_ground_newer test_owned_places test_every_place_stands test_home_land  and the models of the rumours and of the map knowledge. Point 5 (the country sums) is free as far as this page knows.
 
+**Point 3 is through, all green on 5877ce1b:** another_ground (0 differ, inside another journey too), known_land, kept_ground, kept_ground_newer, owned_places, every_place_stands, home_land; rumours_model and country_rumours; map_truth and map_old_save.
+
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
 |---|---|---|---|---|---|
 | test_another_ground | PASS | 0 | 226 | 0 | 0 |
