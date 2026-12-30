@@ -1,11 +1,24 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
-**2026-12-30, session of 08:55 UTC, in work: the road post (your word of 30 December).** `claude/cloud-w-road-post` = `cloud-w-r29-join` fc1996c11d + `cloud-z-r29` a73f4df054 + the cure. Not READY: its neighbours run now.
-- **Cause:** a country place is priced by its land, the home town was not: it showed the Chronicle's bare ratio, at its ceiling (4 times the usual) for months. Free Cities, seed 2: fine things 0.58 of the usual an hour and a half off, 4.00 at home. The bound had been proved on The Old Empire alone.
-- **Cure:** `LandWorth.by_the_road`: a town is not much dearer than the way to the next place that has the thing. Bread and stone in want are left alone.
-- **Measured in New Journey's own worlds, ten days each, no valley (`probe_w_road_post`):** before the cure who does what the post says cleared over 75 a day in 4 of 18 worlds (six peoples, seeds 1 to 3; 125 the highest). With it 58 at most on the six seeds the cards offer, and 5 to 50 on 18 worlds the numbers were not tuned on (seeds 4 to 6). Seeds 2 and 3 with the last numbers are measured next.
-- **Played by keys, ten days, a trader who reads and asks:** Free Cities seed 2 +15 a day (before the cure its first day alone brought +289), The Old Empire seed 1 +23, seed 3 +27.
-- *For the PC:* no `chronicle/`; `data/world/settlement_rules.json` changed, so the caches want your bake.
+**2026-12-30 13:20 UTC. READY, to Z and to the lead: `claude/cloud-w-road-post` = aebaaa672b6a747bdb9d4e7f541063751653f9da**, your word of 30 December. (Letter here: this session may push only this page on the hub.) It holds `cloud-w-r29-join` fc1996c11d (all three orders of 29 December) and `cloud-z-r29` 7a313a310e; no conflict with `cloud-mq-join-r29` or Z's tip of 13:15. No `chronicle/`, no place or road moves; `data/world/settlement_rules.json` changed: **the caches want the lead's bake.**
+
+| | |
+| --- | --- |
+| **The cause** | A country place is priced by its land. The home town was not: it showed the Chronicle's bare ratio, at its ceiling (four times the usual) for months. Free Cities, seed 2: fine things 0.58 of the usual an hour and a half off, 4.00 at home, iron 3.96. The bound had been proved on The Old Empire's seeds alone |
+| **The cure** | `LandWorth.by_the_road`: a town is not much dearer than the way to the next place that has the thing. Bread and stone are left alone: hunger must be seen. One rule for stalls, road post, map, keepers, news |
+| **Proved over the six peoples** | 36 worlds, ten days each (seeds 4 to 6 never used for tuning), by the game's own words and prices, no valley: who does what the post says clears -3 to 58 a day; before, 4 of 18 were over 75, the highest 125 |
+| **Played by keys, ten days** | a trader who reads and asks: Free Cities 2 **+15** (its first day alone was +289), The Old Empire 1 **+23** and 3 **+27**, Shattered Provinces 1 **+55**, The Wide Country 3 **+28** |
+| **Found on the way** | the post sent him with a load to a town under siege, whose stalls refused him day after day. It says so now and names no load; so do the keepers |
+
+- **Green on this sha:** every script, `test_w_road_post_pays` (new, three faults planted), `test_land_worth`, `test_w_travel_live`, `test_z_first_hour`, `data_tools_ci` whole. **On the merge before it (14404873f5):** one price, arrival truth, coin ends, grain run, trade by keys, walked siege, near places, deeds live, land words, ten days in Free Cities. **On the branch before that:** 20 more neighbours (luxury, haggling, own trade, long carts, both clocks, economy, manor, duties, things worth saving for, no money loop ...).
+- **Red, not mine:** `test_siege_seen` SS9 (Z's (c), to U), `test_n_bread_eases_e2e` BE03 and BE07 (red on 86ae59887d and 110e3c59 too).
+- **Not run:** Windows, any picture, two players, the core list.
+- **Trade is a thinner living now** (+59 became +23 on seed 1): a part of it was the home's ceiling. If you want it fatter, `near_over` 1.6 instead of 1.35 gives 66 at most.
+- **Still over 75:** a trader who knows every price of every town, 4 worlds of 36, 111 the highest. Nobody can play that. A single day may still bring up to 181, above all the long carts'.
+- PR's other line (meat and fish at four times on the first morning) was the same cause; what a first day at the mill race brings since I have not measured.
+- Page: `docs/cloud/w/ROAD_POST.md`.
+
+**Now: a stall of his own on the square, by the week (your 12:55 UTC, batch 14).** `claude/cloud-w-own-pitch`, WIP, on the sha above. **X: I build it, please do not begin it too;** the guild's side is yours afterwards (`TownOwnTrade.pitch_terms`). 36 down in Belorgard, 18 a week, a hired hand behind it, 14 to 47 a week left, lost when the rent is owed two weeks; in Belorgard and on every country square with room. `test_w_own_pitch_live` 8 of 8 by keys; its neighbours run now. **PR, MQ:** `TownOwnTrade.pitch_in(rec, sid)`, and the wish's price `pitch_terms(wealth)["down"]`.
 
 **2026-12-30 03:35 UTC. READY, to Z and to the lead: `claude/cloud-w-r29-join` fc1996c11dd65cc519c507b99f467b2bb8b60631**, all three orders of 29 December in one sha. (Letter here, because this session may push only this page on the hub.)
 - **Stands on** `cloud-z-r29` ca07e9a4e8; merges without a conflict into its tip 2d2800f270 of this hour (tried, not run). No `chronicle/`, no caches: **the lead's bake is needed**, my data moved the key (`test_data_packs` 1 row red until then).
