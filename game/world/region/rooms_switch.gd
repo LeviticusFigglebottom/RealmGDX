@@ -17,7 +17,7 @@ const FIRST_PASS := 1              # the taproom of 29 December, and the first e
 const NEW_JOURNEYS := FIRST_PASS
 const KEY := "rooms_rev"
 ## The kinds of building whose rooms any number changes. Only these carry the number in their keys: the others are the same house.
-const KINDS: Array[String] = ["tavern_hall", "alchemist", "almshouse", "argentaria", "bakery", "bandit_hideout", "bank_house", "barracks",      # theme-lint: ok (keys: kinds of building)
+const KINDS: Array[String] = ["tavern_hall", "alchemist", "almshouse", "anatomy_theatre", "argentaria", "bakery", "bandit_hideout", "bank_house", "barracks",      # theme-lint: ok (keys: kinds of building)
 	"basilica", "boss_hall", "brewery", "burrow_store", "caravanserai", "cathedral", "chapel", "charcoal_camp",      # theme-lint: ok (keys: kinds of building)
 	"chief_blackhouse", "chief_mead_hall", "clan_hall", "clan_stable", "clan_store", "council_hall", "courthouse", "cult_lodge",      # theme-lint: ok (keys: kinds of building)
 	"fishery", "fortified_manor", "gaming_house", "gaol", "goldsmith", "guildhall", "hillfort", "hold_house",      # theme-lint: ok (keys: kinds of building)
