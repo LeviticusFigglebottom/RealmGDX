@@ -472,6 +472,11 @@ static func furnish(b: SettlementCity.Build, sp: Dictionary, tier: String, pf: D
 					if not mid.is_finite():
 						mid = _open_middle(st, String(own[0]), other, true)
 						face = other
+				if not mid.is_finite() and b.g.cx.design.country_rev >= RegionSwitch.QUARTERED:      # the ways leave it no middle: then beside the one that passes
+					var side := _by_way(st, String(own[0]), (sp["rect"] as Rect2).get_center())
+					if not side.is_empty():
+						mid = side[0]
+						face = side[1]
 				if mid.is_finite():
 					st.put(String(own[0]), mid, face, "heart")
 	if small and not bool(sp.get("by_water", false)):                                    # a hamlet has its well before anything else
