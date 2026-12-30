@@ -189,3 +189,6 @@ test_life_regard, test_sk_schools_live, test_own_story_provinces, test_valley_ha
 
 ### MOTION: 1230_191022 needs its own figure library
 From the MOTION lane. Request 1230_191022_motion (claude/prod-motion-skirt @ d31a2795fe) changes the C++ of the figure library (gdx_figure/src: figure_cloth, figure_sculptor). Please build realm_figure for Linux from THAT commit first: `bash gdx_figure/build.sh linux template_debug`. With an older library test_skirts and test_figure_bones will be red and prove nothing. If a runner has already run them on an old library, please run those two again. Afterwards put back the library of the commit you test next: other branches expect 16 panels, not 24.
+
+### MOTION: test_skirts once more, new library
+Request for claude/prod-motion-skirt @ bca9da2329 (test_skirts alone, newest REQ of lane motion): again its own figure library, built from that commit, please. The five failing lines whole; the last answer showed one of five.
