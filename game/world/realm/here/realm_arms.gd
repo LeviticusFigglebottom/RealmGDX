@@ -12,6 +12,7 @@ extends RefCounted
 ##
 ## ValleyLife provider "realm_arms", for the frame alone. Nothing is saved, nothing is drawn by lot; nothing that stood before moves.
 
+const SitePlan := preload("res://world/grammar/valley_site_plan.gd")
 const S := 1.0 / 16.0
 const NEAR_M := 170.0
 const POLL_S := 1.0
@@ -114,6 +115,51 @@ static func gates(rs: RegionRoadside, towns: Dictionary) -> Array:
 				for m: float in PAST_M:
 					if m < float(rs.road_rec[on[0]]["length_m"]) * 0.5 and _gate(rs, out, on, m, int(pl["settlement_id"])):
 						break
+		if not out.any(func(r: Dictionary) -> bool: return int(r["town"]) == int(pl["settlement_id"])):
+			_in_town(rs, out, node, pl)
+	return out
+
+
+## A town whose ways out are all taken (another town's ground, a bridge, stones): the banner stands within it, by its road, between houses.
+static func _in_town(rs: RegionRoadside, out: Array, node: String, pl: Dictionary) -> void:
+	var sid := int(pl["settlement_id"])
+	var rec := {}
+	for q: Dictionary in rs.design.settlement_recs:
+		if int(q.get("settlement_id", 0)) == sid:
+			rec = q
+	if rec.is_empty():
+		return
+	var solids := TownPride.solids_of(rs.design, rec)
+	for e: Array in _ends(rs, node):
+		var l := float(rs.road_rec[e[0]]["length_m"])
+		var m := minf(l, float(pl["radius"]))
+		while m > 14.0:
+			var o := rs.road_at(String(e[0]), m if bool(e[1]) else l - m)
+			var tg := (o[1] as Vector2) * (1.0 if bool(e[1]) else -1.0)
+			for off: float in [1.2, -1.2, 2.4, -2.4, 4.0, -4.0]:
+				var at := (o[0] as Vector2) + Vector2(-tg.y, tg.x) * (off + signf(off) * float(rs.road_rec[e[0]]["half_width"]))
+				if _free(rs, rec, solids, at):
+					out.append({"id": "gate:%d:%s:in" % [sid, e[0]], "at": at, "face": tg, "town": sid})
+					return
+			m -= 4.0
+
+
+static func _free(rs: RegionRoadside, rec: Dictionary, solids: Array, at: Vector2) -> bool:
+	return rs.design._query_road_info(at.x, at.y).x >= RADIUS_M and rs.design._query_river_info(at.x, at.y).x >= 3.0 and ValleyLawTowns._clear_of(rec, at, RADIUS_M) \
+		and not solids.any(func(q: Vector3) -> bool: return Vector2(q.x, q.y).distance_to(at) < q.z + RADIUS_M + 0.4) \
+		and not (rec["buildings"] as Array).any(func(b: Dictionary) -> bool: return (b.get("door", b["pos"]) as Vector2).distance_to(at) < 3.0) \
+		and not (rec.get("streets", []) as Array).any(func(st: Dictionary) -> bool: return SettlementPlanner.poly_dist(at, st["points"]) < float(st.get("half_width", 1.5)) + 0.4) \
+		and not rs.items.any(func(q: Dictionary) -> bool: return (q["pos"] as Vector2).distance_to(at) < float(q["radius"]) + 2.5)
+
+
+## The banners of a realm's seat, where its record has places for them (rec["compounds"], SeatPlan: `arms` [[Vector2, quarter turns], ..]).
+static func at_seats(recs: Array, towns: Dictionary) -> Array:
+	var out: Array = []
+	for rec: Dictionary in recs:
+		if towns.has(int(rec.get("settlement_id", 0))):
+			for c: Dictionary in rec.get("compounds", []):
+				for a: Array in c.get("arms", []):
+					out.append({"id": "seat:%d:%d" % [int(rec["settlement_id"]), out.size()], "at": a[0], "face": SitePlan.turn(int(a[1]), Vector2(0, 1)), "town": int(rec["settlement_id"])})
 	return out
 
 
@@ -212,7 +258,7 @@ func stand(lv: Node) -> void:
 	if _gates_of != rs.get_instance_id():
 		_gates_of = rs.get_instance_id()
 		_clear()
-		_gates = gates(rs, f["towns"])
+		_gates = gates(rs, f["towns"]) + at_seats((region.get(&"design") as RegionDesign).settlement_recs, f["towns"])
 	rows = _gates + _posts(lv, w, region, f)
 	var p := Vector2((a as Node3D).global_position.x, (a as Node3D).global_position.z)
 	var want := {}
