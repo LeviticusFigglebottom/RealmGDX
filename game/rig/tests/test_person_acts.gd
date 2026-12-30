@@ -152,12 +152,15 @@ func _more() -> void:
 	var hand := _span(hook, &"hand_r", 0.15, 0.4)
 	var slid := 0.0
 	var before := 0.0
+	var bent := -INF                  # how far the elbow is over the hand once it has let fly
 	for r: Dictionary in hook:
+		if float(r.ph) > PersonActs.LANDS and float(r.ph) < 0.78:
+			bent = maxf(bent, _at(r, &"lower_arm_r").y - _at(r, &"hand_r").y)
 		if absf(float(r.ph) - PersonActs.LANDS) < 0.02:
 			before = maxf(before, _at(r, &"hand_r").z - _at(r, &"torso").z)
 		if float(r.ph) > 0.25 and float(r.ph) < 0.8:
 			slid = maxf(slid, _at(r, &"foot_r").distance_to(_at(hook[60], &"foot_r")))
-	_ok("PA5", hand.y > _span(hook, &"head", 0.15, 0.4).x and before > 0.35 and slid < 0.04, "the hand %.2f to %.2f m high, her head's joint %.2f; %.2f m before her as it lands; the foot within %.1f cm" % [hand.y, hand.x, _span(hook, &"head", 0.15, 0.4).x, before, slid * 1e2])
+	_ok("PA5", hand.y > _span(hook, &"head", 0.15, 0.4).x and before > 0.35 and slid < 0.04 and bent < 0.04, "the elbow %.1f cm over the hand after the throw; the hand %.2f to %.2f m high, her head's joint %.2f; %.2f m before her as it lands; the foot within %.1f cm" % [bent * 1e2, hand.y, hand.x, _span(hook, &"head", 0.15, 0.4).x, before, slid * 1e2])
 	var rd := _span(got[&"sits"], &"hand_l", 0.3)
 	var up: Array = got[&"gets_up"]
 	var shelf := _span(up, &"hand_r", 0.4, 0.55).x
@@ -174,6 +177,11 @@ func _more() -> void:
 	var hr := _span(got[&"hangs"], &"hand_r", 0.3)
 	var hf := _span(got[&"hangs"], &"foot_r", 0.3)
 	var on := _at((got[&"pulled_up"] as Array).filter(func(r: Dictionary) -> bool: return float(r.ph) <= 1.0)[-1], &"foot_r").y
+	var up_in := 0.0                   # how high her lower foot is over the stone once she is over it
+	for r: Dictionary in got[&"pulled_up"]:
+		if float(r.ph) > 0.6 and float(r.ph) <= 1.0:
+			up_in = maxf(up_in, minf(_at(r, &"foot_r").y, _at(r, &"foot_l").y) - stood - PersonActs.EDGE_H)
+	_ok("PA8", up_in < 0.12, "drawn in over the edge, her feet are %.2f m over the stone at most" % up_in)
 	var gone := _span(got[&"lets_go"], &"head", 0.9).y
 	_ok("PA8", minf(hl.y, hr.y) > PersonActs.EDGE_H and maxf(hl.x, hr.x) < PersonActs.EDGE_H + 0.16 and hf.x < stood and absf(on - stood - PersonActs.EDGE_H) < 0.03 and gone < 0.0,
 		"the wrists %.2f to %.2f m high, the feet at %.2f at most (standing %.2f); pulled up she stands %.2f m over the edge's height; let go, her head is at %.2f" % [minf(hl.y, hr.y), maxf(hl.x, hr.x), hf.x, stood, on - stood - PersonActs.EDGE_H, gone])
