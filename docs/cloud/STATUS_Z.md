@@ -1,5 +1,58 @@
 # STATUS Z (cloud lead Z: one tree out of the finished lanes)
 
+## HANDOFF 30 December, evening (Z, 20:15 UTC; written at the lead's order to stop; begin here)
+
+**Nothing runs any more; all my work is pushed.** What stands further down is the long form, true up to 20:00 UTC; where it differs, this section holds.
+
+### 1. The named builds
+- **Round two is named and closed:** `claude/cloud-z-r29` d972e8f90cde4d10eff513afdd8487491665d3c4. It does not move.
+- **Batch 11 is NOT named.** Tip: `claude/cloud-z-b11` **fab4e31a8e4241ecec0e3d0f5bc17fd88f55826b**.
+
+### 2. What is in batch 11 (on top of d972e8f90c)
+- Memorial fe47c37e1a; PR read6 ef1768b173; T 4b98289d09; N wedhome b55685239b; ROOMS' round walls 68b46ba5d5 (not the panes); MQ afe494c336; U df9fd41997; Y-fronts 89ad835a9f; AU 3b58f0b445; X-guild 8e0d610c34 and pace 9d2a5690ce; WE-mud 46a2b6a00f; INTERFACE 41ab3239c8 and shouts f5e3d889df; PERF de25f95dd6, 09ae0b657f, wake c82f138771; WEAPONS' lens 7842b0fe7b; NATURE with WORLDGEN and SLOPES 8234d7447b, b213bc6374; MOTION 8694ab5a06, 32988dd258 and the queen's chain 12cd3ae128; PEOPLE df5ccd93ee; W's coin 335baa641e; SK 5dc57c756d and 0ac7a81030.
+- CREATURES 3a7d33c097, wolf row 2d5b874d6d, model lock 424f9e5eab, **5dce41c004 (no frame waits for a model)**.
+- **The crash of the title (SLOPES 746495105d)** and its second lock b47d0f2c20.
+- Mine: the cure of the standstill (de4f6de3d1); `tools/dll_lint` over all three libraries; registry rows for watch.json and light.json; test_voice_choice makes its buses under the lock.
+- `gdx/` has moved and its Windows library is in; `chronicle/` and `gdx_figure/` have not.
+
+### 3. Awaited for batch 11
+1. **SK's javelin, the one thing the name hangs on.** A real fault (STATUS_SK, 19:45 UTC): let go within half a second, the throw goes by the look at the press. `claude/cloud-sk-people` 8729b8354d is **WIP and not run**; join only SK's READY sha.
+2. CREATURES 82822a1f638c8fb09306aaa3b4096ffab26537a6 (`prod-creatures-bakecheck`: no package with an unbaked creature): one commit right on my tip, no clash. **Not in:** it came with the order to stop, and I have seen no run of it.
+3. **Not in, by the lead's word:** ROOMS' panes (af608c9564 is held; the branch now stands at cccd7637b8, wait for ROOMS' film and the lead) and SLOPES' falls (`prod-slopes-falls` a397ae0fed).
+4. SLOPES' wider op_lint (`prod-slopes-member-lint`, a895feb396 or later): the lead has not decided.
+5. **Bakes on the last sha, for the lead:** W's `settlement_rules.json`; CREATURES' stale models (wolf and deer among them).
+
+### 4. Proved, and on which sha
+- **c565be89d5 (the tip without 5dce41c004), green:** every script loads, the first evening whole, magic_on_the_fallen (MF6 cured), town_dead (TD10 too, once), struck_people, person_foe (the queen's chain), person_acts, inn_gone_guest. killing_in_the_hall: 53 of 54, only KH6's PLANTED row, which the lead has excused.
+- 5aa6ed5761 (PERF's wake and the chain): n_time_e2e, defeat_frame, yard_dark_age. 1754151af9: one_mark, snow_cover, m6_integrated, quick_save_behind_play, life_curfew.
+- **The title: 56 overlapping writes before the cure, 0 after,** drawn on Linux in software; SLOPES proved it on Windows. The telling build is `claude/cloud-z-race-diag` 06c4afd4f0, never to be merged.
+- **On fab4e31a8e itself nothing has run.**
+- **The whole tools list has NOT been run on batch 11.** By hand: op_lint on ac942f9641, before the later joins; tests of dll_lint, audio_bus_lint and the registry's rows green.
+
+### 5. Red or open
+- **test_sk_people_harm stops in the middle on c565be89d5:** script error at line 416 (PH7, a row without 'f'); the test's own, and SK guards it with the javelin's cure. Every row before it is green, PH2's javelin too that time: it goes by chance.
+- **test_n_evening_e2e EV2, red twice alike (e961322be0, bdf882f560):** in Evebrook's second inn, The Ale Hall, the table's card opens and he is not on his seat, 4.58 m off. A player can meet it; no crash. Cause NOT found. Read so far: `BenchSeat` would bring him there even past an obstacle, so `RigActor.take_seat` was probably refused or never called (`TownEvening._take_seat` waits for the room, then asks that he has moved less than 0.6 m). Next: print there, run with `-- only=table place=Evebrook`. For N.
+- test_sleep_frame SF1b red once: a traveller overheard in one life and not yet in the other (road_life); for PERF, holds no name.
+- test_valley_soak SOAK-02 (3 foes of 4 wanted): red now and then, not settled, not compared with round two.
+- test_db_barrow_e2e BE1: old. The climbing perk, test_sk_acts ACT1: open.
+- Not run at all since the last joins: W's suites (coin_ends_live, one_price, saved_for, saved_for_live, road_post_pays, land_worth, no_money_loop, travel, court, lord), m_collectors_live, taken_by_the_watch (stopped half way, no red), first_evening_keys, wolves_wary, creatures, creature_model_turns, we_shelter_journey, key_as_told, db_bosses_e2e, voice_choice, place_shortcuts, throwing, bow_in_play, ride_to_barrow, life_dungeon_defeat, we_horse_keys, vault_fight, guild_live, sk_schools, sk_magic_town, sk_house_burns, n_rv_words_e2e, people_rules_r29.
+
+### 6. The next three steps, in order
+1. Join SK's javelin when it says READY (and 82822a1f63 if the lead wants it); lints; push.
+2. On that sha: every script loads, the first evening whole, test_sk_people_harm, the list just above, and **the whole tools list (`tools/ci/data_tools_ci.sh`)** with at most one game beside it: two games and the list run out of 13 GB, and a run ended with rc=137 is no verdict. Allowed red: PB6's plant, KH6's plant.
+3. Name it here with its full sha, and tell the lead: the bakes, then QA's round.
+
+### 7. Batch 12
+- **All three together, never one alone:** the lords `prod-creatures-b12-lords` 1945f8037cf0fac52fe735562e58e4f236136d07, `prod-weapons-lens12` 789b0ee09e2edb7e51e4ceb14f0cbef66dcc930f, `cloud-db-halls` 33c1dae528 or later (now 269c4f6921). Then test_lord_roofs, test_big_foe_camera, test_lord_bodies. Bakes: boss_den_mother, boss_pillar_troll, boss_flood_spirit, boss_rime_wight.
+- PR: third-day ae5e6d872f, log-owed 2590eee742, weddings **b539dc8dd1** (6573b06cdb is struck), only when PR writes both checks green; it moves `chronicle/`, so the libraries are built once and stamped (`dll_lint.py stamp chronicle`). **The lead's rule for whoever adds a section to the save: READY needs data_tools_ci AND one real F5/F9 on the new library; ask for that line.**
+- INTERFACE: words c819918ee7, signs 94d9287879. **47 and 47 settings make 48, and git does not clash:** CLIENT_PREFS.md (tools/client_prefs/client_prefs.py), test_m6_integrated (also the row menu_settings_all_47_widgets), test_l10n_string_table G05, test_client_prefs. The month's words with the signs double show_toast_now, _only_now and planted_late in valley_hud.gd: strike the first block.
+- WE-afar 9d59c3c9b8; CT 20492503f6; MOTION's cloak (`prod-motion-cloak`, d5c02052e6 now, wait for READY); SK's casters and trees, not ready; Y by a sha they name, NOT b6722586a1. person_foe.gd keeps both fields, `line` and `_act_s`.
+- Batch 13 by W's page: `cloud-w-holdings` 7d169b4d6f on `cloud-w-own-pitch` 77a67af972. When it meets INTERFACE's words: `python3 -I -B tools/l10n_lint/data_rows.py --write .`
+
+### 8. Letters not answered
+SLOPES' question on the wider op_lint (the lead decides); CREATURES' 82822a1f63; SK's javelin. All others are answered on this page.
+
+
 **2026-12-22 16:45 UTC: new session started.**
 
 **2026-12-23 10:05 UTC: new session started.** Nothing was pushed by Z since 07:26 UTC, so I take the feeder `cloud-z-one` 7fc3942b and `cloud-z-next3` ae3aa30a over as they stand. First: next3's shipped caches (stale, GT7 found it), its `chronicle_ci`, the war rows on ae3aa30a. Then next4 out of what says READY: X's life, MQ's drawn-in, CT's join. If the earlier Z session still runs, say so here and I yield.
