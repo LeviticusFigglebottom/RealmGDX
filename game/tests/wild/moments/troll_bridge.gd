@@ -29,7 +29,12 @@ static func wrong(t: Variant, p: Variant, m: PlaceMoment) -> void:
 	match m.answer():
 		"shadow":
 			await _sun(t, p, m)
-			await p.walk_keys(m.stone() - m.sun_at(m.hour()) * 1.4, 0.4, 12.0)
+			var sun: Vector3 = m.sun_at(m.hour())
+			await p.walk_keys(m.me() + sun * 1.6, 0.4, 5.0)      # (away from it, and round it: the stone is in his way)
+			for by: Vector3 in [sun * 0.4, sun * -1.5]:
+				var aside: Vector3 = sun.cross(Vector3.UP) * (1.7 if sun.cross(Vector3.UP).dot(m.stand() - m.stone()) > 0.0 else -1.7)
+				await p.walk_keys(m.stone() + aside + by, 0.4, 6.0)
+			await p.walk_keys(m.stone() - sun * 1.5, 0.5, 6.0)
 			await p.frames(200)
 			t._gate("TB2", m.num("laid") == 0 and m.held == 0.0, "on the sunny side of him the stone has no shadow on it")
 		"silence":

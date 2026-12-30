@@ -131,7 +131,7 @@ func _court(on: bool) -> void:
 		folk("gate", g["look"], seat("gate"), StandIns.yaw_to(seat("gate"), hub()), String(g["does"]), String(g.get("holds", "")))
 	host_of("hen", "hen", [{"pos": _beside("hen", 0.8), "yaw": yaw + 1.0, "clip": "stand"}])
 	thing("pot", _beside("pot", 0.8), yaw, Vector2(0.5, 0.5), 1.0, func(c: PoiCanvas) -> void: _pot(c))
-	thing("basin", foot(seat("basin") - _back("basin") * 0.55), yaw, Vector2(0.5, 0.5), 0.5, func(c: PoiCanvas) -> void: _basin(c))
+	thing("basin", seat("basin"), yaw, Vector2(0.5, 0.5), 0.5, func(c: PoiCanvas) -> void: _basin(c))
 	thing("rugs", _beside("rugs", 0.95), yaw, Vector2(0.8, 0.6), 0.9, func(c: PoiCanvas) -> void: _rugs(c))
 	if ended() == 0:
 		thing("lamp", _beside("gate", 0.6), yaw, Vector2(0.3, 0.3), 0.6, func(c: PoiCanvas) -> void: _lamp(c))

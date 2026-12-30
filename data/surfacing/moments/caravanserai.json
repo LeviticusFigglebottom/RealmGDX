@@ -3,16 +3,16 @@
  "hours": [16.0, 23.9], "tell_s": 7.0, "hear_s": 5.0, "ear_m": 5.0, "lost_m": 30.0, "tea_cp": 2,
  "cues": {"tells": "talk_murmur", "hears": "sip", "laughs": "pe_laugh_2", "huff": "pe_tool_mug_1"},
  "people": {
-  "pot": {"look": {"role": "cook", "sex": "m"}, "does": "tend"},
-  "hen": {"look": {"role": "farmer", "sex": "f"}, "does": "sit_talk"},
-  "basin": {"look": {"role": "labourer", "sex": "m", "age_band": "elder"}, "does": "sit_drink"},
-  "rugs": {"look": {"role": "merchant", "sex": "m"}, "does": "sit_talk"},
-  "gate": {"look": {"role": "merchant", "sex": "f", "age_band": "elder"}, "does": "sit_drink"}
+  "pot": {"look": {"role": "cook", "sex": "m"}, "does": "crouch_fire"},
+  "hen": {"look": {"role": "farmer", "sex": "f"}, "does": "idle_look"},
+  "basin": {"look": {"role": "labourer", "sex": "m", "age_band": "elder"}, "does": "stand_drink"},
+  "rugs": {"look": {"role": "merchant", "sex": "m"}, "does": "hawk"},
+  "gate": {"look": {"role": "merchant", "sex": "f", "age_band": "elder"}, "does": "crouch_fire"}
  },
  "said": "People say that whatever is told in that court of an evening is over two seas by the new moon. They say that nobody there tells lies. They only tell it on.",
  "words": {
   "tell": "Tell the keeper what you saw on the road", "tell_again": "Tell it to the keeper again", "right": "Say how it was", "gate": "Go to the one who sits by the gate",
-  "n_pot": "the cook with the pot", "n_hen": "the woman with the hen", "n_basin": "the man with his feet in a basin", "n_rugs": "the one on the rugs", "n_gate": "the one who sits by the gate",
+  "n_pot": "the cook with the pot", "n_hen": "the woman with the hen", "n_basin": "the man with his feet in a basin", "n_rugs": "the man with the rugs", "n_gate": "the one who sits by the gate",
   "by_day": "Sun, flies, and a row of carters asleep with their hats on their faces. \"Not now,\" says the keeper. \"One wants a fire for that, and people round it. Towards evening.\"",
   "begins": "A goat, you say, up on a roof, eating the thatch. \"Well, well,\" says the keeper, and says it over his shoulder to {to}. One had perhaps better go along with it.",
   "goes_on": "{who} cannot keep it either, and turns round to {to}.",
@@ -24,7 +24,7 @@
   "fixed_pot": "\"No more than that?\" says the cook, and looks into his pot. \"It wants salt.\"",
   "fixed_hen": "\"That is just what I was going to say,\" says the woman. The hen looks the other way.",
   "fixed_basin": "The man in the basin moves his toes. \"As you like,\" he says. \"But you will never sell it.\"",
-  "fixed_rugs": "\"I have been over eight hundred miles on the other sort,\" says the one on the rugs. But he takes it as it is.",
+  "fixed_rugs": "\"I have been over eight hundred miles on the other sort,\" says the man with the rugs. But he takes it as it is.",
   "waits": "It has got as far as the gate. The one who sits there has put down the glass, and is looking at you.",
   "half": "At the gate a head is shaken. \"One says it was so, and the next says it was otherwise. That is not the truth, and it is not a story either. Take it back in.\" Whoever spoils one here pays for the tea.",
   "gate_title": "By the gate",
@@ -47,7 +47,7 @@
  "tales": [
   {},
   {"said": "People say that a woman sits by that gate every evening with a lamp, and that she asks all who come in for one thing only, and that it is a blue cap.",
-   "gate": {"look": {"role": "commoner", "sex": "f", "age_band": "adult"}, "does": "sit_talk"},
+   "gate": {"look": {"role": "commoner", "sex": "f", "age_band": "adult"}, "does": "crouch_fire"},
    "words": {
     "begins": "On the road, you say, a man in a blue cap asked you what onions cost. \"Did he,\" says the keeper. He looks to the gate and away again, and says it over his shoulder to {to}. One had perhaps better go along with it.",
     "grows1": "{who}: \"Somebody has seen a blue cap. He was asking the way to this inn.\"",
@@ -71,7 +71,7 @@
      "after": "On a board by the gate there is a ship in chalk. Under it the carters write what she sends word of from the harbour. Mostly it is prices.",
      "heard": "There's a new cook shop in the harbour, by the salt stairs. A woman has it, with a lamp in the window, and blue caps go in and out there like bees. She looks every one of them in the face, my cousin says. And then she asks him what he'll have."}}},
   {"said": "People say that the shortest road from there goes by the well at Three Stones. They say that robbers go by it too, and that the keeper only mentions it when you have paid for the night.",
-   "gate": {"look": {"role": "merchant", "sex": "m", "age_band": "elder"}, "does": "sit_talk"},
+   "gate": {"look": {"role": "merchant", "sex": "m", "age_band": "elder"}, "does": "crouch_fire"},
    "words": {
     "begins": "In the well at Three Stones, you say, there is a dead pigeon. \"That is not nice,\" says the keeper, and says it over his shoulder to {to}. One had perhaps better go along with it.",
     "grows1": "{who}: \"The well at Three Stones stinks! It is full of dead birds. A whole flock.\"",
