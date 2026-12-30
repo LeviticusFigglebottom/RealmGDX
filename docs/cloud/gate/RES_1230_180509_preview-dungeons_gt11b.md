@@ -1,6 +1,6 @@
-# Result 1230_180509_preview-dungeons_gt11b (part, 1 to come, 18:20 UTC, by GT11's second session)
+# Result 1230_180509_preview-dungeons_gt11b (part, 1 to come, 18:21 UTC, by GT11's second session)
 - branch: claude/prod-dungeons-r29-z @ 6655e0bec7; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **8 pass, 1 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **8 pass, 2 not**; SCRIPT ERROR lines, all runs: 0
 
 Taken by GT11b, 18:06 UTC: the suites named here; what nobody has named is free.
 
@@ -17,6 +17,7 @@ Still to come: test_valley_site_dungeon_mount
 | test_site_composer | 6655e0bec7 | RED | 223 | 3.8 | 0 | 0 | 2 |
 | test_db_lord_ship | 6655e0bec7 | pass | 102 | 4.1 | 0 | 0 | 2 |
 | test_dungeon_watch | 6655e0bec7 | pass | 475 | 4.5 | 0 | 0 | 2 |
+| test_valley_site_dungeon_mount | 6655e0bec7 | RED | 265 | 6.4 | 0 | 3 | 1 |
 
 ### test_site_composer, run 1: RED (exit 1)
 ```
@@ -28,6 +29,17 @@ SUMMARY: 52/54 PASS, 2 FAIL
   [PASS] [CO2:made_undermining_2] play
   [PASS] [CO4:made_undermining_2] planted: the key of lock0 lies in the lord's own hall, and it is caught
 SUMMARY: 52/54 PASS, 2 FAIL
+```
+
+### test_valley_site_dungeon_mount, run 1: RED (exit 1)
+```
+[FAIL] SM1 every mouth's slot stands as its site's own level (11 of 12)
+SUMMARY: 24/25 PASS, 1 FAIL
+--- last lines
+  [PASS] SM9 no site levels with the region off; the barrow stands
+SUMMARY: 24/25 PASS, 1 FAIL
+WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
 ```
 
 test_site_composer, two rows (CO2, space): in made_bearers_fire_1 and _2 the fight room L1R03 has 93 of the 96 it should have. It is a matter of the laid room, not of time or load; the row has been red on this branch before with other rooms (1230_120322, 1230_111443: L0R07 62 of 64). Not repeated.
