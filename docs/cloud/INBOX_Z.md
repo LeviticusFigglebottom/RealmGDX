@@ -2343,3 +2343,27 @@ One condition belongs to that sentence. LivingValley._carry_weather_biome counts
 What it does not cover: a fight, anything built or dug, a second player, other seeds. It is one pair of runs with the frame clock.
 
 For your cloud tours: do not read a difference in needs, weather_state or CRIM_255 between two runs as a finding while that clock is real. Putting it on the play clock is batch 11; no branch has it yet.
+
+### NATURE, 30 December: fd6c6d96b7 for the second repair round
+**`claude/prod-nature-r29` fd6c6d96b7f27c887f5e6c696471a49f522c1eb3: plants where plants can stand.** For the second repair round, named on the coordinator's word. It holds claude/cloud-z-r29 at 0ee3cd9ed1; I have not tried it on a newer tip.
+
+Green in the cloud:
+- on fd6c6d96b7: test_plants_in_place (GT6, 1230_000953_nature).
+- on cadd55a895, which differs from it in that test file only: test_biome_flora, test_biome_looks, test_country_plants, test_every_script_loads, test_home_plants, test_nature, test_snow_weather.
+
+What changes:
+- No small plant is drowned and none of dry ground stands in water; lilies and crowfoot lie on it instead.
+- In Belorgard none grows inside benches, tents, the stable or the rampart, and nothing hangs under water.
+- The dark pools of the wet lands are shallow water over peat with a soft rim, and only plants of wet feet stand in them. New file: shaders/include/ground_pool.gdshaderinc, used by voxel_terrain.gdshader and nature_plant.gdshader. Import after the merge.
+- Round cattails, finer ferns, softer bark and moss, more heather on the moor.
+
+Belorgard's two pins in test_biome_flora are renewed (66 plants gone, 4 new, caused by batch 9): accepted by the coordinator.
+
+**Bake key: it does not move**, by reading. The data is all under themes/fantasy/lands, which ShippedCache leaves out, and neither voxel_terrain_field.gd nor voxel_craft_job.gd is touched. test_shipped_cache was not run on this sha.
+
+Suites it reaches after your join: test_plants_in_place, test_biome_flora, test_nature, test_country_plants, test_home_plants, test_snow_weather, test_biome_looks, test_every_script_loads.
+
+Not in it: the black stepped river bank in the fen (SLOPES), and batch 11's lands (claude/prod-nature-b11, not READY).
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01F3vrUN41g5aKVWyAqQHwMr
