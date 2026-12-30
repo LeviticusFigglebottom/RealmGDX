@@ -5,6 +5,8 @@ extends SceneTree
 ##       metre, not for a number of places: how long the line is depends on the cliff (-- old: counts it on the cliff in blocks)
 ##   FR2 a journey begun before ground 4 has the carpet it had: nothing there
 ##   FR3 they stand on the ground of the rim, none in the air and none buried
+##   FR4 the still water above the falls ends at the ground's own line: no wet cell lies beside a dry one whose ground is under the water.
+##       Planted: the water cut three metres from the river's bank line, whatever the ground does there
 ## What the row was before (until 30 December): more than 60 places where turf lies LEVEL with wet rock, three quarters of them dressed, and in
 ## FR2 more than 30 things new in ground 4. Its numbers: the cliff in blocks 113 places, 113 dressed, 74 new things (green); the grown rock
 ## 0 places, 0 things (red), for there turf and rock lie in one slope and no such place is left. So the line is now every border between turf
@@ -92,6 +94,58 @@ func _share(line: PackedVector3Array, things: PackedVector3Array) -> float:
 	return float(_near(line, things)) / maxf(float(line.size()), 1.0)
 
 
+const STILL := Rect2(-112, -212, 60, 38)
+
+## The water of a cell of half a metre above the falls: the country's river (RegionWater.reach_top) or the valley's own, or -1000.
+func _wet(lv: LivingValley, f: VoxelTerrainField, li: int, lj: int) -> float:
+	var w: float = lv.world.overworld._water_top(li, lj)
+	var rg: RegionPager = lv.world.region
+	if w < -999.0 and is_instance_valid(rg) and not rg.design.bel_reach.is_empty():
+		w = RegionPager.Water.reach_top(rg.design, f, li, lj)
+	return w
+
+
+## Places where that water ends though the ground beside it lies under its level. `cut`: the water ends so far from the river's line. The
+## falls' own edge is none: there the sheet goes on (VoxelOverworld._falls_task).
+func _open_ends(lv: LivingValley, f: VoxelTerrainField, cut: float) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	var li0 := int(floor((STILL.position.x - f.x0) * 2.0))
+	var lj0 := int(floor((STILL.position.y - f.z0) * 2.0))
+	for lj in range(lj0, lj0 + int(STILL.size.y * 2.0)):
+		for li in range(li0, li0 + int(STILL.size.x * 2.0)):
+			var x := f.x0 + (float(li) + 0.5) * 0.5
+			var z := f.z0 + (float(lj) + 0.5) * 0.5
+			var w := _wet(lv, f, li, lj)
+			if w < -999.0 or f.river_edge_at(x, z) >= cut:
+				continue
+			for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var nx := x + 0.5 * d.x
+				var nz := z + 0.5 * d.y
+				if nz > VoxelOverworld.FALLS_TOP_Z - 2.2:
+					continue
+				if _wet(lv, f, li + d.x, lj + d.y) > -999.0 and f.river_edge_at(nx, nz) < cut:
+					continue
+				var lo := 1 << 30
+				for k in 4:
+					lo = mini(lo, f.cell_h((li + d.x) * 2 + (k & 1), (lj + d.y) * 2 + (k >> 1)))
+				if float(lo) * 0.25 < w - 0.1:
+					out.append(Vector3(nx, float(lo) * 0.25 - w, nz))
+	return out
+
+
+## A map of the still water for the eye, asked with -- map: ground under the water's level in quarters, `.` wet, `#` ground above it.
+func _map(lv: LivingValley, f: VoxelTerrainField) -> void:
+	for lj in range(int((-200.0 - f.z0) * 2.0), int((-170.0 - f.z0) * 2.0)):
+		var row := ""
+		for li in range(int((-100.0 - f.x0) * 2.0), int((-58.0 - f.x0) * 2.0)):
+			var lo := 1 << 30
+			for k in 4:
+				lo = mini(lo, f.cell_h(li * 2 + (k & 1), lj * 2 + (k >> 1)))
+			var under := int(floor((VoxelOverworld.UPPER_WATER_Y - 0.1 - float(lo) * 0.25) * 4.0))
+			row += "." if _wet(lv, f, li, lj) > -999.0 else ("#" if under < 0 else str(mini(under, 9)))
+		print("FAIL-LIST %.2f %s" % [f.z0 + (float(lj) + 0.5) * 0.5, row])
+
+
 func _run() -> void:
 	var dir := OS.get_user_data_dir().path_join("falls_rim")
 	DirAccess.make_dir_recursive_absolute(dir)
@@ -132,6 +186,12 @@ func _run() -> void:
 		up += int(absf(q.y + 1.0 - y) > 0.3)
 	_ok(things.size() - on_line == old.size() and on_line > 30, "FR2 ground 3 keeps its %d things and has none of the %d new ones" % [old.size(), on_line])
 	_ok(off == 0 and up == on_line, "FR3 %d of the new ones off the ground; planted, a metre higher: %d" % [off, up])
+	var ends := _open_ends(lv, f, 1.0e6)
+	var cut := _open_ends(lv, f, 3.0)
+	if not ends.is_empty() or OS.get_cmdline_user_args().has("map"):
+		_map(lv, f)
+	_ok(ends.is_empty(), "FR4 the still water ends in the air at %d places %s" % [ends.size(), str(ends.slice(0, 12))])
+	_ok(cut.size() > 8, "FR4 planted, the water cut three metres from the river's line: %d places" % cut.size())
 	await Lib.close(self, lv)
 	print("test_falls_rim: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 	quit(1 if fails > 0 else 0)
