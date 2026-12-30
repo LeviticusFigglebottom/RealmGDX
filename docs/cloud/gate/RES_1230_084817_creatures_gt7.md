@@ -1,10 +1,14 @@
 # RES 1230_084817_creatures_gt7
-- **in work, 4 to go**, GT7, 2026-12-30 08:50 UTC. claude/prod-creatures-b11 a2747b614. **Taken by GT7, 08:48 UTC: test_every_script_loads, test_wild_monsters, test_db_boss_bodies, test_db_trophy.** What is not named here is not mine.
+- **in work, 3 to go**, GT7, 2026-12-30 08:51 UTC. claude/prod-creatures-b11 a2747b614. **Taken by GT7, 08:48 UTC: test_every_script_loads, test_wild_monsters, test_db_boss_bodies, test_db_trophy.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **0 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **0 green, 1 red.** SCRIPT ERROR lines: 2. Orphan or leak lines: 0 suites.
 
 ## Red
-none
+- `test_wild_monsters` rc 1, 64 s, 2 SCRIPT ERROR, peak 3370 MB, 1 beside at start
+    - SCRIPT ERROR: Invalid access to property or key 'getting_on' on a base object of type 'Nil'.
+    - SCRIPT ERROR: Invalid access to property or key 'getting_on' on a base object of type 'Nil'.
+    - FAIL: WILD-18 a live body plays its idle, and its signature once, before any blow  (["leshy: signature not first [\"feed\", \"walk\"], again [\"walk\", \"stand\", \"idle\", \"stand\"]", "ghoul: signature not first [\"feed\", \"walk\"], again [\"walk\", \"stand\", \"idle\", \"stand\"]", "dire_boar: signature not first [\"feed\", \"walk\"], again [\"walk\", \"stand\", \"idle\", \"stand\"]", "griffin: signature not firs
+    - SUMMARY: 25/26 PASS, 1 FAIL
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
