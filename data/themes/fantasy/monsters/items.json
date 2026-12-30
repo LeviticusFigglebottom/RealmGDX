@@ -926,7 +926,10 @@
   "lent_pebble": {"name": "White pebble, still warm", "desc": "It was inside for a while, and was well looked after."},
   "loose_thread": {"name": "Thread without its button", "desc": "It has been left just as long as is needed to sew one on."},
   "snail_nuts": {"name": "Snail's shell with two hazelnuts", "desc": "For the winter. Somebody did not know what you people eat."},
-  "spare_button": {"name": "Button like all your others", "desc": "One less to lose. The hill counted it out to you."}
+  "spare_button": {"name": "Button like all your others", "desc": "One less to lose. The hill counted it out to you."},
+  "gnawed_buckle": {"name": "Buckle, much gnawed", "desc": "It belongs to a strap, and that belongs to a leg, and that is a long story."},
+  "hounds_burr": {"name": "Burr out of an old hound's coat", "desc": "She held still for it. That does not happen to everybody."},
+  "saints_candle": {"name": "Candle end from Saint Alduin's", "desc": "It smells of wax and, when it is warm, ever so little of dog."}
  },
  "instance_grammar": {
   "victim_belongings": [

@@ -753,7 +753,10 @@
   "lent_pebble": "a white pebble, still warm",
   "loose_thread": "a thread without its button",
   "snail_nuts": "a snail's shell with two hazelnuts",
-  "spare_button": "a button like all your others"
+  "spare_button": "a button like all your others",
+  "gnawed_buckle": "a buckle, much gnawed",
+  "hounds_burr": "a burr out of an old hound's coat",
+  "saints_candle": "a candle end from Saint Alduin's"
  },
  "templates": {
   "shrine": {

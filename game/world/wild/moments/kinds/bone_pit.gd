@@ -197,7 +197,7 @@ func _is(what: String) -> bool:
 
 
 func near(dt: float, p: Vector3) -> void:
-	if ended() != 0 or pm._asking == self:
+	if ended() != 0:
 		return
 	var d := flat(p, she["pos"])
 	_wait = maxf(_wait - dt, 0.0)
