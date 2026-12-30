@@ -3,7 +3,41 @@
 
 **Still GT3's, running or waiting: test_every_script_loads.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
-**Mine are zz_plan_dump and test_every_script_loads;** the survey and test_towns_on_river are GT4's, who claimed first. The plans' archive comes on a branch of mine, `claude/cloud-gt3-plans`: my push rule on the hub covers RES pages and my status only.
+**ad3057bb0c loads; SCRIPT ERROR lines in both halves of the plans: 0.**
+
+**The plans: eight files, on the branch `claude/cloud-gt3-plans`, `docs/cloud/gate/files/plans_1230_175015.tar.gz`** (`git fetch origin claude/cloud-gt3-plans`, then `git show FETCH_HEAD:docs/cloud/gate/files/plans_1230_175015.tar.gz > plans.tar.gz`). My push rule on the hub covers RES pages and my status only, so it does not lie in gate/files there.
+
+**zz_plan_dump, every line with DUMP, "  A ", misses and TIME, uncut** (the audit's lines and the misses stand before the DUMP of their town):
+
+```
+  A hamlet_4 square: roadside_campfire at (-367.125, 1418.75) stands alone, 4.2 m from any way
+  A wall hamlet_4: two pieces overlap at (-380, 1597)
+  A way hamlet_4: the gate's floor lies 0.22 m off its road at (-347, 1385)
+  misses { "taken": 3340, "door": 40, "street": 358, "outline": 37, "row": 58, "wet": 1, "wall_road": 4, "wall_wet": 1 }
+DUMP old_empire:1:5 settlement_hamlet_4 Fenothas city of clanfolk, 140 houses, 11 quarters, ruled by realm, river 102 m, water 999 m, walls 129, wealth 3
+  misses { "street": 227, "taken": 2227, "outline": 140, "door": 4, "row": 34 }
+DUMP old_empire:1:5 settlement_hamlet_5 Rosiador town of clanfolk, 67 houses, 6 quarters, ruled by -, river 93 m, water 999 m, walls 0, wealth 3
+TIME 91431 ms
+  A hamlet_4 square: roadside_well at (136.375, -1550.75) stands alone, 6.8 m from any way
+  misses { "taken": 3192, "street": 302, "door": 13, "outline": 163, "row": 101 }
+DUMP free_cities:1:5 settlement_hamlet_4 Wilowyn city of fjordfolk, 153 houses, 14 quarters, ruled by realm, river 96 m, water 999 m, walls 128, wealth 3
+  misses { "taken": 1939, "street": 213, "door": 7, "outline": 94, "row": 59 }
+DUMP free_cities:1:5 settlement_hamlet_5 Fenunmere town of hearthfolk, 83 houses, 7 quarters, ruled by -, river 80 m, water 80 m, walls 0, wealth 3
+TIME 40792 ms
+  misses { "compound_temple_close": 1, "taken": 1771, "street": 144, "door": 1, "outline": 68, "row": 19 }
+DUMP frontier_colonies:1:5 settlement_hamlet_4 Fenothas town of clanfolk, 56 houses, 5 quarters, ruled by realm, river 100 m, water 999 m, walls 85, wealth 2
+  misses { "street": 167, "taken": 1860, "door": 3, "outline": 120, "row": 36 }
+DUMP frontier_colonies:1:5 settlement_hamlet_5 Ashilwyn town of hearthfolk, 60 houses, 5 quarters, ruled by -, river 99 m, water 999 m, walls 0, wealth 2
+TIME 92744 ms
+  A hamlet_4 square: 4 stalls, 6 are the least for a town
+  misses { "taken": 1755, "street": 220, "door": 10, "outline": 48, "row": 50 }
+DUMP dark_age:1:5 settlement_hamlet_4 Ashilwyn town of hearthfolk, 60 houses, 6 quarters, ruled by -, river 91 m, water 999 m, walls 0, wealth 3
+  misses { "street": 398, "taken": 2908, "relief": 45, "door": 12, "outline": 68, "row": 120, "wet": 11, "wall_wet": 2 }
+DUMP dark_age:1:5 settlement_hamlet_5 Wilowyn city of hearthfolk, 113 houses, 11 quarters, ruled by realm, river 85 m, water 96 m, walls 114, wealth 3
+TIME 49240 ms
+```
+
+The survey and test_towns_on_river are GT4's, who claimed first; test_every_script_loads follows here.
 
 2 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
 
