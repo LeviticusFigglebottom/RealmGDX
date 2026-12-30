@@ -4,6 +4,63 @@
 
 **Taken by GT11, 16:28 UTC: test_every_script_loads, test_settlement_placement, test_settlement_voice, test_settlement_looks, test_settlement_animals, test_settlement_services, test_settlement_dress, test_quarter_edge_places, test_quarters, test_hamlets_whole, test_biome_looks, test_roadside, test_region_pages, test_wide_journey, test_post_rail, test_wall_grain, test_db_mouths, test_we_water_unit, test_hamlet_book, tests/ui/test_place_signs.gd, test_we_settlement_sky.** What is not named here is free.
 
+- test_place_signs is the one of game/tests/ui, as asked; this morning's (1230_015542) was the one of game/tests/wild.
+
+**Then (3d268baf, 1230_150412) and now (93897a24), red rows:**
+
+| suite | then | now | |
+|---|---|---|---|
+| test_every_script_loads | - | 0 | not run then |
+| test_settlement_voice | - | 0 | not run then |
+| test_settlement_placement | - | 2 | not run then |
+| test_settlement_animals | - | 0 | not run then |
+| test_settlement_services | - | 0 | not run then |
+| test_settlement_looks | - | 0 | not run then |
+| test_settlement_dress | 3 | 1 | 1 row(s) gone; others as they were or nearly |
+| test_quarters | 5 | 3 | 1 row(s) gone; **1 new**; others as they were or nearly |
+| test_biome_looks | 2 | 2 | others as they were or nearly |
+| test_hamlets_whole | 1 | 1 | the same to the digit |
+
+**Every red row uncut, with the indented lines straight before it:**
+
+test_settlement_placement
+```
+FAIL nothing loose, nothing askew: 4 faults { "hamlet_2": 1, "hamlet_1": 2, "hamlet_3": 1 }
+FAIL a well in the middle of the way is caught
+```
+
+test_settlement_dress
+```
+settlement_hamlet_1  (trade, scatter): 6 buildings, 3 homes, 0 ringed yards, 0 paddocks, 0 rings built, 12 props, 13 trees, 15 pads, rails 1, stalls 0, model repeats 0; rings {  }
+     settlement_hamlet_2  (iron, street): 6 buildings, 3 homes, 2 ringed yards, 0 paddocks, 2 rings built, 15 props, 13 trees, 13 pads, rails 1, stalls 0, model repeats 0; rings {  }
+     settlement_hamlet_3  (grain, green): 6 buildings, 3 homes, 0 ringed yards, 0 paddocks, 0 rings built, 14 props, 22 trees, 17 pads, rails 1, stalls 0, model repeats 0; rings {  }
+     settlement_hamlet_4  (timber, green): 5 buildings, 3 homes, 0 ringed yards, 1 paddocks, 1 rings built, 10 props, 42 trees, 23 pads, rails 1, stalls 0, model repeats 0; rings {  }
+     settlement_hamlet_5  (grain, cross): 5 buildings, 2 homes, 0 ringed yards, 0 paddocks, 0 rings built, 10 props, 44 trees, 31 pads, rails 1, stalls 0, model repeats 0; rings {  }
+     q0: open at (-500.7, 440.2)
+     settlement_hamlet_3: q0: street 1 crosses its edge at (-626.6, -769.3) and is no way in
+     q0: open at (-627.7, -766.7)
+FAIL seed 2: the rule holds on 5 settlements (3 breaches)
+```
+
+test_quarters
+```
+FAIL seed 1 hamlet_9: no fault ["hamlet_9 quarter q0 forge_yard: its middle is a smith_stock, not its forge_yard"]
+FAIL seed 3 hamlet_3: no fault ["hamlet_3 quarter q0 pens: its middle is a water_trough, not its great_pens"]
+FAIL seed 3 hamlet_5: no fault ["hamlet_5 quarter q0 market_green: its middle is a bench, not its market_cross"]
+```
+
+test_biome_looks
+```
+FAIL the map builds on workers in 34044 ms
+FAIL every border changes colour over >= 20 m ([13, 13, 13, 15, 15, 21, 25, 33, 34, 34, 36, 37, 41, 41, 43, 45, 45, 47, 48, 48, 49, 49, 49, 50, 52, 52, 54, 58, 61, 63, 64, 66, 68, 70, 71, 73, 78, 79, 79, 80, 81, 82, 83, 90, 104, 105, 107, 108, 111, 113, 119, 120, 120, 122])
+FAIL: 354 passed, 2 failed
+```
+
+test_hamlets_whole
+```
+FAIL the audit finds no fault in any of them ["4 hot hamlet_2: hamlet_2 quarter: a field lies 1.06 m off its land at (431.1891, 60.93359)", "4 hot hamlet_4: hamlet_4 quarter q0 pens: its middle is a water_trough, not its great_pens"]
+```
+
 Still to come: test_db_mouths, test_hamlet_book, test_place_signs, test_post_rail, test_quarter_edge_places, test_region_pages, test_roadside, test_settlement_placement (again), test_wall_grain, test_we_settlement_sky, test_we_water_unit, test_wide_journey
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
