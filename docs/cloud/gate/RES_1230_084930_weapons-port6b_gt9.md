@@ -6,6 +6,7 @@
 
 - **test_big_foe_camera: still 53 of 58 red, the same count as on 9bdfbfca** (GT12, twice, 1230_030317), so nothing since has moved it. 51 are BC1, one BC3, one BC5 ("he is gone: 0.00, then 0.00, turn 0.00"). What fails is nearly always the same: the foe's left hand (`weapon_l`) in his `rear` and `rear2` poses is hidden from the lens at 0.6 to 1.0 m. Such figures 53 times over speak for one cause, the new rear poses or the lens itself, and not for 53. The suite is not on cloud-z-r29, so there is no base to compare with.
   - BC3 is the test's: it holds a shoulder of 0.00000000000032 against 0.0. `is_equal_approx` ends it.
+- test_db_bosses_unit BU12: as on 185da8937a, the test is behind your change of the Warden's two halves; why, and what would mend the row, stands in RES_1230_084331_weapons-port5_gt9. The base run beside it is on cloud-z-r29 fe6863b680.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
