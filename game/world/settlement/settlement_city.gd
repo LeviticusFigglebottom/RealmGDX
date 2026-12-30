@@ -788,7 +788,7 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	for cp: Dictionary in comp:
 		var ch: Array = cp["rule"]["half"]
 		var about := 9.0 if is_town and float(ch[0]) > 10.0 else 4.0          # its lane, and a row of houses between it and the next street
-		area += (float(ch[0]) + about) * (float(ch[1]) + about) * 4.0
+		area += (float(ch[0]) + about) * (float(ch[1]) + about) * (8.0 if String(cp["id"]) == SeatPlan.ID and tier != "capital" else 4.0)      # the ways that cross a small place leave little whole ground: it is as large as its seat needs
 	if style.has("round_m"):
 		# what the ring cannot seat stands along short lanes that leave it like spokes, never in a row down the road
 		var rest := maxi(target - int(TAU * float(style["round_m"]) / 10.5 * 0.8), 0)
@@ -862,8 +862,8 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	var placed: Array = []
 	for cp2: Dictionary in comp:
 		var at := _place_compound(g, cp2, districts, sq_rect, s, ent)
-		for more: Variant in (cp2["rule"].get("reliefs", []) as Array).slice(1) if at.is_empty() else []:      # no realm is without its seat for a little slope
-			at = _place_compound(g, cp2, districts, sq_rect, s, ent, float(more))
+		for more: Variant in cp2["rule"].get("reliefs", []) if at.is_empty() else []:      # no realm is without its seat for a little slope: every yard is looked at then
+			at = _place_compound(g, cp2, districts, sq_rect, s, ent, float(more), 2.0)
 			if not at.is_empty():
 				break
 		if at.is_empty():
@@ -1222,7 +1222,7 @@ static func _compounds(r: Dictionary, tr: Dictionary, cplan: Dictionary, work: A
 
 
 ## Ground for a compound: the clear place nearest its district's anchor, its front to the nearest main street.
-static func _place_compound(g: Ground, cp: Dictionary, districts: Array, sq_rect: Rect2, s: int, ent: int, relief := 0.0) -> Dictionary:
+static func _place_compound(g: Ground, cp: Dictionary, districts: Array, sq_rect: Rect2, s: int, ent: int, relief := 0.0, step := 5.0) -> Dictionary:
 	var rule: Dictionary = cp["rule"]
 	if relief <= 0.0:
 		relief = float(rule["reliefs"][0]) if rule.has("reliefs") else float(rule.get("relief_m", 2.5))
@@ -1239,9 +1239,10 @@ static func _place_compound(g: Ground, cp: Dictionary, districts: Array, sq_rect
 		aim = g.c + g.dirs[int(RealmRng.draw_f01(s, ent, C_PLACE, 5 + int(cp.get("n", 0))) * 24.0) % 24] * near * g.out_r[0]
 	var best := INF
 	var out := {}
-	for dx in range(-22, 23):
-		for dz in range(-22, 23):
-			var p := g.c + Vector2(float(dx), float(dz)) * 5.0
+	var far := int(110.0 / step)
+	for dx in range(-far, far + 1):
+		for dz in range(-far, far + 1):
+			var p := g.c + Vector2(float(dx), float(dz)) * step
 			var cost := p.distance_to(aim)
 			if cost >= best:
 				continue
