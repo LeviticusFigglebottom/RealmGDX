@@ -70,7 +70,9 @@ static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
 
 static func after(t: Variant, p: Variant, m: PlaceMoment) -> bool:
 	if p.v.player_actor is CharacterBody3D:                    # and down it again, and off the roofs
-		await p.walk_keys(m.foot_at + m.out * 1.3, 0.4, 16.0)
+		for tries in 4:                                          # (on a ladder one comes no nearer, and the walking hand lets go after four seconds)
+			if m.me().y > m.foot_at.y + 0.4:
+				await p.walk_keys(m.foot_at + m.out * 1.3, 0.4, 16.0)
 		await p.frames(20)
 		t._gate("CD4", m.me().y < m.foot_at.y + 0.5, "and down it again", "%.2f m over its foot" % (m.me().y - m.foot_at.y))
 		if m.foot_at.y > m.floor_y + 1.6:
