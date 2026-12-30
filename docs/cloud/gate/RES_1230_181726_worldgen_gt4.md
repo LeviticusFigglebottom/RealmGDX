@@ -1,10 +1,10 @@
 # Result 1230_181726_worldgen_gt4 (final)
 - branch: claude/prod-worldgen-five-try5; run on b8826b7b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 0 pass, 1 not green; SCRIPT ERROR 0
+- 0 pass, 0 not green; SCRIPT ERROR 0
 
-**STOP on b8826b7b64: the data file of the last change is not in the commit.** `RegionPlanner._whys` (region_planner.gd 2002 and on) reads `far.on_river.why` and `far.on_river.told`; data/themes/fantasy/lands/quarter_ground.json on this sha still has the block of before: `off_share, pad_share, gap_m, above_m, bridge_m, head_m, on_m`. So `_whys` breaks off with a SCRIPT ERROR at every plan of number 5, no reason is ever tried, and every town and city ends as "market", away from the river. That holds for whatever lays a country here (plan dump, survey, seat, towns), so no figure on this sha is number 5's own.
+**STOP on b8826b7b64: quarter_ground.json lacks two keys that the planner now reads.** (Corrected 18:35: GT4 first wrote that the file was not committed. It was, with `town_whys` in it; only its `region_towns.far.on_river` block, line 291, was not changed with it.) `RegionPlanner._whys` (region_planner.gd 2002 and on) reads `far.on_river.why` and `far.on_river.told`; data/themes/fantasy/lands/quarter_ground.json on this sha has in that block: `off_share, pad_share, gap_m, above_m, bridge_m, head_m, on_m`. So `_whys` breaks off with a SCRIPT ERROR at every plan of number 5, no reason is ever tried, and every town and city ends as "market", away from the river. That holds for whatever lays a country here (plan dump, survey, seat, towns), so no figure on this sha is number 5's own.
 
-GT4 has stopped test_towns_on_river and zz_survey and not begun test_seat_in_reach. With the json pushed, name the new sha and GT4 runs all three at once; the tree is ready to be copied.
+GT4 has stopped test_towns_on_river and zz_survey and not begun test_seat_in_reach. With `why` and `told` in that block, name the new sha and GT4 runs all three at once; the tree is ready to be copied.
 
 The error, whole, and the 14 towns it had printed:
 ```
@@ -26,12 +26,3 @@ free_cities 2: city Halilmere, why here: market; water 912 m, bridge 975 m, 3 wa
 free_cities 2: town Caelenmere, why here: market; water 827 m, bridge 1572 m, 3 ways, land round it [-3, -1, -1, -7, -6, -2, 5, 5]
 ```
 
-| suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
-|---|---|---|---|---|---|---|---|
-| zz_survey of four | frontier_colonies:2 shattered_provinces:2 dark_age:3 dark_age:3:4 | RED (exit -15) | 85 | 3.1 | 0 | - | b8826b7b |
-
-zz_survey of four, the failing lines:
-```
-Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
-
-```
