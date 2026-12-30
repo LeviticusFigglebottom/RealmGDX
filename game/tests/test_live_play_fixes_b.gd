@@ -459,6 +459,7 @@ func _test_valley_architecture_and_draw_calls() -> void:
 			var mi := cur as MeshInstance3D
 			if mi.visible and mi.mesh != null:
 				mesh_surfaces += mi.mesh.get_surface_count()
+				print("ARCHPART %d %s" % [mi.mesh.get_surface_count(), str(vw.get_path_to(mi))])
 		elif cur is MultiMeshInstance3D:
 			var mmi := cur as MultiMeshInstance3D
 			if mmi.visible and mmi.multimesh != null and mmi.multimesh.mesh != null and mmi.multimesh.instance_count > 0:
