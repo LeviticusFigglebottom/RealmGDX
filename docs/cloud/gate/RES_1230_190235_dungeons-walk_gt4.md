@@ -1,6 +1,6 @@
-# Result 1230_190235_dungeons-walk_gt4 (part, 19:28 UTC, 2 to come)
+# Result 1230_190235_dungeons-walk_gt4 (part, 19:28 UTC, 1 to come)
 - branch: claude/prod-dungeons-r29-z; run on e92107fb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 1 pass, 2 not green; SCRIPT ERROR 1
+- 2 pass, 2 not green; SCRIPT ERROR 1
 
 **Neither walk can begin as asked: "PLAY_FAIL no mouth". The journey of seed 1 has no barrow, and run_db_play.gd always types seed 1** (line 63 of the copy of QA's boot, `value = 1`).
 
@@ -121,6 +121,7 @@ MOUTHS   chosen ["site_3 made_bearers_fire_1"]
 | walk with the fight | --fixed-fps 60 --place=bearers_fire | RED (exit 1) | 239 | 4.4 | 0 | - | e92107fb |
 | t_gt4_mouths | 1 2 3 4 5 6 | RED (exit 1) | 3 | 0 | 1 | - | e92107fb |
 | GT4 script: the mouths of six journeys | 1 2 3 4 5 6 | PASS | 169 | 3.3 | 0 | - | e92107fb |
+| walk whole on seed 2 | --fixed-fps 60 --place=bearers_fire --whole | PASS | 459 | 5.9 | 0 | 3 | e92107fb |
 
 walk with the fight, the failing lines:
 ```
@@ -137,4 +138,4 @@ t_gt4_mouths, the failing lines:
 SCRIPT ERROR: Parse Error: Cannot find member "LordHalls" in base "SiteDungeonRoster".
 ```
 
-To come: walk whole on seed 2, walk with the fight on seed 2
+To come: walk with the fight on seed 2
