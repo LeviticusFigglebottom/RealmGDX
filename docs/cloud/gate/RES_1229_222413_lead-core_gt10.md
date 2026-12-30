@@ -1,6 +1,6 @@
-# Result 1229_222413_lead-core_gt10 (part, 14 to come, by GT10)
+# Result 1229_222413_lead-core_gt10 (part, 13 to come, by GT10)
 - branch: claude/cloud-z-r29 @ 6cde8006; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **46 pass, 11 red, 14 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 14
+- **47 pass, 11 red, 13 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 14
 
 2 name(s) not on the branch, not run.
 
@@ -66,6 +66,7 @@
 | test_first_evening_keys | 6cde8006 | **FAIL** rc=1 | 283 | 6.8 | 0 |
 | test_rooms_kinds_1 | 6cde8006 | **FAIL** rc=1 | 164 | 3.2 | 0 |
 | test_playtest3_owner_route | 6cde8006 | **FAIL** rc=1 | 60 | 5.1 | 0 |
+| test_bow_in_play [--fixed-fps 60] | 6cde8006 | pass | 154 | 4.5 | 0 |
 | test_prop_collision (once more) | 6cde8006 | **FAIL** rc=4 | 104 | 4.5 | 0 |
 | test_prop_collision (base) | 86ae5988 | **FAIL** rc=4 | 78 | 4.4 | 0 |
 | test_villain_ears | 6cde8006 | pass | 40 | 3.1 | 0 |
