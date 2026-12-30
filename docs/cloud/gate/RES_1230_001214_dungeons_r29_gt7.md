@@ -1,7 +1,7 @@
 # RES 1230_001214_dungeons_r29_gt7
-- **in work, 2 to go**, GT7, 2026-12-30 06:13 UTC. claude/prod-dungeons-r29 6347eecd2. **Taken by GT7, 05:44 UTC: test_last_procession, test_last_procession_live, test_site_level_ahead, test_site_presets, test_site_puzzles, test_db_loot_rules, test_db_loot_roller, test_db_bosses_e2e, test_valley_site_dungeon_mount.** What is not named here is not mine.
+- **in work, 1 to go**, GT7, 2026-12-30 06:14 UTC. claude/prod-dungeons-r29 6347eecd2. **Taken by GT7, 05:44 UTC: test_last_procession, test_last_procession_live, test_site_level_ahead, test_site_presets, test_site_puzzles, test_db_loot_rules, test_db_loot_roller, test_db_bosses_e2e, test_valley_site_dungeon_mount.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **6 green, 4 red.** SCRIPT ERROR lines: 1. Orphan or leak lines: 2 suites.
+- **6 green, 5 red.** SCRIPT ERROR lines: 1. Orphan or leak lines: 2 suites.
 
 - Run on the branch's next requested commit, **1b989dd74** (1230_002523), which holds 6347eecd2. The head, 8b68ad182, is work in progress and not asked for.
 - `test_site_puzzles` S3: the family `bearers_fires` appears in no place of the regions looked at ("every family appears"); every other row is green.
@@ -22,6 +22,11 @@
 - `test_db_bosses_e2e:forty_lines` rc 1, 207 s, 0 SCRIPT ERROR, peak 5117 MB, 1 beside at start
     - [FAIL] BE5 what he kept is told on the screen: "Physician Maud Harrow the Black Physician falls. You take: blight ichor."
     - SUMMARY: 11/12 PASS, 1 FAIL
+- `test_db_barrow_e2e:forty_lines` rc 1, 171 s, 0 SCRIPT ERROR, peak 4770 MB, 1 beside at start
+    - [FAIL] BE1 at the barrow's mouth the HUD says what the key does -- [@interact] Go down into Hollowbone Barrow, by keys, keys
+    - [FAIL] BE2 in the room before his hall E reads what lies there -- [@interact] Read a grave-warden's tally, wrapped in oilcloth
+    - [FAIL] BE4 the hoard is his, and the HUD says what is in it -- The mound-king's grave-hoard, laid round the bier. / You take The Mound-King's Ring, A Sword That Has Killed, 14 cp, 2 pots of grave dust. / Year 100: The notches are old and somebody counted them. Wh
+    - SUMMARY: 8/11 PASS, 3 FAIL
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
