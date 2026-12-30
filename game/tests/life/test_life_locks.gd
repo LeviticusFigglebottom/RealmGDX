@@ -16,6 +16,7 @@ extends SceneTree
 ##   LK10 in a town of the country: a back door broken, loud; its people hear it, or the house wakes; or, unheard, the town misses it
 ##   LK11 the hooded man buys the lot
 ##   LK12 PLANTED FAULTS: with every lock plain the shop's says plain; with an emptied house full again he could go on all night
+##   LK14 the strongbox behind the stall: its key lifted from its owner's pocket opens it
 ##   LK13 zero script errors
 ##   godot --headless --path game --script res://tests/life/test_life_locks.gd
 
@@ -141,6 +142,13 @@ func charges() -> int:
 	return c.law().open_charges(slot()).size()
 
 
+func out_rows() -> String:
+	var rows: Dictionary = TownLifeLog.of(c.v.session).part(slot(), "locks").get("rows", {})
+	var ks: Array = rows.keys()
+	ks.sort()
+	return str(ks.map(func(k: String) -> Array: return [k, int(rows[k]["day"]), int(rows[k]["out"]), String(rows[k]["why"])]))
+
+
 func put_off() -> void:
 	await c.D.click("arrest:pay")
 	c.law().answer_all(slot())
@@ -223,7 +231,7 @@ func _story() -> void:
 
 	# ---- LK4: saved and loaded
 	Input.action_release(&"crouch")
-	var rec0 := str(TownLifeLog.of(c.v.session).part(slot(), "locks").get("rows", {}).keys())
+	var rec0 := out_rows()
 	var miss0: int = (c.law().thief(slot())["missing"] as Array).size()
 	await c.save_load()
 	c.v.hud.shown_hook = func(t: String) -> void:
@@ -231,7 +239,7 @@ func _story() -> void:
 		say("TOLD: %s" % t)
 	tl = c.tl()
 	var after: String = locks().refusal(c.v, biz("bakery"), TownModel.break_in()["act"])
-	c.gate("LK4", miss0 == 1 and (c.law().thief(slot())["missing"] as Array).size() == 1 and after.contains("4 days") and str(TownLifeLog.of(c.v.session).part(slot(), "locks")["rows"].keys()) == rec0,
+	c.gate("LK4", miss0 == 1 and (c.law().thief(slot())["missing"] as Array).size() == 1 and after.contains("4 days") and out_rows() == rec0,
 		"saved and loaded: the new lock and what is still to be missed", "%s | %s" % [after, str(c.law().thief(slot())["missing"])])
 
 	# ---- LK5: missed
@@ -417,6 +425,56 @@ func _story() -> void:
 	await c.D.click("fence_sell")
 	c.gate("LK11", had.size() >= 2 and marked().is_empty() and c.purse() > c0, "the hooded man buys the lot", "%s for %d" % [str(had), c.purse() - c0])
 	await c.D.click("leave")
+
+	# ---- LK14: the key of the strongbox behind the stall, out of its owner's pocket
+	var th := ValleyThiefLife.of(c.v)
+	var res: ValleyResidents = c.v.ai_director.residents
+	var owner_id := ValleyThiefLife.box_owner(c.v)
+	var has_key := false
+	var line14 := ""
+	for at_h: float in [20.75, 21.5, 19.75, 20.75, 21.5, 19.75, 20.75, 21.5]:
+		await c.pass_to_hour(at_h)
+		var a: ValleyResidents.Agent = null
+		for g: ValleyResidents.Agent in res.agents:
+			if int(c.v.session.deeds.store.person_by_key(StringName(g.key))) == owner_id and g.phase == ValleyResidents.PH_AT:
+				a = g
+		if a == null:
+			continue
+		res.external_hold[a.eid] = true           # STAGED: she stands where she stands while he comes up (as test_life_lock_purse does)
+		Input.action_press(&"crouch")
+		await c.seconds(0.3)
+		await LJ.walk_to(self, c.v, a.pos - Vector3(sin(a.yaw), 0.0, cos(a.yaw)) * 1.3, 0.0)
+		LJ.face(c.v, a.pos)
+		await c.seconds(0.3)
+		for _w in 200:
+			if eyes() == 0:
+				break
+			await c.D.frames(20)
+		if eyes() > 0:                            # too many about: another evening
+			res.external_hold.erase(a.eid)
+			Input.action_release(&"crouch")
+			continue
+		await c.D.press(&"steal")
+		await c.D.frames(3)
+		await c.D.click("lift:" + ValleyThiefLife.KEY)
+		line14 = "%s (odds %.2f)" % [th.last_line, th.last_odds]
+		res.external_hold.erase(a.eid)
+		Input.action_release(&"crouch")
+		say("her pocket: %s" % line14)
+		has_key = int(c.law().thief(slot())["box_key"]) == int(c.law().thief(slot())["box_n"])
+		await c.seconds(1.0)
+		if has_key:
+			break
+		await put_off()
+	await c.pass_to_hour(23.5)
+	await LJ.walk_to(self, c.v, ValleyThiefLife.box_at(c.v), 1.2)
+	await c.D.press(&"interact")
+	await c.D.frames(3)
+	var by_key: bool = await c.D.click("key")
+	var opened14: bool = "take" in c.D.card_ids()
+	await c.D.click("leave")
+	c.gate("LK14", has_key and by_key and opened14, "the strongbox's key out of its owner's pocket opens it", line14)
+	await put_off()
 
 	# ---- LK12: planted
 	await c.pass_to_hour(22.5)

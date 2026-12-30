@@ -116,12 +116,18 @@ func _days_work() -> void:
 	t0 = _now()
 	m0 = _purse()
 	went = await D.click("act:break_in")
+	# Since the locks (cloud X, ledger A30) the row opens the lock's own card and no die is thrown at it: he breaks it, and empties what is behind it.
+	# What was asked of the outcome is asked as before: half an hour, and either lighter by a thing and his coin, or caught.
+	for lock_row: String in ["locks:break", "act:break_in", "locks:take"]:
+		if lock_row in D.card_ids():
+			await D.click(lock_row)
 	var st1 := tl.state_of(v, shop)
 	var won := int(st1.get("till", 0)) < int(st0.get("till", 0)) and _purse() - m0 == int(st0["till"]) - int(st1["till"]) and str(st1["stock"]) != str(st0["stock"])
 	var caught := int(st1.get("friend", 0)) <= int(st0.get("friend", 0)) - 50 and _purse() == m0
 	_gate("WT7b", went and _now() - t0 >= 30 and _now() - t0 <= 32 and won != caught, "it takes half an hour, and either the shelf and till are lighter or he is caught at it",
 		"%d min, won %s, caught %s, purse %d -> %d, till %s -> %s" % [_now() - t0, won, caught, m0, _purse(), st0.get("till"), st1.get("till")])
 	await D.click("leave")
+	ValleyLaw.of(v.session).answer_all(v.local_slot)      # STAGED since the locks: caught or seen he is charged now, and the watch would end the test's day
 	var other := _biz("bakery")
 	var kinds_shut := not tl.is_open_now(v, other)
 	var second: Dictionary = tl.do_act(v, other, "break_in")

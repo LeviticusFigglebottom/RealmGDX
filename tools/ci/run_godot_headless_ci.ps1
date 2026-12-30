@@ -70,6 +70,7 @@ $godotSuites = @(
     @{ Name = "test_every_script_loads"; Script = "res://tests/test_every_script_loads.gd" },
     @{ Name = "test_life_stealth"; Script = "res://tests/life/test_life_stealth.gd" },
     @{ Name = "test_life_lock_purse"; Script = "res://tests/life/test_life_lock_purse.gd" },
+    @{ Name = "test_life_locks"; Script = "res://tests/life/test_life_locks.gd" },
     @{ Name = "test_weather_acts"; Script = "res://world/weather/tests/test_weather_acts.gd" },
     @{ Name = "test_we_house_unit"; Script = "res://tests/life/test_we_house_unit.gd" },
     # Cloud WE: the wind on arrows, the mark that shows it, its planted faults (seconds).

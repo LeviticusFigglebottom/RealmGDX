@@ -20,6 +20,7 @@ extends RefCounted
 ## The catches themselves are the lock model's own rows (the session's heist sim). A night begins at `NIGHT_FROM` in the morning.
 
 const PART := "locks"
+const MONEY := "coin"                  # theme-lint: ok (the effect schema's key, and the strongbox's own)
 const NIGHT_FROM := 300                # minutes: five in the morning, when no shutter is forced any more
 
 
@@ -324,8 +325,13 @@ func _caught(tl: TownLife, lv: Node, b: Dictionary, st: Dictionary, r: Dictionar
 	_shut(lv, b, r, night(lv) + 1, "woken")
 	last["caught"] = true
 	var c: Dictionary = _act["chance"]
+	var lose: Array = (c["lose"] as Array).duplicate(true)
+	if not _abroad(tl, lv, b):                # at home a town house's own crime had no witness and so no charge: its keeper is one
+		for e: Dictionary in lose.filter(func(x: Dictionary) -> bool: return x.has("law")):
+			_cry(lv, b, StringName(String(e["law"])), e != lose.filter(func(x: Dictionary) -> bool: return x.has("law"))[0])
+			lose.erase(e)
 	var out := tl.finish_act(lv, b, st, _act, "thief", {"ok": true, "won": false, "text": String(c.get("lose_text", "")),
-		"effects": ((_act.get("effects", []) as Array) + (c["lose"] as Array)).duplicate(true)})
+		"effects": (_act.get("effects", []) as Array).duplicate(true) + lose})
 	tl.present_main(lv, String(out["text"]))
 	return out
 
@@ -345,9 +351,29 @@ func _seen(tl: TownLife, lv: Node, b: Dictionary, r: Dictionary, kind: StringNam
 	return true
 
 
+static func _abroad(tl: TownLife, lv: Node, b: Dictionary) -> bool:
+	return int(tl.town_of(lv, String(b["sid"])).get("settlement_id", 0)) != 0
+
+
+## The keeper of a house of the home town has him by the sleeve: they know the face and cry out, and the watch hears of it. They are
+## entered among the people the first time, as the night watchman is (ValleyDeeds.know_night_watch).
+static func _cry(lv: Node, b: Dictionary, kind: StringName, quiet: bool) -> void:
+	var dl := ValleyThiefLife._dl(lv)
+	var pr: ValleyDeedsPresenter = lv.call(&"_deeds_presenter")
+	var st: Object = dl.ensure()
+	var key := StringName(String((b["house"] as Dictionary).get("keeper_key", "")) if b.get("house") is Dictionary else "house_%s_%s" % [String(b["kind"]), String(b["keeper"]).to_snake_case()])
+	var id := int(st.person_by_key(key))
+	if id == 0:
+		id = int(st.add_person({"key": key, "name": String(b["keeper"]), "first": String(b["keeper"]).get_slice(" ", 0), "sex": "n", "age_band": "adult", "role": "role.merchant",
+			"job": "merchant", "traits": [0, 0, 0, 0, 0, 0, 0, 0], "attributes": [50, 50, 50, 50, 50], "wealth": 40, "home": int(st.venue), "location": int(st.venue)}))
+	var rec: Dictionary = dl.record(TownLife._slot(lv), kind, {"victim": id, "pos": ValleyStealth.body_of(lv).global_position, "observers": pr.observers(), "los": pr._los,
+		"magnitude": 0.6, "subkind": "lockbox", "by_stealth": true, "caught": true, "cries": true})
+	pr._done(rec, quiet)
+
+
 ## A deed at the house `b`: a town of the country hears of it as of any theft there; at home it goes the strongbox's way.
 func _deed(tl: TownLife, lv: Node, b: Dictionary, kind: StringName, eyes: Array = []) -> Dictionary:
-	if int(tl.town_of(lv, String(b["sid"])).get("settlement_id", 0)) != 0:
+	if _abroad(tl, lv, b):
 		ValleyLawLife.of(lv).towns_of(lv).business_deed(b, String(kind), false, eyes)
 		return {}
 	var pr: ValleyDeedsPresenter = lv.call(&"_deeds_presenter")
@@ -363,15 +389,15 @@ func _deed(tl: TownLife, lv: Node, b: Dictionary, kind: StringName, eyes: Array 
 func holds_now(lv: Node, b: Dictionary, act: Dictionary) -> Dictionary:
 	var tl := ValleyLife.of(lv).provider("townlife") as TownLife
 	var st := tl.state_of(lv, b)
-	var out := {"goods": {}, "coin": 0, "row": ""}
+	var out := {"goods": {}, MONEY: 0, "row": ""}
 	var till := int(st.get("till", 0))
 	for e: Dictionary in ((act["chance"] as Dictionary)["win"] as Array):
 		var k := String(e.keys()[0])
 		match k:
-			"coin":  # theme-lint: ok (the effect schema key)
-				out["coin"] += mini(int(e[k]), till)
+			MONEY:
+				out[MONEY] += mini(int(e[k]), till)
 			"till_take":
-				out["coin"] += roundi(float(till) * float(e[k]))
+				out[MONEY] += roundi(float(till) * float(e[k]))
 			"good":
 				out["goods"][String((e[k] as Array)[0])] = int((e[k] as Array)[1])
 			"steal":
@@ -402,11 +428,11 @@ func _take(tl: TownLife, lv: Node, b: Dictionary, st: Dictionary, r: Dictionary)
 		law.pocket(TownLife._slot(lv), g, int(got["goods"][g]), 0.5)
 	if String(got["row"]) != "":
 		(st["stock"] as Dictionary)[got["row"]] = maxi(0, int((st["stock"] as Dictionary)[got["row"]]) - 1)
-	st["till"] = int(st.get("till", 0)) - int(got["coin"])
-	tl.pay(lv, int(got["coin"]))
+	st["till"] = int(st.get("till", 0)) - int(got[MONEY])
+	tl.pay(lv, int(got[MONEY]))
 	var c: Dictionary = _act["chance"]
 	var eff: Array = (_act.get("effects", []) as Array).duplicate(true)
-	eff.append_array((c["win"] as Array).filter(func(e: Dictionary) -> bool: return not String(e.keys()[0]) in ["coin", "till_take", "good", "steal"]))      # theme-lint: ok (effect schema keys)
+	eff.append_array((c["win"] as Array).filter(func(e: Dictionary) -> bool: return not String(e.keys()[0]) in [MONEY, "till_take", "good", "steal"]))
 	var text := "%s %s" % [String(c.get("win_text", "")), word("took", b, {"what": what})]
 	if holds(lv, b) == "lent":
 		eff.append({"friend": _key("betrayed")})
@@ -426,6 +452,6 @@ func _take(tl: TownLife, lv: Node, b: Dictionary, st: Dictionary, r: Dictionary)
 func _will_be_missed(lv: Node, b: Dictionary, rec: Dictionary, what: String) -> void:
 	if not (rec.get("witnesses", []) as Array).is_empty():
 		return
-	var h: Array = (ValleyStealth.doc().get("purse", {}) as Dictionary).get("miss_h", [1, 3])
+	var h: Array = (ValleyStealth.doc().get("purse", {}) as Dictionary).get("miss_h", [1, 3])      # theme-lint: ok (a table's name)
 	var hours := RealmRng.draw_int_range(TownLife._seed(lv.get(&"session")), absi(String(b["bid"]).hash()), RealmRng.STREAM_PPL_WITNESS, int(rec["tick"]), 0x52, int(h[0]), int(h[1]))
 	(ValleyThiefLife._law(lv).thief(TownLife._slot(lv))["missing"] as Array).append({"ev": int(rec.get("event", 0)), "who": 0, "at": int(rec["tick"]) + hours * 60, "what": what, "by": String(b["keeper"])})
