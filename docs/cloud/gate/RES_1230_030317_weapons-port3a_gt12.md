@@ -6,7 +6,7 @@
 
 **The game compiles again.** test_every_script_loads names one file only, a film tool: `tools/visual_audit/place_film.gd`, whose `_set(foe, me)` has the name of an engine method with another signature. Another name for that function should make the suite green. Not repeated: a parse error does not change by running it again.
 
-**Red twice, the second time alone, with the same numbers:** test_net_flask NF12, test_place_fight PF12 and PF13, test_big_foe_camera BC1 (nine foes; the hidden and outside counts are below), test_combat_brains BRAIN-08 (the skirmisher keeps 2.6 m where 3 to 4 is asked). So these are not load. test_place_fight and test_big_foe_camera are new on this branch and have no base; the older ones run on the branch point with cloud-z-r29, 4ea5a3793e (rows .on_base_4ea5a379).
+**Red twice, the second time alone, with the same numbers:** test_net_flask NF12, test_place_fight PF12 and PF13, test_big_foe_camera BC1 (nine foes; the hidden and outside counts are below), test_combat_brains BRAIN-08 (the skirmisher keeps 2.6 m where 3 to 4 is asked). So these are not load. Only test_combat_brains was there at the branch point with cloud-z-r29 (4ea5a3793e) and runs on it (row .on_base_4ea5a379); test_net_flask, test_place_fight and test_big_foe_camera came with the port and have no base.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | beside at start |
 |---|---|---|---|---|---|---|
