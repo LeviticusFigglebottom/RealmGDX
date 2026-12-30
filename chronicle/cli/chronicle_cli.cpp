@@ -533,7 +533,9 @@ int main(int argc, char** argv) {
             for (auto& f : cw.factions)
                 if ((f.flags & FF_ALIVE) && !f.settlements.empty())
                     std::printf(" %s=%zu|", theme::realm_name(cw, f.id).c_str(), f.settlements.size());
-            std::printf("\n");
+            size_t peopled = 0;
+            for (auto& s : cw.settlements) peopled += s.population > 0;
+            std::printf("\ntowns with people at year %lld: %zu\n", (long long)year_of(cw.tick), peopled);
         }
         if (delta_year >= 0 && year_of(c.world().tick) == delta_year) delta_base = c.save_bytes();
         auto it = save_at.find(year_of(c.world().tick));

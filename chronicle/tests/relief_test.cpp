@@ -1,10 +1,11 @@
 // Relief (§20.21; economy.model=living): a town whose granary burnt is fed from its ruler's other towns, by their own carts.
 //   RL1 a burnt granary (nine tenths of the store gone): over the presets bread is back to fair (1.3 of its base) sooner than
-//       without relief, in the middle within 60 days and in six tenths of the time (48 worlds; over 214 the middle is day 50, and 110
-//       without: the 45 of the first thirteen worlds was their luck, 2026-12-30); where nothing is sent it is because the realm has nothing or is one town
+//       without relief, in the middle within 45 days, over 72 worlds (thirteen had met it by luck, 2026-12-30). A world counts when its
+//       town would be hungry without help; one that help kept from ever being dear counts as day 0, and is left out in the second count
 //   RL2 nothing is made and nothing is free: what comes had left another barn, and the ruler paid
 //   RL3 carts lost on the road bring nothing, and hunger goes on
 //   RL4 a town of nobody's realm, or besieged, is sent nothing
+//   RL6 where the realm has nothing it is bought abroad at the full price, never from an enemy
 //   RL5 the same world twice, and across a save with the carts on the road, is the same
 //   --plant: the relief is held off by hand; RL1 must fail.
 #include "chronicle.h"
@@ -65,16 +66,18 @@ static Run burn(const char* p, u64 seed, bool relief, bool rob) {
 int main(int argc, char** argv) {
     const bool plant = argc > 1 && !std::strcmp(argv[1], "--plant");
     const char* presets[] = {"old_empire", "shattered_provinces", "free_cities", "frontier_colonies", "daggerfall_classic", "dark_age"};
-    std::vector<int> with, without; int unsent = 0;
+    std::vector<int> with, without, dear; int unsent = 0;
     for (const char* p : presets) for (u64 s = 1; s <= 12; ++s) {
         const Run a = burn(p, s, !plant, false), b = burn(p, s, false, false);
-        if (a.peak <= 1.5) continue;
-        with.push_back(a.fair); without.push_back(b.fair); unsent += a.carts == 0;
+        if (a.peak > 1.5) dear.push_back(a.fair);
+        if (b.peak <= 1.5) continue;
+        with.push_back(a.peak > 1.5 ? a.fair : 0); without.push_back(b.fair); unsent += a.carts == 0;
         std::printf("  %-20s seed %d: fair again on day %d (without %d); day 30 at %.1f (%.1f); %d carts, %lld sent, %lld came\n", p, (int)s, a.fair, b.fair, a.day30, b.day30, a.carts, a.sent, a.came);
     }
-    std::sort(with.begin(), with.end()); std::sort(without.begin(), without.end());
+    std::sort(with.begin(), with.end()); std::sort(dear.begin(), dear.end()); std::sort(without.begin(), without.end());
     const int m = with.empty() ? 999 : with[with.size() / 2], m0 = without.empty() ? 0 : without[without.size() / 2];
-    check(!with.empty() && m <= 60 && m * 10 <= m0 * 6, "RL1 fair again on day " + std::to_string(m) + " in the middle, day " + std::to_string(m0) + " without; nothing sent in " + std::to_string(unsent) + " of " + std::to_string(with.size()));
+    const int md = dear.empty() ? 0 : dear[dear.size() / 2];
+    check(!with.empty() && m <= 45 && md <= 45 && m < m0, "RL1 fair again on day " + std::to_string(m) + " in the middle (" + std::to_string(md) + " where it was dear at all), day " + std::to_string(m0) + " without; nothing sent in " + std::to_string(unsent) + " of " + std::to_string(with.size()));
     if (plant) { std::printf(g_fail ? "relief: FAILED\n" : "relief: ok\n"); return g_fail ? 1 : 0; }
     {   // RL2 to RL4, on one burnt town that is helped
         Chronicle ch(nullptr, 1u << 30);
@@ -102,6 +105,24 @@ int main(int argc, char** argv) {
         w.settlement(sid).owner = owner;
         for (Tick k = 0; k < 8; ++k) relief_day(w, w.tick + k * TICKS_PER_DAY);
         check(besieged_none && free_none && on_the_road(), "RL4 nothing to a town besieged or without a lord; and again when both are over");
+    }
+    {   // RL6: no town of the realm has any to give: it is bought from a crown at peace, at the full price, and from none at war
+        Chronicle ch(nullptr, 1u << 30);
+        if (!make(ch, "shattered_provinces", 4)) return 1;
+        ch.run_until(20 * TICKS_PER_YEAR + 200 * TICKS_PER_DAY, nullptr);
+        World& w = ch.world_mut();
+        const EntityId sid = home_of(w), owner = w.settlement(sid).owner;
+        for (EntityId x : w.faction(owner).settlements) w.settlement(x).stock[GOOD_STAPLE] /= 10;
+        w.faction(owner).treasury = fxl_from_int(100000);
+        std::vector<fxl> purse; for (auto& f : w.factions) purse.push_back(f.treasury);
+        const size_t e0 = w.events.size();
+        relief_day(w, w.tick); relief_day(w, w.tick + TICKS_PER_DAY);
+        EntityId cart = 0; for (auto& q : w.parties) if ((q.flags & PTF_RELIEF) && q.goal == sid && !cart) cart = q.id;
+        const EntityId seller = cart ? w.settlement(w.party(cart).home).owner : 0;
+        bool to_enemy = false; for (size_t e = e0; e < w.events.size(); ++e) if (w.events[e].kind == EK_RELIEF) to_enemy |= w.at_war(owner, w.settlement(w.events[e].actors[1].id).owner);
+        const fxl gain = seller ? w.faction(seller).treasury - purse[(size_t)id_index(seller)] : 0;
+        const fxl full = cart ? fxl_mul(w.party(cart).cargo[GOOD_STAPLE], fx_max(1, w.settlement(w.party(cart).home).price_smoothed[GOOD_STAPLE])) : 0;
+        check(cart && seller != owner && !to_enemy && (!seller || gain >= full), "RL6 with nothing in the realm, " + std::to_string(cart ? fxl_floor(w.party(cart).cargo[GOOD_STAPLE]) : 0) + " measures are bought abroad, and their crown has " + std::to_string(fxl_floor(gain)) + " for them");
     }
     {   // RL3: every cart is robbed on its way
         const Run a = burn("old_empire", 4, true, false), r = burn("old_empire", 4, true, true);

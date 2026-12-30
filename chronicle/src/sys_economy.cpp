@@ -752,12 +752,14 @@ void intent_caravan(Ctx& c) {
 // A merchant's cart holds a day's bread for a hundred, so a town whose granary burnt stood at the price ceiling for a month and
 // was dear for a season: trade brings wares, not a harvest. Its ruler can do more. From the day a town has bread for ten days
 // or less (three times its fair price, the ceiling a day or two off) until it has four weeks' again, the towns of the same realm
-// that have grain over their own fair store give half of it, five days of the hungry town's bread at most, every fourth day, to wagons the ruler
+// that have grain over their own fair store give half of it, five days of the hungry town's bread at most, every other day, to wagons the ruler
 // pays: half its price from the treasury, and no more than half of what lies there. They are that town's own caravan, on the caravans' road, in the caravans' time, half as long again in winter; what befalls a caravan befalls them.
+// Where no town of the realm has any to give, the ruler buys it (2026-12-30): from the nearest town of a crown it is not at war with, or of none,
+// at that town's full price, and the coin goes to its crown. In three hungry towns of ten the own realm had nothing, and nothing came at all.
 // Nothing is made: every measure leaves a barn. Loops back: a poor or lone realm sends little or nothing, a realm that feeds
 // one town has less for its next war, and a store that stands near its fair measure again calls for no more. No draw.
-constexpr int kReliefCarts = 3;           // as many on the road to one town
-constexpr i64 kReliefEvery = 4;           // days between one load and the next: a ruler hears, writes, and wagons are found
+constexpr int kReliefCarts = 4;           // as many on the road to one town
+constexpr i64 kReliefEvery = 2;           // days between one load and the next: a ruler hears, writes, and wagons are found
 constexpr i64 kReliefDays = 5;            // days of the hungry town's bread in one load
 constexpr i64 kReliefFrom = 10;           // days of bread in store at which its ruler hears of it
 constexpr i64 kReliefUntil = 28;          // ... and at which, with what is on the way, no more is sent
@@ -787,13 +789,13 @@ void relief_day(World& w, Tick t) {
         if (carts >= kReliefCarts || has >= a_day * kReliefUntil) continue;
         const bool at_war = !f.wars.empty();
         if (at_war && hostile_army_near(w, d.owner, d.x, d.z, 48000)) continue;
-        // The nearest town of the realm with grain to spare and its cart at home.
+        // The nearest town of the realm with grain to spare and its cart at home; if there is none, the nearest abroad.
         EntityId from = 0, cart = 0; i64 far = 0;
-        for (EntityId pid : w.live_caravans) {
+        for (int abroad = 0; abroad < 2 && !cart; ++abroad) for (EntityId pid : w.live_caravans) {
             const Party& p = w.party(pid);
             if (p.order != PO_IDLE || t < p.arrive || p.home == d.id) continue;
             const Settlement& h = w.settlement(p.home);
-            if (h.owner != d.owner || h.besieger || h.population < 50) continue;
+            if ((h.owner != d.owner) != (abroad == 1) || h.besieger || h.population < 50 || w.at_war(d.owner, h.owner)) continue;
             const fxl spare = h.stock[GOOD_STAPLE] - fxl_mul(fxl_from_int(h.population), kPerCap[GOOD_STAPLE]) * kHoldDaysLiving[GOOD_STAPLE];
             if (spare < a_day) continue;
             const i64 r = route_distance(w, h.id, d.id);
@@ -805,12 +807,14 @@ void relief_day(World& w, Tick t) {
         Settlement& h = w.settlement(from);
         const fxl spare = h.stock[GOOD_STAPLE] - fxl_mul(fxl_from_int(h.population), kPerCap[GOOD_STAPLE]) * kHoldDaysLiving[GOOD_STAPLE];
         fxl load = fxl_min(spare / 2, a_day * kReliefDays);
-        const fx price = fx_max(1, h.price_smoothed[GOOD_STAPLE]) / 2;
+        const bool bought = h.owner != d.owner;
+        const fx full = fx_max(1, h.price_smoothed[GOOD_STAPLE]), price = bought ? full : full / 2;
         Faction& payer = w.faction(d.owner);
         if (fxl_mul(load, price) > payer.treasury / 2) load = fxl_div(payer.treasury / 2, price);
         if (load < a_day / 2) continue;                                // not worth a wagon
         h.stock[GOOD_STAPLE] -= load;
         payer.treasury -= fxl_mul(load, price);
+        if (bought && h.owner) w.faction(h.owner).treasury += fxl_mul(load, price);
         ++w.faction_gen;
         Party& p = w.party(cart);
         for (int g = 0; g < NUM_GOODS; ++g) p.cargo[g] = 0;
