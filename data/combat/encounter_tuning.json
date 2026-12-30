@@ -103,7 +103,7 @@
       "species": {
         "skeleton": {"hp": 64.0, "damage": 19.0, "windup_s": 0.7, "recover_s": 0.8, "reel_s": 1.2, "poise": 48.0},
         "giant_spider": {"hp": 90.0, "damage": 15.0, "windup_s": 0.65, "recover_s": 0.9, "reel_s": 1.2, "poise": 64.0},
-        "harpy_flock": {"hp": 70.0, "damage": 17.0, "windup_s": 0.65, "recover_s": 0.9, "reel_s": 1.2, "poise": 26.0, "pace_mps": 3.6},
+        "harpy_flock": {"hp": 70.0, "damage": 19.0, "windup_s": 0.65, "recover_s": 0.9, "reel_s": 1.2, "poise": 26.0, "pace_mps": 3.6},
         "vrykolakas": {"hp": 215.0, "damage": 33.0, "windup_s": 0.8, "recover_s": 0.9, "reel_s": 1.2, "poise": 85.0, "pace_mps": 1.9},
         "dust_devil": {"hp": 150.0, "damage": 19.0, "windup_s": 0.75, "recover_s": 1.1, "reel_s": 1.2, "poise": 60.0, "pace_mps": 2.4},
         "goblin_tribe": {"hp": 60.0, "damage": 16.0, "windup_s": 0.6, "recover_s": 0.7, "reel_s": 1.1, "poise": 30.0,
