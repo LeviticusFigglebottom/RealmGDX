@@ -8,6 +8,8 @@
   "feint_doc": "A phase's feint {of, into, turns_s}: once he has struck `of` in earnest, in this phase or before, his next `of` turns into `into`, and so by turns, turns_s seconds before it lands; reach_m and cone_deg (either may be left out) say how far from his middle and how wide before him the false one lands when he wears his own body, where that is less than the true one (at least turns_min_s, and shown as `of` at least show_min_s); the answer is the second shape's. Never in the first phase, in the dark, or under tier_min; a boss a beginner meets (`beginner`) has none at all. A signature's tell_min_s: its wind-up is never shorter (a gaze: time to look away).",
   "feint": {"tier_min": 2, "turns_min_s": 0.6, "show_min_s": 0.5},
   "signature_every": 3,
+  "spent_doc": "spent_s: how much longer a lord in a hall laid by hand (mission.lord) stands open after a signature blow, whether it struck, was held or found nobody.",
+  "spent_s": 1.2,
   "reads_doc": "What a signature or a named stroke asks for (read): parry (a guard holds it at a price, a parry opens the boss parry_reel_k times as long), dodge (no guard and no parry holds it: its wind-up is shown in the unguardable colour), turn (look away). Every boss has at least one parry and one dodge (lint no_parry_read, no_dodge_read); a phase's sig2 takes turns with its sig.",
   "phase_reel_s": 1.4,
   "body_band": {

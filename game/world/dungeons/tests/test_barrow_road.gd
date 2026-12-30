@@ -13,7 +13,7 @@ extends SceneTree
 var SEEDS: Array = [11, 12, 13]
 var SKILLS: Array = ["careful", "steady", "novice"]
 const FALLS := {"careful": 2.0, "steady": 0.34}
-const CAREFUL := {"drink_at": 0.35, "bind_at": 0.5, "posts": {"rest_at": 0.55}}      # over the novice's own numbers
+const CAREFUL := {"drink_at": 0.35, "bind_at": 0.5, "posts": {"rest_at": 0.55, "hearth_at": 0.9}}      # over the novice's own numbers
 
 var _bad := 0
 var _good := 0

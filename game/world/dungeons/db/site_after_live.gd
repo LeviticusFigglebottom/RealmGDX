@@ -162,6 +162,7 @@ static func _act(save: SiteDungeonSave, plan: Dictionary, c: Dictionary) -> void
 				SiteDungeonSave._add(st.rewards_looted, String((rw as Dictionary).get("room", "")))
 	elif SiteAfter.is_hostile(String(c.to)):
 		st.packs_slain = []
+		st.erase(SiteDungeonSave.BODIES)
 		st.boss_slain = 0
 		st.cleared = 0
 		SitePostsSave.forget(st)

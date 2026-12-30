@@ -339,7 +339,7 @@ func prefetch(slot: int, level := -1) -> bool:
 	if slots.has(slot) and int(slots[slot].level) == lv:
 		return true
 	var save := save_of(world.get(&"session"))
-	var slain: Array = (save.site_state(String(site.site_id)).get("packs_slain", []) as Array).duplicate() if save != null else []
+	var slain: Array = save.fallen_of(String(site.site_id)) if save != null else []
 	slain = SiteTrophy.with_alone(slain, save, String(site.site_id), site.plan)
 	var jobs: Dictionary = _pending.get_or_add(slot, {})
 	if jobs.has(lv):
@@ -854,6 +854,10 @@ func _on_site_hit(hit: Dictionary, slot: int) -> void:
 					{site_id = String(st.site_id), action = "slay", arg = String(p[0])})
 				if sent is Dictionary:
 					SiteLoot.on_hoard(world.get_parent(), int(hit.get("slot", 0)), sent as Dictionary)   # cloud DB: what the boss kept is told
+		elif not _is_boss_pack(st.plan, String(p[0])) and tid.begins_with("site_%s#" % String(p[0])):      # (a lord and his own are one fight)
+			var s2: Object = world.get(&"session")
+			if s2 != null and s2.has_method(&"submit_sim_command"):
+				s2.call(&"submit_sim_command", int(hit.get("slot", 0)), &"site_dungeon_progress", {site_id = String(st.site_id), action = "slay_body", arg = tid.trim_prefix("site_")})
 		return
 
 

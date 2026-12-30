@@ -32,6 +32,7 @@ const POINT_REACH_M := 2.2
 const PLACE_CLEAR_VOX := 24.0
 const HELD_S := 1.0e9
 const SEEN_MORE_M := 0.2              # a blow hurts a hand's breadth beyond what is drawn
+var _recover0 := -1.0                 # his body's own pause after a blow
 const TURN_S := 2.6                   # a phase's face is turned in this long (the clip `signature` of a body that has faces)
 
 var sd: ValleySiteDungeons = null
@@ -583,6 +584,10 @@ func _shape(rec: Dictionary, w: Dictionary) -> void:
 			rec["blow_yaw"] = float(rec.yaw)
 	rec["blow_low"] = bool(w.get("low", false))
 	rec["stroke"] = String(w.stroke)
+	if event != null:                          # in a hall laid by hand his great blow costs him his breath: that is when one strikes him
+		if _recover0 < 0.0:
+			_recover0 = float(rec.recover_s)
+		rec.recover_s = _recover0 + (float(DbBossBook.rules().get("spent_s", 0.0)) if bool(w.get("big", false)) else 0.0)
 
 
 ## The shorter of his plain and his heavy blow, from his middle.

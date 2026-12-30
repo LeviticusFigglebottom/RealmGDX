@@ -144,7 +144,7 @@ static func with_alone(slain: Array, save: SiteDungeonSave, site_id: String, pla
 ## Is occupant row `r` left out of a level whose packs `slain` are down (every body of them but one that `with_alone` marks)?
 static func left_out(r: Dictionary, slain: Array) -> bool:
 	var key := String(r.get("pack_key", ""))
-	return slain.has(key) and not is_alone(r, slain)
+	return (slain.has(key) or slain.has(String(r.get("id", "-")))) and not is_alone(r, slain)
 
 
 static func is_alone(r: Dictionary, slain: Array) -> bool:

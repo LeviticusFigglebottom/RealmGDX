@@ -2152,6 +2152,7 @@ func _fallen() -> void:
 	if _last_down_untold:
 		out.untold_deaths = int(out.untold_deaths) + 1
 	_last_down_untold = false
+	DelveRecord.apply(save, pslot, site_id, "delve_fall", {outcome = "found_by_passerby"})
 	_go_back_up("fall")
 
 

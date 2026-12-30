@@ -41,8 +41,9 @@ extends RefCounted
 ##   ["gutter", x0, z0, x1, z1]                      a run of water let into the floor
 
 const GREAT := preload("res://world/dungeons/site/site_great.gd")
+const HOWE := preload("res://world/dungeons/site/site_howe.gd")
 const FINE := preload("res://world/dungeons/site/site_fine.gd")
-const HUNG := ["cloth", "pipe", "ragged", "scratched", "cage", "crown", "bier_hung", "coffin_hung", "web", "net", "dais", "sunk", "stair"]
+const HUNG := ["cloth", "pipe", "ragged", "scratched", "cage", "crown", "bier_hung", "coffin_hung", "web", "net", "dais", "sunk", "stair", "carved", "daylight"]
 const SIDES := {"n": Vector2i(0, -1), "s": Vector2i(0, 1), "e": Vector2i(1, 0), "w": Vector2i(-1, 0)}
 
 
@@ -115,7 +116,9 @@ static func lay(b: Variant, rm: Dictionary) -> void:
 						else:
 							_stair(h)
 						break
-			_: GREAT.lay(h, q)
+			_:
+				if not HOWE.lay(h, q):
+					GREAT.lay(h, q)
 		if h.fine:
 			h.fine.settle()
 			(b.fine as Array).append(h.fine)
@@ -613,11 +616,14 @@ static func _runner(b: Variant, rm: Dictionary, q: Array) -> void:
 	for x in range(lo.x, hi.x):                                # x runs along it, z across, whichever way it lies
 		for z in range(lo.y, hi.y):
 			var side := mini(z - lo.y, hi.y - 1 - z)
+			var on := fy - 1                                       # (it lies in a sunk floor as on a level one)
+			while on > fy - 12 and bool(b.air(x if along_x else z, on, z if along_x else x)):
+				on -= 1
 			var worn := absf(z - mid) < 5.0 + 3.0 * VoxelVolume.value_noise(x / 9.0, z / 9.0, 4) and VoxelVolume.value_noise(x / 6.0, z / 5.0, 9) > 0.35
-			if worn or VoxelVolume.value_noise(x / 14.0, z / 8.0, 21) > 0.86 or not bool(b.solid(x if along_x else z, fy - 1, z if along_x else x)):
+			if worn or VoxelVolume.value_noise(x / 14.0, z / 8.0, 21) > 0.86 or not bool(b.solid(x if along_x else z, on, z if along_x else x)):
 				continue
 			var diamond := absi(posmod(x, 28) - 14) + absi(roundi(z - mid))
-			b.put(x if along_x else z, fy - 1, z if along_x else x, &"rug", 0 if side < 2 or diamond in [8, 9] else (3 if side == 3 or diamond < 3 else 1))
+			b.put(x if along_x else z, on, z if along_x else x, &"rug", 0 if side < 2 or diamond in [8, 9] else (3 if side == 3 or diamond < 3 else 1))
 
 
 static func _inlay(b: Variant, rm: Dictionary, q: Array) -> void:

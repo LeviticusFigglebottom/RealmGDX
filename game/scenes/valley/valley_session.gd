@@ -3854,6 +3854,8 @@ func record_site_dungeon_progress(
 			res = save.loot_reward(player_slot, site_id, String(arg), plan)
 		"slay":
 			res = save.slay(player_slot, site_id, String(arg), plan)
+		"slay_body":
+			res = save.slay_body(site_id, String(arg))
 		"visit_level":
 			res = save.visit_level(player_slot, site_id, int(arg))
 		"read_clue":   # cloud S: a clue, mark or lore note read (SiteLive)

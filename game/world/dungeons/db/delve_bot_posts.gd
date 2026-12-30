@@ -75,7 +75,7 @@ func step() -> bool:
 				if not pl.taken(room) and not _done.has("prize:" + room) and _prize(pl, id, p):
 					return true
 			"rest":
-				if not _done.has("rest:%d" % bot.level) and bot._frac() < float(P.get("rest_at", 0.0)) and not pl.hunted() and _rest(pl, id):
+				if not _done.has("rest:%d" % bot.level) and bot._frac() < float(P.get("hearth_at" if pl.hearth() else "rest_at", P.get("rest_at", 0.0))) and not pl.hunted() and _rest(pl, id):
 					return true
 	for h: Dictionary in pl.laid.held:
 		var key := "held:" + String(h.room)
@@ -164,8 +164,7 @@ func _prize(pl: SitePostsLive, id: String, p: Dictionary) -> bool:
 
 
 func _rest(pl: SitePostsLive, id: String) -> bool:
-	var times := int(SitePosts.rules("rest").get("times", 1))
-	if SitePostsSave.rests(bot.save, bot.site_id, bot.level) >= times:
+	if pl.wood() <= 0:
 		_done["rest:%d" % bot.level] = true
 		return false
 	if not _go((pl.points[id] as Dictionary).cell):
@@ -175,7 +174,10 @@ func _rest(pl: SitePostsLive, id: String) -> bool:
 		return false
 	bot.t += float(SitePosts.rules("rest").get("card_s", 8.0))        # behind the card nobody strikes him
 	bot._spent["wait"] = float(bot._spent.get("wait", 0.0)) + float(SitePosts.rules("rest").get("card_s", 8.0))
-	SitePostsLive.mend(bot.hero.vitals)
+	SitePostsLive.mend(bot.hero.vitals, pl.hearth())
+	for row: Array in pl.fills(int(r.act.k), bot.pslot, func(what: String) -> int: return int(bot.kit.get(what, 0))):
+		bot.kit[row[0]] = int(bot.kit.get(row[0], 0)) + int(row[1])
+		bot.out.supplies_found = int(bot.out.supplies_found) + int(row[1])
 	pl.watch_comes(int(r.act.k), bot.pslot)
 	bot.out.downtime_h = float(bot.out.downtime_h) + float(int(r.act.rest)) / 60.0
 	_note("rest")

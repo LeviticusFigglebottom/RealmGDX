@@ -3242,7 +3242,10 @@ class _B extends RefCounted:
 							else:
 								continue
 						"seal":
-							put(v.x, v.y, v.z, &"cstone" if posmod(y - p.y, 7) != 3 else &"srune")
+							if rooms.has(rid) and bool(((rooms[rid] as Dictionary).r as Dictionary).get("fine", false)):      # a grave's own door: a slab bound in iron
+								put(v.x, v.y, v.z, &"iron" if posmod(y - p.y, 18) in [6, 7] or absi(s) == 7 else &"cstone")
+							else:
+								put(v.x, v.y, v.z, &"cstone" if posmod(y - p.y, 7) != 3 else &"srune")
 						_:
 							put(v.x, v.y, v.z, &"iron" if posmod(y - p.y, 12) == 4 else &"dplank")
 					lo = Vector3i(mini(lo.x, v.x), mini(lo.y, v.y), mini(lo.z, v.z))

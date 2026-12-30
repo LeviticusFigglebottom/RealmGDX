@@ -104,7 +104,7 @@ static func apply(session: Object, save: SiteDungeonSave, slot: int, site_id: St
 			if parts.size() != 3 or not (posts.rests as Array).any(func(r: Dictionary) -> bool: return int(r.level) == lv):
 				return _no("no_such_post")
 			var n := rests(save, site_id, lv)
-			if n >= int(SitePosts.rules("rest").get("times", 1)) or int(parts[2]) != n + 1:
+			if n >= SitePosts.times_of(posts, lv) or int(parts[2]) != n + 1:
 				return _no("burnt_out")
 		"load":
 			if not (posts.get("loads", []) as Array).any(func(l: Dictionary) -> bool: return String(l.id) == parts[1]):

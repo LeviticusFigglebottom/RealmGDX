@@ -207,6 +207,7 @@ func _rooms() -> void:
 			var t := Time.get_ticks_usec()
 			await _frames(40)
 			var ms := (Time.get_ticks_usec() - t) / 40000.0
+			_count(k)
 			print("FILM room %02d %s: %.1f ms a frame, lights %d, tris %d, draws %d" % [k, String(r.get("name", id)), ms, (_sd.state(SLOT).lights as Array).size(),
 				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
 			_shot("room_%02d_%s" % [k, String(r.get("name", id))])
@@ -918,3 +919,35 @@ func _play() -> void:
 	await _link("king")
 	await _frames(60)
 	_filming = false
+
+
+## Where the triangles come from: what the eye sees, what the shadows draw again, and the ten heaviest meshes that stand in the level.
+func _count(k: int) -> void:
+	if k != 1 and k != 2:
+		return
+	var vp := root.get_viewport_rid()
+	var line := "FILM count %02d:" % k
+	for q: Array in [["seen", RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE], ["shadow", RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW]]:
+		line += " %s %d tris in %d draws;" % [q[0], RenderingServer.viewport_get_render_info(vp, q[1], RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME),
+			RenderingServer.viewport_get_render_info(vp, q[1], RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME)]
+	print(line)
+	var rows: Array = []
+	for n: Node in root.find_children("*", "GeometryInstance3D", true, false):
+		var m: Mesh = null
+		var times := 1
+		if n is MeshInstance3D:
+			m = (n as MeshInstance3D).mesh
+		elif n is MultiMeshInstance3D and (n as MultiMeshInstance3D).multimesh != null:
+			m = (n as MultiMeshInstance3D).multimesh.mesh
+			times = (n as MultiMeshInstance3D).multimesh.instance_count
+		if not m is ArrayMesh or not (n as Node3D).is_visible_in_tree():
+			continue
+		var tris := 0
+		for s in m.get_surface_count():
+			var ix := (m as ArrayMesh).surface_get_array_index_len(s)
+			tris += (ix if ix > 0 else (m as ArrayMesh).surface_get_array_len(s)) / 3
+		rows.append([tris * times, String(n.get_path()).right(90)])
+	rows.sort_custom(func(a: Array, b: Array) -> bool: return int(a[0]) > int(b[0]))
+	for r: Array in rows.slice(0, 14):
+		print("FILM mesh %9d %s" % [r[0], r[1]])
+	print("FILM meshes %d, %d tris in all" % [rows.size(), rows.reduce(func(a: int, r2: Array) -> int: return a + int(r2[0]), 0)])

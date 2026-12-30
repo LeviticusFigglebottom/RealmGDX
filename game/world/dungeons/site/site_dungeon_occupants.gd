@@ -102,7 +102,7 @@ static func plan(p: Dictionary, level: int, b: Dictionary, reach: Dictionary) ->
 				var back := _place(clear, pr.fork(77 + bi), placed, avoid, ent)
 				if back.x >= 0:
 					cell = back
-			if bi == 0 and at == rid and String(pk.get("role", "")) == "boss" and String(p.get("preset", "")) != "":
+			if bi == 0 and stand.x < 0 and at == rid and String(pk.get("role", "")) == "boss" and String(p.get("preset", "")) != "":
 				cell = _seat(pool, rooms[rid], origin, placed, cell)
 			got += 1
 			placed.append(Vector3(cell))

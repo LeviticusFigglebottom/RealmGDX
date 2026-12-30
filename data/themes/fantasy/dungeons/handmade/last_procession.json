@@ -2435,6 +2435,15 @@
       46
      ],
      "alone": true
+    },
+    {
+     "room": "rise",
+     "at": [
+      166,
+      630
+     ],
+     "alone": true,
+     "hearth": true
     }
    ],
    "loads": [
