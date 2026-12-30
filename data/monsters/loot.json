@@ -2450,7 +2450,22 @@
   "giant_ring": {"tags": ["luxury"], "value": 22.0, "uses": ["trophy"], "doc": "Bronze, and wide enough for your arm. Inside is scratched a mark, twice.", "stack": 20, "unique": true},
   "king_tooth": {"tags": ["luxury"], "value": 16.0, "uses": ["trophy"], "doc": "A great yellow molar in a silver claw. It lay under the rocking stone, where only a fool would put his arm.", "stack": 20, "unique": true},
   "lamp_wick": {"tags": ["luxury"], "value": 7.0, "uses": ["trophy"], "doc": "Braided cotton, black at both ends. It was lit at one lamp and has lit a whole road.", "stack": 20, "unique": true},
-  "lead_stump": {"tags": ["luxury"], "value": 4.0, "uses": ["trophy"], "doc": "Eighteen people have written their names with it. It is good for some two hundred more.", "stack": 20, "unique": true}
+  "lead_stump": {"tags": ["luxury"], "value": 4.0, "uses": ["trophy"], "doc": "Eighteen people have written their names with it. It is good for some two hundred more.", "stack": 20, "unique": true},
+  "bell_clapper": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "Iron, as long as your arm, worn flat on two sides. The bell is still down there.", "stack": 20, "unique": true},
+  "keepers_lead": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "Drawn round with a nail: the widow's hand, by judgment, for ever. It is smaller than yours.", "stack": 20, "unique": true},
+  "keepers_letter": {"tags": ["luxury"], "value": 6.0, "uses": ["trophy"], "doc": "It smells of wax and pond. \"You were very rude today,\" it begins, \"and looked so well.\"", "stack": 20, "unique": true},
+  "nine_dry_chips": {"tags": ["luxury"], "value": 5.0, "uses": ["trophy"], "doc": "Nine generations have turned them so that they should not get damp. They catch if one so much as looks at them.", "stack": 20, "unique": true},
+  "watch_horn": {"tags": ["luxury"], "value": 20.0, "uses": ["trophy"], "doc": "Ox horn, with a lip of bronze. Three times, if it is bad. Once, if you only want company.", "stack": 20, "unique": true},
+  "watch_spearhead": {"tags": ["luxury"], "value": 14.0, "uses": ["trophy"], "doc": "Polished every morning for a war that was over. It has never been used, and it is very sharp.", "stack": 20, "unique": true},
+  "blue_ring": {"tags": ["luxury"], "value": 20.0, "uses": ["trophy"], "doc": "\"If you come and I am not there.\" It has not been worn.", "stack": 20, "unique": true},
+  "bottle_your_turn": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "\"Your turn now.\" The ink is quite fresh.", "stack": 20, "unique": true},
+  "brine_lamp_glass": {"tags": ["luxury"], "value": 13.0, "uses": ["trophy"], "doc": "It was held up to you out of a salt pan. It fits no lamp that is made up here.", "stack": 20, "unique": true},
+  "captains_ring": {"tags": ["luxury"], "value": 24.0, "uses": ["trophy"], "doc": "Heavy, with a small ship on it going down with all her flags up. He held on.", "stack": 20, "unique": true},
+  "first_salt": {"tags": ["luxury"], "value": 10.0, "uses": ["trophy"], "doc": "What it left in your hand. It tastes of the time before there were cooks.", "stack": 20, "unique": true},
+  "pilots_glass": {"tags": ["luxury"], "value": 25.0, "uses": ["trophy"], "doc": "Brass, in oiled silk. It has lain on the floor of the sea for thirty years and does not know it.", "stack": 20, "unique": true},
+  "star_splinter": {"tags": ["luxury"], "value": 16.0, "uses": ["trophy"], "doc": "Too small to be anything. It is a little colder than whatever it lies beside.", "stack": 20, "unique": true},
+  "two_spearheads": {"tags": ["luxury"], "value": 14.0, "uses": ["trophy"], "doc": "Of two makes, point to point. No smith will part them; one offered to, and then would not.", "stack": 20, "unique": true},
+  "unpaid_bill": {"tags": ["luxury"], "value": 11.0, "uses": ["trophy"], "doc": "\"To one ARCH, natural. To making it look like nothing: forty silver.\" A chisel is wrapped in it.", "stack": 20, "unique": true}
  },
  "hoards": {
   "none": {

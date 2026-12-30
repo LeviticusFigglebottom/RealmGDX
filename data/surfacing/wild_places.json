@@ -596,7 +596,22 @@
   "giant_ring": "a giant's ring",
   "king_tooth": "a king's tooth in silver",
   "lamp_wick": "a wick that has burned at every shrine",
-  "lead_stump": "a stump of writing lead"
+  "lead_stump": "a stump of writing lead",
+  "bell_clapper": "a bell's clapper",
+  "keepers_lead": "a strip of lead with a hand on it",
+  "keepers_letter": "a keeper's letter",
+  "nine_dry_chips": "a bundle of very dry chips",
+  "watch_horn": "a horn of the old watch",
+  "watch_spearhead": "a leaf-bladed spearhead",
+  "blue_ring": "a thin ring in blue stuff",
+  "bottle_your_turn": "a warm bottle with a slip in it",
+  "brine_lamp_glass": "a small green lamp glass",
+  "captains_ring": "the captain's ring",
+  "first_salt": "a pinch of the first salt",
+  "pilots_glass": "a dry pilot's glass",
+  "star_splinter": "a cold white splinter",
+  "two_spearheads": "two spearheads rusted into one",
+  "unpaid_bill": "an unpaid bill for an arch"
  },
  "templates": {
   "shrine": {

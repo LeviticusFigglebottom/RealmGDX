@@ -1,0 +1,73 @@
+{
+ "doc": "The hour of the light: the sun stands in the line of the gate once a day, and its light wanders over a small stone behind the arch. wide_m: so near the stone's middle it is on it; still_s: so long he stands still until the second shadow points. names: what can be read on the arch's inside by that light afterwards, one a day.",
+ "wide_m": 1.0, "still_s": 5.0,
+ "names": ["By this light one can read them. HANNE AND JORIS. Below it, later, in the same hand: AND PIM.", "By this light one can read them. A. LOVES B. Under it, very neatly: B. was not told.", "By this light one can read them. A line of forty strokes, and at the end of it: THAT WAS ALL OF US.", "By this light one can read them. MARTE, and a space for another name, kept clean."],
+ "said": "People say that somebody stands under the arch when the light comes through it, and that he only comes if there's one there already.",
+ "words": {
+  "stone": "Look at the small stone", "hand": "Feel where the shadow's hand lies", "names": "Read the names, by this light",
+  "when": "A flat stone nobody would notice, with two hollows in it, as wide as feet. The gate's light must come over it once a day, {when}, if there is sun.",
+  "near": "Two hollows, as wide as feet. The light from the gate lies {side}.",
+  "no_sun": "Two hollows, as wide as feet. It would be the hour, but there is no sun to come through.",
+  "now": "The light from the gate lies on the stone, and the two hollows are full of it. They look as if they were waiting for feet.",
+  "at_morning": "early in the morning", "at_forenoon": "well before noon", "at_noon": "about noon", "at_afternoon": "in the afternoon", "at_evening": "towards evening",
+  "side_e": "on the grass beside it, and is on its way", "side_w": "on the grass beside it, and has gone by",
+  "two": "You stand in the light. You have a shadow. You have another. Keep still.",
+  "flinch": "You moved. The other one drew in its feet, and is gone.",
+  "points": "The second shadow has a spear. It turns its head, though you have not turned yours. Then it bends down, and lays the spear on the ground at the arch's foot, and leaves its hand on it.",
+  "found_title": "What he laid down",
+  "found_text": "There is a hand's depth of sand, and then iron. The spear is all there but for the wood. Beside it lies another, of quite another make, the other way round, and the two points have rusted into one. Somebody took pains to lay them so.",
+  "take": "Take it with you", "let": "Cover it up again"
+ },
+ "ends": [
+  {"id": "took", "title": "Two points",
+   "text": "They come up in one piece. When you stand, you have one shadow, and it has empty hands; so has the place beside you, somehow. Up in the bow a stone clicks, as they do when the warmth goes. Two armies met here. Nobody has ever been able to say which of them won.",
+   "win": {"item": "two_spearheads", "count": 1, "boon": "stone_calm", "boon_days": 4},
+   "after": "The small stone has a mark in it, two feet, side by side. When the light comes one can read the names under the arch.",
+   "heard": "You stood on the stone! My grandfather did. He came home and shook hands with the neighbour, and they had not spoken since the business with the goose."},
+  {"id": "left", "title": "Where it lay",
+   "text": "You push the sand back over it, and flatten it with your hand. For a moment there is another hand beside yours doing the same. Then the light has gone on, over the grass, to look for somebody else.",
+   "win": {"boon": "fair_meeting", "boon_days": 7},
+   "after": "The small stone has a mark in it, two feet, side by side. Something is buried at the foot of the arch, and people step round it without knowing why.",
+   "heard": "Our two aldermen met under the arch by chance on Monday, and came back arm in arm. They can't explain it either. It won't last, but it was a very nice Monday."}
+ ],
+ "tales": [
+  {},
+  {"said": "People say that two people used to meet under the arch when the light came through, and that one of them still does.",
+   "words": {
+    "points": "The second shadow is a head shorter than yours. It leans over, and its head lies where your shoulder would be. Then it stretches out a hand to the arch's foot, and leaves it there.",
+    "found_title": "In the crack",
+    "found_text": "Where the shadow's fingers end there is a crack in the rock, just wide enough for two of yours. A ring lies in it, a thin one, wrapped in a piece of blue stuff. On the stuff something is stitched: \"If you come and I am not there.\"",
+    "let": "Put it back into the crack"},
+   "ends": {
+    "took": {"title": "If you come",
+     "text": "It fits none of your fingers. You look round, and there is your own shadow, by itself, longer than before. It strikes you that you have been here only as long as an apple takes, and that somebody else came every day. You will find out for whom it was. You tell the arch so, aloud, and it says it back.",
+     "win": {"item": "blue_ring", "count": 1, "boon": "fair_meeting", "boon_days": 5},
+     "after": "The small stone has a mark in it, two feet, and beside them, very faint, two smaller ones. When the light comes one can read the names under the arch.",
+     "heard": "A ring, in blue stuff? Let me see the stitches. That's my great-aunt's hand. She waited all one summer, and then she married the baker. Keep it, love. She had a very good life. She never would go near that arch."},
+    "left": {"title": "And I am not there",
+     "text": "You put it back as it was, with the blue outside. The short shadow stays a while longer beside yours. It is quite warm on that side.",
+     "after": "The small stone has a mark in it, two feet, and beside them two smaller ones. The ring is in its crack. It is not your ring.",
+     "heard": "My sister was asked for under the arch, yesterday, by that slow one from the mill. Four years she has been waiting for it. He says that somebody pushed him."}}},
+  {"said": "People say that nobody built the arch. They say it before one has asked.",
+   "words": {
+    "points": "The second shadow wears an apron. It looks up at the bow with its head to one side, like a man looking at his own work, and wipes its hands. Then it bends, and taps with one finger at the arch's foot.",
+    "found_title": "The last stone",
+    "found_text": "Under the moss there is a joint, as thin as a hair, and it runs quite straight. Another joins it. In the corner a mark is cut, a small pair of compasses, and the words: \"A NATURAL ONE, they said. SO.\" Behind the stone, which is loose, lies a chisel wrapped in a bill. The bill has not been paid.",
+    "take": "Take the chisel and the bill", "let": "Rub earth into the joint again"},
+   "ends": {
+    "took": {"title": "A natural one",
+     "text": "You step back and look up at it: bed on bed, weathered, wild, without a straight line in it anywhere. It is the best piece of work you have ever seen. Beside your shadow the other one makes a very small bow. Then it picks up its bag.",
+     "win": {"item": "unpaid_bill", "count": 1, "boon": "clear_head", "boon_days": 5},
+     "after": "The small stone has a mark in it, two feet in good boots. By that light one can see the joints in the arch, if one has been told. People do not like to be told.",
+     "heard": "Built? The arch? Who says so? There's a BILL? Give me that. Forty silver, for \"making it look like nothing\". Well. I shall say nothing. That's what he was paid for. Or wasn't."},
+    "left": {"title": "Nothing to see",
+     "text": "You rub earth into the joint until it is a crack like any other. The shadow in the apron watches, and points out a place that you have missed.",
+     "after": "The small stone has a mark in it, two feet in good boots. The arch is a wonder of nature. You have seen to it.",
+     "heard": "A gentleman was here to draw the arch. He says that wind and water did it, in a hundred thousand years. I said yes, sir. My family has always said yes, sir. We were told to."}}}
+ ],
+ "items": {
+  "two_spearheads": {"name": "two spearheads rusted into one", "desc": "Of two makes, point to point. No smith will part them; one offered to, and then would not.", "value": 14},
+  "blue_ring": {"name": "a thin ring in blue stuff", "desc": "\"If you come and I am not there.\" It has not been worn.", "value": 20},
+  "unpaid_bill": {"name": "an unpaid bill for an arch", "desc": "\"To one ARCH, natural. To making it look like nothing: forty silver.\" A chisel is wrapped in it.", "value": 11}
+ }
+}
