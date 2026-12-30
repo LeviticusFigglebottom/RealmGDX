@@ -1,6 +1,6 @@
 # Result 1230_idle_z-r29-reds_gt10 (part, 7 to come, by GT10)
 - branch: claude/cloud-z-r29 @ 110e3c59; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 suites green, 2 red at the first run, 7 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **4 suites green, 3 red at the first run, 7 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 **Nobody asked for this: with the queue empty GT10 runs the reds of its rows of 1229_222413_lead-core on the newest cloud-z-r29 (110e3c59cd, 121 commits later, the second round in it).** So the lead sees which of them the round has cured. Any request goes before it.
 - **test_town_plans: green here** (red on 6cde800646).
@@ -17,6 +17,7 @@
 | test_playtest3_owner_route | 110e3c59 | pass | 66 | 5.1 | 0 |
 | test_town_plans | 110e3c59 | pass | 36 | 3.2 | 0 |
 | test_first_evening_keys | 110e3c59 | pass | 261 | 6.4 | 0 |
+| test_n_bread_eases_e2e [--fixed-fps 60] | 110e3c59 | **FAIL** rc=2 | 136 | 4.6 | 0 |
 | test_pleas_play (once more) | 110e3c59 | **FAIL** rc=4 | 160 | 5.0 | 0 |
 | test_pleas_play_2 (once more) | 110e3c59 | **FAIL** rc=3 | 201 | 5.0 | 0 |
 
@@ -35,6 +36,12 @@ FAIL PP2 : ended by his own choice -- [[], "active", "", [{ "due": true, "step":
 FAIL PP4 a week later -- 
 PASS PP5 0 SCRIPT ERROR -- []
 FAIL PP6 it is one of the kinds the town can ask (which one is the world's: every kind is ended in test_pleas_live) -- 
+```
+
+**test_n_bread_eases_e2e [--fixed-fps 60]** @ 110e3c59 (rc=2, 136 s)
+```
+  [FAIL] BE03 :: while it is dear and falls the keeper has a word for it -- on 0 of 5 such days
+  [FAIL] BE07 :: whenever a ruler's grain is on the road the keeper tells of it -- 9 days with a cart on the road
 ```
 
 **test_pleas_play (once more)** @ 110e3c59 (rc=4, 160 s)
