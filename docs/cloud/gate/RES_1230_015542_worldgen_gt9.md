@@ -1,6 +1,6 @@
 # Result 1230_015542_worldgen_gt9 (part, 1 to come, by GT9)
 - branch: claude/prod-worldgen-number4 @ 580f8a80; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **5 pass, 5 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **5 pass, 6 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **GT12, so that nothing runs twice (05:36 UTC): done here on BOTH commits: test_town_pride, test_town_duties, test_settlement_services; test_street_net is green here on 580f8a80. test_settlement_voice's base, test_settlement_tiers and test_settlement_planner run here now. test_settlement_start is yours.**
 
@@ -20,6 +20,7 @@
 | test_settlement_voice | 580f8a80 | **FAIL** rc=1 | 291 | 3.4 | 0 |
 | test_settlement_tiers | 580f8a80 | **FAIL** rc=1 | 1222 | 3.5 | 0 |
 | test_settlement_services | 580f8a80 | **FAIL** rc=1 | 173 | 3.4 | 0 |
+| test_settlement_planner | 580f8a80 | **CUT at 3001 s** | 3001 | 3.4 | 0 |
 | test_settlement_services (base) | 62c9a3d8 | pass | 102 | 3.4 | 0 |
 | test_town_pride (base 62c9a3d8) | 62c9a3d8 | pass | 150 | 3.3 | 0 |
 | test_town_duties (base 62c9a3d8) | 62c9a3d8 | pass | 245 | 3.3 | 0 |
@@ -76,4 +77,27 @@ FAIL settlement_hamlet_12 has an inn of its own (plots.inn_roads 1)
 FAIL seed 2: no two settlements have the same price table
 SETTLEMENT SERVICES: 17 FAILED
 SUMMARY 350/367
+```
+
+**test_settlement_planner** @ 580f8a80 (rc=-9, 3001 s)
+```
+FAIL 40 of 40 dungeon sites have an entrance, 39 facing their trail on allowed pads
+FAIL 40 settlements over seeds [1, 2, 3, 4, 5, 6, 7, 8]: 40 faults in footprints, roads, doors, pads and reach
+FAIL every settlement has its landmark, the thing worth the ride (without: ["seed 1 settlement_hamlet_1", "seed 1 settlement_hamlet_2", "seed 1 settlement_hamlet_3", "seed 1 settlement_hamlet_4", "seed 1 settlement_hamlet_5", "seed 2 settlement_hamlet_1", "seed 2 settlement_hamlet_2", "seed 2 settlement_hamlet_5", "seed 3 settlement_hamlet_1", "seed 3 settlement_hamlet_2", "seed 3 settlement_hamlet_3", "seed 3 settlement_hamlet_5", "seed 4 settlement_hamlet_2", "seed 4 settlement_hamlet_3", "seed 4 settlement_hamlet_5", "seed 5 settlement_hamlet_1", "seed 5 settlement_hamlet_2", "seed 5 settle
+FAIL planted: hamlets that string out along the road are found (0)
+FAIL every shape a village may have is met (villages of each: { "": 30 }), and none spills down the road []
+FAIL settlement.density 3: 6 settlements (default 5)
+... last lines:
+ERROR: Rect2 size is negative, this is not supported. Use Rect2.abs() to get a Rect2 with a positive size.
+   at: has_point (./core/math/rect2.h:189)
+   GDScript backtrace (most recent call first):
+       [0] _outskirts (res://world/settlement/dress/settlement_dress.gd:1301)
+       [1] plan_one (res://world/settlement/dress/settlement_dress.gd:536)
+       [2] plan_all (res://world/settlement/dress/settlement_dress.gd:441)
+       [3] plan (res://world/region/region_sites.gd:125)
+       [4] setup (res://world/region/region_design.gd:298)
+       [5] _shapes (res://world/settlement/tests/test_settlement_planner.gd:113)
+       [6] _run (res://world/settlement/tests/test_settlement_planner.gd:332)
+FAIL every shape a village may have is met (villages of each: { "": 30 }), and none spills down the road []
+FAIL settlement.density 3: 6 settlements (default 5)
 ```
