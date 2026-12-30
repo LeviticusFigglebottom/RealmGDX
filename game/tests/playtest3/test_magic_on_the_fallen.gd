@@ -164,17 +164,21 @@ func _fire_goes_on() -> void:
 	var lay := tf.is_floored("marta_quillfeather") and _lives("marta_quillfeather")
 	ValleyCombatEncounters.planted_burn_kills = true
 	TownDead.planted_unneeded = true
-	for _i in 12:
-		if not _lives("marta_quillfeather"):
+	var said: Array = []
+	for _i in 6:
+		var now: Dictionary = tf.row_of("marta_quillfeather").get("f", {})
+		if not _lives("marta_quillfeather") or now.is_empty():
 			break
-		m["f"]["state_t"] = 0.0
-		m["f"]["meant"] = tf.dead.needed_by("marta_quillfeather") == ""
-		(m["f"]["actor"] as EncounterActor).set(&"mortal", bool(m["f"]["meant"]))
-		field.set_alight(m["f"])
-		await _physics(60)
+		now["state_t"] = 0.0
+		now["meant"] = tf.dead.needed_by("marta_quillfeather") == ""
+		(now["actor"] as EncounterActor).set(&"mortal", bool(now["meant"]))
+		# (the burn's own tick, dealt as SpellField._burn deals it, so that the planted fault does not hang on the frames a run has)
+		var res_ := v.combat_encounters._apply_damage_to_target(now, {"raw_damage": 2.0, "source": SpellField.SRC_TICK, "school": "heat", "archetype": "spell_staff", "attacker_slot": 0})
+		said.append([res_.get("hit"), res_.get("reason", ""), snappedf((now["actor"] as RigActor).downed_t, 0.1)])
+		await _physics(30)
 	ValleyCombatEncounters.planted_burn_kills = false
 	TownDead.planted_unneeded = false
-	ok("MF4", lay and not _lives("marta_quillfeather"), "PLANTED: with a burn that ends lives and her need unnoticed she dies of it", [lay, _lives("marta_quillfeather"), String(m["f"]["state"])])
+	ok("MF4", lay and not _lives("marta_quillfeather"), "PLANTED: with a burn that ends lives and her need unnoticed she dies of it", [lay, _lives("marta_quillfeather"), said])
 
 
 ## The next grown one out of doors, struck down by the blade; null when there is none.
