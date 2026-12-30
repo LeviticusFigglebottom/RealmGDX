@@ -1,0 +1,91 @@
+extends "res://tests/wild/test_place_moments_stage.gd"
+## Pictures of the places' moments (docs/cloud/y/MOMENTS.md), on the stage: before anybody came, half way through and after its end, from
+## three quarters and from a man's eyes at the first thing to do. Needs a display.
+##   xvfb-run -a -s "-screen 0 960x540x24" godot --rendering-driver opengl3 --fixed-fps 60 --path game --script res://tests/wild/tools/moment_shots.gd \
+##     -- kinds=tor [tale=0] [seed=101] [hour=] [out=<dir>]
+## A picture from Mesa's llvmpipe is NOT GPU-verified: say so where you show it.
+
+var cam: Camera3D = null
+var rig: AtmosphereRig = null
+
+
+func _run() -> void:
+	var a := {}
+	for s: String in OS.get_cmdline_user_args():
+		a[s.get_slice("=", 0)] = s.get_slice("=", 1)
+	var out := String(a.get("out", ProjectSettings.globalize_path("user://moments")))
+	DirAccess.make_dir_recursive_absolute(out)
+	root.size = Vector2i(960, 540)
+	rig = AtmosphereRig.new()
+	root.add_child(rig)
+	rig.apply_snapshot({"weather_state": "clear", "season": "Summer", "hour": 10, "minute": 0, "cloud_coverage_bps": 1200, "visibility_m": 2000, "world_seed": 1})
+	cam = Camera3D.new()
+	root.add_child(cam)
+	cam.make_current()
+	shows = true
+	RenderingServer.render_loop_enabled = false      # drawn only for a picture (run it with --fixed-fps 60; there are no GPU particles here)
+	_stage()
+	lv.world.overworld = VoxelOverworld.new()
+	_floor()
+	for kind: String in String(a.get("kinds", "tor")).split(","):
+		var how: GDScript = load("res://tests/wild/moments/%s.gd" % kind)
+		var m := await _set_up(kind, int(a.get("tale", 0)), int(a.get("seed", 101)))
+		if m == null:
+			print("FAIL no moment lives at ", kind)
+			continue
+		await to_hour(p, float(a.get("hour", how.get_script_constant_map().get("HOUR", 10.0))))
+		await _shots(m, out.path_join(kind + "_1"))
+		await how.call(&"wrong", self, p, m)
+		pl.card = {}
+		if _has(how, "half"):
+			await how.call(&"half", self, p, m)
+		await _shots(m, out.path_join(kind + "_2"))
+		await how.call(&"right", self, p, m)
+		pl.card = {}
+		await _shots(m, out.path_join(kind + "_3"))
+	quit()
+
+
+func _floor() -> void:
+	var mi := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(400, 400)
+	mi.mesh = pm
+	var fm := StandardMaterial3D.new()
+	var hx := PoiStyle.group_hexes("grass", PoiStyle.biome_json("temperate_meadow"))      # land: ok, the stage's own meadow
+	var col := Color.html(String(hx[0])).srgb_to_linear() * VoxelOverworld.ALBEDO_GAIN * 0.4
+	col.a = 1.0
+	fm.albedo_color = col.linear_to_srgb()
+	fm.roughness = 1.0
+	mi.material_override = fm
+	lv.add_child(mi)
+
+
+func _shots(m: PlaceMoment, name: String) -> void:
+	var h := ValleyPlaces.hour(lv)
+	rig.set_hour(h, true)
+	lv.world.overworld.set_night(rig.get_night_factor(), true)
+	pl.bodies.tend([lv.player_actor.global_position] as Array[Vector3], h, ValleyPlaces.darkness(h))
+	for i in 40:
+		pl.moments.tick(lv, FRAME)
+		await process_frame
+	var tall := PoiBody.tall_m(m.kind)
+	var r := maxf(m.half.length(), tall * 0.8)
+	var mid3 := m.over(0.0, tall * 0.35, 0.0)
+	await _shot(45.0, mid3 + (Vector3(0.6, 0.4, 1.0).normalized() * r * 1.9).rotated(Vector3.UP, m.yaw), mid3, name + "_whole.jpg")
+	var ss := m.spots()
+	var at_: Vector3 = ss[0]["at"] if not ss.is_empty() else lv.player_actor.global_position
+	var back := Vector3(1.2, 0.0, 3.2).rotated(Vector3.UP, m.yaw)
+	await _shot(65.0, at_ + back + Vector3(0, 1.75, 0), at_ + Vector3(0, 0.9, 0), name + "_eye.jpg")
+
+
+func _shot(fov: float, at: Vector3, to: Vector3, path: String) -> void:
+	cam.fov = fov
+	cam.look_at_from_position(at, to, Vector3.UP)
+	RenderingServer.render_loop_enabled = true
+	for _f in 5:
+		await process_frame
+	RenderingServer.force_draw()
+	root.get_texture().get_image().save_jpg(path, 0.88)
+	RenderingServer.render_loop_enabled = false
+	print("SHOT ", path.get_file())
