@@ -1,7 +1,7 @@
 # RES 1229_222413_lead-core_gt7
-- **in work, 41 to go**, GT7, 2026-12-30 02:20 UTC. claude/cloud-z-r29 **6cde80064**, the core list, **part 5 of 6: rows 5, 11, 17 and so on, 182 rows, taken by GT7, 22:36 UTC, before everything else.** Each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). A red runs once more alone, then on 86ae59887d.
+- **in work, 28 to go**, GT7, 2026-12-30 02:23 UTC. claude/cloud-z-r29 **6cde80064**, the core list, **part 5 of 6: rows 5, 11, 17 and so on, 182 rows, taken by GT7, 22:36 UTC, before everything else.** Each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). A red runs once more alone, then on 86ae59887d.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **122 green, 15 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 19 suites.
+- **123 green, 16 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 19 suites.
 
 - My orders let me push to RES pages and STATUS_GT7 only, not to INBOX_Z: **every red stands here at the top the moment it is known.**
 - Runs from the beginning of the part. **Whoever helps from its end (inbox, 23:00 UTC): name the rows in your RES file of this request, GT7 reads them every 20 minutes and leaves them out.**
@@ -91,6 +91,22 @@
 - `test_story_den` rc 2, 259 s, 0 SCRIPT ERROR, peak 4838 MB, 1 beside at start
     - FAIL SW4 planted: without the peace the pack is on him, and the key says nothing  [[false, [49.5, 51.1, 42.3], "[@interact] Stand still among the stones"]]
     - FAIL SW3 once it is held the pack minds its den again  [[false, [38.0, 42.3, 26.8]]]
+    - 86ae59887d (the owner's build): still to run
+- `test_place_bodies_stand` rc 1, 1524 s, 0 SCRIPT ERROR, peak 5618 MB, 1 beside at start
+    - FAIL BS0 every kind asked for has a place in this country  [16 of 77]
+    - FAIL BS11 fairy_ring at a trot the key reins in and asks; the next one sets him down  ['' -> '', 0.0 m/s]
+    - FAIL BS9 fairy_ring from the saddle he reads where he is  ['[@interact] Mount Bramble']
+    - FAIL BS11 chalk_figure at a trot the key reins in and asks; the next one sets him down  ['' -> '', 0.0 m/s]
+    - FAIL BS9 chalk_figure from the saddle he reads where he is  ['']
+    - FAIL BS11 resonance_spire at a trot the key reins in and asks; the next one sets him down  ['' -> '', 0.2 m/s]
+    - FAIL BS9 resonance_spire from the saddle he reads where he is  ['']
+    - FAIL BS11 caravanserai at a trot the key reins in and asks; the next one sets him down  ['' -> '', 0.0 m/s]
+    - FAIL BS9 caravanserai from the saddle he reads where he is  ['']
+    - FAIL BS5 caravanserai after a load it stands as it was left  [{ "did_gift": 1998 } 8b54b84555963fe5 | { "did_gift": 1998, "shelters": 7992 } 8b54b84555963fe5 | floor 52.500; its spec occupied { "did": { "gift": 0 }, "tended": false, "laid": false, "looted": false, "cleared": false } { "war": false, "famine": false, "prosperity": 1.0, "years": -1, "season": "autumn" } relief 2257563844 | occupied { "did": { "gift": 0 
+    - FAIL BS11 shepherd_hut at a trot the key reins in and asks; the next one sets him down  ['' -> '', 0.0 m/s]
+    - FAIL BS9 shepherd_hut from the saddle he reads where he is  ['']
+    - FAIL BS11 hermit_cottage at a trot the key reins in and asks; the next one sets him down  ['' -> '', 0.3 m/s]
+    - FAIL BS9 hermit_cottage from the saddle he reads where he is  ['']
     - 86ae59887d (the owner's build): still to run
 
 ## Green
@@ -218,3 +234,4 @@
 | test_country_companion | 6cde80064 | pass | 294 | 4.7 | 0 |
 | test_carters | 6cde80064 | pass | 133 | 4.8 | 0 |
 | test_valley_named | 6cde80064 | pass | 183 | 4.7 | 0 |
+| test_story_fight | 6cde80064 | pass | 127 | 4.4 | 0 |
