@@ -40,6 +40,8 @@ static func after(t: Variant, p: Variant, m: PlaceMoment) -> bool:
 	var early: bool = m.has_thing("board")
 	m.put("end_day", m.day() - 3)
 	await p.frames(20)
+	await p.walk_keys(m.at(0.0, 9.6), 0.7, 20.0)                 # round the beast, which stands between him and the board
+	await p.walk_keys(m.at(m.out * 9.0, 9.6), 0.7, 20.0)
 	await t.do(p, m, "board")
 	await p.frames(10)
 	var told: String = t.card_words(p)
