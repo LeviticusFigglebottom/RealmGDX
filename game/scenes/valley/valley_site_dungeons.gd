@@ -20,6 +20,7 @@ extends RefCounted
 ## [NEEDS PC GPU REVIEW] the mesh, materials and lights of a site level were written blind (headless, llvmpipe at
 ## most); collision, walk lint, play and banners are checked headless (test_valley_site_dungeon_mount).
 
+const SiteFine := preload("res://world/dungeons/site/site_fine.gd")
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const S := 1.0 / 16.0
 const CHUNK := 32               # one collision shape a chunk: its tree is built on the main thread, a chunk a step
@@ -152,12 +153,20 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 			faces.append(vol.build_collision(Vector2i(cx, cz), Vector2i(mini(sz.x, cx + CHUNK), mini(sz.z, cz + CHUNK)), S, off))
 	_lap(ms, "collision")
 	var meshes: Array = []
+	var fines: Array = []
 	if want_vis:
+		var under := SiteFine.hide(built)              # what is drawn finer than its voxels is not drawn twice
 		DungeonBestiary.warm(fielded.roster)       # the first sight of a species builds its model: 2.3 s in the frame
 		for cz in range(0, sz.z, VIS_CHUNK):
 			for cx in range(0, sz.x, VIS_CHUNK):
 				meshes.append(vis_mesh(vol, Vector2i(cx, cz), off))
-	_lap(ms, "meshes")
+		SiteFine.show_again(built, under)
+		_lap(ms, "meshes")
+		for f: RefCounted in built.get("fine", []):
+			fines.append(f.call(&"mesh", off))
+	for f2: RefCounted in built.get("fine", []):
+		f2.call(&"done")
+	_lap(ms, "fine")
 	# The level's pools and flooded runs: a water field of their own (the barrow's kind), so swimming, drowning and
 	# wet feet work there; drawn as the barrow's water is, dry columns sunk out of sight while meshing.
 	var wf: RefCounted = null
@@ -183,7 +192,7 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 		built = built, level = level, cleared = cleared, local_off = off,
 		walk_ok = bool(walk.get("ok", false)),
 		reach_n = reach.size(), occupants = occ.get("occupants", []), occupants_ok = bool(occ.get("ok", false)),
-		lights = SiteDungeonLights.plan(built), faces = faces, meshes = meshes,
+		lights = SiteDungeonLights.plan(built), faces = faces, meshes = meshes, fines = fines,
 		reach = reach, roster = fielded.roster, pack_bodies = fielded.pack_bodies, best_seed = best_seed, best_pre = best_pre,
 		delve = delve, posts = posts, room_cells = room_cells, ms = ms,
 	}
@@ -559,6 +568,10 @@ func _assembly(slot: int, prep: Dictionary, ctx: Dictionary) -> Array:
 		for i2 in meshes.size():
 			if meshes[i2] != null:
 				steps.append(["mesh", func() -> void: vis.add_child(_vis_node(i2, meshes[i2], world.get(&"dungeon_view")))])
+		var fines: Array = prep.get("fines", [])
+		for i3 in fines.size():
+			if fines[i3] != null:
+				steps.append(["mesh", _as_fine.bind(vis, i3, fines[i3])])
 		steps.append(["dressing", _as_dressing.bind(vis, prep)])
 		if prep.get("water_mesh", null) != null:
 			steps.append(["water", _as_water.bind(n, prep)])
@@ -783,6 +796,12 @@ static func _vis_node(i: int, mesh: ArrayMesh, view: Variant) -> MeshInstance3D:
 	mi.mesh = mesh
 	_dress_mesh(mi, view)
 	return mi
+
+
+func _as_fine(vis: Node3D, i: int, m: ArrayMesh) -> void:
+	var mi := _vis_node(i, m, world.get(&"dungeon_view"))
+	mi.name = "Fine_%d" % i
+	vis.add_child(mi)
 
 
 static func _dress_mesh(mi: MeshInstance3D, view: Variant) -> void:
@@ -1457,7 +1476,9 @@ func _rebuild_chunks(slot: int, chunks: Array) -> void:
 			continue
 		var i := v.y * vis_row + v.x
 		var mi := vis.get_node_or_null(NodePath("Vis_%d" % i)) as MeshInstance3D
+		var under := SiteFine.hide(st.built, Rect2i(v * VIS_CHUNK, Vector2i.ONE * VIS_CHUNK).grow(2))
 		var m := vis_mesh(vol, v * VIS_CHUNK, off)
+		SiteFine.show_again(st.built, under)
 		if m == null:
 			if mi != null:
 				mi.queue_free()

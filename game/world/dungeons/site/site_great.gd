@@ -1,4 +1,3 @@
-class_name SiteGreat
 extends RefCounted
 ## The great things of a composed place, and floors that are not one level: what a room is told by from its door (SiteShapes lays them; SiteComposer
 ## writes them). Each stands in the middle, in the height, or along one whole wall. y from the ground where it stands.
@@ -19,6 +18,22 @@ extends RefCounted
 ##   ["windmast", x, z, tall]                     a mast in a cairn, arms and strips of cloth all blown one way
 ##   ["bonewall", x, z, side, wide, tall]         skulls and long bones built up like a wall, a lamp in its middle
 ##   ["coffer", x, z, side]                       a stone chest as long as a man, its lid pushed off, gold run out over the edge
+##   ["prow", x, z, side, wide]                   the bow of the ship he was buried in, out of the earth of the howe over his hall
+##   ["cavein", x, z, r]                          a piece of the roof as large as a cart, down on what was to hold it
+##   ["cart", x, z, side, load]                   an ore cart on its rails, heaped with `load`
+##   ["spit", x, z, side]                         a goblins' fire, a carcass on the spit, a pot on three legs
+##   ["nest", x, z, r]                            a ring of brush and hair, gnawed bones in it
+##   ["web", x, z, y]                             a web across the height of the room, somebody wound up in the middle of it
+##   ["root", x, z, tall]                         a root thicker than a man, down through the roof into the wet
+##   ["winch", x, z, side]                        a drum with its two cranks, the rope run out of it
+##   ["windlass", x, z, side] / ["hauled", ...]   what a mine lowers its people by, over the way down, and at the foot of it
+##   ["tanks", x, z, side, wide]                  two hooped vats on a stand, a pipe between them
+##   ["beam", x, z, side]                         the beam of a pump, as long as the room is wide, its rod in the well
+##   ["net", x, z, y]                             a cargo net on a hook, casks in it
+##   ["bunks", x, z, side, wide]                  berths three high, somebody's things in each
+##   ["ribs", x, z, side, long]                   the ribs of a ship that never came out of the silt
+##   ["fall", x, z, tall]                         water that comes down through the roof and stands in a ring of stones
+##   ["sluice", x, z, side] / ["mooring", ...]    a lock gate's frame over the way down; posts and a chain at the foot of it
 ##   ["heap", x, z, r, group]                     what lies in a heap, piece by piece: gold, bone, or stone
 
 const RING := 8
@@ -48,6 +63,24 @@ static func lay(h: SiteShapes.Hand, q: Array) -> void:
 		"windmast": _windmast(h, int(q[3]))
 		"bonewall": _bonewall(h, int(q[4]), int(q[5]))
 		"coffer": _coffer(h)
+		"prow": _prow(h, int(q[4]))
+		"cavein": _cavein(h, int(q[3]))
+		"cart": _cart(h, StringName(String(q[4])))
+		"spit": _spit(h)
+		"nest": _nest(h, int(q[3]))
+		"web": _web(h, int(q[3]))
+		"root": _root(h, int(q[3]))
+		"winch": _winch(h)
+		"windlass": _windlass(h)
+		"hauled": _hauled(h)
+		"tanks": _tanks(h, int(q[4]))
+		"beam": _beam(h)
+		"net": _net(h, int(q[3]))
+		"bunks": _bunks(h, int(q[4]))
+		"ribs": _ribs(h, int(q[4]))
+		"fall": _fall(h, int(q[3]))
+		"sluice": _sluice(h)
+		"mooring": _mooring(h)
 		"heap": _heap(h, int(q[3]), StringName(String(q[4])))
 
 
@@ -326,14 +359,14 @@ static func _range(h: SiteShapes.Hand, wide: int) -> void:
 	var a := wide / 2
 	var top := _roof(h, 0, 8, 30)
 	for s: int in [-1, 1]:                                     # two piers, the fire between them, a hood that narrows into the roof
-		for y in 28:
+		for y in 34:
 			h.box(s * a - (7 if s > 0 else 0), y, -6, s * a + (0 if s > 0 else 7), y, 13 - (1 if y % 7 == 0 else 0), &"sashlar")
-	h.box(-a - 2, 28, -6, a + 2, 32, 16, &"dtimber")
-	for y2 in range(33, top + 2):
-		var k := clampf((y2 - 33) / 34.0, 0.0, 1.0)
+	h.box(-a - 2, 34, -6, a + 2, 38, 16, &"dtimber")
+	for y2 in range(39, top + 2):
+		var k := clampf((y2 - 39) / 34.0, 0.0, 1.0)
 		var w := roundi(lerpf(a, a * 0.45, k))
 		h.box(-w, y2, -6, w, y2, roundi(lerpf(14.0, 5.0, k)), &"dplaster")
-	h.box(-a + 8, 0, -6, a - 8, 27, -5, &"sbasalt")
+	h.box(-a + 8, 0, -6, a - 8, 33, -5, &"sbasalt")
 	h.box(-a + 8, 0, -5, a - 8, 1, 14, &"dcobble")
 	for i in 5:
 		h.ball(-12.0 + i * 6.0, 3.0, 2.0 + (i % 2) * 3.0, 4.0, 1.7, 1.7, &"dtimber")
@@ -350,8 +383,8 @@ static func _range(h: SiteShapes.Hand, wide: int) -> void:
 				if d <= r and (d > r - 1.6 or y3 < 10):
 					h.dot(4 + u, y3, 7 + v, &"iron")
 	for j in 5:                                               # ladles and pans under the beam
-		h.box(-a + 12 + j * 7, 20 - j % 2 * 3, 15, -a + 12 + j * 7, 27, 15, &"iron")
-		h.box(-a + 11 + j * 7, 17 - j % 2 * 3, 14, -a + 13 + j * 7, 19 - j % 2 * 3, 16, &"brass")
+		h.box(-a + 12 + j * 7, 27 - j % 2 * 3, 15, -a + 12 + j * 7, 33, 15, &"iron")
+		h.box(-a + 11 + j * 7, 24 - j % 2 * 3, 14, -a + 13 + j * 7, 26 - j % 2 * 3, 16, &"brass")
 	h.lamp("hearth", h.at(0.0, 8.0, 6.0))
 	h.keep(a + 3, 18)
 
@@ -398,7 +431,7 @@ static func _arch(h: SiteShapes.Hand) -> void:
 		h.box(u, 44, -23, u, y0 + 8, -12, &"cstone")
 	for i in 9:
 		h.box(-26 + i * 6, 47, -11, -24 + i * 6, 47 + 1 + i % 3, -11, &"dark")
-	_lantern_on(h, -14, 43, -16)
+	_lantern_on(h, -14, 50, -16)
 	for s2: int in [-6, 6]:                                    # two worn grooves lead to the first step
 		for v in range(16, 40):
 			h.b.put(h.x + h.out.y * s2 + h.out.x * v, h.fy - 1, h.z - h.out.x * s2 + h.out.y * v, &"dtimber")
@@ -561,3 +594,420 @@ static func _heap(h: SiteShapes.Hand, r: int, g: StringName) -> void:
 			var s := lerpf(r * 0.5, 2.0, sqrt(i3 / (5.0 + r * 0.5)))
 			h.ball(cos(a4) * f3, s * 0.4, sin(a4) * f3, s * 1.15, s * 0.8, s, g)
 	h.keep(r, r)
+
+
+# ------------------------------------------------------------------ the mine's
+
+## A straight timber or rope from one point to another, `r` thick.
+static func _rod(h: SiteShapes.Hand, a: Vector3, b: Vector3, r: float, g: StringName) -> void:
+	h.rod(a, b, r, g)
+
+
+static func _cavein(h: SiteShapes.Hand, r: int) -> void:
+	for u in range(-r, r + 1):                                  # the slab, tilted, its underside still flat as the roof was
+		for v in range(-r, r + 1):
+			var d := Vector2(u, v * 1.2).length() / r + (_n(floorf(u / 5.0), floorf(v / 5.0), h.x) - 0.5) * 0.3
+			if d > 0.95:
+				continue
+			var low := 11 + u * 9 / r
+			h.box(u, low, v, u, low + 8 + int((1.0 - d) * 7.0), v, &"drock")
+	for i in 16:                                                # what came with it
+		var a := i * 2.4
+		var s := 2.4 + _n(i, 3, h.z) * 4.5
+		var far := r * (0.35 + _n(i, 4, h.z) * 0.75)
+		h.ball(cos(a) * far, s * 0.4, sin(a) * far, s * 1.2, s * 0.8, s, &"drock")
+	h.ball(-r * 0.55, 1.0, 0.0, 7.0, 6.0, r * 0.5, &"drock")
+	_rod(h, Vector3(r * 0.6, 0.0, -r * 0.5), Vector3(r * 0.75, 21.0, -r * 0.4), 2.0, &"dtimber")     # one prop still bears, one has gone
+	_rod(h, Vector3(r * 0.5, 0.0, r * 0.7), Vector3(r * 0.15, 11.0, r * 0.95), 2.0, &"dtimber")
+	_rod(h, Vector3(r * 0.15, 11.0, r * 0.95), Vector3(-r * 0.2, 2.0, r * 1.05), 1.8, &"dplank")
+	h.keep(r + 2, r + 2)
+
+
+static func _cart(h: SiteShapes.Hand, load: StringName) -> void:
+	for s: int in [-8, 8]:
+		h.box(s, 0, -34, s, 0, 34, &"iron")
+	for v in range(-32, 34, 7):
+		h.box(-11, 0, v, 11, 0, v + 2, &"dtimber")
+	for s2: int in [-8, 8]:
+		for v2: int in [-9, 9]:
+			for y in range(-4, 5):
+				for q in range(-4, 5):
+					if y * y + q * q <= 18:
+						h.dot(s2, 5 + y, v2 + q, &"iron")
+	for y2 in range(7, 23):                                     # a tub wider at the brim, banded
+		var f := (y2 - 7) / 5
+		for u in range(-8 - f, 9 + f):
+			for v3 in range(-14 - f, 15 + f):
+				if y2 == 7 or absi(u) == 8 + f or absi(v3) == 14 + f:
+					h.dot(u, y2, v3, &"iron" if y2 in [8, 21, 22] or absi(v3) % 9 == 4 else &"dplank")
+	if load != &"":
+		for u2 in range(-9, 10):
+			for v4 in range(-15, 16):
+				var top := 18 + int(7.0 * (1.0 - pow(u2 / 11.0, 2.0) - pow(v4 / 18.0, 2.0)) + _n(u2 / 2, v4 / 2, 8) * 2.4)
+				h.box(u2, 8, v4, u2, top, v4, load)
+	h.keep(12, 34)
+
+
+static func _spit(h: SiteShapes.Hand) -> void:
+	for i in 13:
+		var a := TAU * i / 13.0
+		h.ball(cos(a) * 15.0, 1.0, sin(a) * 11.0, 3.0, 2.6 + _n(i, 6, 2), 2.6, &"dcobble")
+	for u in range(-12, 13):
+		for v in range(-8, 9):
+			if pow(u / 12.0, 2.0) + pow(v / 8.0, 2.0) < 1.0:
+				h.box(u, 0, v, u, int(_n(u / 2, v / 2, 3) * 2.0), v, &"ember" if _n(u / 3, v / 3, 7) > 0.6 else &"sash")
+	for k in 4:
+		_rod(h, Vector3(-9.0 + k * 6.0, 2.0, -5.0), Vector3(-6.0 + k * 4.0, 5.0, 5.0), 1.4, &"dtimber")
+	for s: int in [-1, 1]:                                      # two forks, the pole, what turns on it
+		_rod(h, Vector3(s * 24.0, 0.0, -4.0), Vector3(s * 22.0, 25.0, 1.0), 1.2, &"dtimber")
+		_rod(h, Vector3(s * 24.0, 0.0, 5.0), Vector3(s * 22.0, 25.0, -1.0), 1.2, &"dtimber")
+	h.box(-29, 22, 0, 29, 22, 0, &"iron")
+	h.ball(0.0, 22.0, 0.0, 14.0, 5.6, 5.4, &"rust")
+	h.ball(15.0, 22.0, 0.0, 5.0, 3.6, 3.4, &"rust")
+	for l: int in [-9, 8]:
+		_rod(h, Vector3(l, 18.0, 2.0), Vector3(l + 3.0, 13.0, 5.0), 1.0, &"bone")
+	for r in range(-8, 9, 3):
+		h.box(r, 27, -1, r, 27, 1, &"bone")
+	h.lamp("hearth", h.at(0.0, 9.0, 0.0))
+	h.keep(28, 15)
+
+
+static func _nest(h: SiteShapes.Hand, r: int) -> void:
+	for i in r * 9:
+		var a := TAU * _n(i, 1, h.x)
+		var y := _n(i, 2, h.x) * 7.0
+		var far := r * (0.82 + (_n(i, 3, h.x) - 0.5) * 0.36) - y * 0.3
+		var turn := a + PI * 0.5 + (_n(i, 4, h.x) - 0.5) * 0.9
+		var c := Vector3(cos(a) * far, y, sin(a) * far)
+		var w := Vector3(cos(turn), (_n(i, 5, h.x) - 0.5) * 0.5, sin(turn)) * 5.0
+		_rod(h, c - w, c + w, 0.5, &"dtimber" if i % 3 else &"straw")
+	for u in range(-r + 3, r - 2):
+		for v in range(-r + 3, r - 2):
+			if Vector2(u, v).length() < r * 0.74:
+				h.dot(u, 0, v, &"straw" if _n(u / 2, v, 9) > 0.35 else &"dcloth")
+	for k in 4:
+		var a2 := k * 1.7
+		_rod(h, Vector3(cos(a2) * 4.0, 1.0, sin(a2) * 4.0), Vector3(cos(a2 + 0.9) * 11.0, 1.0, sin(a2 + 0.9) * 11.0), 0.9, &"bone")
+	h.ball(3.0, 3.0, -4.0, 2.8, 2.8, 3.2, &"bone")
+	h.keep(r + 2, r + 2)
+
+
+static func _web(h: SiteShapes.Hand, y0: int) -> void:
+	var rim: Array[Vector3] = []
+	for k in 12:                                                # to wherever wall or roof stands that way
+		var a := TAU * k / 12.0 + 0.13
+		var way := Vector3(cos(a), 0.10 + 0.32 * _n(k, 2, 12), sin(a))
+		var p := Vector3(0.0, y0, 0.0)
+		for i in 150:
+			var q := p + way
+			if not bool(h.b.air(h.x + h.out.y * roundi(q.x) + h.out.x * roundi(q.z), h.fy + roundi(q.y), h.z - h.out.x * roundi(q.x) + h.out.y * roundi(q.z))):
+				break
+			p = q
+		rim.append(p)
+		_rod(h, Vector3(0.0, y0, 0.0), p, 0.5, &"linen")
+	for t in range(1, 7):
+		for k2 in 12:
+			var a3 := Vector3(0.0, y0, 0.0).lerp(rim[k2], t / 7.0)
+			var b3 := Vector3(0.0, y0, 0.0).lerp(rim[(k2 + 1) % 12], t / 7.0)
+			var mid := (a3 + b3) * 0.5 - Vector3(0.0, 1.0 + t * 0.5, 0.0)
+			if _n(k2, t, 14) > 0.18:
+				_rod(h, a3, mid, 0.5, &"linen")
+				_rod(h, mid, b3, 0.5, &"linen")
+	for y in range(-17, 9):                                     # wound up: a man's length, head down
+		var w := 4.6 * sqrt(maxf(0.05, 1.0 - pow((y + 4.0) / 13.6, 2.0)))
+		for u in range(-5, 6):
+			for v in range(-5, 6):
+				if Vector2(u, v).length() <= w:
+					h.dot(u, y0 + y, v, &"linen", 1 if posmod(y + u, 4) == 0 else 3)
+	_rod(h, Vector3(3.0, y0 - 11.0, 3.0), Vector3(6.0, y0 - 19.0, 5.0), 0.9, &"bone")
+
+
+static func _root(h: SiteShapes.Hand, tall: int) -> void:
+	var top := maxi(tall, _roof(h, 0, 0, 20) + 2)
+	for y in range(0, top):
+		var t := float(y) / top
+		var cx := sin(t * 5.2) * 7.0 * (1.0 - t * 0.5)
+		var cz := cos(t * 4.1) * 6.0 * (1.0 - t * 0.5) - 6.0
+		var r := lerpf(5.2, 9.0, t) + (4.5 * pow(1.0 - t, 9.0))
+		for u in range(-15, 16):
+			for v in range(-15, 16):
+				var d := Vector2(u, v).length()
+				if d <= r - (0.9 if posmod(int(atan2(v, u) * 4.0 + t * 9.0), 3) == 0 else 0.0):
+					h.dot(roundi(cx) + u, y, roundi(cz) + v, &"dmoss" if d > r - 1.6 and _n(u / 4, y / 6, v / 4) > 0.72 else &"dtimber")
+	for k in 7:                                                 # it lets itself down in fingers
+		var a := TAU * k / 7.0
+		var from := Vector3(sin(0.9) * 6.0, 14.0 + k * 2.0, cos(0.7) * 5.0 - 6.0)
+		var knee := Vector3(cos(a) * 13.0, 10.0 + k % 3 * 2.0, sin(a) * 13.0 - 4.0)
+		_rod(h, from, knee, 2.2, &"dtimber")
+		_rod(h, knee, Vector3(cos(a) * 22.0, 0.0, sin(a) * 20.0 - 2.0), 1.5, &"dtimber")
+	h.keep(20, 20)
+
+
+static func _winch(h: SiteShapes.Hand) -> void:
+	for s: int in [-19, 19]:
+		_rod(h, Vector3(s, 0.0, -9.0), Vector3(s, 21.0, 0.0), 1.6, &"dtimber")
+		_rod(h, Vector3(s, 0.0, 9.0), Vector3(s, 21.0, 0.0), 1.6, &"dtimber")
+		h.box(s - 2, 0, -11, s + 2, 2, 11, &"dtimber")
+	for u in range(-24, 25):
+		for y in range(-9, 10):
+			for v in range(-9, 10):
+				var r := Vector2(y, v).length()
+				var most := 8.6 if absi(u) in [14, 15] else (6.6 if absi(u) < 14 else 1.8)
+				if r <= most:
+					h.dot(u, 20 + y, v, &"dplank" if absi(u) >= 14 else (&"rope" if posmod(u, 2) == 0 or r < 5.6 else &"dtimber"))
+	for s2: int in [-1, 1]:
+		_rod(h, Vector3(s2 * 25.0, 20.0, 0.0), Vector3(s2 * 25.0, 31.0 if s2 > 0 else 9.0, 0.0), 1.2, &"iron")
+		_rod(h, Vector3(s2 * 25.0, 31.0 if s2 > 0 else 9.0, 0.0), Vector3(s2 * 31.0, 31.0 if s2 > 0 else 9.0, 0.0), 1.2, &"dtimber")
+	_rod(h, Vector3(4.0, 14.0, 6.0), Vector3(2.0, 0.0, 26.0), 0.9, &"rope")
+	h.keep(28, 13)
+
+
+static func _windlass(h: SiteShapes.Hand) -> void:
+	for s: int in [-1, 1]:                                      # three legs that meet, a wheel where they do
+		_rod(h, Vector3(s * 27.0, 0.0, -20.0), Vector3(0.0, 50.0, -15.0), 1.9, &"dtimber")
+	_rod(h, Vector3(0.0, 0.0, -34.0), Vector3(0.0, 50.0, -15.0), 1.9, &"dtimber")
+	for a in 40:
+		var t := TAU * a / 40.0
+		h.ball(0.0, 42.0 + sin(t) * 6.0, -15.0 + cos(t) * 6.0, 1.2, 1.2, 1.2, &"iron")
+	for y in range(37, 42):
+		h.dot(0, y, -9, &"rope")
+	h.box(-7, 34, -13, 7, 35, -5, &"dplank")                     # the bucket men stood in, drawn up out of reach
+	for u in range(-7, 8):
+		for v in range(-13, -4):
+			if absi(u) == 7 or v in [-13, -5]:
+				h.box(u, 36, v, u, 43, v, &"dplank" if posmod(u + v, 5) else &"iron")
+	_lantern_on(h, 17, 49, -17)
+	(h.rm.get_or_add("by_hand", []) as Array).append(Rect2i(h.x - 32, h.z - 36, 65, 72))
+
+
+static func _hauled(h: SiteShapes.Hand) -> void:
+	for u in range(-9, 10):                                     # the other bucket, come down too fast
+		for v in range(-9, 10):
+			var r := Vector2(u, v).length()
+			for y in range(0, 14):
+				if r <= 9.0 and (r > 7.4 or y < 2) and not (u > 2 and y > 5 + v / 3):
+					h.dot(u - 18, y, v + 4, &"iron" if y in [2, 11] else &"dplank")
+	for i in 60:
+		var a := i * 0.42
+		h.dot(6 + roundi(cos(a) * (6.0 + i * 0.08)), i / 24, 12 + roundi(sin(a) * (6.0 + i * 0.08)), &"rope")
+	h.ball(-19.0, 3.0, 5.0, 5.0, 3.4, 5.0, &"drock")
+	_rod(h, Vector3(-30.0, 0.0, 14.0), Vector3(-14.0, 2.0, 22.0), 1.0, &"dtimber")
+	h.box(-31, 0, 12, -28, 4, 14, &"iron")
+	h.keep(30, 20)
+
+
+# ------------------------------------------------------------------ the cove's
+
+static func _tanks(h: SiteShapes.Hand, wide: int) -> void:
+	var a := wide / 2
+	h.box(-a, 0, -14, a, 7, 13, &"dcobble")
+	for s: int in [-1, 1]:
+		var r := 14 if s < 0 else 10
+		var high := 40 if s < 0 else 28
+		var cu := s * (a - 17)
+		for y in high:
+			var belly := r - (1 if y < 3 or y > high - 4 else 0)
+			for u in range(-r, r + 1):
+				for v in range(-r, r + 1):
+					var d := Vector2(u, v).length()
+					if d <= belly and (d > belly - 2.4 or y < 2):
+						h.dot(cu + u, 8 + y, v, &"iron" if y % 12 in [4, 5] else &"dplank", -1)
+					elif d <= belly - 2.0 and y == high - 7:
+						h.dot(cu + u, 8 + y, v, &"dwater")
+		h.box(cu - 1, 14, r, cu + 1, 17, r + 4, &"brass")
+		h.box(cu, 10, r + 3, cu, 14, r + 4, &"brass")
+		for k in 5:
+			h.dot(cu + s * -2, 14 + k * 5, r, &"dplaster")
+	h.box(-a + 31, 13, -2, a - 27, 16, 2, &"rust")
+	h.box(-3, 11, -3, 3, 18, 3, &"brass")
+	h.keep(a + 2, 17)
+
+
+static func _beam(h: SiteShapes.Hand) -> void:
+	for s: int in [-1, 1]:                                      # an A of timber, the beam over it, one end down in the well
+		_rod(h, Vector3(-12.0, 0.0, s * 7.0), Vector3(0.0, 40.0, s * 4.0), 2.0, &"dtimber")
+		_rod(h, Vector3(12.0, 0.0, s * 7.0), Vector3(0.0, 40.0, s * 4.0), 2.0, &"dtimber")
+	for u in range(-38, 39):
+		var y := 41 + u / 6
+		var deep := 4 - absi(u) / 16
+		h.box(u, y - deep, -3, u, y + deep, 3, &"dtimber" if absi(u) % 15 != 7 else &"iron")
+	h.box(-3, 37, -6, 3, 43, 6, &"brass")
+	for y2 in range(3, 47):
+		h.box(37, y2, -1, 38, y2, 1, &"iron")
+	h.box(-39, 14, -1, -38, 33, 1, &"iron")
+	h.ball(-38.0, 12.0, 0.0, 6.0, 6.0, 6.0, &"iron")             # the weight that brings it back
+	for u2 in range(-11, 12):
+		for v2 in range(-11, 12):
+			var d := Vector2(u2, v2).length()
+			if d <= 11.0:
+				h.box(37 + u2, 0, v2, 37 + u2, 7 if d > 8.4 else 3, v2, &"sashlar" if d > 8.4 else &"dwater")
+	h.keep(50, 13)
+
+
+static func _net(h: SiteShapes.Hand, y0: int) -> void:
+	for c: Array in [[-7, 4, -5], [7, 5, -4], [0, 4, 6], [-2, 13, 0]]:
+		for y in range(-6, 7):
+			var r := 5.6 - absf(y) * 0.2
+			h.ball(float(c[0]), y0 + float(c[1]) + y, float(c[2]), r, 0.6, r, &"iron" if absi(y) == 4 else &"dplank")
+	for k in 20:
+		var a := TAU * k / 20.0
+		for i in 40:
+			var t := i / 39.0
+			var r2 := 15.5 * sin(minf(1.0, t * 1.5) * PI * 0.5) * (1.0 - pow(maxf(0.0, t - 0.5) * 2.0, 2.0) * 0.94)
+			var turn := a + (t * 1.1 if k % 2 else -t * 1.1)
+			h.dot(roundi(cos(turn) * r2), y0 - 4 + roundi(t * 34.0), roundi(sin(turn) * r2), &"rope")
+	h.ball(0.0, y0 + 32.0, 0.0, 2.2, 2.6, 2.2, &"iron")
+	for y3 in range(y0 + 34, _roof(h, 0, 0, y0 + 34)):
+		h.box(0, y3, 0, 1, y3, 0, &"rope")
+
+
+static func _bunks(h: SiteShapes.Hand, wide: int) -> void:
+	var a := wide / 2
+	var n := maxi(2, wide / 34)
+	for i in n + 1:
+		var u := -a + i * (wide - 3) / n
+		for v: int in [-9, 9]:
+			h.box(u, 0, v, u + 2, 47, v + 1, &"dtimber")
+	for tier in 3:
+		var y := 5 + tier * 15
+		h.box(-a, y, -9, a, y + 1, 10, &"dplank")
+		h.box(-a, y + 2, 10, a, y + 3, 10, &"dtimber")
+		for i2 in n:
+			var u2 := -a + 4 + i2 * (wide - 3) / n
+			var k := _n(i2, tier, h.x)
+			h.box(u2, y + 2, -7, u2 + 24, y + 2, 8, &"straw")
+			if k > 0.25:
+				h.box(u2 + 5, y + 3, -7, u2 + 24, y + 3 + int(k * 2.0), 8, &"rug" if k > 0.6 else &"dcloth")
+			h.ball(u2 + 2.0, y + 4.0, 0.0, 2.4, 1.6, 5.0, &"linen")
+			if k < 0.4 and tier < 2:
+				h.box(u2 + 10, y + 3, -4, u2 + 14, y + 6, 1, &"dplank")
+				h.dot(u2 + 12, y + 7, -1, &"brass")
+	for y4 in range(2, 44, 6):
+		h.box(-4, y4, 12, 5, y4, 13, &"dtimber")
+	h.box(-5, 0, 12, -4, 44, 13, &"dtimber")
+	h.box(5, 0, 12, 6, 44, 13, &"dtimber")
+	h.keep(a + 2, 14)
+
+
+static func _ribs(h: SiteShapes.Hand, long: int) -> void:
+	var a := long / 2
+	for v in range(-a, a + 1):
+		var t := absf(float(v)) / a
+		h.box(-2, 0, v, 2, 2 + int(pow(t, 4.0) * 14.0), v, &"dtimber")
+	for v2 in range(-a + 5, a - 4, 9):
+		var f := sqrt(1.0 - pow(absf(float(v2)) / a, 2.0) * 0.8)
+		for s: int in [-1, 1]:
+			var high := (0.55 + 0.45 * _n(v2, s, 17)) * 1.35
+			for i in 46:
+				var t2 := i / 45.0 * high
+				h.ball(s * sin(minf(t2, 1.45)) * 25.0 * f, (1.0 - cos(minf(t2, 1.45))) * 38.0 * f, v2, 1.7, 1.7, 1.5, &"dtimber" if _n(i / 5, v2, s) > 0.2 else &"dmoss")
+	for k in 3:                                                 # a few strakes still on it
+		var y := 9 + k * 6
+		for v3 in range(-a + 8, a - 20 - k * 9):
+			var u := -int(sqrt(maxf(0.0, 1.0 - pow(1.0 - y / 38.0, 2.0))) * 25.0 * sqrt(1.0 - pow(absf(float(v3)) / a, 2.0) * 0.8))
+			h.box(u - 1, y, v3, u, y + 3, v3, &"dplank")
+	h.keep(27, a + 2)
+
+
+static func _fall(h: SiteShapes.Hand, tall: int) -> void:
+	var top := maxi(tall, _roof(h, 0, 0, 24) + 2)
+	for i in 22:
+		var a := TAU * i / 22.0
+		h.ball(cos(a) * 21.0, 1.0, sin(a) * 21.0, 4.2, 3.0 + _n(i, 2, 5) * 2.4, 3.6, &"drock" if i % 3 else &"dmoss")
+	for u in range(-19, 20):
+		for v in range(-19, 20):
+			var d := Vector2(u, v).length()
+			if d <= 19.0:
+				h.box(u, 0, v, u, 1 + (1 if d < 9.0 and _n(u / 2, v / 2, 4) > 0.5 else 0), v, &"dwater")
+	for y in range(2, top):
+		for k in 9:
+			var a2 := k * 2.4
+			var r := (k % 3) * 1.7
+			if _n(k, y / 7, 19) > 0.22:
+				h.dot(roundi(cos(a2) * r), y, roundi(sin(a2) * r), &"dwater" if k % 4 else &"linen")
+	h.keep(24, 24)
+
+
+static func _sluice(h: SiteShapes.Hand) -> void:
+	for s: int in [-1, 1]:
+		h.box(s * 24 - 3, 0, -20, s * 24 + 3, 52, -13, &"sashlar")
+		for y in range(3, 50, 4):
+			h.box(s * 20, y, -18, s * 20, y + 1, -15, &"iron")
+	h.box(-28, 47, -21, 28, 53, -12, &"dtimber")
+	h.box(-19, 36, -18, 19, 46, -15, &"dplank")                  # the gate, wound up over his head, dripping
+	for u in range(-18, 19, 6):
+		h.box(u, 36, -14, u + 1, 46, -14, &"iron")
+	h.box(-16, 34, -17, 16, 35, -16, &"dmoss")
+	for a in 48:
+		var t := TAU * a / 48.0
+		h.ball(28.0 + 3.0, 30.0 + sin(t) * 9.0, -16.0 + cos(t) * 9.0, 1.0, 1.0, 1.0, &"iron")
+	for k in 6:
+		var t2 := TAU * k / 6.0
+		_rod(h, Vector3(31.0, 30.0, -16.0), Vector3(31.0, 30.0 + sin(t2) * 9.0, -16.0 + cos(t2) * 9.0), 0.5, &"iron")
+	_lantern_on(h, -13, 52, -10)
+	(h.rm.get_or_add("by_hand", []) as Array).append(Rect2i(h.x - 34, h.z - 34, 69, 69))
+
+
+static func _mooring(h: SiteShapes.Hand) -> void:
+	for p: Vector2i in [Vector2i(-22, -8), Vector2i(-24, 14), Vector2i(20, 16)]:
+		for y in 17 + p.y / 4:
+			h.ball(p.x, y, p.y, 3.4, 0.6, 3.4, &"dtimber" if y < 15 else &"iron")
+	for i in 26:
+		var t := i / 25.0
+		h.ball(lerpf(-22.0, -24.0, t), 12.0 - sin(t * PI) * 8.0, lerpf(-8.0, 14.0, t), 0.9, 0.9, 0.9, &"iron" if i % 2 else &"rust")
+	for i2 in 80:
+		var a := i2 * 0.4
+		h.dot(20 + roundi(cos(a) * (5.0 + i2 * 0.05)), i2 / 30, -8 + roundi(sin(a) * (5.0 + i2 * 0.05)), &"rope")
+	h.keep(28, 20)
+
+
+# ------------------------------------------------------------------ what a lord sits before
+
+static func _prow(h: SiteShapes.Hand, wide: int) -> void:
+	var a := wide / 2
+	for u in range(-a, a + 1):                                  # the earth it stands in, steps and stones in it
+		for v in range(-34, 20):
+			var side := absf(float(u)) / a
+			var top := int((1.0 - pow(side, 2.2)) * 24.0 * clampf(1.0 - (v + 34.0) / 54.0, 0.0, 1.0) + _n(u / 5, v / 5, 21) * 4.0) - 2
+			if top > 0:
+				h.box(u, 0, v, u, top, v, &"ddirt" if _n(u / 4, v / 4, 23) > 0.3 else &"drock")
+	for v2 in range(-34, 31):                                   # the hull: full at the wall, drawn in to the stem
+		var t := (v2 + 34.0) / 64.0
+		var gun := 40 + int(pow(t, 3.0) * 26.0)
+		var keel := 6 + int(pow(t, 4.0) * 26.0)
+		for y in range(keel, gun + 1):
+			var f := float(y - keel) / maxf(1.0, gun - keel)
+			var w := 30.0 * sqrt(maxf(0.0, 1.0 - t * t)) * (0.18 + 0.82 * sqrt(f)) + 1.2
+			for s: int in [-1, 1]:
+				var u2 := s * roundi(w)
+				h.box(u2 - s * 2, y, v2, u2, y, v2, &"dtimber" if (y - keel) % 6 == 0 else &"dplank")
+				if (y - keel) % 6 == 3 and posmod(v2, 7) == 0:
+					h.dot(u2 + s, y, v2, &"iron")
+		var wg := roundi(30.0 * sqrt(maxf(0.0, 1.0 - t * t)) + 1.2)
+		h.box(-wg - 1, gun, v2, -wg + 2, gun + 2, v2, &"dtimber")
+		h.box(wg - 2, gun, v2, wg + 1, gun + 2, v2, &"dtimber")
+	for y2 in range(4, 88):                                     # the stem, and the horse it carries
+		var lean := 29.0 + sin(clampf((y2 - 30.0) / 58.0, 0.0, 1.0) * PI * 0.75) * 9.0
+		h.ball(0.0, y2, lean, 3.0, 1.0, 4.0, &"dtimber")
+		if y2 > 40 and y2 % 4 < 2:
+			h.box(-1, y2, int(lean) + 4, 1, y2, int(lean) + 4, &"brass")
+	h.ball(0.0, 89.0, 40.0, 4.0, 5.0, 9.0, &"dtimber")
+	h.ball(0.0, 85.0, 48.0, 3.0, 3.4, 5.0, &"dtimber")
+	for s2: int in [-1, 1]:
+		h.ball(s2 * 3.6, 91.0, 41.0, 1.2, 1.6, 1.6, &"brass")
+		h.box(s2 * 2, 93, 33, s2 * 3, 98, 35, &"dtimber")
+	for y3 in range(70, 95, 3):
+		h.box(-1, y3, 26 + (y3 - 70) / 6, 1, y3 + 1, 30 + (y3 - 70) / 6, &"rug")
+	for k in 4:                                                 # the shields of those who rowed him here
+		var v4 := -26 + k * 12
+		var t4 := (v4 + 34.0) / 64.0
+		var w4 := 30.0 * sqrt(1.0 - t4 * t4) + 3.0
+		for s3: int in [-1, 1]:
+			for y4 in range(-7, 8):
+				for z4 in range(-7, 8):
+					var d := Vector2(y4, z4).length()
+					if d <= 7.0:
+						h.dot(s3 * roundi(w4 + (2.0 if d < 2.0 else 0.0)), 36 + y4, v4 + z4, &"brass" if d < 2.2 or d > 6.0 else (&"rug" if (k + (1 if y4 * z4 > 0 else 0)) % 2 else &"linen"))
+	for s4: int in [-1, 1]:
+		h.lamp("braziers", h.at(s4 * 34.0, 34.0, 18.0))
+	h.keep(a, 34)

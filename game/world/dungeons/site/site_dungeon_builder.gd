@@ -112,6 +112,7 @@ class _B extends RefCounted:
 	var KD: Dictionary = {}
 	var R: SiteRng
 	var vol := VoxelVolume.new()
+	var fine: Array = []                       # what is drawn finer than its voxels (SiteFine)
 	var pal: VoxelPalette
 	var size := Vector3i.ONE
 	var amb: Dictionary = {}
@@ -3297,7 +3298,7 @@ class _B extends RefCounted:
 			if int(sp.get("level", -1)) == level and rooms.has(String(sp.room)):
 				var rm: Dictionary = rooms[String(sp.room)]
 				_set_piece(rm)
-				mission_points["set_piece:" + String(sp.room)] = {kind = "set_piece", purpose = String(rm.purpose), pos = Vector3i(rm.c.x, rm.fy, rm.c.y), room = String(rm.id)}
+				mission_points["set_piece:" + String(sp.room)] = {kind = "set_piece", purpose = String(rm.purpose), pos = _open_middle(rm), room = String(rm.id)}
 		for m: Dictionary in M.get("mechanics", []):
 			if int(m.get("level", -1)) != level or String(m.get("lock", "")) != "" or not rooms.has(String(m.get("room", ""))):
 				continue
@@ -3308,6 +3309,29 @@ class _B extends RefCounted:
 		if int(boss.get("level", -1)) == level and rooms.has(String(boss.get("room", ""))):
 			var rm: Dictionary = rooms[String(boss.room)]
 			mission_points["boss"] = {kind = "boss", pos = _boss_dais(rm), room = String(rm.id)}
+
+	## The middle of a room, or, where one laid out by hand has its great thing there, the nearest spot beside it a body stands on.
+	func _open_middle(rm: Dictionary) -> Vector3i:
+		var c := Vector3i(rm.c.x, rm.fy, rm.c.y)
+		if not bool((rm.r as Dictionary).get("bare", false)) or _stands(c):
+			return c
+		for r in range(6, 72, 3):
+			for k in 16:
+				var a := TAU * k / 16.0
+				var q := c + Vector3i(roundi(cos(a) * r), 0, roundi(sin(a) * r))
+				if inside(rm, q.x, q.z) and _stands(q):
+					return q
+		return c
+
+	func _stands(q: Vector3i) -> bool:
+		for dz in range(-6, 7, 3):
+			for dx in range(-6, 7, 3):
+				if not solid(q.x + dx, q.y - 1, q.z + dz):
+					return false
+				for y in range(q.y, q.y + HEAD, 3):
+					if not air(q.x + dx, y, q.z + dz):
+						return false
+		return true
 
 	## A wall spot (as spot) whose stand point, `off` voxels out from its middle, is clear for a body, with a clear way from it to the middle; NONE when the room is too full.
 	func _spot_facing(rm: Dictionary, sx: int, sz: int, ht: int, off: int) -> Vector3i:
@@ -3358,7 +3382,7 @@ class _B extends RefCounted:
 			return pt
 		var q := _spot_facing(rm, 8, 4, 30, 7)
 		if q == NONE:
-			return Vector3i(c.x, rm.fy, c.y)
+			return _open_middle(rm)
 		var out2 := _wall_dir(rm, Rect2i(q.x, q.z, 8, 4))
 		var wx := q.x + 4 + out2.x * 2
 		var wz := q.z + 2 + out2.y * 2
@@ -3899,7 +3923,7 @@ class _B extends RefCounted:
 		return {
 			format = "realm-site-dungeon-level", site_id = String(plan.get("site_id", "")), level = level,
 			kind = lkind, style = style, layer = layer, culture = culture, natural = natural,
-			origin = origin, size = size, volume = vol, pal = pal,
+			origin = origin, size = size, volume = vol, pal = pal, fine = fine,
 			rooms = rooms_out, entry = entry, exit_down = exit_d, hero_room = hero,
 			entrance_pos = Vector3i(int(ent_rm.c.x), int(ent_rm.fy), int(ent_rm.c.y)) + origin,
 			hero_room_pos = Vector3i(int(hero_rm.c.x), int(hero_rm.fy), int(hero_rm.c.y)) + origin,

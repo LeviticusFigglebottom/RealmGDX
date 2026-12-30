@@ -470,9 +470,12 @@ static func sight(p: Dictionary, b: Dictionary, rid := "", to := "") -> int:
 	var fy := int(a.floor_y)
 	for z in range(lo.z + 6, hi.z - 5, 5):
 		for x in range(lo.x + 6, hi.x - 5, 5):
-			if sol[d[x + sz.x * (z + sz.z * (fy - 1))]] == 0 or sol[d[x + sz.x * (z + sz.z * fy)]] == 1 or sol[d[x + sz.x * (z + sz.z * (fy + 12))]] == 1:
+			var up := 0                                        # (a floor may be a step higher here)
+			while up < DungeonSpace.STEP and sol[d[x + sz.x * (z + sz.z * (fy + up))]] == 1:
+				up += 1
+			if sol[d[x + sz.x * (z + sz.z * (fy + up - 1))]] == 0 or sol[d[x + sz.x * (z + sz.z * (fy + up))]] == 1 or sol[d[x + sz.x * (z + sz.z * (fy + up + 12))]] == 1:
 				continue
-			var from := Vector3(x + 0.5, fy + EYE + 0.5, z + 0.5)
+			var from := Vector3(x + 0.5, fy + up + EYE + 0.5, z + 0.5)
 			var steps := int(from.distance_to(at) * 2.0)
 			var clear := true
 			for k in range(0, steps):

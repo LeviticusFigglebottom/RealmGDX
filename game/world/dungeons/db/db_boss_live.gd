@@ -1136,6 +1136,9 @@ func _cell_clear(cells: Dictionary, rid: String, rooms: Dictionary, origin: Vect
 	var bd := INF
 	for c_v: Variant in pool:
 		var c: Vector3i = c_v
+		var d := Vector3(c).distance_to(mid) + absf(float(c.x - int(mid.x))) * 0.01
+		if d >= bd:                                # farther than one already found: no need to hold it against everything about it
+			continue
 		var ok := true
 		for a: Vector3i in avoid:
 			if Vector3(c + origin).distance_to(Vector3(a)) < clear:
@@ -1143,10 +1146,8 @@ func _cell_clear(cells: Dictionary, rid: String, rooms: Dictionary, origin: Vect
 				break
 		if not ok:
 			continue
-		var d := Vector3(c).distance_to(mid) + absf(float(c.x - int(mid.x))) * 0.01
-		if d < bd:
-			bd = d
-			best_c = c + origin
+		bd = d
+		best_c = c + origin
 	return best_c
 
 

@@ -12,7 +12,11 @@ const SUB := "dungeons/composer.json"
 const HEAD := "made_"
 const K_MADE := 0x3AD3
 const DOOR_FREE := 12                    # voxels a thing by the wall keeps from the edge of a way
-const UNSIDED := ["cage", "mound", "dead", "bowl", "drip", "crown", "wax", "coil", "block"]
+const UNSIDED := ["dais", "sunk", "heap", "ashring", "lamptree", "windmast", "bier_hung", "coffin_hung", "cage", "mound", "dead", "bowl", "drip", "crown", "wax", "coil", "block",
+	"cavein", "nest", "web", "root", "net", "fall"]
+const RELIEF := ["dais", "sunk"]         # floor, not a thing: others stand on it
+const ALOFT := ["cage", "crown", "bier_hung", "coffin_hung", "web", "net"]
+const MIDDLE := ["banquet", "wagon", "boat", "sunk", "root", "ribs", "fall"]      # what takes the middle of a quiet room for itself
 const OUT := {"n": "s", "s": "n", "e": "w", "w": "e"}
 
 
@@ -104,13 +108,14 @@ static func compose(C: Dictionary, idea: String, seed_v: int) -> Dictionary:
 				(posts.loads as Array).append(_hung(H, rm, (L2.rooms as Dictionary)[String(H.over)], kept))
 			if beat == "lord":
 				pieces = _hall(String(I.lord), rm, kept, rm.shapes)
+			_great(rm, doors[nm2], kept)
 			_room_to_move(rm, doors[nm2], kept)
 			_dress(rm, doors[nm2], kept, R)
 			_scene(G, nm2, rm, packs, R)
 	for L3: Dictionary in levels:
 		for nm3: String in L3.rooms:
 			var rm3: Dictionary = (L3.rooms as Dictionary)[nm3]
-			for k3: String in ["beat", "play", "rows"]:
+			for k3: String in ["beat", "play", "rows", "great", "shift", "ways"]:
 				rm3.erase(k3)
 	return _document(C, I, F, idea, seed_v, levels, packs, riddles, pieces, by_beat, posts)
 
@@ -158,18 +163,28 @@ static func _room(G: Dictionary, s: Dictionary, row: Dictionary, deep: int, turn
 	var niches := int(row.get("niches", 0))
 	var stone: Array = (G.stone as Array)[int(row.get("stone", 0))]
 	var half: Array = (s.half as Array).duplicate()
+	var high := int(s.ceil)
+	if row.has("trim"):                                          # a small room is small, so that a great one is great: [half x, half z, height], 0 the frame's own
+		var tr: Array = row.trim
+		for i in 2:
+			if int(tr[i]) > 0:
+				half[i] = mini(int(half[i]), int(tr[i]))
+		if int(tr[2]) > 0:
+			high = int(tr[2])
 	if shape == "round" and not s.has("shape"):
 		half = [mini(int(half[0]), int(half[1])), mini(int(half[0]), int(half[1]))]
-	var out := {at = at, half = half, floor = int(s.floor), ceil = int(s.ceil), shape = shape, role = String(roles.get(String(s.beat), "room")),
-		purpose = String(row.get("purpose", "")), label = String(row.label), bare = true, features = row.get("features", []), skin = {"wall": stone, "niches": niches},
+	var out := {at = at, half = half, floor = int(s.floor), ceil = high, shape = shape, role = String(roles.get(String(s.beat), "room")),
+		purpose = String(row.get("purpose", "")), label = String(row.label), bare = true, fine = true, features = row.get("features", []), skin = {"wall": stone, "niches": niches},
 		beat = String(s.beat), play = String(row.get("play", "")), rows = row.shapes, shapes = []}
+	if row.has("great"):
+		out["great"] = row.great
 	if s.has("steps"):
 		var side := String((s.steps as Dictionary).side)
 		out["steps"] = {side = _across(side) if turn else side, rise = int((s.steps as Dictionary).rise)}
 	var li: Dictionary = row.light
 	var light := {fill = li.fill}
 	light["glow"] = (li.glow as Array).map(func(g: Array) -> Array:
-		return [int(at[0]) + roundi(float(half[0]) * (2.0 * float(g[0]) - 1.0)), roundi(clampf(float(s.ceil) * float(g[1]), 20.0, float(s.ceil) - 6.0)),
+		return [int(at[0]) + roundi(float(half[0]) * (2.0 * float(g[0]) - 1.0)), roundi(clampf(float(high) * float(g[1]), 20.0, float(high) - 6.0)),
 			int(at[1]) + roundi(float(half[1]) * (2.0 * float(g[2]) - 1.0)), String(g[3]), float(g[4]), int(g[5])])
 	if li.has("sky"):
 		light["sky"] = [[at[0], at[1], mini(int(li.sky), mini(int(half[0]), int(half[1])) * 2 / 3)]]
@@ -295,13 +310,56 @@ static func _free(doors: Array, side: String, along: int, wide: int) -> bool:
 	return true
 
 
+## The great thing along one whole wall ([what, how deep, how wide, ...]): the wall where nobody comes in, the farthest from the ways. Where the
+## room is fought in, the floor of the fight lies that much off the middle.
+static func _great(rm: Dictionary, doors: Array, kept: Array) -> void:
+	if not rm.has("great"):
+		return
+	var q: Array = rm.great
+	var deep := int(q[1])
+	var wide := int(q[2])
+	var fought := String(rm.beat) in ["fight", "watch", "promise"]
+	var best := ""
+	var most := -1.0
+	for side: String in ["n", "s", "e", "w"]:
+		var ns := side in ["n", "s"]
+		var spare := int(rm.half[1] if ns else rm.half[0]) - DungeonSpace.FIGHT_R - 2
+		if int(rm.half[0] if ns else rm.half[1]) * 2 < wide + 12 or (fought and spare * 2 < deep):
+			continue
+		var p := _by_wall(rm, side, 0, deep / 2 + 2)
+		if not _free(doors, side, 0, wide / 2) or not range(-1, 2).all(func(k0: int) -> bool:
+				var a0 := _by_wall(rm, side, k0 * wide / 3, deep / 2 + 2)
+				return _clear(kept, int(a0[0]), int(a0[1]), deep / 2)):
+			continue
+		var far := 1000.0
+		for d: Array in doors:
+			var w := _by_wall(rm, String(d[0]), int(d[1]), 0)
+			far = minf(far, Vector2(int(w[0]) - int(p[0]), int(w[1]) - int(p[1])).length())
+		if far > most:
+			most = far
+			best = side
+	if best == "":
+		return
+	var at := _by_wall(rm, best, 0, deep / 2 + 2)
+	(rm.shapes as Array).append([String(q[0]), at[0], at[1], at[2], wide] + q.slice(3))
+	for k in range(-1, 2):
+		var a := _by_wall(rm, best, k * wide / 3, deep / 2 + 2)
+		kept.append([a[0], a[1], deep / 2 + 2])
+	if fought:
+		var v: Vector2i = SiteShapes.SIDES[best]
+		var ns2 := best in ["n", "s"]
+		var spare2 := int(rm.half[1] if ns2 else rm.half[0]) - DungeonSpace.FIGHT_R - 2
+		rm["shift"] = [-v.x * spare2, -v.y * spare2]
+
+
 ## What stays free in every room: a step inside each way in, and the floor a fight wants where somebody is met (DungeonSpace).
 static func _room_to_move(rm: Dictionary, doors: Array, kept: Array) -> void:
 	for d: Array in doors:
 		var p := _by_wall(rm, String(d[0]), int(d[1]), 14)
 		kept.append([p[0], p[1], int(d[2])])
+		(rm.get_or_add("ways", []) as Array).append(kept[-1])
 	var beat := String(rm.beat)
-	if beat == "quiet":
+	if beat == "quiet" and not (rm.rows as Array).any(func(q: Array) -> bool: return q.size() > 1 and String(q[0]) in MIDDLE):
 		kept.append([int(rm.at[0]), int(rm.at[1]), 14])
 	elif beat == "lord":                                        # where he stands and waits: over against the stair
 		var seat := _by_wall(rm, String(OUT[String((rm.get("steps", {}) as Dictionary).get("side", "w"))]), 0, 40)
@@ -309,7 +367,8 @@ static func _room_to_move(rm: Dictionary, doors: Array, kept: Array) -> void:
 		kept.append([int(rm.at[0]), int(rm.at[1]), 24])
 	elif beat in ["fight", "watch"] or (beat == "promise" and mini(int(rm.half[0]), int(rm.half[1])) >= DungeonSpace.FIGHT_R + 6):
 		var off := maxi(0, int(rm.half[1]) - DungeonSpace.FIGHT_R - 2) if beat == "watch" else 0        # (the watch has its great wheel at one end)
-		kept.append([int(rm.at[0]), int(rm.at[1]) - off, DungeonSpace.FIGHT_R + 2, true])
+		var by: Array = rm.get("shift", [0, 0])
+		kept.append([int(rm.at[0]) + int(by[0]), int(rm.at[1]) - off + int(by[1]), DungeonSpace.FIGHT_R + 2, true])
 
 
 ## The free spot nearest to where a thing should stand, `r` about it: [x, z], [] when the room has none.
@@ -341,6 +400,18 @@ static func _about(what: String, ex: Array) -> int:
 		"wagon", "horse": return 24
 		"fallen": return int(ex[1]) / 2 if ex.size() > 1 else 24
 		"crates", "coffin", "berth": return 18
+		"heap", "ashring": return int(ex[0]) + 2
+		"dais", "sunk": return maxi(int(ex[0]), int(ex[1]))
+		"banquet", "doorstone": return 34 if what == "banquet" else 30
+		"toybier": return 30
+		"windmast", "lamptree": return 19
+		"cavein": return int(ex[0]) + 3
+		"nest": return int(ex[0]) + 2
+		"cart", "bunks": return 34
+		"spit", "winch": return 28
+		"root", "fall": return 24
+		"ribs": return int(ex[1]) / 2 + 2
+		"coffer": return 28
 	return 11
 
 
@@ -355,6 +426,15 @@ static func _dress(rm: Dictionary, doors: Array, kept: Array, R: SiteRng) -> voi
 		if q.size() == 1:
 			match what:
 				"stair": out.append(["stair", cx, cz, _faced(doors)])
+				"arch", "spilled", "windlass", "hauled", "sluice", "mooring": out.append(["stair", cx, cz, _faced(doors), what])
+				"aisles":                                       # both long sides a step higher than the way between them
+					var deep := 24
+					if hx >= hz:
+						out.append(["aisles", cx - hx, cz - hz, cx + hx, cz - hz + deep])
+						out.append(["aisles", cx - hx, cz + hz - deep, cx + hx, cz + hz])
+					else:
+						out.append(["aisles", cx - hx, cz - hz, cx - hx + deep, cz + hz])
+						out.append(["aisles", cx + hx - deep, cz - hz, cx + hx, cz + hz])
 				"inlay":
 					for d: Array in doors:
 						var p := _by_wall(rm, String(d[0]), int(d[1]), 6)
@@ -379,7 +459,11 @@ static func _dress(rm: Dictionary, doors: Array, kept: Array, R: SiteRng) -> voi
 			var ex: Array = q.slice(4)
 			if what == "mound":                                  # a heap lies; it does not stand up like a cone
 				ex[1] = mini(int(ex[1]), ceili(int(ex[0]) * 0.55))
-			if not (what in ["cage", "crown"] and int(ex[0] if not ex.is_empty() else 0) >= DungeonSpace.FIGHT_H + 4):       # what hangs over his head stands in nobody's way
+			if what in RELIEF:                                   # one step lies under a fight and under what stands there; a pit wants its place free
+				var flat := kept.filter(func(k: Array) -> bool: return k.size() < 4 and not k in (rm.get("ways", []) as Array)) if int(ex[2]) == 1 else kept
+				if not _clear(flat, x, z, maxi(int(ex[0]), int(ex[1]))):
+					continue
+			elif not (what in ALOFT and int(ex[0] if not ex.is_empty() else 0) >= DungeonSpace.FIGHT_H + 4):       # what hangs over his head stands in nobody's way
 				var r := _about(what, ex)
 				var free := _beside(kept, rm, x, z, r)
 				if free.is_empty():
@@ -395,7 +479,7 @@ static func _dress(rm: Dictionary, doors: Array, kept: Array, R: SiteRng) -> voi
 			elif what == "block":
 				out.append(["block", x - int(ex[0]) / 2, 0, z - int(ex[2]) / 2, x + int(ex[0]) / 2, int(ex[1]), z + int(ex[2]) / 2, String(ex[3])])
 			else:
-				out.append(([what, x, z] if UNSIDED.has(what) or what in ["cage", "crown"] else [what, x, z]) + ex)
+				out.append(([what, x, z] if UNSIDED.has(what) or what in ALOFT else [what, x, z]) + ex)
 		elif String(q[1]) == "pairs":                               # n on each of the two long walls, facing one another
 			var walls: Array = ["n", "s"] if hx >= hz else ["w", "e"]
 			var half := maxi(hx, hz)
@@ -509,6 +593,7 @@ static func _riddle(Z: Dictionary, beat: String, nm: String, rm: Dictionary, doo
 	var sg := _by_wall(rm, best, 0, 3 if String(rm.shape) != "round" else 12)
 	at["sign"] = [sg[0], sg[1], face]
 	kept.append([sg[0], sg[1], n * gap / 2 + 6])
+	(rm.get_or_add("ways", []) as Array).append(kept[-1])        # (a step of the floor may lie before it)
 	for j in shut:
 		var lever := _by_wall(rm, best, (gap * (n - 1) / 2 + 30) * (1 if j == 0 else -1), 40)
 		at["lever%d" % j] = [lever[0], lever[1], face]
@@ -570,10 +655,11 @@ static func _pack(packs: Array, nm: String, species: String, at: Array, more: Di
 
 
 static func _scene(G: Dictionary, nm: String, rm: Dictionary, packs: Array, R: SiteRng) -> void:
-	var x := int(rm.at[0])
-	var z := int(rm.at[1])
-	var u := int(int(rm.half[0]) * 0.55)
-	var v := int(int(rm.half[1]) * 0.55)
+	var by: Array = rm.get("shift", [0, 0])                      # (the middle of the floor they fight on)
+	var x := int(rm.at[0]) + int(by[0])
+	var z := int(rm.at[1]) + int(by[1])
+	var u := mini(int(int(rm.half[0]) * 0.55), int(rm.half[0]) - absi(int(by[0])) - 22)
+	var v := mini(int(int(rm.half[1]) * 0.55), int(rm.half[1]) - absi(int(by[1])) - 22)
 	match String(rm.beat):
 		"promise":                                              # awake, going to and fro: heard and seen before it sees him
 			_pack(packs, nm, String(G.guard), [[x + u, z, 270]], {walk = [[[x - u / 2, z]]]})

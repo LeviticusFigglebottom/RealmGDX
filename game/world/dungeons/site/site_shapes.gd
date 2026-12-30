@@ -12,7 +12,7 @@ extends RefCounted
 ##   ["wheel", x, z, side, radius]                   the great wheel that turned the bridge
 ##   ["mound", x, z, radius, high, group]            a heap
 ##   ["wreck", x, z, side, long]                     what is left of a bridge that fell
-##   ["stair", x, z, side]                           a hoist over the stair nearest to x, z: two posts, a beam, a rope that hangs in it
+##   ["stair", x, z, side, what]                     with `what` one of SiteGreat's stands over the stair nearest to x, z; without it a hoist over the stair nearest to x, z: two posts, a beam, a rope that hangs in it
 ##   ["dead", x, z]                                  bones that do not get up
 ##   ["bowl", x, z]                                  a brass bowl on its foot, cold (LordBowls lights it)
 ##   ["drip", x, z, radius, high]                    dripstone grown under a shaft: one tall, four lesser
@@ -40,12 +40,16 @@ extends RefCounted
 ##   ["blanket", x0, z0, x1, z1]                      a blanket, striped in three quiet colours
 ##   ["gutter", x0, z0, x1, z1]                      a run of water let into the floor
 
+const GREAT := preload("res://world/dungeons/site/site_great.gd")
+const FINE := preload("res://world/dungeons/site/site_fine.gd")
+const HUNG := ["cloth", "pipe", "ragged", "scratched", "cage", "crown", "bier_hung", "coffin_hung", "web", "net", "dais", "sunk", "stair"]
 const SIDES := {"n": Vector2i(0, -1), "s": Vector2i(0, 1), "e": Vector2i(1, 0), "w": Vector2i(-1, 0)}
 
 
 static func lay(b: Variant, rm: Dictionary) -> void:
 	for q: Array in (rm.r as Dictionary).get("shapes", []):
 		var h := Hand.new(b, rm, q)
+		h.wants = bool((rm.r as Dictionary).get("fine", false))
 		match String(q[0]):
 			"block":
 				var fy := int(rm.fy)
@@ -57,6 +61,8 @@ static func lay(b: Variant, rm: Dictionary) -> void:
 			"coffin": _coffin(h, int(q[4]))
 			"cage": _cage(h, int(q[3]))
 			"wheel": _wheel(h, int(q[4]))
+			"mound" when h.wants:
+				GREAT.lay(h, ["heap", h.x, h.z, int(q[3]), String(q[5])])
 			"mound":
 				b.vol.fill_cone(Vector3(h.x, h.fy, h.z), float(q[3]), float(q[4]), 1.0, b.ids(StringName(String(q[5]))), 0.35, h.x, true)
 				h.keep(int(q[3]), int(q[3]))
@@ -104,8 +110,15 @@ static func lay(b: Variant, rm: Dictionary) -> void:
 					if Vector2((p as Vector3i).x - h.x, (p as Vector3i).z - h.z).length() < 60.0 and absi((p as Vector3i).y - h.fy) < 12:
 						h.x = (p as Vector3i).x
 						h.z = (p as Vector3i).z
-						_stair(h)
+						if q.size() > 4 and String(q[4]) != "":
+							GREAT.lay(h, [String(q[4]), h.x, h.z, String(q[3])])
+						else:
+							_stair(h)
 						break
+			_: GREAT.lay(h, q)
+		if h.fine != null:
+			h.fine.settle()
+			(b.fine as Array).append(h.fine)
 
 
 ## Writes in a thing's own frame: u to its right hand, v the way it faces, y from the floor.
@@ -116,6 +129,8 @@ class Hand extends RefCounted:
 	var z := 0
 	var fy := 0
 	var out := Vector2i(0, 1)
+	var wants := false                                          # its room is drawn finer than its voxels (SiteFine)
+	var fine: FINE = null
 
 	func _init(p_b: Variant, p_rm: Dictionary, q: Array) -> void:
 		b = p_b
@@ -127,17 +142,64 @@ class Hand extends RefCounted:
 		z = int(q[2])
 		if q.size() > 3 and q[3] is String:
 			out = SIDES[String(q[3])]
+		if bool(rm.get("relief", false)) and not String(q[0]) in HUNG:      # its floor is not one level: a thing stands on what is under it
+			while fy < int(rm.fy) + 24 and bool(b.solid(x, fy, z)):
+				fy += 1
+			while fy > int(rm.fy) - 24 and bool(b.air(x, fy - 1, z)):
+				fy -= 1
 
 	func dot(u: int, y: int, v: int, g: StringName, shade := -1) -> void:
-		b.put(x + out.y * u + out.x * v, fy + y, z - out.x * u + out.y * v, g, shade)
+		var px := x + out.y * u + out.x * v
+		var pz := z - out.x * u + out.y * v
+		if wants and y >= 0 and _fine().takes(px, fy + y, pz):
+			b.put(px, fy + y, pz, g, shade)
+			fine.laid(px, fy + y, pz)
+		else:
+			b.put(px, fy + y, pz, g, shade)
+
+	func _fine() -> FINE:
+		if fine == null:
+			fine = FINE.new(b, self)
+		return fine
 
 	func box(u0: int, y0: int, v0: int, u1: int, y1: int, v1: int, g: StringName) -> void:
+		if wants and not _fine().quiet and fine.box(u0, y0, v0, u1, y1, v1, g):
+			fine.quiet = true
+			_box(u0, y0, v0, u1, y1, v1, g)
+			fine.quiet = false
+		else:
+			_box(u0, y0, v0, u1, y1, v1, g)
+
+	func _box(u0: int, y0: int, v0: int, u1: int, y1: int, v1: int, g: StringName) -> void:
 		for y in range(y0, y1 + 1):
 			for v in range(v0, v1 + 1):
 				for u in range(u0, u1 + 1):
 					dot(u, y, v, g)
 
 	func ball(cu: float, cy: float, cv: float, ru: float, ry: float, rv: float, g: StringName) -> void:
+		if wants and not _fine().quiet and fine.ball(cu, cy, cv, ru, ry, rv, g):
+			fine.quiet = true
+			_ball(cu, cy, cv, ru, ry, rv, g)
+			fine.quiet = false
+		else:
+			_ball(cu, cy, cv, ru, ry, rv, g)
+
+	## A straight timber, bar or rope from one point to another, `r` half its thickness.
+	func rod(a: Vector3, c: Vector3, r: float, g: StringName) -> void:
+		if wants:
+			_fine().rod(a, c, r, g)
+			fine.quiet = true
+		var n := maxi(1, ceili(a.distance_to(c)))
+		for i in n + 1:
+			var p := a.lerp(c, float(i) / n)
+			if r < 0.8:
+				dot(roundi(p.x), roundi(p.y), roundi(p.z), g)
+			else:
+				_ball(p.x, p.y, p.z, r, r, r, g)
+		if wants:
+			fine.quiet = false
+
+	func _ball(cu: float, cy: float, cv: float, ru: float, ry: float, rv: float, g: StringName) -> void:
 		for y in range(floori(cy - ry), ceili(cy + ry) + 1):
 			for v in range(floori(cv - rv), ceili(cv + rv) + 1):
 				for u in range(floori(cu - ru), ceili(cu + ru) + 1):
@@ -342,9 +404,12 @@ static func _wheel(h: Hand, r: int) -> void:
 			for v in range(-3, 4):
 				h.dot(roundi(cos(t) * q), mid + roundi(sin(t) * q), v, &"dtimber" if absi(v) < 3 else &"iron")
 	for k in 8:
-		for q2 in r:
-			var p := Vector2(cos(TAU * k / 8.0), sin(TAU * k / 8.0)) * q2
-			h.box(roundi(p.x) - 1, mid + roundi(p.y) - 1, -1, roundi(p.x) + 1, mid + roundi(p.y) + 1, 1, &"dplank")
+		if h.wants:
+			h.rod(Vector3(0.0, mid, 0.0), Vector3(cos(TAU * k / 8.0) * (r - 2.0), mid + sin(TAU * k / 8.0) * (r - 2.0), 0.0), 1.5, &"dplank")
+		else:
+			for q2 in r:
+				var p := Vector2(cos(TAU * k / 8.0), sin(TAU * k / 8.0)) * q2
+				h.box(roundi(p.x) - 1, mid + roundi(p.y) - 1, -1, roundi(p.x) + 1, mid + roundi(p.y) + 1, 1, &"dplank")
 	h.box(-4, mid - 4, -5, 4, mid + 4, 5, &"brass")
 	for s: int in [-5, 5]:
 		h.box(-3, 0, s - 1, 3, mid - 4, s + 1, &"dtimber")

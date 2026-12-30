@@ -570,6 +570,8 @@ func _new_loose(vw: ValleyWorld, had: Dictionary) -> Array[String]:
 		if had.has(oid):
 			continue
 		var n := instance_from_id(oid) as Node
+		if n == null:                                  # freed since it was listed: not loose any more
+			continue
 		var sc := n.get_script() as Script
 		left.append("%s (%s%s)" % [n.name, n.get_class(), " " + sc.resource_path.get_file() if sc != null else ""])
 	return left

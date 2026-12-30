@@ -553,6 +553,13 @@ func _boss_moves(dt: float) -> bool:
 			if id.begins_with("anchor:") and (pts[id] as Vector3).distance_to(here) < nd:
 				nd = (pts[id] as Vector3).distance_to(here)
 				near_id = id
+		if near_id == "":                          # bowls (LordBowls) are lit from the smallest on: who reads the ward has seen the row of them all the way here
+			var least := 1 << 20
+			for id2: String in pts:
+				if id2.begins_with("bowl:") and int(id2.trim_prefix("bowl:")) < least:
+					least = int(id2.trim_prefix("bowl:"))
+					near_id = id2
+					nd = (pts[id2] as Vector3).distance_to(here)
 		if near_id != "":
 			if nd <= DbBossLive.POINT_REACH_M:
 				sd.use_point(slot, "b|" + near_id, pslot, _cur_room)
