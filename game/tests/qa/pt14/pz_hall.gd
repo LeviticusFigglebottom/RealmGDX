@@ -327,8 +327,19 @@ func do_kill() -> void:
 			over += 1
 			if p.v.player_ctrl.lock.target_id != "":
 				p.v.player_ctrl.lock.clear()                                  # (the middle button)
-			p.v.player_ctrl.cam_pitch = -0.6                                 # he looks down at them
-			await p.idle(0.9)
+			var mid := RigActor._middle_of(b)                                 # a step off their trunk, his eyes on it
+			for _i in 40:
+				var off := Vector3(a.global_position.x - mid.x, 0, a.global_position.z - mid.z)
+				if absf(off.length() - 1.1) < 0.12:
+					break
+				p.v.player_ctrl.cam_yaw = atan2(off.x, off.z)
+				var kc := KEY_S if off.length() < 1.1 else KEY_W
+				p.raw_key(kc, true)
+				await physics_frame
+				p.raw_key(kc, false)
+			p.look_at(mid)
+			p.v.player_ctrl.cam_pitch = -0.6
+			await p.idle(0.5)
 		a.vitals.stamina = 100.0                                              # HARNESS: breath and health
 		a.vitals.hp = maxf(a.vitals.hp, 60.0)
 		p.mouse(MOUSE_BUTTON_LEFT, true)
@@ -337,6 +348,8 @@ func do_kill() -> void:
 		p.mouse(MOUSE_BUTTON_LEFT, false)
 		await p.idle(0.7)
 		o_("%s %d: %.1f m; bodies %s; bounty %d; told %s; panel '%s'" % ["cut over the fallen" if down else "blow", k + 1, a.global_position.distance_to(at), bodies(tf), law.bounty(0), str(p.toasts.slice(n0).map(func(x: Dictionary) -> String: return String(x.text).left(140))), p.panel()])
+		if down and b != null and is_instance_valid(b):
+			o_("      cuts on them %s, off the middle of his view %.2f, may die %s, needed for '%s'; the swing met %s; what he reads: %s" % [str(b.get(&"finish_cuts")), p.v.player_ctrl._fallen_off(b), b.may_die(), (load("res://scenes/valley/town_dead.gd") as GDScript).call(&"needs", p.v.session, vic.key) if ResourceLoader.exists("res://scenes/valley/town_dead.gd") else "?", str(p.v.last_melee_swing).left(170), " | ".join(on_screen().filter(func(x: String) -> bool: return x.length() > 30)).left(260)])
 		n0 = p.toasts.size()
 		if p.panel() != "":
 			break
@@ -350,3 +363,112 @@ func do_kill() -> void:
 			o_("the page: %s" % " | ".join(on_screen()).left(700))
 			break
 	o_("purse %d; deeds %s" % [p.purse(), str((p.v.session.deeds.log as Array).slice(-6).map(func(x: Dictionary) -> String: return String(x.get("kind", ""))))])
+
+
+## way=guided: the first evening and the night of somebody new, in the hall: the goal at each step, Marta by E and her rows by number (a long
+## talk, W in it), F5 and F9, the bed at the bar, the morning, F5 and F9, out by the door.
+func do_night() -> void:
+	o_("the street: goal '%s'; %s" % [p.goal(), " | ".join(on_screen()).left(300)])
+	await into()
+	var a := p.v.player_actor
+	o_("inside: goal '%s'" % p.goal())
+	for _t in 5:
+		await leg("Marta", who_pos("marta"), 1.6)
+		p.look_at(who_pos("marta"))
+		await p.idle(0.5)
+		if p.hud_prompt().contains("Marta"):
+			break
+	var pr := p.hud_prompt()
+	await p.key("E")
+	await p.idle(1.5)
+	o_("'%s' -> page '%s': %s" % [pr, p.panel(), " | ".join(on_screen()).left(420)])
+	var at0 := a.global_position
+	for k: String in ["1", "2", "3"]:
+		await p.idle(3.0)
+		p.raw_key(KEY_W, true)
+		await p.idle(0.6)
+		p.raw_key(KEY_W, false)
+		await p.key(k)
+		await p.idle(1.0)
+		o_("   row %s: page '%s', he moved %.2f m: %s" % [k, p.panel(), at0.distance_to(a.global_position), " | ".join(on_screen()).left(260)])
+	var esc := await p.close_all()
+	await fit_("the talk (%d Esc)" % esc)
+	await there_and_back("in the hall")
+	a = p.v.player_actor
+	var bar := FlagonDoor.of(p.v).rest_point(Vector3.ZERO)
+	var slept := false
+	await leg("the bar", bar, 0.35)
+	var odd := p.hud_prompt()
+	if not odd.contains("bed for the night"):                                   # what else the key means at this bar
+		await p.key("E")
+		await p.idle(1.2)
+		o_("   at the bar '%s' by E: page '%s', rows %s: %s" % [odd, p.panel(), str(p.card_ids()), " | ".join(on_screen()).left(420)])
+		await p.close_all()
+	for _t in 4:
+		await leg("the bar", bar, 0.35)
+		p.look_at(FlagonHall.of(p.v).at("bed"))
+		await p.idle(0.5)
+		var w0 := p.hud_prompt()
+		await p.key("E")
+		await p.idle(1.2)
+		var rq := ValleyRest.of(p.v)
+		if not rq.card_open():
+			o_("   at the bar '%s' opened '%s'" % [w0, p.panel()])
+			await p.close_all()
+			continue
+		var ids: PackedStringArray = rq.choice_ids()
+		var want_ := "sleep" if ids.has("sleep") else ("night" if ids.has("night") else ("room" if ids.has("room") else ("wait_dusk" if ids.has("wait_dusk") else "")))
+		o_("   at the bar '%s': rows %s, he takes '%s'; %s" % [w0, str(ids), want_, p.card_text().left(200)])
+		if want_ == "":
+			await p.close_all()
+			continue
+		var t0: int = p.tick()
+		var bt := (rq._card as Object).call(&"choice_button", want_) as Button if (rq._card as Object).has_method(&"choice_button") else null
+		if bt != null:
+			bt.pressed.emit()
+		else:
+			rq._card.choice_selected.emit(want_)
+		await p.idle(5.0)
+		await p.close_all()
+		if p.tick() - t0 > 240 and want_ != "wait_dusk":
+			slept = true
+			break
+	o_("the morning: slept %s, %s; purse %d hp %d; goal '%s'; %s" % [slept, p.place(), p.purse(), roundi(p.v.player_actor.hp), p.goal(), " | ".join(on_screen()).left(500)])
+	await fit_("the night")
+	await there_and_back("in the morning")
+	var e := FlagonDoor.of(p.v).entry()
+	if in_hall():
+		await leg("the door", (e["door"] as Vector3) - (e["out_dir"] as Vector3) * 0.9, 0.4)
+		await p.walk_keys((e["door"] as Vector3) + (e["out_dir"] as Vector3) * 3.0, 0.5, 8.0)
+	await p.key("J")
+	await p.idle(1.0)
+	o_("out by the door: in the hall %s, in '%s'; journal %s" % [in_hall(), (p.j.launcher as RealmLauncher).active_scene_id, " | ".join(on_screen()).right(700).left(500)])
+	await p.close_all()
+
+
+func fit_(after: String) -> void:
+	var a := p.v.player_actor
+	var best := 0.0
+	var f := a.global_position
+	for q in 4:
+		p.v.player_ctrl.cam_yaw = q * PI / 2.0
+		p.raw_key(KEY_W, true)
+		await p.idle(0.6)
+		p.raw_key(KEY_W, false)
+		best = maxf(best, f.distance_to(a.global_position))
+	o_("   after %s he walks %.1f m%s" % [after, best, "" if best > 0.3 else "   <<<<< DEAD, page '%s'" % p.panel()])
+
+
+func there_and_back(where: String) -> void:
+	var a := p.v.player_actor
+	var at0 := a.global_position
+	var was := "%d coppers, hp %d, goal '%s', hall %s, quests %s" % [p.purse(), roundi(a.hp), String(p.v.hud.goal_text()), in_hall(), str(p.quests())]
+	await p.save_key()
+	await p.idle(2.0)
+	await load_key_()
+	await p.idle(4.0)
+	a = p.v.player_actor
+	at0 = at0 if a != null else at0
+	var is_ := "%d coppers, hp %d, goal '%s', hall %s, quests %s" % [p.purse(), roundi(a.hp), String(p.v.hud.goal_text()), in_hall(), str(p.quests())]
+	o_("F5 and F9 %s: %.1f m from there; %s" % [where, at0.distance_to(a.global_position), "the same: " + is_ if is_ == was else "WAS %s   IS %s   <<<<<" % [was, is_]])
+	await fit_("F9 " + where)
