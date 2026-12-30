@@ -101,9 +101,13 @@ enum EventKind : u16 {
     // A ruler takes more than a province bears (tax_day, §20.22; one vast realm, politics.model living): place = the seat of the province,
     // actors = {the governor, the ruler, the realm}, payload = {the levy, what its towns bear; basis points}.
     EK_HEAVY_TAXES,
+    // A player's town, day by day (town_days, docs/cloud/pr/YEAR_TO_DAYS.md; only while a player lives there): somebody without a row of
+    // their own is born, dies, or moves out into a new house. actors = {the town, the household, the new household}, payload = {the name's
+    // seed, age in years | sex << 8 | how many of them << 16}.
+    EK_TOWN_BIRTH, EK_TOWN_DEATH, EK_TOWN_HOUSE,
     EK_COUNT
 };
-static_assert(EK_COLONY_JOINED == 46 && EK_DEED == 47 && EK_PLAYER_LEFT == 103 && EK_CARAVAN_DELAYED == 104 && EK_SIEGE_LIFTED == 106 && EK_PLACE_FOUNDED == 107 && EK_PLACE_HELD == 112 && EK_RELIEF == 113 && EK_HEAVY_TAXES == 114, "EventKind numbering (§6.12)");
+static_assert(EK_COLONY_JOINED == 46 && EK_DEED == 47 && EK_PLAYER_LEFT == 103 && EK_CARAVAN_DELAYED == 104 && EK_SIEGE_LIFTED == 106 && EK_PLACE_FOUNDED == 107 && EK_PLACE_HELD == 112 && EK_RELIEF == 113 && EK_HEAVY_TAXES == 114 && EK_TOWN_BIRTH == 115 && EK_TOWN_HOUSE == 117, "EventKind numbering (§6.12)");
 // §10.1 DeedKind (u16, append-only). Kinds 35-40 have no judgement rows yet (DIALOGUE, M4).
 enum DeedKind : u16 {
     DK_NONE = 0, DK_KILL, DK_WOUND, DK_ASSAULT, DK_THEFT, DK_ARSON, DK_VANDALISM, DK_TRESPASS, DK_RESCUE, DK_HEAL,

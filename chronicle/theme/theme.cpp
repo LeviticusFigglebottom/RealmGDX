@@ -186,6 +186,9 @@ std::string describe(const World& w, const Event& e) {
         break;
     case EK_PLOT_ABANDONED: std::snprintf(b, sizeof b, "PLOT      %s gives up a plot in %s", person_name(w, A(0)).c_str(), town(w, e.place).c_str()); break;
     case EK_DEBUG_NUDGE: std::snprintf(b, sizeof b, "NUDGE     %s: %s %+lld", person_name(w, A(0)).c_str(), kTrait[e.payload[0] & 7], (long long)e.payload[1]); break;
+    case EK_TOWN_BIRTH: std::snprintf(b, sizeof b, "CRADLE    %s born at %s, %s", ((e.payload[1] >> 16) & 0xFF) > 1 ? "twins are" : "a child is", town(w, e.place).c_str(), given_name((u64)e.payload[0]).c_str()); break;
+    case EK_TOWN_DEATH: std::snprintf(b, sizeof b, "BURIAL    %s is buried at %s, aged %lld", given_name((u64)e.payload[0]).c_str(), town(w, e.place).c_str(), (long long)(e.payload[1] & 0xFF)); break;
+    case EK_TOWN_HOUSE: std::snprintf(b, sizeof b, "HEARTH    %s moves into a new house at %s", given_name((u64)e.payload[0]).c_str(), town(w, e.place).c_str()); break;
     case EK_MARRIED: std::snprintf(b, sizeof b, "MARRIAGE  %s weds %s at %s", person_name(w, A(0)).c_str(), person_name(w, A(1)).c_str(), town(w, e.place).c_str()); break;
     case EK_MARRIAGE_PACT: std::snprintf(b, sizeof b, "PACT      %s and %s are bound by marriage", realm_name(w, A(0)).c_str(), realm_name(w, A(1)).c_str()); break;
     case EK_BIRTH: std::snprintf(b, sizeof b, "BIRTH     a child, %s, is born to %s", person_name(w, A(0)).c_str(), person_name(w, A(1)).c_str()); break;
@@ -427,7 +430,7 @@ bool is_major(const Event& e, fx min_imp) {
     if (e.flags & EF_SECRET) return false;
     switch (e.kind) {
     case EK_FOUNDED: case EK_TIER_CHANGE: case EK_OFFICE_GRANTED: case EK_ARMY_RAISED: case EK_PROMOTED: case EK_BIRTH:
-    case EK_PRICE_SHOCK: case EK_CARAVAN_DELAYED: return false;
+    case EK_PRICE_SHOCK: case EK_CARAVAN_DELAYED: case EK_TOWN_BIRTH: case EK_TOWN_DEATH: case EK_TOWN_HOUSE: return false;
     default: return e.base_importance >= min_imp;
     }
 }

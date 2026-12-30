@@ -2307,3 +2307,13 @@ In The Old Empire only 3 worlds of 60 had a plot against a newcomer's ruler that
 - **Said aloud:** `EK_PLOT_FORMED.payload[0]` = the wrong, its first cause = the event that did it. `plot_state`: `grudge`, `grudge_event`; `plot_people`: `grudge`. The plotter's own words name it (`why.kind.Succession`, `OfficeGranted`, `HeavyTaxes` in `plot_words.json`).
 
 Measured with the walked game's own test (`WarWorlds.plotted`): 11 worlds of 60, before 3; on seeds 1 to 240: 39, before 13. The five other presets, 20 seeds each over 300 years, are what they were. Gate: `chronicle/tests/plot_causes.sh`.
+
+### 20.23 A player's town, its year day by day (2026-12-30, cloud PR, by the lead's word)
+A town's people are born, die, move out and move away once a year, all on the first day of the town's own month (`intent_demography`; month = `mix64(id) % 12`), and nothing tells of it. A player who lived there for two months saw nothing of it, or all of it in one midnight.
+- **Where a player lives** (an active slot's person's residence), the year that begins with the town's own day is reckoned household by household on the 360 days from it, each on the day of its own id (`town_day_of`), with the same chances, keyed by the household and the tick as ever. A house made in that very year waits for the next: its people were reckoned where they came from. The tier is weighed on the last day alone. Every other town keeps its one day.
+- **When it begins:** `town_days_pass` (P8, daily, serial) keeps one row a town, `TDAY` v1 {town, since}, a staged optional chunk like `DIRV`: absent, unsaved and unhashed while empty. By days goes only a year of the town that begins after `since`. So whoever joins in the middle of a year finds it reckoned already, and nobody is reckoned twice.
+- **When he goes** (or moves), the households whose day was still to come are reckoned at the next midnight, together: nobody is left out.
+- **Older saves** have no row; they get it on their first midnight, and go the old way to the town's next own day.
+- **Told:** `EK_TOWN_BIRTH` 115, `EK_TOWN_DEATH` 116, `EK_TOWN_HOUSE` 117 (importance 0.04, never major): place and actors[0] = the town, actors[1] = the household, actors[2] = the new one; payload = {the seed of the name, age | sex << 8 | how many << 16}. Nobody gets a row for it. `events_since` gives `who`, `age`, `sex`, `many`.
+
+Measured: 23 births, 23 deaths and 4 new houses a year to 1,000 people, so in a town of 5,000 something on every second day, in one of 570 on every thirteenth. Five years in 18 towns by the old way and the new: births 1.017, deaths 1.043. A day of the world with 5,201 people in his town: 0.155 ms, 0.136 before. Without a player every golden stands. Gate: `chronicle/tests/town_year.sh`.

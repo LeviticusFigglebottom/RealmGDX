@@ -141,6 +141,14 @@ void intent_faction(Ctx&);      // P7 monthly  : admin, cohesion, legitimacy, wa
 void intent_injector(Ctx&);     // P7 monthly  : plague, drought, ore strike (also the live passes, §20.9)
 void intent_faction_live(Ctx&); // live pass (§20.9): the faction's draws only, every time.live_politics_days
 void intent_demography(Ctx&);   // P8 yearly   : births, deaths, splits, migration
+// A player's town, day by day (YEAR_TO_DAYS.md): the year that begins with the town's own day (the first of its month) is reckoned
+// household by household on the 360 days from it, each on its own (its id's hash), with the same chances. Only while a player lives
+// there, and only from the town's first own day after he came: nobody twice in one year, nobody left out.
+Tick town_year_begin(EntityId town, Tick t);                          // the last own day of the town, today's included
+bool town_by_days(const World& w, EntityId town, Tick t);             // is this year of the town's reckoned by days?
+int town_day_of(EntityId household);                                  // 0..359, from the town's own day
+void intent_town_day(Ctx&);     // P8 daily    : the households whose day it is
+void intent_town_rest(Ctx&);    // P8          : all whose day is still to come this year (he has left)
 void intent_feast(Ctx&);        // P7 yearly   : the harvest feast of a town (kFeastDay; economy.model=living only)
 void intent_reaction(Ctx&);     // P1          : succession, response to revolt
 void intent_animal_season(Ctx&);     // P7 seasonal : livestock grazing/growth + wild biome packs/predation (animals.cpp)

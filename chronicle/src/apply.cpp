@@ -358,6 +358,24 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         const u32 dmask = (u32)c.a[0], births = (u32)c.a[1] & 0xFF, sexbits = (u32)c.a[1] >> 8, smask = (u32)c.a[2];
         const EntityId hid = h0.id, sid = h0.settlement;
         const TagId hrole = h0.role;
+        // A player's town tells of it (EK_TOWN_*): who they were, before the house is another. Nothing is drawn, nobody gets a row.
+        struct Told { u16 kind; u64 seed; i64 what; };
+        std::vector<Told> told;
+        const bool tell = (c.a[3] >> 32) & 1;
+        if (tell) {
+            const u32 nm = (u32)h0.members.size();
+            int eldest = -1; u32 out = 0;
+            for (u32 i = 0; i < nm; ++i) {
+                if (dmask & (1u << i)) {
+                    const Person p = w.member_person(hid, i);
+                    if (p.id) told.push_back({EK_TOWN_DEATH, p.name_seed, (i64)w.age_years(p.birth_tick) | ((i64)p.sex << 8) | (1ll << 16)});
+                } else if (smask & (1u << i)) { ++out; if (eldest < 0 || h0.members[i].birth_tick < h0.members[(size_t)eldest].birth_tick) eldest = (int)i; }
+            }
+            if (eldest >= 0) {
+                const Person p = w.member_person(hid, (u32)eldest);
+                if (p.id) told.push_back({EK_TOWN_HOUSE, p.name_seed, (i64)w.age_years(p.birth_tick) | ((i64)p.sex << 8) | ((i64)out << 16)});
+            }
+        }
         std::vector<Member>& moved = w.scratch_moved;
         moved.clear();
         if (dmask || smask) {
@@ -372,11 +390,20 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         }
         for (u32 b = 0; b < births && h0.members.size() < MAX_MEMBERS; ++b)
             h0.members.push_back(Member{w.tick, (u8)b, (u8)((sexbits >> b) & 1), 0, hrole, 0, 0});
+        if (tell && births) {
+            for (u32 i = 0; i < h0.members.size(); ++i) if (h0.members[i].birth_tick == w.tick) {
+                const Person p = w.member_person(hid, i);
+                if (p.id) told.push_back({EK_TOWN_BIRTH, p.name_seed, ((i64)p.sex << 8) | ((i64)births << 16)});
+                if (births > 1) break;                                    // two at once are one piece of news
+            }
+        }
+        EntityId new_house = 0;
         const bool empty_now = h0.members.empty();
         if (!moved.empty()) {
             u8 good = (u8)c.a[3];
             EntityId nh = w.spawn_household(sid, role_of_good(good), good);          // invalidates h0
             Household& n = w.household(nh);
+            new_house = nh;
             n.members = moved;
             for (auto& m : n.members) m.role = n.role;
             n.food = fx_from_int(10);
@@ -398,6 +425,8 @@ void apply_command(World& w, const Command& c, const i64* ext) {
                 retrade = true;
             }
         }
+        for (const Told& e : told)
+            w.emit(e.kind, sid, {{sid, AR_WITNESS}, {hid, AR_AGENT}, {e.kind == EK_TOWN_HOUSE ? new_house : 0, AR_TARGET}}, 0, 0, FX_ONE, F(4, 100), (i64)e.seed, e.what);
         touch(w, sid, (births > 0 && w.household(hid).members.size() >= 6) || !moved.empty() || empty_now || retrade);
         return;
     }

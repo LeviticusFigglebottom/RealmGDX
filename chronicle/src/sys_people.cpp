@@ -688,7 +688,20 @@ void intent_notable(Ctx& c) {
 static const TagId kRoleOfGood[NUM_GOODS] = {ROLE_FARMER, ROLE_HERDER, ROLE_LABORER, ROLE_LABORER, ROLE_MINER, ROLE_ARTISAN, ROLE_ARTISAN, ROLE_ARTISAN};
 TagId role_of_good(u8 g) { return g < NUM_GOODS ? kRoleOfGood[g] : (TagId)ROLE_LABORER; }
 
-void intent_demography(Ctx& c) {
+Tick town_year_begin(EntityId town, Tick t) {
+    const Tick own = (Tick)(mix64(town) % 12) * TICKS_PER_MONTH;                   // chronicle.cpp ensure_sett_slices: its month
+    const Tick b = t / TICKS_PER_YEAR * TICKS_PER_YEAR + own;
+    return b <= t ? b : b - TICKS_PER_YEAR;
+}
+bool town_by_days(const World& w, EntityId town, Tick t) {
+    for (const TownDays& r : w.town_days) if (r.town == town) return r.since < town_year_begin(town, t);
+    return false;
+}
+int town_day_of(EntityId household) { return (int)((mix64(household ^ 0x544F574E44415953ull) >> 16) % 360); }
+
+namespace {
+// `from` < 0: the whole town at once, as every town is reckoned on its own day. Else the households whose day lies in [from, to].
+void demography(Ctx& c, int from, int to) {
     const World& w = c.w;
     const Settlement& s = w.settlement(c.issuer);
     const Province& pv = w.province(s.province);
@@ -753,7 +766,8 @@ void intent_demography(Ctx& c) {
             trade_v[g] = v;
         }
     }
-    const u32 trade_slice = (u32)((c.tick / TICKS_PER_YEAR) % 5);
+    const Tick year_from = from < 0 ? c.tick : town_year_begin(s.id, c.tick);
+    const u32 trade_slice = (u32)((year_from / TICKS_PER_YEAR) % 5);
     fx ruin = s.households.empty() ? 0 : FXR(s.ruined, (i64)s.households.size());
     // Precompute settlement-constant death/birth/migration thresholds and migration destination once (exact same bits).
     static constexpr fx kDeathP[8] = {F(45, 1000), F(6, 1000), F(9, 1000), F(18, 1000), F(40, 1000), F(90, 1000), F(200, 1000), F(400, 1000)};
@@ -796,7 +810,10 @@ void intent_demography(Ctx& c) {
     for (size_t hi = 0; hi < s.households.size(); ++hi) {
         w.prefetch_household_ahead(s.households, hi);
         const EntityId hid = s.households[hi];
+        if (from >= 0) { const int d = town_day_of(hid); if (d < from || d > to) continue; }
         const Household& h = w.household(hid);
+        if (from >= 0 && h.created >= year_from) continue;            // a house of this very year: its people were reckoned where they came from
+        if (w.reckoned) w.reckoned->push_back({hid, c.tick});
         const u64 heh = rng_entity(w.R, hid);
         const u64 dpre = mix64(mix64(heh ^ dsalt_tag) ^ (u64)tick);
         u32 dmask = 0, survivors = 0, dn = 0; bool fem = false, male = false, promoted = false;
@@ -843,16 +860,26 @@ void intent_demography(Ctx& c) {
                       && s.price_smoothed[h.good] < fx_mul(kGoodBase[h.good], F(6, 10))
                       && fx_mul(trade_v[h.good], fx_from_int(3)) < bestv))
             trade_arg |= (i64)(need_good + 1) << 8;
-        if (dmask || births || smask || (trade_arg >> 8)) c.emit(OP_HOUSEHOLD_YEAR, hid, dmask, births | (sexbits << 8), smask, trade_arg);
+        if (from >= 0 && (dmask || births || smask)) trade_arg |= 1ll << 32;      // told of (apply.cpp)
+        if (dmask || births || smask || ((trade_arg >> 8) & 0xFF)) c.emit(OP_HOUSEHOLD_YEAR, hid, dmask, births | (sexbits << 8), smask, trade_arg);
         if (push && mig_dest && !promoted && survivors > 0) {
             const u64 mpre = mix64(mix64(heh ^ msalt_tag) ^ (u64)tick);
             if ((fx)(mix64(mpre) >> 48) < mig_q) c.emit(OP_MIGRATE, hid, (i64)mig_dest);
         }
     }
+    if (from >= 0 && to < 359) return;                                // a town grows a tier once a year, as ever
     u32 t = settlement_tier_for_pop(s.population), mt = (u32)fx_floor(w.P.max_tier);
     if (t > mt) t = mt;
     if (t != s.tier) c.emit(OP_SET_TIER, s.id, t);
 }
+} // namespace
+
+void intent_demography(Ctx& c) { demography(c, -1, -1); }
+void intent_town_day(Ctx& c) {
+    const int d = (int)((c.tick - town_year_begin(c.issuer, c.tick)) / TICKS_PER_DAY);
+    demography(c, d, d);
+}
+void intent_town_rest(Ctx& c) { demography(c, (int)((c.tick - town_year_begin(c.issuer, c.tick)) / TICKS_PER_DAY), 359); }
 
 // ---------------------------------------------------------------- the harvest feast
 // Once a year every town that can feed itself keeps a feast (kFeastDay): a rich one where the stores are full and the

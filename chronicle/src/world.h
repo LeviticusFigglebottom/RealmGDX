@@ -381,6 +381,9 @@ struct News { EventId event = 0; EntityId agent = 0, place = 0; Tick since = 0; 
 // An heir who plays on (HEIR, optional table; cloud U, SPEC_LEDGER V95): the slot's person keeps its id and is somebody else from
 // `since` on. `name`: what the family calls him (0-padded UTF-8); `was`: the name seed of whoever the id meant before, for events
 // older than `since`; `parent`: the parent's own record. In the order they happened; absent from a world without one.
+// A town whose yearly reckoning is spread over the days, since a player lives there (TDAY, optional table): from the town's next own day
+// after `since`. Absent from a world without a player, and from a save made before it was thought of (which gets it at its next midnight).
+struct TownDays { EntityId town = 0; Tick since = 0; };
 struct Heir { EntityId person = 0, parent = 0; Tick since = 0; u64 was = 0; u64 name[3] = {}; };
 // Directive (DIRV, staged optional contract table; P5 leader verbs): one active row per faction, sorted by
 // faction. A row lives from `since` (the tick the directive was taken) until `until` (it lapses at the first
@@ -519,6 +522,9 @@ struct World {
     RoadWeather road_weather;            // RWTH (staged, optional): absent until a host tells it
     std::vector<Place> places;           // PLCE (staged, optional): settlements founded by players, in founding order
     std::vector<EntityId> lairs;         // lair Sites (MONSTERS); empty until the monster tables land
+    std::vector<TownDays> town_days;     // by town; empty where no player lives (TDAY)
+    bool town_days_off = false;          // tests: the old way for every town (not saved, not hashed)
+    std::vector<std::pair<EntityId, Tick>>* reckoned = nullptr;   // tests, single thread: every household demography looked at, and when
     std::vector<i64> diagnostics;        // rejected inputs {tick, slot, seq, reason} (not saved, not hashed, §8.1)
     std::string knob_text;               // canonical resolved knob table
     std::vector<EntityId> touched;       // settlements whose [derived] cache needs a rebuild after the pass
