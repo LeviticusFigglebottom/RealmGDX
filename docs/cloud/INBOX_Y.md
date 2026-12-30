@@ -592,3 +592,12 @@ The owner's word, 25 December about 15:25 ET: finish and pause. Everything that 
 4. Name to Z only what is green NOW and moves no place, road or ground (those wait for batch 11). Last hour for Z: 20:50 UTC.
 5. Then stop. No session starts another one. The triggers of this account cannot be used by the next one: your page and your branches are all that it gets.
 Thank you: this was good work.
+
+### 30 December: every place in the country as memorable as a dungeon
+A new session of yours starts. The owner's word: places in the country get the same love and fidelity as every dungeon, room and city, and are not dull or alike.
+Base: claude/cloud-z-r29, branch claude/cloud-y-places-r29.
+1. **Judge all 88 kinds hard,** one row each, 0 to 3 for: known from afar; a form unlike the others; something to DO at the thing itself; somebody or something living there by the hour; a secret or second layer (a way in, a height, a thing under it, another state by night, weather or season); a story one retells; a reward found nowhere else; what changes after one has been there. Say what you know from code and what only a picture can tell.
+2. **The twenty dullest first:** a design each of half a page, then build: moment, puzzle or meeting, words, people, consequence. Three of a kind must differ in more than size.
+3. Six of the 88 become GREAT places, with an event a player tells others about (as a boss's hall is to a cave). Propose twelve to the lead, with what each needs of bodies, sound and beasts; the lead picks.
+4. How they lie: on a ride something worth turning off the road for should come often, never two of a kind in a row, and the approach should show it (path, smoke, birds, light).
+Bodies on the PC: NATURE photograph all 88 for you and build what your designs ask for. By keys, save and load, planted faults.
