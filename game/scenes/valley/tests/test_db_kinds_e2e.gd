@@ -114,6 +114,7 @@ func _run() -> void:
 		await physics_frame
 	await _frames(20)
 	lv.player_actor.face_yaw = atan2(to_arch.x, to_arch.y)
+	lv.player_ctrl.cam_yaw = lv.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 	lv.player_actor.rotation.y = lv.player_actor.face_yaw
 	await _frames(2)
 	# DK2: the prompt
@@ -165,20 +166,14 @@ func _run() -> void:
 	_ok(names_kind_and_size(String(b.get("kind_label", "")), plan) and String(b.get("size_band", "")) == String(plan.size),
 		"DK4 the entry room's banner names the kind and the band (%s)" % b.get("kind_label", ""))
 	# DK5: the toast the player reads on the way in (the room tick names the entry room)
-	var toast := ""
-	if lv.hud != null and lv.hud.has_method(&"last_toast"):
-		toast = String(lv.hud.call(&"last_toast"))
 	lv._site_room = ""
+	lv._site_lines.clear()
+	lv.hud.toasts_anew()
 	lv._site_room_t = 1.0
 	lv.site_dungeon_room_tick(1.0)
-	if lv.hud != null and lv.hud.has_method(&"last_toast"):
-		toast = String(lv.hud.call(&"last_toast"))
-	var line := "%s: %s" % [String(b.get("title", "")), String(b.get("room_label", ""))]
-	if String(b.get("era_line", "")) != "":
-		line += ". " + String(b.era_line)
-		line = line.trim_suffix(".") + ". " + String(b.kind_label) + "."
-	print("     toast: %s" % (toast if toast != "" else line))
-	_ok(names_kind_and_size(toast if toast != "" else line, plan), "DK5 the way-in toast names the kind and the size")
+	var toast := " ".join(PackedStringArray([lv.hud._status_toast_lbl.text] + lv.hud._place_words))      # one line now, the others after it
+	print("     toast: %s" % toast)
+	_ok(names_kind_and_size(toast, plan) and lv.hud._status_toast_lbl.text.contains(String(b.get("title", "?"))), "DK5 the words at the way in name the place, the kind and the size")
 	# DK9: the threshold crossed again
 	var shown := int(lv.hud.get(&"toasts_shown"))
 	for i in 3:

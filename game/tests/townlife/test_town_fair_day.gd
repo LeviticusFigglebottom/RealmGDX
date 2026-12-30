@@ -56,7 +56,8 @@ func _open(b: Dictionary) -> String:
 		await D.frames(2)
 		if tl.card_open() and String((tl._talk as Dictionary).get("bid", "")) == String(b["bid"]):
 			return pr
-		await D.click("leave")
+		if not await D.click("leave"):
+			await D.click("close")       # somebody with a request of his own stands there: his card is shut otherwise
 		await D.frames(30)            # somebody stands in the way: a moment later
 	return ""
 
@@ -72,7 +73,8 @@ func _game(g: String) -> String:
 		await D.frames(2)
 		if tl.card_open() and String((tl._talk as Dictionary).get("bid", "")) == "fair:" + g:
 			return pr
-		await D.click("leave")
+		if not await D.click("leave"):
+			await D.click("close")       # somebody with a request of his own stands there: his card is shut otherwise
 		await D.frames(30)
 	return ""
 
@@ -202,7 +204,8 @@ func _fair() -> void:
 		await D.frames(3)
 		if pres.is_card_open():
 			break
-		await D.click("leave")
+		if not await D.click("leave"):
+			await D.click("close")       # somebody with a request of his own stands there: his card is shut otherwise
 		await D.frames(30)
 	var board := str(pres._card.card().get("_spec")) if pres.is_card_open() else ""
 	pres.close_card()

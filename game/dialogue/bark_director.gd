@@ -53,6 +53,9 @@ var log: Array = []                # [{t, speaker, text, kind, priority, hearer}
 var memory_of: Callable = Callable()
 
 
+var planted_dead_cry := false      # tests only: whoever died with a cry on his lips still utters it, as it was (QA AUDIT_13, H1)
+
+
 func _init(p_store: Object, p_grammar: Object = null) -> void:
 	store = p_store
 	grammar = p_grammar if is_instance_valid(p_grammar) else Grammar.shared()
@@ -170,20 +173,35 @@ func on_deed(deed: Dictionary) -> void:
 	var i := 0
 	for w in ws:
 		var wid := int(w)
-		if not store.persons.has(wid) or store.is_player(wid):
+		if not store.persons.has(wid) or store.is_player(wid) or not _alive(wid):
 			continue
+		var own := tg.size() > 0 and wid == int(tg[0])      # it was done to them: "Leave them alone!" is for the others to shout
+		if own and kind == "Kill":
+			continue                         # the dead cry nothing
 		var tr: Array = store.persons[wid].traits
 		var looks_away := String(store.token(int(store.persons[wid].role))) == "role.criminal" or E.pole(tr, &"fickle") >= 60
 		if pri >= 85 and looks_away and i > 0:
 			_queue.append({"speaker": wid, "symbol": "bark.crime.look_away", "priority": 70, "kind": "crime", "due": t + 0.4 * i,
 				"hearer": agent, "ttl": t + 12.0, "force": true})
 		else:
-			_queue.append({"speaker": wid, "symbol": sym, "priority": pri, "kind": "crime", "due": t + 0.4 * i,
+			_queue.append({"speaker": wid, "symbol": _own_cry(kind, sym) if own else sym, "priority": pri, "kind": "crime", "due": t + 0.4 * i,
 				"hearer": agent, "ttl": t + 12.0, "force": true})
 			if pri >= 85 and E.pole(tr, &"bold") < 60 and i < 2:
 				_queue.append({"speaker": wid, "symbol": "bark.crime.call_guard", "priority": 89, "kind": "crime",
 					"due": t + 1.6 + 0.4 * i, "hearer": agent, "ttl": t + 14.0, "force": true})
 		i += 1
+
+
+## What the one it is done to cries.
+func _own_cry(kind: String, sym: String) -> String:
+	var cry := "bark.combat.hurt" if kind in ["Assault", "Wound"] else ("bark.crime.call_guard" if kind == "Threaten" else sym)
+	return cry if grammar.has_symbol(cry) else sym
+
+
+## The dead are not heard: not what they were about to cry when they fell, nor as somebody who saw the next deed.
+func _alive(id: int) -> bool:
+	var p: Dictionary = store.persons.get(id, {})
+	return p.is_empty() or (int(p.get("flags", E.P_ALIVE)) & E.P_ALIVE) != 0 or planted_dead_cry
 
 
 ## Speak `symbol` now if allowed (for scripted beats: a guard's challenge, a greeting from across the room).
@@ -193,7 +211,7 @@ func say(speaker: int, symbol: String, priority: int = 60, hearer: int = 0, kind
 
 
 func _drain(hearers: Array, speakers: Dictionary) -> void:
-	_queue = _queue.filter(func(q): return float(q.ttl) > t)
+	_queue = _queue.filter(func(q): return float(q.ttl) > t and _alive(int(q.speaker)))
 	_queue.sort_custom(func(a, b):
 		if int(a.priority) != int(b.priority):
 			return int(a.priority) > int(b.priority)

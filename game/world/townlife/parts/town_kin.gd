@@ -256,6 +256,11 @@ static func _in_town(lv: Node) -> bool:
 static func _busy(lv: Node) -> bool:
 	if ValleyArrival.is_arriving(lv) or (lv.has_method(&"_is_any_modal_open") and bool(lv.call(&"_is_any_modal_open"))):
 		return true
+	var w: Variant = lv.get(&"world")           # nobody calls him across the street while he sits in the Flagon's hall
+	const INDOORS := &"in_tavern"               # theme-lint: ok (a method's name)
+	if w is ValleyWorld and (w as ValleyWorld).landscape != null and (w as ValleyWorld).landscape.has_method(INDOORS) \
+			and bool((w as ValleyWorld).landscape.call(INDOORS, (lv.get(&"player_actor") as Node3D).global_position)):
+		return true
 	var c := lv.get_node_or_null(ValleyWarCampaign.NODE_NAME) as ValleyWarCampaign
 	return c != null and (not c.pending().is_empty() or (c.messenger != null and c.messenger.state != ""))
 

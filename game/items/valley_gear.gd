@@ -57,6 +57,9 @@ func sync(now := true, sfx := false) -> void:
 	if gear == null or not gear.active():
 		return
 	_rev = gear.ledger.revision
+	var held := gear.in_hand()
+	if held != null and not _is_thrown(held):
+		_before_throw = held.item_id
 	var lo: WeaponLoadoutController = host.get("weapon_loadout")
 	gear.sync_loadout(lo)
 	if not now:
@@ -492,10 +495,31 @@ func throw_in_hand() -> String:
 		if cell != 0:
 			gear.set_quick(cell, {"kind": "item", "item_id": next.item_id})
 		_next_in_hand = next.item_id
+	else:
+		_next_in_hand = _after_the_last()
 	return heap
 
 
 var _next_in_hand := 0
+var _before_throw := 0             # the weapon he last held that is not for throwing
+
+
+## The last of them has left him: back comes the weapon he held before, or, where nobody knows it (after a load), the first on
+## his keys that is not for throwing. 0: he owns none, and the hand stays empty.
+func _after_the_last() -> int:
+	var ids: Array = [_before_throw]
+	for c in range(1, ItemLedger.QUICK_CELLS + 1):
+		ids.append(int(gear.quick(c).get("item_id", 0)))
+	for id: int in ids:
+		var it := gear.item(id) if id != 0 else null
+		if it != null and GearCatalog.kind(it) == &"weapon" and not _is_thrown(it) and not gear.ledger.is_away(slot, id) \
+				and String(it.condition.get("state", "sound")) != "broken":
+			return id
+	return 0
+
+
+static func _is_thrown(it: ItemModel) -> bool:
+	return it.base_id.begins_with("wpn.thrown.")
 
 
 func thrown_rests(heap: String, at: Vector3, turn: Basis, stuck: bool) -> void:
@@ -540,23 +564,25 @@ static func _heap_at(h: Dictionary) -> Vector3:
 	return Vector3(float(mm[0]), float(mm[1]), float(mm[2])) / 1000.0 if mm is Array and (mm as Array).size() == 3 else Vector3(INF, 0.0, 0.0)
 
 
-func heap_near(pos: Vector3) -> Dictionary:
+## Of two heaps in reach the one he looks at (`fwd`; ZERO: the nearer).
+func heap_near(pos: Vector3, fwd := Vector3.ZERO) -> Dictionary:
 	var best := {}
-	var best_d := HEAP_REACH_M
+	var best_d := INF
 	for h: Dictionary in (gear.heaps() if gear != null else []):
 		if _flying.has(String(h["id"])):
 			continue
-		var d := _heap_at(h).distance_to(pos)
-		if d < best_d:
+		var off := _heap_at(h) - pos
+		var d := KeyChoice.eyed(off, fwd)
+		if off.length() < HEAP_REACH_M and d < best_d:
 			best_d = d
 			best = h
 	return best
 
 
 ## What the interact key could use here: a heap of his own things, his chest by the inn's door.
-func candidates(pos: Vector3) -> Array:
+func candidates(pos: Vector3, fwd := Vector3.ZERO) -> Array:
 	var out: Array = []
-	var h := candidate(pos)
+	var h := candidate(pos, fwd)
 	if not h.is_empty():
 		out.append(h)
 	_stand_chest()
@@ -625,8 +651,8 @@ static func chest_mesh() -> MeshInstance3D:
 	return m
 
 
-func candidate(pos: Vector3) -> Dictionary:
-	var h := heap_near(pos)
+func candidate(pos: Vector3, fwd := Vector3.ZERO) -> Dictionary:
+	var h := heap_near(pos, fwd)
 	if h.is_empty() or (h["items"] as Array).is_empty():
 		return {}
 	var items: Array = h["items"]
