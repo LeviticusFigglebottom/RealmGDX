@@ -1811,6 +1811,8 @@ func _hold_store() -> void:
 		box(b - 14, 9, 94, b + 14, 12, 108, &"basalt")
 		box(b - 12, 0, 100, b + 12, 8, 105, &"ashlar")
 		for k in 3:
+			if rooms >= 1 and (k - 1) * s < 0:
+				continue                         # the inner one stood in the stone of the opening
 			_sack_low(b + (k - 1) * (7 if rooms >= 1 else 8), 13, 105, [&"flint", &"ochre", &"rpaint", &"straw", &"tunic", &"brick"][k + (3 if s > 0 else 0)])
 		clear(mini(b - s * 14, b), 13, 86, maxi(b - s * 14, b), 28, 94)
 	_vent(cx + 50, 40, 44, 78, 8)

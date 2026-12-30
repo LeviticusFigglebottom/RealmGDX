@@ -444,7 +444,7 @@ func _ring_stone(a: Vector2, b: Vector2, mid: Vector2, j0: int, h: int, near: Ar
 				var p := on - n * deep
 				var c := Vector3i(floori(p.x), y, floori(p.y))
 				var id := vol.get_voxel(c.x, c.y, c.z)
-				if (t == 0 and id != 0) or (t == 6 and not _wall.has(id)) or (id != 0 and not _wall.has(id)):
+				if (t == 0 and id != 0) or (t >= 5 and not _wall.has(id)) or (id != 0 and not _wall.has(id)):
 					return
 				if id != 0 and deep < 0.75:
 					gone[c] = true

@@ -18,6 +18,8 @@ const LEAVE: Array[String] = ["granary"]
 ## as built, by how much it goes (OUT: it is taken out)]. What stands on it goes with it. test_rooms_kinds tells a mend that finds nothing.
 const OUT := Vector3i(0, -999, 0)
 const MENDS := {
+	"polder_hall": [["bench", Vector3i(62, 27, 20), Vector3i(-8, 0, 3)], ["table", Vector3i(62, 27, 27), Vector3i(-8, 0, 3)], ["bench", Vector3i(62, 27, 37), Vector3i(-8, 0, 3)]],      # its back bench was in the wall
+	"mine_head": [["crate", Vector3i(72, 21, 63), Vector3i(34, 0, -33)], ["bed", Vector3i(99, 21, 30), Vector3i(-28, 0, 18)]],      # the bed left the way in, behind the partition
 	"trading_post": [["counter", Vector3i(71, 21, 40), Vector3i(-6, 0, 0)]],              # a metre behind it for who sells
 	"tavern": [["counter", Vector3i(85, 21, 50), Vector3i(-6, 0, 0)]],      # theme-lint: ok (a key: the kind of building or piece)
 	"sawmill": [["crate", Vector3i(20, 21, 24), Vector3i(64, 0, 37)]],                    # it left 0.6 m round the saw

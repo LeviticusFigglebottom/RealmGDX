@@ -23,7 +23,10 @@ const Fine := preload("res://world/dungeons/site/site_fine.gd")
 const S := 1.0 / 16.0
 const HAND := 1.05                      # voxels: 6.6 cm
 
+const STEP := 0.45                      # voxels: a square's half diagonal beyond its half side, and the same 0.05: 2.8 cm
+
 var fails := 0
+static var where := {}                  # what SH1 found, for whoever reads a red row
 
 
 func _ok(c: bool, what: String) -> void:
@@ -48,7 +51,11 @@ func _initialize() -> void:
 	var trial: Array = []
 	var kinds: Array = Shell.FAMILY.keys()
 	kinds.sort()
-	for i in kinds.size():
+	var only: Array = range(kinds.size())
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("only="):          # (for one's own bench: a few of them)
+			only = Array(arg.get_slice("=", 1).split(",")).map(func(q: String) -> int: return int(q))
+	for i: int in only:
 		var kind := String(kinds[i])
 		var plan := SiteDungeonPlanner.plan(SiteDungeonRecord.from_dict({site_id = "shell_%s" % kind, seed = 9100 + i * 37, kind = kind, tier = 2}), {})
 		if plan.is_empty():
@@ -90,10 +97,13 @@ func _initialize() -> void:
 		seen[fam] = int(seen.get(fam, 0)) + (1 if not cells.is_empty() else 0)
 		stones += cells.size()
 		var tells: Array[AABB] = []
+		var rings: Array[AABB] = []
 		for q9: Dictionary in built.get("keep_wall", []):
 			if String(q9["what"]) == "tell":
 				tells.append(AABB(Vector3(q9["lo"]), Vector3(q9["hi"]) - Vector3(q9["lo"])).grow(6.0))
 		for r9: Dictionary in (built["rooms"] as Dictionary).values():      # what lies loose in a rough room
+			if String(r9.get("shape", "")) in ["round", "tower", "octagon"]:
+				rings.append(AABB(Vector3(r9["lo"]), Vector3((r9["hi"] as Vector3i) - (r9["lo"] as Vector3i))).grow(3.0))
 			if String(r9.get("shape", "")) in ["blob", "chasm"]:
 				tells.append(AABB(Vector3(r9["lo"]), Vector3((r9["hi"] as Vector3i) - (r9["lo"] as Vector3i))).grow(10.0))
 		for c9: Array in built.get("columns", []):       # a pillar is not a wall: SH5
@@ -112,8 +122,11 @@ func _initialize() -> void:
 				for v9: Vector3 in (alone.call("_arrays", p9, off) as Array)[Mesh.ARRAY_VERTEX]:
 					thick += 0 if box.grow(0.01).has_point(v9 / S - off) else 1
 			slight += 1 if _inside(shell, AABB(box.position + Vector3(0, box.size.y * 0.5, box.size.z * 0.5), Vector3(2.2, 3.0, 0.4)), off, ["arrays"]) == 0 else 0
-		out += _before(shell, vol, cells, off, 0.0, hung, tells)
-		out_planted += _before(shell, vol, cells, off, 1.0, hung, tells)
+		where.clear()
+		var out1 := _before(shell, vol, cells, off, 0.0, hung, tells, rings)
+		out += out1
+		print("    of its corners %d are not where the wall is: %s" % [out1, where])
+		out_planted += _before(shell, vol, cells, off, 1.0, hung, tells, rings)
 		on += _covered(built, cells)
 		holes += _seen_through(vol, cells)
 		var n := vol.get_size().x * vol.get_size().y * vol.get_size().z
@@ -387,7 +400,7 @@ func _plant(trial: Array) -> void:
 		for d: Vector3i in [Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 0, -1), Vector3i(0, 1, 0), Vector3i(0, -1, 0)]:
 			if vol.get_voxel(q.x + d.x, q.y + d.y, q.z + d.z) == 0:
 				open += 1
-				firm = vol.get_voxel(q.x - d.x, q.y - d.y, q.z - d.z) != 0
+				firm = vol.get_voxel(q.x - d.x, q.y - d.y, q.z - d.z) != 0 and not cells.has(q - d)
 		if open == 1 and firm:
 			c = q
 			break
@@ -450,7 +463,7 @@ static func _cells(shell: Dictionary) -> Dictionary:
 
 
 ## Corners of the stones, `push` voxels along their faces' own way, that lie in none of the voxels left out (a hair's breadth allowed).
-static func _before(shell: Dictionary, vol: VoxelVolume, cells: Dictionary, off: Vector3, push: float, hung: Dictionary, tells: Array[AABB]) -> int:
+static func _before(shell: Dictionary, vol: VoxelVolume, cells: Dictionary, off: Vector3, push: float, hung: Dictionary, tells: Array[AABB], rings: Array[AABB]) -> int:
 	var n := 0
 	for p: Dictionary in shell.values():
 		var a: Array = p["arrays"]
@@ -477,13 +490,43 @@ static func _before(shell: Dictionary, vol: VoxelVolume, cells: Dictionary, off:
 						near = near or hung.has(c + Vector3i(dx, dy, dz))
 			if near:
 				continue
+			var round_here := rings.any(func(b: AABB) -> bool: return b.has_point(q))
 			for d27 in 27:
 				var d := Vector3i(posmod(d27, 3) - 1, posmod(floori(d27 / 3.0), 3) - 1, floori(d27 / 9.0) - 1)
 				if cells.has(c + d) and vol.get_voxel(c.x, c.y, c.z) != 0 and AABB(Vector3(c + d), Vector3.ONE).grow(HAND - 1.0).has_point(q):
 					near = true
+				elif cells.has(c + d) and round_here and AABB(Vector3(c + d), Vector3.ONE).grow(STEP).has_point(q):      # a round wall goes slantwise over the steps of its voxels
+					near = true
+			if not near and float((a[Mesh.ARRAY_TEX_UV] as PackedVector2Array)[ix[t]].y) > 7.5:      # it lies loose, or drips: a heel's height, or over one's head
+				var under := 0
+				while under < 34 and c.y - under > 0 and vol.get_voxel(c.x, c.y - under, c.z) == 0:
+					under += 1
+				near = under <= 6 or under >= 34 or _beside(vol, c)
 			if not near:
 				n += 1
+				var far := 9.0
+				for e: Vector3i in cells if n % 40 == 1 and push == 0.0 else {}:
+					if (e - c).length_squared() < 40:
+						var w := (q - (Vector3(e) + Vector3.ONE * 0.5)).abs() - Vector3.ONE * 0.5
+						far = minf(far, maxf(w.x, maxf(w.y, w.z)))
+				if n % 40 == 1:
+					where["%.1f off" % far] = int(where.get("%.1f off" % far, 0)) + 1
+				var nn := ns[ix[t]]
+				var uv: Vector2 = (a[Mesh.ARRAY_TEX_UV] as PackedVector2Array)[ix[t]]
+				var k := "%s %s of %s" % ["before" if vol.get_voxel(c.x, c.y, c.z) == 0 else "behind", "floor" if nn.y > 0.6 else ("roof" if nn.y < -0.6 else "wall"), uv.snappedf(1.0)]
+				where[k] = int(where.get(k, 0)) + 1
+				if n % 400 == 1 and push == 0.0:
+					where["at %s n %s" % [c, nn.snappedf(0.1)]] = 1
 	return n
+
+
+## Whether a wall stands within a hand and a half: nobody walks there.
+static func _beside(vol: VoxelVolume, c: Vector3i) -> bool:
+	for d: Vector3i in [Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 0, -1)]:
+		for k in range(1, 4):
+			if vol.get_voxel(c.x + d.x * k, c.y + d.y * k, c.z + d.z * k) != 0:
+				return true
+	return false
 
 
 ## The voxels of roots and moss out of `cells`: they hang in the air and are no wall.
