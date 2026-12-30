@@ -802,7 +802,7 @@
     },
     "wall": {
       "title": "Whole",
-      "text": "In the morning {watch} is found asleep at the foot of the new timber, with one hand flat against it. Nothing has come in. By the back lane there is frost on the blanket, and it has been shaken out, and folded, and hung up again the other way round, since that side was drier. {comer} says good morning to everybody first.",
+      "text": "Nothing comes in. {watch} sits down at the foot of the new timber, to see what that is like, and is asleep before anybody can say anything, with one hand flat against it. By the back lane there is frost on the blanket already, and it has been shaken out, and hung up again the other way round, since that side was drier. {comer} says good night to everybody first.",
       "after": {
         "at": "cottage",
         "who": "comer",

@@ -283,7 +283,7 @@ func notices(slot: int, settlement_id: int = 0) -> Array:
 	var st := StoryEngine.of(session)                    # cloud PR: a matter of the town itself (StoryEngine.board), above the realm's work
 	for m: Dictionary in st.board(slot) if st != null and not AwayTown.is_away(session) else []:
 		out.append({"quest_id": STORY_PREFIX + String(m.line), "source": "story", "title": String(m.title), "offer": String(m.offer), "objective": String(m.objective),
-			"clock": StoryEngine.word("board_clock.%s" % ("one" if int(m.days) == 1 else ("many" if int(m.days) > 1 else "none")), {"days": int(m.days)}), "days_remaining": int(m.days),
+			"clock": StoryEngine.word("board_clock.%s%s" % ["taken_" if bool(m.taken) and int(m.days) > 0 else "", "one" if int(m.days) == 1 else ("many" if int(m.days) > 1 else "none")], {"days": int(m.days)}), "days_remaining": int(m.days),
 			"stage": "simmer", "settlement_id": sid, "settlement_name": session.settlement_name(sid), "local": true, "accepted": bool(m.taken)})
 	if not AwayTown.is_away(session):                    # cloud PR: work below, and the levy's notice, as this world's rules bring them
 		out.append_array(WaysDown.notices(session, slot))
