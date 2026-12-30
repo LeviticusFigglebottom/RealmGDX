@@ -1,4 +1,4 @@
-# Result 1230_015816_dungeons_road_gt11b (whole, 04:27 UTC, by GT11's second session)
+# Result 1230_015816_dungeons_road_gt11b (whole, 04:51 UTC, by GT11's second session)
 - branch: claude/prod-dungeons-r29 @ 974f45ac39; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
 - first runs: **8 pass, 4 not**; SCRIPT ERROR lines, all runs: 1
 
@@ -21,7 +21,7 @@ taken whole, together with 1230_001214_dungeons_r29 (6347eecd) and 1230_002523_d
 | test_valley_site_dungeon_mount | e21c6f222a | RED (exit 0, but SCRIPT ERROR) | 288 | 6.2 | 1 | 3 | 1 |
 | test_valley_site_dungeon_mount (run 2, alone) | e21c6f222a | pass | 241 | 6.2 | 0 | 3 | 0 |
 | test_barrow_road | e21c6f222a | RED | 1395 | 4.3 | 0 | 0 | 2 |
-| test_barrow_road (run 2, alone) | e21c6f222a | killed (memory?) | 13 | 1.8 | 0 | 0 | 0 |
+| test_barrow_road (run 2, beside 2) | e21c6f222a | RED | 1394 | 4.3 | 0 | 0 | 2 |
 
 ### test_db_posts, run 1: killed (memory?) (exit -9)
 ```
@@ -78,11 +78,17 @@ SUMMARY: 3/6 PASS, 3 FAIL
 SUMMARY: 3/6 PASS, 3 FAIL
 ```
 
-### test_barrow_road, run 2: killed (memory?) (exit -9)
+### test_barrow_road, run 2: RED (exit 1)
 ```
-(no FAIL line)
+[FAIL] BR1 novice: 0 of 3 came before the lord (["gave_up", "gave_up", "gave_up"])
+[FAIL] BR2 novice: 15 falls in 3 journeys
+[FAIL] BR2 steady: 2 falls in 3 journeys
+SUMMARY: 3/6 PASS, 3 FAIL
 --- last lines
-Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+  [PASS] BR1 steady: 3 of 3 came before the lord (["stuck", "stuck", "stuck"])
+  [FAIL] BR2 steady: 2 falls in 3 journeys
+  [PASS] BR3 steady: 0 falls to a blow nobody told of
+SUMMARY: 3/6 PASS, 3 FAIL
 ```
 
 test_db_posts, run 1: no verdict; the kernel killed it for memory because I imported a tree beside it. The run alone counts.
@@ -90,3 +96,5 @@ test_db_posts, run 1: no verdict; the kernel killed it for memory because I impo
 test_site_puzzles S3 is the test's own fault: 6347eecd gave the family bearers_fires the mark `by_hand`, and the planner's list (site_puzzles.gd:236) leaves such families out on purpose, but S3 still asks that every family of the table appears. It should ask only for those the planner may draw.
 
 test_valley_site_dungeon_mount, run 1: every check passes; the one SCRIPT ERROR is in the test's own _new_loose (line 573): a node on the list of loose ones was freed before it was looked up.
+
+test_barrow_road: the bots play fixed journeys (seeds 11 to 13), so load does not change it. What the rows say: a beginner never comes before the lord, all three journeys end after 5 falls each (gave_up; 13 of 19 rooms in the one read); a steady player comes before him every time, but stands 'stuck' there and never slays him, with 2 falls in 3 journeys (BR2 wants at most one).
