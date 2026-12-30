@@ -22,6 +22,7 @@ GT8 has no game code. Every verdict stands in `gate/RES_1229_*_gt8.md`; this is 
 - claude/prod-worldgen-r29 95ae770b (and before): test_settlement_doors, 30 of 39 doorways in seed 2, stilt houses.
 - claude/prod-people-r29 0eef296b: test_struck_people SP9, 0 of 50 blows land; test_life_sentence LS1b turned from run to run on 1cddf234.
 - claude/prod-slopes-r29 4498dd1c: RC1, one corner of 7569.
+- test_town_every_house EHc2 on claude/cloud-z-r29 820c11a0: a stall 0.45 m before a warehouse door in Keliawyn takes the key (measured, RES_1230_idle_z-r29-full_gt8).
 - Tests that turn by chance: test_riding_growers RG2 and its plant; test_tpose_detector's plant "thrown as before"; test_valley_mounts PERF and SOUND.
 
 **Traps:** three games side by side fill 15 GB, a suite of the inn's keys for 15 minutes grows past its first peak; test_settlement_doors 6.5 GB; test_closed_in_the_valley alone. Look at the hub again right before a claim: six runners take a new request within a minute.
