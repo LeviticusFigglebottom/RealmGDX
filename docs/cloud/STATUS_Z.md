@@ -15,7 +15,7 @@
 **2026-12-30 08:47 UTC: a second Z session was started by the routine, and YIELDS.** The session of 29 December still runs (it pushed f51a79d239 at 08:48 and this file at 08:49), so `cloud-z-r29`, `cloud-z-b11-try` and round two stay with it alone. The second session joined nothing, ran no test and pushed no branch, only this line. If the first one stops, start the routine again; the section below is the handoff.
 
 ## 30 December, morning: ROUND TWO, where it stands (read this first)
-**Tip of `claude/cloud-z-r29`: 820c11a0574c3e226e96acf9d9970d1996df6337 (09:25 UTC). NOT YET THE NAMED SHA.** Nothing under `chronicle/`, `gdx/` or `gdx_figure/` has moved since c6b837517e: the Windows libraries are good.
+**Tip of `claude/cloud-z-r29`: b639042d408db7c40585998443daad6e30dbd817 (10:06 UTC). NOT YET THE NAMED SHA.** Nothing under `chronicle/`, `gdx/` or `gdx_figure/` has moved since c6b837517e: the Windows libraries are good.
 
 **Joined at the lead's word of 08:47 UTC, no clash, lints clean:** N's crumbs d55976e399, PERF's landwords f8c51e0461, my notices fc8b72dad1 as INTERFACE's piece. Of the 21 suites they reach, 18 are green, the first evening whole and first_evening_hall among them. `test_db_barrow_e2e`: BE1 only, old. `test_db_barrow_traps_e2e` TE2: the word of the sprung trap comes after 7.9 s, the test asks for five; INTERFACE says how long a line may stand in a fight (xx). `test_life_inheritance` failed on the old Flagon's step, where one who had called him kept the key from the bed (xx, TWO: OLD); the helper hears him out now, and it is green (820c11a057); test_w_watch_comes and test_life_law green too. PR: test_site_level_ahead stands in the list since be8267c92b, the guard has 0 findings on the tip.
 
@@ -25,7 +25,7 @@
 | Marta's old room, AUDIT_13 rows 1 and 10, FE5; **T2 and T3** | PEOPLE | `prod-people-dead2-r29` |
 | the taproom of the Flagon | ROOMS | `prod-rooms-flagon` |
 | a seat in the Flagon by the key, two free places at the tables | MOTION | **92bb4bef3f READY and accepted by the lead**, clean on the tip; goes in together with PEOPLE's READY sha; a small commit for the seated hands follows |
-| an untouched graphics setting means High, not Medium (one small commit on the tip) | PERF | the lead sends its sha |
+| the draw distance slider hidden, it does nothing any more | PERF | a second small commit, when READY; not waited for |
 | **H6**, another inn's page at the Flagon's bar | N | `cloud-n-inns`, when READY |
 | the bastard longsword's cut from the left: the wrist bends to 118 degrees (80 allowed), the arm goes 1.05 voxels into the body: `test_hand_grip`, `test_arm_clear`, NEW, both from 61dfa0687f "a two-edged blade no longer turns over in a cut" (GT3, GT14); and `townsman.strike`'s row in combat_systems.json | WEAPONS | **found by the runners after the lead's list was written; lead: for this round, or batch 11?** |
 
@@ -35,7 +35,7 @@
 
 **Batch 11, noted:** **begins when round two has its named sha, not before (the lead, 09:43 UTC).** CREATURES 5c76941452 (my 820c11a057 is in it; wait for 1230_094312_creatures; test_lord_roofs waits for DUNGEONS); NATURE a8dd8c4863, only on top of `prod-country-b11`; WORLDGEN with SLOPES ba0d5da3aa only by the sha of `prod-country-b11` that WORLDGEN calls READY (4c3553a168 is withdrawn; the Windows realm_voxel must be built anew at that bake); PERF 2201f305f5 is READY (7c2fe4a9fa withdrawn), but it clashes with this round in living_valley.gd, valley_hud.gd, test_hero_voice_place.gd and the test list, and on the trial in stand_ins.gd and roadside_traveller_view.gd besides: PERF, please take the named sha into your branch first, as INTERFACE did; PR 4889a63973 is READY; the climbing perk. **Batch 12:** MQ's join 12022355897, Y's places a3d28a006d.
 
-**In:** N's crumbs, PERF's landwords, the notices; PEOPLE 3c6dca3ca8; WEAPONS 8c6b775f26; INTERFACE b7bd3dea26; MOTION b16ec11443; N fcfb9e9a77; NATURE fd6c6d96b7; CREATURES ba470554e2; PERF 4f6c509336; DUNGEONS 22b473335e; AU's bridge test 01a8605cba.
+**In:** PERF's graphics setting 3a80c1f2bd (its suites run now); N's crumbs, PERF's landwords, the notices; PEOPLE 3c6dca3ca8; WEAPONS 8c6b775f26; INTERFACE b7bd3dea26; MOTION b16ec11443; N fcfb9e9a77; NATURE fd6c6d96b7; CREATURES ba470554e2; PERF 4f6c509336; DUNGEONS 22b473335e; AU's bridge test 01a8605cba.
 
 **The two faults of the GAME I mended in the join:** in every new journey no guard ever answered a crime of the player's (all four were out after Brannoc's old loaded dice for good: (mm), (oo)); in every journey the hero stood on guard all day beside any townsman (aa).
 
