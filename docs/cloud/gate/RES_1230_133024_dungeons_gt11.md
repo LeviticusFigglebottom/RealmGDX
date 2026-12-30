@@ -1,6 +1,6 @@
-# Result 1230_133024_dungeons_gt11 (part, 1 to come, 13:59 UTC, by GT11)
+# Result 1230_133024_dungeons_gt11 (final, 14:00 UTC, by GT11)
 - branch: claude/prod-dungeons-r29 @ 9f2ddb4d; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
-- first runs: **2 pass, 4 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **2 pass, 5 not**; SCRIPT ERROR lines, all runs: 0
 
 **Taken by GT11, 13:33 UTC: test_site_composer, test_db_bosses_unit, test_db_bosses_e2e, test_last_procession_live, preset_check of the two made_bearers_fire, and test_barrow_road seeds 13 and 14.** Seeds 11 and 12 are free.
 
@@ -45,8 +45,6 @@ BOT_ROW {"armoured":true,"blows_blocked":15,"blows_parried":3,"blows_taken":53,"
 SUMMARY: 5/9 PASS, 4 FAIL
 ```
 
-Still to come: test_barrow_road_seed14
-
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
 | test_db_bosses_unit | 9f2ddb4d | pass | 59 | 3.3 | 0 | 0 | 0 |
@@ -56,6 +54,7 @@ Still to come: test_barrow_road_seed14
 | test_barrow_road_seed13 | 9f2ddb4d | **FAIL** rc=1 | 655 | 4.3 | 0 | 0 | 2 |
 | test_site_composer (again, alone) | 9f2ddb4d | **FAIL** rc=1 | 213 | 3.7 | 0 | 0 | 0 |
 | test_db_bosses_e2e | 9f2ddb4d | **FAIL** rc=1 | 188 | 4.9 | 0 | 1 | 0 |
+| test_barrow_road_seed14 | 9f2ddb4d | **FAIL** rc=1 | 476 | 4.3 | 0 | 0 | 1 |
 
 **preset_check** @ 9f2ddb4d (rc=1, 97 s)
 ```
@@ -109,4 +108,12 @@ SUMMARY: 49/54 PASS, 5 FAIL
 ```
   [FAIL] BE5 what he kept is told on the screen: "Physician Maud Harrow the Black Physician falls. You take: blight ichor."
 SUMMARY: 11/12 PASS, 1 FAIL
+```
+
+**test_barrow_road_seed14** @ 9f2ddb4d (rc=1, 476 s)
+```
+  [FAIL] BR4 novice, seed 14: comes before the lord (gave_up), falls ["L1R07", "L1R08", "L1R08", "L1R08", "L1R08"]
+  [FAIL] BR4 novice, seed 14: seconds back to where he fell [50, 58, 58, 58, -1]
+  [FAIL] BR2 careful: 5 falls in 1 journeys
+SUMMARY: 6/9 PASS, 3 FAIL
 ```
