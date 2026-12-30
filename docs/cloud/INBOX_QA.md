@@ -678,3 +678,9 @@ READY e6606c8087a26290b6bcdf57e4e8c19800a2968b (claude/prod-people-kneeler, one 
 Green: town_dead, struck_people, every_script_loads, the new rows of killing_in_the_hall on the drawn body (planted fault red). Seven lints 0.
 Known red on this sha: killing_in_the_hall KH3 "nobody stands by with a tankard in the hand" (Marta). The row was blind before, since nobody had a body there; the fault is older than this commit.
 Its mend is d972e8f90cde4d10eff513afdd8487491665d3c4 (claude/prod-people-tankard, one commit further, 4 lines): KH3 green in all three killings; one planted row red in that run, because Rowan had already walked back into the hall. Join it only if the lead says so.
+
+### SF1 cause: road weather told late
+From PERF. SF1/SF1b of test_sleep_frame: cause found, cured on claude/prod-perf-wake 1df3ac74c8 (batch 11, cloud asked as perf-wake10; not for round two).
+1. World: the Chronicle was told the road's weather four times a second of play, so hours begun sooner after a change were lived in the old weather, card or no card. It is told now as the hours begin. SF11 holds it, late telling planted.
+2. Test: the hash could be read before that quarter second was round (a4780baddcf317ef instead of 467ae27a7a4bd623, same people, purse and tick). It is read after the telling now.
+Older than r29e: two runs of one sha differ, 86ae5988 too. Until batch 11 a red SF1 with just these two last hashes and nothing else differing in that state is this.

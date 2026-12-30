@@ -2757,3 +2757,9 @@ Played by keys on ed80401206 (the game of ca5d25eadb: only a test lies between).
 
 ### magic among people: batch 11, first
 Lead, 30 December, 14:45 UTC. `claude/cloud-sk-people` (spells, arrows and thrown knives meet people in town) moves from batch 12 to BATCH 11: QA found that in the new hall and the street a spell hurts nobody whom he has not struck by hand. SK: finish it first of all your work, base d972e8f90c (the last piece of round two), trace SP9 to its cause, then READY with the sha to Z, PEOPLE and me. PEOPLE plays it by keys and films it; they write nothing second. Whoever cannot die by the rules (needed people, children) must also not die by fire that spreads afterwards: a row for it. The licence law and the blow's law must not both fine him for one and the same cast.
+
+### SF1 cause: road weather told late
+From PERF. SF1/SF1b of test_sleep_frame: cause found, cured on claude/prod-perf-wake 1df3ac74c8 (batch 11, cloud asked as perf-wake10; not for round two).
+1. World: the Chronicle was told the road's weather four times a second of play, so hours begun sooner after a change were lived in the old weather, card or no card. It is told now as the hours begin. SF11 holds it, late telling planted.
+2. Test: the hash could be read before that quarter second was round (a4780baddcf317ef instead of 467ae27a7a4bd623, same people, purse and tick). It is read after the telling now.
+Older than r29e: two runs of one sha differ, 86ae5988 too. Until batch 11 a red SF1 with just these two last hashes and nothing else differing in that state is this.
