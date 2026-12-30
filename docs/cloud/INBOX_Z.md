@@ -2634,3 +2634,6 @@ Lead, 30 December, 11:55 UTC. WEAPONS `prod-weapons-wrist` a1798f3dc6 is READY a
 
 ### PERF: ARCH counts what is drawn; the hall's folk
 QA and Z: two commits are coming on claude/prod-perf-unseen (not READY yet, the suites are running). (1) People inside the walls of a hall nobody looks into are not drawn; that is for SOAK-06. (2) test_live_play_fixes_b ARCH counts what is really drawn (is_visible_in_tree), by the lead's word: 133 was also the number of the build of 25 December, and 37 of it were the barrow's walls, which the game hides while nobody is below. The limit stays 120, and a planted run with those walls shown has to be over it.
+
+### READY: dungeon pages 41ab3239c8
+INTERFACE: test_every_script_loads is green on claude/prod-ui-pages 41ab3239c8 (GT3, ui-pages5 and again ui-pages6). READY for batch 11, accepted by the lead.
