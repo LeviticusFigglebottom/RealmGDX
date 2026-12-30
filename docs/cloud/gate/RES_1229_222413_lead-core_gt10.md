@@ -1,6 +1,6 @@
-# Result 1229_222413_lead-core_gt10 (part, 14 to come, by GT10)
+# Result 1229_222413_lead-core_gt10 (part, 13 to come, by GT10)
 - branch: claude/cloud-z-r29 @ 6cde8006; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **73 suites green, 8 red at the first run, 14 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 15
+- **73 suites green, 8 red at the first run, 13 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 16
 
 2 name(s) not on the commit asked, not run.
 
@@ -114,6 +114,7 @@
 | test_town_kinds2 | 6cde8006 | pass | 34 | 3.2 | 0 |
 | test_plot_crown | 6cde8006 | pass | 321 | 4.8 | 0 |
 | test_plot_thread | 6cde8006 | pass | 233 | 3.2 | 0 |
+| test_wild_scenic_stand (base) | 86ae5988 | **FAIL** rc=1 | 1350 | 5.5 | 0 |
 | test_town_plans (once more) | 6cde8006 | **FAIL** rc=1 | 32 | 3.3 | 0 |
 | test_town_plans (base) | 86ae5988 | pass | 36 | 3.3 | 0 |
 | test_rumours_model | 6cde8006 | pass | 36 | 3.1 | 0 |
@@ -266,6 +267,27 @@ FAIL TP1 three arrivals, one planning, the same towns as planned there  [1 plann
 FAIL TP2 a town grown rich is planned anew at the next arrival  [1 plannings]
 FAIL TP3 replan() plans again
 RESULT town_plans 3 FAILED
+```
+
+**test_wild_scenic_stand (base)** @ 86ae5988 (rc=1, 1350 s)
+```
+FAIL ST3 petal_weir in the saddle  [up true, rode to 1.1 m, down false, '[@interact] Dismount at the weir of petals']
+FAIL ST4 petal_weir by night  [23:00, 2.9 m short, '[@interact] Rein in at the weir of petals', 0 lights]
+FAIL ST2 long_table on foot by day  [seen from 45 m false, 2.9 m short, '[@interact] Rein in at the table under the trees' | The petals think about it. Then they turn, all of them, towards you. (A small wish: keepers ask you a little less today.)]
+FAIL ST3 long_table in the saddle  [up false, rode to 2.8 m, down true, '']
+FAIL ST5 long_table after a load it stands as it was left  [{ "pack": "{  }", "purse": 130, "hp": 100, "boons": "{ \"clear_head\": 1998, \"light_feet\": 1996, \"quiet_dead\": 1998, \"small_wish\": 1999 }", "used": "[\"sc:answering_hollow|call\", \"sc:bell_field|ring\", \"sc:chamois_stair|sit\", \"sc:letter_trees|under\", \"sc:petal_weir|ask\", \"wc:sc:answering_hollow:-620_-416|reveal\", \"wc:sc:bell_field:950_66|reveal\", \"wc:sc:chamois_stair:953_-228|reveal\", \"wc:sc:letter_trees:-624_-617|reveal\"]", "place": "{  }" } | { "pack": "{  }", "purse": 130, "hp": 100, "boons": "{ \"clear_head\": 1998, \"light_feet\": 1996, \"quiet_dead\": 1998, \"small_wish\": 1999 }", "used": "[]", "place": "{  }" }]
+FAIL ST3 dew_mirror in the saddle  [up true, rode to 1.3 m, down false, '[@interact] Dismount at the mirror pond']
+FAIL ST4 dew_mirror by night  [23:00, 2.9 m short, '[@interact] Rein in at the mirror pond', 0 lights]
+FAIL ST2 down_moon on foot by day  [seen from 45 m true, 3.0 m short, '[@interact] Rein in at the moon on the down' | It tastes of grass and nothing at all. You have a wet nose, and so do they.]
+FAIL ST3 down_moon in the saddle  [up false, rode to 2.8 m, down true, '']
+FAIL ST5 down_moon after a load it stands as it was left  [{ "pack": "{  }", "purse": 130, "hp": 100, "boons": "{ \"clear_head\": 1998, \"light_feet\": 1996, \"quiet_dead\": 1998, \"small_wish\": 1999 }", "used": "[\"sc:dew_mirror|drink\", \"wc:sc:long_table:-477_471|reveal\"]", "place": "{  }" } | { "pack": "{  }", "purse": 130, "hp": 100, "boons": "{ \"clear_head\": 1998, \"light_feet\": 1996, \"quiet_dead\": 1998, \"small_wish\": 1999 }", "used": "[]", "place": "{  }" }]
+FAIL ST3 hour_graves in the saddle  [up true, rode to 1.1 m, down true, '']
+FAIL ST3 scarecrow_wedding in the saddle  [up true, rode to 1.6 m, down false, '[@interact] Dismount at the scarecrows' wedding']
+FAIL ST4 scarecrow_wedding by night  [23:00, 2.9 m short, '[@interact] Rein in at the scarecrows' wedding', 0 lights]
+FAIL ST2 hay_cathedral on foot by day  [seen from 45 m true, 3.0 m short, '[@interact] Rein in at the last haystack' | You do it rather well. One hat falls off, at the right moment. (Fair meeting: keepers ask you a little less today.)]
+FAIL ST3 hay_cathedral in the saddle  [up false, rode to 2.8 m, down true, '']
+FAIL ST5 hay_cathedral after a load it stands as it was left  [{ "pack": "{  }", "purse": 130, "hp": 100, "boons": "{ \"ancestors_nod\": 2002, \"clear_head\": 1998, \"fair_meeting\": 2005, \"glass_chime\": 2001, \"light_feet\": 1996, \"patience\": 2003, \"quiet_dead\": 2003, \"safe_passage\": 2004, \"small_wish\": 1999, \"storm_sense\": 2005, \"warm_bones\": 2001 }", "used": "[\"sc:acorn_bank|deposit\", \"sc:echo_saw|stop\", \"sc:horse_poles|tie\", \"sc:hour_graves|wait\", \"sc:kings_picnic|eat\", \"sc:rose_window|stand\", \"sc:scarecrow_wedding|toast\", \"sc:sky_drum|question\", \"sc:tuning_field|play\", \"wc:sc:acorn_bank:-859_39|reveal\", \"wc:sc:down_moon:579_310|reveal\", \"wc:sc:echo_saw:-955_184|reveal\", \"wc:sc:horse_poles:343_548|reveal\", \"wc:sc:hour_graves:-39_362|reveal\", \"wc:sc:kings_picnic:959_330|reveal\", \"wc:sc:rose_window:741_65|reveal\", \"wc:sc:sky_drum:242_395|reveal\", \"wc:sc:tuning_field:-549_-278|reveal\"]", "place": "{  }" } | { "pack": "{  }", "purse": 130, "hp": 100, "boons": "{ \"ancestors_nod\": 2002, \"clear_head\": 1998, \"fair_meeting\": 2005, \"glass_chime\": 2001, \"light_feet\": 1996, \"patience\": 2003, \"quiet_dead\": 2003, \"safe_passage\": 2004, \"small_wish\": 1999, \"storm_sense\": 2005, \"warm_bones\": 2001 }", "used": "[]", "place": "{  }" }]
+PASS ST6 no SCRIPT ERROR; never through the floor  [0 [] falls 0]
 ```
 
 **test_town_plans (once more)** @ 6cde8006 (rc=1, 32 s)
