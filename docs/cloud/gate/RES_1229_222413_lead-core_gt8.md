@@ -1,7 +1,7 @@
-# Result 1229_222413_lead-core_gt8 (127 answered, 31 to come, 30 December 02:43 UTC, by GT8)
+# Result 1229_222413_lead-core_gt8 (128 answered, 30 to come, 30 December 02:46 UTC, by GT8)
 - branch: claude/cloud-z-r29@6cde8006; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: test_enlist_absent, test_toll_takers_strike. Waiting: THIRD_test_world_key_receivers, test_beast_places, test_country_night, test_dg_bodies_a, test_dg_bodies_steep, test_fair_on_its_feast, test_hamlet_book, test_onward_journey, test_onward_villages, test_place_bodies, test_place_materials, test_plea_book, test_pleas_board, test_plot_expose, test_sk_traces, test_stop_and_ask_toll, test_story_engine, test_story_play_past, test_story_play_wild, test_town_bank, test_town_blessing, test_town_election_session, test_town_kinds3, test_town_model, test_valley_habits, test_wild_country_data, test_wild_places_change, test_wild_places_data, test_wild_scenic_forms_d.
+**Taken by GT8.** Running: test_stop_and_ask_toll, test_toll_takers_strike. Waiting: THIRD_test_world_key_receivers, test_beast_places, test_country_night, test_dg_bodies_a, test_dg_bodies_steep, test_fair_on_its_feast, test_hamlet_book, test_onward_journey, test_onward_villages, test_place_bodies, test_place_materials, test_plea_book, test_pleas_board, test_plot_expose, test_sk_traces, test_story_engine, test_story_play_past, test_story_play_wild, test_town_bank, test_town_blessing, test_town_election_session, test_town_kinds3, test_town_model, test_valley_habits, test_wild_country_data, test_wild_places_change, test_wild_places_data, test_wild_scenic_forms_d.
 
 Taken by GT8, 22:41 UTC (late: my watcher did not wake me for it): part 6 of 6, every sixth row from row 6 on, 182 suites. Each row is run as the CI runs it, with its own --fixed-fps. A red one runs again (AGAIN_) and on 86ae59887d (BASE86AE_).
 **For Z: I may push only to RES files and my own status page, so my reds do not go into INBOX_Z; they stand here, at the top, as they come.**
@@ -86,6 +86,7 @@ Taken by GT8, 22:41 UTC (late: my watcher did not wake me for it): part 6 of 6, 
 | test_config_live_wave9_society_factions | PASS | 0 | 37 | 0 | 1 |
 | test_config_live_world | PASS | 0 | 42 | 0 | 0 |
 | test_db_judge_live | PASS | 0 | 64 | 0 | 0 |
+| test_enlist_absent | PASS | 0 | 222 | 0 | 0 |
 | test_enlist_field | PASS | 0 | 274 | 0 | 0 |
 | test_errand_met | PASS | 0 | 222 | 0 | 0 |
 | test_esc_hamlet_inn | PASS | 0 | 230 | 0 | 0 |
