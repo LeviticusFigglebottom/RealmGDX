@@ -13,7 +13,7 @@
 - **test_one_money_word: OLD.** MW3: "Win over Dain with a gift of 96" has no money word where the others say "96 coppers". The same words on 86ae59887d.
 - **test_wild_country_places is green here:** the prompts at the cairn and the farmstead, missing on 6cde8006, are back.
 - **test_overhaul_p6b_live_combat: OLD.** P6B-03, one SubViewport where none is wanted: on the lead's list of 29 December.
-- test_pages_after_load PG2: two of ten pages read otherwise on their first opening than bound anew: the map says "The roads are deep in mud: 4.0 hours, where 3.5 would do", the character page "Health: 100 of 100" and then "You are soaked.": the weather comes to the page late. Runs again and on 86ae59887d.
+- test_pages_after_load PG2: two of ten pages read otherwise on their first opening than bound anew: the map says "The roads are deep in mud: 4.0 hours, where 3.5 would do", the character page "Health: 100 of 100" and then "You are soaked.": the weather comes to the page late. Red in the first run, green in the second and on 86ae59887d: it turns with the weather of the moment, no verdict that it is new.
 
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
 |---|---|---|---|---|---|
