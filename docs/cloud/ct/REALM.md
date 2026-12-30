@@ -54,7 +54,7 @@ tools read that folder), so no border post stands where no border runs.
 - `game/world/realm/here/realm_arms.gd` (`RealmArms`): where the banners stand and whose. The cloth is `HeraldryGenerator`'s standing banner,
   made on a worker. Nothing that stood before moves.
 - `SettlementTalk._true_realm`: at each talk the country's people get `TownWorld.refresh` for their own town; what is only Belorgard's (its
-  guilds' quarrel, its serjeant) is taken out.
+  guilds' quarrel, its serjeant) is taken out. In a village only the first he talks to brings the rulers up unasked (`world.away`).
 - Words: `data/themes/fantasy/realm/border_words.json`.
 - Saved: the slot's `border` in `realm_collectors` (passed today, asked today, owed by realm). An older save has none and needs none.
 
@@ -73,17 +73,20 @@ tools read that folder), so no border post stands where no border runs.
 New Journey, The Shattered Provinces, seed 3, a newcomer in the largest town. By day, 10:00 to 15:00, clear weather.
 
 1. The hall in Belorgard from its door, 6 m off: the banner beside the door shows arms (green, a white anvil), it clears the eaves and the door.
-2. The west side of the country, the road to the village Halorholt: the border post lies about (-372, 257). Come up the road from the north and stop
-   16 m before the bar: the guard's words on the screen, two banners across the road from the hut, the near one turned away to the other land.
+2. The west side of the country, the road to the village Halorholt: the border post lies at (-369, 249), measured. Come down the road from Belorgard's side (north, from about (-385, 74)) and stop
+   16 m before the bar: the guard's words on the screen, two banners across the road from the hut, the nearer (green, white anvil: your own land's) with its back to you, the further (blue and green, gold crescent) facing you.
 3. E at the hut: the card with the toll, its reasons and the three ways. Do the lines fit without scrolling at 16:9?
 4. Walk 15 m past the bar: the line that says whose land it is. Is it too long for one notice at 1080p?
 5. The way into each of the three villages: the banner by the road, 10 to 80 m before the first house. Does its foot stand in the ground on a slope? Is any in a
    tree or a hedge? (Trees were not asked: see below.)
-6. A closer look at one cloth, from 3 m, in sun and at dusk: is it readable, is it too clean beside the village?
+6. The seat of a small realm in a village (cloud CT's seats): do the banners at its gate stand clear of its wall?
+7. A closer look at one cloth, from 3 m, in sun and at dusk: is it readable, is it too clean beside the village?
 
 ## Not done, and what may be wrong
 
 - No picture has been judged on a GPU.
+- The toll is small: 3 to 6 copper in the worlds measured. It is the bridge's own knob (`politics.toll_base_cp`); it was not raised.
+- Of the owner's list, roads kept or broken, whose the patrols are and house forms by realm were not built (the table says why).
 - The banners ask for roads, water, houses, stones and wild places, not for single trees: one may stand in a bush.
 - A banner has no body: he walks through it.
 - The post is planned once a day (U): after a conquest the banners change within seconds, the post the next morning.
