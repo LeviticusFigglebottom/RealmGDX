@@ -1,7 +1,7 @@
-# Result 1230_161035_worldgen_gt8 (11 answered, 3 to come, 30 December 16:34 UTC, by GT8)
+# Result 1230_161035_worldgen_gt8 (13 answered, 1 to come, 30 December 16:37 UTC, by GT8)
 - branch: claude/prod-worldgen-five@a66afba4; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: CONTROL_without_towns_test_settlement_placement, test_journey_countries_REV5, test_two_countries. Waiting: nothing.
+**Taken by GT8.** Running: test_two_countries. Waiting: nothing.
 
 Taken by GT8, 16:17 UTC, everything GT14 does not name: test_seats (its parts and small=1), test_town_forms, test_people_walls, test_people_halls, test_two_countries, test_journey_countries, test_settlement_placement with REALM_COUNTRY=towns.
 
@@ -28,7 +28,9 @@ The same without REALM_COUNTRY runs beside it, to say whether the towns bring th
 
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
 |---|---|---|---|---|---|
+| CONTROL_without_towns_test_settlement_placement | **FAIL** | 1 | 183 | 0 | 0 |
 | test_journey_countries | PASS | 0 | 278 | 0 | 0 |
+| test_journey_countries_REV5 | **FAIL** | 1 | 497 | 0 | 0 |
 | test_people_halls | PASS | 0 | 61 | 0 | 0 |
 | test_people_walls | PASS | 0 | 83 | 0 | 0 |
 | test_seats_part0 | PASS | 0 | 166 | 0 | 0 |
@@ -40,8 +42,38 @@ The same without REALM_COUNTRY runs beside it, to say whether the towns bring th
 | test_settlement_placement_towns | **FAIL** | 1 | 214 | 0 | 0 |
 | test_town_forms | PASS | 0 | 47 | 0 | 0 |
 
+**CONTROL_without_towns_test_settlement_placement** (rc=1, 183 s)
+```
+FAIL nothing loose, nothing askew: 2 faults { "way": 1, "hamlet_1": 1 }
+FAIL a well in the middle of the way is caught
+SUMMARY 2 FAILED
+(tail)
+ok   a gate with its sill a foot above the road is caught
+ok   a gate with turf behind it is caught
+ok   a stair across the way in is caught
+ok   a missing run is caught
+ok   a run a metre and a half too high is caught
+SUMMARY 2 FAILED
+```
+
 **test_journey_countries** (rc=0, 278 s)
 ```
+```
+
+**test_journey_countries_REV5** (rc=1, 497 s)
+```
+FAIL JC1 seed 1, country 5: 14 places, 3 faults ["settlement_hamlet_2: the plot of settlement_hamlet_2_b6 is bare (0 pieces)", "q0: open at (2485.5, -2024.9)", "settlement_hamlet_9 hamlet_9 quarter q0 forge_yard: its middle is a smith_stock, not its forge_yard"]
+FAIL JC1 seed 2, country 5: 38 places, 11 faults ["q0: open at (-389.8, 483.0)", "settlement_hamlet_4: the inn settlement_hamlet_4_b6 has no hitching rail", "settlement_hamlet_12: the ring of settlement_hamlet_12_b17 is not closed", "q0: open at (753.8, 1336.4)", "q0: open at (-1530.6, -2301.8)", "settlement_hamlet_10 hamlet_10 quarter: palace settlement_hamlet_10_b0 at (2405.0, -1060.0) belongs to none", "settlement_hamlet_10 hamlet_10 quarter: barracks settlement_hamlet_10_b1 at (2390.5, -1066.0) belongs to none", "settlement_hamlet_10 hamlet_10 quarter: granary settlement_hamlet_10_b2 at (2390.5, -1054.0) belongs to none", "settlement_hamlet_13 hamlet_13 quarter: stone_keep settlement_hamlet_13_b0 at (2475.0, 1643.5) belongs to none", "settlement_hamlet_13 hamlet_13 quarter: barracks settlement_hamlet_13_b1 at (2467.5, 1658.5) belongs to none", "settlement_hamlet_13 hamlet_13 quarter:
+FAIL JC1 seed 5, country 5: 15 places, 1 faults ["settlement_hamlet_4: the plot of settlement_hamlet_4_b43 is bare (0 pieces)"]
+FAIL JC1 seed 6, country 5: 22 places, 7 faults ["settlement_hamlet_5: the inn settlement_hamlet_5_b12 has no hitching rail", "q0: nobody comes from its middle to the way in at (-898.7, 3322.9)", "q0: nobody comes from its middle to the way in at (-866.8, 3308.2)", "q0: open at (-3013.3, -2099.3)", "settlement_hamlet_2 hamlet_2 quarter q0 landing: no barn or posting_house or caravanserai or stabbur", "settlement_hamlet_4 hamlet_4 square: 4 stalls, 6 are the least for a town", "settlement_hamlet_9 hamlet_9 quarter q0 pens: its middle is a bench, not its tree_ring"]
+JOURNEY_COUNTRIES: 4 FAILED
+(tail)
+FAIL JC1 seed 6, country 5: 22 places, 7 faults ["settlement_hamlet_5: the inn settlement_hamlet_5_b12 has no hitching rail", "q0: nobody comes from its middle to the way in at (-898.7, 3322.9)", "q0: nobody comes from its middle to the way in at (-866.8, 3308.2)", "q0: open at (-3013.3, -2099.3)", 
+ok   JC2 planted: a thing of the square in the street
+ok   JC2 planted: a well taken away
+ok   JC2 planted: the plot of settlement_hamlet_1_b2 stripped
+ok   JC2 planted: no name board
+JOURNEY_COUNTRIES: 4 FAILED
 ```
 
 **test_people_halls** (rc=0, 61 s)
