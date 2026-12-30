@@ -28,6 +28,7 @@ var _n := 0
 var _bad := 0
 var _only := ""
 var _models := false
+var _bare := false
 var _all := false
 var _table: FileAccess
 var _label := ""
@@ -62,11 +63,13 @@ func _run() -> void:
 			_models = true
 		elif a == "keyed=1":                         # the planted fault: the wrist as the keys have it, the longsword's cut from the left bends it to 118 degrees
 			RigActor.eased = false
+		elif a == "bare=1":                          # no edge roll at all: what the keys do by themselves
+			_bare = true
 		elif a == "all=1":
 			_all = true
 		elif a.begins_with("table="):
 			_table = FileAccess.open(a.substr(6), FileAccess.WRITE)
-			_table.store_line("what,tick,state,clip_t,right_deg,left_deg")
+			_table.store_line("what,tick,state,clip_t,right_deg,left_deg,right_turn,left_turn")
 	if _only == "":
 		_mirror()
 	_handles()
@@ -279,7 +282,10 @@ func _plant_let_go(actor: RigActor) -> void:
 	_fault("a left hand that lets the axe go at the top", func() -> void: _held("planted", by))
 
 
+var _rel := {}                   # side -> how the hand lay to its forearm a tick ago
+
 func _tick(actor: RigActor, n: int, m: Dictionary) -> void:
+	actor._edge_planning = _bare
 	for i in n:
 		actor.fsm.tick(DT)
 		actor._pose(actor.anim.evaluate(DT))
@@ -289,6 +295,13 @@ func _tick(actor: RigActor, n: int, m: Dictionary) -> void:
 			var hand := actor.rig.bones[StringName("hand_" + side)] as Node3D
 			var b := rad_to_deg(lo.angle_to(hand.global_basis.y))
 			both.append(b)
+			var rel := (actor.rig.bones[StringName("lower_arm_" + side)] as Node3D).global_basis.orthonormalized().inverse() * hand.global_basis.orthonormalized()
+			var turned := rad_to_deg((_rel[side] as Basis).get_rotation_quaternion().angle_to(rel.get_rotation_quaternion())) if _rel.has(side) and not m.is_empty() else 0.0
+			_rel[side] = rel
+			both.append(turned)
+			if turned > float(m.get("turn_" + side, -1.0)):
+				m["turn_" + side] = turned
+				m["turn_%s_at" % side] = "%s %.2f" % [ActionFSM.State.keys()[actor.fsm.state], actor.fsm.clip_t]
 			# 12-18 (the lead): the thrust grip is built (weapons 4aa299b4, wired by combat-anim): its ticks count again.
 			if THRUST_WAITS and side == "r" and actor.anim.thrust_grip > 0.01:
 				# A thrust key (RigStances `grip = "thrust"`, the lead's ruling 12-17): the hammer grip cannot make it; the
@@ -312,7 +325,22 @@ func _tick(actor: RigActor, n: int, m: Dictionary) -> void:
 				m["off_at"] = "%s %.2f" % [ActionFSM.State.keys()[actor.fsm.state], actor.fsm.clip_t]
 		m.n = int(m.get("n", 0)) + 1
 		if _table != null and _label != "":
-			_table.store_line("%s,%d,%s,%.3f,%.0f,%.0f" % [_label, m.n, ActionFSM.State.keys()[actor.fsm.state], actor.fsm.clip_t, both[0], both[1]])
+			_table.store_line("%s,%d,%s,%.3f,%.0f,%.0f,%.0f,%.0f,%s" % [_label, m.n, ActionFSM.State.keys()[actor.fsm.state], actor.fsm.clip_t, both[0], both[2], both[1], both[3], _parts(actor)])
+
+
+var _lay := {}                   # bone -> how it lay a tick ago
+
+## How far upper arm, forearm, hand (right, then left) and the weapon turned in the world in this tick, and by how much of it about their own length.
+func _parts(actor: RigActor) -> String:
+	var out := PackedStringArray()
+	for b: String in ["upper_arm_r", "lower_arm_r", "hand_r", "upper_arm_l", "lower_arm_l", "hand_l", "weapon"]:
+		var n := actor.weapon if b == "weapon" else actor.rig.bones[StringName(b)] as Node3D
+		var now := n.global_basis.orthonormalized()
+		var was: Basis = _lay.get(b, now)
+		var q := (was.inverse() * now).get_rotation_quaternion()
+		out.append("%.0f/%.0f" % [rad_to_deg(q.get_angle()), rad_to_deg(wrapf(2.0 * atan2(q.y, q.w), -PI, PI))])
+		_lay[b] = now
+	return " ".join(out)
 
 
 func _both(label: String, actor: RigActor, item: Node3D) -> void:
