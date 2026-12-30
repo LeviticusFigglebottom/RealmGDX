@@ -1,6 +1,6 @@
-# Result 1230_idle_z-r29-tip-48c5fc53_gt10 (part, 1 to come, by GT10)
+# Result 1230_idle_z-r29-tip-48c5fc53_gt10 (complete, by GT10)
 - branch: claude/cloud-z-r29 @ 48c5fc53; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 suites green, 8 red at the first run, 1 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 13
+- **2 suites green, 9 red at the first run, 0 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 14
 
 **Nobody asked for this; any request goes before it.** On the tip of claude/cloud-z-r29, 48c5fc5382, for the open questions of STATUS_Z and the lead (13:48 UTC): **test_struck_people five times** (is SP2b chance?), **test_sleep_frame four times** (SF1, SF1b: seed and hashes), test_every_script_loads once. When the kneeler is joined, a request for that tip goes before all of this.
 - **test_struck_people: green five times of five**, SP2b with Odile Vane each time ("begs", true). With Z's green runs: the red on ca5d25eadb looks like chance.
@@ -28,6 +28,7 @@
 | test_gt10_sleep_snap (copy_3) | 48c5fc53 | **FAIL** rc=1 | 229 | 4.8 | 0 |
 | test_gt10_sleep_snap (copy_4) | 48c5fc53 | **FAIL** rc=1 | 231 | 4.9 | 0 |
 | test_gt10_sleep_snap (copy_5) | 48c5fc53 | **FAIL** rc=1 | 217 | 4.8 | 0 |
+| test_gt10_sleep_snap (copy_6) | 48c5fc53 | **FAIL** rc=1 | 221 | 4.9 | 0 |
 
 test_struck_people (probe_1) @ 48c5fc53, lines asked for:
 ```
@@ -172,6 +173,11 @@ FAIL SF1b and the same save, section by section  [3:PLYR/0/road_life]
 ```
 
 **test_gt10_sleep_snap (copy_5)** @ 48c5fc53 (rc=1, 217 s)
+```
+FAIL SF1b and the same save, section by section  [3:PLYR/0/road_life]
+```
+
+**test_gt10_sleep_snap (copy_6)** @ 48c5fc53 (rc=1, 221 s)
 ```
 FAIL SF1b and the same save, section by section  [3:PLYR/0/road_life]
 ```
