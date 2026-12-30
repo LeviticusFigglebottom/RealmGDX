@@ -1,4 +1,4 @@
-# Result 1230_164551_worldgen_gt3 (part, 8 to come, 17:08 UTC, by GT3)
+# Result 1230_164551_worldgen_gt3 (part, 8 to come, 17:10 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try1 @ 94544f55e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: test_n_city_day, test_quarter_edge_places, test_region_pages, test_settlement_animals, test_settlement_dress, test_settlement_looks, test_settlement_services, test_settlement_voice.** Whoever takes one of these: name it in your RES file, and it leaves this list.
@@ -94,6 +94,8 @@ SUMMARY 1 FAILED
 ```
 
 Same count and same places as in GT11's run of 1230_162503; GT11's planted "a well in the middle of the way is caught", red there, is green here.
+
+**test_quarters: one row red,** seed 1 hamlet_9: "its middle is a smith_stock, not its forge_yard". The two of seed 3 that were red in 1230_162503 (hamlet_3, hamlet_5) are green here.
 
 1 pass, 4 not; SCRIPT ERROR lines 1; leaks at exit: none
 
