@@ -269,6 +269,11 @@ func _descended() -> void:
 
 
 ## True when one of the lines shown says what the hoard was (SiteLoot's own words for a find).
+static func _answers(live: DbBossLive, sg: String, l: String) -> bool:
+	var ans := DbBossBook.line(live.card, "answer/%s" % sg)
+	return ans != "" and l.contains(ans)
+
+
 static func hoard_told(lines: Array) -> bool:
 	var took := SiteLootCatalog.get_default().text("took").get_slice("{list}", 0).strip_edges()
 	return took != "" and lines.any(func(l: String) -> bool: return l.contains(took) and not l.contains(" falls. "))
@@ -371,8 +376,9 @@ func _fight_site(e: Dictionary) -> void:
 		if lv.player_actor.fsm != null:
 			lv.player_actor.fsm.hitstop = 0.0
 		# In the last phase, hold the blows until a signature wind-up has been seen (at most 60 rounds): the check
-		# is that its tell is told, not that it happens to come before the last of about a dozen blows.
-		var hold := tells == 0 and int(live.fight.phase) == (c.def.phases as Array).size() - 1 and waited < 60
+		# is that its tell is told, not that it happens to come before the last of about a dozen blows. The learnt answer is
+		# told when that blow has fallen (BossLessons), so he is not cut out of it either.
+		var hold := (tells == 0 or not live.lines.any(func(l: String) -> bool: return ["heavy", "sweep", "gaze"].any(func(sg: String) -> bool: return _answers(live, sg, l)))) and int(live.fight.phase) == (c.def.phases as Array).size() - 1 and waited < 60
 		if hold:
 			waited += 1
 		else:
@@ -396,8 +402,7 @@ func _fight_site(e: Dictionary) -> void:
 		live.cues.clear()
 	for l: String in live.lines:
 		for sg: String in ["heavy", "sweep", "gaze"]:
-			var ans := DbBossBook.line(live.card, "answer/%s" % sg)
-			if ans != "" and l.contains(ans):
+			if _answers(live, sg, l):
 				known_answers += 1
 	for ph: Variant in c.def.phases:
 		for a: Variant in (ph as Dictionary).get("room", []):

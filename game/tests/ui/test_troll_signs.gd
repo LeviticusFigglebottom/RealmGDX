@@ -47,9 +47,9 @@ func _run() -> void:
 	quit(0 if fails == 0 else 1)
 
 
-## The signs that did not stand long enough to be read.
+## The signs that did not stand long enough to be read, of blows that fell (one he is struck out of takes its sign with it).
 func _readable(signs: Array[Dictionary]) -> Array:
-	return signs.filter(func(s: Dictionary) -> bool: return is_finite(float(s.ends)) and not BossLessons.readable(String(s.text), float(s.last) - float(s.at) + DT)).map(func(s: Dictionary) -> String:
+	return signs.filter(func(s: Dictionary) -> bool: return is_finite(float(s.ends)) and float(s.ends) - float(s.at) > float(s.lands) - 0.12 and not BossLessons.readable(String(s.text), float(s.last) - float(s.at) + DT)).map(func(s: Dictionary) -> String:
 		return "%s: %.2f s" % [s.text, float(s.last) - float(s.at)])
 
 

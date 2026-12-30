@@ -6,7 +6,8 @@ extends RefCounted
 ##            The journal's hints: "none" shows none, "light" only until the first right answer.
 ##   lesson   once in a journey, when the blow has fallen, the whole sentence ("The troll raises both fists ... No guard will hold that."), as a
 ##            line that may wait; and it stands in the journal under the lord's name (SiteReadings).
-## Kept by player in SiteDungeonSave `boss_strokes`: "<lord>/<stroke>|told", "|right1", "|right2".
+## Kept by player in SiteDungeonSave `boss_strokes`: "<lord>/<stroke>|told", "|answer" (told with the answer that
+## was read of him somewhere: said once more when that is learnt later), "|right1", "|right2".
 
 const LETTERS_PER_S := 15.0
 const LEAST_S := 0.8
@@ -80,8 +81,8 @@ static func rights(save: SiteDungeonSave, slot: int, k: String) -> int:
 	return mini(n, RIGHT)
 
 
-static func told(save: SiteDungeonSave, slot: int, k: String) -> bool:
-	return save != null and save.site_ids().any(func(sid: String) -> bool: return save.boss_strokes(slot, sid).has(k + "|told"))
+static func told(save: SiteDungeonSave, slot: int, k: String, what := "told") -> bool:
+	return save != null and save.site_ids().any(func(sid: String) -> bool: return save.boss_strokes(slot, sid).has("%s|%s" % [k, what]))
 
 
 static func hints(session: Object) -> String:
@@ -187,8 +188,13 @@ func _over() -> void:
 	elif right and rights(save, int(n.slot), key(live.card, st)) < RIGHT:
 		_learn(st, "right")
 	for of: String in ([st, FEINT] if bool(n.feint) else [st]):
-		if not told(save, int(n.slot), key(live.card, of)):
-			_learn(of, "told")
+		var knows := live.known(int(n.slot)) and of != FEINT and DbBossBook.line(live.card, "answer/%s" % of) != ""
+		var new := not told(save, int(n.slot), key(live.card, of))
+		if new or knows and not told(save, int(n.slot), key(live.card, of), "answer"):
+			if new:
+				_learn(of, "told")
+			if knows:
+				_learn(of, "answer")
 			if hints(live._session()) != "none":
-				live._say(sentence(live.card, of, String(n.read), live.known(int(n.slot))))
+				live._say(sentence(live.card, of, String(n.read), knows))
 	_now = {}

@@ -553,11 +553,11 @@ func learn_boss(player_slot: int, site_id: String, source: String) -> Dictionary
 	return _r(true, _add(st["boss_known"], source))
 
 
-## What `player_slot` learnt of one stroke of `site_id`'s boss: `arg` "<lord>/<stroke>|told", "|right" (kept as right1, right2), "|felled" (both gone).
+## What `player_slot` learnt of one stroke of `site_id`'s boss: `arg` "<lord>/<stroke>|told", "|answer", "|right" (kept as right1, right2), "|felled" (both gone).
 func learn_stroke(player_slot: int, site_id: String, arg: String) -> Dictionary:
 	var k := arg.get_slice("|", 0)
 	var what := arg.get_slice("|", 1)
-	if not is_valid_slot(player_slot) or site_id == "" or k == "" or not what in ["told", "right", "felled"]:
+	if not is_valid_slot(player_slot) or site_id == "" or k == "" or not what in ["told", "answer", "right", "felled"]:
 		return _r(false, false)
 	if what == "felled":
 		for sid: String in slots.get(player_slot, {}):
@@ -572,7 +572,7 @@ func learn_stroke(player_slot: int, site_id: String, arg: String) -> Dictionary:
 	if not st.has("boss_strokes"):
 		st["boss_strokes"] = []
 	var has: Array = st["boss_strokes"]
-	return _r(true, _add(has, k + "|told" if what == "told" else k + ("|right2" if has.has(k + "|right1") else "|right1")))
+	return _r(true, _add(has, "%s|%s" % [k, what] if what != "right" else k + ("|right2" if has.has(k + "|right1") else "|right1")))
 
 
 func boss_strokes(player_slot: int, site_id: String) -> Array:
