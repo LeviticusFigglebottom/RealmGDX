@@ -6,6 +6,51 @@
 
 **GT12 takes point 2, the whole comparison of the old journeys** (country_sums on A and B, seeds 1 and 6, one seed a job), **and test_country_kept, test_kept_ground_newer, test_pass_pages_kept, test_every_script_loads.** All else is free.
 
+**The old journeys, A = a73f4df054 against B = a304b32025** (pages=1, B with ground=3, REALM_REGION=1; country_sums.gd copied from B into A, which has none):
+
+| seed, number | sums on A | sums on B | differing | only on A | only on B |
+|---|---|---|---|---|---|
+| s1 r0 | 2461 | 2467 | 0 | 0 | 6 |
+| s1 r1 | 5229 | 5241 | 0 | 0 | 12 |
+| s1 r2 | 2670 | 2676 | 0 | 0 | 6 |
+| s6 r0 | 1659 | 1665 | 0 | 0 | 6 |
+| s6 r1 | 6470 | 6490 | 0 | 0 | 20 |
+| s6 r2 | 1908 | 1914 | 0 | 0 | 6 |
+
+- s1 r0, only on B, the first ten: s1 r0 place hamlet_1.own_houses, s1 r0 place hamlet_1.shape, s1 r0 place hamlet_2.own_houses, s1 r0 place hamlet_2.shape, s1 r0 place hamlet_3.own_houses, s1 r0 place hamlet_3.shape
+- s1 r1, only on B, the first ten: s1 r1 place hamlet_1.own_houses, s1 r1 place hamlet_1.shape, s1 r1 place hamlet_2.own_houses, s1 r1 place hamlet_2.shape, s1 r1 place hamlet_3.own_houses, s1 r1 place hamlet_3.shape, s1 r1 place hamlet_4.own_houses, s1 r1 place hamlet_4.shape, s1 r1 place hamlet_5.own_houses, s1 r1 place hamlet_5.shape
+- s1 r2, only on B, the first ten: s1 r2 place hamlet_1.own_houses, s1 r2 place hamlet_1.shape, s1 r2 place hamlet_2.own_houses, s1 r2 place hamlet_2.shape, s1 r2 place hamlet_3.own_houses, s1 r2 place hamlet_3.shape
+- s6 r0, only on B, the first ten: s6 r0 place hamlet_1.own_houses, s6 r0 place hamlet_1.shape, s6 r0 place hamlet_2.own_houses, s6 r0 place hamlet_2.shape, s6 r0 place hamlet_3.own_houses, s6 r0 place hamlet_3.shape
+- s6 r1, only on B, the first ten: s6 r1 place hamlet_1.own_houses, s6 r1 place hamlet_1.shape, s6 r1 place hamlet_10.own_houses, s6 r1 place hamlet_10.shape, s6 r1 place hamlet_2.own_houses, s6 r1 place hamlet_2.shape, s6 r1 place hamlet_3.own_houses, s6 r1 place hamlet_3.shape, s6 r1 place hamlet_4.own_houses, s6 r1 place hamlet_4.shape
+- s6 r2, only on B, the first ten: s6 r2 place hamlet_1.own_houses, s6 r2 place hamlet_1.shape, s6 r2 place hamlet_2.own_houses, s6 r2 place hamlet_2.shape, s6 r2 place hamlet_3.own_houses, s6 r2 place hamlet_3.shape
+
+```
+A: LAID s1 r0: 3728 ms, 55 files read
+A: DONE s1 r0: 3 places, 114 sites, 12 pages, 2461 sums
+A: LAID s1 r1: 9255 ms, 45 files read
+A: DONE s1 r1: 6 places, 240 sites, 70 pages, 5229 sums
+A: LAID s1 r2: 6642 ms, 10 files read
+A: DONE s1 r2: 3 places, 125 sites, 15 pages, 2670 sums
+B: LAID s1 r0: 3697 ms, 57 files read
+B: DONE s1 r0: 3 places, 114 sites, 12 pages, 2467 sums
+B: LAID s1 r1: 7960 ms, 48 files read
+B: DONE s1 r1: 6 places, 240 sites, 70 pages, 5241 sums
+B: LAID s1 r2: 4459 ms, 10 files read
+B: DONE s1 r2: 3 places, 125 sites, 15 pages, 2676 sums
+A: LAID s6 r0: 1489 ms, 57 files read
+A: DONE s6 r0: 3 places, 74 sites, 11 pages, 1659 sums
+A: LAID s6 r1: 11555 ms, 49 files read
+A: DONE s6 r1: 10 places, 292 sites, 86 pages, 6470 sums
+A: LAID s6 r2: 2415 ms, 13 files read
+A: DONE s6 r2: 3 places, 87 sites, 15 pages, 1908 sums
+B: LAID s6 r0: 1370 ms, 60 files read
+B: DONE s6 r0: 3 places, 74 sites, 11 pages, 1665 sums
+B: LAID s6 r1: 8159 ms, 57 files read
+B: DONE s6 r1: 10 places, 292 sites, 86 pages, 6490 sums
+B: LAID s6 r2: 1827 ms, 13 files read
+B: DONE s6 r2: 3 places, 87 sites, 15 pages, 1914 sums
+```
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | beside at start |
 |---|---|---|---|---|---|---|
 | country_sums_A_seed1 | a73f4df0 | pass | 277 | 3.2 | 0 | 1 |
