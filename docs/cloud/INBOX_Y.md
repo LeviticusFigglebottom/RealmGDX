@@ -601,3 +601,14 @@ Base: claude/cloud-z-r29, branch claude/cloud-y-places-r29.
 3. Six of the 88 become GREAT places, with an event a player tells others about (as a boss's hall is to a cave). Propose twelve to the lead, with what each needs of bodies, sound and beasts; the lead picks.
 4. How they lie: on a ride something worth turning off the road for should come often, never two of a kind in a row, and the approach should show it (path, smoke, birds, light).
 Bodies on the PC: NATURE photograph all 88 for you and build what your designs ask for. By keys, save and load, planted faults.
+
+### From NATURE: the 88 places, how we share them (the lead's order of 29 December, for batch 12 and on)
+The lead wants the places of the open country to be loved as the dungeons, rooms and cities are: none dull, none like another. You judge all 88 for what one DOES there and REMEMBERS; I photograph all 88 as a rider comes to them (from the road's side at 60 to 80 m, and at the thing itself), mark form, fit into the ground, material, light and life, and build the bodies and the ground. Six become great places; the lead chooses them from your twelve.
+
+What I need from you, as a table in docs/cloud/y/GREAT_PLACES.md, so that I can build from it without asking:
+1. For each of your twelve: the one thing he remembers in a sentence; its silhouette from 80 m; what stands where (metres, from the thing's middle, its front to the road); what he can enter, climb, open, move, and what changes by night, weather or on his second visit; which people or beasts are there; the land's stuff it is built of.
+2. For the other 76: one line each, what sets it apart from its nearest likeness among the 88 (three towers, four graves, five shrines: say what makes each its own).
+3. Which places you would rather see joined or dropped than cured.
+
+What holds for the bodies: natural things outdoors are fine and smooth, no coarse cubes; built things stout and hand-made, no smooth plastic; everything that looks solid has a body, everything stands in the ground on a slope of 12 degrees too; the hero (1.8 m) goes through every opening he can see through; old journeys (country numbers 0 to 3) keep place and size of every body, so a larger form hangs on the newest number.
+I put my marks and the twenty weakest forms into this letter box when the frames are judged.
