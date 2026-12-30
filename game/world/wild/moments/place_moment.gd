@@ -86,6 +86,11 @@ func over(x: float, y: float, z: float) -> Vector3:
 	return Vector3(q.x, floor_y + y, q.y)
 
 
+## A point of the world in the body's own metres (x, z).
+func local(p: Vector3) -> Vector2:
+	return PoiBody.turn(Vector2(p.x, p.z) - mid, -yaw)
+
+
 ## The first thing under a point that bears a man: the body's own floor or stones, else the land.
 func foot(p: Vector3) -> Vector3:
 	var land := PlaceMoments.ground(lv, p)
