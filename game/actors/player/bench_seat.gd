@@ -161,7 +161,7 @@ func step(a: RigActor, dt: float) -> bool:
 		if asks or struck or a.is_down():
 			return false
 		return _walk(a, dt)
-	if phase != UP and (asks or struck or a.is_down() or a.sitting == &"" ):
+	if phase != UP and (asks or struck or a.is_down() or a.yielded or a.sitting == &"" ):
 		rise(a, struck or a.is_down(), a.move_dir if asks else Vector3.ZERO)
 	var u := clampf(_t / _long, 0.0, 1.0)
 	match phase:
