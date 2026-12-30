@@ -1,10 +1,13 @@
-# Result 1230_093111_creatures_gt6 (complete, by GT6)
+# Result 1230_093111_creatures_gt6 (part, 2 to come, by GT6)
 - branch: claude/prod-creatures-fight @ fa7b3938; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 3 red, 0 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 1
+- **3 pass, 3 red, 2 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 1
 
 taken by GT6: suites test_db_trophy, test_db_lord_event, test_wolves_wary, test_creature_voices, test_lord_bodies, test_every_script_loads, 09:32 UTC. **What is not named here is free.**
 
 - **test_db_lord_event LE21** ("at the last of his health he does not run; planted with a beast's heart he does": [false, false]) is a new row of this lane: the join before it (72b32358) does not have it. The wish holds, he does not run; the planted beast does not run either, so the plant is not seen.
+
+- **test_lord_bodies** is a new suite of this lane (not on the join before it). WOUND: no place found for "boss_cult_hierophant strike 2", "boss_goblin_warchief strike 4", "boss_obsidian_warden stand 2"; and one SCRIPT ERROR of the test itself, test_lord_bodies.gd:708: index 15 out of bounds.
+- **test_wolves_wary WW6** is red (longest 0 m, 0 looks back); green on 6cde8006 yesterday. Runs again here and on the join before it, 72b32358.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
