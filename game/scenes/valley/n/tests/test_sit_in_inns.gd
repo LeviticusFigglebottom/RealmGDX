@@ -123,12 +123,18 @@ func _evening_there(rec: Dictionary) -> void:
 	var seats: Array = ev.room.get("seats", [])
 	var lap := []
 	var guests := 0
-	for w: Dictionary in ev.seated.values():
-		if not bool(w["sit"]):
+	var gone := 0
+	for key: String in ev.seated.keys():
+		var w: Dictionary = ev.seated.get(key, {})
+		if w.is_empty() or not bool(w["sit"]):
 			continue
 		guests += 1
 		if await _beside(w["pos"]):
 			var n := ValleySeats.near(v)
+			if not is_same(ev.seated.get(key, {}), w):      # he has gone home meanwhile, or the room was laid anew: no lap there any more
+				print("NOTE %s went while the hero came up" % w["name"])
+				gone += 1
+				continue
 			if not n.is_empty() and Vector2((n["at"] as Vector3).x - (w["pos"] as Vector3).x, (n["at"] as Vector3).z - (w["pos"] as Vector3).z).length() < 0.5:
 				lap.append(w["name"])
 	var on := false
@@ -143,6 +149,6 @@ func _evening_there(rec: Dictionary) -> void:
 	var near := INF
 	for w: Dictionary in ev.seated.values():
 		near = minf(near, Vector2((w["pos"] as Vector3).x - here.x, (w["pos"] as Vector3).z - here.z).length())
-	_ok("SI2", lap.is_empty() and (seats.size() < 2 or on and near > 0.6), "%s: %d guests sit, none is sat on; the nearest to him %.2f m" % [rec["name"], guests, near], str(lap))
+	_ok("SI2", lap.is_empty() and guests > gone and (seats.size() < 2 or on and near > 0.6), "%s: %d guests sit, %d of them went, none is sat on; the nearest to him %.2f m" % [rec["name"], guests, gone, near], str(lap))
 	await _sit_key()
 	await _until(func() -> bool: return a.bench == null, 5.0)
