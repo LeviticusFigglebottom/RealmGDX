@@ -326,6 +326,10 @@ func _fight_site(e: Dictionary) -> void:
 	var intro := live.lines.filter(func(l: String) -> bool: return l.contains(String(c.name).split(" ")[0]) or l.contains(String(live.card.body))).size() > 0
 	_ok(live.engaged and intro and (live.lines as Array).any(func(l: String) -> bool: return l.contains(DbBossBook.line(live.card, "weakness/known"))),
 		"BE3 into the boss room: %s wakes; intro said with what was learnt: \"%s\"" % [String(live.card.name), live.lines[0] if not live.lines.is_empty() else ""])
+	# (the screen is listened to from the first blow on: what he kept is said in the frame he falls in, and four frames later is too late)
+	var told: Array[String] = []
+	var hook: Callable = lv.hud.shown_hook
+	lv.hud.shown_hook = func(t: String) -> void: told.append(t)
 	# BE4: the fight
 	var rec := live.boss_rec()
 	var ai: MonsterAI = rec.ai
@@ -410,14 +414,11 @@ func _fight_site(e: Dictionary) -> void:
 	_ok(not bool(rec.alive) and int(st.boss_slain) == 1 and named_ok and live.finished and live.lines.has(DbBossBook.line(live.card, "slain")),
 		"BE5 %s falls: slain in the save, %s, \"%s\"" % [String(c.name), "named in the deed history" if bool(c.named) else "unnamed", DbBossBook.line(live.card, "slain")])
 	# BE5b: what he kept goes into the pack with his fall, and the player is told
-	var told: Array[String] = []
-	var hook: Callable = lv.hud.shown_hook
-	lv.hud.shown_hook = func(t: String) -> void: told.append(t)
 	var t_tell := Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t_tell < 30000 and not hoard_told(told):
 		await process_frame
 	lv.hud.shown_hook = hook
-	_ok(hoard_told(told), "BE5 what he kept is told on the screen: \"%s\"" % (told.back() if not told.is_empty() else ""))
+	_ok(hoard_told(told), "BE5 what he kept is told on the screen: \"%s\"" % (told.filter(func(l: String) -> bool: return hoard_told([l])).front() if hoard_told(told) else str(told.slice(-12))))
 	_ok(not hoard_told(["The bandit falls. You take: Old Weapon."]), "planted: a dweller's pockets are not taken for the hoard")
 	# the one boss engine (BossEncounterSim) has it: defeated under its own name, its deed, its relic in the ledger
 	var sim: BossEncounterSim = lv.session.boss_sim
