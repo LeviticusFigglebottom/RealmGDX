@@ -12,6 +12,9 @@ extends SceneTree
 ##   WL6  who keeps a stall is spoken to from its card; a way he cannot pay is refused and moves nothing
 ##   WL7  PLANTED: the town as it was: nothing on the board and no row in the talk; a second settle is a second event, and is seen
 ##   WL8  0 SCRIPT ERROR
+##   WL9  the killing (TownDead): who is between a wish he gave his word on is needed by its title, both of them and whose hand it is
+##        about; one he has not taken up protects nobody (planted); whoever is dead all the same asks nothing: no row, no notice, the
+##        journal closes with words, and whoever has the post of the dead later is asked nothing of it and says nothing of it
 ##   godot --headless --path game --script res://tests/pleas/test_wishes_live.gd [-- only=far_field]     (exit = failures)
 
 const LJ := preload("res://tests/life/life_journey.gd")
@@ -66,6 +69,7 @@ func _go() -> void:
 		await _without_him()
 		await _stall_and_poor()
 		await _planted()
+		await _the_dead()
 		await LJ.finish(self, j)
 	_ok("WL8", trap.count == 0, "0 SCRIPT ERROR", trap.lines)
 	print("WISHES LIVE: %d/%d passed" % [_checks - _failed, _checks])
@@ -386,6 +390,41 @@ func _stall_and_poor() -> void:
 	_ok("WL6", tried and label.contains("not that much") and _purse() == 3 and String(_book()[qid]["state"]) == "asked", "a way he cannot pay is refused and moves nothing", [label, _said(), _purse()])
 	_talk().close()
 	ValleyManor.of(v.session).purse_move(v.local_slot, had)
+
+
+# ------------------------------------------------------------------ WL9
+
+func _the_dead() -> void:
+	await _to_hour(10.0)
+	var qid := _stop("marry_above")
+	var keys: Array = WHO["marry_above"]
+	var before: Array = keys.map(func(k: String) -> String: return TownDead.needs(v.session, k))
+	v.session.quest_board.accept(v.local_slot, qid)
+	vp.sync(v)
+	var title := String(_entry(qid).get("title", ""))
+	var now: Array = keys.map(func(k: String) -> String: return TownDead.needs(v.session, k))
+	_ok("WL9", title != "" and not title in before and now == [title, title, title], "who is needed for his word is needed by its name; before he gave it (planted) not for this", [before, now])
+	var who := _id(keys[1])                                    # and if one of them dies all the same
+	_st().persons[who]["flags"] = int(_st().persons[who]["flags"]) & ~E.P_ALIVE
+	vp._board_sig = []
+	await _to_hour(10.0, 1)
+	v.session.quest_board.on_sync({})
+	vp.sync(v)
+	var e := _entry(qid)
+	var rows: Array = WishPleas._business(v, keys[0])
+	_ok("WL9", String(e.get("status", "")) == "moot" and str(e).contains("nobody left to settle") and _notice(qid).is_empty() and rows.is_empty() \
+		and not _st().open_situations().any(func(x: Dictionary) -> bool: return who in x["subjects"] and int(x["kind"]) == E.situation_kind(&"ambition_blocked")),
+		"one of the two is dead: it is over, with words, and nobody asks", [e.get("status", ""), e.get("moot_cause", ""), rows.size()])
+	_st().persons[who]["flags"] = int(_st().persons[who]["flags"]) | E.P_ALIVE
+	# a word is owed, and whoever would say it has died: the heir under the same key does not
+	var q2 := _stop("captains_post")
+	v.session.quest_board.accept(v.local_slot, q2)
+	vp.sync(v)
+	var run: Dictionary = _book()[q2]
+	PleaBook.close(run, "nights", int(v.session.chronicle.call(&"get_tick")) / 1440 - 8, 1)
+	var said := not WishPleas._business(v, "torwald_reed").is_empty()
+	run["people"]["b"]["id"] = str(_id("garren_pike") + 999)       # (the one it was is gone; Torwald's key has another person now)
+	_ok("WL9", said and WishPleas._business(v, "torwald_reed").is_empty(), "the heir of the dead says nothing of it; he himself did (planted)", [said])
 
 
 # ------------------------------------------------------------------ WL7
