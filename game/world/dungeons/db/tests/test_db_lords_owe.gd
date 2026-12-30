@@ -1,7 +1,7 @@
 extends SceneTree
 ## A lord who cannot be hurt until he has shown his part's own move is never kept from it, and says so meanwhile; no roof falls into the
 ## stun it gave (LordEvent, docs/cloud/db/LORDS_THREE.md). Over every lord with an owed move, every part of his fight:
-##   OW1 chest to chest, in a corner and behind a piece of his hall he shows it in at most MOST_S after he has had enough
+##   OW1 chest to chest, in a corner, behind a piece of his hall and from its far end (an archer) he shows it in at most MOST_S after he has had enough
 ##   OW2 a blow that does nothing to him is told as one: turned (a spark, its sound), no health, no shaking, and once in words
 ##   OW3 with no room to run he makes some by a sweep that has its sign and throws back
 ##   OW5 the queen by the edge of her quay can be slain as well as spared
@@ -119,8 +119,8 @@ func _tick(bl: DbBossLive, secs: float, each := Callable()) -> void:
 			return
 
 
-func _strike(bl: DbBossLive) -> Dictionary:
-	return bl.best._damage_occupant(bl.boss_rec(), 1.0e6, "cut", 0, Vector3.FORWARD, 0, "melee")
+func _strike(bl: DbBossLive, source := "melee") -> Dictionary:
+	return bl.best._damage_occupant(bl.boss_rec(), 1.0e6, "cut", 0, Vector3.FORWARD, 0, source)
 
 
 ## Where the hero keeps to, whatever the lord does: `how` "chest", "corner" (he in one, the hero before him), "behind" (a piece between them).
@@ -139,6 +139,21 @@ func _keep(bl: DbBossLive, how: String) -> void:
 		if far.is_finite():
 			rec.cell = far
 			bl.event._inside = far
+	if how == "far":                                  # an archer, who keeps to the end of the hall that is farthest from him
+		var ends: Array = []
+		for k: Vector3 in [Vector3(1, 0, 1), Vector3(-1, 0, 1), Vector3(1, 0, -1), Vector3(-1, 0, -1)]:
+			for d in range(200, 60, -8):
+				var c := mid + k * d * 0.7
+				if bl.event.in_hall(c) and bl.best.paths.room_at(c):
+					ends.append(c)
+					break
+		pin = func() -> Vector3:
+			var best_at := mid
+			for c: Vector3 in ends:
+				if c.distance_to(rec.cell as Vector3) > best_at.distance_to(rec.cell as Vector3):
+					best_at = c
+			return bl.best.cell_to_world(best_at)
+		return
 	if how == "behind":
 		var id := ""
 		for x: String in bl.event.pieces.standing():
@@ -175,7 +190,7 @@ func _measured(part: int, how: String) -> Array:
 			got.shown = maxi(got.shown, 2)
 			return true
 		if int(step[0]) % 9 == 0:
-			_strike(bl)
+			_strike(bl, "arrow" if how == "far" else "melee")
 		if ev._shown_own > int(got.shown):
 			got.shown = ev._shown_own
 			if float(got.since) >= 0.0:
@@ -193,7 +208,7 @@ func _measured(part: int, how: String) -> Array:
 
 
 func _shows_it(lord: String) -> void:
-	for how: String in ["chest", "corner", "behind"]:
+	for how: String in ["chest", "corner", "behind", "far"]:
 		var seen: Array = []
 		for part in 3:
 			seen.append(_measured(part, how))
