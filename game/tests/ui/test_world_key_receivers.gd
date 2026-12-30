@@ -27,6 +27,7 @@ const NO_HANDLER := {
 ## Their own effect needs a situation this test does not set up; a thief on their key would still show.
 const SITUATION := {
 	"lock_on_switch_left": "needs a locked foe", "lock_on_switch_right": "needs a locked foe",
+	"dig_tool": "needs a spade in the pack",
 }
 const HOLD := {"yield": 75, "move_forward": 12, "move_back": 12, "move_left": 12, "move_right": 12,
 	"look_up": 12, "look_down": 12, "look_left": 12, "look_right": 12}
