@@ -411,13 +411,10 @@ func herbs(p: Vector3, long: float, role := "herb") -> void:
 
 ## A thing of its own (no part of a prefab): one mesh, one surface, in the material of what people hold.
 func mesh() -> ArrayMesh:
-	var m := ArrayMesh.new()
-	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, fm.result()["arrays"])
-	m.surface_set_name(0, "solid")
+	var recs: Array = [[fm.result()["arrays"], false]]
 	if not lit.v.is_empty():
-		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, lit.result()["arrays"])
-		m.surface_set_name(1, "glow")
-	return RigBake.merge([{"mesh": m}])
+		recs.append([lit.result()["arrays"], true])
+	return RigBake.merge_arrays(recs)
 
 
 ## An open book lying at `p`, its lines running along `u`.

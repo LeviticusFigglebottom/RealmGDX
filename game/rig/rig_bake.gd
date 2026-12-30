@@ -42,44 +42,54 @@ static func material() -> ShaderMaterial:
 
 ## parts: [{mesh: ArrayMesh, bone: int (optional, -1 = unskinned)}]. Returns one single-surface ArrayMesh
 ## (null when there is nothing to draw). `skinned` adds ARRAY_BONES / ARRAY_WEIGHTS.
+## On the main thread only: it reads the meshes back from the renderer. A worker has the arrays before they are a mesh: merge_arrays().
 static func merge(parts: Array, skinned := false) -> ArrayMesh:
+	var recs: Array = []
+	for part: Dictionary in parts:
+		var mesh: Mesh = part.get("mesh", null)
+		if not is_instance_valid(mesh):
+			continue
+		for s in mesh.get_surface_count():
+			recs.append([mesh.surface_get_arrays(s), String(mesh.call(&"surface_get_name", s)) == "glow", int(part.get("bone", -1))])
+	return merge_arrays(recs, skinned)
+
+
+## The same from arrays that are no mesh yet: [[arrays, it glows, bone (optional)], ...] (VoxelVolume.mesh_surfaces). Asks the renderer for
+## nothing, so workers may: one that read a mesh back stood for ever while the main thread waited for the pool (30 December 2026).
+static func merge_arrays(recs: Array, skinned := false) -> ArrayMesh:
 	var verts := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var colors := PackedColorArray()
 	var uvs := PackedVector2Array()
 	var indices := PackedInt32Array()
 	var bones := PackedInt32Array()
-	for part: Dictionary in parts:
-		var mesh: Mesh = part.get("mesh", null)
-		if not is_instance_valid(mesh):
+	for rec: Array in recs:
+		var arr: Array = rec[0]
+		var is_glow := bool(rec[1])
+		var bone := int(rec[2]) if rec.size() > 2 else -1
+		var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		if v.is_empty():
 			continue
-		var bone := int(part.get("bone", -1))
-		for s in mesh.get_surface_count():
-			var arr := mesh.surface_get_arrays(s)
-			var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
-			if v.is_empty():
-				continue
-			var base := verts.size()
-			var n := v.size()
-			verts.append_array(v)
-			normals.append_array(arr[Mesh.ARRAY_NORMAL])
-			colors.append_array(arr[Mesh.ARRAY_COLOR])
-			var uv: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
-			var is_glow: bool = String(mesh.call(&"surface_get_name", s)) == "glow"
-			# UV.x = glow flag (characters and gear never sway), UV.y = surface kind (kept).
-			for i in n:
-				uv[i] = Vector2(1.0 if is_glow else 0.0, uv[i].y)
-			uvs.append_array(uv)
-			var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
-			if base > 0:
-				for i in idx.size():
-					idx[i] += base
-			indices.append_array(idx)
-			if skinned:
-				var b4 := PackedInt32Array()
-				b4.resize(n * 4)
-				b4.fill(maxi(bone, 0))
-				bones.append_array(b4)
+		var base := verts.size()
+		var n := v.size()
+		verts.append_array(v)
+		normals.append_array(arr[Mesh.ARRAY_NORMAL])
+		colors.append_array(arr[Mesh.ARRAY_COLOR])
+		var uv: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
+		# UV.x = glow flag (characters and gear never sway), UV.y = surface kind (kept).
+		for i in n:
+			uv[i] = Vector2(1.0 if is_glow else 0.0, uv[i].y)
+		uvs.append_array(uv)
+		var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+		if base > 0:
+			for i in idx.size():
+				idx[i] += base
+		indices.append_array(idx)
+		if skinned:
+			var b4 := PackedInt32Array()
+			b4.resize(n * 4)
+			b4.fill(maxi(bone, 0))
+			bones.append_array(b4)
 	if verts.is_empty():
 		return null
 	var a := []
