@@ -552,9 +552,9 @@ static func _eldest(who: Array) -> Dictionary:
 
 
 ## `name` of the place keeps this evening in mind (TownMemory): the next greeting says so.
-static func _minds(lv: Node, tw: SettlementCrowd.Town, name: String) -> void:
-	if tw != null:
-		TownMemory.note(lv.get(&"session") as Object, TownLife._slot(lv), int(tw.rec.get("settlement_id", 0)), name, "drank")
+static func _minds(lv: Node, tw: SettlementCrowd.Town, name: String, kind := "drank") -> void:
+	if tw != null and name != "":
+		TownMemory.note(lv.get(&"session") as Object, TownLife._slot(lv), int(tw.rec.get("settlement_id", 0)), name, kind)
 
 
 func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
@@ -611,6 +611,7 @@ func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 			if not bool(rec["tale"]) and not who.is_empty():
 				rec["tale"] = true
 				out["text"] = _tale(lv, tw, _eldest(who), int(rec["night"]))
+				_minds(lv, tw, String(_eldest(who)["name"]), "met")
 				t._pass_time(lv, int(TavernEvening.num("tale_min")))
 			_page(t, lv, biz, String(out["text"]))
 		"bed":
@@ -985,6 +986,8 @@ func _play(tl: TownLife, lv: Node, biz: Dictionary, who: Array, rec: Dictionary,
 				var them: Array = range(mini(who.size(), int(TavernEvening.num("at_table")))).map(func(i: int) -> Dictionary: return who[(from + i) % who.size()])
 				g = TavernEvening.begin(TownLife._seed(lv.get(&"session")), ent, int(rec["night"]), int(rec["rounds"]), them, stake)
 				rec["rounds"] = int(rec["rounds"]) + 1
+				for s0: Dictionary in them:                              # whoever has thrown dice with him knows him again
+					_minds(lv, _town(lv, String(biz["sid"])), String(s0["name"]), "met")
 		"throw":
 			ok = TavernEvening.throw(g) > 0 if not g.is_empty() else false
 		"hold":

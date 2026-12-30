@@ -63,7 +63,7 @@ func _run() -> void:
 	act.perform_action("taproom_hearth", "eat_mutton_stew", 0)
 	act.perform_action("taproom_hearth", "buy_round_regulars", 0)
 	act.perform_action("inn_bounty_post", "inspect_valley_contracts", 0)
-	act.perform_action("inn_bounty_post", "accept_road_salt_contract", 0)
+	act.perform_action("inn_bounty_post", "take_bill", 0)
 	act.perform_action("inn_bounty_post", "pin_local_rumour", 0)
 	act.perform_action("inn_bounty_post", "collect_warmth_provision", 0)
 	# Play a winning doubled Knucklebones hand (roll + press + stand -> VICTORY! +10 silver, Streak 1!)
