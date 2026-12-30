@@ -1,7 +1,7 @@
 # RES 1229_214629_dungeons_r29_gt7
-- **in work, 2 to go**, GT7, 2026-12-30 06:21 UTC. claude/prod-dungeons-r29 3606a976d. **Taken by GT7, 21:50 UTC: test_db_loot_catalog, test_db_barrow_e2e, test_db_boss_duels, test_site_dungeon_build.** What is not named here is not mine.
+- **in work, 1 to go**, GT7, 2026-12-30 06:23 UTC. claude/prod-dungeons-r29 3606a976d. **Taken by GT7, 21:50 UTC: test_db_loot_catalog, test_db_barrow_e2e, test_db_boss_duels, test_site_dungeon_build.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **4 green, 3 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **5 green, 3 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 - `test_db_loot_catalog` does not exist on 3606a976d: not run.
 - `test_site_dungeon_build` runs in seven parts, four of the 28 kinds each: parts 1 to 4 on 3606a976d (the owner's next build came between); parts 5 to 7 on 1b989dd74, the newer commit asked for.
@@ -38,3 +38,4 @@
 | test_site_dungeon_build -- geode,ziggurat,blight,barrow | 3606a976d | pass | 410 | 4.9 | 0 |
 | test_site_dungeon_build -- sunken_temple,delve_hold,spire,sewer | 3606a976d | pass | 275 | 4.9 | 0 |
 | test_site_dungeon_build -- warren,flooded_depth,lava_depth,lair | 3606a976d | pass | 357 | 4.9 | 0 |
+| test_site_dungeon_build -- oubliette,smugglers_cove,haunted_manor,ice_cavern | 1b989dd74 | pass | 339 | 5.0 | 0 |
