@@ -5047,6 +5047,30 @@
    "collections": []
   },
   {
+   "id": "themes.towns.saved_for",
+   "match": "themes/*/towns/saved_for.json",
+   "collections": [
+    {
+     "path": "things",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "price"
+     ]
+    },
+    {
+     "path": "gifts",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "worth"
+     ]
+    }
+   ]
+  },
+  {
    "id": "themes.towns.sizes",
    "match": "themes/*/towns/sizes.json",
    "collections": []

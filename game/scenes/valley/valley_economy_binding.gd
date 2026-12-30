@@ -748,6 +748,7 @@ func _present_card(notice: Dictionary) -> void:
 	var gives: Array[Dictionary] = ValleyCarters.choices(host, _slot()) if String(p["status"]) != "raided" and session.deeds.pack_grain(_slot()) > 0 else ([] as Array[Dictionary])
 	var escorting := not caravans.escort_of(_slot()).is_empty()
 	var raided := String(p["status"]) == "raided"
+	var no_escort := caravans.escort_refused(_slot(), _card_tid)
 	_card.present({
 		"title": ScreenWords.w("valley.economy_binding.a_caravan_on_the_road") if not bool(p["wagon"]) else ScreenWords.w("valley.economy_binding.a_tilt_wagon_on_the_road"),
 		"subtitle": ScreenWords.w("valley.economy_binding.road", {"road": String(p["road"]).replace("_", " ").capitalize()}),
@@ -758,7 +759,7 @@ func _present_card(notice: Dictionary) -> void:
 		"choices": [
 			{"id": "meet", "text": ScreenWords.w("valley.economy_binding.hail_the_carters"), "hint": ScreenWords.w("valley.economy_binding.hear_their_news_their_cargo_and"), "enabled": not raided},
 			{"id": "trade", "text": ScreenWords.w("valley.economy_binding.trade_for_salt_and_news"), "hint": ScreenWords.w("valley.economy_binding.the_salt_factors_barter_and"), "enabled": not raided},
-			{"id": "escort", "text": ScreenWords.w("valley.economy_binding.walk_with_them"), "hint": ScreenWords.w("valley.economy_binding.keep_beside_the_cart_for_a"), "enabled": not raided and not escorting},
+			{"id": "escort", "text": ScreenWords.w("valley.economy_binding.walk_with_them"), "hint": ScreenWords.w("valley.economy_binding.keep_beside_the_cart_for_a") if no_escort == "" else no_escort, "enabled": not raided and not escorting and no_escort == ""},
 			{"id": "raid", "text": ScreenWords.w("valley.economy_binding.fall_on_the_cart"), "hint": ScreenWords.w("valley.economy_binding.take_what_it_carries_the_guards"), "enabled": not raided, "harm": true},
 			{"id": "leave", "text": ScreenWords.w("valley.economy_binding.let_them_pass"), "hint": "", "enabled": true},
 		] + gives,

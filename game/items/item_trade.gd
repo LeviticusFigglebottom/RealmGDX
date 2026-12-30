@@ -11,6 +11,13 @@ const MARK_KEY := "mark"      # craft_spec: whose mark a thing bears; sold cheap
 const FENCE_PAYS := 0.35
 const PAYS_INDEX_MAX := 1.3        # dear as metal may be here, he pays no more than another town's smith asks (0.6 x SHOP_ASKS)
 const KEEP_BOUGHT := 10
+## Cloud W (COIN_FINDINGS 3): what a keeper of the boards has to spend in a day, by the size of the place. He bought without end what the dead
+## had carried. The first thing of a day he takes whatever it costs, so a great find always sells, and curios and relics, of which there is one
+## each, are no part of it; and each piece of one make lowers his
+## price for the next that week (SAME_OFF, down to SAME_LEAST): his rack is full of daggers.
+const DAY_PURSE := {"hamlet": 125, "town": 250, "city": 500}
+const SAME_OFF := 0.1
+const SAME_LEAST := 0.4
 
 var session: ValleySession
 var slot := 0
@@ -116,7 +123,8 @@ func pays(it: ItemModel) -> int:
 	var st := _own_work(it)
 	if st != "":
 		return int(StationCraft.of(session).quote(session, slot, st, it).get("price", 1))
-	return maxi(1, floori(float(GearCatalog.price_cp(it)) * SHOP_PAYS * minf(_index_for(it, true), PAYS_INDEX_MAX)))
+	var had := int((_record().get("makes", {}) as Dictionary).get(it.base_id, 0))
+	return maxi(1, floori(float(GearCatalog.price_cp(it)) * SHOP_PAYS * minf(_index_for(it, true), PAYS_INDEX_MAX) * maxf(SAME_LEAST, 1.0 - SAME_OFF * float(had))))
 
 
 ## The craft station whose buyer takes `it`, for a piece the player made at one ("" for anything else): at the boards it
@@ -147,7 +155,23 @@ func refuses(it: ItemModel) -> String:
 			return "I have paid out all I can for your work today. Bring it another morning."
 	if k == &"curio" and GearCatalog.thing_row(it.base_id).is_empty():
 		return "I would not know what to give you for it."
+	if st == "" and k != &"curio" and paid_today() > 0 and paid_today() + pays(it) > day_purse():
+		return "I have laid out all I can today. Bring it another morning."
 	return ""
+
+
+func day_purse() -> int:
+	return int(DAY_PURSE[ItemSources.size_of(population())])
+
+
+## What this keeper has paid the player for finds today.
+func paid_today() -> int:
+	var p: Array = _record().get("paid", [])
+	return int(p[1]) if p.size() == 2 and int(p[0]) == _day() else 0
+
+
+func _day() -> int:
+	return int(session.chronicle.call(&"get_tick")) / 1440
 
 
 func buy(it: ItemModel) -> Dictionary:
@@ -190,6 +214,11 @@ func sell(iid: int) -> Dictionary:
 	session.surfaces.credit_coin(slot, got)
 	session.purse.adopt(slot)
 	var rec := _record()
+	if GearCatalog.kind(it) != &"curio":
+		rec["paid"] = [_day(), paid_today() + got]
+	var makes: Dictionary = rec.get("makes", {})
+	makes[it.base_id] = int(makes.get(it.base_id, 0)) + 1
+	rec["makes"] = makes
 	it.owner_of_record = 0
 	it.holder_id = 0
 	(rec["bought"] as Array).append(it.to_save_dict())

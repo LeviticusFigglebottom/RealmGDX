@@ -120,6 +120,23 @@ var market: Dictionary = {
 	price_mult_bp = {},
 }
 
+## Cloud W, one price and one writer (docs/cloud/w/ONE_PRICE.md): `market.price_mult_bp` of the home market is written by settle_prices
+## alone. What moves a price is asked, never read back out of the price:
+##   board_bp     good -> what the town's board asks: the Chronicle's price under the law, a siege, quarrels, stories, villains and a
+##                dragon, as ValleySession's price sync leaves it (set_board). Saved.
+##   price_terms  who -> (good) -> basis points on top of the board while a cause lasts: refugees' mouths (RealmCollectors), a decree's
+##                tax (ValleyLordWorks). Asked at every settling, so nothing is laid on twice or left behind.
+##   own_trade    (good, bp) -> bp: the season, then the glut of the players' own trade (ValleyLand).
+## Whoever sets a price by hand (the set_price_mult command, a test) sets the board: settle_prices takes any number it did not write for one.
+var board_bp: Dictionary = {}
+var price_terms: Dictionary = {}
+var own_trade: Callable = Callable()
+## () -> void: writes the town's board anew without touching its stock (ValleySession): for a save of before board_bp was kept.
+var ask_board: Callable = Callable()
+var _settled_bp: Dictionary = {}
+var _asking := false
+var _board_lost := false
+
 ## cloud F (docs/slice/b1/SETTLEMENTS.md 13): the outlying settlements' own markets and inns, region on only (empty
 ## otherwise, and then neither is saved, so Belorgard's digests are unchanged). Opened by SettlementServices from the
 ## settlement's data and prices; a buy or sell with args.market = id trades there, a rent_room at a registered inn
@@ -200,6 +217,66 @@ func _init_market() -> void:
 	for g: StringName in BASE_PRICES:
 		market.stock[g] = 40
 		market.price_mult_bp[g] = BP
+
+
+## The price sync has written the whole board into market.price_mult_bp: that is the board now, and the prices are settled on it.
+func set_board() -> void:
+	board_bp = {}
+	_board_lost = false
+	_settled_bp = {}
+	settle_prices()
+
+
+## Takes the market of a save as it stands: its prices are ours, its board is what was kept beside them ({}: a save of before).
+func load_board(d: Dictionary) -> void:
+	board_bp = {}
+	for g: Variant in d:
+		board_bp[StringName(str(g))] = int(d[g])
+	_board_lost = d.is_empty()
+	_settled_bp = (market.price_mult_bp as Dictionary).duplicate()
+
+
+## The board's price of `good` with every cause on it but the season and the players' own trade; `without`: one cause left out.
+func mean_bp(good: StringName, without: StringName = &"") -> int:
+	var bp := int(board_bp.get(good, int((market.price_mult_bp as Dictionary).get(good, BP))))
+	var who := price_terms.keys()
+	who.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
+	for w: StringName in who:
+		var f: Callable = price_terms[w]
+		if w != without and f.is_valid():
+			bp = clampi(bp * (BP + int(f.call(good))) / BP, MIN_PRICE_MULT_BP, MAX_PRICE_MULT_BP)
+	return bp
+
+
+## What `good` costs at the home market, from its board: mean_bp, then the season and the players' own trade.
+func price_bp(good: StringName, without: StringName = &"") -> int:
+	var bp := mean_bp(good, without)
+	return int(own_trade.call(good, bp)) if own_trade.is_valid() else bp
+
+
+## The one place that writes the home market's prices. As often as one likes: the same causes give the same price.
+func settle_prices() -> void:
+	if _asking:
+		return
+	var mult: Dictionary = market.price_mult_bp
+	if _board_lost and ask_board.is_valid():
+		_asking = true          # an old save: its prices are ours, but nobody knows any more on what board
+		ask_board.call()
+		_asking = false
+		board_bp = {}
+		_settled_bp = {}
+	_board_lost = false
+	for g: Variant in mult.keys():
+		var good := StringName(str(g))
+		if not board_bp.has(good) or int(mult[g]) != int(_settled_bp.get(good, -1)):
+			board_bp[good] = int(mult[g])
+		mult[g] = price_bp(good)
+		_settled_bp[good] = int(mult[g])
+
+
+## Is `bp` the price of `good` as settle_prices left it?
+func is_settled(good: StringName, bp: int) -> bool:
+	return int(_settled_bp.get(good, -1)) == bp
 
 
 ## Registers a player slot (isolated per-slot wallet, vitals, leases, fines, inventory, map, journal).
@@ -930,7 +1007,10 @@ func _apply(cmd: GameCommand) -> Dictionary:
 			if raw_mbp <= 0:
 				return {ok = false, reason = "invalid mult_bp %d (must be > 0)" % raw_mbp}
 			var mbp := clampi(raw_mbp, MIN_PRICE_MULT_BP, MAX_PRICE_MULT_BP)
+			board_bp[good] = mbp
 			market.price_mult_bp[good] = mbp
+			_settled_bp[good] = mbp
+			settle_prices()
 			var reason := String(a.get("reason", "market shift"))
 			_add_journal_entry(p, &"prices", "Price board: %s" % display_name(good), "%s now trades at %d/%d copper (%s)." % [display_name(good), buy_price(good), sell_price(good), reason])
 			return {ok = true}
@@ -1322,6 +1402,13 @@ func to_dict() -> Dictionary:
 		"players": players_out,
 		"deeds_log": deeds_out,
 	}
+	# Cloud W: the board under the prices, so that whoever loads it need not guess it back out of them.
+	var board_out := {}
+	for bg: StringName in gkeys:
+		if board_bp.has(bg):
+			board_out[String(bg)] = int(board_bp[bg])
+	if not board_out.is_empty():
+		(out["market"] as Dictionary)["board_bp"] = board_out
 	# cloud F: the settlements' markets and inns ride along only when there are any (region on).
 	if not markets.is_empty():
 		var mk_out := {}
@@ -1379,6 +1466,7 @@ static func from_dict(d: Dictionary, p_needs: RefCounted = null, p_audio: Materi
 		var raw_mult: Dictionary = md.get("price_mult_bp", {})
 		for mk in raw_mult:
 			sim.market.price_mult_bp[StringName(str(mk))] = int(raw_mult[mk])
+		sim.load_board(md.get("board_bp", {}))
 
 	sim.load_places(d)
 

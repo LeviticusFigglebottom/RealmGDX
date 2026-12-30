@@ -152,7 +152,7 @@ func buy(slot: int, item_id: String) -> Dictionary:
 	var it := MountGear.item(item_id)
 	var vm := _mounts()
 	var sess := _session()
-	if it.is_empty():
+	if it.is_empty() or bool(it.get("made_away", false)) and not owns_item(slot, item_id):
 		return {"ok": false, "error": "unknown_item"}
 	if vm == null or not vm.owns_horse(slot):
 		return {"ok": false, "error": "no_horse", "line": MountGear.prompt("no_horse")}
@@ -179,6 +179,19 @@ func buy(slot: int, item_id: String) -> Dictionary:
 	fit(slot, item_id)
 	gear_bought.emit(slot, item_id)
 	return {"ok": true, "error": "", "paid": price, "line": MountGear.prompt("bought").format({"item": String(it.get("name", item_id))})}
+
+
+## Cloud W: a piece come by elsewhere and paid for there is his, and fitted: false without a horse or for no such piece.
+func take(slot: int, item_id: String) -> bool:
+	var vm := _mounts()
+	if MountGear.item(item_id).is_empty() or vm == null or not vm.owns_horse(slot):
+		return false
+	if not owns_item(slot, item_id):
+		if not owned.has(slot):
+			owned[slot] = []
+		(owned[slot] as Array).append(item_id)
+		gear_bought.emit(slot, item_id)
+	return bool(fit(slot, item_id)["ok"])
 
 
 ## Fits an owned (or stock) piece in its slot: {ok, error}.
@@ -217,7 +230,7 @@ func card_choices(slot: int) -> Array:
 				out.append({"id": "fit:" + id, "text": nm, "hint": ScreenWords.w("valley.saddle.fitted"), "enabled": false})
 			elif owns_item(slot, id):
 				out.append({"id": "fit:" + id, "text": ScreenWords.w("valley.saddle.fit", {"nm": nm}), "hint": String(it.get("doc", "")), "enabled": true})
-			else:
+			elif not bool(it.get("made_away", false)):      # cloud W: one made elsewhere is bought there (TownSavedFor)
 				var price := int(it.get("price_cp", 0))
 				out.append({"id": "buy:" + id, "text": ScreenWords.w("valley.saddle.buy", {"nm": nm, "money": VoiceWords.money(price)}),
 					"hint": MountData.line("shut_hint") if not awake else String(it.get("doc", "")), "enabled": awake and have >= price})
