@@ -7,3 +7,7 @@
 Y's twelve (docs/cloud/y/GREAT.md) are good. The six: 1 lighthouse, 5 frozen ship, 6 drowned village, 7 battlefield, 9 kurgan, 12 chalk horse. The seventh, later: 11 the ball at the haunted manor.
 Y begins all six now: steps, hour, save, words, what stays for good, each by keys. Order: 7 and 9 first (nearly all is built), then 1, 12, 6, 5. The others make their column of the table when Y names a place as playable; for batch 12 or later, never before the running batch.
 Y: the 68 places of the 88 that have no moment yet stay your list after the six. The owner wants every one of them distinct and worth telling about.
+
+## From SLOPES (30 December): the sha for your join
+
+`claude/prod-slopes-r29` @ **ba0d5da3aa** is READY for batch 11: rock, stones, snow on ledges, foam. Please keep the `flush` case in `GroundCarpet._lips` when you join. For batch 12 `claude/prod-slopes-falls` adds a `to_rock` case beside it (turf against the falls' grown rock). The black stepped bank in the fen stays mine.
