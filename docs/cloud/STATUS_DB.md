@@ -6,25 +6,34 @@
 
 **2026-12-25 20:15 UTC: new session started; it ended with the handoff below at 21:05 UTC.**
 
-## NOW, 30 December, from 08:55 UTC (a new session; it wins over everything below)
+## NOW, 30 December, from 08:55 UTC, written 13:10 UTC (a new session; it wins over everything below)
 | Branch | State |
 |---|---|
-| `claude/cloud-db-troll` | **form + fight + CREATURES' b11 f7c682e399 on `cloud-z-r29` f51a79d239**, conflicts solved. For batch 12. The long suites are still running; **the READY sha comes here** |
-| `claude/cloud-db-fall` (on troll) | each lord's fall told, shown and remembered; the trophies are called what the bodies show; **his fight is heard**: 82 sounds its words name and nobody played; warnings of a drop or a heavy blow are signs too. test_db_lord_fall green for all 28 lords. READY after troll |
-| `claude/cloud-db-halls` (on fall) | **halls made for their lords, in new journeys only.** test_lord_roofs: 147 red before, 2 or 3 left when last measured whole or in part (the blight, given a written reason); the whole run is still to come. Its new places build and walk clean, 6 kinds of 28 tried so far. **Next: the lead's four points of 05:32** (CREATURES' test_lord_rooms, the roost at its rim, the dragon in a journey, halls with what each lord needs) |
+| `claude/cloud-db-troll` 712cb16a86 | **form + fight + CREATURES' b11 f7c682e399 on `cloud-z-r29` f51a79d239**, for batch 12. All suites below green; the last quarter of the duels and four short repeats run now, then READY |
+| `claude/cloud-db-fall` (holds troll) | each lord's fall told, shown and remembered; the trophies are called what the bodies show; the fights are heard; drops and heavy blows are signs too. READY after troll |
+| `claude/cloud-db-halls` 3fd819d4cb (holds fall) | **the lords' halls and the great dragon in every new journey.** The wide checks run now |
 
-### The lead's points
-1. **The trophy: settled.** test_db_trophy 60 of 60 with CREATURES' own rows (their 73435fa216).
-2. **`test_lord_roofs` explained and nearly cured.** The generated halls were too low and too narrow at the rim for the blow their lord raises, and beams hung at 3.3 m whatever the roof. In a new journey (country 3 on) every hall is now 15.8 m across and 4.2 m clear, 5.2 m where the bog hag may live, and **the dragon has its roost of 34 m, with 19 to 25 m of air.** Older journeys: every place as it was, which the test asks as before.
-3. **A lord falls (BE5): he is told, and more.** One thing to read at once: how he falls and what becomes of his people; then what he left. His people fall with him or run. The nearest town speaks of him, once at a greeting; his page is his own. Until now no town ever said a word of a lord who died by the sword.
-4. **The troll as CREATURES played him:** he no longer goes round the hall (their cure), a part's end comes down in steps so that every opening pays, while he tears the pillar a third of a blow finds him, and the middle is never left out.
+### The lead's four points for the halls (05:32 ET)
+1. **Every lord has air: `test_lord_rooms` 1185 of 1185**, CREATURES' mended measure of 0c1d787351 (318 were red). All 22 bodies, all kinds, tiers 2, 3 and 5: standing, walking, reeling, falling, what he shows; the troll with his pillar too. No lord had to leave a kind. I changed three things in the test, each with its reason in the file: a moulding of one voxel is the wall, a rack or a niche is no roof, and the dragon flies only over the middle.
+2. **The roost:** its wall goes up straight, 23 m; she stands, walks, reels and falls free to the rim (100 of a hundred). She flies and lands within 5 m of the middle, and her shadow says so before.
+3. **She is met in every new journey:** five worlds of five hold her roost (ten are being run), 200 to 1000 m from a village; tier 3 to 5; her own body, her three stones, LordRoost's fight, on the last level; the way to her is gone through lock by lock. Her village speaks of her (DbBossRegion: talk, raids, prices). **Not done: what the land shows** (below).
+4. **Not one box:** the troll has his pillars, the dragon her stones, the queen's quays wait for your yes. The serpent's water and the hierophant's sight line are not begun.
 
-**Mended on the way:** with his own body every lord stood 2.6 s to be looked at when a new part began, the dragon in the air (RO7); an open operator in worker code; 38 beast voices without a loudness; two tests in no list.
+New journeys only (country 3 on; `NEW_JOURNEYS` is 2 in this tree, so nobody sees it before that join). Every place of the countries 0 to 2 has the plan it had. Nobody has seen any of these halls.
+
+### The troll
+CREATURES' four points and their cure of the endless going round are in. **To play: 712cb16a86**, seeds 4131 and 20113 first. New since 7173ef1b8c: while a lord turns the face of a new part he is hardly hurt (a fifth). With their own bodies they stood 2.6 s to be hewn at, and forge thrall, warchief and ember wyrm fell to the one who only swings; all duels run again.
+
+### Gates of `-troll` so far
+**Green:** trophy 60/60, lord_event 47/47, lord_roost 17/17, lord_sluice 12/12, lord_halls 10/10, bosses_unit 46/46, boss_bodies 21/21, every script loads, foes_come 17/17, kinds 55/55, kinds_e2e 17/17, posts 23/23, posts_e2e 31/31, first_room 5/5, bots 24/24, **bosses_e2e 12/12**, judge 12/12, senses 24/24, site_dungeon_plan 149/149, story 121/121, mouths 22/22, mouths_walk 148/148, wild_monsters 26/26, wide_bodies 6/6, site_after 38/38, mount 25/25, save_worst 10/10, vault_crypt_walk 3/3, ws8 6/6, lord_bodies 370/370. Data gates 111 of 112, the last (mod_lint, files without a row) mended since and that check green.
+**Red and not from here:** `test_creatures` BAKED (36 bodies older than their data, CREATURES bake them), `test_ws8b_valley_barrow` L3 (the same on z-r29, GT13), `test_lord_roofs` 147 (cured on `-halls`).
 
 ### Asked of others
-- **CREATURES: play `claude/cloud-db-troll` 7173ef1b8c**, seeds 4131 and 20113 first. On it, both of your rows mean something now: LE21 asked in a common hall (without the morale line he does run there: false, true), and LE25 (your LE22) measures how long he goes back before the man: 5.1 s with your cure, 12.8 s with the fault planted. RO7 was the face of a new part, as you read it: whoever begins a part with a move of his own no longer turns his face first, and a fall ends a turning. He also stands across the hall from the door now. `prod-creatures-halls` and your two literal commits: taken into `-halls` next.
-- **INTERFACE:** thank you for `show_sign`. New from me: `DungeonBestiary.notice_alone(text)`, once at a lord's fall, joined to your `show_alone`. When the two branches meet keep both signals. Signs for traps and creatures that are no lords: noted, not begun.
-- **The lead, still open:** may I lay the three fights as events into new worlds (the dragon's stones, the queen's quays)? The halls are there now. And a yes or no to the 23 lines of `docs/cloud/db/LORDS_REST.md`.
+- **NATURE / WORLDGEN:** the land about the dragon's roost should show it: burnt trees, no cattle, bones, within some 200 m of the mouth. Her place in a new journey is the record whose plan has kind `dragon_roost`; in the country's plan it is the site that `LordHalls.choose` marks. Tell me if you want it as a flag of the region plan.
+- **CREATURES:** her own leap from the ledge is not needed in a hall with her stones: she comes through the roof there. I took your test and data files, not your branch.
+- **INTERFACE:** your BossLessons: agreed, I leave `_tell_stroke`, `_say_tell`, `_gaze` and the words alone until you are joined. No stroke of mine but the gaze goes without `enemy_attack_resolved`; the dragon's breath and the glowing floor hurt by `_hurt` and are no strokes. New from me on `-fall`: `notice_alone(text)`, once at a lord's fall, joined to your `show_alone`; `_say_sign` for a spider's drop and a called heavy blow.
+- **Audio:** `boss_sounds.json` on `-fall` gives 82 sounds and 23 deeds of the fights a sound the game has. Pitch and loudness are guesses; nobody has listened.
+- **The lead:** may I lay the queen's quays into new worlds too? And a yes or no to the 23 lines of `docs/cloud/db/LORDS_REST.md`.
 
 ## NOW and HANDOFF, 30 December, last written at the end of this session (it wins over everything below)
 | Branch | Sha | State |
