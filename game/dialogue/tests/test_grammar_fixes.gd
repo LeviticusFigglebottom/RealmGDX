@@ -346,4 +346,7 @@ func _check_price_causes(u: Object) -> void:
 			raw_planted.append(name_)
 	u.check(raw.is_empty() and worded >= 5, "12. no price's cause is named by its raw token (%d kinds have words)" % worded, raw)
 	u.check(String(said.call("event.CaravanLost", false)).contains("caravan from Belorgard"), "12. a lost caravan is told as one", said.call("event.CaravanLost", false))
+	var cheap_for: Array = ["event.CaravanLost", "event.BuildingBurned", "event.WarDeclared"].filter(func(k: String) -> bool: return not Ctx.price_cause(svc.grammar, k, "Belorgard", false).is_empty())
+	u.check(cheap_for.is_empty() and not Ctx.price_cause(svc.grammar, "event.OreStrike", "Belorgard", false).is_empty() and Ctx.price_cause(svc.grammar, "event.OreStrike", "Belorgard", true).is_empty(),
+		"12. a loss is no reason for a low price, a find none for a high one", cheap_for)
 	u.check(raw_planted.has("CaravanLost"), "12. planted: the bare token is caught", raw_planted)

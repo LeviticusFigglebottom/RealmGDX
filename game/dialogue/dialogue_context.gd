@@ -282,10 +282,17 @@ static func days_ago_key(days: int) -> String:
 const KIND_ALIAS := {"event.CaravanLost": "situation.caravan_missing", "event.SiegeBegun": "situation.siege"}
 
 
+## Causes that bring a price down; every other one drives it up.
+const CHEAPENS: Array[String] = ["event.Harvest", "event.OreStrike", "injector.ore_strike", "event.CaravanRecovered", "event.Peace", "event.Relief"]
+
+
 ## What moved a price, as the haggle lines ask for it (`price.cause`): the event under the name its words go by. {} for a
 ## kind the theme has no word for, so that nobody says "ever since caravanlost at Belorgard".
-static func price_cause(grammar: Object, kind: String, place: String) -> Dictionary:
+## `dear`: whether the good is dear (or cheap): a lost caravan is no reason for cheap iron, nor a good harvest for dear bread.
+static func price_cause(grammar: Object, kind: String, place: String, dear := true) -> Dictionary:
 	var k := String(KIND_ALIAS.get(kind, kind))
+	if dear == (k in CHEAPENS):
+		return {}
 	var named := grammar == null or bool(grammar.call(&"has_word", k))      # a noun of its own ("war at ..."); else only the phrase made for it
 	if not named and not bool(grammar.call(&"names_kind", "prices.cause_phrase", k)):
 		return {}

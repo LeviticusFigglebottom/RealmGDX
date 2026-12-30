@@ -932,7 +932,7 @@ func _topic_prices_live(player_id: int, npc: int, c: Dictionary, lines: Array, l
 		"delta_pct": "%d%%" % absi(delta), "cheap_good": String(live.get("cheap_good", "")),
 		"dear_place": String(live.get("dear_place", ""))}
 	if String(g.get("cause_kind", "")) != "":
-		var cause := Ctx.price_cause(grammar, String(g.cause_kind), String(g.get("cause_place", "")))
+		var cause := Ctx.price_cause(grammar, String(g.cause_kind), String(g.get("cause_place", "")), delta >= 10 or (delta > -10 and String(g.get("band", "fair")) != "glut"))
 		if not cause.is_empty():
 			c.price.cause = cause
 	var band := String(g.get("band", "fair"))
