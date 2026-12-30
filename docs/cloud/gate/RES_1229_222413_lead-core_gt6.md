@@ -31,7 +31,10 @@ Row 4, shortcut_clash_lint check (Python): pass, 0 errors.
 
 **The rows given back at 04:32 are GT10s** (named there before I named them; my mistake).
 
-**test_town_blessing_live BT3p: NEW, and a real fault of the game on 6cde8006.** Red three times there, green on 86ae5988 and on fed5ee5c, so it came with the joins after the ten commits. A probe: he walks to the temple's keeper and stands at (88.0, 4.5, -14.4), 1.4 m before the temple's place, and the key says "[E] Kneel at the wayside shrine", six times of six; the temple's own card (a prayer, the altar) cannot be opened from there. It is what INTERFACE's row KL7 of test_key_by_the_look asks; whether the second round cures it: row newest_join below.
+**test_town_blessing_live BT3p: NEW, and still red on the join's newest head 11fb704d** (05:28 UTC, second round in it). Green on 86ae5988 and fed5ee5c, so it came with the joins after the ten commits.
+- What happens, by probes on 6cde8006 and 11fb704d: he has prayed at the wayside shrine and turns to the temple. He stands on the shrine's own spot (0.05 m from it, at (88.0, 4.5, -14.4)), body and lens both look straight at the temple's place 1.4 m before him, and the key still says "[E] Kneel at the wayside shrine", six times of six. Before, it gave the temple's card there.
+- So a thing at his very feet beats the one he looks at. For a player: after praying at the shrine the temple keeper does not answer the key until he steps aside. (I first wrote that the card cannot be opened "from there" as if from the front in general: too strong. INTERFACE's KL7 found somebody at the temple reachable from 190 of 192 places.)
+- Whose: the rule "the key is for what he looks at" (INTERFACE). Either a thing within some 0.3 m of him gets no bonus when he looks at another, or, if the shrine at his feet is meant to win, the test has to take a step aside. No cure tried.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
