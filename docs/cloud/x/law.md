@@ -259,3 +259,26 @@ Not there: the market page by its own key, the settlements of the country, the c
 `ATONE_DAYS` (7), never while a charge is open or a sentence runs. It touches no bounty, charge or sentence. `atone_state(slot)` says beforehand whether it
 may be done and why not (`clean`, `open`, `serving`, `early` with `days`). The realms' ledger (`FactionLedger`) stays as it is. Words, card and penance are
 CT's. Saved: `atoned_day` in `PLYR` `valley_law`, optional. Test: `test_silence_rules` SR12.
+
+## The witnesses speak (A36, 30 December)
+At any bench (the assize of Belorgard, the court of a town of the country) the card has a row more: **"Hear the witnesses first"**. Up to two of those who can speak of his charges say their piece, eyes before ears: by the crime (theft, fire, blows, other), by
+how they know it (done to them, saw it, heard it) and by their nature (honest, greedy, timid, hot). He may answer each once, in the one way that suits this one:
+
+| The witness | He may | Tried as |
+| --- | --- | --- |
+| only heard of it | "Were you there yourself?" | charm, much easier |
+| saw it at night (21 to 5) | "How well does one see at that hour?" | charm, easier |
+| frightens easily | say nothing, and look at them | a threat |
+| likes him | "You know me. Is that like me?" | charm, easier |
+| anybody else | "What was I wearing, then?" | charm |
+
+- **What it does:** swayed, their word weighs a third of what it did; if it goes wrong they are surer and it weighs a third more. The hint says in words how it stands. "Let it stand" changes nothing.
+- **Who does not want it need not:** pleading works as before; whoever pleads not guilty hears the same two on the verdict's card.
+- **Bounded:** one answer to each for one crime, the same whenever it is asked (no gain by F9); it is gone with the verdict. It is no crime of its own.
+- **Mended on the way:** the dead were called as witnesses.
+- Code `game/scenes/valley/valley_hearing.gd`, words `data/themes/fantasy/law/testimony.json`. Proof: `test_hearing_rules` (seven rows, faults planted), `test_life_silence` LS4h (by the card's rows, from New Journey).
+- **To photograph:** Belorgard, the assize waystone, any noon after a theft that was seen: the court's card with the new row, a witness's card, the verdict with both speeches at the largest text size: does it fit?
+
+## Threat and bribe by what he can do (P32, 30 December)
+Charm went by what he had learnt; the threat went by Might, name and the listener, the bribe by coin and the listener. Now a **threat also reads his best weapon skill** and a **bribe his roguery** (`arms`, `sleight` in `data/dialogue/attitudes.json`), in ordinary talk and when a witness is asked to be silent. From nothing to
+level 150 a threat to one and the same person went from 45 to 59 in a hundred, a bribe from 64 to 73. An honest one still takes no coin. Proof: `test_hearing_rules` HR7.
