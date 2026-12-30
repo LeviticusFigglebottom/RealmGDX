@@ -9,6 +9,7 @@ const DOWN := 23                          # voxels from the hook to the cage's f
 var _hang := Vector3.ZERO                 # the hook it hangs from
 var _post := Vector3.ZERO                 # the foot of the post it is made fast to, or of the nearest leg
 var _legs := false                        # it hangs in the middle of three legs
+var _floor := INF
 var _town := -1
 var _pin_spot := Vector3.INF
 var _turned := 0.0                        # the way it hangs just now, on its way to where it was turned
@@ -20,6 +21,9 @@ var _called := false
 func ready() -> void:
 	_called = false
 	_find()
+	if _floor != floor_y:                  # (its ground has come: the pin stands on that)
+		_floor = floor_y
+		_pin_spot = Vector3.INF
 	if _town < 0:
 		_town = _town_dir()
 	if num("town") != 0:

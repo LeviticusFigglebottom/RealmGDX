@@ -18,13 +18,15 @@ var _foot := 0
 var _told := 0
 var _done: Dictionary = {}                # the warnings given on this walk
 var _stone := Vector3.INF
+var _floor := INF
 var _dripped := false
 
 
 func ready() -> void:
 	_lie_down()
 	_dripped = false
-	if _stone == Vector3.INF:
+	if _stone == Vector3.INF or _floor != floor_y:      # (its ground has come)
+		_floor = floor_y
 		_stone = _stone_at()
 	var home := (mid - Vector2(_stone.x, _stone.z)).normalized()
 	var face := atan2(home.x, home.y)

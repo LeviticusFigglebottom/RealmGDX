@@ -21,14 +21,14 @@ static func wrong(t: Variant, p: Variant, m: PlaceMoment) -> void:
 	await t.to_hour(p, HOUR)
 	var goes: bool = await _set_out(t, p, m)
 	p.look_at(m.it)
-	await p.frames(24)
-	var warned: bool = m._done.has("glance")
+	var warned: bool = await t.until(p, func() -> bool: return m._done.has("glance"), 3.0)      # by its own clock: a slow machine makes a long glance out of a few frames
 	p.look_at(m._stone)
 	await p.frames(60)
-	t._gate("BB2", goes and warned and m.mode == m.WALKS, "a glance is warned of and forgiven", "tells %d" % m._told)
+	var goes_on: bool = m.mode == m.WALKS and m.num("tries") == 0
+	t._gate("BB2", goes and warned and goes_on, "a glance is warned of and forgiven", "tells %d, looked %.2f s" % [m._told, m._saw])
 	p.look_at(m.it)
-	await p.frames(100)
-	t._gate("BB3", goes and m.mode == m.LIES and m.num("tries") == 1 and m.ended() == 0, "he looks round, and it lies in the pit again", str(m.pm.said.slice(-1)))
+	await t.until(p, func() -> bool: return m.mode == m.LIES, 5.0)
+	t._gate("BB3", goes_on and m.mode == m.LIES and m.num("tries") == 1 and m.ended() == 0, "he looks round, and it lies in the pit again", str(m.pm.said.slice(-1)))
 
 
 static func half(t: Variant, p: Variant, m: PlaceMoment) -> void:

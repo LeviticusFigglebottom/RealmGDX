@@ -6,13 +6,15 @@ extends PlaceMoment
 const STAKES := 5
 ## Where a stake may stand, from the likeliest on: the bodies differ, and what stands in the way of one stands free in the next.
 const MAYBE := [[-4.4, 5.4], [4.4, 5.4], [-2.5, 3.6], [2.5, 3.6], [-6.2, 3.2], [6.2, 3.2], [-6.4, 5.8], [6.4, 5.8], [-2.8, 7.6], [2.8, 7.6], [-4.6, 3.2], [4.6, 3.2],
-	[0.0, 9.0], [-3.0, 9.8], [3.0, 9.8], [-5.6, 9.6], [5.6, 9.6]]
+	[0.0, 9.0], [-3.0, 9.8], [3.0, 9.8], [-5.6, 9.6], [5.6, 9.6], [0.0, 11.4], [-3.0, 12.0], [3.0, 12.0]]
 const APART := 2.2
 
 var holds := -1                           # the row of the sheet whose slat he has in his hand
 var _at: Array[Vector3] = []              # the stakes' feet, from the left
 var _on: Array[int] = []                  # what hangs on each: the row and one, 0 nothing
 var _sheet := Vector3.ZERO
+var _floor := INF                         # the floor they were set out on
+var _eyed: Array[bool] = []               # he has looked at what hangs there since he hung it
 var _side := 1.0                          # which side of the way in the post stands
 
 
@@ -23,9 +25,12 @@ func ready() -> void:
 	_sheet = at(side * 2.6, 6.1)          # on the post's far side: the place's own card keeps the near one
 	_side = side
 	_hang_sheet()
-	if _at.is_empty():
+	if _at.is_empty() or _floor != floor_y:      # (its ground has come: they stand on that)
+		_floor = floor_y
 		_at = _places()
 	_on.clear()
+	_eyed.clear()
+	_eyed.resize(STAKES)
 	for i in STAKES:
 		_on.append(num("s%d" % i))
 		thing("stake%d" % i, _at[i], yaw, Vector2(0.3, 0.3), 1.3, func(c: PoiCanvas) -> void:
@@ -53,7 +58,7 @@ func _places() -> Array[Vector3]:
 			if out.size() >= STAKES:
 				break
 			var p := at(float(q[0]), float(q[1]))
-			if out.any(func(o: Vector3) -> bool: return flat(o, p) < APART) or tight and not _free(p):
+			if out.any(func(o: Vector3) -> bool: return flat(o, p) < APART) or flat(p + _front() * 0.8, _sheet) < 2.4 or tight and not _free(p):      # (none in the lee of the post)
 				continue
 			out.append(p)
 	out.sort_custom(func(a: Vector3, b: Vector3) -> bool: return PoiBody.turn(Vector2(a.x, a.z) - mid, -yaw).x < PoiBody.turn(Vector2(b.x, b.z) - mid, -yaw).x)
@@ -128,6 +133,7 @@ func _slat(i: int) -> void:
 
 func _hang(i: int, row: int) -> void:
 	_on[i] = row + 1
+	_eyed[i] = false
 	put("s%d" % i, row + 1)
 	_slat(i)
 	_hang_sheet()
@@ -180,7 +186,7 @@ func chose(choice: String) -> void:
 	say("taken", {"who": String(dead()[holds]["who"])})
 
 
-## What hangs wrong stays up while he looks at it from close by.
+## What hangs wrong stays up while he is close by, until he has looked at it and looks away.
 func near(_dt: float, p: Vector3) -> void:
 	if ended() != 0:
 		return
@@ -188,7 +194,9 @@ func near(_dt: float, p: Vector3) -> void:
 		if _on[i] == 0 or is_right(i):
 			continue
 		var to := Vector2(_at[i].x - p.x, _at[i].z - p.z)
-		if to.length() > rule("gone_m") or to.length() > 0.5 and to.normalized().dot(looks()) < -0.2:
+		var dot := to.normalized().dot(looks())
+		_eyed[i] = _eyed[i] or dot > 0.5
+		if to.length() > rule("gone_m") or to.length() > 0.5 and _eyed[i] and dot < -0.2:
 			var who := String(dead()[_on[i] - 1]["who"])
 			_on[i] = 0
 			put("s%d" % i, 0)

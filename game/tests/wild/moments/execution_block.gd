@@ -8,7 +8,17 @@ static func _to(t: Variant, p: Variant, m: PlaceMoment, key: String) -> bool:
 	if key in ["knot", "name", "block", "wet"] and p.v.player_actor.global_position.y < m._deck.y - 0.4:
 		for q: Vector3 in m.steps():
 			await p.walk_keys(q, 0.5, 20.0)
+	elif key in ["rail", "seat"]:                # to the rail from behind, to the stone from before it
+		var a: Vector3 = m._where[key]
+		var to := Vector3(m._deck.x - a.x, 0.0, m._deck.z - a.z).normalized()
+		await p.walk_keys(a - to * 1.6 if key == "rail" else a + to * 1.6, 0.5, 40.0)
 	return await t.do(p, m, key)
+
+
+## A point as the body has it: metres from its middle, +z its front.
+static func _own(m: PlaceMoment, q: Vector3) -> Vector3:
+	var l := PoiBody.turn(Vector2(q.x, q.z) - m.mid, -m.yaw)
+	return Vector3(l.x, q.y - m.floor_y, l.y)
 
 
 static func _down(p: Variant, m: PlaceMoment) -> void:
@@ -20,7 +30,8 @@ static func _down(p: Variant, m: PlaceMoment) -> void:
 static func _hear(t: Variant, p: Variant, m: PlaceMoment, key: String) -> void:
 	if key != "knot":
 		await _down(p, m)
-	await _to(t, p, m, key)
+	if not await _to(t, p, m, key):
+		print("    he stands at %s of the body, %s at %s, the scaffold's front at %s" % [_own(m, p.v.player_actor.global_position), key, _own(m, m._where[key]), _own(m, m._deck)])
 	await t.until(p, func() -> bool: return m.heard(key), 60.0)
 
 

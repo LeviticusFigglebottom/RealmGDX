@@ -12,6 +12,7 @@ var plays := ""                           # the scene he hears just now
 var _line := 0
 var _next := 0.0
 var _where: Dictionary = {}               # place -> where he stands
+var _floor := INF                         # the floor they were set out on
 var _deck := Vector3.ZERO                 # the middle of the scaffold's front, on its boards
 
 
@@ -22,13 +23,15 @@ func ready() -> void:
 	_deck = ((a["pos"] as Vector3) + (b["pos"] as Vector3)) * 0.5 if not a.is_empty() and not b.is_empty() else over(0.0, 1.2, 0.0)
 	var out := ((b["pos"] as Vector3) - _deck) if not b.is_empty() else _right()
 	out.y = 0.0
-	if _where.is_empty():
+	if _where.is_empty() or _floor != floor_y:      # (its ground has come: all stands on that)
+		_floor = floor_y
+		_where.clear()
 		_where["knot"] = _on_deck(out.normalized() * 1.75)
 		_ground_places()
-		for w: Array in [["rail", 0.7, "bar"], ["seat", -0.9, "stone"]]:      # once: set down anew, the old rail bears for a moment yet, and the new one would stand on it
+		for w: Array in [["rail", 0.7, "bar"], ["seat", -0.9, "stone"]]:      # (no foot() here: the old rail bears for a moment yet, and the new one would stand on it)
 			var q: Vector3 = _where[w[0]]
 			var to := Vector3(_deck.x - q.x, 0.0, _deck.z - q.z).normalized()
-			_where[w[2]] = foot(q + to * float(w[1]))
+			_where[w[2]] = q + to * float(w[1])
 	var to_deck := func(p: Vector3) -> float: return atan2(_deck.x - p.x, _deck.z - p.z)
 	thing("feet", (_where["knot"] as Vector3) + Vector3(0.0, 0.01, 0.0), yaw, Vector2(0.4, 0.4), 0.3, func(c: PoiCanvas) -> void:      # two feet and the knot between them
 		for s: int in [-2, 1]:
@@ -80,9 +83,18 @@ func _ground_places() -> void:
 		for what: String in ["rail", "seat"]:
 			for q: Array in GROUND:
 				var p := at(float(q[0]), float(q[1]))
-				if _where.has(what) or flat(p, spot()) < 2.2 or _where.has("rail") and flat(p, _where["rail"]) < 4.0 or absf(_right().dot(p - _deck)) < CLEAR and _back().dot(p - _deck) > -5.2 or tight and not (_free(p) and _free(foot(p - (_deck - p).normalized() * Vector3(1.0, 0.0, 1.0)))):
+				if _where.has(what) or flat(p, spot()) < 2.2 or _where.has("rail") and flat(p, _where["rail"]) < 4.0 or absf(_right().dot(p - _deck)) < CLEAR and _back().dot(p - _deck) > -5.2 or tight and not _roomy(p):
 					continue
 				_where[what] = p
+
+
+## Room for himself and behind him, and not where one reads the sentence: he must get in between that post and the rail.
+func _roomy(p: Vector3) -> bool:
+	var h := hook("look:sentence")
+	if not h.is_empty() and flat(p, h["pos"]) < 3.0:
+		return false
+	var to := Vector3(_deck.x - p.x, 0.0, _deck.z - p.z).normalized()
+	return _free(p) and _free(foot(p - to)) and _free(foot(p - to * 1.9))
 
 
 func _free(p: Vector3) -> bool:
