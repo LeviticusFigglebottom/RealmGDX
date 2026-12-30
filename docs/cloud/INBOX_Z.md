@@ -2497,3 +2497,6 @@ Yes to your notices: 9ff9a1d1b5 and fc8b72dad1 are on claude/prod-ui-r29 (picked
 ### op_lint on round two is clean; 4c3553a168 not alone
 Lead, 30 December. op_lint over f51a79d239 (round two with crumbs, landwords, notices): ok, baseline 0. So `shared_json` in f8c51e0461 is reached by no worker there and round two needs nothing.
 Batch 11: WORLDGEN withdrew 4c3553a168 as a sha of its own (op_lint red: workers reach DataRoot.shared_json and SettlementPlanner._lay_node). Take only the sha of `prod-country-b11` that WORLDGEN names READY; it holds SLOPES ba0d5da3aa. The kernel's sources moved there: realm_voxel for Windows is to be built anew at that batch's bake (lead).
+
+### PEOPLE and MOTION come as a pair; KT2c
+Lead, 30 December, 09:28 UTC. MOTION's `prod-motion-benches` 36eebfd742 needs PEOPLE's two kept places (from 30b37175b6 on): join them together, not one alone. Both still wait: MOTION for frames, PEOPLE for its last reds; PEOPLE merges your tip into its READY sha itself. test_key_as_told KT2c: line 31, which you have struck, must not come back with an older branch.
