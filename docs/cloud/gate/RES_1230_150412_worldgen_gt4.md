@@ -1,6 +1,6 @@
-# Result 1230_150412_worldgen_gt4 (part, 15:27 UTC, 3 to come)
+# Result 1230_150412_worldgen_gt4 (part, 15:30 UTC, 2 to come)
 - branch: claude/prod-worldgen-four-try1; run on 3d268baf; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 1 pass, 5 not green; SCRIPT ERROR 0
+- 1 pass, 6 not green; SCRIPT ERROR 0
 
 **Taken by GT4: group A whole, all nine suites. In work.** Green so far: test_settlement_tiers. GT11 and GT12 have parts of B and C.
 
@@ -206,6 +206,7 @@ SUMMARY 3 FAILED
 | test_settlement_animals | - | RED (exit 1) | 249 | 3.2 | 0 | - | 3d268baf |
 | test_settlement_placement | - | RED (exit 1) | 506 | 3.2 | 0 | - | 3d268baf |
 | test_settlement_voice | - | RED (exit 1) | 282 | 3.2 | 0 | - | 3d268baf |
+| test_settlement_services | - | RED (exit 1) | 325 | 3.2 | 0 | - | 3d268baf |
 
 test_settlement_looks, the failing lines:
 ```
@@ -240,4 +241,13 @@ test_settlement_voice, the failing lines:
 CHECK FAIL VO4 a dearth is told by those it touches, and only then [[" of seed 3 day 3: 2 in 2 ways", " of seed 3 day 4: 2 in 2 ways"], []]
 ```
 
-To come: test_settlement_services, test_settlement_start, test_settlement_doors
+test_settlement_services, the failing lines:
+```
+FAIL settlement_hamlet_10: stall settlement_hamlet_10_s0 sells tools_weapons 48 (Belorgard 48) iron 25 (Belorgard 28) 
+FAIL seed 1: no two settlements have the same price table
+FAIL settlement_hamlet_12: stall settlement_hamlet_12_s0 sells tools_weapons 48 (Belorgard 48) iron 25 (Belorgard 28) 
+FAIL seed 2: no two settlements have the same price table
+SUMMARY 363/367
+```
+
+To come: test_settlement_start, test_settlement_doors
