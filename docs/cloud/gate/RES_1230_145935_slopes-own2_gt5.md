@@ -54,3 +54,4 @@ FAIL OG ct leper_colony, level on level, 840 m2: earth 24, of it heaped 23; wate
 
 ## Notes
 - GT6 claimed both first (14:59:53); the runs here had begun already and stay as a second voice.
+- test_own_ground: nothing new. The 73 red rows are the census (64 kinds lay earth, 10 water, 35 a bank), the same sums as on 35d0f674; GT6 compared the kinds by name with 8fa131d5 on this very commit and finds the same 73. Not run again.
