@@ -22,7 +22,11 @@ static func _sun(t: Variant, p: Variant, m: PlaceMoment, days := 2) -> void:
 static func _by_lantern(t: Variant, p: Variant, m: PlaceMoment) -> void:
 	if not m._lit:
 		await t.to_hour(p, 22.0)
-		await t.do(p, m, "light")
+		await t.until(p, func() -> bool: return not m.shines(), 3.0)      # (the sky is asked twice a second)
+		for tries in 3:                   # (a key pressed in a frame five seconds long was lost: he presses again)
+			if m._lit:
+				break
+			await t.do(p, m, "light")
 	await p.walk_keys(m.stone().lerp(m.lantern(), 0.5), 0.3, 12.0)
 
 
