@@ -11,6 +11,7 @@
 - **test_site_composer: 52 of 54.** CO2 twice, the same fault: a fight room is too small for its fight.
   - made_bearers_fire_2: level 1, room L1R02, 36 where 64 is the least.
   - made_undermining_2: level 0, room L0R07, 62 of 64: two short.
+  - Against 9f2ddb4d (1230_133024): made_bearers_fire_1 is cured (there L1R02 and L1R03 had 56); the 62 of made_undermining_2 stands as it did, its low way L1E04 is gone.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
