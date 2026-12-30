@@ -10,6 +10,8 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 
 **2026-12-29 19:35 UTC: new session started** (the eleventh). Base `claude/cloud-z-r29` 8f255dad01, branch `claude/cloud-n-r29`. In order: AUDIT_12 row 3 (a new face), row 4 (the neighbours), Z's three questions, the saddle rows of `test_n_water_rules`.
 
+**2026-12-30 08:52 UTC: new session started** (the twelfth). First H6, the wrong inn at the Flagon's bar (`claude/cloud-n-inns`, on `cloud-z-r29` a73f4df054), then with W the dear meat of the first morning. If the eleventh still runs, say so here.
+
 ## Now, eleventh session (30 December, 04:00 UTC; kept true)
 **In the join (Z has taken it): `claude/cloud-n-hall` = `fcfb9e9a77058c5f6e79fd873baf4bc6f9cc6e34`** (23:35 UTC), on the repair join as of d312fbf031. **Take this one alone: 7ebea20158 is inside it,** with its two conflicts against U's siege words settled (`settlement_voice.gd`, `voices.json`: on the day a trouble is new everybody speaks of it; else U's siege comes first). No `chronicle/` change, no new class name.
 
