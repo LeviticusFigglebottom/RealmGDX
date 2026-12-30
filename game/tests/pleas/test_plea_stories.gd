@@ -240,17 +240,9 @@ func _month(kind: String, sd: int, many: int, saves: bool) -> Array:
 	return out
 
 
-## Where in `told` a story came again while another was left: within three of them, or twice running.
+## Where in `told` a story came again before he had had all `of` of them.
 static func _again_too_soon(told: Array, of: int) -> Array:
-	var bad: Array = []
-	var had: Array = []
-	for i in told.size():
-		if told[i] in had:
-			bad.append(i)
-		had.append(told[i])
-		if had.size() >= of:
-			had = [told[i]]
-	return bad
+	return range(told.size()).filter(func(i: int) -> bool: return told[i] in told.slice(maxi(0, i - of + 1), i))
 
 
 func _draws() -> void:
@@ -281,7 +273,7 @@ func _read_and_hanging() -> void:
 		var three := _begin(b, "debt", 3, 0, sd)
 		if one["cause"] == two["cause"] or two["cause"] == three["cause"] or one["cause"] == three["cause"]:
 			wrong.append([sd, one["cause"], two["cause"], three["cause"]])
-		if not (b.met_of(1, "debt")["round"] as Array).is_empty() or b.met_of(0, "debt") != {"n": 0, "round": [one["cause"]]}:
+		if not (b.met_of(1, "debt")["had"] as Array).is_empty() or b.met_of(0, "debt") != {"n": 0, "had": [one["cause"]]}:
 			wrong.append([sd, b.met_of(0, "debt"), b.met_of(1, "debt")])
 		if b.notice_of(0, String(two["qid"])) == "" or b.notice_of(0, String(one["qid"])) != "":
 			wrong.append([sd, "what the board says"])
@@ -302,11 +294,11 @@ func _old_saves() -> void:
 		var got := c.from_dict(0, old)
 		var was := c.run_of(0, String(r["qid"]))
 		var next := _begin(c, "feud", 2, 0, sd)
-		if not bool(got["ok"]) or was.is_empty() or not PleaBook.says(was, "a").contains("strip") or c.met_of(0, "feud") != {"n": 1, "round": ["strip"]} or next["cause"] == "strip" \
+		if not bool(got["ok"]) or was.is_empty() or not PleaBook.says(was, "a").contains("strip") or c.met_of(0, "feud") != {"n": 1, "had": ["strip"]} or next["cause"] == "strip" \
 				or PleaBook.run_def(was) != PleaBook.kind_def("feud"):
 			wrong.append([sd, got, c.met_of(0, "feud"), next.get("cause", "")])
 	var odd: Dictionary = JSON.parse_string(JSON.stringify(b.to_dict(0)))
-	odd["met"] = {"feud": {"n": -4, "round": ["well", "no such story", 7]}, "no such scene": {"n": 1, "round": []}, "debt": 3}
+	odd["met"] = {"feud": {"n": -4, "had": ["well", "no such story", 7]}, "no such scene": {"n": 1, "had": []}, "debt": 3}
 	odd["runs"][r["qid"]]["cause"] = "no such story"
 	var o := PleaBook.new()
 	o.from_dict(0, odd)
@@ -318,7 +310,7 @@ func _old_saves() -> void:
 			big.meets(0, x)
 			x["state"] = "said"
 	var size := JSON.stringify(big.to_dict(0)["met"]).length()
-	_ok("PS5", wrong.is_empty() and kept == {"feud": {"n": 0, "round": ["well"]}} and PleaBook.says(o.run_of(0, String(r["qid"])), "a").contains("strip") and size < 600,
+	_ok("PS5", wrong.is_empty() and kept == {"feud": {"n": 0, "had": ["well"]}} and PleaBook.says(o.run_of(0, String(r["qid"])), "a").contains("strip") and size < 600,
 		"an old save keeps its words and counts them as met; nonsense is dropped; 1600 meetings are %d letters" % size, [wrong, kept])
 
 

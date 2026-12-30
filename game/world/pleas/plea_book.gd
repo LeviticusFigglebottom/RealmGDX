@@ -12,8 +12,8 @@ extends RefCounted
 ##   after(run, day)       from a week after an end: who has a word, and the words
 ##   saw / look_back / left_word   a notice he read or took and left: others ended it, or nobody did, and somebody of the town
 ##                         says who and what came of it within two days, one such word a day, none on the first evening
-##   causes                one kind, several stories (a strip, a well, a bed): words over the scene's own, drawn when the run is made. The
-##                         one he came across last is not drawn again while another is left; a later meeting knows of the first
+##   causes                one kind, several stories (a strip, a well, a bed): words over the scene's own, drawn when the run is made. None
+##                         comes again while another is left, and then the one he had longest ago; a later meeting knows of the first
 ##
 ## A GameSession subsystem ("pleas", PLYR, per slot). No draw but RealmRng; MULTIPLAYER_READY by slot.
 
@@ -36,7 +36,7 @@ static var planted_forgets := false
 
 var _slots: Dictionary = {}       # slot -> {quest id -> run}
 var _left: Dictionary = {}        # slot -> {first_day, told_day, seen: {quest id -> 1}, words: [{qid, day, how, text, short}]}
-var _met: Dictionary = {}         # slot -> {scene -> {n: how many he has stood before, round: [causes come across, the latest last]}}
+var _met: Dictionary = {}         # slot -> {scene -> {n: how many he has stood before, had: [the stories he has come across, the latest last]}}
 
 
 # ------------------------------------------------------------------ the data
@@ -255,26 +255,27 @@ func begin(slot: int, q: Dictionary, ctx: Dictionary) -> Dictionary:
 	return run
 
 
-## One of the scene's stories, by the seed: none that hangs there already, none he has come across since he had last had them all; and
-## when he has had them all, any but the last.
+## One of the scene's stories that does not hang there already: by the seed, one he has not come across; when he has had them all, the
+## one he had longest ago.
 func _draw_cause(slot: int, scene: String, sd: int, key: int) -> String:
 	var all := causes(scene)
 	var hang: Array = runs(slot).values().filter(func(r: Dictionary) -> bool: return String(r["scene"]) == scene and String(r["state"]) in ["open", "asked"]) \
 		.map(func(r: Dictionary) -> String: return String(r.get("cause", all[0])))
-	var had: Array = [] if planted_forgets else (met_of(slot, scene)["round"] as Array)
-	var left := all
-	for but: Array in [hang + had, hang + had.slice(-1), had.slice(-1)]:
-		left = all.filter(func(c: String) -> bool: return not (c in but))
-		if not left.is_empty():
-			break
-	return left[RealmRng.draw_int_range(sd, key, RealmRng.STREAM_QST_TWIST, 40, 3, 0, left.size() - 1)]
+	var had: Array = [] if planted_forgets else (met_of(slot, scene)["had"] as Array)
+	var fresh := all.filter(func(c: String) -> bool: return not (c in had) and not (c in hang))
+	if not fresh.is_empty():
+		return fresh[RealmRng.draw_int_range(sd, key, RealmRng.STREAM_QST_TWIST, 40, 3, 0, fresh.size() - 1)]
+	for c: String in had:
+		if not (c in hang):
+			return c
+	return String((had + all)[0])
 
 
 func met_of(slot: int, scene: String) -> Dictionary:
 	if not _met.has(slot):
 		_met[slot] = {}
 	if not (_met[slot] as Dictionary).has(scene):
-		_met[slot][scene] = {"n": 0, "round": []}
+		_met[slot][scene] = {"n": 0, "had": []}
 	return _met[slot][scene]
 
 
@@ -283,13 +284,10 @@ func _came_across(slot: int, run: Dictionary) -> void:
 	var all := causes(String(run["scene"]))
 	if all.is_empty():
 		return
+	var had: Array = met_of(slot, String(run["scene"]))["had"]
 	var c := String(run.get("cause", all[0]))
-	var m := met_of(slot, String(run["scene"]))
-	var had: Array = (m["round"] as Array).filter(func(x: String) -> bool: return x != c)
-	if had.size() + 1 >= all.size():                         # he has had them all: from here on only the last is known
-		had.clear()
+	had.erase(c)
 	had.append(c)
-	m["round"] = had
 
 
 ## He stands before the one who asks. True the first time; from the second of the kind on, the run knows which (`nth`).
@@ -662,15 +660,15 @@ static func _met_from(m: Variant, rs: Dictionary) -> Dictionary:
 		for scene: String in m:
 			var row: Variant = m[scene]
 			var all := causes(scene)
-			if not all.is_empty() and row is Dictionary and (row as Dictionary).get("round") is Array:
-				out[scene] = {"n": maxi(int((row as Dictionary).get("n", 0)), 0), "round": (row["round"] as Array).filter(func(c: Variant) -> bool: return c is String and c in all)}
+			if not all.is_empty() and row is Dictionary and (row as Dictionary).get("had") is Array:
+				out[scene] = {"n": maxi(int((row as Dictionary).get("n", 0)), 0), "had": (row["had"] as Array).filter(func(c: Variant) -> bool: return c is String and c in all)}
 		return out
 	for q: String in rs:
 		var scene := String(rs[q]["scene"])
 		if not bool(rs[q].get("met", 0)) or causes(scene).is_empty():
 			continue
 		if not out.has(scene):
-			out[scene] = {"n": 0, "round": [causes(scene)[0]]}
+			out[scene] = {"n": 0, "had": [causes(scene)[0]]}
 		out[scene]["n"] = int(out[scene]["n"]) + 1
 	return out
 

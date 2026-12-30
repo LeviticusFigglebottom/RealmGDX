@@ -104,8 +104,8 @@ band of a notice has a speaker of its own on the road, so a threat can still be 
 same grandfather's strip. Each kind above has three stories of its own now: a feud is over a strip, a well or a bed; a debt over a bad
 spring, a horse or a roof; and so on, eight kinds in both themes. A story is words over the scene's own, never another way, price or
 effect: its notice on the board, what each side says, the ways, the ends, the word a week later and what the town says when he left it.
-Which one a notice has is drawn when its run is made, by the seed, among those he has not come across since he last had them all, and
-never one that hangs there already or the one he came across last. Whoever asks says so, in one line, when it is not his first of the
+Which one a notice has is settled when its run is made: by the seed, among those he has not come across; when he has had them all, the
+one he had longest ago; never one that hangs there already, while there is another. Whoever asks says so, in one line, when it is not his first of the
 kind (`again`). Saved per slot (`met`). `test_plea_stories` reads every sentence for another story's things.
 
 **What is no longer offered:** a siege, an empty throne, a plot, a heresy, a famine or a threat *made up by the density
