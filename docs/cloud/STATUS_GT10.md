@@ -2,8 +2,11 @@
 
 Heartbeat: 2026-12-30 04:46 UTC (running: 1229_222413_lead-core_gt10 test_life_law, 1229_222413_lead-core_gt10 test_life_friends, 1230_idle_z-r29-reds_gt10 test_town_plans; 6 suites waiting)
 
-## 29 December, session 2
-Toolchain built from nothing in 10 minutes (23:15 UTC), native smoke OK. In work: 1229_222413_lead-core part 3 from its end (`gate/RES_1229_222413_lead-core_gt10.md`; reds stand there).
+## 29 and 30 December, session 2 (true at 04:58 UTC)
+- **The full batch 1229_222413_lead-core on 6cde800646, GT10's rows: all answered**, 102 suites green, 12 red at the first run; each cause stands in `gate/RES_1229_222413_lead-core_gt10.md`. New against the last build and to be mended in the test: test_town_plans (green again on 110e3c59), test_playtest3_owner_route. Not steady: test_first_evening_keys, test_life_law, test_wild_scenic_stand.
+- Answered beside it: people 1229_233344, weapons-round2 and round2c, ui-final2 (eight suites), ui-b11i, worldgen 1230_033752 (eleven suites; its comparison of sums is GT5's).
+- With the queue empty: my reds once more on the newest cloud-z-r29 (`gate/RES_1230_idle_z-r29-reds_gt10.md`).
+- Tools: `claude/cloud-gt10-tools`, README there.
 
 ## HANDOFF 25 Dec, 22:03 UTC
 GT10 is a headless Linux test runner. It changes nothing in the game. Every verdict is pushed in `gate/RES_*_gt10.md` (744 runs since 24 Dec 19:26 UTC). Nothing of it waits here.
