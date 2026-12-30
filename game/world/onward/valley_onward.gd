@@ -173,22 +173,40 @@ func tease(lv: Node) -> String:
 # ------------------------------------------------------------------ the days
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var _pt := Time.get_ticks_usec()
 	_lv = lv
+	LoadTrace.add("O.176", _pt)
+	_pt = Time.get_ticks_usec()
 	_acc += dt
+	LoadTrace.add("O.177", _pt)
+	_pt = Time.get_ticks_usec()
 	if _acc < TICK_S:
 		return
+	LoadTrace.add("O.178", _pt)
+	_pt = Time.get_ticks_usec()
 	_acc = 0.0
+	LoadTrace.add("O.180", _pt)
+	_pt = Time.get_ticks_usec()
 	var st := state(lv)
+	LoadTrace.add("O.181", _pt)
+	_pt = Time.get_ticks_usec()
 	if st.is_empty() or bool(lv.get(&"_in_dungeon")) or not _pos(lv).is_finite():
 		return
+	LoadTrace.add("O.182", _pt)
+	_pt = Time.get_ticks_usec()
 	if at_home(lv, st):
 		_lapse(lv, st)
 		_tellers(lv, st)
 		if OnwardThreads.may_begin(st, ValleyPlaces.today(lv), _seed(lv), world_facts(lv)) and _quiet_now(lv) and OneVoice.may(lv, "onward"):
 			_begin(lv, st)
 		_watch(lv, st)
+	LoadTrace.add("O.184", _pt)
+	_pt = Time.get_ticks_usec()
 	_sync_bodies(lv, st)
+	LoadTrace.add("O.190", _pt)
+	_pt = Time.get_ticks_usec()
 	_sync_beacon(lv, st)
+	LoadTrace.add("O.191", _pt)
 
 
 ## Nothing new while something else has him: an encounter on the road, an open card, a great story taken up today.
@@ -445,8 +463,13 @@ func _lapse(lv: Node, st: Dictionary) -> void:
 
 ## The day after an end somebody of it stands in town, for some days or until they are heard.
 func _tellers(lv: Node, st: Dictionary) -> void:
+	var _pt := Time.get_ticks_usec()
 	var day := ValleyPlaces.today(lv)
+	LoadTrace.add("OT.466", _pt)
+	_pt = Time.get_ticks_usec()
 	var standing := not teller(lv).is_empty()
+	LoadTrace.add("OT.467", _pt)
+	_pt = Time.get_ticks_usec()
 	for id: Variant in (st["runs"] as Dictionary).keys():
 		var run: Dictionary = st["runs"][id]
 		var l: Dictionary = run.get("later", {})
@@ -462,6 +485,7 @@ func _tellers(lv: Node, st: Dictionary) -> void:
 			"stand":
 				if since > int(OnwardThreads.pacing("later_days", 6.0)):
 					l["state"] = "gone"
+	LoadTrace.add("OT.468", _pt)
 
 
 ## A spot in town none of the great stories' people has today (the anchors are the stories').
@@ -768,9 +792,14 @@ func _toast(lv: Node, text: String) -> void:
 # ------------------------------------------------------------------ who and what stands there (only with a display)
 
 func _sync_bodies(lv: Node, st: Dictionary) -> void:
+	var _pt := Time.get_ticks_usec()
 	if not StandIns.shown():
 		return
+	LoadTrace.add("OB.795", _pt)
+	_pt = Time.get_ticks_usec()
 	var rows: Array = []
+	LoadTrace.add("OB.797", _pt)
+	_pt = Time.get_ticks_usec()
 	if at_home(lv, st):
 		var l := live(lv)
 		if not l.is_empty():
@@ -779,17 +808,35 @@ func _sync_bodies(lv: Node, st: Dictionary) -> void:
 		var t := teller(lv)
 		if not t.is_empty():
 			rows.append([String(t["id"]) + "_later", OnwardThreads.node_of(String(t["id"]), t["run"], true).get("stand", {}), t["pos"]])
+	LoadTrace.add("OB.798", _pt)
+	_pt = Time.get_ticks_usec()
 	var key := str(rows)
+	LoadTrace.add("OB.806", _pt)
+	_pt = Time.get_ticks_usec()
 	if key == _body_key and (rows.is_empty() or (_bodies != null and is_instance_valid(_bodies))):
 		return
+	LoadTrace.add("OB.807", _pt)
+	_pt = Time.get_ticks_usec()
 	_body_key = key
+	LoadTrace.add("OB.809", _pt)
+	_pt = Time.get_ticks_usec()
 	if _bodies != null and is_instance_valid(_bodies):
 		_bodies.queue_free()
+	LoadTrace.add("OB.810", _pt)
+	_pt = Time.get_ticks_usec()
 	_bodies = null
+	LoadTrace.add("OB.812", _pt)
+	_pt = Time.get_ticks_usec()
 	if rows.is_empty():
 		return
+	LoadTrace.add("OB.813", _pt)
+	_pt = Time.get_ticks_usec()
 	_bodies = StandIns.make(lv, "Onward")
+	LoadTrace.add("OB.815", _pt)
+	_pt = Time.get_ticks_usec()
 	var w: Object = lv.get(&"world")
+	LoadTrace.add("OB.816", _pt)
+	_pt = Time.get_ticks_usec()
 	for r: Array in rows:
 		var stand: Dictionary = r[1]
 		var at: Vector3 = r[2]
@@ -801,6 +848,7 @@ func _sync_bodies(lv: Node, st: Dictionary) -> void:
 			_bodies.beast(String(stand["beast"]), StandIns.low_ground(w, bp), face)
 		if stand.has("prop"):
 			_bodies.prop(String(stand["prop"]), StandIns.low_ground(w, at, 0.2), face)
+	LoadTrace.add("OB.817", _pt)
 
 
 ## A thread with a "beacon" shows its light at the place from the moment it is offered until it ends, after dark: a flame with
