@@ -2,6 +2,7 @@
 # The native libraries under AddressSanitizer + UndefinedBehaviorSanitizer (Linux), for every batch.
 #
 #   bash tools/ci/sanitizer_run.sh [--repo PATH] [--jobs N] [--core-only | --flow-only] [--settle S] [--plant]
+#                                 [--threads] [--suite tests/x/test_y.gd]...
 #
 # 1. core: chronicle/tests (m4_regressions and every *_test of the Makefile), each its own program.
 # 2. flow: chronicle, realm_voxel and realm_figure built with the sanitizers, loaded by the ordinary Godot, and the
@@ -9,6 +10,11 @@
 # Needs a checkout made ready by cloud_linux_toolchain.sh (Godot, godot-cpp, game/bin, imported project).
 # The checkout's own libraries are put back at the end, whatever happens. No game of the same checkout may run meanwhile.
 # --plant writes one byte behind a block of the Chronicle (in the build's copy, never in the repo): the run must then be red.
+#
+# --threads: ThreadSanitizer instead of the two: one object of ours written by two threads. Its own builds, only the flow.
+#    The engine's locks, semaphores and conditions are seen (they are libpthread's); what it orders by bare atomics alone is
+#    not, so a report is read before it is believed: one whose two stacks the engine orders is no race.
+# --suite: this suite in place of the sequence, with the sanitized libraries (may stand more than once).
 #
 # It sees: reads and writes outside a block or into a freed one, double frees and undefined behaviour IN OUR THREE LIBRARIES,
 # and in libc calls and frees made by any code. It does NOT see: the engine's own code (the official binary is not
@@ -18,7 +24,7 @@
 set -uo pipefail
 CACHE="${REALMGDX_CLOUD_CACHE:-/home/user/.cache/realmgdx-cloud}"
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-JOBS="$(nproc 2>/dev/null || echo 4)"; CORE=1; FLOW=1; SETTLE=8; PLANT=0; T=template_debug
+JOBS="$(nproc 2>/dev/null || echo 4)"; CORE=1; FLOW=1; SETTLE=8; PLANT=0; THREADS=0; SUITES=(); T=template_debug
 while [ $# -gt 0 ]; do
   case "$1" in
     --repo) REPO="$(cd "$2" && pwd)"; shift 2 ;;
@@ -27,20 +33,24 @@ while [ $# -gt 0 ]; do
     --flow-only) CORE=0; shift ;;
     --settle) SETTLE="$2"; shift 2 ;;
     --plant) PLANT=1; shift ;;
-    -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
+    --threads) THREADS=1; CORE=0; shift ;;
+    --suite) SUITES+=("$2"); CORE=0; shift 2 ;;
+    -h|--help) sed -n '2,29p' "$0"; exit 0 ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
 done
 say() { echo "[sanitizer] $*"; }
 die() { echo "[sanitizer] ERROR: $*" >&2; exit 2; }
 W="${REALMGDX_SANITIZER_DIR:-$CACHE/sanitizer}"
+[ "$THREADS" = 1 ] && W="$W-threads"
 if [ "$PLANT" = 1 ]; then   # its own build, begun from the true one where there is one
   [ -d "$W" ] && [ ! -d "$W-planted" ] && cp -a "$W" "$W-planted"
   W="$W-planted"
 fi
 RUNS="$W/runs"; rm -rf "$RUNS"; mkdir -p "$RUNS"
 exec 9>"$W/lock"; flock -n 9 || die "another sanitizer run uses $W"
-SAN="-fsanitize=address,undefined"
+SAN="-fsanitize=address,undefined"; DEFINES='"ASAN_ENABLED"'
+if [ "$THREADS" = 1 ]; then SAN="-fsanitize=thread"; DEFINES='"TSAN_ENABLED"'; fi
 red=0
 
 # Only what changed is copied, so a second run builds little.
@@ -48,6 +58,10 @@ stage() { mkdir -p "$2"; cp -rpu "$1/." "$2/"; (cd "$2" && find . -type f) | whi
 plant() {   # $1: a source file of the build's copy
   [ "$PLANT" = 1 ] || return 0
   grep -q sanitizer_plant "$1" && return 0
+  if [ "$THREADS" = 1 ]; then
+    printf '%s\n' '#include <thread>' 'namespace { int sanitizer_plant_n = 0; struct sanitizer_plant { sanitizer_plant() { std::thread t([] { ++sanitizer_plant_n; }); ++sanitizer_plant_n; t.join(); } } planted_; }' >> "$1"
+    return 0
+  fi
   echo 'namespace { struct sanitizer_plant { sanitizer_plant() { volatile char* p = new char[8]; p[8] = 1; delete[] p; } } planted_; }' >> "$1"
 }
 
@@ -82,10 +96,10 @@ lib() {
   if [ ! -d "$w/godot-cpp" ]; then mkdir -p "$w/godot-cpp"; (cd "$CACHE/godot-cpp-src" && git archive --format=tar HEAD) | tar -x -C "$w/godot-cpp"; fi
   cp -f "$REPO/gdx/extension_api.json" "$w/extension_api.json"
   # After the first environment line: every object, godot-cpp's too, is instrumented.
-  awk -v s="$SAN" '{ print } /^env = SConscript/ && !d { d = 1
-    print "env.Append(CPPDEFINES=[\"ASAN_ENABLED\"], CCFLAGS=[\"" s "\", \"-fno-sanitize=vptr\", \"-fno-omit-frame-pointer\", \"-g1\", \"-O1\"], LINKFLAGS=[\"" s "\"])" }' \
+  awk -v s="$SAN" -v def="$DEFINES" '{ print } /^env = SConscript/ && !d { d = 1
+    print "env.Append(CPPDEFINES=[" def "], CCFLAGS=[\"" s "\", \"-fno-sanitize=vptr\", \"-fno-omit-frame-pointer\", \"-g1\", \"-O1\"], LINKFLAGS=[\"" s "\"])" }' \
     "$w/SConstruct.repo" > "$w/SConstruct"
-  grep -q ASAN_ENABLED "$w/SConstruct" || die "$1: the SConstruct has no environment line to add the sanitizers to"
+  grep -q SAN_ENABLED "$w/SConstruct" || die "$1: the SConstruct has no environment line to add the sanitizers to"
   (cd "$w" && scons -j"$JOBS" platform=linux target=$T custom_api_file=extension_api.json) > "$RUNS/build_$1.log" 2>&1 \
     || { grep -m20 -E 'error' "$RUNS/build_$1.log" >&2; die "$1 does not build under the sanitizers"; }
   [ -f "$w/$2" ] || die "$1: $w/$2 is missing"
@@ -125,22 +139,34 @@ C
   echo "$bin" > "$keep/home"
   trap put_back EXIT INT TERM
   for f in "${BUILT[@]}"; do cp -f "$f" "$bin/$(basename "$f")"; done
-  local t0=$SECONDS rc
+  if [ ${#SUITES[@]} = 0 ]; then
+    run_one flow -- --flow-probe --flow-probe-settle="$SETTLE" --flow-probe-timeout=3000
+  else
+    for f in "${SUITES[@]}"; do run_one "$(basename "$f" .gd)" --script "res://$f"; done
+  fi
+}
+# $1: a name for the logs, the rest: what the game is told.
+run_one() {
+  local name="$1" t0=$SECONDS rc steps="" reports=0 f before=()
+  shift
   rm -rf "$W/user"; mkdir -p "$W/user"
+  local pre="$W/shim.so $(gcc -print-file-name=libasan.so) $(gcc -print-file-name=libubsan.so)"
+  # The thread sanitizer's shadow wants the addresses where they are without randomness.
+  if [ "$THREADS" = 1 ]; then pre="$W/shim.so $(gcc -print-file-name=libtsan.so)"; before=(setarch -R); fi
   XDG_DATA_HOME="$W/user" \
-  ASAN_OPTIONS="detect_leaks=0:detect_odr_violation=0:verify_asan_link_order=0:alloc_dealloc_mismatch=0:quarantine_size_mb=1024:malloc_context_size=30:log_path=$RUNS/flow_memory" \
-  UBSAN_OPTIONS="print_stacktrace=1:log_path=$RUNS/flow_undefined" \
-  LD_PRELOAD="$W/shim.so $(gcc -print-file-name=libasan.so) $(gcc -print-file-name=libubsan.so)" \
-    timeout 3600 "$godot" --headless --path "$REPO/game" -- --flow-probe --flow-probe-settle="$SETTLE" --flow-probe-timeout=1500 > "$RUNS/flow.log" 2>&1
+  ASAN_OPTIONS="detect_leaks=0:detect_odr_violation=0:verify_asan_link_order=0:alloc_dealloc_mismatch=0:quarantine_size_mb=1024:malloc_context_size=30:log_path=$RUNS/${name}_memory" \
+  UBSAN_OPTIONS="print_stacktrace=1:log_path=$RUNS/${name}_undefined" \
+  TSAN_OPTIONS="halt_on_error=0:exitcode=0:report_signal_unsafe=0:report_thread_leaks=0:report_destroy_locked=0:history_size=4:log_path=$RUNS/${name}_threads" \
+    timeout "${SANITIZER_TIMEOUT:-3600}" "${before[@]}" env LD_PRELOAD="$pre" "$CACHE/godot/godot" --headless --path "$REPO/game" "$@" > "$RUNS/$name.log" 2>&1
   rc=$?
-  local steps; steps="$(grep -o 'REALM_FLOW_PROBE_RESULT.*' "$RUNS/flow.log")"
-  local reports=0
-  for f in "$RUNS"/flow_memory* "$RUNS"/flow_undefined*; do
+  [ "$name" = flow ] && steps="$(grep -o 'REALM_FLOW_PROBE_RESULT.*' "$RUNS/flow.log")"
+  for f in "$RUNS/${name}"_memory* "$RUNS/${name}"_undefined* "$RUNS/${name}"_threads*; do
     [ -s "$f" ] || continue
     reports=$((reports + 1)); head -40 "$f"
+    [ "$THREADS" = 1 ] && say "$name: $(grep -c '^WARNING: ThreadSanitizer' "$f") report(s), by their last line:" && grep '^SUMMARY' "$f" | sort | uniq -c | sort -rn
   done
-  say "flow: exit $rc in $((SECONDS - t0)) s; ${steps:-no result line}; $reports report file(s)"
-  if [ "$rc" != 0 ] || [ "$reports" != 0 ] || [[ "$steps" != *" PASS "* ]]; then red=1; tail -5 "$RUNS/flow.log"; fi
+  say "$name: exit $rc in $((SECONDS - t0)) s; ${steps:-no result line}; $reports report file(s)"
+  if [ "$rc" != 0 ] || [ "$reports" != 0 ] || { [ "$name" = flow ] && [[ "$steps" != *" PASS "* ]]; }; then red=1; tail -5 "$RUNS/$name.log"; fi
 }
 put_back() {
   local home f; [ -f "$W/keep/home" ] || return 0
