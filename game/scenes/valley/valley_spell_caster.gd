@@ -656,6 +656,22 @@ func add_resident(resident_id: int, world_pos: Vector3, info: Dictionary = {}) -
 		_maybe_add_resident(s, resident_id)
 
 
+## The resident is let go by whichever house had them: they are free to be called to another. Nobody who has his hands full.
+func release_resident(rid: int) -> bool:
+	var r: Dictionary = residents.get(rid, {})
+	if r.is_empty():
+		return true
+	for s in sites:
+		if s.site_id == String(r.site):
+			if StringName(str((s.fire.responders.get(rid, {}) as Dictionary).get("state", &"idle"))) != &"idle":
+				return false
+			s.fire.responders.erase(rid)
+			s.fire.intents.erase(rid)
+			s.actors.unregister(rid)
+	residents.erase(rid)
+	return true
+
+
 func _maybe_add_resident(site: ValleyMatterSite, rid: int) -> void:
 	var r: Dictionary = residents[rid]
 	if String(r.site) != "" or site.xf.origin.distance_to(r.pos) > RESIDENT_REACH_M:
