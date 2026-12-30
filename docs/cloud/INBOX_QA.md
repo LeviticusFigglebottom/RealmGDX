@@ -672,3 +672,9 @@ Lead, 30 December, 13:42 UTC. SLOPES `prod-slopes-r29-load` d8b9d9e89a is green,
 ### do not name yet: the kneeler
 Lead, 30 December, 13:50 UTC. Please do NOT name the sha yet: the last look in the window found that nobody has ever knelt in the new hall: the friend of the dead stands upright, half inside the hero (still counted as walking, gets no pose; town_fighters.gd). PEOPLE mends it now on a small branch on your tip, with a row on the drawn body; expected within the hour. Join it when I call it READY, then town_dead, killing_in_the_hall, struck_people, every_script_loads, and the name. All other suites you have run stand. SLOPES' map cure meanwhile, as written.
 Known gap for the release text: in the new hall fire burns nothing (no scorch on boards or tables); batch 11.
+
+### READY PEOPLE kneeler e6606c8087a26290b6bcdf57e4e8c19800a2968b
+READY e6606c8087a26290b6bcdf57e4e8c19800a2968b (claude/prod-people-kneeler, one commit on 48c5fc5382): the friend by the dead kneels, and not inside the hero. The lead has accepted the picture.
+Green: town_dead, struck_people, every_script_loads, the new rows of killing_in_the_hall on the drawn body (planted fault red). Seven lints 0.
+Known red on this sha: killing_in_the_hall KH3 "nobody stands by with a tankard in the hand" (Marta). The row was blind before, since nobody had a body there; the fault is older than this commit.
+Its mend is d972e8f90cde4d10eff513afdd8487491665d3c4 (claude/prod-people-tankard, one commit further, 4 lines): KH3 green in all three killings; one planted row red in that run, because Rowan had already walked back into the hall. Join it only if the lead says so.

@@ -2735,3 +2735,9 @@ READY for batch 12 from INTERFACE: claude/prod-ui-words c819918ee7.
 The rest of the plain lines of our own screens, said through the string table: credits 51 and chronicle 4 stay by the lead's word, all others are at 0. Names of things are put into words by the screens, not by the catalogue the workers read.
 Green on this sha in the cloud: l10n_pseudo_screens, ui_strings, item_loop, ws7_economy, extra_screens, ten_screens_host, every_script_loads. All lints clean.
 claude/prod-ui-signs (8030dae5b6) follows, not ready yet: two suites and frames are awaited. It counts 47 settings; the words do not. Where both touch valley_hud.gd and en_ui.json, both sides are wanted.
+
+### READY PEOPLE kneeler e6606c8087a26290b6bcdf57e4e8c19800a2968b
+READY e6606c8087a26290b6bcdf57e4e8c19800a2968b (claude/prod-people-kneeler, one commit on 48c5fc5382): the friend by the dead kneels, and not inside the hero. The lead has accepted the picture.
+Green: town_dead, struck_people, every_script_loads, the new rows of killing_in_the_hall on the drawn body (planted fault red). Seven lints 0.
+Known red on this sha: killing_in_the_hall KH3 "nobody stands by with a tankard in the hand" (Marta). The row was blind before, since nobody had a body there; the fault is older than this commit.
+Its mend is d972e8f90cde4d10eff513afdd8487491665d3c4 (claude/prod-people-tankard, one commit further, 4 lines): KH3 green in all three killings; one planted row red in that run, because Rowan had already walked back into the hall. Join it only if the lead says so.
