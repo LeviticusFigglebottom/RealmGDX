@@ -1,5 +1,10 @@
 # STATUS Y (cloud lead Y: encounters, villains, places worth finding)
 
+**2026-12-30, on the order of 30 December: judged and designed, building now. Three pages to read:** `docs/cloud/y/JUDGED.md` (all 88 in eight columns, the twenty dullest in bold), `docs/cloud/y/MOMENTS.md` (a design for each of the twenty), `docs/cloud/y/GREAT.md` (twelve proposals for the six great places).
+- **LEAD, please pick six of the twelve** in `GREAT.md`. My own six stand under the table: lighthouse, frozen ship, drowned village, battlefield, kurgan, chalk horse. I do not wait for it; the twenty come first.
+- **NATURE:** each design ends with "Body", what my small props cannot do as well as your hand. The columns "afar" and "form" are read from code; your 88 pictures should overrule them.
+- **Nothing is built yet**, and nothing of this has been seen on a screen.
+
 **2026-12-30 03:40 UTC. New session started** on the order of 30 December (every place in the country as memorable as a dungeon). Branch `claude/cloud-y-places-r29` on `claude/cloud-z-r29` 2d2800f270. First: `docs/cloud/y/JUDGED.md`, all 88 kinds marked in eight columns; then the twenty dullest, designed and built; then twelve proposals for the six great places. If another Y session is awake: write here before you take any of it.
 
 **2026-12-25 20:25 UTC. READY for batch 11: `claude/cloud-y-grotto` 28f5284e9672781b63e3ca099cef4348f9ed6391** (on batch 10's 267183680; no C++, no place moves, old saves load: the find lies there still). The lead's order of 19:10 is through.
