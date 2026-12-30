@@ -1,6 +1,6 @@
-# Result 1230_idle_z-r29-reds_gt10 (part, 3 to come, by GT10)
+# Result 1230_idle_z-r29-reds_gt10 (part, 2 to come, by GT10)
 - branch: claude/cloud-z-r29 @ 110e3c59; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 suites green, 2 red at the first run, 3 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **4 suites green, 2 red at the first run, 2 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 **Nobody asked for this: with the queue empty GT10 runs the reds of its rows of 1229_222413_lead-core on the newest cloud-z-r29 (110e3c59cd, 121 commits later, the second round in it).** So the lead sees which of them the round has cured. Any request goes before it.
 - **test_town_plans: green here** (red on 6cde800646).
@@ -15,6 +15,7 @@
 | test_town_plans | 110e3c59 | pass | 36 | 3.2 | 0 |
 | test_first_evening_keys | 110e3c59 | pass | 261 | 6.4 | 0 |
 | test_pleas_play (once more) | 110e3c59 | **FAIL** rc=4 | 160 | 5.0 | 0 |
+| test_pleas_play_2 (once more) | 110e3c59 | **FAIL** rc=3 | 201 | 5.0 | 0 |
 
 **test_pleas_play** @ 110e3c59 (rc=4, 162 s)
 ```
@@ -37,6 +38,14 @@ FAIL PP6 it is one of the kinds the town can ask (which one is the world's: ever
 ```
 FAIL PP2 : ended by his own choice -- [[], "active", "", [{ "due": true, "step": 2, "stage": "it 0", "goal": "In Answer to Yours: Goodman Tull, the green.", "prompt": "[@interact] Read the notice board", "pins": ["The Road In: Down the Meadow Road", "The Road In: A Cup at the Sunken Flagon", "The Road In: A Night Under the Flagon\'s Roof", "The Road In: Bread, Nails and Notices", "The Road In: Ser Aldric\'s Yard", "The Road In: Smoke over the Watchtower Crag", "The Road In: A Horse Called Bramble", "The Road In: The Barrow Mouth", "Sigurd of Zanaedor asks for you (What You Left Behind)", "Goodman Tull (In Answer to Yours)"], "compass_goal": false, "missing": "no pin says where \'An answer has come from the capital\' goes on" }]]
 FAIL PP3 F5 and F9 in the middle -- 
+FAIL PP4 a week later -- 
+PASS PP5 0 SCRIPT ERROR -- []
+FAIL PP6 it is one of the kinds the town can ask (which one is the world's: every kind is ended in test_pleas_live) -- 
+```
+
+**test_pleas_play_2 (once more)** @ 110e3c59 (rc=3, 201 s)
+```
+FAIL PP2 : ended by his own choice -- [[], "active", "", [{ "due": true, "step": 4, "stage": "it 0", "goal": "In Answer to Yours: Goodman Tull, the green.", "prompt": "[@interact] Read the notice board", "pins": ["The Road In: Down the Meadow Road", "The Road In: A Cup at the Sunken Flagon", "The Road In: A Night Under the Flagon\'s Roof", "The Road In: Bread, Nails and Notices", "The Road In: Ser Aldric\'s Yard", "The Road In: Smoke over the Watchtower Crag", "The Road In: A Horse Called Bramble", "The Road In: The Barrow Mouth", "Dagna of Gwynorwick asks for you (What You Left Behind)", "Goodman Tull (In Answer to Yours)"], "compass_goal": false, "missing": "no pin says where \'An answer has come from the capital\' goes on" }]]
 FAIL PP4 a week later -- 
 PASS PP5 0 SCRIPT ERROR -- []
 FAIL PP6 it is one of the kinds the town can ask (which one is the world's: every kind is ended in test_pleas_live) -- 
