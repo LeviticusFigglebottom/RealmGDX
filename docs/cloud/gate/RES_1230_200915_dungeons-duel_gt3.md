@@ -1,7 +1,7 @@
-# Result 1230_200915_dungeons-duel_gt3 (part, 2 to come, 20:15 UTC, by GT3)
+# Result 1230_200915_dungeons-duel_gt3 (part, 1 to come, 20:17 UTC, by GT3)
 - branch: claude/prod-dungeons-duel @ c51369ff0; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: duel2_games_apart_readers_new, duel2_games_plain_readers_new.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: duel2_games_plain_readers_new.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 ```
 TABLE game old reader old won 4 of 10
@@ -63,12 +63,21 @@ DUEL game new reader new seed 8: dead 116 s king 18% hero 0% phase 2 kit 5 king'
 DUEL game new reader new seed 9: dead 104 s king 21% hero 0% phase 2 kit 5 king's { "dodged": 8 } hurt by { "barrow_skeleton_2": 86.5, "barrow_skeleton_1": 75.8, "barrow_skeleton_3": 88.0 } n { "barrow_skeleton_2": 19, "barrow_skeleton_1": 13, "barrow_skeleton_3": 14 }
 DUEL game new reader new seed 10: dead 134 s king 19% hero 0% phase 2 kit 5 king's { "dodged": 6, "hit": 1 } hurt by { "king:": 17.5, "barrow_skeleton_2": 88.7, "barrow_skeleton_1": 80.4, "barrow_skeleton_3": 63.4 } n { "king:": 1, "barrow_skeleton_2": 16, "barrow_skeleton_1": 17, "barrow_skeleton_3": 11 }
 TABLE game new reader new won 0 of 10
+DUEL game apart reader new seed 7: dead 132 s king 28% hero 0% phase 2 kit 5 king's { "dodged": 7 } hurt by { "barrow_skeleton_2": 74.2, "barrow_skeleton_1": 75.1, "barrow_skeleton_3": 101.0 } n { "barrow_skeleton_2": 16, "barrow_skeleton_1": 17, "barrow_skeleton_3": 24 }
+DUEL game apart reader new seed 1: dead 135 s king 24% hero 0% phase 2 kit 5 king's { "dodged": 7 } hurt by { "barrow_skeleton_2": 81.8, "barrow_skeleton_3": 94.7, "barrow_skeleton_1": 73.6 } n { "barrow_skeleton_2": 17, "barrow_skeleton_3": 24, "barrow_skeleton_1": 11 }
+DUEL game apart reader new seed 2: dead 177 s king 30% hero 0% phase 2 kit 5 king's { "dodged": 6, "hit": 1 } hurt by { "king:": 14.7, "barrow_skeleton_2": 79.7, "barrow_skeleton_3": 84.1, "barrow_skeleton_1": 72.0 } n { "king:": 1, "barrow_skeleton_2": 19, "barrow_skeleton_3": 21, "barrow_skeleton_1": 9 }
+DUEL game apart reader new seed 3: dead 105 s king 12% hero 0% phase 2 kit 5 king's { "dodged": 7 } hurt by { "barrow_skeleton_2": 59.4, "barrow_skeleton_1": 83.0, "barrow_skeleton_3": 107.9 } n { "barrow_skeleton_2": 12, "barrow_skeleton_1": 15, "barrow_skeleton_3": 21 }
+DUEL game apart reader new seed 4: dead 82 s king 19% hero 0% phase 2 kit 5 king's { "dodged": 7 } hurt by { "barrow_skeleton_2": 91.4, "barrow_skeleton_1": 84.8, "barrow_skeleton_3": 73.9 } n { "barrow_skeleton_2": 20, "barrow_skeleton_1": 13, "barrow_skeleton_3": 10 }
+DUEL game apart reader new seed 5: dead 109 s king 4% hero 0% phase 2 kit 5 king's { "dodged": 6, "hit": 1 } hurt by { "barrow_skeleton_1": 86.6, "barrow_skeleton_3": 77.7, "barrow_skeleton_2": 65.9, "king:": 19.8 } n { "barrow_skeleton_1": 16, "barrow_skeleton_3": 10, "barrow_skeleton_2": 12, "king:": 1 }
+DUEL game apart reader new seed 6: dead 187 s king 29% hero 0% phase 2 kit 5 king's { "dodged": 7 } hurt by { "barrow_skeleton_2": 66.8, "barrow_skeleton_1": 103.3, "barrow_skeleton_3": 80.1 } n { "barrow_skeleton_2": 12, "barrow_skeleton_1": 21, "barrow_skeleton_3": 17 }
+DUEL game apart reader new seed 8: dead 112 s king 18% hero 0% phase 2 kit 5 king's { "dodged": 7, "downed": 1 } hurt by { "barrow_skeleton_2": 73.5, "barrow_skeleton_1": 92.4, "barrow_skeleton_3": 72.9, "king:": 11.4 } n { "barrow_skeleton_2": 16, "barrow_skeleton_1": 13, "barrow_skeleton_3": 13, "king:": 1 }
 ```
 
-4 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+5 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
+| duel2_games_apart_readers_new | PASS | 105 | 3.7 | 2 |
 | duel2_games_new_readers_new | PASS | 96 | 3.7 | 2 |
 | duel2_games_new_readers_old | PASS | 91 | 3.7 | 2 |
 | duel2_games_old_readers_new | PASS | 110 | 3.7 | 2 |
