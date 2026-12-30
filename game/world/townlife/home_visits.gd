@@ -222,6 +222,8 @@ static func within(h: Dictionary, p: Vector3) -> bool:
 
 ## Tests only: the keeper goes before the piece he looks at, as before.
 static var planted_keeper_first := false
+## Tests only: the keeper is hidden by the piece they stand behind, as a fire is by the door before it (InteractPick 7).
+static var planted_hidden := false
 
 
 ## How far off the middle of his view `at` is, in degrees, seen from `pos`.
@@ -261,13 +263,20 @@ func interact_candidates(lv: Node, pos: Vector3, fwd: Vector3) -> Array:
 	var looks: Array = h["looks"]
 	var kp: Vector3 = _keeper_spot(h)["pos"] if _at_work.has(here) else Vector3.INF
 	var at_piece := false
+	var gives_way: Array[int] = []       # pieces in his view, the keeper more so: a person is seen over what they stand behind
 	for i in looks.size():
 		var lp: Vector3 = looks[i]["pos"]
 		if absf(lp.y - pos.y) < FLOOR_H_M and Vector2(lp.x - pos.x, lp.z - pos.z).length() <= LOOK_REACH_M and look_text(here, String(looks[i]["kind"])) != "":
 			out.append({"id": "%s%s:%d" % [ID_LOOK, here, i], "piece": plain_kind(String(looks[i]["kind"])), "pos": Vector3(lp.x, pos.y, lp.z), "reach": LOOK_REACH_M, "fixed": true,
 				"bias_deg": NEAR_BIAS_DEG * (1.0 - Vector2(lp.x - pos.x, lp.z - pos.z).length() / LOOK_REACH_M)})
-			at_piece = at_piece or kp.is_finite() and _before_keeper(lv, here, looks[i], kp, pos, fwd)
+			if kp.is_finite() and _before_keeper(lv, here, looks[i], kp, pos, fwd):
+				at_piece = true
+			elif kp.is_finite() and _off_view(kp, pos, fwd) <= InteractPick.LOOK_DEG and _off_view(lp, pos, fwd) <= InteractPick.LOOK_DEG:
+				gives_way.append(out.size() - 1)
 	if _at_work.has(here):
+		if not at_piece and not planted_hidden:
+			for i in range(gives_way.size() - 1, -1, -1):
+				out.remove_at(gives_way[i])
 		out.append({"id": ID_KEEPER + here, "pos": Vector3(kp.x, pos.y, kp.z), "reach": KEEPER_REACH_M, "fixed": true,
 			"bias_deg": 0.0 if at_piece else NEAR_BIAS_DEG})
 	var dp := (h["door"] as Vector3) - (h["out"] as Vector3) * 0.3
