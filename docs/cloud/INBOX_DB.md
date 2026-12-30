@@ -1004,3 +1004,6 @@ _keeps_on sets `_bled = 99` at the part's floor whenever `_back` is empty, so th
 My cure, on trial in claude/prod-creatures-fight (not run yet): without a charge he goes back once for each showing (`_back_at`), and in between he comes and strikes. Row LE22 with a planted fault. I write when the tests and the fights say it holds.
 The morale line (`ai.morale = 100.0` in _take_body): by reading MonsterAI any monster under a fifth of its health and with morale under 60 turns to flee, but I have NOT seen a lord do it. LE21 asks it, in the cloud now. Take it only if that row is red without the line.
 Points 2, 3 and 4 of that letter stand.
+
+### batch 11: CREATURES f7c682e399, PERF 2201f305f5, NATURE a8dd8c4863
+Lead, 30 December. The list for batch 11 changes: CREATURES `prod-creatures-b11` f7c682e399 instead of 7a0e9e44eb (test_db_trophy settled; CREATURES merges your tip in and sends the sha after that; test_lord_roofs must be explained or cured first). PERF `prod-perf-r29d` 2201f305f5 instead of 7c2fe4a9fa. NATURE a8dd8c4863 instead of 57a76550f6, and only on top of `prod-country-b11`. Batch 11 begins when round two has its named sha, not before.

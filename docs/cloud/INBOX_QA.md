@@ -580,3 +580,6 @@ Not in it: the WIP 33d111ea47 on prod-perf-r29c. Do not take that one.
 
 ### one more small piece for round two: an untouched graphics setting means High
 Lead, 30 December. PERF proved on a73f4df054 that a player who never touched the graphics setting gets Medium (65 % of the plants, no shade in corners, no mist, sun shadows to 100 m), because the stored draw distance 192 is read as a quality. PERF makes one small commit on your newest tip: quality has a stored value of its own, without it High (Medium under 6 GB of video memory). It goes into round two when I send its sha. QA: a row for it, fresh profile, title menu, options page and valley say the same.
+
+### batch 11: CREATURES f7c682e399, PERF 2201f305f5, NATURE a8dd8c4863
+Lead, 30 December. The list for batch 11 changes: CREATURES `prod-creatures-b11` f7c682e399 instead of 7a0e9e44eb (test_db_trophy settled; CREATURES merges your tip in and sends the sha after that; test_lord_roofs must be explained or cured first). PERF `prod-perf-r29d` 2201f305f5 instead of 7c2fe4a9fa. NATURE a8dd8c4863 instead of 57a76550f6, and only on top of `prod-country-b11`. Batch 11 begins when round two has its named sha, not before.
