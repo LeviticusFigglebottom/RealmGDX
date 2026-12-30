@@ -1,7 +1,5 @@
-# Result 1230_193129_worldgen_gt3 (part, 1 to come, 19:47 UTC, by GT3)
+# Result 1230_193129_worldgen_gt3 (final, 19:54 UTC, by GT3)
 - branch: claude/prod-worldgen-four-try9 @ 6284501fc; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
-
-**Still GT3's, running or waiting: test_quarter_edge_places.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **Mine:** test_quarter_edge_places, test_settlement_dress, test_hamlets_whole and zz_plan_dump. The other two are GT14's.
 
@@ -32,13 +30,25 @@ TIME 119222 ms
 
 **test_settlement_dress: one row red, seed 2, 1 breach** (3 in 1230_162503): `q0: open at (-500.7, 440.2)` is left. The same place stands in the "  D " lines above, and s:4 has "nobody comes from its middle to the way in at (532.0, 60.1)".
 
-2 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
+**test_hamlets_whole: green. test_quarter_edge_places: QP1 red, 5 faults** (10 in 1230_162503 and 1230_164551):
+
+```
+FAIL QP1 50 quarters, 33 with a line, 4796 m of it, 77 ways in, 25 open on a side; 5 faults: seed 2 q0: open at (-500.7, 440.2); seed 4 q0: nobody comes from its middle to the way in at (532.0, 60.1); seed 7 q0: nobody comes from its middle to the way in at (650.0, -193.6); seed 7 q0: nobody comes from its middle to the way in at (645.5, -196.9); seed 7 q0: nobody comes from its middle to the way in at (641.1, -201.4)
+```
+
+2 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_hamlets_whole | PASS | 485 | 3.2 | 3 |
+| test_quarter_edge_places | **red** | 864 | 3.3 | 3 |
 | test_settlement_dress | **red** | 416 | 3.2 | 2 |
 | zz_plan_dump.part1 | PASS | 379 | 3.2 | 2 |
+
+test_quarter_edge_places:
+```
+FAIL QP1 50 quarters, 33 with a line, 4796 m of it, 77 ways in, 25 open on a side; 5 faults: seed 2 q0: open at (-500.7, 440.2); seed 4 q0: nobody comes from its middle to the way in at (532.0, 60.1); seed 7 q0: nobody comes from its middle to the way in at (650.0, -193.6); seed 7 q0: nobody comes from its middle to the way in at (645.5, -196.9); seed 7 q0: nobody comes from its middle to the way 
+```
 
 test_settlement_dress:
 ```
