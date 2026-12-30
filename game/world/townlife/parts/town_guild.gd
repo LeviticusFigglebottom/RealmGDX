@@ -10,8 +10,8 @@ extends RefCounted
 ## promised that the price does not do. Numbers and words are the `guild` object of the guildhall's file.
 ##
 ## The record (PLYR town_life.parts.guild, per slot):
-## A stall of his own on the square (cloud W, TownOwnTrade's pitch) is of a trade too: where that trade has a hall, a member pays less for
-## the place, one struck off pays more, and so does a stranger under the realm's charter ("only guildsmen may sell in the square");
+## A stall of his own on the square (cloud W, TownOwnTrade's pitch): where a guild has a hall, a member of any pays less for
+## the place, one struck off by any pays more, and so does a stranger under the realm's charter ("only guildsmen may sell in the square");
 ## where the realm lets anybody sell, the hall has no say. The rent goes by how he stands now, and he is told when it moves.
 ##
 ##   rolls  "town sid|trade" -> {until (day, -1 never on it), out (day until which he is shut out, -1), told (bool)}
@@ -148,13 +148,17 @@ func note(tl: Object, lv: Node, biz: Dictionary, price: int, plain: int) -> Stri
 
 # ------------------------------------------------------------------ his own stall on the square
 
-## The trade of a stall of `kind` in the town `sid` that has a hall there, "" for none.
-static func pitch_trade(tl: Object, lv: Node, sid: String, kind: String) -> String:
+## The guild with a hall in the town `sid` that has its say about his stall of `kind`: {trade, how (`standing`)}, {} where no hall stands.
+## The square is all the guilds': one that has struck him off comes first, then one whose roll he is on, else that of the stall's own
+## trade, or the town's first.
+static func pitch_guild(tl: Object, lv: Node, sid: String, kind: String) -> Dictionary:
 	var g: TownGuild = (tl.get(&"handlers") as Dictionary).get(PART, null)
-	for t: Variant in (g.halls(tl, lv, sid).values() if g != null else []):
-		if kind in kinds_of(String(t)):
-			return String(t)
-	return ""
+	var out := {}
+	for t: String in (g.halls(tl, lv, sid).values() if g != null else []):
+		var how := standing(roll(lv.get(&"session"), TownLife._slot(lv), sid, t), int(TownLife.today(lv)))
+		if out.is_empty() or how < 0 and int(out["how"]) >= 0 or how > 0 and int(out["how"]) == 0 or how == 0 and int(out["how"]) == 0 and kind in kinds_of(t):
+			out = {"trade": t, "how": how}
+	return out
 
 
 ## The trade law of the realm the town `sid` lies in: RealmLawBook.market_law, "" for none.
@@ -171,15 +175,15 @@ static func square_law(lv: Node, sid: String) -> String:
 	return ""
 
 
-## Why the place costs him what it does: "" (no hall of the trade, or an open market), "member", "outcast", "charter" or "stranger".
+## Why the place costs him what it does: "" (no hall in the town, or an open market), "member", "outcast", "charter" or "stranger".
 static func pitch_why(tl: Object, lv: Node, sid: String, kind: String) -> String:
-	var t := pitch_trade(tl, lv, sid, kind)
-	if t == "":
+	var g := pitch_guild(tl, lv, sid, kind)
+	if g.is_empty():
 		return ""
 	var law := square_law(lv, sid)
 	if law != "" and law != RealmLaws.CHARTER:
 		return ""
-	match standing(roll(lv.get(&"session"), TownLife._slot(lv), sid, t), int(TownLife.today(lv))):
+	match int(g["how"]):
 		1: return "member"
 		-1: return "outcast"
 	return "charter" if law != "" else "stranger"
@@ -202,7 +206,7 @@ static func pitch_note(tl: Object, lv: Node, sid: String, kind: String, wealth: 
 	if why == "":
 		return ""
 	var other := why_bp("charter" if square_law(lv, sid) == RealmLaws.CHARTER else "stranger")
-	return word("pitch_" + why, {"trade": trade_name(pitch_trade(tl, lv, sid, kind)), "other": TownOwnTrade.pitch_terms(wealth, other)["rent"],
+	return word("pitch_" + why, {"trade": trade_name(String(pitch_guild(tl, lv, sid, kind)["trade"])), "other": TownOwnTrade.pitch_terms(wealth, other)["rent"],
 		"member": TownOwnTrade.pitch_terms(wealth, why_bp("member"))["rent"]})
 
 
@@ -243,14 +247,14 @@ func extra_body(tl: Object, lv: Node, biz: Dictionary, _st: Dictionary) -> Strin
 	return (said + " " + _of_his_stall(tl, lv, String(biz["sid"]), t)).strip_edges()
 
 
-## What the hall of `trade` says of his stall on this square, "" when he has none of the trade.
+## What the hall of `trade` says of his stall on this square, "" when he has none, or another guild has the say about it.
 static func _of_his_stall(tl: Object, lv: Node, sid: String, trade: String) -> String:
 	var rec: Dictionary = (TownLifeLog.of(lv.get(&"session")).slot(TownLife._slot(lv))["parts"] as Dictionary).get(TownOwn.PART, {})
 	var bid := TownOwnTrade.pitch_in(rec, sid)
 	if bid == "":
 		return ""
 	var e: Dictionary = rec["owned"][bid]
-	if pitch_trade(tl, lv, sid, String(e["kind"])) != trade:
+	if String(pitch_guild(tl, lv, sid, String(e["kind"])).get("trade", "")) != trade:
 		return ""
 	var note := pitch_note(tl, lv, sid, String(e["kind"]), int(e["wealth"]))
 	return (word("pitch_yours", {"name": String(e["name"]), "n": int(e["rent"])}) + " " + note).strip_edges() if note != "" else ""
