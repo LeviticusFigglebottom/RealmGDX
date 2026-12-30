@@ -1,8 +1,6 @@
-# Result 1229_235230_weapons-warden_gt12 (part, 8 to come, by GT12, 01:40 UTC)
+# Result 1229_235230_weapons-warden_gt12 (complete, by GT12, 03:07 UTC)
 - branch: claude/prod-weapons-port-1229 @ 3800ebd51c; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
-- **0 pass, 0 not, 8 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
-
-**GT12 holds: test_vault_warden.REPAIRED, test_vault_warden_body.REPAIRED, test_db_bosses_unit.REPAIRED, test_db_boss_answers.REPAIRED, test_big_foe_camera.REPAIRED, test_wave8_dungeon_hazards.REPAIRED, test_vault_journey.REPAIRED, test_vault_crypt_walk.REPAIRED.** What is not named here or below is free.
+- **0 pass, 0 not, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 Run on the branch's tip 3800ebd51c, which contains the commit asked for. Suites that several requests of this branch name run once: every_script_loads, under_fire in port2; site_break, shut_leaf in doors; arrow_stock, combat_live_rules in arrows; shut_door in trees (RES_1229_23*_gt12.md).
 **The branch does not compile at 3800ebd51c, its tip.** Five breaks, 1 to 3 in the game itself:
@@ -16,4 +14,6 @@ Cure, tried here: `var g: PlayerGear = gear.gear`, and `chunks_of` taken over fr
 5. (dd45aaa1fd, place) `tools/visual_audit/place_film.gd:56`: its `_set(foe, me)` has the name of an engine method with another signature; it needs another name.
 
 All five are what `test_every_script_loads` says on 3800ebd51c (RES_1229_230624_weapons-port2_gt12.md). Points 3 to 5 stay red there with .REPAIRED as far as they are not mended.
+
+**03:06 UTC: superseded by 9bdfbfcab7** (1230_030317_weapons-port3a, 1230_030319_weapons-port3b), which carries the cures. Not run any more here: test_vault_warden.REPAIRED test_vault_warden_body.REPAIRED test_db_bosses_unit.REPAIRED test_db_boss_answers.REPAIRED test_big_foe_camera.REPAIRED test_wave8_dungeon_hazards.REPAIRED test_vault_journey.REPAIRED test_vault_crypt_walk.REPAIRED
 

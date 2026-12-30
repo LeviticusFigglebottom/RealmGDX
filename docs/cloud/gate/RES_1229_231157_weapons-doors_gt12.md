@@ -1,8 +1,8 @@
-# Result 1229_231157_weapons-doors_gt12 (part, 2 to come, by GT12, 02:11 UTC)
+# Result 1229_231157_weapons-doors_gt12 (part, 1 to come, by GT12, 03:07 UTC)
 - branch: claude/prod-weapons-port-1229 @ 3800ebd51c; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
-- **2 pass, 1 not, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **2 pass, 1 not, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
-**GT12 holds: test_site_break.REPAIRED.again, test_site_dungeon_play.REPAIRED.** What is not named here or below is free.
+**GT12 holds: test_site_break.REPAIRED.again.** What is not named here or below is free.
 
 Run on the branch's newest asked commit 3800ebd51c (1230_000608_weapons-vaultbow), which contains a1cd807e57. test_every_script_loads runs once for all of them, in RES_1229_230624_weapons-port2_gt12.md; test_under_fire likewise.
 
@@ -17,6 +17,8 @@ Cure, tried here: `var g: PlayerGear = gear.gear`, and `chunks_of` taken over fr
 5. (dd45aaa1fd, place) `tools/visual_audit/place_film.gd:56`: its `_set(foe, me)` has the name of an engine method with another signature; it needs another name.
 
 All five are what `test_every_script_loads` says on 3800ebd51c (RES_1229_230624_weapons-port2_gt12.md). Points 3 to 5 stay red there with .REPAIRED as far as they are not mended.
+
+**03:06 UTC: superseded by 9bdfbfcab7** (1230_030317_weapons-port3a, 1230_030319_weapons-port3b), which carries the cures. Not run any more here: test_site_dungeon_play.REPAIRED
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | beside at start |
 |---|---|---|---|---|---|---|
