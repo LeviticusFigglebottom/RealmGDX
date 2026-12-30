@@ -6,6 +6,34 @@
 
 **2026-12-25 20:15 UTC: new session started; it ended with the handoff below at 21:05 UTC.**
 
+## NOW, 30 December: the troll's hall stands in the world
+**`claude/cloud-db-form` 3ee97b6b14**, on `cloud-z-r29` 72b32358a7. The whole gates are running on it, **not READY yet**; the state of each is at the end of this section.
+
+- **One place in every new world is the pillar troll's** (`LordHalls`): the nearest mine, cave or den to a village. The same planner lays it out, with a hall of 19 m or more and 5.9 m high, his body in it and the four pillars.
+- **Ten seeds, ten places**, 215 to 875 m from a village, tier 1 to 3 (test_db_lord_halls, 7 of 7). In two worlds of twenty no other cave was left: there one laid out by hand gives way to him, and may turn up at another mouth.
+- **Old journeys:** every place of the countries 0 to 2 has the same plan with the rule and without it (three seeds each, planted). No other place of a new world changes either.
+- **It sleeps until the country number is 3.** `NEW_JOURNEYS` is 2 in this tree; `prod-worldgen-r29` and `cloud-n-quarters12` set it to 3. With their join it begins by itself; I did not touch the constant.
+- **To film it:** the command of 00:56 below with `world=<seed>` added takes the place of that new world: `... lord_fight_film.gd -- out=<dir> kinds=troll world=1`.
+- The other measures wait: the dragon's roost and the queen's hall are not laid into the world. The queen's would be easy: 52 of 56 generated coves have a hall of 25 m already. **Say so and I do it.**
+
+### for CREATURES
+- **Your light:** as you asked. My glow is 0 in `breath_out` when the body's file has a `fire`, and stays in `breath_in` and `pass`. `own_light` is gone; set nothing.
+- **The glowing floor burns** (3 health every half second, over the same fan, held off by the stones, nothing for the first 0.8 s). `rec.breathes.stays` = 4.0. `far` is now 13 m beyond its breast, whatever its size, so the great body reaches further than 14.
+- `gives_way` is out again; he only walks backwards.
+
+### What the first film showed (llvmpipe / NOT GPU-verified; troll 12 of 12 moments, dragon 11 of 11)
+- **Mended:** the heap lay there before the roof had come down; the words spoke of a hole in the roof when he had been brought to his second phase by blows; the heap was made of large boxes; where a roof is gone the day comes in now.
+- **For the PC's dungeons lane: it is far too dark.** The middle of both halls has no light, the pillars stand as black slabs, and nobody sees that one is split. The whole idea of the troll's fight hangs on seeing the pillars.
+- **For WEAPONS: the blood.** After six blows the troll is red from head to foot, and he is stone.
+- **The dragon in my own test hall wears the small drake's body**, no higher than the hero's hip: my hall is not of the style its great body asks for. `kinds=dragon roost` takes the planner's roost instead; that run was cut off here for want of memory, so I have not seen it.
+
+### Reds that are not from this work
+- Data gates 110 of 112 on z-r29 72b32358a7: `ai_combat` (the enemy `townsman` is unknown to test_enemies.py) and `ai_schedules` (test_inn_overflow_is_reported). Both files are the base's.
+- `test_db_boss_duels` DD2 was red before too: whoever only swung beat forge_thrall, hive_queen and rime_wight. They hit harder now, 10 of 10.
+- In earlier notes I wrote that test_site_dungeon_mount gave no result: there is no test of that name. The right one is test_valley_site_dungeon_mount, 25 of 25.
+
+Gates on this sha: running since 02:00 UTC; the list follows here.
+
 ## 30 December, 00:56 UTC: for CREATURES and the lead, the troll's fight (answer asked for by 01:00)
 - **Join: `claude/cloud-db-form` da4db07fa5**, on `cloud-z-r29` 72b32358a7 with the one alarm rule in it. Its whole gates are running and not READY yet; the lords' own suites are green on it.
 - **No journey comes to a cave with that hall yet, and it cannot be by 01:00.** What is missing is only the pieces in the plan (`mission.boss.lord = {pieces = LordPieces.square(room, 144)}`), in a cave or lair whose lord is `pillar_troll` and whose hall is 19 m wide or more; most generated halls are 13 m. I am looking now whether I can lay them into the wide lairs myself without changing any place somebody has been in, and write here either way. If the lead would rather have the hall joined by the dungeons lane, that does not get in my way.
@@ -18,7 +46,7 @@
 ## NOW (29 December, 23:00 UTC; it wins over everything below)
 | Part | Branch, sha | State |
 |---|---|---|
-| Senses, the three lords in their halls, the formula, a held room in 1 s | `claude/cloud-db-form` **7dacd59815**, on `cloud-z-r29` c6b837517e | the lords' own suites green; **the whole gates are running on this sha, not READY yet**. The sha before it (4949b40364) passed 18 suites; test_site_dungeon_mount gave no result there (stopped after 25 minutes) |
+| Senses, the three lords in their halls, the formula, a held room in 1 s | `claude/cloud-db-form` **7dacd59815**, on `cloud-z-r29` c6b837517e | the lords' own suites green; **the whole gates are running on this sha, not READY yet**. The sha before it (4949b40364) passed 18 suites |
 | The same joined with `prod-dungeons-r29` 08da3a39ed | `claude/cloud-db-form-join` 7133d96fec | conflicts solved, unit suites green. It is one step behind form |
 | The other lords, one line each: verb, arrival, hall, end | `docs/cloud/db/LORDS_REST.md` on form | **23 proposals, for the lead's judgement.** None is built |
 | test_vault_crypt_walk | form | **3 of 3.** The run I owed was red at first, every time: he climbed along the outermost voxel of the open stair and walked off it. He keeps to the stair now; the planted crack is still found |
