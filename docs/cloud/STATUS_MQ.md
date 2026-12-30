@@ -10,7 +10,8 @@
 | Days behind a card | `claude/cloud-mq-r30` | the War takes 6 days instead of 14, never more than about a day behind one card: three evenings on the way are lived, one in the Crown. His own time stands first on the card, and the other row says what passes and what of his own runs out. Journey and plays by keys not run yet |
 | Two villages that break the shape | the same branch | written; by the book 10 of 10, the lasting enemy 5 days, save and load, his counter shut: green. Not played by keys yet |
 | A pack's notice breaks off the talk (batch 11) | `claude/cloud-mq-packtalk` | cure and planted fault written, runs now |
-| A matter that never opens after a load (SP) | | being measured |
+| A matter that never opens after a load (SP) | `claude/cloud-mq-packtalk` | **SP was right, it is the game's:** what `ValleyPleas` had read of the board counted as read after F9, so at the same minute nobody came to the notice. Every load makes the board unread now; its test runs |
+| **The second month, one page, FOR THE LEAD (and PR)** | `docs/cloud/mq/SECOND_MONTH.md` on `claude/cloud-mq-r30` | three of the seven lines wait for a cause; from day 20 short matters that hang on real events, grudges and favours with names he knows; what 2,000 coppers can want. **Three questions stand at its end; nothing is built before your word** |
 | Pleas' openings; the three goal lines | `cloud-mq-pleas-r30`, `cloud-mq-lines-r30` | two helpers, WIP |
 
 ## 29 December
