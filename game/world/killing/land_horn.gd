@@ -1,6 +1,6 @@
 class_name LandHorn
 extends RefCounted
-## A place without a watch looks after itself (cloud U, docs/cloud/u/KILLING.md). Somebody of it has been struck, and was seen to be: one
+## A small place looks after itself (cloud U, docs/cloud/u/KILLING.md). Somebody of it has been struck, and was seen to be: one
 ## runs to the well and raises the alarm as their people do (a horn, a drum, pipes, a cry); at that the children and the old go in and the doors
 ## shut, and a few grown neighbours who have the heart come with what is at hand and stand up to him. When he lowers his hands, or kneels, or
 ## the thing is over, the oldest of the place speaks for it: what it costs him, whether he goes with them, or that he is to go; and after a killing
@@ -35,7 +35,7 @@ func _f() -> LandFighters:
 ## Somebody of `tw` was struck, or (`killing`) killed, and it was seen.
 func raise(tw: SettlementCrowd.Town, victim: ValleyResidents.Agent, ev: int, killing: bool) -> void:
 	var f := _f()
-	if planted_deaf or f.laws() == null or f.laws().watch_key(int(tw.rec["settlement_id"])) != "":
+	if planted_deaf or f.laws() == null or not (String(tw.rec.get("tier", "")) in ((LandDead.doc()["own_law"] as Dictionary)["horn"] as Array)):
 		return
 	if not on.is_empty() and on["tw"] == tw:
 		on["killed"] = bool(on["killed"]) or killing
@@ -144,12 +144,12 @@ func tick(dt: float) -> void:
 			near = r["a"]
 	on["quiet"] = 0.0 if fighting else float(on["quiet"]) + dt
 	var gone := Vector2(hero.global_position.x, hero.global_position.z).distance_to(tw.rec["pos"]) > float(tw.rec.get("radius", 60.0)) + ValleyLawTowns.EDGE_M
-	if not bool(on["spoken"]) and bool(on["blown"]) and not fighting and near != null and near.pos.distance_to(hero.global_position) <= SPEAKS_M \
+	if not ValleyLawTowns.has_watch(tw) and not bool(on["spoken"]) and bool(on["blown"]) and not fighting and near != null and near.pos.distance_to(hero.global_position) <= SPEAKS_M \
 			and float(on["quiet"]) >= SPEAK_AFTER_S and not hero.is_down() and not lv._is_any_modal_open():
 		on["spoken"] = true
 		_speak(tw)
 	elif gone or float(on["quiet"]) > ENDS_S:
-		if bool(on["killed"]) and not bool(on["spoken"]):
+		if bool(on["killed"]) and not bool(on["spoken"]) and not ValleyLawTowns.has_watch(tw):
 			_toast("sends", _words(tw))
 		on = {}
 		men.clear()

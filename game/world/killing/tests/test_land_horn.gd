@@ -51,8 +51,8 @@ func _run() -> void:
 	var p0 := _hero().global_position
 	all.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return (x["pos"] as Vector2).distance_to(Vector2(p0.x, p0.z)) < (y["pos"] as Vector2).distance_to(Vector2(p0.x, p0.z)))
 	for r0: Dictionary in all:
-		var none: bool = int(r0.get("settlement_id", 0)) != 0 and c.life().towns_of(c.v).watch_key(int(r0["settlement_id"])) == ""
-		print("INFO %s, %s, %d houses, watch %s" % [r0["name"], r0["tier"], (r0["buildings"] as Array).size(), not none])
+		var none: bool = int(r0.get("settlement_id", 0)) != 0 and String(r0["tier"]) in ["hamlet", "farmstead"]
+		print("INFO %s, %s, %d houses" % [r0["name"], r0["tier"], (r0["buildings"] as Array).size()])
 		if rec.is_empty() and none:
 			rec = r0
 	if not c.gate("LH0", not rec.is_empty(), "a small place in the country", "%s, %s" % [rec.get("name", ""), rec.get("tier", "")]):

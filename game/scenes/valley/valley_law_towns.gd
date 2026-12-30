@@ -234,7 +234,14 @@ func duty_people(tw: SettlementCrowd.Town, what: String) -> Array:
 var _watch: Dictionary = {}         # settlement id -> {resident key: true}
 
 
+## Cloud U: a farmstead or a hamlet has no watch, it has neighbours (LandHorn; data/world/killing.json own_law).
+static func has_watch(tw: SettlementCrowd.Town) -> bool:
+	return not (String(tw.rec.get("tier", "")) in ((LandDead.doc()["own_law"] as Dictionary)["no_watch"] as Array))
+
+
 func is_watch(tw: SettlementCrowd.Town, r: Dictionary) -> bool:
+	if not has_watch(tw):
+		return false
 	var sid := int(tw.rec["settlement_id"])
 	if not _watch.has(sid):
 		var ks := {}
@@ -261,7 +268,7 @@ static func keeper_of(tw: SettlementCrowd.Town, building_id: String, keeper: Str
 func watch_key(sid: int) -> String:
 	var tw := town(sid)
 	var store: Object = _store()
-	if tw == null or store == null:
+	if tw == null or store == null or not has_watch(tw):
 		return ""
 	var body: Variant = _valley().get(&"player_actor")
 	var at := Vector2((body as Node3D).global_position.x, (body as Node3D).global_position.z) if body is Node3D else Vector2.ZERO

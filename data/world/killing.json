@@ -6,6 +6,7 @@
  "taken_h": 8,
  "buried_h": 12,
  "graves": 8,
+ "own_law": {"doc": "how small a place is that helps itself: horn: there the neighbours are called together and come; no_watch: and nobody keeps a watch there, the oldest speaks for the place and sends to the seat", "horn": ["farmstead", "hamlet", "village"], "no_watch": ["farmstead", "hamlet"]},
  "yards": ["churchyard", "graveyard", "chapel", "temple", "shrine"],
  "alarms": ["horn", "drum", "pipes", "anvil", "bell"],
  "hurt_days": 3,
