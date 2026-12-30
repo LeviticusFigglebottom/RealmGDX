@@ -728,6 +728,8 @@ $godotSuites = @(
     # wild lair on foot (REALM_REGION=1 set by the test); the bone lich reached on foot and his spell met (the same); the
     # second seat (--slot=1) learning, casting, judged and saved. Minutes each.
     @{ Name = "test_sk_magic_town"; Script = "res://tests/sk/test_sk_magic_town.gd" },
+    @{ Name = "test_sk_people_harm"; Script = "res://tests/sk/test_sk_people_harm.gd" },
+    @{ Name = "test_sk_street_eyes"; Script = "res://tests/sk/test_sk_street_eyes.gd" },
     @{ Name = "test_sk_magic_wilds"; Script = "res://tests/sk/test_sk_magic_wilds.gd" },
     @{ Name = "test_sk_magic_lich"; Script = "res://tests/sk/test_sk_magic_lich.gd" },
     @{ Name = "test_sk_magic_seat"; Script = "res://tests/sk/test_sk_magic_seat.gd" },

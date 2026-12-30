@@ -154,15 +154,14 @@ func _run() -> void:
 		StreetEyes.planted_blind = false
 		ok("SE7", (blind.get("back", []) as Array).is_empty() and (blind.get("fled", []) as Array).is_empty() and moved == 0, "PLANTED: as it was, nobody takes notice", [blind, moved])
 		await _settle()
-		d = await _cast("heat cone", LJ.ground(v, near), past)
 		var off0 := a.pos.distance_to(near)
-		await _physics(90)
+		d = await _cast("heat cone", LJ.ground(v, near), past)
+		await _physics(60)
 		ok("SE3", a.key in (d.back as Array) + (d.fled as Array) and a.pos.distance_to(near) > off0 + 0.8 and String(d.mood) == "licensed", "Flame beside them: they start back", [a.key, off0, a.pos.distance_to(near), d])
 		await _settle()
-		_physics(30)
 		near = LJ.ground(v, a.pos + (near - a.pos).normalized() * 3.0)
-		d = await _cast("rot cone", near, near + (near - a.pos).normalized() * 6.0 + Vector3.UP)
 		off0 = a.pos.distance_to(near)
+		d = await _cast("rot cone", near, near + (near - a.pos).normalized() * 6.0 + Vector3.UP)
 		await _physics(150)
 		ok("SE4", String(d.mood) == "banned" and not (d.fled as Array).is_empty(), "Rot before their eyes: they run", [a.key, off0, a.pos.distance_to(near), d])
 	else:

@@ -1,0 +1,100 @@
+extends SceneTree
+## Cloud SK, 30 December (ledger A121, V111: "A house cannot be lit: Flame at three, near and far, 12 casts"): a cottage of Belorgard lit
+## by the player's Flame, by the cast key, from New Journey with a sword and a staff. Will is filled before each cast.
+##   HB0  New Journey; a cottage stands near enough to be awake for fire
+##   HB1  Flame at its roof: it catches within MOST casts
+##   HB2  it is Arson in the book, and the town comes with water
+## Run: godot --headless --path game --script res://tests/sk/test_sk_house_burns.gd
+
+const J := preload("res://tests/sk/sk_magic_journey.gd")
+const LJ := preload("res://tests/life/life_journey.gd")
+const MOST := 6
+
+var fails := 0
+var v: LivingValley = null
+
+
+func _initialize() -> void:
+	AudioServer.set_bus_mute(0, true)
+	create_timer(600.0).timeout.connect(func() -> void:
+		print("FAIL watchdog: past 600 s")
+		quit(2))
+	_run.call_deferred()
+
+
+func ok(id: String, good: bool, what: String, detail: Variant = "") -> void:
+	fails += int(not good)
+	print("%s %s %s  [%s]" % ["PASS" if good else "FAIL", id, what, str(detail).left(700)])
+
+
+func _physics(n: int) -> void:
+	for _i in n:
+		await physics_frame
+		await process_frame
+
+
+func _arson() -> int:
+	return (v.session.deeds.get(&"log") as Array).filter(func(r: Dictionary) -> bool: return String(r.get("kind", "")) == "Arson").size()
+
+
+func _run() -> void:
+	var j: Dictionary = await J.begin(self, "sk_house_burns")
+	v = j.get("v")
+	if not bool(j.get("ok", false)):
+		ok("HB0", false, "the journey opens", j.get("error"))
+		quit(1)
+		return
+	await _physics(20)
+	v.ai_director.set_hour(10.0)
+	LJ.dry_sky(v)
+	await J.staff(self, v)
+	await J.ready(self, v, "Flame")
+	var sp := v._valley_spells()
+	var houses: Array = sp.plan_sites.filter(func(s: Dictionary) -> bool: return String(s.get("kind", "")) == "structure" and String(s.get("type", "")) == "cottage")
+	print("INFO kinds: ", sp.plan_sites.map(func(s: Dictionary) -> String: return String(s.get("type", "?"))))
+	var lit := 0
+	for h: Dictionary in houses.slice(0, 3):
+		var p2: Vector2 = h["pos"]
+		var xf := sp.site_xf(h)
+		var front := xf * Vector3(0.0, 0.0, 9.0)
+		LJ.stand(v, front, xf.origin)
+		var site: ValleyMatterSite = null
+		for _i in 40:
+			await _physics(30)
+			for s in sp.sites:
+				if s.site_id == String(h["id"]):
+					site = s
+			if site != null:
+				break
+		if site == null:
+			ok("HB0", false, "the cottage %s wakes" % h["id"], sp.sites.map(func(s: ValleyMatterSite) -> String: return s.site_id))
+			continue
+		ok("HB0", true, "a cottage is awake", [h["id"], p2, xf.origin])
+		var n := _arson()
+		var casts := 0
+		var burns := 0.0
+		for up: float in [4.2, 3.6, 4.8, 3.0, 2.2, 1.4]:
+			J.fill(v)
+			ValleyLaw.of(v.session).answer_all(0)
+			if v._deeds_presenter().is_card_open():
+				v._deeds_presenter().close_card()
+			LJ.stand(v, front, xf.origin)
+			await _physics(4)
+			await J.look(self, v, xf * Vector3(0.6, up, 1.2))
+			var r := await J.cast(self, v, 5000)
+			casts += 1
+			await _physics(150)
+			burns = site.burning_estimate()
+			print("INFO %s up %.1f: %s matter %s why '%s'; the shot ended %s; burning %.0f, fires %s" % [h["id"], up, r.get("ok"), r.get("matter"), r.get("why"),
+				xf.affine_inverse() * (v.last_projectile_fired.get("aim_point", Vector3.ZERO) as Vector3), burns, site.watch.fires.size()])
+			if burns > 0.0:
+				break
+		ok("HB1", burns > 0.0 and casts <= MOST, "%s catches" % h["id"], [casts, burns])
+		if burns > 0.0:
+			lit += 1
+			await _physics(900)
+			ok("HB2", _arson() > n, "it is Arson in the book", [_arson() - n, site.burning_estimate(), site.fire.mode])
+			break
+	await LJ.finish(self, j)
+	print("sk_house_burns: %d failed" % fails)
+	quit(1 if fails > 0 else 0)

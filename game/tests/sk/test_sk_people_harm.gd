@@ -61,10 +61,16 @@ func _lives(key: String) -> bool:
 func _somebody() -> ValleyResidents.Agent:
 	for key: String in ["harl_tenpenny", "dain_copper", "vela_loom", "tessa_road", "maelis_coin", "wendel_marsh", "orin_forge", "baker", "edyth_barrow", "odile_vane"]:
 		var a := res.agent(key)
-		if a != null and not used.has(key) and a.age in ["adult", "elder"] and _lives(key) and a.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK] \
-				and not a.hidden_as_duelist and not res.external_hold.has(a.eid) and not tf.rows.has(a.eid) and tf.dead.needed_by(key) == "":
+		if a != null and not used.has(key) and a.age in ["adult", "elder"] and _lives(key) and a.phase != ValleyResidents.PH_AWAY and not a.summoned and not tf.rows.has(a.eid) and tf.dead.needed_by(key) == "":
 			used[key] = true
 			return a
+	if used.size() > 0:                  # everybody has served: whole again, once more round
+		used.clear()
+		for e: int in tf.rows.keys():
+			tf._step_out(tf.rows[e], false)
+		tf._hurt.clear()
+		tf._warned.clear()
+		return _somebody()
 	return null
 
 
@@ -82,25 +88,32 @@ func _alone(a: ValleyResidents.Agent) -> void:
 		var x: ValleyResidents.Agent = tf.runs[e]["a"]
 		tf.runs.erase(e)
 		res.back_to_day(x)
+	for x: ValleyResidents.Agent in res.agents:
+		if x != a and x.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK]:
+			x.phase = ValleyResidents.PH_INDOORS
 
 
 func _hold(a: ValleyResidents.Agent, at: Vector3) -> void:
+	tf._hurt.erase(a.key)
+	a.phase = ValleyResidents.PH_AT
+	a.hidden_as_duelist = false
+	a.seated = false
 	a.pos = at
 	a.put = at
 	a.path = PackedVector2Array()
 	res.external_hold[a.eid] = {"matters": true}      # they stand there (as who argues in the street does), and may be struck
 
 
-## Free ground with nobody by: three metres round it, and the way to him.
+## Free ground: level and open for eight metres to the north of it, where he stands, and three behind.
 func _green(from: Vector3) -> Vector3:
 	var space := v.player_actor.get_world_3d().direct_space_state
 	for k in 400:
-		var p := LJ.ground(v, Vector3(from.x, 0.0, from.z) + Vector3(cos(k * 2.4), 0.0, sin(k * 2.4)) * sqrt(k) * 1.6)
+		var p := LJ.ground(v, Vector3(from.x, 0.0, from.z) + Vector3(cos(k * 2.4), 0.0, sin(k * 2.4)) * sqrt(k) * 3.0)
 		if MagicLaw.in_yard(v, p) or not MagicLaw.in_town(v, p):
 			continue
 		var free := true
-		for i in 16:
-			var to := p + Vector3(sin(i * TAU / 16.0), 0.0, cos(i * TAU / 16.0)) * 7.0
+		for off: Vector3 in [Vector3(0, 0, 8), Vector3(1.2, 0, 8), Vector3(-1.2, 0, 8), Vector3(0, 0, -3), Vector3(3, 0, 0), Vector3(-3, 0, 0), Vector3(0, 0, 4)]:
+			var to := p + off
 			to.y = LJ.ground(v, to).y
 			free = free and absf(to.y - p.y) < 0.6 and space.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3.UP, to + Vector3.UP, 1)).is_empty()
 		if free:
@@ -144,6 +157,7 @@ func _shoot(way: String, a: ValleyResidents.Agent, off := 6.0) -> Dictionary:
 	J.fill(v)
 	ValleyMagicLife.of(v).last_law = {}
 	await J.look(self, v, _middle(a))
+	v.last_projectile_fired = {}
 	match way:
 		"arrow", "javelin":
 			Input.action_press(&"attack")
@@ -154,6 +168,10 @@ func _shoot(way: String, a: ValleyResidents.Agent, off := 6.0) -> Dictionary:
 		_:
 			await J.cast(self, v, 4000)
 	await _physics(45)
+	if way in ["arrow", "javelin"]:
+		var pr: Variant = v.last_projectile_fired.get("projectile")
+		print("INFO %s: in hand %s, let go %s, met %s, he is %.1f m off" % [way, v.fight_archetype(0), v.last_projectile_fired.get("variant", "nothing"),
+			str((pr as RangedArrowProjectile).last_hit_info.get("target_id", "?")) + " at " + str((pr as RangedArrowProjectile).last_hit_info.get("position")) if is_instance_valid(pr) else "?", v.player_actor.global_position.distance_to(a.pos)])
 	v.combat_encounters.combat_hit.disconnect(ear)
 	var r := tf.row_of(a.key)
 	return {"heard": heard, "burning": SpellField.of(v).has_status(TownFighters._id(a.eid), "burning"), "law": ValleyMagicLife.of(v).last_law.get("what", ""),
