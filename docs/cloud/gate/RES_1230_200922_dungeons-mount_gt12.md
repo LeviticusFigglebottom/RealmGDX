@@ -1,6 +1,8 @@
-# Result 1230_200922_dungeons-mount_gt12 (complete, by GT12, 20:37 UTC)
+# Result 1230_200922_dungeons-mount_gt12 (part, 1 to come, by GT12, 20:37 UTC)
 - branch: claude/prod-dungeons-r29-z @ c0846200dd; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
-- **0 pass, 2 not, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **0 pass, 2 not, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+
+**GT12 holds: test_valley_site_dungeon_mount.PROBE.** What is not named here or below is free.
 
 **c0846200dd: every line that begins with slot, and every line with SM1, FAIL, lint or fault, whole:**
 ```
