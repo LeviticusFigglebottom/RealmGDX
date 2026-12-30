@@ -337,7 +337,7 @@ static func set_up(world: DelveBotWorld, plan: Dictionary, prep: Dictionary, cfg
 	var bot := DelveBot.new(world, String(plan.site_id), "steady", cfg, {}, 7)
 	bot._spawn_hero()
 	var lv := int(DbBossBook.boss_pack(plan).get("level", 0))
-	world.site_dungeons._pending[Duels.SLOT] = {lv: {level = lv, task = -1, out = [prep], slain = [], steps = null, ctx = {}, ready = false}}
+	world.site_dungeons._pending[Duels.SLOT] = {lv: {level = lv, plan = plan, task = -1, out = [prep], slain = [], steps = null, ctx = {}, ready = false}}
 	if world.mount(Duels.SLOT, lv) == null:
 		bot._teardown()
 		return []

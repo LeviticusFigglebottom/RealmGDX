@@ -147,7 +147,7 @@ func _run() -> void:
 					turn_active = maxf(turn_active, dy)
 				elif st == "windup" and was == "windup" and float(f["state_t"]) > float(f["windup_sec"]) * 0.6 + 2.0 * DT:
 					turn_after_commit = maxf(turn_after_commit, dy)
-			if st == "chase" and float(f["cooldown_t"]) > 0.2:
+			if st == "chase" and float(f["cooldown_t"]) > 0.2 and not FoeTemper.blown(f):      # (out of breath each stands off, whatever his kind)
 				var d := Vector2(pos.x - player.x, pos.z - player.z)
 				dist_sum[id] = float(dist_sum.get(id, 0.0)) + d.length()
 				dist_n[id] = int(dist_n.get(id, 0)) + 1

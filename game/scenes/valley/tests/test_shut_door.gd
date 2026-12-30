@@ -86,7 +86,9 @@ func _find() -> bool:
 				var far := [_spot(1.0, 3.2), _spot(-1.0, 3.2)]
 				if [sides[0], sides[1], far[0], far[1]].all(func(p: Vector3) -> bool: return p.is_finite() and absf(p.y - box[0].y) < 0.35) \
 						and not ((sd.state(s).bestiary as DungeonBestiary).occupants as Array).is_empty():
-					return true
+					await _put(sides[0])                # (a place nobody stands in is let go again after a few frames)
+					await _frames(3)
+					return (sd.state(s).get("built", null)) is Dictionary
 	return false
 
 

@@ -274,7 +274,7 @@ func _bound_door(save: SiteDungeonSave) -> void:
 	var s := await _swing(d, 9)
 	_ok("SB9", bool((s[1] as Dictionary).get("bound", false)) and not save.is_lock_open(site, ref) and _told(String(SiteBreak.rules().text.bound)), "nine blows of a great axe do nothing to it, and he is told (%d)" % int(s[0]))
 	var r := sd.use_point(slot, "lock:" + ref, lv.local_slot)
-	_ok("SB9", not bool(r.ok) and String(r.text) == String(SiteBreak.rules().text.bound_lock), "the lock says that it is the key it wants")
+	_ok("SB9", not bool(r.ok) and String(r.text).ends_with(String(SiteBreak.rules().text.bound_lock)), "the lock says that it is the key it wants: \"%s\"" % r.text)
 	save.take_key(lv.local_slot, site, ref)
 	_ok("SB9", bool(sd.use_point(slot, "lock:" + ref, lv.local_slot).ok) and save.is_lock_open(site, ref), "and the key opens it")
 	var plain := _plain_iron

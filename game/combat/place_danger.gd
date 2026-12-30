@@ -157,6 +157,10 @@ func keeps(from: Vector3, to: Vector3, ground: bool) -> bool:
 		return true
 	if float(here.y) - float(fl.y) >= num("read", "edge_m", 1.5) * 0.7:
 		return false
+	# (and not down a slope that `ahead` calls an edge: so much lower within run_m)
+	var run: Dictionary = floor_fn.call(from + way.normalized() * num("read", "run_m", 0.75) + Vector3(0.0, 0.3, 0.0))
+	if not run.is_empty() and float(here.y) - float(run.y) >= num("read", "edge_m", 1.5):
+		return false
 	var deep := num("read", "deep_m", 1.1)
 	return depth(Vector3(next.x, float(fl.y), next.z)) < deep or depth(Vector3(from.x, float(here.y), from.z)) >= deep
 

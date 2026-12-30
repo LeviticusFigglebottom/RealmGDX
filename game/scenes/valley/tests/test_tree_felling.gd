@@ -289,7 +289,7 @@ func _walls() -> void:
 	var none := tf.lane(t, t["face"])
 	await _stand(t)
 	await _swing(t, 1)
-	_ok("TF4", not none.is_finite() and tf.last_words == TreeFelling.text("no_room") and _stands(lv.world, t) and not tf._hewn.has(String(t["id"])), "walls on every side: \"%s\"" % tf.last_words)
+	_ok("TF4", not none.is_finite() and tf.last_words == TreeFelling.text("no_room") and _stands(lv.world, t) and not tf._hewn.has(String(t["id"])), "walls on every side: \"%s\" (lane %s, stands %s, hewn %s)" % [tf.last_words, none, _stands(lv.world, t), tf._hewn.has(String(t["id"]))])
 	ring.free()
 	for i in 4:
 		await physics_frame

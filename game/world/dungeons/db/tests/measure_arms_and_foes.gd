@@ -68,7 +68,7 @@ static func fight(world: DelveBotWorld, plan: Dictionary, prep: Dictionary, arm:
 		if pr.get(k) is Array or pr.get(k) is Dictionary:
 			pr[k] = pr[k].duplicate(true)
 	var lv := int(((plan.occupants as Dictionary).packs[0] as Dictionary).get("level", 0))
-	world.site_dungeons._pending[Duels.SLOT] = {lv: {level = lv, task = -1, out = [pr], slain = [], steps = null, ctx = {}, ready = false}}
+	world.site_dungeons._pending[Duels.SLOT] = {lv: {level = lv, plan = plan, task = -1, out = [pr], slain = [], steps = null, ctx = {}, ready = false}}
 	if world.mount(Duels.SLOT, lv) == null or bot._best() == null or bot._best().occupants.is_empty():
 		out.why = "no body"
 		bot._teardown()

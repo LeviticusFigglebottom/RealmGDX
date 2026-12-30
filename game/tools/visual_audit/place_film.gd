@@ -53,7 +53,7 @@ func _roll(nm: String, n: int, each: int, at := Vector3.INF, whole := true) -> v
 
 
 ## The foe on `foe`, the hero on `me`, each facing the other.
-func _set(foe: Vector3, me: Vector3) -> void:
+func _put(foe: Vector3, me: Vector3) -> void:
 	var f := _foe()
 	var actor := f["actor"] as EncounterActor
 	lv.combat_encounters._bandit_home = foe
@@ -113,7 +113,7 @@ func _run() -> void:
 			continue
 		lv.player_ctrl.set_view(shot[1])
 		var way: Vector3 = e.way
-		await _set(e.feet, PlaceFind.ground(lv, (e.feet as Vector3) - way * 1.3))
+		await _put(e.feet, PlaceFind.ground(lv, (e.feet as Vector3) - way * 1.3))
 		await _shot(String(shot[0]) + "_before")
 		lv.player_actor.command(&"shove")
 		await _roll(shot[0], 150, 10)
@@ -121,13 +121,13 @@ func _run() -> void:
 	lv.player_ctrl.set_view(&"tp")
 	if not edge.is_empty():
 		var way: Vector3 = edge.way
-		await _set(PlaceFind.ground(lv, (edge.feet as Vector3) - way * 2.2), edge.feet)
+		await _put(PlaceFind.ground(lv, (edge.feet as Vector3) - way * 2.2), edge.feet)
 		_foe()["cooldown_t"] = 0.0
 		lv.combat_encounters.place.free_at = 0.0
 		await _roll("boot_tp", 240, 12, Vector3.INF, false)
 		print("PLACE FILM boot: %s" % lv.place_fight().last)
 	var at := PlaceFind.ground(lv, home)
-	await _set(at, PlaceFind.ground(lv, at + Vector3(0.0, 0.0, 1.3)))
+	await _put(at, PlaceFind.ground(lv, at + Vector3(0.0, 0.0, 1.3)))
 	works.register_projectile_hit({"variant": "oil_flask", "position": at + Vector3(0.0, 0.1, -1.4), "normal": Vector3.UP, "dir": Vector3.DOWN})
 	lv.player_actor.command(&"shove")
 	await _roll("fire_tp", 100, 10)

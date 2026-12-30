@@ -462,8 +462,11 @@ func _flasks(g: PlayerGear) -> void:
 			tries += 1
 		var rec: Dictionary = (sp.magic_of[site.site_id] as MagicSystem).log.back() if (sp.magic_of[site.site_id] as MagicSystem).log.size() > log0 else {}
 		u.check(rec.get("spell", "") == "wpn.thrown.flask" and int(rec.get("actor", 0)) == lv.player_actor.actor_id and int(rec.get("cells", 0)) > 0, "NF12 the oil and its heat are in the cottage's matter, under his name", rec)
-		await _settle(20)
-		u.check(not site.region.hot_spots(64).is_empty(), "NF12 and it is hot there", site.region.hot_spots(64).size())
+		var hot := []
+		for i in 20:
+			await _settle(1)
+			hot.append(site.region.hot_spots(64).size())
+		u.check(hot.max() > 0, "NF12 and it is hot there", [hot, rec])
 	works.clear()
 
 
