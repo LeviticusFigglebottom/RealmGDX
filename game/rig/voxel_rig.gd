@@ -1145,7 +1145,6 @@ var _blow := 0.0                           # 0..1: he strikes, and his hips and 
 var _cloak_laid := false
 const CLOAK_EACH_M := 7.0                  # nearer the eye than this, and in a fight, it is worked out every frame; further off in turns
 const CLOAK_TURNS := 2
-const CLOAK_SLANTS: Array[float] = [0.0, 0.05, 0.10]      # m its hem may hang further out than it must
 const CLOAK_FALLS_S := 0.9
 const CLOAK_GOING := Vector2(0.2, 2.0)     # it stands off this far (m) for somebody who goes this fast (m/s)
 static var cloak_one_size := false         # a planted fault: a grown man's measures for everybody (test_cloak_statures)
@@ -1257,16 +1256,15 @@ func _cloak_stands(needs: PackedVector2Array) -> Vector2:
 		hem = maxf(hem, n.y)
 	hem = minf(hem, CLOAK_HEM * S * _cloak_size().y)
 	# It slants from the shoulders to the hem. Carried out at the hips as far as at the hem it stood off a walker like a shelf, and
-	# hung plumb from there; a hem a little further out than the legs ask for spares the hips more than that.
-	var best := Vector2(hem, INF)
-	for more: float in [0.0] if cloak_shelf else CLOAK_SLANTS:
-		var far := minf(hem + more * _cloak_size().y, CLOAK_HEM * S * _cloak_size().y)
-		var out := far if cloak_shelf else 0.0
+	# hung plumb from there. What it has to stand off for half way down it does with half of it at the hem.
+	var out := hem if cloak_shelf else 0.0
+	for again in (1 if cloak_shelf else 2):
+		if again == 1:
+			hem = minf(hem + out * 0.5, CLOAK_HEM * S * _cloak_size().y)
+			out = 0.0
 		for n in needs:
-			out = maxf(out, (n.y / maxf(smoothstep(0.0, FigureBody.CLOAK_GOES, n.x), 0.3) - far * n.x) / maxf(1.0 - n.x, 0.25))
-		if far + 2.0 * out < best.x + 2.0 * best.y:
-			best = Vector2(far, out)
-	return Vector2(best.x, minf(best.y, CLOAK_OUT * S * _cloak_size().y))
+			out = maxf(out, (n.y / maxf(smoothstep(0.0, FigureBody.CLOAK_GOES, n.x), 0.3) - hem * n.x) / maxf(1.0 - n.x, 0.25))
+	return Vector2(hem, minf(out, CLOAK_OUT * S * _cloak_size().y))
 
 
 ## The measures above are those of a grown man of middle height: how broad, tall and deep this body is beside his (RigPhysique).
