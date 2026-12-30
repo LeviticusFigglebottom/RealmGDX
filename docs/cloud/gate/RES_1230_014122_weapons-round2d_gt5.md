@@ -10,3 +10,6 @@
 ```
 FAIL DW1 the pack downs him (standing still at the den)  [seq 1, minute 1200 of the day, wary false, lies low false, hp 25, grace 0.0, he 25 m from the den, wolves ["return  18 m", "patrol  23 m", "patrol  31 m"]]
 ```
+
+## Notes
+- test_fix_defeat DW1, 15 of 16. Your new print, whole: seq 1, minute 1200 of the day, wary false, lies low false, hp 25, grace 0.0, he 25 m from the den, wolves [return 18 m, patrol 23 m, patrol 31 m]. So at the end nobody of the pack is on him: one goes home, two walk their round, and he is no longer at the den but 25 m off, unwary day or not. He is hurt (hp 25), so they had been at him; it looks as if he was driven or moved out of their reach and they let go. Not traced. And a count: it is called chance, but on this branch it was red in all five runs the hub has (13c50cfa, 61241e44, 45408673, e8913039, and 2fc6087f of weapons-grace), on 6cde8006 green in both; on 86ae5988 it went both ways. Too few to prove it, too many to leave: perhaps something here makes it likelier.
