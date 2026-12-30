@@ -61,10 +61,14 @@ func _run() -> void:
 	var roster := DungeonRoster.plan(P.sites, 1, DungeonRoster.resolve_knobs({}), DungeonRoster.load_kinds())
 	var knobs := DungeonRoster.resolve_knobs({})
 	P["country_rev"] = 2
+	LordHalls.planted_nobody = true          # (the lords' halls of a new journey change plans of their own: test_db_lord_halls; here only what is made)
+	LordHalls.planted_low = true
 	var before := SiteDungeonRoster.from_region_plan(P, knobs)
 	P["country_rev"] = 3
 	var after := SiteDungeonRoster.from_region_plan(P, knobs)
 	var heads := SiteMouths.heads(P, roster)
+	LordHalls.planted_nobody = false
+	LordHalls.planted_low = false
 	var other: Array = []
 	var apart: Array = []
 	var broken: Array = []
