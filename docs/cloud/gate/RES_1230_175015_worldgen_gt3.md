@@ -1,9 +1,17 @@
-# Result 1230_175015_worldgen_gt3 (part, 1 to come, 17:56 UTC, by GT3)
+# Result 1230_175015_worldgen_gt3 (final, 17:58 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try3 @ ad3057bb0; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_every_script_loads.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**ad3057bb0c: the game loads, but its new test does not. test_every_script_loads is red by one script:** test_towns_on_river.gd:49 names `RegionPlan`, and region_plan.gd has no class name:
 
-**ad3057bb0c loads; SCRIPT ERROR lines in both halves of the plans: 0.**
+```
+SCRIPT ERROR: Parse Error: Identifier "RegionPlan" not declared in the current scope.
+          at: GDScript::reload (res://world/region/tests/test_towns_on_river.gd:49)
+FAIL ES0 3756 scripts load  [res://world/region/tests/test_towns_on_river.gd]
+```
+
+The mend is the line region_plan.gd's own head gives: `const RegionPlan := preload("res://world/region/region_plan.gd")` at the top of the test (GT4: test_towns_on_river needs it to run at all).
+
+SCRIPT ERROR lines in both halves of the plans: 0.
 
 **The plans: eight files, on the branch `claude/cloud-gt3-plans`, `docs/cloud/gate/files/plans_1230_175015.tar.gz`** (`git fetch origin claude/cloud-gt3-plans`, then `git show FETCH_HEAD:docs/cloud/gate/files/plans_1230_175015.tar.gz > plans.tar.gz`). My push rule on the hub covers RES pages and my status only, so it does not lie in gate/files there.
 
@@ -37,11 +45,18 @@ DUMP dark_age:1:5 settlement_hamlet_5 Wilowyn city of hearthfolk, 113 houses, 11
 TIME 49240 ms
 ```
 
-The survey and test_towns_on_river are GT4's, who claimed first; test_every_script_loads follows here.
+The survey and test_towns_on_river are GT4's, who claimed first.
 
-2 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+2 pass, 1 not; SCRIPT ERROR lines 1; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
+| test_every_script_loads | **red** | 136 | 3.0 | 2 |
 | zz_plan_dump.part1 | PASS | 173 | 3.2 | 2 |
 | zz_plan_dump.part2 | PASS | 182 | 3.3 | 2 |
+
+test_every_script_loads:
+```
+SCRIPT ERROR: Parse Error: Identifier "RegionPlan" not declared in the current scope.
+FAIL ES0 3756 scripts load  [res://world/region/tests/test_towns_on_river.gd]
+```
