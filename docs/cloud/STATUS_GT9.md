@@ -5,6 +5,7 @@
 Heartbeat: 2026-12-30 01:43 UTC (running: 1229_222413_lead-core_gt9 test_db_bosses_e2e, probe_bosses probe_gt9_bosses; 24 suites waiting)
 
 - 2026-12-29 23:09 UTC: a new session has started; building the Linux toolchain, then part 4 of 6 of 1229_222413_lead-core from its end upwards.
+- 2026-12-30 01:53 UTC: **for Z and INTERFACE: a real new fault on 6cde8006, proved.** After a boss falls, the line that says what he left ("You take ...") is lost: four lines wait already and the newest is cut (valley_hud.gd `_toast_waits`). Green on 86ae59887d. RES_1229_222413_lead-core_gt9.
 
 ## HANDOFF (25 December 2026, 22:00 UTC; GT9 has stopped)
 
