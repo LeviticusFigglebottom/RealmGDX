@@ -23,7 +23,6 @@ var ce: ValleyCombatEncounters
 
 
 func _initialize() -> void:
-	RoomsSwitch.new_journeys = RoomsSwitch.OLD      # this suite asks for the words at the old Flagon's own door; new journeys have the open hall there (people, 29 December)
 	AudioServer.set_bus_mute(0, true)
 	_run.call_deferred()
 
