@@ -223,6 +223,9 @@ func close() -> void:
 			await p.frames(20)
 			note("act", "", "I answered the watch: " + pick)
 			break
+	if p.card_ids().has("wait_out") and await p.press_card("wait_out"):      # in the cell: he sits it out
+		await p.frames(60)
+		note("act", "", "I sat in the lock-up till they let me go.")
 	if await p.close_all() == 99:
 		p.log_row("Esc x6", "STUCK: " + p.panel(), "key")
 		note("fault", "", "the window would not close with Esc: " + p.panel())
