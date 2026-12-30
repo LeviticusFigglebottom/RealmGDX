@@ -499,7 +499,7 @@
    "half": [126, 134],
    "more": {"blight": 12},
    "high": 68,
-   "by_kind": {"blight": 83, "cult_shrine": 83, "fey_hollow": 83, "haunted_manor": 83, "sunken_temple": 83},
+   "by_kind": {"beast_nest": 81, "cave": 81, "delve_hold": 81, "lair": 81, "mine": 81, "blight": 83, "cult_shrine": 83, "fey_hollow": 83, "haunted_manor": 83, "sunken_temple": 83},
    "last_style": {"dragon_roost": "roost"}
   },
   "max_level_xz": 1212,

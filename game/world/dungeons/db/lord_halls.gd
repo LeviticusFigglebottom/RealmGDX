@@ -16,9 +16,10 @@ const BODY := "cave_troll"               # theme-lint: ok (the data's own body o
 const TIERS := [1, 3]
 const HALL := 300                        # voxels: no narrower (18.75 m)
 const HALF := [154, 168]
-const CEIL := 94                         # with the pillar over his shoulder he is 5.7 m high
+const CEIL := 94                         # with the pillar over his shoulder he is 5.8 m high (lord_tops.json `carries`)
 const HIGH := 144                       # of a level of that place: his hall may lie on its upper floor (128 is the rule)
 const GAP := 144
+const HIGHEST := 160                      # ... and with an arch over that
 
 const ARCH := 14                         # what a vault or a dome may take from the height at the sides
 
@@ -74,7 +75,7 @@ static func fits(record: Dictionary) -> bool:
 
 static func geo(record: Dictionary, g: Dictionary) -> Dictionary:
 	if called(record):
-		return g.merged({"boss_half": HALF, "level_height": HIGH}, true)
+		return g.merged({"boss_half": HALF, "level_height": HIGHEST if fits(record) else HIGH}, true)
 	if not fits(record):
 		return g
 	return g.merged({"level_height": HIGH, "boss_half": (g.get("lord_fit", {}) as Dictionary).get("half", g.get("boss_half", HALF))}, true)
@@ -86,7 +87,7 @@ static func kind(record: Dictionary, K: Dictionary, id: String, g: Dictionary) -
 	if not fits(record):
 		return out
 	var F: Dictionary = g.get("lord_fit", {})
-	var h := int((F.get("by_kind", {}) as Dictionary).get(id, F.get("high", 0)))
+	var h := CEIL if called(record) else int((F.get("by_kind", {}) as Dictionary).get(id, F.get("high", 0)))
 	var last := String((F.get("last_style", {}) as Dictionary).get(id, ""))
 	if last != "" and not called(record):
 		out = out.merged({"last_style": last}, true)

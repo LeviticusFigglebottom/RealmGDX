@@ -721,7 +721,10 @@ static func sick_roots(b: RefCounted, rm: Dictionary, n: int) -> void:
 			continue
 		var pts: Array[Vector3] = [Vector3(foot) + Vector3(0.5, -3.0, 0.5)]
 		var held := true
-		for q: Array in [[0.03, 9], [0.07, 18], [0.11, 27], [0.15, 36], [0.2, 45]]:   # close enough that it never leaves the wall for the room
+		var up: Array = [[0.03, 9], [0.07, 18], [0.11, 27], [0.15, 36], [0.2, 45]]
+		for h in range(54, hang_of(rm) + 9 if int(rm.get("clear_h", 0)) > 0 else 0, 9):      # in a lord's hall it leaves the wall only over his head
+			up.append([0.2 + float(h - 45) * 0.005, h])
+		for q: Array in up:   # close enough that it never leaves the wall for the room
 			var a := ang + turn * float(q[0])
 			var p := wall_at(b, rm, a, fy + int(q[1]))
 			held = held and p.x >= 0
