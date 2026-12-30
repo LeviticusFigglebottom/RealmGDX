@@ -190,6 +190,7 @@ static func differing(a: Dictionary, b: Dictionary) -> PackedStringArray:
 	return out
 
 
+static var _apart := PackedStringArray()      # where they parted, for the row itself
 static var _texts := {}      # the sections' words by their hash, so that two that differ can be told apart
 
 ## Where two sections part, a little before and after it.
@@ -197,6 +198,7 @@ static func _say_apart(k: String, a: String, b: String) -> void:
 	var i := 0
 	while i < mini(a.length(), b.length()) and a[i] == b[i]:
 		i += 1
+	_apart.append("%s: %s / %s" % [k, a.substr(maxi(0, i - 60), 90), b.substr(maxi(0, i - 60), 90)])
 	print("    %s parts at %d:\n      %s\n      %s" % [k, i, a.substr(maxi(0, i - 160), 420), b.substr(maxi(0, i - 160), 420)])
 
 
@@ -363,7 +365,7 @@ func _run() -> void:
 		diff.append_array(differing(await save_sections(), b_sections[i]))
 		print("    behind the card %d: %d frames, longest %.0f ms (cpu %.0f), hours %.1f ms" % [i, d["frames"], d["wall"], d["cpu"], d["hours_ms"]])
 	_gate("DF1", same and whole, "the hours behind the card leave the world the single call leaves", "; ".join(said))
-	_gate("DF1b", diff.is_empty(), "and the same save, section by section", ", ".join(diff))
+	_gate("DF1b", diff.is_empty(), "and the same save, section by section", ", ".join(diff) + ("  " + " | ".join(_apart) if not diff.is_empty() else ""))
 	ValleyOrientation.pass_minutes(v, (HOURS - 1) * 60)
 	var short := world_state()
 	ValleyOrientation.pass_minutes(v, 60)

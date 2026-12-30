@@ -203,8 +203,8 @@ func go(to: Vector3, stop := 2.0) -> String:
 
 ## Stands among the foes near `at` (walking up to the nearest by keys when it is further than 3 m) until downed.
 func stand_until_down(max_s := 150.0) -> bool:
-	var t0 := Time.get_ticks_msec()
-	while Time.get_ticks_msec() - t0 < int(max_s * 1000.0) and not downed():
+	var t0 := Engine.get_physics_frames()             # the game's own seconds: on a loaded machine fewer of them fit into a real one
+	while Engine.get_physics_frames() - t0 < int(max_s * float(Engine.physics_ticks_per_second)) and not downed():
 		var best := {}
 		var bd := 60.0
 		for r: Dictionary in foes():
