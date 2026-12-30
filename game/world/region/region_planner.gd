@@ -216,7 +216,7 @@ func _setup_great_water() -> void:
 	gw_mouth_z = 0.0
 	g_shore = PackedFloat64Array()
 	var asked := String(knobs.get("great_water", "none"))
-	if not asked in ["always", "auto"] or asked == "auto" and _f01(RealmRng.STREAM_WG_RIVERS, GreatWater.KEY, 0) >= float((rules["great_water"] as Dictionary)["p"]):
+	if not rules.has("great_water") or not asked in ["always", "auto"] or asked == "auto" and _f01(RealmRng.STREAM_WG_RIVERS, GreatWater.KEY, 0) >= float((rules["great_water"] as Dictionary)["p"]):
 		return
 	gw_mouth_z = P.q16(maxf(half * (0.60 + 0.12 * _f01(RealmRng.STREAM_WG_RIVERS, GreatWater.KEY, 1)), basin_half + 230.0))
 
@@ -1140,7 +1140,7 @@ func _build_biomes() -> Dictionary:
 		var w := float(d["default_weight"]) * clampf(float(user_w.get(id, 1.0)), 0.0, 10.0)
 		var is_basin := id == basin_biome
 		if String(d.get("coast", "any")) == "required" and not is_basin:
-			var gr: Dictionary = rules["great_water"]
+			var gr: Dictionary = rules.get("great_water", {})
 			if gw.is_empty() or (gr["lands_owed"] as Array).has(id) or (gr["salt_lands"] as Array).has(id) and not bool(gw["salt"]):
 				continue
 		if is_basin:
@@ -2441,7 +2441,7 @@ func _build_roads(hamlets: Array) -> Dictionary:
 				o = t * n + ((n - 1 - edge_idx) if float(dir.x) > 0.0 else edge_idx)
 			else:
 				o = (((n - 1 - edge_idx) if float(dir.y) > 0.0 else edge_idx)) * n + t
-			if g_water[o] == 0 and g_block[o] == 0 and absf(_gx(t)) < half - margin - 0.5:
+			if g_water[o] == 0 and (g_shore.is_empty() or g_block[o] == 0) and absf(_gx(t)) < half - margin - 0.5:
 				targets[o] = 1
 		for via: int in trunk_edge.get(String(ex["id"]), []):      # the wide country: the highroad runs through town and city
 			_shut_highroads(shut, start)            # it never runs into itself, nor into the other gate's

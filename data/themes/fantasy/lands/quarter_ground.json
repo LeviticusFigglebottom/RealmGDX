@@ -250,6 +250,8 @@
  "green": {"stone": {"fjordfolk": "rune_stone", "clanfolk": "rune_stone", "else": "bench_tree"}, "things": ["bench", "washing_line", "handcart", "hay_rick_and_wain"]},
  "empty_plot": 0.5,
  "region": {
+    "great_water": {"p": 0.4, "reach_m": 200.0, "salt_lands": ["salt_marsh", "mangrove"], "lands_owed": ["archipelago"],
+      "doc": "The sea or great lake to the south (GreatWater). p: how many countries have one when the player leaves it open. The lands that need a coast lead only within about reach_m of its shore; salt_lands only by a sea; lands_owed wait for islands."},
   "hamlets": {
    "outlying": {
     "by_tier": [[0, 0], [1, 3], [1, 2], [1, 2], [1, 2]],
