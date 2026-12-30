@@ -971,6 +971,8 @@ func _killing() -> void:
 	law = ValleyLaw.of(v.session)
 	print("INFO after F9: ", str(v.get(&"last_quickload_result")).left(200))
 	_ok("FE7", law.bounty(0) == price, "loaded again: the charge stands", [price, law.bounty(0)])
+	law.answer_all(0)          # (he is wanted out here, and whether the watch stops him before the door hangs on how fast the box is: this row is about the room)
+	p.close_all()
 	var again := await _enter()
 	var there: Node3D = _npc(victim) if again else null
 	var lies := there != null and bool(there.get(&"dead")) and bool(there.call(&"is_down"))       # the same evening: his body may still lie there
