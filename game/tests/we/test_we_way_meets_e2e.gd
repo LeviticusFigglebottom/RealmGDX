@@ -15,7 +15,7 @@ extends SceneTree
 const QP := preload("res://tests/qa/qa_play_lib.gd")
 const LJ := preload("res://tests/life/life_journey.gd")
 var part := "all"
-var sd := 5
+var sd := 7                            # a country with a bridge on its roads (5 has none in play)
 var only := ""                          # only=river: that row of the spots alone
 var checks := 0
 var fails := 0
