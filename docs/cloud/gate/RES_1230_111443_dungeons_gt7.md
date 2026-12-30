@@ -1,7 +1,7 @@
 # RES 1230_111443_dungeons_gt7
-- **in work, 4 to go**, GT7, 2026-12-30 11:55 UTC. claude/prod-dungeons-r29 38f788554. **Taken by GT7, 11:15 UTC: test_site_composer, test_last_procession, test_last_procession_live, test_db_posts, test_db_posts_e2e, test_db_kinds_e2e; point 1 seeds 14, 15, 16; point 2 both preset_check runs.** What is not named here is not mine.
+- **in work, 3 to go**, GT7, 2026-12-30 11:57 UTC. claude/prod-dungeons-r29 38f788554. **Taken by GT7, 11:15 UTC: test_site_composer, test_last_procession, test_last_procession_live, test_db_posts, test_db_posts_e2e, test_db_kinds_e2e; point 1 seeds 14, 15, 16; point 2 both preset_check runs.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **5 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
+- **6 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
 
 - `test_site_composer`: **45 of 54, 9 red; it was 16 red on 1b989dd74** (RES_1230_002523). Six kinds of red, each place at both sizes where it has two:
   - **made_pumps 1 and 2, play: the player bot never gets out of the first room** (18 of 19 rooms never reached, though walk, space and view are green; levels entered 1 of 2, lock0 to lock2 never opened, no puzzle met, the boss never reached). On 1b989dd74 "play" was not among the pumps' reds, so this is new.
@@ -38,3 +38,4 @@
 | test_db_posts_e2e | 38f788554 | pass | 205 | 5.1 | 0 |
 | test_db_kinds_e2e | 38f788554 | pass | 117 | 4.9 | 0 |
 | test_db_posts | 38f788554 | pass | 711 | 4.1 | 0 |
+| preset_check_all | 38f788554 | pass | 249 | 4.1 | 0 |
