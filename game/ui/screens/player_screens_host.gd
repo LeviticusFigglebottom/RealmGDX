@@ -537,6 +537,13 @@ func _wire_page(sid: StringName, scr: Control) -> void:
 				if site != 0:
 					map_screen.select_site(site)
 			)
+			js.wishes_of = _wishes_of
+			js.wish_aside = _wish_aside
+			js.story_of = _story_of
+			js.show_land_requested.connect(func(_slot: int, at: Vector3, label: String) -> void:
+				open_screen(&"map")
+				map_screen.own_marks.append({"at": Vector2(at.x, at.z), "label": label, "kind": "mark", "sign": "errand"})
+				map_screen.show_land(Vector2(at.x, at.z)))
 			js.open_chronicle_requested.connect(func(_slot: int, site: int) -> void:
 				if site != 0:
 					chronicle_screen.set_settlement(site)
@@ -835,6 +842,23 @@ func bind_m7_m8(
 
 var _holdings_of: Array = [null, null]        # [session, ProgressionWorld]: who tells what he owns
 var holdings_book: HoldingsBook = null
+var wishes_book := WishesBook.new()
+
+
+func _wishes_of(slot: int) -> Array[Dictionary]:
+	return wishes_book.rows(_told_by(), slot)
+
+
+func _wish_aside(slot: int, id: String) -> bool:
+	return wishes_book.lay_aside(_told_by(), slot, id)
+
+
+func _story_of(slot: int, qid: String) -> Dictionary:
+	return WishesBook.story_of(_told_by(), slot, qid)
+
+
+func _told_by() -> Object:
+	return _holdings_of[0] if is_instance_valid(_holdings_of[0]) else null
 
 
 ## What he owns stands on the map; `asked`: the one he came from the page to see, its name before the others'.

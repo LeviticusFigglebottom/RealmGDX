@@ -398,21 +398,24 @@ func _run() -> void:
 
 
 ## Page P over the journey's own deeds: the house is listed, its row has no Lease and no Transfer, and a press of every
-## button on the overview leaves the deed with the player. Planted: the model's transfer, kept, does lose it.
+## button at the house's own row leaves the deed with the player. Planted: the model's transfer, kept, does lose it.
 func _page_p(slot: int, homes: ValleyHomes, bid: int) -> void:
 	var prog: ProgressionWorld = homes._progression()
 	var scr := CompanionsPropertyScreen.new()
 	root.add_child(scr)
 	scr.bind(slot, prog, "hearthfolk")
 	await _frames(2)
-	var row := scr.find_child("PropActionRow", true, false)
+	scr.select_tab(&"properties")
+	scr.select_property(bid)
+	await _frames(2)
+	var row := scr.find_child("HoldingActions", true, false)
 	var names: Array = row.get_children().map(func(n: Node) -> String: return String(n.name)) if row != null else []
 	if row != null:
 		for b: Node in row.get_children():
 			if is_instance_valid(b) and b is Button:
 				(b as Button).pressed.emit()
 				await _frames(1)
-	_gate("FH10", names == ["SetHearthBtn"] and homes.owner_of(bid) == slot, "page P keeps 'Make it home' and offers no Lease and no Transfer; the house stays yours", str(names))
+	_gate("FH10", names.has("SetHearthBtn") and names.all(func(n: String) -> bool: return n in ["ShowOnMapBtn", "ShowCureBtn", "SetHearthBtn"]) and homes.owner_of(bid) == slot, "page P keeps 'Make it home' and offers no Lease and no Transfer; the house stays yours", str(names))
 	scr.transfer_property_deed(bid, -1)
 	_gate("FH10", homes.owner_of(bid) != slot, "planted fault: the old button's call would have lost it", "owner=%d" % homes.owner_of(bid))
 	scr.queue_free()

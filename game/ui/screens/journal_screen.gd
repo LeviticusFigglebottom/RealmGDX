@@ -16,6 +16,8 @@ extends Control
 signal quest_pinned(player_slot: int, quest_id: String)
 signal show_on_map_requested(player_slot: int, settlement_id: int, quest_id: String)
 signal open_chronicle_requested(player_slot: int, settlement_id: int)
+## A place in the country that is no town: where a thing worth having is to be got, or where somebody waits with a word.
+signal show_land_requested(player_slot: int, pos: Vector3, label: String)
 signal hint_level_changed(player_slot: int, hint_level: String)
 ## A quest's own action button was pressed (the ids come from `quest_actions_provider`).
 signal quest_action_requested(player_slot: int, quest_id: String, action_id: String)
@@ -60,6 +62,7 @@ var _error_message: String = ""
 var _cached_active: Array[Dictionary] = []
 var _cached_settled: Array[Dictionary] = []
 var _cached_rumours: Array[Dictionary] = []
+var _cached_wishes: Array[Dictionary] = []
 var _cached_places: Array[Dictionary] = []
 ## (player_slot) -> [{site_id, title, texts: [{riddle, solved, text}]}]: what he has read below ground (SiteReadings.places).
 var places_read: Callable = Callable()
@@ -82,6 +85,10 @@ var quest_actions_provider: Callable = Callable()
 var opening_words: Callable = Callable()
 ## The goal line as it stands outside ("Find work in town ..."): with no quest under way it is what he has to do, and the page says the same.
 var goal_words: Callable = Callable()
+## WishesBook's, handed in by the window's host: what he was told is worth having, laying one aside, and the story behind a quest.
+var wishes_of: Callable = Callable()
+var wish_aside: Callable = Callable()
+var story_of: Callable = Callable()
 ## (entry) -> bool: true for a closed entry that was never lived, so it is not listed as settled.
 var unlived: Callable = Callable()
 var _error_panel: PanelContainer
@@ -287,6 +294,7 @@ func refresh() -> void:
 	_cached_active.clear()
 	_cached_settled.clear()
 	_cached_rumours.clear()
+	_cached_wishes.clear()
 	_cached_places.clear()
 
 	if player_slot < 0:
@@ -294,6 +302,9 @@ func refresh() -> void:
 		_render_current_view()
 		return
 
+	if wishes_of.is_valid():
+		for w: Dictionary in wishes_of.call(player_slot):
+			_cached_wishes.append(w.merged({"_row_kind": "wish", "_row_id": "wish:" + String(w["id"])}))
 	if places_read.is_valid():
 		for p: Dictionary in places_read.call(player_slot):
 			_cached_places.append(p.merged({"_row_kind": "place", "_row_id": "place:" + String(p.site_id)}))
@@ -695,7 +706,7 @@ func _render_current_view() -> void:
 	var counts := {
 		&"active": _cached_active.size(),
 		&"settled": _cached_settled.size(),
-		&"rumours": _cached_rumours.size(),
+		&"rumours": _cached_rumours.size() + _cached_wishes.size(),
 		&"places": _cached_places.size(),
 	}
 	for tid: StringName in TAB_ORDER:
@@ -716,8 +727,8 @@ func _render_current_view() -> void:
 			_left_sec_lbl.text = tr_key("screen.journal.sec_settled")
 			rows = _cached_settled
 		&"rumours":
-			_left_sec_lbl.text = tr_key("screen.journal.sec_rumours")
-			rows = _cached_rumours
+			_left_sec_lbl.text = tr_key("screen.journal.sec_rumours" if _cached_wishes.is_empty() else "screen.journal.sec_wishes")
+			rows = _cached_wishes + _cached_rumours
 		&"places":
 			_left_sec_lbl.text = tr_key("screen.journal.sec_places")
 			rows = _cached_places
@@ -754,6 +765,8 @@ func _render_current_view() -> void:
 		for r: Dictionary in rows:
 			var rid: String = String(r.get("_row_id", ""))
 			var is_sel: bool = (rid == _selected_id)
+			if not _cached_wishes.is_empty() and not _cached_rumours.is_empty() and rid == String(_cached_rumours[0]["_row_id"]):
+				_left_list.add_child(Page.line(tr_key("screen.journal.sec_rumours"), "SectionLabel"))      # (the wishes stand first)
 			var btn := Button.new()
 			btn.name = "Row_%s" % rid.replace(":", "_")
 			Page.list_row(btn, page_theme(), text_scale, is_sel)
@@ -795,6 +808,9 @@ func _format_row_button_text(r: Dictionary) -> String:
 		return prefix
 	if rk == "place":
 		return String(r.get("title", ""))
+	if rk == "wish":
+		return ScreenWords.w("screen.journal.wish_had", {"title": String(r["title"])}) if bool(r["had"]) \
+			else (ScreenWords.w("screen.journal.wish_row", {"title": String(r["title"]), "price": VoiceWords.money(int(r["price"]))}) if int(r["price"]) > 0 else String(r["title"]))
 	# Rumour or Notice
 	var bdg: String = String(r.get("badge", ScreenWords.w("screen.journal.rumour_2")))
 	var date_s: String = PlayerWords.dated(String(r.get("date", "")))
@@ -829,6 +845,8 @@ func _render_detail_pane() -> void:
 		_render_quest_detail(_selected_entry)
 	elif rk == "place":
 		_render_place_detail(_selected_entry)
+	elif rk == "wish":
+		_render_wish_detail(_selected_entry)
 	else:
 		_render_rumour_notice_detail(_selected_entry)
 
@@ -868,6 +886,19 @@ func _render_quest_detail(q: Dictionary) -> void:
 	_right_box.add_child(sub)
 
 	_right_box.add_child(HSeparator.new())
+
+	var story: Dictionary = story_of.call(player_slot, String(q.get("quest_id", ""))) if story_of.is_valid() else {}
+	if String(story.get("cause_text", "")) != "":           # why it began when it did
+		var because := Page.line(String(story["cause_text"]))
+		because.name = "CauseLine"
+		_right_box.add_child(because)
+	var word: Dictionary = story.get("word_from", {})
+	if String(word.get("name", "")) != "":                  # it is over, and somebody has a word for him about it
+		var waits := Page.line(ScreenWords.w("screen.journal.word_from", {"name": String(word["name"]), "where": String(word.get("where", ""))}))
+		waits.name = "WordFrom"
+		_right_box.add_child(waits)
+		if word.get("pos") is Vector3 and (word["pos"] as Vector3).is_finite():
+			_wish_button(_right_box, "WordOnMap", "screen.journal.btn_show_map", func() -> void: show_land_requested.emit(player_slot, word["pos"] as Vector3, String(word["name"])))
 
 	# Hint-level filtered knowledge block (Full / Light / None per UI_SCREENS.md §3.2)
 	var know_hdr := Label.new()
@@ -1002,6 +1033,46 @@ func _render_place_detail(place: Dictionary) -> void:
 		_right_box.add_child(Page.line(String(lord.name).left(1).to_upper() + String(lord.name).substr(1), "SectionLabel"))
 		for p: Dictionary in lord.parts:
 			_right_box.add_child(_reading({"solved": false, "parts": [p]}))
+
+
+## A thing worth having: who said so, where it is, what it costs, what is still wanting.
+func _render_wish_detail(w: Dictionary) -> void:
+	_right_box.add_child(Page.line(String(w["title"]), "HeadingLabel"))
+	if String(w["who"]) != "":
+		_right_box.add_child(Page.line(ScreenWords.w("screen.journal.wish_told", {"who": String(w["who"]), "when": PlayerWords.dated(FormatLib.format_tick_short(int(w["told_tick"])))}), "SubtitleLabel"))
+	_right_box.add_child(HSeparator.new())
+	if String(w["where"]) != "":
+		_right_box.add_child(Page.line(ScreenWords.w("screen.journal.wish_where", {"where": String(w["where"])})))
+	if bool(w["had"]):
+		_right_box.add_child(Page.line(tr_key("screen.journal.wish_yours")))
+	else:
+		if int(w["price"]) > 0:
+			var line := ScreenWords.w("screen.journal.wish_price", {"price": VoiceWords.money(int(w["price"]))})
+			if int(w["funds"]) >= 0:
+				line += " " + (tr_key("screen.journal.wish_can") if int(w["funds"]) >= int(w["price"]) else ScreenWords.w("screen.journal.wish_short", {"short": VoiceWords.money(int(w["price"]) - int(w["funds"]))}))
+			_right_box.add_child(Page.line(line))
+		if String(w["lacks"]) != "":
+			_right_box.add_child(Page.line(String(w["lacks"])))
+	var row := Page.WordRow.new()
+	row.name = "WishActions"
+	row.separation = 6
+	_right_box.add_child(row)
+	if w["pos"] is Vector3 and not bool(w["had"]):
+		_wish_button(row, "WishOnMap", "screen.journal.btn_show_map", func() -> void: show_land_requested.emit(player_slot, w["pos"] as Vector3, String(w["title"])))
+	if wish_aside.is_valid():
+		_wish_button(row, "WishAside", "screen.journal.wish_aside", func() -> void:
+			if bool(wish_aside.call(player_slot, String(w["id"]))):
+				refresh())
+
+
+func _wish_button(row: Container, node_name: String, key: String, does: Callable) -> void:
+	var b := Button.new()
+	b.name = node_name
+	b.text = tr_key(key)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	Page.toolbar_button(b, page_theme(), text_scale, false)
+	b.pressed.connect(does)
+	row.add_child(b)
 
 
 const READING_GAP := 12                  # between one riddle's texts and the next one's
