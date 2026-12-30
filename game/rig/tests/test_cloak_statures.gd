@@ -10,7 +10,7 @@ extends "res://rig/tests/test_cloak_falls.gd"
 ##        (planted: VoxelRig.cloak_shelf, as it was until 30 December)
 ## Run: godot --headless --fixed-fps 60 --path game --script res://rig/tests/test_cloak_statures.gd
 
-const FROM_GROWN := 0.035           # of his height
+const FROM_GROWN := 0.035           # of his height; at the hem as a man of his depth, front to back, would measure (a child is deeper for its height)
 const SLANTS := 0.75
 const FOLK := {
 	"grown": {"sex": "m", "person_seed": 77}, "woman": {"sex": "f", "person_seed": 78},
@@ -43,7 +43,7 @@ func _run() -> void:
 		for i in 2:
 			var got: Vector3 = seen[who][i]
 			var man: Vector3 = seen["grown"][i]
-			_ok("CS1", _same(got, man), "%s, %s: out %.3f at the hips, %.3f at the hem, of his height (the grown man %.3f, %.3f); planted %s" % [who, ["standing", "walking"][i], got.x, got.y, man.x, man.y, planted[who][i]])
+			_ok("CS1", _same(got, man), "%s, %s: out %.3f at the hips, %.3f at the hem (the grown man %.3f, %.3f); planted %s" % [who, ["standing", "walking"][i], got.x, got.y, man.x, man.y, planted[who][i]])
 			_ok("CS2", got.z <= 0.0, "%s, %s: short of a leg by %.1f mm" % [who, ["standing", "walking"][i], got.z * 1000.0])
 	for who: String in ["boy", "girl", "girl2"]:
 		if planted.has(who):
@@ -102,7 +102,7 @@ func _hangs(a: RigActor) -> Array[Vector3]:
 			a.rig.sync_skin(DT)
 			if f > 90:
 				r.x = maxf(r.x, a.rig._cloak_off.y / tall)
-				r.y = maxf(r.y, a.rig._cloak_off.x / tall)
+				r.y = maxf(r.y, a.rig._cloak_off.x / (float((a.rig.desc.physique as Dictionary).gz) / 0.8 * RigPhysique.REF_H * VoxelRig.S))
 				r.z = maxf(r.z, _short(a))
 		out.append(r)
 	return out
