@@ -20,6 +20,8 @@ extends SceneTree
 ## test_key_as_told_country runs the same sweep with the country on.
 ##   godot --headless --path game --script res://scenes/valley/tests/test_key_as_told.gd   (exit = failures)
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
+
 var _p := 0
 var _f := 0
 var lv: LivingValley
