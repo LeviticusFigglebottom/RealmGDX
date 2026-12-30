@@ -1,4 +1,4 @@
-# Result 1230_131949_worldgen_gt3 (part, 1 to come, 13:30 UTC, by GT3)
+# Result 1230_131949_worldgen_gt3 (part, 1 to come, 13:31 UTC, by GT3)
 - branch: claude/prod-country-b11-mend @ 169f77148; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: test_journey_countries.SEEDS_6_9.** Whoever takes one of these: name it in your RES file, and it leaves this list.
@@ -14,6 +14,23 @@ ok   a journey of country 2 on ground 3
 OLD_FENCES: written, ["runs 52", "pieces 2666", "shapes 10", "pens 425", "solid 17", "stands 139"]
 ```
 OF1 and OF2 on 169f771489 with it: the row `test_old_fences.with_the_fixture`.
+
+**OF1 and OF2: green on 169f771489 with the fixture** (99fc00238d is the same game). Its lines:
+```
+ok   a journey of country 2 on ground 3
+ok   OF1 the fixture is there
+ok   OF1 runs: 52 as they were, 0 not []
+ok   OF1 pieces: 2666 as they were, 0 not []
+ok   OF1 shapes: 10 as they were, 0 not []
+ok   OF1 pens: 425 as they were, 0 not []
+ok   OF1 solid: 17 as they were, 0 not []
+ok   OF1 stands: 139 as they were, 0 not []
+ok   OF2 planted: the rails change the runs (25)
+ok   OF2 planted: the rails change the pieces (616)
+ok   OF2 planted: the rails change the pens (280)
+ok   OF2 planted: the rails change the solid (22)
+OLD_FENCES: PASS
+```
 
 
 4 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
