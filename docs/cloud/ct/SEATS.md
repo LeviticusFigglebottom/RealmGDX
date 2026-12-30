@@ -1,0 +1,34 @@
+# The seat of a realm, one a people (cloud CT, the lead's order of 30 December)
+
+**What was there.** Every capital of ten peoples had the same castle ward: 48 by 40 m, four corners, one gate, keep at the back, barracks right,
+armourer left, and a palace court beside it. Only the skins differed. **Now** each people has its own seat, laid from bodies that stand already, by the
+planner's own step (`SettlementCity`, a compound). The data: `data/themes/fantasy/lands/seats.json`. The reader: `SeatPlan`.
+
+| People | What it is | Its wall | Who rules sits in | The council in | Known from the road by | Bodies still wanted |
+| --- | --- | --- | --- | --- | --- | --- |
+| hearthfolk | **the Castle**: a keep on its mound, and the whole valley under its windows | 8 corners, 1 gate; 56 x 52 m | concentric castle | council hall | round towers in shingle caps, and one square keep over them | a mound of 4 m under the keep |
+| fjordfolk | **the Ring**: four gates, four long houses, and the king's hall where the streets would meet | 12 corners, 4 gates; 60 x 60 m | chief mead hall | stave hall | five roofs one over another, dragons on every gable, inside one perfect circle | a slip for the king's ship under the water gate |
+| imperial | **the Praetorium**: a camp that never struck its tents: one straight street, and everything counted | 4 corners, 1 gate; 60 x 56 m | basilica | villa | white walls ruled with a line, square towers at equal steps | the eagle standard on its post before the hall |
+| clanfolk | **the Dun**: one wall inside another, and the oldest tower in the middle of them | 10 corners, 1 gate, a second ring inside; 64 x 64 m | broch | roundhouse | rings of dry stone up the crag, a drum of a tower without a window | the way in through the second wall set aside from the first |
+| fenfolk | **the Lantern**: a tower in the water with one way to it, and a light in the top all night | 8 corners, 1 gate; 52 x 60 m | eel house | polder hall | a spiral of reed roofs, and at night one lamp higher than the stars on the water | a moat of 6 m, with its bridge that lifts |
+| wellfolk | **the Garden**: blind walls to the street, and inside them shade, water and the one who owns both | 4 corners, 1 gate; 60 x 48 m | ziggurat court | water court | a stepped terrace with green hanging over its edges, a dome beside it | the garden sunk 2 m, with steps to its water |
+| steppe riders | **the Wheel**: no wall at all: a ring of felt that could be gone by morning, and has been | no wall; 60 x 60 m | khan tent | yurt great | one great blue tent in the middle of a ring of white ones, and nothing between them and the sky | horse-tail standards, 7 m |
+| canopy kin | **the Seven Trees**: seven houses in seven trees, and the eldest in the seventh | 8 corners, 1 gate; 60 x 60 m | tree house | council longhouse | lights at seven heights among leaves; by day one sees nothing, and that is meant | bridges between the trees |
+| hedgefolk | **the Great Hedge**: no castle: a hedge in rings, one door in each, and a warm hall for whoever finds it | 10 corners, 1 gate, a second ring inside; 68 x 68 m | burrow long | burrow long | a round green hill of leaves, smoke coming out of the middle of it | dead ends between the rings |
+| forgefolk | **the Gate**: a hall whose back is the mountain: only a front, and nobody has seen how far it goes in | 4 corners, 1 gate, open at the back; 60 x 44 m | hold hall | vent house | one dark front against the hill, two smokes over it, a red door | the front itself, 24 m of it in the rock, with its bronze door |
+
+## For WORLDGEN: how it comes into number 5
+- One line where the rules of the number are made (`SettlementPlanner.towned_rules`): `r = SeatPlan.laid_over(r)`. Without it nothing changes: older
+  numbers have no key `seats` in their rules.
+- It is laid in a place of tier `capital`, instead of the compounds `castle` and `palace_court`; what the plan names of palace, citadel and keep stands in
+  the seat or nowhere. Walls, gates and towers go through your `wall_swap`, so each ring is built of its people's own wall.
+- `rec["compounds"]` has a row `{id: "seat", rect, rot, y, seat: people, serves: {rule, council, guard, holy, store: building id}, gates: [[pos, dir]],
+  arms: [[pos, quarter turns]]}`. At `arms` the realm's banner is to hang; the land it looks for is `land`, best first.
+- What stands round it is your layout, by `TOWNS_PLAN.md` section 3; `quarters.json` `sizes.seat` says which quarters. `approach` is what the street from
+  the old town up to its gate is like.
+- `sizes.city` and `sizes.seat` have `must: [["academy"]]`, `must_in: [temple, old_core]` (the lead, 25 December). `PlaceWorks` raises it wherever the
+  rules have quarters.
+
+## Checks
+- `tools/town_life/seats_lint.py` (S01 to S10, in the data CI): ground, wall, street, gates, who serves, no two alike; each with a planted fault.
+- `test_seats` (SE1 to SE7, four parts): ten capitals laid by the planner; one walks from the gate to every door, and in by the gates alone.
