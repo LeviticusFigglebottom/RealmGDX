@@ -1,7 +1,7 @@
 # STATUS GT3 (cloud test runner: motion*, weapons*, creatures*, worldgen*, people*)
 
 
-## HANDOFF 30 December, second session (GT3; kept true, last at 18:25 UTC)
+## HANDOFF 30 December, second session (GT3; kept true, last at 20:25 UTC)
 
 **At work.** Every verdict is in `gate/RES_<request>_gt3.md`; tools and log in `claude/cloud-gt3-runner` (README there). No game code is mine. `claude/cloud-gt3-fences` 4c277de355 holds one test fixture for WORLDGEN (`old_fences_2026-12-25.json`, on 169f771489), nothing else.
 
@@ -9,16 +9,24 @@
 - people-dead2 38d9a754ec: 7 of 7 green. weapons-wrist fb82b1bf46: hand_grip, arm_clear, weapon_fit green. dungeons-r29-door 14e72cc7d1: 3 of 3. slopes-r29-load d8b9d9e89a: my 5 green. people-tankard d972e8f90c (Z's named sha): struck_people green.
 - struck_people was red once in three on cloud-z-r29 4d2c38e5bf (SP2); ai_round_three is red there only by time on a busy box.
 
+**Tonight's second preview (claude/prod-dungeons-r29-z 373f2e84e9)**
+- **The barrow king's dodger (BK5) wins 0 of 10, 4 to 7 of 10 on the first preview f777cb9e0. The cause is one rule, `blows_apart_s` 0.6:** alone it gives 0 of 10, `plain_min_s` alone 5 of 10; reader, guard and circling play no part. RES_1230_200915_dungeons-duel_gt3.
+- test_site_made does not load there (var bare twice, line 116); a mended copy is 8 of 8 green. every_script_loads (but for it), site_composer, site_way_out, db_mouths, list_guard green.
+
 **Batch 11**
 - **Country join:** 5877ce1b9c 116 of 116 gates and my journeys green; b03e855c80 all nine suites green.
 - **People** 98edbccd38: nothing red of that branch in my six; life_companions LC10 is red 3 of 3 on the named build too (the watch's arrest card opens in place of the companion's; the test's).
 - **Nature** 15796c998b: test_plant_bodies has a new row, PB6 "hoodoo from side 0"; also on slopes 867459ee7, not on 7332e309.
-- **Wall camera, OPEN but nearly there:** 140 red of 305 on 4a29b01203, 29 on 77a4e8e589, 10 of 267 on 84f8cd2c56 (the test asks less there: no stair in the open). Left: five looks at the foe under the stair, leaps of 0.38 to 0.44 m in the great hall (0.35 allowed) and 1.33 m under the stair.
+- **Wall camera, nearly there:** 140 red of 305 on 4a29b01203, 5 of 267 on 766bcba2a2 (the test asks less now: no stair in the open). He and the foe are seen in every look; left are five leaps, 0.41 to 0.47 m in the great hall, 0.56 and 1.12 m under the stair (0.35 allowed).
 - **Chained cloak:** cured on 9b1b62cfb9, statures and falls green there; shoulder_closed green on c390674b97.
 - **Wrist-ease, last read 1ac056e739:** AW5 red 8 times (axe 6, falchion 2).
 - **Rooms** e632ee2222: test_site_shell 3 rows red; SH1 grew from 60 to 13,203 corners, SH3's plant bites no more. The rest of mine green.
 - **Nature's places** c6d8a0dae5: test_plants_in_place PI2 and PI7 (the new weeds at the walls; by reading, one cause in the test).
-- **test_n_city_day CD4, OPEN, for COUNTRY and batch 11:** green on 6cde80064, four rows red on the country join b03e855c80 (nobody stands before the baker's in a dearth, the curfew, the cloudburst). RES_1230_164551_worldgen_gt3 says how far it is traced.
+- **test_n_city_day CD4, OPEN, for COUNTRY and batch 11:** green on 6cde80064, four rows red on the country join b03e855c80 (nobody stands before the baker's in a dearth, the curfew, the cloudburst). It came with the join of WORLDGEN 4c3553a168 (32a2db11e7); a73f4df054 before it is green. RES_1230_164551_worldgen_gt3.
+
+**Worldgen's try branches, numbers 4 and 5:** each answer in its RES page; plans and sheets on `claude/cloud-gt3-plans` (docs/cloud/gate/files). Last: number 4 27cff3aa4a, settlement_dress green; number 5 508504155c, the first town green in all rows, placement 7 faults.
+
+**People b11-join** df5ccd93ee: taken_by_the_watch, first_evening_keys room green; town_dead TD10 once red, once green. person_foe PF8 is red on the bare 557a9ec356 as well.
 
 **Reds that are the test's:** as in the handoffs below, and test_rig turn_in_place (since 16f3289802), life_stealth SL7, places_apart PA2 (a fishing weir stands in water), fix_companions FC8.
 
