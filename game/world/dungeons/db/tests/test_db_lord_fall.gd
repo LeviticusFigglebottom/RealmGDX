@@ -8,6 +8,7 @@ extends SceneTree
 ##   LF5 the lights that sink come back as they were; the glow goes
 ##   LF6 remembered: his deed is written down, the page is his own; the nearest town speaks of him, once at a greeting; no other town does,
 ##       and none after a month
+##   LF7  what warns of a blow that is no lord's is a sign too, each time it comes, with the time until it lands; the plain line keeps its pause
 ## godot --headless --path game --script res://world/dungeons/db/tests/test_db_lord_fall.gd [-- only=<lord> | part=<k>/<n>]
 
 const SLOT := 1
@@ -36,6 +37,16 @@ func _initialize() -> void:
 func _run() -> void:
 	_knobs = DungeonRoster.resolve_knobs({})
 	_words()
+	var b := DungeonBestiary.new()
+	var got := [[], []]
+	b.notice_sign.connect(func(t: String, lands_s: float) -> void: got[0].append([t, lands_s]))
+	b.notice.connect(func(t: String) -> void: got[1].append(t))
+	for k in 3:
+		b._say_sign("stir", "x", 1.5)
+		b._say("web", "y")                      # (planted: a line that is no sign)
+		b.sim_time += 2.0
+	_ok(got[0] == [["x", 1.5], ["x", 1.5], ["x", 1.5]] and got[1] == ["x", "y"], "LF7 a warning is a sign every time it comes; the lines keep their pause, and what is no warning is no sign %s" % str(got))
+	b.free()
 	var only := ""
 	var part := [0, 1]                             # (a share of the lords, for more than one run side by side)
 	for a: String in OS.get_cmdline_user_args():
