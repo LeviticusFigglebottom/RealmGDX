@@ -292,8 +292,8 @@ Every step is a JSON file in your pack's `data/` folder; no step needs code. The
 
 1. `data/biomes/<id>.json`: a whole biome file; the file name is the id. Start from a game biome
    (`data/biomes/temperate_meadow.json`) and change `id`, `name`, `tagline`, `placement` (temperature, rainfall,
-   height the biome likes: a land that likes 7 to 15 degrees lies nowhere in a warm realm, whatever its weight), `palette` (your own colour groups; a group with the same colours as another biome is
-   reported) and `settlement` (walls, roofs, `economy`, `layout_bias`). `settlement.special_buildings` names only
+   height the biome likes: a land that likes 7 to 15 degrees lies nowhere in a warm realm, whatever its weight), `palette`
+   (your own colour groups; a group with the same colours as another biome is reported) and `settlement` (walls, roofs, `economy`, `layout_bias`). `settlement.special_buildings` names only
    types the structure variation matrix maps; `[]` is fine.
 2. `data/biomes/_index.json`: `{ "biomes": [ { "id": "<id>", "name": "...", "family": "temperate", "rollout": "v1",
    "overlay": false, "layer": "surface" } ] }` (a new row; rows of the index cannot be removed).
