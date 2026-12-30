@@ -1,4 +1,4 @@
-# Result 1229_222413_lead-core_gt14 (complete, 04:43 UTC, by GT14)
+# Result 1229_222413_lead-core_gt14 (complete, 09:06 UTC, by GT14)
 - branch: claude/cloud-z-r29 @ 6cde80064; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
 - **75 pass, 8 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 24
 
