@@ -514,6 +514,9 @@ static func skeleton(c: PoiCanvas, x: float, z: float, y := -1.0) -> void:
 		c.fill("canvas", i - 2, g, k - 6, i + 1, g, k + 6)
 		c.fill("canvas", i - 1, g + 1, k - 6, i, g + 1, k + 3)
 		return
+	if PoiFine.on(c):
+		PoiFine.put(c, "bones", c.at_m(i, g, k), Basis(Vector3.UP, (c.h(i, k, 41) - 0.5) * 0.8))
+		return
 	c.fill("bone", i - 1, g, k - 7, i, g + 1, k - 6)
 	c.fill("dark", i - 1, g + 1, k - 5, i, g + 1, k - 5)
 	c.fill("bone", i - 1, g, k - 4, i, g, k + 1)
@@ -805,6 +808,9 @@ static func arms(c: PoiCanvas, x: float, z: float, r: float, n: int, old: bool, 
 		if i < 8 or k < 8 or i >= c.sx - 9 or k >= c.sz - 9 or near_way(clear, Vector2(float(i - c.cx), float(k - c.cz)) * PoiCanvas.S) < 1.0:
 			continue
 		var g := c.ground_at(i, k)
+		if PoiFine.on(c):
+			_arm(c, c.at_m(i, g, k), role, old)
+			continue
 		match int(c.r01() * 6.0):
 			0, 1:
 				var ln := c.rint(13, 19)
@@ -826,6 +832,35 @@ static func arms(c: PoiCanvas, x: float, z: float, r: float, n: int, old: bool, 
 			_:
 				c.fill(role, i - 1, g, k - 1, i + 1, g + 2, k + 1)
 				c.fill("dark", i - 1, g + 1, k + 1, i + 1, g + 1, k + 1)
+
+
+## One of them, as it fell or was driven into the ground.
+static func _arm(c: PoiCanvas, at: Vector3, metal: String, old: bool) -> void:
+	var yaw := c.rrange(0.0, TAU)
+	var more := {"metal": metal, "wood": "deadwood" if old else "timber"}
+	match int(c.r01() * 9.0):
+		0, 1, 2:
+			more["snapped"] = c.r01() < 0.3
+			more["pennon"] = c.r01() < 0.35
+			more["long"] = c.rrange(1.8, 2.5)
+			PoiFine.put(c, "spear", at, PoiFine.stood(yaw, c.rrange(0.05, 0.6)), more)
+		3, 4:
+			PoiFine.put(c, "sword", at, PoiFine.stood(yaw, c.rrange(0.0, 0.4)), more)      # theme-lint: ok (a form of PoiFine)
+		5:
+			PoiFine.put(c, "axe", at + Vector3(0, 0.03, 0), PoiFine.stood(yaw, c.rrange(0.5, 1.2)), more)
+		6:
+			more["solid"] = false
+			PoiFine.put(c, "round_shield", at + Vector3(0, 0.04, 0), PoiFine.stood(yaw, c.rrange(-0.12, 0.3)), more)
+			if c.r01() < 0.6:
+				PoiFine.put(c, "arrow", at + Vector3(0.1, 0.08, 0.05), PoiFine.stood(yaw + 1.0, c.rrange(0.1, 0.6)), {"solid": false})
+		7:
+			more["solid"] = false
+			PoiFine.put(c, "kite_shield", at + Vector3(0, 0.06, 0), PoiFine.stood(yaw, -PI * 0.5 + c.rrange(0.03, 0.2)), more)
+		_:
+			more["solid"] = false
+			PoiFine.put(c, "helm", at + Vector3(0, 0.05, 0), PoiFine.stood(yaw, c.rrange(-1.4, 0.3)), more)      # theme-lint: ok (a form of PoiFine)
+	for _a in int(c.r01() * 3.0):                                 # arrows, wherever men stood close
+		PoiFine.put(c, "arrow", at + Vector3(c.rrange(-0.7, 0.7), 0.0, c.rrange(-0.7, 0.7)), PoiFine.stood(yaw + c.rrange(-0.3, 0.3), c.rrange(0.3, 0.8)), {"solid": false})
 
 
 ## A cart broken where it stood: the bed on one axle, a wheel off and lying, its load gone or burnt.
@@ -853,6 +888,9 @@ static func broken_cart(c: PoiCanvas, x: float, z: float, along_x: bool, burnt :
 		else:
 			var q := Vector2i(wx + 5, wk + 8)
 			var gg := c.ground_at(q.x, q.y)
+			if PoiFine.on(c):                                    # it lies where it rolled to
+				PoiFine.put(c, "wheel", c.at_m(q.x, gg, q.y) + Vector3(0, 0.08, 0), PoiFine.stood(c.h(q.x, q.y) * TAU, PI * 0.5 - 0.06), {"r": 0.68, "wood": wood, "gone": 3, "metal": "rust", "solid": false})
+				continue
 			for t in 28:
 				var a := float(t) * TAU / 28.0
 				c.fill(wood, q.x + int(roundf(cos(a) * 5.0)), gg, q.y + int(roundf(sin(a) * 5.0)), q.x + int(roundf(cos(a) * 5.0)), gg, q.y + int(roundf(sin(a) * 5.0)))
@@ -863,6 +901,9 @@ static func broken_cart(c: PoiCanvas, x: float, z: float, along_x: bool, burnt :
 
 ## A wheel standing on its rim: spokes, hub; its plane along X (or along Z).
 static func wheel(c: PoiCanvas, at: Vector3, r: float, along_x: bool, role := "timber") -> void:
+	if PoiFine.on(c):
+		PoiFine.put(c, "wheel", c.at_m(int(at.x), int(at.y), int(at.z)) + Vector3(0, 0.0625, 0), Basis.IDENTITY if along_x else Basis(Vector3.UP, PI * 0.5), {"r": (r + 0.5) * PoiCanvas.S, "wood": role})
+		return
 	for t in int(r * 8.0):
 		var a := float(t) * TAU / (r * 8.0)
 		var u := int(roundf(cos(a) * r))
@@ -882,6 +923,10 @@ static func grave(c: PoiCanvas, x: float, z: float, fresh: bool, mark := 0) -> v
 	var g := c.ground_at(i, k)
 	c.fill("soil" if fresh else "ground", i - 4, g - 2, k - 7, i + 3, g, k + 7)
 	c.fill("soil" if fresh else "ground", i - 3, g + 1, k - 6, i + 2, g + 1, k + 6)
+	if mark != 1 and PoiFine.on(c):
+		PoiFine.put(c, "cross", c.at_m(i, g, k - 8), Basis(Vector3.UP, (c.h(i, k, 43) - 0.5) * 0.5) * Basis(Vector3.BACK, (c.h(i, k, 44) - 0.5) * (0.1 if fresh else 0.4)),
+			{"wood": "timber" if fresh else "deadwood", "helm": mark != 0, "metal": "rust", "solid": true})      # theme-lint: ok (a form of PoiFine)
+		return
 	match mark:
 		0:
 			c.fill("timber" if fresh else "deadwood", i - 1, g - 2, k - 9, i, g + 9, k - 8)

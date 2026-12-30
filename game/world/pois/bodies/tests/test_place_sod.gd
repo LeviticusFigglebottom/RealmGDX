@@ -16,6 +16,8 @@ extends SceneTree
 ##        every edge of the mesh still has its fellow, a doorway's too
 ##   SD13 a ship's planks run from end to end where their voxels were, a stove hole stays a hole, and none of the voxels is left
 ##   SD14 a timber keeps its grain: its broad faces are parted along and across, light and dark, and lie in the same planes as its plain walls
+##   SD15 what is carved in fine (PoiFine) stands where it was told, mirrored too, no larger than a thing of its name, seen in more tones than one,
+##        nearer than the ground by a hand at the most, and is stopped at by few faces
 ##   planted: with the steps left in, and with a mound's fill all taken out, SD1 and SD4 are red
 ## Run: godot --headless --path game --script res://world/pois/bodies/tests/test_place_sod.gd   Exit code = failures.
 
@@ -299,8 +301,11 @@ func _limbs() -> void:
 	var arr: Array = got["near"]
 	var seen: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 	var tones := {}
+	var light := 0.0
 	for col: Color in arr[Mesh.ARRAY_COLOR] as PackedColorArray:
-		tones["%.2f" % snappedf(col.get_luminance(), 0.01)] = true
+		light = maxf(light, col.get_luminance())
+	for col: Color in arr[Mesh.ARRAY_COLOR] as PackedColorArray:
+		tones[snappedf(col.get_luminance() / light, 0.05)] = true
 	var past := 0.0
 	for p in seen:
 		var d2 := p - Vector3(-20 + 1, 1 + 1, -6 + 1) * PoiCanvas.S
@@ -321,6 +326,48 @@ func _limbs() -> void:
 			if off_it.x < 12 or off_it.y > 0 or left > 6:
 				bad.append("%d%s %s %d" % [quarter, "m" if mirror else "", off_it, left])
 	_ok(bad.is_empty(), "SD10 ... and goes along with what was drawn apart, turned and mirrored: %s" % [bad])
+
+
+const CARVED := {"spear": 2.8, "sword": 1.2, "axe": 0.9, "arrow": 0.8, "helm": 0.4, "round_shield": 0.5, "kite_shield": 1.1, "banner": 4.9, "coat": 2.0, "wheel": 0.6,
+	"barrel": 1.0, "basket": 1.1, "skull": 0.3, "spade": 1.2, "bones": 1.2, "cross": 1.3}
+
+
+func _carved() -> void:
+	var bad: Array[String] = []
+	var most := 0
+	for what: String in CARVED:
+		var feet: Array[Vector3] = []
+		for over: bool in [false, true]:
+			var c := PoiCanvas.new(PoiStyle.make("hearthfolk", "temperate_meadow"), Vector2(6.0, 6.0), 8.0, 0.5, 5, "intact", "low")
+			Gem.open(c)
+			var at := Vector3(2.0, 0.5, -1.0)
+			PoiFine.put(c, what, at, PoiFine.stood(0.7, 0.2))
+			if over:
+				Gem.turned(c)
+				at.x = PoiCanvas.S - at.x
+			var got := Gem.lay(c, c.vol.get_data(), true)
+			var arr: Array = got["near"]
+			var seen: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var tones := {}
+			var light := 0.0
+			var low := INF
+			var far := 0.0
+			var sum := Vector3.ZERO
+			for q in seen.size():
+				far = maxf(far, seen[q].distance_to(at))
+				low = minf(low, seen[q].y - at.y)
+				sum += seen[q] / float(seen.size())
+				light = maxf(light, (arr[Mesh.ARRAY_COLOR] as PackedColorArray)[q].get_luminance())
+			for col: Color in arr[Mesh.ARRAY_COLOR] as PackedColorArray:
+				tones[snappedf(col.get_luminance() / light, 0.05)] = true
+			sum.x = PoiCanvas.S - sum.x if over else sum.x
+			feet.append(sum)
+			most = maxi(most, seen.size() / 3)
+			if seen.is_empty() or far > float(CARVED[what]) + 0.35 or far < float(CARVED[what]) * 0.5 or tones.size() < 5 or (got["faces"] as PackedVector3Array).size() > 36:
+				bad.append("%s%s: %d faces, reaches %.2f m, %d tones, %d faces to stop at" % [what, " mirrored" if over else "", seen.size() / 3, far, tones.size(), (got["faces"] as PackedVector3Array).size() / 3])
+		if feet[0].distance_to(feet[1]) > 0.02:
+			bad.append("%s: mirrored it stands elsewhere: %s, %s" % [what, feet[0], feet[1]])
+	_ok(bad.is_empty() and most < 2200, "SD15 what is carved stands where it was told (%d faces at most): %s" % [most, bad])
 
 
 ## A tower with a door under a cone. How far the corners of its faces lie off the true wall: [the farthest, how many were asked].
@@ -509,5 +556,6 @@ func _run() -> void:
 	_rounds()
 	_hulls()
 	_hill_rock()
+	_carved()
 	print("FAILS %d" % _failed)
 	quit(_failed)

@@ -4,7 +4,8 @@ extends RefCounted
 ##   seed     how the bank bends and how far it reaches at either end, where it breaks for the bowmen, one shelter to three and where, the fire,
 ##            how high the standard is, which end the great shield on wheels stands
 ##   card     help: the ditch is longer by what he dug, fresh earth on the bank, more baskets
-##   state    abandoned (the siege is over): the bank slumped, the wicker down, no shelters
+##   state    abandoned (the siege is over): the bank slumped, the wicker down, no shelters, the engine burnt where it stood
+## What one remembers of it: the great engine, its arm hauled down and its stone in the sling, higher than the bank and aimed at the town.
 
 const S := preload("res://world/pois/setpieces/poi_setpiece_grammar.gd")
 const HALF := 13.0
@@ -42,16 +43,17 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 				c.fill_id(c.shade("soil", i / 3, k / 3), i, g, k, i, g + n - 1, k)
 			elif z - o > -4.6 and z - o < -3.7:
 				c.fill_id(c.shade("soil", i / 3, k / 2), i, g - 1, k, i, g - 1, k)
+	_engine(c, -side * (8.8 + 1.4 * c.h(9, 1)), 2.7, side, gone)
 	if not gone:
 		_wicker(c, gap, side, helped, ends)
 		# Shelters, one to three, never across the way from the fire to the digging.
-		var spots := [side * (7.2 + 1.6 * c.h(5, 1)), -side * (3.8 + 0.9 * c.h(5, 2)), -side * (8.8 + 0.9 * c.h(5, 3))]
-		for q in 1 + int(c.h(5, 4) * 3.0):
+		var spots := [side * (7.2 + 1.6 * c.h(5, 1)), -side * (3.8 + 0.9 * c.h(5, 2)), side * 3.6]
+		for q in 1 + int(c.h(5, 4) * 2.0):
 			var hx: float = spots.pop_at(int(c.h(5, q + 5) * 0.999 * spots.size()))
 			y.draw("lean_to", c, hx, 1.4 + 1.8 * c.h(5, q + 8), 2, {"w": 2.8 + 1.0 * c.h(6, q), "d": 2.2, "h": 1.6 + 0.5 * c.h(7, q)})
 		y.draw("fire", c, 0.0, 1.0, 0, {"r": 0.6})
 		c.light(Vector3(0.0, 0.6, 1.0), Color(String((PoiStyle._json(S.DIR + "_u_lights.json").get("lights", {}) as Dictionary).get("fire", "white"))), 1.6, 8.0)
-		y.draw("barrels", c, -side * (8.8 + 2.4 * c.h(8, 1)), 0.4 + 3.6 * c.h(8, 2), 0, {"n": 2})
+		y.draw("barrels", c, -side * (4.2 + 0.8 * c.h(8, 1)), 5.6 + 0.8 * c.h(8, 2), 0, {"n": 2})
 		y.draw("weapons", c, -side * (2.6 + 3.0 * c.h(8, 3)), 4.2 + 0.8 * c.h(8, 4), 0, {})
 		y.draw("banner", c, -side * (6.0 + 5.6 * c.h(8, 5)), -1.8, 0, {"h": 3.4 + 3.2 * c.h(8, 6)})
 		_mantlet(c, side * (8.8 + 1.8 * c.h(8, 7)), -0.4 + 2.2 * c.h(8, 8))
@@ -63,8 +65,58 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var o2 := maxf(_bend(c, at), 0.0)
 	for q in 2 + (3 if helped else 0):
 		_basket(c, at - side * 0.9 * float(q % 3), -2.6 + o2 + 0.9 * float(q / 3), q < 2 and not helped)
-	c.beam("timber", Vector3(c.vi(at + side * 0.8), c.gy, c.vk(-2.7 + o2)), Vector3(c.vi(at + side * 0.8), c.gy + 10, c.vk(-3.1 + o2)), 1)
+	PoiFine.put(c, "spade", Vector3(at + side * 0.8, 0.0, -2.7 + o2), PoiFine.stood(PI, 0.3))
 	c.hook("act:help", Vector3(at, 0.0, -1.5 + o2), PI)
+
+
+## The great engine: two frames on a sledge, an axle between them, a long arm with a chest of earth at its short end; hauled down to its windlass,
+## a stone in the sling and more in a heap beside it. `burnt`: what a sally or its own crew left of it.
+static func _engine(c: PoiCanvas, x: float, z: float, side: float, burnt: bool) -> void:
+	var wood := "char" if burnt else "timber"
+	var big := 0.88 + 0.42 * c.h(9, 2)                           # no two engineers build to one measure
+	var at := func(dx: float, y: float, dz: float) -> Vector3: return Vector3((x + dx) * PoiCanvas.INV + float(c.cx), y * big * PoiCanvas.INV + float(c.gy), (z + dz) * PoiCanvas.INV + float(c.cz))
+	var bar := func(role: String, a: Vector3, b: Vector3, thick: int) -> void: c.beam(role, at.call(a.x, a.y, a.z), at.call(b.x, b.y, b.z), thick)
+	for s: float in [-1.0, 1.0]:
+		if burnt and s == side:                                    # one frame has come down and lies beside it
+			bar.call(wood, Vector3(s * 1.2, 0.05, -2.2), Vector3(s * 2.0, 0.10, 1.9), 2)
+			bar.call(wood, Vector3(s * 1.5, 0.05, -1.2), Vector3(s * 2.6, 0.15, 0.9), 2)
+			continue
+		bar.call(wood, Vector3(s * 1.15, 0.05, -2.5), Vector3(s * 1.15, 0.05, 2.7), 3)
+		var up := 2.4 if burnt else 3.5
+		bar.call(wood, Vector3(s * 1.15, 0.3, -1.6), Vector3(s * 0.85, up, -0.1), 2)
+		bar.call(wood, Vector3(s * 1.15, 0.3, 1.6), Vector3(s * 0.85, up, 0.1), 2)
+		bar.call(wood, Vector3(s * 1.05, 1.5, -1.05), Vector3(s * 1.05, 1.5, 1.05), 1)
+		bar.call(wood, Vector3(s * 1.9, 0.1, 0.0), Vector3(s * 1.0, 1.9, 0.0), 1)      # shores to either side
+	bar.call(wood, Vector3(-1.2, 0.2, -2.3), Vector3(1.2, 0.2, -2.3), 2)
+	bar.call(wood, Vector3(-1.2, 0.2, 2.4), Vector3(1.2, 0.2, 2.4), 2)
+	if burnt:
+		bar.call("char", Vector3(-0.4, 0.15, -1.9), Vector3(0.7, 0.9, 3.6), 2)      # the arm across the sledge
+		c.disc("char", c.vi(x), c.vk(z), 9.0, c.gy - 1, c.gy - 1, 1)
+		return
+	bar.call("bark", Vector3(-1.15, 3.55, 0.0), Vector3(1.15, 3.55, 0.0), 2)
+	bar.call("timber", Vector3(0.0, 4.3, -1.35), Vector3(0.0, 0.75, 4.9), 2)
+	# The chest of earth, banded with iron, hung from the short end.
+	var i := c.vi(x)
+	var k := c.vk(z - 1.35)
+	c.bands("plank", i - 5, c.vy(2.35 * big), k - 4, i + 6, c.vy(3.6 * big), k + 4, 2)
+	c.fill("soil", i - 4, c.vy(3.6 * big), k - 3, i + 5, c.vy(3.6 * big) + 1, k + 3)
+	for y: float in [2.6, 3.35]:
+		c.fill("iron", i - 5, c.vy(y * big), k - 5, i + 6, c.vy(y * big), k - 5)      # theme-lint: ok (a palette role of PoiStyle)
+		c.fill("iron", i - 5, c.vy(y * big), k + 5, i + 6, c.vy(y * big), k + 5)      # theme-lint: ok (a palette role of PoiStyle)
+	for s: float in [-1.0, 1.0]:
+		bar.call("bark", Vector3(s * 0.5, 3.6, -1.35), Vector3(s * 0.12, 4.35, -1.35), 1)
+	# The windlass that hauled it down, its handspikes, the rope to the arm, the sling with its stone under the frame.
+	bar.call("bark", Vector3(-1.1, 0.7, 2.45), Vector3(1.1, 0.7, 2.45), 2)
+	for q in 4:
+		var a := float(q) * PI * 0.5 + 0.5
+		bar.call("timber", Vector3(1.3, 0.7, 2.45), Vector3(1.3, 0.7 + 0.62 * sin(a), 2.45 + 0.62 * cos(a)), 1)
+	bar.call("hide", Vector3(0.1, 0.8, 2.5), Vector3(0.1, 1.35, 3.7), 1)
+	bar.call("hide", Vector3(0.1, 0.75, 4.7), Vector3(0.1, 0.35, 1.0), 1)
+	c.blob("stone", at.call(0.1, 0.35, 0.8), Vector3(3.2, 2.8, 3.2), 0.12)
+	for q in 6:                                                    # the heap: what it has still to say
+		var p := Vector2(x - side * 1.9 + float(q % 3) * 0.55 * -side + 0.1 * c.h(q, 91), z - 0.9 + float(q / 3) * 0.6)
+		c.blob("stone", Vector3(c.vi(p.x), c.gy + 1, c.vk(p.y)), Vector3(2.4, 2.2, 2.4), 0.2)
+	c.take(x, z, 1.9, 3.0)
 
 
 ## How far forward of a straight line the bank lies at `x`: it follows the ground round the town, never quite the same.
@@ -100,8 +152,7 @@ static func _top(c: PoiCanvas, i: int, k: int) -> int:
 
 ## A basket of earth, or an empty one.
 static func _basket(c: PoiCanvas, x: float, z: float, empty: bool) -> void:
-	c.ring("straw", c.vi(x), c.vk(z), 3.2, 2.2, c.gy, c.gy + 6)
-	c.disc("soil", c.vi(x), c.vk(z), 2.2, c.gy, c.gy + (1 if empty else 6), 1)
+	PoiFine.put(c, "basket", c.at_m(c.vi(x), c.gy, c.vk(z)), PoiFine.stood(x * 3.0, 0.04), {"full": not empty})
 
 
 ## The great shield on two wheels, pushed before those who go up to the wall.
@@ -114,7 +165,5 @@ static func _mantlet(c: PoiCanvas, x: float, z: float) -> void:
 	c.beam("timber", Vector3(i, c.gy + 13, k + 2), Vector3(i, c.gy, k + 11), 2)
 	c.beam("timber", Vector3(i - 8, c.gy + 4, k + 4), Vector3(i + 8, c.gy + 4, k + 4), 2)
 	for s: int in [-1, 1]:
-		for a in 24:
-			var t := TAU * a / 24.0
-			c.fill("timber", i + s * 10, c.gy + 4 + int(roundf(sin(t) * 4.0)), k + 4 + int(roundf(cos(t) * 4.0)), i + s * 10, c.gy + 4 + int(roundf(sin(t) * 4.0)), k + 4 + int(roundf(cos(t) * 4.0)))
+		PoiFine.put(c, "wheel", c.at_m(i + s * 10, c.gy, k + 4) + Vector3(0, 0.56, 0), Basis(Vector3.UP, PI * 0.5), {"r": 0.56})
 		c.fill("timber", i + s * 10, c.gy + 4, k, i + s * 10, c.gy + 4, k + 8)

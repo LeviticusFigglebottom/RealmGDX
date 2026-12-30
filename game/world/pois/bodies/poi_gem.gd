@@ -162,6 +162,9 @@ static func brought(sub: PoiCanvas, c: PoiCanvas, at: Vector3i, quarter: int, mi
 			"slab":
 				out["m"] = bb * ((gem["m"] as Vector3) - from) + to
 				out["bb"] = bb * (gem["bb"] as Basis)
+			"fine":
+				var foot := bb * Vector3(-0.5, float(sub.gy), -0.5) + to - Vector3(c.cx, c.gy, c.cz)
+				out["xf"] = Transform3D(bb, foot * PoiCanvas.S) * (gem["xf"] as Transform3D)
 			_:
 				continue                                         # (none of those is drawn apart)
 		var cells := PackedInt32Array()
@@ -220,7 +223,9 @@ static func lay(c: PoiCanvas, vol_d: PackedByteArray, visuals: bool) -> Dictiona
 		far.over = near.over
 		bent.over = near.over
 		stiff.over = near.over
-		if String(gem["form"]) == "limb":
+		if String(gem["form"]) == "fine":
+			PoiFine.carve(c, gem, bent if visuals else null, far, stiff)
+		elif String(gem["form"]) == "limb":
 			_limb(c, bent if visuals else null, stiff, far, gem, o, was)
 		elif String(gem["form"]) == "slab":
 			_slab(c, bent if visuals else null, stiff, far, gem, o, was, worn)

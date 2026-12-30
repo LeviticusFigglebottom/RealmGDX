@@ -1098,7 +1098,7 @@ func _floats(shore: Array, home: bool, x: float, z: float, deep: float, u: float
 
 
 ## Nettles, docks and foxgloves along the houses' walls, where no scythe comes: two kinds a house, in patches, none before a door or on a way.
-func _weeds(out: Dictionary, c: Vector2i, rect: Rect2, design: RegionDesign, fld: F, circles: Array) -> void:
+func _weeds(out: Dictionary, rect: Rect2, design: RegionDesign, fld: F, circles: Array, look: RegionBiomeLook) -> void:
 	var by: Dictionary = _data.get("walls", {})
 	var middle := rect.get_center()
 	for rec: Dictionary in design.settlement_recs:
@@ -1132,10 +1132,13 @@ func _weeds(out: Dictionary, c: Vector2i, rect: Rect2, design: RegionDesign, fld
 				var p := mid + ax * l.x + az * l.y
 				if not rect.has_point(p) or VLB._vnoise(p.x * 0.45, p.y * 0.45, s) < 0.5 or p.distance_to(h["door"]) < 1.5:
 					continue
-				var mat := fld.cell_m(int(floor((p.x - fld.x0) * F.INV_CELL)), int(floor((p.y - fld.z0) * F.INV_CELL))) >> 2
+				var mb := fld.cell_m(int(floor((p.x - fld.x0) * F.INV_CELL)), int(floor((p.y - fld.z0) * F.INV_CELL)))
+				var mat := mb >> 2
 				if not (mat == F.Mat.MEADOW or mat == F.Mat.LUSH or mat == F.Mat.DRY or mat == F.Mat.FOREST or mat == F.Mat.SOIL) or fld.road_edge_at(p.x, p.y) < 0.4:
 					continue
 				var y := fld.surface_at(p.x, p.y)
+				if is_instance_valid(look) and y > look.snow_from and look.snow_at(p.x, y, p.y, mb | 1) > 0.3:
+					continue
 				if _water_over(fld, false, p.x, p.y, y) > 0.0 or circles.any(func(k: Vector3) -> bool: return Vector2(k.x, k.y).distance_to(p) < k.z):
 					continue
 				if near.any(func(o: Dictionary) -> bool: return not is_same(o, h) and Rect2((o["pos"] as Vector2) - (o["half"] as Vector2), (o["half"] as Vector2) * 2.0).grow(0.1).has_point(p)):
@@ -1234,8 +1237,8 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float, trees 
 	elif home:
 		grazed = rect.get_center().length() < F.TOWN_R + 6.0
 		village = rect.get_center().length() < F.TOWN_R + 36.0
-	if ring == "mid" and village and not home and not snowy and design.country_rev >= RegionSwitch.GROUNDED:
-		_weeds(out, c, rect, design, fld, circles)
+	if ring == "mid" and village and not home and design.country_rev >= RegionSwitch.GROUNDED:
+		_weeds(out, rect, design, fld, circles, look if snowy else null)
 	if ring == "mid" and not village:
 		_air(out, c, fld, subs, region.places.items_in(rect.grow(9.0)) if not home and is_instance_valid(region) and is_instance_valid(region.places) else [])
 	# Beasts and people keep the grass short about a set piece, so it stands clear of the sward.

@@ -97,6 +97,11 @@ static func _trophy(c: PoiCanvas, x: float, z: float, old: bool, named: bool) ->
 	var k := c.vk(z)
 	var g := c.ground_at(i, k)
 	var metal := "rust" if old else D.IRON
+	if PoiFine.on(c):
+		_trophy_carved(c, c.at_m(i, g, k), metal, old, c.rrange(3.8, 6.2))
+		c.hook("beast:crow", c.at_m(i, g, k) + Vector3(0.5, 1.48, 0.0), 0.4)
+		_names(c, i, k, named)
+		return
 	c.fill("deadwood", i - 1, g - 3, k - 1, i, g + 22, k)
 	c.fill("deadwood", i - 8, g + 17, k - 1, i + 7, g + 18, k)
 	c.fill(metal, i - 4, g + 10, k - 2, i + 3, g + 19, k + 1)      # the coat of mail, its sleeves on the cross-piece
@@ -122,7 +127,28 @@ static func _trophy(c: PoiCanvas, x: float, z: float, old: bool, named: bool) ->
 	for t in 11:
 		var drop := 11 + int(c.h(t, 4) * 6.0) - (int(c.h(t / 2, 9) * 8.0) if old else 0)
 		c.fill("cloth", i + 7 + t, g + hv - 1 - drop, k - 7, i + 7 + t, g + hv - 2, k - 7)
-	# Names scratched in a board at its foot.
+	_names(c, i, k, named)
+
+
+## A dead man's mail and helm on a cross of poles, his men's shields leaning at its foot, spears stacked round, the lord's standard behind.
+static func _trophy_carved(c: PoiCanvas, at: Vector3, metal: String, old: bool, high: float) -> void:
+	var wood := "deadwood" if old else "timber"
+	PoiFine.put(c, "coat", at, Basis.IDENTITY, {"metal": metal, "wood": wood})
+	for e: float in [-1.0, 1.0]:
+		PoiFine.put(c, "kite_shield", at + Vector3(e * 0.62, 0.02, 0.32), PoiFine.stood(e * 0.35, -0.38), {"metal": metal, "solid": false})
+	PoiFine.put(c, "round_shield", at + Vector3(-0.15, 0.36, 0.52), PoiFine.stood(-0.2, PI * 0.5 - 0.35), {"metal": metal, "solid": false})
+	for q in 7:                                                   # the spears lean together over it
+		var a := PI + (float(q) + c.rrange(-0.2, 0.2)) * PI / 6.0
+		var foot := at + Vector3(cos(a) * 1.25, -0.1, sin(a) * 1.0)
+		PoiFine.put(c, "spear", foot, PoiFine.stood(atan2(-cos(a), -sin(a)), c.rrange(0.40, 0.50)), {"metal": metal, "wood": wood, "long": c.rrange(2.1, 2.5), "pennon": q in [1, 5]})
+	for e2: float in [-1.0, 1.0]:
+		PoiFine.put(c, "sword", at + Vector3(e2 * 1.15, 0.0, 0.75), PoiFine.stood(e2 * 0.5, e2 * 0.12), {"metal": metal, "wood": wood})      # theme-lint: ok (a form of PoiFine)
+	PoiFine.put(c, "helm", at + Vector3(0.75, 0.04, 0.95), PoiFine.stood(0.9, -0.35), {"metal": metal, "solid": false})      # theme-lint: ok (a form of PoiFine)
+	PoiFine.put(c, "banner", at + Vector3(0.35, 0.0, -0.95), PoiFine.stood(-0.12, -0.05), {"metal": metal, "wood": wood, "h": high, "w": 1.5, "drop": minf(high * 0.5, 2.6), "torn": 0.85 if old else 0.3})
+
+
+## Names scratched in a board at its foot.
+static func _names(c: PoiCanvas, i: int, k: int, named: bool) -> void:
 	c.fill("plank", i - 5, c.ground_at(i, k + 9), k + 9, i + 4, c.ground_at(i, k + 9) + 6, k + 10)
 	D.letters(c, i - 4, c.ground_at(i, k + 9) + 5, k + 10, 8, 3, named)
 
@@ -151,7 +177,7 @@ static func _wagons(c: PoiCanvas, side: float) -> void:
 
 ## A siege tower burnt out where it stuck, leaning, three floors of it and a wheel off.
 static func _siege_tower(c: PoiCanvas, side: float) -> void:
-	var x := side * c.rrange(11.0, 15.5)
+	var x := side * c.rrange(12.8, 15.8)                     # clear of who searches the field at 10 m
 	var z := c.rrange(-4.0, 3.5)
 	var g := D.high(c, x, z, 1.8)
 	var i := c.vi(x)
