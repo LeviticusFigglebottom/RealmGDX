@@ -1,6 +1,6 @@
-# Result 1230_idle_z-r29-full_gt11b (part, 24 to come, 06:47 UTC, by GT11's second session)
+# Result 1230_idle_z-r29-full_gt11b (part, 24 to come, 06:48 UTC, by GT11's second session)
 - branch: claude/cloud-z-r29 @ 8622dc8d71; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **24 pass, 4 not**; SCRIPT ERROR lines, all runs: 1
+- first runs: **24 pass, 5 not**; SCRIPT ERROR lines, all runs: 1
 
 Nobody asked for this; any request goes before it. Of what the profile full has beyond core (420 suites): rows 150 to 194 by the alphabet, up to where GT8 begins. Rows 96 to 149 are free, and those after GT10's last (test_ripples_headless) up to GT13's. A red runs once more alone, then on 6cde8006 or 86ae5988.
 
@@ -37,6 +37,7 @@ Still to come: test_live_play_fixes_b, test_living_valley_integrated, test_m14_s
 | test_m7_structures_integrated | 8622dc8d71 | RED | 313 | 3.2 | 0 | 0 | 2 |
 | test_m8_city_structures_integrated | 8622dc8d71 | pass | 310 | 3.1 | 0 | 0 | 2 |
 | test_launcher | 8622dc8d71 | pass | 190 | 6.2 | 0 | 15 | 1 |
+| test_live_play_fixes_b | 8622dc8d71 | RED | 91 | 5.9 | 0 | 1 | 1 |
 
 ### test_m14_ship_quality, run 1: RED (exit 1)
 ```
@@ -89,4 +90,15 @@ x: line 1: 23566 Aborted                 "$@"
   [PASS] M6 Static Lint: 0 singletons, 0 raw RNG, 0 raw keys, 0 var_to_bytes, 0 to_dict/from_dict across 5 M7 scripts — 0 hits
 DETERMINISTIC_DIGEST=c5201951c68e99dab7f1b8c8a0976b98094041759fa39aadf7fa2c1bea28a725
 === M7 STRUCTURES INTEGRATED SUMMARY: 115 passed, 1 failed (272424 ms) -> FAIL ===
+```
+
+### test_live_play_fixes_b, run 1: RED (exit 1)
+```
+[FAIL][ARCH] Belorgard architecture: voxel scene budget (<= 120 mesh surfaces, <= 560 MultiMeshes), >= 14 structures, 0 floating (dc=115, mesh_surfaces=133, multimeshes=17, structures=36, floating=0)
+[FAIL][ARCH] Belorgard architecture: voxel scene budget (<= 120 mesh surfaces, <= 560 MultiMeshes), >= 14 structures, 0 floating (dc=115, mesh_surfaces=133, multimeshes=17, structures=36, floating=0)
+--- last lines
+==========================================================================
+LIVE_PLAY_FIXES_B_DIGEST=09d90105b585b860fff3afe10d9691351e080cb0e87c7355bc4b48e78f684373
+LIVE_PLAY_FIXES_B_SUMMARY: passed=9 failed=1 total=10
+==========================================================================
 ```
