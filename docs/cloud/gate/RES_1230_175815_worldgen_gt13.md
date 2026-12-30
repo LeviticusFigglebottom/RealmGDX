@@ -1,7 +1,7 @@
-# Result 1230_175815_worldgen_gt13 (part, 1 to come, 18:25 UTC, by GT13)
+# Result 1230_175815_worldgen_gt13 (finished, 18:30 UTC, by GT13)
 - branch: claude/prod-worldgen-four-try7 @ 4ea6b4d342; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, run directly with the suite's own --fixed-fps, up to 3 other jobs beside
 - **Taken by GT13, 18:08 UTC: test_quarters, test_settlement_placement, test_quarter_edge_places, test_settlement_dress, test_hamlets_whole.** What is not named here is free.
-- **0 pass, 4 not, 1 to come**; SCRIPT ERROR lines: 0; runs with leaks or orphans at exit: 0
+- **0 pass, 5 not, 0 to come**; SCRIPT ERROR lines: 0; runs with leaks or orphans at exit: 0
 
 
 - **test_settlement_placement: still four faults, the same four settlements as on 2a0f84a22a.** The three squares have 5 stalls now (4 before), 6 are the least for a town, so the last cure reached them but not all the way. The common ground of hamlet_2 is unchanged, 2.21 m off its land. The lines whole:
@@ -44,14 +44,13 @@ FAIL seed 2: the rule holds on 5 settlements (3 breaches)
 ```
 - **test_settlement_dress's three breaches are the first three of test_quarter_edge_places' ten faults** (seed 2: open at (-500.7, 440.2); street 1 across the edge at (-626.6, -769.3); open at (-627.7, -766.7)), and the same as on the commit of 1230_162503 (GT11). One cure turns both suites.
 
-Still to come: test_hamlets_whole
-
 | suite | commit | verdict | seconds | peak GB | jobs beside | SCRIPT ERROR |
 |---|---|---|---|---|---|---|
 | test_settlement_placement | 4ea6b4d342 | **red** | 346 | 3.2 | 2 | 0 |
 | test_quarters | 4ea6b4d342 | **red** | 351 | 3.3 | 1 | 0 |
 | test_quarter_edge_places | 4ea6b4d342 | **red** | 697 | 3.2 | 2 | 0 |
 | test_settlement_dress | 4ea6b4d342 | **red** | 302 | 3.2 | 1 | 0 |
+| test_hamlets_whole | 4ea6b4d342 | **red** | 432 | 3.2 | 1 | 0 |
 
 ### test_settlement_placement
 ```
@@ -74,4 +73,10 @@ FAIL QP1 50 quarters, 33 with a line, 4796 m of it, 76 ways in, 25 open on a sid
 ```
 FAIL seed 2: the rule holds on 5 settlements (3 breaches)
 SETTLEMENT DRESS: 1 FAILED
+```
+
+### test_hamlets_whole
+```
+FAIL the audit finds no fault in any of them ["4 hot hamlet_2: hamlet_2 quarter: a field lies 1.06 m off its land at (431.1891, 60.93359) (its land 23.94; pads (431.3, 64.4) 2.9/0.0 wide at 24.34, (431.2, 61.9) 2.9/0.0 wide at 24.21, (434.2, 61.8) 2.9/0.0 wide at 24.84, (431.2, 62.4) 2.1/0.0 wide at 24.19, (431.2, 60.4) 2.1/0.0 wide at 25.05, (431.0, 62.5) 1.3/0.0 wide at 24.40, (431.3, 61.0) 1.5/
+SUMMARY 1 FAILED
 ```
