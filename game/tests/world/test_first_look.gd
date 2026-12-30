@@ -282,19 +282,19 @@ func _run() -> void:
 	var rig: AtmosphereRig = v.atmosphere_rig
 	var dirs := {}
 	for h: float in [7.0, 12.0, 17.5]:
-		rig.set_hour(h)
+		rig.set_hour(DayLight.clock_hour(h))              # the sun's hours: the journey opens on a day of autumn
 		await process_frame
 		dirs[h] = rig.sun_light.global_basis.z          # toward the sun
 	_gate("FL05", dirs[7.0].x > 0.5 and dirs[17.5].x < -0.5 and dirs[12.0].y > 0.6
-			and AtmosphereRig.golden_factor_for_hour(18.0) > 0.9 and AtmosphereRig.blue_factor_for_hour(19.6) > AtmosphereRig.golden_factor_for_hour(19.6)
-			and AtmosphereRig.golden_factor_for_hour(12.0) + AtmosphereRig.blue_factor_for_hour(12.0) + AtmosphereRig.golden_factor_for_hour(0.0) + AtmosphereRig.blue_factor_for_hour(0.0) < 0.01,
+			and AtmosphereRig.golden_factor_for_hour(DayLight.clock_hour(18.0)) > 0.9 and AtmosphereRig.blue_factor_for_hour(DayLight.clock_hour(19.6)) > AtmosphereRig.golden_factor_for_hour(DayLight.clock_hour(19.6))
+			and AtmosphereRig.golden_factor_for_hour(DayLight.clock_hour(12.0)) + AtmosphereRig.blue_factor_for_hour(DayLight.clock_hour(12.0)) + AtmosphereRig.golden_factor_for_hour(DayLight.clock_hour(0.0)) + AtmosphereRig.blue_factor_for_hour(DayLight.clock_hour(0.0)) < 0.01,
 		"the day's light", str(dirs))
 	var lamp := FlagonDoor.of(v).get_node_or_null("FlagonLamp") as LightPool
 	rig.set_hour(12.0)
 	for _i in 3:
 		await process_frame
 	var noon := lamp.night if lamp != null else -1.0
-	rig.set_hour(18.0)
+	rig.set_hour(DayLight.clock_hour(18.0))
 	for _i in 3:
 		await process_frame
 	var omnis := lamp.find_children("*", "OmniLight3D", true, false) if lamp != null else []

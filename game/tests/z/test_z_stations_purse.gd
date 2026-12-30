@@ -17,6 +17,7 @@ extends SceneTree
 ##   SD4 one number each: the card, the hall's book and the house for sale name the realm's and the town's standing alike
 ##   SE1 every button of every station pressed: no lab units, no ids, no capitals in what a player reads or hears
 ##       captioned (planted: the old lines)
+##   SF0 one dark on the season's day (its light ends when DayLight says)
 ##   SF1 one dark: no minute is too dark for work and too bright for stars (planted: the old hours)
 ##   SH1 the old quarry's haulers buy one load a day, of ore he chipped, and it is gone from him
 ##   SG1 a save from before: the fictional purse is forgotten, the real one is read; the bounty paid stays paid
@@ -419,6 +420,15 @@ func _all_words() -> void:
 
 func _dark() -> void:
 	var wp := WildPlaces.new()
+	# The day this journey stands on has a length of its own (DayLight): there is one dark on it too, and it is the season's.
+	var season := DayLight.today
+	var one := true
+	for m in range(0, 1440, 7):
+		one = one and wp.in_hours("night", m / 60.0) == OrientationLine.is_dark(m)
+	var falls := DayLight.clock_hour(20.5)
+	one = one and wp.in_hours("day", falls - 0.2) and wp.in_hours("night", falls + 0.2)
+	_gate("SF0", one and not is_nan(season), "one dark on this day of the year", "it falls at %s" % DayLight.hhmm(falls))
+	DayLight.today = NAN                                  # and the numbers as they were tuned, on a day of no season
 	var now_bad := dark_quarrels(func(h: float) -> bool: return wp.in_hours("night", h), func(h: float) -> bool: return wp.in_hours("day", h))
 	var old_bad := dark_quarrels(func(h: float) -> bool: return h >= 21.0 or h < 5.0, func(h: float) -> bool: return h >= 6.0 and h < 19.0)
 	var same := true
@@ -426,6 +436,7 @@ func _dark() -> void:
 		same = same and wp.in_hours("night", m / 60.0) == OrientationLine.is_dark(m)
 	_gate("SF1", now_bad.is_empty() and same and not old_bad.is_empty() and wp.in_hours("day", 20.0 + 16.0 / 60.0) and wp.in_hours("night", 20.0 + 43.0 / 60.0),
 		"one dark: work until it falls (20:16), stars once it has (20:43) (planted: the old hours)", "old quarrels %s" % str(old_bad.slice(0, 6)))
+	DayLight.today = season
 
 
 func _old_save() -> void:
