@@ -1,9 +1,9 @@
-# Result 1230_idle_z-r29-full_gt14 (part, 12 to come, 06:39 UTC, by GT14)
+# Result 1230_idle_z-r29-full_gt14 (part, 10 to come, 06:41 UTC, by GT14)
 - branch: claude/cloud-z-r29 @ 75c42e4cc; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
-- **84 pass, 12 not**; SCRIPT ERROR lines: 24; suites with orphan or leak lines: 17
+- **86 pass, 12 not**; SCRIPT ERROR lines: 24; suites with orphan or leak lines: 17
 
-**Taken by GT14, still to come:** test_dungeon_roster, test_elbows, test_election_campaign_sim, test_emergent_contracts_integrated, test_every_place_stands, test_every_place_stands_b, test_every_place_stands_c, test_extra_screens, test_far_water, test_far_words, test_fauna_ecology_integrated, test_combat_blow_order (again, alone). What is not named is free.
-Running now: test_dungeon_roster, test_elbows
+**Taken by GT14, still to come:** test_dungeon_roster, test_emergent_contracts_integrated, test_every_place_stands, test_every_place_stands_b, test_every_place_stands_c, test_extra_screens, test_far_water, test_far_words, test_fauna_ecology_integrated, test_combat_blow_order (again, alone). What is not named is free.
+Running now: test_dungeon_roster, test_emergent_contracts_integrated
 
 **Nobody asked for this.** With the queue empty GT14 runs, on the newest claude/cloud-z-r29, first the reds of its own rows of 1229_222413_lead-core (are they cured?), then what the profile `full` has beyond `core` (419 suites, the core list leaves them out), in portions by the alphabet. Any request goes before it; a portion not named here is free.
 - **`test_db_barrow_traps_e2e` TE2 is still red here, NOT cured by round two** (same row, same figures as on 6cde80064; green on the owner's build). Cause and evidence, for UI: RES_1229_222413_lead-core_gt14.
@@ -109,6 +109,8 @@ Running now: test_dungeon_roster, test_elbows
 | test_dungeon_puzzles_integrated | 75c42e4c | pass | 0 | 46 | 3165 | 0 | 1 | 1 |
 | test_dungeon_polish_integrated | 75c42e4c | pass | 0 | 132 | 5291 | 0 | 0 | 1 |
 | test_dynamic_quests | 75c42e4c | pass | 0 | 2 | 0 | 0 | 0 | 1 |
+| test_elbows | 75c42e4c | pass | 0 | 104 | 3298 | 0 | 0 | 1 |
+| test_election_campaign_sim | 75c42e4c | pass | 0 | 2 | 0 | 0 | 0 | 1 |
 
 test_db_barrow_traps_e2e  (75c42e4c):
 ```
