@@ -7,9 +7,11 @@ Base `claude/cloud-z-r29` 72b32358a7, branch `claude/cloud-au-r29`. Nobody has l
 
 | Order | State | What is known |
 | --- | --- | --- |
-| 1 `test_world_audio_bridge` | in work | - |
-| 2 `test_places_voice` | in work | three lands and three dungeon kinds have no recipe: they sound like the meadow and like a cave |
-| 3 list of what is silent | in work | - |
+| 1 `test_world_audio_bridge` | **READY by itself: `claude/cloud-au-r29-bridge` 01a8605cba** (base 72b32358a7, one commit, the test only) | **A player does hear it: no fault in the game.** Who walks at a man now steps round him; the test's man ended 63 degrees beside the other, a guard covers 60, so the blows rightly went past it as hits. He stands face to face again; new rows find him beside and hold that a guard does not cover the side. 88/0, was 80/5 |
+| 2 `test_places_voice` | cured on `claude/cloud-au-r29` | Three lands sounded like the meadow (larks and cows among cactus), three dungeon kinds like a cave. Each has its own recipe from sounds that were there: 35/0, Python suite 404 of 404. Sheet `au/sheets/places/10_late_places.ogg` (1:37) |
+| 3 the list, and cures | list `au/SILENT.md`; cures on `claude/cloud-au-r29` a0ac655efc, its wider gates running | 1575 rows, 1575 files: nothing calls a missing file; events were not passed on. 17 cured, the rest named with the reason. `test_told_sounds` 24/0 |
+
+`chronicle/` untouched, no DLL, no made or held sound touched, nothing new made.
 
 ## HANDOFF 23 Dec
 For whoever takes over with no memory of this session. Nobody has ever listened to any of this: all is measured.
