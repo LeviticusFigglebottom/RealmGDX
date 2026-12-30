@@ -2,7 +2,7 @@
 
 ## Now (29 December)
 
-Heartbeat: 2026-12-30 00:47 UTC (running: 1229_224250_weapons-grace_gt9 test_fix_defeat; 36 suites waiting)
+Heartbeat: 2026-12-30 01:01 UTC (running: 1230_003713_ui-round2_gt9 test_w_one_ledger_journey; 30 suites waiting)
 
 - 2026-12-29 23:09 UTC: a new session has started; building the Linux toolchain, then part 4 of 6 of 1229_222413_lead-core from its end upwards.
 
