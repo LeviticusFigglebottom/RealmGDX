@@ -512,28 +512,51 @@ func t_fp_viewmodel() -> void:
 		await _clear()
 
 
+## His feet no longer shuffle under him with the body: each stays where it stands until the body has gone past it, and is then lifted and
+## set down the new way (RigAnimator.turns_feet, test_turns_round). Both step, neither is left behind, and the one that bears him does not slide.
 func t_turn_in_place() -> void:
+	await _turn_here(true)
+	RigAnimator.turns_feet = false                # planted: they go round with him
+	await _turn_here(false)
+	RigAnimator.turns_feet = true
+
+
+func _turn_here(good: bool) -> void:
 	var pc := _player(60, 100, Vector3(0, 0, -1))
 	var p := pc.actor
 	await _frames(20)
-	var gw := 0.0
-	var stepped := [0, 0]
 	var y0 := p.rotation.y
-	for i in 20:
-		_mouse(Vector2(40, 0))
+	var stepped := [0, 0]
+	var slides := 0.0                             # m/s
+	var spins := 0.0                              # rad/s
+	var was: Array[Transform3D] = []
+	var ground := INF
+	for i in 80:
+		if i < 20:
+			_mouse(Vector2(40, 0))
 		await _frames(1)
-		gw = maxf(gw, p.anim.gait_w)
 		if p.anim._turn_foot >= 0:
 			stepped[p.anim._turn_foot] += 1
+		var now: Array[Transform3D] = []
+		for b: StringName in [&"foot_r", &"foot_l"]:
+			now.append((p.rig.bones[b] as Node3D).global_transform)
+		if was.is_empty():
+			ground = minf(now[0].origin.y, now[1].origin.y)
+		else:
+			for k in 2:
+				if maxf(now[k].origin.y, was[k].origin.y) - ground < 0.004:
+					slides = maxf(slides, Vector2(now[k].origin.x - was[k].origin.x, now[k].origin.z - was[k].origin.z).length() * 60.0)
+					spins = maxf(spins, absf(angle_difference(atan2(was[k].basis.z.x, was[k].basis.z.z), atan2(now[k].basis.z.x, now[k].basis.z.z))) * 60.0)
+		was = now
+	if not good:
+		check(slides > 0.12 or spins > 0.6, "planted, feet that go round with the body: one that stands slides %.0f mm/s and turns %.2f rad/s" % [slides * 1000.0, spins])
+		await _clear()
+		return
 	check(absf(angle_difference(y0, p.rotation.y)) > 1.0, "body turned with the mouse (%.2f rad)" % angle_difference(y0, p.rotation.y))
-	# (His feet no longer shuffle under him with the body: each stays where it stands until the body has gone past it, and is then lifted
-	# and set down the new way: RigAnimator.turns_feet, test_turns_round. Here: both have stepped, and neither is left behind.)
-	for i in 60:
-		await _frames(1)
-		if p.anim._turn_foot >= 0:
-			stepped[p.anim._turn_foot] += 1
 	var left := maxf(absf(angle_difference(p.anim._foot_yaw[0], p.rotation.y)), absf(angle_difference(p.anim._foot_yaw[1], p.rotation.y)))
-	check(gw > 0.2 or stepped.min() > 0 and left < RigAnimator.TURN_FROM + 0.05, "feet step round while turning on the spot (frames in the air: right %d, left %d; %.2f rad behind the body in the end)" % [stepped[0], stepped[1], left])
+	check(stepped.min() > 0 and left < RigAnimator.TURN_FROM + 0.05, "feet step round while turning on the spot (frames in the air: right %d, left %d; %.2f rad behind the body in the end)" % [stepped[0], stepped[1], left])
+	check(slides < 0.12 and spins < 0.6, "a foot that bears him does not slide while he turns (%.0f mm/s, %.2f rad/s)" % [slides * 1000.0, spins])
+	await _clear()
 
 
 # ---------- combat ----------
