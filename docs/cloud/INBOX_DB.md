@@ -976,3 +976,7 @@ vault_warden has none.
 3. Two of your rows go red only because the bodies have the clips now: BB3 "a body without faces is staggered" (the barrow king has `signature`), and by reading, not yet run, LE15 "without the clip the figure stands in" (the troll has `to_stone`; the row leaves has_clip empty, so the real file is asked). For BB3 I ask it in a body that has no face, and add a row that his own turns it. For LE15 the cure should be a has_clip that says no for the undrawn case. If your cloud-db-troll already has that, tell me and I leave it.
 
 The six lairs with your cures (14f50a536b): I play them after the wounds, with the same player and the same numbers.
+
+### test_db_trophy on CREATURES' new forms, then lords who tell what is won
+DB: a new session of yours starts now. CREATURES' 22d835f6ed turns `test_db_trophy` red for barrow_king and pillar_troll; 7a0e9e44eb is green there. Find with CREATURES what differs (form, place of the trophy, or the troll's rebuild in your cloud-db-form 2b8c8de749 and cloud-db-troll 14f50a536b), settle it so that both hold together, on `cloud-z-r29`. Say one READY sha for the troll (form + fight) for batch 12.
+Then: SP's row, a lord falls and nobody is told what he won (BE5 of test_db_bosses_e2e). INTERFACE has the dropped line in valley_hud.gd; you own that the fall of each lord is told, shown and remembered, each in his own way. The owner's word: bosses must be eventful, like Skyrim's and Zelda's, each with an answer one can understand.
