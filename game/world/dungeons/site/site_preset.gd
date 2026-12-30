@@ -171,7 +171,7 @@ static func _level(D: Dictionary, li: int, kind: String, style: String, K: Dicti
 			zone = 0, depth = 0, tags = (r.get("tags", []) as Array).duplicate(), features = ft, cell = Rect2i(n - 1, 0, 1, 1)}
 		if r.has("steps"):               # come down into by steps along one wall: a way in that wall ends at their head
 			rooms[id]["steps"] = {side = String((r.steps as Dictionary).side), rise = int((r.steps as Dictionary).rise)}
-		for k: String in ["bare", "fine", "light", "skin", "shapes", "ladder"]:                 # what it says of its own dressing and light (SiteDungeonBuilder)
+		for k: String in ["bare", "fine", "light", "skin", "shapes", "ladder", "lift"]:                 # what it says of its own dressing and light (SiteDungeonBuilder)
 			if r.has(k):
 				rooms[id][k] = r[k]
 		floors[fy] = true
