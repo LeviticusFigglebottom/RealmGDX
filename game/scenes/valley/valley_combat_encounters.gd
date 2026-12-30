@@ -3124,7 +3124,7 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 				pos = went[0]
 				move_speed_actual = went[1]
 				closing = went[2]
-			elif FoeThrows.begin(self, f, row, dist, pool):
+			elif not _shot_at(f, dist) and FoeThrows.begin(self, f, row, dist, pool):
 				pass                                     # a net, a flask: he stands and throws
 			elif is_ranged and int(f["quiver"]) <= 0:
 				# Not one arrow left: the knife, and at him.
@@ -3209,7 +3209,7 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 					var cfg := EncounterTuning.under_fire()
 					var covered := not String(f["shield_kind"]).is_empty()
 					var slant := 0.0 if covered else UnderFire.side(f, sim_time, cfg) * float(cfg.weave_rad)
-					var pace_f := speed * (0.9 if covered else float(cfg.hurry))
+					var pace_f := speed * FoeTemper.mod(f, "forward_speed") * (0.9 if covered else float(cfg.hurry))
 					pos += dir_p.rotated(Vector3.UP, slant) * pace_f * dt
 					move_speed_actual = pace_f
 					closing = true
