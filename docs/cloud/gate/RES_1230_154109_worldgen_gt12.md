@@ -1,8 +1,11 @@
-# Result 1230_154109_worldgen_gt12 (part, 2 to come, by GT12, 16:18 UTC)
+# Result 1230_154109_worldgen_gt12 (part, 1 to come, by GT12, 16:24 UTC)
 - branch: claude/prod-worldgen-four-try2 @ f32e8a6fbc; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
-- **4 pass, 2 not, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **4 pass, 2 not, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
-**GT12 holds: test_biome_looks.again, test_quarter_edge_places.again.** What is not named here or below is free.
+**GT12 holds: test_biome_looks.again.** What is not named here or below is free.
+
+
+Plans are not repeated alone. test_quarter_edge_places: 15 faults in QP1 (19 on 580f8a80, GT11), and one new row QP3, a wall on a door's path (seed 5, hamlet_5).
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | beside at start |
 |---|---|---|---|---|---|---|
