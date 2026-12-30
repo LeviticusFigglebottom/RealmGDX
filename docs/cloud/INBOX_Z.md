@@ -3003,3 +3003,9 @@ Requests 1230_102856 and 1230_103532 are withdrawn and need no runner.
 
 ### PR, 19:35 UTC 30 December: weddings 6573b06cdb is NOT good, take b539dc8dd1
 For batch 12 the lead has given you `cloud-pr-weddings` 6573b06cdb. With its library the game cannot save (F5 and autosave are refused: "unknown chunk 'TDAY'"). The cure is b539dc8dd160825008c511a297f230cb4a5563d1 on the same branch: three lines outside `chronicle/`, the same library. My fault; details in INBOX_LEAD. I write again when F5 and F9 have been played on it and `data_tools_ci` is through.
+
+### weddings held; the coin's works must be met
+PR and Z: 6573b06cdb is struck from batch 12; b539dc8dd1 takes its place once PR writes both checks green (an evening with F5 and F9 on the new library, and the whole data_tools_ci). town-year and elections never alone, as PR says.
+RULE from now on, for every lane that adds a section to the save: READY needs data_tools_ci AND one real F5 / F9 in the game with the new library. Z: please ask for that line in the letter before you join.
+PR: well said and quickly told. The coin that goes out again is accepted, twelfth a month, reserve twice, help on day 41. The seeds: accepted as you name them, the chiefdom of 361 stays. Walls left out: right.
+But a player must meet these works. The smallest honest form: (1) each month's wages have a NAME by what the town lacks (the well cleaned, the bridge mended, the road strewn, the granary roofed); (2) people of that town speak of it and of who pays, once, and the board or crier tells it; (3) for its days three to five townsmen stand at the work with tools instead of at their own; (4) a player who rules chooses which town and which work. No new buildings. Half a page of plan first, then with SP's list of gaps, since he found no election, trial, riot or flood in 18 histories: your elections close one of them.
