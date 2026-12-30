@@ -1,7 +1,4 @@
-// The country's stone (voxel_terrain.gdshader, crag_stone and what it stands on), word for word, for the rock under the ground as well.
-// Two copies until the country's shader takes it from here: change neither alone.
-
-const float real_rock = 1.0;
+// The country's stone: its noise, and crag_stone. One source for the ground (voxel_terrain.gdshader) and the rock under it (interior_cut.gdshader).
 
 float h1(float n) {
 	return fract(sin(n * 91.3458) * 47453.5453);
@@ -32,8 +29,9 @@ float vnoise3(vec3 p) {
 // juts and run together where none does; cleft here and there by a joint through several beds, by finer ones that die out within one;
 // lichen on what is sound. Never courses and never blocks: those read as a wall. rgb = what the stone's colour is multiplied by,
 // a = lichen.
-// `wall` = 1 on the rock's own body (RockBody): it has real edges.
-vec4 crag_stone(vec3 p, vec3 nrm, float px, float wall) {
+// `wall` = 1 on the rock's own body (RockBody): it has real edges. `real` = 1 where bodies of rock stand in the ground (0: a journey from before
+// them), and joints are painted the fainter for it.
+vec4 crag_stone(vec3 p, vec3 nrm, float px, float wall, float real) {
 	float near = 1.0 - smoothstep(0.08, 0.30, px);
 	float broad = 1.0 - smoothstep(0.35, 1.6, px);
 	vec3 q = floor(p * 16.0 + 0.002) / 16.0;
@@ -69,7 +67,7 @@ vec4 crag_stone(vec3 p, vec3 nrm, float px, float wall) {
 	}
 	tone *= 0.76 + 0.40 * vnoise3(q * vec3(0.75, 1.3, 0.75) + 5.0);
 	tone *= 0.92 + 0.16 * mix(0.5, vnoise3(q * vec3(5.1, 7.3, 5.1)), near);           // pitted by weather
-	tone *= 1.0 - 0.62 * max(seam * 0.8 * (1.0 - 0.55 * wall), joint * near * (1.0 - wall) * (1.0 - 0.7 * real_rock));      // ... and painted joints ran across them as on a cloth
+	tone *= 1.0 - 0.62 * max(seam * 0.8 * (1.0 - 0.55 * wall), joint * near * (1.0 - wall) * (1.0 - 0.7 * real));      // ... and painted joints ran across them as on a cloth
 	tone *= 1.0 + 0.13 * smoothstep(0.90, 0.98, at) * lip * near;                     // the lip above takes the light
 	float lich = smoothstep(0.56, 0.68, vnoise3(q * vec3(0.8, 1.1, 0.8) + 37.0) * 0.7 + vnoise3(q * vec3(3.7, 3.9, 3.7) - 9.0) * 0.3);
 	vec3 tint = mix(vec3(1.0), vec3(1.06, 1.0, 0.91), h1(id + 29.0) * broad);        // a rusty bed, a grey one

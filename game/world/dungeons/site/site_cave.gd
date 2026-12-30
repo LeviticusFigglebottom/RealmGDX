@@ -10,13 +10,13 @@ const FineCraft := preload("res://world/grammar/fine_craft.gd")
 const S := 1.0 / 16.0
 const CUBE := 4
 const ROCK := ["drock", "ddirt", "sbasalt", "silt", "sash", "dmoss", "seep", "dcobble", "dplaster"]      # what a cave's shell is mixed of
-const HAND := 1.9                      # voxels
+const HAND := 1.6                      # voxels
 const DEEP := 2.1                      # a bed's hollow behind its brow
 const EVEN := 3                        # how often the skin is drawn smooth before its beds are cut
 const KIND := 6.0                      # the shader's mark for living rock
 const GAP := 2                         # ... corners of the lattice: a notch of half a metre
 const MEASURE := 0                     # RockBody's crag: strong beds, and ledges between them ...
-const SCALE := 5.0                     # ... built so many times too large and shrunk to a room
+const SCALE := 4.0                     # ... built so many times too large and shrunk to a room
 const CLEAR := 36                      # nothing hangs lower over a floor than this
 
 var d: PackedByteArray
@@ -27,9 +27,8 @@ var _wet := PackedByteArray()
 var _chalk := {}                       # the voxels of a scratch, and the rock put for them
 var _plain := 0
 var _seed := 0
-var _place := PackedVector3Array()     # cube by cube: its corner of the skin, how the face lies, which of its samples are rock, how full it is, its colour
+var _place := PackedVector3Array()     # cube by cube: its corner of the skin, how the face lies, how full it is, its colour
 var _lie := PackedVector3Array()
-var _seen := PackedInt32Array()
 var _share_of := PackedFloat32Array()
 var _tint := PackedColorArray()
 var _open := PackedByteArray()         # by the lattice's column: how open the floor lies, whether water stands
@@ -42,6 +41,13 @@ var _share := PackedFloat32Array()
 var _tones := PackedFloat32Array()
 var _jump := PackedFloat32Array()      # by the lattice's column: how far its joint block stands back, -1 not asked yet
 var _wide := 0
+var _column := PackedInt32Array()
+var _block := PackedInt32Array()       # corner by corner: the block of rock it belongs to, -1 on a floor; which bed and how high in it
+var _rise := PackedFloat32Array()
+var _gravel := PackedFloat32Array()
+var _first := PackedVector3Array()      # where the body's own face runs through each cube
+var ledge: Array = []                  # where broken stone lies on a ledge
+var only: Array[AABB] = []             # where the skin is wanted; empty: everywhere
 var cold := false                      # frozen: no brown earth, frost on what lies up
 
 
@@ -54,7 +60,8 @@ static func draw(built: Dictionary, off: Vector3, kept: Array[AABB], hand: RefCo
 	c.cold = String(built.get("kind", "")) == "ice_cavern" or String(built.get("style", "")) == "drift"
 	c._read(built["pal"] as VoxelPalette)
 	c._under_marks(built)
-	c._crumbs(built["pal"] as VoxelPalette, kept)
+	if (c.only as Array).is_empty():
+		c._crumbs(built["pal"] as VoxelPalette, kept)
 	return c._skin(off, kept)
 
 
@@ -138,13 +145,24 @@ func _skin(off: Vector3, kept: Array[AABB]) -> Dictionary:
 	_wide = nx
 	_jump.resize(nx * nz)
 	_jump.fill(-1.0)
+	_column.resize(nx * nz)
 	_lay_beds()
 	# the lattice's corners
 	var node := PackedByteArray()
 	node.resize(nx * ny * nz)
 	var q := 0
+	var want := PackedByteArray()                      # rows of the lattice that are asked for at all
+	want.resize(ny * nz)
+	want.fill(1 if only.is_empty() else 0)
+	for o8: AABB in only:
+		for j8 in range(maxi(0, floori(o8.position.y / CUBE) - 3), mini(ny, ceili(o8.end.y / CUBE) + 4)):
+			for k8 in range(maxi(0, floori(o8.position.z / CUBE) - 3), mini(nz, ceili(o8.end.z / CUBE) + 4)):
+				want[j8 * nz + k8] = 1
 	for j in ny:
 		for k in nz:
+			if want[j * nz + k] == 0:
+				q += nx
+				continue
 			var at := CUBE * (sz.x * k + lay * j)
 			for i in nx:
 				node[q] = _cls[d[at]]
@@ -164,6 +182,8 @@ func _skin(off: Vector3, kept: Array[AABB]) -> Dictionary:
 	for j in ny - 1:
 		for k in nz - 1:
 			var r0 := j * nz + k
+			if want[r0] == 0:
+				continue
 			if plain[r0] == 1 and plain[r0 + 1] == 1 and plain[r0 + nz] == 1 and plain[r0 + nz + 1] == 1:
 				continue
 			for i in nx - 1:
@@ -173,6 +193,14 @@ func _skin(off: Vector3, kept: Array[AABB]) -> Dictionary:
 					continue
 				var lo := Vector3i(i, j, k) * CUBE
 				var firm := 0 if (m & 4) != 0 else 1
+				if not only.is_empty():
+					var here := 0                      # 2: well inside, 1: at the rim, where the voxels stay under it
+					for o9: AABB in only:
+						var c9 := Vector3(lo) + Vector3.ONE * 2.0
+						here = maxi(here, (2 if o9.grow(-CUBE).has_point(c9) else 1) if o9.has_point(c9) else 0)
+					if here == 0:
+						continue
+					firm = mini(firm, here - 1)
 				for b: AABB in kept:
 					if b.intersects(AABB(Vector3(lo), Vector3.ONE * CUBE)):
 						firm = 0
@@ -182,8 +210,10 @@ func _skin(off: Vector3, kept: Array[AABB]) -> Dictionary:
 				sound.append(firm)
 				var fat := filled[n] | filled[n + 1] | filled[n + nx] | filled[n + nx + 1] | filled[n + up] | filled[n + up + 1] | filled[n + up + nx] | filled[n + up + nx + 1]
 				_gather(lo, PackedByteArray([node[n], node[n + 1], node[n + nx], node[n + nx + 1], node[n + up], node[n + up + 1], node[n + up + nx], node[n + up + nx + 1]]) if fat != 0 else PackedByteArray())
+	_first = _place.duplicate()
 	_smooth(mark, cubes, [1, -1, nx, -nx, up, -up])
 	_ground(mark, cubes, nx, nz)
+	_blocks(cubes)
 	for ci in cubes.size():
 		_carve(ci, Vector3(posmod(cubes[ci], nx), floori(cubes[ci] / float(up)), posmod(floori(cubes[ci] / float(nx)), nz)) * CUBE)
 	return _faces(off, node, mark, cubes, sound, nx, nz)
@@ -195,8 +225,8 @@ func _close(node: PackedByteArray, kept: Array[AABB], nx: int, ny: int, nz: int)
 	var out := PackedByteArray()
 	out.resize(node.size())
 	var up := nx * nz
+	var was := node.duplicate()                        # (true rock on both sides, not what another way has filled)
 	for step: int in [nx, 1, up]:
-		var was := node.duplicate()
 		var q := was.find(2)
 		while q >= 0:                                    # from each rock corner whose next is air: is there rock again soon
 			var a := q + step
@@ -235,7 +265,6 @@ func _gather(lo: Vector3i, corners: PackedByteArray) -> void:
 	var rock := 0
 	var tone := Color(0.0, 0.0, 0.0)
 	var wet := 0
-	var seen := 0                                      # which of the 27 looked at are rock
 	for b in 3:
 		for c in 3:
 			var at := lo.x + sz.x * (lo.z + c * 2) + lay * (lo.y + b * 2)
@@ -243,7 +272,6 @@ func _gather(lo: Vector3i, corners: PackedByteArray) -> void:
 				var id := d[at]
 				if _cls[id] == 2:
 					rock += 1
-					seen |= 1 << (a + 3 * c + 9 * b)
 					full += Vector3(a - 1, b - 1, c - 1)
 					tone += _tone[id]
 					wet += _wet[id]
@@ -276,7 +304,6 @@ func _gather(lo: Vector3i, corners: PackedByteArray) -> void:
 		p = Vector3(mid.x, lo.y + (h if n.y > 0.0 else CUBE - h), mid.z)
 	_place.append(p)
 	_lie.append(n)
-	_seen.append(seen)
 	_share_of.append(float(rock) / 27.0)
 	tone *= 1.0 / float(maxi(rock, 1))
 	tone.a = float(wet) / float(maxi(rock, 1))
@@ -328,7 +355,7 @@ func _ground(mark: PackedInt32Array, cubes: PackedInt32Array, nx: int, nz: int) 
 		if n.y < -0.6:                                  # few and large: one try in every square of a stride and a half
 			if posmod(i, 6) == int(VoxelVolume.hash3(floori(i / 6.0), floori(k / 6.0), _seed + 3) * 5.99) and posmod(k, 6) == int(VoxelVolume.hash3(floori(i / 6.0), floori(k / 6.0), _seed + 4) * 5.99):
 				var free := _free_under(p)
-				if VoxelVolume.hash3(i, k, _seed + 5) < 0.34 and free > CLEAR + 9:
+				if VoxelVolume.hash3(i, k, _seed + 5) < 0.30 and VoxelVolume.value_noise(i / 9.0, k / 9.0, _seed + 8) > 0.58 and free > CLEAR + 9:
 					roof.append([p, float(free - CLEAR), ci2])
 					var c := i + k * nx
 					if VoxelVolume.hash3(i, k, _seed + 6) < 0.6:
@@ -360,14 +387,13 @@ func _free_under(p: Vector3) -> int:
 func _carve(ci: int, lo: Vector3) -> void:
 	var n := _lie[ci]
 	var p := _place[ci]
-	var mid := lo + Vector3.ONE * (CUBE * 0.5)
 	var c := int(lo.x / CUBE) + _wide * int(lo.z / CUBE)
 	var tone := _tint[ci]
 	var damp := tone.a
 	var shade := 1.0
 	if n.y > 0.75:
 		# trodden bare and pale where one goes, dark grit toward the walls, black where water stands
-		var path := (1.0 - smoothstep(0.03, 0.10, absf(VoxelVolume.value_noise(p.x / 62.0, p.z / 62.0, _seed + 21) - 0.5))) * clampf((_open[c] - 5.0) / 3.0, 0.0, 1.0)
+		var path := (1.0 - smoothstep(0.075, 0.09, absf(VoxelVolume.value_noise(p.x / 62.0, p.z / 62.0, _seed + 21) - 0.5))) * clampf((_open[c] - 5.0) / 3.0, 0.0, 1.0)
 		var grit := VoxelVolume.value_noise(p.x / 9.0, p.z / 9.0, 22) - 0.5
 		shade = 0.62 + 0.42 * VoxelVolume.value_noise(p.x / 27.0, p.z / 27.0, 23) + 0.5 * grit * (1.0 - path) + 0.45 * path
 		shade *= lerpf(0.72, 1.0, clampf(_open[c] / 7.0, 0.0, 1.0))
@@ -378,26 +404,24 @@ func _carve(ci: int, lo: Vector3) -> void:
 		p.y = lerpf(p.y, _place[ci].y - 0.35, water)
 	else:
 		var got := _bedded(p, n)
-		var small := (VoxelVolume.hash3(floori(p.x / 5.0), floori(p.y / 4.0), floori(p.z / 5.0) + _seed) - 0.5) * got.z * 0.7        # breakage, at the edges and the foot alone
-		p -= n * (0.2 + DEEP * clampf(got.x + small * 0.5, 0.0, 1.0))
-		shade = lerpf(1.14, 0.46, got.x) * got.y
+		p -= n * (0.2 + DEEP * clampf(got.x, 0.0, 1.0))
+		shade = lerpf(1.10, 0.62, got.x) * got.y * lerpf(0.86, 1.12, VoxelVolume.hash3(_block[ci], 3, _seed))
 		var run := VoxelVolume.value_noise((p.x + p.z) / 7.0, p.y / 70.0, 811)      # where water comes down
-		damp = maxf(damp, smoothstep(0.66, 0.82, run))
-		shade *= lerpf(1.10, 0.70, clampf((_share_of[ci] - 0.35) * 1.6, 0.0, 1.0)) * lerpf(1.0, 0.5, damp)       # dark in the hollows
-		shade *= 0.86 + 0.28 * VoxelVolume.value_noise(p.x / 37.0 + p.y / 60.0, p.z / 37.0 - p.y / 53.0, 812)
-		# rock that would stand out unseen before the skin: the skin comes forward to it
-		if (absf(n.x) + absf(n.y) + absf(n.z)) * 2.0 + (mid - p).dot(n) > HAND:
-			var over := 0.0
-			for q in 27:
-				if (_seen[ci] >> q) & 1 == 1:
-					over = maxf(over, (mid + Vector3(posmod(q, 3) - 1, floori(q / 9.0) - 1, posmod(floori(q / 3.0), 3) - 1) * 1.5 - p).dot(n))
-			p += n * maxf(0.0, over + 0.3 - HAND)
+		damp = maxf(damp, smoothstep(0.70, 0.80, run))
+		shade *= lerpf(1.0, 0.45, damp)
+		if got.z > 0.5 and VoxelVolume.hash3(ci, 8, _seed) < 0.22:
+			ledge.append([p, ci])
+		var out := (p - _first[ci]).dot(n)             # never further from the body's face than a hand, before it or behind
+		p += n * (clampf(out, -HAND, HAND) - out)
 	if cold and n.y > 0.3:                             # frost on whatever lies up
 		var rime := smoothstep(0.3, 0.8, n.y) * (0.35 + 0.5 * VoxelVolume.value_noise(p.x / 11.0, p.z / 11.0, 24))
 		tone = tone.lerp(Color(0.72, 0.80, 0.88), rime)      # theme-lint: ok (rime, no skin)
 		shade = lerpf(shade, 1.0, rime)
+	if _block[ci] < 0:
+		_rise[ci] = 0.0
 	_place[ci] = p.clamp(lo + Vector3.ONE * 0.05, lo + Vector3.ONE * (CUBE - 0.05))
 	_tint[ci] = Color(tone.r * shade, tone.g * shade, tone.b * shade, 0.16 + 0.5 * damp)
+	_gravel[ci] = clampf(1.0 - (_open[c] - 3.0) / 6.0, 0.15, 1.0) if n.y > 0.75 else 0.0
 
 
 ## At `p`: how deep the rock is weathered out (0 the brow of a bed, 1 its hollow), the bed's own tone, how broken it is. The country's beds and joints.
@@ -407,13 +431,65 @@ func _bedded(p: Vector3, n: Vector3) -> Vector3:
 	var k := clampi(_beds.bsearch(rise), 1, _beds.size() - 1)
 	var at := (rise - _beds[k - 1]) / maxf(_beds[k] - _beds[k - 1], 0.01)      # 0 its foot, 1 its brow
 	var c := floori(p.x / float(CUBE)) + _wide * floori(p.z / float(CUBE))
-	if _jump[c] < 0.0:
-		var joint := RockBody._column(Vector2(m.x, m.z), RockBody.MASS_M[MEASURE], _seed)
-		_jump[c] = VoxelVolume.hash3(joint.x, joint.y, _seed)
+	_joint_of(c, m)
 	var jump := _jump[c] * (0.8 if posmod(k, 2) == 0 else 0.5)
 	var soft := (1.0 - smoothstep(0.10, 0.34, at)) * lerpf(0.65, 0.95, _share[k])
 	var edge := maxf(smoothstep(0.86, 0.96, at), 1.0 - smoothstep(0.0, 3.0, float(8 - _open_by(c))))
 	return Vector3(clampf(soft * (1.0 - 0.6 * maxf(n.y, 0.0)) + jump * 0.5, 0.0, 1.0), _tones[k], edge)
+
+
+## Which joint column a lattice column stands in: its number, and how far that column stands back.
+func _joint_of(c: int, m: Vector3) -> int:
+	if _jump[c] < 0.0:
+		var joint := RockBody._column(Vector2(m.x, m.z), RockBody.MASS_M[MEASURE], _seed)
+		_jump[c] = VoxelVolume.hash3(joint.x, joint.y, _seed)
+		_column[c] = (joint.x & 0xfff) | ((joint.y & 0xfff) << 12)
+	return _column[c]
+
+
+## Block by block, between two joints and two beds, one clean face: its corners go onto the plane that lies best among them. What is left
+## of the net's own ripple would be dough; the edges are where two such faces meet. Floors lie as they are.
+func _blocks(cubes: PackedInt32Array) -> void:
+	_block.resize(_place.size())
+	_block.fill(-1)
+	_rise.resize(_place.size())
+	_gravel.resize(_place.size())
+	var of := {}                                       # block -> its number
+	var mid: Array[Vector3] = []
+	var way: Array[Vector3] = []
+	var many := PackedInt32Array()
+	for ci in cubes.size():
+		var n := _lie[ci]
+		if n.y > 0.75:
+			continue
+		var p := _place[ci]
+		var m := p * (S * SCALE)
+		var rise := m.y - Vector2(m.x, m.z).dot(RockBody.DIP)
+		var k := clampi(_beds.bsearch(rise), 1, _beds.size() - 1)
+		_rise[ci] = float(k) + (rise - _beds[k - 1]) / maxf(_beds[k] - _beds[k - 1], 0.01)
+		var side := 8 if n.y < -0.6 else posmod(roundi(atan2(n.z, n.x) / (PI * 0.25)), 8)
+		var c := floori(p.x / float(CUBE)) + _wide * floori(p.z / float(CUBE))
+		var key := _joint_of(c, m) | (side << 24) | ((k if side < 8 else 0) << 28)
+		var b: int = of.get(key, -1)
+		if b < 0:
+			b = mid.size()
+			of[key] = b
+			mid.append(Vector3.ZERO)
+			way.append(Vector3.ZERO)
+			many.append(0)
+		_block[ci] = b
+		mid[b] += p
+		way[b] += n
+		many[b] += 1
+	for b2 in mid.size():
+		mid[b2] *= 1.0 / float(many[b2])
+		way[b2] = way[b2].normalized()
+	for ci2 in cubes.size():
+		var b3 := _block[ci2]
+		if b3 >= 0 and many[b3] > 3:
+			var gap := (mid[b3] - _place[ci2]).dot(way[b3])
+			_place[ci2] += way[b3] * clampf(gap, -3.0, 3.0)
+			_lie[ci2] = way[b3]
 
 
 ## The most open floor beside a column of the lattice (0: none, no wall's foot).
@@ -513,7 +589,8 @@ func _piece(idx: PackedInt32Array, place: PackedVector3Array, tint: PackedColorA
 	uv.fill(Vector2(FineCraft.GRAINED, KIND))
 	var uv2 := PackedVector2Array()
 	uv2.resize(v.size())
-	uv2.fill(Vector2(1.0 if cold else 0.0, 0.0))
+	for g2: int in own:                                # x: 1 frozen; y: bed and height in it, on a floor how much gravel, below zero
+		uv2[own[g2]] = Vector2(1.0 if cold else 0.0, _rise[g2] if _block[g2] >= 0 else -_gravel[g2] - 0.01)
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = v

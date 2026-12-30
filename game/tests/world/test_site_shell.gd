@@ -5,6 +5,7 @@ extends SceneTree
 ##   SH2 no stone lies on a door, a niche, a tell, a plate, nor on any voxel that is not bare wall or floor (planted: a sign of another
 ##       stuff cut into the wall after the fact is told, and drawn anew it is left free)
 ##   SH3 behind every voxel left out the wall goes on: nobody sees through it (planted: a hole behind one)
+##   SH5 the drums of a pillar stand where its voxels stood, no thicker and no thinner by a hand
 ##   SH4 what was cleared after the planning (a door) is not put back by drawing (planted: the old way, with everything put back)
 ## Prints what it costs: the time to work a level out and the triangles before and after, and the time for the largest one.
 ##   SC1 a cave's skin lies within a hand of the rock one bumps into, nearly all of it, and never further than its cube (planted: pushed out)
@@ -39,7 +40,9 @@ func _initialize() -> void:
 	var out_planted := 0
 	var on := 0
 	var holes := 0
-	var thin := 0
+	var drums := 0
+	var thick := 0
+	var slight := 0
 	var stones := 0
 	var most := [0, "", 0.0, 0.0, 0, 0]
 	var trial: Array = []
@@ -90,6 +93,25 @@ func _initialize() -> void:
 		for q9: Dictionary in built.get("keep_wall", []):
 			if String(q9["what"]) == "tell":
 				tells.append(AABB(Vector3(q9["lo"]), Vector3(q9["hi"]) - Vector3(q9["lo"])).grow(6.0))
+		for r9: Dictionary in (built["rooms"] as Dictionary).values():      # what lies loose in a rough room
+			if String(r9.get("shape", "")) in ["blob", "chasm"]:
+				tells.append(AABB(Vector3(r9["lo"]), Vector3((r9["hi"] as Vector3i) - (r9["lo"] as Vector3i))).grow(10.0))
+		for c9: Array in built.get("columns", []):       # a pillar is not a wall: SH5
+			var box := AABB(Vector3(c9[0]), Vector3((c9[1] as Vector3i) - (c9[0] as Vector3i)))
+			var its := cells.keys().filter(func(c: Vector3i) -> bool: return box.has_point(Vector3(c) + Vector3.ONE * 0.5))
+			if its.is_empty():
+				continue
+			drums += 1
+			for c8: Vector3i in its:
+				cells.erase(c8)
+			tells.append(box)
+			var alone := Shell.new()
+			alone.call("_ready_for", built, Shell.LOOKS[Shell.family(built)])
+			alone.call("_drums", c9[0], c9[1])
+			for p9: Object in (alone.get("_by_piece") as Dictionary).values():
+				for v9: Vector3 in (alone.call("_arrays", p9, off) as Array)[Mesh.ARRAY_VERTEX]:
+					thick += 0 if box.grow(0.01).has_point(v9 / S - off) else 1
+			slight += 1 if _inside(shell, AABB(box.position + Vector3(0, box.size.y * 0.5, box.size.z * 0.5), Vector3(2.2, 3.0, 0.4)), off, ["arrays"]) == 0 else 0
 		out += _before(shell, vol, cells, off, 0.0, hung, tells)
 		out_planted += _before(shell, vol, cells, off, 1.0, hung, tells)
 		on += _covered(built, cells)
@@ -100,8 +122,6 @@ func _initialize() -> void:
 			most = [n, kind, ms + mesh1, mesh0, tri1, tri0]
 		if trial.is_empty() and cells.size() > 400:
 			trial = [built, off, cells, shell]
-		else:
-			thin += 0
 	print("  the largest level (%s): %.0f ms on the worker with the shell, %.0f without" % [most[1], most[2], most[3]])
 	for fam2: String in Shell.LOOKS:
 		_ok(int(seen.get(fam2, 0)) > 0, "SH0 a level of family '%s' has its shell" % fam2)
@@ -111,6 +131,7 @@ func _initialize() -> void:
 	_ok(out_planted > 0, "SH1 PLANTED: moved out by one voxel it is told, %d" % out_planted)
 	_ok(on == 0, "SH2 nothing lies on a door, niche, plate or other stuff, %d voxels do" % on)
 	_ok(holes == 0, "SH3 the wall goes on behind, %d holes" % holes)
+	_ok(drums > 0 and thick == 0 and slight == 0, "SH5 %d pillars as drums, none thicker than its box (%d) nor thinner by a hand (%d)" % [drums, thick, slight])
 	_caves()
 	_secrets()
 	if trial.is_empty():
@@ -156,9 +177,13 @@ func _caves() -> void:
 			changed += 1
 		var cave := Shell.SiteCave.new()
 		cave.call("_read", built["pal"])
+		cave.set("sz", vol.get_size())
+		cave.set("d", was.duplicate())
+		cave.call("_crumbs", built["pal"], [] as Array[AABB])      # (lone voxels of the mixing count as rock)
+		var sorted_out: PackedByteArray = cave.get("d")
 		var cls: PackedByteArray = cave.get("_cls")
 		for i in was.size():                              # what is gone was rock, or hangs and is drawn by itself
-			if bare[i] != was[i] and cls[was[i]] == 4 and not _told(built, i, vol.get_size()):      # (a scratch is drawn as one)
+			if bare[i] != was[i] and cls[sorted_out[i]] == 4 and not _told(built, i, vol.get_size()):      # (a scratch is drawn as one)
 				built_gone += 1
 		near += _in_boxes(built, was, bare, 0.0)
 		planted_near += _in_boxes(built, was, bare, 40.0)
@@ -423,7 +448,8 @@ static func _before(shell: Dictionary, vol: VoxelVolume, cells: Dictionary, off:
 						near = near or hung.has(c + Vector3i(dx, dy, dz))
 			if near:
 				continue
-			for d: Vector3i in [Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 0, -1), Vector3i(0, 1, 0), Vector3i(0, -1, 0)]:
+			for d27 in 27:
+				var d := Vector3i(posmod(d27, 3) - 1, posmod(floori(d27 / 3.0), 3) - 1, floori(d27 / 9.0) - 1)
 				if cells.has(c + d) and vol.get_voxel(c.x, c.y, c.z) != 0 and AABB(Vector3(c + d), Vector3.ONE).grow(HAND - 1.0).has_point(q):
 					near = true
 			if not near:
@@ -484,9 +510,15 @@ static func _seen_through(vol: VoxelVolume, cells: Dictionary) -> int:
 	for c: Vector3i in cells:
 		var hole := true
 		for d: Vector3i in [Vector3i(1, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 1, 0)]:
-			var one := vol.get_voxel(c.x + d.x, c.y + d.y, c.z + d.z) == 0
-			var two := vol.get_voxel(c.x - d.x, c.y - d.y, c.z - d.z) == 0
-			if one != two:
+			var ends := [true, true]                       # through what is left out, a hand deep at most: is it open there
+			for w in 2:
+				var at := c
+				for k in 4:
+					at += d * (1 if w == 0 else -1)
+					if not cells.has(at):
+						break
+				ends[w] = vol.get_voxel(at.x, at.y, at.z) == 0
+			if ends[0] != ends[1]:
 				hole = false
 		n += 1 if hole else 0
 	return n

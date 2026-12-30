@@ -52,6 +52,7 @@ var _roster_digest := ""
 
 func _init(p_world: Node3D) -> void:
 	world = p_world
+	RangedArrowProjectile.seen_wall = drawn_face
 
 
 # ------------------------------------------------------------------ roster

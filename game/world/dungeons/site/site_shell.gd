@@ -57,6 +57,7 @@ var _of := {}                          # what hangs: voxel id -> its group
 var _salt := 0
 var _scratch := {}                     # voxel -> true: chalk of a tell on a floor
 var _chalk := {}
+var _by_hand := false                  # the stone in hand lies askew: who lays it says which voxels it stands for
 var _told: Array[AABB] = []            # where a tell is
 var _cold := false
 var _day: Array[Vector3] = []          # the way in from the open, holes to the sky: leaves grow near them alone
@@ -77,8 +78,13 @@ static func draw(built: Dictionary, off: Vector3, fam := "") -> Dictionary:
 	shell._ready_for(built, LOOKS.get(f, {}))
 	var skin := {}
 	var natural := bool(built.get("natural", false))
-	if natural:                                        # the living rock of a cave: a skin of its own
+	var rough: Array[AABB] = []                       # a cave room in a built level
+	for r9: Dictionary in ((built["rooms"] as Dictionary).values() if not natural else []):
+		if String(r9.get("shape", "")) in ["blob", "chasm"] and String(r9.get("shell", "")) != "own":
+			rough.append(AABB(Vector3(r9["lo"]), Vector3((r9["hi"] as Vector3i) - (r9["lo"] as Vector3i))).grow(10.0))
+	if natural or not rough.is_empty():                # the living rock of a cave: a skin of its own
 		var cave := SiteCave.new()
+		cave.only = rough
 		skin = SiteCave.draw(built, off, shell.kept, cave)
 		shell._cave_things(cave, built)
 	shell._marks(built)
@@ -93,6 +99,9 @@ static func draw(built: Dictionary, off: Vector3, fam := "") -> Dictionary:
 		var r: Dictionary = built["rooms"][id]
 		if String(r.get("shell", "")) != "own":
 			shell._room(r)
+	if LOOKS.has(f):
+		for c0: Array in built.get("columns", []):
+			shell._drums(c0[0], c0[1])
 	for at: Vector2i in shell._by_piece:
 		var a: Array = shell._arrays((shell._by_piece[at] as FineCraft), off)
 		if not a.is_empty():
@@ -285,16 +294,75 @@ func _bare(c: Vector3i, n: Vector3i, of: Dictionary, near: Array[AABB]) -> bool:
 	return true
 
 
+# ------------------------------------------------------------------ a pillar
+
+## A pillar of the builder's (a round shaft on a foot, under a head) as drums of cut stone, one on the other: each its own tone, its
+## edges worked off, now and then one chipped. As thick as the voxels it stands for.
+func _drums(lo: Vector3i, hi: Vector3i) -> void:
+	var rad := (hi.x - lo.x - 3) / 2.0                  # (the box goes one voxel round the foot)
+	var mid := Vector3((lo.x + hi.x) * 0.5, 0.0, (lo.z + hi.z) * 0.5)
+	var most := {}
+	var there := 0
+	for y in range(lo.y, hi.y):
+		var g := String(_wall.get(vol.get_voxel(int(mid.x), y, int(mid.z)), ""))
+		if g != "":
+			there += 1
+			if y > lo.y + 2 and y < hi.y - 3:
+				most[g] = int(most.get(g, 0)) + 1
+	for b: AABB in kept:
+		if b.intersects(AABB(Vector3(lo), Vector3(hi - lo))):
+			return
+	if hi.y - lo.y < 16 or there < hi.y - lo.y or most.is_empty():      # something was built into it: it stays as it is
+		return
+	most.erase("dmortar")
+	var role := ""
+	for g2: Variant in _sorted(most.keys()):
+		if role == "" or int(most[g2]) > int(most[role]):
+			role = String(g2)
+	if role == "":
+		return
+	for y in range(lo.y, hi.y):
+		var end := y < lo.y + 3 or y >= hi.y - 3
+		var wide := (rad + 1.0) * (rad + 1.0) if end else rad * rad + rad
+		for z in range(lo.z, hi.z):
+			for x in range(lo.x, hi.x):
+				var d := Vector2(x + 0.5 - mid.x, z + 0.5 - mid.z)
+				if d.length_squared() <= wide + 0.01 and _wall.has(vol.get_voxel(x, y, z)):
+					_cells[Vector3i(x, y, z)] = true
+	_at_piece(mid)
+	_salt = absi(lo.x * 19 + lo.z * 37)
+	var was := fc.uneven
+	fc.uneven = 0.02
+	var gain := float(look["gain"])
+	var r0 := rad + 0.42
+	var out := rad + 1.35
+	var foot: Array[Vector2] = [Vector2(out, 0.0), Vector2(out, 1.5), Vector2(out - 0.25, 1.75), Vector2(r0 + 0.45, 2.2), Vector2(r0 + 0.45, 2.8), Vector2(r0, 3.0)]
+	fc.turned(role, Vector3(mid.x, lo.y, mid.z), Vector3.UP, foot, 14, 0.05, _dice(1, 3), gain * 1.08)
+	var head: Array[Vector2] = [Vector2(r0, 0.0), Vector2(r0 + 0.35, 0.3), Vector2(r0 + 0.35, 0.7), Vector2(out - 0.2, 1.7), Vector2(out, 1.9), Vector2(out, 3.0)]
+	fc.turned(role, Vector3(mid.x, hi.y - 3, mid.z), Vector3.UP, head, 14, 0.05, _dice(1, 4), gain * 1.08)
+	var tall := float(hi.y - lo.y - 6)
+	var many := maxi(1, roundi(tall / (rad * 2.0 + 5.0)))
+	var each := tall / float(many)
+	for k in many:
+		var h := each - 0.12
+		fc.uneven = 0.05 if _dice(k, 11) < 0.3 else 0.015      # a chipped one
+		var one: Array[Vector2] = [Vector2(r0 - 0.28, 0.0), Vector2(r0, 0.3), Vector2(r0, h - 0.3), Vector2(r0 - 0.28, h)]
+		fc.turned(role, Vector3(mid.x, lo.y + 3.0 + each * k, mid.z), Vector3.UP, one, 14, 0.05, _dice(k, 7), gain * lerpf(0.86, 1.08, _dice(k, 9)))
+	fc.turned("mortar", Vector3(mid.x, lo.y + 2.5, mid.z), Vector3.UP, [Vector2(r0 - 0.3, 0.0), Vector2(r0 - 0.3, tall + 1.0)] as Array[Vector2], 10, 0.0, 0.0)
+	fc.uneven = was
+
+
 # ------------------------------------------------------------------ a room
 
 func _room(r: Dictionary) -> void:
-	if String(r.get("shape", "")) in ["blob", "chasm", "round", "tower", "octagon", "cross"]:
-		return
 	var lo: Vector3i = r["lo"]
 	var hi: Vector3i = r["hi"]
 	var fy := int(r["floor_y"])
 	var tall := hi.y - fy
-	for side in 4:
+	var shape := String(r.get("shape", ""))
+	if shape in ["round", "tower", "octagon"]:
+		_ring(lo, hi, fy, shape == "octagon")
+	for side in (0 if shape in ["blob", "chasm", "round", "tower", "octagon", "cross"] else 4):
 		var along_x := side < 2
 		var n: Vector3i = [Vector3i(0, 0, 1), Vector3i(0, 0, -1), Vector3i(1, 0, 0), Vector3i(-1, 0, 0)][side]
 		var w: int = [lo.z - 1, hi.z, lo.x - 1, hi.x][side]
@@ -317,6 +385,90 @@ func _room(r: Dictionary) -> void:
 			_face(at, Vector3i(1, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 1, 0), hi.x - lo.x, hi.z - lo.z, _floor, &"floor")
 	if String(look["roof"]) != "":
 		_face(Vector3i(lo.x, hi.y, lo.z), Vector3i(1, 0, 0), Vector3i(0, 0, 1), Vector3i(0, -1, 0), hi.x - lo.x, hi.z - lo.z, _wall, &"roof")
+
+
+## The wall of a round or eight-sided room in courses: each stone lies along its own piece of the ring. A stone is laid whole or not at
+## all: where a doorway, a niche, a sign or a thing of the wall is, the voxels stay.
+func _ring(lo: Vector3i, hi: Vector3i, fy: int, eight: bool) -> void:
+	var mid := Vector2((lo.x + hi.x) * 0.5, (lo.z + hi.z) * 0.5)
+	var half := Vector2((hi.x - lo.x) * 0.5, (hi.z - lo.z) * 0.5)
+	var pts := PackedVector2Array()                    # the ring, a point every half voxel or so
+	var many := ceili(TAU * maxf(half.x, half.y) * 2.0)
+	for i in many:
+		var d := Vector2.from_angle(TAU * float(i) / float(many))
+		var q := d.abs() / half
+		pts.append(mid + d / (maxf(maxf(q.x, q.y), (q.x + q.y) / 1.42) if eight else q.length()))
+	var plane := AABB(Vector3(lo.x, fy, lo.z), Vector3(hi.x - lo.x, hi.y - fy, hi.z - lo.z)).grow(3.0)
+	var near: Array[AABB] = []
+	for b: AABB in kept:
+		if b.intersects(plane):
+			near.append(b)
+	var longest := sqrt(8.0 * minf(half.x, half.y) * 0.35) if not eight else 99.0      # a longer one would stand off the curve
+	_salt = absi(lo.x * 31 + lo.z * 17)
+	var rows: Array = look["rows"]
+	var long: Array = look["long"]
+	var j0 := fy
+	var row := 0
+	while j0 < hi.y:
+		var h := mini(int(rows[posmod(row + _salt, rows.size())]), hi.y - j0)
+		var i0 := int(_dice(row, 1) * 12.0)
+		var end := i0 + many
+		var k := 0
+		while i0 < end:
+			var l := minf(longest, h * lerpf(float(long[0]), float(long[1]), _dice(row, k + 7)))
+			var i1 := i0 + 1
+			while i1 < end and pts[posmod(i1, many)].distance_to(pts[posmod(i0, many)]) < l:
+				i1 += 1
+			if end - i1 < 4:
+				i1 = end
+			_ring_stone(pts[posmod(i0, many)], pts[posmod(i1, many)], mid, j0, h, near, row, k)
+			i0 = i1
+			k += 1
+		j0 += h
+		row += 1
+
+
+func _ring_stone(a: Vector2, b: Vector2, mid: Vector2, j0: int, h: int, near: Array[AABB], row: int, k: int) -> void:
+	var u := (b - a).normalized()
+	var n := Vector2(-u.y, u.x)
+	if n.dot(mid - a) < 0.0:
+		n = -n
+	var long := a.distance_to(b)
+	var gone := {}
+	var most := {}
+	for q in ceili(long * 1.5) + 1:
+		var on := a + u * minf(long, q / 1.5)
+		for y in range(j0, j0 + h):
+			for t in 7:                                # from a voxel and a half before the ring to one and a half behind it
+				var deep := -1.5 + 0.5 * t
+				var p := on - n * deep
+				var c := Vector3i(floori(p.x), y, floori(p.y))
+				var id := vol.get_voxel(c.x, c.y, c.z)
+				if (t == 0 and id != 0) or (t == 6 and not _wall.has(id)) or (id != 0 and not _wall.has(id)):
+					return
+				if id != 0 and deep < 0.75:
+					gone[c] = true
+					var g := String(_wall[id])
+					most[g] = int(most.get(g, 0)) + 1
+	for c2: Vector3i in gone:
+		for box: AABB in near:
+			if box.has_point(Vector3(c2) + Vector3.ONE * 0.5):
+				return
+	most.erase("dmortar")
+	var role := ""
+	for g2: Variant in _sorted(most.keys()):
+		if role == "" or int(most[g2]) > int(most[role]):
+			role = String(g2)
+	if role == "":
+		return
+	var way := Vector3(n.x, 0.0, n.y)
+	var o := Vector3(a.x, j0, a.y) - way * 1.25          # its face a quarter voxel behind the ring
+	_at_piece(Vector3((a.x + b.x) * 0.5, j0, (a.y + b.y) * 0.5))
+	_by_hand = true
+	_lay(o, Vector3(u.x, 0.0, u.y), Vector3.UP, way, Rect2(0.0, 0.0, long, h), [JOINT, JOINT, JOINT, JOINT], role, &"wall", false, row, k)
+	_by_hand = false
+	for c3: Vector3i in gone:
+		_cells[c3] = true
 
 
 ## One plane of a room: `wide` by `high` voxels from `from` along `u` and `v`, seen from `n`.
@@ -462,7 +614,11 @@ func _lay(o: Vector3, u: Vector3, v: Vector3, n: Vector3, at: Rect2, gap: Array,
 	var v1 := at.end.y
 	var t := _dice(row * 3 + 1, k)
 	var gain := float(look["gain"]) * lerpf(0.90, 1.08, _dice(row, k * 5 + 3))
-	for cj in range(int(v0), int(v1)):
+	if part != &"roof" and _dice(row, 77) < 0.14:      # a course from another bed of the quarry
+		gain *= lerpf(0.72, 1.22, _dice(row, 78))
+	if part == &"floor" and _dice(row, k * 3 + 79) < 0.08:      # a slab that has sunk and darkened
+		gain *= 0.78
+	for cj in range(int(v0), int(v1) if not _by_hand else int(v0)):
 		for ci in range(int(u0), int(u1)):
 			var c := (o + u * (ci + 0.5) + v * (cj + 0.5) + n * 0.5).floor()
 			_cells[Vector3i(c)] = true
@@ -570,7 +726,7 @@ func _strand(at: Vector3i, long: int, g: String, holds := false) -> void:
 
 ## A cone from the roof, flowing: dripstone, or an icicle.
 func _cone(top: Vector3, long: float, r0: float, c: Color, sides: int, root := Color.BLACK) -> void:
-	var rings := maxi(3, ceili(long / 3.0))
+	var rings := maxi(3, ceili(absf(long) / 3.0))
 	var was: Array[Vector3] = []
 	var lean := Vector3(_dice(41, 1) - 0.5, 0.0, _dice(41, 2) - 0.5) * r0 * 0.6
 	for j in rings + 1:
@@ -641,18 +797,14 @@ func _cave_things(cave: RefCounted, built: Dictionary) -> void:
 		var p2: Vector3 = g[0]
 		_salt = absi(int(p2.x) * 113 + int(p2.z) * 71 + int(p2.y) * 5)
 		_at_piece(p2)
-		if lived and not bone.is_empty() and _dice(5, 5) < 0.2:
-			for k2 in 2 + int(_dice(5, 6) * 3.0):
-				_salt += 1009
-				var a := _dice(6, 1) * TAU
-				var way := Vector3(cos(a), 0.0, sin(a)) * lerpf(1.2, 3.0, _dice(6, 2))
-				var mid := p2 + Vector3(_dice(6, 3) - 0.5, 0.0, _dice(6, 4) - 0.5) * 6.0 + Vector3.UP * 0.1
-				var white: Color = bone[int(_dice(6, 5) * (bone.size() - 0.01))]
-				_stem(mid - way, mid + way, 0.24, 0.20, white, FineCraft.STONE)
-				_stem(mid - way * 1.12, mid - way * 0.88, 0.42, 0.30, white, FineCraft.STONE)
-				_stem(mid + way * 0.88, mid + way * 1.12, 0.28, 0.40, white, FineCraft.STONE)
-		else:
-			_rubble(p2, lerpf(0.25, 0.8, _dice(5, 7)), tint[int(g[1])])
+		_rubble(p2, lerpf(0.25, 0.8, _dice(5, 7)), tint[int(g[1])])
+	for l: Array in cave.get("ledge"):                 # broken from the brow, a hand long and less
+		var p4: Vector3 = l[0]
+		_salt = absi(int(p4.x) * 89 + int(p4.z) * 43 + int(p4.y) * 11)
+		_at_piece(p4)
+		_rubble(p4, lerpf(0.5, 1.4, _dice(4, 1)), tint[int(l[1])] * lerpf(0.9, 1.25, _dice(4, 2)))
+	if lived and not bone.is_empty():
+		_heaps(cave.get("foot"), built["rooms"], bone)
 	for h: Array in cave.get("roof"):
 		var p3: Vector3 = h[0]
 		_salt = absi(int(p3.x) * 97 + int(p3.z) * 61)
@@ -665,11 +817,45 @@ func _cave_things(cave: RefCounted, built: Dictionary) -> void:
 				continue
 			c = Color(0.42, 0.58, 0.72)                # theme-lint: ok (ice, no skin)
 		_cone(p3 + Vector3.UP * 2.5, minf(most, lerpf(9.0, 26.0, _dice(7, 1))) + 1.0, lerpf(1.6, 3.6, _dice(7, 2)), c, 9, rock_c)
-		for k3 in 2 + int(_dice(7, 3) * 3.0):
+		if _dice(7, 6) < 0.4:                              # what has dripped down for as long
+			var y := int(p3.y) - 3
+			while y > 1 and vol.get_voxel(int(p3.x), y, int(p3.z)) == 0:
+				y -= 1
+			_cone(Vector3(p3.x, y + 0.6, p3.z), -lerpf(2.0, 4.5, _dice(7, 7)), lerpf(1.3, 2.4, _dice(7, 8)), c, 9, rock_c)
+		for k3 in 3 + int(_dice(7, 3) * 5.0):
 			_salt += 1019
 			var by := p3 + Vector3(_dice(8, 1) - 0.5, 0.0, _dice(8, 2) - 0.5) * 11.0
 			if _solid_over(by):
 				_cone(by + Vector3.UP * 2.5, minf(most, lerpf(4.0, 10.0, _dice(8, 3))) + 1.0, lerpf(0.5, 1.3, _dice(8, 4)), c, 6, rock_c)
+
+
+## Where it feeds: one heap in every other room, against the wall.
+func _heaps(foot: Array, rooms: Dictionary, bone: Array) -> void:
+	for id: Variant in _sorted(rooms.keys()):
+		var lo: Vector3i = rooms[id]["lo"]
+		var hi: Vector3i = rooms[id]["hi"]
+		_salt = absi(lo.x * 7 + lo.z * 3)
+		var here: Array = []
+		if _dice(1, 9) < 0.5:
+			for f: Array in foot:
+				var q: Vector3 = f[0]
+				if q.x > lo.x and q.x < hi.x and q.z > lo.z and q.z < hi.z and absf(q.y - lo.y) < 12.0:
+					here.append(q)
+		if here.is_empty():
+			continue
+		var at: Vector3 = here[int(_dice(1, 8) * (here.size() - 0.01))]
+		_at_piece(at)
+		for k in 26:
+			_salt += 1009
+			var out := pow(_dice(6, 3), 0.7) * 9.0
+			var round_ := _dice(6, 4) * TAU
+			var a := _dice(6, 1) * TAU
+			var way := Vector3(cos(a), (_dice(6, 6) - 0.5) * 0.5, sin(a)) * lerpf(0.9, 2.9, _dice(6, 2))
+			var mid := at + Vector3(cos(round_), 0.0, sin(round_)) * out + Vector3.UP * (0.2 + 2.2 * maxf(0.0, 1.0 - out / 6.0) * _dice(6, 7))
+			var white: Color = (bone[int(_dice(6, 5) * (bone.size() - 0.01))] as Color) * lerpf(0.55, 0.95, _dice(6, 8))
+			_stem(mid - way, mid + way, 0.24, 0.20, white, FineCraft.STONE)
+			_stem(mid - way * 1.12, mid - way * 0.88, 0.42, 0.30, white, FineCraft.STONE)
+			_stem(mid + way * 0.88, mid + way * 1.12, 0.28, 0.40, white, FineCraft.STONE)
 
 
 func _solid_over(p: Vector3) -> bool:
