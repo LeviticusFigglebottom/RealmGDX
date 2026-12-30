@@ -413,6 +413,7 @@ static func weather(c: PoiCanvas) -> void:
 static func mover(c: PoiCanvas, name_s: String, pivot: Vector3, half: Vector2, height_m: float, motion: Dictionary) -> PoiCanvas:
 	var all: Array = c.get_meta(&"movers", [])
 	var mc := PoiCanvas.new(c.style, half, height_m, 0.5, c.seed_v + all.size() * 101 + 7, c.state, c.gore)
+	PoiGem.open(mc)
 	all.append({"id": name_s, "at": pivot, "canvas": mc, "half": Vector3(half.x, height_m + 0.75, half.y)}.merged(motion))
 	c.set_meta(&"movers", all)
 	return mc
@@ -455,6 +456,7 @@ static func part_of(draw: Callable, id: String, c: PoiCanvas, spec: Dictionary) 
 					var v := mc.vol.get_voxel(i, y, k)
 					if v != 0:
 						c.vol.set_voxel(i - mc.cx + c.cx, y - hang_top(mc) + c.gy, k - mc.cz + c.cz, v)
+		PoiGem.brought(mc, c, Vector3i(c.cx, c.gy - hang_top(mc), c.cz), 0, false)
 
 
 static func hang_top(mc: PoiCanvas) -> int:

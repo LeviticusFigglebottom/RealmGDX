@@ -291,6 +291,8 @@ static func apart(c: PoiCanvas, half: Vector2, high: float) -> PoiCanvas:
 	var sub := PoiCanvas.new(c.style, half, high, 1.0, c.seed_v, c.state, c.gore)
 	sub.coursed = c.coursed
 	sub.traits = c.traits
+	if c.has_meta(PoiGem.META):
+		PoiGem.open(sub)
 	return sub
 
 
@@ -326,6 +328,7 @@ static func stamp(c: PoiCanvas, sub: PoiCanvas, at: Vector2, quarter: int, mirro
 				if v != 0:
 					c.fill_id(v, ai + d.x, y + dy, ak + d.y, ai + d.x, ye + dy, ak + d.y)
 				y = ye + 1
+	PoiGem.brought(sub, c, Vector3i(ai, dy, ak), q, mirror)
 	for h: Dictionary in sub.hooks:
 		var p: Vector3 = h["pos"]
 		var o := laid(Vector2(p.x, p.z), at, q, mirror)

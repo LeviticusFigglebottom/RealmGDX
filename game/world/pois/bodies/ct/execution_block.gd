@@ -39,7 +39,7 @@ static func _trodden(c: PoiCanvas, x: int, w: int, z0: int, z1: int) -> void:
 			var d := pow(absf(float(i - x)) / w, 4.0) + pow(absf(k - mid) / deep, 4.0)
 			var way := absi(i - x) < 9 + PoiBody.FRAY and k < c.cz + 45 + PoiBody.FRAY      # where everybody walks, from the steps to the listeners
 			if (way or d + (VoxelVolume.value_noise(float(i) / 7.0, float(k) / 7.0, c.seed_v + 17) - 0.5) * 0.5 < 0.85) and c.vol.get_voxel(i, c.gy, k) == 0:
-				c.fill("path", i, c.gy, k, i, c.gy, k)
+				c.fill("soil", i, c.gy, k, i, c.gy, k)      # (a people's paving, blue and white, ran into water here)
 
 
 ## Draws it; gives back its half width and where its back is.

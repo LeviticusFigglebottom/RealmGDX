@@ -147,6 +147,41 @@ static func turned(c: PoiCanvas) -> void:
 		gem["cells"] = cells
 
 
+## What was told on `sub` goes with it onto `c`: its middle column to `at` (y: up by so much), mirrored, turned by quarters (as Kit.stamp lays it).
+static func brought(sub: PoiCanvas, c: PoiCanvas, at: Vector3i, quarter: int, mirror: bool) -> void:
+	if not c.has_meta(META):
+		return
+	var bb := Basis(Vector3.UP, PI * 0.5 * float(quarter))
+	if mirror:
+		bb = bb * Basis.from_scale(Vector3(-1.0, 1.0, 1.0))
+	var from := Vector3(float(sub.cx) + 0.5, 0.0, float(sub.cz) + 0.5)
+	var to := Vector3(float(at.x) + 0.5, float(at.y), float(at.z) + 0.5)
+	for gem: Dictionary in (sub.get_meta(META) if sub.has_meta(META) else []):
+		var form := String(gem["form"])
+		var out := gem.duplicate()
+		match form:
+			"limb":
+				out["a"] = bb * ((gem["a"] as Vector3) - from) + to
+				out["b"] = bb * ((gem["b"] as Vector3) - from) + to
+			"slab":
+				out["m"] = bb * ((gem["m"] as Vector3) - from) + to
+				out["bb"] = bb * (gem["bb"] as Basis)
+			_:
+				continue                                         # (none of those is drawn apart)
+		var cells := PackedInt32Array()
+		for q: int in gem["cells"]:
+			if q < 0:
+				continue
+			var i := posmod(q, sub.sx)
+			var k := posmod(q / sub.sx, sub.sz)
+			var p := bb * Vector3(float(i - sub.cx), 0.0, float(k - sub.cz))
+			cells.append(cell(c, at.x + roundi(p.x), q / (sub.sx * sub.sz) + at.y, at.z + roundi(p.z)))
+		told(c, out, cells)
+	for r: PackedFloat32Array in (sub.get_meta(PoiRound.META) if sub.has_meta(PoiRound.META) else []):
+		var m := bb * Vector3(r[0] - float(sub.cx), 0.0, r[1] - float(sub.cz))
+		PoiRound.told(c, at.x + roundi(m.x), at.z + roundi(m.z), r[2], r[3], r[4], int(r[5]) + at.y, int(r[6]) + at.y, int(r[7]))
+
+
 static func cell(c: PoiCanvas, x: int, y: int, z: int) -> int:
 	return x + z * c.sx + y * c.sx * c.sz if x >= 0 and y >= 0 and z >= 0 and x < c.sx and y < c.sy and z < c.sz else -1
 

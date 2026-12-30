@@ -1065,6 +1065,7 @@ func _water_over(fld: F, home: bool, x: float, z: float, y: float) -> float:
 	return maxf(top - y, 0.0)
 
 
+const WEED_M := 0.42                  # a weed so often along a wall, where they stand at all
 const LIP_M := 17.0                   # so far to either side of the falls' middle
 var afloat := {}              # kind -> [least and most water under it (m), chance inside its patch, how rare patches are 0..1, true: in running water, false: in still]
 var _flow_home: WaterFlow = null
@@ -1094,6 +1095,54 @@ func _floats(shore: Array, home: bool, x: float, z: float, deep: float, u: float
 		if u < float(can[2]) * smoothstep(float(can[3]), float(can[3]) + 0.14, patch):
 			return {"kind": kind, "yaw": atan2(way.x, way.y) if bool(can[4]) else u * 700.0}
 	return {}
+
+
+## Nettles, docks and foxgloves along the houses' walls, where no scythe comes: two kinds a house, in patches, none before a door or on a way.
+func _weeds(out: Dictionary, c: Vector2i, rect: Rect2, design: RegionDesign, fld: F, circles: Array) -> void:
+	var by: Dictionary = _data.get("walls", {})
+	var middle := rect.get_center()
+	for rec: Dictionary in design.settlement_recs:
+		if (rec["pos"] as Vector2).distance_to(middle) > float(rec.get("radius", 40.0)) + 60.0:
+			continue
+		var near := (rec["buildings"] as Array).filter(func(h: Dictionary) -> bool: return (h["pos"] as Vector2).distance_to(middle) < (h["half"] as Vector2).length() + 8.0)
+		for h: Dictionary in near:
+			var mid: Vector2 = h["pos"]
+			var half: Vector2 = h.get("half_l", h["half"])
+			var ax := (h["dir"] as Vector2).orthogonal() if h.has("half_l") else Vector2.RIGHT      # (a house out of its street's line)
+			var az: Vector2 = h["dir"] if h.has("half_l") else Vector2.DOWN
+			var b := design.biome_pick(mid.x, mid.y, 5)
+			var kinds: Array = by.get(String(design.biome_ids[b]) if b >= 0 else "", [])
+			if kinds.is_empty():
+				continue
+			var s := seed_val + 9900
+			var hx := int(mid.x * 2.0)
+			var hz := int(mid.y * 2.0)
+			var one := int(NatureDesign.h2(hx, hz, s) * 0.999 * float(kinds.size()))
+			var two := (one + 1 + int(NatureDesign.h2(hx, hz, s + 1) * 0.999 * float(kinds.size() - 1))) % kinds.size()
+			for q in int(4.0 * (half.x + half.y) / WEED_M):
+				var t := (float(q) + NatureDesign.h2(q, hx + hz * 7, s + 2)) * WEED_M
+				var out_m := 0.2 + 0.4 * NatureDesign.h2(q, hx + hz * 7, s + 3)
+				var l := Vector2(-half.x + t, -half.y - out_m)
+				if t > half.x * 4.0 + half.y * 2.0:
+					l = Vector2(-half.x - out_m, -half.y + t - half.x * 4.0 - half.y * 2.0)
+				elif t > half.x * 2.0 + half.y * 2.0:
+					l = Vector2(-half.x + t - half.x * 2.0 - half.y * 2.0, half.y + out_m)
+				elif t > half.x * 2.0:
+					l = Vector2(half.x + out_m, -half.y + t - half.x * 2.0)
+				var p := mid + ax * l.x + az * l.y
+				if not rect.has_point(p) or VLB._vnoise(p.x * 0.45, p.y * 0.45, s) < 0.5 or p.distance_to(h["door"]) < 1.5:
+					continue
+				var mat := fld.cell_m(int(floor((p.x - fld.x0) * F.INV_CELL)), int(floor((p.y - fld.z0) * F.INV_CELL))) >> 2
+				if not (mat == F.Mat.MEADOW or mat == F.Mat.LUSH or mat == F.Mat.DRY or mat == F.Mat.FOREST or mat == F.Mat.SOIL) or fld.road_edge_at(p.x, p.y) < 0.4:
+					continue
+				var y := fld.surface_at(p.x, p.y)
+				if _water_over(fld, false, p.x, p.y, y) > 0.0 or circles.any(func(k: Vector3) -> bool: return Vector2(k.x, k.y).distance_to(p) < k.z):
+					continue
+				if near.any(func(o: Dictionary) -> bool: return not is_same(o, h) and Rect2((o["pos"] as Vector2) - (o["half"] as Vector2), (o["half"] as Vector2) * 2.0).grow(0.1).has_point(p)):
+					continue                                         # a neighbour's wall
+				var u := NatureDesign.h2(q, hx + hz * 7, s + 4)
+				var big := lerpf(0.75, 1.25, u)
+				_put(out, String(kinds[one if VLB._vnoise(p.x * 0.3 + 9.0, p.y * 0.3, s + 5) < 0.5 else two]), p.x, y, p.y, u * 700.0, big, big, Color.WHITE, u)
 
 
 ## The plants of one cell for one ring: {kind: buffer}. `home`: the ground is Belorgard's own.
@@ -1185,6 +1234,8 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float, trees 
 	elif home:
 		grazed = rect.get_center().length() < F.TOWN_R + 6.0
 		village = rect.get_center().length() < F.TOWN_R + 36.0
+	if ring == "mid" and village and not home and not snowy and design.country_rev >= RegionSwitch.GROUNDED:
+		_weeds(out, c, rect, design, fld, circles)
 	if ring == "mid" and not village:
 		_air(out, c, fld, subs, region.places.items_in(rect.grow(9.0)) if not home and is_instance_valid(region) and is_instance_valid(region.places) else [])
 	# Beasts and people keep the grass short about a set piece, so it stands clear of the sward.

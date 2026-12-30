@@ -9,6 +9,7 @@ extends SceneTree
 ##   PI4  from country number 3 on: no burnt stand, field of the slain or dead tree by a settlement (nature_places.json `far_from_homes`); in
 ##        the journeys before it they are named, not judged
 ##   PI6  the heaps of leaves under a tree lie in its lee, and what PI1 and PI2 ask of a plant holds for them; an old journey has none
+##   PI7  along the walls of a country's houses weeds come up
 ##   godot --headless --path game --script res://world/nature/tests/test_plants_in_place.gd [-- seed=2] [rev=2] [pages=4] [small=0] [list=1] [plant=wade|burnt|crown|water|bodies]
 ## plant=wade: the carpet asks nothing of the water, as before; plant=crown: the houses
 ## are 5 m wider than they are; plant=water: every water stands 1.5 m higher. plant=bodies: the cells are not gone over.
@@ -19,6 +20,8 @@ const Lib := preload("res://tests/saves/home_land_lib.gd")
 const Plants := preload("res://world/nature/plant_meshes.gd")
 const Bank := preload("res://world/foliage/voxel_flora_bank.gd")
 const WALL_M := 3.2                   # so high a house's wall is certain
+const WALL := ["nettle", "dock", "foxglove", "ivy"]
+var n_wall := 0
 const BED := ["pebbles", "shells", "flints", "bank_stones", "bank_roots"]      # these lie on the bed (the last two at a stream's waterline, half under)
 const RINGS := ["near", "mid", "far"]
 
@@ -147,6 +150,7 @@ func _run() -> void:
 		_ok(n_small > 50000 and _count(bad, "small drowned") + _count(bad, "small, of dry ground, in water") == 0, "PI1 of the small plants none is drowned, none of dry ground stands in water")
 		_ok(_count(bad, "small in a house") + _count(bad, "leaves off the water") + _count(bad, "small on a road") == 0, "PI2 none grows in a house, on a trodden road, and lilies lie on the water")
 		_ok(_count(bad, "small off the ground") * 100000 <= n_small, "PI2 not one in a hundred thousand stands off its ground: %d" % _count(bad, "small off the ground"))
+		_ok((n_wall > 200) == (d.country_rev >= 3), "PI7 nettles, docks and what else grows at a wall stand along the houses' walls, in an old journey not: %d" % n_wall)
 	if _num("home", 1) == 1:
 		_ok(_count(bad, "home, inside a body") + _count(bad, "home, in water") == 0, "PI5 in Belorgard none grows inside anything solid or under water")
 	_ok(["big in water", "big in a house", "big in the air", "bough in a wall"].all(func(w: String) -> bool: return _count(bad, w) == 0), "PI3 no tree, shrub or stone in water, in a house or in the air, no bough in a wall")
@@ -404,6 +408,8 @@ func _small(carpet: GroundCarpet, rg: RegionPager, f: RegionPageField, pr: Rect2
 						for h: Array in by_house:
 							if (h[0] as Rect2).has_point(Vector2(at.x, at.z)):
 								_add(bad, "small in a house", kind, at, sy)
+							elif kind in WALL and (h[0] as Rect2).grow(1.2).has_point(Vector2(at.x, at.z)):
+								n_wall += 1
 	print("     %d small plants stand in water, %d lie on it" % [n_wet, lies])
 	return n
 

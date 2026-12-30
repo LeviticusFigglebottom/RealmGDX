@@ -134,7 +134,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var along := 0.45 if p["form"] == "knoll" else 0.9
 	var keen := PoiBody.did(spec, "ritual")
 	var kept := PoiBody.marked(spec, "tended")
-	var lost: float = 0.07 + 0.17 * float(spec["wear"]) + {"ruined": 0.3, "abandoned": 0.18}.get(String(spec["state"]), 0.0) as float
+	var lost: float = 0.04 + 0.14 * float(spec["wear"]) + {"ruined": 0.16, "abandoned": 0.09}.get(String(spec["state"]), 0.0) as float
 	var segs := _strokes(HORSES[p["pose"]], 0.26 / big)
 	var slip: bool = p["form"] == "slip"
 	var hs := PackedFloat32Array()

@@ -18,6 +18,7 @@ extends SceneTree
 ##   planted: with the steps left in, and with a mound's fill all taken out, SD1 and SD4 are red
 ## Run: godot --headless --path game --script res://world/pois/bodies/tests/test_place_sod.gd   Exit code = failures.
 
+const Kit := preload("res://world/pois/bodies/y/water_kit.gd")
 const Hull := preload("res://world/pois/bodies/dg/dg_draw_b.gd")
 const Crag := preload("res://world/pois/bodies/poi_crag.gd")
 const Sod := preload("res://world/pois/bodies/poi_sod.gd")
@@ -295,6 +296,20 @@ func _limbs() -> void:
 		var mid := (cut[t] + cut[t + 1] + cut[t + 2]) / 3.0 * PoiCanvas.INV
 		within += int(mid.x > -12.0 and mid.x < -6.0)
 	_ok(cut.size() == 96 and within == 0, "SD10 ... and sawn through it is two, with the gap between them (%d corners, %d in the gap)" % [cut.size(), within])
+	var bad: Array[String] = []
+	for quarter in 4:
+		for mirror: bool in [false, true]:
+			var d := PoiCanvas.new(PoiStyle.make("hearthfolk", "temperate_meadow"), Vector2(6.0, 6.0), 5.0, 0.5, 5, "intact", "low")
+			Gem.open(d)
+			var sub := Kit.apart(d, Vector2(3.0, 3.0), 4.0)
+			sub.beam("timber", Vector3(sub.cx - 14, sub.gy + 2, sub.cz + 3), Vector3(sub.cx + 9, sub.gy + 18, sub.cz - 11), 2)
+			Kit.stamp(d, sub, Vector2(1.0, -0.75), quarter, mirror)
+			var put := Gem.lay(d, d.vol.get_data(), true)
+			var off_it := astray(d, put["faces"]) if not put.is_empty() else Vector2i(0, 99)
+			var left := (put["data"] as PackedByteArray).size() - (put["data"] as PackedByteArray).count(0) if not put.is_empty() else 99
+			if off_it.x < 12 or off_it.y > 0 or left > 6:
+				bad.append("%d%s %s %d" % [quarter, "m" if mirror else "", off_it, left])
+	_ok(bad.is_empty(), "SD10 ... and goes along with what was drawn apart, turned and mirrored: %s" % [bad])
 
 
 ## A tower with a door under a cone. How far the corners of its faces lie off the true wall: [the farthest, how many were asked].
@@ -369,7 +384,7 @@ func _hulls() -> void:
 	var got := Gem.lay(c, c.vol.get_data(), true)
 	var left := 0
 	for q: int in gem["cells"]:
-		left += int(q >= 0 and (got["data"] as PackedByteArray)[q] != 0)
+		left += int(q >= 0 and (gem["ids"] as PackedInt32Array).has((got["data"] as PackedByteArray)[q]))      # (a rib over it stays)
 	var at := astray(c, got["faces"])
 	_ok(at.x > 400 and float(at.y) < float(at.x) * 0.01 and left == 0, "SD13 the planks lie where the hull was drawn, no voxel of it left: %s, %d" % [at, left])
 	var in_hole := 0
