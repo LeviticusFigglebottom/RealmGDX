@@ -19,7 +19,7 @@ TOOL = os.path.dirname(HERE)
 REPO = os.path.dirname(os.path.dirname(TOOL))
 SIBLINGS = {      # manifest beside sounds.json: its cues
     "mount_sounds.json": 20,        # prod-mount-b
-    "creature_sounds.json": 87,     # creatures
+    "creature_sounds.json": 125,    # creatures
     "moment_sounds.json": 86,       # AU, for the dungeon kinds' moments, two lords and the torch
     "deed_sounds.json": 62,        # AU, trees felled, a horse bitten, shoves, falls, puzzle pieces, ladders, the lantern, a bench sat on
     "place_sounds.json": 315,       # AU places

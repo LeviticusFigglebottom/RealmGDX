@@ -261,6 +261,10 @@ func _shut_shops(lv: LivingValley) -> void:
 	var orch := lv.hud_orchestrator
 	var bad: Array[String] = []
 	var tempted := 0
+	var by_day := lv.atmosphere_rig.get_hour()
+	var held := lv.atmosphere_rig.clock_paused
+	lv.atmosphere_rig.set_hour(22.0, true)          # a shutter is forced by night only (town_life.json break_in: 21 to 4)
+	await _settle(2)
 	for b: Dictionary in tl.businesses(lv):
 		if String(b["sid"]) != TownLife.VALLEY_SID:
 			continue
@@ -276,6 +280,8 @@ func _shut_shops(lv: LivingValley) -> void:
 		if _on_harm() or not _inside(orch.interaction_card):
 			bad.append("%s: %s" % [String(b["name"]), _fname()])
 		await _pad(JOY_BUTTON_B)
+	lv.atmosphere_rig.set_hour(by_day, held)
+	await _settle(2)
 	u.check(tempted > 0 and bad.is_empty(), "shut shops: the first open choice is a theft on %d cards, and none starts the pad on it" % tempted, bad)
 
 

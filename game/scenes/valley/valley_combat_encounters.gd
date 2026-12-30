@@ -32,6 +32,8 @@ var pupil_fn := Callable()           # () -> bool: a lesson on the straw men is 
 signal enemy_attack_resolved(event_info: Dictionary)
 ## Every player arrow or bolt that lands, hit or miss (the valley's wildlife startles at it).
 signal projectile_landed(at: Vector3)
+## (stag or wolf row, burnt: bool) -> bool: the hunt takes over the dead beast (BeastHunt.fell); it lies there to be dressed.
+var beast_fallen := Callable()
 ## A blow by a war band member (apply_ally_melee_hit) that landed: the hit record, with `credit` (WarBand).
 ## Not combat_hit: that one is the local player's own blow (his feel, his HUD bar, his Kill deed).
 signal ally_hit(hit_info: Dictionary)
@@ -1034,6 +1036,54 @@ func remove_battle_beast(id: String) -> void:
 	(w["node"] as Node).queue_free()
 
 
+## B5 (ThemeQuarry): a beast of the wood or the herd that is dead already when the journey is taken up, or is gone for today. `lies_s`:
+## how long its body still lies at `at` (0: it is not there at all). False: there is no such beast.
+func lay_beast(id: String, at: Vector3, yaw: float, lies_s: float) -> bool:
+	var b: Dictionary = _targets_by_id.get(id, {})
+	if not String(b.get("kind", "")) in ["wolf", "stag"]:
+		return false
+	b["alive"] = false
+	b["state"] = "defeated"
+	b["hp"] = 0.0
+	b["corpse_t"] = lies_s
+	b["pos"] = at
+	b["yaw"] = yaw
+	var col := b.get("collider") as StaticBody3D
+	if col != null and is_instance_valid(col):
+		col.collision_layer = 0
+	if _wolf_tokens != null:
+		_wolf_tokens.release(id, sim_time)
+	_sync_wildlife_multimeshes()
+	return true
+
+
+func name_beast(id: String, nm: String) -> void:
+	if String((_targets_by_id.get(id, {}) as Dictionary).get("kind", "")) in ["wolf", "stag"]:
+		_targets_by_id[id]["display_name"] = nm
+
+
+## The same beast's place in the pack or the herd is taken by another: alive, whole and at home.
+func raise_beast(id: String) -> void:
+	var b: Dictionary = _targets_by_id.get(id, {})
+	if b.is_empty() or bool(b.get("alive", true)) or not String(b.get("kind", "")) in ["wolf", "stag"]:
+		return
+	b["alive"] = true
+	b["state"] = "patrol" if String(b["kind"]) == "wolf" else "grazing"
+	b["hp"] = float(b["max_hp"])
+	b["poise"] = float(b["max_poise"])
+	b["corpse_t"] = -1.0
+	b["aggro"] = false
+	b["fleeing"] = false
+	b["pos"] = b["home_pos"]
+	var col := b.get("collider") as StaticBody3D
+	if col != null and is_instance_valid(col):
+		col.collision_layer = HIT_COLLIDER_LAYER
+	var n := b.get("node") as Node3D
+	if n != null and is_instance_valid(n):
+		n.position = b["pos"]
+	_sync_wildlife_multimeshes()
+
+
 ## The wolves that hunt with `w`.
 func _pack_of(w: Dictionary) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
@@ -1046,6 +1096,18 @@ func _pack_of(w: Dictionary) -> Array[Dictionary]:
 # ==============================================================================
 # D. Woodland Red Stags (3 Graceful Sculpted Antlered Stags)
 # ==============================================================================
+
+## Beasts of the valley's own packs that were hunted and have not grown again (`gone`: id -> bool) are not there.
+func leave_out(gone: Callable) -> void:
+	for t: Dictionary in _stags + _wolves:
+		if bool(t["alive"]) and bool(gone.call(String(t["id"]))):
+			t["alive"] = false
+			t["state"] = "defeated"
+			t["corpse_t"] = -1.0
+			var col := t.get("collider") as StaticBody3D
+			if col != null and is_instance_valid(col):
+				col.collision_layer = 0
+
 
 func _build_woodland_stags(anchor: Dictionary) -> void:
 	var herd_root := Node3D.new()
@@ -1600,6 +1662,8 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 			if _wolf_tokens != null:
 				_wolf_tokens.release(tid, sim_time)
 			target["corpse_t"] = _CORPSE_S
+			if kind in ["stag", "wolf"] and beast_fallen.is_valid() and bool(beast_fallen.call(target, String(params.get("element", "")) == "fire")):
+				target["corpse_t"] = -1.0             # the hunt draws it from here on
 			if body != null:
 				# The body topples where it stood and lies a while before it is taken off the field.
 				# A heavy blow throws him back; so does any blow from arm's reach (he would crumple into the lens).
@@ -3963,6 +4027,7 @@ func get_target_status(target_id: String) -> Dictionary:
 		"alive": bool(t["alive"]),
 		"state": String(t.get("state", "idle")),
 		"pos": t["pos"] as Vector3,
+		"yaw": float(t.get("yaw", 0.0)),
 		"hits_taken": int(t.get("hits_taken", 0)),
 		"last_damage": float(t.get("last_damage", 0.0)),
 		"spar_active": bool(t.get("spar_active", false)),

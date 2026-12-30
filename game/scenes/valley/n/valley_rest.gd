@@ -76,9 +76,12 @@ func _session() -> ValleySession:
 	return s as ValleySession if s is ValleySession else null
 
 
-func _toast(text: String) -> void:
+func _toast(text: String, only_now := false) -> void:
 	last_line = text
 	var hud: Variant = host.get(&"hud") if host != null else null
+	if only_now and hud is Object and is_instance_valid(hud) and (hud as Object).has_method(&"show_toast_now"):
+		(hud as Object).call(&"show_toast_now", text)
+		return
 	if hud is Object and is_instance_valid(hud) and (hud as Object).has_method(&"show_toast"):
 		(hud as Object).call(&"show_toast", text)
 
@@ -313,7 +316,7 @@ func wait_indoors(minutes: int) -> Dictionary:
 
 func _waited(m: int) -> void:
 	var now := ValleyOrientation.visible_minute(host)
-	_toast(word("waited", {"h": m / 60, "m": m % 60, "now": clock_text(now)}) if m % 60 != 0 else word("waited_h", {"h": m / 60, "now": clock_text(now)}))
+	_toast(word("waited", {"h": m / 60, "m": m % 60, "now": clock_text(now)}) if m % 60 != 0 else word("waited_h", {"h": m / 60, "now": clock_text(now)}), true)
 	var hud: Variant = host.get(&"hud")
 	if hud is Object and is_instance_valid(hud) and (hud as Object).has_method(&"refresh") and host.has_method(&"current_camera_label"):
 		(hud as Object).call(&"refresh", _session(), host.get(&"world"), host.call(&"current_camera_label"), bool(host.get("_in_dungeon")))

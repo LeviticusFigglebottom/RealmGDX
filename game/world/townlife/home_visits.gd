@@ -224,6 +224,8 @@ static func within(h: Dictionary, p: Vector3) -> bool:
 static var planted_keeper_first := false
 ## Tests only: the keeper is hidden by the piece they stand behind, as a fire is by the door before it (InteractPick 7).
 static var planted_hidden := false
+static var planted_no_book := false      # tests: a book on a counter counts for nothing
+static var planted_behind := false       # tests: a piece behind the counter takes the key from the keeper there
 
 
 ## How far off the middle of his view `at` is, in degrees, seen from `pos`.
@@ -240,12 +242,18 @@ func _before_keeper(lv: Node, site: String, lk: Dictionary, kp: Vector3, pos: Ve
 	var keeper := _off_view(kp, pos, fwd)
 	if planted_keeper_first or piece > InteractPick.LOOK_DEG:
 		return false
-	var kind := plain_kind(String(lk["kind"]))
-	var near := Vector2(lp.x - pos.x, lp.z - pos.z).length() < Vector2(kp.x - pos.x, kp.z - pos.z).length()
-	var over := kind == "counter" and keeper <= InteractPick.LOOK_DEG and near
-	if over and ValleyTeachers.shelf_book(lv, site + ":" + kind) == "":
+	if _is_over(lv, site, lk, kp, pos, fwd):
 		return false
 	return piece < keeper - InteractPick.SAME_LINE_DEG
+
+
+## Whether he looks at the keeper at `kp` over the piece `lk`: a counter in his view, nearer than they are, with no book to be read on it.
+func _is_over(lv: Node, site: String, lk: Dictionary, kp: Vector3, pos: Vector3, fwd: Vector3) -> bool:
+	var lp: Vector3 = lk["pos"]
+	var kind := plain_kind(String(lk["kind"]))
+	return kind == "counter" and _off_view(lp, pos, fwd) <= InteractPick.LOOK_DEG and _off_view(kp, pos, fwd) <= InteractPick.LOOK_DEG \
+		and Vector2(lp.x - pos.x, lp.z - pos.z).length() < Vector2(kp.x - pos.x, kp.z - pos.z).length() \
+		and (planted_no_book or ValleyTeachers.shelf_book(lv, site + ":" + kind) == "")
 
 
 func interact_candidates(lv: Node, pos: Vector3, fwd: Vector3) -> Array:
@@ -263,13 +271,20 @@ func interact_candidates(lv: Node, pos: Vector3, fwd: Vector3) -> Array:
 	var looks: Array = h["looks"]
 	var kp: Vector3 = _keeper_spot(h)["pos"] if _at_work.has(here) else Vector3.INF
 	var at_piece := false
+	var counter_m := INF                 # how far the counter is over which he looks at the keeper, and how far off the middle of his view: what stands
+	var counter_off := INF               # behind it (the smith's tub) gives way as it does, unless he looks at that rather than at the counter
+	for lk: Dictionary in looks:
+		if kp.is_finite() and not planted_behind and _is_over(lv, here, lk, kp, pos, fwd):
+			counter_m = Vector2(lk["pos"].x - pos.x, lk["pos"].z - pos.z).length()
+			counter_off = _off_view(lk["pos"], pos, fwd)
 	var gives_way: Array[int] = []       # pieces in his view, the keeper more so: a person is seen over what they stand behind
 	for i in looks.size():
 		var lp: Vector3 = looks[i]["pos"]
 		if absf(lp.y - pos.y) < FLOOR_H_M and Vector2(lp.x - pos.x, lp.z - pos.z).length() <= LOOK_REACH_M and look_text(here, String(looks[i]["kind"])) != "":
 			out.append({"id": "%s%s:%d" % [ID_LOOK, here, i], "piece": plain_kind(String(looks[i]["kind"])), "pos": Vector3(lp.x, pos.y, lp.z), "reach": LOOK_REACH_M, "fixed": true,
 				"bias_deg": NEAR_BIAS_DEG * (1.0 - Vector2(lp.x - pos.x, lp.z - pos.z).length() / LOOK_REACH_M)})
-			if kp.is_finite() and _before_keeper(lv, here, looks[i], kp, pos, fwd):
+			var hidden := Vector2(lp.x - pos.x, lp.z - pos.z).length() > counter_m and _off_view(lp, pos, fwd) > counter_off
+			if kp.is_finite() and not hidden and _before_keeper(lv, here, looks[i], kp, pos, fwd):
 				at_piece = true
 			elif kp.is_finite() and _off_view(kp, pos, fwd) <= InteractPick.LOOK_DEG and _off_view(lp, pos, fwd) <= InteractPick.LOOK_DEG:
 				gives_way.append(out.size() - 1)

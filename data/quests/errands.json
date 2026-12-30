@@ -9,6 +9,7 @@
   "taken": "\"Good. I will be here.\"",
   "refused": "\"Well. It will keep, or it will not.\"",
   "poor": "You have not the money for that.",
+  "asleep": "This came with a mod that is off now. It waits, and goes on when the mod is on again.",
   "sends": "{who} sends you word. {text}",
   "late": "You left it too long, and somebody else saw to it.",
   "dead": "{who} is dead, and nobody else can settle it.",

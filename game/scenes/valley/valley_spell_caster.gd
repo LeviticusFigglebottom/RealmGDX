@@ -121,6 +121,7 @@ var main_ms := PackedFloat32Array() # main-thread matter cost per frame (tick + 
 var worker_ms := PackedFloat32Array() # worker cost per async step (MatterSim + meshes), ms
 var post_ms_log := PackedFloat32Array() # main-thread post-step per async step (bodies, watches, fire response), ms
 var eye_fn: Callable                # () -> Vector3 world: where the meshes are wanted first (the camera); live
+var _leaving: ValleyMatterSite = null     # it goes as soon as the step in flight is in
 var _job := {}                      # the step in flight: {task, sites, results, ...}
 var _lod := {}                      # site id -> ticks since its last step (sites with no player in focus)
 var _fluid_pending := {}            # site id -> {chunk: true} fluid chunks still to mesh (worker-owned during a job)
@@ -408,8 +409,10 @@ func add_site(opts: Dictionary) -> ValleyMatterSite:
 	for s in sites:
 		if s.site_id == sid:
 			return s
-	if sites.size() >= MAX_SITES and not _drop_cold_site():
-		return null
+	if sites.size() >= MAX_SITES:
+		join_step()                       # built here and now: the caller waits in any case
+		if not _drop_cold_site():
+			return null
 	return _attach_site(ValleyMatterSite.new().build(_site_opts(opts)))
 
 
@@ -434,7 +437,7 @@ func prewarm_near(world_p: Vector3) -> String:
 	for s in sites:
 		if s.site_id == sid:
 			return ""
-	if sites.size() >= MAX_SITES:
+	if not _has_room():
 		var nearer := false
 		for s in sites:
 			nearer = nearer or s.xf.origin.distance_to(world_p) <= PREWARM_M
@@ -447,7 +450,7 @@ func prewarm_near(world_p: Vector3) -> String:
 func _start_build(pick: Dictionary) -> bool:
 	if not _pending.is_empty():
 		return false
-	if sites.size() >= MAX_SITES and not _drop_cold_site():
+	if not _has_room() and not _drop_cold_site():
 		return false
 	var sid := String(pick["id"])
 	var o := _site_opts(_plan_opts(pick))
@@ -592,17 +595,39 @@ func site_xf(st: Dictionary) -> Transform3D:
 
 
 func _drop_cold_site() -> bool:
-	for i in sites.size():
-		var s := sites[i]
-		if fire_wind.heat.has(s.site_id) or s.region.tick - s.lit_tick < 120:
-			continue                      # sparks are on it, or it has just been lit and nobody has seen the flame yet
-		if s.watch.fires.is_empty() and (magic_of[s.site_id] as MagicSystem).bolts.is_empty() and (magic_of[s.site_id] as MagicSystem).casts.is_empty():
-			remove_site(s)
+	for s in sites:
+		if s != _leaving and _is_cold(s):
+			if _job.is_empty():
+				remove_site(s)
+			else:
+				_leaving = s              # a worker is stepping it: it goes when that step is in (_tick_async), and no frame waits for it
 			return true
 	return false
 
 
+func _is_cold(s: ValleyMatterSite) -> bool:
+	if fire_wind.heat.has(s.site_id) or s.region.tick - s.lit_tick < 120:
+		return false                      # sparks are on it, or it has just been lit and nobody has seen the flame yet
+	var magic: MagicSystem = magic_of[s.site_id]
+	return s.watch.fires.is_empty() and magic.bolts.is_empty() and magic.casts.is_empty()
+
+
+## Whether another site may stand: one that is about to go does not count.
+func _has_room() -> bool:
+	return sites.size() - int(_leaving != null) < MAX_SITES
+
+
+## The site that was to go when its step was in, unless somebody has cast on it since.
+func _let_leave() -> void:
+	var s := _leaving
+	_leaving = null
+	if s != null and sites.has(s) and _is_cold(s):
+		remove_site(s)
+
+
 func remove_site(s: ValleyMatterSite) -> void:
+	if s == _leaving:
+		_leaving = null
 	join_step()                         # the worker may be stepping it
 	sites.erase(s)
 	magic_of.erase(s.site_id)
@@ -1084,6 +1109,7 @@ func _tick_async(delta: float) -> void:
 			_acc = minf(_acc + delta, dt_step)     # the sim falls behind real time rather than bursting
 			return
 		join_step()
+	_let_leave()
 	_acc += delta
 	if _acc >= dt_step:
 		_acc = minf(_acc - dt_step, dt_step)

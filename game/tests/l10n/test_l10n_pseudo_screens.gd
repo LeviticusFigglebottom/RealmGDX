@@ -7,6 +7,7 @@ extends SceneTree
 ##   PS2  in the valley: the HUD, the pause menu, every hub page, the Chronicle Book, one talk
 ##        Per screen: at most the plain lines tests/l10n/pseudo_leaks.json allows it (the count may only fall), and at least one accented line. Each line left is printed.
 ##   PS3  planted faults: a label written in code is named; one out of the table is not
+##   PS4  the rows of data files whose words the table holds by their ids say there what their file says; planted: one that differs is named
 ## Headless: godot --headless --path game --script res://tests/l10n/test_l10n_pseudo_screens.gd   (exit = failures)
 ## `-- --write` writes the counts found, never above those that stand.
 
@@ -109,6 +110,15 @@ func _planted() -> void:
 	_ok(ScreenWords.put("{a} of {b}, {a}", [1, "x"]) == "1 of x, 1" and ScreenWords.put("%d left", [2]) == "2 left"
 		and String(rows[0]["word"]).contains("[!!") and String(rows[0]["id"]) == "low road" and int(rows[0]["n"]) == 3,
 		"PS3 a table is said word by word and its ids are left alone; what is set in late lands in its place (%s)" % str(rows))
+	var words := UiPanelModel.shared_strings()
+	words.set_pseudo_localize(false)
+	var apart := _rows_apart()
+	var acts: Array = (DataRoot.load_json("input/actions.json") as Dictionary)["actions"]
+	_ok(apart.is_empty() and acts.size() > 50, "PS4 the table says of every action, way to begin, subject and kind of folk what its file says (%s)" % str(apart))
+	_ok(_rows_apart("Jump twice") == ["controls.action.jump"], "PS4 planted: a row that says something else than its file is named (%s)" % str(_rows_apart("Jump twice")))
+	words.set_pseudo_localize(true)
+	var theirs := ScreenWords.row("dialogue.choice.farewell", "Walk warm.")
+	_ok(theirs == "Walk warm." and ScreenWords.row("dialogue.choice.farewell", "Farewell.").contains("[!!"), "PS4 another theme's own word for the same row is not written over (%s)" % theirs)
 	await _settle(1)
 
 
@@ -195,3 +205,28 @@ func _talk(lv: LivingValley) -> void:
 			await _screen("talk", talk.panel.get(&"_root") as Control)
 			return
 	_ok(false, "a talk opens (%d people about)" % cands.size())
+
+
+## The keys whose words in the table are not those of the data row they stand for (or are missing).
+func _rows_apart(jump := "") -> Array[String]:
+	var own := {}
+	for a: Dictionary in (DataRoot.load_json("input/actions.json") as Dictionary)["actions"]:
+		own["controls.action." + String(a["id"])] = jump if jump != "" and String(a["id"]) == "jump" else String(a.get("label", ""))
+	for e: Dictionary in (DataRoot.load_json("config/experiences.json") as Dictionary)["experiences"]:
+		own["new_game.way.%s.name" % e["id"]] = String(e["label"])
+		own["new_game.way.%s.line" % e["id"]] = String(e["pitch"])
+	var subjects: Dictionary = (DataRoot.load_json("config/journey_words.json") as Dictionary)["subjects"]
+	for g: String in subjects:
+		for k: String in ["name", "line"]:
+			own["new_game.subject.%s.%s" % [g.to_lower(), k]] = String((subjects[g] as Dictionary).get(k, ""))
+	for g: Dictionary in TownFolk.doc().get("groups", []):
+		own["new_game.folk." + String(g["id"])] = String(g["label"])
+	var talk: Dictionary = (DataRoot.load_json("themes/fantasy/dialogue/greeting.json") as Dictionary)["symbols"]
+	for sym: String in talk:
+		if sym.begins_with("menu.") and (talk[sym] as Array).size() == 1:
+			own["dialogue.choice." + sym.trim_prefix("menu.")] = String(talk[sym][0])
+	var out: Array[String] = []
+	for key: String in own:
+		if String(own[key]) != "" and (not UiPanelModel.shared_strings().has_key(key) or ScreenWords.raw(key) != String(own[key])):
+			out.append(key)
+	return out

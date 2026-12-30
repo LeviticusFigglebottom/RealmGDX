@@ -8,6 +8,7 @@ extends RefCounted
 ##   - ZERO player singletons, ZERO raw RNG calls, ZERO var_to_bytes persistence.
 ##   - Persists per-slot custom bindings to `user://bindings_<slot>.cfg` outside world saves.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const ACTIONS_REL_PATH := "input/actions.json"
 const DEFAULT_DEADZONE := 0.15
 const MAX_SLOT := 254
@@ -552,7 +553,7 @@ static func human_label(token: Variant) -> String:
 	if t == "":
 		return "Unbound"
 	if _HUMAN_LABELS.has(t):
-		return String(_HUMAN_LABELS[t])
+		return ScreenWords.row("controls.key." + t.to_lower(), String(_HUMAN_LABELS[t]))
 	var chord := pad_chord_parts(t)
 	if not chord.is_empty():
 		return "%s + %s" % [human_label(chord[0]), human_label(chord[1])]

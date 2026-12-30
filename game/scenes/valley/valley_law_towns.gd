@@ -61,12 +61,12 @@ func town(sid: int) -> SettlementCrowd.Town:
 
 ## Where the local player stands: {sid, name}; sid 0 and "" in the home valley and out in the open.
 func here() -> Dictionary:
-	var now := Time.get_ticks_msec()
+	var lv := _valley()
+	var now := (lv as LivingValley).play_ms() if lv is LivingValley else Time.get_ticks_msec()
 	if now - _here_ms < 250 and not _here.is_empty():
 		return _here
 	_here_ms = now
 	_here = {"sid": 0, "name": ""}
-	var lv := _valley()
 	var sc := _crowd()
 	var body: Variant = lv.get(&"player_actor") if lv != null else null
 	if sc == null or not (body is Node3D) or not is_instance_valid(body):
@@ -158,7 +158,7 @@ func _make_room(store: Object) -> void:
 	for key: String in known:
 		var id := int(known[key])
 		var last := 0
-		var keep := (store.get(&"goals") as Dictionary).has(id) or _just_in(store).has(id)
+		var keep := (store.get(&"goals") as Dictionary).has(id) or _just_in(store).has(id) or ValleyFamily.keeps(_valley(), id)      # (lane N: whom he courts or is wed to)
 		for row: Dictionary in ((store.get(&"info") as Dictionary).get(id, []) as Array):
 			last = maxi(last, int(row.learned))
 			keep = keep or open.has(int(row.event))

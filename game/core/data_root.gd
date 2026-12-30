@@ -194,10 +194,14 @@ static func shared_json(rel: String) -> Variant:
 		var hit: Variant = (bucket as Dictionary)[rel]
 		_cached_lock.unlock()
 		return hit
+	var asked := shared_version
 	_cached_lock.unlock()
 	var v: Variant = load_json(rel)
-	if v != null:
+	if typeof(v) != TYPE_NIL:                 # (workers ask too: no open operator, tools/op_lint)
 		_cached_lock.lock()
+		if asked != shared_version:             # let go meanwhile (another theme, other packs): what was read is nobody's
+			_cached_lock.unlock()
+			return v
 		var b2: Variant = _shared.get(d, null)
 		if not (b2 is Dictionary):
 			b2 = {}

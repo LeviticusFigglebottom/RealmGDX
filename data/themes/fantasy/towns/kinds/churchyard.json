@@ -7,7 +7,7 @@
   "ossuary",
   "columbarium",
   "necropolis_quarter"
- ],
+ , "sky_burial_tower"],
  "frontage": false, "over_cap": true,
  "tier_min": "hamlet",
  "rarity": 0.0,

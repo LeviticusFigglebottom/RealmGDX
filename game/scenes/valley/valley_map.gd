@@ -282,8 +282,8 @@ func adopt_plan(plan_in: Array, chronicle: Object, structure_states: Dictionary 
 	var hub := {}
 	var rest: Array[Dictionary] = []
 	for h: Variant in plan_in:
-		if not (h is Dictionary):
-			continue
+		if not (h is Dictionary) or (h as Dictionary).has("of"):
+			continue                             # (`of`: a hamlet of one of the others: the Chronicle, the war and the ledgers know the one settlement)
 		var d := {"id": String((h as Dictionary).get("id", "")), "settlement_id": int((h as Dictionary).get("settlement_id", 0)),
 			"name": String((h as Dictionary).get("name", "")), "pos": RegionPlaces.hamlet_pos(h as Dictionary),
 			"biome": String((h as Dictionary).get("biome", "")), "culture": String((h as Dictionary).get("culture", "")),

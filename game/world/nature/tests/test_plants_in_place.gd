@@ -6,11 +6,12 @@ extends SceneTree
 ##        than one sees; whatever lives on dry ground stands on it
 ##   PI2  small plants: none grows through a house's floor or off the ground
 ##   PI3  trees, shrubs, stones: none in water, in a house, in the air or buried, no bough through a house's wall
-## Burnt stands and fields of the slain by a settlement are named, not judged.
-##   godot --headless --path game --script res://world/nature/tests/test_plants_in_place.gd [-- seed=2] [rev=2] [pages=4] [small=0] [list=1] [plant=wade|crown|water|bodies]
+##   PI4  from country number 3 on: no burnt stand, field of the slain or dead tree by a settlement (nature_places.json `far_from_homes`); in
+##        the journeys before it they are named, not judged
+##   godot --headless --path game --script res://world/nature/tests/test_plants_in_place.gd [-- seed=2] [rev=2] [pages=4] [small=0] [list=1] [plant=wade|burnt|crown|water|bodies]
 ## plant=wade: the carpet asks nothing of the water, as before; plant=crown: the houses
 ## are 5 m wider than they are; plant=water: every water stands 1.5 m higher. plant=bodies: the cells are not gone over.
-## Each must be found: the test fails.
+## plant=burnt (with rev=3): set pieces ask nothing of the houses. Each must be found: the test fails.
 ## 29 December, seed 1, eight pages, before the cure: 170 012 of 1 336 881 small plants stood in water, 137 508 of them deeper than 0.6 m.
 
 const Lib := preload("res://tests/saves/home_land_lib.gd")
@@ -78,6 +79,8 @@ static func _count(bad: Dictionary, what: String) -> int:
 ## Metres of drawn water over the ground at (x, z), 0 where none is drawn.
 func _deep(rg: RegionPager, f: RegionPageField, x: float, z: float, y: float) -> float:
 	var top: float = RegionPager.Water.top(f, floori((x - f.x0) * 2.0), floori((z - f.z0) * 2.0))
+	if top > -999.0:
+		top = RegionPager.Water.drawn(f.landscape as RegionDesign, x, z, f.water_at(x, z))      # the sheet as it is drawn there
 	if _lift > 0.0:
 		top = f.water_at(x, z)             # (dry ground beside the water has a level too)
 	return maxf(top + _lift - y, 0.0) if top > -999.0 else 0.0
@@ -106,6 +109,9 @@ func _run() -> void:
 	var houses := _houses(d, 5.0 if args.has("plant=crown") else 0.0)
 	var carpet := GroundCarpet.new()
 	carpet.setup(lv.world.overworld, rg, rg.seed_val, "", 1.0)
+	if args.has("plant=burnt"):
+		rg.places.data["far_from_homes"] = {}
+		rg.places._known.clear()
 	if args.has("plant=wade"):
 		carpet.wade = {}
 	_lift = 1.5 if args.has("plant=water") else 0.0
@@ -145,6 +151,8 @@ func _run() -> void:
 	_ok(["big in water", "big in a house", "big in the air", "bough in a wall"].all(func(w: String) -> bool: return _count(bad, w) == 0), "PI3 no tree, shrub or stone in water, in a house or in the air, no bough in a wall")
 	# (On a step of a metre a bush or two stands with its foot in the bank. It has a body, so the journeys that have it keep it.)
 	_ok(_count(bad, "big buried") * 10000 <= n_big, "PI3 not one in ten thousand of them stands in a bank to its knees: %d" % _count(bad, "big buried"))
+	if d.country_rev >= 3:
+		_ok(_count(bad, "dead ground by a home") == 0, "PI4 no burnt stand, no field of the slain by a settlement")
 	if _num("small", 1) == 1 and args.all(func(a: String) -> bool: return not a.begins_with("plant=")):
 		_planted(rg, carpet, pages)
 	print("PLANTS IN PLACE done, FAILS %d" % fails)

@@ -10,6 +10,8 @@ extends SceneTree
 ##   TW9 the same line never comes twice while a fight lasts, and may come again in the next
 ##   TW10 in a long fight with four lines waiting, what has just happened is told next, and what belongs to one moment in its order;
 ##        planted, as it was: the newest of all is never told
+##   TW11 the hour a wait has brought him to is told at once or never (TW12 planted: told an hour late, it is seen)
+##   TW17 in a fight his own deed is told at once though a hint of the place has just come up, and the hint after it; TW18 planted: it waits
 ##   TW5 planted: without the waiting the long line is never seen again
 ## godot --headless --path game --script res://tests/ui/test_toast_whole.gd
 
@@ -173,6 +175,39 @@ func _run() -> void:
 		else:
 			_ok(not late and _all(p).contains("quiet again"), "TW6 what is no longer so is not said late; what waited beside it is", str(p))
 	HudT.planted_stale = false
+	for planted: bool in [false, true]:
+		HudT.planted_late = planted
+		hud.toasts_anew()
+		hud._status_toast_timer = 0.0
+		hud.show_toast_now("You wait 1 h. It is 19:01.")
+		var first := hud._status_toast_lbl.text.contains("19:01")
+		hud.tick_hud_effects(0.2)
+		hud.show_toast(long)
+		p = await _panels(hud)
+		var again := p.any(func(x: Array) -> bool: return String(x[0]).contains("19:01"))
+		if planted:
+			_ok(again, "TW12 planted: an hour told when it is past is seen", str(p))
+		else:
+			_ok(first and not again and _all(p).contains(long), "TW11 what is true only now is said at once or never", str(p))
+	HudT.planted_late = false
+	for planted: bool in [false, true]:
+		HudT.planted_hint_stays = planted
+		hud.set_blade(false, 99.0)
+		hud.toasts_anew()
+		hud._status_toast_timer = 0.0
+		hud.set_blade(true, 0.05)
+		var husk := "A husk hangs from the roof in there, with bones on the floor under it. A thread runs from it down the wall beside the way in."
+		hud.note_hint(husk)
+		hud.show_toast(husk)
+		hud.tick_hud_effects(0.3)
+		hud.show_toast("The stone tears the web.")
+		var at_once := hud._status_toast_lbl.text == "The stone tears the web."
+		p = await _panels(hud)
+		if planted:
+			_ok(not at_once, "TW18 planted: his deed waits behind a hint", str(p))
+		else:
+			_ok(at_once and p.size() == 2 and String(p[1][0]) == husk, "TW17 his deed is told at once, the hint of the place after it", str(p))
+	HudT.planted_hint_stays = false
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [_good, _good + _bad, _bad])
 	hud.free()
 	quit(0 if _bad == 0 else 1)

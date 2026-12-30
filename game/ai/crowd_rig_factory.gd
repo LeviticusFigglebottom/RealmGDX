@@ -24,6 +24,7 @@ var _asked: Dictionary = {}        # id -> true: requested and not yet taken (ma
 var _task := -1
 var _budget := BUILDS_PER_FRAME
 var _closed := false
+static var primed := false          # the tables of people and gear are filled: from now on a worker only reads them
 
 
 func _init(p_threaded := true, culture: StringName = &"hearthfolk") -> void:
@@ -36,6 +37,7 @@ func _init(p_threaded := true, culture: StringName = &"hearthfolk") -> void:
 	GearLayers.register_groups(VillagerPalette.shared(), GearLayers.NPC_GROUPS)
 	RigBake.material()
 	FigureOps.bone_index(&"hips")
+	primed = true
 
 
 ## Call once at the top of each AI tick: resets the per-frame build budget and keeps the worker fed.

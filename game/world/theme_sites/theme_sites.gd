@@ -18,6 +18,7 @@ extends Node3D
 ##             Chronicle's relative prices; no currency)
 ##   work      the work the place's keeper asks: the theme's own (`quests/work.json`, ThemeLife), else the valley's
 ##             quest board hook (ValleyQuestBoard.accept_from_hook)
+##             "no_work": a condition while which nothing is asked of him here (a wrong stands between them)
 ##   gather    "gather" {good, count, minutes, per_day, text, line, none}: the hours pass and the goods are carried
 ##   eat       "eat" {give: {good: n}, text, hint, line, short}: a meal by the fire (hunger, thirst, warmth)
 ##   sleep     "sleep" {text, line, day}: the night, from dusk; {"dusk", "dusk_line"} to sit until then. With "pay"
@@ -29,6 +30,8 @@ extends Node3D
 ##             player can pay; {take} in the text is what that is
 ##             An act may change the store and wait for it ("store", "when").
 ##   look      the keeper's words
+## An act, an end of a work or a morning may put things in his hands ("gear", ThemeLife.give_gear). "found" {m, line, flags}: the place is
+## found the first time he comes near. "quarry" (beside "sites"): what the beasts he brings down are worth here (ThemeQuarry).
 ## An end of the work in hand that is reached here is a button here too (ThemeLife.ends_at).
 ## The keeper's words: `lines.greet`, or the first row of `says` ([{when, text}]) that holds; with `tales` one a day. What the
 ## player heard from anybody today is not said again: the document's `again` lines stand in for it ({keeper}).
@@ -57,6 +60,7 @@ var _ops: ThemeOpRegistry = null
 var _card: InteractionCardPresenter = null
 var _card_site := ""
 var _said: Dictionary = {}         # this opening of the card: a line as written -> what was said instead of it
+var quarry := ThemeQuarry.new(self)
 var _mat: ShaderMaterial = null
 var _glow: ShaderMaterial = null
 var _light_colour := Color.WHITE   # the theme palette's first `ember` shade (theme data), set in build()
@@ -253,6 +257,8 @@ func _process(_dt: float) -> void:
 	if not built or Engine.get_process_frames() % 30 != 0:
 		return
 	_turn()
+	quarry.tick()
+	_find()
 	sync_shown()
 	ThemeLife.sync_objective(_session(), local_slot())
 
@@ -261,6 +267,26 @@ func _process(_dt: float) -> void:
 func _turn() -> void:
 	for t: String in ThemeLife.turn(_session(), local_slot()):
 		_toast(t)
+
+
+## A site's "found" {"m", "line", "flags"}: come within `m` of it for the first time, the place is found: its line is told once, and
+## "found:<site>" is set, for people to speak of and goals to wait for.
+func _find() -> void:
+	var a: Variant = host.get(&"player_actor") if host != null else null
+	if not (a is Node3D) or not is_instance_valid(a):
+		return
+	var me := (a as Node3D).global_position
+	for s: Dictionary in sites:
+		var fd: Dictionary = (s.get("spec", {}) as Dictionary).get("found", {})
+		if fd.is_empty() or not bool(s.get("on", true)) or ThemeLife.has(_session(), local_slot(), "found:" + String(s["id"])):
+			continue
+		var at := spot_of(s)
+		if Vector2(at.x - me.x, at.z - me.z).length() > float(fd.get("m", 14.0)):
+			continue
+		ThemeLife.mark(_session(), local_slot(), "found:" + String(s["id"]))
+		ThemeLife.apply(_session(), local_slot(), fd)
+		_toast(String(fd.get("line", "")))
+		return
 
 
 func _visuals_on() -> bool:
@@ -376,7 +402,7 @@ func site(site_id: String) -> Dictionary:
 
 ## InteractPick candidates for the sites within reach of `pos` (LivingValley.interact_candidates).
 func interact_candidates(pos: Vector3) -> Array:
-	var out: Array = []
+	var out: Array = quarry.candidates(pos)
 	for s: Dictionary in sites:
 		if not bool(s.get("on", true)):
 			continue
@@ -406,6 +432,14 @@ func keeps(key: String) -> bool:
 	return false
 
 
+## The name of the place `key` keeps ("" for none).
+func kept_by(key: String) -> String:
+	for s: Dictionary in sites:
+		if bool(s.get("on", true)) and String((s.get("spec", {}) as Dictionary).get("person", "")) == key:
+			return String(s.get("name", ""))
+	return ""
+
+
 ## The place at site `s` where its keeper is found (`spot`, metres from the centre), on the ground.
 func spot_of(s: Dictionary) -> Vector3:
 	var c: Vector3 = s["pos"]
@@ -422,6 +456,8 @@ func _words(s: Dictionary, key: String, fallback: String) -> String:
 
 ## The prompt the HUD shows for a candidate of kind "theme_site".
 func prompt_for(t: Dictionary) -> String:
+	if String(t.get("ref", "")).begins_with(ThemeQuarry.PREFIX):
+		return quarry.prompt_for(String(t["ref"]))
 	var s := site(String(t.get("ref", "")))
 	if s.is_empty():
 		return ""
@@ -436,6 +472,8 @@ func prompt_for(t: Dictionary) -> String:
 
 ## The interact key at site `site_id`: opens its card. True when it did.
 func interact(site_id: String) -> bool:
+	if site_id.begins_with(ThemeQuarry.PREFIX):
+		return quarry.use(site_id)
 	var s := site(site_id)
 	if s.is_empty():
 		return false
@@ -529,7 +567,7 @@ func card_spec(site_id: String) -> Dictionary:
 		choices.append({"id": "end:" + String(e["id"]), "text": String(e.get("text", "")), "enabled": not short,
 			"hint": String(e.get("short", "")) if short else String(e.get("hint", ""))})
 		goods_seen = true
-	if uses.has("work"):
+	if uses.has("work") and not (spec.has("no_work") and ThemeLife.holds(ses, slot, spec["no_work"])):
 		var w := ThemeLife.asked_at(ses, slot, site_id)
 		if not w.is_empty():
 			body = ThemeLife.fill(ses, slot, (body + "\n" + String(w.get("ask", ""))).strip_edges().replace("{keeper}", String(s.get("keeper", ""))))
@@ -574,10 +612,12 @@ func card_spec(site_id: String) -> Dictionary:
 		title = String(words.get("card_title", title))
 		goods_seen = true
 		var offers: Array = ex.get("offers", [])
-		var shut: Dictionary = ex.get("closed", {})             # {when, text}: nobody trades with the player while it holds
-		if not shut.is_empty() and ThemeLife.holds(ses, slot, shut.get("when")):
-			body = String(shut.get("text", "")).replace("{keeper}", String(s.get("keeper", "")))
-			offers = []
+		var shuts: Variant = ex.get("closed", [])               # {when, text}, or a list of them: nobody trades with the player while one holds
+		for shut: Dictionary in (shuts if shuts is Array else [shuts]):
+			if not shut.is_empty() and ThemeLife.holds(ses, slot, shut.get("when")):
+				body = String(shut.get("text", "")).replace("{keeper}", String(s.get("keeper", "")))
+				offers = []
+				break
 		for i in offers.size():
 			if l == null or not ThemeLife.holds(ses, slot, (offers[i] as Dictionary).get("when")):
 				continue

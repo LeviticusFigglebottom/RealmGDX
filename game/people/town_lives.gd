@@ -147,6 +147,16 @@ static func _surname(name: String) -> String:
 	return "" if w.size() < 2 or " of " in name else w[w.size() - 1]
 
 
+## The family name of `who` ({name, speaker}). A theme may call them otherwise than the name their post is written under: then it is
+## the name they are spoken to by that has it, or has none.
+static func _family(who: Dictionary) -> String:
+	var s := _surname(String(who["name"]))
+	var sp := String(who.get("speaker", ""))
+	if s == "" or sp == "" or s in sp:
+		return s
+	return "" if _surname(sp) == ValleyNames.first_of(sp) else _surname(sp)      # ("Old Ukko" has a first name and no other)
+
+
 ## First names spoken for: everybody living here, and with `dead` those who lie in the burying ground or lived here once.
 static func _taken(st: Dictionary, store: Object, dead: bool) -> Dictionary:
 	var t := {}
@@ -502,11 +512,11 @@ static func _take_post(st: Dictionary, store: Object, seed: int, key: String, da
 	var late := holder(st, key)
 	var late_age := age_of(st, key, day)
 	var sworn := key in ((cfg()["sworn"] as Dictionary)["keys"] as Array)
-	var kin := not sworn and _surname(String(late["name"])) != "" and _draw(seed, "heir_kin", day, 0, 0, 99) < 70
+	var kin := not sworn and _family(late) != "" and _draw(seed, "heir_kin", day, 0, 0, 99) < 70
 	var sex := "f" if _draw(seed, "heir_sex", day, 0, 0, 1) == 0 else "m"
 	var age := _draw(seed, "heir_age", day, 0, 20, 33)
 	var first := ""
-	var family := _surname(String(late["name"])) if kin else ""
+	var family := _family(late) if kin else ""
 	var born := day - age * YEAR - _draw(seed, "heir_born", day, 0, 0, YEAR - 1)
 	var grown: Array = st["grown"]
 	if not kin and not grown.is_empty():             # one who played at the well as a child

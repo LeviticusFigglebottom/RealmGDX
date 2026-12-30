@@ -82,7 +82,11 @@ static func body_row(figure: String) -> Dictionary:
 	if figure == "" or not CreatureLibrary.has(figure):
 		return {}
 	var v: Variant = CreatureLibrary.spec_of(figure).get("trophy", {})
-	return v if v is Dictionary else {}
+	var t: Dictionary = v if v is Dictionary else {}
+	if not t.has("piece") and not (t.get("parts", []) as Array).is_empty():       # the lords' files name the parts of it: drawn on the body, and lying by it after
+		t = t.duplicate()
+		t["piece"] = String(t.parts[0])
+	return t
 
 
 ## The body file's point `trophy` (life.points), metres from its feet as it stands facing +Z; zero when it has none.

@@ -26,6 +26,7 @@ var design: RegionDesign = null
 var _open: Array = [{}]             # [what the worker found]
 var _task := -1
 var _open_for := ""
+var _left: Array[int] = []          # searches nobody asks for any more; their workers are let finish
 
 
 static func of(host: Object) -> ValleyRoadAhead:
@@ -61,6 +62,7 @@ func look(lv: Node, sky: ValleyOpenSky, at: Vector3, way: Vector3) -> void:
 	if now < _next:
 		return
 	_next = now + int(LOOK_S * 1000.0)
+	_clear_left()
 	var t0 := Time.get_ticks_usec()
 	var s := lv.get(&"session") as ValleySession
 	ahead = {}
@@ -91,6 +93,8 @@ func net_for(lv: Node, now := true) -> WeRoadAhead.Net:
 		return null
 	if _net_for != d.get_instance_id():
 		_join()
+		if _net_task >= 0:                # another world's net, still being made
+			_left.append(_net_task)
 		_net_for = d.get_instance_id()
 		design = d
 		net = null
@@ -150,7 +154,11 @@ func _over_h(key: String, s: ValleySession, reckon: Callable) -> float:
 func _open_way(n: WeRoadAhead.Net, path: PackedInt32Array, a: Dictionary, bad: Callable, now: bool) -> Dictionary:
 	var key := "%s %d %d" % [_bad_for, path[int(a["i"])], path[int(a["j"])]]
 	if key != _open_for:
-		_join()
+		if now:
+			_join()
+		elif _task >= 0:                  # the hour or the road has changed: what is being looked for is not wanted, and no frame waits for it
+			_left.append(_task)
+			_task = -1
 		_open_for = key
 		_open = [{}]
 		var line := WeRoadAhead.across(n, path, a, bad)
@@ -171,6 +179,14 @@ static func _find_open(d: RegionDesign, line: PackedVector2Array, bad: Dictionar
 	out[0] = WeRoadAhead.round_open(d, line, bad, nums)
 
 
+## Gives back the workers of `_left` that are done.
+func _clear_left() -> void:
+	for i in range(_left.size() - 1, -1, -1):
+		if WorkerThreadPool.is_task_completed(_left[i]):
+			WorkerThreadPool.wait_for_task_completion(_left[i])
+			_left.remove_at(i)
+
+
 func _join() -> void:
 	if _task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_task)
@@ -179,7 +195,7 @@ func _join() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
-		for t: int in [_task, _net_task]:
+		for t: int in [_task, _net_task] + _left:
 			if t >= 0:
 				WorkerThreadPool.wait_for_task_completion(t)
 

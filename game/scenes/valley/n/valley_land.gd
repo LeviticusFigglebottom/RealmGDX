@@ -781,6 +781,10 @@ func town_order_rows(slot: int, here: Dictionary, askers: Dictionary) -> Diction
 	var o: Dictionary = rec.get("order", {})
 	if int(o.get("taken", 0)) == 1 and int(o.get("sid", 0)) != sid:
 		return {"body": (said + "\n\n" + ValleyTownHouse.word("orders", "elsewhere", here)).strip_edges(), "fact": order_word("fact_v", o), "choices": []}
+	var over := int(here.get("over_bp", 0))            # cloud X: a guild pays its own better; what he had not promised yet is asked anew
+	if over > 0 and int(o.get("sid", 0)) == sid and int(o.get("taken", 0)) == 0 and int(o.get("over", 0)) == 0:
+		rec["order"] = {}
+		o = {}
 	if int(o.get("sid", 0)) != sid:
 		var s := _session()
 		var seed_v := _seed()
@@ -789,6 +793,9 @@ func town_order_rows(slot: int, here: Dictionary, askers: Dictionary) -> Diction
 			func(salt: int, lo: int, hi: int) -> int: return RealmRng.draw_int_range(seed_v, (0x1A500 + slot) ^ (sid * 7919), STREAM, d, salt, lo, hi),
 			func(g: String) -> int: return s.surfaces.sell_price_at(slot, StringName(g), _town_board_bp(here, StringName(g))) if s != null and s.surfaces != null else 0)
 		o = rec.get("order", {})
+		if over > 0 and int(o.get("sid", 0)) == sid:
+			o["pay"] = roundi(float(int(o["pay"])) * float(BP + over) / float(BP))
+			o["over"] = 1
 	if int(o.get("sid", 0)) != sid:
 		return {"body": (said + "\n\n" + ValleyTownHouse.word("orders", "none", here)).strip_edges(), "fact": "", "choices": []}
 	var rows := _rows_of(slot, o)
