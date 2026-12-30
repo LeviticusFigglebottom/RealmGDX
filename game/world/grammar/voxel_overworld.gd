@@ -2718,6 +2718,7 @@ func _build_fires(root: Node3D) -> void:
 const FALLS_TOP_Z := ValleyLandscapeBuilder.FALLS_LIP_Z
 const FALLS_FOOT_Z := ValleyLandscapeBuilder.FALLS_POOL_Z
 const UPPER_WATER_Y := 10.95
+const RUN_OUT_M := 4.5               # so far below the next line the rapid's foam goes on
 const UPPER_FOOT_Z := -184.0          # (ground 4) here the open country's river hands over to Belorgard's own water above the falls
 var _hands_over := DataRoot.country_on()
 const LEDGE_WATER := 0.3            # depth of the sheet running over each ledge (m)
@@ -3405,6 +3406,9 @@ func _water_task(t: int, out: Array) -> void:
 			# White where the sheet lands, thinning downstream and to the sides.
 			var aside := maxf(0.0, absf(x - falls_x) - falls_hw)
 			return (1.0 - smoothstep(FALLS_FOOT_Z + 1.0, FALLS_FOOT_Z + 14.0, z)) * 0.88 * (1.0 - smoothstep(0.0, 7.0, aside))
+		if _hands_over and z < UPPER_FOOT_Z + RUN_OUT_M and near_falls and field.land_rev >= F.SPRAY_REV:
+			# The rapid's white runs out where the stream lies level: it ended in a line straight across, where the two waters meet.
+			return lerpf(0.62, 0.25, smoothstep(0.0, RUN_OUT_M, z - UPPER_FOOT_Z + (ValleyLandscapeBuilder._vnoise(x * 0.45, 3.0, 6211) - 0.5) * 2.0))
 		return 0.25 if z < FALLS_TOP_Z and near_falls else 0.0
 	var lip := FALLS_TOP_Z - (FALLS_BEND_M if field.land_rev >= F.SPRAY_REV else 0.0)
 	var skip := func(zc: float, w: float) -> bool:      # the falls' ledges and the last of the river: the curved sheet is drawn over them (_falls_task)
