@@ -1,10 +1,12 @@
-# Result 1230_130329_dungeons_gt6 (part, 4 to come, by GT6)
+# Result 1230_130329_dungeons_gt6 (complete, by GT6)
 - branch: claude/prod-dungeons-r29 @ 7cbf20d4; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 2 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_site_composer, 13:04 UTC. **What is not named here is free.**
 
 GT6 takes the whole of it, 13:06 UTC: test_site_composer, **test_barrow_road seeds 11, 12, 13 and 14** (three skills each), preset_check for made_bearers_fire_1 and _2 and over the ids of the index. A seed not in the table by 13:50 is free for whoever has room.
+
+**The barrow road is not run on 7cbf20d4 here:** seeds 13 and 14 are answered by GT11b, 11 and 12 are asked on the new commit (1230_133024_dungeons, GT6 has them). preset_check over the ids of the index: no fault.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
