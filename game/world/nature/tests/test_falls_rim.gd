@@ -161,7 +161,8 @@ func _told_wrong(lv: LivingValley, f: VoxelTerrainField, cut: float) -> PackedVe
 			var says := lv.world.query_water_y(Vector3(x, 10.0, z))
 			if f.river_edge_at(x, z) > cut:
 				says = -INF
-			if is_finite(says) != (under > 0.0) or is_finite(says) and absf(says - w) > 0.15:
+			var over := is_finite(says) and says > f.surface_at(x, z)      # (a level under the ground wets nobody: every asker holds it against his foot)
+			if over != (under > 0.0) or over and absf(says - w) > 0.15:
 				out.append(Vector2(x, z))
 	return out
 
@@ -258,7 +259,7 @@ func _run() -> void:
 	_ok(cut.size() > 8, "FR4 planted, the water cut three metres from the river's line: %d places" % cut.size())
 	var wrong := _told_wrong(lv, f, 1.0e6)
 	var wrong_cut := _told_wrong(lv, f, 1.5)
-	_ok(wrong.is_empty(), "FR6 at %d places the world tells another water than is drawn %s" % [wrong.size(), str(wrong.slice(0, 8))])
+	_ok(wrong.is_empty(), "FR6 at %d places the world tells another water than is drawn %s" % [wrong.size(), str(Array(wrong.slice(0, 4)).map(func(p: Vector2) -> Array: return [p, _wet(lv, f, floori((p.x - f.x0) * 2.0), floori((p.y - f.z0) * 2.0)), lv.world.query_water_y(Vector3(p.x, 10.0, p.y)), f.surface_at(p.x, p.y)]))])
 	_ok(wrong_cut.size() > 8, "FR6 planted, told only so far as a metre and a half from the river's line: %d places" % wrong_cut.size())
 	if not ends.is_empty() or OS.get_cmdline_user_args().has("map"):
 		_map(lv, f)
