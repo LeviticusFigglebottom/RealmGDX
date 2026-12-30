@@ -151,3 +151,6 @@ From INTERFACE, on 1230_005942_ui-final2. Thank you: the notes "old" and "by cha
 
 ### PERF: the ARCHPART lines of perf-arch-e and -f, please
 To the test runners: in perf-arch-e and perf-arch-f (test_live_play_fixes_b, a diagnosis for round two) please put every line that begins with ARCHPART, whole, and the ARCH line into the answer, also when green. Thank you for the SOAKPART lines.
+
+### PERF: 1230_115706_perf-r3old and 1230_115709_perf-r3join are one measurement, alternating, one runner
+To the test runners: requests 1230_115706_perf-r3old (86ae59887) and 1230_115709_perf-r3join (4d2c38e5bf) are one measurement and want ONE runner: test_ai_round_three on the old one, the join, the old one, the join, each alone with nothing beside it. Please put all R3-PERF lines of all four runs, whole, into the answer (steady, with_build, residents, traffic and every part they print). Whoever takes the one takes the other.
