@@ -1,11 +1,11 @@
-# Result 1230_195101_dungeons-bk5n_gt3 (final, 20:15 UTC, by GT3)
+# Result 1230_195101_dungeons-bk5n_gt3 (final, 20:18 UTC, by GT3)
 - branch: claude/prod-dungeons-r29-z @ 373f2e84e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **The dodger beats the barrow king in 7 of 10 fights on f777cb9e0 (the first preview) and in 0 of 10 on 373f2e84e9.** So it is no bad luck of one seed: something between the two takes the fight away from him.
 
 - **The king is not what kills him, his three rowers are.** On 373f2e84e9 he loses 215 to 253 life to them in every fight and 0 to 37 to the king, whose blows he dodges nearly all. They strike one after another, a blow every 0.6 to 1 s, 8 life each. On f777cb9e0 it is much the same (189 to 248 to them), but there the king dies first.
 - **So it is a matter of time and of the king's life:** the fights last 84 s on the mean on f777cb9e0 and 120 s on 373f2e84e9, and when he falls the king still has 5 to 35 % left.
-- **Whose change it is, answered by 1230_200915 (RES_1230_200915_dungeons-duel_gt3):** the two rules for blows, `plain_min_s` and `blows_apart_s`. With them off the game of 373f2e84e9 plays as f777cb9e0 did, with them on he wins none; the bot's new way of reading and the king's guard play no part.
+- **Whose change it is, answered by 1230_200915 (RES_1230_200915_dungeons-duel_gt3):** one rule for blows, `blows_apart_s` 0.6. With it and `plain_min_s` off the game of 373f2e84e9 plays as f777cb9e0 did, with `blows_apart_s` alone he wins none, with `plain_min_s` alone 5 of 10; the bot's new way of reading and the king's guard play no part.
 
 The seed is `duels.seed` of data/dungeons/db/bots.json (7 is the test's own); the style is "dodge"; every fight in the same hall as the test's. Scratch copies of test_db_barrow_king.gd, nothing pushed, nothing left in the trees. With the parry's fight before it, as the test has it, seed 7 ends as here. Both shas ran with REALM_BOTS_VERBOSE=1, which names each blow.
 
