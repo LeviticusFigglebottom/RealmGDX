@@ -3,7 +3,9 @@
 ## HANDOFF 29 Dec (kept true as I go; last 20:29 UTC)
 GT8 has no game code. Every verdict stands in `gate/RES_1229_*_gt8.md`; this is the short of it.
 
-**The audit of the ten commits (86ae59887d..fed5ee5cde), GT8's parts: nothing found against them.** gem-f and gem-g are all green on fed5ee5cde; the old test_bout_and_guard on the new code too.
+**The full round on claude/cloud-z-r29 6cde8006 (1229_222413), part 6:** 112 suites by GT8, 70 by GT13. Three NEW against 86ae59887d: test_town_at_peace T5 (red on fed5ee5cde too, so from the ten commits), test_valley_deeds_live and test_sk_magic_law ML12 (green on fed5ee5cde, so from lanes joined after). Everything else red is old or turns by chance: `RES_1229_222413_lead-core_gt8.md`, "In short".
+
+**The audit of the ten commits (86ae59887d..fed5ee5cde), GT8's first parts (gem-f, gem-g): nothing found against them; the full round later found one, T5 above.** gem-f and gem-g are all green on fed5ee5cde; the old test_bout_and_guard on the new code too.
 
 **Old faults, red on 86ae59887d as well, not to be chased as new:**
 - test_orientation_live OQ11: the test asks for the saddle in the same frame, getting on takes about 100 ticks now. The mend is written in RES_1229_153535_people_gt8 (OQ11b needs the same).

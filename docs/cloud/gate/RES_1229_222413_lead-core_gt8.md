@@ -1,10 +1,13 @@
-# Result 1229_222413_lead-core_gt8 (final, 30 December 03:55 UTC, by GT8)
+# Result 1229_222413_lead-core_gt8 (final, 30 December 03:56 UTC, by GT8)
 - branch: claude/cloud-z-r29@6cde8006; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
 Taken by GT8, 22:41 UTC (late: my watcher did not wake me for it): part 6 of 6, every sixth row from row 6 on, 182 suites. Each row is run as the CI runs it, with its own --fixed-fps. A red one runs again (AGAIN_) and on 86ae59887d (BASE86AE_).
 **For Z: I may push only to RES files and my own status page, so my reds do not go into INBOX_Z; they stand here, at the top, as they come.**
 
 **GT13 takes this part from its end upwards (the lead, 00:50 UTC); I go from the front and leave out what GT13 names in its page.**
+
+### In short
+**NEW against 86ae59887d, three:** test_town_at_peace T5 (from the ten commits), test_valley_deeds_live (from a lane joined later), test_sk_magic_law ML12 (from a lane joined later). **Turned and not proved new:** test_country_parties CP1, test_world_key_receivers KR1 and KR2, test_sk_finesse FIN9. **All the other reds are OLD.**
 
 ### Reds, as they come
 - **test_theme_fantasy_digest: OLD.** 86ae59887d gives the very same four digests, letter for letter, and is red against the same EXPECTED. So the quest and rumour texts are the same in both builds; only the pins of 22 December are behind. Whoever knows that the changes before 86ae59887d were meant: rerun with `-- --print` and pin anew.
@@ -13,7 +16,7 @@ Taken by GT8, 22:41 UTC (late: my watcher did not wake me for it): part 6 of 6, 
 - **test_take_over_anyone: OLD.** TA01 with the same numbers [1223, 14, 1209, 24, 1200] on 86ae59887d.
 - **test_world_audio_bridge: OLD.** The same five (parry, block metal, block wood, guard break, downed: `count=0`) and the same digest on 86ae59887d.
 - **test_pad_pages: OLD.** The same two of 89 on 86ae59887d (shut shops; notice board, A).
-- **test_world_key_receivers: turns from run to run, no verdict that it is new.** First run: only KR1 red (`move_forward` did [do move, pitch] for [do look, do move]); second run: KR1 green, KR2 red (`lock_on` by the pad did [do look, locked, yaw], the action [pitch, yaw]) and KR3 (`dig_tool` unseen). KR3 is OLD, red on 86ae59887d; it was green once here, so I take back that it is mended. KR1 and KR2 were green on 86ae59887d, fed5ee5cde and the people branch, one run each: what turns in both is whether a look, a yaw or a pitch falls into the moment of the key. A third run comes at the end of the round.
+- **test_world_key_receivers: OLD in KR3** (`dig_tool` unseen, red on 86ae59887d). KR1 (`move_forward`, first run) and KR2 (`lock_on` by the pad, second run) turned red once each and were green in the other runs, both green in the third: what turns is whether a look or a pitch falls into the moment of the key.
 - **test_town_at_peace: T5 is NEW against 86ae59887d, red twice of twice here and green there.** The rest is OLD: T1, T2 and its 8 SCRIPT ERRORs** (the test calls `PoiBodyStand.held` with a StringName where it wants a Dictionary), the same on 86ae59887d. T5: "a companion keeps it put away beside a player at peace" is red here (calm false, at ease for 0 half seconds) and green there (8). **fed5ee5cde is red in it as well, with the same numbers: one of the ten audited commits brought it, not the join.** The row waits up to 30 s after the bout for the player's `anim.ready` to fall, and it never does. Where to look, not proved: `ready` is `readiness.tick(.., is_locked(), lock, ..)` in player_controller.gd:1214, and of what feeds it dc921def2c changed the lock (lock_on_targeter.gd) and the FSM.
 - **test_valley_deeds_live: NEW against 86ae59887d.** 17 of 18, red twice of twice here and green there: "the quest is in the player's journal", story:petition. fed5ee5cde is green in it too, so not the ten commits: it came with a lane that was joined after them. The board says the notice is taken, the journal's entry is not "active". Where to look, not proved: the people lane's 8eb2e343a8 (an errand goes on by the living or closes with the dead; valley_errands.gd, quest_director.gd), the largest change of quests between the two. (test_pad_pages misses the same quest on 86ae59887d already, but there it is the pad's A that should take it.)
 - **test_mouths_walked: OLD.** The same mouth, cave_mouth entrance_site_3, 2.25 m short at the same point on 86ae59887d. It is a real hole in the country of seed 2, only not a new one.
