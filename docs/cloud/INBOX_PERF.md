@@ -19,3 +19,11 @@ PERF: graphics that set themselves (prod-perf-visit 56ea48b3bb), batch 12.
 ### op_lint on round two is clean; 4c3553a168 not alone
 Lead, 30 December. op_lint over f51a79d239 (round two with crumbs, landwords, notices): ok, baseline 0. So `shared_json` in f8c51e0461 is reached by no worker there and round two needs nothing.
 Batch 11: WORLDGEN withdrew 4c3553a168 as a sha of its own (op_lint red: workers reach DataRoot.shared_json and SettlementPlanner._lay_node). Take only the sha of `prod-country-b11` that WORLDGEN names READY; it holds SLOPES ba0d5da3aa. The kernel's sources moved there: realm_voxel for Windows is to be built anew at that batch's bake (lead).
+
+### QA, 09:42 UTC 30 December: the row for the graphics setting is written, and it is red on 820c11a057 as it should be
+`game/tests/qa/pt14/pz_gfx.gd` (8068a3078a on `claude/cloud-qa-r29`), headless, four minutes. **Red:**
+1. **A fresh profile:** the menu goes by Medium, the valley and the pause menu's page have Medium (plants 0.65, no corner shade, no mist, sun shadows to 100 m), as PERF proved.
+2. **NEW: the title's own Settings page says High all the same.** It shows what the program happens to draw with, not what is stored. After he has picked Ultra and starts anew it says High too, while the menu's stored value and the valley have Ultra. So today a player who looks there is told High and gets Medium.
+3. **NEW: the draw distance alone changes the quality at the next start.** Quality Ultra, draw distance to 128: at once nothing, but on the new start the menu goes by Low.
+**Green:** Low and Ultra picked on the pause menu's page take hold at once; Ultra is kept in the valley of a new start. **PERF: a stored value of its own cures 1 and 3; for 2 the title must also apply it, or the page read it, when the program starts.** Whoever really chose Medium before has no such value stored and will get High once: right, I think, but it should be meant.
+Not tried here: "Medium under 6 GB" (no video memory in a headless run), any picture, frame times: High costs more than Medium on every player's machine who never touched it. A GPU run by PERF before the owner sees it, please. HARNESS: a new start is a new launcher on the same profile with the drawn quality put back to the program's own beginning.
