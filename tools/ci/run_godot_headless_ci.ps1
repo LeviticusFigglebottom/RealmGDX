@@ -460,6 +460,8 @@ $godotSuites = @(
     @{ Name = "test_torch_at_brazier"; Script = "res://scenes/valley/tests/test_torch_at_brazier.gd" },
     @{ Name = "test_site_closed"; Script = "res://world/dungeons/tests/test_site_closed.gd" },
     @{ Name = "test_near_things"; Script = "res://world/dungeons/tests/test_near_things.gd" },
+    @{ Name = "test_light_here"; Script = "res://world/light/tests/test_light_here.gd" },
+    @{ Name = "test_light_temper"; Script = "res://world/dungeons/tests/test_light_temper.gd" },
     # Cloud DB kinds and sizes: the twelve new kinds (text, species, programmes, region reach), dens and size bands,
     # the mouth line; planted faults caught (docs/cloud/db/KINDS.md).
     @{ Name = "test_db_kinds"; Script = "res://world/dungeons/db/tests/test_db_kinds.gd" },
@@ -1439,6 +1441,20 @@ $godotSuites = @(
     # Stage 3 C3: site dungeon levels mounted in their roster slots, region on (WIRING.md items 5-6; ~3 min).
     @{ Name = "test_valley_site_dungeon_mount"; Script = "res://scenes/valley/tests/test_valley_site_dungeon_mount.gd" },
     @{ Name = "test_site_level_ahead"; Script = "res://scenes/valley/tests/test_site_level_ahead.gd" },
+    @{ Name = "test_dungeon_roost"; Script = "res://world/dungeons/tests/test_dungeon_roost.gd" },
+    @{ Name = "test_roost_beast"; Script = "res://world/dungeons/tests/test_roost_beast.gd" },
+    @{ Name = "test_creatures"; Script = "res://creatures/tests/test_creatures.gd" },
+    @{ Name = "test_wild_monsters"; Script = "res://ai/tests/test_wild_monsters.gd" },
+    @{ Name = "test_biome_fauna"; Script = "res://world/region/tests/test_biome_fauna.gd" },
+    @{ Name = "test_wide_bodies"; Script = "res://world/dungeons/tests/test_wide_bodies.gd" },
+    @{ Name = "test_lord_bodies"; Script = "res://creatures/tests/test_lord_bodies.gd" },
+    @{ Name = "test_lord_roofs"; Script = "res://world/dungeons/tests/test_lord_roofs.gd" },
+    @{ Name = "test_creature_voices"; Script = "res://creatures/tests/test_creature_voices.gd" },
+    @{ Name = "test_beast_warns"; Script = "res://ai/tests/test_beast_warns.gd" },
+    @{ Name = "test_beast_hunt"; Script = "res://world/fauna/tests/test_beast_hunt.gd" },
+    @{ Name = "test_beast_tracks"; Script = "res://world/fauna/tests/test_beast_tracks.gd" },
+    @{ Name = "test_fauna_life"; Script = "res://world/fauna/tests/test_fauna_life.gd" },
+    @{ Name = "test_big_foe_camera"; Script = "res://actors/player/tests/test_big_foe_camera.gd" },
     # Cloud S live reach: banner purpose and story, clues and lore by the interact key into the save, a puzzle solved (~3 min).
     @{ Name = "test_s_site_dungeon_reach"; Script = "res://scenes/valley/tests/test_s_site_dungeon_reach.gd" },
     # Cloud DB kinds live: a new-kind mouth's prompt names kind and size, the key takes the player in, the entry
@@ -1457,7 +1473,6 @@ $godotSuites = @(
     # Whoever opens a hoard wakes its keeper: sound, turn, and two seconds before it may strike (barrow and site level).
     @{ Name = "test_hoard_wakes"; Script = "res://scenes/valley/tests/test_hoard_wakes.gd" },
     # No body stands or walks with its shoulders in the rock, and none is shut in by its width: every kind, every pack room.
-    @{ Name = "test_wide_bodies"; Script = "res://world/dungeons/tests/test_wide_bodies.gd" },
     # Cloud DB life after: the model, caps, planted faults and the save (unit + ValleySession), then from New Journey with the
     # region on: a site cleared over the CommandBus, nights at the Flagon, the town's talk, the mouth and the banner (~4 min).
     @{ Name = "test_db_site_after"; Script = "res://world/dungeons/db/tests/test_db_site_after.gd" },
@@ -1692,7 +1707,6 @@ if ($Profile -eq "full") {
         @{ Name = "test_village_fixes"; Script = "res://actors/player/tests/test_village_fixes.gd" },
         @{ Name = "test_person_foe"; Script = "res://ai/tests/test_person_foe.gd" },
         @{ Name = "test_wild_keep_out"; Script = "res://ai/tests/test_wild_keep_out.gd" },
-        @{ Name = "test_wild_monsters"; Script = "res://ai/tests/test_wild_monsters.gd" },
         @{ Name = "test_yard_animals"; Script = "res://ai/tests/test_yard_animals.gd" },
         @{ Name = "test_soundscape_integrated"; Script = "res://audio/soundscape/tests/test_soundscape_integrated.gd" },
         @{ Name = "test_archery_militia_integrated"; Script = "res://combat/archery/tests/test_archery_militia_integrated.gd" },
@@ -1732,8 +1746,6 @@ if ($Profile -eq "full") {
         @{ Name = "test_tannery_saddlery_integrated"; Script = "res://crafting/tannery/tests/test_tannery_saddlery_integrated.gd" },
         @{ Name = "test_crafting_integrated"; Script = "res://crafting/tests/test_crafting_integrated.gd" },
         @{ Name = "test_wheelwright_integrated"; Script = "res://crafting/wheelwrights/tests/test_wheelwright_integrated.gd" },
-        @{ Name = "test_creature_voices"; Script = "res://creatures/tests/test_creature_voices.gd" },
-        @{ Name = "test_creatures"; Script = "res://creatures/tests/test_creatures.gd" },
         @{ Name = "test_m7_craft_crime_integrated"; Script = "res://crime/tests/test_m7_craft_crime_integrated.gd" },
         @{ Name = "test_m13_depth_integrated"; Script = "res://depth/tests/test_m13_depth_integrated.gd" },
         @{ Name = "test_coverage"; Script = "res://dialogue/tests/test_coverage.gd" },
@@ -1995,6 +2007,7 @@ if ($Profile -eq "full") {
         @{ Name = "test_barrow_end"; Script = "res://scenes/valley/tests/test_barrow_end.gd" },
         @{ Name = "test_site_ladders"; Script = "res://scenes/valley/tests/test_site_ladders.gd" },
         @{ Name = "test_ladder_in_play"; Script = "res://scenes/valley/tests/test_ladder_in_play.gd" },
+        @{ Name = "test_dungeon_watch"; Script = "res://world/dungeons/tests/test_dungeon_watch.gd" },
         @{ Name = "test_barrow_mouth"; Script = "res://scenes/valley/tests/test_barrow_mouth.gd" },
         @{ Name = "test_ws8b_valley_barrow"; Script = "res://scenes/valley/tests/test_ws8b_valley_barrow.gd" },
         @{ Name = "test_barrow_keeps_him"; Script = "res://scenes/valley/tests/test_barrow_keeps_him.gd" },
@@ -2005,7 +2018,6 @@ if ($Profile -eq "full") {
         # valley-crash: 10 valley loads/frees, 3 craft jobs, 100 adversarial craft rounds, 3000 race rounds (~15 min).
         @{ Name = "test_valley_load_stress_long"; Script = "res://tests/world/test_valley_load_stress_long.gd" },
         @{ Name = "test_country_year"; Script = "res://tests/country/test_country_year.gd" },
-        @{ Name = "test_biome_fauna"; Script = "res://world/region/tests/test_biome_fauna.gd" },
         @{ Name = "test_biome_looks"; Script = "res://world/region/tests/test_biome_looks.gd" },
         @{ Name = "test_country_ahead"; Script = "res://world/region/tests/test_country_ahead.gd" },
         @{ Name = "test_far_water"; Script = "res://world/region/tests/test_far_water.gd" },

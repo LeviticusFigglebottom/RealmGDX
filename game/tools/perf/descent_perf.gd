@@ -1,6 +1,6 @@
 extends RefCounted
 ## P1 perf: going into a site dungeon and taking its stair in the real game, frame by frame (town_stress.gd shots=1 runs
-## it at its end). `t` is the running tool (its _seconds, _save), `lv` the valley. Three passes, each a mouth or a stair:
+## it at its end). `t` is the running tool (its _seconds, _save), `lv` the valley. Three passes, each a mouth, a stair down and the same stair up:
 ##   cold     nothing prefetched, the key pressed at once: the hold and its card (SiteDescent);
 ##   warm     the level assembled while the player stood by: no card, one short step;
 ##   pictures the cold way again, photographed (the pictures stall frames, so they are not measured).
@@ -39,8 +39,24 @@ static func run(t: SceneTree, lv: Node, world: ValleyWorld, rider: RigActor) -> 
 			world.teleport_player(rider, sd._stand_world(slot, (sd.state(slot).built as Dictionary).link_points[link] as Vector3i))
 			await t.call("_seconds", 1.0)
 			await _go(t, lv, world, sd, slot, int(sd.link_target(slot, link).level), "stair", pass_name, func() -> void: lv.call("site_dungeon_interact"))
+			await _back_up(t, lv, world, rider, sd, slot, pass_name)
 		lv.call("action_toggle_dungeon")
 		sd.unmount(slot)
+
+
+## The same stair again, up: from the point of the level below that leads back to a level above it.
+static func _back_up(t: SceneTree, lv: Node, world: ValleyWorld, rider: RigActor, sd: ValleySiteDungeons, slot: int, pass_name: String) -> void:
+	var here := int(sd.state(slot).get("level", -1))
+	var points: Dictionary = (sd.state(slot).built as Dictionary).get("link_points", {})
+	for id: Variant in points.keys():
+		var to: Dictionary = sd.link_target(slot, String(id))
+		if to.is_empty() or int(to.level) >= here:
+			continue
+		world.teleport_player(rider, sd._stand_world(slot, points[id] as Vector3i))
+		await t.call("_seconds", 1.0)
+		await _go(t, lv, world, sd, slot, int(to.level), "stair_up", pass_name, func() -> void: lv.call("site_dungeon_interact"))
+		return
+	print("DESCENT %s stair_up: no way back up from level %d" % [pass_name, here])
 
 
 static func _go(t: SceneTree, lv: Node, world: ValleyWorld, sd: ValleySiteDungeons, slot: int, level: int, what: String, pass_name: String, key: Callable) -> void:

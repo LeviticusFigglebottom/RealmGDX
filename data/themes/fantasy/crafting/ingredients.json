@@ -191,6 +191,9 @@
     "salt_marsh": "goose"
    }
   },
+  "live.catch": {
+   "name": "live game"
+  },
   "fish.lean": {
    "name": "pike",
    "biomes": {

@@ -71,7 +71,8 @@ def build(repo) -> Registries:
     r.species = set(dig(repo.get("monsters/species.json") or {}, "species", {}) or {})
     # Tame and ridden animals (data/ai/yard_animals.json, data/ai/mounts.json) name a body of the animal kit,
     # one file per species under data/creatures/, not a monster species.
-    for _, c in repo.area("creatures", shared=False):
+    # The bodies of the land's herds and flocks (fauna.json names them) are files beside it.
+    for _, c in repo.area("creatures", shared=False) + repo.area("themes/fantasy/lands/fauna_creatures", shared=False):
         if isinstance(c, dict) and isinstance(c.get("id"), str):
             r.animal_bodies.add(c["id"])
     r.loot_items = set(dig(repo.get("monsters/loot.json") or {}, "items", {}) or {})

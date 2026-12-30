@@ -536,6 +536,8 @@ def clips(bones):
 
 def dump(d):
     """One line per bone, leg, part, paint row and clip: readable, and a small diff when one thing changes."""
+    from tidy import tidy
+    d = tidy(d)
     out = ["{"]
     keys = list(d.keys())
     for ki, k in enumerate(keys):
