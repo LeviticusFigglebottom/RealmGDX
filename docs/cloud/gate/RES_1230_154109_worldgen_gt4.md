@@ -2,7 +2,9 @@
 - branch: claude/prod-worldgen-four-try2; run on f32e8a6f; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 1 pass, 1 not green; SCRIPT ERROR 0
 
-**GT4 has: the tool zz_9.gd (done, below), test_wall_grain, test_quarter_edge, test_settlement_looks (to come).** What is not named here is free.
+**GT4 has: the tool zz_9.gd (done, below), test_wall_grain (done, below), test_quarter_edge, test_settlement_looks (to come).** What is not named here is free.
+
+Seen in the tool's lines: seed 1's hamlet_5 (grain, centre a fold) still has neither sheep nor oxen in its flocks, the red row of test_settlement_animals on try1.
 
 zz_9.gd on f32e8a6fbc, all its lines that begin with ZZ, uncut:
 ```
@@ -81,6 +83,23 @@ ZZ seed 5 settlement_hamlet_4_b2 boat_longhouse row '' dir (-0.9585, 0.285091): 
 ZZ seed 5 settlement_hamlet_4_b3 stabbur row '' dir (0.205807, 0.978593): outline 3.34 m off the lane, 0.20 m off the road's edge at (-4.0, 3.9) of (4.0, 3.9)
 ZZ rec seed 5 settlement_hamlet_5 trade iron centre forge_yard pieces ["forge_yard", "roadside_well", "water_trough", "bench", "notice_board", "smith_stock", "lamp_forge", "lamp_forge"] fields [] quarters ["forge_yard/fields/forge_yard"] inn ["tavern>vent_house"]
 ZZ   flocks ["inn_horses x1", "inn_mule x1", "village_dog x1", "smithy_horse x1", "yard_hens x3", "yard_hens x4", "yard_cock x1", "home_cat x1"]
+```
+
+test_wall_grain on f32e8a6fbc, RED in WG2, all its lines:
+```
+     townhouse of the hearthfolk        specks: 3.2 % before, 0.1 % now
+     cottage of the imperial            specks: 0.1 % before, 0.4 % now
+     tavern of the hearthfolk           specks: 2.1 % before, 0.3 % now
+     boat_longhouse of the fjordfolk    specks: 6.9 % before, 0.3 % now
+     smithy of the hearthfolk           specks: 2.1 % before, 0.3 % now
+     market_hall of the imperial        specks: 7.4 % before, 0.1 % now
+     barn of the clanfolk               specks: 3.1 % before, 0.1 % now
+ok   WG1 the same buildings but for shades []
+FAIL WG2 no speckle up a wall ["cottage of the imperial: 0.004 of 0.001"]
+FAIL WG3 without the pass 4 of 7 kinds are speckled
+ok   WG4 asked for by the style alone
+     it costs at most 1525 ms a building
+WALL GRAIN: 2 FAILED
 ```
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
