@@ -20,6 +20,7 @@ var kinds := {}                       # role -> surface kind; wood when it is no
 var shades := {}                      # role -> Array of linear Colors
 var uneven := 0.0                     # how far a turned thing is from round: the hand that cut it
 var tint := Callable()                # (point, colour) -> colour: soot, wear and damp, by the place
+var panes: Array = []                 # where the day comes in: [middle, way into the room, half width, half height] (RoomDaylight)
 var _cast := Vector2i.ZERO            # the run of fm.ix that throws the room's shadows (casts())
 var _k := 0
 

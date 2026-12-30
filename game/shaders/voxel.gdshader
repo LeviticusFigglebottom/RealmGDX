@@ -21,6 +21,7 @@ uniform float translucency = 1.0;    // light passing through leaves toward the 
 uniform float albedo_gain = 1.0;     // overworld: the valley rig lights far harder than the hamlet set, so its voxels sit darker
 uniform bool snowy = false;          // a land with snow is laid (RegionBiomeLook.dress_plants): it lies on roofs, walls and sills as on the ground
 uniform vec4 leaf_hue = vec4(1.0, 1.0, 1.0, 0.0);      // another land's leaves: a hue, and how far they go to it (RegionBiomeLook.dress_plants)
+uniform vec3 room_day = vec3(0.0);   // what a worked room's own walls and boards give back of the day (RoomDaylight.fill); 0 at night
 uniform float conditions = 1.0;      // 0 = off: ignore the simulated wetness
 uniform sampler3D wetness_grid : filter_linear, repeat_disable;
 uniform vec3 grid_origin;            // world position of the grid's (0,0,0) corner
@@ -206,6 +207,10 @@ void fragment() {
 	SPECULAR = spec;
 	v_spec = spec;
 	v_rough = rough;
+	if (worked > 0.5 && openness <= 0.5) {
+		float up = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y;      // less from the floor, where the sun's own patches lie
+		EMISSION = alb * room_day * mix(0.55, 1.0, openness * 2.0) * (up > 0.7 ? 0.55 : 1.0);
+	}
 	// Enclosed places (forest floor, under eaves and docks) get less sky fill; sunlight is untouched.
 	AO = mix(1.0, mix(sky_floor, 1.0, smoothstep(0.0, 0.8, COLOR.a)), sky_occlusion);
 	AO_LIGHT_AFFECT = 0.0;
@@ -215,6 +220,9 @@ void light() {
 	float shade = 1.0;
 	if (LIGHT_IS_DIRECTIONAL) {
 		shade = cloud_shadow(world_pos, normalize((INV_VIEW_MATRIX * vec4(LIGHT, 0.0)).xyz));
+		if (worked > 0.5 && openness <= 0.5) {
+			shade *= 1.0 + 1.6 * clamp(room_day.r, 0.0, 1.0);     // an eye used to the room sees the sun on its floor so
+		}
 	}
 	float ndl = clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
 	if (foliage > 0.5 && translucency > 0.0) {

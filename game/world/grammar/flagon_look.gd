@@ -99,6 +99,7 @@ func _go(p: Object) -> void:
 	p.set(&"shown", shown)
 	k.set_roles(ROLES, KINDS)
 	_day_in()
+	_openings()
 	k.tint = _grime
 	k.uneven = 0.045
 	_floor()
@@ -148,6 +149,19 @@ func _grime(p: Vector3, c: Color) -> Color:
 		g *= lerpf(0.80, 1.0, smoothstep(1.0, 16.0, p.y))
 	var cell := clampi(int((p.z - N0) * 0.25), 0, 33) * 46 + clampi(int((p.x - W0) * 0.25), 0, 45)
 	return Color(c.r * g, c.g * g, c.b * g, c.a + _day[cell])
+
+
+## The windows and the open door, for the day that comes in at them.
+func _openings() -> void:
+	for w: float in WIN["front"]:
+		k.panes.append([Vector3(w, 29.5, F0), -Z, 7.5, 11.5])
+	for w2: float in WIN["back"]:
+		k.panes.append([Vector3(w2, 29.5, N0), Z, 7.5, 11.5])
+	for w3: float in WIN["west"]:
+		k.panes.append([Vector3(W0, 29.5, w3), X, 7.5, 11.5])
+	for w4: float in WIN["east"]:
+		k.panes.append([Vector3(E0, 29.5, w4), -X, 7.5, 11.5])
+	k.panes.append([Vector3(-0.5, 26.0, F0), -Z, 11.0, 15.0])
 
 
 ## By day the room is lit from its windows and the door: near them more of the sky counts, never so much that rain or snow would (0.45).
@@ -650,11 +664,11 @@ func _casks() -> void:
 		var hz := -31.5 + 4.9 * float(h)
 		k.rod("wrought", [Vector3(83.0, 40.6, hz), Vector3(83.0, 38.6, hz)], 0.14, 4)  # theme-lint: ok (a stuff to draw in)
 		k.mug(Vector3(83.0, 34.9, hz + 0.9), "plate" if posmod(h, 3) == 0 else "stave", -PI * 0.5, 0.95)
-	# onions on a cord at the end of the rack
-	k.rod("cord", [Vector3(78.0, 40.0, 13.0), Vector3(78.0, 28.0, 13.0)], 0.16, 4)
-	for on in 11:
+	# onions on a cord at the end of the rack, over the head of who serves there
+	k.rod("cord", [Vector3(78.0, 40.0, 12.0), Vector3(78.0, 34.0, 12.0)], 0.16, 4)
+	for on in 6:
 		var a := 2.4 * float(on)
-		k.turned("onion", Vector3(78.0 + cos(a) * 1.0, 28.0 + 1.0 * float(on), 13.0 + sin(a) * 1.0), U, [Vector2(0.0, 0.0), Vector2(0.95, 0.5), Vector2(0.85, 1.2), Vector2(0.0, 2.0)], 7)
+		k.turned("onion", Vector3(78.0 + cos(a) * 1.0, 34.0 + 1.0 * float(on), 12.0 + sin(a) * 1.0), U, [Vector2(0.0, 0.0), Vector2(0.95, 0.5), Vector2(0.85, 1.2), Vector2(0.0, 2.0)], 7)
 
 
 func _tap(p: Vector3, drip: bool) -> void:

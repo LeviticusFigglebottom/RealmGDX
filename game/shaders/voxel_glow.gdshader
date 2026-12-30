@@ -70,6 +70,7 @@ void fragment() {
 			float eve = clamp((energy - 1.0) / 0.6, 0.0, 1.0);
 			float high = fract(at.y * 0.5);
 			vec3 pale = mix(vec3(0.56, 0.50, 0.40), vec3(0.44, 0.55, 0.66), smoothstep(-0.25, 0.35, -dir.y + 0.4 * (high - 0.5)));
+			pale *= 0.60;
 			pale *= 1.0 + 0.30 * (n - 0.5) * (1.0 - far);
 			vec3 dark = vec3(0.012, 0.016, 0.026) + vec3(0.13, 0.085, 0.045) * smoothstep(0.80, 0.98, n) * smoothstep(0.02, 0.22, dir.y) * (1.0 - smoothstep(0.35, 0.6, dir.y));
 			vec3 mid = vec3(0.26, 0.19, 0.21);
