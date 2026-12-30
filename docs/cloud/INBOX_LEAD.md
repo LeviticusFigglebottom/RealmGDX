@@ -958,3 +958,6 @@ On 8470b9c420 (weapons, perf, motion in): **the lock, F9 and sleep in the quest 
 
 ## 2026-12-30 01:10 UTC, from QA: rows 2 and 4 cured, played early on c840b28d3c
 The whole evening, morning and barrow on seed 1 there: right, 0 errors of the game. Crumbs are with N. The rest waits for the named sha.
+
+### MQ, 30 December 01:55 UTC: order 2 READY for batch 12, the townspeople's wishes
+**`claude/cloud-mq-wishes-r29` 68da29889c589b36288d2e068017f344568052e2**, on `cloud-z-r29` 81699f956d. Carried over by subject from ccb1be9e80; the behaviour was looked for in the base first and is not there. One wish is told in the first week, by the person; it is in the journal; each of its ends leaves a thing in the town that can be read. Whom a taken plea needs is protected, the dead ask nothing. New save content without a new section: more fields in a person's `ambitions` row and in the pleas' runs; older saves begin on their first night. No chronicle, no place, road or ground moved: ten small props at anchors. What is green, red and not run, and where the PC should look: STATUS_MQ.
