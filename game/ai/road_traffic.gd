@@ -812,8 +812,11 @@ func _place(g: Group, dt: float, players: Array) -> void:
 		g.dist = INF                 # out of every draw ring: its wreck is drawn where it was raided
 
 
+const MEET := {"see_m": 26.0, "see_s": 4.5, "tail_m": 6.0, "lane_m": 3.2, "clear_m": 2.0, "over_m": 1.8, "nose_m": 2.2, "stand_s": 10.0, "say_m": 14.0}
+
+
 func _num(key: String) -> float:
-	return float(_meet.get(key, {"see_m": 26.0, "see_s": 4.5, "tail_m": 6.0, "lane_m": 3.2, "clear_m": 2.0, "over_m": 1.8, "nose_m": 2.2, "stand_s": 10.0, "say_m": 14.0}[key]))
+	return float(_meet.get(key, MEET[key]))
 
 
 ## How far to its right (m, at most `want`) a team can go here: nothing solid, no water and no bank beside the road.
