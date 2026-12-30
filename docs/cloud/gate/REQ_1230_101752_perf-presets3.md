@@ -1,0 +1,5 @@
+# Request 1230_101752_perf-presets3
+- lane: perf-presets3
+- branch: claude/prod-perf-presets
+- commit: ef5d811764902ea0fd266c6d93657d79addcd640
+- suites: test_every_script_loads test_graphics_auto test_quality_chosen test_bench_ride test_m6_integrated test_config_validator_and_calendar_hud test_l10n_string_table test_controls_remap_page test_press_every_button test_text_fit_largest test_ui_safe_zone test_player_words
