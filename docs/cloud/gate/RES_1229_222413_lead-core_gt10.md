@@ -105,6 +105,7 @@
 | test_pleas_play (base) | 86ae5988 | **FAIL** rc=4 | 181 | 4.6 | 0 |
 | test_wild_scenic_stand (once more) | 6cde8006 | **FAIL** rc=1 | 1382 | 5.8 | 0 |
 | test_town_plans | 6cde8006 | **FAIL** rc=1 | 38 | 3.3 | 0 |
+| test_town_plans (once more) | 6cde8006 | **FAIL** rc=1 | 32 | 3.3 | 0 |
 
 **test_n_bread_eases_e2e [--fixed-fps 60]** @ 6cde8006 (rc=2, 157 s)
 ```
@@ -249,6 +250,14 @@ PASS ST6 no SCRIPT ERROR; never through the floor  [0 [] falls 0]
 ```
 
 **test_town_plans** @ 6cde8006 (rc=1, 38 s)
+```
+FAIL TP1 three arrivals, one planning, the same towns as planned there  [1 plannings, 31 businesses, 18 headlines]
+FAIL TP2 a town grown rich is planned anew at the next arrival  [1 plannings]
+FAIL TP3 replan() plans again
+RESULT town_plans 3 FAILED
+```
+
+**test_town_plans (once more)** @ 6cde8006 (rc=1, 32 s)
 ```
 FAIL TP1 three arrivals, one planning, the same towns as planned there  [1 plannings, 31 businesses, 18 headlines]
 FAIL TP2 a town grown rich is planned anew at the next arrival  [1 plannings]
