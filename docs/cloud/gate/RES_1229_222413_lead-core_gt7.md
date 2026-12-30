@@ -1,5 +1,5 @@
 # RES 1229_222413_lead-core_gt7
-- **FINAL**, GT7, 2026-12-30 06:12 UTC. claude/cloud-z-r29 **6cde80064**, the core list, **part 5 of 6: rows 5, 11, 17 and so on, 182 rows, taken by GT7, 22:36 UTC, before everything else.** Each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). A red runs once more alone, then on 86ae59887d.
+- **FINAL**, GT7, 2026-12-30 06:13 UTC. claude/cloud-z-r29 **6cde80064**, the core list, **part 5 of 6: rows 5, 11, 17 and so on, 182 rows, taken by GT7, 22:36 UTC, before everything else.** Each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). A red runs once more alone, then on 86ae59887d.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **131 green, 25 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 23 suites.
 
@@ -9,7 +9,7 @@
 - **NEW, but the test's (3):** `test_w_lord_live` (sleeps at the street door; green with the old rooms), `test_life_inheritance` HE6b (looks five seconds too soon), `test_playtest3_wave2` B1 (asks for the old rule of the watch).
 - **Turn from run to run (3), green when repeated:** `test_w_country_run_live`, `test_w_collector_live`, `test_struck_people` SP3.
 - **OLD (9):** plant_bodies PB6, sk_acts ACT1, sk_balance BL5, life_regard RG3b, life_lines LN1, pleas_left LF2, story_den SW3 and SW4, place_bodies_stand, site_puzzles_by_hand PH1. **Waits for the bake (1):** shipped_cache_fresh.
-- **Two notices never reach the player, perhaps one cause:** the barrow's hoard ("You take ...", RES_1229_214629_dungeons_r29_gt7) and GT14's web ("The stone tears the web ..."). Since the ui join notices wait while a blade is at work, and `_toast_waits` keeps four and drops the newest.
+- **Notices that never reach the player** (the barrow's hoard, GT14's web that tears): one cause with GT9's row 976, `test_db_bosses_e2e`, where it is proved. A longer waiting list alone does not cure it (tried: 40 lines for 4).
 
 - My orders let me push to RES pages and STATUS_GT7 only, not to INBOX_Z: **every red stands here at the top the moment it is known.**
 
