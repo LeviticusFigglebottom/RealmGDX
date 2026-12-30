@@ -1,6 +1,8 @@
-# Result 1230_170347_slopes-dry_gt12 (complete, by GT12, 17:39 UTC)
+# Result 1230_170347_slopes-dry_gt12 (complete, by GT12, 17:40 UTC)
 - branch: claude/prod-slopes-seas @ efa848b23b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
 - **0 pass, 1 not, 0 to come**; SCRIPT ERROR lines: 252; leak or orphan lines: 0
+
+**The 252 lines with SCRIPT ERROR: the test's set-up, by my reading.** test_great_water_dry.gd:68 lays the plan with number 4 (`RegionSwitch.QUARTERED`), but the `RegionDesign` it builds afterwards (lines 74, 75) is never told so: `d.country_rev` stays at NEW_JOURNEYS, which on this branch is not 4. So the planner reads the older rules, which have no `quarters`, and Quarter.name_it breaks off for each village's hamlet. Cure to try: `d.country_rev = RegionSwitch.QUARTERED` before `d.setup(...)`; country_sums.gd does the same. Then the settlements of these 20 worlds are laid by the right rules, and the five red rows should be asked again: the landings and the one road in the water (seed 20) may or may not hang on it.
 
 **Uncut, run once** (1525 s; it lays countries, which come out alike each time):
 ```
