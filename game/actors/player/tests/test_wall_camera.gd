@@ -139,8 +139,8 @@ func _look(pc: PlayerController, feet: Vector3, gap: float, turn: float, frames:
 	ball.collision_mask = 1
 	ball.exclude = [pc.actor.get_rid()]
 	out.stone = not pc.actor.get_world_3d().direct_space_state.intersect_shape(ball, 1).is_empty()
-	out.said = "%.0f%% of him, %.0f%% of the foe, lens %.2f m from his head, %.2f m from the foe, arm %.2f, %.0f degrees off, pitch %.2f, own view %.1f" % [out.hero * 100.0, out.foe * 100.0,
-		out.head_m, out.foe_m, pc.cam_hit_distance, rad_to_deg((pc.cam.global_basis.z * Vector3(1, 0, 1)).angle_to(feet - foe)), pc.cam_pitch, pc.own_view_t]
+	out.said = "%.0f%% of him, %.0f%% of the foe, lens %.2f m from his head, %.2f m from the foe, arm %.2f, %.0f degrees off, pitch %.2f, own view %.1f, asked %.2f rad" % [out.hero * 100.0, out.foe * 100.0,
+		out.head_m, out.foe_m, pc.cam_hit_distance, rad_to_deg((pc.cam.global_basis.z * Vector3(1, 0, 1)).angle_to(feet - foe)), pc.cam_pitch, pc.own_view_t, float(pc.get(&"_lock_angle")) * float(pc.get(&"_lock_side"))]
 	return out
 
 

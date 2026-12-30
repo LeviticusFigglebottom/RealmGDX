@@ -1556,7 +1556,7 @@ const BIG_SLIDE_RATE := 0.6               # rad/s
 var _big_slide := 0.0
 var _big_drawn := false
 const WALL_SHOULDER_M := 0.9              # where there is no room for the arm: so far aside only, or he is out of the picture
-const WALL_UNDER_M := 0.08                # the arm's foot stays so far under a ceiling: touching it, no sweep from there got anywhere
+const WALL_UNDER_M := 0.08                # the arm's foot stays so far off a ceiling and off a side wall: touching it, no sweep from there got anywhere
 var _wall_pan := 0.0
 const WALL_PAN_AT := 0.7                  # of half the picture's width: no further out than this stand either of them
 const WALL_CLEAR_M := 1.1                 # so far from his head the lens shows him, however short its arm
@@ -1907,7 +1907,10 @@ func _lock_room(body_origin: Vector3, to_foe: Vector3, ang: float, pitch: float)
 	var shift := Vector3.UP.cross(back).normalized() * _lock_shoulder() * (1.0 if ang >= 0.0 else -1.0)
 	_tp_probe_query.motion = shift
 	var sr := actor.get_world_3d().direct_space_state.cast_motion(_tp_probe_query)
-	_lock_room_shift = shift * (float(sr[0]) if sr.size() == 2 else 1.0)
+	var out_to := float(sr[0]) if sr.size() == 2 else 1.0
+	if wall_view and out_to < 1.0:
+		out_to = maxf(0.0, out_to - WALL_UNDER_M / shift.length())
+	_lock_room_shift = shift * out_to
 	_tp_probe_query.transform.origin += _lock_room_shift
 	_lock_room_shift.y += foot.y - body_origin.y - _tp_pivot_h_cur
 	var far := (TP_DISTANCE if interior == null else interior.boom + 0.2) * lerpf(1.0, BIG_BACK_K * _giant_back(), _big)
@@ -2150,7 +2153,7 @@ func update_camera(dt: float = -1.0) -> void:
 		var sr := space.cast_motion(_tp_probe_query)
 		var sf := 1.0
 		if sr.size() == 2 and float(sr[0]) < 1.0:
-			sf = float(sr[0])
+			sf = maxf(0.0, float(sr[0]) - (WALL_UNDER_M / shoulder_vec.length() if wall_view else 0.0))
 		pivot += shoulder_vec * sf
 
 	# 6. Boom: sphere-cast back from the pivot on world collision only.
