@@ -3566,6 +3566,11 @@
    "collections": []
   },
   {
+   "id": "themes.dungeons.boss_sounds",
+   "match": "themes/*/dungeons/boss_sounds.json",
+   "collections": []
+  },
+  {
    "id": "themes.dungeons.lord_things",
    "match": "themes/*/dungeons/lord_things.json",
    "collections": []
