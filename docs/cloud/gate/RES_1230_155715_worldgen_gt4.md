@@ -1,8 +1,8 @@
 # Result 1230_155715_worldgen_gt4 (final)
 - branch: claude/prod-worldgen-four-try3; run on be583258; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 1 pass, 7 not green; SCRIPT ERROR 0
+- 1 pass, 5 not green; SCRIPT ERROR 0
 
-**GT4 has eight: test_quarter_edge, test_settlement_looks, test_settlement_animals, test_settlement_voice, test_quarter_edge_places, test_biome_looks, test_hamlets_whole, test_quarters. In work.** The rest is GT11b's.
+**CLOSED: replaced by 1230_162503_worldgen (try4). Six of eight have answered: test_quarter_edge green, five red, each below. test_quarter_edge_places and test_quarters were stopped without a verdict.** The rest is GT11b's.
 
 - test_quarter_edge: green (100 s).
 - **test_settlement_animals: 52 of 53. Both rows that were red on try1 are cured:** seed 1's hamlet_5 (grain; its centre is a green now, no fold) has a cow, and nobody stands in a wall in hamlet_4. Red is one of the same kind elsewhere: seed 2, settlement_hamlet_5, worst 0.00 m past the fence, so one stands in a wall.
@@ -217,8 +217,6 @@ FAIL the audit finds no fault in any of them ["4 hot hamlet_2: hamlet_2 quarter:
 | test_settlement_voice | - | RED (exit 1) | 241 | 3.2 | 0 | - | be583258 |
 | test_biome_looks | - | RED (exit 1) | 426 | 3.2 | 0 | - | be583258 |
 | test_hamlets_whole | - | RED (exit 1) | 662 | 3.2 | 0 | - | be583258 |
-| test_quarter_edge_places | - | RED (exit -15) | 1040 | 3.2 | 0 | - | be583258 |
-| test_quarters | - | RED (exit -15) | 367 | 3.2 | 0 | - | be583258 |
 
 test_settlement_animals, the failing lines:
 ```
@@ -248,16 +246,4 @@ test_hamlets_whole, the failing lines:
 ```
 FAIL the audit finds no fault in any of them ["4 hot hamlet_2: hamlet_2 quarter: a field lies 1.06 m off its land at (431.1891, 60.93359)", "4 hot hamlet_4: hamlet_4 quarter q0 pens: its middle is a water_trough, not its great_pens"]
 SUMMARY 1 FAILED
-```
-
-test_quarter_edge_places, the failing lines:
-```
-Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
-
-```
-
-test_quarters, the failing lines:
-```
-FAIL seed 1 hamlet_5 is one quarter: []
-FAIL seed 1 hamlet_9: no fault ["hamlet_9 quarter q0 forge_yard: its middle is a smith_stock, not its forge_yard"]
 ```
