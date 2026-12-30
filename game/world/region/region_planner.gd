@@ -1627,6 +1627,7 @@ func _place_hamlets(biome_field: Dictionary) -> Array:
 			for h: Dictionary in out:
 				if not bool(h["hub"]) and int(h["settlement_id"]) == int(the_seat["rec"].get("id", 0)):
 					h["ruled_by"] = String(the_seat["as"])
+					h["realm_share"] = float((the_seat["rec"] as Dictionary).get("realm_share", 0.0))
 	if hr.has("outlying") and not tool_alone:
 		_place_outlying(out, ids)
 	return out
@@ -1886,7 +1887,7 @@ func _place_far(out: Array, placed: Array[Vector2], ids: Array) -> void:
 		var relief := float(fr["relief_by_tier"][t_i])
 		var seat_ground := _is_great_seat(rec)
 		if seat_ground:
-			outline = float(fr["seat"]["outline_m"])
+			outline = float(fr["seat"]["great_outline_m" if float(rec.get("realm_share", 0.0)) >= float(fr["seat"]["great_share"]) else "outline_m"])
 			relief = float(fr["seat"]["relief_m"])
 		var radius := P.q16(clampf(float(hr["radius_base_m"]) + float(fr["radius_per_tier_m"]) * float(tier)
 				+ sqrt(float(maxi(int(rec.get("population", 0)), 0))) * 0.5, float(hr["radius_base_m"]), float(most[mini(tier, most.size() - 1)])))

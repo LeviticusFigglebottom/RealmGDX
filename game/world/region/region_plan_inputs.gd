@@ -222,6 +222,8 @@ static func reduce_settlements(settlements: Array) -> Array:
 				row[word] = true
 		if String(d.get("founded_for", "")) != "":
 			row["founded_for"] = String(d["founded_for"])
+		if bool(d.get("seat", false)):
+			row["realm_share"] = snappedf(float(d.get("realm_share", 0.0)), 0.001)
 		out.append(row)
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["id"]) < int(b["id"]))
 	return out
@@ -239,6 +241,13 @@ static func with_rulers(rows: Array, chronicle: Object, focus: int, rev: int) ->
 	for rm: Dictionary in chronicle.call(&"get_realms"):
 		if bool(rm.get("alive", false)) and int(rm.get("capital", 0)) != 0:
 			capitals[int(rm["capital"])] = int(rm["id"])
+	var places := {}                                    # realm -> how many places answer to it
+	var most := 1
+	for r0: Dictionary in rows:
+		var of := int(r0.get("owner", 0))
+		if of != 0:
+			places[of] = int(places.get(of, 0)) + 1
+			most = maxi(most, int(places[of]))
 	var home := 0
 	for r: Dictionary in rows:
 		if int(r.get("id", 0)) == focus:
@@ -248,6 +257,7 @@ static func with_rulers(rows: Array, chronicle: Object, focus: int, rev: int) ->
 		var owner := int(r2.get("owner", 0))
 		out["seat"] = owner != 0 and int(capitals.get(int(r2.get("id", 0)), 0)) == owner
 		out["own"] = owner != 0 and owner == home
+		out["realm_share"] = float(places.get(owner, 0)) / float(most)      # how large its realm is beside the largest
 		out["founded_for"] = FOUNDED[clampi(int(r2.get("founding_reason", 0)), 0, FOUNDED.size() - 1)]
 		return out)
 

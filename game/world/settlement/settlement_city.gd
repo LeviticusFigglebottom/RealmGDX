@@ -19,6 +19,8 @@ extends RefCounted
 ##   7 history    the old core in its first looks, the boom quarter in newer ones, the sacked quarter rebuilt, with a few
 ##                shells still black; fields, a mill and the gallows outside.
 
+const GREAT_SHARE := 0.6               # a realm with so many of the places the largest one has is a great realm,
+const GREAT_HOUSES := [222, 258]       # ... and its capital has so many houses, its works among them
 const EDGE_T := 0.74                   # so far out of its middle (of 1.0) a town is low and has its gardens
 const WALL_STEP := 0.75               # m, from one piece of a wall to the next (SettlementAudit takes 0.8 as a fault)
 const F := preload("res://world/grammar/voxel_terrain_field.gd")
@@ -759,6 +761,8 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 		if pop > 0:
 			homes_n = int(round(float(homes_n) * clampf(float(pop) / 100.0, 0.6, 1.4)))
 		homes_n = maxi(homes_n - work.size(), 4)
+	if seat == "great" and float(hm.get("realm_share", 0.0)) >= GREAT_SHARE:      # the capital of one of the great realms
+		homes_n = maxi(homes_n, int(lerpf(float(GREAT_HOUSES[0]), float(GREAT_HOUSES[1]), clampf((float(hm["realm_share"]) - GREAT_SHARE) / (1.0 - GREAT_SHARE), 0.0, 1.0))) - work.size())
 	homes_n = maxi(4 if small else 6, int(round(float(homes_n) * size_k)))
 	var qr := Quarter.rule(r, tier)              # a place that is one quarter: few houses, all round one common thing
 	var qk := {}
@@ -1035,6 +1039,9 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	# ---- compounds' own buildings
 	for cp4: Dictionary in placed:
 		b.compound(cp4)
+	var old_line := PackedVector2Array()         # a great capital has two walls: the first round its heart, with the ways through it
+	if target >= TownQuarters.GREAT_N and not tqs.is_empty():
+		old_line = TownQuarters.old_line(b, tqs, placed, sq_rect, reach)
 	# ---- the looks of the place, and its quarters by age
 	b.setup_looks(pf, tr, cplan, s, ent)
 	b.few = small
@@ -1118,6 +1125,13 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	if walled:
 		wall_recs = build_wall(b, wspec, tr, ms, s, ent)
 		b.wall_recs = wall_recs
+		if not old_line.is_empty():
+			var wr1 := ((tr["walls"] as Dictionary)[String(wspec["type"])] as Dictionary).duplicate()
+			wr1["segment_m"] = 4.0
+			for w5: Dictionary in _ring_of(b, old_line, wr1, ms, 0.0, 700, 5000):
+				w5["ring"] = 2
+				w5["side"] = "ward"                    # (as a seat's own wall is told: no gate of the town, no edge of it)
+				wall_recs.append(w5)
 		b.suburbs(suburb, ms, spread)
 	cx.lap("wall, suburbs")
 	# ---- the streets that serve something are laid; the rest never were
@@ -1990,7 +2004,8 @@ static func way_dir(way: PackedVector2Array, at: Vector2) -> Vector2:
 	return (b - a).normalized()
 
 
-static func _ring_of(b: Build, poly0: PackedVector2Array, wr: Dictionary, ms: Array, gone: float, salt: int) -> Array:
+## `within` (the number its pieces begin with): a wall inside the town, which is broken through for every street that has no gate in it.
+static func _ring_of(b: Build, poly0: PackedVector2Array, wr: Dictionary, ms: Array, gone: float, salt: int, within := 0) -> Array:
 	var g := b.g
 	var cx := g.cx
 	var out: Array = []
@@ -2000,8 +2015,8 @@ static func _ring_of(b: Build, poly0: PackedVector2Array, wr: Dictionary, ms: Ar
 	var seg := float(wr.get("segment_m", 8.0))           # a run as it is grown, end to end
 	var relief := float(wr.get("relief_m", 4.0))
 	var n := corners.size()
-	var id := 0
-	for st: Dictionary in b.streets:                    # each street to one gate: the one it runs through, else the nearest
+	var id := within
+	for st: Dictionary in (b.streets if within == 0 else []):                    # each street to one gate: the one it runs through, else the nearest
 		if not bool(st.get("main", false)) or bool(st["real"]):
 			continue
 		var sp0: PackedVector2Array = st["points"]
@@ -2059,6 +2074,8 @@ static func _ring_of(b: Build, poly0: PackedVector2Array, wr: Dictionary, ms: Ar
 		for k in runs:
 			var mid := a + t * sl * (float(k) + 0.5)
 			if gone > 0.0 and RealmRng.draw_f01(cx.s, cx.ent, C_WALL, 500 + salt + i * 40 + k) < gone:
+				continue
+			if within > 0 and (g.street_hit(Rect2(mid - Vector2(0.5, 0.5), Vector2.ONE), sl * 0.5) or b.house_on(mid - t * sl * 0.5, mid + t * sl * 0.5, 0.4)):
 				continue
 			# At the water the wall runs on to the bank and ends in a tower: a run half in the water is cut to its dry part.
 			var e0 := mid - t * sl * 0.5

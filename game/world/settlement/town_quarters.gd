@@ -22,6 +22,10 @@ const BACK := 1.7                      # half the back lane: two who meet with a
 const WIND := Vector2(0.866, -0.5)      # where the usual wind blows to (WeatherClimateSim: from 240 degrees)
 const APART := 22.0                    # two yards' rims: a row of houses to each, and their gardens between
 const MOST := 16
+const GREAT_N := 200                   # the houses of a great realm's capital: it has outgrown a wall, and keeps it (old_line)
+const OLD_SHARE := 0.5                 # what lies so near the middle lies within that wall,
+const OLD_ROW_M := 14.0                # ... with a row of houses and their yards to it,
+const OLD_HALF_M := 2.6                # ... and nobody builds against it
 const FEW := 6                         # fewer houses than that round a yard are no quarter
 const BRIDGE_M := 175.0                 # a bridge so near the middle is the town's own,
 const OVER_M := 34.0                    # ... and so far beyond it lies the yard of the quarter there,
@@ -52,7 +56,7 @@ static func pick(r: Dictionary, pf: Dictionary, tier: String, seat: String, cult
 	var size := "town" if tier == "town" else ("seat" if seat == "great" else "city")
 	var t := Quarter.table()
 	var row: Dictionary = t["sizes"][size]
-	var n := clampi(int(roundf(float(total) / PER)), 4, 14)      # by its houses, not by a number of quarters (the lead, 30 December)
+	var n := clampi(int(roundf(float(total) / PER)), 4, 14 if total < GREAT_N else 18)      # by its houses, not by a number of quarters (the lead, 30 December)
 	var kinds: Array = []
 	var add := func(k: Variant) -> void:
 		if kinds.size() < n and not kinds.has(k) and k != "homes" and k != "":      # who only lives there belongs to a quarter with a name
@@ -147,6 +151,49 @@ static func area(r: Dictionary, qs: Array) -> float:
 		var h := half(r, q)
 		out += (h.x + 3.0) * (h.y + 3.0) * 4.0
 	return out
+
+
+## The first wall of a great capital, round what lies about its middle; every yard is wholly within it or without. Its line is nobody's ground
+## from now on (SettlementCity._ring_of raises it when the houses stand). Empty where it would hold nearly all of the town.
+static func old_line(b: SettlementCity.Build, qs: Array, closes: Array, middle: Rect2, reach: float) -> PackedVector2Array:
+	var g := b.g
+	var yards: Array[PackedVector2Array] = []
+	for q: Dictionary in qs:
+		if q.has("rect") and not q.has("by"):
+			yards.append(q["poly"])
+	for cp: Dictionary in closes:
+		yards.append(cp["rim"] if cp.has("rim") else _corners(cp["rect"]))
+	var pts := _corners(middle)
+	var within := {}
+	for i in yards.size():
+		if SettlementCity.poly_mid(yards[i]).distance_to(g.c) < reach * OLD_SHARE:
+			within[i] = true
+			pts.append_array(yards[i])
+	var line := PackedVector2Array()
+	for _more in yards.size() + 1:
+		line = SettlementCity.hull(g, pts, OLD_ROW_M)
+		var cut := -1
+		for i2 in yards.size():
+			if cut < 0 and not within.has(i2) and not Geometry2D.intersect_polygons(line, grown(yards[i2], OLD_HALF_M + 2.0)).is_empty():
+				cut = i2
+		if cut < 0:
+			break
+		within[cut] = true
+		pts.append_array(yards[cut])
+	if within.size() * 4 > yards.size() * 3:
+		return PackedVector2Array()
+	for k in line.size():
+		var a := line[k]
+		var c := line[(k + 1) % line.size()]
+		var n := maxi(1, int(ceilf(a.distance_to(c) / OLD_HALF_M)))
+		for s in n:
+			var p := a.lerp(c, float(s) / float(n))
+			g.take(Rect2(p - Vector2(OLD_HALF_M, OLD_HALF_M), Vector2(OLD_HALF_M, OLD_HALF_M) * 2.0))
+	return line
+
+
+static func _corners(rc: Rect2) -> PackedVector2Array:
+	return PackedVector2Array([rc.position, Vector2(rc.end.x, rc.position.y), rc.end, Vector2(rc.position.x, rc.end.y)])
 
 
 ## The first of its common things that is no work of the shore; what it is laid out for.
