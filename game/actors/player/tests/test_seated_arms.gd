@@ -8,7 +8,7 @@ extends "res://actors/player/tests/test_take_seat.gd"
 ##   SA6  a hand on the table is a hand laid down: palm and finger pads on the wood (4 mm in it to 9 mm over it), the fingers level and
 ##        ahead, the wrist bent no more than WRIST degrees                                 (planted: the half closed hand it was)
 ##   SA7  a bench is 22 to 25 cm from its board (InnRoom): at NEAR, in tunic and in a long skirt, his hands lie on the board as in SA1 and
-##        SA6, and nothing that is drawn of trunk, legs and clothes is in the board, sitting or on the way down and up      (planted: 12 cm)
+##        SA6, and nothing that is drawn of trunk, legs and clothes is in the board, sitting or on the way down and up      (planted: 4 cm)
 ##   SA5  planted: the arms as they were, and SA1 and SA2 are red
 ##   godot --headless --path game --script res://actors/player/tests/test_seated_arms.gd
 
@@ -95,13 +95,13 @@ func _belly(a: RigActor, at: Vector3) -> Array:
 	var arms := {}
 	for b: StringName in [&"upper_arm_r", &"upper_arm_l", &"lower_arm_r", &"lower_arm_l", &"hand_r", &"hand_l", &"head"]:
 		arms[FigureOps.bone_index(b)] = true
-		arms[FigureOps.bone_index(a.rig._shown.get(b, b))] = true
+		var shown: StringName = a.rig._shown.get(b, b)
+		if FigureOps.bone_index(shown) != 1:             # (a name nobody knows is the trunk's)
+			arms[FigureOps.bone_index(shown)] = true
 	var put := {}
 	var deep := 0.0
 	var where := Vector3.ZERO
 	for sk in a.rig.skins:
-		if not sk.visible:
-			continue
 		var arr := sk.mesh.surface_get_arrays(0)
 		var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 		var on: PackedInt32Array = arr[Mesh.ARRAY_BONES]
@@ -203,7 +203,7 @@ func _lies(rig: VoxelRig, shape := &"flat") -> PackedStringArray:
 		var q := _laid(rig, s, shape)
 		print("    %s: lowest %.1f mm over the board, the finger tips %.1f; the fingers rise %.0f degrees, the wrist bends %.0f" % [s, q[0] * 1e3, q[1] * 1e3, q[2], q[3]])
 		if q[0] < -0.004 or q[1] > 0.009 or absf(q[2]) > 8.0 or q[3] > WRIST:
-			bad.append(s)
+			bad.append("%s: %.1f mm over the board, the finger tips %.1f, they rise %.0f degrees, the wrist bends %.0f" % [s, q[0] * 1e3, q[1] * 1e3, q[2], q[3]])
 	return bad
 
 
@@ -285,8 +285,8 @@ func _run() -> void:
 		for gown: bool in [false, true]:
 			var n := await _near_board(near, gown)
 			_ok("SA7", n[0][0] <= 0.004 and n[1][0] <= 0.004 and (n[2] as PackedStringArray).is_empty(), "%.1f cm from the board, %s: in it by %.1f mm sitting %s, %.1f on the way down and up %s; hands %s" % [near * 100.0, "in a long skirt" if gown else "in a tunic", n[0][0] * 1e3, n[0][1], n[1][0] * 1e3, n[1][1], n[2]])
-	var lap := await _near_board(0.12, false)
-	_ok("SA7", lap[0][0] > 0.004, "planted, 12 cm: in it by %.1f mm %s" % [lap[0][0] * 1e3, lap[0][1]])
+	var lap := await _near_board(0.04, false)
+	_ok("SA7", lap[0][0] > 0.004, "planted, 4 cm: in it by %.1f mm %s" % [lap[0][0] * 1e3, lap[0][1]])
 	SeatedArms.planted = true
 	var d := await _sit(true)
 	var e := await _sit(false)

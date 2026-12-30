@@ -9,12 +9,14 @@ const LEAN := 21.0                            # degrees: he leans to the table, 
 const HAND_X := 3.5                           # beside the plate before him, not on it (TableSets: half_m dish)
 const OVER := 0.36                            # the middle of a hand over what it lies on: half a palm, and the fingers' bend
 const PAST := 0.6                             # ... and past the table's edge
+const NEAR := Vector4(6.5, 3.0, 3.0, 10.0)   # who sits nearer than x voxels, y more of it: hands so much (z) further on the board, and he leans so many degrees less (w): his forearms lie in front of him and his wrists are straight
 const EDGE := Vector2(3.5, 9.0)               # an edge nearer than this is in his lap, one further off is out of his reach
 const TOP := Vector2(9.0, 14.6)               # how high over his place a table is
 const HIP := Vector3(1.48, 7.6, -2.0)         # where the thigh begins
 const THIGH := Vector3(0.75, 1.85, 4.0)        # a hand on the thigh: outward from its middle line, over it, along it from the hip
 const BY_HILT := Vector3(-1.0, 2.0, 4.5)      # ... in his lap, inside a hilt at that hip, which would lift the arm off again (VoxelRig._arm_off_hilt)
 const RAISED := Vector3(3.9, 1.3, -2.7)       # on the way to a table: before its edge, over its top; from there over the edge, not through the board
+const SHOULDERS := 7.35                       # voxels from the thigh's joint up to the shoulder's, on a middling man
 const ELBOWS_BACK := 20.0
 const LOOKS_S := 11.0
 const POINTS := Vector3(-0.24, 0.0, 0.97)     # where the fingers of a hand that lies on the table point: ahead and a little in, as the forearm comes
@@ -25,16 +27,19 @@ static var planted := false                   # a planted fault (test_seated_arm
 ## Puts the arms of `pose` (radians) there; `k` (0 .. 1): how far they are on their way. `edge`: (the table's top, its near edge), or INF for
 ## none. `sides`: the arms that have nothing to hold; `hilts`: the sides on which something hangs at his hip. `risen`: he gets up, and
 ## his hips are so far from where he sat (body voxels): his hands stay on the board and push him off it, and go down to his sides from there.
-static func lay(pose: Dictionary, edge: Vector2, k: float, t: float, sides: Array = ["r", "l"], hilts: Array = [], risen := Vector3.INF) -> void:
+## `higher`: his shoulders are so much higher over the seat than a middling man's (shoulders_of).
+static func lay(pose: Dictionary, edge: Vector2, k: float, t: float, sides: Array = ["r", "l"], hilts: Array = [], risen := Vector3.INF, higher := 0.0) -> void:
 	if k <= 0.0 or planted:
 		return
 	var by_table := edge.is_finite() and edge.x >= TOP.x and edge.x <= TOP.y and edge.y >= EDGE.x and edge.y <= EDGE.y
 	var w := smoothstep(0.0, 1.0, k)
 	var torso: Vector3 = pose.get(&"torso", Vector3.ZERO)
+	var near := clampf((NEAR.x - edge.y) / NEAR.y, 0.0, 1.0) if by_table else 0.0
+	var past := PAST + NEAR.z * near
 	if by_table:
-		var leant := Vector3(deg_to_rad(LEAN + sin(t * 1.5) * 0.5), torso.y, torso.z)      # (with his breath)
+		var leant := Vector3(deg_to_rad(LEAN - NEAR.w * near + sin(t * 1.5) * 0.5), torso.y, torso.z)      # (with his breath)
 		pose[&"torso"] = torso.lerp(leant, w)
-		pose[&"head"] = (pose.get(&"head", Vector3.ZERO) as Vector3) - Vector3(deg_to_rad(LEAN - 8.0) * w, 0.0, 0.0)
+		pose[&"head"] = (pose.get(&"head", Vector3.ZERO) as Vector3) - Vector3(deg_to_rad(maxf(LEAN - NEAR.w * near - 8.0, 0.0)) * w, 0.0, 0.0)
 		torso = leant if not risen.is_finite() else pose[&"torso"]
 	var glance := sin(t * TAU / LOOKS_S) * maxf(0.0, sin(t * TAU / (LOOKS_S * 2.7)))      # a look aside now and then
 	pose[&"head"] = (pose.get(&"head", Vector3.ZERO) as Vector3) + Vector3(0.0, deg_to_rad(16.0) * glance * w, 0.0)
@@ -43,9 +48,9 @@ static func lay(pose: Dictionary, edge: Vector2, k: float, t: float, sides: Arra
 	var raised := {}
 	for s: String in sides:
 		if by_table:
-			var gone := Vector3.ZERO if not risen.is_finite() else Vector3(0.0, risen.y, risen.z)
+			var gone := Vector3(0.0, higher, 0.0) if not risen.is_finite() else Vector3(0.0, risen.y + higher, risen.z)
 			raised[s] = _arm(s, Vector3(RAISED.x, edge.x + RAISED.y, edge.y + RAISED.z) - gone, Vector3(0.12, -0.2, -0.95), Vector3(1.0, -1.0, -0.6), up)
-			rest[s] = _arm(s, Vector3(HAND_X, edge.x + OVER, edge.y + PAST) - gone, Vector3.INF, Vector3(1.0, -0.3, -0.1), up, POINTS - Vector3(0.0, 0.12 * maxf(gone.y, 0.0), 0.0))
+			rest[s] = _arm(s, Vector3(HAND_X, edge.x + OVER, edge.y + past) - gone, Vector3.INF, Vector3(1.0, -0.3, -0.1), up, POINTS - Vector3(0.0, 0.12 * maxf(gone.y - higher, 0.0), 0.0))
 			continue
 		rest[s] = _on_thigh(s, pose.get(StringName("upper_leg_" + s), Vector3(-PI / 2.0, 0.0, 0.0)), BY_HILT if hilts.has(s) else THIGH, up, hilts.has(s))
 	if by_table:
@@ -59,6 +64,15 @@ static func lay(pose: Dictionary, edge: Vector2, k: float, t: float, sides: Arra
 	if k > 0.5:
 		var was: Vector3 = pose.get(&"flat_hands", Vector3.ZERO)
 		pose[&"flat_hands"] = Vector3(1.0 if sides.has("r") else was.x, 1.0 if sides.has("l") else was.y, 0.0)
+
+
+## How much higher over his seat this body carries its shoulders than the one these measures were taken on (body voxels): who is long in the
+## leg is short in the trunk, and his hands went half a voxel into the board.
+static func shoulders_of(rig: VoxelRig) -> float:
+	var up := 0.0
+	for b: StringName in [&"torso", &"upper_arm_r"]:
+		up += (rig.rest[b] as Vector3).y
+	return (up - (rig.rest[&"upper_leg_r"] as Vector3).y) / VoxelRig.S - SHOULDERS
 
 
 static var _solved := {}

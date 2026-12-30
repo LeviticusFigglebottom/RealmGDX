@@ -371,7 +371,7 @@ func lay(pose: Dictionary, rig: VoxelRig) -> void:
 	if phase == UP or k > 0.15:            # (who is only helped off a bench had his hands elsewhere)
 		_rests = move_toward(_rests, 0.0 if phase == UP else 1.0, _dt / (HANDS_UP_S if phase == UP else HANDS_S))
 	SeatedArms.lay(pose, _edge, _rests, _sat_s,
-		["r", "l"].filter(func(s: String) -> bool: return _loose(rig, s)), ["r", "l"].filter(func(s: String) -> bool: return _girt(rig, s)), _risen(rig) if phase == UP else Vector3.INF)
+		["r", "l"].filter(func(s: String) -> bool: return _loose(rig, s)), ["r", "l"].filter(func(s: String) -> bool: return _girt(rig, s)), _risen(rig) if phase == UP else Vector3.INF, SeatedArms.shoulders_of(rig))
 
 
 ## Nothing in that hand: what is put away hangs at him, though it is still what he holds.
