@@ -1,8 +1,6 @@
-# Result 1230_030317_weapons-port3a_gt12 (part, 1 to come, by GT12, 03:29 UTC)
+# Result 1230_030317_weapons-port3a_gt12 (complete, by GT12, 03:31 UTC)
 - branch: claude/prod-weapons-port-1229 @ 9bdfbfcab7; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
-- **12 pass, 8 not, 1 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 4
-
-**GT12 holds: test_place_fight.again.** What is not named here or below is free.
+- **12 pass, 9 not, 0 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 5
 
 **The game compiles again.** test_every_script_loads names one file only, a film tool: `tools/visual_audit/place_film.gd`, whose `_set(foe, me)` has the name of an engine method with another signature. Another name for that function should make the suite green. Not repeated: a parse error does not change by running it again.
 
@@ -23,6 +21,7 @@
 | test_foe_throws | 9bdfbfca | pass | 157 | 4.4 | 0 | 2 |
 | test_net_flask.again | 9bdfbfca | **FAIL** rc=1 | 144 | 4.8 | 0 | 0 |
 | test_net_flask | 9bdfbfca | **FAIL** rc=1 | 207 | 4.8 | 0 | 2 |
+| test_place_fight.again | 9bdfbfca | **FAIL** rc=1 | 116 | 4.4 | 0 | 0 |
 | test_place_fight | 9bdfbfca | **FAIL** rc=1 | 171 | 4.5 | 0 | 2 |
 | test_quarter | 9bdfbfca | pass | 42 | 3.2 | 0 | 2 |
 | test_throwing | 9bdfbfca | pass | 159 | 4.4 | 0 | 2 |
@@ -103,6 +102,15 @@ TEST net_flask FAIL (71 checks, 1 failed)
 ```
 CHECK FAIL NF12 and it is hot there 0
 TEST net_flask FAIL (71 checks, 1 failed)
+```
+
+**test_place_fight.again** @ 9bdfbfca (rc=1, 116 s)
+```
+CHECK FAIL PF12 he does not walk off it [(-47.23384, 11.25, 135.2521), (-51.05878, 5.737162, 133.4563)]
+CHECK FAIL PF12 he sees the hero before the drop, and that is told 
+CHECK FAIL PF12 his boot is meant to put him over 
+CHECK FAIL PF13 driven over, he is hurt by the height [5.50359487533569, 0.0, {  }]
+TEST place_fight FAIL (63 checks, 4 failed)
 ```
 
 **test_place_fight** @ 9bdfbfca (rc=1, 171 s)
