@@ -378,6 +378,11 @@ func _stall_and_poor() -> void:
 	await _meet("dain_copper")
 	_pick(WishPleas.ROW + "hear:" + qid)
 	_pick(WishPleas.ROW + "take:" + qid)
+	var first := [WishPleas.first_deg(v, "wendel_marsh"), WishPleas.first_deg(v, "orin_forge")]
+	WishPleas.planted_door_first = true
+	first.append(WishPleas.first_deg(v, "wendel_marsh"))
+	WishPleas.planted_door_first = false
+	_ok("WL6", first == [WishPleas.GOAL_FIRST_DEG, 0.0, 0.0], "the one his goal names takes the key before a door they pass, nobody else does (planted: nor they)", first)
 	await _meet("wendel_marsh")
 	_pick(WishPleas.ROW + "hear:" + qid)
 	ValleyManor.of(v.session).purse_move(v.local_slot, -_purse() + 3)
