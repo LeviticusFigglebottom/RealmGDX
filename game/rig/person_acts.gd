@@ -46,7 +46,7 @@ const _CLUTCH_L := {wrist = Vector3(3.8, 10.4, 2.8), out = Vector3(0.4, 0.3, -0.
 const EDGE_H := 1.0
 const HANGS_M := 0.06
 const PULLED_IN := 0.55
-const KNEELS_M := 0.28           # on the stone she is on her knee: so much lower than her drawn up legs alone would leave her
+const KNEELS_M := 0.34           # on the stone she is on her knee: so much lower than her drawn up legs alone would leave her
 const SINKS_M := 1.7
 
 
@@ -109,13 +109,18 @@ const HEEL := Vector3(-0.193, 0.0, -0.031)
 static func placed(xf: Transform3D, clip: StringName, phase: float) -> Transform3D:
 	match clip:
 		&"pulled_up":            # over the edge and in upon the quay: at the end she stands there
-			return xf * Transform3D(Basis(), Vector3(0.0, EDGE_H * smoothstep(0.08, 0.72, phase) - KNEELS_M * _bell(phase, 0.52, 0.68, 0.74, 0.97), PULLED_IN * smoothstep(0.45, 0.95, phase)))
+			return xf * Transform3D(Basis(), Vector3(0.0, EDGE_H * smoothstep(0.08, 0.72, phase) - KNEELS_M * pow(kneels(phase) * (1.0 - smoothstep(0.62, 0.95, phase)), 1.7) * smoothstep(0.42, 0.6, phase), PULLED_IN * smoothstep(0.45, 0.95, phase)))
 		&"lets_go":
 			return xf * Transform3D(Basis(), Vector3(0.0, -SINKS_M * pow(smoothstep(0.18, 1.15, phase), 1.3) / pow(smoothstep(0.18, 1.15, 1.0), 1.3), -0.25 * smoothstep(0.1, 0.6, phase)))
 	if clip != &"chain":
 		return xf
 	var b := Basis(Vector3.UP, chain_turn(phase))
 	return xf * Transform3D(b, HEEL - b * HEEL)
+
+
+## How far her legs are drawn up under her as she comes over the edge (pulled_up).
+static func kneels(phase: float) -> float:
+	return _bell(phase, 0.3, 0.62, 0.68, 0.96)
 
 
 ## Lays `clip` at `phase` over the pose `p` (radians, as evaluate() gives it); `t` seconds, for what goes on in a held one.
@@ -227,7 +232,7 @@ static func lay(p: Dictionary, clip: StringName, phase: float, t: float) -> void
 			_bend(p, &"torso", Vector3(lerpf(12.0, 42.0, _bell(pulled, 0.1, 0.42, 0.55, 0.9)) * (1.0 - slip) - 10.0 * slip, 6.0 * (1.0 - press), 0.0), in_ * (1.0 - out))
 			_bend(p, &"head", Vector3(lerpf(-20.0 + tired, -30.0, press) - 8.0 * slip, 0.0, 5.0 * (1.0 - press)), in_ * (1.0 - out))
 			var kick := 9.0 * sin(t * TAU / 2.3) * (1.0 - press) + 16.0 * sin(t * TAU / 0.9) * _bell(lost, 0.05, 0.2, 0.55, 0.9)
-			var kneel := _bell(pulled, 0.3, 0.62, 0.68, 0.96)
+			var kneel := kneels(pulled)
 			_legs(p, lerpf(6.0, -96.0, kneel), lerpf(22.0, 104.0, kneel), lerpf(38.0, 10.0, kneel), kick, in_ * (1.0 - out))
 			if clip == &"pulled_up":                                                                   # one foot, then the other, on the stone
 				p[&"plant"] = Vector3(smoothstep(0.86, 1.0, pulled), 0.08, 0.0)

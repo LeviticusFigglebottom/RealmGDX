@@ -177,11 +177,18 @@ func _more() -> void:
 	var hr := _span(got[&"hangs"], &"hand_r", 0.3)
 	var hf := _span(got[&"hangs"], &"foot_r", 0.3)
 	var on := _at((got[&"pulled_up"] as Array).filter(func(r: Dictionary) -> bool: return float(r.ph) <= 1.0)[-1], &"foot_r").y
-	var up_in := 0.0                   # how high her lower foot is over the stone once she is over it
+	var up_in := 0.0                   # how high her lower foot is over the stone once she is over it, and how deep in it
+	var under := 0.0
+	var line := ""
 	for r: Dictionary in got[&"pulled_up"]:
 		if float(r.ph) > 0.6 and float(r.ph) <= 1.0:
 			up_in = maxf(up_in, minf(_at(r, &"foot_r").y, _at(r, &"foot_l").y) - stood - PersonActs.EDGE_H)
-	_ok("PA8", up_in < 0.12, "drawn in over the edge, her feet are %.2f m over the stone at most" % up_in)
+			var low := minf(_at(r, &"foot_r").y, _at(r, &"foot_l").y) - stood - PersonActs.EDGE_H
+			if float(r.ph) > 0.68:
+				under = minf(under, low)
+			if line.count(" ") < 40 and (got[&"pulled_up"] as Array).find(r) % 4 == 0:
+				line += " %.2f:%.2f" % [r.ph, low]
+	_ok("PA8", up_in < 0.12 and under > -0.05, "drawn in over the edge, her feet are %.2f m over the stone at most and %.2f in it:%s" % [up_in, -under, line])
 	var gone := _span(got[&"lets_go"], &"head", 0.9).y
 	_ok("PA8", minf(hl.y, hr.y) > PersonActs.EDGE_H and maxf(hl.x, hr.x) < PersonActs.EDGE_H + 0.16 and hf.x < stood and absf(on - stood - PersonActs.EDGE_H) < 0.03 and gone < 0.0,
 		"the wrists %.2f to %.2f m high, the feet at %.2f at most (standing %.2f); pulled up she stands %.2f m over the edge's height; let go, her head is at %.2f" % [minf(hl.y, hr.y), maxf(hl.x, hr.x), hf.x, stood, on - stood - PersonActs.EDGE_H, gone])
