@@ -1,6 +1,6 @@
-# Result 1230_111145_perf-unseen_gt11b (part, 5 to come, 11:39 UTC, by GT11's second session)
+# Result 1230_111145_perf-unseen_gt11b (part, 5 to come, 11:42 UTC, by GT11's second session)
 - branch: claude/prod-perf-unseen @ b99b382799; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **6 pass, 3 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **6 pass, 4 not**; SCRIPT ERROR lines, all runs: 1
 
 Taken by GT11b, 11:12 UTC: the suites named here; what nobody has named is free.
 
@@ -17,6 +17,7 @@ Still to come: test_ai_round_three, test_room_sight, test_struck_people, test_va
 | test_flagon_own_hall | b99b382799 | pass | 130 | 4.4 | 0 | 0 | 2 |
 | test_tavern_interior | b99b382799 | pass | 112 | 3.9 | 0 | 0 | 2 |
 | test_town_dead | b99b382799 | pass | 181 | 4.4 | 0 | 0 | 2 |
+| test_struck_people | b99b382799 | RED (exit 0, but SCRIPT ERROR) | 216 | 4.5 | 1 | 0 | 2 |
 
 ### test_room_sight, run 1: RED (exit 1)
 ```
@@ -36,4 +37,15 @@ WARNING: 12 ObjectDB instances were leaked at exit (run with `--verbose` for det
 AI_ROUND_THREE_RESULT passed=8 failed=1
 WARNING: 13 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2609)
+```
+
+### test_struck_people, run 1: RED (exit 0, but SCRIPT ERROR) (exit 0)
+```
+SCRIPT ERROR: Invalid access to property or key '0' on a base object of type 'Dictionary'.
+at: _down_and_up (res://tests/playtest3/test_struck_people.gd:309)
+--- last lines
+PASS SP2b caught up with and struck again, they give up  [["Rowan Ash", true, "begs", "I give up! Let me be!"]]
+PASS SP2b let be, they run on home  [["home", "on_foot"]]
+INFO the last change of bodies took 28.6 ms
+RESULT 0 failed
 ```
