@@ -1,0 +1,55 @@
+frames["ring"]={"doc":"Round a court on three sides, with the lord in it below; then under his floor, and up into the court from the fourth.","levels":[
+ {"size":[960,204,860],"entry":"arrive","exit":"down1","rooms":{
+  "arrive":S("threshold",[130,450],[90,72],104,60),
+  "promise":S("promise",[130,196],[106,74],104,72),
+  "lesson":S("lesson",[480,196],[90,72],104,72),
+  "fight1":S("fight",[800,196],[90,84],104,52),
+  "trial":S("trial",[800,450],[84,90],88,72),
+  "quiet":S("quiet",[800,740],[90,72],72,60),
+  "down1":S("down",[600,740],[50,50],72,52),
+  "up1":S("up",[480,740],[52,58],56,52),
+  "lord":S("lord",[480,450],[150,150],24,130,shape="octagon",steps={"side":"s","rise":32}),
+  "hoard":S("hoard",[130,740],[66,60],56,56),
+  "secret":S("secret",[130,610],[34,32],56,46)},
+ "edges":[E("arrive","promise",at_a=-24,at_b=-24),E("arrive","promise",at_a=34,at_b=34,**LOOP),E("promise","lesson"),
+  E("lesson","fight1",lock="lesson",kind="lever_gate"),E("fight1","trial",at_a=-24,at_b=-24),E("fight1","trial",at_a=34,at_b=34,**LOOP),
+  E("trial","quiet",lock="trial",kind="door"),E("quiet","down1"),E("up1","lord"),E("up1","hoard",40,kind="door",h=44),
+  E("hoard","secret",36,h=40,secret=True)],
+ "views":[{"kind":"window","from":"lesson","to":"lord","lo":[448,108,262],"hi":[512,146,306]}]},
+ {"size":[800,168,520],"entry":"up2","exit":"down2","rooms":{
+  "up2":S("up",[90,120],[52,58],88,52),
+  "fight2":S("fight",[300,120],[104,90],88,52),
+  "mastery":S("mastery",[640,120],[92,90],72,72),
+  "down2":S("down",[640,390],[52,50],56,52),
+  "side":S("side",[300,390],[60,50],72,50)},
+ "edges":[E("up2","fight2",at_a=-20,at_b=-20),E("up2","fight2",at_a=34,at_b=34,**LOOP),E("fight2","mastery",at_a=-24,at_b=-24),
+  E("fight2","mastery",at_a=34,at_b=34,**LOOP),E("mastery","down2",lock="mastery",kind="door"),E("fight2","side",40)]}],
+ "links":[["down1","up2","stair"],["up1","down2","stair"],["lord","arrive","lift"]],
+ "sees":["lesson","lord"],"short":["arrive","up2"],"fire":"quiet","short_words":"Far below a grate falls open under a ladder."}
+frames["hub"]={"doc":"One hall with three ways, and the lord's door in it from the first; each wing gives back something that opens the next.","levels":[
+ {"size":[960,204,900],"entry":"arrive","exit":"down1","rooms":{
+  "arrive":S("threshold",[480,800],[90,72],72,60),
+  "promise":S("promise",[480,560],[110,80],72,100),
+  "lesson":S("lesson",[180,560],[84,74],72,72),
+  "fight1":S("fight",[180,780],[88,84],72,52),
+  "trial":S("trial",[790,560],[90,80],72,72),
+  "quiet":S("quiet",[790,790],[90,72],56,56),
+  "down1":S("down",[790,350],[52,54],56,52),
+  "lord":S("lord",[480,220],[200,190],24,120,shape="octagon",steps={"side":"s","rise":32}),
+  "hoard":S("hoard",[150,220],[66,60],24,56),
+  "secret":S("secret",[150,90],[34,30],24,46)},
+ "edges":[E("arrive","promise",at_a=-24,at_b=-24),E("arrive","promise",at_a=36,at_b=36,**LOOP),E("promise","lesson"),E("lesson","fight1",at_a=-24,at_b=-24),
+  E("lesson","fight1",at_a=34,at_b=34,**LOOP),E("promise","trial",lock="lesson",kind="lever_gate"),E("trial","quiet",40),E("trial","down1",lock="trial",kind="door"),
+  E("promise","lord",lock="mastery",kind="door"),E("lord","hoard",40,kind="door",h=44),E("hoard","secret",36,h=40,secret=True)],
+ "views":[{"kind":"window","from":"promise","to":"lord","lo":[540,82,404],"hi":[580,122,486]}]},
+ {"size":[800,168,520],"entry":"up2","exit":"up2","rooms":{
+  "up2":S("up",[90,120],[52,58],72,52),
+  "fight2":S("fight",[300,120],[104,90],72,52),
+  "mastery":S("mastery",[640,120],[92,90],56,72),
+  "side":S("side",[300,390],[60,50],56,50)},
+ "edges":[E("up2","fight2",at_a=-20,at_b=-20),E("up2","fight2",at_a=34,at_b=34,**LOOP),E("fight2","mastery",at_a=-24,at_b=-24),
+  E("fight2","mastery",at_a=34,at_b=34,**LOOP),E("fight2","side",40)]}],
+ "links":[["down1","up2","stair"],["lord","arrive","lift"]],
+ "sees":["promise","lord"],"short":["arrive","up2"],"fire":"quiet","short_words":"Far below a grate falls open under a ladder."}
+def at(i,f): ideas[i]["frame"]=f
+for i,f in (("sun_on_the_steps","ring"),("one_lamp","ring"),("cells","hub"),("house_of_names","hub"),("turning_tower","shaft"),("cooling_lava","ring"),("watered_roots","hub"),("bait","rift"),("answering_note","shaft")): at(i,f)
