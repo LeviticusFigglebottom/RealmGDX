@@ -69,6 +69,7 @@ func _things() -> Dictionary:
 func _wrongs(at: Dictionary) -> Array:
 	var n := 0
 	var over := {}
+	var in_front := {}
 	var bad: Array[String] = []
 	for id: String in at:
 		var to: Vector3 = at[id]
@@ -92,6 +93,7 @@ func _wrongs(at: Dictionary) -> Array:
 				if centred and (id.begins_with("deeds:stall_shut") or id.begins_with("talk:") and bool(got.get("fixed", false))):
 					continue                       # both are in the middle of his view: a shut stall gives way, a counter goes before its keeper (InteractPick 4)
 				if not at.has(String(got.get("id", ""))) and float(got.get("angle_deg", 180.0)) <= InteractPick.LOOK_DEG and float(got["distance_m"]) < m:
+					in_front[id] = "%s, %d" % [got["id"], int(String(in_front.get(id, ", 0")).get_slice(", ", 1)) + 1]
 					continue                       # nearer in the same line, as above, of what has no one place and so is not in `at` (the way out under his feet)
 				if String(_kind.get(id, "")) == "counter" and String(got.get("id", "")).begins_with("home_keeper:") \
 						and float(got.get("angle_deg", 180.0)) <= InteractPick.LOOK_DEG and float(got["distance_m"]) > m:
@@ -99,7 +101,7 @@ func _wrongs(at: Dictionary) -> Array:
 					continue
 				if String(got.get("id", "")) != id:
 					bad.append("%s from %d, %.1f m: %s, %.2f m, %.0f degrees" % [id, k * 45, m, got.get("id", "nothing"), float(got.get("distance_m", 0.0)), float(got.get("angle_deg", 0.0))])
-	return [n, bad, over]
+	return [n, bad, over, in_front]
 
 
 ## A keeper in one line behind a piece that is no counter: the piece has the key, from every open house in reach.
@@ -151,6 +153,7 @@ func _run() -> void:
 		print("    wrong: ", (w[1] as Array).slice(i, i + 6))      # the gate cuts a long line
 	print("    ", at.keys())
 	print("    over a counter the keeper goes first at %d of %d places; what gives way there: %s" % [(w[2] as Dictionary).values().reduce(func(a: int, b: int) -> int: return a + b, 0), w[0], w[2]])
+	print("    in front without one place: not asked for %d things (what, how often): %s" % [(w[3] as Dictionary).size(), w[3]])
 	var pieces := _behind_a_piece(at)
 	u.check(not (pieces[0] as Array).is_empty() and (pieces[1] as Array).is_empty(), "KL1 a piece that is no counter is not lost to the keeper in line behind it", pieces)
 	LivingValley.planted_feet_look = true
