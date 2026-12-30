@@ -240,16 +240,24 @@ func _run() -> void:
 			_ok(gap < 14.0 and absf(d.water_at(mouth.x, mouth.y + 25.0) - lv) < 0.01 and up <= lv + 0.76, "%s: the river runs into it, level with it (%.1f m aside, %.2f over it 60 m before)" % [label, gap, up - lv])
 			# nobody lives, rides or digs in it
 			var drowned := 0
+			var who: Array = []
 			for hm: Dictionary in plan["hamlets"]:
-				drowned += 1 if not bool(hm["hub"]) and d.great_edge(hm["pos"].x, hm["pos"].y) < float(hm["radius_m"]) else 0
+				if not bool(hm["hub"]) and d.great_edge(hm["pos"].x, hm["pos"].y) < float(hm["radius_m"]):
+					who.append([hm["id"], hm.get("part", ""), hm["pos"], hm["radius_m"], d.great_edge(hm["pos"].x, hm["pos"].y)])
 			for st: Dictionary in plan["sites"]:
-				drowned += 1 if d.great_edge(st["pos"].x, st["pos"].y) < 20.0 else 0
+				if d.great_edge(st["pos"].x, st["pos"].y) < 20.0:
+					who.append([st["id"], st["pos"], d.great_edge(st["pos"].x, st["pos"].y)])
 			for rd: Dictionary in plan["roads"]:
 				for p: Vector2 in rd["points"]:
-					drowned += 1 if d.great_edge(p.x, p.y) < 8.0 else 0
+					if d.great_edge(p.x, p.y) < 8.0:
+						who.append([rd["id"], p, d.great_edge(p.x, p.y)])
 			for rec: Dictionary in d.settlement_recs:
 				for b: Dictionary in rec["buildings"]:
-					drowned += 1 if d.great_edge(b["pos"].x, b["pos"].y) < 4.0 else 0
+					if d.great_edge(b["pos"].x, b["pos"].y) < 4.0:
+						who.append([rec.get("id", ""), b.get("kind", ""), b["pos"], d.great_edge(b["pos"].x, b["pos"].y)])
+			drowned = who.size()
+			if drowned > 0:
+				print("     in the water: ", who.slice(0, 12))
 			_ok(drowned == 0 and (plan["hamlets"] as Array).size() >= 4, "%s: %d places, no town, road, site or house in the water (%d)" % [label, (plan["hamlets"] as Array).size() - 1, drowned])
 			var v := RegionPlanValidatorT.validate(plan, RegionPlanInputs.build(s, [], 0, {"world.climate": climate, "world.size": size, "world.great_water": "always"}, "?", RegionSwitch.QUARTERED))
 			_ok((v["errors"] as Array).is_empty(), "%s: the plan is sound %s" % [label, (v["errors"] as Array).slice(0, 3)])
