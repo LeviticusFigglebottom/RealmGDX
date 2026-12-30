@@ -772,7 +772,12 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	if small:
 		var cr0 := float((r["centres"][String(pf["centre"])] as Dictionary).get("radius", 9.0))
 		sq = [cr0, cr0 * 0.8]                      # its green, well or yard, as large as what stands on it
-	var comp := _compounds(r, tr, cplan, work, cr, tier, homes_n)
+	var seat := SeatPlan.here(r, tier, culture)            # cloud CT: a realm's seat has its people's own ground, not the common ward
+	if seat:
+		tr = tr.duplicate()
+		tr["compounds"] = (tr.get("compounds", []) as Array).filter(func(x: Variant) -> bool: return not ["castle", "palace_court"].has(String(x)))      # theme-lint: ok (ids of the rules)
+	var comp: Array = [SeatPlan.compound(r, culture, work)] if seat else []
+	comp.append_array(_compounds(r, tr, cplan, work, cr, tier, homes_n))
 	if is_town and float((cr.get("gap_m", [0.4]) as Array)[0]) >= 1.0:
 		tr = tr.duplicate()                        # a people whose houses stand apart
 		tr["lot_m2"] = float(tr["lot_m2"]) * 1.5
@@ -855,6 +860,10 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	var placed: Array = []
 	for cp2: Dictionary in comp:
 		var at := _place_compound(g, cp2, districts, sq_rect, s, ent)
+		for more: Variant in (cp2["rule"].get("reliefs", []) as Array).slice(1) if at.is_empty() else []:      # no realm is without its seat for a little slope
+			at = _place_compound(g, cp2, districts, sq_rect, s, ent, float(more))
+			if not at.is_empty():
+				break
 		if at.is_empty():
 			cx.miss("compound_" + String(cp2["id"]))
 			for w0: Dictionary in cp2["uses"]:
@@ -1050,7 +1059,7 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	b.lamps_on(plots, wealth)
 	return SettlementPlanner.finish_place(cx, pf, r, cplan, {"sid": sid, "tier": tier, "own_houses": PlaceWorks.on(r), "layout": town["layout"], "net": town["net"], "districts": districts,
 		"walls": wall_recs, "town": true, "target": target, "wealth": wealth, "buildings": b.buildings, "pieces": pieces, "lamps": b.lamps,
-		"fields": b.fields, "arrival": arrival, "compounds": placed.map(func(x: Dictionary) -> Dictionary: return {"id": x["id"], "rect": x["rect"], "rot": x["rot"]}),
+		"fields": b.fields, "arrival": arrival, "compounds": placed.map(b.seat_row),
 		"square": sq_rect, "own_ground": b.own_ground, "shape": String(town.get("shape", ""))})
 
 
@@ -1060,6 +1069,7 @@ static func _types_used(r: Dictionary, tr: Dictionary, cr: Dictionary) -> Array:
 	out.append_array(tr.get("classic_works", []))
 	out.append_array(tr.get("tier_works", []))
 	out.append_array(PlaceWorks.types(r))
+	out.append_array(SeatPlan.types(r))
 	for duty: Array in tr.get("duties", []):
 		out.append(String(duty[0]))
 	var rows: Array = (cr.get("homes", []) as Array).duplicate()
@@ -1210,8 +1220,10 @@ static func _compounds(r: Dictionary, tr: Dictionary, cplan: Dictionary, work: A
 
 
 ## Ground for a compound: the clear place nearest its district's anchor, its front to the nearest main street.
-static func _place_compound(g: Ground, cp: Dictionary, districts: Array, sq_rect: Rect2, s: int, ent: int) -> Dictionary:
+static func _place_compound(g: Ground, cp: Dictionary, districts: Array, sq_rect: Rect2, s: int, ent: int, relief := 0.0) -> Dictionary:
 	var rule: Dictionary = cp["rule"]
+	if relief <= 0.0:
+		relief = float(rule["reliefs"][0]) if rule.has("reliefs") else float(rule.get("relief_m", 2.5))
 	if bool(rule.get("high", false)):
 		return VillageShape.high_ground(g, rule, g.lie["keep_at"], sq_rect)
 	var h: Array = rule["half"]
@@ -1257,7 +1269,11 @@ static func _place_compound(g: Ground, cp: Dictionary, districts: Array, sq_rect
 				cost += 25.0 if not g.is_free(rc.grow(ROW_M + 3.2)) and g.is_free(rc.grow(5.0)) else 0.0
 				if cost >= best:
 					continue
-			if g.cx.level(rc.grow(1.0), float(rule.get("relief_m", 2.5))) == null:
+			if rule.has("land"):
+				cost += SeatPlan.lies(rule, g.cx.design, p, float(g.cx.hm["ground_y"]))
+				if cost >= best:
+					continue
+			if g.cx.level(rc.grow(1.0), relief) == null:
 				continue
 			best = cost
 			out = {"rect": rc, "rot": rot, "pos": p}
@@ -2324,7 +2340,7 @@ class Build:
 			var w: Dictionary = it[0]
 			var row: Array = it[1]
 			var type := String(w["type"])
-			var model := form_of(type, type)
+			var model := String((rule.get("forms", {}) as Dictionary).get(type, form_of(type, type)))
 			var brot := (rot + int(row[3])) & 3
 			var hf := half_of(model, brot)
 			var lpos := Vector2(float(row[1]), float(row[2]))
@@ -2354,8 +2370,53 @@ class Build:
 			SettlementPlanner._part(cx, gname, "%s_k%s%d_%d" % [sid, String(cp["id"]), si, n], "prop", String(pr[0]), pp, (rot + (int(pr[3]) if pr.size() > 3 else 0)) & 3, 1 + n, y, {})["of"] = "compound"
 			n += 1
 		var wall := String(rule.get("wall", ""))
-		if wall != "":
+		if rule.has("ring"):
+			for ring: Dictionary in [rule, rule.get("inner", {})]:
+				_ring_ward(rule, ring, p, rot, y, cp)
+		elif wall != "":
 			_ward(rule, p, rot, lh, y)
+
+	## A seat's own line of wall (SeatPlan.spans), corner by corner: runs of about 8 m, its gates, a tower at each corner.
+	func _ring_ward(rule: Dictionary, ring: Dictionary, p: Vector2, rot: int, y: float, cp: Dictionary) -> void:
+		var id := 9000 + wall_recs.size()
+		if not cp.has("gates"):
+			cp["gates"] = []
+		for sp: Array in SeatPlan.spans(ring, 7.4):
+			var out_l: Vector2 = sp[1]
+			var mid: Vector2 = sp[0]
+			if bool(sp[3]):
+				var gp := p + SitePlan.turn(rot, mid)
+				wall_part(String(rule["gate"]), "town", gp, SitePlan.turn(rot, out_l), 1.0, 4.0, true, "ward", wall_recs, id, [], y)
+				(cp["gates"] as Array).append([gp, SitePlan.turn(rot, out_l)])
+				id += 1
+				continue
+			var along := Vector2(-out_l.y, out_l.x)
+			var n := maxi(1, int(round(float(sp[2]) / 8.0)))
+			var run := float(sp[2]) / float(n)
+			for k in n:
+				wall_part(String(rule["wall"]), "plain", p + SitePlan.turn(rot, mid + along * run * (float(k) + 0.5 - float(n) * 0.5)), SitePlan.turn(rot, out_l), run / 8.0, 4.0, false, "ward", wall_recs, id, [4.0, 1.6], y)
+				id += 1
+		if String(rule.get("tower", "")) != "":
+			for q: Array in ring.get("ring", []):
+				var cn := Vector2(float(q[0]), float(q[1]))
+				wall_part(String(rule["tower"]), "", p + SitePlan.turn(rot, cn), SitePlan.turn(rot, Vector2(0, 1 if cn.y > 0.0 else -1)), 1.0, 4.0, false, "ward", wall_recs, id, [], y)
+				id += 1
+
+	## What the record of a place says of its seat: who serves in which house, where the arms hang, its gates.
+	func seat_row(cp: Dictionary) -> Dictionary:
+		var out := {"id": cp["id"], "rect": cp["rect"], "rot": cp["rot"]}
+		var rule: Dictionary = cp["rule"]
+		if not rule.has("serves"):
+			return out
+		var serves := {}
+		for k: String in rule["serves"]:
+			for bd: Dictionary in buildings:
+				if String(bd.get("compound", "")) == String(cp["id"]) and String(bd["type"]) == String(rule["serves"][k]):
+					serves[k] = bd["id"]
+					break
+		out.merge({"seat": String(style["culture"]), "serves": serves, "gates": cp.get("gates", []), "y": cp.get("y", 0.0),
+			"arms": (rule["arms"] as Array).map(func(a: Array) -> Array: return [(cp["pos"] as Vector2) + SitePlan.turn(int(cp["rot"]), Vector2(float(a[0]), float(a[1]))), (int(cp["rot"]) + int(a[2])) & 3])})
+		return out
 
 	## A compound's own wall: runs of 8 m on its rim (its half sizes are whole runs), a gate in its front, towers at
 	## its corners.

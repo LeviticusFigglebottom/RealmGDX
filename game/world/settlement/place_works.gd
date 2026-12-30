@@ -80,6 +80,11 @@ static func apply(rows: Array, r: Dictionary, culture: String, tier: String, tra
 				for a: Variant in row:
 					if put.call(String(a)):
 						break
+	# A country of quarters: what no city is without, whatever its people (quarters.json sizes: its academy).
+	var size := String({"city": "city", "metropolis": "city", "capital": "seat"}.get(tier, ""))
+	for row2: Array in (((r.get("quarters", {}) as Dictionary).get("sizes", {}) as Dictionary).get(size, {}) as Dictionary).get("must", []):
+		if not row2.any(func(a: Variant) -> bool: return had.has(a)):
+			put.call(String(row2[0]))
 	_some(put, (own.get("some", {}) as Dictionary).get(tier, []), 1, s, ent, 0)
 	_some(put, ((pw["trade"] as Dictionary).get(trade, {}) as Dictionary).get(tier, []), int((pw["trade_n"] as Dictionary).get(tier, 0)), s, ent, 20)
 	var by_wealth: Array = (pw["wealth"] as Dictionary).get(tier, [])

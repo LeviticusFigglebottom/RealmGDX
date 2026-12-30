@@ -1,7 +1,7 @@
 {
  "format": "realm-town-quarters",
  "schema_version": 1,
- "doc": "Cloud CT for worldgen (docs/cloud/TOWNS_PLAN.md, docs/cloud/ct/BUILDINGS.md, which is made of this file by tools/town_life/quarters_page.py): what a quarter is made of. A quarter is 4 to 9 houses round one common thing. quarters: `common` pieces of its middle, the first the thing itself; `must` rows of building types of which one stands there, the first unless another does; `may` types, by the seed; `wealth` more of them from that wealth on ('0': only the poor); `homes` the share of its houses that are plain homes (must-houses take their place, they are not added); `kinds` the businesses that belong there (towns/kinds), each with its front (towns/fronts.json); `where`, `seen`, `purpose` for people who read; `never` what does not belong; `jetty` (landing): what stands at its head, along one side of it and where it meets the land, the first first; free_m of its boards stay free to walk and to land a boat. `across`: what bars the road at its way in. `gate`: its way in goes through this gate, or where it is true the people's gate (`gates`, DG's forms). `wants` ground and things nobody has made yet. niches: the work quarters of a niche (cloud W, lands/niches.json) and, where it has no row, of a trade, the first first. sizes: `houses` of its core, how many quarters, which always, `must` rows that stand in the core whatever its people's own (a village), `outlying` small ones round it on their own path, bearing its name, taken `outlying_from` its niche or these kinds; how many by the niche, and which others (first those of by_wealth). peoples: what a people has in place of it: must and common replace, `may+` is added.",
+ "doc": "Cloud CT for worldgen (docs/cloud/TOWNS_PLAN.md, docs/cloud/ct/BUILDINGS.md, which is made of this file by tools/town_life/quarters_page.py): what a quarter is made of. A quarter is 4 to 9 houses round one common thing. quarters: `common` pieces of its middle, the first the thing itself; `must` rows of building types of which one stands there, the first unless another does; `may` types, by the seed; `wealth` more of them from that wealth on ('0': only the poor); `homes` the share of its houses that are plain homes (must-houses take their place, they are not added); `kinds` the businesses that belong there (towns/kinds), each with its front (towns/fronts.json); `where`, `seen`, `purpose` for people who read; `never` what does not belong; `jetty` (landing): what stands at its head, along one side of it and where it meets the land, the first first; free_m of its boards stay free to walk and to land a boat. `across`: what bars the road at its way in. `gate`: its way in goes through this gate, or where it is true the people's gate (`gates`, DG's forms). `wants` ground and things nobody has made yet. niches: the work quarters of a niche (cloud W, lands/niches.json) and, where it has no row, of a trade, the first first. sizes: `houses` of its core, how many quarters, which always, `must` rows that stand in the core whatever its people's own (a village), in a city and a seat somewhere in the quarters of `must_in` (the lead, 25 December: a city always has its academy, a closed one where the law forbids it), `outlying` small ones round it on their own path, bearing its name, taken `outlying_from` its niche or these kinds; how many by the niche, and which others (first those of by_wealth). peoples: what a people has in place of it: must and common replace, `may+` is added.",
  "quarters": {
   "heart": {
    "label": "the heart",
@@ -14,10 +14,10 @@
     9
    ],
    "common": [
-    "village_well",
+    "well_house",
+    "bench_tree",
     "long_table",
-    "bench",
-    "notice_board"
+    "notice_post"
    ],
    "must": [
     [
@@ -311,9 +311,9 @@
     9
    ],
    "common": [
+    "charcoal_clamp",
     "log_pile",
-    "woodpile",
-    "handcart"
+    "woodpile"
    ],
    "must": [
     [
@@ -326,9 +326,7 @@
     "shanty"
    ],
    "wealth": {},
-   "wants": [
-    "a clamp of its own for the middle, turfed and smoking"
-   ],
+   "wants": [],
    "homes": 0.65,
    "kinds": [
     "charcoal_burner",
@@ -861,7 +859,7 @@
     9
    ],
    "common": [
-    "market_cross",
+    "village_cross",
     "stall_posts",
     "market_stall",
     "market_stall",
@@ -920,8 +918,10 @@
    ],
    "common": [
     "market_cross",
-    "weigh_house",
-    "market_stall",
+    "conduit_house",
+    "weigh_beam",
+    "guild_boards",
+    "arcade",
     "market_stall",
     "market_stall",
     "market_stall"
@@ -1076,7 +1076,8 @@
     "stone_keep",
     "courthouse",
     "alchemist",
-    "guildhall"
+    "guildhall",
+    "academy"
    ],
    "wealth": {},
    "wants": [],
@@ -1176,7 +1177,8 @@
     "pilgrim_hospice",
     "library",
     "columbarium",
-    "monastery"
+    "monastery",
+    "academy"
    ],
    "wealth": {
     "3": [
@@ -1190,7 +1192,8 @@
     "hospital",
     "churchyard",
     "library",
-    "apothecary"
+    "apothecary",
+    "academy"
    ],
    "where": "on the high ground, with its own gate",
    "seen": "the great roof, a wall, yews",
@@ -1319,8 +1322,9 @@
     9
    ],
    "common": [
-    "crates",
+    "weigh_house",
     "sack_hoist",
+    "crates",
     "handcart"
    ],
    "must": [
@@ -1891,6 +1895,15 @@
     "poor",
     "games",
     "castle"
+   ],
+   "must": [
+    [
+     "academy"
+    ]
+   ],
+   "must_in": [
+    "temple",
+    "old_core"
    ]
   },
   "seat": {
@@ -1918,6 +1931,15 @@
    "some": [
     "poor",
     "games"
+   ],
+   "must": [
+    [
+     "academy"
+    ]
+   ],
+   "must_in": [
+    "temple",
+    "old_core"
    ]
   }
  },

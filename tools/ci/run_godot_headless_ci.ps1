@@ -1441,6 +1441,8 @@ $godotSuites = @(
     @{ Name = "test_town_duties"; Script = "res://world/settlement/tests/test_town_duties.gd" },
     # Cloud CT (the owner, 25 December): no two peoples and no two villages with one list of public houses, a bank in its own house, no arena in a home.
     @{ Name = "test_place_works"; Script = "res://world/settlement/tests/test_place_works.gd" },
+    # Cloud CT (the lead, 30 December): each people's seat of a realm, its wall closed but for its gates, every door reached.
+    @{ Name = "test_seats"; Script = "res://world/settlement/tests/test_seats.gd" },
     @{ Name = "test_small_village"; Script = "res://world/settlement/tests/test_small_village.gd" },
     @{ Name = "test_settlement_voice"; Script = "res://world/settlement/tests/test_settlement_voice.gd" },
     @{ Name = "test_settlement_actors"; Script = "res://world/settlement/tests/test_settlement_actors.gd" },
