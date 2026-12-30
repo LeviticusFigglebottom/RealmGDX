@@ -1,5 +1,5 @@
 # RES 1229_215250_perf-places_gt7
-- **FINAL**, GT7, 2026-12-30 14:15 UTC. claude/prod-perf-r29 464a31de6. **Taken by GT7, 21:55 UTC: test_place_shortcuts.** What is not named here is not mine.
+- **FINAL**, GT7, 2026-12-30 14:17 UTC. claude/prod-perf-r29 464a31de6. **Taken by GT7, 21:55 UTC: test_place_shortcuts.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **0 green, 2 red.** SCRIPT ERROR lines: 1. Orphan or leak lines: 0 suites.
 
