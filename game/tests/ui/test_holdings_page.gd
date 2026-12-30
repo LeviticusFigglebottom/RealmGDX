@@ -162,7 +162,7 @@ func _run() -> void:
 		for w: String in r.get("lives_here", []):
 			wanted.append(w)
 		for w: String in wanted:
-			if not said.contains(w):
+			if w != "" and not said.contains(w):
 				lost.append("%s: %s" % [r["id"], w])
 	_ok(lost.is_empty(), "HP4 name, danger, till, the settled week with its day, hands and family of each are said %s" % [lost])
 	scr.select_holding("house:12")

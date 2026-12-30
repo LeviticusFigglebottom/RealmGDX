@@ -28,6 +28,14 @@ const SkinLib := preload("res://ui/ui_skin.gd")
 ## Household is there from the day he courts somebody (get_tab_order).
 const TAB_ORDER: Array[StringName] = [&"overview", &"companions", &"household", &"properties"]
 
+const WEEK_WORDS := {
+	"takings": "screen.holdings.week.takings", "goods": "screen.holdings.week.goods", "wages": "screen.holdings.week.wages",
+	"rent": "screen.holdings.week.rent", "tax": "screen.holdings.week.tax", "robbed": "screen.holdings.week.robbed", "net": "screen.holdings.week.net",
+}
+
+const REL_WORDS := {"spouse": "screen.household.rel.spouse", "suitor": "screen.household.rel.suitor", "child": "screen.household.rel.child"}
+const SINCE_WORDS := {"spouse": "screen.household.since.spouse", "suitor": "screen.household.since.suitor", "child": "screen.household.since.child"}
+
 const APPROVAL_BADGES := {
 	"loyal": "screen.companions.approval_loyal",
 	"warm": "screen.companions.approval_warm",
@@ -1019,7 +1027,7 @@ func _render_household_tab() -> void:
 		btn.name = "Person_" + String(p["key"]).validate_node_name()
 		Page.list_row(btn, _ui_theme(), text_scale, p["key"] == _selected_person)
 		btn.text = "%s%s \u00b7 %s" % ["\u25b2 " if HouseholdBook.presses(p) else "", p["name"],
-			tr_key("screen.household.was" if int(p.get("ended_tick", 0)) > 0 and p["rel"] != "child" else "screen.household.rel." + String(p["rel"]))]
+			tr_key("screen.household.was" if int(p.get("ended_tick", 0)) > 0 and p["rel"] != "child" else String(REL_WORDS[p["rel"]]))]
 		btn.pressed.connect(select_person.bind(String(p["key"])))
 		_left_list.add_child(btn)
 		if p["key"] == _selected_person:
@@ -1057,7 +1065,7 @@ func _write_person(p: Dictionary) -> void:
 	if String(p.get("age", "")) != "" and not ended:
 		lines.append(String(p["age"]))
 	if int(p.get("since_tick", 0)) > 0:
-		lines.append(ScreenWords.w("screen.household.since." + String(p["rel"]), {"day": _day(p, "since_tick")}))
+		lines.append(ScreenWords.w(String(SINCE_WORDS[p["rel"]]), {"day": _day(p, "since_tick")}))
 	for l: String in lines:
 		_right_box.add_child(_make_small_label(l))
 	var to: Dictionary = burial if not burial.is_empty() else (wedding if not wedding.is_empty() else ({} if ended else habit))
@@ -1134,7 +1142,7 @@ func _write_holding(r: Dictionary) -> void:
 		_right_box.add_child(_make_small_label(ScreenWords.w("screen.holdings.week_to", {"day": ChronicleFormat.format_due_day(int(week.get("tick", 0)))}), "SubtitleLabel"))
 		for k: String in HoldingsBook.WEEK:
 			if int(week.get(k, 0)) != 0 or k in ["takings", "net"]:
-				_sum_line(tr_key("screen.holdings.week." + k), int(week.get(k, 0)))
+				_sum_line(tr_key(WEEK_WORDS[k]), int(week.get(k, 0)))
 	elif int(r["till"]) >= 0:
 		_right_box.add_child(_make_small_label(tr_key("screen.holdings.no_week"), "SubtitleLabel"))
 	for h: Dictionary in r["hands"]:
