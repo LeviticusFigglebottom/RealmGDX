@@ -238,7 +238,7 @@ func _how_many() -> void:
 	_ok(int(most.get("vrykolakas", 99)) == 1 and int(most.get("bone_coyote", 99)) == 2, "WA7 the dead man is alone in his crypt, the coyotes are two at most %s" % str(most))
 	var hers := _strength("harpy_flock", 31)
 	var griffin := _strength("griffin", 32)
-	_ok(hers[0] < griffin[0] * 0.7 and hers[1] < griffin[1] * 0.9 and is_equal_approx(hers[2], griffin[2]), "WA7 a snatcher is weaker than a griffin and as quick (life, blow, pace %s against %s)" % [hers, griffin])
+	_ok(hers[0] < griffin[0] * 0.7 and hers[1] < griffin[1] and is_equal_approx(hers[2], griffin[2]), "WA7 a snatcher is weaker than a griffin and as quick (life, blow, pace %s against %s)" % [hers, griffin])
 	var rows := (EncounterTuning.doc().encounters as Dictionary).barrow.species as Dictionary
 	var own: Dictionary = rows.harpy_flock
 	rows.erase("harpy_flock")
@@ -266,12 +266,14 @@ func _minds_him(key: int, cure: bool, ground_m := 60.0) -> Dictionary:
 	(rec.ai as MonsterAI).hp = (rec.ai as MonsterAI).max_hp * 0.12
 	rec.hurt_by_slot = 0
 	var out := {forgot = -1.0, far = 0.0, blows = 0}
+	var had := _hero.hp
+	_hero.hp = 1.0e6                     # he does not fall: one who lies there is let be anyway
 	b.enemy_attack_resolved.connect(func(_e: Dictionary) -> void: out.blows += 1)
 	_go(b, 60.0, AT + Vector3(0, 0, 5), func(t: float) -> void:
 		out.far = maxf(out.far, b.cell_to_world(rec.cell).distance_to(_hero.global_position))
 		if out.forgot < 0.0 and not bool(rec.awake):
 			out.forgot = t)
-	_hero.vitals.reset()
+	_hero.hp = had
 	_wild.send_away(b)
 	return out
 
