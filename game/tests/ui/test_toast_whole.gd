@@ -10,10 +10,12 @@ extends SceneTree
 ##   TW9 the same line never comes twice while a fight lasts, and may come again in the next
 ##   TW10 in a long fight with four lines waiting, what has just happened is told next, and what belongs to one moment in its order;
 ##        planted, as it was: the newest of all is never told
+##   TW11 in a fight a cry waits its turn; whoever cried it and is dead by then is not heard; planted, as it was: the dead man calls
 ##   TW5 planted: without the waiting the long line is never seen again
 ## godot --headless --path game --script res://tests/ui/test_toast_whole.gd
 
 const HudT := preload("res://scenes/valley/valley_hud.gd")
+const DeedsT := preload("res://scenes/valley/valley_deeds_presenter.gd")
 
 var _good := 0
 var _bad := 0
@@ -173,6 +175,24 @@ func _run() -> void:
 		else:
 			_ok(not late and _all(p).contains("quiet again"), "TW6 what is no longer so is not said late; what waited beside it is", str(p))
 	HudT.planted_stale = false
+	# in a fight a cry waits its turn, and whoever cried it dies meanwhile (QA AUDIT_13, H1)
+	for planted: bool in [false, true]:
+		DeedsT.planted_dead_wait = planted
+		hud.forget_toasts()
+		hud.set_blade(true, 0.1)
+		hud.show_toast("Marta: Not in my house! (%s)" % planted)
+		hud.tick_hud_effects(0.1)
+		var cries: Array = [[7, "Orin: Guards! GUARDS! (%s)" % planted], [8, "Wendel: Murder! (%s)" % planted]]
+		for c: Array in cries:
+			hud.show_toast(String(c[1]))
+		cries = DeedsT.hush_the_dead(cries, {7: {"flags": 0}, 8: {"flags": PeopleEnums.P_ALIVE}}, hud)
+		p = await _panels(hud)
+		if planted:
+			_ok(_all(p).contains("Orin") and cries.size() == 2, "TW11 planted, as it was: the dead man calls for the guards", str(p))
+		else:
+			_ok(not _all(p).contains("Orin") and _all(p).contains("Wendel") and cries.size() == 1, "TW11 a dead man's cry that still waits is not said; the living man's is", str(p))
+	DeedsT.planted_dead_wait = false
+	hud.set_blade(false, 99.0)
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [_good, _good + _bad, _bad])
 	hud.free()
 	quit(0 if _bad == 0 else 1)

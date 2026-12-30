@@ -1169,6 +1169,24 @@ var shouts_dropped := 0
 var planted_hear_all := false
 
 
+## In a fight a notice waits its turn, and he who cried it may be dead by then: Orin called for the guards thirteen seconds after he
+## fell (QA AUDIT_13, H1). What still waits of a dead man's cries is not said; what stands on the screen he did cry alive.
+## Returns the cries of the living, the newest few.
+const CRIES_KEPT := 8
+var _cries: Array = []                       # [who cried it, the line as it was given to the HUD]
+static var planted_dead_wait := false        # tests only: it is said all the same, as it was
+
+
+static func hush_the_dead(cries: Array, persons: Dictionary, hud: Object) -> Array:
+	var left: Array = []
+	for c: Array in cries.slice(-CRIES_KEPT):
+		if planted_dead_wait or (int((persons.get(int(c[0]), {}) as Dictionary).get("flags", PeopleEnums.P_ALIVE)) & PeopleEnums.P_ALIVE) != 0:
+			left.append(c)
+		elif hud != null and is_instance_valid(hud) and hud.has_method(&"drop_toast"):
+			hud.call(&"drop_toast", String(c[1]), true)
+	return left
+
+
 func crime_shout_heard(l: Dictionary, speakers: Dictionary, pos: Vector3) -> bool:
 	var dl := _deeds()
 	var hear := float(dl.barks.get(&"hearing")) if dl != null and dl.barks != null else 14.0
@@ -1207,7 +1225,10 @@ func tick(dt: float) -> void:
 		while not dl.barks.log.is_empty():
 			var l: Dictionary = dl.barks.log.pop_front()
 			if String(l.get("kind", "")) == "crime" and crime_shout_heard(l, speakers, pos):
-				_toast("%s: %s" % [dl.store.first_name(int(l.speaker)), String(l.text)])
+				var cry := "%s: %s" % [dl.store.first_name(int(l.speaker)), String(l.text)]
+				_toast(cry)
+				_cries.append([int(l.speaker), cry])
+		_cries = hush_the_dead(_cries, dl.store.persons, valley.get(&"hud") if valley != null else null)
 	# Cloud X B2 law: in a cell, before the court, or under a disguise the watch has not seen through, nobody comes.
 	var law_hold := _law_holds(dl, pos, dt)
 	if law_hold:
