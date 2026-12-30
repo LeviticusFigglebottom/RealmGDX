@@ -20,7 +20,7 @@ Base: `origin/claude/one` `ad69750d3`. Headless Linux only; any render is `llvmp
 | Part | Branch, sha | State |
 |---|---|---|
 | **weather one can read from afar** | `claude/cloud-we-afar` `9d59c3c9b8a66f0906accef89579771f5880cd57`, on `cloud-z-r29` 7a313a310e | **READY, batch 12** (nothing under `chronicle/`, no DLL, no bake, nothing saved; new classes, so `--import`). Page `we/afar.md`, picture `we/afar_storm.jpg` (llvmpipe, NOT GPU-verified) |
-| the day's length by the season | `claude/cloud-we-daylight` 36c8bd6895 | WIP, next: joined on the sha above, then the tests its handoff names |
+| **the day's length by the season, the light's half** | `claude/cloud-we-daylight-next` `24b1c73a88ebba8fd600177bbfaa3882b624c9f0`, on the sha above; it holds mud and `cloud-we-daylight` | **READY, batch 12.** The people's half is N's (`we/daylight.md`, list C). No DLL, no bake |
 
 **What it is:** harder weather stands on the horizon on the side its wind will blow from, a wide deck with rain or snow under it, comes on and is over him in the hour the sim takes it; the light goes over in 12 s, no switch.
 Lands within 1600 m show their own weather, and walking into one that same bank is the front. People with a roof go in 30 to 45 minutes before. `we_land_cap` is gone.
@@ -29,6 +29,13 @@ Lands within 1600 m show their own weather, and walking into one that same bank 
 **One test changed:** open sky journey OJ7 asked for the old cap; it asks for the new bank, and passes.
 **For the PC:** frames of a storm, snow and sand front at 95, 55, 20, 2 minutes before and 12 after (`tests/we/we_front_film.gd`), and what it costs on a card: a front far off covers four tenths of the picture. **Not judged in the game by anybody:** sand, blizzard, dust, lightning, fog.
 **For PEOPLE:** Odile Vane, sent to the Flagon by a storm, walks on the spot one metre from her seat (`test_we_front_e2e` FJ4c names her).
+
+**Proved on the day's length (30 Dec, 17:00 UTC):** `test_we_daylight` 11/11, underfoot 16/16, front 21/21 and 13/13, hungry night to its end, winter's and the common day (`w_day_enough` 8/8, 5/5), n_time 13/13, first morning, captive 21/21, day clock 22/22,
+first look 15/15, mounts, open sky journey 20/20 and 22/22, country 14/14, sight, every script loads (after the last code but for one test's line). `data_tools_ci` 111 of 112; the last, `audio_synth kit tests`, is cured since and its file is 398 of 398; not run whole again.
+**Tests changed, and why:** `test_z_stations_purse` SF1 asks its tuned hours on a day of no season, and a new SF0 asks for one dark on the season's day; open sky journey OJ8 knows sleet by its name; the planted land without hours in `test_place_sounds` loses the sun's hours too (it caught nothing any more).
+**Red, not ours:** `test_z_stations_purse` SA3: the watch pays for `hungry_night`, which the road's data never writes (N's bounty, by reading; not run without us).
+**For the PC:** the four pictures of `we/daylight.jpg` again on a card. In them Belorgard's trees are in autumn leaf and its grass green in midwinter (the valley without the country): NATURE.
+**Next here:** nothing begun. WE waits for the lead's look at both, and for N's half.
 
 ## HANDOFF 25 Dec, 21:00 UTC: FINISH AND PAUSE (newest; for a new session on another account, read this one first)
 | Piece | Branch, sha | Base | State |

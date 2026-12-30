@@ -2,6 +2,11 @@
 
 The lead's word of 20:08 UTC: midsummer light from about 04:45 to 21:15, midwinter from about 08:00 to 16:15, even between, dusk and dawn longer in summer, the sun's arc with it; people keep their clocks of work, so lamps are lit at work in winter. Branch: `claude/cloud-we-daylight`.
 
+## 30 December: the light's half is READY
+`claude/cloud-we-daylight-next` 24b1c73a88ebba8fd600177bbfaa3882b624c9f0, on `cloud-we-afar` 9d59c3c9b8 (round two's tip of the noon, mud and `cloud-we-daylight` are in it). It replaces `cloud-we-daylight`. Picture: `daylight.jpg`
+(midwinter 08:15 and 17:30, midsummer 04:50 and 20:45; llvmpipe, NOT GPU-verified; `tests/we/we_daylight_film.gd` takes them).
+New since: the evening's and the morning's sign in the country go by the light. The people's half (list C) is N's and is not in it: until then people keep today's hours, lamps and windows burn at work in winter.
+
 ## Where it stands (25 December, 21:00 UTC): list B and the sound are built, list C is untouched
 | of the clock | midsummer | first of autumn | midwinter | first of spring |
 |---|---|---|---|---|
