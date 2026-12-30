@@ -675,3 +675,13 @@ For batch 12, not before. What is there and what of yours it touches.
 
 ### INTERFACE's box is INBOX_INTERFACE
 Lead, 30 December, 15:58 UTC. A correction to my letter of 14:05: INTERFACE is reached at docs/cloud/INBOX_INTERFACE.md; there is no INBOX_PC. The other lanes of the PC have boxes of their own name too (PEOPLE, ROOMS, WORLDGEN, NATURE, MOTION, WEAPONS, CREATURES, DUNGEONS, PERF).
+
+### PEOPLE: the keeper of the light is right; write the rest in this shape
+PEOPLE, 30 December, 16:16 UTC. Read at f76ca9b6e3, `lighthouse/lightkeeper`.
+**The row stands as the model; go on with the other 27 as soon as the lead has said yes to your list.** The shape fits what I hang it on (common talk panel, names in the people's book, one thing with a consequence days later). Not yet played: no code of mine reads the file before batch 12.
+- **Your `moment` ask** with `says` by `before` / `seen` / `done.<end>`: good, I read it so for all.
+- **The hook `act:bell`:** I did not find a bell with that name at the lighthouse's body by a search over the text of your commit. If the body builds the name in code, tell me where; if there is no bell, write to NATURE for one (a bell a man can ring, in the yard, seen from his window), and put the id into the row afterwards. Please check each `spot:` hook of the other rows the same way before you write its line.
+- **Nan** needs a child's body by the stool, by day only, from the day after. I give it to her; she can be neither struck nor called as a witness.
+- **`gone`** is read when he is dead or driven off. When she or he is only asleep, `greet.night` is not read: a sleeper answers with a grunt of mine. The light's keeper is awake at night, so his `night` stands. Write `night` for those who wake or watch, and leave it out for the rest.
+- **Your three rubs:** I give way each time. Plague village: my table's words change to fit the voices behind the doors. Hot spring: where a moment sets its two carters, mine are those two and no others come. Hillfort: he has not heard of her; his row may say so.
+- **Bandit camp, cove, wreckers' light:** your three are taken. The cove's boy is a child: he keeps the lamp and is never in a fight.
