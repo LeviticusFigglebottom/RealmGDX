@@ -1170,6 +1170,14 @@ func _on_bitten(lost: float, push: Vector3, point: Vector3, slot: int, horse_id:
 		_toast(_horse_line(slot, ["bitten", "hurt", "badly"][stage - 1], horse_id))
 
 
+## For the HUD: how the horse he is riding fares: &"" (on foot, or she is sound), &"hurt" (slower), &"badly" (she may throw him).
+func ridden_hurt(slot: int) -> StringName:
+	var hb := body(slot, String(riding[slot])) if riding.has(slot) else null
+	if hb == null:
+		return &""
+	return &"badly" if hb.wounds.badly() else &"hurt" if hb.wounds.hurt() else &""
+
+
 func _throws_after(slot: int) -> int:
 	var gear := ValleySaddle.find(host)
 	return int(HorseWounds.rf("throws_after", 2.0)) + int(gear != null and gear.can_fight(slot))
@@ -1185,12 +1193,22 @@ func _throw_rider(slot: int, hb: HorseBody, push: Vector3) -> void:
 	if a != null and a.vitals != null:
 		a.vitals.hp = maxf(1.0, a.vitals.hp - MountGear.rule("fall_hp", 10.0))
 	hb.wounds.bad_bites = 0
-	var way := Vector3(push.x, 0.0, push.z).normalized() * HorseWounds.rf("bolt_m", 28.0)
-	for turn: float in [0.0, 0.7, -0.7, 1.4, -1.4]:
-		var to := hb.global_position + way.rotated(Vector3.UP, turn)
-		if terrain.inside(to.x, to.z):
-			hb.call_to(Vector3(to.x, terrain.ground_y(to.x, to.z), to.z))
-			break
+	# Away from the bite, and where there is a way to run: a bole at her nose is no flight.
+	var way := Vector3(push.x, 0.0, push.z).normalized()
+	var far := HorseWounds.rf("bolt_m", 28.0)
+	var best := way
+	var best_v := -INF
+	var run := far
+	for turn: float in [0.0, 0.5, -0.5, 1.0, -1.0, 1.6, -1.6, 2.2, -2.2]:
+		var d := way.rotated(Vector3.UP, turn)
+		var free := hb.clear_run(hb.global_position, d, far)
+		var v := free - absf(turn) * 3.0 - hb.forward().angle_to(d) * 2.0
+		if v > best_v:
+			best_v = v
+			best = d
+			run = free
+	var to := hb.global_position + best * clampf(run - 1.0, 6.0, far)
+	hb.bolt_to(Vector3(to.x, terrain.ground_y(to.x, to.z), to.z))
 	_toast(_horse_line(slot, "threw", hb.horse_id))
 	thrown.emit(slot, hb.horse_id)
 

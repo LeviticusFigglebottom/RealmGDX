@@ -391,6 +391,18 @@ func call_to(target: Vector3, caller: Node3D = null) -> void:
 	mode = &"called"
 
 
+## Frightened off: she whips round and is at her full pace in a second, whatever hurts her.
+const BOLT_S := 4.0
+const BOLT_TURN := 4.2               # rad/s, and how fast she gets to it (rad/s per s) ...
+const BOLT_TURN_A := 26.0
+const BOLT_A := 9.0                  # m/s per s
+var _bolt_t := 0.0
+
+func bolt_to(target: Vector3) -> void:
+	call_to(target)
+	_bolt_t = BOLT_S
+
+
 func _call_intent(dt: float) -> Vector3:
 	call_t += dt
 	comes.step(dt)
@@ -440,6 +452,24 @@ func refuses_at(p: Vector3, yaw: float, end := false) -> bool:
 	var tilt := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, -atan2(fy - ry, BODY_HALF * 2.0))
 	_room.transform = Transform3D(tilt, Vector3(p.x, maxf(gy, (fy + ry) * 0.5) + 1.0, p.z) + d * 0.2)
 	return not get_world_3d().direct_space_state.intersect_shape(_room, 1).is_empty()
+
+
+## How far she could run from `from_p` along `dir` before something stops her (m, to `most`).
+func clear_run(from_p: Vector3, dir: Vector3, most: float) -> float:
+	var gone := 0.0
+	while gone < most:
+		var p := from_p + dir * gone
+		p.y = terrain.ground_y(p.x, p.z)
+		if _blocked_along(dir, 1.0, p) != &"":
+			return gone
+		gone += 1.5
+	if is_inside_tree():                               # (and at her own width: a post beside the line stops a shoulder)
+		var side := Vector3(dir.z, 0.0, -dir.x)
+		for k: float in [-0.42, 0.42]:
+			var wall := _wall_at(from_p + side * k, dir, 0.0, most)
+			if is_finite(wall):
+				most = minf(most, maxf(0.0, wall - BODY_HALF))
+	return most
 
 
 func _fan(dir: Vector3, dt: float) -> Vector3:
@@ -499,6 +529,9 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 			max_turn_base = tt
 	var max_turn := max_turn_base * gear_turn * breed_turn
 	var pos := global_position
+	_bolt_t = maxf(0.0, _bolt_t - dt) if comes != null else 0.0
+	if _bolt_t > 0.0:
+		max_turn = lerpf(BOLT_TURN, maxf(max_turn, 1.6), clampf(speed / 7.0, 0.0, 1.0))
 	_here_at = Vector2.INF
 	_clear_ray_ok = false
 	_in_step = true
@@ -586,7 +619,7 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 				if clear < want:
 					want = clear
 					bending = true
-			want_rate = clampf(err * 2.5, -max_turn, max_turn) * (1.0 - 0.8 * smoothstep(2.0, 4.0, speed) if _about else 1.0)
+			want_rate = clampf(err * (6.0 if _bolt_t > 0.0 else 2.5), -max_turn, max_turn) * (1.0 - 0.8 * smoothstep(2.0, 4.0, speed) if _about else 1.0)
 			if comes != null:
 				want = minf(comes.speed, MountData._speed[2]) if blown or absf(err) > 1.3 else comes.speed
 				if is_finite(comes.rate):
@@ -663,12 +696,12 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 				want *= 1.0 - 0.45 * clampf(grade / MountData.max_climb_tan, 0.0, 1.0)
 	# Speed with momentum.
 	if want > speed:
-		speed = minf(want, speed + MountData.accel * dt)
+		speed = minf(want, speed + (BOLT_A if _bolt_t > 0.0 else MountData.accel) * dt)
 	else:
 		var dec := MountData.brake if reining else comes.brake if comes != null else (ABOUT_BRAKE if _about else BEND_BRAKE) if bending else MountData.coast
 		speed = maxf(want, speed - dec * dt)
 	# Weighty turning: the turn rate itself eases toward what is asked, inside what this speed allows.
-	var ta := MountData.turn_accel * dt
+	var ta := (BOLT_TURN_A if _bolt_t > 0.0 else MountData.turn_accel) * dt
 	yaw_rate = clampf(move_toward(yaw_rate, want_rate, ta), -max_turn, max_turn)
 	heading = wrapf(heading + yaw_rate * dt, -PI, PI)
 	sh = sin(heading)

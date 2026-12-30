@@ -584,6 +584,7 @@ $godotSuites = @(
     # people and deer reacting, no fighting from the saddle, the whistle, stabling, save -> Continue, perf, orphans.
     @{ Name = "test_horse_ride"; Script = "res://mounts/tests/test_horse_ride.gd" },
     @{ Name = "test_horse_asks"; Script = "res://mounts/tests/test_horse_asks.gd" },
+    @{ Name = "test_horse_bitten"; Script = "res://mounts/tests/test_horse_bitten.gd" },
     @{ Name = "test_horse_ground"; Script = "res://mounts/tests/test_horse_ground.gd" },
     @{ Name = "test_ride_to_barrow"; Script = "res://mounts/tests/test_ride_to_barrow.gd" },
     @{ Name = "test_horse_river"; Script = "res://mounts/tests/test_horse_river.gd" },
