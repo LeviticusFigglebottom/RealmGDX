@@ -231,7 +231,7 @@ static func _off_view(at: Vector3, pos: Vector3, fwd: Vector3) -> float:
 
 
 ## Whether the piece `lk` that he looks straight at has the key before the keeper at `kp`: when it is nearer the middle of his
-## view. Only over a counter, the keeper behind it and in his view, does the keeper go first, unless a book lies there to be read.
+## view (in one line, the one in front). Only over a counter, the keeper behind it and in his view, does the keeper go first, unless a book lies there to be read.
 func _before_keeper(lv: Node, site: String, lk: Dictionary, kp: Vector3, pos: Vector3, fwd: Vector3) -> bool:
 	var lp: Vector3 = lk["pos"]
 	var piece := _off_view(lp, pos, fwd)
@@ -239,10 +239,11 @@ func _before_keeper(lv: Node, site: String, lk: Dictionary, kp: Vector3, pos: Ve
 	if planted_keeper_first or piece > InteractPick.LOOK_DEG:
 		return false
 	var kind := plain_kind(String(lk["kind"]))
-	var over := kind == "counter" and keeper <= InteractPick.LOOK_DEG and Vector2(kp.x - pos.x, kp.z - pos.z).length() > Vector2(lp.x - pos.x, lp.z - pos.z).length()
+	var near := Vector2(lp.x - pos.x, lp.z - pos.z).length() < Vector2(kp.x - pos.x, kp.z - pos.z).length()
+	var over := kind == "counter" and keeper <= InteractPick.LOOK_DEG and near
 	if over and ValleyTeachers.shelf_book(lv, site + ":" + kind) == "":
 		return false
-	return piece <= keeper + 0.01
+	return piece < keeper if absf(piece - keeper) > 1.0 else near      # in one line the one in front
 
 
 func interact_candidates(lv: Node, pos: Vector3, fwd: Vector3) -> Array:

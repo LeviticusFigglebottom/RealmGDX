@@ -91,6 +91,8 @@ func _wrongs(at: Dictionary) -> Array:
 				var centred := float(got.get("angle_deg", 180.0)) <= InteractPick.CENTRE_DEG
 				if centred and (id.begins_with("deeds:stall_shut") or id.begins_with("talk:") and bool(got.get("fixed", false))):
 					continue                       # both are in the middle of his view: a shut stall gives way, a counter goes before its keeper (InteractPick 4)
+				if not at.has(String(got.get("id", ""))) and float(got.get("angle_deg", 180.0)) <= InteractPick.LOOK_DEG and float(got["distance_m"]) < m:
+					continue                       # nearer in the same line, as above, of what has no one place and so is not in `at` (the way out under his feet)
 				if String(_kind.get(id, "")) == "counter" and String(got.get("id", "")).begins_with("home_keeper:") \
 						and float(got.get("angle_deg", 180.0)) <= InteractPick.LOOK_DEG and float(got["distance_m"]) > m:
 					over[id] = int(over.get(id, 0)) + 1      # he looks at both, the keeper behind the counter: the keeper (HomeVisits)
@@ -145,6 +147,8 @@ func _run() -> void:
 	var at := _things()
 	var w := _wrongs(at)
 	u.check(at.size() > 12 and int(w[0]) > 100 and (w[1] as Array).is_empty(), "KL1 the key is for what he looks at (%d things, %d places)" % [at.size(), w[0]], "%d wrong %s" % [(w[1] as Array).size(), str((w[1] as Array))])
+	for i in range(0, (w[1] as Array).size(), 6):
+		print("    wrong: ", (w[1] as Array).slice(i, i + 6))      # the gate cuts a long line
 	print("    ", at.keys())
 	print("    over a counter the keeper goes first at %d of %d places; what gives way there: %s" % [(w[2] as Dictionary).values().reduce(func(a: int, b: int) -> int: return a + b, 0), w[0], w[2]])
 	var pieces := _behind_a_piece(at)

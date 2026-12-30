@@ -20,7 +20,8 @@ extends RefCounted
 ##      in the cone, the Flagon's strongbox) is PRIORITY_DEG, which nothing else can outscore once it is in reach
 ##      and in view.
 ##   7. While he looks straight at a thing (within LOOK_DEG), the lesser wishes of other places (a bias under HARD_DEG) are not heard:
-##      not for what lies outside the middle of his view (CENTRE_DEG) or farther off than that thing, and what is fixed and lies behind a fixed thing he looks at
+##      not for what lies outside the middle of his view (CENTRE_DEG; between two fixed things LOOK_DEG, so that the shelf he stands
+##      nearer to does not answer for the one he looks at) or farther off than that thing, and what is fixed and lies behind a fixed thing he looks at
 ##      is not to be had at all (the fire beyond the door he stands before). So nearer is not enough to take the key.
 ##      Who has called his name and waits ("waits") is heard only while he looks at nothing else.
 ##      Nor is standing still: beside a person or a body he looks straight at, a fixed thing he does not look at has no bonus (4).
@@ -42,6 +43,8 @@ const BEHIND_M := 0.4
 static var planted_wishes := false
 ## Tests only: a fixed thing beside the one he looks at keeps its bonus, as before.
 static var planted_fixed := false
+## Tests only: of two fixed things the nearer one's wish counts anywhere in the middle of his view, as before.
+static var planted_middle := false
 
 ## The id chosen last time ("" when nothing was in reach).
 var held_id := ""
@@ -80,7 +83,7 @@ static func choose(cands: Array, pos: Vector3, fwd: Vector3, held: String = "") 
 		var bias := float(c.get("bias_deg", 0.0))
 		if not seen.is_empty() and c != seen["c"] and bias < HARD_DEG:
 			var beyond := d > float(seen["d"]) + BEHIND_M
-			if ang > CENTRE_DEG or beyond or bool(c.get("waits", false)):
+			if ang > (LOOK_DEG if fixed and bool(seen["fixed"]) and not planted_middle else CENTRE_DEG) or beyond or bool(c.get("waits", false)):
 				bias = minf(bias, 0.0)
 			if beyond and fixed and ang <= LOOK_DEG and bool(seen["fixed"]):
 				continue

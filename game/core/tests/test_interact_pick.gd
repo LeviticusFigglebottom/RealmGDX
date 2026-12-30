@@ -125,6 +125,16 @@ func _wishes(o: Vector3, fwd: Vector3) -> void:
 	_ok(_id(InteractPick.choose([body, box], o, fwd)) == "body" and _id(InteractPick.choose([body, box], o, fwd, "box")) == "body" and kept == "box",
 		"he looks at the body, not the box beside it, the box held or not (planted: %s)" % kept)
 	_ok(_id(InteractPick.choose([body, box], o, box["pos"])) == "box", "turned to the box: the box")
+	# Two pieces of one room, each with a wish by nearness (HomeVisits): 23 degrees beside the one he looks at stands one nearer.
+	var far_shelf := _c("far", Vector3(0, 0, -1.4), true)
+	far_shelf["bias_deg"] = 6.0
+	var near_shelf := _c("near", Vector3(sin(deg_to_rad(23.0)), 0, -cos(deg_to_rad(23.0))) * 0.64, true)
+	near_shelf["bias_deg"] = 52.0
+	InteractPick.planted_middle = true
+	var nearer := _id(InteractPick.choose([far_shelf, near_shelf], o, fwd))
+	InteractPick.planted_middle = false
+	_ok(_id(InteractPick.choose([far_shelf, near_shelf], o, fwd)) == "far" and nearer == "near", "of two shelves the one he looks at, not the nearer beside it (planted: %s)" % nearer)
+	_ok(_id(InteractPick.choose([far_shelf, near_shelf], o, near_shelf["pos"])) == "near", "turned to the nearer: the nearer")
 	var caller := _c("caller", Vector3(0.35, 0, -0.9), false, 3.0)
 	caller["bias_deg"] = 120.0
 	var hard := _id(InteractPick.choose([horse, caller], o, fwd))
