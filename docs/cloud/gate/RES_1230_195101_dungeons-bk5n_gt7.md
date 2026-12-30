@@ -1,5 +1,5 @@
 # RES 1230_195101_dungeons-bk5n_gt7
-- **FINAL**, GT7, 2026-12-30 20:06 UTC. claude/prod-dungeons-r29-z. **Taken by GT7, 19:53 UTC: the dodger's fight with ten seeds on f777cb9e0 and on 373f2e84e.** The table comes below; the zeros of the next lines say nothing.
+- **FINAL**, GT7, 2026-12-30 20:07 UTC. claude/prod-dungeons-r29-z. **Taken by GT7, 19:53 UTC: the dodger's fight with ten seeds on f777cb9e0 and on 373f2e84e.** The table comes below; the zeros of the next lines say nothing.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **0 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
@@ -42,7 +42,15 @@
     | 6 (187 s) | 0 | 250.1 | dodged 106, parried 61, hit 25, blocked 24, guard broken 10, missed 2, downed 1 |
     | 8 (116 s) | 0 | 250.3 | dodged 50, hit 26, parried 20, blocked 19, guard broken 13, missed 2 |
 
-    His full life is 100, so with the kit he loses two and a half lives, all of it to them: more than one skeleton's blow a second. That would explain BF1 as well (the king's blows weigh nothing and the stranger falls all the same); that fight I have not read out. The same reading on f777cb9e0 is running and comes here.
+    And on f777cb9e0:
+
+    | seed | life lost to the king | life lost to skeletons | what the skeletons' blows came to |
+    |---|---|---|---|
+    | 7 (76 s) | 59.9 | 190.3 | dodged 41, hit 21, parried 15, blocked 9, missed 2, guard broken 1, downed 1 |
+    | 6 (122 s) | 0 | 249.9 | dodged 69, hit 28, parried 27, blocked 11, guard broken 8, missed 2, downed 1 |
+    | 8 (72 s) | 0 | 249.9 | dodged 38, hit 30, parried 5, blocked 4, guard broken 4, missed 2, downed 1 |
+
+    His full life is 100, so with the kit he loses two and a half lives; in five of the six fights all of it goes to them, and they strike at him about once a second. On 373f2e84e he takes more of their blows on his guard, and it breaks more often (10 to 21 times against 1 to 8). It would explain BF1 as well (the king's blows weigh nothing and the stranger falls all the same); that fight I have not read out. Not looked into: how many skeletons there are at a time, and what in b1495e93d made them deadlier than on b7c48b20f0.
 
 ## Red
 none
