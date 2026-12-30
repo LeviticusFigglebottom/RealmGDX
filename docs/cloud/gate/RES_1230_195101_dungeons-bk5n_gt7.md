@@ -3,6 +3,39 @@
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **0 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
+**The dodger loses 6 of 11 on f777cb9e0 and 11 of 11 on 373f2e84e.** (Ten seeds were asked for, eleven were run; without the last it is 6 of 10 and 10 of 10.) Only the seed of the bot's own draw (`duels.seed`) differs; a parry fight goes before the first, as in the test, and seed 7 gives the test's own numbers on f777cb9e0 (76 s, dead). All eleven of a sha one after another in one process. Scratch copy only, nothing pushed.
+
+| sha | seed | | s | king's health left | phase | his health | blows of the king dodged | hits by the king | parried |
+|---|---|---|---|---|---|---|---|---|---|
+| f777cb9e0 | 7 (the test's own) | dead | 76 | 21% | 2 | 0% | 7 | 2 | 0 |
+| f777cb9e0 | 1 | won | 92 | 0% | 2 | 12% | 7 | 0 | 0 |
+| f777cb9e0 | 2 | won | 112 | 0% | 2 | 0% | 7 | 1 | 0 |
+| f777cb9e0 | 3 | won | 100 | 0% | 2 | 5% | 10 | 0 | 0 |
+| f777cb9e0 | 4 | dead | 90 | 4% | 2 | 0% | 7 | 1 | 0 |
+| f777cb9e0 | 5 | won | 80 | 0% | 2 | 33% | 7 | 0 | 0 |
+| f777cb9e0 | 6 | dead | 122 | 6% | 2 | 0% | 8 | 0 | 0 |
+| f777cb9e0 | 8 | dead | 72 | 19% | 2 | 0% | 7 | 0 | 0 |
+| f777cb9e0 | 9 | dead | 86 | 16% | 2 | 0% | 8 | 1 | 0 |
+| f777cb9e0 | 10 | dead | 85 | 4% | 2 | 0% | 7 | 1 | 0 |
+| f777cb9e0 | 11 | won | 91 | 0% | 2 | 1% | 8 | 1 | 0 |
+
+| sha | seed | | s | king's health left | phase | his health | blows of the king dodged | hits by the king | parried |
+|---|---|---|---|---|---|---|---|---|---|
+| 373f2e84e | 7 (the test's own) | dead | 132 | 28% | 2 | 0% | 7 | 0 | 0 |
+| 373f2e84e | 1 | dead | 143 | 31% | 2 | 0% | 8 | 0 | 1 |
+| 373f2e84e | 2 | dead | 92 | 30% | 2 | 0% | 6 | 1 | 0 |
+| 373f2e84e | 3 | dead | 105 | 12% | 2 | 0% | 7 | 0 | 0 |
+| 373f2e84e | 4 | dead | 82 | 19% | 2 | 0% | 7 | 0 | 0 |
+| 373f2e84e | 5 | dead | 109 | 4% | 2 | 0% | 6 | 1 | 0 |
+| 373f2e84e | 6 | dead | 187 | 30% | 2 | 0% | 7 | 0 | 0 |
+| 373f2e84e | 8 | dead | 116 | 19% | 2 | 0% | 8 | 0 | 0 |
+| 373f2e84e | 9 | dead | 104 | 22% | 2 | 0% | 8 | 0 | 0 |
+| 373f2e84e | 10 | dead | 134 | 20% | 2 | 0% | 6 | 1 | 0 |
+| 373f2e84e | 11 | dead | 105 | 34% | 1 | 0% | 7 | 0 | 0 |
+
+- He used all 5 of his kit in every one of the 22 fights.
+- **It is hardly the king's own blows that kill him**: in most of the lost fights the king hit him once or not at all. The table counts the king's blows only; what else hurts him I am reading out now.
+
 ## Red
 none
 
