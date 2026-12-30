@@ -495,7 +495,7 @@ func _keep_children(slot: int) -> void:
 	for c: Dictionary in ([] if sid != 0 else kids):
 		var key := child_key(slot, c)
 		want[key] = true
-		var row := HouseholdDay.town_row(key, "%s %s" % [c["given_name"], c["surname"]], String(c["sex"]), stage(c), String(h["lot"]), String(parent(slot).get("key", "")), c.get("traits", {}))
+		var row := HouseholdDay.town_row(key, "%s %s" % [c["given_name"], c["surname"]], String(c["sex"]), stage(c), String(h["lot"]), String(parent(slot).get("key", "")), c["traits"] if c.get("traits") is Dictionary else {})
 		var a := r.agent(key)
 		if a == null:
 			a = r.take_in(row)
