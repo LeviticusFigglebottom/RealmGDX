@@ -42,7 +42,7 @@ test_work_free: 5 FAILED
 | test_slip_out | --fixed-fps 60 | PASS | 427 | 3.0 | 0 | - | 577316d8 |
 | test_work_free | --fixed-fps 60 | RED (exit 1) | 1298 | 4.7 | 0 | - | 577316d8 |
 | test_house_back | --fixed-fps 60 | PASS | 87 | 3.3 | 0 | - | 577316d8 |
-| test_falls_footing | - | RED (exit -15) | 333 | 4.6 | 0 | - | 577316d8 |
+| test_falls_footing | - | RED (exit -15) | 71 | 3.1 | 0 | - | 577316d8 |
 
 test_work_free, the failing lines:
 ```
@@ -64,6 +64,6 @@ FAIL WF3 sewer: 0 times against its walls, nobody climbs one by it []
 
 test_falls_footing, the failing lines:
 ```
-FAIL-LIST (-95.5, 13.92101, -176.5) [(0.07, -0.12, 0.07) floor false, hangs 0.6 s, way [], air steps 0, touches ValleyTerrainCollision 53 deg ValleyTerrainCollision 53 deg ValleyTerrainCollision 53 deg ValleyTerrainCollision 53 deg ValleyTerrainCollision 53 deg ValleyTerrainCollision 53 deg] [(0.07, -0.12, 0.07) floor false, hangs 0.6 s, way [], air steps 0, touches ValleyTerrainCollision 53 deg ValleyTerrainCollision 53 deg ValleyTerrainCollision 53 deg ValleyTerrainCollision 53 deg ValleyTerrainCollision 53 deg ValleyTerrainCollision 53 deg] [(-0.01, 0.32, -0.21) floor false, hangs 0.0 s, wa
-FAIL-LIST (-69.5, 11.24955, -174.75) [(0.0, 0.02, 0.0) floor false, hangs 0.6 s, way [], air steps 0, touches FallsRockBody 67 deg FallsRockBody 67 deg FallsRockBody 67 deg FallsRockBody 67 deg FallsRockBody 67 deg FallsRockBody 67 deg] [(0.0, 0.02, 0.0) floor false, hangs 0.6 s, way [], air steps 0, touches FallsRockBody 67 deg FallsRockBody 67 deg FallsRockBody 67 deg FallsRockBody 67 deg FallsRockBody 67 deg FallsRockBody 67 deg] [(0.0, 0.02, 0.0) floor false, hangs 0.6 s, way [], air steps 0, touches FallsRockBody 67 deg FallsRockBody 67 deg FallsRockBody 67 deg FallsRockBody 67 deg FallsR
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
 ```
