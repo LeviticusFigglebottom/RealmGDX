@@ -143,9 +143,9 @@ func _more() -> void:
 		got[act[0]] = rows
 		if act[0] == &"walks":
 			continue
-		# (what is held is judged once it is there: how she came into it is the scene's; and nobody is pulled up or lets go who did
-		# not hang there before, nor stands where she stood after it)
-		var m := _leap(rows.filter(func(r: Dictionary) -> bool: return float(r.ph) > 0.01 and float(r.ph) <= 1.0) if act[0] in [&"pulled_up", &"lets_go"] else rows)
+		# (what is held is judged once it is there: how she came into it is the scene's; and nobody gets up from her book who did not
+		# read, or is pulled up or lets go who did not hang there before, nor stands where she stood after it)
+		var m := _leap(rows.filter(func(r: Dictionary) -> bool: return float(r.ph) > 0.01 and (float(r.ph) <= 1.0 or act[0] == &"gets_up")) if act[0] in [&"pulled_up", &"lets_go", &"gets_up"] else rows)
 		_ok("PA4", float(m[0]) < 0.24 or PersonActs.HELD_IN.has(act[0]), "%s: %.0f cm in a tick at most (%s at %.2f)" % [act[0], float(m[0]) * 1e2, m[1], m[2]])
 	var stood := _at(got[&"hook"][0], &"foot_r").y
 	var hook: Array = got[&"hook"]
