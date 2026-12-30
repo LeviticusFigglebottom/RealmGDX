@@ -2,7 +2,32 @@
 - branch: claude/prod-dungeons-r29; run on 38f78855; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 0 pass, 1 not green; SCRIPT ERROR 0
 
-**Taken by GT4, 11:16 UTC, of point 1: seeds 11 and 12.** Seeds 13 to 16, point 2 and point 3 are free.
+**GT4 has of point 1 the seeds 11 and 12.** (13 is GT11b's, 14 to 16 GT7's.) 'at' is the second of the journey.
+
+**Seed 11**
+```
+  skill steady | seed 11 | ended gave_up | deaths 4 | boss_reached True | boss_slain False | falls [('L0R06', 480), ('L0R06', 502), ('L0R06', 571), ('L0R06', 606)]
+  skill careful | seed 11 | ended gave_up | deaths 5 | boss_reached True | boss_slain False | falls [('L1R08', 268), ('L0R06', 540), ('L0R06', 558), ('L0R06', 579), ('L0R06', 609)]
+  skill novice | seed 11 | ended gave_up | deaths 5 | boss_reached False | boss_slain False | falls [('L1R04', 117), ('L1R04', 235), ('L1R08', 362), ('L1R08', 474), ('L1R08', 591)]
+[FAIL] BR4 novice, seed 11: comes before the lord (gave_up), falls ["L1R04", "L1R04", "L1R08", "L1R08", "L1R08"]
+[FAIL] BR4 novice, seed 11: seconds back to where he fell [37, 35, 59, 59, -1]
+[PASS] BR4 novice, seed 11: health when he goes in again [0.85, 0.85, 0.85, 0.85, 0.85]
+[PASS] BR1 careful: 1 of 1 came before the lord (["gave_up"])
+[FAIL] BR2 careful: 5 falls in 1 journeys
+[PASS] BR3 careful: 0 falls to a blow nobody told of
+[PASS] BR1 steady: 1 of 1 came before the lord (["gave_up"])
+[FAIL] BR2 steady: 4 falls in 1 journeys
+[PASS] BR3 steady: 0 falls to a blow nobody told of
+```
+BOT_TABLE:
+
+| kind | size | tier | skill | cleared | min | deaths | back up | supplies used/found | dead ends (longest) | revisits/seen | empty in a row | puzzles solved/forced/skipped | boss reached/slain | loot (chests + kills) | untold hits |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| barrow | hold | 2 | steady | no (gave_up) | 10.1 | 4 | 1 | 19/10 | 0 (0) | 26/18 | 1 | 4/0/0 of 4 | yes/no | 2 + 16 | 0 |
+| barrow | hold | 2 | careful | no (gave_up) | 10.2 | 5 | 0 | 15/10 | 0 (0) | 35/18 | 1 | 0/4/0 of 4 | yes/no | 2 + 10 | 0 |
+| barrow | hold | 2 | novice | no (gave_up) | 10.6 | 5 | 0 | 10/10 | 0 (0) | 43/12 | 1 | 0/2/0 of 2 | no/no | 0 + 7 | 0 |
+
+**Seed 12: still running.**
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
