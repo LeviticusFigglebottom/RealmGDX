@@ -386,16 +386,27 @@ func _sound_bank() -> SoundBank:
 	return valley.get(&"sound_bank") as SoundBank if is_instance_valid(valley) else null
 
 
-## After hours that passed behind a card: everybody is put where the new hour has them now, before the card goes, and not in
-## the first frame he sees (some 60 ms). False when no hour jumped. The next tick finds it done.
+## After hours that passed behind a card, a call a frame before the card goes, and not all in the first frame he sees (some
+## 100 ms): the sky the people go by, then everybody where the new hour has them; in that order, as `tick` does it (else they are
+## put in their places twice). False when no hour jumped, or all is done. The next tick finds it done.
 func settle_hour() -> bool:
 	if _torn_down or clock == null or residents == null:
 		return false
 	clock.advance(0.0)
-	if not clock.consume_jump():
+	if not clock.jumped():
+		_sky_settled = false
 		return false
+	if weather_life != null and not _sky_settled:
+		_sky_settled = true
+		weather_life.tick(0.0)
+		return true
+	_sky_settled = false
+	clock.consume_jump()
 	residents.settle()
 	return true
+
+
+var _sky_settled := false
 
 
 func tick(dt: float, in_dungeon: bool = false) -> void:

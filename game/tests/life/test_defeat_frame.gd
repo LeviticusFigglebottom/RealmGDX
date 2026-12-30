@@ -246,7 +246,8 @@ func _defeat(after := 60) -> Dictionary:
 		if not v.last_defeat.is_empty():
 			left -= 1
 		if settled < 0 and ran and not ValleyPassage.is_running(v):
-			settled = int(v._pages_laid and not v.ai_director.clock.jumped() and absi(ValleyOpenSky.of(v)._land_snow._tick - tick()) < WeLandSnow.LEAP_TICKS)
+			settled = int(v._pages_laid and not v.ai_director.clock.jumped() and absi(ValleyOpenSky.of(v)._land_snow._tick - tick()) < WeLandSnow.LEAP_TICKS
+				and absf(v.ai_director.clock.day() * 1440.0 + v.ai_director.clock.minute_f() - v.ai_director.weather_life._clock_at) < 45.0)
 		ran = ran or ValleyPassage.is_running(v)
 	return {"settled": settled, "ok": left == 0 and up() and not paused, "wall": worst["wall"], "cpu": worst["cpu"], "frames": n, "at": at,
 		"hours_ms": int(v.living_clock.perf_report()["max_step_usec"]) / 1000.0, "minutes": tick() - t0}
