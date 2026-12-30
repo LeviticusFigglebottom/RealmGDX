@@ -6,6 +6,8 @@ extends SceneTree
 ##   RP2  a long text is cut into pages between sentences and nothing is lost; planted: one page too long for the card
 ##   RP3  a page opens under its title, turns, and stays until he closes it, by the key as by the button
 ##   RP4  a hurt shuts it; planted: it stays open
+##   RP6  in the journal each text stands under the room it was read in; a solved riddle is paler
+##   RP7  a page alone has one button, more pages have three
 ##   RP5  with a foe on him no page opens; the same words without the foe do
 ##   godot --headless --path game --script res://tests/ui/test_site_readings.gd   (exit = failures)
 
@@ -95,6 +97,10 @@ func _journal() -> void:
 	rows = SiteReadings.places(lv.session, 0)
 	texts = rows[0].texts
 	u.check(texts.size() == 1 and String(texts[0].text).contains(one) and String(texts[0].text).contains(two) and bool(texts[0].solved), "RP1 both, together, and solved", texts)
+	var rooms := {}
+	for c: Dictionary in [pz.clues[0], pz.clues[1]]:
+		rooms[String(c.room)] = SiteDungeonStory.room_label(plan, String(c.room))
+	u.check((texts[0].parts as Array).map(func(p: Dictionary) -> String: return p.at) == rooms.values() and not rooms.values().has(""), "RP6 each text under the name of the room it was read in", texts[0].parts)
 	var kept: Array = JSON.parse_string(JSON.stringify(SiteDungeonSave.of(lv.session).slot_state(0, sid)["clues_read"]))
 	u.check(SiteReadings.texts(plan, kept, [pid])[0].text == texts[0].text, "RP1 the same words from what the save holds")
 	await _in_the_window(String(rows[0].title), one)
@@ -109,6 +115,9 @@ func _in_the_window(title: String, words: String) -> void:
 	var there := js.select_tab(&"places")
 	await _settle(3)
 	var shown: Array = js.find_children("*", "Label", true, false).filter(func(l: Label) -> bool: return l.is_visible_in_tree()).map(func(l: Label) -> String: return l.text)
+	u.check(shown.has(SiteReadings.places(lv.session, 0)[0].texts[0].parts[0].at), "RP6 the room's name stands over it on the page", shown)
+	var solved: Array = js.find_children("Reading", "VBoxContainer", true, false)
+	u.check(solved.size() == 1 and is_equal_approx((solved[0] as Control).modulate.a, JournalScreen.SOLVED_ALPHA), "RP6 solved, it is paler", solved.size())
 	u.check(there and title in shown and shown.any(func(t: String) -> bool: return t.contains(words)), "RP1 the journal shows the place and what he read there", shown)
 	lv.hud_orchestrator.screens_host.close()
 	await _settle(5)
@@ -123,6 +132,8 @@ func _page() -> void:
 	var card: Control = lv.hud_orchestrator.interaction_card
 	var said := func() -> String: return "\n".join(card.find_children("*", "Label", true, false).filter(func(l: Label) -> bool: return l.is_visible_in_tree()).map(func(l: Label) -> String: return l.text))
 	u.check(r.is_open() and (said.call() as String).contains("The Hollow Stair") and (said.call() as String).contains(pages[0]), "RP3 it stays open by itself, under its title", said.call())
+	var ways := func() -> int: return card.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.is_visible_in_tree()).size()
+	u.check(ways.call() == 3, "RP7 more pages: turn, done, leave", ways.call())
 	(card.call(&"choice_button", "turn") as Button).pressed.emit()
 	await _settle(3)
 	u.check(r.is_open() and (said.call() as String).contains(pages[1]), "RP3 turned", said.call())
@@ -130,6 +141,8 @@ func _page() -> void:
 	await _settle(3)
 	u.check(not r.is_open() and not lv.hud_orchestrator.is_interaction_card_open(), "RP3 closed by its button")
 	r.open(lv, "The Hollow Stair", "Two bowls.")
+	await _settle(3)
+	u.check(ways.call() == 1, "RP7 one page: one way to close it on the card", ways.call())
 	lv.hud_orchestrator.close_interaction_card()          # what the key and the pad's B do (CLOSE_ACTIONS)
 	await _settle(3)
 	u.check(not r.is_open() and r.open(lv, "The Hollow Stair", "Two bowls."), "RP3 closed by the key, and it opens again")
