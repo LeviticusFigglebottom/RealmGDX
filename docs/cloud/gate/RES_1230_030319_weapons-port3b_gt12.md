@@ -1,8 +1,8 @@
-# Result 1230_030319_weapons-port3b_gt12 (part, 6 to come, by GT12, 03:52 UTC)
+# Result 1230_030319_weapons-port3b_gt12 (part, 6 to come, by GT12, 03:54 UTC)
 - branch: claude/prod-weapons-port-1229 @ 9bdfbfcab7; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
-- **12 pass, 3 not, 6 to come**; SCRIPT ERROR lines: 30; leak or orphan lines: 1
+- **12 pass, 4 not, 6 to come**; SCRIPT ERROR lines: 30; leak or orphan lines: 1
 
-**GT12 holds: test_site_break, test_tree_felling, test_vault_journey, test_db_boss_duels, test_shut_door.again, test_valley_under_fire.again.** What is not named here or below is free.
+**GT12 holds: test_tree_felling, test_vault_journey, test_db_boss_duels, test_shut_door.again, test_site_break.again, test_valley_under_fire.again.** What is not named here or below is free.
 
 **test_db_boss_answers: the test's fault, and its green rows say nothing.** Line 340 writes a job into `site_dungeons._pending` by hand without `plan`; `prefetch` (valley_site_dungeons.gd:306) now asks `is_same(jobs[lv].plan, site.plan)` and breaks off. No boss is ever set up (BA0: 0 bosses, 0 kinds of blow), so the other six rows pass over nothing. Cure: give that job `plan` = the very same dictionary as the site's. Not repeated.
 
@@ -19,6 +19,7 @@
 | test_item_loop | 9bdfbfca | pass | 40 | 3.2 | 0 | 2 |
 | test_person_foe | 9bdfbfca | pass | 64 | 3.3 | 0 | 1 |
 | test_shut_door | 9bdfbfca | **FAIL (script error, then hung)** rc=-9 | 355 | 4.8 | 2 | 2 |
+| test_site_break | 9bdfbfca | **FAIL** rc=1 | 621 | 7.4 | 0 | 0 |
 | test_under_fire | 9bdfbfca | pass | 52 | 3.6 | 0 | 0 |
 | test_valley_under_fire | 9bdfbfca | **FAIL** rc=1 | 40 | 3.2 | 0 | 1 |
 | test_vault_fight | 9bdfbfca | pass | 64 | 5.0 | 0 | 1 |
@@ -56,6 +57,12 @@ SCRIPT ERROR: Invalid access to property or key 'plan' on a base object of type 
 ```
 SCRIPT ERROR: Invalid access to property or key 'built' on a base object of type 'Dictionary'.
 SCRIPT ERROR: Invalid access to property or key 'occupants' on a base object of type 'previously freed'.
+```
+
+**test_site_break** @ 9bdfbfca (rc=1, 621 s)
+```
+  [FAIL] [SB9] the lock says that it is the key it wants
+SUMMARY: 31/32 PASS, 1 FAIL
 ```
 
 **test_valley_under_fire** @ 9bdfbfca (rc=1, 40 s)
