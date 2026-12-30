@@ -1,5 +1,5 @@
 # RES 1230_004351_weapons-look2_gt7
-- **FINAL**, GT7, 2026-12-30 12:37 UTC. claude/prod-weapons-r29 9e9ed5384. **Taken by GT7, 06:04 UTC: test_every_script_loads, test_combat_feedback_vfx, test_combat_impact_feel, test_blood, test_impact_feel, test_drop_words, test_weapon_fit, test_combat_feel_integrated, test_overhaul_p6b_live_combat, test_overhaul_p2_perf_and_viewmodel.** What is not named here is not mine.
+- **FINAL**, GT7, 2026-12-30 12:39 UTC. claude/prod-weapons-r29 9e9ed5384. **Taken by GT7, 06:04 UTC: test_every_script_loads, test_combat_feedback_vfx, test_combat_impact_feel, test_blood, test_impact_feel, test_drop_words, test_weapon_fit, test_combat_feel_integrated, test_overhaul_p6b_live_combat, test_overhaul_p2_perf_and_viewmodel.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **7 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 2 suites.
 
