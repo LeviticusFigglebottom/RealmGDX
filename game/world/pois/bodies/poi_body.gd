@@ -20,6 +20,7 @@ const RELIEF := 17                       # the ground under a body is read at so
 const BANK_M := 6.0                       # an earth bank from a level floor down to the land reaches at the most this far out
 const RELIEF_PAST_M := 6.0               # ... this far past its half extents
 const WORN := 0.62                       # ... from this much on the turf before a place is trodden through
+const FRONT := 8.0                       # two metres of fall under a level floor; turned away, twice that (3.0 left the cave of seed 2 with its back to the road). What is not clear stays barred
 const TINT := 5                          # points a side the land's own colour is asked at (row `tint`)
 const DEEP_MIN_M := 1.0                  # foundations go this far under the floor (worldgen: a plot's edge may fall by as much)
 const DEEP_MAX_M := 6.0
@@ -178,6 +179,7 @@ static func site(t: WildPlaces.Terrain, kind: String, r: Dictionary) -> Dictiona
 				var q2 := on + turn(Vector2((float(i2) * 0.5 - 1.0) * half.x, (float(j2) * 0.5 - 1.0) * half.y), float(lay["yaw"]))
 				hs2.append(t.height(q2.x, q2.y))
 		return {"mid": on, "yaw": float(lay["yaw"]), "y": t.height(on.x, on.y) if open else floor_of(hs2), "fall": float(lay["fall"]), "clear": bool(lay["clear"])}
+	var road := t.road_way(at)
 	var best := {}
 	var best_s := INF
 	var road_at := t.road_edge(at.x, at.y)
@@ -240,6 +242,7 @@ static func site(t: WildPlaces.Terrain, kind: String, r: Dictionary) -> Dictiona
 		s -= by_hill
 		s += 3.0 if k >= 16 else 0.0
 		s -= by_road                                             # its back is to the wild
+		s += FRONT * (1.0 - turn(Vector2(0.0, 1.0), yaw).dot(road)) if road != Vector2.ZERO else 0.0      # ... and whoever comes from the road sees its face, however far off it lies
 		if s < best_s - 0.0001:
 			best_s = s
 			best = {"mid": mid, "yaw": yaw, "y": t.height(mid.x, mid.y) if open else floor_of(hs), "fall": hi - lo, "clear": clear}
