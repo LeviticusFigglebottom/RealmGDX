@@ -80,6 +80,31 @@ func _run() -> void:
 	_ok("PF1 every human look is cut and armed", bad.is_empty() and n >= 40, "%d looks, at most %d vertices far mesh; bad %s" % [n, most, str(bad)])
 	_ok("PF2 he goes through a foe's every clip, and his blow goes out", wrong.is_empty() and tried == n and n > 0, "%d tried; %s" % [tried, str(wrong.slice(0, 6))])
 	_ok("PF4 looks are the coats' own names", names.is_empty(), str(names))
+	# PF8: felled against a wall he does not fall into it
+	var wall := StaticBody3D.new()
+	wall.collision_layer = HitSweeper.WORLD_LAYER
+	var cs := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(6.0, 3.0, 0.4)
+	cs.shape = box
+	wall.add_child(cs)
+	world.add_child(wall)
+	wall.position = Vector3(5.0, 1.5, 5.7)
+	await physics_frame
+	await physics_frame
+	var into := {}
+	for free: bool in [true, false]:
+		FallRoom.on = free
+		var f := PersonFoe.make(world, "bandit", String((PersonFoe.rows()["bandit"] as Dictionary).keys()[0]), 3, 11)
+		f._got[0] = PersonFoe._describe(f.row, int(f._got[1]))
+		f._raise()
+		for i in 60:
+			f.show(Transform3D(Basis.IDENTITY, Vector3(5, 0, 5)), "stand" if i < 5 else "dead", 0.0, 0.58, 0.05, 0.0, 2, Vector3.ZERO, 3.0)
+		into[free] = snappedf((f.rig.bones[&"head"] as Node3D).global_position.z, 0.01)
+		f.free_all()
+	FallRoom.on = true
+	wall.free()
+	_ok("PF8 felled before a wall he lies before it, not in it", float(into[true]) < 5.5 and float(into[false]) > 5.5, "his head at z %s, the wall's face at 5.5 (false: planted)" % [into])
 	# PF7
 	var strange: Array = []
 	for sp: String in PersonFoe.rows():
