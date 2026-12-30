@@ -158,7 +158,7 @@ func _make_room(store: Object) -> void:
 	for key: String in known:
 		var id := int(known[key])
 		var last := 0
-		var keep := (store.get(&"goals") as Dictionary).has(id) or _just_in(store).has(id)
+		var keep := (store.get(&"goals") as Dictionary).has(id) or _just_in(store).has(id) or ValleyFamily.keeps(_valley(), id)      # (lane N: whom he courts or is wed to)
 		for row: Dictionary in ((store.get(&"info") as Dictionary).get(id, []) as Array):
 			last = maxi(last, int(row.learned))
 			keep = keep or open.has(int(row.event))
