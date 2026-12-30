@@ -27,7 +27,7 @@ def fits(j):
     used=sum(x['peak'] for x in run.values())
     return r+need(j['suite'])<=LIM and used+need(j['suite'])<=LIM
 def maxjobs():
-    try: return int(open(R+'/max').read())
+    try: return int(open(R+'/max').read()) or 1      # (0: only the old driver holds still)
     except Exception: return 4
 def start(j,path):
     ud=f'{R}/ud/{j["id"]}'; shutil.rmtree(ud,ignore_errors=True); os.makedirs(ud)
@@ -48,8 +48,11 @@ def finish(r):
     open(f'{R}/results.jsonl','a').write(json.dumps(o)+'\n')
     os.path.exists(r['path']+'.run') and os.rename(r['path']+'.run',r['path']+'.done'); shutil.rmtree(r['ud'],ignore_errors=True)
     bad=rc!=0 or se
-    if bad and (rc in(-9,137) or 'exit 137' in txt[-3000:] or 'Killed' in txt[-3000:]) and not j.get('retry'):
+    if bad and (rc in(-9,137) or 'exit 137' in txt[-3000:] or re.search(r'(?m)^Killed$|: Killed ',txt[-3000:])) and not j.get('retry'):
         k=dict(j,id=j['id']+'_alone',alone=True,retry=1); json.dump(k,open(f'{R}/jobs/{j["prio"]}_000b_{k["id"]}.json','w'))
+    elif bad and j.get('core') and not j.get('second'):
+        for t,x,n in ((j['tree'],'alone','950'),(j['cbase'],'base','960')):
+            k=dict(j,id=j['id']+'_'+x,tree=t,second=1,core=0,alone=(x=='alone'),isbase=int(x=='base')); json.dump(k,open(f'{R}/jobs/{j["prio"]}_{n}_{k["id"]}.json','w'))
     elif bad and j.get('base') and j['tree']!=j['base']:
         k=dict(j,id=j['id']+'_base',tree=j['base'],base=None,isbase=1); json.dump(k,open(f'{R}/jobs/{j["prio"]}_000b_{k["id"]}.json','w'))
 while True:
@@ -58,7 +61,7 @@ while True:
         if r['p'].poll() is not None: del run[pid]; finish(r)
     alone=any(r['j'].get('alone') for r in run.values())
     if len(run)<maxjobs() and not alone and time.time()-last>12 and avail()>3500:
-        load_known()
+        load_known(); skipped=None
         for f in sorted(glob.glob(f'{R}/jobs/*.json')):
             try: j=json.load(open(f))
             except Exception: continue
@@ -66,6 +69,9 @@ while True:
             if j.get('isbase') and j['kind']=='godot' and not os.path.exists(f'{W}/{j["tree"]}/game/'+j['script'][6:]):
                 open(f'{R}/results.jsonl','a').write(json.dumps(dict(id=j['id'],req=j['req'],tree=j['tree'],suite=j['suite'],rc='absent',secs=0,se=0,fails=[],nfails=0,summ=[],orph=[],peak=0,beside=0,end='',tail=[],alone=False))+'\n'); os.rename(f,f+'.done'); continue
             if j.get('alone') and run: break
-            if not j.get('alone') and not fits(j): break
+            if not j.get('alone') and not fits(j):
+                if j.get('core'): skipped=skipped or j['prio']; continue      # a smaller one of the same rank may go first
+                break
+            if skipped and j['prio']!=skipped: break
             start(j,f); last=time.time(); break
     time.sleep(2)

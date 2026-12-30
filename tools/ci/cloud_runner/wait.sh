@@ -11,7 +11,7 @@ touch $R/seen_open $R/seen_red; o0=$(grep MINE $R/seen_open); r0=$(cat $R/seen_r
 ib0=$(md5sum < /home/user/hub/docs/cloud/INBOX_GT7.md)
 while [ $(date +%s) -lt $end ]; do
  r=$(reds); [ $((r-r0)) -ge 8 ] && { echo "NEW RED ($r0 -> $r)"; break; }
- nw=$(ls /home/user/hub/docs/cloud/gate | grep '^REQ_122[4-9]' | sed 's/^REQ_//;s/.md$//' | grep -E 'playtest|weapons|motion|country|worldgen|nature|look|perf|slopes|bodies|z-next|_one' | grep -vxF -f <(cat $R/seen_rank; sed "s/^REQ_//;s/.md$//" $R/req_seen; echo zzz)); pend=$(ls $R/jobs/0[0-3]_*.json 2>/dev/null | wc -l); [ $pend -ge 0 ] && nw=$(echo "$nw" | grep -E 'playtest|worldgen-twenty|worldgen-sixty')
+ nw=$(ls /home/user/hub/docs/cloud/gate | grep '^REQ_12[23]' | sed 's/^REQ_//;s/.md$//' | grep -E 'playtest|weapons|motion|country|worldgen|nature|look|perf|slopes|bodies|z-next|_one' | grep -vxF -f <(cat $R/seen_rank; sed "s/^REQ_//;s/.md$//" $R/req_seen; echo zzz)); pend=$(ls $R/jobs/0[0-3]_*.json 2>/dev/null | wc -l); [ $pend -ge 0 ] && nw=$(echo "$nw" | grep -E 'playtest|worldgen-twenty|worldgen-sixty')
 
  [ -n "$nw" ] && { echo "NEW REQUEST: $nw"; echo "$nw" >> $R/seen_rank; break; }
  [ -s /home/user/logs/build_fail ] && { echo BUILDFAIL; cat /home/user/logs/build_fail; break; }

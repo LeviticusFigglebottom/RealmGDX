@@ -33,3 +33,22 @@ Traps found on 24 and 25 December
 - Read EVERY line of a new request. A list that names you (`GT7 and GT8 the fourth fifth`) is not a new part to take, and nobody else will.
 - After `drop.sh` a tree's name must not be used again before its line in `dropped_trees` is gone (`take.sh` does it).
 - A suite killed for memory (137, -9) or cut by the guard (124) is no verdict.
+
+## Since 29 December
+| script | what it does |
+|---|---|
+| `w.sh SECONDS [dry]` | runs in the background and returns on a red, a new request (after three minutes, later when the queue is full), inbox or QUEUE news, a failed build, a dead driver; `dry` keeps it asleep when nothing is left to run |
+| `s.sh FILE` | digest of such a wake (its output file), after refreshing the hub, and what is still free; `c.sh` the same, shorter, for a long core list |
+| `corepart.py REQ TREE BASE PRIO k/n` | every n-th row of the core list from row k on, as the CI runs it, with memory and time from every table on the hub; a red gets a run on BASE and one more here by itself (`run.py`, jobs with `core`) |
+| `trim.py` | leaves out rows of that list which another runner names in his page |
+| `rb.py` | those base runs and repeats in one look |
+| `wf.sh` | ends `test_weapon_fit` after its verdict |
+
+`run.py` packs the box now: within a core list a job that does not fit lets smaller ones pass. `build.sh` waits until one suite at most is running (an import takes 2.9 GB). A new checkout imports in a minute when `game/.godot` and the untracked `.import` and `.uid` files are copied from a built one first.
+
+Traps found on 29 and 30 December
+- `git worktree remove` on a LINK removes the checkout it points to: `drop.sh` only deletes the link now.
+- `ls a b` fails when one of the two is missing: no test for "both are gone".
+- A process that waits with `pgrep -f NAME` finds itself when NAME stands in its own command line.
+- Look at the hub (fetch) right before a claim: several runners take the same request within a minute.
+- **Before a red is called a fault of the game: read what the test pressed and what stood on the screen.** Three of GT7's "new in the game" were the test's (a card shut by "close", not "leave"; a notice that comes five seconds later; a bed asked for at the bar).
