@@ -1,4 +1,4 @@
-# Result 1230_015542_worldgen_gt11 (part, 20 to come, 04:39 UTC, by GT11)
+# Result 1230_015542_worldgen_gt11 (part, 18 to come, 04:41 UTC, by GT11)
 - branch: claude/prod-worldgen-number4 @ 580f8a80; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
 - first runs: **23 pass, 16 not**; SCRIPT ERROR lines, all runs: 0
 
@@ -18,8 +18,17 @@ taken by GT11, 02:07 UTC: the whole request, the six that decide first.
 - test_db_mouths MO8: green on the base. **The test's count, not a fault of the country:** the wide country has two cliff_dwellings, and test_db_mouths.gd:395 wants exactly as many stood bodies as there are kinds (1). Its list of faults is empty. The row wants every kind at least once.
 - test_biome_flora: its two red rows (Belorgard's plants, digests 59bccb21 and e7d27af0) are red on the base with the very same digests: old, known since 25 December, not the switch's. The base run was killed for memory after these two rows; since nothing else is red here, I do not repeat it.
 - test_poi_setpieces: green on the base in 292 s; here cut at 1801 s, in its part "landforms", still at work. One row was red by then: "world.poi_density 2: more places (60 vs 60)" (base 24 against 20): the wide country already holds 60 at density 1, so the knob's upper half does nothing. It runs again at the end with more time.
+- test_place_ground: green on the base; 3 of 779 places on the wrong ground here:
+```
+FAIL 779 places in 12 countries stand on the ground their kind asks for: 3 faults
+       camp: ["summer (-456.0, -504.0), open 1.2 m, water 55 m", "between (-56.0, -464.0), open -0.8 m, water 59 m", "winter (352.0, -848.0), open -1.0 m, water 105 m"]
+       camp: ["summer (-1056.0, 560.0), open -0.3 m, water 115 m", "between (-1456.0, 1008.0), open -0.8 m, water -1 m", "winter (-2184.0, 736.0), open -2.5 m, water 115 m"]
+       camp: ["summer (2960.0, 1000.0), open 0.2 m, water 105 m", "between (2960.0, 1336.0), open -1.7 m, water 25 m", "winter (2984.0, 1664.0), open -8.6 m, water 85 m"]
+       camp: ["summer (2376.0, 2824.0), open -0.8 m, water 75 m", "between (1880.0, 3232.0), open -0.9 m, water 65 m", "winter (1888.0, 2888.0), open -2.0 m, water 35 m"]
+```
+- test_region_pages: six rows red here (hamlet pads 13,037 of 236,732 cells off their height; 19 wet cells over a dry neighbour; the rise at the bounds; the two highroads out). Its base run follows; old handoffs name reds in this suite too.
 
-Still to come: test_biome_looks (again, alone), test_dress_countries, test_modkit_pack_e2e, test_n_angling_e2e, test_place_ground (again, alone), test_place_room, test_poi_setpieces (again, 5400 s), test_post_rail, test_region_pages (again, alone), test_region_pages (base 62c9a3d8), test_region_sites, test_roadside, test_site_puzzles_by_hand, test_walk_smooth, test_we_road_ahead, test_we_roof_every_km, test_we_settlement_sky (again, alone), test_wide_country, test_wide_journey (again, alone), test_wild_monsters
+Still to come: test_biome_looks (again, alone), test_dress_countries, test_modkit_pack_e2e, test_n_angling_e2e, test_place_room, test_poi_setpieces (again, 5400 s), test_post_rail, test_region_pages (base 62c9a3d8), test_region_sites, test_roadside, test_site_puzzles_by_hand, test_walk_smooth, test_we_road_ahead, test_we_roof_every_km, test_we_settlement_sky (again, alone), test_wide_country, test_wide_journey (again, alone), test_wild_monsters
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
