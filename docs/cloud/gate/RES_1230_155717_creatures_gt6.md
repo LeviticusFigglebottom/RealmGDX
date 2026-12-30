@@ -1,6 +1,6 @@
-# Result 1230_155717_creatures_gt6 (part, 4 to come, by GT6)
+# Result 1230_155717_creatures_gt6 (part, 3 to come, by GT6)
 - branch: claude/prod-creatures-measure @ 55456eca; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 1 red, 4 to come**; SCRIPT ERROR lines: 2; leak or orphan lines: 0
+- **1 pass, 2 red, 3 to come**; SCRIPT ERROR lines: 2; leak or orphan lines: 0
 
 taken by GT6: suites test_measure_roads, test_measure_fight_a, test_measure_fight_b, test_measure_fight_c, test_measure_fight_d, 15:59 UTC. **What is not named here is free.**
 
@@ -12,6 +12,7 @@ Measures and no tests: their MEASURE lines are marked FAIL so that they are show
 |---|---|---|---|---|---|
 | test_measure_roads | 55456eca | **FAIL** rc=-9 | 309 | 3.4 | 2 |
 | test_measure_fight_a [--fixed-fps 60] | 55456eca | pass | 499 | 4.9 | 0 |
+| test_measure_roads (REPAIRED_COPY) | 55456eca | **FAIL** rc=1 | 66 | 3.4 | 0 |
 
 **test_measure_roads** @ 55456eca (rc=-9, 309 s)
 ```
@@ -70,4 +71,24 @@ fight_log: RESULT skilled run 5: win in 19.3 s, hero hp 26, hits 11 (ripostes 4)
 FAIL MEASURE wild:dust_devil new: { "loss": 4, "win": 2 } | loss of 1 28s hp0 hit13 took3 swings14; loss of 1 18s hp0 hit11 took3 swings8; loss of 1 12s hp0 hit8 took4 swings5; win of 1 18s hp5 hit14 took4 swings7; win of 1 20s hp48 hit14 took2 swings9; loss of 1 16s hp0 hit11 took3 swings7
 FAIL MEASURE wild:dust_devil careless: { "loss": 6 } | loss of 1 10s hp0 hit7 took3 swings4; loss of 1 8s hp0 hit5 took2 swings3; loss of 1 10s hp0 hit7 took3 swings4; loss of 1 8s hp0 hit5 took2 swings3; loss of 1 8s hp0 hit6 took2 swings3; loss of 1 8s hp0 hit6 took2 swings3
 FAIL MEASURE wild:dust_devil skilled: { "win": 6 } | win of 1 16s hp77 hit9 took1 swings6; win of 1 20s hp4 hit12 took4 swings8; win of 1 16s hp75 hit10 took1 swings6; win of 1 16s hp100 hit8 took0 swings6; win of 1 16s hp100 hit9 took0 swings6; win of 1 19s hp26 hit11 took3 swings7
+```
+
+**test_measure_roads (REPAIRED_COPY)** @ 55456eca (rc=1, 66 s)
+```
+FAIL MEASURE cactus_scrub at 12 h, 7.4 km, 0.7 h on foot; an hour, in sight within 40 m / warned, called or did its art / set upon him: all kinds 5.5/0.0/0.0; dust_devil 0.0/0.0/0.0; signs within 60 m {  }
+FAIL MEASURE cactus_scrub at 23 h, 7.4 km, 0.7 h on foot; an hour, in sight within 40 m / warned, called or did its art / set upon him: all kinds 10.9/1.4/0.0; bone_coyote 1.4/1.4/0.0, dust_devil 0.0/0.0/0.0, giant_scorpion 4.1/0.0/0.0; signs within 60 m { "bone_coyote|call": 4 }
+FAIL MEASURE olive_terraces at 12 h, 7.4 km, 0.7 h on foot; an hour, in sight within 40 m / warned, called or did its art / set upon him: all kinds 5.5/0.0/0.0; harpy_flock 0.0/0.0/0.0, satyr_band 5.5/0.0/0.0; signs within 60 m {  }
+FAIL MEASURE olive_terraces at 23 h, 7.4 km, 0.7 h on foot; an hour, in sight within 40 m / warned, called or did its art / set upon him: all kinds 12.3/0.0/1.4; harpy_flock 0.0/0.0/0.0, satyr_band 5.5/0.0/0.0, vrykolakas 1.4/0.0/1.4; signs within 60 m {  }
+FAIL MEASURE laurel_forest at 12 h, 7.4 km, 0.7 h on foot; an hour, in sight within 40 m / warned, called or did its art / set upon him: all kinds 9.5/0.0/0.0; charcoal_outlaws 6.8/0.0/0.0; signs within 60 m {  }
+FAIL MEASURE laurel_forest at 23 h, 7.4 km, 0.7 h on foot; an hour, in sight within 40 m / warned, called or did its art / set upon him: all kinds 9.5/0.0/0.0; charcoal_outlaws 6.8/0.0/0.0; signs within 60 m {  }
+```
+
+test_measure_roads (REPAIRED_COPY) @ 55456eca, lines asked for:
+```
+FAIL MEASURE cactus_scrub at 12 h, 7.4 km, 0.7 h on foot; an hour, in sight within 40 m / warned, called or did its art / set upon him: all kinds 5.5/0.0/0.0; dust_devil 0.0/0.0/0.0; signs within 60 m {  }
+FAIL MEASURE cactus_scrub at 23 h, 7.4 km, 0.7 h on foot; an hour, in sight within 40 m / warned, called or did its art / set upon him: all kinds 10.9/1.4/0.0; bone_coyote 1.4/1.4/0.0, dust_devil 0.0/0.0/0.0, giant_scorpion 4.1/0.0/0.0; signs within 60 m { "bone_coyote|call": 4 }
+FAIL MEASURE olive_terraces at 12 h, 7.4 km, 0.7 h on foot; an hour, in sight within 40 m / warned, called or did its art / set upon him: all kinds 5.5/0.0/0.0; harpy_flock 0.0/0.0/0.0, satyr_band 5.5/0.0/0.0; signs within 60 m {  }
+FAIL MEASURE olive_terraces at 23 h, 7.4 km, 0.7 h on foot; an hour, in sight within 40 m / warned, called or did its art / set upon him: all kinds 12.3/0.0/1.4; harpy_flock 0.0/0.0/0.0, satyr_band 5.5/0.0/0.0, vrykolakas 1.4/0.0/1.4; signs within 60 m {  }
+FAIL MEASURE laurel_forest at 12 h, 7.4 km, 0.7 h on foot; an hour, in sight within 40 m / warned, called or did its art / set upon him: all kinds 9.5/0.0/0.0; charcoal_outlaws 6.8/0.0/0.0; signs within 60 m {  }
+FAIL MEASURE laurel_forest at 23 h, 7.4 km, 0.7 h on foot; an hour, in sight within 40 m / warned, called or did its art / set upon him: all kinds 9.5/0.0/0.0; charcoal_outlaws 6.8/0.0/0.0; signs within 60 m {  }
 ```
