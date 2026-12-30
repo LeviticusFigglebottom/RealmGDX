@@ -90,9 +90,18 @@ func _seen(pc: PlayerController, p: Vector3) -> bool:
 	return pc.actor.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
 
+var _was_asked := 0.0
+var _was_arm := 0.0
+var _was_yaw := 0.0
+
+
+func _asked(pc: PlayerController) -> float:
+	return float(pc.get(&"_lock_angle")) * float(pc.get(&"_lock_side"))
+
+
 ## The fight held still for a moment, the foe `gap` m off and `turn` rad round from straight before him. {hero, foe, head_m, foe_m, leap, said}
 func _look(pc: PlayerController, feet: Vector3, gap: float, turn: float, frames: int, x_from: float, x_to: float) -> Dictionary:
-	var out := {leap = 0.0}
+	var out := {leap = 0.0, leapt = ""}
 	var was := pc.cam.global_position
 	for i in frames:
 		var way := Vector3(sin(turn), 0.0, cos(turn))
@@ -106,9 +115,14 @@ func _look(pc: PlayerController, feet: Vector3, gap: float, turn: float, frames:
 		pc.actor.face_yaw = turn
 		pc.actor.rotation.y = turn
 		pc.update_camera(DT)
-		if i > 0:
-			out.leap = maxf(out.leap, pc.cam.global_position.distance_to(was))
-		was = pc.cam.global_position
+		var now := pc.cam.global_position
+		if i > 0 and now.distance_to(was) > out.leap:
+			out.leap = now.distance_to(was)
+			out.leapt = "asked %.2f rad and arm %.2f m, a tick before %.2f and %.2f; yaw %.2f after %.2f, by %s" % [_asked(pc), pc.cam_hit_distance, _was_asked, _was_arm, pc.cam_yaw, _was_yaw, (now - was).snapped(Vector3.ONE * 0.01)]
+		was = now
+		_was_asked = _asked(pc)
+		_was_arm = pc.cam_hit_distance
+		_was_yaw = pc.cam_yaw
 	var foe := _row["feet"] as Vector3
 	var side := pc.cam.global_basis.x * WIDE * 0.8
 	var asked: Array[Vector3] = [foe + Vector3(0, TALL * 0.95, 0), foe + side + Vector3(0, TALL * 0.75, 0), foe - side + Vector3(0, TALL * 0.75, 0), foe + Vector3(0, TALL * 0.55, 0), foe + Vector3(0, 0.1, 0)]
@@ -124,9 +138,16 @@ func _look(pc: PlayerController, feet: Vector3, gap: float, turn: float, frames:
 			out.lost += "%s %s %.1f,%.1f " % [["crest", "right", "left", "breast", "soles"][i], "behind him" if _seen(pc, p) else ("out" if not pc.cam.is_position_in_frustum(p) else "wall"), l.x / (k * 16.0 / 9.0), l.y / k]
 	out.foe = float(n) / asked.size()
 	n = 0
+	var his := ""
 	for b: StringName in HERO_BONES:
 		var m := pc.actor.rig.meshes[b] as MeshInstance3D
-		n += int((pc.cam.cull_mask & m.layers) != 0 and _seen(pc, (pc.actor.rig.bones[b] as Node3D).global_position))
+		var p := (pc.actor.rig.bones[b] as Node3D).global_position
+		var good := (pc.cam.cull_mask & m.layers) != 0 and _seen(pc, p)
+		n += int(good)
+		if not good:
+			var l := pc.cam.global_transform.affine_inverse() * p
+			var k := tan(deg_to_rad(pc.cam.fov) * 0.5) * maxf(-l.z, 0.01)
+			his += "%s %.2f m up %s %.1f,%.1f " % [b, p.y - feet.y, "hidden" if (pc.cam.cull_mask & m.layers) == 0 else ("out" if not pc.cam.is_position_in_frustum(p) else "wall"), l.x / (k * 16.0 / 9.0), l.y / k]
 	out.hero = float(n) / HERO_BONES.size()
 	var lens := pc.cam.global_position
 	out.head_m = lens.distance_to((pc.actor.rig.bones[&"head"] as Node3D).global_transform * Vector3(0.0, 0.18, 0.0))
@@ -139,8 +160,8 @@ func _look(pc: PlayerController, feet: Vector3, gap: float, turn: float, frames:
 	ball.collision_mask = 1
 	ball.exclude = [pc.actor.get_rid()]
 	out.stone = not pc.actor.get_world_3d().direct_space_state.intersect_shape(ball, 1).is_empty()
-	out.said = "%.0f%% of him, %.0f%% of the foe, lens %.2f m from his head, %.2f m from the foe, arm %.2f, %.0f degrees off, pitch %.2f, own view %.1f, asked %.2f rad" % [out.hero * 100.0, out.foe * 100.0,
-		out.head_m, out.foe_m, pc.cam_hit_distance, rad_to_deg((pc.cam.global_basis.z * Vector3(1, 0, 1)).angle_to(feet - foe)), pc.cam_pitch, pc.own_view_t, float(pc.get(&"_lock_angle")) * float(pc.get(&"_lock_side"))]
+	out.said = "%.0f%% of him, %.0f%% of the foe, lens %.2f m from his head, %.2f m from the foe, arm %.2f, %.0f degrees off, pitch %.2f, own view %.1f, asked %.2f rad, lens %.2f m up, picture %.0f degrees, big %.2f (%s)" % [out.hero * 100.0, out.foe * 100.0,
+		out.head_m, out.foe_m, pc.cam_hit_distance, rad_to_deg((pc.cam.global_basis.z * Vector3(1, 0, 1)).angle_to(feet - foe)), pc.cam_pitch, pc.own_view_t, _asked(pc), lens.y - feet.y, pc.cam.fov, float(pc.get(&"_big")), his]
 	return out
 
 
@@ -185,10 +206,13 @@ func _run() -> void:
 							_ok("WC3", r.head_m >= HEAD_M and r.foe_m >= FOE_M and not r.stone, "%s: %.2f m from his head, %.2f m from the foe%s" % [place, r.head_m, r.foe_m, ", in the stone" if r.stone else ""])
 					if not plant:
 						var leap := 0.0
+						var leapt := ""
 						for k in 60:
 							var r := _look(pc, feet, 1.8, lerpf(0.0, 1.3, k / 59.0), 4, x_from, x_to)
-							leap = maxf(leap, r.leap)
-						_ok("WC4", leap <= LEAP_M, "%s%s, %s: the lens goes %.2f m in a tick while the foe walks round" % [name, ", the corner" if corner else "", "indoors" if inside else "open", leap])
+							if r.leap > leap:
+								leap = r.leap
+								leapt = r.leapt
+						_ok("WC4", leap <= LEAP_M, "%s%s, %s: the lens goes %.2f m in a tick while the foe walks round (%s)" % [name, ", the corner" if corner else "", "indoors" if inside else "open", leap, leapt])
 					_row = {}
 					if inside:
 						pc.enter_interior(null)
