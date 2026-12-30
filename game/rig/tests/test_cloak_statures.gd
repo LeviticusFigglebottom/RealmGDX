@@ -10,6 +10,8 @@ extends "res://rig/tests/test_cloak_falls.gd"
 ##        off and stopping, sitting, on every stature      (planted: VoxelRig.cloak_shelf, one link out at the hips and the rest plumb)
 ##   CS5  nothing that is drawn under it, legs, skirts, what hangs there, comes through it, standing or walking (by its corners, half
 ##        way out to the cloak's sides)                       (planted: VoxelRig.cloak_bare, no room for the legs)
+##   CS6  a shield and a bow on his back hold the cloak there; below them it goes out for a boot as anybody's does, standing and walking
+##                                                           (planted: VoxelRig.cloak_strapped, held down to its hem)
 ## Run: godot --headless --fixed-fps 60 --path game --script res://rig/tests/test_cloak_statures.gd
 
 const FROM_GROWN := 0.035           # of his height
@@ -63,6 +65,17 @@ func _run() -> void:
 			_ok("CS1", _same(got, man), "%s, %s: out %.3f at the hips, %.3f at the hem, of his height (the grown man %.3f, %.3f); %s" % [who, ["standing", "walking"][i], got.x, got.y, man.x, man.y, "%s; the grown man: %s" % [deep[who][i], deep["grown"][i]]])
 			_ok("CS5", through[who][i] <= 0.0, "%s%s, %s: the drawn legs and clothes come through the cloak by %.2f voxels" % [who, " (long skirt)" if gowned[who] else "", ["standing", "walking"][i], through[who][i]])
 			_ok("CS2", got.z <= 0.0, "%s, %s: short of a leg by %.1f mm" % [who, ["standing", "walking"][i], got.z * 1000.0])
+	var laden := Sheet.dressed(root, Sheet.PEOPLE["lent"].merged({worn = ["cloak"]}))
+	await _near(laden)
+	laden.rig.sync_skin(DT)
+	for strapped: bool in [false, true]:
+		VoxelRig.cloak_strapped = strapped
+		_through.clear()
+		_hangs(laden)
+		var worst := maxf(_through[0], _through[1])
+		_ok("CS6", laden.rig._pinned and (worst > 0.0 if strapped else worst <= 0.0), "a shield and a bow on his back%s: legs and clothes come through by %.2f voxels standing, %.2f walking" % [", planted" if strapped else "", _through[0], _through[1]])
+	VoxelRig.cloak_strapped = false
+	laden.queue_free()
 	for who: String in ["boy", "girl", "girl2"]:
 		if planted.has(who):
 			_ok("CS3", not _same(planted[who][0], seen["grown"][0]) or not _same(planted[who][1], seen["grown"][1]), "%s planted: %s" % [who, planted[who]])
@@ -111,6 +124,12 @@ func _stands(desc: Dictionary) -> RigActor:
 	a.rig.hold(&"weapon_r", null)
 	a.weapon = null
 	a.set_weapon_stance(&"fists")
+	await _near(a)
+	return a
+
+
+## His near body, made in the background.
+func _near(a: RigActor) -> void:
 	a.anim.ready = false
 	var t0 := Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t0 < 60000 and not a.rig._full:
@@ -120,7 +139,6 @@ func _stands(desc: Dictionary) -> RigActor:
 	a.rig.set_process(false)
 	if not a.rig._skeleton.is_valid():
 		a.rig._skeleton = root.get_world_3d().space
-	return a
 
 
 var _through := PackedFloat32Array()
@@ -162,6 +180,7 @@ func _hangs(a: RigActor) -> Array[Vector3]:
 
 
 var _worst := -INF
+var _where := ""
 
 
 ## How deep what is under the cloak is, for each tenth of a metre below its hinge: as it is drawn, and as VoxelRig reckons it.
@@ -200,7 +219,10 @@ func _deep(a: RigActor, by: Dictionary) -> void:
 				for j in 3:
 					if p.y <= line[j].y and p.y >= line[j + 1].y:
 						var cloth := lerpf(line[j].z, line[j + 1].z, (line[j].y - p.y) / maxf(line[j].y - line[j + 1].y, 0.001))
-						_worst = maxf(_worst, (cloth - p.z) / VoxelRig.S - VoxelRig.CLOAK_LINED * a.rig._cloak_size().z)
+						var past := (cloth - p.z) / VoxelRig.S - VoxelRig.CLOAK_LINED * a.rig._cloak_size().z
+						if past > _worst:
+							_worst = past
+							_where = "%.2f m below the hinge, %.2f aside, bone %d" % [hinge.y - p.y, p.x - hinge.x, b]
 	for t in a.rig._cloak_touch:
 		var k := int(t.x * 10.0)
 		var was: Vector2 = by.get(k, Vector2(-9.0, -9.0))

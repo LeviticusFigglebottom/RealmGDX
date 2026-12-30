@@ -1137,10 +1137,18 @@ const CLOAK_ROUND := 1.8                   # ... less at its edges, where it com
 ## ... and how deep the legs with what is worn on them are behind their bones, measured on the drawn corners of tunics and long skirts
 ## alike, standing and walking (test_cloak_statures CS5: nothing comes through). The room was twice that: a thigh threw the cloak out at
 ## each step, and a child's stood off it like a tent.
-const LEGS_DEEP := {rest = 2.6, thigh = 0.9, knee = 1.0, calf = 1.1, heel = 1.4}
+const LEGS_DEEP := {rest = 2.6, thigh = 0.9, knee = 1.0, calf = 1.1, heel = 1.3}
 const LEGS_WERE := {rest = 4.2, thigh = 4.6, knee = 4.6, calf = 2.6, heel = 2.6}       # (cloak_one_size, the planted fault)
 const CANTLE := Vector3(3.2, -2.2, -6.0)    # ... from a rider's hips: the upper edge of the saddle behind him
+const SHIN_AT := [0.25, 0.5, 0.75, 1.0]      # where a shin is measured, from the knee to the ankle
+## A boot that a runner throws up comes out under the hem and rises behind it, twice as fast as cloth gives way. The hem goes after it at this
+## pace, and for a blink the boot is outside the cloak (it had jumped after it: the hem went ten centimetres in a frame).
+const KICK_PACE := 2.4                     # m/s, of the hem
+static var cloak_kicked := false           # a planted fault: the hem jumps with it (test_cloak_falls)
+var _cloak_kicks := PackedFloat32Array()   # how far out the cloth is carried by each point below the knees
+var _cloak_waits := 0                      # ticks since what is under it was last measured
 const CLOAK_PINNED := 2.0
+static var cloak_strapped := false         # a planted fault: a shield on his back holds the hem too (test_cloak_statures)
 var cloak_heavy := 0.0                     # 0 .. 1: it hangs plumb and is not lifted far by what swings under it (GettingOn)
 const CLOAK_HEAVY := 5.0                   # voxels: no further out than this then
 var astride := false                       # he sits a horse (RigAnimator)
@@ -1148,14 +1156,14 @@ var _blow := 0.0                           # 0..1: he strikes, and his hips and 
 var _cloak_laid := false
 const CLOAK_EACH_M := 7.0                  # nearer the eye than this, and in a fight, it is worked out every frame; further off in turns
 const CLOAK_TURNS := 2
+const CLOAK_TURNS_TO := 2.0                 # m/s: who runs does not wait for a turn: between two of them a heel has come under the hem
 ## Pushed out at once, each link swings back in as a thing that hangs, the lower the later; no faster than this (rad/s) while he goes, for
 ## his next step is on its way, and freely once he stands. Where it meets him it swings out once more, a little.
 const CLOAK_SWINGS := [7.0, 6.2, 5.4]      # 1/s
 const CLOAK_DAMPS := 0.45
-const CLOAK_BACK_IN := Vector2(9.0, 0.20)  # rad/s: standing, going
-const CLOAK_FREE := 0.06                   # m: from so far under its hem a foot begins to bear on it
-static var cloak_reaches := false         # a planted fault: feet under its hem carry it too
-const CLOAK_MEETS := 0.55                  # so much of its pace it keeps then
+const CLOAK_BACK_IN := Vector2(9.0, 0.40)  # rad/s: standing, going
+const CLOAK_FREE := 0.10                   # m: from so far under its hem a foot begins to bear on it
+const CLOAK_MEETS := 0.75                  # so much of its pace it keeps then
 static var cloak_stiff := false            # a planted fault: one straight board that comes in slowly (test_cloak_falls)
 ## It leaves his back by and by, not at the shoulders at once: the first link hangs closer than the whole of it slants, the last further out.
 const CLOAK_FLARES := Vector2(0.5, 0.16)  # for each rad his pace slants it, and at most (rad)
@@ -1164,7 +1172,7 @@ const CLOAK_FLARES := Vector2(0.5, 0.16)  # for each rad his pace slants it, and
 ## that: stretched from the shoulders to what stands out furthest, and hanging on from there. So no link hangs steeper than the one
 ## under it, and between two of them it bends no more than CLOAK_BENDS.
 const CLOAK_BENDS := 0.30                  # rad
-const CLOAK_SLANTS := [Vector2(0.0, 0.0), Vector2(1.4, 0.10), Vector2(2.8, 0.28), Vector2(5.0, 0.44)]      # m/s -> rad
+const CLOAK_SLANTS := [Vector2(0.0, 0.0), Vector2(1.4, 0.08), Vector2(2.8, 0.28), Vector2(5.0, 0.44)]      # m/s -> rad
 const CLOAK_SLANT_K := 16.0                # 1/s ...
 const CLOAK_SLANT_MOST := 2.5              # ... and rad/s
 const CLOAK_LEFT := Vector2(0.07, 0.6)     # rad for each m/s2 with which he gets going, and at most: his cloak stays behind
@@ -1180,6 +1188,7 @@ var _cloak_off := Vector2(-1.0, 0.0)       # ... and how far it does (x: its hem
 var _cloak_touch := PackedVector2Array()   # what is under it: (down from the hinge, out from it; m)
 var _cloak_a := PackedFloat32Array()       # the links' angles from the plumb line, now
 var _cloak_slant := 0.0
+var _cloak_held := PackedFloat32Array()    # the angles at which it lay on what was under it
 var _cloak_v := PackedFloat32Array([0.0, 0.0, 0.0])      # rad/s
 var _cloak_gains := 0.0                    # how fast he gets going (m/s2)
 var _cloak_turn := 0
@@ -1280,8 +1289,12 @@ func _cloak_chain(trunk: Transform3D, here: Transform3D, s: Dictionary, w: float
 	if dt > 0.0:
 		_cloak_slant = slants if first else _cloak_slant + clampf((slants - _cloak_slant) * (1.0 - exp(-CLOAK_SLANT_K * dt)), -CLOAK_SLANT_MOST * dt, CLOAK_SLANT_MOST * dt)
 	_cloak_turn += 1
-	if first or _eye_m < CLOAK_EACH_M or _blow > 0.001 or _aim.z > 0.001 or _cloak_turn % CLOAK_TURNS == 0:
-		_cloak_touch = _cloak_under(trunk.affine_inverse(), at, down, out, side, tan(back), w, long)
+	_cloak_waits += int(dt > 0.0)
+	if first or _eye_m < CLOAK_EACH_M or _blow > 0.001 or _aim.z > 0.001 or _cloak_goes > CLOAK_TURNS_TO or _cloak_turn % CLOAK_TURNS == 0:
+		if first:
+			_cloak_kicks.clear()
+		_cloak_touch = _cloak_under(trunk.affine_inverse(), at, down, out, side, tan(back), w, long, dt * _cloak_waits)
+		_cloak_waits = 0
 		if cloak_bare:
 			_cloak_touch.clear()
 	for f: float in CLOAK_BACK:                                                      # his own back
@@ -1307,9 +1320,12 @@ func _cloak_chain(trunk: Transform3D, here: Transform3D, s: Dictionary, w: float
 			_cloak_v[i] = maxf(_cloak_v[i] + (k * k * (want[i] - a[i]) - 2.0 * CLOAK_DAMPS * k * _cloak_v[i]) * dt, -back_in)
 			a[i] += _cloak_v[i] * dt
 			held[i] = maxf(held[i], _cloak_slant - [0.08, 0.04, 0.04][i])     # (the wind of his setting off takes it before his heel does)
+			var falls := minf((held[i] - _cloak_held[i]) / dt, 0.0) if _cloak_held.size() == 3 else 0.0     # (it goes in with what goes in under it)
 			if a[i] <= held[i]:
 				a[i] = held[i]
-				_cloak_v[i] = maxf(-_cloak_v[i] * CLOAK_MEETS, 0.0)
+				_cloak_v[i] = falls + maxf((falls - _cloak_v[i]) * CLOAK_MEETS, 0.0)
+	if dt > 0.0 or first:
+		_cloak_held = held
 	if not cloak_shelf:
 		for i in [1, 2]:
 			a[i] = maxf(a[i], a[i - 1] - CLOAK_BENDS)
@@ -1324,8 +1340,8 @@ func _cloak_chain(trunk: Transform3D, here: Transform3D, s: Dictionary, w: float
 		a[i] = minf(a[i], CLOAK_MOST)
 		if close > 0.0:
 			a[i] = lerpf(a[i], minf(a[i], back + CLOAK_HEAVY * S / long), cloak_heavy)
-		if _pinned:                                       # what is strapped over it holds it
-			a[i] = minf(a[i], back + CLOAK_PINNED * S / long)
+		if _pinned:                                       # what is strapped over it holds it, and below that it hangs free
+			a[i] = minf(a[i], back + CLOAK_PINNED * S / long if i < 2 or cloak_strapped else a[1] + CLOAK_BENDS)
 	_cloak_want = Vector2(_reach(must, lens, 3) - rest_d.dot(out), _reach(must, lens, 1) - rest_d.dot(out) * joints[1])
 	var hips := lerpf(_reach(a, lens, 1), _reach(a, lens, 2), (CLOAK_AT_HIPS - joints[1]) / (joints[2] - joints[1]))
 	_cloak_off = Vector2(maxf(_reach(a, lens, 3) - rest_d.dot(out), 0.0), hips - rest_d.dot(out) * CLOAK_AT_HIPS)
@@ -1429,11 +1445,13 @@ func _cloak_size() -> Vector3:
 ## What is under the cloak: the gown round his hips and thighs, his legs, what hangs on his belt, the saddle behind him. For each
 ## point: how far down from the hinge it is, and how far out the links' line has to be there (m).
 static var _round := PackedVector2Array()
-func _cloak_under(inv: Transform3D, hinge: Vector3, down: Vector3, out: Vector3, side: Vector3, back: float, w: float, long: float) -> PackedVector2Array:
+func _cloak_under(inv: Transform3D, hinge: Vector3, down: Vector3, out: Vector3, side: Vector3, back: float, w: float, long: float, dt: float) -> PackedVector2Array:
 	var at := PackedVector3Array()
+	var shins := PackedInt32Array()              # which of `at` are below a knee
 	var hips := inv * drawn_bone(0)
 	var size := _cloak_size()
 	var fights := clampf(maxf(_aim.z, _blow), 0.0, 1.0)          # (a wide stance spreads the gown; a walker's legs are measured below)
+	var thick := size.y                                         # (a short leg is a thin one)
 	var gown := LEGS_WERE if cloak_one_size else LEGS_DEEP
 	var front := -0.6 * S * size.z                              # what is before this is not under it
 	if w > 0.001:
@@ -1454,14 +1472,15 @@ func _cloak_under(inv: Transform3D, hinge: Vector3, down: Vector3, out: Vector3,
 			var hip := inv * drawn_bone(leg[0]).origin
 			var knee := inv * drawn_bone(leg[1]).origin
 			for along: float in [0.4, 0.7, 1.0]:
-				var p := hip.lerp(knee, along) - Vector3(0.0, 0.0, lerpf(gown.thigh, gown.knee, (along - 0.4) / 0.6) * S * size.z)
+				var p := hip.lerp(knee, along) - Vector3(0.0, 0.0, lerpf(gown.thigh, gown.knee, (along - 0.4) / 0.6) * S * thick)
 				if p.z < front:
 					at.append(p - Vector3(3.0 * S * size.x, 0.0, 0.0))
 					at.append(p)
 					at.append(p + Vector3(3.0 * S * size.x, 0.0, 0.0))
 			var foot := inv * drawn_bone(leg[2]).origin
-			at.append(knee.lerp(foot, 0.5) - Vector3(0.0, 0.0, gown.calf * S * size.z))
-			at.append(foot - Vector3(0.0, 0.0, gown.heel * S * size.z))
+			for along: float in SHIN_AT:
+				shins.append(at.size())
+				at.append(knee.lerp(foot, along) - Vector3(0.0, 0.0, lerpf(gown.calf, gown.heel, maxf(along * 2.0 - 1.0, 0.0)) * S * thick))
 		if is_inside_tree():
 			var from := inv * global_transform.affine_inverse()
 			var under := HUNG_UNDER.x * S * size.x
@@ -1489,8 +1508,17 @@ func _cloak_under(inv: Transform3D, hinge: Vector3, down: Vector3, out: Vector3,
 		var low := p.dot(down)
 		if low > 0.0:
 			# (what is further from its hinge than it is long goes free of its hem: a foot that comes up behind him does not carry it)
-			var under := 1.0 if cloak_reaches else smoothstep(long + CLOAK_FREE, long, Vector2(low, far).length())
-			rows.append(Vector2(low, lerpf(low * back, far, under * (1.0 if i >= his else w))))
+			var under := smoothstep(long + CLOAK_FREE, long + CLOAK_FREE * 0.2, Vector2(low, far).length())
+			var y := lerpf(low * back, far, under * (1.0 if i >= his else w))
+			var n := shins.find(i)
+			if n >= 0:
+				if _cloak_kicks.size() <= n:
+					_cloak_kicks.resize(n + 1)
+					_cloak_kicks[n] = y
+				if not cloak_kicked:
+					y = minf(y, maxf(_cloak_kicks[n], low * back) + KICK_PACE * dt * minf(low / long, 1.0))
+				_cloak_kicks[n] = y
+			rows.append(Vector2(low, y))
 	return rows
 
 

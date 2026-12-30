@@ -11,6 +11,10 @@ extends SceneTree
 ##        last link hangs further out than its first by CURVE, and the hem swings with the steps by SWING at least
 ##   CF8  he stops: within BEGINS of standing still it is on its way in, a second later it hangs, and it has swung out once more, a little
 ##   CF9  planted: one straight board that comes in slowly (VoxelRig.cloak_stiff), and CF7 and CF8 are red
+##   CF10 planted: a boot thrown up behind the hem takes it along at once (VoxelRig.cloak_kicked), and it goes over HEM_FRAME
+##   CF11 a boot thrown up faster than cloth gives way (VoxelRig.KICK_PACE) is outside the cloak for no more than AHEAD_S at a time, and at
+##        a walk by no more than AHEAD_WALK
+##   Each pace is walked in PHASES: how the hem goes hangs on where in his step he sets off and stops.
 ## Run: godot --headless --fixed-fps 60 --path game --script res://rig/tests/test_cloak_falls.gd
 
 const Sheet := preload("res://tools/motion/stand_sheet.gd")
@@ -23,6 +27,9 @@ const LATE := 0.06
 const SLANT := {"walk": Vector2(5.0, 16.0), "trot": Vector2(18.0, 31.0), "run": Vector2(30.0, 42.0)}      # degrees, of the line from shoulder to
                                    # hem: as on the sheet the lead accepted on 30 December, a third less at a walk
 const CURVE := {"walk": 2.0, "trot": 6.0, "run": 6.0}      # degrees
+const AHEAD_S := 0.12              # s
+const AHEAD_WALK := 0.03           # m
+const PHASES := 4
 const TELLS := 6.0                 # degrees: by so much each pace shows in the cloak
 const SWING := 0.015               # m
 const BEGINS := 0.25               # s: by then a fifth of the way
@@ -58,6 +65,13 @@ func _run() -> void:
 			_ok("CF1", r.most <= HEM_FRAME, "%s, %s: the hem goes %.0f mm in a frame at most (%d frames after he sets off), a foot %.0f; %s" % [who, pace, r.most * 1000.0, r.at, r.foot * 1000.0, r.by])
 			_ok("CF2", r.turns == 0, "%s, %s: it turns back by more than %.0f mm %d times in %.1f s; it hangs between %.0f and %.0f mm out" % [who, pace, HEM_TURN * 1000.0, r.turns, STEADY * DT, r.lo * 1000.0, r.hi * 1000.0])
 			outs.append(r.slant)
+			for again in PHASES - 1:
+				a._pose(a.anim.evaluate(DT * 7.0))
+				var o := _go(a, PACES[pace], 0.0)
+				_ok("CF1", o.most <= HEM_FRAME and o.turns == 0 and _settles(o), "%s, %s, phase %d: %.0f mm in a frame, %d times back; %s; %s" % [who, pace, again + 2, o.most * 1000.0, o.turns, o.stops, o.by])
+				r.ahead = maxi(r.ahead, o.ahead)
+				r.by_far = maxf(r.by_far, o.by_far)
+			_ok("CF11", r.ahead * DT <= AHEAD_S and (pace != "walk" or r.by_far <= AHEAD_WALK), "%s, %s: a boot is outside the cloak for %.2f s at most, by up to %.0f mm" % [who, pace, r.ahead * DT, r.by_far * 1000.0])
 			_ok("CF7", _slants(r, pace), "%s, %s: it slants %.0f degrees, its last link %.0f more than its first; the hem swings %.0f mm" % [who, pace, r.slant, r.curve, (r.hi - r.lo) * 1000.0])
 			_ok("CF8", _settles(r), "%s, from a %s: %s" % [who, pace, r.stops])
 			VoxelRig.cloak_stiff = true
@@ -70,6 +84,14 @@ func _run() -> void:
 			var p := _go(a, PACES[pace], 0.0)
 			VoxelRig.cloak_flaps = false
 			_ok("CF4", p.most > HEM_FRAME or p.turns > 0, "%s, %s planted: %.0f mm in a frame, and %d times back" % [who, pace, p.most * 1000.0, p.turns])
+		VoxelRig.cloak_kicked = true
+		var kicked := 0.0
+		for pace: String in PACES:
+			for q in PHASES:
+				a._pose(a.anim.evaluate(DT * 7.0))
+				kicked = maxf(kicked, _go(a, PACES[pace], 0.0).most)
+		VoxelRig.cloak_kicked = false
+		_ok("CF10", kicked > HEM_FRAME, "%s, planted, a boot takes it along at once: %.0f mm in a frame" % [who, kicked * 1000.0])
 		_ok("CF7", outs[1] - outs[0] >= TELLS and outs[2] - outs[1] >= TELLS, "%s: from shoulder to hem it slants %.0f degrees at a walk, %.0f at a trot, %.0f at a run" % [who, outs[0], outs[1], outs[2]])
 		var j := _leap(a)
 		_ok("CF5", j.up < 0.02 and j.down > 0.12 and j.late >= 2 and j.end < 0.02 and j.frame < 0.05, "%s, a leap: its hem is lifted %.0f mm going up, %.0f falling, bent the most %d ticks after that; %.0f a second after he landed; %.0f in a frame at most" % [who, j.up * 1e3, j.down * 1e3, j.late, j.end * 1e3, j.frame * 1e3])
@@ -192,12 +214,13 @@ func _settles(r: Dictionary) -> bool:
 const STAND := 60
 const STEADY := 240
 func _go(a: RigActor, pace: float, eye: float) -> Dictionary:
-	var r := {most = 0.0, at = 0, turns = 0, short = 0.0, lo = INF, hi = 0.0, foot = 0.0, by = "", slant = 0.0, curve = 0.0, stops = "", after = PackedFloat32Array()}
+	var r := {most = 0.0, at = 0, turns = 0, short = 0.0, lo = INF, hi = 0.0, foot = 0.0, by = "", slant = 0.0, curve = 0.0, stops = "", ahead = 0, by_far = 0.0, after = PackedFloat32Array()}
 	var speed := 0.0
 	var was := NAN
 	var feet := [Vector3.INF, Vector3.INF]
 	var end := NAN          # the hem where it last turned
 	var dir := 0
+	var waits := 0
 	for f in STAND + 30 + STEADY + 90:
 		speed = move_toward(speed, pace if f >= STAND and f < STAND + 30 + STEADY else 0.0, GAIN * DT)
 		a.anim.speed = speed
@@ -222,6 +245,18 @@ func _go(a: RigActor, pace: float, eye: float) -> Dictionary:
 			a.rig._eye_m = 0.0
 			a.rig._cloak_hangs(0.0)
 			r.short = maxf(r.short, _short_of(a))
+			if eye == 0.0 and not VoxelRig.cloak_kicked:
+				var given := a.rig._cloak_kicks.duplicate()
+				VoxelRig.cloak_kicked = true
+				a.rig._cloak_hangs(0.0)
+				VoxelRig.cloak_kicked = false
+				var ahead := 0.0
+				for q in given.size():
+					ahead = maxf(ahead, a.rig._cloak_kicks[q] - given[q])
+				a.rig._cloak_kicks = given
+				waits = waits + 1 if ahead > 0.01 else 0
+				r.ahead = maxi(r.ahead, waits)
+				r.by_far = maxf(r.by_far, ahead)
 			a.rig._cloak_off = Vector2(hem, a.rig._cloak_off.y)
 		if f >= STAND + 30 + STEADY and speed == 0.0:
 			r.after.append(hem)
