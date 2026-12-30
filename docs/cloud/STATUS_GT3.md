@@ -1003,3 +1003,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 00:39 UTC: LEAD-CORE part 1: test_ai_round_three R3-PERF-02 OLD, red on 86ae59887 too. Mean, p95, p99 in ms, one to two jobs beside: 6cde80064 3.678, 6.218, 7.515 and 3.376, 4.702, 6.327; 86ae59887 3.559, 5.437, 6.675.
 - 2026-12-30 00:46 UTC: LEAD-CORE part 1: test_sk_magic_seat MS4, MS5 NEW: red twice on 6cde80064, 6 of 6 on 86ae59887: a Flame in the street brings the second seat no warning and no charge. I look for the cause.
 - 2026-12-30 00:48 UTC: heartbeat (running: 1230_003713_ui-round2_gt3 test_z_audit2, 1230_003713_ui-round2_gt3 test_world_key_receivers; 75 waiting)
+- 2026-12-30 00:49 UTC: 1230_003713_ui-round2 (7ee51b28): green so far test_every_script_loads, test_getting_on, test_ws3_valley_talk_live; test_z_audit2 29 of 30, ZC2 alone, the test's own old red. Five rows to come here.
