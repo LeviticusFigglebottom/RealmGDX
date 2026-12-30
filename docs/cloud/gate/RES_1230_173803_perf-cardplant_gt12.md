@@ -1,8 +1,8 @@
-# Result 1230_173803_perf-cardplant_gt12 (part, 1 to come, by GT12, 18:04 UTC)
+# Result 1230_173803_perf-cardplant_gt12 (complete, by GT12, 18:15 UTC)
 - branch: claude/prod-perf-cardplant @ 9bf26fa229; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
-- **0 pass, 1 not, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **0 pass, 1 not, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
-**GT12 holds: test_n_time_e2e.again.** What is not named here or below is free.
+**The planted fault is caught, as asked:** TM04 red (18:20 where 18:00 is wanted, the card stood 20 minutes), every other row green. Without the plant the suite is green (1230_173801_perf-wake14, c82f138771).
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | beside at start |
 |---|---|---|---|---|---|---|
