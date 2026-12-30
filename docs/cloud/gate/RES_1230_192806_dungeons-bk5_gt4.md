@@ -1,6 +1,6 @@
-# Result 1230_192806_dungeons-bk5_gt4 (part, 20:21 UTC, 1 to come)
-- branch: claude/prod-dungeons-r29; run on 3cd6d29b, 5060b25c, 6edb44ee, b7c48b20; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 1 pass, 3 not green; SCRIPT ERROR 0
+# Result 1230_192806_dungeons-bk5_gt4 (final)
+- branch: claude/prod-dungeons-r29; run on 3cd6d29b, 5060b25c, 6edb44ee, b1495e93, b7c48b20; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
+- 1 pass, 4 not green; SCRIPT ERROR 0
 
 **The first red of the four is 3cd6d29b78, with the dodger alone; the guard comes with 6edb44ee05.** One run each, all on one machine, 0 SCRIPT ERROR.
 
@@ -64,6 +64,7 @@ SUMMARY: 25/28 PASS, 3 FAIL
 | test_db_barrow_king on 3cd6d29b | - | RED (exit 1) | 162 | 3.7 | 0 | - | 3cd6d29b |
 | test_db_barrow_king on 6edb44ee | - | RED (exit 1) | 162 | 3.7 | 0 | - | 6edb44ee |
 | test_db_barrow_king on 5060b25c | - | RED (exit 1) | 165 | 3.7 | 0 | - | 5060b25c |
+| test_db_barrow_king on b1495e93 | - | RED (exit 1) | 170 | 3.7 | 0 | - | b1495e93 |
 
 test_db_barrow_king on 3cd6d29b, the failing lines:
 ```
@@ -87,4 +88,8 @@ test_db_barrow_king on 5060b25c, the failing lines:
 SUMMARY: 25/28 PASS, 3 FAIL
 ```
 
-To come: test_db_barrow_king on b1495e93
+test_db_barrow_king on b1495e93, the failing lines:
+```
+  [FAIL] BK5 beaten by one whose answer is the dodge: 107 s, 0% of his health left, 5 of his kit used, through all three phases -- boss 44%, phase 1, his blows { "dodged": 6, "hit": 1 }, flanged_mace
+SUMMARY: 27/28 PASS, 1 FAIL
+```
