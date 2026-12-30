@@ -25,6 +25,8 @@ var live: Dictionary = {}                # place id -> PlaceMoment
 var said: Array[String] = []             # the last lines told (tests)
 var sounds: Array = []                   # the last cues played, [cue, place] (tests)
 var wind_said: Dictionary = {}           # tests: a wind instead of the world's
+var prove := false                       # tests: everything is drawn, seen or not, and what comes out empty is named in `empty`
+var empty: Array[String] = []
 var _acc := 0.0
 var _gen := -1
 var _asking: PlaceMoment = null
@@ -255,7 +257,7 @@ func _light_node(r: Dictionary, b: Dictionary) -> Node3D:
 	var n := Node3D.new()
 	n.name = "Beacon"
 	var c := PoiCanvas.new(PoiStyle.make(String(r["culture"]), String(r["biome"])), Vector2(0.5, 0.5), 0.8, 0.5, 1, "intact", "low")
-	c.blob(String(b["role"]), Vector3(0.0, 0.3, 0.0), Vector3(0.18, 0.24, 0.18), 0.1)
+	PlaceMoment.lump(c, String(b["role"]), Vector3(0.0, 0.3, 0.0), Vector3(0.18, 0.24, 0.18), 0.1)
 	c.clear_border()
 	var mats: Array = pl.bodies._mats()
 	PoiBodyStand._meshes(n, PoiBody._shape(c, true, Vector3(-c.cx, -c.gy, -c.cz), false), mats[0], mats[1], float(b["m"]) + 50.0)
@@ -416,11 +418,19 @@ func shape(m: PlaceMoment, name: String, half_m: Vector2, high: float, draw: Cal
 	var n := Node3D.new()
 	n.name = name
 	var shown: bool = pl.bodies.visuals
-	if not shown and not solid:
+	if not shown and not solid and not prove:
 		return n
 	var c := PoiCanvas.new(_style(m), half_m, high, 0.5, int((pl.bodies.rows[m.id] as Dictionary)["seed"]) ^ (hash(name) & 0xFFFF), "intact", "low")
 	draw.call(c)
 	c.clear_border()
+	if prove:
+		var some := false
+		for b: int in c.vol.get_data():
+			if b != 0:
+				some = true
+				break
+		if not some:
+			empty.append("%s: %s" % [m.kind, name])
 	var made := PoiBody._shape(c, shown, Vector3(-c.cx, -c.gy, -c.cz), solid)
 	if shown:
 		var mats: Array = pl.bodies._mats()
