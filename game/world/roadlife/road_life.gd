@@ -560,12 +560,13 @@ func _hear(lv: Node, pos: Vector3, T: float) -> void:
 	if (_errands.is_empty() and _trades.is_empty()) or h < float(r.get("from_h", 8)) or h >= float(r.get("to_h", 19)) or not _somebody_by(lv, pos, float(r.get("reach_m", 9.0))):
 		return
 	var log := RoadLifeLog.of(lv.get(&"session"))
+	var gone := LandDead.of(lv.get(&"session")).road
 	for id: int in _errands:
 		var recs: Array = _errands[id]
 		var told := (recs[0] as Dictionary).duplicate()
 		told["sid"] = String(told["sid"]) + ":heard"
 		var on := errand_on(id, T)
-		if on.is_empty() or not log.memory_of(_slot(lv), String(told["sid"])).is_empty() or not log.memory_of(_slot(lv), String((recs[0] as Dictionary)["sid"])).is_empty():
+		if on.is_empty() or gone.has(String((recs[0] as Dictionary)["sid"])) or not log.memory_of(_slot(lv), String(told["sid"])).is_empty() or not log.memory_of(_slot(lv), String((recs[0] as Dictionary)["sid"])).is_empty():
 			continue
 		log.remember(_slot(lv), told, "", T, int(_talk_doc().get("remember_cap", 64)))
 		ValleyFirstHour.tell(lv, _errand_word(on, "hear"), "story")
@@ -578,7 +579,7 @@ func _hear(lv: Node, pos: Vector3, T: float) -> void:
 	for id: int in _trades:
 		var tr: Dictionary = (_trades[id] as Array)[0]
 		var t: Dictionary = tr["trade"]
-		if bool(t["back"]) or not _town_sid(lv) in [int(t["maker"]), int(t["buyer"])] or not log.memory_of(_slot(lv), String(tr["sid"])).is_empty():
+		if bool(t["back"]) or gone.has(String(tr["sid"])) or not _town_sid(lv) in [int(t["maker"]), int(t["buyer"])] or not log.memory_of(_slot(lv), String(tr["sid"])).is_empty():
 			continue
 		var note := tr.duplicate()
 		note["sid"] = today

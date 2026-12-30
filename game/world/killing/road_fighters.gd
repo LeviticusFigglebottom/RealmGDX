@@ -15,6 +15,7 @@ const GRAVE_REACH_M := 1.8
 var folk: RoadFolk = null
 var _book_s := 0.0
 var _cairns: Dictionary = {}            # "x:z" -> Node3D
+var _new: Dictionary = {}               # "x:z" of those raised in this very journey while he may be looking on
 static var _makes: RegionRoadside = null     # op_lint: static ok, main thread only: grows the cairn once
 
 static var planted_strolls_on := false  # op_lint: static ok, tests only (test_road_killed RK3): the others walk on, as if nothing had happened
@@ -413,6 +414,8 @@ func _keep_book(lv: LivingValley, dt: float) -> void:
 	for x: Dictionary in b.advance(TownMemory.tick_of(lv.session)):
 		if String(x["what"]) == "word" and _word(String(x["sid"]), x["d"]):
 			x["d"]["told"] = true
+		elif String(x["what"]) == "taken":
+			_new[_cairn_id(x["pos"])] = true
 	_raise_cairns(b)
 
 
@@ -496,9 +499,10 @@ func _raise_cairns(b: RoadDead) -> void:
 		var p := Vector3(float(g["pos"][0]), float(g["pos"][1]), float(g["pos"][2]))
 		if Vector2(p.x - at.x, p.z - at.z).length() > GRAVE_NEAR_M:
 			continue
-		var id := "%d:%d" % [roundi(p.x * 10.0), roundi(p.z * 10.0)]
+		var id := _cairn_id(g["pos"])
 		want[id] = true
-		if not _cairns.has(id) and super._unseen(p):
+		if not _cairns.has(id) and (not _new.has(id) or super._unseen(p)):
+			_new.erase(id)
 			_cairns[id] = _cairn(p, float(g["yaw"]))
 			if _cairns[id] != null:
 				lv.add_child(_cairns[id])
@@ -507,6 +511,10 @@ func _raise_cairns(b: RoadDead) -> void:
 			if _cairns[id] != null and is_instance_valid(_cairns[id]):
 				(_cairns[id] as Node).queue_free()
 			_cairns.erase(id)
+
+
+static func _cairn_id(at: Array) -> String:
+	return "%d:%d" % [roundi(float(at[0]) * 10.0), roundi(float(at[2]) * 10.0)]
 
 
 func _cairn(p: Vector3, yaw: float) -> Node3D:

@@ -67,7 +67,7 @@ func deed(sid: String, ev: int, named: bool) -> void:
 
 # ------------------------------------------------------------------ the days after
 
-## What the clock has brought by `now`: [{what: "taken", key} | {what: "word", sid, d}]. A word is given again until told() has said it arrived.
+## What the clock has brought by `now`: [{what: "taken", key, pos} | {what: "word", sid, d}]. A word is given again until told() has said it arrived.
 func advance(now: int) -> Array:
 	var out: Array = []
 	var ru := rules()
@@ -84,7 +84,7 @@ func advance(now: int) -> Array:
 		graves.append({"name": String(f["name"]), "to": String(f["to"]), "pos": (f["pos"] as Array).duplicate(), "yaw": float(f["yaw"]), "tick": int(f["tick"])})
 		if graves.size() > int(ru["graves"]):
 			graves.pop_front()
-		out.append({"what": "taken", "key": key})
+		out.append({"what": "taken", "key": key, "pos": f["pos"]})
 	var sids := broken.keys()
 	sids.sort()
 	for sid: String in sids:
