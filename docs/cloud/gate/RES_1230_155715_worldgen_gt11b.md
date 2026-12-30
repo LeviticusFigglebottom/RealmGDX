@@ -1,10 +1,10 @@
-# Result 1230_155715_worldgen_gt11b (part, 2 to come, 16:18 UTC, by GT11's second session)
+# Result 1230_155715_worldgen_gt11b (part, 1 to come, 16:21 UTC, by GT11's second session)
 - branch: claude/prod-worldgen-four-try3 @ be583258bb; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **2 pass, 4 not**; SCRIPT ERROR lines, all runs: 2
+- first runs: **3 pass, 4 not**; SCRIPT ERROR lines, all runs: 2
 
 Taken by GT11b, 16:00 UTC: test_every_script_loads, the tool zz_10, test_wall_grain, test_settlement_placement, test_settlement_planner, test_settlement_services and test_settlement_dress. **Free:** test_quarter_edge, test_quarter_edge_places, test_settlement_animals, test_settlement_looks, test_settlement_voice, test_biome_looks, test_hamlets_whole, test_quarters.
 
-Still to come: test_settlement_dress, test_settlement_planner
+Still to come: test_settlement_dress
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -14,6 +14,7 @@ Still to come: test_settlement_dress, test_settlement_planner
 | zz_10_REPAIRED_COPY | be583258bb | pass | 146 | 3.2 | 0 | 0 | 2 |
 | test_settlement_placement | be583258bb | RED | 278 | 3.2 | 0 | 0 | 2 |
 | test_settlement_services | be583258bb | RED | 193 | 3.2 | 0 | 0 | 2 |
+| test_settlement_planner | be583258bb | pass | 472 | 3.2 | 0 | 0 | 2 |
 
 ### zz_10, run 1: RED (exit 1)
 ```
@@ -254,6 +255,16 @@ FAIL settlement_hamlet_10: stall settlement_hamlet_10_s0 sells tools_weapons 48 
      camera bed settlement_hamlet_1_b0 at settlement_hamlet_1: x 339.4 z -543.4 y 24.9 yaw 124 (looks at x 333.5 z -539.5)
 FAIL settlement_hamlet_12: stall settlement_hamlet_12_s0 sells tools_weapons 48 (Belorgard 48) iron 23 (Belorgard 28)
 SETTLEMENT SERVICES: 3 FAILED
+```
+
+### test_settlement_planner, run 1: the lines asked for (6)
+```
+  seed 1 settlement_hamlet_3 fishery 75 m from the river (centre 107 m)
+  seed 2 settlement_hamlet_2 fishery 65 m from the river (centre 132 m)
+  seed 7 settlement_hamlet_3 fishery 80 m from the river (centre 98 m)
+     design setup with settlements 2054 ms; planner at most 204.5 ms a settlement
+     at most 310 places tried and 568 points looked at a settlement
+ok   it does no more work than it did (at most 450 places tried, 800 points looked at a settlement)
 ```
 
 **world/settlement/tools/zz_10.gd does not parse on be583258: the member "Sky" shadows a native class (Godot 4.8-beta5).** Give the constant another name. The row zz_10_REPAIRED_COPY is a scratch copy here with only that word changed (Sky to SkyC); its ZZ lines are below.
