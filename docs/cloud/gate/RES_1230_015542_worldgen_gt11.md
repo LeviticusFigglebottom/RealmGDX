@@ -8,7 +8,7 @@ taken by GT11, 02:07 UTC: the whole request, the six that decide first.
 1. *Safe:* old journeys (test_country_kept, all green), test_two_countries, test_region_switch, test_country_holds, test_first_evening.
 2. *The country itself must be mended:* quarters whose streets cross their edge where no way in is (quarter_edge_places, settlement_dress, dress_countries, hamlets_whole); hillforts, and one tor, on ground not raised for them (place_ground, place_room); fields under 2 m wide, "Rect2 size is negative" at settlement_dress.gd:1301; hamlet pads off their level, 19 wet cells, the rise at the bounds, the highroads out (region_pages); the ground round site pads (region_sites); no way to many places off the road (place_signs PS2); biome borders of 6 to 13 m (biome_looks); one matter for two hamlets (hamlet_book); few people out by day (wide_journey WJ4, we_settlement_sky); two milestones (roadside); the map's rim (map_rim RI5).
 3. *The test must be mended, not the game:* wide_country (names no number for the old country), db_mouths MO8 (counts exactly one), we_water_unit (its planted faults no longer bite), post_rail Y (wants more yards than it finds).
-4. *Red on the base too:* we_hamlet_sky HS5, biome_flora, modkit_pack_e2e M5, puzzles PH1 (plates), we_roof_every_km (but 10 times worse here).
+4. *Red on the base too:* we_hamlet_sky HS5, biome_flora, modkit_pack_e2e M5, puzzles PH1 (plates; not run on this base, known from the near country), we_roof_every_km (but 10 times worse here).
 
 **test_first_evening_hall is not on 580f8a80** (nor on 62c9a3d8): it came with the hall's rooms (rooms_rev, d270f6f789) on the people branches. Not run. In its place I run test_first_evening of game/tests/pr, which this branch has. The hall's evening with country number 4 can only be proved on the join: ask it there.
 
@@ -54,11 +54,12 @@ seed 32 : place_hillfort_-2072_128 stands only 0.7 m over its land
 - test_site_puzzles_by_hand, all rows but PH6: 25 of 26. PH1: six pressure plates refuse a step (s1_site_31, s2_site_30, s3_site_3, _7, _12, _23): the same fault as the known one on the near country (s3_site_12 plate4), only met more often.
 - test_site_puzzles_by_hand PH6, seeds 1 and 2: **80 of 80 places are played to their end with keys only.** The one red row in each is PH1, the plates.
 - PH6, seed 3: s3_site_28 (cult_shrine, 28 rooms) is not finished: its bell_chime pz1 on L2, room L2R06, stays unsolved. That place runs once more by itself.
-- **PH6, s3_site_28 fails every time (2 of 2):** the bell_chime pz1 in room L2R06 stays unsolved for the bot with keys. Seeds 4 and 5: 80 of 80. Seed 6 has one place that fails too; its name follows in the rows below.
+- **PH6, s3_site_28 fails every time (2 of 2):** the bell_chime pz1 in room L2R06 stays unsolved for the bot with keys. Seeds 4 and 5: 80 of 80. The places of seeds 6 and 8 are named below.
 - **PH6, s6_site_31 (warren, 8 rooms) cannot be finished by the bot:** many_way_lock pz0 in L0R06, "not to be got at: L0 pz0/key0 (0 places near it)", "no way to it". The key seems to lie where nobody can stand near it, so a player may be held up as well. A place to look at by eye.
 - **The same fault in three places: s6_site_31, s6_site_38 (barrow, L0R08) and s8_site_10 (haunted_manor, L1R07).** Each time the many_way_lock, each time its key0 with "0 places near it". This is a fault of how the lock is laid in a room, not of the country; the wide one has more dungeons, so it is met more often. For the dungeons lane.
+- **PH6, all twelve seeds: 458 of 462 places are finished by keys alone.** The four that are not: s3_site_28 (bell_chime), s6_site_31, s6_site_38 and s8_site_10 (the key0 of the many_way_lock, out of reach).
 
-Still to come: test_biome_looks (again, alone), test_poi_setpieces (again, 5400 s), test_walk_smooth (again, alone), test_walk_smooth (base 62c9a3d8), test_we_settlement_sky (again, alone), test_wide_journey (again, alone)
+Still to come: test_biome_looks (again, alone), test_poi_setpieces(again), test_walk_smooth (again, alone), test_walk_smooth (base 62c9a3d8), test_we_settlement_sky (again, alone), test_wide_journey (again, alone)
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
