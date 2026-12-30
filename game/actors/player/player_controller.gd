@@ -1861,7 +1861,11 @@ func _lock_view_score(body_origin: Vector3, to_foe: Vector3, dist: float, v: Vec
 		var him := body_origin - lens
 		var apart := absf(wrapf(atan2(-him.x, -him.z) - atan2(-(foe - lens).x, -(foe - lens).z), -PI, PI)) * 0.5
 		score -= clampf((apart - half_h * 0.55) / (half_h * 0.25), 0.0, 1.0) * 10.0 * _big
-		score -= clampf((0.9 - Vector2(him.x, him.z).length()) / 0.4, 0.0, 1.0) * 8.0 * _big      # (over his very head he is under the picture)
+		# ... nor under it: from his hips to the foe's crest has to go into the picture's height, wherever the tilt lays it
+		var half_v := deg_to_rad(_effective_cam_fov() + LOCK_ROOM_FOV_ADD) * 0.5
+		var hips := atan2(him.y + 0.95 * body_scale, maxf(Vector2(him.x, him.z).length(), 0.05))
+		var crest := atan2(body_origin.y + _foe_h * 0.95 - lens.y, maxf(Vector2(foe.x - lens.x, foe.z - lens.z).length(), 0.05))
+		score -= clampf((absf(crest - hips) * 0.5 - half_v * 0.75) / (half_v * 0.4), 0.0, 1.0) * 10.0 * _big
 		var skin := Vector2(foe.x - lens.x, foe.z - lens.z).length() - 0.5
 		score -= clampf((1.0 - skin) / 0.5, 0.0, 1.0) * 5.0 * _big
 	var space := actor.get_world_3d().direct_space_state
