@@ -94,10 +94,19 @@ static func plan(q: Dictionary, all: Array, streets: Array, height: Callable, dr
 			ring = _kept_off(ring, streets[i], q, own)
 	ring = _round_thing(ring, space)
 	var out := _trace(q, form, ring, all, own, streets, height, dry, doors, space)
-	if not (out["along"] as Array).is_empty():
+	var known := q
+	for _more in 3:
+		if (out["along"] as Array).is_empty():
+			break
 		for i: int in out["along"]:
 			ring = _taken_in(ring, streets[i])
-		out = _trace(q, form, ring, all, own, streets, height, dry, doors, space)
+		var new := _met(known, ring, streets)      # out round one road the edge comes upon the next (the same road's other arm): that leads in too
+		if not new.is_empty():
+			known = known.duplicate()
+			known["way_streets"] = Array(known.get("way_streets", [])) + Array(new)
+		out = _trace(known, form, ring, all, own, streets, height, dry, doors, space)
+		if new.is_empty():
+			break
 	out.erase("along")
 	out["fields"] = _field_runs(ring, all, streets, height, dry, space)
 	return out
@@ -127,7 +136,13 @@ static func _led_through(q: Dictionary, all: Array, streets: Array) -> PackedInt
 	for i in streets.size():
 		if not (q.get("way_streets", []) as Array).has(i):
 			ring = _kept_off(ring, streets[i], q, own)
-	ring = _round_thing(ring, q.get("space", {}))
+	return _met(q, _round_thing(ring, q.get("space", {})), streets)
+
+
+## The streets `outline` meets that the record names no way in.
+static func _met(q: Dictionary, outline_: PackedVector2Array, streets: Array) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	var ring := outline_.duplicate()
 	if ring.is_empty():
 		return out
 	ring.append(ring[0])
