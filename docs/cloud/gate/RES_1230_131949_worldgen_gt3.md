@@ -1,4 +1,4 @@
-# Result 1230_131949_worldgen_gt3 (part, 4 to come, 13:26 UTC, by GT3)
+# Result 1230_131949_worldgen_gt3 (part, 4 to come, 13:27 UTC, by GT3)
 - branch: claude/prod-country-b11-mend @ 169f77148; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: test_journey_countries.SEEDS_6_9, test_old_fences.with_the_fixture, test_village_ground, test_village_ground_seed_2.** Whoever takes one of these: name it in your RES file, and it leaves this list.
@@ -7,6 +7,13 @@
 - The fixture file will lie on the branch claude/cloud-gt3-fences, not on the hub: on the hub a runner may write only its STATUS and RES pages. Path and commit follow here.
 
 - **test_old_fences.gd does not load on a73f4df054 as it stands:** line 111 names `RegionSwitch.GROUNDED`, which that build has not. In my copy there the bare 3 stands instead; the line comes after the file is written and the run has quit, so the fixture does not depend on it.
+
+**The fixture is made: branch `claude/cloud-gt3-fences` @ 4c277de355,** one commit on your 169f771489, with nothing in it but `game/tests/saves/fixtures/old_fences_2026-12-25.json` (83,714 bytes, raw as a73f4df054 wrote it). Take it by cherry-pick, or by `git show origin/claude/cloud-gt3-fences:game/tests/saves/fixtures/old_fences_2026-12-25.json`. Its last line there:
+```
+ok   a journey of country 2 on ground 3
+OLD_FENCES: written, ["runs 52", "pieces 2666", "shapes 10", "pens 425", "solid 17", "stands 139"]
+```
+OF1 and OF2 on 169f771489 with it: the row `test_old_fences.with_the_fixture`.
 
 
 1 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
