@@ -1,5 +1,41 @@
 # Cloud DB -> lead status (dungeon kinds and sizes, bosses, loot, difficulty, life after)
 
+## HANDOFF 30 December, evening (20:35 UTC). It wins over everything below
+All is pushed; nothing lies only on my machine. Everything ran headless on Linux; one picture only was looked at (the falling stones, llvmpipe / NOT GPU-verified). Nobody has seen the new halls, the dragon's land or the lords' own bodies in them.
+
+### Branches
+| Branch | Full sha | State |
+|---|---|---|
+| `claude/cloud-db-preview` | 746495105d5d3b581ab93df7ce51e01f9e7e7c54 | **the named PREVIEW**, without the dungeons: Z's e961322be0 + halls 620b1a4d8e + `prod-ui-signs` 94d9287879 + PERF 09ae0b657f + SLOPES' cure of the crash at the title. `gdx/`, `chronicle/` = Z's e961322be0 |
+| `claude/cloud-db-preview-next` | b3d15b4beef02c7491be5e19ef75d27f2fd840fb | **the preview with the dungeons: NOT named, its list was cut short.** The above + DUNGEONS' c0846200dd + the lords' new names |
+| `claude/cloud-db-halls` | 269c4f6921bae31ae7b05acf2d62f0893050d63d | **for batch 12**, holds `-troll` and `-fall`, CREATURES' lords 1945f8037c, WEAPONS' lens12 789b0ee09e. Nothing red on it; **not READY**: test_site_kept was cut short, and test_country_kept, the mount, save_worst and loot_reach have not run on it |
+| `claude/cloud-db-queen` | 1187e67667ff3b2d127c5eb9c3f0e86b12720390 | for batch 13: halls + CREATURES' rope 38878f31a8 + MOTION's clips 053dda5f5b, their three points in. Red: test_person_foe PF8 (the rope in the right hand after the throw), CREATURES' to decide. Never filmed |
+| `claude/cloud-db-names` | 5867877a22b51ac5b7a589efe95bad6bd9947d87 | **for batch 11 (Z):** two commits on fab4e31a8e; not one suite run on that tree, the same change is green on the preview |
+| `claude/cloud-db-troll`, `claude/cloud-db-fall` | a8d58b472f07082ec89967387903d0053fdfe268, f335e829b3670f2b3e9c0610a33254b334a25c81 | contained in halls; not needed apart |
+
+### What is proved, and on which sha
+- **preview-next b3d15b4bee:** every script loads, test_site_made 8/8, killing_in_the_hall 0 failed, bosses_unit 47/47 (just before the commit, same files). op_lint and list guard 0. **Red: test_first_evening_keys 7/9** (below); **literal_lint 1 error** (804 literals, 793 allowed) and **theme_lint 10 T01**, both come with the dungeons' lane.
+- **On earlier shas of it, not repeated:** save_worst 10/10 (c0494104d4); delve_e2e 26/26, bosses_e2e 16/16, the king's ship 15/15, first evening in the hall 11/11, first evening by keys 15/15 (43714debe0, with DUNGEONS' first sha). QA played 02918fc6c5: the road, Hollowbone, two lords, the title; nothing against it but the name (changed) and a bake.
+- **Not proved:** the Lamplit Howe to its king and out by the other stair. DUNGEONS' play tool gets there by keys and wins a fight, then stops at the first riddle (QA found why: the page of the sign stays open, and the tool always types seed 1; their mended copy is `game/tests/qa/pt14/pz_howe.gd`). So my green exit of that tool (rc 0) proves only the road, the way in and one fight. **The crash at the title is cured by reading and by `test_one_mark`; only a run in a window on Windows proves it.**
+- **halls 620b1a4d8e** (its tip adds a document): data gates 112/112 (before the lens), lord_roofs 588, lord_rooms 1185, lord_bodies 379, all duels 10/10 four times, site_dungeon_build of all 28 kinds, site_dungeon_plan 149/149, mouths 25/25, mouths_walk 148/148, lord_event 47/47, lords_owe 28/28, wide_bodies 7/7, big_foe_camera 52/52, the e2e suites, posts, bots, kinds, senses, trophy, falls.
+
+### Red, and why
+**test_first_evening_keys**, on both previews. FE3: the lens is set once anew in Marta's talk, in five runs of six, without the dungeons too (INTERFACE). FE5: he strikes a man down but does not kill him within the test's 60 seconds; three runs of six. When it passed it took 10, 60 and 91 clicks. All three failures were with the dungeons in, none in the two runs without; **so I cannot rule out that they have a part in it.** I called it chance earlier today; that is a guess and not shown. The comparison that would settle it: five runs each on 746495105d and b3d15b4bee.
+
+### The next three steps
+1. **preview-next:** run the rest of the list on b3d15b4bee (save_worst, bosses_e2e, delve_e2e, lord_ship, site_way_out, one_mark, life_dungeon_defeat, howe_rumour, slain_stay_down, creature_model_turns; barrow_e2e needs REALM_REGION=0), the FE5 comparison, QA's word on the Howe. Then name it. A bake before the owner gets it (a new journey takes 82 s without). PEOPLE's df5ccd93ee comes into the one after.
+2. **halls:** site_kept, country_kept, valley_site_dungeon_mount, db_save_worst, db_loot_reach; then READY for batch 12.
+3. **Open orders:** CREATURES play the troll at tier 2 and 3 on the single stones, his numbers after that; the film of the queen; the pictures listed in `docs/cloud/db/HALLS.md`.
+
+### Letters not answered, and what waits for a word
+- The lead: may the queen's quays stand in new worlds too? Yes or no to the 23 lines of `docs/cloud/db/LORDS_REST.md`.
+- DUNGEONS: `room_at` allows 14 voxels; a room of shape `chasm` is 26 deep. In the preview it is as they have it.
+- NATURE: living trees and cattle still stand about the dragon's burnt land.
+- INTERFACE: no goal line until 21:03 for one who passes the first choice by (the lead writes to them).
+
+### Working here
+One game takes 3 to 4 GB, the evenings, save_worst and the mount 5 to 6.7 GB: those alone, else rc 137, which is no result. Never edit a tree while its suites run. New journeys are country number 3 in the previews and in batch 11 (`GROUNDED`); on that number the halls, the dragon and the Howe exist.
+
 **2026-12-24 00:57 UTC: new session started (fresh account).** The shas of the handoff match origin.
 
 **2026-12-24 17:15 UTC: new session started after the usage limit.** Goes on from `claude/cloud-db-hands` 15a6b2a7c, onto next6 0515da930.
