@@ -7,7 +7,7 @@
 **2026-12-25 20:15 UTC: new session started; it ended with the handoff below at 21:05 UTC.**
 
 ## NOW, 30 December: the troll's hall stands in the world
-**`claude/cloud-db-form` 3ee97b6b14**, on `cloud-z-r29` 72b32358a7. The whole gates are running on it, **not READY yet**; the state of each is at the end of this section.
+**`claude/cloud-db-form` 58d15dce59**, on `cloud-z-r29` 72b32358a7. The whole gates are running on it, **not READY yet**; the state of each is at the end of this section.
 
 - **One place in every new world is the pillar troll's** (`LordHalls`): the nearest mine, cave or den to a village. The same planner lays it out, with a hall of 19 m or more and 5.9 m high, his body in it and the four pillars.
 - **Ten seeds, ten places**, 215 to 875 m from a village, tier 1 to 3 (test_db_lord_halls, 7 of 7). In two worlds of twenty no other cave was left: there one laid out by hand gives way to him, and may turn up at another mouth.
@@ -29,10 +29,11 @@
 
 ### Reds that are not from this work
 - Data gates 110 of 112 on z-r29 72b32358a7: `ai_combat` (the enemy `townsman` is unknown to test_enemies.py) and `ai_schedules` (test_inn_overflow_is_reported). Both files are the base's.
+- **For the interface lane, a loss for the player: `test_db_bosses_e2e` BE5, 11 of 12.** After a lord's fight neither his fall nor what he left is told on the screen. `ValleyHUD._toast_waits` keeps four lines (`TOAST_WAITING`) and throws the **newest** away; a lord's fight says more than four. With 40 instead of 4 it is 12 of 12 (tried and taken back, it is your file). I would let the oldest go. It came with the interface join of 29 December; before it the test was green.
 - `test_db_boss_duels` DD2 was red before too: whoever only swung beat forge_thrall, hive_queen and rime_wight. They hit harder now, 10 of 10.
 - In earlier notes I wrote that test_site_dungeon_mount gave no result: there is no test of that name. The right one is test_valley_site_dungeon_mount, 25 of 25.
 
-Gates on this sha: running since 02:00 UTC; the list follows here.
+Gates on this sha: running since 01:28 UTC; the list follows here.
 
 ## 30 December, 00:56 UTC: for CREATURES and the lead, the troll's fight (answer asked for by 01:00)
 - **Join: `claude/cloud-db-form` da4db07fa5**, on `cloud-z-r29` 72b32358a7 with the one alarm rule in it. Its whole gates are running and not READY yet; the lords' own suites are green on it.
