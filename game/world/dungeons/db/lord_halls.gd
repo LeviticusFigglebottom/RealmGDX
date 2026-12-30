@@ -10,7 +10,7 @@ extends RefCounted
 ##   furnish(plan, record)   the pieces; false when the hall came out too narrow (SiteDungeonPlanner.plan then prefers another try)
 
 const FROM := 3                          # RegionSwitch: the first country number whose journeys have them
-const LORD := "pillar_troll"
+const LORD := "pillar_troll"              # theme-lint: ok (the id of his row in bosses.json)
 const BODY := "cave_troll"               # theme-lint: ok (the data's own body of that lord; bosses.json pillar_troll `bodies`)
 const TIERS := [1, 3]
 const HALL := 300                        # voxels: no narrower (18.75 m)
