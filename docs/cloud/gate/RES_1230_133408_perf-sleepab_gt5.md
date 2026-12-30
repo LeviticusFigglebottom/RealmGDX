@@ -26,7 +26,7 @@ FAIL SF3 no frame of the sleep, the wake, its save or the wait over 100 ms  [sle
 ## The answer (GT5, 14:00 UTC)
 **Yes, the red row is old, and it comes by chance: de25f95dd6 red, then green; a644a4cfdd red, then green** (four runs in turn, each alone). Two more of a644a4cfdd in 1230_131428_perf-wake6, with others beside, were red.
 - **SF1b, road_life, is one minute of the sky's clock and nothing lost (run 2, in words below):** he heard of the same travellers in both lives, at 2879640 and 2879641 in one, at 2879641 and 2879642 in the other. The test says itself that the sky's minute runs on with real seconds after the wake, and allows it 3 minutes in SF1; `met.*.first` and `.last` of road_life have no such allowance in SF1b.
-- **SF1 is a second thing and stays open:** in run 1 the people's hash differs from the third move on, in the first run of perf-wake6 the Chronicle's own hash at the last. No text is kept of those, so nothing here says why.
+- **SF1 is a second thing and stays open:** in run 1 the people's hash differs after the third move only (and agrees again after the fourth), and after the fourth the Chronicle's own hash does, 0xa4780baddcf317ef against 0x467ae27a7a4bd623: the same two values as in the first run of perf-wake6, and as GT4 had on 86ae5988. No text is kept of those, so nothing here says why.
 - SF3 was red once (run 2): 110 ms, 100 allowed.
 - On both commits test_sleep_frame keeps only a hash of each section, so 'parts at' prints two empty lines (run 1). Runs 2 to 4 are a copy of the suite with one line more, which keeps the text (`DF._texts[hash] = text`); the play is the same. That line would serve the suite itself.
 
