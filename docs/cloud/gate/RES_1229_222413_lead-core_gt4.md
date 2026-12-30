@@ -1,6 +1,6 @@
-# Result 1229_222413_lead-core_gt4 (part, 04:29 UTC, 10 to come)
+# Result 1229_222413_lead-core_gt4 (part, 04:34 UTC, 9 to come)
 - branch: claude/cloud-z-r29; run on 6cde8006, 86ae5988, fed5ee5c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 126 pass, 34 not green; SCRIPT ERROR 8
+- 126 pass, 35 not green; SCRIPT ERROR 8
 
 **Taken by GT4: part 2 of 6: rows 2, 8, 14 and so on to 1088 of the core list on 6cde8006 (182 rows).** Before all else I hold. **I go from the beginning (small ones slip ahead); whoever helps takes from row 1088 upwards: name your rows in a RES_1229_222413_lead-core page and I drop them at my next look.** A red runs once more alone and then on 86ae59887d.
 My orders let me push to RES pages and STATUS_GT4 only, not to INBOX_Z: **every red stands here at the top the moment it is known**, and in one line in STATUS_GT4.
@@ -11,7 +11,6 @@ My orders let me push to RES pages and STATUS_GT4 only, not to INBOX_Z: **every 
 - **NEW** **row 512 test_w_watch_comes WC4, for PEOPLE: after a theft seen in the square the watch knows, and never comes to him.** Twice red here (150 s, 116 minutes of the game); on 86ae59887d the guard is with him after 12 s, 9 minutes. The test is the same file. **Green on fed5ee5cde too (13 s), so it is not the ten audited commits: it came with the lanes' joins after them.** Shown by a copy: there is NO warrant: the watch "knows" (WC3 green), but `arrest_goal` is empty for the whole 150 s, so nobody is sent; he is not in a fight and no card is open (my first suspicion of 8b32a83b81 was wrong). **THE CAUSE, shown by copies on both builds: all four guards of the town are out after Brannoc Ashby, the dice cheat, and no guard takes a second warrant.** At the moment of the player's theft: here torwald_reed, garren_pike, lyra_fenwick and night_watch each hold the goal "arrest" against Brannoc for one old theft of his (deed_kind 4 at tick 1037640; all four since tick 1039920); on fed5ee5cde no guard holds any, and torwald_reed takes the player's at once. They never finish with him (still so 116 minutes of the game later). The theft is the event `dice_cheat` of data/ai/flagon_house.json ("deed": "Theft", "secret": true, 1500 ticks ago, Tobble cheated of his money; Brannoc and Wendel Marsh know of it). In the inn's own small world it stayed there; in the town's it reaches the watch, most likely by Wendel's telling (`nightly`: honest witnesses report). It came with a1f15caa74, by which the four of the Flagon's old room, Brannoc among them, are people of the town. Two things to mend, both by reading and not tried: (1) his old theft should not be a warrant of the town's watch (or be settled when he moves in); (2) "one warrant per crime" does not hold within one tick: PeopleSim gathers `_guard_intent` of all guards before any is applied (people_sim.gd:55 to 59), so all who know of a crime take it together. Either cure sets the watch free; without (2) any crime all guards hear of at once empties the town of its watch.
 - **NEW** row 482 test_sk_river_keys RK9 ("one on his way home swims it", lowest 0.00 for -1.05): red here twice and on fed5ee5cde, green on 86ae59887d: from the ten commits, 8126f7c5a2. **The test's world, not the game:** `ValleyWorld.stand_y_at` asked `ground_y_at` before; the quick way asks the landscape itself, and the test's MadeWorld (the only class that extends ValleyWorld) puts its river in `ground_y_at`. By reading, the real valley gets the same height by both. Cure: MadeWorld overrides stand_y_at too, or the last lines of stand_y_at end in `return ground_y_at(x, z)`.
 - **OPEN** row 530 test_sleep_frame SF3, a time: a frame of 117 ms in the sleep and one of 201 ms in the wait (limit 100), beside another suite. A number, no verdict: it runs alone here and alone on 86ae59887d when the list is through.
-- **OPEN** row 554 test_war_brought, 24 of 25: [LATE] a herald whom nobody hears for three hours: his card should open by itself; after 6 h it has not. Green on 25 December (093efc5f). Repeat, 86ae59887d and fed5ee5cde are queued.
 - **OLD** row 32 test_bare_foes_aim, nine rows (BF1 to BF4) of the staff's spell: the same nine with the same figures on 86ae59887d and fed5ee5cde; the test's, not the game's: GT3 has shown why (RES_1229_181704_weapons_gt3).
 - **OLD** row 92 test_news_has_words NW2: the same on 86ae59887d and on a repeat. The lines are good English for a lost caravan ("the wagons never came through", "a line of wheel marks"); the row looks for the words caravan or carts alone. The test's; "wagons" added to it cures it.
 - **OLD** row 56 test_pack_preset_off_e2e, 7 of 8: S7 the notice of a pack that is off: the same on 86ae59887d and on a repeat. By reading, the test's: it takes the FIRST line of the notice that holds "which is off", and that line is now the watchman's ("A watchman calls after the last cart ..."): two notices stand in one. The sentence itself is there, else the row's text would be empty. Let _said_off() take the line that holds the words.
@@ -22,6 +21,7 @@ My orders let me push to RES pages and STATUS_GT4 only, not to INBOX_Z: **every 
 - **OLD** row 218 test_journey_continuity JC15 (F7 to the inn and back changes the Chronicle's hash): the same row with the very same two values on 9ea60e94, 25 December, in T's table of known reds (RES_1225_111441_z-b9-core_gt4).
 - **OLD** row 518 test_fix_defeat DW1 (the pack downs him, standing still at the den): falls out differently from run to run, on 86ae59887d too: red there with GT3 (RES_1229_225045_weapons-round2_gt3), green there with GT6 (RES_1229_235501_weapons-round2b_gt6). The other 13 rows are green here.
 - **OLD** row 566 test_war_preset_old, 0 of 2 and a SCRIPT ERROR of the test (test_war_presets.gd:151): the same in every line on 86ae59887d. The crown "A Beset Crown" of this seed is at peace ("If war comes ..."), so the row that wants a war on the card fails and no envoy ever sets out. No earlier verdict on the hub: nobody has said yet whether the preset ought to begin at war (then it is the game's) or the test's seed has drifted.
+- **OLD** row 554 test_war_brought [LATE], 24 of 25: red on 86ae59887d in the same way, and twice here. The test's: to let three hours pass it waits in the Flagon hour by hour (`_flagon("wait_hour")`), but the herald has by then come up to the ruler at the inn's door, the key there means "Hear the herald" and not the rest, so the hours do not pass (once it pressed the key and heard him). Whether the card opens by itself after three hours is therefore not shown by it, right or wrong. Cure: let the hours pass away from the herald, or by the clock (ValleyOrientation.pass_minutes). It was green on 25 December (093efc5f).
 
 Row 2, raw_rng_lint check (Python): pass: 0 errors; 0 global or unseeded uses in 0 files
 
@@ -189,6 +189,7 @@ Row 308 test_db_riddle_reach is green: 77 minutes; its first try was cut by my l
 | row 644: test_town_work_time | - | PASS | 230 | 4.4 | 0 | - | 6cde8006 |
 | row 614: test_plot_warned | - | PASS | 806 | 4.8 | 0 | - | 6cde8006 |
 | row 554: test_war_brought, once more | - | RED (exit 1) | 1037 | 4.9 | 0 | - | 6cde8006 |
+| row 554: test_war_brought on fed5ee5c | - | RED (exit -15) | 276 | 4.1 | 0 | - | fed5ee5c |
 
 row 32: test_bare_foes_aim, the failing lines:
 ```
@@ -635,4 +636,17 @@ row 554: test_war_brought, once more, the failing lines:
 FAIL [LATE] a herald nobody hears for three hours: his card opens by itself, and nothing is lost  (after 6 h, card '', ["brought leaving at (-26.39338, 3.0, -10.88164)"])
 ```
 
-To come: row 326: test_creator_rules, row 344: test_valley_vitality, row 650: test_town_givers, row 662: test_valley_memory_journey, row 668: test_wild_country_nests, row 698: test_country_horse, row 530: test_sleep_frame, once more, row 530: test_sleep_frame on 86ae5988, row 554: test_war_brought on 86ae5988, row 554: test_war_brought on fed5ee5c
+row 554: test_war_brought on fed5ee5c, the failing lines:
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
+== the wars a ruler did not begin ==
+-- CALL
+  the world: old_empire, seed 6 (beset)
+region settlement hamlet_1 "Toreric" at (-540, 300): trade, green round market, 124 buildings, fenfolk, fungal_forest
+region settlement hamlet_2 "Torilmund" at (380, -500): timber, street round timber_yard, 26 buildings, fenfolk, birch_hills
+region settlement hamlet_3 "Pellilwyn" at (20, 540): grain, cross round green, 137 buildings, fenfolk, temperate_meadow
+[u_war_call] BOOT {"begin_button":true,"boot_ms":121264,"crown_button":true,"crown_card":"A Beset Crown / The Free City of Evuford, under Petra of Morabrook / One town, 1,571 people, 21,089 in the treasury. / One neighbour outweighs you: the Empire of Aliawyn can call out 740 men to your 120. If war
+```
+
+To come: row 326: test_creator_rules, row 344: test_valley_vitality, row 650: test_town_givers, row 662: test_valley_memory_journey, row 668: test_wild_country_nests, row 698: test_country_horse, row 530: test_sleep_frame, once more, row 530: test_sleep_frame on 86ae5988, row 554: test_war_brought on 86ae5988
