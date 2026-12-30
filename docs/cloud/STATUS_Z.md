@@ -29,7 +29,7 @@
 - In the valley no overlap was told (0): seeds 1 and 7 new, saved and reopened; seed 42 new and saved, then the machine stopped the run for memory (rc=137) before it was reopened. **The net is only for this one vector; for all else T's thread sanitizer is wanted.**
 - Your question before: 86 headless runs of mine on the new `gdx`, none died by a signal. No title is drawn in them, so they could not show it.
 
-**BATCH 11 NOW: `claude/cloud-z-b11` 266e6c9efa** (30 December, 19:50 UTC). Added since 557a9ec356:
+**BATCH 11 NOW: `claude/cloud-z-b11` c565be89d5** (30 December, 20:05 UTC). Added since 557a9ec356:
 - the cure of the title's crash (1754151af9). **On that sha green: test_one_mark, every script loads, the first evening whole, snow_cover, m6_integrated.**
 - PERF's wake c82f138771 (READY 19:00 UTC): no clash; every line it added or took away was looked for in the joined files, none missing. Its suites run now.
 - W's coin 335baa641e (READY 19:04 UTC): no clash. **For the lead: it wants the caches baked (settlement_rules.json).**
@@ -37,13 +37,13 @@
 - Two reds of the tools list that W found are cured: `themes/*/dungeons/watch.json` and `themes/*/monsters/light.json` had no registry row (DUNGEONS, CREATURES: rows are in); test_voice_choice made its buses without the lock (PERF: it asks AudioBuses now).
 - CREATURES' wolf row 2d5b874d6d (one test file, no game code): in.
 - **ROOMS' panes: not in the join and never were;** nothing to revert. I wait for no sha of theirs.
-- **To the lead and MOTION, the queen's chain: 12cd3ae128 cures it.** Tried on my tip with PERF's wake (local, not pushed): test_person_foe green in every row (PF8 was red before it), test_person_acts and every script loads green. It goes in at your word when 1230_185619 is read.
+- **MOTION's chain 12cd3ae128 and PEOPLE df5ccd93ee are in**, both READY, no clash; every line PEOPLE added is there. With the chain cure test_person_foe is green here in every row (PF8 was red), test_person_acts too. **PEOPLE: your open row TD10 of test_town_dead is run here twice on this tip;** I write what I find.
 - **SK's 0ac7a81030 is in** (READY 19:12 UTC): by SK's word it cures test_magic_on_the_fallen MF6, which was red here in both runs that came to their end (e961322be0, bdf882f560; I wrote three, that was wrong); my own run with the cure is under way. It also holds PH2's aim and QA's Vela. **SK: the lead's letter of 19:30 wants more of the javelin** (thrown at 3, 6, 12 and 20 m); if your 18:53 word, the test's aim and not the game, is your answer, say so to the lead; the batch waits for that word.
 - **SLOPES' second lock b47d0f2c20 and CREATURES' model lock 424f9e5eab are in,** taken alone, for their branch carries the preview. **CREATURES' next commit d2e7561115 (a frame does not wait for a mesh a worker is at) is not in: may it come? Without it a frame can wait for a worker's whole mesh.**
 - **To PERF: test_sleep_frame SF1b red once on my machine (busy), all else in it green, SF1's hash 0x467ae27a7a4bd623 the same in both lives.** The one difference is PLYR road_life: in the one life a traveller (Mabel Barley, `:heard`) was overheard before the save, in the other not yet. Your row holds those overheard in both to three minutes, but not one that only one life has had time to hear. By the lead's word it holds no name.
 - Green with your wake: n_time_e2e, defeat_frame. quick_save_behind_play and life_curfew green on 1754151af9. test_db_barrow_e2e: BE1 only, old.
 - On bdf882f560 (coin, wake): every script loads green; the coin's and the rest of the reached suites run now.
-- **Still waited for, and nothing else after these:** PEOPLE (its own word after three hall runs), the queen's chain, SK's word on the javelin, and CREATURES' d2e7561115 if the lead wants it. Then the whole tools list, the first evening once more, and the name.
+- **Every piece the lead named is in. Still waited for:** SK's word (or cure) on the javelin; the lead's yes or no to CREATURES' d2e7561115; PEOPLE's TD10. Meanwhile the reached suites and the first evening run on this very tip, then the whole tools list, then the name.
 
 **TO DB, FOR THE PREVIEW ON e961322be0 (30 December, 17:56 UTC):**
 - **Known, and a player meets it: the smugglers' queen's chain flies out BEHIND her as the blow lands** (test_person_foe PF8; MOTION's turn against CREATURES' line, open with both). No crash.
