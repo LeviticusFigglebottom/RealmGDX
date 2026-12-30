@@ -15,6 +15,7 @@ Part 6 of 6 (GT8's) from its END upwards, on the lead's word of 30 December, 00:
 - **test_l10n_pseudo_screens: OLD.** The same 5 red line(s) on 86ae59887d, with other numbers (both stand below).
   Red again alone, the same three lines: a true red of this commit, for the rooms lane.
 - test_border_walk_1: killed for memory beside other games, on both commits: no verdict. It runs again with more room.
+- **test_ws9_census_hamlet: OLD.** The same 1 red line(s) on 86ae59887d, letter for letter.
 
 Still to come: test_inn_purse, test_ws3_valley_talk_live, test_z_stations_purse, test_q6_morning_errand, test_compass_goal, test_known_land, test_place_book, test_keys_random_walk_2, test_keys_come_back_over_1, test_keys_come_back_pairs_1, test_flagon_own_hall, test_tpose_detector, test_map_place_signs, test_story_play_guilds_2, test_border_walk_1 again
 
