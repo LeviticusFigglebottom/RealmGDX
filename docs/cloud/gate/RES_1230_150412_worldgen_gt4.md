@@ -1,6 +1,6 @@
-# Result 1230_150412_worldgen_gt4 (part, 15:32 UTC, 1 to come)
+# Result 1230_150412_worldgen_gt4 (final)
 - branch: claude/prod-worldgen-four-try1; run on 3d268baf; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 1 pass, 7 not green; SCRIPT ERROR 0
+- 1 pass, 8 not green; SCRIPT ERROR 0
 
 **Taken by GT4: group A whole. Eight of nine have answered; test_settlement_doors is running.** Green: test_settlement_tiers. GT11 and GT12 have parts of B and C.
 
@@ -233,6 +233,7 @@ SUMMARY 3 FAILED
 | test_settlement_voice | - | RED (exit 1) | 282 | 3.2 | 0 | - | 3d268baf |
 | test_settlement_services | - | RED (exit 1) | 325 | 3.2 | 0 | - | 3d268baf |
 | test_settlement_start | - | RED (exit 1) | 282 | 3.1 | 0 | - | 3d268baf |
+| test_settlement_doors | --fixed-fps 60 | RED (exit 1) | 578 | 10.1 | 0 | - | 3d268baf |
 
 test_settlement_looks, the failing lines:
 ```
@@ -282,4 +283,9 @@ FAIL seed 1: hamlet_5 has an inn bed 121 m from the arrival, and the knob takes 
 SUMMARY 64/65
 ```
 
-To come: test_settlement_doors
+test_settlement_doors, the failing lines:
+```
+FAIL seed 1: 196 of 198 doors face their street
+FAIL seed 1: 197 of 198 have a clear way at knee height from the step before the door to the street
+SUMMARY 28/30
+```
