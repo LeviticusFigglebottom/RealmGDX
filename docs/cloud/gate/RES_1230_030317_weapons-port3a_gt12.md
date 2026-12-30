@@ -1,8 +1,6 @@
-# Result 1230_030317_weapons-port3a_gt12 (part, 1 to come, by GT12, 03:32 UTC)
+# Result 1230_030317_weapons-port3a_gt12 (complete, by GT12, 04:42 UTC)
 - branch: claude/prod-weapons-port-1229 @ 9bdfbfcab7; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
-- **12 pass, 9 not, 1 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 5
-
-**GT12 holds: test_combat_brains.on_base_4ea5a379.** What is not named here or below is free.
+- **13 pass, 9 not, 0 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 5
 
 **The game compiles again.** test_every_script_loads names one file only, a film tool: `tools/visual_audit/place_film.gd`, whose `_set(foe, me)` has the name of an engine method with another signature. Another name for that function should make the suite green. Not repeated: a parse error does not change by running it again.
 
@@ -16,6 +14,7 @@
 | test_caption_places | 9bdfbfca | pass | 42 | 3.3 | 0 | 2 |
 | test_combat_brains.again | 9bdfbfca | **FAIL** rc=1 | 52 | 3.2 | 0 | 0 |
 | test_combat_brains | 9bdfbfca | **FAIL** rc=1 | 54 | 3.2 | 0 | 2 |
+| test_combat_brains.on_base_4ea5a379 | 4ea5a379 | pass | 52 | 3.1 | 0 | 0 |
 | test_combat_impact_feel | 9bdfbfca | pass | 40 | 3.3 | 0 | 1 |
 | test_combat_live_rules | 9bdfbfca | pass | 145 | 4.3 | 0 | 2 |
 | test_combat_profiles | 9bdfbfca | pass | 40 | 3.2 | 0 | 1 |
