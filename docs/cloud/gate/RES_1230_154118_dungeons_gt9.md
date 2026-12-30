@@ -1,6 +1,6 @@
-# Result 1230_154118_dungeons_gt9 (part, 1 to come, by GT9)
+# Result 1230_154118_dungeons_gt9 (complete, by GT9)
 - branch: claude/prod-dungeons-r29 @ b1495e93; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **7 pass, 9 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 12
+- **7 pass, 10 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 12
 
 1 name(s) not on the branch, not run.
 
@@ -27,6 +27,7 @@
 | test_db_lord_roost | b1495e93 | pass | 313 | 4.2 | 0 |
 | test_slain_stay_down | b1495e93 | pass | 62 | 3.4 | 0 |
 | test_site_late_ways | b1495e93 | **FAIL** rc=1 | 231 | 5.0 | 0 |
+| preset_check -- --ids=last_procession,made_bearers_fire_1,made_bearers_fire_2,made_undermining_2 | b1495e93 | **FAIL** rc=1 | 277 | 3.9 | 0 |
 | test_site_composer (base fe6863b6) | fe6863b6 | **NOT RUN** | 0 |  | 0 |
 | test_barrow_road -- --seeds=11 --skills=steady,careful,novice | b1495e93 | **FAIL** rc=1 | 890 | 4.6 | 0 |
 | test_barrow_road -- --seeds=12 --skills=steady,careful,novice | b1495e93 | **FAIL** rc=1 | 724 | 4.6 | 0 |
@@ -77,6 +78,62 @@ SUMMARY: 11/12 PASS, 1 FAIL
 ```
   [FAIL] LW1 below: a grate, no ladder to climb, nothing to use (walk false, ladders ["W00"])
 SUMMARY: 10/11 PASS, 1 FAIL
+```
+
+**preset_check -- --ids=last_procession,made_bearers_fire_1,made_bearers_fire_2,made_undermining_2** @ b1495e93 (rc=1, 277 s)
+```
+... last lines:
+  space: ["L1 FIGHT_ROOM_TIGHT:L1R02:36<64"]
+  view: ok
+  play: ok
+== made_undermining_2 (seed 4242, mixed_forest): The Hanging Bridges, 16 rooms, 2 levels, digest 4e52016fde00
+  plan: ok
+  built in 11151 ms, the end seen from 0 places in the first room
+  walk: ok
+  shortcut: ok
+  space: ["L0 FIGHT_ROOM_TIGHT:L0R07:62<64"]
+  view: ok
+  play: ok
+PRESET CHECK faults=4
+```
+
+preset_check -- --ids=last_procession,made_bearers_fire_1,made_bearers_fire_2,made_undermining_2 @ b1495e93, lines asked for:
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+== last_procession (seed 4242, mixed_forest): The Last Procession, 19 rooms, 2 levels, digest da150ebfd535
+  plan: ok
+  built in 14344 ms, the end seen from 0 places in the first room
+  steps: 32 down, 53 wide, risers 4, 64 high over them, disc 98, 133697 stands (294 off the walked floor), 0 out of his reach
+  walk: ["L1 DOOR_BLOCKED_W:L1E08:L1R07:1", "L1 DOOR_BLOCKED_H:L1E08:L1R07:18"]
+  shortcut: ok
+  space: ok
+  view: ok
+  play: ok
+== made_bearers_fire_1 (seed 4242, mixed_forest): The Lamplit Howe, 15 rooms, 2 levels, digest 2ee4f8116b9f
+  plan: ok
+  built in 15081 ms, the end seen from 0 places in the first room
+  walk: ok
+  shortcut: ok
+  space: ok
+  view: ok
+  play: ok
+== made_bearers_fire_2 (seed 4242, mixed_forest): The Lamplit Howe, 15 rooms, 2 levels, digest c1715f93973e
+  plan: ok
+  built in 15869 ms, the end seen from 0 places in the first room
+  walk: ok
+  shortcut: ok
+  space: ["L1 FIGHT_ROOM_TIGHT:L1R02:36<64"]
+  view: ok
+  play: ok
+== made_undermining_2 (seed 4242, mixed_forest): The Hanging Bridges, 16 rooms, 2 levels, digest 4e52016fde00
+  plan: ok
+  built in 11151 ms, the end seen from 0 places in the first room
+  walk: ok
+  shortcut: ok
+  space: ["L0 FIGHT_ROOM_TIGHT:L0R07:62<64"]
+  view: ok
+  play: ok
+PRESET CHECK faults=4
 ```
 
 **test_site_composer (base fe6863b6)** @ fe6863b6 (rc=-2, 0 s)
