@@ -16,6 +16,13 @@ static func is_lord(spec: Dictionary) -> bool:
 	return spec.has("trophy")
 
 
+## How bloody a hide is drawn that has bled `blood` (0..1). A few cuts turn a wolf red; a great body shows them and stays what it is.
+const BLOOD_ON_THE_GREAT := 0.42
+
+static func blood_on(spec: Dictionary, blood: float) -> float:
+	return clampf(blood, 0.0, 1.0) * (BLOOD_ON_THE_GREAT if is_lord(spec) else 1.0)
+
+
 ## Which clip and how far in it, for `clip` "rear" or "strike" at `phase` (a strike's phase: 0.55 is the landing).
 ## `left_s` until it lands, `whole_s` the whole wind-up, `strike_s` the part of it that is drawn as the stroke itself.
 static func stroke(spec: Dictionary, tell: String, turns_s: float, clip: String, phase: float, left_s: float, whole_s: float, strike_s: float) -> Array:
