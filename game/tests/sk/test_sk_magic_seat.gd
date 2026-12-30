@@ -63,6 +63,10 @@ func eyes_now() -> int:
 	return CrimeWitness.witnesses(dl.store, dl.join_slot(v.local_slot), 0, at, MagicLaw.eyes(dp.observers(), at, 25.0), dp._los).size()
 
 
+func _under_roof(p: Vector3) -> bool:
+	return not v.player_actor.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3.UP * 1.7, p + Vector3.UP * 14.0, 1, [v.player_actor.get_rid()])).is_empty()
+
+
 func _cast(spell: String, at: Vector3) -> Dictionary:
 	await J.staff(self, v)
 	if not await J.ready(self, v, spell):
@@ -134,14 +138,14 @@ func _run() -> void:
 	var said: Array = []
 	var t0 := Time.get_ticks_msec()
 	while said.size() < 2 and Time.get_ticks_msec() - t0 < 240000:
-		if eyes_now() == 0 or not MagicLaw.in_town(v, here()) or MagicLaw.in_yard(v, here()):
+		if eyes_now() == 0 or not MagicLaw.in_town(v, here()) or MagicLaw.in_yard(v, here()) or _under_roof(here()):          # (in the hall the staff goes up against the beams: a touch, which the law lets pass)
 			var best := Vector3.INF
 			var most := 0
 			var obs: Array = v._deeds_presenter().observers()
 			for o: Dictionary in obs:
 				var at: Vector3 = (o["pos"] as Vector3) + (o["facing"] as Vector3) * 5.0
 				var n := obs.filter(func(q: Dictionary) -> bool: return (q["pos"] as Vector3).distance_to(at) < 12.0).size()
-				if n > most and Vector2(at.x, at.z).length() < 55.0 and not MagicLaw.in_yard(v, at):
+				if n > most and Vector2(at.x, at.z).length() < 55.0 and not MagicLaw.in_yard(v, at) and not _under_roof(at):
 					most = n
 					best = at
 			if best != Vector3.INF:
