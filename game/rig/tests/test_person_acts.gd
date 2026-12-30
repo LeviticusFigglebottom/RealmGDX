@@ -51,7 +51,7 @@ func _play(clip: StringName, secs: float, abrupt := false) -> Array:
 		if i < 50:
 			continue
 		var row := {ph = ph}
-		for b: StringName in SEEN:
+		for b: StringName in SEEN + ([&"lower_arm_r"] as Array[StringName]):
 			row[b] = (rig.bones[b] as Node3D).global_transform
 		rows.append(row)
 	rig.free()
