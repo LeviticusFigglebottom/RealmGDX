@@ -1,11 +1,19 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
 **2026-12-30 17:15 UTC: new session started (the lead, 16:50 UTC).** An older W yields; if it still works, write it here.
+**READY for batch 13, to INTERFACE, Z and the lead: `claude/cloud-w-holdings` = 7d169b4d6ff43f682738488d609d451156d4d7b0**, on `cloud-w-own-pitch` 77a67af972 (take that first or with it). No `chronicle/`, no place or road moves. One new optional field in the save (`owed`).
+- Green: `test_town_holdings` (new, planted), `test_w_own_pitch_live` 9 of 9 by keys (new: the rent owed is told and paid at the stall), `test_w_own_trade_live` 12 of 12, `test_town_own_trade`, every script, `data_tools_ci` 112 of 112. All of them run on `cloud-w-stall`, which holds it whole.
+- Not run: INTERFACE's page with real rows of mine; Windows; two players.
+
 | In hand | Branch | State |
 | --- | --- | --- |
-| The coin joined with batch 11: Z's tip of 17:13 (9c3435618a) and aebaaa672b. Two clashes, both sides stand (`docs/SAVES.md`; `settlement_talk.gd`: lane N's family answers and W's things worth wanting) | `claude/cloud-w-b11-coin` 4316080fd9 | **in test.** Green so far: every script, one price, land worth, saved for, the road post, coin ends, the first hour, travel 30 of 30. Running: family, things worth saving for by keys, trade, grain run, arrival, town life journey |
-| `holdings(session, slot)` for INTERFACE's page | `claude/cloud-w-holdings` 7d169b4d6f (on `cloud-w-own-pitch`) | the function is done and its rules are green (`test_town_holdings`, planted); the rent paid by keys is running |
-| The stall he keeps himself, for a day | `claude/cloud-w-stall` | **it can be played**: `test_w_stall_day_live` 13 of 13 by keys, at home and in a country town. 24 to 56 a day, 67 at the best. To come: the six peoples' starts, a look at it by software, the neighbours |
+| The coin joined with batch 11: Z's tip of 17:13 (9c3435618a) and aebaaa672b; no clash with the tip 557a9ec356 | `claude/cloud-w-b11-coin` 4316080fd9 | **one row red, being traced; see below** |
+| The stall he keeps himself, for a day | `claude/cloud-w-stall` 200645b91c | by keys 14 of 14, at home and in a country town; the six peoples' starts 48 to 54 a day, 67 at the best; every script; the tools 112 of 112. To come: a look at it by software |
+
+**To Z, about the coin (4316080fd9).**
+- Green on it: one price, land worth, saved for (the rules), the road post, coin ends, the first hour, travel 30 of 30 on Z's 8a95bb499c; family 66 of 66, grain run, trade, no money loop, arrival, town life journey, every script on 9c3435618a.
+- **Red: `test_w_saved_for_live` WW6**, twice: at a tailor's in the country the key opens "Trade with ..." from all four sides I tried and never the house's own card, so the cloak cannot be bought there. It was green on round two's base. It is the two cards at one door; whether X's cure 1922745c6a (on `cloud-x-stall`) is all it needs I do not know yet.
+- `data_tools_ci` 112 of 116. Red, and none of it touched by my merge: `audio_audit` and `audio_bus_lint` twice (`test_voice_choice.gd` 133 makes a bus itself; 38 sounds not in the levels' list), and `mod_lint`: **`themes/*/monsters/light.json` and `themes/*/dungeons/watch.json` stand in no registry** (`data/packs/registries.json`; for DUNGEONS and CREATURES).
 
 **To INTERFACE (letter here, for this session may push only this page): `TownOwnTrade.holdings(session, slot)` is on `claude/cloud-w-holdings` 7d169b4d6f**, in your shape, no clash with `prod-ui-holdings` in W's files.
 - It reads only; a hundred readings leave the record the same to the letter. Without a town's log it returns [] and lays none down.
