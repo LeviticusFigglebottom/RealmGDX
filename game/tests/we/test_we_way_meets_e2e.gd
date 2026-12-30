@@ -86,7 +86,7 @@ func _road(near := Vector2.INF) -> Array:
 				var q := WildEncounters._road_xz(r, s + m)
 				ok = ok and not bool(WildEncounters.town_at(v, Vector3(q.x, 0, q.y))["in_town"])
 			if ok:
-				var d := WildEncounters._road_xz(r, s + 55.0).distance_to(near) if near.is_finite() else 0.0
+				var d := WildEncounters._road_xz(r, s + 95.0).distance_to(near) if near.is_finite() else 0.0
 				if d < least:
 					least = d
 					best = [r, s]
@@ -103,6 +103,7 @@ func _until_met(kind: String, road: Array, seconds := 40.0, still_off := false) 
 	await p.frames(20)
 	await p.set_down()
 	_wild()._clear(v, v.local_slot)
+	_wild()._last_s.clear()                                   # which way he went before he was set down says nothing
 	await p.frames(5)
 	Input.action_press(&"move_forward")
 	var out := {}
@@ -130,7 +131,8 @@ func _until_met(kind: String, road: Array, seconds := 40.0, still_off := false) 
 	Input.action_release(&"move_forward")
 	await p.frames(10)
 	if out.is_empty():
-		print("  nobody: sky %s, last draw %s" % [ValleyWayMeets.sky_of(v), str(_wild().last_draw).left(500)])
+		var a := v.player_actor.global_position
+		print("  nobody: he walked to %s; sky %s; %s; way %s" % [a.snappedf(1.0), ValleyWayMeets.sky_of(v), _wild().last_draw.get("reason", ""), _st().get("way", {})])
 	return out
 
 
@@ -144,7 +146,7 @@ func _answer(e: Dictionary, id: String) -> String:
 	await p.key("E")
 	await p.frames(10)
 	var words: String = pr + " | " + p.card_text() + " | " + str(p.card_ids())
-	var ok: bool = p.press_card(id)
+	var ok: bool = await p.press_card(id)
 	await p.frames(20)
 	await p.close_all()
 	return words if ok else "NOT PRESSED: " + words
@@ -181,7 +183,7 @@ func _run() -> void:
 		if a.begins_with("part="):
 			part = a.get_slice("=", 1)
 	p = QP.new(self, "we_way_" + part)
-	var ok: bool = await p.boot(true, "old_empire", 5, {})
+	var ok: bool = await p.boot(false, "old_empire", 5, {})
 	v = p.v if ok else null
 	if v == null or v.world == null or v.world.region == null:
 		_gate("WJ0", false, "New Journey boots with the country on")
