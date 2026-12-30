@@ -3,6 +3,8 @@ extends SceneTree
 ## (WildMonsters, DungeonBestiary.warm) or the frame (CreatureCrowd.make, CreatureRig).
 ##   CM1  while one has it nobody else fills it; planted without the turns: a second one does
 ##   CM3  a frame that wants the mesh a worker is at does not wait: its beasts are drawn from the frame it is there (planted: asked plainly it waits)
+##   CM4  while a worker loads or builds one model the frame reads any beast's data and gets any model that is made (planted: under the tables' own
+##        lock, as it was, it stands still)
 ##   CM2  eight that ask at once all get the one mesh, with its coats in it
 ## godot --headless --path game --script res://creatures/tests/test_creature_model_turns.gd
 
@@ -70,6 +72,24 @@ func _no_waiting() -> void:
 	WorkerThreadPool.wait_for_task_completion(id)
 
 
+func _reads_on() -> void:
+	_fresh()
+	for planted: bool in [false, true]:
+		var by: Mutex = CreatureLibrary._lock if planted else CreatureLibrary._making
+		var has := Semaphore.new()
+		var id := WorkerThreadPool.add_task(func() -> void:
+			by.lock()
+			has.post()
+			OS.delay_msec(1200)
+			by.unlock())
+		has.wait()
+		var t0 := Time.get_ticks_msec()
+		var got := not CreatureLibrary.spec_of("deer").is_empty() and is_instance_valid(CreatureLibrary.get_model("wolf"))
+		var took := Time.get_ticks_msec() - t0
+		_ok("CM4", got and (took > 900 if planted else took < 600), "%s (%d ms)" % ["planted: under the tables' lock the frame stands still" if planted else "a frame reads on while one is made", took])
+		WorkerThreadPool.wait_for_task_completion(id)
+
+
 func _initialize() -> void:
 	for what in ASKS:
 		CreatureModel.takes_turns = true
@@ -90,5 +110,6 @@ func _initialize() -> void:
 	var coats: Texture2DArray = (w.crowd_mesh().surface_get_material(0) as ShaderMaterial).get_shader_parameter(&"coats")
 	_ok("CM2", is_same(coats, w.texture()) and coats.get_layers() == w.coats.size(), "its coats are in it (%d)" % coats.get_layers())
 	_no_waiting()
+	_reads_on()
 	print("SUMMARY: %d FAIL" % _bad)
 	quit(1 if _bad > 0 else 0)
