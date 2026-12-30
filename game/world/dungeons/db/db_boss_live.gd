@@ -422,6 +422,7 @@ func _taken_k(rec: Dictionary, dtype: String, striker: int) -> float:
 func _ready() -> void:
 	if best != null and not best.combat_hit.is_connected(on_hit):
 		best.combat_hit.connect(on_hit)
+	_learns_sounds()
 
 
 func _process(_dt: float) -> void:
@@ -1375,7 +1376,24 @@ func _cue(ph: int, what := "phase") -> void:
 
 
 const SOUNDS_REL := "dungeons/boss_sounds.json"
+const HIS_LISTS := {"place_sounds": &"pl_quake", "people_sounds": &"pe_horn_lur"}      # list -> one it holds; of the lists beside sounds.json those his sounds are in, and the valley's ear has not read by itself (it does when one first comes by a mill)
 var heard: Array = []                 # [what, the sound of game/audio it is] (tests, the newest last)
+
+func _bridge() -> WorldAudioBridge:
+	var host: Node = sd.world.get_parent() if is_instance_valid(sd) and is_instance_valid(sd.world) else null
+	var b: Variant = host.get(&"audio_bridge") if host != null else null
+	return b as WorldAudioBridge if b is WorldAudioBridge and is_instance_valid(b) else null
+
+
+## As his level is entered, not in the frame of the first blow.
+func _learns_sounds() -> void:
+	var b := _bridge()
+	if b == null or not is_instance_valid(b.sound_bank):
+		return
+	for l: String in HIS_LISTS:
+		if b.sound_bank.variants_of(HIS_LISTS[l]).is_empty():
+			b.sound_bank.add_manifest("res://audio/%s.json" % l)
+
 
 ## What a moment of his fight sounds like (boss_sounds.json: a deed in his hall by its kind, else the sound his phase names), where he is.
 func _hear(what: String, sound := "") -> void:
@@ -1389,11 +1407,10 @@ func _hear(what: String, sound := "") -> void:
 	heard.append([what, String(row[0])])
 	if heard.size() > 64:
 		heard.remove_at(0)
-	var host: Node = sd.world.get_parent() if is_instance_valid(sd) and is_instance_valid(sd.world) else null
-	var bridge: Variant = host.get(&"audio_bridge") if host != null else null
+	var bridge := _bridge()
 	var rec := boss_rec()
-	if bridge is WorldAudioBridge and is_instance_valid(bridge) and not rec.is_empty():
-		(bridge as WorldAudioBridge).play_deed(StringName(String(row[0])), best.cell_to_world(rec.cell) + Vector3(0.0, 1.2, 0.0), -1, float(row[1]), float(row[2]), float(D.get("far_m", 40.0)))
+	if bridge != null and not rec.is_empty():
+		bridge.play_deed(StringName(String(row[0])), best.cell_to_world(rec.cell) + Vector3(0.0, 1.2, 0.0), -1, float(row[1]), float(row[2]), float(D.get("far_m", 40.0)))
 
 
 ## What the fight is now (tests, a HUD): {boss, name, phase, hp, warded, anchors, dark, hazards, engaged, finished}.
