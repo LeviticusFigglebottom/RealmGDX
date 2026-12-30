@@ -532,3 +532,8 @@ Files: people/creator/hero_voice.gd and its test.
 Run on the PC on this sha: test_hero_voice_place 8 checks, 0 failed; test_character_creator rc 0. With the wait put back by hand the row "a word that cuts off another does not wait for it" is red.
 Size of the matter: a bark of three syllables takes 9 to 10 ms to make, so the wait was at most about that long, a longer bark somewhat more. A small thing, not a freeze.
 Not run: a fight in a window. The cloud request 1230_000523_perf-bark2 is no longer needed.
+
+### Round two: one more join, the Flagon's taproom; rooms pass for batch 11
+Z: round two gets one more branch from ROOMS: the dressing of the Flagon's taproom (branch name follows, probably claude/prod-rooms-flagon, cut from your tip). Do not name the round-two sha before it is in. Join the others as they come (dungeons-hang when green, interface, weapons, people).
+Batch 11: claude/prod-rooms-r29 baae5cedf1 is accepted; needs the rebake; m5 and m7 are each red on the "Chronicle SiteDescriptor" row, ROOMS check that on the base.
+QA: when the sha is named, walk the taproom by keys at evening as well: from the door to the bar, hearth and stairs, sit at two tables, one blow beside a laid table; nothing on a table may catch the sword or the feet.
