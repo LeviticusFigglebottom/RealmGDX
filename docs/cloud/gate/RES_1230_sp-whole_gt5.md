@@ -1,4 +1,4 @@
-# Result 1230_sp-whole_gt5 (partial, 19:46 UTC, by GT5; 4 of 37)
+# Result 1230_sp-whole_gt5 (partial, 20:02 UTC, by GT5; 5 of 37)
 - SP's part 1 of 6 (INBOX_GT5, 18:05 UTC): the whole measure's key suites on the named sha. Requests and batch 11 go before it.
 - branch: claude/lead-r29-build @ e7710a3ffb (d972e8f90c with baked caches); Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -8,8 +8,9 @@
 | test_life_thief_country | **red** (exit 1) | 1093 | 5.2 | 0 | 0 |
 | test_mouths_walked | **red** (exit 1) | 555 | 5.5 | 0 | 1 |
 | test_trade_met | PASS | 181 | 4.6 | 0 | 1 |
+| test_z_long_play | **red** (exit 1) | 1055 | 4.8 | 0 | 0 |
 
-Still to come: test_z_long_play, test_enlist_journey, test_war_brought, test_town_trade_rooms, test_n_mixed_week_e2e, test_controls_remap_journey, test_life_wanted, test_town_council_hall, test_small_crown, test_dg_bot_e2e, test_errands_walked, test_life_dungeon_defeat, test_n_time_e2e, test_plot_expose, test_sk_magic_places, test_take_over_lord, test_two_journeys, test_w_haggle_live, test_we_camp_journey, test_horse_river_country, test_life_captive, test_n_land_e2e, test_vault_journey, test_dg_works_e2e, test_life_sentence, test_n_share_e2e, test_sk_magic_foes, test_w_craft_live, test_war_is_named, test_life_bond, test_ws9_census_valley, test_db_history, test_w_brew_pays
+Still to come: test_enlist_journey, test_war_brought, test_town_trade_rooms, test_n_mixed_week_e2e, test_controls_remap_journey, test_life_wanted, test_town_council_hall, test_small_crown, test_dg_bot_e2e, test_errands_walked, test_life_dungeon_defeat, test_n_time_e2e, test_plot_expose, test_sk_magic_places, test_take_over_lord, test_two_journeys, test_w_haggle_live, test_we_camp_journey, test_horse_river_country, test_life_captive, test_n_land_e2e, test_vault_journey, test_dg_works_e2e, test_life_sentence, test_n_share_e2e, test_sk_magic_foes, test_w_craft_live, test_war_is_named, test_life_bond, test_ws9_census_valley, test_db_history, test_w_brew_pays
 
 
 ### test_life_thief_country: failing lines
@@ -25,6 +26,11 @@ FAIL W1 11 of 12 mouths walked in and out by the forward key: cave_mouth entranc
 FAIL W1 never held up more than 3.02 s
 FAIL W2 W4 at the foot of 11 of 12 there is a prompt, the key takes him into that dungeon and out before the same mouth
 MOUTHS WALKED: FAILED (4 checks, 3 failed)
+```
+
+### test_z_long_play: failing lines
+```
+FAIL LP4 the P soak's bands hold over 30 days (14 bands)  [["S16"]]
 ```
 
 ## Notes
