@@ -208,6 +208,16 @@ func _people(_bl: DbBossLive) -> void:
 		o.hold_t = 0.0
 		o.erase("lands_at")
 		bl._apart(rec, bl.best.sim_time)
+		var gaze := bl._gaze_at
+		bl._gaze_at = bl.best.sim_time + 9.0
+		rec.hold_t = 0.9
+		o.hold_t = 0.8
+		bl._apart(rec, bl.best.sim_time)
+		_ok(is_equal_approx(float(rec.hold_t), 0.9) and float(o.hold_t) - float(rec.hold_t) >= 0.599, "SH7 where his own cannot wait, theirs does", "%.2f and %.2f s" % [float(rec.hold_t), float(o.hold_t)])
+		bl._gaze_at = gaze
+		o.hold_t = 0.0
+		o.erase("lands_at")
+		bl._apart(rec, bl.best.sim_time)
 		_ok(is_equal_approx(float(o.windup_s), own), "SH7 and is as quick as ever the next time")
 	bl._phases(bl.fight.on_hp(0.3), 0)
 	bl.turns_until = -1.0

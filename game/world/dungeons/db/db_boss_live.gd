@@ -579,12 +579,19 @@ func _apart(rec: Dictionary, now: float) -> void:
 		if late <= 0.0 or float(o2.hold_t) <= 0.0:
 			continue
 		if o2 == rec and (_gaze_at > now or event != null and (event.at_stone() or event.charging != "")):
-			continue                                # (these go by a clock of their own)
-		o2.hold_t = float(o2.hold_t) + late
-		o2.windup_s = float(o2.windup_s) + late
-		o2.lands_at = float(o2.lands_at) + late
-		if o2 != rec:                               # (the lord's own is told anew for every blow)
-			o2["held_back"] = float(o2.get("held_back", 0.0)) + late
+			var o1: Dictionary = by[i - 1]              # (these go by a clock of their own: the other waits for them)
+			if float(o1.hold_t) > 0.0:
+				_hold_back(o1, float(o2.lands_at) + least - float(o1.lands_at), rec)
+			continue
+		_hold_back(o2, late, rec)
+
+
+func _hold_back(o: Dictionary, late: float, rec: Dictionary) -> void:
+	o.hold_t = float(o.hold_t) + late
+	o.windup_s = float(o.windup_s) + late
+	o.lands_at = float(o.lands_at) + late
+	if o != rec:                                    # (the lord's own is told anew for every blow)
+		o["held_back"] = float(o.get("held_back", 0.0)) + late
 
 
 ## In his dark one hears him before one sees him: a breath, his foot on the stone, and the crown catches what light there is.
