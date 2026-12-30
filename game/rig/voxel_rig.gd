@@ -1160,12 +1160,13 @@ const CLOAK_SLANT_K := 12.0                # 1/s ...
 const CLOAK_SLANT_MOST := 2.1              # ... and rad/s
 const CLOAK_LEFT := Vector2(0.04, 0.4)     # rad for each m/s2 with which he gets going, and at most: his cloak stays behind
 const CLOAK_MOST := 1.2                    # rad: no further out than this
+const CLOAK_AT_HIPS := 0.62
 const CLOAK_BACK := [0.12, 0.25, 0.4]      # of its length: so far down his own back is under it
 static var cloak_one_size := false         # a planted fault: a grown man's measures for everybody (test_cloak_statures)
 static var cloak_shelf := false            # a planted fault: its first link alone goes out for all that is under it (test_cloak_statures)
 static var cloak_flaps := false            # a planted fault: it follows every step at once (test_cloak_falls)
 var _cloak_want := Vector2.ZERO            # how far it has to stand off now ...
-var _cloak_off := Vector2(-1.0, 0.0)       # ... and how far it does (x: its hem, y: its first joint; m from where they lie at his back)
+var _cloak_off := Vector2(-1.0, 0.0)       # ... and how far it does (x: its hem, y: at the hips, CLOAK_AT_HIPS of its length down; m from where they lie at his back)
 var _cloak_touch := PackedVector2Array()   # what is under it: (down from the hinge, out from it; m)
 var _cloak_a := PackedFloat32Array()       # the links' angles from the plumb line, now
 var _cloak_slant := 0.0
@@ -1300,7 +1301,8 @@ func _cloak_chain(trunk: Transform3D, here: Transform3D, s: Dictionary, w: float
 		if _pinned:                                       # what is strapped over it holds it
 			a[i] = minf(a[i], back + CLOAK_PINNED * S / long)
 	_cloak_want = Vector2(_reach(must, lens, 3) - rest_d.dot(out), _reach(must, lens, 1) - rest_d.dot(out) * joints[1])
-	_cloak_off = Vector2(maxf(_reach(a, lens, 3) - rest_d.dot(out), 0.0), _reach(a, lens, 1) - rest_d.dot(out) * joints[1])
+	var hips := lerpf(_reach(a, lens, 1), _reach(a, lens, 2), (CLOAK_AT_HIPS - joints[1]) / (joints[2] - joints[1]))
+	_cloak_off = Vector2(maxf(_reach(a, lens, 3) - rest_d.dot(out), 0.0), hips - rest_d.dot(out) * CLOAK_AT_HIPS)
 	# The links laid end to end.
 	var cut := Basis(rn.cross(free).normalized(), rn, Vector3.ZERO)
 	cut.z = cut.x.cross(cut.y)

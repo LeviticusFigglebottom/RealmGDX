@@ -10,8 +10,7 @@ extends "res://rig/tests/test_cloak_falls.gd"
 ##        off and stopping, sitting, on every stature      (planted: VoxelRig.cloak_shelf, one link out at the hips and the rest plumb)
 ## Run: godot --headless --fixed-fps 60 --path game --script res://rig/tests/test_cloak_statures.gd
 
-const FROM_GROWN := 0.035           # of his height; at the hem of the height of a man as deep as he is, front to back: it hangs out as far as
-                                    # the gown under it is deep, and a child is deeper for its height
+const FROM_GROWN := 0.035           # of his height
 const BEND := 21.0                  # degrees
 const FOLK := {
 	"grown": {"sex": "m", "person_seed": 77}, "woman": {"sex": "f", "person_seed": 78},
@@ -46,7 +45,7 @@ func _run() -> void:
 		for i in 2:
 			var got: Vector3 = seen[who][i]
 			var man: Vector3 = seen["grown"][i]
-			_ok("CS1", _same(got, man), "%s, %s: out %.3f at the hips, %.3f at the hem (the grown man %.3f, %.3f); planted %s" % [who, ["standing", "walking"][i], got.x, got.y, man.x, man.y, planted[who][i]])
+			_ok("CS1", _same(got, man), "%s, %s: out %.3f at the hips, %.3f at the hem, of his height (the grown man %.3f, %.3f); planted %s" % [who, ["standing", "walking"][i], got.x, got.y, man.x, man.y, planted[who][i]])
 			_ok("CS2", got.z <= 0.0, "%s, %s: short of a leg by %.1f mm" % [who, ["standing", "walking"][i], got.z * 1000.0])
 	for who: String in ["boy", "girl", "girl2"]:
 		if planted.has(who):
@@ -95,6 +94,7 @@ func _hangs(a: RigActor) -> Array[Vector3]:
 	for pace: float in [0.0, 1.2 * _tall(a) / 26.0]:          # (the same step for his legs: a child at a man's pace strides)
 		var r := Vector3(0.0, 0.0, -INF)
 		a.rig._cloak_off.x = -1.0
+		var by := {}
 		for f in 240:
 			a.anim.speed = pace
 			a.anim.local_vel = Vector3(0.0, 0.0, pace)
@@ -105,10 +105,47 @@ func _hangs(a: RigActor) -> Array[Vector3]:
 			a.rig.sync_skin(DT)
 			if f > 90:
 				r.x = maxf(r.x, a.rig._cloak_off.y / tall)
-				r.y = maxf(r.y, a.rig._cloak_off.x / (float((a.rig.desc.physique as Dictionary).gz) / 0.8 * RigPhysique.REF_H * VoxelRig.S))
+				r.y = maxf(r.y, a.rig._cloak_off.x / tall)
 				r.z = maxf(r.z, _short(a))
+			if f > 180 and f % 6 == 0 and not VoxelRig.cloak_one_size:
+				_deep(a, by)
 		out.append(r)
+		var said := PackedStringArray()
+		for k: int in range(3, 15):
+			if by.has(k):
+				said.append("%.1f: %.1f/%.1f" % [k * 0.1, by[k].x / VoxelRig.S, by[k].y / VoxelRig.S])
+		if not said.is_empty():
+			print("  DEEP %.0f voxels tall, %.1f m/s; m below the hinge: voxels behind it as drawn/as reckoned  %s" % [_tall(a), pace, ", ".join(said)])
 	return out
+
+
+## How deep what is under the cloak is, for each tenth of a metre below its hinge: as it is drawn, and as VoxelRig reckons it.
+func _deep(a: RigActor, by: Dictionary) -> void:
+	var trunk: Transform3D = a.rig._put[1]
+	var hinge := trunk * ((a.rig._sway[VoxelRig.CLOAK_LOW] as Dictionary).at as Vector3)
+	var not_his := {1: true, 2: true, FigureOps.bone_index(&"cloak_low"): true, FigureOps.bone_index(&"cloak_mid"): true, FigureOps.bone_index(&"cloak_hem"): true}
+	for i in range(3, 9):
+		not_his[i] = true                                     # trunk, head and arms
+	for sk in a.rig.skins:
+		var arr := sk.mesh.surface_get_arrays(0)
+		var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var on: PackedInt32Array = arr[Mesh.ARRAY_BONES]
+		var wt: PackedFloat32Array = arr[Mesh.ARRAY_WEIGHTS]
+		for i in v.size():
+			var b := on[i * 4]
+			if not_his.has(b) or not a.rig._put.has(b):
+				continue
+			var p := Vector3.ZERO
+			for q in 4:
+				if wt[i * 4 + q] > 0.0:
+					p += (a.rig._put.get(on[i * 4 + q], Transform3D.IDENTITY) as Transform3D) * v[i] * wt[i * 4 + q]
+			var k := int((hinge.y - p.y) * 10.0)
+			var was: Vector2 = by.get(k, Vector2(-9.0, -9.0))
+			by[k] = Vector2(maxf(was.x, hinge.z - p.z), was.y)
+	for t in a.rig._cloak_touch:
+		var k := int(t.x * 10.0)
+		var was: Vector2 = by.get(k, Vector2(-9.0, -9.0))
+		by[k] = Vector2(was.x, maxf(was.y, t.y))
 
 
 ## The sharpest bend between two links as they are drawn (degrees), and the links' angles from the plumb line then.
