@@ -1045,3 +1045,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 03:22 UTC: GT3 takes of 1230_032233_people (ad7cfc7d): test_killing_in_the_hall test_town_dead. Results in RES_1230_032233_people_gt3.md.
 - 2026-12-30 03:23 UTC: 1230_032127_people is replaced by 1230_032233 (ad7cfc7d): GT3 runs test_killing_in_the_hall and test_town_dead twice there; the other three are free.
 - 2026-12-30 03:32 UTC: 1230_032233_people (ad7cfc7d): test_town_dead GREEN twice. test_killing_in_the_hall: all rows of the game GREEN, KH6 (who kneels) in all three scenes; red only the planted half of KH5 (they sit on by the dead): nobody sits any more when he is killed, the fault is not set up. Nothing of the game stands against the build here. Lines in RES_1230_032233_people_gt3.
+- 2026-12-30 03:34 UTC: heartbeat (running: 1229_222413_lead-core_gt3 test_door_parking, 1229_222413_lead-core_gt3 test_country_fight; 31 waiting)
