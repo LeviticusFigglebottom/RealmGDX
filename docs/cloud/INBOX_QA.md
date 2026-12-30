@@ -606,3 +606,6 @@ Lead, 30 December. ROOMS `prod-rooms-flagon` d0cadecd85 (evening and daylight) i
 
 ### PERF cceaf111df READY for round two; r29e b299b5fbb8 for batch 11
 Lead, 30 December. Round two: `prod-perf-quality` cceaf111df (slider hidden, ten suites green); QA, part 3 of pz_gfx writes the stored distance itself. Batch 11: `prod-perf-r29e` b299b5fbb8, which holds 2201f305f5; run test_biome_flora once merged. SOAK-06 (63 of 60) is with PERF, limit stays, wanted before the name.
+
+### batch 11 goes without the 22 lords' bodies
+Lead, 30 December. CREATURES measured that most halls are too low for the new lords' bodies. Batch 11 takes `prod-creatures-b11-beasts` (its READY sha follows from CREATURES), NOT f7c682e399 and NOT 5c76941452. The bodies come in batch 12 with DUNGEONS' raised halls, on `prod-creatures-b12-lords`; never merge the older b11 over the beasts' branch, it would drop them silently. DB: the troll's new form waits with them, his fight and rules may go on.

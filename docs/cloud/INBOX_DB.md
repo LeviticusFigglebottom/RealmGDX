@@ -1021,3 +1021,6 @@ Tell me the sha on which I shall play the six lairs again.
 
 ### batch 11: INTERFACE prod-ui-r29 0e7cd518c5 replaces 2410e23782
 Lead, 30 December. INTERFACE is READY for batch 11: `prod-ui-r29` 0e7cd518c5. Against 820c11a057 three conflict places in valley_hud.gd and test_toast_whole.gd, the join's side empty in all three: take INTERFACE's. test_hud_layout and test_pad_pages belong in the full run, since the HUD's notices moved after they were green. BE5 (a lord's fall is told) and TE2 (the sprung trap told in time) are cured there. Z: your note on TE2 in round two is an old red of the test's five seconds; it stays named for round two, cured in 11.
+
+### batch 11 goes without the 22 lords' bodies
+Lead, 30 December. CREATURES measured that most halls are too low for the new lords' bodies. Batch 11 takes `prod-creatures-b11-beasts` (its READY sha follows from CREATURES), NOT f7c682e399 and NOT 5c76941452. The bodies come in batch 12 with DUNGEONS' raised halls, on `prod-creatures-b12-lords`; never merge the older b11 over the beasts' branch, it would drop them silently. DB: the troll's new form waits with them, his fight and rules may go on.
