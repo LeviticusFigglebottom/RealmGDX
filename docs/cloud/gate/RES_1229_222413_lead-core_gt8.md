@@ -21,6 +21,8 @@ Taken by GT8, 22:41 UTC (late: my watcher did not wake me for it): part 6 of 6, 
 - **test_mouths_walked, 3 rows, one cause: open.** 11 of 12 mouths: cave_mouth entrance_site_3 stops 2.25 m short of point 2 of 3 at (-823.5, 35.8, 300.0), nothing before him, the ground ahead 0.05 m lower. 86ae59887d was killed for memory, it runs again with more room.
 - **test_ruler_save, RS9 to RS11:** the ruler is not the heir by name ("heir_too_small"), no succession in the annals. **OLD:** the same three rows with the same names on 86ae59887d.
 - **test_fix_companions: OLD.** FC8 (a night at the Flagon: "slept 0 min") with the same words on 86ae59887d.
+- **test_sk_magic_knobs_live: OLD.** KL3 with the same words on 86ae59887d.
+- **test_sk_magic_law, ML12: running on 86ae59887d.** Rot seen is forbidden magic, bounty 40, 5 of 5 think less of him, but nothing is said ([]).
 
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
 |---|---|---|---|---|---|
