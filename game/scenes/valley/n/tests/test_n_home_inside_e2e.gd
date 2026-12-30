@@ -21,7 +21,8 @@ extends "res://scenes/valley/n/tests/test_n_week_e2e.gd"
 ## Planted (N_INSIDE_PLANT=..., several with commas): box (the finished house one solid block again: HI01, HI03 red), nohold (the spouse is
 ## left to the schedule: HI06 red), nochest (what goes in the chest is not kept in the ledger: HI04 or HI07 red),
 ## twochest (the chest lies outside the save: what was moved after F5 stays moved: HI07 red), unset (the save forgets where
-## he set his furniture: HI07 red), stay (E at the door inside does nothing: HI09 red).
+## he set his furniture: HI07 red), stay (E at the door inside does nothing: HI09 red),
+## firewithin (the fire outside answers him at his own door, as it did: HI09 red).
 ## With a plant N_INSIDE_FAST=1 may stand for the nights of building (the sim's own deliveries): the plants are about the house.
 ## Run: godot --headless --fixed-fps 60 --path game --script res://scenes/valley/n/tests/test_n_home_inside_e2e.gd
 
@@ -41,6 +42,7 @@ func _bind() -> void:
 	land = ValleyLand.of(v)
 	n = ValleyNeeds.of(v)
 	sl = v.local_slot
+	ValleyHamlet.planted = "fire_within" if _plant("firewithin") else ""
 
 
 func _key(kc: Key) -> void:
