@@ -105,10 +105,14 @@ func tick(rec: Dictionary, who: Dictionary, now: float) -> void:
 	if _show_till > 0.0 and now >= _show_till:
 		_show(rec, "")
 	if live.finished or rec.is_empty():
-		if not rec.is_empty() and clip_of(rec) == "taken_out" and now >= float(rec.show.from) + float(rec.show.s):
+		if not rec.is_empty() and clip_of(rec) == "pulled_up" and now >= float(rec.show.from) + float(rec.show.s):      # (his hand has her up; then she goes)
+			_stands_up(rec)
+			_show(rec, "taken_out", 2.5, -1.0, true)
+		elif not rec.is_empty() and clip_of(rec) == "taken_out" and now >= float(rec.show.from) + float(rec.show.s):
 			rec.corpse_t = SitePostsLive.GONE_T
 			_show(rec, "")
 		return
+	_holds_line(rec)
 	if _hangs(rec, now):
 		return
 	_wades(rec)
@@ -350,21 +354,63 @@ func _hangs(rec: Dictionary, now: float) -> bool:
 		var b := LordPieces._box(pieces.specs[_perch])
 		var c := pieces.beside(Vector3((rec.cell as Vector3).x, pieces._floor, (rec.cell as Vector3).z), b)
 		if c.is_finite():
-			rec.cell = Vector3(c.x, pieces._floor + maxf(0.0, tide.y / S - 16.0), c.z)
+			rec.cell = Vector3(c.x, _quay_top(_perch) - PersonActs.EDGE_H / S, c.z)      # (her hands are on the edge, whatever the water does)
 			live.best._face(rec, live.best.cell_to_world(_middle(_perch)))
 		_show(rec, "hangs")
 		_say_hall("hangs")
 		live._cue(live.fight.phase, "hangs")
-	if _hung < now:
-		if clip_of(rec) == "hangs":
-			_show(rec, "")
-			rec.reel_t = 0.0
-			_perch_until = now                            # up, and over to another
+	if _hung < now and clip_of(rec) == "hangs":           # nobody did either: she has herself up again, over the edge
+		_show(rec, "pulled_up", PULLS_S)
+		_up_at = now + PULLS_S
+	if _up_at > 0.0 and now >= _up_at:                    # (she stands where the clip has carried her, and not before it has)
+		_up_at = -1.0
+		_stands_up(rec)
+		_show(rec, "")
+		rec.reel_t = 0.0
+		_perch_until = now                                # and over to another
+	if _hung < now and _up_at < 0.0:
 		return false
 	rec["db_seated"] = true
 	rec.reel_t = maxf(float(rec.reel_t), 0.2)
 	rec.reel_kind = "staggered"
 	return true
+
+
+const PULLS_S := 1.6                     # so long she takes to come up over the edge
+const GOES_UNDER_S := 2.4
+var _up_at := -1.0
+
+func _quay_top(id: String) -> float:
+	return float(pieces._floor + int((pieces.specs[id] as Dictionary).get("high", 16)))
+
+
+## Hangs she by the edge now, or is on her way up over it?
+func _by_the_edge(rec: Dictionary) -> bool:
+	return clip_of(rec) in ["hangs", "pulled_up"]
+
+
+## Where the clip has left her: up on the quay.
+func _stands_up(rec: Dictionary) -> void:
+	var at := PersonActs.placed(Transform3D(Basis(Vector3.UP, float(rec.yaw)), rec.cell as Vector3 * S), &"pulled_up", 1.0).origin / S
+	rec.cell = Vector3(at.x, _quay_top(_perch) if _perch != "" else at.y, at.z)
+
+
+## How far off and how high her hook has caught, and how high over her feet the rope of her swing hangs from: [reach_m, caught_up_m, roof_m].
+func line_of(rec: Dictionary) -> Array:
+	var me := rec.cell as Vector3
+	var to: Vector3 = _hooked.at if _hooked.has("at") else me
+	return [((to - me) * Vector3(1, 0, 1)).length() * S, (to.y - me.y) * S, maxf(2.4, (float(pieces._floor + pieces._ceil) - me.y) * S)]
+
+
+func _holds_line(rec: Dictionary) -> void:
+	var who := rec.get("person") as PersonFoe
+	if who == null or who.line == null:
+		return
+	var l := line_of(rec)
+	if _hooked.has("at"):
+		who.line.reach_m = l[0]
+		who.line.caught_up_m = l[1]
+	who.line.roof_m = l[2]
 
 
 func end_open(id: String) -> bool:
@@ -377,9 +423,13 @@ func let_go(_result: String) -> void:
 	_lay_water()
 	tide.mps = float(H.get("falls_mps", 0.5))
 	tide.to = 0.0
+	var hung := _by_the_edge(rec)
 	_show(rec, "")
-	if clip_of(rec) == "" and _hung > 0.0 and _drawn_as(rec, "taken_out"):
-		_show(rec, "taken_out", 2.5, -1.0, true)
+	if _hung > 0.0 and _drawn_as(rec, "taken_out"):
+		if hung:
+			_show(rec, "pulled_up", PULLS_S, -1.0, true)
+		else:
+			_show(rec, "taken_out", 2.5, -1.0, true)
 
 
 func phase_began(rec: Dictionary) -> void:
@@ -398,10 +448,14 @@ func ended(rec: Dictionary) -> void:
 	_lay_water()
 	tide.mps = float(H.get("falls_mps", 0.5))
 	tide.to = 0.0
+	var hung := _by_the_edge(rec)
 	if (rec.cell as Vector3).y > pieces._floor + 8.0:         # she goes in beside the quay
 		var c := pieces.beside(Vector3((rec.cell as Vector3).x, pieces._floor, (rec.cell as Vector3).z), LordPieces._box(pieces.specs[_perch])) if _perch != "" else Vector3.INF
 		if c.is_finite():
 			rec.cell = c
-	_show(rec, "sinks", 3.0, -1.0, true)
+	if hung:
+		_show(rec, "lets_go", GOES_UNDER_S, -1.0, true)      # (her hands come off the edge: that sinks her by itself)
+	else:
+		_show(rec, "sinks", 3.0, -1.0, true)
 	_say_hall("ebbs")
 	write()

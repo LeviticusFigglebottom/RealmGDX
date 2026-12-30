@@ -241,6 +241,30 @@ func _hall() -> void:
 	var let_be := LordEvent.clip_of(rec)
 	_tick(bl, 12.0, func() -> bool: return LordEvent.clip_of(rec) != "hangs")
 	_ok(not early and hung and LordEvent.clip_of(rec) != "hangs" and not bl.use_points().has("end:take_her_hand") and not bl.finished, "QU6 near her end she hangs by its edge: only then is there a hand to take; and nobody takes it, she has herself up again", "early %s, %s" % [early, let_be])
+	# QU8: the edge is a metre over her feet, whatever the water does; up comes a clip, and she stands on the quay when it is over, not before
+	var clips: Array = []
+	var edge: Array = []
+	ev._hung = -1.0
+	_tick(bl, 6.0, func() -> bool: return LordEvent.clip_of(rec) == "hangs")
+	edge.append((ev._quay_top(ev._perch) - (rec.cell as Vector3).y) * S)
+	var hangs_at := rec.cell as Vector3
+	ev._hung = bl.best.sim_time + 0.2
+	var stays := true
+	_tick(bl, 1.5, func() -> bool:
+		if clips.is_empty() or clips[-1] != LordEvent.clip_of(rec):
+			clips.append(LordEvent.clip_of(rec))
+		if LordEvent.clip_of(rec) == "pulled_up":
+			stays = stays and (rec.cell as Vector3).distance_to(hangs_at) < 0.1
+		return false)
+	_tick(bl, 1.0, func() -> bool: return LordEvent.clip_of(rec) != "pulled_up")
+	var up: Vector3 = ev._rope.get("from", rec.cell)          # (from there she goes over to another at once)
+	_ok(absf(float(edge[0]) - PersonActs.EDGE_H) < 0.02 and clips == ["hangs", "pulled_up"] and stays and absf(up.y - ev._quay_top(ev._perch)) < 0.1 and ((up - hangs_at) * Vector3(1, 0, 1)).length() * S > 0.4,
+		"QU8 she hangs a metre under the edge, is drawn up over it, and then stands on the quay", "edge %.2f m over her feet, %s, %.2f m in" % [edge[0], clips, ((up - hangs_at) * Vector3(1, 0, 1)).length() * S])
+	# QU9: how far off her hook has caught, and how high the rope of her swing hangs from
+	ev._hooked = {slot = 0, at = (rec.cell as Vector3) + Vector3(80.0, 8.0, 0.0)}
+	var l := ev.line_of(rec)
+	ev._hooked = {}
+	_ok(absf(float(l[0]) - 5.0) < 0.05 and absf(float(l[1]) - 0.5) < 0.05 and float(l[2]) > 2.3 and float(l[2]) < 14.0, "QU9 her line goes to where the hook has caught, and up to the roof over her", str(l))
 	ev._hung = -1.0
 	_tick(bl, 6.0, func() -> bool: return LordEvent.clip_of(rec) == "hangs")
 	var hand := bl.use_points().has("end:take_her_hand")
@@ -248,6 +272,16 @@ func _hall() -> void:
 	_ok(stood.size() >= 2 and bad == 0 and hand and bool(out.ok) and bl.finished, "QU6 from quay to quay, never his; and her hand can be taken", "%s, %d times on his or in the water; %s" % [stood.keys(), bad, out.text])
 	_tick(bl, 5.0)
 	_ok(ev.tide.y < 0.05, "QU6 and the water falls behind her as well", "%.2f m" % ev.tide.y)
+	# QU10: slain by the edge she lets go of it, and does not turn up beside the quay first
+	bl = _on()
+	ev = bl.event as LordSluice
+	rec = bl.boss_rec()
+	bl._phases(bl.fight.on_hp(0.2), 0)
+	(rec.ai as MonsterAI).hp = (rec.ai as MonsterAI).max_hp * 0.14
+	_tick(bl, 14.0, func() -> bool: return LordEvent.clip_of(rec) == "hangs")
+	var where := rec.cell as Vector3
+	bl.best._damage_occupant(rec, 1.0e6, "cut", 0, Vector3.FORWARD, 0, "melee")
+	_ok(not bool(rec.alive) and LordEvent.clip_of(rec) == "lets_go" and (rec.cell as Vector3).distance_to(where) < 0.1, "QU10 slain as she hangs she lets go of the edge where she is", LordEvent.clip_of(rec))
 	# QU7
 	bl = _on()
 	ev = bl.event as LordSluice
