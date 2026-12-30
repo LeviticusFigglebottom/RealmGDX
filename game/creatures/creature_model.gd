@@ -151,5 +151,16 @@ func crowd_mesh() -> ArrayMesh:
 	return out
 
 
+## The same for a frame, which does not stand still for it: null while a worker has the model.
+func crowd_mesh_if_free() -> ArrayMesh:
+	if not takes_turns:
+		return crowd_mesh()
+	if not _turn.try_lock():
+		return null
+	var out := crowd_mesh()
+	_turn.unlock()
+	return out
+
+
 func triangles() -> int:
 	return ((arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size() + ((veil[Mesh.ARRAY_INDEX] as PackedInt32Array).size() if not veil.is_empty() else 0)) / 3
