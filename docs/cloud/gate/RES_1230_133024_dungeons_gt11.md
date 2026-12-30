@@ -1,8 +1,11 @@
-# Result 1230_133024_dungeons_gt11 (part, 2 to come, 13:59 UTC, by GT11)
+# Result 1230_133024_dungeons_gt11 (part, 1 to come, 13:59 UTC, by GT11)
 - branch: claude/prod-dungeons-r29 @ 9f2ddb4d; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
 - first runs: **2 pass, 4 not**; SCRIPT ERROR lines, all runs: 0
 
 **Taken by GT11, 13:33 UTC: test_site_composer, test_db_bosses_unit, test_db_bosses_e2e, test_last_procession_live, preset_check of the two made_bearers_fire, and test_barrow_road seeds 13 and 14.** Seeds 11 and 12 are free.
+
+**In short:** db_bosses_unit and last_procession_live green. **New on this commit: the shortcut of both made_bearers_fire cannot be reached** (site_composer CO2 and preset_check; twice). Room to fight: L1R03 has 94 of 96 places, made_undermining_2 L0R07 62 of 64. The barrow road at seed 13: the careful, the steady and the novice still give up before the lord (BR2, BR4); all falls were told.
+- **test_db_bosses_e2e BE5: known, not this commit's.** The hoard's own line is cut because four notices wait already (valley_hud.gd `_toast_waits`; proved by GT9 in RES_1229_222413_lead-core_gt9). The cure fc8b72da of claude/cloud-z-notices makes it green; this branch does not hold it.
 
 **preset_check, both made_bearers_fire: 6 faults** (7cbf20d4 had 1, GT11b). New: on L1 the shortcut (mech:m_shortcut, link K02 at (445, 24, 94)) cannot be reached, in both. L1R03 has 94 places where a fight wants 96. All its lines:
 ```
@@ -42,7 +45,7 @@ BOT_ROW {"armoured":true,"blows_blocked":15,"blows_parried":3,"blows_taken":53,"
 SUMMARY: 5/9 PASS, 4 FAIL
 ```
 
-Still to come: test_barrow_road_seed14, test_db_bosses_e2e (again, alone)
+Still to come: test_barrow_road_seed14
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
