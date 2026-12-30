@@ -6,3 +6,6 @@
 |---|---|---|---|---|---|
 
 Still to come: test_ai_round_three
+
+## Notes
+- GT4 has this measurement (both requests as one, alternating, each run alone). The run here had begun already and stays as a second voice: it ran BESIDE the run of the other commit, so its times are not to be compared; only its verdict counts.
