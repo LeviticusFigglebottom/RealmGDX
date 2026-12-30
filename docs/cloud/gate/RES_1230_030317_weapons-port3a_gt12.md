@@ -1,8 +1,8 @@
-# Result 1230_030317_weapons-port3a_gt12 (part, 8 to come, by GT12, 03:23 UTC)
+# Result 1230_030317_weapons-port3a_gt12 (part, 5 to come, by GT12, 03:24 UTC)
 - branch: claude/prod-weapons-port-1229 @ 9bdfbfcab7; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
-- **8 pass, 5 not, 8 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 3
+- **11 pass, 5 not, 5 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 3
 
-**GT12 holds: test_throwing, test_combat_profiles, test_combat_rules, test_combat_impact_feel, test_big_foe_camera.again, test_combat_brains.again, test_net_flask.again, test_place_fight.again.** What is not named here or below is free.
+**GT12 holds: test_combat_impact_feel, test_big_foe_camera.again, test_combat_brains.again, test_net_flask.again, test_place_fight.again.** What is not named here or below is free.
 
 **The game compiles again.** test_every_script_loads names one file only, a film tool: `tools/visual_audit/place_film.gd`, whose `_set(foe, me)` has the name of an engine method with another signature. Another name for that function should make the suite green. Not repeated: a parse error does not change by running it again.
 
@@ -13,12 +13,15 @@
 | test_caption_places | 9bdfbfca | pass | 42 | 3.3 | 0 | 2 |
 | test_combat_brains | 9bdfbfca | **FAIL** rc=1 | 54 | 3.2 | 0 | 2 |
 | test_combat_live_rules | 9bdfbfca | pass | 145 | 4.3 | 0 | 2 |
+| test_combat_profiles | 9bdfbfca | pass | 40 | 3.2 | 0 | 1 |
+| test_combat_rules | 9bdfbfca | pass | 40 | 3.2 | 0 | 2 |
 | test_every_script_loads | 9bdfbfca | **FAIL** rc=1 | 121 | 3.2 | 1 | 0 |
 | test_foe_temper | 9bdfbfca | pass | 125 | 3.2 | 0 | 2 |
 | test_foe_throws | 9bdfbfca | pass | 157 | 4.4 | 0 | 2 |
 | test_net_flask | 9bdfbfca | **FAIL** rc=1 | 207 | 4.8 | 0 | 2 |
 | test_place_fight | 9bdfbfca | **FAIL** rc=1 | 171 | 4.5 | 0 | 2 |
 | test_quarter | 9bdfbfca | pass | 42 | 3.2 | 0 | 2 |
+| test_throwing | 9bdfbfca | pass | 159 | 4.4 | 0 | 2 |
 | test_thrown_each | 9bdfbfca | pass | 155 | 4.3 | 0 | 2 |
 | test_view_defence | 9bdfbfca | pass | 72 | 3.3 | 0 | 2 |
 
