@@ -91,8 +91,14 @@ static func over() -> Dictionary:
 	var tiers: Dictionary = (v["tiers"] as Dictionary).duplicate(true)
 	for k: String in ["houses", "must"]:                      # CT's table says what a village's core has
 		(tiers["village"] as Dictionary)[k] = t["sizes"]["village"][k]
-	return {"plan_words": v["plan_words"], "town_cultures": v["town_cultures"],                # from a town up, a people's own walls and the hall where it decides
-		"quarters": {"tiers": tiers, "by_shore": v["by_shore"], "else_kinds": v["else_kinds"], "core_acres": v["core_acres"], "reasons": v["reasons"], "lays": v["lays"], "green": v["green"], "empty_plot": v["empty_plot"], "acres": v["acres"], "beside": v["beside"], "trades": v["trades"], "names": v["names"], "sea": v["sea"], "kinds": t["quarters"], "niches": t["niches"], "sizes": t["sizes"], "peoples": t["peoples"]}}
+	return {"quarters": {"tiers": tiers, "by_shore": v["by_shore"], "else_kinds": v["else_kinds"], "core_acres": v["core_acres"], "reasons": v["reasons"], "lays": v["lays"], "green": v["green"], "empty_plot": v["empty_plot"], "acres": v["acres"], "beside": v["beside"], "trades": v["trades"], "names": v["names"], "sea": v["sea"], "kinds": t["quarters"], "niches": t["niches"], "sizes": t["sizes"], "peoples": t["peoples"]}}
+
+
+## What a country whose towns are made so too has over that (RegionSwitch.TOWNED; SettlementPlanner.towned_rules): from a town up a
+## people's own walls and the hall where it decides, and a building for every word of a town's plan.
+static func towns() -> Dictionary:
+	var v: Variant = ThemeData.load_json(GROUND)
+	return {"plan_words": v["plan_words"], "town_cultures": v["town_cultures"]} if v is Dictionary else {}
 
 
 ## What such a country has over the region's rules (RegionPlanInputs).

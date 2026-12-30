@@ -52,6 +52,8 @@ static func rules() -> Dictionary:
 ## was begun, else its towns would stand elsewhere at the next opening: no building raised for a duty the plan has none for, no
 ## footprint for a farmstead or a barn, and a barn is a barn, whatever its people build (docs/cloud/x/roles.md).
 static func rules_of(design: RegionDesign) -> Dictionary:
+	if design.country_rev >= RegionSwitch.TOWNED:
+		return towned_rules()
 	if design.country_rev >= RegionSwitch.QUARTERED or Quarter.tool_on and design.country_rev >= RegionSwitch.GROUNDED:
 		return quartered_rules()
 	return first_rules() if RegionSwitch.first(design.country_rev) else shaped_rules() if design.country_rev >= RegionSwitch.GROUNDED else rules()
@@ -86,6 +88,21 @@ static func quartered_rules() -> Dictionary:
 	if kept is Dictionary:
 		return kept
 	var r: Dictionary = RegionPlanInputs.laid_over(shaped_rules().duplicate(true), Quarter.over())
+	_cache_mutex.lock()
+	_rules_cache[key] = r
+	_cache_mutex.unlock()
+	return r
+
+
+## ... and its towns and cities as well (Quarter.towns).
+static func towned_rules() -> Dictionary:
+	var key := DataRoot.path(RULES_REL) + "#towns"
+	_cache_mutex.lock()
+	var kept: Variant = _rules_cache.get(key)
+	_cache_mutex.unlock()
+	if kept is Dictionary:
+		return kept
+	var r: Dictionary = RegionPlanInputs.laid_over(quartered_rules().duplicate(true), Quarter.towns())
 	_cache_mutex.lock()
 	_rules_cache[key] = r
 	_cache_mutex.unlock()
@@ -388,7 +405,7 @@ static func plan_footprint(type: String) -> Array:
 	return [snappedf(float(l.x + 4) / 32.0 + 0.3, 0.1), snappedf(float(l.z + 4) / 32.0 + 0.3, 0.1)]
 
 
-## The kind that is raised for a word of a town's plan where the rules have "plan_words" (the country of quarters, from a town up):
+## The kind that is raised for a word of a town's plan where the rules have "plan_words" (RegionSwitch.TOWNED, from a town up):
 ## "customs" is a toll house, "lofts" the net lofts of a fishery (tools/worldgen/plan_kinds_lint.py). Elsewhere the word itself.
 static func plan_kind(r: Dictionary, plan: Dictionary, word: String) -> String:
 	if not r.has("plan_words") or String(plan.get("tier_name", "")) in ["", "farmstead", "hamlet", "village"]:

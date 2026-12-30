@@ -1,5 +1,5 @@
 extends SceneTree
-## A town of the country of quarters has its people's own walls and hall (quarter_ground.json "town_cultures"): every name in the table
+## A town of country number 5 (RegionSwitch.TOWNED) has its people's own walls and hall (quarter_ground.json "town_cultures"): every name in the table
 ## is one a builder raises, a village has none of them, and the rules of older countries know nothing of it.
 ##   godot --headless --path game --script res://world/settlement/tests/test_town_forms.gd
 
@@ -28,7 +28,7 @@ func _unknown(cr: Dictionary, sizes: Dictionary) -> Array:
 
 
 func _run() -> void:
-	var now := SettlementPlanner.quartered_rules()
+	var now := SettlementPlanner.towned_rules()
 	var sizes: Dictionary = now["footprints"]             # the farmstead is raised from several houses: its lot is the rules'
 	var walls := {}
 	for people: String in (now["quarters"]["peoples"] as Dictionary):
@@ -45,8 +45,12 @@ func _run() -> void:
 	bad["wall_swap"]["gatehouse"] = "gate_of_air"
 	(bad["swap"] as Dictionary)["council_hall"] = "hall_of_air"
 	_ok(_unknown(bad, sizes) == ["gate_of_air", "hall_of_air"], "planted: a gate and a hall no builder raises are seen")
-	for old: Dictionary in [SettlementPlanner.first_rules(), SettlementPlanner.rules(), SettlementPlanner.shaped_rules()]:
+	for old: Dictionary in [SettlementPlanner.first_rules(), SettlementPlanner.rules(), SettlementPlanner.shaped_rules(), SettlementPlanner.quartered_rules()]:
 		var knows := (old["town_cultures"] as Dictionary).values().filter(func(c: Variant) -> bool: return c is Dictionary and (c as Dictionary).has("wall_swap_from"))
-		_ok(knows.is_empty() and not old.has("quarters"), "an older country's rules know nothing of it")
+		_ok(knows.is_empty() and not old.has("plan_words"), "an older country's rules know nothing of it")
+	var d := RegionDesign.new()
+	for rev in range(RegionSwitch.NEAR, RegionSwitch.TOWNED + 1):
+		d.country_rev = rev
+		_ok(SettlementPlanner.rules_of(d).has("plan_words") == (rev >= RegionSwitch.TOWNED), "number %d %s them" % [rev, "has" if rev >= RegionSwitch.TOWNED else "is without"])
 	print("TOWN_FORMS: ", "PASS" if fails == 0 else "FAIL %d" % fails)
 	quit(1 if fails > 0 else 0)
