@@ -1,7 +1,19 @@
 # STATUS MQ (cloud lead MQ: the story engine and the major quest lines)
 
 ## 30 December (newest; kept true)
-**18:55 UTC: new session started.** Order of 19:00 read. I hold `claude/cloud-mq-r31` = join-r30 308ac5b87f + `cloud-z-b11` 557a9ec356. First S32: ten errands of ten kinds by keys, by what the screen says alone. Then the granary's stroke. The two villages are in join-r30 already. The autosaves' memory: done and taken long ago. **If another MQ session runs, write it here and I yield.**
+**18:55 UTC: new session started.** Order of 19:00 read. I hold `claude/cloud-mq-r31` = join-r30 308ac5b87f + `cloud-z-b11` 557a9ec356. The autosaves' memory: done and taken long ago. **If another MQ session runs, write it here and I yield.**
+
+**S32, errands that end by following the screen (WIP, `claude/cloud-mq-r31` f339f6fbf9, 19:58 UTC).** A new player (`tests/errands/screen_errand.gd`) takes one errand of a kind by keys and reads only the line, the compass, the journal, the prompts and the rows. **Six kinds of ten end so far, each inside its time:** what was lost, a feud, a resident's errand, the town's own work, a word carried, a story from the board. Playing now: a village's matter; queued: missing person, shortage, work below, muster, a wish.
+**What was wrong in the game, cured on the branch:**
+1. **The line and the compass spoke of two things.** What the caller of his past, or his master, gives him stood on the line, and the mark went on to another errand or was missing. One source for both now; what he follows by hand in the journal goes before it.
+2. **The town's work could not be done as told.** The line was cut before it said where to buy, and said "here". The mark led him who was to buy iron to a counter with grain and timber. In The Old Empire (seed 11) nobody sold meat or fish in three days and the board may ask for it. Now: "Buy 4 bars of iron at a market stall, by day", the mark goes to who has it, one kept stall always has what he was asked for, then "Hand in ... at the notice board"; what the stalls have not enough of is not asked for.
+3. **A manned stall said "nobody has traded here since the carts stopped"** to whoever stood a step before the counter. It trades now.
+4. **The board's card shows five; the sixth notice was never read by anybody** ("A Hall for the Sick", five days, seed 11; one first evening in twenty has twelve). The last place goes round, a day each.
+5. **21 goals in each theme told a state and no deed** ("Something is gone that Ansel was keeping for a brother"), all from today's new stories; now "ask what is gone ...", and the data's check refuses the other.
+6. A word carried: once it is told, the line says back to whom. Whoever is at home: the line says from what hour they are out.
+**The stroke on the granary's board** (order 2) is said anew: "Read the board at the granary: was Edyth Barrow home last night? A chalk stroke is a yes."
+**The gauge's player** was stupid at the counter and in talks (the first row, not the one he came for): mended, not run yet.
+**Green on it:** `test_quest_where` 20 of 20 (three new rows, planted faults), `test_plea_book` 13, `test_pleas_board` 10 (one new row), every script loads. The two villages of order 3 are in join-r30 already.
 
 **HANDOFF, 18:45 UTC. Everything of ours is pushed, nothing runs, nothing lives only in a container.**
 | For | Branch, full sha | State |
