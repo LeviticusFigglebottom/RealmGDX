@@ -2173,6 +2173,10 @@ func _reach_layer(p: Dictionary, dt: float) -> void:
 		# Drawn and struck at once: the way back from the belt is over by the time the blow is live (half a hand on its way home bent the
 		# cut out of its line, and between two places the forearm turned half round).
 		w *= 1.0 - smoothstep(0.0, 0.8, fsm.clip_t / maxf(float(style.clip(fsm.clip).get("windup", 0.2)), 0.001))
+	elif blow_ends_reach and block_w > 0.0 and fsm != null and fsm.state == ActionFSM.State.BLOCK:
+		w *= 1.0 - block_w                       # ... and so does a guard: it counts from its first tick, and stands as soon as it can
+		if block_w > 0.98 and dt > 0.0:
+			reach_t = reach_s()                  # (done with: it does not come back when he lowers it)
 	reach_w = w
 	var to: Dictionary = RigStances.REACH_BACK if reach_back else RigStances.REACH_BELT
 	var via: Vector3 = REACH_VIA[reach_back]

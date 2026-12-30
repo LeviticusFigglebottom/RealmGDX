@@ -6,18 +6,24 @@ extends SceneTree
 ##   AW3  first person: nor do the hand and the forearm he sees
 ##   AW4  the monsters with hands, who are posed by clips of their own: raise, strike, are hurt, from the stand and back to it
 ##   AW5  the way is the arm's alone, on every live tick, with no exception: the weapon's line lies where the keys put it, as with no
-##        way, and so do its base and tip; those of a cut only then not when its edge leads better than theirs (an axe's stand 32 cm out at
-##        the blade: they swing round as it is rolled in the hand)
-##   AW6  a blow struck while the hand still comes back from the belt goes the same way when live; planted: the draw left to run on
+##        way, and so do its base and tip; those of a cut only then not when its edge leads better so (an axe's stand 32 cm out at the blade:
+##        they swing round as it is rolled in the hand), and then by no more than LEADS_CM; every cut that uses it is printed
+##   AW6  a blow struck while the hand still comes back from the belt goes the same way when live; planted: the draw left to run on;
+##        and a guard raised then stands as soon as any
+##   AW7  what hits is what is drawn, in every cut that uses its room; planted: the hitting line left where the keys had it
 ##   and no wrist bends past WRIST in any of it
-## Planted fault: old=1 looks for the arm's place anew each tick, as it was: AW2 is red.
-## Run: godot --headless --fixed-fps 60 --path game --script res://rig/tests/test_arm_ways.gd [-- only=<weapon> old=1 say=1]
+## Planted faults: room=0 allows no cut its room (LEADS_CM): AW5 is red; old=1 looks for the arm's place anew each tick, as it was: AW2 is red.
+## Run: godot --headless --fixed-fps 60 --path game --script res://rig/tests/test_arm_ways.gd [-- only=<weapon> old=1 room=0 say=1]
 
 const Finder := preload("res://tools/rig/arm_ways_finder.gd")
 const DT := 1.0 / 60.0
 const TURN := 55.0                  # degrees in a tick: what the clean cuts did before the cure
 const TURN_HAND := 65.0             # the hand that holds the haft goes round it as well
 const ASIDE_CM := 2.0
+const LEADS_CM := {"blade_1h light right": 3.1, "blade_1h heavy right": 2.7, "heavy_2h light overhead": 2.9, "heavy_2h heavy overhead": 2.3, "heavy_2h heavy right": 13.1}                 # how far base and tip of a cut may stand from the keys' place where its edge leads better so, by how the weapon is held:
+									# what the good cuts need, no more. One that needs more is to be looked at, not let through.
+const GUARD_TICKS := 12
+const STRUCK_CM := 10.0              # the shell the hitting line has (8 cm, WeaponKit.FAMILY) and half the thing hung there
 const HELD := 16                    # ticks: let go just past ActionFSM.HOLD_T, the shortest time there is for the change
 const TURN_EYES := 62.0             # (before his eyes a heavy blade itself turns by 55)
 const WRIST := 80.0
@@ -26,6 +32,8 @@ var _n := 0
 var _bad := 0
 var _only := ""
 var _all := false
+var _no_room := false
+var _users: Array = []
 
 
 func _initialize() -> void:
@@ -49,6 +57,8 @@ func _run() -> void:
 			ViewModel.fist_leaps = true
 			RigActor.roll_goes_over = false
 			RigActor.plan_leaves_no_trace = false
+		elif a == "room=0":
+			_no_room = true
 		elif a == "say=1":
 			_all = true
 	var stage := Node3D.new()
@@ -64,6 +74,7 @@ func _run() -> void:
 	if _only == "":
 		_monsters(stage)
 		_paths(stage)
+		await _struck(stage)
 		_drawn(stage)
 		var was := ArmWays.on
 		ArmWays.on = false
@@ -251,11 +262,38 @@ func _drawn(stage: Node3D) -> void:
 	var actor: RigActor = RigWorld.spawn_actor(stage, Vector3.ZERO, 0.0, mat, mat, GearLayers.hero_desc(&"soldier"))
 	actor.standalone = false
 	var bent := 0.0
+	var late := 0.0
 	for ends: bool in [true, false]:
 		RigAnimator.blow_ends_reach = ends
 		for e: String in ["rondel_dagger", "arming_sword", "flanged_mace"]:
 			Finder.equip(actor, [e, "", &"", &""])
 			CombatProfiles.bind(actor.fsm, e, &"tp")          # (at its own pace: a dagger is back before the hand is)
+			var guard := [[], []]
+			for k in 2:
+				for i in 60:
+					actor.fsm.tick(DT)
+					actor._pose(actor.anim.evaluate(DT))
+				actor.anim.reach_back = false
+				actor.anim.reach_draws = true
+				actor.anim.t = 0.0
+				actor.anim.phase = 0.0
+				actor.anim.reach_t = actor.anim.reach_s() * 0.4 if k == 1 else -1.0
+				actor.fsm.set_block(true)
+				for i in GUARD_TICKS:
+					actor.fsm.tick(DT)
+					actor._pose(actor.anim.evaluate(DT))
+				_check(actor.fsm.state == ActionFSM.State.BLOCK, "AW6 %s: he does not guard" % e)
+				guard[k] = actor.weapon_segment()
+				actor.fsm.set_block(false)
+				for i in 30:
+					actor.fsm.tick(DT)
+					actor._pose(actor.anim.evaluate(DT))
+				actor.anim.reach_t = -1.0
+			var low: float = maxf((guard[0][0] as Vector3).distance_to(guard[1][0]), (guard[0][1] as Vector3).distance_to(guard[1][1])) * 100.0
+			if ends:
+				_check(low <= ASIDE_CM, "AW6 %s: the guard raised as it is drawn stands %.1f cm beside its place after %d ticks (at most %.1f)" % [e, low, GUARD_TICKS, ASIDE_CM])
+			else:
+				late = maxf(late, low)
 			for dir: StringName in [&"right", &"left", &"overhead", &"thrust"]:
 				var seen := [[], []]
 				for k in 2:
@@ -286,7 +324,8 @@ func _drawn(stage: Node3D) -> void:
 				bent = maxf(bent, off if not ends else 0.0)
 	RigAnimator.blow_ends_reach = true
 	_check(bent > ASIDE_CM, "AW6 planted: with the draw left to run on, no cut went aside (%.1f cm)" % bent)
-	print("AW6 planted: the draw left to run on, %.1f cm aside" % bent)
+	_check(late > ASIDE_CM, "AW6 planted: with the draw left to run on, no guard was late (%.1f cm)" % late)
+	print("AW6 planted: the draw left to run on, a cut %.1f cm aside, a guard %.1f cm" % [bent, late])
 	actor.free()
 
 
@@ -298,8 +337,13 @@ func _paths(stage: Node3D) -> void:
 	var mat := StandardMaterial3D.new()
 	var actor: RigActor = RigWorld.spawn_actor(stage, Vector3.ZERO, 0.0, mat, mat, GearLayers.hero_desc(&"soldier"))
 	actor.standalone = false
-	for e: String in ["rondel_dagger", "arming_sword", "falchion", "bastard_longsword", "ash_spear", "great_dane_axe"]:
+	var used: Array[String] = []
+	var most := {}
+	for e: String in GearHolds.ROWS:
+		if (GearHolds.ROWS[e] as Array)[0] == &"none" or not VoxelGear.has_item(e):
+			continue
 		Finder.equip(actor, [e, "", &"", &""])
+		var kind := String(actor.anim.weapon_stance)
 		for heavy: bool in [false, true]:
 			for dir: StringName in [&"right", &"left", &"overhead", &"thrust"]:
 				var seen := [[], [], []]
@@ -336,9 +380,146 @@ func _paths(stage: Node3D) -> void:
 					for p in 2:
 						off[p] = maxf(off[p], (seen[0][i][p] as Vector3).distance_to(seen[1][i][p]) * 100.0)
 						line = maxf(line, ((seen[0][i][2] as Transform3D) * Vector3(0, far * p, 0)).distance_to((seen[1][i][2] as Transform3D) * Vector3(0, far * p, 0)) * 100.0)
-				_check(n > 2 and (seen[0] as Array).size() == (seen[1] as Array).size() and line <= ASIDE_CM and (maxf(off[0], off[1]) <= ASIDE_CM or dir != &"thrust" and led[1] <= led[0]), "AW5 %s %s %s: its line %.1f cm, base %.1f cm, tip %.1f cm from where the keys put them, the edge %.1f degrees off its travel, %.1f without, %d live ticks (at most %.1f cm); twice without a way differs by %.1f cm; the hand %.2f voxels off its place, %.2f without" % [e, "heavy" if heavy else "light", dir, line, off[0], off[1], led[1], led[0], n, ASIDE_CM, same, short[1], short[0]])
+				var aside := maxf(off[0], off[1])
+				var cut := "%s %s %s" % [kind, "heavy" if heavy else "light", dir]
+				var free: float = LEADS_CM.get(cut, 0.0) if not _no_room else 0.0
+				most[cut] = maxf(most.get(cut, 0.0), aside)
+				if aside > ASIDE_CM:
+					_users.append([e, heavy, dir])
+					used.append("%s (%s) %s %s: %.1f of %.1f cm, its edge %.1f degrees off its travel, %.1f without a way" % [e, kind, "heavy" if heavy else "light", dir, aside, free, led[1], led[0]])
+				_check(n > 2 and (seen[0] as Array).size() == (seen[1] as Array).size() and line <= ASIDE_CM and (aside <= ASIDE_CM or dir != &"thrust" and led[1] <= led[0] and aside <= free), "AW5 %s %s %s: its line %.1f cm, base %.1f cm, tip %.1f cm from where the keys put them, the edge %.1f degrees off its travel, %.1f without, %d live ticks (at most %.1f cm); twice without a way differs by %.1f cm; the hand %.2f voxels off its place, %.2f without" % [e, "heavy" if heavy else "light", dir, line, off[0], off[1], led[1], led[0], n, ASIDE_CM, same, short[1], short[0]])
 	ArmWays.on = true
+	print("AW5: %d cuts stand further than %.1f cm from the keys' place because their edge leads better so" % [used.size(), ASIDE_CM])
+	for u: String in used:
+		print("AW5   ", u)
+	for cut: String in LEADS_CM:
+		_check(_no_room or float(most.get(cut, 0.0)) > float(LEADS_CM[cut]) - 0.5, "AW5 %s: allowed %.1f cm, and none needs more than %.1f: take the limit down" % [cut, LEADS_CM[cut], most.get(cut, 0.0)])
 	actor.free()
+
+
+## The drawn blade of what he holds: the points of its mesh furthest out on the side it leads with, from base to tip (the weapon's axes).
+func _drawn_edge(weapon: Node3D) -> PackedVector3Array:
+	var lo := (weapon.get_node("Base") as Node3D).position.y
+	var hi := (weapon.get_node("Tip") as Node3D).position.y
+	var all := PackedVector3Array()
+	var far := -INF
+	for m: MeshInstance3D in weapon.find_children("*", "MeshInstance3D", true, false):
+		var to := weapon.global_transform.affine_inverse() * m.global_transform
+		for s in m.mesh.get_surface_count():
+			for v: Vector3 in m.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX] as PackedVector3Array:
+				var p := to * v
+				if p.y > minf(lo, hi) - 0.02 and p.y < maxf(lo, hi) + 0.02:
+					all.append(p)
+					far = maxf(far, p.z)
+	var out := PackedVector3Array()
+	for p: Vector3 in all:
+		if p.z > far - 0.03:
+			out.append(p)
+	return out
+
+
+## What hits is what is drawn: in every cut that uses its room (LEADS_CM) a small thing hung where the drawn edge passes is struck, and at that
+## moment the drawn edge is at it. Planted: the line that hits left where the keys had it.
+func _struck(stage: Node3D) -> void:
+	var mat := StandardMaterial3D.new()
+	var actor: RigActor = RigWorld.spawn_actor(stage, Vector3(0, 0, 80), 0.0, mat, mat, GearLayers.hero_desc(&"soldier"))
+	actor.standalone = false
+	var foe: RigActor = RigWorld.spawn_actor(stage, Vector3(0, 0, 90), 0.0, mat, mat, GearLayers.hero_desc(&"soldier"))
+	foe.standalone = false
+	actor.set_physics_process(false)
+	foe.set_physics_process(false)
+	var box := Hurtbox.make(foe, &"torso", AABB(Vector3.ONE * -0.02, Vector3.ONE * 0.04))
+	stage.add_child(box)
+	var red := 0
+	for u: Array in _users:
+		var way := []                                  # [the weapon's place, the hitting line] of each live tick: with its way and without
+		for on: bool in [true, false]:
+			ArmWays.on = on
+			box.global_position = Vector3(0, -50, 0)
+			await physics_frame
+			await physics_frame
+			way.append(await _cut(actor, u, box, false))
+		ArmWays.on = true
+		var edge := _drawn_edge(actor.weapon)
+		var mid := Vector3.ZERO
+		for p: Vector3 in edge:
+			mid += p / edge.size()
+		# hung where the two ways of the edge are furthest from each other
+		var k := 0
+		var apart := 0.0
+		for i in mini((way[0] as Array).size(), (way[1] as Array).size()):
+			var d := ((way[0][i] as Transform3D) * mid).distance_to((way[1][i] as Transform3D) * mid)
+			if d > apart:
+				apart = d
+				k = i
+		var at := (way[0][k] as Transform3D) * mid
+		var turned := (way[0][k] as Transform3D).basis.orthonormalized().inverse() * (way[1][k] as Transform3D).basis.orthonormalized()
+		for plant: bool in [false, true]:
+			var marks: Array = [actor.weapon.get_node("Base"), actor.weapon.get_node("Tip")]
+			var were := [marks[0].position, marks[1].position]
+			if plant:
+				for m: Node3D in marks:
+					m.position = turned * m.position
+			box.global_position = at
+			await physics_frame
+			await physics_frame
+			var hit: Array = await _cut(actor, u, box, true)
+			var gap := INF
+			if not hit.is_empty():
+				for p: Vector3 in edge:
+					gap = minf(gap, ((hit[0] as Transform3D) * p).distance_to(at) * 100.0)
+			marks[0].position = were[0]
+			marks[1].position = were[1]
+			var good := gap <= STRUCK_CM
+			var said := "AW7 %s %s %s: hung where the drawn edge passes (%.1f cm from its old way): %s" % [u[0], "heavy" if u[1] else "light", u[2], apart * 100.0, "missed" if hit.is_empty() else "struck with the edge %.1f cm from it (at most %.1f)" % [gap, STRUCK_CM]]
+			if plant:
+				red += int(not good)
+				print("AW7 planted, the line that hits left at its old place: ", said.substr(4))
+			else:
+				_check(good, said)
+	_check(red > 0, "AW7 planted: with the line that hits left at its old place every edge was at what it struck")
+	box.queue_free()
+	actor.queue_free()
+	foe.queue_free()
+
+
+## One blow of `u` [weapon, heavy, dir]. `strike`: with its hits; gives [the weapon's place as it struck] or []; else its place on each live tick.
+func _cut(actor: RigActor, u: Array, box: Hurtbox, strike: bool) -> Array:
+	if String(actor.get_meta(&"holds", "")) != String(u[0]):
+		Finder.equip(actor, [u[0], "", &"", &""])
+		actor.set_meta(&"holds", u[0])
+	var out := []
+	var struck := [false]
+	var on_hit := func(_i: Dictionary) -> void: struck[0] = true
+	actor.hit_dealt.connect(on_hit)
+	actor.fsm.hitstop = 0.0
+	for i in 60:
+		actor.fsm.tick(DT)
+		actor._pose(actor.anim.evaluate(DT))
+	actor.anim.t = 0.0
+	actor.anim.phase = 0.0
+	(box.actor as RigActor).vitals.hp = (box.actor as RigActor).vitals.max_hp
+	actor.vitals.stamina = actor.vitals.max_stamina
+	actor.fsm.begin_attack(u[2], u[1], false)
+	for i in 240:
+		actor.fsm.tick(DT)
+		actor._pose(actor.anim.evaluate(DT))
+		if strike:
+			actor._combat(DT)
+			if struck[0]:
+				out = [actor.weapon.global_transform]
+				break
+		elif actor.fsm.state == ActionFSM.State.ACTIVE:
+			out.append(actor.weapon.global_transform)
+		if actor.fsm.state == ActionFSM.State.IDLE:
+			break
+	actor.hit_dealt.disconnect(on_hit)
+	actor.fsm.hitstop = 0.0
+	for i in 240:
+		if actor.fsm.state == ActionFSM.State.IDLE:
+			break
+		actor.fsm.tick(DT)
+	return out
 
 
 ## By how many degrees the leading edge is off the way it goes, on the average of the live ticks (0: it has none).
