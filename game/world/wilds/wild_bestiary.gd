@@ -27,6 +27,9 @@ var sky := "clear"                     # the weather now (WildMonsters.sky)
 var reach_m := REACH_M                 # ground further out than this is not theirs
 var stops: Array = []                  # before which doors one that knocks stands: [stand, door, building id], the points in the world
 var at_home := Callable()              # (building id) -> bool (WildMonsters.at_home)
+var within := Callable()               # (Vector3) -> String: the house he stands in, "" for none (WildMonsters.within)
+var sign_t := 0.0                      # until it gives itself away again (WildArts `sign`)
+var signs := 0
 var smoke_s := 0.0                     # so long the smoke still lies, at smoke_at
 var smoke_at := Vector3.INF
 var smoke_fx: WildSmoke = null
@@ -85,6 +88,8 @@ func setup_wild(p_world: Object, name_of: String, bodies: Array, p_centre: Vecto
 				(c as GeometryInstance3D).layers = 1
 		if lair != "road" and not occupants.is_empty() and LairDress.wanted(String(occupants[0].figure)):      # met on the road it is far from home
 			add_child(LairDress.make(p_world, p_centre, String(occupants[0].figure), p_seed, int(occupants[0].get("coat", 0))))
+		if arts.has("grave") and not occupants.is_empty():
+			add_child(GraveDress.make(p_world, cell_to_world(occupants[0].home), float(occupants[0].yaw), p_seed))
 
 
 ## The nearest place to stand on the column of `c`, or (-1, -1, -1): the world's ground, unless it is water, a cliff or
@@ -200,6 +205,8 @@ func _let_go(rec: Dictionary, rows: Array) -> void:
 func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -> bool:
 	if not warn.is_empty() and mood != "angry":
 		return false
+	if arts.has("grave") and WildArts.held_off(self, rec, rows):
+		return false
 	if smoke_s > 0.0 and WildArts.goes_round(self, rec, rows):
 		return false
 	return super._step_one(rec, rows, out, may_sense)
@@ -221,6 +228,8 @@ func get_lock_on_candidates(slot: int = 0, lockable_only := true) -> Array:
 func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir: Vector3, hit_stop_ms: int, source: String, poise_dmg := 0.0, contact: Variant = null) -> Dictionary:
 	if (arts.get("undone_by", []) as Array).has(dtype):
 		raw = maxf(raw, 1.0e5)                # water on a whirl of grit: it falls where it stands
+	if arts.has("grave"):
+		raw = WildArts.by_daylight(self, rec, raw, dtype)
 	return super._damage_occupant(rec, raw, dtype, slot, dir, hit_stop_ms, source, poise_dmg, contact)
 
 

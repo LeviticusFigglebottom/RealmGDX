@@ -352,7 +352,7 @@ func _raise_wild(run: int) -> Vector3:
 			if String(m.species) == sp:
 				few = m.get("n", few)
 				night = bool(m.get("night_only", false))
-	var h := 23.0 if night or bool(res.get("night_only", false)) else 12.5
+	var h := 12.5 if _knows == "grave" else 23.0 if night or bool(res.get("night_only", false)) else 12.5
 	_lv.get("atmosphere_rig").call("set_hour", h, true)
 	_lv.get("ai_director").call("set_hour", h)
 	wm.hour = h
@@ -436,7 +436,10 @@ func _event(kind: String, d: Dictionary) -> void:
 	_events.append(e)
 
 
-func _fight(policy: String, run: int) -> Dictionary:
+var _knows := ""      # new+torch: a light in his hand; new+grave: by day, where he lies
+
+func _fight(p_policy: String, run: int) -> Dictionary:
+	var policy := p_policy
 	_t = 0.0
 	_events.clear()
 	_prev_state.clear()
@@ -452,8 +455,10 @@ func _fight(policy: String, run: int) -> Dictionary:
 	var hooks: CombatFeelHooks = _lv.get("combat_feel")
 	hooks.log.clear()
 	_hook_seen = 0
+	_knows = p_policy.get_slice("+", 1) if p_policy.contains("+") else ""
+	policy = p_policy
 	var stand := _reset(run)
-	await _settle(20)
+	await _settle(20 if _knows != "grave" else 330)
 	var a: Variant = _lv.get("player_actor")
 	var pc: Variant = _lv.get("player_ctrl")
 	pc.call("set_view", _view)
@@ -468,6 +473,8 @@ func _fight(policy: String, run: int) -> Dictionary:
 	while _t < _timeout_s:
 		await process_frame
 		_t += DT
+		if _knows == "torch":
+			(_lv.get("world").get("light_here") as LightHere).carry(int(_lv.get("local_slot")), (a.get("global_position") as Vector3) + Vector3.UP * 1.3, 9.0)
 		var foes := _foes()
 		var alive: Array = []
 		for r: Dictionary in foes:
@@ -486,7 +493,7 @@ func _fight(policy: String, run: int) -> Dictionary:
 		elif alive.is_empty() and not _pending_rise():
 			outcome = "win"
 			break
-		elif not _pending_rise() and _t - _last_contact_t() > 15.0 and alive.all(func(r: Dictionary) -> bool:
+		elif not _enc.begins_with("wild:") and not _pending_rise() and _t - _last_contact_t() > 15.0 and alive.all(func(r: Dictionary) -> bool:
 				return (float(r.get("hp", 0.0)) >= float(r.get("max_hp", 1.0)) - 0.01 or String(r.get("state", "")) == "flee") and not (String(r.get("state", "")) in ["windup", "active", "attack", "telegraph"])):
 			# Whoever is left never joined the fight (an occupant of the next chamber, beyond a wall the hero cannot
 			# see or strike through), or has run from it: the fight in front of him is won.
@@ -525,6 +532,7 @@ func _fight(policy: String, run: int) -> Dictionary:
 		var lms: Dictionary = _lv.get("last_melee_swing")
 		_event("lock_at_end", {"lock": String(lk2.get("target_id")) if lk2 != null else "", "locked": bool(pc.call("is_locked")),
 			"last_swing": JSON.stringify({"hit": lms.get("hit"), "target_id": lms.get("target_id"), "reach_m": lms.get("reach_m"), "reason": lms.get("reason", "")})})
+	(_lv.get("world").get("light_here") as LightHere).put_out(int(_lv.get("local_slot")))
 	a.call("command", &"move", {"dir": Vector3.ZERO})
 	a.call("command", &"block", {"on": false})
 	if _frames:
@@ -713,7 +721,7 @@ func _pull_hooks(hooks: CombatFeelHooks) -> void:
 
 func _drive(p_policy: String, run: int, a: Object, alive: Array) -> void:
 	var flank := p_policy == "flank"
-	var policy := "skilled" if flank else p_policy
+	var policy := "skilled" if flank else p_policy.get_slice("+", 0)
 	var hero: Vector3 = a.get("global_position")
 	# The target: the nearest; the threat: the nearest one winding up at him.
 	var tgt: Dictionary = {}

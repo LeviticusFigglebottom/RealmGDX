@@ -10,6 +10,11 @@ extends RefCounted
 ##   knocks     {reach_m, near_m, far_m, stops, waits_s, home_s}   by night it goes from door to door of the houses near its lair, knocks once at each,
 ##              waits, and is home by day. WildMonsters lies its lair by doors
 ##   undone_by  [kinds of harm]                            one touch of it is the end of the body; "water": rain too
+##   grave      {burns, asleep_k, walking_k, whines_m}     a dead man who has a grave (GraveDress) can be beaten by who knows how: at first light he lets
+##              be whom he fights and walks home; under a roof he does not follow, he knocks there; by day he lies in his grave, where one of
+##              `burns` ends him and any other harm counts asleep_k times and wakes him. A dog whines where he comes by
+##   sign       {from_m, every_s}                         unaware of him it gives itself away now and then, by what it does when alone: whoever comes
+##              near hears of it (animal_voices.json arts `sign`) while there is still time to go round
 
 const KNOCK_S := 4.5                    # its clip, and when the knuckle meets the wood
 const KNOCK_AT := 1.17
@@ -24,6 +29,8 @@ static func step(b: WildBestiary, rows: Array) -> void:
 	var dt := 1.0 / b.AI_HZ
 	if b.arts.has("calls"):
 		_calls(b, rows, dt)
+	if b.arts.has("sign"):
+		_sign(b, rows, dt)
 	if b.arts.has("smoke"):
 		_smoke(b, rows, dt)
 	if (b.arts.get("undone_by", []) as Array).has("water") and b.sky in ["rain", "storm", "snow"]:
@@ -76,6 +83,31 @@ static func _calls(b: WildBestiary, rows: Array, dt: float) -> void:
 ## How near he must come before the one that calls him stops calling (INF: it does not call).
 static func waits_until(b: WildBestiary) -> float:
 	return float((b.arts.calls as Dictionary).to_m) if b.arts.has("calls") and not b.by_day else INF
+
+
+# ------------------------------------------------------------------ what gives it away
+
+static func _sign(b: WildBestiary, rows: Array, dt: float) -> void:
+	b.sign_t = maxf(0.0, b.sign_t - dt)
+	if b.sign_t > 0.0 or b.mood != "" or (b.arts.has("grave") and b.by_day):      # by day his grave is the sign
+		return
+	var one := {}
+	for rec: Dictionary in b.occupants:
+		if bool(rec.alive) and bool(rec.awake):
+			return
+		if bool(rec.alive) and one.is_empty():
+			one = rec
+	if one.is_empty():
+		return
+	var at := b.cell_to_world(one.cell)
+	var hero := _nearest(b, rows, at)
+	var s: Dictionary = b.arts.sign
+	if hero == null or hero.global_position.distance_to(at) > float(s.from_m):
+		return
+	b.signs += 1
+	var every: Array = s.every_s
+	b.sign_t = RealmRng.draw_float_range(b.world_seed, int(one.uid), RealmRng.STREAM_MON_SPAWN, 9800 + b.signs, 0, float(every[0]), float(every[1]))
+	b.warned.emit(b.species, at, "sign")
 
 
 # ------------------------------------------------------------------ the smoke
@@ -171,12 +203,42 @@ static func somebody_home(lv: Node, bid: String) -> bool:
 	return anybody_in(cast.get("residents", []), bid, int(TownLife.hour_of(lv)))
 
 
+## The house whose walls `p` stands within, "" for none: his own, a home of the first town, any building of the country's towns.
+static func house_round(lv: Node, p: Vector3) -> String:
+	if lv == null or not is_instance_valid(lv):
+		return ""
+	if ValleyHouseInside.sheltered(lv):
+		return "his own"
+	var hv := ValleyLife.of(lv).provider("home_visits") as HomeVisits
+	var id := hv.inside_of(lv, p) if hv != null else ""
+	var w := lv.get(&"world") as ValleyWorld
+	if id != "" or w == null or w.region == null or w.region.design == null:
+		return id
+	return house_of_town(w.region.design.settlement_recs, p)
+
+
+## The same of the towns' own plans: past the door and within the building's extent, on its ground floor.
+static func house_of_town(recs: Array, p: Vector3) -> String:
+	var q := Vector2(p.x, p.z)
+	for rec: Dictionary in recs:
+		if (rec["pos"] as Vector2).distance_to(q) > float(rec.get("radius", 60.0)) + 60.0:
+			continue
+		for b: Dictionary in rec["buildings"]:
+			var half := SettlementPlanner.own_half(b)
+			var d := q - (b["pos"] as Vector2)
+			var out := SettlementPlanner.in_world(b, Vector2(0, 1))
+			if absf(d.dot(SettlementPlanner.in_world(b, Vector2(1, 0)))) < half.x and absf(d.dot(out)) < half.y and absf(p.y - float(b["y"])) < 3.0 \
+					and (q - (b["door"] as Vector2)).dot(out) < -0.2:
+				return String(b["id"])
+	return ""
+
+
 ## `life` of one that knocks (WildBestiary): b.stops are the places before the doors, [stand, door, building id].
 static func round_of_doors(rec: Dictionary, b: WildBestiary) -> void:
 	var dt := 1.0 / b.AI_HZ
 	var k: Dictionary = b.arts.knocks
 	if not rec.has("round"):
-		rec["round"] = {"i": 0, "wait": 3.0, "side": 1.0 if int(rec.uid) % 2 == 0 else -1.0, "since": 0.0, "due": -1.0}
+		rec["round"] = {"i": 0, "wait": 3.0, "side": 1.0 if int(rec.uid) % 2 == 0 else -1.0, "since": 0.0, "due": -1.0, "lies": float(rec.yaw)}
 	var r: Dictionary = rec["round"]
 	if float(r.due) >= 0.0:
 		r.due = float(r.due) - dt
@@ -184,6 +246,10 @@ static func round_of_doors(rec: Dictionary, b: WildBestiary) -> void:
 			b.warned.emit(b.species, b.cell_to_world(rec.cell), "knock")
 	while int(r.i) < b.stops.size() and float(r.since) == 0.0 and b.at_home.is_valid() and not bool(b.at_home.call(String(b.stops[int(r.i)][2]))):
 		r.i = int(r.i) + 1                    # nobody is in: there he does not knock
+	if b.arts.has("grave") and not b.by_day and int(r.i) < b.stops.size() and int(r.get("whined", -1)) != int(r.i) \
+			and b.cell_to_world(rec.cell).distance_to(b.stops[int(r.i)][0] as Vector3) < float((b.arts.grave as Dictionary).whines_m):
+		r["whined"] = int(r.i)
+		b.warned.emit(b.species, b.stops[int(r.i)][1] as Vector3, "dog")
 	var homeward := b.by_day or int(r.i) >= b.stops.size()
 	if float(r.wait) > 0.0 and not (b.by_day and int(r.i) < b.stops.size()):
 		r.wait = float(r.wait) - dt
@@ -197,6 +263,7 @@ static func round_of_doors(rec: Dictionary, b: WildBestiary) -> void:
 		if homeward:
 			r.i = b.stops.size() if b.by_day else 0
 			r.wait = float(k.home_s)
+			rec.yaw = float(r.lies)
 			rec.doing = "rest"
 			return
 		b._face(rec, b.stops[int(r.i)][1] as Vector3)
@@ -224,3 +291,83 @@ static func round_of_doors(rec: Dictionary, b: WildBestiary) -> void:
 			rec.cell = there
 			rec.yaw = lerp_angle(float(rec.yaw), atan2(dir.x, dir.z), 0.3)
 			return
+
+
+# ------------------------------------------------------------------ the grave
+
+const SEES_IN_M := 24.0
+
+## What he may not do: fight by daylight, unless he was woken in his grave, or follow a man under a roof. True when that was this step.
+static func held_off(b: WildBestiary, rec: Dictionary, rows: Array) -> bool:
+	if not bool(rec.alive) or float(rec.hold_t) > 0.0 or float(rec.reel_t) > 0.0:
+		return false
+	if not bool(rec.awake) and b.sim_time > float(rec.get("risen_at", INF)) + 1.0:
+		rec.erase("risen_at")                 # let be, he lies down again
+	if b.by_day and not rec.has("risen_at"):
+		_lets_be(rec)
+		return true
+	if b.within.is_valid():
+		var hero := _nearest(b, rows, b.cell_to_world(rec.cell))
+		if hero != null and hero.global_position.distance_to(b.cell_to_world(rec.cell)) < SEES_IN_M:
+			var bid := String(b.within.call(hero.global_position))
+			if bid != "":
+				if bool(rec.awake):
+					_to_that_door(b, rec, bid)
+				_lets_be(rec)
+				return true
+	return false
+
+
+static func _lets_be(rec: Dictionary) -> void:
+	rec.awake = false
+	rec.hurt_by_slot = -1
+	rec["hunt"] = {}
+	(rec.ai as MonsterAI).target_slot = -1
+
+
+## He goes to the door the man went in by, if it is one of his, and knocks there next.
+static func _to_that_door(b: WildBestiary, rec: Dictionary, bid: String) -> void:
+	var r: Dictionary = rec.get("round", {})
+	for i in b.stops.size():
+		if String(b.stops[i][2]) == bid and not r.is_empty():
+			r.i = i
+			r.wait = 0.0
+			r.since = 0.0
+
+
+## The dead man who lies in his grave within `reach` of `p` and has not been woken: [his band, him], [] for none.
+static func asleep_at(wild: WildMonsters, p: Vector3, reach: float) -> Array:
+	for w: Variant in wild.all():
+		var b := w as WildBestiary
+		if not b.arts.has("grave") or not b.by_day:
+			continue
+		for rec: Dictionary in b.occupants:
+			if bool(rec.alive) and not bool(rec.awake) and not rec.has("risen_at") and String(rec.get("doing", "")) == "rest" and b.cell_to_world(rec.cell).distance_to(p) < reach:
+				return [b, rec]
+	return []
+
+
+## Fire put to him there. True when that was his end.
+static func set_alight(b: WildBestiary, rec: Dictionary, slot: int) -> bool:
+	b._damage_occupant(rec, 10.0, "heat", slot, Vector3.FORWARD, 0, "torch")
+	if bool(rec.alive):
+		return false
+	b.warned.emit(b.species, b.cell_to_world(rec.cell), "burns")
+	if b.is_inside_tree() and b.visuals_on:
+		var fx := WildSmoke.make(1.3, 14.0)
+		b.add_child(fx)
+		fx.global_position = b.cell_to_world(rec.cell)
+	return true
+
+
+## What a blow of `dtype` that would take `raw` takes from him by day.
+static func by_daylight(b: WildBestiary, rec: Dictionary, raw: float, dtype: String) -> float:
+	if not b.by_day or not bool(rec.alive) or rec.has("risen_at"):
+		return raw
+	var g: Dictionary = b.arts.grave
+	if (g.burns as Array).has(dtype):
+		return maxf(raw, 1.0e5)
+	if String(rec.get("doing", "")) != "rest":
+		return raw * float(g.walking_k)       # on his way home he does not turn round
+	rec["risen_at"] = b.sim_time
+	return raw * float(g.asleep_k)

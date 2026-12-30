@@ -10064,6 +10064,8 @@
     "valley.hall.signed": "You write your name under the others and blow on the ink.",
     "valley.hall.line_ale": "Good ale, a good fire, and nobody asked me my business.",
     "valley.hall.line_stair": "Slept sound. The third stair creaks.",
-    "valley.hall.line_road": "Off at first light. If I am not back, I was here."
+    "valley.hall.line_road": "Off at first light. If I am not back, I was here.",
+    "valley.grave.burn": "[@interact] Put your flame to the dead man",
+    "valley.grave.burnt": "He burns without a sound. Nobody will knock tonight."
   }
 }

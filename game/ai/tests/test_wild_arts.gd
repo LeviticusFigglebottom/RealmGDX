@@ -8,6 +8,8 @@ extends SceneTree
 ##   WA7  who knocks lives alone, who calls in a borrowed voice with one other at most; a snatcher has a snatcher's life and blow, not a griffin's
 ##   WA8  who flees and is let be gets away and forgets him; who flees and cannot get away turns on him: none hangs out of reach for good
 ##   WA9  what is said to help against the dead man does help
+##   WA10 who knows how beats the dead man without a fight: at first light he lets him be and goes home; under a roof he does not follow, he
+##        knocks there; by day he lies in his grave, where fire ends him and an edge wakes him; and a dog whines before he comes
 ##   WA5  every art the data names is told in words and in sound: a line that speaks of it, a caption where it is heard
 ## godot --headless --path game --script res://ai/tests/test_wild_arts.gd
 
@@ -76,6 +78,9 @@ func _run() -> void:
 	_told()
 	_how_many()
 	_gets_away()
+	_by_knowing()
+	_torch()
+	_signs()
 	_hero.queue_free()
 	_wild.teardown()
 	print("WILD ARTS: %s (%d passed, %d failed)" % ["PASS" if _bad == 0 else "FAILED", _good, _bad])
@@ -217,8 +222,8 @@ func _talk_of_it() -> void:
 func _told() -> void:
 	var arts: Dictionary = (DataRoot.load_json("monsters/wilds.json") as Dictionary).arts
 	var words: Dictionary = ThemeData.table("monsters/species.json").species
-	var tells := {"calls": "calls you", "smoke": "wet leaves", "knocks": "one knock", "undone_by": "Throw water"}
-	var heard := {"calls": "call", "smoke": "smoke", "knocks": "knock"}
+	var tells := {"calls": "calls you", "smoke": "wet leaves", "knocks": "one knock", "undone_by": "Throw water", "grave": "Take fire to him"}
+	var heard := {"calls": "call", "smoke": "smoke", "knocks": "knock", "grave": "dog"}
 	var v := CreatureVoices.new(1)
 	for sp: String in arts:
 		for art: String in arts[sp]:
@@ -293,3 +298,154 @@ func _gets_away() -> void:
 	var sp: Dictionary = (DataRoot.load_json("monsters/species.json") as Dictionary).species.vrykolakas
 	var said := (ThemeData.table("monsters/species.json").species.vrykolakas.rumours as Array).any(func(l: String) -> bool: return l.contains("axe") and l.contains("hammer"))
 	_ok(said and float(sp.weak.cut) > 1.0 and float(sp.resist.crush) < 1.0, "WA9 an edge and not a hammer: said, and so")
+
+
+class FakeValley extends Node:
+	var world: Variant = null
+	var local_slot := 0
+
+
+class FakeLand extends Object:
+	var wild_monsters: Variant = null
+
+
+func _torch() -> void:
+	var lv := FakeValley.new()
+	var land := FakeLand.new()
+	land.wild_monsters = _wild
+	lv.world = land
+	root.add_child(lv)
+	var g := GraveFire.new()
+	var b := _band("vrykolakas", 1, 71)
+	b.by_day = true
+	b.life = WildArts.round_of_doors.bind(b)
+	_go(b, 30.0, AT + Vector3(0, 0, -200))
+	var rec: Dictionary = b.occupants[0]
+	var by := b.cell_to_world(rec.cell) + Vector3(0, 0, 1.2)
+	_ok(String(rec.get("doing", "")) == "rest" and g.interact_candidates(lv, by, Vector3.FORWARD).is_empty(), "WA12 he lies there, and who has no light is offered nothing")
+	var light := WeHandLight.new()
+	light.name = WeHandLight.NODE_NAME
+	light.set_process(false)
+	light.lit = 1
+	lv.add_child(light)
+	b.by_day = false
+	_ok(g.interact_candidates(lv, by, Vector3.FORWARD).is_empty(), "WA12 nor by night, with a light")
+	b.by_day = true
+	var c := g.interact_candidates(lv, by, Vector3.FORWARD)
+	_ok(c.size() == 1 and g.interact_prompt(lv, c[0]).contains("[@interact]"), "WA12 by day with a light in his hand he is")
+	_ok(c.size() == 1 and g.use_interact_target(lv, c[0]) and not bool(rec.alive) and _count("burns") == 1, "WA12 and it is the end of him")
+	_ok(g.interact_candidates(lv, by, Vector3.FORWARD).is_empty(), "WA12 once")
+	_wild.send_away(b)
+	lv.queue_free()
+	land.free()
+
+
+const AFAR_M := 30.0
+
+## The word a man had of `species` before he was within AFAR_M of it, walking up from 60 m ("" for none), and how far off it was then.
+func _word_of(species: String, key: int, night: bool, planted: bool) -> Array:
+	var b := _band(species, 2, key)
+	b.by_day = not night
+	if planted:
+		b.arts = {}
+	var one := b.cell_to_world(b.occupants[0].cell)
+	var got := ["", 0.0]
+	var d := 60.0
+	while d > AFAR_M and got[0] == "":
+		_go(b, 0.5, one + Vector3(0, 0, d))
+		d -= 0.7
+		if not _said.is_empty():
+			got = [String(_said[0][0]), d]
+	_wild.send_away(b)
+	return got
+
+
+## WA11: whoever walks on hears of each of the lands' beasts at 30 m and more: going round them is the way past that costs nothing.
+func _signs() -> void:
+	var voices := CreatureVoices.new(1)
+	var heard := []
+	voices.play = func(cue: StringName, _p: Vector3, _db: float, reach: float, _pitch: float, caption: String) -> void: heard.append([cue, reach, caption])
+	var since: Dictionary = (DataRoot.load_json("monsters/wilds.json") as Dictionary).since
+	var key := 80
+	var words := {}
+	for species: String in since:
+		key += 1
+		var night: bool = species in ["bone_coyote", "vrykolakas", "giant_scorpion"]
+		var got := _word_of(species, key, night, false)
+		heard.clear()
+		voices.now += 1000.0
+		voices.warning(species, Vector3(0, 0, -AFAR_M), got[0])
+		var ok: bool = got[0] != "" and heard.size() == 1 and float(heard[0][1]) >= AFAR_M and String(heard[0][2]) != "" and not words.has(heard[0][2])
+		_ok(ok, "WA11 %s lets a man know of it before he is at %d m (%s at %.0f m: %s)" % [species, AFAR_M, got[0], got[1], heard])
+		if not heard.is_empty():
+			words[heard[0][2]] = true
+		if species == "vrykolakas":
+			_ok(_word_of(species, key + 50, night, true)[0] == "", "WA11 planted, without the art: nothing is heard")
+
+
+## The dead man awake and at him by night, with one house to knock at: [b, rec].
+func _at_night(key: int, art := true) -> Array:
+	var b := _band("vrykolakas", 1, key)
+	b.by_day = false
+	b.stops = [[AT + Vector3(20, 0, 0), AT + Vector3(21, 0, 0), "a"]]
+	b.life = WildArts.round_of_doors.bind(b)
+	b.arts = b.arts.duplicate()
+	if not art:
+		b.arts.erase("grave")
+	_go(b, 4.0, AT + Vector3(0, 0, 5))
+	return [b, b.occupants[0]]
+
+
+func _by_knowing() -> void:
+	var had := _hero.hp
+	for art: bool in [true, false]:
+		var planted := "" if art else "planted, without the art: "
+		_hero.hp = 1.0e6
+		var a := _at_night(61, art)
+		var b: WildBestiary = a[0]
+		var rec: Dictionary = a[1]
+		var was := bool(rec.awake)
+		b.by_day = true
+		var away := AT + Vector3(0, 0, 5)
+		_go(b, 1.0, away)
+		_ok(was and bool(rec.awake) != art, "WA10 %sat first light he %s" % [planted, "lets him be" if art else "fights on"])
+		_go(b, 40.0, AT + Vector3(0, 0, -200))
+		_ok(not art or String(rec.get("doing", "")) == "rest", "WA10 %sand lies in his grave" % planted)
+		_go(b, 3.0, AT + Vector3(0, 0, 2))
+		_ok(bool(rec.awake) != art, "WA10 %sby day a man may stand beside him: %s" % [planted, "he lies" if art else "he is up"])
+		b._damage_occupant(rec, 10.0, "heat", 0, Vector3.FORWARD, 0, "spell")
+		_ok(bool(rec.alive) != art, "WA10 %sfire on him there: %s" % [planted, "that is his end" if art else "he burns and stands"])
+		_wild.send_away(b)
+		_hero.hp = 1.0e6
+		var c := _at_night(62, art)
+		var b2: WildBestiary = c[0]
+		b2.within = func(p: Vector3) -> String: return "a" if p.x > AT.x + 20.5 else ""
+		var blows := [0]
+		b2.enemy_attack_resolved.connect(func(_e: Dictionary) -> void: blows[0] += 1)
+		_said = []
+		_go(b2, 60.0, AT + Vector3(22.5, 0, 0))
+		if art:
+			_ok(not bool(c[1].awake) and blows[0] == 0 and _count("knock") >= 1, "WA10 under a roof he does not follow; he knocks there (%d knocks, %d blows)" % [_count("knock"), blows[0]])
+			_ok(_count("dog") >= 1 and _said.find(_said.filter(func(r: Array) -> bool: return r[0] == "dog")[0]) < _said.find(_said.filter(func(r: Array) -> bool: return r[0] == "knock")[0]), "WA10 a dog whines before he knocks")
+		else:
+			_ok(bool(c[1].awake) or blows[0] > 0, "WA10 planted, without the art: he goes in after him (%d blows)" % blows[0])
+		_wild.send_away(b2)
+	_hero.hp = 1.0e6
+	var d := _at_night(63)
+	var b3: WildBestiary = d[0]
+	b3.by_day = true
+	_go(b3, 60.0, AT + Vector3(0, 0, -200))
+	var full := (d[1].ai as MonsterAI).hp
+	b3._damage_occupant(d[1], 10.0, "cut", 0, Vector3.FORWARD, 0, "melee")
+	var first := full - (d[1].ai as MonsterAI).hp
+	_go(b3, 2.0, AT + Vector3(0, 0, 3))
+	var up := bool(d[1].awake)
+	var mid := (d[1].ai as MonsterAI).hp
+	b3._damage_occupant(d[1], 10.0, "cut", 0, Vector3.FORWARD, 0, "melee")
+	var second := mid - (d[1].ai as MonsterAI).hp
+	_ok(up and first > second * 2.5, "WA10 an edge in his sleep takes thrice as much, and he is up (%.0f, then %.0f)" % [first, second])
+	_wild.send_away(b3)
+	_hero.hp = had
+	_ok(_wild.has_grave("vrykolakas") and not _wild.has_grave("barrow_wight"), "WA10 he is there by day, another of the night is not")
+	var recs := [{"pos": Vector2.ZERO, "radius": 50.0, "buildings": [{"id": "h", "pos": Vector2(10, 0), "half": Vector2(4, 3), "y": 2.0, "door": Vector2(10, 3), "rot": 0}]}]
+	_ok(WildArts.house_of_town(recs, Vector3(10, 2.2, 0)) == "h" and WildArts.house_of_town(recs, Vector3(10, 2.2, 4)) == "" and WildArts.house_of_town(recs, Vector3(10, 2.2, 2.95)) == "", "WA10 in the house, before it, and on its step")

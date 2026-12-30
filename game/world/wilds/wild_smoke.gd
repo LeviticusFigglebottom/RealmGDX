@@ -1,82 +1,94 @@
 class_name WildSmoke
-extends CPUParticles3D
-## The smoke of wet leaves thrown on a fire (WildArts `smoke`): one cloud that wells up, lies `lasts_s` and blows off.
+extends MultiMeshInstance3D
+## The smoke of wet leaves thrown on a fire (WildArts `smoke`). It comes out of a heap of leaves with embers in it, creeps out over the
+## ground as wide as it hides (`radius_m`), dark and thick there, and above that goes up pale and torn and leans with the wind. It wells up
+## at once, lies `lasts_s` and blows off. Two draw calls; the way of every puff is the shader's (wild_smoke.gdshader).
 
 const FADE_S := 4.0
+const LIFE_S := 5.0
+const HEAD_START_S := 1.6              # so far on it is when it is first seen
+const PUFFS := 120
 
-var _left := 0.0
+var emitting := true:
+	set(on):
+		if emitting and not on:
+			_stops = _age
+		emitting = on
+var _age := HEAD_START_S
+var _stops := INF
+var _ends := INF
+var _mat: ShaderMaterial = null
+var _heap: MultiMeshInstance3D = null
 
 
 static func make(radius_m: float, lasts_s: float) -> WildSmoke:
 	var p := WildSmoke.new()
 	p.name = "WildSmoke"
-	p._left = lasts_s + FADE_S + 1.0
-	p.amount = 90
-	p.lifetime = FADE_S
-	p.explosiveness = 0.0
-	p.preprocess = 0.6
-	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
-	p.emission_sphere_radius = radius_m * 0.62
-	p.direction = Vector3.UP
-	p.spread = 60.0
-	p.gravity = Vector3(0.12, 0.10, 0.05)
-	p.initial_velocity_min = 0.10
-	p.initial_velocity_max = 0.45
-	p.angle_min = 0.0
-	p.angle_max = 360.0
-	p.angular_velocity_min = -10.0
-	p.angular_velocity_max = 10.0
-	p.scale_amount_min = 0.75
-	p.scale_amount_max = 1.5
-	var grow := Curve.new()
-	grow.add_point(Vector2(0.0, 0.35))
-	grow.add_point(Vector2(0.35, 0.9))
-	grow.add_point(Vector2(1.0, 1.25))
-	p.scale_amount_curve = grow
-	var fades := Gradient.new()
-	fades.offsets = PackedFloat32Array([0.0, 0.18, 0.65, 1.0])
-	fades.colors = PackedColorArray([Color(0.66, 0.64, 0.56, 0.0), Color(0.62, 0.61, 0.55, 0.55), Color(0.56, 0.56, 0.53, 0.42), Color(0.5, 0.5, 0.49, 0.0)])
-	p.color_ramp = fades
+	p._ends = HEAD_START_S + lasts_s
 	var q := QuadMesh.new()
-	q.size = Vector2.ONE * radius_m * 0.62
-	var m := StandardMaterial3D.new()
-	m.albedo_texture = _puff()
-	m.vertex_color_use_as_albedo = true
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX       # it is as dark as the night it lies in
-	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	m.billboard_keep_scale = true
-	m.proximity_fade_enabled = true                       # it lies on the ground, it is not cut off by it
-	m.proximity_fade_distance = 0.9
-	q.material = m
-	p.mesh = q
+	q.size = Vector2.ONE
+	p._mat = ShaderMaterial.new()
+	p._mat.shader = preload("res://world/wilds/wild_smoke.gdshader")
+	p._mat.set_shader_parameter(&"radius_m", radius_m)
+	p._mat.set_shader_parameter(&"life_s", LIFE_S)
+	q.material = p._mat
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = q
+	mm.instance_count = PUFFS
+	for i in PUFFS:                       # phase, whither, how far, own grain
+		mm.set_instance_transform(i, Transform3D.IDENTITY)
+		mm.set_instance_custom_data(i, Color(fposmod(i * 0.618034, 1.0), fposmod(i * 0.754878, 1.0), fposmod(i * 0.569840, 1.0), fposmod(i * 0.381966, 1.0)))
+	p.multimesh = mm
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	p.position.y = 0.9
+	p.custom_aabb = AABB(Vector3(-2.6, -0.5, -2.6) * radius_m, Vector3(5.2, 2.6, 5.2) * radius_m)
+	p._heap = _leaves()
+	p.add_child(p._heap)
+	p._tell()
 	return p
 
 
-static var _tex: ImageTexture = null
+## What it comes out of: wet leaves in a heap, a few embers between them.
+static func _leaves() -> MultiMeshInstance3D:
+	var box := BoxMesh.new()
+	box.size = Vector3.ONE
+	var m := StandardMaterial3D.new()
+	m.vertex_color_use_as_albedo = true
+	m.vertex_color_is_srgb = true
+	m.roughness = 0.7
+	box.material = m
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.mesh = box
+	mm.instance_count = 90
+	var tints := [Color("#3f4a26"), Color("#55512a"), Color("#4a3a22"), Color("#2c3320")]
+	for i in 90:
+		var a := i * 2.399963
+		var d := 0.52 * sqrt((i + 0.5) / 90.0)
+		var k := fposmod(i * 0.618034, 1.0)
+		var ember := i % 13 == 4
+		var at := Vector3(cos(a) * d, 0.26 * (1.0 - pow(d / 0.56, 2.0)) * (0.55 + 0.45 * k) + 0.02, sin(a) * d)
+		var turned := Basis.from_euler(Vector3((k - 0.5) * 1.3, a * 1.7, (fposmod(i * 0.7549, 1.0) - 0.5) * 1.3))
+		mm.set_instance_transform(i, Transform3D(turned * Basis.from_scale(Vector3(0.1 + 0.07 * k, 0.025, 0.06 + 0.04 * k)), at))
+		mm.set_instance_color(i, Color("#e8702a") if ember else tints[i % 4])
+	var h := MultiMeshInstance3D.new()
+	h.name = "Leaves"
+	h.multimesh = mm
+	return h
 
-## A ball of smoke with a ragged edge.
-static func _puff() -> ImageTexture:
-	if _tex != null:
-		return _tex
-	var n := FastNoiseLite.new()
-	n.seed = 7
-	n.frequency = 0.055
-	n.fractal_octaves = 3
-	var im := Image.create(64, 64, false, Image.FORMAT_RGBA8)
-	for y in 64:
-		for x in 64:
-			var d := Vector2(x - 31.5, y - 31.5).length() / 31.5
-			var a := clampf(1.0 - d - 0.28 * (n.get_noise_2d(x, y) + 0.35), 0.0, 1.0)
-			var g := 0.86 + 0.14 * n.get_noise_2d(x + 90.0, y)
-			im.set_pixel(x, y, Color(g, g, g, smoothstep(0.0, 0.55, a)))
-	_tex = ImageTexture.create_from_image(im)
-	return _tex
+
+func _tell() -> void:
+	_mat.set_shader_parameter(&"age", _age)
+	_mat.set_shader_parameter(&"stops", minf(_stops, _ends))
 
 
 func _process(dt: float) -> void:
-	_left -= dt
-	if _left <= 0.0:
+	_age += dt
+	var past := _age - minf(_stops, _ends)
+	if past > FADE_S + 1.0:
 		queue_free()
+		return
+	_heap.position.y = -0.4 * smoothstep(FADE_S, FADE_S + 1.0, past)
+	_tell()
