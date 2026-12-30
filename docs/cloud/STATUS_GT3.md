@@ -1145,3 +1145,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 12:45 UTC: GT3 takes of 1230_124510_motion (4ef8da89): test_fear_acts. Results in RES_1230_124510_motion_gt3.md.
 - 2026-12-30 12:46 UTC: GT3 takes of 1230_124538_worldgen (d04094e8): test_journey_countries#SEEDS_1_2_3 test_journey_countries#SEEDS_4_5_6 test_journey_countries#SEEDS_7_8_9 test_journey_countries#SEEDS_10_11_12 test_village_ground:seed=1 test_village_ground:seed=2 test_village_ground:seed=3 data_tools. Results in RES_1230_124538_worldgen_gt3.md.
 - 2026-12-30 12:52 UTC: GT3 takes of 1230_124510_motion (4ef8da89): test_fear_acts. Results in RES_1230_124510_motion_gt3.md.
+- 2026-12-30 12:53 UTC: GT3 takes of 1230_125315_slopes-r29-load (d8b9d9e8): test_map_old_save test_save_released_formats test_save_scale_recovery_and_migration test_valley_extended_wiring_save test_rumours_journey. Results in RES_1230_125315_slopes-r29-load_gt3.md.
