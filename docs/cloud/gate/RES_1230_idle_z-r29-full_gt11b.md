@@ -1,10 +1,10 @@
-# Result 1230_idle_z-r29-full_gt11b (part, 8 to come, 07:08 UTC, by GT11's second session)
+# Result 1230_idle_z-r29-full_gt11b (part, 6 to come, 07:09 UTC, by GT11's second session)
 - branch: claude/cloud-z-r29 @ 8622dc8d71; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **38 pass, 7 not**; SCRIPT ERROR lines, all runs: 1
+- first runs: **39 pass, 8 not**; SCRIPT ERROR lines, all runs: 1
 
 Nobody asked for this; any request goes before it. Of what the profile full has beyond core (420 suites): rows 150 to 194 by the alphabet, up to where GT8 begins. Rows 96 to 149 are free, and those after GT10's last (test_ripples_headless) up to GT13's. A red runs once more alone, then on 6cde8006 or 86ae5988.
 
-Still to come: test_live_play_fixes_b~on86ae5988, test_m5_structures_integrated, test_m7_structures_integrated, test_m7_structures_integrated~on86ae5988, test_m9_magic_combat_integrated, test_m9_magic_combat_integrated~on86ae5988, test_market_auctions_integrated, test_measured_ride
+Still to come: test_live_play_fixes_b~on86ae5988, test_m5_structures_integrated, test_m7_structures_integrated, test_m9_magic_combat_integrated, test_m9_magic_combat_integrated~on86ae5988, test_measured_ride
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -55,6 +55,8 @@ Still to come: test_live_play_fixes_b~on86ae5988, test_m5_structures_integrated,
 | test_m_realm_watch_valley | 8622dc8d71 | pass | 109 | 4.1 | 0 | 1 | 2 |
 | test_m_warband_live | 8622dc8d71 | pass | 143 | 4.4 | 0 | 0 | 2 |
 | test_manor_estates_integrated | 8622dc8d71 | pass | 46 | 3.2 | 0 | 0 | 2 |
+| test_market_auctions_integrated | 8622dc8d71 | pass | 48 | 3.2 | 0 | 0 | 2 |
+| test_m7_structures_integrated~on86ae5988 | 86ae59887d | RED | 271 | 3.3 | 0 | 0 | 2 |
 
 ### test_m14_ship_quality, run 1: RED (exit 1)
 ```
@@ -150,4 +152,15 @@ M14_SHIP_QUALITY_TESTS: passed=234 failed=1 master_digest=fa1fbc819970f7fff810a3
   [PASS] S6 Static Lint: 0 singletons, 0 unseeded RNG & 0 var_to_bytes across 3 M5 structure scripts — 0 hits
 DETERMINISTIC_DIGEST=509122be2ebacf8e40bb18264dfb058491c0e95a2db2ad5006674ee59854fb20
 === M5 STRUCTURES INTEGRATED SUMMARY: 120 passed, 1 failed (186308 ms) -> FAIL ===
+```
+
+### test_m7_structures_integrated~on86ae5988, run 1: RED (exit 1)
+```
+[FAIL] M6: Chronicle SiteDescriptor (int culture 0..10, culture_map, plan_seed, gore_level) — culture=hearthfolk mapped=fjordfolk seeds=987654/123456
+=== M7 STRUCTURES INTEGRATED SUMMARY: 115 passed, 1 failed (235446 ms) -> FAIL ===
+--- last lines
+  [PASS] M6: Adversarial edge cases (null volume, bad JSON fields, extreme seeds, degenerate lot_size) — ok=true
+  [PASS] M6 Static Lint: 0 singletons, 0 raw RNG, 0 raw keys, 0 var_to_bytes, 0 to_dict/from_dict across 5 M7 scripts — 0 hits
+DETERMINISTIC_DIGEST=c5201951c68e99dab7f1b8c8a0976b98094041759fa39aadf7fa2c1bea28a725
+=== M7 STRUCTURES INTEGRATED SUMMARY: 115 passed, 1 failed (235446 ms) -> FAIL ===
 ```
