@@ -607,7 +607,17 @@
   "eel_bracelet": "a child's bracelet from an eel",
   "gill_ring": "a ring that a salmon wore",
   "silent_honey": "a jar from the silent hive",
-  "white_eye": "a god's other eye"
+  "white_eye": "a god's other eye",
+  "beast_spare": "a bone that was left over",
+  "camel_tag": "a camel's brass tag",
+  "guide_map": "the guide's map",
+  "milk_tusk": "a milk tusk",
+  "quiet_button": "a horn button",
+  "red_wool": "a tuft of red wool",
+  "spice_chest": "a small chest of old spices",
+  "two_hairs": "a grey hair and a red one",
+  "white_antler": "a white antler",
+  "white_hide": "a white hide"
  },
  "templates": {
   "shrine": {

@@ -1,0 +1,46 @@
+{
+ "doc": "The twenty-third camel: the leader's book says how many paces on from the last pole, in the line of the poles, something was left. pace_m: one pace; paces: least and most; bend_deg: how far the line of poles is off the trough's own, least and most, to either hand; pole_m: from pole to pole; near_m: he may be so far off and still find it; far_m: farther out than this nobody digs. ones, tens: the numbers as the book writes them. minutes: what a hole costs.",
+ "pace_m": 0.75, "paces": [26, 39], "bend_deg": [10, 18], "pole_m": 2.9, "near_m": 2.5, "from_m": 4.0, "far_m": 42.0, "minutes": 15,
+ "ones": ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"], "tens": ["", "ten", "twenty", "thirty", "forty", "fifty", "sixty"],
+ "said": "People say that twenty-three camels set out with it, and that everybody who has been there counts twenty-two. Some have counted twice.",
+ "words": {
+  "book": "Read the leader's book in the first wagon", "again": "Read the leader's book again",
+  "book_title": "The leader's book",
+  "book_text": "The last leaf. \"Twenty-three out, and the twenty-third is lame. She carries the best of it, so we have put the best of it in the ground, chest and all, before the wind has it. Last pole of the line, back to the poles, and straight on as we came: {n} paces. My own, and I am not a tall man.\"",
+  "pole": "Look back along the poles",
+  "line": "The poles stand one behind another and are a single pole. Turn your back on them, and the way is {dir}, and there is nothing there at all.",
+  "dig": "Dig here, {n} paces on",
+  "count": "{n} paces.",
+  "off_line": "You dig a hole in a desert. It is a good hole. From its edge the poles do not stand behind one another, they stand about.",
+  "off_count": "You dig a hole in a desert. It is a good hole, and the poles stand behind you like one man. But it is not the number in the book."
+ },
+ "ends": [
+  {"id": "found", "title": "The best of it",
+   "text": "The spade finds wood. It is a chest, roped, and the rope falls to dust when you look at it. You lift the lid, and for a moment there is a kitchen in the middle of the desert, on a feast day, with everybody talking. Cardamom, cloves, a brown bark you have no word for. All of it is as sweet as on the day, and there is nobody left to be late for dinner.",
+   "win": {"item": "spice_chest", "count": 1, "boon": "warm_bones", "boon_days": 2},
+   "after": "There is a pit out beyond the last pole, and somebody has set a pole in it with a rag on. Travellers have begun to steer by it. It smells of cloves.",
+   "heard": "What's that you've got on your coat? No, don't brush it off. My mother used to have that in a jar, one jar, and we were let smell it at the new year."}
+ ],
+ "tales": [
+  {},
+  {"said": "People say that the caravan had a guide who knew every well, and that he went off with all the water. They still use his name for it, when somebody leaves without paying.",
+   "words": {"book_text": "The last leaf. \"The guide has taken the twenty-third camel and all our skins and gone for water. He says that there is a well. I had him counted from the last pole, back to the poles, straight on, as we always go: {n} paces, and then the sand stood up and we did not see him any more. That was the day before yesterday. The men say a word about him that I will not write.\""},
+   "ends": {"found": {"title": "He had gone for water",
+    "text": "The spade finds cloth, and you put the spade down and go on with your hands. He is sitting, with his back to the way the wind came. All the skins are in his lap, and all of them are empty, and every one is still tied with the knot of him who gave it. He had not opened a single one. On his knee, under his hand, lies a map with a well on it. It is drawn quite right. It is eleven paces further on.",
+    "win": {"item": "guide_map", "count": 1, "reveal": 2},
+    "after": "Beyond the last pole there is a pole with a rag on it, and by it a well, eleven paces on. People stop there, and pour a little out for him first.",
+    "heard": "He never ran off, then? Well. There's a good many who'll have to find another word for it now. I've used it myself, on Thursday."}}},
+  {"said": "People say that there was a family with that caravan, who paid for one camel and a child who went free. Nobody has found any of them, and nobody likes to say so.",
+   "words": {"book_text": "The last leaf. \"The family with the twenty-third camel will not wait with us. The wife says one does not sit down in a desert. I have told them that it is death. They have gone on from the last pole, straight, as the poles stand, and I counted {n} paces, and then I could not see for the sand. I hope that she is right. We have sat down.\""},
+   "ends": {"found": {"title": "A door",
+    "text": "The spade finds a tent pole, upright, and beside it another, and one across: a door, with no house to it. In its lee kneels a camel, bones and harness, as a camel kneels to keep the wind off somebody. Under its neck stand a child's shoes, side by side, much too small by then. And on the lee side of a stone, where no sand comes, there is a tally scratched for those who came behind: three strokes, walking.",
+    "win": {"item": "camel_tag", "count": 1, "boon": "wayfarers_grace", "boon_days": 4},
+    "after": "Beyond the last pole there stands a door in the sand, with a rag on it, and people who come by go through it, though one could just as well go round.",
+    "heard": "A camel, and a pair of shoes? What sort of shoes? My great-grandmother came out of the desert barefoot, on her father's back. Sit down. No, sit down, you eat here tonight."}}}
+ ],
+ "items": {
+  "spice_chest": {"name": "a small chest of old spices", "desc": "Cloves, cardamom and something brown. It has been dinner time in there for a very long while.", "value": 25},
+  "guide_map": {"name": "the guide's map", "desc": "Goatskin, folded to a hand's breadth. Every well on it is where it says.", "value": 12},
+  "camel_tag": {"name": "a camel's brass tag", "desc": "It says twenty-three. Somebody has scratched a smaller name on the back.", "value": 6}
+ }
+}

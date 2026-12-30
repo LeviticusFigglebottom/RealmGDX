@@ -780,7 +780,17 @@
   "eel_bracelet": {"name": "Child's bracelet from an eel", "desc": "Bronze, thin, and quite smooth. It has been to the sea and back round somebody's neck."},
   "gill_ring": {"name": "Ring that a salmon wore", "desc": "Gold. Inside it stands: Not yet."},
   "silent_honey": {"name": "Jar from the silent hive", "desc": "Dark, and it does not run. They made it without a sound."},
-  "white_eye": {"name": "God's other eye", "desc": "White quartz, as big as a plum. If you lay it down, it lies so that it can see you."}
+  "white_eye": {"name": "God's other eye", "desc": "White quartz, as big as a plum. If you lay it down, it lies so that it can see you."},
+  "beast_spare": {"name": "Bone that was left over", "desc": "It fitted nowhere, and the beast stands without it. One lies awake over such things."},
+  "camel_tag": {"name": "Camel's brass tag", "desc": "It says twenty-three. Somebody has scratched a smaller name on the back."},
+  "guide_map": {"name": "Guide's map", "desc": "Goatskin, folded to a hand's breadth. Every well on it is where it says."},
+  "milk_tusk": {"name": "Milk tusk", "desc": "As long as a finger, and worn on one side by a tongue."},
+  "quiet_button": {"name": "Horn button", "desc": "It was left as a thank you for nothing whatever."},
+  "red_wool": {"name": "Tuft of red wool", "desc": "It came from nothing that lives about here, or about now. It has not cooled."},
+  "spice_chest": {"name": "Small chest of old spices", "desc": "Cloves, cardamom and something brown. It has been dinner time in there for a very long while."},
+  "two_hairs": {"name": "Grey hair and a red one", "desc": "Wound round one another by the water. One was a wolf's."},
+  "white_antler": {"name": "White antler", "desc": "White all through, like bread. It was left where somebody lay still."},
+  "white_hide": {"name": "White hide", "desc": "Without a mark on it, but one. Nobody will look at it for long."}
  },
  "instance_grammar": {
   "victim_belongings": [
