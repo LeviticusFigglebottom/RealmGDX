@@ -3,6 +3,10 @@
 - **Taken by GT13, 10:49 UTC: test_big_foe_camera.** What is not named here is free.
 - **0 pass, 1 not, 0 to come**; SCRIPT ERROR lines: 157; runs with leaks or orphans at exit: 0
 
+
+- **The trial commit does not parse as a whole:** `MonsterPresence` is named in creature_voices.gd (166, 169, 180) and defined nowhere on 98701a0671, and ai_director.gd:473 hands `voices.tick` nine arguments where it takes eight: creature_voices.gd and its callers are not of one time. 157 SCRIPT ERROR lines come from these. The test itself loaded and measured.
+- **test_big_foe_camera: 12 of 37 green** against 34 of 38 with the creatures' own lens on 5c76941452 (RES_1230_104112_creatures_gt13). Here 15 BC1 rows, BC6 (66 giants locked: the head outside 269 times; 660 with a man's lens), eight BC7 rows (the foe's head always 38 degrees off) and BC9. Whether the missing scripts have a part in BC7 I cannot tell; take the numbers again on a commit that parses before you judge the lens.
+
 | suite | commit | verdict | seconds | peak GB | jobs beside | SCRIPT ERROR |
 |---|---|---|---|---|---|---|
 | test_big_foe_camera | 98701a0671 | **red** | 78 | 3.2 | 2 | 157 |
