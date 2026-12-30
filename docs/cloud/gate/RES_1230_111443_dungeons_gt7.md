@@ -1,5 +1,5 @@
 # RES 1230_111443_dungeons_gt7
-- **in work, 3 to go**, GT7, 2026-12-30 11:57 UTC. claude/prod-dungeons-r29 38f788554. **Taken by GT7, 11:15 UTC: test_site_composer, test_last_procession, test_last_procession_live, test_db_posts, test_db_posts_e2e, test_db_kinds_e2e; point 1 seeds 14, 15, 16; point 2 both preset_check runs.** What is not named here is not mine.
+- **in work, 3 to go**, GT7, 2026-12-30 11:58 UTC. claude/prod-dungeons-r29 38f788554. **Taken by GT7, 11:15 UTC: test_site_composer, test_last_procession, test_last_procession_live, test_db_posts, test_db_posts_e2e, test_db_kinds_e2e; point 1 seeds 14, 15, 16; point 2 both preset_check runs.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **6 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
 
@@ -8,6 +8,9 @@
   - made_bearers_fire 1 and 2: L1 HEADROOM_LOW 26<32 at (535, 27, 88); the shaft is not seen from "promise"; size 2 also ROOM_OUT_OF_BOUNDS:L1R01.
   - made_undermining 1 and 2: L1 WAY_LOW:L1E04 37<40 at (214, 56, 120); size 2 also FIGHT_ROOM_TIGHT:L0R07 62<64.
   - Every STAIR, OVERLAP, UNREACHABLE and CO3 red of 1b989dd74 is gone.
+- **Point 2.** `preset_check` over all: **faults=0**. The six old presets (borrowed_supper, widows_light, house_that_counts, last_shift, tower_downward, drowned_choir) are ok in every row, **"shortcut" included: no old place shows SHORTCUT_BLOCKED.** Lines other than "ok" are only the measures (built in, steps, stands; "0 out of his reach" four times).
+- `preset_check --ids=made_bearers_fire_1`: **faults=2**, the same two as in the composer: `walk: L1 HEADROOM_LOW:26<32@(535, 27, 88)` and `view: NO_SIGHT: shaft is not seen from promise`. shortcut, space and play are ok.
+- Green: test_last_procession, test_last_procession_live, test_db_posts, test_db_posts_e2e, test_db_kinds_e2e.
 
 ## Red
 - `test_site_composer` rc 1, 183 s, 0 SCRIPT ERROR, peak 3784 MB, 1 beside at start
