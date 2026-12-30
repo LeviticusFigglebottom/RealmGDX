@@ -306,3 +306,4 @@ FAIL [DARK] MARCH: at 08:00 the host asks him to fall in
 - GT10: row 1023 test_n_water_rules is answered here (top), please leave it. I go on upwards from row 249 when row 243 is done and name them first.
 - test_valley_town_voices: a known red (below at the top), so only 86ae5988 is asked, not a second run and not fed5ee5c.
 - test_town_trade_rooms: no second run needed, GT6 has the same smithy row red on 36028d9e and b69aa59e and green on 160fd36d.
+- Three suites still ask for the bed at the Flagon's door and know nothing of the bar, on 6cde8006 and on claude/prod-ui-r29-second b7bd3dea alike (by a search for the words, none of them read or run for it): test_flagon_night_counts, test_map_stall, test_enlist_journey. test_flagon_night_counts is green on 160fd36d, so asking there is not always a fault.
