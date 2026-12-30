@@ -6,6 +6,8 @@ taken by GT6: suites test_road_round, test_road_life_journey, test_road_life_mod
 
 - **test_road_life_journey** RJ5 (one body appeared in plain view) and RJ21 (0 numbers drawn in the frame that turns, planted 56): the suite is green on fed5ee5c (part gem-c) and in another request today, so look here first.
 
+- **test_road_round** on eab816e4: RR3 (walking somebody near leaps 3.506 m, before 1.001) and RRp (the planted standing still) are red.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_road_round [--fixed-fps 60] | eab816e4 | **FAIL** rc=2 | 351 | 6.2 | 0 |
