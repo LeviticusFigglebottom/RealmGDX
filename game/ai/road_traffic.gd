@@ -929,6 +929,7 @@ func _draw_group(g: Group, dt: float, night: bool, shadow: bool) -> void:
 			anim.speed = walk
 			anim.local_vel = g.walkers.local_vel(i)
 			anim.on_floor = true
+			anim.heading = g.walkers.face[i]
 			var pose := anim.evaluate(pdt)
 			pose = NpcAssembler.apply_posture(pose, g.looks[i], false, 7.0)
 			if stop_pose != &"":
