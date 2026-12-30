@@ -322,7 +322,9 @@ static func his_altar(b: RefCounted, rm: Dictionary) -> bool:
 				var m := c + out * d + tan * off
 				var half := tan * 17 + Vector2i(absi(out.x), absi(out.y)) * 11
 				var r := Rect2i(m - half, half * 2)
-				if not b._foot_ok(rm, r, 40) or not b._rect_free(rm, r.grow(1)) or not _bare(b, c, m - out * 12, fy):
+				var stands: bool = b._foot_ok(rm, r, 40)
+				var free: bool = b._rect_free(rm, r.grow(1))
+				if not stands or not free or not _bare(b, c, m - out * 12, fy):
 					continue
 				(rm.props as Array).append(r)
 				(rm.lanes as Array).append(Rect2i(m, Vector2i.ONE).merge(Rect2i(c, Vector2i.ONE)).grow_individual(SEES / 2 * tan.x, SEES / 2 * tan.y, SEES / 2 * tan.x, SEES / 2 * tan.y))
