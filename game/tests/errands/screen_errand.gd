@@ -25,10 +25,21 @@ var t_took := 0
 
 func _initialize() -> void:
 	AudioServer.set_bus_mute(0, true)
+	_begin_with()
 	for a: String in OS.get_cmdline_user_args():
+		if a == "planted":                                  # the board, the line and the stalls as they were on 30 December: he must fail
+			ValleyErrands.planted_notice_line = true
+			QuestGoal.planted_any_goods = true
+			ValleyDeedsPresenter.planted_no_errand_goods = true
+			ValleyDeedsPresenter.planted_deaf_counter = true
 		if a.contains("="):
 			opt[a.get_slice("=", 0)] = a.substr(a.find("=") + 1)
 	_run.call_deferred()
+
+
+## For the test that plays one of them (test_errands_by_screen.gd).
+func _begin_with() -> void:
+	pass
 
 
 func _say(what: String, more := "") -> void:
