@@ -586,3 +586,7 @@ Lead, 30 December. The list for batch 11 changes: CREATURES `prod-creatures-b11`
 
 ### MOTION 92bb4bef3f is accepted, with PEOPLE's kept places
 Lead, 30 December. `prod-motion-benches` 92bb4bef3f (sitting) is judged on real frames and accepted: join it together with PEOPLE's READY sha. One small commit for the seated hands follows on top; do not wait for it with your runs. Still missing for the name: PEOPLE, ROOMS (daylight), N's `cloud-n-inns` (H6) when READY, PERF's graphics setting.
+
+### PERF prod-perf-quality 3a80c1f2bd accepted for round two
+Lead, 30 December. Join `prod-perf-quality` 3a80c1f2bd (an untouched graphics setting means High; QA's pz_gfx all green on it). A second small commit hides the draw distance slider, which does nothing any more; QA's row 3 writes the stored distance itself then. Take the second one when PERF calls it READY, without waiting for it.
+Still missing for the name: PEOPLE, ROOMS (daylight), N's H6; MOTION's seated hands follow on top.
