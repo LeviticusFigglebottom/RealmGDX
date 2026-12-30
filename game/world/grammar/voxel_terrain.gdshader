@@ -20,6 +20,7 @@ global uniform vec3 sky_horizon;
 uniform sampler2D shown_map : filter_nearest, repeat_disable, hint_default_white;    // RegionPager._shown_start: which blocks are shown
 uniform sampler2DArray cover_map : filter_nearest, repeat_disable;   // the shown blocks' covers, 4 x 4 bytes a metre; shown_map.g = layer + 1
 uniform vec3 shown_rect = vec3(0.0, 0.0, 128.0);                                     // origin x, origin z, metres a texel
+uniform vec4 falls_at = vec4(0.0);         // the falls whose cliff is grown rock (FallsRock): middle x and z, half their width; w = 1: there are any
 uniform float detail_near = 22.0;     // full pattern contrast inside this distance (m)
 uniform float detail_far = 70.0;      // flat tone beyond this
 
@@ -600,6 +601,7 @@ void fragment() {
 	float steep = world_nrm.y > 0.04 ? length(world_nrm.xz) / world_nrm.y : 0.0;
 	float damp = 0.0;
 	float frost = 0.0;
+	float falls_wet = 0.0;
 	vec4 skin = vec4(1.0, 0.0, 0.0, 0.0);
 	if (region_look) {
 		skin = look_skin(world_pos, damp, frost);
@@ -712,6 +714,27 @@ void fragment() {
 		alb = mix(alb, vec3(dot(alb, vec3(0.36))) * vec3(1.04, 1.12, 0.78), st.a * 0.45 * k * skin.x);
 		if (!far_ground) {
 			NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(crag_turn(world_pos, px), 0.0)).xyz * 0.7 * k);
+		}
+	}
+	if (falls_at.w > 0.5) {
+		// The falls' cliff: the country's rock in the home valley, black and shining where the spray reaches it, moss in the damp beyond.
+		vec2 to = max(abs(world_pos.xz - falls_at.xy) - vec2(falls_at.z, 5.0), vec2(0.0));
+		bool grown_rock = fract(face_kind) > 0.05 && fract(face_kind) < 0.07;
+		if (length(to) < 34.0 && mat == M_ROCK && (world_nrm.y > 0.04 || (grown_rock && world_nrm.y < -0.04))) {
+			float off = length(to) + (vnoise(world_pos.xz * 0.45 + 7.0) - 0.5) * 3.5 + (vnoise3(world_pos * vec3(1.7, 0.6, 1.7)) - 0.5) * 1.6;
+			if (!region_look) {
+				vec4 st = crag_stone(world_pos, world_nrm, px, grown_rock ? 1.0 : 0.0);
+				float k = smoothstep(0.25, 0.55, length(world_nrm.xz) / max(abs(world_nrm.y), 0.05));
+				alb *= mix(vec3(1.0), st.rgb, k);
+				alb = mix(alb, vec3(dot(alb, vec3(0.36))) * vec3(1.04, 1.12, 0.78), st.a * 0.45 * k);
+				NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(crag_turn(world_pos, px), 0.0)).xyz * 0.7 * k);
+			}
+			float wet = 1.0 - smoothstep(1.0, 6.5, off);
+			float grows = smoothstep(0.50, 0.66, vnoise3(world_pos * vec3(0.9, 1.4, 0.9) + 11.0) * 0.7 + vnoise(world_pos.xz * 3.1) * 0.3 + 0.24 * smoothstep(0.45, 0.85, world_nrm.y));
+			float mossy = grows * smoothstep(0.5, 2.5, off) * (1.0 - smoothstep(9.0, 15.0, off)) * (1.0 - white);
+			alb = mix(alb, vec3(0.105, 0.150, 0.045) * (0.75 + 0.5 * vnoise(world_pos.xz * 5.0 + world_pos.y * 3.0)), mossy * 0.85);
+			alb *= 1.0 - 0.48 * wet;
+			falls_wet = wet * (1.0 - mossy * 0.7);
 		}
 	}
 	if (region_look && abs(world_nrm.y) <= 0.04 && face_kind > 5.5 && face_kind < 6.5) {
@@ -1033,6 +1056,8 @@ void fragment() {
 		// the level ground at its foot. Snow and chalk on it keep theirs.
 		spec *= mix(0.2, 1.0, pale);
 	}
+	rough = mix(rough, 0.38, falls_wet);
+	spec = mix(spec, 0.5, falls_wet);
 	ALBEDO = alb * albedo_gain;
 	ROUGHNESS = rough;
 	SPECULAR = spec;

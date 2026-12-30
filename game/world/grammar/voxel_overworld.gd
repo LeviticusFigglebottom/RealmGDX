@@ -9,6 +9,7 @@ const F := preload("res://world/grammar/voxel_terrain_field.gd")
 const M := preload("res://world/grammar/voxel_terrain_mesher.gd")
 const SitePlan := preload("res://world/grammar/valley_site_plan.gd")
 const Bank := preload("res://world/foliage/voxel_flora_bank.gd")
+const FallsRock := preload("res://world/nature/falls_rock.gd")
 const Craft := preload("res://world/grammar/voxel_craft.gd")
 const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
 const PostRail := preload("res://world/grammar/post_rail.gd")
@@ -147,6 +148,11 @@ func build(p_landscape: ValleyLandscapeBuilder, p_field: F, opts: Dictionary = {
 	# b-load: the flora bank's variants grow on workers while the dressing (and, with visuals, the far ring and
 	# water) is built on the main thread; started after the terrain's own worker batch so that one is not delayed.
 	bank = Bank.new()
+	var cliff: Array = [{}]
+	var cliff_job := -1
+	if FallsRock.stands_in(field):
+		var nodes := field.collision_heights()
+		cliff_job = WorkerThreadPool.add_task(func() -> void: cliff[0] = FallsRock.build(nodes), true, "falls rock")
 	if not visuals:
 		if _Shipped.baking():
 			_bake_terrain()           # P1 perf: a headless bake still makes the terrain mesh cache it ships
@@ -154,6 +160,7 @@ func build(p_landscape: ValleyLandscapeBuilder, p_field: F, opts: Dictionary = {
 		_build_dressing()
 		_build_flora()
 		_build_ice()                  # one stands on it whether it is drawn or not
+		_mount_cliff(cliff_job, cliff)
 		stats["dressing_ms"] = Time.get_ticks_msec() - t0
 		_finish_pf_writes()
 		return stats
@@ -186,6 +193,7 @@ func build(p_landscape: ValleyLandscapeBuilder, p_field: F, opts: Dictionary = {
 	t0 = Time.get_ticks_msec()
 	_build_flora()
 	_mill_plants()
+	_mount_cliff(cliff_job, cliff)
 	stats["flora_ms"] = Time.get_ticks_msec() - t0
 	_finish_terrain_write()       # a cold build's cache write ran on a worker meanwhile
 	_finish_pf_writes()
@@ -2884,6 +2892,8 @@ func _falls_task(out: Array) -> void:
 	y.resize(cols * rows)
 	steep.resize(cols * rows)
 	land.resize(cols * rows)
+	var fell := PackedFloat32Array()      # how far down a drop the water is, 0 at its lip and 1 where it lands
+	fell.resize(cols * rows)
 	for i in cols:
 		var x := FALLS_X0 + float(i) * FALLS_COL_M
 		var wob := sin(x * 1.1) * 0.16 + sin(x * 2.7 + 1.0) * 0.09
@@ -2907,12 +2917,14 @@ func _falls_task(out: Array) -> void:
 				h -= dip * near_lip * near_lip
 				st = 0.3 * near_lip * near_lip
 			var la := 0.0
+			var dn := 0.0
 			for k in 3:
 				var d: Array = drops[k]
 				if z <= float(d[0]):
 					break
 				var t := (z - float(d[0])) / float(d[3])
 				if t < 1.0:
+					dn = t
 					if bends and k == 0:
 						h = lerpf(float(d[1]) - dip, float(d[2]), t * (0.22 + 0.78 * t))      # it goes on falling as it came over the lip
 						st = clampf(0.3 + t * 1.8, 0.0, 1.0)
@@ -2925,6 +2937,7 @@ func _falls_task(out: Array) -> void:
 					var u := clampf((z - float(d[0]) - float(d[3])) / maxf(0.1, run), 0.0, 1.0)
 					h = lerpf(float(d[2]), float(drops[k + 1][1]) if k < 2 else float(d[2]), u)
 					st = 0.0
+					dn = 0.0
 					la = 1.0 - 0.55 * u
 			# Over a rock standing in the stream: the water hides the rib and the ledges' broken edges.
 			var ground := -1000.0
@@ -2936,6 +2949,7 @@ func _falls_task(out: Array) -> void:
 			y[j * cols + i] = h
 			steep[j * cols + i] = st
 			land[j * cols + i] = la
+			fell[j * cols + i] = dn
 	# Water never runs uphill, and a hump spreads into the sheet beside it.
 	for j in range(rows - 2, -1, -1):
 		for i in cols:
@@ -2948,6 +2962,7 @@ func _falls_task(out: Array) -> void:
 	var n := PackedVector3Array()
 	var c := PackedColorArray()
 	var uv := PackedVector2Array()
+	var uv2 := PackedVector2Array()
 	var ix := PackedInt32Array()
 	for layer in 2:
 		var base := v.size()
@@ -2968,6 +2983,7 @@ func _falls_task(out: Array) -> void:
 				var comes := smoothstep(0.0, 1.9, float(j) * FALLS_ROW_M) if bends else 1.0      # it comes out of the river's own surface
 				c.append(Color(steep[k], land[k], clampf(side / 1.5, 0.0, 1.0) * comes, float(layer)))
 				uv.append(Vector2(p.x + 256.0 + 37.0 * float(layer), along))
+				uv2.append(Vector2(fell[k], 0.0))
 		for i in cols - 1:
 			for j in rows - 1:
 				var a := base + i * rows + j
@@ -2978,6 +2994,7 @@ func _falls_task(out: Array) -> void:
 	arr[Mesh.ARRAY_NORMAL] = n
 	arr[Mesh.ARRAY_COLOR] = c
 	arr[Mesh.ARRAY_TEX_UV] = uv
+	arr[Mesh.ARRAY_TEX_UV2] = uv2
 	arr[Mesh.ARRAY_INDEX] = ix
 	out[0] = arr
 
@@ -2987,6 +3004,7 @@ func _mount_falls(arr: Array) -> void:
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	var m := ShaderMaterial.new()
 	m.shader = load("res://world/grammar/falls_sheet.gdshader")
+	m.set_shader_parameter(&"threads", 1.0 if FallsRock.stands_in(field) else 0.0)
 	m.render_priority = 1
 	mesh.surface_set_material(0, m)
 	var mi := MeshInstance3D.new()
@@ -2995,6 +3013,29 @@ func _mount_falls(arr: Array) -> void:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 	_build_falls_spray()
+
+
+## The rock of the falls' cliff (FallsRock): drawn in the ground's own material, walked on as it is drawn.
+func _mount_cliff(job: int, made: Array) -> void:
+	if job < 0:
+		return
+	WorkerThreadPool.wait_for_task_completion(job)
+	var got: Dictionary = made[0]
+	if got.is_empty():
+		return
+	add_child(FallsRock.body_of(got))
+	if not visuals:
+		return
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, got["arrays"])
+	mesh.surface_set_material(0, home_ground_material())
+	home_ground_material().set_shader_parameter(&"falls_at", Vector4((FALLS_X0 + FALLS_X1) * 0.5, -170.5, (FALLS_X1 - FALLS_X0) * 0.5, 1.0))
+	var mi := MeshInstance3D.new()
+	mi.name = "FallsRock"
+	mi.mesh = mesh
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+	_relief_tiles.append({"mi": mi, "centre": Vector3(-84.0, 0.0, -172.0), "half": 32.0})      # its shadow comes on where the player is near, as the crags' own
 
 
 ## The water material for a body of water at `level`.

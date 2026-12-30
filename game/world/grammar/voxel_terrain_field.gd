@@ -199,7 +199,7 @@ func _ship_identity(pad_list: Array) -> String:
 ## Every ground number has files of its own: a journey on ground 3 and a new one on ground 4 are open in one build, and with one key for both
 ## the second read the first one's cells.
 func _rev_key() -> String:
-	return "|ground %d" % land_rev if land_rev >= SLOPES_REV else "|stepped"
+	return ("|ground %d" % land_rev if land_rev >= SLOPES_REV else "|stepped") + ("" if grown_cliff or land_rev < SPRAY_REV else "|cliff in blocks")
 
 
 func _cache_path(pad_list: Array) -> String:
@@ -1220,9 +1220,11 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 					pad_mat = int(pd[4])
 			var rock := Vector2i(-1, -1)      # a block of the falls' cliff: its height in units, its material and shade
 			var by_cliff := land_rev >= SPRAY_REV and not on_road and not padded and absf(x - CLIFF_C.x) < CLIFF_HALF.x and absf(z - CLIFF_C.y) < CLIFF_HALF.y
-			var stone := stone_at(x, z) if land_rev >= SPRAY_REV and not on_road else -1000
+			var stone := stone_at(x, z) if land_rev >= SPRAY_REV and not on_road and not grown_cliff else -1000
 			if stone > -1000:
 				rock = Vector2i(stone, Mat.WET * 4 + (1 if _h2(int(x * 2.0), int(z * 2.0), 113) > 0.3 else 2))
+			elif by_cliff and grown_cliff:
+				unit = 1                                  # the hill's own slope: the rock that stands in it is a body (FallsRock)
 			elif by_cliff:
 				rock = _cliff_cell(x, z, h, river, s)
 				if rock.y < 0 and river > 1.0:
@@ -1250,7 +1252,9 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 					mb = Mat.MUD * 4 + (mb & 3)      # one ground from the path to the turf, not a patchwork
 				if slopes and _pool_shore(x, z) and h > water_level + 0.1 and h < water_level + 1.5:
 					mb = _shelf_material(x, z, h, _pool_bank(x, z, h, mb, river, s), s)
-				if by_cliff and rock.y < 0 and river > 2.5 and h > water_level + 1.5 and (mb >> 2) in [Mat.ROCK, Mat.SCREE, Mat.SAND, Mat.SOIL, Mat.GRAVEL]:
+				if by_cliff and grown_cliff and slope > 0.85 and river > 0.6 and h > water_level + 0.4:
+					mb = Mat.ROCK * 4 + 2                 # too steep for turf
+				elif by_cliff and rock.y < 0 and river > 2.5 and h > water_level + 1.5 and (mb >> 2) in [Mat.ROCK, Mat.SCREE, Mat.SAND, Mat.SOIL, Mat.GRAVEL]:
 					mb = (Mat.FOREST if _forest_floor(x, z) > 0.5 else Mat.LUSH) * 4 + (mb & 3)      # turf runs up to the blocks: no bare strip between them
 				if not _retold.is_empty() and _retold.has(mb >> 2):
 					mb = int(_retold[mb >> 2]) * 4 + (mb & 3)
@@ -1261,6 +1265,9 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 				if not slopes:
 					if road < 1.5 and river > 2.0 and not padded and square_weight(x, z) <= 0.0:
 						rr[(lj - MARGIN) * nw + (li - MARGIN)] = 1
+					continue
+				if by_cliff and grown_cliff and river > 0.6 and h > water_level + 0.1:
+					rr[(lj - MARGIN) * nw + (li - MARGIN)] = LIES_BENT
 					continue
 				if by_stream and z < -181.0:
 					rr[(lj - MARGIN) * nw + (li - MARGIN)] = maxi(bend_flag(mb >> 2), LIES_BENT)
@@ -1329,6 +1336,7 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 ## The cliff the falls come over (ground 4): blocks a stride and more wide in beds of uneven thickness, broad enough to read as rock from
 ## the pool. Rounded cell by cell its face was a comb of ribs a hand wide wherever it does not run along the axes. Toward the slopes beside
 ## it the blocks stand singly, as shoulders out of the turf and rubble at the foot, some with turf on them.
+static var grown_cliff := true           # false: the cliff in blocks, as it was before it had a body of rock (tests)
 const CLIFF_C := Vector2(-82.0, -173.0)
 const CLIFF_HALF := Vector2(34.0, 14.0)
 const RIFFLE_C := Vector2(-84.0, -215.0)      # the stream above the falls, from near the border to the lip's water
