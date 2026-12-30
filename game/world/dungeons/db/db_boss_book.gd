@@ -231,6 +231,12 @@ static func line(c: Dictionary, path: String, extra: Dictionary = {}, T: Diction
 	return _fill(String(v), vals)
 
 
+## What stands on the slayer's page of the lord of `plan` ("" for one without words of his own).
+static func fallen_page(plan: Dictionary, near: Dictionary) -> String:
+	var c := card(plan, near)
+	return line(c, "fallen/page") if not c.is_empty() else ""
+
+
 static func _walk(root: Variant, path: String) -> Variant:
 	var cur: Variant = root
 	for part: String in path.split("/"):
@@ -495,6 +501,13 @@ static func lint(D: Dictionary, T: Dictionary, species: Dictionary = {}, kinds: 
 					errs.append("%s:text_ending_%s_no_%s" % [id, eid, f])
 		if String(tx.get("slain", "")) == "":
 			errs.append("%s:text_no_slain" % id)
+		var fa: Variant = b.get("fall", null)
+		if not (fa is Dictionary) or not String((fa as Dictionary).get("people", "?")) in ["", "fall", "run"]:
+			errs.append("%s:no_fall" % id)
+		else:
+			for f: String in ["town", "page"] + (["people"] if String(fa.people) != "" else []):
+				if String((tx.get("fallen", {}) as Dictionary).get(f, "")) == "":
+					errs.append("%s:text_no_fallen_%s" % [id, f])
 	return errs
 
 

@@ -1464,6 +1464,7 @@ $godotSuites = @(
     # valley with the region on, by the interact key, the hours on both clocks (planted faults; ~5 min).
     @{ Name = "test_db_senses"; Script = "res://world/dungeons/db/tests/test_db_senses.gd" },
     @{ Name = "test_db_lord_event"; Script = "res://world/dungeons/db/tests/test_db_lord_event.gd" },
+    @{ Name = "test_db_lord_fall"; Script = "res://world/dungeons/db/tests/test_db_lord_fall.gd" },
     @{ Name = "test_db_lord_halls"; Script = "res://world/dungeons/db/tests/test_db_lord_halls.gd" },
     @{ Name = "test_db_lord_roost"; Script = "res://world/dungeons/db/tests/test_db_lord_roost.gd" },
     @{ Name = "test_db_lord_tide"; Script = "res://world/dungeons/db/tests/test_db_lord_tide.gd" },

@@ -21,6 +21,7 @@ signal enemy_attack_resolved(event_info: Dictionary)
 signal loot_rolled(drop_info: Dictionary)
 signal notice(text: String)
 signal notice_sign(text: String, lands_s: float)      # cloud DB: said just before the same line comes by `notice`: it is a blow's sign or a roof's, and worth nothing once `lands_s` have gone by
+signal notice_alone(text: String)      # cloud DB: a lord falls: that is all there is to read just now
 signal notice_back(text: String, waiting_only: bool)   # cloud DB: a line that is no longer so (waiting_only: it may be read to its end where it stands)
 ## Lane scenes (the Sunken Vault): dormant bones begin to stir, STIR_S before they stand. For the scene's sound.
 ## A spider on the ceiling too, DROP_WARN_S before it may let go.
@@ -1757,7 +1758,7 @@ func _keep_apart() -> void:
 
 ## One occupant's AI step. Returns true when it sensed its lair's matter (at most one body a step may: `may_sense`).
 func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -> bool:
-	if not bool(rec.alive) or bool(rec.get("db_seated", false)):      # cloud DB: a boss on his seat waits for who comes in
+	if not bool(rec.alive) or bool(rec.get("db_seated", false)) or bool(rec.get("db_leaves", false)):      # cloud DB: a boss on his seat waits for who comes in
 		return false
 	if float(rec.hold_t) > 0.0 or float(rec.rise_anim_t) >= 0.0 or float(rec.reel_t) > 0.0 or float(rec.get("leap_t", -1.0)) >= 0.0:
 		return false

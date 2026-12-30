@@ -70,6 +70,8 @@ var _burn_at := -1.0
 var _left_line := ""                  # "one thing is left ...": taken back when he takes it (QA AUDIT_11 row 8: it had to wait and came minutes later)
 var _worn: Node3D = null              # his own thing, seen on him (DbLordThing)
 var _worn_item := ""
+var fall: LordFall = null              # what his hall does now that he is slain
+var _falling: Variant = null          # Array while his fall is being told: what is said goes in here and is shown as one
 var _tell_line := ""                  # the tell of the stroke now on his body: said late it would be a false one
 var reach: Dictionary = {}            # the boss's level: the cells a player can stand on (its trophy lies on one)
 var _trophy_seen: Node3D = null       # the plain stand-in of a trophy nobody draws yet
@@ -427,8 +429,13 @@ func _process(_dt: float) -> void:
 
 ## One look at the fight (each frame; tests call it after a combat tick).
 func step() -> void:
-	if event != null and finished and best != null and is_instance_valid(best):
-		event.tick(boss_rec(), {}, best.sim_time)      # his end goes on after him
+	if finished and best != null and is_instance_valid(best):
+		if event != null:
+			event.tick(boss_rec(), {}, best.sim_time)      # his end goes on after him
+		if fall != null:
+			fall.tick(best.sim_time)
+			if fall.done():
+				fall = null
 	if fight == null or finished or best == null or not is_instance_valid(best):
 		return
 	var rec := boss_rec()
@@ -648,18 +655,28 @@ func _finish(_rec: Dictionary) -> void:
 		return
 	finished = true
 	_unsay_tell()
-	if event != null:
-		event.ended(_rec)
-	_say(DbBossBook.line(card, "slain"))
 	_lights_back()
 	hazards.clear()
 	_room.clear()
+	# What his last blow brings is one thing to read: how he falls (a hall made for him has its own words) and what becomes of his people.
+	_falling = []
+	if event != null:
+		event.ended(_rec)
+	if _falling.is_empty():
+		_say(DbBossBook.line(card, "slain"))
+	if hosted:
+		_household_falls()
+	fall = LordFall.make(self)
+	if fall.begin(_rec, add_ids) > 0 and not hosted:
+		_say(DbBossBook.line(card, "fallen/people"))
 	for id: String in add_ids:
 		var a := best.find(id)
 		if not a.is_empty() and bool(a.get("db_held", false)):
-			a.reel_t = 0.0                    # the held escort comes out to a dead master
-	if hosted:
-		_household_falls()
+			a.reel_t = 0.0                    # (one with no way out comes out to a dead master)
+	var all := " ".join(PackedStringArray(_falling))
+	_falling = null
+	if all != "":
+		best.notice_alone.emit(all)
 	_leave_trophy()
 
 
@@ -1262,6 +1279,9 @@ func _say(t: String) -> void:
 	if lines.size() > 64:
 		lines.remove_at(0)
 	said.emit(s)
+	if _falling is Array:
+		(_falling as Array).append(s)          # (told together, _finish)
+		return
 	if best != null and is_instance_valid(best):
 		best.notice.emit(s)
 

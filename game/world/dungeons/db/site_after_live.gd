@@ -296,6 +296,15 @@ static func news(session: Object, player_slot: int, town := "") -> Dictionary:
 	var ts := _talk_state(session, d)
 	if int((ts.said as Dictionary).get(player_slot, 0)) >= int(TK.get("per_day", 3)):
 		return {}
+	for s: Dictionary in DbBossTalk.sites(session) if town != "" else []:      # the nearest village first speaks of the lord who fell, once
+		var fk := "fell|%d|%s" % [player_slot, String(s.site_id)]
+		if String((s.near as Dictionary).get("name", "")) != town or (ts.told as Dictionary).has(fk):
+			continue
+		var words := DbBossTalk.fallen(session, s)
+		if words != "":
+			ts.told[fk] = 1
+			ts.said[player_slot] = int((ts.said as Dictionary).get(player_slot, 0)) + 1
+			return {site_id = String(s.site_id), state = "fallen", who = "", text = words}
 	var roster := _roster(session)
 	var best: Array = []      # [times told, not near this town, -since, -gen, site_id, told key]: the least told first
 	for id: Variant in (save.after.sites as Dictionary).keys():
