@@ -1,4 +1,4 @@
-# Result 1230_190854_dungeons-king_gt4 (part, 20:31 UTC, 8 to come)
+# Result 1230_190854_dungeons-king_gt4 (part, 20:33 UTC, 8 to come)
 - branch: claude/prod-dungeons-king-k; run on 5d45365d, e92107fb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 0 pass, 2 not green; SCRIPT ERROR 0
 
@@ -6,6 +6,7 @@
 
 - test_barrow_road plays `last_procession` unless told otherwise. `plain_k` 0.75 stands in the barrow king's hall "ship" (bosses.json), and that hall is laid only where the plan has the ship. Asked of both plans on 5d45365d: last_procession has no ship, its king has no event, plain_k none; made_bearers_fire_1 has the ship, the hall is laid, plain_k 0.75.
 - Seed 11 shows it: on 5d45365d and e92107fb2a the two rows (steady cleared in 8.4 min, careful gave up after 5 falls) are the same in every field but wall_ms, and his plain blow costs 30, 29 and 33 on both.
+- GT11b's pairs on seeds 14 and 18 are the same in the same way (blows taken 55 and 55, 100 and 100, 68 and 68, 93 and 93).
 - **GT4 runs the measure where the number is: the same suite with `--id=made_bearers_fire_1`,** skills steady and careful, on both shas, seeds 11, 12, 14 and 18, on this one machine. Say so if you want other seeds, or none.
 
 Seed 11 on e92107fb:
