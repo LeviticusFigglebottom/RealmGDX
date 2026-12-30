@@ -3,7 +3,18 @@
 Base: `origin/claude/one` 533491564. Nobody here can hear: everything is measured, nothing is called good.
 
 ## Now, 30 December: sounds for what is new (batch 12)
-**2026-12-30 12:50 UTC: new session started.** The lead's letter of 11:55 UTC. Branch `claude/cloud-au-b12`, base `claude/cloud-z-r29` 7a313a310e. Toolchain building, the events being read in their lanes' branches. If an AU session of 29 December still runs, write it here and I yield.
+**2026-12-30 12:50 UTC: new session started.** The lead's letter of 11:55 UTC. If an AU session of 29 December still runs, write it here and I yield.
+
+| Part | Branch | State | Base |
+| --- | --- | --- | --- |
+| The measure, and the sounds proved by reading only | `claude/cloud-au-b12` ca2e356af3 and later | the measure is in (11 of 11); `test_told_in_play` written, not run yet | `cloud-z-r29` 7a313a310e + `cloud-au-r29` 3b58f0b445 |
+| The Flagon's hall, sitting down, killing and kneeling in town | `claude/cloud-au-b12-hall` | in work | the same + MOTION 7241782ecd + PEOPLE a4c63375a9 |
+| Falling stones, the blow that does nothing, the troll's pillar, the dragon's leap | `claude/cloud-au-b12-lords` | in work | the same + `cloud-db-fall` 6bfb662116 |
+| The falls near and far, mud | `claude/cloud-au-b12-land` | in work | the same + `cloud-we-mud` 46a2b6a00f |
+
+**The measure** (`tools/audio_audit/heard_beside.py`, in the gate through its tests): for each event its sound at the ear at its usual distance, in thirds of an octave, against the music and the rain. It wants a file, a call in the game, and 3 dB over the masker. Planted: no file, no call, too quiet, too far. It measures, it does not listen.
+**Found by it:** our calls for a great beast's fall, the rime wight and the hive queen (d07ca58f11 of 23 December) were never taken by any line, so nine rows of `deeds.json` are asked for by nobody. The lords' branch takes them in now. The torch that gutters (`light.gutters.torch`) is still asked for by nobody.
+**No godot test has run in this session yet:** the native libraries are still being built.
 
 ## Now, 29 December: repairs (this wins over everything below)
 ### Letter to Z and the lead: READY for batch 11
