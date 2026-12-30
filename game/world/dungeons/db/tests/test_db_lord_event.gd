@@ -645,7 +645,7 @@ func _shows_it_twice() -> void:
 	bl.event._wind_up(bl.boss_rec(), "club", bl.best.sim_time)
 	var known_as := String(bl.boss_rec().tell)
 	bl.event._throws_stones(bl.boss_rec(), "club", {actor = hero, slot = 0}, bl.best.sim_time)
-	_ok(bl.hazards.size() >= 2 and bl.hazards.all(func(h: Dictionary) -> bool: return float(h.lands) - bl.best.sim_time > 1.0) and known_as == "sweep" and signs.size() == 1 and String(signs[0][0]).contains("pillar") and float(signs[0][1]) > 1.0,
+	_ok(bl.hazards.size() >= 2 and bl.hazards.all(func(h: Dictionary) -> bool: return float(h.lands) - bl.best.sim_time > 1.0) and known_as == "sweep" and signs.size() == 1 and String(signs[0][0]) == BossLessons.short(bl.card, "club", "dodge", true, true) and float(signs[0][1]) > 1.0,
 		"LE20 the pillar comes low and all round, is told as a sign with its time, and throws up stones a second before they fall", "%d stones, %s, %s" % [bl.hazards.size(), known_as, signs])
 
 

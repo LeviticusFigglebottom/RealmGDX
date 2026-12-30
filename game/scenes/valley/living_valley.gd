@@ -2271,6 +2271,9 @@ func _tick_foes(df: DungeonBestiary, dt: float, frozen: bool) -> void:
 		df.notice.connect(func(t: String) -> void:
 			if hud != null:
 				hud.show_toast(t))
+		df.notice_sign.connect(func(t: String, lands_s: float) -> void:           # a blow's sign: at once, and gone with the blow
+			if hud != null:
+				hud.show_sign(t, lands_s))
 		df.notice_hint.connect(func(t: String) -> void:           # what he can see of a trap steps back for what happens
 			if hud != null:
 				hud.note_hint(t))
@@ -6238,6 +6241,7 @@ func _tick_combat_feedback(dt: float) -> void:
 	var hero := player_actor.global_position
 	if combat_feedback_vfx != null and is_instance_valid(combat_feedback_vfx):
 		var winding: Dictionary = {}
+		var marks := prefs_store == null or bool(prefs_store.get_pref(local_slot, "gameplay.blow_marks"))
 		for row_v: Variant in rows:
 			var row: Dictionary = row_v
 			if not DungeonBestiary.telegraph_shown(row):   # WS8c: valid and winding up, or a lurking spider's drop
@@ -6247,8 +6251,9 @@ func _tick_combat_feedback(dt: float) -> void:
 				continue
 			var id := String(row["id"])
 			winding[id] = true
-			combat_feedback_vfx.set_telegraph(id, feet, float(row.get("windup_frac", 0.0)), bool(row.get("heavy", false)),
-				float(row.get("height", 1.7)), row.get("node", null) as Node3D)
+			if marks and DungeonBestiary.mark_shown(row):
+				combat_feedback_vfx.set_telegraph(id, feet, float(row.get("windup_frac", 0.0)), bool(row.get("heavy", false)),
+					float(row.get("height", 1.7)), row.get("node", null) as Node3D)
 			# One audio tell at the start of each windup (P3: CombatFeelHooks plays it, by the attack's weight).
 			if not _telegraph_cued.has(id):
 				CombatSysLiveBridge.telegraph(combat_sys, local_slot, row)

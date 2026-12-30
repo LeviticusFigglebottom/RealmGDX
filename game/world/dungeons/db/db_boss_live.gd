@@ -63,7 +63,7 @@ var sealed := false
 var _last_windup_at := -1.0
 var _gaze_at := -1.0
 var turned_n := 0                      # false strokes shown so far
-var _told: Dictionary = {}            # named strokes whose tell has been said (each once: the body shows it after that)
+var lessons: BossLessons = null       # what his strokes say to the one who fights him
 var _cur: Dictionary = {}
 var _room: Dictionary = {}            # action -> {next: sim time}
 var _dark_until := -1.0
@@ -240,6 +240,7 @@ func _take_body() -> void:
 		rec["look_as"] = look                  # (the people's painter: a figure of his own among his kind)
 	rec["opens"] = _open_for
 	base_windup = float(rec.windup_s)
+	lessons = BossLessons.new(self)
 	seen = DbBossBook.of_body("reach", String(rec.get("figure", rec.species)))
 	if not seen.is_empty():                                # his own body: he comes as near as his shorter blow needs
 		rec["reach_m"] = maxf(0.2, _near_reach(rec) + SEEN_MORE_M - maxf(float(rec.radius), float(rec.front_m)) - DungeonBestiary.PLAYER_RADIUS_M - 0.35)
@@ -488,6 +489,8 @@ func step() -> void:
 			best._face(rec, (who.actor as Node3D).global_position)
 	if _tell_line != "" and float(rec.hold_t) <= 0.0:
 		_unsay_tell()
+	if lessons != null:
+		lessons.step(rec, now)
 	# a new wind-up
 	if rec.has("windup_at") and float(rec.windup_at) != _last_windup_at and float(rec.hold_t) > 0.0:
 		_last_windup_at = float(rec.windup_at)
@@ -503,13 +506,11 @@ func step() -> void:
 		_shape(rec, w)
 		rec["turns_s"] = float(w.turns_s)      # a false stroke is one from the start: its sign shows (0: it is what it seems)
 		rec["blow_yaw"] = float(rec.yaw)
+		lessons.unlearnt(rec, striker)
 		if String(w.stroke) != "":
 			_tell_stroke(String(w.stroke), String(w.read), striker)
 		if String(w.sig) != "":
-			var t := DbBossBook.line(card, "tells/%s" % String(w.sig)) + " " + DbBossBook.line(card, "reads/%s" % String(w.read))
-			if known(striker):
-				t += " " + DbBossBook.line(card, "answer/%s" % String(w.sig))
-			_say_tell(t)
+			lessons.begins(String(w.sig), String(w.read), striker)
 			_cue(fight.phase, "tell_" + String(w.sig))
 			if bool(w.gaze):
 				_gaze_at = float(rec.windup_at) + float(w.s)
@@ -519,7 +520,7 @@ func step() -> void:
 		_cur = (_cur.into as Dictionary).duplicate()
 		_shape(rec, _cur)
 		turned_n += 1
-		_say_tell(DbBossBook.line(card, "reads/turned") + " " + DbBossBook.line(card, "reads/%s" % String(_cur.read)))
+		lessons.begins(String(_cur.stroke) if String(_cur.stroke) != "" else String(_cur.sig), String(_cur.read), int(who.get("slot", 0)), true)
 		_cue(fight.phase, ("stroke_" if String(_cur.stroke) != "" else "tell_") + String(rec.tell))
 	# a named stroke: he turns after the hero until he commits, then its line stands
 	if String(_cur.get("stroke", "")) != "" and float(rec.hold_t) > float(_cur.commit_s) and not who.is_empty() and (event == null or not event.at_stone()):
@@ -538,16 +539,9 @@ func step() -> void:
 	_room_tick(rec, now)
 
 
-## The sign of the named stroke `st`: told once in a fight, its cue every time.
+## The sign of the named stroke `st` (BossLessons), and its cue every time.
 func _tell_stroke(st: String, read: String, striker := 0) -> void:
-	if not _told.has(st):
-		_told[st] = true
-		var ts := DbBossBook.line(card, "tells/%s" % st)
-		if read != "":
-			ts += " " + DbBossBook.line(card, "reads/%s" % read)
-		if known(striker):
-			ts += " " + DbBossBook.line(card, "answer/%s" % st)
-		_say_tell(ts)
+	lessons.begins(st, read, striker)
 	_cue(fight.phase, "stroke_" + st)
 
 
@@ -1030,7 +1024,9 @@ func _gaze(rec: Dictionary) -> void:
 					act.vitals.hp = maxf(1.0, act.vitals.hp - float(g.get("hurt", 20.0)) * sk)
 				act.vitals.stamina = act.vitals.stamina * lerpf(1.0, float(g.get("stamina_k", 0.5)), sk)
 			_say(DbBossBook.line(card, "gaze_held" if held else "gaze_hit"))
+			lessons.gazed(int(row.get("slot", 0)), not held)
 		else:
+			lessons.gazed(int(row.get("slot", 0)), false)
 			_say(DbBossBook.line(card, "gaze_miss"))
 
 
@@ -1349,7 +1345,8 @@ func _unsay(t: String, waiting_only := false) -> void:
 func _say_tell(t: String) -> void:
 	_unsay_tell()
 	_tell_line = t
-	_say_sign(t, float(boss_rec().get("hold_t", 1.0)))
+	if t != "" and best != null and is_instance_valid(best):
+		best.notice_sign.emit(t, float(boss_rec().get("hold_t", 1.0)))      # (a sign and nothing else: what it teaches is said when the blow has fallen)
 
 
 ## A line that is a sign: the screen may show it at once, before what waits, and drop it when `lands_s` have gone by (DungeonBestiary.notice_sign).

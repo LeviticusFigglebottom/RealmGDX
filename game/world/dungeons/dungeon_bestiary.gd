@@ -1300,7 +1300,7 @@ func _build_visuals(pal: MonsterPalette) -> void:
 ## skip it and no lock marker is drawn on it) until it drops; then the row, and the marker, follow its body.
 ## Its drop wind-up is still telegraphed: `telegraph_valid` is true while any live body winds up (see
 ## telegraph_shown), and a lurking row's `feet` are on the ground under it, where the ring is drawn.
-func get_lock_on_candidates(_slot: int = 0, _lockable_only := true) -> Array:
+func get_lock_on_candidates(slot: int = 0, _lockable_only := true) -> Array:
 	var out: Array = []
 	for rec: Dictionary in occupants:
 		var ai: MonsterAI = rec.ai
@@ -1325,6 +1325,7 @@ func get_lock_on_candidates(_slot: int = 0, _lockable_only := true) -> Array:
 			"lurking": lurking,
 			"leaping": float(rec.get("leap_t", -1.0)) >= 0.0,
 			"telegraph_valid": bool(rec.alive) and winding,
+			"mark": int(rec.get("mark_off", -1)) != slot,       # a lord's stroke this player has learnt, or wants no hints of (BossLessons)
 			"kind": String(rec.species),
 			"name": String(rec.display_name),
 			"hp": ai.hp,
@@ -1355,6 +1356,11 @@ func get_lock_on_candidates(_slot: int = 0, _lockable_only := true) -> Array:
 ## winding up, or one that may not be locked but whose wind-up must still be read (a lurking spider's drop).
 static func telegraph_shown(row: Dictionary) -> bool:
 	return (bool(row.get("valid", false)) or bool(row.get("telegraph_valid", false))) and String(row.get("state", "")) == "windup"
+
+
+## Whether the arc of that wind-up is drawn over his head for the player who asked for the row; its sound comes either way.
+static func mark_shown(row: Dictionary) -> bool:
+	return telegraph_shown(row) and bool(row.get("mark", true))
 
 
 func _height_of(rec: Dictionary) -> float:

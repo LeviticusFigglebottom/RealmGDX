@@ -1096,6 +1096,9 @@ const TOAST_STACK := 3
 const TOAST_LINES := 5
 const TOAST_WIDE_DU := 520.0
 const TOAST_ASIDE_DU := 340.0
+const TOAST_DU := 17.0
+const SIGN_DU := 28.0                    # two or three words at a blow, read in passing
+const SIGN_SHORT := 24
 const TOAST_LETTERS_PER_S := 20.0      # a long notice stands as long as it takes to read
 ## Tests only (test_z_long_play LP7, the planted fault): true replaces an unread toast, as before cloud Z.
 static var planted_no_stack := false
@@ -1119,6 +1122,9 @@ var _alone_s := 0.0
 
 func show_alone(msg: String, secs := ALONE_S) -> void:
 	if _status_toast_panel == null or msg.strip_edges() == "":
+		return
+	if _sign != "":
+		_toast_waits(VoiceWords.say(InputPrompt.fill(msg.strip_edges())), true)
 		return
 	if _status_toast_timer > 0.0:
 		for line: String in _status_toast_lbl.text.split("\n"):
@@ -1144,6 +1150,40 @@ func forget_toasts() -> void:
 	_status_toast_timer = 0.0
 	_toast_keep_s = 0.0
 	_alone_s = 0.0
+	_sign = ""
+
+
+## The sign of a blow, or of a roof that comes down (DungeonBestiary.notice_sign): there at once, and gone when it has landed, after
+## `lands_s`. It pushes aside what stands there, which comes after it; it never waits itself, and it comes with every blow of its kind.
+const SIGN_ECHO_S := 0.5
+var _sign := ""
+var _sign_told := ["", -INF]             # the last one and when: the same line comes by `notice` too and is not said twice
+static var planted_sign_waits := false   # tests only: it is a notice like any other, as before
+
+func show_sign(msg: String, lands_s: float) -> void:
+	var text := VoiceWords.say(InputPrompt.fill(msg.strip_edges()))
+	if _status_toast_panel == null or text == "" or planted_sign_waits:
+		return
+	_sign_told = [text, _waits_t]
+	if lands_s <= 0.0:
+		return
+	if _status_toast_timer > 0.0 and _sign == "":
+		if _status_toast_lbl.text == _place_says:
+			_place_words.push_front(_place_says)
+			_place_says = ""
+		elif _alone_s > 0.0 or _toast_keep_s > 0.0 or _toast_dur - _status_toast_timer < TOAST_READ_S:      # (what has been read does not come again)
+			var lines := _status_toast_lbl.text.split("\n")
+			for i in range(lines.size() - 1, -1, -1):
+				_said_in_fight.erase(lines[i])
+				_toast_waits(lines[i], true)
+	_alone_s = 0.0
+	_toast_keep_s = 0.0
+	_sign = text
+	toasts_shown += 1
+	if shown_hook.is_valid():
+		shown_hook.call(msg.strip_edges())
+	_say_toast(text, lands_s)
+	_sync_ambient_visibility()
 
 
 ## Takes back a line that is no longer so ("Saving ...", once it is saved), for what is said next to stand in its place.
@@ -1152,8 +1192,11 @@ func drop_toast(msg: String, waiting_only := false) -> void:
 	var told := VoiceWords.say(InputPrompt.fill(msg.strip_edges()))         # (as show_toast wrote it)
 	if not planted_stale:
 		_toasts_waiting.assign(_toasts_waiting.filter(func(l: String) -> bool: return l != told and l != msg))   # one that still waits is not said at all
-	if waiting_only or _status_toast_panel == null or _status_toast_timer <= 0.0:
+	var was_sign := _sign != "" and (_sign == told or _sign == msg)         # its blow is over: a sign is not read to its end
+	if waiting_only and not was_sign or _status_toast_panel == null or _status_toast_timer <= 0.0:
 		return
+	if was_sign:
+		_sign = ""
 	var left := Array(_status_toast_lbl.text.split("\n")).filter(func(l: String) -> bool: return l != msg and l != told)
 	_status_toast_lbl.text = "\n".join(PackedStringArray(left))
 	if left.is_empty():
@@ -1170,7 +1213,7 @@ func show_shout(msg: String, duration := 3.5) -> void:
 	if planted_cry_waits:
 		show_toast(msg, duration)
 		return
-	if _status_toast_panel == null or _alone_s > 0.0:
+	if _status_toast_panel == null or _alone_s > 0.0 or _sign != "":      # (the sign of a blow goes before anybody's cry)
 		return
 	var text := VoiceWords.say(InputPrompt.fill(msg.strip_edges()))
 	var stands := Array(_status_toast_lbl.text.split("\n")) if _status_toast_timer > 0.0 else []
@@ -1220,7 +1263,9 @@ func show_toast(msg: String, duration := 3.5, keep := false) -> void:
 	if _status_toast_panel == null:
 		return
 	var text := VoiceWords.say(InputPrompt.fill(msg.strip_edges()))   # "[@interact]" in a toast reads as the key or pad button now
-	if _alone_s > 0.0:
+	if text == String(_sign_told[0]) and _waits_t - float(_sign_told[1]) < SIGN_ECHO_S:
+		return                                   # the sign's own line, by the common way
+	if _alone_s > 0.0 or _sign != "":
 		_toast_waits(text)
 		return
 	toasts_shown += 1
@@ -1277,6 +1322,11 @@ func show_toast(msg: String, duration := 3.5, keep := false) -> void:
 func _say_toast(text: String, duration: float) -> void:
 	_toast_dur = duration
 	_status_toast_lbl.text = text
+	_stand_toast()
+	var du := SIGN_DU if _short_sign() else TOAST_DU
+	if float(_status_toast_lbl.get_meta(&"hud_font_base", 0.0)) != du:
+		_status_toast_lbl.set_meta(&"hud_font_base", du)
+		_status_toast_lbl.add_theme_font_size_override(&"font_size", _Metrics.font(du, _Metrics.text_scale(text_scale), _Metrics.FLOOR_BODY))
 	# Bounded wrap: the line is as wide as its words up to 520 du, then it wraps.
 	_status_toast_lbl.custom_minimum_size = Vector2(maxf(80.0, _snug(_status_toast_lbl, TOAST_ASIDE_DU if in_the_thick() else TOAST_WIDE_DU)), 0.0)
 	_status_toast_timer = duration
@@ -1311,11 +1361,7 @@ func set_blade(at_work: bool, dt: float) -> void:
 		_said_in_fight.clear()
 	if was == in_the_thick() or _status_toast_panel == null:
 		return
-	var id := _Layout.HELP if in_the_thick() and not is_help_visible() else _Layout.FEEDBACK      # (the help stands in that column)
-	_status_toast_panel.reparent(_holder(id), false)
-	_pin(_status_toast_panel, 1.0 if id == _Layout.HELP else 0.5, 0.0 if id == _Layout.HELP else 1.0, Vector2.ZERO)
-	_Layout.tag(_status_toast_panel, id)
-	_layout()
+	_stand_toast()
 	if in_the_thick() and _status_toast_timer > 0.0:
 		var lines := _status_toast_lbl.text.split("\n")
 		for i in range(lines.size() - 1, 0, -1):
@@ -1323,6 +1369,26 @@ func set_blade(at_work: bool, dt: float) -> void:
 		_said_in_fight[lines[0]] = true
 		_say_toast(lines[0], minf(_status_toast_timer, 1.0 + lines[0].length() / TOAST_LETTERS_PER_S))
 	_sync_ambient_visibility()
+
+
+## The few words at a blow stand under his foe's name, where the eyes are, clear of both bodies; not in the column at the side, where nobody
+## looks for the second they last (my frames of the troll's fight, 30 December 2026).
+func _short_sign() -> bool:
+	return _sign != "" and _status_toast_lbl.text == _sign and _sign.length() <= SIGN_SHORT
+
+
+func _stand_toast() -> void:
+	var id := _Layout.FEEDBACK
+	if _short_sign():
+		id = _Layout.DIGEST
+	elif in_the_thick() and not is_help_visible():      # (the help stands in that column)
+		id = _Layout.HELP
+	if _status_toast_panel.get_meta(&"hud_region", &"") == id:
+		return
+	_status_toast_panel.reparent(_holder(id), false)
+	_pin(_status_toast_panel, 1.0 if id == _Layout.HELP else 0.5, 1.0 if id == _Layout.FEEDBACK else 0.0, Vector2.ZERO)
+	_Layout.tag(_status_toast_panel, id)
+	_layout()
 
 
 func _hero_at_work() -> bool:
@@ -1378,7 +1444,7 @@ func _steps_back(line: String, first := true) -> void:
 
 
 func _toast_waits(line: String, first := false) -> void:
-	if line == "" or _toasts_waiting.has(line) or _cries.has(line) or (_only_now.has(line) and not planted_late):
+	if line == "" or line == _sign or _toasts_waiting.has(line) or _cries.has(line) or (_only_now.has(line) and not planted_late):
 		return
 	if planted_old_first:
 		_toasts_waiting.insert(0 if first else _toasts_waiting.size(), line)
@@ -1482,6 +1548,7 @@ func toasts_anew() -> void:
 	_came_back.clear()
 	_toasts_waiting.clear()
 	_waits_since.clear()
+	_sign = ""
 	_place_words.clear()
 	_place_says = ""
 	_room_said = ""
@@ -1506,6 +1573,8 @@ func tick_hud_effects(dt: float) -> void:
 		for line: String in _status_toast_lbl.text.split("\n"):
 			_stood[line] = float(_stood.get(line, 0.0)) + step
 		_status_toast_timer = maxf(0.0, _status_toast_timer - step)
+		if _status_toast_timer <= 0.0:
+			_sign = ""
 		var next := _next_waiting() if _status_toast_timer <= 0.0 else ""
 		if next != "":
 			_returns = next
@@ -2174,7 +2243,7 @@ func _build_hud() -> void:
 	var ring := _ArtPiece.new("hud_iron/ring", 0.85, false)
 	ring.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	srow.add_child(ring)
-	_status_toast_lbl = _hud_label(17, _Art.FONT_BODY, _Metrics.FLOOR_BODY)
+	_status_toast_lbl = _hud_label(TOAST_DU, _Art.FONT_BODY, _Metrics.FLOOR_BODY)
 	_status_toast_lbl.name = "FeedbackWords"
 	_status_toast_lbl.set_meta(&"hud_font_full_scale", true)
 	_status_toast_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
