@@ -7,7 +7,7 @@
 Two things beside it, for the search:
 
 - **It does not look like chance.** On both commits, on two machines, the FIRST run falls to the lord in L0R01 (at 78 s here, 79 s at GT7) and takes 2.2 min with 6 revisits, and the SECOND does not fall and takes 1.6 min with 2. A run that differs by luck would not split the same way twice. It points at something the first run leaves behind, or finds not yet there, within the process (a guess from the two tables, not tried).
-- **It was green on 6cde800629** (GT14, RES_1229_222413_lead-core_gt14.md, 29 Dec, 1 run). So it came in between 6cde800629 and b7c48b20f0, if one run each is enough to say so.
+- **It was green on 6cde800629** (GT14, RES_1229_222413_lead-core_gt14.md, 29 Dec, 1 run). That commit is no ancestor of b7c48b20f0, so it only says that the suite can be green, not where the change lies.
 
 BT5, whole:
 ```
