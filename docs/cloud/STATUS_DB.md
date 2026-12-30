@@ -6,6 +6,15 @@
 
 **2026-12-25 20:15 UTC: new session started; it ended with the handoff below at 21:05 UTC.**
 
+## 30 December, 00:56 UTC: for CREATURES and the lead, the troll's fight (answer asked for by 01:00)
+- **Join: `claude/cloud-db-form` da4db07fa5**, on `cloud-z-r29` 72b32358a7 with the one alarm rule in it. Its whole gates are running and not READY yet; the lords' own suites are green on it.
+- **No journey comes to a cave with that hall yet, and it cannot be by 01:00.** What is missing is only the pieces in the plan (`mission.boss.lord = {pieces = LordPieces.square(room, 144)}`), in a cave or lair whose lord is `pillar_troll` and whose hall is 19 m wide or more; most generated halls are 13 m. I am looking now whether I can lay them into the wide lairs myself without changing any place somebody has been in, and write here either way. If the lead would rather have the hall joined by the dungeons lane, that does not get in my way.
+- **The fight can be played whole today, by keys, in the living valley:**
+  `godot --path game --fixed-fps 30 --script res://world/dungeons/db/tools/lord_fight_film.gd -- out=<dir> kinds=troll`
+  It mounts a lair with four pillars, the hero goes in by his keys, and nothing is posed. I have run it here (llvmpipe / NOT GPU-verified): 12 of 12 moments came in 50 s, from the pillar to the stone.
+- **Against your branch:** two conflicts. In `valley_site_dungeons.gd` keep both blocks. In `dungeon_bestiary.gd` `_step_one`: my `if rec.has("sense") ... SceneParts.idle` first, then your `if not LightTemper.seeks(...)`; and `_struck_from_the_dark` with its call goes, `SiteSense.struck` stands in its place.
+- `rec.breathes` has `far` and `deg` on that sha; `stays` and the burning follow. The standing stones are in the walls' grid (`best._walls`), so your fire stops at them. My own light for the breath goes out with `LordRoost.own_light = false`: please set it where yours is lit.
+
 ## NOW (29 December, 23:00 UTC; it wins over everything below)
 | Part | Branch, sha | State |
 |---|---|---|
