@@ -1,6 +1,6 @@
-# Result 1230_084930_weapons-port6b_gt9 (part, 5 to come, by GT9)
+# Result 1230_084930_weapons-port6b_gt9 (part, 4 to come, by GT9)
 - branch: claude/prod-weapons-port-1229 @ a5859c32; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 pass, 2 red, 5 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **4 pass, 2 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT9, 08:50 UTC: test_big_foe_camera, test_brace, test_db_boss_answers, test_db_boss_duels, test_db_bosses_unit, test_quarter, test_throwing, test_under_fire, test_ws8b_species_hooks.** What is not named here is free.
 
@@ -15,6 +15,7 @@ test_valley_under_fire runs on your newer de995b3856 instead (1230_091105_weapon
 | test_brace | a5859c32 | pass | 86 | 3.3 | 0 |
 | test_db_bosses_unit | a5859c32 | **FAIL** rc=1 | 66 | 3.5 | 0 |
 | test_quarter | a5859c32 | pass | 48 | 3.5 | 0 |
+| test_throwing [--fixed-fps 60] | a5859c32 | pass | 151 | 4.6 | 0 |
 | test_db_bosses_unit (base fe6863b6) | fe6863b6 | pass | 56 | 3.2 | 0 |
 
 **test_big_foe_camera** @ a5859c32 (rc=53, 78 s)
