@@ -160,7 +160,7 @@ static func reach_top(d: RegionDesign, f: VoxelTerrainField, li: int, lj: int, b
 		return DRY
 	var x := (float(li) + 0.5) * 0.5 + f.x0
 	var z := (float(lj) + 0.5) * 0.5 + f.z0
-	if f.river_edge_at(x, z) >= 3.0 or VoxelOverworld.lip_rock(x, z):
+	if f.river_edge_at(x, z) >= VoxelOverworld.upper_reach(f) or VoxelOverworld.lip_rock(x, z):
 		return DRY
 	var past := beyond and f.land_rev >= F.SPRAY_REV and z >= VoxelOverworld.UPPER_FOOT_Z and z < VoxelOverworld.FALLS_TOP_Z
 	var w := VoxelOverworld.UPPER_WATER_Y if past else level(d, x, z, d.bel_reach_level(x, z))
@@ -170,7 +170,7 @@ static func reach_top(d: RegionDesign, f: VoxelTerrainField, li: int, lj: int, b
 	for dj in 2:
 		for di in 2:
 			lo = mini(lo, f.cell_h(li * 2 + di, lj * 2 + dj))
-	return w if float(lo) * 0.25 < w - 0.1 else DRY
+	return w if float(lo) * 0.25 < w - 0.1 or VoxelOverworld.runs_out(f, li, lj, w) else DRY
 
 
 ## The current of the country's river (RegionDesign: its points, half widths and surface); lakes and pools lie still.

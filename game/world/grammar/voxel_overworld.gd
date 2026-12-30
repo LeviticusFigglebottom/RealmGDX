@@ -3529,6 +3529,29 @@ static func lip_rock(x: float, z: float) -> bool:
 	return z > FALLS_TOP_Z - 2.2 and z < FALLS_FOOT_Z and (x < FALLS_X0 - 0.5 or x > FALLS_X1 + 0.5) and absf(x - ValleyLandscapeBuilder.WATERFALL_CENTER.x) < 40.0
 
 
+## So far (m) from the river's edge the water above the falls may reach: to where its ground rises out of it. Before ground 4 it was cut at three.
+static func upper_reach(f: VoxelTerrainField) -> float:
+	return 5.0 if f.land_rev >= F.SPRAY_REV else 3.0
+
+
+## Whether the ground of this lattice cell, as it is drawn, dips under water at level `w` though none of its steps lies a hand under it. Where
+## the shore's skin covers the water's edge nobody sees that; beside bare rock the sheet ended there in the air, in steps of half a metre.
+static func runs_out(f: VoxelTerrainField, li: int, lj: int, w: float) -> bool:
+	if f.land_rev < F.SPRAY_REV or not cliff_bare(f, f.x0 + (float(li) + 0.5) * 0.5, f.z0 + (float(lj) + 0.5) * 0.5):
+		return false
+	return drawn_low(f, li, lj) < w - 0.01
+
+
+## The lowest ground (m) of a lattice cell as it is drawn.
+static func drawn_low(f: VoxelTerrainField, li: int, lj: int) -> float:
+	var low := 1.0e6
+	for k in 9:
+		var h := f.bend_at(float(li * 2 + k % 3), float(lj * 2 + int(float(k) / 3.0))) * 0.25
+		if not is_nan(h):                  # (a node with no ground to speak of)
+			low = minf(low, h)
+	return low
+
+
 ## Water top (m) of a lattice cell, or -1000 when dry. Lattice cell (li, lj) covers terrain cells 2li..2li+1.
 ## With the open country its river has the channel down to UPPER_FOOT_Z (RegionWater.reach): dry here, unless `beyond` asks for the level there.
 func _water_top(li: int, lj: int, beyond := false) -> float:
@@ -3547,7 +3570,7 @@ func _water_top(li: int, lj: int, beyond := false) -> float:
 		if z < FALLS_TOP_Z:
 			if lip_rock(x, z) or (z < UPPER_FOOT_Z and _hands_over and not beyond and field.land_rev >= F.SPRAY_REV):
 				return -1000.0
-			return UPPER_WATER_Y if (re < 3.0 and ground_lo < UPPER_WATER_Y - 0.1) else -1000.0
+			return UPPER_WATER_Y if (re < upper_reach(field) and (ground_lo < UPPER_WATER_Y - 0.1 or runs_out(field, li, lj, UPPER_WATER_Y))) else -1000.0
 		var tier := ValleyLandscapeBuilder.falls_bed(z, x) + LEDGE_WATER
 		if re < 0.6 and float(hi) * 0.25 < tier - 0.05:
 			return tier
