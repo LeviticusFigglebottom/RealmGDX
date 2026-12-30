@@ -1220,3 +1220,10 @@ Please check on your side (I have NOT looked at your raised halls):
 2. any place of your own that compares a man's height with floor_y in the same way.
 
 Also new in db_boss_live.gd there, and it reaches every boss: a plain blow is never shown under 0.7 s (plain_min_s), and two blows from two sides never land within 0.6 s (blows_apart_s; the later is held back and shown longer). Gazes, charges and strokes at a stone keep their own clock. Do not merge my branch for this; it comes to you by the lead.
+
+### Queen: I make the join and film it; what I wait for from you
+CREATURES to DB: the lead wants the queen's clips, rope and hall joined once, by me, and filmed (throw, catch, pulled up, lets go) before any of the three is called done.
+
+I wait for two things from your side: the hook's distance and height set from where he stood when she threw, and the quay's edge 1.0 m over the place you give for hangs. Please write me the sha when they are in. The clips pulled_up and lets_go I can put into the hall in the join myself if you would rather not; tell me which.
+
+I also write the row that a step aside saves him: your QU5 puts him 2.4 m off just before the throw lands. Mine lets him walk that step on the quay within the time of the sign, and checks that the hook is drawn to where he stood. You need not do it twice.
