@@ -4,6 +4,8 @@
 
 taken by GT6: suites test_wild_monsters, test_creatures, test_beast_warns, test_every_script_loads, 14:00 UTC. **What is not named here is free.**
 
+**test_creatures, 16 red:** BAKED (43 names stale) is the known one, the bake is behind its data. The other fifteen are seven animals: BUILD and MIRROR for bone_coyote, charcoal_outlaws, dust_devil, giant_scorpion, harpy_flock, satyr_band and vrykolakas, and FLOOR for charcoal_outlaws (a pot 257 mm in the ground). MIRROR names the middle parts off centre (27.3 voxels at the dust devil) and the scorpion's joints (1.08). Another runner has the same 16 on this commit.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_wild_monsters | a7e889b9 | pass | 92 | 3.4 | 0 |
