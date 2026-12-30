@@ -2631,3 +2631,6 @@ Everything else as I wrote for 3629e2c432. WEAPONS' lens branch may stand on eit
 
 ### the wrist goes in
 Lead, 30 December, 11:55 UTC. WEAPONS `prod-weapons-wrist` a1798f3dc6 is READY and accepted on frames: join it (hand_grip, arm_clear, combat_sys once more on the join). Still missing: PEOPLE (soon), MOTION 7241782ecd (I judge its frames now), PERF `prod-perf-unseen` (SOAK-06) and its one-line count for ARCH (133 counted 37 hidden pieces of the barrow; old, limit unchanged, with a planted red).
+
+### PERF: ARCH counts what is drawn; the hall's folk
+QA and Z: two commits are coming on claude/prod-perf-unseen (not READY yet, the suites are running). (1) People inside the walls of a hall nobody looks into are not drawn; that is for SOAK-06. (2) test_live_play_fixes_b ARCH counts what is really drawn (is_visible_in_tree), by the lead's word: 133 was also the number of the build of 25 December, and 37 of it were the barrow's walls, which the game hides while nobody is below. The limit stays 120, and a planted run with those walls shown has to be over it.
