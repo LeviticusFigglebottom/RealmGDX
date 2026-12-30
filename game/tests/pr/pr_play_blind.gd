@@ -206,6 +206,11 @@ func press(action: StringName) -> void:
 
 
 func close() -> void:
+	if p.card_ids().has("refuse") and p.card_ids().has("pay"):      # somebody of the realm's at the bridge or with the roll: he pays, as a man on his way does
+		show("Somebody of the realm's", card_words())
+		if await p.press_card("pay"):
+			await p.frames(12)
+			note("act", "", "I paid what the realm asked.")
 	for id: String in p.card_ids():                 # the watch wants an answer, and no Esc is one
 		if id.begins_with("arrest:"):
 			show("The watch", card_words())
@@ -608,6 +613,8 @@ func _is_door(pr: String) -> bool:
 func _stand_before(at: Vector3, want := "") -> String:
 	await come(at, 1.8)
 	for k in 9:
+		if v._is_any_modal_open():                 # the bridge's warden, or whoever else steps up
+			await close()
 		p.look_at(at)
 		await p.frames(4)
 		var pr := p.hud_prompt()
