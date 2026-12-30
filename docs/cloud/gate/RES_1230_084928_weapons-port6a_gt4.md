@@ -1,6 +1,6 @@
 # Result 1230_084928_weapons-port6a_gt4 (final)
 - branch: claude/prod-weapons-port-1229; run on 185da893, a5859c32, a5859nok; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 8 pass, 9 not green; SCRIPT ERROR 1
+- 8 pass, 10 not green; SCRIPT ERROR 2
 
 **FINAL. All eleven answered: 7 green, 4 red. Only one of the four comes from the merge.**
 - test_net_flask: NF5 and NF6 are the merge's, and look like the test's (his own weapon comes back to hand after the last throw); NF12 is the port's older one.
@@ -46,6 +46,7 @@ Doors shut by hand are not in the batch 11 join (8622dc8d has no `_work_door`): 
 | test_tree_felling | - | RED (exit 1) | 257 | 6.2 | 0 | - | a5859c32 |
 | test_db_by_the_door with the same one condition (trial) | - | PASS | 293 | 4.4 | 0 | - | a5859nok |
 | test_net_flask on 185da893, before the merge | --fixed-fps 60 | RED (exit 1) | 311 | 4.8 | 0 | - | 185da893 |
+| test_net_flask, once more | --fixed-fps 60 | RED (exit 1) | 305 | 4.7 | 1 | - | a5859c32 |
 
 test_place_fight, the failing lines:
 ```
@@ -117,4 +118,12 @@ SUMMARY: 20/21 PASS, 1 FAIL
 test_net_flask on 185da893, before the merge, the failing lines:
 ```
 CHECK FAIL NF12 and it is hot there 0
+```
+
+test_net_flask, once more, the failing lines:
+```
+CHECK FAIL NF5 and it is his again 
+CHECK FAIL NF6 a miss lies where it came down []
+SCRIPT ERROR: Out of bounds get index '0' (on base: 'Array[Dictionary]')
+CHECK FAIL NF12 and it is hot there [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], { &"actor": 1001, &"spell": "wpn.thrown.flask", &"point": (0.90625, 0.007812, 2.03125), &"hit": 0, &"slot": 1, &"cells": 1427, &"tick": 0 }]
 ```
