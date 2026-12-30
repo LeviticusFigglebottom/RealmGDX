@@ -1901,6 +1901,7 @@ func _place_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 		"body": (String(e.get("line", "")) + "\n" + PlaceWord.again(store(lv).slot(_slot(lv))["used"], wp, id, poi, int(ctx["day"]))).strip_edges() + ("\n" + pride if pride != "" else ""), "facts": facts, "notice": notice, "choices": choices, "show_hints": true}
 	OldRites.on_card(lv, self, id, card)                  # cloud SK magic: the one thing done here and nowhere else
 	SpellTraces.on_card(lv, p, card)                      # ... and what a fire on a high place is good for
+	BorderDesk.on_card(lv, p, card)                       # cloud CT: what it costs to come into the land behind a border post
 	return card
 
 
@@ -1984,6 +1985,8 @@ func choose(lv: Node, choice_id: String) -> Dictionary:
 		res = PlaceMagic.choose(lv, id, String(place_by_id(id).get("poi", "")), choice_id)
 	elif choice_id.begins_with(OldRites.PRE):
 		res = OldRites.take(lv, self, id, choice_id)
+	elif choice_id.begins_with(BorderDesk.PRE):
+		res = BorderDesk.choose(lv, place_by_id(id), choice_id)
 	elif type == "place":
 		res = _place_choice(lv, id, choice_id)
 	elif type == "ground":

@@ -5254,6 +5254,11 @@
    "collections": []
   },
   {
+   "id": "themes.realm.border_words",
+   "match": "themes/*/realm/border_words.json",
+   "collections": []
+  },
+  {
    "id": "themes.quests.ways_down",
    "match": "themes/*/quests/ways_down.json",
    "collections": [
