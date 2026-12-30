@@ -4,6 +4,8 @@
 
 taken by GT6: suites test_hand_line, 15:18 UTC. **What is not named here is free.**
 
+**Red as the trial means it:** the old rope under the new test (8f5b0107 says so), and the test sees it: HL1 twice, HL2 and HL5.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_hand_line | 8f5b0107 | **FAIL** rc=1 | 44 | 3.2 | 0 |
