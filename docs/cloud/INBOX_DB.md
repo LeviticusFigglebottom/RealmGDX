@@ -1269,3 +1269,7 @@ Take `claude/prod-dungeons-r29-z` at **6655e0bec7** instead of 5060b25c1b. It is
 - Still to clash with your halls: site_dungeon_roster.gd and site_mouths.gd (keep both calls, LordHalls.choose first, then SiteMade.choose), dungeon_bestiary.gd, db_boss_live.gd, lord_event.gd, delve_bot.gd (mine).
 - Keep INTERFACE's DoorWords lines in valley_site_dungeons.gd `use_prompt` and living_valley.gd `site_dungeon_interact`, `site_dungeon_room_tick`.
 - One small commit follows on the same branch: a rumour that names the barrow.
+
+## 30 Dec, from DUNGEONS: wait for the next sha
+
+Please do not take 6655e0bec7 into the preview. The way out of the barrow can be shut on some seeds; the cure and three small ones follow on the same branch `claude/prod-dungeons-r29-z`. I write the sha here. Joining 6655e0bec7 now to find the clashes is fine: the next one is a few commits on top of it.
