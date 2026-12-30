@@ -119,3 +119,22 @@ By keys from a New Journey: walked up to, done wrong once, done right, F5 and F9
 | natural arch | the hour follows the game's sun and the arch's own turn, so it can fall at noon |
 
 **What NATURE's bodies would do better, in the order I would build it:** the great spruce, its neighbour and a place for them at the woodcutters' camp; the cage as a part that turns, with a hook at the post's foot; the floodgate's wheel as a part, a pond that empties, and steps where the land lies low; five clear places for stakes at the plague pit (tub, barrow and heaps crowd the front); a beacon basket on the hillfort's crest; hooks for rail, judge's place and worn boards at the execution square; a bog with nobody in it; the waterhole without its two deer once the truce is broken; the mammoth graveyard without living mammoths by night; a pale coat for stag and mammoth.
+
+# The kinds he meets most often (30 December, second session; `claude/cloud-y-great`)
+
+WORLDGEN counted 112 places in eight new countries. Chosen by how often a kind stands there, out of those that had no moment. Each is worked in a way none of the first twenty is.
+
+| kind | in how many of 8 | he remembers | how it is worked | the three tales | what stays |
+|---|---|---|---|---|---|
+| hermit | 8 | "I followed his goat." | keep six or seven steps behind her: nearer she bolts, farther she waits | thirty-one unopened letters; eighteen carved people, one with his back turned; a second hermit who is quite alone | a second stool |
+| oracle | 7 | "She said what I would do, and I tried not to." | the prophecy is small and exact; it comes true or it does not, by his doing | her ring in his hand; fifty paces without standing still; the man who will dig his grave | the ring in the bowl or on the stone; a stone where he stood; leeks |
+| standing stones | 6 | "One of them only moves when you don't look." | count three times, then lead it home backwards | the youngest stone; the dancer with half a tune; the one who ran | the stone by the way in, or out in the land |
+| gallows hill | 5 | "I ran, and was in time, for once." | by night from the last-words place: hoofs, a fall, a drum; there and back before it stops | the refusal; the brother's letter; the hangman's bill. Read what is written, or what ought to be | the paper on a post |
+| nomad camp | 4 | "Their dog has better manners than I." | the dog goes a round of four stations; the same round after him | who waits for you; whose foal; the child's name | his cushion by the fire |
+| windmill | 4 | "I stopped the sails, and the whole valley came with cake." | the brake, by ear: just short of the top is joy, just past it mourning | a daughter; the dead rival; the reeve and the pigs | a wreath by the brake |
+| elder tree | 4 | "I planted a horseshoe." | out of the shade, tied the next day, a tree the day after | an acorn; a horseshoe; a wooden bird | the young tree, for good |
+| shepherd | 2 | "Six went out and seven came in." | walk behind the flock, not at it; then let them past one by one | an old wolf; the tanner's boy; the ewe who died in the snow | seven in the fold, or six |
+
+**New in the engine:** `way_out` and `way_cost` (a dry, even, open way out into the land, asked of the ground and of the walls), `cue` (a sound its file names), `host_of`, `many`, `bear`, `body_marks`, `live_m`, `seen_m`.
+
+**What bodies, beasts and sound would do better:** the windmill's sails and brake as they are read here (its own sails obey the moment already); a black goat's own coat (now a tint); a horse that falls; a rope brake one sees move; one standing stone of the body's own make, so that the walking one is no stranger among them; a wolf that walks like a sheep.
