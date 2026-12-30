@@ -215,11 +215,15 @@ func _live(states: Array, sections: Array) -> Dictionary:
 		print("    %d s, night %d: %d frames, longest cpu %.0f ms (frame %d), clock %.0f" % [Time.get_ticks_msec() / 1000, i, d["frames"], d["cpu"], d["at"], d["wall"]])
 		if float(d["cpu"]) < float(best["cpu"]):
 			best = d
+	# The wait is counted from the minute at which the card opens, and the sky goes on a minute a second until the button: a second's
+	# difference ended it a minute later, and the Chronicle's hash holds the minute it was run to. The sky stands still for this move.
+	v.atmosphere_rig.clock_running = false
 	_to_hour(10)
 	var rq := await _rest_card()
 	var w := await _press(rq, "wait_dusk")
 	sky.append(ValleyOrientation.visible_minute(v))
 	states.append(world_state())
+	v.atmosphere_rig.clock_running = true
 	sections.append(await save_sections())
 	states.back()["people"] = _people_hash()
 	print("    wait to dusk: %d frames, longest cpu %.0f ms (frame %d)" % [w["frames"], w["cpu"], w["at"]])
@@ -255,8 +259,8 @@ func _run() -> void:
 	var bad := PackedStringArray()
 	var diff := PackedStringArray()
 	for i in bs.size():
-		# the sky's own minute runs on with real seconds after the wake
-		if as_[i] != bs[i] or absi(int(a["sky"][i]) - int(b["sky"][i])) > 3:
+		# the sky's own minute runs on with real seconds after the wake; it stood still for the wait, which is held to the minute
+		if as_[i] != bs[i] or absi(int(a["sky"][i]) - int(b["sky"][i])) > (3 if i < REPEATS else 0):
 			bad.append("%d: %s WANT %s" % [i, str(as_[i]), str(bs[i])])
 			if as_[i]["people"] != bs[i]["people"]:
 				DF._say_apart("%d:people" % i, _people_text(as_[i]["people"]), _people_text(bs[i]["people"]))
