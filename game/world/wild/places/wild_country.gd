@@ -471,8 +471,10 @@ func _kin_near(at: Vector2, out: Array) -> String:
 
 
 static var _fam: Dictionary = {}
+static var _fam_lock := Mutex.new()        # the country is laid on workers
 
 static func _families() -> Dictionary:
+	_fam_lock.lock()
 	if _fam.is_empty():
 		var out := {}
 		var f: Dictionary = (WildPlaces.load_json("surfacing/place_kin.json") as Dictionary).get("families", {})
@@ -480,7 +482,9 @@ static func _families() -> Dictionary:
 			for poi: String in f[k]:
 				out[poi] = k
 		_fam = out
-	return _fam
+	var got := _fam
+	_fam_lock.unlock()
+	return got
 
 
 ## A kind of the land's deck that finds its own ground near `at`, laid and added to `out`. The reach is the kind's own.

@@ -274,6 +274,7 @@ func blob(role: String, c: Vector3, r: Vector3, rough := 0.3, only_air := false)
 
 func taper(role: String, a: Vector3, b: Vector3, ra: float, rb: float, only_air := false) -> void:
 	vol.fill_taper(a, b, ra, rb, ids(role), seed_v, only_air)
+	PoiGem.bough(self, role, ids(role), a, b, ra, rb)
 
 
 ## A straight beam of square section between two voxel points.
@@ -286,6 +287,7 @@ func beam(role: String, a: Vector3, b: Vector3, thick := 1) -> void:
 		var y := int(floor(p.y))
 		var k := int(floor(p.z))
 		fill_id(id_v, i, y, k, i + thick - 1, y + thick - 1, k + thick - 1)
+	PoiGem.beam(self, role, id_v, a, b, thick)
 
 
 ## A post from `top` down to whatever solid is below (the ground at least): nothing hangs.

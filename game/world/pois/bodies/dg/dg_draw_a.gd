@@ -315,6 +315,7 @@ static func line(c: PoiCanvas, role: String, a: Vector3, b: Vector3, thick := 1)
 		c.fill_id(id_v, q.x, mini(last.y, q.y), last.z, q.x + thick - 1, maxi(last.y, q.y) + thick - 1, last.z + thick - 1)
 		c.fill_id(id_v, q.x, q.y, mini(last.z, q.z), q.x + thick - 1, q.y + thick - 1, maxi(last.z, q.z) + thick - 1)
 		last = q
+	PoiGem.beam(c, role, id_v, a, b, thick)
 
 
 ## A beam between two points in metres, `t` voxels thick.

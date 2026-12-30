@@ -1,9 +1,17 @@
+class_name PoiGem
 extends RefCounted
-## Crystals and blades of glass as what they are: a prism has straight edges and a point, a blade bends in one sweep, and neither has stairs.
+## Crystals, blades of glass, and every slanting beam, rope and bough, as what they are: a prism has straight edges and a point, a blade bends in
+## one sweep, a rafter is a square timber from end to end, and none of them has stairs.
 ## The kinds still draw them in voxels (canvas, digests, what stands on what) and tell here what they meant (`told`); PoiBody.make takes the
 ## voxels out of what is seen and walked against and lays the true body there. Any thread.
 
 const META := &"poi_gems"
+const SLIM := {"rope": 0.24, "string": 0.2, "net": 0.2, "chain": 0.3}      # half as thick as it is, in voxels: one voxel is a ship's hawser
+const LEAST := 0.9                      # voxels it must move along a second axis to have stairs
+const WIDEST := 4.5                     # radius in voxels above which a limb is a rock or a tower, and keeps its own body
+const LENGTH := 5.0                     # voxels of one piece: what was cut away again leaves its gap
+
+
 class Heap:
 	var v := PackedVector3Array()
 	var n := PackedVector3Array()
@@ -22,6 +30,80 @@ static func told(c: PoiCanvas, gem: Dictionary, cells: PackedInt32Array) -> void
 		c.set_meta(META, [])
 	gem["cells"] = cells
 	(c.get_meta(META) as Array).append(gem)
+
+
+## A canvas whose maker lays what is told here (PoiBody.make): the others forget it.
+static func open(c: PoiCanvas) -> void:
+	if not c.has_meta(META):
+		c.set_meta(META, [])
+
+
+static func _slants(role: String, a: Vector3, b: Vector3) -> bool:
+	var d := (b - a).abs()
+	return SLIM.has(role) or int(d.x > LEAST) + int(d.y > LEAST) + int(d.z > LEAST) > 1
+
+
+## A beam of square section, `thick` voxels, whose voxels begin at floor(a) and floor(b). Called when it is drawn.
+static func beam(c: PoiCanvas, role: String, id_v: int, a: Vector3, b: Vector3, thick: int) -> void:
+	if not c.has_meta(META) or not _slants(role, a, b):
+		return
+	var more := Vector3.ONE * float(thick) * 0.5
+	var half := float(thick) * 0.5
+	_limb_told(c, a.floor() + more, b.floor() + more, half, half, float(SLIM.get(role, 1.0)), 4 if not SLIM.has(role) else 5, PackedInt32Array([id_v]))
+
+
+## A round limb from `a` (radius ra) to `b`, in voxels.
+static func bough(c: PoiCanvas, role: String, ids: PackedInt32Array, a: Vector3, b: Vector3, ra: float, rb: float) -> void:
+	if c.has_meta(META) and maxf(ra, rb) <= WIDEST and _slants(role, a, b):
+		_limb_told(c, a, b, ra, rb, 1.0, 7 if maxf(ra, rb) > 1.6 else 5, ids)
+
+
+static func _limb_told(c: PoiCanvas, a: Vector3, b: Vector3, ra: float, rb: float, slim: float, sides: int, ids: PackedInt32Array) -> void:
+	var is_of := PackedByteArray()
+	is_of.resize(256)
+	for id_v in ids:
+		is_of[id_v] = 1
+	var cells := PackedInt32Array()
+	var m := maxf(ra, rb) * 1.5 + 0.6
+	var ab := b - a
+	var len2 := maxf(ab.length_squared(), 0.0001)
+	var n := ceili(sqrt(len2))
+	var last := Vector3i(-9, -9, -9)
+	for s in n + 1:                                              # what of it lies round its line: a box about every step, each voxel once
+		var p := a.lerp(b, float(s) / float(maxi(n, 1)))
+		var lo := Vector3i((p - Vector3.ONE * m).floor())
+		var hi := Vector3i((p + Vector3.ONE * m).floor())
+		if lo == last:
+			continue
+		for y in range(lo.y, hi.y + 1):
+			for k in range(lo.z, hi.z + 1):
+				for i in range(lo.x, hi.x + 1):
+					var q := cell(c, i, y, k)
+					if q < 0 or is_of[c.vol.get_voxel(i, y, k)] == 0:
+						continue
+					var at := Vector3(float(i) + 0.5, float(y) + 0.5, float(k) + 0.5)
+					var t := (at - a).dot(ab) / len2
+					if t * float(n) < float(s) - 0.5 and s > 0 or t * float(n) >= float(s) + 0.5 and s < n:
+						continue                                         # another step's
+					t = clampf(t, 0.0, 1.0)
+					var far := lerpf(ra, rb, t) * (1.45 if sides == 4 else 1.0) + 0.75      # (a square's corners lie farther out)
+					if at.distance_squared_to(a.lerp(b, t)) <= far * far:
+						cells.append(q)
+		last = lo
+	if cells.size() < 2:
+		return
+	told(c, {"form": "limb", "a": a, "b": b, "ra": maxf(ra * slim, 0.2), "rb": maxf(rb * slim, 0.2), "sides": sides, "ids": ids}, cells)
+
+
+## The canvas's voxels without those of its limbs: a wall a rope is made fast to is whole behind it.
+static func beside(c: PoiCanvas) -> PackedByteArray:
+	var data := c.vol.get_data()
+	for gem: Dictionary in (c.get_meta(META) if c.has_meta(META) else []):
+		if String(gem["form"]) == "limb":
+			for q: int in gem["cells"]:
+				if q >= 0:
+					data[q] = 0
+	return data
 
 
 ## The place is turned over (K.finish): its crystals with it. Column i goes to 2 cx - i.
@@ -45,18 +127,21 @@ static func cell(c: PoiCanvas, x: int, y: int, z: int) -> int:
 
 ## {} where a kind has told of none, else {"data": `vol_d` without their voxels, "near", "far": surfaces, "faces"}.
 static func lay(c: PoiCanvas, vol_d: PackedByteArray, visuals: bool) -> Dictionary:
-	if not c.has_meta(META):
+	if not c.has_meta(META) or (c.get_meta(META) as Array).is_empty():
 		return {}
 	var gems: Array = c.get_meta(META)
 	var kinds := PackedByteArray()
 	kinds.resize(256)
 	for gem: Dictionary in gems:
-		for id_v: int in gem["ids"]:
-			kinds[id_v] = 1
+		if String(gem["form"]) != "limb":
+			for id_v: int in gem["ids"]:
+				kinds[id_v] = 1
 	var was := vol_d.duplicate()
 	for gem: Dictionary in gems:
+		var of: PackedInt32Array = gem["ids"]
+		var is_limb := String(gem["form"]) == "limb"
 		for q: int in gem["cells"]:
-			if q >= 0 and kinds[vol_d[q]] == 1:
+			if q >= 0 and vol_d[q] != 0 and (of.has(vol_d[q]) if is_limb else kinds[vol_d[q]] == 1):
 				vol_d[q] = 0
 	var o := Vector3(-c.cx, -c.gy, -c.cz)
 	var near := Heap.new()
@@ -64,7 +149,9 @@ static func lay(c: PoiCanvas, vol_d: PackedByteArray, visuals: bool) -> Dictiona
 	for gem: Dictionary in gems:
 		near.over = bool(gem.get("over", false))
 		far.over = near.over
-		if String(gem["form"]) == "prism":
+		if String(gem["form"]) == "limb":
+			_limb(c, near, far, gem, o, was)
+		elif String(gem["form"]) == "prism":
 			_prism(c, near, gem, o)
 			if (gem["b"] as Vector3).y - (gem["a"] as Vector3).y > 8.0:
 				_prism(c, far, gem, o)
@@ -217,3 +304,69 @@ static func _blade(c: PoiCanvas, b: Heap, gem: Dictionary, o: Vector3, skip: int
 				var col2 := _paint(c, ids[from * 2 + 1], 0.0)
 				_tri(b, a1, a2, b1, core, col2, uv2)
 				_tri(b, a2, b2, b1, core, col2, uv2)
+
+
+## A timber or a bough. Of its length only what still stands on the canvas; from afar one piece with four sides, and nothing of a rope.
+static func _limb(c: PoiCanvas, near: Heap, far: Heap, gem: Dictionary, o: Vector3, was: PackedByteArray) -> void:
+	var a: Vector3 = gem["a"]
+	var b: Vector3 = gem["b"]
+	var ra: float = gem["ra"]
+	var rb: float = gem["rb"]
+	var ids: PackedInt32Array = gem["ids"]
+	var sides: int = gem["sides"]
+	var long := a.distance_to(b)
+	var along := (b - a) / maxf(long, 0.001)
+	var side := Vector3.UP.cross(along)
+	side = side.normalized() if side.length_squared() > 0.001 else Vector3.RIGHT
+	var up := along.cross(side)
+	var n := maxi(roundi(long / LENGTH), 1)
+	var from := -1
+	for s in n + 1:
+		var here := s < n and _still(c, was, ids, a.lerp(b, (float(s) + 0.5) / float(n)), near.over)
+		if here and from < 0:
+			from = s
+		elif not here and from >= 0:
+			var t0 := float(from) / float(n)
+			var t1 := float(s) / float(n)
+			var p := a.lerp(b, t0)
+			var q := a.lerp(b, t1)
+			var r0 := lerpf(ra, rb, t0)
+			var r1 := lerpf(ra, rb, t1)
+			_tube(c, near, p - along * r0 * 0.4, q + along * r1 * 0.4, r0, r1, side, up, sides, ids, o)
+			if maxf(r0, r1) >= 0.45 and p.distance_to(q) > 5.0:
+				_tube(c, far, p, q, r0, r1, side, up, 4, ids, o)
+			from = -1
+
+
+## Whether the canvas still has any of it here, in its own shades.
+static func _still(c: PoiCanvas, was: PackedByteArray, ids: PackedInt32Array, at: Vector3, over: bool) -> bool:
+	var i := int(floorf(at.x))
+	if over:
+		i = 2 * c.cx - i
+	for dy in range(-1, 2):
+		for dz in range(-1, 2):
+			for dx in range(-1, 2):
+				var q := cell(c, i + dx, int(floorf(at.y)) + dy, int(floorf(at.z)) + dz)
+				if q >= 0 and ids.has(was[q]):
+					return true
+	return false
+
+
+static func _tube(c: PoiCanvas, b: Heap, p: Vector3, q: Vector3, r0: float, r1: float, side: Vector3, up: Vector3, sides: int, ids: PackedInt32Array, o: Vector3) -> void:
+	var out := 1.0 / cos(PI / float(sides)) if sides == 4 else 1.06      # a square timber is as thick as it was drawn from face to face
+	var turn := PI * 0.25 if sides == 4 else 0.0
+	var foot := (p + o) * PoiCanvas.S
+	var head := (q + o) * PoiCanvas.S
+	var core := (foot + head) * 0.5
+	for k in sides:
+		var u := TAU * float(k) / float(sides) + turn
+		var w := TAU * float(k + 1) / float(sides) + turn
+		var e := (side * cos(u) + up * sin(u)) * out * PoiCanvas.S
+		var f := (side * cos(w) + up * sin(w)) * out * PoiCanvas.S
+		var id_v := ids[posmod(k + int(p.x) + int(p.z), ids.size())]
+		var uv := Vector2(0.0, float(c.pal.surface_of(id_v)))
+		var col := _paint(c, id_v, 0.10 * c.h(k, int(p.x), int(p.z)))
+		_tri(b, foot + e * r0, foot + f * r0, head + e * r1, core, col, uv)
+		_tri(b, foot + f * r0, head + f * r1, head + e * r1, core, col, uv)
+		_tri(b, foot, foot + e * r0, foot + f * r0, core, col, uv)
+		_tri(b, head, head + e * r1, head + f * r1, core, col, uv)

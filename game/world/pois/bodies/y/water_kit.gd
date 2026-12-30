@@ -227,6 +227,7 @@ static func line(c: PoiCanvas, r: String, a: Vector3, b: Vector3) -> void:
 		c.fill_id(id_v, q.x, o.y, o.z, q.x, q.y, o.z)
 		c.fill_id(id_v, q.x, q.y, o.z, q.x, q.y, q.z)
 		o = q
+	PoiGem.beam(c, r, id_v, a, b, 1)
 
 
 ## A slab to sit on, on two stones, mossed at its ends, leaves on it until somebody has sat there (`rested`). `at` metres; it looks to `to`.

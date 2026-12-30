@@ -551,6 +551,7 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 				land[i + k * c.sx] = clampi(c.gy + int(roundf(land_at(spec, float(i - c.cx) * S, float(k - c.cz) * S) * PoiCanvas.INV)), 2, c.sy - 4)
 		if open:
 			c.stand = land.duplicate()
+	Gem.open(c)
 	scr.call(&"draw", c, spec)
 	OldRitesMarks.lay(c, spec)                                   # cloud SK: what an old rite left on it, at the kind's own hooks
 	var passes: Array = r.get("passes", ["state", "land"])
@@ -577,26 +578,14 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 	if r.has("crag") or r.has("crag_soft"):
 		crag = Crag.lay(c, drawn.get_data(), r.get("crag", []), r.get("crag_soft", []), visuals)
 		if not crag.is_empty():
-			drawn = VoxelVolume.new()
-			drawn.create(Vector3i(c.sx, c.sy, c.sz))
-			c.pal.apply_to(drawn)
-			drawn.set_data(crag["data"])
+			drawn = _with(c, crag["data"])
 	var gems := Gem.lay(c, drawn.get_data(), visuals)
 	if not gems.is_empty():
-		drawn = VoxelVolume.new()
-		drawn.create(Vector3i(c.sx, c.sy, c.sz))
-		c.pal.apply_to(drawn)
-		drawn.set_data(gems["data"])
+		drawn = _with(c, gems["data"])
 	var out := _shape(c, visuals, Vector3(-c.cx, -c.gy, -c.cz), true, drawn, sod.get("grid", {}))
 	for skin: Dictionary in [crag, gems]:
-		if skin.is_empty():
-			continue
-		var hard: PackedVector3Array = out["faces"]
-		hard.append_array(skin["faces"])
-		out["faces"] = hard
-		if visuals:
-			out["mesh"] = Sod.onto(out["mesh"], skin["near"])
-			out["far"] = Sod.onto(out["far"], skin["far"])
+		if not skin.is_empty():
+			_add(out, skin, visuals, true)
 	if not sod.is_empty():
 		out["sod"] = sod["grid"]
 		var walked: PackedVector3Array = out["faces"]
@@ -625,10 +614,14 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 				(out["parts"] as Array).append(p)
 				continue
 			var pc := PoiCanvas.new(style, p["half"], float(p.get("height", 1.0)), float(p.get("footing", 1.0)), int(spec["seed"]) ^ (hash(String(p["id"])) & 0xFFFF), String(spec["state"]), String(spec["gore"]))
+			Gem.open(pc)
 			scr.call(&"draw_part", String(p["id"]), pc, spec)
 			pc.clear_border()
 			(out["lost"] as Dictionary).merge(pc.lost)
-			var made := _shape(pc, visuals, Vector3(-pc.cx, -pc.gy, -pc.cz), bool(p.get("solid", false)))
+			var cut := Gem.lay(pc, pc.vol.get_data(), visuals)
+			var made := _shape(pc, visuals, Vector3(-pc.cx, -pc.gy, -pc.cz), bool(p.get("solid", false)), _with(pc, cut["data"]) if not cut.is_empty() else null)
+			if not cut.is_empty():
+				_add(made, cut, visuals, bool(p.get("solid", false)))
 			if visuals:
 				_wet(pc, made, r)
 			made.merge(p)
@@ -638,6 +631,26 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 		out["land"] = land
 	out["ms"] = float(Time.get_ticks_usec() - t0) / 1000.0
 	return out
+
+
+## The canvas with other voxels in it.
+static func _with(c: PoiCanvas, data: PackedByteArray) -> VoxelVolume:
+	var vol := VoxelVolume.new()
+	vol.create(Vector3i(c.sx, c.sy, c.sz))
+	c.pal.apply_to(vol)
+	vol.set_data(data)
+	return vol
+
+
+## A skin's surfaces and walls with what was made of the voxels.
+static func _add(out: Dictionary, skin: Dictionary, visuals: bool, solid: bool) -> void:
+	if solid:
+		var hard: PackedVector3Array = out["faces"]
+		hard.append_array(skin["faces"])
+		out["faces"] = hard
+	if visuals:
+		out["mesh"] = Sod.onto(out["mesh"], skin["near"])
+		out["far"] = Sod.onto(out["far"], skin["far"])
 
 
 ## The country's own water lies on what a kind has drawn of it (PoiWater.skin): a surface of its own in the near mesh. The row's `wet` false: none.
@@ -860,7 +873,7 @@ static func _shape(c: PoiCanvas, visuals: bool, off: Vector3, solid := true, oth
 static func _shut_walls(c: PoiCanvas, drawn: VoxelVolume, faces: PackedVector3Array) -> PackedVector3Array:
 	if faces.size() < SHUT_WALLS * 3:
 		return faces
-	var was := c.vol.get_data()
+	var was := Gem.beside(c)
 	var now := drawn.get_data()
 	var left := PackedVector3Array()
 	for t in range(0, faces.size(), 3):
@@ -873,7 +886,7 @@ static func _shut_walls(c: PoiCanvas, drawn: VoxelVolume, faces: PackedVector3Ar
 ## ... and the mesh of `vol` (the canvas without its earth, or that in coarse cells: `now` empty). `least`: triangles from which on it is looked for.
 static func _shut_mesh(c: PoiCanvas, vol: VoxelVolume, to: Vector2i, scale: float, off: Vector3, now: PackedByteArray, least: int) -> ArrayMesh:
 	var recs: Array = vol.mesh_surfaces(Vector2i.ZERO, to, scale, off, true)
-	var was := c.vol.get_data()
+	var was := Gem.beside(c)
 	var mesh := ArrayMesh.new()
 	for rec: Array in recs:
 		var arr: Array = rec[0]

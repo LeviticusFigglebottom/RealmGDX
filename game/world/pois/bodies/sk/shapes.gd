@@ -50,7 +50,11 @@ static func plan(c: PoiCanvas, plans: Array) -> int:
 
 
 static func taper(c: PoiCanvas, r: String, a: Vector3, b: Vector3, ra: float, rb: float) -> void:
-	c.vol.fill_taper(at(c, a.x, a.y, a.z), at(c, b.x, b.y, b.z), maxf(ra * INV, 0.6), maxf(rb * INV, 0.6), PackedInt32Array([c.shade(r, int(a.x * 8.0), int(a.y * 8.0), int(a.z * 8.0))]), c.seed_v, false)      # one shade a length: bark in bands, and few faces
+	var ids := PackedInt32Array([c.shade(r, int(a.x * 8.0), int(a.y * 8.0), int(a.z * 8.0))])      # one shade a length: bark in bands, and few faces
+	var p := at(c, a.x, a.y, a.z)
+	var q := at(c, b.x, b.y, b.z)
+	c.vol.fill_taper(p, q, maxf(ra * INV, 0.6), maxf(rb * INV, 0.6), ids, c.seed_v, false)
+	Gem.bough(c, r, ids, p, q, maxf(ra * INV, 0.6), maxf(rb * INV, 0.6))
 
 
 static func blob(c: PoiCanvas, r: String, p: Vector3, rad: Vector3, rough := 0.3) -> void:

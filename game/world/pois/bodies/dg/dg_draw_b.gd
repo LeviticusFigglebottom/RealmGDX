@@ -797,12 +797,12 @@ static func rope(c: PoiCanvas, a: Vector3, b: Vector3, sag := 0.4, r := "rope") 
 	for q in range(1, n + 1):
 		var t := float(q) / float(n)
 		var p := a.lerp(b, t) - Vector3(0.0, sag * 4.0 * t * (1.0 - t), 0.0)
-		line(c, id_v, prev, p)
+		line(c, id_v, prev, p, r)
 		prev = p
 
 
 ## A line of single voxels, each joined to the next by a face.
-static func line(c: PoiCanvas, id_v: int, a: Vector3, b: Vector3) -> void:
+static func line(c: PoiCanvas, id_v: int, a: Vector3, b: Vector3, r := "") -> void:
 	var g := vox(c, a)
 	var e := vox(c, b)
 	var p := Vector3i(int(floorf(g.x)), int(floorf(g.y)), int(floorf(g.z)))
@@ -818,6 +818,7 @@ static func line(c: PoiCanvas, id_v: int, a: Vector3, b: Vector3) -> void:
 			while p[ax] != t[ax]:
 				p[ax] += signi(t[ax] - p[ax])
 				c.fill_id(id_v, p.x, p.y, p.z, p.x, p.y, p.z)
+	PoiGem.beam(c, r, id_v, g, e, 1)
 
 
 ## Cloth hung along a line and torn at its foot: from a to b (metres), `drop` m deep, blown along `lean` (m per m).
@@ -941,6 +942,7 @@ static func dress(c: PoiCanvas, spec: Dictionary) -> PoiCanvas:
 	var wide := Vector2(float(c.sx - PoiCanvas.BORDER * 2 - 8), float(c.sz - PoiCanvas.BORDER * 2 - 8)) * S * 0.5
 	var e := PoiCanvas.new(c.style, wide, float(c.sy - 4 - c.gy) * S, float(c.gy) * S, c.seed_v, c.state, c.gore)
 	e._salt = 7000
+	PoiGem.open(e)
 	c.set_meta(&"land", c.stand.duplicate())
 	e.half = c.half
 	e.stand = c.stand
@@ -1067,6 +1069,8 @@ static func dress_draw(c: PoiCanvas, spec: Dictionary) -> void:
 		spec["dress_canvas"] = e
 	if e != null and e.vol.get_data().size() == c.vol.get_data().size():
 		c.vol.set_data(e.vol.get_data())
+		if e.has_meta(PoiGem.META):
+			c.set_meta(PoiGem.META, e.get_meta(PoiGem.META))      # its ropes and spars were told on the first canvas
 
 
 ## The land's weather on what stands here, in whole patches rather than specks: moss on stone and old wood by the land's

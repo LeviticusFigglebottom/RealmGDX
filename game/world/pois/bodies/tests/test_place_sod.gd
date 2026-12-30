@@ -10,6 +10,7 @@ extends SceneTree
 ##        its pool in one sheet, and pool and rill lie on their bed
 ##   SD8  roofs and tent cloth (PoiRoof) slope from step to step and lie over their voxels
 ##   SD9  crystals and blades of glass (PoiGem) stand where their voxels stood, in either image of the place, and take those away with them
+##   SD10 slanting timbers, ropes and boughs are straight and whole: their own body stands in their voxels' place, and what was cut away stays cut
 ##   planted: with the steps left in, and with a mound's fill all taken out, SD1 and SD4 are red
 ## Run: godot --headless --path game --script res://world/pois/bodies/tests/test_place_sod.gd   Exit code = failures.
 
@@ -236,6 +237,7 @@ func _gems() -> void:
 	var bad: Array[String] = []
 	var sides := {}
 	var lost := 0
+	var seen: Array[int] = []
 	for kind: String in ["glass_garden", "resonance_spire"]:
 		for s in 6:
 			var spec := PoiBody.spec_of(kind, 40 + s, "obsidian_fields", "hearthfolk", {"keep_canvas": true})
@@ -249,14 +251,45 @@ func _gems() -> void:
 				for q: int in gem["cells"]:
 					left += int(q >= 0 and (gem["ids"] as PackedInt32Array).has(data[q]))
 			sides[SkShapes.side(spec)] = true
-			if at.x < 150 or at.y * 25 > at.x or left > 0 or (got["far"] as Array).is_empty():
+			if at.x < (3000 if kind == "glass_garden" else 150) or at.y * 25 > at.x or left > 0 or (got["far"] as Array).is_empty():
 				bad.append("%s %d: %s, %d left" % [kind, s, at, left])
 			if kind == "glass_garden":                        # planted: the other image's (a spire is much the same from both sides)
 				Gem.turned(c)
 				var wrong := astray(c, Gem.lay(c, c.vol.get_data(), false)["faces"])
-				lost += int(wrong.y * 25 > wrong.x)
+				lost += int(wrong.y * 25 > wrong.x or wrong.x < 3000)      # (a blade is laid only where its voxels are: most of it is missing)
+				seen.append(wrong.x)
 	_ok(bad.is_empty() and sides.size() == 2, "SD9 crystals stand where they were drawn, in both images: %s %s" % [bad, sides])
-	_ok(lost >= 5, "SD9 ... and turned over once too often the check is red (%d of 6)" % lost)
+	_ok(lost >= 5, "SD9 ... and turned over once too often the check is red (%d of 6: %s)" % [lost, seen])
+
+
+func _limbs() -> void:
+	var c := PoiCanvas.new(PoiStyle.make("hearthfolk", "temperate_meadow"), Vector2(4.0, 4.0), 4.0, 0.5, 5, "intact", "low")
+	c.beam("timber", Vector3(c.cx, c.gy, c.cz), Vector3(c.cx + 20, c.gy + 20, c.cz), 2)      # forgotten: nobody lays it here
+	_ok(Gem.lay(c, c.vol.get_data(), true).is_empty(), "SD10 a canvas nobody opened tells of nothing")
+	Gem.open(c)
+	var a := Vector3(c.cx - 20, c.gy + 1, c.cz - 6)
+	c.beam("timber", a, a + Vector3(24, 20, 0), 2)
+	c.beam("timber", Vector3(c.cx - 20, c.gy, c.cz + 9), Vector3(c.cx + 20, c.gy, c.cz + 9), 2)      # level: it has no stairs
+	var got := Gem.lay(c, c.vol.get_data(), true)
+	var whole: PackedVector3Array = got["faces"]
+	var gone := 0
+	for q: int in (c.get_meta(Gem.META) as Array)[0]["cells"]:
+		gone += int((got["data"] as PackedByteArray)[q] == 0)
+	var at := astray(c, whole)
+	_ok((c.get_meta(Gem.META) as Array).size() == 1 and whole.size() == 48 and gone > 100 and at.y == 0, "SD10 one timber, one body, no voxel of it left: %d corners, %d voxels, %s" % [whole.size(), gone, at])
+	var along := (a + Vector3(24, 20, 0) - a).normalized()
+	var off := 0.0
+	for p in whole:
+		var d := p - Vector3(-20 + 1, 1 + 1, -6 + 1) * PoiCanvas.S
+		off = maxf(off, (d - along * d.dot(along)).length())
+	_ok(off < PoiCanvas.S * 1.5, "SD10 ... straight: no corner farther than %.2f m from its middle" % off)
+	c.clear(c.cx - 14, c.gy, c.cz - 8, c.cx - 4, c.gy + 30, c.cz - 3)
+	var cut: PackedVector3Array = Gem.lay(c, c.vol.get_data(), true)["faces"]
+	var within := 0
+	for t in range(0, cut.size(), 3):
+		var mid := (cut[t] + cut[t + 1] + cut[t + 2]) / 3.0 * PoiCanvas.INV
+		within += int(mid.x > -12.0 and mid.x < -6.0)
+	_ok(cut.size() == 96 and within == 0, "SD10 ... and sawn through it is two, with the gap between them (%d corners, %d in the gap)" % [cut.size(), within])
 
 
 func _run() -> void:
@@ -331,5 +364,6 @@ func _run() -> void:
 	_waters()
 	_roofs()
 	_gems()
+	_limbs()
 	print("FAILS %d" % _failed)
 	quit(_failed)
