@@ -13,6 +13,79 @@ func check(ok: bool, msg: String) -> void:
 	print(("    ok " if ok else "    x ") + msg)
 
 
+## Where two weapons meet (lead, 12-30): thin, along the blades, the metal's colours, gone in a quarter of a second, a light that is gone sooner.
+func _clash(vfx: CombatFeedbackVfx, cam: Camera3D) -> void:
+	var dt := 1.0 / 60.0
+	var a := Vector3(1, 0.4, 0).normalized()
+	var b := Vector3(-0.8, 0.7, 0.1).normalized()
+	for planted: bool in [false, true]:
+		var longest := 0.0
+		var last := 0.0
+		var core := 0
+		var lit := 0
+		var along := 0
+		var flying := 0
+		var n := 0
+		for kind: String in ["parry", "steel", "shield", "stone", "wood"]:
+			for dist: float in [1.6, 3.0, 9.0, 20.0]:
+				vfx.clear_all()
+				vfx.spawn_clash(kind, cam.global_position + Vector3(0, 0, -dist), Vector3.BACK, [a, b], ["steel", "steel"], "clash%d%s" % [n, planted])
+				n += 1
+				if planted:                    # as it was: a cube three voxels wide, a tenth of a second long, its sparks all toward the lens and half as long again
+					for c: Dictionary in vfx._cubes:
+						c["life"] = 0.30
+						c["max_life"] = 0.30
+						c["vel"] = Vector3.BACK * 3.6
+						if float(c["hang"]) >= 1.0:
+							c.erase("fine")
+							c["size"] = 3.0 * CombatFeedbackVfx.VOXEL
+				for i in 40:
+					vfx.step(dt)
+					var cubes := vfx.debug_drawn_cubes()
+					if not cubes.is_empty():
+						last = maxf(last, float(i + 1) * dt)
+					var still := 0
+					for row: Dictionary in cubes:
+						if row["kind"] == "burst":
+							longest = maxf(longest, float(row["size"]))
+					for c: Dictionary in vfx._cubes:
+						if float(c["hang"]) >= 1.0:
+							still = i + 1
+						elif i == 0 and not c.has("matter"):
+							flying += 1
+							var v := (c["vel"] as Vector3).normalized()
+							along += int(maxf(absf(v.dot(a)), absf(v.dot(b))) > cos(deg_to_rad(35.0)))
+					core = maxi(core, still)
+					for li: OmniLight3D in vfx._lights:
+						if li.visible:
+							lit = maxi(lit, i + 1)
+		var said := "the longest thing %.1f cm, the last of it gone after %.2f s, core %d frames, light %d, %d of %d sparks along the blades" % [longest * 100.0, last, core, lit, along, flying]
+		if planted:
+			check(longest > 0.06 and last > 0.25 and core > 3 and along < flying / 2, "SK1 planted, as it was, is caught: " + said)
+		else:
+			check(longest > 0.0 and longest <= 0.06 and last <= 0.25 and core >= 2 and core <= 3 and lit >= 3 and lit <= 7 and along == flying, "SK1 a clash from 1.6 to 20 m: " + said)
+	# The colours are the metal's: no two metals alike, none white all over, and wood strikes no spark and no light.
+	var seen := {}
+	var white := 0
+	for metal: String in CombatFeedbackVfx.CLASH_METAL:
+		vfx.clear_all()
+		vfx.spawn_clash("steel", cam.global_position + Vector3(0, 0, -3), Vector3.BACK, [a, b], [metal], "metal_" + metal)
+		for i in 5:
+			vfx.step(dt)
+		var tone := ""
+		for row: Dictionary in vfx.debug_drawn_cubes():
+			var c: Color = row["color"]
+			tone += c.to_html(false)
+			white += int(minf(c.r, minf(c.g, c.b)) > 0.95)
+		seen[tone] = true
+	vfx.clear_all()
+	vfx.spawn_clash("wood", cam.global_position + Vector3(0, 0, -3), Vector3.BACK, [a], ["steel"], "wood")
+	vfx.step(dt)
+	var fire := vfx._cubes.filter(func(c: Dictionary) -> bool: return not c.has("matter")).size() + vfx._lights.filter(func(l: OmniLight3D) -> bool: return l.visible).size()
+	check(seen.size() == CombatFeedbackVfx.CLASH_METAL.size() and white == 0 and fire == 0 and vfx._cubes.size() > 3, "SK2 %d metals, %d different sparks, %d white ones; off wood %d splinters, no spark, no light (%d)" % [CombatFeedbackVfx.CLASH_METAL.size(), seen.size(), white, vfx._cubes.size(), fire])
+	vfx.clear_all()
+
+
 func _initialize() -> void:
 	_run.call_deferred()
 
@@ -44,9 +117,9 @@ func _run() -> void:
 	vfx.clear_all()
 	# Bursts.
 	var n_block := vfx.spawn_block_spark(Vector3(0, 1, 0), Vector3.UP, false, "a")
-	check(n_block == CombatFeedbackVfx.BLOCK_SPARK_CUBES + 1 and vfx.live_cube_count() == n_block, "block spark: %d motes and a contact flash (%d)" % [CombatFeedbackVfx.BLOCK_SPARK_CUBES, n_block])
+	check(n_block == int(CombatFeedbackVfx.CLASH_SPARKS.steel) + 1 and vfx.live_cube_count() == n_block, "a blow on a blade: %d sparks and a core (%d)" % [int(CombatFeedbackVfx.CLASH_SPARKS.steel), n_block])
 	var n_parry := vfx.spawn_parry_spark(Vector3(0, 1, 0), Vector3.UP, "a")
-	check(n_parry == 7, "parry spark: 6 cubes and a contact flash (%d)" % n_parry)
+	check(n_parry > n_block, "a parry throws more than a block (%d)" % n_parry)
 	check(vfx.spawn_hit(Vector3(0, 1, 0), Vector3.UP, "flesh", "a") == 0, "a hit on flesh strikes no light")
 	var n_hit := vfx.spawn_hit(Vector3(0, 1, 0), Vector3.UP, "plate", "a")
 	check(n_hit == 3, "a hit on plate: 3 splinters (%d)" % n_hit)
@@ -157,6 +230,10 @@ func _run() -> void:
 	check(float(thick[false]) <= 0.05 and float(thick[true]) > 0.05, "the thickest spark 3 m off is %.3f m (limit 5 cm; planted %.3f)" % [thick[false], thick[true]])
 	vfx.clear_all()
 	vfx.spawn_block_spark(Vector3(0, 0, -4.2), Vector3.UP, false, "far2")
+	vfx.step(1.0 / 60.0)
+	_clash(vfx, cam)
+	vfx.clear_all()
+	vfx.spawn_block_spark(Vector3(0, 0, -4.2), Vector3.UP, false, "far3")
 	vfx.step(1.0 / 60.0)
 	# P3 (lead review: the block spark read as one flat yellow blob): the motes fly apart at once, on a hot ramp.
 	for i in 4:

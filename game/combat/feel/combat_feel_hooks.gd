@@ -367,7 +367,8 @@ func _spawn_vfx(feel: Dictionary, at: Vector3, tid: String, swing_dir: Vector3) 
 	var cls := String(v.get("class", "flash"))
 	var src := "player:" + tid
 	if String(feel.get("kind", "")) == "blocked_by_enemy":
-		vfx.call("spawn_block_spark", at, _toward_camera(at), cls == "chips", src)
+		var met: Dictionary = host.call(&"blades_meet", tid, at) if host != null and host.has_method(&"blades_meet") else {"at": at, "ways": [], "metals": []}
+		vfx.call("spawn_block_spark", met["at"], _toward_camera(at), cls == "chips", src, met["ways"], met["metals"])
 		return
 	var streak: Dictionary = vd.get("streak", {}) if bool(v.get("streak", false)) else {}
 	var sd := swing_dir

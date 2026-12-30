@@ -18,15 +18,14 @@ extends Node3D
 ##       the glint is on the weapon (hidden inside NEAR_CULL_M of the lens).
 ##     It is driven every frame from the enemy's own windup timer, so it lasts exactly as long as the windup
 ##     (never under the 0.40 s floor in feedback.json).
-##   - Block spark: 8 separate motes of 1-2 voxels on a hot ramp (white-hot, gold, orange; a timber shield adds 2
-##     wood chips) flying off the contact at once, plus a 2-voxel contact flash.
+##   - A clash (spawn_clash): thin sparks along the blades that met, in the colours of their metal, a small core and a breath of light;
+##     off a shield splinters and a few sparks, off stone crumbs and sparks, off wood splinters alone.
 ##   - Near the eye a burst cube is never larger than the lens can take: its edge is one voxel per
 ##     NEAR_VOXEL_STEP_M of distance (1 voxel inside 1.8 m, 2 inside 2.7 m, ...), and nothing is drawn inside
 ##     NEAR_CULL_M. Unshaded 19 cm cubes a metre from a first-person lens were flat tan rectangles a seventh
 ##     of the screen tall (measured by tools/visual_audit/fp_combat_frames.gd).
 ##   - A dying cube keeps its heat: it shrinks a voxel and cools from its colour to ember red in three steps.
 ##     (Stepping the brightness down turned hot gold into flat brown.)
-##   - Parry spark: 6 bright cubes in a 60 degree cone plus the contact flash.
 ##   - Hit: 3 cubes of the target's material colour, thrown fast and gone in 0.16 s, plus a 0.09 s white
 ##     overlay on the target's meshes.
 ##   - Guard break: 8 cubes in a ring.
@@ -63,9 +62,7 @@ const GLINT_PARTS := 4                    # two crossed bars, each on a soot bac
 const CHEVRON_PARTS := 4                  # two bars, each on a soot backing; a heavy blow has two chevrons
 const TELEGRAPH_CUBES := ARC_SEGMENTS * 2 + CHEVRON_PARTS + GLINT_PARTS             # a light blow's marker
 const TELEGRAPH_CUBES_HEAVY := ARC_SEGMENTS * 2 + CHEVRON_PARTS * 2 + GLINT_PARTS   # a heavy blow's
-const BLOCK_SPARK_CUBES := 8
 const IMPACT_STAR_SCREEN := 0.035         # P3: a landed blow's contact star, at least this much of the screen height
-const BLOCK_MOTE_SCREEN := 0.008          # P3: a block spark mote, at least this much (still a mote, not a blob)
 const IMPACT_MOTE_SCREEN := 0.012         # P3: and each impact mote at least this much (they read at 5-8 m)
 const MOTE_SCREEN_CAP := 0.015            # P3 round four: near the eye a mote is at most this much of the screen height ...
 const FLASH_SCREEN_CAP := 0.05            # ... and a contact flash this much (a voxel a metre from the lens was a flat square)
@@ -94,12 +91,28 @@ const COLOR_TELEGRAPH_HEAVY_CB := Color(0.84, 0.37, 0.0)
 const COLOR_TELEGRAPH_STRIKE := Color(1.0, 0.95, 0.80)
 const COLOR_TELEGRAPH_SOOT := Color(0.10, 0.06, 0.04)
 const COLOR_TELEGRAPH_TRACK := Color(0.26, 0.25, 0.26)   # cold iron: the arc not yet lit
+## Where two weapons meet (lead, 12-30: it was a white lump the size of a fist). Thin sparks thrown along the blades, a core of
+## 2.5 cm for three frames, a breath of light on both faces; all of it gone in CLASH_LIFE_S and nothing longer than SPARK_MAX_M.
+const CLASH_LIFE_S := 0.24
+const SPARK_MAX_M := 0.058
+const CLASH_CORE_S := 0.045
+const CLASH_LIGHT_S := 0.1
+const CLASH_LIGHT_M := 1.7
+const CLASH_LIGHTS := 2
+const CLASH_SPARKS := {"parry": 14, "steel": 8, "shield": 3, "stone": 6, "wood": 0}
+const CLASH_CRUMBS := {"shield": 5, "stone": 6, "wood": 6}      # what it knocks off: it lies in the place's own light
+const CLASH_LIGHT := {"parry": 1.5, "steel": 0.9, "shield": 0.35, "stone": 0.45}
+## A spark is a shaving of the metal, burning: [as it leaves, half way, as it dies]. Iron burns; bronze, silver and gold only glow.
+const CLASH_METAL := {
+	"steel": [Color(1.0, 0.95, 0.78), Color(1.0, 0.76, 0.32), Color(0.88, 0.30, 0.07)],
+	"iron": [Color(1.0, 0.86, 0.52), Color(1.0, 0.58, 0.18), Color(0.80, 0.22, 0.05)],
+	"bronze": [Color(1.0, 0.76, 0.42), Color(0.94, 0.52, 0.22), Color(0.78, 0.26, 0.08)],
+	"silvered": [Color(0.94, 0.96, 1.0), Color(0.90, 0.86, 0.80), Color(0.78, 0.50, 0.34)],
+	"masterwork_gilt": [Color(1.0, 0.90, 0.56), Color(1.0, 0.72, 0.28), Color(0.84, 0.40, 0.10)],
+}
+const CLASH_DUST := {"shield": Color(0.62, 0.42, 0.22), "wood": Color(0.62, 0.42, 0.22), "stone": Color(0.55, 0.53, 0.49)}
 const COLOR_EMBER := Color(0.78, 0.20, 0.05)             # what every burst cube cools to
 const COLOR_BLOCK_METAL := Color(1.0, 0.78, 0.30)
-## P3 block spark, hottest to coolest: a few white-hot motes, then gold, then orange (falloff, never one flat yellow).
-const BLOCK_SPARK_RAMP: Array[Color] = [Color(1.0, 0.97, 0.86), Color(1.0, 0.86, 0.46), Color(1.0, 0.74, 0.26), Color(1.0, 0.56, 0.16)]
-const COLOR_BLOCK_TIMBER := Color(0.62, 0.42, 0.22)
-const COLOR_PARRY := Color(1.0, 0.95, 0.70)
 const COLOR_FLASH := Color(1.0, 1.0, 0.94)
 const COLOR_GUARD_BREAK := Color(1.0, 0.42, 0.16)
 const COLOR_OPENING := Color(1.0, 0.86, 0.45)             # P3: a riposte opening over a reeling enemy
@@ -122,6 +135,8 @@ var _cubes: Array[Dictionary] = []          # {pos, vel, life, max_life, size, c
 var _telegraphs: Dictionary = {}            # id -> {at, progress, heavy, seen}
 var _openings: Dictionary = {}              # id -> {at, height, frac, seen} (P3: riposte openings)
 var impacts_spawned := 0                    # P3: spawn_impact calls that drew something
+var _lights: Array[OmniLight3D] = []
+var _light_next := 0
 var _event_times: Dictionary = {}           # source id -> Array[float] of recent event clock times
 var _flashes: Array[Dictionary] = []        # {nodes: Array, t: float}
 var _clock := 0.0
@@ -146,6 +161,16 @@ func _init() -> void:
 	lit.disable_receive_shadows = false
 	lit.roughness = 0.9
 	add_child(_matter_mmi)
+	for i in CLASH_LIGHTS:
+		var li := OmniLight3D.new()
+		li.name = "ClashLight%d" % i
+		li.top_level = true
+		li.visible = false
+		li.omni_range = CLASH_LIGHT_M
+		li.light_specular = 0.3
+		li.shadow_enabled = false
+		add_child(li)
+		_lights.append(li)
 	add_child(_tele_mmi)
 	# The flash multiplies what is drawn under it, so it is the same share brighter in a sunlit yard and in a barrow.
 	# An unshaded white was a mild flash in daylight and a white cut-out underground (round seven: the hero's shield
@@ -308,53 +333,73 @@ func _fine(first: int) -> void:
 		_cubes[i]["streak"] = true
 
 
-## A blocked hit: 8 separate motes flying off the point of contact and a small contact flash. (P3, lead review
-## 12-16: 6 three-voxel cubes that hung still for 0.1 s merged into one flat yellow blob over both heads.) Now each
-## mote is one or two voxels, leaves at once at its own speed, and is shaded along a hot ramp (white-hot, gold,
-## orange) so the burst has a core and a falloff.
-func spawn_block_spark(at: Vector3, normal: Vector3, timber := false, source := "player") -> int:
-	if not _event_allowed(source):
-		return 0
-	at = toward_lens(at, SPARK_PULL_M)
-	var first := _cubes.size()
-	# Steel on a timber shield strikes no spark: chips.
-	if timber:
-		var chips := _burst(at, normal + Vector3.UP, COLOR_BLOCK_TIMBER, 6, 110.0, 2.2, 0.34, 0.5, 0.0)
-		_fine(first)
-		for i in range(first, _cubes.size()):
-			_cubes[i]["cool"] = COLOR_BLOCK_TIMBER.darkened(0.45)
-			_cubes[i]["matter"] = true
-		return chips
-	_flash_cube(at, 0.8, 0.05)
-	first = _cubes.size()
-	var n := 1 + _burst(at, normal, COLOR_BLOCK_METAL, BLOCK_SPARK_CUBES, 150.0, 4.2, 0.24, SPARK_VOX, 0.0)
-	for i in range(first, _cubes.size()):
-		var k := i - first
-		var c: Dictionary = _cubes[i]
-		c["color"] = BLOCK_SPARK_RAMP[mini(int(float(k) * float(BLOCK_SPARK_RAMP.size()) / float(BLOCK_SPARK_CUBES)), BLOCK_SPARK_RAMP.size() - 1)]
-		c["size"] = SPARK_VOX * (0.7 if k < 3 or k % 2 == 1 else 1.0) * VOXEL     # the white-hot ones are the smallest
-		c["vel"] = (c["vel"] as Vector3) * (1.35 if k < 3 else 1.0)
-		c["life"] = float(c["life"]) * (0.7 if k < 3 else 1.0)
-		c["max_life"] = c["life"]
-	_fine(first)
-	return n
+## A blocked blow. `timber`: on a shield. `ways`: the blades that met, as directions; `metals`: what each is made of.
+func spawn_block_spark(at: Vector3, normal: Vector3, timber := false, source := "player", ways: Array = [], metals: Array = []) -> int:
+	return spawn_clash("shield" if timber else "steel", at, normal, ways, metals, source)
 
 
-## A parry: 6 bright cubes in a 60 degree cone and a contact flash.
-func spawn_parry_spark(at: Vector3, normal: Vector3, source := "player") -> int:
+## A parry: the same, and more of it.
+func spawn_parry_spark(at: Vector3, normal: Vector3, source := "player", ways: Array = [], metals: Array = []) -> int:
+	return spawn_clash("parry", at, normal, ways, metals, source)
+
+
+## Something hard met: `kind` parry, steel, shield, wood or stone. The sparks run along `ways` (both ways of each, most toward its
+## point), what is knocked off falls away from the face. Returns the number of splinters.
+func spawn_clash(kind: String, at: Vector3, normal: Vector3, ways: Array = [], metals: Array = [], source := "player") -> int:
 	if not _event_allowed(source):
 		return 0
+	_breathe(at, float(CLASH_LIGHT.get(kind, 0.0)), metals)
 	at = toward_lens(at, SPARK_PULL_M)
-	_flash_cube(at, 1.2, 0.07)
-	var first := _cubes.size()
-	var n := 1 + _burst(at, normal, COLOR_PARRY, 6, 60.0, 3.6, 0.26, SPARK_VOX, 0.0)
-	# P3: separate motes with a falloff, like the block spark: the first two white-hot and small.
-	for i in range(first, _cubes.size()):
-		var k := i - first
-		_cubes[i]["color"] = COLOR_FLASH if k < 2 else (COLOR_PARRY if k < 4 else BLOCK_SPARK_RAMP[2])
-		_cubes[i]["size"] = SPARK_VOX * (0.8 if k < 2 else 1.15) * VOXEL
-	_fine(first)
-	return n
+	var n := normal.normalized() if normal.length_squared() > 0.0001 else Vector3.UP
+	if ways.is_empty():
+		ways = [n]
+	var made := 0
+	var sparks := int(CLASH_SPARKS.get(kind, 0))
+	if sparks > 0:
+		_flash_cube(at, 0.4, CLASH_CORE_S)
+		made += 1
+	for i in sparks:
+		if _cubes.size() >= MAX_BURST_CUBES:
+			return made
+		var k := i % ways.size()
+		var way := (ways[k] as Vector3).normalized() * (-1.0 if i % 5 == 3 else 1.0)
+		var ramp: Array = CLASH_METAL.get(String(metals[k % metals.size()]) if not metals.is_empty() else "steel", CLASH_METAL["steel"])
+		var share := float((i * 7) % 5) / 4.0                    # 0 to 1, no two neighbours alike
+		_cubes.append({"pos": at, "vel": (_beside(way, i, 0.10 + 0.30 * share) + n * 0.18).normalized() * lerpf(3.0, 7.0, share),
+			"life": CLASH_LIFE_S * lerpf(0.5, 1.0, float((i * 3) % 4) / 3.0), "max_life": CLASH_LIFE_S * lerpf(0.5, 1.0, float((i * 3) % 4) / 3.0),
+			"size": SPARK_VOX * lerpf(0.45, 0.8, 1.0 - share) * VOXEL, "color": ramp[0] if i % 3 != 2 else ramp[1], "cool": ramp[2],
+			"hang": 0.0, "drag": 4.0, "streak": true, "fine": true})
+		made += 1
+	var dust: Color = CLASH_DUST.get(kind, Color.WHITE)
+	for i in int(CLASH_CRUMBS.get(kind, 0)):
+		if _cubes.size() >= MAX_BURST_CUBES:
+			return made
+		var tone := dust.lightened(0.18) if i % 3 == 0 else dust.darkened(0.12 * float(i % 3))
+		_cubes.append({"pos": at, "vel": _beside((n + Vector3.UP * 0.4).normalized(), i, 0.9) * (1.4 + 0.5 * float((i * 3) % 4)),
+			"life": CLASH_LIFE_S, "max_life": CLASH_LIFE_S, "size": SPARK_VOX * (0.7 + 0.35 * float(i % 3)) * VOXEL, "color": tone, "cool": tone.darkened(0.3),
+			"hang": 0.0, "streak": kind != "stone", "fine": true, "matter": true})
+		made += 1
+	return made
+
+
+## `way` leant `lean` (rad) to its `i`-th side.
+static func _beside(way: Vector3, i: int, lean: float) -> Vector3:
+	var side := way.cross(Vector3.UP if absf(way.y) < 0.9 else Vector3.RIGHT).normalized()
+	return way * cos(lean) + side.rotated(way, GOLDEN_ANGLE * float(i + 1)) * sin(lean)
+
+
+## The breath of light a clash throws on whoever stands there: where it is, not where it is drawn.
+func _breathe(at: Vector3, energy: float, metals: Array) -> void:
+	if energy <= 0.0 or not is_inside_tree():
+		return
+	var li := _lights[_light_next]
+	_light_next = (_light_next + 1) % _lights.size()
+	li.global_position = at
+	li.light_color = (CLASH_METAL.get(String(metals[0]) if not metals.is_empty() else "steel", CLASH_METAL["steel"]) as Array)[1]
+	li.set_meta(&"left", CLASH_LIGHT_S)
+	li.set_meta(&"most", energy)
+	li.light_energy = energy
+	li.visible = true
 
 
 ## A landed hit: 3 splinters in the target's material colour, gone in HIT_LIFE_S. On flesh nothing: Blood says it.
@@ -475,6 +520,8 @@ func spawn_impact(at: Vector3, normal: Vector3, material_class: String, spec: Di
 	var cone := float(spec.get("cone_deg", 110.0))
 	var speed := float(spec.get("speed", 3.0)) * lerpf(1.0, scale, 0.6)
 	var life := float(spec.get("life_s", 0.35)) * lerpf(1.0, scale, 0.4)
+	if material_class in ["sparks", "chips", "grit"]:
+		life = minf(life, CLASH_LIFE_S)
 	var size := float(spec.get("size_vox", 1.5)) * (1.0 if scale <= 1.0 else 1.34)
 	var grav := float(spec.get("gravity", 9.8))
 	var start := _cubes.size()
@@ -566,6 +613,8 @@ func spawn_heavy_burst(at: Vector3, normal: Vector3, spec: Dictionary, factor: f
 	var size := float(spec.get("size_vox", 2.0)) * lerpf(1.0, factor, 0.5)
 	var speed := float(spec.get("speed", 3.0)) * lerpf(1.0, factor, 0.5)
 	var life := float(spec.get("life_s", 0.35)) * lerpf(1.0, factor, 0.5)
+	if float(spec.get("life_s", 0.35)) <= CLASH_LIFE_S:                 # (sparks, chips and grit: gone as a clash is)
+		life = minf(life, CLASH_LIFE_S)
 	var start := _cubes.size()
 	for i in count:
 		var col := Color.html(String(cols[i % maxi(cols.size(), 1)]))
@@ -642,6 +691,8 @@ func clear_all() -> void:
 	_telegraphs.clear()
 	_openings.clear()
 	_cubes.clear()
+	for li: OmniLight3D in _lights:
+		li.visible = false
 	for f: Dictionary in _flashes:
 		_end_flash(f)
 	_flashes.clear()
@@ -678,6 +729,13 @@ func step(dt: float) -> void:
 		else:
 			kept_f.append(f)
 	_flashes = kept_f
+
+	for li: OmniLight3D in _lights:
+		if li.visible:
+			var left := float(li.get_meta(&"left", 0.0)) - dt
+			li.set_meta(&"left", left)
+			li.visible = left > 0.0
+			li.light_energy = float(li.get_meta(&"most", 0.0)) * pow(clampf(left / CLASH_LIGHT_S, 0.0, 1.0), 2.0)
 
 	# Burst cubes
 	var glow := _burst_mmi.multimesh
@@ -739,7 +797,7 @@ func step(dt: float) -> void:
 			at = c["pos"] as Vector3
 			edge = float(c["size"]) * (0.55 + 0.15 * float(stage))
 			if cam != null:
-				edge = maxf(edge, FINE_SCREEN * 2.0 * cam.global_position.distance_to(at) * tan(deg_to_rad(cam.fov) * 0.5))
+				edge = maxf(edge, minf(FINE_SCREEN * 2.0 * cam.global_position.distance_to(at) * tan(deg_to_rad(cam.fov) * 0.5), SPARK_MAX_M))
 		if cam != null:
 			var from_lens := cam.global_position.distance_to(at)
 			var cap := (FLASH_SCREEN_CAP if float(c["hang"]) >= 1.0 else MOTE_SCREEN_CAP) * 2.0 * from_lens * tan(deg_to_rad(cam.fov) * 0.5)
@@ -755,7 +813,7 @@ func step(dt: float) -> void:
 		if bool(c.get("streak", false)) and v.length() > 0.5:
 			var fwd := v.normalized()
 			var b := Basis.looking_at(fwd, Vector3.UP if absf(fwd.y) < 0.95 else Vector3.RIGHT)
-			_put(mm, i, 0, b, Vector3(edge * 0.6, edge * 0.6, maxf(edge, minf(v.length() * SPARK_STRETCH, minf(edge * 4.0, 2.0 * VOXEL)))), at, Color(col.r, col.g, col.b, 1.0))
+			_put(mm, i, 0, b, Vector3(edge * 0.6, edge * 0.6, maxf(edge, minf(v.length() * SPARK_STRETCH, SPARK_MAX_M if fine else minf(edge * 4.0, 2.0 * VOXEL)))), at, Color(col.r, col.g, col.b, 1.0))
 		elif c.has("flat"):                   # a crumb of the ground: it lies flat, turned as it fell
 			_put(mm, i, 0, Basis(Vector3.UP, float(i) * 1.3), Vector3(edge * 1.3, edge * float(c["flat"]), edge), at, Color(col.r, col.g, col.b, 1.0))
 		else:

@@ -5278,6 +5278,7 @@ func _on_hero_strike(actor: RigActor, t0: float, t1: float, a1: float) -> void:
 	if _active_archetype() == "spell_staff" and not _staff_strikes(actor.fsm):
 		return                          # the staff casts; it strikes only at arm's length or with the Will gone
 	dungeon_fight().on_strike(local_slot, actor, t0, t1, a1)
+	_blade_on_stone(actor)
 
 
 func _begin_melee_swing(heavy: bool) -> Dictionary:
@@ -6220,6 +6221,59 @@ func _tick_live_combat(dt: float) -> void:
 
 ## Where an enemy blow meets the hero's raised guard: the shield arm (or the sword hand), a little toward the
 ## attacker, kept below the hero's chin. `fallback` when the rig has no such bones.
+const BLADES_NEAR_M := 0.6
+
+## Where the hero's weapon and `foe_id`'s are nearest each other as they are drawn, the ways they run (grip to point) and what they
+## are made of: {at, ways, metals}. On a shield (his: `on_shield`) only the foe's counts. `at` stays where no two blades are near.
+func blades_meet(foe_id: String, at: Vector3, on_shield := false) -> Dictionary:
+	var out := {"at": at, "ways": [], "metals": []}
+	var mine: Array = [] if on_shield or player_actor == null or player_actor.weapon == null else player_actor.weapon_segment()
+	var foe: RigActor = null
+	for row_v: Variant in _melee_foes().get_lock_on_candidates(local_slot, false):
+		var n: Variant = (row_v as Dictionary).get("node") if String((row_v as Dictionary).get("id", "")) == foe_id else null
+		if n is RigActor and is_instance_valid(n):
+			foe = n
+	var his: Array = foe.weapon_segment() if foe != null and foe.weapon != null else []
+	if not mine.is_empty():
+		(out["ways"] as Array).append((mine[1] - mine[0]).normalized())
+		(out["metals"] as Array).append(String(weapon_loadout.get_active_loadout().get("material_tier", "steel")) if weapon_loadout != null else "steel")
+	if not his.is_empty():
+		(out["ways"] as Array).append((his[1] - his[0]).normalized())
+		(out["metals"] as Array).append("iron" if on_shield else "steel")
+		var p := Geometry3D.get_closest_points_between_segments(mine[0], mine[1], his[0], his[1]) if not mine.is_empty() \
+			else PackedVector3Array([at, Geometry3D.get_closest_point_to_segment(at, his[0], his[1])])
+		if p[0].distance_to(p[1]) <= BLADES_NEAR_M:
+			out["at"] = (p[0] + p[1]) * 0.5
+	return out
+
+
+var _on_stone := -1               # the swing that has struck a wall already
+
+## His blade on a wall as he strikes: once a swing, underground, where every wall is stone. It costs him
+## nothing and stops nothing: it is seen and heard.
+func _blade_on_stone(actor: RigActor) -> void:
+	if not _in_dungeon or actor.weapon == null or actor.fsm.swing_id == _on_stone or combat_feedback_vfx == null or not is_instance_valid(combat_feedback_vfx):
+		return
+	var seg := actor.weapon_segment()
+	var q := PhysicsRayQueryParameters3D.create(seg[0], seg[1], HitSweeper.WORLD_LAYER)
+	var hit := actor.get_world_3d().direct_space_state.intersect_ray(q)
+	if hit.is_empty() or (hit["normal"] as Vector3).y > 0.6:
+		return
+	_on_stone = actor.fsm.swing_id
+	var wood := RangedArrowProjectile._resolve_impact_material(hit["collider"]) in ["wood", "timber"]
+	var tier := String(weapon_loadout.get_active_loadout().get("material_tier", "steel"))
+	var soft: Array = (CombatImpactFeel.doc().get("vfx", {}) as Dictionary).get("not_metal", [])
+	var mv := weapon_loadout.get_active_moveset()
+	if _active_archetype() in soft or String(mv.get("weapon_id", "")) in soft:
+		return                                  # a club raises no spark
+	# It glances: along the wall, the way the blade was going.
+	var n: Vector3 = hit["normal"]
+	var way := ((seg[1] - seg[0]) as Vector3).slide(n).normalized()
+	combat_feedback_vfx.spawn_clash("wood" if wood else "stone", hit["position"], n, [way if way.length_squared() > 0.1 else Vector3.UP], [tier], "player:wall")
+	if audio_bridge != null and is_instance_valid(audio_bridge) and DisplayServer.get_name() != "headless":
+		audio_bridge.on_combat_block("timber" if wood else "metal", hit["position"], false, local_slot)
+
+
 func _guard_contact_point(to_att: Vector3, fallback: Vector3) -> Vector3:
 	if player_actor == null or player_actor.rig == null:
 		return fallback
@@ -6385,7 +6439,8 @@ func _on_combat_hit(hit_info: Dictionary) -> void:
 		if bool(hit_info.get("guard_broken", false)):
 			combat_feedback_vfx.spawn_guard_break(h_at, h_src)
 		elif bool(hit_info.get("blocked", false)):
-			combat_feedback_vfx.spawn_block_spark(h_at, _toward_camera(h_at), false, h_src)
+			var bm := blades_meet(String(hit_info.get("target_id", "")), h_at)
+			combat_feedback_vfx.spawn_block_spark(bm["at"], _toward_camera(h_at), false, h_src, bm["ways"], bm["metals"])
 		else:
 			combat_feedback_vfx.spawn_hit(h_at, _toward_camera(h_at), String(hit_info.get("impact_material", "flesh")), h_src)
 			for row_v: Variant in combat_encounters.get_lock_on_candidates(local_slot, false):
@@ -6414,7 +6469,8 @@ func _on_parry_triggered(parry_info: Dictionary) -> void:
 	last_parry_event = parry_info.duplicate(true)
 	var p_at: Vector3 = parry_info.get("spark_pos", player_actor.global_position + Vector3(0.0, 1.2, 0.0)) if player_actor != null else Vector3.ZERO
 	if combat_feedback_vfx != null and is_instance_valid(combat_feedback_vfx) and player_actor != null:
-		combat_feedback_vfx.spawn_parry_spark(p_at, _toward_camera(p_at), String(parry_info.get("attacker_id", "enemy")))
+		var pm := blades_meet(String(parry_info.get("attacker_id", "")), p_at)
+		combat_feedback_vfx.spawn_parry_spark(pm["at"], _toward_camera(p_at), String(parry_info.get("attacker_id", "enemy")), pm["ways"], pm["metals"])
 	if player_ctrl != null and player_ctrl.vm != null and is_instance_valid(player_ctrl.vm):
 		player_ctrl.vm.trigger_block_impact(1.4)
 	if combat_feel != null:
@@ -6521,7 +6577,8 @@ func _on_enemy_attack_resolved(event_info: Dictionary) -> void:
 			else:
 				# Up and toward a camera behind the hero; in first person up and away, never into the eye.
 				var spark_n := _toward_camera(at) * (-0.6 if (player_ctrl != null and is_instance_valid(player_ctrl) and player_ctrl.first_person_picture()) else 0.6)
-				combat_feedback_vfx.spawn_block_spark(at, (spark_n + Vector3.UP).normalized(), has_shield, src)
+				var gm := blades_meet(String(event_info.get("attacker_id", "")), at, has_shield)
+				combat_feedback_vfx.spawn_block_spark(gm["at"], (spark_n + Vector3.UP).normalized(), has_shield, src, gm["ways"], gm["metals"])
 		if player_ctrl != null and is_instance_valid(player_ctrl):
 			if not feel_on:
 				player_ctrl.add_shake(0.30 if res == "guard_broken" else 0.12)
