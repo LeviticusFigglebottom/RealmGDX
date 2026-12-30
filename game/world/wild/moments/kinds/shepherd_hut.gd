@@ -27,7 +27,7 @@ func ready() -> void:
 	for i in n:
 		var a := float(i) * TAU / float(n)
 		var p := foot(_field + Vector3(cos(a), 0.0, sin(a)) * (1.3 + 0.9 * float(i % 3))) if mode == OUT else pen(i)
-		flock.append({"pos": p, "yaw": a, "clip": "graze", "coat": 1 if i == odd() else 0, "inside": mode != OUT})
+		flock.append({"pos": p, "yaw": a, "clip": "graze", "coat": 0, "inside": mode != OUT})
 	host_of("flock", "sheep", flock)
 
 

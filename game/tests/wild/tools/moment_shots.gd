@@ -2,7 +2,7 @@ extends "res://tests/wild/test_place_moments_stage.gd"
 ## Pictures of the places' moments (docs/cloud/y/MOMENTS.md), on the stage: before anybody came, half way through and after its end, from
 ## three quarters and from a man's eyes at the first thing to do. Needs a display.
 ##   xvfb-run -a -s "-screen 0 960x540x24" godot --rendering-driver opengl3 --fixed-fps 60 --path game --script res://tests/wild/tools/moment_shots.gd \
-##     -- kinds=tor [tale=0] [seed=101] [hour=] [out=<dir>]
+##     -- kinds=tor [tale=0] [seed=101] [hour=] [last=<hour of the third pictures>] [noload=1: half way as it stands, not after a load] [out=<dir>]
 ## A picture from Mesa's llvmpipe is NOT GPU-verified: say so where you show it.
 
 var cam: Camera3D = null
@@ -39,9 +39,13 @@ func _run() -> void:
 		pl.card = {}
 		if _has(how, "half"):
 			await how.call(&"half", self, p, m)
+			if not a.has("noload"):
+				m = await _reload()                      # the walkthroughs go on from a load, as in the test
 		await _shots(m, out.path_join(kind + "_2"))
 		await how.call(&"right", self, p, m)
 		pl.card = {}
+		if a.has("last"):
+			await to_hour(p, float(a["last"]))
 		await _shots(m, out.path_join(kind + "_3"))
 	quit()
 
@@ -66,9 +70,13 @@ func _shots(m: PlaceMoment, name: String) -> void:
 	rig.set_hour(h, true)
 	lv.world.overworld.set_night(rig.get_night_factor(), true)
 	pl.bodies.tend([lv.player_actor.global_position] as Array[Vector3], h, ValleyPlaces.darkness(h))
-	for i in 40:
+	for i in 240:                                    # what its moment changed on the body is grown on a worker: until that stands
+		pl.bodies.tend([lv.player_actor.global_position] as Array[Vector3], h, ValleyPlaces.darkness(h))
 		pl.moments.tick(lv, FRAME)
 		await process_frame
+		if i >= 40 and pl.bodies.is_settled("p1") and pl.bodies._busy.is_empty():
+			break
+		OS.delay_msec(4)
 	var tall := PoiBody.tall_m(m.kind)
 	var r := maxf(m.half.length(), tall * 0.8)
 	var mid3 := m.over(0.0, tall * 0.35, 0.0)

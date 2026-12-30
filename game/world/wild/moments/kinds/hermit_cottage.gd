@@ -25,7 +25,7 @@ func ready() -> void:
 	mode = STANDS if num("found") != 0 and ended() == 0 else WAITS
 	fright = 0
 	_bolt = 0.0
-	she = {"pos": foot(end_at + _back() * 2.2 + _across() * 1.4) if mode == STANDS else _start, "yaw": yaw, "clip": "graze", "coat": 1, "tint": Color(0.32, 0.3, 0.3)}      # theme-lint: ok (a black goat)
+	she = {"pos": foot(end_at + _back() * 2.2 + _across() * 1.4) if mode == STANDS else _start, "yaw": yaw, "clip": "graze", "coat": 0, "tint": Color(0.07, 0.065, 0.07)}      # theme-lint: ok (a black goat)
 	host_of("goat", "goat", [she])
 	_lay()
 

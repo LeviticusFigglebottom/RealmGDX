@@ -257,9 +257,10 @@ func _rise() -> void:
 	lamp("pale1", over(0.0, 3.0, _stone.y + FRONT_M), "bone", 0.8, 22.0)
 	if pm.pl.bodies.visuals and not has_thing("mist"):
 		var ps := PackedVector3Array()
-		for i in 22:
+		for i in 44:
 			ps.append(at(-17.0 + 34.0 * VoxelVolume.hash3(i, 3, 3), _stone.y + (-1.0 if i % 2 == 0 else 1.0) * lerpf(5.0, 14.0, VoxelVolume.hash3(i, 5, 3))))
 		var m := PoiBodyStand.air("steam", ps, 90.0)
+		((m.multimesh.mesh as QuadMesh).material as ShaderMaterial).set_shader_parameter(&"rise", 0.5)      # it lies on the grass: as steam it stood up in plumes
 		node.add_child(m)
 		_things["mist"] = m
 
@@ -450,4 +451,4 @@ func _poppies(side: int, n: int) -> void:
 	many("poppies%d" % side, xs, Vector2(0.4, 0.4), 0.7, func(c: PoiCanvas) -> void:
 		for q: Vector2 in [Vector2(0.0, 0.0), Vector2(0.18, -0.14), Vector2(-0.2, 0.1)]:
 			bar(c, "leaf", Vector3(q.x, 0.0, q.y), Vector3(q.x, 0.3, q.y))
-			box(c, "accent", Vector3(q.x, 0.36, q.y), Vector3(q.x + 0.1, 0.46, q.y + 0.1)))
+			box(c, "rust", Vector3(q.x, 0.36, q.y), Vector3(q.x + 0.1, 0.46, q.y + 0.1)))

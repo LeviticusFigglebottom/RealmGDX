@@ -22,8 +22,8 @@ func ready() -> void:
 	if ended() != 0:
 		dog["pos"] = foot(station("felt") + _side() * 0.9)
 		thing("cushion", station("felt"), yaw, Vector2(0.6, 0.6), 0.5, func(c: PoiCanvas) -> void:
-			box(c, "accent", Vector3(-0.42, 0.0, -0.36), Vector3(0.42, 0.2, 0.36))
-			box(c, "bone", Vector3(-0.1, 0.2, -0.1), Vector3(0.1, 0.24, 0.1)))
+			box(c, "cloth", Vector3(-0.42, 0.0, -0.36), Vector3(0.42, 0.14, 0.36))
+			box(c, "bone", Vector3(-0.1, 0.17, -0.1), Vector3(0.1, 0.2, 0.1)))
 
 
 func _bed() -> Vector3:                   # where he lies: by the way in
