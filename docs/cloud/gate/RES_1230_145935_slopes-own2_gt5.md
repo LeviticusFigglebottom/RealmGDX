@@ -1,4 +1,4 @@
-# Result 1230_145935_slopes-own2_gt5 (final, 15:18 UTC, by GT5; 2 of 2)
+# Result 1230_145935_slopes-own2_gt5 (partial, 15:18 UTC, by GT5; 2 of 3)
 - taken by GT5, 2026-12-30 15:00 UTC
 - branch: claude/prod-slopes-ground @ 85a1fa87; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -6,6 +6,8 @@
 |---|---|---|---|---|---|
 | test_own_ground | **red** (exit 1) | 384 | 3.1 | 0 | 0 |
 | test_place_bodies | **red** (exit 1) | 948 | 3.5 | 0 | 0 |
+
+Still to come: test_place_bodies_on_base
 
 
 
