@@ -98,9 +98,14 @@ func _go(p: Object) -> void:
 	p.set(&"shown", shown)
 	k.set_roles(ROLES, KINDS)
 	k.tint = _grime
+	k.uneven = 0.045
 	_floor()
 	_walls()
 	_ceiling()
+	_front()
+	_back_wall()
+	_lamps()
+	k.casts(true)                                        # what stands in the room throws its lamps' shadows; its shell and the lamps' own cages do not
 	_hearth()
 	_stair()
 	_bar()
@@ -109,9 +114,10 @@ func _go(p: Object) -> void:
 		_table(tables[t], t)
 	_settle()
 	_door()
-	_front()
-	_back_wall()
-	_lamps()
+	for t2: Vector3 in tables:
+		if t2.z > 0.5:
+			_wheel(Vector3(roundf(t2.x * 16.0), 46.0, roundf(t2.y * 16.0)))
+	k.casts(false)
 	_light(p)
 	p.set(&"fine", k)
 
@@ -662,9 +668,9 @@ func _table(tc: Vector3, seed_k: int) -> void:
 			for s2: float in [-1.0, 1.0]:
 				k.bar("beam", bc + u * l + v * s2 * 2.1 + U * 1.0, bc + u * l + v * s2 * 1.3 + U * 6.0, u, 0.75, 0.75)
 	# knife marks and the ring a wet mug leaves
-	for r in 4:
+	for r in 2:
 		var p := c + u * k.between(-15.0, 14.0) + v * k.between(-4.0, 4.0) + U * 14.02
-		var ring := 1.3
+		var ring := 0.85
 		for q in 9:
 			if posmod(q + seed_k + r, 5) == 0:
 				continue
@@ -672,7 +678,7 @@ func _table(tc: Vector3, seed_k: int) -> void:
 			var a1 := TAU * float(q + 1) / 9.0
 			var d0 := Vector3(cos(a0), 0, sin(a0))
 			var d1 := Vector3(cos(a1), 0, sin(a1))
-			k.plain("beam", p + d0 * ring, p + d1 * ring, p + d1 * (ring - 0.2), p + d0 * (ring - 0.2), U, 0.9, 1.25)
+			k.plain("beam", p + d0 * ring, p + d1 * ring, p + d1 * (ring - 0.12), p + d0 * (ring - 0.12), U, 0.9, 1.6)
 
 
 func _settle() -> void:
@@ -769,7 +775,7 @@ func _back_wall() -> void:
 	for hx: float in [-68.0, -47.0]:
 		k.rod("wrought", [Vector3(hx, 45.4, z), Vector3(hx, 42.8, z + 1.0), Vector3(hx, 42.9, z + 2.6), Vector3(hx, 44.0, z + 2.8)], 0.24, 5)  # theme-lint: ok (a stuff to draw in)
 	# her last ship, painted by somebody who loved it more than he could draw
-	var o := Vector3(-56.0, 0, z)
+	var o := Vector3(-61.0, 0, z)
 	k.plain("sky", o + Vector3(-8.6, 28.4, 0.5), o + Vector3(8.6, 28.4, 0.5), o + Vector3(8.6, 37.0, 0.5), o + Vector3(-8.6, 37.0, 0.5), Z, 0.0, 0.8)
 	for w in 5:
 		var y := 23.0 + 1.1 * float(w)
@@ -815,8 +821,6 @@ func _lamps() -> void:
 	for t in tables.size():
 		var c := Vector3(roundf(tables[t].x * 16.0), 0, roundf(tables[t].y * 16.0))
 		_lantern(c)
-		if tables[t].z > 0.5:
-			_wheel(c + U * 46.0)
 	_lantern(Vector3(70, 0, 0))
 	for s: Array in [[-52.0, F0, -1.0], [40.0, F0, -1.0], [-42.0, N0, 1.0], [52.0, N0, 1.0]]:      # a candle on a bracket, each on its post
 		var p := Vector3(float(s[0]), 36.0, float(s[1]) + float(s[2]) * 1.5)

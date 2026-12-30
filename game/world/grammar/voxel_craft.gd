@@ -291,6 +291,7 @@ func _finish(p: Pen, _with_collision := true) -> Dictionary:
 	if is_instance_valid(p.fine):
 		_add_surface(made, (p.fine.get(&"fm") as FineMesh).result()["arrays"], 0)
 		_add_surface(made, (p.fine.get(&"lit") as FineMesh).result()["arrays"], 1)
+		made["cast"] = p.fine.call(&"caster")
 	made.merge({"col": col, "size": Vector3(p.size) * S, "lights": _lights_at(p, off), "hooks": p.hooks, "vol": p.vol, "hung": _hung_points(p),
 		"gy": p.gy, "flames": p.flames.map(func(f: Dictionary) -> Dictionary: return {"pos": (f["pos"] as Vector3) + off, "size": f["size"], "fine": bool(f.get("fine", false))})})
 	return made

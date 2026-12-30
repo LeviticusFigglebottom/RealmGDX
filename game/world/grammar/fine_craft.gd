@@ -7,6 +7,7 @@ extends RefCounted
 const FineMesh := preload("res://world/nature/fine_mesh.gd")
 const S := 1.0 / 16.0
 const STONE := 2.0
+const GRAINED := -1.0                 # UV.x of a worked face (voxel.gdshader): UV2 is then the place on the face, in voxels
 const WOOD := 3.0
 const METAL := 4.0
 const GLASS := 5.0
@@ -17,7 +18,9 @@ var lit := FineMesh.new()             # what burns: a second surface, drawn as t
 var open_sky := 0.16                  # how much of the sky's light comes in here (COLOR.a, voxel.gdshader)
 var kinds := {}                       # role -> surface kind; wood when it is not named
 var shades := {}                      # role -> Array of linear Colors
+var uneven := 0.0                     # how far a turned thing is from round: the hand that cut it
 var tint := Callable()                # (point, colour) -> colour: soot, wear and damp, by the place
+var _cast := Vector2i.ZERO            # the run of fm.ix that throws the room's shadows (casts())
 var _k := 0
 
 
@@ -28,6 +31,28 @@ func set_roles(roles: Dictionary, p_kinds: Dictionary) -> void:
 			cs.append(Color(hx).srgb_to_linear())
 		shades[role] = cs
 	kinds = p_kinds
+
+
+## What is drawn between casts(true) and casts(false) throws the shadows of the room's own lamps.
+func casts(from_here: bool) -> void:
+	if from_here:
+		_cast.x = fm.ix.size()
+	else:
+		_cast.y = fm.ix.size()
+
+
+## That part as a soup of its own, [corners, indices]: only places, no colours.
+func caster() -> Array:
+	var new_of := {}
+	var v := PackedVector3Array()
+	var ix := PackedInt32Array()
+	for i in range(_cast.x, _cast.y):
+		var at := fm.ix[i]
+		if not new_of.has(at):
+			new_of[at] = v.size()
+			v.append(fm.v[at])
+		ix.append(int(new_of[at]))
+	return [v, ix]
 
 
 func rnd() -> float:
@@ -62,9 +87,13 @@ static func _four(m: FineMesh, a: Vector3, b: Vector3, c: Vector3, d: Vector3, n
 	m.v.append_array(PackedVector3Array([a * S, b * S, c * S, d * S]))
 	m.n.append_array(PackedVector3Array([n, n, n, n]))
 	m.c.append_array(PackedColorArray([ca, cb, cc, cd]))
-	var k2 := Vector2(0.0, kind)
+	var k2 := Vector2(GRAINED, kind)
 	m.uv.append_array(PackedVector2Array([k2, k2, k2, k2]))
-	m.uv2.append_array(PackedVector2Array([Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO]))
+	# Where on its face a point lies, along its longer side and across it, for the small patches of tone the shader lays there.
+	var along := (b - a) if (b - a).length_squared() > (d - a).length_squared() else (d - a)
+	along = (along - n * along.dot(n)).normalized()
+	var over := n.cross(along)
+	m.uv2.append_array(PackedVector2Array([Vector2(a.dot(along), a.dot(over)), Vector2(b.dot(along), b.dot(over)), Vector2(c.dot(along), c.dot(over)), Vector2(d.dot(along), d.dot(over))]))
 	if (b - a).cross(c - a).dot(n) + (c - a).cross(d - a).dot(n) > 0.0:
 		m.ix.append_array(PackedInt32Array([o, o + 2, o + 1, o, o + 3, o + 2]))
 	else:
@@ -80,7 +109,7 @@ func plain(role: String, a: Vector3, b: Vector3, c: Vector3, d: Vector3, n: Vect
 func block(role: String, o: Vector3, u: Vector3, v: Vector3, n: Vector3, u0: float, v0: float, u1: float, v1: float, deep: float, edge: float, t: float, gain := 1.0) -> void:
 	var kind := float(kinds.get(role, WOOD))
 	var f := col(role, t, gain)
-	var g := col(role, t, gain * 0.66)
+	var g := col(role, t, gain * (0.45 if kind == STONE else 0.66))
 	var a := o + u * u0 + v * v0
 	var b := o + u * u1 + v * v0
 	var c := o + u * u1 + v * v1
@@ -199,11 +228,15 @@ func turned(role: String, base: Vector3, axis: Vector3, prof: Array[Vector2], si
 	var w := d.cross(u)
 	var shade := t if t >= 0.0 else rnd()
 	var kind := float(kinds.get(role, WOOD))
+	var off: Array[float] = []                # one radius for each edge, the first again at the end
+	for e0 in sides:
+		off.append(1.0 + (between(-uneven, uneven) if uneven > 0.0 else 0.0))
+	off.append(off[0])
 	for s in sides:
 		var a0 := TAU * float(s) / float(sides)
 		var a1 := TAU * float(s + 1) / float(sides)
-		var r0 := u * cos(a0) + w * sin(a0)
-		var r1 := u * cos(a1) + w * sin(a1)
+		var r0 := (u * cos(a0) + w * sin(a0)) * off[s]
+		var r1 := (u * cos(a1) + w * sin(a1)) * off[s + 1]
 		var mid := (r0 + r1).normalized()
 		var q := col(role, shade, gain * between(1.0 - each, 1.0 + each))
 		for i in range(1, prof.size()):

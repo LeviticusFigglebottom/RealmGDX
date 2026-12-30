@@ -1889,6 +1889,7 @@ const NIGHT_GLOW_ENERGY := 1.8
 const NIGHT_LIGHT_REACH := 1.6
 var night_t := 0.0                  # what the window lights were last set to (0 by day, 1 in full night)
 const WINDOW_LIGHTS := &"window_light"   # every building's prefab light: this file's, SettlementDress's, RegionSites'
+const LightCasters := preload("res://world/light_caster_sets.gd")
 const ROOM_LIGHTS := &"valley_room_lights"          # those of a finely worked room, which throw shadows (_room_shadows)
 var _lights_seen := -1               # how many were in the group when last set (a page streamed in: set the new ones)
 var _rig_host: Object = null        # the node holding `atmosphere_rig` (LivingValley), found once
@@ -1965,12 +1966,14 @@ func _within_step(dt: float, look: bool) -> void:
 const ROOM_SHADOW_M := 9.0
 func _room_shadows() -> void:
 	for n: Node in get_tree().get_nodes_in_group(ROOM_LIGHTS) if is_inside_tree() else []:
-		var ol := n as OmniLight3D
+		var at := (n as Node3D).global_position
 		var near := false
 		for w: Vector4 in _within:
-			near = near or Vector3(w.x, w.y, w.z).distance_to(ol.global_position) < ROOM_SHADOW_M
-		if ol.shadow_enabled != near:
-			ol.shadow_enabled = near
+			near = near or Vector3(w.x, w.y, w.z).distance_to(at) < ROOM_SHADOW_M
+		if n is MeshInstance3D:
+			(n as MeshInstance3D).visible = near
+		elif (n as OmniLight3D).shadow_enabled != near:
+			(n as OmniLight3D).shadow_enabled = near
 
 
 ## Whether an eye at `p` is in a room: something over it, and walls on six sides of eight at least. (Of four sides three were
@@ -2463,8 +2466,26 @@ func _build_dressing(between := Callable()) -> void:
 				ol.add_to_group(WINDOW_LIGHTS)
 				if bool(l.get("casts", false)):
 					ol.add_to_group(ROOM_LIGHTS)
+					ol.shadow_caster_mask = LightCasters.AREA_LAYER      # the room's own things only: the town's chunks are a hundred million corners to six faces
+					ol.shadow_blur = 1.6
 				root.add_child(ol)
 				light_n += 1
+		if visuals and pf.has("cast"):
+			var soup: Array = []
+			soup.resize(Mesh.ARRAY_MAX)
+			soup[Mesh.ARRAY_VERTEX] = pf["cast"][0]
+			soup[Mesh.ARRAY_INDEX] = pf["cast"][1]
+			var shade := ArrayMesh.new()
+			shade.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, soup)
+			var caster := MeshInstance3D.new()
+			caster.name = "RoomShade_" + String(st["id"])
+			caster.mesh = shade
+			caster.transform = xf
+			caster.layers = LightCasters.AREA_LAYER
+			caster.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+			caster.visible = false
+			caster.add_to_group(ROOM_LIGHTS)
+			root.add_child(caster)
 		var node := Node3D.new()
 		node.name = String(st["id"])
 		node.position = xf.origin

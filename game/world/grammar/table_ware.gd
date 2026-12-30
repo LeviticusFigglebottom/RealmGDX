@@ -52,6 +52,7 @@ static func mesh(model: String) -> ArrayMesh:
 	var me := new()
 	me.c = FineCraftT.new()
 	me.c.open_sky = 1.0
+	me.c.uneven = 0.055
 	me.c.set_roles(ROLES, KINDS)
 	me._make(model)
 	return me.c.mesh()
@@ -127,7 +128,7 @@ func _prof(role: String, at: Vector3, prof: Array, sides := 12, each := 0.05, ax
 	var p: Array[Vector2] = []
 	for v: Vector2 in prof:
 		p.append(v)
-	c.turned(role, at, axis, p, sides, each)
+	c.turned(role, at, axis, p, mini(sides, 9), maxf(each, 0.09))
 
 
 func _disc(role: String, at: Vector3, r: float, h: float) -> void:

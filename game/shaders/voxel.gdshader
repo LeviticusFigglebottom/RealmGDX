@@ -27,6 +27,8 @@ uniform vec3 grid_origin;            // world position of the grid's (0,0,0) cor
 uniform vec3 grid_extent = vec3(1.0);// world size of the grid
 
 varying vec3 world_pos;
+varying vec2 on_face;                  // a worked face (FineCraft, UV.x < 0): the place on it, in voxels, along its length and across
+varying flat float worked;
 varying float foliage;                // 1 on swaying voxels (leaves, grass, reeds, flowers)
 varying float openness;               // baked sky openness: outer leaves are open, inner ones enclosed
 varying float kind;                   // surface kind (VoxelPalette.Surface)
@@ -57,6 +59,25 @@ const float SEEP = 12.0;     // VoxelPalette.Surface.SEEP: a wet streak; a slick
 
 #include "res://shaders/canopy_cut.gdshaderinc"   // CanopyFade: tree crowns between the lens and a fight (off unless a material sets canopy_cut)
 
+float patch_h(vec2 p) {
+	return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+}
+
+// Small patches of tone on a worked face, as on the people's clothes: long narrow ones along the grain of wood, squarish ones on stone and
+// lime. Two sizes, so that some run together. Where a patch is less than a pixel it is its own mean, and nothing shimmers.
+vec3 patches(vec2 p, float k) {
+	bool wood = abs(k - 3.0) < 0.5;
+	bool hard = k > 3.5 && k < 5.5;
+	vec2 cell = wood ? vec2(1.5, 0.5) : (hard ? vec2(1.1, 0.8) : vec2(0.62, 0.55));
+	vec2 q = p / cell;
+	float row = floor(q.y);
+	q.x += patch_h(vec2(row, 3.7)) * 7.0;
+	vec2 big = floor(q * vec2(0.45, 0.34) + vec2(patch_h(vec2(floor(row * 0.34), 9.1)) * 3.0, 0.0));
+	float seen = 1.0 - smoothstep(0.35, 1.0, max(fwidth(p.x) / cell.x, fwidth(p.y) / cell.y));
+	float tone = ((patch_h(vec2(floor(q.x), row)) - 0.5) * 0.30 + (patch_h(big + 31.0) - 0.5) * 0.20) * seen * (hard ? 0.6 : 1.0);
+	return vec3(1.0 + tone) + vec3(0.4, 0.0, -0.5) * tone * tone * 2.0;
+}
+
 void vertex() {
 	canopy_foot_y = canopy_foot(MODEL_MATRIX);
 	// Rain-splash and grime up the first metre and a half of a worn house's walls: the instance's custom data, 0 for
@@ -64,6 +85,8 @@ void vertex() {
 	grime = INSTANCE_CUSTOM.x * (1.0 - smoothstep(0.15, 1.6, VERTEX.y));
 	float sway = UV.x;
 	foliage = sway > 0.0 ? 1.0 : 0.0;
+	worked = sway < 0.0 ? 1.0 : 0.0;
+	on_face = UV2;
 	openness = COLOR.a;
 	corner = COLOR.rgb;
 	kind = UV.y;
@@ -121,6 +144,9 @@ void fragment() {
 		discard;
 	}
 	vec3 alb = corner_shade(COLOR.rgb, corner, 0.45, 2.2) * albedo_gain;
+	if (worked > 0.5) {
+		alb *= patches(on_face, kind);
+	}
 	if (grime > 0.001) {
 		// Broken up by the voxel, in uneven streaks, so it reads as dirt and not as a gradient.
 		vec3 vx = floor(world_pos * 16.0 + 0.01);
