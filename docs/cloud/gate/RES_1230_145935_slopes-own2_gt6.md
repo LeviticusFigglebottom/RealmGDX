@@ -4,6 +4,8 @@
 
 taken by GT6: suites test_place_bodies, test_own_ground, 14:59 UTC. **What is not named here is free.**
 
+**test_own_ground: nothing new.** The 73 red rows are the census, the same 73 kinds as on 8fa131d5 this morning (compared name by name); every other row is green.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_own_ground | 85a1fa87 | **FAIL** rc=1 | 411 | 3.3 | 0 |
