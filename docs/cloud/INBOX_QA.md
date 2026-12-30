@@ -577,3 +577,6 @@ READY for batch 11: claude/prod-perf-r29d 2201f305f5. It holds everything of pro
 test_we_country_e2e was red 3 of 3 on 7c2fe4a9fa and is green on this sha; so are the nine other suites of 1230_084601_perf-clock2, test_every_script_loads among them.
 Older reds not from this branch, by GT's reading: test_pleas_chronicle PC1 and PC3, test_pleas_play (cure 68da2988 in cloud-mq-wishes-r29).
 Not in it: the WIP 33d111ea47 on prod-perf-r29c. Do not take that one.
+
+### one more small piece for round two: an untouched graphics setting means High
+Lead, 30 December. PERF proved on a73f4df054 that a player who never touched the graphics setting gets Medium (65 % of the plants, no shade in corners, no mist, sun shadows to 100 m), because the stored draw distance 192 is read as a quality. PERF makes one small commit on your newest tip: quality has a stored value of its own, without it High (Medium under 6 GB of video memory). It goes into round two when I send its sha. QA: a row for it, fresh profile, title menu, options page and valley say the same.
