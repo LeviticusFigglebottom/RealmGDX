@@ -8704,6 +8704,7 @@
     "valley.deeds_presenter.saw_someone_but_under_the_hood": "{st} saw someone, but under the hood nobody knows your face.",
     "valley.deeds_presenter.saw_you_2": "{st} saw you",
     "valley.deeds_presenter.the_cry_reaches_of_the_watch": " The cry reaches {st} of the watch, who will come for you.",
+    "valley.deeds_presenter.of_the_watch_saw_it": " {st} is of the watch, and will come for you.",
     "valley.deeds_presenter.no_guard_was_near_enough_to": " No guard was near enough to hear the cry; word will reach the watch through the town's talk.",
     "valley.deeds_presenter.deed": "Deed: {ck} @ {s}",
     "valley.deeds_presenter.a_proclamation_is_nailed_to_the": "A proclamation is nailed to the notice board: {bd}",

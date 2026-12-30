@@ -113,8 +113,11 @@ static func mark_rows(valley: Object, rows: Array, by_fire := false, upright := 
 	var heard := 1.0 if upright else noise(valley)
 	if air >= 1.0 and body >= 1.0 and heard == 1.0:
 		return rows
+	var me := body_of(valley)
+	var room := WeWeatherLife.room_of(valley, me.global_position) if air < 1.0 and me != null else ""
 	for o: Dictionary in rows:
-		o["sight"] = air * body
+		# There is no fog in a lit room: who stands in it with him sees him as on a clear day. (QA, 30 December: "The fog hid you from Wendel", in the hall.)
+		o["sight"] = body if room != "" and WeWeatherLife.room_of(valley, o.pos as Vector3) == room else air * body
 		o["clear"] = body
 		o["hear"] = heard
 	return rows

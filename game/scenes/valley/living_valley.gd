@@ -4637,7 +4637,7 @@ func _mount_combat_stack() -> void:
 		combat_encounters.pupil_fn = _at_the_straw
 		combat_encounters.duelist_said.connect(func(t: String, call_watch: bool) -> void:
 			if hud != null:
-				hud.show_toast(t)
+				hud.show_shout(t)                  # a word between two blows: "Now the wide one" after it has fallen is no lesson
 			if call_watch:
 				_deeds_presenter().struck_aldric())
 	if not combat_encounters.enemy_attack_resolved.is_connected(_on_enemy_attack_resolved):
