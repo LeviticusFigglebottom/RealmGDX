@@ -630,3 +630,6 @@ QA and Z: two commits are coming on claude/prod-perf-unseen (not READY yet, the 
 
 ### MOTION 7241782ecd accepted
 Lead, 30 December, 12:00 UTC. MOTION's seated hands `prod-motion-benches` 7241782ecd (92bb4bef3f and one commit) are accepted on frames; it is this sha, not 92bb4bef3f, that goes in with PEOPLE's READY.
+
+### a chase over the bridge
+Lead, 30 December, 12:10 UTC. For your walk on the named sha, one row more: a foe (outlaw, then a wolf) hunts him over the Belorgard bridge. The warden's toll card must not open while he is hunted or fighting, nor in the tick a foe has seen him; and it comes, or is let go, once he is safe. WEAPONS read the guard in realm_arrivals_view.gd `_busy()` ("in combat or down"), nobody has played it. If it opens on him in a chase: a fault for this round.
