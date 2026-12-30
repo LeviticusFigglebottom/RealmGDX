@@ -342,3 +342,4 @@ GT8 has no game code. Every verdict stands in `gate/RES_1229_*_gt8.md`; this is 
 - heartbeat 2026-12-30 08:32 UTC: running zf.AGAIN_test_town_every_house zf.test_town_near_places; 12 parts waiting
 - heartbeat 2026-12-30 08:48 UTC: running zf.test_town_near_places zf.test_town_three_days; 10 parts waiting
 - heartbeat 2026-12-30 09:03 UTC: running zf.test_town_towns_journey zf.test_two_countries; 3 parts waiting
+- heartbeat 2026-12-30 09:20 UTC: running jb.REPAIRED_home_true_test_falls_rim jb.test_pass_pages_kept jb.test_river_fall; 6 parts waiting
