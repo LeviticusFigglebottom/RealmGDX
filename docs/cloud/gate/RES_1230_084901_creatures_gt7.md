@@ -1,5 +1,5 @@
 # RES 1230_084901_creatures_gt7
-- **FINAL**, GT7, 2026-12-30 09:33 UTC. claude/prod-creatures-fight 9f405f0f3. **Taken by GT7, 08:50 UTC: test_db_boss_bodies, test_db_lord_event, test_db_trophy, test_lord_bodies, test_every_script_loads.** What is not named here is not mine.
+- **FINAL**, GT7, 2026-12-30 09:34 UTC. claude/prod-creatures-fight 9f405f0f3. **Taken by GT7, 08:50 UTC: test_db_boss_bodies, test_db_lord_event, test_db_trophy, test_lord_bodies, test_every_script_loads.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **3 green, 2 red.** SCRIPT ERROR lines: 1. Orphan or leak lines: 0 suites.
 
@@ -7,6 +7,7 @@
 - **`test_lord_bodies`: red, and it hides a real fault in the game: the cave troll's stone pillar bleeds, and his left hand cannot be wounded.**
   - `lord_wounds.gd` `_of` looks for `HELD` ("drum") in `spec["bones"]`, the list as written in the body file, and uses that place as the bone's number. The model's bones come from `CreatureSpec.bones(spec)`, where every mirrored bone stands twice and the legs are added. In the file `drum` is number 10; in the model number 10 is `hand_l` and `drum` is 13 of 20.
   - Measured on 9f405f0f30 with a small script: of 720 blows from all round, 115 land on `drum` and none on `hand_l`.
+  - **Still so on fa7b3938ae, the newest commit of the branch** (read, not run).
   - Mend, not tried: take the names from `CreatureSpec.bones(model.spec)`. `capital`, the other piece hung on his right arm, took 21 blows; if it is stone too, it belongs in `HELD`.
   - The SCRIPT ERROR (`index '15'`, test_lord_bodies.gd:708) is the same mistake in the test's own `names`. It breaks off there, so **"sixty blows are six wounds, none on the pillar" and the WOUND row after it have not run**.
 - Its red row is another matter: 3 of 396 blows find no place (hierophant strike 2, goblin_warchief strike 4, obsidian_warden stand 2). By reading, `find` aims a blow that went past at the middle of the nearest part's box, and there need not be a surface on that line. A nearest-corner answer as a last resort would close it.
