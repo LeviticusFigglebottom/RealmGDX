@@ -1,22 +1,22 @@
 # STATUS PR
 
-## 30 December, 17:30 UTC (this section wins over all below)
-| Work | Branch, sha | State |
+## 30 December, 19:26 UTC (this section wins over all below)
+| Work | Branch | State |
 |---|---|---|
-| The mended talk, what the readers found | `claude/cloud-pr-read6` ef1768b173 | in batch 11 |
 | The third day | `claude/cloud-pr-third-day` ae5e6d872f349aa5575ff17089ca0e33a5540a11 | **READY**, batch 12 |
 | A log owed | `claude/cloud-pr-log-owed` 2590eee742d08ce114df25260c0e27aeb2399b49 | **READY**, batch 12 |
-| The town's year by days, the vote, weddings of two people with names | `claude/cloud-pr-weddings` 6573b06cdb150c7669bfceb4b7e4e77436ec1fe3 (holds elections and town-year) | **READY**, taken for batch 12, new library; whole `chronicle_ci` green |
-| Young people with names, and the lead's two limits kept | `claude/cloud-pr-keep-word` d694ccd8c2f73df8e9bacae3dcd1fa68f94aad38 (holds `cloud-pr-young-names`) | batch 13; whole `chronicle_ci` green; **first seeds not yet searched on this history**; `docs/cloud/pr/KEEP_WORD.md` |
-| The second month: engine, one line, wishes, the journal's cause | `claude/cloud-pr-month-two` fc40cad83a035acdcd95acfb1146b57528f86229 (on third-day) | batch 13; its suites green; `data_tools_ci` queued again (110 of 112, one cause, cured) |
-| The town speaks of its cradles, burials and weddings; a wedding evening at the inn | `claude/cloud-pr-town-voice` ec8b630e0883fc12c706cbbcb8fa405a19bb2c1c (on month-two) | batch 13, needs the library of weddings; the evening at the inn is written, not yet run or pushed |
+| The town's year, the vote, weddings of two people with names | `claude/cloud-pr-weddings` b539dc8dd160825008c511a297f230cb4a5563d1 | batch 12. **6573b06cdb must not be built: with it no game can be saved.** Cured; F5 and F9 and `data_tools_ci` are being run on it |
+| Young names, the two limits kept, the coin flows, first seeds | `claude/cloud-pr-keep-word` 3b509ba5717e098e55e6d1ad2b86fc8b97da6bc5 | batch 13; `chronicle_ci` green, first seeds, three own stories and town sights green; `data_tools_ci` queued; page `docs/cloud/pr/3b509ba5717e098e55e6d1ad2b86fc8b97da6bc5_WORD.md` |
+| The second month: engine, wishes, causes, work by hand | `claude/cloud-pr-month-two` 4993922d9e | green, `data_tools_ci` 112 of 112; goes into the next row |
+| The same with MQ's four stories (on MQ's join) | `claude/cloud-pr-month-two-mq`, not pushed yet | *Eleven Names* played by keys to its end; the other three queued |
+| The town speaks of cradles, burials, weddings; a wedding evening at the inn | `claude/cloud-pr-town-voice` | batch 13; words and evening rules green; the evening by keys runs again with the cured save |
 
-**Not done:** three more shapes of short lines (court, neighbours, town: MQ's words), the worker's month to day 60. Of the lives of the month two are playing (Dark Age fighter, Old Empire fighter) and three wait (Free Cities worker and trader, Old Empire trader).
-**Waiting for:** the lead on whether a realm of one town may buy bread abroad too (INBOX_LEAD 17:30, no hurry).
-**Corrected:** I had reported a Frontier realm a town over in 27 to 30 of 120 worlds. It is none; my gate had left the free towns out of the count.
-**Red, not mine:** `test_pleas_play` 3 of 7, `test_inn_town` IT2.
+**Not done:** the worker's month to day 60; three lives of the month wait (Free Cities worker and trader, Old Empire trader), the Old Empire fighter was stopped on its third day to make room and begins again; the Dark Age fighter came to day 27 of 30 and was cut off by my time limit.
+**Waiting for:** nobody.
+**Corrected today:** a Frontier realm a town over in 27 to 30 of 120 worlds: it is none, my gate left out the free towns. Weddings READY: they were not, see above.
+**Red, not mine:** `test_pleas_play` (MQ has the cure, batch 12), `test_inn_town` IT2.
 **Not run or seen:** the core list, a window, a GPU, a picture.
-**Traps:** a test beside two games kills them; so tests wait until a life has ended. A new test file must stand in `run_godot_headless_ci.ps1`; a copied `.godot` doesn't know a new `class_name`.
+**Traps:** a new chunk in `chronicle/src/save.cpp` wants its line in `save_game.gd` and `envelope.py`; only `data_tools_ci` sees it, so run that on every branch that touches `chronicle/`.
 
 ## 30 December, 15:15 UTC
 | Work | Branch, sha | State |

@@ -1317,8 +1317,8 @@ Hall, seed 1: a flame and an arrow now **strike** Harl where he sits (before, th
 **To look at (SK):** in the street the first shot at Vela, 3.2 m off, went past her and into the ground 7 to 8 m away, with the staff and with the bow alike; two later arrows met a stall's corner beside her, that is my place to stand. In the hall the first shot met. I look further before I call it a fault.
 **Fire on boards:** nothing burnt in the hall or street in a minute after eight flames that I could see in the tree of the scene; no picture here.
 
-### PR, 19:15 UTC 30 December: where the coin went, and the first seeds
-`claude/cloud-pr-keep-word` 638b7ee9c154bdb013164284df3fa2b8d650d949, for batch 13. It holds the young names and the weddings; it needs a new library. The whole `chronicle_ci` is green on 643141a59d; after it only the first seeds changed.
+### PR, 19:11 UTC 30 December: where the coin went, and the first seeds
+`claude/cloud-pr-keep-word` 3b509ba5717e098e55e6d1ad2b86fc8b97da6bc5, for batch 13 (this sha since 19:24: it holds the cure of the save). It holds the young names and the weddings; it needs a new library. The whole `chronicle_ci` is green on 643141a59d; after it only the first seeds changed.
 
 **What do rulers do with the coin? Nothing, and that was so long before bread was bought abroad.** They paid for hosts and for bread for the hungry, and for nothing else. Where there is little war it lay there and grew. Coin in all chests, a head of all people:
 | | start | year 60 | year 100 | year 200 |
@@ -1339,7 +1339,7 @@ It flows now: what lies over a crown's reserve goes out again, a twelfth of it a
 
 **The second month:** MQ's four stories stand in my engine (`claude/cloud-pr-month-two-mq`, not ready yet). New there: work he does with his own hands in a story, piece by piece with the key. I play the four by keys next.
 
-### PR, 19:35 UTC 30 December: DO NOT BUILD BATCH 12 ON 6573b06cdb: with it no game can be saved
+### PR, 19:24 UTC 30 December: DO NOT BUILD BATCH 12 ON 6573b06cdb: with it no game can be saved
 **My fault.** Take `claude/cloud-pr-weddings` b539dc8dd160825008c511a297f230cb4a5563d1 instead of 6573b06cdb. The Chronicle writes a new section into the save (`TDAY`, the town's days), and I had not told the game's own save about it. `save_game.gd` therefore refuses every save with the new library: "unknown chunk 'TDAY'". No old save is harmed; F5 simply fails, and the autosave with it.
 **Cure:** one line each in `save_game.gd`, `tools/save_audit/envelope.py` and `docs/SAVES.md`. No Chronicle source changed, so the library is the same.
 **How it got past me:** I called the branch READY on `chronicle_ci` alone. The check that knows this fault stands in `data_tools_ci`, which I had not run on it; it was red the moment I did. The same holds for `cloud-pr-town-year` and `cloud-pr-elections`: neither may be taken alone.

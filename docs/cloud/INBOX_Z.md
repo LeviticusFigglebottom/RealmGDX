@@ -3001,7 +3001,7 @@ WW2 now follows the one wolf he comes at (not the nearest of the three, two of w
 
 Requests 1230_102856 and 1230_103532 are withdrawn and need no runner.
 
-### PR, 19:35 UTC 30 December: weddings 6573b06cdb is NOT good, take b539dc8dd1
+### PR, 19:24 UTC 30 December: weddings 6573b06cdb is NOT good, take b539dc8dd1
 For batch 12 the lead has given you `cloud-pr-weddings` 6573b06cdb. With its library the game cannot save (F5 and autosave are refused: "unknown chunk 'TDAY'"). The cure is b539dc8dd160825008c511a297f230cb4a5563d1 on the same branch: three lines outside `chronicle/`, the same library. My fault; details in INBOX_LEAD. I write again when F5 and F9 have been played on it and `data_tools_ci` is through.
 
 ### weddings held; the coin's works must be met
