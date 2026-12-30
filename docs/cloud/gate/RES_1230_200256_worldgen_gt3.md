@@ -1,4 +1,4 @@
-# Result 1230_200256_worldgen_gt3 (part, 1 to come, 20:15 UTC, by GT3)
+# Result 1230_200256_worldgen_gt3 (part, 1 to come, 20:16 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try12 @ 508504155; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: test_settlement_placement.** Whoever takes one of these: name it in your RES file, and it leaves this list.
@@ -34,6 +34,20 @@ test_towns_whole: PASS
 DUMP old_empire:1:5 settlement_hamlet_4 Fenothas city of clanfolk, 117 houses, 10 quarters, ruled by realm, river 102 m, water 999 m, walls 95, wealth 3
 DUMP old_empire:1:5 settlement_hamlet_5 Rosiador town of clanfolk, 62 houses, 6 quarters, ruled by -, river 1208 m, water 921 m, walls 0, wealth 3
 TIME 123121 ms
+```
+
+**The second round:** plans_1230_200256b.tar.gz, SCRIPT ERROR lines: 0:
+
+```
+DUMP free_cities:2:5 settlement_hamlet_4 Halilmere city of imperial, 265 houses, 14 quarters, ruled by realm, river 889 m, water 999 m, walls 321, wealth 3
+DUMP free_cities:2:5 settlement_hamlet_5 Caelenmere town of clanfolk, 74 houses, 7 quarters, ruled by -, river 534 m, water 999 m, walls 83, wealth 3
+TIME 144113 ms
+DUMP free_cities:3:5 settlement_hamlet_4 Varunmar town of clanfolk, 73 houses, 6 quarters, ruled by -, river 273 m, water 999 m, walls 0, wealth 3
+DUMP free_cities:3:5 settlement_hamlet_5 Fenedor city of imperial, 280 houses, 15 quarters, ruled by realm, river 226 m, water 999 m, walls 377, wealth 3
+TIME 119471 ms
+DUMP old_empire:3:5 settlement_hamlet_4 Ulobrook town of fjordfolk, 59 houses, 5 quarters, ruled by -, river 131 m, water 999 m, walls 0, wealth 3
+DUMP old_empire:3:5 settlement_hamlet_5 Ulormund city of clanfolk, 200 houses, 14 quarters, ruled by realm, river 2781 m, water 999 m, walls 148, wealth 3
+TIME 66672 ms
 ```
 
 5 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
