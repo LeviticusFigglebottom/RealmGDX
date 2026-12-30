@@ -9,6 +9,8 @@ extends SceneTree
 ##   LD6  the heir can be killed too, and is followed by a third
 ##   LD7  hour by hour and in one leap give the same book
 ##   LD8  a journey loaded from before the killing has the old smith back in the same crowd
+##   LD11 one evening of killing: two are dead and the place is on its guard, enough and the rest leave in the night, nobody takes over anything
+##        meanwhile; they come home; a year on every house has its people. PLANTED: nobody leaves and nobody settles, and it stands empty
 ##   LD10 the forge says why nobody is there
 ##   LD9  who got away wounded is out again after some days
 ##   godot --headless --path game --script res://world/killing/tests/test_land_dead.gd
@@ -126,5 +128,34 @@ func _run() -> void:
 	var open := x2.shut_line(c2, "t_smithy")
 	_kill(x2, rec, c2, _smith(c2), t0)
 	ok("LD10", open == "" and x2.shut_line(c2, "t_smithy").contains(String(_smith(c2)["name"])) and x2.shut_line(c2, "t_b1") == "", "the forge says why it is cold, and no other door does", x2.shut_line(c2, "t_smithy"))
+	for plant: bool in [false, true]:
+		LandDead.planted_stay = plant
+		var e := LandDead.new()
+		var hr2 := _rec("hamlet", 9)
+		var hc2 := SettlementPeople.cast(hr2, 5)
+		var folk: Array = hc2["residents"]
+		var grown := folk.filter(func(x: Dictionary) -> bool: return String(x["age_band"]) in ["adult", "elder"])
+		_kill(e, hr2, hc2, grown[0], t0)
+		var calm := e.on_guard("t", hc2, 100)
+		_kill(e, hr2, hc2, grown[1], t0 + 5)
+		var guard := e.on_guard("t", hc2, 100)
+		var stay := e.gone_of(folk, 101).size()
+		for i in range(2, 8):
+			_kill(e, hr2, hc2, grown[i], t0 + 5 + i)
+		_walk(e, t0 + 20, 103 * DAY, 30)
+		var next := e.gone_of(folk, 103).size()
+		var e2 := LandDead.new()
+		e2.load_shared_dict(JSON.parse_string(JSON.stringify(e.save_shared_dict(), "", true, true)))
+		var kept := e2.gone_of(folk, 103).size() == next
+		_walk(e, 103 * DAY, 220 * DAY, 240)
+		var home := e.gone_of(folk, 220).size()
+		_walk(e, 220 * DAY, 460 * DAY, 240)
+		var year := e.gone_of(folk, 460).size()
+		if plant:
+			ok("LD11", next == 8 and year > 0, "planted: nobody leaves, and houses stand empty for ever", "%d gone, a year on %d" % [next, year])
+		else:
+			ok("LD11", not calm and guard and stay == 2 and next > folk.size() / 2 and next < folk.size() and kept and home <= 8 and year == 0,
+				"on guard at two, left at %d dead, home again, whole after a year" % 8, "%d souls; gone: %d, %d, %d, %d" % [folk.size(), stay, next, home, year])
+	LandDead.planted_stay = false
 	print("LAND DEAD: %d failed" % fails)
 	quit(1 if fails > 0 else 0)

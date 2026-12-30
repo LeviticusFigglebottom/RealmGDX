@@ -46,7 +46,7 @@ func raise(tw: SettlementCrowd.Town, victim: ValleyResidents.Agent, ev: int, kil
 		if bool(on["blown"]) or f.runs.has(int(on["eid"])):
 			return
 	else:
-		on = {"tw": tw, "eid": 0, "blown": false, "killed": killing, "spoken": false, "quiet": 0.0, "ev": ev, "who": ""}
+		on = {"tw": tw, "guard": f.book().on_guard(String(tw.rec["id"]), tw.cast, _today()), "eid": 0, "blown": false, "killed": killing, "spoken": false, "quiet": 0.0, "ev": ev, "who": ""}
 		men.clear()
 	var best: ValleyResidents.Agent = null
 	var at := spot(tw)
@@ -58,6 +58,40 @@ func raise(tw: SettlementCrowd.Town, victim: ValleyResidents.Agent, ev: int, kil
 	on["eid"] = best.eid
 	on["who"] = best.speaker
 	f._run(best, Vector2(at.x, at.z), "horn")
+
+
+func _today() -> int:
+	@warning_ignore("integer_division")
+	return TownMemory.tick_of(_f().valley().session) / LandDead.DAY
+
+
+const SEES_M := 18.0
+var _sight_t := 0.0
+var _met := {}                         # rec id -> the day it last came out at the sight of him
+
+
+## A place where too many were killed raises the alarm when he only shows himself, once a day, until he has answered for it.
+func _on_sight(dt: float) -> void:
+	_sight_t -= dt
+	if _sight_t > 0.0:
+		return
+	_sight_t = 1.0
+	var f := _f()
+	var lv := f.valley()
+	var law := ValleyLaw.of(lv.session)
+	if f.book().fell.is_empty() or law == null or law.disguised(lv.local_slot):
+		return
+	for a: ValleyResidents.Agent in f.folk.agents:
+		var c: SettlementCrowd.Agent = f.folk.figures.get(a.key)
+		if a.phase == ValleyResidents.PH_INDOORS or a.age == "child" or c == null or c.town == null or a.pos.distance_to(lv.player_actor.global_position) > SEES_M:
+			continue
+		var id := String(c.town.rec["id"])
+		var blood: Array = (TownMemory.of(lv.session).town(lv.local_slot, int(c.town.rec.get("settlement_id", 0))).get(TownMemory.ALL, {}) as Dictionary).get("blood", [])
+		if int(_met.get(id, -1)) == _today() or blood.is_empty() or int(blood[3]) == TownMemory.PAID or not f.book().on_guard(id, c.town.cast, _today()):
+			continue
+		_met[id] = _today()
+		raise(c.town, null, 0, true)
+		return
 
 
 ## Whoever of `tw` is in nobody's hand: out of doors, running from him, or at home within hearing.
@@ -98,7 +132,7 @@ func blown() -> void:
 	var free := _free(tw)
 	free.sort_custom(func(x: ValleyResidents.Agent, y: ValleyResidents.Agent) -> bool: return x.pos.distance_squared_to(hero) < y.pos.distance_squared_to(hero))
 	for a: ValleyResidents.Agent in free:
-		if a.age == "adult" and men.size() < MEN and a.pos.distance_to(hero) <= COME_FROM_M and _has_heart(a):
+		if a.age == "adult" and men.size() < (int((LandDead.doc()["toll"] as Dictionary)["men"]) if bool(on.get("guard", false)) else MEN) and a.pos.distance_to(hero) <= COME_FROM_M and _has_heart(a):
 			a.held_r = &"spear"                  # what is at hand: the boar spear behind the door
 			var r := f._step_in(a)
 			if not r.is_empty():
@@ -123,6 +157,7 @@ func _has_heart(a: ValleyResidents.Agent) -> bool:
 
 func tick(dt: float) -> void:
 	if on.is_empty():
+		_on_sight(dt)
 		return
 	var f := _f()
 	var lv := f.valley()

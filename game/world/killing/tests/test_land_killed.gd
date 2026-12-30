@@ -164,6 +164,13 @@ func _run() -> void:
 	c.gate("LK4", fig != null and not fig in crowd.drawn_agents() and not sees and lf.dead.bodies.has(a.key), "gone from the street and from every talk, and the body lies there", "phase %s, held %s" % [fig.phase, fig.held])
 	if lf.dead.bodies.has(a.key):
 		await _before(TownDead.middle(lf.dead.bodies[a.key]), 1.0)
+		for _i in 60 * 30:                       # the watch of the place is at him: he lowers his hands, and it is over
+			if ValleyKeyGate.fight_on(c.v) == "":
+				break
+			await _physics(1)
+			_hero().vitals.hp = _hero().vitals.max_hp
+		await _answered()
+		await _before(TownDead.middle(lf.dead.bodies[a.key]), 1.0)
 		var words: String = c.v.interact_prompt()
 		if words == "":
 			var at0 := _hero().global_position

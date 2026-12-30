@@ -9,6 +9,8 @@ extends RefCounted
 ##   dead    {key: {...}}                             whose place is empty: the post waits for its heir (heir_day) or for nobody (-1)
 ##   heirs   {key: {of, name, sex, age, gen}}         who has the place, the post and the KEY of the dead `of` now
 ##   graves  [{rec, sid, name, sex, age, day, culture, key, at}]     at: the plot
+##   fell    {rec: [day, ...]}                       the days somebody of a place was killed, of the last year (the toll)
+##   left    {rec: {from, back}}                     the rest of the place has gone to its kin between these days
 ##   hurt    {key: day}                               who got away wounded keeps to the house until that day
 ##
 ## A row of the cast is only touched when it still bears the name that was written down: the Chronicle's own people move the cast's numbers.
@@ -24,6 +26,7 @@ const POSTS: Array[String] = ["innkeep"]
 
 static var _doc := {}
 static var planted_walks_again := false     # op_lint: static ok, tests only (test_land_dead LD3): nobody reads the book, as until 30 December
+static var planted_stay := false            # op_lint: static ok, tests only (test_land_dead LD11): nobody leaves and nobody settles
 static var planted_no_heir := false         # op_lint: static ok, tests only (test_land_dead LD5)
 
 var fallen: Dictionary = {}
@@ -31,6 +34,8 @@ var dead: Dictionary = {}
 var heirs: Dictionary = {}
 var graves: Array = []
 var hurt: Dictionary = {}
+var fell: Dictionary = {}
+var left: Dictionary = {}
 var rev := 0                                # counts what has changed: whoever has dressed a cast by it looks again
 
 
@@ -71,6 +76,8 @@ func _clear() -> void:
 	heirs = {}
 	graves = []
 	hurt = {}
+	fell = {}
+	left = {}
 	rev += 1
 
 
@@ -79,11 +86,16 @@ func _clear() -> void:
 ## {key: true} of the residents (rows of a cast) nobody can meet on `day`: dead with nobody in their place, or in bed with their wounds.
 func gone_of(residents: Array, day: int) -> Dictionary:
 	var out := {}
-	if planted_walks_again or (dead.is_empty() and hurt.is_empty()):
+	if planted_walks_again or (dead.is_empty() and hurt.is_empty() and left.is_empty()):
 		return out
+	var kids := {}
+	if not left.is_empty():
+		for r: Dictionary in residents:
+			if String(r.get("age_band", "")) == "child":
+				kids[String(r.get("household", ""))] = true
 	for r: Dictionary in residents:
 		var key := String(r["id"])
-		if is_dead(r) or int(hurt.get(key, -1)) > day:
+		if is_dead(r) or int(hurt.get(key, -1)) > day or _away(r, day, kids.has(String(r.get("household", "")))):
 			out[key] = true
 	return out
 
@@ -92,6 +104,54 @@ func gone_of(residents: Array, day: int) -> Dictionary:
 func is_dead(r: Dictionary) -> bool:
 	var d: Dictionary = dead.get(String(r["id"]), {})
 	return not d.is_empty() and String(d["name"]) == String(r["name"]) and not planted_walks_again
+
+
+## Has the household of `r` left the place for its kin on `day` (`kids`: it has children, and does not stay whatever happens)?
+func _away(r: Dictionary, day: int, kids: bool) -> bool:
+	var p: Dictionary = left.get(String(r["id"]).get_slice("_p", 0), {})
+	if p.is_empty() or r.has("visitor") or day < int(p["from"]):
+		return false
+	var t: Dictionary = doc()["toll"]
+	var h := AiData.key_id(String(r.get("household", "")))
+	if not kids and RealmRng.draw_f01(1, h, RealmRng.STREAM_DEM_DEATH, 75, 0) < float(t["stay_p"]):
+		return false
+	return day < int(p["back"]) + RealmRng.draw_int_range(1, h, RealmRng.STREAM_DEM_DEATH, 76, 0, 0, int(t["home_days"]))
+
+
+## How many of place `rec` were killed in the days before `day` that count as one evil time.
+func toll(rec: String, day: int) -> int:
+	return (fell.get(rec, []) as Array).filter(func(d: Variant) -> bool: return day - int(d) < int((doc()["toll"] as Dictionary)["days"])).size()
+
+
+static func _many(what: String, souls: int) -> int:
+	var t: Dictionary = (doc()["toll"] as Dictionary)[what]
+	return maxi(int(t["least"]), ceili(float(t["share"]) * souls))
+
+
+static func souls_of(cast: Dictionary) -> int:
+	return (cast["residents"] as Array).filter(func(r: Dictionary) -> bool: return not r.has("visitor")).size()
+
+
+## Is the place on its guard on `day`: so many killed there that it comes out at the sight of him?
+func on_guard(rec: String, cast: Dictionary, day: int) -> bool:
+	var ds: Array = fell.get(rec, [])
+	return not ds.is_empty() and day - int(ds.back()) < int((doc()["toll"] as Dictionary)["guard_days"]) and toll(rec, int(ds.back())) >= _many("help", souls_of(cast))
+
+
+func _count_toll(rec: Dictionary, cast: Dictionary, day: int) -> void:
+	var id := String(rec["id"])
+	var ds: Array = (fell.get(id, []) as Array).filter(func(d: Variant) -> bool: return day - int(d) < 360)
+	ds.append(day)
+	fell[id] = ds
+	if not planted_stay and toll(id, day) >= _many("leave", souls_of(cast)) and int((left.get(id, {}) as Dictionary).get("back", -1)) < day:
+		var a: Array = (doc()["toll"] as Dictionary)["away"]
+		left[id] = {"from": day + 1, "back": day + RealmRng.draw_int_range(int(rec.get("settlement_id", 0)), AiData.key_id(id), RealmRng.STREAM_DEM_DEATH, day, 77, int(a[0]), int(a[1]))}
+
+
+## The day somebody from elsewhere settles in the empty place of one without an heir.
+static func settle_day(rec: Dictionary, r: Dictionary, day: int) -> int:
+	var s: Array = (doc()["toll"] as Dictionary)["settle"]
+	return -1 if planted_stay or planted_no_heir else day + RealmRng.draw_int_range(int(rec.get("settlement_id", 0)), AiData.key_id(String(r["id"])), RealmRng.STREAM_DEM_DEATH, day, 78, int(s[0]), int(s[1]))
 
 
 # ------------------------------------------------------------------ a death, a wound
@@ -105,9 +165,10 @@ func enter(rec: Dictionary, cast: Dictionary, r: Dictionary, tick: int, ev: int,
 	var d := {"rec": String(rec["id"]), "place": SettlementServices.place_name(rec), "sid": str(int(rec.get("settlement_id", 0))), "name": String(r["name"]), "sex": String(r.get("sex", "m")),
 		"age": int(r.get("age", 35)), "role": String(r.get("role", "")), "work": String(r.get("work", "")), "culture": String(r.get("culture", "")),
 		"day": day, "tick": tick, "ev": str(ev), "found": tick if seen else -1, "named": named, "buried": false, "gen": int((heirs.get(key, {}) as Dictionary).get("gen", 0)),
-		"heir_day": heir_day(rec, cast, r, day)}
+		"heir_day": heir_day(rec, cast, r, day), "settle_day": settle_day(rec, r, day)}
 	dead[key] = d
 	hurt.erase(key)
+	_count_toll(rec, cast, day)
 	rev += 1
 	return d
 
@@ -149,6 +210,10 @@ func advance(now: int, seed_v: int, store: Object = null) -> Array:
 	var out: Array = []
 	@warning_ignore("integer_division")
 	var today := now / DAY
+	for id: String in left.keys():
+		if today >= int(left[id]["back"]) + int((doc()["toll"] as Dictionary)["home_days"]):
+			left.erase(id)
+			rev += 1
 	for key: String in hurt.keys():
 		if int(hurt[key]) <= today:
 			hurt.erase(key)
@@ -171,7 +236,10 @@ func advance(now: int, seed_v: int, store: Object = null) -> Array:
 			d["buried"] = true
 			_bury(key, d)
 			out.append({"what": "buried", "key": key, "d": d})
-		if int(d["heir_day"]) >= 0 and bool(d["buried"]) and now >= int(d["heir_day"]) * DAY + int(doc()["found_h"]) * 60:
+		var takes := int(d["heir_day"]) if int(d["heir_day"]) >= 0 else int(d["settle_day"])
+		if left.has(String(d["rec"])) and int(left[String(d["rec"])]["from"]) <= takes:
+			takes = maxi(takes, int(left[String(d["rec"])]["back"]))          # nobody takes over anything in a place that has been left
+		if takes >= 0 and bool(d["buried"]) and now >= takes * DAY + int(doc()["found_h"]) * 60:
 			heirs[key] = _heir(key, d, seed_v)
 			dead.erase(key)
 			_give_key_back(store, key, int(d["gen"]))
@@ -200,7 +268,7 @@ func _heir(key: String, d: Dictionary, seed_v: int) -> Dictionary:
 	var gen := int(d["gen"]) + 1
 	var eid := AiData.key_id(key)
 	var sex := "f" if RealmRng.draw_f01(seed_v, eid, RealmRng.STREAM_DEM_DEATH, gen, 72) < 0.5 else "m"
-	var kin := RealmRng.draw_f01(seed_v, eid, RealmRng.STREAM_DEM_DEATH, gen, 73) < float(h["kin_p"])
+	var kin := int(d["heir_day"]) >= 0 and RealmRng.draw_f01(seed_v, eid, RealmRng.STREAM_DEM_DEATH, gen, 73) < float(h["kin_p"])
 	var ent := (eid & 0xFFFFF) + 300000 + gen * 1009
 	var first := SettlementPeople._name(String(d["culture"]), "given_f" if sex == "f" else "given_m", seed_v, ent)
 	var last := String(d["name"]).get_slice(" ", 1) if kin and String(d["name"]).contains(" ") else SettlementPeople._name(String(d["culture"]), "family", seed_v, ent + 7)
@@ -240,17 +308,21 @@ func dress(residents: Array) -> Array:
 
 ## Why nobody serves at house `building` (or, "" , at the stall of `seller`) of the place with cast `cast`: everybody who kept it is dead. "" when
 ## somebody does.
-func shut_line(cast: Dictionary, building: String, seller := "") -> String:
-	if dead.is_empty():
+func shut_line(cast: Dictionary, building: String, seller := "", day := -1) -> String:
+	if dead.is_empty() and left.is_empty():
 		return ""
+	var gone := gone_of(cast["residents"], day) if day >= 0 and not left.is_empty() else {}
 	var last := {}
 	for r: Dictionary in cast["residents"]:
 		if String(r["id"]) == seller if building == "" else String(r.get("work", "")) == building or String(r.get("home", "")) == building and String(r.get("role", "")) in POSTS:
-			if not is_dead(r):
+			if not is_dead(r) and not gone.has(String(r["id"])):
 				return ""
-			last = r
+			if last.is_empty() or is_dead(r):
+				last = r
 	if last.is_empty():
 		return ""
+	if not is_dead(last):
+		return line("shut_left")
 	return line("shut_for_good" if int((dead[String(last["id"])] as Dictionary)["heir_day"]) < 0 else "shut", {"name": last["name"]})
 
 
@@ -290,7 +362,7 @@ func on_leave_slot(_s: int) -> void:
 
 func save_shared_dict() -> Dictionary:
 	return {"schema_version": SCHEMA_VERSION, "fallen": fallen.duplicate(true), "dead": dead.duplicate(true), "heirs": heirs.duplicate(true),
-		"graves": graves.duplicate(true), "hurt": hurt.duplicate()}
+		"graves": graves.duplicate(true), "hurt": hurt.duplicate(), "fell": fell.duplicate(true), "left": left.duplicate(true)}
 
 
 func load_shared_dict(v: Variant) -> Dictionary:
@@ -309,7 +381,7 @@ func load_shared_dict(v: Variant) -> Dictionary:
 			var row := {}
 			for k: String in ["rec", "place", "sid", "name", "sex", "role", "work", "culture", "ev"]:
 				row[k] = String(d.get(k, ""))
-			for k: String in ["age", "day", "tick", "found", "gen", "heir_day"]:
+			for k: String in ["age", "day", "tick", "found", "gen", "heir_day", "settle_day"]:
 				row[k] = int(d.get(k, -1))
 			for k: String in ["named", "buried"]:
 				row[k] = bool(d.get(k, false))
@@ -322,6 +394,12 @@ func load_shared_dict(v: Variant) -> Dictionary:
 		if g is Dictionary and String((g as Dictionary).get("name", "")) != "":
 			graves.append({"at": maxi(0, int(g.get("at", 0))), "rec": String(g.get("rec", "")), "sid": String(g.get("sid", "0")), "name": String(g["name"]), "sex": String(g.get("sex", "m")), "age": int(g.get("age", 0)),
 				"day": int(g.get("day", 0)), "culture": String(g.get("culture", "")), "key": String(g.get("key", ""))})
+	for id: Variant in _part(src, "fell"):
+		if src["fell"][id] is Array:
+			fell[String(id)] = (src["fell"][id] as Array).map(func(d: Variant) -> int: return int(d))
+	for id: Variant in _part(src, "left"):
+		if src["left"][id] is Dictionary and (src["left"][id] as Dictionary).has("back"):
+			left[String(id)] = {"from": int(src["left"][id].get("from", 0)), "back": int(src["left"][id]["back"])}
 	for key: Variant in _part(src, "hurt"):
 		hurt[String(key)] = int(src["hurt"][key])
 	return {"ok": true, "error": ""}

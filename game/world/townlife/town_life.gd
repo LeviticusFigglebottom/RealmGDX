@@ -385,11 +385,11 @@ func state_of(lv: Node, biz: Dictionary) -> Dictionary:
 func killed_line(lv: Node, biz: Dictionary) -> String:
 	var book := LandDead.of(lv.get(&"session"))
 	var crowd := SettlementTalk.crowd_of(lv)
-	if book == null or book.dead.is_empty() or crowd == null or String(biz.get("building_id", "")) == "":
+	if book == null or (book.dead.is_empty() and book.left.is_empty()) or crowd == null or String(biz.get("building_id", "")) == "":
 		return ""
 	for tw: SettlementCrowd.Town in crowd.towns:
 		if String(biz["sid"]) == "s%d" % int(tw.rec.get("settlement_id", 0)) and not tw.rec.has("of"):
-			return book.shut_line(tw.cast, String(biz["building_id"]))
+			return book.shut_line(tw.cast, String(biz["building_id"]), "", today(lv))
 	return ""
 
 

@@ -213,16 +213,18 @@ func shut_line(pt: Dictionary) -> String:
 func _killed(pt: Dictionary) -> String:
 	var crowd := SettlementTalk.crowd_of(host)
 	var book := LandDead.of(_session())
-	if crowd == null or book == null or book.dead.is_empty():
+	if crowd == null or book == null or (book.dead.is_empty() and book.left.is_empty()):
 		return ""
+	@warning_ignore("integer_division")
+	var day := TownMemory.tick_of(_session()) / LandDead.DAY
 	var st: Dictionary = pt.get("stall", {})
 	for tw: SettlementCrowd.Town in crowd.towns:
 		if String(tw.rec["id"]) == String(pt["settlement"]):
 			if String(pt["kind"]) == "bed":
-				return book.shut_line(tw.cast, String((pt["service"] as Dictionary).get("building", "")))
+				return book.shut_line(tw.cast, String((pt["service"] as Dictionary).get("building", "")), "", day)
 			for s: Dictionary in tw.cast["stalls"]:
 				if String(s["id"]) == String(pt["id"]):
-					return book.shut_line(tw.cast, String(st.get("building", "")), String(s.get("seller", "")))
+					return book.shut_line(tw.cast, String(st.get("building", "")), String(s.get("seller", "")), day)
 	return ""
 
 

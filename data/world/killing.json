@@ -6,6 +6,7 @@
  "taken_h": 8,
  "buried_h": 12,
  "graves": 8,
+ "toll": {"doc": "a place is not emptied for ever by one evening. Killed within `days`: from `help` on (least, or the share of its souls, whichever is more) the place is on its guard for guard_days: men neighbours come instead of the usual, and at the mere sight of him. From `leave` on the rest go away in the night to their kin, but stay_p of the households without a child: away days later they come home, a household after another over home_days. Whoever is killed and has no heir is followed by somebody from elsewhere within settle days, so that a year on every house has its people again", "days": 30, "help": {"least": 2, "share": 0.06}, "guard_days": 30, "men": 5, "leave": {"least": 3, "share": 0.15}, "stay_p": 0.3, "away": [60, 90], "home_days": 20, "settle": [120, 300]},
  "own_law": {"doc": "how small a place is that helps itself: horn: there the neighbours are called together and come; no_watch: and nobody keeps a watch there, the oldest speaks for the place and sends to the seat", "horn": ["farmstead", "hamlet", "village"], "no_watch": ["farmstead", "hamlet"]},
  "yards": ["churchyard", "graveyard", "chapel", "temple", "shrine"],
  "alarms": ["horn", "drum", "pipes", "anvil", "bell"],
