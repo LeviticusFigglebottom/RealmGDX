@@ -1134,3 +1134,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 12:05 UTC: GT3 takes of 1230_120513_dungeonsdoor (14e72cc7): test_delve_settings test_life_dungeon_defeat test_delve_e2e. Results in RES_1230_120513_dungeonsdoor_gt3.md.
 - 2026-12-30 12:17 UTC: GT3 takes of 1230_121651_people (a4c63375): test_first_evening_keys. Results in RES_1230_121651_people_gt3.md.
 - 2026-12-30 12:20 UTC: heartbeat (running: 1230_115622_perf-lifebase_gt3 test_struck_people.again, 1230_121651_people_gt3 test_first_evening_keys_save.run_1; 2 waiting)
+- 2026-12-30 12:21 UTC: GT3 takes of 1230_122044_creatures (3a7d33c0): test_vault_warden_body test_hero_framing test_creatures test_every_script_loads test_big_foe_camera. Results in RES_1230_122044_creatures_gt3.md.
