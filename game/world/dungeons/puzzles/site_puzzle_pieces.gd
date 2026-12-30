@@ -364,7 +364,7 @@ static func _put_piece(built: Dictionary, sp: Space, piece: Dictionary, spot: Di
 ## Where bearer `i` carries his flame, in voxels from the sign's own place (right, up, out).
 static func bearer_flame(piece: Dictionary, i: int) -> Vector3:
 	var F: Dictionary = piece.frieze
-	return Vector3(int((F.at as Array)[i]) + 6.5, int(F.get("y", 26)) + 13 + int(F.get("scale", 5)) * (piece.order as Array).find(i), 1.5)
+	return Vector3(int((F.at as Array)[i]) + 7.0, int(F.get("y", 26)) + 13 + int(F.get("scale", 5)) * (piece.order as Array).find(i), 1.5)
 
 
 ## The bearers of the procession, cut over their bowls and washed in lime so that they are seen from across the room: each
@@ -384,11 +384,19 @@ static func _frieze(b: Bench, piece: Dictionary) -> void:
 		b.box(c - 13, y0 - 4, back, c + 13, y0 - 3, 1, &"sashlar")
 		b.box(c - 13, top, back, c + 13, top + 1, 1, &"sashlar")
 		var h := 12 + k * order.find(i)                       # to his shoulders
-		b.box(c - 5, y0, 0, c + 3, y0 + h / 2, 0, &"bone")
-		b.box(c - 4, y0 + h / 2, 0, c + 2, y0 + h, 0, &"bone")
-		b.box(c - 2, y0 + h + 1, 0, c + 1, y0 + h + 5, 0, &"bone")
-		b.box(c + 3, y0 + h - 3, 0, c + 6, y0 + h - 2, 0, &"bone")      # the arm, and the bowl it holds up
-		b.box(c + 5, y0 + h - 1, 0, c + 8, y0 + h, 1, &"brass")
+		for y in h + 1:                                           # a cloak in folds, wider to the hem, a belt round it
+			var w := 3 + int(y < h * 3 / 4) + int(y < h / 3) + int(y < 3)
+			for u in range(-w, w + 1):
+				var fold := posmod(u, 3) == 0 and y < h - 4
+				b.box(c - 1 + u, y0 + y, 0, c - 1 + u, y0 + y, 0, &"dflag" if fold or y < 2 or y == h * 3 / 5 else &"dplaster")
+		b.box(c - 4, y0 + h + 1, 0, c + 2, y0 + h + 6, 1, &"dflag")       # his hood, and the dark in it
+		b.box(c - 3, y0 + h + 7, 0, c + 1, y0 + h + 8, 1, &"dflag")
+		b.box(c - 2, y0 + h + 1, 1, c + 1, y0 + h + 5, 1, &"dark")
+		b.box(c - 1, y0 + h + 2, 1, c, y0 + h + 3, 1, &"dplaster")
+		b.box(c + 1, y0 + h - 6, 1, c + 3, y0 + h - 2, 1, &"dflag")       # the sleeve, the hand, and the bowl it holds up
+		b.box(c + 4, y0 + h - 4, 1, c + 6, y0 + h - 2, 1, &"dplaster")
+		b.box(c + 4, y0 + h - 1, 1, c + 9, y0 + h - 1, 2, &"brass")
+		b.box(c + 3, y0 + h, 1, c + 10, y0 + h, 2, &"brass")
 
 
 ## One of the four who swore, in stone: a robe in folds on a stepped base, and no two alike: the hooded elder with his beard, the

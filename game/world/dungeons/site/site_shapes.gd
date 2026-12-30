@@ -26,6 +26,18 @@ extends RefCounted
 ##   ["wax", x, z]                                   stumps of candles run together
 ##   ["fallen", x, z, side, tall]                    a stone bearer thrown down, his head off, his bowl rolled away
 ##   ["coil", x, z]                                  a coil of rope
+##   ["pipe", x, z, side, y, long]                   a lead pipe along the wall behind it, its joints and one leak
+##   ["crates", x, z, side, n]                       n crates, two below and one on them
+##   ["berth", x, z, side]                           a bunk of planks, a blanket on it
+##   ["boat", x, z, side, long]                      a boat on two blocks, one strake stove in
+##   ["prop", x, z, side, tall]                      a pit prop: two posts, a head beam, a wedge
+##   ["blown", x, z, side]                           candles the wind leans on: their wax and what burns run to the side it faces
+##   ["drift", x, z, side, long]                     sand the wind has laid down, steep on the side it faces
+##   ["ragged", x, z, side, y, long]                 a cloth in strips, blown out along the wall
+##   ["straw", x, z, side]                           a bed of straw, a saddle for a pillow
+##   ["scratched", x, z, side, y]                    a horse scratched into the wall behind it
+##   ["blanket", x0, z0, x1, z1]                      a blanket, striped in three quiet colours
+##   ["gutter", x0, z0, x1, z1]                      a run of water let into the floor
 
 const SIDES := {"n": Vector2i(0, -1), "s": Vector2i(0, 1), "e": Vector2i(1, 0), "w": Vector2i(-1, 0)}
 
@@ -61,6 +73,30 @@ static func lay(b: Variant, rm: Dictionary) -> void:
 			"wax": _wax(h)
 			"fallen": _fallen(h, int(q[4]))
 			"coil": _coil(h)
+			"pipe": _pipe(h, int(q[4]), int(q[5]))
+			"crates": _crates(h, int(q[4]))
+			"berth": _berth(h)
+			"boat": _boat(h, int(q[4]))
+			"prop": _prop(h, int(q[4]))
+			"blown": _blown(h)
+			"drift": _drift(h, int(q[4]))
+			"ragged": _ragged(h, int(q[4]), int(q[5]))
+			"straw": _straw(h)
+			"scratched":
+				for sy in HORSE.size():
+					for su in 17:
+						if String(HORSE[sy])[su] == "#":
+							h.dot(su - 8, int(q[4]) - sy, 0, &"dplaster")
+			"blanket":
+				for bx in range(int(q[1]), int(q[3])):
+					for bz in range(int(q[2]), int(q[4])):
+						var band := posmod(bz - int(q[2]), 9)
+						b.put(bx, int(rm.fy), bz, &"dcloth" if band < 5 else (&"linen" if band == 6 else &"dtimber"))
+			"gutter":
+				for gx in range(int(q[1]), int(q[3])):
+					for gz in range(int(q[2]), int(q[4])):
+						if bool(b.solid(gx, int(rm.fy) - 1, gz)):
+							b.put(gx, int(rm.fy) - 1, gz, &"dcobble" if gz in [int(q[2]), int(q[4]) - 1] else &"dwater")
 			"stair":
 				for p: Variant in (b.link_points as Dictionary).values():
 					if Vector2((p as Vector3i).x - h.x, (p as Vector3i).z - h.z).length() < 60.0 and absi((p as Vector3i).y - h.fy) < 12:
@@ -83,7 +119,7 @@ class Hand extends RefCounted:
 		b = p_b
 		rm = p_rm
 		fy = int(rm.fy)
-		if String(q[0]) in ["block", "runner", "inlay"]:
+		if String(q[0]) in ["block", "runner", "inlay", "gutter", "blanket"]:
 			return
 		x = int(q[1])
 		z = int(q[2])
@@ -537,6 +573,126 @@ static func _fallen(h: Hand, tall: int) -> void:
 	for i in 14:
 		h.dot(roundi(VoxelVolume.hash3(i, 5, h.x) * 26.0) - 13, 0, roundi(VoxelVolume.hash3(i, 6, h.z) * tall) - tall / 2, &"dplaster")
 	h.keep(12, tall / 2 + 14)
+
+
+static func _blown(h: Hand) -> void:
+	for i in 7:
+		var u := i * 5 - 15 + int(VoxelVolume.hash3(i, h.x, 1) * 3.0)
+		var tall := 3 + int(VoxelVolume.hash3(i, h.z, 2) * 5.0)
+		for y in tall:
+			h.dot(u, y, y / 3, &"wax")
+		for v in range(1, 5 + tall / 2):                         # what ran, all to one side
+			h.dot(u, 0, v, &"wax")
+	h.keep(17, 5)
+
+
+static func _drift(h: Hand, long: int) -> void:
+	for u in range(-long / 2, long / 2 + 1):
+		var k := 1.0 - pow(absf(u * 2.0 / long), 2.0)
+		for v in range(-16, 6):
+			var up := (v + 16) / 16.0 if v <= 0 else 1.0 - v / 6.0
+			var tall := roundi(6.0 * k * up + VoxelVolume.value_noise((u + h.x) / 7.0, (v + h.z) / 5.0, 3) - 0.5)
+			for y in tall:
+				h.dot(u, y, v, &"silt")
+
+
+static func _ragged(h: Hand, y0: int, long: int) -> void:
+	h.box(-11, y0 + 1, -1, 11, y0 + 2, 0, &"dtimber")
+	for s in 5:
+		var u0 := s * 5 - 11
+		var tall := long - int(VoxelVolume.hash3(s, h.x, h.z) * long * 0.5)
+		for d in tall:
+			var lean := roundi(pow(float(d) / long, 1.6) * long * 0.55)          # the lower it hangs the further the wind has it
+			for u in range(0, 4 if d < tall - 4 else 2):
+				h.dot(u0 + u + lean, y0 - d, 0 + d / 14, &"rug", 1 if u in [1, 2] else 0)
+
+
+static func _straw(h: Hand) -> void:
+	for u in range(-17, 18):
+		for v in range(-9, 10):
+			var tall := roundi(4.0 * (1.0 - maxf(absf(u) / 18.0, absf(v) / 10.0)) + VoxelVolume.hash3(u, v, h.x) * 1.6)
+			for y in tall:
+				h.dot(u, y, v, &"straw")
+	h.box(10, 3, -5, 15, 6, 5, &"dtimber")
+	h.box(11, 7, -3, 14, 7, 3, &"dcloth")
+	h.keep(18, 10)
+
+
+static func _pipe(h: Hand, y0: int, long: int) -> void:
+	for u in range(-long / 2, long / 2 + 1):
+		var r := 5 if posmod(u, 24) < 4 else 3                 # a collar at every joint
+		for y in range(-r, r + 1):
+			for v in range(-r, r + 1):
+				if y * y + v * v <= r * r + 2:
+					h.dot(u, y0 + y, 4 + v, &"rust" if r == 5 or VoxelVolume.hash3(u / 5, y, v + h.z) > 0.82 else &"iron")
+	for y2 in range(0, y0 - 3):                                  # what has run out of it for years
+		if VoxelVolume.hash3(y2 / 3, h.x, 5) > 0.3:
+			h.dot(long / 4, y2, 0, &"dmoss")
+
+
+static func _crates(h: Hand, n: int) -> void:
+	for i in n:
+		var u := -9 if i == 0 else 9
+		var y0 := 0
+		if i == 2:
+			u = -2
+			y0 = 15
+		h.box(u - 7, y0, -7, u + 7, y0 + 14, 7, &"dplank")
+		for e: int in [-7, 7]:
+			for y in [y0, y0 + 14]:
+				h.box(u - 7, y, e, u + 7, y, e, &"dtimber")
+				h.box(u + e, y, -7, u + e, y, 7, &"dtimber")
+			for e2: int in [-7, 7]:
+				h.box(u + e, y0, e2, u + e, y0 + 14, e2, &"dtimber")
+	h.keep(18, 9)
+
+
+static func _berth(h: Hand) -> void:
+	h.box(-15, 5, -8, 15, 6, 8, &"dplank")
+	for u: int in [-15, 15]:
+		for v: int in [-8, 8]:
+			h.box(u, 0, v, u, 9, v, &"dtimber")
+	h.box(-14, 7, -7, 8, 8, 7, &"dcloth")
+	h.box(10, 7, -5, 14, 9, 5, &"linen")
+	h.keep(17, 10)
+
+
+static func _boat(h: Hand, long: int) -> void:
+	var half := long / 2
+	for u: int in [-half / 2, half / 2]:
+		h.box(u - 3, 0, -8, u + 3, 5, 8, &"dtimber")
+	for u2 in range(-half, half + 1):
+		var k := 1.0 - pow(absf(float(u2)) / half, 2.4)
+		var wide := maxf(1.0, 12.0 * k)
+		var rise := roundi(5.0 * (1.0 - k))
+		for y in range(0, 13):
+			var w := roundi(wide * sqrt((y + 1.0) / 13.0))
+			for v: int in ([-w, w] if y > 1 else range(-w, w + 1)):
+				if v > 0 and u2 in range(6, 15) and y in range(3, 9):
+					continue                                      # where the rock came in
+				h.dot(u2, 6 + rise + y, v, &"dtimber" if y == 12 or posmod(y, 4) == 0 else &"dplank")
+	for u3: int in [-half / 3, half / 4]:
+		h.box(u3 - 1, 15, -9, u3 + 1, 16, 9, &"dplank")
+	h.keep(half + 2, 14)
+
+
+static func _prop(h: Hand, tall: int) -> void:
+	for u: int in [-13, 13]:
+		h.box(u - 2, 0, -2, u + 2, tall - 1, 2, &"dtimber")
+		h.box(u - 4, 0, -4, u + 4, 1, 4, &"dplank")
+		h.dot(u, tall / 2, 3, &"dark")
+	h.box(-19, tall, -3, 19, tall + 5, 3, &"dtimber")
+	h.box(-15, tall - 3, -2, -11, tall - 1, 2, &"dplank")
+	for y in range(tall + 6, tall + 60):                          # packed up to the roof, as far as there is air
+		var free := false
+		for u2 in range(-9, 10, 6):
+			if not bool(h.b.solid(h.x + h.out.y * u2, h.fy + y, h.z - h.out.x * u2)):
+				h.box(u2 - 2, y, -2, u2 + 2, y, 2, &"dplank" if y % 5 else &"dtimber")
+				free = true
+		if not free:
+			break
+	(h.rm.props as Array).append(Rect2i(h.x - 4 - absi(h.out.y) * 13, h.z - 4 - absi(h.out.x) * 13, 9 + absi(h.out.y) * 26, 9 + absi(h.out.x) * 26))
+	(h.rm.get_or_add("by_hand", []) as Array).append(Rect2i(h.x - 20, h.z - 20, 41, 41))
 
 
 static func _coil(h: Hand) -> void:

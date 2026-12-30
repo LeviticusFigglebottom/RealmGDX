@@ -49,7 +49,8 @@ static func _trial(id: String) -> bool:
 
 
 static func doc(id: String) -> Dictionary:
-	if id == "" or not id.is_valid_identifier() or not (ids().has(id) or _trial(id)):
+	var made := id.begins_with(SiteComposer.HEAD)      # one the composer lays out: its name says all of it
+	if id == "" or not id.is_valid_identifier() or not (made or ids().has(id) or _trial(id)):
 		return {}
 	var rel := ThemeData.resolve_rel(DOC_SUB % id)
 	_mutex.lock()
@@ -57,7 +58,7 @@ static func doc(id: String) -> Dictionary:
 	_mutex.unlock()
 	if have is Dictionary:
 		return have as Dictionary
-	var v: Variant = SiteDungeonBuilder.data(rel)
+	var v: Variant = SiteComposer.doc(id) if made else SiteDungeonBuilder.data(rel)
 	var d: Dictionary = SiteDungeonRoster._ints(v) as Dictionary if v is Dictionary else {}
 	_mutex.lock()
 	_docs[rel] = d

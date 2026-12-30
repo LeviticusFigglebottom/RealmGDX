@@ -121,6 +121,7 @@
     },
     "bearers_fires": {
       "model": "train",
+      "by_hand": true,
       "grade_mul": 1.0,
       "info_bonus": 1.0,
       "clue": "local",

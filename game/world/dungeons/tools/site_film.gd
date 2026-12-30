@@ -23,6 +23,7 @@ var _was := ""
 var _noticed := {}
 var _names := {}
 var _down := false
+var _slow := 0
 var _falls := 0
 var _drunk := 0
 var _past := false                      # he runs past them to what he wants
@@ -51,6 +52,11 @@ func _frame() -> void:
 	var t := Time.get_ticks_usec()
 	await process_frame
 	_clock += minf((Time.get_ticks_usec() - t) / 1.0e6, 0.1)
+	if Time.get_ticks_usec() - t > 400000 and _slow < 12:
+		_slow += 1
+		print("FILM %6.1f s: SLOW frame %d ms (process %d ms, physics %d ms, draw calls %d, orphans %d, objects %d)" % [_clock, (Time.get_ticks_usec() - t) / 1000,
+			Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+			Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT), Performance.get_monitor(Performance.OBJECT_COUNT)])
 	if _filming:
 		_watch()
 		if _clock >= _next:
@@ -60,6 +66,8 @@ func _frame() -> void:
 
 
 func _shot(n: String) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
 	root.get_texture().get_image().save_jpg(_out.path_join(n + ".jpg"), 0.88)
 
 
@@ -95,7 +103,8 @@ func _run() -> void:
 	for e: Dictionary in vw.region.design.entrances:
 		if int(e.slot) == SLOT:
 			SettlementEntrances.of(_lv).enter(e)
-	for _w in 600:
+	t0 = Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 400000:
 		await _frames(1)
 		if _sd.state(SLOT).has("built") and _sd.room_at(SLOT, _lv.player_actor.global_position) != "":
 			break
@@ -291,7 +300,7 @@ func _mend(kind: String) -> void:
 		var it := gear.item(int(gear.quick(c).get("item_id", 0)))
 		if it != null and GearCatalog.use_of(it) == kind:
 			var was := a.vitals.hp
-			_lv.action_select_weapon_slot(c)
+			_lv.action_press_quick(c)
 			await _frames(90)
 			_drunk += 1
 			print("FILM %6.1f s: he uses %s (%d): health %d, then %d" % [_clock, GearCatalog.title(it), _drunk, int(was), int(a.vitals.hp)])
@@ -341,6 +350,17 @@ func _fight(limit := 90.0) -> void:
 			Input.action_press(&"move_forward")
 			await _frames(3)
 			Input.action_release(&"move_forward")
+		elif _lv.player_actor.vitals.stamina < _lv.player_actor.vitals.max_stamina * 0.3:      # out of breath: guard up, a step back, till it comes again
+			Input.action_press(&"block")
+			Input.action_press(&"move_back")
+			await _frames(25)
+			Input.action_release(&"move_back")
+			var rest := _clock
+			while _clock - rest < 2.5 and _lv.player_actor.vitals.stamina < _lv.player_actor.vitals.max_stamina * 0.7 and not _lv.player_actor.is_down():
+				_turn(f.at)
+				await _frames(4)
+			Input.action_release(&"block")
+			hurt_at = _clock
 		else:
 			await _press(&"attack", 2)
 			await _frames(10)

@@ -2221,7 +2221,9 @@ func _tick_dungeon_foes(dt: float, frozen: bool) -> void:
 func _lord_fighting() -> DbBossLive:
 	var slot := site_dungeon_slot_here()
 	var boss: Variant = world.site_dungeons.state(slot).get("boss", null) if slot >= 0 else null
-	return boss as DbBossLive if boss is DbBossLive and (boss as DbBossLive).engaged and not (boss as DbBossLive).finished else null
+	if not boss is DbBossLive or not (boss as DbBossLive).engaged or (boss as DbBossLive).finished:
+		return null
+	return boss as DbBossLive if bool((boss as DbBossLive).boss_rec().get("alive", false)) else null      # (once he lies there, what he kept is told)
 
 
 ## One combat frame of one set of occupants: a dungeon's, or a lair's in the open country.
