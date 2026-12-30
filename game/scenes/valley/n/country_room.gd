@@ -19,6 +19,7 @@ const HIGH := {"bed": 0.6, "chest": 0.7}
 const USE_M := 0.45                 # one stands this far before a piece
 const OWN_REACH_M := 1.6            # a use of the house's own counts when floor is reached this near
 const OWN_M := 0.3                  # nearer than this to its place of use he stands in it: the way to the thing is felt for
+const ROOMY := 3                    # cells: a hand more than a man needs, so that he does not scrape along the bed; where there is no such place, as he fits
 const APART_M := 0.9                # between two places of use
 const KEEP := 0.8                   # of the floor that stays reached
 
@@ -52,8 +53,9 @@ static func lay(pf: Dictionary) -> Dictionary:
 	for kind: String in ["bed", "chest"]:
 		if kind == "bed" and (out["looks"] as Array).any(func(l: Dictionary) -> bool: return String(l["kind"]) == "bed"):
 			continue
-		for size: Vector2 in SIZES[kind]:
-			var p := _place(g, size, Vector2(door.x, door.z), -Vector2(n.x, n.z).normalized(), taken)
+		for way_in: Array in [[SIZES[kind][0], ROOMY], [SIZES[kind][-1], ROOMY], [SIZES[kind][0], InnRoom.WIDE], [SIZES[kind][-1], InnRoom.WIDE]]:
+			var size: Vector2 = way_in[0]
+			var p := _place(g, size, Vector2(door.x, door.z), -Vector2(n.x, n.z).normalized(), taken, int(way_in[1]))
 			if p.is_empty():
 				continue
 			var mid: Vector2 = p["mid"]
@@ -108,8 +110,9 @@ static func _solid_way(g: Dictionary, at: Vector2) -> Vector2:
 
 
 ## Room for a piece of `size` with its back to a wall and somebody before it: {mid, way (to the wall), stand}, the one farthest from
-## the door; {} for none. Marks its floor as taken in `g`.
-static func _place(g: Dictionary, size: Vector2, door: Vector2, inward: Vector2, taken: Array[Vector2]) -> Dictionary:
+## the door; {} for none. `wide`: the clear cells round him all the way to it. Marks its floor as
+## taken in `g`.
+static func _place(g: Dictionary, size: Vector2, door: Vector2, inward: Vector2, taken: Array[Vector2], wide: int) -> Dictionary:
 	var w := int(g["w"])
 	var d := int(g["d"])
 	var free: PackedByteArray = g["free"]
@@ -152,7 +155,7 @@ static func _place(g: Dictionary, size: Vector2, door: Vector2, inward: Vector2,
 			spots.append({"mid": mid, "way": Vector2(way), "stand": at, "far": mid.distance_to(door), "o": o, "along": along, "i": i})
 	spots.sort_custom(func(p: Dictionary, q: Dictionary) -> bool: return int(p["i"]) < int(q["i"]) if is_equal_approx(float(p["far"]), float(q["far"])) else float(p["far"]) > float(q["far"]))
 	var was := seen.size()
-	for k in mini(spots.size(), 24):
+	for k in mini(spots.size(), 24 if wide == InnRoom.WIDE else 60):
 		var s: Dictionary = spots[k]
 		var left := free.duplicate()
 		for a in cw:
@@ -163,6 +166,8 @@ static func _place(g: Dictionary, size: Vector2, door: Vector2, inward: Vector2,
 		var all: Array[Vector2] = taken.duplicate()
 		all.append(s["stand"])
 		if now.size() < int(float(was) * KEEP) - cw * cd * 2 or all.any(func(t: Vector2) -> bool: return not _reached(now, t, lo, w)):
+			continue
+		if wide > InnRoom.WIDE and not _reached(InnRoom._flood(InnRoom.standing(left, w, d, wide), w, d, lo, door, inward), s["stand"], lo, w):
 			continue
 		g["free"] = left
 		g["seen"] = now
