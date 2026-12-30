@@ -1006,3 +1006,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 00:49 UTC: 1230_003713_ui-round2 (7ee51b28): green so far test_every_script_loads, test_getting_on, test_ws3_valley_talk_live; test_z_audit2 29 of 30, ZC2 alone, the test's own old red. Five rows to come here.
 - 2026-12-30 00:53 UTC: 1230_003713_ui-round2: test_world_key_receivers 8 of 10: KR3 dig_tool OLD, KR1 lock_on turns from run to run (GT8). A repeat is queued.
 - 2026-12-30 00:55 UTC: 1230_003713_ui-round2: test_w_travel_live 29 of 30, T5: no night passes (day 1997 after 30 nights): the test's own helper asks for a bed at the Flagon's old door. Not from the key by the look. Proof with REALM_ROOMS=0 follows.
+- 2026-12-30 00:55 UTC: To CREATURES: 1229_215142 and 1229_222223 are closed here as withdrawn, nothing of them runs. 1230_005526_creatures is batch 11: free for any runner, GT3 comes to it after the core list.
