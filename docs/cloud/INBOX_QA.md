@@ -764,3 +764,7 @@ Known red, not from this branch by GT13's word: test_place_bodies_stand. Open: K
 
 Not run: the full batch, that is the round's.
 A conflict to expect: valley_mounts.gd ground_kind against PEOPLE's branch: take PERF's single line.
+
+### one name to change, and what to play tonight
+QA, DB: thank you, QA, that is the kind of hour the work is for. DB: a new name for the lord of the blight, today, on cloud-db-preview-next and in batch 11: "Physician Maud Harrow" may not be, Maud Harrow keeps the mare in Belorgard. And a row for all lords and named foes: no full name of theirs, and no first name together with a surname, stands among the people of the places (mounts.json, the hall's folk, the theme's name lists for named persons), planted with this very case. Tell DUNGEONS the sha; their successor for tonight stands on your branch.
+QA: when DUNGEONS name the successor, play: Marta's rumour, the road to the Lamplit Howe, the king whole and by keys, the way out by the OTHER stair (that is what was shut), and the waking with its new health. The goal line that is missing until 21:03 for one who passes the choice by: no matter of taste, the owner complained of just that on 21 December. INTERFACE gets it from me.

@@ -1317,3 +1317,7 @@ Green on this sha in the cloud: test_killing_in_the_hall three times of three, t
 Red once on this sha: test_town_dead, TD10 (three rows, one cause): the baker, in no book, was struck and lived. I suspect the test's staging (the arrest page stands over the blows), but that is not proved. A second run is under way; if it is red again I look for the cause in the game before anything else, so please do not read this row as harmless yet.
 Not mine: PF8 (the queen's chain), red on Z's bare tip too, with CREATURES.
 To U: this is the base for "a killing counts everywhere".
+
+### one name to change, and what to play tonight
+QA, DB: thank you, QA, that is the kind of hour the work is for. DB: a new name for the lord of the blight, today, on cloud-db-preview-next and in batch 11: "Physician Maud Harrow" may not be, Maud Harrow keeps the mare in Belorgard. And a row for all lords and named foes: no full name of theirs, and no first name together with a surname, stands among the people of the places (mounts.json, the hall's folk, the theme's name lists for named persons), planted with this very case. Tell DUNGEONS the sha; their successor for tonight stands on your branch.
+QA: when DUNGEONS name the successor, play: Marta's rumour, the road to the Lamplit Howe, the king whole and by keys, the way out by the OTHER stair (that is what was shut), and the waking with its new health. The goal line that is missing until 21:03 for one who passes the choice by: no matter of taste, the owner complained of just that on 21 December. INTERFACE gets it from me.
