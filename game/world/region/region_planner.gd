@@ -2572,6 +2572,7 @@ func _keep_to_great_ways(hamlets: Array) -> void:
 		if not (hamlets[hi] as Dictionary).has("founded_on") or hamlet_nodes[hi - 1] < 0:
 			continue
 		_winds[hamlet_nodes[hi - 1]] = float(WINDS.get(String(hamlets[hi]["founded_on"]), 1.0))
+		_wind_m[hamlet_nodes[hi - 1]] = clampf(float(hamlets[hi]["radius_m"]) * 1.25, 80.0, WIND_M)
 		if String(hamlets[hi]["founded_on"]) == "crossroads":
 			continue
 		var c := hamlet_nodes[hi - 1]
@@ -3649,43 +3650,69 @@ func _emit_road(net: Dictionary, id: String, chain: PackedInt32Array, kind: Stri
 	})
 
 
-const WIND_M := 118.0                  # so far out of a town's middle its great ways wind,
+const WIND_M := 118.0                  # so far out of a town's middle its great ways wind (a small town's gate is nearer: _wind_m),
 const WIND_FROM_M := 14.0              # ... from so near it,
 const WIND_BY_M := 11.0                # ... and so far aside: a house's front and half the street, so that nobody sees out of the gate from the square
 const WINDS := {"pass": 0.35, "mill": 0.45, "crossroads": 0.6}      # these stay straighter
 var _winds := {}                       # a town's node -> how much of that
+var _wind_m := {}                      # ... and how far out
 
-## A great way comes into its town in a slow bend, not along a ruler: it swings out to one side and back. By the river it keeps its line to the bridge.
+## A great way comes into its town in a slow bend, not along a ruler: it swings out to one side and back; near the river to the side away from it.
 func _winding(pts: PackedVector2Array, from_start: bool, node: int, next: int) -> PackedVector2Array:
 	var src := pts.duplicate()
 	if not from_start:
 		src.reverse()
 	var by := float(_winds[node]) * WIND_BY_M * (1.0 if _f01(RealmRng.STREAM_WG_ROADS, node, 37, next % 4096) < 0.5 else -1.0)
+	var far_m := float(_wind_m[node])
 	var fine := PackedVector2Array([src[0]])      # in short pieces as far as it winds
 	var at := 0.0
 	for i in range(1, src.size()):
 		var l := src[i - 1].distance_to(src[i])
-		var parts := maxi(int(ceilf(l / 7.0)), 1) if at < WIND_M else 1
+		var parts := maxi(int(ceilf(l / 7.0)), 1) if at < far_m else 1
 		for k in range(1, parts + 1):
 			fine.append(src[i - 1].lerp(src[i], float(k) / float(parts)))
 		at += l
-	if at < WIND_M * 1.3:
+	if at < far_m * 1.3:
 		return pts                            # too short a way to swing out and back
+	var side := _off_river(fine, far_m)
+	if side != 0.0:
+		by = absf(by) * side
 	var out := PackedVector2Array([fine[0]])
 	at = 0.0
 	for i2 in range(1, fine.size()):
 		at += fine[i2 - 1].distance_to(fine[i2])
 		var p := fine[i2]
-		if at > WIND_FROM_M and at < WIND_M and i2 < fine.size() - 1:
-			var u := (at - WIND_FROM_M) / (WIND_M - WIND_FROM_M)
+		if at > WIND_FROM_M and at < far_m and i2 < fine.size() - 1:
+			var u := (at - WIND_FROM_M) / (far_m - WIND_FROM_M)
 			var up := 4.0 * u * (1.0 - u)
 			var d := _unit(float(fine[i2 + 1].x) - float(fine[i2 - 1].x), float(fine[i2 + 1].y) - float(fine[i2 - 1].y))
 			var o := clampi(int(roundf((float(p.y) + half) / cell)), 0, n - 1) * n + clampi(int(roundf((float(p.x) + half) / cell)), 0, n - 1)
-			var k2 := by * up * up * (3.0 - 2.0 * up) * _sstep(12.0, 45.0, g_redge[o])
+			var k2 := by * up * up * (3.0 - 2.0 * up) * (_sstep(12.0, 45.0, g_redge[o]) if side == 0.0 else _sstep(6.0, 18.0, g_redge[o]))
 			p = Vector2(float(p.x) - float(d.y) * k2, float(p.y) + float(d.x) * k2)
 		out.append(P.qv(p) if i2 < fine.size() - 1 else p)
 	if not from_start:
 		out.reverse()
+	return out
+
+
+## Which side of a way lies away from the river, where that runs within 60 m of it: 1, -1, or 0 where there is none near or it lies ahead.
+func _off_river(way: PackedVector2Array, far_m: float) -> float:
+	var at := 0.0
+	var near := 60.0
+	var out := 0.0
+	for i in range(1, way.size() - 1):
+		at += way[i - 1].distance_to(way[i])
+		if at < WIND_FROM_M or at > far_m:
+			continue
+		var d := _unit(float(way[i + 1].x) - float(way[i - 1].x), float(way[i + 1].y) - float(way[i - 1].y))
+		var e: Array[float] = []
+		for s: float in [1.0, -1.0]:
+			var x := float(way[i].x) - float(d.y) * 24.0 * s
+			var y := float(way[i].y) + float(d.x) * 24.0 * s
+			e.append(g_redge[clampi(int(roundf((y + half) / cell)), 0, n - 1) * n + clampi(int(roundf((x + half) / cell)), 0, n - 1)])
+		if minf(e[0], e[1]) < near and absf(e[0] - e[1]) > 8.0:
+			near = minf(e[0], e[1])
+			out = 1.0 if e[0] > e[1] else -1.0
 	return out
 
 

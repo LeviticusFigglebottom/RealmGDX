@@ -2055,6 +2055,7 @@ static func _ring_of(b: Build, poly0: PackedVector2Array, wr: Dictionary, ms: Ar
 	# head runs level or steps a course at a time; the ground is made up under the low ones.
 	var plan_p: Array = []
 	var bank: Array[Vector2] = []            # where the wall meets water
+	var bank_in := {}                        # ... and which way from there it runs on dry
 	for i in n:
 		var a: Vector2 = corners[i][0]
 		var c: Vector2 = corners[(i + 1) % n][0]
@@ -2093,6 +2094,7 @@ static func _ring_of(b: Build, poly0: PackedVector2Array, wr: Dictionary, ms: Ar
 					at += 0.5
 				at = maxf(at - 0.5, 0.0)
 				bank.append(dry.lerp(far, at / sl))
+				bank_in[bank[-1]] = (dry - far).normalized()
 				if at < 1.0:
 					continue
 				plan_p.append({"gate": false, "pos": dry.lerp(far, at * 0.5 / sl), "dir": nv, "sx": at / seg})
@@ -2171,10 +2173,15 @@ static func _ring_of(b: Build, poly0: PackedVector2Array, wr: Dictionary, ms: Ar
 	# ---- towers where the wall turns, and along its long faces
 	if String(wr.get("tower", "")) != "":
 		var tw_at: Array[Vector2] = []
-		for bk in bank:
-			if tw_at.all(func(q8: Vector2) -> bool: return q8.distance_to(bk) >= 5.0) and b.wall_part(String(wr["tower"]), "", bk, (bk - g.c).normalized(), 1.0, relief + 1.0, false, "corner", out, id, [], null, tower_y.call(bk)):
-				id += 1
-				tw_at.append(bk)
+		for bk0 in bank:
+			if not tw_at.all(func(q8: Vector2) -> bool: return q8.distance_to(bk0) >= 5.0):
+				continue
+			for back: float in ([0.0, 1.0, 2.0, 3.0, 4.0] if cx.design.country_rev >= RegionSwitch.TOWNED else [0.0]):      # where the water's edge will not have it, a step or two up the wall
+				var bk: Vector2 = bk0 + (bank_in[bk0] as Vector2) * back
+				if b.wall_part(String(wr["tower"]), "", bk, (bk - g.c).normalized(), 1.0, relief + 1.0, false, "corner", out, id, [], null, tower_y.call(bk)):
+					id += 1
+					tw_at.append(bk)
+					break
 		for i2 in n:
 			if String(corners[i2][1]).begins_with("g"):
 				continue

@@ -59,6 +59,12 @@ static func bare_ends(design: RegionDesign, rec: Dictionary) -> Array:
 	return out
 
 
+static func _towerless(rec: Dictionary) -> Dictionary:
+	var out := rec.duplicate()
+	out["walls"] = (rec["walls"] as Array).filter(func(w: Dictionary) -> bool: return String(w["side"]) != "corner")
+	return out
+
+
 ## How far the way from the market to each gate leaves the straight line between them.
 static func straight(rec: Dictionary) -> Array:
 	var out: Array = []
@@ -140,7 +146,7 @@ func _run() -> void:
 					var by: Array = low if String(b.get("district", "")) == "outside" else high
 					by[0] += 1
 					by[1] += int(TALL.has(String(b.get("model", b["type"]))))
-			if sample.is_empty() and _gates(rec).size() > 0 and (rec["walls"] as Array).any(func(w: Dictionary) -> bool: return String(w["side"]) == "corner" and SettlementAudit._by_water(d, w["pos"])) and bare_ends(d, rec).is_empty():
+			if sample.is_empty() and _gates(rec).size() > 0 and bare_ends(d, rec).is_empty() and not bare_ends(d, _towerless(rec)).is_empty():
 				sample = [d, rec]
 	_ok("TW0", seen >= list.size() * 3 / 2, "%d towns and cities in %d journeys" % [seen, list.size()])
 	var what := {"TW1": "nothing askew, open or loose", "TW2": "no twin gates", "TW3": "the wall ends at the water in a tower", "TW4": "no quarter of a handful", "TW5": "nobody looks out of the town from the market", "TW6": "no suburb in a row"}
@@ -168,9 +174,20 @@ func _planted(d: RegionDesign, rec: Dictionary) -> void:
 		if String(w["side"]) == "gate" and w["pos"] == g["pos"]:
 			w["dir"] = (w["dir"] as Vector2).rotated(0.7)
 	_ok("P2", SettlementAudit.wall_faults(d, r3).size() > SettlementAudit.wall_faults(d, rec).size(), "planted: a gate turned off its road is named")
-	var r4 := rec.duplicate(true)
-	r4["walls"] = (r4["walls"] as Array).filter(func(w: Dictionary) -> bool: return String(w["side"]) != "corner")
-	_ok("P3", bare_ends(d, r4).size() > 0, "planted: a wall's end without its tower is named")
+	_ok("P3", bare_ends(d, _towerless(rec)).size() > 0, "planted: a wall's end without its tower is named")
+	var lost: Array = []
+	for st6: Dictionary in d.sites:
+		if String(st6.get("settlement", "")) == String(rec["id"]):
+			for q6: Dictionary in (st6["parts"] as Array) + (st6["dress"]["props"] if st6.has("dress") else []):
+				if lost.is_empty() and String(q6["type"]) == "garden" and String(q6.get("of", "")) != "":
+					lost = [q6, q6["pos"]]
+	if not lost.is_empty():
+		var before := SettlementAudit.faults(d, rec).size()
+		lost[0]["pos"] = (lost[1] as Vector2) + ((lost[1] as Vector2) - (rec["pos"] as Vector2)).normalized() * 40.0
+		_ok("P5", SettlementAudit.faults(d, rec).size() > before, "planted: a bed forty metres from its house is named")
+		lost[0]["pos"] = lost[1]
+	else:
+		print("     NOT SEEN: this town has no bed, none is planted")
 	var r5 := rec.duplicate(true)
 	r5["founded_on"] = "market"
 	for w5: Dictionary in _gates(r5):
