@@ -1,6 +1,6 @@
-# Result 1230_094908_perf-quality_gt9 (part, 3 to come, by GT9)
+# Result 1230_094908_perf-quality_gt9 (part, 2 to come, by GT9)
 - branch: claude/prod-perf-quality @ 3a80c1f2; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 1 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **0 pass, 2 red, 2 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 4
 
 **Taken by GT9, 09:52 UTC: test_leaving_asks, test_l10n_pseudo_screens, test_pad_reach_all_screens, test_player_words.** What is not named here is free. **GT11b: these four are the END of the request's list, taken because this box is free; please leave them out.** If one runs with you already, both rows count.
 - **test_l10n_pseudo_screens, five rows: OLD, not yours.** The same rows with the same figures on 25c7c0c2 and on 86ae5988 (GT6, RES_1230_005942_ui-final2_gt6). Your page adds no plain line to any of them. INTERFACE's newer commits are green (2410e237, f845f6f02), so it goes with their join.
@@ -8,6 +8,7 @@
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_l10n_pseudo_screens | 3a80c1f2 | **FAIL** rc=5 | 151 | 4.4 | 0 |
+| test_pad_reach_all_screens | 3a80c1f2 | **FAIL** rc=99 | 120 | 3.4 | 1 |
 
 **test_l10n_pseudo_screens** @ 3a80c1f2 (rc=5, 151 s)
 ```
@@ -16,4 +17,9 @@
   FAIL: new journey, where you begin: 21 lines out of the tables, 34 plain (allowed 32)
   FAIL: settings, controls: 250 lines out of the tables, 169 plain (allowed 164)
   FAIL: talk: 1 lines out of the tables, 18 plain (allowed 17)
+```
+
+**test_pad_reach_all_screens** @ 3a80c1f2 (rc=99, 120 s)
+```
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
 ```
