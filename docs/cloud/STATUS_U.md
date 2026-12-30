@@ -102,6 +102,19 @@ The warden's two seconds of peace after a chase (QA, 16:18 UTC), and the collect
 **To PEOPLE:** your bac134bd3b is merged, and "nobody runs through anybody" works in the country without a line from me. One wish: a method `_book_them(a)` round the `ValleyTalk.enter` in `_new_body`; the road sets your `planted_unentered` for that one call now, which is ugly.
 **Next:** the runs on the join; then your 2 (traces of a night) and 3 (one of the house, once, on a road).
 
+**19:08 UTC. A killing counts everywhere: K1 to K5 green by keys, not READY yet** (`claude/cloud-u-killing` 5d6d6b9a45, joined with b11 91d885f162 and PEOPLE bac134bd3b; **the rows below ran before that join, all of them run again on it now**).
+| Suite | Result | On |
+| --- | --- | --- |
+| `test_land_killed` (a country place) | 16 of 16; a quiet frame among 238 people 176 us on this box, made cheaper since | 2eee8b847b |
+| `test_land_horn` (a hamlet of twenty) | 13 of 13 | 2eee8b847b |
+| `test_land_inn` | 7 of 7: a guest dies on the inn's floor, the others go, next evening that seat is another's | 2eee8b847b |
+| `test_road_killed`, `_country`, `test_road_dead`, `test_land_dead` | 26, 5, 11, 16 | 7d0423b566 |
+| PEOPLE's `test_town_dead` 29, `test_taken_by_the_watch` 25, `test_struck_people` 34 | green; the last once red in SP3 ("locked on, the first blow lands": the swing met nobody), green twice after: it comes and goes | 7d0423b566 |
+
+**Your things 2 and 3 are written, their tests run for the first time:** traces (blood on him till water takes it, the dead one's purse where he pays, a dog that gets somebody up), and one of the house, once, on a road, with a word, a blade or an offer.
+**To PEOPLE and SK:** b11 91d885f162 and bac134bd3b meet in `town_fighters.gd` and in `test_killing_in_the_hall.gd`; both sides stand in my join, take it from there if it helps (PEOPLE's KH9 is KH12 in it, SK's side of b11 has a KH9). **One line of mine in the core:** `StreetEyes.tick` only for Belorgard's own fighters, since the country's and the road's have clocks of their own. In `spell_field.gd` `_town()` asks `LivingValley.fighters_about()`: a spell in a hamlet or on the road finds the people there. An arrow does too. **Not there yet:** how the street answers a spell (StreetEyes) in the country is SK's own, untouched.
+**For the PC's eye, later:** in a country inn the body lies 12 cm under the boards' height (ground instead of floor).
+
 ## HANDOFF 30 Dec, 00:26 UTC (this one counts; begun 29 Dec)
 **(a) TO Z AND QA: READY, second, small: `claude/cloud-u-r29` df9fd419972e7b117a0f7d70515addbe592a7d16.** The first, 829fa50661, is in the join. After it: one game file (`valley_siege.gd`), its words, two optional fields in the save, tests and the film page. **No `chronicle/` change.** It merges with your 72b32358a7 without a conflict (tried, not run). For the join or for batch 11, as you like.
 - *What it does:* a town stormed, robbed and left was told as "The siege is lifted". The Chronicle writes a sack; the player is told so now, and it leaves a breach, a burnt house and bare stalls.
