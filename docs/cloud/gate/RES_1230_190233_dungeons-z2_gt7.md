@@ -1,10 +1,17 @@
 # RES 1230_190233_dungeons-z2_gt7
-- **in work, 7 to go**, GT7, 2026-12-30 19:14 UTC. claude/prod-dungeons-r29-z e92107fb2. **Taken by GT7, 19:03 UTC: test_every_script_loads, test_db_lord_ship, test_db_barrow_king, test_db_trophy, test_db_mouths, test_site_made, test_valley_site_dungeon_mount, test_site_composer, test_site_way_out.** What is not named here is not mine.
+- **in work, 8 to go**, GT7, 2026-12-30 19:16 UTC. claude/prod-dungeons-r29-z e92107fb2. **Taken by GT7, 19:03 UTC: test_every_script_loads, test_db_lord_ship, test_db_barrow_king, test_db_trophy, test_db_mouths, test_site_made, test_valley_site_dungeon_mount, test_site_composer, test_site_way_out.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **2 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **2 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+
+- **`test_db_barrow_king` is red on e92107fb2: 24 of 28.** On other branches it was green to the last (6cde80064, and 32988dd25 today by GT8). The dodger does not beat him (132 s, dead, the king at 28%), the guarding one beats him in 29 s mostly by parries, no sweep came, and BF1 is red. A second run and one on fc1ad3e4a (just before the king's two commits 612b42da0 and c829324aa) are under way; then a run with `circles_mps` alone taken out of `bosses.json`, the nearest suspect by reading only.
 
 ## Red
-none
+- `test_db_barrow_king` rc 1, 126 s, 0 SCRIPT ERROR, peak 3949 MB, 1 beside at start
+    - [FAIL] BK5 beaten by one whose answer is the dodge: 132 s, 0% of his health left, 5 of his kit used, through all three phases -- boss 28%, phase 2, his blows { "dodged": 7 }, flanged_mace
+    - [FAIL] BK5 beaten by one whose answer is the guard: 29 s, 78% of his health left, 0 of his kit used, through all three phases -- boss 0%, phase 2, his blows { "parried": 5, "missed": 1, "blocked": 2 }, flanged_mace
+    - [FAIL] BK5 the blow to be parried, the sweep no guard holds and the dark all came -- ["phase", "tell_heavy", "dark", "breath"]
+    - [FAIL] BF1 planted: with blows that weigh nothing the stranger stands
+    - SUMMARY: 24/28 PASS, 4 FAIL
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
