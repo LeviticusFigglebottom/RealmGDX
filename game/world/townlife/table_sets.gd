@@ -32,7 +32,8 @@ static func meal_at(h: float) -> Array:
 	return ["", 0.0]
 
 
-static func dark(h: float) -> bool:
+static func dark(at_hour: float) -> bool:
+	var h := DayLight.sun_hour(at_hour)
 	return h >= rule("dark_from") or h < rule("dark_to")
 
 

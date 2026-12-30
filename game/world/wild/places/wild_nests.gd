@@ -100,7 +100,8 @@ static func season_of_day(day: int, days_per := WeatherClimateSim.DAYS_PER_SEASO
 
 
 ## How much the beasts move at this hour (activity_by_hour): dawn and dusk high, noon quiet.
-func activity_at(hour: float) -> float:
+func activity_at(at_hour: float) -> float:
+	var hour := DayLight.sun_hour(at_hour)
 	for row_v: Variant in model.get("activity_by_hour", []):
 		var row: Array = row_v
 		if hour >= float(row[0]) and hour < float(row[1]):

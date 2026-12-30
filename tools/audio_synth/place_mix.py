@@ -21,7 +21,7 @@ DATA = ROOT / "data" / "audio" / "places.json"
 AUDIO = ROOT / "game" / "audio"
 AGREE = AUDIO / "world" / "tests" / "places_agree.json"
 NAMES = ["hour", "night", "wind", "gust", "rain", "lightning", "temp", "woods", "shut", "town", "people", "market", "siege", "hearth", "room",
-         "hush", "level", "swell", "ebb", "mouth"]
+         "hush", "level", "swell", "ebb", "mouth", "sun"]
 MOMENTS = {"spring dawn": {"hour": 5.5, "season": "spring"}, "summer noon": {"hour": 13.0, "season": "summer"},
            "autumn dusk": {"hour": 19.5, "season": "autumn"}, "summer night": {"hour": 1.0, "season": "summer"}, "winter day": {"hour": 11.0, "season": "winter"}}
 
@@ -58,6 +58,7 @@ def facts(d: dict, f: dict, t: float = 0.0) -> dict:
     r = d["rule"]
     x = {n: 0.0 for n in NAMES} | {"hour": 12.0, "wind": 0.2, "temp": 14.0, "woods": 0.35, "room": 14.0} | {n: float(v) for n, v in f.items() if n in NAMES}
     x["night"] = night_of(x["hour"])
+    x["sun"] = x["hour"] % 24.0                       # a moment here has no day of the year (DayLight.sun_hour without one)
     x["shut"] = float(f.get("shut", f.get("roof", 0.0) * (r["shut"][0] + r["shut"][1] * f.get("walls", 0.0))))
     x["gust"] = min(1.3, max(0.0, x["wind"] * (1.0 + r["gust"]["depth"] * _waves(r["gust"]["waves"], t))))
     x["swell"] = min(1.0, max(0.0, 0.5 + _waves(r["swell"], t)))

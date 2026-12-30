@@ -19,7 +19,9 @@ static func data() -> Dictionary:
 
 ## One entry for each of `made.beasts` in the same order: {shown, at, yaw, clip}. `hour` 0..24, `hour_s`: seconds of the player's own
 ## time an hour of the day lasts, `t`: seconds of any clock (which clip of a list).
-static func now(id: String, made: Dictionary, hour: float, hour_s: float, season: String, t := 0.0) -> Array[Dictionary]:
+static func now(id: String, made: Dictionary, at_hour: float, clock_hour_s: float, season: String, t := 0.0) -> Array[Dictionary]:
+	var hour := DayLight.sun_hour(at_hour)              # beasts go by the sun, and its hours are longer or shorter than the clock's
+	var hour_s := clock_hour_s / DayLight.pace(at_hour)
 	var out: Array[Dictionary] = []
 	var place: Dictionary = (data().get("places", {}) as Dictionary).get(id, {})
 	var seen := {}

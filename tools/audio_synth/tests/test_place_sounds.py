@@ -104,7 +104,7 @@ def test_planted_a_land_without_hours_is_caught():
     bad = copy.deepcopy(D)
     for part in ("layers", "calls"):
         for r in bad[part].values():
-            r["by"] = [c for c in r.get("by", []) if c[0] not in ("hour", "night", "temp")]
+            r["by"] = [c for c in r.get("by", []) if c[0] not in ("hour", "sun", "night", "temp")]
     assert moved(bad, "temperate_meadow") < 0.05
 
 

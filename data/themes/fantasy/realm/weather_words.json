@@ -54,9 +54,12 @@
   },
   "calls": {
     "wet": ["Children! In, it's wet!", "In with you, it's raining!", "Come in out of the wet!"],
-    "hard": ["Children! Inside, now!", "In, in! Bar the shutters!", "Leave that! Come inside!"]
+    "hard": ["Children! Inside, now!", "In, in! Bar the shutters!", "Leave that! Come inside!"],
+    "before_wet": ["Children! In, before it's here!", "Look at that sky. In with you!", "It's coming over. Come in!"],
+    "before_hard": ["Children! Inside, it's nearly here!", "See that? In, and bar the shutters!", "Leave that! It'll be on us!"]
   },
-  "hamlet_sky": {"washing": ["The washing! Get it in!", "The sheets, quick, before they're soaked.", "Mind the line! It's coming down wet."]},
+  "hamlet_sky": {"washing": ["The washing! Get it in!", "The sheets, quick, before they're soaked.", "Mind the line! It's coming down wet."],
+    "washing_before": ["The washing! Before it's here!", "Look at that sky. The sheets, quick!", "It's coming over. Get the line in!"]},
   "goods": ["Get the cover on!", "Tie it down, quick!", "Mind the cloth!"],
   "passed": ["It's blown over.", "Out you go, it's done.", "There. That's the worst."],
   "ask": "What will the weather do?",
@@ -160,6 +163,24 @@
       "sandstorm": "The edge of the sky has gone yellow. Blowing sand {0}.",
       "heatwave": "No dew, and not a leaf moves. Great heat {0}.",
       "clear": "The birds fly high again. It will clear {0}."
+    },
+    "front": {
+      "rain": "A grey front with rain under it stands in the {0}. It is coming this way.",
+      "sleet": "A raw grey front stands in the {0}, half rain and half ice. It is coming this way. Get under a roof.",
+      "storm": "A black front towers in the {0}, and it flickers. It will be on you before long.",
+      "snow": "The {0} has gone white from the ground up. Snow, and it is coming this way.",
+      "blizzard": "A white wall stands in the {0}, and it is coming fast. Get under a roof.",
+      "sandstorm": "The {0} is one yellow wall, and it is coming fast. Get behind something.",
+      "fog": "A bank of fog comes creeping from the {0}."
+    },
+    "front_night": {
+      "rain": "The stars go out one by one in the {0}. Rain, and it is coming this way.",
+      "sleet": "The stars go out one by one in the {0}, and the air bites. Sleet, and it is coming this way.",
+      "storm": "It flickers in the {0}, and no star stands over it. It will be on you before long.",
+      "snow": "The stars are gone in the {0}, and the air has turned soft. Snow, and it is coming this way.",
+      "blizzard": "The {0} roars in the dark. Get under a roof.",
+      "sandstorm": "The {0} hisses in the dark, and there is grit in the air. Get behind something.",
+      "fog": "The ground goes grey in the {0}. Fog, and it is creeping this way."
     },
     "sleet": "The rain comes half ice. Once it is through your coat, nothing chills you sooner.",
     "mist_evening": "A still evening, and the damp settles in the hollows. There will be mist at dawn.",
