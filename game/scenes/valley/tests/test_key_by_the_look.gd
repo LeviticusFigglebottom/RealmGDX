@@ -12,6 +12,8 @@ extends SceneTree
 ##        theirs both times
 ##   KL6  the same before the recruiting serjeant, the boatman's post, the sellswords' captain and the dice: the one rule for every
 ##        system that reads the key itself. Planted, by nearness: the neighbour at his back has the key
+##   KL8  an unread book on a counter, looked at before the keeper, has the key; read, or not there, the keeper has it. Planted: the
+##        book counts for nothing. And whatever gives way to a keeper somewhere has the key from another side
 ## Planted: the key by his feet again, and people by nearness again: KL1 and KL2 must find it.
 ##   godot --headless --path game --script res://scenes/valley/tests/test_key_by_the_look.gd
 
@@ -114,6 +116,54 @@ func _given_to_keeper(id: String, m: float) -> bool:
 	return id.begins_with("home_look:") and m <= HomeVisits.LOOK_REACH_M and String(_key().get("id", "")) == "home_keeper:" + id.get_slice(":", 1)
 
 
+func _has_a_side(id: String, spot: Vector3) -> bool:
+	for n in 36:
+		for m: float in [0.5, 0.8, 1.1, 1.4]:
+			var from := spot + Vector3.FORWARD.rotated(Vector3.UP, n * TAU / 36.0) * m
+			from.y = lv.world.ground_y_at(from.x, from.z) + 0.05
+			_stand(from, _off(spot, from).normalized())
+			if String(_key().get("id", "")) == id:
+				return true
+	return false
+
+
+## No counter of the village has a book today (skill_teachers.json `shelves`): one is laid there for this row and taken away.
+func _book_on_the_counter(at: Dictionary) -> void:
+	const BOOK := "estate_rolls"
+	var shelves: Dictionary = SkillTeachers.rules()["shelves"]
+	var book := ValleyTeachers._book_of(lv)
+	var got := {"none": [], "laid": [], "planted": [], "read": []}
+	var want := {"none": [], "laid": []}
+	for id: String in at:
+		var site := id.get_slice(":", 1)
+		var kid := "home_keeper:" + site
+		if not id.begins_with("home_look:") or String(_kind.get(id, "")) != "counter" or not at.has(kid) or shelves.has(site + ":counter"):
+			continue
+		var line := _off(at[id], at[kid]).normalized()
+		var from: Vector3 = (at[id] as Vector3) + line * 0.8 + line.cross(Vector3.UP) * 0.15
+		from.y = lv.world.ground_y_at(from.x, from.z) + 0.05
+		_stand(from, _off(at[id], from).normalized())
+		if not lv.interact_candidates().any(func(c: Dictionary) -> bool: return String(c["id"]) == kid):
+			continue
+		want["none"].append(kid)
+		want["laid"].append(id)
+		got["none"].append(String(_key().get("id", "")))
+		shelves[site + ":counter"] = [BOOK]
+		got["laid"].append(String(_key().get("id", "")))
+		HomeVisits.planted_no_book = true
+		got["planted"].append(String(_key().get("id", "")))
+		HomeVisits.planted_no_book = false
+		var mine: Dictionary = book._slots[lv.local_slot]
+		var before: Array = (mine.get("read", []) as Array).duplicate()
+		mine["read"] = before + [BOOK]
+		got["read"].append(String(_key().get("id", "")))
+		mine["read"] = before
+		shelves.erase(site + ":counter")
+	u.check(not (want["laid"] as Array).is_empty() and got["laid"] == want["laid"], "KL8 an unread book on the counter he looks at has the key, at %d counters" % (want["laid"] as Array).size(), got)
+	u.check(got["none"] == want["none"] and got["read"] == want["none"], "KL8 without a book, or with one he has read, the keeper has it", got)
+	u.check(got["planted"] != want["laid"], "KL8 planted: the book counts for nothing, the keeper has the key", got["planted"])
+
+
 ## The other way about: his eyes on the keeper, a piece in front of them in one line with his look, or 4 to 12 degrees off it.
 func _over_a_piece(at: Dictionary) -> Array:
 	var tried: Array[String] = []
@@ -192,6 +242,9 @@ func _run() -> void:
 	print("    ", at.keys())
 	print("    over a counter the keeper goes first at %d of %d places; what gives way there: %s" % [(w[2] as Dictionary).values().reduce(func(a: int, b: int) -> int: return a + b, 0), w[0], w[2]])
 	print("    in front without one place: not asked for %d things (what, how often): %s" % [(w[3] as Dictionary).size(), w[3]])
+	var shut_in: Array = (w[2] as Dictionary).keys().filter(func(id: String) -> bool: return not _has_a_side(id, at[id]))
+	u.check(not (w[2] as Dictionary).is_empty() and shut_in.is_empty(), "KL8 each of the %d pieces that give way to a keeper has the key from another side" % (w[2] as Dictionary).size(), shut_in)
+	_book_on_the_counter(at)
 	var faces := _over_a_piece(at)
 	u.check((faces[0] as Array).size() > 2 and (faces[1] as Array).is_empty(), "KL1 he looks a keeper in the face over a piece, in line or a little beside: the keeper", faces)
 	HomeVisits.planted_hidden = true
