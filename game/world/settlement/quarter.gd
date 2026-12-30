@@ -332,11 +332,13 @@ static func reason(r: Dictionary, q: Dictionary, lie: Dictionary, ways: int, has
 	return String(own[1] if own.size() > 1 and RealmRng.draw_f01(s, ent, K_LAY, 0) > 0.67 else can[0])
 
 
-## How many of the buildings a place of quarters should have found no ground (its homes together count as one).
+## How much of what a place of quarters should have found no ground: its buildings (the homes together count as one), its common thing.
 static func short_of(rec: Dictionary) -> int:
 	var n := 0
 	for why: String in rec["misses"]:
 		n += int(why.begins_with("quarter_"))
+	for q: Dictionary in rec.get("quarters", []):      # and whether its own thing stands in its middle
+		n += int((q["common"] as Dictionary).is_empty() or not bool(q["common"]["first"]))
 	return n if rec.has("quarters") else 0
 
 
