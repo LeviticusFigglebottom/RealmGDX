@@ -95,7 +95,7 @@ func _one(where: String) -> void:
 	var friend: ValleyResidents.Agent = null
 	if where == "by the bar":            # one of them thought the world of him, and is no fighter
 		for x: ValleyResidents.Agent in _grown():
-			if x != a and not tf.rows.has(x.eid) and not tf.runs.has(x.eid) and friend == null:
+			if x != a and not tf.rows.has(x.eid) and String((tf.runs.get(x.eid, {}) as Dictionary).get("what", "away")) == "away" and friend == null:
 				friend = x
 		if friend != null:
 			var s := tf._store()
@@ -125,12 +125,16 @@ func _one(where: String) -> void:
 	var struck := -1.0
 	var watch := -1.0
 	var knelt := false
+	var anybody := ""
 	var stare := {}
 	var most := 0.0
 	var was := {}
 	for k in 600:
 		await _physics(1)
 		v.player_actor.vitals.hp = v.player_actor.vitals.max_hp
+		for y: Dictionary in tf.runs.values():
+			if String(y["what"]) == "kneel" and (y["a"] as ValleyResidents.Agent).pose_kind == &"kneel":
+				anybody = (y["a"] as ValleyResidents.Agent).key
 		knelt = knelt or friend != null and friend.pose_kind == &"kneel" and Vector2(friend.pos.x - at.x, friend.pos.z - at.z).length() < 4.0
 		for r: Dictionary in tf.rows.values():
 			var f: Dictionary = r["f"]
@@ -153,6 +157,8 @@ func _one(where: String) -> void:
 		return
 	if where == "by the bar":
 		ok("KH6", knelt, "a friend of the dead who is no fighter kneels by them", friend.key if friend != null else "nobody")
+	else:
+		ok("KH6", anybody != "", "nobody there is fond of them, and still the one who was nearest kneels", anybody)
 	var drinks: Array = _here().filter(func(x: ValleyResidents.Agent) -> bool: return tf._is_guard(x) and x.seated).map(func(x: ValleyResidents.Agent) -> String: return x.key)
 	ok("KH3", drinks.is_empty() and res.hush_s > 0.0, "no man of the watch sits over his cup, and nobody talks of the day", [drinks, res.hush_s])
 	print("INFO somebody kneels: %s; Marta %s; said '%s'" % [tf.runs.values().filter(func(x: Dictionary) -> bool: return String(x["what"]) == "kneel").map(func(x: Dictionary) -> String: return (x["a"] as ValleyResidents.Agent).key), _inside(res.agent("marta_quillfeather").pos), tf.last_said])

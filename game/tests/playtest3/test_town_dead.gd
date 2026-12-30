@@ -315,6 +315,7 @@ func _after() -> void:
 		return
 	for _i in 40:                    # whoever is at his heels has given up first: while they are, the key is the fight's and the prompt says nothing
 		var chase: Array = tf.rows.values().filter(func(r: Dictionary) -> bool: return bool(r["f"]["aggro"]))
+		tf._blow_at = -1000.0        # (and the watch with its warrant finds no fight to step into)
 		if chase.is_empty():
 			break
 		for r: Dictionary in chase:

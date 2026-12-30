@@ -51,7 +51,7 @@ const LOOK_BACK_S := 9.0
 const GET_UP_S := 0.18                # one after another they leave a hall with a dead man in it
 const KNEEL_M := 0.85
 const KNEELS_S := 60.0
-const NEXT_TO_M := 4.5                # with no friend of theirs in the hall, one who sat as near as this kneels by the dead
+const NEXT_TO_M := 14.0                # with no friend of theirs in the hall, the nearest within this kneels by the dead
 const HUSH_S := 12.0
 const CUPS: Array[StringName] = [&"tankard"]      # let go of before anybody fights, runs or kneels
 const BY_HER_BAR_M := 20.0            # the keeper stays by her bar while he is about and somebody lies dead in her hall
@@ -605,18 +605,25 @@ func _alarm(rec: Dictionary, victim: ValleyResidents.Agent, killing := false) ->
 	if room:
 		_watch_rises(victim)
 	var mourner: ValleyResidents.Agent = null
-	for x: ValleyResidents.Agent in near:
+	var about: Array = near.duplicate()      # and whoever got away from him when they were struck down
+	for y: Dictionary in runs.values():
+		if String(y["what"]) == "away" and y["a"] != victim:
+			about.append(y["a"])
+	for x: ValleyResidents.Agent in about:
 		var id := _pid(x)
-		if room and id != 0 and id != keeper and x.age != "child" and _in_hall(x.pos) and int(s.call(&"opinion", id, vid)) >= FRIEND_PM \
+		if room and id != 0 and id != keeper and x.age != "child" and (_in_hall(x.pos) or runs.has(x.eid)) and int(s.call(&"opinion", id, vid)) >= FRIEND_PM \
 				and (mourner == null or int(s.call(&"opinion", id, vid)) > int(s.call(&"opinion", _pid(mourner), vid))):
 			mourner = x
 	if room and mourner == null:             # nobody there was fond of them: the nearest who is no fighter, if he sat close by
-		for x: ValleyResidents.Agent in near:
+		for x: ValleyResidents.Agent in about:
 			var id := _pid(x)
-			if id != 0 and id != keeper and x.age != "child" and _in_hall(x.pos) and x.pos.distance_to(victim.pos) <= NEXT_TO_M \
+			if id != 0 and id != keeper and x.age != "child" and (_in_hall(x.pos) or runs.has(x.eid)) and x.pos.distance_to(victim.pos) <= NEXT_TO_M \
 					and E.pole(s.get(&"persons")[id].traits, &"bold") < 30 \
 					and (mourner == null or x.pos.distance_squared_to(victim.pos) < mourner.pos.distance_squared_to(victim.pos)):
 				mourner = x
+	if mourner != null and runs.has(mourner.eid):
+		var back := _run(mourner, _beside(victim.pos, mourner.pos), "kneel")
+		back["body"] = victim.pos
 	var hall := _in_hall(victim.pos)
 	for x: ValleyResidents.Agent in near:
 		var id := _pid(x)
