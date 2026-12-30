@@ -1,6 +1,6 @@
 {
- "doc": "Turn me round: the cage turns by eighths under the pole, and is made fast with the pin at the post. Each tale's `home` says what is right: sun (a side drawn for this place, told by where the sun stands over it: clue_n, clue_e, clue_s, clue_w), town (with his back to the nearest town), post (the door to the post). `hours`: when he talks. `wrong`: seven answers, by how many eighths he hangs too far clockwise (1 to 7). share_m: how far off his share may lie; pace_m: one pace.",
- "share_m": [7.2, 8.8, 5.6, 10.4], "pace_m": 0.8, "hours": [20.0, 5.0], "call_m": 13.0,
+ "doc": "Turn me round: the cage turns by eighths under the pole, and is made fast with the pin at the post. Each tale's `home` says what is right: sun (a side drawn for this place, told by where the sun stands over it: clue_n, clue_e, clue_s, clue_w), town (with his back to the nearest town), post (the door to the post). `hours`: when he talks. `wrong`: seven answers, by how many eighths he hangs too far clockwise (1 to 7). share_m: how far off his share may lie, and paces: the same in words.",
+ "share_m": [7.2, 8.8, 5.6, 10.4], "paces": ["nine", "eleven", "seven", "thirteen"], "hours": [20.0, 5.0], "call_m": 13.0,
  "said": "People say that the one in the cage talks at night, and always about the same thing, and that all he wants is to be turned round.",
  "words": {
   "hear": "Answer him", "hear_more": "Ask him again", "turn": "Turn the cage with the pole, one notch", "pin": "Push in the pin at the post", "day": "Look up at the cage", "dig": "Dig here",
@@ -13,7 +13,7 @@
   "clue_w": "\"Seen from here, the sun went down every evening behind my mother's roof, and she would say: well, that's that.\"",
   "looks": "The cage grates round. He looks {dir} now.",
   "back": "The pin springs out, the chain unwinds, and he swings back with his face to the town.",
-  "paces": "\"My share is yours. {n} paces from right under me, the way I am looking. It is not deep. I was in a hurry.\"",
+  "paces": "\"My share is yours. It lies {n} paces from right under me, the way I am looking. It is not deep. I was in a hurry.\"",
   "found": "Your blade strikes something that is not a stone."
  },
  "ends": [
@@ -60,7 +60,7 @@
     "clue_post": "Turn me so that the door is towards the thing I hang from. The post, or the nearest leg, whatever they had. Then I can get my arms round it, and slide.",
     "looks": "The cage grates round. The door looks {dir} now.",
     "back": "The pin springs out, the chain unwinds, and he goes round once, twice, with his eyes shut.",
-    "paces": "He puts his arms round the wood and comes down it like a sack. \"Under the turf,\" he says, when he has finished kissing the ground. \"{n} paces from right under the cage, the way the door looks. Halves?\" Then he looks along the road, and does not wait for the halves."},
+    "paces": "He puts his arms round the wood and comes down it like a sack. \"Under the turf,\" he says, when he has finished kissing the ground. \"It is {n} paces from right under the cage, the way the door looks. Halves?\" Then he looks along the road, and does not wait for the halves."},
    "wrong": ["\"Nearly! I can touch it with a finger. I do not weigh as little as a finger.\"",
     "\"If I step out there I shall be flat. Think of a door. Think of what is in front of it.\"",
     "\"That is a lovely view. I have had it since Tuesday.\"",

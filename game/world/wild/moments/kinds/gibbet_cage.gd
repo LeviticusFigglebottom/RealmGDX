@@ -217,7 +217,7 @@ func _pin() -> void:
 
 
 func _tell_paces() -> void:
-	say("paces", {"n": str(roundi(float((doc["share_m"] as Array)[num("far")]) / rule("pace_m")))})
+	say("paces", {"n": String((doc["paces"] as Array)[num("far")])})
 
 
 ## The first of its distances where the ground is free.
