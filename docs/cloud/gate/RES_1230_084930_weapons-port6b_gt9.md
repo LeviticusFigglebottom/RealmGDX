@@ -1,6 +1,6 @@
 # Result 1230_084930_weapons-port6b_gt9 (part, 1 to come, by GT9)
 - branch: claude/prod-weapons-port-1229 @ a5859c32; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **6 pass, 3 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **6 pass, 4 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 1 name(s) not on the branch, not run.
 
@@ -21,6 +21,7 @@ test_valley_under_fire runs on your newer de995b3856 instead (1230_091105_weapon
 | test_big_foe_camera | a5859c32 | **FAIL** rc=53 | 78 | 3.2 | 0 |
 | test_brace | a5859c32 | pass | 86 | 3.3 | 0 |
 | test_db_boss_answers | a5859c32 | **FAIL** rc=1 | 1119 | 3.9 | 0 |
+| test_db_boss_duels | a5859c32 | **FAIL** rc=1 | 1013 | 5.5 | 0 |
 | test_db_bosses_unit | a5859c32 | **FAIL** rc=1 | 66 | 3.5 | 0 |
 | test_quarter | a5859c32 | pass | 48 | 3.5 | 0 |
 | test_throwing [--fixed-fps 60] | a5859c32 | pass | 151 | 4.6 | 0 |
@@ -77,6 +78,12 @@ test_valley_under_fire runs on your newer de995b3856 instead (1230_091105_weapon
 ```
   [FAIL] BA2 every blow can be dodged, a gaze turned from -- ["bone_lich/2 gaze"]
 SUMMARY: 8/9 PASS, 1 FAIL
+```
+
+**test_db_boss_duels** @ a5859c32 (rc=1, 1013 s)
+```
+  [FAIL] DD4 a won fight lasts 15 to 240 s -- ["cult_hierophant/parry:13"]
+SUMMARY: 14/15 PASS, 1 FAIL
 ```
 
 **test_db_bosses_unit** @ a5859c32 (rc=1, 66 s)
