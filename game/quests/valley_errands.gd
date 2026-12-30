@@ -92,10 +92,10 @@ static func giver_word(key: String) -> String:
 	return String((giver_doc().get("words", {}) as Dictionary).get(key, ""))
 
 
-## The work of giver_work.json alone: a row with `ways` is a resident's errand (asked_rows), though the same person may ask both.
+## The work of giver_work.json alone (a row nobody gives is the board's, a mod's among them: it is no townsman's to offer or to let lapse): a row with `ways` is a resident's errand (asked_rows), though the same person may ask both.
 func _giver_rows(giver: String) -> Array:
 	var for_him := acting_for(giver)
-	return rows().filter(func(r: Dictionary) -> bool: return giver != "" and String(r.get("giver", "")) in [giver, for_him] and not r.has("ways"))
+	return rows().filter(func(r: Dictionary) -> bool: return giver != "" and String(r.get("giver", "")) in ([giver] if for_him == "" else [giver, for_him]) and not r.has("ways"))
 
 
 ## Why a person of the town is not there: "levy" (marched with the host), "fell", or "" for one who is (RealmWatch).
