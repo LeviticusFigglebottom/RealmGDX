@@ -20,6 +20,7 @@ My orders let me push to RES pages and STATUS_GT4 only, not to INBOX_Z: **every 
 - **OLD** row 176 test_pack_story_play M1, two rows: the row counts eight story lines, the game has twelve (beams, below, count, crown, drum, faith, guilds, halls, past, petition, war, wild); the same twelve files stand in data/stories/lines on 86ae59887d (compared, not run there), and with the mod there are thirteen, one more, as meant. The test's: 12 and 13 for 8 and 9, or better the difference alone.
 - **OLD** row 218 test_journey_continuity JC15 (F7 to the inn and back changes the Chronicle's hash): the same row with the very same two values on 9ea60e94, 25 December, in T's table of known reds (RES_1225_111441_z-b9-core_gt4).
 - **OLD** row 518 test_fix_defeat DW1 (the pack downs him, standing still at the den): falls out differently from run to run, on 86ae59887d too: red there with GT3 (RES_1229_225045_weapons-round2_gt3), green there with GT6 (RES_1229_235501_weapons-round2b_gt6). The other 13 rows are green here.
+- **OLD** row 566 test_war_preset_old, 0 of 2 and a SCRIPT ERROR of the test (test_war_presets.gd:151): the same in every line on 86ae59887d. The crown "A Beset Crown" of this seed is at peace ("If war comes ..."), so the row that wants a war on the card fails and no envoy ever sets out. No earlier verdict on the hub: nobody has said yet whether the preset ought to begin at war (then it is the game's) or the test's seed has drifted.
 
 Row 2, raw_rng_lint check (Python): pass: 0 errors; 0 global or unseeded uses in 0 files
 
