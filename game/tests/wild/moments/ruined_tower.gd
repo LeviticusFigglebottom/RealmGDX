@@ -4,7 +4,6 @@ extends RefCounted
 const END := "one"
 const HOUR := 18.5
 const FIRST := "wait"
-const LIVING := 90.0                       # seconds he may take for all of it
 
 
 ## The tower's own way in and up, by its hooks.
@@ -36,9 +35,12 @@ static func wrong(t: Variant, p: Variant, m: PlaceMoment) -> void:
 	await t.do(p, m, "wait", 60.0)
 	var got: int = await _climb(t, p, m, 5)
 	t._gate("RT2", got == 5 and m.num("steps") == 5, "where a bird has sat it bears", "%d steps; he %.2f m over the last proper one" % [got, m.me().y - m.start.y])
-	await p.walk_keys(m.way[7] - Vector3(0.0, 9.0, 0.0), 0.2, 3.0)
+	for i in 12:                              # on, without waiting for a bird, and not a step farther than it takes
+		if m.num("falls") == 0:
+			await p.walk_keys(m.way[8] - Vector3(0.0, 9.0, 0.0), 0.2, 0.25)
 	await t.until(p, func() -> bool: return m.num("falls") > 0, 3.0)
-	t._gate("RT3", m.num("falls") == 1 and m.flat(m.me(), m.start) < 1.0 and absf(m.me().y - m.start.y) < 0.6 and m.ended() == 0, "where none has sat there is nothing, and he is back on the last proper step", str(m.pm.said.slice(-1)))
+	await p.frames(20)
+	t._gate("RT3", m.num("falls") == 1 and m.flat(m.me(), m.start) < 1.0 and absf(m.me().y - m.start.y) < 0.6 and m.ended() == 0, "where none has sat there is nothing, and he is back on the last proper step", "%d falls, %.2f m off, %.2f m over; %s" % [m.num("falls"), m.flat(m.me(), m.start), m.me().y - m.start.y, m.pm.said.slice(-1)])
 
 
 static func half(t: Variant, p: Variant, m: PlaceMoment) -> void:

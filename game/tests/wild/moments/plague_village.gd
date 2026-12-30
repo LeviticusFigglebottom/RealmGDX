@@ -5,10 +5,24 @@ const HOUR := 10.0
 const FIRST := "a"
 
 
-## Every door looks toward the way in, so there is a house between one and the next: out into the lane, along it, and in again.
+## Every door looks toward the way in, so there is a house between one and the next: out into the lane, along it, and in again. The cart
+## stands across from the foremost house on the left, and the well before it: to that door and from it one goes round by the barricade.
 static func _to(p: Variant, m: PlaceMoment, at: Vector3) -> void:
-	for z: float in [m.local(m.me()).y, m.local(at).y]:
-		await p.walk_keys(m.at(2.0, z), 0.8, 20.0)
+	var from: Vector2 = m.local(m.me())
+	var to: Vector2 = m.local(at)
+	if from.distance_to(to) < 2.0:
+		return
+	var by: Array[Vector2] = []
+	if from.x < -2.5 and from.y > 5.0:
+		by.append_array([Vector2(-7.0, 13.6), Vector2(2.4, 13.6)])
+	elif from.y < 14.0:
+		by.append(Vector2(2.4, from.y))
+	if to.x < -2.5 and to.y > 5.0:
+		by.append_array([Vector2(2.4, 13.6), Vector2(-7.0, 13.6)])
+	else:
+		by.append(Vector2(2.4, to.y))
+	for q: Vector2 in by:
+		await p.walk_keys(m.at(q.x, q.y), 0.8, 20.0)
 
 
 ## At a door for the first time he hears only what goes on in there; the second time he says his word.

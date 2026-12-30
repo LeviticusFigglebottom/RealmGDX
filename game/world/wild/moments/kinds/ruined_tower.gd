@@ -19,6 +19,7 @@ var _fly_s := -1.0                        # the bird on its way down to step `re
 var _from := Vector3.ZERO
 var _birds: Array = []
 var _floor := INF
+var _sore_s := 0.0
 
 
 func ready() -> void:
@@ -177,7 +178,8 @@ func near(dt: float, p: Vector3) -> void:
 	_fly(dt)
 	if not going or pm._asking == self:
 		return
-	if flat(p, start) > rule("gone_m") or p.y < start.y - 9.0:
+	_sore_s -= dt
+	if flat(p, start) > rule("gone_m") or p.y < start.y - 1.2 and _stands():      # down the tower's own stair again
 		again()
 		return
 	for i in ready_n:
@@ -190,7 +192,7 @@ func near(dt: float, p: Vector3) -> void:
 	if flat(p, start) < 0.7 and p.y > start.y - 0.4 and _on >= 0 and flat(p, way[_on]) > 0.7:
 		_on = -1
 	var stood := way[_on] if _on >= 0 else start
-	if p.y < stood.y - rule("fall_m"):
+	if p.y < stood.y - rule("fall_m") and not _stands():
 		_falls()
 		return
 	if _on != ready_n - 1 or ready_n >= way.size() or _fly_s >= 0.0:
@@ -201,6 +203,12 @@ func near(dt: float, p: Vector3) -> void:
 	if _still_s > rule("still_s"):               # he has stood still: one of them comes down before him
 		_fly_s = 0.0
 		_from = _birds[0]["pos"]
+
+
+## Has he ground under him? (On a stage nobody has a body that falls: there he has none as soon as he is too low.)
+func _stands() -> bool:
+	var a := lv.get(&"player_actor") as CharacterBody3D
+	return a != null and is_instance_valid(a) and a.velocity.y > -2.5
 
 
 ## A step that has borne him bears for good.
@@ -251,7 +259,9 @@ func _falls() -> void:
 	cue("wing", me(), 6.0, 0.8)
 	cue("caw", me(), 4.0, 0.9)
 	_down()
-	give({"hurt": 0.03})
+	if _sore_s <= 0.0:                            # (whoever runs out there again at once has learned nothing, and is not beaten for it)
+		give({"hurt": 0.03})
+	_sore_s = 12.0
 	if ready_n > num("steps"):                    # the one that sat there is gone too
 		ready_n = num("steps")
 		gone("step%d" % ready_n)
