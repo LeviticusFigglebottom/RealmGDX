@@ -1884,7 +1884,12 @@ func _in_time(space: PhysicsDirectSpaceState3D, feet: Vector3, pivot: Vector3, w
 		_tp_guard_query.exclude = _tp_probe_query.exclude
 		_tp_guard_query.transform = Transform3D(Basis.IDENTITY, from)
 		if ahead.y > 0.0 and not space.intersect_shape(_tp_guard_query, 1).is_empty():
-			continue                             # (it will not go there)
+			# In stone there: as far on its way as it can go.
+			_tp_guard_query.transform = Transform3D(Basis.IDENTITY, pivot)
+			_tp_guard_query.motion = from - pivot
+			var got := space.cast_motion(_tp_guard_query)
+			_tp_guard_query.motion = Vector3.ZERO
+			from = pivot + (from - pivot) * (float(got[0]) if got.size() == 2 else 0.0)
 		_tp_probe_query.transform = Transform3D(Basis.IDENTITY, from)
 		_tp_probe_query.motion = turn * want
 		var r := space.cast_motion(_tp_probe_query)
