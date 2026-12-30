@@ -105,6 +105,11 @@ func _amid() -> Vector3:
 	return hook("inside").get("pos", over(3.0, 1.0, -1.6))
 
 
+func bank() -> Vector3:                   # the ice before the drift, wherever the place's own spot has been moved to
+	var s := PoiBody.spot_of(kind)
+	return at(s.x, s.y)
+
+
 ## His seat by the steering oar, on the ship as she lies now.
 func helm() -> Vector3:
 	return _on_ship(Vector3(0.0, Body.ICE + 0.06, Body.ABOARD * _long * 0.5 + 0.1) if not _row else Vector3(-1.2, Body.ICE + 0.06, 2.4))
@@ -392,7 +397,7 @@ func _ashore() -> void:
 			best = q
 	_rise()
 	if flat(best, _home_at) < CLEAR_M:                    # not among the slabs round her bed
-		best = spot()
+		best = bank()
 	bear(best + Vector3(0.0, 0.05, 0.0) - p)
 	put("up", 0)
 	again()
@@ -545,7 +550,7 @@ func chose(c: String) -> void:
 			if not _there:
 				return
 			var p := me()
-			var to := spot()
+			var to := bank()
 			if c == "went":                               # on the ice's edge, beside where she lay
 				to = foot(_on_ship(Vector3(5.0, 1.0, -3.0)))
 				sound("hull_lift", _at, 4.0, 0.8, 90.0)

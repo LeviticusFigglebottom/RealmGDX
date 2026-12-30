@@ -205,6 +205,9 @@ static func _crew(c: PoiCanvas, e: PoiCanvas, spec: Dictionary, f: D.Frame, l: D
 				var out := Vector3(side * (l.half(u, 1.0) + 2.6), l.rail(u) - 1.15, z - 1.2)
 				if absf(f.w(out).x) < 2.4 and f.w(out).z > 0.0:
 					out = out.lerp(hand, 0.5)                    # by the drift they stand short in the snow
+				if D.used(spec, "mo_sit"):                       # shipped: they lie inboard, along her side
+					hand = Vector3(side * (hw - 0.05), ICE + 1.0, z + 0.9)
+					out = Vector3(side * (hw - 0.1), ICE + 0.95, z - 1.0)
 				o.bar("timber", hand, out, 0.11)
 				o.box("plank", out - Vector3(0.12, 0.16, 0.2), out + Vector3(0.12, 0.16, 0.2))
 			var sh := l.at(u, 1.0, side) + Vector3(side * 0.12, -0.02, 0.45)

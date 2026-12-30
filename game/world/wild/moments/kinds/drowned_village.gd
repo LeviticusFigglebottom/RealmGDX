@@ -80,6 +80,11 @@ func stone() -> Vector3:
 	return hook_at("act:read", 2.6, 12.4)
 
 
+func bank() -> Vector3:                   # dry land before the boards, wherever the place's own spot has been moved to
+	var s := PoiBody.spot_of(kind)
+	return at(s.x, s.y)
+
+
 func door() -> Vector2:                   # before the tower's door, in the body's metres
 	var h := hook("act:view")
 	return local(h["pos"]) if not h.is_empty() else Vector2(7.0, 1.0)
@@ -388,13 +393,13 @@ func _break(key: String) -> void:
 
 func _over(p: Vector3) -> void:
 	if _sat and flat(p, _table) < 4.0:
-		bear(spot() - p)
-		sound("pl_drowned", spot(), 0.0)
+		bear(bank() - p)
+		sound("pl_drowned", bank(), 0.0)
 		end("supper")
 	elif not safe(p):
 		sound("water_submerge_1", p, 4.0)
 		sound("cough", p)
-		bear(spot() - p)
+		bear(bank() - p)
 		give({"hurt": 0.05})
 		_break("caught")
 	elif 0 in _asked:

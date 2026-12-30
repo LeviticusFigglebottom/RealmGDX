@@ -20,11 +20,18 @@ static func _step(p: Variant, m: PlaceMoment, q: Vector3) -> void:
 
 static func _up(p: Variant, m: PlaceMoment) -> void:
 	if p.v.player_actor.global_position.y - m.floor_y < 2.0:
-		await p.walk_keys(m.spot(), 0.3, 40.0)                  # the boards are not much wider than he is: from their foot, and along their middle
+		await p.walk_keys(m.bank(), 0.3, 40.0)                  # the boards are not much wider than he is: from their foot, and along their middle
 		var d: Vector2 = m.door()
 		var s: Vector2 = PoiBody.spot_of(m.kind)
-		for k: float in [0.25, 0.5, 0.75, 0.95]:
-			await p.walk_keys(m.at(lerpf(s.x, d.x, k), lerpf(s.y, d.y, k)), 0.35, 12.0)
+		if m.flat(m.me(), m.bank()) > 0.5:
+			print("    the bank: he is at %s, the place's own spot is %s" % [m.local(m.me()), m.local(m.spot())])
+		print("    the foot of the boards, along them: %s" % str(range(14).map(func(i: int) -> String: return "%.2f" % (m.at(lerpf(s.x, d.x, i * 0.025), lerpf(s.y, d.y, i * 0.025)).y - m.floor_y))))
+		for k: float in [0.1, 0.25, 0.5, 0.75, 0.95]:
+			var q := m.at(lerpf(s.x, d.x, k), lerpf(s.y, d.y, k))
+			await p.walk_keys(q, 0.35, 12.0)
+			var a: Vector3 = p.v.player_actor.global_position
+			if absf(a.y - q.y) > 0.4 or m.flat(a, q) > 0.8:
+				print("    the boards: at %.2f he is at %s, %.2f over the floor; there it is %s, %.2f; the land %.2f" % [k, m.local(a), a.y - m.floor_y, m.local(q), q.y - m.floor_y, PlaceMoments.ground(m.lv, a) - m.floor_y])
 		for q: Vector3 in _way(m):
 			await _step(p, m, q)
 	await p.walk_keys(m._belfry(), 0.5, 12.0)
@@ -66,8 +73,8 @@ static func wrong(t: Variant, p: Variant, m: PlaceMoment) -> void:
 	await t.until(p, func() -> bool: return m._rung >= 4, 20.0)
 	var high: float = m._face()
 	await t.until(p, func() -> bool: return not m.on(), 30.0)
-	t._gate("DV3", m.pm.said.has(m.word("caught")) and high > -0.1 and m.ended() == 0 and m.num("up") == 0 and m.flat(m.me(), m.spot()) < 2.0, "who stays in the street is put on the bank; that evening is spent",
-		"%.1f m from the spot, said %s" % [m.flat(m.me(), m.spot()), str(m.pm.said.slice(-1))])
+	t._gate("DV3", m.pm.said.has(m.word("caught")) and high > -0.1 and m.ended() == 0 and m.num("up") == 0 and m.flat(m.me(), m.bank()) < 2.0, "who stays in the street is put on the bank; that evening is spent",
+		"%.1f m from there, said %s" % [m.flat(m.me(), m.bank()), str(m.pm.said.slice(-1))])
 	t._gate("DV4", not m.calls(), "and it does not call again before tomorrow")
 	for q in m.asks().size():                                 # (every word of this tale that a script makes up from two pieces)
 		for k: String in ["", "_who", "_text", "_true", "_kind", "_true_a", "_kind_a"]:
@@ -100,7 +107,7 @@ static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
 		await p.press_card("kind" if q == 2 else "true")
 		await p.frames(6)
 	t._gate("DV7", str(m._asked) == "[1, 1, 2]" and m._bell > 0.0, "three answers are given, and the bell is not far", str(m._asked))
-	await p.walk_keys(m.spot(), 0.8, 30.0)
+	await p.walk_keys(m.bank(), 0.8, 30.0)
 	await t.until(p, func() -> bool: return m.ended() != 0, 60.0)
 
 

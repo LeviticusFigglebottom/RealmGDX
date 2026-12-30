@@ -56,7 +56,10 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		var on := run / (from.z - to.z)                      # so far it goes for every metre towards the water
 		var p0 := from + on * (from.z - BANK - 1.7)
 		var p1 := from + on * (from.z - BANK - 0.9)
-		D.ramp(c, "plank", Vector3(p0.x, 0.0, p0.z), Vector3(p1.x, BOARDS, p1.z), 1.25)
+		if c.ground_m(p0.x, p0.z) < c.gy:
+			_foot(c, Vector2(p1.x, p1.z), Vector2(p0.x - p1.x, p0.z - p1.z).normalized())
+		else:
+			D.ramp(c, "plank", Vector3(p0.x, 0.0, p0.z), Vector3(p1.x, BOARDS, p1.z), 1.25)
 		D.boardwalk(c, Vector3(p1.x, BOARDS, p1.z), to, 1.25, FOOT, gone * 0.4)
 		for q in 5:
 			var w := from + run * (0.2 + 0.2 * float(q))
@@ -84,6 +87,24 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 			D.lantern(e, f.w(Vector3(0.4, 1.6, 0.0)), true, 6.0, 1.0)
 			f.box("accent", Vector3(-0.16, 1.0, -0.16), Vector3(0.16, 1.3, 0.16))
 	D.settle(c, e, gone, WATER)
+
+
+## Where the bank falls away the boards' foot goes down to it, a foot for two along: it had ended at the floor's height, and the land lay
+## 0.7 m under that, so that nobody came up (found by keys on seed 5).
+static func _foot(c: PoiCanvas, top: Vector2, d: Vector2) -> void:
+	var hw := 0.625
+	for k in range(c.vk(top.y - 1.0), c.vk(top.y + 3.8)):
+		for i in range(c.vi(top.x - 3.6), c.vi(top.x + 3.6)):
+			var p := Vector2((float(i - c.cx) + 0.5) * PoiCanvas.S, (float(k - c.cz) + 0.5) * PoiCanvas.S) - top
+			var t := p.dot(d)
+			if t < -0.05 or t > 3.6 or absf(p.x * d.y - p.y * d.x) > hw:
+				continue
+			var y := c.gy + int(roundf((BOARDS - t * 0.5) * PoiCanvas.INV)) - 1
+			var l := c.ground_at(i, k)
+			if y < l:
+				continue
+			c.fill("soil", i, maxi(l - 2, 1), k, i, y, k)
+			c.fill_id(c.shade("plank", int(t / 0.1875) / 3, 3, 1), i, y, k, i, y, k)
 
 
 ## Square, leaning, its foot in the silt: a stair round the walls, the bell chamber, a roof in the people's way.

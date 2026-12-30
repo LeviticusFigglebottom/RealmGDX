@@ -88,7 +88,7 @@ static func wrong(t: Variant, p: Variant, m: PlaceMoment) -> void:
 
 ## Four beats: her men have stirred when he saves.
 static func half(t: Variant, p: Variant, m: PlaceMoment) -> void:
-	await p.walk_keys(m.spot(), 0.6, 60.0)
+	await p.walk_keys(m.bank(), 0.6, 60.0)
 	await _aboard(p, m)
 	await t.to_spot(p, m, "beat")
 	await _beats(t, p, m, 4, 2.2)
@@ -104,7 +104,7 @@ static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
 	if not m.in_hours():
 		await t.to_hour(p, 21.0)
 	if m.flat(m.me(), m._ways()) > 9.0:
-		await p.walk_keys(m.spot(), 0.6, 60.0)
+		await p.walk_keys(m.bank(), 0.6, 60.0)
 	t._gate("FS8", await _begin(t, p, m), "and goes again")
 	var tent: Vector3 = m._tent_at()
 	for i in 500:
