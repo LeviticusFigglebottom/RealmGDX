@@ -163,6 +163,9 @@ static func leap_of(plan: Dictionary, body: String, leaps: Array) -> Array:
 	var worst := -INF
 	var where := ""
 	var n := 0
+	var each := PackedFloat32Array()       # the worst of every moment, over all landings
+	each.resize(21)
+	each.fill(-99.0)
 	for to in RoostBeast.landings(ledge):
 		n += 1
 		to.y = maxf(0.0, float(RoostBeast.top_at(vol, Vector3(to.x, float(ledge.y) + 24.0, to.z))))
@@ -181,9 +184,12 @@ static func leap_of(plan: Dictionary, body: String, leaps: Array) -> Array:
 					while y < sz.y and vol.get_voxel(x, y, z) == 0:
 						y += 1
 					var through := float(tall[q][ring]) + GAP_M - (float(y) - at.y) * S
+					each[i] = maxf(each[i], through)
 					if through > worst:
 						worst = through
 						where = "landing %d, %.0f of a hundred of the way, %d m from her middle, %s" % [n, u * 100.0, ring, "the sky" if y >= sz.y else "rock"]
+	if worst > 0.0:
+		where += "; moment by moment %s" % " ".join(Array(each).map(func(v: float) -> String: return "%.1f" % v))
 	return [worst, where]
 
 

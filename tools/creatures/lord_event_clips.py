@@ -222,11 +222,12 @@ def leap(spec):
     slink["body"] = [2, 0, 0, 0, bed["body"][4] + .4 * u, 2.0 * u]
     push = dict(slink, body=[8, 0, 0, 0, bed["body"][4] + 1.4 * u, 4.0 * u], jaw=six([10]))
     push.update({n: [round(six(bed.get(n, []))[0] * .3, 2), round(six(bed.get(n, []))[1] * .3, 2), 0, 0, 0, 0] for n in bed if n.startswith("tail")})
-    wings = between(level, glide["pose"], .30, "wing")
-    opens = dict(between(push, glide["pose"], .6), **between(bed, wings, .75, "wing"))
-    opens.update({n: v for n, v in wings.items() if n.endswith("_l")})          # the torn one first: half way it would stand up
+    # no wider than the hall: forty metres of wing do not go into a sink of thirty-four, and at the edge there is less yet
+    laid = C["stand"]["pose"]
+    wings = between(laid, level, .45, "wing")
+    opens = dict(between(push, glide["pose"], .6), **between(laid, level, .12, "wing"))
     air = dict(glide["pose"], **wings)
-    brakes = dict(between(glide["pose"], land[2]["pose"], .8), **between(wings, land[3]["pose"], .5, "wing"))
+    brakes = dict(between(glide["pose"], land[2]["pose"], .8), **between(wings, land[3]["pose"], .4, "wing"))
     feet = lies["feet"]
     crawl = {n: [v[0] * 1.3, v[1] + (.0 if n[0] == "h" else .2 * u), v[2] + (2.2 * u if n[0] == "f" else .6 * u)] for n, v in feet.items()}
     shove = {n: [v[0] * 1.2, v[1] + (2.0 * u if n[0] == "f" else 0), v[2] + (3.0 * u if n[0] == "f" else -3.0 * u), 30] for n, v in feet.items()}
