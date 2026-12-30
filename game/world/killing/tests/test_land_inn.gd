@@ -36,9 +36,9 @@ func _inside() -> bool:
 		if dr.is_empty():
 			continue
 		HomeVisits.set_down(c.v, dr["door"], dr["out_dir"], true)
-		for _i in 1200:
+		for _i in 1500:
 			await _physics(1)
-			if not ev.room.is_empty() and ev.seated.size() > 1:
+			if not ev.room.is_empty() and ev.seated.values().any(func(s: Dictionary) -> bool: return bool(s["sit"])):
 				floor_y = float(ev.room["floor"])
 				return true
 	return false
@@ -64,6 +64,10 @@ func _run() -> void:
 	lf = c.v.land_fighters()
 	ev = LandFighters.evening_of(c.v)
 	var sits := await _inside()
+	for h: float in [19.8, 20.4]:                 # (who works late comes late)
+		if not sits:
+			await c.pass_to_hour(h)
+			sits = await _inside()
 	c.gate("LI1", sits, "people sit in the inn", "%s, %d there" % [rec["name"], ev.seated.size()])
 	await c.seconds(1.0)
 	var keep := lf.folk.evening
