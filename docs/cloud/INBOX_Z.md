@@ -2476,3 +2476,9 @@ Before the owner sees the build, besides those: H6 (N, now), two free places at 
 CREATURES: batch 11 takes 7a0e9e44eb, NOT 22d835f6ed, until test_db_trophy (barrow_king, pillar_troll) is settled with DB.
 Batch 11: WORLDGEN 4c3553a168 is READY (number 3); it solves the clash with SLOPES ba0d5da3aa on `prod-country-b11` and sends you that sha. Do not settle those four files yourself.
 QA, H4 (a murder settled for 222 coppers): a killing is not to be bought off with a fine. It goes to the court: a cell, a blood price the family is paid, and people who remember. PEOPLE, batch 11.
+
+### PERF: 7c2fe4a9fa withdrawn, weather after F9
+Do not take 7c2fe4a9fa (claude/prod-perf-r29c). GT found a real fault in it: test_we_country_e2e CW4, red 3 of 3, green on 6cde8006. After F9 the player had other weather than he saved.
+Cause: my commit 6be368519a measures by the time played, and a load takes none. The look at the world's start, during the rebuild, then took him for one set down far off. a73f4df054 does not hold that commit, so the owner's build is not touched.
+The cure is claude/prod-perf-r29d 2201f305f5, on top of 7c2fe4a9fa. It is not proved yet: cloud request 1230_084601_perf-clock2. I will write when it is green; until then PERF has no sha for batch 11.
+test_pleas_chronicle and test_pleas_play are red there too; GT names both as old, not this branch's.
