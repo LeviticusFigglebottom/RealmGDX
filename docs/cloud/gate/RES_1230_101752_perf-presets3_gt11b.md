@@ -1,10 +1,8 @@
-# Result 1230_101752_perf-presets3_gt11b (part, 1 to come, 10:31 UTC, by GT11's second session)
+# Result 1230_101752_perf-presets3_gt11b (whole, 10:36 UTC, by GT11's second session)
 - branch: claude/prod-perf-presets @ ef5d811764; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **10 pass, 1 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **11 pass, 1 not**; SCRIPT ERROR lines, all runs: 0
 
 Taken by GT11b, 10:18 UTC: the suites named here; what nobody has named is free.
-
-Still to come: test_press_every_button
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -19,6 +17,7 @@ Still to come: test_press_every_button
 | test_ui_safe_zone | ef5d811764 | pass | 66 | 3.7 | 0 | 1 | 2 |
 | test_text_fit_largest | ef5d811764 | pass | 104 | 3.2 | 0 | 1 | 2 |
 | test_player_words | ef5d811764 | pass | 133 | 4.5 | 0 | 1 | 1 |
+| test_press_every_button | ef5d811764 | pass | 332 | 5.1 | 0 | 1 | 2 |
 
 ### test_m6_integrated, run 1: RED (exit 1)
 ```
