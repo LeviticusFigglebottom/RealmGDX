@@ -33,16 +33,16 @@ func ready() -> void:
 		pm.carried = {"what": GLOW, "kind": kind, "until": num("end_day") + int(rule("glow_days")), "color": pm.colour(self, "crystal")}
 
 
-## Low flat places between the banks, at least three metres from one another: the body's pans, asked of its own floor.
+## Low flat places with a bank round them, at least three metres from one another: the body's pans, asked of its own floor.
 func _find() -> PackedVector3Array:
 	var y := {}
-	for i in range(-18, 19):
-		for k in range(-22, -2):
+	for i in range(-29, 30):
+		for k in range(-23, 9):
 			y[Vector2i(i, k)] = at(float(i) * 0.5, float(k) * 0.5).y
 	var out: PackedVector3Array = []
 	for tries: float in [0.05, 0.17, 0.4, 9.0]:          # (a heap of salt in it, or a land that slopes: then less even will do)
-		for k in range(-20, -4):
-			for i in range(-16, 17):
+		for k in range(-20, 6):
+			for i in range(-26, 27):
 				var lo := INF
 				var hi := -INF
 				for dk in range(-1, 2):
@@ -50,7 +50,7 @@ func _find() -> PackedVector3Array:
 						var h: float = y[Vector2i(i + di, k + dk)]
 						lo = minf(lo, h)
 						hi = maxf(hi, h)
-				if hi - lo > tries or tries < 1.0 and hi > floor_y + 0.32:
+				if hi - lo > tries or tries < 1.0 and _banks(y, Vector2i(i, k), hi) < 4:
 					continue
 				var p := over(float(i) * 0.5, hi - floor_y + 0.01, float(k) * 0.5)
 				var free := true
@@ -61,6 +61,20 @@ func _find() -> PackedVector3Array:
 					if out.size() >= int(rule("pans")):
 						return out
 	return out
+
+
+## On how many of its four sides a bank stands within a pan's breadth.
+static func _banks(y: Dictionary, q: Vector2i, h: float) -> int:
+	var n := 0
+	for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		for s in range(2, 16):
+			var o: float = y.get(q + d * s, -INF)
+			if o == -INF:
+				break
+			if o > h + 0.1 and o < h + 0.6:
+				n += 1
+				break
+	return n
 
 
 ## Where the star is now: it has gone on by as many pans as it was reached for.
@@ -199,9 +213,9 @@ func _sheets(how: int) -> void:
 					if e < 0.9 + 0.12 * c.h(q, k, 3):
 						c.fill("water", q, c.gy, k, q, c.gy, k)
 						if how > 0 and e < 0.8 and c.h(q, k, 11) < 0.035:
-							c.fill("snow", q - int(how == 2), c.gy, k, q + int(how == 2), c.gy, k)
+							c.fill("crystal", q - int(how == 2), c.gy, k, q + int(how == 2), c.gy, k)
 			if odd:
-				c.fill("crystal", c.cx, c.gy, c.cz, c.cx, c.gy + 1, c.cz), false, how * 2 + int(odd) + 1)
+				c.fill("lamp", c.cx - 1, c.gy, c.cz - 1, c.cx, c.gy + 1, c.cz), false, how * 2 + int(odd) + 1)
 
 
 ## His hand shines by night for some days, wherever he goes (PlaceMoments.tick calls it for what is carried).

@@ -24,7 +24,7 @@ func ready() -> void:
 	up_for = 0.0
 	_level = _wants()
 	_turn = _angle()
-	thing("wheel_post", over(_side, DECK, -2.6), yaw, Vector2(0.4, 0.4), 1.6, func(c: PoiCanvas) -> void:
+	thing("wheel_post", over(_side, DECK, -1.66), yaw, Vector2(0.4, 0.4), 1.6, func(c: PoiCanvas) -> void:
 		c.fill("timber", c.cx - 1, c.gy, c.cz - 1, c.cx, c.gy + 8, c.cz), true)
 	thing("wheel", _hub(), yaw, Vector2(0.75, 0.4), 1.6, _draw_wheel, false, 1 + ended())
 	thing("basin", basin(), yaw, Vector2(1.2, 1.2), 1.4, _draw_basin, true)
@@ -34,12 +34,30 @@ func ready() -> void:
 		thing("shelf", basin() + Vector3(0.0, 0.15, 0.0), yaw, Vector2(0.6, 0.6), 0.6, func(c: PoiCanvas) -> void:
 			c.fill("plank", c.cx - 3, c.gy, c.cz - 1, c.cx + 2, c.gy, c.cz + 1)
 			c.fill("timber", c.cx - 1, c.gy + 1, c.cz, c.cx + 1, c.gy + 1, c.cz))
+	_ramp()
 	_run()
 	_place_water()
 
 
+## A gate that spans a channel of its own has no earth banked against it: where the land lies lower than its floor, trodden steps go down from
+## the wing to it.
+func _ramp() -> void:
+	var low := at(_side, 6.8).y
+	var h := floor_y - low
+	if h < 0.2:
+		return
+	h = minf(h, 1.8)
+	thing("ramp", over(_side, -h, 5.0), yaw, Vector2(1.1, 4.0), h + 0.6, func(c: PoiCanvas) -> void:
+		for q in c.vn(h):                  # one voxel down for two along: a man walks it
+			c.fill("path" if q % 3 != 1 else "soil", c.vi(-0.72), c.gy - 4, c.cz + q * 2, c.vi(0.72), c.gy + c.vn(h) - 1 - q, c.cz + q * 2 + 1), true, c_of(h))
+
+
+static func c_of(h: float) -> int:
+	return roundi(h / S)
+
+
 func _hub() -> Vector3:
-	return over(_side, DECK + 1.1, -2.42)
+	return over(_side, DECK + 1.15, -1.45)
 
 
 func basin() -> Vector3:
@@ -47,11 +65,11 @@ func basin() -> Vector3:
 
 
 func at_wheel() -> Vector3:
-	return over(_side, DECK, -1.75)
+	return over(_side, DECK, -1.0)
 
 
 func at_rack() -> Vector3:
-	return over(_side, DECK, 0.9)
+	return over(_side, DECK, 1.7)
 
 
 func at_basin() -> Vector3:

@@ -14,11 +14,11 @@ static func _up(t: Variant, p: Variant, m: PlaceMoment) -> void:
 
 
 static func _down(p: Variant, m: PlaceMoment) -> void:     # off the wing by its front steps, and to the basin
-	await p.walk_keys(m.over(m._side, 0.0, 5.6), 0.7, 12.0)
+	await p.walk_keys(m.over(m._side + 0.4, 0.0, 6.4), 0.5, 12.0)
 
 
 static func _on(p: Variant, m: PlaceMoment) -> void:
-	await p.walk_keys(m.over(m._side, 0.0, 5.9), 0.6, 12.0)
+	await p.walk_keys(m.over(m._side + 0.4, 0.0, 6.4), 0.4, 12.0)
 	await p.walk_keys(m.over(m._side, 1.0, 1.6), 0.6, 12.0)
 
 

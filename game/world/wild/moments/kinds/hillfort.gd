@@ -52,12 +52,12 @@ func beside() -> Vector3:                 # where whoever came stands: a step ba
 	return foot(_basket + (_basket - view()) * 0.75 - Vector3(sin(o), 0.0, cos(o)) * 0.2)
 
 
-func pile() -> Vector3:                   # before the gate, beside the stone with the strokes
+func pile() -> Vector3:                   # before the outer gap, across the way from the stone with the strokes: clear of its shadow
 	var h := hook("act:read")
 	if h.is_empty():
 		return at(1.4, 18.2)
 	var l := PoiBody.turn(Vector2((h["pos"] as Vector3).x, (h["pos"] as Vector3).z) - mid, -yaw)
-	return at(l.x + signf(l.x) * 0.1, l.y - 2.0)
+	return at(-signf(l.x) * 1.7, l.y - 0.6)
 
 
 func who() -> Dictionary:
@@ -96,8 +96,8 @@ static func _bundle(c: PoiCanvas, p: Vector3) -> void:
 	var y := c.vy(p.y)
 	var k := c.vk(p.z)
 	for q in 5:
-		c.fill("deadwood" if q % 2 == 0 else "bark", c.cx - 5 + q % 3, y + q / 2, k - 1 + q % 3, c.cx + 4 + q % 2, y + q / 2, k - 1 + q % 3)
-	c.fill("rope", c.cx - 2, y, k - 1, c.cx - 2, y + 2, k + 1)
+		c.fill("timber" if q % 2 == 0 else "straw", c.cx - 5 + q % 3, y + q / 2, k - 1 + q % 3, c.cx + 4 + q % 2, y + q / 2, k - 1 + q % 3)
+	c.fill("bone", c.cx - 2, y, k - 1, c.cx - 2, y + 2, k + 1)
 
 
 func _iron() -> void:
