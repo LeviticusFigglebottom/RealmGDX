@@ -1,6 +1,10 @@
-# Result 1230_032032_weapons-port4_gt12 (complete, by GT12, 03:44 UTC)
+# Result 1230_032032_weapons-port4_gt12 (complete, by GT12, 03:48 UTC)
 - branch: claude/prod-weapons-port-1229 @ 7299d2e939; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
 - **1 pass, 2 not, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+
+**test_vault_warden, red twice with the same numbers; the same suite was green on 9bdfbfcab7** (RES_1230_030319_weapons-port3b_gt12.md), so 7299d2e939 brought both:
+- VW22 (new row): none of his watch-fires caught (the list is empty) in the 180 steps the row looks.
+- VW6 (older row): he now kneels 0.90 m from the hero.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | beside at start |
 |---|---|---|---|---|---|---|
