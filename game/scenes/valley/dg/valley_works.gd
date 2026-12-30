@@ -468,7 +468,7 @@ func _bar(k: String, r: Dictionary) -> void:
 
 ## A door somebody without a body goes for swings open before them, and to again when they are through.
 func _doors() -> void:
-	var now := Time.get_ticks_msec()
+	var now := int(HandBars.clock_ms)
 	for key: String in HandBars.knocks.keys():
 		var d := _door_node(key)
 		if d == null:
@@ -1490,6 +1490,7 @@ func _physics_process(dt: float) -> void:
 	if world == null:
 		return
 	_accum += dt
+	HandBars.clock_ms += dt * 1000.0
 	_since_eval += dt
 	if _accum < TICK_S:
 		return
