@@ -1555,6 +1555,8 @@ const BIG_SLIDE_NEAR_M := 2.0
 const BIG_SLIDE_RATE := 0.6               # rad/s
 var _big_slide := 0.0
 var _big_drawn := false
+const WALL_CLEAR_M := 1.1                 # so far from his head the lens shows him, however short its arm
+static var wall_view := true              # (test_wall_camera plants false)
 const BIG_RATE := 1.6                     # per second, 0 to 1
 ## Locked on a big foe the middle of the picture lies between his breast and the hero's head (lead, the Warden's second film: it
 ## lay on the wall over his crest, the fight stood in the lower corner and the hero was cut at the knee). The view tilts, not
@@ -2170,6 +2172,10 @@ func update_camera(dt: float = -1.0) -> void:
 	if inside:      # a helmet a metre from the lens is a fifth of the frame: his own view from a little further out, and no flicker
 		hide_at = INTERIOR_OWN_VIEW_OFF_M if _tp_head_hidden else INTERIOR_OWN_VIEW_M
 	var hide_head := boom < hide_at * body_scale
+	# Before a big foe the arm's foot is high and well to one side: at a wall the arm is short and the lens still two metres from him.
+	# He was taken out of the picture then, and in a hall the view went into his head. What counts is how near the lens is to him.
+	var lens_off := (pivot + cb.z * boom).distance_to(body.origin + Vector3(0.0, 1.5 * body_scale, 0.0)) / body_scale
+	var clear_of_him := wall_view and _big > 0.0 and is_locked() and lens_off > (WALL_CLEAR_M if _tp_head_hidden else WALL_CLEAR_M - 0.2)
 	if inside:      # ... measured from the lens to his head, since the lens stands to one side of its arm's foot
 		var head_at := body.origin + Vector3(0.0, 1.5 * body_scale, 0.0)
 		var from_head := pivot + cb.z * boom - head_at
@@ -2181,6 +2187,8 @@ func update_camera(dt: float = -1.0) -> void:
 			else Vector2(from_head.x, from_head.z).length()
 		_own_d = level if (snap or _tp_pivot_jumped or level < _own_d) else lerpf(_own_d, level, 1.0 - exp(-eff_dt / INTERIOR_OWN_SMOOTH_S))
 		hide_head = _own_d < hide_at * body_scale
+	if clear_of_him:
+		hide_head = false
 	_tp_head_hidden = hide_head
 	# Indoors his own view is the game's first person (round eight): the lens goes on to his eye over a short blend and
 	# the view model (hands, weapon, shield rim) comes up; out again the same way. `view` stays third person, so the

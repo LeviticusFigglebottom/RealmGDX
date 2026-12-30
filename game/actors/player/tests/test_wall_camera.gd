@@ -110,8 +110,15 @@ func _look(pc: PlayerController, feet: Vector3, gap: float, turn: float, frames:
 	var side := pc.cam.global_basis.x * WIDE * 0.8
 	var asked: Array[Vector3] = [foe + Vector3(0, TALL * 0.95, 0), foe + side + Vector3(0, TALL * 0.75, 0), foe - side + Vector3(0, TALL * 0.75, 0), foe + Vector3(0, TALL * 0.55, 0), foe + Vector3(0, 0.1, 0)]
 	var n := 0
-	for p: Vector3 in asked:
-		n += int(_seen(pc, p) and not _behind_him(pc, p))
+	out.lost = ""
+	for i in asked.size():
+		var p := asked[i]
+		var good := _seen(pc, p) and not _behind_him(pc, p)
+		n += int(good)
+		if not good:
+			var l := pc.cam.global_transform.affine_inverse() * p
+			var k := tan(deg_to_rad(pc.cam.fov) * 0.5) * maxf(-l.z, 0.01)
+			out.lost += "%s %s %.1f,%.1f " % [["crest", "right", "left", "breast", "soles"][i], "behind him" if _seen(pc, p) else ("out" if not pc.cam.is_position_in_frustum(p) else "wall"), l.x / (k * 16.0 / 9.0), l.y / k]
 	out.foe = float(n) / asked.size()
 	n = 0
 	for b: StringName in HERO_BONES:
@@ -142,8 +149,7 @@ func _run() -> void:
 	await physics_frame
 	var planted_red := 0
 	for plant: bool in [false, true]:
-		if plant and not (&"wall_view" in PlayerController):
-			break
+		PlayerController.wall_view = not plant
 		for name: String in HALLS:
 			for corner: bool in [false, true]:
 				for inside: bool in [false, true]:
@@ -169,7 +175,7 @@ func _run() -> void:
 								planted_red += int(not good_hero or not good_foe)
 								continue
 							_ok("WC1", good_hero, "%s: %s" % [place, r.said])
-							_ok("WC2", good_foe, "%s: %.0f%% of the foe" % [place, r.foe * 100.0])
+							_ok("WC2", good_foe, "%s: %.0f%% of the foe (%s)" % [place, r.foe * 100.0, r.lost])
 							_ok("WC3", r.head_m >= HEAD_M and r.foe_m >= FOE_M and not r.stone, "%s: %.2f m from his head, %.2f m from the foe%s" % [place, r.head_m, r.foe_m, ", in the stone" if r.stone else ""])
 					if not plant:
 						var leap := 0.0
@@ -184,5 +190,7 @@ func _run() -> void:
 					pc.queue_free()
 					hall.queue_free()
 					await physics_frame
+	PlayerController.wall_view = true
+	_ok("WC5", planted_red > 20, "planted, without the wall's own rules: %d looks red" % planted_red)
 	print("WALL CAMERA: %d checks, %d failed (planted: %d looks red)" % [_n, _fails, planted_red])
 	quit(mini(_fails, 100))
