@@ -80,9 +80,8 @@ static func court_of(tl: TownLife, lv: Node, biz: Dictionary) -> Dictionary:
 
 
 static func _records(lv: Node) -> Array:
-	var rg: Variant = lv.get(&"region")
-	var d: Variant = (rg as Object).get(&"design") if rg is Object and is_instance_valid(rg) else null
-	return (d as RegionDesign).settlement_recs if d is RegionDesign else []
+	var d := SettlementServices.design_of(lv)
+	return d.settlement_recs if d != null else []
 
 
 # ------------------------------------------------------------------ the day at court (pure: a realm's row, the others, its tax)
