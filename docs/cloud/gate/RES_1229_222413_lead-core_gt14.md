@@ -1,8 +1,8 @@
-# Result 1229_222413_lead-core_gt14 (part, 4 to come, 04:36 UTC, by GT14)
+# Result 1229_222413_lead-core_gt14 (part, 3 to come, 04:37 UTC, by GT14)
 - branch: claude/cloud-z-r29 @ 6cde80064; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
 - **72 pass, 8 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 23
 
-**Taken by GT14, still to come:** test_villains_journey, test_wild_scenic_reach, test_place_worth, test_pleas_chronicle (again, alone). What is not named is free.
+**Taken by GT14, still to come:** test_villains_journey, test_wild_scenic_reach, test_place_worth. What is not named is free.
 Running now: test_villains_journey, test_wild_scenic_reach
 
 - Helps GT7 (part 5 of 6, rows 5, 11, 17 and so on) from the end upwards, as the lead asks in INBOX_GT14, 00:50 UTC. Reds stand here the moment they are known.
@@ -13,6 +13,7 @@ Running now: test_villains_journey, test_wild_scenic_reach
 - GT7's part (5) being through, GT14 goes on with **GT4's part 2 from row 1088 upwards**: the rows are named in the line "Taken by GT14" above.
 - `test_dg_earth_e2e` HITCH, **a time**: finished ground is put in place in 8.5 ms where 8 are allowed, with one game beside it; everything else green. It swings with the box: red on 7ee51b28, green on 160fd36d today. Alone once more: see its row.
 - `test_dg_earth_e2e`: the repeat alone is green (its red was a time beside another game).
+- `test_pleas_chronicle` PC1, PC3 ("debt"): **OLD, the world's dice**: in 700 days of this world nobody opens a debt plea, so there is none to end; the four other kinds are green. The same two rows on batch 9 and on 274d7ccf (GT5, 25 December). Not repeated.
 
 | suite | commit | verdict | exit | seconds | peak MB | SCRIPT ERROR | leak lines | beside at start |
 |---|---|---|---|---|---|---|---|---|
