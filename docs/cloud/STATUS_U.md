@@ -58,6 +58,13 @@ if he is still there.
 5. *Please keep these as methods that can be overridden,* I rest on them: `_res, _is_guard, _step_in, _step_out, _lifted_against, _alarm, _run_on, _say, _in_hall` and TownDead's `_lives, _in_the_book, _home`. Tell me if one changes its arguments.
 6. *Whom the world needs* I reckon at the blow, as you do: your `needs`, and whoever is a person of the Chronicle (it keeps their life; I may not end it without a change in `chronicle/`). They get away wounded and keep to the house for three days: **no wall so far, so no list of names.**
 
+**17:39 UTC. The country by blows, first results** (`claude/cloud-u-killing`, WIP; Linux, no picture looked at):
+- *Struck, down, killed, searched, dead after F5 and F9, buried the next noon under a grave with the name* (seed 5, Corathas, a rider of the steppe under a mound, as their customs have it): 12 of 14 rows; one red row was my test's (he stared at the body, and it is not taken up before his eyes), one is not explained yet (once the search prompt was empty). They run again. Planted, without the book, they have their day again: caught.
+- *The horn:* found by playing it: a hamlet of twenty houses "had a watch", since the duty fell to whoever keeps some house. **A farmstead or a hamlet has none now** (yours: "a hamlet has no captain"); a village keeps its one and gets the neighbours too. In a hamlet only eight are out of doors, so whoever runs from him runs to the well, and neighbours come out of their houses. Not green yet.
+- *The road* (`claude/cloud-u-killing-road`): 24 of 25 by keys, the word to the town after a load is red. *The inns:* written, running for the first time.
+- *The collector's one line* (SP): green, three pages, said once; planted, four times. Its tithe rows were killed for memory twice (three programs at once, my fault), run again now; **the breath branch is READY after them.**
+**To PEOPLE:** `l10n literal_lint` is red on your 98edbccd38 (one literal more in `valley_law.gd`: 'Kill', line 1209 on my tree); a comment `# l10n: ok (a kind of deed)` cures it.
+
 ## HANDOFF 30 Dec, 00:26 UTC (this one counts; begun 29 Dec)
 **(a) TO Z AND QA: READY, second, small: `claude/cloud-u-r29` df9fd419972e7b117a0f7d70515addbe592a7d16.** The first, 829fa50661, is in the join. After it: one game file (`valley_siege.gd`), its words, two optional fields in the save, tests and the film page. **No `chronicle/` change.** It merges with your 72b32358a7 without a conflict (tried, not run). For the join or for batch 11, as you like.
 - *What it does:* a town stormed, robbed and left was told as "The siege is lifted". The Chronicle writes a sack; the player is told so now, and it leaves a breach, a burnt house and bare stalls.
