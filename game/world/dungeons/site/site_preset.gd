@@ -483,7 +483,10 @@ static func puzzles(p: Dictionary, RU: Dictionary, TH: Dictionary) -> Array:
 			continue
 		var clues: Array = []
 		for c: Dictionary in z.get("clues", []):
-			clues.append({slot = String(c.slot), args = {}, room = String(id_of.get(String(c.get("room", z.room)), rid)), key = "preset.%s.%s.%s" % [String(D.id), String(z.id), String(c.slot)]})
+			var own := {slot = String(c.slot), args = c.get("args", {}), room = String(id_of.get(String(c.get("room", z.room)), rid))}
+			if not c.has("args"):                # else the family's own words say it, with what was drawn
+				own["key"] = "preset.%s.%s.%s" % [String(D.id), String(z.id), String(c.slot)]
+			clues.append(own)
 		var g := {params = (z.params as Dictionary).duplicate(true), v = (z.start as Array).duplicate(), goal = {authored = true}, clues = clues, text_args = {}}
 		var pz := SitePuzzles.build(p, rid, String(z.family), "pz%d" % i, SiteRng.new(int(p.get("seed", 1)), SitePuzzles.K_PUZZLES).fork(1000 + i), RU, TH, opens_of, g)
 		pz["authored"] = String(z.id)

@@ -60,8 +60,10 @@ static func plan_faults(p: Dictionary) -> Array:
 		v.append("BOSS:%s is not %s" % [String(DbBossBook.pick(p).get("id", "")), String(D.get("boss_id", ""))])
 	var cat := SiteLootCatalog.get_default()
 	var relic := cat.relic_of(String(p.preset))
+	var made := bool(D.get("made", false))                  # (a composed place takes its find from the kind's own, and shows early what its frame shows)
 	if relic == "":
-		v.append("NO_RELIC")
+		if not made:
+			v.append("NO_RELIC")
 	else:
 		var m := SiteLootRoller.manifest(p, 1, cat)
 		var has := false
@@ -71,9 +73,9 @@ static func plan_faults(p: Dictionary) -> Array:
 			v.append("RELIC_NOT_IN_HOARD")
 		v.append_array(SiteLootRoller.violations(m, cat))
 	v.append_array(crowded(p))
-	if (((p.levels as Array)[0] as Dictionary).get("views", []) as Array).is_empty():
+	if (((p.levels as Array)[0] as Dictionary).get("views", []) as Array).is_empty() and not made:
 		v.append("NO_VIEW")
-	if int((p.mission.boss as Dictionary).level) != 0:
+	if int((p.mission.boss as Dictionary).level) != 0 and not made:
 		v.append("END_NOT_BY_THE_BEGINNING")
 	for L: Dictionary in p.levels:
 		var fr := SiteFurnish.level(p, int(L.index))
@@ -410,6 +412,10 @@ static func _walled(a: Vector3i, b: Vector3i, full: Callable) -> bool:
 ## The end from the beginning: from somewhere a hero can stand in the first room, his eye meets the middle of the boss's
 ## room with nothing solid between (iron bars are looked past only where they leave a gap).
 static func view_faults(p: Dictionary, built: Array) -> Array:
+	var sees: Array = SitePreset.of(p).get("sees", [])
+	if sees.size() == 2:
+		var nm := SitePreset.names(p)
+		return [] if sight(p, built[0], String(nm[sees[0]]), String(nm[sees[1]])) > 0 else ["NO_SIGHT: %s is not seen from %s" % [sees[1], sees[0]]]
 	if sight(p, built[0]) > 0:
 		return []
 	var spine: Array = p.mission.spine            # or from the room after the first, through a window laid out for it
@@ -420,13 +426,26 @@ static func view_faults(p: Dictionary, built: Array) -> Array:
 
 
 ## How many of the places tried in the first room (or in `rid`) see the boss's place (his chest, over the dais).
-static func sight(p: Dictionary, b: Dictionary, rid := "") -> int:
+static func sight(p: Dictionary, b: Dictionary, rid := "", to := "") -> int:
 	var L: Dictionary = (p.levels as Array)[0]
 	var a: Dictionary = L.rooms[rid if rid != "" else String(L.entry)]
 	var o: Vector3i = b.get("origin", Vector3i.ZERO)
-	if not (b.mission_points as Dictionary).has("boss"):
+	var at := Vector3.ZERO
+	if to != "" and to != String(p.mission.boss.room):          # (the far side of that room, a third of the way up it: one looks into a shaft, not at its floor)
+		var T: Dictionary = L.rooms[to]
+		var tl := Vector3(T.lo as Vector3i)
+		var th := Vector3(T.hi as Vector3i)
+		at = (tl + th) * 0.5
+		at.y = int(T.floor_y) + (th.y - int(T.floor_y)) / 3.0
+		var way := at - (Vector3(a.lo as Vector3i) + Vector3(a.hi as Vector3i)) * 0.5
+		if absf(way.x) > absf(way.z):
+			at.x = th.x - 10.0 if way.x > 0.0 else tl.x + 10.0
+		else:
+			at.z = th.z - 10.0 if way.z > 0.0 else tl.z + 10.0
+	elif (b.mission_points as Dictionary).has("boss"):
+		at = Vector3(((b.mission_points as Dictionary)["boss"] as Dictionary).pos as Vector3i - o) + Vector3(0.5, 16.0, 0.5)
+	else:
 		return 0
-	var at := Vector3(((b.mission_points as Dictionary)["boss"] as Dictionary).pos as Vector3i - o) + Vector3(0.5, 16.0, 0.5)
 	var vol: VoxelVolume = b.volume
 	var sol := PackedByteArray()
 	sol.resize(256)
@@ -512,7 +531,7 @@ static func play(p: Dictionary, built: Array) -> Dictionary:
 	for lk2: Dictionary in p.mission.locks:
 		if not save.is_lock_open(site, String(lk2.id)):
 			why.append("lock %s never opened" % String(lk2.id))
-	if not ((reach.get(0, {}) as Dictionary).get("points", {}) as Dictionary).has("boss"):
+	if not ((reach.get(int((p.mission.boss as Dictionary).level), {}) as Dictionary).get("points", {}) as Dictionary).has("boss"):
 		why.append("the boss was never reached")
 	for z: Dictionary in (SiteLive.site(p).puzzles as Dictionary).puzzles:
 		if not save.is_puzzle_solved(site, String(z.id)):

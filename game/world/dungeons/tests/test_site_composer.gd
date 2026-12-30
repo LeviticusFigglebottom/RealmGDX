@@ -7,7 +7,7 @@ extends SceneTree
 ## `-- --ids=a,b` proves only those.
 ## godot --headless --path game --script res://world/dungeons/tests/test_site_composer.gd
 
-const IDS := ["made_bearers_fire_1", "made_pumps_1", "made_undermining_1"]
+const IDS := ["made_bearers_fire_1", "made_pumps_1", "made_undermining_1", "made_bearers_fire_2", "made_pumps_2", "made_undermining_2"]
 
 var _good := 0
 var _bad := 0

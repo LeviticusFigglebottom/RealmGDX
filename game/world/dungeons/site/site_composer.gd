@@ -72,6 +72,11 @@ static func compose(C: Dictionary, idea: String, seed_v: int) -> Dictionary:
 				locks += 1
 			if bool(e.get("secret", false)):
 				e["secret"] = {id = "sec0", room = String(e.b), tell = "draught"}
+			var rough := int(G.get("rough", 0))                  # (bare rock comes in from both sides of a way and from over it)
+			if rough > 0:
+				var least := mini(int((rooms[String(e.a)] as Dictionary).ceil), int((rooms[String(e.b)] as Dictionary).ceil)) - 2
+				e["w"] = int(e.w) + rough
+				e["h"] = maxi(int(e.get("h", 48)), mini(int(e.get("h", 48)) + rough, least))
 			if e.has("out"):
 				e["from"] = e.out
 				e.erase("out")
@@ -83,6 +88,7 @@ static func compose(C: Dictionary, idea: String, seed_v: int) -> Dictionary:
 		levels.append(L)
 	var pieces: Array = []
 	var riddles: Array = []
+	var posts := {rests = [], loads = []}
 	for L2: Dictionary in levels:
 		var doors := _doors(L2)
 		for nm2: String in L2.rooms:
@@ -91,8 +97,14 @@ static func compose(C: Dictionary, idea: String, seed_v: int) -> Dictionary:
 			var kept: Array = []                                 # what must stay free: [x, z, reach]
 			if I.get(beat) is Dictionary:
 				riddles.append(_riddle(I[beat], beat, nm2, rm, doors[nm2], kept, R))
+			if nm2 == String(F.get("fire", "")):
+				(posts.rests as Array).append(_fire(nm2, rm, doors[nm2], kept))
+			var H: Dictionary = I.get("hung", {})
+			if nm2 == String(H.get("by", "")):
+				(posts.loads as Array).append(_hung(H, rm, (L2.rooms as Dictionary)[String(H.over)], kept))
 			if beat == "lord":
 				pieces = _hall(String(I.lord), rm, kept, rm.shapes)
+			_room_to_move(rm, doors[nm2], kept)
 			_dress(rm, doors[nm2], kept, R)
 			_scene(G, nm2, rm, packs, R)
 	for L3: Dictionary in levels:
@@ -100,7 +112,33 @@ static func compose(C: Dictionary, idea: String, seed_v: int) -> Dictionary:
 			var rm3: Dictionary = (L3.rooms as Dictionary)[nm3]
 			for k3: String in ["beat", "play", "rows"]:
 				rm3.erase(k3)
-	return _document(C, I, F, idea, seed_v, levels, packs, riddles, pieces, by_beat)
+	return _document(C, I, F, idea, seed_v, levels, packs, riddles, pieces, by_beat, posts)
+
+
+## A fire to rest by that brings nobody: by a wall, away from the ways and from the riddle.
+static func _fire(nm: String, rm: Dictionary, doors: Array, kept: Array) -> Dictionary:
+	for side: String in ["s", "n", "w", "e"]:
+		for share: float in [0.6, -0.6, 0.35, -0.35]:
+			var along := int(float(rm.half[0] if side in ["n", "s"] else rm.half[1]) * share)
+			var p := _by_wall(rm, side, along, 26)
+			if _free(doors, side, along, 16) and _clear(kept, int(p[0]), int(p[1]), 26):
+				kept.append([p[0], p[1], 18])
+				return {room = nm, at = [p[0], p[1]], alone = true}
+	return {room = nm, alone = true}
+
+
+## Stones on a rope over the round of whoever walks the far side of a gap (SiteHungLoad), let go from this side.
+static func _hung(H: Dictionary, rm: Dictionary, far: Dictionary, kept: Array) -> Dictionary:
+	var east := int(far.at[0]) > int(rm.at[0])
+	var to := 1 if east else -1
+	var u := int(int(far.half[0]) * 0.55)
+	var x := int(far.at[0]) - u / 2                               # (where _scene has him walk)
+	var z := int(far.at[1]) + 40
+	var rope := [int(rm.at[0]) + to * (int(rm.half[0]) - 12), int(rm.at[1]) + 52]
+	kept.append([rope[0], rope[1], 14])
+	var edge := int(far.at[0]) - to * int(far.half[0])
+	return {id = "bale", room = String(H.over), by = String(H.by), at = rope, over = [x, z], hang = 46, roof = int(far.ceil) - 4, r_m = 1.1, share = 1.2,
+		roll = [[edge + to * 2, int(far.floor) + 9, z], [edge - to * 14, int(H.bottom) + 9, z]], words = (H.words as Dictionary).duplicate()}
 
 
 ## One of the beat's rows, one this place has not had while there is one.
@@ -257,6 +295,55 @@ static func _free(doors: Array, side: String, along: int, wide: int) -> bool:
 	return true
 
 
+## What stays free in every room: a step inside each way in, and the floor a fight wants where somebody is met (DungeonSpace).
+static func _room_to_move(rm: Dictionary, doors: Array, kept: Array) -> void:
+	for d: Array in doors:
+		var p := _by_wall(rm, String(d[0]), int(d[1]), 14)
+		kept.append([p[0], p[1], int(d[2])])
+	var beat := String(rm.beat)
+	if beat == "quiet":
+		kept.append([int(rm.at[0]), int(rm.at[1]), 14])
+	elif beat == "lord":                                        # where he stands and waits: over against the stair
+		var seat := _by_wall(rm, String(OUT[String((rm.get("steps", {}) as Dictionary).get("side", "w"))]), 0, 40)
+		kept.append([seat[0], seat[1], 30])
+		kept.append([int(rm.at[0]), int(rm.at[1]), 24])
+	elif beat in ["fight", "watch"] or (beat == "promise" and mini(int(rm.half[0]), int(rm.half[1])) >= DungeonSpace.FIGHT_R + 6):
+		var off := maxi(0, int(rm.half[1]) - DungeonSpace.FIGHT_R - 2) if beat == "watch" else 0        # (the watch has its great wheel at one end)
+		kept.append([int(rm.at[0]), int(rm.at[1]) - off, DungeonSpace.FIGHT_R + 2, true])
+
+
+## The free spot nearest to where a thing should stand, `r` about it: [x, z], [] when the room has none.
+static func _beside(kept: Array, rm: Dictionary, x: int, z: int, r: int) -> Array:
+	if _clear(kept, x, z, r):
+		return [x, z]
+	var got: Array = []
+	var least := INF
+	var hx := int(rm.half[0])
+	var hz := int(rm.half[1])
+	for u in range(-hx, hx + 1, 6):
+		for v in range(-hz, hz + 1, 6):
+			if absi(u) + r + 4 > _reach(rm, "e", v) or absi(v) + r + 4 > _reach(rm, "n", u) or not _clear(kept, int(rm.at[0]) + u, int(rm.at[1]) + v, r):
+				continue
+			var d := Vector2(int(rm.at[0]) + u - x, int(rm.at[1]) + v - z).length()
+			if d < least:
+				least = d
+				got = [int(rm.at[0]) + u, int(rm.at[1]) + v]
+	return got
+
+
+## How far a thing that stands free reaches from its middle.
+static func _about(what: String, ex: Array) -> int:
+	match what:
+		"block": return maxi(int(ex[0]), int(ex[2])) / 2
+		"mound", "drip": return int(ex[0])
+		"boat": return int(ex[1]) / 2
+		"wreck": return int(ex[1]) / 2
+		"wagon", "horse": return 24
+		"fallen": return int(ex[1]) / 2 if ex.size() > 1 else 24
+		"crates", "coffin", "berth": return 18
+	return 11
+
+
 static func _dress(rm: Dictionary, doors: Array, kept: Array, R: SiteRng) -> void:
 	var out: Array = rm.shapes
 	var hx := int(rm.half[0])
@@ -290,10 +377,17 @@ static func _dress(rm: Dictionary, doors: Array, kept: Array, R: SiteRng) -> voi
 			var x := cx - hx + int(2.0 * hx * float(q[2]))
 			var z := cz - hz + int(2.0 * hz * float(q[3]))
 			var ex: Array = q.slice(4)
+			if not (what in ["cage", "crown"] and int(ex[0] if not ex.is_empty() else 0) >= DungeonSpace.FIGHT_H + 4):       # what hangs over his head stands in nobody's way
+				var r := _about(what, ex)
+				var free := _beside(kept, rm, x, z, r)
+				if free.is_empty():
+					continue
+				x = free[0]
+				z = free[1]
+				kept.append([x, z, r])
 			if what == "block":
-				if _clear(kept, x, z, maxi(int(ex[0]), int(ex[2])) / 2):
-					out.append(["block", x - int(ex[0]) / 2, 0, z - int(ex[2]) / 2, x + int(ex[0]) / 2, int(ex[1]), z + int(ex[2]) / 2, String(ex[3])])
-			elif _clear(kept, x, z, 14) or what in ["cage", "crown"]:
+				out.append(["block", x - int(ex[0]) / 2, 0, z - int(ex[2]) / 2, x + int(ex[0]) / 2, int(ex[1]), z + int(ex[2]) / 2, String(ex[3])])
+			else:
 				out.append(([what, x, z] if UNSIDED.has(what) or what in ["cage", "crown"] else [what, x, z]) + ex)
 		elif String(q[1]) == "pairs":                               # n on each of the two long walls, facing one another
 			var walls: Array = ["n", "s"] if hx >= hz else ["w", "e"]
@@ -333,8 +427,10 @@ static func _put(rm: Dictionary, doors: Array, kept: Array, out: Array, what: St
 	if absi(along) + wide > len_h or not _free(doors, side, along, wide):
 		return false
 	var p := _by_wall(rm, side, along, inset)
-	if not _clear(kept, int(p[0]), int(p[1]), wide):
-		return false
+	for k: Array in kept:                                       # (against the floor of a fight it is its depth that counts, not its breadth)
+		var r := wide if k.size() < 4 else (16 if what == "wheel" else (-2 if inset <= 14 and wide < 20 else 10))
+		if Vector2(int(p[0]) - int(k[0]), int(p[1]) - int(k[1])).length() < r + int(k[2]):
+			return false
 	if not what in ["cloth", "pipe"]:
 		kept.append([p[0], p[1], wide])
 	out.append([what, p[0], p[1]] + ([] if UNSIDED.has(what) else [p[2]]) + ex)
@@ -359,6 +455,12 @@ static func _riddle(Z: Dictionary, beat: String, nm: String, rm: Dictionary, doo
 	var out := {id = beat, room = nm, family = String(Z.family), name = String(Z.name), intro = String(Z.intro), solved = String(Z.solved),
 		params = (Z.get("params", {}) as Dictionary).duplicate(true), start = (Z.get("start", []) as Array).duplicate(), hands = {},
 		clues = [{slot = String(Z.get("slot", "order")), text = String(Z.clue)}]}
+	if Z.has("grade"):                                           # drawn, as hard as its beat: 1 teaches, 2 varies, 3 and 4 combine
+		var fam: Dictionary = (SitePuzzles.theme().get("families", {}) as Dictionary).get(String(Z.family), {})
+		var g := SitePuzzles._gen(String(fam.get("model", "")), {}, int(Z.grade), R.fork(77 + int(Z.grade)), {})
+		out.params = g.params
+		out.start = (g.v as Array).duplicate()
+		out.clues = (g.clues as Array).map(func(c: Dictionary) -> Dictionary: return {slot = String(c.slot), args = c.args})
 	if String(Z.family) != "bearers_fires":
 		kept.append([int(rm.at[0]), int(rm.at[1]), 34])
 		return out
@@ -485,7 +587,7 @@ static func _scene(G: Dictionary, nm: String, rm: Dictionary, packs: Array, R: S
 
 # ------------------------------------------------------------------ the document
 
-static func _document(C: Dictionary, I: Dictionary, F: Dictionary, idea: String, seed_v: int, levels: Array, packs: Array, riddles: Array, pieces: Array, by_beat: Dictionary) -> Dictionary:
+static func _document(C: Dictionary, I: Dictionary, F: Dictionary, idea: String, seed_v: int, levels: Array, packs: Array, riddles: Array, pieces: Array, by_beat: Dictionary, posts: Dictionary) -> Dictionary:
 	var lord := String((by_beat.lord as Array)[0])
 	packs.append({room = lord, role = "boss", species = _lord_species(I), count = [1, 1], escort = [0, 0], escort_species = String((C.groups[I.group] as Dictionary).guard)})
 	var rewards: Array = [{room = lord, kind = "relic", tier = 3}]
@@ -495,6 +597,12 @@ static func _document(C: Dictionary, I: Dictionary, F: Dictionary, idea: String,
 	var links: Array = []
 	for k: Array in F.links:
 		links.append({from = k[0], to = k[1], kind = k[2]} if String(k[2]) != "lift" else {from = k[0], to = k[1], kind = "lift", way_out = true})
+	var short: Array = []
+	if F.has("short"):                                            # after the second riddle a ladder goes up beside the mouth
+		short.append({from = F.short[0], to = F.short[1], after = "trial"})
+		for z0: Dictionary in riddles:
+			if String(z0.id) == "trial":
+				z0.solved = "%s %s" % [String(z0.solved), String(F.short_words)]
 	var T: Dictionary = C.get("words", {})
 	var id := id_of(idea, seed_v)
 	var words := (T.get(idea, {}) as Dictionary).duplicate(true)
@@ -506,11 +614,11 @@ static func _document(C: Dictionary, I: Dictionary, F: Dictionary, idea: String,
 			z.hands.told = (T.get("told", {}) as Dictionary).duplicate()
 	return {format = "realm-site-preset", schema_version = 1, id = id, doc = String(F.doc), kind = String(I.kind), tier = 2, size = "hold", faction = String(I.faction),
 		danger = 0.3, boss_id = String(I.boss), era_layers = [{era = "builder", culture = String(I.culture[0]), years_ago = int(I.culture[1]), style = "axial"}], place = {}, quiet = true,
-		story = {reason = String(words.get("reason", "")), reward = "relic"}, levels = levels, links = links,
-		mission = {boss = lord, rewards = rewards, traps = [], set_pieces = (by_beat.get("quiet", []) as Array).slice(0, 1), lord = {pieces = pieces}.merged(T.get("bowls", {}) if String(I.lord) == "bowls" else {}),
+		story = {reason = String(words.get("reason", "")), reward = "relic"}, levels = levels, links = links, short_ways = short,
+		mission = {posts = posts, boss = lord, rewards = rewards, traps = [], set_pieces = (by_beat.get("quiet", []) as Array).slice(0, 1), lord = {pieces = pieces}.merged(T.get("bowls", {}) if String(I.lord) == "bowls" else {}),
 			moment = {type = "procession", room = String((by_beat.lesson as Array)[0])}, choice = String(I.choice), way_out = String(I.way_out[0])},
 		stores = {"0": [["healing_draught", 1], ["bandages", 1]], "1": [["healing_draught", 1], ["bandages", 2]]}, packs = packs, puzzles = riddles,
-		secrets = {"sec0": {tell = String(words.get("tell", "")), note_room = String((by_beat.get("side", by_beat.quiet) as Array)[0]), note = String(words.get("note", ""))}}, notes = [], words = words, made = true}
+		secrets = {"sec0": {tell = String(words.get("tell", "")), note_room = String((by_beat.get("side", by_beat.quiet) as Array)[0]), note = String(words.get("note", ""))}}, notes = [], words = words, made = true, sees = F.sees}
 
 
 static func _lord_species(I: Dictionary) -> String:

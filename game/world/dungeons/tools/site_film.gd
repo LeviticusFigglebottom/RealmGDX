@@ -26,6 +26,7 @@ var _down := false
 var _slow := 0
 var _falls := 0
 var _drunk := 0
+var _sneaks := false
 var _past := false                      # he runs past them to what he wants
 
 
@@ -52,6 +53,8 @@ func _frames(n: int) -> void:
 func _frame() -> void:
 	var t := Time.get_ticks_usec()
 	await process_frame
+	if _sneaks and not Input.is_action_pressed(&"crouch"):          # (whoever opens a card or leaves a level lets go of every key)
+		Input.action_press(&"crouch")
 	_clock += minf((Time.get_ticks_usec() - t) / 1.0e6, 0.1)
 	if Time.get_ticks_usec() - t > 400000 and _slow < 12:
 		_slow += 1
@@ -204,6 +207,78 @@ func _rooms() -> void:
 			print("FILM room %02d %s: %.1f ms a frame, lights %d, tris %d, draws %d" % [k, String(r.get("name", id)), ms, (_sd.state(SLOT).lights as Array).size(),
 				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
 			_shot("room_%02d_%s" % [k, String(r.get("name", id))])
+		await _road(lv, best)
+
+
+## What helps him on his way, on level `lv`: the ladder and its grate, the fire, and what hangs over the far bank from where its rope ends.
+func _road(lv: int, best: DungeonBestiary) -> void:
+	var built: Dictionary = _sd.state(SLOT).built
+	var see: Array = []                    # [name, from (world), at (world)]
+	for lk: Dictionary in SiteLateWays.of(_plan):
+		if (built.link_points as Dictionary).has(String(lk.id)):
+			var at := _sd._stand_world(SLOT, (built.link_points as Dictionary)[String(lk.id)] as Vector3i)
+			see.append(["ladder", _aside(best, at, 4.0), at + Vector3(0, 1.6 if lv > 0 else 0.4, 0)])
+	var posts := SitePostsLive.here(_sd.state(SLOT))
+	for id: String in posts.points if posts != null else {}:
+		var at2 := posts._at(id)
+		if String(posts.points[id].kind) == "load":
+			see.append(["hung", at2, posts._hung_at(posts.points[id].load) + Vector3(0, 2.0, 0)])
+			see.append(["rope", _aside(best, at2, 3.0), at2 + Vector3(0, 1.0, 0)])
+		elif String(posts.points[id].kind) == "rest":
+			see.append(["fire", _aside(best, at2, 3.2), at2 + Vector3(0, 0.4, 0)])
+	for s: Array in see:
+		await _still("road_%d_%s" % [lv, String(s[0])], s[1], s[2])
+	if lv == 0 or SiteLateWays.of(_plan).is_empty():
+		return
+	var save := ValleySiteDungeons.save_of(_lv.world.get(&"session"))         # the last level: the riddle solved, the grate down, and once more
+	var after := String((SiteLateWays.of(_plan)[0] as Dictionary).get("after", ""))
+	save.solve_puzzle(String(_sd.state(SLOT).site_id), after)
+	await _frames(90)
+	for s2: Array in see:
+		if String(s2[0]) == "ladder":
+			await _still("road_%d_ladder_open" % lv, s2[1], s2[2])
+
+
+## A picture by an eye of its own at a man's height at `from`, looking at `at`; the hero stands behind it, out of the way.
+func _still(n: String, from: Vector3, at: Vector3) -> void:
+	_lv.world.teleport_player(_lv.player_actor, from + Vector3(0, 0.1, 0))
+	_turn(at)
+	await _frames(30)
+	var own := root.get_camera_3d()
+	var cam := Camera3D.new()
+	cam.fov = own.fov
+	cam.near = own.near
+	cam.far = own.far
+	cam.environment = own.environment
+	cam.attributes = own.attributes
+	cam.cull_mask = own.cull_mask
+	_lv.add_child(cam)
+	cam.global_position = from + Vector3(0, 1.7, 0)
+	cam.look_at(at)
+	_lv.player_actor.visible = false
+	cam.make_current()
+	await _frames(8)
+	cam.make_current()
+	await _frame()
+	_shot(n)
+	_lv.player_actor.visible = true
+	own.make_current()
+	cam.queue_free()
+
+
+## A place to stand `off` metres from `at`, on the floor and with nothing between.
+func _aside(best: DungeonBestiary, at: Vector3, off: float) -> Vector3:
+	var got := at
+	var most := 0.0
+	for i in 12:
+		var q := at + Vector3(cos(TAU * i / 12.0), 0, sin(TAU * i / 12.0)) * off
+		var c := best.world_to_cell(q)
+		if best.paths.stand(c) >= 0 and not best.parted(best.world_to_cell(at), c):
+			var d := 1.0 + (0.5 if best.paths.stand(best.world_to_cell(at.lerp(q, 1.6))) >= 0 else 0.0)
+			if d > most:
+				most = d
+				got = q
+	return got
 
 
 ## The room before `id` on the way from the level's entries (a one-way door is not a way in).
@@ -779,6 +854,7 @@ func _play() -> void:
 	if _args.has("god") or _args.has("weapon"):          # else he goes in as he comes to his first place: his own things, his own health
 		_lv.action_equip_weapon_in_slot(1, String(_args.get("weapon", "arming_sword")), "iron")
 	if _args.has("sneak"):
+		_sneaks = true
 		Input.action_press(&"crouch")
 		await _frames(40)
 		print("FILM crouch: key down %s, toggled %s, asked of the body %s, swimming %s, keys on %s, muted %s" % [Input.is_action_pressed(&"crouch"), _lv.player_ctrl.input_binder != null and _lv.player_ctrl.input_binder.is_toggle_mode(0, "crouch"),

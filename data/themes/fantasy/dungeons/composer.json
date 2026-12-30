@@ -35,7 +35,7 @@
        ],
        "half": [
         130,
-        60
+        72
        ],
        "floor": 104,
        "ceil": 72
@@ -70,7 +70,7 @@
       "fight1": {
        "beat": "fight",
        "at": [
-        700,
+        690,
         350
        ],
        "half": [
@@ -83,8 +83,8 @@
       "trial": {
        "beat": "trial",
        "at": [
-        680,
-        600
+        690,
+        590
        ],
        "half": [
         96,
@@ -96,7 +96,7 @@
       "quiet": {
        "beat": "quiet",
        "at": [
-        400,
+        390,
         590
        ],
        "half": [
@@ -174,7 +174,7 @@
        "b": "trial",
        "w": 36,
        "at_a": 34,
-       "at_b": 54,
+       "at_b": 34,
        "h": 44,
        "loop": true
       },
@@ -265,7 +265,7 @@
       "mastery": {
        "beat": "mastery",
        "at": [
-        600,
+        560,
         120
        ],
        "half": [
@@ -340,7 +340,18 @@
       {
        "a": "fight2",
        "b": "mastery",
-       "w": 52
+       "w": 52,
+       "at_a": -24,
+       "at_b": -24
+      },
+      {
+       "a": "fight2",
+       "b": "mastery",
+       "w": 36,
+       "at_a": 34,
+       "at_b": 34,
+       "h": 44,
+       "loop": true
       },
       {
        "a": "mastery",
@@ -380,7 +391,17 @@
      "arrive",
      "lift"
     ]
-   ]
+   ],
+   "sees": [
+    "promise",
+    "shaft"
+   ],
+   "short": [
+    "arrive",
+    "up2"
+   ],
+   "fire": "quiet",
+   "short_words": "Far below a grate falls open under a ladder."
   },
   "rift": {
    "doc": "A long rift, crossed three times, each time lower: from the first bank he sees the bridges he will come over.",
@@ -410,11 +431,11 @@
       "promise": {
        "beat": "lesson",
        "at": [
-        338,
+        330,
         105
        ],
        "half": [
-        68,
+        76,
         85
        ],
        "floor": 104,
@@ -423,11 +444,11 @@
       "across": {
        "beat": "watch",
        "at": [
-        562,
+        570,
         105
        ],
        "half": [
-        68,
+        76,
         85
        ],
        "floor": 104,
@@ -436,11 +457,11 @@
       "fight1": {
        "beat": "trial",
        "at": [
-        562,
+        570,
         335
        ],
        "half": [
-        68,
+        76,
         85
        ],
        "floor": 80,
@@ -449,7 +470,7 @@
       "side": {
        "beat": "side",
        "at": [
-        760,
+        768,
         335
        ],
        "half": [
@@ -462,11 +483,11 @@
       "quiet": {
        "beat": "quiet",
        "at": [
-        338,
+        330,
         335
        ],
        "half": [
-        68,
+        76,
         85
        ],
        "floor": 80,
@@ -475,53 +496,53 @@
       "den": {
        "beat": "hoard",
        "at": [
-        130,
-        370
+        124,
+        335
        ],
        "half": [
         70,
         60
        ],
-       "floor": 48,
+       "floor": 56,
        "ceil": 56
       },
       "mastery": {
        "beat": "mastery",
        "at": [
-        338,
+        330,
         565
        ],
        "half": [
-        68,
+        76,
         85
        ],
-       "floor": 56,
+       "floor": 76,
        "ceil": 72
       },
       "last": {
        "beat": "fight",
        "at": [
-        562,
+        570,
         565
        ],
        "half": [
-        68,
+        76,
         85
        ],
-       "floor": 56,
+       "floor": 76,
        "ceil": 64
       },
       "down1": {
        "beat": "down",
        "at": [
-        760,
+        768,
         565
        ],
        "half": [
         52,
-        50
+        66
        ],
-       "floor": 56,
+       "floor": 76,
        "ceil": 52
       },
       "rift": {
@@ -535,7 +556,7 @@
         315
        ],
        "floor": 16,
-       "ceil": 60
+       "ceil": 56
       }
      },
      "edges": [
@@ -556,15 +577,15 @@
        "a": "across",
        "b": "fight1",
        "w": 52,
-       "at_a": -20,
-       "at_b": -20
+       "at_a": -25,
+       "at_b": -25
       },
       {
        "a": "across",
        "b": "fight1",
        "w": 36,
-       "at_a": 34,
-       "at_b": 34,
+       "at_a": 36,
+       "at_b": 36,
        "h": 44,
        "loop": true
       },
@@ -584,7 +605,18 @@
       {
        "a": "quiet",
        "b": "mastery",
-       "w": 52
+       "w": 52,
+       "at_a": -25,
+       "at_b": -25
+      },
+      {
+       "a": "quiet",
+       "b": "mastery",
+       "w": 36,
+       "at_a": 36,
+       "at_b": 36,
+       "h": 44,
+       "loop": true
       },
       {
        "a": "quiet",
@@ -598,13 +630,24 @@
        "b": "mastery",
        "w": 48,
        "kind": "bridge",
-       "drop": 40,
+       "drop": 60,
        "lock": "mastery"
       },
       {
        "a": "last",
        "b": "down1",
-       "w": 52
+       "w": 52,
+       "at_a": -25,
+       "at_b": -25
+      },
+      {
+       "a": "last",
+       "b": "down1",
+       "w": 36,
+       "at_a": 36,
+       "at_b": 36,
+       "h": 44,
+       "loop": true
       },
       {
        "a": "rift",
@@ -615,11 +658,11 @@
        "via": [
         [
          450,
-         704
+         713
         ],
         [
-         338,
-         704
+         330,
+         713
         ]
        ],
        "loop": true
@@ -657,7 +700,7 @@
        ],
        "half": [
         52,
-        58
+        66
        ],
        "floor": 56,
        "ceil": 52
@@ -725,15 +768,15 @@
        "a": "up2",
        "b": "fight2",
        "w": 52,
-       "at_a": -20,
-       "at_b": -20
+       "at_a": -25,
+       "at_b": -25
       },
       {
        "a": "up2",
        "b": "fight2",
        "w": 36,
-       "at_a": 34,
-       "at_b": 34,
+       "at_a": 36,
+       "at_b": 36,
        "h": 44,
        "loop": true
       },
@@ -769,7 +812,17 @@
      "arrive",
      "lift"
     ]
-   ]
+   ],
+   "sees": [
+    "promise",
+    "across"
+   ],
+   "short": [
+    "arrive",
+    "up2"
+   ],
+   "fire": "quiet",
+   "short_words": "Far below a grate falls open under a ladder."
   },
   "window": {
    "doc": "The lord is seen from the second room, through a slot; the way to him goes down, under his hall and up to it again.",
@@ -885,14 +938,14 @@
        "a": "arrive",
        "b": "promise",
        "w": 52,
-       "at_a": 0,
-       "at_b": 0
+       "at_a": -16,
+       "at_b": -16
       },
       {
        "a": "arrive",
        "b": "promise",
        "w": 36,
-       "at_a": 54,
+       "at_a": 46,
        "at_b": 46,
        "h": 44,
        "loop": true
@@ -948,7 +1001,7 @@
        "to": "lord",
        "lo": [
         470,
-        106,
+        102,
         176
        ],
        "hi": [
@@ -1024,11 +1077,11 @@
        "beat": "watch",
        "at": [
         690,
-        110
+        106
        ],
        "half": [
         72,
-        98
+        88
        ],
        "floor": 88,
        "ceil": 72
@@ -1064,11 +1117,11 @@
        "beat": "quiet",
        "at": [
         820,
-        330
+        345
        ],
        "half": [
         140,
-        80
+        72
        ],
        "floor": 24,
        "ceil": 64
@@ -1103,7 +1156,7 @@
        "beat": "secret",
        "at": [
         628,
-        330
+        345
        ],
        "half": [
         26,
@@ -1164,7 +1217,7 @@
        "b": "shaft",
        "w": 48,
        "side_a": "e",
-       "at_a": -72,
+       "at_a": -68,
        "side_b": "e",
        "via": [
         [
@@ -1184,6 +1237,27 @@
        "side_a": "s",
        "side_b": "n",
        "at_b": 60
+      },
+      {
+       "a": "across",
+       "b": "quiet",
+       "w": 36,
+       "side_a": "s",
+       "at_a": -54,
+       "side_b": "n",
+       "at_b": -34,
+       "via": [
+        [
+         636,
+         234
+        ],
+        [
+         786,
+         234
+        ]
+       ],
+       "h": 44,
+       "loop": true
       },
       {
        "a": "quiet",
@@ -1269,7 +1343,17 @@
      "arrive",
      "lift"
     ]
-   ]
+   ],
+   "sees": [
+    "promise",
+    "lord"
+   ],
+   "short": [
+    "arrive",
+    "trial"
+   ],
+   "fire": "trial",
+   "short_words": "Behind you a grate falls open, and a ladder goes up to the daylight."
   }
  },
  "groups": {
@@ -1319,7 +1403,7 @@
        "row:e",
        2,
        10,
-       42
+       48
       ],
       [
        "stone",
@@ -1401,7 +1485,7 @@
        "w",
        0.2,
        14,
-       30,
+       40,
        0
       ],
       [
@@ -1409,7 +1493,7 @@
        "w",
        0.8,
        14,
-       30,
+       40,
        0
       ],
       [
@@ -1548,7 +1632,7 @@
        "row:*",
        2,
        4,
-       44
+       48
       ],
       [
        "crown",
@@ -1749,7 +1833,7 @@
        "row:*",
        2,
        8,
-       40
+       48
       ],
       [
        "coil",
@@ -1952,7 +2036,7 @@
        "c",
        0.35,
        0.6,
-       30
+       36
       ],
       [
        "coil",
@@ -2006,7 +2090,7 @@
        "row:*",
        3,
        6,
-       38
+       48
       ],
       [
        "block",
@@ -2046,7 +2130,7 @@
       [
        "wheel",
        "e",
-       0.6,
+       0.9,
        24,
        26
       ],
@@ -2124,7 +2208,7 @@
        "row:n",
        2,
        8,
-       42
+       48
       ],
       [
        "harness",
@@ -2357,7 +2441,7 @@
        "row:n",
        2,
        8,
-       42
+       48
       ]
      ],
      "light": {
@@ -2970,7 +3054,7 @@
        "c",
        0.5,
        0.5,
-       30
+       50
       ],
       [
        "coil",
@@ -3070,7 +3154,7 @@
        "n",
        0.5,
        1,
-       36,
+       42,
        100
       ],
       [
@@ -3107,7 +3191,7 @@
       [
        "wheel",
        "e",
-       0.6,
+       0.9,
        24,
        26
       ],
@@ -3123,7 +3207,7 @@
        "c",
        0.4,
        0.5,
-       40
+       50
       ]
      ],
      "light": {
@@ -3835,7 +3919,7 @@
        "row:*",
        2,
        6,
-       36
+       48
       ],
       [
        "crates",
@@ -3974,7 +4058,7 @@
       [
        "wheel",
        "e",
-       0.6,
+       0.9,
        24,
        26
       ],
@@ -4147,7 +4231,7 @@
        "row:s",
        2,
        6,
-       34
+       48
       ]
      ],
      "light": {
@@ -4330,7 +4414,7 @@
        "row:w",
        2,
        14,
-       44
+       48
       ]
      ],
      "light": {
@@ -4417,7 +4501,8 @@
      },
      "stone": 1
     }
-   ]
+   ],
+   "rough": 6
   }
  },
  "ideas": {
@@ -4473,7 +4558,7 @@
    "frame": "window",
    "boss": "smuggler_queen",
    "faction": "smugglers",
-   "kind": "sewer",
+   "kind": "smugglers_cove",
    "culture": [
     "",
     210
@@ -4592,11 +4677,11 @@
   },
   "undermining": {
    "group": "rock",
-   "body": "goblin_tribe",
+   "body": "cave_troll",
    "frame": "rift",
    "boss": "pillar_troll",
    "faction": "goblins",
-   "kind": "cave",
+   "kind": "mine",
    "culture": [
     "",
     0
@@ -4671,6 +4756,18 @@
     "intro": "The last bridge hangs on a beam, and the beam wants weight.",
     "solved": "The beam comes level, and the bridge lies down.",
     "clue": "Eleven stones' weight is cut in the beam."
+   },
+   "hung": {
+    "over": "across",
+    "by": "promise",
+    "bottom": 16,
+    "words": {
+     "far": "[@interact] Let the rope go. (Broken rock hangs over the far bank. Nobody is under it now.)",
+     "under": "[@interact] Let the rope go: it is under the rock!",
+     "hit": "The rock comes down on it. Nothing gets up.",
+     "miss": "The rock comes down on bare floor and rolls into the rift.",
+     "done": "The rope is slack. The rock is down."
+    }
    }
   }
  },

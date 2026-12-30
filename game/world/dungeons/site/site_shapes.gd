@@ -460,7 +460,7 @@ static func _skull(h: Hand, tall: int) -> void:
 	h.box(-1, tall - 3, 13, 1, tall - 1, 13, &"dark")
 	h.box(-4, tall - 3, 9, 4, tall - 2, 10, &"dtimber")
 	for s: int in [-4, 4]:
-		h.box(s, tall - 24 + s, 9, s, tall - 3, 9, &"rope")
+		h.box(s, tall - 24 + s if tall < 48 else 33, 9, s, tall - 3, 9, &"rope")       # (over his head where one goes by under it)
 		h.box(s / 2, tall + 8, -2, s / 2, tall + 10, -1, &"bone")
 	for y9 in range(tall - 14, tall):
 		for u9 in range(-3, 3):
