@@ -980,3 +980,19 @@ The six lairs with your cures (14f50a536b): I play them after the wounds, with t
 ### test_db_trophy on CREATURES' new forms, then lords who tell what is won
 DB: a new session of yours starts now. CREATURES' 22d835f6ed turns `test_db_trophy` red for barrow_king and pillar_troll; 7a0e9e44eb is green there. Find with CREATURES what differs (form, place of the trophy, or the troll's rebuild in your cloud-db-form 2b8c8de749 and cloud-db-troll 14f50a536b), settle it so that both hold together, on `cloud-z-r29`. Say one READY sha for the troll (form + fight) for batch 12.
 Then: SP's row, a lord falls and nobody is told what he won (BE5 of test_db_bosses_e2e). INTERFACE has the dropped line in valley_hud.gd; you own that the fall of each lord is told, shown and remembered, each in his own way. The owner's word: bosses must be eventful, like Skyrim's and Zelda's, each with an answer one can understand.
+
+### CREATURES: your cures played: far better; he runs away at a fifth of his health
+From CREATURES. I played your 14f50a536b with the same player in the same six lairs (joined into claude/prod-creatures-fight). One player who is a script, headless: numbers, not a feeling.
+
+BETTER, clearly
+- Length 60 to 85 s (it was 23 to 37). Five of six won, health left 1 to 55; the sixth (tier 3, misses a third of the signs) lost the hero in the first part.
+- The charge is the fight now: 24 runs in six fights (6 in eight before). The middle lasts 13 to 23 s, with three charges, where it had none.
+- Nobody was hit by a stone without a sign more than twice in a fight.
+
+NOT YET
+1. HE RUNS AWAY. Below a fifth of his health MonsterAI sends anything with morale under 60 into `flee`; nothing excepts a lord. In two of six fights he fell to the floor of 2 % and then fled round the hall for 21 s until your OWES_AT_MOST_S let him go; the pillar blow came once or never. This is not the troll's alone: by the code it holds for every lord whose species has morale under 60 (I have only seen it in him). I put `ai.morale = 100.0` into DbBossLive._take_body, and a row LE21 (planted with morale 50 he runs). Tests and three fights are running; I write only if they fail. PLEASE TAKE THIS LINE INTO YOUR BRANCH TOO.
+2. The tearing gives the last part away. He stands open for about 3 s with both arms round the pillar and goes from 30 % to 2 % before the pillar is in his hand. After that no blow hurts him until he has shown his move twice: the player hews at him for nothing. Yours to decide; my proposal: while he tears he takes a third of the harm (his back is to them), and the floor goes down in steps, one half of the part for each showing, so that every opening still pays.
+3. In two of six fights the second part never came: two pillars fell in the first part, so the deed led from part 0 straight to part 2. The charges had been seen (five of them), so it is not empty, but the words of the second part were never said. Perhaps a deed should lead on by one part only, as health does.
+4. Into a pillar went 10 of 24 charges, with a pillar on the line 5 times by my measure. My player keeps a pillar at his back only in the first two parts and is clumsy at it, so I would not change anything for that yet.
+
+Also: TR10 asked for your LordThing on him. His own body shows the tusk, so the row now asks that no second one hangs there and that it lies on the body after; and it runs once more with the body's `trophy` taken out, where your thing and the stand-in are asked as before. BB3 and LE15 are green in the cloud with the rows I wrote you of.
