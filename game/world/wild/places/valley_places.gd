@@ -821,7 +821,7 @@ var _years := {}                    # place id -> [day, how many years since wha
 func _years_ago(lv: Node, p: Dictionary, day: int) -> int:
 	var id := String(p["id"])
 	if not _years.has(id) or int(_years[id][0]) != day:
-		_years[id] = [day, int(lore_facts(lv, p).get("battle_years_ago", -1))]
+		_years[id] = [day, battle_years(lv, p)]
 	return int(_years[id][1])
 
 
@@ -1534,7 +1534,10 @@ func is_discovered(lv: Node, id: String) -> bool:
 
 # ------------------------------------------------------------------ the story the Chronicle gives
 
+var lore_asked := 0                    # tests: how often all of it was read
+
 func lore_facts(lv: Node, p: Dictionary) -> Dictionary:
+	lore_asked += 1
 	var out := {}
 	var s := _session(lv)
 	if s == null or s.chronicle == null:
@@ -1549,7 +1552,7 @@ func lore_facts(lv: Node, p: Dictionary) -> Dictionary:
 	var hx := Vector2(float(home.get("x", 0)), float(home.get("z", 0)))
 	var site: Dictionary = p.get("site", {})
 	# a battle: the place's own site, else the battlefield nearest the town
-	var bat := site if String(site.get("kind", "")) == "battlefield" else _nearest_site(ch, "battlefield", hx)
+	var bat := _battle_of(ch, site, hx)
 	if not bat.is_empty():
 		var src: Dictionary = bat.get("source", {})
 		var sides: Array = src.get("sides", [])
@@ -1658,6 +1661,22 @@ static func hear(used: Dictionary, line: String, day: int) -> void:
 ## (AUDIT_2 #9: "SITUATION threat opens in Pellaemund").
 static func event_words(ev: Dictionary) -> String:
 	return ChronicleFormat.told(String(ev.get("text", "")))
+
+
+## The battle a place tells of: its own site's, else the one nearest the town.
+func _battle_of(ch: Object, site: Dictionary, hx: Vector2) -> Dictionary:
+	return site if String(site.get("kind", "")) == "battlefield" else _nearest_site(ch, "battlefield", hx)
+
+
+## `lore_facts`' battle_years_ago alone, -1 for none: a battlefield's body asks it each new day, and the news and the town's history that
+## stand beside it there are read out of 1200 events (35 ms a battlefield).
+func battle_years(lv: Node, p: Dictionary) -> int:
+	var s := _session(lv)
+	if s == null or s.chronicle == null:
+		return -1
+	var home := _settlement_row(lv)
+	var bat := _battle_of(s.chronicle, p.get("site", {}), Vector2(float(home.get("x", 0)), float(home.get("z", 0))))
+	return -1 if bat.is_empty() else _battle_years_ago(lv, p, bat, int(s.chronicle.call(&"get_year")) if s.chronicle.has_method(&"get_year") else 0)
 
 
 ## How long ago this place's battle was: its own site's, or (a battlefield place of the valley's own) the nearest
