@@ -1,0 +1,2 @@
+# Result 1230_idle_z-r29-reds_gt3 (taken by GT3, 06:25 UTC)
+**Nobody asked for this; any request goes before it.** GT3's own reds of 1229_222413_lead-core and of round two, on the newest claude/cloud-z-r29 (fe6863b68): cured or not? test_sk_finesse_keys, test_bout_and_guard, test_sk_magic_seat, test_world_key_receivers_below, test_ride_to_barrow, test_pad_reach_all_screens, test_inn_town, test_war_preset_bound, test_killing_in_the_hall.
