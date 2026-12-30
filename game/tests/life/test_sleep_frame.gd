@@ -7,9 +7,10 @@ extends SceneTree
 ##   SF1  the Flagon's room by walk, E and the card's button; two more nights; a wait to dusk:
 ##        the same Chronicle hash, tick, sky, purse, people, needs and body after
 ##        each, and (SF1b) the same save, section by section, but for what counts real seconds
+##        (when he overheard a traveller after the wake follows real seconds: held to 3 minutes; SF1p plants 4)
 ##   SF2  PLANTED FAULT: an hour fewer is another hash
 ##   SF3  no frame from the button to 60 frames after the wake is over 0.1 s, the sleep's own save with it
-##   SF4  PLANTED FAULT: the single call with the save written in it is over the limit
+##   SF4  PLANTED FAULT: a frame that works 120 ms more while the hours pass is over it (the single call itself is not, on a quick machine)
 ##   SF5  the words and the save come on the wake, not before it: while the hours pass neither has come
 ##   SF6  the save made by the wake holds the morning
 ##   SF6b the session read a part a frame (GameSession.read_ahead) is the session read at once
@@ -30,6 +31,20 @@ const REPEATS := 3
 ## Beside test_defeat_frame's: what is learnt by walking, who walks the roads and what they called out follow real seconds too.
 const REAL_TIME := ["/skill_book", "/wild_encounters", "/line_memory"]
 const WOKE := "You take a room for the night"
+
+## SF4's planted fault.
+class Slow extends Node:
+	var v: LivingValley = null
+	var did := false
+	func _init() -> void:
+		process_mode = Node.PROCESS_MODE_ALWAYS
+	func _process(_d: float) -> void:
+		if did or not v.living_clock.passing():
+			return
+		did = true
+		var t := Time.get_ticks_usec()
+		while Time.get_ticks_usec() - t < 120000:
+			pass
 
 var checks := 0
 var fails := 0
@@ -67,11 +82,14 @@ func rests() -> int:
 func world_state() -> Dictionary:
 	v.session.flush_p5_day()
 	ValleyWeRoads.tell_before_hours(v)
+	var people: PackedByteArray = v.session.deeds.store.snapshot()
+	_people[hash(people)] = people
 	return {"hash": String(v.session.chronicle.call(&"state_hash")), "tick": tick(),
-		"purse": int(v.session.surfaces.coin_of(v.local_slot)), "people": hash(v.session.deeds.store.snapshot()), "rests": rests(),
+		"purse": int(v.session.surfaces.coin_of(v.local_slot)), "people": hash(people), "rests": rests(),
 		"hp": v.player_actor.vitals.hp}
 
 
+var _people := {}                   # hash -> snapshot: what parts them is printed when they differ
 var _heard: Array = []              # a state's: sid -> [first, last], the sky's minutes
 
 func save_sections() -> Dictionary:
@@ -239,20 +257,22 @@ func _run() -> void:
 		# the sky's own minute runs on with real seconds after the wake
 		if as_[i] != bs[i] or absi(int(a["sky"][i]) - int(b["sky"][i])) > 3:
 			bad.append("%d: %s WANT %s" % [i, str(as_[i]), str(bs[i])])
+			if as_[i]["people"] != bs[i]["people"]:
+				DF._say_apart("%d:people" % i, _people_text(as_[i]["people"]), _people_text(bs[i]["people"]))
 		for k: String in DF.differing(asec[i], bsec[i]):
 			if not REAL_TIME.any(func(e: String) -> bool: return k.ends_with(e)):
 				diff.append("%d:%s" % [i, k])
-		var hb: Dictionary = _heard[i]
-		var ha: Dictionary = _heard[bs.size() + i]
-		for sid: String in hb:
-			if ha.has(sid) and (absi(ha[sid][0] - hb[sid][0]) > 3 or absi(ha[sid][1] - hb[sid][1]) > 3):
-				diff.append("%d:heard %s at %s / %s" % [i, sid, ha[sid], hb[sid]])
+		for w: String in _heard_apart(_heard[bs.size() + i], _heard[i]):
+			diff.append("%d:%s" % [i, w])
 	_gate("SF1", bad.is_empty() and bool(a["ran"]) and not bool(b["ran"]), "sleeps and a wait behind the card leave the world the single call leaves",
 		"; ".join(bad) if not bad.is_empty() else "%d moves, last %s" % [bs.size(), bs.back()["hash"]])
 	_gate("SF1b", diff.is_empty(), "and the same save, section by section", ", ".join(diff))
+	var at := {"x:heard": [1000, 1000]}
+	_gate("SF1p", _heard_apart({"x:heard": [1003, 1003]}, at).is_empty() and _heard_apart({"x:heard": [1004, 1004]}, at).size() == 1 \
+		and _heard_apart({"x:heard": [1000, 996]}, at).size() == 1, "PLANTED FAULT: a traveller overheard more than 3 minutes apart is a difference")
 	_gate("SF3", float(a["cpu"]) < LIMIT_MS and float(a["wait_cpu"]) < LIMIT_MS, "no frame of the sleep, the wake, its save or the wait over %.0f ms" % LIMIT_MS,
 		"sleep %.0f ms, wait %.0f ms" % [a["cpu"], a["wait_cpu"]])
-	_gate("SF4", float(b["cpu"]) >= LIMIT_MS, "PLANTED FAULT: the single call with its save is over the limit", "%.0f ms" % b["cpu"])
+	print("    the single call with its save: %.0f ms" % b["cpu"])
 	_gate("SF5", not bool(a["early"]), "neither the words nor the save come before the wake")
 
 	# ---- the file the wake writes ----
@@ -321,6 +341,13 @@ func _run() -> void:
 	var late := await _hours_after_a_change("clear", true)
 	_gate("SF11", told["new"] and told["lived"] and late["new"] and not late["lived"], "the hours are lived in the weather they begin in; PLANTED: told late they are not", "%s / %s" % [told, late])
 	v.set_live_weather("auto")
+	_to_hour(21)
+	var slow := Slow.new()
+	slow.v = v
+	root.add_child(slow)
+	var sd := await _press(await _rest_card(), "sleep")
+	_gate("SF4", slow.did and float(sd["cpu"]) >= LIMIT_MS, "PLANTED FAULT: a frame with 120 ms of work in the hours is over the limit", "%.0f ms, frame %d" % [sd["cpu"], sd["at"]])
+	slow.queue_free()
 	var h0 := String(v.session.chronicle.call(&"state_hash"))
 	ValleyOrientation.pass_minutes(v, 8 * 60)
 	var short := String(v.session.chronicle.call(&"state_hash"))
@@ -333,6 +360,20 @@ func _run() -> void:
 	await _frames(10)
 	_gate("SF9", bool(m["ok"]) and not paused and not card.visible and launcher.menu_node.visible, "leaving in the middle: no card, no paused tree", str(m))
 	await _end(j, base_orphans)
+
+
+func _people_text(h: int) -> String:
+	return JSON.stringify(bytes_to_var(_people[h]), "", true)
+
+
+## Who was overheard in both lives, but more than 3 of the sky's minutes apart. Not to the minute, as all else in the save is: it
+## happens after the wake, on the first real seconds he stands there, and a slow machine has other seconds.
+static func _heard_apart(ha: Dictionary, hb: Dictionary) -> PackedStringArray:
+	var out := PackedStringArray()
+	for sid: String in hb:
+		if ha.has(sid) and (absi(ha[sid][0] - hb[sid][0]) > 3 or absi(ha[sid][1] - hb[sid][1]) > 3):
+			out.append("heard %s at %s / %s" % [sid, ha[sid], hb[sid]])
+	return out
 
 
 ## The session's sections as a save writes them.
