@@ -105,6 +105,34 @@ func _wrongs(at: Dictionary, only := {}) -> Array:
 	return [n, bad, over, in_front]
 
 
+## The other way about: his eyes on the keeper, a piece in front of them and 4 to 12 degrees off his look.
+func _over_a_piece(at: Dictionary) -> Array:
+	var tried: Array[String] = []
+	var lost: Array[String] = []
+	for kid: String in at:
+		if not kid.begins_with("home_keeper:"):
+			continue
+		for n in 72:
+			for m: float in [1.1, 1.3, 1.6]:
+				var from: Vector3 = (at[kid] as Vector3) + Vector3.FORWARD.rotated(Vector3.UP, n * TAU / 72.0) * m
+				var look := _off(at[kid], from).normalized()
+				var before := at.keys().filter(func(id: String) -> bool:
+					var o := _off(at[id], from)
+					return id.begins_with("home_look:" + kid.get_slice(":", 1)) and o.length() > 0.45 and o.length() < m and rad_to_deg(look.angle_to(o)) > 4.0 and rad_to_deg(look.angle_to(o)) < 12.0)
+				if before.is_empty():
+					continue
+				from.y = lv.world.ground_y_at(from.x, from.z) + 0.05
+				_stand(from, look)
+				var ids: Array = lv.interact_candidates().map(func(c: Dictionary) -> String: return String(c["id"]))
+				if not ids.has(kid):
+					continue
+				tried.append("%s %d" % [kid.get_slice(":", 1), n * 5])
+				var got := String(_key().get("id", ""))
+				if got.begins_with("home_look:"):
+					lost.append("%s from %d, %.1f m: %s (%s)" % [kid, n * 5, m, got, _kind.get(got, "")])
+	return [tried, lost]
+
+
 ## A keeper in one line behind a piece that is no counter: the piece has the key, from every open house in reach.
 func _behind_a_piece(at: Dictionary) -> Array:
 	var tried: Array[String] = []
@@ -155,6 +183,12 @@ func _run() -> void:
 	print("    ", at.keys())
 	print("    over a counter the keeper goes first at %d of %d places; what gives way there: %s" % [(w[2] as Dictionary).values().reduce(func(a: int, b: int) -> int: return a + b, 0), w[0], w[2]])
 	print("    in front without one place: not asked for %d things (what, how often): %s" % [(w[3] as Dictionary).size(), w[3]])
+	var faces := _over_a_piece(at)
+	u.check((faces[0] as Array).size() > 2 and (faces[1] as Array).is_empty(), "KL1 he looks a keeper in the face over a piece a little beside the line: the keeper", faces)
+	HomeVisits.planted_hidden = true
+	var hid := _over_a_piece(at)
+	HomeVisits.planted_hidden = false
+	u.check(not (hid[1] as Array).is_empty(), "KL1 planted: hidden by the piece, as before", hid[1])
 	var pieces := _behind_a_piece(at)
 	u.check(not (pieces[0] as Array).is_empty() and (pieces[1] as Array).is_empty(), "KL1 a piece that is no counter is not lost to the keeper in line behind it", pieces)
 	LivingValley.planted_feet_look = true
