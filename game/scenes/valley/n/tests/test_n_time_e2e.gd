@@ -8,7 +8,7 @@ extends SceneTree
 ##   TM02 WAIT_HOUR   "Wait an hour" moves the clock the player sees one hour, and the Chronicle with it
 ##   TM03 ASK_DAY     E on "Rest at the Tavern" by day asks on a card and sleeps nobody: no room by day, the clock and
 ##                    the purse do not move (QA: E slept 8 h at 07:00 and by day, no question)
-##   TM04 DUSK        the Flagon card's "until dusk" brings the clock to 18:00
+##   TM04 DUSK        the Flagon card's "until dusk" brings the clock to dusk, by the sun of that day (DayLight)
 ##   TM05 ASK_NIGHT   by night E asks first: the card offers the room, nothing happens before the click
 ##   TM06 SLEEP       the click sleeps until first light: 07:00 the next day, the room's rate paid once
 ##   TM07 ONE_NIGHT   at 07:00 after the night the Flagon lets no room (one sleep a night)
@@ -239,7 +239,8 @@ func _run() -> void:
 		await press_card("wait_dusk")
 	await close_all()
 	var m := posmod(tick(), 1440)
-	_ok("TM04", "'until dusk' brings the clock to 18:00", m >= 18 * 60 and m <= 18 * 60 + 2, hm(tick()))
+	var dusk := ValleyRest.dusk_minute()
+	_ok("TM04", "'until dusk' brings the clock to that day's dusk (%s)" % ValleyRest.clock_text(dusk), not is_nan(DayLight.today) and m >= dusk and m <= dusk + 2, hm(tick()))
 
 	# TM05/TM06: by night E asks, and the click sleeps to first light.
 	await to_flagon()
@@ -279,6 +280,8 @@ func _run() -> void:
 		await press_card(wid)
 		await close_all()
 	for _h in 5:
+		if posmod(tick(), 1440) > 22 * 60 + 5:           # (dusk was later than 18:00: fewer hours are left)
+			break
 		await key(KEY_N)
 		await press_card("wait_hour")
 		await close_all()
