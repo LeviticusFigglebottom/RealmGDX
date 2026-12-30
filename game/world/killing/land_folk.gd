@@ -10,7 +10,8 @@ extends ValleyResidents
 
 const NEAR_M := 70.0
 const CLOSE_M := 9.0                 # whoever is nearer than this is read every tick, the others LOOK_S apart while nothing is up
-const LOOK_S := 0.25
+const LOOK_S := 0.5
+const SLICE := 24                     # so many of the others a tick, in turn
 const HIDES_MIN := 90.0                # who has run home from him stays behind the door so many minutes of the clock
 
 var crowd: SettlementCrowd = null
@@ -21,6 +22,8 @@ var _was := {}                         # key -> where they were in the last tick
 var _minutes := 0.0
 var _min_was := -1.0
 var _look_t := 0.0
+var _close: Array[Agent] = []          # whoever was within CLOSE_M and a few steps more at the last look
+var _turn_i := 0
 
 
 class Doors extends BelorgardPlaces:
@@ -137,10 +140,12 @@ func read(hero: Vector3, dt: float, up: bool) -> void:
 	var at := Vector2(hero.x, hero.z)
 	_look_t -= dt
 	if _look_t > 0.0:
-		for a: Agent in agents:
-			var c: SettlementCrowd.Agent = figures[a.key]
-			if c.town != null and (up or c.pos2.distance_squared_to(at) < CLOSE_M * CLOSE_M) and not external_hold.has(a.eid):
-				_read(a, c)
+		for a: Agent in (agents if up else _close):
+			_read_one(a)
+		if not up:
+			for _k in mini(SLICE, agents.size()):
+				_turn_i = (_turn_i + 1) % agents.size()
+				_read_one(agents[_turn_i])
 		return
 	_look_t = LOOK_S
 	for key: String in figures.keys():
@@ -158,9 +163,17 @@ func read(hero: Vector3, dt: float, up: bool) -> void:
 		if _minutes >= float(_in[key]):
 			_in.erase(key)
 			_let_go(key)
+	_close.clear()
 	for a: Agent in agents:
-		if not external_hold.has(a.eid):
-			_read(a, figures[a.key])
+		if (figures[a.key] as SettlementCrowd.Agent).pos2.distance_squared_to(at) < (CLOSE_M + 4.0) * (CLOSE_M + 4.0):
+			_close.append(a)
+			_read_one(a)
+
+
+func _read_one(a: Agent) -> void:
+	var c: SettlementCrowd.Agent = figures.get(a.key)
+	if c != null and c.town != null and not external_hold.has(a.eid):
+		_read(a, c)
 
 
 func _take(c: SettlementCrowd.Agent) -> void:
@@ -180,6 +193,7 @@ func _forget(key: String) -> void:
 	var a: Agent = by_key.get(key)
 	external_hold.erase(a.eid)
 	agents.erase(a)
+	_close.erase(a)
 	by_key.erase(key)
 	figures.erase(key)
 	_in.erase(key)
@@ -220,6 +234,8 @@ func _read(a: Agent, c: SettlementCrowd.Agent) -> void:
 
 ## After TownFighters has moved whom it holds: their figures in the crowd do as they do.
 func write(dt: float) -> void:
+	if external_hold.is_empty():
+		return
 	for a: Agent in agents:
 		var c: SettlementCrowd.Agent = figures[a.key]
 		if not external_hold.has(a.eid) or c.town == null:
