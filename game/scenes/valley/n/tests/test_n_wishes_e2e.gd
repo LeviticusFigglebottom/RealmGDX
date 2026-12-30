@@ -8,7 +8,7 @@ extends "res://scenes/valley/n/tests/test_n_wish_house_e2e.gd"
 ##   WI4 LOST    books in the red for four weeks (the debt is set by code): told, and then the deed is gone and the door shut; another is sold back
 ##   WI5 CART    goods loaded with the village's carter; out and home again, the coin counted out; F5 and F9 with it on the road
 ##   WI6 RIDE    he goes with the cart to the other town, and is paid there
-##   WI7 WOOD    nobody sells it to a man without a roof there; with one he buys it, takes on a hand, finds what was felled, carries it and sells it;
+##   WI7 WOOD    nobody sells it to a man without a roof there; with one he buys it, takes on a hand, finds what was felled, shoulders it, has the rest sold and empties the till;
 ##               the hand is met at the stack; F5 and F9; left alone it is let to somebody else
 ##   WI8 SHOP    a frontage rented in the village, a hand taken on, a week's till, sold up
 ## Planted: N_WISH_PLANT=paper (an estate without a house): WI1 red. =never_lost (debts have no end): WI4 red. =forgets, =anyone (the wood): WI7 red.
@@ -219,8 +219,10 @@ func _cart() -> void:
 	await D.frames(6)
 	var l := sh.load_on(slot, "village").duplicate(true)
 	var out := false
-	for _d in 5:
-		await go_by(1)
+	await shut()
+	for _h in 120:                                         # by the hour: the next town may be half a morning off
+		ValleyOrientation.pass_minutes(v, 60)
+		await D.frames(20)
 		if String(sh.load_on(slot, "village").get("stage", "")) == "out":
 			out = true
 			break
@@ -330,8 +332,12 @@ func _wood() -> void:
 	await D.click("take")
 	await D.frames(6)
 	var carried := v.session.surfaces.goods_of(slot, &"timber") - t0
+	var sold: bool = await D.click("order:sell")
+	await go_by(5)
+	await hour_to(10.0)
+	await at_wood()
 	var had := purse()
-	var sold: bool = await D.click("sell:timber")
+	await D.click("take_till")
 	await D.frames(6)
 	var earned := purse() - had
 	_ok("WI7", refused and bought and hired and stack > 0 and met and carried > 0 and sold and earned > 0, "the wood by the village: a roof first, then bought, a hand, timber felled, kept over F5 and F9, carried and sold",

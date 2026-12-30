@@ -355,7 +355,7 @@ func debt_of(eid: int) -> int:
 func worth_of(eid: int) -> int:
 	var est: Dictionary = sim.estates[eid]
 	var whole := (int(est["roof_integrity_bp"]) + int(est["masonry_integrity_bp"])) / 2
-	return maxi(0, int((ManorEstateSim.ESTATE_TIERS[String(est["tier_id"])] as Dictionary)["deed_price_cp"]) * 7500 / BP * whole / BP + int(est["treasury_cp"]))
+	return maxi(0, int((ManorEstateSim.ESTATE_TIERS[String(est["tier_id"])] as Dictionary)["deed_price_cp"]) * int(live_cfg().get("sale_bp", 5500)) / BP * whole / BP + int(est["treasury_cp"]))
 
 
 func sell(slot: int) -> Dictionary:

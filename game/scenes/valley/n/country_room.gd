@@ -122,7 +122,7 @@ static func _place(g: Dictionary, size: Vector2, door: Vector2, inward: Vector2,
 			if absf(rm.dot(Vector2(-inward.y, inward.x))) < size.length() * 0.5 + 0.5 and rm.dot(inward) < size.length() * 0.5 + 1.2:
 				continue                                          # the way in stays free
 			spots.append({"mid": mid, "way": Vector2(way), "stand": at, "far": mid.distance_to(door), "o": o, "along": along, "i": i})
-	spots.sort_custom(func(p: Dictionary, q: Dictionary) -> bool: return int(p["i"]) < int(q["i"]) if is_equal_approx(p["far"], q["far"]) else p["far"] > q["far"])
+	spots.sort_custom(func(p: Dictionary, q: Dictionary) -> bool: return int(p["i"]) < int(q["i"]) if is_equal_approx(float(p["far"]), float(q["far"])) else float(p["far"]) > float(q["far"]))
 	var was := seen.size()
 	for k in mini(spots.size(), 24):
 		var s: Dictionary = spots[k]

@@ -129,20 +129,21 @@ func _cart(sd: int, greedy: bool) -> Dictionary:
 		for k: String in ValleyLand.cfg("market").keys():
 			if k.contains("glut_step_bp") or k.contains("dearth_step_bp"):
 				ValleyLand.cfg("market")[k] = {} if ValleyLand.cfg("market")[k] is Dictionary else 0
-	s.surfaces.credit_coin(0, 2000 - s.surfaces.coin_of(0))
+	var purse0 := 20000 if greedy else 2000
+	s.surfaces.credit_coin(0, purse0 - s.surfaces.coin_of(0))
 	sh.stand_sid = 0
 	for r: Dictionary in s.valley_map.hamlets:
 		if sh.stand_sid == 0 and int(r.get("settlement_id", 0)) != 0 and not sh.village_offer(int(r["settlement_id"])).is_empty():
 			sh.stand_sid = int(r["settlement_id"])
 	var out := {"net": 0, "trips": 0, "town": s.settlement_name(sh.stand_sid)}
-	for _d in DAYS:
+	for d in DAYS + 24:                                  # what is on the road at the end comes home
 		sh.settle(0)
 		var l := sh.load_on(0, ValleyShare.VILLAGE)
 		if String(l.get("stage", "")) in ["home", "lost"]:
 			out["trips"] = int(out["trips"]) + 1
 			sh.choose(0, "share:village:collect")
 			l = {}
-		if l.is_empty():
+		if l.is_empty() and d < DAYS:
 			var o := sh.village_offer(sh.stand_sid)
 			var b := sh._best_buy_there(0, int(o["to"]), int(ValleyShare.doc()["room"])) if not o.is_empty() else {}
 			if not b.is_empty():
@@ -151,7 +152,7 @@ func _cart(sd: int, greedy: bool) -> Dictionary:
 		s.call(&"sync_place")
 		land._catch_up()
 		land._apply_market()
-	out["net"] = s.surfaces.coin_of(0) - 2000
+	out["net"] = s.surfaces.coin_of(0) - purse0
 	ValleyShare._doc = {}
 	ValleyLand.cfg("market").merge(keep_m, true)
 	h.free()
@@ -203,7 +204,7 @@ func _run() -> void:
 	var s := _session(42)
 	_deeds(s)
 	var d := _debt(s)
-	_ok("DEBT", "three weeks and paid: his still; four on end: told each week, and lost", d[0] == [true, true, true, true, true, true, true, false] and int(d[1]) == 6 and int(d[2]) >= 1, str(d))
+	_ok("DEBT", "three weeks and paid: his still; four on end: told each week, and lost", d[0] == [true, true, true, true, true, true, true, false] and int(d[1]) == 6 * int(d[2]) and int(d[2]) >= 1, str(d))
 	var never := _debt(s, "never_lost")
 	_ok("PLANTED", "debts without an end are caught", (never[0] as Array)[-1] == true, str(never[0]))
 	_sell(s)

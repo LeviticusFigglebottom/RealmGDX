@@ -23,6 +23,8 @@
   "lot": {"origin_x": 40000000, "origin_z": 40000000, "size": 128, "stride": 256},
   "lose": {"weeks": 4},
   "winds": ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"],
+  "_sale": "What the clerk pays for a deed of its price, times how sound the house is; the treasury (80 stand in it on the first day) is paid out with it, so that buying to sell always loses.",
+  "sale_bp": 5500,
   "building_id_base": 9000000000,
   "_road_due": "What a caravan met on the road to or from his land owes the lord of it: copper, more for each guard, at most `most`; every one taken in the last `days` days halves the next, for the traders send lighter carts.",
   "road_due": {"cp": 24, "cp_per_guard": 6, "most": 45, "least": 3, "days": 14},
