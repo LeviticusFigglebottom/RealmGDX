@@ -1,1 +1,1 @@
-taken by GT6, 2026-12-30 19:54 UTC
+GT6 withdraws, nothing run here: GT3 and GT7 have it.
