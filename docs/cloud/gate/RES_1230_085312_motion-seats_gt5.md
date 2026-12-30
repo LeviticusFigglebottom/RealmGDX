@@ -13,3 +13,6 @@ Still to come: test_sit_in_inns_again, test_sit_by_key, test_take_seat_e2e, test
 ```
   [FAIL] SI2 :: Evebrook: 7 guests sit, none is sat on; the nearest to him 0.73 m -- ["Steinulf Fiskung"]
 ```
+
+## Notes
+- test_sit_in_inns, 3 of 4: SI2 at Evebrook. The key offers him a seat within half a metre of Steinulf Fiskung, who sits there already: he would sit in the guest's lap. The other six guests there and the three at Belabrook are safe; SI1 is green at all 12 places. It runs once more, since who sits where may differ.
