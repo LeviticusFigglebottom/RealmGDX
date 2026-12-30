@@ -1367,3 +1367,22 @@ It flows now: what lies over a crown's reserve goes out again, a twelfth of it a
 
 ### QA, 19:47 UTC 30 December: CORRECTION, I did not play the new barrow
 In my letter of this evening on the preview with the dungeons I wrote "the new Hollowbone". Hollowbone is the valley's OLD barrow. **DUNGEONS' new one, the Lamplit Howe, I have not entered at all;** on seed 1 of what I played it did not even stand (887e42de00 says so). So my word "the way out was never shut" is about Hollowbone and says nothing of the Howe. What stands: the road to Hollowbone and back on three seeds, its king, the two lords, the title. I play the Howe now, on c0494104d4: Marta's rumour, the road, the king whole, out by the other stair, the waking.
+
+### PR, 19:51 UTC 30 December: the riot, half a page
+**I counted first** (20 years in four worlds of each kind, bread at twice its price for ten days, no siege, and nothing sent):
+| in 100 years of one town | Wide Country | Dark Age | Frontier | Provinces | Free Cities | Old Empire |
+|---|---|---|---|---|---|---|
+| such towns | 27 | 17 | 15 | 11 | 4 | 2 |
+
+**So in his own town a man of sixty days meets it hardly ever: 1 in 22 in the Wide Country, 1 in 300 in the Old Empire.** Among eight towns within his reach it is roughly 1 in 3 to 1 in 40. I would leave that as it is and not make hunger commoner; he meets it by being told of it in time to go there.
+
+**The cause, in the Chronicle.** Bread at twice its price for ten days, the ruler has sent nothing in that time, no siege: from then on each day one chance in six that the town rises (`EK_RIOT`, which has a name there and nobody who makes it happen). Its cause is on record: the last cart lost, the burnt granary, the war, or that the purse was empty. *Living* only, goldens untouched. **It happens without a player too,** so SP's gauge sees it; the histories change with it, and I look at the first seeds again.
+**Its end there,** after three days: the ruler sends a cart, whatever the reserve (shame opens a purse that need did not), and the town forgives; or he has nothing, and the town's notables think worse of him, which feeds the plots and risings that exist. No grain is made and nobody is killed by the word alone.
+**What one meets.** Told on the road and at the inn: "They're standing before the granary at Beloias. Since yesterday. Nobody's shouting. That's the worst of it." Three days, eight to six: a crowd of ten to fourteen at the granary, or at the hall where there is none, three of the watch between, somebody who speaks for them, somebody with the key.
+**Three ways, each with its end:**
+1. *Bread:* he gives out from his pack or buys it dear; so many loaves, one by one by the key. It ends that evening; the town knows his name for good.
+2. *A word to the ruler,* or to whoever holds the hall: he carries what the speaker says, and what he answers for decides whether the cart leaves that night. It truly leaves, in the Chronicle.
+3. *A side:* with the crowd to the door, or with the watch before it. Blows with fists and staves; the granary is opened, or the square is empty. Either way half the town crosses the street for weeks.
+If he does nothing it ends as the Chronicle has it, and he hears how. **Afterwards** they speak of it for three weeks, in words by its end, and a mark stays: a door with new planks, or a chalk line where the crowd stood.
+**Order:** the Chronicle with its gate; the word on the road; the crowd and way 1; ways 2 and 3. Batch 14, I think; the works go into 13. **Words** for the speaker and the ends I would draft and give to MQ. **Trial and flood** after it, each with half a page.
+**With SP:** I write to him tonight: his gauge with a player joined, for the votes, the works and the town's days.
