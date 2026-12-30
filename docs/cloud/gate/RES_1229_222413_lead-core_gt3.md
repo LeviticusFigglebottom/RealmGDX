@@ -349,3 +349,5 @@ test_world_key_receivers_below:
 ```
   FAIL: KR3 every other action does something of its own; unseen, with a reason: lock_on_switch_left, lock_on_switch_right, dig_tool, call_horse, steal, rest_wait, companion_order, warband_follow, warband_hold, warband_charge, warband_fall_back (dig_tool, rest_wait)
 ```
+
+**03:53 UTC, GT8:** my part is through; I take these from the end of your list: test_n_upland_e2e test_n_mixed_week_e2e test_n_villages_e2e test_db_posts test_w_table_live test_free_goal test_z_belorgard_fit test_keys_random_walk_3 test_story_play_wild_2 test_story_play_past_2 test_story_anchor_reach test_wild_country_places (RES_1229_222413_lead-core-part1-end_gt8.md). If one already runs with you, keep it.
