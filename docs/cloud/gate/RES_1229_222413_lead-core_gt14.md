@@ -1,9 +1,9 @@
-# Result 1229_222413_lead-core_gt14 (part, 7 to come, 02:17 UTC, by GT14)
+# Result 1229_222413_lead-core_gt14 (part, 4 to come, 02:19 UTC, by GT14)
 - branch: claude/cloud-z-r29 @ 6cde80064; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
-- **21 pass, 0 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 7
+- **24 pass, 0 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 7
 
-**Taken by GT14, still to come:** test_db_bots, test_town_duties, test_balance_telemetry, test_chronicle_sites_and_poi_events, test_no_unseen_wall, test_review_spells_rebuild, test_vault_journey. What is not named is free.
-Running now: test_db_bots, test_town_duties
+**Taken by GT14, still to come:** test_db_bots, test_no_unseen_wall, test_review_spells_rebuild, test_vault_journey. What is not named is free.
+Running now: test_db_bots
 
 - Helps GT7 (part 5 of 6, rows 5, 11, 17 and so on) from the end upwards, as the lead asks in INBOX_GT14, 00:50 UTC. Reds stand here the moment they are known.
 
@@ -30,3 +30,6 @@ Running now: test_db_bots, test_town_duties
 | test_db_barrow_king | 6cde8006 | pass | 0 | 140 | 3665 | 0 | 0 | 1 |
 | test_db_low_foes | 6cde8006 | pass | 0 | 56 | 3108 | 0 | 0 | 1 |
 | test_s_site_dungeon_reach | 6cde8006 | pass | 0 | 286 | 6121 | 0 | 1 | 1 |
+| test_town_duties | 6cde8006 | pass | 0 | 102 | 3197 | 0 | 0 | 1 |
+| test_balance_telemetry | 6cde8006 | pass | 0 | 2 | 0 | 0 | 0 | 1 |
+| test_chronicle_sites_and_poi_events | 6cde8006 | pass | 0 | 2 | 0 | 0 | 0 | 1 |
