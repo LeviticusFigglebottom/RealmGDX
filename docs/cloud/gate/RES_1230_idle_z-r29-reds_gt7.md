@@ -1,7 +1,7 @@
 # RES 1230_idle_z-r29-reds_gt7
-- **in work, 2 to go**, GT7, 2026-12-30 07:28 UTC. claude/cloud-z-r29 **fe6863b68**, its head at 06:18 UTC. Nobody asked for this list: the queue is quiet, and GT7 runs its own new reds of 6cde80064 (RES_1229_222413_lead-core_gt7) again on the join's head, with the suites it expected to fall for the same reason.
+- **FINAL**, GT7, 2026-12-30 07:31 UTC. claude/cloud-z-r29 **fe6863b68**, its head at 06:18 UTC. Nobody asked for this list: the queue is quiet, and GT7 runs its own new reds of 6cde80064 (RES_1229_222413_lead-core_gt7) again on the join's head, with the suites it expected to fall for the same reason.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **17 green, 5 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 3 suites.
+- **19 green, 5 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 3 suites.
 
 - **CURED: `test_town_fair_day`** (14 of 14: butts, ring, evening, a week on).
 - `test_combat_sys`: ["outlaw_caster.cast", "outlaw_caster.strike", "townsman.strike"]: still so.
@@ -64,3 +64,5 @@
 | zz_probe_country_run_live -- p2 | fe6863b68 | pass | 185 | 5.1 | 0 |
 | zz_probe_country_run_live -- p3 | fe6863b68 | pass | 187 | 5.1 | 0 |
 | zz_probe_country_run_live -- p4 | fe6863b68 | pass | 179 | 5.1 | 0 |
+| zz_probe_country_run_live -- p5 | fe6863b68 | pass | 183 | 5.0 | 0 |
+| zz_probe_country_run_live -- p6 | fe6863b68 | pass | 187 | 5.1 | 0 |
