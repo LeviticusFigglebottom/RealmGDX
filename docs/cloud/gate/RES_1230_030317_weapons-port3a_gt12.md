@@ -1,8 +1,8 @@
-# Result 1230_030317_weapons-port3a_gt12 (part, 3 to come, by GT12, 03:26 UTC)
+# Result 1230_030317_weapons-port3a_gt12 (part, 2 to come, by GT12, 03:26 UTC)
 - branch: claude/prod-weapons-port-1229 @ 9bdfbfcab7; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
-- **12 pass, 6 not, 3 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 3
+- **12 pass, 7 not, 2 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 3
 
-**GT12 holds: test_combat_brains.again, test_net_flask.again, test_place_fight.again.** What is not named here or below is free.
+**GT12 holds: test_net_flask.again, test_place_fight.again.** What is not named here or below is free.
 
 **The game compiles again.** test_every_script_loads names one file only, a film tool: `tools/visual_audit/place_film.gd`, whose `_set(foe, me)` has the name of an engine method with another signature. Another name for that function should make the suite green. Not repeated: a parse error does not change by running it again.
 
@@ -12,6 +12,7 @@
 | test_big_foe_camera | 9bdfbfca | **FAIL** rc=53 | 58 | 3.3 | 0 | 2 |
 | test_brace | 9bdfbfca | pass | 52 | 3.1 | 0 | 1 |
 | test_caption_places | 9bdfbfca | pass | 42 | 3.3 | 0 | 2 |
+| test_combat_brains.again | 9bdfbfca | **FAIL** rc=1 | 52 | 3.2 | 0 | 0 |
 | test_combat_brains | 9bdfbfca | **FAIL** rc=1 | 54 | 3.2 | 0 | 2 |
 | test_combat_impact_feel | 9bdfbfca | pass | 40 | 3.3 | 0 | 1 |
 | test_combat_live_rules | 9bdfbfca | pass | 145 | 4.3 | 0 | 2 |
@@ -73,6 +74,11 @@
   [FAIL] BC1 :: nixie x1.35 (flood_spirit), 2.20 m, open: hidden 1 (a moment 1), outside 0 of 216 looks up rear2 head 0.6 side 1 hidden at 1.7 m; looks up rear2 head 0.8 side 1 hidden at 1.7 m; looks up rear2 head 1.0 side 1 hidden at 1.7 m; 
   [FAIL] BC1 :: kelpie x1.35 (flood_spirit), 3.25 m, open: hidden 0 (a moment 0), outside 3 of 108 free rear2 head 0.6 side 0 outside at 0.8 m; free rear2 head 0.8 side 0 outside at 0.8 m; free rear2 head 1.0 side 0 outside at 0.8 m; 
   [FAIL] BC1 :: crystal_golem x1.00 (obsidian_warden), 2.57 m, open: hidden 1 (a moment 3), outside 0 of 216 looks up rear2 weapon_l 0.6 side 1 hidden at 1.7 m; looks up rear2 weapon_l 0.8 side 1 hidden at 1.7 m; looks up rear2 weapon_l 1.0 side 1 hidden at 1.7 m; 
+```
+
+**test_combat_brains.again** @ 9bdfbfca (rc=1, 52 s)
+```
+  [FAIL] [BRAIN-08] The three bandits fight differently: the skirmisher strafes at 3 to 4 m between pairs, the cleaver stays in the player's face, the marksman keeps his distance -- skirmisher_mean=2.6 m strafed=24 m cleaver_mean=2.2 m marksman_at=19.0 m
 ```
 
 **test_combat_brains** @ 9bdfbfca (rc=1, 54 s)
