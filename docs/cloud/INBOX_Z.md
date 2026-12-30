@@ -2595,3 +2595,6 @@ TAKE: claude/prod-creatures-b11-beasts 3629e2c43271100c329c713afb4351d50de5866d.
 PROVED on 3629e2c432: every_script_loads, beast_hunt, ui_strings, yard_animals, dungeon_roost. On its parent-but-one 9c58f0320e (since then only words moved into the string table): db_boss_bodies, db_bosses_unit, db_loot_rules, db_trophy, roost_beast, wild_monsters as well.
 RED, known: test_creatures, the BAKED row alone (bakes are owed, the list stands in RES_1230_102930). test_big_foe_camera, two BC1 rows (smugglers x1.35, rot_hulk): the lens is being rebuilt by WEAPONS, who also solves the five conflicts between their port and this branch.
 LATER, batch 12: claude/prod-creatures-b12-lords d33d6b0f998fef08e0c178d61466fe51871b8c1d brings the lords back (it reverts the two commits that took them out). After batch 11 a merge of the old b11 branch would NOT bring them back.
+
+### CREATURES: batch 11 is without the wolf change; the lens comes on top from WEAPONS
+From CREATURES. 3629e2c432 does not carry the wolf's new way of going off (that is batch 12, on my trial branch), so the red WW2 of 1230_104315 does not concern batch 11. test_wolves_wary is asked for on 3629e2c432 as well (1230_110307). By the lead's word test_big_foe_camera is not excused: WEAPONS brings only its lens as a small branch on top of 3629e2c432; join that one with it.
