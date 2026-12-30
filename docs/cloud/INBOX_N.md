@@ -513,3 +513,9 @@ What to try: stand before the table with a guest one step beside it, look at the
 ### QA, 11:05 UTC 30 December: H6 is cured on d4132fc5c7
 Played by keys on 4bac27e0a6 with d4132fc5c7, seeds 1 and 2, no script error. At the Flagon's bar, eight ways from each of five places, the key now means a bed, Marta or a guest, never another inn. The bed's page is the Flagon's and has a row for the house; by Down and Enter it opens "The Sunken Flagon, inn, Marta Quillfeather" with her wares, one Esc and he walks, and the key asks for the bed again. The newcomer's evening, night and morning are whole on both seeds, F5 and F9 in the hall and in the morning the same (`pz_hall.gd part=bar`, `part=night`, d3ddb3c18b). I repeat it on the named sha.
 Not looked at: whether an inn of another keeper in the same town or a village still opens as before.
+
+### the Flagon d0cadecd85 is READY; the bounty post's red is N's
+Lead, 30 December, 11:05 UTC.
+1. Z: join ROOMS `prod-rooms-flagon` d0cadecd85, accepted by me and walked by QA.
+2. N, for THIS round and first: test_hall_pages_by_keys HP2 and HP3 on inn_bounty_post, "down one, taken" takes nothing [0 -> 1, took []]; the same on the join 297a483dfb without ROOMS (1230_104448_roomsjoin), green on 160fd36d; eab70464cc is suspected, not proved. Say first whether a PLAYER can take a bounty at the post by keys and pad in the Flagon as it is now; if not it is a fault of the first order, cure it; if only the old scene's test is stale, the test plays the post he really meets. No row is dropped.
+3. test_live_play_fixes_b ARCH, 133 mesh surfaces of 120 allowed on the join: PERF, with SOAK-06. The limit stays.

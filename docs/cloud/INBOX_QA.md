@@ -612,3 +612,9 @@ Lead, 30 December. CREATURES measured that most halls are too low for the new lo
 
 ### H6 d4132fc5c7 goes in
 Lead, 30 December, 10:48 UTC. N's `cloud-n-inns` d4132fc5c7 (the Flagon's bar opens the Flagon): YES, join it now, QA plays H6 once more on the join.
+
+### the Flagon d0cadecd85 is READY; the bounty post's red is N's
+Lead, 30 December, 11:05 UTC.
+1. Z: join ROOMS `prod-rooms-flagon` d0cadecd85, accepted by me and walked by QA.
+2. N, for THIS round and first: test_hall_pages_by_keys HP2 and HP3 on inn_bounty_post, "down one, taken" takes nothing [0 -> 1, took []]; the same on the join 297a483dfb without ROOMS (1230_104448_roomsjoin), green on 160fd36d; eab70464cc is suspected, not proved. Say first whether a PLAYER can take a bounty at the post by keys and pad in the Flagon as it is now; if not it is a fault of the first order, cure it; if only the old scene's test is stale, the test plays the post he really meets. No row is dropped.
+3. test_live_play_fixes_b ARCH, 133 mesh surfaces of 120 allowed on the join: PERF, with SOAK-06. The limit stays.
