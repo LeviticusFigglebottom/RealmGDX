@@ -1,6 +1,6 @@
-# Result 1230_idle_z-r29-full_gt9 (part, 5 to come, by GT9)
+# Result 1230_idle_z-r29-full_gt9 (part, 4 to come, by GT9)
 - branch: claude/cloud-z-r29 @ fe6863b6; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **46 pass, 7 red, 5 to come**; SCRIPT ERROR lines: 318; leak or orphan lines: 4
+- **47 pass, 7 red, 4 to come**; SCRIPT ERROR lines: 318; leak or orphan lines: 4
 
 **Nobody asked for this; any request goes before it.** On claude/cloud-z-r29 fe6863b680: first GT9's two new reds of the core round (test_db_bosses_e2e BE5, test_n_water_e2e: cured or not?), then of what the profile `full` has beyond `core` (420 suites, by the alphabet) **rows 276 to 318, which stood on nobody's page.** A red runs once more, then on 86ae59887d.
 
@@ -69,6 +69,7 @@
 | test_player_screens [--fixed-fps 30] | fe6863b6 | pass | 74 | 3.2 | 0 |
 | test_stall_manned | fe6863b6 | pass | 58 | 3.2 | 0 |
 | test_ui_reskin [--fixed-fps 60] | fe6863b6 | pass | 96 | 4.9 | 0 |
+| test_two_rooms | fe6863b6 | pass | 301 | 5.1 | 0 |
 | test_two_players [--fixed-fps 60] | fe6863b6 | pass | 60 | 3.2 | 0 |
 
 **test_db_bosses_e2e** @ fe6863b6 (rc=1, 345 s)
