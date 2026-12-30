@@ -1,6 +1,6 @@
-# Result 1229_222413_lead-core_gt4 (part, 05:48 UTC, 3 to come)
+# Result 1229_222413_lead-core_gt4 (part, 05:49 UTC, 2 to come)
 - branch: claude/cloud-z-r29; run on 6cde8006, 86ae5988, fed5ee5c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 130 pass, 36 not green; SCRIPT ERROR 8
+- 131 pass, 36 not green; SCRIPT ERROR 8
 
 **Taken by GT4: part 2 of 6: rows 2, 8, 14 and so on to 1088 of the core list on 6cde8006 (182 rows).** Before all else I hold. **I go from the beginning (small ones slip ahead); whoever helps takes from row 1088 upwards: name your rows in a RES_1229_222413_lead-core page and I drop them at my next look.** A red runs once more alone and then on 86ae59887d.
 My orders let me push to RES pages and STATUS_GT4 only, not to INBOX_Z: **every red stands here at the top the moment it is known**, and in one line in STATUS_GT4.
@@ -197,6 +197,7 @@ Row 308 test_db_riddle_reach is green: 77 minutes; its first try was cut by my l
 | row 698: test_country_horse | - | PASS | 343 | 4.6 | 0 | - | 6cde8006 |
 | row 326: test_creator_rules | - | PASS | 52 | 3.0 | 0 | - | 6cde8006 |
 | row 668: test_wild_country_nests, a copy with both words of line 218 mended | - | PASS | 512 | 4.9 | 0 | - | 6cde8006 |
+| row 344: test_valley_vitality | - | PASS | 60 | 3.0 | 0 | - | 6cde8006 |
 
 row 32: test_bare_foes_aim, the failing lines:
 ```
@@ -654,4 +655,4 @@ FAIL MJ3 the book opens at the leaf where the same event stands under its year  
 VALLEY MEMORY JOURNEY: 10/11 passed
 ```
 
-To come: row 344: test_valley_vitality, row 530: test_sleep_frame, once more, row 530: test_sleep_frame on 86ae5988
+To come: row 530: test_sleep_frame, once more, row 530: test_sleep_frame on 86ae5988
