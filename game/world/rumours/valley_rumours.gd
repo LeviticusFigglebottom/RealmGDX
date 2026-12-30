@@ -351,12 +351,13 @@ func _beast_subjects(lv: Node, rds: Dictionary, near: float) -> Array:
 	var words: Dictionary = ThemeData.table("monsters/species.json").get("species", {})
 	for pl: Dictionary in wm.lairs_about(Vector2(who.global_position.x, who.global_position.z), BEASTS_M):
 		var said: Dictionary = words.get(String(pl.species), {})
-		if not wm.is_new_kind(String(pl.species)) or (said.get("rumours", []) as Array).is_empty():
+		var says := (said.get("rumours", []) as Array).filter(func(l: String) -> bool: return not l.contains("{"))      # those with a slot want an event to fill it
+		if not wm.is_new_kind(String(pl.species)) or says.is_empty():
 			continue
 		var at := Vector3((pl.at as Vector2).x, 0.0, (pl.at as Vector2).y)
 		out.append({"id": "beast:%d" % int(pl.id), "topic": "beasts", "level": 0 if wm.cleared.has(int(pl.id)) else (1 if int(pl.n) < 2 else 2),
 			"name": RumourMill.fill(String((_words("topics")).get("beast_name", "{plural}")), {"plural": String(said.get("plural", said.get("name", ""))).to_lower()}),
-			"pos": at, "road": nearest_road(rds, at, near), "source": "beast", "says": said["rumours"]})
+			"pos": at, "road": nearest_road(rds, at, near), "source": "beast", "says": says})
 	return out
 
 

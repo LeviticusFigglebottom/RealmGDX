@@ -1,0 +1,196 @@
+extends SceneTree
+## What one kind of the open country does and no other (WildArts, data/monsters/wilds.json `arts`), each with the fault that turns it red.
+##   WA1  the coyote calls from the dark and does not come; seen, it stands up and beckons; within to_m it is on him; by day it is silent
+##   WA2  hard pressed the outlaws throw smoke: whom it hides cannot be locked on, one of them comes round behind him; not in the rain
+##   WA3  the dead man goes to the doors by night, knocks once at each and is home by day
+##   WA4  water ends a dust devil at one touch, and so does the rain that comes over it
+##   WA5  every art the data names is told in words and in sound: a line that speaks of it, a caption where it is heard
+## godot --headless --path game --script res://ai/tests/test_wild_arts.gd
+
+const DT := 1.0 / 30.0
+const AT := Vector3(500, 2, 500)
+
+var _bad := 0
+var _good := 0
+var _hero: RigActor = null
+var _wild: WildMonsters = null
+var _said: Array = []             # [how, where] in order
+
+
+class FakeWorld extends Node3D:
+	var region: Variant = null
+	var world_bounds := Rect2(-3000, -3000, 6000, 6000)
+	func ground_y_at(_x: float, _z: float) -> float:
+		return 2.0
+	func is_walkable(p: Vector3) -> bool:
+		return not Rect2(538.0, 494.0, 8.0, 12.0).has_point(Vector2(p.x, p.z))      # a house
+
+
+func _ok(c: bool, what: String) -> void:
+	print(("ok   " if c else "FAIL ") + what)
+	_good += int(c)
+	_bad += int(not c)
+
+
+func _initialize() -> void:
+	AudioServer.set_bus_mute(0, true)
+	_run.call_deferred()
+
+
+func _band(species: String, n: int, key: int) -> WildBestiary:
+	_said = []
+	var b := _wild.raise_at(species, n, AT, key)
+	b.warned.connect(func(_s: String, at: Vector3, how: String) -> void: _said.append([how, at]))
+	return b
+
+
+func _go(b: WildBestiary, secs: float, hero: Vector3, each := Callable()) -> void:
+	_hero.global_position = hero
+	for i in int(secs / DT):
+		_hero.hp = 100.0
+		_hero.vitals.hp = 100.0
+		b.tick_combat(DT, [{"slot": 0, "actor": _hero, "untouchable": false, "gait": "walk"}], false)
+		if each.is_valid():
+			each.call(i * DT)
+
+
+func _count(how: String) -> int:
+	return _said.filter(func(r: Array) -> bool: return r[0] == how).size()
+
+
+func _run() -> void:
+	var w := FakeWorld.new()
+	root.add_child(w)
+	_hero = RigActor.new()
+	root.add_child(_hero)
+	_wild = WildMonsters.new()
+	root.add_child(_wild)
+	_wild.setup(w, {"visuals": false, "world_seed": 5})
+	_voice()
+	_smoke()
+	_doors()
+	_water()
+	_told()
+	_hero.queue_free()
+	_wild.teardown()
+	print("WILD ARTS: %s (%d passed, %d failed)" % ["PASS" if _bad == 0 else "FAILED", _good, _bad])
+	quit(0 if _bad == 0 else 1)
+
+
+func _voice() -> void:
+	var b := _band("bone_coyote", 1, 11)
+	b.by_day = false
+	var rec: Dictionary = b.occupants[0]
+	_go(b, 45.0, AT + Vector3(0, 0, 45))
+	var far := _count("call")
+	_ok(far >= 2 and far <= 6 and not bool(rec.awake) and String(rec.get("shows", "")) == "", "WA1 from 45 m it calls and is not seen to (%d in 45 s)" % far)
+	var home := b.cell_to_world(rec.cell)
+	_go(b, 8.0, home + Vector3(0, 0, 20))
+	_ok(String(rec.get("shows", "")) == "threat" and not bool(rec.awake), "WA1 at 20 m it stands up and beckons, and does not come")
+	_go(b, 4.0, b.cell_to_world(rec.cell) + Vector3(0, 0, 5))
+	_ok(bool(rec.awake) and String(rec.get("shows", "")) == "", "WA1 at 5 m it is on him")
+	_wild.send_away(b)
+	b = _band("bone_coyote", 1, 12)
+	b.by_day = true
+	_go(b, 40.0, AT + Vector3(0, 0, 45))
+	_ok(_count("call") == 0, "WA1 by day it is silent")
+	_wild.send_away(b)
+	b = _band("bone_coyote", 1, 13)
+	b.arts = {}
+	b.by_day = false
+	_go(b, 3.0, b.cell_to_world(b.occupants[0].cell) + Vector3(0, 0, 12))
+	_ok(bool(b.occupants[0].awake), "WA1 planted: without its art it comes at 12 m like any other")
+	_wild.send_away(b)
+
+
+## The least angle off his back (rad) at which one of them stood near him while the smoke lay, and whether the lock was refused.
+func _pressed(key: int, sky: String, plant := false) -> Dictionary:
+	var b := _band("charcoal_outlaws", 3, key)
+	b.by_day = true
+	b.sky = sky
+	if plant:
+		b.arts = {}
+	_go(b, 3.0, AT + Vector3(0, 0, 7))
+	var first: Dictionary = b.occupants[0]
+	(first.ai as MonsterAI).hp = (first.ai as MonsterAI).max_hp * 0.3
+	first.hurt_by_slot = 0
+	var out := {lay = 0.0, refused = 0, seen = 0, round = 0.0}
+	var stand := AT + Vector3(0, 0, 5)
+	_hero.rotation.y = PI                                      # he looks at where they were
+	_go(b, 9.0, stand, func(_t: float) -> void:
+		if b.smoke_s > 0.0:
+			out.lay += DT
+			for row: Dictionary in b.get_lock_on_candidates():
+				if not bool(row.fallen):
+					out.refused += int(not bool(row.valid))
+					out.seen += int(bool(row.valid))
+		for rec: Dictionary in b.occupants:
+			var to := b.cell_to_world(rec.cell) - stand
+			to.y = 0.0
+			if bool(rec.alive) and to.length() < 6.0 and to.length() > 0.2:
+				out.round = maxf(out.round, _hero.global_transform.basis.z.angle_to(to)))
+	out["said"] = _count("smoke")
+	_wild.send_away(b)
+	return out
+
+
+func _smoke() -> void:
+	var dry := _pressed(21, "clear")
+	_ok(int(dry.said) == 1 and float(dry.lay) > 5.0, "WA2 hard pressed they throw it, once (%s)" % str(dry))
+	_ok(int(dry.refused) > 60, "WA2 whom the smoke hides cannot be locked on")
+	_ok(float(dry.round) > 2.0, "WA2 one of them comes round behind him (%.2f rad off his facing)" % float(dry.round))
+	var wet := _pressed(22, "rain")
+	_ok(int(wet.said) == 0 and int(wet.refused) == 0, "WA2 in the rain there is none")
+	var plain := _pressed(23, "clear", true)
+	_ok(int(plain.refused) == 0 and float(plain.round) < float(dry.round), "WA2 planted: without their art nobody is hidden, nobody comes round so far (%.2f)" % float(plain.round))
+
+
+func _doors() -> void:
+	var b := _band("vrykolakas", 1, 31)
+	b.by_day = false
+	var rec: Dictionary = b.occupants[0]
+	var home := Vector3(rec.home)
+	b.reach_m = 100.0
+	b.stops = [[AT + Vector3(37, 0, 0), AT + Vector3(38, 0, 0)], [AT + Vector3(47, 0, 0), AT + Vector3(46, 0, 0)]]      # before the house, and behind it
+	b.life = WildArts.round_of_doors.bind(b)
+	var knocked: Array = []
+	_go(b, 230.0, AT + Vector3(0, 0, -200))
+	for r: Array in _said:
+		if r[0] == "knock":
+			knocked.append((r[1] as Vector3) - AT)
+	_ok(knocked.size() >= 2 and absf((knocked[0] as Vector3).x - 37.0) < 0.8 and absf((knocked[1] as Vector3).x - 47.0) < 0.8, "WA3 he goes to the doors and knocks once at each, round the house too: %s" % str(knocked))
+	b.by_day = true
+	_go(b, 150.0, AT + Vector3(0, 0, -200))
+	_ok(Vector3(rec.cell).distance_to(home) * b.S < 1.0 and String(rec.doing) == "rest", "WA3 by day he lies at home")
+	_go(b, 60.0, AT + Vector3(0, 0, -200))
+	_ok(_said.filter(func(r: Array) -> bool: return r[0] == "knock").size() == knocked.size(), "WA3 and knocks no more")
+	_wild.send_away(b)
+
+
+func _water() -> void:
+	for how: Array in [["water", true], ["crush", false]]:
+		var b := _band("dust_devil", 1, 41 + int(how[1]))
+		_go(b, 1.0, AT + Vector3(0, 0, 9))
+		b._damage_occupant(b.occupants[0], 1.0, String(how[0]), 0, Vector3.FORWARD, 0, "spell")
+		_ok(bool(b.occupants[0].alive) != bool(how[1]), "WA4 one touch of %s: %s" % [how[0], "it is gone" if how[1] else "it stands"])
+		_wild.send_away(b)
+	var r := _band("dust_devil", 1, 44)
+	_go(r, 1.0, AT + Vector3(0, 0, 9))
+	r.sky = "rain"
+	_go(r, 0.5, AT + Vector3(0, 0, 9))
+	_ok(not bool(r.occupants[0].alive), "WA4 the rain that comes over it ends it")
+	_wild.send_away(r)
+
+
+func _told() -> void:
+	var arts: Dictionary = (DataRoot.load_json("monsters/wilds.json") as Dictionary).arts
+	var words: Dictionary = ThemeData.table("monsters/species.json").species
+	var tells := {"calls": "calls you", "smoke": "wet leaves", "knocks": "one knock", "undone_by": "Throw water"}
+	var heard := {"calls": "call", "smoke": "smoke", "knocks": "knock"}
+	var v := CreatureVoices.new(1)
+	for sp: String in arts:
+		for art: String in arts[sp]:
+			var said := (words[sp].rumours as Array).any(func(l: String) -> bool: return l.contains(String(tells.get(art, "no words for it"))))
+			var row: Dictionary = v._monster(sp).get(String(heard.get(art, "")), {})
+			_ok(said and (not heard.has(art) or String(row.get("caption", "")) != ""), "WA5 %s: %s is spoken of%s" % [sp, art, " and heard" if heard.has(art) else ""])
+			_ok(CreatureLibrary.has(sp) and (art != "calls" or MonsterLook.clips(sp).has(String(arts[sp].calls.shows))) and (art != "knocks" or MonsterLook.clips(sp).has("knock")), "WA5 %s has the clip for it" % sp)

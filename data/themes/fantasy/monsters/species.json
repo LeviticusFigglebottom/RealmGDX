@@ -270,7 +270,7 @@
    "rumours": [
     "Never camp by a cactus patch you cannot remember. Ours got up at dusk and took the mule.",
     "It does not see you by day. It feels you walk. So do not run, whatever you do, and do not stamp.",
-    "Her seams shine blue in the moon. The children of {lair} say it is pretty. The children of {lair} are kept in.",
+    "Her seams shine blue in the moon. The children say it is pretty. The children are kept in.",
     "My father broke one with a sledge. He had tried the axe first, and that is why it is his left arm he shakes hands with."
    ]
   },
@@ -298,12 +298,12 @@
    "name": "Snatcher",
    "plural": "Snatchers",
    "collective": "flock",
-   "blurb": "A vulture as tall as a man's chest with an old woman's face, which it keeps perfectly still. They come down on a laid table together, and what they cannot carry off they foul.",
+   "blurb": "A vulture as tall as a man's chest with an old woman's face, which it keeps perfectly still. They come down together, and the one you are looking at is never the one that comes first.",
    "rumours": [
-    "Up on the terraces they eat indoors now. The snatchers had the wedding table, and then they had the cloth.",
+    "Up on the terraces they eat indoors now. It was the wedding that settled it.",
     "Never look for the one that is looking at you. The other two are behind.",
-    "Burn green olive wood when they come. They cannot see in smoke, and they cannot bear it.",
-    "They have a new one on the ledge over {lair}. My wife says she knows the face."
+    "They do not come down in a gale. Hang your washing then, and marry your daughters.",
+    "They have a new one among them this year. My wife says she knows the face."
    ]
   },
   "roc": {
@@ -594,7 +594,7 @@
    "rumours": [
     "He knocks once. A living man knocks twice. That is all you need to know to sleep here.",
     "We buried my uncle thin. We opened the grave on Saturday, and the lid had split.",
-    "Salt on the sill, sir, and let them freeze who knock only once.",
+    "If it is one knock, sit still. He listens a little, and then he goes on to the next house.",
     "He was a good neighbour. He still goes round to every house in turn, you must give him that."
    ]
   },
@@ -676,7 +676,7 @@
    "rumours": [
     "If my late wife calls you from the dark, sir, you are not to go. She was never one to call.",
     "It stood up like a man and waved me over. I waved back. God forgive me, I waved back.",
-    "Keep the fire up and say your prayers loud. It cannot come where either is.",
+    "Keep a torch lit if you must be out. It will not come close to one, or not for a good while.",
     "They found his spectacles, in the end. They were hanging in it."
    ]
   },
@@ -817,9 +817,9 @@
    "blurb": "Goat to the hip, vintner's ruin above it. One pipes, one carries the skin, one dances behind a laughing mask, and none of them will tell you whose wedding it was.",
    "rumours": [
     "They drank my cousin's whole pressing and left a dance in the yard. You can still see it in the dust.",
-    "Offer them the cup first. If they have to ask, they take the cask.",
+    "If you hear of pipes in the olives, count your casks.",
     "When one tips his head back to drink, get out from in front of him. That is not thirst.",
-    "Never carry lamp oil past the grove. They will drink anything once, and it makes them burn."
+    "There is so much in them by now that they burn like a lamp. I do not say try it. I say it has been seen."
    ]
   },
   "huldra": {
@@ -1019,8 +1019,8 @@
    "blurb": "A pillar of red grit that walks the flats at noon, with everything it ever picked up going round in it. Water ends it.",
    "rumours": [
     "It had a steer's skull going round and round in it. Then the skull stopped, and looked at me.",
-    "Wet your cloak before you cross the flats. It will not hold together over water.",
-    "Old Teo's hat is in the one by {lair}. Nobody has gone to ask after Old Teo.",
+    "Throw water on it. A bucket, a spell, what you have. It will not hold together wet, and it is never out in the rain.",
+    "Old Teo's hat is in one of them. Nobody has gone to ask after Old Teo.",
     "If it comes at you against the wind, that is no wind."
    ]
   },
@@ -1143,7 +1143,7 @@
     "Smoke that does not rise is somebody's. In the laurels it is theirs.",
     "They took my cousin's cart and left the cousin. They even tied the wet cloth on him, so that he should not cough.",
     "The old Collier has not let that fire go out in thirty years. She took it with her when they burned her roof.",
-    "Best smith's coal in the country, up by {lair}. You leave the money on the stump, and you do not look round."
+    "Hurt one of them and they throw wet leaves on the fire. After that, do not look at the smoke. Look behind you."
    ]
   },
   "wreckers": {
