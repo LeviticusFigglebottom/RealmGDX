@@ -43,12 +43,14 @@ static func realm_at(realms: Array, sid: int, owner: int) -> Dictionary:
 	return {}
 
 
-## The realm that holds `sid` through a governor: its row with `gov` {id, name} (name "" while the office is empty) and `cap` (its capital's name), {} when
+## The realm that holds `sid` through a governor: its row with `gov` {id, name, acting} (acting: the office is empty, and one of the realm's notables of that province stands in, by the order of `stand_in`; name "" where there is none) and `cap` (its capital's name), {} when
 ## nobody holds the place, or its own ruler sits there. `rows`: get_settlements(); `notables`: get_notables(0).
 static func governed(realms: Array, rows: Array, notables: Array, sid: int) -> Dictionary:
 	var here := {}
 	var names := {}
+	var at := {}
 	for t: Dictionary in rows:
+		at[int(t["id"])] = int(t.get("province", 0))
 		names[int(t["id"])] = String(t.get("name", ""))
 		if int(t["id"]) == sid:
 			here = t
@@ -57,11 +59,24 @@ static func governed(realms: Array, rows: Array, notables: Array, sid: int) -> D
 			continue
 		if planted == "crowned":
 			return r
-		var gov := {"id": 0, "name": ""}
+		var gov := {"id": 0, "name": "", "acting": false}
+		var best := [-99, 0, 0]
+		var province := int(here.get("province", 0))
 		for n: Dictionary in notables:
-			if int(n.get("office", 0)) != 0 and int(n["office"]) == int(here.get("province", 0)) and int(n["id"]) != int(r.get("leader", 0)) and bool(n.get("alive", true)):
-				gov = {"id": int(n["id"]), "name": String(n.get("name", ""))}
+			if int(n.get("liege", 0)) != int(r["id"]) or not bool(n.get("alive", true)) or String(n.get("role", "")) in ["ruler", "heir", "child"]:
+				continue
+			if int(n.get("office", 0)) == province and province != 0:
+				gov = {"id": int(n["id"]), "name": String(n.get("name", "")), "acting": false}
 				break
+			if int(n.get("office", 0)) != 0 or int(at.get(int(n.get("residence", 0)), -1)) != province:
+				continue
+			var standing := (doc()["stand_in"] as Array).find(String(n.get("role", "")))      # nobody is appointed: one of standing, a noble before a merchant, of the town itself first
+			if standing < 0:
+				continue
+			var rank := [-standing, int(int(n["residence"]) == sid), -int(n["id"])]
+			if rank > best:
+				best = rank
+				gov = {"id": int(n["id"]), "name": String(n.get("name", "")), "acting": true}
 		return r.merged({"gov": gov, "cap": String(names.get(int(r.get("capital", 0)), ""))}, true)
 	return {}
 
@@ -156,7 +171,7 @@ static func facts(realm: Dictionary, realms: Array, policy: Dictionary) -> Dicti
 	var pacts: Array = (realm.get("pacts", []) as Array).filter(func(i: Variant) -> bool: return name_of.has(int(i)))
 	var out := {"realm": String(realm["name"]), "ruler": String(realm.get("leader_name", ""))}
 	if realm.has("gov"):
-		out.merge({"gov": String(realm["gov"]["name"]), "cap": String(realm["cap"])})
+		out.merge({"gov": String(realm["gov"]["name"]), "acting": bool(realm["gov"]["acting"]), "cap": String(realm["cap"])})
 	if not foes.is_empty():
 		out["enemy"] = name_of[int(foes[0])]
 	if not pacts.is_empty():
@@ -253,7 +268,7 @@ static func plea(lv: Node, r: Dictionary) -> String:
 	var f := facts(r, ch.call(&"get_realms"), {})
 	var way: Dictionary = SeatWays.of(lv, _seat_sid(lv, r)).get("seat", {})
 	var where := SeatWays.fill([word("gov_way")], way, 0) if not way.is_empty() else ""
-	return word("gov_plea" if String(f["gov"]) != "" else "gov_plea_empty", f) + " " + (where if where != "" else word("gov_far", f)) + " " + word("gov_plea_end" if String(f["ruler"]) != "" else "gov_plea_none", f)
+	return word(("gov_plea_acting" if bool(f["acting"]) else "gov_plea") if String(f["gov"]) != "" else "gov_plea_empty", f) + " " + (where if where != "" else word("gov_far", f)) + " " + word("gov_plea_end" if String(f["ruler"]) != "" else "gov_plea_none", f)
 
 
 ## The settlement of the country a governor's realm row was read for.
@@ -343,7 +358,7 @@ func _page(t: TownLife, lv: Node, r: Dictionary, first: String) -> void:
 			lines.append(word(k, f))
 	var shown: Array = []
 	if String(f.get("gov", "")) != "":
-		shown.append({"k": word("fact_gov"), "v": String(f["gov"])})
+		shown.append({"k": word("fact_acting" if bool(f["acting"]) else "fact_gov"), "v": String(f["gov"])})
 	if String(f["ruler"]) != "":
 		shown.append({"k": word("fact_name" if f.has("gov") else "fact_ruler"), "v": String(f["ruler"])})
 	if String(f.get("cap", "")) != "":
@@ -374,6 +389,8 @@ func about_more(tl: Object, lv: Node, sid: String) -> Array:
 	var f := facts(r, [], {})
 	if String(f["gov"]) == "":
 		return [word("gov_about_empty", f)]
+	if bool(f["acting"]):
+		return [word("gov_about_acting", f)]
 	return [word("gov_about" if String(f["ruler"]) != "" and String(f["cap"]) != "" else "gov_about_alone", f)]
 
 

@@ -45,8 +45,13 @@ func _run() -> void:
 	quit(await c.end("TOWN GOVERNOR"))
 
 
+## No {word} is left unfilled in it.
+func _whole(t: String) -> bool:
+	return RegEx.create_from_string("\\{[a-z_0-9]+\\}").search(t) == null
+
+
 func _map_title(id: int) -> String:
-	for p: Dictionary in ChartSource.places(c.v, c.v.local_slot, [{"id": id, "name": "x", "kind": "settlement", "pos_m": Vector2.ZERO}]):
+	for p: Dictionary in ChartSource.places(c.v, c.v.local_slot, [{"id": id, "name": "x", "kind": "settlement", "pos": Vector2.ZERO, "pos_m": Vector2.ZERO}]):
 		if int(p["id"]) == id:
 			return String(p.get("title", ""))
 	return ""
@@ -65,7 +70,7 @@ func _court(rec: Dictionary) -> void:
 		if int(t["id"]) == id:
 			province = int(t["province"])
 	for n: Dictionary in c.v.session.chronicle.call(&"get_notables", 0):
-		office = office or (int(n["id"]) == int(gov.get("id", -1)) and int(n["office"]) == province)
+		office = office or (int(n["id"]) == int(gov.get("id", -1)) and int(n["liege"]) == int(r["id"]) and int(n["office"]) == (0 if bool(gov["acting"]) else province))
 	var walked := TownCourt._records(c.v).any(func(x: Dictionary) -> bool: return int(x.get("settlement_id", 0)) == int(r.get("capital", 0)))
 	c.gate("GV0", r.has("gov") and office and int(gov["id"]) != int(r["leader"]) and int(r["capital"]) != id and not walked,
 		"%s, %s: %s governs for %s, who sits in %s" % [rec["name"], rec.get("tier", ""), gov.get("name", "nobody"), ruler, r.get("cap", "")], "office %s, capital walked %s" % [office, walked])
@@ -82,6 +87,7 @@ func _court(rec: Dictionary) -> void:
 	var journal := str(c.v.session.surfaces.player_state(c.v.local_slot).get("journal", []))
 	print("  TOLD %s\n  MAP %s" % [text, _map_title(id)])
 	c.gate("GV1", text.contains(String(rec["name"])) and text.contains("governor") and not text.contains("{") and (ruler == "" or not text.contains(ruler)) and _map_title(id) == name_ and journal.contains(name_), "told whose court it is; map and journal say '%s'" % name_, "journal %s" % journal.contains(name_))
+	c.gate("planted", not _whole("a {ruler} b") and _whole("{ \"k\": 1 }"), "a word that is not filled is seen")
 	TownCourt.planted = "crowned"
 	var false_name := TownCourt.title_at(c.v, id)
 	TownCourt.planted = ""
@@ -105,7 +111,7 @@ func _court(rec: Dictionary) -> void:
 	var hangs: Dictionary = wall.hangs if is_instance_valid(wall) else {}
 	var in_m := (Vector2(hangs["pos"].x, hangs["pos"].z).distance_to(door)) if not hangs.is_empty() else -1.0
 	c.gate("GV2", not hangs.is_empty() and String(hangs["ruler"]) == ruler and int(hangs["realm"]) == int(r["id"]) and wall.has_node("Arms") and wall.has_node("Picture") == (ruler != "") and me._stand.has_person("ruler:" + sid),
-		"the picture of %s and the arms hang %.1f m in from the door; %s stands before it with %d" % [ruler, in_m, gov["name"], me.present(tl, c.v, sid).size()], "hangs %s, hour %.1f" % [hangs, TownLife.hour_of(c.v)])
+		"the picture of %s and the arms hang %.1f m in from the door; %s stands before it with %d" % [ruler, in_m, gov["name"], me.present(tl, c.v, sid).size()], "hangs %s, tried %s, hour %.1f" % [hangs, str(wall.tried).left(300) if is_instance_valid(wall) else "no wall", TownLife.hour_of(c.v)])
 	# ---- he is asked
 	var said := ""
 	for stop: float in [1.2, 2.0, 0.6, 2.8]:
@@ -116,7 +122,7 @@ func _court(rec: Dictionary) -> void:
 	var card := str(tl.last_card)
 	print("  ASKED '%s' | %s | %s" % [said, tl.last_card.get("subtitle", ""), String(tl.last_card.get("body", "")).replace("\n\n", " / ")])
 	var clicked: bool = tl.card_open() and await c.D.click("hearing:neither")
-	c.gate("GV3", said.contains(String(gov["name"])) and clicked and not card.contains("{") and (ruler == "" or not card.contains(ruler)) and String(me.last.get("did", "")) == "said", "%s asks him, in the realm's name, and he answers" % gov["name"], "prompt '%s', clicked %s" % [said, clicked])
+	c.gate("GV3", said.contains(String(gov["name"])) and clicked and _whole(card) and (ruler == "" or not card.contains(ruler)) and String(me.last.get("did", "")) == "said", "%s asks him, in the realm's name, and he answers" % gov["name"], "prompt '%s', clicked %s" % [said, clicked])
 	# ---- the court's page
 	var on: bool = await c.D.click("hearing:court")
 	var page: Dictionary = tl.last_card.duplicate(true)
@@ -124,7 +130,7 @@ func _court(rec: Dictionary) -> void:
 	var asked: bool = on and await c.D.click("court:plea")
 	var no := String(tl.last_card.get("body", ""))
 	print("  PLEA %s" % no)
-	c.gate("GV4", on and String(page["title"]) == name_ and str(page["facts"]).contains(String(gov["name"])) and str(page["facts"]).contains(String(r["cap"])) and asked and no.contains(String(r["cap"])) and no.contains("governor") and not no.contains("{") and not str(page).contains("{"),
+	c.gate("GV4", on and String(page["title"]) == name_ and str(page["facts"]).contains(String(gov["name"])) and str(page["facts"]).contains(String(r["cap"])) and asked and no.contains(String(r["cap"])) and no.contains("governor") and not no.contains("{") and _whole(str(page)),
 		"the court's page by the same name; what only a ruler gives is refused, and %s is named" % r["cap"], "%s; %s" % [page.get("title", ""), str(c.D.card_ids())])
 	await _leave()
 	var about: Array = TownAbout.about_lines(tl, c.v, tl.town_of(c.v, sid))

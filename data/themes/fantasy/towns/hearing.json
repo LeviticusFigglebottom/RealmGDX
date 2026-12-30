@@ -26,6 +26,7 @@
   "gov_arrive": "{town}: {houses} houses, and the governor's court of {realm}.",
   "gov_empty": "The governor's table has nobody behind it just now.",
   "gov_subtitle": "Governor, in the name of {realm}",
+  "acting_subtitle": "Stands in for the governor, in the name of {realm}",
   "now": "{ruler} is hearing people before the door of {hall}, this moment.",
   "later": "{ruler} hears people before the door of {hall}, from {from} o'clock.",
   "tomorrow": "{ruler} hears people before the door of {hall}, in the mornings.",

@@ -82,6 +82,8 @@ static func case_of(sid: String, seed_v: int, last_day: int, had: String) -> Dic
 
 ## The words of a governor's hearing stand beside the ruler's as gov_...: the same rite, in somebody else's name.
 static func _key(f: Dictionary, key: String) -> String:
+	if bool(f.get("acting", false)) and (doc()["words"] as Dictionary).has("acting_" + key):
+		return "acting_" + key
 	return "gov_" + key if bool(f.get("gov", false)) and (doc()["words"] as Dictionary).has("gov_" + key) else key
 
 
@@ -132,7 +134,7 @@ func seats(tl: TownLife, lv: Node) -> Dictionary:
 func facts(tl: TownLife, lv: Node, sid: String) -> Dictionary:
 	var e: Dictionary = seats(tl, lv)[sid]
 	return {"town": String(tl.town_of(lv, sid).get("name", "")), "houses": TownSights.number((e["rec"]["buildings"] as Array).size()), "realm": String(e["realm"]["name"]),
-		"ruler": String(TownCourt.sits(e["realm"])["name"]), "lord": String(e["realm"].get("leader_name", "")), "gov": (e["realm"] as Dictionary).has("gov"), "hall": String(e["hall"])}
+		"ruler": String(TownCourt.sits(e["realm"])["name"]), "lord": String(e["realm"].get("leader_name", "")), "gov": (e["realm"] as Dictionary).has("gov"), "acting": bool((e["realm"].get("gov", {}) as Dictionary).get("acting", false)), "hall": String(e["hall"])}
 
 
 func held(tl: TownLife, lv: Node, sid: String) -> bool:
@@ -248,6 +250,7 @@ func _tell(tl: TownLife, lv: Node, sid: String) -> void:
 	var sf: Variant = lv.get(&"session").get(&"surfaces")
 	if sf is Object:                                         # the journal calls the place by the court's own name (TownCourt.title_of), as the map does
 		(sf as Object).call(&"submit", TownLife._slot(lv), &"add_journal", {"kind": &"town", "title": TownCourt.title_of(_seats[sid]["realm"]), "body": text})
+		(sf as Object).call(&"flush")
 	last = {"did": "told", "sid": sid, "text": text}
 	if fh != null:
 		fh._show(text, NOTICE, 7.0)                          # it has had its turn above; offered again it would only be queued

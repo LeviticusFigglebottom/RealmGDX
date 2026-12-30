@@ -83,19 +83,22 @@ func _run() -> void:
 	_ok("CO5", lacks.is_empty() and asked.size() > 15, "every word is there", str(lacks))
 	# ---- a governor
 	var rows := [{"id": 10, "owner": 1, "province": 5, "name": "Farhall"}, {"id": 11, "owner": 1, "province": 6, "name": "Nearby"}, {"id": 12, "owner": 3, "province": 6, "name": "Orphan"}]
-	var folk := [{"id": 70, "office": 5, "name": "Not Here"}, {"id": 71, "office": 0, "name": "No Office"}, {"id": 72, "office": 6, "name": "Berta"}]
+	var folk := [{"id": 70, "office": 5, "liege": 1, "residence": 10, "name": "Not Here"}, {"id": 71, "office": 6, "liege": 2, "residence": 11, "name": "Another Realm's"},
+		{"id": 73, "office": 6, "liege": 1, "role": "ruler", "residence": 10, "name": "Orla"}, {"id": 74, "office": 0, "liege": 1, "role": "beggar", "residence": 11, "name": "Beggar"},
+		{"id": 75, "office": 0, "liege": 1, "role": "official", "residence": 11, "name": "Clerk"}, {"id": 72, "office": 6, "liege": 1, "residence": 11, "name": "Berta"}]
 	var g := TownCourt.governed(realms, rows, folk, 11)
 	_ok("CO6", String(g.get("gov", {}).get("name", "")) == "Berta" and String(g.get("cap", "")) == "Farhall" and TownCourt.governed(realms, rows, folk, 10).is_empty() and TownCourt.governed(realms, rows, folk, 12).is_empty()
-		and String(TownCourt.governed(realms, rows, [], 11)["gov"]["name"]) == "" and int(TownCourt.sits(g)["id"]) == 72 and String(TownCourt.sits(a)["name"]) == "Orla",
-		"the governor is the Chronicle's own of that province, not in the capital, and nobody where the office is empty")
+		and String(TownCourt.governed(realms, rows, [], 11)["gov"]["name"]) == "" and not bool(g["gov"]["acting"])
+		and TownCourt.governed(realms, rows, folk.slice(0, 5), 11)["gov"] == {"id": 75, "name": "Clerk", "acting": true} and int(TownCourt.sits(g)["id"]) == 72 and String(TownCourt.sits(a)["name"]) == "Orla",
+		"the governor is the Chronicle's own of that province, not in the capital; in an empty office one of standing stands in, no beggar, or nobody")
 	var off: Array = []
-	for gn: Array in [folk, []]:
+	for gn: Array in [folk, folk.slice(0, 5), []]:
 		for lord: String in ["Orla", ""]:
 			for ph2: float in [0.0, 9.0]:
 				var r2 := TownCourt.governed([a.merged({"leader_name": lord}, true), b, c], rows, gn, 11)
 				var said := lines(r2, realms, {"tax_rate": 0.2}, ph2)
 				off.append_array(faults(said) + crowned(said, r2))
-	_ok("CO7", off.is_empty(), "eight days at a governor's court: every line with its facts, and no word of a ruler who sits there", str(off))
+	_ok("CO7", off.is_empty(), "twelve days at a governor's court: every line with its facts, and no word of a ruler who sits there", str(off))
 	var fake := a.duplicate()
 	_ok("planted", not crowned(lines(fake, realms, {}, 1.0), g).is_empty(), "a governor's court that is told as the ruler's is seen")
 	print("test_town_court: %s" % ("PASS" if fails == 0 else "FAIL (%d)" % fails))
