@@ -1,7 +1,11 @@
-# Result 1230_174853_slopes-edge3_gt13 (finished, 17:57 UTC, by GT13)
+# Result 1230_174853_slopes-edge3_gt13 (finished, 17:58 UTC, by GT13)
 - branch: claude/prod-slopes-falls @ 39da1fad92; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, run directly with the suite's own --fixed-fps, up to 3 other jobs beside
 - **Taken by GT13, 17:54 UTC: test_falls_rim.** What is not named here is free.
 - **0 pass, 1 not, 0 to come**; SCRIPT ERROR lines: 0; runs with leaks or orphans at exit: 0
+
+
+- **test_falls_rim FR4: 13 places as on 1b0aebdc8d (GT11), so the last two commits have not reached it.** Two hints from the numbers: (1) all twelve places it names lie on two straight lines, x = -76.75 and x = -87.25, 5.25 m to either side of -82, over 13 m of the river (z -199 to -186), 0.10 to 0.18 m high: the water ends at a fixed width there and not at the ground. (2) The planted run, the water cut three metres from the river's line, finds 13 places too: cutting takes nothing away, so the water already ends within those three metres of its own.
+- **test_falls_rim FR5 planted, new against 1b0aebdc8d:** the sound case is good (0.90 of the 5360 cells of the seam have a stone near, none off the ground). One of the two plants is no longer told; most likely the first, "every fourth stone": with 1108 stones the quarter that is left may still cover the 0.66 it should fall under. By reading; the row does not say which of the two.
 
 | suite | commit | verdict | seconds | peak GB | jobs beside | SCRIPT ERROR |
 |---|---|---|---|---|---|---|
