@@ -208,6 +208,7 @@ static func village_kind(r: Dictionary, ru: Dictionary, work: Dictionary, cultur
 	var rows: Array = (heart["must"] as Array).duplicate(true)
 	rows.append_array(work["must"])
 	rows.append_array(ru["must"])
+	rows.append_array(((r["tiers"] as Dictionary)["village"] as Dictionary).get("duties", []))      # a smith, a watch, a stable: what no place of its size is without
 	out["must"] = rows
 	out["may"] = (work["may"] as Array) + (heart["may"] as Array)
 	out["wealth"] = heart["wealth"]
