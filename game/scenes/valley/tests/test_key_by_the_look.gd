@@ -88,7 +88,7 @@ func _wrongs(at: Dictionary, only := {}) -> Array:
 				if out:
 					continue
 				_stand(from, look)
-				if not id.get_slice(":", 0) in ["talk", "combat"] and not lv.interact_candidates().any(func(c: Dictionary) -> bool: return String(c["id"]) == id):
+				if not id.get_slice(":", 0) in ["talk", "combat"] and not _given_to_keeper(id, m) and not lv.interact_candidates().any(func(c: Dictionary) -> bool: return String(c["id"]) == id):
 					continue                       # not in reach from this side (a wall, a bank); of people and fighters the lists name one, and it must be he
 				n += 1
 				var got := _key()
@@ -105,6 +105,11 @@ func _wrongs(at: Dictionary, only := {}) -> Array:
 				if String(got.get("id", "")) != id:
 					bad.append("%s from %d, %.1f m: %s, %.2f m, %.0f degrees" % [id, k * 45, m, got.get("id", "nothing"), float(got.get("distance_m", 0.0)), float(got.get("angle_deg", 0.0))])
 	return [n, bad, over, in_front]
+
+
+## A piece in reach that is off the list because the keeper of its house has the key: lost to them, not out of reach.
+func _given_to_keeper(id: String, m: float) -> bool:
+	return id.begins_with("home_look:") and m <= HomeVisits.LOOK_REACH_M and String(_key().get("id", "")) == "home_keeper:" + id.get_slice(":", 1)
 
 
 ## The other way about: his eyes on the keeper, a piece in front of them in one line with his look, or 4 to 12 degrees off it.
@@ -151,7 +156,7 @@ func _behind_a_piece(at: Dictionary) -> Array:
 			from.y = lv.world.ground_y_at(from.x, from.z) + 0.05
 			_stand(from, _off(at[id], from).normalized())
 			var ids: Array = lv.interact_candidates().map(func(c: Dictionary) -> String: return String(c["id"]))
-			if not ids.has(id) or not ids.has(kid):
+			if not ids.has(kid) or not ids.has(id) and not _given_to_keeper(id, m):
 				continue
 			tried.append(id)
 			var got := String(_key().get("id", ""))
@@ -274,10 +279,12 @@ func _by_the_shrine() -> void:
 				_stand(p, Vector3.FORWARD.rotated(Vector3.UP, k * PI * 0.5))
 				for c: Dictionary in lv.interact_candidates():
 					if bool(c.get("fixed", false)) and not bool(c.get("person", false)) and _off(c["pos"], shrine).length() < 3.0 and float(c.get("bias_deg", 0.0)) >= 0.0:
-						sid = String(c["id"])
-						shrine = c["pos"]
+						if String(c["id"]).begins_with("places:") or sid == "":
+							sid = String(c["id"])
+							shrine = c["pos"]
 	var count := func() -> Array:
 		var n := 0
+		var in_line := 0
 		var lost: Array[String] = []
 		for k in 8:
 			_a.pos = shrine + Vector3.FORWARD.rotated(Vector3.UP, k * PI / 4.0) * 0.9
@@ -287,19 +294,21 @@ func _by_the_shrine() -> void:
 					var from := _a.pos + Vector3.FORWARD.rotated(Vector3.UP, j * PI / 6.0 + 0.13) * m
 					from.y = lv.world.ground_y_at(from.x, from.z) + 0.05
 					var look := _off(_a.pos, from).normalized()
-					if rad_to_deg(look.angle_to(_off(shrine, from))) <= 1.5:
-						continue
 					_stand(from, look)
 					n += 1
 					var got := lv.interact_target()
+					if bool(got.get("fixed", false)) and not bool(got.get("person", false)) and float(got.get("angle_deg", 180.0)) <= InteractPick.SAME_LINE_DEG:
+						in_line += 1                  # a fixed thing in one line with them: the older rule (InteractPick 4)
+						continue
 					if String(got.get("key", "")) != _a.key or not lv.interact_prompt().contains(String(got.get("name", "?"))):
 						lost.append("%d/%d, %.1f m: %s" % [k * 45, j * 30, m, got.get("id", "nothing")])
-		return [n, lost]
+		return [n, lost, in_line]
 	var now: Array = count.call()
 	InteractPick.planted_things_first = true
 	var then: Array = count.call()
 	InteractPick.planted_things_first = false
 	u.check(sid != "" and int(now[0]) > 60 and (now[1] as Array).is_empty(), "KL7 somebody by the wayside shrine (%s) is spoken with from %d places" % [sid, now[0]], now[1])
+	u.check(int(now[2]) * 10 < int(now[0]), "KL7 in one line with a fixed thing at %d of them: that thing" % now[2], now[2])
 	u.check((then[1] as Array).size() > 3, "KL7 planted: the shrine beside them has it", then[1])
 
 

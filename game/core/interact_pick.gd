@@ -71,7 +71,7 @@ static func choose(cands: Array, pos: Vector3, fwd: Vector3, held: String = "") 
 	f2 = f2.normalized() if f2.length() > 0.01 else Vector2.ZERO
 	var best := {}
 	var best_s := INF
-	var face := INF if planted_wishes or planted_things_first else _face_off(cands, pos, f2)
+	var face := INF if planted_wishes or planted_fixed or planted_things_first else _face_off(cands, pos, f2)
 	if is_finite(face):
 		cands = cands.filter(func(c: Variant) -> bool: return not (c is Dictionary) or _living(c) or float((c as Dictionary).get("bias_deg", 0.0)) >= HARD_DEG \
 			or _off(c, pos, f2) <= face + SAME_LINE_DEG)
