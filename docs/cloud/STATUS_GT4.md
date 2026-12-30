@@ -2,7 +2,7 @@
 
 ## HANDOFF 30 Dec (GT4; written 06:32 UTC, kept true). It replaces everything older on this page.
 
-**(a) What GT4 is:** a test runner. No game branch, no unfinished code. Every verdict is in docs/cloud/gate/RES_1229_*_gt4.md and RES_1230_*_gt4.md, each with its sha. The runner's scripts are on claude/cloud-gt4-tools (this session's changes to them are listed under (d)).
+**(a) What GT4 is:** a test runner. No game branch, no unfinished code. Every verdict is in docs/cloud/gate/RES_1229_*_gt4.md and RES_1230_*_gt4.md, each with its sha. The runner's scripts are on claude/cloud-gt4-tools (c577068a03 holds this session's; its README says what is new).
 
 **(b) What is proved, newest first.**
 - **The core list, part 2 of 6, on 6cde8006 (RES_1229_222413_lead-core_gt4):** 127 green, 18 not (4 new since 86ae59887d, 14 old), 37 rows at GT14. All with causes.
