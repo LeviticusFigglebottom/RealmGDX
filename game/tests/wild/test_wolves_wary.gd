@@ -45,7 +45,7 @@ func _from(w: Dictionary, at: Vector3) -> float:
 ## He comes straight at `w`, to nine metres of it, and stands there for `secs` by the pack's own clock (a slow machine gives it four seconds
 ## in a minute): [how far from it he began, how far off it got, whether one sprang, the seconds]. Asked of the one he comes at: the
 ## others may lie at rest where they like.
-func _comes_on(p: QP, v: LivingValley, ce: Object, w: Dictionary, secs: float) -> Array:
+func _comes_on(p: QP, v: LivingValley, ce: Object, w: Dictionary, secs: float, tied := false) -> Array:
 	var at: Vector3 = w["pos"]
 	var to := (v.player_actor.global_position - at) * Vector3(1, 0, 1)
 	to = to.normalized() * 9.0
@@ -57,6 +57,8 @@ func _comes_on(p: QP, v: LivingValley, ce: Object, w: Dictionary, secs: float) -
 	var went_s := 0.0
 	while went_s < secs and Time.get_ticks_msec() - t0 < 300000:
 		await p.frames(1)
+		if tied:
+			w["pos"] = at
 		went_s += minf(root.get_process_delta_time(), 0.1)
 		sprang = sprang or _angry(ce)
 		if _from(w, v.player_actor.global_position) > 25.0:
@@ -100,9 +102,7 @@ func _run() -> void:
 	var went: Array = await _comes_on(p, v, ce, first, 30.0)
 	sprang = sprang or bool(went[2])
 	_gate("WW2", went[1] > 25.0 and went[1] > went[0] and not sprang, "he comes on, and the one he comes at goes off", "%.1f m, then %.1f m after %.1f s of theirs; the nearest of all %.1f m" % [went[0], went[1], went[3], _nearest(ce, v.player_actor.global_position)])
-	first["held"] = true
-	var stayed: Array = await _comes_on(p, v, ce, first, 8.0)
-	first["held"] = false
+	var stayed: Array = await _comes_on(p, v, ce, first, 8.0, true)
 	_gate("WW2", stayed[1] < 25.0, "planted: one that cannot go stays, and is told", "%.1f m, then %.1f m" % [stayed[0], stayed[1]])
 	# a man who limps, met anew
 	for w: Dictionary in ce.get(&"_wolves"):
