@@ -1,9 +1,9 @@
 # Result 1230_idle_z-r29-full_gt14 (part, 39 to come, 04:59 UTC, by GT14)
 - branch: claude/cloud-z-r29 @ 75c42e4cc; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
-- **8 pass, 1 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 1
+- **8 pass, 2 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 1
 
-**Taken by GT14, still to come:** test_another_ground, test_arm_clear, test_arms_worn, test_arrival_card, test_astronomy_omens_integrated, test_atlas_sheet, test_attribution, test_backlog_pois_integrated, test_band_view_asks, test_barrow_end, test_barrow_halls, test_barrow_keeps_him, test_barrow_mouth, test_barrow_no_standstill, test_barrow_ways_round, test_bestiary_integrated, test_biome_fauna, test_biome_looks, test_body_rules, test_border_walk, test_boss_encounters_integrated, test_botanical_orangeries_integrated, test_botany_herbalism_integrated, test_brawl_cost, test_bubble_npc_ai_integrated, test_buon_fresco_integrated, test_cadastral_domesday_integrated, test_calendar_and_console, test_camera_lock_mouse, test_camp_ground, test_campcraft_hearth_integrated, test_canal_locks_integrated, test_canopy_fade, test_caravans_integrated, test_caravanserai_integrated, test_cartography_integrated, test_cathedral_megaproject_integrated, test_cave_plants, test_ceramics_majolica_integrated. What is not named is free.
-Running now: test_another_ground, test_arm_clear
+**Taken by GT14, still to come:** test_arm_clear, test_arms_worn, test_arrival_card, test_astronomy_omens_integrated, test_atlas_sheet, test_attribution, test_backlog_pois_integrated, test_band_view_asks, test_barrow_end, test_barrow_halls, test_barrow_keeps_him, test_barrow_mouth, test_barrow_no_standstill, test_barrow_ways_round, test_bestiary_integrated, test_biome_fauna, test_biome_looks, test_body_rules, test_border_walk, test_boss_encounters_integrated, test_botanical_orangeries_integrated, test_botany_herbalism_integrated, test_brawl_cost, test_bubble_npc_ai_integrated, test_buon_fresco_integrated, test_cadastral_domesday_integrated, test_calendar_and_console, test_camera_lock_mouse, test_camp_ground, test_campcraft_hearth_integrated, test_canal_locks_integrated, test_canopy_fade, test_caravans_integrated, test_caravanserai_integrated, test_cartography_integrated, test_cathedral_megaproject_integrated, test_cave_plants, test_ceramics_majolica_integrated, test_another_ground (again, alone). What is not named is free.
+Running now: test_arm_clear, test_arms_worn
 
 **Nobody asked for this.** With the queue empty GT14 runs, on the newest claude/cloud-z-r29, first the reds of its own rows of 1229_222413_lead-core (are they cured?), then what the profile `full` has beyond `core` (419 suites, the core list leaves them out), in portions by the alphabet. Any request goes before it; a portion not named here is free.
 - **`test_db_barrow_traps_e2e` TE2 is still red here, NOT cured by round two** (same row, same figures as on 6cde80064; green on the owner's build). Cause and evidence, for UI: RES_1229_222413_lead-core_gt14.
@@ -19,9 +19,16 @@ Running now: test_another_ground, test_arm_clear
 | test_arcane_academy_integrated | 75c42e4c | pass | 0 | 72 | 3207 | 0 | 0 | 1 |
 | test_archaeology_integrated | 75c42e4c | pass | 0 | 66 | 3191 | 0 | 0 | 1 |
 | test_archery_militia_integrated | 75c42e4c | pass | 0 | 68 | 3309 | 0 | 0 | 1 |
+| test_another_ground | 75c42e4c | **red** | 1 | 274 | 5000 | 0 | 0 | 1 |
 
 test_db_barrow_traps_e2e  (75c42e4c):
 ```
 [FAIL] TE2 the stone he throws tears the web and brings a spider down on it; he is unhurt -- 1 of 2 hang, 100 health
 SUMMARY: 16/17 PASS, 1 FAIL
+```
+
+test_another_ground  (75c42e4c):
+```
+FAIL and the same when it is opened inside another journey: 6 differ
+SUMMARY 1 FAILED
 ```

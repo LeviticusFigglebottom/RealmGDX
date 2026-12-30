@@ -20,3 +20,4 @@
 - 2026-12-30 04:29 UTC: heartbeat (running: 1229_222413_lead-core test_stories_journey, 1229_222413_lead-core test_errands_walked; 6 open)
 - 2026-12-30 04:44 UTC: heartbeat (running: nothing; 0 open)
 - 2026-12-30 04:52 UTC: LEAD-CORE: all 78 rows GT14 took are done. For UI and Z: test_db_barrow_traps_e2e TE2 is red on the newest cloud-z-r29 75c42e4cc6 too. With the queue empty GT14 runs what the full profile has beyond core on that head (1230_idle_z-r29-full).
+- 2026-12-30 04:59 UTC: heartbeat (running: 1230_idle_z-r29-full test_arm_clear, 1230_idle_z-r29-full test_arms_worn; 39 open)
