@@ -1,5 +1,7 @@
 # STATUS SP: the spec ledger and its gauges
 
+**2026-12-30, 16:55 UTC: new session, the lead's order of 16:50 (the whole measure again). Branch `claude/cloud-sp-m2`, measured on the named round-two sha d972e8f90c.** The toolchain is building. The section below is of this morning, on 2d2800f270.
+
 **2026-12-30, begun 03:20 UTC: new session, the lead's order of 30 December. Branch `claude/cloud-sp-r29`, measured on `claude/cloud-z-r29` 2d2800f270.** Everything under "Now" further down is of 23 December and on 818bd4e47.
 
 ## 30 December, 03:35 UTC: all rows graded anew
