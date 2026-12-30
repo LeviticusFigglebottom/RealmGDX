@@ -46,6 +46,14 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 - **For the lead to decide:** the plot costs 120 and he arrives with 150, so he may own it before he has done anything. My advice is 240, about three honest days; nothing of it is built.
 - `data_tools_ci` 112 of 112. **Not run on it:** the core list, any picture, Windows.
 
+**HANDOFF, twelfth session (30 December, 12:20 UTC).** Every order in INBOX_N up to 11:13 UTC is done or waits for somebody. All is pushed, nothing lives only here.
+1. `cloud-n-post` (this round) and `cloud-n-look` (this round or batch 11) wait for Z.
+2. `cloud-n-wedhome` b55685239b goes into batch 11 in place of `cloud-n-court`.
+3. `cloud-n-pasture` b6ed921c76 goes with PR's plots: settle `chronicle/tests/run_m1.sh` (both add a section, keep both), build the DLLs, run `pr_first_seeds.gd`, write the two seeds, then `test_first_seeds`.
+4. **Blocked:** the days by quarter (`cloud-n-quarters12` 7c4c21d83b) wait for `claude/prod-country-b11`, which is NOT READY by the lead's word; then merge it and run `test_n_quarter_hours` (lay=whole:1,2,3,5), `test_n_village_day`, `test_hamlet_hours`, `test_street_net`, `test_n_evening`.
+5. Waits for the lead: the price of the plot (120 now; 240 advised).
+Traps: two games at once and no third (two were killed for it today); the Chronicle's probes must set `economy.model` and `politics.model` to living, as New Journey does, or they measure another world; a new test belongs in the .ps1 the same hour.
+
 ## Now, eleventh session (30 December, 04:00 UTC; kept true)
 **In the join (Z has taken it): `claude/cloud-n-hall` = `fcfb9e9a77058c5f6e79fd873baf4bc6f9cc6e34`** (23:35 UTC), on the repair join as of d312fbf031. **Take this one alone: 7ebea20158 is inside it,** with its two conflicts against U's siege words settled (`settlement_voice.gd`, `voices.json`: on the day a trouble is new everybody speaks of it; else U's siege comes first). No `chronicle/` change, no new class name.
 
