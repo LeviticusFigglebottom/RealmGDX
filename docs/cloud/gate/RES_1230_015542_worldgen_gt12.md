@@ -1,8 +1,8 @@
-# Result 1230_015542_worldgen_gt12 (part, 19 to come, by GT12, 05:26 UTC)
+# Result 1230_015542_worldgen_gt12 (part, 18 to come, by GT12, 05:28 UTC)
 - branch: claude/prod-worldgen-number4 @ 580f8a80db; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
-- **3 pass, 9 not, 19 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **4 pass, 10 not, 18 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
-**GT12 holds: test_settlement_tiers, test_quarters, test_road_days, test_settlement_actors, test_settlement_animals, test_settlement_doors, test_settlement_people, test_settlement_places, test_settlement_planner, test_settlement_voice, test_street_net, test_town_duties, test_town_pride, test_settlement_looks.on_base_62c9a3d8, test_settlement_start.on_base_62c9a3d8, test_walk_smooth.on_base_62c9a3d8, test_settlement_placement.on_base_62c9a3d8, test_settlement_services.on_base_62c9a3d8, test_we_roof_every_km.on_base_62c9a3d8.** What is not named here or below is free.
+**GT12 holds: test_settlement_tiers, test_settlement_actors, test_settlement_animals, test_settlement_doors, test_settlement_people, test_settlement_places, test_settlement_planner, test_settlement_voice, test_street_net, test_town_duties, test_town_pride, test_quarters.on_base_62c9a3d8, test_settlement_looks.on_base_62c9a3d8, test_settlement_start.on_base_62c9a3d8, test_walk_smooth.on_base_62c9a3d8, test_settlement_placement.on_base_62c9a3d8, test_settlement_services.on_base_62c9a3d8, test_we_roof_every_km.on_base_62c9a3d8.** What is not named here or below is free.
 
 **Taken by GT12, 04:36 UTC, from the end of GT11's "still to come"** (claimed at 02:07, not begun): the suites named here. GT11 keeps the other nine: test_biome_looks, test_dress_countries, test_modkit_pack_e2e, test_n_angling_e2e, test_poi_setpieces, test_post_rail, test_site_puzzles_by_hand, test_we_settlement_sky, test_wide_journey. If GT11 has begun one of mine, both rows count.
 
@@ -21,7 +21,9 @@
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | beside at start |
 |---|---|---|---|---|---|---|
 | test_place_works | 580f8a80 | pass | 143 | 3.2 | 0 | 1 |
+| test_quarters | 580f8a80 | **FAIL** rc=1 | 297 | 3.3 | 0 | 2 |
 | test_region_sites | 580f8a80 | **FAIL** rc=1 | 337 | 4.1 | 0 | 2 |
+| test_road_days | 580f8a80 | pass | 161 | 3.3 | 0 | 2 |
 | test_roadside | 580f8a80 | **FAIL** rc=1 | 227 | 3.8 | 0 | 1 |
 | test_settlement_looks | 580f8a80 | **FAIL** rc=1 | 307 | 3.2 | 0 | 1 |
 | test_settlement_placement | 580f8a80 | **FAIL** rc=1 | 379 | 3.3 | 0 | 1 |
@@ -32,6 +34,16 @@
 | test_we_roof_every_km | 580f8a80 | **FAIL** rc=1 | 939 | 3.2 | 0 | 2 |
 | test_wide_country | 580f8a80 | **FAIL** rc=1 | 183 | 3.2 | 0 | 1 |
 | test_wild_monsters | 580f8a80 | pass | 116 | 3.2 | 0 | 0 |
+
+**test_quarters** @ 580f8a80 (rc=1, 297 s)
+```
+FAIL seed 1 hamlet_5 is one quarter: []
+FAIL seed 1 hamlet_8: no fault ["hamlet_8 quarter: the common ground lies 1.94 m off its land at (472.8492, -646.4995)"]
+FAIL seed 3 hamlet_3: no fault ["hamlet_3 quarter q0 pens: its middle is a water_trough, not its great_pens"]
+FAIL seed 3 hamlet_5 is one quarter: []
+FAIL seed 4 hamlet_5 is one quarter: []
+QUARTERS: 5 FAILED
+```
 
 **test_region_sites** @ 580f8a80 (rc=1, 337 s)
 ```
