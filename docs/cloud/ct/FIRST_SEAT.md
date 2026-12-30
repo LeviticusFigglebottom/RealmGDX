@@ -51,7 +51,7 @@ Planted, and seen: a journey in which nobody tells him, one in which nobody come
 
 One hearing in three is one of the last three, where the place has one. Whatever he says there, somebody is the poorer for it: his name gains one point, not two
 or three, and nobody thanks him much. Each place remembers its own; the journey counts how often each was heard.
-Not walked by keys: one of the three hard ones; the choice of them is proved in the pure suite, and the card is the same.
+Walked by keys: hedge, ladder, bell, ware, and of the hard ones the bank (before the one who stands in for the governor in Ithormere).
 
 ## Limits
 
