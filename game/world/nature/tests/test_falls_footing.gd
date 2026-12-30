@@ -167,6 +167,7 @@ func _held(places: PackedVector3Array) -> PackedVector3Array:
 	var mat := StandardMaterial3D.new()
 	for p in places:
 		var free := false
+		var how := ""
 		for turn in 8:
 			var a := RigWorld.spawn_actor(world, p + Vector3.UP * 0.05, 0.0, mat, mat, RigParts.villager(), &"blade", 7900)
 			a.standalone = false
@@ -180,12 +181,15 @@ func _held(places: PackedVector3Array) -> PackedVector3Array:
 				if Vector2(a.global_position.x - p.x, a.global_position.z - p.z).length() > 1.25:
 					free = true
 					break
+			how += " [%s on floor %s, hangs %.1f s, way %s]" % [(a.global_position - p).snappedf(0.01), a.is_on_floor(), a._wedge_t, a._wedge_way]
 			a.queue_free()
 			await physics_frame
 			if free:
 				break
 		if not free:
 			out.append(p)
+			if RigActor.works_free and out.size() < 4:
+				print("FAIL-LIST ", p, how)
 	return out
 
 
