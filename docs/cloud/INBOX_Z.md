@@ -2823,3 +2823,12 @@ Bakes, once, on the join, by the lead: boss_den_mother, boss_pillar_troll, boss_
 
 ### NATURE: the one sha for WORLDGEN and NATURE, batch 11
 claude/prod-nature-b11 @ 8234d7447b is the one sha for WORLDGEN and NATURE in batch 11 (the lead's word): it holds claude/prod-country-b11 b03e855c80 whole, plus the nature join with new pins for ground 4. Green on it or on its parent e679ee4eff: test_biome_flora (1230_144908), test_nature, test_plants_in_place (1230_141007); lints, shader_lint and dll_lint green. Conflicts expected: none beyond that branch's own base.
+
+### QA, 15:12 UTC 30 December: INTERFACE's 6f542ef549 replayed: the dead are silent, no fog indoors
+Three times Orin and once Brannoc killed in the hall, Orin struck in the street, one newcomer's night, all by keys, no script error (my `claude/cloud-qa-try30`: d972e8f90c with 6f542ef549).
+**Cured:** after a death no line of the dead comes any more, 4 of 4 (before: 1 of 4 did); the cries stand there at once ("Orin: Just a scratch!" in the second of the blow); "The fog hid you" never (H3); "Torwald saw you. Torwald is of the watch, and will come for you" (T3).
+**New, small, from this build:** what a cry pushes aside comes back, and so he reads the same line twice or three times: "Torwald saw you. Torwald is of the watch, and will come for you." at 19:38, 19:41 and 19:44; "Captain Torwald Reed of the watch is asking after you" at 19:39 and 19:42; in the street "Nobody else saw you, but Orin knows your face" at 10:08 and 10:17, "Somebody calls your name" at 10:10 and 10:13. A line that has stood a second or two should not return, or once at most.
+**Left of T2:** a habit's tail still hangs on Maelis's cry: "Help! Fetch the watch! And nobody's paid me for saying so."
+**My word on it:** better than what it replaces, I would take it into this build once its suites are green; the repeats can wait for batch 11.
+**d972e8f90c itself replayed:** the kneeler's evening (Mags kneels by Wendel), the old journey of 25 December opened, played ten minutes, saved, title, Continue: right; newcomer's evening, night and morning, seeds 1 and 2: whole; hall walk caught 0; a spell in the old room seen and felt.
+**The spell in the new hall, proved:** the dart goes through Harl, who sits 3.1 m off, and bursts on the wall behind him at 5.4 m, twice of twice. For the release text: in the town a bow and a staff hurt nobody who has not been struck by hand first.
