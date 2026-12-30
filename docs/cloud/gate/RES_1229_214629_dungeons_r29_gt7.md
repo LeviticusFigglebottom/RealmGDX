@@ -1,7 +1,7 @@
 # RES 1229_214629_dungeons_r29_gt7
-- **in work, 3 to go**, GT7, 2026-12-30 06:10 UTC. claude/prod-dungeons-r29 3606a976d. **Taken by GT7, 21:50 UTC: test_db_loot_catalog, test_db_barrow_e2e, test_db_boss_duels, test_site_dungeon_build.** What is not named here is not mine.
+- **in work, 2 to go**, GT7, 2026-12-30 06:11 UTC. claude/prod-dungeons-r29 3606a976d. **Taken by GT7, 21:50 UTC: test_db_loot_catalog, test_db_barrow_e2e, test_db_boss_duels, test_site_dungeon_build.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **4 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **4 green, 3 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 - `test_db_loot_catalog` does not exist on 3606a976d: not run.
 - `test_site_dungeon_build` runs in seven parts, four of the 28 kinds each: parts 1 to 4 on 3606a976d (the owner's next build came between); parts 5 to 7 on 1b989dd74, the newer commit asked for.
@@ -11,6 +11,7 @@
   - BE4: he gets the hoard (the row's own words show it), but **no notice "You take The Mound-King's Ring ..." is in the log at any time, before the test ends.** After the king's fall the player is not told what he took, or much too late. That one is worth a look. A likely place: `_toast_waits` keeps the first 4 waiting lines and drops the newest (`slice(0, TOAST_WAITING)`, valley_hud.gd:1237), so after a long fight what matters most, the hoard, falls off the end. Read, not proved.
   - Also in the log: Eadwulf's words "rises from the high seat ... Who comes to my hall unbidden?" are said twice, at 15:40 and at 15:47.
 - **`test_db_boss_duels` DD2 is new: he who does not read the boss, and only swings, now beats two of them, the forge thrall in 28 s and the rime wight in 29 s** (a fight that goes the wrong way is fought twice before it counts). On 6079cd959 the whole suite was green (GT8, RES_1229_204721). DD1, the reader beats every boss, is green. So one of the joins between made these two too easy: the senses, the lord events, or motion's stagger and fall. Which one was not looked for. Took 1075 s.
+- `test_site_dungeon_build`, beast_nest: one stair of seed 8919, tier 2, cannot be reached at its top (`STAIR_TOP_UNREACHABLE:K00:up`): the same red GT8 told on f4f250df9 (RES_1229_190308): still open on 1b989dd74.
 
 ## Red
 - `test_db_barrow_e2e` rc 1, 191 s, 0 SCRIPT ERROR, peak 4861 MB, 1 beside at start
@@ -26,6 +27,9 @@
 - `test_db_boss_duels` rc 1, 1075 s, 0 SCRIPT ERROR, peak 5346 MB, 0 beside at start
     - [FAIL] DD2 the one who does not loses to every boss -- ["forge_thrall:won", "rime_wight:won"]
     - SUMMARY: 9/10 PASS, 1 FAIL
+- `test_site_dungeon_build:crypt,dragon_roost,beast_nest,insect_hive` rc 1, 291 s, 0 SCRIPT ERROR, peak 4859 MB, 1 beside at start
+    - [FAIL] [W:beast_nest] 4 seeds, 10 levels walk clean (styles { "den": 10 }) -- seed 8919 tier 2 L0: ["UNREACHABLE_LINK:K00@(381, 36, 416)", "STAIR_TOP_UNREACHABLE:K00:up"]
+    - SUMMARY: 15/16 PASS, 1 FAIL
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
