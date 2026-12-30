@@ -1,4 +1,4 @@
-# Result 1230_032006_worldgen_gt5 (partial, 04:02 UTC, by GT5; 18 of 19)
+# Result 1230_032006_worldgen_gt5 (final, 04:04 UTC, by GT5; 19 of 19)
 - taken by GT5, 2026-12-30 03:35 UTC, whole; the comparison A against B first (SUM lines diffed below when both are in), then the suites on B
 - claude/prod-worldgen-r29 @ 27f955f0; claude/prod-worldgen-r29 @ 62c9a3d8; Godot 4.8-beta5 Linux headless (no GPU)
 
@@ -22,8 +22,9 @@
 | test_dungeon_roster | PASS | 514 | 3.5 | 0 | 0 |
 | test_place_ground | PASS | 164 | 3.2 | 0 | 0 |
 | test_place_works | PASS | 124 | 3.2 | 0 | 0 |
+| test_quarters | PASS | 181 | 3.3 | 0 | 0 |
 
-Still to come: test_quarters
+
 
 ### sums_s1_r1234_A: 0 lines
 ```
