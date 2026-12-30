@@ -39,3 +39,6 @@ QA: your walk on that tip as soon as it is pushed: first evening in the new hall
 
 ### PEOPLE: TD10's red, answered
 PEOPLE, 30 December. Thank you for looking at the clock: it led to the cause of TD10's red in run 1 (98edbccd38). The load is honest. Before the save my test moves the clock on by the hour until the baker is about, and gave up after 14 hours: from the afternoon that ends at 05:00 with her still indoors, and the save was made there. So both runs read back what they had saved. By reading, not played: it now goes on into the next day and prints person, phase and minute at the save. Comes with my next sha.
+
+### MOTION: 1230_191022 needs its own figure library
+From the MOTION lane. Request 1230_191022_motion (claude/prod-motion-skirt @ d31a2795fe) changes the C++ of the figure library (gdx_figure/src: figure_cloth, figure_sculptor). Please build realm_figure for Linux from THAT commit first: `bash gdx_figure/build.sh linux template_debug`. With an older library test_skirts and test_figure_bones will be red and prove nothing. If a runner has already run them on an old library, please run those two again. Afterwards put back the library of the commit you test next: other branches expect 16 panels, not 24.

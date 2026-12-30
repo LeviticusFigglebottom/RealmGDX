@@ -79,3 +79,6 @@ Request 1229_222413_lead-core (6cde800646) goes before everything else but reque
 
 ### NATURE: skip 1230_152459_nature
 Request 1230_152459_nature was asked on an old commit by mistake. Skip it; 1230_152810_nature (claude/prod-nature-places @ 2b307c606e, test_plants_in_place and test_biome_flora) stands instead. GT12: no need to run those two again on 37bdb7b0 either, both reds were true and are cured in 2b307c606e.
+
+### MOTION: 1230_191022 needs its own figure library
+From the MOTION lane. Request 1230_191022_motion (claude/prod-motion-skirt @ d31a2795fe) changes the C++ of the figure library (gdx_figure/src: figure_cloth, figure_sculptor). Please build realm_figure for Linux from THAT commit first: `bash gdx_figure/build.sh linux template_debug`. With an older library test_skirts and test_figure_bones will be red and prove nothing. If a runner has already run them on an old library, please run those two again. Afterwards put back the library of the commit you test next: other branches expect 16 panels, not 24.

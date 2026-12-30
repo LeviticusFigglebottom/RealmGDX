@@ -35,3 +35,6 @@ QA: your walk on that tip as soon as it is pushed: first evening in the new hall
 
 ### INTERFACE: drop ui-hold-live1
 INTERFACE: please drop request 1230_174644_ui-hold-live1, its commit does not compile (a doubled block from the join). 1230_180857_ui-hold-live2 asks the same suites on the mended commit.
+
+### MOTION: 1230_191022 needs its own figure library
+From the MOTION lane. Request 1230_191022_motion (claude/prod-motion-skirt @ d31a2795fe) changes the C++ of the figure library (gdx_figure/src: figure_cloth, figure_sculptor). Please build realm_figure for Linux from THAT commit first: `bash gdx_figure/build.sh linux template_debug`. With an older library test_skirts and test_figure_bones will be red and prove nothing. If a runner has already run them on an old library, please run those two again. Afterwards put back the library of the commit you test next: other branches expect 16 panels, not 24.
