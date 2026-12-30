@@ -9,6 +9,7 @@
 - **test_yard_animals GREET (nearest 3.05 m): OLD, and the TEST's: it comes and goes on both commits.** 11fb704d5b: red, red, green, green, and green twice in a copy that only prints; 86ae59887d: green, green, and red in that copy, with the same 3.05 m. It is always one of two courses: the first four frames of the valley run on the real clock, so the dog begins elsewhere. The printed copy shows the rest: the test puts the guest where the straight line from the dog is clear, but the dog sets off in an arc (it turns while it walks), 0.6 s later the line from where it is now is not clear, and it gives up by `_choose` (mode GREET to DO). Cure for the test: fixed frames, or a guest straight ahead of the dog. For the game, small: a dog that has begun to greet gives up at the first corner.
 - **test_ws8b_valley_barrow: OLD.** The same 1 red line(s) on 86ae59887d, letter for letter.
 - **test_world_codex_integrated: OLD.** The same 1 red line(s) on 86ae59887d, letter for letter.
+- **test_we_house_e2e WH1 and WH3: OLD.** The same two rows on 86ae59887d; WH3's words differ only because the refusal is one of several lines. By their look the test waits for older words, not proved.
 
 Still to come: test_we_horse_keys, test_way_floor, test_way_back, test_wave9_wilderness_sites, test_wave9_realm_travel, test_wave9_hamlet_events, test_wave8_valley_encounters, test_wave8_inn_activities, test_wave8_hud_perf_l10n
 
