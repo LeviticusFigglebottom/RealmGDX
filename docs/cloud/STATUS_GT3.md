@@ -1162,3 +1162,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 13:52 UTC: GT3 takes of 1230_135141_motion (4b3e3aba): test_seated_arms. Results in RES_1230_135141_motion_gt3.md.
 - 2026-12-30 13:53 UTC: heartbeat (running: 1230_134010_worldgen_gt3 data_tools; 0 waiting)
 - 2026-12-30 13:56 UTC: GT3 takes of 1230_135433_creatures (247e173e): test_big_foe_camera. Results in RES_1230_135433_creatures_gt3.md.
+- 2026-12-30 13:56 UTC: GT3 takes of 1230_134226_motion (4ef8da89): test_hand_grip. Results in RES_1230_134226_motion_gt3.md.
