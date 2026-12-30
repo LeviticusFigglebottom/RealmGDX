@@ -3768,7 +3768,7 @@ func ask_step() -> Variant:
 		all.append_array(life.quiet.filter((_ask_round["life"] as Array).filter(_still_there), pos))
 		all.append_array(_cands_people(pos, fwd))
 		_ask_round = {}
-		return ValleyThiefLife.with_steal(self, String(key_use(_cands_offered(all)).get("words", "")))
+		return ValleySeats.with_seat(self, ValleyThiefLife.with_steal(self, String(key_use(_cands_offered(all)).get("words", ""))))
 	return null
 
 

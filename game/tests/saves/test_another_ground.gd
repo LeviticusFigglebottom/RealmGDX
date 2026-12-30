@@ -14,10 +14,10 @@ const NEAR_M := 0.02              # up or down: what the ground does; aside a bo
 const AWAY_M := 0.4
 const ROWS := 400                 # entries of one list that are looked at
 ## Not held places but what goes on: the carts under way (by the hour), where a body's limbs are in its idle sway, the sounds just played, which way
-## the camera looks, where a body's last step had left it, which lights the lamp's pool has lent to the eye, where a wolf was about to
+## the camera looks (the compass's letters stand by it), where a body's last step had left it, which lights the lamp's pool has lent to the eye, where a wolf was about to
 ## leap or go round (it has these from its first such step on), which body of a place a worker has in hand, which cells somebody has asked about.
 const GOES_ON: Array[String] = ["/RoadTraffic~1.groups[", "[anim]._", "/WildlifeHerds~1._carts[", "/Rig~", ".anim.", "._seg_prev", "/SoundBank~", "/WorldAudioBridge~", "/PlayerController~", "._was_at", "/FlagonLamp~1/OmniLight3D~",
-	"[walk_round]", "[lunge_dir]", "[ashore]", "/PlaceBodies~1._busy[", "/MemoryPlaces~1._busy[", "/ValleyGroundedProps~1._near_cells["]
+	"[walk_round]", "[lunge_dir]", "[ashore]", "/PlaceBodies~1._busy[", "/MemoryPlaces~1._busy[", "/ValleyGroundedProps~1._near_cells[", "/CompassRibbon~1.letters["]
 
 var fails := 0
 var _seen := {}
