@@ -52,7 +52,7 @@ func _find() -> PackedVector3Array:
 						hi = maxf(hi, h)
 				if hi - lo > tries or tries < 1.0 and _banks(y, Vector2i(i, k), hi) < 4:
 					continue
-				var p := over(float(i) * 0.5, hi - floor_y + 0.01, float(k) * 0.5)
+				var p := over(float(i) * 0.5, hi - floor_y - 0.09, float(k) * 0.5)
 				var free := true
 				for o in out:
 					free = free and flat(o, p) > rule("apart_m")
@@ -213,9 +213,9 @@ func _sheets(how: int) -> void:
 					if e < 0.9 + 0.12 * c.h(q, k, 3):
 						c.fill("water", q, c.gy, k, q, c.gy, k)
 						if how > 0 and e < 0.8 and c.h(q, k, 11) < 0.035:
-							c.fill("crystal", q - int(how == 2), c.gy, k, q + int(how == 2), c.gy, k)
+							c.fill("lamp", q - int(how == 2), c.gy, k, q + int(how == 2), c.gy, k)
 			if odd:
-				c.fill("lamp", c.cx - 1, c.gy, c.cz - 1, c.cx, c.gy + 1, c.cz), false, how * 2 + int(odd) + 1)
+				c.fill("crystal", c.cx - 1, c.gy, c.cz - 1, c.cx, c.gy + 1, c.cz), false, how * 2 + int(odd) + 1)
 
 
 ## His hand shines by night for some days, wherever he goes (PlaceMoments.tick calls it for what is carried).

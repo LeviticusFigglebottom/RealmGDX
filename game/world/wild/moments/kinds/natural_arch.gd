@@ -130,15 +130,15 @@ func near(dt: float, p: Vector3) -> void:
 		return
 	var q := patch()
 	if not has_thing("light"):
-		q = foot(q)
+		q = foot(q) - Vector3(0.0, 0.07, 0.0)          # no more than a skin of it over the ground
 	else:
 		q.y = get_thing("light").global_position.y if absf(a) < 3.0 else q.y
 	thing("light", q, yaw, Vector2(1.1, 0.8), 0.3, func(c: PoiCanvas) -> void:
 		for k in range(c.vk(-0.7), c.vk(0.7)):
 			for i in range(c.vi(-1.0), c.vi(1.0)):
 				if (i + k) % 3 == 0 and Vector2(float(i - c.cx) / 8.0, float(k - c.cz) / 5.6).length() < 1.0:
-					c.fill("lamp", i, c.gy, k, i, c.gy, k))
-	lamp("light_low", q + Vector3(0.0, 0.7, 0.0), "lamp", 1.5, 2.6)
+					c.fill("snow", i, c.gy, k, i, c.gy, k))
+	lamp("light_low", q + Vector3(0.0, 0.7, 0.0), "lamp", 2.6, 2.8)
 	if ended() != 0:
 		return
 	# He stands in it, and still.
@@ -167,7 +167,7 @@ func _shadow(k: float) -> void:
 	var from := stone()
 	var to := found()
 	var step := int(k * 4.0)
-	thing("second", from + Vector3(0.0, 0.04, 0.0), atan2(to.x - from.x, to.z - from.z), Vector2(0.7, 2.6), 0.3, func(c: PoiCanvas) -> void:
+	thing("second", from - Vector3(0.0, 0.05, 0.0), atan2(to.x - from.x, to.z - from.z), Vector2(0.7, 2.6), 0.3, func(c: PoiCanvas) -> void:
 		var long := 6 + step * 3
 		c.fill("dark", c.cx - 1, c.gy, c.cz + 2, c.cx - 1, c.gy, c.cz + long / 2)
 		c.fill("dark", c.cx + 1, c.gy, c.cz + 2, c.cx + 1, c.gy, c.cz + long / 2)

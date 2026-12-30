@@ -26,20 +26,21 @@ func ready() -> void:
 	_flood = -1.0
 	_out = _edge()
 	thing("sea", over(0.0, 0.05, _out + HALF.y), yaw, HALF + Vector2(0.2, 0.3), 0.5, func(c: PoiCanvas) -> void:
+		var sea := c.shade("water", 0)     # one shade: column by column it was striped like a mat
 		for i in range(c.vi(-HALF.x), c.vi(HALF.x)):
 			var e := int(c.h(i / 5, 2) * 3.0) + int(c.h(i, 3) * 2.0)
-			c.fill("water", i, c.gy, c.vk(-HALF.y) + e, i, c.gy, c.vk(HALF.y))
+			c.fill_id(sea, i, c.gy, c.vk(-HALF.y) + e, i, c.gy, c.vk(HALF.y))
 			c.fill("snow", i, c.gy, c.vk(-HALF.y) + e, i, c.gy, c.vk(-HALF.y) + e + int(c.h(i, 5) * 2.0)))
 	_chain()
 
 
 ## The end of the chain in the sand, and the place he pulls from.
 func end_at() -> Vector3:
-	return at(4.0, 6.1)
+	return at(0.2, 6.1)
 
 
 func dry() -> Vector3:                    # up the beach, out of the water's reach
-	return at(3.4, -4.6)
+	return at(2.7, -4.4)
 
 
 ## Which low water this is: two a day, 0 for none.
@@ -125,7 +126,7 @@ func _chain() -> void:
 	gone("chain")
 	if ended() == 0 and num("got") == 0 or n > 0:
 		var long := 0.35 + FATHOM * float(n)
-		thing("chain", _lie(n), yaw, Vector2(0.6, long * 0.5 + 0.4), 0.7, _draw_links.bind(n, long), false, n)
+		thing("chain", _lie(n), yaw, Vector2(0.6, long * 0.5 + 0.7), 0.7, _draw_links.bind(n, long), false, n)
 
 
 static func _draw_links(c: PoiCanvas, n: int, long: float) -> void:
@@ -133,7 +134,9 @@ static func _draw_links(c: PoiCanvas, n: int, long: float) -> void:
 	for q in c.vn(long):
 		if q % 3 != 2:
 			var i := c.cx + roundi(sin(float(q) * 0.35) * 1.6)
-			c.fill("rust", i - q % 2, c.gy, from - q, i, c.gy, from - q)
+			c.fill("rust" if q / 3 % 2 == 0 else "iron", i - 1, c.gy, from - q, i, c.gy, from - q)
+	c.ring("rust", c.cx, from, 3.0, 1.6, c.gy, c.gy)      # its end: a ring to take hold of, half out of the sand
+	c.fill("bone", c.cx - 1, c.gy, from + 2, c.cx + 1, c.gy + 2, from + 2)
 	for q in n:
 		var k := from - c.vn(0.35 + FATHOM * (float(q) + 0.6))
 		match q:
@@ -154,7 +157,7 @@ static func _draw_links(c: PoiCanvas, n: int, long: float) -> void:
 
 
 func _lie(n: int) -> Vector3:
-	return at(4.0, 6.1 - (0.35 + FATHOM * float(n)) * 0.5)
+	return at(0.2, 6.1 - (0.35 + FATHOM * float(n)) * 0.5)
 
 
 ## Where the water's edge lies now: at the posts' feet, far out, or on its way back.
