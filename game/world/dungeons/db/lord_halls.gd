@@ -98,6 +98,11 @@ static func _choose_hers(rows: Array, by_hand: Dictionary) -> void:
 		best["in_place_of"] = String(by_hand[String(best.site_id)])
 
 
+## Is the place planned as `p` a great dragon's of a new journey: a roost laid out for her, her stones in it?
+static func hers(p: Dictionary) -> bool:
+	return String(p.get("kind", "")) == HERS and not ((((p.get("mission", {}) as Dictionary).get("boss", {}) as Dictionary).get("lord", {}) as Dictionary).get("pieces", []) as Array).is_empty()
+
+
 static func called(record: Dictionary) -> bool:
 	return String(record.get("lord", "")) == LORD
 
