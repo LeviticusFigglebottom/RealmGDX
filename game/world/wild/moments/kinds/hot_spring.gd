@@ -131,12 +131,12 @@ func use(key: String) -> void:
 				return
 			boots_off = true
 			cue("cloth", rim())
-			thing("boots", their_boots(), atan2(_in().x, _in().z), Vector2(0.9, 0.4), 0.7, func(c: PoiCanvas) -> void:
+			thing("boots", their_boots(), atan2(_in().x, _in().z), Vector2(1.1, 0.5), 0.8, func(c: PoiCanvas) -> void:
 				for q in 3:
-					for s: float in [0.0, 0.18]:
-						var x := -0.66 + 0.48 * float(q) + s
-						box(c, "hide" if q != 1 else "dark", Vector3(x, 0.0, -0.16), Vector3(x + 0.1, 0.08, 0.12))
-						box(c, "hide" if q != 1 else "dark", Vector3(x, 0.08, -0.16), Vector3(x + 0.1, 0.36, -0.04)))
+					for s: float in [0.0, 0.25]:
+						var x := -0.82 + 0.62 * float(q) + s
+						box(c, "hide" if q != 1 else "dark", Vector3(x, 0.0, -0.16), Vector3(x + 0.08, 0.08, 0.22))
+						box(c, "hide" if q != 1 else "dark", Vector3(x, 0.08, -0.16), Vector3(x + 0.08, 0.4, 0.0)))
 			if int(rule("hat")) != 0:
 				var q2 := seat() + _in() * 0.7 + _aside() * 1.2
 				folk("third", tale_row()["third"], foot(q2) - Vector3(0.0, 0.45, 0.0), StandIns.yaw_to(q2, seat()), "idle_look")

@@ -253,7 +253,7 @@ func _smokes() -> void:
 		return
 	var v := (holes[side] - clamp_at).normalized()
 	_plume = PoiBodyStand.air("smoke", PackedVector3Array([node.to_local(_hole()), node.to_local(_hole() + v * 0.35 - Vector3(0.0, 0.3, 0.0))]), 90.0)
-	((_plume.multimesh.mesh as QuadMesh).material as ShaderMaterial).set_shader_parameter(&"tint", pm.colour(self, "straw" if trouble == "yellow" else "snow"))
+	((_plume.multimesh.mesh as QuadMesh).material as ShaderMaterial).set_shader_parameter(&"tint", pm.colour(self, "lamp" if trouble == "yellow" else "snow"))
 	node.add_child(_plume)
 
 
