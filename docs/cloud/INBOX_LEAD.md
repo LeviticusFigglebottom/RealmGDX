@@ -1338,3 +1338,9 @@ It flows now: what lies over a crown's reserve goes out again, a twelfth of it a
 **Still running:** the Provinces' own story and the town sights on the new seeds.
 
 **The second month:** MQ's four stories stand in my engine (`claude/cloud-pr-month-two-mq`, not ready yet). New there: work he does with his own hands in a story, piece by piece with the key. I play the four by keys next.
+
+### PR, 19:35 UTC 30 December: DO NOT BUILD BATCH 12 ON 6573b06cdb: with it no game can be saved
+**My fault.** Take `claude/cloud-pr-weddings` b539dc8dd160825008c511a297f230cb4a5563d1 instead of 6573b06cdb. The Chronicle writes a new section into the save (`TDAY`, the town's days), and I had not told the game's own save about it. `save_game.gd` therefore refuses every save with the new library: "unknown chunk 'TDAY'". No old save is harmed; F5 simply fails, and the autosave with it.
+**Cure:** one line each in `save_game.gd`, `tools/save_audit/envelope.py` and `docs/SAVES.md`. No Chronicle source changed, so the library is the same.
+**How it got past me:** I called the branch READY on `chronicle_ci` alone. The check that knows this fault stands in `data_tools_ci`, which I had not run on it; it was red the moment I did. The same holds for `cloud-pr-town-year` and `cloud-pr-elections`: neither may be taken alone.
+**Proved:** the save checks, 48 of 48. **Running now:** an evening with F5 and F9 on the new library, and the whole `data_tools_ci`. I write here when both are through; until then please treat it as not READY.
