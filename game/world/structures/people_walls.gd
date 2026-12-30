@@ -28,7 +28,7 @@ var watch: Array = []                   # where a watchman stands: [x, y, z] vox
 var shuts := {}                          # how a shut_ piece moves out of the way: {"how": "swing" | "drop" | "lift" | "tilt", ...}
 
 
-static func pieces() -> Dictionary:
+static func kit_pieces() -> Dictionary:
 	_mutex.lock()
 	if _of.is_empty():
 		for path in KITS:
@@ -46,11 +46,11 @@ static func pieces() -> Dictionary:
 
 
 static func has(t: StringName) -> bool:
-	return pieces().has(t)
+	return kit_pieces().has(t)
 
 
 static func raise(t: StringName, seed_v: int, ctx: Dictionary) -> Dictionary:
-	var rec: Array = pieces()[t]
+	var rec: Array = kit_pieces()[t]
 	var f := (rec[0] as GDScript).new() as PeopleWalls
 	var out := CultureForms.grow_form(f, t, rec[1], seed_v, ctx)
 	if not f.watch.is_empty():

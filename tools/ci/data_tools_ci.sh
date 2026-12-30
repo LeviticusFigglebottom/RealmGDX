@@ -308,6 +308,7 @@ gate "gauge fun: known counts, three planted faults (cloud SP)"     $PY -I -B to
 gate "signal_fit tests"                                           pytest_suite tools/signal_fit/tests
 gate "signal_fit check (handlers fit their signals)"              $PY -I -B tools/signal_fit/signal_fit.py
 gate "town_life tests (planted faults C01-C13, M01-M10)"                    pytest_suite tools/town_life/tests
+gate "seats_lint (each people's seat of a realm, S01-S10)"                      $PY -I -B tools/town_life/seats_lint.py
 gate "town_life --check (rules C01-C13, M01-M10, O01-O02, coverage floor)"            $PY -I -B tools/town_life/town_lint.py --check --min-kinds 30
 gate "dungeon_blueprints tests (planted faults B01-B10)"           pytest_suite tools/dungeon_blueprints/tests
 gate "dungeon_blueprints lint (programmes and room blueprints)"    $PY -I -B tools/dungeon_blueprints/blueprint_lint.py --root "$ROOT" --report "$OUT/dungeon_blueprints.md"

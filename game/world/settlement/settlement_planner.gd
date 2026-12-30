@@ -56,7 +56,8 @@ static func rules_of(design: RegionDesign) -> Dictionary:
 		return towned_rules()
 	if design.country_rev >= RegionSwitch.QUARTERED or Quarter.tool_on and design.country_rev >= RegionSwitch.GROUNDED:
 		return quartered_rules()
-	return first_rules() if RegionSwitch.first(design.country_rev) else shaped_rules() if design.country_rev >= RegionSwitch.GROUNDED else rules()
+	var r := first_rules() if RegionSwitch.first(design.country_rev) else shaped_rules() if design.country_rev >= RegionSwitch.GROUNDED else rules()
+	return SeatPlan.laid_over(r) if SeatPlan.tool_on else r
 
 
 ## ... and with the villages' own shapes (VillageShape), as a country begun today has them.
@@ -102,7 +103,7 @@ static func towned_rules() -> Dictionary:
 	_cache_mutex.unlock()
 	if kept is Dictionary:
 		return kept
-	var r: Dictionary = RegionPlanInputs.laid_over(quartered_rules().duplicate(true), Quarter.towns())
+	var r: Dictionary = SeatPlan.laid_over(RegionPlanInputs.laid_over(quartered_rules().duplicate(true), Quarter.towns()))      # ... and a realm's seat is its people's own (cloud CT)
 	_cache_mutex.lock()
 	_rules_cache[key] = r
 	_cache_mutex.unlock()
@@ -254,6 +255,10 @@ static func facts_from(chronicle: Object, plan: Dictionary) -> Dictionary:
 	for i: Variant in ids:
 		want[int(i)] = true
 	var world: Array = chronicle.call(&"get_settlements")
+	var seats := {}                       # where a living realm's ruler sits (SeatPlan)
+	for rm: Dictionary in chronicle.call(&"get_realms") if chronicle.has_method(&"get_realms") else []:
+		if bool(rm.get("alive", false)) and int(rm.get("capital", 0)) != 0:
+			seats[int(rm["capital"])] = int(rm["id"])
 	for st: Variant in world:
 		if not (st is Dictionary) or not want.has(int((st as Dictionary).get("id", 0))):
 			continue
@@ -261,6 +266,8 @@ static func facts_from(chronicle: Object, plan: Dictionary) -> Dictionary:
 		var fr: Variant = d.get("founding_reason", "")
 		var f := {"prosperity": float(d.get("prosperity", 0.5)), "unrest": float(d.get("unrest", 0.0)),
 			"founding_reason": str(fr) if fr != null else "", "border": _at_border(d, world)}
+		if seats.get(int(d["id"]), -1) == int(d.get("owner", 0)):
+			f["seat"] = true
 		# Worldgen v2: the settlement's own plan (kind, tier, structures, walls, districts, history), "null" on classic.
 		if chronicle.has_method(&"get_site_plan_json"):
 			var pj: Variant = JSON.parse_string(str(chronicle.call(&"get_site_plan_json", int(d["id"]))))

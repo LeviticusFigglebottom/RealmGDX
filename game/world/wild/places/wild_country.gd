@@ -438,12 +438,17 @@ func _deck_at(b: String) -> Array:
 	return deck_of(b if b != "" else String(_r("default_biome", "temperate_meadow")))
 
 
+## The deck of a spot whose land nobody names (a rule of the file).
+func _no_land() -> String:
+	return String(_r("default_biome", "temperate_meadow"))
+
+
 ## The kind for a spot: drawn by weight from the biome's deck, the first that is not too near its own kind.
 func _pick(world_seed: int, t: CountryTerrain, at: Vector2, out: Array, key: int, tries := 6, land := "") -> String:
 	var b := t.biome(at.x, at.y) if land == "" else land
 	var deck := _deck_at(b)
 	if deck.is_empty():
-		deck = deck_of(String(_r("default_biome", "temperate_meadow")))
+		deck = deck_of(_no_land())
 	for n in tries:
 		if deck.is_empty():
 			return ""

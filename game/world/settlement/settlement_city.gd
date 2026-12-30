@@ -71,6 +71,15 @@ class Ground:
 		var w2 := sqrt(maxf(1.0 - b1, 0.0))
 		return (out_r[i1] * w1 + out_r[i2] * w2) / maxf(w1 + w2, 0.0001)
 
+	## The outline goes out as far as `m` metres past the rectangle, in the directions it lies in.
+	func take_in(rc: Rect2, m: float) -> void:
+		for k in 25:
+			var q := rc.position + Vector2(rc.size.x * float(k % 5) / 4.0, rc.size.y * floorf(float(k) / 5.0) / 4.0)
+			var v := q - c
+			for i in dirs.size():
+				if dirs[i].dot(v.normalized()) > 0.93:
+					out_r[i] = maxf(out_r[i], v.length() + m)
+
 	func inside(p: Vector2, m := 0.0) -> bool:
 		return p.distance_to(c) <= radius_at(p) - m
 
@@ -704,6 +713,9 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 				feet[bt] = r["bodies"][bt]
 		r = r.duplicate()
 		r["footprints"] = feet
+	var seat := SeatPlan.here(r, tier, culture, bool((pf.get("facts", {}) as Dictionary).get("seat", false)))            # cloud CT: a realm's seat has its people's own ground, not the common ward
+	if seat == "small" and not is_town:
+		r = SeatPlan.on_bodies(r, culture)
 	cx.r = r
 	cx.smooth = not small or not Quarter.rule(r, tier).is_empty()      # one ground, its own streets; a quarter follows its land whatever its size
 	if not Quarter.rule(r, tier).is_empty():
@@ -798,7 +810,11 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	if small:
 		var cr0 := float((r["centres"][String(pf["centre"])] as Dictionary).get("radius", 9.0))
 		sq = [cr0, cr0 * 0.8]                      # its green, well or yard, as large as what stands on it
-	var comp := _compounds(r, tr, cplan, work, cr, tier, homes_n)
+	if seat != "":
+		tr = tr.duplicate()
+		tr["compounds"] = (tr.get("compounds", []) as Array).filter(func(x: Variant) -> bool: return not ["castle", "palace_court"].has(String(x)))      # theme-lint: ok (ids of the rules)
+	var comp: Array = [SeatPlan.compound(r, culture, work, seat == "small")] if seat != "" else []
+	comp.append_array(_compounds(r, tr, cplan, work, cr, tier, homes_n))
 	if is_town and float((cr.get("gap_m", [0.4]) as Array)[0]) >= 1.0:
 		tr = tr.duplicate()                        # a people whose houses stand apart
 		tr["lot_m2"] = float(tr["lot_m2"]) * 1.5
@@ -807,7 +823,7 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	for cp: Dictionary in comp:
 		var ch: Array = cp["rule"]["half"]
 		var about := 9.0 if is_town and float(ch[0]) > 10.0 else 4.0          # its lane, and a row of houses between it and the next street
-		area += (float(ch[0]) + about) * (float(ch[1]) + about) * 4.0
+		area += (float(ch[0]) + about) * (float(ch[1]) + about) * (8.0 if String(cp["id"]) == SeatPlan.ID and tier != "capital" else 4.0)      # the ways that cross a small place leave little whole ground: it is as large as its seat needs
 	if style.has("round_m"):
 		# what the ring cannot seat stands along short lanes that leave it like spokes, never in a row down the road
 		var rest := maxi(target - int(TAU * float(style["round_m"]) / 10.5 * 0.8), 0)
@@ -901,6 +917,14 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	var placed: Array = []
 	for cp2: Dictionary in comp:
 		var at := _place_compound(g, cp2, districts, sq_rect, s, ent)
+		for more: Variant in cp2["rule"].get("reliefs", []) if at.is_empty() else []:      # no realm is without its seat for a little slope: every yard is looked at then
+			at = _place_compound(g, cp2, districts, sq_rect, s, ent, float(more), 2.0)
+			if at.is_empty():                          # then it stands at the edge, and a town's own ground and wall go out round it
+				at = _place_compound(g, cp2, districts, sq_rect, s, ent, float(more), 3.0, true)
+				if not at.is_empty() and is_town:
+					g.take_in(at["rect"], 10.0)
+			if not at.is_empty():
+				break
 		if at.is_empty():
 			cx.miss("compound_" + String(cp2["id"]))
 			for w0: Dictionary in cp2["uses"]:
@@ -917,6 +941,8 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 			if (cp2["rule"].get("district", []) as Array).has(String(dw["id"])):
 				dw["anchor"] = cp2["pos"]
 				break
+		if seat == "great" and String(cp2["id"]) == SeatPlan.ID:
+			SeatPlan.gather(r, districts, design, cp2["pos"], minf(float(cp2["rule"]["half"][0]), float(cp2["rule"]["half"][1])), c, reach, first)
 		var rc: Rect2 = cp2["rect"]
 		g.take(rc)
 		streets.append(_ring_street(rc.grow(1.5), 1.5, String(cp2["id"])))
@@ -1139,7 +1165,7 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	cx.lap("fields, lamps")
 	var made_of := SettlementPlanner.finish_place(cx, pf, r, cplan, {"sid": sid, "tier": tier, "own_houses": PlaceWorks.on(r), "layout": town["layout"], "net": town["net"], "districts": districts,
 		"walls": wall_recs, "town": true, "target": target, "wealth": wealth, "buildings": b.buildings, "pieces": pieces, "lamps": b.lamps,
-		"fields": b.fields, "arrival": arrival, "compounds": placed.map(func(x: Dictionary) -> Dictionary: return {"id": x["id"], "rect": x["rect"], "rot": x["rot"]}),
+		"fields": b.fields, "arrival": arrival, "compounds": placed.map(b.seat_row),
 		"square": sq_rect, "own_ground": b.own_ground, "shape": String(town.get("shape", "")), "space": place,
 		"quarters": [Quarter.record(b, place, pieces, qk, pf, qr)] if not qr.is_empty() else []})
 	cx.lap("put into sites")
@@ -1152,6 +1178,7 @@ static func _types_used(r: Dictionary, tr: Dictionary, cr: Dictionary) -> Array:
 	out.append_array(tr.get("classic_works", []))
 	out.append_array(tr.get("tier_works", []))
 	out.append_array(PlaceWorks.types(r))
+	out.append_array(SeatPlan.types(r))
 	for duty: Array in tr.get("duties", []):
 		out.append(String(duty[0]))
 	var rows: Array = (cr.get("homes", []) as Array).duplicate()
@@ -1304,8 +1331,10 @@ static func _compounds(r: Dictionary, tr: Dictionary, cplan: Dictionary, work: A
 
 
 ## Ground for a compound: the clear place nearest its district's anchor, its front to the nearest main street.
-static func _place_compound(g: Ground, cp: Dictionary, districts: Array, sq_rect: Rect2, s: int, ent: int) -> Dictionary:
+static func _place_compound(g: Ground, cp: Dictionary, districts: Array, sq_rect: Rect2, s: int, ent: int, relief := 0.0, step := 5.0, rim := false) -> Dictionary:
 	var rule: Dictionary = cp["rule"]
+	if relief <= 0.0:
+		relief = float(rule["reliefs"][0]) if rule.has("reliefs") else float(rule.get("relief_m", 2.5))
 	if bool(rule.get("high", false)):
 		return VillageShape.high_ground(g, rule, g.lie["keep_at"], sq_rect)
 	var h: Array = rule["half"]
@@ -1319,15 +1348,16 @@ static func _place_compound(g: Ground, cp: Dictionary, districts: Array, sq_rect
 		aim = g.c + g.dirs[int(RealmRng.draw_f01(s, ent, C_PLACE, 5 + int(cp.get("n", 0))) * 24.0) % 24] * near * g.out_r[0]
 	var best := INF
 	var out := {}
-	for dx in range(-22, 23):
-		for dz in range(-22, 23):
-			var p := g.c + Vector2(float(dx), float(dz)) * 5.0
+	var far := int(110.0 / step)
+	for dx in range(-far, far + 1):
+		for dz in range(-far, far + 1):
+			var p := g.c + Vector2(float(dx), float(dz)) * step
 			var cost := p.distance_to(aim)
 			if cost >= best:
 				continue
 			var hm := minf(float(h[0]), float(h[1]))
 			var core := Rect2(p - Vector2(hm, hm), Vector2(hm, hm) * 2.0)
-			if not g.inside(p, hm) or core.intersects(sq_rect) or not g.is_free(core) or g.street_hit(core, 3.2):
+			if not g.inside(p, hm if not rim else -hm - 6.0) or core.intersects(sq_rect) or not g.is_free(core) or g.street_hit(core, 3.2):
 				continue
 			var fr := g.c - p
 			# its front looks to the nearest main street
@@ -1342,7 +1372,7 @@ static func _place_compound(g: Ground, cp: Dictionary, districts: Array, sq_rect
 			var wh := Vector2(float(h[0]), float(h[1])) if (rot & 1) == 0 else Vector2(float(h[1]), float(h[0]))
 			var rc := Rect2(p - wh, wh * 2.0)
 			var rg := rc.grow(3.2)
-			if not g.inside_rect(rc, 4.0) or not g.is_free(rg) or rg.intersects(sq_rect.grow(3.5)) or g.street_hit(rc, 3.2):
+			if not rim and not g.inside_rect(rc, 4.0) or rim and not g.cx.dry(rc) or not g.is_free(rg) or rg.intersects(sq_rect.grow(3.5)) or g.street_hit(rc, 3.2):
 				continue
 			if g.cx.rows:
 				# A row of houses fits between it and the square, and between it and a main street it does not front.
@@ -1351,7 +1381,11 @@ static func _place_compound(g: Ground, cp: Dictionary, districts: Array, sq_rect
 				cost += 25.0 if not g.is_free(rc.grow(ROW_M + 3.2)) and g.is_free(rc.grow(5.0)) else 0.0
 				if cost >= best:
 					continue
-			if g.cx.level(rc.grow(1.0), float(rule.get("relief_m", 2.5))) == null:
+			if rule.has("land"):
+				cost += SeatPlan.lies(rule, g.cx.design, p, float(g.cx.hm["ground_y"]))
+				if cost >= best:
+					continue
+			if g.cx.level(rc.grow(1.0), relief) == null:
 				continue
 			best = cost
 			out = {"rect": rc, "rot": rot, "pos": p}
@@ -2427,7 +2461,7 @@ class Build:
 			var w: Dictionary = it[0]
 			var row: Array = it[1]
 			var type := String(w["type"])
-			var model := form_of(type, type)
+			var model := String((rule.get("forms", {}) as Dictionary).get(type, form_of(type, type)))
 			var brot := (rot + int(row[3])) & 3
 			var hf := half_of(model, brot)
 			var lpos := Vector2(float(row[1]), float(row[2]))
@@ -2462,8 +2496,55 @@ class Build:
 			SettlementPlanner._part(cx, gname, "%s_k%s%d_%d" % [sid, String(cp["id"]), si, n], "prop", String(pr[0]), pp, (rot + (int(pr[3]) if pr.size() > 3 else 0)) & 3, 1 + n, y, {})["of"] = "compound"
 			n += 1
 		var wall := String(rule.get("wall", ""))
-		if wall != "":
+		if rule.has("ring"):
+			for ring: Dictionary in [rule, rule.get("inner", {})]:
+				_ring_ward(rule, ring, p, rot, y, cp)
+		elif wall != "":
 			_ward(rule, p, rot, lh, y)
+
+	## A seat's own line of wall (SeatPlan.spans), corner by corner: runs of about 8 m, its gates, a tower at each corner.
+	func _ring_ward(rule: Dictionary, ring: Dictionary, p: Vector2, rot: int, y: float, cp: Dictionary) -> void:
+		if not cp.has("gates"):
+			cp["gates"] = []
+			cp["walls"] = []
+		var own: Array = cp["walls"]                   # (the town's own ring is told in the record's walls: this one with its seat)
+		var id := 9000 + own.size()
+		for sp: Array in SeatPlan.spans(ring, 7.4):
+			var out_l: Vector2 = sp[1]
+			var mid: Vector2 = sp[0]
+			if bool(sp[3]):
+				var gp := p + SitePlan.turn(rot, mid)
+				wall_part(String(rule["gate"]), "town", gp, SitePlan.turn(rot, out_l), 1.0, 4.0, true, "ward", own, id, [], y)
+				(cp["gates"] as Array).append([gp, SitePlan.turn(rot, out_l)])
+				id += 1
+				continue
+			var along := Vector2(-out_l.y, out_l.x)
+			var n := maxi(1, int(round(float(sp[2]) / 8.0)))
+			var run := float(sp[2]) / float(n)
+			for k in n:
+				wall_part(String(rule["wall"]), "plain", p + SitePlan.turn(rot, mid + along * run * (float(k) + 0.5 - float(n) * 0.5)), SitePlan.turn(rot, out_l), run / 8.0, 4.0, false, "ward", own, id, [4.0, 1.6], y)
+				id += 1
+		if String(rule.get("tower", "")) != "":
+			for q: Array in ring.get("ring", []):
+				var cn := Vector2(float(q[0]), float(q[1]))
+				wall_part(String(rule["tower"]), "", p + SitePlan.turn(rot, cn), SitePlan.turn(rot, Vector2(0, 1 if cn.y > 0.0 else -1)), 1.0, 4.0, false, "ward", own, id, [], y)
+				id += 1
+
+	## What the record of a place says of its seat: who serves in which house, where the arms hang, its gates.
+	func seat_row(cp: Dictionary) -> Dictionary:
+		var out := {"id": cp["id"], "rect": cp["rect"], "rot": cp["rot"]}
+		var rule: Dictionary = cp["rule"]
+		if not rule.has("serves"):
+			return out
+		var serves := {}
+		for k: String in rule["serves"]:
+			for bd: Dictionary in buildings:
+				if String(bd.get("compound", "")) == String(cp["id"]) and String(bd["type"]) == String(rule["serves"][k]):
+					serves[k] = bd["id"]
+					break
+		out.merge({"seat": String(style["culture"]), "serves": serves, "gates": cp.get("gates", []), "walls": cp.get("walls", []), "y": cp.get("y", 0.0),
+			"arms": (rule["arms"] as Array).map(func(a: Array) -> Array: return [(cp["pos"] as Vector2) + SitePlan.turn(int(cp["rot"]), Vector2(float(a[0]), float(a[1]))), (int(cp["rot"]) + int(a[2])) & 3])})
+		return out
 
 	## A compound's own wall: runs of 8 m on its rim (its half sizes are whole runs), a gate in its front, towers at
 	## its corners.

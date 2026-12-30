@@ -124,7 +124,7 @@ func _run() -> void:
 		if a.begins_with("only="):
 			only = a.trim_prefix("only=").split(",", false)
 	var peoples := {}
-	for t: StringName in PeopleWalls.pieces():
+	for t: StringName in PeopleWalls.kit_pieces():
 		peoples[String(t).get_slice("_", 1)] = true
 	var kept := {}
 	for p: String in peoples:
