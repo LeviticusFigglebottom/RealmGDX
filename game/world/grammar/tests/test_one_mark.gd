@@ -7,11 +7,21 @@ extends SceneTree
 ##   OM2 its meshes are what marking before every chunk on ONE thread gave, array for array, and not what an unmarked village gives
 ##   OM3 props grown side by side by a group's tasks: each volume is marked by its own task alone
 ##   OM4 whoever calls mesh_of has marked: a prop (as a mesh and as surfaces), the mill's wheel, a shutter's leaf
+##   OM6 a palette is only read by whoever asks what a part is made of (VoxelPalette.made_of), settled or not; the craft's comes settled
+##   OM7 planted: a palette that notes the answer down when it is first asked, as it did, is red
 ##   OM5 planted: a group that marks the volume it shares, as the backdrop did, is red (one task at a time, so nothing breaks here)
 
 const Craft := preload("res://world/grammar/voxel_craft.gd")
 const Backdrop := preload("res://scenes/menu/title_backdrop.gd")
 const PROPS: Array[String] = ["market_stall", "roadside_well", "hunters_lean_to", "wayside_shrine", "crates", "bench", "cart_rest", "sign"]
+
+## made_of as it was: the first who asks writes.
+class Noting extends VoxelPalette:
+	func made_of(part: StringName) -> StringName:
+		if not _roles.has(part):
+			_roles[part] = _role(part)
+		return _roles[part]
+
 
 var fails := 0
 var _mutex := Mutex.new()
@@ -116,8 +126,19 @@ func _run() -> void:
 	_ok(_shared(marks) == 1, "OM5 planted, a group marks the volume it shares: %d marks, %d volumes shared" % [marks.size(), _shared(marks)])
 	marks = []
 	Craft.mark_watch = Callable()
+
+	_ok(not (craft.pal._roles as Dictionary).is_empty(), "OM6 the craft's palette is settled before anyone shares it: %s" % str(craft.pal._roles))
+	_ok(_only_read(craft.pal), "OM6 and only read when it is asked")
+	var plain := VoxelPalette.new()
+	_ok(_only_read(plain) and plain.made_of(&"metal") == craft.pal.made_of(&"metal"), "OM6 nor is one written that nobody settled, and it says the same")
+	_ok(not _only_read(Noting.new()), "OM7 planted, a palette that notes the answer down")
 	print("SUMMARY %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 	quit(0 if fails == 0 else 1)
+
+
+func _only_read(pal: VoxelPalette) -> bool:
+	var before := str(pal._roles)
+	return pal.made_of(&"metal") != &"" and pal.made_of(&"metal") == pal.made_of(&"metal") and str(pal._roles) == before
 
 
 func _once(what: String) -> void:
