@@ -1,8 +1,10 @@
-# Result 1230_175015_worldgen_gt4 (final)
+# Result 1230_175015_worldgen_gt4 (part, 18:03 UTC, 1 to come)
 - branch: claude/prod-worldgen-five-try3; run on ad3057bb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 2 pass, 1 not green; SCRIPT ERROR 1
 
-**GT4 has zz_survey.gd and test_towns_on_river.** To come: test_towns_on_river (running).
+**GT4 has zz_survey.gd and test_towns_on_river.** 
+
+**test_towns_on_river does not load on ad3057bb0c:** line 49 uses RegionPlan, and the file has no line for it (region_plan.gd has no class_name; test_wide_country and test_region_plan each have `const RegionPlan := preload("res://world/region/region_plan.gd")`). GT4 runs a copy with that one line added; its whole output comes here under its own name.
 
 **zz_survey: 20 of 20 journeys, 0 SCRIPT ERROR; whole output below.** What stands out:
 
@@ -108,3 +110,5 @@ test_towns_on_river, the failing lines:
 ```
 SCRIPT ERROR: Parse Error: Identifier "RegionPlan" not declared in the current scope.
 ```
+
+To come: test_towns_on_river with its preload
