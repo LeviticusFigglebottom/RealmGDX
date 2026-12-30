@@ -1,6 +1,8 @@
-# Result 1230_084930_weapons-port6b_gt9 (part, 2 to come, by GT9)
+# Result 1230_084930_weapons-port6b_gt9 (part, 1 to come, by GT9)
 - branch: claude/prod-weapons-port-1229 @ a5859c32; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **6 pass, 3 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **6 pass, 3 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+
+1 name(s) not on the branch, not run.
 
 **Taken by GT9, 08:50 UTC: test_big_foe_camera, test_brace, test_db_boss_answers, test_db_boss_duels, test_db_bosses_unit, test_quarter, test_throwing, test_under_fire, test_ws8b_species_hooks.** What is not named here is free.
 
@@ -20,6 +22,7 @@ test_valley_under_fire runs on your newer de995b3856 instead (1230_091105_weapon
 | test_under_fire | a5859c32 | pass | 110 | 3.9 | 0 |
 | test_ws8b_species_hooks | a5859c32 | pass | 110 | 3.9 | 0 |
 | test_db_bosses_unit (base fe6863b6) | fe6863b6 | pass | 56 | 3.2 | 0 |
+| test_db_boss_answers (base fe6863b6) | fe6863b6 | **NOT RUN** | 0 |  | 0 |
 
 **test_big_foe_camera** @ a5859c32 (rc=53, 78 s)
 ```
@@ -75,4 +78,9 @@ SUMMARY: 8/9 PASS, 1 FAIL
 ```
   [FAIL] BU12 named strokes: 4 shown in one round, the sweep longest (0.00 s, known 0.72, lit 0.92) and through a guard, the thrust 26 degrees wide; phase two opens with great_sweep
 SUMMARY: 41/42 PASS, 1 FAIL
+```
+
+**test_db_boss_answers (base fe6863b6)** @ fe6863b6 (rc=-2, 0 s)
+```
+no such suite on this commit
 ```
