@@ -15,7 +15,8 @@ const KNOCK_S := 4.5                    # its clip, and when the knuckle meets t
 const KNOCK_AT := 1.17
 const WALK_MPS := 0.95
 const SEES_THROUGH_M := 2.4             # so near he sees a man in smoke
-const ROUND_MPS := 2.2
+const ROUND_MPS := 2.8
+const ROUND_FROM_M := 13.0              # who stands further off than this waits
 const BEHIND := 2.2                     # rad off his facing at which one that came round strikes
 
 
@@ -142,10 +143,10 @@ static func goes_round(b: WildBestiary, rec: Dictionary, rows: Array) -> bool:
 	var from := Vector3(me.x - hp.x, 0.0, me.z - hp.z)
 	var facing := hero.global_transform.basis.z
 	facing.y = 0.0
-	if from.length() > 9.0 or facing.angle_to(from) > BEHIND:
+	if from.length() > ROUND_FROM_M or facing.angle_to(from) > BEHIND:
 		return false
 	var side := signf(facing.cross(from).y) if absf(facing.cross(from).y) > 0.01 else (1.0 if int(rec.uid) % 2 == 0 else -1.0)
-	var r := maxf(from.length(), SEES_THROUGH_M + 0.4)
+	var r := maxf(from.length() - ROUND_MPS * 0.6 / b.AI_HZ, SEES_THROUGH_M + 0.4)       # nearer with every step of the way round
 	var want := hp + from.normalized().rotated(Vector3.UP, side * ROUND_MPS / b.AI_HZ / r * 2.0) * r
 	var go := Vector3(want.x - me.x, 0.0, want.z - me.z).limit_length(ROUND_MPS / b.AI_HZ)
 	rec.cell = b._move_clamped(rec, Vector3(rec.cell), Vector3(rec.cell) + go / b.S)
