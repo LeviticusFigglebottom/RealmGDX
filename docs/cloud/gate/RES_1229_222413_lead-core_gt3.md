@@ -1,7 +1,7 @@
-# Result 1229_222413_lead-core_gt3 (part, 48 to come, 02:36 UTC, by GT3)
+# Result 1229_222413_lead-core_gt3 (part, 47 to come, 02:36 UTC, by GT3)
 - branch: claude/cloud-z-r29 @ 6cde80064; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_border_walk_2, test_country_fight, test_db_boss_bodies, test_db_posts, test_defeat_frame, test_dg_perils_beasts_e2e, test_door_parking, test_envoys, test_first_evening, test_first_evening_hall, test_first_ten_minutes_stress, test_fix_crime, test_free_goal, test_keys_random_walk_3, test_leaving_asks, test_life_births_deaths, test_life_friends, test_life_law, test_merchant_shop, test_n_mixed_week_e2e, test_n_upland_e2e, test_n_villages_e2e, test_n_weave_e2e, test_own_story_dark, test_pack_preset_e2e, test_pleas_live, test_plot_silent, test_release_readiness, test_shot_as_drawn, test_site_closed, test_site_presets, test_sk_magic_foes, test_sk_traces_country, test_stop_and_ask_tithe, test_story_anchor_reach, test_story_play_past_2, test_story_play_wild_2, test_town_election_day, test_trade_runs, test_w_fix_ruler_live, test_w_table_live, test_war_march, test_we_open_sky_journey, test_we_sickness_journey, test_wild_country_places, test_wild_encounters_journey, test_world_key_receivers_below, test_z_belorgard_fit.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_border_walk_2, test_country_fight, test_db_boss_bodies, test_db_posts, test_defeat_frame, test_door_parking, test_envoys, test_first_evening, test_first_evening_hall, test_first_ten_minutes_stress, test_fix_crime, test_free_goal, test_keys_random_walk_3, test_leaving_asks, test_life_births_deaths, test_life_friends, test_life_law, test_merchant_shop, test_n_mixed_week_e2e, test_n_upland_e2e, test_n_villages_e2e, test_n_weave_e2e, test_own_story_dark, test_pack_preset_e2e, test_pleas_live, test_plot_silent, test_release_readiness, test_shot_as_drawn, test_site_closed, test_site_presets, test_sk_magic_foes, test_sk_traces_country, test_stop_and_ask_tithe, test_story_anchor_reach, test_story_play_past_2, test_story_play_wild_2, test_town_election_day, test_trade_runs, test_w_fix_ruler_live, test_w_table_live, test_war_march, test_we_open_sky_journey, test_we_sickness_journey, test_wild_country_places, test_wild_encounters_journey, test_world_key_receivers_below, test_z_belorgard_fit.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **Part 1 of 6: 135 of 183 rows run, 121 green, 14 to look at.** 6cde80064, core profile, each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). Not run yet: 48.
 
@@ -21,7 +21,7 @@ To look at: test_ai_round_three (red), test_any_sword (PASS, 1 SCRIPT ERROR), te
 - **test_town_life_journey** TJ5a, then 1 SCRIPT ERROR at line 103 (`ValleyRest.of(v)._card` is Nil), where the test stops and does not end; I ended my run by hand. By day the inn's first page shows no row for a bed (`[]`; wanted: shut, with the reason), and the wait key opens no card. **OLD:** the same row, the same error and the same stop in the repeat and on 86ae59887 (I ended those runs by hand too). A test that hangs costs its full time limit each round: worth a guard at line 103.
 - **test_war_preset_bound** one row: in the realm that is bound to no war, the card before the start still says "A war between you could go either way" where it should say that none can be declared. **Known since 24 December** (d7bfed25, in the same words, reported to Z then): a small untruth on the card, not of this batch; the ban itself holds, as the decrees page row is green. **OLD:** the same row on 86ae59887.
 
-132 pass, 21 not; SCRIPT ERROR lines 8; leaks at exit: test_ai_round_three, test_ai_round_three.again, test_ai_round_three.on_86ae5988, test_bout_and_guard.on_86ae5988, test_days_pass, test_pad_reach_all_screens, test_pad_reach_all_screens.again, test_pad_reach_all_screens.on_86ae5988, test_sk_magic_seat.on_86ae5988, test_valley_mounts, test_valley_player_words.on_86ae5988, test_w_court_live.on_86ae5988, test_w_road_days_live, test_war_preset_bound, test_war_preset_bound.on_86ae5988, test_waystone_stones, test_world_furnished_inn
+132 pass, 22 not; SCRIPT ERROR lines 8; leaks at exit: test_ai_round_three, test_ai_round_three.again, test_ai_round_three.on_86ae5988, test_bout_and_guard.on_86ae5988, test_days_pass, test_pad_reach_all_screens, test_pad_reach_all_screens.again, test_pad_reach_all_screens.on_86ae5988, test_sk_magic_seat.on_86ae5988, test_valley_mounts, test_valley_player_words.on_86ae5988, test_w_court_live.on_86ae5988, test_w_road_days_live, test_war_preset_bound, test_war_preset_bound.on_86ae5988, test_waystone_stones, test_world_furnished_inn
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -54,6 +54,7 @@ To look at: test_ai_round_three (red), test_any_sword (PASS, 1 SCRIPT ERROR), te
 | test_dead_in_quests | PASS | 111 | 3.1 | 1 |
 | test_delve_settings | PASS | 39 | 3.1 | 2 |
 | test_dg_hold_e2e | PASS | 135 | 4.4 | 1 |
+| test_dg_perils_beasts_e2e | **red** | 306 | 5.5 | 0 |
 | test_dg_ways_siege_e2e | PASS | 281 | 4.7 | 2 |
 | test_drop_words | PASS | 131 | 4.0 | 2 |
 | test_earth_ground | PASS | 45 | 3.1 | 2 |
@@ -222,6 +223,11 @@ test_config_live_quests.on_86ae5988:
 ```
 CHECK FAIL quests.director_strength: off against normal changes the valley's quests over 14 days 2 quests, 0 nudges, 1 spawned: [["feud", "active", "simmer", 0, "", 3, false, 1038240, "missing_person@1041000", ""], ["lost_item", "active", "simmer", 0, "", 2
 TEST config_live_quests FAIL (11 checks, 1 failed)
+```
+
+test_dg_perils_beasts_e2e:
+```
+  [FAIL] COST :: a raid's own frames stay under 4 ms, its last one under that and a minute of the realm (holds false, with the fault false) -- us at most: planned 2448, a body 34028, the answer 2742 (a bare minute 38), else 13184
 ```
 
 test_inn_town:
