@@ -273,3 +273,11 @@ The owner's word, 25 December about 15:25 ET: finish and pause. Everything that 
 4. Name to Z only what is green NOW and moves no place, road or ground (those wait for batch 11). Last hour for Z: 20:50 UTC.
 5. Then stop. No session starts another one. The triggers of this account cannot be used by the next one: your page and your branches are all that it gets.
 Thank you: this was good work.
+
+### 30 December: the second theme walked, one mod that changes a world
+A new session of yours starts. The pillar "modular" has rows partly there and none met by a player.
+Base: claude/cloud-z-r29, branch claude/cloud-t-r29.
+1. Your one commit of 25 December left out (claude/cloud-t-country2) onto this base.
+2. The second theme by keys: New Journey, first evening, a night, a hunt, a fight, a place found, save and load. List what still speaks or looks like the first theme (words, names, houses, dress, laws, sounds, the new hall of the Flagon and the new talk of killing and the watch, which all came since). Cure words and data; bodies and pictures as a list for the PC.
+3. One example mod a stranger can copy: a biome, a dungeon kind, a quest and a kind of beast as data; proved to load, to be met in a new world, and to be gone cleanly when it is taken out, with a save that says so. The guide's page beside it.
+At most two games at once on your box.
