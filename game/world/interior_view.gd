@@ -220,7 +220,7 @@ func near_things(lens: Vector3, feet: Vector3, on: bool, dt: float) -> void:
 		for b: Dictionary in list:
 			var was := float(b.gone)
 			var held := was > 0.0 and not planted_no_hold
-			var want := 1.0 if on and (in_the_way(b.box, lens, feet, held) or before_foe(b.box, lens, big_foe, big_foe_tall, held)) else 0.0
+			var want := 1.0 if on and (in_the_way(b.box, lens, feet, held) or before_foe(b.box, lens, big_foe, big_foe_tall, held) or big_foe.is_finite() and over_him(b.box, lens, feet, held)) else 0.0
 			if want == 0.0 and was == 0.0:
 				if on and (b.box as AABB).grow(TUBE_M).intersects_segment(lens, feet + Vector3(0.0, 1.0, 0.0)) != null:
 					grazed.append(b.box)
@@ -256,7 +256,7 @@ var big_foe := Vector3.INF       # the feet of the big foe he is locked on (Play
 var big_foe_tall := 0.0
 
 
-## Does `box` hide the big foe at `foe` from the lens: more than one of crest, breast and shoulders behind it?
+## Does `box` hide the big foe at `foe` from the lens: crest, breast or a shoulder behind it?
 static func before_foe(box: AABB, lens: Vector3, foe: Vector3, tall: float, held := false) -> bool:
 	if not foe.is_finite() or tall <= 0.0:
 		return false
@@ -265,7 +265,16 @@ static func before_foe(box: AABB, lens: Vector3, foe: Vector3, tall: float, held
 	var n := 0
 	for p: Vector3 in [foe + Vector3(0.0, tall * 0.95, 0.0), foe + side + Vector3(0.0, tall * 0.75, 0.0), foe - side + Vector3(0.0, tall * 0.75, 0.0), foe + Vector3(0.0, tall * 0.55, 0.0)]:
 		n += int(b.intersects_segment(lens, p) != null)
-	return n >= (1 if held else 2)
+	return n > 0
+
+
+## ... or the hero before it, though the thing stands close by him or over his head (in_the_way leaves such to him: he may be at work on it).
+static func over_him(box: AABB, lens: Vector3, feet: Vector3, held := false) -> bool:
+	var b := box.grow(BLOCK_HOLD_M * 0.5) if held else box
+	for up: float in [1.35, 1.0, 0.85]:
+		if b.intersects_segment(lens, feet + Vector3(0.0, up, 0.0)) != null:
+			return true
+	return false
 
 
 static func in_the_way(box: AABB, lens: Vector3, feet: Vector3, held := false) -> bool:

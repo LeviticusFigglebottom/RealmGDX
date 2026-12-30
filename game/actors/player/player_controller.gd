@@ -1498,7 +1498,7 @@ func _drive_locked_camera(body_origin: Vector3, eff_dt: float) -> void:
 	var dy := wrapf(want_yaw - cam_yaw, -PI, PI)
 	var step := (LOCK_ROOM_YAW_RATE if (lock_tight and _dodge_recentre_t <= 0.0 and not lost) else LOCK_YAW_RATE) * eff_dt
 	if wall_view and _big > 0.5:               # before a big foe the arm is long: at the end of it 6 rad/s was half a metre in a tick
-		step = minf(step, WALL_SWING_MPS * eff_dt / (cam_hit_distance + WALL_SHOULDER_M))
+		step = minf(step, WALL_SWING_MPS * eff_dt / (cam_hit_distance + WALL_SHOULDER_M) * _wall_brake)
 	cam_yaw += clampf(dy * minf(1.0, 10.0 * eff_dt), -step, step) if eff_dt > 0.0 else dy
 	var elev := atan2(tp_pt.y - (body_origin.y + 1.1), maxf(dist, 1.0))
 	var want_pitch := clampf(LOCK_PITCH + elev * 0.6, LOCK_PITCH_MIN, LOCK_PITCH_MAX) + _lock_pitch_add
@@ -1850,6 +1850,7 @@ func _past_things(space: PhysicsDirectSpaceState3D, from: Vector3, want: Vector3
 ## (it came in by half a metre and more in one tick). `raw`: the room it has now; what it may be this tick.
 func _in_time(space: PhysicsDirectSpaceState3D, feet: Vector3, pivot: Vector3, want: Vector3, raw: float, eff_dt: float) -> float:
 	if not wall_view or _big <= 0.5 or not is_locked() or eff_dt <= 0.0 or absf(_yaw_speed) < 0.05:
+		_wall_brake = 1.0
 		return raw
 	var least := raw
 	for ahead_s: float in [WALL_AHEAD_S * 0.5, WALL_AHEAD_S]:
@@ -1860,11 +1861,13 @@ func _in_time(space: PhysicsDirectSpaceState3D, feet: Vector3, pivot: Vector3, w
 		var r := space.cast_motion(_tp_probe_query)
 		var free := _past_things(space, from, turn * want, float(r[0]) if r.size() == 2 else 1.0) * want.length()
 		least = minf(least, maxf(TP_MIN_BOOM, free - TP_PULL_MARGIN))
+	_wall_brake = clampf(1.0 - (_tp_smooth_dist - least) / (WALL_IN_MPS * WALL_AHEAD_S * 0.5), 0.25, 1.0)      # (the more it has to come in, the slower it swings)
 	return maxf(least, minf(raw, _tp_smooth_dist - WALL_IN_MPS * eff_dt))
 
 
 var _yaw_speed := 0.0          # rad/s the locked view is turning
 var _yaw_before := 0.0
+var _wall_brake := 1.0
 
 
 ## P3: how much room there is behind each angle of the locked camera, and the best of them when the usual one has none.
@@ -1978,13 +1981,14 @@ func _lock_room(body_origin: Vector3, to_foe: Vector3, ang: float, pitch: float)
 		_tp_probe_query.motion = Vector3(0.0, _tp_pivot_h_cur - 1.0, 0.0)
 		var ur := actor.get_world_3d().direct_space_state.cast_motion(_tp_probe_query)
 		if ur.size() == 2:
+			ur[0] = _past_things(actor.get_world_3d().direct_space_state, body_origin + Vector3(0.0, 1.0, 0.0), Vector3(0.0, _tp_pivot_h_cur - 1.0, 0.0), float(ur[0]))
 			foot.y = body_origin.y + 1.0 + (_tp_pivot_h_cur - 1.0) * float(ur[0]) - (WALL_UNDER_M if float(ur[0]) < 1.0 else 0.0)
 	_tp_probe_query.transform = Transform3D(Basis.IDENTITY, foot)
 	# Out to the shoulder first, as the lens itself goes, then back.
 	var shift := Vector3.UP.cross(back).normalized() * _lock_shoulder() * (1.0 if ang >= 0.0 else -1.0)
 	_tp_probe_query.motion = shift
 	var sr := actor.get_world_3d().direct_space_state.cast_motion(_tp_probe_query)
-	var out_to := float(sr[0]) if sr.size() == 2 else 1.0
+	var out_to := _past_things(actor.get_world_3d().direct_space_state, foot, shift, float(sr[0])) if sr.size() == 2 else 1.0
 	if wall_view and out_to < 1.0:
 		out_to = maxf(0.0, out_to - WALL_UNDER_M / shift.length())
 	_lock_room_shift = shift * out_to
@@ -2221,6 +2225,8 @@ func update_camera(dt: float = -1.0) -> void:
 		_tp_probe_query.transform = Transform3D(Basis.IDENTITY, anchor)
 		_tp_probe_query.motion = to_pivot
 		var lr := space.cast_motion(_tp_probe_query)
+		if lr.size() == 2:
+			lr[0] = _past_things(space, anchor, to_pivot, float(lr[0]))
 		if lr.size() == 2 and float(lr[0]) < 1.0:
 			pivot = anchor + to_pivot * (maxf(0.0, float(lr[0]) - WALL_UNDER_M / to_pivot.length()) if wall_view else float(lr[0]))
 			_tp_pivot_pos = pivot
@@ -2231,6 +2237,8 @@ func update_camera(dt: float = -1.0) -> void:
 		_tp_probe_query.transform = Transform3D(Basis.IDENTITY, pivot)
 		_tp_probe_query.motion = shoulder_vec
 		var sr := space.cast_motion(_tp_probe_query)
+		if sr.size() == 2:
+			sr[0] = _past_things(space, pivot, shoulder_vec, float(sr[0]))
 		var sf := 1.0
 		if sr.size() == 2 and float(sr[0]) < 1.0:
 			sf = maxf(0.0, float(sr[0]) - (WALL_UNDER_M / shoulder_vec.length() if wall_view else 0.0))

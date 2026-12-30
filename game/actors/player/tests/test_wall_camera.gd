@@ -179,8 +179,8 @@ func _look(pc: PlayerController, feet: Vector3, gap: float, turn: float, frames:
 	ball.collision_mask = 1
 	ball.exclude = [pc.actor.get_rid()]
 	out.stone = not pc.actor.get_world_3d().direct_space_state.intersect_shape(ball, 1).is_empty()
-	out.said = "%.0f%% of him, %.0f%% of the foe, lens %.2f m from his head, %.2f m from the foe, arm %.2f, %.0f degrees off, pitch %.2f, own view %.1f, asked %.2f rad, lens %.2f m up, picture %.0f degrees, big %.2f (%s)" % [out.hero * 100.0, out.foe * 100.0,
-		out.head_m, out.foe_m, pc.cam_hit_distance, rad_to_deg((pc.cam.global_basis.z * Vector3(1, 0, 1)).angle_to(feet - foe)), pc.cam_pitch, pc.own_view_t, _asked(pc), lens.y - feet.y, pc.cam.fov, float(pc.get(&"_big")), his]
+	out.said = "%.0f%% of him, %.0f%% of the foe, lens %.2f m from his head, %.2f m from the foe, arm %.2f, %.0f degrees off, pitch %.2f, own view %.1f, asked %.2f rad, lens %s from him, picture %.0f degrees, big %.2f (%s)" % [out.hero * 100.0, out.foe * 100.0,
+		out.head_m, out.foe_m, pc.cam_hit_distance, rad_to_deg((pc.cam.global_basis.z * Vector3(1, 0, 1)).angle_to(feet - foe)), pc.cam_pitch, pc.own_view_t, _asked(pc), (lens - feet).snapped(Vector3.ONE * 0.01), pc.cam.fov, float(pc.get(&"_big")), his]
 	return out
 
 
@@ -227,12 +227,12 @@ func _run() -> void:
 								planted_red += int(not good_hero or not good_foe)
 								continue
 							_ok("WC1", good_hero, "%s: %s" % [place, r.said])
-							_ok("WC2", good_foe, "%s: %.0f%% of the foe (%s)" % [place, r.foe * 100.0, r.lost])
+							_ok("WC2", good_foe, "%s: %.0f%% of the foe (%s) %s, he stands %s from him" % [place, r.foe * 100.0, r.lost, r.said, ((_row["feet"] as Vector3) - feet).snapped(Vector3.ONE * 0.01)])
 							_ok("WC3", r.head_m >= HEAD_M and r.foe_m >= FOE_M and not r.stone, "%s: %.2f m from his head, %.2f m from the foe%s" % [place, r.head_m, r.foe_m, ", in the stone" if r.stone else ""])
 					if not plant:
 						var leap := 0.0
 						var leapt := ""
-						for k in 60:
+						for k in 60:                                    # (each look: 4 ticks)
 							var r := _look(pc, feet, 1.8, lerpf(0.0, 1.3, k / 59.0), 4, x_from, x_to)
 							if r.leap > leap:
 								leap = r.leap
