@@ -469,7 +469,7 @@ func _rebuild_goods_rows() -> void:
 			notice_idx += 1
 		_goods_rows.append({
 			"id": gid,
-			"label": String(rg.get("label", ScreenWords.w(GOOD_LABELS.get(gid, gid.replace("_", " ").capitalize())))),
+			"label": ScreenWords.noun(String(rg.get("label", ScreenWords.w(GOOD_LABELS.get(gid, gid.replace("_", " ").capitalize()))))),
 			"base_cp": base_cp,
 			"price_cp": price_cp,
 			"index_ratio": round(ratio * 100.0) / 100.0,
@@ -558,7 +558,7 @@ func _rebuild_sell_entries() -> void:
 			"key": "item:%d" % it.item_id,
 			"kind": "item",
 			"item_id": it.item_id,
-			"label": it.display_name,
+			"label": GearCatalog.title(it),
 			"count": 1,
 			"sell_price_cp": sell_p,
 			"stolen": it.is_stolen(),

@@ -12,18 +12,19 @@
  "speech": {
   "talk": 3
  },
+ "plain_lines_doc": "What is left: the credits, a ledger of licences whose lines stand as their owners wrote them; the chronicle, whose sentences the compiled chronicle composes in English only (owed with the speech).",
  "plain_lines": {
   "credits": 51,
-  "hub, character": 2,
-  "hub, chronicle": 5,
+  "hub, character": 0,
+  "hub, chronicle": 4,
   "hub, companions": 0,
   "hub, council": 0,
-  "hub, crafting": 7,
+  "hub, crafting": 0,
   "hub, crime": 0,
-  "hub, inventory": 4,
+  "hub, inventory": 0,
   "hub, journal": 0,
   "hub, map": 0,
-  "hub, market": 1,
+  "hub, market": 0,
   "load journey": 0,
   "new journey, advanced": 0,
   "new journey, where you begin": 0,
@@ -35,7 +36,7 @@
   "settings, gameplay": 0,
   "talk": 0,
   "title": 0,
-  "valley, hud": 2,
+  "valley, hud": 0,
   "valley, pause menu": 0
  }
 }

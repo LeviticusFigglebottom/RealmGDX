@@ -520,6 +520,7 @@ func show_location_banner(location_title: String, subtitle: String = "", duratio
 	if clean_title == "":
 		return
 	var clean_sub := subtitle.strip_edges()
+	clean_title = ScreenWords.noun(clean_title)
 	# Older callers pass "Place · Time of day" in one string.
 	if clean_sub == "" and clean_title.contains(" · "):
 		var parts := clean_title.split(" · ", true, 1)

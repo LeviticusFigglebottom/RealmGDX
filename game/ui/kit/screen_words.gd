@@ -68,6 +68,38 @@ static func row(key: String, own: String, params: Dictionary = {}) -> String:
 	return own if params.is_empty() else own.format(params)
 
 
+## The word of a thing out of a data file ("straw-tempered", "plain tunic", "the Hearthfolk"): the table's row `words.thing.<its English>`
+## (tools/l10n_lint/data_rows.py writes them), or of what it is made of and the thing, each by its row ("steel" + "knife"). In
+## English, or when no row knows it (a smith's name for his own blade), it stays as it was written.
+static func noun(own: String) -> String:
+	var said := _thing(own)
+	var at := own.rfind(" ")
+	while said == "" and at > 0:
+		var stuff := _thing(own.left(at))
+		var thing := _thing(own.substr(at + 1))
+		if stuff != "" and thing != "":
+			said = w("words.made_of", {"stuff": stuff, "thing": thing})
+		at = own.rfind(" ", at - 1)
+	if said == "" or said.to_lower() == own.to_lower():
+		return own
+	return said.left(1).to_upper() + said.substr(1) if own.left(1) != own.left(1).to_lower() else said
+
+
+static func _thing(own: String) -> String:
+	var key := "words.thing.%s" % slug(own)
+	return w(key) if UiPanelModel.shared_strings().english_of(key) != "" else ""
+
+
+static func slug(own: String) -> String:
+	var out := ""
+	for c: String in own.to_lower():
+		if c >= "a" and c <= "z" or c >= "0" and c <= "9":
+			out += c
+		elif out != "" and not out.ends_with("_"):
+			out += "_"
+	return out.trim_suffix("_")
+
+
 ## The words of a list of ids: the key `<prefix>.<id in lower case, spaces as _>` of each.
 static func choices(prefix: String, ids: Array) -> Array[String]:
 	var out: Array[String] = []

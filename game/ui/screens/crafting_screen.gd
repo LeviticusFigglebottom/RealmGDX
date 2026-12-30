@@ -545,7 +545,7 @@ func execute_craft(override_spec: Dictionary = {}) -> Dictionary:
 		var st_d: Dictionary = crafted_item.craft_profile.get("stats", {})
 		_status_message = ScreenWords.w("screen.crafting.forged_q_kg", {"display_name": crafted_item.display_name, "band": String(st_d.get("band", "common")).capitalize(), "quality": int(st_d.get("quality", 128)), "crafted_item": "%.2f" % [crafted_item.effective_weight_kg()]})
 	else:
-		_status_message = ScreenWords.w("screen.crafting.submitted_craft_command_for", {"data": _data.weapon_noun(base_id).capitalize()})
+		_status_message = ScreenWords.w("screen.crafting.submitted_craft_command_for", {"data": ScreenWords.noun(_data.weapon_noun(base_id).capitalize())})
 
 	craft_command_emitted.emit(player_slot, cmd)
 	if crafted_item != null:
@@ -619,7 +619,7 @@ func _rebuild_catalogs() -> void:
 			"id": wid,
 			"kind": "weapon",
 			"family": String(row.get("family", "blade")),
-			"label": _data.weapon_noun(wid).capitalize(),
+			"label": ScreenWords.noun(_data.weapon_noun(wid).capitalize()),
 			"mass_kg": float(row.get("mass_kg", 1.2)),
 			"reach_m": float(row.get("reach_m", 0.9)),
 		})
@@ -632,7 +632,7 @@ func _rebuild_catalogs() -> void:
 			"id": aid,
 			"kind": "armour",
 			"family": String(row.get("slot", "torso")),
-			"label": _data.weapon_noun(aid).capitalize(),
+			"label": ScreenWords.noun(_data.weapon_noun(aid).capitalize()),
 			"mass_kg": float(row.get("mass_kg", 3.5)),
 			"reach_m": 0.0,
 		})
@@ -817,7 +817,7 @@ func _predicted_display_name() -> String:
 	if _custom_name != "":
 		return _custom_name
 	if _data == null or not bool(_preview_profile.get("ok", false)):
-		return _data.weapon_noun(_selected_base_id).capitalize() if _data != null else _selected_base_id
+		return ScreenWords.noun(_data.weapon_noun(_selected_base_id).capitalize()) if _data != null else _selected_base_id
 	var dom_mat := String(_preview_profile.get("dominant_material", _selected_material_id))
 	var mat_n := _data.material_noun(dom_mat, _selected_finish_culture)
 	var base_n := _data.weapon_noun(_selected_base_id)
@@ -826,7 +826,7 @@ func _predicted_display_name() -> String:
 	if not quirks.is_empty():
 		q_adj = String(_data.quirk_info(String(quirks[0])).get("name", String(quirks[0])))
 		q_adj = q_adj.replace("{creature}", "drake")
-	return ("%s %s %s" % [q_adj, mat_n, base_n]).strip_edges().capitalize()
+	return ScreenWords.noun(("%s %s %s" % [q_adj, mat_n, base_n]).strip_edges().capitalize())
 
 
 func _next_bus_seq() -> int:
@@ -1279,9 +1279,9 @@ func _sync_bench_controls() -> void:
 		var mat_idx := 0
 		for i in _material_ids.size():
 			var mid := _material_ids[i]
-			var noun := _data.material_noun(mid, _selected_finish_culture).capitalize()
+			var noun := ScreenWords.noun(_data.material_noun(mid, _selected_finish_culture).capitalize())
 			var good_s := String(((_data.materials[mid] as Dictionary).get("economy", {}) as Dictionary).get("good", "iron"))
-			_mat_opt.add_item("%s (%s)" % [noun, good_s])
+			_mat_opt.add_item("%s (%s)" % [noun, ScreenWords.noun(good_s)])
 			if mid == _selected_material_id:
 				mat_idx = i
 		if _mat_opt.item_count > 0:
@@ -1292,7 +1292,7 @@ func _sync_bench_controls() -> void:
 		for i in _culture_ids.size():
 			var cid := _culture_ids[i]
 			var sp := SkinLib.get_skin_spec(cid)
-			_cult_opt.add_item(String(sp.get("display_name", cid.replace("_", " ").capitalize())))
+			_cult_opt.add_item(ScreenWords.noun(String(sp.get("display_name", cid.replace("_", " ").capitalize()))))
 			if cid == _selected_finish_culture:
 				cult_idx = i
 		if _cult_opt.item_count > 0:
@@ -1303,7 +1303,7 @@ func _sync_bench_controls() -> void:
 		var add_idx := 0
 		for i in _additive_ids.size():
 			var aid := _additive_ids[i]
-			_add_opt.add_item(_data.material_noun(aid).capitalize())
+			_add_opt.add_item(ScreenWords.noun(_data.material_noun(aid).capitalize()))
 			if aid == _selected_additive_id:
 				add_idx = i + 1
 		_add_opt.select(add_idx)
@@ -1312,7 +1312,7 @@ func _sync_bench_controls() -> void:
 		var heat_idx := 0
 		for i in _heat_ids.size():
 			var hid := _heat_ids[i]
-			_heat_opt.add_item(_data.process_noun("heat_sources", hid).capitalize())
+			_heat_opt.add_item(ScreenWords.noun(_data.process_noun("heat_sources", hid).capitalize()))
 			if hid == _selected_heat_id:
 				heat_idx = i
 		if _heat_opt.item_count > 0:
@@ -1322,7 +1322,7 @@ func _sync_bench_controls() -> void:
 		var q_idx := 0
 		for i in _quench_ids.size():
 			var qid := _quench_ids[i]
-			_quench_opt.add_item(_data.process_noun("quench_media", qid).capitalize())
+			_quench_opt.add_item(ScreenWords.noun(_data.process_noun("quench_media", qid).capitalize()))
 			if qid == _selected_quench_id:
 				q_idx = i
 		if _quench_opt.item_count > 0:
@@ -1332,7 +1332,7 @@ func _sync_bench_controls() -> void:
 		var t_idx := 0
 		for i in _temper_ids.size():
 			var tid := _temper_ids[i]
-			_temper_opt.add_item(_data.process_noun("tempers", tid).capitalize())
+			_temper_opt.add_item(ScreenWords.noun(_data.process_noun("tempers", tid).capitalize()))
 			if tid == _selected_temper_id:
 				t_idx = i
 		if _temper_opt.item_count > 0:
@@ -1424,7 +1424,7 @@ func _render_preview_card() -> void:
 	var dur_hits: int = int(stats.get("durability_hits", 300))
 	var val_mult: float = float(stats.get("economy_value_mult", 1.0))
 	var dom_mat := String(_preview_profile.get("dominant_material", _selected_material_id))
-	var mat_noun := _data.material_noun(dom_mat, _selected_finish_culture).capitalize() if _data != null else dom_mat
+	var mat_noun := ScreenWords.noun(_data.material_noun(dom_mat, _selected_finish_culture).capitalize()) if _data != null else dom_mat
 
 	# Quality bar
 	var q_lbl := Label.new()
@@ -1456,7 +1456,10 @@ func _render_preview_card() -> void:
 		lines.append(ScreenWords.w("screen.crafting.forge_heat_c_it_works_best_at", {"peak_c": int(heat_d["peak_c"]), "wc": int(wc[0]), "wc2": int(wc[1])}))
 	var proc_s := String(_preview_profile.get("process_summary", ""))
 	if proc_s != "":
-		lines.append(proc_s)
+		var parts := PackedStringArray()
+		for p: String in proc_s.split(", "):
+			parts.append(ScreenWords.wp("screen.crafting.folded", int(p)) if p.ends_with(" folds") or p.ends_with(" fold") else ScreenWords.noun(p))
+		lines.append(", ".join(parts))
 
 	for ln: String in lines:
 		var l := Label.new()

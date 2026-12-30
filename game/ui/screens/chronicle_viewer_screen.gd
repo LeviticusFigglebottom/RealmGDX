@@ -479,7 +479,7 @@ func _populate_chapters_from_book_data() -> void:
 			"title": body_s,
 			"subtitle": "%s · %s" % [PlayerWords.dated(date_s), pname if pname != "" else ScreenWords.w("screen.chronicle.realm")],
 			"date": date_s,
-			"tag": tlbl.to_upper() if tlbl != "" else ScreenWords.w("screen.chronicle.annal"),
+			"tag": ScreenWords.noun(tlbl).to_upper() if tlbl != "" else ScreenWords.w("screen.chronicle.annal"),
 			"place_id": int(e.get("place", 0)),
 			"place_name": pname,
 			"is_local": int(e.get("place", 0)) == focus_sid,

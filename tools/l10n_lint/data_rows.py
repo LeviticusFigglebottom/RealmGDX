@@ -18,8 +18,9 @@ import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 TABLE = "game/ui/strings/en_ui.json"
+LADDER = "game/progression/faction_ledger.gd"
 PREFIXES = ("new_game.rule.", "new_game.first.", "new_game.where.", "new_game.option.", "new_game.preset.", "new_game.start.",
-            "new_game.town.", "new_game.theme.", "controls.preset.", "errands.word.", "matters.word.", "dialogue.ask.")
+            "new_game.town.", "new_game.theme.", "controls.preset.", "errands.word.", "matters.word.", "dialogue.ask.", "words.thing.")
 
 
 def load(rel: str):
@@ -33,8 +34,43 @@ def option_label(value: str) -> str:
     return t[:1].upper() + t[1:]
 
 
+def slug(own: str) -> str:
+    """ScreenWords.slug."""
+    return re.sub(r"[^a-z0-9]+", "_", own.lower()).strip("_")
+
+
+def in_code(rel: str, pattern: str) -> list[str]:
+    with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
+        return re.findall(pattern, f.read())
+
+
+def things() -> list[str]:
+    """The names of things a page shows by themselves or with what they are made of (ScreenWords.noun)."""
+    gear = load("game/items/data/items.json")
+    out = [r["name"] for k in ("wear", "things", "cuts") for r in gear[k].values() if "name" in r] + list(gear["words"]["kinds"].values())
+    for rel, k in (("combat/weapons.json", "nouns"), ("combat/armour.json", "pieces"), ("crafting/materials.json", "nouns")):
+        for r in load("data/themes/fantasy/" + rel)[k].values():
+            out += [r.get("name", "")] + list(r.get("variants", {}).values())
+    for k, group in load("data/themes/fantasy/crafting/processes.json").items():
+        out += list(group.values()) if isinstance(group, dict) else []
+    out += [r["name"] for r in load("data/themes/fantasy/crafting/quirks.json")["quirks"].values()]
+    for p in sorted(glob.glob(os.path.join(ROOT, "data/themes/fantasy/cultures/*.json"))):
+        d = load(os.path.relpath(p, ROOT))
+        out += [d["display"][k] for k in ("name", "adjective", "plural") if isinstance(d.get("display", {}).get(k), str)]
+    out += [r.get("economy", {}).get("good", "").replace("_", " ") for r in load("data/crafting/materials.json")["materials"]]
+    out += [n for n in in_code("game/crafting/crafting_data.gd", r'"wpn\.[a-z_.]+": "([^"]+)"')]
+    out += in_code("game/items/gear_catalog.gd", r'_row\("\w+", "([^"]+)"') + ["Shots a minute", "health", "degrees", "spell staff"]
+    out += list(load("data/themes/fantasy/chronicle/tags.json")["labels"].values())
+    out += in_code("game/scenes/valley/valley_landscape_builder.gd", r'return "([A-Z][^"]+ [^"]+)"') + in_code("game/scenes/valley/valley_landscape_builder.gd", r'"district": "([^"]+)"')
+    out += [v for k, v in load(TABLE)["strings"].items() if k.startswith("screen.market.good_")]
+    out += in_code(LADDER, r'"label": "([^"]+)"')
+    return [n for n in out if n and "{" not in n and "%" not in n]
+
+
 def rows() -> dict[str, str]:
     out: dict[str, str] = {}
+    for n in things():
+        out.setdefault("words.thing." + slug(n), n)
     words = load("data/config/journey_words.json")
     for key, r in words["rules"].items():
         for k in ("name", "line"):

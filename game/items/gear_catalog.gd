@@ -5,6 +5,7 @@ extends RefCounted
 ## hands never disagree. Nothing here is stored: everything is read from the item (base_id, craft profile, condition) and
 ## the data tables (data/combat weapons, shields, armour; items/data/items.json clothes, tools, food). All static, no RNG.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const DATA := "res://items/data/items.json"
 const CUT_KEY := "cut"                      ## craft_spec key: a named cut of a garment (items.json `cuts`)
 const FOCUS_KEY := "focus"                  ## craft_spec key: a staff that answers to spells
@@ -219,7 +220,7 @@ static func use_of(it: ItemModel) -> String:
 static func title(it: ItemModel) -> String:
 	if not is_instance_valid(it):
 		return ""
-	var n := it.display_name.strip_edges()
+	var n := ScreenWords.noun(it.display_name.strip_edges())
 	return SpellBinding.titled(it, n.substr(0, 1).to_upper() + n.substr(1)) if n != "" else "Something"   # cloud SK magic: with the spell bound in it
 
 
@@ -308,7 +309,9 @@ static func stat_rows(it: ItemModel) -> Array[Dictionary]:
 
 
 static func _row(key: String, label: String, value: float, fmt: String, better: int) -> Dictionary:
-	return {"key": key, "label": label, "value": value, "text": fmt % value, "better": better}
+	var unit := fmt.get_slice(" ", 1) if fmt.contains(" ") else ""
+	var n := fmt.get_slice(" ", 0) % value
+	return {"key": key, "label": ScreenWords.noun(label), "value": value, "text": n if unit == "" else "%s %s" % [n, ScreenWords.noun(unit)], "better": better}
 
 
 static func food_of(it: ItemModel) -> float:

@@ -444,7 +444,7 @@ func refresh() -> void:
 				"lawful": bool(fdef.get("lawful", true)),
 				"rank_index": ridx,
 				"rank_id": String(rep.get("rank_id", "outsider")),
-				"rank_label": String(rank_def.get("label", ScreenWords.w("screen.character.outsider"))),
+				"rank_label": ScreenWords.noun(String(rank_def.get("label", ScreenWords.w("screen.character.outsider")))),
 				"standing": int(rep.get("standing", 0)),
 				"trust": int(rep.get("trust", 0)),
 				"fame": int(rep.get("fame", 0)),

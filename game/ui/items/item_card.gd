@@ -89,7 +89,7 @@ static func _against(r: Dictionary, o: Dictionary) -> String:
 
 static func kind_line(it: ItemModel) -> String:
 	var k := GearCatalog.kind(it)
-	var out := String((GearCatalog.doc()["words"]["kinds"] as Dictionary).get(String(k), ""))
+	var out := ScreenWords.noun(String((GearCatalog.doc()["words"]["kinds"] as Dictionary).get(String(k), "")))
 	if k == &"weapon":
 		out = ScreenWords.w("items.item_card.two_handed_weapon") if GearCatalog.hands_of(it) >= 2 else ScreenWords.w("items.item_card.one_handed_weapon")
 		if GearCatalog.is_focus(it):
