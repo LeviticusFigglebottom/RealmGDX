@@ -1388,10 +1388,28 @@ func _spear_stands(pose: Dictionary) -> void:
 	if pose.has(&"root_rot") or pose.has(&"gear_ik"):
 		return                                  # (he falls, or both his hands are at some work)
 	if _spear_arm.is_empty():
-		_spear_arm = RigPoseKit.pose({r = RigStances.stance_spec(&"polearm", &"rest")["r"]})
+		var hold_r := (RigStances.stance_spec(&"polearm", &"rest")["r"] as Dictionary).duplicate()
+		hold_r["fist"] = (hold_r["fist"] as Vector3) + Vector3(0.0, 1.5, 0.0)       # (it is a shorter shaft than a halberd's)
+		_spear_arm = RigPoseKit.pose({r = hold_r})
 	for b: StringName in _spear_arm:
 		var v: Vector3 = _spear_arm[b]
 		pose[b] = v / 16.0 if String(b).begins_with("shoulder_") else v * (PI / 180.0)
+
+
+## His fist hangs as low as he is tall and dips as he walks: the shaft goes up through it until its butt is clear of the ground, and stays.
+func _spear_clears() -> void:
+	var mi := _spear.get_node_or_null("Mesh") as MeshInstance3D
+	if mi == null or not mi.is_inside_tree() or absf(_spear.global_basis.y.normalized().y) < 0.9:
+		return
+	var box := mi.mesh.get_aabb()
+	var foot := box.get_center()
+	foot.z = box.position.z
+	var under := SPEAR_OVER_M - (global_transform.affine_inverse() * (mi.global_transform * foot)).y
+	if under > 0.0 and under < 0.6:
+		mi.position.y += under
+
+
+const SPEAR_OVER_M := 0.03
 
 
 ## Each foot from where the stance has it back round the body's own upright by `by` (radians: right, left) and up by `lift` (metres): it
@@ -1479,6 +1497,8 @@ func set_pose(pose: Dictionary, far := false) -> void:
 		_in_gear_ik = true
 		_gear_ik(pose[&"gear_ik"])
 		_in_gear_ik = false
+	if _spear != null and is_instance_valid(_spear) and spears_stand and not pose.has(&"root_rot"):
+		_spear_clears()
 	_sling_step()
 	_swing_hung()
 	_arm_off_hilt()
