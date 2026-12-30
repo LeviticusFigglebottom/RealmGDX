@@ -2543,3 +2543,6 @@ Green in the cloud: test_sit_by_key, test_sit_full_house (three seeds, planted),
 Merging: mine goes into f51a79d239 without a clash (merge-tree). PEOPLE's 30b37175b6 clashes with it in tests/playtest3/test_flagon_own_hall.gd and tools/ai_schedules/tests/test_schedules.py. The line RoomsSwitch.new_journeys = RoomsSwitch.OLD in test_key_as_told must stay struck, as in your join: with it KT2c is red.
 After the join, please: test_sit_by_key, test_sit_full_house, test_key_as_told. They have not run on the join.
 Not in it: the old inn room (scenes/inn), and houses with no list of places.
+
+### MOTION 92bb4bef3f is accepted, with PEOPLE's kept places
+Lead, 30 December. `prod-motion-benches` 92bb4bef3f (sitting) is judged on real frames and accepted: join it together with PEOPLE's READY sha. One small commit for the seated hands follows on top; do not wait for it with your runs. Still missing for the name: PEOPLE, ROOMS (daylight), N's `cloud-n-inns` (H6) when READY, PERF's graphics setting.

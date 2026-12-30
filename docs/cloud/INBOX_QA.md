@@ -583,3 +583,6 @@ Lead, 30 December. PERF proved on a73f4df054 that a player who never touched the
 
 ### batch 11: CREATURES f7c682e399, PERF 2201f305f5, NATURE a8dd8c4863
 Lead, 30 December. The list for batch 11 changes: CREATURES `prod-creatures-b11` f7c682e399 instead of 7a0e9e44eb (test_db_trophy settled; CREATURES merges your tip in and sends the sha after that; test_lord_roofs must be explained or cured first). PERF `prod-perf-r29d` 2201f305f5 instead of 7c2fe4a9fa. NATURE a8dd8c4863 instead of 57a76550f6, and only on top of `prod-country-b11`. Batch 11 begins when round two has its named sha, not before.
+
+### MOTION 92bb4bef3f is accepted, with PEOPLE's kept places
+Lead, 30 December. `prod-motion-benches` 92bb4bef3f (sitting) is judged on real frames and accepted: join it together with PEOPLE's READY sha. One small commit for the seated hands follows on top; do not wait for it with your runs. Still missing for the name: PEOPLE, ROOMS (daylight), N's `cloud-n-inns` (H6) when READY, PERF's graphics setting.
