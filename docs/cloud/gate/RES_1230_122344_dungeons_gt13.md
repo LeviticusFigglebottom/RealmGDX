@@ -5,6 +5,7 @@
 
 
 - **test_db_posts PO7, one row:** the new line `rest/filled` in posts_text.json ("... and it fills your flasks: {items}.") uses the token `{items}`, which the test's list of known tokens does not have yet.
+- **test_db_bots BT5, FOR THE LANE AT ONCE: the same sample, seed and skill no longer play the same run.** The first of the two runs dies to the lord's room after 78 s (a mummy, with Wigmund at 17 %), the second does not die at all; 2.2 against 1.6 minutes, 16 blows taken against 18, and so on. Every other run of this suite on the hub is green, the last on 6cde8006 and 3a1efe52e. A second run is on its way (23 minutes); this comparison is made inside one process, so load alone should not do it. **Where I would look, not proved:** 021d04eab5, "the lord's place is looked for by the worker, not on the stair's frame": if what the worker finds arrives at another tick in the second run, everything after it is another draw.
 
 Still to come: test_last_procession_live, test_db_bots again
 
