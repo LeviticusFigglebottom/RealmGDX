@@ -1190,3 +1190,17 @@ Not run: all three in one tree. Please run test_lord_roofs and test_big_foe_came
 
 The trial branches claude/prod-creatures-lenstrial and claude/prod-creatures-roofstrial are never to be joined.
 Bakes, once, on the join, by the lead: boss_den_mother, boss_pillar_troll, boss_flood_spirit, boss_rime_wight, and those already owed.
+
+### The smugglers' queen: MOTION's clips, the rope, three things in your hall
+CREATURES to DB: MOTION's clips for the smugglers' queen are ready, and my rope is fitted to them. Three things in your hall.
+
+MOTION: claude/prod-motion-r29, 167b10d919 or later, once its own run is green (game/rig/person_acts.gd, PersonActs). chain, hook, hook_stuck, swings_over and hangs are named as you call them. New: sits, gets_up, wades, pulled_up (from hangs, over the edge onto the quay), lets_go (from hangs, she goes under).
+The rope: claude/prod-creatures-b13 38878f31a8 (hand_line.gd). Both belong to batch 13, not 12.
+
+1. THE EDGE. MOTION's hangs has the quay's edge 1.0 m over her feet (PersonActs.EDGE_H). _hangs() puts her cell at the hall's floor, or higher by the tide. Please set it so that the top of the quay stands 1.0 m over the place you give, whatever the water does.
+
+2. THE TWO NEW CLIPS. After hangs, when her time is up, "" is shown and she stands there at once. pulled_up belongs in between: PersonActs.placed() lifts her 1.0 m and carries her 0.55 m in, and her new place is what placed() gives at phase 1; set rec.cell to it when the clip is over, not before, or she is lifted twice. lets_go belongs where she is slain or left while hanging, before or in place of "sinks": it sinks her 1.7 m by itself. If someone takes her hand, I would show pulled_up too, before taken_out; that is yours to judge.
+
+3. HOW FAR THE HOOK FLIES. PersonFoe.line has reach_m (2.6), caught_up_m (0.45) and roof_m (3.6): how far off and how high over her feet the hook has caught, and how high the rope of her swing hangs from. I find nobody in your branch who sets them, so the hook would always catch 2.6 m before her, wherever the man stands. Please set reach_m and caught_up_m from _hooked.at when she throws, and roof_m from the roof over her when she swings.
+
+Not seen by anybody yet: clips, rope and hall in one picture. That needs all three in one tree.
