@@ -1236,10 +1236,12 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	b.lamps_on(plots, wealth)
 	cx.lap("fields, lamps")
 	var town_qs := TownQuarters.record(b, tqs, pf)      # (and every house learns its quarter)
+	var town_edge := TownQuarters.edge(b, ms, rim_kind, tqs) if not tqs.is_empty() and not walled else {}
+	var garden_line: PackedVector2Array = b.wall_poly if walled else town_edge.get("poly", b.wall_poly)      # no garden reaches over the town's edge
 	var made_of := SettlementPlanner.finish_place(cx, pf, r, cplan, {"sid": sid, "tier": tier, "own_houses": PlaceWorks.on(r), "layout": town["layout"], "net": town["net"], "districts": districts,
 		"walls": wall_recs, "town": true, "target": target, "wealth": wealth, "buildings": b.buildings, "pieces": pieces, "lamps": b.lamps,
 		"fields": b.fields, "arrival": arrival, "compounds": placed.map(b.seat_row),
-		"square": sq_rect, TownQuarters.KEY: town_qs, "town_edge": TownQuarters.edge(b, ms, rim_kind, tqs) if not tqs.is_empty() and not walled else {}, "gardens": TownQuarters.gardens(b, tqs, b.wall_poly) if not tqs.is_empty() else [], "own_ground": b.own_ground, "shape": String(town.get("shape", "")), "space": place,
+		"square": sq_rect, TownQuarters.KEY: town_qs, "town_edge": town_edge, "gardens": TownQuarters.gardens(b, tqs, garden_line) if not tqs.is_empty() else [], "own_ground": b.own_ground, "shape": String(town.get("shape", "")), "space": place,
 		"quarters": [Quarter.record(b, place, pieces, qk, pf, qr)] if not qr.is_empty() else []})
 	cx.lap("put into sites")
 	return made_of
