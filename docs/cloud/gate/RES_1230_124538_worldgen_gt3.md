@@ -1,2 +1,13 @@
+# Result 1230_124538_worldgen_gt3 (part, 4 to come, 12:53 UTC, by GT3)
+- branch: claude/prod-country-b11-mend @ d04094e8c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+**Still GT3's, running or waiting: data_tools, test_journey_countries.SEEDS_10_11_12, test_journey_countries.SEEDS_4_5_6, test_journey_countries.SEEDS_7_8_9.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+
 **GT3 has point 2 whole (test_journey_countries, twelve seeds in four runs) and point 6 (data_tools_ci.sh whole, with scipy).** Points 3 and 4 are GT11b's (named before me). **Points 1 and 5 are free.**
 
+
+1 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+
+| suite | verdict | seconds | peak GB | jobs beside at start |
+|---|---|---|---|---|
+| test_journey_countries.SEEDS_1_2_3 | PASS | 343 | 3.3 | 3 |
