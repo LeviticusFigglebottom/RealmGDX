@@ -1,8 +1,8 @@
-# Result 1230_030317_weapons-port3a_gt12 (part, 2 to come, by GT12, 03:26 UTC)
+# Result 1230_030317_weapons-port3a_gt12 (part, 1 to come, by GT12, 03:29 UTC)
 - branch: claude/prod-weapons-port-1229 @ 9bdfbfcab7; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
-- **12 pass, 7 not, 2 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 3
+- **12 pass, 8 not, 1 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 4
 
-**GT12 holds: test_net_flask.again, test_place_fight.again.** What is not named here or below is free.
+**GT12 holds: test_place_fight.again.** What is not named here or below is free.
 
 **The game compiles again.** test_every_script_loads names one file only, a film tool: `tools/visual_audit/place_film.gd`, whose `_set(foe, me)` has the name of an engine method with another signature. Another name for that function should make the suite green. Not repeated: a parse error does not change by running it again.
 
@@ -21,6 +21,7 @@
 | test_every_script_loads | 9bdfbfca | **FAIL** rc=1 | 121 | 3.2 | 1 | 0 |
 | test_foe_temper | 9bdfbfca | pass | 125 | 3.2 | 0 | 2 |
 | test_foe_throws | 9bdfbfca | pass | 157 | 4.4 | 0 | 2 |
+| test_net_flask.again | 9bdfbfca | **FAIL** rc=1 | 144 | 4.8 | 0 | 0 |
 | test_net_flask | 9bdfbfca | **FAIL** rc=1 | 207 | 4.8 | 0 | 2 |
 | test_place_fight | 9bdfbfca | **FAIL** rc=1 | 171 | 4.5 | 0 | 2 |
 | test_quarter | 9bdfbfca | pass | 42 | 3.2 | 0 | 2 |
@@ -90,6 +91,12 @@
 ```
 SCRIPT ERROR: Parse Error: The function signature doesn't match the parent. Parent signature is "_set(StringName, Variant) -> bool".
 FAIL ES0 3685 scripts load  [res://tools/visual_audit/place_film.gd]
+```
+
+**test_net_flask.again** @ 9bdfbfca (rc=1, 144 s)
+```
+CHECK FAIL NF12 and it is hot there 0
+TEST net_flask FAIL (71 checks, 1 failed)
 ```
 
 **test_net_flask** @ 9bdfbfca (rc=1, 207 s)
