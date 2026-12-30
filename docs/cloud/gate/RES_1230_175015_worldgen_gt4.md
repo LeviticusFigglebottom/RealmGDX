@@ -2,12 +2,12 @@
 - branch: claude/prod-worldgen-five-try3; run on ad3057bb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 2 pass, 1 not green; SCRIPT ERROR 1
 
-**GT4 has zz_survey.gd and test_towns_on_river.** To come: free_cities:2, 3 and 4, and test_towns_on_river.
+**GT4 has zz_survey.gd and test_towns_on_river.** To come: test_towns_on_river (running).
 
-**zz_survey: 17 of 20 journeys, 0 SCRIPT ERROR; whole output below.** What stands out:
+**zz_survey: 20 of 20 journeys, 0 SCRIPT ERROR; whole output below.** What stands out:
 
-- Every journey has one town and one city. All but one stand on a river (edge 74 to 112 m), with a bridge 83 to 249 m off and "true" behind it.
-- **frontier_colonies:2 is the odd one:** Halilmere (town) is founded on a mine, 1472 m from the edge of the river; Elorthas (city) is on a river, but the nearest bridge is 2696 m off ("false").
+- Every journey has one town and one city. 38 of the 40 stand on a river (edge 74 to 112 m); 37 of those have a bridge 83 to 249 m off, with "true" behind it.
+- **Two towns are founded on a mine, far from the river:** free_cities:4 Drailbrook (edge 1657 m) and frontier_colonies:2 Halilmere (1472 m). In frontier_colonies:2 the city, too, stands apart: Elorthas (city) is on a river, but the nearest bridge is 2696 m off ("false").
 - **Two journeys show no place "ruled realm":** frontier_colonies:2 and shattered_provinces:2.
 - **dark_age:3: road_99 has three points in the water off a bridge** (1079.9, 3663.0), (1080.0, 3672.9), (1080.0, 3680.0).
 - The validator says "wants 3 or 4" outlying hamlets of every single one (it finds 5 to 14).
@@ -44,6 +44,18 @@ SURVEY free_cities:1 Wilowyn city pop 1558 river edge 96 radius 71 bridge 187 tr
 SURVEY free_cities:1 Fenunmere town pop 476 river edge 80 radius 56 bridge 84 true ruled -
 SURVEY   V hamlets: 5 outlying hamlets, wants 3 or 4
 SURVEY free_cities:1 done 6 facts
+SURVEY free_cities:2 Halilmere city pop 2154 river edge 89 radius 74 bridge 153 true ruled realm
+SURVEY free_cities:2 Caelenmere town pop 408 river edge 91 radius 56 bridge 103 true ruled -
+SURVEY   V hamlets: 7 outlying hamlets, wants 3 or 4
+SURVEY free_cities:2 done 8 facts
+SURVEY free_cities:3 Varunmar town pop 823 river edge 84 radius 59 bridge 89 true ruled -
+SURVEY free_cities:3 Fenedor city pop 2214 river edge 112 radius 74 bridge 188 true ruled realm
+SURVEY   V hamlets: 6 outlying hamlets, wants 3 or 4
+SURVEY free_cities:3 done 7 facts
+SURVEY free_cities:4 Drailbrook town pop 600 mine edge 1657 radius 79 bridge 1692 - ruled -
+SURVEY free_cities:4 Pellaven city pop 4989 river edge 106 radius 91 bridge 122 true ruled realm
+SURVEY   V hamlets: 5 outlying hamlets, wants 3 or 4
+SURVEY free_cities:4 done 6 facts
 SURVEY frontier_colonies:1 Fenothas town pop 1507 river edge 100 radius 62 bridge 157 true ruled realm
 SURVEY frontier_colonies:1 Ashilwyn city pop 891 river edge 99 radius 60 bridge 109 true ruled -
 SURVEY   V hamlets: 14 outlying hamlets, wants 3 or 4
