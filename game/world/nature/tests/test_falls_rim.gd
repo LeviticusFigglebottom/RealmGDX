@@ -103,17 +103,24 @@ func _share(line: PackedVector3Array, things: PackedVector3Array) -> float:
 const STILL := Rect2(-112, -212, 60, 38)
 
 ## The water of a cell of half a metre above the falls: the country's river (RegionWater.reach_top) or the valley's own, or -1000.
-func _wet(lv: LivingValley, f: VoxelTerrainField, li: int, lj: int) -> float:
+## `by_steps`: as it was before the lip's cure, only where a step of the ground lies a hand under it (VoxelOverworld.runs_out left out).
+func _wet(lv: LivingValley, f: VoxelTerrainField, li: int, lj: int, by_steps := false) -> float:
 	var w: float = lv.world.overworld._water_top(li, lj)
 	var rg: RegionPager = lv.world.region
 	if w < -999.0 and is_instance_valid(rg) and not rg.design.bel_reach.is_empty():
 		w = RegionPager.Water.reach_top(rg.design, f, li, lj)
+	if by_steps and w > -999.0:
+		var lo := 1 << 30
+		for k in 4:
+			lo = mini(lo, f.cell_h(li * 2 + (k & 1), lj * 2 + (k >> 1)))
+		if float(lo) * 0.25 >= w - 0.1:
+			return -1000.0
 	return w
 
 
-## Places where that water ends though the ground beside it lies under its level. `cut`: the water ends so far from the river's line. The
+## Places where that water ends though the ground beside it lies under its level. The
 ## falls' own edge is none: there the sheet goes on (VoxelOverworld._falls_task).
-func _open_ends(lv: LivingValley, f: VoxelTerrainField, cut: float) -> PackedVector3Array:
+func _open_ends(lv: LivingValley, f: VoxelTerrainField, by_steps := false) -> PackedVector3Array:
 	var out := PackedVector3Array()
 	var li0 := int(floor((STILL.position.x - f.x0) * 2.0))
 	var lj0 := int(floor((STILL.position.y - f.z0) * 2.0))
@@ -121,15 +128,15 @@ func _open_ends(lv: LivingValley, f: VoxelTerrainField, cut: float) -> PackedVec
 		for li in range(li0, li0 + int(STILL.size.x * 2.0)):
 			var x := f.x0 + (float(li) + 0.5) * 0.5
 			var z := f.z0 + (float(lj) + 0.5) * 0.5
-			var w := _wet(lv, f, li, lj)
-			if w < -999.0 or f.river_edge_at(x, z) >= cut:
+			var w := _wet(lv, f, li, lj, by_steps)
+			if w < -999.0:
 				continue
 			for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 				var nx := x + 0.5 * d.x
 				var nz := z + 0.5 * d.y
 				if nz > VoxelOverworld.FALLS_TOP_Z - 2.2:
 					continue
-				if _wet(lv, f, li + d.x, lj + d.y) > -999.0 and f.river_edge_at(nx, nz) < cut:
+				if _wet(lv, f, li + d.x, lj + d.y, by_steps) > -999.0:
 					continue
 				var lo := 1 << 30
 				for k in 4:
@@ -138,19 +145,19 @@ func _open_ends(lv: LivingValley, f: VoxelTerrainField, cut: float) -> PackedVec
 				var there := w                   # (down the rapid the next cell's own level may lie lower)
 				var rg: RegionPager = lv.world.region
 				if nz < VoxelOverworld.UPPER_FOOT_Z and is_instance_valid(rg) and rg.design.bel_reach_level(nx, nz) > -999.0:
-					there = minf(w, rg.design.bel_reach_level(nx, nz))
+					there = minf(w, RegionPager.Water.level(rg.design, nx, nz, rg.design.bel_reach_level(nx, nz)))      # (as it is drawn: it bends down to the lip)
 				var under := float(lo) * 0.25 - there + 0.1
 				if VoxelOverworld.cliff_bare(f, nx, nz):
 					under = minf(under, VoxelOverworld.drawn_low(f, li + d.x, lj + d.y) - there + 0.02)
 				if under < 0.0:
 					out.append(Vector3(nx, snappedf(under, 0.01), nz))
-					if cut > 100.0:
+					if not by_steps:
 						print("FAIL-LIST open end: water %.2f at (%.2f, %.2f), beside it %s ground %.2f, level there %.2f, drawn %.2f, river %.2f, bare %s, wet there %.2f" % [w, x, z, Vector2(nx, nz), float(lo) * 0.25, there,
 							VoxelOverworld.drawn_low(f, li + d.x, lj + d.y), f.river_edge_at(nx, nz), VoxelOverworld.cliff_bare(f, nx, nz), _wet(lv, f, li + d.x, lj + d.y)])
 	return out
 
 
-## Places a quarter of a metre apart where the world's word on that water is not what is drawn over the ground. `cut`: as in _open_ends.
+## Places a quarter of a metre apart where the world's word on that water is not what is drawn over the ground. `cut`: the world tells of none so far from the river's line.
 func _told_wrong(lv: LivingValley, f: VoxelTerrainField, cut: float) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	for j in range(0, int((-176.3 - STILL.position.y) * 4.0)):
@@ -159,12 +166,12 @@ func _told_wrong(lv: LivingValley, f: VoxelTerrainField, cut: float) -> PackedVe
 			var z := STILL.position.y + (float(j) + 0.5) * 0.25
 			var w := _wet(lv, f, floori((x - f.x0) * 2.0), floori((z - f.z0) * 2.0))
 			var under := w - f.surface_at(x, z) if w > -999.0 else -1.0
-			if under > 0.0 and under < 0.12:
-				continue                             # a wet sole more or less
 			var says := lv.world.query_water_y(Vector3(x, 10.0, z))
 			if f.river_edge_at(x, z) > cut:
 				says = -INF
 			var over := is_finite(says) and says > f.surface_at(x, z)      # (a level under the ground wets nobody: every asker holds it against his foot)
+			if w > -999.0 and absf(under) < 0.12 and (not over or absf(says - w) <= 0.15):
+				continue                             # a wet sole more or less, this side of the ground or that
 			if over != (under > 0.0) or over and absf(says - w) > 0.15:
 				out.append(Vector2(x, z))
 	return out
@@ -256,10 +263,10 @@ func _run() -> void:
 		up += int(absf(q.y + 1.0 - y) > 0.3)
 	_ok(things.size() - on_line == old.size() and on_line > 30, "FR2 ground 3 keeps its %d things and has none of the %d new ones" % [old.size(), on_line])
 	_ok(off == 0 and up == on_line, "FR3 %d of the new ones off the ground; planted, a metre higher: %d" % [off, up])
-	var ends := _open_ends(lv, f, 1.0e6)
-	var cut := _open_ends(lv, f, 3.0)
+	var ends := _open_ends(lv, f)
+	var cut := _open_ends(lv, f, true)
 	_ok(ends.is_empty(), "FR4 the still water ends in the air at %d places %s" % [ends.size(), str(ends.slice(0, 12))])
-	_ok(cut.size() > 8, "FR4 planted, the water cut three metres from the river's line: %d places" % cut.size())
+	_ok(cut.size() > 8, "FR4 planted, the water by the steps of the ground, as it was: %d places" % cut.size())
 	var wrong := _told_wrong(lv, f, 1.0e6)
 	var wrong_cut := _told_wrong(lv, f, 1.5)
 	_ok(wrong.is_empty(), "FR6 at %d places the world tells another water than is drawn %s" % [wrong.size(), str(Array(wrong.slice(0, 4)).map(func(p: Vector2) -> Array: return [p, _wet(lv, f, floori((p.x - f.x0) * 2.0), floori((p.y - f.z0) * 2.0)), lv.world.query_water_y(Vector3(p.x, 10.0, p.y)), f.surface_at(p.x, p.y)]))])

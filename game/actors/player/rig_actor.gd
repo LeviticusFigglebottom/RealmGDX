@@ -1699,6 +1699,10 @@ func _work_free(vy: float, dt: float) -> void:
 	var best := -0.08                                                # so much lower at least, or it is no way out
 	var most := WEDGE_LIFT[-1] as float + minf(_stood_y, _wedge_low) - global_position.y      # (he never stood: he was let down here)
 	var kc := KinematicCollision3D.new()
+	# One who jumps against a wall, or stays pressed to it, touches no floor for long either, but he comes down on ground: he hangs nowhere.
+	if test_move(global_transform, Vector3.DOWN * (WEDGE_ROOM + WEDGE_LIFT[-1]), kc) and kc.get_normal().y > firm:
+		_wedge_at = Vector3.INF
+		return
 	for lift: float in WEDGE_LIFT:
 		var up := Vector3.UP * lift
 		if lift > most + 0.001 or test_move(global_transform, up, null, 0.001):
