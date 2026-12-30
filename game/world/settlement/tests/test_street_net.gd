@@ -10,6 +10,7 @@ extends SceneTree
 ## godot --headless --path game --script res://world/settlement/tests/test_street_net.gd [-- seeds=1,4]
 
 const D := preload("res://world/region/region_design.gd")
+const Cost := preload("res://world/region/tools/wide_cost.gd")
 const CLEAR_M := 0.35              # so deep inside a house's walls is through it, not along it
 
 var fails := 0
@@ -305,6 +306,46 @@ func _run() -> void:
 		d.free()
 		w.free()
 		await process_frame
+	_rings_of_quarters()
 	_ok(cut_seen, "NET0 a net without links is found: it reaches nothing and walks across country")
 	print("test_street_net: %d failed" % fails)
 	quit(1 if fails else 0)
+
+
+## NET5 on a country laid in quarters, whose villages have lanes that go round (the plans above have none).
+func _rings_of_quarters() -> void:
+	Quarter.tool_on = true
+	SettlementPlanner.tool_tiers = [0, 0, 0, 0]
+	var n := 0
+	var found := 0
+	var bad := PackedStringArray()
+	for s: int in [1, 2]:
+		var w := FakeWorld.new()
+		var rg := FakeRegion.new()
+		rg.design = (Cost.lay("old_empire", s, RegionSwitch.GROUNDED) as Dictionary)["design"]
+		w.region = rg
+		root.add_child(w)
+		var sc := SettlementCrowd.new()
+		root.add_child(sc)
+		sc.setup(w, ValleyClock.new(), rg.design, {"visuals": false, "world_seed": s})
+		for tw: SettlementCrowd.Town in sc.towns:
+			if _closed(tw).is_empty():
+				continue
+			for plant: String in ["", "open_ring"]:
+				SettlementCrowd.planted = plant
+				_forget(tw)
+				sc._wake(tw)
+				var g := _gaps(sc, tw)
+				if plant == "":
+					n += _closed(tw).size()
+					bad.append_array(g)
+				else:
+					found += g.size()
+				_forget(tw)
+				sc._sleep(tw)
+			SettlementCrowd.planted = ""
+		sc.free()
+		w.free()
+	Quarter.tool_on = false
+	SettlementPlanner.tool_tiers = []
+	_ok(n > 0 and bad.is_empty() and found > 0, "NET5 in quarters: %d lanes go round, and all are closed (with the gap as it was %d are found) %s" % [n, found, ", ".join(bad)])
