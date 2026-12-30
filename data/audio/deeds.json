@@ -26,6 +26,6 @@
   "site.opens": ["hand_solved", 0.0, 34.0], "site.locked": ["hand_no", 0.0, 18.0], "site.key": ["hand_key", 0.0, 16.0], "site.disarms": ["hand_metal", 0.0, 20.0], "trap.bell": ["hand_bell", 0.0, 60.0],
   "hand.takes": ["hand_lift", 0.0, 12.0], "hand.sets": ["hand_lift", -3.0, 12.0], "hand.binds": ["thud_cloth", -10.0, 10.0], "hand.drinks": ["sip", 0.0, 10.0], "hand.mug": ["mug_set", 0.0, 12.0], "hand.scoops": ["splash", -8.0, 14.0],
   "floor.burns": ["matter_ignite", -8.0, 12.0], "post.looses": ["wpn_ranged_release", 0.0, 40.0], "body.kneels": ["thud_cloth", -4.0, 20.0],
-  "body.sits": ["thud_cloth", -9.0, 12.0], "body.rises": ["pe_gear_leather", 0.0, 10.0], "body.struck_down": ["actor_humanoid_hurt", -1.0, 30.0], "body.falls": ["pe_fall", 0.0, 26.0],
-  "seat.takes": ["bench_takes", 0.0, 12.0], "seat.lets_go": ["bench_lets_go", 0.0, 12.0], "town.cries": ["pe_alarm_shout", 0.0, 50.0], "hand.writes": ["pe_tool_quill", 6.0, 8.0]
+  "body.sits": ["thud_cloth", -9.0, 12.0], "body.rises": ["pe_gear_leather", 6.0, 10.0], "body.struck_down": ["actor_humanoid_hurt", -1.0, 30.0], "body.falls": ["pe_fall", 0.0, 26.0],
+  "seat.takes": ["bench_takes", 0.0, 12.0], "seat.lets_go": ["bench_lets_go", 2.0, 12.0], "town.cries": ["pe_alarm_shout", 8.0, 60.0], "hand.writes": ["pe_tool_quill", 6.0, 8.0]
 }

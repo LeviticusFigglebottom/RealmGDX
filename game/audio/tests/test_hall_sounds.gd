@@ -11,6 +11,7 @@ extends SceneTree
 ##        one kneels by the dead; the purse is taken (planted: a body laid down out of a save falls without a sound)
 ##   godot --headless --path game --script res://audio/tests/test_hall_sounds.gd
 
+const ScreenWordsT := preload("res://ui/kit/screen_words.gd")
 const LJ := preload("res://tests/life/life_journey.gd")
 
 var fails := 0
@@ -171,7 +172,7 @@ func _steps() -> void:
 		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(_in(side, 0.0) + Vector3.UP * 3.0, _in(side, 0.0), 1))
 		if not hit.is_empty() and (hit["position"] as Vector3).y > floor_y + 0.4:
 			on_stair = hit["position"]
-			at["on the stair, side %.0f" % side] = on_stair
+			at["raised, side %.0f" % side] = on_stair
 	at["in the loft"] = Vector3(_in(0.0, 0.0).x, float(e["loft_y"]) + 0.05, _in(0.0, 0.0).z)
 	var got: Dictionary = {}
 	for k: String in at:
@@ -327,6 +328,7 @@ func _blood() -> void:
 	var fell := _deeds("pe_fall")
 	ok("HL6", fell.size() == 1 and (fell[0]["pos"] as Vector3).distance_to(a.pos) < 1.5, "and their body meets the floor", fell.size())
 	heard.clear()
+	tf.said.clear()
 	for _i in 8:
 		if tf.dead.fallen().has(a.key):
 			break
@@ -341,7 +343,8 @@ func _blood() -> void:
 	print("INFO HL6 killed: %s" % [_names()])
 	ok("HL6", tf.dead.fallen().has(a.key) and _names().has("layer:groan"), "the cut that kills is heard, and the last breath", _state(a))
 	ok("HL6", _deeds("pe_fall").is_empty(), "who lies there falls no second time", _deeds("pe_fall").size())
-	ok("HL6", _deeds("pe_alarm_shout").size() == 1 or tf.said.any(func(s: String) -> bool: return s != ""), "somebody who saw it cries out", [tf.said, _deeds("pe_alarm_shout").size()])
+	var keepers := range(1, 3).map(func(n: int) -> String: return ScreenWordsT.w("valley.town_fighters.keeper_%d" % n))
+	ok("HL6", tf.said.any(func(w: String) -> bool: return w in keepers) and _deeds("pe_alarm_shout").is_empty(), "the keeper cries murder over her own floor, with her own voice, and nobody besides her", [tf.said, _deeds("pe_alarm_shout").size()])
 	for _i in 900:
 		if tf.runs.values().any(func(x: Dictionary) -> bool: return String(x["what"]) == "kneel" and (x["a"] as ValleyResidents.Agent).pose_kind == &"kneel"):
 			break
@@ -364,3 +367,30 @@ func _blood() -> void:
 	# (the same event of the same body, once it counts among the fallen, is heard: it is the state that holds it back)
 	(tf.dead.bodies[a.key]["actor"] as EncounterActor).anim_event.emit(&"body_fall", {})
 	ok("HL6", _deeds("pe_fall").size() == 1, "and the ear was open for it", _names())
+	await _in_the_street(a)
+
+
+## Murder out of doors, where no keeper calls: told as TownDead tells it, with two who saw it and stand by.
+func _in_the_street(victim: ValleyResidents.Agent) -> void:
+	var out := LJ.ground(v, (_hall()["door"] as Vector3) + (_hall()["out_dir"] as Vector3) * 14.0)
+	await _put(out, Vector3.INF, 20)
+	var saw: Array = []
+	for x: ValleyResidents.Agent in res.agents:
+		if saw.size() < 2 and x != victim and x.age == "adult" and not tf.rows.has(x.eid) and not tf.runs.has(x.eid) and not x.hidden_as_duelist and not res.external_hold.has(x.eid) \
+				and not tf._is_guard(x) and tf._pid(x) != 0 and x.key != "marta_quillfeather":
+			x.phase = ValleyResidents.PH_AT
+			x.pos = out + Vector3(3.0 + saw.size(), 0.0, 0.0)
+			saw.append(x)
+	var rec := {"event": 0, "witnesses": saw.map(func(x: ValleyResidents.Agent) -> int: return tf._pid(x))}
+	var was := victim.pos
+	victim.pos = out + Vector3(1.0, 0.0, 0.0)
+	heard.clear()
+	tf._alarm(rec, victim, false)
+	ok("HL6", saw.size() == 2 and _deeds("pe_alarm_shout").is_empty() and saw.any(func(x: ValleyResidents.Agent) -> bool: return tf.runs.has(x.eid)), "planted: a blow and no murder makes them run without that cry", _names())
+	for x: ValleyResidents.Agent in saw:
+		tf.runs.erase(x.eid)
+		res.external_hold.erase(x.eid)
+		x.phase = ValleyResidents.PH_AT
+	tf._alarm(rec, victim, true)
+	victim.pos = was
+	ok("HL6", _deeds("pe_alarm_shout").size() == 1, "murder in the street: one of the two who saw it cries out, the other only runs", _names())
