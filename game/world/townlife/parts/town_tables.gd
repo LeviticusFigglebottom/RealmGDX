@@ -38,7 +38,7 @@ func tick(tl: Object, lv: Node, dt: float) -> void:
 		_things = []
 	else:
 		var feel := top_of(lv, float(here["sitters"][0]["pos"].y), _solid())
-		_things = TableSets.plan(here["sitters"], feel, h, here["people"], here["wealth"], int(here["seed"]), int(here["day"]), here["tables"])
+		_things = TableSets.plan(here["sitters"], feel, h, here["people"], here["wealth"], int(here["seed"]), int(here["day"]), here["tables"], bool(here.get("heaped", false)))
 	if _things.is_empty():
 		_draw(lv, [])
 
@@ -59,6 +59,7 @@ static func who_sits(tl: Object, lv: Node) -> Dictionary:
 		for a: ValleyResidents.Agent in res.agents:
 			if a.seated and a.zone == ZONE and a.phase == ValleyResidents.PH_AT and a.pos.distance_to(me) < far:
 				out["sitters"].append({"key": a.key, "pos": a.pos, "yaw": a.yaw})
+		out["heaped"] = not (out["sitters"] as Array).is_empty() and RoomsSwitch.at() and FlagonDoor.of(lv).own_hall()
 		out["people"] = String(res.culture)
 		out["seed"] = res.world_seed
 	var ev := (tl as TownLife).handlers.get(TownEvening.PART) as TownEvening

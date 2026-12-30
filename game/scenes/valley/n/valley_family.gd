@@ -20,6 +20,7 @@ extends Node3D
 ##     the dice table (stakes under a house limit a night) and the performer's barrel (tips by skill and crowd).
 ## Per slot (the local slot drives the scene; state is keyed by slot); RealmRng only; visuals off in headless.
 
+const FlagonLook := preload("res://world/grammar/flagon_look.gd")
 const NODE_NAME := "ValleyFamily"
 const DOC := "valley_family"
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
@@ -317,8 +318,14 @@ func _build_visuals() -> void:
 	var out := StandIns.yaw_to(door, (table_pos + stage_pos) * 0.5)
 	if FlagonDoor.of(host).own_hall():
 		out = StandIns.yaw_to(Vector3.ZERO, FlagonDoor.of(host).entry()["out_dir"])      # square to the walls, the singer's front to the room
-	_yard.prop([["dice_table", Vector3.ZERO, 0.0], ["stool", Vector3(-0.95, 0.0, 0.1), 0.0], ["stool", Vector3(0.95, 0.0, -0.15), 0.0]], table_pos, out, true)
-	_yard.prop([["barrel", Vector3.ZERO, 0.0], ["lute_case", Vector3(-0.85, 0.0, 0.1), PI * 0.5], ["minstrel_hat", Vector3(0.1, 0.0, 0.85), 0.0]], stage_pos, out, true)
+	var dice := _yard.prop([["dice_table", Vector3.ZERO, 0.0], ["stool", Vector3(-0.95, 0.0, 0.1), 0.0], ["stool", Vector3(0.95, 0.0, -0.15), 0.0]], table_pos, out, true)
+	var stage := _yard.prop([["barrel", Vector3.ZERO, 0.0], ["lute_case", Vector3(-0.85, 0.0, 0.1), PI * 0.5], ["minstrel_hat", Vector3(0.1, 0.0, 0.85), 0.0]], stage_pos, out, true)
+	if FlagonDoor.of(host).own_hall() and dice is MeshInstance3D and stage is MeshInstance3D:      # in the hall they are worked as the hall is, on the same bodies
+		(dice as MeshInstance3D).mesh = FlagonLook.dice_corner()
+		(stage as MeshInstance3D).mesh = FlagonLook.song_barrel()
+		var turned := Basis(Vector3.UP, out)
+		(_yard.prop("lute_case", stage_pos + turned * Vector3(-0.85, 0.0, 0.1), out + PI * 0.5) as MeshInstance3D).mesh = FlagonLook.lute_case()
+		(_yard.prop("minstrel_hat", stage_pos + turned * Vector3(0.1, 0.0, 0.85), out) as MeshInstance3D).mesh = FlagonLook.minstrel_hat()
 	for sid: Variant in stray_pos.keys():
 		_pet_bodies["stray:" + String(sid)] = _yard.beast(_pet_model(String(_stray(String(sid)).get("sim_kind", "hound"))), stray_pos[sid], out, "sit")
 
