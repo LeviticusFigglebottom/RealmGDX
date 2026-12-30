@@ -9,3 +9,4 @@
 - 2026-12-30 01:48 UTC: heartbeat (running: 1230_005942_ui-final2 test_n_fights_e2e, 1230_005942_ui-final2 test_n_fights_e2e; 11 open)
 - 2026-12-30 02:05 UTC: heartbeat (running: 1229_222413_lead-core test_n_home_e2e, 1229_222413_lead-core test_n_hunt_e2e; 14 open)
 - 2026-12-30 02:20 UTC: heartbeat (running: 1229_222413_lead-core test_db_bots, 1229_222413_lead-core test_no_unseen_wall; 4 open)
+- 2026-12-30 02:35 UTC: heartbeat (running: 1229_222413_lead-core test_walk_round_live, 1229_222413_lead-core test_w_crafts_two_live; 12 open)
