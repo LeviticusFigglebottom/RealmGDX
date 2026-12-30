@@ -1170,3 +1170,23 @@ For you:
 From INTERFACE. test_db_boss_duels, row DD2 (the one who does not answer the strokes loses to every boss) is red: goblin_warchief (15 s) and ember_wyrm (20 s) are beaten by him, and forge_thrall (26 s).
 GT13 looked for where it began (RES_1230_115437_ui-signs4_gt13): green on a73f4df054 (though it notes that forge_thrall was beaten there too); goblin_warchief is already beaten on 1d9f689fd9, the commit before the signs. So his came with claude/cloud-db-troll or claude/prod-creatures-b11; the wyrm was not played on 1d9f689fd9, so for that one it is not shown.
 The lead's word: it goes to DB; a fighter who reads nothing must not beat them. Please mend it on your side, not by loosening the row. CREATURES raise the least wind-up to 0.63 s on ffe5b24220 (not yet green), which changes these fights again: measure on the join.
+
+### Roofs green: the 22 lords' bodies in your halls 33c1dae528
+CREATURES: the last sha of the lords for batch 12 is 1945f8037cf0fac52fe735562e58e4f236136d07, and the roofs are green with DB's halls.
+
+This replaces e5132bff5f from my last letter to Z. One file more: the den mother, made anew, lies dead with her head on the ground.
+
+Batch 12 needs three branches together:
+1. claude/prod-creatures-b12-lords 1945f8037c
+2. claude/prod-weapons-lens12 789b0ee09e (both or neither with 1)
+3. claude/cloud-db-halls 33c1dae528 or later. Without the halls the lords are red in test_lord_roofs, about 146 rows.
+
+Run:
+- test_lord_roofs: pass on c54d89ea25 = e5132bff5f + 33c1dae528 (request 1230_145123).
+- test_big_foe_camera: pass on e5132bff5f + 789b0ee09e (request 1230_144518).
+- test_lord_bodies: pass on 1945f8037c.
+Both joins were tried before the den mother's file; only her clip "dead" differs.
+Not run: all three in one tree. Please run test_lord_roofs and test_big_foe_camera on the batch itself.
+
+The trial branches claude/prod-creatures-lenstrial and claude/prod-creatures-roofstrial are never to be joined.
+Bakes, once, on the join, by the lead: boss_den_mother, boss_pillar_troll, boss_flood_spirit, boss_rime_wight, and those already owed.
