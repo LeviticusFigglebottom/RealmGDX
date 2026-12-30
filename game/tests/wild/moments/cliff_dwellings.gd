@@ -37,7 +37,7 @@ static func _lay(t: Variant, p: Variant, m: PlaceMoment, n: int) -> bool:
 static func wrong(t: Variant, p: Variant, m: PlaceMoment) -> void:
 	var up: bool = m.has_thing("ladder_up") and not m.has_thing("ladder")
 	var one: bool = await _lay(t, p, m, 0)
-	await t.do(p, m, "h1_%d" % ((m.right_one(1) + 1) % 3), 40.0)
+	await t.do(p, m, "h1_%d" % ((m.right_one(1) + 1) % m.walls[1].size()), 40.0)
 	t._gate("CD1", up and one and m.num("wrong") == 1 and m.num("found") == 1, "the first is warm, a stranger's is cold and leads nowhere", str(m.pm.said.slice(-2)))
 
 

@@ -60,9 +60,11 @@ func no_fingers() -> void:
 static func _draw_hollow(c: PoiCanvas) -> void:
 	c.disc("dark", c.cx, c.cz, 8.4, c.gy, c.gy)
 	c.ring("dark", c.cx, c.cz, 9.4, 6.4, c.gy, c.gy + 1)
-	for q in 5:
+	for q in 5:                               # a few that never went out
 		var a := float(q) * 2.4
-		box(c, "ember", Vector3(cos(a) * 0.6, 0.12, sin(a) * 0.6), Vector3(cos(a) * 0.6 + 0.08, 0.18, sin(a) * 0.6 + 0.08))
+		var i := c.vi(cos(a) * 0.7)
+		var k := c.vk(sin(a) * 0.7)
+		c.fill("ember", i, c.gy + 1, k, i, c.gy + 1, k)
 
 
 ## What lies in it from then on: a stone, a copper, half a loaf; or, where the hand has opened, a boot's print, the empty floor, a spur.
@@ -92,12 +94,13 @@ static func _draw_left(c: PoiCanvas, n: int, stays: bool) -> void:
 			box(c, "rust", Vector3(0.12, 0.14, 0.0), Vector3(0.36, 0.26, 0.32))
 
 
-## One of the bones that come out of the grass: its foot at the middle, outward +x, its tip over the middle of the nave.
+## One of the bones that come out of the grass: its foot at the middle, outward +x, its tip over the middle of the nave. Drawn at twice
+## its size and set down at half, or beside the ribs it would look like a stair.
 static func _draw_finger(c: PoiCanvas) -> void:
 	var pts: Array[Vector3] = [Vector3(0.0, -0.3, 0.0), Vector3(0.42, 0.8, 0.0), Vector3(0.5, 1.7, 0.0), Vector3(0.1, 2.5, 0.0), Vector3(-0.8, 3.0, 0.0), Vector3(-1.9, 3.15, 0.0)]
 	for q in pts.size() - 1:
-		bar(c, "bone", pts[q], pts[q + 1], 2 if q < 3 else 1)
-	lump(c, "bone", Vector3(0.5, 1.7, 0.0), Vector3(0.2, 0.2, 0.18), 0.1)
+		bar(c, "bone", pts[q] * 2.0, pts[q + 1] * 2.0, 3 if q < 3 else 2)
+	lump(c, "bone", Vector3(1.0, 3.4, 0.0), Vector3(0.32, 0.4, 0.32), 0.1)
 
 
 ## Where they stand, `open` radians outwards from closed.
@@ -106,12 +109,12 @@ func _fingers(open: float) -> void:
 	for i in GAPS:
 		for e in 2:
 			at_.append(_finger(i, e, open))
-	many("fingers", at_, Vector2(2.3, 0.5), 3.6, _draw_finger)
+	many("fingers", at_, Vector2(4.4, 0.7), 7.0, _draw_finger)
 
 
 func _finger(i: int, e: int, open: float) -> Transform3D:
 	var p := _feet[i * 2 + e] - Vector3(0.0, DEEP_M * (1.0 - _rise), 0.0)
-	return Transform3D(Basis(Vector3.UP, yaw + (0.0 if e == 0 else PI)) * Basis(Vector3.BACK, -open), p)
+	return Transform3D(Basis(Vector3.UP, yaw + (0.0 if e == 0 else PI)) * Basis(Vector3.BACK, -open) * Basis.from_scale(Vector3.ONE * 0.5), p)
 
 
 func _breathe(open: float) -> void:

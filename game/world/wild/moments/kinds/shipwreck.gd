@@ -8,6 +8,7 @@ extends PlaceMoment
 enum {STILL, RUNS, HOLDS}
 
 const DOORS := 3
+const GLASS := 0.38                       # how large a voxel of the glass is, of the usual ones
 const STEP_M := 0.95                      # so far before a door one stands
 
 var mode := STILL
@@ -52,34 +53,42 @@ func _still() -> void:
 
 # ------------------------------------------------------------------ what is drawn
 
-## The glass on its cask; `level` 3 full .. 0 run down, `lies` on its side.
+## The glass on its cask; `level` 3 full .. 0 run down, `lies` on its side. (It is drawn large and set down small: a glass out of whole voxels
+## would be a cupboard.)
 func _glass(lies: bool, level := 0) -> void:
-	thing("glass", glass(), yaw, Vector2(0.7, 0.6), 2.0, _draw_glass.bind(level, lies), true, level * 2 + int(lies))
+	thing("cask", glass(), yaw, Vector2(0.7, 0.7), 1.1, _draw_cask, true)
+	var n := thing("glass", glass() + Vector3(0.0, 0.88, 0.0), yaw, Vector2(1.0, 0.7), 2.2, _draw_glass.bind(level, lies), false, level * 2 + int(lies))
+	n.scale = Vector3.ONE * GLASS
 
 
-static func _draw_glass(c: PoiCanvas, level: int, lies: bool) -> void:
+static func _draw_cask(c: PoiCanvas) -> void:
 	c.ring("plank", c.cx, c.cz, 3.3, 0.0, c.gy, c.gy + 1)
 	c.ring("plank", c.cx, c.cz, 3.9, 0.0, c.gy + 2, c.gy + 4)
 	c.ring("rust", c.cx, c.cz, 3.9, 0.0, c.gy + 3, c.gy + 3)
 	c.ring("plank", c.cx, c.cz, 3.3, 0.0, c.gy + 5, c.gy + 6)
+
+
+static func _draw_glass(c: PoiCanvas, level: int, lies: bool) -> void:
 	if lies:
-		for x: float in [-0.44, 0.38]:
-			box(c, "timber", Vector3(x, 0.88, -0.18), Vector3(x + 0.06, 1.24, 0.18))
-		box(c, "glow", Vector3(-0.32, 0.94, -0.12), Vector3(-0.06, 1.18, 0.12))
-		box(c, "glow", Vector3(0.06, 0.94, -0.12), Vector3(0.32, 1.18, 0.12))
-		box(c, "sand", Vector3(-0.3, 0.94, -0.12), Vector3(0.3, 0.98, 0.12))
+		for x: int in [-7, 6]:
+			c.fill("deadwood", c.cx + x, c.gy, c.cz - 3, c.cx + x, c.gy + 6, c.cz + 3)
+		for b: int in [-6, 1]:
+			c.fill("snow", c.cx + b, c.gy + 1, c.cz - 2, c.cx + b + 4, c.gy + 5, c.cz + 2)
+			c.fill("sand", c.cx + b, c.gy + 1, c.cz - 2, c.cx + b + 4, c.gy + 1, c.cz + 2)
+		c.fill("snow", c.cx - 1, c.gy + 3, c.cz, c.cx, c.gy + 3, c.cz)
 		return
-	for y: float in [0.88, 1.64]:
-		box(c, "timber", Vector3(-0.24, y, -0.24), Vector3(0.24, y + 0.06, 0.24))
-	for x2: float in [-0.24, 0.18]:
-		for z: float in [-0.24, 0.18]:
-			box(c, "timber", Vector3(x2, 0.94, z), Vector3(x2 + 0.05, 1.64, z + 0.05))
-	box(c, "crystal", Vector3(-0.12, 1.02, -0.12), Vector3(0.12, 1.24, 0.12))
-	box(c, "crystal", Vector3(0.0, 1.27, 0.0), Vector3(0.05, 1.32, 0.05))
-	box(c, "crystal", Vector3(-0.12, 1.36, -0.12), Vector3(0.12, 1.6, 0.12))
-	box(c, "sand", Vector3(-0.12, 1.02, -0.12), Vector3(0.12, 1.02 + 0.09 * float(3 - level), 0.12))
+	for y: int in [0, 13]:
+		c.fill("deadwood", c.cx - 3, c.gy + y, c.cz - 3, c.cx + 3, c.gy + y, c.cz + 3)
+	for i: int in [-3, 3]:
+		for k: int in [-3, 3]:
+			c.fill("deadwood", c.cx + i, c.gy + 1, c.cz + k, c.cx + i, c.gy + 12, c.cz + k)
+	for b2: int in [1, 8]:
+		c.fill("snow", c.cx - 2, c.gy + b2, c.cz - 2, c.cx + 2, c.gy + b2 + 4, c.cz + 2)
+	c.fill("snow", c.cx, c.gy + 6, c.cz, c.cx, c.gy + 7, c.cz)
+	if level < 3:
+		c.fill("sand", c.cx - 2, c.gy + 1, c.cz - 2, c.cx + 2, c.gy + 3 - level, c.cz + 2)
 	if level > 0:
-		box(c, "sand", Vector3(-0.12, 1.36, -0.12), Vector3(0.12, 1.32 + 0.09 * float(level), 0.12))
+		c.fill("sand", c.cx - 2, c.gy + 8, c.cz - 2, c.cx + 2, c.gy + 7 + level, c.cz + 2)
 
 
 ## A small door in her side, low, with a frame round it and a bolt across; open it hangs on one hinge.
@@ -173,30 +182,32 @@ func door_at(i: int) -> Vector3:          # where one stands before it
 	return foot((doors[i]["pos"] as Vector3) + (doors[i]["out"] as Vector3) * STEP_M)
 
 
-## Her side, from the beach: she lies otherwise in every build. On each stretch the place where the wall is most even and nothing stands before it.
+## Her side, from the beach: she lies otherwise in every build. The three places where the wall is most even and nothing stands before it,
+## well apart, in their order from the stern to the bow.
 func _find() -> void:
 	doors.clear()
 	var view := local(hook_at("act:view", -3.5, 7.0)).x
 	var aft := signf(view) if absf(view) > 0.5 else -1.0          # (the gangplank goes up to the half with the cabin)
-	for row: Array in [[aft * 5.2, aft * 8.4], [aft * 1.3, aft * 2.5], [-aft * 4.2, -aft * 9.0]]:
-		var best := {}
-		var least := INF
-		for q in 12:
-			var x := lerpf(float(row[0]), float(row[1]), float(q) / 11.0)
-			var zs: Array[float] = []
-			var bad := 0.0
-			for side: float in [-0.55, 0.0, 0.55]:
-				for up: float in [0.5, 1.0, 1.4]:
-					zs.append(_wall(x + side, up))
-			var front := float(zs.max())
-			bad += (front - float(zs.min())) * 1.5
-			bad += maxf(front - 4.5, 0.0) * 4.0 + maxf(-1.0 - front, 0.0) * 4.0
-			for up2: float in [0.35, 1.1]:                          # can one come to it from the beach?
-				bad += 2.0 * float(_wall(x, up2, 12.0) > front + 0.3)
-			if bad < least:
-				least = bad
-				best = {"pos": at(x, front + 0.12), "out": _to(Vector2(0.0, 1.0))}
-		doors.append(best)
+	var all: Array = []
+	for q in 47:
+		var x := -9.2 + 0.4 * float(q)
+		if absf(x - view) < 1.4:
+			continue                                              # the gangplank
+		var zs: Array[float] = []
+		for side: float in [-0.55, 0.0, 0.55]:
+			for up: float in [0.5, 1.0, 1.4]:
+				zs.append(_wall(x + side, up))
+		var front := float(zs.max())
+		var bad := (front - float(zs.min())) * 1.5 + maxf(front - 3.6, 0.0) * 4.0 + maxf(-0.6 - front, 0.0) * 4.0
+		for up2: float in [0.35, 1.1]:                            # can one come to it from the beach?
+			bad += 2.0 * float(_wall(x, up2, 12.0) > front + 0.3)
+		var clear := at(x, front + 1.2)                           # (its foot is on the sand, not on what is over it)
+		all.append({"pos": Vector3(over(x, 0.0, front + 0.12).x, clear.y, over(x, 0.0, front + 0.12).z), "out": _to(Vector2(0.0, 1.0)), "bad": bad, "x": x})
+	all.sort_custom(func(p: Dictionary, q: Dictionary) -> bool: return float(p["bad"]) < float(q["bad"]))
+	for d: Dictionary in all:
+		if doors.size() < DOORS and doors.all(func(q: Dictionary) -> bool: return absf(float(q["x"]) - float(d["x"])) > 1.9):
+			doors.append(d)
+	doors.sort_custom(func(p: Dictionary, q: Dictionary) -> bool: return float(p["x"]) * aft > float(q["x"]) * aft)
 
 
 ## How far down the beach the first thing solid stands at `x`, `up` metres over the sand.

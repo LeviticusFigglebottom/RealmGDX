@@ -12,7 +12,7 @@
   "begins_again": "You turn it, and there they all are, and are counted, and it is the same half of an hour. It has never had another one. Behind the planks somebody knocks, as for the first time.",
   "thin": "The sand in the upper glass has got a hollow in the middle. It always seems to go faster then.",
   "run_out": "The last grain falls. The lamps are out, the men are gone in the middle of a word, and over your boots goes a wave that is sixty years old and none the warmer for it. The glass has run down. One can turn it again.",
-  "where0": "aft, under the cabin", "where1": "amidships, by the plank", "where2": "forward, where the chain lies",
+  "where0": "in at the door nearest the stern", "where1": "in at the middle door", "where2": "in at the door nearest the bow",
   "says_mate": "\"Fourteen,\" he says, with a finger for each of them. \"Fourteen, thank God. That's every soul on board.\" You ask what is knocking there. \"That's the ship,\" he says. \"They do that when they die.\"",
   "says_cook": "\"Fifteen bowls,\" says the cook. \"Every evening I fill fifteen, and every morning fifteen are empty. Rats, says the mate. They *washed* it! It always went {where}, the fifteenth.\"",
   "wrong1": "The bolt goes quite easily. Behind it sit the ship's hens, eleven, in a row, and look at you as people do at somebody who comes late to church. That took time.",
@@ -41,7 +41,7 @@
    "said": "People say that there was one on board who was to be hanged in the next harbour. They say that the sea did it for nothing.",
    "words": {
     "says_mate": "\"Eleven,\" he says, \"and three in the boat, and they'll be in directly.\" You ask what is knocking there. He looks at you, and then he looks somewhere else. \"The other one,\" he says. \"He had a rope waiting for him in any case.\"",
-    "says_cook": "\"He gave his bread to the boy, the seasick one,\" says the cook. \"He said he'd not be wanting to grow. They've got him {where}. I'd go myself! I've only the one leg.\"",
+    "says_cook": "\"He gave his bread to the boy, the seasick one,\" says the cook. \"He said he'd not be wanting to grow. They put him {where}. I'd go myself! I've only the one leg.\"",
     "pull1": "It has rusted fast. It comes by a finger's breadth, and on the other side the knocking stops, out of politeness, one could think.",
     "ask_title": "The other one",
     "ask_text": "Behind the door a man sits on the chain that he was fastened to. It is open. \"That's been open since Tuesday,\" he says. \"I had a spoon. It was the *door.*\" You ask what he has done. It was a dry summer, he says, and a lord had two ponds with carp in them, and there were forty people with none; and he is good with water. He looks to the left along the beach, where it is dark, and nobody is standing there. Then you both hear it. Out in the surf somebody screams, and it is quite a young voice.",

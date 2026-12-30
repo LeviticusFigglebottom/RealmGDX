@@ -6,17 +6,18 @@ extends PlaceMoment
 ## Kept: `found` (0 to 4 so many hands; at 4 the ladder is down), `wrong` (how often he took a stranger's hand).
 
 const PLACES := 4
-const HIGH := [0.55, 0.95, 1.2, 1.3]      # how high the hand is over the floor, by the place
+const HIGH := [0.55, 0.95, 0.85, 1.25]      # how high the hand is over the floor, by the place
 const BIG := [0.24, 0.3, 0.36, 0.38]      # ... and how large a voxel of it is (of the usual ones)
 const APART := 0.95
 
-var walls: Array = []                     # for each place [{pos: on the wall, out: off it, floor: where one stands}], one or three of them
+var walls: Array = []                     # for each place [{pos: on the wall, out: off it, floor: where one stands}], one to three of them
 var line: ClimbLine = null
 var foot_at := Vector3.ZERO               # the ladder: its foot, its head, the way out from the wall
 var head_at := Vector3.ZERO
 var out := Vector3.BACK
 var _floor := INF
 var _glow_s := 0.0
+var bad_ := 0.0                           # how badly the ladder stands in this build (0: well)
 
 
 func ready() -> void:
@@ -126,7 +127,8 @@ func _rim(how: String) -> void:
 # ------------------------------------------------------------------ where things are
 
 func right_one(n: int) -> int:
-	return 0 if n == 0 else int(draw01("hand%d" % n, false) * 3.0) % 3
+	var most := (walls[n] as Array).size()
+	return int(draw01("hand%d" % n, false) * float(most)) % most
 
 
 func _ray(a: Vector3, b: Vector3) -> Dictionary:
@@ -143,8 +145,8 @@ func _find() -> void:
 	var ways: Array = pm.pl.bodies.hooks_of(id, "way")
 	var front := at(0.0, half.y - 3.0)
 	var door: Vector3 = ways[2]["pos"] if ways.size() > 2 else front
-	var roof: Vector3 = ways[-1]["pos"] if ways.size() > 6 else door
-	walls = [_wall_round(door, 0, 1), _wall_round(hook_at("act:read", 6.0, 1.0), 1, 3), _wall_round(roof, 2, 3), _wall_round(hook("inside").get("pos", roof), 3, 3)]
+	var roof: Vector3 = ways[-2]["pos"] if ways.size() > 6 else door      # the head of the stair: from there one sees both fronts
+	walls = [_wall_round(door, 0, 1), _wall_round(hook_at("act:read", 6.0, 1.0), 1, 3), _wall_round(roof, 2, 3), _wall_round(hook("inside").get("pos", roof), 3, 2)]
 	_find_ladder(signf(local(door).x + 0.001))
 
 
@@ -152,8 +154,8 @@ func _find() -> void:
 func _wall_round(o: Vector3, n: int, want: int) -> Array:
 	var up := Vector3(0.0, float(HIGH[n]) + 0.15, 0.0)
 	var got: Array = []
-	for q in 72:
-		var d := Vector3(sin(TAU * float(q) / 72.0), 0.0, cos(TAU * float(q) / 72.0))
+	for q in 180:
+		var d := Vector3(sin(TAU * float(q) / 180.0), 0.0, cos(TAU * float(q) / 180.0))
 		var hit := _ray(o + up, o + up + d * 4.2)
 		if hit.is_empty():
 			continue
@@ -165,27 +167,28 @@ func _wall_round(o: Vector3, n: int, want: int) -> Array:
 		if nrm.dot(-d) < 0.35:
 			continue
 		var even := true                                      # no doorway, no corner, no beam
-		for s: float in [-0.24, 0.24]:
+		for s: float in [-0.18, 0.18]:
 			for y: float in [-0.12, 0.3]:
 				var a := p + nrm * 0.5 + nrm.cross(Vector3.UP) * s + Vector3(0.0, y, 0.0)
 				var h2 := _ray(a, a - nrm * 0.62)
 				even = even and not h2.is_empty() and absf((h2["position"] as Vector3).distance_to(a) - 0.5) < 0.07
 		if not even:
 			continue
-		var stand := p + nrm * 0.62 - up
+		var stand := p + nrm * 0.45 - up
 		var down := _ray(stand + Vector3(0.0, 0.9, 0.0), stand - Vector3(0.0, 0.5, 0.0))
-		if down.is_empty() or absf((down["position"] as Vector3).y - o.y) > 0.32:
+		var y0 := maxf((down["position"] as Vector3).y, PlaceMoments.ground(lv, stand)) if not down.is_empty() else PlaceMoments.ground(lv, stand)
+		if absf(y0 - o.y) > 0.32:
 			continue
-		stand.y = (down["position"] as Vector3).y
+		stand.y = y0
 		var cost := flat(stand, o) + (0.6 * float(looks_back(nrm)))
 		got.append({"pos": p + nrm * 0.03 - Vector3(0.0, 0.25, 0.0), "out": nrm, "floor": stand, "cost": cost})
 	got.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["cost"]) < float(b["cost"]))
-	for apart: float in [APART, 0.75, 0.55, 0.0]:
+	for t: Array in ([[want, APART], [want, 0.8], [2, APART], [2, 0.7]] if want > 1 else [[1, 0.0]]):      # rather two of them than three too close
 		var some: Array = []
 		for w: Dictionary in got:
-			if some.size() < want and some.all(func(s: Dictionary) -> bool: return flat(s["floor"], w["floor"]) >= apart):
+			if some.size() < int(t[0]) and some.all(func(s: Dictionary) -> bool: return flat(s["floor"], w["floor"]) >= float(t[1])):
 				some.append(w)
-		if some.size() == want:
+		if some.size() == int(t[0]):
 			return some
 	while got.size() < want:                                  # no wall there at all: on the ground before his feet
 		got.append({"pos": o + Vector3(0.7 * float(got.size()), 0.6, 0.0), "out": Vector3.BACK, "floor": o + Vector3(0.7 * float(got.size()), 0.0, 0.6)})
@@ -223,6 +226,7 @@ func _find_ladder(side: float) -> void:
 			bad += 0.5 * float(w2.is_empty())
 		if bad < least:
 			least = bad
+			bad_ = bad
 			foot_at = over(x, float(t[2]), float(t[1]) + 0.32)
 			var base := _ray(foot_at + Vector3(0.0, 0.8, 0.2), foot_at - Vector3(0.0, 0.8, -0.2))
 			if not base.is_empty():
