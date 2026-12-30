@@ -738,10 +738,9 @@ void fragment() {
 		}
 	}
 	float body = region_look && fract(face_kind) > 0.05 && fract(face_kind) < 0.07 ? 1.0 : 0.0;      // RockBody.BODY_KIND; its overhangs look down
-	if (region_look && mat == M_ROCK && (world_nrm.y > 0.04 || body > 0.5) && (steep > 0.3 || (body > 0.5 && world_nrm.y <= 0.04)) && white < 0.9 && skin.w < 0.5) {
+	if (region_look && mat == M_ROCK && (world_nrm.y > 0.04 || (body > 0.5 && world_nrm.y < -0.04)) && steep > 0.3 && white < 0.9 && skin.w < 0.5) {
 		vec4 st = crag_stone(world_pos, world_nrm, px, body);
-		float k = (world_nrm.y > 0.04 ? smoothstep(0.3, 0.55, steep) : 1.0)      // (a grown stone's plumb and hanging sides have no steepness here: they stood pale and blank)
-			 * (1.0 - white) * (1.0 - skin.w);
+		float k = smoothstep(0.3, 0.55, steep) * (1.0 - white) * (1.0 - skin.w);
 		alb *= mix(vec3(1.0), st.rgb, k);
 		alb = mix(alb, vec3(dot(alb, vec3(0.36))) * vec3(1.04, 1.12, 0.78), st.a * 0.45 * k * skin.x);
 		if (!far_ground) {
@@ -1109,8 +1108,8 @@ void fragment() {
 		// the level ground at its foot. Snow and chalk on it keep theirs.
 		spec *= mix(0.2, 1.0, pale);
 	}
-	rough = mix(rough, 0.24, falls_wet);
-	spec = mix(spec, 0.62, falls_wet);
+	rough = mix(rough, 0.46, falls_wet);      // (at 0.24 and 0.62 the sun lay on every face turned to it as a white film: wet rock is dark first, then bright at an edge)
+	spec = mix(spec, 0.30, falls_wet);
 	ALBEDO = alb * albedo_gain;
 	ROUGHNESS = rough;
 	SPECULAR = spec;
