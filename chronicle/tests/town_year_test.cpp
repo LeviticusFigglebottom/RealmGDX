@@ -185,7 +185,7 @@ int main(int argc, char** argv) {
     }
     {   // Y5
         Sum s[2]; int pop = 0;
-        for (const char* p : presets) for (u64 seed = 1; seed <= 3; ++seed) for (int off = 0; off < 2; ++off) {
+        for (const char* p : presets) for (u64 seed = 1; seed <= 6; ++seed) for (int off = 0; off < 2; ++off) {
             Chronicle ch(nullptr, 1u << 30);
             if (!make(ch, p, seed)) return 1;
             ch.world_mut().town_days_off = off;
@@ -200,7 +200,7 @@ int main(int argc, char** argv) {
             std::set<EntityId> of; for (EntityId h : w.settlement(town).households) of.insert(h);
             for (int d = 0; d < 5 * 360; ++d) {
                 const Tick t = own + d * DAY;
-                const bool due = off ? town_year_begin(town, t) == t : true;
+                const bool due = true;                                 // every midnight for both: who is lost to a war or a raid on another day is lost in both
                 std::map<EntityId, u32> before; std::set<EntityId> prom;
                 if (due) for (EntityId h : w.settlement(town).households) before[h] = (u32)w.household(h).members.size();
                 const size_t nh = w.households.size();
@@ -215,7 +215,7 @@ int main(int argc, char** argv) {
             }
         }
         const double b = (double)s[0]["born"] / (double)s[1]["born"], d = (double)s[0]["dead"] / (double)s[1]["dead"];
-        char t[200]; std::snprintf(t, sizeof t, "five years in 18 towns of %d people: born %ld by days, %ld in one (%.3f); dead %ld, %ld (%.3f)", pop, s[0]["born"], s[1]["born"], b, s[0]["dead"], s[1]["dead"], d);
+        char t[200]; std::snprintf(t, sizeof t, "five years in 36 towns of %d people: born %ld by days, %ld in one (%.3f); dead %ld, %ld (%.3f)", pop, s[0]["born"], s[1]["born"], b, s[0]["dead"], s[1]["dead"], d);
         check(b > 0.95 && b < 1.05 && d > 0.95 && d < 1.05, "Y5", t);
     }
     {   // Y6
