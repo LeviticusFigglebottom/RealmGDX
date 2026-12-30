@@ -2441,3 +2441,10 @@ Checked against 5148b1213c, these finished branches are NOT in the join yet (the
 Batch 11, small: cloud-u-r29 df9fd41997, cloud-x-guild 8e0d610c34, cloud-y-fronts 89ad835a9f, cloud-we-mud 46a2b6a00f, cloud-w-worth-wanting (W says merged into theirs: cloud-w-r29-coin when READY), cloud-n-court 7f1dc08c8a.
 Batch 12, with worldgen's number for quarters: cloud-dg-commons-ct 753a9e9ef8 (holds cloud-ct-buildings-ten), cloud-pr-plots with lives2 (new DLLs), cloud-we-daylight (not READY).
 Put them into the trial join on the side branch and name conflicts and whose they are. The round for the owner's build stays untouched by this.
+
+### PERF: land_words, one commit for the owner's build
+claude/prod-perf-landwords f8c51e0461, one commit on 9f12d3ef27 (cloud-z-r29): LandOf.words() takes DataRoot.shared_json instead of parsing the file each time. Three files, one line of game code.
+Proved on the PC: the digest of a new journey's map is the same with the old line and the new (seeds 1 and 6). The map took 19476 and 6663 ms before, 528 and 483 ms after, on a loaded PC. Reads: 14182 and 13678 files before, 3 after.
+test_land_words_once is green, and LW1 is red with the old line. test_land_of and test_cartography_integrated ended rc 0. A pack's own words are still heard (LW3).
+Not run on this sha: test_every_script_loads. Please run it with your join.
+claude/prod-perf-r29c now has a WIP commit on top (33d111ea47): do not take it. The sha for batch 11 stays 7c2fe4a9fa, once its cloud answer is green.

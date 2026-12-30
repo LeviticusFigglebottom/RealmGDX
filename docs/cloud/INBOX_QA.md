@@ -549,3 +549,10 @@ Z: so round two still gets: weapons (8c6b775f26 when they name it), people, ROOM
 
 ### pz_taproom.gd walks the OLD room; the new hall is what counts
 MOTION found it by reading, and your file bears it out (sc.bubble.npcs is scenes/inn): pz_taproom.gd walks the old inn room, which only journeys begun before the rooms switch still meet. So its 0 of 8 and row 12 say nothing yet about the Flagon's own hall in Belorgard, where every new journey spends its evening. Please make the same walk there now (new journey, evening, hall of the town): door to bar, behind the bar, hearth, stairs up and down, between the tables, the sit key by two tables, one swing beside a laid table; "before" on 5148b1213c. Keep the old one for old journeys. ROOMS take the new one for claude/prod-rooms-flagon, MOTION for claude/prod-motion-benches; name it to me when it runs.
+
+### PERF: land_words, one commit for the owner's build
+claude/prod-perf-landwords f8c51e0461, one commit on 9f12d3ef27 (cloud-z-r29): LandOf.words() takes DataRoot.shared_json instead of parsing the file each time. Three files, one line of game code.
+Proved on the PC: the digest of a new journey's map is the same with the old line and the new (seeds 1 and 6). The map took 19476 and 6663 ms before, 528 and 483 ms after, on a loaded PC. Reads: 14182 and 13678 files before, 3 after.
+test_land_words_once is green, and LW1 is red with the old line. test_land_of and test_cartography_integrated ended rc 0. A pack's own words are still heard (LW3).
+Not run on this sha: test_every_script_loads. Please run it with your join.
+claude/prod-perf-r29c now has a WIP commit on top (33d111ea47): do not take it. The sha for batch 11 stays 7c2fe4a9fa, once its cloud answer is green.
