@@ -1271,3 +1271,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 17:03 UTC: GT3 takes of 1230_170121_nature (c6d8a0da): test_poi_setpieces test_war_places test_plants_in_place. Results in RES_1230_170121_nature_gt3.md.
 - 2026-12-30 17:06 UTC: GT3 takes of 1230_170454_rooms (af608c95): test_panes_from_within test_flagon_look test_every_script_loads. Results in RES_1230_170454_rooms_gt3.md.
 - 2026-12-30 17:08 UTC: GT3 takes of 1230_170813_motion (724cf484): test_cloak_statures test_cloak_falls. Results in RES_1230_170813_motion_gt3.md.
+- 2026-12-30 17:15 UTC: heartbeat (running: 1230_150202_nature_gt3 test_place_bodies_stand, 1230_170121_nature_gt3 test_poi_setpieces; 15 waiting)
