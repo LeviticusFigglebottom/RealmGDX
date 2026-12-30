@@ -99,7 +99,7 @@
         {"bone": "body", "ch": "y", "amp": 0.97, "k": 1, "at": 0.82},
         {"bone": "body", "ch": "rx", "amp": 7, "at": 0.45},
         {"bone": "hind", "ch": "rx", "amp": 24, "at": 0.8},
-        {"bone": "chest", "ch": "rx", "amp": 9.600000000000001, "at": 0.35},
+        {"bone": "chest", "ch": "rx", "amp": 9.6, "at": 0.35},
         {"bone": "neck1", "ch": "rx", "amp": 7, "at": 0.05},
         {"bone": "head", "ch": "rx", "amp": 5, "at": 0.55}
       ]

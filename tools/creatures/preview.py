@@ -70,7 +70,8 @@ def render(d, tex, pose, eye, at, fov, w, h):
     iz = 1.0 / -cam[:, 2]
     ts = tex.shape[0]
     for a, b, c in d["i"]:
-        fn = n[a]
+        # a face across an elbow hangs on two bones: its front is where its corners are, not the turned normal of the first
+        fn = np.cross(v[b] - v[a], v[c] - v[a]) if "wound" in d else n[a]
         if np.dot(fn, eye - v[a]) <= 0:
             continue
         p = px[[a, b, c]]

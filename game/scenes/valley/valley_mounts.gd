@@ -1370,6 +1370,9 @@ func _means_rail(a: RigActor, best: Dictionary, best_d: float, rail_d: float) ->
 		return rail_d < best_d
 	var hb := body(_slot(), String(best["horse"]))
 	var p := a.global_position
+	if best_d < AT_HER_M and not planted_angle and _off_her(a, hb) < 100.0:
+		_meant = "horse"                                 # whoever touches her means her, unless his back is to her: so near, the angle says nothing
+		return false
 	var look := _look(a)
 	var her := hb.global_position                         # of her body, chest to rump, what is most before his eyes
 	for k in range(-2, 3):
@@ -1383,6 +1386,17 @@ func _means_rail(a: RigActor, best: Dictionary, best_d: float, rail_d: float) ->
 		return rail_d < best_d
 	_meant = String(c["id"])
 	return _meant == "rail"
+
+
+const AT_HER_M := 1.0
+static var planted_angle := false                        # a planted fault (test_ride_to_barrow): by the angle alone
+
+
+## Degrees between his front and the nearest of her trunk.
+static func _off_her(a: RigActor, hb: HorseBody) -> float:
+	var f := hb.forward() * HorseBody.BODY_HALF
+	var p := Vector3(a.global_position.x, hb.global_position.y, a.global_position.z)
+	return _look_off(a, Geometry3D.get_closest_point_to_segment(p, hb.global_position - f, hb.global_position + f))
 
 
 ## Which way he looks: the scene's word for it (LivingValley.interact_forward, the lens), else his body's.

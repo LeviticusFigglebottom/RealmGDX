@@ -202,7 +202,10 @@ func _flagon(choice: String) -> bool:
 	# Whoever stands by him may hold the key (a passer-by, his own file), and a step nearer the words are "Enter": the key is
 	# pressed only while they offer the room, else he would walk into the Flagon and the valley would stand still behind him.
 	var held := ""
-	for i in 240:
+	var hall := FlagonDoor.of(v).own_hall()      # there the bed is asked for at the bar
+	if hall and not await LJ.stand_for_rest(self, v):
+		return false
+	for i in (0 if hall else 240):
 		await _frames(1)
 		held = v.interact_prompt()
 		if held.to_lower().contains("rest at the tavern"):
@@ -211,7 +214,7 @@ func _flagon(choice: String) -> bool:
 			await _close_cards()
 			LJ.stand(v, door + od * (2.2 + 0.4 * (i / 60)))
 			LJ.face(v, door + od * 6.0)
-	if not held.to_lower().contains("rest at the tavern"):
+	if not hall and not held.to_lower().contains("rest at the tavern"):
 		if held != _last_held:
 			_last_held = held
 			print("  .. the inn's door has not the key (%s): '%s'" % [p.clock(), held])

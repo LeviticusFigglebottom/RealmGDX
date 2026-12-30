@@ -738,7 +738,10 @@ func _horse() -> void:
 	await _frames(3)
 	_note("by the horse: prompt '%s' cap '%s', target %s" % [v.interact_prompt(), _prompt_cap(), str(m.interact_target(v.local_slot))])
 	await _tap(JOY_BUTTON_X)
-	await _frames(10)
+	for i in 60:                          # (he climbs up: a stirrup, a leg over)
+		await _frames(10)
+		if m.is_mounted(v.local_slot) and m._getting_on(v.local_slot) == null:
+			break
 	if not _ok("H09", m.is_mounted(v.local_slot), "X mounts"):
 		return
 	await _secs(2.0)      # up into the saddle

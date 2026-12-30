@@ -3,8 +3,9 @@
  "schema_version": 1,
  "doc": "Cloud DB item 2 (docs/cloud/db/BOSSES.md): the boss layer of site dungeons. `rules` are the theme-neutral numbers every boss fight uses (tells, phases, room use, what a known weakness changes, the other ways out, the dragon's reach over a region). `bosses` binds a fight to the plan's boss pack by the plan's kind id, its faction and the pack's body (species id): a boss applies when the kind is listed and the body is one of `bodies`, or when `any_body` is set (its text then names the body the plan fielded); a boss with no kinds applies by faction. First match in this order wins: kind and body, faction and body, kind with any_body. `sim_archetype` (named and region bosses): the BossEncounterSim archetype a live kill is recorded under (game/monsters/bosses: its Chronicle deed, triumph notice and relic). Names, lines and cues are theme text (data/themes/<theme>/dungeons/boss_text.json, by boss id). Read by game/world/dungeons/db/db_boss_book.gd; checked by DbBossBook.lint (planted faults in game/world/dungeons/db/tests/test_db_bosses_unit.gd).",
  "rules": {
-  "doc": "Seconds, metres, multipliers. `tell_s` bounds every wind-up a boss shows (a signature wind-up included). `phase_reel_s`: a boss staggers this long as it passes into a new phase (the breath the player gets). `known`: what knowing the weakness changes (blows landed while it winds up deal open_k more when the weakness is `open`; blows of its weak damage type deal weak_k more; its signature wind-ups are shown tell_extra_s longer and the tell line names the answer; a ward needs one anchor fewer). `room`: the room actions a phase may start. `arena`: the fair-arena check against data/dungeons/play_space.json boss_clear and boss_h_min. `endings`: the other ways out. `region`: a boss with region set (the dragon) over the towns about its roost.",
-  "tell_s": [0.45, 2.6],
+  "doc": "Seconds, metres, multipliers. `tell_s` bounds every wind-up a boss shows (a signature wind-up included); in the dark none is shown for less than `tell_dark_min_s`. `phase_reel_s`: a boss staggers this long as it passes into a new phase (the breath the player gets). `known`: what knowing the weakness changes (blows landed while it winds up deal open_k more when the weakness is `open`; blows of its weak damage type deal weak_k more; its signature wind-ups are shown tell_extra_s longer and the tell line names the answer; a ward needs one anchor fewer). `room`: the room actions a phase may start. `arena`: the fair-arena check against data/dungeons/play_space.json boss_clear and boss_h_min. `endings`: the other ways out. `region`: a boss with region set (the dragon) over the towns about its roost.",
+  "tell_s": [0.51, 2.6],
+  "tell_dark_min_s": 0.55,
   "feint_doc": "A phase's feint {of, into, turns_s}: once he has struck `of` in earnest, in this phase or before, his next `of` turns into `into`, and so by turns, turns_s seconds before it lands; reach_m and cone_deg (either may be left out) say how far from his middle and how wide before him the false one lands when he wears his own body, where that is less than the true one (at least turns_min_s, and shown as `of` at least show_min_s); the answer is the second shape's. Never in the first phase, in the dark, or under tier_min; a boss a beginner meets (`beginner`) has none at all. A signature's tell_min_s: its wind-up is never shorter (a gaze: time to look away).",
   "feint": {"tier_min": 2, "turns_min_s": 0.6, "show_min_s": 0.5},
   "signature_every": 3,
@@ -175,14 +176,14 @@
     {
      "at": 1.0,
      "windup_k": 1.05,
-     "damage_k": 1.0,
+     "damage_k": 1.25,
      "sig": "sweep", "sig2": "heavy",
      "room": []
     },
     {
      "at": 0.6,
      "windup_k": 0.95,
-     "damage_k": 1.1,
+     "damage_k": 1.35,
      "sig": "heavy",
      "room": [
       "fire"
@@ -191,7 +192,7 @@
     {
      "at": 0.3,
      "windup_k": 0.9,
-     "damage_k": 1.2,
+     "damage_k": 1.4,
      "sig": "sweep", "sig2": "heavy",
      "feint": {"of": "heavy", "into": "sweep", "turns_s": 0.8}, "room": [
       "fire",
@@ -219,7 +220,7 @@
    ]
   },
   {
-   "id": "smuggler_queen", "body": "boss_smuggler_queen", "sim_archetype": "troll_matriarch", "kinds": ["sewer", "smugglers_cove"], "factions": ["smugglers"], "bodies": ["smugglers", "wreckers", "pirates"],
+   "id": "smuggler_queen", "body": "boss_smuggler_queen", "look_as": {"smugglers": "queen"}, "sim_archetype": "troll_matriarch", "kinds": ["sewer", "smugglers_cove"], "factions": ["smugglers"], "bodies": ["smugglers", "wreckers", "pirates"],
    "named": true, "hp_k": 3.0, "poise": 45,
    "phases": [
     {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "sweep", "sig2": "heavy", "room": []},
@@ -227,7 +228,36 @@
     {"at": 0.3, "windup_k": 0.86, "damage_k": 1.25, "sig": "sweep", "sig2": "heavy", "feint": {"of": "heavy", "into": "sweep", "turns_s": 0.8}, "room": ["adds"]}
    ],
    "weakness": {"dtype": "", "open": true, "from": ["rumour"]},
-   "endings": [{"id": "take_a_cut", "kind": "bargain", "needs_known": false, "cost_cp": -40, "forfeit_reward": true, "result": "gone"}]
+   "endings": [{"id": "take_a_cut", "kind": "bargain", "needs_known": false, "cost_cp": -40, "forfeit_reward": true, "result": "gone"}],
+   "hall": {
+    "doc": "The sluice hall made for her (docs/cloud/db/LORDS_THREE.md): quays of a metre, a wheel, and a tide that rises by the glass. LordSluice plays it.",
+    "needs": "quay",
+    "play": "sluice",
+    "arrival": {"near": 3.5, "up_s": 1.8, "again_s": 0.8},
+    "strokes": {
+     "chain": {"read": "dodge", "guard_break": true, "low": true, "windup_k": 1.6, "damage_k": 1.0, "cone_deg": 0.0, "commit_s": 0.4, "reach_add_m": 0.0, "big": true},
+     "cutlass": {"read": "parry", "parry_reel_k": 1.8, "windup_k": 1.2, "damage_k": 0.9, "cone_deg": 60.0, "commit_s": 0.35, "reach_add_m": 0.1},
+     "hook": {"read": "dodge", "guard_break": true, "windup_k": 1.8, "damage_k": 0.8, "cone_deg": 20.0, "commit_s": 0.4, "reach_add_m": 1.0, "big": true}
+    },
+    "phases": [
+     {"at": 1.0, "own": "cutlass", "shows": 2, "windup_k": 1.0, "damage_k": 0.8, "strokes": ["cutlass", "chain", "cutlass"], "water_m": 0.0, "room": []},
+     {"at": 0.65, "own": "chain", "shows": 2, "deed": {"turns": 1}, "windup_k": 1.0, "damage_k": 0.85, "strokes": ["chain", "cutlass", "cutlass"], "water_m": 0.45, "room": []},
+     {"at": 0.35, "own": "swings_over", "shows": 2, "deed": {"turns": 2}, "windup_k": 1.0, "damage_k": 0.85, "strokes": ["cutlass", "chain"], "water_m": 1.6, "quays": true, "room": []}
+    ],
+    "endings": [
+     {"id": "take_a_cut", "kind": "bargain", "needs_known": false, "cost_cp": -40, "forfeit_reward": true, "result": "gone"},
+     {"id": "take_her_hand", "kind": "spare", "needs_known": false, "from_phase": 2, "forfeit_reward": true, "result": "gone"}
+    ],
+    "glass_s": 20.0,
+    "rise_mps": 0.14,
+    "falls_mps": 0.5,
+    "wade_k": 0.7,
+    "hook": {"from_m": 3.0, "to_m": 8.0, "every_s": 7.0, "stuck_s": 2.4, "moved_m": 1.0},
+    "quay": {"stays_s": 9.0, "swings_s": 1.1, "every_s": 1.4, "blows": 1},
+    "care": {"blows": [2, 2, 2], "back_m": 6.0, "mps": 6.0, "for_s": 1.8, "looks_s": 1.6, "guard_k": 0.4, "meets_m": 2.8},
+    "fence_k": 0.3, "open_s": 1.1,
+    "hangs": {"at": 0.15, "for_s": 9.0}
+   }
   },
   {
    "id": "goblin_warchief", "beginner": true, "body": "boss_goblin_warchief", "sim_archetype": "troll_matriarch", "kinds": ["warren", "mine", "cave", "delve_hold"], "factions": ["goblins"], "bodies": ["goblin_tribe", "hedge_goblin"],
@@ -252,7 +282,34 @@
    "endings": [
     {"id": "bring_the_roof", "kind": "trick", "needs_known": true, "forfeit_reward": true, "result": "slain"},
     {"id": "seal_it_in", "kind": "starve", "needs_known": false, "forfeit_reward": false, "result": "sealed"}
-   ]
+   ],
+   "hall": {
+    "doc": "The hall made for him (docs/cloud/db/LORDS_THREE.md): four pillars hold the roof. Where a place was laid out with the pieces it `needs` (plan.mission.boss.lord.pieces), these strokes, phases and endings stand in place of his own, and LordEvent plays the rest.",
+    "needs": "pillar",
+    "arrival": {"up_s": 2.6, "again_s": 1.0, "near": 9.0, "to_s": 4.5, "first": "fists"},
+    "strokes": {
+     "fists": {"read": "dodge", "guard_break": true, "windup_k": 1.25, "damage_k": 1.5, "cone_deg": 32.0, "commit_s": 0.45, "reach_add_m": 0.5, "big": true},
+     "swing": {"read": "parry", "parry_reel_k": 1.8, "windup_k": 1.05, "damage_k": 1.0, "cone_deg": 0.0, "commit_s": 0.4, "reach_add_m": 0.4},
+     "charge": {"read": "dodge", "guard_break": true, "windup_k": 1.45, "damage_k": 1.3, "cone_deg": 40.0, "commit_s": 0.45, "reach_add_m": 0.0, "big": true},
+     "club": {"read": "dodge", "guard_break": true, "windup_k": 1.7, "damage_k": 1.3, "cone_deg": 170.0, "commit_s": 0.6, "reach_add_m": 2.4, "big": true, "shown": "sweep", "stones": 4}
+    },
+    "phases": [
+     {"at": 1.0, "own": "fists", "shows": 2, "windup_k": 1.0, "damage_k": 0.75, "strokes": ["fists", "swing", "fists"], "breaks": ["fists", "charge"], "charge": true, "room": []},
+     {"at": 0.6, "own": "charge", "shows": 2, "deed": {"down": 1}, "windup_k": 0.95, "damage_k": 0.9, "strokes": ["swing", "fists", "swing"], "breaks": ["charge"], "charge": true, "room": []},
+     {"at": 0.3, "own": "club", "shows": 2, "deed": {"down": 2}, "windup_k": 0.95, "damage_k": 1.0, "strokes": ["club", "swing", "club"], "breaks": ["club"], "tears": true, "room": []}
+    ],
+    "endings": [
+     {"id": "seal_it_in", "kind": "starve", "needs_known": false, "forfeit_reward": false, "result": "sealed"}
+    ],
+    "charge": {"from_m": 6.5, "to_m": 18.0, "far_m": 14.0, "over_m": 3.0, "wide_k": 0.6, "mps": 7.5, "every_s": 9.0, "slam_s": 1.8, "wall_s": 1.0, "miss_s": 1.0},
+    "stuck_s": 2.2,
+    "patience_s": 1.2,
+    "care": {"blows": [4, 2, 2], "back_m": 9.5, "mps": 6.5, "for_s": 2.2, "looks_s": 1.2, "guard_k": 0.4, "tears_k": 0.35, "held_blows": 3, "from_m": 2.5},
+    "roof": {"warn_s": 1.6, "tear_s": 6.0, "lord_first": 0.2, "lord": 0.25, "lord_torn": 0.12, "others": 0.8, "hero": 25.0},
+    "most_down": 3,
+    "end": "stone",
+    "stone_s": 3.0
+   }
   },
   {
    "id": "rat_king", "beginner": true, "body": "boss_rat_king", "kinds": ["sewer", "warren", "oubliette"], "factions": ["vermin"], "bodies": ["rat_king", "giant_rat"],
@@ -359,14 +416,34 @@
     {"at": 0.33, "windup_k": 0.88, "damage_k": 1.3, "sig": "sweep", "sig2": "heavy", "feint": {"of": "heavy", "into": "sweep", "turns_s": 0.8}, "room": ["dark", "fire"]}
    ],
    "weakness": {"dtype": "", "open": true, "from": ["rumour", "record", "survivor"]},
-   "endings": [{"id": "tribute", "kind": "bargain", "needs_known": false, "cost_cp": 120, "forfeit_reward": true, "result": "gone"}]
+   "endings": [{"id": "tribute", "kind": "bargain", "needs_known": false, "cost_cp": 120, "forfeit_reward": true, "result": "gone"}],
+   "hall": {
+    "doc": "The roost made for it (docs/cloud/db/LORDS_THREE.md): standing stones on a bow about the hoard, each good for two breaths. LordRoost plays it.",
+    "needs": "stone",
+    "play": "roost",
+    "arrival": {"near": 5.0, "shadow_s": 1.8, "again_s": 0.8, "lands_s": 1.4},
+    "offer_s": 9.0,
+    "strokes": {
+     "bite": {"read": "parry", "parry_reel_k": 1.6, "windup_k": 1.0, "damage_k": 1.0, "cone_deg": 34.0, "commit_s": 0.4, "reach_add_m": 0.6},
+     "tail": {"read": "dodge", "guard_break": true, "windup_k": 1.05, "damage_k": 1.2, "cone_deg": 0.0, "commit_s": 0.4, "reach_add_m": 0.0, "big": true},
+     "breath": {"read": "hide", "guard_break": true, "windup_k": 1.9, "damage_k": 0.0, "cone_deg": 60.0, "commit_s": 0.5, "reach_add_m": 1.0, "big": true}
+    },
+    "phases": [
+     {"at": 1.0, "own": "breath", "shows": 2, "windup_k": 1.0, "damage_k": 0.5, "strokes": ["bite", "tail", "bite"], "room": []},
+     {"at": 0.66, "own": "pass", "shows": 2, "windup_k": 0.95, "damage_k": 0.55, "strokes": ["bite", "bite", "tail"], "flies": true, "room": []},
+     {"at": 0.33, "own": "breath", "shows": 2, "windup_k": 0.95, "damage_k": 0.6, "strokes": ["tail", "bite"], "keeps": true, "room": []}
+    ],
+    "breath": {"warn_s": 1.8, "for_s": 2.5, "tick_s": 0.25, "hurt": 7.0, "cone_deg": 60.0, "far_m": 13.0, "near_m": 0.6, "stays_s": 4.0, "glow_hurt": 3.0, "open_s": 2.0, "every_s": 8.0},
+    "flight": {"passes": 2, "hover_s": 2.2, "shade_s": 1.5, "mps": 15.0, "high_m": 4.5, "wide_m": 1.9, "burns_s": 60.0, "hits": 3, "fall_s": 3.0},
+    "guard": {"keep_m": 6.0, "every_s": 4.5}
+   }
   },
   {
    "id": "hive_queen", "body": "boss_hive_queen", "band_k": 0.95, "kinds": ["insect_hive"], "factions": [], "bodies": ["wasp_queen", "giant_termite", "giant_spider", "ettercap", "gloom_moth"], "any_body": true,
    "named": false, "hp_k": 2.8, "poise": 35,
    "phases": [
-    {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "sweep", "sig2": "heavy", "room": ["adds"]},
-    {"at": 0.5, "windup_k": 0.88, "damage_k": 1.2, "sig": "heavy", "feint": {"of": "heavy", "into": "sweep", "turns_s": 0.8}, "room": ["dark"]}
+    {"at": 1.0, "windup_k": 1.0, "damage_k": 1.3, "sig": "sweep", "sig2": "heavy", "room": ["adds"]},
+    {"at": 0.5, "windup_k": 0.88, "damage_k": 1.45, "sig": "heavy", "feint": {"of": "heavy", "into": "sweep", "turns_s": 0.8}, "room": ["dark"]}
    ],
    "weakness": {"dtype": "heat", "open": false, "from": ["rumour"]},
    "endings": [{"id": "smoke_it_out", "kind": "starve", "needs_known": false, "forfeit_reward": false, "result": "sealed"}]
@@ -397,9 +474,9 @@
    "id": "rime_wight", "body": "boss_rime_wight", "kinds": ["ice_cavern"], "factions": ["great_beast", "beasts"], "bodies": ["ice_wight", "frost_giant", "yeti", "wendigo", "frost_wyrm"], "any_body": true,
    "named": false, "hp_k": 3.0, "poise": 80,
    "phases": [
-    {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},
-    {"at": 0.6, "windup_k": 0.92, "damage_k": 1.15, "sig": "sweep", "sig2": "heavy", "room": ["collapse"]},
-    {"at": 0.3, "windup_k": 0.86, "damage_k": 1.25, "sig": "heavy", "feint": {"of": "heavy", "into": "sweep", "turns_s": 0.8, "reach_m": 2.41, "cone_deg": 150.0}, "room": ["dark"]}
+    {"at": 1.0, "windup_k": 1.0, "damage_k": 1.25, "sig": "heavy", "room": []},
+    {"at": 0.6, "windup_k": 0.92, "damage_k": 1.35, "sig": "sweep", "sig2": "heavy", "room": ["collapse"]},
+    {"at": 0.3, "windup_k": 0.86, "damage_k": 1.4, "sig": "heavy", "feint": {"of": "heavy", "into": "sweep", "turns_s": 0.8, "reach_m": 2.41, "cone_deg": 150.0}, "room": ["dark"]}
    ],
    "weakness": {"dtype": "heat", "open": false, "from": ["rumour"]},
    "endings": [{"id": "return_the_crown", "kind": "rest", "needs_known": true, "forfeit_reward": true, "result": "gone"}]

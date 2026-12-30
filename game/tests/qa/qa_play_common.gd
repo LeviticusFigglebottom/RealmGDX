@@ -671,6 +671,8 @@ func sleep_flagon() -> int:
 		pr = v.hud._resolve_parent_proximity_prompt(v, v.player_actor.global_position) if v.hud.has_method(&"_resolve_parent_proximity_prompt") else ""
 		if pr.containsn("Rest at the tavern"):
 			break
+	if FlagonDoor.of(v).own_hall():      # a journey of the town's own hall: the bed is asked for at the bar
+		await LJ.stand_for_rest(tree, v)
 	await press(&"interact")
 	await LJ.answer_inn(tree, v)   # lane N time: the Flagon asks first (by day "until dusk", then "sleep")
 	await frames(6)

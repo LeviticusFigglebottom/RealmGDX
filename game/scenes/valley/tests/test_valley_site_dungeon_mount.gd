@@ -517,7 +517,9 @@ func _region_on() -> void:
 	# a block the pager's workers are making just now is nobody's yet; it is somebody's a moment later. A leak stays.
 	var left := _new_loose(vw, had)
 	var t_loose := Time.get_ticks_msec()
-	while not left.is_empty() and Time.get_ticks_msec() - t_loose < 8000:
+	# (Since a level nobody wants is let be, no frame waits below any more, and the open country's workers come to their blocks
+	# later: 14 s measured beside another game on four cores, and then nothing is left.)
+	while not left.is_empty() and Time.get_ticks_msec() - t_loose < 60000:
 		await process_frame
 		left = _new_loose(vw, had)
 	_ok(sd.slots.is_empty() and left.is_empty() and _site_kids(barrow_root) == 0,
@@ -530,7 +532,7 @@ func _region_on() -> void:
 	alike.name = "Flora_9_0"
 	left = _new_loose(vw, had)
 	t_loose = Time.get_ticks_msec()
-	while left.size() > 2 and Time.get_ticks_msec() - t_loose < 8000:      # what the workers are making just now, as above
+	while left.size() > 2 and Time.get_ticks_msec() - t_loose < 60000:      # what the workers are making just now, as above
 		await process_frame
 		left = _new_loose(vw, had)
 	_ok(left.size() == 2 and left.has("DungeonSlot_1 (Node3D)") and left.has("Flora_9_0 (StaticBody3D)"), "SM8 two planted orphans are both counted (%s)" % ", ".join(left))
@@ -571,6 +573,8 @@ func _new_loose(vw: ValleyWorld, had: Dictionary) -> Array[String]:
 		if had.has(oid):
 			continue
 		var n := instance_from_id(oid) as Node
+		if n == null:                    # a worker was done with it while this was being counted
+			continue
 		var sc := n.get_script() as Script
 		left.append("%s (%s%s)" % [n.name, n.get_class(), " " + sc.resource_path.get_file() if sc != null else ""])
 	return left

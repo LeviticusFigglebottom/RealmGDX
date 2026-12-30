@@ -7,6 +7,7 @@ extends Node
 
 const NODE_NAME := "WeHandLight"
 const AT := Vector3(0.34, 0.95, 0.16)         # beside the left hip, in the body's own frame
+const REACH_M := 9.0
 const DROWN := 0.5                            # this much of a flame's heat taken by the rain puts a torch out
 
 var host: Node = null
@@ -55,6 +56,7 @@ static func drowns(valley: Node, it: ItemModel) -> bool:
 
 func put_out() -> void:
 	lit = 0
+	_tell(false)
 	if _node != null and is_instance_valid(_node):
 		_node.queue_free()
 	_node = null
@@ -63,6 +65,19 @@ func put_out() -> void:
 
 static func _open_flame(it: ItemModel) -> bool:
 	return it.base_id in (WeatherActs.rules().get("open_flames", []) as Array)
+
+
+## What the rules know of light (ValleyWorld.light_here: which beast shuns a flame, which goes to it).
+func _tell(on: bool) -> void:
+	var w: Variant = host.get(&"world") if is_instance_valid(host) else null
+	var here: Variant = (w as Object).get(&"light_here") if w is Object and is_instance_valid(w) else null
+	if not (here is LightHere):
+		return
+	var slot := int(host.get(&"local_slot"))
+	if on and _node != null and is_instance_valid(_node) and _node.is_inside_tree():
+		(here as LightHere).carry(slot, _node.global_position + Vector3(0.0, 0.35, 0.0), REACH_M)
+	else:
+		(here as LightHere).put_out(slot)
 
 
 func _raining() -> bool:
@@ -87,7 +102,7 @@ func _make(it: ItemModel) -> void:
 	_light = OmniLight3D.new()
 	_light.light_color = Color(1.0, 0.76, 0.42)
 	_light.light_energy = 1.8
-	_light.omni_range = 9.0
+	_light.omni_range = REACH_M
 	_light.shadow_enabled = false
 	_light.position = Vector3(0.0, 0.35, 0.1)
 	_node.add_child(_light)
@@ -118,6 +133,7 @@ static func _torch() -> MeshInstance3D:
 func _process(dt: float) -> void:
 	if lit == 0:
 		return
+	_tell(true)
 	_acc += dt
 	if _acc < 0.5:
 		return

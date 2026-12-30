@@ -97,8 +97,10 @@ static func add_house(s: Object, doc: Dictionary) -> int:
 		if actors.any(func(a: Array) -> bool: return int(a[0]) == 0):
 			continue
 		var at := int(s.tick) - int(ev["ago"])
+		# An old matter of the house is made up among them: the watch of the town does not go out for it. (Told of it by night, all four
+		# guards went after Brannoc on the same tick and never came back from it, and no crime of the player's was answered.)
 		var id: int = s.emit_event(&"Deed", actors, int(s.place_by_key(StringName(String(ev["place"])))), int(float(ev["magnitude"]) * 65536.0),
-			StringName(String(ev["subkind"])), [0, 0], [0, 0], E.E_DEED | (E.E_SECRET if bool(ev.get("secret", false)) else E.E_WITNESSED),
+			StringName(String(ev["subkind"])), [0, 0], [0, E.DF_SETTLED], E.E_DEED | (E.E_SECRET if bool(ev.get("secret", false)) else E.E_WITNESSED),
 			E.O_CHRONICLE, E.deed_kind(StringName(String(ev["deed"]))), at)
 		for h: Array in ev["holders"]:
 			var who := int(s.person_by_key(StringName(String(h[0]))))
@@ -155,6 +157,27 @@ static func observers_from_residents(store: Object, residents: Object) -> Array:
 			"facing": Vector3(sin(yaw), 0.0, cos(yaw)), "awake": true,
 			"activity": String(a.get(&"activity")), "phase": String(phase)})
 	return out
+
+
+## Those a barking dog at `dog` has out of bed: the `most` nearest residents who are at home within `reach` metres of it,
+## at the window or the door, looking to where it barks (YardAnimals.barking_near). They see and tell like anybody.
+static func observers_woken(store: Object, residents: Object, dog: Vector2, reach: float, most: int) -> Array:
+	var rows: Array = []
+	if dog == Vector2.INF or residents == null or not is_instance_valid(residents):
+		return rows
+	for a: Object in residents.get(&"agents"):
+		if StringName(a.get(&"phase")) != &"indoors":
+			continue
+		var p := a.get(&"pos") as Vector3
+		var d := Vector2(p.x, p.z).distance_to(dog)
+		var id: int = store.person_by_key(StringName(String(a.get(&"key")))) if d <= reach else 0
+		if id == 0:
+			continue
+		var look := Vector3(dog.x - p.x, 0.0, dog.y - p.z)
+		rows.append({"id": id, "key": String(a.get(&"key")), "pos": p + Vector3(0.0, EYE_M, 0.0), "facing": look.normalized() if d > 0.05 else Vector3.FORWARD,
+			"awake": true, "activity": "woken", "phase": "woken", "d": d})
+	rows.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return x.d < y.d or (x.d == y.d and int(x.id) < int(y.id)))
+	return rows.slice(0, most)
 
 
 ## The same from the schedule alone (headless): each resident stands at their activity's anchor and faces its face
