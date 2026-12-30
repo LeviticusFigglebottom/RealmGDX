@@ -131,6 +131,7 @@
 | test_playtest3_wave1 | 6cde8006 | pass | 60 | 5.2 | 0 |
 | test_rumours_model | 6cde8006 | pass | 36 | 3.1 | 0 |
 | test_story_claim | 6cde8006 | pass | 36 | 3.1 | 0 |
+| test_rooms_kinds_2 (once more) | 6cde8006 | **FAIL** rc=1 | 148 | 3.2 | 0 |
 
 **test_n_bread_eases_e2e [--fixed-fps 60]** @ 6cde8006 (rc=2, 157 s)
 ```
@@ -312,6 +313,11 @@ RESULT town_plans 3 FAILED
 ```
 
 **test_rooms_kinds_2** @ 6cde8006 (rc=1, 150 s)
+```
+  [FAIL] ROOM trading_post         1 P open 28 taken 30% uses 2 pieces 12 | way 1 | loose 1 moved [["barrel",[0,2]]] left [] # way: shop_counter_merchant 12
+```
+
+**test_rooms_kinds_2 (once more)** @ 6cde8006 (rc=1, 148 s)
 ```
   [FAIL] ROOM trading_post         1 P open 28 taken 30% uses 2 pieces 12 | way 1 | loose 1 moved [["barrel",[0,2]]] left [] # way: shop_counter_merchant 12
 ```
