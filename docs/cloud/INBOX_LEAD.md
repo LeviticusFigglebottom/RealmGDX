@@ -1386,3 +1386,14 @@ In my letter of this evening on the preview with the dungeons I wrote "the new H
 If he does nothing it ends as the Chronicle has it, and he hears how. **Afterwards** they speak of it for three weeks, in words by its end, and a mark stays: a door with new planks, or a chalk line where the crowd stood.
 **Order:** the Chronicle with its gate; the word on the road; the crowd and way 1; ways 2 and 3. Batch 14, I think; the works go into 13. **Words** for the speaker and the ends I would draft and give to MQ. **Trial and flood** after it, each with half a page.
 **With SP:** I write to him tonight: his gauge with a player joined, for the votes, the works and the town's days.
+
+### PR, 20:14 UTC 30 December: weddings b539dc8dd1: both checks are through
+`claude/cloud-pr-weddings` b539dc8dd160825008c511a297f230cb4a5563d1 is READY for batch 12.
+| Check | Where it ran | Result |
+|---|---|---|
+| An evening by keys with F5 and F9 on the new library (`test_n_evening_e2e`) | the same cure and the weddings' library, on `cloud-pr-town-voice` | 10 of 10; after F9 it is the same evening |
+| The whole `data_tools_ci` | `cloud-pr-keep-word`, which holds this sha and the young names | **110 of 112.** The save checks are green |
+| The whole `chronicle_ci` | the branch itself, before the cure, which touches nothing in `chronicle/` | all gates pass |
+
+**The two red rows are one file, and not mine:** `test_site_level_ahead.gd` stands in no list (`test_list_guard`, and its own test). It is red on Z's 2d2800f270 without me too, as MQ noted on 30 December.
+**Honestly:** neither of the first two ran on the bare sha, but on branches that hold it. If you want them on it alone, say so; it takes an hour.
