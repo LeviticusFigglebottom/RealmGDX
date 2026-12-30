@@ -176,6 +176,8 @@ static func lay(seed_v: int, half: float, basin_half: float, climate_c: float, m
 ## its bank's (`shape`, riv), and a way cut through it broke off in a step.
 static func _landings(seed_v: int, bare: Dictionary, isles: PackedFloat32Array, river: Callable) -> PackedFloat32Array:
 	var out := PackedFloat32Array()
+	var own := PackedFloat64Array()
+	own.resize(T_N)
 	for k in range(0, isles.size(), 5):
 		var r := isles[k + 2]
 		var sides := maxi(2, int(ceilf(TAU * r / LANDING_M)))
@@ -184,6 +186,8 @@ static func _landings(seed_v: int, bare: Dictionary, isles: PackedFloat32Array, 
 			var c2 := SettlementCity.round24()[int(roundf(ang / TAU * 24.0)) % 24]
 			var p2 := Vector2(isles[k] + c2.x * r, isles[k + 1] + c2.y * r * isles[k + 3])
 			var in_to := Vector2(isles[k], isles[k + 1]) - p2
+			if edge(bare["num"], bare["tab"], p2.x, p2.y, own) < -6.0:      # the land's own shore has taken this side of it
+				continue
 			_add_landing(out, p2, in_to.normalized(), in_to.length())
 	var g: PackedFloat32Array = bare["num"]
 	var tab: PackedFloat32Array = bare["tab"]
@@ -504,8 +508,9 @@ static func _isle(tab: PackedFloat32Array, x0: float, z0: float, nx: int, nz: in
 			var dx := x0 + float(c) * CELL_M - isles[k]
 			var dz := (z0 + float(j) * CELL_M - isles[k + 1]) / flat
 			var b := (j * nx + c) * T_N
-			var e := (r - sqrt(dx * dx + dz * dz)) * flat
-			if e > tab[b + T_EDGE] and tab[b + T_EDGE] < -20.0:
+			# Twenty metres of water stay between it and the land, and its own shore runs along them: it was cut off there in a wall.
+			var e := minf((r - sqrt(dx * dx + dz * dz)) * flat, -tab[b + T_EDGE] - 20.0)
+			if e > tab[b + T_EDGE]:
 				tab[b + T_EDGE] = e
 				tab[b + T_BEACH] = 0.35
 				tab[b + T_CLIFF] = 0.65
