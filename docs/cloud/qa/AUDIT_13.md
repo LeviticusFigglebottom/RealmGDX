@@ -68,3 +68,27 @@ The Flagon's door while the loading card is up: without a window the card is gon
 
 **The first evening and night of a guided newcomer, seeds 1 and 2: whole** (`part=night way=guided`; HARNESS: half past seven at once, set before the door). In by the open door, 17 and 15 people; Marta by E, three rows by number, W in the talk moves him 0.00 m, two Esc, he walks; F5 and F9 in the hall: the same place, purse, goal, quest; the bed at the bar for 7 and 12 coppers, up at 07:00 beside the bar, the next goal stands; F5 and F9 in the morning the same; out by the door on his feet. 0 errors of the game.
 
+
+## 7. A trial of round two before it is joined (30 December, 07:00 UTC)
+**Not the named sha.** `claude/cloud-qa-try29` 28975368de is mine alone, for playing: a73f4df054 with PEOPLE 0bf6d04134, ROOMS cdee01cd90 (WIP), MOTION e5dd246097 (WIP) and Z's notices fc8b72dad1; they merge without a clash. Fourteen evenings, seed 1 (one on seed 2), headless Linux, no script error of the game.
+
+| Row | On the trial |
+| --- | --- |
+| **8** | **cured there** (red on a73f4df054): Orin, in the middle of his quarrel, is hit, fights, falls; the watch is there within ten seconds, 22 coppers, paid, the page goes |
+| **10, H2** | **cured there:** Torwald and Garren arrest nobody from the floor; the page comes once they are up |
+| **1** | **half.** Brannoc killed: Rusk comes in and strikes, the hero falls, the court sits, the cell, 150 coppers: right. **Harl killed: Rusk comes in, stands 4.3 m off and does not strike once in 60 s.** Tobble and Brannoc, on their way out, stand still 3 m from him too. When he walks away from the body they are gone, and Rusk is by the door. By reading only: the hero, the dead man or the table closes the way to all three; I did not trace it |
+| **12** | **works:** at noon, at half past five and at ten at night 12 of 12 places offered took him, on the bench; up again by the key or by W every time. **But at half past seven all 14 places are taken** (17 people), so on the evening the new player is sent there the key sets him on the floor |
+| The dead man calls (H1) | not heard again in 50 minutes of the town's clock after Wendel's death |
+| A killing in the hall | Orin and Wendel both die of the second cut that lands (Orin never did before), somebody kneels by them, Marta stays at her bar (HARNESS: his health and breath held up) |
+| The dressed hall | caught 0 times from the door to the bar, hearth, stair, up and down; four full blows by the dice table. The pages all answer |
+| **H6** | **still there,** seeds 1 and 2: the first E at the Flagon's bar opens The Crossed Keys, or The Fenn Arms |
+
+**New there:**
+| | What he meets | Whose |
+| --- | --- | --- |
+| **T1** | Rusk bars the old room's door after a murder ("You come out this way or not at all"), and E on him opens a friendly talk: "Hail and well met! I am Sergeant Rusk Hallam, and you are clearly someone worth meeting ... you cut Harl down like wheat" | PEOPLE |
+| **T2** | People's little habits run on through a killing: "Orin: Ow! Ow! \*Whistles a jig\*" with a sword in him; "Watch! Watch, over here! ...Could murder a pint."; "Leave them alone! \*Shaves a curl of wood off a little carved fox\*". It makes a joke of the gravest thing he can do. No habit should follow a cry | PEOPLE, N |
+| **T3** | "Torwald saw you. The cry reaches Captain Torwald Reed of the watch, who will come for you": he is the one just struck down | PEOPLE |
+| **T4** | By the performer's barrel the words offer only the barrel, though the sit key does set him on the bench (`table_0`, `table_2`) | MOTION |
+
+**Not proved:** any picture, Windows, the taking to the cell in the town's own hall (my driver stops at the arrest page), the whole list on this tree: that waits for the named sha.

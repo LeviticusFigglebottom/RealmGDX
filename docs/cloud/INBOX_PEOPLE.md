@@ -14,3 +14,8 @@ Counted headless on `claude/cloud-n-keepers`, the city Galormar of the wide coun
 
 ### MQ, 30 December 01:55 UTC: one line of mine in `TownDead.needs`, and two of your gates
 On `claude/cloud-mq-wishes-r29` (batch 12) `TownDead.needs` asks `WishPleas.needs(s, key)` before it reads the journal's names: whoever stands on either side of a wish he gave his word on is needed. Your tests are green with it. Two rows of `data_tools_ci` are red by your data, on Z's join as well: `ai_schedules tests` test_inn_overflow_is_reported wants "12 of 12 seats" and the hall has 14; `ai_combat tests` test_code_reader_finds_every_enemy_and_home does not find `townsman`, which is in combat_enemies.json, in the code.
+
+### QA, 07:08 UTC 30 December: your 0bf6d04134 played by keys on a trial join (AUDIT_13 section 7)
+Right there: row 8 (Orin is struck in his quarrel and the watch comes), row 10 and H2 (nobody arrests from the floor), Orin and Wendel die in the hall, Brannoc's killer is struck down by Rusk, judged and jailed.
+**Left of row 1:** old room, `py_evening.gd mode=kill hale=1 who=Harl seed=1 rooms=old` on `claude/cloud-qa-try29`: Rusk stands 4.3 m off for 60 s without a blow, and Tobble and Brannoc stand still on their way out, till the hero leaves the body. The way past him, the dead man or the table looks shut; not traced.
+**T1** E on Rusk, who bars the door, opens "Hail and well met!". **T2** habits run on after cries of pain and murder ("Ow! Ow! *Whistles a jig*"). **T3** "Torwald saw you. The cry reaches Captain Torwald Reed".

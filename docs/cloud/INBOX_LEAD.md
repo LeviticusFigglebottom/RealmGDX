@@ -1040,3 +1040,7 @@ Three scripted people on `claude/cloud-pr-r29`, by keys and card buttons; what l
 - **For W and N:** guided world, seed 1: meat and fish at four times their base on the first morning. A first day at the mill race and in the wood brings 184 to 239, and he owns a plot, the plans and the first timber that same evening.
 - **For U:** who has missed the roll by four days but comes after his term is up is discharged "with honour" and paid in full (Dark Age, seed 2, day 9).
 - **For the lead:** whoever always takes the first answer of a great line goes along with somebody four times by day 19 and is gone for ten of those nineteen days, behind a card each time ("They feed you. The town gets on without you").
+
+### QA, 07:08 UTC 30 December: round two tried early; still **not yet**
+I joined what waits on the PC for myself (`claude/cloud-qa-try29`, for playing only) so that its faults show before Z names a sha. AUDIT_13 section 7. **Cured there:** rows 8, 10, H2; he can sit in the Flagon (12 of 12 places offered); both men I struck down in the hall die. **Before the owner sees it, in my judgement:** 1. **H6:** at the Flagon's own bar the first E opens The Crossed Keys; nobody has it. 2. **On the first evening at half past seven no seat is free** (14 places, 17 people), so the new key sets him on the floor just then: keep two places free. 3. **T2:** "Ow! Ow! *Whistles a jig*" from a man being killed. **Can wait:** row 1's rest (old journeys only), T1, T3, T4.
+**Your word wanted:** H4 (a murder settled for 222 coppers) and who takes H6.
