@@ -1725,7 +1725,8 @@ func _banner_time_of_day(chronicle: Object) -> String:
 		if rig_o.has_method(&"get_time_of_day_label"):
 			var lbl := String(rig_o.call(&"get_time_of_day_label"))
 			if lbl.strip_edges() != "":
-				return lbl
+				var sky: Dictionary = rig_o.call(&"get_rig_telemetry") if rig_o.has_method(&"get_rig_telemetry") else {}
+				return under_the_sky(lbl, float(sky.get("hour_f", 12.0)), String(sky.get("weather_state", "clear")))
 		if rig_o.has_method(&"get_hour"):
 			return time_of_day_for_hour(float(rig_o.call(&"get_hour")))
 		if rig_o.has_method(&"get_rig_telemetry"):
@@ -1733,6 +1734,20 @@ func _banner_time_of_day(chronicle: Object) -> String:
 			if tel is Dictionary and (tel as Dictionary).has("hour"):
 				return time_of_day_for_hour(float((tel as Dictionary)["hour"]) + float((tel as Dictionary).get("minute", 0)) / 60.0)
 	return _poetic_time_of_day(chronicle)
+
+
+const SKIES: Array[String] = ["overcast", "fog", "rain", "storm", "snow", "blizzard"]
+
+
+## The hours' own titles tell of light (stars, gold, a high sun): under any other sky the plain hour and the weather stand there.
+static func under_the_sky(lbl: String, hour_f: float, state: String) -> String:
+	if not state in SKIES:
+		return lbl
+	var part := "night"
+	for p: Array in [[5.0, "dawn"], [8.0, "morning"], [12.0, "midday"], [15.0, "afternoon"], [17.5, "dusk"], [20.9, "night"]]:
+		if fposmod(hour_f + 0.0001, 24.0) >= float(p[0]):
+			part = p[1]
+	return ScreenWords.w("valley.hud.hour_and_sky", {"hour": ScreenWords.w("valley.hud.hour." + part), "sky": ScreenWords.w("valley.hud.sky." + state)})
 
 
 static func time_of_day_for_hour(hour_f: float) -> String:
