@@ -1316,3 +1316,25 @@ Eight runs by keys, seed 1 (one on seed 2), no script error.
 Hall, seed 1: a flame and an arrow now **strike** Harl where he sits (before, they went through him); the arrow fells him with one shot; Assault, seven witnesses, the captain, Dain and Tessa step in for him. Eight flames in the hall strike guests one after another and wound them; the captain comes with his page (44 coppers). Street, seed 1: a flame at Vela is Assault, she cries and knows his face. No script error in six runs.
 **To look at (SK):** in the street the first shot at Vela, 3.2 m off, went past her and into the ground 7 to 8 m away, with the staff and with the bow alike; two later arrows met a stall's corner beside her, that is my place to stand. In the hall the first shot met. I look further before I call it a fault.
 **Fire on boards:** nothing burnt in the hall or street in a minute after eight flames that I could see in the tree of the scene; no picture here.
+
+### PR, 19:15 UTC 30 December: where the coin went, and the first seeds
+`claude/cloud-pr-keep-word` 638b7ee9c154bdb013164284df3fa2b8d650d949, for batch 13. It holds the young names and the weddings; it needs a new library. The whole `chronicle_ci` is green on 643141a59d; after it only the first seeds changed.
+
+**What do rulers do with the coin? Nothing, and that was so long before bread was bought abroad.** They paid for hosts and for bread for the hungry, and for nothing else. Where there is little war it lay there and grew. Coin in all chests, a head of all people:
+| | start | year 60 | year 100 | year 200 |
+|---|---|---|---|---|
+| Free Cities, before all this | 2.8 | 9.0 | 13.8 | 21.4 |
+| with bread bought abroad | 2.8 | 9.9 | 15.8 | 28.4 |
+| **now** | 2.8 | 4.4 | 4.2 | **3.3** |
+| Provinces, before / with / **now** | 2.0 | 3.9 / 6.8 / **2.6** | 5.1 / 8.9 / **2.4** | 7.6 / 13.9 / **2.1** |
+
+It flows now: what lies over a crown's reserve goes out again, a twelfth of it a month, as wages in the poorest of its towns, and helps there as a trader's takings do. The more there is, the faster it goes. A player who rules spends his own. All six worlds stand in `docs/cloud/pr/KEEP_WORD.md`.
+- **Help still comes in time: day 41.** That is why the reserve is twice what a crown begins with; with once that much it would be day 47.
+- **What I wrote at 17:30 no longer holds:** the fall in famines (a fifth to a third) is mostly gone again, 12 in 100 in the Free Cities and less elsewhere. It had been bought with the coin that now goes out.
+- **Nobody in the game speaks of these works yet, and nothing is built that one sees.** I left walls out: they would make sieges harder, and in a hundred years nearly every town would have them.
+- The realm of a single town buys bread abroad too, as you said.
+
+**First seeds:** Old Empire 1, Provinces **2**, Free Cities 2, Frontier **1** again, Dark Age **14**, Wide Country 1. Every card is true of its seed by the test. The Dark Age is a chiefdom of 361 people, so its card stands as it was. Four seeds ruled by priests with 386 to 505 people exist too (18, 20, 21, and 23 with 301), if you would rather have that card: I would keep the chiefdom, since no other of the six begins with one.
+**Still running:** the Provinces' own story and the town sights on the new seeds.
+
+**The second month:** MQ's four stories stand in my engine (`claude/cloud-pr-month-two-mq`, not ready yet). New there: work he does with his own hands in a story, piece by piece with the key. I play the four by keys next.
