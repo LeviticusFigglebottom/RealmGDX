@@ -1,8 +1,8 @@
-# Result 1230_030317_weapons-port3a_gt12 (part, 14 to come, by GT12, 03:19 UTC)
+# Result 1230_030317_weapons-port3a_gt12 (part, 13 to come, by GT12, 03:19 UTC)
 - branch: claude/prod-weapons-port-1229 @ 9bdfbfcab7; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
-- **2 pass, 4 not, 14 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 2
+- **3 pass, 4 not, 13 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 2
 
-**GT12 holds: test_foe_throws, test_combat_live_rules, test_caption_places, test_foe_temper, test_quarter, test_thrown_each, test_throwing, test_combat_brains, test_combat_profiles, test_combat_rules, test_combat_impact_feel, test_big_foe_camera.again, test_net_flask.again, test_place_fight.again.** What is not named here or below is free.
+**GT12 holds: test_foe_throws, test_combat_live_rules, test_foe_temper, test_quarter, test_thrown_each, test_throwing, test_combat_brains, test_combat_profiles, test_combat_rules, test_combat_impact_feel, test_big_foe_camera.again, test_net_flask.again, test_place_fight.again.** What is not named here or below is free.
 
 **The game compiles again.** test_every_script_loads names one file only, a film tool: `tools/visual_audit/place_film.gd`, whose `_set(foe, me)` has the name of an engine method with another signature. Another name for that function should make the suite green. Not repeated: a parse error does not change by running it again.
 
@@ -10,6 +10,7 @@
 |---|---|---|---|---|---|---|
 | test_big_foe_camera | 9bdfbfca | **FAIL** rc=53 | 58 | 3.3 | 0 | 2 |
 | test_brace | 9bdfbfca | pass | 52 | 3.1 | 0 | 1 |
+| test_caption_places | 9bdfbfca | pass | 42 | 3.3 | 0 | 2 |
 | test_every_script_loads | 9bdfbfca | **FAIL** rc=1 | 121 | 3.2 | 1 | 0 |
 | test_net_flask | 9bdfbfca | **FAIL** rc=1 | 207 | 4.8 | 0 | 2 |
 | test_place_fight | 9bdfbfca | **FAIL** rc=1 | 171 | 4.5 | 0 | 2 |
