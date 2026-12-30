@@ -61,11 +61,14 @@ static func wheel_pole(c: PoiCanvas, x: float, z: float) -> void:
 	var g := c.ground_at(i, k)
 	var t := g + c.rint(30, 40)
 	c.fill("deadwood", i - 1, g - 4, k - 1, i, t, k)
-	for q in 40:
+	var fine := PoiFine.on(c)
+	if fine:
+		PoiFine.put(c, "wheel", c.at_m(i, t, k) + Vector3(0, 0.10, 0), Basis(Vector3.RIGHT, PI * 0.5 + 0.06), {"r": 0.94, "wood": "deadwood", "metal": "rust", "gone": 2})
+	for q in (0 if fine else 40):
 		var a := float(q) * TAU / 40.0
 		var p := Vector2i(i + int(roundf(cos(a) * 7.0)), k + int(roundf(sin(a) * 7.0)))
 		c.fill("deadwood", p.x - 1, t, p.y - 1, p.x, t + 1, p.y)
-	for b in 4:
+	for b in (0 if fine else 4):
 		var d := Vector2(cos(float(b) * PI / 4.0), sin(float(b) * PI / 4.0)) * 7.0
 		D.line(c, "deadwood", Vector3(i - d.x, t, k - d.y), Vector3(i + d.x, t, k + d.y), 1)
 	c.disc("straw", i, k, 4.0, t + 1, t + 2, 1)

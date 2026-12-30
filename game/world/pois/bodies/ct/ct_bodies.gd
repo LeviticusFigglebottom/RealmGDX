@@ -334,6 +334,9 @@ static func shelf(c: PoiCanvas, x0: int, x1: int, y: int, z: int, things: Array,
 
 
 static func barrel(c: PoiCanvas, x: int, z: int, y := 0, hv := 7) -> void:
+	if PoiFine.on(c):
+		PoiFine.put(c, "barrel", c.at_m(c.cx + x, c.gy + y, c.cz + z), Basis(Vector3.UP, c.h(x, z, 61) * TAU), {"h": float(hv) * PoiCanvas.S, "r": 0.30})
+		return
 	c.disc("plank", c.cx + x, c.cz + z, 2.6, c.gy + y, c.gy + y + hv - 1, hv)
 	c.ring(PoiCanvas.METAL, c.cx + x, c.cz + z, 3.0, 2.2, c.gy + y + 1, c.gy + y + 1)
 	c.ring(PoiCanvas.METAL, c.cx + x, c.cz + z, 3.0, 2.2, c.gy + y + hv - 2, c.gy + y + hv - 2)
@@ -341,6 +344,10 @@ static func barrel(c: PoiCanvas, x: int, z: int, y := 0, hv := 7) -> void:
 
 ## A spoked wheel standing on the ground plane of its rim: centre (x, y, z), radius r, `thick` voxels wide along its axle ("x" or "z").
 static func wheel(c: PoiCanvas, role: String, x: int, y: int, z: int, r: int, axle: String, thick := 2) -> void:
+	if PoiFine.on(c) and role != "stone":                         # (a mill's stone is cut from the block)
+		var mid := Vector3(float(x), float(y), float(z)) * PoiCanvas.S + (Vector3(float(thick) * 0.5, 0.5, 0.5) if axle == "x" else Vector3(0.5, 0.5, float(thick) * 0.5)) * PoiCanvas.S
+		PoiFine.put(c, "wheel", mid, (Basis(Vector3.UP, PI * 0.5) if axle == "x" else Basis.IDENTITY) * Basis(Vector3.BACK, c.h(x, z, 62)), {"r": (float(r) + 0.5) * PoiCanvas.S, "wood": role})
+		return
 	for a in range(-r, r + 1):
 		for b in range(-r, r + 1):
 			var d := sqrt(float(a * a + b * b))

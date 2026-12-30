@@ -553,6 +553,8 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 		if open:
 			c.stand = land.duplicate()
 	Gem.open(c)
+	if visuals and not scr.has_method(&"skin"):                  # (those wear the woods' material)
+		c.set_meta(PoiWorked.META, true)
 	scr.call(&"draw", c, spec)
 	OldRitesMarks.lay(c, spec)                                   # cloud SK: what an old rite left on it, at the kind's own hooks
 	var passes: Array = r.get("passes", ["state", "land"])
@@ -612,6 +614,10 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 		if visuals:
 			out["mesh"] = Sod.onto(out["mesh"], sod["near"])
 			out["far"] = Sod.onto(out["far"], sod["far"])
+			if scr.has_method(&"cut_turf"):                          # what is cut through the turf, sharper than its points lie: [near, far]
+				var white: Array = scr.call(&"cut_turf", c, spec, sod["grid"])
+				out["mesh"] = Sod.onto(out["mesh"], white[0])
+				out["far"] = Sod.onto(out["far"], white[1])
 	if visuals:
 		if c.roles.has("roof") and bool(r.get("roofs", true)) and not scr.has_method(&"skin"):
 			out["mesh"] = Sod.onto(out["mesh"], Roof.lay(c, drawn))
@@ -633,6 +639,8 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 				continue
 			var pc := PoiCanvas.new(style, p["half"], float(p.get("height", 1.0)), float(p.get("footing", 1.0)), int(spec["seed"]) ^ (hash(String(p["id"])) & 0xFFFF), String(spec["state"]), String(spec["gore"]))
 			Gem.open(pc)
+			if visuals and not scr.has_method(&"skin"):
+				pc.set_meta(PoiWorked.META, true)
 			scr.call(&"draw_part", String(p["id"]), pc, spec)
 			pc.clear_border()
 			(out["lost"] as Dictionary).merge(pc.lost)
@@ -936,7 +944,7 @@ static func _shut_walls(c: PoiCanvas, drawn: VoxelVolume, faces: PackedVector3Ar
 
 ## The mesh of `vol`, `cell` voxels a cell, its round walls round (PoiRound).
 static func _whole_mesh(c: PoiCanvas, vol: VoxelVolume, to: Vector2i, scale: float, off: Vector3, cell: int) -> ArrayMesh:
-	if not c.has_meta(PoiRound.META):
+	if not c.has_meta(PoiRound.META) and not (cell == 1 and c.has_meta(PoiWorked.META)):
 		return vol.build_mesh_merged(Vector2i.ZERO, to, scale, off)
 	return _shut_mesh(c, vol, to, scale, off, PackedByteArray(), 1 << 28, cell)
 
@@ -960,6 +968,8 @@ static func _shut_mesh(c: PoiCanvas, vol: VoxelVolume, to: Vector2i, scale: floa
 					kept.append_array(ix.slice(t, t + 3))
 			if not kept.is_empty():
 				arr[Mesh.ARRAY_INDEX] = kept
+		if cell == 1 and c.has_meta(PoiWorked.META):
+			PoiWorked.surface(arr)
 		if not by.is_empty():
 			PoiRound.surface(c, arr, off * float(cell), cell, by, walls)
 			if (arr[Mesh.ARRAY_INDEX] as PackedInt32Array).is_empty():

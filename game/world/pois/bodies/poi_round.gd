@@ -10,6 +10,7 @@ const EDGE := 0.25                      # a column whose middle is at r reaches 
 const BAND := 1.05                      # so far from the true wall its corners lie at the most
 const LEAST := 1.9                      # voxels of radius below which a thing is a post
 const MOST := 90.0
+const CHORD := 2                        # no straight piece of a round wall is wider than so many cells: the course over it stood proud of a wide one, and threw a lens of shadow on it
 
 
 ## Layers y0..y1 of a round body about column (ci, ck): radius `r0` at the first and `r1` at the last. `r_in`: of its hollow, 0 for none.
@@ -150,8 +151,11 @@ static func faces(c: PoiCanvas, f: PackedVector3Array, off: Vector3) -> PackedVe
 static func surface(c: PoiCanvas, arr: Array, off: Vector3, cell: int, by: Dictionary, walls: Array) -> void:
 	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 	var n: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
-	var ix: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
 	var w := c.sx + 1
+	if _strips(arr, off, cell, by, walls, w):
+		v = arr[Mesh.ARRAY_VERTEX]
+		n = arr[Mesh.ARRAY_NORMAL]
+	var ix: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
 	var on := PackedInt32Array()
 	on.resize(v.size())
 	var to := v.duplicate()
@@ -188,3 +192,129 @@ static func surface(c: PoiCanvas, arr: Array, off: Vector3, cell: int, by: Dicti
 	arr[Mesh.ARRAY_VERTEX] = to
 	arr[Mesh.ARRAY_NORMAL] = n
 	arr[Mesh.ARRAY_INDEX] = kept
+	if cell == 1 and c.has_meta(PoiWorked.META):
+		_worked(arr, off, walls, on)
+
+
+## Its stones and staves run round it (PoiWorked.ROUND): along the wall and up it, in metres; and no step's shade is left on it, for there is none.
+static func _worked(arr: Array, off: Vector3, walls: Array, on: PackedInt32Array) -> void:
+	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var ix: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+	var uv: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
+	var uv2: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV2]
+	var n: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+	var col: PackedColorArray = arr[Mesh.ARRAY_COLOR]
+	for t in range(0, ix.size(), 3):
+		var a := ix[t]
+		var b := ix[t + 1]
+		var d := ix[t + 2]
+		if on[a] < 0 or on[a] != on[b] or on[a] != on[d] or absf(n[a].y) > 0.9:
+			continue
+		var r: PackedFloat32Array = walls[on[a]]
+		var girth := maxf(r[2] + r[3] * r[4], r[2] + r[3] * r[5]) * PoiCanvas.S      # its greatest: upright joints draw together as it narrows
+		var first := 0.0
+		for q: int in [a, b, d]:
+			var p := v[q] / PoiCanvas.S - off
+			var turn := atan2(p.z - r[1], p.x - r[0])
+			if q == a:
+				first = turn
+			turn = first + wrapf(turn - first, -PI, PI)
+			uv2[q] = Vector2(turn * girth, v[q].y)
+			if uv[q].x <= 0.0 and PoiWorked.takes(uv[q].y):
+				uv[q].x = PoiWorked.ROUND
+		var light := maxf(col[a].get_luminance(), maxf(col[b].get_luminance(), col[d].get_luminance()))
+		var best := a if col[a].get_luminance() >= light else (b if col[b].get_luminance() >= light else d)
+		var c0 := col[best]
+		for q: int in [a, b, d]:
+			col[q] = Color(c0.r, c0.g, c0.b, maxf(col[q].a, c0.a * 0.9))
+	arr[Mesh.ARRAY_TEX_UV] = uv
+	arr[Mesh.ARRAY_TEX_UV2] = uv2
+	arr[Mesh.ARRAY_COLOR] = col
+
+
+## What is wide on a round wall is cut at every CHORD-th column of the canvas, so that each piece ends on the circle where its neighbours do.
+static func _strips(arr: Array, off: Vector3, cell: int, by: Dictionary, walls: Array, w: int) -> bool:
+	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var ix: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+	var wide := float(CHORD * cell)
+	var cut := PackedInt32Array()                                 # triangle, axis
+	for t in range(0, ix.size(), 3):
+		var a := v[ix[t]] / PoiCanvas.S - off
+		var b := v[ix[t + 1]] / PoiCanvas.S - off
+		var d := v[ix[t + 2]] / PoiCanvas.S - off
+		var broad := a.max(b).max(d) - a.min(b).min(d)
+		if maxf(broad.x, broad.z) <= wide + 0.01:
+			continue
+		for e: Array in [[a, b], [b, d], [d, a]]:
+			var p: Vector3 = e[0]
+			var q: Vector3 = e[1]
+			var axis := 0 if absf(q.x - p.x) > absf(q.z - p.z) else 2
+			if absf(q[axis] - p[axis]) <= wide + 0.01 or absf(q[2 - axis] - p[2 - axis]) > 0.01:
+				continue
+			var m := (p + q) * 0.5
+			if wall_at(by, walls, w, m) >= 0 and wall_at(by, walls, w, p) >= 0:
+				cut.append(t)
+				cut.append(axis)
+				break
+	if cut.is_empty():
+		return false
+	var n: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+	var col: PackedColorArray = arr[Mesh.ARRAY_COLOR]
+	var uv: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
+	var uv2: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV2]
+	var kept := PackedInt32Array()
+	var from := 0
+	for one in range(0, cut.size(), 2):
+		var t := cut[one]
+		var axis := cut[one + 1]
+		kept.append_array(ix.slice(from, t))
+		from = t + 3
+		var tri := [ix[t], ix[t + 1], ix[t + 2]]
+		var at := Vector3.ZERO
+		for q in 3:
+			at[q] = v[tri[q]][axis] / PoiCanvas.S - off[axis]
+		var lo := minf(at.x, minf(at.y, at.z))
+		var hi := maxf(at.x, maxf(at.y, at.z))
+		var x := lo
+		while x < hi - 0.001:
+			var to := minf((floorf(x / wide + 0.001) + 1.0) * wide, hi)
+			var poly := _clip(_clip([Vector3(1, 0, 0), Vector3(0, 1, 0), Vector3(0, 0, 1)], at, x, 1.0), at, to, -1.0)
+			for q in range(poly.size() - 1, -1, -1):               # a corner that lies on the cut comes twice
+				if poly.size() > 1 and (poly[q] as Vector3).distance_squared_to(poly[q - 1]) < 1.0e-7:
+					poly.remove_at(q)
+			if poly.size() < 3:
+				x = to
+				continue
+			var base := v.size()
+			for p: Vector3 in poly:
+				v.append(v[tri[0]] * p.x + v[tri[1]] * p.y + v[tri[2]] * p.z)
+				n.append(n[tri[0]])
+				col.append(col[tri[0]] * p.x + col[tri[1]] * p.y + col[tri[2]] * p.z)
+				uv.append(Vector2(maxf(uv[tri[0]].x, 0.0), uv[tri[0]].y))
+				uv2.append(Vector2.ZERO)
+			for q in range(1, poly.size() - 1):
+				kept.append_array([base, base + q, base + q + 1])
+			x = to
+	kept.append_array(ix.slice(from))
+	arr[Mesh.ARRAY_VERTEX] = v
+	arr[Mesh.ARRAY_NORMAL] = n
+	arr[Mesh.ARRAY_COLOR] = col
+	arr[Mesh.ARRAY_TEX_UV] = uv
+	arr[Mesh.ARRAY_TEX_UV2] = uv2
+	arr[Mesh.ARRAY_INDEX] = kept
+	return true
+
+
+## The part of `poly` (shares of the triangle's three corners) that lies past `x` on the side `s`; `at`: where the corners lie.
+static func _clip(poly: Array, at: Vector3, x: float, s: float) -> Array:
+	var out: Array = []
+	for q in poly.size():
+		var a: Vector3 = poly[q]
+		var b: Vector3 = poly[(q + 1) % poly.size()]
+		var da := (a.dot(at) - x) * s
+		var db := (b.dot(at) - x) * s
+		if da >= -0.0001:
+			out.append(a)
+		if (da > 0.0001 and db < -0.0001) or (da < -0.0001 and db > 0.0001):
+			out.append(a.lerp(b, da / (da - db)))
+	return out

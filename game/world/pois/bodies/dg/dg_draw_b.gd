@@ -957,6 +957,9 @@ static func chest(f: Frame, p: Vector3, robbed: bool, hook := "") -> void:
 ## A barrel standing or on its side.
 static func barrel(f: Frame, p: Vector3, lying := false) -> void:
 	var c := f.c
+	if PoiFine.on(c):
+		PoiFine.put(c, "barrel", f.w(p + (Vector3(0.0, 0.29, -0.43) if lying else Vector3.ZERO)), f.b * (Basis(Vector3.RIGHT, PI * 0.5) if lying else Basis(Vector3.UP, c.h(int(p.x * 9.0), int(p.z * 9.0), 64) * TAU)))
+		return
 	var g := vox(c, f.w(p))
 	var i := int(floorf(g.x))
 	var y := int(roundf(g.y))

@@ -18,6 +18,8 @@ extends SceneTree
 ##   SD14 a timber keeps its grain: its broad faces are parted along and across, light and dark, and lie in the same planes as its plain walls
 ##   SD15 what is carved in fine (PoiFine) stands where it was told, mirrored too, no larger than a thing of its name, seen in more tones than one,
 ##        nearer than the ground by a hand at the most, and is stopped at by few faces
+##   SD16 a round wall is cut finely enough that no course stands proud of the one below; each stone and board drawn knows its own size (PoiWorked)
+##   SD17 the figure in the turf is whole, faces the road, and is cut sharper than the turf's points lie
 ##   planted: with the steps left in, and with a mound's fill all taken out, SD1 and SD4 are red
 ## Run: godot --headless --path game --script res://world/pois/bodies/tests/test_place_sod.gd   Exit code = failures.
 
@@ -419,17 +421,84 @@ func _rounds() -> void:
 		var arr := (made["mesh"] as ArrayMesh).surface_get_arrays(0)
 		var no: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
 		var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var ix: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
 		var askew := 0
 		var asked := 0
-		for q in vs.size():
+		for q in ix:
 			var p := vs[q] * PoiCanvas.INV + Vector3(c.cx - ci, 0.0, 0.0) - Vector3(0.5, 0.0, 0.5)
 			var d := Vector2(p.x, p.z)
 			if absf(d.length() - 20.25) < 0.1 and p.y > 17.0 and p.y < 29.0 and absf(no[q].y) < 0.5:
 				asked += 1
 				askew += int(Vector2(no[q].x, no[q].z).normalized().dot(d.normalized()) < 0.95)
+		var proud := 0.0                                           # how far the middle of a piece of the wall lies within the circle its ends lie on
+		for t in range(0, ix.size(), 3):
+			for e: Array in [[ix[t], ix[t + 1]], [ix[t + 1], ix[t + 2]], [ix[t + 2], ix[t]]]:
+				var p := vs[e[0]] * PoiCanvas.INV + Vector3(c.cx - ci, 0.0, 0.0) - Vector3(0.5, 0.0, 0.5)
+				var q := vs[e[1]] * PoiCanvas.INV + Vector3(c.cx - ci, 0.0, 0.0) - Vector3(0.5, 0.0, 0.5)
+				if absf(Vector2(p.x, p.z).length() - 20.25) < 0.05 and absf(Vector2(q.x, q.z).length() - 20.25) < 0.05 and minf(p.y, q.y) > 17.0 and maxf(p.y, q.y) < 29.0:
+					proud = maxf(proud, 20.25 - Vector2(p.x + q.x, p.z + q.z).length() * 0.5)
+		_ok(proud < 0.08, "SD16 no piece of a round wall is so wide that the course over it throws a shadow on it: %.3f voxels" % proud)
 		_ok(asked > 100 and askew == 0, "SD12 ... and takes the light as a round wall does: %d of %d corners askew" % [askew, asked])
 	_ok(worst.x < 0.02 and least > 100.0, "SD12 every corner of the wall and the cone lies on it: off by %.3f voxels, %d asked" % [worst.x, int(least)])
 	_ok(worst.y < 3.0 and ribbed > 0.4, "SD12 ... none went farther than to it (%.2f); the voxels themselves are red (%.2f)" % [worst.y, ribbed])
+
+
+## What the mesher drew as one stone or board is told its size, and where on it a corner lies; what bears a voxel's own shade only, is not.
+func _worked() -> void:
+	var c := PoiCanvas.new(PoiStyle.make("hearthfolk", "temperate_meadow"), Vector2(4.0, 4.0), 4.0, 0.5, 5, "intact", "low")
+	Gem.open(c)
+	c.set_meta(PoiWorked.META, true)
+	c.fill("stone", c.cx, c.gy, c.cz, c.cx + 9, c.gy + 2, c.cz + 1)
+	c.fill("leaf", c.cx, c.gy + 12, c.cz, c.cx + 9, c.gy + 13, c.cz + 1)
+	var arr := (PoiBody._shape(c, true, Vector3(-c.cx, -c.gy, -c.cz))["mesh"] as ArrayMesh).surface_get_arrays(0)
+	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var uv: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
+	var at: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV2]
+	var n: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+	var fronts := 0
+	var wrong := 0
+	for q in v.size():
+		if not PoiWorked.takes(uv[q].y):
+			wrong += int(uv[q].x < 0.0)
+			continue
+		var said := int(-uv[q].x) - 1
+		var half := Vector2(said % 512, said / 512) * PoiCanvas.S * 0.5
+		wrong += int(uv[q].x >= 0.0 or absf(at[q].x) > half.x + 0.001 or absf(at[q].y) > half.y + 0.001)
+		if n[q].z > 0.9 and half.is_equal_approx(Vector2(10, 1) * PoiCanvas.S * 0.5):
+			fronts += 1
+	for q in (v.size() if wrong > 0 or fronts < 12 else 0):
+		print("     ", v[q] * PoiCanvas.INV, n[q], uv[q], at[q])
+	_ok(wrong == 0 and fronts >= 12, "SD16 each stone knows its size and where on it one looks: %d corners do not, %d of three stones ten long and one high" % [wrong, fronts])
+
+
+## The chalk figure of eight downs: as long as a figure must be to be known from the road, whole, and its white as sharp as it is drawn.
+func _figure() -> void:
+	var bad: Array = []
+	var least := 99.0
+	for sd in range(1, 9):
+		var made := PoiBody.make(PoiBody.spec_of("chalk_figure", sd, "chalk_downs", "hearthfolk", {"keep_canvas": true}))
+		var c: PoiCanvas = made["canvas"]
+		var figure: Dictionary = (c.get_meta(&"figure") as Dictionary)["figure"]
+		var lo := 99.0
+		var hi := -99.0
+		var far := 0
+		var n := 0
+		for si in (made["mesh"] as ArrayMesh).get_surface_count():
+			if (made["mesh"] as ArrayMesh).surface_get_name(si) != "sod":
+				continue
+			var arr := (made["mesh"] as ArrayMesh).surface_get_arrays(si)
+			var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			if (made["mesh"] as ArrayMesh).surface_get_array_index_len(si) != v.size():       # the turf's own skin
+				continue
+			for p in v:
+				n += 1
+				lo = minf(lo, p.x)
+				hi = maxf(hi, p.x)
+				far += int(Vector2(p.x, 0.0).distance_to(Vector2((figure["at"] as Vector2).x, 0.0)) > 13.0 * float(figure["big"]))
+		least = minf(least, hi - lo)
+		if n < 600 or far > 0 or hi - lo < 6.0:
+			bad.append([sd, n, far, snappedf(hi - lo, 0.1), figure["big"]])
+	_ok(bad.is_empty(), "SD17 the figure lies whole on its hill, the smallest %.1f m long: %s" % [least, bad])
 
 
 func _hulls() -> void:
@@ -554,6 +623,8 @@ func _run() -> void:
 	_gems()
 	_limbs()
 	_rounds()
+	_worked()
+	_figure()
 	_hulls()
 	_hill_rock()
 	_carved()

@@ -13,6 +13,7 @@ extends RefCounted
 
 const L := preload("res://world/pois/bodies/y/land_shapes.gd")
 const Green := preload("res://world/pois/bodies/poi_green.gd")
+const Sod := preload("res://world/pois/bodies/poi_sod.gd")
 const WAY_Z := 9.7                       # nothing of the hill stands before this at its middle: the way in
 
 ## The drawings, seen from the front: strokes [half width, x, y, x, y, ...], to 24 wide and 6.6 high, looking to +x.
@@ -127,15 +128,10 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var nz := (c.sz - 8) / 2
 	var look: float = p["look"]
 	var high: float = p["high"]
-	var fig: Vector2 = p["fig"]
 	var mid: Vector2 = p["mid"]
-	var big: float = p["big"]
-	var tall := minf(big, high * (0.93 - fig.y) / 6.6)
-	var along := 0.45 if p["form"] == "knoll" else 0.9
 	var keen := PoiBody.did(spec, "ritual")
 	var kept := PoiBody.marked(spec, "tended")
 	var lost: float = 0.04 + 0.14 * float(spec["wear"]) + {"ruined": 0.16, "abandoned": 0.09}.get(String(spec["state"]), 0.0) as float
-	var segs := _strokes(HORSES[p["pose"]], 0.26 / big)
 	var slip: bool = p["form"] == "slip"
 	var hs := PackedFloat32Array()
 	hs.resize(nx * nz)
@@ -143,12 +139,19 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		var z := float(4 + b * 2 + 1 - c.cz) * 0.125
 		for a in nx:
 			hs[b * nx + a] = _down(p, float(4 + a * 2 + 1 - c.cx) * 0.125, z)
-	var tops := PackedFloat32Array()                                                               # how high it is over each step along its front: the drawing goes with it
+	var tops := PackedFloat32Array()                                                               # how high its face goes over each step along its front
 	tops.resize(nx)
 	for a in nx:
 		for b in range(0, nz, 2):
+			if slip and hs[b * nx + a] > 0.5 and _slid(p, float(4 + a * 2 + 1 - c.cx) * 0.125, float(4 + b * 2 + 1 - c.cz) * 0.125):
+				tops[a] = 0.0
+				break
 			tops[a] = maxf(tops[a], hs[b * nx + a])
-	# What of it is cut: the drawing as one sees it from before the hill, laid on whatever of it looks that way.
+	# What of it is cut: the drawing as one sees it from the road, straight on, as large as this face of the hill can bear it whole.
+	var figure := _set_out(HORSES[p["pose"]], tops, float(4 + 1 - c.cx) * 0.125, (p["fig"] as Vector2).x, look)
+	c.set_meta(&"figure", {"figure": figure, "p": p, "hs": hs, "nx": nx, "nz": nz, "keen": keen, "kept": kept, "lost": lost, "chalk": ch, "soil": so})
+	var at_x: float = (figure["at"] as Vector2).x
+	var big: float = figure["big"]
 	var cut := PackedByteArray()
 	cut.resize(nx * nz)
 	var hoof := Vector3.ZERO
@@ -157,12 +160,10 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 		var z := float(4 + b * 2 + 1 - c.cz) * 0.125
 		for a in range(1, nx - 1):
 			var h := hs[b * nx + a]
-			if h < 0.3 or tops[a] < high * 0.3 or hs[(b - 1) * nx + a] <= hs[(b + 1) * nx + a] + 0.01:
+			if h < 0.3 or hs[(b - 1) * nx + a] <= hs[(b + 1) * nx + a] + 0.01:
 				continue
 			var x := float(4 + a * 2 + 1 - c.cx) * 0.125
-			if not _on(segs, Vector2((x - fig.x) / big * look, (h / lerpf(high, tops[a], along) - fig.y) * high / tall)):
-				continue
-			if slip and hs[b * nx + a - 1] - h > 0.45 or slip and hs[b * nx + a + 1] - h > 0.45 or slip and _slid(p, x, z):
+			if _from_line(figure, x, h) > 0.06:
 				continue
 			cut[b * nx + a] = 1
 			var far := Vector2(x, WAY_Z - z).length()
@@ -184,16 +185,10 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 			var id_v := L.tone(gr, 0.75 * VoxelVolume.value_noise(x * 0.35, z * 0.35, c.seed_v + 2) + 0.2)
 			var fall := maxf(absf(hs[b * nx + maxi(a - 1, 0)] - hs[b * nx + mini(a + 1, nx - 1)]), absf(hs[maxi(b - 1, 0) * nx + a] - hs[mini(b + 1, nz - 1) * nx + a]))
 			if cut[b * nx + a] == 1:
-				var near := Vector2(x - hoof.x, z - hoof.z).length() < 2.6
-				var over := VoxelVolume.value_noise(x * 1.1, z * 0.9, c.seed_v + 3)
-				var clean: bool = (keen and near) or kept
-				var gone: float = 0.0 if clean else (lost + 0.12 if near else lost)
-				if over > gone:
-					g -= 1
-					id_v = ch[ch.size() - 1] if clean else L.tone(ch, 0.25 + 0.7 * VoxelVolume.value_noise(x * 0.5, z * 0.5, c.seed_v + 4))
+				pass                                                                                # its white is laid on sharper than this (cut_turf)
 			elif fall > 1.0 and slip:                                                                      # too steep for turf: the bare chalk
 				id_v = L.tone(ch, VoxelVolume.value_noise(x * 0.6, float(t) * 0.12, c.seed_v + 6) * 0.8)
-			elif VoxelVolume.value_noise(x * 0.8, z * 0.45, c.seed_v + 5) > 0.88 and (z < mid.y - 1.0 or absf(x - fig.x) > big * 11.0):                     # where sheep have broken the turf
+			elif VoxelVolume.value_noise(x * 0.8, z * 0.45, c.seed_v + 5) > 0.88 and (z < mid.y - 1.0 or absf(x - at_x) > big * 11.0):                     # where sheep have broken the turf
 				id_v = so[so.size() - 1] if not cold else gr[0]
 			var from := maxi(land - 4, 1)
 			var skin := maxi(g - 3 - int(fall * 5.0), 1)                                           # turf down over its own edge, however steep
@@ -204,7 +199,8 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 				c.stand[(i + (q & 1)) + (k + (q >> 1)) * c.sx] = g
 	_trod(c, hoof)
 	_own(c, spec, p, ch, hs, nx, nz)
-	_things(c, spec, p, hoof, keen, ch, hs, nx, nz)
+	(c.get_meta(&"figure") as Dictionary)["hoof"] = hoof
+	_things(c, spec, p, hoof, keen, cut, hs, nx, nz)
 
 
 ## Did (x, z) go down with the slip?
@@ -257,25 +253,173 @@ static func _chalk(c: PoiCanvas, cold: bool) -> PackedInt32Array:
 	return L.tones(c, "chalk")
 
 
-static func _strokes(d: Array, least: float) -> Array:
-	var out: Array = []
+## Where the drawing goes: {segs in metres over the foot of the down, as [from, to, half width]}, the largest that lies whole on the face whose
+## height over each quarter metre from `x0` is `tops`; at two that are as large, the one nearer `want`.
+static func _set_out(d: Array, tops: PackedFloat32Array, x0: float, want: float, look: float) -> Dictionary:
+	var pts := PackedVector3Array()                             # x, y, half width
+	for s: Array in d:
+		for q in range(1, s.size() - 1, 2):
+			pts.append(Vector3(float(s[q]) * look, s[q + 1], s[0]))
+			if q > 1:
+				pts.append(Vector3((float(s[q]) + float(s[q - 2])) * 0.5 * look, (float(s[q + 1]) + float(s[q - 1])) * 0.5, s[0]))
+	var big := 1.25
+	var best := Vector3(want, 0.45, 0.4)
+	while big > 0.4:
+		var least := INF
+		for fx in range(-16, 17):
+			var x := float(fx) * 0.75
+			var spare := INF
+			for p in pts:
+				var a := int(((p.x * big + x) - x0) * 4.0)
+				spare = minf(spare, (tops[a] if a >= 0 and a < tops.size() else 0.0) - 0.45 - (p.y + p.z) * big - 0.2)
+				if spare < 0.0:
+					break
+			if spare >= 0.0 and absf(x - want) < least:
+				least = absf(x - want)
+				best = Vector3(x, 0.45 + spare * 0.6, big)
+		if least < INF:
+			break
+		big -= 0.05
+	var segs: Array = []
 	for s: Array in d:
 		for q in range(1, s.size() - 3, 2):
-			out.append([Vector2(s[q], s[q + 1]), Vector2(s[q + 2], s[q + 3]), maxf(float(s[0]) + 0.05, least)])
-	return out
+			segs.append([Vector2(float(s[q]) * look * best.z + best.x, float(s[q + 1]) * best.z + best.y), Vector2(float(s[q + 2]) * look * best.z + best.x, float(s[q + 3]) * best.z + best.y),
+				maxf((float(s[0]) + 0.05) * best.z, 0.27)])
+	return {"segs": segs, "big": best.z, "at": Vector2(best.x, best.y)}
 
 
-static func _on(segs: Array, q: Vector2) -> bool:
-	if absf(q.x) > 12.6 or q.y < -0.4 or q.y > 7.0:
-		return false
-	for s: Array in segs:
+## Metres from the edge of the drawing at a place of the face, `x` along it and `y` up it; less than nothing within it.
+static func _from_line(figure: Dictionary, x: float, y: float) -> float:
+	var best := 9.0
+	var q := Vector2(x, y)
+	for s: Array in figure["segs"]:
 		var a: Vector2 = s[0]
-		var ab: Vector2 = s[1] - a
-		var w: float = s[2]
-		var d := q - a - ab * clampf((q - a).dot(ab) / maxf(ab.length_squared(), 0.0001), 0.0, 1.0)
-		if d.length_squared() < w * w:
-			return true
-	return false
+		var to: Vector2 = s[1]
+		var ab := to - a
+		var off: Vector2 = q - a - ab * clampf((q - a).dot(ab) / maxf(ab.length_squared(), 0.0001), 0.0, 1.0)
+		var broad: float = s[2]
+		best = minf(best, off.length() - broad)
+	return best
+
+
+## The drawing itself, upon the turf's skin (`grid`, PoiSod): white with a keen edge, and round it the dark lip of the cut turf, as true as a line drawn on
+## the hill can be; nothing grows in it. Gives the surfaces for near by and for far.
+static func cut_turf(c: PoiCanvas, spec: Dictionary, grid: Dictionary) -> Array:
+	var m: Dictionary = c.get_meta(&"figure")
+	var figure: Dictionary = m["figure"]
+	var hs: PackedFloat32Array = m["hs"]
+	var nx: int = m["nx"]
+	var nz: int = m["nz"]
+	var hoof: Vector3 = m["hoof"]
+	var kept: bool = m["kept"]
+	var keen: bool = m["keen"]
+	var ch: PackedInt32Array = m["chalk"]
+	var white := PackedColorArray()
+	for v in ch:
+		white.append(c.pal.color_of(v).srgb_to_linear())
+	var dark := c.pal.color_of((m["soil"] as PackedInt32Array)[0]).srgb_to_linear() * 0.62
+	dark.a = 1.0
+	var kind := float(maxi(c.pal.surface_of(ch[0]), 0))
+	var out: Array = []
+	var x0 := float(4 + 1 - c.cx) * 0.125
+	var z0 := float(4 + 1 - c.cz) * 0.125
+	var green: PackedByteArray = grid["green"]
+	for far: bool in [false, true]:
+		var step := 0.25 if far else 0.125
+		var n := roundi(0.25 / step)
+		var wide := nx * n
+		var d := PackedFloat32Array()                          # how far from the line, and where that lies
+		var at := PackedVector3Array()
+		d.resize(wide * nz * n)
+		d.fill(9.0)
+		at.resize(d.size())
+		for b in range(1, nz - 2):
+			for a in range(1, nx - 2):
+				var h := hs[b * nx + a]
+				if h < 0.3 or hs[(b - 1) * nx + a] <= hs[(b + 1) * nx + a] + 0.01 or _from_line(figure, x0 + float(a) * 0.25, h) > 0.9:
+					continue
+				for q in n * n:
+					var i := a * n + q % n
+					var k := b * n + q / n
+					var x := x0 + float(i) * step
+					var z := z0 + float(k) * step
+					var u := float(q % n) / float(n)
+					var w := float(q / n) / float(n)
+					var up := lerpf(lerpf(h, hs[b * nx + a + 1], u), lerpf(hs[(b + 1) * nx + a], hs[(b + 1) * nx + a + 1], u), w)
+					var lies: Vector2 = Sod.height_at(grid, x, z)
+					if is_nan(lies.x):
+						continue
+					var far_off := Vector2(x - hoof.x, z - hoof.z).length()
+					var bites := 0.0
+					if not (kept or keen and far_off < 2.6):
+						bites = maxf(minf(float(m["lost"]), 0.3) - VoxelVolume.value_noise(x * 1.1, z * 0.9, c.seed_v + 3), 0.0) * 1.1      # the grass comes back from its edges
+					d[k * wide + i] = _from_line(figure, x, up) + bites
+					at[k * wide + i] = Vector3(x, lies.x, z)
+					if not far and d[k * wide + i] < 0.2:
+						var g := Vector2i(((Vector2(x, z) - (grid["at"] as Vector2)) / float(grid["step"])).round())
+						if g.x >= 0 and g.x < int(grid["nx"]) and g.y >= 0 and g.y < int(grid["nz"]):
+							green[g.x + g.y * int(grid["nx"])] = 2
+		var v := PackedVector3Array()
+		var nn := PackedVector3Array()
+		var cl := PackedColorArray()
+		for layer in 2:
+			var level := 0.13 if layer == 0 else 0.0                # the lip, and the white within
+			var lift := (0.42 if far else 0.03) + 0.02 * float(layer)
+			for k in range(1, nz * n - 1):
+				for i in range(1, wide - 1):
+					var e := [k * wide + i, k * wide + i + 1, (k + 1) * wide + i + 1, (k + 1) * wide + i]
+					var some := false
+					var whole := true
+					for q: int in e:
+						if d[q] < level:
+							some = true
+						if d[q] > 8.0:
+							whole = false
+					if not some or not whole:
+						continue
+					var poly := PackedVector3Array()
+					for q in 4:
+						var f: int = e[q]
+						var t: int = e[(q + 1) % 4]
+						if d[f] < level:
+							poly.append(at[f])
+						if (d[f] < level) != (d[t] < level):
+							poly.append(at[f].lerp(at[t], (level - d[f]) / (d[t] - d[f])))
+					var no := (at[e[1]] - at[e[3]]).cross(at[e[0]] - at[e[2]]).normalized()
+					no = no if no.y > 0.0 else -no
+					var shade := dark
+					if layer == 1:
+						var mid := at[e[0]]
+						shade = white[white.size() - 1] if kept or (keen and Vector2(mid.x - hoof.x, mid.z - hoof.z).length() < 2.6) \
+							else white[clampi(int((0.35 + 0.65 * VoxelVolume.value_noise(mid.x * 0.5, mid.z * 0.5, c.seed_v + 4)) * float(white.size())), 0, white.size() - 1)]
+					for q in range(1, poly.size() - 1):
+						for p: Vector3 in [poly[0], poly[q], poly[q + 1]]:
+							v.append(p + no * lift)
+							nn.append(no)
+							cl.append(shade)
+		if v.is_empty():
+			out.append([])
+			continue
+		var uv := PackedVector2Array()
+		uv.resize(v.size())
+		uv.fill(Vector2(0.0, kind))
+		var uv2 := PackedVector2Array()
+		uv2.resize(v.size())
+		var ix := PackedInt32Array()
+		ix.resize(v.size())
+		for q in v.size():
+			ix[q] = q
+		var arr: Array = []
+		arr.resize(Mesh.ARRAY_MAX)
+		arr[Mesh.ARRAY_VERTEX] = v
+		arr[Mesh.ARRAY_NORMAL] = nn
+		arr[Mesh.ARRAY_COLOR] = cl
+		arr[Mesh.ARRAY_TEX_UV] = uv
+		arr[Mesh.ARRAY_TEX_UV2] = uv2
+		arr[Mesh.ARRAY_INDEX] = ix
+		out.append(arr)
+	grid["green"] = green
+	return out
 
 
 ## The highest place of the down, or of that part of it on one side of `x0` (side 0: all of it), metres.
@@ -357,7 +501,7 @@ static func _own(c: PoiCanvas, spec: Dictionary, p: Dictionary, ch: PackedInt32A
 			c.beam("timber", Vector3(c.vi(w.x), y - 2, c.vk(w.y)), Vector3(c.vi(w.x) + side * 9.0, y + 13, c.vk(w.y) + 3), 1)
 
 
-static func _things(c: PoiCanvas, spec: Dictionary, p: Dictionary, hoof: Vector3, keen: bool, ch: PackedInt32Array, hs: PackedFloat32Array, nx: int, nz: int) -> void:
+static func _things(c: PoiCanvas, spec: Dictionary, p: Dictionary, hoof: Vector3, keen: bool, cut: PackedByteArray, hs: PackedFloat32Array, nx: int, nz: int) -> void:
 	var side: float = p["side"]
 	var m := L.seat_marks(spec)
 	L.path(c, L.tones(c, "path"), [Vector2(0.2, 11.2), Vector2(0.0, 9.8)], 0.8)
@@ -428,7 +572,7 @@ static func _things(c: PoiCanvas, spec: Dictionary, p: Dictionary, hoof: Vector3
 		var z := 10.6 - 20.0 * c.h(q, 72)
 		var i := c.vi(x)
 		var k := c.vk(z)
-		if c.vol.get_voxel(i, c.ground_at(i, k) - 1, k) in ch or absf(x) < 1.2 and z > 6.0 or absf(x - bx) < 1.6 and z > 8.5:
+		if cut[clampi((k - 4) / 2, 0, nz - 1) * nx + clampi((i - 4) / 2, 0, nx - 1)] == 1 or absf(x) < 1.2 and z > 6.0 or absf(x - bx) < 1.6 and z > 8.5:
 			continue
 		L.tuft(c, x, z, 4)
 		if q % 3 == 0:

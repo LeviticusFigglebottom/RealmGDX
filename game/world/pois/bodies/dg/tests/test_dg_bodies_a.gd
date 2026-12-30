@@ -90,7 +90,11 @@ static func extent(m: Dictionary) -> Dictionary:
 		var r := float(g["wide"]) * at.basis.x.length() * 0.8
 		lo = Vector2i(mini(lo.x, c.vi(at.origin.x - r)), mini(lo.y, c.vk(at.origin.z - r)))
 		hi = Vector2i(maxi(hi.x, c.vi(at.origin.x + r)), maxi(hi.y, c.vk(at.origin.z + r)))
-	return {"size": Vector3(hi.x - lo.x + 1, top - c.gy, hi.y - lo.y + 1) * PoiCanvas.S, "cut": top >= c.sy - 1}
+	var cut := top >= c.sy - 1
+	for v: Vector3 in m["faces"]:                          # nor do its arms, standards and wheels (PoiFine): a man runs against them
+		if v.y >= 0.25:
+			top = maxi(top, c.gy + roundi(v.y * PoiCanvas.INV))
+	return {"size": Vector3(hi.x - lo.x + 1, top - c.gy, hi.y - lo.y + 1) * PoiCanvas.S, "cut": cut}
 
 
 static func covered(m: Dictionary, p: Vector3) -> bool:

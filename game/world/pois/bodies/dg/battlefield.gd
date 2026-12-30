@@ -149,8 +149,8 @@ static func _trophy_carved(c: PoiCanvas, at: Vector3, metal: String, old: bool, 
 
 ## Names scratched in a board at its foot.
 static func _names(c: PoiCanvas, i: int, k: int, named: bool) -> void:
-	c.fill("plank", i - 5, c.ground_at(i, k + 9), k + 9, i + 4, c.ground_at(i, k + 9) + 6, k + 10)
-	D.letters(c, i - 4, c.ground_at(i, k + 9) + 5, k + 10, 8, 3, named)
+	c.fill("plank", i - 5, c.ground_at(i, k + 9), k + 9, i + 4, c.ground_at(i, k + 9) + 4, k + 10)          # low: the arms over it are what one sees
+	D.letters(c, i - 4, c.ground_at(i, k + 9) + 3, k + 10, 8, 2, named)
 
 
 static func _stakes(c: PoiCanvas, side: float) -> void:

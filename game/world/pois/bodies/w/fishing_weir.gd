@@ -85,6 +85,9 @@ static func _weir(c: PoiCanvas, at: Vector2, s: float, spec: Dictionary) -> void
 static func _basket(c: PoiCanvas, x: float, z: float, y: float) -> void:
 	var i := c.vi(x)
 	var k := c.vk(z)
+	if PoiFine.on(c):
+		PoiFine.put(c, "basket", c.at_m(i, c.vy(y), k), PoiFine.stood(c.h(i, k, 65) * TAU, 0.05), {"r": 0.30, "h": 0.62})
+		return
 	c.disc("straw", i, k, 2.6, c.vy(y), c.vy(y) + 3, 1)
 	c.disc("deadwood", i, k, 2.9, c.vy(y) + 4, c.vy(y) + 4, 1)
 	c.disc("straw", i, k, 1.6, c.vy(y) + 5, c.vy(y) + 7, 1)

@@ -1065,6 +1065,9 @@ func _water_over(fld: F, home: bool, x: float, z: float, y: float) -> float:
 	return maxf(top - y, 0.0)
 
 
+var _walls: Array = []
+var _walls_id := 0
+var _walls_lock := Mutex.new()
 const WEED_M := 0.42                  # a weed so often along a wall, where they stand at all
 const LIP_M := 17.0                   # so far to either side of the falls' middle
 var afloat := {}              # kind -> [least and most water under it (m), chance inside its patch, how rare patches are 0..1, true: in running water, false: in still]
@@ -1097,19 +1100,42 @@ func _floats(shore: Array, home: bool, x: float, z: float, deep: float, u: float
 	return {}
 
 
+## The houses of the country as they stand (RegionSites.own_ground), each with its door: worked out once a country, for whichever cell asks first.
+func _houses_of(design: RegionDesign) -> Array:
+	_walls_lock.lock()
+	if _walls_id != design.get_instance_id():
+		var all: Array = []
+		var doors: Array = []
+		for rec: Dictionary in design.settlement_recs:
+			doors.append_array(rec["buildings"])
+		for st: Dictionary in design.sites:
+			for r: Rect2 in RegionSites.own_ground(st):
+				var mid := r.get_center()
+				var door := Vector2.INF
+				var least := 6.0
+				for h: Dictionary in doors:
+					var far := (h["pos"] as Vector2).distance_to(mid)
+					if far < least:
+						least = far
+						door = h["door"]
+				all.append({"pos": mid, "half": r.size * 0.5, "door": door})
+		_walls = all
+		_walls_id = design.get_instance_id()
+	var out := _walls
+	_walls_lock.unlock()
+	return out
+
+
 ## Nettles, docks and foxgloves along the houses' walls, where no scythe comes: two kinds a house, in patches, none before a door or on a way.
 func _weeds(out: Dictionary, rect: Rect2, design: RegionDesign, fld: F, circles: Array, look: RegionBiomeLook) -> void:
 	var by: Dictionary = _data.get("walls", {})
 	var middle := rect.get_center()
-	for rec: Dictionary in design.settlement_recs:
-		if (rec["pos"] as Vector2).distance_to(middle) > float(rec.get("radius", 40.0)) + 60.0:
-			continue
-		var near := (rec["buildings"] as Array).filter(func(h: Dictionary) -> bool: return (h["pos"] as Vector2).distance_to(middle) < (h["half"] as Vector2).length() + 8.0)
+	var houses := _houses_of(design)
+	var near := houses.filter(func(h: Dictionary) -> bool: return (h["pos"] as Vector2).distance_to(middle) < (h["half"] as Vector2).length() + 8.0)
+	if not near.is_empty():
 		for h: Dictionary in near:
 			var mid: Vector2 = h["pos"]
-			var half: Vector2 = h.get("half_l", h["half"])
-			var ax := (h["dir"] as Vector2).orthogonal() if h.has("half_l") else Vector2.RIGHT      # (a house out of its street's line)
-			var az: Vector2 = h["dir"] if h.has("half_l") else Vector2.DOWN
+			var half: Vector2 = h["half"]
 			var b := design.biome_pick(mid.x, mid.y, 5)
 			var kinds: Array = by.get(String(design.biome_ids[b]) if b >= 0 else "", [])
 			if kinds.is_empty():
@@ -1129,7 +1155,7 @@ func _weeds(out: Dictionary, rect: Rect2, design: RegionDesign, fld: F, circles:
 					l = Vector2(-half.x + t - half.x * 2.0 - half.y * 2.0, half.y + out_m)
 				elif t > half.x * 2.0:
 					l = Vector2(half.x + out_m, -half.y + t - half.x * 2.0)
-				var p := mid + ax * l.x + az * l.y
+				var p := mid + l
 				if not rect.has_point(p) or VLB._vnoise(p.x * 0.45, p.y * 0.45, s) < 0.5 or p.distance_to(h["door"]) < 1.5:
 					continue
 				var mb := fld.cell_m(int(floor((p.x - fld.x0) * F.INV_CELL)), int(floor((p.y - fld.z0) * F.INV_CELL)))
@@ -1141,7 +1167,7 @@ func _weeds(out: Dictionary, rect: Rect2, design: RegionDesign, fld: F, circles:
 					continue
 				if _water_over(fld, false, p.x, p.y, y) > 0.0 or circles.any(func(k: Vector3) -> bool: return Vector2(k.x, k.y).distance_to(p) < k.z):
 					continue
-				if near.any(func(o: Dictionary) -> bool: return not is_same(o, h) and Rect2((o["pos"] as Vector2) - (o["half"] as Vector2), (o["half"] as Vector2) * 2.0).grow(0.1).has_point(p)):
+				if near.any(func(o: Dictionary) -> bool: return not is_same(o, h) and Rect2((o["pos"] as Vector2) - (o["half"] as Vector2), (o["half"] as Vector2) * 2.0).grow(0.05).has_point(p)):
 					continue                                         # a neighbour's wall
 				var u := NatureDesign.h2(q, hx + hz * 7, s + 4)
 				var big := lerpf(0.75, 1.25, u)
