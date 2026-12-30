@@ -2721,6 +2721,7 @@ func _build_environment() -> void:
 	sun.light_color = Color(1.0, 0.92, 0.78)
 	sun.light_energy = 1.48
 	sun.shadow_enabled = true
+	sun.add_to_group(FigureModel.SUNS)
 	sun.directional_shadow_max_distance = 160.0
 	sun.shadow_bias = 0.04
 	_env_root.add_child(sun)

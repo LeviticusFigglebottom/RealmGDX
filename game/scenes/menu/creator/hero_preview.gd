@@ -29,6 +29,11 @@ var _cam_to := Transform3D.IDENTITY
 var _figure_h := 1.6
 
 
+## The planted fault of test_doll_rests.
+static var planted_always := false
+var posed_frames := 0             # how often he has been posed (tests)
+
+
 func _ready() -> void:
 	stretch = true
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -258,11 +263,19 @@ func _framing_transform() -> Transform3D:
 			return Transform3D(Basis.IDENTITY, mid + Vector3(0.0, 0.25, 4.2)).looking_at(mid, Vector3.UP)
 
 
+## His page is opened: before he is drawn he has settled into how he stands now (what he holds may have changed meanwhile).
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED and is_node_ready() and is_visible_in_tree():
+		for i in 6:
+			_process(0.1)
+
+
 func _process(dt: float) -> void:
-	if _cam == null:
-		return
+	if _cam == null or not (is_visible_in_tree() or planted_always):
+		return                           # its page is shut: nobody sees him
 	if auto_turn and not _dragging:
 		yaw = wrapf(yaw + dt * 0.35, -PI, PI)
+	posed_frames += 1
 	for i in _rigs.size():
 		var r := _rigs[i]
 		if not is_instance_valid(r):

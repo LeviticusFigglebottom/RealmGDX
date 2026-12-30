@@ -255,6 +255,8 @@ $godotSuites = @(
     @{ Name = "test_caption_places"; Script = "res://audio/tests/test_caption_places.gd" },
     @{ Name = "test_world_sound"; Script = "res://audio/world/tests/test_world_sound.gd" },
     @{ Name = "test_mix_desk"; Script = "res://audio/world/tests/test_mix_desk.gd" },
+    @{ Name = "test_voice_choice"; Script = "res://audio/world/tests/test_voice_choice.gd" },
+    @{ Name = "test_made_ahead"; Script = "res://ai/tests/test_made_ahead.gd" },
     @{ Name = "test_deed_sounds"; Script = "res://audio/tests/test_deed_sounds.gd" },
     @{ Name = "test_told_sounds"; Script = "res://audio/tests/test_told_sounds.gd" },
     @{ Name = "test_heard_gauge"; Script = "res://tools/audio/tests/test_heard_gauge.gd" },
@@ -522,6 +524,8 @@ $godotSuites = @(
     @{ Name = "test_we_fire_weather"; Script = "res://scenes/valley/we/tests/test_we_fire_weather.gd" },
     @{ Name = "test_we_fire_journey"; Script = "res://scenes/valley/we/tests/test_we_fire_journey.gd" },
     @{ Name = "test_valley_matter_perf"; Script = "res://scenes/valley/tests/test_valley_matter_perf.gd" },
+    @{ Name = "test_valley_cold_site"; Script = "res://scenes/valley/tests/test_valley_cold_site.gd" },
+    @{ Name = "test_play_clock"; Script = "res://scenes/valley/tests/test_play_clock.gd" },
     @{ Name = "test_valley_spell_granary"; Script = "res://scenes/valley/tests/test_valley_spell_granary.gd" },
     @{ Name = "test_valley_site_draw"; Script = "res://scenes/valley/tests/test_valley_site_draw.gd" },
     # Stage 3 C4: slice gate S10's three valley items in the live valley (touch key, deed_sink, site draw).
@@ -621,6 +625,7 @@ $godotSuites = @(
     @{ Name = "test_esc_hamlet_inn"; Script = "res://tests/ui/test_esc_hamlet_inn.gd" },
     # P1 perf: the Flagon's door parks the valley and keeps the inn warm (no rebuild either way), 0 orphans.
     @{ Name = "test_door_parking"; Script = "res://tests/prod_perf/test_door_parking.gd" },
+    @{ Name = "test_sound_and_parking"; Script = "res://tests/prod_perf/test_sound_and_parking.gd" },
     @{ Name = "test_journey_card"; Script = "res://tests/prod_perf/test_journey_card.gd" },
     @{ Name = "test_continue_there"; Script = "res://tests/prod_perf/test_continue_there.gd" },
     # P1 perf: the caches shipped in the package (manifest, hashes, export filter, lookups, a mod misses), and a
@@ -1212,6 +1217,8 @@ $godotSuites = @(
     @{ Name = "test_map_place_signs"; Script = "res://tests/ui/test_place_signs.gd" },
     @{ Name = "test_map_old_save"; Script = "res://tests/ui/test_map_old_save.gd" },
     @{ Name = "test_pages_ahead"; Script = "res://tests/ui/test_pages_ahead.gd" },
+    @{ Name = "test_doll_rests"; Script = "res://tests/ui/test_doll_rests.gd" },
+    @{ Name = "test_unseen_rest"; Script = "res://tests/life/test_unseen_rest.gd" },
     @{ Name = "test_pages_new_day"; Script = "res://tests/ui/test_pages_new_day.gd" },
     # Playtest 3 non-art engineering repairs & audits (A1/A3/A4/A5/A8/A9/A10/B1/C5/D1-D4/E/F2).
     @{ Name = "test_playtest3_wave1"; Script = "res://tests/playtest3/test_playtest3_wave1.gd" },
@@ -1867,6 +1874,9 @@ if ($Profile -eq "full") {
         @{ Name = "test_quest_sync_place"; Script = "res://tests/world/test_quest_sync_place.gd" },
         @{ Name = "test_quest_slice"; Script = "res://tests/world/test_quest_slice.gd" },
         @{ Name = "test_ground_shortcuts"; Script = "res://tests/world/test_ground_shortcuts.gd" },
+        @{ Name = "test_kept_news_and_fairs"; Script = "res://tests/world/test_kept_news_and_fairs.gd" },
+        @{ Name = "test_read_once"; Script = "res://tests/world/test_read_once.gd" },
+        @{ Name = "test_places_after_digging"; Script = "res://tests/world/test_places_after_digging.gd" },
         @{ Name = "test_land_words_once"; Script = "res://tests/world/test_land_words_once.gd" },
     @{ Name = "test_place_shortcuts"; Script = "res://tests/world/test_place_shortcuts.gd" },
         @{ Name = "test_brawl_cost"; Script = "res://tests/world/test_brawl_cost.gd" },

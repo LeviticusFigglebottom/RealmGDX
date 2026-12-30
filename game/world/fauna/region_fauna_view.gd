@@ -106,6 +106,7 @@ func setup(p_fauna: RegionFauna, opts: Dictionary = {}) -> void:
 	for cr2: String in ks:
 		if CreatureLibrary.has(cr2):
 			list.append([cr2, []])
+	list.append_array(opts.get("creatures", []) as Array)      # who else will be met on the roads (RoadsideTravellerView.creatures)
 	# Built or loaded on a worker ahead of need, high priority: the pager's page work must not hold the herds back.
 	_warm = WorkerThreadPool.add_task(func() -> void:
 		for e: Array in list:

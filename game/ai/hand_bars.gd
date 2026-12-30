@@ -50,7 +50,8 @@ static var _clusters_v := -1                     # op_lint: static ok, main thre
 static var edge_owner := 0                       # op_lint: static ok, main thread only; the ValleyEarth whose pits these are
 static var _ask_end := 0                         # op_lint: static ok, main thread only
 static var _ask_us := 0                          # op_lint: static ok, main thread only
-static var knocks: Dictionary = {}               # op_lint: static ok, main thread only; key of a door -> msec somebody last went for it
+static var knocks: Dictionary = {}               # op_lint: static ok, main thread only; key of a door -> `clock_ms` when somebody last went for it
+static var clock_ms := 0.0                       # op_lint: static ok, main thread only; the world's own time, moved on by ValleyWorks, who answers the knocks
 
 
 # ------------------------------------------------------------------ what stands
@@ -374,7 +375,7 @@ static func knock(p: Vector2, dir: Vector2) -> void:
 	for q: Vector2 in [p, p + dir * 0.55]:
 		var key: String = _lane.get(cell(q), "")
 		if key != "":
-			knocks[key] = Time.get_ticks_msec()
+			knocks[key] = int(clock_ms)
 
 
 ## Whether whoever stands at `p` has walls on every side and no door: no way leads out of what is built round about.

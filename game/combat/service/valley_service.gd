@@ -38,6 +38,7 @@ var log_lines: Array = []            # {t, slot, kind, text}: every line told, n
 var post: Node3D = null
 var serjeant: EncounterActor = null
 var _post_town := 0
+var _coming := {}                    # the serjeant of `_post_town` while a worker works out who stands there: {task, out, at, face}
 var _card: InteractionCardPresenter = null
 var _card_slot := 0
 var _card_kind := ""                 # post | call | notice
@@ -1030,7 +1031,9 @@ func _sync_post() -> void:
 	var s := _session()
 	var sid := int(s.get(&"active_settlement_id")) if s != null else 0
 	if sid == _post_town and post != null:
+		_serjeant_step()
 		return
+	_no_serjeant_coming()
 	if post != null:
 		post.queue_free()
 	_post_town = sid
@@ -1049,8 +1052,46 @@ func _sync_post() -> void:
 	bp.y = _ground(bp.x, bp.z, at.y)
 	ValleySiegeProps.camp_banner(post, bp, face, Color(float(rgb[0]), float(rgb[1]), float(rgb[2])), "PostBanner")
 	var kit: Dictionary = pd.get("kit", {})
-	serjeant = ValleySiegeProps.figure(post, "RecruitingSerjeant", (sid & 0xFFFF) * 31 + 7, String(kit.get("gear_kit", "sergeant")),
-		String(kit.get("archetype", "arming_sword")), String(kit.get("tier", "iron")), String(kit.get("shield", "")), at, face)
+	# Banner, look and body came in one frame at the edge of every town he rode into (24 to 36 ms). He is hundreds of metres off:
+	# who stands there is worked out on a worker, and he is set down at a later look, a frame of his own.
+	serjeant = null
+	var out: Array = [{}]
+	var who := (sid & 0xFFFF) * 31 + 7
+	var gear := String(kit.get("gear_kit", "sergeant"))
+	_coming = {"out": out, "at": at, "face": face, "who": who, "gear": gear, "task": WorkerThreadPool.add_task(func() -> void:
+		out[0] = ValleySiegeProps.figure_desc(who, gear), false, "serjeant")}
+	_serjeant_step(not CrowdRigFactory.primed)
+
+
+## So near nobody may be seen to appear (a journey that begins by the post): then he is set down at once.
+const AT_ONCE_M := 60.0
+
+
+func _serjeant_step(now := false) -> void:
+	if _coming.is_empty():
+		return
+	var a: Node3D = host.get(&"player_actor") as Node3D if host != null else null
+	now = now or (is_instance_valid(a) and ValleyBattle._flat(a.global_position, _coming["at"]) < AT_ONCE_M)
+	if not (now or WorkerThreadPool.is_task_completed(int(_coming["task"]))):
+		return
+	WorkerThreadPool.wait_for_task_completion(int(_coming["task"]))
+	var c := _coming
+	_coming = {}
+	var kit: Dictionary = ServiceTerms.sub("post").get("kit", {})
+	serjeant = ValleySiegeProps.figure(post, "RecruitingSerjeant", int(c["who"]), String(c["gear"]), String(kit.get("archetype", "arming_sword")),
+		String(kit.get("tier", "iron")), String(kit.get("shield", "")), c["at"], float(c["face"]), (c["out"] as Array)[0])
+
+
+func _no_serjeant_coming() -> void:
+	if not _coming.is_empty():
+		WorkerThreadPool.wait_for_task_completion(int(_coming["task"]))
+	_coming = {}
+
+
+func _exit_tree() -> void:
+	if not _coming.is_empty():
+		_no_serjeant_coming()
+		_post_town = 0                          # hung up again, it asks anew
 
 
 func near_post() -> bool:

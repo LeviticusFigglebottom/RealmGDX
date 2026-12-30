@@ -110,6 +110,7 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 
 	var culture := String(world.get(&"culture_id")) if world != null else "hearthfolk"
 	if visuals:
+		AiVoxelModels.warm()
 		rigs = CrowdRigFactory.new(bool(opts.get("threaded_rigs", true)), StringName(culture))
 	var common := {
 		"rigs": rigs,
@@ -157,7 +158,7 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 		rf.setup(des as RegionDesign, rlook as RegionBiomeLook, world_seed)
 		region_fauna = RegionFaunaView.new()
 		add_child(region_fauna)
-		region_fauna.setup(rf, {"visuals": visuals, "ground_fn": Callable(world, &"ground_y_at"),
+		region_fauna.setup(rf, {"visuals": visuals, "creatures": roadside_travellers.creatures() if roadside_travellers != null else [], "ground_fn": Callable(world, &"ground_y_at"),
 			"hour_fn": func() -> float: return clock.hour_f() if clock != null else 12.0, "weather_fn": _fauna_weather})
 	if bool(opts.get("ai_residents", true)):
 		residents = ValleyResidents.new()
