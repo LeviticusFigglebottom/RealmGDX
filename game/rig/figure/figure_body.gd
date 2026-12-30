@@ -165,7 +165,7 @@ func _foot(ft: StringName, lo: StringName, x: float, side: int, bare: bool) -> v
 # ---------- skirts: a tunic's hem, a dress, a robe, a kilt ----------
 
 ## Cloth round both legs from the waist to `hem`, `flare` wider at the bottom than at the hips. One piece on a bone of its
-## own (SKIRT), hung on eight panels that the legs push from inside (FigureCloth): no stride opens it. Of two, one over the
+## own (SKIRT), hung on eight panels of three folds that the legs push from inside (FigureCloth): no stride opens it. Of two, one over the
 ## other, draw the outer first: the inner fills what is left.
 func skirt(mat: int, hem: float, flare: float, grow := 0.0, opt := {}) -> void:
 	var rx := (3.62 + grow) * kw + st * 0.25 + (0.12 if fem else 0.0)
@@ -183,16 +183,20 @@ func skirt(mat: int, hem: float, flare: float, grow := 0.0, opt := {}) -> void:
 	o.loft(SKIRT, mat, 0, 2, [[hem - 0.5, 0, low[2], float(low[3]) - 0.9, float(low[4]) - 0.85], [ty, 0, 0, float(top[3]) - 0.9, float(top[4]) - 0.85], [ty + 1.6, 0, 0, rx - 1.05, rz - 1.0]], {mode = FigureOps.CUT, shade = 1.5})
 	_hem(SKIRT, hem, true)
 	# what the panels are cut to: the widest of them all, the longest hem
-	var ring := knee + 0.3 if hem < knee - 0.4 else (hem + ty) * 0.5
+	var long := hem < knee - 2.2                  # it bends over the knee and once more under it; a short one twice on its way down
+	var ring := knee + 1.4 if long else hem + span * 0.6
+	var ring2 := knee - 1.2 if long else hem + span * 0.28
 	var k: Array = at.call(ring)
+	var k2: Array = at.call(ring2)
 	var was: Array = o.cloth
 	if was.is_empty():
-		o.cloth = [ty + 0.45, ring, hem, [top[3], top[4]], [k[3], k[4]], [low[3], low[4]], 1.3 * limb]
+		o.cloth = [ty + 0.45, ring, hem, [top[3], top[4]], [k[3], k[4]], [low[3], low[4]], 1.3 * limb, ring2, [k2[3], k2[4]]]
 	else:
 		if hem < float(was[2]):
 			was[1] = ring
 			was[2] = hem
-		for e: Array in [[3, top], [4, k], [5, low]]:
+			was[7] = ring2
+		for e: Array in [[3, top], [4, k], [5, low], [8, k2]]:
 			was[e[0]] = [maxf(was[e[0]][0], e[1][3]), maxf(was[e[0]][1], e[1][4])]
 
 

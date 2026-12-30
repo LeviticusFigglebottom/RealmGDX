@@ -1230,9 +1230,20 @@ void FigureSculptor::hang(int bone, int mat, const Vector3 &p, Out &out) const {
 			w[2] = (1.0f - top) * u;
 		} else {
 			const float low = clampf((skirt_ring + 0.03f - p.y) / 0.06f, 0.0f, 1.0f);
+			const float last = skirt_third < 0 ? 0.0f : clampf((skirt_ring2 + 0.03f - p.y) / 0.06f, 0.0f, 1.0f); // the third fold's (the two bends lie further apart than either is long)
+			if (last > 0.0f) {
+				to[0] = skirt_first + PANELS + i;
+				to[1] = skirt_first + PANELS + j;
+				to[2] = skirt_third + i;
+				to[3] = skirt_third + j;
+				w[0] = (1.0f - last) * (1.0f - u);
+				w[1] = (1.0f - last) * u;
+				w[2] = last * (1.0f - u);
+				w[3] = last * u;
+			}
 			const int k[4] = { i, j, PANELS + i, PANELS + j };
 			const float q[4] = { (1.0f - low) * (1.0f - u), (1.0f - low) * u, low * (1.0f - u), low * u };
-			for (int e = 0; e < 4; e++) {
+			for (int e = 0; e < 4 && last <= 0.0f; e++) {
 				to[e] = skirt_first + k[e];
 				w[e] = q[e];
 			}
@@ -2472,6 +2483,7 @@ void FigureSculptor::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("set_round", "on"), &FigureSculptor::set_round);
 	ClassDB::bind_method(D_METHOD("set_sways", "rows"), &FigureSculptor::set_sways);
 	ClassDB::bind_method(D_METHOD("set_skirt", "bone", "first", "waist", "ring", "z"), &FigureSculptor::set_skirt);
+	ClassDB::bind_method(D_METHOD("set_skirt_fold", "first", "height"), &FigureSculptor::set_skirt_fold);
 	ClassDB::bind_method(D_METHOD("add", "ops"), &FigureSculptor::add);
 	ClassDB::bind_method(D_METHOD("front", "bone", "points", "own"), &FigureSculptor::front);
 	ClassDB::bind_method(D_METHOD("bone_box", "bone"), &FigureSculptor::bone_box);

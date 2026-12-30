@@ -29,6 +29,7 @@ const EXTRA: Array[StringName] = [
 	&"cloak_hem",                                                        # ... and its last (VoxelRig._cloak_chain, _cloak_afloat)
 	&"hand_r_flat", &"hand_l_flat",                                      # laid on a table or a thigh (SeatedArms)
 	&"cloak_mid",                                                        # the cloak's middle link (VoxelRig._cloak_chain)
+	&"panel_0c", &"panel_1c", &"panel_2c", &"panel_3c", &"panel_4c", &"panel_5c", &"panel_6c", &"panel_7c",      # the skirts' third folds (FigureCloth)
 ]
 const FACE_BONES := 12             # the first of them
 const CELL := 0.25                 # one face cell: 1/64 m
@@ -37,7 +38,7 @@ static var _bone_index := _bones()      # made with the script, before any worke
 
 var list := PackedFloat32Array()
 var far := PackedFloat32Array()    # more of it for the far meshes only: the face, painted on (FaceMesh draws the near one)
-var cloth: Array = []              # the skirts' measures on the board (FigureBody.skirt): waist, knee and hem heights, [half width, depth] at the three, a leg's radius
+var cloth: Array = []              # the skirts' measures on the board (FigureBody.skirt): waist, knee and hem heights, [half width, depth] at the three, a leg's radius, the second fold's height and half width, depth
 var heads := {}                    # upper arm -> [the middle of its round head, its elbow], on the board (FigureBody, ShoulderJoint)
 var hangs := {}                    # swaying bone -> [its parent, where it hangs from, where it ends, which way it is free (the other is the body), degrees]
 var sways: Array = []              # corners shared with a second bone: [bone, second, material, axis, from, to, most, lo, hi, fade], on the board

@@ -85,6 +85,8 @@ func sculpt(res := RES) -> void:
 	var c := cloth()
 	if not c.is_empty():
 		sculptor.call(&"set_skirt", FigureOps.bone_index(&"skirt"), FigureOps.bone_index(&"panel_0a"), c.measures[0], c.measures[1], c.measures[3])
+		if sculptor.has_method(&"set_skirt_fold"):
+			sculptor.call(&"set_skirt_fold", FigureOps.bone_index(&"panel_0c"), c.measures[12])
 
 
 ## What this person wears that comes off when the hand takes such a tool.
@@ -297,6 +299,9 @@ func cloth() -> Dictionary:
 	var g := float(ops.physique.get("gx", 1.0)) / 16.0
 	out.append(float(c[6]) * g + 0.044)      # the leg, the cloth and a finger of air
 	out.append(float(c[6]) * g + 0.032)
+	out.append((p.call(0, c[7], 0) as Vector3).y)
+	out.append((p.call(c[8][0], 0, 0) as Vector3).x)
+	out.append((p.call(0, 0, c[8][1]) as Vector3).z)
 	var legs := PackedVector3Array()
 	for sd: String in ["_r", "_l"]:
 		for b: String in ["upper_leg", "lower_leg", "foot"]:

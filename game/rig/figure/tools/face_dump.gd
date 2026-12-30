@@ -76,8 +76,8 @@ func _played(rd: Dictionary, xf: Dictionary, what: String) -> void:
 		xf[15 + e] = xf[FigureOps.bone_index(FigureSculpt.parent_of(FigureOps.EXTRA[e]))]
 	if rig._cloth != null:
 		var p: Array = rig._cloth.call(&"panels")
-		for i in 16:
-			xf[FigureOps.bone_index(&"panel_0a") + i] = (xf[0] as Transform3D) * (p[i] as Transform3D)
+		for i in 24:
+			xf[FigureOps.bone_index(&"panel_0a") + i if i < 16 else FigureOps.bone_index(&"panel_0c") + i - 16] = (xf[0] as Transform3D) * (p[i] as Transform3D)
 	rig.queue_free()
 
 
@@ -108,8 +108,8 @@ static func _stride(m: FigureModel, xf: Dictionary, deg: float) -> void:
 			legs.append(hips.affine_inverse() * (xf[ix.call(StringName(b + sd))] as Transform3D).origin)
 	cl.call(&"step", RID(), 0, hips, legs, Vector3.ZERO, 0.0)
 	var p: Array = cl.call(&"panels")
-	for i in 16:
-		xf[int(ix.call(&"panel_0a")) + i] = hips * (p[i] as Transform3D)
+	for i in 24:
+		xf[int(ix.call(&"panel_0a")) + i if i < 16 else int(ix.call(&"panel_0c")) + i - 16] = hips * (p[i] as Transform3D)
 
 
 func _run() -> void:

@@ -3,12 +3,19 @@ extends SceneTree
 ## drawn cloth itself: the skirt's corners, moved by the panels the rig has just set.
 ##   closed   round the body in 16 directions, from the waist to the hem, there is cloth at every height
 ##   legs in  thigh, knee and shin lie inside it, as far down as it hangs there
+##   acts     so it is on stairs, two steps at a time, on one knee and on both, and going there and back
+##   one line no fold of it stands off the first by more than OFF degrees, whatever the legs do: with two stiff halves the lower one
+##            flew out before a knee like a board (seen on an apron)                     (planted: a bend that gives way, set_bend)
 ##   planted  with the panels left where they were cut, the same stride does put a leg through it
 ## Run: godot --headless --path game --script res://rig/figure/tests/test_skirts.gd   (exit = failed checks)
 
 const WHO := [["dress", {sex = &"f", culture = &"hearthfolk"}], ["robe", {sex = &"m", culture = &"wellfolk"}], ["robe under a caftan", {sex = &"m", culture = &"wellfolk", wealth = &"noble"}],
 	["gown and apron dress", {sex = &"f", culture = &"fjordfolk"}], ["kilt", {sex = &"m", culture = &"clanfolk"}], ["wrap skirt", {sex = &"f", culture = &"canopy_kin"}], ["coat", {sex = &"m", culture = &"steppe_riders"}],
 	["priest", {role = &"priest", culture = &"imperial"}], ["child in a dress", {sex = &"f", age_band = &"child", culture = &"hearthfolk"}], ["old and in a robe", {sex = &"m", age_band = &"elder", culture = &"wellfolk"}]]
+const OFF := 41.0
+## Degrees: right thigh, right knee, left thigh, left knee.
+const ACTS := {"stairs": [[-62.0, 74.0, 6.0, 10.0], [-20.0, 24.0, -10.0, 40.0], [6.0, 10.0, -62.0, 74.0], [-10.0, 40.0, -20.0, 24.0]], "two steps": [[-92.0, 96.0, 14.0, 16.0], [14.0, 16.0, -92.0, 96.0]],
+	"one knee": [[0.0, 0.0, 0.0, 0.0], [-88.0, 90.0, 4.0, 92.0], [-88.0, 90.0, 4.0, 92.0]], "both knees": [[0.0, 0.0, 0.0, 0.0], [-8.0, 98.0, -8.0, 98.0], [-52.0, 146.0, -52.0, 146.0]]}
 const LEG := 0.045                  # metres: the middle of a leg, well inside its surface
 
 var fails := 0
@@ -62,7 +69,7 @@ func _run() -> void:
 				_judge(rig, arr, rig._cloth.call(&"panels"), worst, "%.1f m/s" % speed)
 				if speed == 3.0:
 					var flat: Array = []
-					for k in 16:
+					for k in 24:
 						flat.append(Transform3D.IDENTITY)
 					_judge(rig, arr, flat, still, "")
 		var sit := RigAnimator.new(style)
@@ -73,6 +80,34 @@ func _run() -> void:
 		rig.set_pose(seated)
 		rig.sync_skin(0.0)
 		_judge(rig, arr, rig._cloth.call(&"panels"), worst, "seated")
+		var standing := RigAnimator.new(style)
+		var hinge := 0.0
+		for bent: bool in [false, true]:
+			if bent:
+				rig._cloth.call(&"set_bend", 1.8)
+			for act: String in ACTS:
+				var keys: Array = ACTS[act]
+				for i in 120:
+					var at := i / 120.0 * keys.size() * 2.0
+					var from: Array = keys[int(at) % keys.size()]
+					var to: Array = keys[(int(at) + 1) % keys.size()]
+					var k := smoothstep(0.0, 1.0, at - floorf(at))
+					var pose := standing.evaluate(1.0 / 60.0)
+					for w2: StringName in [&"plant", &"step", &"step_w", &"foot_turn", &"foot_lift", &"feet"]:
+						pose.erase(w2)
+					var q := 0
+					for bone: StringName in [&"upper_leg_r", &"lower_leg_r", &"upper_leg_l", &"lower_leg_l"]:
+						pose[bone] = Vector3(deg_to_rad(lerpf(from[q], to[q], k)), 0.0, 0.0)
+						q += 1
+					rig.set_pose(pose)
+					rig.sync_skin(1.0 / 60.0)
+					if bent:
+						hinge = maxf(hinge, _stands_off(rig._cloth.call(&"panels"))[0])
+					elif i % 3 == 0:
+						_judge(rig, arr, rig._cloth.call(&"panels"), worst, act)
+		check(hinge > OFF, "%s: planted, a bend that gives way: %.0f degrees" % [w[0], hinge])
+		check(float(_most[0]) <= OFF, "%s: no fold stands off the first by more than %.0f degrees (%.1f, %s)" % [w[0], OFF, _most[0], _most[1]])
+		_most = [0.0, ""]
 		check(int(worst.open) == 0, "%s: the cloth is closed all round in every stride (%d gaps %s)" % [w[0], worst.open, worst.get("gap", "")])
 		check(float(worst.through) < 0.012, "%s: no leg comes through (%.0f mm, %s)" % [w[0], float(worst.through) * 1000.0, worst.in])
 		if not String(w[0]) in ["kilt", "wrap skirt", "coat"]:
@@ -82,6 +117,24 @@ func _run() -> void:
 	FigureModel.settle()
 	print("SKIRTS: %d checks, %d failed" % [checks, fails])
 	quit(fails)
+
+
+var _most := [0.0, ""]
+
+
+## By how much a lower fold stands further out than the first of its panel, at most (degrees), and which.
+func _stands_off(panels: Array) -> Array:
+	var most := [0.0, -1]
+	for i in 8:
+		var d := Vector3(sin(TAU * i / 8.0), 0.0, cos(TAU * i / 8.0))
+		var a := PackedFloat32Array()
+		for n in 3:
+			var u := -(panels[n * 8 + i] as Transform3D).basis.y
+			a.append(rad_to_deg(atan2(Vector2(u.x, u.z).length() * signf(u.dot(d)), -u.y)))
+		for n: int in [1, 2]:
+			if a[n] - a[0] > most[0]:
+				most = [a[n] - a[0], i]
+	return most
 
 
 ## The skirt's corners as they are hung: [places, bones, weights].
@@ -98,6 +151,11 @@ func _judge(rig: VoxelRig, arr: Array, panels: Array, worst: Dictionary, at: Str
 	var b: PackedInt32Array = arr[1]
 	var w: PackedFloat32Array = arr[2]
 	var first := FigureOps.bone_index(&"panel_0a")
+	var third := FigureOps.bone_index(&"panel_0c")
+	if at != "":
+		var off := _stands_off(panels)
+		if off[0] > _most[0]:
+			_most = [off[0], "%s, panel %d" % [at, off[1]]]
 	var out := PackedVector3Array()
 	for i in v.size():
 		var p := Vector3.ZERO
@@ -105,7 +163,7 @@ func _judge(rig: VoxelRig, arr: Array, panels: Array, worst: Dictionary, at: Str
 			var k := w[i * 4 + j]
 			if k > 0.0:
 				var bone := b[i * 4 + j]
-				p += ((panels[bone - first] as Transform3D) * v[i] if bone >= first else v[i]) * k
+				p += ((panels[bone - third + 16 if bone >= third else bone - first] as Transform3D) * v[i] if bone >= first else v[i]) * k
 		out.append(p)
 	# by direction and height: how far out the cloth is
 	const AZ := 16

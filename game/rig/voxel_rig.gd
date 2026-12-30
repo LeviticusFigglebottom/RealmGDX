@@ -308,6 +308,8 @@ func _figure_skins() -> bool:
 	if not c.is_empty():
 		_cloth = ClassDB.instantiate(&"FigureCloth")
 		_cloth.call(&"set_shape", c.measures, c.legs)
+		if _cloth.has_method(&"set_third"):
+			_cloth.call(&"set_third", FigureOps.bone_index(&"panel_0c"))
 		_cloth_on = true
 	if _fb != null:
 		_fb.call(&"set_cloth", _cloth, FigureOps.bone_index(&"panel_0a"))
