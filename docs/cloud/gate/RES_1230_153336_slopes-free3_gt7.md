@@ -1,7 +1,7 @@
 # RES 1230_153336_slopes-free3_gt7
-- **in work, 1 to go**, GT7, 2026-12-30 16:10 UTC. claude/prod-slopes-falls 4feddf4f0. **Taken by GT7, 15:34 UTC: test_work_free, test_falls_rim, test_falls_footing, test_plant_bodies.** What is not named here is not mine.
+- **FINAL**, GT7, 2026-12-30 16:12 UTC. claude/prod-slopes-falls 4feddf4f0. **Taken by GT7, 15:34 UTC: test_work_free, test_falls_rim, test_falls_footing, test_plant_bodies.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **0 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **1 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 - **Ended at 16:09 UTC for the newer 867459ee7 (1230_160133), which others have.** `test_falls_footing` and `test_plant_bodies`: **not run** here. `test_falls_rim` still runs, as the new request does not name it.
 - `test_work_free` on 4feddf4f0: stopped after 23 minutes, **no verdict**; it had got as far as the dungeons of WF3. Its lines till then (four of the seven "FAIL" are about the way out itself, three about walls that were never touched, "0 times against its walls"):
@@ -33,4 +33,4 @@ FAIL WF3 sewer: 0 times against its walls, nobody climbs one by it []
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
 |---|---|---|---|---|---|
-none yet
+| test_falls_rim | 4feddf4f0 | pass | 129 | 4.4 | 0 |
