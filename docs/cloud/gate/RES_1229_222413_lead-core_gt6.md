@@ -1,6 +1,6 @@
-# Result 1229_222413_lead-core_gt6 (part, 1 to come, by GT6)
+# Result 1229_222413_lead-core_gt6 (part, 2 to come, by GT6)
 - branch: claude/cloud-z-r29 @ 6cde8006; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **116 pass, 23 red, 1 to come**; SCRIPT ERROR lines: 18; leak or orphan lines: 26
+- **116 pass, 24 red, 2 to come**; SCRIPT ERROR lines: 18; leak or orphan lines: 26
 
 <!--reds-->
 **Reds, each as it comes** (GT6 may push only to RES pages and its own status page, so they stand here and not in INBOX_Z):
@@ -13,7 +13,7 @@
 - **test_war_lose** (rc 1): GREEN when it ran again alone or with less beside it.
 - **test_town_credit** (rc 99): **OLD:** red on 86ae59887d in the same rows.
 - **test_siege_own_town** (rc 1): red on 86ae59887d as well, but not in the same rows: compare the blocks below.
-- **test_town_blessing_live** (rc 1): red again, runs on 86ae59887d.
+- **test_town_blessing_live** (rc 1): **NEW:** green on 86ae59887d.
 <!--/reds-->
 
 **Taken by GT6, 22:50 UTC, part 4 from its beginning, rows 10 to 238 of the whole list (every sixth, 39 suites):** test_we_house_unit, test_we_road_ahead, test_we_open_sky, test_pressed_home, test_shots_fly_through, test_overhaul_p4_valley_world, test_commands, test_camp_days_e2e, test_w_ledger_barter, test_valley_load_stress, test_load_paths, test_config_validator_and_calendar_hud, test_config_live_camera, test_town_world, test_household_service, test_kin_greets_2, test_kin_greets_refused, test_free_cities, test_town_sights_walk, test_living_den, test_config_live_defeat, test_config_live_look_knobs, test_config_live_wave8a_magic_history, test_audio_buses, test_places_voice, test_hero_voice_place, test_hub_window_rule, test_all_31_models_multi_theme_and_l10n, test_pack_people_table, test_valley_router_purse_complete, test_controls_remap_page, test_toast_whole, test_text_fit_inn_talk, test_colour_not_alone, test_combat_feedback_vfx, test_w_stray_far_live, test_w_trading_days_live, test_w_travel_live, test_we_hamlet_sky_journey.
@@ -172,6 +172,7 @@ Row 4, shortcut_clash_lint check (Python): pass, 0 errors.
 | test_siege_own_town (old_build) | 86ae5988 | **FAIL** rc=1 | 425 | 5.0 | 0 |
 | test_town_blessing_live (again) | 6cde8006 | **FAIL** rc=1 | 309 | 5.2 | 0 |
 | test_town_blessing_live (old_build) | 86ae5988 | pass | 283 | 5.1 | 0 |
+| test_town_blessing_live (PROBE) | 6cde8006 | **FAIL** rc=3 | 203 | 4.9 | 0 |
 
 **test_kin_greets_refused** @ 6cde8006 (rc=1, 372 s)
 ```
@@ -350,4 +351,26 @@ FAIL [FALL] a week under its new lord: remembered still, thought the less of, an
 **test_town_blessing_live (again)** @ 6cde8006 (rc=1, 309 s)
 ```
 FAIL BT3p the temple's prayer is off that day; planted: asked for directly it is refused, no money taken
+```
+
+**test_town_blessing_live (PROBE)** @ 6cde8006 (rc=3, 203 s)
+```
+... last lines:
+region settlement hamlet_2 "Belunford" at (620, 40): timber, street round timber_yard, 28 buildings, fenfolk, deepwood
+region settlement hamlet_3 "Beliawyn" at (-500, -520): iron, street round forge_yard, 25 buildings, fenfolk, pine_upland
+PASS BT0 Title -> New Journey -> Begin Journey by the buttons boots the valley  [{ "new_game_button": true, "experience_button": true, "begin_button": true, "ok": true }]
+PASS BT1 without a prayer: no blessing on the card; 28.8 wind a second  [Who is here: a pilgrim kneeling, lips moving | State: tended | Your purse: 250]
+region settlement hamlet_1 "Halafell" at (220, -600): fish, strand round well_square, 66 buildings, fenfolk, lakeland
+region settlement hamlet_2 "Belunford" at (620, 40): timber, street round timber_yard, 28 buildings, fenfolk, deepwood
+region settlement hamlet_3 "Beliawyn" at (-500, -520): iron, street round forge_yard, 25 buildings, fenfolk, pine_upland
+PAIR wind back in a second: 28.80 without, 33.12 with the road's blessing (+15.0%)
+PASS BT2 a prayer at the wayside shrine gives a blessing with an end, on the card and on the HUD  [A little roofed shrine with a lamp that someone keeps lit. Travellers leave a copper and a prayer for the road. Between the step and the wall something shines: a pilgrim's badge, lost by a person who will have looked for it here first. Something in your chest unknots. The road's breath: your wind comes back 15% faster, until 03:13 tomorrow. You learn of the windmill, about 70 m south-east of here. It is on your map now. | Who is here: a pilgrim kneeling, lips moving | State: tended | Your blessin
+PASS BT2b the wind comes back faster by its number  [28.80 -> 33.12, wanted +15%]
+PASS BT3 again the same day: words, no blessing  [A little roofed shrine with a lamp that someone keeps lit. Travellers leave a copper and a prayer for the road. You have had your blessing for today. Come back tomorrow.]
+GT6PROBE opened false hint [] pressed false forced { "ok": false, "text": "" } purse 250 -> 250 at 15.32 h; card {"body":"The Harvest Home Fair is in 2 days: traders with things seen on no other day, arrows at the butts and wrestling in the ring.\n\n\"Half the shelf went up with the street. I sell what I saved.\"","choices":[{"enabled":true,"hint":"See what is for sale.","id":"buy","text":"Buy"},{"enabled":true,"hint":"Offer your goods.","id":"sell","text":"Sell"},{"enabled":true,"harm":false,"hint":"A game of nerve: win and the keeper knocks a tenth off all day; push too hard and they cool.",
+```
+
+test_town_blessing_live (PROBE) @ 6cde8006, lines asked for:
+```
+GT6PROBE opened false hint [] pressed false forced { "ok": false, "text": "" } purse 250 -> 250 at 15.32 h; card {"body":"The Harvest Home Fair is in 2 days: traders with things seen on no other day, arrows at the butts and wrestling in the ring.\n\n\"Half the shelf went up with the street. I sell what I saved.\"","choices":[{"enabled":true,"hint":"See what is for sale.","id":"buy","text":"Buy"},{"enabled":true,"hint":"Offer your goods.","id":"sell","text":"Sell"},{"enabled":true,"harm":false,"hint":"A game of nerve: win and the keeper knocks a tenth off all day; push too hard and they cool.","id":"act:haggle","text":"Haggle over the price of salt"},{"enabled":true,"harm":false,"hint":"The shop hears everything that comes up the road.","id":"act:gossip","text":"Lean on the counter and listen"},{"enabled":true,"harm":false,"hint":"Sweep, carry, stack. A few coppers and a better name. Takes an hour.","id":"act:odd_job","text":"Ask for an odd job (an hour's carrying)"},{"enabled":true,"harm":true,"hint":"Easier when the shop is busy. Get caught and the whole town hears.","id":"act:lift","text":"Pocket something from the shelf"},{"enabled":true,"hint":"What is cheap here, and who wants it.","id":"board:trade","text":"What sells where"},{"enabled":false,"hint":"Hard times: Kenric Cobb would part with it cheaply.","id":"own:buy:valley:general_shop","text":"Ask to buy the business (903 coppers)"},{"enabled":true,"hint":"Kenric Cobb keeps the walls, you keep the takings. 4 weeks paid now, then 19 a week out of the till.","id":"own:lease:valley:general_shop","text":"Ask to run it on lease (76 co
 ```
