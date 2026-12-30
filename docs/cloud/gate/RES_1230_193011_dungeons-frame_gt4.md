@@ -2,19 +2,18 @@
 - branch: claude/cloud-db-preview-next; run on bbe864cb, e92107fb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 0 pass, 6 not green; SCRIPT ERROR 0
 
-**DF3 is red on the base bbe864cbe7 too, so it is not of e92107fb2a's making:** 116 ms (cpu and clock alike, best of up to 3), alone on the box, limit 100. 
+**Yes: both are the base's. DF3 and SF1b are red on bbe864cbe7 too, so neither is e92107fb2a's.**
 
-**SF1b is green on the base in this one run** (SF1 too): the save section by section is the same, no road_life, no spell_craft. That is not yet "it is e92107fb2a's": PERF says SF1 and SF1b came and went before (1230_172653, 1230_181510), so one green run may be luck. Red on the base is SF3 alone, a time: sleep 116 ms, wait 75 ms, limit 100, alone on the box. 0 SCRIPT ERROR.
+- **SF1b comes and goes on the base:** green in run 1 (alone), red in run 2 (2:spell_craft, 3:road_life) and in run 3 (2:spell_craft). Those are the two sections you name. In run 2 SF1 went red with it (another hash after the third move). On e92107fb2a, one run: 3:road_life.
+- **DF3 is a time, and the same on both:** 116 ms on the base, 115 ms on e92107fb2a, each alone on the box, limit 100.
+- PERF names SF1 and SF1b as rows that came and went, cured on claude/prod-perf-wake (1230_172653, 1230_181510); whether that cure is under this base GT4 has not looked.
 
-**Side by side on this machine, each alone:**
-
-| row | base bbe864cbe7 | e92107fb2a |
-|---|---|---|
-| DF3 (limit 100) | red, 116 ms | red, 115 ms |
-| SF3 (limit 100) | red, sleep 116 ms, wait 75 ms | red, sleep 118 ms, wait 97 ms |
-| SF1b | green (run 1) | **red: 3:PLYR/0/road_life** |
-
-So the two times are the base's as well. SF1b's difference shows on e92107fb2a and not in the base's first run; a second run of the base is going.
+| row | base, run 1, alone | base, run 2, beside another | base, run 3, beside another | e92107fb2a, alone |
+|---|---|---|---|---|
+| SF1 | green | **red** | green | green |
+| SF1b | green | **red: spell_craft, road_life** | **red: spell_craft** | **red: road_life** |
+| SF3 (limit 100 ms) | 116 / 75 | no verdict (beside a game) | no verdict | 118 / 97 |
+| DF3 (limit 100 ms) | 116 | - | - | 115 |
 
 ```
 PASS DF0 New Journey boots the valley (one-call run)
@@ -111,6 +110,65 @@ PASS SF6p PLANTED FAULT: a purse changed in between is missing from it, and the 
 PASS SF7 a save in the middle holds the whole night, once  [{ "ok": true, "wake": 2881860 }, { "ok": true, "error": "", "tick": 2881860, "rests": 5 }, now 2881860]
 PASS SF8 a load in the middle leaves the night behind  [ tick 2881860, saved 2881860, rests 5]
 PASS SF2 PLANTED FAULT: an hour fewer is another hash  [0x694ac50339c96ce6]
+PASS SF9 leaving in the middle: no card, no paused tree  [{ "ok": true, "wake": 2883300 }]
+PASS SF10 zero script errors and zero orphan nodes  [errors=0 orphans=0 ]
+SLEEP FRAME: 13/15 passed
+```
+
+test_sleep_frame on bbe864cbe7, run 2:
+```
+PASS SF0 New Journey boots the valley (one-call run)
+PASS SF0a New Journey boots the valley (the card's run)
+    PLYR/0/skill_book parts at 0:
+    PLYR/0/wild_encounters parts at 0:
+    PLYR/0/skill_book parts at 0:
+    PLYR/0/wild_encounters parts at 0:
+    PLYR/0/skill_book parts at 0:
+    PLYR/0/wild_encounters parts at 0:
+    PLYR/0/spell_craft parts at 0:
+    PLYR/0/skill_book parts at 0:
+    PLYR/0/wild_encounters parts at 0:
+    PLYR/0/road_life parts at 0:
+FAIL SF1 sleeps and a wait behind the card leave the world the single call leaves  [3: { "hash": "0x467ae27a7a4bd623", "tick": 2879640, "purse": 609, "people": 4294678942, "rests": 3, "hp": 100.0 } WANT { "hash": "0xa4780baddcf317ef", "tick": 2879640, "purse": 609, "people": 4294678942, "rests": 3, "hp": 100.0 }]
+FAIL SF1b and the same save, section by section  [2:PLYR/0/spell_craft, 3:PLYR/0/road_life]
+FAIL SF3 no frame of the sleep, the wake, its save or the wait over 100 ms  [sleep 102 ms, wait 189 ms]
+PASS SF4 PLANTED FAULT: the single call with its save is over the limit  [235 ms]
+PASS SF5 neither the words nor the save come before the wake
+PASS SF6 the sleep's save holds the morning  [{ "ok": true, "error": "", "tick": 2880420, "rests": 4 }, want tick 2880420 rests 4]
+PASS SF6b read a part a frame, the save is the one read at once  [31 turns]
+PASS SF6p PLANTED FAULT: a purse changed in between is missing from it, and the check sees that
+PASS SF7 a save in the middle holds the whole night, once  [{ "ok": true, "wake": 2881860 }, { "ok": true, "error": "", "tick": 2881860, "rests": 5 }, now 2881860]
+PASS SF8 a load in the middle leaves the night behind  [ tick 2881860, saved 2881860, rests 5]
+PASS SF2 PLANTED FAULT: an hour fewer is another hash  [0x37d1f9e5a298867e]
+PASS SF9 leaving in the middle: no card, no paused tree  [{ "ok": true, "wake": 2883300 }]
+PASS SF10 zero script errors and zero orphan nodes  [errors=0 orphans=0 ]
+SLEEP FRAME: 12/15 passed
+```
+
+test_sleep_frame on bbe864cbe7, run 3:
+```
+PASS SF0 New Journey boots the valley (one-call run)
+PASS SF0a New Journey boots the valley (the card's run)
+    PLYR/0/skill_book parts at 0:
+    PLYR/0/wild_encounters parts at 0:
+    PLYR/0/skill_book parts at 0:
+    PLYR/0/wild_encounters parts at 0:
+    PLYR/0/skill_book parts at 0:
+    PLYR/0/wild_encounters parts at 0:
+    PLYR/0/spell_craft parts at 0:
+    PLYR/0/skill_book parts at 0:
+    PLYR/0/wild_encounters parts at 0:
+PASS SF1 sleeps and a wait behind the card leave the world the single call leaves  [4 moves, last 0x467ae27a7a4bd623]
+FAIL SF1b and the same save, section by section  [2:PLYR/0/spell_craft]
+FAIL SF3 no frame of the sleep, the wake, its save or the wait over 100 ms  [sleep 120 ms, wait 173 ms]
+PASS SF4 PLANTED FAULT: the single call with its save is over the limit  [156 ms]
+PASS SF5 neither the words nor the save come before the wake
+PASS SF6 the sleep's save holds the morning  [{ "ok": true, "error": "", "tick": 2880420, "rests": 4 }, want tick 2880420 rests 4]
+PASS SF6b read a part a frame, the save is the one read at once  [38 turns]
+PASS SF6p PLANTED FAULT: a purse changed in between is missing from it, and the check sees that
+PASS SF7 a save in the middle holds the whole night, once  [{ "ok": true, "wake": 2881860 }, { "ok": true, "error": "", "tick": 2881860, "rests": 5 }, now 2881860]
+PASS SF8 a load in the middle leaves the night behind  [ tick 2881860, saved 2881860, rests 5]
+PASS SF2 PLANTED FAULT: an hour fewer is another hash  [0x37d1f9e5a298867e]
 PASS SF9 leaving in the middle: no card, no paused tree  [{ "ok": true, "wake": 2883300 }]
 PASS SF10 zero script errors and zero orphan nodes  [errors=0 orphans=0 ]
 SLEEP FRAME: 13/15 passed
