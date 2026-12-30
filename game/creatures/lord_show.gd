@@ -16,10 +16,13 @@ static func is_lord(spec: Dictionary) -> bool:
 	return spec.has("trophy")
 
 
-## How bloody a hide is drawn that has bled `blood` (0..1). A few cuts turn a wolf red; a great body shows them and stays what it is.
+## How bloody a hide is drawn that has bled `blood` (0..1). A few cuts turn a wolf red; a great body shows each wound where it was struck
+## (LordWounds, `cuts` of them) and is clean between; one struck where nobody saw it has a little on it.
 const BLOOD_ON_THE_GREAT := 0.42
 
-static func blood_on(spec: Dictionary, blood: float) -> float:
+static func blood_on(spec: Dictionary, blood: float, cuts := 0) -> float:
+	if cuts > 0:
+		return 0.0
 	return clampf(blood, 0.0, 1.0) * (BLOOD_ON_THE_GREAT if is_lord(spec) else 1.0)
 
 

@@ -1877,6 +1877,7 @@ func _spawn_local_player() -> void:
 	player_ctrl.cam_pitch = PlayerController.TP_INITIAL_PITCH
 	player_ctrl.set_view(_starting_view())
 	player_ctrl.view_chosen = _keep_view
+	player_ctrl.seat_fn = ValleySeats.sit.bind(self)
 	_bind_lock_on_and_aim_hud()
 	if player_ctrl.cam != null and player_ctrl.cam.is_inside_tree():
 		player_ctrl.cam.make_current()
@@ -1917,6 +1918,8 @@ func _plan_defeat() -> void:
 	var vk := StringName(_down_info.get("victor_kind", &"bandit"))
 	defeat_plan = _ValleyDefeat.resolve(vk, traits, ov, maxi(coin, 0), hash([valley_seed, local_slot, _defeat_seq]))
 	defeat_plan = ValleyCaptive.plan(self, defeat_plan)
+	if not _in_dungeon:
+		defeat_plan = ValleyLawLife.taken_plan(self, attacker as Object, defeat_plan)      # the watch, over a crime of his: the cell
 	_down_info = {}
 	if session != null and session.game_session != null:
 		session.game_session.before_save = _settle_in_save
@@ -2047,6 +2050,10 @@ func _rise_from_defeat(plan: Dictionary) -> void:
 		ValleyCaptive.of(self).begin(self)     # tied up in the camp of those who felled him (valley_captive.gd)
 		_revive_grace_t = DEFEAT_WAKE_GRACE_S
 		last_defeat["woke"] = "held"
+		last_defeat["woke_at"] = player_actor.global_position
+	elif StringName(last_defeat.get("outcome", &"")) == &"taken" and ValleyLawLife.of(self) != null and ValleyLawLife.of(self).taken(self, String(last_defeat.get("guard", ""))):
+		_revive_grace_t = DEFEAT_WAKE_GRACE_S
+		last_defeat["woke"] = "cell"
 		last_defeat["woke_at"] = player_actor.global_position
 	else:
 		_wake_clear_of_foes()
@@ -2250,6 +2257,9 @@ func _tick_foes(df: DungeonBestiary, dt: float, frozen: bool) -> void:
 		df.notice.connect(func(t: String) -> void:
 			if hud != null:
 				hud.show_toast(t))
+		df.notice_alone.connect(func(t: String) -> void:      # cloud DB: a lord falls
+			if hud != null:
+				hud.show_alone(t))
 		df.notice_back.connect(func(t: String, waiting_only: bool) -> void:      # cloud DB: what is no longer so is not said late
 			if hud != null:
 				hud.drop_toast(t, waiting_only))
@@ -2260,6 +2270,7 @@ func _tick_foes(df: DungeonBestiary, dt: float, frozen: bool) -> void:
 		"scent": we.scent() if we != null else 1.0,
 		"slot": local_slot, "actor": player_actor,
 		"untouchable": _downed_t >= 0.0 or _revive_grace_t > 0.0 or card_hold(), "gait": WildlifeHerds.gait_of(player_actor),
+		"lit": WeHandLight.burning(self),                      # cloud DB: a torch in his hand shows him (SiteSense)
 	}], frozen or SiteDescent.is_waiting(self) or _load_grace_t > 0.0)     # cloud DB: behind the loading card of a stair nobody strikes him, nor in the moment after a load
 	if float(res.get("player_damage_applied", 0.0)) > 0.0:
 		_hud_last_sig = ""
@@ -3147,7 +3158,7 @@ func _site_burn_tick(slot: int) -> void:
 	if _site_burn_t > 0.0 or player_actor.vitals == null or not world.site_dungeons.on_fire_floor(slot, player_actor.global_position):
 		return
 	_site_burn_t = 0.5
-	player_actor.vitals.hp = maxf(1.0, player_actor.vitals.hp - 7.0)
+	player_actor.vitals.hp = maxf(1.0, player_actor.vitals.hp - 7.0 * SiteLoot.spare_k(session, local_slot, "fire"))
 	spell_form_vfx().play("heat", "touch", player_actor.global_position + Vector3(0.0, 0.6, 0.0), player_actor.global_position, {scale = 1.2})
 	_hud_last_sig = ""
 
@@ -3200,7 +3211,8 @@ func site_dungeon_trap_tick() -> String:
 		return ""
 	var row: Array = ScreenWords.said(SITE_TRAPS.get(String(t.trap), ScreenWords.said(SITE_TRAPS["dart_wall"])))
 	if player_actor.vitals != null and float(row[0]) > 0.0:
-		player_actor.vitals.hp = maxf(1.0, player_actor.vitals.hp - float(row[0]))
+		var harm := String({"falling_stone": "stones", "rockfall": "stones", "fire_vent": "fire", "flood": "water"}.get(String(t.trap), ""))
+		player_actor.vitals.hp = maxf(1.0, player_actor.vitals.hp - float(row[0]) * SiteLoot.spare_k(session, local_slot, harm))
 		if player_actor.anim != null:
 			player_actor.anim.hit_react(Vector3(0.0, 0.0, -0.2), 0.35)
 	var at := t.pos as Vector3
@@ -3818,7 +3830,7 @@ func interact_prompt() -> String:
 	if _in_dungeon:
 		var lying := valley_gear.candidate(player_actor.global_position, interact_forward()) if valley_gear != null and player_actor != null else {}
 		return ScreenWords.raw("valley.living.take_up", {"name": String(lying["name"])}) if not lying.is_empty() else site_dungeon_prompt()
-	return ValleyThiefLife.with_steal(self, String(key_use().get("words", "")))      # cloud X stealth: "[T] Lift something" beside it
+	return ValleySeats.with_seat(self, ValleyThiefLife.with_steal(self, String(key_use().get("words", ""))))      # cloud X stealth: "[T] Lift something" beside it
 
 
 ## The interact key's one rule above ground (QA audit 1 item 3): what E does and the words the HUD shows for it, read
@@ -4285,6 +4297,7 @@ func action_quick_load(quiet := false) -> Dictionary:
 		_bind_hud_orchestrator()
 		apply_live_weather_to_scene()
 		if hud != null:
+			hud.forget_toasts()
 			hud.show_toast(ScreenWords.w("valley.living.journey_restored"))
 	else:
 		if not quiet:
@@ -4582,17 +4595,7 @@ func rebuild_combat_encounters(build_visuals: bool) -> Dictionary:
 
 
 func _apply_initial_graphics_quality() -> void:
-	var target_preset := _GraphicsQuality.current_preset
-	if prefs_store != null and prefs_store.has_pref("display.render_distance"):
-		var rd := int(prefs_store.get_pref(local_slot, "display.render_distance"))
-		if rd <= 140:
-			target_preset = _GraphicsQuality.LOW
-		elif rd <= 200:
-			target_preset = _GraphicsQuality.MEDIUM
-		elif rd >= 340:
-			target_preset = _GraphicsQuality.ULTRA
-		else:
-			target_preset = _GraphicsQuality.HIGH
+	var target_preset := _GraphicsQuality.chosen(prefs_store, local_slot) if prefs_store != null else _GraphicsQuality.current_preset
 	graphics_quality_summary = _GraphicsQuality.apply_to_scene(self, target_preset, get_viewport())
 
 

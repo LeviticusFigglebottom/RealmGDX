@@ -3334,6 +3334,8 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	ValleyHomesteadSave.begin_load(self)  # lane N home
 	ValleyWorksSave.begin_load(self)  # lane DG: built pieces
 	ValleyHamletSave.begin_load(self)  # lane DG
+	RumourBook.begin_load(self)    # what has been heard
+	MapKnowledge.begin_load(self)  # what has been uncovered of the map
 	RegionLay.begin_load(self)      # a save from before the country has no record, and must not inherit the running journey's
 	WildEncounterLog.begin_load(self)  # cloud Y: a save from before encounters keeps nobody on the road
 	HamletBook.begin_load(self)  # cloud MQ, the same for the hamlets
@@ -3607,6 +3609,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	var ext_err := ValleyExtendedSave.apply_staged(self, valid_slots)
 	if ext_err != "":
 		push_warning("ValleySession.load_valley: %s" % ext_err)
+	InnDeedsBridge.living_wins(self)      # whom an older build booked as killed in the Flagon while they only lay there
 	migrate_gather_flora()  # cloud W ledger: an old save's gathered flora moves into the ledger once
 	var ld_ov := _JourneyKnobs.with_resets(_JourneyKnobs.overrides_of(self), rules_before)
 	if not ld_ov.is_empty():
@@ -3880,6 +3883,8 @@ func record_site_dungeon_progress(
 			res = DbBossEnd.apply(self, save, player_slot, site_id, String(arg), plan, near)
 		"boss_phase":   # cloud DB: the phase a fight now on has come to, for a save made in it (0: he left it)
 			res = save.set_boss_phase(site_id, String(arg).to_int())
+		"boss_hall":    # cloud DB: how the pieces of a lord's hall stand, and he himself when he is one of them (LordEvent)
+			res = save.set_boss_hall(site_id, String(arg))
 		"trophy_lay", "trophy_take":   # cloud DB: the one thing on the slain boss, left there and taken by hand (SiteTrophy)
 			res = SiteTrophy.apply(self, save, player_slot, site_id, action, String(arg), plan, near)
 		"post":         # cloud DB: a price paid or pried past, a rest taken, what a den asked settled (SitePostsSave)
