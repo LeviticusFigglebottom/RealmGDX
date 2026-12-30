@@ -1,6 +1,6 @@
-# Result 1229_222413_lead-core_gt6 (part, 18 to come, by GT6)
+# Result 1229_222413_lead-core_gt6 (part, 17 to come, by GT6)
 - branch: claude/cloud-z-r29 @ 6cde8006; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **61 pass, 11 red, 18 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 16
+- **62 pass, 11 red, 17 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 16
 
 <!--reds-->
 **Reds, each as it comes** (GT6 may push only to RES pages and its own status page, so they stand here and not in INBOX_Z):
@@ -15,6 +15,8 @@
 Row 4, shortcut_clash_lint check (Python): pass, 0 errors.
 
 **Taken by GT6, 23:16 UTC, part 4 from its beginning, rows 244 to 478 of the whole list (every sixth, 40 suites):** test_we_ice_e2e, test_arrival_truth, test_w_grain_run_live, test_w_want_behind, test_freed_arrow_regression, test_swing_contact, test_aim_clear, test_figures, test_ws8c_lurk_lock, test_site_kept, test_db_mouths, test_db_own, test_valley_crime_chain, test_m4_proof_live_clock, test_valley_spell_matter, test_valley_spell_granary, test_walked_siege_journey, test_ruler_war, test_town_acts, test_valley_spell_hud, test_ws5b_granary_mesh, test_horse_ride, test_horse_gaits, test_getting_on, test_key_as_told_country, test_journey_forecast, test_flagon_door, test_shipped_cache, test_life_companions, test_life_family_home, test_pack_swim_words, test_sk_book, test_sk_presence, test_sk_acts_rules, test_sk_magic_tutor, test_sk_magic_bodies, test_sk_magic_pouch, test_sk_tree_page, test_sk_magic_town, test_sk_magic_binding_balance.
+
+**test_w_travel_live T5 is the test, not the game** (found by another runner, RES_1230_003713_ui-round2_gt3): he rests in Uloholt, whose own inn lets beds on its own card, and the test looks for a night elsewhere.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
@@ -77,6 +79,7 @@ Row 4, shortcut_clash_lint check (Python): pass, 0 errors.
 | test_valley_crime_chain | 6cde8006 | pass | 44 | 3.2 | 0 |
 | test_m4_proof_live_clock | 6cde8006 | pass | 40 | 3.2 | 0 |
 | test_valley_spell_matter | 6cde8006 | pass | 56 | 3.4 | 0 |
+| test_valley_spell_granary | 6cde8006 | pass | 151 | 3.3 | 0 |
 | test_town_acts | 6cde8006 | pass | 50 | 3.2 | 0 |
 | test_horse_ride | 6cde8006 | pass | 50 | 3.2 | 0 |
 | test_horse_gaits | 6cde8006 | pass | 50 | 3.3 | 0 |
