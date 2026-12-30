@@ -93,6 +93,7 @@ const EYE_S := 0.2
 var _hall_t := 0.0
 var _hall_dead := false               # somebody lies dead in the Flagon's hall
 var planted_nearest := false          # tests only: over the fallen the blow is for whoever sits nearest, as until 29 December
+var planted_habit_shields := false    # tests only: nobody can be struck while they stand in their little habit (ValleyHabits, 7 s)
 var planted_quarrel_shields := false  # tests only: nobody who argues in the street can be struck
 var _sat_there := {}                      # eid -> when he was last seen in the hall as somebody was struck there
 var planted_forgets := false          # tests only: whoever is back at his day was never there
@@ -543,7 +544,10 @@ func _before(hero: RigActor, locked: String) -> ValleyResidents.Agent:
 ## Two who stand and argue in the street (ValleyMatters) are struck as anybody is: that ends the quarrel, their hold is this one's then.
 func _quarrels(a: ValleyResidents.Agent) -> bool:
 	var h: Variant = _res().external_hold.get(a.eid, null)
-	return not planted_quarrel_shields and h is Dictionary and (h as Dictionary).has("matters")
+	if not (h is Dictionary):
+		return false
+	# (So with a habit: it begins as he comes near, and the first arrow and the first blow of the day went through them: QA, Vela.)
+	return (h as Dictionary).has("matters") and not planted_quarrel_shields or (h as Dictionary).has("habits") and not planted_habit_shields
 
 
 ## Whose body lies on the ground now: arrests nobody, asks nothing.

@@ -7,6 +7,8 @@ extends SceneTree
 ##   PH2  an arrow, a javelin, Flame and Storm off the staff, Flame by touch, a written fan: each wounds one who goes about their day;
 ##        it is an Assault in the book; Flame sets them alight and they cry that they burn; MagicLaw leaves the cast to the wound
 ##        and no charge for the cast comes after it: a fan strikes at once, and was judged a second time (30 December)
+##   PH16 who stands in a little habit as he comes near (ValleyHabits, 7 s) is met too: the first shot of the day went through them.
+##        PLANTED (planted_habit_shields)
 ##   PH3  who burns loses blood by it and dies of no burn: struck down they lie there
 ##   PH4  one who lies there and is shot at again dies of it: one Kill in the book, the body stays; the same by Flame
 ##   PH5  Marta and a youth under Flame, standing and lying: whoever a quest needs and whoever is young is struck down and not killed. (In
@@ -98,6 +100,8 @@ func _alone(a: ValleyResidents.Agent) -> void:
 			x.phase = ValleyResidents.PH_INDOORS
 
 
+var _held_by := {"matters": true}
+
 func _hold(a: ValleyResidents.Agent, at: Vector3) -> void:
 	_kept = null
 	tf._hurt.erase(a.key)
@@ -108,7 +112,7 @@ func _hold(a: ValleyResidents.Agent, at: Vector3) -> void:
 	a.pos = at
 	a.put = at
 	a.path = PackedVector2Array()
-	res.external_hold[a.eid] = {"matters": true}      # they stand there (as who argues in the street does), and may be struck
+	res.external_hold[a.eid] = _held_by      # they stand there (as who argues in the street does), and may be struck
 
 
 ## Free ground: level and open for eight metres to the north of it, where he stands, and three behind.
@@ -300,6 +304,21 @@ func _run() -> void:
 			ok("PH2", bool(d.burning) and String(d.law) == "harm", "... Flame has set them alight, and the wound is the deed, not the cast", [d.burning, d.law, d.said])
 		a = _somebody()
 
+	# as he comes near they stand in a little habit of theirs for seven seconds
+	if a != null:
+		_held_by = ValleyHabits.HOLD
+		var by_habit: Array = []
+		for planted: bool in [true, false]:
+			tf.planted_habit_shields = planted
+			_alone(a)
+			_hold(a, green)
+			by_habit.append(_hurt(await _shoot("flame", a)))
+		_held_by = {"matters": true}
+		ok("PH16", by_habit == [false, true], "who stands in a habit of theirs is met like anybody; PLANTED: the shot goes through them", by_habit)
+		if not tf.row_of(a.key).is_empty():           # whole again, for the next row
+			tf._step_out(tf.row_of(a.key), false)
+		tf._hurt.erase(a.key)
+
 	# who burns
 	if a != null:
 		_alone(a)
@@ -455,6 +474,7 @@ func _run() -> void:
 		v._valley_spells().cast_submitted.disconnect(hear)
 		_hold(b, LJ.ground(v, green + Vector3(0.0, 0.0, -4.0)))      # he steps into its way as it flies
 		await _physics(60)
+		print("INFO PH10 %s steps into it, %s sees it; they are at %s and %s, open to it %s, the spell met %s" % [b.key, sees.key, b.pos, sees.pos, tf._open_to_blows(b, ""), SpellField.of(v).last])
 		var law := ValleyLaw.of(v.session)
 		var kinds: Array = law.open_charges(v.local_slot).map(func(c: Dictionary) -> String: return String(c.kind))
 		var judged := String(ValleyMagicLife.of(v).last_law.get("what", ""))
