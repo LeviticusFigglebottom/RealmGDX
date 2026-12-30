@@ -1,6 +1,6 @@
-# Result 1230_015542_worldgen_gt11 (part, 38 to come, 03:07 UTC, by GT11)
+# Result 1230_015542_worldgen_gt11 (part, 38 to come, 03:09 UTC, by GT11)
 - branch: claude/prod-worldgen-number4 @ 580f8a80; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
-- first runs: **8 pass, 9 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **8 pass, 10 not**; SCRIPT ERROR lines, all runs: 0
 
 taken by GT11, 02:07 UTC: the whole request, the six that decide first.
 
@@ -9,8 +9,11 @@ taken by GT11, 02:07 UTC: the whole request, the six that decide first.
 **What the switch does, so far (02:52 UTC).** The base is 62c9a3d8, same box; its rows are here or in RES_1229_232111_worldgen_gt11.
 - test_wide_journey WJ4: green on the base, red here: 6 of 562 people out of doors at noon in Fenarfell. A repeat alone follows at the end.
 - test_biome_looks, green on the base (83 s): "every border changes colour over >= 20 m" now fails, with borders of 6, 10 and 13 m (base: the narrowest is 21 m). This is not the clock's doing. The other row is time: the look's map is built in 29.7 s of 20 allowed, beside other games (base 7.0 s); the repeat alone will tell how much of that is the box.
+- **Pure plans, red with number 4, green on the base** (nothing in them hangs on the clock, so I do not repeat them alone): test_settlement_dress, test_hamlets_whole, test_quarter_edge_places, test_map_rim RI5, test_place_signs PS2 ("no way to ... 999 m": many places have no way found at all). test_hamlet_book HB3: the same matter given to two hamlets of a country; its base run is under way.
+- test_we_settlement_sky SS1, SS2, seed 4: 3 of 12 people out at 11:00; green on the base. It is the same kind of row as WJ4: few people out of doors by day.
+- test_country_holds: green on both, but 1527 s here against 468 s on the base (each beside other games).
 
-Still to come: test_biome_fauna, test_biome_flora, test_biome_looks (again, alone), test_country_ahead, test_db_mouths, test_dress_countries, test_dungeon_roster, test_far_water, test_gate_roads_clear, test_hamlet_book (base 62c9a3d8), test_modkit_pack_e2e, test_n_angling_e2e, test_n_roles_count, test_over_the_way, test_place_asks, test_place_ground, test_place_room, test_places_apart, test_poi_setpieces, test_post_rail, test_region_lay, test_region_pages, test_region_sites, test_roadside, test_site_dungeon_story, test_site_presets, test_site_puzzles_by_hand, test_snow_rule, test_walk_smooth, test_we_hamlet_sky, test_we_road_ahead, test_we_roof_every_km, test_we_water_unit, test_wide_country, test_wide_journey (again, alone), test_wild_country_data, test_wild_monsters, test_wild_scenic_lands
+Still to come: test_biome_fauna, test_biome_flora, test_biome_looks (again, alone), test_country_ahead, test_db_mouths, test_dress_countries, test_dungeon_roster, test_far_water, test_gate_roads_clear, test_hamlet_book (base 62c9a3d8), test_modkit_pack_e2e, test_n_angling_e2e, test_n_roles_count, test_over_the_way, test_place_asks, test_place_ground, test_place_room, test_places_apart, test_poi_setpieces, test_post_rail, test_region_lay, test_region_pages, test_region_sites, test_roadside, test_site_dungeon_story, test_site_presets, test_site_puzzles_by_hand, test_snow_rule, test_walk_smooth, test_we_road_ahead, test_we_roof_every_km, test_we_settlement_sky (again, alone), test_we_water_unit, test_wide_country, test_wide_journey (again, alone), test_wild_country_data, test_wild_monsters, test_wild_scenic_lands
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -34,6 +37,7 @@ Still to come: test_biome_fauna, test_biome_flora, test_biome_looks (again, alon
 | test_hamlet_book | 580f8a80 | **FAIL** rc=1 | 355 | 3.3 | 0 | 0 | 2 |
 | test_we_settlement_sky (base 62c9a3d8) | 62c9a3d8 | pass | 69 | 3.2 | 0 | 1 | 2 |
 | test_roadside_clear | 580f8a80 | pass | 180 | 3.1 | 0 | 0 | 2 |
+| test_we_hamlet_sky | 580f8a80 | **FAIL** rc=1 | 138 | 3.2 | 0 | 1 | 2 |
 
 **test_wide_journey** @ 580f8a80 (rc=1, 424 s)
 ```
@@ -87,4 +91,9 @@ FAIL SS2 seed 4: a storm: they leave one by one, and within two hours all are un
 ```
 FAIL HB3 54 hamlets of 5 seeds have their matter, each its own; every end by word is reached, every step has a goal  [["seed 2: black_rye twice", "seed 2: hung_saw twice", "seed 2: night_hammer twice", "seed 2: eleven_sheep twice", "seed 2: night_hammer twice", "seed 3: no_driver twice", "seed 3: night_hammer twice", "seed 3: black_rye twice", "seed 3: black_rye twice", "seed 3: eleven_sheep twice", "seed 5: eleven_sheep twice", "seed 5: no_driver twice", "seed 5: black_rye twice", "seed 7: no_driver twice", "seed 7: no_driver twice", "seed 7: eleven_sheep twice", "seed 7: night_hammer twice", "seed 11: no_driver twice", "seed 11: night_hammer twice", "seed 11: eleven_sheep twice"]]
 HAMLET BOOK: 1 FAILED
+```
+
+**test_we_hamlet_sky** @ 580f8a80 (rc=1, 138 s)
+```
+FAIL HS5 seed 1: they go in under it on their own feet, and come out  [[0, 6], in the storm [4, 6], after [0, 6], fastest 0.90 m/s]
 ```

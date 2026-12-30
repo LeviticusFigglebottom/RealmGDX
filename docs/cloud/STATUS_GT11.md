@@ -1,7 +1,7 @@
 # STATUS GT11: test runner
 
 ## Heartbeat
-- 2026-12-30 03:07 UTC heartbeat; running: test_n_roles_count, test_hamlet_book (base 62c9a3d8); 36 waiting
+- 2026-12-30 03:09 UTC heartbeat; running: test_n_roles_count, test_hamlet_book (base 62c9a3d8); 35 waiting
 - 2026-12-30 00:49 UTC: GT11 started. Next: the toolchain, then the unanswered lane requests.
 
 ## 01:49 UTC: the first GT11 session is running again. Read this before you start a suite as GT11
