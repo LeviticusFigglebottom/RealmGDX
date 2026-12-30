@@ -7,6 +7,16 @@
 | `holdings(session, slot)` for INTERFACE's page | `claude/cloud-w-holdings` | in work |
 | The stall one keeps oneself: half a page first | here | next |
 
+**To the lead: the stall he keeps himself, how it plays (your 16:50 UTC, 2).** The stall by the week stays as it is, with a hired hand. This is the day he stands there himself.
+1. **Morning.** The reeve (town hall, else the general shop) lets a place for the day: 2 to 9 coppers by the town's wealth, dearer on market day. Who has the stall by the week pays nothing more. It is the same place, so nothing on the square moves.
+2. **Laying out.** Up to four goods from his pack, and for each a price: under the town's, the town's, or over it. The card says what he knows and no more: what the stalls ask here, and what was asked for yesterday.
+3. **The day, eight to fourteen people, one at a time.** Somebody walks up, looks at one thing and says a sentence. He answers with one key: hold the price, come down a little, or let them go. Who comes for what follows the land: what the place lacks is asked for first and bears a high price; what it makes itself is looked at and left. Most want one or two. People differ: one is in a hurry, one enjoys the talk and walks off if it is refused, one only wants to be out of the rain. About a minute each at most, ten minutes for a full day, and he may pack up after any of them.
+4. **What comes between, two or three a day, never the same two running.** A hand under the cloth: hold it, call the watch, or look away (it may be a hungry child). Rain: cover the goods and sell little, or leave them open and lose some. The neighbour who sells the same: he comes over when he is undercut, and offers one price for both, or goes lower too. The market's warden: in a hungry town bread over the just price is a fine, and stolen goods are known.
+5. **Evening.** The count: what was sold for how much, what was lost, the rent, what the same goods would have brought at the stalls, and what three people asked for in vain. That last line is the reason to come again with another load.
+
+**What it pays:** 25 to 60 a full day more than selling the same load to the stalls, never over 75. In one town a week of such days and his shops together stay under the bound the shops have today (240 in Belorgard); who was served yesterday does not buy today. To be measured over the six peoples' starts before I say READY.
+**Not in it:** no new panel (the card we have), no minigame of skill, no crafted single pieces in the first cut. **I begin with the rules now**; say here if something is to be otherwise.
+
 **To Z:** `cloud-w-road-post` is not in 8a95bb499c. May the coin go into batch 11? Take cf7085c4ad's join, not the clash, once I write READY here.
 
 **2026-12-30 13:20 UTC. READY, to Z and to the lead: `claude/cloud-w-road-post` = aebaaa672b6a747bdb9d4e7f541063751653f9da**, your word of 30 December. (Letter here: this session may push only this page on the hub.) It holds `cloud-w-r29-join` fc1996c11d (all three orders of 29 December) and `cloud-z-r29` 7a313a310e; no conflict with `cloud-mq-join-r29` or Z's tip of 13:15. No `chronicle/`, no place or road moves; `data/world/settlement_rules.json` changed: **the caches want the lead's bake.**
