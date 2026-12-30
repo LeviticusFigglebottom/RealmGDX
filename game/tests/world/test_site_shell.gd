@@ -221,6 +221,9 @@ func _caves() -> void:
 							var stuck: Vector3 = arrow._on_seen_wall(p, Vector3(w))
 							var gap := absf((stuck - (found[0] as Vector3)).dot(found[1] as Vector3))
 							var beside := (stuck - p).cross(way.normalized()).length()
+							var into := way.normalized().dot(found[1] as Vector3)
+							if into > -0.15 or absf(((found[0] as Vector3) - p).dot(found[1] as Vector3) / into) > 0.6:
+								beside = 0.0           # (it grazes the facet: along its line the wall is far off)
 							arrows[plant] += 1 if gap > 0.01 or beside > 0.01 else 0
 		print("  %-12s skin of %d facets looked at, %d further than a hand; the volume hollowed in %.0f ms" % [kind, got.x, got.y, ms])
 	_ok(none == 0, "SC1 every cave has a skin")
@@ -377,6 +380,17 @@ func _plant(trial: Array) -> void:
 	var cells: Dictionary = trial[2]
 	var vol: VoxelVolume = built["volume"]
 	var c: Vector3i = cells.keys()[int(cells.size() / 2.0)]
+	for k in range(int(cells.size() / 2.0), cells.size()):      # (one with a single open side and wall behind it: a corner has no "behind")
+		var q: Vector3i = cells.keys()[k] if k % 97 == 0 else c
+		var open := 0
+		var firm := false
+		for d: Vector3i in [Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 0, -1), Vector3i(0, 1, 0), Vector3i(0, -1, 0)]:
+			if vol.get_voxel(q.x + d.x, q.y + d.y, q.z + d.z) == 0:
+				open += 1
+				firm = vol.get_voxel(q.x - d.x, q.y - d.y, q.z - d.z) != 0
+		if open == 1 and firm:
+			c = q
+			break
 	var other := 0
 	var bare := _stuffs(built)
 	for id in range(1, 250):

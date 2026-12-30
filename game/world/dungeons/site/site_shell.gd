@@ -748,8 +748,8 @@ func _cone(top: Vector3, long: float, r0: float, c: Color, sides: int, root := C
 				var k := lerpf(0.82, 1.1, _dice(s2 + j * 9, 49))
 				var of := c if root == Color.BLACK else root.lerp(c, clampf(t * 3.0 - 0.6, 0.0, 1.0))      # it grows out of the roof's own rock
 				var q := Color(of.r * k, of.g * k, of.b * k, c.a)
-				_tri(was[s2], was[e], now[e], n, q, FineCraft.STONE)
-				_tri(was[s2], now[e], now[s2], n, q, FineCraft.STONE)
+				_tri(was[s2], was[e], now[e], n, q, _loose)
+				_tri(was[s2], now[e], now[s2], n, q, _loose)
 		was = now
 
 
@@ -773,14 +773,19 @@ func _rubble(p: Vector3, big: float, c: Color) -> void:
 			n = -n
 		var k2 := lerpf(0.8, 1.15, _dice(int(f[0]) + int(f[2]) * 3, 67))
 		var q := Color(c.r * k2, c.g * k2, c.b * k2, c.a)
-		_tri(a, b, d, n, q, FineCraft.STONE)
-		_tri(a, d, e, n, q, FineCraft.STONE)
+		_tri(a, b, d, n, q, _loose)
+		_tri(a, d, e, n, q, _loose)
+
+
+const LOOSE := 8.0                     # the shader's mark for a stone broken from living rock; 9: a frozen one
+var _loose := LOOSE
 
 
 ## What lies and hangs in a cave: broken stone along the wall's foot, grit, dripstone, bones where something feeds.
 func _cave_things(cave: RefCounted, built: Dictionary) -> void:
 	var tint: PackedColorArray = cave.get("_tint")
 	var lived := String(built.get("kind", "")) in LIVED
+	_loose = LOOSE + (1.0 if bool(cave.get("cold")) else 0.0)
 	var bone: Array = _shades.get("bone", [])
 	for f: Array in cave.get("foot"):
 		var p: Vector3 = f[0]
@@ -792,7 +797,7 @@ func _cave_things(cave: RefCounted, built: Dictionary) -> void:
 		for k in many:
 			_salt += 1013
 			var big := lerpf(0.4, 1.3, _dice(2, 3)) if k > 0 else lerpf(0.9, 4.2, pow(_dice(2, 3), 2.0))
-			_rubble(p + Vector3(_dice(3, 1) - 0.5, 0.0, _dice(3, 2) - 0.5) * (4.0 if k == 0 else 9.0), big, tint[int(f[1])] * 1.1)
+			_rubble(p + Vector3(_dice(3, 1) - 0.5, 0.0, _dice(3, 2) - 0.5) * (4.0 if k == 0 else 9.0), big, tint[int(f[1])])
 	for g: Array in cave.get("floor_"):
 		var p2: Vector3 = g[0]
 		_salt = absi(int(p2.x) * 113 + int(p2.z) * 71 + int(p2.y) * 5)
@@ -802,7 +807,7 @@ func _cave_things(cave: RefCounted, built: Dictionary) -> void:
 		var p4: Vector3 = l[0]
 		_salt = absi(int(p4.x) * 89 + int(p4.z) * 43 + int(p4.y) * 11)
 		_at_piece(p4)
-		_rubble(p4, lerpf(0.5, 1.4, _dice(4, 1)), tint[int(l[1])] * lerpf(0.9, 1.25, _dice(4, 2)))
+		_rubble(p4, lerpf(0.5, 1.4, _dice(4, 1)), tint[int(l[1])] * lerpf(0.85, 1.1, _dice(4, 2)))
 	if lived and not bone.is_empty():
 		_heaps(cave.get("foot"), built["rooms"], bone)
 	for h: Array in cave.get("roof"):

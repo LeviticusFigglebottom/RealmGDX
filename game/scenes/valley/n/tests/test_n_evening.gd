@@ -237,7 +237,7 @@ func _peoples() -> void:
 					if not wrong.is_empty():
 						off.append("%s %s, rooms %d: %s cm" % [people, swap2.get(type, type), rooms, str(wrong)])
 			print("NOTE from who sits to the board's edge, cm, %s %s: %s" % [people, swap2.get(type, type), str(told)])
-	_ok(at_table >= 20 and off.is_empty() and was_off > 0, "ER12 %d sit at tables, each 22 to 25 cm from the edge; planted: %d are not" % [at_table, was_off], "; ".join(off))
+	_ok(at_table >= 10 and off.is_empty() and was_off > 0, "ER12 %d sit at tables, each 22 to 25 cm from the edge; planted: %d are not" % [at_table, was_off], "; ".join(off))
 	_ok(n >= 10 and bad.is_empty() and found == 1, "ER8 %d inns of ten peoples, each with places; planted: found in %d" % [n, found], "; ".join(bad))
 
 

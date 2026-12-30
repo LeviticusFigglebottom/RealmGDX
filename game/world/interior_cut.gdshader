@@ -30,6 +30,7 @@ varying flat float kind;
 varying vec3 face_way;                    // the face's own normal in the world, for living rock (kind 6, SiteCave)
 varying float damp;
 varying flat vec4 facet;                  // one colour a facet: broken stone, no blur
+varying flat float marks;                 // living rock: 1 frozen, 2 a floor, and the rest how much gravel
 
 // A round wall goes round in steps, and a lamp beside it lit one face of every step and left the other dark: corrugated iron.
 // The faces of the ring itself, and no other, take their light as the curve they stand for. Whatever stands in the room (stairs,
@@ -64,6 +65,7 @@ void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	worked = UV.x < 0.0 ? 1.0 : 0.0;
 	on_face = UV2;
+	marks = UV2.x;
 	kind = UV.y;
 	face_way = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz;
 	facet = COLOR;
@@ -137,17 +139,20 @@ void fragment() {
 	}
 	vec3 rock_tone = COLOR.rgb;
 	vec3 tone = worked > 0.5 && glow < 0.5 ? patches(on_face, kind) : vec3(1.0);
-	bool rock = worked > 0.5 && abs(kind - 6.0) < 0.5;
+	bool loose = worked > 0.5 && kind > 7.5;     // a stone broken from it
+	bool rock = loose || (worked > 0.5 && abs(kind - 6.0) < 0.5);
 	if (rock) {                              // the country's stone, its beds as thin as a room wants them
 		float px = max(length(fwidth(wp)), 0.001);
 		NORMAL = normalize(cross(dFdx(VERTEX), dFdy(VERTEX)));      // every facet flat: its corners are shared
 		NORMAL *= NORMAL.z * -VERTEX.z < dot(NORMAL.xy, VERTEX.xy) ? -1.0 : 1.0;      // toward the lens
 		vec3 out_way = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
-		bool ground = on_face.y < 0.0;
+		bool ground = !loose && marks > 1.95;
 		vec4 st = crag_stone(wp * 2.0, out_way, px * 2.0, 0.0, 0.5);
-		bool cold = on_face.x > 0.5;
+		bool cold = loose ? kind > 8.5 : fract(floor(marks + 0.001) * 0.5) > 0.25;
 		vec3 drawn = cold ? vec3(dot(st.rgb, vec3(0.333))) * vec3(0.95, 1.0, 1.06) : mix(st.rgb, st.rgb * vec3(0.72, 1.0, 0.55), st.a * 0.25);
-		if (!ground) {
+		if (loose) {
+			rock_tone = facet.rgb;
+		} else if (!ground) {
 			rock_tone = facet.rgb;
 			float in_bed = on_face.y + (vnoise3(wp * vec3(2.3, 7.0, 2.3)) - 0.5) * 0.10;
 			float w = max(fwidth(on_face.y), 0.0005);
@@ -158,9 +163,10 @@ void fragment() {
 			drawn *= 1.0 - 0.72 * seam;
 			float vein = abs(vnoise3(wp * vec3(0.85, 0.6, 0.85) + (vnoise3(wp * 3.1) - 0.5) * 0.25 + 40.0) - 0.5);
 			drawn = mix(drawn, vec3(1.45, 1.42, 1.36), (1.0 - smoothstep(0.003, 0.006 + px, vein)) * step(0.62, vnoise3(wp * 0.35 + 70.0)) * 0.6);
-			drawn *= mix(1.0, 0.72, smoothstep(0.35, 0.8, damp));
+			drawn *= mix(1.0, 0.50, smoothstep(0.2, 0.8, damp));
 		} else {                             // gravel: every pebble its own tone and its own rim
-			float much = -on_face.y;
+			float much = fract(marks) / 0.9;
+			drawn *= mix(1.0, 0.45, damp);
 			vec2 g = wp.xz * 17.0;
 			vec2 home = floor(g);
 			float near1 = 9.0;
@@ -187,16 +193,17 @@ void fragment() {
 		// its grain, as fine as the skin and cloth of whoever stands before it: pits and crumbs, felt by the light
 		float fine = 1.0 - smoothstep(0.006, 0.030, px);
 		if (fine > 0.0) {
-			float pit = vnoise3(wp * vec3(19.0, 27.0, 19.0)) * 0.55 + vnoise3(wp * 47.0 + 5.0) * 0.45;
-			pit = mix(0.5, smoothstep(0.22, 0.70, pit), fine);
-			tone *= 0.80 + 0.40 * pit;
+			float crumb = vnoise3(wp * vec3(46.0, 62.0, 46.0));
+			float sand = vnoise3(wp * 131.0 + 5.0);
+			float pit = mix(0.5, 0.65 * smoothstep(0.16, 0.42, crumb) + 0.35 * sand, fine);      // mostly sound, pitted here and there
+			tone *= 0.84 + 0.28 * pit;
 			vec3 ax = dFdx(VERTEX);
 			vec3 ay = dFdy(VERTEX);
 			vec3 r1 = cross(ay, NORMAL);
 			vec3 r2 = cross(NORMAL, ax);
 			float det = dot(ax, r1);
 			vec3 up_hill = sign(det) * (dFdx(pit) * r1 + dFdy(pit) * r2);
-			NORMAL = normalize(abs(det) * NORMAL - 0.007 * up_hill);
+			NORMAL = normalize(abs(det) * NORMAL - 0.0022 * up_hill);
 		}
 	}
 	ALBEDO = rock_tone * tone * (1.0 - glow);

@@ -13,6 +13,7 @@ const ROCK := ["drock", "ddirt", "sbasalt", "silt", "sash", "dmoss", "seep", "dc
 const HAND := 1.6                      # voxels
 const DEEP := 2.1                      # a bed's hollow behind its brow
 const EVEN := 3                        # how often the skin is drawn smooth before its beds are cut
+const EVEN_ROOF := 9                   # ... and a roof, whose many small lumps would each catch the lamp another way
 const KIND := 6.0                      # the shader's mark for living rock
 const GAP := 2                         # ... corners of the lattice: a notch of half a metre
 const MEASURE := 0                     # RockBody's crag: strong beds, and ledges between them ...
@@ -46,7 +47,8 @@ var _block := PackedInt32Array()       # corner by corner: the block of rock it 
 var _rise := PackedFloat32Array()
 var _gravel := PackedFloat32Array()
 var _first := PackedVector3Array()      # where the body's own face runs through each cube
-var ledge: Array = []                  # where broken stone lies on a ledge
+var _mass: Array[Color] = []           # block by block its colour: one stone, one tone
+var ledge: Array = []                  # where broken stone lies on a ledge: [place, corner]
 var only: Array[AABB] = []             # where the skin is wanted; empty: everywhere
 var cold := false                      # frozen: no brown earth, frost on what lies up
 
@@ -312,11 +314,11 @@ func _gather(lo: Vector3i, corners: PackedByteArray) -> void:
 
 ## Draws the skin smooth: what is left of the voxels' steps and lumps goes, the wall's own run stays. Floors keep their height.
 func _smooth(mark: PackedInt32Array, cubes: PackedInt32Array, near: Array) -> void:
-	for pass_ in EVEN:
+	for pass_ in EVEN_ROOF:
 		var was := _place.duplicate()
 		var lay := _lie.duplicate()
 		for ci in cubes.size():
-			if lay[ci].y > 0.85:
+			if lay[ci].y > 0.85 or (pass_ >= EVEN and lay[ci].y > -0.5):
 				continue
 			var n := cubes[ci]
 			var sum := Vector3.ZERO
@@ -369,7 +371,7 @@ func _ground(mark: PackedInt32Array, cubes: PackedInt32Array, nx: int, nz: int) 
 			var out := _open[i + k * nx]
 			if out < 6 and out > 0:
 				foot.append([p, ci2])
-			elif VoxelVolume.hash3(i, k, _seed + 9) < 0.10:
+			elif VoxelVolume.hash3(i, k, _seed + 9) < 0.5 and VoxelVolume.value_noise(i / 5.0, k / 5.0, _seed + 10) > 0.74:
 				floor_.append([p, ci2])
 
 
@@ -400,28 +402,32 @@ func _carve(ci: int, lo: Vector3) -> void:
 		p.y -= 0.12 + 0.5 * maxf(0.0, grit) * (1.0 - path)
 		var water := _pool[c] / 255.0
 		damp = maxf(damp, water)
-		shade = lerpf(shade, 0.42, water)
 		p.y = lerpf(p.y, _place[ci].y - 0.35, water)
 	else:
 		var got := _bedded(p, n)
 		p -= n * (0.2 + DEEP * clampf(got.x, 0.0, 1.0))
-		shade = lerpf(1.10, 0.62, got.x) * got.y * lerpf(0.86, 1.12, VoxelVolume.hash3(_block[ci], 3, _seed))
+		tone = _mass[_block[ci]] if _block[ci] >= 0 else tone
+		shade = got.y * lerpf(0.90, 1.10, VoxelVolume.hash3(_block[ci], 3, _seed))
 		var run := VoxelVolume.value_noise((p.x + p.z) / 7.0, p.y / 70.0, 811)      # where water comes down
 		damp = maxf(damp, smoothstep(0.70, 0.80, run))
-		shade *= lerpf(1.0, 0.45, damp)
-		if got.z > 0.5 and VoxelVolume.hash3(ci, 8, _seed) < 0.22:
-			ledge.append([p, ci])
 		var out := (p - _first[ci]).dot(n)             # never further from the body's face than a hand, before it or behind
 		p += n * (clampf(out, -HAND, HAND) - out)
 	if cold and n.y > 0.3:                             # frost on whatever lies up
 		var rime := smoothstep(0.3, 0.8, n.y) * (0.35 + 0.5 * VoxelVolume.value_noise(p.x / 11.0, p.z / 11.0, 24))
 		tone = tone.lerp(Color(0.72, 0.80, 0.88), rime)      # theme-lint: ok (rime, no skin)
 		shade = lerpf(shade, 1.0, rime)
-	if _block[ci] < 0:
-		_rise[ci] = 0.0
 	_place[ci] = p.clamp(lo + Vector3.ONE * 0.05, lo + Vector3.ONE * (CUBE - 0.05))
+	_rise[ci] = _rise_at(_place[ci])
 	_tint[ci] = Color(tone.r * shade, tone.g * shade, tone.b * shade, 0.16 + 0.5 * damp)
 	_gravel[ci] = clampf(1.0 - (_open[c] - 3.0) / 6.0, 0.15, 1.0) if n.y > 0.75 else 0.0
+
+
+## The bed `p` lies in, and as its fraction how high in it.
+func _rise_at(p: Vector3) -> float:
+	var m := p * (S * SCALE)
+	var rise := m.y - Vector2(m.x, m.z).dot(RockBody.DIP)
+	var k := clampi(_beds.bsearch(rise), 1, _beds.size() - 1)
+	return float(k) + (rise - _beds[k - 1]) / maxf(_beds[k] - _beds[k - 1], 0.01)
 
 
 ## At `p`: how deep the rock is weathered out (0 the brow of a bed, 1 its hollow), the bed's own tone, how broken it is. The country's beds and joints.
@@ -466,7 +472,6 @@ func _blocks(cubes: PackedInt32Array) -> void:
 		var m := p * (S * SCALE)
 		var rise := m.y - Vector2(m.x, m.z).dot(RockBody.DIP)
 		var k := clampi(_beds.bsearch(rise), 1, _beds.size() - 1)
-		_rise[ci] = float(k) + (rise - _beds[k - 1]) / maxf(_beds[k] - _beds[k - 1], 0.01)
 		var side := 8 if n.y < -0.6 else posmod(roundi(atan2(n.z, n.x) / (PI * 0.25)), 8)
 		var c := floori(p.x / float(CUBE)) + _wide * floori(p.z / float(CUBE))
 		var key := _joint_of(c, m) | (side << 24) | ((k if side < 8 else 0) << 28)
@@ -477,13 +482,16 @@ func _blocks(cubes: PackedInt32Array) -> void:
 			mid.append(Vector3.ZERO)
 			way.append(Vector3.ZERO)
 			many.append(0)
+			_mass.append(Color(0.0, 0.0, 0.0))
 		_block[ci] = b
+		_mass[b] += _tint[ci]
 		mid[b] += p
 		way[b] += n
 		many[b] += 1
 	for b2 in mid.size():
 		mid[b2] *= 1.0 / float(many[b2])
 		way[b2] = way[b2].normalized()
+		_mass[b2] *= 1.0 / float(many[b2])
 	for ci2 in cubes.size():
 		var b3 := _block[ci2]
 		if b3 >= 0 and many[b3] > 3:
@@ -570,6 +578,8 @@ func _piece(idx: PackedInt32Array, place: PackedVector3Array, tint: PackedColorA
 	ix.resize(idx.size())
 	for t in range(0, idx.size(), 3):
 		var fn := (place[idx[t + 2]] - place[idx[t]]).cross(place[idx[t + 1]] - place[idx[t]])
+		if fn.y > 4.0 and fn.y > 0.75 * fn.length() and _block[idx[t]] >= 0 and _block[idx[t + 1]] >= 0 and VoxelVolume.hash3(idx[t], 8, _seed) < 0.3:
+			ledge.append([(place[idx[t]] + place[idx[t + 1]] + place[idx[t + 2]]) * (1.0 / 3.0), idx[t]])
 		for w in 3:
 			var g := idx[t + w]
 			var i: int = own.get(g, -1)
@@ -589,8 +599,8 @@ func _piece(idx: PackedInt32Array, place: PackedVector3Array, tint: PackedColorA
 	uv.fill(Vector2(FineCraft.GRAINED, KIND))
 	var uv2 := PackedVector2Array()
 	uv2.resize(v.size())
-	for g2: int in own:                                # x: 1 frozen; y: bed and height in it, on a floor how much gravel, below zero
-		uv2[own[g2]] = Vector2(1.0 if cold else 0.0, _rise[g2] if _block[g2] >= 0 else -_gravel[g2] - 0.01)
+	for g2: int in own:                                # x: 1 frozen, 2 a floor, and on it how much gravel; y: the bed and how high in it
+		uv2[own[g2]] = Vector2((1.0 if cold else 0.0) + (0.0 if _block[g2] >= 0 else 2.0 + 0.9 * _gravel[g2]), _rise[g2])
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = v
@@ -667,12 +677,12 @@ func _stand_for(out: Dictionary, cubes: PackedInt32Array, sound: PackedByteArray
 			for z in CUBE:
 				rows.append_array(d.slice(first + sz.x * (z + sz.z * y), first + sz.x * (z + sz.z * y) + CUBE))
 		var single: Array = []                         # something small stands in the rock, a sign, a bone: the rock alone goes
+		var mixed := false
 		for q in rows.size():
 			if _cls[rows[q]] == 4:
-				single = [0]
+				mixed = true
 				break
-		if not single.is_empty():
-			single.clear()
+		if mixed:
 			for q2 in rows.size():
 				if _cls[rows[q2]] == 2:
 					single.append(first + posmod(q2, CUBE) + sz.x * (posmod(floori(q2 / float(CUBE)), CUBE) + sz.z * floori(q2 / float(CUBE * CUBE))))
@@ -684,7 +694,7 @@ func _stand_for(out: Dictionary, cubes: PackedInt32Array, sound: PackedByteArray
 				if not whole_of.has(home):
 					whole_of[home] = []
 					single_of[home] = []
-				if single.is_empty():
+				if not mixed:
 					(whole_of[home] as Array).append(first)
 				else:
 					(single_of[home] as Array).append_array(single)

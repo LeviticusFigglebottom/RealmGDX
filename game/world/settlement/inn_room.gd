@@ -268,6 +268,8 @@ static func _seats(top: PackedFloat32Array, under: PackedFloat32Array, seen: Dic
 
 ## The cells are twice as coarse as a place at a table may be: whoever has a board before him within an arm's length is moved along the way he
 ## looks until its edge is AT_EDGE_M from him (his knees reach 25 cm, SeatedArms.EDGE begins at 22), as far as the seat under him goes.
+const BACK_M := 0.09               # so much of the seat is behind the middle of him
+const LEAST_EDGE_M := 0.2195        # SeatedArms.EDGE, 22 cm, less the rounding
 const AT_EDGE_M := 0.235
 const FINE_M := 0.0125
 static func _to_board(col: PackedVector3Array, got: Array, fy: float) -> void:
@@ -306,9 +308,14 @@ static func _to_board(col: PackedVector3Array, got: Array, fy: float) -> void:
 			if h2 < SEAT_LO or h2 > SEAT_HI:
 				break
 			back = -n2 * FINE_M
-		var to := clampf(edge - AT_EDGE_M, back + 0.1, maxf((edge if is_nan(front) else front) - 0.08, back + 0.1)) if planted != "coarse" else 0.0
+		var to := clampf(edge - AT_EDGE_M, back + BACK_M, maxf((edge if is_nan(front) else front) - 0.08, back + BACK_M)) if planted != "coarse" else 0.0
 		s["at"] = (s["at"] as Vector3) + Vector3(f.x, 0.0, f.y) * to
 		s["edge"] = edge - to                     # m from him to the board
+	if planted == "coarse":
+		return
+	for i2 in range(got.size() - 1, -1, -1):      # a bench pushed so far under its board that his belly would be in it is no place
+		if float((got[i2] as Dictionary).get("edge", 1.0)) < LEAST_EDGE_M:
+			got.remove_at(i2)
 
 
 ## How well one sits at (x, z) looking `o`: the edge of the seat is within EDGE cells, and beyond it comes a table, or floor that can be walked on,

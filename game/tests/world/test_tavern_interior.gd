@@ -247,7 +247,7 @@ func _room(vol: VoxelVolume, gy: int, places: BelorgardPlaces, c: Vector2) -> vo
 
 ## A journey begun before the rooms were set out keeps its taproom to the voxel, and its data the seats that stand in it.
 const OLD_HALL := "d72b0e9c454b4f5b"      # equal to the code before cd8298a63a on the day it was changed
-const FIRST_HALL := "?"      # equal to the code before rooms 2 (f0ab6fae73)
+const FIRST_HALL := "ce43f72dfdbb9255"      # equal to the code before rooms 2 (f0ab6fae73)
 
 
 func _older(c: Vector2) -> void:

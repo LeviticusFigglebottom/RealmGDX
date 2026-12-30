@@ -410,9 +410,8 @@ func _on_seen_wall(at: Vector3, n: Vector3) -> Vector3:
 		return at
 	var way := velocity.normalized()
 	var into := way.dot(face[1] as Vector3)
-	if into > -0.15:                                 # it grazes: along its line the wall is far off
-		return face[0]
-	return at + way * clampf(((face[0] as Vector3) - at).dot(face[1] as Vector3) / into, -0.6, 0.6)
+	var on := ((face[0] as Vector3) - at).dot(face[1] as Vector3) / into if into < -0.15 else INF
+	return at + way * on if absf(on) <= 0.6 else face[0] as Vector3      # (it grazes: along its line the wall is far off)
 
 
 ## Physically lodges the projectile at `hit_pos` / `hit_normal`, registers it into the bounded
