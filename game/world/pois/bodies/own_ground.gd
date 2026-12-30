@@ -366,7 +366,7 @@ func _to_the_shore(fixed: PackedByteArray, ln: PackedFloat32Array, water: float)
 	var over := PackedFloat32Array()     # how high earth may lie over the land: nothing in the water, and a pace from it little
 	over.resize(h.size())
 	for at in h.size():
-		over[at] = 0.0 if ln[at] < water else 1.0e6
+		over[at] = -unsure_m - 0.1 if ln[at] < water else 1.0e6      # (under the land by more than it may be out: no skin there at all)
 	for sweep in 2:
 		for j in nz + 1:
 			for i in w:
@@ -446,25 +446,33 @@ func mesh() -> ArrayMesh:
 	return out
 
 
-## What feet, hooves, arrows and thrown things meet: the same triangles.
+## What feet, hooves, arrows and thrown things meet: the same surface; cells of a row that lie in one plane are one piece.
 func faces() -> PackedVector3Array:
 	var out := PackedVector3Array()
 	var w := nx + 1
 	for b in nz:
-		for a in nx:
+		var a := 0
+		while a < nx:
 			if m[b * nx + a] == NONE:
+				a += 1
 				continue
 			var at := b * w + a
+			var e := a + 1
+			if h[at] == h[at + 1] and h[at + w] == h[at + w + 1]:
+				while e < nx and m[b * nx + e] != NONE and h[b * w + e + 1] == h[at] and h[(b + 1) * w + e + 1] == h[at + w]:
+					e += 1
 			var xa := x0 + float(a) * CELL
+			var xe := x0 + float(e) * CELL
 			var za := z0 + float(b) * CELL
 			var p0 := Vector3(xa, h[at], za)
-			var p1 := Vector3(xa + CELL, h[at + 1], za)
-			var p2 := Vector3(xa + CELL, h[at + w + 1], za + CELL)
+			var p1 := Vector3(xe, h[b * w + e], za)
+			var p2 := Vector3(xe, h[(b + 1) * w + e], za + CELL)
 			var p3 := Vector3(xa, h[at + w], za + CELL)
 			if absf(p0.y - p2.y) > absf(p1.y - p3.y):
 				out.append_array(PackedVector3Array([p1, p2, p3, p1, p3, p0]))
 			else:
 				out.append_array(PackedVector3Array([p0, p1, p2, p0, p2, p3]))
+			a = e
 	return out
 
 
