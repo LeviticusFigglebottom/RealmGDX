@@ -645,6 +645,8 @@ func opening(slot: int, key: String, child_age: bool) -> Dictionary:
 			pool = "mourn"
 		elif int(c.get("bond", 30)) < 15 and pool != "small":
 			pool = "shy"
+		if c.has("passed"):
+			return {"lines": [_line("heirs", "cold", key)], "alone": true}      # passed over for the road (FamilyHeirs)
 		return {"lines": [_line("child", pool, key, {"child": String(c["given_name"])})], "alone": true}
 	var sp := spouse(slot)
 	if not sp.is_empty() and String(sp.get("key", "")) == key:
@@ -736,6 +738,8 @@ func rows(slot: int, key: String) -> Array:
 	if not c.is_empty():
 		var a := {"child": String(c["given_name"])}
 		var st := stage(c)
+		if c.has("passed"):
+			return [{"id": "family:share", "label": FamilyHeirs.word("share_row", a.merged({"share": VoiceWords.money(int((c["passed"] as Dictionary)["cp"]))}))}]
 		return [{"id": "family:play", "label": _word("play_row_" + (st if st in ["small", "child"] else "youth"), a)}, {"id": "family:asked", "label": _word("ask_row", a)}]
 	var sp := spouse(slot)
 	if sp.is_empty() or String(sp.get("key", "")) != key:
@@ -753,6 +757,8 @@ func choose(slot: int, key: String, what: String) -> String:
 	var sp := spouse(slot)
 	var night := HouseholdDay.sec("day")
 	match what:
+		"share":
+			return FamilyHeirs.settle(fam, slot, c)
 		"play":
 			if c.is_empty():
 				return ""

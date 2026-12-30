@@ -291,13 +291,20 @@ func _name_lineage(slot: int) -> void:
 	st["named_from_person"] = true
 
 
+## Planted fault for the tests: after a load whoever was told to stay sits beside the hero, as it was.
+static var planted_lost_spot := false
+
+
 func _place_pets(slot: int) -> void:
 	var a := _actor(slot)
 	var pets: Dictionary = state(slot).get("pets", {})
 	var i := 0
 	for pk: Variant in pets.keys():
 		var key := "%d:%s" % [slot, String(pk)]
-		if not pet_pos.has(key):
+		var p: Dictionary = pets[pk]
+		if String(p.get("mode", "follow")) == "stay" and p.get("at") is Array and not planted_lost_spot:
+			pet_pos[key] = _ground(Vector3(float(p["at"][0]) / 1000.0, 0.0, float(p["at"][1]) / 1000.0))      # where he was told to stay
+		elif not pet_pos.has(key):
 			var base: Vector3 = a.global_position if a != null else table_pos
 			pet_pos[key] = _ground(base + Vector3(1.5 + float(i), 0.0, 1.5))
 		i += 1
@@ -377,6 +384,7 @@ func _physics_process(dt: float) -> void:
 	if _accum < TICK_S:
 		return
 	_accum = 0.0
+	ValleyJourneysEnd.ask_again(host)      # a death whose heir is not chosen yet (after a load too)
 	var d := day()
 	if d != _day_seen:
 		var from := _day_seen
@@ -1201,11 +1209,18 @@ func hold_wedding(slot: int, treat := false) -> Dictionary:
 static var planted_any_age := false
 
 
-func hand_on(slot: int, cause: String) -> Dictionary:
+## `heir_id`: whom he chose at the death (FamilyHeirs); without it whoever was named and is grown, else the eldest who is.
+func hand_on(slot: int, cause: String, heir_id := "") -> Dictionary:
 	var before := state(slot)
 	if (before.get("children", []) as Array).is_empty():
 		return {"ok": false, "error": "no_eligible_heir"}
 	var next := grown_heir(slot)
+	var passed := {}
+	if heir_id != "" and FamilyHeirs.planted != "deaf":
+		for c: Dictionary in FamilyHeirs.of(self, slot):
+			if String(c["heir_id"]) == heir_id:
+				next = c
+				passed = FamilyHeirs.passed(self, slot, heir_id)
 	if next.is_empty():
 		return {"ok": false, "error": "heir_too_small"}
 	if String(next["heir_id"]) != String(before.get("designated_heir_id", "")):
@@ -1245,6 +1260,7 @@ func hand_on(slot: int, cause: String) -> Dictionary:
 				prow["spouse"] = other
 			store.call(&"_touch", "persons", other)
 		store.call(&"_touch", "persons", pid)
+	FamilyHeirs.pass_over(self, slot, String(passed.get("heir_id", "")))
 	_tell_chronicle(slot, heir_full if heir_full.to_utf8_buffer().size() <= 24 else String(st.get("given_name", "")), cause == "permadeath")
 	_notice(slot, "event.Remembrance", word("notice_remember") % [parent, heir_full])
 	_toast(word("toast_heir") % [heir_full, parent])
@@ -1279,10 +1295,14 @@ func _on_player_died() -> void:
 
 ## Death with an heir: the heir takes up the road at home (the Flagon's door), on their feet. Under combat.permadeath every
 ## fall comes here from the valley's one defeat path (ValleyJourneysEnd); without it the hero gets up as before.
-func succeed_on_death(slot: int) -> void:
-	var r := hand_on(slot, "permadeath")
-	if not bool(r.get("ok", false)):
-		return
+func succeed_on_death(slot: int, heir_id := "") -> void:
+	var r := hand_on(slot, "permadeath", heir_id)
+	if bool(r.get("ok", false)):
+		stand_at_home(slot)
+
+
+## Before the Flagon's door, whole and on their feet.
+func stand_at_home(slot: int) -> void:
 	var a := _actor(slot)
 	if a == null:
 		return
@@ -1361,8 +1381,17 @@ func set_pet_mode(slot: int, pet_id: String, mode: String) -> void:
 	var p: Dictionary = (_live_state(slot)["pets"] as Dictionary).get(pet_id, {})
 	if p.is_empty():
 		return
-	p["mode"] = mode
+	_tell_pet(slot, pet_id, p, mode)
 	_toast((word("toast_stay") if mode == "stay" else word("toast_called")) % String(p.get("name", "")))
+
+
+## `mode` for the pet of record `p`; where it stays is kept with it (at: [x, z in mm]).
+func _tell_pet(slot: int, pet_id: String, p: Dictionary, mode: String) -> void:
+	p["mode"] = mode
+	p.erase("at")
+	if mode == "stay":
+		var at := pet_world_pos(slot, pet_id)
+		p["at"] = [roundi(at.x * 1000.0), roundi(at.z * 1000.0)]
 
 
 ## The whistle (the `call_horse` action): every pet of `slot` within reach comes, unless too hungry.
@@ -1380,7 +1409,7 @@ func call_pets(slot: int) -> int:
 		var at: Vector3 = pet_pos.get(key, a.global_position)
 		if at.distance_to(a.global_position) > float(sec("pets").get("call_reach_m", 80.0)):
 			continue
-		(_live_state(slot)["pets"] as Dictionary)[pk]["mode"] = "follow"
+		_tell_pet(slot, String(pk), (_live_state(slot)["pets"] as Dictionary)[pk], "follow")
 		n += 1
 		_toast(word("toast_called") % String(p.get("name", "")))
 	return n
