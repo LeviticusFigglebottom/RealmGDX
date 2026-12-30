@@ -138,6 +138,7 @@
   "late_max": 3,
   "doc": "A keeper who thinks at least friend of you (or who would sell) lets the shop: rent_bp of its price a week, down_weeks of it paid down for the first weeks, then out of the till. The rent missed late_max weeks running, they take it back."
  },
+ "pitch": {"kinds": ["general_shop", "cookshop", "tailor", "bakery"], "rent_by_wealth": [12, 18, 28, 40], "down_weeks": 2, "late_max": 2, "custom_bp": 6000, "gap_m": 3.2, "draw_m": 220.0, "doc": "A stall of his own in the square, let by the week (cloud W; the lead, 30 December). kinds: what it may sell; rent_by_wealth[wealth]: copper a week, down_weeks of it paid down, then out of the till; missed late_max weeks running, the place is let to another. custom_bp: a stall sells that part of what a shop with a door of its own does. One to a town and owner. In the country's places it stands on a free spot of the square beside those of the long carts (RoadDays.spots), at least gap_m from them, drawn within draw_m."},
  "resale": {
   "min_weeks": 4,
   "bp": 7500,
@@ -158,7 +159,8 @@
   "doc": "Weeks since the owner last opened the books: past slack_after the custom falls to slack_bp; at lost_after the frontage is let to somebody else, with what lies in it. A till of rob_min_till or more draws thieves: rob_p_per_100 for each 100 copper, x rob_away_mult for an absent owner, x rob_crisis_mult for each of rob_crises, at most rob_p_max; they take rob_bp of it."
  },
  "words": {
-  "ask_lease": "Ask to run it on lease ({down} {money} down)",
+  "pitch_row": "A stall on the square by the week: {noun} ({down} {money} down)", "pitch_row_hint": "{weeks} weeks paid now, then {rent} a week out of the till. Somebody has to stand behind it.", "pitch_name": "{town}'s {noun} Stall", "pitched": "You count out {down} {money} and get a chalk mark on the stones. {name} is yours as long as the rent is paid. Hire somebody to stand behind it.", "pitch_none": "There is no room left on the square of {town}.", "leave_pitch": "Give the place up", "leave_body_pitch": "Somebody else will have {name}'s place by market day. The till comes with you, and what lies under the counter.", "leave_yes_pitch": "Wipe off the chalk", "gave_back_pitch": "You give up the place of {name}, and take {till} {money} out of the till.", "tell_lost_pitch": "The rent for {name} went unpaid two weeks running. Its place on the square is let to another.",
+    "ask_lease": "Ask to run it on lease ({down} {money} down)",
   "ask_lease_hint": "{keeper} keeps the walls, you keep the takings. {weeks} weeks paid now, then {rent} a week out of the till.",
   "leased": "You count out {down} {money} and shake on it. {name} trades for you now; {keeper} stays on to mind it.",
   "fact_rent": "Rent a week",
@@ -200,7 +202,7 @@
   "manage_hint": "Last week: {net} {money}. In the till: {till}.",
   "manage_hint_new": "It is yours. The first week is still running.",
   "found": "Rent a frontage to open a business of your own",
-  "found_hint": "A free building on the street, a sign, and stock to start.",
+  "found_hint": "A free building on the street, a sign, and stock to start. Or a stall on the square, by the week.",
   "found_title": "A business of your own in {town}",
   "found_body": "The frontage is yours to fit out. What will you sell?",
   "found_row": "{noun} ({price} {money})",
