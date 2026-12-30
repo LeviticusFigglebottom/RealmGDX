@@ -8932,6 +8932,8 @@
     "valley.town_fighters.flees_2": "Leave me be!",
     "valley.town_fighters.keeper_1": "Murder! Murder under my roof! Somebody fetch the watch!",
     "valley.town_fighters.keeper_2": "There's one dead on my floor! Out, all of you, out! Get the watch!",
+    "valley.town_fighters.struck_down_1": "They've struck {name} down!",
+    "valley.town_fighters.struck_down_2": "{name} is down! Stop, for pity's sake!",
     "valley.town_fighters.helps_1": "Get away from them!",
     "valley.town_fighters.helps_2": "Two of us now, see?",
     "valley.town_fighters.watch_1": "Put it down! Down, I said!",

@@ -4265,6 +4265,7 @@ func action_quick_load(quiet := false) -> Dictionary:
 		_bind_hud_orchestrator()
 		apply_live_weather_to_scene()
 		if hud != null:
+			hud.forget_toasts()
 			hud.show_toast(ScreenWords.w("valley.living.journey_restored"))
 	else:
 		if not quiet:

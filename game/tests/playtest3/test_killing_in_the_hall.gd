@@ -5,6 +5,7 @@ extends "res://tests/playtest3/test_town_dead.gd"
 ##        does not stand and stare
 ##   KH3  nobody sits on by the dead: ten seconds later nobody within HEARS_M is on a bench or talks of the day
 ##   KH5  PLANTED: the blow for whoever sits nearest, he cannot finish them; told to sit on, they sit on
+##   KH7  what was still to be said of an undone evening is not said after a load
 ##   KH6  a friend of the dead who is no fighter kneels by them
 ##   KH4  a youth struck down there does not die
 ## Run: "$GODOT" --headless --path game --script res://tests/playtest3/test_killing_in_the_hall.gd
@@ -152,9 +153,19 @@ func _one(where: String) -> void:
 		return
 	if where == "by the bar":
 		ok("KH6", knelt, "a friend of the dead who is no fighter kneels by them", friend.key if friend != null else "nobody")
+	var drinks: Array = _here().filter(func(x: ValleyResidents.Agent) -> bool: return tf._is_guard(x) and x.seated).map(func(x: ValleyResidents.Agent) -> String: return x.key)
+	ok("KH3", drinks.is_empty() and res.hush_s > 0.0, "no man of the watch sits over his cup, and nobody talks of the day", [drinks, res.hush_s])
 	print("INFO somebody kneels: %s; Marta %s; said '%s'" % [tf.runs.values().filter(func(x: Dictionary) -> bool: return String(x["what"]) == "kneel").map(func(x: Dictionary) -> String: return (x["a"] as ValleyResidents.Agent).key), _inside(res.agent("marta_quillfeather").pos), tf.last_said])
 	ok("KH2", (struck >= 0.0 or watch >= 0.0) and most < 4.0, "a killing %s: within ten seconds he is struck at or the watch is sent for, and nobody stands and stares" % where, {"struck_s": struck, "watch_s": watch, "stared_s": snappedf(most, 0.1), "they": they})
-	ok("KH3", sit.is_empty() and _inside(res.agent("marta_quillfeather").pos), "nobody sits on by the dead, and Marta has not left her bar", sit)
+	var marta := res.agent("marta_quillfeather")
+	var bar_at := res.places.anchor("inn_bar", "bar")
+	var from_bar := Vector2(marta.pos.x, marta.pos.z).distance_to(bar_at)
+	ok("KH3", sit.is_empty() and _inside(marta.pos) and from_bar < 1.0, "nobody sits on by the dead, and Marta is by her bar", [sit, snappedf(from_bar, 0.1)])
+	var cups: Array = []
+	for x: ValleyResidents.Agent in _here():
+		if x.held_r in TownFighters.CUPS and (x == marta or tf.runs.has(x.eid) or tf.rows.has(x.eid) and bool(tf.rows[x.eid]["f"]["aggro"])):
+			cups.append(x.key)
+	ok("KH3", cups.is_empty(), "nobody fights, runs or stands by with a tankard in the hand", cups)
 
 
 func _youth() -> void:
@@ -170,11 +181,18 @@ func _youth() -> void:
 		y = g[0]
 		y.age = "youth"
 		print("INFO no youth in the hall: %s is given the age" % y.key)
+	var cried: Array = []
+	(v.session.deeds.barks as Object).connect(&"bark", func(_id: int, text: String, _p: int, _k: String, _d: float) -> void: cried.append(text))
 	if not await _fell(y):
 		ok("KH4", false, "struck down", y.key)
 		return
+	var called := "; ".join(tf.said)
 	await _physics(60)
 	for _i in 5:
 		await _before(_lies(y))
 		await _blow()
 	ok("KH4", _lives(y.key) and _kills().is_empty(), "a youth struck down in the hall does not die", y.key)
+	ok("KH4", (called.contains(y.speaker.get_slice(" ", 0)) and called.contains("down")) and not cried.any(func(t: String) -> bool: return t.to_lower().contains("murder")), "nobody cries murder over one who lives; who is nearest cries that they are down", [called, cried])
+	v.hud._toast_waits("Somebody: Murderer!")
+	v.action_quick_load()
+	ok("KH7", not v.hud._toasts_waiting.has("Somebody: Murderer!") and not v.hud._status_toast_lbl.text.contains("Murder"), "a save loaded, nothing of the undone evening is still said", v.hud._toasts_waiting)
