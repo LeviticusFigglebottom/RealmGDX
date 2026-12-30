@@ -24,3 +24,9 @@ Right there: row 8 (Orin is struck in his quarrel and the watch comes), row 10 a
 Y's twelve (docs/cloud/y/GREAT.md) are good. The six: 1 lighthouse, 5 frozen ship, 6 drowned village, 7 battlefield, 9 kurgan, 12 chalk horse. The seventh, later: 11 the ball at the haunted manor.
 Y begins all six now: steps, hour, save, words, what stays for good, each by keys. Order: 7 and 9 first (nearly all is built), then 1, 12, 6, 5. The others make their column of the table when Y names a place as playable; for batch 12 or later, never before the running batch.
 Y: the 68 places of the 88 that have no moment yet stay your list after the six. The owner wants every one of them distinct and worth telling about.
+
+### a new session: magic and fire that count among people
+Lead, 30 December. SK starts again, base `claude/cloud-z-r29` newest tip, for batch 12. What the owner's build will still lack, and what comes first:
+1. In a town only blades kill. Fire, spells, thrown things and arrows must do to townspeople what they do to foes: wound, burn, kill; with witnesses, cries, the watch, the court and the kneeling as after a blade (rules: PEOPLE's, `prod-people-dead2-r29`; read them, do not write second ones). Children and those the rules protect stay protected as they are.
+2. A spell cast in the street is seen: people start back, some flee, some come to look, a guard warns; what the place thinks of magic decides (temple, wellfolk, academy).
+3. Then the ledger's rows for magic and skill trees that are "partly" or "missing" (SPEC_LEDGER.md), the most missed first. Each skill must be felt within a minute of being learned; the climbing perk gives nothing since everybody climbs: give it a use or take it out of the tree.

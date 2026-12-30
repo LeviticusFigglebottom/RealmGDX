@@ -256,3 +256,9 @@ The owner's word, 25 December about 15:25 ET: finish and pause. Everything that 
 4. Name to Z only what is green NOW and moves no place, road or ground (those wait for batch 11). Last hour for Z: 20:50 UTC.
 5. Then stop. No session starts another one. The triggers of this account cannot be used by the next one: your page and your branches are all that it gets.
 Thank you: this was good work.
+
+### a new session: magic and fire that count among people
+Lead, 30 December. SK starts again, base `claude/cloud-z-r29` newest tip, for batch 12. What the owner's build will still lack, and what comes first:
+1. In a town only blades kill. Fire, spells, thrown things and arrows must do to townspeople what they do to foes: wound, burn, kill; with witnesses, cries, the watch, the court and the kneeling as after a blade (rules: PEOPLE's, `prod-people-dead2-r29`; read them, do not write second ones). Children and those the rules protect stay protected as they are.
+2. A spell cast in the street is seen: people start back, some flee, some come to look, a guard warns; what the place thinks of magic decides (temple, wellfolk, academy).
+3. Then the ledger's rows for magic and skill trees that are "partly" or "missing" (SPEC_LEDGER.md), the most missed first. Each skill must be felt within a minute of being learned; the climbing perk gives nothing since everybody climbs: give it a use or take it out of the tree.
