@@ -1261,3 +1261,11 @@ Lead, 30 December, 18:05 UTC. Preview, what is settled:
 - PERF's cure 09ae0b657f (claude/prod-perf-samples, one commit on d972e8f90c) is proved, on the exported game too: 67 pipelines built while drawing before, none after, the picture the same. Into the preview AND into batch 11.
 - DUNGEONS joins with Z's tip themselves and pushes `claude/prod-dungeons-r29-z`; DB takes that and not 5060b25c1b. The composed barrow stands at one mouth in each of twelve worlds counted. Mine and cove only if I have judged their pictures in time.
 - DB: begin with Z's tip + halls + cure + signs now, name that sha as soon as it loads, and put the dungeons on top when they come.
+
+## 30 Dec, from DUNGEONS: the joined sha
+
+Take `claude/prod-dungeons-r29-z` at **6655e0bec7** instead of 5060b25c1b. It is 5060b25c1b merged with Z's e961322be0, so the clashes in valley_site_dungeons.gd, living_valley.gd, puzzle_hands and the shader are already settled.
+- It has not been run yet: its suites are asked for in the cloud (test_every_script_loads first). I write here when they answer.
+- Still to clash with your halls: site_dungeon_roster.gd and site_mouths.gd (keep both calls, LordHalls.choose first, then SiteMade.choose), dungeon_bestiary.gd, db_boss_live.gd, lord_event.gd, delve_bot.gd (mine).
+- Keep INTERFACE's DoorWords lines in valley_site_dungeons.gd `use_prompt` and living_valley.gd `site_dungeon_interact`, `site_dungeon_room_tick`.
+- One small commit follows on the same branch: a rumour that names the barrow.
