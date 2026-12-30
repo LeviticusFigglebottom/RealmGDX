@@ -1165,3 +1165,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 13:56 UTC: GT3 takes of 1230_134226_motion (4ef8da89): test_hand_grip. Results in RES_1230_134226_motion_gt3.md.
 - 2026-12-30 13:57 UTC: GT3 takes of 1230_135141_motion (4b3e3aba): test_seated_arms. Results in RES_1230_135141_motion_gt3.md.
 - 2026-12-30 13:59 UTC: GT3 takes of 1230_135920_slopes-solve3 (832ae2f2): test_falls_solve. Results in RES_1230_135920_slopes-solve3_gt3.md.
+- 2026-12-30 14:04 UTC: GT3 takes of 1230_140340_rooms (e3f1357c): test_site_shell test_vault_interior_cut test_every_script_loads test_valley_site_dungeon_mount. Results in RES_1230_140340_rooms_gt3.md.
