@@ -1,10 +1,8 @@
-# Result 1230_124538_worldgen_gt11b (part, 1 to come, 13:07 UTC, by GT11's second session)
+# Result 1230_124538_worldgen_gt11b (whole, 13:07 UTC, by GT11's second session)
 - branch: claude/prod-country-b11-mend @ d04094e8c4; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **11 pass, 0 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **12 pass, 0 not**; SCRIPT ERROR lines, all runs: 0
 
 Taken by GT11b, 12:47 UTC: **point 4 whole** (country_sums, seeds 1, 6, 9 and 11, numbers 0 to 2, old side 7d0542fe) and **point 3** (test_village_ground: default, seed=1, 2, 3). What is not named here is free.
-
-Still to come: test_village_ground~seed3
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -19,6 +17,7 @@ Still to come: test_village_ground~seed3
 | test_village_ground~seed1 | d04094e8c4 | pass | 104 | 3.3 | 0 | 0 | 2 |
 | test_village_ground~seed2 | d04094e8c4 | pass | 104 | 3.3 | 0 | 0 | 2 |
 | country_sums~B_seed9 | d04094e8c4 | pass | 132 | 3.2 | 0 | 0 | 2 |
+| test_village_ground~seed3 | d04094e8c4 | pass | 117 | 3.4 | 0 | 0 | 2 |
 
 ### country_sums~A_seed1, run 1: the lines asked for (6)
 ```
