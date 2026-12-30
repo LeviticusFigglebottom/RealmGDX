@@ -1,5 +1,5 @@
 # RES 1229_222413_lead-core_gt7
-- **in work, 16 to go**, GT7, 2026-12-30 03:57 UTC. claude/cloud-z-r29 **6cde80064**, the core list, **part 5 of 6: rows 5, 11, 17 and so on, 182 rows, taken by GT7, 22:36 UTC, before everything else.** Each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). A red runs once more alone, then on 86ae59887d.
+- **in work, 14 to go**, GT7, 2026-12-30 03:57 UTC. claude/cloud-z-r29 **6cde80064**, the core list, **part 5 of 6: rows 5, 11, 17 and so on, 182 rows, taken by GT7, 22:36 UTC, before everything else.** Each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). A red runs once more alone, then on 86ae59887d.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **130 green, 19 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 20 suites.
 
@@ -8,7 +8,7 @@
 - **For GT14, helping from the end (inbox 00:50 UTC): rows not begun here at 00:50 UTC, in the order GT7 takes them; please go from the last upwards and name them, GT7 drops whatever your RES file names:** road_life_journey war_walls war_preset_frontier siege_seen missing_woman siege_own_town_faults enlist_serve far_view_and_vote plot_won plot_rope town_brew_live table_sets town_penance town_fair_day ledger_as_player wild_places_reach wild_encounter_save wild_scenic_forms we_camp_journey sk_old_rites_country place_bodies_stand country_companion place_signs ct_bodies dg_bodies_b onward_start place_troubles carters pleas_left story_den valley_named story_fight story_play_war story_play_guilds story_play_faith_2 map_country playtest3_wave2 voice_conductor struck_people rooms_kinds_3 keys_come_back_b keys_come_back_ways keys_random_walk keys_owner_valley settled_line_valley chroniclers_play z_opening_hour map_truth card_keeps_keys z_leftovers ws3_arrest_in_talk flagon_night_counts orientation_live ws9_census_valley w_crafts_two_live walk_round_live vault_hero vault_journey review_spells_rebuild no_unseen_wall chronicle_sites_and_poi_events balance_telemetry town_duties s_site_dungeon_reach db_low_foes db_barrow_king db_loot_roller db_bots n_land_unit n_hunt_e2e n_home_e2e road_breaks dg_two_slots_e2e swim_pose take_seat_e2e n_family_unit n_fix_barrel_dog n_cards_e2e n_wading_e2e n_waking_e2e n_evening n_share_unit n_hands_e2e dg_ways_places_e2e dg_country_e2e (written without test_, so that the claim tools read them as open). `test_site_puzzles_by_hand` is free too.
 
 **Reds so far**
-- `test_plant_bodies`: PB6, the planted row only ("planted: one shut in is seen to be held (5)"); the game's own rows are green. Repeat alone and on 86ae59887d at the end of the part.
+- `test_plant_bodies`: PB6, the planted row only ("planted: one shut in is seen to be held (5)"): **old, the same on 86ae59887d.** Not repeated.
 - `test_combat_sys`, "valley telegraphs = combat_enemies.json x 60": **partly NEW.** The known old red names `outlaw_caster.cast` and `outlaw_caster.strike` (17 rows); here it names `townsman.strike` as well (18 rows). It came with the townspeople who can be struck (86721ff96): `data` has a townsman's strike and the combat profiles have no telegraph for it. Not repeated: a table against a table, no chance in it.
 - `test_w_country_run_live`: CR6 ("every trip takes the hours the post says": one trip, 363 against 480.0 minutes). Repeat alone and on 86ae59887d follow.
 - `test_w_lord_live`, L4 twice and L6 twice: **new, and the TEST's, one cause: "night 1 ... 120: slept 0 min".** The decree does not run out and the wall is not finished because no night passes. Its own `_rest_at_inn` (line 248) presses E two metres before the Flagon's street door for the card with "sleep"; since rooms_rev (FIRST_PASS) a new journey has the town's own hall there and the bed is asked for at the bar. The shared helper `LJ.stand_for_rest` was mended for that (d309edbe8), this private one not.
@@ -27,12 +27,13 @@
 - `test_place_bodies_stand`: **BS9 and BS11 (the words for a rider, red at every kind) are the test's patience, and old: the same on 86ae59887d.** While he climbs the prompt is empty on purpose (`valley_mounts.gd`, `prompt_for`); `is_mounted` is true before he is up. A copy that waits until `anim.mount_active()` is over has them green at both kinds tried ("Dismount at the fairy ring", "Rein in at gallows hill"). BS3 battlefield and BS0 (16 of the 77 kinds stand in this country) are the old ones. **BS5 caravanserai (after a load the place holds a "shelters" it had not before) is green on 86ae59887d;** it runs once more here.
 - `test_struck_people` SP3: locked on at 1.32 m, the first blow does not land (reach 1.92 m). Base run and repeat follow.
 - `test_playtest3_wave2` B1 (a killing in the inn calls Watchman Rusk at once, though he is away): the same thing as ROUTE-B1 of `test_playtest3_owner_route`, row 795, in another part of this list. Since 861c5690e the watch is fetched by somebody who saw the killing, by design; so this row of the ten commits asks for the old rule. For PEOPLE to say. The suite is not on 86ae59887d; one repeat alone follows.
+- `test_site_puzzles_by_hand` (still running, about 90 places played to their end by hand without a fault): PH1, of 9801 tangled states one has no way on: `s3_site_12 pz1 pressure_plates: ["plate4", (0.0, 0.0)] refused`.
 
 ## Red
 - `test_plant_bodies` rc 1, 763 s, 0 SCRIPT ERROR, peak 3132 MB, 1 beside at start
     - FAIL PB6 planted: one shut in is seen to be held (5)
     - PLANT BODIES FAIL, 1 fails
-    - 86ae59887d (the owner's build): still to run
+    - 86ae59887d (the owner's build): RED too (rc 1): FAIL PB6 planted: one shut in is seen to be held (5) // PLANT BODIES FAIL, 1 fails 512 s
 - `test_combat_sys` rc 1, 40 s, 0 SCRIPT ERROR, peak 3105 MB, 2 beside at start
     - no FAIL line; last lines:
     -     ok then it comes on again
