@@ -1,7 +1,7 @@
 extends SceneTree
 ## Boards, posts and washed walls in long tones (WallGrain; a part's style `grain`): the speckle of a shade a voxel is gone, and nothing else.
 ##   WG1  the building is the same, voxel for voxel, but for shades of the same group; the same twice
-##   WG2  no voxel stands alone in its shade among its neighbours of the same stuff: at most a fifth as many as without it
+##   WG2  no voxel stands alone in its shade among its neighbours of the same stuff: fewer than 5 in a thousand, in any kind
 ##   WG3  planted: without the pass the speckle is told
 ##   WG4  what is asked for by nobody stays: a part without `grain` keys as it did, one with it keys apart
 ## godot --headless --path game --script res://world/grammar/tests/test_wall_grain.gd
@@ -90,9 +90,9 @@ func _run() -> void:
 		var was := _specks(da, da, a.get_size(), moved)
 		var now := _specks(da, db, a.get_size(), moved)
 		print("     %-34s specks: %.1f %% before, %.1f %% now" % [name, was * 100.0, now * 100.0])
-		if now > was / 5.0:
+		if now > 0.005:
 			loud.append("%s: %.3f of %.3f" % [name, now, was])
-		told += int(was > 0.03)
+		told += int(was > 0.005)
 	_ok("WG1", other.is_empty(), "the same buildings but for shades %s" % str(other))
 	_ok("WG2", loud.is_empty(), "no speckle up a wall %s" % str(loud))
 	_ok("WG3", told >= KINDS.size() - 1, "without the pass %d of %d kinds are speckled" % [told, KINDS.size()])

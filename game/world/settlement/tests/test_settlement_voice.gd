@@ -90,7 +90,7 @@ func _run() -> void:
 									words[int(q["id"])] = true
 					if see * 3 < folk.size():
 						few.append("%s day %d: %d of %d" % [label, day, see, folk.size()])
-					if not crises.is_empty() and (of_it < 3 or words.size() < 2):
+					if not crises.is_empty() and (of_it * 4 < folk.size() or words.size() < 2):
 						dearth.append("%s day %d: %d in %d ways" % [label, day, of_it, words.size()])
 					if OS.get_cmdline_user_args().has("show") and s == 1 and day == 3:
 						print("  -- %s, a %s, %s" % [rec["name"], rec.get("tier", "?"), str(crises)])
