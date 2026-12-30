@@ -2,6 +2,42 @@
 
 Base: `origin/claude/one` `ad69750d3`. Headless Linux only; any render is `llvmpipe / NOT GPU-verified`. The toolchain script works here (12 minutes from nothing).
 
+## HANDOFF 30 December, evening (20:25 UTC): usage runs out, this session stops; read this one first
+| Piece | Branch, full sha | Base | State |
+|---|---|---|---|
+| **the road between places, by weather and hour** | `claude/cloud-we-between` `4691bbddc5dd910f4d8e6018a618a2a716b860e5` | `cloud-z-b11` 9c3435618a | **WIP, batch 13.** Its last commit is not played |
+| the same, joined with batch 11's tip c565be89d5, afar, mud and daylight | `claude/cloud-we-between-join` `77376fded4f838486d2b3aacc8d593aa0c26c496` | the sha above | **WIP, batch 13; go on here.** Its last merge is not played |
+| weather one can read from afar | `claude/cloud-we-afar` `9d59c3c9b8a66f0906accef89579771f5880cd57` | `cloud-z-r29` 7a313a310e | READY, batch 12, unchanged |
+| the day's length, the light's half | `claude/cloud-we-daylight-next` `24b1c73a88ebba8fd600177bbfaa3882b624c9f0` | the sha above | READY, batch 12, unchanged; the people's half is N's |
+
+Nothing under `chronicle/`, no DLL, no bake, no place, road or ground moves. New classes (`RoadWeather`, `ValleyWayMeets`), so `--import`. Page: `we/between.md` (the measure for the lead stands at its top), picture `we/between.jpg`.
+
+**Proved** (Linux headless):
+- the measure: twelve ways by keys, six on foot and six ridden, `tests/we/we_between.gd`.
+- `test_we_way_meets_e2e` by keys, F5 and F9, planted: 20 of 20 in one journey on `eca7621fc5` and again on the join `d38618273c`. `test_we_way_meets_unit` 16 of 16 on the last commit too.
+- on the join `d38618273c`: `test_we_front_e2e` 18 of 18, `test_we_front` 21 of 21, all 3877 scripts load.
+- 17 lints clean on the last commit of `cloud-we-between`; none run on the join.
+- neighbours, request 1230_191732_we-between on `624d1026de` (an earlier commit): five green so far (wild_director, wild_evenings, road_quiet, card_first_focus, config_live_wilds); **eleven had no verdict yet at 20:13 UTC**, look into `gate/RES_1230_191732_we-between_*`.
+
+**Not proved:**
+- `4691bbddc5` and the last merge in play: a rider's distances (`_farther`, `_ahead`), the 8 s after words, the fire's clear spot (`_clear`). **No ride has met anybody yet.**
+- **the fire's flame is not seen in the picture**, cause unknown: `we_way_film.gd` prints now where the fire stands and whether it shows; that run was stopped. The tinker stood in a milestone, `_clear` is meant to cure that.
+- thin ice (`sky_ice`) has stood in no run at all: its rule is only written. The lone tree in thunder and the tree in rain stood by trees the test planted; in the film the tree in rain was a real one.
+- `data_tools_ci` whole, the core list, a card, a sound heard by anybody.
+
+**Red:** nothing known.
+
+**Next three steps**
+1. On the join: `test_we_way_meets_e2e` whole, then `we_between.gd` with `how=horse` for `seed=5 from=2 sky=fog`, `seed=11 from=1 sky=rain`, `seed=11 from=3 sky=night`: a rider must meet somebody on at least two of the three.
+2. `we_way_film.gd kinds=sky_fire m=5` under `xvfb-run`, alone on the box: the flame, the room beside the tinker. Then `sky_ice` where a bridge has shore ice, in deep winter; if it never stands, take the row out.
+3. Read the runners' rows, `data_tools_ci` whole, then name the join READY for batch 13.
+
+**For the lead to decide:** (a) may the ordinary road meetings (Y's) wait less too? On ways of 0.8 to 1.4 km their holds leave them almost no room; I touched only the weather's own. (b) The wide country has no ford, and no ice that bears: does he want true ones, from WORLDGEN and SLOPES? I made a man whose ford is gone, and one who trusts thin ice. Of seven countries counted, six have one bridge on their roads and one has none, so both are rare.
+
+**Letters:** NATURE's of 14:05 ET is answered in its inbox (what a rider really meets beside the road; nothing of mine in `wayside_life.gd`). None open.
+
+**Traps:** a journey takes 4.5 to 5 GB, two at once and nothing beside them: `op_lint` alone takes 1.7 GB and killed three runs today; a film with a window wants the box alone. `test_we_way_meets_e2e` plays seed 7 because 5 has no bridge in play; `part=mud|fog|spots`, `only=river` and `seed=` run pieces of it. To push the hub fetch only `claude/cloud-hub` by name, then rebase and push, several tries. No scheduled wake-up of mine is set.
+
 **25 Dec 00:15 UTC, new session, started.** Order of 24 Dec 19:12 ET. Working on Z's `cloud-z-batch3` 35f79ece3 (it holds pt3 ec5216f17, WE's ice, PR's hungry night, U's next6). First IL3 (`claude/cloud-we-ice`), beside it the night of the open country (`claude/cloud-we-night`), then the meeting on the road.
 
 **25 Dec 04:15 UTC, new session, started.** The lead's order of 04:06 UTC (shelter, the road in the weather, the hamlets' answer, ten rides). Base: `cloud-z-batch8` 1c814e3ba, WE's night is in it. Branch: `claude/cloud-we-shelter`.
@@ -21,7 +57,7 @@ Base: `origin/claude/one` `ad69750d3`. Headless Linux only; any render is `llvmp
 ## Now (30 Dec)
 | Part | Branch, sha | State |
 |---|---|---|
-| **the road between places, by weather and hour** | `claude/cloud-we-between` (its tip), on `cloud-z-b11` 9c3435618a | **WIP, batch 13.** The measure is done, half a page for the lead at the top of `we/between.md`. Nine meetings the weather makes, played by keys, 18 of 19 in one journey (the red one is a count in the test, mended, runs again). Not done: neighbours' suites, a picture, a ride with them. Nothing under `chronicle/`, no DLL, no bake; new classes, so `--import` |
+| **the road between places, by weather and hour** | `claude/cloud-we-between` (its tip), on `cloud-z-b11` 9c3435618a | **WIP, batch 13; see the handoff at the top.** Nothing under `chronicle/`, no DLL, no bake; new classes, so `--import` |
 | **weather one can read from afar** | `claude/cloud-we-afar` `9d59c3c9b8a66f0906accef89579771f5880cd57`, on `cloud-z-r29` 7a313a310e | **READY, batch 12** (nothing under `chronicle/`, no DLL, no bake, nothing saved; new classes, so `--import`). Page `we/afar.md`, picture `we/afar_storm.jpg` (llvmpipe, NOT GPU-verified) |
 | **the day's length by the season, the light's half** | `claude/cloud-we-daylight-next` `24b1c73a88ebba8fd600177bbfaa3882b624c9f0`, on the sha above; it holds mud and `cloud-we-daylight` | **READY, batch 12.** The people's half is N's (`we/daylight.md`, list C). No DLL, no bake |
 

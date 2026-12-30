@@ -1,6 +1,6 @@
 # The road between places, by weather and hour
 
-Branch `claude/cloud-we-between`, on `cloud-z-b11` 9c3435618a. The lead's order of 30 December, 17:50 UTC. **WIP: the measure is under way, the meetings are written, their rules are green, nothing of them has been played yet.**
+Branch `claude/cloud-we-between`, on `cloud-z-b11` 9c3435618a; the same with batch 11's later tip, afar and daylight: `claude/cloud-we-between-join`. The lead's order of 30 December, 17:50 UTC. **WIP. The measure is done. The meetings are played by keys, 20 of 20, but for the last commit** (a rider's distances, the fire's spot), which has only run its rules. Picture: `between.jpg` (cart, fog, tree in rain, river; llvmpipe, NOT GPU-verified, the plants' colours are the software renderer's; the second man in the pictures by the milestone is not of the meeting).
 
 ## The measure (batch 11 as it is, `tests/we/we_between.gd`)
 Six journeys on foot and six on horseback between two places, W held, the weather set by hand and held. For each minute of play: who is met (30 m), what is seen (beasts 60 m, places 140 m), heard, told, asked. "Seen" is by distance, not by sight: it counts too much rather than too little.
@@ -29,6 +29,18 @@ Six journeys on foot and six on horseback between two places, W held, the weathe
 - **Of the 15 kinds of life beside the road he met four:** camp, a traveller's rest, field work, a shepherd (and traces). More than half of those stood without anybody at them.
 - "People met" is within 30 m whether he sees them or not. The driver prints at most seven of a class a minute, so a rare kind may be missing here.
 
+## The same ways again, with the meetings (on foot, headless)
+| Sky | Before | Now |
+| --- | --- | --- |
+| rain, seed 11 | nobody; 318 s with nothing to answer | a cart in the mud in the second minute; the longest rest 241 s |
+| fog, seed 5 | nobody | the bell in the fourth minute |
+| frost, seed 11 | nobody; 123 s and 225 s | a fire in the second minute; one rest of 225 s |
+| night, seed 11 | nobody; 318 s | a fire in the second minute; the longest rest 239 s |
+| storm, seed 5 | nobody; 170 s | nobody: its meeting needs a tree, and headless grows none |
+| **fog, ridden, seed 5** | nobody | **still nobody:** all 61 checks fell within 25 s of somebody's words. The last commit waits 8 s and sets them down farther ahead by his pace. **Not ridden since** |
+
+So each way has one thing on it that wants an answer; the second half of a long walk is still mute. These walks were made before each kind had three scenes and its five days' rest.
+
 ## What is built (WIP)
 Rows in `data/surfacing/road_weather.json` for the road's own director (`WildEncounters`), offered by `game/scenes/valley/we/valley_way_meets.gd` when sky, ground and spot allow; rules in `game/world/wild/road_weather.gd`.
 
@@ -43,7 +55,7 @@ Rows in `data/surfacing/road_weather.json` for the road's own director (`WildEnc
 | frost, shore ice by a bridge | a fisher with a sledge who thinks it bears | pay, or a sledge lost |
 | fair, some days later | the one he helped, or the one he wronged, by name, saying what it was | thanks, or the debt settled |
 
-Two in a day at most, each once in a day, in place of an ordinary meeting. Who waits, what came today and who knows him again are in the save (`way` in the slot's `wild_encounters`).
+Two in a day at most, each once and then not for five days, each time with another of its three scenes, in place of an ordinary meeting. Who waits, what came when and who knows him again are in the save (`way` in the slot's `wild_encounters`).
 
 ## For the lead
 - **A ford and a short way over a lake do not exist in the wide country:** 81 roads, none under water off a bridge (`road_ahead.md`), and its shore ice is always thin. I made of the ford a man who has lost his, and of the ice one who trusts it wrongly. A true ford, and a lake that bears after days of frost, would be ground and water: WORLDGEN and SLOPES. Do you want them?
