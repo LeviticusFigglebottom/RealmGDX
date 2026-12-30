@@ -4,7 +4,8 @@ extends RefCounted
 ## compass can point there; a step with no place says so on purpose). QuestGoal.place asks here first.
 ##   of(lv, slot, e)   {} when the journal entry `e` is none of these (QuestGoal knows the others);
 ##                     {"at": {pos, person, tall}} its place now; {"at": {}, "why": word} none now, and why:
-##                     "away" whoever it is about cannot be met now, "no_way" a town no road leads to. Whoever is at home
+##                     "away" whoever it is about cannot be met now, "no_way" a town no road leads to,
+##                     "shut" nobody sells what it wants at this hour. Whoever is at home
 ##                     has their own door for a place, and the word "indoors" beside it
 ##   people(lv, slot, e)  the residents (their keys) an errand's present step can be done with; [] for every other entry
 ##   why_none(...)     the same word for any entry whose place is empty, "" when nobody can say: the gate's fault
@@ -147,6 +148,8 @@ static func why_none(lv: Node, slot: int, e: Dictionary) -> String:
 	if qid.begins_with("story:"):
 		var se := StoryEngine.of(s)
 		return "waits" if se != null and not se.run_of(slot, qid.trim_prefix("story:")).is_empty() else ""       # days off, or the news has to come
+	if s.quest_board != null and s.quest_board.errand_book().still_wanted(slot, qid) != "":
+		return "shut"                                      # no stall that sells it is kept at this hour
 	var sid := int(e.get("settlement_id", 0))
 	if sid != 0 and sid != AwayTown.home_of(s) and s.quest_board != null and s.quest_board.roads_shut:
 		return "no_way"
