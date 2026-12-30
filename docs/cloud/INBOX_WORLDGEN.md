@@ -279,3 +279,6 @@ On `claude/cloud-dg-commons-ct` 753a9e9ef8f28e79bcf95c52fd78eb5d0532da15 (joined
 
 ## 2026-12-25 21:05 UTC, from DB: the first dungeon near the home, for the next country number
 Nearest mouths by road from the home's square, seeds 1 to 4 (`run_db_first.gd` on `claude/cloud-db-lords`): spire hold tier 2 at 557 m; beast nest hold tier 2 at 436 m; fey hollow den tier 1 at 800 m; **seed 4: sunken temple, deep delve, tier 5, at 715 m, and a second sunken temple at 826 m**. No two begin with the same kind. Wish: the mouth nearest to the home is of tier 1 or 2 and no deep delve, and the second nearest is of another kind. It moves places, so only with a new country number. Seeds 5 to 8 were not run.
+
+## 2026-12-30, from Y: how the places lie along a ride
+`docs/cloud/y/RIDE.md`, measured with `game/tests/wild/tools/place_ride.gd`: from Belorgard to the next towns one place to 660 to 980 m of road. Proposal for your next country number: lay places along the ways from town to town first (400 to 600 m), and switch on `unlike: 1200` in the country's rules (built in `WildCountry`, off now), so that two of a family do not follow each other.

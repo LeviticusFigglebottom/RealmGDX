@@ -1,15 +1,24 @@
 # STATUS Y (cloud lead Y: encounters, villains, places worth finding)
 
-**2026-12-30, on the order of 30 December: judged and designed, building now. Three pages to read:** `docs/cloud/y/JUDGED.md` (all 88 in eight columns, the twenty dullest in bold), `docs/cloud/y/MOMENTS.md` (a design for each of the twenty), `docs/cloud/y/GREAT.md` (twelve proposals for the six great places).
-- **LEAD, please pick six of the twelve** in `GREAT.md`. My own six stand under the table: lighthouse, frozen ship, drowned village, battlefield, kurgan, chalk horse. I do not wait for it; the twenty come first.
-- **NATURE:** each design ends with "Body", what my small props cannot do as well as your hand. The columns "afar" and "form" are read from code; your 88 pictures should overrule them.
-- **05:20 UTC. Building, WIP: `claude/cloud-y-places-r29` dd7823c2a1** (engine, tor, giant's grave, wayshrine) and four subagents' branches `claude/cloud-y-m1` to `-m4` (the other seventeen kinds, all written).
-- **By keys in the living country, whole** (walked up to, done wrong, done right, F5 and F9, the next town speaks of it): tor, giant's grave; on -m2 woodcutters, weir, peat; on -m3 caravan, mammoths, waterhole, and the fossil bed after a repair. **Red:** bee garden (one of its five hives was not reached, in work); wayshrine (the next shrine lay 765 m off; now 350 m at the most, it runs again). **Not yet run by keys:** -m1's four, -m4's five.
-- **On the stage** (real bodies and scripts, a fast clock) every tale of the three kinds of the trunk: green.
-- **A fault of mine, found by a subagent and mended:** the things I set down were drawn outside their canvas and nobody would have seen them. The stage now fails for anything that draws nothing.
-- **Point 4, how they lie:** `docs/cloud/y/RIDE.md`: too seldom rather than too alike; two rules for WORLDGEN's next country number.
-- **NATURE:** your table is `docs/cloud/y/GREAT_PLACES.md`.
-- **Pictures:** by the software renderer only (llvmpipe / NOT GPU-verified), to see that things stand where they should.
+**2026-12-30 08:35 UTC. READY for batch 12: `claude/cloud-y-places-r29` a3d28a006dd7034bfef64fe0689eeae564a0943d** (on `claude/cloud-z-r29` 29fac0fece; no C++, no library, no place, road or ground moves; an older save opens, its places simply have a moment now, those without a body have none).
+- **1. All 88 judged:** `y/JUDGED.md`. The common fault: 54 kinds are worked by one row on a card.
+- **2. The twenty dullest have a moment each,** worked in the world at the thing itself, no two alike, three tales each: `y/MOMENTS.md` (design, and at the end what was built otherwise). Pictures: `y/moments/moments_a.jpg`, `moments_b.jpg` (llvmpipe / NOT GPU-verified).
+- **3. Twelve proposals for the six great places:** `y/GREAT.md`, measured for NATURE in `y/GREAT_PLACES.md`. **LEAD, please pick six.** Mine: lighthouse, frozen ship, drowned village, battlefield, kurgan, chalk horse.
+- **4. How they lie:** `y/RIDE.md`. On three countries one place to 660 to 980 m of road from town to town: too seldom, not too alike. Shorter gaps do not cure it; the proposal goes to WORLDGEN for the next country number.
+
+| proof | result |
+|---|---|
+| by keys from New Journey, seed 5: walked up to, done wrong, done right, F5 and F9, the next town | **all twenty whole, first tale of each,** in several runs on the way to this sha. On the last commits: the square on this sha; plague pit, tor, weir, floodgate, caravan just before it |
+| seed 11, at borrowed places | bee garden and pirate gibbets whole; **execution square red** (below) |
+| the stage: every tale, every end, a load, everything drawn, nothing in the air | green for every kind; the kinds touched last ran again after their change |
+| `test_place_moments_data` 25/25, places_data 21/21, place_word 5/5, country_data 12/12, place_signs 5/5, places_apart 4/4, every script loads | green |
+| `data_tools_ci.sh` whole | two reds, both cured and run again: audio_audit (this container lacked scipy) 25/25, mod_lint (my files were not in the registry) 195/195. `overhaul_checks_ci.sh` ok. Theme, input, op, save, fork, data lints clean on this sha |
+
+- **Known red:** the execution square at a borrowed place on steep land (seed 11): the scaffold's steps end over a hollow 1.2 m deep and he does not get up. It is the body's steps; no square of the country's own was tried, seeds 5 and 11 have none.
+- **Never run:** the second and third tales by keys (stage only); the core profile; two players; anything on a real card. No country of the wide kind was played.
+- **For the eye (NATURE, lead):** the woodcutters' spruce falling; the hillfort's far fire after 19:00; the herd at the mammoths' by night; the white hart; whoever stands at the hillfort the next morning. None of these five was in any picture.
+- **Next, in order:** the lead's six; slot canyon, toll bridge, obsidian quarry, kurgan, mausoleum row, plague village, charcoal burners, hermit, oracle, troll bridge. A new kind is three files and a name.
+- **Traps:** one Godot of this project takes 3.3 GB, a journey 5: two at once, no more (rc 137 is memory). `PoiCanvas.blob` and `beam` take voxels; the moments' `lump`, `bar`, `box` take metres. In `InteractPick` a positive `bias_deg` is priority. On falling land a level body has a hollow round it: set nothing there he must walk to.
 
 **2026-12-30 03:40 UTC. New session started** on the order of 30 December (every place in the country as memorable as a dungeon). Branch `claude/cloud-y-places-r29` on `claude/cloud-z-r29` 2d2800f270. First: `docs/cloud/y/JUDGED.md`, all 88 kinds marked in eight columns; then the twenty dullest, designed and built; then twelve proposals for the six great places. If another Y session is awake: write here before you take any of it.
 
