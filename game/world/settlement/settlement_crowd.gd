@@ -69,6 +69,9 @@ const YARD_MOST := 4                    # so many work at a quarter's working th
 const YARD_WELL_MOST := 3               # and so many stand at a well that is all a quarter has
 const YARD_DOES: Array[StringName] = [&"stoke", &"pack", &"tend"]
 const WELLS: Array[String] = ["village_well", "roadside_well", "market_fountain"]
+## What one does with his tool at the crown's works, and which of them hang from the hand on the way there and not over the shoulder.
+const WORKS_DOES := {&"hammer": &"hammer", &"hoe": &"hoe", &"broom": &"sweep", &"pail": &"tend"}
+const IN_HAND: Array[StringName] = [&"hammer", &"pail"]
 ## Who keeps their post in any weather.
 const ON_DUTY: Array[String] = ["guard", "watch", "soldier"]
 const WALK_SPEED := ValleyResidents.WALK_SPEED
@@ -110,6 +113,7 @@ class Town extends RefCounted:
 	var day := {}                  # and its day as it is now: market, feast, crises ... (`day_of_town`)
 	var called := {}               # whom a matter has called elsewhere (call_out)
 	var asked := {}                # and who has given him his word to be somewhere (ask_out)
+	var working := {}              # and who is at the crown's works these days, and where (set_to_work; WorksCrew.of)
 	var day_rev := 0               # counts the days laid out
 	var laid: Array = []           # that day for each resident: {by_hour, spots, roof} (_lay_town)
 	var unhung := 0                # houses whose doorway is still the planner's guess: their prefab had not grown (_hang_doors)
@@ -297,10 +301,10 @@ static func at_stall(a: Agent) -> bool:
 	return a.stall >= 0 and a.phase == PH_AT and int((a.spots[a.entry] as Dictionary).get("stall", -1)) == a.stall
 
 
-## Whether a place among the drawn is kept for him: a keeper behind his stall, and whom a matter has called to be met (the goal line may
+## Whether a place among the drawn is kept for him: a keeper behind his stall, who is at the crown's works, and whom a matter has called to be met (the goal line may
 ## lead to him: he stood undrawn at fifty metres while the green was full).
 static func kept_place(a: Agent) -> bool:
-	return at_stall(a) or (a.phase != PH_INDOORS and planted != "crowded" and a.town.called.has(a.key))
+	return at_stall(a) or (a.phase != PH_INDOORS and planted != "crowded" and (a.town.called.has(a.key) or a.place_kind == WorksCrew.KIND))
 
 
 ## Whether `a` sits on a bench of the square now.
@@ -402,6 +406,7 @@ func _whereabouts(tw: Town, ri: int, r: Dictionary, hour: float) -> Dictionary:
 		tmp.keeps = tw.keeps
 		tmp.doors = tw.doors
 		tmp.walks = tw.walks
+		tmp.working = tw.day.get("site", {})
 		s = _spot(tmp, null, ri, String(plan[h][0]), String(plan[h][1]), bmap, tw.rec.get("centre_pieces", []), 0)
 		out["pos"] = s["pt"]
 	out["indoors"] = bool(s["indoors"]) and not bool(out["walking"])
@@ -475,11 +480,15 @@ func day_of_town(idx: int, st: Dictionary, ctx := {}) -> void:
 	var tw: Town = towns[idx]
 	if not ctx.is_empty():
 		tw.ctx = ctx
-	if not tw.called.is_empty() or not tw.asked.is_empty():
-		var out := tw.called.duplicate()
-		for key: String in tw.asked:              # the later row of an hour holds: his word that morning, the matter for the rest of the day
-			out[key] = (tw.called.get(key, []) as Array) + (tw.asked[key] as Array)
+	var at_it := WorksCrew.today(tw.working, st) if not tw.working.is_empty() else {}
+	if not tw.called.is_empty() or not tw.asked.is_empty() or not at_it.is_empty():
+		var out := at_it.duplicate()
+		for more: Dictionary in [tw.called, tw.asked]:      # the later row of an hour holds: his word that morning, the matter for the rest of the day, the works for what is left
+			for key: String in more:
+				out[key] = (out.get(key, []) as Array) + (more[key] as Array)
 		st = st.merged({"called": out})
+		if not at_it.is_empty():
+			st["site"] = tw.working
 	if tw.day == st and ctx.is_empty():
 		return
 	tw.day = st
@@ -496,9 +505,7 @@ func call_out(sid: int, who: Dictionary) -> void:
 	for tw: Town in towns:
 		if sid != 0 and int(tw.rec.get("settlement_id", 0)) == sid:
 			tw.called = who.duplicate(true)
-			var st := tw.day.duplicate()
-			st.erase("called")
-			day_of_town(tw.idx, st)
+			_day_again(tw)
 
 
 ## The same for one who has given the player his word to be there (TownEvening): for its hours it goes before a matter's, and leaves the matter the rest of his day.
@@ -506,9 +513,24 @@ func ask_out(sid: int, who: Dictionary) -> void:
 	for tw: Town in towns:
 		if sid != 0 and int(tw.rec.get("settlement_id", 0)) == sid and tw.asked != who:
 			tw.asked = who.duplicate(true)
-			var st := tw.day.duplicate()
-			st.erase("called")
-			day_of_town(tw.idx, st)
+			_day_again(tw)
+
+
+## The same for the crown's works (TownWorks), {} when there are none: `crew` as WorksCrew.of has it. A matter's call and a given word go
+## before it, a feast or a trouble of the town stops it for the day (WorksCrew.today), and the weather and a sickness send them in like anybody.
+func set_to_work(idx: int, crew: Dictionary) -> void:
+	var tw: Town = towns[idx]
+	if tw.working != crew:
+		tw.working = crew.duplicate(true)
+		_day_again(tw)
+
+
+## The day as it is, with whom it calls away asked anew.
+func _day_again(tw: Town) -> void:
+	var st := tw.day.duplicate()
+	st.erase("called")
+	st.erase("site")
+	day_of_town(tw.idx, st)
 
 
 func _lay_begin(tw: Town) -> void:
@@ -562,6 +584,7 @@ func _lay_town(tw: Town, st: Dictionary, out: Array) -> void:
 	mine.ctx = tw.ctx
 	mine.keeps = tw.keeps
 	mine.walks = tw.walks
+	mine.working = st.get("site", {})
 	var pieces: Array = tw.rec.get("centre_pieces", [])
 	var residents: Array = tw.cast["residents"]
 	for ri in residents.size():
@@ -991,7 +1014,7 @@ func _tick_drawn(a: Agent, dt: float, minute: float, viewers: Array) -> void:
 func _busy_with(a: Agent) -> StringName:
 	if a.tool_held == &"lantern" and not a.ill:
 		return &"lantern"                     # held up before him, walking and standing
-	if a.phase == PH_WALK and a.tool_held != &"":
+	if a.phase == PH_WALK and a.tool_held != &"" and not a.tool_held in IN_HAND:
 		return &"shoulder"
 	if a.phase != PH_AT or a.held or a.ill or a.speed_now > 0.05 or not is_nan(a.talk_look):
 		return &""
@@ -1000,6 +1023,7 @@ func _busy_with(a: Agent) -> StringName:
 		"mourn", "rite": return &"mourn"
 		"beasts": return &"sit_give"
 		"yard": return (a.spots[a.entry] as Dictionary).get("does", &"")
+		WorksCrew.KIND: return WORKS_DOES.get(a.tool_held, &"")
 	return &"hawk" if at_stall(a) else &""
 
 
@@ -1010,6 +1034,8 @@ func _take_tool(a: Agent) -> void:
 		var tools: Array = VillageDay._r("field").get("tools", [])
 		var si := VillageDay._season(a.town.day)
 		want = StringName(String(tools[si])) if si < tools.size() else &""
+	elif a.place_kind == WorksCrew.KIND and not a.held:
+		want = (a.spots[a.entry] as Dictionary).get("tool", &"")
 	elif has_lantern(a):
 		want = StringName(String(VillageDay._r("round")["tool"]))
 	if want == a.tool_held:
@@ -1628,6 +1654,13 @@ func _spot(tw: Town, a: Agent, ri: int, kind: String, id: String, bmap: Dictiona
 		var mp := m0 + md * (3.0 + 1.1 * ring)
 		_stand(tw, "mourn", mp)
 		return {"anchor": "b:" + id if not hb.is_empty() else "centre", "apt": m0, "pt": mp, "yaw": atan2(-md.x, -md.y), "indoors": false, "kind": kind}
+	if kind == WorksCrew.KIND and not tw.working.is_empty():      # at the crown's works, round the heap, his tool in hand
+		var wat: Vector2 = tw.working["at"]
+		var wst: Array = tw.working["stands"]
+		var wto: Array = tw.working["tools"]
+		var wp: Vector2 = wst[int(id) % wst.size()]
+		return {"anchor": "works:" + String(tw.working["id"]), "apt": wat + (tw.working["face"] as Vector2) * 2.6, "pt": wp, "yaw": atan2(wat.x - wp.x, wat.y - wp.y), "indoors": false,
+			"kind": kind, "tool": StringName(String(wto[int(id) % wto.size()]))}
 	if kind == "lost":                      # nowhere to be met: out of the picture where he is, never on the square
 		var lb: Dictionary = bmap.get(id, {})
 		var lp: Vector2 = c if lb.is_empty() else lb["door"]
