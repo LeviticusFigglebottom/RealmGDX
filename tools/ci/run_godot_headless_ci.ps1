@@ -777,6 +777,8 @@ $godotSuites = @(
     @{ Name = "test_life_thief_country"; Script = "res://tests/life/test_life_thief_country.gd" },
     # Cloud X night (docs/cloud/x/night.md): a curfew that is kept (word, coin, heels), a thief met in the dark; F5/F9; planted faults (about 8 min).
     @{ Name = "test_life_curfew"; Script = "res://tests/life/test_life_curfew.gd" },
+    # The curfew of a town in the country, kept by its own watch (cloud X).
+    @{ Name = "test_curfew_country"; Script = "res://tests/life/test_curfew_country.gd" },
     # Cloud X night: a thief reported, held, judged by the reeve, in the stocks and away from the stall, back after; F5/F9; planted faults (about 6 min).
     @{ Name = "test_life_sentence"; Script = "res://tests/life/test_life_sentence.gd" },
     # Cloud SK with X: who sees a crime: close and facing always does, a low crate hides nobody who stands (seconds, no valley).

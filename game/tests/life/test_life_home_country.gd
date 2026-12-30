@@ -201,7 +201,7 @@ func _stool(hs: Dictionary, f: Dictionary) -> bool:
 				for look: Vector3 in [f["out"], -(f["out"] as Vector3), f["side"]]:
 					if done:
 						break
-					var q := Vector3(box.position.x + 0.3 + 0.4 * xi, 0.05, box.position.y + 0.3 + 0.4 * zi)
+					var q := Vector3(box.position.x + 0.3 + 0.4 * xi, 0.05, 0.6 + 0.4 * zi)      # (nearer the sill he stands in the doorway, and a piece in his arms is put by)
 					if not _stands(ValleyHouseRoom.to_world(f, q)):
 						continue
 					c.v.world.teleport_player(c.v.player_actor, ValleyHouseRoom.to_world(f, q) + Vector3(0.0, 0.1, 0.0))      # STAGED: set down on his floor, not walked
