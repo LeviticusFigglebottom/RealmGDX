@@ -561,7 +561,7 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 		if fit and res.has("door_world_pos"):
 			var face := Vector3i(res.get("door_facing", Vector3i(0, 0, 1)))
 			var set_out := RoomFit.settle(vol, RoomAudit.solid_of(res["palette"]), pieces, Vector3i(res["door_world_pos"]), Vector2i(face.x, face.z),
-				RoomAudit.uses_of(res.get("room_slots", {})), RoomAudit.is_public(kind), RoomFit.MENDS.get(kind, []), gy)
+				RoomAudit.uses_of(res.get("room_slots", {})), RoomAudit.is_public(kind), RoomFit.MENDS.get(kind, []), gy, int(ctx["rooms"]) >= RoomsSwitch.AT_TABLE)
 			if ctx.has("pieces"):
 				meta["fit"] = set_out
 		for op: Variant in res.get("ops_placed", []):
@@ -3059,7 +3059,7 @@ func _tavern_hall(sd: int, rooms := 0) -> Dictionary:
 	p.light(p.cx + 70, 40 + p.gy, p.cz + 0, Color(1.0, 0.7, 0.4), 1.2, 6.0)
 	_tavern_lantern(p, 70, 0)
 	if fitted:
-		_taproom(p)
+		_taproom(p, rooms >= RoomsSwitch.AT_TABLE)
 	else:
 		_taproom_before(p)
 	# ---- the stair along the west wall: 15 steps of 4 up and 6 along, solid underneath, a rail on its open side
@@ -3090,7 +3090,7 @@ func _tavern_hall(sd: int, rooms := 0) -> Dictionary:
 	p.light(p.cx + 5, 76 + p.gy, p.cz - 60, Color(1.0, 0.74, 0.44), 1.0, 7.0)
 	p.hook("tavern_door", 0, 74)
 	if fitted:
-		FlagonLook.dress(p, TAVERN_TABLES)
+		FlagonLook.dress(p, TAVERN_TABLES, rooms >= RoomsSwitch.AT_TABLE)
 	var out := _finish(p)
 	out["top"] = _chimney_top(p.vol, Vector3(-float(p.cx) - 0.5, -float(p.gy), -float(p.cz) - 0.5) * S)
 	# The stair is a ramp for the capsule and the camera (its voxel steps are 0.25 m, a wall to a capsule): two
@@ -3121,7 +3121,9 @@ func _mead_cask(p: Pen) -> void:
 
 
 ## The taproom's furniture as journeys have it since the rooms were set out (rooms 1): TAVERN_TABLES, a settle, the guest book.
-func _taproom(p: Pen) -> void:
+## `near` (rooms 2): the benches at their boards. Who sits is 24 cm from the edge (belorgard_places.json), his knees under it, and the
+## ways behind the benches are 19 cm wider.
+func _taproom(p: Pen, near := false) -> void:
 	# three trestle tables with a bench each side
 	for t in TAVERN_TABLES.size():
 		var tc := TAVERN_TABLES[t]
@@ -3136,19 +3138,19 @@ func _taproom(p: Pen) -> void:
 				lay.call(group, tx + u0, y0, tz + v0, tx + u1, y1, tz + v1)
 		var board := func(g: StringName, x0: int, y0: int, z0: int, x1: int, y1: int, z1: int) -> void: p.slab(g, x0, y0, z0, x1, y1, z1, 1)
 		var post := func(g: StringName, x0: int, y0: int, z0: int, x1: int, y1: int, z1: int) -> void: p.box(g, x0, y0, z0, x1, y1, z1)
-		at.call(board, &"plank", -20, 12, -6, 19, 13, 6)
+		at.call(board, &"plank", -20, 12, -6, 19, 13, 5 if near else 6)
 		for lx: int in [-16, 14]:
 			at.call(post, &"oak", lx, 0, -4, lx + 2, 11, 4)
 		at.call(post, &"oak", -15, 4, -1, 15, 5, 1)
-		for bz: int in [-13, 13]:
-			at.call(board, &"plank", -20, 6, bz - 2, 19, 7, bz + 2)
+		for bz: Vector2i in [Vector2i(-12, -9), Vector2i(8, 11)] if near else [Vector2i(-15, -11), Vector2i(11, 15)]:
+			at.call(board, &"plank", -20, 6, bz.x, 19, 7, bz.y)
 			for blx: int in [-18, 16]:
-				at.call(post, &"oak", blx, 0, bz - 2, blx + 2, 5, bz + 2)
+				at.call(post, &"oak", blx, 0, bz.x, blx + 2, 5, bz.y)
 		# The boards are bare: what stands on them comes with who sits there (TableSets).
 		_tavern_lantern(p, tx, tz)
 		p.light(p.cx + tx, 38 + p.gy, p.cz + tz, Color(1.0, 0.72, 0.42), 1.1, 6.0)      # theme-lint: ok (the fire's light, as the old hall has it)
 		for su: int in [-10, 10]:
-			for sv: int in [-13, 13]:
+			for sv: int in [-10, 10] if near else [-13, 13]:
 				p.hook("sit", tx + (sv if turned else su), tz + (su if turned else sv))
 	# A settle on the east side of the fire, turned to it, its back to the bar's end. Its arms are of the seat's height.
 	p.slab(&"plank", 45, 6, -56, 49, 7, -37, 1)

@@ -17,6 +17,8 @@ extends SceneTree
 ##               Planted: nobody was noted (nothing to say), and the raw line (it has its counter)
 ##   ER10 GRAVE  what a matter lays on somebody is said alone (SettlementTalk.grave_only)
 ##   ER11 KNOWN  whoever has had to do with him in any way (TownMemory's kinds) knows him, and greets him as no stranger
+##   ER12 TABLE  whoever has a table before him in the inns of ten peoples sits 22 to 25 cm from its edge (SeatedArms.EDGE, his knees reach 25).
+##               Planted "coarse" (as it was): found
 ##   ER7 KIND    a quarter's words go by its kind, whether two houses share one by its id
 ##   godot --headless --path game --script res://scenes/valley/n/tests/test_n_evening.gd [-- seeds=1,2 report=1]
 
@@ -210,6 +212,32 @@ func _peoples() -> void:
 			InnRoom.planted = "roofed"
 			found += int((InnRoom.measure(pf["col"], dw["at"], dw["n"])["stands"] as Array).is_empty())
 			InnRoom.planted = ""
+	var off := PackedStringArray()
+	var at_table := 0
+	var was_off := 0
+	for people: String in PEOPLES:
+		var swap2: Dictionary = SettlementCity.culture_rules(r, people).get("swap", {})
+		for type: String in ["tavern", "inn"]:
+			var told := {}
+			for rooms: int in [RoomsSwitch.OLD, RoomsSwitch.NEW_JOURNEYS]:
+				var pf2: Dictionary = RegionSites.new().prefab({"kind": "structure", "type": String(swap2.get(type, type)), "seed": 114, "rooms": rooms, "style": {"culture": people, "biome": "mixed_forest", "wealth": 1}})
+				var dw2 := SettlementDoors.doorway_of(pf2)
+				if dw2.is_empty():
+					continue
+				for plant: String in ["coarse", ""]:
+					InnRoom.planted = plant
+					var cm := (InnRoom.measure(pf2["col"], dw2["at"], dw2["n"])["seats"] as Array).filter(func(s: Dictionary) -> bool: return s.has("edge")).map(func(s: Dictionary) -> float: return snappedf(float(s["edge"]) * 100.0, 0.1))
+					InnRoom.planted = ""
+					told["rooms %d%s" % [rooms, " as it was" if plant != "" else ""]] = cm
+					var wrong := cm.filter(func(c: float) -> bool: return c < 22.0 or c > 25.0)
+					if plant != "":
+						was_off += wrong.size()
+						continue
+					at_table += cm.size()
+					if not wrong.is_empty():
+						off.append("%s %s, rooms %d: %s cm" % [people, swap2.get(type, type), rooms, str(wrong)])
+			print("NOTE from who sits to the board's edge, cm, %s %s: %s" % [people, swap2.get(type, type), str(told)])
+	_ok(at_table >= 20 and off.is_empty() and was_off > 0, "ER12 %d sit at tables, each 22 to 25 cm from the edge; planted: %d are not" % [at_table, was_off], "; ".join(off))
 	_ok(n >= 10 and bad.is_empty() and found == 1, "ER8 %d inns of ten peoples, each with places; planted: found in %d" % [n, found], "; ".join(bad))
 
 

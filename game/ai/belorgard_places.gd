@@ -18,10 +18,11 @@ var _holder_seat: Dictionary = {}   # person key -> seat id
 ## The document as the journey being played has it: one begun before the rooms were set out keeps its old taproom.
 static func data() -> Dictionary:
 	var d: Dictionary = AiData.load_doc("belorgard_places")
-	if RoomFit.on() or not d.has("zones_before"):
+	var key := "" if RoomsSwitch.at(RoomsSwitch.AT_TABLE) else ("zones_first_pass" if RoomsSwitch.at() else "zones_before")
+	if not d.has(key):
 		return d
 	d = d.duplicate()
-	d["zones"] = (d["zones"] as Dictionary).merged(d["zones_before"] as Dictionary, true)
+	d["zones"] = (d["zones"] as Dictionary).merged(d[key] as Dictionary, true)
 	return d
 
 

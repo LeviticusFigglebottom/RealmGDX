@@ -20,7 +20,7 @@ func _initialize() -> void:
 			a[s.get_slice("=", 0)] = s.get_slice("=", 1)
 	list_pieces = a["pieces"] == "1"
 	list_boards = a["boards"] == "1"
-	rooms = 0 if a["before"] == "1" else 1
+	rooms = 0 if a["before"] == "1" else RoomsSwitch.NEW_JOURNEYS
 	var kinds := all_kinds() if a["kinds"] == "" else PackedStringArray(String(a["kinds"]).split(","))
 	var me := int(String(a["shard"]).get_slice("/", 0))
 	var of := maxi(int(String(a["shard"]).get_slice("/", 1)), 1)
@@ -59,7 +59,7 @@ const NARROW := {"moot_hall": ["moot_assembly_bench 16"], "granary": ["granary_o
 
 static var list_pieces := false
 static var list_boards := false
-static var rooms := 1             # as in a journey begun since the rooms were set out; before=1: as before
+static var rooms := RoomsSwitch.NEW_JOURNEYS             # as in a journey begun since the rooms were set out; before=1: as before
 
 
 ## {kind, seed, size, seen: a room was found behind its door, largest, dense, bad: {rule: [..]}, pieces}
@@ -190,7 +190,7 @@ static func dense(au: RoomAudit, bad: Dictionary) -> Dictionary:
 
 
 ## A seat 0.38 to 0.56 m high; a table within reach of it neither over his lap (0.25 m) nor lower than his thigh allows; air for a
-## head over it (1.0 m over the board).
+## head over it (1.0 m over the board); its table's edge at AT_BOARD.
 static func seats(led: RoomPieces, au: RoomAudit, bad: Dictionary) -> void:
 	for p: Dictionary in led.list:
 		if String(p["kind"]) not in SEATS or int(p["n"]) == 0:
@@ -212,6 +212,9 @@ static func seats(led: RoomPieces, au: RoomAudit, bad: Dictionary) -> void:
 			air += 1
 		if air < 18:
 			say.call("%d of air" % air)
+		var b0 := au.board_of(lo, hi)
+		if not b0.is_empty() and (float(b0[1]) < RoomAudit.AT_BOARD.x or float(b0[1]) > RoomAudit.AT_BOARD.y):
+			say.call("%.0f cm from its table's edge" % (float(b0[1]) * 6.25))
 		for t: Dictionary in led.list:
 			if String(t["kind"]) not in TABLES or int(t["n"]) == 0 or absi((t["lo"] as Vector3i).y - foot) > 3:
 				continue

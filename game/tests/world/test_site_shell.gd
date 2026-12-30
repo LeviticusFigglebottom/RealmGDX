@@ -155,6 +155,8 @@ func _caves() -> void:
 	var struck := 0
 	var lost := 0
 	var off_skin := 0
+	var arrow := RangedArrowProjectile.new()
+	var arrows: Array[int] = [0, 0]
 	var us := 0
 	for kind: String in ["cave", "lair", "ice_cavern", "warren"]:
 		var plan := SiteDungeonPlanner.plan(SiteDungeonRecord.from_dict({site_id = "skin_%s" % kind, seed = 9500, kind = kind, tier = 2}), {})
@@ -211,6 +213,15 @@ func _caves() -> void:
 						lost += 1
 					elif (found[0] as Vector3).distance_to(p) > 0.01:
 						off_skin += 1
+						# an arrow that comes slantwise stands in the skin, on its own line
+						var way := -Vector3(w) + (Vector3(w.y, w.z, w.x) as Vector3) * 0.5
+						arrow.velocity = way * 30.0
+						for plant in 2:
+							RangedArrowProjectile.seen_wall = Callable() if plant == 1 else (func(_p: Vector3, _n: Vector3) -> Array: return found)
+							var stuck: Vector3 = arrow._on_seen_wall(p, Vector3(w))
+							var gap := absf((stuck - (found[0] as Vector3)).dot(found[1] as Vector3))
+							var beside := (stuck - p).cross(way.normalized()).length()
+							arrows[plant] += 1 if gap > 0.01 or beside > 0.01 else 0
 		print("  %-12s skin of %d facets looked at, %d further than a hand; the volume hollowed in %.0f ms" % [kind, got.x, got.y, ms])
 	_ok(none == 0, "SC1 every cave has a skin")
 	_ok(all > 0 and far < all * 0.06, "SC1 the skin lies within a hand of the rock, %d of %d do not" % [far, all])
@@ -218,6 +229,10 @@ func _caves() -> void:
 	_ok(twice == 0 and changed == 0, "SC2 the same twice, the volume as it was")
 	_ok(built_gone == 0, "SC3 nothing built goes with the rock, %d voxels do" % built_gone)
 	_ok(near == 0, "SC3 the rock at a door, a niche stays, %d voxels do not" % near)
+	RangedArrowProjectile.seen_wall = Callable()
+	arrow.free()
+	_ok(off_skin > 0 and arrows[0] == 0, "SC6 an arrow stands in the wall one sees, on its line, %d of %d do not" % [arrows[0], off_skin])
+	_ok(arrows[1] > off_skin * 0.5, "SC6 PLANTED: not asked, %d would hang before it or vanish in it" % arrows[1])
 	print("  %d faces struck, %d without a place on the skin, %.2f ms each" % [struck, lost, us / 1000.0 / maxf(struck, 1.0)])
 	_ok(struck > 0 and lost < struck * 0.05, "SC5 a mark finds the skin, %d of %d do not" % [lost, struck])
 	_ok(off_skin > struck * 0.3, "SC5 PLANTED: not asked, %d would lie off it by a centimetre and more" % off_skin)

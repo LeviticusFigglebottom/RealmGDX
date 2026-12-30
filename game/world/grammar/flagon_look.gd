@@ -74,12 +74,14 @@ const WIN := {"front": [-64.0, -40.0, 28.0, 52.0], "west": [-44.0, 20.0], "east"
 
 var k := FineCraft.new()
 var tables: Array[Vector3] = []
+var at_board := false                   # rooms 2: the benches stand at their tables (VoxelCraft._taproom)
 var _day := PackedFloat32Array()        # how much of the sky comes in, in cells of four voxels over the floor (_day_in)
 
 
 ## Draws the room into `p` (a VoxelCraft.Pen whose furniture is laid): p.shown is the volume without what is drawn here, p.fine the rest.
-static func dress(p: Object, tables_at: Array[Vector3]) -> void:
+static func dress(p: Object, tables_at: Array[Vector3], near := false) -> void:
 	var me := new()
+	me.at_board = near
 	me.tables = tables_at
 	me._go(p)
 
@@ -686,8 +688,8 @@ func _table(tc: Vector3, seed_k: int) -> void:
 	var u := Z if turned else X
 	var v := X if turned else Z
 	for i in 3:
-		var at := c + v * (4.34 * float(i - 1)) + U * 13.1
-		k.bar("table", at + u * (-20.5 + k.between(-0.2, 0.5)), at + u * (19.5 + k.between(-0.5, 0.2)), U, 2.1, 0.9, {"segs": 6, "strips": 5, "edge": 0.4, "wob": 0.04})
+		var at := c + v * ((4.1 if at_board else 4.34) * float(i - 1)) + U * 13.1
+		k.bar("table", at + u * (-20.5 + k.between(-0.2, 0.5)), at + u * (19.5 + k.between(-0.5, 0.2)), U, 2.0 if at_board else 2.1, 0.9, {"segs": 6, "strips": 5, "edge": 0.4, "wob": 0.04})
 	for e: float in [-14.6, 13.6]:
 		var m := c + u * e
 		k.bar("beam", m + v * -5.4 + U * 11.6, m + v * 5.4 + U * 11.6, U, 1.2, 0.7)
@@ -697,14 +699,16 @@ func _table(tc: Vector3, seed_k: int) -> void:
 	k.bar("beam", c + u * -17.0 + U * 5.4, c + u * 16.0 + U * 5.4, U, 0.7, 1.1, {"segs": 2})
 	for w: float in [-16.2, 15.2]:
 		k.bar("board", c + u * w + v * -1.1 + U * 5.6, c + u * w + v * 1.1 + U * 5.6, U, 0.35, 0.6)
-	for b: float in [-13.0, 13.0]:
+	var half := 0.98 if at_board else 1.2                      # of a bench's two boards
+	var foot := 1.75 if at_board else 2.1
+	for b: float in [-10.0, 10.0] if at_board else [-13.0, 13.0]:
 		var bc := c + v * b
-		k.bar("table", bc + u * -20.4 + U * 7.3 - v * 1.25, bc + u * 19.4 + U * 7.3 - v * 1.25, U, 1.2, 0.7, {"segs": 5, "strips": 3, "gain": 0.92})
-		k.bar("table", bc + u * -20.4 + U * 7.3 + v * 1.25, bc + u * 19.4 + U * 7.3 + v * 1.25, U, 1.2, 0.7, {"segs": 5, "strips": 3, "gain": 0.92})
+		k.bar("table", bc + u * -20.4 + U * 7.3 - v * (half + 0.05), bc + u * 19.4 + U * 7.3 - v * (half + 0.05), U, half, 0.7, {"segs": 5, "strips": 3, "gain": 0.92})
+		k.bar("table", bc + u * -20.4 + U * 7.3 + v * (half + 0.05), bc + u * 19.4 + U * 7.3 + v * (half + 0.05), U, half, 0.7, {"segs": 5, "strips": 3, "gain": 0.92})
 		for l: float in [-16.5, 15.5]:
-			k.bar("beam", bc + u * l - v * 2.2 + U * 6.2, bc + u * l + v * 2.2 + U * 6.2, U, 0.8, 0.5)
+			k.bar("beam", bc + u * l - v * (foot + 0.1) + U * 6.2, bc + u * l + v * (foot + 0.1) + U * 6.2, U, 0.8, 0.5)
 			for s2: float in [-1.0, 1.0]:
-				k.bar("beam", bc + u * l + v * s2 * 2.1 + U * 1.0, bc + u * l + v * s2 * 1.3 + U * 6.0, u, 0.75, 0.75)
+				k.bar("beam", bc + u * l + v * s2 * foot + U * 1.0, bc + u * l + v * s2 * (foot - 0.8) + U * 6.0, u, 0.75, 0.75)
 	# knife marks and the ring a wet mug leaves
 	for r in 2:
 		var p := c + u * k.between(-15.0, 14.0) + v * k.between(-4.0, 4.0) + U * 14.02

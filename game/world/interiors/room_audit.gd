@@ -89,7 +89,7 @@ func met(x: int, y: int, z: int) -> bool:
 	return x >= 0 and y >= 0 and z >= 0 and x < sz.x and y < sz.y and z < sz.z and solid[data[x + sz.x * (z + sz.z * y)]] == 1
 
 
-const AT_BOARD := Vector2(3.52, 4.0)      # from who sits to the edge of his table: 22 to 25 cm (SeatedArms.EDGE; his knees reach 25)
+const AT_BOARD := Vector2(3.5, 4.5)       # from a seat's middle to the edge of its table: who sits there is 22 to 25 cm from it (InnRoom._to_board; SeatedArms.EDGE)
 const BOARD_FAR := 14            # voxels: a table farther off is not his
 
 ## The table a seat with the corners `lo` and `hi` belongs to: [the way to it, voxels from the seat's middle to the edge of its board],
@@ -108,8 +108,8 @@ func board_of(lo: Vector3i, hi: Vector3i) -> Array:
 			var side := Vector2(d.y, d.x) * wide * turn
 			for k in range(-2, BOARD_FAR - floori(half) + 1):
 				var q := mid + side + Vector2(d) * (half + float(k) + 0.5)
-				if not _is_board(floori(q.x), lo.y, floori(q.y)):
-					continue
+				if not _is_board(floori(q.x), lo.y, floori(q.y)) or not _is_board(floori(q.x) + d.x * 3, lo.y, floori(q.y) + d.y * 3):
+					continue                      # (a chair's back is as high as a table, and thin)
 				if best.is_empty() or half + float(k) < float(best[1]) - 0.01:
 					best = [d, half + float(k)]
 				break

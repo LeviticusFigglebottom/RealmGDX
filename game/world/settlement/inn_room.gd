@@ -29,7 +29,7 @@ const STAND_APART_M := 0.8
 const TABLE_CLEAR_M := 0.55
 const DOOR_CLEAR_M := 1.5         # nobody sits or stands in the way in
 
-## Planted faults for the tests: "blind" (no bench is seen), "roofed" (a yard has no floor, as it was).
+## Planted faults for the tests: "blind" (no bench is seen), "roofed" (a yard has no floor, as it was), "coarse" (he sits where his cell is, as he did).
 static var planted := ""
 
 
@@ -102,6 +102,7 @@ static func measure(col: PackedVector3Array, door: Vector3, n: Vector3, people :
 	var got: Array = []
 	if planted != "blind":
 		got = _seats(top, under, seen, w, d, lo, fy, way)
+		_to_board(col, got, fy)
 	out["seats"] = got
 	var mid := Vector2.ZERO
 	var a := Vector2(INF, INF)
@@ -263,6 +264,51 @@ static func _seats(top: PackedFloat32Array, under: PackedFloat32Array, seen: Dic
 				continue
 			out.append({"at": Vector3(p.x, top[i], p.y), "face": face, "h": h})
 	return out
+
+
+## The cells are twice as coarse as a place at a table may be: whoever has a board before him within an arm's length is moved along the way he
+## looks until its edge is AT_EDGE_M from him (his knees reach 25 cm, SeatedArms.EDGE begins at 22), as far as the seat under him goes.
+const AT_EDGE_M := 0.235
+const FINE_M := 0.0125
+static func _to_board(col: PackedVector3Array, got: Array, fy: float) -> void:
+	var flat: Array = []                          # the level faces a seat or a board is made of
+	for i in range(0, col.size() - 2, 3):
+		var y := col[i].y - fy
+		if y > SEAT_LO and y < 1.0 and absf(col[i + 1].y - col[i].y) < 0.001 and absf(col[i + 2].y - col[i].y) < 0.001:
+			flat.append(PackedVector2Array([Vector2(col[i].x, col[i].z), Vector2(col[i + 1].x, col[i + 1].z), Vector2(col[i + 2].x, col[i + 2].z), Vector2(y, 0.0)]))
+	for s: Dictionary in got:
+		var at := Vector2(s["at"].x, s["at"].z)
+		var f: Vector2 = s["face"]
+		var by: Array = flat.filter(func(t: PackedVector2Array) -> bool:
+			return minf(t[0].x, minf(t[1].x, t[2].x)) < at.x + 0.9 and maxf(t[0].x, maxf(t[1].x, t[2].x)) > at.x - 0.9 \
+					and minf(t[0].y, minf(t[1].y, t[2].y)) < at.y + 0.9 and maxf(t[0].y, maxf(t[1].y, t[2].y)) > at.y - 0.9)
+		var high := func(k: float) -> float:
+			var q := at + f * k + Vector2(f.y, f.x) * 0.003      # (off the line where two faces meet)
+			var y2 := 0.0
+			for t: PackedVector2Array in by:
+				if t[3].x > y2 and Geometry2D.point_is_inside_triangle(q, t[0], t[1], t[2]):
+					y2 = t[3].x
+			return y2
+		var edge := NAN
+		var front := NAN
+		for n in 57:
+			var h: float = high.call(n * FINE_M)
+			if h > SEAT_HI:
+				edge = n * FINE_M
+				break
+			if h <= SEAT_LO and is_nan(front):
+				front = n * FINE_M
+		if is_nan(edge):
+			continue
+		var back := 0.0
+		for n2 in range(1, 33):
+			var h2: float = high.call(-n2 * FINE_M)
+			if h2 < SEAT_LO or h2 > SEAT_HI:
+				break
+			back = -n2 * FINE_M
+		var to := clampf(edge - AT_EDGE_M, back + 0.1, maxf((edge if is_nan(front) else front) - 0.08, back + 0.1)) if planted != "coarse" else 0.0
+		s["at"] = (s["at"] as Vector3) + Vector3(f.x, 0.0, f.y) * to
+		s["edge"] = edge - to                     # m from him to the board
 
 
 ## How well one sits at (x, z) looking `o`: the edge of the seat is within EDGE cells, and beyond it comes a table, or floor that can be walked on,

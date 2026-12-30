@@ -103,7 +103,7 @@ static func grow(t: StringName, seed_v: int, ctx: Dictionary) -> Dictionary:
 		var use_at: Array = f.uses.map(func(u: Array) -> Dictionary:
 			return {"kind": String(u[0]), "staff": String(u[0]) in RoomAudit.STAFF, "at": (u[1] as Array).map(func(q: Array) -> Vector2i: return Vector2i(int(q[0]), int(q[1])))})
 		set_out = RoomFit.settle(f.vol, RoomAudit.solid_of(f.pal), f.pieces, Vector3i(int(f.door[0]), int(f.door[1]) + Y0, int(f.door[2])), Vector2i(0, 1), use_at,
-			RoomAudit.is_public(String(t)), RoomFit.MENDS.get(String(t), []))
+			RoomAudit.is_public(String(t)), RoomFit.MENDS.get(String(t), []), -1, f.rooms >= RoomsSwitch.AT_TABLE)
 	var cut := 0
 	for r: Array in loose_runs(f.vol, Y0):                      # a rope's end, a spoke: what nothing holds is trimmed
 		var x := int(r[0]) % lot.x
