@@ -8,7 +8,7 @@
 | lighthouse, chalk horse | `claude/cloud-y-great-light-horse` | WIP, both green on the stage; journeys by keys running |
 | drowned village, frozen ship | `claude/cloud-y-great-village-ship` | WIP, both green on the stage; the ship by keys on seed 5, the village's run was killed for memory and runs again |
 | kinds met most often: hermit, oracle, gallows hill, nomad camp, windmill, elder tree | joined on `claude/cloud-y-great` | **each whole by keys, seed 5, first tale**; all three tales on the stage |
-| shepherd | the same | stage 25/25, by keys running |
+| shepherd | the same | stage 25/25; by keys green to PM3, then killed for memory by a check of mine; runs again. **The message of commit "the elder tree and the shepherd whole by keys" is wrong about the shepherd** |
 
 `claude/cloud-y-great` is the join (now with `cloud-z-r29` 820c11a057). Two journeys at once is all this box carries, so the proofs come one after another.
 
