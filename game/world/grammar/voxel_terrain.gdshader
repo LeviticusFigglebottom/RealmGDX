@@ -691,6 +691,9 @@ void fragment() {
 	}
 	if (region_look) {
 		float trodden = world_nrm.y > 0.04 && !far_ground ? worn(world_pos.xz, mat, px) : lk_trodden(mat);
+		if (fract(face_kind) > 0.0635 && fract(face_kind) < 0.07) {
+			trodden = 1.0;                 // a strip of rock too narrow to hold snow (RockBody.BARE_KIND)
+		}
 		alb = look_ground(alb, ms, look_pos, world_nrm, face_kind, px, trodden, white) * under_lip;   // region pages only (RegionBiomeLook)
 		// A snowbank that faces a high sun got a third more light than the level snow and burnt out to one white patch without a shape:
 		// an eye that is used to the level snow holds it back.

@@ -8,6 +8,7 @@ extends SceneTree
 ##   RB6 what is higher than a knee holds a man: the beds as they are drawn, a loose stone by its hull
 ##   RB7 the beds run on over the border of two squares
 ##   RB8 a face of twenty metres stands in a few high walls with no small block in the middle of it, and they too run on over a border
+##   RB9 snow lies on no strip of a wall's top narrower than a foot, and on every deeper one
 ## Every row has its planted fault.
 ## godot --headless --path game --script res://world/nature/tests/test_rock_body.gd
 
@@ -216,12 +217,48 @@ func _run() -> void:
 			print("  plumb: %s %s %s" % [wv[q], wv[q + 1], wv[q + 2]])
 		leant_back += int(nr.y - nr.length() * RockBody.LEAN <= nr.length() * 0.045)
 	_ok(fronts > 200 and plumb == 0 and leant_back > fronts / 4, "RB8 %d of %d faces of the walls stand plumb; planted, without the lean: %d" % [plumb, fronts, leant_back])
+	# RB9: the marks of the mesh against the depth seen from above, by a hand's breadth.
+	var strips := _strips(high_a, rect, col20)
+	RockBody.marks_thin = false
+	var plain := _strips(_side(rect, slope, 20.0), rect, col20)
+	RockBody.marks_thin = true
+	_ok(strips.x == 0 and strips.y == 0 and strips.z > 20 and plain.x > 5, "RB9 of %d ledges %d under 0.2 m take snow and %d over 0.45 m take none; planted, unmarked: %d" % [strips.z, strips.x, strips.y, plain.x])
 	print("test_rock_body: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 	quit(1 if fails > 0 else 0)
 
 
 func _kept(p: Vector3) -> bool:
 	return Rect2(0, 10, 64, 20).has_point(Vector2(p.x, p.z)) or Vector2(p.x - 27, p.z - 48).length() < 6.0
+
+
+## The ledges of the walls' tops, one to a square of two metres and bed: (narrow ones that take snow, deep ones that take none, all).
+func _strips(b: Dictionary, rect: Rect2, col: PackedFloat32Array) -> Vector3i:
+	var v := _wall_of(b)
+	var uv: PackedVector2Array = (b["arrays"] as Array)[Mesh.ARRAY_TEX_UV]
+	var deepest := {}
+	var takes := {}
+	for q in range(0, v.size(), 3):
+		var nr := (v[q + 2] - v[q]).cross(v[q + 1] - v[q]).normalized()
+		if nr.y < 0.8:
+			continue
+		var mid := (v[q] + v[q + 1] + v[q + 2]) / 3.0
+		var id := Vector3i(floori(mid.x * 0.5), floori(mid.z * 0.5), roundi((mid.y - Vector2(mid.x, mid.z).dot(RockBody.DIP)) * 2.0))
+		takes[id] = bool(takes.get(id, false)) or fposmod(uv[q].y, 1.0) < 0.0635
+		for i in 13:
+			for j in 13 - i:
+				var p := v[q] + (v[q + 1] - v[q]) * (float(i) / 12.0) + (v[q + 2] - v[q]) * (float(j) / 12.0)
+				var up := p.y - RockBody.ground_on(rect, col, SIDE, p.x, p.z)
+				if up > 0.0:              # the hill comes out of the ledge so far behind this point of it
+					var fall: Array = RockBody.fall_at(rect, col, SIDE, Vector2(p.x, p.z))
+					var back: Vector2 = -(fall[0] as Vector2)
+					var far := 0.0
+					while far < 1.0 and p.y + (back * far).dot(RockBody.DIP) > RockBody.ground_on(rect, col, SIDE, p.x + back.x * far, p.z + back.y * far):
+						far += 0.05
+					deepest[id] = maxf(float(deepest.get(id, 0.0)), far)
+	var out := Vector3i.ZERO
+	for id: Vector3i in deepest:
+		out += Vector3i(int(float(deepest[id]) < 0.2 and bool(takes[id])), int(float(deepest[id]) > 0.45 and not bool(takes[id])), 1)
+	return out
 
 
 ## The walls' corners (they come first in the mesh).

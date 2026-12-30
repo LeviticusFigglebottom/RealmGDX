@@ -48,12 +48,15 @@ const FIRM_M := 0.45                   # higher than this it holds a man
 const ROAD_M := 2.5
 const WATER_M := 0.7                   # above the water
 static var on := true                  # false: the ground stays a bare skin (measurements, pictures side by side)
+static var marks_thin := true          # false: the test plants the fault
 const ROCK := 12                       # F.Mat.ROCK
 
 
 const BEHIND_M := 3.0                  # so far behind a bed's front the hill stands over its top
 const DEEP_M := 1.5                    # deeper under the ground no block goes
 const BODY_KIND := 0.06                # added to its faces' kind: the ground's shader knows real rock by it, with edges of its own
+const BARE_KIND := 0.067               # ... and by this one a strip of rock too narrow to hold snow
+const SNOW_M := 0.3                    # a wall's top that goes less deep than this before the hill comes out of it is such a strip
 const COVER_M := 0.35                  # rock that stands higher over the ground than this bars the way
 
 
@@ -65,6 +68,7 @@ class Buf:
 	var fallen: Array = []                 # [place, breadth, hash, hash]: what has broken off a wall
 	var v := PackedVector3Array()
 	var n := PackedVector3Array()
+	var thin := PackedInt32Array()         # [from, to) of `v`, pair by pair: narrow strips, on which no snow lies
 	var faces := {}                       # Vector2i square of FACE_TILE_M -> PackedVector3Array, the walls' triangles
 
 
@@ -547,6 +551,8 @@ static func _square(rect: Rect2, col: PackedFloat32Array, side: int, pts: Packed
 	if bare:
 		for q in range(1, n - 1):
 			_tri(buf, top[0], top[q], top[q + 1], top[0] - Vector3(0.0, 5.0, 0.0))
+		if marks_thin and buf.v.size() > from and not _holds_snow(rect, col, side, top, out, on_line):
+			buf.thin.append_array([from, buf.v.size()])
 	for q in n:
 		if on_line[q] == 1:
 			var q1 := posmod(q + 1, n)
@@ -598,6 +604,25 @@ static func _square(rect: Rect2, col: PackedFloat32Array, side: int, pts: Packed
 	buf.faces.erase(sq)                   # else every part would copy the square's whole list
 	had.append_array(buf.v.slice(from))
 	buf.faces[sq] = had
+
+
+## Whether a wall's top shows a ledge SNOW_M deep anywhere along its front, before the hill comes out of it. Snow on a strip a hand wide
+## under a slope too steep to hold any was a white scratch across the whole face.
+static func _holds_snow(rect: Rect2, col: PackedFloat32Array, side: int, top: PackedVector3Array, out: PackedVector2Array, on_line: PackedByteArray) -> bool:
+	var n := top.size()
+	var any := false
+	for q in n:
+		if on_line[q] != 1:
+			continue
+		any = true
+		var q1 := posmod(q + 1, n)
+		for e in 3:
+			var t := float(e) * 0.5
+			var at := top[q].lerp(top[q1], t)
+			var back := out[q].lerp(out[q1], t).normalized() * -SNOW_M
+			if at.y + back.dot(DIP) > ground_on(rect, col, side, at.x + back.x, at.z + back.y):
+				return true
+	return not any                        # (no front in this square: it is the back of a ledge)
 
 
 ## The wall from its worn brow down into the ground at one point of its line.
@@ -1031,6 +1056,9 @@ static func _arrays(buf: Buf) -> Array:
 	var uv := PackedVector2Array()
 	uv.resize(n)
 	uv.fill(Vector2(float(MS), float(M._kind[ROCK]) + BODY_KIND))
+	for q in range(0, buf.thin.size(), 2):
+		for k in range(buf.thin[q], buf.thin[q + 1]):
+			uv[k].y = float(M._kind[ROCK]) + BARE_KIND
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = buf.v
