@@ -1,4 +1,4 @@
-# Result 1229_222413_lead-core_gt5 (partial, 00:44 UTC, by GT5; 71 of 88)
+# Result 1229_222413_lead-core_gt5 (partial, 00:44 UTC, by GT5; 72 of 88)
 - taken by GT5, 2026-12-29 22:52 UTC
 - Part 3, rows named by GT5 so far: 3 to 477 (every sixth). GT10 has 921 to 1089 from the end.
 - **RED, NEW, row 1023 test_n_water_rules, 4 of 50 rows (all SADDLE):** green on 86ae5988 and on fed5ee5c, red on 6cde8006 (and on 45b7a5c5, asked by motion-dry): **the TEST's fault, not the game's, proved:** 20 frames after vm.mount() he is still climbing on (7 frames more, here), and a blow then puts him back on the ground, as the new break_off wants. The same test with a wait until vm._getting_on(slot) is null is 50 of 50 on 6cde8006 (row PROBE in RES_1229_224505_motion-dry_gt5). Cure: that wait in place of the second _frames(20).
@@ -82,8 +82,9 @@
 | test_frame_asks | PASS | 43 | 3.1 | 0 | 0 |
 | test_ride_pose | PASS | 45 | 3.2 | 0 | 1 |
 | test_old_deeds_live | **red** (exit 1) | 151 | 4.2 | 0 | 0 |
+| test_failed_quick_load_keeps_band | PASS | 192 | 4.5 | 0 | 0 |
 
-Still to come: test_failed_quick_load_keeps_band, test_your_place, test_ws5c_granary_lights, test_horse_river_country, test_key_as_told, test_journey_rules_page, test_continue_there, test_valley_life_hook, test_life_house_inside, test_life_companion_falls, test_life_skills, test_sk_presence_keys, test_sk_acts_keys, test_sk_places, test_sk_magic_bodies_keys, test_sk_magic_first_staff, test_sk_points, test_sk_magic_marks
+Still to come: test_your_place, test_ws5c_granary_lights, test_horse_river_country, test_key_as_told, test_journey_rules_page, test_continue_there, test_valley_life_hook, test_life_house_inside, test_life_companion_falls, test_life_skills, test_sk_presence_keys, test_sk_acts_keys, test_sk_places, test_sk_magic_bodies_keys, test_sk_magic_first_staff, test_sk_points, test_sk_magic_marks
 
 ### test_pack_dungeon_e2e: failing lines
 ```
