@@ -1,9 +1,9 @@
-# Result 1230_idle_z-r29-full_gt14 (part, 26 to come, 05:18 UTC, by GT14)
+# Result 1230_idle_z-r29-full_gt14 (part, 25 to come, 05:19 UTC, by GT14)
 - branch: claude/cloud-z-r29 @ 75c42e4cc; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
-- **21 pass, 4 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 4
+- **22 pass, 4 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 4
 
-**Taken by GT14, still to come:** test_barrow_ways_round, test_biome_looks, test_body_rules, test_border_walk, test_boss_encounters_integrated, test_botanical_orangeries_integrated, test_botany_herbalism_integrated, test_brawl_cost, test_bubble_npc_ai_integrated, test_buon_fresco_integrated, test_cadastral_domesday_integrated, test_calendar_and_console, test_camera_lock_mouse, test_camp_ground, test_campcraft_hearth_integrated, test_canal_locks_integrated, test_canopy_fade, test_caravans_integrated, test_caravanserai_integrated, test_cartography_integrated, test_cathedral_megaproject_integrated, test_cave_plants, test_ceramics_majolica_integrated, test_another_ground (again, alone), test_arm_clear (again, alone), test_backlog_pois_integrated (again, alone). What is not named is free.
-Running now: test_barrow_ways_round, test_biome_looks
+**Taken by GT14, still to come:** test_biome_looks, test_body_rules, test_border_walk, test_boss_encounters_integrated, test_botanical_orangeries_integrated, test_botany_herbalism_integrated, test_brawl_cost, test_bubble_npc_ai_integrated, test_buon_fresco_integrated, test_cadastral_domesday_integrated, test_calendar_and_console, test_camera_lock_mouse, test_camp_ground, test_campcraft_hearth_integrated, test_canal_locks_integrated, test_canopy_fade, test_caravans_integrated, test_caravanserai_integrated, test_cartography_integrated, test_cathedral_megaproject_integrated, test_cave_plants, test_ceramics_majolica_integrated, test_another_ground (again, alone), test_arm_clear (again, alone), test_backlog_pois_integrated (again, alone). What is not named is free.
+Running now: test_biome_looks, test_body_rules
 
 **Nobody asked for this.** With the queue empty GT14 runs, on the newest claude/cloud-z-r29, first the reds of its own rows of 1229_222413_lead-core (are they cured?), then what the profile `full` has beyond `core` (419 suites, the core list leaves them out), in portions by the alphabet. Any request goes before it; a portion not named here is free.
 - **`test_db_barrow_traps_e2e` TE2 is still red here, NOT cured by round two** (same row, same figures as on 6cde80064; green on the owner's build). Cause and evidence, for UI: RES_1229_222413_lead-core_gt14.
@@ -35,6 +35,7 @@ Running now: test_barrow_ways_round, test_biome_looks
 | test_barrow_no_standstill | 75c42e4c | pass | 0 | 120 | 4383 | 0 | 0 | 1 |
 | test_bestiary_integrated | 75c42e4c | pass | 0 | 50 | 3179 | 0 | 0 | 1 |
 | test_biome_fauna | 75c42e4c | pass | 0 | 116 | 4102 | 0 | 1 | 1 |
+| test_barrow_ways_round | 75c42e4c | pass | 0 | 282 | 3659 | 0 | 0 | 1 |
 
 test_db_barrow_traps_e2e  (75c42e4c):
 ```
