@@ -388,6 +388,14 @@ static func plan_footprint(type: String) -> Array:
 	return [snappedf(float(l.x + 4) / 32.0 + 0.3, 0.1), snappedf(float(l.z + 4) / 32.0 + 0.3, 0.1)]
 
 
+## The kind that is raised for a word of a town's plan where the rules have "plan_words" (the country of quarters, from a town up):
+## "customs" is a toll house, "lofts" the net lofts of a fishery (tools/worldgen/plan_kinds_lint.py). Elsewhere the word itself.
+static func plan_kind(r: Dictionary, plan: Dictionary, word: String) -> String:
+	if not r.has("plan_words") or String(plan.get("tier_name", "")) in ["", "farmstead", "hamlet", "village"]:
+		return word
+	return String((r["plan_words"] as Dictionary).get(word, word))
+
+
 ## The rules with footprints for every structure type the plan asks for that a builder can raise.
 static func rules_for_plan(r: Dictionary, plan: Dictionary) -> Dictionary:
 	if plan.is_empty():
@@ -395,7 +403,7 @@ static func rules_for_plan(r: Dictionary, plan: Dictionary) -> Dictionary:
 	var out := r.duplicate()
 	var fps: Dictionary = (r["footprints"] as Dictionary).duplicate()
 	for st: Variant in plan.get("structures", []):
-		var t := String((st as Dictionary).get("type", ""))
+		var t := plan_kind(r, plan, String((st as Dictionary).get("type", "")))
 		if not fps.has(t) and not PLAN_SKIP.has(t):
 			var fp := plan_footprint(t)
 			if not fp.is_empty():
@@ -424,7 +432,7 @@ static func plan_work(plan: Dictionary, r: Dictionary) -> Array:
 	for need: String in ["required", "typical", "optional"]:
 		for st: Variant in plan.get("structures", []):
 			var sd: Dictionary = st
-			var t := String(sd.get("type", ""))
+			var t := plan_kind(r, plan, String(sd.get("type", "")))
 			if String(sd.get("need", "")) != need or PLAN_SKIP.has(t) or not (r["footprints"] as Dictionary).has(t):
 				continue
 			for _k in clampi(int(sd.get("count", 1)), 1, 3):
