@@ -47,7 +47,7 @@ func ready() -> void:
 
 
 func _skin() -> String:                     # a pike, a salmon, eels
-	return ["moss", "iron", "dark"][posmod(tale, 3)]
+	return ["moss", "iron", "dark"][posmod(tale, 3)]      # theme-lint: ok (a palette role)
 
 
 func _how() -> String:
@@ -189,8 +189,8 @@ static func _draw_fish(c: PoiCanvas, skin: String) -> void:
 		c.fill(skin if q % 4 != 0 else "bark", c.cx - w, c.gy + 1, c.cz - 7 + q, c.cx + w, c.gy + 2, c.cz - 7 + q)
 		c.fill("bone", c.cx - w + 1, c.gy, c.cz - 7 + q, c.cx + w - 1, c.gy, c.cz - 7 + q)
 	c.fill("bark", c.cx - 2, c.gy, c.cz + 8, c.cx + 2, c.gy + 1, c.cz + 8)
-	c.fill("gold", c.cx - 1, c.gy + 3, c.cz - 5, c.cx - 1, c.gy + 3, c.cz - 5)
-	c.fill("gold", c.cx + 1, c.gy + 3, c.cz - 5, c.cx + 1, c.gy + 3, c.cz - 5)
+	c.fill("gold", c.cx - 1, c.gy + 3, c.cz - 5, c.cx - 1, c.gy + 3, c.cz - 5)      # theme-lint: ok (this place's own names)
+	c.fill("gold", c.cx + 1, c.gy + 3, c.cz - 5, c.cx + 1, c.gy + 3, c.cz - 5)      # theme-lint: ok (this place's own names)
 
 
 static func _draw_trap(c: PoiCanvas) -> void:

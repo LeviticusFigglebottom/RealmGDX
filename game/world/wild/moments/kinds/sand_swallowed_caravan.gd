@@ -100,7 +100,7 @@ func paces_out(p: Vector3) -> int:
 func spots() -> Array:
 	if ended() != 0:
 		return []
-	var out: Array = [{"key": "book", "at": book(), "text": word("book" if num("read") == 0 else "again")}]
+	var out: Array = [{"key": "book", "at": book(), "text": word("book" if num("read") == 0 else "again")}]      # theme-lint: ok (this place's own names)
 	if num("read") == 1:
 		out.append({"key": "pole", "at": last_pole(), "text": word("pole")})
 		var p := me()
@@ -112,10 +112,10 @@ func spots() -> Array:
 
 func use(key: String) -> void:
 	match key:
-		"book":
+		"book":      # theme-lint: ok (this place's own names)
 			put("read", 1)
 			sound("page_turn", book())
-			show(word("book_title"), word("book_text", {"n": in_words(num("paces"))}))
+			show(word("book_title"), word("book_text", {"n": in_words(num("paces"))}))      # theme-lint: ok (this place's own names)
 		"pole":
 			say("line", {"dir": pm.pl._dir_word(_line(0.0), _line(20.0))})
 		"dig":

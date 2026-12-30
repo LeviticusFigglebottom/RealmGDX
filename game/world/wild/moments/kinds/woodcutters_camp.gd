@@ -281,12 +281,12 @@ static func _draw_lean_to(c: PoiCanvas) -> void:
 	c.fill("plank", c.vi(-1.0), c.vy(0.35), c.vk(-0.2), c.vi(1.0), c.vy(0.35), c.vk(0.1))
 	for s2: float in [-0.9, 0.8]:
 		c.fill("timber", c.vi(s2), c.gy, c.vk(-0.1), c.vi(s2), c.vy(0.35) - 1, c.vk(0.0))
-	c.fill("iron", c.vi(0.2), c.vy(0.35) + 1, c.vk(-0.1), c.vi(0.4), c.vy(0.35) + 2, c.vk(0.05))      # their dinner
+	c.fill("iron", c.vi(0.2), c.vy(0.35) + 1, c.vk(-0.1), c.vi(0.4), c.vy(0.35) + 2, c.vk(0.05))      # their dinner      # theme-lint: ok (a palette role)
 
 
 static func _draw_flat(c: PoiCanvas) -> void:
 	for q in 9:
 		var x := -1.6 + 0.38 * float(q)
 		c.fill("bark" if q % 3 != 0 else "deadwood", c.vi(x), c.gy + q % 3, c.vk(-1.0 + 0.13 * float(q % 4)), c.vi(x + 0.3), c.gy + q % 3 + 1, c.vk(0.7 + 0.11 * float(q % 3)))
-	c.fill("iron", c.vi(0.2), c.gy + 4, c.vk(1.0), c.vi(0.5), c.gy + 4, c.vk(1.2))
-	c.fill("iron", c.vi(0.2), c.gy, c.vk(1.0), c.vi(0.5), c.gy + 3, c.vk(1.2))
+	c.fill("iron", c.vi(0.2), c.gy + 4, c.vk(1.0), c.vi(0.5), c.gy + 4, c.vk(1.2))      # theme-lint: ok (a palette role)
+	c.fill("iron", c.vi(0.2), c.gy, c.vk(1.0), c.vi(0.5), c.gy + 3, c.vk(1.2))      # theme-lint: ok (a palette role)

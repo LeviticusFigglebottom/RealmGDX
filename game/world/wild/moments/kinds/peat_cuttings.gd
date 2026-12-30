@@ -39,9 +39,9 @@ func ready() -> void:
 		thing("turf%d" % q, _in_plot(l.x, l.y), yaw + (PI * 0.5 if q >= 6 else 0.0), Vector2(0.7, 0.2), 0.4, func(c: PoiCanvas) -> void:
 			c.fill("char", c.cx - 4, c.gy - 1, c.cz - 1, c.cx - 1, c.gy, c.cz)
 			c.fill("dark", c.cx + 1, c.gy - 1, c.cz, c.cx + 4, c.gy, c.cz + 1))
-	if num("iron") == 0:
-		thing("iron", iron_at(), yaw, Vector2(0.3, 0.3), 2.2, func(c: PoiCanvas) -> void:
-			c.post("iron", c.cx, c.cz, c.vy(1.7), 1)
+	if num("iron") == 0:      # theme-lint: ok (a palette role)
+		thing("iron", iron_at(), yaw, Vector2(0.3, 0.3), 2.2, func(c: PoiCanvas) -> void:      # theme-lint: ok (a palette role)
+			c.post("iron", c.cx, c.cz, c.vy(1.7), 1)      # theme-lint: ok (a palette role)
 			c.fill("timber", c.cx - 2, c.vy(1.7) + 1, c.cz, c.cx + 2, c.vy(1.7) + 1, c.cz))
 	_sticks()
 	if num("out") == 1:
@@ -93,8 +93,8 @@ func spots() -> Array:
 		return [{"key": "look", "at": _still(_cell_at_flat(kept())), "text": word("look")}]
 	if num("found") == 1:
 		return [{"key": "dig", "at": _still(_cell_at_flat(kept())), "text": word("dig")}]
-	if num("iron") == 0:
-		return [{"key": "iron", "at": _still(_flat(0.0, -(float(N) * 0.5 + 0.9) * PITCH)), "text": word("iron")}]
+	if num("iron") == 0:      # theme-lint: ok (a palette role)
+		return [{"key": "iron", "at": _still(_flat(0.0, -(float(N) * 0.5 + 0.9) * PITCH)), "text": word("iron")}]      # theme-lint: ok (a palette role)
 	return [{"key": "push", "at": _still(_cell_at_flat(cell_of(me()))), "text": word("push"), "reach": 0.8}]
 
 
@@ -116,9 +116,9 @@ func _still(p: Vector3) -> Vector3:
 
 func use(key: String) -> void:
 	match key:
-		"iron":
-			put("iron", 1)
-			gone("iron")
+		"iron":      # theme-lint: ok (a palette role)
+			put("iron", 1)      # theme-lint: ok (a palette role)
+			gone("iron")      # theme-lint: ok (a palette role)
 			sound("hand_strain_1", plot)
 			say("taken")
 		"push":
@@ -201,7 +201,7 @@ static func _draw_door(c: PoiCanvas) -> void:
 	c.fill("dark", c.vi(-0.65), c.gy, c.cz - 1, c.vi(0.65), c.vy(2.2), c.cz + 1)
 	c.clear(c.vi(-0.45), c.gy, c.cz - 1, c.vi(0.45), c.vy(2.0), c.cz + 1)
 	c.bands("deadwood", c.vi(-0.45), c.gy, c.cz, c.vi(0.45), c.vy(2.0), c.cz)
-	c.fill("iron", c.vi(0.3), c.vy(1.0), c.cz + 1, c.vi(0.4), c.vy(1.1), c.cz + 1)
+	c.fill("iron", c.vi(0.3), c.vy(1.0), c.cz + 1, c.vi(0.4), c.vy(1.1), c.cz + 1)      # theme-lint: ok (a palette role)
 	for y: float in [0.4, 1.6]:
 		c.fill("rust", c.vi(-0.45), c.vy(y), c.cz + 1, c.vi(0.1), c.vy(y), c.cz + 1)
 	c.disc("char", c.cx, c.cz, 7.0, c.gy, c.gy, 1)

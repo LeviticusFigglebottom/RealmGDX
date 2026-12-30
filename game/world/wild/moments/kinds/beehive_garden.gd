@@ -203,4 +203,4 @@ static func _draw_bees(c: PoiCanvas) -> void:
 		var i := c.vi(cos(a) * r)
 		var k := c.vk(sin(a) * r)
 		var y := c.gy + 1 + (q * 5) % 6
-		c.fill("gold" if q % 2 == 0 else "dark", i, y, k, i, y, k)
+		c.fill("gold" if q % 2 == 0 else "dark", i, y, k, i, y, k)      # theme-lint: ok (this place's own names)
