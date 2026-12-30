@@ -524,7 +524,7 @@ func _wet(trod: Dictionary, ground: String, pos: Vector3, who: Variant, weight :
 	var st: Dictionary = cfg.get("steps", {})
 	var opt := {"key": who, "db": float((st.get("wet_db", {}) as Dictionary).get(weight, 0.0)) + (float(st.get("crouch_db", -6.0)) if low else 0.0), "slot": slot if slot >= 0 else facts.slot}
 	if facts.lies == WeatherActs.LIES_SLUSH:
-		play(&"slush", "pe_step_water_light", pos, opt)
+		play(&"slush", "pe_step_water_common", pos, opt)
 	elif pos.distance_to(facts.pos) <= float(_cls(&"pull").get("reach", 12.0)):
 		later(float(st.get("pull_after_s", 0.12)), &"pull", "pe_pull_mud", pos, opt)
 

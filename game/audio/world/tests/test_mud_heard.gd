@@ -8,6 +8,7 @@ extends SceneTree
 ## Each with a planted fault.
 ## godot --headless --path game --script res://audio/world/tests/test_mud_heard.gd
 
+const CHECKS := 21                      # so many there are: one that an error swallowed is missed
 const Voice := preload("res://audio/world/people_voice.gd")
 const LIES: Array[StringName] = [&"", &"damp", &"mud", &"snow", &"slush"]
 
@@ -52,7 +53,7 @@ func _initialize() -> void:
 
 
 func _ok(id: String, cond: bool, what: String, got: Variant = "") -> void:
-	print("  [%s] %s %s%s" % ["PASS" if cond else "FAIL", id, what, "" if str(got) == "" else ": %s" % got])
+	print("  [%s] %s %s%s" % ["PASS" if cond else "FAIL", id, what, "" if str(got) == "" else ": " + str(got)])
 	_pass += int(cond)
 	_fail += int(not cond)
 
@@ -88,7 +89,7 @@ func _run() -> void:
 	bank.free()
 	await process_frame
 	print("MUD HEARD: %d of %d" % [_pass, _pass + _fail])
-	quit(1 if _fail > 0 else 0)
+	quit(1 if _fail > 0 or _pass < CHECKS else 0)
 
 
 func _on(surface: int, mat: int) -> void:
@@ -196,7 +197,7 @@ func _told_apart() -> void:
 	for l: StringName in LIES:
 		m[l] = _step(l, "common", &"step_dirt").map(func(r: Array) -> Array: return [r[0], snappedf(r[2], 0.1), snappedf(r[3], 0.1)])
 	_ok("MD3", _alike(m).is_empty() and m.size() == 5, "five kinds of ground, five things to hear", m)
-	_ok("MD3", m[&"slush"].map(func(r: Array) -> String: return r[0]) == ["pe_step_snow_common", "pe_step_water_light"], "slush: snow crushed, with water in it")
+	_ok("MD3", m[&"slush"].map(func(r: Array) -> String: return r[0]) == ["pe_step_snow_common", "pe_step_water_common"], "slush: snow crushed, with water in it")
 	_ok("MD3", float(m[&"damp"][0][1]) < float(m[&""][0][1]) - 3.0 and float(m[&"damp"][0][2]) < 0.97, "damp earth: softer and lower than dry")
 	var st: Dictionary = pv.cfg["steps"]
 	var kept := st.duplicate()

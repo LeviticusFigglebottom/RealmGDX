@@ -120,12 +120,12 @@ func tick(dt: float, f: SoundFacts, gains: Vector2, near: AudioStream, far: Audi
 		var d := at.distance_to(f.pos)
 		var to := level(v.row, d, v.hill) * gains * v.share
 		v.amp += (to - v.amp) * follow
-		_set(v.near, at, v.amp.x, d / size_of(v.row))
-		_set(v.far, at, v.amp.y, d / size_of(v.row))
+		_place(v.near, at, v.amp.x, d / size_of(v.row))
+		_place(v.far, at, v.amp.y, d / size_of(v.row))
 
 
 ## `off`: how far, in sizes of the fall. Under it, it is on all sides; from afar it has a direction.
-func _set(p: AudioStreamPlayer3D, at: Vector3, a: float, off: float) -> void:
+func _place(p: AudioStreamPlayer3D, at: Vector3, a: float, off: float) -> void:
 	if a > SILENT and not p.playing:
 		p.play()
 	elif a <= SILENT and p.playing:

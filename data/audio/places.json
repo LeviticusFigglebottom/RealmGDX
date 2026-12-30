@@ -68,7 +68,7 @@
   "mangrove": {"cue": "pl_mangrove", "db": 0, "by": [["rain", [0, 1, 0.7, 0.4]]]},
   "river": {"cue": "pl_river", "db": -2, "by": [["temp", [-10, 0.3, 0, 1]]]},
   "falls_near": {"cue": "pl_falls_near", "db": 0, "by": [["temp", [-16, 0.25, -4, 0.8, 0, 1]]]},
-  "falls_far": {"cue": "pl_falls_far", "db": 0, "by": [["temp", [-16, 0.25, -4, 0.8, 0, 1]]]},
+  "falls_far": {"cue": "pl_falls_far", "db": 1, "by": [["temp", [-16, 0.25, -4, 0.8, 0, 1]]]},
   "fountain": {"cue": "pl_fountain", "db": -1},
   "drips": {"cue": "pl_drips", "db": 0, "by": [["temp", [-1, 0, 3, 1]], ["rain", [0, 0.8, 0.2, 1, 0.6, 0.3]]]},
   "crickets": {"cue": "pl_crickets", "db": -2, "by": [["night", [0.15, 0, 0.6, 0.8, 1, 1]], ["temp", [5, 0, 9, 0.6, 16, 1]], ["rain", [0, 1, 0.25, 0.15, 0.4, 0]], ["hush", [0, 1, 1, 0.35]], ["gust", [0.3, 1, 0.8, 0.3]]], "season": {"spring": 0.5, "summer": 1, "autumn": 0.7, "winter": 0}},

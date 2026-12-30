@@ -9,6 +9,7 @@ extends SceneTree
 ## Each with a planted fault.
 ## godot --headless --path game --script res://audio/world/tests/test_falls_voice.gd
 
+const CHECKS := 27                      # so many there are: one that an error swallowed is missed
 const LAYER := preload("res://audio/world/places_voice.gd")
 const DT := 1.0 / 60.0
 
@@ -44,7 +45,7 @@ func _initialize() -> void:
 
 
 func _ok(id: String, cond: bool, what: String, got: Variant = "") -> void:
-	print("  [%s] %s %s%s" % ["PASS" if cond else "FAIL", id, what, "" if str(got) == "" else ": %s" % got])
+	print("%5d ms" % Time.get_ticks_msec(), "  [%s] %s %s%s" % ["PASS" if cond else "FAIL", id, what, "" if str(got) == "" else ": " + str(got)])
 	_pass += int(cond)
 	_fail += int(not cond)
 
@@ -62,9 +63,10 @@ func _run() -> void:
 	_few()
 	_shut_in()
 	_unmount()
-	await process_frame
+	for i in 4:                                        # (the mixer lets go of what it still plays)
+		await process_frame
 	print("FALLS VOICE: %d of %d" % [_pass, _pass + _fail])
-	quit(1 if _fail > 0 else 0)
+	quit(1 if _fail > 0 or _pass < CHECKS else 0)
 
 
 func _mount(change: Dictionary) -> void:
@@ -226,11 +228,11 @@ func _few() -> void:
 	_settle(Vector3(15, 0, 40))
 	var two: Array[String] = layer.falls.heard()
 	_ok("FV5", two.size() == 2 and two.has("f1") and _playing() <= 4 and layer.falls.get_child_count() == 4, "of five, two", layer.falls.row())
-	# He walks from the second to the fourth and back over the middle line: each voice changes its fall once a way, not at every step.
+	# He walks to and fro at the foot of the third: the second and the fourth are alike far off: each voice changes its fall once a way, not at every step.
 	var changes := 0
 	var was := two
 	for i in 1200:
-		ws.facts.pos = Vector3(15, 0, 60.0 + 3.0 * sin(i * 0.05))
+		ws.facts.pos = Vector3(15, 0, 80.0 + 3.0 * sin(i * 0.05))
 		layer.tick(DT, ws.facts)
 		changes += int(layer.falls.heard() != was)
 		was = layer.falls.heard()
@@ -240,7 +242,7 @@ func _few() -> void:
 	cfg["fade_s"] = 0.01
 	changes = 0
 	for i in 1200:
-		ws.facts.pos = Vector3(15, 0, 60.0 + 3.0 * sin(i * 0.05))
+		ws.facts.pos = Vector3(15, 0, 80.0 + 3.0 * sin(i * 0.05))
 		layer.tick(DT, ws.facts)
 		changes += int(layer.falls.heard() != was)
 		was = layer.falls.heard()

@@ -5,6 +5,7 @@ extends SceneTree
 ##   LL3  walking with W in mud he treads mud and is held; on the dried ground he is not (planted)
 ## godot --headless --path game --script res://audio/world/tests/test_land_live.gd
 
+const CHECKS := 12                      # so many there are: one that an error swallowed is missed
 const LJ := preload("res://tests/life/life_journey.gd")
 
 var _pass := 0
@@ -23,7 +24,7 @@ func _initialize() -> void:
 
 
 func _ok(id: String, cond: bool, what: String, got: Variant = "") -> void:
-	print("  [%s] %s %s%s" % ["PASS" if cond else "FAIL", id, what, "" if str(got) == "" else ": %s" % str(got).left(700)])
+	print("  [%s] %s %s%s" % ["PASS" if cond else "FAIL", id, what, "" if str(got) == "" else ": " + str(got).left(700)])
 	_pass += int(cond)
 	_fail += int(not cond)
 
@@ -42,7 +43,7 @@ func _run() -> void:
 		await _walk()
 	await LJ.finish(self, j)
 	print("LAND LIVE: %d of %d" % [_pass, _pass + _fail])
-	quit(1 if _fail > 0 or _pass == 0 else 0)
+	quit(1 if _fail > 0 or _pass < CHECKS else 0)
 
 
 func _frames(n: int) -> void:

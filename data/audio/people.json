@@ -32,7 +32,7 @@
    "quiet_db": -2
   },
   "pull": {
-   "db": -4,
+   "db": -1,
    "unit": 2.6,
    "reach": 12,
    "prio": 3,
@@ -40,7 +40,7 @@
    "max": 3
   },
   "slush": {
-   "db": -6,
+   "db": -1.5,
    "unit": 2.4,
    "reach": 12,
    "prio": 1,
