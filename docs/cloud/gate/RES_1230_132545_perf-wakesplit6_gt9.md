@@ -4,6 +4,21 @@
 
 **Taken by GT9, 13:27 UTC: test_wake_probe.** What is not named here is free.
 
+- **Run once, alone (195 s, nothing beside it). All 218 lines that hold WAKEPART are below, whole.** The eight longest frames of them, for a quick look:
+
+| place | frame | ms | card | parts of 3 ms and more |
+|---|---|---|---|---|
+| open | f19 | 305 | true | pr.title_backdrop.gd: 264.7, before_physics: 35.8 |
+| open | f30 | 226 | false | pr.living_valley.gd: 155.3, pr.player_controller.gd: 4.4, pr.valley_hud.gd: 9.4, pr.perf_telemetry_hud.gd: 5.5, pr.valley_lord_works.gd: 10.0, before_physics: 5.6, ph.hero_voice.gd: 7.8, ph.valley_we_ice.gd: 6.3, ph.voxel_rig.gd:  |
+| open | f34 | 211 | false | pr.living_valley.gd: 151.8, pr.hung_lantern.gd: 5.3, pr.valley_grounded_props.gd: 8.5, pr.sk_acts.gd: 4.3, before_physics: 6.9, ph.hero_voice.gd: 9.2, ph.hoof_dust.gd: 8.1 |
+| barrow | f28 | 176 | false | pr.living_valley.gd: 141.9, pr.valley_hud.gd: 13.1, ph.hero_voice.gd: 6.2 |
+| open | f23 | 140 | false | pr.living_valley.gd: 29.4, pr.valley_hud.gd: 82.5, ph.hero_voice.gd: 6.3 |
+| barrow | f27 | 138 | false | pr.living_valley.gd: 18.5, pr.region_pager.gd: 7.0, pr.valley_hud.gd: 82.4, before_physics: 12.2, ph.hero_voice.gd: 4.3, end: 3.9 |
+| open | f27 | 136 | false | pr.living_valley.gd: 55.1, pr.db_boss_live.gd: 4.2, pr.valley_economy_binding.gd: 4.5, pr.voxel_rig.gd: 4.0, before_physics: 24.7, ph.hero_voice.gd: 27.2 |
+| barrow | f32 | 125 | false | pr.living_valley.gd: 104.3, pr.valley_hud.gd: 3.8, before_physics: 3.6, ph.hero_voice.gd: 3.9 |
+
+The test's own closing lines: barrow: longest 125 at frame 32 of 77; barrow: longest 176 at frame 28 of 77; barrow: longest 138 at frame 46 of 78; open: longest 305 at frame 19 of 77; open: longest 211 at frame 47 of 75.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_wake_probe | fb677f27 | pass | 195 | 4.6 | 0 |
