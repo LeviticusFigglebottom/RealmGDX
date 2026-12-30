@@ -464,6 +464,32 @@ func structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictionary:
 	return _cache[key]
 
 
+## The builder's lawn round a house goes under the eaves and round what stands on it too (a settlement from number 3 on: style `eaves`):
+## it lay there as a bright green slab, with air below its edge where the ground falls. What stands on it goes into the ground in its
+## own stuff instead. The lawn is what the pad's rim is made of; a floor laid level with it inside is something else and stays.
+static func _no_lawn(vol: VoxelVolume, lot: Vector3i, gy: int) -> void:
+	var rim := {}
+	var n := 0
+	for x in range(2, lot.x + 2):
+		for z: int in [2, lot.z + 1]:
+			var id := vol.get_voxel(x, gy - 1, z)
+			rim[id] = int(rim.get(id, 0)) + 1
+			n += 1
+	for z2 in range(2, lot.z + 2):
+		for x2: int in [2, lot.x + 1]:
+			var id2 := vol.get_voxel(x2, gy - 1, z2)
+			rim[id2] = int(rim.get(id2, 0)) + 1
+			n += 1
+	var lawn := {}
+	for k: int in rim:
+		if k != 0 and int(rim[k]) * 16 > n:
+			lawn[k] = true
+	for z3 in range(0, lot.z + 4):
+		for x3 in range(0, lot.x + 4):
+			if lawn.has(vol.get_voxel(x3, gy - 1, z3)):
+				vol.fill_box(Vector3i(x3, gy - 2, z3), Vector3i(x3, gy - 1, z3), vol.get_voxel(x3, gy, z3))
+
+
 ## Uncached and safe to call from worker threads (touches nothing shared but the read-only palette).
 func build_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictionary:
 	return finish_structure(grow_structure(kind, seed_v, ctx))
@@ -562,6 +588,8 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 		# The builders lay a ground pad under the lot. The overworld terrain is the ground: keep only a thin
 		# footing skirt (2 voxels) so the plinth meets the terraces without a coplanar second ground.
 		vol.fill_box(Vector3i(0, 0, 0), Vector3i(lot.x + 3, gy - 3, lot.z + 3), 0)
+		if int(ctx.get("eaves", 0)) > 0:
+			_no_lawn(vol, lot, gy)
 		# Bare pad (lawn, path) goes altogether: where a lot overhangs a terrace it hung in the air as a green slab.
 		for pz in lot.z + 4:
 			for px in lot.x + 4:

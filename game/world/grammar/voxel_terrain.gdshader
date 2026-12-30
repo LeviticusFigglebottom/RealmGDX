@@ -309,6 +309,71 @@ int frayed(vec2 xz, int mat, int state, float px) {
 	return mat * 4 + state;
 }
 
+// The stone a sixteenth `v` belongs to: its middle in metres (xy), and whether v lies in a joint (z). As setts and slabs lay them.
+vec3 stone_of(vec2 v, int mat) {
+	bool flag = mat == M_FLAG;
+	vec2 s = flag ? vec2(10.0, 7.0) : vec2(5.0, 3.0);
+	vec2 p = mat == M_COBBLE_Z ? v.yx : v;
+	float row = floor(p.y / s.y);
+	float push = floor(h1(flag ? row + 3.0 : row) * s.x);
+	float col = floor((p.x + push) / s.x);
+	vec2 mid = vec2(col * s.x - push, row * s.y) + (s + 1.0) * 0.5;
+	float joint = p.y - row * s.y < 1.0 || p.x + push - col * s.x < 1.0 ? 1.0 : 0.0;
+	return vec3((mat == M_COBBLE_Z ? mid.yx : mid) / 16.0, joint);
+}
+
+// Where a paved way ends. Its cells are a quarter metre and its strips are laid square to the map, so its edge was a saw's teeth of
+// whole pale tiles. Here the edge is the middle line of those teeth, and gives out stone by stone: some are gone, a few lie
+// further out, the last sink into trodden earth and moss. x: the cover here as material * 4 + state; y: 1 for a sunken stone.
+ivec2 paved_edge(vec3 wp, int own, float px) {
+	int here = own / 4;
+	if (px > 0.3 || here == M_KERB) {
+		return ivec2(own, 0);
+	}
+	// Away from any edge four looks are the whole cost.
+	bool laid = paved(here);
+	bool edge = false;
+	for (int k = 0; k < 4 && !edge; k++) {
+		int m = cover_at(wp.xz + (vec2(float(k & 1), float(k >> 1)) - 0.5) * 1.7);
+		edge = m >= 0 && paved(m / 4) != laid;
+	}
+	if (!edge) {
+		return ivec2(own, 0);
+	}
+	vec2 v = floor(wp.xz * 16.0 + 0.002);
+	int pave = laid ? own : -1;
+	for (int k = 0; k < 8 && pave < 0; k++) {
+		float a = float(k) * 0.7854;
+		int m = cover_at(wp.xz + vec2(cos(a), sin(a)) * (k % 2 == 0 ? 0.5 : 1.0));
+		pave = m >= 0 && paved(m / 4) && m / 4 != M_KERB ? m : pave;
+	}
+	if (pave < 0) {
+		return ivec2(own, 0);
+	}
+	vec3 stone = stone_of(v, pave / 4);
+	float sum = 0.0;
+	int ground = laid ? -1 : own;
+	for (int k = 0; k < 12; k++) {
+		float a = float(k) * 0.5236 + 0.26;
+		int m = cover_at(stone.xy + vec2(cos(a), sin(a)) * ((k & 1) == 0 ? 0.95 : 0.5));
+		sum += m < 0 ? (laid ? 1.0 : 0.0) : (paved(m / 4) ? 1.0 : 0.0);
+		ground = ground < 0 && m >= 0 && !paved(m / 4) ? m : ground;
+	}
+	if (ground < 0) {
+		return ivec2(own, 0);
+	}
+	sum /= 12.0;
+	vec2 id = floor(stone.xy * 16.0);
+	float need = 0.47 + (h2(id + 3.0) - 0.5) * 0.30 + (vnoise(stone.xy * 0.9 + 17.0) - 0.5) * 0.34;
+	if (sum > need && (stone.z < 0.5 || sum > need + 0.22)) {
+		int state = pave - pave / 4 * 4;
+		return ivec2(pave / 4 * 4 + (sum < need + 0.26 && h2(id + 11.0) < 0.45 ? 2 : state), sum < need + 0.16 ? 1 : 0);
+	}
+	// Between and beside the last stones the ground is trodden, in patches; turf comes up to it where nobody steps.
+	bool trod = sum > 0.16 + 0.36 * vnoise(floor(wp.xz * 8.0 + 0.002) / 8.0 * 1.7 + 5.0) + 0.12 * h2(floor(v / 2.0));
+	return ivec2(trod ? M_DIRT * 4 + (h2(floor(v / 3.0) + 7.0) < 0.5 ? 1 : 2) : ground, 0);
+}
+
 // The wind's ripples in sand or snow at p: height -1..1 (x) and the lean along WIND (y).
 const vec2 WIND = vec2(0.89, 0.45);
 vec2 ripples(vec2 p, float len) {
@@ -645,6 +710,17 @@ void fragment() {
 			state = ms - mat * 4;
 		}
 	}
+	float sunken = 0.0;
+	if (region_look && !far_ground && world_nrm.y > 0.6) {
+		ivec2 pe = paved_edge(world_pos, ms, px);
+		if (pe.x != ms) {
+			alb *= lk_pal(look_def_row, pe.x).rgb / max(lk_pal(look_def_row, ms).rgb, vec3(0.004));
+			ms = pe.x;
+			mat = ms / 4;
+			state = ms - mat * 4;
+		}
+		sunken = float(pe.y);
+	}
 	if (region_look && world_nrm.y > 0.04 && world_nrm.y < 0.965 && (mat < 4 || mat == M_VERGE || mat == M_SOIL || mat == M_MOSS || mat == M_SCREE)) {
 		// A bank's cover lies in patches along the slope. The page's cells are squares on the map, so on a steep bank each is an
 		// upright strip, and a cover chosen cell by cell hung there like a pleated curtain: here it is chosen by the place itself.
@@ -788,6 +864,7 @@ void fragment() {
 					spec = 0.30;
 				}
 			}
+			detail *= 1.0 - 0.17 * sunken;       // lower than its fellows, earth washed over it
 			stone_joint = s.x * fade;
 			alb = mix(alb * 0.93, detail, fade);
 		} else if (mat == M_FLAG) {
@@ -795,7 +872,7 @@ void fragment() {
 			vec3 stone = alb * (1.0 + s.y * 0.06);
 			vec3 joint = state == 2 ? mix(alb * 0.5, vec3(0.105, 0.19, 0.045), 0.8) : alb * 0.56;
 			stone_joint = s.x * fade;
-			alb = mix(alb * 0.95, mix(stone, joint, s.x), fade);
+			alb = mix(alb * 0.95, mix(stone, joint, s.x) * (1.0 - 0.15 * sunken), fade);
 		} else if (fade <= 0.0) {
 			// Too far for any pattern below to show: nothing of it is worked out but the beds of a hill's rock.
 			if (mat == M_ROCK || mat == M_WET) alb *= hill_beds(world_pos, world_nrm.y);

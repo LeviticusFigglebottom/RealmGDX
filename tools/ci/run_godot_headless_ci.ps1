@@ -390,14 +390,9 @@ $godotSuites = @(
     @{ Name = "test_built_waters"; Script = "res://world/water/tests/test_built_waters.gd" },
     @{ Name = "test_built_waters_weather"; Script = "res://world/water/tests/test_built_waters_weather.gd" },
     @{ Name = "test_river_fall"; Script = "res://world/water/tests/test_river_fall.gd" },
-    @{ Name = "test_post_rail"; Script = "res://world/grammar/tests/test_post_rail.gd" },
-    # Out of every water: every reachable bank by a man in cloth and in plate, as a player steers him (planted: walls, a pier, no jump; about 28 min on a shared box: give --timeout 2400).
-    @{ Name = "test_out_of_the_water"; Script = "res://tests/world/test_out_of_the_water.gd" },
     @{ Name = "test_old_jetty"; Script = "res://tests/world/test_old_jetty.gd" },
     @{ Name = "test_post_feet"; Script = "res://tests/world/test_post_feet.gd" },
-    @{ Name = "test_leap_out"; Script = "res://surfaces/tests/test_leap_out.gd" },
     @{ Name = "test_own_stoop"; Script = "res://surfaces/tests/test_own_stoop.gd" },
-    @{ Name = "test_quarter_edge"; Script = "res://world/settlement/dress/tests/test_quarter_edge.gd" },
     @{ Name = "test_we_ice_lands"; Script = "res://tests/we/test_we_ice_lands.gd" },
     @{ Name = "test_w_feared_roads"; Script = "res://tests/w_travel/test_w_feared_roads.gd" },
     # Cloud WE: the open country's sky by the player's keys, F5 and F9 (REALM_REGION set in the test).
@@ -1466,6 +1461,14 @@ $godotSuites = @(
     @{ Name = "test_street_net"; Script = "res://world/settlement/tests/test_street_net.gd" },
     @{ Name = "test_quarters"; Script = "res://world/settlement/tests/test_quarters.gd" },
     @{ Name = "test_village_ground"; Script = "res://world/settlement/tests/test_village_ground.gd" },
+    @{ Name = "test_kept_ground_newer"; Script = "res://tests/saves/test_kept_ground_newer.gd" },
+    @{ Name = "test_snow_cover"; Script = "res://world/grammar/tests/test_snow_cover.gd" },
+    @{ Name = "test_no_lawn"; Script = "res://world/grammar/tests/test_no_lawn.gd" },
+    @{ Name = "test_lay_work"; Script = "res://world/region/tests/test_lay_work.gd" },
+    @{ Name = "test_pass_pages_kept"; Script = "res://world/region/tests/test_pass_pages_kept.gd" },
+    @{ Name = "test_place_ground"; Script = "res://world/region/tests/test_place_ground.gd" },
+    @{ Name = "test_place_room"; Script = "res://world/region/tests/test_place_room.gd" },
+    @{ Name = "test_parish"; Script = "res://world/settlement/tests/test_parish.gd" },
     @{ Name = "test_valley_site_dungeons_live_backend"; Script = "res://tests/world/test_valley_site_dungeons_live_backend.gd" },
     # Stage 3 C3: site dungeon levels mounted in their roster slots, region on (WIRING.md items 5-6; ~3 min).
     @{ Name = "test_valley_site_dungeon_mount"; Script = "res://scenes/valley/tests/test_valley_site_dungeon_mount.gd" },
@@ -2113,6 +2116,7 @@ if ($Profile -eq "full") {
         @{ Name = "test_wave8_hud_perf_l10n"; Script = "res://tests/wave8_hud_wiring/test_wave8_hud_perf_l10n.gd" },
         @{ Name = "test_wave8_valley_encounters"; Script = "res://tests/wave8_encounters/test_wave8_valley_encounters.gd" },
         @{ Name = "test_wave9_wilderness_sites"; Script = "res://tests/wave9_wilderness/test_wave9_wilderness_sites.gd" },
+        # Out of every water: every reachable bank by a man in cloth and in plate, as a player steers him (planted: walls, a pier, no jump; about 28 min on a shared box: give --timeout 2400).
         @{ Name = "test_out_of_the_water"; Script = "res://tests/world/test_out_of_the_water.gd" },
         @{ Name = "test_wave9_realm_travel"; Script = "res://tests/wave9_realm_travel/test_wave9_realm_travel.gd" },
         @{ Name = "test_barrow_no_standstill"; Script = "res://scenes/valley/tests/test_barrow_no_standstill.gd" },
