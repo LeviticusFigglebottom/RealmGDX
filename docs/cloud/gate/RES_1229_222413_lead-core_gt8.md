@@ -1,7 +1,7 @@
-# Result 1229_222413_lead-core_gt8 (69 answered, 127 to come, 30 December 00:25 UTC, by GT8)
+# Result 1229_222413_lead-core_gt8 (71 answered, 125 to come, 30 December 00:28 UTC, by GT8)
 - branch: claude/cloud-z-r29@6cde8006; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: test_mouths_walked. Waiting: THIRD_test_world_key_receivers, test_at_ease, test_awareness_eye, test_beast_places, test_border_walk_1, test_climb_out, test_compass_goal, test_country_night, test_country_parties, test_db_after_reach, test_db_barrow_e2e, test_db_kinds_e2e, test_db_loot_ten, test_db_pool_exit, test_dg_bodies_a, test_dg_bodies_steep, test_dg_country_build_e2e, test_dg_perils_fire_e2e, test_dg_ways_cell_e2e, test_dodge_feet, test_enlist_absent, test_enlist_field, test_errand_met, test_esc_hamlet_inn, test_fair_on_its_feast, test_first_ten_minutes, test_fix_companions, test_flagon_own_hall, test_friends_rules, test_grammar_fixes, test_groom_bound, test_hamlet_book, test_horse_ground, test_inn_hour, test_inn_purse, test_keys_come_back_over_1, test_keys_come_back_pairs_1, test_keys_random_walk_2, test_known_land, test_l10n_locale_pack_override, test_l10n_pseudo_screens, test_life_curfew, test_life_regard_station, test_lives_rules, test_m_collectors_live, test_m_valley_homes_rules, test_map_place_signs, test_mount_saved_e2e, test_n_copper_ahead, test_n_evening_e2e, test_n_family_e2e, test_n_fast_road_e2e, test_n_home_inside_e2e, test_n_rv_words_e2e, test_n_share_e2e, test_n_upland_unit, test_n_weave_unit, test_n_week_e2e, test_one_counter_per_slot, test_onward_journey, test_onward_villages, test_orientation_card_moves_on, test_place_bodies, test_place_book, test_place_materials, test_plea_book, test_pleas_board, test_plot_expose, test_q6_morning_errand, test_region_defeat_wake, test_review_loot_provenance_text, test_ride_beats_running, test_road_meet, test_rooms_kinds_4, test_ruler_save, test_settlement_voice, test_siege_town, test_sink_chain, test_sk_bots, test_sk_finesse, test_sk_grit_keys, test_sk_lore_keys, test_sk_magic_knobs_live, test_sk_magic_law, test_sk_magic_lich, test_sk_magic_words, test_sk_sheet, test_sk_teachers_live, test_sk_traces, test_small_crown, test_stop_and_ask_toll, test_story_engine, test_story_play_guilds_2, test_story_play_past, test_story_play_wild, test_takeover_anyone, test_talk_face_valley, test_three_crowns, test_toll_takers_strike, test_town_bank, test_town_blessing, test_town_election_session, test_town_kinds3, test_town_model, test_town_reasons, test_tpose_detector, test_two_slot_valley_soak, test_valley_habits, test_valley_spell_barrow, test_vault_fight, test_vault_way_up, test_w_crafts_two_pays, test_w_ledger_land, test_w_place_trade_live, test_war_preset_wide, test_web_view_stub, test_wild_country_data, test_wild_director, test_wild_places_change, test_wild_places_data, test_wild_scenic_forms_d, test_wind_mercy_lock, test_ws3_valley_talk_live, test_ws5b_watch_pursuit, test_ws9_census_hamlet, test_z_stations_purse.
+**Taken by GT8.** Running: test_ruler_save, test_valley_spell_barrow, test_ws5b_watch_pursuit. Waiting: THIRD_test_world_key_receivers, test_at_ease, test_awareness_eye, test_beast_places, test_border_walk_1, test_climb_out, test_compass_goal, test_country_night, test_country_parties, test_db_after_reach, test_db_barrow_e2e, test_db_kinds_e2e, test_db_loot_ten, test_db_pool_exit, test_dg_bodies_a, test_dg_bodies_steep, test_dg_country_build_e2e, test_dg_perils_fire_e2e, test_dg_ways_cell_e2e, test_dodge_feet, test_enlist_absent, test_enlist_field, test_errand_met, test_esc_hamlet_inn, test_fair_on_its_feast, test_first_ten_minutes, test_fix_companions, test_flagon_own_hall, test_friends_rules, test_grammar_fixes, test_groom_bound, test_hamlet_book, test_horse_ground, test_inn_hour, test_inn_purse, test_keys_come_back_over_1, test_keys_come_back_pairs_1, test_keys_random_walk_2, test_known_land, test_l10n_locale_pack_override, test_l10n_pseudo_screens, test_life_curfew, test_life_regard_station, test_lives_rules, test_m_collectors_live, test_m_valley_homes_rules, test_map_place_signs, test_mount_saved_e2e, test_n_copper_ahead, test_n_evening_e2e, test_n_family_e2e, test_n_fast_road_e2e, test_n_home_inside_e2e, test_n_rv_words_e2e, test_n_share_e2e, test_n_upland_unit, test_n_weave_unit, test_n_week_e2e, test_one_counter_per_slot, test_onward_journey, test_onward_villages, test_orientation_card_moves_on, test_place_bodies, test_place_book, test_place_materials, test_plea_book, test_pleas_board, test_plot_expose, test_q6_morning_errand, test_region_defeat_wake, test_review_loot_provenance_text, test_ride_beats_running, test_road_meet, test_rooms_kinds_4, test_settlement_voice, test_siege_town, test_sink_chain, test_sk_bots, test_sk_finesse, test_sk_grit_keys, test_sk_lore_keys, test_sk_magic_knobs_live, test_sk_magic_law, test_sk_magic_lich, test_sk_magic_words, test_sk_sheet, test_sk_teachers_live, test_sk_traces, test_small_crown, test_stop_and_ask_toll, test_story_engine, test_story_play_guilds_2, test_story_play_past, test_story_play_wild, test_talk_face_valley, test_three_crowns, test_toll_takers_strike, test_town_bank, test_town_blessing, test_town_election_session, test_town_kinds3, test_town_model, test_town_reasons, test_tpose_detector, test_two_slot_valley_soak, test_valley_habits, test_vault_fight, test_vault_way_up, test_w_crafts_two_pays, test_w_ledger_land, test_w_place_trade_live, test_war_preset_wide, test_web_view_stub, test_wild_country_data, test_wild_director, test_wild_places_change, test_wild_places_data, test_wild_scenic_forms_d, test_wind_mercy_lock, test_ws3_valley_talk_live, test_ws9_census_hamlet, test_z_stations_purse.
 
 Taken by GT8, 22:41 UTC (late: my watcher did not wake me for it): part 6 of 6, every sixth row from row 6 on, 182 suites. Each row is run as the CI runs it, with its own --fixed-fps. A red one runs again (AGAIN_) and on 86ae59887d (BASE86AE_).
 **For Z: I may push only to RES files and my own status page, so my reds do not go into INBOX_Z; they stand here, at the top, as they come.**
@@ -33,6 +33,7 @@ Taken by GT8, 22:41 UTC (late: my watcher did not wake me for it): part 6 of 6, 
 | BASE86AE_test_world_audio_bridge | **FAIL** | 5 | 75 | 0 | 1 |
 | test_camp_pay_e2e | **FAIL** | 1 | 368 | 0 | 0 |
 | test_config_live_people | **FAIL** | 1 | 51 | 13 | 0 |
+| test_mouths_walked | **FAIL** | 1 | 558 | 0 | 1 |
 | test_pad_pages | **FAIL** | 1 | 171 | 0 | 1 |
 | test_take_over_anyone | **FAIL** | 1 | 358 | 0 | 0 |
 | test_theme_fantasy_digest | **FAIL** | 1 | 43 | 0 | 0 |
@@ -69,6 +70,7 @@ Taken by GT8, 22:41 UTC (late: my watcher did not wake me for it): part 6 of 6, 
 | test_slip_out | PASS | 0 | 270 | 0 | 0 |
 | test_snow_weather | PASS | 0 | 46 | 0 | 0 |
 | test_step0_core | PASS | 0 | 38 | 0 | 0 |
+| test_takeover_anyone | PASS | 0 | 48 | 0 | 0 |
 | test_text_fit_largest | PASS | 0 | 103 | 0 | 1 |
 | test_theme_data_layers_ops | PASS | 0 | 38 | 0 | 0 |
 | test_three_difficulties | PASS | 0 | 52 | 0 | 1 |
@@ -354,6 +356,22 @@ TEST config_live_people FAIL (27 checks, 1 failed)
               [4] _initialize (res://tests/config_live/test_config_live_people.gd:89)
 CHECK ok   people.schedule_jitter: 2.0 against 1.0 changes the people 3e8d6d016ba05827ea43d1340c518f9f3334fbac223272b6e0b13cb29db4 vs 3ccb3fbd9adee830cd4cf65604cde0afc9d9b8a1ddfb504cd43af5bea94c
 TEST config_live_people FAIL (27 checks, 1 failed)
+```
+
+**test_mouths_walked** (rc=1, 558 s)
+```
+FAIL W1 11 of 12 mouths walked in and out by the forward key: cave_mouth entrance_site_3: in: 2.25 m short of point 2 of 3, at (-823.5, 35.8, 300.0); before him: nothing; ground ahead: -0.05 -0.05 -0.05 -0.05 -0.05 -0.05 -0.05 -0.05 -0.05
+FAIL W1 never held up more than 3.02 s
+FAIL W2 W4 at the foot of 11 of 12 there is a prompt, the key takes him into that dungeon and out before the same mouth
+MOUTHS WALKED: FAILED (4 checks, 3 failed)
+WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).
+(tail)
+FAIL W1 never held up more than 3.02 s
+FAIL W2 W4 at the foot of 11 of 12 there is a prompt, the key takes him into that dungeon and out before the same mouth
+ok   W3 the plant: a wall across the way is told
+MOUTHS WALKED: FAILED (4 checks, 3 failed)
+WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
 ```
 
 **test_pad_pages** (rc=1, 171 s)
