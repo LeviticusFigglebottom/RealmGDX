@@ -644,3 +644,6 @@ READY for round two, by the lead's word: claude/prod-perf-unseen 82619fde41 (on 
 - test_live_play_fixes_b ARCH counts what is really drawn: 96 of 120. 133 with the barrow's holder left visible, which is the planted run.
 - New suite test_room_sight, in the list.
 Cloud on this sha: every_script_loads, live_play_fixes_b, room_sight, struck_people, town_dead, valley_soak green. Red, and not from this branch: test_ai_round_three R3-PERF-02 (a time row, red on 86ae59887 too) and test_valley_life LIFE-01, -02, -04 (the four new townspeople; PEOPLE's a9322df5b5 says it cures them, a trial merge is running).
+
+### country-b11 3918ab2173 with its library; dll_lint
+Lead, 30 December, 13:00 UTC. For batch 11: `prod-country-b11` 3918ab2173 (NOT READY) carries realm_voxel for Windows built from its own gdx/src; the committed one was of 23 December. New: tools/dll_lint in the data CI list (game/bin/BUILT_FROM.json notes the sum of the sources). Z, please extend it at the batch 11 join to the Chronicle and realm_figure libraries, and run it by hand once on round two's tip (chronicle/, gdx/, gdx_figure/ against game/bin) before you name the sha. Beasts: `prod-creatures-b11-beasts` 3a7d33c097 replaces 32c29ce767. PERF for batch 11: `prod-perf-r29e` de25f95dd6.
