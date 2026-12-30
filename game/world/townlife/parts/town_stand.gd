@@ -164,8 +164,8 @@ func extra_choices(tl: Object, lv: Node, biz: Dictionary, _st: Dictionary) -> Ar
 		return []
 	var slot := TownLife._slot(lv)
 	var s: Object = lv.get(&"session")
-	if busy(s, slot):
-		return []
+	if busy(s, slot):                                        # at his own stall two things answer the same key: this card leads back to the day
+		return [_choice("on", word("prompt"))] if String(biz.get("bid", "")) == mine and busy(s, slot, sid) else []
 	var market := _market_day(tl, lv, sid)
 	var rent := 0 if mine != "" else StallDay.rent(int(_town(tl, lv, sid).get("wealth", 1)), market)
 	var r := record(s, slot)
@@ -225,6 +225,9 @@ func choose(tl: Object, lv: Node, _biz: Dictionary, id: String) -> Dictionary:
 			if (t["rows"] as Array).is_empty():
 				return _lay_page(tl, lv, word("begin_none"))
 			return _begin(tl, lv)
+		"on":
+			part_open(tl, lv, "")
+			return {"ok": true, "text": ""}
 		"pack":
 			return _finish(tl, lv, "packed")
 		"say":
@@ -431,8 +434,10 @@ func _page(tl: Object, lv: Node, sid: String, spec: Dictionary) -> void:
 	tl.call(&"open_part_page", lv, {"bid": PART + ":" + sid, "sid": sid, "kind": "", "name": "", "keeper": ""}, PART, spec)
 
 
+## A good as one says it in the middle of a sentence.
 static func _good(tl: Object, lv: Node, g: String) -> String:
-	return String(tl.call(&"_good_words", lv, g))
+	var own := String((StallDay.doc()["words"].get("goods", {}) as Dictionary).get(g, ""))
+	return own if own != "" else String(tl.call(&"_good_words", lv, g)).to_lower()
 
 
 static func _list(a: Array) -> String:

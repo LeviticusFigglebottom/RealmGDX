@@ -17,7 +17,7 @@
   "per_hour": 1.3,
   "market_bp": 13500,
   "most": 14,
-  "minutes": 35,
+  "minutes": 60,
   "again_bp": [5000, 7500],
   "gain_by_wealth": [52, 72, 76, 80],
   "week_bp": 10000,
@@ -25,7 +25,7 @@
   "pull": 1.4,
   "one_event_in": 4,
   "events": ["thief", "neighbour", "warden"],
-  "doc": "per_hour people an hour (market_bp of that on a market day), at most `most`; again_bp[days since he last stood here - 1] of them when he comes again so soon. minutes: how long each takes. gain_by_wealth: the most a day brings over selling the same goods to the stalls (an honest day is 75). The week's own bound is the shops' (own.json trade.town_cap, week_bp of it). miss_bp: how many of those who came for what he has not look at nothing else. pull: how much stronger a good is asked for where it is dear. one_event_in: of so many people one is something else."
+  "doc": "per_hour people an hour (market_bp of that on a market day), at most `most`; again_bp[days since he last stood here - 1] of them when he comes again so soon. minutes: how long each takes at the most; they are spread over what is left of the day. gain_by_wealth: the most a day brings over selling the same goods to the stalls (an honest day is 75). The week's own bound is the shops' (own.json trade.town_cap, week_bp of it). miss_bp: how many of those who came for what he has not look at nothing else. pull: how much stronger a good is asked for where it is dear. one_event_in: of so many people one is something else."
  },
  "price": {
   "levels": {"low": 9000, "fair": 10000, "high": 12000},
@@ -43,17 +43,17 @@
   "lack_from_bp": 12000,
   "plenty_to_bp": 8500,
   "firm_bp": 1000,
-  "purse_by_wealth": [[10, 70], [12, 100], [14, 120], [16, 140]],
+  "means_by_wealth": [[10, 70], [12, 100], [14, 120], [16, 140]],
   "keen_from_bp": 11600,
   "even_from_bp": 9200,
-  "doc": "purse_by_wealth[wealth]: the least and the most somebody has on them, most of them little. What a piece is worth to whoever asks, against the stalls' price. The words show which band (tell) it is; where a good is dear (lack_from_bp of the usual) more are keen, where it is plenty more are cool. firm_bp less when the neighbour has gone under him."
+  "doc": "means_by_wealth[wealth]: the least and the most somebody has on them, most of them little. What a piece is worth to whoever asks, against the stalls' price. The words show which band (tell) it is; where a good is dear (lack_from_bp of the usual) more are keen, where it is plenty more are cool. firm_bp less when the neighbour has gone under him."
  },
  "people": {
   "plain": {"weight": 6, "n": [1, 2], "patience": 1},
   "talker": {"weight": 4, "n": [1, 3], "patience": 2, "offers": [6800, 8600]},
   "hurry": {"weight": 2, "n": [1, 1], "patience": 1, "worth_bp": 1200, "tell": "keen"},
-  "cook": {"weight": 2, "n": [3, 4], "purse_bp": 18000, "patience": 2, "offers": [7600, 9000], "goods": ["grain", "meat_fish"]},
-  "builder": {"weight": 2, "n": [3, 4], "purse_bp": 18000, "patience": 2, "offers": [7600, 9000], "goods": ["timber", "stone", "iron"]},
+  "cook": {"weight": 2, "n": [3, 4], "means_bp": 18000, "patience": 2, "offers": [7600, 9000], "goods": ["grain", "meat_fish"]},
+  "builder": {"weight": 2, "n": [3, 4], "means_bp": 18000, "patience": 2, "offers": [7600, 9000], "goods": ["timber", "stone", "iron"]},
   "poor": {"weight": 1, "n": [1, 1], "patience": 1, "worth_bp": -1500, "tell": "cool", "offers": [5000, 6500], "goods": ["grain", "meat_fish", "cloth"]}
  },
  "answers": {
@@ -106,24 +106,25 @@
   "go": "Let them go",
   "pack": "Pack up for today",
   "pack_hint": "What is left goes back in the pack.",
-  "wants": "{n} {good}",
-  "missed": ["{who} asks for {good}. You have none, and they go on.", "\"No {good}?\" says {who}, and has already turned to go.", "{who} looks for {good} under everything you have, and finds everything you have."],
-  "sold_hold": ["Paid, without a word more.", "They count it out slowly, but they count it out.", "\"It is what it is,\" they say, and pay."],
+  "wants": "{Good}: {n}",
+  "goods": {"grain": "grain", "meat_fish": "meat and fish", "timber": "timber", "stone": "stone", "iron": "iron", "tools_weapons": "ironware", "cloth": "cloth", "luxury": "finery"},
+  "missed": ["{who} asks for {good}. You have none, and they go on.", "\"No {good}?\" says {who}, and has already turned to go.", "{who} looks for {good} under everything you have, and finds everything you have.", "\"Everybody has everything but {good},\" says {who} to nobody, and goes.", "{who} wanted {good}. They look at you as if you had eaten it."],
+  "sold_hold": ["Paid, without a word more.", "They count it out slowly, but they count it out.", "\"It is what it is,\" they say, and pay.", "They pay as one pays who has asked at every other stall.", "\"Fair,\" they say. It costs them something to say it."],
   "sold_meet": ["Half the way each. Both of you look pleased, and one of you is.", "They nod, and the coin is on the table before you can think again.", "\"Now we are talking,\" they say, and stop talking."],
   "sold_take": ["You take it. They look as if they might have paid more.", "Done at their price. They will tell people.", "They have the goods under an arm before you have closed your hand."],
   "more": ["They laugh, and do not go. \"{offer}, then. For your face.\"", "They walk three steps and come back. \"{offer}. And I never said it.\"", "A long breath. \"{offer}, and I shall have to explain it at home.\""],
-  "too_dear": ["They put it down again, carefully, as one puts down something dear.", "\"Not today,\" they say. Not tomorrow either, by the look of it.", "They shake their head and are gone in the crowd."],
+  "too_dear": ["They put it down again, carefully, as one puts down something dear.", "\"Not today,\" they say. Not tomorrow either, by the look of it.", "They shake their head and are gone in the crowd.", "\"For that I walk to the next town,\" they say, and walk, for a start, to the next stall.", "They name the price once more, slowly, to hear if it gets smaller. It does not, and they go."],
   "went": ["You let them go. They look back once.", "Nothing for either of you."],
   "lines": {
    "plain": {
-    "keen": ["{who} has their purse out before they have asked. \"{Good}. {n}, if you have it.\"", "{who} stops dead, reaches for the {good} and does not put it down again.", "\"At last,\" says {who}. \"Half the town is out of {good}.\""],
-    "even": ["{who} turns the {good} over, looks at the price, and at you.", "\"How much for {n} {good}?\" asks {who}, who has heard you say it already.", "{who} weighs the {good} in one hand and something else in the other."],
-    "cool": ["{who} looks at the {good} the way one looks at a neighbour's roof.", "\"We have {good} at home,\" says {who}, and goes on looking.", "{who} touches the {good}, and then wipes that finger."]
+    "keen": ["{who} has their purse out before they have asked. \"{Good}. {n}, if you have it.\"", "{who} stops dead, reaches for the {good} and does not put it down again.", "\"At last,\" says {who}. \"Half the town is out of {good}.\"", "{who} asks nothing, sees nobody, and holds the {good} against their chest.", "\"My sister said there was {good} here,\" says {who}, \"and for once she was right.\"", "{who} has run. \"Is there any left? {Good}?\""],
+    "even": ["{who} turns the {good} over, looks at the price, and at you.", "\"What is the {good}?\" asks {who}, who has heard you say it already.", "{who} weighs the {good} in one hand and something else in the other.", "{who} walks past, comes back, and walks past again, a little slower.", "\"{Good},\" says {who}, as if it were a question. It is one.", "{who} counts something on their fingers, and looks at the {good}, and counts again."],
+    "cool": ["{who} looks at the {good} the way one looks at a neighbour's roof.", "\"We have {good} at home,\" says {who}, and goes on looking.", "{who} touches the {good}, and then wipes that finger.", "{who} is really looking at your boots. The {good} happens to lie in front of them.", "\"So that is what {good} looks like in other places,\" says {who}.", "{who} would take the {good} home if it followed them."]
    },
    "talker": {
-    "keen": ["{who} finds four faults in the {good} and holds on to it all the while. \"{offer} apiece.\"", "\"{offer}! And that is friendship,\" says {who}, with eyes only for the {good}."],
-    "even": ["\"{offer} for each,\" says {who}, sits down on your crate and gets comfortable.", "{who} tells you what {good} cost in their mother's day. It comes to {offer}."],
-    "cool": ["\"{offer}, to do you a kindness,\" says {who}, looking at the next stall.", "{who} offers {offer} and yawns. The yawn seems honest."]
+    "keen": ["{who} finds four faults in the {good} and holds on to it all the while. \"{offer} apiece.\"", "\"{offer}! And that is friendship,\" says {who}, with eyes only for the {good}.", "\"I do not need it at all,\" says {who}, and does not let go of the {good}. \"{offer}.\""],
+    "even": ["\"{offer} for each,\" says {who}, sits down on your crate and gets comfortable.", "{who} tells you what {good} cost in their mother's day. It comes to {offer}.", "{who} asks after your family first, and then says \"{offer}\" in the same breath."],
+    "cool": ["\"{offer}, to do you a kindness,\" says {who}, looking at the next stall.", "{who} offers {offer} and yawns. The yawn seems honest.", "\"{offer},\" says {who}. \"I only ask so as to have asked.\""]
    },
    "hurry": {
     "keen": ["{who} is out of breath. \"{Good}, quick, the cart is leaving!\"", "\"Yes, yes, {good}, how much?\" says {who}, already half gone."]

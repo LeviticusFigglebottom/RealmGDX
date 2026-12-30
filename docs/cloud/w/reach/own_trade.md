@@ -90,7 +90,7 @@ Whoever lets the frontages (town hall, else general shop) has the row "Stand beh
 | | |
 | --- | --- |
 | Laying out | up to four goods from the pack, twelve of each, and a price: a little under the stalls, theirs, or over. The card says what the stalls ask and would pay him, and what they asked for in vain the last time he stood here |
-| The day | 1.3 people an hour, a third more on a market day, each some 35 minutes of the clock. They come for what the place lacks. What they say tells whether they are keen, doubtful or cool, and that is what they will really give. Hold, come down, take their offer, let them go; talkers, cooks and builders stay for one word more |
+| The day | 1.3 people an hour, a third more on a market day, spread over what is left of the day. They come for what the place lacks. What they say tells whether they are keen, doubtful or cool, and that is what they will really give. Hold, come down, take their offer, let them go; talkers, cooks and builders stay for one word more |
 | Between | a hand under the cloth (a grown one or a child's), the neighbour (undercut, he comes over; else he asks to mind his table and says what is wanted here), the market's warden (weights; in hunger or a siege the just price of bread and meat; stolen goods), rain when it rains |
 | Evening | the count: sold, what the stalls would have given for the same, rent, fines, what went without coin, what was asked for in vain |
 | Goods | stay in the pack until they are sold: a load, a fight or a fire in the middle of the day costs the day and nothing else. Twelve metres off for a second and a half, and it is packed up |

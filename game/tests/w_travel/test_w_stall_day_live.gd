@@ -81,6 +81,10 @@ func _lay(host: Dictionary) -> bool:
 	return TownStand.busy(p.v.session, p.v.local_slot)
 
 
+func _comers() -> int:
+	return (_stand()["t"].get("plan", []) as Array).count("")
+
+
 func _put_out() -> int:
 	var n := 0
 	for _i in 4:
@@ -125,6 +129,7 @@ func _run() -> void:
 	print("  laying out: ", String(p.read_card().get("body", "")), "\n  ", str(_ids()))
 	var glut0 := p.v.session.surfaces.sell_price_for(p.v.local_slot, StringName(good))
 	await _click("stand:begin")
+	var came := _comers()
 	var one := await _serve(3)
 	_ok("SL3", int(one["n"]) == 3 and (one["wrong"] as Array).is_empty(), "three have been served, copper for copper", str(one["wrong"]))
 
@@ -166,8 +171,7 @@ func _run() -> void:
 	let = await _lay(host)
 	await _put_out()
 	await _click("stand:begin")
-	var plan: Array = _stand()["t"].get("plan", [])
-	_ok("SL7", let and plan.size() <= 9, "the next day fewer come (%d)" % plan.size(), str(_ids()))
+	_ok("SL7", let and _comers() > 0 and _comers() < came, "so soon again fewer come (%d, %d)" % [came, _comers()], str(_ids()))
 	await p.close_all()
 	var kept := str(_goods())
 	hero = (p.v.player_actor as Node3D).global_position

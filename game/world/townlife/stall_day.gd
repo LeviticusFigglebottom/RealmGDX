@@ -8,6 +8,7 @@ extends RefCounted
 ##   rows                  [{good, n (left on the table), laid, p (what the stalls ask), m (their price against the usual, bp), sp [what they
 ##                         would pay him for the first, the second ...], ask "low" | "fair" | "high", firm (the neighbour went under him)}]
 ##   plan, i               what comes, in order: "" somebody, or an event's id; how far the day is
+##   step, idle            the minutes each of them takes; how many of them have passed since his last answer
 ##   who                   whoever stands before him now, {} for nobody
 ##   wealth                the town's: what people have in their purses
 ##   most, gain            what the square has for him today over what the stalls would have paid, and how much of it he has
@@ -74,7 +75,7 @@ static func comers(hours: float, market_day: bool, ago: int) -> int:
 static func open(seed_v: int, ent: int, day: int, rows: Array, opts: Dictionary) -> Dictionary:
 	var c := cfg("day")
 	var most := mini(_at(c.get("gain_by_wealth"), int(opts.get("wealth", 1)), 60), int(opts.get("week_left", 1 << 20)))
-	var t := {"v": VERSION, "seed": seed_v, "ent": ent, "day": day, "rows": [], "plan": [], "i": 0, "who": {}, "most": most, "gain": 0, "wealth": clampi(int(opts.get("wealth", 1)), 0, 3), "sold": [],
+	var t := {"v": VERSION, "seed": seed_v, "ent": ent, "day": day, "rows": [], "plan": [], "i": 0, "who": {}, "most": most, "gain": 0, "wealth": clampi(int(opts.get("wealth", 1)), 0, 3), "step": int(c.get("minutes", 35)), "idle": 0, "sold": [],
 		"missed": {}, "lost": {}, "fines": 0, "fame": 0, "wet": false, "covered": false, "dear": (opts.get("dear", []) as Array).duplicate(),
 		"stolen": (opts.get("stolen", []) as Array).duplicate(), "over": false}
 	for r: Dictionary in rows:
@@ -89,6 +90,8 @@ static func open(seed_v: int, ent: int, day: int, rows: Array, opts: Dictionary)
 		var e := String(ev.pop_at(int(_f(t, K_PLAN, k) * ev.size()) % ev.size()))
 		var lo := 1 + k * n / want
 		t["plan"].insert(mini((t["plan"] as Array).size(), lo + k + int(_f(t, K_PLAN + 1, k) * maxi(1, n / want - 1))), e)
+	# They are spread over what is left of the day, so that the last goes with the light.
+	t["step"] = clampi(int(float(opts.get("hours", 8.0)) * 60.0 / maxf(1.0, (t["plan"] as Array).size())), 10, int(c.get("minutes", 60)))
 	return t
 
 
@@ -159,6 +162,7 @@ static func next(t: Dictionary, goods: Dictionary, raining := false) -> Array:
 			break
 		var i := int(t["i"])
 		t["i"] = i + 1
+		t["idle"] = int(t["idle"]) + 1
 		var e := String(t["plan"][i])
 		if e != "":
 			var ev := _event(t, e, i)
@@ -227,7 +231,7 @@ static func _visitor(t: Dictionary, goods: Dictionary, i: int) -> Dictionary:
 	if p.has("tell"):
 		tell = String(p["tell"])
 	var ask := ask_cp(r)
-	var coin := purse(t, i) * int(p.get("purse_bp", BP)) / BP
+	var coin := means(t, i) * int(p.get("means_bp", BP)) / BP
 	var n := clampi(mini(_bp(t, K_WHO + 5, i, p.get("n", [1, 2])), coin / ask), 1, int(r["n"]))
 	var worth := _bp(t, K_WHO + 6, i, (c["bands"] as Dictionary)[tell]) + int(p.get("worth_bp", 0)) - (int(c.get("firm_bp", 1000)) if bool(r["firm"]) else 0)
 	var unit := price_at(r, worth)
@@ -247,8 +251,8 @@ static func _visitor(t: Dictionary, goods: Dictionary, i: int) -> Dictionary:
 
 
 ## What the comer `i` has on them: most little, a few a good deal.
-static func purse(t: Dictionary, i: int) -> int:
-	var band: Array = (cfg("worth").get("purse_by_wealth", [[8, 60]]) as Array)[clampi(int(t["wealth"]), 0, (cfg("worth").get("purse_by_wealth", [[8, 60]]) as Array).size() - 1)]
+static func means(t: Dictionary, i: int) -> int:
+	var band: Array = (cfg("worth").get("means_by_wealth", [[8, 60]]) as Array)[clampi(int(t["wealth"]), 0, (cfg("worth").get("means_by_wealth", [[8, 60]]) as Array).size() - 1)]
 	var u := _f(t, K_COIN, i)
 	return int(band[0]) + int(float(int(band[1]) - int(band[0])) * u * u)
 
@@ -318,7 +322,7 @@ static func meet_cp(w: Dictionary) -> int:
 ## One answer: {say (a word's key), stay (they are still there), minutes, sold {good, n, cp}, lost {good, n}, fine, fame}.
 static func answer(t: Dictionary, id: String) -> Dictionary:
 	var w: Dictionary = t["who"]
-	var out := {"say": "", "stay": false, "minutes": int(cfg("day").get("minutes", 35)), "sold": {}, "lost": {}, "fine": 0, "fame": 0}
+	var out := {"say": "", "stay": false, "minutes": int(t["step"]) * maxi(1, int(t["idle"])), "sold": {}, "lost": {}, "fine": 0, "fame": 0}
 	if w.is_empty() or not answers(t).any(func(a: Dictionary) -> bool: return a["id"] == id):
 		return out
 	if w.has("event"):
@@ -349,6 +353,7 @@ static func answer(t: Dictionary, id: String) -> Dictionary:
 		t["lost"][g] = int((t["lost"] as Dictionary).get(g, 0)) + int(out["lost"]["n"])
 		row(t, g)["n"] = int(row(t, g)["n"]) - int(out["lost"]["n"])
 	if not bool(out["stay"]):
+		t["idle"] = 0
 		t["who"] = {}
 	return out
 
