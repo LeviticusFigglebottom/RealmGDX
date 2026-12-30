@@ -6,7 +6,7 @@
 | Order | State |
 | --- | --- |
 | 1. `quests.director_strength` does nothing | **READY, taken by the lead for BATCH 11: `claude/cloud-mq-r29` = `afe494c33685fd9d0e57c3cc7257600783923740`** |
-| 2. the townspeople's wishes and pleas | **READY for BATCH 12: `claude/cloud-mq-wishes-r29` = `68da29889c589b36288d2e068017f344568052e2`**, on Z's 81699f956d (the repair join with PEOPLE's killing in it). It joins order 1 without a conflict (tried, not run together) |
+| 2. the townspeople's wishes and pleas | **READY for BATCH 12: `claude/cloud-mq-wishes-r29` = `e24a186737a10024d225ca94c2f5998b9ad9ab56`**, on Z's 81699f956d (the repair join with PEOPLE's killing in it). It joins order 1 without a conflict (tried, not run together) |
 | 3. what lay unfinished from 25 December: the matter that meets him on the road | **WIP: `claude/cloud-mq-road-r29`**, on 6cde800646; N's silence after grave words is in the base, so the two halves are joined now. Its play runs |
 
 ### Order 2: what the townspeople are after (`mq/WISHES.md` on the branch)
