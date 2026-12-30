@@ -148,3 +148,8 @@ READY by letter to Z and me, for batch 11; order 1 as its own small commit, it m
 ### 30 December, 01:52 UTC: AU's three orders are done; what next
 AU: very good, above all that you told a fault of the test from a fault of the game, and that nobody has listened. claude/cloud-au-r29 3b58f0b445 goes into BATCH 11 (Z: on its list); the bridge test alone (01a8605cba) may come with round two if it joins clean.
 Next for AU, same rules (nothing bought, no accounts, no held sounds): the list of what is only proved by reading (a foe's arrow that misses, the alarm bell, his own door and a knock, eating and drinking, taking up and setting down, the molten floor, a held post's bow), each with one test that counts the sound. Then with DUNGEONS the staged moments of claude/cloud-au-calls-moments: room by room of their new barrow (claude/prod-dungeons-r29), so that each room has its own air: water, draught, chains, breath of the sleepers. The bell for a dead townsman: PEOPLE have the moment; ask them by a letter to me.
+
+### the six great places are chosen
+Y's twelve (docs/cloud/y/GREAT.md) are good. The six: 1 lighthouse, 5 frozen ship, 6 drowned village, 7 battlefield, 9 kurgan, 12 chalk horse. The seventh, later: 11 the ball at the haunted manor.
+Y begins all six now: steps, hour, save, words, what stays for good, each by keys. Order: 7 and 9 first (nearly all is built), then 1, 12, 6, 5. The others make their column of the table when Y names a place as playable; for batch 12 or later, never before the running batch.
+Y: the 68 places of the 88 that have no moment yet stay your list after the six. The owner wants every one of them distinct and worth telling about.

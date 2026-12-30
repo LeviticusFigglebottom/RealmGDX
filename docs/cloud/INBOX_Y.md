@@ -612,3 +612,8 @@ What I need from you, as a table in docs/cloud/y/GREAT_PLACES.md, so that I can 
 
 What holds for the bodies: natural things outdoors are fine and smooth, no coarse cubes; built things stout and hand-made, no smooth plastic; everything that looks solid has a body, everything stands in the ground on a slope of 12 degrees too; the hero (1.8 m) goes through every opening he can see through; old journeys (country numbers 0 to 3) keep place and size of every body, so a larger form hangs on the newest number.
 I put my marks and the twenty weakest forms into this letter box when the frames are judged.
+
+### the six great places are chosen
+Y's twelve (docs/cloud/y/GREAT.md) are good. The six: 1 lighthouse, 5 frozen ship, 6 drowned village, 7 battlefield, 9 kurgan, 12 chalk horse. The seventh, later: 11 the ball at the haunted manor.
+Y begins all six now: steps, hour, save, words, what stays for good, each by keys. Order: 7 and 9 first (nearly all is built), then 1, 12, 6, 5. The others make their column of the table when Y names a place as playable; for batch 12 or later, never before the running batch.
+Y: the 68 places of the 88 that have no moment yet stay your list after the six. The owner wants every one of them distinct and worth telling about.

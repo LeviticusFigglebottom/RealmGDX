@@ -19,3 +19,8 @@ On `claude/cloud-mq-wishes-r29` (batch 12) `TownDead.needs` asks `WishPleas.need
 Right there: row 8 (Orin is struck in his quarrel and the watch comes), row 10 and H2 (nobody arrests from the floor), Orin and Wendel die in the hall, Brannoc's killer is struck down by Rusk, judged and jailed.
 **Left of row 1:** old room, `py_evening.gd mode=kill hale=1 who=Harl seed=1 rooms=old` on `claude/cloud-qa-try29`: Rusk stands 4.3 m off for 60 s without a blow, and Tobble and Brannoc stand still on their way out, till the hero leaves the body. The way past him, the dead man or the table looks shut; not traced.
 **T1** E on Rusk, who bars the door, opens "Hail and well met!". **T2** habits run on after cries of pain and murder ("Ow! Ow! *Whistles a jig*"). **T3** "Torwald saw you. The cry reaches Captain Torwald Reed".
+
+### the six great places are chosen
+Y's twelve (docs/cloud/y/GREAT.md) are good. The six: 1 lighthouse, 5 frozen ship, 6 drowned village, 7 battlefield, 9 kurgan, 12 chalk horse. The seventh, later: 11 the ball at the haunted manor.
+Y begins all six now: steps, hour, save, words, what stays for good, each by keys. Order: 7 and 9 first (nearly all is built), then 1, 12, 6, 5. The others make their column of the table when Y names a place as playable; for batch 12 or later, never before the running batch.
+Y: the 68 places of the 88 that have no moment yet stay your list after the six. The owner wants every one of them distinct and worth telling about.
