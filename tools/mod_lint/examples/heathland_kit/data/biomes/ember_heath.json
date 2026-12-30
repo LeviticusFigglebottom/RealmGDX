@@ -13,12 +13,12 @@
  },
  "placement": {
   "temperature_c": [
-   7,
-   15
+   5,
+   24
   ],
   "rainfall": [
-   0.45,
-   0.75
+   0.25,
+   0.85
   ],
   "elevation_m": [
    2,
@@ -255,6 +255,18 @@
   ]
  },
  "monsters": [
+  {
+   "species": "smoulderback",
+   "weight": 8,
+   "family": "beast",
+   "lair": "smoulder_bed",
+   "matter_hook": "lies in burning turf; hates water",
+   "night_only": false,
+   "n": [
+    1,
+    3
+   ]
+  },
   {
    "species": "barrow_wight",
    "weight": 1,

@@ -1033,6 +1033,54 @@ func remove_battle_beast(id: String) -> void:
 	(w["node"] as Node).queue_free()
 
 
+## B5 (ThemeQuarry): a beast of the wood or the herd that is dead already when the journey is taken up, or is gone for today. `lies_s`:
+## how long its body still lies at `at` (0: it is not there at all). False: there is no such beast.
+func lay_beast(id: String, at: Vector3, yaw: float, lies_s: float) -> bool:
+	var b: Dictionary = _targets_by_id.get(id, {})
+	if not String(b.get("kind", "")) in ["wolf", "stag"]:
+		return false
+	b["alive"] = false
+	b["state"] = "defeated"
+	b["hp"] = 0.0
+	b["corpse_t"] = lies_s
+	b["pos"] = at
+	b["yaw"] = yaw
+	var col := b.get("collider") as StaticBody3D
+	if col != null and is_instance_valid(col):
+		col.collision_layer = 0
+	if _wolf_tokens != null:
+		_wolf_tokens.release(id, sim_time)
+	_sync_wildlife_multimeshes()
+	return true
+
+
+func name_beast(id: String, nm: String) -> void:
+	if String((_targets_by_id.get(id, {}) as Dictionary).get("kind", "")) in ["wolf", "stag"]:
+		_targets_by_id[id]["display_name"] = nm
+
+
+## The same beast's place in the pack or the herd is taken by another: alive, whole and at home.
+func raise_beast(id: String) -> void:
+	var b: Dictionary = _targets_by_id.get(id, {})
+	if b.is_empty() or bool(b.get("alive", true)) or not String(b.get("kind", "")) in ["wolf", "stag"]:
+		return
+	b["alive"] = true
+	b["state"] = "patrol" if String(b["kind"]) == "wolf" else "grazing"
+	b["hp"] = float(b["max_hp"])
+	b["poise"] = float(b["max_poise"])
+	b["corpse_t"] = -1.0
+	b["aggro"] = false
+	b["fleeing"] = false
+	b["pos"] = b["home_pos"]
+	var col := b.get("collider") as StaticBody3D
+	if col != null and is_instance_valid(col):
+		col.collision_layer = HIT_COLLIDER_LAYER
+	var n := b.get("node") as Node3D
+	if n != null and is_instance_valid(n):
+		n.position = b["pos"]
+	_sync_wildlife_multimeshes()
+
+
 ## The wolves that hunt with `w`.
 func _pack_of(w: Dictionary) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
@@ -3923,6 +3971,7 @@ func get_target_status(target_id: String) -> Dictionary:
 		"alive": bool(t["alive"]),
 		"state": String(t.get("state", "idle")),
 		"pos": t["pos"] as Vector3,
+		"yaw": float(t.get("yaw", 0.0)),
 		"hits_taken": int(t.get("hits_taken", 0)),
 		"last_damage": float(t.get("last_damage", 0.0)),
 		"spar_active": bool(t.get("spar_active", false)),

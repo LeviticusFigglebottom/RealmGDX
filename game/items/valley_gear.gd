@@ -593,7 +593,7 @@ func candidates(pos: Vector3, fwd := Vector3.ZERO) -> Array:
 
 ## The guests' chest stands by the Flagon's door, against the wall: what a player leaves in it stays for him.
 func _stand_chest() -> void:
-	if _chest_pos.is_finite():
+	if _chest_pos.is_finite() or not ThemeTown.offers("home_chest"):      # B5: a theme's own town without an inn has no guests' chest
 		return
 	var e: Dictionary = FlagonDoor.of(host).entry()
 	if not e.get("outside") is Vector3:
@@ -662,15 +662,26 @@ func candidate(pos: Vector3, fwd := Vector3.ZERO) -> Dictionary:
 		"reach": HEAP_REACH_M, "fixed": true, "name": words}
 
 
+## Whether a quick key brings something of this kind to hand.
+func _on_a_key(base: String) -> bool:
+	return range(1, ItemLedger.QUICK_CELLS + 1).any(func(c: int) -> bool:
+		var it := gear.item(int(gear.quick(c).get("item_id", 0)))
+		return it != null and it.base_id == base and not gear.ledger.is_away(slot, it.item_id))
+
+
 func take_heap(heap_id: String) -> int:
 	var n := 0
+	var what := ""
 	for it: ItemModel in gear.ledger.list_away(slot, heap_id):
 		if bool(gear.take_up(it.item_id).get("ok", false)):
 			n += 1
+			what = "the %s" % it.display_name
 			if GearCatalog.kind(it) == &"weapon" and gear.in_hand() == null:
 				gear.equip(it.item_id)
+			if _is_thrown(it) and not _on_a_key(it.base_id):      # the last of them left its key empty as it flew: it is thrown from there again
+				gear.quick_add(it.item_id)
 	if n > 0:
-		_say("You take up %s." % ("it" if n == 1 else "your things"))
+		_say("You take up %s." % (what if n == 1 else "your things"))
 	return n
 
 

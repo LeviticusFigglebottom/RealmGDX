@@ -132,6 +132,13 @@ $godotSuites = @(
     @{ Name = "test_camp_mod_e2e"; Script = "res://themes/tests/test_camp_mod_e2e.gd" },
     # P68: four days in that world by keys: goods pay for work, a bed, a place and a wrong; no word for coin (planted) (~8 min).
     @{ Name = "test_camp_pay_e2e"; Script = "res://themes/tests/test_camp_pay_e2e.gd" },
+    # The camp's country by keys and mouse: spears lent, a deer hunted and cut up, the wolves fought, places found, F5/F9, and what
+    # people say of it; nothing drawn speaks of the default theme, its law or its money (planted) (~9 min: --timeout 1500).
+    @{ Name = "test_camp_wild_e2e"; Script = "res://themes/tests/test_camp_wild_e2e.gd" },
+    # A blow and a killing in that camp, which has no watch: its own words, the price of a life, who follows the dead (~5 min).
+    @{ Name = "test_camp_wrong_e2e"; Script = "res://themes/tests/test_camp_wrong_e2e.gd" },
+    # Nobody is caught in a doorway of the camp: at everything that stands there from every side, and off again (planted) (~6 min).
+    @{ Name = "test_camp_no_trap"; Script = "res://themes/tests/test_camp_no_trap.gd" },
     # V173: the example mod's seventh world preset, begun from the Title by keys; five broken ones refused with words (~6 min).
     @{ Name = "test_pack_preset_e2e"; Script = "res://tests/modkit/test_pack_preset_e2e.gd" },
     # V173: the same journey with the mod switched off: it goes on by what its save kept, and says so (~3 min).
@@ -289,6 +296,9 @@ $godotSuites = @(
     @{ Name = "test_pack_country_e2e"; Script = "res://tests/modkit/test_pack_country_e2e.gd" },
     # L-248: a mod's errands of all four kinds (bring, word, look, clear), taken, done and handed in in play.
     @{ Name = "test_pack_errands_e2e"; Script = "res://tests/modkit/test_pack_errands_e2e.gd" },
+    # A mod's whole stay in one journey: its land, beast, dungeon and errands met in a new world, saved, the mod out, the save opened
+    # and saved without it, put back. Four starts of the game, one after the other (~13 min on a shared box: give the bash runner --timeout 1800).
+    @{ Name = "test_pack_whole_e2e"; Script = "res://tests/modkit/test_pack_whole_e2e.gd" },
     # Stage 3 C2: the 14 secondary screens print no slot handles or simulation names (CLAUDE_VISUAL_HOOKUP_MAP §2.5).
     @{ Name = "test_screen_jargon_scrub"; Script = "res://ui/tests/test_screen_jargon_scrub.gd" },
     @{ Name = "test_valley_extended_wiring_save"; Script = "res://scenes/valley/tests/test_valley_extended_wiring_save.gd" },

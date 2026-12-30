@@ -937,7 +937,8 @@ func _done(rec: Dictionary, quiet := false) -> void:
 		_toast(why.left(1).to_upper() + why.substr(1) + ".")
 		return
 	var w: Array = rec.get("witnesses", [])
-	var stand := where_you_stand(rec)
+	# B5: a theme's own town without a watch answers a wrong in its own way (ThemeLife.wrong)
+	var stand := where_you_stand(rec) if ThemeTown.offers("card:arrest") else ThemeLife.wrong(_session(), player_slot, rec, _deeds().store)
 	if quiet:
 		pass
 	elif stand != "":

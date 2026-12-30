@@ -421,7 +421,7 @@ func build_first() -> void:
 ## opening builds one. True when every page is built.
 func prebuild_step() -> bool:
 	for sid: StringName in PREBUILD_ORDER:
-		if _screens.has(sid):
+		if _screens.has(sid) or not ThemeTown.offers("page:" + String(sid)):      # B5: a page the theme's town has not is never opened
 			continue
 		if not _pre_made.has(sid):
 			var t := Time.get_ticks_usec()
@@ -433,7 +433,7 @@ func prebuild_step() -> bool:
 		else:
 			_scr(sid)
 		return false
-	if not _book_ahead and _screens.has(&"journal"):
+	if not _book_ahead and _screens.has(&"journal") and ThemeTown.offers("page:journal.chronicle"):
 		_book_ahead = true
 		journal_screen.get_chronicle_summary()          # the last piece: the book behind the journal's chronicle tab
 		return false

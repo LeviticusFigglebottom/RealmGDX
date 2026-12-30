@@ -698,7 +698,7 @@ func select_theme(theme_id: String) -> Dictionary:
 	}
 
 
-## Whether New Journey has the page part `id` ("experience", "origin") under the chosen setting: a setting with a town of
+## Whether New Journey has the page part `id` ("experience", "origin", "world": the game's worlds and what becomes of them) under the chosen setting: a setting with a town of
 ## its own lists what it has ("new_journey:<id>" in its structures/town.json `offers`).
 func _setting_has(id: String) -> bool:
 	return ThemeTown.offers_in(active_theme_id, "new_journey:" + id)
@@ -2502,7 +2502,10 @@ func _preset_picture(pid: String) -> Texture2D:
 func _build_realm_page() -> void:
 	_build_experience_row()
 
-	_wizard_body.add_child(_label(ScreenWords.w("menu.the_world_it_happens_in"), &"SectionLabel"))
+	var worlds: Array = schema_config.preset_order.filter(func(p: String) -> bool:      # a pack for another setting; the game's own worlds, where the setting has them
+		return PackPresets.fits(p, active_theme_id) and (_setting_has("world") or schema_config.pack_presets.has(p)))
+	if not worlds.is_empty():
+		_wizard_body.add_child(_label(ScreenWords.w("menu.the_world_it_happens_in"), &"SectionLabel"))
 	var grid := GridContainer.new()
 	grid.name = "RealmCards"
 	grid.columns = 3
@@ -2516,9 +2519,8 @@ func _build_realm_page() -> void:
 	grid.add_theme_constant_override(&"v_separation", 12)
 	_wizard_body.add_child(grid)
 
-	for pid: String in schema_config.preset_order:
-		if not PackPresets.fits(pid, active_theme_id):      # a pack for another setting
-			continue
+	grid.visible = not worlds.is_empty()
+	for pid: String in worlds:
 		var card := PanelContainer.new()
 		card.name = "RealmCard_%s" % pid
 		card.theme_type_variation = &"CardPanel"
@@ -2613,7 +2615,8 @@ func _build_realm_page() -> void:
 	_preset_forecast_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	seed_row.add_child(_preset_forecast_lbl)
 	_wizard_body.add_child(_custom_line())
-	_wizard_body.add_child(_forecast_line())
+	if _setting_has("world"):
+		_wizard_body.add_child(_forecast_line())
 
 	_build_setting_row()
 	_sync_preset_cards()
@@ -2737,8 +2740,8 @@ func _update_preset_forecast_label(run_live := false) -> void:
 	var preset_lbl := realm_name()
 	_sync_custom_line()
 	if _wizard_status_lbl != null and is_instance_valid(_wizard_status_lbl) and not _on_origin_page():
-		_wizard_status_lbl.text = ScreenWords.w("menu.seed", {"preset_lbl": preset_lbl, "active_seed": int(schema_config.active_seed)})
-	if _preset_forecast_lbl == null or not is_instance_valid(_preset_forecast_lbl):
+		_wizard_status_lbl.text = ScreenWords.w("menu.seed", {"preset_lbl": preset_lbl if _setting_has("world") else String(theme_registry.get_pack(active_theme_id).get("name", active_theme_id)), "active_seed": int(schema_config.active_seed)})
+	if _preset_forecast_lbl == null or not is_instance_valid(_preset_forecast_lbl) or not _setting_has("world"):
 		return
 	var fc := schema_config.run_forecast(schema_config.active_seed, 0) if run_live else schema_config.get_last_forecast()
 	if fc.is_empty():

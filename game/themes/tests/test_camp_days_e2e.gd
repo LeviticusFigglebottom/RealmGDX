@@ -215,6 +215,16 @@ static func loose_ends(w: Dictionary, s: Dictionary) -> Array:
 		for a: Dictionary in st.get("acts", []):
 			for f: Variant in a.get("flags", []):
 				sets[String(f)] = true
+		if st.has("found"):
+			sets["found:" + String(st.id)] = true
+	for kind: String in ((s.get("quarry", {}) as Dictionary).get("kinds", {}) as Dictionary):
+		var q: Dictionary = s["quarry"]["kinds"][kind]
+		sets["felled:" + kind] = true
+		for f: Variant in (q.get("flags", []) as Array) + ((q.get("all", {}) as Dictionary).get("flags", []) as Array):
+			sets[String(f)] = true
+	for deed: String in (w.get("wrongs", {}) as Dictionary):
+		for f: Variant in w["wrongs"][deed].get("flags", []):
+			sets[String(f)] = true
 	for m: Dictionary in w.get("mornings", []):
 		for f: Variant in m.get("flags", []):
 			sets[String(f)] = true
