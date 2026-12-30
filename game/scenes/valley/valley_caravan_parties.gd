@@ -21,6 +21,10 @@ const ESCORT_NEAR_M := 18.0
 const ESCORT_LOST_M := 70.0
 const MEET_RADIUS_M := 6.0
 const ESCORT_FEE_CP := 30
+## Cloud W (COIN_FINDINGS 1): a cart seen home was offered again at once, thirty coppers and a good name for every 90 m, without end.
+## Its carters want him again after some days, and in one day he is hired twice.
+const ESCORT_AGAIN_DAYS := 3
+const ESCORTS_A_DAY := 2
 const RAID_BOUNTY_CP := 60
 const RAID_WOUND_HP := 12
 const RAID_HOARD := "caravan_wreck"
@@ -256,11 +260,31 @@ func begin_escort(slot: int, traffic_id: int) -> Dictionary:
 		return _done({"ok": false, "error": "this caravan was raided; nobody needs an escort for an empty cart"})
 	if _escorts.has(slot):
 		return _done({"ok": false, "error": "already escorting a caravan"})
+	var no := escort_refused(slot, traffic_id)
+	if no != "":
+		return _done({"ok": false, "error": no})
 	_escorts[slot] = {"traffic_id": traffic_id, "progress_m": 0.0, "last_s": float(p["s"])}
 	_st(traffic_id)["status"] = "escorted"
 	SettlementReasons.pin(session, slot, ScreenWords.w("valley.caravan_parties.escort_bound_for", {"destination": _place_name(int(p["destination"]))}), int(p["destination"]))  # B1: region on, where it is going
 	return _done({"ok": true, "action": "escort", "outcome": "escort_started", "traffic_id": traffic_id,
 		"caravan_id": int(p["caravan_id"]), "distance_m": ESCORT_DISTANCE_M})
+
+
+## Why the carters of this cart do not want him beside them now, in their words; "" when they do.
+func escort_refused(slot: int, traffic_id: int) -> String:
+	var today := _today()
+	var st: Dictionary = _state.get(traffic_id, {})
+	if today - int(st.get("seen_home_day", -ESCORT_AGAIN_DAYS)) < ESCORT_AGAIN_DAYS and int(st.get("seen_home_day", -1)) <= today:
+		return ScreenWords.w("valley.caravan_parties.no_more_company_wanted")
+	var n := 0
+	for k: Variant in _state:
+		var o: Dictionary = _state[k]
+		n += int(int(o.get("seen_home_day", -1)) == today and int(o.get("escorted_by", -1)) == slot)
+	return ScreenWords.w("valley.caravan_parties.walked_enough_today") if n >= ESCORTS_A_DAY else ""
+
+
+func _today() -> int:
+	return int(session.chronicle.call(&"get_tick")) / 1440 if session != null and session.chronicle != null else 0
 
 
 ## Lane N (ValleyShare): this cart is caravan `caravan_id`'s now (0: a carter of the valley, no Chronicle party), as when
@@ -327,6 +351,7 @@ func _finish_escort(slot: int, p: Dictionary) -> Dictionary:
 	var st := _st(tid)
 	st["status"] = "arrived"
 	st["escorted_by"] = slot
+	st["seen_home_day"] = _today()
 	var deed: Dictionary = {}
 	if session != null and cid != 0:
 		var dopts := {"caravan_id": cid, "advance_days": 0}

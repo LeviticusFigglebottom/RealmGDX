@@ -166,7 +166,7 @@
    "once_per_day": true,
    "effects": [
     {
-     "coin": 10
+     "coin": 18
     },
     {
      "tire": 240.0
