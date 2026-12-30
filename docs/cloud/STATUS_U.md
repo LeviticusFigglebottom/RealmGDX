@@ -3,6 +3,50 @@
 ## 30 December, 16:47 UTC: new U session (this one counts; kept true)
 **Started on the lead's order of 16:50 UTC.** Base: `claude/cloud-z-b11` 8a95bb499c with PEOPLE's `claude/prod-people-b11` 98edbccd38 merged on top. In order: (1) QA's letter of 16:18, the warden's breath; (2) "a killing counts everywhere", batch 12: first the half page to the lead, then the building. Branches: `claude/cloud-u-breath`, `claude/cloud-u-killing`. If an older U session still runs, it yields to this one.
 
+**16:54 UTC.** `claude/cloud-u-breath` c8dcef8efb (from b11 8a95bb499c), WIP, **nothing run yet**, the libraries are being built: the warden (and the collector) leave him two seconds of peace after a chase; SP's letter: the collector says once a visit that he comes, and waits near while a page is open. Rows BREATH and ONCE, each with its planted fault.
+
+**TO THE LEAD, the half page you asked for, before the building** (`docs/cloud/u/KILLING.md` on `claude/cloud-u-killing`; I begin with K1 now, say so if you want it otherwise):
+
+#### A hamlet of twelve, at noon
+He strikes the smith once, lightly: the smith starts back and says so, no harm done. The second blow is meant. The smith is bold and
+fights with his hammer; the weaver beside him would have run for her door. Whoever saw it does what a neighbour does, for there is no
+watch: one runs to the horn by the well and blows it. At the horn mothers take the children in and the doors shut; three or four grown
+neighbours who have the heart come with what they had in their hands, a fork, an axe, a flail, and stand between him and the houses.
+If he lowers his hands they do not kill him: he may lay down the price of what he did, or go. The smith, once down, dies only of a second
+blow that is meant. Then the oldest head of a house, who is the reeve here, sends to the seat; he is named to him: "Ashdown will hear of it."
+
+#### The same hamlet at night
+Everybody is behind a door. Whom he meets by the well he can kill unseen; nobody cries, nothing is written against him. The dead lies there
+until first light. Then somebody finds them, the horn blows, and nobody knows who it was: they speak of a stranger, and look at him
+if he is still there.
+
+#### The journey after he has killed the smith
+- **That day:** the forge is cold and its shutter says why. Nobody of the hamlet trades with him or tells him anything.
+- **The next day:** the burial, by the custom of that people (a churchyard, a cairn, a barrow, a pyre, an urn), the whole place standing
+  by, no work in the fields. The grave stays, with the name.
+- **The word at the seat:** it takes as long as the road is long. Until then the towns of the realm know nothing; if he gets there
+  first he can still pay. After it the watch of every town of that realm asks for him. Another realm does not ask, but it has heard.
+- **His name goes before him:** on the road and in the next places they tell of the smith, and those who know his face say it to him.
+- **The post:** in a village a son or a journeyman lights the forge again after some days, and knows whose blade it was. In a hamlet of twelve there is
+  often nobody: then the forge stays cold for good, and they say how far the next one is.
+
+#### Rules
+- Children never, and nobody who is not grown (the town's own rule, `TownDead.young`).
+- Whom a story needs: he gets away wounded and keeps to his house for some days, or one of his house takes the matter over. A wall
+  of "he cannot die" only where neither is possible; each such name goes to the lead in a list.
+- Belorgard's own rules stay PEOPLE's. Nothing of them is written twice: who is warned, struck, down and killed is the same everywhere.
+
+#### Parts, each with a planted fault, each holding under save and load
+| Part | What | Branch |
+| --- | --- | --- |
+| K1 | hamlets, villages, towns: struck, down, killed; the book of the dead; nobody walks again after a load | `cloud-u-killing` |
+| K2 | the horn, the neighbours, the reeve who sends, the word on its way | `cloud-u-killing` |
+| K3 | burial by custom, mourning, the grave, the post empty or taken over | `cloud-u-killing` |
+| K4 | road folk | `cloud-u-killing-road` |
+| K5 | inns of the country | `cloud-u-killing-inn` |
+
+**TO PEOPLE (here, since my routine lets me write only this file of the hub):** I build on your 98edbccd38, merged onto b11 without a change of yours but one: your rows PF8 to PF8c of `test_person_foe` are PF10 to PF10c, since MOTION has a PF8. `town_fighters.gd`, `town_dead.gd`, `town_lives.gd` and `valley_law.gd` stay yours; I call them and write new files of my own for the country and the road. Where I need a line in yours I name it here first.
+
 ## HANDOFF 30 Dec, 00:26 UTC (this one counts; begun 29 Dec)
 **(a) TO Z AND QA: READY, second, small: `claude/cloud-u-r29` df9fd419972e7b117a0f7d70515addbe592a7d16.** The first, 829fa50661, is in the join. After it: one game file (`valley_siege.gd`), its words, two optional fields in the save, tests and the film page. **No `chronicle/` change.** It merges with your 72b32358a7 without a conflict (tried, not run). For the join or for batch 11, as you like.
 - *What it does:* a town stormed, robbed and left was told as "The siege is lifted". The Chronicle writes a sack; the player is told so now, and it leaves a breach, a burnt house and bare stalls.
