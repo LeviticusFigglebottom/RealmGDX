@@ -100,10 +100,10 @@ func _stands_clear(id: String, clip: String, top: float, whole: float) -> float:
 	var end := _joints(m, clip, top)
 	var all := _off(first, end)
 	var clear := wind
-	for i in range(60, -1, -1):
-		if _off(_joints(m, clip, LordShow.wound(sp, clip, top * i / 60.0, wind)), end) > all * 0.25:
+	for i in range(240, -1, -1):
+		if _off(_joints(m, clip, LordShow.wound(clip, top * i / 240.0, wind)), end) > all * 0.25:
 			break
-		clear = wind * i / 60.0
+		clear = wind * i / 240.0
 	return wind - clear
 
 
