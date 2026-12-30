@@ -2,7 +2,26 @@
 - branch: claude/prod-worldgen-four-try1; run on 3d268baf; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 0 pass, 1 not green; SCRIPT ERROR 0
 
-**Taken by GT4: group A whole, all nine suites** (five since 15:07 UTC, the other four since 15:12). Groups B and C are free.
+**Taken by GT4: group A whole, all nine suites. In work.** Groups B and C are free.
+
+So far, every FAIL line uncut with the lines before it (the suite itself prints only the first twelve of the 33):
+
+### test_settlement_looks
+```
+       seed 1 settlement_hamlet_1: inn grows roundhouse, variant coaching_inn
+       seed 1 settlement_hamlet_2: inn grows roundhouse, variant wayside_inn
+       seed 1 settlement_hamlet_3: inn grows villa, variant inn_house
+       seed 1 settlement_hamlet_4: inn grows burrow, variant alehouse
+       seed 1 settlement_hamlet_5: inn grows burrow, variant alehouse
+       seed 2 settlement_hamlet_1: inn grows burrow, variant inn_house
+       seed 2 settlement_hamlet_3: inn grows roundhouse, variant alehouse
+       seed 2 settlement_hamlet_4: inn grows roundhouse, variant wayside_inn
+       seed 2 settlement_hamlet_5: inn grows roundhouse, variant wayside_inn
+       seed 3 settlement_hamlet_1: inn grows villa, variant inn_house
+       seed 3 settlement_hamlet_2: inn grows vent_house, variant wayside_inn
+       seed 3 settlement_hamlet_3: inn grows roundhouse, variant alehouse
+FAIL plots_of: 234 plots, every one sound (33 faults)
+```
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
