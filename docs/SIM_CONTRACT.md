@@ -2325,3 +2325,10 @@ Measured: 23 births, 23 deaths and 4 new houses a year to 1,000 people, so in a 
 - **Not voted on:** a crown, a temple, a chief; a seat a player holds; a realm with nobody to stand.
 
 Measured in 16 worlds over 6 years: 206 votes, another head in 19. Without a player there is none and every golden stands. Gate: `chronicle/tests/elections.sh`.
+
+### 20.25 Young people with names (2026-12-30, cloud PR, by the lead's word)
+When a town needed a new notable, `World::promote_from` raised the eldest grown person up to 55. From year 25 on nine in ten of the named were over fifty: hardly one wed, and a third to two thirds of the seats went to somebody who was not the heir.
+- Under `politics.model living` somebody from 22 to 45 is raised, whoever it falls to (the least `mix64` of house, birth and twin; no draw); only where there is none of that age the eldest, as before. The classic model is what it was.
+- Whoever has a name still counts at home as a mother or father (`demography`): their houses stood without a child otherwise, and a land lost up to 8 in 100 of its people.
+
+Measured (24 worlds of each preset, 200 years; docs/cloud/pr/YOUNG_NAMES.md): over fifty 87 to 40 in 100, weddings two to three times as many; people, wars, plots and fallen realms within chance. `chronicle/tests/young_names.cpp` counts it.

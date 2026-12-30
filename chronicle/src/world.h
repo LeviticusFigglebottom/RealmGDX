@@ -523,6 +523,7 @@ struct World {
     std::vector<Place> places;           // PLCE (staged, optional): settlements founded by players, in founding order
     std::vector<EntityId> lairs;         // lair Sites (MONSTERS); empty until the monster tables land
     std::vector<TownDays> town_days;     // by town; empty where no player lives (TDAY)
+    bool elders_only = false;            // tests: politics.model living raises the eldest again, as before 2026-12-30 (not saved, not hashed)
     bool town_days_off = false;          // tests: the old way for every town (not saved, not hashed)
     std::vector<std::pair<EntityId, Tick>>* reckoned = nullptr;   // tests, single thread: every household demography looked at, and when
     std::vector<i64> diagnostics;        // rejected inputs {tick, slot, seq, reason} (not saved, not hashed, §8.1)

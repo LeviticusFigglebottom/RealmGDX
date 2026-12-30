@@ -523,6 +523,24 @@ EntityId World::promote_member(EntityId hid, u32 mi, TagId role, EntityId liege,
     return pid;
 }
 EntityId World::promote_from(EntityId sid, TagId role, EntityId liege, EventId cause) {
+    // politics.model living (§20.25): somebody in the middle of life, 22 to 45, whoever it falls to (by a hash of their birth and house, no
+    // draw). By the eldest, as the classic model has it, nine in ten of the named were over fifty: nobody wed, hardly a ruler had a child.
+    if (P.politics_living && !elders_only) {
+        const Settlement& s = settlement(sid);
+        EntityId bh = 0; u32 bm = 0; u64 bk = ~0ull;
+        for (size_t hi = 0; hi < s.households.size(); ++hi) {
+            prefetch_household_ahead(s.households, hi);
+            const Household& h = household(s.households[hi]);
+            for (u32 i = 0; i < h.members.size(); ++i) {
+                const Member& m = h.members[i];
+                const Tick d = tick - m.birth_tick;
+                if (m.promoted_id || d < 22 * TICKS_PER_YEAR || d >= 46 * TICKS_PER_YEAR) continue;
+                const u64 k = mix64(mix64(h.id ^ (u64)m.birth_tick) + m.twin_index);
+                if (k < bk) { bk = k; bh = h.id; bm = i; }
+            }
+        }
+        if (bh) return promote_member(bh, bm, role, liege, cause);
+    }                                                    // nobody of that age: the eldest, as ever
     // The eldest unpromoted adult (18-55) of the town; ties: lowest household id, then member index.
     const Settlement& s = settlement(sid);
     if (s.eldest_ok) {

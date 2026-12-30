@@ -807,6 +807,7 @@ void demography(Ctx& c, int from, int to) {
     const Tick bt5 = tick - Y5, bt15 = tick - Y15, bt16 = tick - Y16, bt31 = tick - Y31;
     const Tick bt40 = tick - Y40, bt46 = tick - Y46, bt55 = tick - Y55, bt65 = tick - Y65;
     const Tick bt66 = tick - Y66, bt75 = tick - Y75, bt85 = tick - Y85;
+    const bool young_named = w.P.politics_living && !w.elders_only;
     for (size_t hi = 0; hi < s.households.size(); ++hi) {
         w.prefetch_household_ahead(s.households, hi);
         const EntityId hid = s.households[hi];
@@ -821,7 +822,13 @@ void demography(Ctx& c, int from, int to) {
         const Member* ms = h.members.data();
         for (u32 i = 0; i < nm; ++i) {
             const Member& mem = ms[i];
-            if (mem.promoted_id) { promoted = true; ++survivors; continue; }
+            if (mem.promoted_id) {
+                promoted = true; ++survivors;
+                // politics.model living (§20.25): whoever has a name is still somebody's mother or father at home. While the eldest were raised it
+                // hardly mattered; now their houses stood without a child, and a land lost up to eight in a hundred of its people.
+                if (young_named && mem.birth_tick <= bt16) { if (mem.sex == 1) { if (mem.birth_tick > bt46) fem = true; } else if (mem.birth_tick > bt66) male = true; }
+                continue;
+            }
             const Tick bt = mem.birth_tick;
             const int br = bt > bt40 ? (bt > bt15 ? (bt > bt5 ? 0 : 1) : 2)
                          : (bt > bt65 ? (bt > bt55 ? 3 : 4) : (bt > bt75 ? 5 : (bt > bt85 ? 6 : 7)));
