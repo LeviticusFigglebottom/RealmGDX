@@ -483,19 +483,35 @@ func close_row() -> void:
 	_today["log1"] = out.log.size()
 	_today["wall_s"] = Time.get_ticks_msec() / 1000
 	_today["errors"] = p.trap.count
+	_today["mem_mb"] = [OS.get_static_memory_usage() >> 20, _rss_mb(), int(Performance.get_monitor(Performance.OBJECT_COUNT))]
 	rows_of_days.append(_today)
 	out["days"] = rows_of_days
-	print("== DAY %d: purse %d -> %d %s, hp %d, open %d, events %d, did %s" % [_today["day"], _today["purse0"], _today["purse1"], str(_src), _today["hp1"], (_today["open"] as Array).size(), ev.size(), " / ".join(PackedStringArray(_today["did"]))])
+	print("== DAY %d: purse %d -> %d %s, hp %d, open %d, events %d, mem %s, did %s" % [_today["day"], _today["purse0"], _today["purse1"], str(_src), _today["hp1"], (_today["open"] as Array).size(), ev.size(), str(_today["mem_mb"]), " / ".join(PackedStringArray(_today["did"]))])
 	write_all()
+
+
+## What the whole process holds, MB (Linux; -1 elsewhere).
+static func _rss_mb() -> int:
+	var f := FileAccess.open("/proc/self/status", FileAccess.READ)
+	while f != null and not f.eof_reached():
+		var l := f.get_line()
+		if l.begins_with("VmRSS:"):
+			return int(l.trim_prefix("VmRSS:").strip_edges().get_slice(" ", 0)) / 1024
+	return -1
 
 
 # ------------------------------------------------------------------ F5, F9
 
 func snapshot() -> Dictionary:
 	var s := v.session
-	return {"purse": p.purse(), "minute": int(s._current_chronicle_tick()), "hp": roundi(v.player_actor.hp), "quests": str(p.quests()), "items": str(p.items()), "skills": str(p.skills()),
-		"deeds": (s.deeds.log as Array).size() if s.deeds != null else -1, "goods": str(goods()), "house": ValleyHomestead.of(v).phase(v.local_slot), "marks": str(_marks().keys()),
+	return {"purse": p.purse(), "minute": int(s._current_chronicle_tick()), "hp": roundi(v.player_actor.hp), "quests": str(p.quests()), "items": _plain(p.items()), "skills": _plain(p.skills()),
+		"deeds": (s.deeds.log as Array).size() if s.deeds != null else -1, "goods": _plain(goods()), "house": ValleyHomestead.of(v).phase(v.local_slot), "marks": str(_marks().keys()),
 		"events": int(s.chronicle.call(&"event_count")), "homes": str(ValleyHomes.of(s).to_dict(v.local_slot) if ValleyHomes.of(s) != null else {}).md5_text()}
+
+
+## A table's words whatever the order it was filled in: a load may list the same things otherwise.
+static func _plain(d: Dictionary) -> String:
+	return JSON.stringify(d, "", true)
 
 
 func save_and_load() -> void:
