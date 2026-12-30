@@ -1177,3 +1177,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 14:30 UTC: GT3 takes of 1230_142919_worldgen (b03e855c): test_every_script_loads test_campcraft_hearth_integrated test_earth_ground. Results in RES_1230_142919_worldgen_gt3.md.
 - 2026-12-30 14:30 UTC: heartbeat (running: 1230_140802_motion_gt3 test_seated_arms, 1230_142719_people_gt3 test_struck_people, 1230_140802_motion_gt3 test_every_script_loads; 10 waiting)
 - 2026-12-30 14:32 UTC: GT3 takes of 1230_142919_worldgen (b03e855c): test_every_script_loads test_earth_ground test_dg_earth_e2e test_campcraft_hearth_integrated. Results in RES_1230_142919_worldgen_gt3.md.
+- 2026-12-30 14:33 UTC: GT3 takes of 1230_143219_rooms (b7c066f7): test_site_shell test_vault_interior_cut test_every_script_loads test_valley_site_dungeon_mount. Results in RES_1230_143219_rooms_gt3.md.
