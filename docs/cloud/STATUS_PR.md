@@ -1,6 +1,10 @@
 # STATUS PR
 
 **2026-12-30, 03:22 UTC: new session started.** Order of 30 December: `claude/cloud-pr-r29` on `claude/cloud-z-r29` 2d2800f270; thirty days in a world, the six worlds beside each other, faults, lives2 and plots onto this base.
+**04:20 UTC, in work.** `claude/cloud-pr-r29`: the month's player `game/tests/pr/pr_month.gd` (worker, fighter, trader; F5 and F9 every fifth evening) and its table `tools/pr_worlds/month_table.py`. No month is finished yet: three runs were killed for memory on my own box (one game grows to 5.5 or 6 GB, the box bears 14), and begin again.
+- *Mended on the way, each with a planted fault:* a townsman said "ever since caravanlost at Belorgard", and blamed a lost caravan for iron being cheap; "You wait 7 h. It is 18:00" was told again at 19:17.
+- *Plots and lives2 on this base:* `claude/cloud-pr-plots12` 9dd29ab906, one clash (a test's words). `chronicle_ci` all portable gates pass; its game suites run now. It needs new DLLs.
+- *For Z, on 2d2800f270 without me:* `test_list_guard` is red, `scenes/valley/tests/test_site_level_ahead.gd` stands in no list.
 
 ## HANDOFF 25 December, 20:45 UTC (the owner's word: finish and pause; this section wins over all below)
 
