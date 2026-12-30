@@ -258,7 +258,7 @@ func view() -> Rect2:
 func _target() -> Rect2:
 	var r := sheet_rect()
 	var sz := size.max(Vector2(16, 16))
-	var span := NEAR_SPAN_M if near else r.size.y * 1.05
+	var span := NEAR_SPAN_M if near else r.size.y * 1.03
 	var vs := Vector2(span * sz.x / sz.y, span) if sz.x >= sz.y or not near else Vector2(span, span * sz.y / sz.x)
 	if not near and vs.x < r.size.x * 1.03:
 		vs *= r.size.x * 1.03 / vs.x
@@ -280,7 +280,7 @@ func _focus() -> Vector2:
 ## Closer (`by` under 1) or farther off, the place under `px` staying where it is.
 func zoom_at(px: Vector2, by: float) -> void:
 	var v := _target()
-	var span := clampf(v.size.y * by, CLOSEST_M, sheet_rect().size.y * 1.05)
+	var span := clampf(v.size.y * by, CLOSEST_M, sheet_rect().size.y * 1.03)
 	var at := v.position + px / size * v.size
 	_free_at = at + (v.get_center() - at) * (span / v.size.y)
 	_free_span = span
@@ -414,7 +414,8 @@ func _lay_out() -> Array[Dictionary]:
 	for w: Dictionary in out:
 		w["label"] = Rect2()
 		# A house's name belongs to its own sign: led from the edge of all that lies there, it began at the town's far side, in the road.
-		w["pile"] = w["mark"] if w["what"] == "landmark" and not planted_pile else _pile(w, out)
+		# His quest's too, and who asks for him: beside the pile's edge it was three signs away from its banner and had no line.
+		w["pile"] = w["mark"] if w["what"] in ["landmark", "goal", "call"] and not planted_pile else _pile(w, out)
 	var named: Array[Dictionary] = out.duplicate()
 	var names: Array[Rect2] = []
 	var leads: Array[PackedVector2Array] = []
@@ -429,7 +430,7 @@ func _lay_out() -> Array[Dictionary]:
 		var c := m.get_center()
 		var spots := _round(m, ts)
 		var must: bool = w["what"] in ["town", "goal", "dungeon"] or (int(w["id"]) == selected_id and selected_id != 0)      # its name stands whatever the crowd
-		for k2: float in ([16.0, 34.0, 56.0, 80.0, 110.0] if must or int(w["rank"]) <= 1 else [16.0, 34.0]):              # no room beside it: a little farther off
+		for k2: float in ([16.0, 34.0, 56.0, 80.0, 110.0] if must or int(w["rank"]) <= 1 else ([16.0, 34.0, 56.0, 80.0] if w["what"] == "landmark" and String(w.get("sign", "")) != "" else [16.0, 34.0])):              # no room beside it: a little farther off
 			for q: Vector2 in [Vector2(0, 1), Vector2(0, -1), Vector2(1, 0), Vector2(-1, 0), Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1), Vector2(1, 0.5), Vector2(-1, 0.5), Vector2(1, -0.5), Vector2(-1, -0.5), Vector2(0.5, 1), Vector2(-0.5, 1), Vector2(0.5, -1), Vector2(-0.5, -1)]:
 				spots.append(c + q * (m.size * 0.5 + ts * 0.5 + Vector2.ONE * k2) - ts * 0.5)
 		if must:                                          # from the middle of a crowd it may be any way out
@@ -476,6 +477,8 @@ func _lay_out() -> Array[Dictionary]:
 			var lead := lead_of({"mark": w["mark"], "pile": m, "label": r, "beside": t[3]})
 			var hits := 10 * (leads.filter(func(l: PackedVector2Array) -> bool: return struck(r, l)).size() + names.filter(func(q: Rect2) -> bool: return struck(q, lead)).size())
 			for o2: Dictionary in out:
+				if m == w["mark"] and (o2["mark"] as Rect2).intersects(m):
+					continue                              # it lies on this very sign: every line from it comes out from under that
 				if o2 != w and struck((o2["mark"] as Rect2).grow(-2.0), lead):
 					hits += 1 if o2["what"] == "hint" else 10
 			if hits > 0:

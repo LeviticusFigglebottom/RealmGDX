@@ -15,6 +15,7 @@ extends SceneTree
 ##   CM18 somebody who asks for him has a sign and a short name, and is never the place he stands by; planted: taken for a place
 ##   CM19 his own arrow lies over everything, also over the banner of his quest
 ##   CM22 a house's name stands by its own sign or is led to it; planted: led from the edge of the whole pile
+##   CM23 the quest's name touches its own banner or is led to it, whatever lies there; planted: it stands by the pile's edge without a line
 ##   CM21 the whole country has the window to itself, the column folds away; planted: under title and tabs it is small
 ##   CM20 the column: where he stands, his quest (name, how far, which way, what to do), his marks, then the chosen place
 ##   CM17 the quest's name stands by its banner, in two lines rather than at the end of a long one
@@ -77,12 +78,49 @@ func _overlaps(rows: Array, shape: Vector2) -> Array:
 	return out
 
 
+## His quest is the inn, he stands before it, somebody asks for him there and his mark is set: the quest's name touches its own banner, or a
+## line leads to that very banner.
+func _quest_at_its_banner(canvas: Control, inn: Dictionary) -> void:
+	var script := canvas.get_script() as GDScript
+	var adrift := {false: [], true: []}
+	var sheets := 0
+	for old: bool in [false, true]:
+		script.set(&"planted_pile", old)
+		for shape: Vector2 in SHAPES:
+			for span: float in [1400.0, 330.0, 260.0, 210.0]:
+				var c := script.new() as Control
+				for k: StringName in [&"near", &"ground", &"finer", &"places", &"lands", &"to_come", &"words", &"name_font", &"small_font"]:
+					c.set(k, canvas.get(k))
+				var at: Vector2 = inn["at"]
+				c.set(&"hero", {"at": at + Vector2(8, 10), "yaw": 0.0})
+				c.set(&"goal", {"at": at, "title": "Down the Meadow Road"})
+				var mine: Array[Dictionary] = [{"at": at + Vector2(9, 8), "kind": "mark", "sign": "shelter", "label": "Shelter"}]
+				c.set(&"pins", mine)
+				c.size = shape
+				c.set(&"_free_span", span)
+				c.set(&"_free_at", at)
+				for r: Dictionary in c.call(&"layout"):
+					if r["what"] == "goal":
+						sheets += int(not old)
+						var l: Rect2 = r["label"]
+						var m: Rect2 = r["mark"]
+						var line: PackedVector2Array = script.call(&"lead_of", r)
+						var led := not line.is_empty() and m.grow(3.0).has_point(line[0]) and l.grow(1.0).has_point(line[1])
+						if not l.has_area() or not led and not l.grow(12.0).intersects(m):
+							adrift[old].append([shape, span, l, m, line])
+				c.free()
+	script.set(&"planted_pile", false)
+	u.check(sheets >= 8 and adrift[false].is_empty(), "CM23: in a crowd of signs the quest's name touches its banner or is led to it, on %d sheets" % sheets, adrift[false])
+	u.check(not adrift[true].is_empty(), "CM23 planted: by the pile's edge it has neither", adrift[true])
+
+
 ## He stands at the inn's door, in the middle of the town: its name stands by its own sign, or a line leads to that very sign.
 func _names_at_their_signs(page: MapScreen, canvas: Control) -> void:
 	var inn: Array = ((page.get(&"_chart") as Dictionary)["places"] as Array).filter(func(p: Dictionary) -> bool: return String(p.get("sign", "")) == "mug")
 	u.check(inn.size() == 1, "CM22: the inn is on his map", inn.size())
 	if inn.size() != 1:
 		return
+	_quest_at_its_banner(canvas, inn[0])
 	var script := canvas.get_script() as GDScript
 	var adrift := {false: [], true: []}
 	var named := {false: 0, true: 0}
