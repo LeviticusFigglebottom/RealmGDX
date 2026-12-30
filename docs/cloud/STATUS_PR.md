@@ -17,7 +17,13 @@
 **Red:** `test_pleas_play` 3 of 7 (before me: SP, MQ); `test_inn_town` IT2 on plots12 (old, X).
 **Not run or seen:** the core list, a window, a GPU, a picture.
 **Traps:** this box bears 14 GB and one long game grows to 6.4: two games, and nothing at all beside them, no lint either (four runs of mine died of it). A script that goes to a story's mark once measures its own laziness.
-**Waiting for:** the lead, three questions in INBOX_LEAD of 11:45.
+**The lead's answers of 30 December (third day, a log owed, a second month) are read. In work, for batch 12:**
+| Work | Branch | State |
+|---|---|---|
+| The third day: the morning after every ending of a world's own story somebody comes because of it (42 endings, both themes) | `claude/cloud-pr-third-day` (on read6 ef1768b173) | WIP; engine, lines and theme suites green; the played ones are running |
+| A log owed for three evenings | `claude/cloud-pr-log-owed` (on read6 ef1768b173) | WIP; suites queued |
+| The second month, one page with MQ | | being written |
+Two more lives of the month died of memory at 11:50, by my own tests beside them; they are queued again.
 
 ## HANDOFF 25 December, 20:45 UTC (the owner's word: finish and pause; this section wins over all below)
 
