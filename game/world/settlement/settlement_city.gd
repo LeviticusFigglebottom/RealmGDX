@@ -714,6 +714,8 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 		r = r.duplicate()
 		r["footprints"] = feet
 	var seat := SeatPlan.here(r, tier, culture, bool((pf.get("facts", {}) as Dictionary).get("seat", false)))            # cloud CT: a realm's seat has its people's own ground, not the common ward
+	if seat == "great" and String((pf["hamlet"] as Dictionary).get("ruled_by", "")) == "governor":
+		seat = "small"                         # a governor's court, in however large a city
 	if seat == "small" and not is_town:
 		r = SeatPlan.on_bodies(r, culture)
 	cx.r = r

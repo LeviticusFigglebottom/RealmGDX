@@ -2802,6 +2802,8 @@ static func plan_for(session: Object, settlement_id: int, seed_v: int, opts: Dic
 			if gs is Object and (gs as Object).get("config_overrides") is Dictionary:
 				over = (gs as Object).get("config_overrides")
 			var rows: Array = (ch as Object).call(&"get_settlements")
+			if session.get("country_rev") is int:
+				rows = RegionPlanInputs.with_rulers(rows, ch as Object, settlement_id, int(session.get("country_rev")))
 			var lay := RegionLay.register(session)            # the numbers this journey's country was first laid from
 			if lay != null:
 				rows = lay.rows(RegionLay.key_of(seed_v, settlement_id), rows)

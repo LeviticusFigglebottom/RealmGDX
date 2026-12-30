@@ -667,6 +667,8 @@ static func profiles(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 		var fx: Dictionary = facts.get(int(hm.get("settlement_id", 0)), {})
 		if i < tool_facts.size():
 			fx = fx.merged(tool_facts[i], true)
+		if String(hm.get("ruled_by", "")) == "governor":      # no capital lies near enough to ride to: the realm's governor has a hall here (RegionPlanner._choose_seat)
+			fx = fx.merged({"seat": true}, true)
 		if hm.has("of"):                                    # how its village fares, not what stands there: the hall, the smith and the ruins are the village's
 			var kept := {}
 			for k0: String in ["prosperity", "culture"]:
@@ -1367,6 +1369,8 @@ static func finish_place(cx: _Ctx, pf: Dictionary, r: Dictionary, plan: Dictiona
 		"pattern": String(pf["pattern"]), "landmark": String(pf.get("landmark", "")), "inn": String(inn_v.get("id", "")), "fit": pf["fit"], "buildings": buildings, "centre_pieces": pieces,
 		"lamps": lamps, "streets": street_recs, "fields": fields, "sites": sites.map(func(x: Dictionary) -> String: return String(x["id"])),
 		"max_reach": max_reach, "misses": cx.why}
+	if hm.has("ruled_by"):
+		rec["ruled_by"] = String(hm["ruled_by"])              # "realm": its ruler sits here; "governor": one who rules in the ruler's name
 	for k8: String in TownNiches.KEYS:
 		if pf.has(k8):
 			rec[k8] = pf[k8]

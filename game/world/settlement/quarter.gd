@@ -103,9 +103,9 @@ static func towns() -> Dictionary:
 
 
 ## What such a country has over the region's rules (RegionPlanInputs).
-static func region() -> Dictionary:
+static func region(part := "region") -> Dictionary:
 	var v: Variant = ThemeData.load_json(GROUND)
-	return (v as Dictionary).get("region", {}) if v is Dictionary else {}
+	return (v as Dictionary).get(part, {}) if v is Dictionary else {}
 
 
 ## How a place of this tier is laid as quarters; {} where the country has none, or the tier is not laid out so yet.

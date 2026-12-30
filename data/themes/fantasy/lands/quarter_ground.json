@@ -288,6 +288,7 @@
    "through_share": 0.34
   }
  },
+ "region_towns": {"far": {"seat": {"reach_k": 1.6, "outline_m": 260, "relief_m": 27, "edge_m": 520}}},
  "names": {
   "farmyard": ["%s Grange", "%s Crofts", "Nether %s"],
   "mill_yard": ["%s Mill", "%s Mill End"],

@@ -28,6 +28,7 @@ signal quit_requested()
 const GRAPHICS_QUALITY_SCRIPT_PATH := "res://polish/graphics_quality.gd"
 const SETTINGS_WINDOW_PATH := "res://ui/settings_window.gd"
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
+const RegionPlanInputs := preload("res://world/region/region_plan_inputs.gd")
 const L10nRuntimeBridgeT := preload("res://ui/l10n_runtime_bridge.gd")
 const TitleBackdropT := preload("res://scenes/menu/title_backdrop.gd")
 const TownNameT := preload("res://scenes/valley/town_name.gd")
@@ -2810,7 +2811,7 @@ func _land_of(settlement_id: int, word: String) -> String:
 ## The places this journey may begin in (JourneyPlaces), the hub first.
 func open_start_places(roster: Array) -> Array[Dictionary]:
 	var ch: Object = watch_mode.ch
-	var open := journey_places.open(roster, ch.call(&"get_settlements") if ch != null else [], schema_config.active_seed, _world_rules(), schema_config.knobs_by_key, not _on_origin_page())
+	var open := journey_places.open(roster, RegionPlanInputs.with_rulers(ch.call(&"get_settlements"), ch, int(roster[0].get("id", 0)) if not roster.is_empty() else 0, RegionSwitch.for_new()) if ch != null else [], schema_config.active_seed, _world_rules(), schema_config.knobs_by_key, not _on_origin_page())
 	return open if _crown_home == 0 else open.slice(0, 1)     # a ruler begins in the capital
 
 

@@ -1459,6 +1459,7 @@ $godotSuites = @(
     @{ Name = "test_place_ground"; Script = "res://world/region/tests/test_place_ground.gd" },
     @{ Name = "test_place_room"; Script = "res://world/region/tests/test_place_room.gd" },
     # Cloud CT (the lead, 30 December): each people's seat of a realm, its wall closed but for its gates, every door reached.
+    @{ Name = "test_seat_in_reach"; Script = "res://world/region/tests/test_seat_in_reach.gd" },
     @{ Name = "test_seats"; Script = "res://world/settlement/tests/test_seats.gd" },
     @{ Name = "test_small_village"; Script = "res://world/settlement/tests/test_small_village.gd" },
     @{ Name = "test_settlement_voice"; Script = "res://world/settlement/tests/test_settlement_voice.gd" },
