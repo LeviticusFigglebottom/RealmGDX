@@ -115,22 +115,22 @@ static func after(t: Variant, p: Variant, m: PlaceMoment) -> bool:
 	var h: Node3D = m.get_thing("house0")
 	if h == null:
 		return false
-	var inn := h.global_transform * Vector3(0.6, 0.6, 0.3)       # in at the open door, and a floor to stand on
-	var out := h.global_transform * Vector3(-0.5, 0.6, 3.2)
+	var inn := h.global_transform * Vector3(0.6, m.FOOTING + 0.1, 0.3)       # in at the open door, and a floor to stand on
+	var out := h.global_transform * Vector3(-0.5, m.FOOTING, 3.2)
 	var side := signf(m.local(out).x)
-	for by: Array in [[], [[side * 14.5, 11.0], [side * 14.5, m.local(out).y]], [[-side * 14.5, 11.0], [-side * 14.5, -14.5], [side * 14.5, -14.5], [side * 14.5, m.local(out).y]]]:
-		for w: Array in by:                                   # round the roofs and the boards, when straight on something stands
+	for by: Array in [[[side * 14.5, 11.0], [side * 14.5, m.local(out).y]], [[-side * 14.5, 11.0], [-side * 14.5, -14.5], [side * 14.5, -14.5], [side * 14.5, m.local(out).y]]]:
+		for w: Array in by:                                   # round the outside: straight on, the boards lead him up into the loft
 			await p.walk_keys(m.at(float(w[0]), float(w[1])), 1.0, 25.0)
 		await p.walk_keys(out, 0.4, 20.0)
 		if m.flat(m.me(), out) < 0.8:
 			break
 		print("    to the door: he is at %s, it is at %s" % [m.local(m.me()), m.local(out)])
-	await p.walk_keys(h.global_transform * Vector3(-0.5, 0.6, 1.4), 0.35, 12.0)
+	await p.walk_keys(h.global_transform * Vector3(-0.5, m.FOOTING + 0.1, 1.4), 0.35, 12.0)
 	await p.walk_keys(inn, 0.35, 12.0)
 	var a: Vector3 = p.v.player_actor.global_position
-	var g := PlaceMoments.ground(m.lv, inn)
+	var g := inn.y - 0.1
 	var ray := PhysicsRayQueryParameters3D.create(Vector3(inn.x, g + 0.3, inn.z), Vector3(inn.x, g + 1.9, inn.z), 1)      # room for a man (`foot` looks from above the ceiling)
 	ray.exclude = [(p.v.player_actor as CollisionObject3D).get_rid()] if p.v.player_actor is CollisionObject3D else []
 	var room: bool = p.v.player_actor.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
-	t._gate("DV9", m.flat(a, inn) < 0.6 and absf(a.y - g) < 0.7 and room, "one can go into the house that stayed, and stand in it", "he is %.1f m from its middle" % m.flat(a, inn))
+	t._gate("DV9", m.flat(a, inn) < 0.6 and absf(a.y - g) < 0.3 and room, "one can go into the house that stayed, and stand in it", "he is %.1f m from its middle, %.2f over its floor" % [m.flat(a, inn), a.y - g])
 	return m.has_thing("light0") and not m.has_thing("table") and m.spots().is_empty()

@@ -93,11 +93,11 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 ## 0.7 m under that, so that nobody came up (found by keys on seed 5).
 static func _foot(c: PoiCanvas, top: Vector2, d: Vector2) -> void:
 	var hw := 0.625
-	for k in range(c.vk(top.y - 1.0), c.vk(top.y + 3.8)):
-		for i in range(c.vi(top.x - 3.6), c.vi(top.x + 3.6)):
+	for k in range(c.vk(top.y - 1.0), c.vk(top.y + 5.8)):
+		for i in range(c.vi(top.x - 5.2), c.vi(top.x + 5.2)):
 			var p := Vector2((float(i - c.cx) + 0.5) * PoiCanvas.S, (float(k - c.cz) + 0.5) * PoiCanvas.S) - top
 			var t := p.dot(d)
-			if t < -0.05 or t > 3.6 or absf(p.x * d.y - p.y * d.x) > hw:
+			if t < -0.05 or t > 5.6 or absf(p.x * d.y - p.y * d.x) > hw:
 				continue
 			var y := c.gy + int(roundf((BOARDS - t * 0.5) * PoiCanvas.INV)) - 1
 			var l := c.ground_at(i, k)
