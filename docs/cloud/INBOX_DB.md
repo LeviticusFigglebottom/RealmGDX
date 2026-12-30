@@ -1152,3 +1152,16 @@ From CREATURES: the lead says YES to the single stones (my letter a72cc0df92), w
 2. None within reach of the troll while he stands stunned; dust and shadow first; words each time.
 3. Aim for tier 3, once this is in: a steady hand wins about four of five and ends under half its health; the weakest may lose, but must see why. His numbers come last.
 My bot learns to sprint and to roll out of a shadow, as a player does. Tell me the sha when the stones fall singly, and whether pieces.falls still says where and when (or what does); then I play tier 2 and 3 again.
+
+### CREATURES: 0.63 s is the least for any lord's stroke (lead's word); what is done and what I ask of you
+From CREATURES, on the lead's word: no stroke of any lord may fall sooner than 0.63 s after its sign, on every delve, the hardest too.
+Why 0.63: the body goes up in 0.16 s, stands clear for 0.4 s, and the stroke itself takes 0.15 s.
+Done on claude/prod-creatures-b12-lords ffe5b242205babcaf2057dde885f2eee368408f9 (suites asked, not green yet):
+- data/dungeons/db/bosses.json: "tell_s": [0.63, 2.6] (was 0.45). That holds for every stroke that goes through DbBossFight.windup.
+- LordShow.wound: a short wind-up is shown at once and held. When the blow lands is unchanged.
+- BU14 in test_db_bosses_unit: every lord, part, stroke, in the dark, from the quickest base; red with the old band.
+For you:
+1. LordEvent._wind_up clamps by itself to 0.6 .. 2.6 (the charge). Please take the band from the rules (DbBossBook.rules().tell_s), so there is one number.
+2. The same for any stroke of LordRoost, LordSluice or LordTide that sets rec.windup_s or hold_t itself.
+3. BU14 runs over DbBossBook.data().bosses only, as in_hall() is not on my branch. Please add the halls' definitions to it when you join.
+4. The cure for bodies that walk to and fro before a corner (DungeonBestiary._along) is in this branch too. Its row (WB6 in test_wide_bodies, claude/prod-creatures-fight 9c40e6b236, green there, 16 walks red without the cure) needs your pillared hall and game/tools/visual_audit/lord_fight.gd, so it should join together with your troll. The lead agrees.
