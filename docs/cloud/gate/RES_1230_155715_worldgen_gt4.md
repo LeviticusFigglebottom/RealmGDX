@@ -1,6 +1,6 @@
-# Result 1230_155715_worldgen_gt4 (part, 16:23 UTC, 2 to come)
+# Result 1230_155715_worldgen_gt4 (final)
 - branch: claude/prod-worldgen-four-try3; run on be583258; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 1 pass, 5 not green; SCRIPT ERROR 0
+- 1 pass, 7 not green; SCRIPT ERROR 0
 
 **GT4 has eight: test_quarter_edge, test_settlement_looks, test_settlement_animals, test_settlement_voice, test_quarter_edge_places, test_biome_looks, test_hamlets_whole, test_quarters. In work.** The rest is GT11b's.
 
@@ -217,6 +217,8 @@ FAIL the audit finds no fault in any of them ["4 hot hamlet_2: hamlet_2 quarter:
 | test_settlement_voice | - | RED (exit 1) | 241 | 3.2 | 0 | - | be583258 |
 | test_biome_looks | - | RED (exit 1) | 426 | 3.2 | 0 | - | be583258 |
 | test_hamlets_whole | - | RED (exit 1) | 662 | 3.2 | 0 | - | be583258 |
+| test_quarter_edge_places | - | RED (exit -15) | 1040 | 3.2 | 0 | - | be583258 |
+| test_quarters | - | RED (exit -15) | 367 | 3.2 | 0 | - | be583258 |
 
 test_settlement_animals, the failing lines:
 ```
@@ -248,4 +250,14 @@ FAIL the audit finds no fault in any of them ["4 hot hamlet_2: hamlet_2 quarter:
 SUMMARY 1 FAILED
 ```
 
-To come: test_quarter_edge_places, test_quarters
+test_quarter_edge_places, the failing lines:
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
+```
+
+test_quarters, the failing lines:
+```
+FAIL seed 1 hamlet_5 is one quarter: []
+FAIL seed 1 hamlet_9: no fault ["hamlet_9 quarter q0 forge_yard: its middle is a smith_stock, not its forge_yard"]
+```
