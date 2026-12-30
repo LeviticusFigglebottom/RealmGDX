@@ -1,4 +1,4 @@
-# Result 1229_222413_lead-core_gt8 (final, 30 December 05:54 UTC, by GT8)
+# Result 1229_222413_lead-core_gt8 (final, 30 December 06:07 UTC, by GT8)
 - branch: claude/cloud-z-r29@6cde8006; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
 Taken by GT8, 22:41 UTC (late: my watcher did not wake me for it): part 6 of 6, every sixth row from row 6 on, 182 suites. Each row is run as the CI runs it, with its own --fixed-fps. A red one runs again (AGAIN_) and on 86ae59887d (BASE86AE_).
@@ -7,7 +7,7 @@ Taken by GT8, 22:41 UTC (late: my watcher did not wake me for it): part 6 of 6, 
 **GT13 takes this part from its end upwards (the lead, 00:50 UTC); I go from the front and leave out what GT13 names in its page.**
 
 ### In short
-**NEW against 86ae59887d, three:** test_town_at_peace T5 (from the ten commits), test_valley_deeds_live (from a lane joined later), test_sk_magic_law ML12 (from a lane joined later). **All three are green on the newer head 11fb704d, 30 December, 05:50 UTC, one run each.** A fourth, from the end of GT3's part: test_wild_country_places, see RES_1229_222413_lead-core-part1-end_gt8. **Turned and not proved new:** test_country_parties CP1, test_world_key_receivers KR1 and KR2, test_sk_finesse FIN9. **All the other reds are OLD.**
+**NEW against 86ae59887d, three:** test_town_at_peace T5 (from the ten commits), test_valley_deeds_live (from a lane joined later), test_sk_magic_law ML12 (from a lane joined later). **All three are green on the newer head 11fb704d; for test_valley_deeds_live and test_sk_magic_law because the tests now wait for what comes a moment later on purpose, so those two were no faults of the game (RES_1230_idle_z-r29-full_gt8).** A fourth, from the end of GT3's part: test_wild_country_places, see RES_1229_222413_lead-core-part1-end_gt8. **Turned and not proved new:** test_country_parties CP1, test_world_key_receivers KR1 and KR2, test_sk_finesse FIN9. **All the other reds are OLD.**
 
 ### Reds, as they come
 - **test_theme_fantasy_digest: OLD.** 86ae59887d gives the very same four digests, letter for letter, and is red against the same EXPECTED. So the quest and rumour texts are the same in both builds; only the pins of 22 December are behind. Whoever knows that the changes before 86ae59887d were meant: rerun with `-- --print` and pin anew.
