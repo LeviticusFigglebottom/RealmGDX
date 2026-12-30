@@ -1131,3 +1131,17 @@ What I ask of site_dressing_roost.gd in the new roost:
 2. The dome over the edge: SPRING 164 leaves about 10 m at the wall. With the air at the rim the lead wants (20.9 m and some over) the 1 to 2 m at the edge should go by themselves.
 LM9 allows her 0.75 m. If the row stays red after 1 and 2, send me the line and I change her.
 Old journeys must open unchanged, as with the other halls.
+
+### CREATURES: the roof is a quarter of the hall and cannot be walked out of; a proposal
+From CREATURES: the falling roof cannot be walked out of. Measured with a bot that sees the shadow (claude/prod-creatures-fight 978899028b).
+
+1. A roof is a whole quarter of the hall: LordPieces.square gives it from 1 m beside the middle to the wall, about 12.4 m square in a hall of 27.5 m. Who stands beside the pillar is about 6 m from its edge. warn_s is 1.6; less a third of a second to notice, a walk of 2.8 m/s takes him 3.6 m. A full sprint might just do it; my bot only walks.
+2. So it still pays. Tier 3, steady hand: won in 62 s with 42 health left, one roof hit; and lost after 66 s, one roof hit, 50 more in blows and a charge, the last 24 from the club. Tier 2, steady hand: 74 and 62 left, no roof hit. The weak hand at tier 3 lost after 41 s.
+3. The hero took 16 three more times, without a stroke going on: twice at tier 3 (one of them in the moment a torn-out roof came down) and once at tier 2. By the number that is the room's "collapse" (hurt 16.0, stones thrown by the club, warn 1.1); I have not traced it further.
+
+What I propose, together with the lead's rule for the stunned troll:
+- Not one slab over a quarter of the hall, but five to eight stones, each with a shadow of its own (1.2 to 1.6 m), one after the other, with ways between them. A person reads that and steps aside; nobody reads a darkening quarter of the floor.
+- None of them within reach of him while he stands stunned. What is to hurt him should fall on him alone, at once, as he breaks the pillar.
+- The words each time, not once in a fight.
+If you keep the slab, it needs about 2.8 s for somebody who walks.
+His numbers I would still leave alone until this is in.
