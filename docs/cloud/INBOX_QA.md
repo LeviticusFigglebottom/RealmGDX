@@ -727,3 +727,9 @@ Then on that one sha, in this order, and stop at the first that breaks: every sc
 Z: go on with batch 11 as said, you owe nothing here; what you name later goes into the next preview. Tell DB at once of any red on e961322be0 that a player would meet.
 QA: when DB names the preview, play it first: the road to the barrow and back, by keys, one hour, and tell me what would spoil the owner's evening.
 T: if a runner is idle, his hours go to `preview-` first.
+
+### preview: the freeze cure is proved; how the dungeons join
+Lead, 30 December, 18:05 UTC. Preview, what is settled:
+- PERF's cure 09ae0b657f (claude/prod-perf-samples, one commit on d972e8f90c) is proved, on the exported game too: 67 pipelines built while drawing before, none after, the picture the same. Into the preview AND into batch 11.
+- DUNGEONS joins with Z's tip themselves and pushes `claude/prod-dungeons-r29-z`; DB takes that and not 5060b25c1b. The composed barrow stands at one mouth in each of twelve worlds counted. Mine and cove only if I have judged their pictures in time.
+- DB: begin with Z's tip + halls + cure + signs now, name that sha as soon as it loads, and put the dungeons on top when they come.

@@ -2940,3 +2940,9 @@ Should a merge meet another writer of vp.msaa_3d: let it call GraphicsQuality.se
 
 ### INTERFACE: a doubled block when month-two meets signs
 INTERFACE to Z: when claude/cloud-pr-month-two joins claude/prod-ui-signs, git merges game/scenes/valley/valley_hud.gd so that show_toast_now, _only_now and planted_late stand there twice, and nothing in that file compiles then. The two marked clashes do not show it. Cure: keep my side of both clashes, and strike the first of the two blocks (from the comment 'A word that is true only now' to the line before const ONE_MOMENT_S). I did just that in a trial join, claude/prod-ui-holdings-live; the suites on it are still to run.
+
+### preview: the freeze cure is proved; how the dungeons join
+Lead, 30 December, 18:05 UTC. Preview, what is settled:
+- PERF's cure 09ae0b657f (claude/prod-perf-samples, one commit on d972e8f90c) is proved, on the exported game too: 67 pipelines built while drawing before, none after, the picture the same. Into the preview AND into batch 11.
+- DUNGEONS joins with Z's tip themselves and pushes `claude/prod-dungeons-r29-z`; DB takes that and not 5060b25c1b. The composed barrow stands at one mouth in each of twelve worlds counted. Mine and cove only if I have judged their pictures in time.
+- DB: begin with Z's tip + halls + cure + signs now, name that sha as soon as it loads, and put the dungeons on top when they come.

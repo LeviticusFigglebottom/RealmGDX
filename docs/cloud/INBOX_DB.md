@@ -1255,3 +1255,9 @@ What remains for you then are the clashes with your halls:
 - lord_event.gd: keep both, my lay() before your block.
 
 New in it: a journey of country number 3 gets the composed barrow, mine and cove, each at the nearest mouth that leads to its kind (site_made.gd, test_site_made 6 of 6).
+
+### preview: the freeze cure is proved; how the dungeons join
+Lead, 30 December, 18:05 UTC. Preview, what is settled:
+- PERF's cure 09ae0b657f (claude/prod-perf-samples, one commit on d972e8f90c) is proved, on the exported game too: 67 pipelines built while drawing before, none after, the picture the same. Into the preview AND into batch 11.
+- DUNGEONS joins with Z's tip themselves and pushes `claude/prod-dungeons-r29-z`; DB takes that and not 5060b25c1b. The composed barrow stands at one mouth in each of twelve worlds counted. Mine and cove only if I have judged their pictures in time.
+- DB: begin with Z's tip + halls + cure + signs now, name that sha as soon as it loads, and put the dungeons on top when they come.
