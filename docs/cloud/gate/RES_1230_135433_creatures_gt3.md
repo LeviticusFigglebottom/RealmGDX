@@ -1,9 +1,9 @@
-# Result 1230_135433_creatures_gt3 (final, 14:13 UTC, by GT3)
+# Result 1230_135433_creatures_gt3 (final, 14:17 UTC, by GT3)
 - branch: claude/prod-creatures-lenstrial @ 247e173e8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **The lords' own bodies under WEAPONS' lens: 46 of 52, 0 SCRIPT ERROR, 116 big figures looked at.** Six rows:
 - **BC1:** boss_rime_wight (2.70 m) is HIDDEN for some looks, in the open and in the hall; boss_pillar_troll x1.35 (3.33 m, 3 looks) and boss_flood_spirit x1.35 (3.38 m, 1 look) go OUTSIDE the picture, above it, in the hall only. (Corrected 14:13 UTC: I had called all three hidden.)
-- **BC9, locked on, out of the middle:** boss_rat_king (1.4 m) in the open, his belt too far left at 1.7 and 3.0 m; boss_naga_oracle (3.1 m) in the hall, belt too far left and low at 1.7 m.
+- **BC9, locked on, out of the middle** (corrected 14:17 UTC, by the test's own rule): boss_rat_king (1.4 m) in the open: the hero's belt stands too HIGH, 0.16 and 0.11 where 0.1 is the most, at 1.7 and 3.0 m; boss_naga_oracle (3.1 m) in the hall: its breast lies under the middle, -0.03 where 0 is the least, at 1.7 m.
 - BC2 to BC8 are green, the planted faults told. The rows whole:
 ```
   [FAIL] BC1 :: boss_rime_wight x1.00 (rime_wight), 2.70 m, open: hidden 1 (chest to chest 0 of 33 winds-up), outside 0 (chest to chest 0), the head of the one he is locked on 0, of 201 free rear2 weapon_r 1.0 side 0 hidden at 0.8 m; looks up rear2 weapon_r 1.0 side 0 hidden at 0.8 m; locked rear2 weapon_r 0.6 side -1 hidden at 0.8 m; 
