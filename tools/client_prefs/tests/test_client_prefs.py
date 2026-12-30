@@ -137,7 +137,7 @@ def test_real_legacy_prefs_match_player_prefs_gd():
     assert by_key["camera.perspective"]["legacy_key"] == "camera"
 
     assert by_key["gameplay.gore"]["values"] == json.loads(m_gore.group(1))
-    assert by_key["gameplay.gore"]["default"] == "low"
+    assert by_key["gameplay.gore"]["default"] == "full"      # the owner wants blood and gore (2026-12-29, lane weapons)
     assert by_key["gameplay.gore"]["legacy_key"] == "content.gore"
 
     assert by_key["input.mouse_sensitivity"]["default"] == 1.0

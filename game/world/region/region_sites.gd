@@ -880,6 +880,8 @@ static func _try_farm(design: RegionDesign, centre: Vector2, rot: int, s: int, n
 	var parts: Array = []
 	var part := func(pid: String, kind: String, type: String, local: Vector2, lrot: int, sd: int) -> void:
 		parts.append({"id": id + "_" + pid, "kind": kind, "type": type, "pos": at.call(local), "rot": (rot + lrot) & 3, "seed": sd, "y": y})
+		if kind == "structure" and RoomsSwitch.for_site(type) != RoomsSwitch.OLD:
+			parts[-1]["rooms"] = RoomsSwitch.for_site(type)
 	part.call("house", "structure", "cottage", HOUSE_AT, 0, house_seed)
 	part.call("byre", "structure", "longhouse", BYRE_AT, 0, byre_seed)
 	part.call("woodpile", "prop", "woodpile", Vector2(-10.25, -4.5), 1 if not mirror else 3, 81)

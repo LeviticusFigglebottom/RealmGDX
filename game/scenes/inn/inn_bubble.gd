@@ -89,6 +89,8 @@ var door_at := Vector3.ZERO             # where arrivals come in
 var strongbox_at := Vector3.ZERO
 var props: Dictionary = {}              # name -> {pos, kind, owner, taken}
 var doors: Array = []                   # DungeonDoor nodes (use op)
+const FETCH_S := 12.0                  # to the watch house and back at a run
+var _fetching := {}                    # a killing the watch is being fetched for: {killer, s}
 var arrest_opened := {}                 # "guard:player:event" -> true
 var down_t := {}                        # slot -> seconds downed
 var _clock_acc := 0.0
@@ -97,6 +99,7 @@ var _last_hour := -1
 var _picked := {}                       # "player:npc:day" -> true
 var _seat_cache := {}
 var game_min_real_s := 1.25            # time.day_length_min 30: 1 game minute = 1.25 real seconds (48x)
+var _rest_day0 := 0
 var rest_compression := 120.0          # time.rest_compression: a granted rest runs this much faster
 var resting := false                    # a granted rest is running (the clock is compressed)
 var _rest_target := -1
@@ -260,11 +263,15 @@ func spawn_npc(id: int, mat: Material, glow: Material) -> void:
 		npc.setup(desc, RigWorld.style(&"brute" if is_guard else &"default"), mat, glow, &"blade" if is_guard else &"")
 		npc.begin(int(id & 0x7fffffff))
 		npc.configure(id, _key_of(id), store.persons[id].traits, is_guard)
+		npc.young = TownDead.young(String(ex.get("age_band", "adult")))
 		npc.safe_pos = door_at
 		npcs[id] = npc
 		actors_by_id[id] = npc
 		host.add_actor(npc)
 		npc.hit_taken.connect(func(info: Dictionary) -> void: _on_npc_hit(npc, info))
+		npc.downed.connect(func(info: Dictionary) -> void:
+			if not npc.may_die() and store.is_player(int(info.get("attacker_id", 0))):      # why no further blow will end them
+				caption.emit(TownDead.why_not(store.display_name(id), npc.needed), "crime"))
 		npc.go_away()
 
 
@@ -369,6 +376,7 @@ func _physics_process(delta: float) -> void:
 		_matter_acc -= MATTER_DT
 		matter_tick()
 	var tp := Time.get_ticks_usec()
+	_fetch_watch(delta)
 	_people_tick(delta)
 	perf.people = float(perf.get("people", 0.0)) * 0.9 + (Time.get_ticks_usec() - tp) / 10000.0
 
@@ -400,6 +408,19 @@ func _host_step(dt: float) -> void:
 	_slide_off_heads()
 
 
+## Whether anybody's head is near enough under `a` to be stood on: only then is it worth a look at what is under the feet.
+static var heads_known := true          # (false: always looked, as it was)
+func _over_somebody(a: RigActor) -> bool:
+	if not heads_known:
+		return true
+	for o: Variant in host.actors:
+		if is_instance_valid(o) and o != a:
+			var at := (o as RigActor).global_position
+			if a.global_position.y > at.y + 0.6 and Vector2(a.global_position.x - at.x, a.global_position.z - at.z).length() < a._capsule.radius + (o as RigActor)._capsule.radius + 0.1:
+				return true
+	return false
+
+
 ## Nobody stands on another body's head (M2 verifier: a player stood on seated Wendel's and Pip's heads, 1.4 m over
 ## the floor, and slot 0 rode 26 voxels up on slot 1). A body whose floor this frame was another actor slides off
 ## it, away from that actor's middle, and falls to the floor. Host side, in actor order (the same on every replay).
@@ -429,7 +450,7 @@ func _slide_off_heads() -> void:
 		# head and a low ceiling (the tunnel by the inn door: two bodies are 52 voxels, the tunnel 49) the frame's
 		# only contact is the ceiling; and a body at rest on a head (velocity 0, kept there by floor snap, which
 		# reports no slide collision: a player dropped on seated Brannoc stayed 1.6 m up for good).
-		if under == null and a.is_on_floor() and not floor_contact:
+		if under == null and a.is_on_floor() and not floor_contact and _over_somebody(a):
 			var kc := KinematicCollision3D.new()
 			if a.test_move(a.global_transform, Vector3(0, -0.05, 0), kc):
 				var o2 = kc.get_collider()
@@ -775,6 +796,7 @@ func _people_tick(delta: float) -> void:
 		people_released_frame = host.frame
 	if resting:
 		# a granted rest: the clock runs time.rest_compression times faster until the evening it was asked for
+		# (SettledLine tells him so for as long as it lasts, and which key ends it)
 		_clock_acc += delta * rest_compression
 		while _clock_acc >= game_min_real_s and store.tick < _rest_target:
 			_clock_acc -= game_min_real_s
@@ -981,12 +1003,31 @@ func rest_until_evening(instant := false) -> void:
 		target = day * 1440 + EVENING_HOUR * 60
 	_rest_target = target
 	resting = true
+	_rest_day0 = day
 	_clock_acc = 0.0
 	caption.emit(ScreenWords.w("inn.bubble.you_rest_until_tomorrow_evening"), "world")
 	if instant:
 		while store.tick < target:
 			advance_minutes(mini(60, target - store.tick))
 		_finish_rest()
+
+
+## He gets up before the evening he asked for: the clock stays where it is, and a rest not taken mends nothing.
+func break_rest() -> void:
+	if not resting:
+		return
+	resting = false
+	_rest_target = -1
+	_clock_acc = 0.0
+	_last_hour = store.hour_of(store.tick)
+	refresh_schedule(true)
+	var now_day := int(store.day_of(store.tick))
+	if now_day != _rest_day0:
+		if arrival_director != null:
+			for s_k: int in players.keys():
+				arrival_director.observe_day_advanced(s_k, now_day)
+		day_changed.emit(now_day)
+	caption.emit(ScreenWords.w("inn.bubble.you_get_up_before_evening"), "world")
 
 
 func _finish_rest() -> void:
@@ -1135,18 +1176,20 @@ func _on_npc_hit(npc: RigActor, info: Dictionary) -> void:
 
 
 ## B1: A killing inside the Sunken Flagon breaks the room open immediately — every witness reacts (watch & bold
-## patrons engage, timid patrons stand and flee shouting alarm), and Watchman Rusk rushes through the door if away.
+## patrons engage, timid patrons stand and flee shouting alarm). If the watch is away, one who saw it has him fetched.
 func _on_inn_murder(agent: int, victim: int, _pos: Vector3, wit: Array) -> void:
 	var killer: RigActor = actors_by_id.get(agent)
 	if killer == null or not is_instance_valid(killer):
 		return
 	var guard_engaged := false
+	var saw := false
 	for id: int in npcs:
 		var n = npcs[id]
 		if id == victim or not n.is_present() or n.is_down():
 			continue
 		if not (id in wit) and (n as Node3D).global_position.distance_to(killer.global_position) > 16.0:
 			continue
+		saw = true
 		if n.guard or n.retaliate or store.opinion(id, victim) >= 20:
 			n.engage(killer, 60.0)
 			if n.guard:
@@ -1161,17 +1204,30 @@ func _on_inn_murder(agent: int, victim: int, _pos: Vector3, wit: Array) -> void:
 			n.mode = &"flee"
 			n.fight_t = 25.0
 			barks.say(id, "bark.crime.kill", 94, 0, "crime")
-	# Summon Watchman Rusk through the Flagon door if no watchman was already inside when blood was spilled.
-	if not guard_engaged:
-		var rusk_id := int(store.person_by_key(&"rusk"))
-		var rusk = npcs.get(rusk_id)
-		if rusk != null and not rusk.is_down() and not rusk.dead:
-			if not rusk.is_present():
-				rusk.arrive(door_at, killer.global_position, 0.0, &"watch", true)
-				_bind_actor(rusk)
-			rusk.engage(killer, 60.0)
-			barks.say(rusk_id, "bark.crime.kill", 100, 0, "crime")
-			caption.emit(ScreenWords.w("inn.bubble.watch_bursts", {"who": store.first_name(rusk_id)}), "crime")
+	if saw and not guard_engaged and _fetching.is_empty():
+		_fetching = {"killer": agent, "s": FETCH_S}
+
+
+## Somebody has run for Watchman Rusk: he comes through the door when they can have been there and back (C5: he stood in it in the
+## instant of the killing).
+func _fetch_watch(dt: float) -> void:
+	if _fetching.is_empty():
+		return
+	_fetching["s"] = float(_fetching["s"]) - dt
+	if float(_fetching["s"]) > 0.0:
+		return
+	var killer: RigActor = actors_by_id.get(int(_fetching["killer"]))
+	_fetching = {}
+	var rusk_id := int(store.person_by_key(&"rusk"))
+	var rusk = npcs.get(rusk_id)
+	if killer == null or not is_instance_valid(killer) or killer.is_down() or rusk == null or rusk.is_down() or rusk.dead:
+		return
+	if not rusk.is_present():
+		rusk.arrive(door_at, killer.global_position, 0.0, &"watch", true)
+		_bind_actor(rusk)
+	rusk.engage(killer, 60.0)
+	barks.say(rusk_id, "bark.crime.kill", 100, 0, "crime")
+	caption.emit(ScreenWords.w("inn.bubble.watch_bursts", {"who": store.first_name(rusk_id)}), "crime")
 
 
 ## A harmful spell that lands on a regular is an attack on them, as a blow is: they turn on the caster (Bold /

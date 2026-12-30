@@ -65,6 +65,7 @@ class Walker extends RefCounted:
 var ask: Dictionary = {}
 var asks: Array = []             # tests: {role, at_tick} each time a player was stopped
 var _asked_visit := -1           # the visit day the collector has already come across for
+var _walking_off := false        # the card closes because he walked off: the refusal speaks for itself
 var host: Node = null
 var walkers: Dictionary = {}          # id -> Walker
 var spawned_total := 0
@@ -173,13 +174,6 @@ func tick(dt: float) -> void:
 	_refresh_t -= dt
 	if _refresh_t <= 0.0:
 		_refresh_t = REFRESH_S
-		var p_here: Variant = _player_pos()
-		var home_sid := AwayTown.home_of(host) if host != null else 0
-		var in_home := true
-		if p_here is Vector3:
-			var pv := p_here as Vector3
-			in_home = Vector2(pv.x, pv.z).length() <= 260.0 and (_town_now() == 0 or home_sid == 0 or _town_now() == home_sid)
-		rc.set_slot_in_valley(local_slot(), in_home)
 		_sync(rc)
 	var pp: Variant = _player_pos()
 	if pp != null:
@@ -668,7 +662,9 @@ func _check_ask(rc: RealmCollectors, pp: Vector3) -> void:
 		_toll_inside = false
 		return
 	if _card != null and is_instance_valid(_card) and _card.is_open():
+		_walking_off = true
 		_card.dismiss()
+		_walking_off = false
 	var res := rc.refuse_toll(local_slot(), true) if toll else rc.tithe_walked(local_slot())
 	_toast(String(res.get("text", "")))
 
@@ -801,6 +797,9 @@ func _on_card_choice(choice_id: String) -> void:
 
 
 func _on_card_dismissed() -> void:
+	var rc := collectors()
+	if rc != null and not _walking_off and String(ask.get("role", "")) == "collector" and rc.tithe_asks(local_slot()):
+		_toast(rc._fill(rc._line("collector_waits"), rc._visit_vars()))
 	if host != null and is_instance_valid(host) and host.has_method(&"sync_modal_input_state"):
 		host.call(&"sync_modal_input_state", true)
 

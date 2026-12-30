@@ -89,8 +89,8 @@ func _test_d1_d2_opening_and_director() -> void:
 	legacy_st["tie_line_delivered"] = false
 	var hp_legacy: Dictionary = dir1._build_horizon_prompt(legacy_st)
 	var legacy_title := String(hp_legacy.get("title", ""))
-	_ok("D1", "empty partner_name fallback never produces leading space ' Knows Your Face'",
-		not legacy_title.begins_with(" ") and legacy_title == "Someone Here Knows Your Face",
+	_ok("D1", "a partner who is not there is not asked for, by a blank or by \"Someone Here\"",
+		legacy_title != "" and not legacy_title.contains("Knows Your Face"),
 		"title='%s'" % legacy_title)
 
 	# D2: Non-matching fallback partner (only a guard named Delia in town, no priest/innkeeper/farmer/drover).
@@ -128,8 +128,8 @@ func _test_d1_d2_opening_and_director() -> void:
 	var p3: int = s3.player_join(0, "PilgrimTest", {"location": s3.venue})
 	var op3: Dictionary = OpeningT.apply(s3, p3, "preset", "pilgrim")
 	var odile_id := int(s3.person_by_key(&"odile"))
-	_ok("D2", "matching Flagon cast preserves Pilgrim -> Odile canonical hook",
-		int(op3.tie.partner) == odile_id and String(op3.hook).contains("sister at the inn"),
+	_ok("D2", "matching Flagon cast gives the Pilgrim Odile, by name",
+		int(op3.tie.partner) == odile_id and String(op3.hook).contains(s3.first_name(odile_id)),
 		"partner=%d hook='%s'" % [int(op3.tie.partner), String(op3.hook)])
 
 
@@ -181,6 +181,23 @@ func _test_d3_d4_b1_live_inn() -> void:
 		has_ask and has_take and not take_resp.is_empty() and String(inn_entry.get("status", "")) == "active" and pinned == "errand_the_slate",
 		"ask=%s take=%s status=%s pinned=%s obj='%s'" % [has_ask, has_take, String(inn_entry.get("status", "")), pinned, String(inn_entry.get("objective", ""))])
 
+	# He comes into the inn with the slate already asked of him (another evening, a load): it stands in the inn's journal.
+	var again := packed.instantiate()
+	again.set("local_slot", 0)
+	again.set("local_name", "Wave2Tester")
+	again.set("staged_build", false)
+	again.set_meta(&"_parked_valley_override", mock_valley)
+	root.add_child(again)
+	for _i in 300:
+		await physics_frame
+		if again.get("pc") != null and again.get("bubble") != null and again.get("world_hud") != null:
+			break
+	await _frames(6)
+	var there := (again.get("quest_log") as PlayerQuestLog).get_entry(0, "errand_the_slate")
+	_ok("D3", "The slate he owes to Marta is in the inn's journal as he comes in", String(there.get("status", "")) == "active", str(there.get("status", "nothing")))
+	again.queue_free()
+	await _frames(4)
+
 	# Watchman Rusk contextual hint for "the_slate":
 	var rusk_greet := {"npc": rusk_id, "closed": false, "lines": [{"who": rusk_id, "text": "Move along.", "kind": "greet"}], "menu": [{"id": "farewell", "label": "Leave"}]}
 	var dec_rusk := ValleyErrandTalk.inn_decorate(inn, rusk_greet)
@@ -208,6 +225,12 @@ func _test_d3_d4_b1_live_inn() -> void:
 	_ok("D4", "Inn dialogue camera holds steady (zero jump-cut) across 0.28 m sway and repeated clicks",
 		shot_at_0 != Vector3.ZERO and shot_at_0.distance_to(shot_at_jitter) < 0.001,
 		"drift=%.4f m" % shot_at_0.distance_to(shot_at_jitter))
+	var most := 0.0
+	for step: float in [-0.28, 0.0, 0.14, -0.14, 0.28]:       # 0.56 m from end to end: over a line of the old 0.4 m grid wherever he stands
+		a.global_position = orig_p + Vector3(step, 0.0, step)
+		await _frames(2)
+		most = maxf(most, shot_at_0.distance_to((inn.get("_shot") as Dictionary).get("at", Vector3.ZERO)))
+	_ok("D4", "Swaying to and fro over the old grid does not cut the picture either", most < 0.001, "%.3f m" % most)
 	# Switching speaker to a different NPC cleanly updates the shot:
 	var wendel_id := int(bubble.store.person_by_key(&"wendel"))
 	inn.talk_npc = wendel_id

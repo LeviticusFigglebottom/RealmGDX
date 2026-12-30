@@ -105,7 +105,7 @@ func _sync_valley_cache() -> void:
 
 ## Snapshots ValleyWorld invariants once at the start of a horse physics step so 15+ terrain queries share one check.
 ## When `(px, pz)` lies > `clear_r` m clear of Belorgard's borders, bridge, jetty decks, upper reach, and river
-## (verified via 1-Lipschitz `d_river > clear_r + 3.5`), sets `_step_clear_vf` for direct zero-branch surface lookups.
+## (`_river_off`), sets `_step_clear_vf` for direct zero-branch surface lookups.
 func prepare_step(px := INF, pz := INF, clear_r := 18.0) -> void:
 	if _valley == null or not is_instance_valid(_valley):
 		_step_active = false
@@ -138,6 +138,8 @@ func prepare_step(px := INF, pz := INF, clear_r := 18.0) -> void:
 			var m_dk := maxf(maxf(_sdx0 - px, px - _sdx1), maxf(_sdz0 - pz, pz - _sdz1)) if _step_decks else INF
 			var m_rc := maxf(maxf(_srx0 - px, px - _srx1), maxf(_srz0 - pz, pz - _srz1)) if _step_has_reach else INF
 			var m_rv := _step_d_river[int(pz + 256.0) * 513 + int(px + 256.0)] - 3.5
+			if m_rv > clear_r:
+				m_rv = _river_off(_cached_ls, px, pz)
 			var m_ea := INF if _step_no_earth else el.clearance_from(px, pz, clear_r)
 			var m_all := minf(minf(minf(m_edge, m_br), minf(m_dk, m_rc)), minf(m_rv, m_ea))
 			if m_all > clear_r:
@@ -151,6 +153,16 @@ func prepare_step(px := INF, pz := INF, clear_r := 18.0) -> void:
 					_clear_earth_ver = ever
 	else:
 		_step_clear_vf = null
+
+
+## How far from (x, z) the river's water cannot be, at least. The field's own `d_river` does not tell that: it knows the river to
+## 18 m off its edge and says 60 beyond, and since the river widens its number may fall by more than a metre on a metre's way.
+static func _river_off(ls: ValleyLandscapeBuilder, x: float, z: float) -> float:
+	var p := Vector2(x, z)
+	var best := INF
+	for i in ls.river_spline.size() - 1:
+		best = minf(best, p.distance_to(Geometry2D.get_closest_point_to_segment(p, ls.river_spline[i], ls.river_spline[i + 1])) - maxf(ls.river_widths[i], ls.river_widths[i + 1]))
+	return best - 1.5
 
 
 func finish_step() -> void:

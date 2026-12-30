@@ -104,6 +104,7 @@ func _run() -> void:
 	v.player_actor.global_position = outside + Vector3(0.0, 0.05, 0.0)
 	v.player_actor.velocity = Vector3.ZERO
 	v.player_actor.face_yaw = atan2(-od.x, -od.z)
+	v.player_ctrl.cam_yaw = v.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 	for _i in 6:
 		await physics_frame
 		await process_frame

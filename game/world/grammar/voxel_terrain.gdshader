@@ -9,15 +9,13 @@ render_mode diffuse_lambert, specular_schlick_ggx;
 #include "res://shaders/include/clouds.gdshaderinc"
 #include "res://shaders/include/corner_shade.gdshaderinc"
 #include "res://shaders/include/region_look.gdshaderinc"
+#include "res://shaders/include/ground_pool.gdshaderinc"
 #include "res://shaders/include/bloom_far.gdshaderinc"
 
 uniform float albedo_gain = 0.5;
 global uniform vec3 sky_zenith;
 global uniform vec3 sun_dir;          // toward the sun
 global uniform vec3 sky_horizon;
-uniform sampler2D shown_map : filter_nearest, repeat_disable, hint_default_white;    // RegionPager._shown_start: which blocks are shown
-uniform sampler2DArray cover_map : filter_nearest, repeat_disable;   // the shown blocks' covers, 4 x 4 bytes a metre; shown_map.g = layer + 1
-uniform vec3 shown_rect = vec3(0.0, 0.0, 128.0);                                     // origin x, origin z, metres a texel
 uniform float detail_near = 22.0;     // full pattern contrast inside this distance (m)
 uniform float detail_far = 70.0;      // flat tone beyond this
 
@@ -122,25 +120,6 @@ float bank_bare(vec3 p, float steep) {
 	return (n - 0.5) * 1.5 + 0.62 * smoothstep(0.75, 2.1, steep) - 0.34;
 }
 
-// The covers' own edges are cells of a quarter metre. This looks up the cover (RegionPager._cover_map: a layer of bytes a
-// block) a ragged step aside, so that a patch ends like growth and not like tiles: material * 4 + shade, or -1 where the
-// block has no layer.
-int cover_at(vec2 xz) {
-	if (look_home_only) {
-		return -1;
-	}
-	vec2 bl = floor((xz - shown_rect.xy) / shown_rect.z);
-	ivec2 n = textureSize(shown_map, 0);
-	if (bl.x < 0.0 || bl.y < 0.0 || int(bl.x) >= n.x || int(bl.y) >= n.y) {
-		return -1;
-	}
-	int lay = int(texelFetch(shown_map, ivec2(bl), 0).g * 255.0 + 0.5) - 1;
-	if (lay < 0) {
-		return -1;
-	}
-	return int(texelFetch(cover_map, ivec3(ivec2((xz - shown_rect.xy - bl * shown_rect.z) * 4.0), lay), 0).r * 255.0 + 0.5);
-}
-
 // The same for Belorgard, whose cells are one sheet (VoxelOverworld.home_cover): only where feet and wheels have worn the snow asks it.
 uniform sampler2D home_cover : filter_nearest, repeat_disable;
 uniform bool home_cover_on = false;
@@ -234,21 +213,6 @@ float worn(vec2 xz, int own, float px) {
 		sum += (m < 0 ? here : lk_trodden(m / 4)) * wx[k & 3] * wz[k >> 2];
 	}
 	return sum;
-}
-
-// How near a way, a yard or a doorstep is, 0..1 (1 = under foot): two rings of looks at the covers, 0.9 and 2.1 m out.
-float by_a_way(vec2 xz, float px) {
-	if (px > 0.5) {
-		return 0.0;
-	}
-	float sum = 0.0;
-	for (int k = 0; k < 12; k++) {
-		float a = float(k) * 0.5236;
-		int m = cover_at(xz + vec2(cos(a), sin(a)) * ((k & 1) == 0 ? 2.1 : 0.9));
-		int c = m / 4;
-		sum += m >= 0 && ((c >= M_DIRT && c <= M_GRAVEL) || c == M_YARD || c == M_COBBLE_Z || c == M_KERB) ? 1.0 : 0.0;
-	}
-	return min(sum / 6.0, 1.0);
 }
 
 int frayed(vec2 xz, int mat, int state, float px) {
@@ -844,16 +808,14 @@ void fragment() {
 			}
 			alb = bare_skin(alb, world_pos, v, mat, px, fade, white, skin, clay, plate, lean);
 			damp *= 1.0 - white * (1.0 - frost);         // under snow an unfrozen hollow is covered: no black pool stands open in a white field
-			if (damp > 0.02 && (mat < 4 || mat == M_SAND || mat == M_MOSS)) {          // a pool's edge is the hollow's own, never the square of a cover's cell; no way and no yard holds one
+			if (damp > 0.02 && (mat < 4 || mat == M_SAND || mat == M_MOSS || mat == M_SILT || mat == M_MUD || mat == M_WET)) {          // a pool's edge is the hollow's own, never the square of a cover's cell; no way and no yard holds one
 				// Standing water in the low of the ground: black, its rim soaked, the sky in it. Few and broad, a room's to a barn's
 				// breadth, and the more of them the wetter the land (a twenty-fifth of a taiga's level ground, a quarter of a
 				// fen's): small ones at one share everywhere lay over every meadow like a net.
-				float low = vnoise(world_pos.xz * 0.075 + 80.0) * 0.70 + vnoise(world_pos.xz * 0.27 + 14.0) * 0.24 + vnoise(world_pos.xz * 0.83 + 3.0) * 0.06 - 1.6 * max(steep - 0.10, 0.0);
-				low -= mix(0.18, 0.0, smoothstep(0.30, 0.95, damp));
-				low -= low > 0.48 ? 0.5 * by_a_way(world_pos.xz, px) : 0.0;
+				float low = pool_low(world_pos.xz, damp, steep, px);
 				low += (vnoise(world_pos.xz * 4.7 + 2.0) - 0.5) * 0.05 * (1.0 - smoothstep(0.1, 0.4, px));      // its rim runs in and out between the tufts
 				float soak = smoothstep(0.50, 0.60, low) * damp;
-				float pool = smoothstep(0.60, 0.605 + clamp(0.1 * px, 0.0, 0.05), low) * step(0.3, damp);
+				float pool = smoothstep(POOL_AT, POOL_AT + 0.005 + clamp(0.1 * px, 0.0, 0.05), low) * step(0.3, damp);
 				alb *= 1.0 - 0.45 * soak;
 				rough = mix(rough, 0.6, soak);
 				if (pool > 0.0 && frost > 0.5) {
@@ -872,8 +834,12 @@ void fragment() {
 				} else if (pool > 0.0) {
 					vec3 up = (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
 					vec3 rd = (INV_VIEW_MATRIX * vec4(reflect(-VIEW, up), 0.0)).xyz;
-					alb = mix(alb, vec3(0.012, 0.014, 0.009), pool * 0.9);
-					EMISSION = mix(sky_horizon, sky_zenith, sqrt(clamp(rd.y, 0.0, 1.0))) * (0.02 + 0.98 * pow(1.0 - clamp(dot(up, VIEW), 0.0, 1.0), 4.5)) * 0.42 * pool;
+					// Shallow over wet peat: at the rim the ground still shows, brown and soaked, and only the middle is dark. A flat black
+					// with a cut edge lay on the fen like a hole in it.
+					float under = smoothstep(POOL_AT - 0.005, POOL_AT + 0.13, low);
+					vec3 peat = mix(vec3(0.060, 0.044, 0.024), vec3(0.020, 0.017, 0.010), under) * (0.85 + 0.3 * vnoise(world_pos.xz * 1.7 + 9.0));
+					alb = mix(alb, peat, pool * mix(0.35, 0.94, smoothstep(0.0, 0.45, under)));
+					EMISSION = mix(sky_horizon, sky_zenith, sqrt(clamp(rd.y, 0.0, 1.0))) * (0.02 + 0.98 * pow(1.0 - clamp(dot(up, VIEW), 0.0, 1.0), 4.5)) * 0.42 * pool * smoothstep(0.0, 0.30, under);
 					NORMAL = normalize(mix(NORMAL, up, pool));
 					rough = mix(rough, 0.4, pool);
 				}

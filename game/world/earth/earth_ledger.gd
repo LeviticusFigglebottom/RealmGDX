@@ -25,6 +25,8 @@ var _top_x0 := INF                    # world-metre AABB of all altered columns 
 var _top_x1 := -INF
 var _top_z0 := INF
 var _top_z1 := -INF
+## Rises whenever the ground's height changes anywhere, in any ledger: whoever keeps a height keeps this beside it.
+static var ground_rev := 0            # op_lint: static ok, a count that only rises
 var _top_ver := 0                     # bumped whenever _top_plots gains/loses a plot or resets
 var count := 0
 var lodes := {}                       # Vector2i plot -> Array[EarthLode]: the ore bodies near it (set_lodes)
@@ -242,6 +244,7 @@ func _retop(cx: int, cz: int) -> void:
 			_top_z0 = minf(_top_z0, wz0)
 			_top_z1 = maxf(_top_z1, wz0 + CELL)
 	_has_tops = not tops.is_empty()
+	ground_rev += 1
 	_lock.unlock()
 
 
@@ -255,6 +258,7 @@ func retop_all() -> void:
 	_top_z0 = INF
 	_top_z1 = -INF
 	_top_ver += 1
+	ground_rev += 1
 	_has_tops = false
 	_lock.unlock()
 	count = 0

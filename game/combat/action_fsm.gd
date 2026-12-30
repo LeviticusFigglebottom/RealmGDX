@@ -55,6 +55,7 @@ var speed := 1.0              # attack speed (stance attack_speed x weapon speed
 var stagger_len := 0.85       # how long the current stagger lasts (guard break 0.9, recoil 0.45, ...)
 var next_windup := 1.0        # one-shot windup multiplier for the next attack (guard stance counter: 0.6)
 var _queued: Array = []       # [dir, heavy] started during a combo window
+var _queued_held := false     # ... and its button is still down: the next draw goes on for as long as it is
 var _popped_queued := false   # true when the current swing was started from _queued
 var can_start_attack: Callable = Callable()   # optional Callable(dir: StringName, is_heavy: bool) -> bool gate for queued chains
 ## Tests only (planted fault for A1): true restores the old bug where queued follow-up swings bypass stamina checks and cost.
@@ -245,8 +246,11 @@ func begin_attack(d: StringName, is_charging := false, is_heavy := false) -> boo
 	if state == State.RECOVER and _chain_open():
 		pass
 	elif state != State.IDLE and state != State.BLOCK:
-		if state == State.RECOVER or state == State.ACTIVE:
+		# (The arrow just let go is still on the string: the press that comes then is for the next one. It was lost, and he stood there
+		# with the button held.)
+		if state == State.RECOVER or state == State.ACTIVE or (state == State.WINDUP and not charging and is_ranged_draw()):
 			_queued = [d, is_heavy]          # buffered: starts when the combo window opens
+			_queued_held = is_charging
 			return false
 		return false
 	_queued = []
@@ -272,6 +276,7 @@ func retarget(d: StringName) -> void:
 
 
 func release_attack() -> void:
+	_queued_held = false
 	if state == State.WINDUP and charging:
 		charging = false
 		heavy = heavy or hold >= HOLD_T
@@ -478,7 +483,7 @@ func tick(dt: float) -> void:
 						_queued = []
 						if planted_free_chain or not can_start_attack.is_valid() or bool(can_start_attack.call(q[0], q[1])):
 							_enter(State.IDLE)
-							if begin_attack(q[0], false, q[1]):
+							if begin_attack(q[0], _queued_held and is_ranged_draw(), q[1]):
 								_popped_queued = true
 					elif clip_t >= float(c.length) - EPS:
 						_end_clip()

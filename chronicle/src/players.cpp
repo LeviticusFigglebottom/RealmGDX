@@ -948,7 +948,8 @@ void expire_directives(World& w, Tick t) {
 // a0 cp / politics.tax_cp_per_coin (1 coin = 1 crown = 10 cp). Refused: the town's unrest rises by
 // politics.tax_refuse_unrest at once (it eases back to its daily target, sys_economy.cpp) and every officer of
 // the realm (ruler, heir, office holder, noble or official sworn to it) thinks politics.tax_refuse_opinion worse
-// of the refuser. No draw, no event (the GDScript side tells it); rejections push {tick, slot, seq, 300 + code}.
+// of the refuser; a0 of a refusal is how much of both a small sum costs, in 1/10000 (0: the whole, as every journal
+// before it says). No draw, no event (the GDScript side tells it); rejections push {tick, slot, seq, 300 + code}.
 const char* tax_reject_token(u8 r) {
     static const char* n[] = {"ok", "no_actor", "bad_realm", "bad_outcome", "bad_amount", "bad_settlement"};
     return r < TR_COUNT ? n[r] : "unknown";
@@ -957,13 +958,14 @@ const char* tax_outcome_token(u8 o) {
     static const char* n[] = {"paid", "pleaded", "refused"};
     return o < TAX_OUTCOME_COUNT ? n[o] : "unknown";
 }
+static constexpr i64 TAX_WHOLE = 10000;
 TaxReject tax_check(const World& w, EntityId issuer, EntityId fid, i64 paid_cp, i64 outcome, EntityId sid) {
     if (!w.is_player(issuer) || !(w.person(issuer).flags & PF_ALIVE)) return TR_NO_ACTOR;
     if (!fid || id_type(fid) != T_FACTION || id_serial(fid) == 0 || id_index(fid) >= w.factions.size()) return TR_BAD_REALM;
     const Faction& f = w.faction(fid);
     if (!(f.flags & FF_ALIVE) || f.kind != FK_REALM) return TR_BAD_REALM;
     if (outcome < 0 || outcome >= TAX_OUTCOME_COUNT) return TR_BAD_OUTCOME;
-    if (paid_cp < 0 || paid_cp > 100000000 || (outcome == TAX_REFUSED && paid_cp != 0)) return TR_BAD_AMOUNT;
+    if (paid_cp < 0 || paid_cp > 100000000 || (outcome == TAX_REFUSED && paid_cp > TAX_WHOLE)) return TR_BAD_AMOUNT;
     if (!valid_settlement_id(w, sid) || w.settlement(sid).owner != fid) return TR_BAD_SETTLEMENT;
     return TR_OK;
 }
@@ -1001,8 +1003,9 @@ void apply_player_tax(World& w, const Command& c) {
         return;
     }
     Settlement& s = w.settlement(sid);
-    s.unrest = fx_min(FX_ONE, fx_add(s.unrest, w.P.tax_refuse_unrest));
-    const i32 cost = w.P.tax_refuse_opinion;
+    const i64 share = c.a[0] > 0 ? c.a[0] : TAX_WHOLE;
+    s.unrest = fx_min(FX_ONE, fx_add(s.unrest, (fx)((i64)w.P.tax_refuse_unrest * share / TAX_WHOLE)));
+    const i32 cost = (i32)((i64)w.P.tax_refuse_opinion * share / TAX_WHOLE);
     if (cost <= 0) return;
     w.each_faction_living(fid, [&](Person& p) {
         if (p.id == c.issuer || !tax_officer(w, p, fid)) return;

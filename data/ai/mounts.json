@@ -52,6 +52,8 @@
       "stable": "I'll rub her down and see she's fed. She'll be here when you want her.",
       "saddle": "Saddled and waiting. Off you go.",
       "asleep": "From the loft, thick with sleep: \"We're shut, whoever you are. Bramble's asleep, and so was I. Come back at first light; I open at half past five.\"",
+      "empty": "The yard is swept and nobody answers. Maud Harrow is dead, and the stable waits for somebody to take it. The horses are fed; your own you may lead out.",
+      "empty_hint": "Maud Harrow is dead; nobody trades here until the stable has a keeper.",
       "shut_hint": "Maud is asleep in the loft. She opens at half past five.",
       "war_saddle_hint": "A war saddle ({price} copper) lets you fight from her back. Bridles and barding too"
     },

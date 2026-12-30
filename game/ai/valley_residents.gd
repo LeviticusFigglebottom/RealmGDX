@@ -364,7 +364,26 @@ func _slot_release(a: Agent) -> void:
 	a.slot_key = ""
 
 
+## Behind a door that is not their own (the lock-up): out of sight where they are, nothing drawn, no seat held.
+func kept_inside(a: Agent) -> void:
+	_slot_release(a)
+	places.release_seat(a.key)
+	a.seat_id = ""
+	a.seated = false
+	a.pose_kind = &""
+	a.path = PackedVector2Array()
+	a.path_i = 0
+	a.speed_now = 0.0
+	a.phase = PH_INDOORS
+	a.final_phase = PH_INDOORS
+
+
 func _begin(a: Agent, plan: Dictionary, snap: bool) -> void:
+	if String(plan.get("source", "")) == "kept":
+		a.zone = String(plan["zone"])
+		a.activity = String(plan["activity"])
+		kept_inside(a)
+		return
 	var zone := String(plan.get("zone", "homes"))
 	var activity := String(plan.get("activity", "asleep"))
 	var was_indoors := a.phase == PH_INDOORS or a.phase == PH_AWAY
@@ -1043,6 +1062,31 @@ func _assign_tiers(pts: Array) -> void:
 func _rig_id(a: Agent) -> String:
 	var gen := int(a.person.get("gen", 0))
 	return "resident:" + a.key + ("#%d" % gen if gen != 0 else "")
+
+
+## The look of `a` once more, for a second body of the same person (TownFighters): the very same face and clothes, a copy of its own.
+func look_again(a: Agent) -> NpcLook:
+	return NpcAssembler.look_for(_look_person(a), _look_ctx(a))
+
+
+## The same, described on the worker's thread under `id` (CrowdRigFactory.take_desc brings it). False without a worker.
+func look_again_soon(a: Agent, id: String) -> bool:
+	if _rigs == null or not _rigs.threaded:
+		return false
+	_rigs.request(id, _look_person(a), _look_ctx(a))
+	return true
+
+
+## `a` was taken from their day by another hand and stands somewhere else now: they walk back to what they were at.
+func back_to_day(a: Agent) -> void:
+	external_hold.erase(a.eid)
+	a.hidden_as_duelist = false
+	a.put = a.pos
+	a.base = Vector2(a.pos.x, a.pos.z)
+	a.aside.at = Vector2.ZERO
+	a.aside.v = Vector2.ZERO
+	if a.phase == PH_AT or a.phase == PH_WALK:
+		_route(a, a.target)
 
 
 func _look_person(a: Agent) -> Dictionary:

@@ -128,6 +128,8 @@ const RIVAL_NEAR_M := 0.8
 ## The host says whether this press throws what is in his hand (LivingValley: nobody is near enough to strike). Unset: never.
 var throw_judge: Callable = Callable()
 var throwing := -1              # the swing_id of the throw in hand; -1 none
+var _throw_next := {}           # a throw asked for while the last blow ran: {held, t}; it waits for the next one like it in his hand
+const THROW_WAIT_S := 0.6
 var rival_at := Vector3.INF     # where the locked target stands (PlayerController, every tick); not finite = nobody is locked
 var _rival_seen := ""
 var _rival_clock := -INF
@@ -173,8 +175,11 @@ var _edge_tip := Vector3.ZERO  # the weapon tip (actor space) at the last posed 
 var _edge_ct := -1.0
 var _edge_clip := &""
 var _edge_dir := Vector3.ZERO  # actor space: where the tip travels through the live swing
-var _edge_side := 0            # a two-edged blade: which edge leads this cut (1 the near one at its start, -1 the other; 0 not yet chosen)
-var _edge_planning := false    # _plan_edge is posing ahead: no edge roll on those poses
+## The way of an edge is planned once a cut (24 poses of the whole body). The sub-steps begin by going back in clip time, twice a tick;
+## taken for a new cut, that had it planned anew each time: more than half of the 90 to 140 ms frame every sword's swing cost (test_swing_cost).
+static var slip_most := 0.0    # the most a blade has turned in the fist beyond what the wrist gives (swing_table)
+static var edge_once := true  # (false: as it was)
+var _edge_planning := false    # _plan_haft is posing ahead: no edge roll on those poses
 var _face_on := -1.0           # the war hammer: state_t (WINDUP) when this blow was known to be heavy; -1 not yet
 var _hit_ids := {}            # swing_id -> {actor: true}
 var _capsule: CapsuleShape3D
@@ -192,6 +197,9 @@ var _chain := 0
 var _last_attack_clock := -10.0
 var _paid_swing := -1         # swing_id whose base light stamina cost was paid
 var _paid_heavy := -1         # swing_id whose heavy stamina surcharge was paid
+const MERCY_S := 0.6          # a body that fell this short a while ago is not struck again
+var finish_wear := 0.0        # what edged blows have done to him since he went down, and how many (finishing)
+var finish_cuts := 0
 ## B2 skills (cloud X): what this body's skill with the weapon in hand changes (WeaponSkills.felt_combat_mods, set by
 ## the host for its own player only; {} = untrained, nothing changes). Read here (stamina_mult) and by DungeonFight
 ## (reach_add_m, poise_mult, pierce_add).
@@ -226,6 +234,8 @@ var _pending_react := []      # [local_dir, strength] applied when the hit-stop 
 var _clock := 0.0             # local seconds (damage-share window)
 var _damage_by := {}          # attacker actor_id -> [[clock, dmg], ...]
 var _last_hitter := 0
+var _last_hitter_at := -1000000
+const YIELD_FOE_FRAMES := 1800         # half a minute: whoever struck him since is the one he yields to
 # ---- Phase 5 fluid locomotion, landing & damped turning state ----
 var sprint_ramp := 0.0        # linear 0..1 ramp between walk and sprint
 var sprint_blend := 0.0       # smoothstep-eased 0..1 sprint blend
@@ -365,6 +375,95 @@ func is_down() -> bool:
 	return dead or downed_t >= 0.0
 
 
+## Knocked out, alive, and at the mercy of a player's blade. Not a fellow player (DefeatRules has him), and not a body an
+## encounter runs (EncounterActor): whoever is struck down there, a companion above all, gets up again by its rules.
+func finishable() -> bool:
+	return downed_t >= 0.0 and not dead and not is_player() and may_die()
+
+
+## Whether a blow may be the death of him at all (InnNpc: whom the journey still needs is struck down and no more).
+func may_die() -> bool:
+	return true
+
+
+## A player's edge on him where he lies: what it does adds up. Whether he is dead of it: 30 past his health (15 on the head) as
+## defeat.json has it, or the second cut, however light.
+func finishing(damage: float, dtype: String, zone: StringName, fam: StringName) -> bool:
+	finish_wear += damage
+	finish_cuts += 1
+	return finish_cuts >= 2 or CombatRules.npc_falls(dtype, zone, finish_wear, fam, false) == &"dead"
+
+
+## Whether a blow of this body's may land on `t` at all. One who is down is struck only by a player, with an edge, once he
+## has lain a moment (the rest of the flurry that felled him is not meant for him); of several the one he means, and in the
+## midst of a fight nobody he does not look down at: else a cut at the next man would kill the one between them.
+func _may_strike(t: RigActor) -> bool:
+	if t.dead:
+		return false
+	if not t.is_down():
+		return true
+	return is_player() and t.finishable() and t.downed_t >= MERCY_S and fsm.state != ActionFSM.State.SHOVE \
+			and not (family in [&"", &"unarmed", &"blunt"]) and pick_fallen(_beset()) == t
+
+
+var fallen_judge := Callable()     # (body) -> how far from the middle of his view he lies, INF: not looked at (PlayerController)
+var _fallen_at := -1
+var _fallen: Array = [null, null]  # this tick: whom he looks down at, and who lies nearest
+
+
+## Who of those that lie at his mercy a cut is for: the one he looks down at; with `beset` false, looking at none, the nearest.
+func pick_fallen(beset: bool) -> RigActor:
+	if _fallen_at != Engine.get_physics_frames():
+		_fallen_at = Engine.get_physics_frames()
+		_fallen = [null, null]
+		var off := INF
+		var near := INF
+		if is_inside_tree():
+			for n: Node in get_tree().get_nodes_in_group(&"rig_actors"):
+				var a := n as RigActor
+				if a == null or a == self or not a.finishable() or a.downed_t < MERCY_S or a.global_position.distance_to(global_position) > 4.0:
+					continue
+				var o: float = fallen_judge.call(a) if fallen_judge.is_valid() else INF
+				if o < off:
+					off = o
+					_fallen[0] = a
+				for hb: Hurtbox in a._hurt_areas():
+					var d := hb.centre().distance_to(global_position)
+					if d < near:
+						near = d
+						_fallen[1] = a
+	return _fallen[0] if _fallen[0] != null or beset else _fallen[1]
+
+
+const UNDERFOOT_M := 0.95             # nearer than this to the fallen one's middle a long axe comes down beyond him,
+const UNDERFOOT_BLADE_M := 0.6       # and a one-handed weapon passes over him
+
+
+static func _middle_of(a: RigActor) -> Vector3:
+	for hb: Hurtbox in a._hurt_areas():
+		if hb.zone == &"torso":
+			return hb.centre()
+	return a.global_position
+
+
+## He looks down at one who lies at his mercy, with an edge in his hand.
+func _looks_at_fallen() -> bool:
+	if not is_player() or family in [&"", &"unarmed", &"blunt"]:
+		return false
+	pick_fallen(true)
+	return _fallen[0] != null
+
+
+## Somebody on his feet is fighting him within a sword's reach.
+func _beset() -> bool:
+	if is_inside_tree():
+		for n: Node in get_tree().get_nodes_in_group(&"rig_actors"):
+			var a := n as RigActor
+			if a != null and a != self and not a.is_down() and a.get(&"foe") == self and a.global_position.distance_to(global_position) < 2.6:
+				return true
+	return false
+
+
 func _build_hurtboxes() -> void:
 	var zones := {&"head": &"head", &"torso": &"torso", &"hips": &"torso",
 		&"upper_arm_r": &"arm", &"lower_arm_r": &"arm", &"upper_arm_l": &"arm", &"lower_arm_l": &"arm",
@@ -432,6 +531,8 @@ func execute(cmd: GameCommand) -> void:
 			_press_attack(StringName(a.get("dir", &"auto")))
 		&"attack_release":
 			fsm.release_attack()
+			if not _throw_next.is_empty():
+				_throw_next["held"] = false
 		&"attack_retarget":
 			fsm.retarget(StringName(a.get("dir", fsm.dir)))
 		&"block":
@@ -449,7 +550,10 @@ func execute(cmd: GameCommand) -> void:
 			input_style = StringName(a.get("style", input_style))
 			guard_assist = float(a.get("assist", guard_assist))
 		&"yield":
-			yield_to(int(a.get("to", 0)))
+			if bool(a.get("rise", false)):
+				rise()
+			else:
+				yield_to(int(a.get("to", 0)))
 		&"spare":
 			spare(int(a.get("target", 0)))
 		&"finish":
@@ -478,6 +582,11 @@ func _can_start_swing(d: StringName, _is_heavy := false) -> bool:
 	return vitals.stamina > 0.0
 
 
+## A host that starts a swing itself (a cast from the staff) asks first; out of breath, the body shakes its head.
+func may_swing() -> bool:
+	return _can_chain_attack(&"thrust", false)
+
+
 func _can_chain_attack(d: StringName, is_heavy: bool) -> bool:
 	if not _can_start_swing(d, is_heavy):
 		anim.hit_react(Vector3(0.0, 0.0, -0.2), 0.25)
@@ -490,12 +599,25 @@ func _press_attack(d: StringName) -> void:
 	if is_down() or yielded or sitting != &"" or _stance_switch > 0.0 or vitals.is_winded() or climbing():
 		return
 	var throws := throw_judge.is_valid() and Throwing.model(weapon) != "" and bool(throw_judge.call())
+	if fsm.state in [ActionFSM.State.ACTIVE, ActionFSM.State.RECOVER] and (throws or throwing == fsm.swing_id):
+		# The empty hand strikes nobody: the press waits until the next one like it is in it. (Buffered as a blow, a second quick press
+		# made him stab the air with his javelins from there on, at full cost.)
+		_throw_next = {"held": true, "t": THROW_WAIT_S}
+		return
 	if throws:
 		d = &"overhead"
 	elif saddle != null:
 		if saddle.press():
 			return                             # the couched lance is braced
 		d = saddle.pick_dir(d)
+	elif _looks_at_fallen():
+		d = &"overhead"                        # every other cut goes over one who lies on the ground
+		var off: Vector3 = _middle_of(_fallen[0]) - global_position
+		off.y = 0.0
+		var room := UNDERFOOT_M if family == &"heavy" else UNDERFOOT_BLADE_M
+		if off.length() < room and is_on_floor() and not fsm.is_attack():
+			# He stands over him: a step back first.
+			knock -= (off.normalized() if off.length() > 0.05 else global_transform.basis.z) * (room - off.length()) / 0.19
 	_auto_swing = d == &"auto"
 	if _auto_swing:
 		var chain := CombatData.simple_chain(_chain_family())
@@ -524,6 +646,18 @@ func _press_attack(d: StringName) -> void:
 		_last_attack_clock = _clock
 	elif fsm.state in [ActionFSM.State.RECOVER, ActionFSM.State.ACTIVE]:
 		_last_attack_clock = _clock      # buffered into the combo window
+
+
+func _throw_on(dt: float) -> void:
+	_throw_next["t"] = float(_throw_next["t"]) - dt
+	var held := bool(_throw_next["held"])
+	if fsm.state != ActionFSM.State.IDLE or float(_throw_next["t"]) <= 0.0:
+		_throw_next = {}
+	elif Throwing.model(weapon) != "" and weapon.visible:
+		_throw_next = {}
+		_press_attack(&"auto")
+		if not held:
+			fsm.release_attack()
 
 
 ## Whose chain of simple blows the weapon in hand follows: a spear leads with the thrust (movesets.json, polearm), in
@@ -616,6 +750,8 @@ func tick(dt: float) -> void:
 	if _auto_swing and fsm.state == ActionFSM.State.WINDUP and fsm.charging and fsm.hold >= ActionFSM.HOLD_T:
 		fsm.retarget(CombatData.simple_heavy(_chain_family()))
 	fsm.tick(dt)
+	if not _throw_next.is_empty() and not fsm.is_attack():
+		_throw_on(dt)
 	if fsm.is_attack() and _paid_swing != fsm.swing_id:
 		_paid_swing = fsm.swing_id
 		if not (fsm.planted_free_chain and fsm._popped_queued):
@@ -1507,6 +1643,8 @@ func _step_up(before: Vector3, want: Vector3, dt: float, was_floor: bool) -> voi
 	# walks to the fire wedged at the stair foot and the door (gate_run G3: 0 throws in 90 s; 1 throw in 10 s
 	# with the reference step).
 	var player := slot >= 0 or step_over
+	if not player and steps_known and _barred(before, flat.normalized() * maxf(flat.length() * dt, 3.0 * S), reach):
+		return
 	for h in range(1, reach + 1):
 		var up := Vector3(0, h * S, 0)
 		if test_move(xf, up):
@@ -1553,6 +1691,45 @@ func _step_up(before: Vector3, want: Vector3, dt: float, was_floor: bool) -> voi
 				wall_steps += 1
 				vitals.spend(WALL_STAMINA)
 		return
+
+
+## Whether the `step` ends in something at every height up to `reach` voxels: what of his body is in the same place at all of them (the
+## capsule less the heights between) would stand in it. Two questions for up to eight moves tried in vain, each tick, by everybody who
+## presses against a wall, a table or another man: a third of what a brawl in the Flagon cost. Held in by more than the margins a tried
+## move is pushed out by; and who stands IN something is pushed out of it by a tried move, further than that, so for him it is false.
+## It bars no step that a tried move finds clear (test_brawl_cost). False: the heights are tried.
+const STEP_PUSHED := 0.01
+static var barred_in := 0.03
+static var steps_known := true        # (false: every height is tried, as it was: the tests hold the two against each other)
+var _bar_ask: PhysicsShapeQueryParameters3D = null
+
+
+func _barred(before: Vector3, step: Vector3, reach: int) -> bool:
+	var tall := _capsule.height - (reach - 1) * S - 2.0 * barred_in
+	var wide := _capsule.radius - barred_in
+	if wide <= 0.0 or tall <= 2.0 * wide:
+		return false
+	if _bar_ask == null:
+		_bar_ask = PhysicsShapeQueryParameters3D.new()
+		_bar_ask.shape = CapsuleShape3D.new()
+	_bar_ask.collision_mask = collision_mask
+	var but: Array[RID] = [get_rid()]
+	for b: PhysicsBody3D in get_collision_exceptions():
+		but.append(b.get_rid())
+	_bar_ask.exclude = but
+	var mid := before + Vector3.UP * (reach + 1) * 0.5 * S
+	return _stands_in(mid + step, wide, tall) and not _stands_in(before, _capsule.radius - STEP_PUSHED, _capsule.height - 2.0 * STEP_PUSHED)
+
+
+## Whether a capsule of this size would stand in something with his feet at `at`.
+func _stands_in(at: Vector3, wide: float, tall: float) -> bool:
+	var cap := _bar_ask.shape as CapsuleShape3D
+	cap.radius = minf(wide, cap.radius)              # (a capsule keeps its height over twice its radius: narrow first)
+	cap.height = tall
+	cap.radius = wide
+	var xf := Transform3D(global_transform.basis, at) * _shape.transform
+	_bar_ask.transform = xf
+	return not get_world_3d().direct_space_state.intersect_shape(_bar_ask, 1).is_empty()
 
 
 ## The horizontal move onto a step from a raised transform, or Vector3.INF if none is clear. Tries the
@@ -2271,10 +2448,15 @@ const FACE_TURN_S := 0.3
 ## war hammer's haft is rolled half round in the hands as a heavy blow is wound up, and back as it is recovered: the hands
 ## stay as they are (no wrist turns), the head comes round. Against clip time, as the edge roll.
 func _face_turn() -> void:
+	if _slipped != null and not is_instance_valid(_slipped):
+		_slipped = null
 	if anim != null and anim.shooter == &"sling" and weapon != null:
 		# The cords hang from the hand at rest and stream round it as it is whirled: they turn, the hand does not.
 		GearHolds.stream(weapon, global_basis.orthonormalized(), anim.sling_out(), anim.whirl)
 		return
+	if _slipped != null and _slipped == weapon:
+		weapon.basis = weapon.basis * Basis(Vector3.UP, -_slip)         # a blade back to its own place in the fist
+	_slipped = null
 	if weapon == null or weapon.has_meta(&"in_hand") or not GearHolds.rolls(weapon):
 		return
 	if not weapon.has_meta(&"face_base"):
@@ -2324,14 +2506,15 @@ func _edge_roll() -> void:
 	if GearHolds.rolls(weapon):
 		_haft_roll()
 		return
+	if edge != &"one":
+		_blade_roll(sock)
+		return
 	var tip := global_transform.affine_inverse() * tip_n.global_position
 	var ct := fsm.clip_t
 	if _edge_clip == fsm.clip and _edge_ct >= 0.0 and absf(ct - _edge_ct) > 1e-5:
 		var v := (tip - _edge_tip) / (ct - _edge_ct)
 		if v.length() > 0.05:
 			_edge_dir = v.normalized()
-	if _edge_clip != fsm.clip or ct < _edge_ct - 1e-5:
-		_edge_side = 0                             # a new cut chooses anew
 	if absf(ct - _edge_ct) > 1e-5 or _edge_clip != fsm.clip:
 		_edge_tip = tip
 		_edge_ct = ct
@@ -2352,30 +2535,26 @@ func _edge_roll() -> void:
 	want = want.normalized()
 	var ang := b.z.signed_angle_to(want, axis)
 	var hand := rig.bones[&"hand_r"] as Node3D
-	if edge != &"one":
-		# Two edges: the one that leads is kept through the cut while the wrist can bring it on. Where it cannot (the
-		# keyed pose has the flat leading and the wrist at its limit), the other edge is taken if the wrist can bring
-		# that one nearer: choosing by the nearer angle alone left the flat leading for a tick at the tip's fastest.
-		# Round eleven (the lead: the arming sword changed edge after the peak, t18/t19): the edge is chosen as the cut's
-		# ramp begins by looking ahead through the live frames (_plan_edge): the edge the wrist can hold best to the arc's end.
-		if _edge_side == 0:
-			if _edge_planning:
-				return
-			_edge_side = _plan_edge(ct, a0, a1)
-			_pose_at(ct)                           # back to this tick's pose, rolled by the plan's edge (nested call)
-			return
-		# Where the held edge runs past what the wrist can give and the other edge is within it, the other is taken (the
-		# probe, round eleven: the backhand's end key holds the trailing edge forward with a natural wrist, and holding the
-		# planned edge there left the flat leading at 22 m/s and failed the longsword's heavy left, weapon_fit 10 -> 11).
-		var other := wrapf(ang - signf(ang) * PI, -PI, PI)
-		var mine := ang if _edge_side > 0 else other
-		var theirs := other if _edge_side > 0 else ang
-		var left_mine := absf(mine * w - _wrist_kept(hand, axis, mine * w))
-		if left_mine > deg_to_rad(15.0) and absf(theirs * w - _wrist_kept(hand, axis, theirs * w)) < left_mine - deg_to_rad(10.0):
-			_edge_side = -_edge_side
-			mine = theirs
-		ang = mine
-	var roll := _wrist_kept(hand, axis, ang * w)
+	_wrist_roll(hand, sock, axis, _wrist_kept(hand, axis, ang * w))
+
+
+## Two edges: either may lead, so the roll that lays one on the travel is planned as one unbroken turn through the cut (_planned_roll),
+## and never by more than a quarter from one place to the next. Chosen tick by tick, the edge that leads was changed two and three times
+## in a cut from the left, each time the wrist came to its end, and the blade was seen to flip. What the wrist lacks the grip gives: the
+## blade turns in the fist, as a haft does.
+func _blade_roll(sock: Node3D) -> void:
+	var ang := _planned_roll()
+	if is_nan(ang) or absf(ang) < 1e-5:
+		return
+	var hand := rig.bones[&"hand_r"] as Node3D
+	var axis := weapon.global_transform.basis.orthonormalized().y
+	var roll := _wrist_kept(hand, axis, ang)
+	slip_most = maxf(slip_most, absf(ang - roll))
+	_let_slip(ang - roll)
+	_wrist_roll(hand, sock, axis, roll)
+
+
+func _wrist_roll(hand: Node3D, sock: Node3D, axis: Vector3, roll: float) -> void:
 	if absf(roll) < 1e-5:
 		return
 	# The arm follows the hand (VoxelRig.arm_after_hand). What of the roll the wrist cannot make even so, the grip makes in the
@@ -2404,44 +2583,10 @@ func _edge_roll() -> void:
 			bad = share
 		share = good if i == 6 else (good + bad) * 0.5
 	if share < 1.0:
-		weapon.basis = weapon.basis * Basis(Vector3.UP, roll * (1.0 - share))      # (set anew from its base each pose, _face_turn)
+		_let_slip(roll * (1.0 - share))            # (taken back before the next pose, _face_turn: it was left, and blow by blow the blade lay further round)
 
 
-## The look-ahead for a two-edged blade's cut (round eleven): the body is posed at PLAN_STEPS clip times through the live
-## frames (no edge roll while planning); at each the tip's travel is read over a short step, and for each edge (+1 the
-## item's +Z, -1 its -Z) the roll it needs is measured against what the wrist can give (_wrist_kept). The edge with the
-## smaller sum wins, the later samples weighed more (the arc's end is where the wrist runs out). The caller re-poses the
-## current tick afterwards.
-const PLAN_STEPS := 9
 const PLAN_DT := 0.004
-
-
-func _plan_edge(ct: float, a0: float, a1: float) -> int:
-	_edge_planning = true
-	var cost := [0.0, 0.0]   # [+Z edge, -Z edge]
-	var tip_n := weapon.get_node("Tip") as Node3D
-	var hand := rig.bones[&"hand_r"] as Node3D
-	var t_from := maxf(ct, a0)
-	for i in PLAN_STEPS:
-		var u := float(i) / float(PLAN_STEPS - 1)
-		var t := lerpf(t_from, a1, u)
-		_pose_at(t + PLAN_DT)
-		var ahead := tip_n.global_position
-		_pose_at(t)
-		var v := ahead - tip_n.global_position
-		var b := weapon.global_transform.basis.orthonormalized()
-		var axis := b.y
-		var want := v - axis * v.dot(axis)
-		if want.length_squared() < 1e-8:
-			continue
-		want = want.normalized()
-		var ang := b.z.signed_angle_to(want, axis)
-		var other := wrapf(ang - signf(ang) * PI, -PI, PI)
-		var wt := 0.5 + u
-		cost[0] += absf(ang - _wrist_kept(hand, axis, ang)) * wt
-		cost[1] += absf(other - _wrist_kept(hand, axis, other)) * wt
-	_edge_planning = false
-	return 1 if float(cost[0]) <= float(cost[1]) else -1
 
 
 ## A round haft's roll through a blow, planned once and then followed (weapons, stage four: rolled tick by tick from the
@@ -2452,21 +2597,41 @@ func _plan_edge(ct: float, a0: float, a1: float) -> int:
 const HAFT_STEPS := 12
 var _haft_key := ""
 var _haft_plan := PackedFloat32Array()
+var _haft_ct := -1.0
+var _slipped: Node3D = null         # the blade that has turned in his fist this pose, and by how much
+var _slip := 0.0
+
+
+func _let_slip(by: float) -> void:
+	weapon.basis = weapon.basis * Basis(Vector3.UP, by)
+	if not GearHolds.rolls(weapon):
+		_slip = by + (_slip if _slipped == weapon else 0.0)
+		_slipped = weapon
 
 
 func _haft_roll() -> void:
+	var roll := _planned_roll()
+	if not is_nan(roll):
+		weapon.basis = weapon.basis * Basis(Vector3.UP, roll)              # (set anew from its base each pose, _face_turn)
+
+
+## The planned roll at this clip time; NAN when there is none, or when the plan was only just made and the body has been posed by it.
+func _planned_roll() -> float:
 	var c := style.clip(fsm.clip)
 	var a0 := float(c.active[0])
 	var a1 := float(c.active[1])
 	var ct := fsm.clip_t
 	var key := "%d|%s|%s" % [fsm.swing_id, fsm.clip, fsm.heavy]
-	if key != _haft_key:
+	var back := not edge_once and ct < _haft_ct - 1e-5
+	_haft_ct = ct
+	if key != _haft_key or back:
 		_haft_key = key
 		_haft_plan = _plan_haft(a0, a1)
+		_haft_ct = ct
 		_pose_at(ct)                           # back to this tick's pose, rolled by the plan (nested call)
-		return
+		return NAN
 	if _haft_plan.is_empty():
-		return
+		return NAN
 	var roll := 0.0
 	if ct <= a0:
 		roll = _haft_plan[0] * smoothstep(a0 * 0.3, a0, ct)
@@ -2476,7 +2641,7 @@ func _haft_roll() -> void:
 		roll = lerpf(_haft_plan[i], _haft_plan[i + 1], x - float(i))
 	else:
 		roll = _haft_plan[HAFT_STEPS - 1] * (1.0 - smoothstep(a1, lerpf(a1, float(c.length), 0.6), ct))
-	weapon.basis = weapon.basis * Basis(Vector3.UP, roll)              # (set anew from its base each pose, _face_turn)
+	return roll
 
 
 func _plan_haft(a0: float, a1: float) -> PackedFloat32Array:
@@ -2485,7 +2650,13 @@ func _plan_haft(a0: float, a1: float) -> PackedFloat32Array:
 	fsm.state = ActionFSM.State.ACTIVE             # (a held or telegraphed wind-up is posed by its own clock)
 	var fade := anim._xfade                        # the cross-fade out of the pose before the blow is over by its live frames
 	anim._xfade = 0.0
+	var reach := anim.reach_t                      # so is the hand that is still drawing it, or a gesture (planned with the hand at his hip,
+	var gesture := anim._gesture                   # a light blow just after the draw led with the flat)
+	anim.reach_t = -1.0
+	anim._gesture = &""
 	var tip_y := (weapon.get_node("Tip") as Node3D).position.y
+	var turn := PI if GearHolds.edge(weapon) != &"one" else TAU        # with two edges half a turn is none
+	var near := PI if GearHolds.rolls(weapon) else turn * 0.5
 	var raw: Array[float] = []
 	for i in HAFT_STEPS:
 		var t := clampf(lerpf(a0, a1, float(i) / float(HAFT_STEPS - 1)), a0 + PLAN_DT * 2.0, a1 - PLAN_DT * 2.0)
@@ -2493,12 +2664,14 @@ func _plan_haft(a0: float, a1: float) -> PackedFloat32Array:
 		var v := weapon.global_transform * Vector3(0.0, tip_y, 0.0)      # on the haft's own line: the roll does not move it
 		_pose_at(t - PLAN_DT)
 		v -= weapon.global_transform * Vector3(0.0, tip_y, 0.0)
-		var b := (weapon.get_parent() as Node3D).global_transform.basis.orthonormalized() * (weapon.get_meta(&"face_base") as Basis)
+		var b := (weapon.get_parent() as Node3D).global_transform.basis.orthonormalized() * (weapon.get_meta(&"face_base", weapon.basis) as Basis)
 		var want := v - b.y * v.dot(b.y)
 		var ang := b.z.signed_angle_to(want.normalized(), b.y) if want.length() > 0.004 else (raw[-1] if not raw.is_empty() else INF)
-		raw.append(ang if raw.is_empty() or raw[-1] == INF or ang == INF else raw[-1] + wrapf(ang - raw[-1], -PI, PI))
+		raw.append(ang if raw.is_empty() or raw[-1] == INF or ang == INF else raw[-1] + wrapf(ang - raw[-1], -near, near))
 	fsm.state = was
 	anim._xfade = fade
+	anim.reach_t = reach
+	anim._gesture = gesture
 	_edge_planning = false
 	for i in range(HAFT_STEPS - 2, -1, -1):
 		if raw[i] == INF:
@@ -2507,9 +2680,8 @@ func _plan_haft(a0: float, a1: float) -> PackedFloat32Array:
 	if raw[0] == INF:
 		return out
 	# A spear's leaf has two edges: the nearer one leads. Then the turn is counted the short way.
-	var turn := PI if GearHolds.edge(weapon) != &"one" else TAU
 	var shift := -roundf(raw[0] / turn) * turn
-	for pass_n in 2:
+	for pass_n in (2 if GearHolds.rolls(weapon) else 0):
 		var soft := raw.duplicate()
 		for i in range(1, HAFT_STEPS - 1):
 			soft[i] = (raw[i - 1] + 2.0 * raw[i] + raw[i + 1]) * 0.25
@@ -2549,9 +2721,13 @@ func _wrist_kept(hand: Node3D, axis: Vector3, roll: float) -> float:
 	return wrapf(clampf(t1, -room, room) - t0, -PI, PI)
 
 
+var poses_made := 0             # how often, for test_swing_cost
+
+
 ## Poses the body at clip time `ct` of the current clip without advancing anything (dt = 0), for the
 ## swing sub-steps and the contact freeze.
 func _pose_at(ct: float) -> void:
+	poses_made += 1
 	fsm.clip_t = ct
 	_pose(anim.evaluate(0.0))
 
@@ -2626,7 +2802,7 @@ func _sweep_legacy_tick(space: PhysicsDirectSpaceState3D) -> void:
 	for r: Dictionary in sweeper.sweep(space, prev[0], prev[1], seg[0], seg[1], radius, _hurt_rids):
 		var hb: Hurtbox = r.hurtbox
 		var tgt := hb.actor as RigActor
-		if tgt == null or tgt == self or tgt.is_down():
+		if tgt == null or tgt == self or not _may_strike(tgt):
 			continue
 		if (_hit_ids.get(fsm.swing_id, {}) as Dictionary).has(tgt):
 			continue
@@ -2784,7 +2960,31 @@ func _sweep_substeps(space: PhysicsDirectSpaceState3D, ta: float, tb: float, a1:
 	var n := clampi(int(ceil(tip_travel / 0.04)), 1, 32)
 	substeps_log.append(n)
 	var ct_prev := ta
-	for i in range(1, n + 1):
+	# Only where the way comes near a body is it gone through step by step: the whole tick is asked first, then WAY_STRETCH steps at a time.
+	# (Not where one tick holds a great part of the cut: then the blade may have gone round between.)
+	var live: Array = style.clip(fsm.clip).active
+	var fine := 0 if way_known and n > 3 and tb - ta <= (float(live[1]) - float(live[0])) * TICK_PART else n       # up to this step the way is gone through
+	if fine == 0 and not _somebody_in_way(space, prev, _segment(), radius):
+		_pose_at(lerpf(ta, tb, float(n - 1) / n))      # (the blade's own way at the end, for _edge_roll)
+		_pose_at(tb)
+		fsm.clip_t = t_end
+		return false
+	var i := 0
+	while i < n:
+		i += 1
+		if i > fine:
+			fine = mini(i - 1 + WAY_STRETCH, n)
+			var ct_far := lerpf(ta, tb, float(fine) / n)
+			_pose_at(ct_far)
+			var far := _segment()
+			if not _somebody_in_way(space, prev, far, radius):
+				if fine == n:
+					_pose_at(lerpf(ta, tb, float(n - 1) / n))
+					_pose_at(tb)
+				i = fine
+				prev = far
+				ct_prev = ct_far
+				continue
 		var ct := lerpf(ta, tb, float(i) / n)
 		_pose_at(ct)
 		var seg := _segment()
@@ -2792,7 +2992,7 @@ func _sweep_substeps(space: PhysicsDirectSpaceState3D, ta: float, tb: float, a1:
 		for r: Dictionary in sweeper.sweep(space, prev[0], prev[1], seg[0], seg[1], radius, _hurt_rids):
 			var hb: Hurtbox = r.hurtbox
 			var tgt := hb.actor as RigActor
-			if tgt == null or tgt == self or tgt.is_down():
+			if tgt == null or tgt == self or not _may_strike(tgt):
 				continue
 			if (_hit_ids.get(fsm.swing_id, {}) as Dictionary).has(tgt):
 				continue
@@ -2840,10 +3040,43 @@ func _sweep_substeps(space: PhysicsDirectSpaceState3D, ta: float, tb: float, a1:
 	return false
 
 
+## Whether anybody he may strike, and has not struck in this swing, could be met between two places of the weapon. The blade's ends go in
+## arcs between them, less far aside than half the way (a half circle's height; test_swing_cost measures it for every arm and blow): so
+## much wider is asked. Those who lie, the mounted and the beasts are bodies like any other here: whoever has hurtboxes.
+const WAY_STRETCH := 4
+const TICK_PART := 0.4
+static var wide_mult := 1.0         # (the test's planted fault)
+static var way_known := true         # (false: every step is gone through, as it was)
+
+
+func _somebody_in_way(space: PhysicsDirectSpaceState3D, from: Array, to: Array, radius: float) -> bool:
+	var wide := swings_aside(from, to) * wide_mult
+	var a := ((from[1] as Vector3) - (from[0] as Vector3)).normalized() * wide
+	var b := ((to[1] as Vector3) - (to[0] as Vector3)).normalized() * wide
+	var there := sweeper.sweep(space, (from[0] as Vector3) - a, (from[1] as Vector3) + a, (to[0] as Vector3) - b, (to[1] as Vector3) + b, (radius + wide) * 1.5, _hurt_rids)
+	if there.size() >= 32:
+		return true                                   # (more than a question tells of)
+	var seen: Dictionary = _hit_ids.get(fsm.swing_id, {})
+	var asked := {}
+	for r: Dictionary in there:
+		var tgt := (r.hurtbox as Hurtbox).actor as RigActor
+		if tgt == null or tgt == self or asked.has(tgt) or seen.has(tgt):
+			continue
+		asked[tgt] = true
+		if _may_strike(tgt):
+			return true
+	return false
+
+
+## How far aside of the straight way between two places the weapon may have been.
+static func swings_aside(from: Array, to: Array) -> float:
+	return maxf((from[0] as Vector3).distance_to(to[0]), (from[1] as Vector3).distance_to(to[1])) * 0.5 + 0.05
+
+
 func _try_hit(r: Dictionary, fam: Dictionary, seg: Array, space: PhysicsDirectSpaceState3D, prev_seg: Array = []) -> bool:
 	var hb: Hurtbox = r.hurtbox
 	var target := hb.actor as RigActor
-	if target == null or target == self or target.dead or (target.is_down() and (target.is_player() or fsm.state == ActionFSM.State.SHOVE or family in [&"", &"unarmed", &"blunt"])):
+	if target == null or target == self or not _may_strike(target):
 		return false
 	var seen: Dictionary = _hit_ids.get(fsm.swing_id, {})
 	if seen.has(target):
@@ -2939,15 +3172,22 @@ func caught_on() -> Dictionary:
 ## &"downed", &"killed", or &"dead" (already down).
 func receive_hit(info: Dictionary) -> StringName:
 	if is_down():
-		if dead or is_player():
-			return &"dead"
-		# B1: an edged/piercing/heat/charge blow against a downed non-player NPC finishes them (coup de grâce).
+		# B1: a player's edge on somebody who lies knocked out. What it does adds up, and the measure is the one that says
+		# who dies at 0 health (defeat.json: 30 past it, 15 on the head): one light cut that strays is not a killing, a
+		# second is. Nobody else's blow finishes him, nor lightning or a foe's spell that passes over him.
+		var att_d: RigActor = info.get("attacker")
 		var dtype_d := String(info.get("dtype", "cut"))
 		var fam_d: StringName = info.get("family", &"")
-		if info.get("kind", &"swing") != &"shove" and not (fam_d in [&"", &"unarmed", &"blunt"]) and dtype_d in ["cut", "pierce", "heat", "charge"]:
-			var att_d: RigActor = info.get("attacker")
-			var ag_d := att_d.actor_id if att_d != null else 0
+		if finishable() and att_d != null and att_d.is_player() and info.get("kind", &"swing") != &"shove" \
+				and not (fam_d in [&"", &"unarmed", &"blunt"]) and dtype_d in ["cut", "pierce", "heat", "charge"]:
+			var ends := finishing(float(info.get("damage", 0.0)), dtype_d, info.get("zone", &"torso"), fam_d)
+			last_hit = info
+			var ag_d := att_d.actor_id
 			var push_d: Vector3 = info.get("push", Vector3.ZERO)
+			if not ends:
+				noise.emit(&"hit_" + String(info.get("zone", &"torso")), global_position)
+				hit_taken.emit(info)
+				return &"hit"
 			die(push_d)
 			var share_d := _damage_share(ag_d)
 			deeds.emit(CombatDeeds.KILL, ag_d, [actor_id], global_position, {witnesses = _witnesses([ag_d]), instruments = share_d,
@@ -3045,6 +3285,7 @@ func receive_hit(info: Dictionary) -> StringName:
 		lst.append([_clock, minf(dmg, maxf(before, 0.0))])
 		_damage_by[attacker.actor_id] = lst
 		_last_hitter = attacker.actor_id
+		_last_hitter_at = Engine.get_physics_frames()
 	var local := global_transform.basis.inverse() * (push + (info.dir as Vector3) * 0.5)
 	_pending_react = [local, 0.6 if not info.heavy else 1.2]
 	_pending_knock += push * float(info.knock)
@@ -3108,7 +3349,7 @@ func _fall(info: Dictionary, push: Vector3, flags: int) -> StringName:
 		downed.emit({deed = d, preview = pv, victor_kind = vk, attacker_id = agent})
 		return &"downed"
 	var how := CombatRules.npc_falls(String(info.get("dtype", "cut")), info.zone, overkill + fall_wear, info.family, info.kind == &"shove")
-	if how == &"dead":
+	if how == &"dead" and may_die():
 		die(push)
 		var share := _damage_share(agent)
 		deeds.emit(CombatDeeds.KILL, agent, [actor_id], global_position, {witnesses = wits, instruments = share,
@@ -3165,14 +3406,27 @@ func find_actor(id: int) -> RigActor:
 
 # ---------- yield, spare, finish, down, die ----------
 
-## Asks for quarter (defeat.json yield_rules): kneel, weapon lowered; a Yield deed to `to` (the foe).
+## Asks for quarter (defeat.json yield_rules): kneel, weapon lowered; a Yield deed to `to` (the foe; 0: whoever struck him
+## last). Kneeling with no foe there is no fight lost: nobody hears of it.
 func yield_to(to: int) -> void:
 	if is_down() or yielded:
 		return
 	if fsm.yield_():
 		yielded = true
+		if to == 0 and Engine.get_physics_frames() - _last_hitter_at <= YIELD_FOE_FRAMES:
+			var foe := find_actor(_last_hitter)
+			to = _last_hitter if foe != null and not foe.is_down() else 0
+		if to == 0:
+			return
 		deeds.emit(CombatDeeds.YIELD, actor_id, [to] if to != 0 else [], global_position, {witnesses = _witnesses([to])})
 		noise.emit(&"yield", global_position)
+
+
+## Takes the surrender back: on his feet again, and whoever fought him may go on.
+func rise() -> void:
+	if yielded and not dead:
+		yielded = false
+		fsm.revive()
 
 
 ## Spares a downed or yielded actor: a Spared deed; a yielded one gets back up.
@@ -3201,9 +3455,16 @@ func _down(push := Vector3.ZERO) -> void:
 	if is_down():
 		return
 	downed_t = 0.0
+	finish_wear = 0.0
+	finish_cuts = 0
 	vitals.hp = 0.0
 	fsm.down()
 	_topple(push)
+
+
+## Struck down and not killed, by whoever keeps count of this body's health elsewhere (the encounters).
+func knock_down(push := Vector3.ZERO) -> void:
+	_down(push)
 
 
 func die(push := Vector3.ZERO) -> void:
@@ -3235,7 +3496,7 @@ func _topple(push: Vector3) -> void:
 		anim.hips_drawn = (rig.bones[&"hips"] as Node3D).position - (rig.rest[&"hips"] as Vector3)
 		anim.begin_death(Vector3(local.x, 0, local.z).normalized() if local.length() > 0.01 else Vector3(0, 0, -1), w)
 	collision_layer = 0                         # the body no longer blocks; the world still holds it up
-	if dead or is_player():
+	if not finishable():
 		for hb in _hurt_areas():
 			hb.monitorable = false
 

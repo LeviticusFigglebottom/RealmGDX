@@ -110,6 +110,9 @@ var last_trade_cp := 0
 ## A shut market (the walked town under siege, ValleySiege.apply_market): buy and sell are refused with this reason.
 ## Not saved: re-derived from the siege at every Chronicle price sync.
 var market_closed_reason := ""
+## Cloud U: what a siege does to the country's own markets, {settlement id: {food, other (price factors), keep (the share of the
+## stock), grain_in, shut (the reason, "" while they trade)}} (ValleySiege.apply_market; not saved, as market_closed_reason).
+var siege_press: Dictionary = {}
 var market: Dictionary = {
 	settlement_id = &"harrow_ford",
 	merchant_coin = 1000,          # as data/ai/land.json market.purse_mean_cp, to which it comes back
@@ -507,6 +510,13 @@ func market_of(market_id: StringName = &"") -> Dictionary:
 	if market_id == &"":
 		return market
 	return markets.get(market_id, {})
+
+
+## Why nobody trades at a market now, "" while it is open: the home market's own reason, or the siege of the town the market belongs to.
+func closed_reason(market_id: StringName = &"") -> String:
+	if market_id == &"":
+		return market_closed_reason
+	return String((siege_press.get(int(market_of(market_id).get("settlement", 0)), {}) as Dictionary).get("shut", ""))
 
 
 ## cloud F: opens (or re-prices) an outlying settlement's market. Stock and purse are set only the first time, so what
@@ -926,8 +936,9 @@ func _apply(cmd: GameCommand) -> Dictionary:
 			return {ok = true}
 
 		&"buy":
-			if market_closed_reason != "" and str(a.get("market", "")) == "":
-				return {ok = false, reason = market_closed_reason}
+			var shut_for := closed_reason(StringName(str(a.get("market", ""))))
+			if shut_for != "":
+				return {ok = false, reason = shut_for}
 			var good := StringName(str(a.get("good", a.get("item", ""))))
 			var qty := int(a.get("qty", 1))
 			if qty <= 0 or qty > MAX_QTY:
@@ -964,8 +975,9 @@ func _apply(cmd: GameCommand) -> Dictionary:
 			return {ok = true}
 
 		&"sell":
-			if market_closed_reason != "" and str(a.get("market", "")) == "":
-				return {ok = false, reason = market_closed_reason}
+			var shut_for := closed_reason(StringName(str(a.get("market", ""))))
+			if shut_for != "":
+				return {ok = false, reason = shut_for}
 			var good := StringName(str(a.get("good", a.get("item", ""))))
 			var qty := int(a.get("qty", 1))
 			if qty <= 0 or qty > MAX_QTY:

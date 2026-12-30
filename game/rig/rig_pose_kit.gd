@@ -244,23 +244,35 @@ static func _wrist_pole(dir: Vector3, side_axis: Vector3, hand: Basis, a: float,
 	var face := _before_face(wrist + dir * along + radial * reach_out, wrist)      # nor the forearm further before the face
 	var best_phi := 0.0
 	var best_cost := INF
-	var allowed := INF
+	var best_i := 72
+	var allowed := false
 	var allowed_phi := 0.0
-	for i in 72:
+	# From the authored place outward, to this side and that, so the first place without excess is the nearest one. And where the arm
+	# would lie is asked only while the wrist alone does not cost more than the best place so far: a swing asks this up to fifty
+	# times a tick, and the arm's depth and the face were the most of what a blow cost (test_brawl_cost: the same place, bit for bit).
+	for n in 72:
+		var i := 36 - ((n + 1) >> 1) if n & 1 else 36 + (n >> 1)
+		if n == 71:
+			i = 0
 		var phi := (float(i) - 36.0) * PI / 36.0
 		var off := (radial * cos(phi) + ortho * sin(phi)) * reach_out
 		var f := (dir * along + off) / LOWER
+		var c := wrist_excess(hand, f)
+		if c > best_cost:
+			continue
 		var deep := maxf(0.0, _arm_depth(sh, wrist, wrist + dir * along + off) - room) + _medial(wrist + dir * along + off, lat) \
 				+ maxf(0.0, _before_face(wrist + dir * along + off, wrist) - face)
-		var c := wrist_excess(hand, f) + deep
-		if c < best_cost:
+		c += deep
+		if c <= 0.0:
+			allowed = true
+			allowed_phi = phi
+			break
+		if c < best_cost or c == best_cost and i < best_i:
 			best_cost = c
 			best_phi = phi
-		if c <= 0.0 and absf(phi) < allowed:
-			allowed = absf(phi)
-			allowed_phi = phi
+			best_i = i
 	var phi := best_phi
-	if allowed < INF:
+	if allowed:
 		# Back toward the authored place as far as the limits let it go (bisection on the step to the next sample).
 		var lo := allowed_phi
 		var hi := allowed_phi - signf(allowed_phi) * PI / 36.0

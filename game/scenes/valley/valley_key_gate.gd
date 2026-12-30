@@ -16,6 +16,8 @@ const META := &"z_key_gate_pick"
 
 ## Tests only (test_z_belorgard_fit FIT7, the planted fault): true turns the gate off, as before cloud Z.
 static var planted_off := false
+## Tests only (test_key_by_the_look KL5): the nearer of the two wherever he looks, as before.
+static var planted_nearer := false
 
 
 # ------------------------------------------------------------------ in a fight
@@ -99,9 +101,9 @@ static func valley_pick(host: Object) -> Dictionary:
 	var frame := Engine.get_process_frames()
 	var a: Node3D = host.get(&"player_actor") as Node3D
 	var at: Vector3 = a.global_position if a != null else Vector3.ZERO
-	var yaw: float = float(a.get(&"face_yaw")) if a != null else 0.0
+	var yaw: Vector3 = host.call(&"interact_forward") if host.has_method(&"interact_forward") else Vector3.ZERO      # which way he looks
 	var c: Variant = host.get_meta(META, null) if host.has_meta(META) else null
-	if c is Array and int((c as Array)[0]) == frame and (c as Array)[2] == at and float((c as Array)[3]) == yaw:
+	if c is Array and int((c as Array)[0]) == frame and (c as Array)[2] == at and (c as Array)[3] == yaw:
 		return (c as Array)[1]
 	var t: Dictionary = host.call(&"interact_target")
 	host.set_meta(META, [frame, t, at, yaw])
@@ -123,8 +125,10 @@ static func pick_distance(host: Object) -> float:
 ## True when the valley's own pick is nearer than `my_distance_m`: leave the key and the prompt to it.
 ## `system` is the asker's name for the first hour's pacing (ValleyFirstHour.may_meet): while a new system may not come
 ## up yet it yields too. Ask only when the player is in reach of it: not yielding is what counts as having met it.
+## `he_looks`: 1 when he looks straight at this system's thing, 0 when he does not, -1 when it does not say. Of the two the one he
+## looks straight at has the key; the nearer only when he looks at both or at neither.
 ## `of_the_fight`: this thing belongs to a fight (the siege lines, with foes about by their nature): only a bout silences it.
-static func yields(host: Object, my_distance_m: float, system := "", of_the_fight := false) -> bool:
+static func yields(host: Object, my_distance_m: float, system := "", of_the_fight := false, he_looks := -1) -> bool:
 	if planted_off:
 		return false
 	if not ThemeTown.offers("key:" + system):
@@ -132,7 +136,12 @@ static func yields(host: Object, my_distance_m: float, system := "", of_the_figh
 	var fight := fight_on(host)
 	if fight != &"" and (fight == &"bout" or not of_the_fight and system not in FIGHT_KEEPS):
 		return true                               # nobody's words and nobody's key, until it is over
-	if pick_distance(host) < my_distance_m:
+	var pick_m := pick_distance(host)
+	var theirs := is_finite(pick_m) and _is_looked_at(valley_pick(host))
+	if he_looks >= 0 and not planted_nearer and theirs != (he_looks == 1) and is_finite(pick_m):
+		if theirs:
+			return true
+	elif pick_m < my_distance_m:
 		return true
 	var fh := (host as Node).get_node_or_null(ValleyFirstHour.NODE_NAME) as ValleyFirstHour if host is Node else null
 	if fh == null or system == "":
@@ -141,6 +150,11 @@ static func yields(host: Object, my_distance_m: float, system := "", of_the_figh
 		return true
 	fh.meet(system)
 	return false
+
+
+## He looks straight at the pick `t`, or it is a fight's own prop, which waits for nobody's look.
+static func _is_looked_at(t: Dictionary) -> bool:
+	return float(t.get("bias_deg", 0.0)) >= InteractPick.PRIORITY_DEG or float(t.get("distance_m", 0.0)) > 0.05 and float(t.get("angle_deg", 180.0)) <= InteractPick.LOOK_DEG
 
 
 # ------------------------------------------------------------------ the words of the systems that read the key

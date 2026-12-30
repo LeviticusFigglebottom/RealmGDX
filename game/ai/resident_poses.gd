@@ -136,10 +136,13 @@ static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float =
 			_put(p, &"lower_arm_r", Vector3(-62.0 - 62.0 * lift, 0.0, 0.0))
 			_plus(p, &"head", Vector3(-12.0 * lift, 18.0 * sin(t * 0.37), 0.0))
 			_plus(p, &"torso", Vector3(-4.0 * lift, 6.0 * sin(t * 0.37), 0.0))
+			if kind == &"sit_drink":
+				SeatedArms.lay(p, Vector2(INF, INF), 1.0, 0.0, ["l"])         # the other hand on the thigh
 		&"sit_talk":
 			# Talking over a drink: the cup is down on the knee, clear of the face.
 			_put(p, &"upper_arm_r", Vector3(-6.0, 0.0, -10.0))
 			_put(p, &"lower_arm_r", Vector3(-46.0, 0.0, 0.0))
+			SeatedArms.lay(p, Vector2(INF, INF), 1.0, 0.0, ["l"])
 		&"sit_give":
 			var u := fposmod(t, 9.0) / 9.0
 			var reach := _pulse(u, 0.10, 0.45)

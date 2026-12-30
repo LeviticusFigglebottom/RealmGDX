@@ -15,8 +15,18 @@ var _world: Object = null
 var _holder_seat: Dictionary = {}   # person key -> seat id
 
 
+## The document as the journey being played has it: one begun before the rooms were set out keeps its old taproom.
+static func data() -> Dictionary:
+	var d: Dictionary = AiData.load_doc("belorgard_places")
+	if RoomFit.on() or not d.has("zones_before"):
+		return d
+	d = d.duplicate()
+	d["zones"] = (d["zones"] as Dictionary).merged(d["zones_before"] as Dictionary, true)
+	return d
+
+
 func _init() -> void:
-	doc = AiData.load_doc("belorgard_places")
+	doc = data()
 	activities = doc.get("activities", {}) as Dictionary
 
 
@@ -32,6 +42,7 @@ func setup(world: Object = null) -> void:
 	var landmarks: Dictionary = {}
 	if _world != null and _world.has_method(&"get_landmarks"):
 		landmarks = _world.call(&"get_landmarks") as Dictionary
+	doc = data()                       # read anew: another journey may have been opened since
 	var zdoc: Dictionary = doc.get("zones", {}) as Dictionary
 	for zk: String in zdoc.keys():
 		var z: Dictionary = zdoc[zk] as Dictionary

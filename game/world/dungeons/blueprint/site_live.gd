@@ -213,7 +213,7 @@ static func elsewhere(plan: Dictionary, pz: Dictionary, rid: String) -> String:
 	var here_lvl := _room_level(plan, String(pz.get("room", "")))
 	var there_lvl := _room_level(plan, rid)
 	if here_lvl >= 0 and there_lvl >= 0 and there_lvl != here_lvl:
-		name = "%s (%s)" % [name, "a level below" if there_lvl > here_lvl else "a level above"]
+		name = SitePuzzles.line("puzzle.far.below" if there_lvl > here_lvl else "puzzle.far.above", {room = name})
 	return SitePuzzles.line("puzzle.far.key" if String(pz.model) == "lock" else "puzzle.far.elsewhere", {room = name})
 
 

@@ -391,6 +391,7 @@ func ensure_initialized() -> void:
 	if schema_config == null:
 		schema_config = M6SchemaConfig.new()
 		schema_config.load_all()
+		schema_config.note_gore(String(prefs_store.get_pref(player_slot, "gameplay.gore")))
 		_offer_first_seed()
 
 	if watch_mode == null:
@@ -840,6 +841,7 @@ func _slot_already_joined_in_watch() -> bool:
 ## window's World Rules / History tab over "Your realm".
 func start_new_game_flow(step_idx: int = 1) -> void:
 	ensure_initialized()
+	schema_config.note_gore(String(prefs_store.get_pref(player_slot, "gameplay.gore")))
 	if _slot_already_joined_in_watch():
 		spawn_picker.reset_slots()
 		watch_mode.ch = null

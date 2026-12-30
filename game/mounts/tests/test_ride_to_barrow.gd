@@ -133,6 +133,25 @@ func _run() -> void:
 	_ok("RB0", other.is_empty(), "looking at her from either side, the key means her at %d of %d places %s" % [got.size() - other.size(), got.size(), other.map(func(k: String) -> String: return "%s: %s" % [k, got[k]])])
 	var rail := await _means(vm, slot, hb, 90.0, 1.25, anchor)
 	_ok("RB0", rail == "card", "from her left side, looking at the rail (%s), it means the stable's card: %s" % [anchor.snappedf(0.1), rail])
+	# She has come up to him (whistled for): against her flank he means her whatever lies beyond; with his back to her, the rail
+	var to_rail := rad_to_deg(hb.forward().signed_angle_to((anchor - hb.global_position) * Vector3(1, 0, 1), Vector3.UP))
+	var was := {}
+	var close := {}
+	for deg in range(0, 360, 30):
+		for m: float in [0.3, 0.6]:
+			var id := "%d at %.1f m" % [deg, m]
+			ValleyMounts.planted_angle = true
+			var old := await _means(vm, slot, hb, deg, m, anchor)
+			ValleyMounts.planted_angle = false
+			var now := await _means(vm, slot, hb, deg, m, anchor)
+			if ValleyMounts._off_her(v.player_actor, hb) < 100.0:
+				close[id] = now
+				if old == "card":
+					was[id] = old
+	_ok("RB0", close.size() > 6 and close.values().all(func(k: String) -> bool: return k == "mount"), "against her flank, the rail before him, he means her: %s" % close)
+	_ok("RB0", not was.is_empty(), "planted, by the angle alone it was the stable's card at %s" % [was.keys()])
+	var away := await _means(vm, slot, hb, to_rail, 0.8, anchor)
+	_ok("RB0", away == "card", "his back to her and the rail before him, the card: %s" % away)
 	var side := await _beside(vm, slot, hb)
 	await _means(vm, slot, hb, side, 1.25, hb.global_position)
 	print("      he gets on from %d degrees round her (90 is her left)" % side)

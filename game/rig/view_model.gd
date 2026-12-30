@@ -1280,12 +1280,19 @@ static func _left_fist(p: Dictionary) -> Dictionary:
 	return {grip = (p.grip as Vector3) * m, up = (p.blade as Vector3) * m, elbow = (p.fore as Vector3) * m}
 
 
+## Between two directions. Nearly the same one: the axis slerp would turn about is too short to be a unit, an error a frame.
+static func _swing_to(a: Vector3, b: Vector3, t: float) -> Vector3:
+	var p := a.normalized()
+	var q := b.normalized()
+	return p.lerp(q, t).normalized() if p.dot(q) > 0.9999 else p.slerp(q, t)
+
+
 static func _mix_off(a: Dictionary, b: Dictionary, t: float) -> Dictionary:
 	var out := {grip = (a.grip as Vector3).lerp(b.grip, t),
-		up = (a.up as Vector3).normalized().slerp((b.up as Vector3).normalized(), t),
-		elbow = (a.elbow as Vector3).normalized().slerp((b.elbow as Vector3).normalized(), t)}
+		up = _swing_to(a.up, b.up, t),
+		elbow = _swing_to(a.elbow, b.elbow, t)}
 	if b.has("aim"):
-		out["aim"] = (a.get("aim", b.aim) as Vector3).normalized().slerp((b.aim as Vector3).normalized(), t)
+		out["aim"] = _swing_to(a.get("aim", b.aim), b.aim, t)
 	return out
 
 

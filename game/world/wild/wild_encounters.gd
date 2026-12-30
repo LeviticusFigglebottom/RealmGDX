@@ -1578,7 +1578,7 @@ static func town_at(lv: Node, pos: Vector3) -> Dictionary:
 		return {"in_town": px * px + pz * pz < clear * clear, "town_idx": -1, "town_sid": 0, "town_m": -1.0}
 	var pad := float((WildEncounterDirector.doc().get("country", {}) as Dictionary).get("town_pad_m", 20.0))
 	var inside := false
-	var best_d2 := INF
+	var best_edge := INF                       # the nearest is the one whose edge is nearest, as RegionPlaces.nearest has it
 	var near: Dictionary = {}
 	for t_v: Variant in ts:
 		if not (t_v is Dictionary):
@@ -1588,8 +1588,9 @@ static func town_at(lv: Node, pos: Vector3) -> Dictionary:
 		var dx := px - c.x
 		var dz := pz - c.y
 		var d2 := dx * dx + dz * dz
-		if d2 < best_d2:
-			best_d2 = d2
+		var to_edge := maxf(0.0, sqrt(d2) - float(t["radius_m"]))
+		if to_edge < best_edge:
+			best_edge = to_edge
 			near = t
 		if not inside:
 			var r := float(t["radius_m"]) + pad
@@ -1599,8 +1600,7 @@ static func town_at(lv: Node, pos: Vector3) -> Dictionary:
 				inside = true
 	if near.is_empty():
 		return {"in_town": px * px + pz * pz < clear * clear, "town_idx": -1, "town_sid": 0, "town_m": -1.0}
-	var edge := maxf(0.0, sqrt(best_d2) - float(near["radius_m"]))
-	return {"in_town": inside, "town_idx": int(near["idx"]), "town_sid": int(near["settlement_id"]), "town_m": edge}
+	return {"in_town": inside, "town_idx": int(near["idx"]), "town_sid": int(near["settlement_id"]), "town_m": best_edge}
 
 
 ## What an encounter records of the ground it was drawn on (tests and the dev overlay compare it with the world).

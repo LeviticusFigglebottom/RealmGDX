@@ -38,6 +38,7 @@ func _find(lv: LivingValley, at: Vector3, words: Array) -> bool:
 			var p := Vector3(at.x + cos(k * TAU / 8.0) * r, 0.0, at.z + sin(k * TAU / 8.0) * r)
 			_stand(lv, p.x, p.z)
 			lv.player_actor.face_yaw = atan2(at.x - p.x, at.z - p.z)
+			lv.player_ctrl.cam_yaw = lv.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 			await _settle(2)
 			var pr := lv.interact_prompt()
 			for w: String in words:

@@ -614,7 +614,6 @@ func prepare_for_teardown() -> void:
 		sound_bank.set_ambience(&"", 0.0)
 		sound_bank.set_music(&"", 0.0)
 		sound_bank.unbridge_all_material_audio()
-	_free_gore_pool()
 	if world_hud != null and is_instance_valid(world_hud):
 		world_hud.close_screens()
 		world_hud.set_dev_console_open(false)
@@ -2244,6 +2243,7 @@ func _bind_hearth_activities(p: Dictionary) -> void:
 		"caption_strip": caption_strip,
 		"world_hud": world_hud,
 		"hud": hud,
+		"journey": journey_session,
 	})
 	hearth_activities.register_slot(local_slot, {
 		"person_id": int(p.get("person", 2000 + local_slot)),
@@ -2255,6 +2255,13 @@ func _bind_hearth_activities(p: Dictionary) -> void:
 		hearth_activities.activity_opened.connect(cb_open)
 	if not hearth_activities.activity_closed.is_connected(cb_close):
 		hearth_activities.activity_closed.connect(cb_close)
+
+
+## The journey this evening belongs to (its valley waits outside), null in an inn of its own.
+func journey_session() -> ValleySession:
+	var launcher := FlagonDoor.launcher_of(self) if is_interior() else null
+	var v: Variant = launcher.get(&"_parked_valley") if launcher != null else null
+	return (v as LivingValley).session if v is LivingValley and is_instance_valid(v) else null
 
 
 func action_open_inn_activity(station_id: String, slot_id: int = -1) -> Dictionary:
@@ -2308,7 +2315,6 @@ func _on_hearth_activity_opened(_sl: int, _station_id: String) -> void:
 
 func _on_hearth_activity_closed(_sl: int, _station_id: String) -> void:
 	_activity_modal_suppressed = false
-	MouseCaptureOwner.hold(self, &"station", false)
 	var vp := get_viewport()
 	if vp != null:
 		vp.gui_release_focus()
@@ -2420,7 +2426,6 @@ func _on_patron_tales_gear_opened(_sl: int, _station_id: String) -> void:
 
 func _on_patron_tales_gear_closed(_sl: int, _station_id: String) -> void:
 	_tales_modal_suppressed = false
-	MouseCaptureOwner.hold(self, &"tales_gear", false)
 	var vp := get_viewport()
 	if vp != null:
 		vp.gui_release_focus()
@@ -2734,6 +2739,22 @@ func _is_world_hud_modal_open() -> bool:
 	)
 
 
+var _had_modal := false
+
+## KeysOwner's three questions, by method's name: it may outlive this room.
+func _page_stands(n: StringName) -> bool:
+	return world_hud == null or world_hud.page_stands(n)
+
+
+func _let_page_go(n: StringName) -> void:
+	if world_hud != null:
+		world_hud.forget_page(n)
+
+
+func _menu_stands() -> bool:
+	return menu != null and menu.visible
+
+
 ## Single authoritative modal input & cursor sync for the inn (A9: prevents leaked capture holds or dead WASD/E).
 func sync_modal_input_state() -> void:
 	if pc == null:
@@ -2744,16 +2765,24 @@ func sync_modal_input_state() -> void:
 	var activity_open := is_inn_activity_open()
 	var tales_open := is_inn_tales_gear_open()
 	var resting_now := bubble != null and bool(bubble.resting)
-	var any_modal := talking or pause_open or world_modal or activity_open or tales_open or resting_now
-	pc.input_enabled = not any_modal
+	var keys := KeysOwner.of(pc)
+	if not keys.stands.is_valid():
+		keys.stands = _page_stands
+		keys.let_go = _let_page_go
+		keys.stands_still = _menu_stands
+	var claims := {&"talk": talking, &"pause": pause_open, &"activity": activity_open, &"tales": tales_open, &"rest": resting_now}
+	if world_hud != null:
+		claims.merge(world_hud.pages_open())
+	var any_modal := keys.hold(claims)
 	MouseCaptureOwner.hold(self, &"dialogue", talking)
 	MouseCaptureOwner.hold(self, &"station", activity_open)
 	MouseCaptureOwner.hold(self, &"tales_gear", tales_open)
 	MouseCaptureOwner.hold(self, &"world_modal", world_modal)
-	if not any_modal and is_inside_tree():
+	if _had_modal and not any_modal and is_inside_tree():      # once, as the last page shuts: a window this list does not know keeps its focus
 		var vp := get_viewport()
 		if vp != null and vp.gui_get_focus_owner() != null:
 			vp.gui_release_focus()
+	_had_modal = any_modal
 
 
 ## Canonical inn equipment sync (A4/A5): arms pc.actor + 1P viewmodel + HUD + InnDiscipline from PlayerGear.
@@ -2789,6 +2818,23 @@ func action_cycle_weapon_slot(delta: int = 1) -> Dictionary:
 		player_gear.sync_loadout(weapon_loadout)
 		_apply_inn_loadout()
 	return weapon_loadout.get_active_loadout()
+
+
+## A key of the quick bar: the thing in the cell; from the fifth on, with no thing there, the spell that stands there.
+func action_press_cell(cell: int) -> void:
+	if cell >= 5:
+		if player_gear == null:
+			_sync_inn_gear_and_loadout()
+		var e: Dictionary = player_gear.quick(cell) if player_gear != null else {}
+		if String(e.get("kind", "")) != "item":
+			spell = clampi(cell - 5, 0, SPELLS.size() - 1)
+			for i in SPELLS.size():
+				if String(SPELLS[i].name) == String(e.get("name", "")):
+					spell = i
+			if hud != null:
+				hud.add_caption(ScreenWords.w("inn.evening.spell", {"spells": SPELLS[spell].name}), "ui")
+			return
+	action_select_weapon_slot(cell)
 
 
 func action_select_weapon_slot(slot_num: int) -> Dictionary:
@@ -2831,6 +2877,7 @@ func _lock_on_candidates(_p_slot: int = 0) -> Array:
 			"valid": true,
 			"hostile": hostile,
 			"aggro": hostile,
+			"bystander": not hostile,
 			"hp": n.vitals.hp if n.vitals != null else 100.0,
 			"max_hp": n.vitals.max_hp if n.vitals != null else 100.0,
 		})
@@ -3456,6 +3503,7 @@ var _marta_resp: Dictionary = {}
 func _with_room(resp: Dictionary) -> Dictionary:
 	if bool(resp.get("closed", false)) or not is_interior() or int(resp.get("npc", 0)) != int(bubble.store.person_by_key(&"marta")):
 		return resp
+	OrientationInteriorCard.marta_spoke(self)
 	var v: Variant = FlagonDoor.launcher_of(self).get(&"_parked_valley") if FlagonDoor.launcher_of(self) != null else null
 	if v is LivingValley and is_instance_valid(v):
 		resp = ValleyOrientation.marta_opens(v, resp, bubble.store)
@@ -3521,10 +3569,28 @@ func _quick_key_over_a_page(event: InputEvent) -> bool:
 var _over_page: OverPageLine = null
 
 
+## Playtest 3, A9: a rest ("Rest until evening" in the pause menu, or N beside the keys of the pages) held the keys until
+## the next evening with one line of text to say so, and stood still under every page he opened to find out why. Now any
+## key a player tries ends it: walking, E, jump, Esc, N.
+const REST_ENDS: Array[StringName] = [&"move_forward", &"move_back", &"move_left", &"move_right", &"jump", &"interact", &"pause", &"rest_wait"]
+
+func _rest_broken_by(event: InputEvent) -> bool:
+	if bubble == null or not bool(bubble.resting) or event.is_echo() or (menu != null and menu.visible) or _is_world_hud_modal_open():
+		return false
+	for a: StringName in REST_ENDS:
+		if InputMap.has_action(a) and event.is_action_pressed(a):
+			bubble.break_rest()
+			return true
+	return false
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if pc == null:
 		return
 	if _quick_key_over_a_page(event):
+		return
+	if _rest_broken_by(event):
+		get_viewport().set_input_as_handled()
 		return
 	if is_inn_activity_open():
 		var close_act := event.is_action_pressed(&"pause") \
@@ -3614,25 +3680,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		action_cycle_weapon_slot(1)
 		get_viewport().set_input_as_handled()
 	elif QuickBar.cell_of_event(event) != 0:
-		action_select_weapon_slot(QuickBar.cell_of_event(event))
+		action_press_cell(QuickBar.cell_of_event(event))
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"cast_bolt"):
 		cast_readied()                  # one cast key: a touch at what is in reach, else the bolt (Stage 3)
-		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed(&"spell_slot_1"):
-		spell = 0
-		if hud != null:
-			hud.add_caption(ScreenWords.w("inn.evening.spell", {"spells": SPELLS[spell].name}), "ui")
-		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed(&"spell_slot_2"):
-		spell = 1
-		if hud != null:
-			hud.add_caption(ScreenWords.w("inn.evening.spell", {"spells": SPELLS[spell].name}), "ui")
-		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed(&"spell_slot_3"):
-		spell = 2
-		if hud != null:
-			hud.add_caption(ScreenWords.w("inn.evening.spell", {"spells": SPELLS[spell].name}), "ui")
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"spell_radial"):
 		spell = (spell + 1) % SPELLS.size()
@@ -3683,102 +3734,26 @@ func _actor_noise(kind: StringName, at: Vector3) -> void:
 			_audio.play(&"door_locked", at, -6.0)
 
 
-## content.gore (off / low / full): blood on a landed hit. Presentation only; nothing persists past a few seconds
-## at low (STYLE_RULES), drops stay on the floor for a while at full.
-## F2 perf: shared BoxMesh/StandardMaterial3D + ring pools of CPUParticles3D and floor drops eliminate per-hit
-## allocations and shader-compile hit-freeze spikes while preserving identical visual look (A2 left to Claude).
-const GORE_PARTICLE_POOL_SIZE := 6
-const GORE_DROP_POOL_SIZE := 24
-var _gore_mat_full: StandardMaterial3D = null
-var _gore_mat_low: StandardMaterial3D = null
-var _gore_cube_full: BoxMesh = null
-var _gore_cube_low: BoxMesh = null
-var _gore_drop_mesh: BoxMesh = null
-var _gore_particles: Array[CPUParticles3D] = []
-var _gore_particle_idx := 0
-var _gore_drops: Array[MeshInstance3D] = []
-var _gore_drop_idx := 0
-
-
-func _ensure_gore_pool() -> void:
-	if _gore_mat_full != null:
-		return
-	_gore_mat_full = StandardMaterial3D.new()
-	_gore_mat_full.albedo_color = Color("#6e0f0c")
-	_gore_mat_full.roughness = 0.4
-	_gore_mat_low = StandardMaterial3D.new()
-	_gore_mat_low.albedo_color = Color("#4a1612")
-	_gore_mat_low.roughness = 0.4
-	_gore_cube_full = BoxMesh.new()
-	_gore_cube_full.size = Vector3.ONE * S * 0.8
-	_gore_cube_full.material = _gore_mat_full
-	_gore_cube_low = BoxMesh.new()
-	_gore_cube_low.size = Vector3.ONE * S * 0.8
-	_gore_cube_low.material = _gore_mat_low
-	_gore_drop_mesh = BoxMesh.new()
-	_gore_drop_mesh.size = Vector3(0.18, 0.01, 0.14)
-	_gore_drop_mesh.material = _gore_mat_full
-	for i in GORE_PARTICLE_POOL_SIZE:
-		var p := CPUParticles3D.new()
-		p.name = "GorePool_%d" % i
-		p.one_shot = true
-		p.emitting = false
-		p.explosiveness = 0.95
-		p.spread = 50.0
-		p.initial_velocity_min = 0.8
-		p.gravity = Vector3(0, -9.0, 0)
-		p.mesh = _gore_cube_full
-		p.top_level = true
-		p.visible = false
-		add_child(p)
-		_gore_particles.append(p)
-	for i in GORE_DROP_POOL_SIZE:
-		var drop := MeshInstance3D.new()
-		drop.name = "GoreDrop_%d" % i
-		drop.mesh = _gore_drop_mesh
-		drop.visible = false
-		add_child(drop)
-		_gore_drops.append(drop)
-
-
-func _free_gore_pool() -> void:
-	for p: CPUParticles3D in _gore_particles:
-		if is_instance_valid(p):
-			p.queue_free()
-	_gore_particles.clear()
-	for d: MeshInstance3D in _gore_drops:
-		if is_instance_valid(d):
-			d.queue_free()
-	_gore_drops.clear()
-	_gore_mat_full = null
-	_gore_mat_low = null
-	_gore_cube_full = null
-	_gore_cube_low = null
-	_gore_drop_mesh = null
-
-
+## Blood on a landed hit (Blood: the same for the inn as for the valley and the dungeons; the setting is gameplay.gore).
+## What he has it from: the blow's own record (RigActor.receive_hit), so the wound is where the blade was.
 func _gore(a: RigActor, info: Dictionary) -> void:
-	if headless_mode() or prefs == null or prefs.gore == "off" or a.last_hit != info or float(info.get("damage", 0.0)) <= 0.0:
+	var dmg := float(info.get("damage", 0.0))
+	if a.last_hit != info or dmg <= 0.0 or info.get("result", &"hit") in [&"block", &"parry", &"parried"]:
 		return
-	_ensure_gore_pool()
-	var full: bool = prefs.gore == "full"
-	var at: Vector3 = info.get("point", a.global_position + Vector3(0, 1.1, 0))
-	var p: CPUParticles3D = _gore_particles[_gore_particle_idx % _gore_particles.size()]
-	_gore_particle_idx += 1
-	p.amount = 28 if full else 8
-	p.lifetime = 0.9 if full else 0.45
-	p.direction = (info.get("dir", Vector3.UP) as Vector3) + Vector3.UP * 0.6
-	p.initial_velocity_max = 2.6 if full else 1.4
-	p.mesh = _gore_cube_full if full else _gore_cube_low
-	p.global_position = at
-	p.visible = true
-	p.restart()
-	p.emitting = true
-	if full:
-		var drop: MeshInstance3D = _gore_drops[_gore_drop_idx % _gore_drops.size()]
-		_gore_drop_idx += 1
-		drop.global_position = Vector3(at.x, a.global_position.y + 0.02, at.z)
-		drop.visible = true
+	var by := info.get("attacker") as RigActor
+	var held: Array = []
+	if by != null and is_instance_valid(by) and not (info.get("kind", &"swing") in [&"arrow", &"spell"]):
+		held.append(by.weapon)
+		if pc != null and by == pc.actor and pc.vm != null:
+			held.append(pc.vm.weapon)
+	var dir: Vector3 = info.get("push", info.get("dir", Vector3.FORWARD))
+	dir.y = 0.0
+	var side := {&"right": -1.0, &"left": 1.0}.get(info.get("swing", &""), 0.0) as float
+	Blood.on(self).blow({"at": info.get("point", a.global_position + Vector3(0.0, 1.1, 0.0)), "dir": dir,
+		"swing": dir.cross(Vector3.UP) * side if side != 0.0 else dir + Vector3.DOWN * 0.4,
+		"way": Blood.way_of("", String(info.get("dtype", "cut")), String(info.get("family", &""))), "species": "human", "share": dmg / maxf(1.0, a.vitals.max_hp),
+		"heavy": bool(info.get("heavy", false)), "kill": a.dead or a.vitals.hp <= 0.0, "zone": String(info.get("zone", &"torso")), "rig": a.rig, "weapon": held,
+		"by": by.rig if by != null and is_instance_valid(by) else null})
 
 
 func headless_mode() -> bool:
