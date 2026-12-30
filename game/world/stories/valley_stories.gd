@@ -61,7 +61,7 @@ static func snapshot(session: Object) -> Dictionary:
 		var s: Dictionary = s_v
 		setl[int(s["id"])] = {"x": int(s.get("x", 0)), "z": int(s.get("z", 0)), "unrest": float(s.get("unrest", 0.0)), "name": String(s.get("name", "")),
 			"owner": int(s.get("owner", 0)), "ruined": int(s.get("ruined", 0)), "besieged": bool(s.get("besieged", false)), "famine": bool(s.get("famine", false)),
-			"prosperity": float(s.get("prosperity", 0.0)), "population": int(s.get("population", 0))}
+			"prosperity": float(s.get("prosperity", 0.0)), "population": int(s.get("population", 0)), "food_days": float(s.get("food_days", 0.0))}
 		if int(s["id"]) == sid:
 			realm = int(s.get("owner", 0))
 	var realms: Array = ch.call(&"get_realms")
@@ -93,7 +93,13 @@ static func snapshot(session: Object) -> Dictionary:
 	for q: Dictionary in (qd.call(&"get_quests_by_state", "active") if qd != null else []):
 		if String(q.get("situation_kind", "")) == "missing_person" and q.get("subject_ids") is Array and not (q["subject_ids"] as Array).is_empty():
 			lost[int(q["subject_ids"][0])] = true
-	return {"missing": lost, "hungry": TownWorld.is_hungry(TownWorld.JK.overrides_of(session)), "rules": TownWorld.JK.overrides_of(session), "guilds": guilds, "trade_master": master, "players": players, "seed": int(session.get(&"world_seed")), "day": int(ch.call(&"get_tick")) / StoryEngine.TICKS_PER_DAY, "tick": int(ch.call(&"get_tick")), "home": sid,  # theme-lint: ok (a rule's level or an id of the story data, not a word shown)
+	var pb := PleaBook.of(session)       # who lost by him, and whom he helped (StoryCauses.LEFT)
+	var own := {}
+	for sl: int in (pb._slots.keys() if pb != null else []):
+		own[sl] = []
+		for run: Dictionary in pb.runs(sl).values():
+			(own[sl] as Array).append_array(StoryCauses.past_rows(run))
+	return {"own": own, "news": StoryCauses.news(ch, int(ch.call(&"get_tick")) / StoryEngine.TICKS_PER_DAY), "missing": lost, "hungry": TownWorld.is_hungry(TownWorld.JK.overrides_of(session)), "rules": TownWorld.JK.overrides_of(session), "guilds": guilds, "trade_master": master, "players": players, "seed": int(session.get(&"world_seed")), "day": int(ch.call(&"get_tick")) / StoryEngine.TICKS_PER_DAY, "tick": int(ch.call(&"get_tick")), "home": sid,  # theme-lint: ok (a rule's level or an id of the story data, not a word shown)
 		"home_name": home_name, "realm": realm, "realm_name": realm_name, "settlements": setl, "realms": realms,
 		"notables": ch.call(&"get_notables", 0), "sites": ch.call(&"get_sites", ""), "parties": ch.call(&"get_parties"), "past": past}
 
@@ -753,6 +759,8 @@ func card_spec(lv: Node) -> Dictionary:
 	if String(st.get("hours", "")) != "":
 		facts.insert(2, {"k": StoryEngine.word("facts.when"), "v": String(StoryEngine.span(String(st["hours"])).get("when", ""))})
 	var body := e.fmt(slot, run, String(st.get("body", "")))
+	if String(run.get("cause_text", "")) != "" and String(run.get("stage", "")) == String(def.get("start", "")) and not String(st.get("body", "")).contains("{cause}"):
+		body = String(run["cause_text"]) + "\n\n" + body              # why it begins now
 	var since: Array[String] = []
 	for n: Dictionary in run.get("notes", []):
 		if int(n.get("day", 0)) >= int(run.get("seen", 0)):
@@ -921,6 +929,10 @@ static func _keeps_the_flagon(talk: Object) -> bool:
 ## ValleyTalk._decorate hook: the innkeeper can be asked "Anyone need a hand?" (before farewell).
 ## Before it, when a talk opens: one line of what the town makes of a great line that has ended (StoryEngine.town_line).
 static func talk_decorate(talk: Object, out: Dictionary, npc: int, opening := false) -> Dictionary:
+	if opening and talk != null and talk.get(&"host") is LivingValley:      # he has met them today (his own past brings back only whom he knows)
+		var known := _engine(talk.get(&"host"))
+		if known != null:
+			known.saw(int((talk.get(&"host") as LivingValley).local_slot), npc)
 	if opening and not bool(out.get("closed", false)) and not OneVoice.spoken(out):
 		_town_says(talk, out, npc)
 	if bool(out.get("closed", false)) or not _keeps_the_flagon(talk):
