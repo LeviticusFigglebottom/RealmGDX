@@ -1,5 +1,5 @@
 # RES 1230_111443_dungeons_gt7
-- **in work, 2 to go**, GT7, 2026-12-30 12:04 UTC. claude/prod-dungeons-r29 38f788554. **Taken by GT7, 11:15 UTC: test_site_composer, test_last_procession, test_last_procession_live, test_db_posts, test_db_posts_e2e, test_db_kinds_e2e; point 1 seeds 14, 15, 16; point 2 both preset_check runs.** What is not named here is not mine.
+- **in work, 2 to go**, GT7, 2026-12-30 12:05 UTC. claude/prod-dungeons-r29 38f788554. **Taken by GT7, 11:15 UTC: test_site_composer, test_last_procession, test_last_procession_live, test_db_posts, test_db_posts_e2e, test_db_kinds_e2e; point 1 seeds 14, 15, 16; point 2 both preset_check runs.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **6 green, 3 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
 
@@ -25,6 +25,8 @@ BOT_ROW {"skill": "steady", "seed": 14, "ended": "cleared", "deaths": 3, "boss_r
 **Point 1, seed 15**
 ```
 BOT_ROW {"skill": "steady", "seed": 15, "ended": "stuck", "deaths": 0, "boss_reached": true, "boss_slain": true}
+BOT_ROW {"skill": "careful", "seed": 15, "ended": "gave_up", "deaths": 5, "boss_reached": true, "boss_slain": false}
+  falls [{"at_s": 223, "room": "L1R08", "by": ["Skeleton:50%"], "lord": false, "level": 1}, {"at_s": 520, "room": "L0R06", "by": ["Eadwulf the Barrow-King:96%"], "lord": true, "level": 0}, {"at_s": 537, "room": "L0R06", "by": ["Eadwulf the Barrow-King:74%"], "lord": true, "level": 0}, {"at_s": 558, "room": "L0R06", "by": ["Eadwulf the Barrow-King:62%"], "lord": true, "level": 0}, {"at_s": 579, "room": "L0R06", "by": ["Eadwulf the Barrow-King:42%"], "lord": true, "level": 0}]
 ```
 
 **Point 1, seed 16**
