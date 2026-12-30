@@ -646,7 +646,13 @@
   "left_mitten": "a grey mitten, the left one",
   "lime_hand": "a small wooden hand with a ring",
   "thumb_you": "yourself, carved, thumb high",
-  "two_cheeses": "two cheeses of one goat"
+  "two_cheeses": "two cheeses of one goat",
+  "boot_stone": "the stone out of your boot",
+  "green_thread": "a green thread, wound round nothing",
+  "larks_feather": "a lark's feather",
+  "oracle_wax": "a lump of the seer's candle wax",
+  "sextons_leek": "a sexton's leek",
+  "worn_spade_edge": "the worn edge of a spade"
  },
  "templates": {
   "shrine": {

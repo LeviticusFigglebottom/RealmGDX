@@ -819,7 +819,13 @@
   "left_mitten": {"name": "Grey mitten, the left one", "desc": "The thumb is by another hand, and better meant than made. There is a right one, and somebody else has it."},
   "lime_hand": {"name": "Small wooden hand with a ring", "desc": "Lime wood, no longer than a thumb, a little chewed. You could swear that it is about to point at something."},
   "thumb_you": {"name": "Yourself, carved, thumb high", "desc": "Walking behind a goat, and trying not to look as if you were. It is very like."},
-  "two_cheeses": {"name": "Two cheeses of one goat", "desc": "From two people who have never met. They taste of the same hill."}
+  "two_cheeses": {"name": "Two cheeses of one goat", "desc": "From two people who have never met. They taste of the same hill."},
+  "boot_stone": {"name": "Stone out of your boot", "desc": "Larger than your boot's opening. You have tried it several times."},
+  "green_thread": {"name": "Green thread, wound round nothing", "desc": "It keeps the shape of a finger. She was wrong, once, and wanted you to have something from the day."},
+  "larks_feather": {"name": "Lark's feather", "desc": "It came down while you stood. You would not have seen it otherwise."},
+  "oracle_wax": {"name": "Lump of the seer's candle wax", "desc": "Four hundred and six thumbs have pressed it, and yours is on top."},
+  "sextons_leek": {"name": "Sexton's leek", "desc": "As thick as a wrist. One does not ask why they do so well with him."},
+  "worn_spade_edge": {"name": "Worn edge of a spade", "desc": "Thin as a spoon with leeks and people. He has a new one now, and does not trust it."}
  },
  "instance_grammar": {
   "victim_belongings": [
