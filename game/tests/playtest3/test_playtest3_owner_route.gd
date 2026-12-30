@@ -202,13 +202,18 @@ func _run() -> void:
 	var r1 := victim.receive_hit(kill_hit)
 	var r2 := victim.receive_hit(kill_hit) if r1 == &"downed" else r1
 	await _phys(5)
+	var at_once: bool = rusk != null and bool(rusk.call(&"is_present"))      # somebody runs for him first (InnBubble.FETCH_S)
 	var exported := InnDeedsBridge.export_from_inn(bubble, 0, actor.actor_id, deeds_before)
 	var applied := InnDeedsBridge.apply_to_valley(vs, 0, exported)
 	var law := ValleyLaw.of(vs)
-	var rusk_fighting: bool = rusk != null and bool(rusk.call(&"is_present")) and rusk.get(&"mode") == &"fight"
+	for _w in int((float(bubble.FETCH_S) + 3.0) * Engine.physics_ticks_per_second):
+		if rusk == null or (bool(rusk.call(&"is_present")) and rusk.get(&"mode") == &"fight"):
+			break
+		await physics_frame
+	var rusk_fighting: bool = not at_once and rusk != null and bool(rusk.call(&"is_present")) and rusk.get(&"mode") == &"fight"
 	_ok("ROUTE-B1", r2 == &"killed" and victim.dead and rusk_fighting and bool(applied.get("ok", false)) and law != null and law.bounty(0) >= ValleyLaw.MURDER_CP,
-		"inn murder triggers Kill deed, Rusk summon, and Belorgard murder warrant",
-		"r2=%s rusk=%s bounty=%d" % [r2, rusk_fighting, law.bounty(0) if law != null else -1])
+		"inn murder triggers Kill deed, Rusk fetched by one who saw it, and Belorgard murder warrant",
+		"r2=%s rusk=%s (at once %s) bounty=%d" % [r2, rusk_fighting, at_once, law.bounty(0) if law != null else -1])
 
 	# 7. E: VoiceConductor active on inn SoundBank/WorldSound
 	var sb: Object = inn.get(&"sound_bank")

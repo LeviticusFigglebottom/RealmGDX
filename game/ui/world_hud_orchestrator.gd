@@ -202,6 +202,7 @@ var _season_hud_host: VBoxContainer = null
 var _prompt_nodes: Array[Control] = []
 var _prompt_saved_visible: Dictionary = {}    # instance_id (int) -> bool
 var _connected_dialogue: Node = null
+var _talk_panels: Array = []           # every panel a talk of this HUD may open in: the town's and the country's have one each
 var _connected_pause: Node = null
 var _window_layer: CanvasLayer = null    # layer 30: codex, atlas, notice board, interaction card
 var _dev_layer: CanvasLayer = null       # layer 60: dev console (developer toggle only)
@@ -323,6 +324,7 @@ func prepare_for_teardown() -> void:
 	_sound_bank = null
 	_caption_strip = null
 	_connected_dialogue = null
+	_talk_panels.clear()
 	_connected_pause = null
 	_photo_anchor_provider = Callable()
 	_on_theme_changed_cb = Callable()
@@ -1458,21 +1460,29 @@ func unregister_hud_prompt(prompt: Control) -> void:
 
 ## Connects a scene DialoguePanel (CanvasLayer or Control) to automatically drive dialogue suppression.
 func connect_dialogue_panel(panel: Node) -> void:
-	if panel == null or _connected_dialogue == panel:
+	if panel == null or panel in _talk_panels:
 		return
 	_connected_dialogue = panel
+	_talk_panels.append(panel)
 	if panel.has_signal(&"visibility_changed"):
 		panel.connect(&"visibility_changed", func() -> void:
 			if is_instance_valid(panel) and panel.get("visible") is bool:
-				set_dialogue_open(bool(panel.get("visible")))
+				set_dialogue_open(_talk_stands())
 		)
 	panel.tree_exiting.connect(_talk_gone, CONNECT_DEFERRED)       # a panel freed while it was open says nothing else
 	if panel.get("visible") is bool:
-		set_dialogue_open(bool(panel.get("visible")))
+		set_dialogue_open(_talk_stands())
+
+
+## Whether a talk stands on the screen, in whichever of the panels: asked of the last one alone, KeysOwner took the flag of a talk in
+## another down after a second and a half, and Esc no longer ended it.
+func _talk_stands() -> bool:
+	_talk_panels = _talk_panels.filter(func(p: Variant) -> bool: return is_instance_valid(p))
+	return _talk_panels.any(_shows)
 
 
 func _talk_gone() -> void:
-	if is_inside_tree() and _dialogue_open and not _shows(_connected_dialogue):
+	if is_inside_tree() and _dialogue_open and not _talk_stands():
 		set_dialogue_open(false)
 
 
@@ -1623,7 +1633,7 @@ func pages_open() -> Dictionary:
 func page_stands(what: StringName) -> bool:
 	match what:
 		&"talk panel":
-			return not is_instance_valid(_connected_dialogue) or _shows(_connected_dialogue)
+			return not is_instance_valid(_connected_dialogue) or _talk_stands()
 		&"console":
 			return _shows(dev_console)
 		&"photo":

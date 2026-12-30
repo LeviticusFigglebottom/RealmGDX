@@ -12,6 +12,7 @@ class Play extends RefCounted:
 	var last_phase := 0.0
 	var fade := 0.0                  # 1 just changed .. 0 settled in `clip`
 	var fade_s := 0.2
+	var blood := 0.0                 # 0 clean .. 1: how bloody its hide is (Blood)
 
 
 var model: CreatureModel = null
@@ -80,7 +81,7 @@ func add(xf: Transform3D, p: Play, coat := 0, tint := Color.WHITE) -> bool:
 	multimesh.set_instance_transform(_n, xf)
 	_box = AABB(xf.origin, Vector3.ZERO) if _n == 0 else _box.expand(xf.origin)
 	multimesh.set_instance_color(_n, tint)
-	multimesh.set_instance_custom_data(_n, Color(p.phase, p.last_phase, smoothstep(0.0, 1.0, p.fade), float(p.clip + 16 * p.last + 256 * coat)))
+	multimesh.set_instance_custom_data(_n, Color(p.phase, p.last_phase, smoothstep(0.0, 1.0, p.fade) + 2.0 * roundf(clampf(p.blood, 0.0, 1.0) * 7.0), float(p.clip + 16 * p.last + 256 * coat)))
 	_n += 1
 	return true
 

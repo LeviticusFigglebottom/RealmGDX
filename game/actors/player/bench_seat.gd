@@ -110,14 +110,20 @@ static func aside(a: RigActor) -> BenchSeat:
 	b._from = a.global_position
 	b._from_yaw = a.rotation.y
 	b.spot = free[0]
-	b._long = UP_STRUCK_S
+	b._long = maxf(UP_STRUCK_S, _no_faster(a.global_position, b.spot))
 	return b
 
 
-## Whether a body has no room where `a` stands.
-static func jammed(a: RigActor) -> bool:
+## So long the way takes that he nowhere goes faster than a man thrown aside (step: smoothstep over 0.85 of the time).
+const HURRY_MPS := 5.0
+static func _no_faster(from: Vector3, to: Vector3) -> float:
+	return from.distance_to(to) * 1.5 / (0.85 * HURRY_MPS)
+
+
+## Whether a body has no room where `a` stands (`near`: or is so near to something, m).
+static func jammed(a: RigActor, near := -0.03) -> bool:
 	var cap := CapsuleShape3D.new()
-	cap.radius = RigActor.RADIUS - 0.03
+	cap.radius = RigActor.RADIUS + near
 	cap.height = RigActor.HEIGHT - 0.3
 	var q := PhysicsShapeQueryParameters3D.new()
 	q.shape = cap
@@ -206,6 +212,8 @@ func rise(a: RigActor, struck := false, toward := Vector3.ZERO) -> void:
 	_from_k = k
 	_over = _behind(spot)
 	_long = ((UP_STRUCK_OVER_S if _over else UP_STRUCK_S) if struck else UP_S + (_over_s(spot) if _over else 0.0)) * maxf(0.35, _from_x if _over else k)
+	if not _over:
+		_long = maxf(_long, _no_faster(_from, spot))
 	a.sitting = &""
 
 

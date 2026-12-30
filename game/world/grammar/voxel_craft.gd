@@ -13,6 +13,7 @@ const BuilderLooks := preload("res://world/grammar/builder_looks.gd")
 ## Buildings drawn by a Pen here (not grown by a grammar): CraftJob builds them like props.
 const PEN_STRUCTURES: Array[String] = ["tavern_hall"]
 const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
+const FlagonLook := preload("res://world/grammar/flagon_look.gd")
 const Fine := preload("res://world/nature/fine_flora.gd")
 const FineMesh := preload("res://world/nature/fine_mesh.gd")
 const PlantMeshes := preload("res://world/nature/plant_meshes.gd")
@@ -49,6 +50,8 @@ class Pen:
 	var flames: Array = []              # {pos, size}: an open fire (VoxelOverworld._build_fires)
 	var hooks: Array = []
 	var sd := 0
+	var shown: VoxelVolume = null       # what is drawn, when it is less than `vol`: the body stays, `fine` is seen in its place
+	var fine: RefCounted = null         # FineCraft: joiner's work finer than a voxel
 
 	func _init(p: VoxelPalette, sx: int, sy: int, sz: int, seed_v: int) -> void:
 		pal = p
@@ -275,7 +278,7 @@ static func solid_slices(vol: VoxelVolume, off: Vector3, out: PackedVector3Array
 func _finish(p: Pen, _with_collision := true) -> Dictionary:
 	p.footing()
 	var off := Vector3(-float(p.cx) - 0.5, -float(p.gy), -float(p.cz) - 0.5) * S
-	var made := _drawn(p.vol, Vector2i(p.size.x, p.size.z), off / S)
+	var made := _drawn(p.shown if is_instance_valid(p.shown) else p.vol, Vector2i(p.size.x, p.size.z), off / S)
 	var col := PackedVector3Array()
 	var faces: Variant = p.vol.build_collision(Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
 	if faces is PackedVector3Array:
@@ -285,8 +288,13 @@ func _finish(p: Pen, _with_collision := true) -> Dictionary:
 		_add_poles(p, made, col)
 	if not (p.hung.is_empty() and p.plants.is_empty()):
 		_add_fine(p, made)
+	if is_instance_valid(p.fine):
+		_add_surface(made, (p.fine.get(&"fm") as FineMesh).result()["arrays"], 0)
+		_add_surface(made, (p.fine.get(&"lit") as FineMesh).result()["arrays"], 1)
+		made["cast"] = p.fine.call(&"caster")
+		made["panes"] = p.fine.get(&"panes")
 	made.merge({"col": col, "size": Vector3(p.size) * S, "lights": _lights_at(p, off), "hooks": p.hooks, "vol": p.vol, "hung": _hung_points(p),
-		"gy": p.gy, "flames": p.flames.map(func(f: Dictionary) -> Dictionary: return {"pos": (f["pos"] as Vector3) + off, "size": f["size"]})})
+		"gy": p.gy, "flames": p.flames.map(func(f: Dictionary) -> Dictionary: return {"pos": (f["pos"] as Vector3) + off, "size": f["size"], "fine": bool(f.get("fine", false))})})
 	return made
 
 
@@ -326,15 +334,17 @@ func _add_poles(p: Pen, made: Dictionary, col: PackedVector3Array) -> void:
 	_add_surface(made, arr)
 
 
-## One more surface to what _drawn made, a mesh or bare arrays; it glows if the first one does.
-static func _add_surface(made: Dictionary, arr: Array) -> void:
+## One more surface to what _drawn made, a mesh or bare arrays; it glows if `lit` says so, or, not told, if the first one does.
+static func _add_surface(made: Dictionary, arr: Array, lit: int = -1) -> void:
 	if made.has("surfaces"):
 		var surfs: Array = made["surfaces"]
-		surfs.append([arr, not surfs.is_empty() and bool(surfs[0][1])])
+		surfs.append([arr, lit == 1 if lit >= 0 else (not surfs.is_empty() and bool(surfs[0][1]))])
 		return
 	var mesh: ArrayMesh = made["mesh"]
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-	if mesh.get_surface_count() > 1:
+	if lit >= 0:
+		mesh.surface_set_name(mesh.get_surface_count() - 1, "glow" if lit == 1 else "")
+	elif mesh.get_surface_count() > 1:
 		mesh.surface_set_name(mesh.get_surface_count() - 1, mesh.surface_get_name(0))
 
 
@@ -502,6 +512,14 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 			# A region settlement's building (only they pass wealth): the builders may lay its rooms for walking in
 			# (M4StructureBuilder reads `region`: the tavern's first table stands off the door's line).
 			plan["region"] = true
+		var fit := int(ctx.get("rooms", 0)) >= 1 and RoomFit.takes(kind)
+		var pieces: RoomPieces = ctx.get("pieces")          # the rooms' audit: which voxels are one piece
+		if fit and not is_instance_valid(pieces):
+			pieces = RoomPieces.new()
+		if fit:
+			plan["rooms"] = int(ctx["rooms"])                # what a builder mends itself
+		if is_instance_valid(pieces):
+			plan["pieces"] = pieces
 		var lot: Vector3i = plan.lot_size
 		var vol := VoxelVolume.new()
 		var gy := 14
@@ -537,6 +555,15 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 					var foot := vol.get_voxel(px, gy, pz)
 					vol.fill_box(Vector3i(px, gy - 2, pz), Vector3i(px, gy - 1, pz), foot)
 		var meta := {"m": 1, "m5": m5, "lot": [lot.x, lot.y, lot.z], "gy": gy, "lights": []}
+		if ctx.has("pieces"):
+			meta["slots"] = res.get("room_slots", {})
+			meta["palette"] = res["palette"]
+		if fit and res.has("door_world_pos"):
+			var face := Vector3i(res.get("door_facing", Vector3i(0, 0, 1)))
+			var set_out := RoomFit.settle(vol, RoomAudit.solid_of(res["palette"]), pieces, Vector3i(res["door_world_pos"]), Vector2i(face.x, face.z),
+				RoomAudit.uses_of(res.get("room_slots", {})), RoomAudit.is_public(kind), RoomFit.MENDS.get(kind, []), gy)
+			if ctx.has("pieces"):
+				meta["fit"] = set_out
 		for op: Variant in res.get("ops_placed", []):
 			if op is Dictionary and String((op as Dictionary).get("op", "")) == "waterwheel":
 				# The wheel turns: it is its own mesh (mill_wheel), so the builder's still one comes out.
@@ -586,6 +613,8 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 		plan2 = CottageGrammar.plan_for(desc, cctx)
 	var home: Dictionary = ctx.get("home", {})
 	HomeDwellers.settle(plan2, home)            # a named house's own people inside; nothing outside reads them
+	if ctx.has("pieces"):
+		plan2.interior["pieces"] = ctx["pieces"]
 	var pf := CottageGrammar.prefab(plan2)
 	var sz: Vector3i = pf.size
 	var lo: Vector3i = pf.lo
@@ -825,7 +854,8 @@ func prop(kind: String, seed_v: int = 1) -> Dictionary:
 	return _cache[key]
 
 
-func build_prop(kind: String, seed_v: int = 1) -> Dictionary:
+## `rooms`: the journey's rooms (RoomsSwitch): 0 as they were before anybody set them out.
+func build_prop(kind: String, seed_v: int = 1, rooms: int = 0) -> Dictionary:
 	var out := {}
 	match kind:
 		"milestone": out = _milestone(seed_v)
@@ -866,7 +896,7 @@ func build_prop(kind: String, seed_v: int = 1) -> Dictionary:
 		"barrow_arch": out = _barrow_arch(seed_v)
 		"jetty": out = _jetty(seed_v)
 		"stone_bridge": out = _bridge(seed_v)
-		"tavern_hall": out = _tavern_hall(seed_v)
+		"tavern_hall": out = _tavern_hall(seed_v, rooms)
 		"washing_line": out = _washing_line(seed_v)
 		"hay_wagon": out = _hay_wagon(seed_v)
 		"smith_stock": out = _smith_stock(seed_v)
@@ -2886,16 +2916,21 @@ func mill_sluice() -> ArrayMesh:
 # ------------------------------------------------------------------ the Sunken Flagon (walkable)
 
 ## Seats of the taproom (local metres, +Z out of the front door; yaw 0 faces +Z). ValleySitePlan and the AI's
-## belorgard_places.json read the same numbers: three trestle tables, two benches each, two places a bench.
-const TAVERN_TABLES: Array[Vector2] = [Vector2(-2.75, -1.25), Vector2(-2.75, 1.625), Vector2(0.625, -0.875)]
+## belorgard_places.json read the same numbers: three trestle tables, two benches each, two places a bench; and a settle by
+## the fire. Each table: its middle, and 1.0 where it stands along z. The ways between them (1.5 m from the door to the bar,
+## the stair's foot, the fire and an end of every table) are measured by tests/world/test_tavern_interior.gd.
+const TAVERN_TABLES: Array[Vector3] = [Vector3(-3.375, -1.25, 0.0), Vector3(-3.375, 1.5, 0.0), Vector3(0.3125, -0.875, 1.0)]
+## In journeys begun before that (rooms 0) (belorgard_places.json "before").
+const TAVERN_TABLES_BEFORE: Array[Vector2] = [Vector2(-2.75, -1.25), Vector2(-2.75, 1.625), Vector2(0.625, -0.875)]
 const TAVERN_HALF := Vector2(6.0, 4.5)
 
 
 ## The Sunken Flagon: a 12 x 9 m two-storey timber hall on a stone plinth, jettied upper floor, steep thatch and a
-## stone stack at the back. Inside, a taproom you walk into: an inglenook hearth with a fire, the bar along the east
-## wall with its kegs and shelves, three trestle tables with benches, lanterns from the joists, and a stair along the
+## stone stack at the back. Inside, a taproom you walk into: an inglenook hearth with a fire and its kettle, the bar along the east
+## wall with its kegs, shelves and mead cask, three trestle tables with benches, a settle, the guest book on its chest, lanterns from the joists, and a stair along the
 ## west wall up to the sleeping loft (two beds, a chest, a rug). Front is +Z; the door is in the middle of it.
-func _tavern_hall(sd: int) -> Dictionary:
+func _tavern_hall(sd: int, rooms := 0) -> Dictionary:
+	var fitted := rooms >= 1
 	var p := Pen.new(pal, 208, 192, 176, sd)
 	# Pen z runs -88..87; the hall's ground walls are x -96..95, z -72..71, the upper front wall jetties to 77.
 	var pl := p.one(&"plank", 0)
@@ -2991,19 +3026,24 @@ func _tavern_hall(sd: int) -> Dictionary:
 	p.slab(&"ashlar", -10, 104, -72, 9, 180, -63, 4)
 	p.slab(&"stone", -6, 181, -70, 5, 182, -64, 1)
 	# ---- the bar along the east side, open at its back end; kegs on two racks against the east wall
-	p.slab(&"plank", 50, 1, -30, 56, 16, 34, 3)
-	p.slab(&"oak", 48, 17, -32, 57, 18, 36, 1)
+	p.slab(&"plank", 50, 1, -18 if fitted else -30, 56, 16, 34, 3)
+	p.slab(&"oak", 48, 17, -20 if fitted else -32, 57, 18, 36, 1)
 	p.slab(&"plank", 57, 1, 30, 91, 16, 34, 3)
 	p.slab(&"oak", 57, 17, 29, 91, 18, 36, 1)
-	for k2 in 4:
-		p.fill(p.one(&"ale", 0) if pal.groups.has(&"ale") else p.one(&"dark", 0), 49, 19, -22 + k2 * 14, 51, 22, -20 + k2 * 14)
+	for mz: int in ([0, 12, 24] if fitted else [-22, -8, 6, 20]):
+		p.fill(p.one(&"ale", 0) if pal.groups.has(&"ale") else p.one(&"dark", 0), 49, 19, mz, 51, 22, mz + 2)
 	p.slab(&"plank", 76, 1, -62, 91, 2, 26, 1)
-	p.slab(&"plank", 76, 20, -62, 91, 21, 26, 1)
+	var up := [-34, 10] if fitted else [-62, 26]            # the upper rack and the shelf: between the windows (z -51 to -37 and 13 to 27)
+	p.slab(&"plank", 76, 20, up[0], 91, 21, up[1], 1)
 	for kz in range(-56, 26, 12):
 		_barrel(p, 84, kz, 3)
-		_barrel(p, 84, kz, 22)
-	p.slab(&"plank", 86, 40, -62, 91, 41, 26, 1)
-	for kz2 in range(-60, 24, 5):
+		if not fitted:
+			_barrel(p, 84, kz, 22)
+	if fitted:
+		for kz4: int in [-27, -12, 3]:
+			_barrel(p, 84, kz4, 22)
+	p.slab(&"plank", 86, 40, up[0], 91, 41, up[1], 1)
+	for kz2 in range(int(up[0]) + 2, int(up[1]) - 2, 5):
 		var kind := posmod(kz2 * 7 + sd, 3)
 		if kind == 0:
 			p.fill(p.one(&"stone", kz2), 87, 42, kz2, 89, 46, kz2 + 2)
@@ -3011,36 +3051,17 @@ func _tavern_hall(sd: int) -> Dictionary:
 			p.fill(p.one(&"glass", 0), 88, 42, kz2, 88, 47, kz2)
 		else:
 			p.fill(p.one(&"plank", kz2), 87, 42, kz2, 89, 44, kz2 + 2)
-	_crate(p, 60, 0, 18, 10, sd)
-	_sack(p, 66, 8, 0)
+	if fitted:
+		_mead_cask(p)
+	else:
+		_crate(p, 60, 0, 18, 10, sd)
+		_sack(p, 66, 8, 0)
 	p.light(p.cx + 70, 40 + p.gy, p.cz + 0, Color(1.0, 0.7, 0.4), 1.2, 6.0)
 	_tavern_lantern(p, 70, 0)
-	# ---- three trestle tables with a bench each side
-	for t in TAVERN_TABLES.size():
-		var tc := TAVERN_TABLES[t] * 16.0
-		var tx := int(tc.x)
-		var tz := int(tc.y)
-		p.slab(&"plank", tx - 20, 12, tz - 6, tx + 19, 13, tz + 6, 1)
-		for lx: int in [tx - 16, tx + 14]:
-			p.slab(&"oak", lx, 0, tz - 4, lx + 2, 11, tz + 4, 4)
-		p.box(&"oak", tx - 15, 4, tz - 1, tx + 15, 5, tz + 1)
-		for bz: int in [tz - 13, tz + 13]:
-			p.slab(&"plank", tx - 20, 7, bz - 2, tx + 19, 8, bz + 2, 1)
-			for blx: int in [tx - 18, tx + 16]:
-				p.box(&"oak", blx, 0, bz - 2, blx + 2, 6, bz + 2)
-		# The boards are bare: what stands on them comes with who sits there (TableSets).
-		_tavern_lantern(p, tx, tz)
-		p.light(p.cx + tx, 38 + p.gy, p.cz + tz, Color(1.0, 0.72, 0.42), 1.1, 6.0)
-		for sx: int in [-10, 10]:
-			p.hook("sit", tx + sx, tz - 13)
-			p.hook("sit", tx + sx, tz + 13)
-	# A settle and two stools by the fire.
-	p.slab(&"plank", -50, 7, -52, -34, 8, -48, 1)
-	p.slab(&"plank", -50, 9, -53, -34, 24, -53, 3)
-	for sl: int in [-50, -36]:
-		p.box(&"oak", sl, 0, -52, sl + 1, 6, -48)
-	for st2: Array in [[30, -48], [38, -40]]:
-		p.drum(&"trunk", int(st2[0]), int(st2[1]), 0, 7, 3.0)
+	if fitted:
+		_taproom(p)
+	else:
+		_taproom_before(p)
 	# ---- the stair along the west wall: 15 steps of 4 up and 6 along, solid underneath, a rail on its open side
 	for k3 in 15:
 		var z0 := 44 - k3 * 6
@@ -3068,6 +3089,8 @@ func _tavern_hall(sd: int) -> Dictionary:
 	p.fill(p.one(&"lamp", 0), 4, 73, -63, 5, 75, -62)
 	p.light(p.cx + 5, 76 + p.gy, p.cz - 60, Color(1.0, 0.74, 0.44), 1.0, 7.0)
 	p.hook("tavern_door", 0, 74)
+	if fitted:
+		FlagonLook.dress(p, TAVERN_TABLES)
 	var out := _finish(p)
 	out["top"] = _chimney_top(p.vol, Vector3(-float(p.cx) - 0.5, -float(p.gy), -float(p.cz) - 0.5) * S)
 	# The stair is a ramp for the capsule and the camera (its voxel steps are 0.25 m, a wall to a capsule): two
@@ -3081,6 +3104,161 @@ func _tavern_hall(sd: int) -> Dictionary:
 	col.append(ra); col.append(rc); col.append(rd)
 	out["col"] = col
 	return out
+
+
+## The mead cask on the bar's end by the fire, its tap over the edge to the room.
+func _mead_cask(p: Pen) -> void:
+	for cz2: int in [-17, -10]:
+		p.box(&"oak", 49, 19, cz2, 56, 20, cz2 + 1)
+	for cz3 in range(-19, -6):
+		var ring := cz3 == -17 or cz3 == -9
+		for cx in range(48, 58):
+			for cy in range(20, 30):
+				var out_r := Vector2(float(cx) - 52.5, float(cy) - 24.5).length()
+				if out_r <= (4.9 if ring else 4.5):
+					p.set_v(&"iron" if ring and out_r > 3.9 else &"plank", cx, cy, cz3)      # theme-lint: ok (a colour group of the palette)
+	p.fill(p.one(&"iron", 1), 46, 21, -13, 48, 22, -12)      # theme-lint: ok (a colour group of the palette)
+
+
+## The taproom's furniture as journeys have it since the rooms were set out (rooms 1): TAVERN_TABLES, a settle, the guest book.
+func _taproom(p: Pen) -> void:
+	# three trestle tables with a bench each side
+	for t in TAVERN_TABLES.size():
+		var tc := TAVERN_TABLES[t]
+		var tx := roundi(tc.x * 16.0)
+		var tz := roundi(tc.y * 16.0)
+		var turned := tc.z > 0.5
+		# One table's own frame: u along it, v across. `at` lays a box of that frame into the room.
+		var at := func(lay: Callable, group: StringName, u0: int, y0: int, v0: int, u1: int, y1: int, v1: int) -> void:
+			if turned:
+				lay.call(group, tx + v0, y0, tz + u0, tx + v1, y1, tz + u1)
+			else:
+				lay.call(group, tx + u0, y0, tz + v0, tx + u1, y1, tz + v1)
+		var board := func(g: StringName, x0: int, y0: int, z0: int, x1: int, y1: int, z1: int) -> void: p.slab(g, x0, y0, z0, x1, y1, z1, 1)
+		var post := func(g: StringName, x0: int, y0: int, z0: int, x1: int, y1: int, z1: int) -> void: p.box(g, x0, y0, z0, x1, y1, z1)
+		at.call(board, &"plank", -20, 12, -6, 19, 13, 6)
+		for lx: int in [-16, 14]:
+			at.call(post, &"oak", lx, 0, -4, lx + 2, 11, 4)
+		at.call(post, &"oak", -15, 4, -1, 15, 5, 1)
+		for bz: int in [-13, 13]:
+			at.call(board, &"plank", -20, 6, bz - 2, 19, 7, bz + 2)
+			for blx: int in [-18, 16]:
+				at.call(post, &"oak", blx, 0, bz - 2, blx + 2, 5, bz + 2)
+		# The boards are bare: what stands on them comes with who sits there (TableSets).
+		_tavern_lantern(p, tx, tz)
+		p.light(p.cx + tx, 38 + p.gy, p.cz + tz, Color(1.0, 0.72, 0.42), 1.1, 6.0)      # theme-lint: ok (the fire's light, as the old hall has it)
+		for su: int in [-10, 10]:
+			for sv: int in [-13, 13]:
+				p.hook("sit", tx + (sv if turned else su), tz + (su if turned else sv))
+	# A settle on the east side of the fire, turned to it, its back to the bar's end. Its arms are of the seat's height.
+	p.slab(&"plank", 45, 6, -56, 49, 7, -37, 1)
+	p.slab(&"plank", 50, 0, -56, 50, 24, -37, 3)
+	for sl: int in [-56, -38]:
+		p.box(&"oak", 45, 0, sl, 49, 5, sl + 1)
+	for sz: int in [-51, -42]:
+		p.hook("sit", 47, sz)
+	# The guest book on its chest, under the window east of the door.
+	p.slab(&"plank", 20, 0, 60, 35, 9, 67, 3)
+	p.box(&"oak", 20, 10, 60, 35, 11, 67)
+	for ix: int in [23, 32]:
+		p.fill(p.one(&"iron", 0), ix, 0, 60, ix, 11, 60)      # theme-lint: ok (a colour group of the palette)
+	p.fill(p.one(&"canvas", 0), 24, 12, 61, 31, 12, 66)
+	p.fill(p.one(&"dark", 0), 27, 12, 61, 28, 12, 66)
+	_taproom_walls(p)
+
+
+## What is Marta's in it: her bell and her ledger on the bar, an oar and the picture of a ship, the cloaks of those who are in,
+## the slate with what is owed, a pike on a board, herbs over the hearth's end, a mat and a bowl for the dog.
+func _taproom_walls(p: Pen) -> void:
+	# the ship's bell from the joist over the bar's corner, its cord down to the hand
+	p.fill(p.one(&"iron", 0), 53, 44, 33, 53, 51, 33)      # theme-lint: ok (a colour group of the palette)
+	p.drum(&"iron", 53, 33, 40, 43, 1.6)      # theme-lint: ok (a colour group of the palette)
+	p.drum(&"iron", 53, 33, 38, 39, 2.6)      # theme-lint: ok (a colour group of the palette)
+	p.fill(p.one(&"canvas", 0), 53, 33, 33, 53, 37, 33)
+	# the ledger, open, on the keeper's side of the bar
+	p.fill(p.one(&"dark", 0), 64, 19, 30, 73, 19, 35)
+	p.fill(p.one(&"canvas", 0), 65, 20, 30, 68, 20, 35)
+	p.fill(p.one(&"canvas", 1), 69, 20, 30, 72, 20, 35)
+	# the rooms' keys on their board, at the bar's end by the door, where one asks for a bed
+	p.box(&"oak", 55, 19, 21, 56, 31, 31)
+	p.box(&"plank", 54, 21, 22, 54, 29, 30)
+	for kx in 6:
+		if kx == 3:
+			p.fill(p.one(&"iron", 0), 53, 24, 23, 53, 24, 23)       # somebody has that one  # theme-lint: ok (a colour group of the palette)
+			continue
+		var kz5 := 23 + (kx % 3) * 3
+		var ky := 28 if kx < 3 else 24
+		p.fill(p.one(&"iron", 1), 53, ky - 2, kz5, 53, ky, kz5)      # theme-lint: ok (a colour group of the palette)
+		p.fill(p.one(&"canvas", kx), 52, ky - 3, kz5, 52, ky - 2, kz5)
+	# an oar along the back wall, west of the fire, and under it the ship in its frame
+	p.box(&"oak", -76, 43, -67, -38, 44, -67)
+	p.box(&"plank", -37, 41, -67, -30, 46, -67)
+	for ix: int in [-68, -46]:
+		p.fill(p.one(&"iron", 0), ix, 42, -68, ix, 45, -66)      # theme-lint: ok (a colour group of the palette)
+	p.box(&"oak", -66, 22, -68, -46, 38, -68)
+	p.fill(p.one(&"canvas", 0), -64, 28, -67, -48, 36, -67)
+	p.fill(p.one(&"tunic", 0), -64, 24, -67, -48, 27, -67)
+	p.fill(p.one(&"dark", 0), -61, 27, -67, -52, 28, -67)
+	p.fill(p.one(&"dark", 0), -57, 29, -67, -57, 35, -67)
+	p.fill(p.one(&"paint", 0), -56, 30, -67, -53, 34, -67)
+	# pegs by the door with two cloaks and a hood
+	p.box(&"oak", -31, 34, 67, -14, 35, 67)
+	for c: Array in [[-29, &"tunic", 0, 15], [-23, &"paint", 1, 17], [-17, &"canvas", 1, 27]]:
+		var cx := int(c[0])
+		p.fill(p.one(&"iron", 0), cx, 33, 66, cx, 33, 66)      # theme-lint: ok (a colour group of the palette)
+		p.fill(p.one(c[1], int(c[2])), cx - 1, 29, 65, cx + 1, 32, 66)
+		p.fill(p.one(c[1], int(c[2])), cx - 2, int(c[3]), 65, cx + 2, 28, 67)
+	# the slate east of the back window
+	p.box(&"oak", 56, 22, -68, 72, 38, -68)
+	p.fill(p.one(&"dark", 0), 57, 23, -67, 71, 37, -67)
+	for row in 4:
+		for n in 3 + posmod(row * 7, 5):
+			p.fill(p.one(&"canvas", 0), 59 + n * 2, 25 + row * 3, -66, 59 + n * 2, 26 + row * 3, -66)
+	# a pike on its board, over the dice
+	p.box(&"oak", 91, 28, 40, 91, 35, 62)
+	p.fill(p.one(&"stone", 0), 90, 30, 43, 90, 33, 56)
+	p.fill(p.one(&"stone", 1), 90, 31, 57, 90, 32, 60)
+	p.fill(p.one(&"stone", 0), 90, 29, 41, 90, 34, 42)
+	p.fill(p.one(&"dark", 0), 89, 32, 56, 89, 32, 56)
+	# herbs drying from the joist at the end of the bar
+	for hz: int in [-30, -25]:
+		p.fill(p.one(&"canvas", 0), 66, 47, hz, 66, 51, hz)
+		p.fill(p.one(&"leaf", 0), 65, 42, hz - 1, 67, 46, hz + 1)
+	# the dog's mat and bowl in the corner by the warm stone
+	p.fill(p.one(&"canvas", 1), -44, 1, -67, -30, 1, -57)
+	p.fill(p.one(&"paint", 1), -42, 1, -65, -32, 1, -59)
+	p.drum(&"stone", -48, -64, 1, 2, 2.4)
+	p.fill(p.one(&"dark", 0), -49, 2, -65, -47, 2, -63)
+
+
+
+## The same as it stood in journeys begun before: never changed again.
+func _taproom_before(p: Pen) -> void:
+	for t in TAVERN_TABLES_BEFORE.size():
+		var tc := TAVERN_TABLES_BEFORE[t] * 16.0
+		var tx := int(tc.x)
+		var tz := int(tc.y)
+		p.slab(&"plank", tx - 20, 12, tz - 6, tx + 19, 13, tz + 6, 1)
+		for lx: int in [tx - 16, tx + 14]:
+			p.slab(&"oak", lx, 0, tz - 4, lx + 2, 11, tz + 4, 4)
+		p.box(&"oak", tx - 15, 4, tz - 1, tx + 15, 5, tz + 1)
+		for bz: int in [tz - 13, tz + 13]:
+			p.slab(&"plank", tx - 20, 7, bz - 2, tx + 19, 8, bz + 2, 1)
+			for blx: int in [tx - 18, tx + 16]:
+				p.box(&"oak", blx, 0, bz - 2, blx + 2, 6, bz + 2)
+		# The boards are bare: what stands on them comes with who sits there (TableSets).
+		_tavern_lantern(p, tx, tz)
+		p.light(p.cx + tx, 38 + p.gy, p.cz + tz, Color(1.0, 0.72, 0.42), 1.1, 6.0)
+		for sx: int in [-10, 10]:
+			p.hook("sit", tx + sx, tz - 13)
+			p.hook("sit", tx + sx, tz + 13)
+	# A settle and two stools by the fire.
+	p.slab(&"plank", -50, 7, -52, -34, 8, -48, 1)
+	p.slab(&"plank", -50, 9, -53, -34, 24, -53, 3)
+	for sl: int in [-50, -36]:
+		p.box(&"oak", sl, 0, -52, sl + 1, 6, -48)
+	for st2: Array in [[30, -48], [38, -40]]:
+		p.drum(&"trunk", int(st2[0]), int(st2[1]), 0, 7, 3.0)
 
 
 ## Oak posts every 24 voxels, a sill and a mid rail, and a brace in every other panel, on all four walls between

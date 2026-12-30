@@ -119,6 +119,7 @@ func _stand(lv: LivingValley, p: Vector3, face_to: Vector3 = Vector3.INF) -> voi
 	lv.world.teleport_player(lv.player_actor, Vector3(p.x, y, p.z))
 	if face_to != Vector3.INF:
 		lv.player_actor.face_yaw = ResidentTalk.yaw_toward(p, face_to)
+		lv.player_ctrl.cam_yaw = lv.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 		lv.player_actor.rotation.y = lv.player_actor.face_yaw
 
 

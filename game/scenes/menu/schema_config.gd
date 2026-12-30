@@ -477,6 +477,8 @@ static func _menu_default(kd: Dictionary) -> Variant:
 		return _JourneyKnobs.DEFAULT_PROLOGUE_YEARS
 	if String(kd.get("key", "")) == "camera.default":
 		return CAMERA_MENU_DEFAULT
+	if String(kd.get("key", "")) == "content.gore":
+		return gore_now
 	if CHRONICLE_MENU_DEFAULTS.has(String(kd.get("key", ""))):
 		return CHRONICLE_MENU_DEFAULTS[String(kd.get("key", ""))]
 	return kd.get("default")
@@ -485,6 +487,18 @@ static func _menu_default(kd: Dictionary) -> Variant:
 ## camera.default starts at the view a journey that leaves the row alone really opens in (Settings > Camera View's own
 ## default, over the shoulder): the schema row says first person, which the menu never hands the valley untouched.
 const CAMERA_MENU_DEFAULT := "third_person"
+
+## content.gore starts at the player's own setting (gameplay.gore), which a journey that leaves the row alone keeps: the
+## schema's `low` is what a text or a place without a player goes by.
+static var gore_now := "full"
+
+
+## The player's setting, now: an untouched row follows it.
+func note_gore(now: String) -> void:
+	gore_now = now
+	if _values.has("content.gore") and not _user_overrides.has("content.gore"):
+		_values["content.gore"] = now
+		_preset_baseline["content.gore"] = now
 
 
 ## Rules a New Journey starts at a value other than the schema's, and hands the Chronicle even untouched (the schema

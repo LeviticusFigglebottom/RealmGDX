@@ -106,8 +106,8 @@ def test_real_schema_valid_and_zero_world_collisions():
     prefs = schema["prefs"]
     per_player = [p for p in prefs if p["scope"] == "per_player"]
     host = [p for p in prefs if p["scope"] == "host"]
-    assert len(prefs) == 46      # + records.play_log (ledger A88)
-    assert len(per_player) == 40
+    assert len(prefs) == 47      # + records.play_log (ledger A88)
+    assert len(per_player) == 41
     assert len(host) == 6
     assert all(p["per_player"] is True for p in per_player)
     assert all(p["per_player"] is False for p in host)
@@ -137,7 +137,7 @@ def test_real_legacy_prefs_match_player_prefs_gd():
     assert by_key["camera.perspective"]["legacy_key"] == "camera"
 
     assert by_key["gameplay.gore"]["values"] == json.loads(m_gore.group(1))
-    assert by_key["gameplay.gore"]["default"] == "low"
+    assert by_key["gameplay.gore"]["default"] == "full"      # the owner wants blood and gore (2026-12-29, lane weapons)
     assert by_key["gameplay.gore"]["legacy_key"] == "content.gore"
 
     assert by_key["input.mouse_sensitivity"]["default"] == 1.0

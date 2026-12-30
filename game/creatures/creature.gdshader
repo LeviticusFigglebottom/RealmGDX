@@ -10,6 +10,7 @@ shader_type spatial;
 render_mode diffuse_lambert, specular_schlick_ggx, cull_back;
 
 #include "res://shaders/include/clouds.gdshaderinc"
+#include "res://shaders/include/blood.gdshaderinc"
 
 uniform sampler2DArray coats : source_color, filter_nearest_mipmap, repeat_disable;
 uniform sampler2D clip_tex : filter_nearest, repeat_disable;
@@ -19,6 +20,7 @@ uniform int loop_mask = 0;
 uniform float glow_energy = 1.7;
 uniform float rim = 0.0;         // how far the sky pales the edges that face it: a share of the light there is, never a glow
 uniform bool crisp_cut = false;  // looks share a mesh: what a coat cuts is cut in the full picture, not only in its far mipmaps
+uniform vec3 blood : source_color = vec3(0.36, 0.05, 0.035);   // what this kind bleeds (Blood.colour_of)
 uniform float eye_shine = 0.0;   // eyes give a little light back to whoever they look at
 instance uniform float coat_layer = 0.0;
 instance uniform vec3 tint = vec3(1.0);
@@ -30,6 +32,8 @@ varying flat float layer;
 varying flat vec3 tinted;
 varying flat float ghost;
 varying float v_sheen;
+varying flat float bloody;     // 0..1: how much of its hide is bloody (INSTANCE_CUSTOM.z, the whole twos)
+varying vec3 bind_pos;         // the hide before any pose: the stains do not swim
 varying float v_spec;
 varying float v_rough;
 
@@ -55,12 +59,17 @@ void vertex() {
 	layer = coat_layer;
 	tinted = tint;
 	ghost = fade;
+	bloody = 0.0;
+	bind_pos = VERTEX;
 	if (crowd) {
 		int code = int(INSTANCE_CUSTOM.w + 0.5);
 		int bone = int(UV2.x + 0.5);
 		mat4 m = bone_at(bone, code & 15, INSTANCE_CUSTOM.x);
-		if (INSTANCE_CUSTOM.z > 0.002) {
-			m = m * (1.0 - INSTANCE_CUSTOM.z) + bone_at(bone, (code >> 4) & 15, INSTANCE_CUSTOM.y) * INSTANCE_CUSTOM.z;
+		float twos = floor(INSTANCE_CUSTOM.z * 0.5);
+		float over = INSTANCE_CUSTOM.z - twos * 2.0;
+		bloody = twos / 7.0;
+		if (over > 0.002) {
+			m = m * (1.0 - over) + bone_at(bone, (code >> 4) & 15, INSTANCE_CUSTOM.y) * over;
 		}
 		VERTEX = (m * vec4(VERTEX, 1.0)).xyz;
 		NORMAL = normalize(mat3(m) * NORMAL);
@@ -115,6 +124,18 @@ void fragment() {
 		} else if (rim > 0.0) {
 			float up = clamp((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y * 0.7 + 0.5, 0.0, 1.0);
 			ALBEDO = mix(ALBEDO, vec3(0.62, 0.65, 0.67), rim * up * pow(1.0 - facing, 1.6));
+		}
+	}
+	if (bloody > 0.0 && k != 5 && k != 6) {
+		vec3 cell = floor(bind_pos / 0.035);
+		vec3 patch_of = floor(bind_pos / 0.16);
+		float big = blood_hash(patch_of.xy + patch_of.z * 5.3);
+		float small = blood_hash(cell.xy + cell.z * 2.9);
+		if (big < bloody * 0.75 && small < 0.25 + 0.6 * bloody) {
+			ALBEDO = bloodied(ALBEDO, 1.0, blood);
+			v_sheen = 0.0;
+			rough = 0.6;
+			spec = 0.08;
 		}
 	}
 	ROUGHNESS = rough;

@@ -20,6 +20,7 @@ extends Node3D
 ##     the dice table (stakes under a house limit a night) and the performer's barrel (tips by skill and crowd).
 ## Per slot (the local slot drives the scene; state is keyed by slot); RealmRng only; visuals off in headless.
 
+const FlagonLook := preload("res://world/grammar/flagon_look.gd")
 const NODE_NAME := "ValleyFamily"
 const DOC := "valley_family"
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
@@ -242,8 +243,10 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 	elif world.anchors.has("tavern_door"):
 		door = world.world_pos(Vector3(world.anchors.tavern_door))
 	var side := Vector3(-out.z, 0.0, out.x)
-	table_pos = _ground(_off(door, out, side, sec("table").get("offset", [6.0, 4.0])))
-	stage_pos = _ground(_off(door, out, side, sec("stage").get("offset", [6.0, -4.0])))
+	# A journey of the hall has its dice and its songs in the taproom, the others before the door.
+	var where := "hall_offset" if fd.own_hall() else "offset"
+	table_pos = _ground(_off(door, out, side, sec("table").get(where, [6.0, 4.0])))
+	stage_pos = _ground(_off(door, out, side, sec("stage").get(where, [6.0, -4.0])))
 	stray_pos.clear()
 	for s_v: Variant in (sec("pets").get("strays", []) as Array):
 		var sd := s_v as Dictionary
@@ -313,8 +316,16 @@ func _build_visuals() -> void:
 	_pet_bodies.clear()
 	var door: Vector3 = FlagonDoor.of(host).entry().get("door", table_pos)
 	var out := StandIns.yaw_to(door, (table_pos + stage_pos) * 0.5)
-	_yard.prop([["dice_table", Vector3.ZERO, 0.0], ["stool", Vector3(-0.95, 0.0, 0.1), 0.0], ["stool", Vector3(0.95, 0.0, -0.15), 0.0]], table_pos, out, true)
-	_yard.prop([["barrel", Vector3.ZERO, 0.0], ["lute_case", Vector3(-0.85, 0.0, 0.1), PI * 0.5], ["minstrel_hat", Vector3(0.1, 0.0, 0.85), 0.0]], stage_pos, out, true)
+	if FlagonDoor.of(host).own_hall():
+		out = StandIns.yaw_to(Vector3.ZERO, FlagonDoor.of(host).entry()["out_dir"])      # square to the walls, the singer's front to the room
+	var dice := _yard.prop([["dice_table", Vector3.ZERO, 0.0], ["stool", Vector3(-0.95, 0.0, 0.1), 0.0], ["stool", Vector3(0.95, 0.0, -0.15), 0.0]], table_pos, out, true)
+	var stage := _yard.prop([["barrel", Vector3.ZERO, 0.0], ["lute_case", Vector3(-0.85, 0.0, 0.1), PI * 0.5], ["minstrel_hat", Vector3(0.1, 0.0, 0.85), 0.0]], stage_pos, out, true)
+	if FlagonDoor.of(host).own_hall() and dice is MeshInstance3D and stage is MeshInstance3D:      # in the hall they are worked as the hall is, on the same bodies
+		(dice as MeshInstance3D).mesh = FlagonLook.dice_corner()
+		(stage as MeshInstance3D).mesh = FlagonLook.song_barrel()
+		var turned := Basis(Vector3.UP, out)
+		(_yard.prop("lute_case", stage_pos + turned * Vector3(-0.85, 0.0, 0.1), out + PI * 0.5) as MeshInstance3D).mesh = FlagonLook.lute_case()
+		(_yard.prop("minstrel_hat", stage_pos + turned * Vector3(0.1, 0.0, 0.85), out) as MeshInstance3D).mesh = FlagonLook.minstrel_hat()
 	for sid: Variant in stray_pos.keys():
 		_pet_bodies["stray:" + String(sid)] = _yard.beast(_pet_model(String(_stray(String(sid)).get("sim_kind", "hound"))), stray_pos[sid], out, "sit")
 
@@ -1196,6 +1207,8 @@ func _input(event: InputEvent) -> void:
 ## Cloud Z: what this system would answer the interact key with, unless the valley's own pick is nearer (ValleyKeyGate).
 func interact_target(slot: int) -> Dictionary:
 	var t := _own_interact_target(slot)
+	if _goes_to_it_in_the_hall(t):
+		return t
 	if not t.is_empty() and ValleyKeyGate.yields(host, float(t.get("distance_m", 0.0)), String(PACED_AS.get(String(t["kind"]), ""))):
 		return {}
 	if String(t.get("kind", "")) == "pet" and not ValleyKeyGate.planted_off and _standing_use():
@@ -1203,6 +1216,24 @@ func interact_target(slot: int) -> Dictionary:
 	if String(t.get("kind", "")) in ["pet", "stray"] and not planted_hound_first and _waited_for():
 		return {}
 	return t
+
+
+## In the Flagon's own hall the dice and the singer's place stand among full benches: a guest is always nearer, and in the first
+## hour the second of the two was held back as one new thing too many (the old room held nothing back). Whoever has stopped there
+## and looks at it has it.
+func _goes_to_it_in_the_hall(t: Dictionary) -> bool:
+	var kind := String(t.get("kind", ""))
+	if not (kind in ["table", "stage"]) or not (host is LivingValley) or not FlagonDoor.of(host).own_hall() \
+			or ValleyKeyGate.fight_on(host) != &"" or not ThemeTown.offers("key:" + String(PACED_AS[kind])):
+		return false
+	var lv := host as LivingValley
+	var fh := ValleyFirstHour.of(lv)
+	var to := (table_pos if kind == "table" else stage_pos) - lv.player_actor.global_position
+	var fwd := lv.interact_forward()
+	if not fh.stands_before_one() or Vector2(to.x, to.z).normalized().dot(Vector2(fwd.x, fwd.z).normalized()) < cos(deg_to_rad(InteractPick.CENTRE_DEG)):
+		return false
+	fh.meet(String(PACED_AS[kind]))
+	return true
 
 
 ## Those who stand there for his sake: whom he is to meet, and who comes to tell him something.

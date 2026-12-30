@@ -10,6 +10,10 @@ extends SceneTree
 ## 3. the stair: standing room up its ramp, and the loft floor holds a standing hero under the roof;
 ## 4. the hearth, the bar and the lanterns are lights the hall carries;
 ## 5. a closed inn: from four places in the taproom and one in the loft no sight line above the level finds the sky.
+## 6. room to be in (RoomAudit): 1.5 m from the door to the bar, the stair's foot, the fire, the guest book, the cask, the dice,
+##    the songs and an end of every table; 1.0 m behind the bar; 2.2 m over every way and over the stair; 2 m clear inside the
+##    door; an open floor of 2.75 m a side, the open leaf of the door left out; every seat's bench where the data says, its table's edge within the arms' reach and its board
+##    over the knees. Planted: a crate in the door's way, a low beam, a bench moved without its data.
 ##    `-- scan` runs the same look over the cottages and the other built kinds and prints what it finds.
 
 const CAP_R := 0.28
@@ -87,7 +91,7 @@ func _run() -> void:
 		var top := _ray_y(vw, sp.x, sp.y, floor_y + 1.0)
 		var above := top - floor_y
 		_ok(above > 0.35 and above < 0.65, "seat %s (%.2f, %.2f) on a bench board %.2f m above the floor" % [sid, sp.x, sp.y, above])
-	_ok(n_seats == 12, "12 inn seats (%d)" % n_seats)
+	_ok(n_seats == 14, "14 inn seats (%d)" % n_seats)
 	for zk: String in ["inn_tables", "inn_bar"]:
 		var anchors: Dictionary = (places.zones[zk] as Dictionary)["anchors"]
 		for ak: String in anchors:
@@ -167,6 +171,8 @@ func _run() -> void:
 		if not where.is_empty():
 			print("  out from %s at [degrees round, up] %s" % [eye, where.slice(0, 40)])
 	_ok(out_at == 0, "no sky is seen from inside the closed hall (%d sight lines out)" % out_at)
+	_room(vol, hgy, places, c)
+	_older(c)
 	if OS.get_cmdline_user_args().has("scan"):
 		_scan()
 	_ok((pf["top"] as Vector3).is_finite(), "its chimney smokes from %s" % str(pf["top"]))
@@ -179,8 +185,131 @@ var _hall_pf: Dictionary = {}
 
 func _hall(sd: int) -> Dictionary:
 	if _hall_pf.is_empty():
-		_hall_pf = VoxelCraftT.new().build_prop("tavern_hall", sd)
+		_hall_pf = VoxelCraftT.new().build_prop("tavern_hall", sd, RoomsSwitch.FIRST_PASS)
 	return _hall_pf
+
+
+## What is used in the taproom, where one stands to use it (metres from the hall's middle, +z out of the door); 1: the keeper's side.
+const USES := {"bar": [Vector2(2.4, 0.5), 0], "stair_foot": [Vector2(-5.25, 3.6), 0], "fire": [Vector2(0.0, -2.6), 0],
+	"guest_book": [Vector2(1.75, 3.2), 0], "cask": [Vector2(2.4, -0.8), 0], "dice": [Vector2(3.0, 3.2), 0], "songs": [Vector2(-2.4, -3.0), 0],
+	"settle": [Vector2(2.3, -2.9), 0], "table_a": [Vector2(-1.6, -1.0), 0], "table_b": [Vector2(-1.6, 1.75), 0], "table_c": [Vector2(0.6, 0.8), 0],
+	"behind_bar": [Vector2(4.15, -0.5), 1]}
+
+
+func _uses() -> Array:
+	return USES.keys().map(func(k: String) -> Dictionary:
+		var at: Vector2 = USES[k][0]
+		return {"kind": k, "at": [Vector2i(roundi(at.x * 16.0) + 104, roundi(at.y * 16.0) + 88)], "staff": int(USES[k][1]) == 1})
+
+
+func _audit(vol: VoxelVolume, gy: int) -> RoomAudit:
+	var a := RoomAudit.new(vol, RoomAudit.solid_of(VoxelCraftT.new().pal))
+	return a if a.stand_in(Vector3i(104, gy + 1, 88 + 71), Vector2i(0, 1)) else null
+
+
+func _room(vol: VoxelVolume, gy: int, places: BelorgardPlaces, c: Vector2) -> void:
+	var a := _audit(vol, gy)
+	_ok(a != null and a.fy == gy + 1, "the taproom's floor is found from its door")
+	if a == null:
+		return
+	for u: Dictionary in _uses():
+		print("  way %-12s %2d voxels wide, %d high" % [u["kind"], a.way_to(u["at"]), a.head_to(u["at"])[0]])
+	var bad := a.report(_uses(), true)
+	_ok(bad.is_empty(), "ways, door, headroom, nothing one goes through %s" % str(bad))
+	_ok(a.largest() >= 44, "an open floor of %.2f m a side" % (a.largest() / 16.0))
+	print("  furniture takes %s" % str(a.dense()))
+	# over the stair: a body on the treads' noses
+	var low := 99
+	for z in range(-40, 50):
+		var y := gy + 1
+		while vol.get_voxel(104 - 85, y, 88 + z) != 0:
+			y += 1
+		var h := 0
+		while h < 64 and vol.get_voxel(104 - 85, y + h, 88 + z) == 0:
+			h += 1
+		low = mini(low, h)
+	_ok(low >= RoomAudit.HEADROOM, "%.2f m of air over the stair at its lowest" % (low / 16.0))
+	_ok(_seats_fit(vol, gy, places, c) == "", "each sits on a board, his knees under his table's %s" % _seats_fit(vol, gy, places, c))
+	# planted faults, on a copy of the hall
+	var worse: Dictionary = VoxelCraftT.new().build_prop("tavern_hall", 11, RoomsSwitch.FIRST_PASS)
+	var v2: VoxelVolume = worse["vol"]
+	v2.fill_box(Vector3i(100, gy + 1, 88 + 44), Vector3i(110, gy + 11, 88 + 54), 1)
+	_ok(_audit(v2, gy).report(_uses(), true).has("door"), "PLANTED: a crate before the door is told")
+	v2.fill_box(Vector3i(100, gy + 1, 88 + 44), Vector3i(110, gy + 11, 88 + 54), 0)
+	v2.fill_box(Vector3i(12, gy + 31, 88 + 10), Vector3i(195, gy + 33, 88 + 12), 1)
+	_ok(_audit(v2, gy).report(_uses(), true).has("head"), "PLANTED: a low beam is told")
+	v2.fill_box(Vector3i(104 - 70, gy + 1, 88 + 11), Vector3i(104 - 30, gy + 9, 88 + 17), 0)
+	_ok(_seats_fit(v2, gy, places, c) != "", "PLANTED: a bench gone from under the data is told")
+
+
+## A journey begun before the rooms were set out keeps its taproom to the voxel, and its data the seats that stand in it.
+const OLD_HALL := "d72b0e9c454b4f5b"      # equal to the code before cd8298a63a on the day it was changed
+
+
+func _older(c: Vector2) -> void:
+	var old: Dictionary = VoxelCraftT.new().build_prop("tavern_hall", 11)
+	var said := hash_of(old["vol"])
+	_ok(said == OLD_HALL, "the older journeys' hall is what it was, to the voxel (%s)" % said)
+	_ok(hash_of(_hall_pf["vol"]) != said, "the new one is another")
+	RoomsSwitch.play(RoomsSwitch.OLD)
+	var d := BelorgardPlaces.data()
+	RoomsSwitch.play(RoomsSwitch.FIRST_PASS)
+	var n := 0
+	var off: Array[String] = []
+	var v: VoxelVolume = old["vol"]
+	for s: Dictionary in ((d["zones"] as Dictionary)["inn_tables"] as Dictionary).get("seats", []):
+		n += 1
+		var p: Array = s.get("pos", s.get("at", [])) if s.has("pos") or s.has("at") else (s["offset"] as Array)
+		var x := floori(float(p[0]) * 16.0) + 104
+		var z := floori(float(p[-1]) * 16.0) + 88
+		var top := 0
+		for y in range(1, 14):
+			if v.get_voxel(x, int(old["gy"]) + y, z) != 0:
+				top = y
+		if top < 5 or top > 9:
+			off.append("%s at %d" % [str(s), top])
+	_ok(n == 12 and off.is_empty(), "its %d seats are on its benches %s" % [n, str(off)])
+
+
+static func hash_of(v: VoxelVolume) -> String:
+	var h := HashingContext.new()
+	h.start(HashingContext.HASH_SHA256)
+	h.update(v.get_data())
+	return h.finish().hex_encode().left(16)
+
+
+## "" or the first seat that is wrong: a board 0.4 to 0.55 m over the floor under him, and, but for the settle, a table's edge
+## 0.2 to 0.55 m before his middle whose underside clears a thigh (0.15 m over the board).
+func _seats_fit(vol: VoxelVolume, gy: int, places: BelorgardPlaces, c: Vector2) -> String:
+	for sid: String in places.seat_order.get("inn_tables", []):
+		var s: Dictionary = places.seats[sid]
+		var at: Vector2 = (s["pos"] as Vector2) - c
+		var x := floori(at.x * 16.0) + 104
+		var z := floori(at.y * 16.0) + 88
+		var top := gy + 1
+		for y in range(gy + 1, gy + 14):
+			if vol.get_voxel(x, y, z) != 0:
+				top = y + 1
+		var h := top - gy - 1
+		if h < 6 or h > 9:
+			return "%s: board at %d" % [sid, h]
+		var way := Vector2(sin(float(s["yaw"])), cos(float(s["yaw"])))
+		var edge := -1
+		for k in range(1, 12):
+			var q := Vector2i(x + roundi(way.x * k), z + roundi(way.y * k))
+			var under := 0
+			while under < 12 and vol.get_voxel(q.x, top + under, q.y) == 0:
+				under += 1
+			if under < 12:
+				edge = k
+				if under < 3:
+					return "%s: %d over the board at %d" % [sid, under, k]
+				break
+		if edge < 3 and not (sid in ["table_12", "table_13"]) or edge > 9:
+			return "%s: the table's edge at %d" % [sid, edge]
+		if sid in ["table_12", "table_13"] and edge >= 0:
+			return "%s: no room for the knees" % sid
+	return ""
 
 
 ## Sight lines from `eye` (metres from the site's centre, above its floor), 3 to 60 degrees up, that leave the volume and meet nothing.

@@ -201,6 +201,10 @@ func _run() -> void:
 	words = p.hud_prompt()
 	await p.key("E")
 	await p.frames(20)
+	for _i in 60:                                  # what stands there is read first (ValleyHud._toast_waits)
+		if _toasted("Learnt:"):
+			break
+		await p.frames(5)
 	_ok(got_there and words.contains("tally") and bl.known(lv.local_slot) and _toasted("Learnt:"), "BE2 in the room before his hall E reads what lies there", words)
 	_ok(not here.words_at(bl.use_points()["record"] + Vector3(4.0, 0.0, 0.0)).contains("tally"), "BF1 planted: four metres from it there are no such words, and BE2 would fail")
 

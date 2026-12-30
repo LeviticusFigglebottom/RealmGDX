@@ -1030,10 +1030,59 @@ func _stance(p: Dictionary, dt: float) -> void:
 
 
 const DEATH_IN_S := 0.14           # s in which the legs and the hips go from where they were into the fall
-const ON_HIS_BACK := {torso = Vector3(-2, 0, 4), head = Vector3(-4, 34, 0), upper_arm_r = Vector3(4, 0, -58), lower_arm_r = Vector3(-8, 0, 0), hand_r = Vector3.ZERO,
-	upper_arm_l = Vector3(6, 0, 22), lower_arm_l = Vector3(-10, 0, 0), hand_l = Vector3.ZERO}
-const ON_HIS_FACE := {torso = Vector3(-2, 0, 4), head = Vector3(-6, 42, 0), upper_arm_r = Vector3(6, 0, -58), lower_arm_r = Vector3(-8, 0, 0), hand_r = Vector3.ZERO,
-	upper_arm_l = Vector3(8, 0, 22), lower_arm_l = Vector3(-8, 0, 0), hand_l = Vector3.ZERO}
+## The ways the dead lie: for the arm toward the blow and the other one [how far out from his side, which way its elbow bends (-90 in
+## toward him, +90 away over his head), how far it bends], and the knees [fallen aside, bent]. Which, and which side it is, by his own
+## seed and the blow (`lies_as`, `lies_left`). Never both arms stretched out: that is a man on a cross.
+const LIES_ON_BACK := [
+	[[16.0, -58.0, 98.0], [44.0, 84.0, 26.0], [0.0, 0.0], [30.0, 58.0]],         # a hand on the belly
+	[[112.0, 84.0, 78.0], [9.0, -80.0, 16.0], [26.0, 50.0], [0.0, 0.0]],         # an arm bent by his head
+	[[14.0, -56.0, 84.0], [104.0, 84.0, 92.0], [0.0, 0.0], [20.0, 34.0]],        # the one and the other
+	[[8.0, -84.0, 30.0], [38.0, 84.0, 48.0], [34.0, 66.0], [6.0, 10.0]]]         # both low, a knee far aside
+const LIES_ON_FACE := [
+	[[108.0, 84.0, 88.0], [6.0, -80.0, 12.0], [32.0, 62.0], [0.0, 0.0]],
+	[[5.0, -80.0, 12.0], [46.0, 84.0, 58.0], [0.0, 0.0], [26.0, 48.0]],
+	[[92.0, 86.0, 112.0], [6.0, -80.0, 20.0], [0.0, 0.0], [14.0, 20.0]]]
+var lies_as := 0                   # his own seed (RigActor._topple)
+var lies_left := false             # the blow came from his left
+static var lies_alike := false     # a planted fault: all with both arms out along the ground
+
+
+## An arm of one who lies, in degrees: out from his side, its elbow turned so that it bends along the ground.
+static func _lying_arm(left: bool, how: Array) -> Array:
+	var k := 1.0 if left else -1.0
+	var up := (Basis(Vector3.BACK, deg_to_rad(float(how[0]) * k)) * Basis(Vector3.UP, deg_to_rad(float(how[1]) * k))).get_euler()
+	return [Vector3(rad_to_deg(up.x), rad_to_deg(up.y), rad_to_deg(up.z)), Vector3(-float(how[2]), 0, 0)]
+
+
+const LEGS_SLOPE := 6.5
+static var legs_reach := true      # a planted fault (test_tpose_detector FEET): his heels stay a hand over the ground
+
+
+func _lying(on_back: bool) -> Dictionary:
+	var out := {torso = Vector3(-2, 0, 4), head = Vector3(-4 if on_back else -6, (34 if on_back else 42) * (1 if lies_as & 8 else -1), 0)}
+	var ways := LIES_ON_BACK if on_back else LIES_ON_FACE
+	var way: Array = ways[lies_as % ways.size()]
+	if lies_alike:
+		way = [[58.0, 0.0, 8.0], [40.0, 0.0, 8.0], [0.0, 0.0], [0.0, 0.0]]
+	for i in 2:
+		var left := (i == 0) == lies_left
+		var sd := "_l" if left else "_r"
+		var k := 1.0 if left else -1.0
+		var arm := _lying_arm(left, way[i])
+		out[StringName("upper_arm" + sd)] = arm[0]
+		out[StringName("lower_arm" + sd)] = arm[1]
+		out[StringName("hand" + sd)] = Vector3(0, (70.0 if (lies_as >> (4 + i)) & 1 else -25.0) * k, 0)          # a palm up, or down
+		var knee: Array = way[2 + i]
+		# (the hip joint lies a hand over the ground: the leg slopes down from it, or the heels hang in the air)
+		var down := Basis(Vector3.RIGHT, deg_to_rad((LEGS_SLOPE if on_back else -LEGS_SLOPE) if legs_reach else 0.0))
+		if float(knee[0]) > 0.0:
+			down = down * Basis(Vector3.BACK, deg_to_rad(float(knee[0]) * k)) * Basis(Vector3.UP, deg_to_rad(80.0 * k))
+		var th := down.get_euler()
+		out[StringName("upper_leg" + sd)] = Vector3(rad_to_deg(th.x), rad_to_deg(th.y), rad_to_deg(th.z))
+		out[StringName("lower_leg" + sd)] = Vector3(float(knee[1]), 0, 0)
+	return out
+
+
 static var death_unfolds := true   # a planted fault (test_tpose_detector LIES): he falls over kneeling and lies so
 static var death_eases := true     # a planted fault (test_tpose_detector FELLED): the whole pose changes in one tick, both arms fly out
 
@@ -2570,12 +2619,14 @@ func _death(p: Dictionary, dt: float) -> void:
 	var kneel := 0.0
 	var tdt := dt
 	if not heavy:
-		kneel = RigCombatMotion.smootherstep(_death_t / 0.3)
+		kneel = RigCombatMotion.smootherstep(_death_t / 0.26)
 		if death_unfolds:                             # as he pitches over his knees come open: folded up he lay on his head, or rolled up in the air
 			kneel *= 1.0 - smoothstep(0.35, 1.45, topple)
 		h = lerpf(0.9, 0.55, kneel)
-		if _death_t < 0.32:
+		if _death_t < 0.20:
 			tdt = 0.0                                 # the knees go first; the fall waits for them
+		elif death_unfolds:
+			topple_v = maxf(topple_v, 1.15 if topple < 0.6 else 0.0)      # ... and he does not stay kneeling: he sways and goes
 	if topple < PI * 0.5:
 		topple_v += (g / h) * sin(maxf(topple, 0.08)) * tdt
 		topple += topple_v * tdt
@@ -2630,10 +2681,10 @@ func _death(p: Dictionary, dt: float) -> void:
 		var k := leg_k if hips_drawn.y < 0.0 else 1.0
 		p[&"hips_offset"] = Vector3(hips_drawn.x, hips_drawn.y / k, hips_drawn.z / leg_k).lerp(p[&"hips_offset"], smoothstep(0.0, DEATH_IN_S, _death_t - dt))
 	# What was before him as he stood would be up in the air on his back, and in the ground on his face: one arm out along the ground,
-	# the other down beside him, the head aside.
+	# the other bent or by him, a knee aside, the head turned (_lying).
 	var flat := smoothstep(0.7, 1.45, topple)
 	if flat > 0.0 and death_unfolds:
-		_blend_into(p, ON_HIS_BACK if on_back else ON_HIS_FACE, flat, false)
+		_blend_into(p, _lying(on_back), flat, false)
 	# Limbs lag the fall on springs, then flop.
 	var lag := style.t(&"limp_lag", 10.0)
 	for b: StringName in LIMP:

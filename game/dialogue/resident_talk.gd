@@ -176,12 +176,13 @@ func nearest(pos: Vector3, fwd: Vector3) -> Dictionary:
 		var in_front := f2 == Vector2.ZERO or d < 0.05 or to.normalized().dot(f2) >= FRONT_DOT
 		if d > CLOSE_REACH_M and not in_front:
 			continue
-		if d < best_d or (is_equal_approx(d, best_d) and String(c.key) < String(best.get("key", ""))):
-			best_d = d
+		var e := KeyChoice.eyed(Vector3(to.x, 0.0, to.y), fwd)          # of two in reach the one he looks at, not the nearer
+		if e < best_d or (is_equal_approx(e, best_d) and String(c.key) < String(best.get("key", ""))):
+			best_d = e
 			best = c
 	if not best.is_empty():
 		best = best.duplicate()
-		best["distance_m"] = best_d
+		best["distance_m"] = Vector2(best.pos.x - pos.x, best.pos.z - pos.z).length()
 	return best
 
 

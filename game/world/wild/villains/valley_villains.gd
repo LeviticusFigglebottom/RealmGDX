@@ -117,10 +117,11 @@ func sync(lv: Node) -> int:
 		return 0
 	var cur_day := int(ch.call(&"get_tick")) / VillainRoll.TICKS_PER_DAY
 	var cur_sid := AwayTown.home_of(s) if AwayTown.is_away(s) else int(s.get(&"active_settlement_id"))
-	if r.day >= 0 and cur_day <= r.day and _names_home != "" and _synced_r == r and _synced_sid == cur_sid:
-		if r.log.size() != _surfaced_log_n or r.posted.is_empty():
+	if r.day >= 0 and cur_day <= r.day and _names_home != "" and _synced_r == r and _synced_sid == cur_sid \
+			and int(ch.call(&"event_count")) == _synced_events:      # (a town may change hands within the day)
+		if r.noted != _surfaced_noted or r.posted.is_empty():
 			_surface(lv, r, cur_day)
-			_surfaced_log_n = r.log.size()
+			_surfaced_noted = r.noted
 		return 0
 	var snap := snapshot(s)
 	if snap.is_empty():
@@ -132,15 +133,17 @@ func sync(lv: Node) -> int:
 	_names_realm = String(snap.get("realm_name", ""))
 	_synced_r = r
 	_synced_sid = cur_sid
+	_synced_events = int(ch.call(&"event_count"))
 	_surface(lv, r, int(snap["day"]))
-	_surfaced_log_n = r.log.size()
+	_surfaced_noted = r.noted
 	return n
 
 var _names_home := ""
 var _names_realm := ""
 var _synced_r: VillainRoll = null
 var _synced_sid := -1
-var _surfaced_log_n := -1
+var _synced_events := -1
+var _surfaced_noted := -1
 
 
 func on_valley_tick(lv: Node, dt: float) -> void:

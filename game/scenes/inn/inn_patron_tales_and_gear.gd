@@ -852,7 +852,7 @@ func register_slot(slot_id: int, config: Dictionary = {}) -> Dictionary:
 		var lst := _item_ledger.slot_state(sid)
 		if lst.has("coin"):
 			start_silver = maxi(0, int(lst["coin"]))
-	var display_name := String(config.get("display_name", ScreenWords.w("inn.hearth_activities.wayfarer_slot", {"sid": sid})))
+	var display_name := String(config.get("display_name", ScreenWords.w("inn.hearth_activities.a_wayfarer")))
 	var person_id := int(config.get("person_id", 2100 + sid))
 	var start_curios := maxi(0, int(config.get("starting_curios", DEFAULT_STARTING_CURIOS)))
 
@@ -1284,9 +1284,7 @@ func _exec_skald_action(sid: int, st: Dictionary, act_id: String) -> Dictionary:
 			sk["choruses_led"] = chorus_no
 			sk["morale_bonus"] = int(sk["morale_bonus"]) + 18
 			sk["regulars_mood_bonus"] = int(sk["regulars_mood_bonus"]) + 20
-			var refrain := String(ballad.get("refrain", ScreenWords.w("inn.patron_tales_and_gear.raise_every_horn_to_the_sunken")))
-			var b_title := String(ballad.get("title", ScreenWords.w("inn.patron_tales_and_gear.dusk_drinking_chorus")))
-			var chorus_verse := ScreenWords.w("inn.patron_tales_and_gear.chorus", {"chorus_no": chorus_no, "b_title": b_title, "refrain": refrain})
+			var chorus_verse := ScreenWords.w("inn.patron_tales_and_gear.raise_every_horn_to_the_sunken")
 			sk["last_verse"] = chorus_verse
 			var music_r := _trigger_music_mood(sid, AdaptiveMusicT.STATE_VICTORY_FLOURISH, 0.5, "skald_dusk_drinking_chorus")
 			sk["last_music_mood"] = String(music_r.get("mood", "victory_flourish"))

@@ -5064,6 +5064,21 @@
    "collections": []
   },
   {
+   "id": "combat.trade_weapons",
+   "match": "combat/trade_weapons.json",
+   "collections": []
+  },
+  {
+   "id": "ai.flagon_hall",
+   "match": "ai/flagon_hall.json",
+   "collections": []
+  },
+  {
+   "id": "ai.flagon_house",
+   "match": "ai/flagon_house.json",
+   "collections": []
+  },
+  {
    "id": "progression.schools",
    "match": "progression/schools.json",
    "collections": [

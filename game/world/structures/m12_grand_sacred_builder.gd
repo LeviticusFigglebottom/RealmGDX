@@ -895,6 +895,7 @@ class _BuildState:
 		lot = ls
 		mats = pr.materials
 		host = InteriorHost.new(v, M4BiomeData.aliased_palette(p))
+		host.pieces = pl.get("pieces")
 		kit = M4StructureBuilder._M4Kit.new(host)
 		door_world_pos = o + Vector3i(ls.x / 2, 0, ls.z - 6)
 
@@ -920,6 +921,8 @@ class _BuildState:
 		var sz := vol.get_size()
 		if p.x < 0 or p.y < 0 or p.z < 0 or p.x >= sz.x or p.y >= sz.y or p.z >= sz.z:
 			return
+		if is_instance_valid(host.pieces):
+			host.pieces.note(p, vol.get_voxel(p.x, p.y, p.z), id)
 		vol.set_voxel(p.x, p.y, p.z, id)
 
 	func put_dark(da: Dictionary, p: Vector3i, id: int) -> void:
@@ -1342,6 +1345,7 @@ static func ceiling_lantern(st: _BuildState, lx: int, ceil_y: int, lz: int, floo
 
 
 static func pallet_bed(st: _BuildState, lx: int, fy: int, lz: int, along_x := true) -> void:
+	st.host.open(&"pallet_bed")
 	var frame_g: StringName = st.mats.timber
 	if along_x:
 		st.fill_timber_box(Vector3i(lx, fy, lz), Vector3i(lx + 15, fy + 1, lz + 8), false, frame_g)
@@ -1351,6 +1355,7 @@ static func pallet_bed(st: _BuildState, lx: int, fy: int, lz: int, along_x := tr
 		st.fill_timber_box(Vector3i(lx, fy, lz), Vector3i(lx + 8, fy + 1, lz + 15), false, frame_g)
 		st.fill_box_g(Vector3i(lx + 1, fy + 2, lz + 1), Vector3i(lx + 7, fy + 3, lz + 14), &"quilt", 0)
 		st.fill_box_g(Vector3i(lx + 1, fy + 3, lz + 1), Vector3i(lx + 7, fy + 4, lz + 4), &"linen", 0)
+	st.host.close()
 
 
 static func build_pointed_spire(st: _BuildState, cx: int, base_y: int, cz: int, rad: int, spire_h: int,
@@ -2913,7 +2918,8 @@ static func _build_necropolis_quarter(st: _BuildState) -> void:
 				if dx * dx + dz * dz <= 330:
 					st.fill_stone_box(Vector3i(30 + dx, y, 65 + dz), Vector3i(30 + dx, y, 65 + dz), st_g)
 	build_ribbed_dome(st, 30, 64, 65, 18, 20, dome_g, trim_g, &"brass")
-	st.place_m12(&"necropolis_crypt_portal", Vector3i(50, 0, 65), {facing = Vector3i(1, 0, 0), half_open = 8, clear_h = 35})
+	var gate_hw := 9 if int(st.plan.get("rooms", 0)) >= 1 else 8      # their iron leaves take a voxel to each side
+	st.place_m12(&"necropolis_crypt_portal", Vector3i(50, 0, 65), {facing = Vector3i(1, 0, 0), half_open = gate_hw, clear_h = 35})
 	st.place_m5(&"sarcophagus", Vector3i(24, 0, 50), {facing = Vector3i(1, 0, 0), lid_ajar = true})
 
 	# EAST STEPPED GOTHIC CHARNEL MAUSOLEUM & SPIRE (lx = 94..134, lz = 36..94, asymmetric taller spire y=118!)
@@ -2923,7 +2929,7 @@ static func _build_necropolis_quarter(st: _BuildState) -> void:
 	for step in 18:
 		st.fill_box_g(Vector3i(93 + step, 53 + step, 35), Vector3i(135 - step, 53 + step, 95), dome_g, step % 2)
 	build_pointed_spire(st, 114, 71, 65, 11, 36, dome_g, &"brass", true)
-	st.place_m12(&"necropolis_crypt_portal", Vector3i(94, 0, 65), {facing = Vector3i(-1, 0, 0), half_open = 8, clear_h = 35})
+	st.place_m12(&"necropolis_crypt_portal", Vector3i(94, 0, 65), {facing = Vector3i(-1, 0, 0), half_open = gate_hw, clear_h = 35})
 	st.place_m5(&"sarcophagus", Vector3i(120, 0, 50), {facing = Vector3i(-1, 0, 0), lid_ajar = false})
 
 	# NORTH GRAND TERMINUS CRYPT SANCTUARY (lx = 40..104, lz = 10..34, portal facing +Z down the Avenue!)
@@ -2932,7 +2938,7 @@ static func _build_necropolis_quarter(st: _BuildState) -> void:
 	st.fill_box_g(Vector3i(46, -1, 14), Vector3i(98, -1, 34), &"dflag", -1)
 	for step in 12:
 		st.fill_box_g(Vector3i(39 + step, 49 + step, 9 + step), Vector3i(105 - step, 49 + step, 35 - step), dome_g, step % 2)
-	st.place_m12(&"necropolis_crypt_portal", Vector3i(mid_x, 0, 32), {facing = Vector3i(0, 0, 1), half_open = 8, clear_h = 35})
+	st.place_m12(&"necropolis_crypt_portal", Vector3i(mid_x, 0, 32), {facing = Vector3i(0, 0, 1), half_open = gate_hw, clear_h = 35})
 	# North Vault Reliquary Shelf (lx = 62..82, lz = 15..18)
 	st.fill_stone_box(Vector3i(mid_x - 8, 0, 15), Vector3i(mid_x + 8, 9, 18), trim_g)
 	ceiling_lantern(st, mid_x, 41, 24, 0, true)

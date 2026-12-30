@@ -268,7 +268,8 @@ func _sync_plan_index() -> void:
 	for i in pn:
 		var p: Dictionary = plan_list[i]
 		var pid := String(p["id"])
-		_plan_by_id[pid] = p
+		if not _plan_by_id.has(pid):          # two of one id: the first is meant, as it always was
+			_plan_by_id[pid] = p
 		var poi := String(p["poi"])
 		if poi.begins_with(NAT_POI) or poi.begins_with("site:"):
 			_plan_reach[i] = maxf(float(ar.get(poi.trim_prefix(NAT_POI), ar.get(poi, ar_def))), float(p.get("radius", 0.0)) + 1.5)
@@ -298,7 +299,8 @@ func _sync_plan_index() -> void:
 	for i in nn:
 		var n: Dictionary = nest_list[i]
 		var nid := String(n["id"])
-		_nest_by_id[nid] = n
+		if not _nest_by_id.has(nid):
+			_nest_by_id[nid] = n
 		var rec := wn.rec(nid)
 		var nr := float(rec.get("reach_m", rm_def)) if not rec.is_empty() else 0.0
 		_nest_reach[i] = nr

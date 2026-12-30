@@ -423,6 +423,7 @@ func _resolve_notice_stage(sit_kind: String, preferred_stage: String) -> String:
 ## `ctx`: world_context(), when one is at hand (a caller that syncs place by place builds it once).
 func sync(chronicle: Object, quest_log: _PlayerQuestLog = null, settlement_id: int = 0, ctx: Dictionary = {}) -> Dictionary:
 	bind_world_seed(chronicle)
+	sync_rounds += 1
 	var view: Object = chronicle.view()
 	var tick: int = int(chronicle.get_tick())
 	_last_sync_tick = tick
@@ -460,6 +461,9 @@ func sync(chronicle: Object, quest_log: _PlayerQuestLog = null, settlement_id: i
 	}
 
 
+var sync_rounds := 0                              # how often sync() has run
+static var planted_old_lists := false              # op_lint: static ok, a planted fault for test_quest_slice: a round keeps to the lists it began with
+
 ## Prepares one world-wide incremental quest sync across frames (LivingClock._sync_quests): reads the situation lists and
 ## world context once, including place==0 realm/caravan situations, so no frame dumps all situations at once.
 func sync_slice_begin(chronicle: Object) -> Dictionary:
@@ -479,7 +483,15 @@ func sync_slice_begin(chronicle: Object) -> Dictionary:
 		"ai": 0,
 		"all": all_sits,
 		"ci": 0,
+		"at": _slice_stamp(chronicle),
+		"done": {},
 	}
+
+
+## What a slice's lists were read at. The realm moves on under a round of many frames (a deed, a journey, a night slept), and a
+## situation that closed meanwhile must not be worded as open again.
+func _slice_stamp(chronicle: Object) -> Array:
+	return [int(chronicle.get_tick()), int(chronicle.call(&"event_count")), sync_rounds]
 
 
 ## Runs one bounded slice of a `sync_slice_begin` state; returns true when the whole round is complete.
@@ -487,6 +499,18 @@ func sync_slice_step(chronicle: Object, quest_log: _PlayerQuestLog, state: Dicti
 	if state.is_empty():
 		return true
 	var us0 := Time.get_ticks_usec()
+	var at := _slice_stamp(chronicle)
+	if at != state["at"] and not planted_old_lists:
+		@warning_ignore("integer_division")
+		var new_day := int(at[0]) / 1440 != int((state["at"] as Array)[0]) / 1440
+		var done: Dictionary = {} if new_day else state["done"]      # another day: all of them again
+		var again := sync_slice_begin(chronicle)
+		if again.is_empty():
+			return true
+		state.assign(again)
+		state["done"] = done
+		return false                                                # (reading the lists is a frame's work)
+	var did: Dictionary = state["done"]
 	var view: Object = state["view"]
 	var tick: int = int(state["tick"])
 	var ctx: Dictionary = state["ctx"]
@@ -500,7 +524,10 @@ func sync_slice_step(chronicle: Object, quest_log: _PlayerQuestLog, state: Dicti
 	while ai < active.size():
 		var sv: Variant = active[ai]
 		ai += 1
-		if sv is Dictionary and _sync_one_active(sv as Dictionary, ctx, tick, quest_log, nm, se):
+		if not (sv is Dictionary) or did.has("a%d" % int((sv as Dictionary).get("id", 0))):
+			continue
+		did["a%d" % int((sv as Dictionary).get("id", 0))] = true
+		if _sync_one_active(sv as Dictionary, ctx, tick, quest_log, nm, se):
 			done_items += 1
 			if done_items >= max_items or Time.get_ticks_usec() - us0 > budget_usec:
 				state["ai"] = ai
@@ -512,7 +539,10 @@ func sync_slice_step(chronicle: Object, quest_log: _PlayerQuestLog, state: Dicti
 	while ci < all_sits.size():
 		var sv: Variant = all_sits[ci]
 		ci += 1
-		if sv is Dictionary and _sync_one_closed(chronicle, view, sv as Dictionary, ctx, tick, quest_log, n_moot, n_res, n_fail):
+		if not (sv is Dictionary) or String((sv as Dictionary).get("state_token", "open")) == "open" or did.has("c%d" % int((sv as Dictionary).get("id", 0))):
+			continue
+		did["c%d" % int((sv as Dictionary).get("id", 0))] = true
+		if _sync_one_closed(chronicle, view, sv as Dictionary, ctx, tick, quest_log, n_moot, n_res, n_fail):
 			done_items += 1
 			if done_items >= max_items or Time.get_ticks_usec() - us0 > budget_usec:
 				state["ci"] = ci

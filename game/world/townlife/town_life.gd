@@ -51,7 +51,7 @@ var _page := "main"
 var _slept := false                # the last thing bought was a night, and it was slept
 var _wake_line := false            # that night is to end with a morning's words (an act has its own)
 var _lv: Node = null
-static var planted := ""           # tests: "no_why", a house shut on the day of rest says only when it opens; "two_prices", the door's other card lets beds of its own
+static var planted := ""           # tests: "no_why", a house shut on the day of rest says only when it opens; "two_prices", the door's other card lets beds of its own; "drawn_house", the Flagon is an inn with a drawn name; "two_bars", it answers beside its own bar
 
 
 func _init() -> void:
@@ -222,6 +222,8 @@ func valley_town(lv: Node) -> Dictionary:
 		var off: Array = p.get("off", [0.0, 0.0]) as Array
 		var pos := (at as Vector3) + Vector3(float(off[0]), 0.0, float(off[1]))
 		places.append({"kind": String(p["kind"]), "pos": pos, "building_id": "valley:" + String(p.get("landmark", ""))})
+		if p.has("house") and not AwayTown.is_away(lv) and ThemeTown.offers("door:" + String((p["house"] as Dictionary)["of"])) and planted != "drawn_house":
+			(places[-1] as Dictionary)["house"] = p["house"]
 	var s: Object = lv.get(&"session")
 	# In the open country the walked place is another town and this one stays home by its own name (`settlement_name()` is where he stands).
 	var name := String(s.call(&"settlement_name", AwayTown.sid_of(lv) if AwayTown.is_away(lv) else AwayTown.home_of(lv))) if s != null and s.has_method(&"settlement_name") else ""
@@ -330,6 +332,10 @@ func crises_at(lv: Node, sid: String) -> Array:
 		for c: Variant in _region_crises(lv, sid):
 			if not (String(c) in out):
 				out.append(String(c))
+		# Cloud U: a siege laid by the console (`siege`, for a film) is no word of the Chronicle's; the people of the town he is in feel it all the same.
+		var walked := ValleySiege.state_of(s)
+		if walked != null and not walked.siege.is_empty() and sid == "s%d" % int(walked.siege.sid) and not ("siege" in out):
+			out.append("siege")
 	return out
 
 
@@ -432,7 +438,7 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 			var bp: Vector3 = b["pos"]
 			var dx := bp.x - px
 			var dz := bp.z - pz
-			if dx * dx + dz * dz <= reach2:
+			if dx * dx + dz * dz <= reach2 and not asked_at_its_bar(lv, b):
 				# A business's door answers before a settlement's own bed or stall at the same door (one card per door).
 				# At the player's height, as the valley's other doors (_flat_at): a planner's door height is its lot's, not
 				# the ground the player stands on.
@@ -458,6 +464,30 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 			out.append({"id": "%s%s:%s" % [ID_PREFIX, hn, m["id"]], "pos": Vector3(mp.x, py, mp.z), "reach": float(m["reach"]), "fixed": true,
 				"bias_deg": float(m.get("bias_deg", door_bias))})
 	return out
+
+
+## Whether `b` is the Flagon in a journey that has its hall in the town: whoever wants something of the house asks at its bar, where the
+## bed is let (ValleyRest), and that card leads on to this one. A second place beside the bar would answer the same key.
+static func asked_at_its_bar(lv: Node, b: Dictionary) -> bool:
+	return b.has("house") and planted != "two_bars" and lv is LivingValley and FlagonDoor.of(lv).own_hall()
+
+
+## The Flagon's own record in the walked town, {} where it has none.
+func flagon(lv: Node) -> Dictionary:
+	for t: Dictionary in towns(lv).slice(0, 1):
+		for b: Dictionary in t["businesses"]:
+			if b.has("house"):
+				return b
+	return {}
+
+
+## Who keeps `b` now: in a house the town knows, whoever has the post since its keeper died.
+static func keeper_now(lv: Node, b: Dictionary) -> String:
+	var s: Variant = lv.get(&"session") if b.has("keeper_key") else null
+	var dl: Variant = (s as Object).get(&"deeds") if s is Object else null
+	var st: Dictionary = (dl as ValleyDeeds).ensure().lives if dl is ValleyDeeds else {}
+	var now := String(TownLives.holder(st, String(b["keeper_key"]))["name"]) if st.has("posts") and st.has("base") else ""
+	return now if now != "" else String(b["keeper"])
 
 
 ## [handler, its own id] of a target that is a part's, [] else.
@@ -549,7 +579,7 @@ func vars_of(lv: Node, b: Dictionary) -> Dictionary:
 	var k := TownCatalog.kind(String(b["kind"]))
 	var kw: Dictionary = k.get("words", {}) as Dictionary
 	var h := TownModel.hours_of(b, crises_at(lv, String(b["sid"])), rhythm_at(lv, String(b["sid"])))
-	return {"name": String(b["name"]), "keeper": String(b["keeper"]), "noun": String(kw.get("noun", "")), "verb": String(kw.get("verb", "")),
+	return {"name": String(b["name"]), "keeper": keeper_now(lv, b), "noun": String(kw.get("noun", "")), "verb": String(kw.get("verb", "")),
 		"open": _clock_words(int(h.get("open", 0))), "close": _clock_words(int(h.get("close", 24))), "town": String(b.get("town", "")),
 		"money": String(TownCatalog.top().get("money_word", ""))}
 
@@ -676,7 +706,7 @@ func _present_main(lv: Node, extra: String) -> Dictionary:
 	var hours_w := TownCatalog.word("always_open") if int(h.get("open", 0)) == int(h.get("close", 24)) or (int(h.get("open", 0)) <= 0 and int(h.get("close", 24)) >= 24) \
 		else TownModel.fill(TownCatalog.word("hours_fmt"), v)
 	var facts: Array = [
-		{"k": TownCatalog.word("fact_keeper"), "v": String(b["keeper"])},
+		{"k": TownCatalog.word("fact_keeper"), "v": String(v["keeper"])},
 		{"k": TownCatalog.word("fact_hours"), "v": hours_w},
 		{"k": TownCatalog.word("fact_friend"), "v": known_as(lv, b, int(st.get("friend", 0)))},
 		{"k": TownCatalog.word("fact_purse"), "v": "%d %s" % [money, String(TownCatalog.top().get("money_word", ""))]},  # theme-lint: ok (a key into the theme's words)
@@ -715,6 +745,8 @@ func opens_to_a_knock(lv: Node, b: Dictionary) -> bool:
 
 
 func _beds(lv: Node, b: Dictionary, st: Dictionary, crises: Array) -> Dictionary:
+	if asked_at_its_bar(lv, b):            # its beds stand on the card he came by, at that card's price
+		return {}
 	var least := -1
 	var n := 0
 	var any := false

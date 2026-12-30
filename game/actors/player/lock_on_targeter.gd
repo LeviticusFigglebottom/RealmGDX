@@ -13,7 +13,9 @@ extends RefCounted
 ##
 ## Acquire: within 15 m of the hero, inside +/-35 degrees of the camera's flat forward, with a clear line
 ## on world collision (layer 1) from the camera. Score = angle in degrees + 2 x metres; lowest wins; ties
-## go to the smaller id, never to chance. Break: beyond 20 m, no line of sight for 1.5 s, target invalid
+## go to the smaller id, never to chance. A row with `bystander` (a townsman, a guest) is locked only when the button asks
+## for it: the lock never goes over to one from a foe that fell, a flick away from a foe never finds one,
+## and no shot is drawn onto one. Break: beyond 20 m, no line of sight for 1.5 s, target invalid
 ## (then the nearest valid one within 8 m is taken, else the lock drops), or the button again.
 
 signal target_changed(slot: int, target_id: String)
@@ -217,8 +219,9 @@ func switch_target(tree: SceneTree, dir_sign: float, hero: Vector3, cam_pos: Vec
 		return false
 	var best: Dictionary = {}
 	var best_ang := INF
+	var from_foe := not bool(current().get("bystander", false))
 	for r: Dictionary in candidates(tree):
-		if not bool(r.get("valid", true)) or String(r["id"]) == target_id:
+		if not bool(r.get("valid", true)) or String(r["id"]) == target_id or (from_foe and bool(r.get("bystander", false))):
 			continue
 		var pt: Vector3 = r["point"]
 		if Vector2(pt.x - hero.x, pt.z - hero.z).length() > BREAK_RANGE_M:
@@ -227,6 +230,12 @@ func switch_target(tree: SceneTree, dir_sign: float, hero: Vector3, cam_pos: Vec
 		if ang * dir_sign <= 0.5 or absf(ang) > SWITCH_MAX_ANGLE_DEG:
 			continue                                  # the wrong side, or behind the hero
 		if not _in_sight(space, cam_pos, r, exclude):
+			continue
+		var aside := bool(r.get("bystander", false))
+		if not best.is_empty() and aside != bool(best.get("bystander", false)):
+			if not aside:
+				best = r
+				best_ang = absf(ang)
 			continue
 		if absf(ang) < best_ang - 0.0001 or (absf(absf(ang) - best_ang) <= 0.0001 and String(r["id"]) < String(best.get("id", "~"))):
 			best = r
@@ -291,7 +300,7 @@ func update(dt: float, tree: SceneTree, hero: Vector3, cam_pos: Vector3,
 		var near: Dictionary = {}
 		var near_d := INF
 		for r: Dictionary in rows:
-			if not bool(r.get("valid", true)) or String(r["id"]) == target_id:
+			if not bool(r.get("valid", true)) or String(r["id"]) == target_id or bool(r.get("bystander", false)):
 				continue
 			var pt: Vector3 = r["point"]
 			var d := Vector2(pt.x - hero.x, pt.z - hero.z).length()
@@ -327,7 +336,7 @@ func soft_lock(tree: SceneTree, origin: Vector3, forward: Vector3, space: Physic
 	var best_ang := deg
 	var f := forward.normalized()
 	for r: Dictionary in candidates(tree):
-		if not bool(r.get("valid", true)):
+		if not bool(r.get("valid", true)) or bool(r.get("bystander", false)):
 			continue
 		var to: Vector3 = (r["point"] as Vector3) - origin
 		var dist := to.length()
