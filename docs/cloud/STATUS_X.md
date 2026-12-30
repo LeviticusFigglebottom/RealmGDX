@@ -2,12 +2,12 @@
 
 **2026-12-30 08:50 UTC: new session started (seventh X session).** The lead's order of 30 December: every house one can buy can be lived in (`test_life_house_inside`), on `claude/cloud-x-rooms` from the trial of batch 11 93f5447102 (it holds `cloud-x-guild`). Beside it the Flagon's line (`test_inn_town` IT2). If another X still runs, write it here and I yield.
 
-**09:45 UTC. `claude/cloud-x-rooms` 890fffde0 (on the trial of batch 11 93f5447102 with the repair join 820c11a057 merged in): works, its gate is running, NOT YET READY.**
-- **Every house one can buy can be lived in.** `test_life_house_inside` 17 of 17, for the first time since the country came: Belorgard's three houses and every house for sale in the country have a bed, a chest and a fire, whatever people built them. In `test_life_home_country` he buys a house in a fjordfolk town, goes in by its door, uses the chest and sleeps in the bed. New `test_own_rooms`: 33 kinds of home on four seeds, each walked to by a walk of its own; one rule of the test was eased (two pieces used from one spot are fine when he turns for them), its run with that is in the queue. No `chronicle/`, no place or ground moves, no bake. How: `docs/cloud/x/property.md`, last section.
-- **A fault of the game, cured: the curfew of a town in the country was not kept** (TH7 of `test_life_thief_country`). The watchman came out and gave up on his own doorstep, because the way was measured from where he had last been seen. New `test_curfew_country` 4 of 4, the fault planted. TH8 was the test's: it left the realm's own curfew card unanswered for a week. Mended, not run yet.
-- **Out of a house on piles** he was set down under its deck; now before its steps.
-- **The Flagon says the town's name:** still red with six lines in the common pools; ten more, one for each kind of rule, are being tried.
-- **A theft from a stall** reaches the guild of what lay on it; not run yet.
+**10:45 UTC. `claude/cloud-x-rooms`: 32 suites green, eight still to run; READY follows here with the full sha.**
+- **Every house one can buy can be lived in.** `test_life_house_inside` 17 of 17: Belorgard's three and every house for sale in the country have a bed, a chest and a fire. `test_life_home_country` 14 of 14: in a fjordfolk town he buys one, goes in by its door, uses chest, bed and fire, sets down a stool, finds it after F9. New `test_own_rooms`: 33 kinds of home of every people. No `chronicle/`, no place or ground moves, no bake. How: `docs/cloud/x/property.md`, last section.
+- **`test_life_thief_country` 10 of 10**, red since batch 10. TH7 was a fault of the game: in a country town the watchman of the curfew gave up on his own doorstep, the way being measured from where he was last seen (new `test_curfew_country`, fault planted). TH8 was the test's.
+- **A theft from a stall reaches the guild** of what lay on it (`test_guild_live` GU7). **Out of a house on piles** he stands before its steps, no more under its deck.
+- **`test_inn_town` IT2 is still red** at the last run; the cause is found (my lines asked for a slot that ordinary talk does not have), mended, runs again now.
+- `data_tools_ci`: red is only `test_list_guard`, the six unlisted tests of the trial 93f5447102 (Z's (rr)). `audio_audit` wanted scipy and is green alone since.
 
 # HANDOFF, 25 December, 21:19 UTC (the owner's word: finish and pause)
 
