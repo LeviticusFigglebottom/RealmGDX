@@ -82,6 +82,9 @@ func _kind(kind: String) -> void:
 	_lv.call("action_equip_weapon_in_slot", 1, "arming_sword", "steel", "heater_shield")
 	_lv.call("action_select_weapon_slot", 1)
 	await _frames(20)
+	if _args.has("rope") and kind == "queen":
+		await _rope(bl, a, pc)
+		return
 	var want: Dictionary = (MOMENTS[kind] as Dictionary).duplicate()
 	var began := {}
 	var heard := {}
@@ -134,6 +137,107 @@ func _kind(kind: String) -> void:
 	for k: StringName in _KEYS:
 		Input.action_release(k)
 	print("LORD FILM: %s, %d pictures in %.0f s; not seen: %s; pieces %s" % [kind, n, t, want.keys(), bl.event.pieces.state])
+
+
+## The rope in strips: rope_<nr>_<part>_eye.png and .._side.png, four to a row.
+func _rope(bl: DbBossLive, a: RigActor, pc: PlayerController) -> void:
+	var ev := bl.event as LordSluice
+	var rec := bl.boss_rec()
+	bl.engaged = true
+	ev._free()
+	rec.awake = true
+	bl._phases(bl.fight.on_hp(0.3), 0)
+	(rec.ai as MonsterAI).hp = (rec.ai as MonsterAI).max_hp * 0.3
+	var part := 0
+	for nm: String in ["he_stays", "he_steps_aside", "swing", "drawn_up", "slain_there"]:
+		part += 1
+		var eyes: Array[Image] = []
+		var sides: Array[Image] = []
+		var t := 0.0
+		var on := -1.0                       # since when the part is seen
+		var done := -1.0
+		var aside := Vector3.ZERO
+		if nm == "drawn_up":
+			(rec.ai as MonsterAI).hp = (rec.ai as MonsterAI).max_hp * 0.14
+		if nm == "slain_there":
+			ev._hung = -1.0
+		while t < 60.0 and (done < 0.0 or t - done < 0.5) and eyes.size() < 36:
+			await process_frame
+			t += 1.0 / 30.0
+			a.vitals.hp = maxf(a.vitals.hp, a.vitals.max_hp * 0.6)
+			var clip := LordEvent.clip_of(rec)
+			var her := bl.best.cell_to_world(rec.cell as Vector3)
+			var c := bl.best.world_to_cell(a.global_position)
+			var his := ev._quay_under(c) if (c.y - ev.pieces._floor) * 0.0625 > 0.6 else ""
+			if on < 0.0 and (his == "" or his == ev._perch) and ev._own == "":        # up onto the quay nearest to her that is not hers
+				var got := ""
+				for id: String in ev.pieces.specs:
+					if String((ev.pieces.specs[id] as Dictionary).kind) == "quay" and id != ev._perch and (got == "" or ev._middle(id).distance_to(rec.cell) < ev._middle(got).distance_to(rec.cell)):
+						got = id
+				var m := ev._middle(got)
+				a.global_position = bl.best.cell_to_world(Vector3(m.x, ev._quay_top(got) + 1.0, m.z))
+			var to := (her - a.global_position) * Vector3(1, 0, 1)
+			pc.set("cam_yaw", wrapf(lerp_angle(float(pc.get("cam_yaw")), atan2(to.x, to.z) + PI, 0.25), -PI, PI))
+			a.face_yaw = wrapf(float(pc.get("cam_yaw")) - PI, -PI, PI)
+			for k: StringName in _KEYS:
+				Input.action_release(k)
+			if nm.begins_with("he_") and on < 0.0:
+				ev._hook_at = minf(ev._hook_at, bl.best.sim_time)
+				(rec.ai as MonsterAI).hp = maxf((rec.ai as MonsterAI).hp, (rec.ai as MonsterAI).max_hp * 0.3)
+			var seen: bool = {"he_stays": ev._own == "hook", "he_steps_aside": ev._own == "hook", "swing": not ev._rope.is_empty(), "drawn_up": clip == "pulled_up", "slain_there": clip == "hangs"}[nm]
+			if seen and on < 0.0:
+				on = t
+				print("LORD FILM rope %s: she %.1f m off, sign %.2f s, line %s" % [nm, to.length(), float(rec.hold_t), ev.line_of(rec)])
+			if on < 0.0:
+				continue
+			if nm == "he_steps_aside" and t - on > 0.35 and t - on < 0.95:
+				Input.action_press(&"move_right")
+			if nm == "slain_there" and bool(rec.alive) and t - on > 0.8:
+				bl.best._damage_occupant(rec, 1.0e6, "cut", 0, Vector3.FORWARD, 0, "melee")
+			var over: bool = (t - on > 3.2) if nm.begins_with("he_") or nm == "slain_there" else not seen
+			if over and done < 0.0:
+				done = t
+			if int(roundf(t * 30.0)) % 3 != 0:
+				continue
+			await RenderingServer.frame_post_draw
+			eyes.append(_small())
+			var mid := (her + a.global_position) * 0.5 + Vector3(0, 1.2, 0)
+			var off := to.normalized().cross(Vector3.UP) * (2.5 + to.length() * 0.75) + Vector3(0, 1.4, 0)
+			if off.length() > 1.6:
+				var hid: Array = _lv.find_children("*", "CanvasLayer", true, false).filter(func(n: Node) -> bool: return (n as CanvasLayer).visible)
+				for n: Node in hid:
+					(n as CanvasLayer).visible = false
+				_cam.global_position = mid + off
+				_cam.look_at(mid, Vector3.UP)
+				_cam.make_current()
+				await process_frame
+				t += 1.0 / 30.0
+				await RenderingServer.frame_post_draw
+				sides.append(_small())
+				for n: Node in hid:
+					(n as CanvasLayer).visible = true
+				pc.cam.make_current()
+		_strip("rope_%d_%s_eye" % [part, nm], eyes)
+		_strip("rope_%d_%s_side" % [part, nm], sides)
+		print("LORD FILM rope %s: %d pictures, seen %s, she %s, clip %s" % [nm, eyes.size(), on >= 0.0, "alive" if bool(rec.alive) else "slain", LordEvent.clip_of(rec)])
+	for k: StringName in _KEYS:
+		Input.action_release(k)
+
+
+func _small() -> Image:
+	var im := root.get_texture().get_image()
+	im.convert(Image.FORMAT_RGB8)
+	im.resize(480, 270, Image.INTERPOLATE_LANCZOS)
+	return im
+
+
+func _strip(nm: String, ims: Array[Image]) -> void:
+	if ims.is_empty():
+		return
+	var sheet := Image.create(480 * 4, 270 * ceili(ims.size() / 4.0), false, Image.FORMAT_RGB8)
+	for i in ims.size():
+		sheet.blit_rect(ims[i], Rect2i(0, 0, 480, 270), Vector2i(i % 4 * 480, i / 4 * 270))
+	sheet.save_png(_out.path_join(nm + ".png"))
 
 
 ## The dragon in the roost the planner makes (style roost, as lord_frames.gd takes it), its stones set in it: high enough for its own body.
