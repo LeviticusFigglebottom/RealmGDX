@@ -1,8 +1,28 @@
-# Result 1230_173915_slopes-edge2_gt14 (part, 2 to come, 17:43 UTC, by GT14)
+# Result 1230_173915_slopes-edge2_gt14 (part, 2 to come, 17:46 UTC, by GT14)
 - branch: claude/prod-slopes-falls @ a36c35601; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
-- **0 pass, 0 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 0
+- **0 pass, 1 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 0
 
-**Taken by GT14, still to come:** test_falls_rim, test_falls_footing. What is not named is free.
+**Taken by GT14, still to come:** test_falls_footing, test_falls_rim (again, alone). What is not named is free.
+Running now: test_falls_footing
 
 | suite | commit | verdict | exit | seconds | peak MB | SCRIPT ERROR | leak lines | beside at start |
 |---|---|---|---|---|---|---|---|---|
+| test_falls_rim | a36c3560 | **red** | 1 | 120 | 4416 | 0 | 0 | 1 |
+
+test_falls_rim  (a36c3560):
+```
+FAIL-LIST -199.75 #########################......................#####################################
+FAIL-LIST -199.25 ##########################.....................#####################################
+FAIL-LIST -198.75 ##########################.....................#####################################
+FAIL-LIST -198.25 ##########################....................######################################
+FAIL-LIST -197.75 ##########################....................######################################
+FAIL-LIST -197.25 ##########################....................######################################
+FAIL-LIST -196.75 ##########################....................######################################
+FAIL-LIST -196.25 ##########################....................######################################
+FAIL-LIST -195.75 ##########################.....................#####################################
+FAIL-LIST -195.25 ##########################.....................#####################################
+FAIL-LIST -194.75 #########################.....................######################################
+FAIL-LIST -194.25 #########################.....................######################################
+FAIL-LIST -193.75 ##########################....................######################################
+FAIL-LIST -193.25 ##########################....................######################################
+```
