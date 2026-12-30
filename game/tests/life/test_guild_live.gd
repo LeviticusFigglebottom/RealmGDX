@@ -6,6 +6,8 @@ extends SceneTree
 ##   GU4  the hall's board has a real order for goods; it pays better than the same order at the buyer's; brought, it is paid
 ##   GU5  after F5 and F9 he is on the roll still; when his year is over he is told, and pays like anybody
 ##   GU6  caught cheating he is off the roll for a season: dearer, said on the rows, not let in again; then he may come back
+##   GU7  seen lifting something from a stall in the square whose goods are the trade's, by the stall's own card, he is off the roll too, and it
+##        stands in his journal; PLANTED: goods of no hall's trade leave the roll as it was
 ##   STAGED: the purse, the goods for the order, the hours (ValleyOrientation.pass_minutes), the cheat's bad luck (its row's chance set to 0)
 ##   godot --headless --path game --script res://tests/life/test_guild_live.gd [-- seed=N]
 
@@ -244,4 +246,35 @@ func _run() -> void:
 	var back: bool = await c.D.click("act:join") and _guild().stands(c.tl(), c.v, shop) == 1
 	c.tl().put_down()
 	c.gate("GU6", struck.contains("struck you") and int(j3[0]) > 0 and (j3[1] as Array).is_empty() and refused and back, "caught cheating: dearer for a season, and said; not taken back before", "%s | refused %s, back %s" % [str(j3), refused, back])
+	await _stall(sid, trade, shop)
 	quit(await c.end("GUILD"))
+
+
+func _stall(sid: String, trade: String, shop: Dictionary) -> void:
+	var g := _guild()
+	g.stall_robbed(c.tl(), c.v, sid, ["none of theirs"])
+	var kept := g.stands(c.tl(), c.v, shop) == 1
+	var mine: Array = ((TownGuild.cfg()["trades"] as Dictionary)[trade] as Dictionary)["goods"]
+	var rec: Dictionary = (SettlementServices.design_of(c.v).settlement_recs as Array).filter(func(r: Dictionary) -> bool: return "s%d" % int(r.get("settlement_id", 0)) == sid)[0]
+	await c.into(rec)
+	var tried: Array = []
+	var seen := false
+	for pt: Dictionary in SettlementServices.points_of(SettlementServices.design_of(c.v), SettlementServices.kit_of(c.v)):
+		if String(pt["kind"]) != "stall" or String(pt["settlement"]) != String(rec["id"]) or String(pt["seller"]) == "":
+			continue
+		var goods: Array = (pt["stall"] as Dictionary).get("goods", [])
+		if not goods.any(func(x: Variant) -> bool: return mine.has(x)):
+			tried.append("%s: %s" % [pt["seller"], str(goods)])
+			continue
+		var seq: int = c.v.session.deeds.next_seq()
+		await c.walk_and_press(pt["pos"], 1.0)
+		var ok: bool = await c.D.click("steal")
+		await c.D.frames(6)
+		SettlementServices.of(c.v).close_card()
+		var last: Dictionary = (c.v.session.deeds.log as Array).back() if ok and c.v.session.deeds.next_seq() != seq else {}
+		tried.append("%s: %s, %s, seen by %d" % [pt["seller"], str(goods), "stole" if not last.is_empty() else "no theft", (last.get("witnesses", []) as Array).size()])
+		if g.stands(c.tl(), c.v, shop) < 0:
+			seen = true
+			break
+	var told_so := (c.v.session.surfaces.player_state(_slot()).get("journal", []) as Array).any(func(jr: Dictionary) -> bool: return String(jr.get("body", "")).contains("struck you"))
+	c.gate("GU7", kept and seen and told_so, "seen stealing from a stall of the trade he is off its roll, and reads it in his journal", "planted kept %s, journal %s; %s wants %s: %s" % [kept, told_so, trade, str(mine), str(tried)])
