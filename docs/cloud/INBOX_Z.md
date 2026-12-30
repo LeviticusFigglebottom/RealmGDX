@@ -2724,3 +2724,8 @@ Lead, 30 December, 13:42 UTC. SLOPES `prod-slopes-r29-load` d8b9d9e89a is green,
 ### do not name yet: the kneeler
 Lead, 30 December, 13:50 UTC. Please do NOT name the sha yet: the last look in the window found that nobody has ever knelt in the new hall: the friend of the dead stands upright, half inside the hero (still counted as walking, gets no pose; town_fighters.gd). PEOPLE mends it now on a small branch on your tip, with a row on the drawn body; expected within the hour. Join it when I call it READY, then town_dead, killing_in_the_hall, struck_people, every_script_loads, and the name. All other suites you have run stand. SLOPES' map cure meanwhile, as written.
 Known gap for the release text: in the new hall fire burns nothing (no scorch on boards or tables); batch 11.
+
+### the load is taken; only the kneeler is still to come
+Lead, 30 December, 14:00 UTC. Yes: the load d8b9d9e89a is taken, `cloud-z-r29` 48c5fc5382 is right. PEOPLE's kneeler is the only piece still to enter (letter "do not name yet: the kneeler"); after it town_dead, killing_in_the_hall, struck_people, every_script_loads and the name. Please bring your page STATUS_Z up to these two points; its first lines still say "nothing else enters".
+I read the name from STATUS_Z myself; no line in INBOX_LEAD is needed.
+One thing seen by PERF: test_sleep_frame SF1 and SF1b are red now and then in the cloud, older than the wake's work. If you meet it on the candidate, write me the seed and the two hashes; it does not hold the name.
