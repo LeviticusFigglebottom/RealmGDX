@@ -75,9 +75,14 @@ func word(section: String, id: String, fill: Dictionary = {}) -> String:
 
 func _st(slot: int) -> Dictionary:
 	if not _slots.has(slot):
-		_slots[slot] = {"schools": [], "forms": [], "rot_day": -1, "licence_until": -1, "casts": 0, "warned": false,
-			"owed": 0, "favour_day": -1, "pouch": {}}
+		_slots[slot] = _blank()
 	return _slots[slot]
+
+
+## What a slot holds that never had to do with magic. Asking after it writes such a row (_st), and is no reason to save one (to_dict).
+static func _blank() -> Dictionary:
+	return {"schools": [], "forms": [], "rot_day": -1, "licence_until": -1, "casts": 0, "warned": false,
+		"owed": 0, "favour_day": -1, "pouch": {}}
 
 
 func now_tick() -> int:
@@ -771,7 +776,7 @@ func to_dict(slot: int = -1) -> Dictionary:
 		now = (_slots[slot]["now"] as Dictionary).duplicate(true)      # loaded and not taken up yet
 	elif f != null:
 		now = f.call(&"pack_slot", slot)
-	if now.is_empty() and not _slots.has(slot):
+	if now.is_empty() and (not _slots.has(slot) or _slots[slot] == _blank()):
 		return {}
 	var st := _st(slot)
 	var out := {"schema_version": SCHEMA_VERSION, "schools": (st["schools"] as Array).duplicate(), "forms": (st["forms"] as Array).duplicate(),
