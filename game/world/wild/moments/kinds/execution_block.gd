@@ -4,6 +4,7 @@ extends PlaceMoment
 ## say one of three names at the block. The wrong one: the block is wet, and another day he must hear them again. Kept: which of the three
 ## he has heard (heard_knot, heard_rail, heard_seat), and the day from which the block is dry (dry).
 
+const LEVEL_M := 0.4
 const PLACES: Array[String] = ["rail", "seat", "knot"]
 const GROUND := [[-3.2, 4.2], [3.2, 4.2], [-4.4, 4.8], [4.4, 4.8], [-5.8, 3.6], [5.8, 3.6], [-3.0, 8.2], [3.0, 8.2], [-5.4, 7.2], [5.4, 7.2], [0.0, 8.8], [-6.8, 5.4], [6.8, 5.4]]
 const CLEAR := 2.8                        # so far to the side of the steps
@@ -94,6 +95,9 @@ func _roomy(p: Vector3) -> bool:
 	if not h.is_empty() and flat(p, h["pos"]) < 3.0:
 		return false
 	var to := Vector3(_deck.x - p.x, 0.0, _deck.z - p.z).normalized()
+	for m: float in [0.0, 1.0, 1.9]:                     # level with the scaffold's floor: on uneven land there are dips beside it he cannot climb out of
+		if absf(foot(p - to * m).y - floor_y) > LEVEL_M:
+			return false
 	return _free(p) and _free(foot(p - to)) and _free(foot(p - to * 1.9))
 
 

@@ -13,7 +13,7 @@ extends "res://tests/wild/test_place_worth.gd"
 ##   PM3  what is half done is so after F5 and F9
 ##   PM4  done right it is over: its card, what it gives, once
 ##   PM5  after F5 and F9 it is still over, the key offers it no more, the place's card says what became of it
-##   PM6  the day after the next town speaks of it
+##   PM6  the day after, or the one after that, the next town speaks of it (which of the two is told)
 ##   PM7  planted: before, neither the card nor the town says any of that
 ##   PM8  no SCRIPT ERROR; the moment costs a frame little (the worst `near` and `spots` of a frame, told)
 ## Env: Y_MOMENTS=<kind,kind> (default tor), Y_TALE=<0..2> (default: whichever comes), Y_NO_TOWN=1 leaves PM6 out (said), Y_COUNTRY_SEED (5)
@@ -230,6 +230,10 @@ func _play(p: Variant, kind: String, id: String, wear: Dictionary) -> void:
 	if OS.get_environment("Y_NO_TOWN") == "" and r.has("heard"):
 		await _days(p, 1)
 		var said := await _town_talk(p, _pl(p), town, [String(r["heard"])] as Array[String])
+		if said == "":                                               # six people with matters of their own: one voice a talk is the town's rule (OneVoice), so he asks once more the day after
+			print("  %s: nobody spoke of it on the first day" % kind)
+			await _days(p, 1)
+			said = await _town_talk(p, _pl(p), town, [String(r["heard"])] as Array[String])
 		_gate("PM6 " + kind, said != "", "the next town speaks of it", "%s: %s" % [town.get("name", "?"), said.left(160)])
 	else:
 		print("  PM6 %s: the town was not asked" % kind)
