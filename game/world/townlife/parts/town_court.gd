@@ -7,6 +7,7 @@ extends RefCounted
 ##   the clerk   strikes out what is posted on his name, for its price (ValleyLaw.pay_posted)
 ##   the letter  safe conduct: the guards at that realm's border posts ask him no toll while it runs (RealmCollectors._waiver asks `letter`)
 ## The court is the seat's own hall where the country has one (rec["compounds"], SeatPlan), else the first house of `at` that is kept.
+## At home the realm's own hall is it (ValleyFactionHall): its card has the letter too, while home is that realm's capital.
 ## Kept in TownLifeLog.part(slot, "court"): {letters: {realm id: the day it ends}}. No draws. MULTIPLAYER_READY.
 
 const _ThemeData = preload("res://themes/theme_data.gd")
@@ -172,17 +173,54 @@ func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:
 			_page(t, lv, r, String(paid["line"]))
 			return {"ok": bool(paid["ok"]), "text": String(paid["line"])}
 		"letter":
-			var o := offer(lv, r)
-			if not bool(o["can"]):
-				return {"ok": false, "text": String(o["hint"])}
-			t.pay(lv, -int(o["price"]))
-			var p := _part(s, slot)
-			if not p.has("letters"):
-				p["letters"] = {}
-			(p["letters"] as Dictionary)[str(int(r["id"]))] = _day(lv) + int((doc()["letter"] as Dictionary)["days"])
-			_page(t, lv, r, word("letter_done"))
-			return {"ok": true, "text": word("letter_done")}
+			var got := take_letter(lv, r)
+			if bool(got["ok"]):
+				_page(t, lv, r, String(got["text"]))
+			return got
 	return {"ok": false, "text": ""}
+
+
+## He pays and has it: {ok, text}.
+static func take_letter(lv: Node, r: Dictionary) -> Dictionary:
+	var s: Object = lv.get(&"session")
+	var slot := TownLife._slot(lv)
+	var o := offer(lv, r)
+	if not bool(o["can"]):
+		return {"ok": false, "text": String(o["hint"])}
+	ValleyLaw.of(s).pay(slot, -int(o["price"]))
+	var p := _part(s, slot)
+	if not p.has("letters"):
+		p["letters"] = {}
+	(p["letters"] as Dictionary)[str(int(r["id"]))] = _day(lv) + int((doc()["letter"] as Dictionary)["days"])
+	return {"ok": true, "text": word("letter_done")}
+
+
+static func _letter_row(o: Dictionary) -> Dictionary:
+	return {"id": PREFIX + "letter", "text": word("letter", {"price": int(o["price"])}), "enabled": bool(o["can"]), "hint": String(o["hint"])}
+
+
+# ------------------------------------------------------------------ at home, in the realm's hall
+
+## The realm whose capital home is, {} when it is none.
+static func home_realm(lv: Node) -> Dictionary:
+	var vm: Variant = lv.get(&"valley_map")
+	var ch: Object = lv.get(&"session").get(&"chronicle")
+	if not (vm is ValleyMap) or ch == null:
+		return {}
+	var sid := int((vm as ValleyMap).hub_settlement_id())
+	for t: Dictionary in ch.call(&"get_settlements"):
+		if int(t["id"]) == sid:
+			return realm_at(ch.call(&"get_realms"), sid, int(t.get("owner", 0)))
+	return {}
+
+
+## The row the hall's card gets: the letter, where home is a capital and its realm asks a toll at the border; else none.
+static func home_rows(lv: Node) -> Array:
+	var r := home_realm(lv)
+	if r.is_empty():
+		return []
+	var q := RealmCollectors.of(lv.get(&"session")).toll_quote(TownLife._slot(lv), int(r["id"]))
+	return [_letter_row(offer(lv, r))] if bool(q["stands"]) and int(q["amount"]) > 0 else []
 
 
 ## What a letter costs him here now and why not: {price, can, hint}.
@@ -230,7 +268,7 @@ func _page(t: TownLife, lv: Node, r: Dictionary, first: String) -> void:
 	var o := offer(lv, r)
 	var rows: Array = [
 		{"id": PREFIX + "fines", "text": word("fines", v), "enabled": due > 0 and int(v["have"]) >= due, "hint": word("fines_none") if due <= 0 else word("fines_hint") if int(v["have"]) >= due else word("fines_short", v)},
-		{"id": PREFIX + "letter", "text": word("letter", {"price": int(o["price"])}), "enabled": bool(o["can"]), "hint": String(o["hint"])},
+		_letter_row(o),
 		{"id": "back", "text": TownCatalog.word("back"), "enabled": true, "hint": ""}]
 	if due <= 0:
 		rows.pop_front()

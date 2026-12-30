@@ -208,6 +208,7 @@ func open_hall() -> Dictionary:
 	choices.append(_row("door", W("door"), W("door_hint_open"), c.door_check(slot)))
 	if ridx > 0:          # cloud X rank: the realm's bread for its own, once a day (page K's requisition, made real)
 		choices.append(_row("rations", W("rations"), W("rations_hint"), c.rank_verbs().refusal(slot, "draw_rations")))
+	choices.append_array(TownCourt.home_rows(lv))          # cloud CT: a letter for the border, where the realm's ruler sits here
 	if not TownCouncilHall.is_inside(lv):
 		choices.push_front(TownCouncilHall.way_in(lv))
 	choices.append({"id": "leave", "text": W("leave"), "enabled": true})
@@ -305,6 +306,11 @@ func _on_choice(id: String) -> void:
 	if id == TownCouncilHall.WAY_IN:
 		close_card()
 		TownCouncilHall.step(lv, true)
+		return
+	if id == TownCourt.PREFIX + "letter":
+		last_result = TownCourt.take_letter(lv, TownCourt.home_realm(lv))
+		_say("", String(last_result["text"]))
+		open_hall()
 		return
 	match id:
 		"rank":

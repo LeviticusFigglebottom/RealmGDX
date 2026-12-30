@@ -9,6 +9,7 @@ extends SceneTree
 ##   CT4  F5 and F9: the letter is still his
 ##   CT5  after its days it is no letter any more (asked of later days, the clock is not turned)
 ##   CT6  a purse too short: the button says so and takes nothing
+##   CT7  at home, where home is a capital, the realm's hall has the letter among its rows; else it has none
 ##   planted: with every hall a court CT1 fails
 ## Said plainly: he runs in a straight line (town_drive.gd), the hour is set by the wait's own rule, his purse is filled for the letter.
 ##   godot --headless --path game --script res://tests/townlife/test_town_court_live.gd [-- seed=1] [preset=frontier_colonies]
@@ -96,11 +97,35 @@ func _run() -> void:
 		await D.frames(20)
 		at = _courts()
 	_gate("CT0", up and not at.is_empty(), "New Journey, %s seed %d: a walked place is a realm's capital" % [knobs["preset"], seed_v], str(at.map(func(b: Dictionary) -> String: return "%s, %s in %s" % [b["name"], b["kind"], tl.town_of(v, String(b["sid"])).get("name", "?")])))
+	if up:
+		await _home()
 	if not at.is_empty():
 		await _court(at[0])
 	await D.finish()
 	print("TOWN COURT LIVE: %d/%d passed" % [checks - fails, checks])
 	quit(1 if fails > 0 else 0)
+
+
+## The realm's hall at home, by the key at its door.
+func _home() -> void:
+	var fh := ValleyLife.of(v).provider(ValleyFactionHall.NAME) as ValleyFactionHall
+	var r := TownCourt.home_realm(v)
+	var q := RealmCollectors.of(v.session).toll_quote(v.local_slot, int(r.get("id", 0)))
+	var want := not r.is_empty() and bool(q["stands"]) and int(q["amount"]) > 0
+	await _to(11.0)
+	var ids: Array = []
+	for _i in 5:
+		await D.go_to({"pos": fh.hall_pos(v)})
+		await D.press(&"interact")
+		await D.frames(2)
+		ids = Array(D.card_ids())
+		if ids.has("motion"):
+			break
+		await D.press(&"ui_cancel")
+		await D.frames(40)
+	_gate("CT7", ids.has("motion") and ids.has("court:letter") == want, "the realm's hall at home %s" % ("has the letter" if want else "has none: no capital, or no toll"), "%s; %s" % [r.get("name", "no capital"), str(ids)])
+	await D.press(&"ui_cancel")
+	await D.frames(4)
 
 
 ## How many houses of each place are courts: one in a capital, none elsewhere.
@@ -131,6 +156,12 @@ func _court(b: Dictionary) -> void:
 	var p: Vector3 = b["pos"]
 	await D.run_to(LJ.ground(v, Vector3(p.x + 6.0, 0.0, p.z + 6.0)))
 	await _to(11.0)
+	for _d in 8:                                       # not on a day of rest or a feast
+		if tl.is_open_now(v, b):
+			break
+		ValleyOrientation.pass_minutes(v, 1440)
+		await D.frames(20)
+	print("  HOME keeps %s" % str(tl.businesses(v).filter(func(x: Dictionary) -> bool: return String(x["sid"]) == TownLife.VALLEY_SID).map(func(x: Dictionary) -> String: return String(x["kind"]))))
 	var opened := await _open(b)
 	_gate("CT1", opened and not _choice("court:go").is_empty() and String(_choice("court:go")["text"]).contains(String(r["name"])) and _one_each(), "its keeper names the court, and there is one in a capital and none elsewhere",
 		"%s; %s; %s" % [opened, str(D.card_ids()), str(_per_place())])
@@ -156,14 +187,14 @@ func _court(b: Dictionary) -> void:
 	await _shut()
 	await _open(b)
 	await D.click("court:go")
-	var poor := not bool(_choice("court:letter").get("enabled", true)) and not await D.click("court:letter")
+	var poor: bool = not bool(_choice("court:letter").get("enabled", true)) and not await D.click("court:letter")
 	_gate("CT6", poor and TownLife.money_of(v.session, v.local_slot) == 3, "three copper: the button is out and says so", String(_choice("court:letter").get("hint", "")))
 	v.session.surfaces.credit_coin(v.local_slot, 500)
 	await _shut()
 	await _open(b)
 	await D.click("court:go")
 	var had := TownLife.money_of(v.session, v.local_slot)
-	var lit := String(_choice("court:letter").get("text", "")).contains(str(cost)) and await D.click("court:letter")
+	var lit: bool = String(_choice("court:letter").get("text", "")).contains(str(cost)) and await D.click("court:letter")
 	var other := 0
 	for r2: Dictionary in v.session.chronicle.call(&"get_realms"):
 		if bool(r2["alive"]) and int(r2["id"]) != rid:
