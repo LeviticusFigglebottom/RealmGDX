@@ -85,7 +85,9 @@ func to_spot(p: Variant, m: PlaceMoment, key: String, secs := 30.0) -> bool:
 		if s.is_empty():
 			return false
 		var at: Vector3 = s["at"]
-		if PlaceMoment.flat(p.v.player_actor.global_position, at) > 2.0 or absf(p.v.player_actor.global_position.y - at.y) > 2.0:
+		# From outside the body, or when the straight way has failed: by the way in.
+		var off := PoiBody.turn(Vector2(p.v.player_actor.global_position.x, p.v.player_actor.global_position.z) - m.mid, -m.yaw).abs()
+		if tries > 0 or off.x > m.half.x - 1.0 or off.y > m.half.y - 1.0:
 			for q: Array in way:                                    # the way in: a stair's foot, a gap in a wall
 				await p.walk_keys(m.at(float(q[0]), float(q[1])), 0.8, 20.0)
 		await p.walk_keys(at, 0.7, secs)

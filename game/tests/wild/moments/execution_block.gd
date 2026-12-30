@@ -72,4 +72,4 @@ static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
 
 
 static func after(_t: Variant, _p: Variant, m: PlaceMoment) -> bool:
-	return m.has_thing("letters") and not m.has_thing("wet")
+	return m.has_thing("cut_name") and not m.has_thing("wet")

@@ -1070,6 +1070,9 @@ $godotSuites = @(
     @{ Name = "test_place_materials"; Script = "res://tests/wild/test_place_materials.gd" },
     @{ Name = "test_place_word"; Script = "res://tests/wild/test_place_word.gd" },
     @{ Name = "test_place_worth"; Script = "res://tests/wild/test_place_worth.gd" },
+    @{ Name = "test_place_moments_data"; Script = "res://tests/wild/test_place_moments_data.gd" },
+    @{ Name = "test_place_moments_stage"; Script = "res://tests/wild/test_place_moments_stage.gd" },
+    @{ Name = "test_place_moments"; Script = "res://tests/wild/test_place_moments.gd" },
     @{ Name = "test_home_town"; Script = "res://tests/wild/test_home_town.gd" },
     @{ Name = "test_wolves_wary"; Script = "res://tests/wild/test_wolves_wary.gd" },
     @{ Name = "test_ct_bodies"; Script = "res://tests/bodies/test_ct_bodies.gd" },
@@ -1438,6 +1441,7 @@ $godotSuites = @(
     @{ Name = "test_valley_site_dungeons_live_backend"; Script = "res://tests/world/test_valley_site_dungeons_live_backend.gd" },
     # Stage 3 C3: site dungeon levels mounted in their roster slots, region on (WIRING.md items 5-6; ~3 min).
     @{ Name = "test_valley_site_dungeon_mount"; Script = "res://scenes/valley/tests/test_valley_site_dungeon_mount.gd" },
+    @{ Name = "test_site_level_ahead"; Script = "res://scenes/valley/tests/test_site_level_ahead.gd" },
     # Cloud S live reach: banner purpose and story, clues and lore by the interact key into the save, a puzzle solved (~3 min).
     @{ Name = "test_s_site_dungeon_reach"; Script = "res://scenes/valley/tests/test_s_site_dungeon_reach.gd" },
     # Cloud DB kinds live: a new-kind mouth's prompt names kind and size, the key takes the player in, the entry

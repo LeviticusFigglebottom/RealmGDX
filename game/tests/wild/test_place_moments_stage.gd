@@ -8,6 +8,7 @@ extends SceneTree
 ##   PS3  planted: a walkthrough that does nothing ends nothing
 ##   PS4  a frame of it costs little: `near` and `spots` together, the mean over the play (microseconds)
 ##   PS5  no SCRIPT ERROR
+##   PS7  every end of the tale, set directly (not walked to): its card, what it gives, what lies there for good after a load
 ##   PS6  everything it sets down is drawn; planted: one drawn outside its canvas is caught
 ## Args: kinds=<a,b> (default all), tales=<0,1,2>, seeds=<n> (default 1: so many builds of the body)
 ## Run: godot --headless --path game --script res://tests/wild/test_place_moments_stage.gd -- kinds=tor
@@ -241,6 +242,7 @@ func _set_up(kind: String, tale: int, key: int) -> PlaceMoment:
 	pl.moments.clear()
 	pl.kept.places = {}
 	pl.kept.slots = {}
+	pl.moments.said.clear()                                  # what the play before heard is not this one's
 	pl.kept.gen += 1
 	pl.card = {}
 	pl.pack = {}
@@ -306,6 +308,7 @@ func _run() -> void:
 		for ts: String in String(args.get("tales", "0,1,2")).split(","):
 			for sd in int(args.get("seeds", 1)):
 				await _play(kind, int(ts), 101 + sd * 7)
+			await _ends(kind, int(ts))
 	_gate("PS6", pl.moments.empty.is_empty(), "everything set down is drawn", str(pl.moments.empty))
 	pl.moments.shape(pl.moments.live.values()[0], "nothing", Vector2.ONE, 1.0, func(c: PoiCanvas) -> void: c.blob("stone", Vector3.ZERO, Vector3(0.5, 0.5, 0.5)), false).free()
 	_gate("PS6p", pl.moments.empty.size() > 0 and pl.moments.empty[-1].ends_with("nothing"), "planted: a thing drawn in metres, outside its canvas, is caught")
@@ -376,3 +379,47 @@ func _play(kind: String, tale: int, key: int) -> void:
 	m = await _reload()
 	var lasts: bool = not _has(how, "after") or bool(await how.call(&"after", self, p, m))
 	_gate("PS2 " + tag, m != null and m.ended() == over and over != 0 and lasts, "after a load it is over still, and the place is another")
+
+
+## Every end there is, also those the walkthrough does not come to. A quiet end (no title) has no card.
+func _ends(kind: String, tale: int) -> void:
+	var bad: Array[String] = []
+	var src := FileAccess.get_file_as_string("res://world/wild/moments/kinds/%s.gd" % kind)
+	var n := 0
+	for e: Dictionary in PlaceMoments.doc_of(kind)["ends"]:
+		var id := String(e["id"])
+		var r := PlaceMoments.end_of(PlaceMoments.doc_of(kind), PlaceMoments.end_no(PlaceMoments.doc_of(kind), id), tale)
+		if String(r.get("title", "")) == "":
+			continue
+		n += 1
+		var m := await _set_up(kind, tale, 101)
+		m.end(id)
+		await p.frames(30)
+		var win: Dictionary = r.get("win", {})
+		if String(pl.card.get("title", "")) != String(r["title"]):
+			bad.append(id + ": its card")
+		for w in RegEx.create_from_string("\\{([a-z_]+)\\}").search_all(String(r["title"]) + String(r["text"])):      # a word the script fills: does it?
+			if not src.contains('"%s":' % w.get_string(1)):
+				bad.append("%s: nobody fills {%s}" % [id, w.get_string(1)])
+		if win.has("item") and int(pl.pack.get(String(win["item"]), 0)) != int(win.get("count", 1)):
+			bad.append(id + ": what it gives")
+		var lay := _where(m)
+		m = await _reload()
+		await p.frames(30)
+		var now := _where(m)
+		for k: String in lay:                              # set down anew it stands where it stood: not on its own old self, nor in the air
+			if now.has(k) and absf((lay[k] as Vector3).y - (now[k] as Vector3).y) > 0.2:
+				bad.append("%s: %s lies at %s and after a load at %s" % [id, k, lay[k], now[k]])
+		if String(m.end_row().get("id", "")) != id:
+			bad.append(id + ": over after a load")
+	_gate("PS7 %s %d" % [kind, tale], bad.is_empty(), "every end gives and stays", "%d ends; %s" % [n, bad])
+
+
+## What it set down that is solid, and where.
+static func _where(m: PlaceMoment) -> Dictionary:
+	var out := {}
+	for k: String in m._things:
+		var n: Node3D = m._things[k]
+		if not n.find_children("*", "StaticBody3D", true, false).is_empty():
+			out[k] = n.global_position
+	return out

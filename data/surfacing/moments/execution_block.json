@@ -1,6 +1,6 @@
 {
- "doc": "Who was it: the same morning heard from three places, the worn boards beside the block (`knot`), the rail (`rail`) and the judge's stone (`seat`). Each tale: `scenes` {place: [lines]}, `recap` {place: what is said there in short, on the card at the block}, `names` [{who, note (why it was or was not they: for whoever writes here, never shown)}], `truth` (whose name is right, 0 to 2). letters_s: letters a second of a line, line_s: and so long besides; leave_m: so far off it breaks off.",
- "letters_s": 24.0, "line_s": 1.4, "leave_m": 1.8,
+ "doc": "Who was it: the same morning heard from three places, the worn boards beside the block (`knot`), the rail (`rail`) and the judge's stone (`seat`). Each tale: `scenes` {place: [lines]}, `recap` {place: what is said there in short, on the card at the block}, `names` [{who, note (why it was or was not they: for whoever writes here, never shown)}], `truth` (whose name is right, 0 to 2). signs_s: letters a second of a line, line_s: and so long besides; leave_m: so far off it breaks off.",
+ "signs_s": 24.0, "line_s": 1.4, "leave_m": 1.8,
  "said": "People say that three stood close by that morning, and that each of them heard something else. They say that the block would like to have it settled.",
  "words": {
   "rail": "Lean where the crowd leaned", "seat": "Stand at the judge's stone", "knot": "Stand on the worn boards",

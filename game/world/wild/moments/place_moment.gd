@@ -86,6 +86,11 @@ func over(x: float, y: float, z: float) -> Vector3:
 	return Vector3(q.x, floor_y + y, q.y)
 
 
+## A point of the world in the body's own metres (x, z).
+func local(p: Vector3) -> Vector2:
+	return PoiBody.turn(Vector2(p.x, p.z) - mid, -yaw)
+
+
 ## The first thing under a point that bears a man: the body's own floor or stones, else the land.
 func foot(p: Vector3) -> Vector3:
 	var land := PlaceMoments.ground(lv, p)
@@ -235,7 +240,12 @@ func get_thing(name: String) -> Node3D:
 
 func gone(name: String) -> void:
 	if _things.has(name):
-		(_things[name] as Node3D).queue_free()
+		var n: Node3D = _things[name]
+		for b: CollisionObject3D in n.find_children("*", "CollisionObject3D", true, false):
+			b.collision_layer = 0                    # now, not when it is freed: what is set down next is not to stand on it
+		if n.get_parent() != null:
+			n.get_parent().remove_child(n)
+		n.queue_free()
 		_things.erase(name)
 		_made.erase(name)
 

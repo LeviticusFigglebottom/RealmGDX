@@ -43,7 +43,7 @@ func ready() -> void:
 			thing("posy%d" % i, foot(_at[i] + _front() * 0.3 - Vector3(cos(yaw), 0.0, -sin(yaw)) * 0.75), yaw, Vector2(0.3, 0.3), 0.5, func(c: PoiCanvas) -> void:
 				for q in 5:
 					c.fill("moss", c.cx - 1 + q % 3, c.gy, c.cz + q % 2, c.cx - 1 + q % 3, c.gy + 1, c.cz + q % 2)
-					c.fill("gold" if q % 2 == 0 else "bone", c.cx - 1 + q % 3, c.gy + 2, c.cz + q % 2, c.cx - 1 + q % 3, c.gy + 2, c.cz + q % 2))
+					c.fill("gold" if q % 2 == 0 else "bone", c.cx - 1 + q % 3, c.gy + 2, c.cz + q % 2, c.cx - 1 + q % 3, c.gy + 2, c.cz + q % 2))      # theme-lint: ok (a palette role)
 
 
 func _front() -> Vector3:
@@ -214,7 +214,7 @@ static func _left(c: PoiCanvas, what: String) -> void:
 	match what:
 		"collar":
 			c.ring("hide", x, z, 2.4, 1.4, y, y)
-			c.fill("iron", x + 2, y, z, x + 2, y + 1, z)
+			c.fill("iron", x + 2, y, z, x + 2, y + 1, z)      # theme-lint: ok (a palette role)
 			c.clear(x - 2, y, z - 1, x - 2, y, z - 1)
 		"wreath":
 			c.ring("straw", x, z, 3.0, 1.8, y, y)
@@ -239,7 +239,7 @@ static func _left(c: PoiCanvas, what: String) -> void:
 			c.fill("hide", x - 1, y, z - 1, x, y + 3, z)
 			c.fill("hide", x - 1, y, z + 1, x, y + 1, z + 2)
 		"bell":
-			c.fill("gold", x - 1, y, z - 1, x, y + 1, z)
+			c.fill("gold", x - 1, y, z - 1, x, y + 1, z)      # theme-lint: ok (a palette role)
 			c.ring("hide", x + 1, z, 2.6, 1.8, y, y)
 			c.disc("moss", x, z, 3.6, y - 1, y - 1, 1)
 		"strings":
@@ -250,10 +250,10 @@ static func _left(c: PoiCanvas, what: String) -> void:
 			c.fill("bone", x - 1, y + 1, z, x + 1, y + 1, z)
 			c.fill("bone", x - 1, y + 1, z + 2, x, y + 1, z + 2)
 		"wax":
-			c.fill("gold", x - 1, y, z - 1, x + 1, y + 1, z + 1)
+			c.fill("gold", x - 1, y, z - 1, x + 1, y + 1, z + 1)      # theme-lint: ok (a palette role)
 			c.fill("dark", x, y + 2, z, x, y + 2, z)
 		"shoe":
-			c.ring("iron", x, z, 2.8, 1.6, y, y)
+			c.ring("iron", x, z, 2.8, 1.6, y, y)      # theme-lint: ok (a palette role)
 			c.clear(x - 1, y, z + 1, x + 1, y, z + 3)
 		"caps":
 			c.disc("cloth", x, z, 2.2, y, y + 1, 1)
@@ -261,4 +261,4 @@ static func _left(c: PoiCanvas, what: String) -> void:
 		"jug":
 			c.disc("stone", x, z, 1.4, y, y + 2, 1)
 			c.fill("moss", x, y + 3, z, x, y + 3, z)
-			c.fill("gold", x - 1, y + 4, z, x + 1, y + 4, z)
+			c.fill("gold", x - 1, y + 4, z, x + 1, y + 4, z)      # theme-lint: ok (a palette role)

@@ -50,10 +50,10 @@ func ready() -> void:
 		c.fill("stone", c.cx - 4, c.gy, c.cz - 2, c.cx + 3, c.gy + 3, c.cz + 2)
 		c.fill("stone", c.cx - 4, c.gy + 4, c.cz - 3, c.cx + 3, c.gy + 9, c.cz - 2)
 		c.fill("cloth", c.cx - 3, c.gy + 4, c.cz - 1, c.cx + 2, c.gy + 4, c.cz + 2), true)
-	gone("letters")
+	gone("cut_name")
 	gone("wet")
 	if ended() != 0:
-		thing("letters", _deck + _back() * 0.98 + Vector3(0.0, 0.2, 0.0), yaw, Vector2(0.9, 0.15), 0.6, func(c: PoiCanvas) -> void:
+		thing("cut_name", _deck + _back() * 0.98 + Vector3(0.0, 0.2, 0.0), yaw, Vector2(0.9, 0.15), 0.6, func(c: PoiCanvas) -> void:
 			for q in 11:                     # a line of cuts, fresh wood in them
 				c.fill("bone", c.cx - 5 + q, c.gy + q * 3 % 2, c.cz, c.cx - 5 + q, c.gy + 2 - q * 5 % 2, c.cz))
 	elif is_wet():
@@ -197,7 +197,7 @@ func near(_dt: float, p: Vector3) -> void:
 		tell(l)
 		sound("pl_murmur_2", _where[plays], -12.0)
 		_line += 1
-		_next = time + rule("line_s") + float(l.length()) / rule("letters_s")
+		_next = time + rule("line_s") + float(l.length()) / rule("signs_s")
 		return
 	put("heard_" + plays, 1)
 	_stop()

@@ -15,7 +15,7 @@ func ready() -> void:
 		thing("post", p, yaw, Vector2(0.4, 0.4), 2.6, func(c: PoiCanvas) -> void:
 			c.post("timber", c.cx, c.cz, c.gy + 15, 2)
 			bar(c, "timber", Vector3(0.0, 1.85, 0.0), Vector3(0.0, 1.85, 0.32))
-			lump(c, "iron", Vector3(0.0, 1.6, 0.3), Vector3(0.12, 0.14, 0.12), 0.0)
+			lump(c, "iron", Vector3(0.0, 1.6, 0.3), Vector3(0.12, 0.14, 0.12), 0.0)      # theme-lint: ok (a palette role)
 			if num("post") == 1:
 				c.fill("lamp", c.vi(-0.06), c.vy(1.52), c.vk(0.25), c.vi(0.06), c.vy(1.62), c.vk(0.35)), true, num("post"))
 		if num("post") == 1:
@@ -77,7 +77,7 @@ func use(key: String) -> void:
 			put("post", 1)
 			pm.carried = {}
 			sound("wick_takes", post_at())
-			end("lit")
+			_burns()
 
 
 ## This one takes the light; the one it came from has given it, and both are seen from now on.
@@ -87,6 +87,11 @@ func _light(from: String) -> void:
 	var pst: Dictionary = pm.pl.store(lv).place(from)
 	if int(pst.get(PRE + END, 0)) == 0:
 		pst[PRE + END] = PlaceMoments.end_no(doc, "gave")
+	_burns()
+
+
+## It burns: the third of them all (or the last there is) makes the chain.
+func _burns() -> void:
 	var lit := 1
 	var all := 0
 	for r: Dictionary in pm.pl.plan_list:

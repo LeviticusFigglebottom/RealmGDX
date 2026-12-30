@@ -1,6 +1,6 @@
 {
- "doc": "Carry the light: a flame from this shrine to the nearest one that has gone out, or to the wayside lamp before this one where the land has no other near enough. fast_mps: faster than this for fast_s and it goes out; far_m: a shrine farther off than this is not asked for; lamp_m: how far off the wayside lamp stands; chain: so many lit (or all there are) make a chain; near_m: at a dark shrine he sees the lamp take.",
- "fast_mps": 4.6, "fast_s": 0.7, "far_m": 900.0, "lamp_m": 58.0, "chain": 3,
+ "doc": "Carry the light: a flame from this shrine to the nearest one that has gone out, or to the wayside lamp before this one where the land has no other near enough. fast_mps: faster than this for fast_s and it goes out; far_m: a shrine farther off than this is not asked for (it is a walk, and a long one is dull); lamp_m: how far off the wayside lamp stands; chain: so many lit (or all there are) make a chain; near_m: at a dark shrine he sees the lamp take.",
+ "fast_mps": 4.6, "fast_s": 0.7, "far_m": 350.0, "lamp_m": 58.0, "chain": 3,
  "said": "People say that the lamps were lit from one another once, all down the road, and that nobody was ever lost on it. They say it was somebody's work.",
  "words": {
   "take": "Take a light from the lamp", "set": "Set your light to the dead lamp", "lamp": "Light the lamp by the way",
@@ -20,9 +20,9 @@
    "after": "From here a light has gone on to the next one. One can see it, on a clear night.",
    "beacon": {"role": "lamp", "y_m": 3.4, "m": 700.0}},
   {"id": "chain", "title": "The road is lit",
-   "text": "It takes. And as you turn to go you see the one that you lit before, and beyond it, no bigger than a grain, the one before that. There is a line of them over the dark land, and it goes past people's doors. For a while you stand there. Then somebody comes along the road by its light, an ordinary person with a sack, says good evening, and goes by.",
+   "text": "It takes. That is the third, and with the third something is different. The wind drops. The flame stands up very straight, and leans a little, first one way and then the other, to where the two others burn, as one looks round a table to see whether everybody is there. For a while you stand by. Then somebody comes along the road by its light, an ordinary person with a sack, says good evening, and goes by.",
    "win": {"boon": "safe_passage", "boon_days": 12, "item": "lamp_wick", "count": 1},
-   "after": "The lamps are lit, all down the road. People go by night here now, and sing, badly.",
+   "after": "The lamps are lit, all of them. People go by night here now, and sing, badly.",
    "heard": "All of them are burning! My grandmother always said that they had, all of them, when she was small, and we never believed her. We took her out to see it. In her chair.",
    "beacon": {"role": "lamp", "y_m": 3.4, "m": 900.0}}
  ],

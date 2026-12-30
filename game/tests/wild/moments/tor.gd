@@ -5,6 +5,8 @@ const WAY := [[0.0, 9.5], [0.0, 5.4]]      # the cleft worn into steps
 
 
 static func wrong(t: Variant, p: Variant, m: PlaceMoment) -> void:
+	var up: Dictionary = m.hook("act:ritual")
+	t._gate("TO0", absf(m.get_thing("stone").global_position.y - (up["pos"] as Vector3).y) < 1.0, "the stone lies on the seat before him, not behind it", str(m.get_thing("stone").global_position))
 	await t.do(p, m, "push")
 	var went: bool = m.swing == 1.0
 	await t.until(p, func() -> bool: return not m.is_right(), 4.0)
@@ -24,3 +26,7 @@ static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
 	t._gate("TO2", m.gapes(), "seven pushes with the swing open the gap", "swing %.0f" % m.swing)
 	await t.until(p, func() -> bool: return m.open_now(), 4.0)
 	await p.key("E")
+
+
+static func after(_t: Variant, _p: Variant, m: PlaceMoment) -> bool:      # on the seat still, not in the air over it
+	return absf(m.get_thing("stone").global_position.y - (m.hook("act:ritual")["pos"] as Vector3).y) < 1.0

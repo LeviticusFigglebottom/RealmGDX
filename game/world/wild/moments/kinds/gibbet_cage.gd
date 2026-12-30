@@ -36,7 +36,7 @@ func ready() -> void:
 	thing("cage", _hang - Vector3(0.0, DOWN * S, 0.0), _turned, Vector2(1.1, 1.1), 3.2, func(c: PoiCanvas) -> void: _cage(c, door, open), false, int(open))
 	thing("pin", foot(_pin_at().lerp(under() if _legs else _post, 0.35)), yaw, Vector2(0.4, 0.3), 1.3, func(c: PoiCanvas) -> void:
 		c.post("timber", c.cx, c.cz, c.gy + 7, 1)
-		c.fill("iron", c.cx - 1, c.gy + 6, c.cz, c.cx + 1, c.gy + 6, c.cz)
+		c.fill("iron", c.cx - 1, c.gy + 6, c.cz, c.cx + 1, c.gy + 6, c.cz)      # theme-lint: ok (a palette role)
 		c.fill("lamp", c.cx, c.gy + 3, c.cz + 1, c.cx, c.gy + 4, c.cz + 1))
 	if ended() != 0:
 		thing("hole", share(), yaw, Vector2(0.9, 0.9), 0.6, func(c: PoiCanvas) -> void:
@@ -293,17 +293,17 @@ static func _cage(c: PoiCanvas, door: bool, open: bool) -> void:
 	var x := c.cx
 	var y := c.gy
 	var z := c.cz
-	c.disc("iron", x, z, 3.4, y, y, 1)
+	c.disc("iron", x, z, 3.4, y, y, 1)      # theme-lint: ok (a palette role)
 	for r: int in [6, 14]:
-		c.ring("rust" if r == 6 else "iron", x, z, 3.6, 2.6, y + r, y + r)
+		c.ring("rust" if r == 6 else "iron", x, z, 3.6, 2.6, y + r, y + r)      # theme-lint: ok (a palette role)
 	for a in 8:
 		if a == 2 and door:                  # (its front is the door)
 			continue
 		var bx := x + roundi(cos(a * TAU / 8.0) * 3.0)
 		var bz := z + roundi(sin(a * TAU / 8.0) * 3.0)
-		c.fill("iron", bx, y + 1, bz, bx, y + 14, bz)
-	c.fill("iron", x - 2, y + 15, z - 2, x + 2, y + 15, z + 2)
-	c.fill("iron", x, y + 16, z, x, y + DOWN, z)
+		c.fill("iron", bx, y + 1, bz, bx, y + 14, bz)      # theme-lint: ok (a palette role)
+	c.fill("iron", x - 2, y + 15, z - 2, x + 2, y + 15, z + 2)      # theme-lint: ok (a palette role)
+	c.fill("iron", x, y + 16, z, x, y + DOWN, z)      # theme-lint: ok (a palette role)
 	if not open:                              # who sits there
 		c.fill("cloth", x - 1, y + 1, z - 1, x + 1, y + 6, z + 1)
 		c.fill("hide" if door else "bone", x - 1, y + 7, z - 1, x + 1, y + 9, z + 1)
@@ -316,7 +316,7 @@ static func _cage(c: PoiCanvas, door: bool, open: bool) -> void:
 			var at_k := z + 3 + (q if open else 0)
 			c.fill("rust", at_i, y + 1, at_k, at_i, y + 13, at_k)
 		if not open:
-			c.fill("gold", x, y + 6, z + 4, x + 1, y + 7, z + 4)
+			c.fill("gold", x, y + 6, z + 4, x + 1, y + 7, z + 4)      # theme-lint: ok (a palette role)
 	else:
 		c.fill("cloth", x + 1, y + 6, z + 2, x + 1, y + 6, z + 6)      # the sleeve through the bars
 		c.fill("cloth", x + 1, y + 4, z + 5, x + 1, y + 5, z + 5)
