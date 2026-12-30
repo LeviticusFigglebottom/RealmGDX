@@ -1,8 +1,8 @@
 # Result 1229_222413_lead-core_gt10 (part, 16 to come, by GT10)
 - branch: claude/cloud-z-r29 @ 6cde8006; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **56 pass, 12 red, 16 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 14
+- **55 suites green, 6 red at the first run, 16 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 14
 
-2 name(s) not on the branch, not run.
+2 name(s) not on the commit asked, not run.
 
 **Taken by GT10: part 3 of 6 from its END upwards, rows 633 to 1089 (every sixth).** GT5 has it from the beginning; I name the next rows here before I begin them. Each row as the CI runs it (its own --fixed-fps; a SCRIPT ERROR counts as red, rc=99). A red runs once more alone, then on 86ae59887d. My orders let me push to RES pages and STATUS_GT10 only, not to INBOX_Z: **every red stands here the moment it is known.** Row 1023 test_n_water_rules is GT5's.
 
@@ -85,6 +85,7 @@
 | test_rooms_kinds_1 (base) | 86ae5988 | **NOT RUN** | 0 |  | 0 |
 | test_playtest3_owner_route (once more) | 6cde8006 | **FAIL** rc=1 | 62 | 5.1 | 0 |
 | test_playtest3_owner_route (base) | 86ae5988 | **NOT RUN** | 0 |  | 0 |
+| test_pleas_play (once more) | 6cde8006 | **FAIL** rc=4 | 191 | 4.6 | 0 |
 
 **test_n_bread_eases_e2e [--fixed-fps 60]** @ 6cde8006 (rc=2, 157 s)
 ```
@@ -181,4 +182,13 @@ OWNER_ROUTE_SUMMARY: 11/12 PASS, 1 FAIL
 **test_playtest3_owner_route (base)** @ 86ae5988 (rc=-2, 0 s)
 ```
 no such suite on this commit
+```
+
+**test_pleas_play (once more)** @ 6cde8006 (rc=4, 191 s)
+```
+FAIL PP2 : ended by his own choice -- [[], "active", "", [{ "due": true, "step": 2, "stage": "it 0", "goal": "In Answer to Yours: Goodman Tull, the green.", "prompt": "[@interact] Read the notice board", "pins": ["The Road In: Down the Meadow Road", "The Road In: A Cup at the Sunken Flagon", "The Road In: A Night Under the Flagon\'s Roof", "The Road In: Bread, Nails and Notices", "The Road In: Ser Aldric\'s Yard", "The Road In: Smoke over the Watchtower Crag", "The Road In: A Horse Called Bramble", "The Road In: The Barrow Mouth", "Sigurd of Zanaedor asks for you (What You Left Behind)", "Goodman Tull (In Answer to Yours)"], "compass_goal": false, "missing": "no pin says where \'An answer has come from the capital\' goes on" }]]
+FAIL PP3 F5 and F9 in the middle -- 
+FAIL PP4 a week later -- 
+PASS PP5 0 SCRIPT ERROR -- []
+FAIL PP6 it is one of the kinds the town can ask (which one is the world's: every kind is ended in test_pleas_live) -- 
 ```
