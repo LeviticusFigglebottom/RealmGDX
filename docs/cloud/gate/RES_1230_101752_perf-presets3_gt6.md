@@ -4,6 +4,8 @@
 
 taken by GT6: suites test_every_script_loads, test_graphics_auto, test_quality_chosen, test_bench_ride, test_m6_integrated, test_config_validator_and_calendar_hud, test_l10n_string_table, test_controls_remap_page, 10:18 UTC. **What is not named here is free.**
 
+- **test_m6_integrated**, one row: menu_settings_all_47_widgets "got 57". Prefs and everything else are green, no SCRIPT ERROR any more. The suite is green on a73f4df054 (another runner), so the ten widgets came with this branch: either the count in the test has to follow the new page, or some are built twice. Not looked into.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_graphics_auto | ef5d8117 | pass | 42 | 3.2 | 0 |
