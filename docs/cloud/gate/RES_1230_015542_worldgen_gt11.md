@@ -1,4 +1,4 @@
-# Result 1230_015542_worldgen_gt11 (part, 18 to come, 06:00 UTC, by GT11)
+# Result 1230_015542_worldgen_gt11 (part, 18 to come, 06:12 UTC, by GT11)
 - branch: claude/prod-worldgen-number4 @ 580f8a80; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
 - first runs: **26 pass, 25 not**; SCRIPT ERROR lines, all runs: 0
 
@@ -44,8 +44,10 @@ seed 25 : place_hillfort_2888_824 stands only 0.6 m over its land
 seed 32 : place_hillfort_-2072_128 stands only 0.7 m over its land
 ```
 - test_we_roof_every_km RK1: in all ten countries looked at, long roads have no roof within a kilometre (4.4 to 12.1 km bare in all): the wide country has longer roads and no more shelters. Base run follows.
+- test_we_roof_every_km RK1: red on the base as well, in all ten countries, but by far less: 29 to 1668 m bare there, 4382 to 12080 m here. Old, and made much worse by the switch.
+- test_site_puzzles_by_hand, all rows but PH6: 25 of 26. PH1: six pressure plates refuse a step (s1_site_31, s2_site_30, s3_site_3, _7, _12, _23): the same fault as the known one on the near country (s3_site_12 plate4), only met more often.
 
-Still to come: test_biome_looks (again, alone), test_poi_setpieces (again, 5400 s), test_site_puzzles_by_hand (PH6, seed 1), test_site_puzzles_by_hand (PH6, seed 10), test_site_puzzles_by_hand (PH6, seed 11), test_site_puzzles_by_hand (PH6, seed 12), test_site_puzzles_by_hand (PH6, seed 2), test_site_puzzles_by_hand (PH6, seed 3), test_site_puzzles_by_hand (PH6, seed 4), test_site_puzzles_by_hand (PH6, seed 5), test_site_puzzles_by_hand (PH6, seed 6), test_site_puzzles_by_hand (PH6, seed 7), test_site_puzzles_by_hand (PH6, seed 8), test_site_puzzles_by_hand (PH6, seed 9), test_walk_smooth (again, alone), test_walk_smooth (base 62c9a3d8), test_we_settlement_sky (again, alone), test_wide_journey (again, alone)
+Still to come: test_biome_looks (again, alone), test_poi_setpieces (again, 5400 s), test_site_puzzles_by_hand (PH6, seed 10), test_site_puzzles_by_hand (PH6, seed 11), test_site_puzzles_by_hand (PH6, seed 12), test_site_puzzles_by_hand (PH6, seed 4), test_site_puzzles_by_hand (PH6, seed 5), test_site_puzzles_by_hand (PH6, seed 6), test_site_puzzles_by_hand (PH6, seed 7), test_site_puzzles_by_hand (PH6, seed 8), test_site_puzzles_by_hand (PH6, seed 9), test_site_puzzles_by_hand_b01, test_site_puzzles_by_hand_b02, test_site_puzzles_by_hand_b03, test_walk_smooth (again, alone), test_walk_smooth (base 62c9a3d8), test_we_settlement_sky (again, alone), test_wide_journey (again, alone)
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
