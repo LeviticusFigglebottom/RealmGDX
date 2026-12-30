@@ -2,7 +2,8 @@ extends "res://tests/qa/pt14/pz_things.gd"
 ## QA, the lead's letter of 30 December: whoever never touched the graphics setting gets High. A profile that has nothing in it:
 ##   1  the title, its Settings page (Display), the valley and the pause menu's Settings page name one quality, and it is High
 ##   2  he picks Low, then Ultra, on the pause menu's page: the valley takes it at once; on a new start the title, the page and the valley keep it
-##   3  he moves the draw distance alone: the quality stays, at once and on a new start
+##   3  the stored draw distance alone changes (by its slider where there is one, and written as it stands in his file): the quality stays
+##   4  a settings file from before the quality had a value of its own: Low (128) stays Low, Ultra (384) Ultra, the untouched 192 is High
 ## No picture and no video memory here (headless): "Medium under 6 GB" is not tried. The preset's own numbers are printed beside its name.
 const GQ := preload("res://polish/graphics_quality.gd")
 const SW := preload("res://ui/settings_window.gd")
@@ -104,6 +105,20 @@ func draw_to(v_: float) -> bool:
 	return false
 
 
+func old_files(dir: String, dist: int) -> int:
+	var n := 0
+	for f: String in DirAccess.get_files_at(dir):
+		var cf := ConfigFile.new()
+		if cf.load(dir.path_join(f)) != OK or not cf.has_section_key("prefs", "display.render_distance"):
+			continue
+		cf.set_value("prefs", "display.render_distance", dist)
+		if cf.has_section_key("prefs", "graphics.quality"):
+			cf.erase_section_key("prefs", "graphics.quality")
+		cf.save(dir.path_join(f))
+		n += 1
+	return n
+
+
 func _run() -> void:
 	what = "gfx"
 	var tmp := OS.get_user_data_dir().path_join("qa3_fresh")
@@ -144,7 +159,9 @@ func _run() -> void:
 	await page()
 	var had := shown()
 	var moved := await draw_to(128.0)
-	say(moved and shown() == had and GQ.get_current_preset_name() == had, "3 the draw distance alone set to 128 (%s): the page shows %s, the valley has %s" % [moved, shown(), GQ.get_current_preset_name()])
+	(p.v.prefs_store as Object).call(&"set_pref", p.v.local_slot, "display.render_distance", 128)      # HARNESS (the slider is hidden on newer builds)
+	await p.idle(1.0)
+	say(shown() == had and GQ.get_current_preset_name() == had, "3 the draw distance alone set to 128 (%s): the page shows %s, the valley has %s" % [moved, shown(), GQ.get_current_preset_name()])
 	await shut()
 	(p.v.prefs_store as Object).call(&"save_slot", p.v.local_slot)
 	(p.j.launcher as Node).queue_free()
@@ -152,5 +169,9 @@ func _run() -> void:
 		await process_frame
 	var t2: Array = await title(store, "gfx")
 	say(t2 == [had, had, had], "3 a new start after it: the menu %s, its page %s, drawn with %s" % t2)
+	for row: Array in [[128, "Low"], [384, "Ultra"], [192, "High"]]:
+		var n := old_files(store.path_join("gfx_prefs"), int(row[0]))
+		var t4: Array = await title(store, "gfx")
+		say(n > 0 and t4 == [row[1], row[1], row[1]], "4 a file from before with the distance %d (%d files): the menu %s, its page %s, drawn with %s" % ([row[0], n] + t4))
 	print("[gfx] red %d; errors %d %s" % [bad, p.trap.count, str(p.trap.lines).left(1200)])
 	quit(0)
