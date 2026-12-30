@@ -1,10 +1,10 @@
-# Result 1230_094908_perf-quality_gt11b (part, 3 to come, 09:58 UTC, by GT11's second session)
+# Result 1230_094908_perf-quality_gt11b (part, 2 to come, 10:03 UTC, by GT11's second session)
 - branch: claude/prod-perf-quality @ 3a80c1f2bd; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **9 pass, 6 not**; SCRIPT ERROR lines, all runs: 2
+- first runs: **10 pass, 6 not**; SCRIPT ERROR lines, all runs: 2
 
 Taken by GT11b, 09:49 UTC: the suites named here; what nobody has named is free.
 
-Still to come: test_l10n_pseudo_screens, test_pad_reach_all_screens, test_press_every_button
+Still to come: test_l10n_pseudo_screens, test_pad_reach_all_screens
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -23,6 +23,7 @@ Still to come: test_l10n_pseudo_screens, test_pad_reach_all_screens, test_press_
 | test_quality_chosen | 3a80c1f2bd | pass | 34 | 3.1 | 0 | 0 | 2 |
 | test_l10n_pseudo_screens~parent_820c11a0 | 820c11a057 | RED | 106 | 4.3 | 0 | 1 | 2 |
 | test_pad_reach_all_screens~parent_820c11a0 | 820c11a057 | RED (exit 0, but SCRIPT ERROR) | 105 | 3.2 | 1 | 1 | 2 |
+| test_press_every_button | 3a80c1f2bd | pass | 277 | 5.1 | 0 | 1 | 1 |
 
 ### test_l10n_pseudo_screens, run 1: RED (exit 5)
 ```
