@@ -1,7 +1,7 @@
 # RES 1229_222413_lead-core_gt7
-- **in work, 104 to go**, GT7, 2026-12-30 00:25 UTC. claude/cloud-z-r29 **6cde80064**, the core list, **part 5 of 6: rows 5, 11, 17 and so on, 182 rows, taken by GT7, 22:36 UTC, before everything else.** Each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). A red runs once more alone, then on 86ae59887d.
+- **in work, 105 to go**, GT7, 2026-12-30 00:27 UTC. claude/cloud-z-r29 **6cde80064**, the core list, **part 5 of 6: rows 5, 11, 17 and so on, 182 rows, taken by GT7, 22:36 UTC, before everything else.** Each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). A red runs once more alone, then on 86ae59887d.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **81 green, 8 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 12 suites.
+- **81 green, 9 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 12 suites.
 
 - My orders let me push to RES pages and STATUS_GT7 only, not to INBOX_Z: **every red stands here at the top the moment it is known.**
 - Runs from the beginning of the part. **Whoever helps from its end (inbox, 23:00 UTC): name the rows in your RES file of this request, GT7 reads them every 20 minutes and leaves them out.**
@@ -51,6 +51,9 @@
     - 86ae59887d (the owner's build): still to run
 - `test_sk_acts` rc 1, 237 s, 0 SCRIPT ERROR, peak 4986 MB, 1 beside at start
     - FAIL ACT1 planted fault: without the perks the shove, the steal key, the cast key without a staff, the forge's card and the wall are as they always were  [bout true bare true shove {  } steal { "open": true, "tried": 1, "why": [""], "odds": 0.62324756675962 } blade true tide true will 74.0 -> 74.0 forge true ["make", "buy", "order:open", "mend:open", "works_tool", "mode:standard", "mode:deep", "leave"] wall 0.00]
+    - 86ae59887d (the owner's build): still to run
+- `test_sk_balance` rc 1, 406 s, 0 SCRIPT ERROR, peak 3167 MB, 1 beside at start
+    - FAIL BL5 neither is better over the same fights  [blood lost a fight: fighters 28, casters 15; won 100% and 100%]
     - 86ae59887d (the owner's build): still to run
 
 ## Green
