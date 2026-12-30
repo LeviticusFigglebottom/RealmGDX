@@ -32,7 +32,7 @@ const TELLS := {
 		"feud": {"strip": ["strip", "stake", "dogs", "grass"], "well": ["spring", "boulder", "antler", "drink"], "dowry": ["bearskin", "bride-gift", "sister", "joining"]},
 		"missing_person": {"lamp": ["broth", "knucklebones", "crow", "the weather"], "wedding": ["feast", "feathers", "honeycomb", "drummer"], "salt": ["salt", "hurry", "hurrying"]},
 		"caravan_missing": {"late": ["mice", "beads", "birch"], "wager": ["bet", "wins"], "father": ["father", "old man", "bearskin"]},
-		"threat": {"hungry": ["we want to eat", "smoke again", "none for the trail"], "unpaid": ["paint", "eleven moons", "sinew"], "baker": ["smoker", "waved", "fish"]},
+		"threat": {"hungry": ["we want to eat", "smoke again", "none for the trail"], "unpaid": ["paint", "eleven moons", "sinew", "another chief's lodge"], "baker": ["smoker", "waved", "fish"]},
 		"threat_wolves": {"seven": ["seven", "a dog"], "reared": ["reared", "whistles", "whistled", "friends", "when it is called"], "everybodys": ["everybody's herd", "grumble", "names", "nine"]},
 		"lost_item": {"mother": ["mother", "drums", "chip"], "brother": ["brother", "knucklebones", "boy"], "minded": ["neighbour", "berry-drink", "minding", "somebody else"]},
 		"ambition_blocked": {"mill": ["weir", "stakes"], "boat": ["canoe", "aunt", "knot"], "cake": ["cake", "grandmother", "bowl"]},

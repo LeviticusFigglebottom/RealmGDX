@@ -147,7 +147,7 @@
        "body": "\"I've still {sum} to give for my grey,\" says {a}. \"The sledge dog. {b} wants them all now, or the grey back. A sledge with nobody in front of it is a bed.\""
       },
       "b": {
-       "body": "\"I traded {a} a sound dog,\" says {b}. \"{sum} of it still owing, since the thaw. I've heard all about the crossing. Nobody asked me if the grey liked crossings. I'm paid, or I take him back. Which of us are you here for?\""
+       "body": "\"I traded {a} a sound dog,\" says {b}. \"I'm still owed {sum}, since the thaw. I've heard all about the crossing. Nobody asked me if the grey liked crossings. I'm paid, or I take him back. Which of us are you here for?\""
       }
      },
      "ways": {
@@ -213,7 +213,7 @@
        "why": "{a} owes {sum} for a roof. {b} wants them now."
       },
       {
-       "why": "A new roof, {sum} of it still owing, and {b} with a knife for the lacing."
+       "why": "A new roof, {sum} still owing on it, and {b} with a knife for the lacing."
       }
      ],
      "says": {
@@ -600,7 +600,7 @@
        "text": "It takes one pull. {x} says a word that nobody says in feast paint."
       },
       "ransom": {
-       "text": "{h} counts it, cuts the cord, and wishes {x} many children."
+       "text": "{h} counts them, cuts the cord, and wishes {x} many children."
       }
      },
      "ends": {
@@ -887,7 +887,7 @@
        "text": "{d} goes to talk to the rock. You take what you can carry."
       },
       "toll": {
-       "text": "{h} counts it, has the dogs brought out, and wishes you luck with the bet. {h} has a little on it as well."
+       "text": "{h} counts them, has the dogs brought out, and wishes you luck with the bet. {h} has a little on it as well."
       }
      },
      "ends": {
@@ -1138,7 +1138,7 @@
      },
      "ways": {
       "buy": {
-       "text": "{s} counts it, and leaves a fish on the flat rock. For the old smoker, says {s}. By dusk there is no smoke on that side."
+       "text": "{s} counts them, and leaves a fish on the flat rock. For the old smoker, says {s}. By dusk there is no smoke on that side."
       }
      },
      "ends": {
