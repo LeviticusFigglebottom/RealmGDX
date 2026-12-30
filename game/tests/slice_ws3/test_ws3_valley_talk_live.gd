@@ -179,8 +179,14 @@ func _run() -> void:
 		"L3 S09 in the live valley: portrait cell, vertical choices, text fits, upright, contrast >= 4.5", "panel %s du, contrast %.2f" % [str(m.panel_du), worst])
 
 	# ---- L4: E while talking; the close key.
+	# The place-finder looks round once in a while, and he was set down here a moment ago: what he sees from this spot is written
+	# into his journal and on his map now, before the key, and the finder's next look falls into the key's own frame.
+	var finder := ValleyLife.of(lv).provider(ValleyPlaces.PROVIDER) as ValleyPlaces
+	finder._acc = ValleyPlaces.TICK_S
+	await _settle(1)
 	var snap2 := _snapshot(lv)
 	var key_before := talk.talking_key
+	finder._acc = ValleyPlaces.TICK_S
 	lv.action_context_interact()
 	await _settle(1)
 	u.check(talk.is_open() and talk.talking_key == key_before and _snapshot(lv) == snap2, "L4 E while talking does nothing more")

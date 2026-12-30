@@ -11,6 +11,9 @@ extends SceneTree
 ##   KT5  all round the Flagon's door, the forge, the barrow's stair and every place of the valley that owns the key
 ##        itself (the muster yard, the stable, the jetties, the homestead, the board, the granary), 1 to 9 m out: wherever
 ##        the HUD is empty, E changes nothing (hour, purse, nights, windows, talk, saddle, above or below ground)
+##   KT5c a fighter who steps into reach right after an asking, the screen still empty: the press brings his words up and does
+##        nothing, the next press is his; PLANTED (planted_unsaid): the key without the screen's word begins the bout
+##   KT5d somebody steps before the forge whose words stand there: the press is the forge's, as the screen said; PLANTED the same
 ##   KT6  the smithy and the barrow still answer where their words stand; below, the words for the way up stand at the stair
 ##        and E takes it; four metres on there are no words and E does nothing
 ##   KT7  standing still, the HUD asks the world ten times a second at most, not every frame
@@ -170,6 +173,95 @@ func _foe_walks_by() -> void:
 		"ms late %s, longest frame %d ms, hero moved %.2f m, on his post %s" % [late, longest, still, al.get("present")])
 
 
+## One press of E, all of it in this instant: the world has not moved a step when it is done.
+func _press_now() -> void:
+	for down: bool in [true, false]:
+		var e := InputEventKey.new()
+		e.keycode = KEY_E
+		e.physical_keycode = KEY_E
+		e.pressed = down
+		root.push_input(e)
+
+
+## The instant after the HUD has asked the world: until the next asking it says what it says now.
+func _just_asked() -> void:
+	var n := lv.hud.asked
+	for _i in 600:
+		await process_frame
+		if lv.hud.asked > n:
+			return
+
+
+## Ser Aldric set at `to` in this instant. True when a press of E there and then begins his bout (which is called off again).
+func _press_with_him_at(to: Vector3) -> bool:
+	var ce := lv.combat_encounters
+	var al: Dictionary = ce._targets_by_id["duelist_ser_aldric"]
+	var at: Vector3 = al["pos"]
+	var state: Variant = al["state"]
+	ce.nudge_target("duelist_ser_aldric", Vector3(to.x - at.x, 0.0, to.z - at.z))
+	_press_now()
+	var began := bool(al.get("spar_active", false))
+	al["spar_active"] = false
+	al["state"] = state
+	ce.nudge_target("duelist_ser_aldric", Vector3(at.x - to.x, 0.0, at.z - to.z))
+	return began
+
+
+## Between two askings of the HUD somebody walks into reach: the key does what the screen says, not what the world knows.
+func _steps_in_between() -> void:
+	var ce := lv.combat_encounters
+	lv.ai_director.set_hour(11.0)
+	var al: Dictionary = ce._targets_by_id["duelist_ser_aldric"]
+	for _i in 120:
+		if bool(al.get("present", false)):
+			break
+		await _settle(1)
+	var post: Vector3 = al["home_pos"]
+	var free := false
+	for k in 12:                           # a side of him where nothing else has words
+		await _stand(post + Vector3(sin(TAU * k / 12.0), 0.0, cos(TAU * k / 12.0)) * 6.0, post)
+		await _settle(18)
+		if _words() == "":
+			free = true
+			break
+	var me := lv.player_actor.global_position
+	var before_him := me + lv.interact_forward() * 1.6
+	var got := {}
+	for planted: bool in [false, true]:
+		await _just_asked()
+		var empty := lv.hud.prompt_text() == ""
+		LivingValley.planted_unsaid = planted
+		var first := _press_with_him_at(before_him)
+		LivingValley.planted_unsaid = false
+		var up := lv.hud.prompt_text().contains("Ser Aldric")
+		got[planted] = [empty, first, up, _press_with_him_at(before_him)]      # his words stand now: the second press
+		await _settle(12)
+	_ok("KT5c", free and got[false] == [true, false, true, true], "a fighter steps into reach between two askings: the press brings his words, the next one is his",
+		"[screen empty, bout at the first press, his words up, bout at the next] %s" % str(got[false]))
+	_ok("KT5c", free and got[true][0] and got[true][1], "PLANTED FAULT: without the screen's word the first press begins the bout", str(got[true]))
+
+	var forge: Vector3 = lv.world.smithy_pos
+	var stood := false
+	for k in 12:
+		await _stand(forge + Vector3(sin(TAU * k / 12.0), 0.0, cos(TAU * k / 12.0)) * 5.0, forge)
+		if _words().to_lower().ends_with("work at the smithy"):
+			stood = true
+			break
+	await _just_asked()
+	var his := _press_with_him_at(lv.player_actor.global_position + lv.interact_forward() * 1.6)
+	await _settle(4)
+	var asked := _card() != null and _card().call(&"choice_button", "shift_yes") != null
+	_ok("KT5d", stood and asked and not his, "somebody steps before the forge whose words stand there: the press is the forge's", "words %s, bout %s, the forge's card %s" % [stood, his, asked])
+	await _clear()
+	await _settle(18)
+	await _just_asked()
+	LivingValley.planted_unsaid = true
+	his = _press_with_him_at(lv.player_actor.global_position + lv.interact_forward() * 1.6)
+	LivingValley.planted_unsaid = false
+	_ok("KT5d", his, "PLANTED FAULT: without the screen's word the press is his", "bout %s" % his)
+	await _clear()
+
+
 func _boot(tag: String) -> void:
 	root.size = Vector2i(1600, 900)
 	var base := OS.get_user_data_dir().path_join(tag)
@@ -292,6 +384,7 @@ func _run() -> void:
 	_ok("KT5b", own.size() >= 6 and int(sw2.silent) > 30 and (sw2.bad as Array).is_empty(), "%d places that hear the key themselves: the same (%d such spots)" % [own.size(), int(sw2.silent)],
 		"%d bad: %s | words met: %s" % [(sw2.bad as Array).size(), "; ".join((sw2.bad as Array).slice(0, 5)), str(sw2.seen)])
 
+	await _steps_in_between()
 	var asked := false
 	var worked := false
 	for k in 12:
