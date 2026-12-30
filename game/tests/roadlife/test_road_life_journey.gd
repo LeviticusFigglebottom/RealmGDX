@@ -24,7 +24,8 @@ var met_kinds: Dictionary = {}
 var met_sids: Dictionary = {}
 var popped := 0
 var drawn_max := 0
-var _prev_bodies: Dictionary = {}
+var _came: Dictionary = {}               # who came into being in his sight and is there still
+var _looked := false
 var _prev_near: Dictionary = {}
 
 
@@ -67,6 +68,8 @@ func _run() -> void:
 	_gate("RJ2", not hr.is_empty() and roads.size() >= 6 and String(hr["inner_words"]) != "" and not ("" in outer_words),
 		"the valley's roads lead from %s to named places" % String(hr.get("inner_words", "")), "%d roads; highroad: %s" % [roads.size(), str(outer_words)])
 	# ---- walk out on the highroad, then the other roads, meeting whoever is on them
+	var pops := _look_for_pops.bind(rl)
+	process_frame.connect(pops)
 	var order := ["east_caravan_highroad", "east_farmland_lane", "west_bridge_mill", "north_quarry_road", "south_watchtower_switchback", "deepwood_glade_trail"]
 	var rounds := 0
 	while (met_kinds.size() < 4 or not _has_trader(rl, v)) and walked < WALK_LIMIT_M and rounds < 3:
@@ -79,6 +82,7 @@ func _run() -> void:
 				break
 	_gate("RJ3", met_kinds.size() >= 3, "walking %.0f m of road out of Belorgard, the player meets %d kinds of party (%d parties)" % [walked, met_kinds.size(), met_sids.size()],
 		str(met_kinds.keys()))
+	process_frame.disconnect(pops)
 	var has_view := rl.view != null and is_instance_valid(rl.view)
 	_gate("RJ4", has_view and drawn_max > 0 and drawn_max <= int((RoadLifeMix.doc()["view"] as Dictionary)["max_parties_drawn"]), "near the player they are bodies (crowd rigs and their animals)", "most drawn at once: %d parties" % drawn_max if has_view else "headless: no view")
 	_gate("RJ5", popped == 0, "no body appeared in plain view near the player", "popped %d, deferred %d" % [popped, rl.view.deferred_total if has_view else 0])
@@ -221,9 +225,6 @@ func _walk_road(v: LivingValley, rl: RoadLife, r: Dictionary) -> void:
 func _step_to(v: LivingValley, rl: RoadLife, to: Vector3) -> void:
 	var from := v.player_actor.global_position
 	var view := rl.view
-	_prev_near = {}
-	for q: Dictionary in rl.near():
-		_prev_near[String(q["sid"])] = true
 	await LJ.walk_to(self, v, to, 0.0)
 	await process_frame
 	walked += Vector2(to.x - from.x, to.z - from.z).length()
@@ -235,15 +236,30 @@ func _step_to(v: LivingValley, rl: RoadLife, to: Vector3) -> void:
 			met_kinds[String(q["kind"])] = int(met_kinds.get(String(q["kind"]), 0)) + 1
 	if view != null and is_instance_valid(view):
 		drawn_max = maxi(drawn_max, int(view.counts.get("drawn_parties", 0)))
-		var fwd := Vector3(sin(v.player_actor.face_yaw), 0.0, cos(v.player_actor.face_yaw))
-		var now: Dictionary = {}
-		for sid: String in view._bodies.keys():
-			now[sid] = true
-			if not _prev_bodies.has(sid) and not _prev_near.has(sid):
-				var bp := view.body_pos(sid)
-				if RoadLifeView.in_sight(view._v, pos, fwd, bp) and Vector2(bp.x - pos.x, bp.z - pos.z).length() < float(view._v["hide_m"]) * 0.8:
-					popped += 1
-		_prev_bodies = now
+
+
+## Every frame, by where he looked in it: a party that came into being in his sight, and was given a body before it was out of it.
+func _look_for_pops(rl: RoadLife) -> void:
+	var view := rl.view
+	if view == null or not is_instance_valid(view) or view._eye == Vector3.INF:
+		return
+	var near: Dictionary = {}
+	for q: Dictionary in rl.near():
+		var sid := String(q["sid"])
+		near[sid] = true
+		if not RoadLifeView.in_sight(view._v, view._eye, view._fwd, q["pos"]):
+			_came.erase(sid)
+		elif _looked and not _prev_near.has(sid):
+			_came[sid] = true
+	for sid: String in _came.keys():
+		if not near.has(sid):
+			_came.erase(sid)
+		elif view._bodies.has(sid):
+			popped += 1
+			_came.erase(sid)
+			print("    popped: %s at %s, he at %s" % [sid, view.body_pos(sid).snappedf(0.1), view._eye.snappedf(0.1)])
+	_prev_near = near
+	_looked = true
 
 
 func _pt(v: LivingValley, rl: RoadLife, r: Dictionary, s: float) -> Vector3:
@@ -324,10 +340,10 @@ func _outlaws(v: LivingValley, rl: RoadLife) -> void:
 	e["pos"] = target["pos"]
 	wild._live[slot] = e
 	var d0: int = (RoadLifeLog.of(v.session).slot(slot)["dangers"] as Array).size()
-	# RoadLife reads dangers every TICK_S (0.25 s) of frame time: 30 headless frames can fall short of one tick, so wait
-	# on time (up to 2 s, several ticks), leaving as soon as the danger is noted.
-	var t_end := Time.get_ticks_msec() + 2000
-	while Time.get_ticks_msec() < t_end and (RoadLifeLog.of(v.session).slot(slot)["dangers"] as Array).size() == d0:
+	# RoadLife reads dangers every TICK_S (0.25 s) of its own time, which falls behind the wall in long frames (the engine gives a frame no more
+	# than four ticks): up to eight looks of its own, leaving as soon as the danger is noted.
+	var t_end := rl._real_t + 8.0 * RoadLife.TICK_S
+	while rl._real_t < t_end and (RoadLifeLog.of(v.session).slot(slot)["dangers"] as Array).size() == d0:
 		await process_frame
 	for _i in 3:
 		await process_frame
@@ -349,8 +365,8 @@ func _turned(v: LivingValley, rl: RoadLife, weather: String, draws_ahead: bool) 
 	rl._facts_t = rl._real_t - RoadLife.FACTS_S + RoadLife.AHEAD_S + 0.3
 	var was := float(rl._facts.get("storm", 0.0))
 	var before := 0
-	var until := Time.get_ticks_msec() + 20000
-	while Time.get_ticks_msec() < until:
+	var until := rl._real_t + 20.0
+	while rl._real_t < until:
 		var n := RoadParties.drawn_n
 		await process_frame
 		if float(rl._facts.get("storm", 0.0)) != was:

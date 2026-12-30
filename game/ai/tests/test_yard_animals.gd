@@ -129,12 +129,7 @@ func _run() -> void:
 
 	var dog := _first(y, "dog")
 	dog.rest = 0.0
-	var guest := dog.pos
-	for k in 24:
-		var p := dog.pos + Vector2.RIGHT.rotated(TAU * float(k) / 24.0) * 5.0
-		if d.nav.is_clear(dog.pos, p):
-			guest = p
-			break
+	var guest := _guest(dog, d.nav)
 	var close := INF
 	var wagged := false
 	for _i in 100:
@@ -163,11 +158,7 @@ func _run() -> void:
 			off += 0 if CreatureGround.level(g, a.pos, a.yaw, CreatureGround.feet(String(WildlifeHerds.CREATURE[a.species])) * 0.9) else 1
 	_ok("LEVEL", "and so has nearly every wild one (steep banks leave a few no choice)", wild > 30 and off * 12 <= wild, "%d of %d across a step" % [off, wild])
 
-	for k in 24:                                     # the dog has wandered since: the rider comes to where it is now
-		var p := dog.pos + Vector2.RIGHT.rotated(TAU * float(k) / 24.0) * 5.0
-		if d.nav.is_clear(dog.pos, p):
-			guest = p
-			break
+	guest = _guest(dog, d.nav)                       # the dog has wandered since: the rider comes to where it is now
 	var horse := Node3D.new()
 	horse.add_to_group(&"horses")
 	y.get_parent().add_child(horse)
@@ -209,6 +200,17 @@ func _run() -> void:
 	_ok("ORPHANS", "none after the valley is freed", orphans == 0, str(orphans))
 	print("SUMMARY %d/%d" % [_passed, _passed + _failed])
 	quit(_failed)
+
+
+## Somebody five metres before the dog, with nothing between them. The dog looks his way: it walks the way it is facing, and one that had to turn
+## first left the clear line in an arc, met a corner and gave up, or did not, by where it happened to stand after the valley's first frames.
+func _guest(dog: YardAnimals.Beast, nav: TownNav) -> Vector2:
+	for k in 24:
+		var to := Vector2.RIGHT.rotated(TAU * float(k) / 24.0) * 5.0
+		if nav.is_clear(dog.pos, dog.pos + to):
+			dog.yaw = atan2(to.x, to.y)
+			return dog.pos + to
+	return dog.pos
 
 
 func _walled(y: YardAnimals) -> Array:

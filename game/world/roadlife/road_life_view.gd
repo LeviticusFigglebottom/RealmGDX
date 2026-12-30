@@ -10,6 +10,7 @@ extends Node3D
 ## horse's own pace, its people and beasts walk to their places beside it (GroupWalk); they jump only out of sight. Hard caps: view.max_parties_drawn, max_people, max_animals, max_riders.
 
 const SHADOW_CASTERS := 1
+const ARRIVES_M := 40.0                   # farther than this in one frame he has not walked or ridden
 
 class Body extends RefCounted:
 	var sid := ""
@@ -42,7 +43,10 @@ var _mat: Material = null
 var _glow: Material = null
 var _style: RigStyle = null
 var _bodies: Dictionary = {}              # sid -> Body
-var _known: Dictionary = {}               # sid -> true: in the parties list last update (came from beyond or was here)
+var _known: Dictionary = {}               # sid -> true: in the parties list last update (came from beyond or was here), and not waiting
+var _waits: Dictionary = {}               # sid -> true: came into being where he looks, and has no body until he looks away
+var _eye := Vector3.INF                   # where he was at the last update, and which way he looked
+var _fwd := Vector3.ZERO
 var _crowds: Dictionary = {}              # "species|outfit" -> CreatureCrowd
 var _root: Node3D = null
 
@@ -115,6 +119,11 @@ func update(dt: float, parties: Array, eye: Vector3, fwd: Vector3) -> void:
 		want_set[sid] = true
 	var c := {"drawn_parties": 0, "people": 0, "animals": 0, "riders": 0, "ghosts": 0, "deferred": 0, "built": int(counts["built"])}
 	var build_ring := float(_v.get("build_ring_m", 150.0))
+	# Who is there when he comes to a place (a journey begun or opened, a road taken at one go) was there before him.
+	var arrives := _eye == Vector3.INF or eye.distance_to(_eye) > ARRIVES_M
+	_eye = eye
+	_fwd = fwd
+	var waits: Dictionary = {}
 	# New bodies.
 	for sid: String in want:
 		if _bodies.has(sid):
@@ -125,9 +134,10 @@ func update(dt: float, parties: Array, eye: Vector3, fwd: Vector3) -> void:
 		var d := Vector2((p["pos"] as Vector3).x - eye.x, (p["pos"] as Vector3).z - eye.z).length()
 		if d > build_ring:
 			continue
-		if not _known.has(sid) and in_sight(_v, eye, fwd, p["pos"]):
+		if not _known.has(sid) and not arrives and in_sight(_v, eye, fwd, p["pos"]):
 			c["deferred"] += 1                   # came into being in plain view: wait until the player looks away
-			deferred_total += 1
+			deferred_total += 0 if _waits.has(sid) else 1
+			waits[sid] = true
 			continue
 		var b := Body.new()
 		b.sid = sid
@@ -152,7 +162,9 @@ func update(dt: float, parties: Array, eye: Vector3, fwd: Vector3) -> void:
 		_bodies.erase(sid)
 	_known = {}
 	for sid: String in by_sid.keys():
-		_known[sid] = true
+		if not waits.has(sid):
+			_known[sid] = true
+	_waits = waits
 	for o: String in _crowds:
 		(_crowds[o] as CreatureCrowd).begin()
 	var shadows := 0
@@ -181,6 +193,11 @@ func body_count() -> int:
 
 func has_body(sid: String) -> bool:
 	return _bodies.has(sid) and (_bodies[sid] as Body).rigs.size() > 0
+
+
+## Whether `sid` has come into being where he looks and is not to be seen yet.
+func waits(sid: String) -> bool:
+	return _waits.has(sid)
 
 
 func body_pos(sid: String) -> Vector3:

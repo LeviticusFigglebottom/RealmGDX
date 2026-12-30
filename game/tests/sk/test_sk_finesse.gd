@@ -546,13 +546,23 @@ func _run() -> void:
 	while hb.mode == &"called" and t < 60.0:
 		await physics_frame
 		t += 1.0 / float(Engine.physics_ticks_per_second)
+	var came := t
 	var arrived := hb.mode != &"called" and hb.global_position.distance_to(v.player_actor.global_position) < 8.0
 	if not arrived:
 		hb.place(v.player_actor.global_position + Vector3(2.0, 0.0, 0.0), 0.0)   # she was slow on the ground: brought beside him
 	LJ.stand(v, hb.global_position + hb.forward().rotated(Vector3.UP, PI * 0.5) * 1.3)
 	await _physics(2)
+	t = 0.0
+	while not bool(vm.can_mount(slot)["ok"]) and t < 10.0:      # (a blow or a stumble takes its time first)
+		await physics_frame
+		t += 1.0 / float(Engine.physics_ticks_per_second)
+	var by := "can %s, key at %s, state %d, hp %.0f" % [vm.can_mount(slot), v.interact_target(), v.player_actor.fsm.state, v.player_actor.hp]
 	await _press(&"interact")
-	await _frames(70)
+	var up1 := vm.is_mounted(slot)
+	t = 0.0
+	while up1 and v.player_actor.anim.getting_on != null and t < 10.0:      # she stands until he sits
+		await physics_frame
+		t += 1.0 / float(Engine.physics_ticks_per_second)
 	v.player_ctrl.cam_yaw = hb.heading + PI
 	_hold_key(&"move_forward", true)
 	_hold_key(&"sprint", true)
@@ -572,7 +582,7 @@ func _run() -> void:
 	_gate("FIN9", called and vm.is_mounted(slot) == false and is_equal_approx(speed1, 1.12) and is_equal_approx(drain1, 1.0)
 		and is_equal_approx(hb.rider_speed, 1.0),
 		"Far Whistle: from %.0f m she hears and sets off toward him; Long Stride: ridden she runs at x1.12; Easy on Her (1b, not chosen) leaves her wind x1.0; off the saddle x1.0" % d_far,
-		"called=%s arrived=%s in %.1f s; rider_speed %.2f drain %.2f; top %.2f -> %.2f m/s" % [str(called), str(arrived), t, speed1, drain1, top0, top1])
+		"called=%s arrived=%s in %.1f s; mounted=%s (%s); rider_speed %.2f drain %.2f; top %.2f -> %.2f m/s" % [str(called), str(arrived), came, str(up1), by, speed1, drain1, top0, top1])
 
 	# ---- FIN10: quick save, quick load
 	var keys := {"short.backstab_arc_deg": b.fx(slot, "short.backstab_arc_deg"), "ranged.arrow_speed_mult": b.fx(slot, "ranged.arrow_speed_mult"),
