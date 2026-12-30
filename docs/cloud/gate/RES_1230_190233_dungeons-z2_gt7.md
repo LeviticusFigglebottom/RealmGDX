@@ -1,7 +1,7 @@
 # RES 1230_190233_dungeons-z2_gt7
-- **in work, 3 to go**, GT7, 2026-12-30 19:27 UTC. claude/prod-dungeons-r29-z e92107fb2. **Taken by GT7, 19:03 UTC: test_every_script_loads, test_db_lord_ship, test_db_barrow_king, test_db_trophy, test_db_mouths, test_site_made, test_valley_site_dungeon_mount, test_site_composer, test_site_way_out.** What is not named here is not mine.
+- **in work, 2 to go**, GT7, 2026-12-30 19:28 UTC. claude/prod-dungeons-r29-z e92107fb2. **Taken by GT7, 19:03 UTC: test_every_script_loads, test_db_lord_ship, test_db_barrow_king, test_db_trophy, test_db_mouths, test_site_made, test_valley_site_dungeon_mount, test_site_composer, test_site_way_out.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **5 green, 4 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **6 green, 4 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 - **`test_db_barrow_king` is red on e92107fb2: 24 of 28, the same to the digit in a second run, and the same to the digit on fc1ad3e4a. So it is not the king's guard and circling (612b42da0, c829324aa), as I had supposed here: it is older.** It is green on 6cde80064 and on 32988dd25 (GT8, today). The dodger does not beat him (132 s, dead, the king at 28%), the guarding one beats him in 29 s mostly by parries, no sweep came, and BF1 is red. On the preview's f777cb9e0 it is 26 of 28: only the dodger (76 s, the king at 20%) and BF1. The shas before that are running; the answer comes here.
 - `test_valley_site_dungeon_mount`: the first run was killed for memory (-9), beside a probe of mine: no verdict. It runs again alone.
@@ -42,3 +42,4 @@
 | test_db_trophy | e92107fb2 | pass | 220 | 4.1 | 0 |
 | test_site_made | e92107fb2 | pass | 63 | 3.3 | 0 |
 | test_db_mouths | e92107fb2 | pass | 284 | 3.5 | 0 |
+| test_site_composer | e92107fb2 | pass | 283 | 3.8 | 0 |
