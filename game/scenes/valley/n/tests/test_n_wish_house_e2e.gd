@@ -9,7 +9,7 @@ extends "res://scenes/valley/n/tests/test_n_country_family_e2e.gd"
 ##   WH4 LEAVE   out by the doorway: he stands before the house, and the deed hangs beside the door
 ##   WH5 LOST    weeks without paying: the notice, the door is shut to him; paid, and he goes in again
 ##   WH6 EVERY   the empty houses of every town of this country have such a room (read, not walked)
-## Planted: N_WISH_PLANT=bare (the room is read, nothing in it): WH1, WH2, WH6 red.
+## Planted: N_WISH_PLANT=bare (the room is read, nothing in it): WH1, WH2, WH6 red. =thin (braces and posts are not seen): WH2 red with seed=1 on batch 11's country.
 ##   godot --headless --path game --script res://scenes/valley/n/tests/test_n_wish_house_e2e.gd [-- seed=1]
 
 
@@ -26,7 +26,8 @@ func life() -> ValleyHomesLife:
 
 
 func frame(site: String) -> Dictionary:
-	for _i in 600:
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 120000:              # (until its house has grown and been read; till then its door has the card)
 		var f := life().room.frame(v, site)
 		if not f.is_empty():
 			return f

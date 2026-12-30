@@ -19,10 +19,12 @@ const HIGH := {"bed": 0.6, "chest": 0.7}
 const USE_M := 0.45                 # one stands this far before a piece
 const OWN_REACH_M := 1.6            # a use of the house's own counts when floor is reached this near
 const OWN_M := 0.3                  # nearer than this to its place of use he stands in it: the way to the thing is felt for
+const ROOMY := 3                    # cells: a hand more than a man needs, so that he does not scrape along the bed; where there is no such place, as he fits
+const KNEE_M := 0.4                 # what is lower is a step or a thing InnRoom has seen
 const APART_M := 0.9                # between two places of use
 const KEEP := 0.8                   # of the floor that stays reached
 
-## Planted fault for the tests: "bare" (the room is read and nothing is set down or found in it).
+## Planted faults for the tests: "bare" (the room is read and nothing is set down or found in it), "thin" (thin timbers are not seen).
 static var planted := ""
 
 
@@ -37,6 +39,11 @@ static func lay(pf: Dictionary) -> Dictionary:
 	if not m.has("grid") or (m["grid"]["seen"] as Dictionary).is_empty():
 		return out
 	var g: Dictionary = m["grid"]
+	if planted != "thin":
+		_bar(g, pf["col"], float(m["floor"]))
+		g["seen"] = InnRoom._flood(InnRoom.standing(g["free"], int(g["w"]), int(g["d"])), int(g["w"]), int(g["d"]), g["lo"], Vector2(door.x, door.z), -Vector2(n.x, n.z).normalized())
+		if (g["seen"] as Dictionary).is_empty():
+			return out
 	out["floor"] = m["floor"]
 	var box: PackedVector2Array = m["ground"]
 	out["rect"] = Rect2(box[0], box[2] - box[0]).abs()
@@ -52,8 +59,9 @@ static func lay(pf: Dictionary) -> Dictionary:
 	for kind: String in ["bed", "chest"]:
 		if kind == "bed" and (out["looks"] as Array).any(func(l: Dictionary) -> bool: return String(l["kind"]) == "bed"):
 			continue
-		for size: Vector2 in SIZES[kind]:
-			var p := _place(g, size, Vector2(door.x, door.z), -Vector2(n.x, n.z).normalized(), taken)
+		for way_in: Array in [[SIZES[kind][0], ROOMY], [SIZES[kind][-1], ROOMY], [SIZES[kind][0], InnRoom.WIDE], [SIZES[kind][-1], InnRoom.WIDE]]:
+			var size: Vector2 = way_in[0]
+			var p := _place(g, size, Vector2(door.x, door.z), -Vector2(n.x, n.z).normalized(), taken, int(way_in[1]))
 			if p.is_empty():
 				continue
 			var mid: Vector2 = p["mid"]
@@ -63,6 +71,34 @@ static func lay(pf: Dictionary) -> Dictionary:
 			taken.append(p["stand"])
 			break
 	return out
+
+
+## Takes from the free floor of `g` whatever a body strikes above it: every upright face between KNEE_M and HEAD_M over the floor that runs
+## through a cell and not along its edge. InnRoom looks at the middle of each cell alone, and a brace or a post half a cell thick stands
+## between two middles (a man stopped before a chest nobody could reach).
+static func _bar(g: Dictionary, col: PackedVector3Array, floor_y: float) -> void:
+	var w := int(g["w"])
+	var d := int(g["d"])
+	var lo: Vector2 = g["lo"]
+	var free: PackedByteArray = g["free"]
+	for i in range(0, col.size() - 2, 3):
+		var a := col[i]
+		var b := col[i + 1]
+		var c := col[i + 2]
+		if maxf(a.y, maxf(b.y, c.y)) < floor_y + KNEE_M or minf(a.y, minf(b.y, c.y)) > floor_y + InnRoom.HEAD_M:
+			continue
+		var x0 := (minf(a.x, minf(b.x, c.x)) - lo.x) / CELL
+		var x1 := (maxf(a.x, maxf(b.x, c.x)) - lo.x) / CELL
+		var z0 := (minf(a.z, minf(b.z, c.z)) - lo.y) / CELL
+		var z1 := (maxf(a.z, maxf(b.z, c.z)) - lo.y) / CELL
+		if minf(x1 - x0, z1 - z0) > 0.01:
+			continue                                     # no upright face along the walls' own lines: a floor, a slope
+		if x1 - x0 < 0.01 and absf(x0 - roundf(x0)) < 0.2 or z1 - z0 < 0.01 and absf(z0 - roundf(z0)) < 0.2:
+			continue                                     # along the edge of the cells: what stands behind it is seen from its middle
+		for z in range(maxi(0, floori(z0 + 0.1)), mini(d - 1, ceili(z1 - 0.1) - 1 if z1 - z0 > 0.01 else floori(z1)) + 1):
+			for x in range(maxi(0, floori(x0 + 0.1)), mini(w - 1, ceili(x1 - 0.1) - 1 if x1 - x0 > 0.01 else floori(x1)) + 1):
+				free[x + z * w] = 0
+	g["free"] = free
 
 
 ## The house's own `kind` ("bed", also "bed_double" and the like): {stand: the reached floor nearest its place of use, way}.
@@ -108,8 +144,9 @@ static func _solid_way(g: Dictionary, at: Vector2) -> Vector2:
 
 
 ## Room for a piece of `size` with its back to a wall and somebody before it: {mid, way (to the wall), stand}, the one farthest from
-## the door; {} for none. Marks its floor as taken in `g`.
-static func _place(g: Dictionary, size: Vector2, door: Vector2, inward: Vector2, taken: Array[Vector2]) -> Dictionary:
+## the door; {} for none. `wide`: the clear cells round him all the way to it. Marks its floor as
+## taken in `g`.
+static func _place(g: Dictionary, size: Vector2, door: Vector2, inward: Vector2, taken: Array[Vector2], wide: int) -> Dictionary:
 	var w := int(g["w"])
 	var d := int(g["d"])
 	var free: PackedByteArray = g["free"]
@@ -152,7 +189,7 @@ static func _place(g: Dictionary, size: Vector2, door: Vector2, inward: Vector2,
 			spots.append({"mid": mid, "way": Vector2(way), "stand": at, "far": mid.distance_to(door), "o": o, "along": along, "i": i})
 	spots.sort_custom(func(p: Dictionary, q: Dictionary) -> bool: return int(p["i"]) < int(q["i"]) if is_equal_approx(float(p["far"]), float(q["far"])) else float(p["far"]) > float(q["far"]))
 	var was := seen.size()
-	for k in mini(spots.size(), 24):
+	for k in mini(spots.size(), 24 if wide == InnRoom.WIDE else 60):
 		var s: Dictionary = spots[k]
 		var left := free.duplicate()
 		for a in cw:
@@ -163,6 +200,8 @@ static func _place(g: Dictionary, size: Vector2, door: Vector2, inward: Vector2,
 		var all: Array[Vector2] = taken.duplicate()
 		all.append(s["stand"])
 		if now.size() < int(float(was) * KEEP) - cw * cd * 2 or all.any(func(t: Vector2) -> bool: return not _reached(now, t, lo, w)):
+			continue
+		if wide > InnRoom.WIDE and not _reached(InnRoom._flood(InnRoom.standing(left, w, d, wide), w, d, lo, door, inward), s["stand"], lo, w):
 			continue
 		g["free"] = left
 		g["seen"] = now

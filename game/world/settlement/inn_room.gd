@@ -129,16 +129,16 @@ static func measure(col: PackedVector3Array, door: Vector3, n: Vector3, people :
 	return out
 
 
-## Of the `free` cells those a man can stand on: clear floor for WIDE cells round him.
-static func standing(free: PackedByteArray, w: int, d: int) -> PackedByteArray:
+## Of the `free` cells those a man can stand on: clear floor for `wide` cells round him.
+static func standing(free: PackedByteArray, w: int, d: int, wide := WIDE) -> PackedByteArray:
 	var stand := PackedByteArray()
 	stand.resize(w * d)
-	for z in range(WIDE, d - WIDE):
-		for x in range(WIDE, w - WIDE):
+	for z in range(wide, d - wide):
+		for x in range(wide, w - wide):
 			var ok := 1
-			for dz in range(-WIDE, WIDE + 1):
-				for dx in range(-WIDE, WIDE + 1):
-					if dx * dx + dz * dz <= WIDE * WIDE + 1 and free[x + dx + (z + dz) * w] == 0:
+			for dz in range(-wide, wide + 1):
+				for dx in range(-wide, wide + 1):
+					if dx * dx + dz * dz <= wide * wide + 1 and free[x + dx + (z + dz) * w] == 0:
 						ok = 0
 						break
 				if ok == 0:
