@@ -1,6 +1,6 @@
-# Result 1230_150412_worldgen_gt11 (part, 4 to come, 16:00 UTC, by GT11)
+# Result 1230_150412_worldgen_gt11 (part, 4 to come, 16:07 UTC, by GT11)
 - branch: claude/prod-worldgen-four-try1 @ 3d268baf; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
-- first runs: **1 pass, 13 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **1 pass, 14 not**; SCRIPT ERROR lines, all runs: 0
 
 **Taken by GT11, 15:12 UTC: test_map_rim, test_wide_country, test_region_sites, test_roadside, test_quarter_edge_places, test_settlement_dress, test_hamlets_whole, test_hamlet_book, test_quarters, test_dress_countries, test_biome_looks, test_post_rail, test_we_settlement_sky, test_db_mouths, test_region_pages, test_we_water_unit, test_walk_smooth.** What is not named here is free.
 
@@ -233,7 +233,7 @@ FAIL seed 11 hot: 2 breaches in 5 settlements ["settlement_hamlet_3: q0: street 
 FAIL seed 12 hot: 1 breaches in 5 settlements ["q0: open at (1201.9, 1260.0)"]
 ```
 
-Still to come: test_biome_looks (again), test_db_mouths, test_region_pages, test_walk_smooth
+Still to come: test_biome_looks (again), test_region_pages, test_walk_smooth, test_we_settlement_sky (again)
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -251,6 +251,7 @@ Still to come: test_biome_looks (again), test_db_mouths, test_region_pages, test
 | test_we_settlement_sky | 3d268baf | **FAIL** rc=1 | 112 | 3.2 | 0 | 1 | 2 |
 | test_dress_countries | 3d268baf | **FAIL** rc=1 | 699 | 3.2 | 0 | 0 | 2 |
 | test_we_water_unit | 3d268baf | **FAIL** rc=1 | 172 | 3.9 | 0 | 0 | 2 |
+| test_db_mouths | 3d268baf | **FAIL** rc=1 | 975 | 3.2 | 0 | 0 | 2 |
 
 **test_map_rim** @ 3d268baf (rc=1, 71 s)
 ```
@@ -348,4 +349,10 @@ SUMMARY FAILED (38 breaches in 180 settlements of 36 countries)
 **test_we_water_unit** @ 3d268baf (rc=1, 172 s)
 ```
 FAIL H (fault) a horse that does not scramble up a bank is caught in the river at 0 places
+```
+
+**test_db_mouths** @ 3d268baf (rc=1, 975 s)
+```
+  [FAIL] MO8 2 of 1 stand in a country, no piece in them, the way out leads out -- []
+SUMMARY: 21/22 PASS, 1 FAIL
 ```
