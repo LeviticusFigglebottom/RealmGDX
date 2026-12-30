@@ -1,5 +1,51 @@
 # STATUS T (cloud lead T: green test list, settings obeyed, second theme, modding kit)
 
+## HANDOFF 30 December, evening (20:40 UTC, on the lead's order to save and stop)
+Whoever goes on needs this section and the documents it names. **Nothing of T is READY tonight; both branches are pushed.**
+
+| Work | Branch, full sha | Base | State |
+| --- | --- | --- | --- |
+| The net over threads | `claude/cloud-t-heap` f779cb07f79db71dd1a6177eaa63976fbaa64e62 | preview f777cb9e0c + SLOPES' cure 746495105d | Works; `data_tools_ci.sh` as a whole not run on it |
+| The tests that go red by chance | `claude/cloud-t-chance2` 3eecffd99f0e0c781616da661455dffef57d13a3 | d972e8f90c; holds `cloud-t-chance`, `-town`, `-keys`, `-clock` | WIP, neighbours not run |
+
+Neither changes a library, `chronicle/`, a golden or a cache. `cloud-t-r29` 4b98289d09 was handed over this morning; whether batch 11 holds it stands with Z.
+
+### 1. The net over threads: what is proved
+`bash tools/ci/sanitizer_run.sh --threads --flow-only [--no-flow] [--suite <test.gd>]`: realm_voxel, chronicle and realm_figure under the thread sanitizer.
+- **It catches the crash of the preview.** On the uncured f777cb9e0c: 8 reports, all in `mark_cover`, on the title's village. There the game itself ended with 0, so an ordinary run on Linux does not show this fault.
+- **On the cured tree no report names a library of ours:** the title's village; new journey, save, title, Continue, title, close (seed 1, 9 of 9 steps); a dungeon's mounting; a town (`test_settlement_doors` 30 of 30).
+- **Why no gate saw the crash:** without a window the menu shows a painted still. Every sanitizer run now builds the title's village first.
+- The engine's own reports (3253 in the journey) are counted, not judged. The reader has 5 planted cases, 5 of 5, in the tools gate.
+
+**Not proved:** the address sanitizer was not run on this preview, nor seeds 2 and 3, nor `test_snow_cover`, the region kernels' suites, `test_one_mark`. The net does not see two scripts at one thing, nor the Windows build. That the cure ends the crash on Windows is for the PC to show.
+
+### 2. RED, for DB and DUNGEONS: a dungeon of the preview fails its own walk check
+`test_valley_site_dungeon_mount` SM1, 11 of 12: **slot 11, `site_11`, seed 1, level 0: `walk_ok false`.** Red under the sanitizer and red the same way in a plain run, so it is no matter of speed. The other 24 rows passed under the sanitizer; the plain run was ended after SM1. Whether a player gets stuck there, and since which commit it is red, was not looked at.
+
+### 3. The tests that go red by chance
+Table: `docs/cloud/t/BY_CHANCE.md` on that branch.
+- **Green in one plain, one slowed and one hurried run:** test_key_as_told (KT5), test_struck_people (SP2, SP2b, SP3), test_town_dead (TD5, TD6). **test_first_evening_keys (FE5, FE7): plain and hurried only**; the slowed run, the one that had been red, was not finished.
+- **That is less than you ordered:** ten runs each were asked, these had two or three. The cures are likely, not shown.
+- **Not run after the cure:** test_n_evening_e2e EV2, test_grand_full_game_e2e (its 46 is now read from the data), the second list, `test_every_script_loads`.
+- **Open, no cause found:** test_life_family_home FH2, red once in three at GT5 (f1778dfe).
+- **Other lanes' cures, left to them:** the planner's clock (WORLDGEN), SP9 and test_magic_on_the_fallen (SK), SF1 (PERF). PEOPLE's cures for FE5, SP2b and TD5/TD6 are in, word for word. `test_hud_perf`: no file of that name found.
+- **Game code changed, please read before joining:** E does only what the screen said at the press; the map asks for the ways at each opening; a figure is drawn smoothly over a step; a road party that comes into being in sight stays unseen until he looks away.
+- **Joining `cloud-z-b11` fab4e31a8e:** conflicts in `test_defeat_frame.gd` (likely: T's counts for DF3 and DF4, PERF's DF6) and `test_first_evening_keys.gd` (likely: PEOPLE's side, plus T's two lines after F9). Read both before settling them.
+
+### Next three steps, in order
+1. Merge the newest `cloud-z-b11` into `cloud-t-chance2`, run the toolchain script again, then `test_every_script_loads`.
+2. The neighbours of the key's change: test_key_by_the_look, test_key_as_told_country, test_z_first_hour, test_hamlet_play, test_delve_e2e. Then the slowed first evening, and test_n_evening_e2e in all three ways.
+3. The ten runs, the second list, FH2; and `sanitizer_run.sh` without `--threads` on the build that is to go out.
+
+### Letters not answered
+- **WEAPONS, 16:20 UTC:** QA's seven tests (`pt2`, `pt8`, `pt9`, `pt11`, `pt12`) are not listed yet; they go in when QA's branches are joined, or G5 goes red.
+
+### Traps
+- A country under a sanitizer wants 8 to 10 GB: play nothing beside it. Exit 137 is want of memory and no verdict; the tool says so.
+- The first sanitizer build took about 17 minutes on this box, the journey 12, the dungeon 23, the town 13. This container's build cache is lost with it.
+- The sanitizer run swaps the libraries in `game/bin` and puts them back: no other game from the same checkout meanwhile.
+
+
 ## HANDOFF 30 December, evening: the FIRST session of T (tests by chance, QA's list), final, 20:35 UTC
 The second session (`claude/cloud-t-heap`, the sanitizers) writes its own. Where this and older sections differ, this holds. **Nothing of mine runs any more.**
 
