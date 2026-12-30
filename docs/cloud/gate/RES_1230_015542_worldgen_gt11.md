@@ -1,4 +1,4 @@
-# Result 1230_015542_worldgen_gt11 (part, 27 to come, 03:41 UTC, by GT11)
+# Result 1230_015542_worldgen_gt11 (part, 26 to come, 03:45 UTC, by GT11)
 - branch: claude/prod-worldgen-number4 @ 580f8a80; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
 - first runs: **20 pass, 13 not**; SCRIPT ERROR lines, all runs: 0
 
@@ -12,8 +12,12 @@ taken by GT11, 02:07 UTC: the whole request, the six that decide first.
 - **Pure plans, red with number 4, green on the base** (nothing in them hangs on the clock, so I do not repeat them alone): test_settlement_dress, test_hamlets_whole, test_quarter_edge_places, test_map_rim RI5, test_place_signs PS2 ("no way to ... 999 m": many places have no way found at all). test_hamlet_book HB3: the same matter given to two hamlets of a country; its base run is under way.
 - test_we_settlement_sky SS1, SS2, seed 4: 3 of 12 people out at 11:00; green on the base. It is the same kind of row as WJ4: few people out of doors by day.
 - test_country_holds: green on both, but 1527 s here against 468 s on the base (each beside other games).
+- test_hamlet_book HB3: green on the base (214 s): the switch's.
+- test_we_water_unit: green on the base. Here its two planted faults of part H are no longer caught (0 places): with number 4 the test finds no bank and no unasked cell where it looks. The good rows pass, but they prove nothing for the wide country until the plants bite again.
+- test_we_hamlet_sky HS5 seed 1: red on the base as well (0 of 7 in, 4 of 7 in the storm): not the switch's.
+- test_db_mouths MO8: green on the base. **The test's count, not a fault of the country:** the wide country has two cliff_dwellings, and test_db_mouths.gd:395 wants exactly as many stood bodies as there are kinds (1). Its list of faults is empty. The row wants every kind at least once.
 
-Still to come: test_biome_flora (again, alone), test_biome_flora (base 62c9a3d8), test_biome_looks (again, alone), test_db_mouths (again, alone), test_dress_countries, test_far_water, test_gate_roads_clear, test_modkit_pack_e2e, test_n_angling_e2e, test_place_ground, test_place_room, test_poi_setpieces, test_post_rail, test_region_lay, test_region_pages, test_region_sites, test_roadside, test_site_puzzles_by_hand, test_walk_smooth, test_we_hamlet_sky (again, alone), test_we_road_ahead, test_we_roof_every_km, test_we_settlement_sky (again, alone), test_we_water_unit (again, alone), test_wide_country, test_wide_journey (again, alone), test_wild_monsters
+Still to come: test_biome_flora (again, alone), test_biome_looks (again, alone), test_db_mouths (again, alone), test_dress_countries, test_far_water, test_gate_roads_clear, test_modkit_pack_e2e, test_n_angling_e2e, test_place_ground, test_place_room, test_poi_setpieces, test_post_rail, test_region_lay, test_region_pages, test_region_sites, test_roadside, test_site_puzzles_by_hand, test_walk_smooth, test_we_hamlet_sky (again, alone), test_we_road_ahead, test_we_roof_every_km, test_we_settlement_sky (again, alone), test_we_water_unit (again, alone), test_wide_country, test_wide_journey (again, alone), test_wild_monsters
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -57,6 +61,7 @@ Still to come: test_biome_flora (again, alone), test_biome_flora (base 62c9a3d8)
 | test_biome_flora | 580f8a80 | **FAIL** rc=1 | 406 | 4.1 | 0 | 0 | 2 |
 | test_db_mouths (base 62c9a3d8) | 62c9a3d8 | pass | 239 | 3.2 | 0 | 0 | 2 |
 | test_country_ahead | 580f8a80 | pass | 145 | 3.2 | 0 | 0 | 2 |
+| test_biome_flora (base 62c9a3d8) | 62c9a3d8 | **killed, probably for memory: no verdict** | 424 | 4.1 | 0 | 0 | 2 |
 
 **test_wide_journey** @ 580f8a80 (rc=1, 424 s)
 ```
@@ -135,6 +140,12 @@ SUMMARY: 21/22 PASS, 1 FAIL
 ```
 
 **test_biome_flora** @ 580f8a80 (rc=1, 406 s)
+```
+FAIL A Belorgard's flora scatter and shared variants unchanged (59bccb21f39f632e/11055, expected e49e11a9e773e9be/11126)
+FAIL A the woods the game plants in Belorgard unchanged (e7d27af0738d2c44/6147, expected 958a15b216946b3b/6196)
+```
+
+**test_biome_flora (base 62c9a3d8)** @ 62c9a3d8 (rc=-9, 424 s)
 ```
 FAIL A Belorgard's flora scatter and shared variants unchanged (59bccb21f39f632e/11055, expected e49e11a9e773e9be/11126)
 FAIL A the woods the game plants in Belorgard unchanged (e7d27af0738d2c44/6147, expected 958a15b216946b3b/6196)
