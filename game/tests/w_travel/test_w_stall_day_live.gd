@@ -10,6 +10,7 @@ extends "res://tests/w_travel/test_w_own_trade_live.gd"
 ##   SL7  not twice on one day; the next day fewer come
 ##   SL8  he walks off: packed up, told, nothing lost
 ##   SL11 the warden knows two stolen pieces (HARNESS: they are given, and the warden is sent): he takes those two, and it is a charge
+##   SL12 on the place he has by the week he pays nothing for the day, no hired hand stands in his way, and the key leads back to it
 ##   SL9  in a place of the country (he is SET DOWN there, goods given)
 ##   SL10 the shops' weekly bound knows of it
 ##   godot --headless --path game --script res://tests/w_travel/test_w_stall_day_live.gd
@@ -82,6 +83,8 @@ func _lay(host: Dictionary) -> bool:
 	if not bool(row.get("on", false)):
 		return false
 	await _click("stand:take:" + String(host["sid"]))
+	if p.v.world.is_held(p.v.player_actor):
+		_ok("SL2", false, "a few steps to his table are no arrival: no loading card")
 	return TownStand.busy(p.v.session, p.v.local_slot)
 
 
@@ -191,6 +194,7 @@ func _run() -> void:
 	e["week"] = 0
 	var cap := int((TownOwn.cfg("trade")["town_cap"] as Array)[int(e["wealth"])])
 	_ok("SL10", TownOwnTrade.room(e, 0, {"spent": {0: 40}}) == cap - 40 and spent >= 0 and o != null, "what he took there counts against the week the town has for his shops")
+	await _own_place()
 	await _country()
 	_end()
 
@@ -198,6 +202,42 @@ func _run() -> void:
 func _end() -> void:
 	print("W_STALL_DAY: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
+
+
+## His own stall by the week, taken and manned by its cards; then he stands there himself.
+func _own_place() -> void:
+	await _pass_days(1)
+	await _morning()
+	var shop := _shop()
+	await _till_open(shop)
+	await _visit(shop)
+	await _click("own:found:valley")
+	await _click("own:pitch:valley:tailor")
+	var bid := TownOwnTrade.pitch_in(_rec(), "valley")
+	await _click("own:staff:" + bid)
+	var hires: Array = _ids().filter(func(x: String) -> bool: return x.begins_with("own:hire:"))
+	await _click(String(hires[0]) if not hires.is_empty() else "")
+	var stall := tl.business(p.v, bid)
+	var met := await _visit(stall) if not stall.is_empty() else false
+	var had := p.purse()
+	await _click("stand:take:valley")
+	var free := TownStand.busy(p.v.session, p.v.local_slot) and p.purse() == had and int(_stand()["rent"]) == 0
+	await _put_out()
+	await p.close_all()
+	await p.frames(260)
+	var alone := not bool(((tl.handlers["own"] as TownOwn).look.get(bid, {}) as Dictionary).get("minded", true))
+	var at: Array = _stand()["at"]
+	LJ.face(p.v, Vector3(float(at[0]), (p.v.player_actor as Node3D).global_position.y, float(at[1])))
+	await p.frames(4)
+	await p.press(&"interact")
+	await p.frames(4)
+	if not _row("stand:on").is_empty():
+		await _click("stand:on")
+	var back := not _row("stand:begin").is_empty()
+	_ok("SL12", bid != "" and met and free and alone and back, "his own place costs nothing for the day, no hand stands there, and the key leads back",
+		"%s; met %s, free %s, alone %s, back %s: %s" % [bid, met, free, alone, back, str(_ids())])
+	await _click("stand:pack")
+	await p.close_all()
 
 
 func _stolen() -> void:

@@ -12,6 +12,7 @@ extends RefCounted
 const PART := "stand"
 const SUB := "TownStandStall"
 const REACH := 3.2
+const STEP_M := 40.0
 
 var look: Dictionary = {}                # what stands now, for tests and the PC's pictures: {pos, yaw}
 var comers: StallComers = null
@@ -271,8 +272,14 @@ func _step_behind(lv: Node, r: Dictionary) -> void:
 	for p: Vector3 in [at - out * 1.2, at - out * 1.6, at + Vector3(out.z, 0.0, -out.x) * 1.4]:
 		var q := StandIns.low_ground(w, p)
 		if not w.has_method(&"is_walkable") or bool(w.call(&"is_walkable", q)):
-			w.call(&"teleport_player", a, q + Vector3(0.0, 0.1, 0.0))
-			(a as Node3D).rotation.y = float(r["at"][2])
+			var b := a as Node3D
+			if b.global_position.distance_to(q) <= STEP_M and w.has_method(&"ground_live_at") and bool(w.call(&"ground_live_at", q.x, q.z)):      # the ground is there: a step, and no arrival with its loading card
+				b.global_position = q + Vector3(0.0, 0.1, 0.0)
+				b.set(&"velocity", Vector3.ZERO)
+				b.reset_physics_interpolation()
+			else:
+				w.call(&"teleport_player", a, q + Vector3(0.0, 0.1, 0.0))
+			b.rotation.y = float(r["at"][2])
 			return
 
 
@@ -643,7 +650,8 @@ func tick(tl: Object, lv: Node, dt: float) -> void:
 
 ## The table with what lies on it, and the people on their way to it.
 func _draw(lv: Node, r: Dictionary) -> void:
-	var key := "" if r.is_empty() else "%d:%s" % [lv.get_instance_id(), str(r["at"])]
+	var laid: Array = [] if r.is_empty() else (r["t"]["rows"] as Array).filter(func(q: Dictionary) -> bool: return int(q["n"]) > 0).map(func(q: Dictionary) -> String: return q["good"])
+	var key := "" if r.is_empty() else "%d:%s:%s" % [lv.get_instance_id(), str(r["at"]), ",".join(PackedStringArray(laid))]
 	if key != _drawn:
 		_drawn = key
 		look = {}
@@ -659,10 +667,12 @@ func _draw(lv: Node, r: Dictionary) -> void:
 			look = {"pos": at, "yaw": yaw}
 			if _own_table(lv, r) == "":          # his place by the week has its table already (TownOwn)
 				var si := StandIns.make(lv, SUB)
-				var props: Array = StallDay.cfg("stand").get("props", [])
-				var where := [Vector3.ZERO, side * 1.5, -side * 1.4]
-				for i in mini(props.size(), where.size()):
-					si.prop(String(props[i]), StandIns.low_ground(lv.get(&"world"), at + (where[i] as Vector3)), yaw, i == 0)
+				var sc := StallDay.cfg("stand")
+				si.prop(String(sc.get("table", "")), at, yaw, true)
+				var where := [side * 1.5, -side * 1.5, side * 2.3 - out * 0.7, -side * 2.3 - out * 0.7]
+				for i in mini(laid.size(), where.size()):
+					look[laid[i]] = StandIns.low_ground(lv.get(&"world"), at + (where[i] as Vector3))
+					si.prop(String((sc.get("goods", {}) as Dictionary).get(laid[i], sc.get("other", ""))), look[laid[i]], yaw)
 			if StandIns.shown():
 				comers = StallComers.of(lv)
 				comers.begin(at, out)

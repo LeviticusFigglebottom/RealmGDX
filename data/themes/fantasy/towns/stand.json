@@ -68,7 +68,13 @@
  "thief": {"catch_bp": 6500},
  "warden": {"fine": 8, "know_bp": 6000, "dear_goods": ["grain", "meat_fish"], "dear_in": ["famine", "siege"], "law": "Theft"},
  "rain": {"stay_away_bp": 5000, "spoils": ["cloth", "grain", "luxury"], "spoil_n": 2},
- "stand": {"props": ["table", "crate", "basket_goods"]},
+ "stand": {
+  "table": "table",
+  "goods": {"grain": "sack", "meat_fish": "barrel", "timber": "timber_stack", "stone": "stone_stack", "iron": "crate", "tools_weapons": "hammer", "cloth": "yarn_basket", "luxury": "jug_wine"},
+  "other": "basket_goods",
+  "comers": ["commoner", "farmer", "artisan", "merchant", "laborer", "herder"],
+  "doc": "What one sees of it: the table, beside it a prop for each good that still lies there (voxel_props.json), and the trades of those who walk up (the same dress as the town's own)."
+ },
  "words": {
   "row": "Stand behind a stall yourself today ({rent} {money})",
   "row_free": "Stand behind your own stall today",

@@ -1,6 +1,6 @@
 extends "res://tests/w_travel/test_w_stall_day_live.gd"
 ## Cloud W: pictures of the day he stands behind his own stall, for the PC and for a look by software (llvmpipe / NOT GPU-verified).
-## Needs a display. SHOT_DIR: where the pictures go. HARNESS: the morning is passed by the clock.
+## Needs a display. SHOT_DIR: where the pictures go. HARNESS: the hour, the way and the walk up are given.
 ##   SHOT_DIR=/tmp/shots godot --path game --script res://tests/w_travel/shot_w_stall_day.gd
 
 
@@ -20,7 +20,7 @@ func _from(eye: Vector3, at: Vector3, name: String) -> void:
 	c.look_at(at)
 	c.fov = 60.0
 	c.make_current()
-	await p.frames(6)
+	await p.frames(3)
 	await _snap(name)
 	if is_instance_valid(was):
 		was.make_current()
@@ -40,15 +40,31 @@ func _run() -> void:
 			break
 		await p.frames(1)
 	tl = ValleyLife.of(p.v).provider("townlife") as TownLife
-	await _morning()
-	var host := _host("valley")
-	await _lay(host)
-	await _put_out()
+	# By software a frame takes seconds: the way to the reeve and the walk to the table are left out.
+	ValleyOrientation.pass_minutes(p.v, posmod(10 * 60 - posmod(ValleyOrientation.visible_minute(p.v), DAY), DAY))
+	await p.frames(4)
+	var stand := tl.handlers["stand"] as TownStand
+	stand._take(tl, p.v, "valley")
+	await p.set_down(600.0)
+	for _i in 60:
+		if not p.v.world.is_held(p.v.player_actor):
+			break
+		await p.frames(1)
+	await p.frames(12)
+	for g: String in ["cloth", "iron", "luxury"]:
+		tl.choose(p.v, "stand:add:" + g)
+	tl.choose(p.v, "stand:ask:cloth")
+	await p.frames(6)
 	await _snap("lay_card")
-	await _click("stand:begin")
+	tl.choose(p.v, "stand:begin")
+	await p.frames(3)
 	await _snap("day_card")
 	await p.close_all()
-	await p.frames(int(OS.get_environment("SHOT_WAIT")) if OS.get_environment("SHOT_WAIT") != "" else 500)
+	await p.frames(3)
+	for _i in 900:                                # the people walk up, a tenth of a second at a time
+		if stand.comers != null:
+			stand.comers._process(0.1)
+	await p.frames(int(OS.get_environment("SHOT_WAIT")) if OS.get_environment("SHOT_WAIT") != "" else 60)
 	await _snap("behind_table")
 	var look: Dictionary = (tl.handlers["stand"] as TownStand).look
 	print("  look ", look)

@@ -92,9 +92,10 @@ func _set_out(a: Node3D) -> void:
 			best_s = s
 			best = p
 	_n += 1
+	var roles: Array = StallDay.cfg("stand").get("comers", ["commoner"])
 	if best.is_finite():
 		var at := _ground(best)
-		people.append({"id": _n, "pos": at, "yaw": atan2(_at.x - at.x, _at.z - at.z), "state": "come", "home": at, "path": PackedVector2Array(), "path_t": 0.0, "still": false})
+		people.append({"id": _n, "role": String(roles[posmod(hash(_n * 131), roles.size())]), "pos": at, "yaw": atan2(_at.x - at.x, _at.z - at.z), "state": "come", "home": at, "path": PackedVector2Array(), "path_t": 0.0, "still": false})
 
 
 func _walk(p: Dictionary, goal: Vector3, dt: float) -> void:
@@ -134,7 +135,7 @@ func _draw(dt: float, a: Node3D) -> void:
 			"npc_mat": w.get(&"_npc_mat") if w is Object else null, "npc_glow": w.get(&"_npc_glow") if w is Object else null,
 			"ground": func(x: float, z: float) -> float: return _ground(Vector3(x, 0.0, z)).y})
 	var rows: Array = people.map(func(p: Dictionary) -> Dictionary:
-		return {"sid": "stall%d" % int(p["id"]), "id": 92000 + int(p["id"]), "kind": "courier", "role": "commoner", "names": [""], "people": 1, "pos": p["pos"], "yaw": p["yaw"],
+		return {"sid": "stall%d" % int(p["id"]), "id": 92000 + posmod(hash(int(p["id"]) * 7919), 90000), "kind": "courier", "role": p["role"], "names": [""], "people": 1, "pos": p["pos"], "yaw": p["yaw"],
 			"state": "halt" if p["still"] else "moving", "speed_mps": WALK_MPS, "night": false, "lantern": false})
 	_view.update(dt, rows, a.global_position, Vector3(sin(a.rotation.y), 0.0, cos(a.rotation.y)))
 
