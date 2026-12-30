@@ -1,6 +1,6 @@
-# Result 1230_103522_worldgen_gt4 (part, 11:15 UTC, 4 to come)
+# Result 1230_103522_worldgen_gt4 (part, 11:16 UTC, 3 to come)
 - branch: claude/prod-country-b11; run on 7d0542fe, 908d1d16, 908dtry; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 13 pass, 4 not green; SCRIPT ERROR 3
+- 13 pass, 5 not green; SCRIPT ERROR 3
 
 **Taken by GT4: point 1; point 2 whole (country_sums on A and B, seeds 1 and 6); point 3 whole (test_journey_countries, all twelve seeds, in four runs); point 4 whole (test_falls_rim, test_region_plan, test_region_callers, test_rock_bars, test_village_ground, also with seed 1, 2, 3).** Point 5 is free, whoever has a hand empty.
 
@@ -14,8 +14,8 @@
 
 **Point 1: test_every_script_loads is green.** Point 5 is GT11b's.
 
-**Point 4:** test_falls_rim, test_region_plan, test_region_callers are green now.
-- **test_village_ground is red, by the test itself:** the new planted row gives a place `pos` as Vector2 (`r2["pos"] = q`), PlaceSigns.way_of wants a Vector3: SCRIPT ERROR, and the planted fault is therefore not seen. Trying `r2["pos"] = Vector3(q.x, (r["pos"] as Vector3).y, q.y)` in a copy.
+**Point 4: all green but one, and that one by a slip in the test.** test_falls_rim, test_region_plan, test_region_callers, test_rock_bars PASS.
+- **test_village_ground is red, by the test itself:** the new planted row gives a place `pos` as Vector2 (`r2["pos"] = q`), PlaceSigns.way_of wants a Vector3: SCRIPT ERROR, and the planted fault is therefore not seen. **With `r2["pos"] = Vector3(q.x, (r["pos"] as Vector3).y, q.y)` in a copy of GT4 the suite is GREEN** (seed 6, the default; the planted way is seen). Seeds 1, 2 and 3 with that line are running; without it seed 2 has its known row besides ("its green has 1 things by its trodden lines: ["bench_tree"]").
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -36,6 +36,7 @@
 | test_village_ground seed 2 | seed=2 | RED (exit 1) | 248 | 3.3 | 1 | - | 908d1d16 |
 | test_village_ground one line mended | - | PASS | 192 | 3.3 | 0 | - | 908dtry |
 | test_rock_bars | - | PASS | 493 | 5.4 | 0 | - | 908d1d16 |
+| test_village_ground one line mended seed 2 | seed=2 | RED (exit 1) | 163 | 3.3 | 0 | - | 908dtry |
 
 test_journey_countries SEEDS=9_10_11_12, the failing lines:
 ```
@@ -62,4 +63,9 @@ SCRIPT ERROR: Invalid type in function 'way_of' in base 'GDScript'. Cannot conve
 FAIL planted: a way laid as if nothing were tilled is seen: []
 ```
 
-To come: test_journey_countries on A SEEDS=9_11, test_village_ground one line mended seed 2, test_village_ground one line mended seed 1, test_village_ground one line mended seed 3
+test_village_ground one line mended seed 2, the failing lines:
+```
+FAIL its green has 1 things by its trodden lines: ["bench_tree"]
+```
+
+To come: test_journey_countries on A SEEDS=9_11, test_village_ground one line mended seed 1, test_village_ground one line mended seed 3
