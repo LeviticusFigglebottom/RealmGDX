@@ -2055,6 +2055,7 @@ func _build_graph(tw: Town) -> void:
 		var pts: PackedVector2Array = streets[si]["points"]
 		var hw := float(streets[si].get("half_width", 1.5))
 		var last := -1
+		var first := -1
 		for i in pts.size():
 			if i > 0:
 				var a := pts[i - 1]
@@ -2075,7 +2076,13 @@ func _build_graph(tw: Town) -> void:
 			if last >= 0:
 				_link(tw, last, n)
 				tw.segs.append_array(PackedInt32Array([last, n]))
+			if i == 0:
+				first = n
 			last = n
+		# A lane that goes round ends where it began: closed there too. (Its ends were two knots on one spot and no way between them: whoever lived
+		# fifty metres off along the ring went the other way about, two hundred.)
+		if pts.size() > 2 and pts[0].distance_to(pts[pts.size() - 1]) < 0.5 and planted != "open_ring":
+			_link(tw, first, last)
 	# Joins between streets: a grid of JOIN cells.
 	var cell := 6.0
 	var grid := {}
