@@ -101,6 +101,7 @@ $godotSuites = @(
     @{ Name = "test_shots_and_shrubs"; Script = "res://combat/tests/test_shots_and_shrubs.gd" },
     @{ Name = "test_shots_fly_through"; Script = "res://world/foliage/tests/test_shots_fly_through.gd" },
     @{ Name = "test_plant_bodies"; Script = "res://world/nature/tests/test_plant_bodies.gd" },
+    @{ Name = "test_plants_in_place"; Script = "res://world/nature/tests/test_plants_in_place.gd" },
     @{ Name = "test_slip_out"; Script = "res://actors/player/tests/test_slip_out.gd" },
     @{ Name = "test_step_slopes"; Script = "res://actors/player/tests/test_step_slopes.gd" },
     @{ Name = "test_snow_rule"; Script = "res://world/nature/tests/test_snow_rule.gd" },
@@ -443,6 +444,7 @@ $godotSuites = @(
     # WS8c: no lock-on or marker on a lurking spider (the marker on its body once it drops); the lair's fire and the
     # occupants' awareness in the save (Continue mid-fire byte-exact); a load without the barrow resets it.
     @{ Name = "test_lock_sight"; Script = "res://actors/player/tests/test_lock_sight.gd" },
+    @{ Name = "test_ease_after_bout"; Script = "res://actors/player/tests/test_ease_after_bout.gd" },
     @{ Name = "test_ws8c_lurk_lock"; Script = "res://world/dungeons/tests/test_ws8c_lurk_lock.gd" },
     @{ Name = "test_ws8c_barrow_fire_save"; Script = "res://world/dungeons/tests/test_ws8c_barrow_fire_save.gd" },
     # Cloud S: room programmes and blueprints (validator rules and planted faults, furnish over 25 kinds x tiers x seeds).
@@ -584,6 +586,7 @@ $godotSuites = @(
     @{ Name = "test_key_as_told"; Script = "res://scenes/valley/tests/test_key_as_told.gd" },
     @{ Name = "test_key_as_told_country"; Script = "res://scenes/valley/tests/test_key_as_told_country.gd" },
     @{ Name = "test_inn_key_as_told"; Script = "res://scenes/inn/tests/test_inn_key_as_told.gd" },
+    @{ Name = "test_hall_pages_by_keys"; Script = "res://scenes/inn/tests/test_hall_pages_by_keys.gd" },
     # Cloud T: the awareness eye (who sees him while he sneaks or does wrong), valley and Flagon.
     @{ Name = "test_awareness_eye"; Script = "res://scenes/valley/tests/test_awareness_eye.gd" },
     @{ Name = "test_inn_awareness_eye"; Script = "res://scenes/inn/tests/test_inn_awareness_eye.gd" },
@@ -2097,6 +2100,7 @@ if ($Profile -eq "full") {
         @{ Name = "test_stop_and_ask"; Script = "res://tests/laws/test_stop_and_ask.gd" },
         @{ Name = "test_tree_stock"; Script = "res://world/nature/tests/test_tree_stock.gd" },
         @{ Name = "test_valley_interact_pick"; Script = "res://scenes/valley/tests/test_valley_interact_pick.gd" },
+        @{ Name = "test_key_by_the_look"; Script = "res://scenes/valley/tests/test_key_by_the_look.gd" },
         @{ Name = "test_valley_m8_m11_world_depth_e2e"; Script = "res://scenes/valley/tests/test_valley_m8_m11_world_depth_e2e.gd" },
         @{ Name = "test_wave10_inn_tales"; Script = "res://tests/wave10_inn_tales/test_wave10_inn_tales.gd" },
         @{ Name = "test_wave7_hamlet_stations"; Script = "res://tests/wave7_hamlet/test_wave7_hamlet_stations.gd" },
