@@ -1,6 +1,6 @@
-# Result 1230_183535_worldgen_gt4 (part, 19:00 UTC, 1 to come)
+# Result 1230_183535_worldgen_gt4 (final)
 - branch: claude/prod-worldgen-five-try6; run on 3791fd3b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 2 pass, 0 not green; SCRIPT ERROR 0
+- 2 pass, 1 not green; SCRIPT ERROR 0
 
 **GT4 has zz_survey.gd (the four journeys), test_towns_on_river and test_seat_in_reach.** The data is there this time: no SCRIPT ERROR in any of the three, and the reasons differ.
 
@@ -111,5 +111,10 @@ SUMMARY test_seat_in_reach: PASS
 |---|---|---|---|---|---|---|---|
 | zz_survey of four | frontier_colonies:2 shattered_provinces:2 dark_age:3 dark_age:3:4 | PASS | 260 | 3.2 | 0 | - | 3791fd3b |
 | test_seat_in_reach | - | PASS | 777 | 3.3 | 0 | - | 3791fd3b |
+| test_towns_on_river | - | RED (exit 1) | 1200 | 3.9 | 0 | - | 3791fd3b |
 
-To come: test_towns_on_river
+test_towns_on_river, the failing lines:
+```
+FAIL TR2 2 of 3 fords have their bridge at the town
+FAIL TR5 no two of a journey alike; the commonest reason is that of 35 %
+```
