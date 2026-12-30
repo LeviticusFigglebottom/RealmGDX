@@ -4,6 +4,9 @@
 
 **Nobody asked for this; any request goes before it.** A second box for the last tests of the last candidate, d972e8f90c (the kneeler and the tankard in it), 14:39 UTC: test_killing_in_the_hall, test_town_dead, test_struck_people, test_first_evening_hall, test_first_evening_keys. Z and GT8 run them too.
 
+- **test_killing_in_the_hall: green whole,** the planted row too. **test_town_dead: green.**
+- **test_struck_people: red once (SP3), green on the repeat; not new, holds nothing up.** GT7 (6cde80064) and GT9 (ca231694) had the very same red. Read together the three pages say more than "it swings": each time the test had picked the SAME resident (2862268188163151793), idle, at 1.32186424732208 m, locked on, and the blade met nobody (`hit false`, reach 1.92 m); the runs that were green here had picked others (on foot, 1.7 to 1.9 m, or in a chase). So it is that person's place, not luck. **For PEOPLE or WEAPONS, after the build:** look where they stand (a stall, a bench, a wall between?): if a player can stand there too, a locked blow at 1.3 m does nothing and says nothing.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_killing_in_the_hall | d972e8f9 | pass | 461 | 5.0 | 0 |
