@@ -1,10 +1,10 @@
-# Result 1230_idle_z-r29-full_gt11b (part, 1 to come, 07:37 UTC, by GT11's second session)
+# Result 1230_idle_z-r29-full_gt11b (part, 1 to come, 07:38 UTC, by GT11's second session)
 - branch: claude/cloud-z-r29 @ 8622dc8d71; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **39 pass, 10 not**; SCRIPT ERROR lines, all runs: 2
+- first runs: **39 pass, 11 not**; SCRIPT ERROR lines, all runs: 2
 
 Nobody asked for this; any request goes before it. Of what the profile full has beyond core (420 suites): rows 150 to 194 by the alphabet, up to where GT8 begins. Rows 96 to 149 are free, and those after GT10's last (test_ripples_headless) up to GT13's. A red runs once more alone, then on 6cde8006 or 86ae5988.
 
-Still to come: test_live_play_fixes_b~on86ae5988
+Still to come: test_measured_ride~on86ae5988
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -59,7 +59,7 @@ Still to come: test_live_play_fixes_b~on86ae5988
 | test_m7_structures_integrated~on86ae5988 | 86ae59887d | RED | 271 | 3.3 | 0 | 0 | 2 |
 | test_m9_magic_combat_integrated~on86ae5988 | 86ae59887d | RED | 49 | 3.2 | 1 | 1 | 2 |
 | test_measured_ride | 8622dc8d71 | RED | 1437 | 5.4 | 0 | 1 | 2 |
-| test_measured_ride (run 2, beside 1) | 8622dc8d71 | killed (memory?) | 215 | 4.3 | 0 | 0 | 1 |
+| test_live_play_fixes_b~on86ae5988 | 86ae59887d | RED | 91 | 5.9 | 0 | 1 | 1 |
 
 ### test_m14_ship_quality, run 1: RED (exit 1)
 ```
@@ -189,14 +189,15 @@ WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for detail
    at: cleanup (core/object/object.cpp:2609)
 ```
 
-### test_measured_ride, run 2: killed (memory?) (exit -9)
+### test_live_play_fixes_b~on86ae5988, run 1: RED (exit 1)
 ```
-(no FAIL line)
+[FAIL][ARCH] Belorgard architecture: voxel scene budget (<= 120 mesh surfaces, <= 560 MultiMeshes), >= 14 structures, 0 floating (dc=115, mesh_surfaces=133, multimeshes=17, structures=36, floating=0)
+[FAIL][ARCH] Belorgard architecture: voxel scene budget (<= 120 mesh surfaces, <= 560 MultiMeshes), >= 14 structures, 0 floating (dc=115, mesh_surfaces=133, multimeshes=17, structures=36, floating=0)
 --- last lines
--- ride: old_empire
-region settlement hamlet_1 "Halafell" at (220, -600): fish, strand round well_square, 25 buildings, fenfolk, lakeland
-region settlement hamlet_2 "Belunford" at (620, 40): timber, street round timber_yard, 13 buildings, fenfolk, deepwood
-region settlement hamlet_3 "Beliawyn" at (-500, -520): stone, street round shrine_close, 10 buildings, fenfolk, pine_upland
+==========================================================================
+LIVE_PLAY_FIXES_B_DIGEST=09d90105b585b860fff3afe10d9691351e080cb0e87c7355bc4b48e78f684373
+LIVE_PLAY_FIXES_B_SUMMARY: passed=9 failed=1 total=10
+==========================================================================
 ```
 
 **All reds here but one are old: letter for letter the same on 86ae59887d, the build the owner has.** They were not repeated alone where the base shows the same row.
