@@ -1,7 +1,7 @@
 # RES 1230_103606_creatures_gt7
-- **in work, 1 to go**, GT7, 2026-12-30 10:58 UTC. claude/prod-creatures-b11-beasts 3629e2c43. **Taken by GT7, 10:38 UTC: test_every_script_loads, test_beast_hunt, test_ui_strings, test_yard_animals, test_dungeon_roost.** What is not named here is not mine.
+- **FINAL**, GT7, 2026-12-30 11:00 UTC. claude/prod-creatures-b11-beasts 3629e2c43. **Taken by GT7, 10:38 UTC: test_every_script_loads, test_beast_hunt, test_ui_strings, test_yard_animals, test_dungeon_roost.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **4 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
+- **5 green, 0 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
 
 ## Red
 none
@@ -13,3 +13,4 @@ none
 | test_beast_hunt | 3629e2c43 | pass | 95 | 3.9 | 0 |
 | test_ui_strings | 3629e2c43 | pass | 38 | 3.2 | 0 |
 | test_yard_animals | 3629e2c43 | pass | 92 | 4.5 | yes |
+| test_dungeon_roost | 3629e2c43 | pass | 121 | 4.0 | 0 |
