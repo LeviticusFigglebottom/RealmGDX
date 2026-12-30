@@ -1,4 +1,4 @@
-# Result 1230_sp-whole_gt5 (partial, 20:02 UTC, by GT5; 5 of 37)
+# Result 1230_sp-whole_gt5 (partial, 20:02 UTC, by GT5; 5 of 38)
 - SP's part 1 of 6 (INBOX_GT5, 18:05 UTC): the whole measure's key suites on the named sha. Requests and batch 11 go before it.
 - branch: claude/lead-r29-build @ e7710a3ffb (d972e8f90c with baked caches); Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -10,7 +10,7 @@
 | test_trade_met | PASS | 181 | 4.6 | 0 | 1 |
 | test_z_long_play | **red** (exit 1) | 1055 | 4.8 | 0 | 0 |
 
-Still to come: test_enlist_journey, test_war_brought, test_town_trade_rooms, test_n_mixed_week_e2e, test_controls_remap_journey, test_life_wanted, test_town_council_hall, test_small_crown, test_dg_bot_e2e, test_errands_walked, test_life_dungeon_defeat, test_n_time_e2e, test_plot_expose, test_sk_magic_places, test_take_over_lord, test_two_journeys, test_w_haggle_live, test_we_camp_journey, test_horse_river_country, test_life_captive, test_n_land_e2e, test_vault_journey, test_dg_works_e2e, test_life_sentence, test_n_share_e2e, test_sk_magic_foes, test_w_craft_live, test_war_is_named, test_life_bond, test_ws9_census_valley, test_db_history, test_w_brew_pays
+Still to come: test_z_long_play_on_86ae5988, test_enlist_journey, test_war_brought, test_town_trade_rooms, test_n_mixed_week_e2e, test_controls_remap_journey, test_life_wanted, test_town_council_hall, test_small_crown, test_dg_bot_e2e, test_errands_walked, test_life_dungeon_defeat, test_n_time_e2e, test_plot_expose, test_sk_magic_places, test_take_over_lord, test_two_journeys, test_w_haggle_live, test_we_camp_journey, test_horse_river_country, test_life_captive, test_n_land_e2e, test_vault_journey, test_dg_works_e2e, test_life_sentence, test_n_share_e2e, test_sk_magic_foes, test_w_craft_live, test_war_is_named, test_life_bond, test_ws9_census_valley, test_db_history, test_w_brew_pays
 
 
 ### test_life_thief_country: failing lines
@@ -38,3 +38,4 @@ FAIL LP4 the P soak's bands hold over 30 days (14 bands)  [["S16"]]
 - test_mouths_walked was stopped or killed for memory four times by 19:24 UTC, each time by my own work beside it (preview, dungeon walks, probes). No verdict; it runs again.
 - **test_life_thief_country: TH7 and TH8 are OLD,** the same words on 86ae59887d (RES_1229_222413_lead-core_gt7, and others since), red in every run seen; TH6 is green here. Not run again.
 - **test_mouths_walked: OLD, but a fault of the GAME that still stands:** at cave_mouth entrance_site_3 (seed 2) he stops 2.25 m short, at (-823.5, 35.8, 300.0), with nothing before him; the other 11 mouths are walked in and out. The same mouth and place on 86ae59887d (RES_1229_222413_lead-core_gt8), and he was held there on 9ea60e94 already (RES_1225_182733_z-b10-gate_gt6), though he then went on. Not run again.
+- **test_z_long_play LP4, band S16: known, but GROWING.** Static memory late in the 30 days: 1,607 KB a day here (2,881.4 to 2,903.3 MB), 128 allowed. Earlier on the hub: 362 and 777 KB a day, the latter with 1,563 MB in all. The other 13 bands and 10 rows are green. It is no matter of a full machine; one run on 86ae59887d is put at the end of the list, to see how much of it came with this round.
