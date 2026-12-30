@@ -20,9 +20,13 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 | The six wishes, in Belorgard and in a village | `claude/cloud-n-wishes` (on `cloud-n-wedhome` + `cloud-z-r29` 4156164b19) | **WIP, batch 12.** All six can be had in a village; `docs/cloud/n/reach/wishes.md` on the branch says what each was and is, and for PR where the prices and places are read |
 | The household | `claude/cloud-n-household` | WIP: guests at a wedding, a child one sees, their own hours, an illness and a death |
 
-- **By keys in Belabrook (seed 1), green once each:** a stead bought at the village's papers, its house entered, a steward, the week's count, F5 and F9; a stall of his own with a hand, sold up; the ride with the cart, paid there. A village house bought and lived in: seed 2, 6 of 6. **Red and mended, running again:** the estate lost for its debts, the cart's load over a save, the wood's sale.
+- **By keys, green:** in Belabrook (seed 1) an estate from the deed to its loss and a sale, the cart over F5 and F9, the wood; earlier the shop and the ride with the cart; seed 2 the estate, the cart, the ride, and the house 6 of 6. **All five planted faults red.** Rules 11 of 11.
+- **Belorgard:** the estate bought at the stone and its house entered, a house sold back: green. Its chest over F5 and F9: not proved yet, the test did not open it.
 - **What was missing:** a village house had no room for its owner; the manor was a paper in Belorgard only, without a house, a sale or an end; a cart and the pines were nowhere but in Belorgard and Halungard.
-- **A fault of the game, cured there:** the week's dues set an estate's debt to nothing, so no estate could ever owe.
+- **Two faults of the game, cured there:** the week's dues set an estate's debt to nothing, and raiders who came to an estate in debt paid it. No estate could be lost.
+- **INTERFACE's page:** `ValleyHoldings.holdings(session, slot)` is written and pushed, **not run yet**; `household(session, slot)` comes with the household. Batch 13.
+- **`test_life_house_inside`** stopped at its first row since the country is on (GT5 had it red on the base too): it looks at Belorgard's houses again; running.
+- **To PR, from WE's letter:** `test_z_stations_purse` SA3 names the ending `hungry_night` in `BOUNTY_KINDS`; that is the hungry dark's, not N's. Not run by me.
 - Changes in others' files, small: `voxel_craft.gd` (a town house says where its hearth and beds are used from), `inn_room.gd`, `property_deeds.gd`, `valley_manor*.gd`, `valley_homes*.gd`, `valley_house_room.gd`. No `chronicle/`. Scripts under `world/` changed, so the caches want the lead's bake.
 
 ## Now, twelfth session (30 December; kept true)
