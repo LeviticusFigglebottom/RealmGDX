@@ -1,4 +1,4 @@
-# Result 1230_155715_worldgen_gt4 (part, 16:10 UTC, 5 to come)
+# Result 1230_155715_worldgen_gt4 (part, 16:11 UTC, 5 to come)
 - branch: claude/prod-worldgen-four-try3; run on be583258; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 1 pass, 2 not green; SCRIPT ERROR 0
 
@@ -7,6 +7,7 @@
 - test_quarter_edge: green (100 s).
 - **test_settlement_animals: 52 of 53. Both rows that were red on try1 are cured:** seed 1's hamlet_5 (grain; its centre is a green now, no fold) has a cow, and nobody stands in a wall in hamlet_4. Red is one of the same kind elsewhere: seed 2, settlement_hamlet_5, worst 0.00 m past the fence, so one stands in a wall.
 - **test_settlement_looks: red as on try1, the same 33 faults (the first twelve word for word), now all printed below. All 33 are an inn: "inn grows FORM, variant V".** They go over twelve forms (roundhouse 8, villa 8, burrow 4, yurt 4, townhouse 3, ...) and three variants, so it is no single form: 33 of the 40 or so inns of eight seeds do not pass the row's pairing.
+  The row (test_settlement_looks.gd:98) lets an inn have the variant's own model or the one that `SettlementCity.culture_rules(rules, culture, tier).swap[type]` names. So for these 33 that swap is empty or another: by reading, not tried, the place takes its inn's form from its people by another road than `swap` for its tier (hamlets and villages of quarters), or it asks with another tier than `rec.tier`.
 
 Every FAIL line uncut, with the indented lines before it:
 
