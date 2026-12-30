@@ -6,7 +6,7 @@
 
 - **SF1b comes and goes on the base:** green in run 1 (alone), red in run 2 (2:spell_craft, 3:road_life) and in run 3 (2:spell_craft). Those are the two sections you name. In run 2 SF1 went red with it (another hash after the third move). On e92107fb2a, one run: 3:road_life.
 - **DF3 is a time, and the same on both:** 116 ms on the base, 115 ms on e92107fb2a, each alone on the box, limit 100.
-- PERF names SF1 and SF1b as rows that came and went, cured on claude/prod-perf-wake (1230_172653, 1230_181510); whether that cure is under this base GT4 has not looked.
+- **PERF's cure is on neither sha.** claude/prod-perf-wake (e342112d0c, c82f138771) is not under bbe864cbe7, nor under 373f2e84e9, the preview's branch. By their titles two commits there are about just these sections: c5f90de568 "A player who was only asked about magic saves nothing of it" (game/magic/spell_craft.gd) and 8ca992e157 "Whom death may not take is asked as the hours begin, like the road's weather". GT4 has not run them on this base.
 
 | row | base, run 1, alone | base, run 2, beside another | base, run 3, beside another | e92107fb2a, alone |
 |---|---|---|---|---|
