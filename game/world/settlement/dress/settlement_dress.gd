@@ -1854,7 +1854,7 @@ static func build(st: Dictionary, sites: Object, node: Node3D, faces: PackedVect
 		var cells: PackedVector2Array = ch["cells"]
 		var ys: PackedFloat32Array = ch["ys"]
 		var kind := String(ch["kind"])
-		if kind == "fence" or kind == "wattle":
+		if (kind == "fence" or kind == "wattle") and RegionSwitch.rails():
 			var foot := func(x: float, z: float) -> float:
 				var near := INF
 				var y0 := 0.0
@@ -1883,8 +1883,11 @@ static func build(st: Dictionary, sites: Object, node: Node3D, faces: PackedVect
 			var ends := q == 0 or q == chain.size() - 1
 			var hsh := int(VoxelOverworld._h2(c2.x, c2.y, int(ch["seed"]) + 77) * 1000.0)
 			var pick: Array = []
-			if ends and kind != "wall":
-				pick = [craft.boundary_piece("rail_post", 0), 0, 0.9]
+			if kind == "wattle":                     # (before the rails: hurdle by hurdle, turned along the run)
+				var nb := chain[q + 1] if q + 1 < chain.size() else (chain[q - 1] if q > 0 else c2)
+				pick = [DressProps.wattle(craft, hsh % 3), 0 if nb.y == c2.y else 1, 1.1]
+			elif ends and kind != "wall":
+				pick = [craft.boundary_piece("rail_post" if RegionSwitch.rails() else "fence_post", 0), 0, 0.9]
 			else:
 				pick = VoxelOverworld.boundary_pick(craft, kind, chain, q, hsh)
 			if pick.is_empty():

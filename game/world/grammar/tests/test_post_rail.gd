@@ -199,7 +199,7 @@ func _run() -> void:
 	var whole_seen := {}
 	var on := func(x: float, z: float) -> float: return f.height_range(x, z, 0.25, 0.25).x
 	for run: Dictionary in bel.site_plan.get(&"runs"):
-		if String(run["type"]) != "fence":
+		if String(run["type"]) != "rail":
 			continue
 		runs += 1
 		old += _old(_stair(run["pts"]))
@@ -226,7 +226,7 @@ func _run() -> void:
 	_ok("D", idle.is_empty() and float(s["m"]) > 0.0 and whole_m > float(s["m"]), "rails by the trails only before a drop, end to end: %.0f m; (fault) with every run railed %.0f m; for nothing: %s" % [s["m"], whole_m, ", ".join(idle)])
 	var tips: Array[Vector3] = []
 	for run2: Dictionary in bel.site_plan.get(&"runs"):
-		if String(run2["type"]) == "fence":
+		if String(run2["type"]) == "rail":
 			for laid2: Dictionary in VoxelOverworld.fences_of(run2["pts"], f, {}):
 				var sp2 := PostRail.spots(laid2)
 				tips.append_array([sp2[0], sp2[-1]])

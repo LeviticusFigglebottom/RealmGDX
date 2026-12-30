@@ -10,6 +10,7 @@ extends Node3D
 ## width]]}. Its flock names it with "pen".
 
 const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
+const Overworld := preload("res://world/grammar/voxel_overworld.gd")
 const PostRail := preload("res://world/grammar/post_rail.gd")
 const CELL := 0.5
 const SOLID_H := 0.95
@@ -50,6 +51,7 @@ func _build(id: String, c: Vector2, half: Vector2, gates: Array, craft: Object, 
 	var gaps := 0
 	var placed := 0
 	var origin := Vector3(c.x, 0.0, c.y)
+	var rails := RegionSwitch.rails()             # an older journey's pens stand piece by piece, as they did
 	var rim := {"n": [], "e": [], "s": [], "w": []}      # the middles of each side's cells that stand, west to east or north to south
 	for side: String in ["n", "e", "s", "w"]:
 		var along := Vector2(1, 0) if side in ["n", "s"] else Vector2(0, 1)
@@ -76,8 +78,16 @@ func _build(id: String, c: Vector2, half: Vector2, gates: Array, craft: Object, 
 				from = k
 			var p := c + out * (half.y if along.x > 0.0 else half.x) + along * float(k) * CELL
 			var hr: Vector2 = field.call(&"height_range", p.x, p.y, 0.25, 0.25)
-			(rim[side] as Array).append(p)
-			pieces.append({"pen": id, "pos": Vector3(p.x, hr.x, p.y), "post": false})
+			var post := not rails and (first or last or k % 4 == 0 or absi(k) == n)
+			var spot := Vector3(p.x, hr.x, p.y)
+			if rails:
+				(rim[side] as Array).append(p)
+			else:
+				if visuals:
+					var arr: Array = craft.call(&"boundary_piece", "fence_post" if post else "fence_rail_x", 0 if post else absi(k) % 2)
+					batch.add_arrays(arr, Transform3D(Basis(Vector3.UP, 0.0 if along.x > 0.0 else PI * 0.5), spot - origin))
+				Overworld._box_faces(faces, spot - origin - Vector3(0.25, 0.25, 0.25), spot - origin + Vector3(0.25, SOLID_H, 0.25))
+			pieces.append({"pen": id, "pos": spot, "post": post})
 			placed += 1
 			if last and nav != null:
 				var mid := c + out * (half.y if along.x > 0.0 else half.x) + along * float(from + k) * 0.5 * CELL

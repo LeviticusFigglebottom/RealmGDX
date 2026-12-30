@@ -83,6 +83,12 @@ func _run() -> void:
 			for z in int(lot[2]) + 4:
 				for y in range(GY, GY + int(lot[1])):
 					other += int(va.get_voxel(x, y, z) != vb.get_voxel(x, y, z))
+		var short := [0, 0]                    # columns that stand on the ground and do not go down to the volume's floor, with and without
+		for x in int(lot[0]) + 4:
+			for z in int(lot[2]) + 4:
+				short[0] += int(vb.get_voxel(x, GY - 1, z) != 0 and vb.get_voxel(x, 0, z) == 0)
+				short[1] += int(va.get_voxel(x, GY - 1, z) != 0 and va.get_voxel(x, 0, z) == 0)
+		_ok("NL4", int(short[0]) == 0 and int(short[1]) > 0, "%s: %d columns of its foot end above the volume's floor, %d before (the planted case)" % [kind, short[0], short[1]])
 		_ok("NL1", now == 0 and other == 0, "%s: %d columns of lawn under its eaves, %d before; %d voxels of the house changed" % [kind, now, was, other])
 		if kind == "brewery":
 			_ok("NL2", was > 50, "planted: without `eaves` the brewery lies on its slab: %d columns" % was)

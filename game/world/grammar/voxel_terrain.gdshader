@@ -367,7 +367,7 @@ ivec2 paved_edge(vec3 wp, int own, float px) {
 	float need = 0.47 + (h2(id + 3.0) - 0.5) * 0.30 + (vnoise(stone.xy * 0.9 + 17.0) - 0.5) * 0.34;
 	if (sum > need && (stone.z < 0.5 || sum > need + 0.22)) {
 		int state = pave - pave / 4 * 4;
-		return ivec2(pave / 4 * 4 + (sum < need + 0.26 && h2(id + 11.0) < 0.45 ? 2 : state), sum < need + 0.16 ? 1 : 0);
+		return ivec2(pave / 4 * 4 + (sum < need + 0.26 && h2(id + 11.0) < 0.6 && vnoise(v * 0.4 + 31.0) > 0.52 ? 2 : state), sum < need + 0.16 ? 1 : 0);
 	}
 	// Between and beside the last stones the ground is trodden, in patches; turf comes up to it where nobody steps.
 	bool trod = sum > 0.16 + 0.36 * vnoise(floor(wp.xz * 8.0 + 0.002) / 8.0 * 1.7 + 5.0) + 0.12 * h2(floor(v / 2.0));
