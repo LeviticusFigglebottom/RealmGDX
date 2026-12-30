@@ -1,7 +1,7 @@
 extends SceneTree
 ## A stall of his own on the square (cloud W) in the guild's eyes (cloud X, TownGuild "his own stall on the square"), by the houses'
 ## own cards; New Journey, the near country.
-##   GS1  where a stall's trade has a hall, the row that lets the place says what a member pays; the price is the plain one
+##   GS1  in a town with a guildhall the row that lets the place says what a member pays; the price is the plain one
 ##   GS2  on the roll the same row is cheaper, and what it says of others is so. PLANTED: a badge that moves no price is caught by the same rule
 ##   GS3  he takes it: his purse pays what the row said, the week's rent is the member's, the hall speaks of his stall
 ##   GS4  F5 and F9 keep the rent and what the guild makes of it
@@ -68,7 +68,7 @@ func _row() -> Dictionary:
 		return {}
 	for r: Dictionary in c.tl().last_card.get("choices", []):
 		if String(r["id"]) == "own:pitch:%s:%s" % [sid, kind]:
-			var down := RegEx.create_from_string("\\((\\d+) copper down").search(String(r["text"]))
+			var down := RegEx.create_from_string("\\((\\d+) coppers? down").search(String(r["text"]))
 			var rent := RegEx.create_from_string("then (\\d+) a week").search(String(r["hint"]))
 			return {"down": int(down.get_string(1)) if down != null else -1, "rent": int(rent.get_string(1)) if rent != null else -1,
 				"hint": String(r["hint"]), "on": bool(r["enabled"])}
@@ -96,13 +96,13 @@ func _find() -> bool:
 		if String(h["kind"]) != TownGuild.HALL:
 			continue
 		var t := String((_guild().halls(c.tl(), c.v, String(h["sid"])) as Dictionary).get(String(h["bid"]), ""))
-		for k: String in TownOwnTrade.pitch_kinds(c.tl().town_of(c.v, String(h["sid"]))):
-			print("    %s, %s: %s, a %s" % [h["name"], h["town"], t, k])
-			if k in TownGuild.kinds_of(t) and hall.is_empty():
-				hall = h
-				sid = String(h["sid"])
-				trade = t
-				kind = k
+		var kinds: Array = TownOwnTrade.pitch_kinds(c.tl().town_of(c.v, String(h["sid"])))
+		print("    %s, %s: %s; a stall may be %s" % [h["name"], h["town"], t, str(kinds)])
+		if hall.is_empty() and t != "" and not kinds.is_empty():
+			hall = h
+			sid = String(h["sid"])
+			trade = t
+			kind = String(kinds[0])
 	for b: Dictionary in c.tl().businesses(c.v):
 		if String(b["sid"]) == sid and host.is_empty() and String(b["kind"]) == own._host_kind(c.tl(), c.v, sid):
 			host = b
@@ -126,7 +126,7 @@ func _run() -> void:
 			seed_val = a.trim_prefix("seed=").to_int()
 	c.gate("GS0", await c.boot_seed(self, "guild_stall", seed_val, {}), "New Journey with the near country")
 	await c.pass_to_hour(10.0)
-	if not c.gate("GS0b", _find(), "a town whose hall is of a trade a stall may be of", "seed %d" % seed_val):
+	if not c.gate("GS0b", _find(), "a town with a guildhall and room for a stall", "seed %d" % seed_val):
 		quit(await c.end("GUILD_STALL"))
 		return
 	c.v.session.surfaces.credit_coin(_slot(), 600 - c.purse())
@@ -175,8 +175,8 @@ func _run() -> void:
 	_guild().stall_robbed(c.tl(), c.v, sid, goods)                      # STAGED: seen stealing from a stall of the trade
 	await _days(2)
 	e = _stall()
-	c.gate("GS5", quiet == 0 and int(e.get("rent", 0)) == more and _journal("costs %d copper a week" % more) == 1, "struck off, the rent goes up, and he is told once",
-		"%d told before; %s a week, told %d" % [quiet, str(e.get("rent", "-")), _journal("costs %d copper a week" % more)])
+	c.gate("GS5", quiet == 0 and int(e.get("rent", 0)) == more and _journal("costs %d " % more) == 1, "struck off, the rent goes up, and he is told once",
+		"%d told before; %s a week, told %d" % [quiet, str(e.get("rent", "-")), _journal("costs %d " % more)])
 
 	_roll()["out"] = int(TownLife.today(c.v)) - 1                       # STAGED: the season, not waited out
 	await _open(hall)
@@ -184,7 +184,7 @@ func _run() -> void:
 	c.tl().put_down()
 	await _days(1)
 	e = _stall()
-	c.gate("GS6", int(e.get("rent", 0)) == less and _journal("costs %d copper a week" % less) == 1, "taken back, it comes down again", str(e.get("rent", "-")))
+	c.gate("GS6", int(e.get("rent", 0)) == less and _journal("costs %d " % less) == 1, "taken back, it comes down again", str(e.get("rent", "-")))
 
 	_roll()["until"] = -1
 	_roll()["told"] = true

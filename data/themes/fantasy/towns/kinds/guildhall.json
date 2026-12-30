@@ -202,7 +202,7 @@
    "pitch_outcast": "The guild of {trade} remembers you, and so does the rent. On their roll you would pay {member} a week.",
    "pitch_now_less": "{name}: the place on the square costs {n} {money} a week from now on, not {was}.",
    "pitch_now_more": "{name}: the place on the square costs {n} {money} a week from now on. It was {was}.",
-   "pitch_yours": "{name} is of their trade and pays {n} {money} a week for its place."
+   "pitch_yours": "{name} on the square pays {n} {money} a week for its place."
   }
  }
 }
