@@ -217,6 +217,8 @@ func _words(world: DelveBotWorld, plans: Dictionary) -> void:
 ## The state word and the names of what nobody has tried (SitePuzzleStage.state_word, untouched), of one puzzle just entered.
 func _words_of(st: SitePuzzleStage, w: Dictionary, name: String, told: Dictionary) -> void:
 	var pid := String(w.id)
+	if bool(st.state_of(pid).solved):              # (an earlier family's turn in the same place has solved it)
+		return
 	var first := st.untouched(pid)
 	told.names = int(told.names) + first.size()
 	if first.is_empty() or Array(first).any(func(x: String) -> bool: return x.contains("{") or x == ""):
@@ -224,7 +226,7 @@ func _words_of(st: SitePuzzleStage, w: Dictionary, name: String, told: Dictionar
 	for p: Dictionary in w.pieces:
 		var id := "%s/%s" % [pid, String(p.id)]
 		var word := st.state_word(id)
-		var hidden: bool = String(p.kind) in ["pan", "weight", "tap", "plug", "gate"]
+		var hidden: bool = String(p.kind) in ["pan", "scale", "weight", "tap", "plug", "gate", "basin"]
 		told.states = int(told.states) + int(word != "")
 		if hidden != (word != "") or word.contains("{"):
 			(told.bad as Array).append("%s says '%s'" % [id, word])

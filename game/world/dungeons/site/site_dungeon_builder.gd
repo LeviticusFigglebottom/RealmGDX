@@ -1552,7 +1552,7 @@ class _B extends RefCounted:
 		var fy := int(rm.fy)
 		var hh := HEAD + 4
 		var low := bool(rm.get("relief", false)) and bool((rm.r as Dictionary).get("fine", false))              # a floor laid lower by hand is no hole: no causeway goes over it
-		var up: Dictionary = rm.get("raised", {}) if low else {}      # nor is one laid higher in the way: it is walked over, not cut through
+		var up: Dictionary = rm.get("ground_up", {}) if low else {}      # nor is one laid higher in the way: it is walked over, not cut through
 		var keep: Array = []
 		for pr: Rect2i in rm.props:
 			keep.append(pr.grow(1))

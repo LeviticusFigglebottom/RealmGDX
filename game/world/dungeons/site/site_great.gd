@@ -101,7 +101,7 @@ static func _ground(h: SiteShapes.Hand, x: int, z: int, up: int, g: StringName) 
 		h.b.put_id(x, fy + up - 1, z, int(h.b.floor_id(x, z, fy + up)))
 	else:
 		h.b.put(x, fy + up - 1, z, g)
-	(h.rm.get_or_add("raised", {}) as Dictionary)[Vector2i(x, z)] = up
+	(h.rm.get_or_add("ground_up", {}) as Dictionary)[Vector2i(x, z)] = up
 
 
 static func _dais(h: SiteShapes.Hand, rx: int, rz: int, levels: int, g: StringName) -> void:
