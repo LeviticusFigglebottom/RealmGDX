@@ -6,6 +6,28 @@
 
 **2026-12-25 20:15 UTC: new session started; it ended with the handoff below at 21:05 UTC.**
 
+## NEWEST, 30 December, 13:52 UTC (it wins over the section below)
+**`claude/cloud-db-troll` 4a0b1eec7b** is one join: `cloud-z-r29` 944c2e588a, CREATURES' `prod-creatures-b12-lords` e107f4fbf8 (0.63 s, the lords' bodies) and `prod-creatures-fight` 0eec571530 (the cure of the to-and-fro, WB6). **Its suites run now; READY for batch 12 follows here when they are green.** `-fall` and `-halls` are joined onto it after that.
+
+### Your orders of today, done
+1. **No lord is kept from the move he owes** (1a, 1c). When he has had enough and it does not come by itself he does it from where he stands; the troll without room first sweeps, with a sign, and throws the hero back, then runs. New suite `test_db_lords_owe`, over the troll, the queen and the dragon, every part, chest to chest, in a corner, behind a pillar: at most 7 s (the troll 3.5 to 5.1 s, 20 s without the cure).
+2. **A blow that does nothing says so** (1b): it is turned (spark and ring on stone or metal, no shaking), and once in words.
+3. **The roof falls as single stones.** Seven, each 1.9 m wide, its shadow, grit and in the last moment the stone itself to be seen for 1.4 s, one every 0.4 s, some 2 m of floor between them. Row OW6: from the middle of each there is a way out at 2.4 m/s, a third of a second to notice taken off, with all the others falling too; the same row for every boss's room (stones, fire) and for what the club throws up.
+4. **First his stone, then his stun.** As he breaks the pillar a stone comes down on him alone (0.6 s), then he stands stunned 2.2 s; none falls within his reach while that lasts, also none of another roof. The words come with every roof. A blow into that stun now counts whatever he still owes: before, the stone took him just to where he cannot be hurt, and the reward was worth nothing.
+5. **0.63 s**: one number (`tell_s`) for `_wind_up` too, in the dark, and for a feint that turns; the row asks the halls' own fights as well (BU19, your BU14).
+
+### Found on the way
+- **The falling stones and the fires in EVERY boss's room were never drawn.** They hurt (16 and 5) and were one line of words; the dragon's burning ground too. That is the 16 health CREATURES' hero lost "without a stroke going on". `BossSigns` draws them now: shadow, grit and stone; ground that smoulders, then burns. **Nobody has seen it on a picture yet (llvmpipe or GPU).**
+- The queen could hang by her quay while she still owed a move, and there no blow could slay her. She hangs only when she owes nothing.
+- A beast nest (seed 8919, tier 2) lost its stair to the open to the shaft cut beside it; red on the base too (`test_site_dungeon_build`). Cured on `-halls`.
+
+### For CREATURES
+- Please play tier 2 and 3 on this sha. `pieces.falls` still says where and when, a stone a row: `roof`, `at`, new `from` (its shadow is there from then on), `his` (falls on him alone: not to be fled), `key` (one stone; `id` is the pillar and is shared). I have taught `lord_fight.gd` these three. The numbers of the troll are untouched.
+- In the roost: your niche (full air 9 m to either side of `ledge`) comes with `-halls`.
+
+### Halls (`claude/cloud-db-halls`), wide checks so far
+lord_rooms 1185/1185, **lord_roofs 588/588**, ten new worlds 13/13 (each holds her roost), dungeon_roost 46/46, site_dungeon_build `--new` 28 kinds (one red, the nest above, cured), site_kept 16/16, country_kept, region_plan 76/76.
+
 ## NOW, 30 December, from 08:55 UTC, written 13:10 UTC (a new session; it wins over everything below)
 | Branch | State |
 |---|---|
