@@ -62,14 +62,13 @@ func _run() -> void:
 	env.background_color = Color(0.62, 0.74, 0.86)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.75, 0.8, 0.9)
-	env.ambient_light_energy = 0.7
+	env.ambient_light_energy = 1.5
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	var we := WorldEnvironment.new()
 	we.environment = env
 	root.add_child(we)
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-38, -40, 0)
-	sun.light_energy = 1.3
+	sun.light_energy = 1.1
 	sun.light_color = Color(1.0, 0.95, 0.86)
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 220.0
@@ -77,7 +76,7 @@ func _run() -> void:
 	var ow := VoxelOverworld.new()
 	var mat := ow.material()
 	var glow := ow.glow_material()
-	for g: Array in [[Vector2(600, 600), Color(0.32, 0.42, 0.2), 0.0], [(seat["rect"] as Rect2).size, Color(0.47, 0.42, 0.33), 0.03]]:
+	for g: Array in [[Vector2(600, 600), Color(0.13, 0.19, 0.07), 0.0], [(seat["rect"] as Rect2).size, Color(0.24, 0.2, 0.14), 0.03]]:
 		var pl := MeshInstance3D.new()
 		var pm := PlaneMesh.new()
 		pm.size = g[0]
@@ -112,11 +111,12 @@ func _run() -> void:
 		bm.transform = Transform3D(Basis(Vector3.UP, float(int(q[1])) * PI * 0.5), Vector3((q[0] as Vector2).x, y0, (q[0] as Vector2).y))
 		root.add_child(bm)
 	print("seat_look: %s, %d parts, highest %.1f m, %s" % [people, n, top, str(seat["rect"])])
-	var out_dir := Vector2(0, 1)
 	var half: Vector2 = (seat["rect"] as Rect2).size * 0.5
-	out_dir = SettlementPlanner.SitePlan.turn(int(seat["rot"]), Vector2(0, 1))
+	var out_dir := SettlementPlanner.SitePlan.turn(int(seat["rot"]), Vector2(0, 1))
 	var deep := absf(out_dir.x) * half.x + absf(out_dir.y) * half.y
 	var side := Vector2(-out_dir.y, out_dir.x)
+	var from := out_dir * 0.8 + side * 0.55                      # the sun shines on the gate, from the left
+	sun.look_at_from_position(Vector3(from.x, 0.85, from.y), Vector3.ZERO)
 	var cam := Camera3D.new()
 	cam.far = 900.0
 	root.add_child(cam)
@@ -124,7 +124,7 @@ func _run() -> void:
 	var at := func(along: float, across: float, h: float) -> Vector3:
 		var p := mid + out_dir * along + side * across
 		return Vector3(p.x, y0 + h, p.y)
-	for v: Array in [["road", 42.0, at.call(deep + 62.0, 20.0, 4.0), at.call(0.0, 0.0, 6.0)], ["court", 68.0, at.call(deep - 5.0, 1.0, 1.7), at.call(-deep, 0.0, 4.5)], ["above", 45.0, at.call(deep + 38.0, 30.0, 52.0), at.call(-2.0, 0.0, 0.0)]]:
+	for v: Array in [["road", 42.0, at.call(deep + 46.0, 16.0, 3.0), at.call(0.0, 0.0, 6.0)], ["court", 68.0, at.call(deep - 5.0, 1.0, 1.7), at.call(-deep, 0.0, 4.5)], ["above", 45.0, at.call(deep + 38.0, 30.0, 52.0), at.call(-2.0, 0.0, 0.0)]]:
 		cam.fov = float(v[1])
 		cam.position = v[2]
 		cam.look_at(v[3])
