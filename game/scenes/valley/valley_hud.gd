@@ -1160,6 +1160,11 @@ var _sign := ""
 var _sign_told := ["", -INF]             # the last one and when: the same line comes by `notice` too and is not said twice
 static var planted_sign_waits := false   # tests only: it is a notice like any other, as before
 
+## Is `msg` the line of the sign that has just been given?
+func is_sign(msg: String) -> bool:
+	return String(_sign_told[0]) == VoiceWords.say(InputPrompt.fill(msg.strip_edges())) and _waits_t - float(_sign_told[1]) < SIGN_ECHO_S
+
+
 func show_sign(msg: String, lands_s: float) -> void:
 	var text := VoiceWords.say(InputPrompt.fill(msg.strip_edges()))
 	if _status_toast_panel == null or text == "" or planted_sign_waits:
