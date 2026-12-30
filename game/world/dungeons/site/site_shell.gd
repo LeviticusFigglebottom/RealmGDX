@@ -37,6 +37,8 @@ const LEAST := 2                       # no stone is planned narrower than this
 const JOINT := 0.14
 const EARTH := ["ddirt", "drock", "silt", "dmortar", "dcobble"]      # what lies in a floor of earth
 const TILE := 4
+const DAY := 110.0                     # leaves grow no further from the way in than this
+const LIVED := ["lair", "beast_nest", "dragon_roost", "warren", "cave"]      # theme-lint: ok (keys: the kinds of a level)
 
 var vol: VoxelVolume
 var look: Dictionary
@@ -53,6 +55,11 @@ var _dark := Color.BLACK               # earth, where it is damp and where it is
 var _light := Color.BLACK
 var _of := {}                          # what hangs: voxel id -> its group
 var _salt := 0
+var _scratch := {}                     # voxel -> true: chalk of a tell on a floor
+var _chalk := {}
+var _told: Array[AABB] = []            # where a tell is
+var _cold := false
+var _day := Vector3.INF                # the way in from the open: leaves grow near it alone
 
 
 ## The family of a level's kind, "" when its shell is left alone.
@@ -68,6 +75,15 @@ static func draw(built: Dictionary, off: Vector3, fam := "") -> Dictionary:
 	var out := {}
 	var shell := new()
 	shell._ready_for(built, LOOKS.get(f, {}))
+	var skin := {}
+	var natural := bool(built.get("natural", false))
+	if natural:                                        # the living rock of a cave: a skin of its own
+		var cave := SiteCave.new()
+		skin = SiteCave.draw(built, off, shell.kept, cave)
+		shell._cave_things(cave, built)
+	shell._marks(built)
+	shell._cold = String(built.get("kind", "")) == "ice_cavern"
+	shell._day = Vector3(built.get("entrance_pos", Vector3i.ZERO)) if int(built.get("level", 0)) == 0 else Vector3.INF
 	for h: Dictionary in built.get("hung", []):
 		shell._strand(h["at"], int(h["long"]), String(h["g"]))
 	for id: Variant in _sorted((built["rooms"] as Dictionary).keys() if LOOKS.has(f) else []):
@@ -95,13 +111,12 @@ static func draw(built: Dictionary, off: Vector3, fam := "") -> Dictionary:
 			out[h].cells = PackedInt32Array(got[h] as Array)
 		elif h.x >= 0 and h.y >= 0:                      # no stone of its own, only its neighbour's rim
 			out[h] = {arrays = [], cells = PackedInt32Array(got[h] as Array)}
-	if bool(built.get("natural", false)):              # the living rock of a cave: a skin of its own
-		var skin := SiteCave.draw(built, off, shell.kept)
-		for h2: Vector2i in skin:
-			if not out.has(h2):
-				out[h2] = {arrays = [], cells = PackedInt32Array()}
-			out[h2].rock = skin[h2].arrays
-			out[h2].cubes = skin[h2].cubes
+	for h2: Vector2i in skin:
+		if not out.has(h2):
+			out[h2] = {arrays = [], cells = PackedInt32Array()}
+		out[h2].rock = skin[h2].arrays
+		out[h2].cubes = skin[h2].cubes
+		out[h2].gone = skin[h2].get("gone", PackedInt32Array())
 	return out
 
 
@@ -118,6 +133,9 @@ static func hollow(vol: VoxelVolume, shell: Dictionary, at := Vector2i(-1, -1)) 
 		for i: int in p.get("cubes", PackedInt32Array()):
 			var lo := Vector3i(posmod(i, size.x), floori(i / float(lay)), floori(posmod(i, lay) / float(size.x)))
 			vol.fill_box(lo, lo + Vector3i.ONE * (SiteCave.CUBE - 1), 0)
+			any = true
+		for i2: int in p.get("gone", PackedInt32Array()):
+			vol.set_voxel(posmod(i2, size.x), floori(i2 / float(lay)), floori(posmod(i2, lay) / float(size.x)), 0)
 			any = true
 	return was if any else PackedByteArray()
 
@@ -162,6 +180,8 @@ func _ready_for(built: Dictionary, p_look: Dictionary) -> void:
 				_floor[int(id)] = name
 			if name in EARTH:
 				_soil[int(id)] = name
+			if name == "chalk":
+				_chalk[int(id)] = true
 			if name in HANGS:
 				_of[int(id)] = name
 		if not cs.is_empty():
@@ -173,11 +193,61 @@ func _ready_for(built: Dictionary, p_look: Dictionary) -> void:
 				_dark = by[0] * 0.85
 				_light = by[by.size() - 1] * 1.05
 			_kinds[name] = FineCraft.WOOD if name in ["dtimber", "dplank", "root", "hmoss"] else FineCraft.STONE
-	var o := Vector3(built.get("origin", Vector3i.ZERO))
 	for b: Dictionary in built.get("blockers", []):
-		kept.append(AABB(Vector3(b["lo"]) + o, Vector3(b["hi"]) - Vector3(b["lo"])).grow(2.0))
-	for q: Dictionary in built.get("keep_wall", []):      # niches, tells, plates, riddles: in the level's own cells, hi not counted
-		kept.append(AABB(Vector3(q["lo"]), Vector3(q["hi"]) - Vector3(q["lo"])).grow(1.0))
+		if String(b["kind"]) != "secret":              # (a wall one can go through looks like the wall: open() cuts the way)
+			kept.append(_box_of(b, built).grow(2.0))
+	for q: Dictionary in built.get("keep_wall", []):      # niches, plates, riddles: in the level's own cells, hi not counted
+		if String(q["what"]) != "tell":                # (a tell is drawn: _marks)
+			kept.append(AABB(Vector3(q["lo"]), Vector3(q["hi"]) - Vector3(q["lo"])).grow(1.0))
+	for q2: Dictionary in built.get("keep_wall", []):
+		if String(q2["what"]) == "tell":
+			_told.append(AABB(Vector3(q2["lo"]), Vector3(q2["hi"]) - Vector3(q2["lo"])))
+
+
+static func _box_of(b: Dictionary, built: Dictionary) -> AABB:
+	var lo := Vector3((b["lo"] as Vector3i) - (built.get("origin", Vector3i.ZERO) as Vector3i))
+	return AABB(lo, Vector3((b["hi"] as Vector3i) - (b["lo"] as Vector3i)))
+
+
+## A secret way was opened: the stones and the skin over it go, in every piece they reach into.
+static func open(built: Dictionary, id: String, off: Vector3) -> void:
+	var shell: Dictionary = built.get("shell", {})
+	var size := (built["volume"] as VoxelVolume).get_size()
+	var lay := size.x * size.z
+	for b: Dictionary in built.get("blockers", []):
+		if String(b["id"]) != id or String(b["kind"]) != "secret":
+			continue
+		var way := _box_of(b, built).grow(1.0)
+		var drawn := AABB((way.position + off) * S, way.size * S)
+		for p: Dictionary in shell.values():
+			for w: String in ["arrays", "rock"]:
+				var a: Array = p.get(w, [])
+				if not a.is_empty():
+					p[w] = _without(a, drawn)
+			var cubes := PackedInt32Array()
+			for i: int in p.get("cubes", PackedInt32Array()):
+				var lo := Vector3(posmod(i, size.x), floori(i / float(lay)), floori(posmod(i, lay) / float(size.x)))
+				if not way.intersects(AABB(lo, Vector3.ONE * SiteCave.CUBE)):
+					cubes.append(i)
+			p["cubes"] = cubes
+
+
+## Drawn arrays without the triangles that reach into `box`.
+static func _without(a: Array, box: AABB) -> Array:
+	var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var left := PackedInt32Array()
+	var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] is PackedInt32Array else PackedInt32Array(range(vs.size()))
+	for t in range(0, ix.size() - 2, 3):
+		var t0 := vs[ix[t]]
+		if not box.intersects(AABB(t0, Vector3.ZERO).expand(vs[ix[t + 1]]).expand(vs[ix[t + 2]]).grow(0.001)):
+			left.append_array([ix[t], ix[t + 1], ix[t + 2]])
+	if left.size() == ix.size():
+		return a
+	if left.is_empty():
+		return []
+	var out := a.duplicate()
+	out[Mesh.ARRAY_INDEX] = left
+	return out
 
 
 ## Four quiet shades of a group: the static of the voxels came from shades far apart lying side by side.
@@ -197,7 +267,7 @@ static func _one(c: Color) -> Array[Color]:
 
 
 func _bare(c: Vector3i, n: Vector3i, of: Dictionary, near: Array[AABB]) -> bool:
-	if not of.has(vol.get_voxel(c.x, c.y, c.z)) or vol.get_voxel(c.x + n.x, c.y + n.y, c.z + n.z) != 0:
+	if not (of.has(vol.get_voxel(c.x, c.y, c.z)) or _scratch.has(c)) or vol.get_voxel(c.x + n.x, c.y + n.y, c.z + n.z) != 0:
 		return false
 	for k in range(1, 4):                              # (a thin wall may be worked from its other side too)
 		if vol.get_voxel(c.x - n.x * k, c.y - n.y * k, c.z - n.z * k) == 0:
@@ -260,7 +330,7 @@ func _face(from: Vector3i, u: Vector3i, v: Vector3i, n: Vector3i, wide: int, hig
 			var c := from + u * i + v * j
 			if _bare(c, n, of, near):
 				bare[j * wide + i] = 1
-				var g := String(of[vol.get_voxel(c.x, c.y, c.z)])
+				var g := String(of.get(vol.get_voxel(c.x, c.y, c.z), "dmortar"))
 				most[g] = int(most.get(g, 0)) + 1
 			elif vol.get_voxel(c.x, c.y, c.z) == 0:
 				gone[j * wide + i] = 1
@@ -407,13 +477,32 @@ func _lay(o: Vector3, u: Vector3, v: Vector3, n: Vector3, at: Rect2, gap: Array,
 		edge = 0.25
 		gain *= 1.12
 	edge = minf(edge, minf(u1 - u0, v1 - v0) * 0.25)
-	fc.block(role, o, u, v, n, u0 + float(gap[0]), v0 + float(gap[1]), u1 - float(gap[2]), v1 - float(gap[3]), deep, edge, t, gain)
+	# (its edge is worked off where the stone itself ends; where a pillar, a carpet, a shelf stands on it, it goes on under that)
+	var kind := float(fc.kinds.get(role, FineCraft.STONE))
+	var face := fc.col(role, t, gain)
+	var worn := fc.col(role, t, gain * 0.45)
+	var foot: Array[Vector3] = []
+	var top: Array[Vector3] = []
+	for c4: Array in [[u0, v0, 0, 1, 1.0, 1.0], [u1, v0, 2, 1, -1.0, 1.0], [u1, v1, 2, 3, -1.0, -1.0], [u0, v1, 0, 3, 1.0, -1.0]]:
+		var gu := float(gap[int(c4[2])])
+		var gv := float(gap[int(c4[3])])
+		foot.append(o + u * (float(c4[0]) + gu * float(c4[4])) + v * (float(c4[1]) + gv * float(c4[5])))
+		top.append(o + u * (float(c4[0]) + (gu + (edge if gu > 0.0 else 0.0)) * float(c4[4])) + v * (float(c4[1]) + (gv + (edge if gv > 0.0 else 0.0)) * float(c4[5])) + n * deep)
+	fc.quad(top[0], top[1], top[2], top[3], n, face, face, face, face, kind)
+	for s: Array in [[0, 1, 1, -v], [1, 2, 2, u], [2, 3, 3, v], [3, 0, 0, -u]]:
+		if float(gap[int(s[2])]) > 0.0:
+			var i := int(s[0])
+			var e := int(s[1])
+			fc.quad(foot[i], foot[e], top[e], top[i], (n * edge + (s[3] as Vector3) * deep).normalized(), worn, worn, face, face, kind)
 
 
 ## A root or a strand of moss from the roof, `long` voxels down from `at`: a stem that winds and thins, with side roots or small leaves. It
 ## stays within a voxel and a half of the strand it stands for.
 func _strand(at: Vector3i, long: int, g: String) -> void:
 	var n := 0
+	while long > 0 and String(_of.get(vol.get_voxel(at.x, at.y, at.z), "")) != g:      # (its head was built over)
+		at.y -= 1
+		long -= 1
 	while n < long and String(_of.get(vol.get_voxel(at.x, at.y - n, at.z), "")) == g:       # (what was built through it later is left)
 		n += 1
 	if n < 1 or not _shades.has(g):
@@ -423,11 +512,19 @@ func _strand(at: Vector3i, long: int, g: String) -> void:
 		_cells[at - Vector3i(0, k, 0)] = true
 	_salt = absi(at.x * 131 + at.z * 57)
 	var p := Vector3(at) + Vector3(0.5, 1.15, 0.5)
-	var root := g == "root"
+	var leaves := g == "hmoss" and not _cold and Vector2(at.x - _day.x, at.z - _day.z).length() < DAY
+	if g == "hmoss" and _cold:
+		_cone(p + Vector3.UP * 0.6, float(n) * lerpf(0.7, 1.15, _dice(9, 1)), lerpf(0.35, 0.9, _dice(9, 2)), Color(0.66, 0.80, 0.92), 5)      # theme-lint: ok (an icicle, no skin)
+		return
+	if g == "hmoss" and not leaves:                    # no light, no leaf: a bare root here and there
+		if _dice(9, 3) > 0.4:
+			return
+		g = "root" if _shades.has("root") else g
+	var root := not leaves
 	var steps := maxi(2, ceili(n / 2.5))
 	var each := (float(n) + 0.15) / float(steps)
 	var thick := lerpf(0.22, 0.44, _dice(5, 2)) if root else 0.12
-	var tone := fc.col(g, _dice(3, 1), lerpf(0.8, 1.1, _dice(7, 4)))
+	var tone := fc.col(g, _dice(3, 1), lerpf(0.8, 1.1, _dice(7, 4)) * (0.55 if root else 1.0))
 	for i in steps:
 		var q := Vector3(at.x + 0.5 + (_dice(i, 11) - 0.5) * 1.5, p.y - each, at.z + 0.5 + (_dice(i, 13) - 0.5) * 1.5)
 		var r0 := thick * (1.0 - float(i) / float(steps) * 0.75)
@@ -455,6 +552,169 @@ func _strand(at: Vector3i, long: int, g: String) -> void:
 		p = q
 
 
+## A cone from the roof, flowing: dripstone, or an icicle.
+func _cone(top: Vector3, long: float, r0: float, c: Color, sides: int) -> void:
+	var rings := maxi(3, ceili(long / 3.0))
+	var was: Array[Vector3] = []
+	var lean := Vector3(_dice(41, 1) - 0.5, 0.0, _dice(41, 2) - 0.5) * r0 * 0.6
+	for j in rings + 1:
+		var t := float(j) / float(rings)
+		var wide := r0 * (pow(1.0 - t, 0.8) + 0.5 * maxf(0.0, 0.25 - t) * 4.0) * lerpf(0.86, 1.14, _dice(j, 43))
+		var now: Array[Vector3] = []
+		for s in sides:
+			var a := TAU * float(s) / float(sides) + _dice(s, 47) * 0.4
+			now.append(top + lean * t - Vector3.UP * long * t + Vector3(cos(a), 0.0, sin(a)) * wide * lerpf(0.8, 1.2, _dice(s, 45)))
+		if j > 0:
+			for s2 in sides:
+				var e := posmod(s2 + 1, sides)
+				var m := (now[s2] + now[e] + was[s2] + was[e]) * 0.25
+				var n := (was[e] - was[s2]).cross(was[s2] - now[s2])
+				var out := Vector3(m.x - top.x - lean.x * t, 0.0, m.z - top.z - lean.z * t)
+				if n.length_squared() < 1e-8:
+					n = out
+				n = n.normalized() * (1.0 if n.dot(out) >= 0.0 else -1.0)
+				var k := lerpf(0.82, 1.1, _dice(s2 + j * 9, 49))
+				var q := Color(c.r * k, c.g * k, c.b * k, c.a)
+				_tri(was[s2], was[e], now[e], n, q, FineCraft.STONE)
+				_tri(was[s2], now[e], now[s2], n, q, FineCraft.STONE)
+		was = now
+
+
+## A stone broken from the wall, half sunk.
+func _rubble(p: Vector3, big: float, c: Color) -> void:
+	var turn := _dice(61, 1) * TAU
+	var x := Vector3(cos(turn), 0.0, sin(turn)) * big
+	var z := Vector3(-sin(turn), 0.0, cos(turn)) * big * lerpf(0.55, 0.95, _dice(61, 2))
+	var tall := big * lerpf(0.45, 0.9, _dice(61, 3))
+	var ps: Array[Vector3] = []
+	for k in 8:
+		var way := x * (1.0 if k & 1 == 1 else -1.0) + z * (1.0 if k & 2 == 2 else -1.0)
+		ps.append(p + way * lerpf(0.55, 1.0, _dice(k, 63)) * (0.62 if k > 3 else 1.0) + Vector3.UP * (tall * lerpf(0.6, 1.2, _dice(k, 65)) if k > 3 else -0.5))
+	for f: Array in [[4, 5, 7, 6], [0, 1, 5, 4], [2, 3, 7, 6], [0, 2, 6, 4], [1, 3, 7, 5]]:
+		var a: Vector3 = ps[f[0]]
+		var b: Vector3 = ps[f[1]]
+		var d: Vector3 = ps[f[2]]
+		var e: Vector3 = ps[f[3]]
+		var n := (d - a).cross(e - b).normalized()
+		if n.dot((a + b + d + e) * 0.25 - (p + Vector3.UP * tall * 0.3)) < 0.0:
+			n = -n
+		var k2 := lerpf(0.8, 1.15, _dice(int(f[0]) + int(f[2]) * 3, 67))
+		var q := Color(c.r * k2, c.g * k2, c.b * k2, c.a)
+		_tri(a, b, d, n, q, FineCraft.STONE)
+		_tri(a, d, e, n, q, FineCraft.STONE)
+
+
+## What lies and hangs in a cave: broken stone along the wall's foot, grit, dripstone, bones where something feeds.
+func _cave_things(cave: RefCounted, built: Dictionary) -> void:
+	var tint: PackedColorArray = cave.get("_tint")
+	var lived := String(built.get("kind", "")) in LIVED
+	var bone: Array = _shades.get("bone", [])
+	for f: Array in cave.get("foot"):
+		var p: Vector3 = f[0]
+		_salt = absi(int(p.x) * 131 + int(p.z) * 57 + int(p.y) * 7)
+		if _dice(1, 1) > 0.5:
+			continue
+		_at_piece(p)
+		var many := 1 + int(_dice(1, 2) * 3.5)
+		for k in many:
+			_salt += 1013
+			var big := lerpf(0.4, 1.3, _dice(2, 3)) if k > 0 else lerpf(0.9, 4.2, pow(_dice(2, 3), 2.0))
+			_rubble(p + Vector3(_dice(3, 1) - 0.5, 0.0, _dice(3, 2) - 0.5) * (4.0 if k == 0 else 9.0), big, tint[int(f[1])] * 1.1)
+	for g: Array in cave.get("floor_"):
+		var p2: Vector3 = g[0]
+		_salt = absi(int(p2.x) * 113 + int(p2.z) * 71 + int(p2.y) * 5)
+		_at_piece(p2)
+		if lived and not bone.is_empty() and _dice(5, 5) < 0.2:
+			for k2 in 2 + int(_dice(5, 6) * 3.0):
+				_salt += 1009
+				var a := _dice(6, 1) * TAU
+				var way := Vector3(cos(a), 0.0, sin(a)) * lerpf(1.2, 3.0, _dice(6, 2))
+				var mid := p2 + Vector3(_dice(6, 3) - 0.5, 0.0, _dice(6, 4) - 0.5) * 6.0 + Vector3.UP * 0.1
+				var white: Color = bone[int(_dice(6, 5) * (bone.size() - 0.01))]
+				_stem(mid - way, mid + way, 0.24, 0.20, white, FineCraft.STONE)
+				_stem(mid - way * 1.12, mid - way * 0.88, 0.42, 0.30, white, FineCraft.STONE)
+				_stem(mid + way * 0.88, mid + way * 1.12, 0.28, 0.40, white, FineCraft.STONE)
+		else:
+			_rubble(p2, lerpf(0.25, 0.8, _dice(5, 7)), tint[int(g[1])])
+	for h: Array in cave.get("roof"):
+		var p3: Vector3 = h[0]
+		_salt = absi(int(p3.x) * 97 + int(p3.z) * 61)
+		_at_piece(p3)
+		var most := float(h[1])
+		var c: Color = tint[int(h[2])] * 1.2
+		if bool(cave.get("cold")):
+			c = Color(0.62, 0.76, 0.88)                # theme-lint: ok (ice, no skin)
+		_cone(p3 + Vector3.UP * 1.5, minf(most, lerpf(9.0, 26.0, _dice(7, 1))), lerpf(1.8, 4.2, _dice(7, 2)), c, 8)
+		for k3 in 2 + int(_dice(7, 3) * 3.0):
+			_salt += 1019
+			var by := p3 + Vector3(_dice(8, 1) - 0.5, 0.0, _dice(8, 2) - 0.5) * 11.0
+			if _solid_over(by):
+				_cone(by + Vector3.UP * 1.5, minf(most, lerpf(3.0, 9.0, _dice(8, 3))), lerpf(0.6, 1.5, _dice(8, 4)), c, 6)
+
+
+func _solid_over(p: Vector3) -> bool:
+	return vol.get_voxel(int(p.x), int(p.y) + 1, int(p.z)) != 0 and vol.get_voxel(int(p.x), int(p.y) - 3, int(p.z)) == 0
+
+
+func _at_piece(p: Vector3) -> void:
+	_take_piece(Vector2i(floori(p.x / float(CHUNK)) * CHUNK, floori(p.z / float(CHUNK)) * CHUNK))
+
+
+## What tells of a secret, drawn as what it is: scratches where a floor was rubbed, one stone that sits proud in the wall. Nothing
+## else about the place differs from the wall beside it.
+func _marks(built: Dictionary) -> void:
+	for t: AABB in _told:
+		var lo := Vector3i(t.position)
+		var hi := Vector3i(t.end)
+		for y in range(lo.y, hi.y):
+			for z in range(lo.z, hi.z):
+				for x in range(lo.x, hi.x):
+					if not _chalk.has(vol.get_voxel(x, y, z)):
+						continue
+					_scratch[Vector3i(x, y, z)] = true
+					_salt = absi(x * 17 + z * 31)
+					var p := Vector3(x + 0.5, y + 1.04, z + 0.5)
+					_at_piece(p)
+					var a := 0.5 + (_dice(3, 3) - 0.5) * 0.5 + float(posmod(lo.x, 6))      # all one way: something was dragged
+					var way := Vector3(cos(a), 0.0, sin(a)) * lerpf(1.2, 2.6, _dice(3, 4))
+					var side := Vector3(-sin(a), 0.0, cos(a)) * 0.13
+					var pale := Color(0.62, 0.60, 0.55)      # theme-lint: ok (scratched stone, no skin)
+					_tri(p - way, p + side, p + way, Vector3.UP, pale)
+					_tri(p - way, p - side, p + way, Vector3.UP, pale)
+		if hi.y - lo.y < 4:
+			continue
+		var mid := t.get_center()
+		for b: Dictionary in built.get("blockers", []):
+			var box := _box_of(b, built)
+			if not box.has_point(mid):
+				continue
+			var along := box.size.x > box.size.z       # the wall runs along x
+			var u := Vector3(1, 0, 0) if along else Vector3(0, 0, 1)
+			for s: float in [-1.0, 1.0]:
+				var n := (Vector3(0, 0, 1) if along else Vector3(1, 0, 0)) * s
+				var q := mid
+				for k in 12:                           # to the face one sees
+					if vol.get_voxel(int(floorf(q.x)), int(floorf(q.y)), int(floorf(q.z))) == 0:
+						break
+					q += n
+				q -= n * 0.5
+				_at_piece(q)
+				_salt = absi(lo.x * 5 + lo.z * 3)
+				var c := Color(0.36, 0.29, 0.24)       # theme-lint: ok (another stone than its fellows, no skin)
+				var ps: Array[Vector3] = []
+				for e: Vector2 in [Vector2(-2.6, -1.5), Vector2(2.6, -1.4), Vector2(2.4, 1.5), Vector2(-2.5, 1.4)]:
+					ps.append(q + u * e.x + Vector3.UP * e.y)
+				var front := n * 0.55
+				_tri(ps[0] + front, ps[1] + front, ps[2] + front, n, c, FineCraft.STONE)
+				_tri(ps[0] + front, ps[2] + front, ps[3] + front, n, c, FineCraft.STONE)
+				for k2 in 4:
+					var g0 := ps[k2]
+					var g1 := ps[posmod(k2 + 1, 4)]
+					var out := ((g0 + g1) * 0.5 - q).normalized()
+					_tri(g0 - n * 2.0, g1 - n * 2.0, g1 + front, out, c * 0.6, FineCraft.STONE)
+					_tri(g0 - n * 2.0, g1 + front, g0 + front, out, c * 0.6, FineCraft.STONE)
+
+
 ## Three sides of a thin stem.
 func _stem(a: Vector3, b: Vector3, r0: float, r1: float, c: Color, kind: float) -> void:
 	for s in 3:
@@ -465,8 +725,8 @@ func _stem(a: Vector3, b: Vector3, r0: float, r1: float, c: Color, kind: float) 
 		FineCraft._four(fc.fm, a + u0 * r0, a + u1 * r0, b + u1 * r1, b + u0 * r1, (u0 + u1).normalized(), q, q, q, q, kind)
 
 
-func _tri(a: Vector3, b: Vector3, c: Vector3, n: Vector3, q: Color) -> void:
-	fc.fm.tri(a * S, b * S, c * S, n, q, q, q, Vector3(FineCraft.GRAINED, FineCraft.GRAINED, FineCraft.GRAINED), FineCraft.CLOTH, Vector2.ZERO)
+func _tri(a: Vector3, b: Vector3, c: Vector3, n: Vector3, q: Color, kind := FineCraft.CLOTH) -> void:
+	fc.fm.tri(a * S, b * S, c * S, n, q, q, q, Vector3(FineCraft.GRAINED, FineCraft.GRAINED, FineCraft.GRAINED), kind, Vector2.ZERO)
 
 
 func _plastered(p: Vector3) -> bool:

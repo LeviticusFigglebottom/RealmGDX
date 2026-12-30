@@ -146,6 +146,6 @@ void fragment() {
 	EMISSION = COLOR.rgb * glow;
 	ROUGHNESS = worked > 0.5 && abs(kind - 4.0) < 0.5 ? 0.55 : 0.94;      // forged things take a dull shine from a lamp
 	if (rock) {
-		ROUGHNESS = mix(0.94, 0.30, damp);
+		ROUGHNESS = mix(0.94, 0.58, damp);
 	}
 }

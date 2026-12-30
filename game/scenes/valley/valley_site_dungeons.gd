@@ -1576,6 +1576,7 @@ func sync_blockers(slot: int) -> Array:
 			continue
 		if clear_blocker(built, String(id)):
 			cleared[String(id)] = true
+			SiteShell.open(built, String(id), st.local_off)
 			done.append(String(id))
 			var foes: Variant = st.get("bestiary", null)
 			if foes is DungeonBestiary and is_instance_valid(foes):
