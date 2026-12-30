@@ -1132,6 +1132,8 @@ func _write_holding(r: Dictionary) -> void:
 		_right_box.add_child(u)
 	if String(r["where_text"]) != "":
 		_right_box.add_child(_make_small_label(String(r["where_text"])))
+	if String(r["goods_text"]) != "":
+		_right_box.add_child(_make_small_label(ScreenWords.w("screen.holdings.on_cart", {"goods": String(r["goods_text"])})))
 	if int(r["owed"]) > 0:
 		_sum_line(tr_key("screen.holdings.owed"), int(r["owed"]))
 	if int(r["till"]) >= 0:
@@ -1145,6 +1147,11 @@ func _write_holding(r: Dictionary) -> void:
 				_sum_line(tr_key(WEEK_WORDS[k]), int(week.get(k, 0)))
 	elif int(r["till"]) >= 0:
 		_right_box.add_child(_make_small_label(tr_key("screen.holdings.no_week"), "SubtitleLabel"))
+	var lies := PackedStringArray()
+	for g: Dictionary in r["stock"]:
+		lies.append("%d %s" % [int(g.get("n", 0)), ValleySurfaces.display_name(StringName(String(g.get("good", "")))).to_lower()])
+	if not lies.is_empty():
+		_right_box.add_child(_make_small_label(ScreenWords.w("screen.holdings.stock", {"goods": ", ".join(lies)})))
 	for h: Dictionary in r["hands"]:
 		_right_box.add_child(_make_small_label(ScreenWords.w("screen.holdings.hand" if String(h.get("trait", "")) != "" else "screen.holdings.hand_plain",
 			{"name": String(h.get("name", "")), "trait": String(h.get("trait", "")), "wage": int(h.get("wage", 0)), "money": Page.money()})))
