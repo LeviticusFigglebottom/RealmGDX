@@ -1,4 +1,4 @@
-# Result 1229_222413_lead-core_gt5 (partial, 00:37 UTC, by GT5; 63 of 89)
+# Result 1229_222413_lead-core_gt5 (partial, 00:37 UTC, by GT5; 63 of 90)
 - taken by GT5, 2026-12-29 22:52 UTC
 - Part 3, rows named by GT5 so far: 3 to 477 (every sixth). GT10 has 921 to 1089 from the end.
 - **RED, NEW, row 1023 test_n_water_rules, 4 of 50 rows (all SADDLE):** green on 86ae5988 and on fed5ee5c, red on 6cde8006 (and on 45b7a5c5, asked by motion-dry): **the TEST's fault, not the game's, proved:** 20 frames after vm.mount() he is still climbing on (7 frames more, here), and a blow then puts him back on the ground, as the new break_off wants. The same test with a wait until vm._getting_on(slot) is null is 50 of 50 on 6cde8006 (row PROBE in RES_1229_224505_motion-dry_gt5). Cure: that wait in place of the second _frames(20).
@@ -74,7 +74,7 @@
 | test_whole_notices | PASS | 42 | 3.2 | 0 | 0 |
 | test_valley_matter_perf | PASS | 130 | 3.2 | 0 | 0 |
 
-Still to come: test_valley_town_voices_on_base_86ae5988, test_valley_town_voices_again, test_db_save_worst, test_directive_desk_live, test_failed_quick_load_keeps_band, test_old_deeds_live, test_your_place, test_frame_asks, test_ws5c_granary_lights, test_horse_river_country, test_ride_pose, test_key_as_told, test_journey_rules_page, test_continue_there, test_valley_life_hook, test_life_house_inside, test_life_companion_falls, test_life_skills, test_sk_presence_keys, test_sk_acts_keys, test_sk_places, test_sk_magic_bodies_keys, test_sk_magic_first_staff, test_sk_points, test_sk_magic_marks, test_sk_magic_binding_rules
+Still to come: test_valley_town_voices_on_fed5ee5c, test_valley_town_voices_on_base_86ae5988, test_valley_town_voices_again, test_db_save_worst, test_directive_desk_live, test_failed_quick_load_keeps_band, test_old_deeds_live, test_your_place, test_frame_asks, test_ws5c_granary_lights, test_horse_river_country, test_ride_pose, test_key_as_told, test_journey_rules_page, test_continue_there, test_valley_life_hook, test_life_house_inside, test_life_companion_falls, test_life_skills, test_sk_presence_keys, test_sk_acts_keys, test_sk_places, test_sk_magic_bodies_keys, test_sk_magic_first_staff, test_sk_points, test_sk_magic_marks, test_sk_magic_binding_rules
 
 ### test_pack_dungeon_e2e: failing lines
 ```
