@@ -1,5 +1,5 @@
 # RES 1230_154118_dungeons_gt7
-- **in work, 1 to go**, GT7, 2026-12-30 16:27 UTC. claude/prod-dungeons-r29 b1495e93d. **Taken by GT7, 15:43 UTC: test_db_lord_ship, test_site_composer, test_last_procession, test_last_procession_live, test_db_bosses_unit, test_db_lord_sluice, test_db_lord_roost, test_slain_stay_down, test_site_late_ways; seeds 14 and 15 on b1495e93d and on 3cd6d29b7; the preset_check.** What is not named here is not mine.
+- **in work, 1 to go**, GT7, 2026-12-30 16:28 UTC. claude/prod-dungeons-r29 b1495e93d. **Taken by GT7, 15:43 UTC: test_db_lord_ship, test_site_composer, test_last_procession, test_last_procession_live, test_db_bosses_unit, test_db_lord_sluice, test_db_lord_roost, test_slain_stay_down, test_site_late_ways; seeds 14 and 15 on b1495e93d and on 3cd6d29b7; the preset_check.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **7 green, 6 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
 
@@ -35,6 +35,7 @@ SUMMARY: 18/18 PASS, 0 FAIL
 
 **seed14 on 3cd6d29b** (still running or cut: no verdict)
 ```
+BOT_ROW {"armoured":true,"blows_blocked":27,"blows_parried":9,"blows_taken":83,"boss_reached":true,"boss_slain":true,"cleared":true,"clues_read":4,"dead_ends":0,"deaths":0,"downtime_h":6.0,"empty_in_a_row":1,"ended":"cleared","faction":"restless_dead","first_fight":{"boss":false,"fell":false,"from":18.4086,"lost":0.5355,"room":"L0R01","s":20.1,"share":1.0,"who":["Skeleton"]},"has_boss":true,"kill_loot":11,"kills":17,"kind":"barrow","levels":2,"longest_dead_end":0,"loot_found":2,"minutes":9.9,"minutes_band":[10.0,30.0],"notes":[],"own_used":0,"packs":["guard:skeleton","guard:restless_ghost","boss:barrow_wight","guard:skeleton","guard:skeleton","guard:barrow_wight","guard:mummy","guard:skeleton"],"posts":["rest","rest"],"purse_cp":114,"puzzles":4,"puzzles_far":0,"puzzles_forced":0,"puzzles_skipped":0,"puzzles_solved":4,"retreats":0,"revisits":17,"rooms":19,"rooms_seen":18,"secrets_found":0,"seed":14,"setting":"wayfarer","site_id":"bot_barrow_hold_t2_s14_steady","size":"hold","skill":"steady","spent":{"fight":150,"look":0,"mend":29,"solve":121,"use":16,"wait":54,"walk":224},"supplies_found":11,"supplies_used":16,"swing_hits":128,"swings":129,"tier":2,"traps_disarmed":0,"traps_sprung":0,"unexplained_hp":0.0,"untold_deaths":0,"untold_hits":0,"wall_ms":109929,"weapon":"rondel_dagger"}
 ```
 
 **seed14 on b1495e93**
