@@ -55,11 +55,11 @@ casts on 23 December lit none, on another tree.)
   The matter's own deeds hold it (Arson, Wound); nobody dies of a house fire, as nobody dies of a burn.
 - Fire from house to house (G144) was not looked at here.
 
-## Proof
+## Proof (30 December, headless, on d972e8f90c; the game's own files are the same since 85a6575975)
 | Suite | Result |
 |---|---|
-| `test_sk_people_harm` | 21/21, planted faults caught |
-| `test_sk_street_eyes` | 9/9, planted faults caught |
+| `test_sk_people_harm` | 24/24, planted faults caught |
+| `test_sk_street_eyes` | 10/10, planted faults caught |
 | `test_sk_house_burns` | green; with SK_ONCE=1 SK_AFAR=1 its HB3 and HB4 are red |
-| `test_magic_on_the_fallen` (PEOPLE's, its rows follow the new rule) | green |
-| `test_town_dead` (PEOPLE's) | green |
+| `test_magic_on_the_fallen` (PEOPLE's; its rows follow the new rule, MF4 to MF6 are new) | green in 11 of the last 12 runs. The one red was MF4's planted control (Marta's clock stood still, why is not found; the row prints everything if it comes again), not a row of the rule |
+| `test_sk_magic_bodies`, `_bodies_keys`, `_saves` | 11/11 (once MB7: drawn too late after a load, green twice since), 22/22, 7/7 |

@@ -146,6 +146,29 @@ func _fire_goes_on() -> void:
 		tf.burnt_by_fire(b, 5.0)
 		await _physics(4)
 		ok("MF5", over and not tf.row_of(b.key).is_empty() and field.has_status(TownFighters._id(b.eid), "burning"), "a burn ends with the body it was on, and the next one has its own", [b.key, over, tf.row_of(b.key).get("f", {}).get("hp")])
+		# MF6: struck down, up again, and struck down again at different moments of getting up: he lies there as anybody does
+		for wait: int in [1, 20, 70, 160]:
+			var f6: Dictionary = tf.row_of(b.key).get("f", {})
+			if f6.is_empty():
+				b.phase = ValleyResidents.PH_AT
+				res.external_hold.erase(b.eid)
+				tf.burnt_by_fire(b, 5.0)
+				await _physics(4)
+				f6 = tf.row_of(b.key).get("f", {})
+			f6["meant"] = true
+			v.combat_encounters._apply_damage_to_target(f6, {"raw_damage": 90.0, "source": SpellField.SRC_TICK, "school": "heat", "attacker_slot": 0})
+			await _physics(30)
+			f6["state_t"] = TownFighters.DOWN_S
+			await _physics(wait)
+			var stood := String(f6["state"])
+			f6["meant"] = true
+			var again: Dictionary = v.combat_encounters._apply_damage_to_target(f6, {"raw_damage": 90.0, "source": SpellField.SRC_TICK, "school": "heat", "attacker_slot": 0})
+			var t0 := v.combat_encounters.sim_time
+			await _physics(70)
+			var body6 := f6["actor"] as EncounterActor
+			ok("MF6", String(f6["state"]) == "floored" and body6.downed_t >= RigActor.MERCY_S, "struck down again %d frames after he began to get up, he lies there and his time runs" % wait,
+				[stood, again.get("hit"), f6["state"], snappedf(body6.downed_t, 0.01), "fight's clock", snappedf(v.combat_encounters.sim_time - t0, 0.01), "far", snappedf((f6["pos"] as Vector3).distance_to(v.player_actor.global_position), 0.1), body6.is_down(), f6 in v.combat_encounters._fighters])
+			f6["state_t"] = 0.0
 		tf._step_out(tf.row_of(b.key), false)       # whole again, and back at his day for the rows that come
 		tf._hurt.erase(b.key)
 	else:
@@ -175,6 +198,9 @@ func _fire_goes_on() -> void:
 		# (the burn's own tick, dealt as SpellField._burn deals it, so that the planted fault does not hang on the frames a run has)
 		var res_ := v.combat_encounters._apply_damage_to_target(now, {"raw_damage": 2.0, "source": SpellField.SRC_TICK, "school": "heat", "archetype": "spell_staff", "attacker_slot": 0})
 		said.append([res_.get("hit"), res_.get("reason", ""), snappedf((now["actor"] as RigActor).downed_t, 0.1)])
+		if not bool(res_.get("hit")):
+			print("INFO refused: she is %.0f m from him, he is down %s, yielded %s, card %s, held %s, hitstop %.2f, in the list %s, busy %s, frames of the fight %.2f" % [(now["pos"] as Vector3).distance_to(v.player_actor.global_position), v.player_actor.is_down(), v.player_actor.yielded,
+				v._deeds_presenter().is_card_open(), v.card_hold(), v._hitstop_t, now in v.combat_encounters._fighters, v.combat_encounters._brain_still_busy(now), v.combat_encounters.sim_time])
 		await _physics(30)
 	ValleyCombatEncounters.planted_burn_kills = false
 	TownDead.planted_unneeded = false
