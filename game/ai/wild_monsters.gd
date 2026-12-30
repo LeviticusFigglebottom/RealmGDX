@@ -101,6 +101,7 @@ func tick(dt: float, points: Array) -> void:
 	var reach := float(_doc["stream_m"])
 	for id: int in lairs.keys():
 		var b := lairs[id] as WildBestiary
+		b.by_day = not is_night()
 		var near := INF
 		for p: Vector3 in points:
 			near = minf(near, Vector2(p.x - b.centre.x, p.z - b.centre.z).length())
@@ -298,6 +299,7 @@ func _raise(id: int, pl: Dictionary) -> bool:
 	b.species = String(pl.species)
 	b.lair = String(pl.lair)
 	b.night_only = bool(pl.night_only)
+	b.by_day = not is_night()
 	b.wake_m = float((_doc["wake_m"] as Dictionary).get(String(pl.size), 15.0))
 	b.light_here = world.get(&"light_here") as LightHere       # (a torch in the night: some are drawn, some keep off)
 	add_child(b)

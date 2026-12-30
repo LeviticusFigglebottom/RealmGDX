@@ -218,6 +218,8 @@ class Kit:
         d.update(self.extra)
         if getattr(self, "sinks", False):
             d["sinks"] = True
+        if getattr(self, "burrows", False):
+            d["burrows"] = True                      # it rests in the ground, not on it
         if getattr(self, "hovers", False):
             d["hovers"] = True
         if getattr(self, "afloat", False):
@@ -973,7 +975,7 @@ def lift_out(k):
     size = k.size or 1.0
     everything = list(range(len(g.names)))
     for name, c in k.clips.items():
-        if name == "dead" and getattr(k, "sinks", False):
+        if (name == "dead" and getattr(k, "sinks", False)) or (name == "rest" and getattr(k, "burrows", False)):
             continue
         keyed = "keys" in c and c.get("once")
         for q in (c["keys"] if keyed else [c]):

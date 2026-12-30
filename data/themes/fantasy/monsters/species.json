@@ -262,6 +262,18 @@
     "{person} went into the hollow and didn't come out. The spiders keep them alive, you know. For a while."
    ]
   },
+  "giant_scorpion": {
+   "name": "Gardenback",
+   "plural": "Gardenbacks",
+   "collective": "patch",
+   "blurb": "A scorpion longer than a cart that lies buried by day, with a cactus patch growing on its back. At night the patch gets up and goes hunting. Blades slide off it; hammers do not.",
+   "rumours": [
+    "Never camp by a cactus patch you cannot remember. Ours got up at dusk and took the mule.",
+    "It does not see you by day. It feels you walk. So do not run, whatever you do, and do not stamp.",
+    "Her seams shine blue in the moon. The children of {lair} say it is pretty. The children of {lair} are kept in.",
+    "My father broke one with a sledge. He had tried the axe first, and that is why it is his left arm he shakes hands with."
+   ]
+  },
   "griffin": {
    "name": "Griffin",
    "plural": "Griffins",

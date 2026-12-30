@@ -5,6 +5,7 @@ import random
 from beast_kit import beast_clips, on_head, wings
 from monster_kit import *                                           # noqa: F401,F403
 from monsters_beasts import bird
+from monsters_made import glow
 from odd_kit import stipple
 
 SPECIES = {}
@@ -303,4 +304,231 @@ def dust_devil():
     k.once("dead", [(0, stood), (.18, round_(mix(tall, bent((0, 6), (0, -9), (0, 8), (0, 12), (0, -16))), 90, 0)), (.55, round_(mix(fall, {"head": [30, 0, 14, 0, -3, 0]}), 260, 0)), (.75, round_(mix(fall, {"body": [0, 0, 0, 0, -8, 0], "head": [0, 0, 0]}), 300, 0)), (1, round_(mix(fall, {"body": [0, 0, 0, 0, -26, 0]}), 320, 0))], 1.6)
     k.sinks = True
     k.look = {"rim": .4}
+    return k
+
+
+# ------------------------------------------------------------------ cactus scrub: the garden that gets up
+
+@monster
+def giant_scorpion():
+    """By day she lies in the ground with a cactus patch growing out of her; at night the patch gets up. Ridged plates as heavy as slates, one
+    claw a crusher and one a pair of shears, and a tail as thick as a man's thigh. The young ride where the garden leaves room."""
+    k = Kit("giant_scorpion", "A great scorpion of the cactus scrub, longer than a cart. She has lain so long in the ground that a garden grows on her back, prickly pear, barrel cactus and all; one claw is a crusher, the other a pair of shears. In the moon her seams glow the blue of old glass. Looks: garden, brood, old.", .2, .92)
+    k.colors.update(dict(shell="#5a3524", shell_deep="#2c1811", light="#8d5b3a", belly="#a5825a", seam="#58b8a6", leg="#8a6038", leg_deep="#4e311d", claw="#43241a", sting="#17100d", eye="#0b0808", eye_lit="#b9e6d8", pupil="#050404",
+                         sand="#bd9263", sand_deep="#8a643f", cactus="#5c7a45", cactus_deep="#35502f", cactus_light="#8fa860", spine="#e6dcb4", fruit="#b03a3a", bloom="#e8b33c", young="#d9cda9", young_deep="#a8946a"))
+    for m, kd in (("shell", "coat"), ("belly", "matte"), ("leg", "coat"), ("claw", "coat"), ("sting", "metal"), ("sand", "matte"), ("cactus", "matte"), ("spine", "matte"), ("fruit", "matte"), ("bloom", "matte"), ("young", "matte")):
+        k.mat(m, kd)
+    k.mat("eye", "eye", grain=0, top=0, under=0, edge=0)
+    glow(k, "seam")
+    k.u, k.geo = 1.0, {}
+    HY = 5.6
+    k.bone("body", [0, HY, 3.0])
+    k.bone("belly", [0, HY, -1.0], "body")
+    k.bone("belly2", [0, HY, -8.0], "belly")
+    T = [(6.0, -14.0), (6.6, -20.4), (6.6, -26.8), (6.4, -33.0), (6.2, -38.8)]
+    for i, q in enumerate(T):
+        k.bone("tail%d" % i, [0, *q], "tail%d" % (i - 1) if i else "belly2")
+    k.bone("arm_l", [4.0, 5.2, 11.0], "body", True)
+    k.bone("fore_l", [9.6, 6.0, 13.6], "arm_l", True)
+    k.bone("claw_l", [8.8, 5.6, 21.4], "fore_l", True)
+    k.bone("nip_l", [11.2, 5.6, 28.0], "claw_l")
+    k.bone("nip_r", [-11.6, 5.6, 29.0], "claw_r")
+    k.bone("chel_l", [1.3, 4.8, 12.0], "body", True)
+    # the shield over the head, notched in front, and seven plates like slates, each a little over the next
+    k.along("shield", "shell", "body", [(-.6, 0, 5.8, 5.7, 2.5, {"top": .72}), (4.0, 0, 6.0, 5.6, 2.7, {"top": .66}), (8.6, 0, 5.8, 4.6, 2.3, {"top": .62}), (12.4, 0, 5.3, 3.2, 1.5, {"top": .7})], c=.9)
+    k.along("lobe_l", "shell", "body", [(10.6, 1.7, 5.7, 1.5, 1.5), (13.6, 1.9, 5.2, 1.1, .9)], c=.5)
+    k.along("hump", "shell", "body", [(3.4, 0, 8.2, .8, .7), (5.0, 0, 8.6, 1.3, .9), (6.8, 0, 8.0, .7, .5)], c=.4)
+    k.block("eye_l", "eye", "body", [.95, 8.7, 5.4], (.42, .42, .5), c=.2)
+    for i in range(3):
+        k.block("side%d_l" % i, "eye", "body", [2.9 - i * .32, 6.7 - i * .08, 11.0 + i * .75], (.24, .24, .26), c=.1)
+    k.along("under", "belly", "body", [(-1.0, 0, 3.9, 4.6, 1.1), (6.0, 0, 3.7, 4.2, 1.2), (11.4, 0, 3.9, 2.6, 1.0)], c=.6)
+    k.along("under2", "belly", "belly", [(-9.0, 0, 3.9, 4.8, 1.1), (-.8, 0, 3.8, 4.9, 1.2)], c=.6)
+    P = [(-.8, 6.2), (-3.1, 6.7), (-5.5, 6.9), (-7.9, 6.7), (-10.2, 5.9), (-12.4, 4.7)]
+    rng = random.Random(41)
+    for i, (z, w) in enumerate(P):
+        b = "belly" if i < 3 else "belly2"
+        y = 5.7 + .25 * math.sin((i + 1) / 7 * math.pi)
+        k.along("plate%d" % i, "shell", b, [(z - 2.75, 0, y + .32, w, 2.75 - .1 * i, {"top": .70}), (z - 1.2, 0, y + .1, w * 1.0, 2.62 - .1 * i, {"top": .70}), (z + .4, 0, y - .1, w * .92, 2.2 - .1 * i, {"top": .70})], c=.7)
+        k.along("glint%d" % i, "seam", b, [(z - 3.05, 0, y - .15, w * .90, 2.3 - .1 * i, {"top": .70}), (z - 2.2, 0, y - .15, w * .90, 2.3 - .1 * i, {"top": .70})], c=.6)
+        for x in (.22, .56):                                         # the keels: worn knobs in rows
+            for j in range(3):
+                q = .26 - .05 * j
+                k.block("knob%d%d%d_l" % (i, int(x * 100), j), "shell", b, [w * x, y + (2.72 - .1 * i) * (1.0 - .16 * (x > .3)), z - 2.4 + j * .95], (q, q * 1.2, .34), c=.12)
+        k.tube("tooth%d_l" % i, "shell", b, [[w * .90, y - .5, z - 1.7, .55, .8], [w * 1.12, y - .8, z - 3.4, .05, .1]])
+    # the tail: five ringed joints with saw keels, a swollen bulb with bristles, the sting
+    for i in range(5):
+        (y, z), (y1, z1) = T[i], (T[i + 1] if i < 4 else (6.0, -43.4))
+        w = (2.35, 2.2, 2.1, 2.0, 1.8)[i]
+        if i < 4:
+            k.tube("ring%d" % i, "shell", "tail%d" % i, [[0, y, z + .9, w * .62, w * .62], [0, y, z - .2, w * .84, w * .88], [0, (y + y1) / 2 + .1, (z + z1) / 2 - .6, w, w * 1.08], [0, y1, z1 + .5, w * .84, w * .9]])
+            k.tube("gleam%d" % i, "seam", "tail%d" % i, [[0, y, z + 1.0, w * .74, w * .76], [0, y, z + .3, w * .74, w * .76]])
+            for j in range(4):
+                a = (j + .6) / 4
+                k.block("saw%d%d_l" % (i, j), "shell", "tail%d" % i, [w * .52, lerp(y, y1, a) + w * (.80 + .22 * math.sin(a * 3.1)), lerp(z, z1, a)], (.24, .42, .5), rot=[24, 0, 0], c=.1, taper=.5)
+        else:
+            k.tube("bulb", "claw", "tail4", [[0, y, z + .8, 1.1, 1.1], [0, y - .3, z - 1.8, 2.3, 2.5], [0, y - .2, z - 4.2, 1.8, 2.0], [0, y + .5, z - 6.0, .9, 1.0]])
+            k.tube("sting", "sting", "tail4", [[0, y + .5, z - 5.7, .85, .9], [0, y + 1.8, z - 8.2, .55, .6], [0, y + 4.0, z - 9.6, .28, .3], [0, y + 6.0, z - 9.5, .03, .03]])
+            for j in range(9):
+                a = j * 2.4
+                k.tube("hair%d" % j, "spine", "tail4", [[1.7 * math.cos(a), y - .3 + 1.9 * math.sin(a), z - 1.0 - j * .4, .07, .07], [3.2 * math.cos(a), y - .3 + 3.5 * math.sin(a), z - 2.2 - j * .4, .02, .02]])
+    # the arms; the left claw is a crusher, the right one shears
+    k.tube("arma_l", "claw", "arm_l", [[3.4, 5.0, 10.2, 1.2, 1.2], [6.6, 5.6, 11.6, 1.5, 1.6], [9.8, 6.0, 13.8, 1.3, 1.3]])
+    k.tube("armb_l", "claw", "fore_l", [[9.6, 6.0, 13.2, 1.2, 1.3], [10.2, 6.2, 17.0, 1.9, 2.0], [8.8, 5.7, 21.4, 1.1, 1.1]])
+    for j in range(3):
+        k.tube("spur%d_l" % j, "claw", "fore_l", [[8.6, 6.2, 14.6 + j * 2.0, .5, .5], [7.2, 6.6, 15.4 + j * 2.0, .05, .05]])
+    k.along("palm_l", "claw", "claw_l", [(20.8, 8.8, 5.6, 1.2, 1.2), (22.2, 9.3, 5.7, 2.7, 2.2), (24.4, 9.8, 5.8, 3.7, 2.9), (26.8, 10.0, 5.7, 3.8, 2.9), (28.8, 10.0, 5.6, 3.0, 2.2)], c=1.3, mirror=False)
+    k.along("fing_l", "claw", "claw_l", [(27.6, 7.9, 5.6, 1.6, 1.8), (30.0, 7.3, 5.6, 1.4, 1.6), (32.4, 7.5, 5.6, 1.0, 1.2), (34.6, 8.6, 5.6, .15, .25)], c=.6, mirror=False)
+    k.along("nip_l", "claw", "nip_l", [(27.2, 11.6, 5.6, 1.5, 1.7), (29.8, 12.6, 5.6, 1.3, 1.5), (32.6, 11.9, 5.6, .9, 1.1), (35.2, 9.7, 5.6, .15, .25)], c=.6, mirror=False)
+    for j in range(3):
+        k.block("grind%da_l" % j, "sting", "claw_l", [8.45, 5.6, 29.2 + j * 1.6], (.42, .8, .5), c=.15, mirror=False)
+        k.block("grind%db_l" % j, "sting", "nip_l", [10.9, 5.6, 29.4 + j * 1.6], (.42, .8, .5), c=.15, mirror=False)
+    k.along("palm_r", "claw", "claw_r", [(20.8, -8.8, 5.6, 1.1, 1.1), (22.4, -9.3, 5.7, 1.9, 1.7), (25.2, -9.9, 5.7, 2.3, 1.9), (29.4, -10.4, 5.6, 1.9, 1.5)], c=.8)
+    k.along("fing_r", "claw", "claw_r", [(28.6, -9.4, 5.6, .95, 1.1), (32.0, -8.7, 5.6, .8, .9), (36.0, -8.8, 5.6, .55, .65), (39.8, -10.0, 5.6, .06, .12)], c=.4)
+    k.along("nip_r", "claw", "nip_r", [(28.4, -11.5, 5.6, .95, 1.1), (32.0, -12.5, 5.6, .8, .85), (36.0, -12.2, 5.6, .5, .6), (40.0, -10.6, 5.6, .06, .12)], c=.4)
+    for j in range(6):                                              # the shears are toothed
+        k.block("bite%da_r" % j, "sting", "claw_r", [-9.35 - (.0, -.1, -.15, -.12, .0, .2)[j], 5.6, 30.6 + j * 1.35], (.3, .5, .4), c=.1, taper=.5)
+        k.block("bite%db_r" % j, "sting", "nip_r", [-11.7 - (.1, .2, .15, .0, -.2, -.5)[j], 5.6, 30.6 + j * 1.35], (.3, .5, .4), c=.1, taper=.5)
+    for j in range(10):                                             # and the crusher knobbed on top
+        k.block("wart%d" % j, "claw", "claw_l", [8.1 + (j * 1.37) % 4.0, 8.25 - .25 * abs((j * 1.37) % 4.0 - 1.9), 22.8 + j * .56], (.32, .42, .36), c=.12, taper=.7)
+    k.tube("chel_l", "claw", "chel_l", [[1.3, 4.9, 11.6, 1.0, .9], [1.3, 4.7, 14.2, .8, .7], [.8, 4.4, 15.6, .1, .2]])
+    # eight legs, high-kneed
+    k.gait = {}
+    REST = {}
+    for n, x, z, h, R, ph in (("la", 4.2, 9.4, 52, 13.0, 0), ("lb", 4.8, 6.2, 80, 14.0, .5), ("lc", 5.0, 3.0, 106, 15.2, .25), ("ld", 4.8, .2, 134, 17.0, .75)):
+        a = math.radians(h)
+        dx, dz = math.sin(a), math.cos(a)
+        Q = lambda t, y: [x + dx * R * t, y, z + dz * R * t]                                       # noqa: E731
+        k.leg(n + "_l", "body", [Q(0, 4.8), Q(.36, 9.6), Q(.72, 4.2), Q(.97, .3), Q(1, 0)], [16, -44, -22], .05, axis=[r(-dz, 2), 0, r(dx, 2)])
+        k.tube(n + "h_l", "claw", n + "_l0", [Q(-.05, 4.6) + [1.0, 1.15], Q(.07, 5.9) + [.95, 1.1]])
+        k.tube(n + "a_l", "leg", n + "_l0", [Q(.05, 5.5) + [.62, .8], Q(.20, 7.9) + [.8, 1.15], Q(.32, 9.2) + [.66, .85], Q(.385, 9.8) + [.44, .52]])
+        k.tube(n + "b_l", "leg", n + "_l1", [Q(.335, 9.9) + [.5, .58], Q(.44, 8.7) + [.62, .74], Q(.60, 6.4) + [.5, .6], Q(.735, 4.0) + [.3, .34]])
+        k.tube(n + "c_l", "leg", n + "_l2", [Q(.70, 4.5) + [.36, .4], Q(.80, 2.9) + [.32, .35], Q(.93, 1.0) + [.2, .22], Q(1.0, .02) + [.06, .06]])
+        for j in range(4):
+            for f in (.35, -.35):
+                p, q = Q(.42 + j * .08, 8.9 - j * 1.35), Q(.47 + j * .08, 9.7 - j * 1.35)
+                k.tube("%sthorn%d%d_l" % (n, j, f > 0), "spine", n + "_l1", [[p[0] - dz * f, p[1], p[2] + dx * f, .08, .08], [q[0] - dz * f * 2.6, q[1], q[2] + dx * f * 2.6, .015, .015]])
+        REST[n] = (dx * R, dz * R)
+        k.gait[n + "_l"], k.gait[n + "_r"] = ph, (ph + .5) % 1
+    # ---- what grows on her: sand in the lee of the plates, and out of it the patch
+    k.along("bed", "sand", "belly", [(-7.6, .4, 8.2, 3.6, .7), (-5.0, .3, 8.6, 4.6, .8), (-1.2, -.2, 8.5, 4.3, .7), (1.2, -.4, 8.1, 2.8, .5)], c=.6)
+
+    def pad(n, b, x, y, z, w, h, lean, turn_, fruit=0):
+        """One pad of a prickly pear, standing on (x, y, z)."""
+        a, t = math.radians(lean), math.radians(turn_)
+        up = (math.sin(a) * math.cos(t), math.cos(a), math.sin(a) * math.sin(t))
+        at = lambda s: [x + up[0] * h * s, y + up[1] * h * s, z + up[2] * h * s]                      # noqa: E731
+        side = [math.cos(t + 1.57) * 1.0, 0, math.sin(t + 1.57)]
+        k.tube(n, "cactus", b, [at(0) + [w * .35, w * .16], at(.25) + [w * .85, w * .22], at(.62) + [w, w * .22], at(.9) + [w * .66, w * .18], at(1) + [w * .2, w * .08]], up=[r(up[2] if abs(lean) < 1 else math.cos(t)), 0, r(math.sin(t) if abs(lean) >= 1 else 1)])
+        for j in range(7):
+            s, c = .2 + .11 * j, (-.6, .5, -.1, .7, -.5, .3, 0)[j]
+            p = at(s)
+            for f in (1, -1):
+                q = [p[0] + side[0] * w * c * .8 + math.cos(t) * f * w * .2, p[1], p[2] + side[2] * w * c * .8 + math.sin(t) * f * w * .2]
+                k.tube("%s_n%d%d" % (n, j, f > 0), "spine", b, [q + [.07, .07], [q[0] + math.cos(t) * f * .9, q[1] + .3, q[2] + math.sin(t) * f * .9, .015, .015]])
+        for j in range(fruit):
+            c = (j - (fruit - 1) / 2) * .75
+            p = at(1 - .14 * c * c)
+            k.tube("%s_f%d" % (n, j), "fruit", b, [[p[0] + side[0] * w * c * .7, p[1] - .1, p[2] + side[2] * w * c * .7, .28, .28], [p[0] + side[0] * w * c * .85, p[1] + .7, p[2] + side[2] * w * c * .85, .42, .42], [p[0] + side[0] * w * c * .92, p[1] + 1.25, p[2] + side[2] * w * c * .92, .26, .26]])
+        return at
+
+    A = pad("pearA", "belly", -.6, 8.3, -4.4, 2.5, 5.0, 12, 60)
+    C = pad("pearB", "belly", *A(.93), 2.0, 4.0, -26, 75, 1)
+    pad("pearC", "belly", *A(.70), 1.8, 4.0, 52, 40, 3)
+    pad("pearG", "belly", *C(.80), 1.4, 2.9, 64, 95, 3)
+    B = pad("pearD", "belly", -2.6, 8.4, -6.6, 2.2, 4.6, -22, 20)
+    pad("pearE", "belly", *B(.9), 1.8, 4.2, 16, 40, 3)
+    pad("pearF", "belly", 4.0, 8.0, -2.0, 1.6, 3.6, 34, 10, 2)
+    pad("pearH", "belly2", -3.0, 7.9, -8.8, 1.4, 3.0, -38, 15, 2)
+
+    def barrel(n, b, x, y, z, w, h, bloom=True):
+        k.slices(n, "cactus", b, [(y - .5, x, z, w * .7, w * .7), (y + h * .3, x, z, w, w), (y + h * .7, x, z, w * .92, w * .92), (y + h, x, z, w * .45, w * .45)], c=w * .3)
+        for j in range(10):
+            a = j / 10 * math.tau
+            c, s = math.cos(a), math.sin(a)
+            k.tube("%s_r%d" % (n, j), "cactus", b, [[x + c * w * .85, y - .2, z + s * w * .85, .22, .3], [x + c * w * 1.06, y + h * .45, z + s * w * 1.06, .24, .34], [x + c * w * .5, y + h * 1.02, z + s * w * .5, .16, .2]])
+            for q in range(3):
+                e = y + h * (.15 + .3 * q)
+                g = w * (1.12, 1.2, .98)[q]
+                k.tube("%s_n%d%d" % (n, j, q), "spine", b, [[x + c * g, e, z + s * g, .07, .07], [x + c * (g + .75), e + .35, z + s * (g + .75), .015, .015]])
+        if bloom:
+            for j in range(5):
+                a = j / 5 * math.tau
+                k.tube("%s_b%d" % (n, j), "bloom", b, [[x + .2 * math.cos(a), y + h, z + .2 * math.sin(a), .2, .2], [x + .75 * math.cos(a), y + h + .75, z + .75 * math.sin(a), .26, .12]])
+
+    barrel("tubA", "belly", -2.5, 8.3, -2.0, 2.1, 3.5)
+    barrel("tubB", "belly2", 2.7, 8.0, -8.6, 1.4, 2.2)
+    barrel("tubC", "belly", .8, 8.5, -.6, 1.0, 1.5, False)
+    for j in range(11):                                              # dry grass in the cracks
+        x, z = rng.uniform(-4.2, 4.2), rng.uniform(-9.4, .6)
+        k.tube("grass%d" % j, "spine", "belly2" if z < -6.6 else "belly", [[x, 7.6, z, .1, .1], [x + rng.uniform(-.7, .7), 9.8 + rng.uniform(0, 1), z + rng.uniform(-.7, .7), .07, .07], [x + rng.uniform(-1.8, 1.8), 11.0 + rng.uniform(0, 1.2), z + rng.uniform(-1.8, 1.8), .02, .02]])
+    # ---- the young: pale, soft, each a hand long, all facing outward
+    for j in range(17):
+        a, d = j * 2.399, .55 + 3.5 * math.sqrt((j + .5) / 17)
+        x, z = d * math.cos(a) * 1.05, -3.6 + d * math.sin(a) * 1.7
+        c, s = math.cos(a), math.sin(a)
+        b = "belly2" if z < -6.6 else "belly"
+        y = 8.45 - .045 * x * x + (.35 if j % 3 == 0 else 0)
+        k.tube("kid%d" % j, "young", b, [[x - c * .9, y, z - s * .9, .22, .2], [x, y + .1, z, .52, .34], [x + c * 1.0, y, z + s * 1.0, .34, .26]])
+        k.tube("kidt%d" % j, "young", b, [[x - c * .8, y + .1, z - s * .8, .2, .2], [x - c * 1.5, y + .7, z - s * 1.5, .17, .17], [x - c * 1.2, y + 1.5, z - s * 1.2, .12, .12], [x - c * .6, y + 1.5, z - s * .6, .03, .03]])
+        for f in (1, -1):
+            k.tube("kidc%d%d" % (j, f > 0), "young", b, [[x + c * .9 - s * f * .2, y, z + s * .9 + c * f * .2, .12, .12], [x + c * 1.4 - s * f * .75, y + .05, z + s * 1.4 + c * f * .75, .12, .12], [x + c * 2.1 - s * f * .5, y + .05, z + s * 2.1 + c * f * .5, .16, .1]])
+            k.tube("kidl%d%d" % (j, f > 0), "young", b, [[x - s * f * .3, y, z + c * f * .3, .08, .08], [x - s * f * 1.0, y + .35, z + c * f * 1.0, .06, .06], [x - s * f * 1.3, y - .4, z + c * f * 1.3, .03, .03]])
+    # ---- colour
+    k.tint("shell_deep", .5, ["plate*", "shield", "ring*"], spots={"scale": .6, "min": .55, "seed": 14})
+    k.tint("light", .4, ["plate*", "shield", "ring*", "hump"], n=[0, 1, 0], nmin=.55, spots={"scale": .35, "min": .5, "seed": 31})
+    k.tint("light", .7, ["knob*", "saw*", "tooth*"])
+    k.tint("sand", .7, ["plate*", "shield"], y=[7.4, 99], spots={"scale": .9, "min": .56, "seed": 6})
+    k.tint("shell_deep", .8, ["plate*"], z=[-99, 99], n=[0, 0, -1], nmin=.4)
+    k.tint("light", .4, ["palm_*", "arma_*", "armb_*", "fing_*", "nip_*", "wart*"], n=[0, 1, 0], nmin=.45, spots={"scale": .35, "min": .5, "seed": 7})
+    k.tint("sting", .75, ["fing_*", "nip_*"], z=[32.5, 99], soft=1.5)
+    k.tint("leg_deep", .8, ["l?b_*", "l?c_*"], y=[-9, 3.2], soft=1.2)
+    k.tint("leg_deep", .45, ["l?a_*", "l?b_*"], spots={"scale": .3, "min": .54, "seed": 5})
+    k.tint("leg_deep", .85, ["l?a_*", "l?b_*"], y=[9.2, 99], soft=.5)
+    k.tint("sand_deep", .6, ["bed"], spots={"scale": .5, "min": .52, "seed": 3})
+    k.tint("cactus_deep", .7, ["pear*", "tub*"], mats=["cactus"], spots={"scale": .6, "min": .56, "seed": 9})
+    k.tint("cactus_light", .6, ["pear*", "tub*"], mats=["cactus"], n=[0, 1, 0], nmin=.4)
+    k.tint("young_deep", .6, ["kid*"], spots={"scale": .35, "min": .55, "seed": 2})
+    garden = ["bed", "grass*", "tubA*", "tubB*", "tubC*"] + ["pear%s*" % q for q in "ABCDEFGH"]
+    k.looks({"garden": {"parts": garden},
+             "brood": {"parts": ["kid*"], "colors": {"shell": "#33272a", "shell_deep": "#181214", "light": "#5a484a", "claw": "#241a1d", "leg": "#5d4a41", "leg_deep": "#30241f", "belly": "#7b6656", "seam": "#6fd0d8"}},
+             "old": {"parts": ["bed", "tubA*", "pearA*", "pearD*", "grass*"], "colors": {"shell": "#8a6a45", "shell_deep": "#56401f", "light": "#c09c6a", "claw": "#6a4a2c", "leg": "#b08a58", "leg_deep": "#6e5230", "cactus": "#8c8458", "cactus_deep": "#5c5434", "cactus_light": "#b5a878", "seam": "#7ac08a"}}})
+    k.life = {"body": "body", "head": "body"}
+    k.look = {"rim": .4}
+    # ---- how she moves
+    osc = lambda b, ch, a, at=0, kk=1: {"bone": b, "ch": ch, "amp": a, "at": at, "k": kk}             # noqa: E731
+    curl = lambda *a: {"tail%d" % i: [v, 0, 0] for i, v in enumerate(a)}                              # noqa: E731
+
+    def arms(sh, el, wr, nip, lift=0):
+        """sh out from the middle, el and wr bend outward, nip opens, lift raises."""
+        return {"arm_l": [-lift, sh, 0], "arm_r": [-lift, -sh, 0], "fore_l": [0, el, 0], "fore_r": [0, -el, 0], "claw_l": [0, wr, 0], "claw_r": [0, -wr, 0], "nip_l": [0, nip, 0], "nip_r": [0, -nip * 1.2, 0]}
+    over = curl(44, 40, 42, 44, 36)
+    chew = [osc("chel_l", "rx", 8, 0, 4), osc("chel_r", "rx", 8, .5, 4)]
+    sway = lambda q: [osc("body", "ry", 2.0 * q, .1), osc("body", "rz", 1.5 * q, .3), osc("body", "y", .25 * q, .05, 2), osc("belly", "ry", -2 * q, .2), osc("belly2", "ry", -2.6 * q, .3), osc("tail0", "ry", 4 * q, .35), osc("tail2", "ry", 3 * q, .45), osc("tail0", "rx", 2 * q, .1, 2), osc("arm_l", "rx", 3 * q, 0, 2), osc("arm_r", "rx", 3 * q, .25, 2)]      # noqa: E731
+    low = {"body": [0, 0, 0, 0, -.8, 0], **arms(4, 0, 2, 4), **over}
+    k.loop("stand", low, [osc("tail0", "rx", 2), osc("tail2", "rx", 3, .15), osc("tail1", "ry", 3, .3), osc("body", "y", .15, .1), osc("nip_l", "ry", 4, 0, 2), osc("nip_r", "ry", -5, .3, 2)] + chew, 4.2)
+    legs = lambda du, li: {"duty": du, "lift": li, "tuck": 12, "contact": k.gait}                     # noqa: E731
+    k.loop("walk", {"body": [-1, 0, 0, 0, -.3, 0], **arms(2, 0, 4, 3, 4), **over}, sway(1), 1.5, legs=legs(.66, 2.0), stride=1.0)
+    k.loop("run", {"body": [-2, 0, 0, 0, .3, 0], **arms(-4, -4, -4, 2, 6), **curl(30, 28, 32, 36, 32)}, sway(1.4), .8, legs=legs(.6, 2.6), stride=1.5)
+    high = {"body": [-13, 0, 0, 0, 1.6, 0], "belly": [6, 0, 0], "belly2": [8, 0, 0], **arms(26, -18, -12, 26, 18), **curl(62, 26, 24, 40, 46)}
+    k.loop("threat", high, [osc("tail3", "rx", 5, 0, 12), osc("tail0", "rx", 3, .1, 2), osc("body", "ry", 4), osc("arm_l", "ry", 6), osc("arm_r", "ry", -6, .4), osc("nip_l", "ry", 9, 0, 3), osc("nip_r", "ry", -11, .3, 3)] + chew, 1.7)
+    # heavy: everything spreads, the tail goes up and back to its full height, then comes down over her head into the ground before her
+    wind = {**high, "body": [-19, 0, 0, 0, 2.2, -2.0], **curl(26, 10, 16, 34, 52), **arms(34, -20, -14, 30, 24)}
+    stab = {"body": [15, 0, 0, 0, 3.4, 5.0], "belly": [6, 0, 0], "belly2": [8, 0, 0], **curl(112, 46, 20, 12, 36), **arms(30, 14, 4, 14, 14), "tail0": [112, -13, 0], "tail1": [46, 4, 0], "tail3": [12, 8, 0]}
+    k.attack(1, wind, None, stab, None, .7, .36)
+    # sweep: the crusher drawn far out behind her side, and round
+    out = {**low, "body": [-3, 34, 6, 0, .4, -1.5], "belly": [0, -14, 0], "belly2": [0, -16, 0], **arms(6, -10, -6, 10, 6), "arm_l": [-12, 44, 0], "fore_l": [0, 40, 0], "claw_l": [0, 14, 0], "nip_l": [0, 40, 0]}
+    hit = {**low, "body": [3, -30, -5, 0, -.6, 3.5], "belly": [0, 14, 0], "belly2": [0, 16, 0], **arms(4, -4, 0, 4, 2), "arm_l": [0, -22, 0], "fore_l": [0, -26, 0], "claw_l": [0, -12, 0], "nip_l": [0, -6, 0]}
+    k.attack(2, out, None, hit, None, .62, .36)
+    k.once("hurt", [(0, low), (.35, mix(low, {"body": [-7, 8, 9, 0, -1.4, -1.4], "tail0": [-12, 8, 0], **arms(-12, -14, -8, -2)})), (1, low)], .34)
+    # by day only the garden shows
+    drawn = lambda t, y=0.0: {n + e: [r(-m * REST[n][0] * t, 2), y, r(-REST[n][1] * t, 2)] for n in REST for e, m in (("_l", 1), ("_r", -1))}      # noqa: E731
+    grave, curled = drawn(.22, -17.0), drawn(.46, 1.2)
+    buried = {"body": [0, 0, 0, 0, -8.6, 0], **arms(20, -66, -40, 0, 0), "tail0": [-2, 30, 0], "tail1": [0, 42, 0], "tail2": [0, 46, 0], "tail3": [0, 44, 0], "tail4": [0, 30, 0]}
+    k.burrows = True
+    k.loop("rest", buried, [osc("belly", "rx", .5)], 7.0, feet=grave)
+    k.once("notice", [(0, buried, grave), (.22, mix(buried, {"body": [-3, 5, 3, 0, 1.6, 0]}), grave), (.34, mix(buried, {"body": [-2, -5, -3, 0, 2.4, 0]}), drawn(.1, -6.0)), (.66, high), (.82, high), (1, low)], 1.5)
+    k.loop("feed", {**low, **arms(8, -56, -36, 4, 0), **curl(36, 34, 40, 44, 34)}, [osc("fore_l", "ry", 10, 0, 2), osc("fore_r", "ry", 10, 0, 2), osc("arm_l", "rx", 4, .2, 2), osc("arm_r", "rx", 4, .7, 2)] + chew, 2.6)
+    k.unsettled = True
+    down = {"body": [0, 6, 7, 0, -3.0, 0], "belly": [0, 8, 0], "belly2": [2, 10, 0], **arms(16, -26, -22, 8, -4), "tail0": [4, 16, 0], "tail1": [2, 22, 0], "tail2": [0, 26, 0], "tail3": [0, 26, 0], "tail4": [0, 18, 0]}
+    k.once("dead", [(0, low), (.2, mix(high, {"body": [-6, 0, 0]})), (.42, mix(high, {"body": [-4, 8, 20, 0, -2.0, 0]})), (.7, down, drawn(.3, .8)), (.8, mix(down, {"body": [0, 0, -2, 0, .3, 0]}), curled), (.88, down, curled), (1, down, curled)], 1.7)
     return k

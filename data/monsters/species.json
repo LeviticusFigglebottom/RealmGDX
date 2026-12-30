@@ -1517,6 +1517,74 @@
         "webs: low-hardness cloth"
       ]
     },
+    "giant_scorpion": {
+      "archetype": "lone_stalker",
+      "body": {
+        "plan": "insectoid_8"
+      },
+      "tier": 3,
+      "tone": {
+        "whimsy": 0.4,
+        "dread": 0.7
+      },
+      "hooks": [
+        {
+          "kind": "weak_to",
+          "force": "blunt",
+          "doc": "armoured: a hammer cracks what a blade slides off"
+        },
+        {
+          "kind": "weak_to",
+          "substance": "cold",
+          "doc": "cold makes it sluggish"
+        }
+      ],
+      "weak": {
+        "crush": 1.6,
+        "cold": 1.4,
+        "heat": 1.0
+      },
+      "resist": {
+        "cut": 0.55,
+        "pierce": 0.7
+      },
+      "loot": [
+        {
+          "item": "chitin_plate",
+          "chance": 0.9,
+          "count": 4
+        },
+        {
+          "item": "venom_sac",
+          "chance": 0.7,
+          "count": 1
+        }
+      ],
+      "tells": [
+        "a patch of prickly pear that was on the other side of the track last week",
+        "a goat's bell under a cactus, and no goat"
+      ],
+      "marks": [
+        "scar"
+      ],
+      "palette": [
+        "chitin"
+      ],
+      "sim_responses": [
+        "livestock_magnet"
+      ],
+      "family": "beast",
+      "habitat": {
+        "cactus_scrub": 3
+      },
+      "lairs": [
+        "kopje"
+      ],
+      "night_only": false,
+      "biome_hook_text": [
+        "armoured: blunt cracks it, cold makes it sluggish"
+      ]
+    },
     "griffin": {
       "archetype": "sky_raptor",
       "tone": {

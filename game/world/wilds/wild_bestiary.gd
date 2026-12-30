@@ -9,6 +9,7 @@ const REACH_M := 60.0                 # ground further out than this is not thei
 const STEP_UP := 9                    # cells: a rise steeper than this between two steps is a wall
 const AMBLE_MPS := 0.8
 const DRAW_M := 150.0
+const TREAD_M := {"sneak": 2.0, "walk": 5.0, "run": 9.0, "sprint": 11.0}      # one in the ground sees nobody, it feels his tread
 const SNEAK_WAKES_M := 4.5            # a sleeper hears him this near when he creeps, and at `wake_m` when he does not
 
 var wild: Object = null                # ground_y_at(x, z), is_walkable(pos)
@@ -19,6 +20,7 @@ signal warned(species: String, at: Vector3, how: String)      # it warns him ("w
 var species := ""
 var lair := ""
 var night_only := false
+var by_day := false                    # the sun is up: who burrows (`burrows` in its file) lies in the ground, and nothing of it shows but what grows on it
 var life := Callable()                # (rec): who has a day of his own (BeastLairs) says where he is; without one it ambles
 var warn: Dictionary = {}              # how this kind warns (monsters/wilds.json `warns`), {} when it comes at once
 var mood := ""                         # "" at peace, "warn", "charge" (a false one), "held", "back", "angry"
@@ -120,7 +122,13 @@ func floor_under(p: Vector3) -> float:
 	return y if is_finite(y) and absf(y - p.y) < 1.2 else INF
 
 
+func buried(rec: Dictionary) -> bool:
+	return by_day and not bool(rec.awake) and bool(CreatureLibrary.spec_of(String(rec.figure)).get("burrows", false))
+
+
 func wake_radius(rec: Dictionary, row: Dictionary) -> float:
+	if buried(rec):
+		return float(TREAD_M.get(String(row.get("gait", "walk")), TREAD_M.walk))
 	var sees := maxf(wake_m, float(rec.front_m) * 3.0)       # a great one sees him from further off
 	var asleep := not bool(rec.awake) and String(rec.get("doing", "")) == "rest"
 	if String(row.get("gait", "")) == "sneak":
@@ -267,7 +275,7 @@ func _live(rec: Dictionary) -> void:
 		life.call(rec)
 		return
 	var uid := int(rec.uid)
-	if posmod(uid, 3) == 0:
+	if buried(rec) or posmod(uid, 3) == 0 and not bool(CreatureLibrary.spec_of(String(rec.figure)).get("burrows", false)):
 		rec.doing = "rest"
 		return
 	var a: Dictionary = _amble.get(uid, {"n": 0, "wait": 2.0 + float(uid % 5), "to": Vector3(rec.home)})

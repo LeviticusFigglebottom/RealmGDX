@@ -49,6 +49,7 @@ FAMILY = [
     ("bone_dragon", dict(mats={"membrane": "membrane", "ghost": "ember"}, smooth=[(("head",), 2)], loose=[(("web_*",), [.4, .95])])),
     ("crocodile|swamp_croc|basilisk", dict(mats={"coat": "scale", "ear": "scale", "paw": "scale", "scute": "chitin", "comb": "membrane"}, smooth=[(("torso", "neck", "tail"), 2)])),
     # insects: lacquer and glass
+    ("giant_scorpion", dict(mats={"shell": "chitin", "leg": "chitin", "claw": "chitin", "young": "chitin"}, smooth=[(("palm_*", "fing_*", "nip_*", "ring*", "bulb", "sting", "shield", "l?a_*", "l?b_*", "l?c_*", "arma_*", "armb_*", "chel_*", "tub?", "kid*"), 3), (("plate*", "bed"), 2)], loose=[(("grass*",), .5)])),
     ("giant_termite|wasp_queen", dict(mats={"shell": "chitin", "helm": "chitin", "leg": "chitin", "sting": "chitin", "jaw": "chitin", "wing": "membrane"}, smooth=[(("thorax", "abdomen*", "skull"), 3)], loose=[(("wing*",), .7)], look={"stirring": 1.5})),
     ("gloom_moth", dict(mats={"wing": "membrane", "lampspot": "ember"}, smooth=[(("trunkb", "skull"), 2)], loose=[(("wing*_l", "wing*_r"), .5), (("comb*", "feeler*"), .6), (("collar",), .6)])),
     ("ettercap", dict(mats={"skin": "chitin", "claw": "chitin", "fang": "chitin"}, smooth=[(("sac", "torso"), 3), (("limb*", "skull"), 2)], loose=[(("bristle*",), .5)])),
