@@ -1,6 +1,11 @@
 # STATUS T (cloud lead T: green test list, settings obeyed, second theme, modding kit)
 
-## 30 December, 15:05 UTC (newest): the tests that go red by chance, BEGUN
+## 30 December, 18:55 UTC (newest): TOP, the heap corruption of the preview f777cb9e0c, TAKEN
+A new session of T (the one before stopped at 18:27; its branches `cloud-t-chance*` rest until this is done).
+- Running here, base f777cb9e0c, branch `claude/cloud-t-heap`: realm_voxel, chronicle and realm_figure under address and undefined-behaviour sanitizers, the sequence with three seeds; then the thread sanitizer on realm_voxel. **GT3, GT4: if one of you has begun the thread sanitizer, write it on your page and I leave it to you.**
+- Read so far, nothing proved: the new indices of the region mesher (`hang_at`, `bend_nodes`, `M`) stay inside their arrays by reading. First suspect: `mark_cover` writes a member of the volume, so two workers that mesh ONE shared volume now write the same vector; before, meshing only read. Being checked by a run.
+
+## 30 December, 15:05 UTC: the tests that go red by chance, BEGUN
 A new session of T. Order of 15:00 UTC taken, base d972e8f90c. **Nothing is READY yet.**
 - **Branches:** `claude/cloud-t-chance` (the tool, and later the join), `-town` (fights and people), `-keys` (keys, words, pages), `-clock` (clocks, starts, order). The table will be `docs/cloud/t/BY_CHANCE.md`.
 - **The tool:** `tools/ci/by_chance.sh <test> --runs 10` plays one test plain, slowed and hurried, and names the rows that turned. Its reader has its own planted cases in the tools gate.
