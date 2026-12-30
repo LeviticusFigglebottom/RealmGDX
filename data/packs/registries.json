@@ -4075,16 +4075,7 @@
   {
    "id": "surfacing.moments",
    "match": "surfacing/moments/*.json",
-   "collections": [
-    {
-     "path": "ends",
-     "kind": "list",
-     "key": "id",
-     "required": [
-      "id"
-     ]
-    }
-   ]
+   "collections": []
   },
   {
    "id": "surfacing.bodies",
