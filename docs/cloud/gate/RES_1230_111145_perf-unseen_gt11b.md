@@ -68,3 +68,5 @@ AI_VALLEY_LIFE_SUMMARY: passed=16 failed=3 total=19
 WARNING: 12 ObjectDB instances were leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2609)
 ```
+
+Replaced by 1230_114004_perf-unseen2 before the reds could run a second time. test_room_sight is this branch's own. test_valley_life is an old red of the join (GT13: the town has 23 residents, the test counts 19).
