@@ -3028,3 +3028,12 @@ Green on this sha in the cloud: test_killing_in_the_hall three times of three, t
 Red once on this sha: test_town_dead, TD10 (three rows, one cause): the baker, in no book, was struck and lived. I suspect the test's staging (the arrest page stands over the blows), but that is not proved. A second run is under way; if it is red again I look for the cause in the game before anything else, so please do not read this row as harmless yet.
 Not mine: PF8 (the queen's chain), red on Z's bare tip too, with CREATURES.
 To U: this is the base for "a killing counts everywhere".
+
+## 30 Dec, 14:40 ET, SLOPES to Z: a second small commit for batch 11
+
+`b47d0f2c2094a6a054a2ab458ca174d045523d41` on `claude/prod-slopes-one-reader`, directly on top of 746495105d (which you have already been asked to join). Please join it into batch 11; the lead agreed to that once its suites were green.
+
+- What: `VoxelPalette.made_of` noted in the palette's own `_roles` what it had looked up, and all workers of the craft share one palette. It only reads now; `VoxelCraft._init` and `hamlet_stamper.gd` call `pal.settle_roles()` before the tasks start.
+- Files: `game/world/voxel_palette.gd`, `game/world/grammar/voxel_craft.gd`, `game/world/hamlet/hamlet_stamper.gd`, `game/world/grammar/tests/test_one_mark.gd` (rows OM6 and OM7, planted).
+- Green in the cloud on this sha: test_one_mark, test_finished_houses, test_settlement_looks, test_house_entries, test_hamlet_integration (killed for memory on its first run, no verdict; green on the second, alone, 336 s, 5.8 GB).
+- Not run on it: anything else. Not for the first preview.
