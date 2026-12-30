@@ -190,6 +190,7 @@ func _bind(cell: int, hp: float) -> float:
 	v.player_actor.vitals.hp = hp
 	await _press(QuickBar.action_of(cell))
 	await _frames(5)
+	print("INFO quick %d %s: %s, modal %s" % [cell, str(v.valley_gear.gear.quick(cell)), str(v.valley_gear.last_press), str(v._is_any_modal_open())])
 	return v.player_actor.vitals.hp - hp
 
 
@@ -198,14 +199,14 @@ func _the_healing() -> void:
 	var ids: Array[int] = []
 	for i in 4:
 		ids.append(int(g.take_new(GearMaker.make(g.ledger.data, "bandages", GearMaker.context(v.session, 0, "poor", 90 + i)), false).get("item_id", 0)))
-	g.set_quick(5, {"item_id": ids[0]})
+	print("INFO bandages %s, on the bar %s" % [str(ids), str(g.set_quick(5, {"kind": "item", "item_id": ids[0]}))])
 	await _frames(10)
 	await _learn("medicine", 1, "a")
 	var plain := await _bind(5, 20.0)
 	if int(g.quick(5).get("item_id", 0)) == 0 or g.item(int(g.quick(5).get("item_id", 0))) == null:
 		for i in ids:
 			if g.item(i) != null:
-				g.set_quick(5, {"item_id": i})
+				g.set_quick(5, {"kind": "item", "item_id": i})
 				break
 	await _learn("medicine", 1, "b")
 	var kind := await _bind(5, 20.0)
@@ -236,10 +237,11 @@ func _the_healing() -> void:
 func _the_card() -> void:
 	var b := _book()
 	b._slots[slot] = b._blank()                  # (a choice once made stands: without this "without" was still "with")
-	b.seed_slot(slot, {"levels": {"athletics": 200}, "choices": {"athletics": {1: "a", 2: "a", 3: "a", 4: "b", 5: "a", 6: "a", 7: "a"}}})
+	b.seed_slot(slot, {"levels": {"athletics": 8 * b.tier_step()}, "choices": {"athletics": {1: "a", 2: "a", 3: "a", 4: "b", 5: "a", 6: "a", 7: "a"}}})
 	await _frames(10)
-	ValleySkillBookLife.of(v).open_choice_card(v)
+	var opened := ValleySkillBookLife.of(v).open_choice_card(v)
 	await _frames(10)
+	print("INFO card opened %s: %s" % [opened, str(ValleySkillBookLife.of(v).last_card)])
 	var full := LJ.hint_of(v, "perk:athletics_8a")
 	var other := LJ.hint_of(v, "perk:athletics_8b")
 	LJ.press_card(v, "later")

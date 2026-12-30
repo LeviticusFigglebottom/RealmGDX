@@ -164,7 +164,8 @@ const BANK_REACH_M := 1.5      # ... and so far off its top
 var ground_steps := 0         # how many times _step_up climbed from the floor (MAX_STEP branch)
 var wall_steps := 0           # cloud SK act: ledges he climbed that only the climber reaches
 var air_steps := 0            # how many times it mantled from the air (AIR_STEP branch)
-var stepped_m := 0.0          # metres his feet have climbed, up steps and stairs (_step_up from the floor)
+var stepped_m := 0.0          # metres his feet have carried him up: stairs, steps, a bank (floor to floor, not in a jump)
+var _foot_y := INF            # the height of the floor he last stood on; INF: he came up by a jump, by his hands, out of the water
 var hauled_m := 0.0           # metres his hands have: mantles and ledges. Metres, not times: the same at any frame rate
 var _slid := false            # the last _step_over slid along a side wall or took a short step
 var step_over := false        # a player's body (set by PlayerController.attach; slot >= 0 counts too): _step_over
@@ -1037,6 +1038,13 @@ func _move(dt: float) -> void:
 		_seek_line()
 	# Floor snapping down a voxel step: ease the visible body instead of popping,
 	# while keeping feet glued smoothly on continuous sculpted rolling slopes.
+	if is_swimming or _jumped_this_air or climbing():
+		_foot_y = INF
+	elif is_on_floor():
+		# By the floors he stood on, not by his steps: his round foot slides over a low tread without one (SPEC_LEDGER S08).
+		if _foot_y < INF and global_position.y - _foot_y < (MAX_STEP + 1) * S:
+			stepped_m += maxf(global_position.y - _foot_y, 0.0)
+		_foot_y = global_position.y
 	var dy := global_position.y - before.y
 	var flat_tread := is_on_floor() and get_floor_normal().y > 0.98
 	if was_floor and flat_tread and dy < -0.5 * S and dy > -(MAX_STEP + 1) * S:
@@ -1400,6 +1408,7 @@ func _climb_step(dt: float) -> void:
 	step_smooth *= exp(-14.0 * dt)
 	rig.position.y = step_smooth
 	if u >= 1.0 or float(climb.held) > 0.25 or is_down() or dead or fsm.state in [ActionFSM.State.STAGGER, ActionFSM.State.HITSTUN]:
+		_foot_y = INF
 		if u >= 1.0:
 			hauled_m += maxf(float(climb.rise), 0.0)
 		climb = {}
@@ -1702,10 +1711,10 @@ func _step_up(before: Vector3, want: Vector3, dt: float, was_floor: bool) -> voi
 		apply_floor_snap()
 		if was_floor:
 			ground_steps += 1
-			stepped_m += maxf(rise, 0.0)
 		else:
 			air_steps += 1
 			hauled_m += maxf(rise, 0.0)
+			_foot_y = INF
 		return
 
 
