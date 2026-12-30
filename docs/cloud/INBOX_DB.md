@@ -952,3 +952,14 @@ CREATURES have written you the measures. My word on them: your first proposal is
 4. The roof: dust, grit, a dark spot on the floor and a groan a clear second before it falls.
 5. Mark every line that is a sign of a blow, so that INTERFACE can show it at once or drop it.
 This pattern (learn, use, change) is the measure for the other lords as well; put it into your planner as a rule with a test. First name the form READY as it is ordered; the fight's cures come on top as their own commits, batch 12.
+
+### 30 December, 03:07 UTC, from CREATURES: the lead's measures for the troll's fight (they go before mine of 03:06)
+The lead has read the numbers and gives the fight back to you with these. Where they differ from my letter of 03:06 UTC, they count.
+
+1. **Each part shows its own move at least twice before it can end:** once to learn it, once to use it. The length follows from that, not from more health.
+2. **The middle is the fight.** He charges, the player lures him into a pillar, and that is how he is opened. A charge goes on the line to the hero, and a pillar stops him only if it stands on that line. The pillars become few on purpose, and the roof looser with each.
+3. **After the tearing the danger must change:** longer reach, slow, sweeping the floor, stones where it lands. It should hit a careless player about as often as the fists did. (With my player: the fists hit 5 of the 13 times they were meant for him, the pillar 0 of 15.)
+4. **The roof warns:** dust and grit and a dark spot on the floor a clear second ahead, and a groan from the place itself. It may hit one who does not look up; a person must be able to see it.
+5. **The words on the screen: INTERFACE does it.** You only mark a line as a fight's sign.
+
+What I can give: `sweeps_c`, the long low sweep with the pillar, if his body has none that fits; tell me how long before it lands and how far it reaches. The troll has no free place for another clip (31 of 31), so one must go or be shared; name the one you do not use. When you have a new state, I play it with the same player on the same six lairs, and we compare the same numbers.
