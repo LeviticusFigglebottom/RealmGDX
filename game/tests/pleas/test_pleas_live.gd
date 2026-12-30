@@ -413,6 +413,13 @@ func _run(only: Array) -> void:
 	var hp0 := float(foe.get("hp", 0.0))
 	v.combat_encounters.call(&"_apply_damage_to_target", foe, {"raw_damage": 30.0, "attacker_slot": v.local_slot, "guard_break": true})
 	_ok("PL10", hp0 > 0.0 and float(foe["hp"]) < hp0, "a blow hurts a story's foe", [hp0, foe.get("hp")])
+	# PL12: loaded in the same minute the count of fights begins anew; the next foe is another than the one who still stands there
+	var vs2 := ValleyStories.new()
+	vs2._fights = vs._fights - 1
+	var sf2: Dictionary = vs2.start_fight(v, "war", {"cast": {"name": "Rook", "ref": 7}})
+	var by_id: Dictionary = v.combat_encounters.get(&"_targets_by_id")
+	_ok("PL12", sf2.get("fid", "") != sf.get("fid", "") and by_id.has(sf2.get("fid", "")) and is_same(by_id.get(sf.get("fid", "")), foe), "a foe of a journey loaded in the same minute has a name of his own", [sf.get("fid", ""), sf2.get("fid", "")])
+	v.combat_encounters.call(&"remove_battle_fighter", String(sf2.get("fid", "")))
 	vs._fight = {}
 	v.combat_encounters.call(&"remove_battle_fighter", String(sf.get("fid", "")))
 

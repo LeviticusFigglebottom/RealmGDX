@@ -1226,7 +1226,7 @@ func start_fight(lv: Node, line_id: String, f: Dictionary) -> Dictionary:
 	_fights += 1
 	var s: Object = lv.get(&"session") as Object
 	var ch: Object = s.get(&"chronicle") as Object if s != null else null
-	var fid := "story_%s_%d_%d" % [line_id, int(ch.call(&"get_tick")) if ch != null else 0, _fights]
+	var fid := ValleyPleas.foe_name(enc, "story_%s_%d" % [line_id, int(ch.call(&"get_tick")) if ch != null else 0], _fights)
 	var spec := {"id": fid, "display_name": String(cast.get("name", "")), "kind": "chief", "faction": "story_" + line_id, "role": &"bandit",
 		"gear_kit": StringName(String(f.get("gear", "outlaw"))), "archetype": String(f.get("archetype", "falchion")), "material_tier": "iron", "shield_kind": "",  # theme-lint: ok (combat spec keys and material tier ids)
 		"armor_type": "leather", "armor_dr": 0.1, "impact_material": "flesh", "hp": float(f.get("hp", FIGHT_HP)), "poise": 30.0,  # theme-lint: ok (combat spec keys)

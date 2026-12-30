@@ -715,7 +715,7 @@ func _draw_on(lv: Node, run: Dictionary, w: Dictionary) -> Dictionary:
 	# His blade and his pack are drawn from this name: the journey's own minute and the fights since it was opened make it,
 	# never the machine's clock, or the same journey played the same way gives another blade.
 	_fights += 1
-	var fid := "plea_%s_%d_%d" % [String(run["qid"]), _tick(_session(lv)), _fights]
+	var fid := foe_name(enc, "plea_%s_%d" % [String(run["qid"]), _tick(_session(lv))], _fights)
 	var spec := {"id": fid, "display_name": String(run["people"][role]["name"]), "kind": "bandit", "faction": "plea", "role": &"bandit", "gear_kit": &"outlaw", "archetype": "falchion",
 		"material_tier": "iron", "shield_kind": "", "armor_type": "leather", "armor_dr": 0.1, "impact_material": "flesh", "hp": FIGHT_HP, "poise": 30.0,  # theme-lint: ok (combat spec keys and material tier ids)
 		"attack_damage": FIGHT_DAMAGE, "attack_poise": 12.0, "windup_sec": 0.55, "active_sec": 0.15, "recover_sec": 0.55, "guard_break": false, "move_speed": 3.0, "hostile": true,
@@ -728,6 +728,14 @@ func _draw_on(lv: Node, run: Dictionary, w: Dictionary) -> Dictionary:
 	_fight = {"qid": run["qid"], "end": String(f["won"]), "fid": fid, "at": at, "fall": lv.get(&"last_defeat")}
 	_close(lv)
 	return {"ok": true, "way": String(w["id"]), "fid": fid}
+
+
+## The name of a fight's foe: `stem` and the number of the fight, or the next number nobody in the land has, who stands or
+## lies there. (The count begins anew when a journey is loaded, and that may be in the same minute.)
+static func foe_name(enc: Object, stem: String, n: int) -> String:
+	while not (enc.call(&"get_target_status", "%s_%d" % [stem, n]) as Dictionary).is_empty():
+		n += 1
+	return "%s_%d" % [stem, n]
 
 
 func fight_id() -> String:
