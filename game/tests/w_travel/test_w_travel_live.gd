@@ -23,7 +23,6 @@ extends SceneTree
 ##       only Belorgard's market has a table a player can stand at, whichever way the switch is.
 ##   godot --headless --path game --script res://tests/w_travel/test_w_travel_live.gd
 
-const LJ := preload("res://tests/life/life_journey.gd")
 const LAUNCHER_SCENE := "res://scenes/launcher.tscn"
 
 var _passed := 0
@@ -271,8 +270,41 @@ func _trip_via_waystone(v: LivingValley, idx: int) -> Dictionary:
 
 ## A night at the Flagon: stand a few steps out from its door, press the interact key and take the room on its card.
 func _rest_at_inn(v: LivingValley) -> int:
+	var e := FlagonDoor.of(v).entry()
+	var door: Vector3 = e.get("door", v.world.world_pos(Vector3(v.world.anchors.tavern_door)))
+	var od: Vector3 = e.get("out_dir", Vector3(0.0, 0.0, 1.0))
+	var spot := door + Vector3(od.x, 0.0, od.z).normalized() * 2.0   # under the rest's words: no words, no act (QA audit 1 item 3)
 	var t0 := int(v.session.chronicle.call(&"get_tick"))
-	await LJ.stand_for_rest(self, v)      # where the words are: at the bar of the town's own hall, before the door in an old journey
+	await _stand(v, spot, spot + Vector3(od.x, 0.0, od.z))
+	if FlagonDoor.of(v).own_hall() and not AwayTown.is_away(v):      # a journey of the town's own hall: the bed is asked for at the bar
+		await preload("res://tests/life/life_journey.gd").stand_for_rest(self, v)
+	if AwayTown.is_away(v):              # another town's inn: its own card has the beds, for the evening
+		var rest := ValleyRest.of(v)
+		if rest.open_wait() and rest.choice_ids().has("wait_dusk"):
+			rest._card.choice_selected.emit("wait_dusk")
+			await _frames(3)
+		elif rest.card_open():
+			rest._card.choice_selected.emit("leave")
+			await _frames(3)
+		# Whoever stands beside him has the key: he goes where the words are the inn's own.
+		var across := Vector3(od.z, 0.0, -od.x)
+		for at: Vector2 in [Vector2(-1.4, 0.0), Vector2(1.5, 0.0), Vector2(2.0, 0.0), Vector2(2.6, 0.0), Vector2(-2.2, 0.6), Vector2(-2.2, -0.6), Vector2(2.0, 0.7), Vector2(2.0, -0.7)]:
+			var stand := door + od * at.x + across * at.y
+			await _stand(v, stand, stand - od)
+			await _frames(20)
+			if v.hud.prompt_text().contains("Take a room"):
+				break
+		await _press_action(&"interact")
+		await _frames(3)
+		_click(v, "beds")
+		await _frames(3)
+		for id: String in _card_ids(v):
+			if id.begins_with("buy:") and _click(v, id):
+				break
+		await _frames(3)
+		_click(v, "leave")
+		await _frames(3)
+		return int(v.session.chronicle.call(&"get_tick")) - t0
 	await _press_action(&"interact")
 	await _frames(3)
 	# Lane N time (QA audit 1 item 8): the Flagon asks on a card; by night its "sleep" takes the room, by day the
@@ -652,19 +684,14 @@ func _the_bank() -> void:
 				"the letter is cashed at %s's branch (net of the fee)" % s.settlement_name(s.active_settlement_id), "%d -> %d; card %s; out %s" % [p2, s.purse.coin(slot), str(redeem_ids), str(rt.last_outcome).left(300)])
 			rt.close_card()
 			await _frames(2)
-		# The loan's day passes unpaid: nights at the inn (the interact key), at home: the hall's bed is in Belorgard.
-		if s.active_settlement_id != home_sid:
-			await _trip_via_waystone(v, _hamlet_idx_of(v, "hub_meadow"))
-			await _settle_road(v, rt, slot)
-			rt.close_card()
-			await _frames(2)
+		# The loan's day passes unpaid: nights at the inn (the tavern door, the interact key).
 		var fines0 := (s.surfaces.player_state(slot).get("fines", []) as Array).size()
 		var nights := 0
 		for _n in 30:
 			nights += 1
 			var slept := await _rest_at_inn(v)
-			if slept < 60:
-				print("    night %d: %d min; prompt '%s', card %s %s, held %s, in %s, at %s" % [nights, slept, v.hud.prompt_text(), ValleyRest.of(v).card_open(), ValleyRest.of(v).choice_ids(), v.world.is_held(v.player_actor), s.settlement_name(s.active_settlement_id), v.player_actor.global_position])
+			if nights <= 9:
+				print("    night %d: %d minutes, %s | %s" % [nights, slept, v.hud.prompt_text(), _card_text(v).replace("\n", " | ").left(200)])
 			rt.tick()
 			if int(rt.bank_state(slot).get("debts", 0)) > 0:
 				break

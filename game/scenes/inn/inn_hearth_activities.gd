@@ -50,7 +50,6 @@ const PRICE_BUY_ROUND := 12
 const PROVISION_SILVER_STIPEND := 10
 const VALID_STAKES: Array[int] = [5, 10, 20]
 const MAX_PRESSES_PER_HAND := 2
-const ROAD_SALT_QUEST_ID := "belongard_road_salt_escort"
 
 ## Strictly positive 64-bit domain tag (> 2^53 - 1) exercising lossless $i64 JSON persistence.
 const ACTIVITY_STATE_TAG := 0x6C00000000000000
@@ -154,8 +153,8 @@ const STATION_SPECS: Array[Dictionary] = [
 				"cue": "page_turn",
 			},
 			{
-				"id": "accept_road_salt_contract",
-				"label": "inn.hearth_activities.n_2_take_the_salt_road_escort",
+				"id": "take_bill",
+				"label": "inn.hearth_activities.n_2_take_the_first_bill",
 				"hint": "inn.hearth_activities.put_your_name_to_it_it_goes_in",
 				"cue": "ui_notice_chime",
 			},
@@ -175,32 +174,10 @@ const STATION_SPECS: Array[Dictionary] = [
 	},
 ]
 
-const BELORGARD_CONTRACTS: Array[Dictionary] = [
-	{
-		"contract_code": "belongard_road_salt_escort",  # voice-lint: ok (stored contract id, never shown)
-		"title": "inn.hearth_activities.salt_road_escort",
-		"patron": "inn.hearth_activities.marta_quillfeather_salt_factor",
-		"reward_silver": 18,
-		"route": "inn.hearth_activities.sunken_flagon_east_milestone",
-		"summary": "inn.hearth_activities.escort_two_winter_salt_wains",
-	},
-	{
-		"contract_code": "east_road_caravan_watch",
-		"title": "inn.hearth_activities.east_road_caravan_watch",
-		"patron": "inn.hearth_activities.harl_tenpenny_carter",
-		"reward_silver": 24,
-		"route": "inn.hearth_activities.harrow_ford_east_tollbridge",
-		"summary": "inn.hearth_activities.scout_overdue_merchant_wagons",
-	},
-	{
-		"contract_code": "hearthwood_timber_levy",
-		"title": "inn.hearth_activities.seasoned_oak_hearthwood_levy",
-		"patron": "inn.hearth_activities.the_sunken_flagon_cellar_master",
-		"reward_silver": 14,
-		"route": "inn.hearth_activities.timber_yard_north_inn_gate",
-		"summary": "inn.hearth_activities.verify_split_oak_cord_tallies",
-	},
-]
+const BILLS := 3                    # so many hang on the post
+
+## Tests only: "own_bill": the post offers a job of its own that stands in nobody's book, as it did (QA AUDIT_13, row 2).
+static var planted := ""
 
 const LOCAL_RUMOUR_POOL: Array[String] = [
 	"inn.hearth_activities.salt_carters_swear_lantern",
@@ -228,6 +205,7 @@ var _caption_strip: CaptionStrip = null
 var _world_hud: WorldHudOrchestrator = null
 var _hud: Node = null
 var _settlement_id: int = 1
+var _journey := Callable()                    # () -> ValleySession of the journey this evening belongs to, null in an inn of its own
 var _owns_quest_log: bool = false
 var _owns_rumour_engine: bool = false
 
@@ -336,6 +314,8 @@ func bind_context(ctx: Dictionary) -> void:
 	if ctx.get("rumour_engine") is RumourContractEngine:
 		rumour_engine = ctx["rumour_engine"] as RumourContractEngine
 		_owns_rumour_engine = false
+	if ctx.get("journey") is Callable:
+		_journey = ctx["journey"]
 	if ctx.get("hud") is Node:
 		_hud = ctx["hud"] as Node
 
@@ -778,7 +758,7 @@ func register_slot(slot_id: int, config: Dictionary = {}) -> Dictionary:
 		var lst := _item_ledger.slot_state(sid)
 		if lst.has("coin"):
 			start_silver = maxi(0, int(lst["coin"]))
-	var display_name := String(config.get("display_name", ScreenWords.w("inn.hearth_activities.wayfarer_slot", {"sid": sid})))
+	var display_name := String(config.get("display_name", ScreenWords.w("inn.hearth_activities.a_wayfarer")))
 	var person_id := int(config.get("person_id", 2000 + sid))
 
 	# Register & prime CampcraftHearthSim for this slot with a stocked tavern kitchen hearth.
@@ -1333,77 +1313,83 @@ func _exec_knucklebones_action(sid: int, st: Dictionary, act_id: String, extra: 
 			return {"ok": false, "error": "unknown_knucklebones_action:" + act_id}
 
 
+## The bills on the post: what hangs on the town's own notice board, nobody having taken it yet (ValleyQuestBoard.notices). The post has no work of
+## its own: whatever it offers, the board keeps, the journal holds and somebody pays for. [] in an inn without a journey.
+func bills(slot_id: int) -> Array:
+	var vs := _session()
+	if vs == null or vs.quest_board == null:
+		return []
+	var out := vs.quest_board.notices(slot_id).filter(func(n: Dictionary) -> bool: return not bool(n["accepted"]) and String(n["title"]) != "").slice(0, BILLS)
+	if planted == "own_bill":
+		out.push_front({"quest_id": "belongard_road_salt_escort", "title": "Salt-Road Escort", "offer": "", "clock": "", "accepted": false})      # l10n: ok (tests only)
+	return out
+
+
+## The first sentence or two of an offer, for the post.
+static func _short(t: String) -> String:
+	var out := ""
+	for part: String in t.replace("\n", " ").split(". ", false):
+		if out != "" and out.length() + part.length() > 150:
+			break
+		out += ("" if out == "" else " ") + part.trim_suffix(".") + "."
+	return out
+
+
+## The evening has a journal of its own: the job taken stands in it as well, so that he can read it tonight.
+func _tonight(sid: int, qid: String, bill: Dictionary, tick: int) -> void:
+	if _quest_log == null or not _quest_log.get_entry(sid, qid).is_empty():
+		return
+	_quest_log.ensure_slot(sid)
+	var e: Dictionary = _session().quest_log.get_entry(sid, qid)
+	_quest_log.accept_quest(sid, {"quest_id": qid, "situation_id": 0, "quest_kind": "posted", "situation_kind": "posted", "settlement_id": int(bill.get("settlement_id", _settlement_id)),
+		"settlement_name": String(bill.get("settlement_name", "")), "giver_name": String(e.get("giver_name", "")), "state": "active", "state_token": "open",
+		"clock": {"clock_kind": "standard", "days_remaining": int(bill.get("days_remaining", 0)), "urgency_tier": "calm", "stage": String(bill.get("stage", "simmer")), "urgency": 0.4},
+		"surfaces": {"title": String(bill["title"]), "objective": String(e.get("objective", bill.get("objective", ""))), "journal_full": String(bill.get("offer", ""))}}, tick)
+
+
+func _session() -> ValleySession:
+	var v: Variant = _journey.call() if _journey.is_valid() else null
+	return v as ValleySession if v is ValleySession else null
+
+
 func _exec_bounty_action(sid: int, st: Dictionary, act_id: String) -> Dictionary:
 	var bounty: Dictionary = st["bounty"] as Dictionary
 	var cur_tick := _current_tick()
 	match act_id:
 		"inspect_valley_contracts":
 			bounty["inspections"] = int(bounty["inspections"]) + 1
-			var engine_count := rumour_engine.list_contracts().size() if rumour_engine != null else 0
-			var total_bills := BELORGARD_CONTRACTS.size() + engine_count
+			var hang := bills(sid)
 			var cues := [_play_sfx(sid, &"page_turn"), _play_sfx(sid, &"ui_notice_chime")]
-			var line := ScreenWords.w("inn.hearth_activities.inspected_belorgard_valley", {"total_bills": int(total_bills)})
+			var said := PackedStringArray()
+			for b: Dictionary in hang:
+				said.append(ScreenWords.w("inn.hearth_activities.a_bill" if String(b["clock"]) != "" else "inn.hearth_activities.a_bill_without_a_day", {"title": b["title"], "clock": String(b["clock"]).trim_suffix("."), "offer": _short(String(b["offer"]))}))
 			return {
 				"ok": true,
-				"badge": ScreenWords.w("inn.hearth_activities.on_the_board", {"count": VoiceWords.count(total_bills, "bill")}),
-				"detail": line,
-				"contracts": ScreenWords.said(BELORGARD_CONTRACTS).duplicate(true),
-				"rumour_engine_contracts": engine_count,
+				"badge": ScreenWords.w("inn.hearth_activities.on_the_board", {"count": VoiceWords.count(hang.size(), "bill")}) if not hang.is_empty() else ScreenWords.w("inn.hearth_activities.no_bill_tonight"),
+				"detail": "\n".join(said) if not said.is_empty() else ScreenWords.w("inn.hearth_activities.old_nails_and_no_bill"),
+				"contracts": hang.duplicate(true),
 				"inspections": int(bounty["inspections"]),
 				"cues": cues,
 			}
 
-		"accept_road_salt_contract":
-			var accepted_list: Array = bounty["accepted_contracts"] as Array
-			var already_in_log := _quest_log != null and not _quest_log.get_entry(sid, ROAD_SALT_QUEST_ID).is_empty()
-			if ROAD_SALT_QUEST_ID in accepted_list or already_in_log:
-				if not (ROAD_SALT_QUEST_ID in accepted_list):
-					accepted_list.append(ROAD_SALT_QUEST_ID)
-				var cues_a := [_play_sfx(sid, &"page_turn")]
-				return {
-					"ok": true,
-					"already_accepted": true,
-					"quest_id": ROAD_SALT_QUEST_ID,
-					"badge": ScreenWords.w("inn.hearth_activities.you_already_have_this_job"),
-					"detail": ScreenWords.w("inn.hearth_activities.salt_road_escort_is_already_in"),
-					"cues": cues_a,
-				}
-			var q_ok := false
-			if _quest_log != null:
-				_quest_log.ensure_slot(sid)
-				q_ok = _quest_log.accept_quest(sid, {
-					"quest_id": ROAD_SALT_QUEST_ID,
-					"situation_id": 8081,
-					"quest_kind": "escort",
-					"situation_kind": "caravan_missing",
-					"settlement_id": _settlement_id,
-					"settlement_name": ScreenWords.w("inn.hearth_activities.the_sunken_flagon"),
-					"giver_name": ScreenWords.w("inn.hearth_activities.marta_quillfeather"),
-					"state": "active",
-					"state_token": "open",
-					"clock": {
-						"clock_kind": "standard",
-						"days_remaining": 3,
-						"urgency_tier": "calm",
-						"stage": "simmer",
-						"urgency": 0.45,
-					},
-					"surfaces": {
-						"title": ScreenWords.w("inn.hearth_activities.salt_road_escort"),
-						"objective": ScreenWords.w("inn.hearth_activities.escort_the_winter_road_salt"),
-						"journal_full": ScreenWords.w("inn.hearth_activities.pinned_at_the_sunken_flagon"),
-					},
-				}, cur_tick)
-			accepted_list.append(ROAD_SALT_QUEST_ID)
+		"take_bill":
+			var open := bills(sid)
+			if open.is_empty():
+				return {"ok": false, "error": "no_bill", "badge": ScreenWords.w("inn.hearth_activities.no_bill_tonight"), "detail": ScreenWords.w("inn.hearth_activities.old_nails_and_no_bill"), "cues": []}
+			var bill: Dictionary = open[0]
+			var qid := String(bill["quest_id"])
+			var took := _session().quest_board.accept(sid, qid)
+			if not bool(took.get("ok", false)):
+				return {"ok": false, "error": String(took.get("error", "refused")), "quest_id": qid, "badge": ScreenWords.w("inn.hearth_activities.somebody_was_quicker"), "detail": ScreenWords.w("inn.hearth_activities.the_nail_is_empty", {"title": bill["title"]}), "cues": []}
+			(bounty["accepted_contracts"] as Array).append(qid)
+			_tonight(sid, qid, bill, cur_tick)
 			var cues := [_play_sfx(sid, &"page_turn"), _play_sfx(sid, &"ui_notice_chime")]
-			var line := ScreenWords.w("inn.hearth_activities.accepted_salt_road_escort_18")
+			var line := ScreenWords.w("inn.hearth_activities.you_take_the_bill", {"title": bill["title"]})
 			var notice := _post_notice(sid, "inn_bounty_post", line, true)
 			return {
 				"ok": true,
-				"already_accepted": false,
-				"quest_id": ROAD_SALT_QUEST_ID,
-				"quest_log_accepted": q_ok,
-				"badge": ScreenWords.w("inn.hearth_activities.road_salt_escort_accepted"),
+				"quest_id": qid,
+				"badge": ScreenWords.w("inn.hearth_activities.the_job_is_yours"),
 				"detail": line,
 				"cues": cues,
 				"notice": notice,
@@ -1434,14 +1420,14 @@ func _exec_bounty_action(sid: int, st: Dictionary, act_id: String) -> Dictionary
 					"text": r_text,
 				})
 			var cues := [_play_sfx(sid, &"page_turn"), _play_sfx(sid, &"ui_notice_chime")]
-			var line := ScreenWords.w("inn.hearth_activities.pinned_rumour_note", {"pinned": pinned.size(), "r_text": r_text})
+			var line := ScreenWords.w("inn.hearth_activities.pinned_rumour_note", {"r_text": r_text})
 			var notice := _post_notice(sid, "inn_bounty_post", line, true)
 			return {
 				"ok": true,
 				"rumour_id": r_id,
 				"rumour_text": r_text,
 				"pinned_count": pinned.size(),
-				"badge": ScreenWords.w("inn.hearth_activities.rumour_pinned", {"pinned": pinned.size()}),
+				"badge": ScreenWords.w("inn.hearth_activities.rumour_pinned"),
 				"detail": line,
 				"cues": cues,
 				"notice": notice,
@@ -2052,14 +2038,14 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 
 		_: # inn_bounty_post
 			var b: Dictionary = st["bounty"] as Dictionary
-			var accepted: Array = b["accepted_contracts"] as Array
+			var hang := bills(slot_id).size()
 			var pinned: Array = b["pinned_rumours"] as Array
-			var active_quests := _quest_log.get_entries(slot_id, "active").size() if _quest_log != null else accepted.size()
+			var active_quests := _quest_log.get_entries(slot_id, "active").size() if _quest_log != null else (b["accepted_contracts"] as Array).size()
 			return [
-				{"k": ScreenWords.w("inn.hearth_activities.purse"), "v": ScreenWords.w("inn.hearth_activities.provision", {"money": VoiceWords.money(silver), "provision_claimed": "claimed" if bool(b["provision_claimed"]) else ScreenWords.w("inn.hearth_activities.waiting", {"money": VoiceWords.money(PROVISION_SILVER_STIPEND)})})},
-				{"k": ScreenWords.w("inn.hearth_activities.your_work"), "v": ScreenWords.w("inn.hearth_activities.in_hand_the_escort_is", {"count": VoiceWords.count(active_quests, "job"), "road_salt_quest_id": "yours" if (ROAD_SALT_QUEST_ID in accepted) else "open"})},
+				{"k": ScreenWords.w("inn.hearth_activities.purse"), "v": VoiceWords.money(silver) if bool(b["provision_claimed"]) else ScreenWords.w("inn.hearth_activities.and_road_money_waiting", {"money": VoiceWords.money(silver), "more": VoiceWords.money(PROVISION_SILVER_STIPEND)})},
+				{"k": ScreenWords.w("inn.hearth_activities.your_work"), "v": ScreenWords.w("inn.hearth_activities.in_hand", {"count": VoiceWords.count(active_quests, "job")})},
 				{"k": ScreenWords.w("inn.hearth_activities.pinned_rumours"), "v": ScreenWords.w("inn.hearth_activities.pinned", {"count": VoiceWords.count(pinned.size(), "note"), "inspections": VoiceWords.count(int(b["inspections"]), "look", "looks")})},
-				{"k": ScreenWords.w("inn.hearth_activities.valley_board"), "v": ScreenWords.w("inn.hearth_activities.posted", {"count": VoiceWords.count(BELORGARD_CONTRACTS.size(), "bill")})},
+				{"k": ScreenWords.w("inn.hearth_activities.valley_board"), "v": ScreenWords.w("inn.hearth_activities.posted", {"count": VoiceWords.count(hang, "bill")}) if hang > 0 else ScreenWords.w("inn.hearth_activities.no_bill_tonight")},
 			]
 
 
@@ -2103,9 +2089,16 @@ func _refresh_modal() -> void:
 			if _active_station_id == "knucklebones_table" and String(ad["id"]) == "cycle_stake":
 				var cur_stake := int((st["dice"] as Dictionary)["stake"])
 				lbl_txt = ScreenWords.w("inn.hearth_activities.n_1_set_the_stake_now", {"money": VoiceWords.money(cur_stake)})
+			var hint_txt := String(ad["hint"])
+			_action_buttons[i].disabled = false
+			if String(ad["id"]) == "take_bill":
+				var hang := bills(_active_slot_id)
+				_action_buttons[i].disabled = hang.is_empty()
+				lbl_txt = ScreenWords.w("inn.hearth_activities.n_2_take_the_bill", {"title": hang[0]["title"]}) if not hang.is_empty() else lbl_txt
+				hint_txt = hint_txt if not hang.is_empty() else ScreenWords.w("inn.hearth_activities.no_bill_tonight")
 			_action_buttons[i].text = lbl_txt
 			_action_hints[i].visible = true
-			_action_hints[i].text = "  %s" % String(ad["hint"])
+			_action_hints[i].text = "  %s" % hint_txt
 		else:
 			_action_buttons[i].visible = false
 			_action_hints[i].visible = false
@@ -2127,7 +2120,7 @@ func _refresh_modal() -> void:
 			facts.append({"k": td["k"], "v": td["v"]})
 		var choices: Array = []
 		for i in mini(_action_buttons.size(), acts.size()):
-			choices.append({"id": str(i), "text": ModalCard.unnumbered(_action_buttons[i].text), "hint": String((acts[i] as Dictionary)["hint"]),
+			choices.append({"id": str(i), "text": ModalCard.unnumbered(_action_buttons[i].text), "hint": _action_hints[i].text.strip_edges(),
 				"enabled": not _action_buttons[i].disabled})
 		ModalCard.present(_modal_layer, _modal_panel, {"title": String(spec["title"]), "subtitle": ScreenWords.w("inn.hearth_activities.the_sunken_flagon"), "body": String(spec["motto"]),
 			"facts": facts, "notice": {"title": last_b, "text": last_d} if last_b != "" else {}, "choices": choices},

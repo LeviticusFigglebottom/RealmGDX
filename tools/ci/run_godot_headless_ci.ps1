@@ -101,6 +101,7 @@ $godotSuites = @(
     @{ Name = "test_shots_and_shrubs"; Script = "res://combat/tests/test_shots_and_shrubs.gd" },
     @{ Name = "test_shots_fly_through"; Script = "res://world/foliage/tests/test_shots_fly_through.gd" },
     @{ Name = "test_plant_bodies"; Script = "res://world/nature/tests/test_plant_bodies.gd" },
+    @{ Name = "test_plants_in_place"; Script = "res://world/nature/tests/test_plants_in_place.gd" },
     @{ Name = "test_slip_out"; Script = "res://actors/player/tests/test_slip_out.gd" },
     @{ Name = "test_step_slopes"; Script = "res://actors/player/tests/test_step_slopes.gd" },
     @{ Name = "test_snow_rule"; Script = "res://world/nature/tests/test_snow_rule.gd" },
@@ -446,6 +447,7 @@ $godotSuites = @(
     # WS8c: no lock-on or marker on a lurking spider (the marker on its body once it drops); the lair's fire and the
     # occupants' awareness in the save (Continue mid-fire byte-exact); a load without the barrow resets it.
     @{ Name = "test_lock_sight"; Script = "res://actors/player/tests/test_lock_sight.gd" },
+    @{ Name = "test_ease_after_bout"; Script = "res://actors/player/tests/test_ease_after_bout.gd" },
     @{ Name = "test_ws8c_lurk_lock"; Script = "res://world/dungeons/tests/test_ws8c_lurk_lock.gd" },
     @{ Name = "test_ws8c_barrow_fire_save"; Script = "res://world/dungeons/tests/test_ws8c_barrow_fire_save.gd" },
     # Cloud S: room programmes and blueprints (validator rules and planted faults, furnish over 25 kinds x tiers x seeds).
@@ -1215,6 +1217,7 @@ $godotSuites = @(
     @{ Name = "test_rooms_kinds_2"; Script = "res://tests/world/test_rooms_kinds_2.gd" },
     @{ Name = "test_rooms_kinds_3"; Script = "res://tests/world/test_rooms_kinds_3.gd" },
     @{ Name = "test_rooms_kinds_4"; Script = "res://tests/world/test_rooms_kinds_4.gd" },
+    @{ Name = "test_town_dead"; Script = "res://tests/playtest3/test_town_dead.gd" },
     @{ Name = "test_dead_in_quests"; Script = "res://tests/playtest3/test_dead_in_quests.gd" },
     @{ Name = "test_dead_teachers"; Script = "res://tests/playtest3/test_dead_teachers.gd" },
     @{ Name = "test_first_evening_keys"; Script = "res://tests/playtest3/test_first_evening_keys.gd" },
@@ -1614,6 +1617,12 @@ $godotSuites = @(
     @{ Name = "test_n_evening"; Script = "res://scenes/valley/n/tests/test_n_evening.gd" }
     # lane N: the same by keys in every place of the near country at 18, 20 and 22, the bed and the morning after (~8 min).
     @{ Name = "test_n_evening_e2e"; Script = "res://scenes/valley/n/tests/test_n_evening_e2e.gd" }
+    # lane N: whom he has drunk or spoken with knows him, the same day and after F9; a fire and a rescue are spoken of that day, by keys (~6 min).
+    @{ Name = "test_n_known_e2e"; Script = "res://scenes/valley/n/tests/test_n_known_e2e.gd" }
+    # lane N: no row on a notice board, or on the post in the hall, without a job behind it; the hall speaks as the house does (~1 min).
+    @{ Name = "test_n_hall_board"; Script = "res://scenes/valley/n/tests/test_n_hall_board.gd" }
+    # lane N: the bounty post in the hall by keys: a bill taken, in the journal outside, and after F9 (~5 min).
+    @{ Name = "test_n_hall_keys"; Script = "res://scenes/valley/n/tests/test_n_hall_keys.gd" }
     # lane N: a village by keys from New Journey: the stall kept and shut, the fields, the mark by the hour, F5 and F9 (~4 min).
     @{ Name = "test_n_villages_e2e"; Script = "res://scenes/valley/n/tests/test_n_villages_e2e.gd" }
     # lane N: the horse market: its days, prices and faults, and that nobody lives by it (~20 s).

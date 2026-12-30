@@ -13,7 +13,6 @@ extends SceneTree
 ##       then the finished stretch of wall with its tower (its card); the Chronicle's walls rose by one.
 ##   godot --headless --path game --script res://tests/w_travel/test_w_lord_live.gd
 
-const LJ := preload("res://tests/life/life_journey.gd")
 const LAUNCHER_SCENE := "res://scenes/launcher.tscn"
 ## The decree's term the host sets in New Journey (politics.directive_days, the schema's minimum): short enough to
 ## live through at the inn.
@@ -247,8 +246,14 @@ func _trip_via_waystone(v: LivingValley, idx: int) -> Dictionary:
 
 ## A night at the Flagon: stand a few steps out from its door, press the interact key and take the room on its card.
 func _rest_at_inn(v: LivingValley) -> int:
+	var e := FlagonDoor.of(v).entry()
+	var door: Vector3 = e.get("door", v.world.world_pos(Vector3(v.world.anchors.tavern_door)))
+	var od: Vector3 = e.get("out_dir", Vector3(0.0, 0.0, 1.0))
+	var spot := door + Vector3(od.x, 0.0, od.z).normalized() * 2.0   # under the rest's words: no words, no act (QA audit 1 item 3)
 	var t0 := int(v.session.chronicle.call(&"get_tick"))
-	await LJ.stand_for_rest(self, v)      # where the words are: at the bar of the town's own hall, before the door in an old journey
+	await _stand(v, spot, spot + Vector3(od.x, 0.0, od.z))
+	if FlagonDoor.of(v).own_hall():      # a journey of the town's own hall: the bed is asked for at the bar
+		await preload("res://tests/life/life_journey.gd").stand_for_rest(self, v)
 	await _press_action(&"interact")
 	await _frames(3)
 	# Lane N time (QA audit 1 item 8): the Flagon asks on a card; by night its "sleep" takes the room, by day the

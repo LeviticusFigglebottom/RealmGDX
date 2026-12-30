@@ -378,7 +378,12 @@ func is_down() -> bool:
 ## Knocked out, alive, and at the mercy of a player's blade. Not a fellow player (DefeatRules has him), and not a body an
 ## encounter runs (EncounterActor): whoever is struck down there, a companion above all, gets up again by its rules.
 func finishable() -> bool:
-	return downed_t >= 0.0 and not dead and not is_player()
+	return downed_t >= 0.0 and not dead and not is_player() and may_die()
+
+
+## Whether a blow may be the death of him at all (InnNpc: whom the journey still needs is struck down and no more).
+func may_die() -> bool:
+	return true
 
 
 ## A player's edge on him where he lies: what it does adds up. Whether he is dead of it: 30 past his health (15 on the head) as
@@ -3342,7 +3347,7 @@ func _fall(info: Dictionary, push: Vector3, flags: int) -> StringName:
 		downed.emit({deed = d, preview = pv, victor_kind = vk, attacker_id = agent})
 		return &"downed"
 	var how := CombatRules.npc_falls(String(info.get("dtype", "cut")), info.zone, overkill + fall_wear, info.family, info.kind == &"shove")
-	if how == &"dead":
+	if how == &"dead" and may_die():
 		die(push)
 		var share := _damage_share(agent)
 		deeds.emit(CombatDeeds.KILL, agent, [actor_id], global_position, {witnesses = wits, instruments = share,

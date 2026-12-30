@@ -17,7 +17,6 @@ extends SceneTree
 ##   C9  A newcomer (a background, no station) reads the roll at the bench but is offered no case.
 ##   godot --headless --path game --script res://tests/w_travel/test_w_court_live.gd
 
-const LJ := preload("res://tests/life/life_journey.gd")
 const LAUNCHER_SCENE := "res://scenes/launcher.tscn"
 
 var _passed := 0
@@ -201,8 +200,14 @@ func _dismiss_start_question(v: LivingValley) -> void:
 
 ## A night at the Flagon: stand a few steps out from its door, press the interact key and take the room on its card.
 func _rest_at_inn(v: LivingValley) -> int:
+	var e := FlagonDoor.of(v).entry()
+	var door: Vector3 = e.get("door", v.world.world_pos(Vector3(v.world.anchors.tavern_door)))
+	var od: Vector3 = e.get("out_dir", Vector3(0.0, 0.0, 1.0))
+	var spot := door + Vector3(od.x, 0.0, od.z).normalized() * 2.0   # under the rest's words: no words, no act (QA audit 1 item 3)
 	var t0 := int(v.session.chronicle.call(&"get_tick"))
-	await LJ.stand_for_rest(self, v)      # where the words are: at the bar of the town's own hall, before the door in an old journey
+	await _stand(v, spot, spot + Vector3(od.x, 0.0, od.z))
+	if FlagonDoor.of(v).own_hall():      # a journey of the town's own hall: the bed is asked for at the bar
+		await preload("res://tests/life/life_journey.gd").stand_for_rest(self, v)
 	await _press_action(&"interact")
 	await _frames(3)
 	# Lane N time (QA audit 1 item 8): the Flagon asks on a card; by night its "sleep" takes the room, by day the
@@ -250,7 +255,25 @@ func _until_court_hours(v: LivingValley, ct: ValleyCourt, max_nights: int = 3) -
 
 
 ## Hears one case through the cards: the bench, the case, the verdict. Returns the court's last verdict ({} if none).
+## Whom the day's draw names depends on who lives in the town, and some have nobody. Then one who has people is reported.
+func _someone_with_kin(ct: ValleyCourt) -> void:
+	for cs: Dictionary in ct.docket():
+		if not ct.kin_of(int(cs["accused"])).is_empty():
+			return
+	var store := ct._store()
+	var ids: Array = store.persons.keys()
+	ids.sort()
+	for id: int in ids:
+		if ct._role(store, id) in (ct.cfg().get("accused_roles", []) as Array) and not ct.kin_of(id).is_empty():
+			for other: int in ids:
+				if other != id and not other in ct.kin_of(id) and ct._role(store, other) != "" and ct._alive_resident(store, other):
+					if not ct.add_report(id, other, "theft from %s" % store.display_name(other), "Theft", 20, 0, {}).is_empty():
+						return
+
+
 func _hear(v: LivingValley, ct: ValleyCourt, verdict: String, prefer_kin: bool = false) -> Dictionary:
+	if prefer_kin:
+		_someone_with_kin(ct)
 	var ids := await _open_bench(v)
 	var case_id := ""
 	for id: String in ids:
