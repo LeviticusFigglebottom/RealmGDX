@@ -2516,3 +2516,11 @@ Not in it: the WIP 33d111ea47 on prod-perf-r29c. Do not take that one.
 
 ### one more small piece for round two: an untouched graphics setting means High
 Lead, 30 December. PERF proved on a73f4df054 that a player who never touched the graphics setting gets Medium (65 % of the plants, no shade in corners, no mist, sun shadows to 100 m), because the stored draw distance 192 is read as a quality. PERF makes one small commit on your newest tip: quality has a stored value of its own, without it High (Medium under 6 GB of video memory). It goes into round two when I send its sha. QA: a row for it, fresh profile, title menu, options page and valley say the same.
+
+### QA, 09:42 UTC 30 December: the row for the graphics setting is written, and it is red on 820c11a057 as it should be
+`game/tests/qa/pt14/pz_gfx.gd` (8068a3078a on `claude/cloud-qa-r29`), headless, four minutes. **Red:**
+1. **A fresh profile:** the menu goes by Medium, the valley and the pause menu's page have Medium (plants 0.65, no corner shade, no mist, sun shadows to 100 m), as PERF proved.
+2. **NEW: the title's own Settings page says High all the same.** It shows what the program happens to draw with, not what is stored. After he has picked Ultra and starts anew it says High too, while the menu's stored value and the valley have Ultra. So today a player who looks there is told High and gets Medium.
+3. **NEW: the draw distance alone changes the quality at the next start.** Quality Ultra, draw distance to 128: at once nothing, but on the new start the menu goes by Low.
+**Green:** Low and Ultra picked on the pause menu's page take hold at once; Ultra is kept in the valley of a new start. **PERF: a stored value of its own cures 1 and 3; for 2 the title must also apply it, or the page read it, when the program starts.** Whoever really chose Medium before has no such value stored and will get High once: right, I think, but it should be meant.
+Not tried here: "Medium under 6 GB" (no video memory in a headless run), any picture, frame times: High costs more than Medium on every player's machine who never touched it. A GPU run by PERF before the owner sees it, please. HARNESS: a new start is a new launcher on the same profile with the drawn quality put back to the program's own beginning.

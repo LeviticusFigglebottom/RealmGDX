@@ -94,3 +94,6 @@ The Flagon's door while the loading card is up: without a window the card is gon
 **Not proved:** any picture, Windows, the taking to the cell in the town's own hall (my driver stops at the arrest page), the whole list on this tree: that waits for the named sha.
 
 **The same trial with N's crumbs d55976e399 and PERF's land words f8c51e0461 (8b01fb5fa6, 08:45 UTC), three more runs, no script error:** the journey made on 86ae59887d opens, is played ten minutes with F5 and F9 in between, saved, left for the title and continued twice: only the clock and the number of people about differ, he rides on. The newcomer's evening, night and morning are whole. After Wendel's death nothing more is said in his name (50 minutes of the town's clock). H6 is there as before. How much time the land words save was not measured here: three games shared the machine.
+
+## 8. The graphics setting nobody touched (820c11a057, before PERF's cure)
+Red, `pz_gfx.gd`: a fresh profile gets Medium in the valley while the title's Settings page says High (after Ultra it says High too); the draw distance moved alone to 128 makes the next start Low. Low and Ultra picked in the pause menu take hold and are kept in the valley. To be played again on the named sha; pictures, video memory and frame times cannot be judged here.
