@@ -1,8 +1,29 @@
-# Result 1230_133024_dungeons_gt11 (part, 5 to come, 13:37 UTC, by GT11)
+# Result 1230_133024_dungeons_gt11 (part, 5 to come, 13:39 UTC, by GT11)
 - branch: claude/prod-dungeons-r29 @ 9f2ddb4d; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
 - first runs: **1 pass, 1 not**; SCRIPT ERROR lines, all runs: 0
 
 **Taken by GT11, 13:33 UTC: test_site_composer, test_db_bosses_unit, test_db_bosses_e2e, test_last_procession_live, preset_check of the two made_bearers_fire, and test_barrow_road seeds 13 and 14.** Seeds 11 and 12 are free.
+
+**preset_check, both made_bearers_fire: 6 faults** (7cbf20d4 had 1, GT11b). New: on L1 the shortcut (mech:m_shortcut, link K02 at (445, 24, 94)) cannot be reached, in both. L1R03 has 94 places where a fight wants 96. All its lines:
+```
+== made_bearers_fire_1 (seed 4242, mixed_forest): The Lamplit Howe, 15 rooms, 2 levels, digest 8e374b4f7ba5
+  plan: ok
+  built in 7928 ms, the end seen from 0 places in the first room
+  walk: ["L1 UNREACHABLE_LINK:K02@(445, 24, 94)", "L1 UNREACHABLE_POINT:mech:m_shortcut@(445, 24, 94)"]
+  shortcut: ok
+  space: ["L1 FIGHT_ROOM_TIGHT:L1R03:94<96"]
+  view: ok
+  play: ok
+== made_bearers_fire_2 (seed 4242, mixed_forest): The Lamplit Howe, 15 rooms, 2 levels, digest e8a28f4eae47
+  plan: ok
+  built in 7952 ms, the end seen from 0 places in the first room
+  walk: ["L1 UNREACHABLE_LINK:K02@(445, 24, 94)", "L1 UNREACHABLE_POINT:mech:m_shortcut@(445, 24, 94)"]
+  shortcut: ok
+  space: ["L1 FIGHT_ROOM_TIGHT:L1R03:94<96"]
+  view: ok
+  play: ok
+PRESET CHECK faults=6
+```
 
 Still to come: test_barrow_road_seed13, test_barrow_road_seed14, test_db_bosses_e2e, test_last_procession_live, test_site_composer
 
