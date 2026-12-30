@@ -5,6 +5,7 @@
 
 
 - **test_work_free_notch against free7 (03637194fc, GT11's page):** 6 red. Better: the townsman is out of 8 of 9 notches (6), held only in notch 0 by way 2 (-0.3, -0.33, -0.71), hanging 0.25; the player's lip of 0.95 lets him out 6 of 8 ways (2), missing 0 (the open side) and 4; lip 0.80 4 of 8 (2), missing 0, 2, 4, 6; WF4 for a player is green (it came over him at a wall, in a corner and before a gap). The same: WF1's two planted rows, where he gets out without the help too (3 and 7 ways), so those two shapes do not hold him and prove nothing; and WF4's planted row for a townsman, 0 times. Between waits of 0.50 and 0.90 s the shorter does better for a townsman, 8 of 9 against 7.
+- The repeat of test_work_free_notch gives every row the same.
 
 Still to come: test_work_free_dungeons, test_work_free
 
