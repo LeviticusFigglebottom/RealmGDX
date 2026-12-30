@@ -58,6 +58,8 @@ const PRICE_CAP_BP := 2500       # the market's story price term stays within +-
 const TALK_DAYS := 20            # how long the townsfolk speak of a settled matter of the town ("town_talk")
 const STAGES_MIN := 8
 const STAGES_MAX := 12
+const ALONG_DAYS_MAX := 1         # who goes along is never gone longer than that behind one card (the lead, 30 December)
+const HALTS_MAX := 3              # evenings on the way ("halt": true) a line may have beside its stages
 const ENDINGS_MIN := 3
 const PACK_STAGES_MIN := 2       # a mod's story may be short (V177)
 const BUILTIN_ENDS: Array[String] = ["refused", "left"]
@@ -341,8 +343,9 @@ static func validate_line(def: Dictionary, short := false) -> Array[String]:
 	var roles: Dictionary = def.get("roles", {})
 	var anc := anchors()
 	var fewest := PACK_STAGES_MIN if short else STAGES_MIN
-	if stages.size() < fewest or stages.size() > STAGES_MAX:
-		errs.append("%s: %d stages (want %d-%d)" % [id, stages.size(), fewest, STAGES_MAX])
+	var halts := stages.values().filter(func(x: Variant) -> bool: return x is Dictionary and bool((x as Dictionary).get("halt", false))).size()
+	if stages.size() - halts < fewest or stages.size() - halts > STAGES_MAX or halts > HALTS_MAX:
+		errs.append("%s: %d stages and %d halts (want %d-%d, and %d halts at most)" % [id, stages.size() - halts, halts, fewest, STAGES_MAX, HALTS_MAX])
 	var real_ends := 0
 	for e: String in ends.keys():
 		if not (e in BUILTIN_ENDS):
@@ -472,8 +475,12 @@ static func validate_line(def: Dictionary, short := false) -> Array[String]:
 				if String(al.get(k, "")) == "":
 					errs.append("%s: %s along has no %s" % [id, where, k])
 				check_text.call("%s along" % where, String(al.get(k, "")))
-			if int(st.get("wait_days", 0)) <= 0 or bool(span(String(st.get("hours", ""))).get("market_day", false)):
+			if (int(st.get("wait_days", 0)) <= 0 and String(st.get("hours", "")) == "") or bool(span(String(st.get("hours", ""))).get("market_day", false)):
 				errs.append("%s: %s has an along and nothing to wait for" % [id, where])
+			if int(st.get("wait_days", 0)) > ALONG_DAYS_MAX:
+				errs.append("%s: %s has an along of %d days behind one card (want %d: put a halt between)" % [id, where, int(st["wait_days"]), ALONG_DAYS_MAX])
+		if bool(st.get("halt", false)) and (not st.has("along") or (st.get("clock", {}) as Dictionary).is_empty()):
+			errs.append("%s: %s is a halt and wants an along and a clock (they go on without him)" % [id, where])
 		var clock: Dictionary = st.get("clock", {})
 		if not clock.is_empty():
 			if int(clock.get("days", 0)) <= 0:
@@ -1423,6 +1430,8 @@ func _enter(s: int, run: Dictionary, sid: String, d: int) -> void:
 	var st := stage_of(run)
 	var clock: Dictionary = st.get("clock", {})
 	run["clock_due"] = due_day(run) + int(clock.get("days", 0)) if not clock.is_empty() else -1
+	if bool(st.get("halt", false)) and int(st.get("wait_days", 0)) == 0 and now_min >= 0 and hour() >= float(span(String(st.get("hours", ""))).get("to", 24.0)):
+		run["clock_due"] = int(run["clock_due"]) + 1          # its evening is over for today: the next one is still his
 
 
 func _go(s: int, run: Dictionary, target: String, d: int) -> void:

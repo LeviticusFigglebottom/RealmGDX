@@ -8,9 +8,9 @@ extends "res://tests/stories/story_play_line.gd"
 func _init() -> void:
 	line_id = "crown"
 	paths = {
-		"claimant": {"want": ["carry", "pardon", "join", "agree", "open"],
+		"claimant": {"want": ["carry", "pardon", "sit", "join", "agree", "open"],
 			"avoid": ["no", "later", "story:leave", "close", "alms"], "endings": ["crowned"]},
-		"hand": {"want": ["hand", "map", "spy", "allow", "serve"],
+		"hand": {"want": ["hand", "map", "hear", "spy", "allow", "serve"],
 			"avoid": ["no", "later", "story:leave", "close", "alms"], "endings": ["iron"]},
 	}
 
