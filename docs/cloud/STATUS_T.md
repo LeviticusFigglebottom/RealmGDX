@@ -15,7 +15,9 @@ Branch `claude/cloud-t-heap` (preview f777cb9e0c + SLOPES' cure 746495105d), WIP
 - **Proved on the fault itself:** on the uncured f777cb9e0c 8 reports, all in `mark_cover`, on the title's own village. The game ended with 0 there, and glibc's checking malloc saw nothing either: on Linux only this net shows it.
 - **Why no gate had seen it:** without a window the menu shows its painted still, so no headless run ever built the title's village. Now every sanitizer run builds it first (`game/scenes/menu/tools/sanitizer_title.gd`).
 - **Read:** of the other group tasks in the game, those that share one volume (dungeon, hamlet, inn, near collision) only read it. The cure is sound by reading.
-- **Running now, on the cured tree:** the title, then new journey, save, title, Continue. Then a town and a dungeon's mounting. Nothing is known of these yet.
+- **On the cured tree, 19:41 UTC: green.** The title's village: 0 reports. New journey (old_empire, seed 1), 8 s, save, title, Continue, 8 s, title, close: 9 of 9 steps, exit 0, 0 reports that name a library of ours. The engine made 3253 of its own (3245 on the order of its locks, 8 on its memory; no frame of ours in any of them); they are counted, not judged.
+- **What it does not see:** two scripts at one thing (the engine is not instrumented), an overrun by one thread, the Windows build.
+- **Running now:** a dungeon's mounting (`test_valley_site_dungeon_mount`) and a town (`test_settlement_doors`). The address sanitizer comes after them.
 - **Also begun:** the tests that go red by chance, joined on `claude/cloud-t-chance2`.
 
 ## 30 December, 15:05 UTC: the tests that go red by chance, BEGUN
