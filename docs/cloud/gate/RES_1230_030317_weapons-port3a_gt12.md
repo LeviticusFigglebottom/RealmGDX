@@ -1,18 +1,43 @@
-# Result 1230_030317_weapons-port3a_gt12 (part, 14 to come, by GT12, 03:18 UTC)
+# Result 1230_030317_weapons-port3a_gt12 (part, 14 to come, by GT12, 03:19 UTC)
 - branch: claude/prod-weapons-port-1229 @ 9bdfbfcab7; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
-- **2 pass, 3 not, 14 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 2
+- **2 pass, 4 not, 14 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 2
 
-**GT12 holds: test_big_foe_camera, test_foe_throws, test_combat_live_rules, test_caption_places, test_foe_temper, test_quarter, test_thrown_each, test_throwing, test_combat_brains, test_combat_profiles, test_combat_rules, test_combat_impact_feel, test_net_flask.again, test_place_fight.again.** What is not named here or below is free.
+**GT12 holds: test_foe_throws, test_combat_live_rules, test_caption_places, test_foe_temper, test_quarter, test_thrown_each, test_throwing, test_combat_brains, test_combat_profiles, test_combat_rules, test_combat_impact_feel, test_big_foe_camera.again, test_net_flask.again, test_place_fight.again.** What is not named here or below is free.
 
 **The game compiles again.** test_every_script_loads names one file only, a film tool: `tools/visual_audit/place_film.gd`, whose `_set(foe, me)` has the name of an engine method with another signature. Another name for that function should make the suite green. Not repeated: a parse error does not change by running it again.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | beside at start |
 |---|---|---|---|---|---|---|
+| test_big_foe_camera | 9bdfbfca | **FAIL** rc=53 | 58 | 3.3 | 0 | 2 |
 | test_brace | 9bdfbfca | pass | 52 | 3.1 | 0 | 1 |
 | test_every_script_loads | 9bdfbfca | **FAIL** rc=1 | 121 | 3.2 | 1 | 0 |
 | test_net_flask | 9bdfbfca | **FAIL** rc=1 | 207 | 4.8 | 0 | 2 |
 | test_place_fight | 9bdfbfca | **FAIL** rc=1 | 171 | 4.5 | 0 | 2 |
 | test_view_defence | 9bdfbfca | pass | 72 | 3.3 | 0 | 2 |
+
+**test_big_foe_camera** @ 9bdfbfca (rc=53, 58 s)
+```
+  [FAIL] BC1 :: barrow_wight x1.35 (barrow_king), 2.55 m, open: hidden 1 (a moment 2), outside 0 of 216 locked rear2 weapon_l 0.6 side -1 hidden at 0.8 m; looks up rear2 weapon_l 0.6 side 1 hidden at 1.7 m; looks up rear2 weapon_l 0.8 side 1 hidden at 1.7 m; 
+  [FAIL] BC1 :: kurgan_guardian x1.00 (barrow_king), 2.34 m, open: hidden 12 (a moment 17), outside 0 of 216 free rear weapon_l 0.6 side 1 hidden at 0.8 m; free rear weapon_l 0.8 side 1 hidden at 0.8 m; free rear weapon_l 1.0 side 1 hidden at 0.8 m; looks up rear weapon_l 0.6 side 1 hidden at 0.8 m; 
+  [FAIL] BC1 :: bandit x1.35 (sapper_captain), 2.32 m, open: hidden 2 (a moment 5), outside 0 of 216 free rear2 weapon_l 1.0 side 1 hidden at 0.8 m; looks up rear2 weapon_l 1.0 side 1 hidden at 0.8 m; locked rear2 weapon_l 0.6 side -1 hidden at 0.8 m; 
+  [FAIL] BC1 :: deserters x1.35 (sapper_captain), 2.32 m, open: hidden 2 (a moment 5), outside 0 of 216 free rear2 weapon_l 1.0 side 1 hidden at 0.8 m; looks up rear2 weapon_l 1.0 side 1 hidden at 0.8 m; locked rear2 weapon_l 0.6 side -1 hidden at 0.8 m; 
+  [FAIL] BC1 :: raiders x1.35 (sapper_captain), 2.34 m, open: hidden 4 (a moment 5), outside 0 of 216 free rear weapon_l 0.6 side 1 hidden at 0.8 m; free rear weapon_l 0.8 side 1 hidden at 0.8 m; looks up rear weapon_l 0.6 side 1 hidden at 0.8 m; looks up rear weapon_l 0.8 side 1 hidden at 0.8 m; 
+  [FAIL] BC1 :: grave_robbers x1.35 (bandit_captain), 2.32 m, open: hidden 2 (a moment 5), outside 0 of 216 free rear2 weapon_l 1.0 side 1 hidden at 0.8 m; looks up rear2 weapon_l 1.0 side 1 hidden at 0.8 m; locked rear2 weapon_l 0.6 side -1 hidden at 0.8 m; 
+  [FAIL] BC1 :: revenant_soldier x1.35 (sapper_captain), 2.31 m, open: hidden 3 (a moment 4), outside 0 of 216 locked rear2 weapon_l 0.6 side -1 hidden at 0.8 m; locked rear2 weapon_l 0.8 side -1 hidden at 0.8 m; locked rear2 weapon_l 1.0 side -1 hidden at 0.8 m; 
+  [FAIL] BC1 :: hill_troll x1.35 (pillar_troll), 3.23 m, open: hidden 0 (a moment 0), outside 1 of 216 free rear weapon_r 0.6 side 0 outside at 0.8 m; 
+  [FAIL] BC1 :: smugglers x1.35 (smuggler_queen), 2.34 m, open: hidden 2 (a moment 6), outside 0 of 216 free rear2 weapon_l 1.0 side 1 hidden at 0.8 m; looks up rear2 weapon_l 1.0 side 1 hidden at 0.8 m; locked rear2 weapon_l 0.6 side -1 hidden at 0.8 m; 
+  [FAIL] BC1 :: wreckers x1.35 (smuggler_queen), 2.32 m, open: hidden 2 (a moment 5), outside 0 of 216 free rear2 weapon_l 1.0 side 1 hidden at 0.8 m; looks up rear2 weapon_l 1.0 side 1 hidden at 0.8 m; locked rear2 weapon_l 0.6 side -1 hidden at 0.8 m; 
+  [FAIL] BC1 :: pirates x1.35 (smuggler_queen), 2.32 m, open: hidden 4 (a moment 5), outside 0 of 216 free rear weapon_l 0.6 side 1 hidden at 0.8 m; free rear weapon_l 0.8 side 1 hidden at 0.8 m; looks up rear weapon_l 0.6 side 1 hidden at 0.8 m; looks up rear weapon_l 0.8 side 1 hidden at 0.8 m; 
+  [FAIL] BC1 :: cave_troll x1.35 (pillar_troll), 2.58 m, open: hidden 0 (a moment 0), outside 2 of 216 free rear weapon_r 0.6 side 1 outside at 0.8 m; free rear weapon_r 0.8 side 1 outside at 0.8 m; 
+  [FAIL] BC1 :: rat_king x1.35 (rat_king), 0.58 m, open: hidden 12 (a moment 12), outside 0 of 108 free rear head 0.6 side -1 hidden at 0.8 m; free rear head 0.8 side -1 hidden at 0.8 m; free rear head 1.0 side -1 hidden at 0.8 m; free rear head 0.6 side 0 hidden at 0.8 m; 
+  [FAIL] BC1 :: dire_boar x1.35 (den_mother), 2.32 m, open: hidden 12 (a moment 12), outside 0 of 108 free rear head 0.6 side 0 hidden at 0.8 m; free rear head 0.8 side 0 hidden at 0.8 m; free rear head 1.0 side 0 hidden at 0.8 m; free rear2 head 0.6 side 0 hidden at 0.8 m; 
+  [FAIL] BC1 :: werewolf x1.00 (den_mother), 2.24 m, open: hidden 10 (a moment 10), outside 0 of 216 free rear2 weapon_r 0.6 side 1 hidden at 0.8 m; free rear2 weapon_r 0.8 side 1 hidden at 0.8 m; free rear2 weapon_r 1.0 side 1 hidden at 0.8 m; looks up rear2 head 0.8 side 1 hidden at 0.8 m; 
+  [FAIL] BC1 :: werewolf x1.35 (den_mother), 3.02 m, open: hidden 2 (a moment 5), outside 0 of 216 free rear2 weapon_r 0.6 side 1 hidden at 0.8 m; looks up rear2 weapon_r 0.6 side 1 hidden at 0.8 m; locked rear2 weapon_r 0.6 side -1 hidden at 0.8 m; 
+  [FAIL] BC1 :: siren x1.35 (naga_oracle), 2.15 m, open: hidden 1 (a moment 1), outside 0 of 108 looks up rear2 head 0.6 side 1 hidden at 1.7 m; looks up rear2 head 0.8 side 1 hidden at 1.7 m; looks up rear2 head 1.0 side 1 hidden at 1.7 m; 
+  [FAIL] BC1 :: nixie x1.35 (flood_spirit), 2.20 m, open: hidden 1 (a moment 1), outside 0 of 216 looks up rear2 head 0.6 side 1 hidden at 1.7 m; looks up rear2 head 0.8 side 1 hidden at 1.7 m; looks up rear2 head 1.0 side 1 hidden at 1.7 m; 
+  [FAIL] BC1 :: kelpie x1.35 (flood_spirit), 3.25 m, open: hidden 0 (a moment 0), outside 3 of 108 free rear2 head 0.6 side 0 outside at 0.8 m; free rear2 head 0.8 side 0 outside at 0.8 m; free rear2 head 1.0 side 0 outside at 0.8 m; 
+  [FAIL] BC1 :: crystal_golem x1.00 (obsidian_warden), 2.57 m, open: hidden 1 (a moment 3), outside 0 of 216 looks up rear2 weapon_l 0.6 side 1 hidden at 1.7 m; looks up rear2 weapon_l 0.8 side 1 hidden at 1.7 m; looks up rear2 weapon_l 1.0 side 1 hidden at 1.7 m; 
+```
 
 **test_every_script_loads** @ 9bdfbfca (rc=1, 121 s)
 ```
