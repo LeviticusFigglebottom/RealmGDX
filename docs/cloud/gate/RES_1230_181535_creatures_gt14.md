@@ -1,13 +1,14 @@
-# Result 1230_181535_creatures_gt14 (part, 3 to come, 18:30 UTC, by GT14)
+# Result 1230_181535_creatures_gt14 (part, 2 to come, 18:35 UTC, by GT14)
 - branch: claude/prod-creatures-measure @ 4f56ca5f2; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
-- **0 pass, 1 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 0
+- **1 pass, 1 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 0
 
-**Taken by GT14, still to come:** test_measure_fight_d, test_db_bosses_unit, test_wild_arts (again, alone). What is not named is free.
-Running now: test_measure_fight_d
+**Taken by GT14, still to come:** test_db_bosses_unit, test_wild_arts (again, alone). What is not named is free.
+Running now: test_db_bosses_unit
 
 | suite | commit | verdict | exit | seconds | peak MB | SCRIPT ERROR | leak lines | beside at start |
 |---|---|---|---|---|---|---|---|---|
 | test_wild_arts | 4f56ca5f | **red** | 1 | 64 | 3170 | 0 | 0 | 1 |
+| test_measure_fight_d | 4f56ca5f | pass | 0 | 284 | 4622 | 0 | 0 | 1 |
 
 test_wild_arts  (4f56ca5f):
 ```
