@@ -1,10 +1,10 @@
-# Result 1230_150412_worldgen_gt11 (part, 9 to come, 15:47 UTC, by GT11)
+# Result 1230_150412_worldgen_gt11 (part, 8 to come, 15:48 UTC, by GT11)
 - branch: claude/prod-worldgen-four-try1 @ 3d268baf; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
-- first runs: **1 pass, 7 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **1 pass, 8 not**; SCRIPT ERROR lines, all runs: 0
 
 **Taken by GT11, 15:12 UTC: test_map_rim, test_wide_country, test_region_sites, test_roadside, test_quarter_edge_places, test_settlement_dress, test_hamlets_whole, test_hamlet_book, test_quarters, test_dress_countries, test_biome_looks, test_post_rail, test_we_settlement_sky, test_db_mouths, test_region_pages, test_we_water_unit, test_walk_smooth.** What is not named here is free.
 
-Still to come: test_biome_looks, test_db_mouths, test_dress_countries, test_post_rail, test_quarters, test_region_pages, test_walk_smooth, test_we_settlement_sky, test_we_water_unit
+Still to come: test_biome_looks, test_db_mouths, test_dress_countries, test_post_rail, test_region_pages, test_walk_smooth, test_we_settlement_sky, test_we_water_unit
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -16,6 +16,7 @@ Still to come: test_biome_looks, test_db_mouths, test_dress_countries, test_post
 | test_hamlets_whole | 3d268baf | **FAIL** rc=1 | 418 | 3.2 | 0 | 0 | 2 |
 | test_quarter_edge_places | 3d268baf | **FAIL** rc=1 | 678 | 3.2 | 0 | 0 | 2 |
 | test_hamlet_book | 3d268baf | **FAIL** rc=1 | 401 | 3.2 | 0 | 0 | 2 |
+| test_quarters | 3d268baf | **FAIL** rc=1 | 323 | 3.3 | 0 | 0 | 2 |
 
 **test_map_rim** @ 3d268baf (rc=1, 71 s)
 ```
@@ -59,4 +60,14 @@ FAIL QP3 1 breaches of the dressing's rule: seed 5 settlement_hamlet_5: wall cel
 ```
 FAIL HB3 54 hamlets of 5 seeds have their matter, each its own; every end by word is reached, every step has a goal  [["seed 2: black_rye twice", "seed 2: hung_saw twice", "seed 2: night_hammer twice", "seed 2: eleven_sheep twice", "seed 2: night_hammer twice", "seed 3: no_driver twice", "seed 3: night_hammer twice", "seed 3: black_rye twice", "seed 3: black_rye twice", "seed 3: eleven_sheep twice", "seed 5: eleven_sheep twice", "seed 5: no_driver twice", "seed 5: black_rye twice", "seed 7: no_driver twice", "seed 7: no_driver twice", "seed 7: eleven_sheep twice", "seed 7: night_hammer twice", "seed 11: no_driver twice", "seed 11: night_hammer twice", "seed 11: eleven_sheep twice"]]
 HAMLET BOOK: 1 FAILED
+```
+
+**test_quarters** @ 3d268baf (rc=1, 323 s)
+```
+FAIL seed 1 hamlet_5 is one quarter: []
+FAIL seed 1 hamlet_9: no fault ["hamlet_9 quarter q0 forge_yard: its middle is a smith_stock, not its forge_yard"]
+FAIL seed 3 hamlet_3: no fault ["hamlet_3 quarter q0 pens: its middle is a water_trough, not its great_pens"]
+FAIL seed 3 hamlet_5 is one quarter: []
+FAIL seed 4 hamlet_5 is one quarter: []
+QUARTERS: 5 FAILED
 ```
