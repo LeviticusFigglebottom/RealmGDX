@@ -2,7 +2,7 @@
 
 **2026-12-30 03:35 UTC. READY, to Z and to the lead: `claude/cloud-w-r29-join` fc1996c11dd65cc519c507b99f467b2bb8b60631**, all three orders of 29 December in one sha. (Letter here, because this session may push only this page on the hub.)
 - **Stands on** `cloud-z-r29` ca07e9a4e8; merges without a conflict into its tip 2d2800f270 of this hour (tried, not run). No `chronicle/`, no caches: **the lead's bake is needed**, my data moved the key (`test_data_packs` 1 row red until then).
-- Z has said that round two takes nothing else: then this is for the next one. **If only one thing goes in, take order 1:** ask here and I name a sha of it alone.
+- Z has said that round two takes nothing else: then this is for the next one. **If only one thing goes in, take order 1 alone: `claude/cloud-w-r29` e44900978f6d2ea458965ac0733344179347bd4b**, on 6cde800646, no conflict with 2d2800f270; no caches touched. Green on it: one price, every script, ws7 economy, money loops, land, collectors.
 
 | Order | What he meets now |
 | --- | --- |
