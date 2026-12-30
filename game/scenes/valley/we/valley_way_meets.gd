@@ -46,7 +46,7 @@ static func sky_of(lv: Node) -> Dictionary:
 	if WeatherActs.strength(s) <= 0.0:
 		return {}
 	var st := WeatherActs.state(s)
-	var h := WildEncounters.hour_of(lv)
+	var h := DayLight.sun_hour(WildEncounters.hour_of(lv))             # by the sun, not by the bell: it is dark at five in midwinter
 	var hours := RoadWeather.span("fire_hours")
 	var fire := WeShelter.fire_burns(st, WeatherActs.strength(s)) and WeatherActs.shelter(s) == &""
 	return {"rain": st == "rain", "storm": st == "storm", "fog": st == "fog", "mud": WeatherActs.mire01(s) > 0.0 and WeatherActs.snow01(s) < WeatherActs.SNOW_FELT,
