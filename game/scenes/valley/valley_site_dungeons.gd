@@ -162,10 +162,13 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 		var shell := SiteShell.draw(built, off)        # walls, floors and ceilings as worked stuff, in the same pieces
 		built["shell"] = shell
 		_lap(ms, "shell")
+		var solid := SiteShell.hollow(vol, shell)
 		DungeonBestiary.warm(fielded.roster)       # the first sight of a species builds its model: 2.3 s in the frame
 		for cz in range(0, sz.z, VIS_CHUNK):
 			for cx in range(0, sz.x, VIS_CHUNK):
 				meshes.append(vis_mesh(vol, Vector2i(cx, cz), off, null, rounds, shell.get(Vector2i(cx, cz), {})))
+		if not solid.is_empty():
+			vol.set_data(solid)
 		SiteFine.show_again(built, under)
 		_lap(ms, "meshes")
 		for f: RefCounted in built.get("fine", []):
@@ -229,8 +232,9 @@ static func vis_mesh(vol: VoxelVolume, at: Vector2i, off: Vector3, glows: MeshKi
 			_even_ring(rec[0] as Array, vol, off, near)
 		bt.add_arrays(rec[0] as Array, Transform3D.IDENTITY, bool(rec[1]))
 	SiteShell.show_again(vol, took)
-	if not (worked.get("arrays", []) as Array).is_empty():       # the stones laid in their place (SiteShell)
-		bt.add_arrays(worked.arrays as Array, Transform3D.IDENTITY)
+	for w: String in ["arrays", "rock"]:                         # the stones laid in their place (SiteShell), a cave's skin (SiteCave)
+		if not (worked.get(w, []) as Array).is_empty():
+			bt.add_arrays(worked[w] as Array, Transform3D.IDENTITY)
 	if is_instance_valid(glows):
 		bt.move_glow_to(glows)
 	return _named_mesh(bt)
@@ -1629,7 +1633,11 @@ func _rebuild_chunks(slot: int, chunks: Array) -> void:
 		var i := v.y * vis_row + v.x
 		var mi := vis.get_node_or_null(NodePath("Vis_%d" % i)) as MeshInstance3D
 		var under := SiteFine.hide(st.built, Rect2i(v * VIS_CHUNK, Vector2i.ONE * VIS_CHUNK).grow(2))
+		var shell: Dictionary = (st.built as Dictionary).get("shell", {})
+		var solid := SiteShell.hollow(vol, shell, v * VIS_CHUNK)
 		var m := vis_mesh(vol, v * VIS_CHUNK, off, null, rounds_of(st.built, off), ((st.built as Dictionary).get("shell", {}) as Dictionary).get(v * VIS_CHUNK, {}))
+		if not solid.is_empty():
+			vol.set_data(solid)
 		SiteFine.show_again(st.built, under)
 		if m == null:
 			if mi != null:

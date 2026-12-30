@@ -10,6 +10,7 @@ extends RefCounted
 ## Runs on a worker, says nothing to any node. Lengths are voxels, 1/16 m. No dice: the same level is the same to the stone.
 
 const FineCraft := preload("res://world/grammar/fine_craft.gd")
+const SiteCave := preload("res://world/dungeons/site/site_cave.gd")
 const S := 1.0 / 16.0
 const CHUNK := 128
 
@@ -32,7 +33,10 @@ const FAMILY := {
 const WALLS := ["dcobble", "sashlar", "sbasalt", "sbrick", "cstone", "dplaster", "drock", "dmortar"]
 const FLOORS := ["dflag", "dmortar", "dplank", "drock", "dcobble", "sashlar"]
 const HANGS := ["root", "hmoss"]
-const LEAST := 2                       # a stone narrower or lower than this is not laid
+const LEAST := 2                       # no stone is planned narrower than this
+const JOINT := 0.14
+const EARTH := ["ddirt", "drock", "silt", "dmortar", "dcobble"]      # what lies in a floor of earth
+const TILE := 4
 
 var vol: VoxelVolume
 var look: Dictionary
@@ -44,6 +48,9 @@ var _kinds := {}
 var kept: Array[AABB] = []             # boxes nothing is laid over (keep())
 var _wall := {}                        # voxel id -> true for bare wall, floor
 var _floor := {}
+var _soil := {}
+var _dark := Color.BLACK               # earth, where it is damp and where it is dry
+var _light := Color.BLACK
 var _of := {}                          # what hangs: voxel id -> its group
 var _salt := 0
 
@@ -88,7 +95,35 @@ static func draw(built: Dictionary, off: Vector3, fam := "") -> Dictionary:
 			out[h].cells = PackedInt32Array(got[h] as Array)
 		elif h.x >= 0 and h.y >= 0:                      # no stone of its own, only its neighbour's rim
 			out[h] = {arrays = [], cells = PackedInt32Array(got[h] as Array)}
+	if bool(built.get("natural", false)):              # the living rock of a cave: a skin of its own
+		var skin := SiteCave.draw(built, off, shell.kept)
+		for h2: Vector2i in skin:
+			if not out.has(h2):
+				out[h2] = {arrays = [], cells = PackedInt32Array()}
+			out[h2].rock = skin[h2].arrays
+			out[h2].gone = skin[h2].gone
+			out[h2].cubes = skin[h2].cubes
 	return out
+
+
+## The volume without the rock that is drawn as a skin (in all pieces, or in `at` alone): the bytes as they were, for set_data() afterwards.
+static func hollow(vol: VoxelVolume, shell: Dictionary, at := Vector2i(-1, -1)) -> PackedByteArray:
+	var was := vol.get_data()
+	var size := vol.get_size()
+	var lay := size.x * size.z
+	var any := false
+	for h: Vector2i in shell:
+		if at.x >= 0 and h != at:
+			continue
+		var p: Dictionary = shell[h]
+		for i: int in p.get("cubes", PackedInt32Array()):
+			var lo := Vector3i(posmod(i, size.x), floori(i / float(lay)), floori(posmod(i, lay) / float(size.x)))
+			vol.fill_box(lo, lo + Vector3i.ONE * (SiteCave.CUBE - 1), 0)
+			any = true
+		for i2: int in p.get("gone", PackedInt32Array()):
+			vol.set_voxel(posmod(i2, size.x), floori(i2 / float(lay)), floori(posmod(i2, lay) / float(size.x)), 0)
+			any = true
+	return was if any else PackedByteArray()
 
 
 ## Takes the voxels the stones of one piece stand for out of the volume while that piece is meshed: what it took, for show_again().
@@ -129,10 +164,18 @@ func _ready_for(built: Dictionary, p_look: Dictionary) -> void:
 				_wall[int(id)] = name
 			if name in FLOORS:
 				_floor[int(id)] = name
+			if name in EARTH:
+				_soil[int(id)] = name
 			if name in HANGS:
 				_of[int(id)] = name
 		if not cs.is_empty():
 			_shades[name] = _quiet(cs)
+			if name == "ddirt":
+				var by: Array[Color] = []
+				by.assign(_shades[name] as Array)
+				by.sort_custom(func(a: Color, b: Color) -> bool: return a.get_luminance() < b.get_luminance())
+				_dark = by[0] * 0.85
+				_light = by[by.size() - 1] * 1.05
 			_kinds[name] = FineCraft.WOOD if name in ["dtimber", "dplank", "root", "hmoss"] else FineCraft.STONE
 	var o := Vector3(built.get("origin", Vector3i.ZERO))
 	for b: Dictionary in built.get("blockers", []):
@@ -189,7 +232,17 @@ func _room(r: Dictionary) -> void:
 		_face(from, u, Vector3i(0, 1, 0), n, hi.x - lo.x if along_x else hi.z - lo.z, tall, _wall, &"wall")
 	_salt = absi(lo.x * 13 + lo.z * 29)
 	if String(look["floor"]) != "":
-		_face(Vector3i(lo.x, fy - 1, lo.z), Vector3i(1, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 1, 0), hi.x - lo.x, hi.z - lo.z, _floor, &"floor")
+		var at := Vector3i(lo.x, fy - 1, lo.z)
+		var laid := 0
+		var trod := 0
+		for q in 48:                                   # which floor it is: laid, or trodden earth
+			var id := vol.get_voxel(lo.x + int(_dice(q, 41) * (hi.x - lo.x)), fy - 1, lo.z + int(_dice(q, 43) * (hi.z - lo.z)))
+			trod += 1 if String(_soil.get(id, "")) == "ddirt" else 0
+			laid += 1 if _floor.has(id) else 0
+		if trod > laid and _light != Color.BLACK:
+			_face(at, Vector3i(1, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 1, 0), hi.x - lo.x, hi.z - lo.z, _soil, &"earth")
+		else:
+			_face(at, Vector3i(1, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 1, 0), hi.x - lo.x, hi.z - lo.z, _floor, &"floor")
 	if String(look["roof"]) != "":
 		_face(Vector3i(lo.x, hi.y, lo.z), Vector3i(1, 0, 0), Vector3i(0, 0, 1), Vector3i(0, -1, 0), hi.x - lo.x, hi.z - lo.z, _wall, &"roof")
 
@@ -215,6 +268,9 @@ func _face(from: Vector3i, u: Vector3i, v: Vector3i, n: Vector3i, wide: int, hig
 				most[g] = int(most.get(g, 0)) + 1
 			elif vol.get_voxel(c.x, c.y, c.z) == 0:
 				gone[j * wide + i] = 1
+	if part == &"earth":
+		_earth(from, wide, high, bare)
+		return
 	most.erase("dmortar")
 	var role := ""
 	for g2: Variant in _sorted(most.keys()):
@@ -246,26 +302,74 @@ func _face(from: Vector3i, u: Vector3i, v: Vector3i, n: Vector3i, wide: int, hig
 func _stone(o: Vector3, u: Vector3i, v: Vector3i, n: Vector3i, i0: int, i1: int, j0: int, j1: int, wide: int, bare: PackedByteArray, gone: PackedByteArray, role: String, part: StringName, row: int, k: int) -> void:
 	var middle := o + Vector3(u) * ((i0 + i1) * 0.5) + Vector3(v) * ((j0 + j1) * 0.5)
 	_take_piece(Vector2i(floori(middle.x / float(CHUNK)) * CHUNK, floori(middle.z / float(CHUNK)) * CHUNK))
-	var top := j1
-	var foot := j0
-	# a course that meets something along its whole length keeps the rows that are free
-	while top - foot >= LEAST and not _any(bare, wide, i0, i1, top - 1):
-		top -= 1
-	while top - foot >= LEAST and not _any(bare, wide, i0, i1, foot):
-		foot += 1
-	if top - foot < LEAST:
-		return
-	var i := i0
-	while i < i1:
-		while i < i1 and not _column(bare, wide, i, foot, top):
-			i += 1
-		var e := i
-		while e < i1 and _column(bare, wide, e, foot, top):
-			e += 1
-		if e - i >= LEAST:
-			var jamb := part == &"wall" and ((i > 0 and gone[foot * wide + i - 1] == 1) or (e < wide and gone[foot * wide + e] == 1))
-			_lay(o, Vector3(u), Vector3(v), Vector3(n), float(i), float(foot), float(e), float(top), role, part, jamb, row, k)
-		i = maxi(e, i + 1)
+	for w: Rect2i in _rects(bare, wide, i0, i1, j0, j1):
+		var mid := w.position.y * wide
+		var jamb := part == &"wall" and ((w.position.x > 0 and gone[mid + w.position.x - 1] == 1) or (w.end.x < wide and gone[mid + w.end.x] == 1))
+		# a joint only where the stone itself ends: against a pillar, a carpet, a shelf it goes on under it
+		_lay(o, Vector3(u), Vector3(v), Vector3(n), Rect2(w),
+			[JOINT if w.position.x == i0 else 0.0, JOINT if w.position.y == j0 else 0.0, JOINT if w.end.x == i1 else 0.0, JOINT if w.end.y == j1 else 0.0], role, part, jamb, row, k)
+
+
+## What is bare between i0 and i1, j0 and j1, in as few straight cuts as it takes: runs of a row, the same from row to row.
+static func _rects(bare: PackedByteArray, wide: int, i0: int, i1: int, j0: int, j1: int) -> Array[Rect2i]:
+	var out: Array[Rect2i] = []
+	var open: Array[Vector3i] = []                     # (from, to, first row)
+	for j in range(j0, j1 + 1):
+		var now: Array[Vector3i] = []
+		var i := i0
+		while j < j1 and i < i1:
+			if bare[j * wide + i] == 0:
+				i += 1
+				continue
+			var e := i
+			while e < i1 and bare[j * wide + e] == 1:
+				e += 1
+			now.append(Vector3i(i, e, j))
+			i = e
+		for q in now.size():
+			for w: Vector3i in open:
+				if w.x == now[q].x and w.y == now[q].y:
+					now[q].z = w.z
+		for w2: Vector3i in open:
+			if not now.has(w2):
+				out.append(Rect2i(w2.x, w2.z, w2.y - w2.x, j - w2.z))
+		open = now
+	return out
+
+
+## A floor of trodden earth: one sheet, a little lower here and there, its tones running into one another, flat stones trodden into it.
+## Nothing of it lies higher than the voxels' floor.
+func _earth(from: Vector3i, wide: int, high: int, bare: PackedByteArray) -> void:
+	var o := Vector3(from)                             # the foot of the foremost layer
+	for j0 in range(0, high, TILE):
+		for i0 in range(0, wide, TILE):
+			var got := _rects(bare, wide, i0, mini(i0 + TILE, wide), j0, mini(j0 + TILE, high))
+			if got.is_empty():
+				continue
+			_take_piece(Vector2i(floori((from.x + i0) / float(CHUNK)) * CHUNK, floori((from.z + j0) / float(CHUNK)) * CHUNK))
+			for w: Rect2i in got:
+				for j in range(w.position.y, w.end.y):
+					for i in range(w.position.x, w.end.x):
+						_cells[from + Vector3i(i, 0, j)] = true
+				var p: Array[Vector3] = []
+				var c: Array[Color] = []
+				for q: Vector2i in [w.position, Vector2i(w.end.x, w.position.y), w.end, Vector2i(w.position.x, w.end.y)]:
+					var x := float(from.x + q.x)
+					var z := float(from.z + q.y)
+					p.append(o + Vector3(q.x, 0.95 - 0.55 * _soft(x, z, 13.0, 5) - 0.2 * _soft(x, z, 5.0, 6), q.y))
+					var t := clampf(0.7 * _soft(x, z, 31.0, 7) + 0.45 * _soft(x, z, 9.0, 8) - 0.07, 0.0, 1.0)
+					var tone: Color = _dark.lerp(_light, t)
+					c.append(Color(tone.r, tone.g, tone.b, fc.open_sky))
+				var n := (p[3] - p[0]).cross(p[1] - p[0]).normalized()
+				fc.quad(p[0], p[1], p[2], p[3], n, c[0], c[1], c[2], c[3], FineCraft.STONE)
+			if got.size() == 1 and got[0].size == Vector2i(TILE, TILE) and _dice(i0 + 3, j0 + 5) < 0.09 and _shades.has("drock"):
+				var rad := lerpf(0.8, 1.7, _dice(i0, j0 + 9))
+				var at := o + Vector3(i0 + 2.0, 0.1, j0 + 2.0)
+				fc.turned("drock", at, Vector3.UP, [Vector2(rad, 0.0), Vector2(rad * 0.86, 0.78), Vector2(0.0, 0.86)], 6 + int(_dice(i0, j0) * 2.9), 0.05, _dice(j0, i0), 0.95)
+
+
+static func _soft(x: float, z: float, wide: float, seed_v: int) -> float:
+	return VoxelVolume.value_noise(x / wide, z / wide, 700 + seed_v)
 
 
 func _take_piece(at: Vector2i) -> void:
@@ -279,7 +383,11 @@ func _take_piece(at: Vector2i) -> void:
 	fc = _by_piece[at]
 
 
-func _lay(o: Vector3, u: Vector3, v: Vector3, n: Vector3, u0: float, v0: float, u1: float, v1: float, role: String, part: StringName, jamb: bool, row: int, k: int) -> void:
+func _lay(o: Vector3, u: Vector3, v: Vector3, n: Vector3, at: Rect2, gap: Array, role: String, part: StringName, jamb: bool, row: int, k: int) -> void:
+	var u0 := at.position.x
+	var v0 := at.position.y
+	var u1 := at.end.x
+	var v1 := at.end.y
 	var t := _dice(row * 3 + 1, k)
 	var gain := float(look["gain"]) * lerpf(0.90, 1.08, _dice(row, k * 5 + 3))
 	for cj in range(int(v0), int(v1)):
@@ -303,7 +411,7 @@ func _lay(o: Vector3, u: Vector3, v: Vector3, n: Vector3, u0: float, v0: float, 
 		edge = 0.25
 		gain *= 1.12
 	edge = minf(edge, minf(u1 - u0, v1 - v0) * 0.25)
-	fc.block(role, o, u, v, n, u0 + 0.14, v0 + 0.14, u1 - 0.14, v1 - 0.14, deep, edge, t, gain)
+	fc.block(role, o, u, v, n, u0 + float(gap[0]), v0 + float(gap[1]), u1 - float(gap[2]), v1 - float(gap[3]), deep, edge, t, gain)
 
 
 ## A root or a strand of moss from the roof, `long` voxels down from `at`: a stem that winds and thins, with side roots or small leaves. It
@@ -319,60 +427,55 @@ func _strand(at: Vector3i, long: int, g: String) -> void:
 		_cells[at - Vector3i(0, k, 0)] = true
 	_salt = absi(at.x * 131 + at.z * 57)
 	var p := Vector3(at) + Vector3(0.5, 1.15, 0.5)
-	var steps := maxi(2, ceili(n / 2.0))
+	var root := g == "root"
+	var steps := maxi(2, ceili(n / 2.5))
 	var each := (float(n) + 0.15) / float(steps)
-	var tone := _dice(3, 1)
-	var thick := lerpf(0.20, 0.42, _dice(5, 2)) if g == "root" else 0.13
-	var gain := lerpf(0.8, 1.1, _dice(7, 4))
+	var thick := lerpf(0.22, 0.44, _dice(5, 2)) if root else 0.12
+	var tone := fc.col(g, _dice(3, 1), lerpf(0.8, 1.1, _dice(7, 4)))
 	for i in steps:
 		var q := Vector3(at.x + 0.5 + (_dice(i, 11) - 0.5) * 1.5, p.y - each, at.z + 0.5 + (_dice(i, 13) - 0.5) * 1.5)
 		var r0 := thick * (1.0 - float(i) / float(steps) * 0.75)
 		var r1 := thick * (1.0 - float(i + 1) / float(steps) * 0.75)
-		fc.turned(g, p, q - p, [Vector2(r0, 0.0), Vector2(r1, p.distance_to(q))], 4, 0.12, tone, gain)
+		_stem(p, q, r0, r1, tone, FineCraft.WOOD)
 		var turn := _dice(i, 17) * TAU
-		for s in (2 if g == "root" else 5):
-			var a := turn + TAU * float(s) / (2.0 if g == "root" else 5.0)
+		for s in (1 if root else 4):
+			var a := turn + TAU * float(s) / 4.0
 			var out := Vector3(cos(a), 0.0, sin(a))
 			var foot := p.lerp(q, _dice(i * 7 + s, 19))
 			var far := lerpf(0.5, 1.0, _dice(i * 7 + s, 23))
-			if g == "root":                              # a side root, as fine as a cord
-				var tip := foot + out * far - Vector3.UP * lerpf(0.6, 1.6, _dice(i * 7 + s, 29))
-				fc.turned(g, foot, tip - foot, [Vector2(0.10, 0.0), Vector2(0.03, foot.distance_to(tip))], 3, 0.1, tone, gain)
-			else:
-				_leaf(g, foot, out, far, gain * lerpf(0.75, 1.25, _dice(i * 7 + s, 31)), _dice(i * 7 + s, 37))
+			if root:                                     # a side root, as fine as a cord
+				_stem(foot, foot + out * far - Vector3.UP * lerpf(0.6, 1.6, _dice(i * 7 + s, 29)), 0.10, 0.03, tone, FineCraft.WOOD)
+			else:                                        # a leaf, seen from both sides
+				var side := Vector3(-out.z, 0.0, out.x) * (far * 0.42)
+				var tip := foot + out * far - Vector3.UP * far * 0.8
+				var mid := foot.lerp(tip, 0.5)
+				var k := lerpf(0.7, 1.3, _dice(i * 7 + s, 31))
+				var c := Color(tone.r * k, tone.g * k, tone.b * k, tone.a)
+				var nn := (Vector3.UP + out * 0.6).normalized()
+				_tri(foot, mid + side, tip, nn, c)
+				_tri(foot, mid - side, tip, -nn, c)
+				_tri(foot, mid + side, tip, -nn, c)
+				_tri(foot, mid - side, tip, nn, c)
 		p = q
 
 
-## A leaf on its stem, folded along its rib, seen from both sides.
-func _leaf(g: String, from: Vector3, out: Vector3, far: float, gain: float, t: float) -> void:
-	var side := Vector3(-out.z, 0.0, out.x)
-	var tip := from + out * far - Vector3.UP * far * 0.8
-	var mid := from.lerp(tip, 0.45) + Vector3.UP * 0.12
-	var q := fc.col(g, t, gain)
-	for s: float in [-1.0, 1.0]:
-		var nn := (Vector3.UP + out * 0.4 + side * s * 0.5).normalized()
-		var edge := mid + side * (s * far * 0.42)
-		fc.quad(from, edge, tip, mid, nn, q, q, q, q, FineCraft.CLOTH)
-		fc.quad(from, edge, tip, mid, -nn, q, q, q, q, FineCraft.CLOTH)
+## Three sides of a thin stem.
+func _stem(a: Vector3, b: Vector3, r0: float, r1: float, c: Color, kind: float) -> void:
+	for s in 3:
+		var u0 := Vector3(cos(TAU * s / 3.0), 0.0, sin(TAU * s / 3.0))
+		var u1 := Vector3(cos(TAU * (s + 1) / 3.0), 0.0, sin(TAU * (s + 1) / 3.0))
+		var k := 0.8 + 0.2 * float(s)
+		var q := Color(c.r * k, c.g * k, c.b * k, c.a)
+		FineCraft._four(fc.fm, a + u0 * r0, a + u1 * r0, b + u1 * r1, b + u0 * r1, (u0 + u1).normalized(), q, q, q, q, kind)
+
+
+func _tri(a: Vector3, b: Vector3, c: Vector3, n: Vector3, q: Color) -> void:
+	fc.fm.tri(a * S, b * S, c * S, n, q, q, q, Vector3(FineCraft.GRAINED, FineCraft.GRAINED, FineCraft.GRAINED), FineCraft.CLOTH, Vector2.ZERO)
 
 
 func _plastered(p: Vector3) -> bool:
 	var share := float(look["plaster"])
 	return share > 0.0 and VoxelVolume.value_noise((p.x + p.z) / 23.0, p.y / 17.0, 61) < share
-
-
-static func _any(bare: PackedByteArray, wide: int, i0: int, i1: int, j: int) -> bool:
-	for i in range(i0, i1):
-		if bare[j * wide + i] == 1:
-			return true
-	return false
-
-
-static func _column(bare: PackedByteArray, wide: int, i: int, j0: int, j1: int) -> bool:
-	for j in range(j0, j1):
-		if bare[j * wide + i] == 0:
-			return false
-	return true
 
 
 func _dice(a: int, b: int) -> float:

@@ -221,7 +221,7 @@ static func _stuffs(built: Dictionary) -> Dictionary:
 	var ok := {}
 	var pal: VoxelPalette = built["pal"]
 	for g: Variant in pal.groups:
-		if String(g) in Shell.WALLS or String(g) in Shell.FLOORS:
+		if String(g) in Shell.WALLS or String(g) in Shell.FLOORS or String(g) in Shell.EARTH:
 			for id: Variant in pal.groups[g]:
 				ok[int(id)] = true
 	return ok

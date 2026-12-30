@@ -4,6 +4,8 @@ render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 // this drops only the post or beam that stands between the lens and the hero or his foe. Shadows are cast by the whole
 // room.
 
+#include "res://shaders/include/crag_stone.gdshaderinc"
+
 uniform float cut = 0.0;                 // 0: whole walls. 1: cut away
 uniform vec3 hero = vec3(0.0);           // the hero's feet
 uniform vec3 foe = vec3(0.0);            // the chest of whoever he is locked on (or his own)
@@ -25,6 +27,8 @@ varying vec3 wp;
 varying vec2 on_face;                     // a worked face (FineCraft, UV.x < 0): the place on it, in voxels, along its length and across
 varying flat float worked;
 varying flat float kind;
+varying vec3 face_way;                    // the face's own normal in the world, for living rock (kind 6, SiteCave)
+varying float damp;
 
 // A round wall goes round in steps, and a lamp beside it lit one face of every step and left the other dark: corrugated iron.
 // The faces of the ring itself, and no other, take their light as the curve they stand for. Whatever stands in the room (stairs,
@@ -60,7 +64,9 @@ void vertex() {
 	worked = UV.x < 0.0 ? 1.0 : 0.0;
 	on_face = UV2;
 	kind = UV.y;
-	if (abs(NORMAL.y) < 0.1) {
+	face_way = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz;
+	damp = clamp((COLOR.a - 0.16) * 2.0, 0.0, 1.0);
+	if (worked < 0.5 && abs(NORMAL.y) < 0.1) {
 		vec3 n = NORMAL;
 		NORMAL = round_normal(VERTEX, n, round_a, round_a_up);
 		if (NORMAL == n) {
@@ -128,7 +134,18 @@ void fragment() {
 		}
 	}
 	vec3 tone = worked > 0.5 && glow < 0.5 ? patches(on_face, kind) : vec3(1.0);
+	bool rock = worked > 0.5 && abs(kind - 6.0) < 0.5;
+	if (rock) {                              // the country's stone, its beds as thin as a room wants them
+		float px = max(length(fwidth(wp)), 0.001);
+		NORMAL = normalize(cross(dFdx(VERTEX), dFdy(VERTEX)));      // every facet flat: its corners are shared
+		NORMAL *= NORMAL.z * -VERTEX.z < dot(NORMAL.xy, VERTEX.xy) ? -1.0 : 1.0;      // toward the lens
+		vec4 st = crag_stone(wp * 2.0, normalize(face_way), px * 2.0, 1.0);
+		tone = mix(st.rgb, st.rgb * vec3(0.72, 1.0, 0.55), st.a * 0.5);
+	}
 	ALBEDO = COLOR.rgb * tone * (1.0 - glow);
 	EMISSION = COLOR.rgb * glow;
 	ROUGHNESS = worked > 0.5 && abs(kind - 4.0) < 0.5 ? 0.55 : 0.94;      // forged things take a dull shine from a lamp
+	if (rock) {
+		ROUGHNESS = mix(0.94, 0.30, damp);
+	}
 }
