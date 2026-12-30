@@ -1,7 +1,7 @@
-# Result 1230_idle_z-r29-full_gt8 (72 answered, 15 to come, 30 December 08:13 UTC, by GT8)
+# Result 1230_idle_z-r29-full_gt8 (73 answered, 14 to come, 30 December 08:20 UTC, by GT8)
 - branch: claude/cloud-z-r29@11fb704d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: test_town_every_house, test_town_near_places. Waiting: test_town_pride_journey, test_town_tables_live, test_town_three_days, test_town_towns_journey, test_town_variants, test_traits, test_travelling_troupes_integrated, test_tree_stock, test_tree_switch, test_two_countries, test_two_journeys, test_two_players, test_two_rooms.
+**Taken by GT8.** Running: test_town_near_places, test_town_pride_journey, test_town_tables_live. Waiting: test_town_three_days, test_town_towns_journey, test_town_variants, test_traits, test_travelling_troupes_integrated, test_tree_stock, test_tree_switch, test_two_countries, test_two_journeys, test_two_players, test_two_rooms.
 
 **Taken by GT8, 06:45 UTC, the last that nobody had named:** test_start_gear test_stealth_gather_integrated test_steampunk_theme_pack test_step_room test_stone_bridges_integrated test_stop_and_ask test_strike_window test_structure_registry_132 test_swim_and_needs test_swing_cost test_tannery_saddlery_integrated test_ten_screens_host test_terrain_streamer_integrated test_textiles_sumptuary_integrated test_thermal_bathhouses_integrated test_throwing test_tight_camera test_town_city_walk test_town_crisis_matters test_town_crisis_over test_town_crisis_unrest test_town_every_house test_town_home_country test_town_inn_bed test_town_joins_a test_town_joins_b test_town_near_places test_town_pride_journey test_town_tables_live test_town_three_days test_town_towns_journey test_town_variants test_traits test_travelling_troupes_integrated test_tree_stock test_tree_switch test_two_countries test_two_journeys test_two_players test_two_rooms.
 
@@ -27,6 +27,7 @@
 | test_overhaul_p2_perf_and_viewmodel | **FAIL** | 1 | 43 | 0 | 0 |
 | test_overhaul_p6b_live_combat | **FAIL** | 1 | 123 | 0 | 1 |
 | test_pages_after_load | **FAIL** | 1 | 175 | 0 | 1 |
+| test_town_every_house | **FAIL** | 1 | 1498 | 0 | 1 |
 | AGAIN_test_pages_after_load | PASS | 0 | 177 | 0 | 1 |
 | test_mercenaries_integrated | PASS | 0 | 46 | 0 | 0 |
 | test_mining_foundry_integrated | PASS | 0 | 50 | 0 | 0 |
@@ -185,6 +186,20 @@ ok   PG4 the slate is Belunford's; Buy: coin 150 to 135, 1 off the stock
 ok   PG5 203 buttons on show, nobody listens to []
 ok   PG6 planted: another hamlet's slate on the page is told apart
 PAGES AFTER LOAD: FAIL (5/6)
+WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+```
+
+**test_town_every_house** (rc=1, 1498 s)
+```
+FAIL EHc2 Keliawyn: every one of 25 doors has its keeper and its words  [["The Keliawyn Staple (warehouse): no card: \'[@interact] Trade with Fulk of Selifell\'"]]
+TOWN EVERY HOUSE: 14/15 passed
+WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).
+(tail)
+FAIL EHc2 Keliawyn: every one of 25 doors has its keeper and its words  [["The Keliawyn Staple (warehouse): no card: \'[@interact] Trade with Fulk of Selifell\'"]]
+PASS EHc3 Keliawyn: one thing done at each of 25 doors open that day  [of 25]
+PASS EHc4 Keliawyn: what was not used was shut all day by its hours or the rest day  [[]; unexplained []]
+TOWN EVERY HOUSE: 14/15 passed
 WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2609)
 ```
