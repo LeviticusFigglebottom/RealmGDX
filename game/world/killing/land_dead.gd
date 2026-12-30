@@ -12,6 +12,7 @@ extends RefCounted
 ##   fell    {rec: [day, ...]}                       the days somebody of a place was killed, of the last year (the toll)
 ##   left    {rec: {from, back}}                     the rest of the place has gone to its kin between these days
 ##   hurt    {key: day}                               who got away wounded keeps to the house until that day
+##   road    {...}                                    whoever was met on the road (RoadDead; only when there is something in it)
 ##
 ## A row of the cast is only touched when it still bears the name that was written down: the Chronicle's own people move the cast's numbers.
 ## advance() walks by the clock and gives the same whenever it is asked; every draw is RealmRng by key.
@@ -36,6 +37,7 @@ var graves: Array = []
 var hurt: Dictionary = {}
 var fell: Dictionary = {}
 var left: Dictionary = {}
+var road := RoadDead.new()                  # the same for whoever was met on the road, in the same part of the save
 var rev := 0                                # counts what has changed: whoever has dressed a cast by it looks again
 
 
@@ -78,6 +80,7 @@ func _clear() -> void:
 	hurt = {}
 	fell = {}
 	left = {}
+	road.clear()
 	rev += 1
 
 
@@ -364,8 +367,11 @@ func on_leave_slot(_s: int) -> void:
 
 
 func save_shared_dict() -> Dictionary:
-	return {"schema_version": SCHEMA_VERSION, "fallen": fallen.duplicate(true), "dead": dead.duplicate(true), "heirs": heirs.duplicate(true),
+	var out := {"schema_version": SCHEMA_VERSION, "fallen": fallen.duplicate(true), "dead": dead.duplicate(true), "heirs": heirs.duplicate(true),
 		"graves": graves.duplicate(true), "hurt": hurt.duplicate(), "fell": fell.duplicate(true), "left": left.duplicate(true)}
+	if not road.is_empty():
+		out["road"] = road.to_save()
+	return out
 
 
 func load_shared_dict(v: Variant) -> Dictionary:
@@ -405,6 +411,7 @@ func load_shared_dict(v: Variant) -> Dictionary:
 			left[String(id)] = {"from": int(src["left"][id].get("from", 0)), "back": int(src["left"][id]["back"])}
 	for key: Variant in _part(src, "hurt"):
 		hurt[String(key)] = int(src["hurt"][key])
+	road.from_save(_part(src, "road"))
 	return {"ok": true, "error": ""}
 
 

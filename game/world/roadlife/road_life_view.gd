@@ -27,6 +27,7 @@ class Body extends RefCounted:
 	var beasts := GroupWalk.new()         # its animals (a ridden horse is its rider's walker)
 	var fresh := true
 	var pose_acc := 0.0
+	var led: Dictionary = {}             # i -> {pos, yaw, speed, hide, stay}: one of them whom somebody else leads (RoadFolk.write)
 	var lantern: Node3D = null           # carried by the first of a party whose kind goes lit at night
 
 
@@ -337,7 +338,19 @@ func _place(b: Body, dt: float, eye: Vector3, shadow: bool) -> void:
 				yaw = atan2(eye.x - b.pos.x, eye.z - b.pos.z)
 			pose_name = &"talk" if i == 0 else &"idle_look"
 		var spot := Vector2(b.pos.x + off.x, b.pos.z + off.z)
-		b.walkers.step(i, dt, spot, b.vel, yaw, most * 1.15, b.fresh, 2.0 if rides else 7.0)
+		var led: Dictionary = b.led.get(i, {})
+		if not led.is_empty():
+			pose_name = &""
+			if bool(led["stay"]):                   # off the saddle: the horse stands where she was
+				b.walkers.step(i, dt, b.walkers.at[i] if i < b.walkers.size() else spot, Vector2.ZERO, yaw, 0.5, b.fresh, 2.0)
+			else:
+				spot = Vector2((led["pos"] as Vector3).x, (led["pos"] as Vector3).z)
+				b.walkers.step(i, dt, spot, Vector2(sin(float(led["yaw"])), cos(float(led["yaw"]))) * float(led["speed"]), float(led["yaw"]), 6.0, b.fresh, 7.0)
+			if bool(led["hide"]):
+				rig.visible = false
+				continue
+		else:
+			b.walkers.step(i, dt, spot, b.vel, yaw, most * 1.15, b.fresh, 2.0 if rides else 7.0)
 		var at := b.walkers.at[i]
 		var walk := b.walkers.speed(i)
 		if at.distance_to(spot) > STAND_POSE_M:
