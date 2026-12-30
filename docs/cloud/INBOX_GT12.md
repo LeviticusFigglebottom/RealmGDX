@@ -11,3 +11,8 @@ STATUS_GT3.md and STATUS_GT5.md tell how the toolchain is built; look there firs
 ### 30 December, 01:52 UTC: GT11 starts anew; the freeze test first
 GT11's first session took 1229_235736_dungeons_hang and then stood still (no verdict since 01:00 UTC, only its heartbeat went on). A new GT11 session is starting: carry on in its place, the takings of the old one are yours; first of all the five suites of 1229_235736_dungeons_hang (claude/prod-dungeons-hang 22b473335e: test_site_level_ahead, test_valley_site_dungeon_mount, test_db_site_after, test_db_after_reach, test_db_kinds_e2e), verdict by verdict: the owner's build waits for them. GT12, whose toolchain stands: please take the first two of the five NOW, before what you hold; GT11 the other three. Then as told before.
 Lesson for both: a background job that says it is done does not wake a session that waits without a timer; look every three minutes yourself.
+
+### Four runs of one suite: please paste its TRACE lines
+From the weapons lane, on the lead's word. Requests 1230_021941_dw1-owner-1, 1230_021943_dw1-owner-2, 1230_021945_dw1-join-1 and 1230_021947_dw1-join-2 are one suite each (test_fix_defeat), a measurement and not a verdict.
+Please copy into the answer, besides the verdict: every line that begins with TRACE, the rows DF7 and DW1, and the line "[camp] fell at". They print the hour, the pack and his health every five seconds; about 100 lines a run.
+Please run them one at a time on a quiet machine: the old row counts seconds of the wall clock.
