@@ -1,10 +1,8 @@
-# Result 1230_093019_perf-presets_gt11b (part, 1 to come, 09:35 UTC, by GT11's second session)
+# Result 1230_093019_perf-presets_gt11b (whole, 09:37 UTC, by GT11's second session)
 - branch: claude/prod-perf-presets @ 3944cdbedb; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **0 pass, 5 not**; SCRIPT ERROR lines, all runs: 237
+- first runs: **0 pass, 5 not**; SCRIPT ERROR lines, all runs: 255
 
 taken whole, 09:31 UTC.
-
-Still to come: test_graphics_auto
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -13,6 +11,7 @@ Still to come: test_graphics_auto
 | test_every_script_loads | 3944cdbedb | RED | 113 | 3.1 | 65 | 0 | 2 |
 | test_l10n_string_table | 3944cdbedb | RED (exit 0, but SCRIPT ERROR) | 32 | 3.1 | 67 | 2 | 2 |
 | test_graphics_auto | 3944cdbedb | killed (memory?) | 161 | 3.1 | 18 | 0 | 2 |
+| test_graphics_auto (run 2, beside 1) | 3944cdbedb | killed (memory?) | 113 | 3.1 | 18 | 0 | 1 |
 
 ### test_config_validator_and_calendar_hud, run 1: RED (exit 0, but SCRIPT ERROR) (exit 0)
 ```
@@ -212,6 +211,51 @@ L10N_DIGEST=34a8192cd1ddd16784c5990ff8fe0208807549152af2d29ad8b4a0b37ea71fb0
 ```
 
 ### test_graphics_auto, run 1: killed (memory?) (exit -9)
+```
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:141)
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:141)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "mem" variable because the value doesn't have a set type.
+at: GDScript::reload (res://polish/graphics_auto.gd:141)
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:142)
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:147)
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:147)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "res" variable because the value doesn't have a set type.
+at: GDScript::reload (res://polish/graphics_auto.gd:147)
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:148)
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:153)
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:154)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "out" variable because the value doesn't have a set type.
+at: GDScript::reload (res://polish/graphics_auto.gd:154)
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:156)
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:157)
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:159)
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:160)
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:161)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+at: GDScript::reload (res://polish/tests/test_graphics_auto.gd:0)
+SCRIPT ERROR: Invalid call. Nonexistent function 'rules' in base 'GDScript'.
+at: _initialize (res://polish/tests/test_graphics_auto.gd:30)
+--- last lines
+SCRIPT ERROR: Invalid call. Nonexistent function 'rules' in base 'GDScript'.
+          at: _initialize (res://polish/tests/test_graphics_auto.gd:30)
+          GDScript backtrace (most recent call first):
+              [0] _initialize (res://polish/tests/test_graphics_auto.gd:30)
+```
+
+### test_graphics_auto, run 2: killed (memory?) (exit -9)
 ```
 SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
 at: GDScript::reload (res://polish/graphics_auto.gd:141)
