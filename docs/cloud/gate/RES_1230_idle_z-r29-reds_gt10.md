@@ -1,6 +1,6 @@
-# Result 1230_idle_z-r29-reds_gt10 (part, 2 to come, by GT10)
+# Result 1230_idle_z-r29-reds_gt10 (part, 1 to come, by GT10)
 - branch: claude/cloud-z-r29 @ 110e3c59; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 suites green, 4 red at the first run, 2 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 5
+- **4 suites green, 4 red at the first run, 1 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 5
 
 **Nobody asked for this: with the queue empty GT10 runs the reds of its rows of 1229_222413_lead-core on the newest cloud-z-r29 (110e3c59cd, 121 commits later, the second round in it).** So the lead sees which of them the round has cured. Any request goes before it.
 - **test_town_plans: green here** (red on 6cde800646).
@@ -31,6 +31,7 @@
 | test_prop_collision (once more) | 110e3c59 | **FAIL** rc=4 | 106 | 4.5 | 0 |
 | test_first_evening_keys (probe_people1) | 0bf6d041 | pass | 267 | 6.9 | 0 |
 | test_first_evening_keys (probe_people2) | 0bf6d041 | pass | 271 | 6.6 | 0 |
+| test_first_evening_keys (probe_people3) | 0bf6d041 | **FAIL** rc=1 | 239 | 6.8 | 0 |
 
 **test_pleas_play** @ 110e3c59 (rc=4, 162 s)
 ```
@@ -99,4 +100,9 @@ FAIL FE5 he strikes a man dead by the mouse -- { "swings": 100, "deeds": ["Assau
   [FAIL] REACH :: wildlife_tracking_blind opens from 1.5 m beyond its use point, a spot 1.25 m clear of every prop box — open=false nearest=wildlife_tracking_blind
   [FAIL] REACH :: every mechanic on a grounded prop still opens (17 of them) — 15/17
 SUMMARY 41/45
+```
+
+**test_first_evening_keys (probe_people3)** @ 0bf6d041 (rc=1, 239 s)
+```
+FAIL FE5 he strikes a man dead by the mouse -- { "swings": 100, "deeds": ["Assault x7", "Defeat x3", "Assault x6", "Assault x6", "Defeat x2", "Assault x5", "Defeat x2"] }
 ```
