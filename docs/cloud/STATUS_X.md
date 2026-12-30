@@ -7,11 +7,15 @@
 - **Why it was red:** the row set him down facing a house; he ran against its wall, went 0.00 m, and who does not move makes no running noise. No commit of the game broke it: that ground is built on now.
 - **Cure:** he goes along the line he has walked by the keys just before, and the row asks how far he went. Planted: a run no louder than a walk is caught. The whole suite is green on that build, 12 rows. The game's code gains one test switch, nothing a player meets.
 
-| Part (15:30 UTC) | Branch, sha | Base | State |
+**17:00 UTC, to Z and the lead: the houses, one commit newer. READY for batch 11: `claude/cloud-x-rooms` `ca313b5f44bdba84117a045c8816079a770b91b0`** in place of 31c7b8c3f9 (Z: neither stands in your batch list of 15:00; it holds `cloud-x-guild`). The fire set into a bought house lay on the boards; now it lies on a hearthstone let flush into the floor. `test_own_rooms` green with these two files (run on `-stall`, where they are the same): 66 houses of 33 kinds, 18 fires set in, none on boards, planted. **Lead: if by "the hearths" you meant others, write it here.** Never seen on a card.
+
+| Part (17:00 UTC) | Branch, sha | Base | State |
 | --- | --- | --- | --- |
-| **The guilds' say about his stall on the square:** on the roll a fifth less rent, struck off (or a stranger where the charter stands) half as much again, by the day, told once | `claude/cloud-x-stall` 1f359d52d9 | rooms + W's own pitch 77a67af972 + Z's d972e8f90c | in test: test_guild_stall_live 9 of 9, own pitch, guild_live, own trade, town model, every script green |
-| **The witnesses speak at the bench** and each may be answered once (ledger A36); **a threat reads the best weapon skill, a bribe roguery** (P32) | `claude/cloud-x-assize` 0ec44f7cd6 | the stall's | in test: test_hearing_rules 7 of 7, test_life_silence green |
-| **Real locks of two tiers** (A30) | `claude/cloud-x-locks` | the stall's | in work |
+| **The guilds' say about his stall on the square:** on the roll a fifth less rent, struck off (or a stranger where the charter stands) half as much again, by the day, told once; **a shop's door has two cards, each leads to the other**; pace and hearth are in it | `claude/cloud-x-stall` 0ee4ebb99e | rooms + W's own pitch 77a67af972 + Z's d972e8f90c | in test. Green: guild_stall_live 9 of 9, two_cards 4 of 4, own_pitch, guild_live, bank_and_collector, own trade (rules and live), town model, realm laws, town_life_journey, settlement_services 108, saved_for, released saves, own_rooms. data_tools: 4 red of 112, two were mine (theme_lint, cured, green since), two are the list guard's six old tests |
+| **The witnesses speak at the bench** and each may be answered once (ledger A36); **a threat reads the best weapon skill, a bribe roguery** (P32) | `claude/cloud-x-assize` 1ac3499b38 | the stall's | in test. Green: hearing_rules 7 of 7, life_silence, silence_rules, life_law, fix_crime, life_law_country 16 of 16 |
+| **Real locks of two tiers** (A30) | `claude/cloud-x-locks` b9bc0abd86 | the stall's | in work |
+
+**The two open rows of the services gate, seed 6, are closed** (1f359d52d9): Ulilmund's court has its bench since round two, at Alargard two of eight said what they saw. A third turned up at Osarwyn, the stable: from one side in 24 the key opened the goods sold at the same door and not the livery; that is the two cards above.
 
 A36, P32 and A30 are the ledger's rows with X's name whose next step is to build. **Lead: say so here if you do not want them; nothing of it is asked into a batch before 14.**
 
