@@ -1,11 +1,11 @@
-# Result 1229_222413_lead-core_gt3 (part, 71 to come, 00:32 UTC, by GT3)
+# Result 1229_222413_lead-core_gt3 (part, 74 to come, 00:37 UTC, by GT3)
 - branch: claude/cloud-z-r29 @ 6cde80064; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_ai_round_three.again, test_ai_round_three.on_86ae5988, test_any_sword, test_border_walk_2, test_config_live_wilds, test_country_fight, test_db_boss_bodies, test_db_posts, test_defeat_frame, test_dg_hold_e2e, test_dg_perils_beasts_e2e, test_door_parking, test_enlist_miss, test_envoys, test_every_place_page_hamlet, test_first_evening, test_first_evening_hall, test_first_ten_minutes_stress, test_fix_crime, test_free_goal, test_keys_come_back_over_2, test_keys_random_walk_3, test_leaving_asks, test_life_births_deaths, test_life_friends, test_life_law, test_life_sentence, test_map_old_save, test_merchant_shop, test_n_mixed_week_e2e, test_n_upland_e2e, test_n_villages_e2e, test_n_weave_e2e, test_own_story_dark, test_pack_preset_e2e, test_pleas_live, test_plot_silent, test_release_readiness, test_ride_to_barrow, test_shot_as_drawn, test_site_closed, test_site_presets, test_sk_lore, test_sk_magic_foes, test_sk_magic_seat, test_sk_traces_country, test_step_slopes, test_stop_and_ask_tithe, test_story_anchor_reach, test_story_play_past_2, test_story_play_wild_2, test_town_election_day, test_town_life_journey, test_trade_runs, test_valley_matters, test_valley_mounts, test_w_court_live, test_w_fix_ruler_live, test_w_haggle_live, test_w_road_days_live, test_w_table_live, test_war_is_named, test_war_march, test_war_preset_bound, test_we_country_e2e, test_we_open_sky_journey, test_we_sickness_journey, test_wild_country_places, test_wild_encounters_journey, test_world_key_receivers_below, test_z_belorgard_fit.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_ai_round_three.again, test_ai_round_three.on_86ae5988, test_any_sword, test_border_walk_2, test_config_live_wilds, test_country_fight, test_db_boss_bodies, test_db_posts, test_defeat_frame, test_dg_hold_e2e, test_dg_perils_beasts_e2e, test_door_parking, test_enlist_miss, test_envoys, test_every_place_page_hamlet, test_first_evening, test_first_evening_hall, test_first_ten_minutes_stress, test_fix_crime, test_free_goal, test_keys_come_back_over_2, test_keys_random_walk_3, test_leaving_asks, test_life_births_deaths, test_life_friends, test_life_law, test_life_sentence, test_map_old_save, test_merchant_shop, test_n_mixed_week_e2e, test_n_upland_e2e, test_n_villages_e2e, test_n_weave_e2e, test_own_story_dark, test_pack_preset_e2e, test_pleas_live, test_plot_silent, test_release_readiness, test_ride_to_barrow, test_shot_as_drawn, test_site_closed, test_site_presets, test_sk_lore, test_sk_magic_foes, test_sk_magic_seat.again, test_sk_magic_seat.on_86ae5988, test_sk_traces_country, test_step_slopes, test_stop_and_ask_tithe, test_story_anchor_reach, test_story_play_past_2, test_story_play_wild_2, test_town_election_day, test_town_life_journey, test_trade_runs, test_valley_matters, test_valley_mounts, test_w_court_live.again, test_w_court_live.old_rooms, test_w_court_live.on_86ae5988, test_w_fix_ruler_live, test_w_haggle_live, test_w_road_days_live, test_w_table_live, test_war_is_named, test_war_march, test_war_preset_bound, test_we_country_e2e, test_we_open_sky_journey, test_we_sickness_journey, test_wild_country_places, test_wild_encounters_journey, test_world_key_receivers_below, test_z_belorgard_fit.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
-**Part 1 of 6: 114 of 183 rows run, 105 green, 9 to look at.** 6cde80064, core profile, each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). Not run yet: 69.
+**Part 1 of 6: 115 of 183 rows run, 105 green, 10 to look at.** 6cde80064, core profile, each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). Not run yet: 68.
 
-To look at: test_ai_round_three (red), test_bout_and_guard (red), test_config_live_quests (red), test_dg_ways_siege_e2e (PASS, 1 SCRIPT ERROR), test_inn_town (red, 1 SCRIPT ERROR), test_n_rv_plots_e2e (PASS, 1 SCRIPT ERROR), test_pad_reach_all_screens (PASS, 1 SCRIPT ERROR), test_sk_finesse_keys (red, 2 SCRIPT ERROR), test_valley_player_words (red).
+To look at: test_ai_round_three (red), test_bout_and_guard (red), test_config_live_quests (red), test_dg_ways_siege_e2e (PASS, 1 SCRIPT ERROR), test_inn_town (red, 1 SCRIPT ERROR), test_n_rv_plots_e2e (PASS, 1 SCRIPT ERROR), test_pad_reach_all_screens (PASS, 1 SCRIPT ERROR), test_sk_finesse_keys (red, 2 SCRIPT ERROR), test_valley_player_words (red), test_w_court_live (red).
 
 ### Reds, each as it comes
 - **test_config_live_quests** (row 11 checks, 1 red): `quests.director_strength`: off against normal gives the same quests over 14 days (2 quests, 0 nudges, 1 spawned). A sister row (`quests.complication_rate`) was red in the same way on 4d04747b, 25 December. **OLD:** red in the same row again alone and on 86ae59887.
@@ -15,8 +15,10 @@ To look at: test_ai_round_three (red), test_bout_and_guard (red), test_config_li
 - **test_valley_player_words** W1, 4 of 5: the row asks for more than 10 toast literals in the scripts of the valley and finds 5; the list of bad words is empty, so nothing is wrong with a text the player reads. The same red with 4 literals stood on 8e72c007 before. Presumably most toasts no longer stand as literals in the scripts (they go through ScreenWords.w). **OLD:** W1 is red in the repeat and on 86ae59887 as well.
 - **test_bout_and_guard** BT4, 40 of 41: "with a foe two metres behind him the Flagon's door is no less a door". **NEW against 86ae59887** (41 of 41 there; red in the repeat alone as well). It is the test that is behind, not the game: in a new journey the Flagon is now the hall in the town with an open door, and `FlagonDoor.on_step` gives no words and no key there on purpose ("an open door: one walks in", 728ba61717, people). The row still waits for the old door's words. **Proved:** the same test on the same commit with one line more at the top of `_initialize`, `RoomsSwitch.new_journeys = RoomsSwitch.OLD`, is 41 of 41 green. So the test needs that line, or the row a second half for the open door; nothing in the game stands in the way of the build here.
 - **test_inn_town** IT2, 7 of 8: **OLD**, not run again: the same row in the same words is red on 86ae59887 and fed5ee5cde (GT6, RES_1229_192435_people_gt6). No foreign name is found and the ruler is named; what is missing is that somebody says the own name of the town (GT4, RES_1229_195352_people_gt4). Its 0 SCRIPT ERROR row is green.
+- **test_ai_round_three** R3-PERF-02: the time of the AI director's tick, p95 6.2 ms and p99 7.5 (4 and 8 allowed), with two other jobs beside it. **Known old** as a time red of these boxes (GT5, 25 December: p95 6.9 to 11.3 alone). Repeat and 86ae59887 are queued to set the milliseconds side by side.
+- **test_w_court_live** C3 (nobody of the accused's people is told), C6 (the stocks do not empty: "after -1 nights"), C5 (heard 2): 19 of 22. **New, and by all signs the TEST's:** GT7 foretold it (RES of gt7, test_w_lord_live): its private helper asks for a bed at the Flagon's door, a new journey has the open hall there, so no night passes. A run with `REALM_ROOMS=0`, the repeat and 86ae59887 are queued. Mend: `LJ.stand_for_rest`.
 
-111 pass, 11 not; SCRIPT ERROR lines 5; leaks at exit: test_ai_round_three, test_bout_and_guard.on_86ae5988, test_days_pass, test_pad_reach_all_screens, test_pad_reach_all_screens.again, test_pad_reach_all_screens.on_86ae5988, test_valley_player_words.on_86ae5988, test_waystone_stones, test_world_furnished_inn
+111 pass, 13 not; SCRIPT ERROR lines 5; leaks at exit: test_ai_round_three, test_bout_and_guard.on_86ae5988, test_days_pass, test_pad_reach_all_screens, test_pad_reach_all_screens.again, test_pad_reach_all_screens.on_86ae5988, test_valley_player_words.on_86ae5988, test_waystone_stones, test_world_furnished_inn
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -95,6 +97,7 @@ To look at: test_ai_round_three (red), test_bout_and_guard (red), test_config_li
 | test_sk_bodies | PASS | 115 | 3.2 | 2 |
 | test_sk_finesse_keys | **red** | 45 | 3.1 | 2 |
 | test_sk_magic_places | PASS | 190 | 4.8 | 1 |
+| test_sk_magic_seat | **red** | 442 | 5.2 | 2 |
 | test_sk_might_keys | PASS | 41 | 3.1 | 2 |
 | test_sk_schools | PASS | 45 | 3.1 | 2 |
 | test_sk_sheet_live | PASS | 323 | 4.8 | 2 |
@@ -121,6 +124,7 @@ To look at: test_ai_round_three (red), test_bout_and_guard (red), test_config_li
 | test_vault_lodgers | PASS | 58 | 4.9 | 1 |
 | test_villain_roll | PASS | 40 | 3.0 | 2 |
 | test_voice_lines | PASS | 132 | 4.3 | 1 |
+| test_w_court_live | **red** | 150 | 4.4 | 1 |
 | test_w_fix_forge_live | PASS | 248 | 4.3 | 2 |
 | test_w_ledger_chest | PASS | 153 | 4.5 | 1 |
 | test_w_stall_row | PASS | 39 | 3.1 | 2 |
@@ -207,6 +211,12 @@ SCRIPT ERROR: Out of bounds get index '4' (on base: 'PackedFloat64Array')
 FAIL FINK6 Long Stride / Easy on Her / Far Whistle: each moves only its own number; a ridden gallop costs her less wind with 1b  [1a { "speed": 1.12, "drain": 1.0, "call": 2.0 } 1b { "speed": 1.0, "drain": 0.8, "call": 1.0 }; a second's gallop costs 0.00 (1a) vs 0.00 (1b)]
 ```
 
+test_sk_magic_seat:
+```
+FAIL MS4 the town warns and charges slot 1, not slot 0  [[]; bounty 1: 0, 0: 0]
+FAIL MS5 his book, his warning and his charge come back to him alone  [["Flame Fan", "Rot Dart", "Sanctity Palm"], warned false, bounty 0 of 0; slot 0 []]
+```
+
 test_valley_player_words:
 ```
   [FAIL] W1 5 toast literals in the valley's scripts read as player words []
@@ -223,4 +233,11 @@ test_valley_player_words.on_86ae5988:
 ```
   [FAIL] W1 4 toast literals in the valley's scripts read as player words []
 SUMMARY: 4/5 PASS, 1 FAIL
+```
+
+test_w_court_live:
+```
+  [FAIL] [C3] the accused's people are told and think the worse of the judge (the done card says so) -- : 0
+  [FAIL] [C6] the stocks empty when the sentence has run -- after -1 nights
+  [FAIL] [C5] after cases_per_week verdicts the bench is closed for the week -- heard 2, , ["leave"]
 ```
