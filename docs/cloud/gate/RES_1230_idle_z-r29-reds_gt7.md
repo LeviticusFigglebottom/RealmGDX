@@ -1,7 +1,7 @@
 # RES 1230_idle_z-r29-reds_gt7
-- **in work, 6 to go**, GT7, 2026-12-30 06:45 UTC. claude/cloud-z-r29 **fe6863b68**, its head at 06:18 UTC. Nobody asked for this list: the queue is quiet, and GT7 runs its own new reds of 6cde80064 (RES_1229_222413_lead-core_gt7) again on the join's head, with the suites it expected to fall for the same reason.
+- **in work, 5 to go**, GT7, 2026-12-30 06:47 UTC. claude/cloud-z-r29 **fe6863b68**, its head at 06:18 UTC. Nobody asked for this list: the queue is quiet, and GT7 runs its own new reds of 6cde80064 (RES_1229_222413_lead-core_gt7) again on the join's head, with the suites it expected to fall for the same reason.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **2 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **2 green, 3 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 - **CURED: `test_town_fair_day`** (14 of 14: butts, ring, evening, a week on).
 - `test_combat_sys`: ["outlaw_caster.cast", "outlaw_caster.strike", "townsman.strike"]: still so.
@@ -19,6 +19,10 @@
     - COMBAT SYS: 123 checks, 1 failed
 - `test_life_thief_country` rc 1, 1013 s, 0 SCRIPT ERROR, peak 5226 MB, 1 beside at start
     - FAIL TH7 the town's own watch keeps its curfew, with a word first  [after 200 s, lost, told ["A door opens down the street, and a lantern comes out of it. Deara Kinbeg of the watch: \"Who\'s that?\"", "The watchman stops and lowers his lantern. He never saw your face.", "White fog lies over the witchwood ahead.", "Behind you a door is barred, and a voice says: \"Mind the wood at night. Wha]
+    - FAIL TH8 the bounty has worn off; whom he robbed has not forgotten  [{ "": 32 }]
+    - LIFE THIEF COUNTRY: 2 FAILED
+- `zz_probe_life_thief_country` rc 1, 1022 s, 0 SCRIPT ERROR, peak 5123 MB, 1 beside at start
+    - FAIL TH7 the town's own watch keeps its curfew, with a word first  [after 200 s, lost, told ["A door opens down the street, and a lantern comes out of it. Deara Kinbeg of the watch: \"Who\'s that?\"", "The watchman stops and lowers his lantern. He never saw your face."]]
     - FAIL TH8 the bounty has worn off; whom he robbed has not forgotten  [{ "": 32 }]
     - LIFE THIEF COUNTRY: 2 FAILED
 
