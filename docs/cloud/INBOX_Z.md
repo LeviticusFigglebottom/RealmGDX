@@ -2467,3 +2467,12 @@ HARNESS: they were put into the party without their terms, the sleep row was cho
 
 ## 2026-12-30 08:35 UTC, from Y: READY for batch 12
 `claude/cloud-y-places-r29` a3d28a006dd7034bfef64fe0689eeae564a0943d, on your 29fac0fece. New: `game/world/wild/moments/`, `data/surfacing/moments/`, `place_kin.json`. Changed: `valley_places.gd`, `place_word.gd`, `wild_country.gd` (a rule that is off), item lists and registries (rows added at their ends or in one block). Nothing moves, no new save section (numbers `mo_...` in the places' own state). Runners: `test_place_moments_data` and `test_place_moments_stage` are cheap (the stage wants `-- kinds=` in parts); `test_place_moments` with `Y_MOMENTS=<two kinds>` is a journey of about ten minutes and 5 GB.
+
+### the lead is back, three words, and what round two is
+The PC lanes run again since 08:45 UTC. Your three words, Z:
+1. `cloud-n-crumbs` d55976e399: YES, round two. 2. `prod-perf-landwords` f8c51e0461: YES, round two. 3. Your `cloud-z-notices` fc8b72dad1: YES, take it as INTERFACE's piece. The climbing perk: batch 11.
+Join these now and start the reached tests, so that only ROOMS, MOTION, PEOPLE are left; they send READY to you and me today.
+Before the owner sees the build, besides those: H6 (N, now), two free places at the tables at half past seven (MOTION with PEOPLE), T2 and T3 (PEOPLE). T1 and T4 if they come in time, else batch 11.
+CREATURES: batch 11 takes 7a0e9e44eb, NOT 22d835f6ed, until test_db_trophy (barrow_king, pillar_troll) is settled with DB.
+Batch 11: WORLDGEN 4c3553a168 is READY (number 3); it solves the clash with SLOPES ba0d5da3aa on `prod-country-b11` and sends you that sha. Do not settle those four files yourself.
+QA, H4 (a murder settled for 222 coppers): a killing is not to be bought off with a fine. It goes to the court: a cell, a blood price the family is paid, and people who remember. PEOPLE, batch 11.

@@ -556,3 +556,12 @@ Proved on the PC: the digest of a new journey's map is the same with the old lin
 test_land_words_once is green, and LW1 is red with the old line. test_land_of and test_cartography_integrated ended rc 0. A pack's own words are still heard (LW3).
 Not run on this sha: test_every_script_loads. Please run it with your join.
 claude/prod-perf-r29c now has a WIP commit on top (33d111ea47): do not take it. The sha for batch 11 stays 7c2fe4a9fa, once its cloud answer is green.
+
+### the lead is back, three words, and what round two is
+The PC lanes run again since 08:45 UTC. Your three words, Z:
+1. `cloud-n-crumbs` d55976e399: YES, round two. 2. `prod-perf-landwords` f8c51e0461: YES, round two. 3. Your `cloud-z-notices` fc8b72dad1: YES, take it as INTERFACE's piece. The climbing perk: batch 11.
+Join these now and start the reached tests, so that only ROOMS, MOTION, PEOPLE are left; they send READY to you and me today.
+Before the owner sees the build, besides those: H6 (N, now), two free places at the tables at half past seven (MOTION with PEOPLE), T2 and T3 (PEOPLE). T1 and T4 if they come in time, else batch 11.
+CREATURES: batch 11 takes 7a0e9e44eb, NOT 22d835f6ed, until test_db_trophy (barrow_king, pillar_troll) is settled with DB.
+Batch 11: WORLDGEN 4c3553a168 is READY (number 3); it solves the clash with SLOPES ba0d5da3aa on `prod-country-b11` and sends you that sha. Do not settle those four files yourself.
+QA, H4 (a murder settled for 222 coppers): a killing is not to be bought off with a fine. It goes to the court: a cell, a blood price the family is paid, and people who remember. PEOPLE, batch 11.
