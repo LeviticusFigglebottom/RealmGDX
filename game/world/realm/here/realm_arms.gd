@@ -58,7 +58,7 @@ static func _arms_new(ch: Object, realm: Dictionary) -> Dictionary:
 
 ## The banner's mesh is made on a worker (it is thirty milliseconds of work); true once it is there.
 func ready(arms: Dictionary) -> bool:
-	_claim(false)
+	_claim()
 	var key := HeraldryGenerator.arms_digest(arms)
 	if not _meshes.has(key) and not _baking.has(key):
 		var out: Array = []
@@ -66,21 +66,22 @@ func ready(arms: Dictionary) -> bool:
 	return _meshes.has(key)
 
 
-## Takes what the workers have done; `all`: waits for the rest (a task nobody claims keeps its mesh past the renderer's end).
-func _claim(all: bool) -> void:
+## Takes what the workers have done.
+func _claim() -> void:
 	for key: String in _baking.keys():
-		if all or WorkerThreadPool.is_task_completed(int(_baking[key][0])):
+		if WorkerThreadPool.is_task_completed(int(_baking[key][0])):
 			WorkerThreadPool.wait_for_task_completion(int(_baking[key][0]))
-			if not all:
-				if _meshes.size() > 24:
-					_meshes.clear()
-				_meshes[key] = _baking[key][1][0]
+			if _meshes.size() > 24:
+				_meshes.clear()
+			_meshes[key] = _baking[key][1][0]
 			_baking.erase(key)
 
 
+## A task nobody claims keeps its mesh past the renderer's end. (Here the object calls nothing of its own: it is going.)
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
-		_claim(true)
+		for b: Array in _baking.values():
+			WorkerThreadPool.wait_for_task_completion(int(b[0]))
 
 
 func mesh_of(arms: Dictionary) -> ArrayMesh:
@@ -286,7 +287,7 @@ func stand(lv: Node) -> void:
 			if (f["realms"] as Dictionary).has(int(f["towns"][sid]["owner"])):
 				ready(arms_of((lv.get(&"session") as Object).get(&"chronicle"), f["realms"][int(f["towns"][sid]["owner"])]))
 		_gates = gates(rs, f["towns"]) + at_seats((region.get(&"design") as RegionDesign).settlement_recs, f["towns"])
-	_claim(false)
+	_claim()
 	rows = _gates + _posts(lv, w, region, f)
 	var p := Vector2((a as Node3D).global_position.x, (a as Node3D).global_position.z)
 	var want := {}

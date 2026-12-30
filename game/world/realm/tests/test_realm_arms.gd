@@ -111,6 +111,11 @@ func _cloth() -> void:
 	_gate("RA3", ra.mesh_of(a) == ma and ra.mesh_of(b) != ma and String(a["blazon"]) != String(b["blazon"]), "one mesh a coat of arms, another realm another", "%s / %s" % [a["blazon"], b["blazon"]])
 
 
+	var gone := RealmArms.new()
+	_gate("RA3", not gone.ready(a) and gone._baking.size() == 1, "asked for ahead it is woven on a worker")
+	gone = null                                          # and let go before it is done: the runner's gate sees no error, nothing left behind
+
+
 func _post() -> void:
 	var r := RT._road(Vector2.ZERO, Vector2(400, 0))
 	var post := {"id": "war:border_post:7-9", "pos": Vector3(200, 0, 5), "site": {"realm": 1, "other": 2}, "road": "r"}
