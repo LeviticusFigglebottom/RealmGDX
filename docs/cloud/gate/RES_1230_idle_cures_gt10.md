@@ -1,6 +1,6 @@
-# Result 1230_idle_cures_gt10 (part, 8 to come, by GT10)
+# Result 1230_idle_cures_gt10 (part, 7 to come, by GT10)
 - branch: claude/cloud-z-r29 @ 29fac0fe; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 suites green, 0 red at the first run, 8 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **0 suites green, 1 red at the first run, 7 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Nobody asked for this; any request goes before it.** Cures for two tests that GT10 found at fault, tried in scratch copies on cloud-z-r29 29fac0fece; no file of the game or of the repository is changed. The lines stand here for Z or the lanes to take.
 
@@ -19,5 +19,13 @@ if String(ch["id"]).begins_with("accept:") and not String(ch["id"]).begins_with(
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
+| test_gt10_pleas | 29fac0fe | **FAIL** rc=4 | 174 | 4.7 | 0 |
 
-
+**test_gt10_pleas** @ 29fac0fe (rc=4, 174 s)
+```
+FAIL PP2 : ended by his own choice -- [[], "active", "", [{ "due": true, "step": 2, "stage": "it 0", "goal": "Klaaven, in Halafell: Klaaven has the cut nets.", "prompt": "[@interact] Read the notice board", "pins": ["The Road In: Down the Meadow Road", "The Road In: A Cup at the Sunken Flagon", "The Road In: A Night Under the Flagon\'s Roof", "The Road In: Bread, Nails and Notices", "The Road In: Ser Aldric\'s Yard", "The Road In: Smoke over the Watchtower Crag", "The Road In: A Horse Called Bramble", "The Road In: The Barrow Mouth", "Klaaven: Nets in the grass", "Sigurd of Zanaedor asks for you (What You Left Behind)"], "compass_goal": false, "missing": "no pin says where \'Three nets in three nights\' goes on" }]]
+FAIL PP3 F5 and F9 in the middle -- 
+FAIL PP4 a week later -- 
+PASS PP5 0 SCRIPT ERROR -- []
+FAIL PP6 it is one of the kinds the town can ask (which one is the world's: every kind is ended in test_pleas_live) -- 
+```
