@@ -126,6 +126,8 @@ func _run() -> void:
 			var gap := far(f["pos"])
 			await p.seek(f["pos"], 2.2, 25.0)
 			var r: Dictionary = await p.duel("guard", 60.0, "below", 9.0)
+			if int(r.get("swings", 0)) == 0 and far(f["pos"]) > 4.0:
+				print("[road]    no nearer: he at %s, the foe at %s; before him %s; in hand %s" % [str(p.v.player_actor.global_position.snappedf(0.1)), str((f["pos"] as Vector3).snappedf(0.1)), str(p._what_blocks(f["pos"])).left(200), inhand()])
 			quiet = quiet + 1 if int(r.get("foe_hits", 0)) == 0 else 0
 			print("[road] %s |    foe %d ('%s', %.0f m off, then %.1f): swings %s, he hit %s times, killed %s; hp %s -> %s; downed %s" % [p.clock_str(), k + 1, f.get("name", f.get("id", "?")), gap, far(f["pos"]), r.get("swings"), r.get("foe_hits"), r.get("kills"), r.get("hp0"), r.get("hp1"), r.get("downed")])
 			if bool(r.get("downed", false)) or p.v.player_actor.is_down():
