@@ -4,10 +4,10 @@
 
 **Taken by GT9, 10:42 UTC: test_lord_rooms.** What is not named here is free.
 
-- **test_lord_rooms: 491 of 1185 checks green, 694 red; 684 of the red say that a boss has too little air.** The numbers are how many of a hundred places of the floor have room for him in that pose (95 are asked for, by the look of the rows). The planted row LM8 bites.
+- **test_lord_rooms: 491 of 1185 checks green, 694 red; 684 of the red say that a boss has too little air.** The numbers are how many of a hundred places of the floor have room for him in that pose (95 are asked for, `MOST`). The planted row LM8 bites.
 - **Where it is worst:**
   - **roost_dragon in his dragon_roost: 0 to 2 of a hundred in every pose, on every tier.** He fits nowhere.
-  - **pillar_troll, when he "shows": 0 of a hundred** in beast_nest, cave, lair and mine on every tier (31 to 58 in delve_hold). Standing he has 45 to 73.
+  - **pillar_troll, when he "shows": 0 of a hundred** in beast_nest, cave, lair and mine on every tier (31 to 58 in delve_hold). Standing he has 45 to 73. **It is his pillar:** the ten rows of LM6, "the troll with his pillar", are 0 of a hundred in cave, mine, lair and beast_nest, 66 and 50 in delve_hold (these ten are the other red rows, not in the table).
   - deep_serpent: 34 to 56 standing in cave, lair and beast_nest; basilisk: 50 to 71 in lair and beast_nest, 20 to 39 when he falls; bog_hag: 27 to 38 when she shows in blight.
 - **Nearly right (90 and more):** barrow_king, grey_lady, bone_lich, house_founder in their crypts, bog_hag and flood_spirit in sunken_temple, cult_hierophant in catacomb and spire.
 - The whole table, only what is red:
