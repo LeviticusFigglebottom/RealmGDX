@@ -115,6 +115,8 @@ static func compose(C: Dictionary, idea: String, seed_v: int) -> Dictionary:
 				pieces = _hall(String(I.lord), rm, kept, rm.shapes)
 			_great(rm, doors[nm2], kept)
 			_room_to_move(rm, doors[nm2], kept)
+			if nm2 == String(L2.get("entry", "")) and is_same(L2, levels[0]):      # the stair back to the daylight, never where a draw would put it
+				_ladder_place(rm, doors[nm2], kept, "surface")
 			if F.has("short") and nm2 == String(F.short[0]):
 				_ladder_place(rm, doors[nm2], kept, "ladder")
 			for lk: Array in F.links:                              # and the ropes out of the lord's hall, at both their ends
@@ -382,18 +384,21 @@ static func _great(rm: Dictionary, doors: Array, kept: Array) -> void:
 		rm["shift"] = [-v.x * spare2, -v.y * spare2]
 
 
-## Where the ladder of the short way comes up: by a wall that neither the ways nor the great thing want, and nothing is set before it.
+## Where the ladder of the short way comes up (or the stair to the daylight, `surface`: it takes more floor): by a wall that neither the
+## ways nor the great thing want, and nothing is set before it.
 static func _ladder_place(rm: Dictionary, doors: Array, kept: Array, what: String) -> void:
+	var stair := what == "surface"
+	var r := 24 if stair else 14
 	var taken := String((rm.great_at as Array)[0]) if rm.has("great_at") else ""
 	for side: String in ["n", "s", "w", "e"]:
 		if side == taken or side == String((rm.get("steps", {}) as Dictionary).get("side", "")):
 			continue
 		for share: float in [-0.35, 0.35, 0.0, -0.6, 0.6]:
 			var along := int(int(rm.half[0] if side in ["n", "s"] else rm.half[1]) * share)
-			var p := _by_wall(rm, side, along, 10)
-			if _free(doors, side, along, 14) and _clear(kept, int(p[0]), int(p[1]), 14):
+			var p := _by_wall(rm, side, along, 17 if stair else 10)
+			if _free(doors, side, along, r) and _clear(kept, int(p[0]), int(p[1]), r):
 				rm[what] = [p[0], p[1]]
-				kept.append([p[0], p[1], 20])
+				kept.append([p[0], p[1], r + 6])
 				return
 
 

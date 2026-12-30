@@ -1654,8 +1654,10 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 		rec.cell = _move_clamped(rec, before, wanted)
 	else:
 		_walk(rec, before, wanted)
-	ai.cell_pos = Vector3(rec.cell)        # MonsterAI keeps dungeon cells between steps
 	var st := String(res.get("state", "idle"))
+	if rec.has("circles_mps") and not st in ["telegraph", "flee"] and before.distance_to(Vector3(rec.cell)) < 0.05:
+		_circle(rec, rows)
+	ai.cell_pos = Vector3(rec.cell)        # MonsterAI keeps dungeon cells between steps
 	_at_bay(rec, rows, st)
 	if st == "flee" and ai.target_slot >= 0:
 		DelveWits.call_for_help(occupants, rec, ai.target_slot, S, "flee")   # cloud DB: it falls back crying for its kin
@@ -2073,8 +2075,26 @@ func _flank_step(rec: Dictionary, rows: Array) -> void:
 		return
 
 
+## One who is on his guard between two blows (`circles_mps`, a lord's) does not stand: he goes round the hero slowly, as near as he is,
+## the other way round after every second blow.
+func _circle(rec: Dictionary, rows: Array) -> void:
+	if float(rec.hold_t) > 0.0 or float(rec.attack_t) >= 0.0 or float(rec.reel_t) > 0.0 or float(rec.hurt_t) >= 0.0:
+		return
+	var hp := _nearest_pos(rec, rows)
+	var me := cell_to_world(rec.cell)
+	var from := Vector3(me.x - hp.x, 0.0, me.z - hp.z)
+	var d := from.length()
+	if d < 0.3 or d > CIRCLE_M:
+		return
+	var way := 1.0 if int(rec.swing_n) / 2 % 2 == 0 else -1.0
+	var to := from.rotated(Vector3.UP, way * float(rec.circles_mps) / AI_HZ / d) - from
+	rec.cell = _move_clamped(rec, Vector3(rec.cell), Vector3(rec.cell) + to / S)
+	rec.yaw = atan2(hp.x - me.x, hp.z - me.z)
+
+
 ## P3: whoever waits for his turn stands off at WAIT_M, not against the hero's chest, so the one who comes in to
 ## strike is the one the player sees coming.
+const CIRCLE_M := 4.0
 const WAIT_M := 2.3
 const WAIT_SPEED_MPS := 1.3
 
@@ -3339,6 +3359,8 @@ func _quarry_gap(rec: Dictionary) -> float:
 
 ## The animal-kit occupants. The rearing tell fills the wind-up; the last STRIKE_S of it is the drop, so the fangs
 ## arrive (STRIKE_LANDS of the clip) on the instant the rules resolve the blow, stepping in as far as its quarry stands.
+const GUARD_M := 9.0          # so near his quarry a body that has a guard goes about on it
+
 func _sync_crowds(dt: float) -> void:
 	for sid: String in _crowds:
 		(_crowds[sid] as CreatureCrowd).begin()
@@ -3414,6 +3436,14 @@ func _sync_crowds(dt: float) -> void:
 			phase = clampf((float(rec.rouse_t) - ROUSE_TURN_S) / (ROUSE_S - ROUSE_TURN_S), 0.0, 1.0)
 		elif metres > 0.0015:
 			clip = "run" if kit and float(rec.gait_mps) > RUN_MPS and crowd.has_clip("run") else "walk"
+			if clip == "walk" and bool(rec.awake) and crowd.has_clip("guard_walk") and _quarry_gap(rec) < GUARD_M:      # near him the blade stays between them
+				var to_left := Vector2(at.x - was.x, at.z - was.z).dot(Vector2(cos(float(rec.drawn_yaw)), -sin(float(rec.drawn_yaw))))
+				var ahead := Vector2(at.x - was.x, at.z - was.z).dot(Vector2(sin(float(rec.drawn_yaw)), cos(float(rec.drawn_yaw))))
+				var side_on := absf(to_left) > absf(ahead)
+				clip = "guard_side" if side_on else "guard_walk"
+				metres = to_left if side_on else ahead
+		elif bool(rec.awake) and crowd.has_clip("guard") and _quarry_gap(rec) < GUARD_M:
+			clip = "guard"
 		elif (kit or bool(rec.get("own_day", false))) and not bool(rec.awake) and float(rec.get("rouse_t", -1.0)) < ROUSE_TURN_S:
 			clip = String(rec.get("doing", "rest" if posmod(int(rec.uid), 3) != 1 else "feed"))
 		# A blow from a side (OccupantBody.side_of): wound up with the body turned and tipped to that side, square to him as it

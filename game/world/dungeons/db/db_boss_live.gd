@@ -251,6 +251,8 @@ func _take_body() -> void:
 	rec["db_boss"] = String(card.id)
 	rec["guard_k"] = float((DbBossBook.rules().get("body_band", {}) as Dictionary).get("guard_k", 1.0))
 	rec["taken_k"] = _taken_k
+	if def.has("circles_mps"):
+		rec["circles_mps"] = float(def.circles_mps)      # between two blows he goes round the hero on his guard (DungeonBestiary._circle)
 	rec["opens"] = _open_for
 	base_windup = float(rec.windup_s)
 	seen = DbBossBook.of_body("reach", String(rec.get("figure", rec.species)))
@@ -271,6 +273,8 @@ func _take_body() -> void:
 ## His one own thing is seen on him in the fight (a body that draws its own piece needs nothing of ours).
 func _wear(rec: Dictionary) -> void:
 	var item := SiteTrophy.item_for(plan, String(card.id))
+	if DbLordThing.too_small(item):      # a ring on a finger: told of, not hung beside his hand
+		return
 	if String(SiteTrophy.body_row(SiteTrophy.figure_of(plan)).get("piece", "")) != "":
 		return
 	_worn = DbLordThing.node(item)
@@ -1327,7 +1331,7 @@ func use_points() -> Dictionary:
 		if String(p.kind) == "trophy" and not SiteTrophy.is_open(_session(), site_id):
 			continue
 		if String(p.kind) == "end":
-			if finished or (fight == null and not p.has("cell")):
+			if finished or (fight == null and not p.has("cell")) or not _may_end(String(p.ending)):
 				continue
 		if bool(p.get("follow", false)):
 			if rec.is_empty() or not bool(rec.alive):
@@ -1336,6 +1340,28 @@ func use_points() -> Dictionary:
 		else:
 			out[id] = sd._stand_world(slot, p.cell as Vector3i)
 	return out
+
+
+## In a hall that says when (`end_from`, the phase): not before he is brought so low, and only for one who knows his name. Elsewhere, as it was.
+func _may_end(ending: String) -> bool:
+	var from := _end_from()
+	if from < 0:
+		return true
+	if fight == null or fight.phase < from:
+		return false
+	return not bool(fight.ending(ending).get("needs_known", false)) or known(_here_slot())
+
+
+## The phase from which an ending stands open in this hall; -1 where the hall says nothing.
+func _end_from() -> int:
+	return int(event.H.get("end_from", -1)) if event != null else -1
+
+
+## Who plays at this screen.
+func _here_slot() -> int:
+	var w: Node = sd.world if sd != null else null
+	var v: Variant = w.get_parent().get(&"local_slot") if w != null and w.get_parent() != null else null
+	return int(v) if v != null else 0
 
 
 func prompt(pid: String, player_slot := 0) -> String:
@@ -1433,6 +1459,8 @@ func use(pid: String, player_slot: int) -> Dictionary:
 			var why := "" if not e.is_empty() else "no_such_ending"
 			if why == "":
 				why = f.ending_why(e, known(player_slot), maxi(0, DbBossEnd.purse(session, player_slot)) if session != null else 0)
+			if why == "" and f.phase < _end_from():
+				why = "needs_phase"
 			if why != "":
 				out.why = why
 				out.text = DbBossBook.line(card, {"needs_known": "end_needs_known", "needs_phase": "end_needs_phase", "short_funds": "end_short_funds"}.get(why, "end_needs_phase"),

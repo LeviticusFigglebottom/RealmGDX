@@ -32,6 +32,7 @@ const RUNES := [["#.#", "##.", "#..", "#..", "#.."], ["#..", "##.", "#.#", "##."
 
 static var _data_cache := {}
 static var _data_mutex := Mutex.new()
+static var planted_loose := false          # (test: the stair to the daylight stands where a draw puts it)
 
 
 ## Builds level `level` of `plan`. `gore`: &"none" | &"low" | &"high". `origin`: added to every returned position.
@@ -1492,7 +1493,7 @@ class _B extends RefCounted:
 		var sz := 30 if stairy else 20
 		var r := Rect2i()
 		var in_annex := false
-		var said: Array = (rm.r as Dictionary).get(kind, []) if kind == "lift" or kind == "ladder" and id.begins_with("W") else []      # a room laid by hand says where the short way comes up
+		var said: Array = (rm.r as Dictionary).get(kind, []) if kind == "lift" or kind == "surface" and not SiteDungeonBuilder.planted_loose or kind == "ladder" and id.begins_with("W") else []      # a room laid by hand says where the short way comes up
 		var p := NONE if not said.is_empty() else spot(rm, sx, sz, HEAD + 6, true, 30)
 		if not said.is_empty():
 			r = Rect2i(int(said[0]) - sx / 2, int(said[1]) - sz / 2, sx, sz)
