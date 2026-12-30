@@ -1,6 +1,6 @@
-# Result 1229_235501_weapons-round2b_gt6 (part, 1 to come, by GT6)
+# Result 1229_235501_weapons-round2b_gt6 (part, 4 to come, by GT6)
 - branch: claude/prod-weapons-round2-1229 @ 61241e44; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 3 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **3 pass, 3 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 1 name(s) not on the branch, not run.
 
@@ -16,6 +16,7 @@ GT6 takes besides, 00:14 UTC: test_throwing; .
 | test_defeat_frame | 61241e44 | **FAIL** rc=1 | 215 | 4.8 | 0 |
 | test_town_dead | 61241e44 | pass | 179 | 4.6 | 0 |
 | test_deaths_valley | 61241e44 | **NOT RUN** | 0 |  | 0 |
+| test_throwing [--fixed-fps 60] | 61241e44 | pass | 131 | 4.7 | 0 |
 
 **test_wind_mercy_lock [--fixed-fps 60]** @ 61241e44 (rc=1, 90 s)
 ```
