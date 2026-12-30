@@ -1,12 +1,12 @@
-# Result 1230_idle_z-r29-reds_gt10 (part, 2 to come, by GT10)
+# Result 1230_idle_z-r29-reds_gt10 (part, 6 to come, by GT10)
 - branch: claude/cloud-z-r29 @ 110e3c59; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 suites green, 4 red at the first run, 2 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 4
+- **4 suites green, 4 red at the first run, 6 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 4
 
 **Nobody asked for this: with the queue empty GT10 runs the reds of its rows of 1229_222413_lead-core on the newest cloud-z-r29 (110e3c59cd, 121 commits later, the second round in it).** So the lead sees which of them the round has cured. Any request goes before it.
 - **test_town_plans: green here** (red on 6cde800646).
 - **test_pleas_play: still red, the test's**: it follows the first notice, which is now a story's and no plea (see RES_1229_222413_lead-core_gt10, row 735).
 - **test_playtest3_owner_route: green here** (red twice on 6cde800646).
-- **test_first_evening_keys: green here**; it came and went on 6cde800646, so three more runs follow to see how steady it is now, and two of test_life_law (the same question).
+- **FOR THE LEAD AND PEOPLE: test_first_evening_keys FE5 is NOT cured on 110e3c59.** Green in two of three runs so far, red in one, as on 6cde800646 (one of two). The logs tell why: when Tobble goes down with "Defeat" first, the cuts that follow do not finish him, he gets up with 24 health and it begins anew, up to a hundred swings; when the third blow is the killing one (10 to 12 swings), all is well. That is what test_killing_in_the_hall KH1 showed and PEOPLE's 0bf6d04134 cures by its own suites; **0bf6d04134 is not in cloud-z-r29 (tip 11fb704d5b, 05:13 UTC).** Four runs of this suite on 0bf6d04134 follow here. Two more of test_life_law on 110e3c59 run beside it (first: 22 of 22).
 - **test_pleas_play_2: still red, the test's**, like its sister.
 - **test_n_bread_eases_e2e and test_prop_collision: still red**, the same rows as on 86ae59887d: old, untouched by the round.
 
