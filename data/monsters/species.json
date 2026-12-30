@@ -4163,6 +4163,67 @@
         "fear aura"
       ]
     },
+    "bone_coyote": {
+      "archetype": "dread_hound",
+      "tone": {
+        "whimsy": 0.5,
+        "dread": 0.8
+      },
+      "tier": 2,
+      "hooks": [
+        {
+          "kind": "mimics_voices",
+          "doc": "calls travellers by name, in the voice of one they know"
+        },
+        {
+          "kind": "held_off_by",
+          "doc": "sanctity and fire hold it off"
+        }
+      ],
+      "weak": {
+        "sanctity": 2.0,
+        "crush": 1.5
+      },
+      "resist": {
+        "pierce": 0.4
+      },
+      "loot": [
+        {
+          "item": "victim_belongings",
+          "chance": 0.9,
+          "count": 2
+        },
+        {
+          "item": "beast_bone",
+          "chance": 0.6,
+          "count": 2
+        }
+      ],
+      "tells": [
+        "your own name, called from where nobody is",
+        "a handprint among the pawprints"
+      ],
+      "marks": [
+        "scar"
+      ],
+      "palette": [
+        "bone"
+      ],
+      "sim_responses": [
+        "missing_person_wraps"
+      ],
+      "family": "spirit",
+      "habitat": {
+        "cactus_scrub": 1
+      },
+      "lairs": [
+        "bone_pit"
+      ],
+      "night_only": true,
+      "biome_hook_text": [
+        "mimics voices; sanctity and fire hold it off"
+      ]
+    },
     "moor_hound": {
       "archetype": "dread_hound",
       "tone": {
@@ -6823,7 +6884,7 @@
       ],
       "loot": [
         {
-          "item": "charcoal",
+          "item": "stolen_tools",
           "chance": 0.9,
           "count": 3
         }

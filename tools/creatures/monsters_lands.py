@@ -4,7 +4,7 @@ import random
 
 from beast_kit import beast_clips, on_head, wings
 from monster_kit import *                                           # noqa: F401,F403
-from monsters_beasts import bird
+from monsters_beasts import bird, hound
 from monsters_made import glow
 from monsters_folk import axe, beard, belt, mask, person, finish, shorthair, tunic
 from odd_kit import stipple, tresses
@@ -652,4 +652,147 @@ def charcoal_outlaws():
             p["pot0"], p["pot1"] = ([8, 0, 0], [6, 0, 0]) if out else ([62, 0, 0], [20, 0, 0])
         if "osc" in c:
             c["osc"] += [{"bone": "pot0", "ch": "rz", "amp": 7, "at": .3}, {"bone": "pot0", "ch": "rx", "amp": 5, "at": .1}]
+    return k
+
+
+# ------------------------------------------------------------------ cactus scrub: the one that calls you by name
+
+@monster
+def bone_coyote():
+    """Bones, and nothing that holds them but red yarn and habit. The jaw is a man's, and so are the forefeet. In its ribs hang the things of those
+    whose voices it has: it wants yours too."""
+    k = hound("bone_coyote", "A bone coyote: a coyote's bleached bones going about by themselves, tied here and there with red yarn. The lower jaw is a man's, and the forefeet are hands. In the cage of its ribs hang keepsakes of the people whose voices it speaks with, and a little cold light goes among them when it talks. Looks: bleached, red-dust, burnt.", 1.12,
+              {"bone": "#ddd1b0", "bone_deep": "#927f5c", "bone_light": "#f3ebd2", "dust": "#b5774a", "void": "#17110f", "yarn": "#a62f2a", "yarn_deep": "#651a18", "voice": "#8fd6e8", "brass": "#b08a3c", "tin": "#8b9196", "cloth": "#4c6f86", "cloth_deep": "#2c4354", "quill": "#e6dfcf", "quill_dark": "#38302b", "lens": "#a9c4c4"},
+              {"bleached": {}, "dust": {"colors": {"bone": "#c08e64", "bone_deep": "#6f4328", "bone_light": "#deb78e", "yarn": "#3f6f74", "yarn_deep": "#234246"}}, "burnt": {"colors": {"bone": "#4c4744", "bone_deep": "#1f1c1b", "bone_light": "#a59d92", "dust": "#6b655e", "voice": "#ffa04a"}}}, look={"rim": .45})
+    k.parts, k.paint = [], []
+    k.bones = [b for b in k.bones if not b["name"].startswith(("hackle", "ear"))]
+    k.texel = .2
+    k.mats = {}
+    for m, kd in (("bone", "bone"), ("void", "matte"), ("yarn", "matte"), ("brass", "metal"), ("tin", "metal"), ("cloth", "matte"), ("quill", "matte"), ("lens", "metal")):
+        k.mat(m, kd)
+    glow(k, "voice")
+    for b, p, at in (("keep0", "chest", [.5, 13.9, 3.0]), ("keep1", "chest", [-.6, 13.9, 1.2]), ("keep2", "body", [.4, 14.0, -.8]), ("keep3", "chest", [-.2, 13.6, 4.8])):
+        k.bone(b, at, p)
+
+    def shaft(n, b, p, q, w, knob=1.6, mirror=True):
+        """One long bone from p to q: thin in the middle, knuckled at the ends, a gap left at each."""
+        at = lambda t: [lerp(p[i], q[i], t) for i in range(3)]                                         # noqa: E731
+        k.tube(n, "bone", b, [at(.04) + [w * knob * .7, w * knob * .7], at(.10) + [w * knob, w * knob], at(.24) + [w * .82, w * .82], at(.55) + [w * .7, w * .7], at(.78) + [w * .85, w * .85], at(.90) + [w * knob * .95, w * knob * .95], at(.95) + [w * knob * .6, w * knob * .6]], mirror=mirror)
+    # the back: every joint by itself, with its spur
+    line = [(7.4, 13.6, "chest"), (6.0, 13.9, "chest"), (4.6, 14.0, "chest"), (3.2, 14.0, "chest"), (1.8, 13.9, "chest"), (.4, 13.8, "body"), (-1.0, 13.8, "body"), (-2.4, 13.8, "body"), (-3.8, 13.8, "hind"), (-5.2, 13.7, "hind")]
+    for i, (z, y, b) in enumerate(line):
+        w = .5 + .10 * math.sin(i / 9 * math.pi)
+        k.along("vert%d" % i, "bone", b, [(z - .52, 0, y, w * .9, .46), (z, 0, y, w * .72, .38), (z + .52, 0, y, w * .9, .46)], c=.2)
+        h = 1.5 if i < 4 else .95
+        k.tube("spur%d" % i, "bone", b, [[0, y + .3, z - .05, .14, .34], [0, y + h, z - .45, .11, .26], [0, y + h + .25, z - .6, .08, .16]], up=[0, 0, 1])
+        k.tube("wing%d_l" % i, "bone", b, [[.4, y, z, .2, .13], [1.15 if i > 4 else .8, y - .1, z + .15, .12, .09]])
+    # ribs, sprung; one of them is not its own
+    for i in range(7):
+        z = 6.4 - i * 1.12
+        w = (1.35, 1.75, 2.0, 2.15, 2.15, 2.0, 1.7)[i]
+        low = (9.9, 9.2, 8.9, 8.9, 9.3, 10.0, 11.0)[i]
+        k.tube("rib%d_l" % i, "bone", "chest", [[.35, 13.75, z, .16, .20], [w * .78, 13.5, z - .1, .16, .22], [w * 1.04, 12.1, z - .3, .13, .24], [w * .92, lerp(13.5, low, .72), z - .2, .12, .22], [w * .42, low, z + .3, .09, .16]], up=[0, 0, 1])
+    k.along("breast", "bone", "chest", [(1.2, 0, 9.0, .22, .16), (3.4, 0, 8.7, .34, .2), (6.2, 0, 9.6, .30, .22)], c=.1)
+    # hips and shoulder blades
+    k.tube("hip_l", "bone", "hind", [[.35, 13.6, -4.6, .30, .26], [1.35, 14.5, -4.2, .52, .16], [1.45, 13.0, -5.4, .36, .26], [.9, 12.2, -7.0, .34, .2], [.3, 12.0, -7.5, .16, .14]])
+    k.tube("blade_l", "bone", "chest", [[1.75, 14.6, 3.6, .10, .9], [1.75, 13.2, 4.4, .12, .85], [1.55, 11.5, 5.2, .22, .34]], up=[0, 0, 1])
+    k.tube("bladeridge_l", "bone", "chest", [[1.95, 14.4, 3.7, .10, .12], [2.0, 12.2, 4.9, .14, .14]])
+    # neck and tail
+    N = [(13.8, 7.9, "neck1"), (14.1, 8.5, "neck1"), (14.45, 9.15, "neck2"), (14.8, 9.8, "neck2")]
+    for i, (y, z, b) in enumerate(N):
+        k.block("neck%d" % i, "bone", b, [0, y, z], (.55, .42, .34), dir=-28, c=.16)
+        k.tube("neckwing%d_l" % i, "bone", b, [[.4, y, z, .2, .16], [.98, y - .15, z - .3, .1, .1]])
+    for i in range(9):
+        t = i / 8
+        y, z = lerp(13.2, 6.2, t ** 1.15), -8.0 - 3.6 * math.sin(t * 1.5)
+        k.block("tailbone%d" % i, "bone", "tail0" if i < 3 else "tail1" if i < 6 else "tail2", [0, y, z], (.34 - .02 * i, .32 - .02 * i, .42 - .02 * i), dir=r(125 + 38 * t), c=.1)
+    # legs: long bones with nothing between; before, a man's two hands
+    F, Hd = [[q for q in next(x for x in k.legs if x["name"] == n)["joints"]] for n in ("fore_l", "hind_l")]
+    shaft("foreupper_l", "fore_l0", F[0], F[1], .30)
+    shaft("foreulna_l", "fore_l1", F[1], F[2], .22)
+    shaft("foreradius_l", "fore_l1", [F[1][0] + .36, F[1][1] - .3, F[1][2] + .1], [F[2][0] + .3, F[2][1], F[2][2] + .1], .16)
+    k.block("wristbones_l", "bone", "fore_l2", [1.45, 2.1, 5.0], (.46, .42, .3), c=.12)
+    for j in range(5):
+        a = (-30, -12, 2, 15, 30)[j]
+        s, c = math.sin(math.radians(a)), math.cos(math.radians(a))
+        L = (1.5, 2.3, 2.5, 2.35, 1.9)[j]
+        at = lambda t, y: [1.45 + s * L * t + s * .45, y, 5.4 + c * L * t]                              # noqa: E731
+        k.tube("palmbone%d_l" % j, "bone", "fore_l2", [[1.45 + s * .5, 1.8, 5.1, .13, .13], at(.05, .62) + [.17, .17], at(.12, .5) + [.15, .15]])
+        k.tube("fingera%d_l" % j, "bone", "fore_l3", [at(.18, .48) + [.15, .15], at(.34, .62) + [.10, .10], at(.52, .46) + [.14, .14]])
+        k.tube("fingerb%d_l" % j, "bone", "fore_l3", [at(.58, .42) + [.13, .13], at(.76, .30) + [.09, .09], at(.98, .10) + [.05, .06]])
+    shaft("thigh_l", "hind_l0", [1.42, 12.0, -5.2], Hd[1], .34)
+    k.block("kneecap_l", "bone", "hind_l1", [1.5, 7.1, -2.9], (.28, .34, .2), c=.1)
+    shaft("shin_l", "hind_l1", Hd[1], Hd[2], .26)
+    k.tube("heel_l", "bone", "hind_l2", [[1.5, 3.9, -8.4, .2, .24], [1.5, 3.2, -7.7, .28, .3]])
+    shaft("hock_l", "hind_l2", Hd[2], Hd[3], .20)
+    for j in range(4):
+        x = 1.5 + (j - 1.5) * .42
+        k.tube("toe%d_l" % j, "bone", "hind_l3", [[x, .55, -6.2, .15, .15], [x * 1.02, .42, -5.2, .12, .12], [x * 1.04, .06, -4.3, .04, .04]])
+    # the skull: a coyote's, long and thin
+    k.part({"name": "head", "mat": "bone", "bone": "head", "at": [0, 15.2, 10.4], "dir": -10, "c": .5, "rings": [{"s": -1.3, "v": .45, "w": .5, "h": .5}, {"s": -.6, "v": .35, "w": 1.12, "h": 1.0}, {"s": .7, "v": .35, "w": 1.32, "h": 1.12}, {"s": 1.7, "v": .22, "w": 1.0, "h": .9},
+            {"s": 2.6, "v": -.05, "w": .84, "h": .66}, {"s": 3.6, "v": -.30, "w": .56, "h": .50}, {"s": 5.2, "v": -.45, "w": .44, "h": .40}, {"s": 6.5, "v": -.55, "w": .36, "h": .30}]})
+    on_head(k, "crest", "bone", [[0, 1.1, -1.7, .09, .3], [0, 1.65, -.4, .09, .28], [0, 1.45, 1.0, .07, .12]])
+    on_head(k, "cheek_l", "bone", [[.95, .15, .1, .16, .2], [1.52, -.22, 1.1, .16, .24], [1.42, -.28, 2.2, .15, .24], [.84, -.28, 3.0, .2, .22]])
+    on_head(k, "socket_l", "void", [[.52, .34, 2.0, .36, .40], [1.02, .34, 2.16, .34, .40]])
+    on_head(k, "gleam_l", "voice", [[.92, .32, 2.12, .13, .13], [1.09, .32, 2.20, .12, .12]])
+    on_head(k, "nosehole", "void", [[0, -.38, 6.0, .20, .22], [0, -.44, 6.62, .18, .20]])
+    for i in range(6):
+        on_head(k, "upper%d_l" % i, "bone", [[.40 + .05 * i * .6, -.72 + .04 * i, 6.1 - i * .62, .11, .13], [.42 + .05 * i * .6, -1.15 - (.55 if i == 1 else 0), 6.1 - i * .62, .03, .04]])
+    # a man's jaw, hung on yarn: too short and too broad for it
+    for i, (x, z) in enumerate(((1.32, .7), (1.30, 2.0), (1.02, 3.1), (.50, 3.75))):
+        x1, z1 = ((1.30, 2.0), (1.02, 3.1), (.50, 3.75), (0, 3.9))[i]
+        on_head(k, "jawbone%d_l" % i, "bone", [[x, -1.75, z, .20, .42], [x1, -1.78, z1, .20, .42 if i < 3 else .5]], bone="jaw")
+    on_head(k, "jawhorn_l", "bone", [[1.34, -.35, .35, .12, .26], [1.36, -1.2, .5, .14, .34], [1.32, -1.9, .85, .18, .36]], bone="jaw")
+    for i in range(7):
+        a = -80 + i * 26.7
+        s, c = math.sin(math.radians(a)), math.cos(math.radians(a))
+        on_head(k, "mantooth%d" % i, "bone", [[1.14 * s, -1.45, 2.05 + 1.72 * c, .15, .13], [1.14 * s, -1.08, 2.05 + 1.72 * c, .14, .10]], bone="jaw")
+    on_head(k, "jawyarn_l", "yarn", [[1.42, -.1, .5, .22, .22], [1.46, -.42, .45, .24, .24], [1.40, -.75, .5, .2, .2]])
+    # yarn at the joints, with ends that blow
+    for n, b, p in (("a", "fore_l1", F[1]), ("b", "hind_l1", Hd[2]), ("c", "fore_l2", F[2])):
+        k.tube("knot%s_l" % n, "yarn", b, [[p[0], p[1] + .3, p[2], .34, .34], [p[0], p[1] - .25, p[2], .34, .34]], mirror=False)
+        k.tube("knotend%s_l" % n, "yarn", b, [[p[0] + .3, p[1], p[2] - .2, .09, .09], [p[0] + .7, p[1] - .8, p[2] - .7, .08, .08], [p[0] + .6, p[1] - 1.9, p[2] - .9, .03, .03]], mirror=False)
+    k.tube("necktie", "yarn", "neck1", [[-.55, 14.3, 7.6, .16, .16], [0, 14.75, 7.8, .16, .16], [.55, 14.3, 7.6, .16, .16], [.5, 13.5, 8.1, .16, .16], [0, 13.2, 8.3, .18, .18], [-.5, 13.5, 8.1, .16, .16], [-.55, 14.3, 7.6, .16, .16]])
+    for i, x in enumerate((-.3, .2)):
+        k.tube("plume%d" % i, "quill", "neck1", [[x, 14.6, 7.6, .06, .06], [x * 2.4, 16.0 + .3 * i, 6.3, .34, .05], [x * 3.4, 17.0 + .5 * i, 4.6, .30, .05], [x * 3.6, 17.2 + .5 * i, 3.6, .03, .03]], two_sided=True)
+    # what it keeps: a cowbell, a pair of spectacles, a child's shoe, a locket open; each on its thread
+    for b, x, y, z in (("keep0", .5, 13.9, 3.0), ("keep1", -.6, 13.9, 1.2), ("keep2", .4, 14.0, -.8), ("keep3", -.2, 13.6, 4.8)):
+        k.tube(b + "_thread", "yarn", b, [[x, y, z, .06, .06], [x, y - 1.7, z, .06, .06]])
+    k.slices("bell", "brass", "keep0", [(12.3, .5, 3.0, .24, .24), (12.0, .5, 3.0, .40, .40), (11.2, .5, 3.0, .56, .56), (11.0, .5, 3.0, .64, .64)], c=.25)
+    k.block("bell_tongue", "tin", "keep0", [.5, 10.85, 3.0], (.13, .2, .13))
+    for s in (-1, 1):
+        for j in range(6):
+            a, q = j / 6 * math.tau, (j + 1) / 6 * math.tau
+            k.tube("glasses%d%d" % (j, s > 0), "brass", "keep1", [[-.6 + math.cos(a) * .4, 11.8 + math.sin(a) * .4, 1.2 + s * .5, .06, .06], [-.6 + math.cos(q) * .4, 11.8 + math.sin(q) * .4, 1.2 + s * .5, .06, .06]])
+    k.block("shoe", "cloth", "keep2", [.4, 11.9, -.7], (.34, .30, .75), c=.15, taper=.8)
+    k.block("shoe_top", "cloth", "keep2", [.4, 12.3, -1.1], (.30, .30, .34), c=.12)
+    k.block("locket", "brass", "keep3", [-.35, 11.5, 4.8], (.26, .32, .07), c=.1, rot=[0, 25, 0])
+    k.block("locket_lid", "brass", "keep3", [.12, 11.5, 4.95], (.26, .32, .07), c=.1, rot=[0, -45, 0])
+    # and the voice itself, small, among them
+    k.bone("voice", [0, 11.6, 3.4], "chest")
+    k.block("voicelight", "voice", "voice", [0, 11.6, 3.4], (.30, .30, .30), rot=[20, 40, 10], c=.12)
+    k.block("voicelight2", "voice", "voice", [.3, 12.4, 2.2], (.16, .16, .16), rot=[40, 10, 30], c=.06)
+    # ---- colour
+    k.tint("bone_deep", .55, mats=["bone"], spots={"scale": .5, "min": .54, "seed": 5})
+    k.tint("bone_light", .5, mats=["bone"], n=[0, 1, 0], nmin=.5, spots={"scale": .4, "min": .5, "seed": 8})
+    k.tint("dust", .55, ["fore*", "finger*", "palmbone*", "wrist*", "toe*", "hock*", "heel*", "shin*"], y=[-9, 4.0], soft=2.4)
+    k.tint("bone_deep", .7, ["rib4_l"])
+    k.tint("bone_deep", .6, ["jawbone*", "jawhorn*", "mantooth*"], spots={"scale": .4, "min": .4, "seed": 3})
+    k.tint("yarn_deep", .6, mats=["yarn"], spots={"scale": .3, "min": .5, "seed": 5})
+    k.tint("quill_dark", .85, ["plume*"], z=[-9, 5.0])
+    k.tint("cloth_deep", .6, ["shoe"], y=[-9, 11.75])
+    beast_clips(k, ("slam", "bite"), notice="howl")
+    # it gets up on its hind legs like a man, puts its head on one side and beckons
+    u = k.u
+    up = {"body": [-62, 0, 0, 0, 3.0 * u, -4.0 * u], "hind": [14, 0, 0], "chest": [-4, 0, 0], "neck1": [26, 0, 0], "neck2": [18, 0, 0], "head": [22, 0, 0], "jaw": [4, 0, 0], "tail0": [-20, 0, 0]}
+    feet = {"fore_l": [r(.6 * u), r(10.5 * u), r(-1.6 * u), 50], "fore_r": [r(-.6 * u), r(10.0 * u), r(-1.2 * u), 50], "hind_l": [r(.3 * u), 0, 0], "hind_r": [r(-.3 * u), 0, r(-1.0 * u)]}
+    call = dict(feet, fore_l=[r(.9 * u), r(14.5 * u), r(1.4 * u), 10])
+    come = dict(feet, fore_l=[r(.6 * u), r(13.6 * u), r(-.8 * u), 70])
+    tilt = mix(up, {"head": [0, 0, 34], "neck2": [0, 0, 12], "jaw": [16, 0, 0]})
+    k.once("notice", [(0,), (.26, up, feet), (.42, tilt, call), (.54, mix(tilt, {"jaw": [-10, 0, 0]}), come), (.66, tilt, call), (.78, mix(tilt, {"jaw": [-10, 0, 0]}), come), (1,)], 2.2)
+    k.loop("threat", dict(tilt), [{"bone": "jaw", "ch": "rx", "amp": 9, "k": 5}, {"bone": "head", "ch": "rz", "amp": 4, "k": 1}, {"bone": "body", "ch": "ry", "amp": 3, "k": 1, "at": .2}], 2.4, feet={n: v[:3] for n, v in call.items()})
+    sit = {"body": [-34, 0, 0, 0, r(-2.6 * u), r(-1.0 * u)], "neck1": [-20, 0, 0], "neck2": [-14, 0, 0], "head": [-16, 0, 0], "jaw": [16, 0, 0], "tail0": [30, 0, 0]}
+    for c, a in (("stand", 1), ("walk", 1.6), ("run", 2.4), ("rest", .3), ("feed", 1), ("threat", 2)):
+        k.clips[c].setdefault("osc", []).extend([{"bone": "keep%d" % i, "ch": ch, "amp": r(q * a), "k": 2 if a > 1.2 else 1, "at": r(.21 * i + s)} for i in range(4) for ch, q, s in (("rx", 9, 0), ("rz", 6, .3))]
+                                                + [{"bone": "voice", "ch": "y", "amp": .7, "k": 1}, {"bone": "voice", "ch": "z", "amp": 1.0, "k": 1, "at": .25}, {"bone": "voice", "ch": "x", "amp": .4, "k": 2, "at": .1}])
     return k

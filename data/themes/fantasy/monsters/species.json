@@ -656,6 +656,18 @@
     "It sits on the grave of someone buried wrong."
    ]
   },
+  "bone_coyote": {
+   "name": "Bone Coyote",
+   "plural": "Bone Coyotes",
+   "collective": "chorus",
+   "blurb": "A coyote's bones, tied with red yarn, with a man's jaw to talk with and a man's hands to beckon. It speaks in the voices of those whose keepsakes hang in its ribs.",
+   "rumours": [
+    "If my late wife calls you from the dark, sir, you are not to go. She was never one to call.",
+    "It stood up like a man and waved me over. I waved back. God forgive me, I waved back.",
+    "Keep the fire up and say your prayers loud. It cannot come where either is.",
+    "They found his spectacles, in the end. They were hanging in it."
+   ]
+  },
   "moor_hound": {
    "name": "Moor Hound",
    "plural": "Moor Hounds",
