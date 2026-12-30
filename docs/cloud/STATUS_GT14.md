@@ -27,3 +27,4 @@
 - 2026-12-30 06:00 UTC: heartbeat (running: 1230_idle_z-r29-full test_country_holds, 1230_idle_z-r29-full test_country_kept; 36 open)
 - 2026-12-30 06:15 UTC: heartbeat (running: 1230_idle_z-r29-full test_country_plants, 1230_idle_z-r29-full test_country_year; 33 open)
 - 2026-12-30 06:30 UTC: heartbeat (running: 1230_idle_z-r29-full test_creature_voices, 1230_idle_z-r29-full test_creatures; 26 open)
+- 2026-12-30 06:45 UTC: heartbeat (running: 1230_idle_z-r29-full test_dungeon_roster, 1230_idle_z-r29-full test_every_place_stands; 9 open)
