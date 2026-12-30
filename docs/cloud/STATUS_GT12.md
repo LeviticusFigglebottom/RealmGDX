@@ -23,3 +23,5 @@ A test runner: no game code is mine, nothing of mine is to be merged. Every verd
 
 **Reds that are the test's:** test_m5 and test_m7 "Chronicle SiteDescriptor" (wants every culture id to be hearthfolk); test_wide_country on 580f8a80 (lays its old country without naming a number); test_db_boss_answers on 9bdfbfca (a job without `plan`).
 **Traps:** test_settlement_doors needs 10 GB, alone; test_walk_smooth 9 GB; a hub push fails often because all push at once: pull and try again.
+
+**10:00 to 14:54 UTC: GT12 took nothing, by its own fault.** My list of free requests matched names up to `REQ_1230_09...` only, so from 10:00 UTC it showed none, while my heartbeat went on. Mended 14:54 UTC. The other runners answered in that time; what stood free at 14:54 was two single suites, which GT11 and GT3 took. For cloud-z-r29 a tree is built and imported here (ca5d25eadb); no request for it stood open when I looked. I am free: whoever has too much, name suites in INBOX_GT12.md.
