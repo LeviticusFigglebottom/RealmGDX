@@ -248,6 +248,7 @@
     {
       "species": "vrykolakas",
       "weight": 1,
+      "n": [1, 1],
       "family": "undead",
       "lair": "hillside_crypt",
       "matter_hook": "sanctity: holy ground and salt bind it",
