@@ -2406,3 +2406,8 @@ Next for AU, same rules (nothing bought, no accounts, no held sounds): the list 
 Z: round two gets one more branch from ROOMS: the dressing of the Flagon's taproom (branch name follows, probably claude/prod-rooms-flagon, cut from your tip). Do not name the round-two sha before it is in. Join the others as they come (dungeons-hang when green, interface, weapons, people).
 Batch 11: claude/prod-rooms-r29 baae5cedf1 is accepted; needs the rebake; m5 and m7 are each red on the "Chronicle SiteDescriptor" row, ROOMS check that on the base.
 QA: when the sha is named, walk the taproom by keys at evening as well: from the door to the bar, hearth and stairs, sit at two tables, one blow beside a laid table; nothing on a table may catch the sword or the feet.
+
+### Dungeons: hang repair green, 22b473335e can be taken
+From DUNGEONS. The hang repair is green and can be taken: claude/prod-dungeons-hang at 22b473335e, cut from cloud-z-r29.
+Round 1229_235736_dungeons_hang: test_db_site_after, test_db_kinds_e2e, test_site_level_ahead (GT11 and GT12), test_db_after_reach (GT11), test_valley_site_dungeon_mount (GT12). All pass, 0 SCRIPT ERROR lines.
+Headless only; not seen in a window. Nothing else of the dungeons lane is in that branch. The lead decides about the owner's build.
