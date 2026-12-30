@@ -1,4 +1,4 @@
-# Result 1230_155715_worldgen_gt4 (part, 16:11 UTC, 4 to come)
+# Result 1230_155715_worldgen_gt4 (part, 16:12 UTC, 4 to come)
 - branch: claude/prod-worldgen-four-try3; run on be583258; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 1 pass, 3 not green; SCRIPT ERROR 0
 
@@ -8,6 +8,7 @@
 - **test_settlement_animals: 52 of 53. Both rows that were red on try1 are cured:** seed 1's hamlet_5 (grain; its centre is a green now, no fold) has a cow, and nobody stands in a wall in hamlet_4. Red is one of the same kind elsewhere: seed 2, settlement_hamlet_5, worst 0.00 m past the fence, so one stands in a wall.
 - **test_settlement_looks: red as on try1, the same 33 faults (the first twelve word for word), now all printed below. All 33 are an inn: "inn grows FORM, variant V".** They go over twelve forms (roundhouse 8, villa 8, burrow 4, yurt 4, townhouse 3, ...) and three variants, so it is no single form: 33 of the 40 or so inns of eight seeds do not pass the row's pairing.
   The row (test_settlement_looks.gd:98) lets an inn have the variant's own model or the one that `SettlementCity.culture_rules(rules, culture, tier).swap[type]` names. So for these 33 that swap is empty or another: by reading, not tried, the place takes its inn's form from its people by another road than `swap` for its tier (hamlets and villages of quarters), or it asks with another tier than `rec.tier`.
+- **test_settlement_voice: VO4 red, and wider than on try1:** seed 1, days 3 and 4, told in 3 ways, has come to seed 3, days 3 and 4, told in 2 ways.
 
 Every FAIL line uncut, with the indented lines before it:
 
@@ -53,6 +54,11 @@ FAILED (1)
        seed 8 settlement_hamlet_3: inn grows roundhouse, variant wayside_inn
        seed 8 settlement_hamlet_5: inn grows villa, variant alehouse
 FAIL plots_of: 234 plots, every one sound (33 faults)
+```
+
+### test_settlement_voice
+```
+CHECK FAIL VO4 a dearth is told by those it touches, and only then [[" of seed 1 day 3: 3 in 3 ways", " of seed 1 day 4: 3 in 3 ways", " of seed 3 day 3: 2 in 2 ways", " of seed 3 day 4: 2 in 2 ways"], []]
 ```
 
 ### test_settlement_animals, its flock lines
