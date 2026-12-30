@@ -1839,6 +1839,7 @@ func _fight_on() -> void:
 	var reach := float(CombatProfiles.resolve(_arch(), String(wcfg.get("profile", "tp"))).get("reach_m", 1.6))
 	var pw := CombatRules.parry_window(hero.family, hero.stance)
 	_last_exchange = t
+	_own_blow = t
 	var verbose := OS.get_environment("REALM_BOTS_VERBOSE") == "1"
 	var n_it := 0
 	while t < cap:
@@ -1983,6 +1984,8 @@ func _opening(foes: Array, tgt: Dictionary) -> bool:
 			_last_tell = t
 	if hero.vitals.stamina < hero.vitals.max_stamina * float(skill.get("keep_breath", 0.0)):
 		return false                              # what is left is for the next guard or roll
+	if t - _own_blow > ONLY_PARRIES_S:
+		return true                               # two who strike by turns leave no pause (the grey lady's ghosts: 300 parries, 400 s): he strikes between
 	if _last_tell == t:
 		return false                              # somebody's blow is coming: he waits for it
 	if t < _open_until or String(tgt.get("state", "")) in ["staggered", "recover"]:
@@ -1990,8 +1993,11 @@ func _opening(foes: Array, tgt: Dictionary) -> bool:
 	return t - _last_tell > 1.6 or t - _last_exchange > 6.0     # long enough at a stand-off: he takes the first step
 
 
+const ONLY_PARRIES_S := 8.0
+var _own_blow := 0.0                     # when a blow of his own last landed
+
 func _swing() -> void:
-	if hero.fsm.is_busy() or t < _swing_ready_at or t < _breathes_until or _blocking or _threat_s < 0.75:
+	if hero.fsm.is_busy() or t < _swing_ready_at or t < _breathes_until or _blocking or _threat_s < (0.4 if t - _own_blow > ONLY_PARRIES_S else 0.75):
 		return                                    # a tell he has read is up: he does not start a blow into it
 	hero.command(&"attack_press", {"dir": &"auto"})
 	hero.command(&"attack_release", {})
@@ -2019,6 +2025,7 @@ func _land_swing() -> void:
 		if bool(hr.get("hit", false)):
 			out.swing_hits = int(out.swing_hits) + 1
 			_last_exchange = t
+			_own_blow = t
 
 
 ## A corner stands between him and `f`: no blow passes either way (DungeonBestiary.wall_between).
