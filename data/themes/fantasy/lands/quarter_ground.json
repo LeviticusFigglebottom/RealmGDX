@@ -348,8 +348,8 @@
   "cloister": {"half": [14.5, 13.0], "items": [["monastery", 0.0, -7.5, 0, "need"], ["pilgrim_hospice|inn", -10.5, 3.0, 1, "add"], ["brewery|almshouse", 10.5, 3.0, 3, "add"]], "props": [["garden", 9.0, -8.5], ["garden", -9.0, -8.5], ["roadside_well", 5.5, 9.5, 3], ["bench", -3.75, 8.0, 1]]}
  },
  "town_whys": {
-  "doc": "What a town has because of why it lies there (RegionPlanner._whys; country 5): the quarters it is not without, after its market, and how much longer than wide it is along its road.",
-  "ford": {"quarters": ["landing", "posting_yard"]}, "harbour": {"quarters": ["landing", "stores"], "aspect": 1.5}, "mill": {"quarters": ["mill_yard"]},
+  "doc": "What a town has because of why it lies there (RegionPlanner._whys; country 5): the quarters it is not without, after its market, and how much longer than wide it is along its road; over: the sizes that have a quarter beyond the bridge, so that the river runs through them.",
+  "ford": {"quarters": ["landing", "posting_yard"], "over": ["city", "capital"]}, "harbour": {"quarters": ["landing", "stores"], "aspect": 1.5}, "mill": {"quarters": ["mill_yard"]},
   "crossroads": {"quarters": ["posting_yard", "inns", "stores"], "aspect": 1.6}, "pass": {"quarters": ["garrison", "posting_yard"], "aspect": 2.0},
   "mine": {"quarters": ["pit_head", "forge_yard"], "aspect": 1.4}, "spring": {"quarters": ["old_core", "clan", "garrison"]}, "shrine": {"quarters": ["temple", "inns"]},
   "market": {"quarters": ["inns", "pens"], "aspect": 1.4}

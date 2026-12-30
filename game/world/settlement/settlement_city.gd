@@ -851,6 +851,8 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	outline(g, style, area, first, s, ent)
 	if not tqs.is_empty() and ["ford", "harbour"].has(TownQuarters.why(pf)):
 		TownQuarters.to_water(g)
+		if ((r["town_whys"][TownQuarters.why(pf)] as Dictionary).get("over", []) as Array).has(tier):
+			TownQuarters.over_bridge(g, arms)
 	var reach := 0.0
 	for rr in g.out_r:
 		reach += rr / 24.0

@@ -22,6 +22,9 @@ const BACK := 1.7                      # half the back lane: two who meet with a
 const WIND := Vector2(0.866, -0.5)      # where the usual wind blows to (WeatherClimateSim: from 240 degrees)
 const APART := 22.0                    # two yards' rims: a row of houses to each, and their gardens between
 const MOST := 16
+const BRIDGE_M := 175.0                 # a bridge so near the middle is the town's own,
+const OVER_M := 34.0                    # ... and so far beyond it lies the yard of the quarter there,
+const OVER := ["foreign", "craft", "games", "stores", "inns", "garrison", "poor"]      # which is the first of these it has
 const QUAY_M := 3.0                    # between a landing's ground and the water
 const BANK_M := 135.0                   # a town so near the river reaches down to it
 const GARDEN_M := 13.0
@@ -183,6 +186,11 @@ static func lay(b: SettlementCity.Build, qs: Array, laid: Dictionary, districts:
 			var spare := qs.filter(func(o: Dictionary) -> bool: return String(o["kind"]) == String(more[1]) and not o.has("rect"))
 			if spare.is_empty():
 				qs.append(q3)
+	var over := {}
+	for k: String in (OVER if g.lie.has("over_at") else []):
+		for q4: Dictionary in qs:
+			if over.is_empty() and not q4.has("rect") and String(q4["kind"]) == k:
+				over = q4
 	for n in qs.size():
 		var q2: Dictionary = qs[n]
 		if q2.has("rect"):
@@ -193,6 +201,9 @@ static func lay(b: SettlementCity.Build, qs: Array, laid: Dictionary, districts:
 			continue
 		var at := {}
 		var aim := _aim(g, ru["aim"], taken, reach, arms, first)
+		if is_same(q2, over):
+			aim = [g.lie["over_at"], "bridge"]
+			q2["over"] = true
 		for relief: float in [2.5, 4.0]:
 			if at.is_empty():
 				at = _site(g, half(b.r, q2), String(ru.get("form", "court")), aim[0], taken, relief, s, ent * 64 + n)
@@ -228,6 +239,30 @@ static func to_water(g: SettlementCity.Ground) -> void:
 				g.out_r[i] = maxf(g.out_r[i], k)
 				break
 			k += maxf(m * 0.5, 1.0)
+
+
+## A city at a ford has grown over its bridge: its ground takes in the far bank where the road comes off it (g.lie `over_at`), if a bridge is near and
+## the land there lies as the city does. The river then runs through it.
+static func over_bridge(g: SettlementCity.Ground, arms: Array) -> void:
+	var gy := float(g.cx.hm["ground_y"])
+	for a: Dictionary in arms:
+		for br: Dictionary in g.cx.design.plan["bridges"]:
+			var at: Vector2 = br["pos"]
+			if at.distance_to(g.c) > BRIDGE_M or SettlementPlanner.poly_dist(at, a["points"]) > 3.0:
+				continue
+			var k := SettlementCity.Build._along(a["points"], at) + float(br["length_m"]) * 0.5 + OVER_M
+			if k > SettlementPlanner.poly_len(a["points"]):
+				continue
+			var over: Vector2 = SettlementPlanner.poly_at(a["points"], k)[0]
+			if absf(g.cx.design.sample_height(over.x, over.y) - gy) > 9.0:
+				continue
+			g.lie["over_at"] = over
+			var v := over - g.c
+			for i in g.dirs.size():
+				var side := absf(g.dirs[i].angle_to(v)) * v.length()      # as far to either hand of the road as a quarter is wide
+				if side < 62.0:
+					g.out_r[i] = maxf(g.out_r[i], v.length() + 46.0 - side * 0.3)
+			return
 
 
 ## Where the river that passes goes, zero where none is near.
@@ -471,7 +506,7 @@ static func net(g: SettlementCity.Ground, qs: Array, sq_rect: Rect2) -> Array:
 	var core := sq_rect.size.length() * 0.5 + 9.0
 	var sum := 0.0
 	for q: Dictionary in qs:
-		if not q.has("rect"):
+		if not q.has("rect") or q.has("over"):      # (over the river there is only the bridge)
 			continue
 		var v: Vector2 = (q["rect"] as Rect2).get_center() - g.c
 		if v.length() > core:

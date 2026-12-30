@@ -2679,7 +2679,7 @@ func _build_roads(hamlets: Array) -> Dictionary:
 				o = t * n + ((n - 1 - edge_idx) if float(dir.x) > 0.0 else edge_idx)
 			else:
 				o = (((n - 1 - edge_idx) if float(dir.y) > 0.0 else edge_idx)) * n + t
-			if g_water[o] == 0 and absf(_gx(t)) < half - margin - 0.5:
+			if g_water[o] == 0 and absf(_gx(t)) < half - margin - 0.5 and _leaves_dry(o, along_x, float(dir.x if along_x else dir.y) > 0.0):
 				targets[o] = 1
 		for via: int in trunk_edge.get(String(ex["id"]), []):      # the wide country: the highroad runs through town and city
 			_shut_highroads(shut, start)            # it never runs into itself, nor into the other gate's
@@ -2972,9 +2972,25 @@ func _edge_beyond(from: int, margin: float) -> PackedByteArray:
 	targets.resize(n * n)
 	for t in n:
 		var o := t * n + at if along_x else at * n + t
-		if g_water[o] == 0 and absf(_gx(t)) < half - margin - 0.5:
+		if g_water[o] == 0 and absf(_gx(t)) < half - margin - 0.5 and _leaves_dry(o, along_x, (p.x if along_x else p.y) > 0.0):
 			targets[o] = 1
 	return targets
+
+
+## From where a highroad's search ends it runs straight on to the country's edge: not where the river leaves by the same way (country number 5).
+func _leaves_dry(o: int, along_x: bool, up: bool) -> bool:
+	if not rules.has("far") or not (rules["far"] as Dictionary).has("on_river"):
+		return true
+	var step := (1 if along_x else n) * (1 if up else -1)
+	var at := o
+	while true:
+		if g_redge[at] < 24.0:
+			return false
+		var i := at % n if along_x else at / n
+		if i == 0 or i == n - 1:
+			return true
+		at += step
+	return true
 
 
 # ===================================================================== Sites

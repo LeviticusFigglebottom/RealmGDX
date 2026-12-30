@@ -7,6 +7,7 @@ extends SceneTree
 ##   TR3  each says why it lies where it does, and it is so: the water's distance, the high ground, the ways that meet there
 ##   TR4  number 4 knows nothing of it
 ##   TR5  no two of a journey for the same reason, and none is the reason of more than a third of all
+##   TR6  no road runs in the river but over a bridge
 ##   Planted: towns founded as before (RegionPlanner.tool_dry), and TR5 says so.
 ##   godot --headless --path game --script res://world/region/tests/test_towns_on_river.gd [-- seeds=1,2,3]
 
@@ -75,6 +76,19 @@ static func _most(all: Array) -> float:
 	return float(by.values().max()) / float(all.size()) if not all.is_empty() else 0.0
 
 
+## The points of roads that lie in the river, farther from every bridge than it is long.
+static func _swims(plan: Dictionary) -> Array:
+	var out: Array = []
+	for rd: Dictionary in plan["roads"]:
+		var pts: PackedVector2Array = rd["points"]
+		for i in range(1, pts.size()):
+			for k in 4:
+				var p := pts[i - 1].lerp(pts[i], float(k + 1) / 4.0)
+				if float(RegionPlan.river_at(plan, p.x, p.y)["edge_m"]) < 0.0 and not (plan["bridges"] as Array).any(func(b: Dictionary) -> bool: return (b["pos"] as Vector2).distance_to(p) <= float(b["length_m"]) * 0.5 + 2.0):
+					out.append("%s at %s" % [rd["id"], p])
+	return out
+
+
 ## Is it so? By the plan's own water and ways, and the land's heights round the town (metres over its middle, eight directions).
 static func _is_so(r: Array) -> bool:
 	var water := float(r[2])
@@ -108,9 +122,12 @@ func _run() -> void:
 	var all: Array = []
 	var wrong: Array = []
 	var twice: Array = []
+	var swims: Array = []
 	for sd: String in seeds:
 		for preset: String in PRESETS:
-			var here := _lie(_plan(int(sd), preset, RegionSwitch.TOWNED))
+			var plan := _plan(int(sd), preset, RegionSwitch.TOWNED)
+			var here := _lie(plan)
+			swims.append_array(_swims(plan).map(func(w: String) -> String: return "%s %s %s" % [preset, sd, w]))
 			for r: Array in here:
 				all.append(r)
 				print("     %s %s: %s %s, why here: %s; water %.0f m, bridge %s, %d ways, land round it %s" % [preset, sd, r[0], r[1], r[5], r[2], "%.0f m" % r[3] if r[3] < 5000.0 else "none", r[4], r[7]])
@@ -127,6 +144,7 @@ func _run() -> void:
 	_ok("TR2", over == fords.size() and over > 0, "%d of %d fords have their bridge at the town" % [over, fords.size()])
 	_ok("TR3", wrong.is_empty(), "each says why it lies there, and it is so", ", ".join(wrong))
 	_ok("TR5", twice.is_empty() and _most(all) <= 0.34, "no two of a journey alike; the commonest reason is that of %.0f %%" % (_most(all) * 100.0), ", ".join(twice))
+	_ok("TR6", swims.is_empty(), "no road in the river but over its bridge", ", ".join(swims.slice(0, 8)))
 	var four := _plan(int(seeds[0]), PRESETS[0], RegionSwitch.QUARTERED)
 	_ok("TR4", (four["hamlets"] as Array).all(func(h: Dictionary) -> bool: return not h.has("founded_on") and not h.has("bridge")), "number 4 has no such word")
 	Planner.tool_dry = true
