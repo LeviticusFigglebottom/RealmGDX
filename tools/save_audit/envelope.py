@@ -134,6 +134,7 @@ REGISTRY_LIST = [
     _c("PSLT", True, "world", "Chronicle: PlayerSlot", 1, "decided", "6.11, 20.1", required=True),
     _c("DIRV", True, "world", "Chronicle: player directives (absent while empty)", 1, "decided", "20.8; save.cpp DIRV v1"),
     _c("NEWS", True, "world", "Chronicle: a player's deeds whose news is on the road (absent while empty)", 1, "decided", "cloud U; save.cpp NEWS v1"),
+    _c("TDAY", True, "world", "Chronicle: a player's town, its year day by day (absent while empty)", 1, "decided", "20.23; save.cpp TDAY v1"),
     _c("HEIR", True, "world", "Chronicle: players whose heir plays on (absent while empty)", 1, "decided", "20.17; save.cpp HEIR v1"),
     _c("RWTH", True, "world", "Chronicle: the players' own sky on the roads (absent until told)", 1, "decided", "20.18; save.cpp RWTH v1"),
     _c("PLCE", True, "world", "Chronicle: places founded by players (absent while empty)", 1, "decided", "20.19; save.cpp PLCE v1"),

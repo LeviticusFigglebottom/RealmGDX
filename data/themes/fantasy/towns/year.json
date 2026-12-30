@@ -1,0 +1,59 @@
+{
+ "format": "realm.town_year",
+ "schema_version": 1,
+ "doc": "Cloud PR: what the people of the town say of its own cradles, burials and new hearths (game/world/townlife/town_year.gd), one a day, unasked. {who}: the first name; {age}: in years, in words of their own (\"seventy\"). Kinds: cradle (names here belong to nobody's sex, so no he or she), twins; child (a burial under fifteen), grown, old (sixty and more); hearth (somebody moves out into a house of their own); wed (the same with {with}, whom the Chronicle names); wed_tonight (said on the day itself: the evening is kept at the inn); wed_evening (what he finds there: the body of the table's page, {keeper}: the host).",
+ "cradle": [
+  "There's a new one two doors from us. {who}. We've all heard. There's a good deal to say already, it seems.",
+  "They've a cradle in the back lane again. {who}! After the aunt, so that the aunt will stop asking.",
+  "There's a {who} more in this town since yesterday. Looked at by eleven people before noon, and slept.",
+  "You'll have heard the noise. That's {who}. One day old, and cross about something.",
+  "They've a little one over the way. {who}. Looks like the grandfather. They all do, at first.",
+  "The baker's row has a new one. {who}, they've said. The father went round telling people who had been there.",
+  "There's a new one at the end of our row. {who}. With hands like shovels. Somebody's pleased.",
+  "I was up half the night with my neighbour. {who} is here now, and well, and I'm told that I may sleep."
+ ],
+ "twins": [
+  "Two! At once! They'd one cradle and one name ready. {who} got the name. The other's still waiting.",
+  "Have you heard? Twins. {who}, and one who looks just like {who}. They've tied a thread round a foot."
+ ],
+ "child": [
+  "They've buried {who} this morning. {age}. I baked too much, and took it round, and nobody knew where to put it.",
+  "You'll have heard the bell. It was {who}. One doesn't say anything. One stands there.",
+  "Don't knock at the house by the well today. They've lost {who}."
+ ],
+ "grown": [
+  "We buried {who} yesterday. {age}! That's no age. I had a ladder of {who}'s. I still have it.",
+  "{who} is dead, had you heard? At {age}. There was a good deal left half done. We've shared it out.",
+  "There was a burial. {who}. I kept looking round for {who}, to say how many had come."
+ ],
+ "old": [
+  "Old {who} is gone. {age}. In a chair, with both shoes on. There was a list on the table, for the market.",
+  "We've buried {who}. {age} years, and sixty of them in the same quarrel with the miller. The miller cried more than anybody.",
+  "{who} died in the night. {age}! We'd thought by then that it wasn't going to happen.",
+  "That was {who} we carried up this morning. {age}. It took six of us, and {who} would have had something to say about the way we held it."
+ ],
+ "hearth": [
+  "{who} has moved out! Into a house! There are two of them, and one chair, and they seem to think that's plenty.",
+  "You'll have seen smoke where there wasn't any. That's {who}, and somebody with a very red face. They're wed. They've borrowed our pan.",
+  "{who} has a house now, and somebody to be in it with. The mother goes past four times a day. By chance.",
+  "There was dancing in the lane last night. {who}'s moved out. We carried a bed the length of the town, and they'd forgotten the legs."
+ ],
+ "wed": [
+  "{who} and {with} have moved in together, up the lane! There are two of them, and one chair, and they seem to think that's plenty.",
+  "You'll have seen smoke where there wasn't any. That's {who}, and {with}, with a very red face. They've borrowed our pan.",
+  "{who}'s married! {with}, it is. The mother goes past the new house four times a day. By chance.",
+  "There was dancing in the lane last night. {who} and {with}. We carried a bed the length of the town, and they'd forgotten the legs.",
+  "They've wed, {who} and {with}. I said so in the spring. I said it of somebody else, but I said it."
+ ],
+ "wed_tonight": [
+  "{who} and {with} are wed since this morning! It's at the inn tonight. You needn't bring anything. Bring a stool, if you've one.",
+  "Come to the inn tonight! {who} has married {with}. Both families will be there, so sit near the door.",
+  "It's done. {who} and {with}. I've cried already. I'm going to cry again at the inn, about eight, if you'd care to come."
+ ],
+ "wed_evening": [
+  "Somebody has hung green over the door. {who} and {with} sit in the middle, bolt upright, and can't eat for being looked at. {keeper} puts a plate before you without asking.",
+  "It is {who}'s evening, and {with}'s. Two families have been given one table, and hold on to their own ends of it. The soup has got as far as the middle.",
+  "They are dancing between the benches, {who} and {with} and anyone who stood too near. {keeper} has carried the good jug out to the back, and guards it."
+ ],
+ "ages": {"under": "not two years old", "words": ["", "ten", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety", "a hundred"], "ones": ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"], "teens": ["ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"]}
+}
