@@ -29,6 +29,7 @@ static var planted_silent := false
 ## Tests only: true is the board as it was, with nobody anywhere to do the deed with.
 static var planted_nobody := false
 
+var loads := 0                    # how often this book was read back: what was seen of the board before is not known after (ValleyPleas.sync)
 var _slots: Dictionary = {}       # slot -> {quest id -> run}
 var _left: Dictionary = {}        # slot -> {first_day, told_day, seen: {quest id -> 1}, words: [{qid, day, how, text, short}]}
 
@@ -450,6 +451,7 @@ static func begin_load(session: Object) -> void:
 	if b != null:
 		b._slots.clear()
 		b._left.clear()
+		b.loads += 1
 
 
 func to_dict(s: int = -1) -> Dictionary:
@@ -480,6 +482,7 @@ func from_dict(s: Variant, d: Variant = null) -> Dictionary:
 			r["place"] = String(r["place"]).to_int()
 			rs[String(q)] = r
 	_slots[int(s)] = rs
+	loads += 1
 	_left.erase(int(s))
 	var l: Variant = _whole(dd.get("left", {}))
 	var mine := left_of(int(s))
