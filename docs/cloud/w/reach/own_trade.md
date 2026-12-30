@@ -91,7 +91,7 @@ Whoever lets the frontages (town hall, else general shop) has the row "Stand beh
 | --- | --- |
 | Laying out | up to four goods from the pack, twelve of each, and a price: a little under the stalls, theirs, or over. The card says what the stalls ask and would pay him, and what they asked for in vain the last time he stood here |
 | The day | 1.3 people an hour, a third more on a market day, spread over what is left of the day. They come for what the place lacks. What they say tells whether they are keen, doubtful or cool, and that is what they will really give. Hold, come down, take their offer, let them go; talkers, cooks and builders stay for one word more |
-| Between | a hand under the cloth (a grown one or a child's), the neighbour (undercut, he comes over; else he asks to mind his table and says what is wanted here), the market's warden (weights; in hunger or a siege the just price of bread and meat; stolen goods), rain when it rains |
+| Between | a hand under the cloth (a grown one or a child's), the neighbour (undercut, they come over; else they ask him to mind their table and says what is wanted here), the market's warden (weights; in hunger or a siege the just price of bread and meat; stolen goods), rain when it rains |
 | Evening | the count: sold, what the stalls would have given for the same, rent, fines, what went without coin, what was asked for in vain |
 | Goods | stay in the pack until they are sold: a load, a fight or a fire in the middle of the day costs the day and nothing else. Twelve metres off for a second and a half, and it is packed up |
 | The town | each piece sold makes the next cheaper at its stalls too (`sold_aside`); yesterday's customers do not come (half the next day, three quarters the day after); what he took over the stalls' price counts against the week the town has for his shops (`trade.town_cap`) |
@@ -108,6 +108,8 @@ Whoever lets the frontages (town hall, else general shop) has the row "Stand beh
 | reads the people | what the place makes itself | 24 | 66 |
 | reads the people | the same in a rich town on market day | 56 | 67 |
 | buys at the stalls there and sells beside them | | -10 | 17 |
+
+**Over the six peoples' starts** (`test_w_stall_pays`: the game's own boards, the home and every near place, twenty days each, who reads the people): 48 to 54 a day on the mean with what the place lacks, 38 with what it makes itself, 67 at the best, of 1000 days. Seven days running in one town come to the 240 it spends with him, and leave nothing for his shops there.
 
 - **Files:** `game/world/townlife/stall_day.gd` (the rules, pure), `parts/town_stand.gd` (place, cards, purse and pack), `parts/stall_comers.gd` (the bodies), `data/themes/fantasy/towns/stand.json` (numbers and words). Saved: `parts.stand`, `docs/SAVES.md`.
 - **Bodies:** three at a time, one at the table, one behind, one on the way; they set out out of his sight and walk off when they are served. Never seen on a card.
