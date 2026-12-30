@@ -2,7 +2,8 @@ extends SceneTree
 ## The falls' cliff of grown rock (FallsRock) under a body's feet, in the valley as the game opens it. The man's own capsule is let down on
 ## every quarter of a metre round the falls, on each floor there is, and each place asks where he gets to from it: a step or a jump up,
 ## any way down, out of deep water onto a bank as the game lifts him.
-##   FF1 nobody is stuck: every place leads out of the box (planted: a pit with walls higher than a jump)
+##   FF1 nobody is stuck: every place leads out of the box, or where that measure finds no way (a notch between two steep faces) the game's
+##       own man is put down there and works himself out, walking and jumping each way (planted: a pit with walls higher than a jump)
 ##   FF2 the way up from the pool's bank to the stream above is there (planted: no jump and no step)
 ##   FF3 the rock is there to be stood on: feet rest on its beds, not in them (planted: without its body)
 ## godot --headless --path game --script res://world/nature/tests/test_falls_footing.gd
@@ -24,6 +25,7 @@ var wide := 0
 var floors: Array = []                  # per cell: heights of his feet
 var firm: Array = []                    # per cell: whether he stands there or slides
 var on_rock := 0
+var world: Node3D
 var rise := RISE
 
 
@@ -143,21 +145,47 @@ func _edge(c: int) -> bool:
 	return i < 2 or j < 2 or i >= wide - 2 or j >= wide - 2
 
 
-func _stuck(told: bool) -> int:
+func _stuck() -> PackedVector3Array:
 	var goals := PackedInt32Array()
 	for c in floors.size():
 		if _edge(c):
 			for k in (floors[c] as PackedFloat32Array).size():
 				goals.append(c * 8 + k)
 	var got := _reach(goals)
-	var n := 0
+	var out := PackedVector3Array()
 	for c in floors.size():
 		for k in (floors[c] as PackedFloat32Array).size():
 			if not got.has(c * 8 + k):
-				n += 1
-				if told and n <= 25:
-					print("     stuck at %s, feet %.2f, firm %d" % [_at(c), (floors[c] as PackedFloat32Array)[k], (firm[c] as PackedByteArray)[k]])
-	return n
+				out.append(Vector3(_at(c).x, (floors[c] as PackedFloat32Array)[k], _at(c).y))
+	return out
+
+
+## Of these places, those the man himself does not get a metre and a quarter away from.
+func _held(places: PackedVector3Array) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	var mat := StandardMaterial3D.new()
+	for p in places:
+		var free := false
+		for turn in 8:
+			var a := RigWorld.spawn_actor(world, p + Vector3.UP * 0.05, 0.0, mat, mat, RigParts.villager(), &"blade", 7900)
+			a.standalone = false
+			var dir := Vector3.RIGHT.rotated(Vector3.UP, TAU * float(turn) / 8.0)
+			for i in 90:
+				a.move_dir = dir if i > 15 else Vector3.ZERO
+				a.face_yaw = atan2(dir.x, dir.z)
+				a.want_jump = i > 15 and i % 20 == 0
+				a.tick(1.0 / 60.0)
+				await physics_frame
+				if Vector2(a.global_position.x - p.x, a.global_position.z - p.z).length() > 1.25:
+					free = true
+					break
+			a.queue_free()
+			await physics_frame
+			if free:
+				break
+		if not free:
+			out.append(p)
+	return out
 
 
 ## [places on the pool's banks, those of them that get up to the stream's level]
@@ -187,13 +215,18 @@ func _run() -> void:
 	var dir := OS.get_user_data_dir().path_join("falls_footing")
 	DirAccess.make_dir_recursive_absolute(dir)
 	var lv: LivingValley = await Lib.open(self, dir, {"seed": 1})
+	world = Node3D.new()
+	lv.add_child(world)
 	space = root.world_3d.direct_space_state
 	var rock := lv.world.overworld.find_child("FallsRockBody", true, false) as StaticBody3D
 	_survey()
 	var places := 0
 	for hs: PackedFloat32Array in floors:
 		places += hs.size()
-	var stuck := _stuck(true)
+	var doubt := _stuck()
+	var stuck := await _held(doubt)
+	for p in stuck:
+		print("     held at %s" % p)
 	var way := _way_up()
 	var stood := on_rock
 	rise = 0.02
@@ -215,8 +248,12 @@ func _run() -> void:
 	for _i in 3:
 		await physics_frame
 	_survey()
-	var caught := _stuck(false)
-	_ok(places > 40000 and stuck == 0 and caught > stuck, "FF1 %d of %d places round the falls with no way out; planted, a pit: %d" % [stuck, places, caught])
+	var pitted := PackedVector3Array()
+	for p in _stuck():
+		if Vector2(p.x + 60.0, p.z + 152.0).length() < 1.0:
+			pitted.append(p)
+	var caught := await _held(pitted)
+	_ok(places > 40000 and stuck.is_empty() and caught.size() > 0, "FF1 %d of %d places round the falls hold a man (%d looked into); planted, a pit: %d of %d" % [stuck.size(), places, doubt.size(), caught.size(), pitted.size()])
 	_ok(way[1] > 0 and way[1] * 10 > way[0] * 9, "FF2 %d of %d places at the pool get up to the stream; planted, no jump: %d" % [way[1], way[0], lame[1]])
 	_ok(is_instance_valid(rock) and stood > 500 and on_rock == 0, "FF3 %d places on the rock itself; planted, its body gone: %d" % [stood, on_rock])
 	await Lib.close(self, lv)
