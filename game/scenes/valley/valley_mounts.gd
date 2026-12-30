@@ -75,6 +75,7 @@ var master_path: Array[Vector3] = [] # the waypoints (world, on the ground) Maud
 var _lantern: HungLanternT = null    # prod-first-look: the light on the stable's bracket
 var talk_asked: Dictionary = {}      # "slot:topic" -> times asked (which of her lines comes next)
 var _master_goal := ""
+const DRAINS: Array[int] = [Field.Mat.SAND, Field.Mat.GRAVEL, Field.Mat.SCREE]      # rain runs through it: no mud there
 var _last_surface := -1
 var hoof_lies := &""                 # what lay on the ground ground_kind() was last asked of (WeatherActs.lies), "" on what is laid, in water and on ice
 var _audio_bridge: WorldAudioBridge = null
@@ -552,6 +553,8 @@ func ground_kind(p: Vector3, on_road := false) -> StringName:
 				s = int(VoxelPalette.Surface.GLASS)
 			else:
 				s = under_weather(int(ValleyGround.surface_at(world, probe)), lies)
+				if s == int(VoxelPalette.Surface.MUD) and lies == WeatherActs.LIES_MUD and world.ground_mat_at(p.x, p.z) in DRAINS:
+					s = int(VoxelPalette.Surface.SOIL)               # (as PeopleVoice.ground_at has it under a foot)
 	elif host != null and host.has_method(&"_resolve_valley_surface"):
 		s = int(host.call(&"_resolve_valley_surface", null, p + Vector3(0.0, 0.05, 0.0)))
 		if (s == int(VoxelPalette.Surface.SOIL) or s == int(VoxelPalette.Surface.GRASS)) and _paved(p):

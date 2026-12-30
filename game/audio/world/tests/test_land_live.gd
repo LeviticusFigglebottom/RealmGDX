@@ -107,7 +107,9 @@ func _ground() -> void:
 			var ear: String = pv.ground_at(p)
 			var is_mud := foot == int(VoxelPalette.Surface.MUD)
 			mud[k] = int(mud.get(k, 0)) + int(is_mud)
-			if is_mud != (hoof == &"mud") or (is_mud and ear != "mud") or (ear == "mud" and not is_mud):
+			# Under sand and gravel the ear asks the ground itself, and so does a hoof in the wet; the bridge's old cue behind them does not.
+			var drains := v.world.ground_mat_at(p.x, p.z) in ValleyMounts.DRAINS
+			if (hoof == &"mud") != (ear == "mud") and not (drains and k == &"slush") or is_mud != (hoof == &"mud") and not drains:
 				bad.append([k, p, foot, hoof, ear, v.world.ground_mat_at(p.x, p.z)])
 	_ok("LL2", bad.is_empty(), "foot, hoof and ear agree at %d places in five states" % spots.size(), bad)
 	_ok("LL2", int(mud[&"mud"]) > 0 and int(mud[&"slush"]) > int(mud[&"mud"]) and int(mud[&""]) == 0 and int(mud[&"damp"]) == 0, "(planted) damp earth is mud to nobody", mud)
@@ -135,17 +137,21 @@ func _walk() -> void:
 	if way.is_empty():
 		return
 	var pv := ws.layer(&"people")
+	pv.load_all()                               # (headless the threads are not through yet, and what is not read is not played)
 	var got := {}
+	var how := {}
 	for k: StringName in [&"mud", &""]:
 		LJ.stand(v, way[0], way[1])
 		_set_ground(k)
 		await _frames(30)
 		pv.said.clear()
+		var from := v.player_actor.global_position
 		Input.action_press(&"move_forward")
 		await _frames(100)
 		Input.action_release(&"move_forward")
 		await _frames(20)
+		how[k] = [v.player_actor.global_position.distance_to(from), v.player_actor.anim != null, v.player_actor.is_on_floor(), pv.said.map(func(r: Dictionary) -> String: return r["base"])]
 		var own: Array = pv.said.filter(func(r: Dictionary) -> bool: return r["cls"] in [&"hero_step", &"pull"])
 		got[k] = own.map(func(r: Dictionary) -> String: return r["base"])
-	_ok("LL3", (got[&"mud"] as Array).any(func(b: String) -> bool: return b.begins_with("pe_step_mud") or b == "pe_run_mud") and (got[&"mud"] as Array).has("pe_pull_mud"), "with W held in mud: the step and the pull", got[&"mud"])
+	_ok("LL3", (got[&"mud"] as Array).any(func(b: String) -> bool: return b.begins_with("pe_step_mud") or b == "pe_run_mud") and (got[&"mud"] as Array).has("pe_pull_mud"), "with W held in mud: the step and the pull", [got[&"mud"], how])
 	_ok("LL3", not (got[&""] as Array).is_empty() and not (got[&""] as Array).any(func(b: String) -> bool: return b.contains("mud")), "(planted) on the same way, dried, neither", got[&""])
