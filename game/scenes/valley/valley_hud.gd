@@ -1125,6 +1125,17 @@ func show_alone(msg: String, secs := ALONE_S) -> void:
 	_sync_ambient_visibility()
 
 
+## Another journey stands here (a save was loaded): what was still to be said of the one left behind is not said.
+func forget_toasts() -> void:
+	_toasts_waiting.clear()
+	_place_words.clear()
+	_place_says = ""
+	_said_in_fight.clear()
+	_status_toast_timer = 0.0
+	_toast_keep_s = 0.0
+	_alone_s = 0.0
+
+
 ## Takes back a line that is no longer so ("Saving ...", once it is saved), for what is said next to stand in its place.
 ## `waiting_only`: what stands there may be read to its end, but it does not come again.
 func drop_toast(msg: String, waiting_only := false) -> void:
