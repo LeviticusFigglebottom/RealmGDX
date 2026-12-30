@@ -6,6 +6,7 @@ extends TownFighters
 ## first, the book of the dead (LandDead), and that nobody is a wall: whom a story needs gets away with a wound.
 
 var folk: LandFolk = null
+var horn: LandHorn = null
 var _book_s := 0.0
 var _seen_rev := -1
 var _seen_crowd := 0
@@ -30,6 +31,7 @@ class Bodies extends TownDead:
 func _init(lv: Node) -> void:
 	super._init(lv)
 	dead = Bodies.new(self)
+	horn = LandHorn.new(self)
 
 
 func book() -> LandDead:
@@ -69,6 +71,7 @@ func tick(dt: float) -> void:
 			_enc().remove_battle_fighter(String(rows[e]["f"]["id"]))
 			rows.erase(e)
 	super.tick(dt)
+	horn.tick(dt)
 	folk.write(dt)
 
 
@@ -76,6 +79,7 @@ func _leave() -> void:
 	for e: int in rows.keys():
 		if _enc() != null:
 			_enc().remove_battle_fighter(String(rows[e]["f"]["id"]))
+	horn.close()
 	rows.clear()
 	runs.clear()
 	_wait = {}
@@ -112,8 +116,17 @@ func _keep_book(lv: LivingValley, crowd: SettlementCrowd, dt: float) -> void:
 		talk.books.clear()                 # (made anew at the next talk, with the names the place has now)
 
 
-func _happened(_x: Dictionary) -> void:
-	pass
+## What the days have brought is known in the place: somebody was found whom nobody saw die.
+func _happened(x: Dictionary) -> void:
+	var d: Dictionary = x["d"]
+	if String(x["what"]) == "found" and not bool(d["named"]):
+		_talked_of(d, "slain")
+
+
+## The place speaks of it, and after some days the next ones do (TownMemory).
+func _talked_of(d: Dictionary, kind: String) -> void:
+	var lv := valley()
+	TownMemory.note(lv.session, lv.local_slot, int(String(d["sid"])), TownMemory.ALL, kind, "%s|%s" % [d["name"], d["place"]])
 
 
 # ------------------------------------------------------------------ what is otherwise here
@@ -177,5 +190,26 @@ func _alarm(rec: Dictionary, victim: ValleyResidents.Agent, killing := false) ->
 		var c: SettlementCrowd.Agent = folk.figures.get(victim.key)
 		var seen := not (rec.get("witnesses", []) as Array).is_empty()
 		if c != null and c.town != null:
-			book().enter(c.town.rec, c.town.cast, c.r, TownMemory.tick_of(valley().session), int(rec.get("event", 0)), seen, seen and bool(rec.get("identified", true)))
+			var d := book().enter(c.town.rec, c.town.cast, c.r, TownMemory.tick_of(valley().session), int(rec.get("event", 0)), seen, seen and bool(rec.get("identified", true)))
+			if seen:
+				_talked_of(d, "blood" if bool(d["named"]) else "slain")
 	super._alarm(rec, victim, killing)
+	var v: SettlementCrowd.Agent = folk.figures.get(victim.key)
+	if v != null and v.town != null and not (rec.get("witnesses", []) as Array).is_empty():
+		horn.raise(v.town, victim, int(rec.get("event", 0)), killing)
+
+
+func _run_on(x: Dictionary, res: ValleyResidents, hero: RigActor, dt: float) -> void:
+	if String(x["what"]) == "horn" and int(x["i"]) >= (x["way"] as PackedVector2Array).size():
+		x["what"] = "away"
+		horn.blown()
+	super._run_on(x, res, hero, dt)
+
+
+func _say(a: ValleyResidents.Agent, what: String, n: int) -> void:
+	if what != "neighbour":
+		super._say(a, what, n)
+		return
+	last_said = ScreenWords.w("valley.land_dead.neighbour_%d" % (1 + posmod(a.eid + int(_t), n)))
+	BarkLabel.spawn(_res(), a.pos + Vector3(0.0, 1.95, 0.0), last_said, 2.6, 60, a.eid)
+	WorldSound.utter(valley(), {"id": a.eid, "sex": String((a.person["look"] as Dictionary)["sex"])}, last_said, a.pos + Vector3.UP * 1.55, true)

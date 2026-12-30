@@ -1867,6 +1867,105 @@
    ]
   },
   {
+   "kind": "blood",
+   "t": "You killed {what}. Don't stand there and wish me a good day.",
+   "who": [
+    "youth",
+    "adult"
+   ]
+  },
+  {
+   "kind": "blood",
+   "t": "{what_c} ate at my table. Go away from here.",
+   "who": [
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "kind": "blood",
+   "t": "It was you. {ago}, and we still set out {what}'s cup.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "kind": "blood",
+   "t": "Mother says I'm not to talk to you. Because of {what}.",
+   "who": [
+    "child"
+   ]
+  },
+  {
+   "kind": "slain",
+   "t": "They found {what} at first light. Whoever did it walked away, and maybe not far.",
+   "who": [
+    "adult",
+    "elder"
+   ],
+   "days": [
+    0,
+    6
+   ]
+  },
+  {
+   "kind": "slain",
+   "t": "Nobody saw who killed {what}. We bar the door now. We never did before.",
+   "who": [
+    "youth",
+    "adult"
+   ],
+   "days": [
+    0,
+    20
+   ]
+  },
+  {
+   "kind": "slain",
+   "t": "You were about when {what} died, weren't you? I only ask. Everyone asks everyone.",
+   "who": [
+    "adult",
+    "elder"
+   ],
+   "days": [
+    0,
+    3
+   ]
+  },
+  {
+   "kind": "afar_blood",
+   "t": "Somebody was killed in {what}, {ago}. Killed, I say, not died.",
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "kind": "afar_blood",
+   "t": "You come by way of {what}? They have buried one there who never did any harm.",
+   "who": [
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "kind": "road_blood",
+   "t": "There's been a killing in {what}. If you're going that way, go with your hands where folk can see them.",
+   "who": [
+    "adult"
+   ]
+  },
+  {
+   "kind": "road_blood",
+   "t": "We didn't stop in {what}. They have a grave there that's too new, and they look at every stranger.",
+   "who": [
+    "adult"
+   ]
+  },
+  {
    "kind": "road",
    "t": "They're after a thief in {what}, did you hear? If you're going that way, keep your hands out of your pockets.",
    "who": [

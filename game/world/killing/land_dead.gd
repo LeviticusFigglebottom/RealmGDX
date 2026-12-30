@@ -102,7 +102,7 @@ func enter(rec: Dictionary, cast: Dictionary, r: Dictionary, tick: int, ev: int,
 	var key := String(r["id"])
 	@warning_ignore("integer_division")
 	var day := tick / DAY
-	var d := {"rec": String(rec["id"]), "sid": str(int(rec.get("settlement_id", 0))), "name": String(r["name"]), "sex": String(r.get("sex", "m")),
+	var d := {"rec": String(rec["id"]), "place": SettlementServices.place_name(rec), "sid": str(int(rec.get("settlement_id", 0))), "name": String(r["name"]), "sex": String(r.get("sex", "m")),
 		"age": int(r.get("age", 35)), "role": String(r.get("role", "")), "work": String(r.get("work", "")), "culture": String(r.get("culture", "")),
 		"day": day, "tick": tick, "ev": str(ev), "found": tick if seen else -1, "named": named, "buried": false, "gen": int((heirs.get(key, {}) as Dictionary).get("gen", 0)),
 		"heir_day": heir_day(rec, cast, r, day)}
@@ -283,7 +283,7 @@ func load_shared_dict(v: Variant) -> Dictionary:
 		var d: Variant = src["dead"][key]
 		if d is Dictionary and (d as Dictionary).has("name") and (d as Dictionary).has("tick"):
 			var row := {}
-			for k: String in ["rec", "sid", "name", "sex", "role", "work", "culture", "ev"]:
+			for k: String in ["rec", "place", "sid", "name", "sex", "role", "work", "culture", "ev"]:
 				row[k] = String(d.get(k, ""))
 			for k: String in ["age", "day", "tick", "found", "gen", "heir_day"]:
 				row[k] = int(d.get(k, -1))
