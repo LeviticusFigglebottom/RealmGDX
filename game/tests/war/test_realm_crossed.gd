@@ -202,9 +202,9 @@ func _hall(ch: Object, mine: int) -> void:
 
 func _banners(post: Dictionary, ch: Object) -> void:
 	var ra := ValleyLife.of(v).provider("realm_arms") as RealmArms
-	for _i in 300:                                   # their cloth is woven on a worker
+	for _i in 100:                                   # their cloth is woven on a worker
 		ra.stand(v)
-		await process_frame
+		await create_timer(0.2).timeout
 		if ra.up.keys().filter(func(id: String) -> bool: return id.begins_with(String(post["id"]))).size() == 2:
 			break
 	var two: Array = ra.up.keys().filter(func(id: String) -> bool: return id.begins_with(String(post["id"])))
@@ -234,15 +234,15 @@ func _taken(sid: int, ra: RealmArms) -> void:
 	var to: int = (h.facts["realms"] as Dictionary).keys().filter(func(r: int) -> bool: return r != int(h.facts["towns"][sid]["owner"]))[0]
 	var g: Dictionary = ra._gates.filter(func(r: Dictionary) -> bool: return int(r["town"]) == sid)[0]
 	await _stand(g["at"] + g["face"] * 5.0, g["at"])
-	for _i in 300:
+	for _i in 20:
 		ra.stand(v)
-		await process_frame
+		await create_timer(0.2).timeout
 	var was := String((ra.up[g["id"]]["node"] as Node).get_meta(&"blazon")) if ra.up.has(g["id"]) else ""
 	h.facts["towns"][sid]["owner"] = to
 	RealmHere.planted = "stale"                          # the reading as set by hand is kept
-	for _i in 300:
+	for _i in 20:
 		ra.stand(v)
-		await process_frame
+		await create_timer(0.2).timeout
 	var isn := String((ra.up[g["id"]]["node"] as Node).get_meta(&"blazon")) if ra.up.has(g["id"]) else ""
 	RealmHere.planted = ""
 	h.now(v, true)

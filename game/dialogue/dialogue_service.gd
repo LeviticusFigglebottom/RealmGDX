@@ -247,7 +247,7 @@ func _open(player_id: int, npc: int) -> Dictionary:
 	# A good or a lean season does not outrank what marks this world, for a stranger and half the townsfolk (cloud PR).
 	var world_first := first_meeting and not hostile and not (c.get("world", {}) as Dictionary).is_empty() \
 		and (not _town_in_trouble() or (sessions.size() == 1 and (String((c["world"] as Dictionary).get("rule", "")) == "vast" or int((c["world"] as Dictionary).get("deep", 0)) >= 3 or (c["world"] as Dictionary).has("muster")))) \
-		and (sessions.size() == 1 or (_seed(npc, "world_hello") & 1) == 0)
+		and (sessions.size() == 1 or ((_seed(npc, "world_hello") & 1) == 0 and not bool((c["world"] as Dictionary).get("away", false))))      # in a village the first he talks to says it, and the rest when asked (cloud CT)
 	# A ruler fallen or a realm gone is news for a season: a few of the townsfolk bring it up, each of them once.
 	# The first person he ever talks to here says what marks this world instead.
 	var fate := {} if hostile or (mem.last_talk as Dictionary).is_empty() else _fate_untold(player_id, npc, true)
@@ -260,7 +260,7 @@ func _open(player_id: int, npc: int) -> Dictionary:
 			(lines[-1] as Dictionary)["to_known"] = _world_word(c, npc, player_id, true)
 	elif _town_troubled():
 		var tl: Dictionary = Town.line(store, grammar, npc, player_id, "greet", _seed(npc, "town_greet", player_id), mem, overrides_for(player_id))
-		if first_meeting and not hostile and String(tl.get("reason", "")) in ["plenty", "want"] and not (c.get("world", {}) as Dictionary).is_empty():
+		if first_meeting and not hostile and String(tl.get("reason", "")) in ["plenty", "want"] and not (c.get("world", {}) as Dictionary).is_empty() and not bool((c["world"] as Dictionary).get("away", false)):
 			tl = {"text": _world_word(c, npc, player_id, home != ""), "deed": "", "reason": ""}   # a good season is not the news beside a war
 		if not tl.is_empty() and (not hostile or String(tl.deed) in ["set_fire", "stole_in_need", "left"]):
 			_line(lines, npc, String(tl.text), "town")

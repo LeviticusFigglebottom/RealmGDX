@@ -22,8 +22,9 @@ const RADIUS_M := 0.75
 const POST_ALONG_M := 6.0
 const PAD := HeraldryGenerator.BANNER_PAD_DEPTH
 
-static var _meshes: Dictionary = {}                    # digest -> ArrayMesh
-static var _baking: Dictionary = {}                    # digest -> [task, [mesh]]
+var _meshes: Dictionary = {}                           # digest -> ArrayMesh (not static: a mesh must not outlive the renderer)
+static var _arms: Dictionary = {}
+var _baking: Dictionary = {}                           # digest -> [task, [mesh]]
 static var planted := ""                               # tests only: "blue": one banner for all; "stale": the first owner's for good
 
 var rows: Array = []                                   # {id, at: Vector2, face: Vector2, town} or {.., realm} at a post
@@ -36,7 +37,17 @@ var _gates: Array = []
 
 # ------------------------------------------------------------------ whose arms
 
+## Kept a realm, a name and a seat of it: the rules of its people are read from a file each time they are asked.
 static func arms_of(ch: Object, realm: Dictionary) -> Dictionary:
+	var key := "%d|%d|%s|%d" % [int(ch.call(&"get_seed")), int(realm.get("id", 0)), String(realm.get("name", "")), int(realm.get("capital", 0))]
+	if not _arms.has(key):
+		if _arms.size() > 64:
+			_arms.clear()
+		_arms[key] = _arms_new(ch, realm)
+	return _arms[key]
+
+
+static func _arms_new(ch: Object, realm: Dictionary) -> Dictionary:
 	var cul := ""
 	if int(realm.get("capital", 0)) != 0 and ch.has_method(&"get_site_descriptor"):
 		var sd: Variant = ch.call(&"get_site_descriptor", int(realm["capital"]))
@@ -46,28 +57,42 @@ static func arms_of(ch: Object, realm: Dictionary) -> Dictionary:
 
 
 ## The banner's mesh is made on a worker (it is thirty milliseconds of work); true once it is there.
-static func ready(arms: Dictionary) -> bool:
+func ready(arms: Dictionary) -> bool:
+	_claim()
 	var key := HeraldryGenerator.arms_digest(arms)
-	if _meshes.has(key):
-		return true
-	if not _baking.has(key):
+	if not _meshes.has(key) and not _baking.has(key):
 		var out: Array = []
-		_baking[key] = [WorkerThreadPool.add_task(func() -> void: out.append(_bake(arms))), out]
-	elif WorkerThreadPool.is_task_completed(int(_baking[key][0])):
-		WorkerThreadPool.wait_for_task_completion(int(_baking[key][0]))
-		if _meshes.size() > 24:
-			_meshes.clear()
-		_meshes[key] = _baking[key][1][0]
-		_baking.erase(key)
-		return true
-	return false
+		_baking[key] = [WorkerThreadPool.add_task(_bake_into.bind(out, arms)), out]
+	return _meshes.has(key)
 
 
-static func mesh_of(arms: Dictionary) -> ArrayMesh:
+## Takes what the workers have done.
+func _claim() -> void:
+	for key: String in _baking.keys():
+		if WorkerThreadPool.is_task_completed(int(_baking[key][0])):
+			WorkerThreadPool.wait_for_task_completion(int(_baking[key][0]))
+			if _meshes.size() > 24:
+				_meshes.clear()
+			_meshes[key] = _baking[key][1][0]
+			_baking.erase(key)
+
+
+## A task nobody claims keeps its mesh past the renderer's end. (Here the object calls nothing of its own: it is going.)
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		for b: Array in _baking.values():
+			WorkerThreadPool.wait_for_task_completion(int(b[0]))
+
+
+func mesh_of(arms: Dictionary) -> ArrayMesh:
 	var key := HeraldryGenerator.arms_digest(arms)
 	if not _meshes.has(key):
 		_meshes[key] = _bake(arms)
 	return _meshes[key]
+
+
+static func _bake_into(out: Array, arms: Dictionary) -> void:
+	out.append(_bake(arms))
 
 
 static func _bake(arms: Dictionary) -> ArrayMesh:
@@ -80,7 +105,7 @@ static func _bake(arms: Dictionary) -> ArrayMesh:
 
 
 ## The banner of `realm` (a row of get_realms) as a node; its cloth looks to +Z.
-static func standard(ch: Object, realm: Dictionary) -> Node3D:
+func standard(ch: Object, realm: Dictionary) -> Node3D:
 	var arms := arms_of(ch, realm)
 	var n := MeshInstance3D.new()
 	n.name = "Standard"
@@ -258,7 +283,11 @@ func stand(lv: Node) -> void:
 	if _gates_of != rs.get_instance_id():
 		_gates_of = rs.get_instance_id()
 		_clear()
+		for sid: int in f["towns"]:                       # as the country opens, not at the first step toward a banner
+			if (f["realms"] as Dictionary).has(int(f["towns"][sid]["owner"])):
+				ready(arms_of((lv.get(&"session") as Object).get(&"chronicle"), f["realms"][int(f["towns"][sid]["owner"])]))
 		_gates = gates(rs, f["towns"]) + at_seats((region.get(&"design") as RegionDesign).settlement_recs, f["towns"])
+	_claim()
 	rows = _gates + _posts(lv, w, region, f)
 	var p := Vector2((a as Node3D).global_position.x, (a as Node3D).global_position.z)
 	var want := {}
