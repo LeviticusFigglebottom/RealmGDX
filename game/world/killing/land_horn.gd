@@ -39,14 +39,15 @@ func raise(tw: SettlementCrowd.Town, victim: ValleyResidents.Agent, ev: int, kil
 		return
 	if not on.is_empty() and on["tw"] == tw:
 		on["killed"] = bool(on["killed"]) or killing
-		on["ev"] = ev
 		on["quiet"] = 0.0
 		if killing:
 			on["spoken"] = false
+		(on["evs"] as Array).append(ev)
 		if bool(on["blown"]) or f.runs.has(int(on["eid"])):
+			_knows(f.folk.agent(String(on.get("key", ""))))
 			return
 	else:
-		on = {"tw": tw, "guard": f.book().on_guard(String(tw.rec["id"]), tw.cast, _today()), "eid": 0, "blown": false, "killed": killing, "spoken": false, "quiet": 0.0, "ev": ev, "who": ""}
+		on = {"tw": tw, "guard": f.book().on_guard(String(tw.rec["id"]), tw.cast, _today()), "eid": 0, "blown": false, "killed": killing, "spoken": false, "quiet": 0.0, "evs": [ev], "known": victim == null or f.named_now, "who": ""}
 		men.clear()
 	var best: ValleyResidents.Agent = null
 	var at := spot(tw)
@@ -57,6 +58,8 @@ func raise(tw: SettlementCrowd.Town, victim: ValleyResidents.Agent, ev: int, kil
 		return
 	on["eid"] = best.eid
 	on["who"] = best.speaker
+	on["key"] = best.key
+	_knows(best)
 	f._run(best, Vector2(at.x, at.z), "horn")
 
 
@@ -115,6 +118,19 @@ func spot(tw: SettlementCrowd.Town) -> Vector3:
 		if String(pc["type"]) in SettlementCrowd.WELLS:
 			p = Vector2(pc["pos"]) + Vector2(1.6, 0.0)
 	return _f().folk.places.ground(p)
+
+
+## `a` has run from him, and knows what he ran from: they can say it to whoever asks (the law's sheet is made of what people know).
+func _knows(a: ValleyResidents.Agent) -> void:
+	var f := _f()
+	if a == null or not bool(on["known"]):
+		return
+	f._enter(a)
+	var lv := f.valley()
+	for ev: int in on["evs"]:
+		if ev != 0:
+			lv.session.deeds._tell(a.key, ev, lv.session.deeds.person_of(lv.local_slot))
+	ValleyLaw.of(lv.session).charge_known(lv.local_slot)
 
 
 ## The one who ran is there.

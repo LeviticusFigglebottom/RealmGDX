@@ -8,6 +8,7 @@ extends TownFighters
 var folk: LandFolk = null
 var horn: LandHorn = null
 var graves: LandGraves = null
+var named_now := false                # was his face known in the deed of this moment (no hood)?
 var _book_s := 0.0
 var _seen_rev := -1
 var _seen_crowd := 0
@@ -212,16 +213,17 @@ func _step_out(r: Dictionary, indoors: bool) -> void:
 
 ## `rec`, the deed: when it is a killing, the book has it too.
 func _alarm(rec: Dictionary, victim: ValleyResidents.Agent, killing := false) -> void:
+	named_now = bool(rec.get("identified", true))
 	if killing:
 		var c: SettlementCrowd.Agent = folk.figures.get(victim.key)
-		var seen: bool = not (rec.get("witnesses", []) as Array).is_empty() or c != null and horn.on.get("tw") == c.town and bool(horn.on.get("blown", false))      # the whole place is up for what he did before
+		var seen: bool = not (rec.get("witnesses", []) as Array).is_empty() or c != null and horn.on.get("tw") == c.town      # the whole place is up for what he did before
 		if c != null and c.town != null:
 			var d := book().enter(c.town.rec, c.town.cast, c.r, TownMemory.tick_of(valley().session), int(rec.get("event", 0)), seen, seen and bool(rec.get("identified", true)))
 			if seen:
 				_talked_of(d, "blood" if bool(d["named"]) else "slain")
 	super._alarm(rec, victim, killing)
 	var v: SettlementCrowd.Agent = folk.figures.get(victim.key)
-	if v != null and v.town != null and (not killing or not (rec.get("witnesses", []) as Array).is_empty()):      # who lives cries out themselves
+	if v != null and v.town != null and (not killing or not (rec.get("witnesses", []) as Array).is_empty() or horn.on.get("tw") == v.town):      # who lives cries out themselves
 		horn.raise(v.town, victim, int(rec.get("event", 0)), killing)
 
 

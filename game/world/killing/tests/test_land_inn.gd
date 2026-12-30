@@ -73,6 +73,10 @@ func _run() -> void:
 	var keep := lf.folk.evening
 	var a := _guest() if sits else null
 	if a == null:
+		for k: String in ev.seated:
+			var x: ValleyResidents.Agent = lf.folk.agent(k)
+			print("INFO %s: %s, %s, %s" % [k, ev.seated[k]["sit"], [x.age, x.phase, x.pos] if x != null else "not read", (lf.folk.figures[k] as SettlementCrowd.Agent).r.get("person") if x != null else 0])
+		print("INFO %d read, evening known %s" % [lf.folk.agents.size(), lf.folk.evening != null])
 		c.gate("LI1", false, "one of the place sits there", str(ev.seated.keys()))
 		quit(await c.end("LAND INN"))
 		return
