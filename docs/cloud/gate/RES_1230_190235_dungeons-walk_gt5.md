@@ -1,15 +1,18 @@
 # Result 1230_190235_dungeons-walk_gt5 (final, 19:35 UTC, by GT5; 3 of 3)
 - taken by GT5, 2026-12-30 19:05 UTC
-- **NEITHER WALK BEGAN: 'PLAY_FAIL no mouth', and it is not the tool. In a real New Journey on e92107fb NO composed place stands at any mouth: no barrow, no mine, no cove.** Seen in the live journey (seed 1, country_rev 3, theme fantasy): 12 entrances, none with `made`; the two crypts (site_2, site_11) are free (no lord, no kind, no preset), and SiteMade.choose(rows, plan, 3) on the live plan still sets nothing, SiteMouths.heads names none.
-  - On a bare plan (RegionDesign.make_plan(s, [], 0, {}), as test_site_made does) the barrow is placed in all twelve seeds, also after LordHalls.choose. So test_site_made can be green while a player never meets the barrow, and Marta's rumour of it has nowhere to point.
-  - Why the live plan differs is not found yet: planted_nobody is false, the three ideas are in SiteComposer.data(), the sites have their pos as Vector2. One more probe runs.
+- **NEITHER WALK BEGAN: 'PLAY_FAIL no mouth'. The tool is right: in the New Journey of seed 1, the one it always plays, no composed place stands anywhere: no barrow, no mine, no cove.** Cause found (this replaces my first note, which called the crypts free places for it; they are not):
+  - SiteMade.choose works as written, but this country offers no mouth of the right kind. Its 12: blight_heart (2), crypt (2), sacrificial_altar, haunted_manor, abandoned_mine, sinkhole, ice_cave, sunken_temple, cave_mouth, ruined_tower. A barrow is only reached from barrow, kurgan, giant_grave, mammoth_graveyard, mausoleum_row or battlefield (kinds.json, poi_kind); a crypt leads to a crypt alone.
+  - The mine: the one abandoned_mine is already 'last_shift' by hand. The cove: the sinkhole is 'widows_light' by hand, and the cave_mouth, which would do (chosen when I leave LordHalls out), has been given to the pillar_troll.
+  - **Why test_site_made does not see it:** it plans with make_plan(s, [], 0, {}), without settlements. The same seed 1 gets the barrow there. In a journey the Chronicle's towns go into the plan, and other places come out. 'The barrow stands in every one of twelve new worlds' therefore does not hold for journeys as they are played. How many seeds lack it I have not measured; seed 1 does.
+  - For the walk: --seed= does not change the journey (SeedSpin is set to 1 in _new_journey); it only goes into the record put behind a mouth. It needs another journey seed, or the barrow a place in this one.
+  - For the preview: whoever begins seed 1 will not meet the barrow.
 - branch: claude/prod-dungeons-r29-z @ e92107fb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
 |---|---|---|---|---|---|
 | run_db_play__place_bearers_fire_whole | **red** (exit 1) | 166 | 4.5 | 0 | 0 |
 | run_db_play__place_bearers_fire | **red** (exit 1) | 151 | 4.5 | 0 | 0 |
-| run_db_play__place_bearers_fire_whole_probe | **red** (exit 1) | 161 | 4.5 | 0 | 0 |
+| run_db_play (a copy that only prints why; my probe) | **red** (exit 1) | 161 | 4.5 | 0 | 0 |
 
 
 
@@ -45,7 +48,7 @@ region settlement hamlet_3 "Fenothas" at (-540, 240): timber, cross round timber
 PLAY_FAIL no mouth
 ```
 
-### run_db_play__place_bearers_fire_whole_probe: 10 lines
+### run_db_play (a copy that only prints why; my probe): 10 lines
 ```
 PLAY_PROBE idea bearers_fire: { "group": "dead", "body": "barrow_wight", "frame": "shaft", "boss": "barrow_king", "faction": "restless_dead", "kind": "barrow", "culture": ["steppe_riders", 620], "lord": "bowls", "choice": "rest", "way_out": ["hoist", "[@interact] Climb out by the bearers\'
 PLAY_PROBE idea undermining: { "group": "rock", "body": "cave_troll", "frame": "rift", "boss": "pillar_troll", "faction": "goblins", "kind": "mine", "culture": ["", 0], "lord": "pillars", "choice": "seal_it_in", "way_out": ["climb", "[@interact] Climb out over the fallen roof", "Daylight 
@@ -59,7 +62,7 @@ PLAY_PROBE after, no lords: ["", "", "", "", "", "", "", "", "", "made_pumps_1",
 PLAY_FAIL no mouth
 ```
 
-### run_db_play__place_bearers_fire_whole_probe: failing lines
+### run_db_play (a copy that only prints why; my probe): failing lines
 ```
 Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
 
