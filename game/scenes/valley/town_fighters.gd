@@ -611,6 +611,12 @@ func _alarm(rec: Dictionary, victim: ValleyResidents.Agent, killing := false) ->
 	var saw: Array = rec.get("witnesses", [])
 	var keeper := InnDeedsBridge.keeper(s)
 	var room := killing and _in_hall(victim.pos)
+	if not planted_keeper_walks:                      # nobody finishes a tune, a habit or a quarrel over a blow that falls beside them
+		for x: ValleyResidents.Agent in res.agents:
+			var h: Variant = res.external_hold.get(x.eid, null)
+			if h is Dictionary and ((h as Dictionary).has("habits") or (h as Dictionary).has("matters")) and (x.pos.distance_to(hero) <= SEEN_NEAR_M or room and _in_hall(x.pos)):
+				res.external_hold.erase(x.eid)
+				x.pose_kind = &""
 	var near: Array = res.agents.filter(func(x: ValleyResidents.Agent) -> bool:
 		return x != victim and x.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK] and not rows.has(x.eid) and not runs.has(x.eid) \
 			and not x.hidden_as_duelist and not res.external_hold.has(x.eid) and not _is_guard(x))
@@ -755,11 +761,19 @@ func _empty_the_hall(dt: float) -> void:
 		if a.prop in CUPS and _in_hall(a.pos):       # nor does anybody stand there with one, the keeper as little as who walks out
 			a.prop = &""
 		if not (a.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK]) or rows.has(a.eid) or runs.has(a.eid) or a.hidden_as_duelist \
-				or res.external_hold.has(a.eid) or _is_guard(a) or _pid(a) == keeper and keeper != 0:
+				or res.external_hold.has(a.eid) or _is_guard(a):
+			continue
+		if _pid(a) == keeper and keeper != 0:      # held by a word with somebody when the blow fell, she heard no alarm: to her bar now, and she stays there
+			if _in_hall(a.pos) and not planted_keeper_walks and a.pos.distance_to(valley().player_actor.global_position) < BY_HER_BAR_M:
+				_run(a, res.places.anchor("inn_bar", "bar"), "bar")
+				return
 			continue
 		if _in_hall(a.pos) or _in_hall(Vector3(a.target.x, dead_floor_y(), a.target.y)):
 			_run(a, res.places.home(String(a.person.get("home", "")))["door"] as Vector2, "home")
 			return
+
+
+static var planted_keeper_walks := false      # op_lint: static ok, tests only (test_killing_in_the_hall KH3): as until 30 December
 
 
 func dead_floor_y() -> float:
@@ -844,6 +858,10 @@ func _get_away(a: ValleyResidents.Agent, from: Vector3) -> void:
 		if _res().nav != null and _res().nav.box_index_at(to, 0.4) >= 0:
 			continue
 		var d := to.distance_to(Vector2(from.x, from.z)) - absf(turn)
+		for y: Dictionary in runs.values():                    # nobody stops where another already stops
+			var end: PackedVector2Array = y["way"]
+			if y["a"] != a and not end.is_empty() and end[end.size() - 1].distance_to(to) < APART_M + 0.2:
+				d -= 1.5
 		if d > best_d:
 			best = to
 			best_d = d
@@ -910,6 +928,7 @@ func _run_on(x: Dictionary, res: ValleyResidents, hero: RigActor, dt: float) -> 
 			res.back_to_day(a)
 		return
 	x["v"] = move_toward(float(x["v"]), RUN_MPS * (0.8 if a.age == "elder" else 1.0), 7.0 * dt)
+	here = _behind_whom(x, here, way[int(x["i"])], dt)
 	var step := float(x["v"]) * dt
 	while step > 0.0 and int(x["i"]) < way.size():
 		var wp := way[int(x["i"])]
@@ -925,6 +944,61 @@ func _run_on(x: Dictionary, res: ValleyResidents, hero: RigActor, dt: float) -> 
 			a.yaw = PathWalk.turn(a.yaw, atan2(dir.x, dir.y), dt)
 	a.pos = res.places.ground(here)
 	a.speed_now = float(x["v"])
+
+
+const APART_M := 0.54                 # between two who run: shoulder at shoulder, a press and no queue, but nobody in the other
+const SQUEEZE_S := 1.5                # so long he lets others go first; then he pushes past them, so that no door stays shut by two
+static var planted_through_each_other := false      # op_lint: static ok, tests only (test_killing_in_the_hall KH9): as it was until 30 December
+
+
+## Many run for one door: whoever has another close before him runs no faster than that one, waits while he is in his back, and steps
+## aside where there is room. Of two who are in each other's way the one with the shorter way left goes first. Where he is now.
+func _behind_whom(x: Dictionary, here: Vector2, wp: Vector2, dt: float) -> Vector2:
+	if planted_through_each_other:
+		return here
+	var a: ValleyResidents.Agent = x["a"]
+	var dir := (wp - here).normalized()
+	var left := _way_left(x, here)
+	var waits := false
+	var aside := Vector2.ZERO
+	for y: Dictionary in runs.values():
+		var b: ValleyResidents.Agent = y["a"]
+		var off := Vector2(b.pos.x, b.pos.z) - here
+		var d := off.length()
+		if b == a or d > APART_M + 0.4 or absf(b.pos.y - a.pos.y) > 1.0:
+			continue
+		var his := _way_left(y, here + off)
+		var first := his > left or his == left and b.eid > a.eid
+		if off.dot(dir) < -0.1 * d or first and d >= APART_M:
+			continue
+		if d < APART_M:
+			waits = waits or not first            # (who goes first does not stop for one who waits: he runs round him)
+			aside -= off / d if d > 0.02 else dir.orthogonal()
+		else:
+			x["v"] = minf(float(x["v"]), maxf(float(y["v"]), 0.8))
+	if not waits:
+		x["squeeze"] = 0.0
+		return _aside(here, aside, dt)
+	x["squeeze"] = float(x.get("squeeze", 0.0)) + dt
+	if float(x["squeeze"]) > SQUEEZE_S:
+		return here
+	x["v"] = 0.0
+	return _aside(here, aside, dt)
+
+
+func _aside(here: Vector2, off: Vector2, dt: float) -> Vector2:
+	var to := here + off.limit_length(1.0) * 2.4 * dt
+	var nav := _res().nav
+	return to if nav == null or nav.box_index_at(to, 0.2) < 0 else here
+
+
+func _way_left(x: Dictionary, here: Vector2) -> float:
+	var way: PackedVector2Array = x["way"]
+	var m := 0.0
+	for i in range(int(x["i"]), way.size()):
+		m += here.distance_to(way[i])
+		here = way[i]
+	return m
 
 
 ## As _say, for somebody who stands in their own figure.

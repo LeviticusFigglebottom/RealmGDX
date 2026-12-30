@@ -251,6 +251,10 @@ func _one_person(world: Node3D) -> void:
 	(PersonFoe.rows()["bandit"] as Dictionary).erase("_one")
 	_ok("PF10 a row's own seed is one person everywhere", free[0] != free[1] and one == [4711, 4711], "%s, without it %s" % [str(one), str(free)])
 	(r["sculpt"] as Dictionary)["hair_style"] = "bald"
+	(r["sculpt"] as Dictionary)["beard"] = "none"             # (a full beard's whiskers stand out beside the ear and were measured for it)
+	(r["sculpt"] as Dictionary)["ears"] = "hidden"
+	var none := _ears(PersonFoe._describe(r, 4711)["desc"] as Dictionary)
+	(r["sculpt"] as Dictionary).erase("ears")
 	var whole := _ears(PersonFoe._describe(r, 4711)["desc"] as Dictionary)
 	var cut := {}
 	for side: String in ["l", "r"]:
@@ -258,8 +262,9 @@ func _one_person(world: Node3D) -> void:
 		cut[side] = _ears(PersonFoe._describe(r, 4711)["desc"] as Dictionary)
 	var l: Vector2 = cut["l"]
 	var rt: Vector2 = cut["r"]
-	_ok("PF10b the ear that is gone is his own left or right, the other stays", absf(whole.x - whole.y) < 0.004 and l.y < whole.y - 0.008 and absf(l.x - whole.x) < 0.002
-		and rt.x < whole.x - 0.008 and absf(rt.y - whole.y) < 0.002, "metres out, right and left: whole %s, left gone %s, right gone %s" % [str(whole), str(l), str(rt)])
+	_ok("PF10b the ear that is gone is his own left or right, the other stays", absf(whole.x - whole.y) < 0.004 and whole.x > none.x + 0.006 and whole.y > none.y + 0.006
+		and l.y < none.y + 0.003 and absf(l.x - whole.x) < 0.002 and rt.x < none.x + 0.003 and absf(rt.y - whole.y) < 0.002,
+		"metres out, right and left: no ears %s, whole %s, left gone %s, right gone %s" % [str(none), str(whole), str(l), str(rt)])
 	var bare := FigureSpec.from_desc(PersonFoe._describe(r, 4711)["desc"] as Dictionary, FigureOps.new())
 	r["wear"] = {"back": "axe", "belt": ["purse", "dirk"]}
 	var hung := FigureSpec.from_desc(PersonFoe._describe(r, 4711)["desc"] as Dictionary, FigureOps.new())

@@ -58,7 +58,8 @@ func _before(at: Vector3, m := 1.1) -> void:
 		LJ.stand(v, at + Vector3(sin(k * TAU / 8.0), 0.0, cos(k * TAU / 8.0)) * m, at)
 		await _physics(3)
 		var p := v.player_actor.global_position
-		if Vector2(p.x - at.x, p.z - at.z).length() < m + 0.3:
+		var bar := HitSweeper.world_blocks(v.player_actor.get_world_3d().direct_space_state, p + Vector3.UP * 1.1, at + Vector3.UP * 0.9, [v.player_actor.get_rid()] as Array[RID], 0.45)
+		if Vector2(p.x - at.x, p.z - at.z).length() < m + 0.3 and not bar:        # (a post between them stops a blade: from another side, then)
 			break
 	_look(at)
 	await _physics(2)
@@ -410,11 +411,12 @@ func _unmet() -> void:
 		ok("TD10", false, "somebody of the town is in no book yet, or this row proves nothing")
 		return
 	var key := (unmet[0] as ValleyResidents.Agent).key
-	for _h in 14:                                 # till they are about
+	for _h in 40:                                 # till they are about, into the next day if it must be (14 hours ended at five in the morning, indoors)
 		if res.agent(key).phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK] and not res.external_hold.has(res.agent(key).eid):
 			break
 		ValleyOrientation.pass_minutes(v, 60)
 		await _physics(60)
+	print("INFO the save is made with %s at phase %s, minute %d" % [key, res.agent(key).phase, int(v.session.deeds.store.tick) % 1440])
 	v.action_quick_save(true)
 	await _physics(5)
 
