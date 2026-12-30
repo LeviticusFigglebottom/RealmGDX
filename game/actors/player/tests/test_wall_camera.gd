@@ -211,6 +211,7 @@ func _run() -> void:
 							boxes.append({box = AABB(at + (m[0] as Vector3) - (m[1] as Vector3) * 0.5, m[1]).grow(0.02), host = null, gone = 0.0})
 						if not boxes.is_empty():
 							v.blocks[1] = boxes
+						v.furnish(hall, at.y, at, 6.0)             # (without its lights it knows no lens, and nothing goes)
 						pc.enter_interior(v)
 					pc.lock.providers.append(func(_slot: int) -> Array: return [_row] if not _row.is_empty() else [])
 					var feet := pc.actor.global_position
