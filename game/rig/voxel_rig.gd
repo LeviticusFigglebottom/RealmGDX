@@ -57,7 +57,7 @@ const SHIELD_MOUNT := Vector3(-0.40, -1.9, 0.0)
 ## (kite, heater) hangs on the back, face out, its top edge below the helmet's rim, on a strap across the chest; a
 ## buckler stays on the left fist for the staff and hangs at the left of the belt for the bow. It goes back to the arm
 ## (or fist) when the stance does. Snapped at the stance change (combat-anim may give it a short move later).
-const SLING_STANCES: Array[StringName] = [&"bow_draw", &"staff_channel"]
+const SLING_STANCES: Array[StringName] = [&"bow_draw", &"staff_channel", &"blade_2h", &"heavy_2h", &"polearm"]
 const SLING_GAP := 0.6           # voxels between the back (or hip) and the shield's back
 const SLING_DROP := 0.5          # voxels from the top of the back down to the shield's top edge
 ## Degrees the shield hangs across the back, its top toward his left shoulder blade, along the strap. The kite more
@@ -961,6 +961,13 @@ func _cloak_step(dt: float) -> void:
 		return
 	_hip_p = Vector3.INF
 	var now := _cloak_dry()
+	if _cloak_laid and absf(_hem_turn) + absf(_hem_side) + absf(_hem_twist) > 0.002:      # its lower half goes after the upper one
+		var s: Dictionary = _sway[CLOAK_LOW]
+		var down := (s.tip as Vector3) - (s.at as Vector3)
+		var at := now * ((s.at as Vector3) + down * FigureBody.CLOAK_GOES)
+		var bend := Basis((now.basis * down.cross(s.free as Vector3)).normalized(), _hem_turn) * Basis((now.basis * (s.free as Vector3)).normalized(), _hem_side) \
+			* Basis((now.basis * down).normalized(), _hem_twist)
+		now = Transform3D(bend, at - bend * at) * now
 	if _hem_was != now:
 		_hem_was = now
 		_put_bone(HEM_BONE, now)
@@ -1147,6 +1154,46 @@ var _cloak_at := Vector3.INF
 var _cloak_goes := 0.0                     # how fast he goes (m/s, eased)
 static var CLOAK_LEGS := [["upper_leg_r", "lower_leg_r", "foot_r"], ["upper_leg_l", "lower_leg_l", "foot_l"]].map(
 	func(leg: Array) -> Array: return leg.map(func(b: String) -> int: return FigureOps.bone_index(StringName(b))))
+## In a leap the cloth is late: it lies to his back as he goes up, the air gets under it as he falls, its hem last of all, and after
+## the landing it swings in again past where it hangs. (Its lag alone drew it along its own length: it stood off like a board.)
+const LIFT_M := 0.34                       # how far the air holds its hem off him in a fall
+const LIFT_AT := Vector2(0.9, 3.6)         # m/s down: from here, and all of it
+const LIFT_K := 70.0                       # 1/s2: how fast it goes there ...
+const LIFT_C := 9.5                        # ... and how soon it is still
+const HEM_BENDS := 1.5                     # rad for each metre
+static var cloak_board := false            # a planted fault: no air under it (test_cloak_falls)
+var _cloak_lift := 0.0
+var _cloak_lift_v := 0.0
+var _hem_late := 0.0
+var _hem_turn := 0.0
+var _hem_side := 0.0                      # it swings to a side and turns on itself: seen from behind it was a board
+var _hem_twist := 0.0
+var _yaw_was := INF
+var _flaps_t := 0.0
+
+
+func _cloak_air(dt: float, vy: float) -> void:
+	var held := maxf(cloak_heavy, 1.0 if astride or _pinned or cloak_board else 0.0)
+	var want := LIFT_M * (smoothstep(LIFT_AT.x, LIFT_AT.y, -vy) - 0.35 * smoothstep(LIFT_AT.x, LIFT_AT.y, vy)) * (1.0 - held)
+	var n := maxi(1, ceili(minf(dt, 0.1) * 120.0))
+	var h := minf(dt, 0.1) / n
+	for i in n:
+		_cloak_lift_v += ((want - _cloak_lift) * LIFT_K - _cloak_lift_v * LIFT_C) * h
+		_cloak_lift += _cloak_lift_v * h
+	_hem_late = lerpf(_hem_late, _cloak_lift, 1.0 - exp(-7.0 * dt))
+	_flaps_t += dt * lerpf(3.0, 9.0, clampf(_cloak_goes / 5.0, 0.0, 1.0))
+	var wave := 0.10 * sin(_flaps_t) * smoothstep(1.0, 5.0, _cloak_goes) * (1.0 - held)
+	# As he turns it stays behind, and as he goes or falls the air takes one side of it after the other.
+	var yaw := global_rotation.y if is_inside_tree() else 0.0
+	var turned := clampf(angle_difference(_yaw_was, yaw) / dt, -8.0, 8.0) if dt > 0.0 and is_finite(_yaw_was) else 0.0
+	_yaw_was = yaw
+	var flies := maxf(smoothstep(1.0, 5.0, _cloak_goes), smoothstep(0.03, 0.15, _hem_late)) * (1.0 - held)
+	var soft := 1.0 - exp(-7.0 * dt)
+	_hem_side = lerpf(_hem_side, (0.09 * sin(_flaps_t * 0.5) * flies + 0.03 * turned) * (1.0 - held), soft)
+	_hem_twist = lerpf(_hem_twist, (0.20 * sin(_flaps_t * 0.5 + 1.1) * flies - 0.04 * turned) * (1.0 - held), soft)
+	_hem_turn = clampf(HEM_BENDS * (0.5 * _cloak_lift + _hem_late) + wave + 0.5 * absf(_hem_twist), 0.0, 0.9)
+
+
 func _cloak_hangs(dt: float) -> void:
 	var w := clampf(_aim.z, 0.0, 1.0)
 	var room := 1.0 if _full else _blow          # near by it makes room whatever he does; further off, while he fights
@@ -1178,12 +1225,13 @@ func _cloak_hangs(dt: float) -> void:
 		if dt > 0.0 and is_inside_tree():
 			var gone := global_position.distance_to(_cloak_at)
 			_cloak_goes = lerpf(_cloak_goes, gone / dt if gone < 1.0 else 0.0, minf(dt * 8.0, 1.0))
+			_cloak_air(dt, (global_position.y - _cloak_at.y) / dt if gone < 1.0 else 0.0)
 			_cloak_at = global_position
 		var opens := 0.0 if astride or cloak_flaps else CLOAK_GOING.x * minf(_cloak_goes / CLOAK_GOING.y, 1.0)
 		# Pushed out at once, it falls back in its own time: with every step it swung out and in by a foot, like a door.
 		_cloak_off = _cloak_want.max(Vector2(opens, opens)).max(_cloak_off.lerp(_cloak_want, 1.0 - exp(-dt / CLOAK_FALLS_S))) if _cloak_off.x >= 0.0 and not cloak_flaps else _cloak_want
-		var hem := _cloak_off.x
-		var out := _cloak_off.y
+		var hem := maxf(_cloak_off.x + _cloak_lift, minf(_cloak_off.x, _cloak_want.x))
+		var out := maxf(_cloak_off.y + _cloak_lift * 0.35, minf(_cloak_off.y, _cloak_want.y))
 		if cloak_heavy > 0.0:
 			hem = lerpf(hem, minf(hem, CLOAK_HEAVY * S), cloak_heavy)
 			out = lerpf(out, minf(out, CLOAK_HEAVY * S), cloak_heavy)
@@ -2000,7 +2048,7 @@ func sling(stance: StringName) -> void:
 	var to := home
 	if stowed:
 		to = &"shield_back"
-	elif stance == &"bow_draw" or (stance == &"staff_channel" and home == &"shield_l"):
+	elif stance in [&"bow_draw", &"blade_2h", &"heavy_2h", &"polearm"] or (stance == &"staff_channel" and home == &"shield_l"):
 		to = &"shield_back" if home == &"shield_l" else &"buckler_belt"
 	if not sockets.has(to):
 		to = home

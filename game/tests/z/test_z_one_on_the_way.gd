@@ -27,6 +27,7 @@ func _ok(id: String, cond: bool, what: String, detail: Variant = "") -> void:
 
 
 func _initialize() -> void:
+	RoomsSwitch.new_journeys = RoomsSwitch.OLD      # this suite asks for the words at the old Flagon's own door; new journeys have the open hall there (people, 29 December)
 	_go.call_deferred()
 
 

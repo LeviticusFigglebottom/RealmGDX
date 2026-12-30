@@ -10,6 +10,7 @@ extends RefCounted
 ## Dice are RealmRng STREAM_PLR_GAMBLE by night, round, seat and throw: thrown again after a load, they fall the same way.
 
 const _ThemeData = preload("res://themes/theme_data.gd")
+const _ScreenWords = preload("res://ui/kit/screen_words.gd")
 const DATA_SUB := "towns/evening.json"
 const SALT := 0x4E90
 const SEASONS := ["spring", "summer", "autumn", "winter"]
@@ -28,6 +29,8 @@ static func num(key: String) -> float:
 
 
 static func word(key: String, args: Dictionary = {}) -> String:
+	if key == "met_prompt":
+		return _ScreenWords.raw("town.evening.met_prompt", args)
 	return VoiceWords.fill(String((doc().get("words", {}) as Dictionary).get(key, "")), args)
 
 

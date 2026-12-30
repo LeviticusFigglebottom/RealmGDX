@@ -523,7 +523,7 @@
     {
       "key": "gameplay.gore",
       "type": "enum",
-      "default": "low",
+      "default": "full",
       "values": [
         "off",
         "low",
@@ -533,7 +533,7 @@
       "scope": "per_player",
       "per_player": true,
       "legacy_key": "content.gore",
-      "doc": "Per-player gore presentation level (off = bloodless/empty cages; low = dried stains and bones; full = fresh blood and gibs; never on children). Exact match to game/scenes/inn/player_prefs.gd (GORE, default low, legacy key content.gore). Purely presentation; never affects sim hash."
+      "doc": "Per-player gore presentation level (off = no blood at all, empty cages; low = about half the blood in a fight, dried stains and bones elsewhere; full = all of it; never on children). Default full since 2026-12-29 (owner: blood and gore wanted). Exact match to game/scenes/inn/player_prefs.gd (GORE, legacy key content.gore). Purely presentation; never affects sim hash."
     },
     {
       "key": "gameplay.quest_marks",

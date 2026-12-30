@@ -704,7 +704,7 @@ func _hat(gr: FigureGear, kind: String) -> void:
 			if kind == "mitre":
 				o.box(HEAD, au, _at(0, 8.0, 3.0), Vector3(1.0, 0.28, 3.0), 0.0, {mode = FigureOps.PAINT, only = cm})
 				for sd: int in [-1, 1]:
-					o.box(HEAD, cm, _at(sd * 0.9, 3.0, -3.4), Vector3(0.45, 2.6, 0.13), 0.0)
+					o.loft(HEAD, cm, 0, 3, [[h + 0.6, sd * 1.25, -4.75, 0.68, 0.2], [h + 3.2, sd * 1.1, -4.6, 0.62, 0.2], [h + 5.6, sd * 0.95, -3.7, 0.55, 0.22]], {shade = 0.1})      # the two bands hang over the hair, not in it
 			else:
 				for i in 5:
 					var x := -1.6 + i * 0.8

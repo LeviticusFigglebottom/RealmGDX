@@ -270,8 +270,11 @@ var _deeds: Dictionary = {}                     # data/audio/deeds.json: when ->
 var _prefs: ClientPrefsStore = null
 var _active_slot: int = 0
 var _slot_event_seq: Dictionary = {}            # slot (int) -> isolated per-slot counter
+var _pitch_hashes: Dictionary = {}              # tag/cue -> RealmRng.hash_string(tag)
+var _mount_hashes: Dictionary = {}              # cue: StringName -> RealmRng.hash_string("mount:" + String(cue))
 var _sim_clock: float = 0.0
 var _event_log: Array[Dictionary] = []
+var _event_log_head: int = 0
 
 # Attached system registries (idempotent, keyed for clean detachment)
 var _actors: Dictionary = {}                    # actor_iid (int) -> Dictionary
@@ -383,9 +386,28 @@ func _ensure_sound_bank() -> SoundBank:
 func _next_pitch(tag: String, slot: int, base_pitch: float = 1.0, jitter: float = 0.04) -> float:
 	var n: int = int(_slot_event_seq.get(slot, 0)) + 1
 	_slot_event_seq[slot] = n
-	var u := RealmRng.draw_f01(bridge_seed, slot, RealmRng.STREAM_CNT_TEXT, RealmRng.hash_string(tag), n)
+	var h: int
+	if _pitch_hashes.has(tag):
+		h = int(_pitch_hashes[tag])
+	else:
+		h = RealmRng.hash_string(tag)
+		_pitch_hashes[tag] = h
+	var u := RealmRng.draw_f01(bridge_seed, slot, RealmRng.STREAM_CNT_TEXT, h, n)
 	var p := base_pitch + (u * 2.0 - 1.0) * jitter
 	return clampf(p, 0.4, 2.5)
+
+
+func _next_mount_pitch(cue: StringName, slot: int, base_pitch: float, jitter: float) -> float:
+	var n: int = int(_slot_event_seq.get(slot, 0)) + 1
+	_slot_event_seq[slot] = n
+	var h: int
+	if _mount_hashes.has(cue):
+		h = int(_mount_hashes[cue])
+	else:
+		h = RealmRng.hash_string("mount:" + String(cue))
+		_mount_hashes[cue] = h
+	var u := RealmRng.draw_f01(bridge_seed, slot, RealmRng.STREAM_CNT_TEXT, h, n)
+	return clampf(base_pitch + (u * 2.0 - 1.0) * jitter, 0.4, 2.5)
 
 
 func _play_people(cue: StringName, pos: Vector3, slot: int, pitch: float, vol_db: float, ctx: Dictionary) -> Dictionary:
@@ -396,14 +418,20 @@ func _play_people(cue: StringName, pos: Vector3, slot: int, pitch: float, vol_db
 	return _ensure_sound_bank().play_3d(cue, pos, SoundBank.BUS_SFX, bridge_seed, slot, pitch, vol_db)
 
 
+func _push_event_log(rec: Dictionary) -> void:
+	if _event_log.size() < MAX_BRIDGE_LOG:
+		_event_log.append(rec)
+	else:
+		_event_log[_event_log_head] = rec
+		_event_log_head = (_event_log_head + 1) % MAX_BRIDGE_LOG
+
+
 func _record_bridge_event(category: StringName, receipt: Dictionary, extra: Dictionary = {}) -> Dictionary:
 	var rec := receipt.duplicate(false)
 	rec["category"] = category
 	for k: Variant in extra.keys():
 		rec[k] = extra[k]
-	_event_log.append(rec)
-	if _event_log.size() > MAX_BRIDGE_LOG:
-		_event_log.pop_front()
+	_push_event_log(rec)
 	bridge_event.emit(rec)
 	return rec
 
@@ -858,11 +886,18 @@ func _shove_sound(by: RigActor, pos: Vector3, slot: int) -> void:
 ## than a footfall. Recorded as category &"mount" with the cue.
 func on_mount_sound(cue: StringName, pos: Vector3, slot: int = -1, vol_db: float = 0.0, max_distance: float = 24.0,
 		pitch: float = 1.0, jitter: float = 0.04) -> Dictionary:
-	var bank := _ensure_sound_bank()
+	var bank := sound_bank if (sound_bank != null and not sound_bank._entries.is_empty()) else _ensure_sound_bank()
 	var eff_slot := _active_slot if slot < 0 else slot
-	var p := _next_pitch("mount:" + String(cue), eff_slot, pitch, jitter)
+	var p := _next_mount_pitch(cue, eff_slot, pitch, jitter)
 	var r := bank.play_3d(cue, pos, SoundBank.BUS_SFX, bridge_seed, eff_slot, p, vol_db, max_distance)
-	return _record_bridge_event(&"mount", r, {"cue": cue, "pitch": p, "vol_db": vol_db})
+	var rec := r.duplicate(false)
+	rec["category"] = &"mount"
+	rec["cue"] = cue
+	rec["pitch"] = p
+	rec["vol_db"] = vol_db
+	_push_event_log(rec)
+	bridge_event.emit(rec)
+	return rec
 
 
 ## creatures: an animal's call or footfall (CreatureVoices). Exact cue names from game/audio/creature_sounds.json; the
@@ -1764,13 +1799,19 @@ func detach_all() -> void:
 
 func event_log() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	for d: Dictionary in _event_log:
-		out.append(d.duplicate(false))
+	var n := _event_log.size()
+	if _event_log_head == 0 or n < MAX_BRIDGE_LOG:
+		for d: Dictionary in _event_log:
+			out.append(d.duplicate(false))
+	else:
+		for i in n:
+			out.append(_event_log[(_event_log_head + i) % n].duplicate(false))
 	return out
 
 
 func clear_event_log() -> void:
 	_event_log.clear()
+	_event_log_head = 0
 
 
 func attached_counts() -> Dictionary:

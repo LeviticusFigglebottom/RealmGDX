@@ -155,6 +155,9 @@ var run_w := 0.0
 var crouch_w := 0.0
 var sit_w := 0.0
 var air_w := 0.0
+var air_lag := 0.0            # -1 rising .. +1 falling, eased: how far what he holds lags behind his body (the first person's too)
+var _leap_run := 0.0           # how much of a run he took off at
+var _leap_side := 0            # +1 his right knee leads, -1 his left; 0 not chosen yet
 var land_t := 0.0
 var land_k := 0.0
 var block_w := 0.0
@@ -170,6 +173,8 @@ var foot_plant_pulse := 0.0   # 0..1 impulse that spikes on each foot plant and 
 var last_foot_planted := FOOTSTEP_NONE
 var footstep_seq := 0         # monotonic counter incremented on every left/right foot plant
 var _pending_footstep := FOOTSTEP_NONE
+var hips_drawn := Vector3.INF  # how far his hips were from their rest when he was felled (RigActor._topple)
+var _fell_from := {}          # the pose he was in when he was felled
 var _limp := {}               # bone -> [angle Vector3, velocity Vector3] (death spring lag)
 var _was_floor := true
 var _last_clip := &""
@@ -219,6 +224,7 @@ var _mclip_mirror := false    # the clip is authored from her left side; from he
 ## places the foot (pose key `step`: x metres forward, y metres off the ground, z metres the back foot drags up).
 const STEP_LIGHT_M := 0.36
 const STEP_HEAVY_M := 0.52
+const LAG_VOX := 1.3              # voxels his hands sink or rise with what they hold in a leap
 const STEP_OUT_S := 0.15         # seconds the foot is in the air going out (a heavy 1.4 times)
 const STEP_BACK_S := 0.24
 const STEP_LIFT_M := 0.07
@@ -325,6 +331,7 @@ func dodge_kind() -> StringName:
 ## The body starts to fall: `local_dir` the way the blow pushed it (figure frame), `weight` the blow's weight.
 func begin_death(local_dir: Vector3, weight: float) -> void:
 	death_weight = weight
+	_fell_from = _last.duplicate()
 	_death_t = 0.0
 	_fell = false
 	var d := local_dir.normalized() if local_dir.length() > 0.01 else Vector3(0, 0, -1)
@@ -386,7 +393,7 @@ func _step_legs(p: Dictionary, dead: bool) -> void:
 		p.erase(k)                        # (a cross-fade brings the last pose's along)
 	var w := leg_w * (1.0 - sit_w) * (1.0 - air_w) * (1.0 - ride_w) * (1.0 - authored_w) * (1.0 - yield_w) * (1.0 - swim_w)
 	if dead or _mclip != &"" or (fsm != null and fsm.state in [ActionFSM.State.DODGE, ActionFSM.State.DOWNED, ActionFSM.State.YIELDED]):
-		w = 0.0
+		w = 0.0                           # (one who dies: his hips go on from where they were, _death)
 	if w < 0.002:
 		return
 	var u := fposmod((phase - PI * 0.5) / TAU, 1.0)       # the right foot is set down at phase PI / 2
@@ -537,7 +544,7 @@ func evaluate(dt: float) -> Dictionary:
 			p[&"step_l"] = _climb_soles[2]
 	standing *= (1.0 - leg_w) * (1.0 - sit_w) * (1.0 - air_w) * (1.0 - ride_w) * (1.0 - authored_w) * (1.0 - swim_w) * (1.0 if plant_on else 0.0)
 	if not (fsm != null and fsm.state == ActionFSM.State.DODGE and p.has(&"step_w")):
-		plant_w = standing if dt <= 0.0 else lerpf(plant_w, standing, 1.0 - exp(-16.0 * dt))
+		plant_w = standing if dt <= 0.0 or dead and death_eases else lerpf(plant_w, standing, 1.0 - exp(-16.0 * dt))
 	if plant_w > 0.001:
 		# How far the body may sink onto its legs: a little, but deep in a heavy two-handed blow or a spear's lunge.
 		var deep := fsm != null and fsm.is_attack() and ((fsm.heavy and _last_weapon_stance in TWO_HAND_STANCES) or (_last_weapon_stance == &"polearm" and fsm.dir == &"thrust"))
@@ -671,7 +678,14 @@ func _base(dt: float) -> Dictionary:
 	crouch_w = lerpf(crouch_w, 1.0 if crouch and sit == &"" else 0.0, 1.0 - exp(-12.0 * dt))
 	sit_w = lerpf(sit_w, 1.0 if (sit != &"" or ride) else 0.0, 1.0 - exp(-6.0 * dt)) if sit_to < 0.0 else sit_to
 	ride_w = lerpf(ride_w, 1.0 if ride else 0.0, 1.0 - exp(-8.0 * dt))
-	air_w = lerpf(air_w, 0.0 if on_floor else 1.0, 1.0 - exp(-(14.0 if on_floor else 9.0) * dt))
+	air_w = lerpf(air_w, 0.0 if on_floor else 1.0, 1.0 - exp(-14.0 * dt))
+	if _was_floor and not on_floor:
+		_leap_run = clampf(speed / g.g(&"run_speed", 4.6), 0.0, 1.0)
+		_leap_side = 0
+	# (what he holds lags behind him: it sinks as he goes up, comes up as he falls, and sinks again under the landing)
+	air_lag = lerpf(air_lag, (-1.0 * sin(land_t / style.t(&"land_time", 0.3) * PI) * land_k if on_floor and land_t > 0.0 else 0.0) if on_floor else clampf(-vy / 3.6, -1.0, 1.4), 1.0 - exp(-13.0 * dt))
+	if absf(air_lag) < 0.002:
+		air_lag = 0.0
 	if on_floor and not _was_floor and -vy > style.t(&"land_min_speed", 2.0):
 		land_t = style.t(&"land_time", 0.3)
 		land_k = clampf(maxf(-vy / 6.0, landing_impact), 0.3, 1.0)
@@ -811,11 +825,8 @@ func _base(dt: float) -> Dictionary:
 			p[&"gear_ik"] = Vector3(0.0, _ride_string, 0.0)      # in the saddle the off hand has the reins, not a haft
 			if not _ride_loose:
 				p[&"reins"] = Vector3.ONE              # and an empty hand closes on them (VoxelRig)
-	# In the air: tuck while rising, spread while falling.
 	if air_w > 0.001:
-		var fall_k := clampf(0.5 - vy / 4.0, 0.0, 1.0)
-		var ap := _lerp_pose(style.pose(&"jump"), style.pose(&"fall"), fall_k)
-		_blend_into(p, ap, air_w, false)
+		_blend_into(p, _leap_pose(p), air_w, false)
 	if land_t > 0.0:
 		# (The knees give over the first LAND_IN seconds: all of it in the tick he touched dropped the whole body 0.3 m.)
 		var whole := style.t(&"land_time", 0.3)
@@ -851,6 +862,15 @@ func _stance_spec(ws: StringName) -> Dictionary:
 		sp = _shooter_spec(sp)
 	if block_w > 0.0:
 		sp = RigPoseKit.mix(sp, _block_spec(ws), block_w)
+	if air_lag != 0.0 and attack_w < 0.5:
+		sp = sp.duplicate()
+		for sd: String in ["r", "l"]:
+			if sp.has(sd):
+				var arm: Dictionary = (sp[sd] as Dictionary).duplicate()
+				for key: String in ["fist", "wrist"]:
+					if arm.has(key):
+						arm[key] = (arm[key] as Vector3) + Vector3(0.0, air_lag * LAG_VOX, -0.35 * absf(air_lag))
+				sp[sd] = arm
 	return sp
 
 
@@ -1009,6 +1029,64 @@ func _stance(p: Dictionary, dt: float) -> void:
 				_add(p, b, (sp[b] as Vector3) * w * (S if b == &"hips_offset" else 1.0) * (1.0 - sit_w))
 
 
+const DEATH_IN_S := 0.14           # s in which the legs and the hips go from where they were into the fall
+## The ways the dead lie: for the arm toward the blow and the other one [how far out from his side, which way its elbow bends (-90 in
+## toward him, +90 away over his head), how far it bends], and the knees [fallen aside, bent]. Which, and which side it is, by his own
+## seed and the blow (`lies_as`, `lies_left`). Never both arms stretched out: that is a man on a cross.
+const LIES_ON_BACK := [
+	[[16.0, -58.0, 98.0], [44.0, 84.0, 26.0], [0.0, 0.0], [30.0, 58.0]],         # a hand on the belly
+	[[112.0, 84.0, 78.0], [9.0, -80.0, 16.0], [26.0, 50.0], [0.0, 0.0]],         # an arm bent by his head
+	[[14.0, -56.0, 84.0], [104.0, 84.0, 92.0], [0.0, 0.0], [20.0, 34.0]],        # the one and the other
+	[[8.0, -84.0, 30.0], [38.0, 84.0, 48.0], [34.0, 66.0], [6.0, 10.0]]]         # both low, a knee far aside
+const LIES_ON_FACE := [
+	[[108.0, 84.0, 88.0], [6.0, -80.0, 12.0], [32.0, 62.0], [0.0, 0.0]],
+	[[5.0, -80.0, 12.0], [46.0, 84.0, 58.0], [0.0, 0.0], [26.0, 48.0]],
+	[[92.0, 86.0, 112.0], [6.0, -80.0, 20.0], [0.0, 0.0], [14.0, 20.0]]]
+var lies_as := 0                   # his own seed (RigActor._topple)
+var lies_left := false             # the blow came from his left
+static var lies_alike := false     # a planted fault: all with both arms out along the ground
+
+
+## An arm of one who lies, in degrees: out from his side, its elbow turned so that it bends along the ground.
+static func _lying_arm(left: bool, how: Array) -> Array:
+	var k := 1.0 if left else -1.0
+	var up := (Basis(Vector3.BACK, deg_to_rad(float(how[0]) * k)) * Basis(Vector3.UP, deg_to_rad(float(how[1]) * k))).get_euler()
+	return [Vector3(rad_to_deg(up.x), rad_to_deg(up.y), rad_to_deg(up.z)), Vector3(-float(how[2]), 0, 0)]
+
+
+const LEGS_SLOPE := 6.5
+static var legs_reach := true      # a planted fault (test_tpose_detector FEET): his heels stay a hand over the ground
+
+
+func _lying(on_back: bool) -> Dictionary:
+	var out := {torso = Vector3(-2, 0, 4), head = Vector3(-4 if on_back else -6, (34 if on_back else 42) * (1 if lies_as & 8 else -1), 0)}
+	var ways := LIES_ON_BACK if on_back else LIES_ON_FACE
+	var way: Array = ways[lies_as % ways.size()]
+	if lies_alike:
+		way = [[58.0, 0.0, 8.0], [40.0, 0.0, 8.0], [0.0, 0.0], [0.0, 0.0]]
+	for i in 2:
+		var left := (i == 0) == lies_left
+		var sd := "_l" if left else "_r"
+		var k := 1.0 if left else -1.0
+		var arm := _lying_arm(left, way[i])
+		out[StringName("upper_arm" + sd)] = arm[0]
+		out[StringName("lower_arm" + sd)] = arm[1]
+		out[StringName("hand" + sd)] = Vector3(0, (70.0 if (lies_as >> (4 + i)) & 1 else -25.0) * k, 0)          # a palm up, or down
+		var knee: Array = way[2 + i]
+		# (the hip joint lies a hand over the ground: the leg slopes down from it, or the heels hang in the air)
+		var down := Basis(Vector3.RIGHT, deg_to_rad((LEGS_SLOPE if on_back else -LEGS_SLOPE) if legs_reach else 0.0))
+		if float(knee[0]) > 0.0:
+			down = down * Basis(Vector3.BACK, deg_to_rad(float(knee[0]) * k)) * Basis(Vector3.UP, deg_to_rad(80.0 * k))
+		var th := down.get_euler()
+		out[StringName("upper_leg" + sd)] = Vector3(rad_to_deg(th.x), rad_to_deg(th.y), rad_to_deg(th.z))
+		out[StringName("lower_leg" + sd)] = Vector3(float(knee[1]), 0, 0)
+	return out
+
+
+static var death_unfolds := true   # a planted fault (test_tpose_detector LIES): he falls over kneeling and lies so
+static var death_eases := true     # a planted fault (test_tpose_detector FELLED): the whole pose changes in one tick, both arms fly out
+
+
 func _clip_layer(p: Dictionary, dt: float) -> void:
 	_high_step(dt)
 	var name := fsm.clip if fsm else &""
@@ -1050,7 +1128,9 @@ func _clip_layer(p: Dictionary, dt: float) -> void:
 						cp = _scaled(cp, 1.0 + deeper * tc.z, _on_line())
 				var fade := float(c.get("fade", 0.0))
 				var w := 1.0
-				if fade > 0.0 and name != &"death":
+				if name == &"death":                 # from how he stood or sat into the fall, and he stays in it
+					w = smoothstep(0.0, DEATH_IN_S, fsm.clip_t) if death_eases else 1.0
+				elif fade > 0.0:
 					w = clampf(fsm.clip_t / fade, 0.0, 1.0) * clampf((float(c.length) - fsm.clip_t) / fade, 0.0, 1.0)
 				if c.get("mask", &"upper") == &"upper":
 					_overlay(p, cp, w)
@@ -2079,6 +2159,8 @@ func _down_layer(p: Dictionary, dt: float) -> void:
 func mount_off() -> void:
 	_mclip = &""
 	getting_on = null
+	getting_down = null
+	down_walks = false
 	sit_w = 0.0
 	ride_w = 0.0
 
@@ -2464,6 +2546,18 @@ func _clip_key(name: StringName) -> Dictionary:
 	return style.pose(name)
 
 
+## The leap by how fast he goes up or down: the push, the knees drawn up at the top, the reach for the ground.
+func _leap_pose(p: Dictionary) -> Dictionary:
+	if _leap_side == 0:                # the leg that is before him goes on before him
+		_leap_side = -1 if (p.get(&"upper_leg_l", Vector3.ZERO) as Vector3).x < (p.get(&"upper_leg_r", Vector3.ZERO) as Vector3).x - 2.0 else 1
+	var up := smoothstep(0.2, 2.6, vy)
+	var down := smoothstep(0.0, 2.8, -vy)
+	var run := smoothstep(0.35, 0.9, _leap_run)
+	var out := _lerp_pose(style.pose(&"tuck"), _lerp_pose(style.pose(&"jump"), style.pose(&"jump_run"), run), maxf(up, run * 0.5 * (1.0 - down)))
+	out = _lerp_pose(out, _lerp_pose(style.pose(&"fall"), style.pose(&"fall_run"), run), down)
+	return out if _leap_side > 0 else _mirror(out)
+
+
 ## The same pose on the other side: left and right swap, and turns about y and z change sign.
 static func _mirror(pose: Dictionary) -> Dictionary:
 	var out := {}
@@ -2525,10 +2619,14 @@ func _death(p: Dictionary, dt: float) -> void:
 	var kneel := 0.0
 	var tdt := dt
 	if not heavy:
-		kneel = RigCombatMotion.smootherstep(_death_t / 0.3)
+		kneel = RigCombatMotion.smootherstep(_death_t / 0.26)
+		if death_unfolds:                             # as he pitches over his knees come open: folded up he lay on his head, or rolled up in the air
+			kneel *= 1.0 - smoothstep(0.35, 1.45, topple)
 		h = lerpf(0.9, 0.55, kneel)
-		if _death_t < 0.32:
+		if _death_t < 0.20:
 			tdt = 0.0                                 # the knees go first; the fall waits for them
+		elif death_unfolds:
+			topple_v = maxf(topple_v, 1.15 if topple < 0.6 else 0.0)      # ... and he does not stay kneeling: he sways and goes
 	if topple < PI * 0.5:
 		topple_v += (g / h) * sin(maxf(topple, 0.08)) * tdt
 		topple += topple_v * tdt
@@ -2557,24 +2655,42 @@ func _death(p: Dictionary, dt: float) -> void:
 	elif heavy and topple < PI * 0.5:
 		# Thrown: the arms fly up and out while the body is in the air.
 		var fl := 1.0 - smoothstep(0.0, 0.5, _death_t)
-		_add(p, &"upper_arm_r", Vector3(-70.0 * fl, 0, -40.0 * fl))
-		_add(p, &"upper_arm_l", Vector3(-70.0 * fl, 0, 40.0 * fl))
+		# (one goes out, the other up before him: both out to the sides he hung there like a cross)
+		_add(p, &"upper_arm_r", Vector3(-88.0 * fl, 0, (6.0 if death_eases else -60.0) * fl))
+		_add(p, &"upper_arm_l", Vector3((-34.0 if death_eases else -70.0) * fl, 0, (40.0 if death_eases else 60.0) * fl))
 		_add(p, &"upper_leg_r", Vector3(-30.0 * fl, 0, 0))
 	# Falling toward -z (backwards) is a negative turn about x; toward +x a negative turn about z.
 	p[&"root_rot"] = Vector3(d.z * topple, 0, -d.x * topple)
 	p[&"root_pivot"] = Vector3(d.x, 0, d.z) * 3.0 * S
+	var on_back := d.z < 0.3
+	if death_unfolds:
+		# Nobody lies on his side as he was struck: going over he rolls onto his back, or his face.
+		var lies := Vector3(0, 0, -1.0 if on_back else 1.0)
+		var roll := Basis(Vector3.UP, lies.signed_angle_to(d, Vector3.UP) * smoothstep(0.2, 1.4, topple))
+		p[&"root_rot"] = (Basis(Vector3(d.z, 0, -d.x), topple) * roll).get_euler()
+		var lifts: Vector3 = (p[&"root_pivot"] as Vector3) - roll.inverse() * (p[&"root_pivot"] as Vector3)      # (what bears him is under his back all the while)
+		p[&"hips_offset"] = (p.get(&"hips_offset", Vector3.ZERO) as Vector3) + Vector3(lifts.x, 0.0, lifts.z / leg_k)
 	p[&"hips_offset"] = (p.get(&"hips_offset", Vector3.ZERO) as Vector3) + Vector3(0, -sin(topple) * 1.5 * S, 0)
 	if heavy:
 		# The slide: along the ground (undoing the fall's own turn), easing to a stop.
 		var slide := 0.32 * RigCombatMotion.smootherstep(_death_t / 0.7)
 		var bas := Basis.from_euler(p[&"root_rot"] as Vector3)
 		p[&"hips_offset"] = (p[&"hips_offset"] as Vector3) + bas.inverse() * (Vector3(d.x, 0, d.z) * slide)
+	# What set his hips while he stood or walked (soles on the ground, a step) is gone in this tick: they go on from where they were drawn.
+	if hips_drawn.is_finite() and death_eases:
+		var k := leg_k if hips_drawn.y < 0.0 else 1.0
+		p[&"hips_offset"] = Vector3(hips_drawn.x, hips_drawn.y / k, hips_drawn.z / leg_k).lerp(p[&"hips_offset"], smoothstep(0.0, DEATH_IN_S, _death_t - dt))
+	# What was before him as he stood would be up in the air on his back, and in the ground on his face: one arm out along the ground,
+	# the other bent or by him, a knee aside, the head turned (_lying).
+	var flat := smoothstep(0.7, 1.45, topple)
+	if flat > 0.0 and death_unfolds:
+		_blend_into(p, _lying(on_back), flat, false)
 	# Limbs lag the fall on springs, then flop.
 	var lag := style.t(&"limp_lag", 10.0)
 	for b: StringName in LIMP:
 		var target: Vector3 = p.get(b, Vector3.ZERO)
 		if not _limp.has(b):
-			_limp[b] = [target, Vector3.ZERO]
+			_limp[b] = [_fell_from.get(b, target) if death_eases else target, Vector3.ZERO]      # from where they were
 		var st: Array = _limp[b]
 		var lns := _spring_steps(dt)
 		var lh := dt / float(lns)

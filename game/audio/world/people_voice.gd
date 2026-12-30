@@ -822,10 +822,12 @@ func _crowd(f: SoundFacts) -> void:
 			if n >= int(row[0]):
 				want = String(row[1])
 				db = float(row[2]) + crowd_db(n, int(row[0]))
+	var talk_duck := ws.conductor.crowd_loop_duck_db() if (ws != null and ws.conductor != null) else (VoiceConductor.CROWD_DUCK_DB if f.talking else 0.0)
 	_loops[0]["want"] = want if f.place != SoundFacts.DUNGEON else ""
-	_loops[0]["want_db"] = db + float(c.get("night_db", -8.0)) * f.night
+	_loops[0]["want_db"] = db + float(c.get("night_db", -8.0)) * f.night + talk_duck
 	_set_loop_at(_loops[0], at, float(c.get("unit_m", 9.0)), float(c.get("reach_m", 80.0)))
-	if want == "" and ears.folk_n >= int(c.get("few", 3)) and now >= _voice_at:
+	var busy_talk := f.talking or (ws != null and ws.conductor != null and ws.conductor.dialogue_busy())
+	if want == "" and not busy_talk and ears.folk_n >= int(c.get("few", 3)) and now >= _voice_at:
 		_voice_at = now + _between("talk", c.get("voice_every_s", [2.2, 6.5])) * (1.0 + 2.0 * f.night)
 		_someone_speaks(c)
 
@@ -836,6 +838,13 @@ static func crowd_db(n: int, full: int) -> float:
 
 
 func _someone_speaks(c: Dictionary) -> void:
+	if facts.talking or (ws != null and ws.conductor != null and ws.conductor.dialogue_busy()):
+		return
+	var folk := ws.layer(&"voices") as FolkVoices if ws != null else null
+	if folk != null and folk.sounding():
+		return
+	if bank != null and bank._voice_player != null and bank._voice_player.playing:
+		return
 	var near: Array[Object] = []
 	for a: Object in ears.folk:
 		if is_instance_valid(a) and (a.get(&"pos") as Vector3).distance_to(facts.pos) < float(_cls(&"voice").get("reach", 16.0)):
@@ -843,10 +852,15 @@ func _someone_speaks(c: Dictionary) -> void:
 	if near.size() < 2:                                # nobody talks to himself
 		return
 	var a := near[mini(int(_u("who") * near.size()), near.size() - 1)]
+	if ws != null and ws.conductor != null:
+		if ws.conductor.now_s < now:
+			ws.conductor.now_s = now
+		if not ws.conductor.may_speak(int(a.get(&"eid")), 0, false):
+			return
 	var laugh := int(_u("laugh") * float(c.get("laugh_in", 9))) == 0
-	var folk := ws.layer(&"voices") as FolkVoices if ws != null else null
 	if folk != null and not laugh:                     # in the voice of his people; not ready yet or too soon: silence
-		folk.chat(folk.who_of(a), (a.get(&"pos") as Vector3) + Vector3.UP * 1.5)
+		if folk.chat(folk.who_of(a), (a.get(&"pos") as Vector3) + Vector3.UP * 1.5) and ws.conductor != null:
+			ws.conductor.spoke(int(a.get(&"eid")))
 		return
 	var throat := throat_for(int(a.get(&"eid")))
 	if throat < 0:
@@ -856,6 +870,8 @@ func _someone_speaks(c: Dictionary) -> void:
 		opt["cue"] = "pe_babble_%d" % throat
 		_throat[throat] = now
 	play(&"voice", "pe_laugh" if laugh else "pe_babble", (a.get(&"pos") as Vector3) + Vector3.UP * 1.5, opt)
+	if ws != null and ws.conductor != null:
+		ws.conductor.spoke(int(a.get(&"eid")))
 
 
 ## The throat of person `who`: always the same one, or the next that has been silent for again_s (-1: all are spent).
@@ -1073,9 +1089,10 @@ func _host(f: SoundFacts) -> void:
 		return
 	var i: Dictionary = c.get("inn", {})
 	if not ears.inn.is_empty() and f.hour >= float(i.get("from", 17)) and f.hour < float(i.get("until", 23)) and int(ears.inn["n"]) >= int(i.get("min", 2)):
+		var talk_duck2 := ws.conductor.crowd_loop_duck_db() if (ws != null and ws.conductor != null) else (VoiceConductor.CROWD_DUCK_DB if f.talking else 0.0)
 		_set_loop_at(l, (ears.inn["pos"] as Vector3) + Vector3.UP * 1.6, 5.0, 45.0)
 		l["want"] = String(i["cue"])
-		l["want_db"] = float(i.get("db", -14.0)) + crowd_db(int(ears.inn["n"]), int(i.get("full", 10)))
+		l["want_db"] = float(i.get("db", -14.0)) + crowd_db(int(ears.inn["n"]), int(i.get("full", 10))) + talk_duck2
 
 
 func _nearest_host() -> Dictionary:

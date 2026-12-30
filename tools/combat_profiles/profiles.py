@@ -163,6 +163,7 @@ def resolve_one(doc: dict, arch: dict, prof: str) -> dict:
         out["draw_full_f"] = roundi(p["draw_full_f"] * fm)
         out["release_a_f"] = p["release_a_f"]
         out["recovery_f"] = roundi(p["recovery_f"] * fm)
+        out["chain_from_f"] = roundi(p["chain_from_f"] * fm)
         out["hold_before_sway_f"] = p["hold_before_sway_f"]
         out["stamina"] = dict(p["stamina"])
         out["poise_full_draw"] = roundi(p["poise_full_draw"] * pm)

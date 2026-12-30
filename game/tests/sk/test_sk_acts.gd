@@ -290,7 +290,8 @@ func _rest() -> bool:
 	await _to_hour(21)
 	var door := FlagonDoor.of(v).rest_point(v.world.world_pos(Vector3(v.world.anchors.tavern_door)))
 	await LJ.walk_to(self, v, door, 0.5)
-	for r: float in [2.5, 3.5, 4.5, 5.5]:
+	var hall: bool = FlagonDoor.of(v).own_hall() and await LJ.stand_for_rest(self, v)      # a journey of the town's own hall: the bed is asked for at the bar
+	for r: float in ([] if hall else [2.5, 3.5, 4.5, 5.5]):
 		for k in 12:
 			if v.interact_prompt().to_lower().contains("rest"):
 				break

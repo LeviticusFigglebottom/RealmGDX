@@ -19,6 +19,15 @@ var field_fn := Callable()
 var height_fn := Callable()           # (x, z) -> float, the ground's height where no field is built yet
 var plots := {}                       # Vector2i -> {int key: int material}
 var tops := {}                        # Vector2i column -> int: first air cell above the highest ground open to the sky
+var _has_tops := false                # fast check under _lock updates: zero mutex lock when no column is altered
+var _top_plots := {}                  # Vector2i plot (8 m) -> int count of altered columns (main thread reads)
+var _top_x0 := INF                    # world-metre AABB of all altered columns (main thread reads)
+var _top_x1 := -INF
+var _top_z0 := INF
+var _top_z1 := -INF
+## Rises whenever the ground's height changes anywhere, in any ledger: whoever keeps a height keeps this beside it.
+static var ground_rev := 0            # op_lint: static ok, a count that only rises
+var _top_ver := 0                     # bumped whenever _top_plots gains/loses a plot or resets
 var count := 0
 var lodes := {}                       # Vector2i plot -> Array[EarthLode]: the ore bodies near it (set_lodes)
 var live := {}                        # Vector2i plot -> EarthSnap: what plot_copy hands out, kept up to date cell by cell
@@ -54,7 +63,7 @@ func _field(cx: int, cz: int) -> VoxelTerrainField:
 ## The natural ground's height (cells: the first air cell) and material in a column.
 func base_top(cx: int, cz: int) -> int:
 	var f := _field(cx, cz)
-	if f != null:
+	if is_instance_valid(f):
 		return f.cell_h(cx - roundi(f.x0 / CELL), cz - roundi(f.z0 / CELL))
 	return roundi(float(height_fn.call((float(cx) + 0.5) * CELL, (float(cz) + 0.5) * CELL)) / CELL) if height_fn.is_valid() else 0
 
@@ -96,7 +105,7 @@ func set_lodes(all: Array[EarthLode]) -> void:
 
 func material(c: Vector3i) -> int:
 	var pl: Variant = plots.get(plot_of(c.x, c.z))
-	if pl != null:
+	if pl is Dictionary:
 		var m: int = (pl as Dictionary).get(key_of(c.x, c.y, c.z), -1)
 		if m >= 0:
 			return m
@@ -105,7 +114,7 @@ func material(c: Vector3i) -> int:
 
 func solid(c: Vector3i) -> bool:
 	var pl: Variant = plots.get(plot_of(c.x, c.z))
-	if pl != null:
+	if pl is Dictionary:
 		var m: int = (pl as Dictionary).get(key_of(c.x, c.y, c.z), -1)
 		if m >= 0:
 			return m != EarthStrata.AIR
@@ -144,6 +153,8 @@ func top(cx: int, cz: int) -> int:
 
 ## `top` where a hand has changed it, else NONE. Any thread may ask.
 func changed_top(cx: int, cz: int) -> int:
+	if not _has_tops:
+		return NONE
 	_lock.lock()
 	var t: int = tops.get(Vector2i(cx, cz), NONE)
 	_lock.unlock()
@@ -152,7 +163,36 @@ func changed_top(cx: int, cz: int) -> int:
 
 ## True where the ground's surface is no longer nature's (a tunnel under whole turf does not count).
 func altered(cx: int, cz: int) -> bool:
-	return tops.has(Vector2i(cx, cz))
+	return _has_tops and tops.has(Vector2i(cx, cz))
+
+
+## Main thread: true when no altered column lies in the 8 m plot containing world point (x, z).
+func clear_at(x: float, z: float) -> bool:
+	if not _has_tops:
+		return true
+	if x < _top_x0 or x > _top_x1 or z < _top_z0 or z > _top_z1:
+		return true
+	return not _top_plots.has(Vector2i(floori(x * 0.125), floori(z * 0.125)))
+
+
+## Main thread: exact L-inf clearance (metres) from (px, pz) to the nearest altered 8 m plot (INF when none).
+## Returns >= need_r immediately when outside the global altered AABB by more than need_r.
+func clearance_from(px: float, pz: float, need_r: float) -> float:
+	if not _has_tops:
+		return INF
+	var d_aabb := maxf(maxf(_top_x0 - px, px - _top_x1), maxf(_top_z0 - pz, pz - _top_z1))
+	if d_aabb > need_r:
+		return d_aabb
+	var best := INF
+	for p: Vector2i in _top_plots:
+		var x0 := float(p.x) * PLOT_M
+		var z0 := float(p.y) * PLOT_M
+		var d := maxf(maxf(x0 - px, px - (x0 + PLOT_M)), maxf(z0 - pz, pz - (z0 + PLOT_M)))
+		if d < best:
+			best = d
+			if best <= 0.0:
+				return best
+	return best
 
 
 func _retop(cx: int, cz: int) -> void:
@@ -173,11 +213,38 @@ func _retop(cx: int, cz: int) -> void:
 		y -= 1
 	# A block set down in the place of nature's own top cell is an altered surface too.
 	var whole := y + 1 == bt and not pl.has(key_of(cx, bt - 1, cz))
+	var p := plot_of(cx, cz)
 	_lock.lock()
+	var had := tops.has(col)
 	if whole:
-		tops.erase(col)
+		if had:
+			tops.erase(col)
+			var cnt := int(_top_plots.get(p, 0)) - 1
+			if cnt <= 0:
+				_top_plots.erase(p)
+				_top_ver += 1
+			else:
+				_top_plots[p] = cnt
+			if tops.is_empty():
+				_top_x0 = INF
+				_top_x1 = -INF
+				_top_z0 = INF
+				_top_z1 = -INF
 	else:
 		tops[col] = y + 1
+		if not had:
+			var cnt2 := int(_top_plots.get(p, 0))
+			if cnt2 == 0:
+				_top_ver += 1
+			_top_plots[p] = cnt2 + 1
+			var wx0 := float(cx) * CELL
+			var wz0 := float(cz) * CELL
+			_top_x0 = minf(_top_x0, wx0)
+			_top_x1 = maxf(_top_x1, wx0 + CELL)
+			_top_z0 = minf(_top_z0, wz0)
+			_top_z1 = maxf(_top_z1, wz0 + CELL)
+	_has_tops = not tops.is_empty()
+	ground_rev += 1
 	_lock.unlock()
 
 
@@ -185,6 +252,14 @@ func retop_all() -> void:
 	live.clear()
 	_lock.lock()
 	tops.clear()
+	_top_plots.clear()
+	_top_x0 = INF
+	_top_x1 = -INF
+	_top_z0 = INF
+	_top_z1 = -INF
+	_top_ver += 1
+	ground_rev += 1
+	_has_tops = false
 	_lock.unlock()
 	count = 0
 	for p: Vector2i in plots:

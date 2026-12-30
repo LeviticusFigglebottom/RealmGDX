@@ -214,31 +214,50 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	if vm.is_mounted(slot):
 		return []
 	var out: Array = []
+	var px := pos.x
+	var py := pos.y
+	var pz := pos.z
+	const NEAR2 := NEAR_M * NEAR_M
 	for hid: String in vm.rails:
 		var o := b.other(slot, hid)
-		if owner_name(lv, hid) == "" or _his_own(vm, slot, hid) or AwayTown.is_away(lv):
-			continue                                 # (in another town: her rail and her owner are at home)
-		if String(o["st"]) == "home":
+		var st := String(o["st"])
+		if st == "home":
 			var hb := vm.body(slot, hid)
-			if _flat(hb.global_position, pos) <= NEAR_M:
-				var f := hb.forward() * HorseBody.BODY_HALF
-				var q := Geometry3D.get_closest_point_to_segment(pos, hb.global_position - f, hb.global_position + f)
-				out.append({"id": "horses:" + hid, "pos": Vector3(q.x, pos.y, q.z), "reach": 1.9, "fixed": true, "what": "untie", "horse": hid})
-		elif String(o["st"]) == "taken":
+			if hb == null:
+				continue
+			var hp := hb.global_position
+			var dx := hp.x - px
+			var dz := hp.z - pz
+			if dx * dx + dz * dz > NEAR2:
+				continue
+			if owner_name(lv, hid) == "" or _his_own(vm, slot, hid):
+				continue
+			var f := hb.forward() * HorseBody.BODY_HALF
+			var q := Geometry3D.get_closest_point_to_segment(pos, hp - f, hp + f)
+			out.append({"id": "horses:" + hid, "pos": Vector3(q.x, py, q.z), "reach": 1.9, "fixed": true, "what": "untie", "horse": hid})
+		elif st == "taken":
 			var rail: Vector3 = vm.rails[hid]["pos"]
-			if _flat(rail, pos) <= NEAR_M and _flat(vm.body(slot, hid).global_position, rail) <= HorseStock.rule("taking", "rail_m", 9.0):
-				out.append({"id": "horses:rail:" + hid, "pos": Vector3(rail.x, pos.y, rail.z), "reach": 2.2, "fixed": true, "what": "tie_back", "horse": hid})
+			var dx := rail.x - px
+			var dz := rail.z - pz
+			if dx * dx + dz * dz > NEAR2:
+				continue
+			if owner_name(lv, hid) == "" or _his_own(vm, slot, hid):
+				continue
+			if _flat(vm.body(slot, hid).global_position, rail) <= HorseStock.rule("taking", "rail_m", 9.0):
+				out.append({"id": "horses:rail:" + hid, "pos": Vector3(rail.x, py, rail.z), "reach": 2.2, "fixed": true, "what": "tie_back", "horse": hid})
 	var t := b.theft(slot)
 	if not t.is_empty() and not bool(t["found"]):
 		var hid2 := String(t["horse"])
 		var at: Array = t["at"]
-		var spot := Vector3(float(at[0]), pos.y, float(at[1]))
-		if bool(t["told"]) and _flat(spot, pos) <= NEAR_M:
-			out.append({"id": "horses:tracks", "pos": spot, "reach": 3.0, "fixed": true, "what": "tracks", "horse": hid2})
+		var sx := float(at[0])
+		var sz := float(at[1])
+		if bool(t["told"]) and (sx - px) * (sx - px) + (sz - pz) * (sz - pz) <= NEAR2:
+			out.append({"id": "horses:tracks", "pos": Vector3(sx, py, sz), "reach": 3.0, "fixed": true, "what": "tracks", "horse": hid2})
 		var den: Array = t["den"]
-		var dp := Vector3(float(den[0]), pos.y, float(den[1]))
-		if _fight == "" and _flat(dp, pos) <= NEAR_M:
-			out.append({"id": "horses:den", "pos": dp, "reach": HorseStock.rule("stolen", "den_reach_m", 3.2), "fixed": true, "what": "den", "horse": hid2})
+		var dpx := float(den[0])
+		var dpz := float(den[1])
+		if _fight == "" and (dpx - px) * (dpx - px) + (dpz - pz) * (dpz - pz) <= NEAR2:
+			out.append({"id": "horses:den", "pos": Vector3(dpx, py, dpz), "reach": HorseStock.rule("stolen", "den_reach_m", 3.2), "fixed": true, "what": "den", "horse": hid2})
 	return out
 
 

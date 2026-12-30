@@ -13,6 +13,10 @@ extends SceneTree
 ##   ER6 LET     a home that lets a bed (worldgen's hamlets have no inn house) has places for the keeper, a guest and him, for every people met
 ##   ER8 YARD    the inns of all ten peoples have places, the wellfolk's round their yard under the open sky too (cloud CT found it had none).
 ##               Planted "roofed" (as it was): found
+##   ER9 KEPT    whom he stood a drink greets him by it the next day, not as a stranger; and what the Chronicle writes is told without its counters.
+##               Planted: nobody was noted (nothing to say), and the raw line (it has its counter)
+##   ER10 GRAVE  what a matter lays on somebody is said alone (SettlementTalk.grave_only)
+##   ER11 KNOWN  whoever has had to do with him in any way (TownMemory's kinds) knows him, and greets him as no stranger
 ##   ER7 KIND    a quarter's words go by its kind, whether two houses share one by its id
 ##   godot --headless --path game --script res://scenes/valley/n/tests/test_n_evening.gd [-- seeds=1,2 report=1]
 
@@ -55,6 +59,7 @@ func _run() -> void:
 	await _towns(String(args.get("towns", "3")))
 	_dice()
 	_words()
+	_kept()
 	_peoples()
 	print("SUMMARY %d passed, %d failed" % [passed, failed])
 	quit(0 if failed == 0 else 1)
@@ -123,6 +128,10 @@ func _rooms(report: bool, seeds: String) -> void:
 					ms = maxf(ms, (Time.get_ticks_usec() - t0) / 1000.0)
 					var f := faults(rm, dw["at"], dw["n"])
 					benches += int((rm["seats"] as Array).size() >= 2)
+					var g: PackedVector2Array = rm.get("ground", PackedVector2Array())
+					var step := Vector2(dw["at"].x, dw["at"].z) + Vector2(dw["n"].x, dw["n"].z).normalized() * 1.2
+					if g.size() != 4 or Geometry2D.is_point_in_polygon(step, g) or not (rm["seats"] as Array).all(func(s: Dictionary) -> bool: return Geometry2D.is_point_in_polygon(Vector2(s["at"].x, s["at"].z), Geometry2D.offset_polygon(g, 0.8)[0])):
+						bad.append("%s: its ground holds the step before the door, or not its own benches" % key)
 					if not f.is_empty():
 						bad.append("%s %s: %s" % [sv, String(tw.rec["name"]), ", ".join(f)])
 					if report:
@@ -388,3 +397,51 @@ func _words() -> void:
 			if not String(t["if"]) in ["", "market", "rest", "feast", "fire", "curfew", "crisis_famine", "crisis_war", "crisis_siege", "crisis_plague", "crisis_unrest"]:
 				bad.append("%s waits for \"%s\", which never is" % [q2, t["if"]])
 	_ok(bad.is_empty(), "ER4 every line fills its names", ", ".join(bad))
+
+
+func _kept() -> void:
+	var m := TownMemory.new()
+	var row := [1, 1440 * 40 + 1200, "", -1, 0]          # the evening of day 40
+	m._slots = {0: {"7": {"Ruadhain Moss": {"met": [3, 1440 * 40 + 1200, "", -1, 0], "drank": row}}}}
+	var bad := PackedStringArray()
+	var facts := SettlementVoice.town_facts({"id": "s", "name": "Draunbrook", "pos": Vector2.ZERO, "buildings": []}, {"residents": []}, [], [], [], [])
+	for age: String in ["youth", "adult", "elder"]:
+		for d: int in [0, 1, 2, 6]:
+			var rows := m.to_tell(0, 7, "Ruadhain Moss", 1440 * (40 + d) + 1300)
+			var said := SettlementVoice.recall(facts, {"age_band": age, "id": "x", "name": "Ruadhain Moss", "household": "", "home": "", "work": ""}, rows[0], 40 + d, {}, 3) if not rows.is_empty() else ""
+			if rows.is_empty() or String(rows[0]["kind"]) != "drank" or said == "" or said.contains("{"):
+				bad.append("%s after %d days: '%s'" % [age, d, said])
+	if not m.to_tell(0, 7, "Somebody Else", 1440 * 41).is_empty():
+		bad.append("one who was not there remembers him")
+	_ok(bad.is_empty(), "ER9 whom he stood a drink remembers it", ", ".join(bad))
+	# whoever had to do with him in any way is no stranger, on the same day too; a loss nobody has a name for makes him known to nobody
+	var known := PackedStringArray()
+	for kind: String in TownMemory.KINDS:
+		var m2 := TownMemory.new()
+		m2._slots = {0: {"7": {"Ruadhain Moss": {kind: [1, 700, "", -1, 0]}, "*": {"loss": [1, 700, "", -1, 0], "crime": [1, 700, "", -1, 0]}}}}
+		if m2.knows(0, 7, "Ruadhain Moss") != 700 or m2.knows(0, 7, "Somebody Else") != -1 or m2.knows(1, 7, "Ruadhain Moss") != -1 or m2.knows(0, 8, "Ruadhain Moss") != -1:
+			known.append(kind)
+	var place := TownMemory.new()
+	place._slots = {0: {"7": {"*": {"helped": [1, 900, "", -1, 0]}}}}
+	_ok(known.is_empty() and place.knows(0, 7, "Anybody") == 900, "ER11 every way of having to do with one is knowing him", ", ".join(known))
+	var hello_new := {}
+	for u: int in 60:
+		for age2: String in ["child", "youth", "adult", "elder"]:
+			hello_new[SettlementVoice.greet(facts, {"age_band": age2, "id": "r%d" % u, "name": "Ruadhain Moss", "household": "", "home": "", "work": ""}, {"hour": 12.0, "wet": false}, u, {}, 3, true)] = true
+	var for_strangers := (SettlementVoice.doc()["greet"] as Array).filter(func(x: Dictionary) -> bool: return bool(x.get("new", false))).map(func(x: Dictionary) -> String: return String(x["t"]).replace("{place}", "Draunbrook"))
+	_ok(hello_new.size() > 15 and for_strangers.size() >= 15 and not for_strangers.any(func(t0: String) -> bool: return hello_new.has(t0)), "ER11 another greeting for one they know is none for a stranger", "%d lines" % hello_new.size())
+	var raw := "The feud in Draunbrook escalates (strike 2)"
+	var told := TownEvening.told_as(raw, 0)
+	_ok(not told.contains("(") and told.begins_with("The feud") and told.ends_with(".") and raw.contains("(strike"), "ER9 the old story without the Chronicle's counters", told)
+	# ER10: what a matter lays on somebody is said alone, and he is only greeted for the rest of the day
+	var book := {}
+	var hello := {"kind": "greet", "text": "Ooh, what's that?"}
+	var word := {"kind": "deed", "text": "If I say it aloud we eat nettles till spring."}
+	var first := SettlementTalk.grave_only([hello, word, {"kind": "place", "text": "x"}], 1, book, "a")
+	var again := SettlementTalk.grave_only([hello, {"kind": "town", "text": "bread is dear"}], 2, book, "a")
+	_ok(first.get("lines", []) == [word] and again.get("lines", []) == [hello] and SettlementTalk.grave_only([hello], 1, book, "b").is_empty(), "ER10 a grave word stands alone; another is as talkative as ever", str([first, again]))
+	# ... and what is told once only is not lost with it: his deed as they saw it, a ruler's fate. Planted: kept back only where it was not said
+	var deed := {"kind": "deed", "text": "You drove off the wolves."}
+	var fate := {"kind": "town", "text": "The king is dead.", "fate": 12}
+	var later := SettlementTalk.told_once([hello, deed, {"kind": "town", "text": "bread is dear"}, fate, {"kind": "hook", "text": "Have you a moment?"}], [word])
+	_ok(later == [deed, fate] and SettlementTalk.told_once([hello, deed], [deed]).is_empty(), "ER10 what is told once waits for the first talk after it", str(later))

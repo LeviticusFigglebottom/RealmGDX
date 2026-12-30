@@ -142,7 +142,9 @@ var vault_binder: InputBinder = null
 var player_session_override := -1
 var vault_hero: RigActor = null
 var vault_hero_pc: PlayerController = null
+var vault_gear: PlayerGear = null
 var vault_loadout: WeaponLoadoutController = null
+var _vault_modal_blocked := false
 var _vault_host: Object = null
 var _vault_dev_shortcuts := false
 var _vault_prompt_accum := 0.0
@@ -300,11 +302,13 @@ func _mount_hero() -> void:
 		(load(HERO_VOICE_PATH) as Script).call(&"mount", vault_hero, local_slot)
 	vault_hero_pc = PlayerController.new()
 	vault_hero_pc.cameras = DisplayServer.get_name() != "headless"
+	vault_hero_pc.host_owns_weapon_swap = true
 	add_child(vault_hero_pc)
 	vault_hero_pc.attach(vault_hero, null, local_slot, {"prefs_store": vault_prefs, "input_binder": vault_binder})
 	if vault_hero_pc.cam != null:
 		vault_hero_pc.cam.make_current()
-	vault_loadout = SceneGear.loadout(SceneGear.for_slot(local_slot))
+	vault_gear = SceneGear.for_slot(local_slot)
+	vault_loadout = SceneGear.loadout(vault_gear)
 	_vault_equip_active()
 	if _vault_host != null:
 		_vault_host.set(&"player_ctrl", vault_hero_pc)
@@ -320,6 +324,15 @@ func _vault_equip_active() -> void:
 	if vault_loadout == null or vault_hero == null:
 		return
 	SceneGear.arm(vault_hero, vault_hero_pc, vault_loadout)
+
+
+func action_cycle_vault_weapon(delta: int = 1) -> Dictionary:
+	if vault_hero == null or vault_hero.fsm.is_busy() or vault_gear == null or vault_loadout == null:
+		return {}
+	if vault_gear.cycle(delta) != 0:
+		vault_gear.sync_loadout(vault_loadout)
+		_vault_equip_active()
+	return vault_loadout.get_active_loadout()
 
 
 ## The walker proxy and the dungeon's own camera ride the hero: prompts, doors and step traps measure from the
@@ -359,7 +372,8 @@ func _update_player_hud(delta: float, blocked: bool) -> void:
 		return
 	_vault_prompt_accum = 0.0
 	var w := _vault_prompt_words() if _walking else ""
-	vault_player_hud.set_prompt([[&"interact", w]] if w != "" else [])
+	var settled := SettledLine.of(vault_hero) if _walking else []
+	vault_player_hud.set_prompt([settled] if not settled.is_empty() else ([[&"interact", w]] if w != "" else []))
 
 
 ## WS8: the shared HUD and orchestrator, mounted as the hamlet and the inn mount it.
@@ -2275,6 +2289,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 	if _walking and InputMap.has_action(&"interact") and event.is_action_pressed(&"interact"):
 		_use_vault_key()
+	elif _walking and vault_hero != null and InputMap.has_action(&"swap_weapon") and event.is_action_pressed(&"swap_weapon"):
+		action_cycle_vault_weapon(1)
+		if get_viewport() != null:
+			get_viewport().set_input_as_handled()
 	elif not _walking and InputMap.has_action(&"shove") and event.is_action_pressed(&"shove"):
 		_use_vault_key()
 	elif vault_player_mode and InputMap.has_action(&"toggle_help") and event.is_action_pressed(&"toggle_help"):
@@ -2366,6 +2384,15 @@ func _process(delta: float) -> void:
 	_sync_interior_cut()
 	var hud_blocked := is_reliquary_open() or is_hazards_panel_open() or is_alchemy_alcove_open() \
 		or (vault_hud != null and is_instance_valid(vault_hud) and vault_hud.is_any_modal_open())
+	var pause_open := vault_pause != null and is_instance_valid(vault_pause) and vault_pause.visible
+	var any_vault_modal := hud_blocked or pause_open
+	if vault_hero_pc != null and is_instance_valid(vault_hero_pc):
+		if any_vault_modal:
+			_vault_modal_blocked = true
+			vault_hero_pc.input_enabled = false
+		elif _vault_modal_blocked:
+			_vault_modal_blocked = false
+			vault_hero_pc.input_enabled = true
 	_update_player_hud(delta, hud_blocked)
 	if is_reliquary_open() or is_hazards_panel_open() or is_alchemy_alcove_open():
 		return

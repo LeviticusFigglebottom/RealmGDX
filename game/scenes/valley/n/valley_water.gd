@@ -26,6 +26,7 @@ signal gasped(slot: int)
 
 const NODE_NAME := "ValleyWater"
 const DATA := "water_craft"
+static var planted := ""               # tests only: "one_told": one neighbour has heard of a rescue and no other, as it was
 const TICK_S := 0.2
 const POST_REACH_M := 2.6
 ## The jetty (ValleySitePlan decks): its head over the pond and the boards to the shore. The mooring lies off the
@@ -402,6 +403,8 @@ func card_choices(slot: int) -> Array:
 	var open := boatwright_open()
 	var out: Array = []
 	var purse_hint := String(card.get("purse", "")).format({"have": have})
+	if _to_thank(slot):
+		out.append({"id": "thank", "text": String(card.get("thank", "")), "hint": String(card.get("thank_hint", "")), "enabled": true})
 	if hires.has(slot):
 		var bid := int((hires[slot] as Dictionary)["boat_id"])
 		var at_jetty := is_at_jetty(bid)
@@ -418,10 +421,56 @@ func card_choices(slot: int) -> Array:
 	return out
 
 
+## Whether Osric Wade had him out of the water today or yesterday, and he has not thanked him yet.
+func _to_thank(slot := -1) -> bool:
+	var r := saved_row(slot)
+	return not r.is_empty() and not bool(r["thanked"])
+
+
+## What is kept of it for that day and the next, for `slot` (-1: his who sits here): {day, thanked, told: {who was asked: "folk", "child" or "-"}}, {} else.
+## journey["wade_saved"] is a book by slot; a journey saved when it was one row for all gives that row to whoever asks first.
+func saved_row(slot := -1) -> Dictionary:
+	var s := _session()
+	var book: Variant = s.journey.get("wade_saved") if s != null else null
+	if not (book is Dictionary):
+		return {}
+	var k := str(slot if slot >= 0 else _slot())
+	if (book as Dictionary).has("day"):
+		book = {k: {"day": int(book["day"]), "thanked": bool(book.get("thanked", false)), "told": {"?": "folk"} if bool(book.get("told", false)) else {}}}
+		s.journey["wade_saved"] = book
+	var r: Variant = (book as Dictionary).get(k)
+	return r if r is Dictionary and _day() - int((r as Dictionary).get("day", -9)) in [0, 1] else {}
+
+
+## The words of the home town's people on it, `key` speaking to `slot`: those who live near have heard, that day and the next, each says it once and
+## no two alike. "" for whoever has been asked before, for every fourth, who has something else on their mind, and once the words are spent.
+static func heard_line(p_host: Node, slot: int, key: String, child := false) -> String:
+	var w := p_host.get_node_or_null(NODE_NAME) as ValleyWater if p_host != null else null
+	var r := w.saved_row(slot) if w != null else {}
+	if r.is_empty() or key == "":
+		return ""
+	var told: Dictionary = r["told"]
+	if told.has(key) or (planted == "one_told" and not told.is_empty()):
+		return ""
+	var who := "child" if child else "folk"
+	var words: Array = (section("boatwright").get("heard", {}) as Dictionary).get(who, [])
+	var n := told.values().count(who)
+	told[key] = "-" if told.size() % 4 == 2 or n >= words.size() else who
+	return String(words[n]) if told[key] == who else ""
+
+
+func _day() -> int:
+	return floori(TownLife.now_min(host) / 1440.0)
+
+
 ## The card's choice `choice_id` for `slot` (the buttons call this): {ok, line, boat_id?}.
 func choose(slot: int, choice_id: String) -> Dictionary:
 	var sk := skiff()
 	match choice_id:
+		"thank":
+			if _to_thank(slot):
+				saved_row(slot)["thanked"] = true
+			return {"ok": false, "line": line("thanked")}      # (his card stays up)
 		"hire":
 			if not boatwright_open():
 				return {"ok": false, "line": line("shut")}
@@ -492,7 +541,7 @@ func _present_card(notice: Dictionary) -> void:
 	_card.present({
 		"title": String(card.get("title", "")),
 		"subtitle": String(card.get("subtitle", "")),
-		"body": line("greet") if boatwright_open() else line("shut"),
+		"body": line("saved") if _to_thank(_card_slot) else line("greet") if boatwright_open() else line("shut"),
 		"facts": [{"k": String(sk.get("name", "")), "v": "%d / %d" % [int(sk.get("hire_cp", 6)), int(sk.get("price_cp", 90))]}],
 		"notice": notice,
 		"choices": card_choices(_card_slot),
@@ -858,6 +907,13 @@ static func rescue(p_host: Node, plan: Dictionary) -> Dictionary:
 		out["text"] = VoiceWords.fill(prompt("rescue_robbed"), {"paid": VoiceWords.money(taken)}) if taken > 0 else prompt("rescue_alone")
 	elif w.post_pos.is_finite() and at.distance_to(w.post_pos) <= w.rf("swim", "rescue_reach_m", 160.0):
 		out["text"] = prompt("rescue_wade")
+		var s := w._session()
+		if s != null:
+			w.saved_row(slot)                                  # (a row from before the book by slot is put in its place first)
+			var was: Variant = s.journey.get("wade_saved")
+			var book: Dictionary = was if was is Dictionary else {}
+			book[str(slot)] = {"day": w._day(), "thanked": false, "told": {}}             # his first word that day is for that, and there is a row to thank him (JSON, saved)
+			s.journey["wade_saved"] = book
 		out["wake_at"] = w.beside_wade()
 		out["wake_toward"] = w.wade_pos()
 	else:
@@ -945,6 +1001,8 @@ func _own_interact_target(slot: int) -> Dictionary:
 				best = {"kind": "board" if bool(may["ok"]) else "iced", "boat": bid, "distance_m": d}
 	if post_pos.is_finite() and not a.is_riding():
 		var dp := Vector2(a.global_position.x - post_pos.x, a.global_position.z - post_pos.z).length()
+		if _to_thank(slot):                                          # he stands before the man who had him out: that is who he speaks with
+			dp = minf(dp, Vector2(a.global_position.x - wade_pos().x, a.global_position.z - wade_pos().z).length())
 		if dp <= POST_REACH_M and absf(a.global_position.y - post_pos.y) < 2.5 and dp < best_d:
 			best = {"kind": "post", "distance_m": dp}
 	return best

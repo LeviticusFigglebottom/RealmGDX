@@ -86,6 +86,7 @@ func _stand() -> void:
 	var at: Vector3 = _aldric()["pos"]
 	lv.world.teleport_player(a, at + Vector3(0.0, 0.2, 1.7))
 	a.face_yaw = PI
+	lv.player_ctrl.cam_yaw = 0.0       # and his eyes with him: the key goes by the look
 	await _phys(5)
 
 
@@ -173,10 +174,32 @@ func _bouts() -> void:
 	foe["boss"] = false
 	foe["feet"] = a.global_position + (fd.get("out_dir", Vector3.FORWARD) as Vector3) * 2.0
 	foe["point"] = (foe["feet"] as Vector3) + Vector3.UP
+	# A journey from before the town's own hall has a door with a key: its words stand, foe or no foe.
+	var rooms := lv.session.rooms_rev
+	lv.session.rooms_rev = RoomsSwitch.OLD
 	await _phys(3)
 	await process_frame
 	var pick: Dictionary = lv.key_use().get("pick", {})
-	_ok("BT4", ValleyKeyGate.fight_on(lv) == &"foes" and String(pick.get("kind", "")) == "flagon_door" and lv.interact_prompt() != "", "with a foe two metres behind him the Flagon's door is no less a door (%s)" % lv.interact_prompt())
+	_ok("BT4", ValleyKeyGate.fight_on(lv) == &"foes" and String(pick.get("kind", "")) == "flagon_door" and lv.interact_prompt() != "", "an old journey: with a foe two metres behind him the Flagon's door is no less a door (%s)" % lv.interact_prompt())
+	# A journey of today walks in through an open doorway: no key, so no words, and nothing holds him back from it.
+	lv.session.rooms_rev = RoomsSwitch.NEW_JOURNEYS
+	await _phys(3)
+	await process_frame
+	var fought := ValleyKeyGate.fight_on(lv)
+	var od: Vector3 = fd["out_dir"]
+	var to: Vector3 = (fd["door"] as Vector3) - od * 2.0
+	for i in 240:
+		var way := Vector3(to.x - a.global_position.x, 0.0, to.z - a.global_position.z)
+		if way.length() < 0.3:
+			break
+		a.velocity = way.normalized() * 2.4 + Vector3.DOWN
+		a.move_and_slide()
+		foe["feet"] = a.global_position + od * 2.0
+		foe["point"] = (foe["feet"] as Vector3) + Vector3.UP
+		await physics_frame
+	_ok("BT4", FlagonDoor.of(lv).own_hall() and fought == &"foes" and bool(lv.world.landscape.call(&"in_tavern", a.global_position)),
+		"a new journey: with the foe at his back he walks in through the open door (%.1f m past it)" % ((fd["door"] as Vector3) - a.global_position).dot(od))
+	lv.session.rooms_rev = rooms
 	_ok("BT4", ValleyKeyGate.fight_keeps(lv, {"kind": "gear_heap"}) and not ValleyKeyGate.fight_keeps(lv, {"kind": "talk"}), "a weapon at his feet may be taken up, a neighbour is left alone")
 	a.global_position = stood
 	await _phys(3)
@@ -213,7 +236,10 @@ func _bouts() -> void:
 	_ok("BT2", not dl.arrest_goal(lv.local_slot).is_empty(), "and a watchman takes the warrant after %d minutes of the valley's day (%s)" % [minutes, dl.arrest_goal(lv.local_slot).get("guard_name", "nobody")])
 	lv.action_context_interact()
 	_ok("BT2", bool(_aldric()["spar_active"]), "asked, he fights again")
-	await _phys(3)
+	for _w in 30:
+		if (_aldric()["actor"] as RigActor).anim.ready:
+			break
+		await physics_frame
 	_ok("BT2", (_aldric()["actor"] as RigActor).anim.ready, "and is on his guard for it")
 	_aldric()["spar_t"] = ValleyCombatEncounters.SPAR_MAX_S - 0.05
 	await _phys(8)

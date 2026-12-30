@@ -883,7 +883,7 @@ func interact_candidates(pos: Vector3) -> Array:
 		out.append(c)
 	var res := _residents()
 	var ed: ValleyResidents.Agent = res.by_key.get(HEALER_KEY) if res != null else null
-	if ed != null and (ed.phase == ValleyResidents.PH_AT or ed.phase == ValleyResidents.PH_WALK) \
+	if ed != null and not (host is LivingValley and (host as LivingValley).town_fighters().in_a_fight(ed)) and (ed.phase == ValleyResidents.PH_AT or ed.phase == ValleyResidents.PH_WALK) \
 			and Vector2(ed.pos.x - pos.x, ed.pos.z - pos.z).length() <= REACH_M + 0.5:
 		out.append({"id": "needs:healer", "kind": "needs", "ref": ref_h, "pos": Vector3(ed.pos.x, pos.y, ed.pos.z), "reach": REACH_M, "fixed": false,
 			"bias_deg": bias})
@@ -893,8 +893,13 @@ func interact_candidates(pos: Vector3) -> Array:
 		if Vector2(w.x - pos.x, w.z - pos.z).length() <= REACH_M + 0.5:
 			out.append({"id": "needs:town_well", "kind": "needs", "ref": "well", "pos": Vector3(w.x, pos.y, w.z), "reach": REACH_M + 0.5, "fixed": true})
 	var s := _session()
+	if world != null and world.overworld != null and world.overworld.built_waters != null:
+		var rim: Vector3 = world.overworld.built_waters.drink_at(pos)      # a fountain is a well with a wide mouth
+		if rim.is_finite():
+			out.append({"id": "needs:fountain", "kind": "needs", "ref": "well", "pos": Vector3(rim.x, pos.y, rim.z), "reach": REACH_M, "fixed": true})
 	if s != null and s.swim != null and bool(s.swim.state_of(_slot()).get("in_water", false)):
-		out.append({"id": "needs:wading", "kind": "needs", "ref": "river", "pos": pos, "reach": REACH_M, "fixed": true,
+		var basin: bool = world.overworld != null and world.overworld.built_waters != null and not world.overworld.built_waters.near(pos, 0.0).is_empty()
+		out.append({"id": "needs:wading", "kind": "needs", "ref": "well" if basin else "river", "pos": pos, "reach": REACH_M, "fixed": true,
 			"bias_deg": 0.0 if planted_wading_wins else -InteractPick.PRIORITY_DEG})     # the water is all around: anything that stands in it goes first
 	return out
 
@@ -973,6 +978,11 @@ func drink(slot: int, clean: bool, law_line := "") -> Dictionary:
 		return {"ok": false}
 	drain_to_now(slot, false)
 	var r := s.submit_sim_command(slot, &"needs_consume", {"kind": "water", "amount": 60.0 if clean else 50.0, "tainted": not clean})
+	var who := host.get(&"player_actor") as Node3D if host != null else null
+	if who != null and world != null and world.overworld != null and world.overworld.built_waters != null:
+		var rim: Vector3 = world.overworld.built_waters.drink_at(who.global_position)
+		if rim.is_finite():
+			world.overworld.built_waters.touch(rim, 0.6)                     # his hand in it
 	_toast((ScreenWords.w(L["drank_well"]) if clean else ScreenWords.w(L["drank_river"])) + (" " + law_line if law_line != "" else ""))
 	_after_drain(slot)
 	return r
@@ -1010,10 +1020,18 @@ func eat_meal(slot: int) -> bool:
 	if s == null or not active():
 		return false
 	drain_to_now(slot, false)
+	return serve_stew(slot)
+
+
+## The bowl itself, at every needs setting: with them off it still warms and gives wind for its hours.
+func serve_stew(slot: int) -> bool:
+	var s := _session()
+	if s == null:
+		return false
 	var r := s.submit_sim_command(slot, &"needs_consume", {"kind": "food", "nutrition": 70.0,
 		"cooked_buff": {"id": "hearty_stew", "label": ScreenWords.w("valley.needs.hearty_stew"), "stamina_bonus": 0.10, "warmth_bonus": 0.15, "remaining_hours": 6.0, "slot": TableRules.MEAL}})
 	s.submit_sim_command(slot, &"needs_consume", {"kind": "drink", "amount": 40.0})
-	_after_drain(slot)
+	after_meal(slot)
 	return bool(r.get("ok", false))
 
 

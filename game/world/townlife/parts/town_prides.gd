@@ -60,11 +60,20 @@ func spot_of(lv: Node, town: Dictionary) -> Dictionary:
 ## The country town nearest to `at` whose middle is within `within` metres, {} for none.
 static func _town_near(tl: TownLife, lv: Node, at: Vector2, within: float) -> Dictionary:
 	var out: Dictionary = {}
+	var best2 := within * within
+	var ax := at.x
+	var az := at.y
 	for e: Dictionary in tl.towns(lv):
 		var t: Dictionary = e["town"]
-		if t.get("centre") is Vector2 and (t.get("identity", {}) as Dictionary).has("pride") and at.distance_to(t["centre"]) < within:
-			within = at.distance_to(t["centre"])
-			out = t
+		var c: Variant = t.get("centre", null)
+		if c is Vector2:
+			var cv := c as Vector2
+			var dx := cv.x - ax
+			var dz := cv.y - az
+			var d2 := dx * dx + dz * dz
+			if d2 < best2 and (t.get("identity", {}) as Dictionary).has("pride"):
+				best2 = d2
+				out = t
 	return out
 
 

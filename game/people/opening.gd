@@ -63,8 +63,10 @@ static func apply(s: Object, player: int, mode: String = "", preset_id: String =
 	var tie := {"kind": tie_kind, "partner": partner}
 	if partner != 0:
 		_write_tie(s, player, partner, tie_kind, bg.tie, tie)
-	var hook := String(bg.get("hook", ""))
-	if hook == "" and partner != 0:
+	var hook := String(bg.get("hook", "")).replace("{who}", s.first_name(partner) if partner != 0 else "")
+	if partner == 0:
+		hook = ""
+	elif hook == "" or not _partner_matches_preset(s, partner, bg.tie.get("partner", [])):
 		var who := "%s the %s" % [s.first_name(partner), String(s.extra.get(partner, {}).get("job", "local"))]
 		hook = String({"kin": "%s is your kin; they have not seen you since you were small.",
 			"debt_owed": "You owe %s a hundred and twenty coppers, and they know your face.",
@@ -73,6 +75,24 @@ static func apply(s: Object, player: int, mode: String = "", preset_id: String =
 			"mentor": "%s taught you once; they will want to know what you made of it.",
 			"heirloom": "%s has your grandfather's compass. You saw it on the table."}.get(tie_kind, "%s knows you.")) % who
 	return {"background": String(bg.id), "name": String(bg.name), "tie": tie, "hook": hook}
+
+
+## Whether `partner` actually matches the preset's intended cast role/job/age_band (D2: stops a preset's hardcoded
+## "The sister at the inn..." hook from firing when the drawn partner fell back to a guard or another local).
+static func _partner_matches_preset(s: Object, partner: int, prefs: Array) -> bool:
+	if partner == 0 or not (s.persons as Dictionary).has(partner):
+		return false
+	if prefs.is_empty():
+		return true
+	var ex: Dictionary = s.extra.get(partner, {})
+	var job := String(ex.get("job", ""))
+	var role_tok := String(s.token(int(s.persons[partner].role)))
+	var age := String(ex.get("age_band", ""))
+	for want in prefs:
+		var w := String(want)
+		if job == w or role_tok == "role." + w or age == w:
+			return true
+	return false
 
 
 ## The one here who is `key` of another place's people: the valley's "odile_vane" is the Flagon's "odile". 0: not here.

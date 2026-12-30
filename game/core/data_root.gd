@@ -20,23 +20,37 @@ const CORE_FILES := [
 ]
 
 static var _override := ""
+static var _override_clean := ""
 static var _cached := ""
+static var _env_checked := false
+static var _env_dir := ""
 ## Workers ask for the folder too, and at a load all of them at once, as its first callers. A String written by several threads
 ## without a lock is freed twice (crash in dir(), 3 of 5 loads of the plants), so _cached is only touched under this.
 static var _cached_lock := Mutex.new()
-static var _shared := {}                 # "<folder>|<rel>" -> document (shared_json); under _cached_lock
+static var _shared := {}                 # "<folder>" -> {rel -> document} (shared_json); under _cached_lock
+static var shared_version := 0           # goes up on clear_cache / forget_shared
 static var files_read := 0               # documents read from the disk since the start: nothing that runs every frame may add to it
 
 
 static func reset(override_dir := "") -> void:
+	_cached_lock.lock()
 	_override = override_dir.strip_edges()
-	clear_cache()
+	_override_clean = _override.simplify_path() if _override != "" else ""
+	_cached = ""
+	_env_checked = false
+	_env_dir = ""
+	_shared.clear()
+	shared_version += 1
+	_cached_lock.unlock()
 
 
 static func clear_cache() -> void:
 	_cached_lock.lock()
 	_cached = ""
+	_env_checked = false
+	_env_dir = ""
 	_shared.clear()
+	shared_version += 1
 	_cached_lock.unlock()
 
 
@@ -66,18 +80,25 @@ static func candidate_dirs(is_template: bool, exe_path: String, res_abs: String)
 	return out
 
 
-static func dir() -> String:
-	if _override != "":
-		return _override.simplify_path()
-	var env_dir := OS.get_environment("REALM_DATA_DIR").strip_edges()
-	if env_dir != "":
-		return env_dir.simplify_path()
-	_cached_lock.lock()
+static func _dir_locked() -> String:
+	if _override_clean != "":
+		return _override_clean
+	if not _env_checked:
+		var env_raw := OS.get_environment("REALM_DATA_DIR").strip_edges()
+		_env_dir = env_raw.simplify_path() if env_raw != "" else ""
+		_env_checked = true
+	if _env_dir != "":
+		return _env_dir
 	if _cached == "":
 		_cached = _find_dir()
-	var found := _cached
+	return _cached if _cached != "" else _fallback_dir()
+
+
+static func dir() -> String:
+	_cached_lock.lock()
+	var found := _dir_locked()
 	_cached_lock.unlock()
-	return found if found != "" else _fallback_dir()
+	return found
 
 
 static func _candidates() -> Array[String]:
@@ -166,17 +187,22 @@ static func load_json(rel: String) -> Variant:
 ## `load_json(rel)` read and parsed once, for tables that rules ask again and again, some of them every frame: callers read it and never
 ## change it. Another data folder has its own; another theme or set of packs (DataPacks.configure, reset, set_active_theme) starts anew.
 static func shared_json(rel: String) -> Variant:
-	var key := "%s|%s" % [dir(), rel]
 	_cached_lock.lock()
-	var have := _shared.has(key)
-	var v: Variant = _shared.get(key)
+	var d := _dir_locked()
+	var bucket: Variant = _shared.get(d, null)
+	if bucket is Dictionary and (bucket as Dictionary).has(rel):
+		var hit: Variant = (bucket as Dictionary)[rel]
+		_cached_lock.unlock()
+		return hit
 	_cached_lock.unlock()
-	if have:
-		return v
-	v = load_json(rel)
-	if v != null:
+	var v: Variant = load_json(rel)
+	if typeof(v) != TYPE_NIL:                 # (workers ask too: no open operator, tools/op_lint)
 		_cached_lock.lock()
-		_shared[key] = v
+		var b2: Variant = _shared.get(d, null)
+		if not (b2 is Dictionary):
+			b2 = {}
+			_shared[d] = b2
+		(b2 as Dictionary)[rel] = v
 		_cached_lock.unlock()
 	return v
 
@@ -184,6 +210,7 @@ static func shared_json(rel: String) -> Variant:
 static func forget_shared() -> void:
 	_cached_lock.lock()
 	_shared.clear()
+	shared_version += 1
 	_cached_lock.unlock()
 
 

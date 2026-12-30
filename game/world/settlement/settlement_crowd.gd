@@ -65,6 +65,9 @@ const GROUND_UP := 0.14                 # who sits on the bare ground: his calve
 const BENCH_UP := 0.2                   # its seat is so much higher than the sitting pose was made for (SCALE.md: 0.44 m)
 const SKY_WALK_MIN := 120.0
 ## Cloud WE: where nobody stands while it rains.
+const YARD_MOST := 4                    # so many work at a quarter's working thing at once,
+const YARD_WELL_MOST := 3               # and so many stand at a well that is all a quarter has
+const YARD_DOES: Array[StringName] = [&"stoke", &"pack", &"tend"]
 const WELLS: Array[String] = ["village_well", "roadside_well", "market_fountain"]
 ## Who keeps their post in any weather.
 const ON_DUTY: Array[String] = ["guard", "watch", "soldier"]
@@ -639,6 +642,7 @@ func teardown() -> void:
 	for tw: Town in towns:
 		_sleep(tw)
 	towns.clear()
+	_all.clear()
 	if _own_rigs and _rigs != null:
 		_rigs.close()
 	_rigs = null
@@ -995,7 +999,7 @@ func _busy_with(a: Agent) -> StringName:
 		"field": return &"mow" if a.tool_held == &"scythe" else (&"hoe" if a.tool_held == &"hoe" else &"")
 		"mourn", "rite": return &"mourn"
 		"beasts": return &"sit_give"
-		"yard": return &"stoke"
+		"yard": return (a.spots[a.entry] as Dictionary).get("does", &"")
 	return &"hawk" if at_stall(a) else &""
 
 
@@ -1445,6 +1449,7 @@ func _sleep(tw: Town) -> void:
 		a.rig = null
 		a.anim = null
 		a.look = null
+		a.town = null
 	tw.agents.clear()
 	for b: Variant in tw.boards.values():
 		if is_instance_valid(b):
@@ -1591,6 +1596,14 @@ func _spot(tw: Town, a: Agent, ri: int, kind: String, id: String, bmap: Dictiona
 		var yd: Dictionary = tw.ctx["yards"][int(id)]
 		var yr := VillageDay._r("yard")
 		var ya: Vector2 = yd["at"]
+		# So many have something to do there; the others go to the houses that need a hand. At a well one draws, the others wait.
+		var at_well := (tw.rec.get("centre_pieces", []) as Array).any(func(p7: Dictionary) -> bool: return String(p7["type"]) in WELLS and (p7["pos"] as Vector2).distance_to(ya) < 2.0)
+		var hands: Array = tw.stood.get_or_add("hands:" + id, [])
+		if not (ri in hands):
+			var works: Array = tw.ctx.get("works", [])
+			if hands.size() >= (YARD_WELL_MOST if at_well else YARD_MOST) and not works.is_empty() and planted != "crowded_yard":
+				return _spot(tw, a, ri, "work", String(works[posmod(ri, works.size())]), bmap, pieces, i)
+			hands.append(ri)
 		var yf: Vector2 = (yd["face"] as Vector2).normalized() if (yd["face"] as Vector2).length() > 0.1 else Vector2(0, 1)
 		var turn0 := RealmRng.draw_int_range(seed_val, ent * 1000 + ri, RealmRng.STREAM_PPL_SCHEDULE, 700 + i, 0, 0, 7)
 		var yp := ya
@@ -1604,7 +1617,8 @@ func _spot(tw: Town, a: Agent, ri: int, kind: String, id: String, bmap: Dictiona
 				break
 		_stand(tw, "yard:" + id, yp)
 		var to_it := ya - yp
-		return {"anchor": "yard:" + id, "apt": yp, "pt": yp, "yaw": atan2(to_it.x, to_it.y), "indoors": false, "kind": kind}
+		return {"anchor": "yard:" + id, "apt": yp, "pt": yp, "yaw": atan2(to_it.x, to_it.y), "indoors": false, "kind": kind,
+			"does": &"" if at_well and hands.find(ri) > 0 else YARD_DOES[hands.find(ri) % YARD_DOES.size()]}
 	if kind == "mourn" or kind == "rite":   # lane N: they stand in a half ring before the holy house, or round the middle of the green
 		var hb: Dictionary = bmap.get(id, {})
 		var m0: Vector2 = c if hb.is_empty() else hb["door"]
@@ -1675,7 +1689,7 @@ func _abroad(tw: Town, ri: int, kind: String, id: String) -> Dictionary:
 	out["indoors"] = kind == "lodging"
 	if int(row["to"]) == NeighbourWalk.HOME:
 		var hc: Dictionary = NeighbourWalk.cfg()["home"]
-		var zones: Dictionary = AiData.load_doc("belorgard_places")["zones"]
+		var zones: Dictionary = BelorgardPlaces.data()["zones"]
 		var slots: Array = hc["slots"]
 		var from: Array = [hc["zone"], hc["anchor"], hc["off_m"]] if kind == "abroad" else hc["bed"]
 		var zone: Dictionary = zones[String(from[0])]

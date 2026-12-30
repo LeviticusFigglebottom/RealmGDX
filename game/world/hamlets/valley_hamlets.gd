@@ -416,7 +416,7 @@ static func _words_of_nearest(lv: Node, key: String) -> String:
 	if SettlementTalk.crowd_of(lv) == null or book(lv) == null:
 		return ""
 	for t: SettlementCrowd.Town in _calling(lv):
-		var m := HamletBook.matter_of_trade(String(t.rec["trade"]))
+		var m := HamletBook.matter_of_place(t.rec)
 		if not m.is_empty() and String(book(lv).run_of(_slot(lv), String(t.rec["hamlet_id"])).get("state", "posted")) == "posted":
 			return HamletBook.word(key, {"village": t.rec["name"], "dir": _dir(lv, HOME, t.rec["pos"]), "breath": m["breath"]})
 	return ""
@@ -444,7 +444,7 @@ const CALLED_REACH := 1.5      # so far out, in lengths of its own way from home
 ## The village that has called him and that he has not been to, or the one whose matter he has taken up; in the order in which they call. null: none.
 static func _called(lv: Node) -> SettlementCrowd.Town:
 	for t: SettlementCrowd.Town in _calling(lv):
-		if not HamletBook.matter_of_trade(String(t.rec["trade"])).is_empty() and String(book(lv).run_of(_slot(lv), String(t.rec["hamlet_id"])).get("state", "posted")) in ["posted", "asked"]:
+		if not HamletBook.matter_of_place(t.rec).is_empty() and String(book(lv).run_of(_slot(lv), String(t.rec["hamlet_id"])).get("state", "posted")) in ["posted", "asked"]:
 			return t
 	return null
 
@@ -850,7 +850,7 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	for key: String in wanted(lv):
 		var a := agent(lv, key)
 		if a != null and a.drawn and a.phase != SettlementCrowd.PH_INDOORS and _flat(a.pos).distance_to(_flat(pos)) <= TALK_M:
-			out.append({"id": ID + "person:" + key, "key": key, "who": a.name, "pos": a.pos, "reach": TALK_M, "fixed": true, "bias_deg": GOAL_FIRST_DEG if key in first else PERSON_FIRST_DEG})
+			out.append({"id": ID + "person:" + key, "key": key, "who": a.name, "pos": a.pos, "reach": TALK_M, "fixed": true, "person": true, "bias_deg": GOAL_FIRST_DEG if key in first else PERSON_FIRST_DEG})
 	for run: Dictionary in b.runs(_slot(lv)).values():
 		if not HamletBook.hands(run).is_empty():
 			for q: Vector3 in work_spots(lv, run):

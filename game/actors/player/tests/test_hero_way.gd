@@ -7,6 +7,8 @@ extends SceneTree
 ##   HW4  nobody is led off an edge: a post on a bridge without a rail does not put him in the river
 ##   HW5  behind his shield and against a locked foe his way is his own
 ##   HW6  no jerk: his heading never turns faster than TURN in a tick
+##   HW8  up a free-standing stair and a bank he goes straight; planted: with a stair taken for a post he is led off it. A post on a stair
+##        he still passes
 ##   HW7  planted: without the rule he still stands at the post
 ##   godot --headless --path game --script res://actors/player/tests/test_hero_way.gd
 
@@ -164,5 +166,29 @@ func _run() -> void:
 	var rp := await _go(p, 5.0)
 	_ok("HW7", float(rp.at6) < 0.0 or float(rp.at6) - open_walk > LOST_S, "planted, without the rule: by it after %.2f s (open way %.2f)" % [rp.at6, open_walk])
 	HeroWay.on = true
+	for what: String in ["a stair", "a bank", "a post on a stair", "planted"]:
+		HeroWay.climbs = what != "planted"
+		var a := _ground()
+		if what == "a bank":
+			var slab := BoxShape3D.new()
+			slab.size = Vector3(1.6, 0.4, 8.0)
+			var b2 := StaticBody3D.new()
+			var s2 := CollisionShape3D.new()
+			s2.shape = slab
+			b2.add_child(s2)
+			_root3.add_child(b2)
+			b2.rotation.x = -0.6
+			b2.global_position = Vector3(_x, 1.9, 5.2)
+		else:
+			for i in 6:
+				_box(Vector3(_x - 0.7, 0.0, 2.0 + 0.6 * i), Vector3(_x + 0.7, 0.25 * (i + 1), 2.6 + 0.6 * i + (3.0 if i == 5 else 0.0)))
+		if what == "a post on a stair":
+			_box(Vector3(_x - 0.5, 0.0, 3.9), Vector3(_x - 0.2, 3.0, 4.1))
+		await physics_frame
+		var r := await _go(a, 3.0)
+		var good := a.global_position.y > 1.3 and (float(r.side) < 0.05 or what == "a post on a stair" and float(r.side) < 0.7)
+		_ok("HW8", good != (what == "planted"), "%s: he is %.2f m up, %.2f m aside, %.1f m on" % [what, a.global_position.y, r.side, a.global_position.z])
+		a.queue_free()
+	HeroWay.climbs = true
 	print("HERO WAY: %s (%d of %d)" % ["PASS" if _fails == 0 else "FAIL", _n - _fails, _n])
 	quit(0 if _fails == 0 else 1)

@@ -168,7 +168,20 @@ func _ways_out(d: RegionDesign, sd: int) -> void:
 	var list := ValleyPlaces._country_places(WildPlaces.new(WildPlaces.whole(WildPlaces.load_json(ValleyPlaces.ACTS_REL))), t, sd, [])
 	var crossed := _through(t, list, t.tilled())
 	_ok(not t.tilled().is_empty() and crossed.is_empty(), "no way to a place of the wild runs through the %d grounds of its people %s" % [t.tilled().size(), crossed])
-	var blind := _through(Blind.new(d, places), list, t.tilled())
+	# The fault, planted: places set all round the grounds, so that one lies behind them from its road, whatever the country's own list has there.
+	var round: Array = []
+	for r: Dictionary in list:
+		if PlaceSigns._has_way(r):
+			for g: PackedVector2Array in t.tilled():
+				var mid := SettlementCity.poly_mid(g)
+				for k in 12:
+					var q := mid + Vector2.from_angle(TAU * float(k) / 12.0) * 70.0
+					if not t.tilled().any(func(g2: PackedVector2Array) -> bool: return Geometry2D.is_point_in_polygon(q, g2)):
+						var r2 := r.duplicate()
+						r2["pos"] = Vector3(q.x, (r["pos"] as Vector3).y, q.y)
+						round.append(r2)
+			break
+	var blind := _through(Blind.new(d, places), round, t.tilled())
 	_ok(not blind.is_empty(), "planted: a way laid as if nothing were tilled is seen: %s" % [blind])
 
 

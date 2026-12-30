@@ -177,6 +177,18 @@
       "feint": {"windup_s": 0.4, "real_attack": "strike", "rule": "a feint may never shorten the real windup: after a feint the strike still has its full windup"}
     },
     {
+      "id": "townsman",
+      "name": "One of the town",
+      "kind": "townsman",
+      "weapon": "unarmed",
+      "doc": "A townsman who strikes back (TownFighters). Fists, slow and wide: nobody here was taught.",
+      "behaviour": {"strafe_m": [1.5, 2.3]},
+      "pattern": ["strike"],
+      "attacks": [
+        {"id": "strike", "windup_s": 0.65, "active_s": 0.14, "recover_s": 0.7, "token": "melee"}
+      ]
+    },
+    {
       "id": "wolf_alpha",
       "name": "Timber Wolf Alpha",
       "kind": "wolf",

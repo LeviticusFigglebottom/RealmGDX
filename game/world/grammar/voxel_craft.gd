@@ -26,7 +26,7 @@ func _init() -> void:
 	pal = VoxelPalette.new()
 	pal.register_group(&"ember", ["#e8540f", "#c2400e", "#8e2c0a"], 0.0, true)        # coals: the flame over them is the bright part
 	# The pen kit (_kit_*): water a voxel under a trough's rim, the sky caught on it, weathered and shadowed boards.
-	pal.register_group(&"kitwater", ["#2c4650", "#35525a", "#3e5d63"], 0.0, false, VoxelPalette.Surface.GLASS)
+	pal.register_group(&"kitwater", ["#24403f", "#2a4a48", "#335450"], 0.0, false, VoxelPalette.Surface.GLASS)
 	pal.register_group(&"kitglint", ["#8fb0b4", "#a9c4c4"], 0.0, false, VoxelPalette.Surface.GLASS)
 	pal.register_group(&"kitpale", ["#a08a6a", "#8e7a5e", "#ae9a7c"], 0.0, false, VoxelPalette.Surface.WOOD)
 	pal.register_group(&"kitdark", ["#3a2716", "#2e1f12"], 0.0, false, VoxelPalette.Surface.WOOD)
@@ -47,6 +47,7 @@ class Pen:
 	var hung: Array = []                # [group, shade, points, radius]: cord() and cloth()
 	var plants: Array = []              # [kind, at, scale, yaw]: plant()
 	var flames: Array = []              # {pos, size}: an open fire (VoxelOverworld._build_fires)
+	var waters: Array = []              # living water: water() and jet() (BuiltWaters)
 	var hooks: Array = []
 	var sd := 0
 
@@ -178,6 +179,16 @@ class Pen:
 	func flame(x: float, y: float, z: float, size_v: float) -> void:
 		flames.append({"pos": Vector3(x + cx, y + gy, z + cz) * (1.0 / 16.0), "size": size_v})
 
+	## A round basin's water: its face at height y (voxels, not whole ones only), `r` wide, over a bed whose top is at `bed`.
+	func water(x: float, y: float, z: float, r: float, bed: float) -> Dictionary:
+		var rec := {"pos": Vector3(x + cx + 0.5, y + gy, z + cz + 0.5) * S, "r": r * S, "bed": (bed + gy) * S, "jets": []}
+		waters.append(rec)
+		return rec
+
+	## A jet that falls into `rec` from (x, y, z), going out by `way` at `speed` metres a second.
+	func jet(rec: Dictionary, x: float, y: float, z: float, way: Vector2, speed: float) -> void:
+		(rec["jets"] as Array).append([Vector3(x + cx + 0.5, y + gy, z + cz + 0.5) * S, way, speed, (rec["pos"] as Vector3).y])
+
 	func hook(kind: String, x: int, z: int) -> void:
 		hooks.append({"kind": kind, "pos": Vector3(float(x), 0.0, float(z)) * (1.0 / 16.0)})
 
@@ -214,7 +225,14 @@ static func merged_on() -> bool:
 	return _merged == 1
 
 
+## Marks in the meshes what lies under a roof, an awning or an upper floor (VoxelVolume.mark_cover): no snow falls there.
+static func mark_cover(vol: VoxelVolume) -> void:
+	if vol.has_method(&"mark_cover"):
+		vol.call(&"mark_cover")
+
+
 static func mesh_of(vol: VoxelVolume, from: Vector2i, to: Vector2i, scale: float, offset: Vector3) -> ArrayMesh:
+	mark_cover(vol)
 	if merged_on():
 		return vol.call(&"build_mesh_merged", from, to, scale, offset)
 	return vol.build_mesh(from, to, scale, offset)
@@ -226,6 +244,7 @@ var surfaces_only := false
 
 func _drawn(vol: VoxelVolume, to: Vector2i, offset: Vector3) -> Dictionary:
 	if surfaces_only and vol.has_method(&"mesh_surfaces"):
+		mark_cover(vol)
 		return {"surfaces": vol.call(&"mesh_surfaces", Vector2i.ZERO, to, S, offset, merged_on())}
 	return {"mesh": mesh_of(vol, Vector2i.ZERO, to, S, offset)}
 
@@ -287,6 +306,15 @@ func _finish(p: Pen, _with_collision := true) -> Dictionary:
 		_add_fine(p, made)
 	made.merge({"col": col, "size": Vector3(p.size) * S, "lights": _lights_at(p, off), "hooks": p.hooks, "vol": p.vol, "hung": _hung_points(p),
 		"gy": p.gy, "flames": p.flames.map(func(f: Dictionary) -> Dictionary: return {"pos": (f["pos"] as Vector3) + off, "size": f["size"]})})
+	if not p.waters.is_empty():
+		made["waters"] = p.waters.map(func(w: Dictionary) -> Dictionary:
+			var moved := w.duplicate(true)
+			moved["pos"] = (w["pos"] as Vector3) + off
+			moved["bed"] = float(w["bed"]) + off.y
+			for j: Array in moved["jets"]:
+				j[0] = (j[0] as Vector3) + off
+				j[3] = float(j[3]) + off.y
+			return moved)
 	return made
 
 
@@ -436,6 +464,37 @@ func structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictionary:
 	return _cache[key]
 
 
+## The builder's lawn round a house goes under the eaves and round what stands on it too (a settlement from number 3 on: style `eaves`):
+## it lay there as a bright green slab, with air below its edge where the ground falls. What stands on it goes into the ground in its
+## own stuff instead. The lawn is what the pad's rim is made of; a floor laid level with it inside is something else and stays.
+## All that stands then goes down as deep as the volume does: the footing of two voxels ended in the air at a corner where the ground
+## falls a step, and the slab had hidden it.
+static func _no_lawn(vol: VoxelVolume, lot: Vector3i, gy: int) -> void:
+	var rim := {}
+	var n := 0
+	for x in range(2, lot.x + 2):
+		for z: int in [2, lot.z + 1]:
+			var id := vol.get_voxel(x, gy - 1, z)
+			rim[id] = int(rim.get(id, 0)) + 1
+			n += 1
+	for z2 in range(2, lot.z + 2):
+		for x2: int in [2, lot.x + 1]:
+			var id2 := vol.get_voxel(x2, gy - 1, z2)
+			rim[id2] = int(rim.get(id2, 0)) + 1
+			n += 1
+	var lawn := {}
+	for k: int in rim:
+		if k != 0 and int(rim[k]) * 16 > n:
+			lawn[k] = true
+	for z3 in range(0, lot.z + 4):
+		for x3 in range(0, lot.x + 4):
+			if lawn.has(vol.get_voxel(x3, gy - 1, z3)):
+				vol.fill_box(Vector3i(x3, gy - 2, z3), Vector3i(x3, gy - 1, z3), vol.get_voxel(x3, gy, z3))
+			var foot := vol.get_voxel(x3, gy - 2, z3)
+			if foot != 0:
+				vol.fill_column(x3, z3, 0, gy - 3, foot)
+
+
 ## Uncached and safe to call from worker threads (touches nothing shared but the read-only palette).
 func build_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictionary:
 	return finish_structure(grow_structure(kind, seed_v, ctx))
@@ -506,6 +565,14 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 			# A region settlement's building (only they pass wealth): the builders may lay its rooms for walking in
 			# (M4StructureBuilder reads `region`: the tavern's first table stands off the door's line).
 			plan["region"] = true
+		var fit := int(ctx.get("rooms", 0)) >= 1 and RoomFit.takes(kind)
+		var pieces: RoomPieces = ctx.get("pieces")          # the rooms' audit: which voxels are one piece
+		if fit and not is_instance_valid(pieces):
+			pieces = RoomPieces.new()
+		if fit:
+			plan["rooms"] = int(ctx["rooms"])                # what a builder mends itself
+		if is_instance_valid(pieces):
+			plan["pieces"] = pieces
 		var lot: Vector3i = plan.lot_size
 		var vol := VoxelVolume.new()
 		var gy := 14
@@ -530,6 +597,8 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 		# The builders lay a ground pad under the lot. The overworld terrain is the ground: keep only a thin
 		# footing skirt (2 voxels) so the plinth meets the terraces without a coplanar second ground.
 		vol.fill_box(Vector3i(0, 0, 0), Vector3i(lot.x + 3, gy - 3, lot.z + 3), 0)
+		if int(ctx.get("eaves", 0)) > 0:
+			_no_lawn(vol, lot, gy)
 		# Bare pad (lawn, path) goes altogether: where a lot overhangs a terrace it hung in the air as a green slab.
 		for pz in lot.z + 4:
 			for px in lot.x + 4:
@@ -541,6 +610,15 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 					var foot := vol.get_voxel(px, gy, pz)
 					vol.fill_box(Vector3i(px, gy - 2, pz), Vector3i(px, gy - 1, pz), foot)
 		var meta := {"m": 1, "m5": m5, "lot": [lot.x, lot.y, lot.z], "gy": gy, "lights": []}
+		if ctx.has("pieces"):
+			meta["slots"] = res.get("room_slots", {})
+			meta["palette"] = res["palette"]
+		if fit and res.has("door_world_pos"):
+			var face := Vector3i(res.get("door_facing", Vector3i(0, 0, 1)))
+			var set_out := RoomFit.settle(vol, RoomAudit.solid_of(res["palette"]), pieces, Vector3i(res["door_world_pos"]), Vector2i(face.x, face.z),
+				RoomAudit.uses_of(res.get("room_slots", {})), RoomAudit.is_public(kind), RoomFit.MENDS.get(kind, []), gy)
+			if ctx.has("pieces"):
+				meta["fit"] = set_out
 		for op: Variant in res.get("ops_placed", []):
 			if op is Dictionary and String((op as Dictionary).get("op", "")) == "waterwheel":
 				# The wheel turns: it is its own mesh (mill_wheel), so the builder's still one comes out.
@@ -562,6 +640,8 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 				meta["door_n"] = [dn.x, dn.y, dn.z]       # the door's outward facing (SettlementDoors); read by nothing else
 		if ctx.has("home"):
 			_look_round_forge(vol, res, meta)
+		if int(ctx.get("grain", 0)) > 0:
+			WallGrain.work(vol, res["palette"])
 		return {"vol": vol, "meta": meta}
 	var cctx := {culture = String(culture), biome = String(biome)}
 	if ctx.has("wealth"):
@@ -590,6 +670,8 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 		plan2 = CottageGrammar.plan_for(desc, cctx)
 	var home: Dictionary = ctx.get("home", {})
 	HomeDwellers.settle(plan2, home)            # a named house's own people inside; nothing outside reads them
+	if ctx.has("pieces"):
+		plan2.interior["pieces"] = ctx["pieces"]
 	var pf := CottageGrammar.prefab(plan2)
 	var sz: Vector3i = pf.size
 	var lo: Vector3i = pf.lo
@@ -613,6 +695,8 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 			if on == &"g" and (what == &"hearth" or what == &"stair_foot" or String(what).begins_with("bed")):
 				uses.append([String(u.kind), (u.at as Array).map(func(q: Vector2i) -> Array: return [q.x, q.y])])
 		meta2["uses"] = uses
+	if int(ctx.get("grain", 0)) > 0:
+		WallGrain.work(pf.vol, (pf.c as CottageBuilder).pal)
 	return {"vol": pf.vol, "meta": meta2}
 
 
@@ -837,7 +921,8 @@ func prop(kind: String, seed_v: int = 1) -> Dictionary:
 	return _cache[key]
 
 
-func build_prop(kind: String, seed_v: int = 1) -> Dictionary:
+## `rooms`: the journey's rooms (RoomsSwitch): 0 as they were before anybody set them out.
+func build_prop(kind: String, seed_v: int = 1, rooms: int = 0) -> Dictionary:
 	var out := {}
 	match kind:
 		"milestone": out = _milestone(seed_v)
@@ -878,7 +963,7 @@ func build_prop(kind: String, seed_v: int = 1) -> Dictionary:
 		"barrow_arch": out = _barrow_arch(seed_v)
 		"jetty": out = _jetty(seed_v)
 		"stone_bridge": out = _bridge(seed_v)
-		"tavern_hall": out = _tavern_hall(seed_v)
+		"tavern_hall": out = _tavern_hall(seed_v, rooms)
 		"washing_line": out = _washing_line(seed_v)
 		"hay_wagon": out = _hay_wagon(seed_v)
 		"smith_stock": out = _smith_stock(seed_v)
@@ -889,7 +974,8 @@ func build_prop(kind: String, seed_v: int = 1) -> Dictionary:
 
 
 ## Boundary pieces on the 0.5 m lattice (8 x 8 voxels), greedy-meshed: {arrays}. Courses and clumps are whole
-## bands of one shade, so a piece is a few dozen quads. kind: wall | wall_cap | dry_wall | dry_wall_cap | thorn_hedge | hedge,
+## bands of one shade, so a piece is a few dozen quads. kind: wall | wall_cap | dry_wall | dry_wall_cap | thorn_hedge | hedge |
+## fence_post | fence_rail_x (journeys from before the rails, RegionSwitch.rails),
 ## and PostRail's own: rail_post, rail_gate (they go half a metre into the ground; the stout one stands at a gate) | rail_bay (two rails, 2 m along x round the middle).
 func boundary_piece(kind: String, variant: int) -> Array:
 	var key := "b|%s|%d" % [kind, variant]
@@ -959,6 +1045,15 @@ func boundary_piece(kind: String, variant: int) -> Array:
 			if variant == 1:
 				var fcap := top - 3 + int(VoxelVolume.hash3(2 + variant * 7, 77, 2) * 3.0)
 				p.box(&"flower", 2, fcap + 1, 2, 3, fcap + 1, 3)
+		"fence_post":
+			p.vol.fill_box(Vector3i(2, p.gy, 2), Vector3i(5, p.gy + 17, 5), pal.groups[&"oak"][0])
+			p.vol.fill_box(Vector3i(0, p.gy + 7, 3), Vector3i(7, p.gy + 8, 4), pal.groups[&"plank"][0])
+			p.vol.fill_box(Vector3i(0, p.gy + 13, 3), Vector3i(7, p.gy + 14, 4), pal.groups[&"plank"][1])
+			p.vol.fill_box(Vector3i(3, p.gy + 7, 0), Vector3i(4, p.gy + 8, 7), pal.groups[&"plank"][0])
+			p.vol.fill_box(Vector3i(3, p.gy + 13, 0), Vector3i(4, p.gy + 14, 7), pal.groups[&"plank"][1])
+		"fence_rail_x":
+			p.vol.fill_box(Vector3i(0, p.gy + 7, 3), Vector3i(7, p.gy + 8, 4), pal.groups[&"plank"][variant % 2])
+			p.vol.fill_box(Vector3i(0, p.gy + 13, 3), Vector3i(7, p.gy + 14, 4), pal.groups[&"plank"][(variant + 1) % 2])
 	p.footing()
 	var arr: Array = Kit.greedy(p.vol.get_data(), p.size, pal._entries, 1, Vector3(4.0, float(p.gy), 4.0), false)
 	_cache[key] = arr
@@ -1062,7 +1157,8 @@ func _well(sd: int) -> Dictionary:
 	var p := Pen.new(pal, 80, 64, 64, sd)
 	p.drum(&"cobble", -10, 0, 0, 0, 15.0)
 	p.drum(&"ashlar", -10, 0, 1, 12, 10.0, 6.5)
-	p.drum(&"dark", -10, 0, 1, 6, 6.5)
+	p.drum(&"dark", -10, 0, 1, 5, 6.5)
+	p.disc(p.one(&"kitwater", 0), -10, 0, 6, 6, 6.5)          # it had a dark floor and no water
 	p.box(&"oak", -21, 0, -1, -20, 40, 0)
 	p.box(&"oak", 0, 0, -1, 1, 40, 0)
 	p.box(&"oak", -21, 30, -1, 1, 31, 0)
@@ -1073,7 +1169,7 @@ func _well(sd: int) -> Dictionary:
 	# Trough and a bucket beside it.
 	p.slab(&"plank", 10, 0, -8, 30, 6, 2, 3)
 	p.clear(12, 3, -6, 28, 6, 0)
-	p.box(&"lead", 12, 3, -6, 28, 4, 0)
+	p.fill(p.one(&"kitwater", 1), 12, 3, -6, 28, 4, 0)
 	p.drum(&"plank", 20, 9, 0, 5, 2.6)
 	p.tuft(30, 10, 4)
 	p.tuft(-26, -12, 5, &"tuft", &"flower")
@@ -1972,43 +2068,74 @@ func _tree_ring(sd: int) -> Dictionary:
 	return _finish(p)
 
 
-## The square's fountain: a stepped ashlar basin 4.4 m across with a coping course, still dark water, a pier with a
-## carved bowl that spills four ropes of water, an iron lantern on the finial, moss in the joints and tufts at the
-## foot. The water is the tunic group's three teals (the overworld kit has no water group).
+## The square's fountain: a stepped ashlar basin 4.4 m across with a coping course, a pier with a carved bowl whose four lips each
+## let a rope of water fall, an iron lantern on the finial, moss in the joints and tufts at the foot. The water is living water
+## (BuiltWaters): the basin has a real floor of setts and pebbles under 0.38 m of it, the bowl one of stone.
 func _fountain(sd: int) -> Dictionary:
 	var p := Pen.new(pal, 84, 64, 84, sd)
 	p.drum(&"cobble", 0, 0, 0, 0, 38.0)
 	p.drum(&"ashlar", 0, 0, 1, 2, 36.0, 31.0)
 	p.drum(&"ashlar", 0, 0, 1, 10, 33.0, 28.5)
 	p.drum(&"stone", 0, 0, 11, 11, 34.0, 27.5)
-	p.drum(&"dark", 0, 0, 1, 5, 28.5)
-	var deep := p.one(&"tunic", 2)
-	var mid := p.one(&"tunic", 1)
-	var pale := p.one(&"tunic", 0)
-	p.disc(deep, 0, 0, 6, 7, 28.5)
-	# Ripples: a few pale rings where the spouts fall.
-	for k in 4:
-		var a := float(k) * TAU / 4.0 + 0.785
-		var rx := int(round(cos(a) * 15.0))
-		var rz := int(round(sin(a) * 15.0))
-		p.disc(mid, rx, rz, 7, 7, 4.0)
-		p.disc(pale, rx, rz, 7, 7, 1.5)
+	# The floor under the water: setts, two courses of pale stone round the pier, washed pebbles and the odd bronze coin.
+	p.drum(&"cobble", 0, 0, 1, 2, 28.5)
+	p.drum(&"stone", 0, 0, 2, 2, 12.0, 10.0)
+	p.drum(&"stone", 0, 0, 2, 2, 26.0, 24.0)
+	for k in 46:
+		var pa := p.r(k + 200) * TAU
+		var pr := 8.0 + 18.0 * sqrt(p.r(k + 300))
+		var px := int(round(cos(pa) * pr))
+		var pz := int(round(sin(pa) * pr))
+		if k < 7:
+			p.fill(p.one(&"wheat", k), px, 3, pz, px, 3, pz)
+		elif k < 30:
+			p.fill(p.one(&"pebble", k), px, 3, pz, px + (k & 1), 3, pz + ((k >> 1) & 1))
+		else:
+			p.fill(p.one(&"moss", k), px, 2, pz, px + 1, 2, pz + (k & 1))
+	var basin := p.water(0.0, 9.0, 0.0, 28.6, 3.0)
 	# The pier, the bowl and its water.
-	p.slab(&"ashlar", -5, 1, -5, 5, 26, 5, 4)
+	# The pier in courses of single blocks; wet and dark a hand over the water, lime run down it in pale streaks from under the bowl.
+	for y in range(1, 27):
+		var course := (y - 1) / 5
+		for x in range(-5, 6):
+			for z in range(-5, 6):
+				if maxi(absi(x), absi(z)) < 5:
+					p.fill(p.one(&"stone", 1), x, y, z, x, y, z)
+					continue
+				var along := (x + 5) if absi(z) == 5 else (z + 18)
+				var block := (along + (course & 1) * 3) / 6
+				var wet_to := 11 + int(p.r(500 + along) * 4.0)
+				var lime := p.r(540 + along * 3 + (7 if x + z > 0 else 0))
+				if lime > 0.86 and along % 3 != 0 and maxi(absi(x), absi(z)) != mini(absi(x), absi(z)) and y > 26 - int((lime - 0.82) * 105.0) and p.r(700 + along * 31 + y) > 0.16:
+					p.fill(p.one(&"ashlar", 3), x, y, z, x, y, z)
+				elif y < wet_to:
+					p.fill(p.one(&"moss" if p.r(560 + along * 5 + y) > 0.86 else &"dstone", course), x, y, z, x, y, z)
+				elif (y - 1) % 5 == 4:
+					p.fill(p.one(&"mortar", 0), x, y, z, x, y, z)
+				elif p.r(640 + along) > 0.62 and y > 26 - int(p.r(660 + along) * 22.0):
+					p.fill(p.one(&"dstone", along), x, y, z, x, y, z)          # wet runs beside the lime
+				else:
+					var tone := int(p.r(600 + course * 11 + block * 3) * 3.0) + (1 if p.r(800 + along * 29 + y) > 0.72 else 0)
+					p.fill(p.one(&"ashlar" if p.r(1500 + along * 37 + y) > 0.12 else &"stone", tone), x, y, z, x, y, z)
 	p.drum(&"stone", 0, 0, 27, 28, 8.0)
 	p.drum(&"ashlar", 0, 0, 29, 32, 13.0, 9.5)
 	p.drum(&"stone", 0, 0, 29, 29, 9.5)
-	p.disc(mid, 0, 0, 31, 31, 9.5)
+	p.water(0.0, 31.6, 0.0, 9.6, 30.0)
 	for k in 4:
 		var a2 := float(k) * TAU / 4.0 + 0.785
-		var sx := int(round(cos(a2) * 12.0))
-		var sz := int(round(sin(a2) * 12.0))
-		p.fill(p.one(&"stone", 1), sx - 1, 32, sz - 1, sx + 1, 33, sz + 1)          # carved lip
-		for y in range(8, 32):
-			var t := float(32 - y) / 24.0
-			var ox := int(round(cos(a2) * (12.0 + 3.0 * t)))
-			var oz := int(round(sin(a2) * (12.0 + 3.0 * t)))
-			p.fill(pale if (y % 5) != 0 else mid, ox, y, oz, ox, y, oz)
+		var way := Vector2(cos(a2), sin(a2))
+		# A spout of dressed stone: the rim cut down to a channel, its tongue a hand beyond the bowl, a cheek on each side.
+		for q in range(36, 64):
+			var at := way * (float(q) * 0.25)
+			for w in [-2, -1, 0, 1, 2]:
+				var sx := int(round(at.x - way.y * float(w)))
+				var sz := int(round(at.y + way.x * float(w)))
+				if absi(w) == 2:
+					p.fill(p.one(&"stone", 1), sx, 30, sz, sx, 32 if q < 58 else 31, sz)
+				elif q < 62:
+					p.clear(sx, 31, sz, sx, 33, sz)
+					p.fill(p.one(&"stone", 0), sx, 30, sz, sx, 30, sz)
+		p.jet(basin, way.x * 15.2, 31.5, way.y * 15.2, way, 0.62)
 	# Finial and lantern.
 	p.slab(&"ashlar", -2, 33, -2, 2, 42, 2, 3)
 	p.drum(&"stone", 0, 0, 43, 44, 3.5)
@@ -2143,10 +2270,10 @@ func _water_trough(sd: int) -> Dictionary:
 func _kit_water(p: Pen, x0: int, x1: int, z0: int, z1: int, y: int) -> void:
 	p.fill(p.one(&"kitwater", 0), x0, y - 2, z0, x1, y - 1, z1)
 	p.box(&"kitwater", x0, y, z0, x1, y, z1)
-	for i in 6:                                     # the sky caught on the water, and a straw or two afloat
+	for i in 2:                                     # a straw or two afloat; the sky on it is the shader's own (Surface.WATER)
 		var gx := x0 + int(p.r(40 + i) * float(x1 - x0 + 1))
 		var gz := z0 + int(p.r(60 + i) * float(z1 - z0 + 1))
-		p.fill(p.one(&"kitglint" if i < 4 else &"straw", i), gx, y, gz, mini(gx + (1 if i & 1 else 0), x1), y, gz)
+		p.fill(p.one(&"straw", i), gx, y, gz, mini(gx + (1 if i & 1 else 0), x1), y, gz)
 
 
 ## A trough from x0 to x1 and z0 to z1, the water a voxel under its rim.
@@ -2637,8 +2764,8 @@ func _orthostat(p: Pen, x: int, z: int, hw: int, hd: int, h: int, k: int) -> voi
 ## The fishing jetty: a plank walk from the east bank (+X) to a broad head over the pond, on oak piles, with mooring
 ## posts, a lantern, a net rack and a skiff tied alongside. The origin is the deck top.
 func _jetty(sd: int) -> Dictionary:
-	var p := Pen.new(pal, 208, 104, 120, sd)
-	p.gy = 56
+	var p := Pen.new(pal, 208, 108, 120, sd)
+	p.gy = 60                           # so deep the posts go under the boards: a quarter of a metre and more into the deepest bed (test_post_feet)
 	for part: Array in [[-100, -44, -17, 43], [-16, -14, 100, 13]]:
 		var x0 := int(part[0])
 		var z0 := int(part[1])
@@ -2652,7 +2779,7 @@ func _jetty(sd: int) -> Dictionary:
 		var px := int(pile[0])
 		var pz := int(pile[1])
 		var top := 10 if (absi(px) + absi(pz)) % 3 == 0 else -1
-		p.fill(p.one(&"oak", px), px, -56, pz, px + 2, top, pz + 2)
+		p.fill(p.one(&"oak", px), px, -p.gy, pz, px + 2, top, pz + 2)
 		if top > 0:
 			p.fill(p.one(&"rope", 0), px - 1, 5, pz - 1, px + 3, 6, pz + 3)
 	# Fender posts under its edge down to the bed, too close for a man: under the deck a swimmer found no way out, and in plate he
@@ -2662,7 +2789,7 @@ func _jetty(sd: int) -> Dictionary:
 		for k in n + 1:
 			var fx := int(run[0]) + (int(run[2]) - int(run[0])) * k / n
 			var fz := int(run[1]) + (int(run[3]) - int(run[1])) * k / n
-			p.fill(p.one(&"oak", (fx * 7 + fz * 3) & 3), fx, -56, fz, fx + 1, -5, fz + 1)
+			p.fill(p.one(&"oak", (fx * 7 + fz * 3) & 3), fx, -p.gy, fz, fx + 1, -5, fz + 1)
 	# Lantern post, net rack, fish barrel and baskets.
 	p.fill(p.one(&"oak", 1), -98, 0, 20, -97, 40, 21)
 	p.fill(p.one(&"oak", 1), -98, 39, 20, -92, 40, 21)
@@ -2690,9 +2817,19 @@ func _jetty(sd: int) -> Dictionary:
 	p.fill(p.one(&"oak", 0), -58, wl + 1, 49, -56, wl + 1, 52)
 	p.fill(p.one(&"rope", 0), -64, wl + 4, 44, -64, wl + 4, 48)
 	var faces: Variant = p.vol.build_collision(Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
-	var made := _drawn(p.vol, Vector2i(p.size.x, p.size.z), off / S)
 	var fcol: PackedVector3Array = faces if faces is PackedVector3Array else PackedVector3Array()
 	solid_slices(p.vol, off, fcol)
+	# A float line from the head's inner post to the bank, past the one open side: who stands under the deck sees by its corks where the
+	# water goes on to the shore. It gives way to a man: it is drawn, and no part of the collision above.
+	p.fill(p.one(&"rope", 0), -23, 0, 39, -19, 1, 43)
+	var line := func(x: int) -> int: return 43 + int(roundf(float(x + 20) * 0.12 + sin(float(x) * 0.17) * 1.4))
+	p.fill(p.one(&"rope", 1), -20, wl, 43, -20, 0, 43)
+	for x in range(-20, 40):
+		p.fill(p.one(&"rope", (x >> 1) & 1), x, wl, mini(line.call(x), line.call(x + 1)), x, wl, maxi(line.call(x), line.call(x + 1)))
+	for x in range(-14, 36, 9):
+		var fz: int = line.call(x + 1)
+		p.fill(p.one(&"canvas", 1 if (x + 14) % 27 == 0 else 2), x, wl - 1, fz - 1, x + 3, wl + 1, fz + 1)
+	var made := _drawn(p.vol, Vector2i(p.size.x, p.size.z), off / S)
 	made.merge({"col": fcol, "size": Vector3(p.size) * S, "lights": _lights_at(p, off), "hooks": p.hooks})
 	return made
 
@@ -2915,16 +3052,21 @@ func mill_sluice() -> ArrayMesh:
 # ------------------------------------------------------------------ the Sunken Flagon (walkable)
 
 ## Seats of the taproom (local metres, +Z out of the front door; yaw 0 faces +Z). ValleySitePlan and the AI's
-## belorgard_places.json read the same numbers: three trestle tables, two benches each, two places a bench.
-const TAVERN_TABLES: Array[Vector2] = [Vector2(-2.75, -1.25), Vector2(-2.75, 1.625), Vector2(0.625, -0.875)]
+## belorgard_places.json read the same numbers: three trestle tables, two benches each, two places a bench; and a settle by
+## the fire. Each table: its middle, and 1.0 where it stands along z. The ways between them (1.5 m from the door to the bar,
+## the stair's foot, the fire and an end of every table) are measured by tests/world/test_tavern_interior.gd.
+const TAVERN_TABLES: Array[Vector3] = [Vector3(-3.375, -1.25, 0.0), Vector3(-3.375, 1.5, 0.0), Vector3(0.3125, -0.875, 1.0)]
+## In journeys begun before that (rooms 0) (belorgard_places.json "before").
+const TAVERN_TABLES_BEFORE: Array[Vector2] = [Vector2(-2.75, -1.25), Vector2(-2.75, 1.625), Vector2(0.625, -0.875)]
 const TAVERN_HALF := Vector2(6.0, 4.5)
 
 
 ## The Sunken Flagon: a 12 x 9 m two-storey timber hall on a stone plinth, jettied upper floor, steep thatch and a
-## stone stack at the back. Inside, a taproom you walk into: an inglenook hearth with a fire, the bar along the east
-## wall with its kegs and shelves, three trestle tables with benches, lanterns from the joists, and a stair along the
+## stone stack at the back. Inside, a taproom you walk into: an inglenook hearth with a fire and its kettle, the bar along the east
+## wall with its kegs, shelves and mead cask, three trestle tables with benches, a settle, the guest book on its chest, lanterns from the joists, and a stair along the
 ## west wall up to the sleeping loft (two beds, a chest, a rug). Front is +Z; the door is in the middle of it.
-func _tavern_hall(sd: int) -> Dictionary:
+func _tavern_hall(sd: int, rooms := 0) -> Dictionary:
+	var fitted := rooms >= 1
 	var p := Pen.new(pal, 208, 192, 176, sd)
 	# Pen z runs -88..87; the hall's ground walls are x -96..95, z -72..71, the upper front wall jetties to 77.
 	var pl := p.one(&"plank", 0)
@@ -3020,19 +3162,24 @@ func _tavern_hall(sd: int) -> Dictionary:
 	p.slab(&"ashlar", -10, 104, -72, 9, 180, -63, 4)
 	p.slab(&"stone", -6, 181, -70, 5, 182, -64, 1)
 	# ---- the bar along the east side, open at its back end; kegs on two racks against the east wall
-	p.slab(&"plank", 50, 1, -30, 56, 16, 34, 3)
-	p.slab(&"oak", 48, 17, -32, 57, 18, 36, 1)
+	p.slab(&"plank", 50, 1, -18 if fitted else -30, 56, 16, 34, 3)
+	p.slab(&"oak", 48, 17, -20 if fitted else -32, 57, 18, 36, 1)
 	p.slab(&"plank", 57, 1, 30, 91, 16, 34, 3)
 	p.slab(&"oak", 57, 17, 29, 91, 18, 36, 1)
-	for k2 in 4:
-		p.fill(p.one(&"ale", 0) if pal.groups.has(&"ale") else p.one(&"dark", 0), 49, 19, -22 + k2 * 14, 51, 22, -20 + k2 * 14)
+	for mz: int in ([0, 12, 24] if fitted else [-22, -8, 6, 20]):
+		p.fill(p.one(&"ale", 0) if pal.groups.has(&"ale") else p.one(&"dark", 0), 49, 19, mz, 51, 22, mz + 2)
 	p.slab(&"plank", 76, 1, -62, 91, 2, 26, 1)
-	p.slab(&"plank", 76, 20, -62, 91, 21, 26, 1)
+	var up := [-34, 10] if fitted else [-62, 26]            # the upper rack and the shelf: between the windows (z -51 to -37 and 13 to 27)
+	p.slab(&"plank", 76, 20, up[0], 91, 21, up[1], 1)
 	for kz in range(-56, 26, 12):
 		_barrel(p, 84, kz, 3)
-		_barrel(p, 84, kz, 22)
-	p.slab(&"plank", 86, 40, -62, 91, 41, 26, 1)
-	for kz2 in range(-60, 24, 5):
+		if not fitted:
+			_barrel(p, 84, kz, 22)
+	if fitted:
+		for kz4: int in [-27, -12, 3]:
+			_barrel(p, 84, kz4, 22)
+	p.slab(&"plank", 86, 40, up[0], 91, 41, up[1], 1)
+	for kz2 in range(int(up[0]) + 2, int(up[1]) - 2, 5):
 		var kind := posmod(kz2 * 7 + sd, 3)
 		if kind == 0:
 			p.fill(p.one(&"stone", kz2), 87, 42, kz2, 89, 46, kz2 + 2)
@@ -3040,36 +3187,17 @@ func _tavern_hall(sd: int) -> Dictionary:
 			p.fill(p.one(&"glass", 0), 88, 42, kz2, 88, 47, kz2)
 		else:
 			p.fill(p.one(&"plank", kz2), 87, 42, kz2, 89, 44, kz2 + 2)
-	_crate(p, 60, 0, 18, 10, sd)
-	_sack(p, 66, 8, 0)
+	if fitted:
+		_mead_cask(p)
+	else:
+		_crate(p, 60, 0, 18, 10, sd)
+		_sack(p, 66, 8, 0)
 	p.light(p.cx + 70, 40 + p.gy, p.cz + 0, Color(1.0, 0.7, 0.4), 1.2, 6.0)
 	_tavern_lantern(p, 70, 0)
-	# ---- three trestle tables with a bench each side
-	for t in TAVERN_TABLES.size():
-		var tc := TAVERN_TABLES[t] * 16.0
-		var tx := int(tc.x)
-		var tz := int(tc.y)
-		p.slab(&"plank", tx - 20, 12, tz - 6, tx + 19, 13, tz + 6, 1)
-		for lx: int in [tx - 16, tx + 14]:
-			p.slab(&"oak", lx, 0, tz - 4, lx + 2, 11, tz + 4, 4)
-		p.box(&"oak", tx - 15, 4, tz - 1, tx + 15, 5, tz + 1)
-		for bz: int in [tz - 13, tz + 13]:
-			p.slab(&"plank", tx - 20, 7, bz - 2, tx + 19, 8, bz + 2, 1)
-			for blx: int in [tx - 18, tx + 16]:
-				p.box(&"oak", blx, 0, bz - 2, blx + 2, 6, bz + 2)
-		# The boards are bare: what stands on them comes with who sits there (TableSets).
-		_tavern_lantern(p, tx, tz)
-		p.light(p.cx + tx, 38 + p.gy, p.cz + tz, Color(1.0, 0.72, 0.42), 1.1, 6.0)
-		for sx: int in [-10, 10]:
-			p.hook("sit", tx + sx, tz - 13)
-			p.hook("sit", tx + sx, tz + 13)
-	# A settle and two stools by the fire.
-	p.slab(&"plank", -50, 7, -52, -34, 8, -48, 1)
-	p.slab(&"plank", -50, 9, -53, -34, 24, -53, 3)
-	for sl: int in [-50, -36]:
-		p.box(&"oak", sl, 0, -52, sl + 1, 6, -48)
-	for st2: Array in [[30, -48], [38, -40]]:
-		p.drum(&"trunk", int(st2[0]), int(st2[1]), 0, 7, 3.0)
+	if fitted:
+		_taproom(p)
+	else:
+		_taproom_before(p)
 	# ---- the stair along the west wall: 15 steps of 4 up and 6 along, solid underneath, a rail on its open side
 	for k3 in 15:
 		var z0 := 44 - k3 * 6
@@ -3110,6 +3238,161 @@ func _tavern_hall(sd: int) -> Dictionary:
 	col.append(ra); col.append(rc); col.append(rd)
 	out["col"] = col
 	return out
+
+
+## The mead cask on the bar's end by the fire, its tap over the edge to the room.
+func _mead_cask(p: Pen) -> void:
+	for cz2: int in [-17, -10]:
+		p.box(&"oak", 49, 19, cz2, 56, 20, cz2 + 1)
+	for cz3 in range(-19, -6):
+		var ring := cz3 == -17 or cz3 == -9
+		for cx in range(48, 58):
+			for cy in range(20, 30):
+				var out_r := Vector2(float(cx) - 52.5, float(cy) - 24.5).length()
+				if out_r <= (4.9 if ring else 4.5):
+					p.set_v(&"iron" if ring and out_r > 3.9 else &"plank", cx, cy, cz3)      # theme-lint: ok (a colour group of the palette)
+	p.fill(p.one(&"iron", 1), 46, 21, -13, 48, 22, -12)      # theme-lint: ok (a colour group of the palette)
+
+
+## The taproom's furniture as journeys have it since the rooms were set out (rooms 1): TAVERN_TABLES, a settle, the guest book.
+func _taproom(p: Pen) -> void:
+	# three trestle tables with a bench each side
+	for t in TAVERN_TABLES.size():
+		var tc := TAVERN_TABLES[t]
+		var tx := roundi(tc.x * 16.0)
+		var tz := roundi(tc.y * 16.0)
+		var turned := tc.z > 0.5
+		# One table's own frame: u along it, v across. `at` lays a box of that frame into the room.
+		var at := func(lay: Callable, group: StringName, u0: int, y0: int, v0: int, u1: int, y1: int, v1: int) -> void:
+			if turned:
+				lay.call(group, tx + v0, y0, tz + u0, tx + v1, y1, tz + u1)
+			else:
+				lay.call(group, tx + u0, y0, tz + v0, tx + u1, y1, tz + v1)
+		var board := func(g: StringName, x0: int, y0: int, z0: int, x1: int, y1: int, z1: int) -> void: p.slab(g, x0, y0, z0, x1, y1, z1, 1)
+		var post := func(g: StringName, x0: int, y0: int, z0: int, x1: int, y1: int, z1: int) -> void: p.box(g, x0, y0, z0, x1, y1, z1)
+		at.call(board, &"plank", -20, 12, -6, 19, 13, 6)
+		for lx: int in [-16, 14]:
+			at.call(post, &"oak", lx, 0, -4, lx + 2, 11, 4)
+		at.call(post, &"oak", -15, 4, -1, 15, 5, 1)
+		for bz: int in [-13, 13]:
+			at.call(board, &"plank", -20, 6, bz - 2, 19, 7, bz + 2)
+			for blx: int in [-18, 16]:
+				at.call(post, &"oak", blx, 0, bz - 2, blx + 2, 5, bz + 2)
+		# The boards are bare: what stands on them comes with who sits there (TableSets).
+		_tavern_lantern(p, tx, tz)
+		p.light(p.cx + tx, 38 + p.gy, p.cz + tz, Color(1.0, 0.72, 0.42), 1.1, 6.0)      # theme-lint: ok (the fire's light, as the old hall has it)
+		for su: int in [-10, 10]:
+			for sv: int in [-13, 13]:
+				p.hook("sit", tx + (sv if turned else su), tz + (su if turned else sv))
+	# A settle on the east side of the fire, turned to it, its back to the bar's end. Its arms are of the seat's height.
+	p.slab(&"plank", 45, 6, -56, 49, 7, -37, 1)
+	p.slab(&"plank", 50, 0, -56, 50, 24, -37, 3)
+	for sl: int in [-56, -38]:
+		p.box(&"oak", 45, 0, sl, 49, 5, sl + 1)
+	for sz: int in [-51, -42]:
+		p.hook("sit", 47, sz)
+	# The guest book on its chest, under the window east of the door.
+	p.slab(&"plank", 20, 0, 60, 35, 9, 67, 3)
+	p.box(&"oak", 20, 10, 60, 35, 11, 67)
+	for ix: int in [23, 32]:
+		p.fill(p.one(&"iron", 0), ix, 0, 60, ix, 11, 60)      # theme-lint: ok (a colour group of the palette)
+	p.fill(p.one(&"canvas", 0), 24, 12, 61, 31, 12, 66)
+	p.fill(p.one(&"dark", 0), 27, 12, 61, 28, 12, 66)
+	_taproom_walls(p)
+
+
+## What is Marta's in it: her bell and her ledger on the bar, an oar and the picture of a ship, the cloaks of those who are in,
+## the slate with what is owed, a pike on a board, herbs over the hearth's end, a mat and a bowl for the dog.
+func _taproom_walls(p: Pen) -> void:
+	# the ship's bell from the joist over the bar's corner, its cord down to the hand
+	p.fill(p.one(&"iron", 0), 53, 44, 33, 53, 51, 33)      # theme-lint: ok (a colour group of the palette)
+	p.drum(&"iron", 53, 33, 40, 43, 1.6)      # theme-lint: ok (a colour group of the palette)
+	p.drum(&"iron", 53, 33, 38, 39, 2.6)      # theme-lint: ok (a colour group of the palette)
+	p.fill(p.one(&"canvas", 0), 53, 33, 33, 53, 37, 33)
+	# the ledger, open, on the keeper's side of the bar
+	p.fill(p.one(&"dark", 0), 64, 19, 30, 73, 19, 35)
+	p.fill(p.one(&"canvas", 0), 65, 20, 30, 68, 20, 35)
+	p.fill(p.one(&"canvas", 1), 69, 20, 30, 72, 20, 35)
+	# the rooms' keys on their board, at the bar's end by the door, where one asks for a bed
+	p.box(&"oak", 55, 19, 21, 56, 31, 31)
+	p.box(&"plank", 54, 21, 22, 54, 29, 30)
+	for kx in 6:
+		if kx == 3:
+			p.fill(p.one(&"iron", 0), 53, 24, 23, 53, 24, 23)       # somebody has that one  # theme-lint: ok (a colour group of the palette)
+			continue
+		var kz5 := 23 + (kx % 3) * 3
+		var ky := 28 if kx < 3 else 24
+		p.fill(p.one(&"iron", 1), 53, ky - 2, kz5, 53, ky, kz5)      # theme-lint: ok (a colour group of the palette)
+		p.fill(p.one(&"canvas", kx), 52, ky - 3, kz5, 52, ky - 2, kz5)
+	# an oar along the back wall, west of the fire, and under it the ship in its frame
+	p.box(&"oak", -76, 43, -67, -38, 44, -67)
+	p.box(&"plank", -37, 41, -67, -30, 46, -67)
+	for ix: int in [-68, -46]:
+		p.fill(p.one(&"iron", 0), ix, 42, -68, ix, 45, -66)      # theme-lint: ok (a colour group of the palette)
+	p.box(&"oak", -66, 22, -68, -46, 38, -68)
+	p.fill(p.one(&"canvas", 0), -64, 28, -67, -48, 36, -67)
+	p.fill(p.one(&"tunic", 0), -64, 24, -67, -48, 27, -67)
+	p.fill(p.one(&"dark", 0), -61, 27, -67, -52, 28, -67)
+	p.fill(p.one(&"dark", 0), -57, 29, -67, -57, 35, -67)
+	p.fill(p.one(&"paint", 0), -56, 30, -67, -53, 34, -67)
+	# pegs by the door with two cloaks and a hood
+	p.box(&"oak", -31, 34, 67, -14, 35, 67)
+	for c: Array in [[-29, &"tunic", 0, 15], [-23, &"paint", 1, 17], [-17, &"canvas", 1, 27]]:
+		var cx := int(c[0])
+		p.fill(p.one(&"iron", 0), cx, 33, 66, cx, 33, 66)      # theme-lint: ok (a colour group of the palette)
+		p.fill(p.one(c[1], int(c[2])), cx - 1, 29, 65, cx + 1, 32, 66)
+		p.fill(p.one(c[1], int(c[2])), cx - 2, int(c[3]), 65, cx + 2, 28, 67)
+	# the slate east of the back window
+	p.box(&"oak", 56, 22, -68, 72, 38, -68)
+	p.fill(p.one(&"dark", 0), 57, 23, -67, 71, 37, -67)
+	for row in 4:
+		for n in 3 + posmod(row * 7, 5):
+			p.fill(p.one(&"canvas", 0), 59 + n * 2, 25 + row * 3, -66, 59 + n * 2, 26 + row * 3, -66)
+	# a pike on its board, over the dice
+	p.box(&"oak", 91, 28, 40, 91, 35, 62)
+	p.fill(p.one(&"stone", 0), 90, 30, 43, 90, 33, 56)
+	p.fill(p.one(&"stone", 1), 90, 31, 57, 90, 32, 60)
+	p.fill(p.one(&"stone", 0), 90, 29, 41, 90, 34, 42)
+	p.fill(p.one(&"dark", 0), 89, 32, 56, 89, 32, 56)
+	# herbs drying from the joist at the end of the bar
+	for hz: int in [-30, -25]:
+		p.fill(p.one(&"canvas", 0), 66, 47, hz, 66, 51, hz)
+		p.fill(p.one(&"leaf", 0), 65, 42, hz - 1, 67, 46, hz + 1)
+	# the dog's mat and bowl in the corner by the warm stone
+	p.fill(p.one(&"canvas", 1), -44, 1, -67, -30, 1, -57)
+	p.fill(p.one(&"paint", 1), -42, 1, -65, -32, 1, -59)
+	p.drum(&"stone", -48, -64, 1, 2, 2.4)
+	p.fill(p.one(&"dark", 0), -49, 2, -65, -47, 2, -63)
+
+
+
+## The same as it stood in journeys begun before: never changed again.
+func _taproom_before(p: Pen) -> void:
+	for t in TAVERN_TABLES_BEFORE.size():
+		var tc := TAVERN_TABLES_BEFORE[t] * 16.0
+		var tx := int(tc.x)
+		var tz := int(tc.y)
+		p.slab(&"plank", tx - 20, 12, tz - 6, tx + 19, 13, tz + 6, 1)
+		for lx: int in [tx - 16, tx + 14]:
+			p.slab(&"oak", lx, 0, tz - 4, lx + 2, 11, tz + 4, 4)
+		p.box(&"oak", tx - 15, 4, tz - 1, tx + 15, 5, tz + 1)
+		for bz: int in [tz - 13, tz + 13]:
+			p.slab(&"plank", tx - 20, 7, bz - 2, tx + 19, 8, bz + 2, 1)
+			for blx: int in [tx - 18, tx + 16]:
+				p.box(&"oak", blx, 0, bz - 2, blx + 2, 6, bz + 2)
+		# The boards are bare: what stands on them comes with who sits there (TableSets).
+		_tavern_lantern(p, tx, tz)
+		p.light(p.cx + tx, 38 + p.gy, p.cz + tz, Color(1.0, 0.72, 0.42), 1.1, 6.0)
+		for sx: int in [-10, 10]:
+			p.hook("sit", tx + sx, tz - 13)
+			p.hook("sit", tx + sx, tz + 13)
+	# A settle and two stools by the fire.
+	p.slab(&"plank", -50, 7, -52, -34, 8, -48, 1)
+	p.slab(&"plank", -50, 9, -53, -34, 24, -53, 3)
+	for sl: int in [-50, -36]:
+		p.box(&"oak", sl, 0, -52, sl + 1, 6, -48)
+	for st2: Array in [[30, -48], [38, -40]]:
+		p.drum(&"trunk", int(st2[0]), int(st2[1]), 0, 7, 3.0)
 
 
 ## Oak posts every 24 voxels, a sill and a mid rail, and a brace in every other panel, on all four walls between

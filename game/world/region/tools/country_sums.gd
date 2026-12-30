@@ -2,9 +2,11 @@ extends SceneTree
 ## Is an old journey's country still the same, bit for bit? Lays the country of a journey begun with each seed under each number and prints
 ## one sum a line: every key of the plan, every key of every settlement's record and of every site, and every page's ground, cover and lie.
 ## Run it on two commits (the file stands alone, copy it into the older one) and `diff` what begins with SUM:
-##   REALM_REGION=1 godot --headless --path game --script res://world/region/tools/country_sums.gd -- [seeds=1,6] [revs=0,1,2] [pages=1]
+##   REALM_REGION=1 godot --headless --path game --script res://world/region/tools/country_sums.gd -- [seeds=1,6] [revs=0,1,2] [pages=1] [ground=3]
+## ground= is the number of the ground the journey was begun on (ValleySession.home_land_rev): where the older commit had an older one, say it on both.
 
 var _n := 0
+var _ground := -1
 
 
 func _initialize() -> void:
@@ -15,6 +17,7 @@ func _run() -> void:
 	var args := {}
 	for a: String in OS.get_cmdline_user_args():
 		args[a.get_slice("=", 0)] = a.substr(a.find("=") + 1)
+	_ground = int(args.get("ground", "-1"))
 	for sv: String in String(args.get("seeds", "1,6")).split(",", false):
 		for rv: String in String(args.get("revs", "0,1,2")).split(",", false):
 			_n = 0
@@ -57,6 +60,8 @@ func _lay(sd: int, rev: int) -> RegionDesign:
 	for key: String in ["preset", "seed", "theme_id", "settlement_id", "background", "adopt_person", "chronicle", "creator", "experience"]:
 		if cfg.has(key):
 			how[key] = cfg[key]
+	if _ground >= 0:
+		how["home_land_rev"] = _ground
 	s.boot(how)                                    # (the menu's own rows are those of a new journey's number: left out, the number asked for plans its own)
 	menu.queue_free()
 	var plan := RegionDesign.plan_for(s, s.active_settlement_id, s.world_seed, {})
@@ -69,7 +74,10 @@ func _lay(sd: int, rev: int) -> RegionDesign:
 	d.settlement_knobs = given.get("knobs", {})
 	d.variant_of = given.get("variant_of", Callable())
 	d.set("ruined", given.get("ruined", {}))
+	var read := DataRoot.files_read
+	var t0 := Time.get_ticks_msec()
 	d.setup(bel, s.world_seed, plan, true)
+	print("LAID s%d r%d: %d ms, %d files read" % [sd, rev, Time.get_ticks_msec() - t0, DataRoot.files_read - read])
 	if d.country_rev != rev:
 		print("FAIL asked for number %d, was given %d" % [rev, d.country_rev])
 	return d

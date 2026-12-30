@@ -10,6 +10,19 @@
     "open_hm": "06:00",
     "close_hm": "20:00",
     "doc": "Keeps the rowboats at the fishing jetty on the millpond (the jetty's landward end). He hires a skiff for a deposit he hands back when it is moored at his jetty again, or sells one outright. He trades only between open_hm and close_hm.",
+    "heard": {
+      "folk": [
+        "You're the one Osric fished out. He says you weigh more than you look. He says that of everybody.",
+        "You've pond in your boots, I can hear it. Osric was in here telling it before you were dry.",
+        "Osric Wade has had somebody out of the water. That'll be you, then. Come and get warm.",
+        "My gran went in off that jetty. She couldn't swim either, she only never said so. I'm glad he had the boathook by him.",
+        "They say you were blue. You look well enough now. A bit green."
+      ],
+      "child": [
+        "Did you see the big fish? Osric says there's a big fish. Were you dead?",
+        "You're the one who fell in! I fell in once. I didn't get a blanket."
+      ]
+    },
     "lines": {
       "greet": "Wade's Boats. Pond's calm today; the river's quicker than it looks.",
       "hire": "There's your skiff, tied at the jetty head. Bring her back to the jetty and you'll have your deposit again.",
@@ -17,7 +30,7 @@
       "short": "Not enough in your purse for that, friend.",
       "returned": "Back in one piece. Here's your deposit.",
       "shut": "The boat shed is shut. Osric opens at six.",
-      "have_boat": "You already have a boat on the water."
+      "have_boat": "You already have a boat on the water.", "saved": "There you are, and the right way up. I'd a boathook in one hand and my supper in the other. Sit down before you fall down.", "thanked": "He looks at the pond. \"I've had out two sheep, a cart and a priest. You were lighter than the priest. Mind that river, now.\""
     }
   },
   "boats": {
@@ -72,7 +85,7 @@
     "sunk": "Your boat has swamped. Swim for it!"
   },
   "card": {
-    "title": "Wade's Boats",
+    "thank": "Thank him", "thank_hint": "He had you out of the water with a boathook.", "title": "Wade's Boats",
     "subtitle": "Osric Wade, boatwright",
     "hire": "Hire a skiff ({fee} copper, {deposit} deposit)",
     "hire_hint": "Moored back at this jetty, the deposit is returned.",

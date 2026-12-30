@@ -309,7 +309,7 @@
       {"t": "Why? Why {fact.victim}? They never hurt anybody. Well. Not you.", "tags": ["nervous"]}
     ],
     "deeds.react.vengeful": [
-      "You'll answer for {fact.victim}. Not today. But you'll answer.", {"t": "I know your face now. I'll know it in the dark.", "tags": ["menacing", "dark"]},
+      "You'll answer for what you did. Not today. But you'll answer.", {"t": "I know your face now. I'll know it in the dark.", "tags": ["menacing", "dark"]},
       {"t": "Sleep light, {listener.address}. I don't sleep at all anymore.", "tags": ["dark", "menacing"]}, "#threat.vow#"
     ],
     "deeds.react.thank": [

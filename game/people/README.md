@@ -107,7 +107,7 @@ so her `recipe` is `{}`), watch → standing (balcony guest, nothing held). Patr
    The Situation's causes are [defeat, crime], so "Why?" walks back to the theft.
 
 ## Deviations (recorded)
-- Grief reactions (`deeds.react.grief`: "we buried…") need a violent deed. A close victim of a theft gets the judgement reaction instead (dialogue_service `reaction`).
+- Grief reactions (`deeds.react.grief`: "we buried…") need the death of somebody else. Who was beaten, robbed or lost a purse, and those close to them, get the judgement reaction instead (dialogue_service `reaction`).
 - `CaravanLost` facts use the theme vocabulary of `situation.caravan_missing` (`DialogueContext.KIND_ALIAS`).
 - A fragment that opens with a time-of-day greeting ("Morning.") and has no `when` is only said at that time (`TextGrammar._time_ok`).
 - Skills and kit from backgrounds live in `store.extra[player]`, because the stub has no skill table.

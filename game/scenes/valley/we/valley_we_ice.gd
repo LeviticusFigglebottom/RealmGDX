@@ -37,6 +37,7 @@ var _said := -1000000
 var _white := -1
 var _made_us := 0
 var _open_s := 0.0
+var _cached_world: ValleyWorld = null
 
 
 static func of(p_host: Node) -> ValleyWeIce:
@@ -64,7 +65,12 @@ func _session() -> ValleySession:
 
 
 func _world() -> ValleyWorld:
-	return host.get(&"world") as ValleyWorld if host != null and is_instance_valid(host) else null
+	if _cached_world != null and is_instance_valid(_cached_world):
+		return _cached_world
+	if host != null and is_instance_valid(host):
+		_cached_world = host.get(&"world") as ValleyWorld
+		return _cached_world
+	return null
 
 
 static func _num(key: String, d: float) -> float:
@@ -119,9 +125,16 @@ static func state(from: Variant) -> String:
 
 ## Whether he stands on the ice at `p` (his feet at its top), whosever it is.
 func carries(p: Vector3) -> bool:
+	var whole := is_whole()
+	if not whole and p.x >= -256.0 and p.x < 256.0 and p.z >= -256.0 and p.z < 256.0:
+		if not lands_ice:
+			return false
+		var w := _world()
+		if w == null or w.overworld == null or not w.overworld._has_ice:
+			return false
 	if _on_land_ice(p) != "":
 		return true
-	return is_whole() and over_pond(p) and p.y > _top() - 0.12 and p.y < _top() + 0.5 and _world() != null \
+	return whole and over_pond(p) and p.y > _top() - 0.12 and p.y < _top() + 0.5 and _world() != null \
 		and is_finite(_world().query_water_y(Vector3(p.x, _top() - 0.3, p.z)))
 
 

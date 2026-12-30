@@ -49,6 +49,7 @@ var _aside: Dictionary = {}          # sid -> the real second until which it wal
 var _place_plan: Array = []       # ValleyPlaces.plan_list the grounds below were worked out from
 var _place_grounds: Array = []
 var _roads: Dictionary = {}          # id -> road record (RoadParties fields + pts, cum, bearing)
+var _road_ids: Array[String] = []    # sorted keys of _roads (rebuilt in _ensure_roads)
 var _roads_for := ""                 # the world and town the roads were built for
 var _near: Array = []                # the parties near the player: RoadParties records + pos, yaw, vel
 var _t_acc := TICK_S
@@ -153,21 +154,26 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		if vel != Vector3.ZERO:
 			p["pos"] = (p["pos"] as Vector3) + vel * dt
 	# A party stopped by the player (on the card, or the player standing in its way) loses those minutes.
-	var mins := dt * RoadLifeMix.time_scale() / 60.0
-	var halt_m := float(_talk_doc().get("halt_m", 3.0))
-	for p: Dictionary in _near:
-		var sid := String(p["sid"])
-		var talking := (not _talk.is_empty() and String(_talk.get("sid", "")) == sid and _card_open()) or (held_sid != "" and sid == held_sid)
-		var bp := _body_pos(p)
-		var way := _in_its_way(p, bp, pos) if String(p.get("state", "")) == "moving" else Vector2(-1.0, 0.0)
-		var blocked := way.x >= 0.0 and way.x < halt_m and absf(way.y) < float(_talk_doc().get("halt_side_m", 1.2))
-		if way.x >= 0.0 and way.x < float(_talk_doc().get("aside_from_m", 14.0)) and absf(way.y) < 2.5:
-			_aside[sid] = _real_t + 2.0                # somebody comes towards it: it keeps to its right until he is by
-		if talking or blocked:
-			_halts[sid] = float(_halts.get(sid, 0.0)) + mins
-			_halts[sid + ":now"] = true
-		else:
-			_halts.erase(sid + ":now")
+	if not _near.is_empty():
+		var mins := dt * RoadLifeMix.time_scale() / 60.0
+		var td := _talk_doc()
+		var halt_m := float(td.get("halt_m", 3.0))
+		var halt_side_m := float(td.get("halt_side_m", 1.2))
+		var aside_from_m := float(td.get("aside_from_m", 14.0))
+		var talk_sid := String(_talk.get("sid", "")) if not _talk.is_empty() and _card_open() else ""
+		for p: Dictionary in _near:
+			var sid := String(p["sid"])
+			var talking := (talk_sid != "" and talk_sid == sid) or (held_sid != "" and sid == held_sid)
+			var bp := _body_pos(p)
+			var way := _in_its_way(p, bp, pos) if String(p.get("state", "")) == "moving" else Vector2(-1.0, 0.0)
+			var blocked := way.x >= 0.0 and way.x < halt_m and absf(way.y) < halt_side_m
+			if way.x >= 0.0 and way.x < aside_from_m and absf(way.y) < 2.5:
+				_aside[sid] = _real_t + 2.0                # somebody comes towards it: it keeps to its right until he is by
+			if talking or blocked:
+				_halts[sid] = float(_halts.get(sid, 0.0)) + mins
+				_halts[sid + ":now"] = true
+			else:
+				_halts.erase(sid + ":now")
 	_t_acc += dt
 	if _t_acc < TICK_S:
 		_draw_ahead(lv, dt)
@@ -206,23 +212,60 @@ func parties_near(lv: Node, pos: Vector3, radius_m: float, at := -INF) -> Array:
 	_ensure_roads(lv)
 	var out: Array = []
 	var d := RoadLifeMix.doc()
-	var p2 := Vector2(pos.x, pos.z)
-	var ids: Array = _roads.keys()
-	ids.sort()
-	for id: String in ids:
+	var px := pos.x
+	var pz := pos.z
+	var p2 := Vector2(px, pz)
+	var r2 := radius_m * radius_m
+	var s: Object = lv.get(&"session")
+	var slot := _slot(lv)
+	var log := RoadLifeLog.of(s)
+	var T := at if at > -INF else now_min(lv)
+	var seed_v := _seed(s)
+	var knob := knob_of(s)
+	var doc_h := _hash_of_doc()
+	var clk := _clock(lv)
+	var m_every := clk.market_day_every if clk != null else 7
+	var m_off := clk.market_day_offset if clk != null else 6
+	var fl: Dictionary = log.slot(slot)["fled"]
+	var has_fled := not fl.is_empty()
+	var pauses := _pauses.duplicate() if _rain_open >= 0.0 else _pauses
+	if _rain_open >= 0.0:
+		pauses.append([_rain_open, INF, _hard_now])
+	if _road_ids.size() != _roads.size():
+		_sync_road_ids()
+	for id: String in _road_ids:
 		var r: Dictionary = _roads[id]
 		var bb: Rect2 = r["bbox"]
 		if not bb.grow(radius_m).has_point(p2):
 			continue
-		for p_v: Variant in RoadParties.parties_on(d, r, ctx_for(lv, r, at)):
+		var fled: Dictionary = {}
+		if has_fled:
+			for fsid: String in fl.keys():
+				if String((fl[fsid] as Dictionary).get("road", "")) == id:
+					fled[fsid] = fl[fsid]
+		var ctx := {"doc_hash": doc_h, "seed": seed_v, "T": T, "knob": knob, "facts": _facts,
+			"market_every": m_every, "market_offset": m_off, "danger": log.danger_reports(slot, id),
+			"pauses": pauses, "rain_now": _rain_now, "hard_now": _hard_now, "halts": _halts,
+			"fled": fled, "chronicle": _chron.get(id, [])}
+		for p_v: Variant in RoadParties.parties_on(d, r, ctx):
 			var p: Dictionary = p_v
 			_world_place(lv, r, p)
 			var pp: Vector3 = p["pos"]
-			if Vector2(pp.x - pos.x, pp.z - pos.z).length() <= radius_m:
+			var dx := pp.x - px
+			var dz := pp.z - pz
+			if dx * dx + dz * dz <= r2:
 				if String(p["kind"]) == "carter":
 					_load_carter(p)
 				out.append(p)
 	return out
+
+
+func _sync_road_ids() -> void:
+	_road_ids.clear()
+	var ks: Array = _roads.keys()
+	ks.sort()
+	for k: Variant in ks:
+		_road_ids.append(String(k))
 
 
 ## What the next looks will ask for the first time: the roads he comes near, and near him all of them when the facts have turned.
@@ -230,7 +273,9 @@ func _look_ahead(lv: Node, pos: Vector3, T: float, radius_m: float) -> void:
 	_to_draw.clear()
 	if not draws_ahead:
 		return
-	if _facts_ahead.is_empty() and _real_t - _facts_t >= FACTS_S - AHEAD_S:
+	if _real_t - _facts_t < FACTS_S - AHEAD_S:
+		_facts_ahead = {}
+	elif _facts_ahead.is_empty():
 		_facts_ahead = _world_read(lv, T)["facts"]
 	var key := RoadParties.facts_key(RoadLifeMix.doc(), _hash_of_doc(), _facts)
 	var turned := RoadParties.facts_key(RoadLifeMix.doc(), _hash_of_doc(), _facts_ahead) if not _facts_ahead.is_empty() else key
@@ -829,6 +874,7 @@ func _ensure_roads(lv: Node) -> void:
 	RoadParties.forget()                             # another world, a load, a new journey: who set out is drawn anew
 	_roads_for = wid
 	_roads = build_roads(lv)
+	_sync_road_ids()
 	_net = {}
 	_under_way = {}
 	_errands = {}

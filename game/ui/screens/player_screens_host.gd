@@ -952,6 +952,11 @@ func close() -> void:
 	_active_screen_id = &""
 	for sid: StringName in _screens:
 		(_screens[sid] as Control).visible = false
+	var vp := get_viewport() if is_inside_tree() else null
+	if vp != null:
+		var fo := vp.gui_get_focus_owner()
+		if fo != null and (fo == self or is_ancestor_of(fo)):
+			fo.release_focus()
 	_sync_visibility()
 
 	MouseCaptureOwner.hold(self, &"screen", false, player_slot)

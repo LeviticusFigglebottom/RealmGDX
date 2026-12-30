@@ -32,6 +32,7 @@ const OVER_GO: Array[Vector2] = [Vector2(0, NAN), Vector2(0.07, NAN), Vector2(0.
 const LEG_LONG := 0.985           # of its length: as straight as a leg he stands on gets
 const TOE := 0.13                 # m from the ankle to the ball of his foot
 const UP_STRUCK_S := 0.4
+const UP_STRUCK_OVER_S := 0.75    # (his legs have a bench to clear)
 const TAKEN := 0.8                # m in a tick that were not his: something else has set him down elsewhere
 const SEAT_VOX := 7.0             # the seat's height (SCALE.md), as the people's
 const FLOOR_M := 0.35             # the floor he stands up on is within this of the seat's
@@ -94,6 +95,50 @@ func _init(a: RigActor, at_: Vector3, yaw_: float, floor_ := NAN) -> void:
 		if far < best:
 			best = far
 			spot = p
+
+
+## Somebody on his feet where a thing or another body leaves him no room: he steps to where there is some, as he is, and nothing holds
+## or shoves him on the way. Null: he has room, or there is none near.
+static func aside(a: RigActor) -> BenchSeat:
+	var b := BenchSeat.new(a, a.global_position, a.rotation.y)
+	var free := b._spots(a, Vector3.ZERO)
+	if free.is_empty():
+		return null
+	b.phase = UP
+	b.k = 0.0
+	b._put = a.global_position
+	b._from = a.global_position
+	b._from_yaw = a.rotation.y
+	b.spot = free[0]
+	b._long = maxf(UP_STRUCK_S, _no_faster(a.global_position, b.spot))
+	return b
+
+
+## So long the way takes that he nowhere goes faster than a man thrown aside (step: smoothstep over 0.85 of the time).
+const HURRY_MPS := 5.0
+static func _no_faster(from: Vector3, to: Vector3) -> float:
+	return from.distance_to(to) * 1.5 / (0.85 * HURRY_MPS)
+
+
+## Whether a body has no room where `a` stands (`near`: or is so near to something, m).
+static func jammed(a: RigActor, near := -0.03) -> bool:
+	var cap := CapsuleShape3D.new()
+	cap.radius = RigActor.RADIUS + near
+	cap.height = RigActor.HEIGHT - 0.3
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = cap
+	q.collision_mask = 1
+	q.transform = Transform3D(Basis.IDENTITY, a.global_position + Vector3(0.0, 0.2 + cap.height * 0.5, 0.0))
+	return a.is_inside_tree() and not a.get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
+
+
+## Somebody who sits there already (he was set down on it, not led to it).
+static func seated(a: RigActor, at_: Vector3, yaw_: float) -> BenchSeat:
+	var b := BenchSeat.new(a, at_, yaw_)
+	b.phase = SITS
+	b.k = 1.0
+	b._put = a.global_position
+	return b
 
 
 func stand_place(a: RigActor) -> Vector3:
@@ -166,7 +211,9 @@ func rise(a: RigActor, struck := false, toward := Vector3.ZERO) -> void:
 	_from_yaw = a.rotation.y
 	_from_k = k
 	_over = _behind(spot)
-	_long = (UP_STRUCK_S if struck else UP_S + (_over_s(spot) if _over else 0.0)) * maxf(0.35, _from_x if _over else k)
+	_long = ((UP_STRUCK_OVER_S if _over else UP_STRUCK_S) if struck else UP_S + (_over_s(spot) if _over else 0.0)) * maxf(0.35, _from_x if _over else k)
+	if not _over:
+		_long = maxf(_long, _no_faster(_from, spot))
 	a.sitting = &""
 
 

@@ -44,6 +44,11 @@ const MIN_AHEAD_M := 12.0
 const BODY_SPACING_M := 1.3
 
 var _by_road := {}                   # place id -> [how far its words reach], or [] when they reach no road (place_edges_m)
+var _by_road_x := PackedFloat32Array()
+var _by_road_z := PackedFloat32Array()
+var _by_road_r := PackedFloat32Array()
+var _by_road_plan_ref: Array = []
+var _by_road_plan_n := -1
 var last_outcome: Dictionary = {}
 var last_draw: Dictionary = {}
 
@@ -178,32 +183,64 @@ static func road_busy(lv: Node, rate: float) -> String:
 
 ## Metres until the words of each place by a road can be heard, for the places looked at so far: one more is measured each call.
 func place_edges_m(lv: Node, places: ValleyPlaces, pos: Vector3) -> PackedFloat32Array:
+	var pl := places.plan_list
+	var pn := pl.size()
+	if not is_same(_by_road_plan_ref, pl) or pn != _by_road_plan_n:
+		_by_road_plan_ref = pl
+		_by_road_plan_n = pn
+		_by_road_x.clear()
+		_by_road_z.clear()
+		_by_road_r.clear()
+		for r: Dictionary in pl:
+			var id := String(r["id"])
+			if _by_road.has(id):
+				var far: Array = _by_road[id]
+				if not far.is_empty():
+					var at: Vector3 = r["pos"]
+					_by_road_x.append(at.x)
+					_by_road_z.append(at.z)
+					_by_road_r.append(float(far[0]))
+	if _by_road.size() < pn:
+		for r: Dictionary in pl:
+			var id := String(r["id"])
+			if not _by_road.has(id):
+				var at: Vector3 = r["pos"]
+				var reach := places.reach_of(id)
+				if String(r["poi"]) != "site:farmstead" and float(place_info(lv, at)["dist"]) <= reach:
+					_by_road[id] = [reach]
+					_by_road_x.append(at.x)
+					_by_road_z.append(at.z)
+					_by_road_r.append(reach)
+				else:
+					_by_road[id] = []
+				break
+	var n := _by_road_x.size()
 	var out := PackedFloat32Array()
-	var measured := false
-	for r: Dictionary in places.plan_list:
-		var id := String(r["id"])
-		var at: Vector3 = r["pos"]
-		if not _by_road.has(id):
-			if measured:
-				continue
-			measured = true
-			var reach := places.reach_of(id)
-			_by_road[id] = [reach] if String(r["poi"]) != "site:farmstead" and float(place_info(lv, at)["dist"]) <= reach else []
-		var far: Array = _by_road[id]
-		if not far.is_empty():
-			out.append(maxf(0.0, Vector2(at.x - pos.x, at.z - pos.z).length() - float(far[0])))
+	out.resize(n)
+	var px := pos.x
+	var pz := pos.z
+	for i in n:
+		var dx := _by_road_x[i] - px
+		var dz := _by_road_z[i] - pz
+		out[i] = maxf(0.0, sqrt(dx * dx + dz * dz) - _by_road_r[i])
 	return out
 
 
 ## Metres to the edge of each town (Belorgard first), 0 inside; the same circles as town_at.
 static func town_edges_m(lv: Node, pos: Vector3) -> PackedFloat32Array:
 	var clear := float(_pacing().get("town_clear_m", 85.0))
-	var xz := Vector2(pos.x, pos.z)
-	var out := PackedFloat32Array([maxf(0.0, xz.length() - clear)])
-	for t: Dictionary in towns(lv):
-		var c: Vector2 = t["pos"]
-		if c.length() >= 1.0:
-			out.append(maxf(0.0, xz.distance_to(c) - float(t["radius_m"])))
+	var px := pos.x
+	var pz := pos.z
+	var out := PackedFloat32Array([maxf(0.0, sqrt(px * px + pz * pz) - clear)])
+	var raw := _hamlet_places_raw(lv)
+	for t_v: Variant in raw:
+		if t_v is Dictionary:
+			var t: Dictionary = t_v
+			var c: Vector2 = t["pos"]
+			if c.x * c.x + c.y * c.y >= 1.0:
+				var dx := px - c.x
+				var dz := pz - c.y
+				out.append(maxf(0.0, sqrt(dx * dx + dz * dz) - float(t["radius_m"])))
 	return out
 
 
@@ -552,6 +589,10 @@ func _ensure_roads(lv: Node) -> void:
 	_roads_for = wid
 	_roads.clear()
 	_by_road.clear()
+	_by_road_x.clear()
+	_by_road_z.clear()
+	_by_road_r.clear()
+	_by_road_plan_n = -1
 	_junctions.clear()
 	var tr: Object = null
 	var ad: Variant = lv.get(&"ai_director")
@@ -1506,17 +1547,20 @@ static func biome_at(lv: Node, x: float, z: float) -> String:
 	return String(dz.call(&"biome_at", x, z)) if dz != null else ""
 
 
+static func _hamlet_places_raw(lv: Node) -> Array:
+	if not is_country(lv):
+		return []
+	var hp: Variant = (lv.get(&"world") as Object).get(&"hamlet_places")
+	return hp as Array if hp is Array else []
+
+
 ## The towns of this world as places: the world's hamlet places ({idx, settlement_id, pos, radius_m}, Belorgard at the
 ## origin) in the country; [] with the region off.
 static func towns(lv: Node) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	if not is_country(lv):
-		return out
-	var hp: Variant = (lv.get(&"world") as Object).get(&"hamlet_places")
-	if hp is Array:
-		for h: Variant in hp:
-			if h is Dictionary:
-				out.append(h)
+	for h: Variant in _hamlet_places_raw(lv):
+		if h is Dictionary:
+			out.append(h)
 	return out
 
 
@@ -1526,23 +1570,37 @@ static func towns(lv: Node) -> Array[Dictionary]:
 ## town_clear_m round the origin.
 static func town_at(lv: Node, pos: Vector3) -> Dictionary:
 	var p := _pacing()
-	var xz := Vector2(pos.x, pos.z)
+	var px := pos.x
+	var pz := pos.z
 	var clear := float(p.get("town_clear_m", 85.0))
-	var ts := towns(lv)
+	var ts := _hamlet_places_raw(lv)
 	if ts.is_empty():
-		return {"in_town": xz.length() < clear, "town_idx": -1, "town_sid": 0, "town_m": -1.0}
+		return {"in_town": px * px + pz * pz < clear * clear, "town_idx": -1, "town_sid": 0, "town_m": -1.0}
 	var pad := float((WildEncounterDirector.doc().get("country", {}) as Dictionary).get("town_pad_m", 20.0))
-	var near := RegionPlaces.nearest(ts, xz.x, xz.y)
 	var inside := false
-	for t: Dictionary in ts:
+	var best_edge := INF                       # the nearest is the one whose edge is nearest, as RegionPlaces.nearest has it
+	var near: Dictionary = {}
+	for t_v: Variant in ts:
+		if not (t_v is Dictionary):
+			continue
+		var t: Dictionary = t_v
 		var c: Vector2 = t["pos"]
-		var r := float(t["radius_m"]) + pad
-		if c.length() < 1.0:
-			r = maxf(r, clear)                          # Belorgard's streets reach past its plan pad
-		if xz.distance_to(c) < r:
-			inside = true
-	var edge := maxf(0.0, (near["pos"] as Vector2).distance_to(xz) - float(near["radius_m"]))
-	return {"in_town": inside, "town_idx": int(near["idx"]), "town_sid": int(near["settlement_id"]), "town_m": edge}
+		var dx := px - c.x
+		var dz := pz - c.y
+		var d2 := dx * dx + dz * dz
+		var to_edge := maxf(0.0, sqrt(d2) - float(t["radius_m"]))
+		if to_edge < best_edge:
+			best_edge = to_edge
+			near = t
+		if not inside:
+			var r := float(t["radius_m"]) + pad
+			if c.x * c.x + c.y * c.y < 1.0 and clear > r:
+				r = clear                          # Belorgard's streets reach past its plan pad
+			if d2 < r * r:
+				inside = true
+	if near.is_empty():
+		return {"in_town": px * px + pz * pz < clear * clear, "town_idx": -1, "town_sid": 0, "town_m": -1.0}
+	return {"in_town": inside, "town_idx": int(near["idx"]), "town_sid": int(near["settlement_id"]), "town_m": best_edge}
 
 
 ## What an encounter records of the ground it was drawn on (tests and the dev overlay compare it with the world).

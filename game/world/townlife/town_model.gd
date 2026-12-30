@@ -580,7 +580,8 @@ static func _ent(biz: Dictionary) -> int:
 
 ## The keeper's greeting today: a crisis line when one is on (the first in crisis_order the kind has words for),
 ## else a greet line by the culture's words then the kind's, picked by the day.
-static func greeting(biz: Dictionary, crises: Array, day: int) -> String:
+## `known`: he is no stranger to the house any more (friend_cuts): nobody asks a second time for his name.
+static func greeting(biz: Dictionary, crises: Array, day: int, known := false) -> String:
 	var k := TownCatalog.kind(String(biz.get("kind", "")))
 	var w: Dictionary = k.get("words", {}) as Dictionary
 	for c: String in _ordered(crises):
@@ -589,9 +590,14 @@ static func greeting(biz: Dictionary, crises: Array, day: int) -> String:
 			return line
 	var cw: Dictionary = _culture_row(k, biz).get("words", {}) as Dictionary
 	var lines: Array = cw.get("greet", w.get("greet", [])) as Array
+	if known and not (w.get("known", []) as Array).is_empty():
+		lines = w["known"]
 	if lines.is_empty():
 		return ""
 	return String(lines[posmod(day + int(biz.get("index", 0)), lines.size())])
+
+
+const REGULAR := 10                    # from here on a house knows him (town_life.json friend_cuts, "as a regular")
 
 
 static func friend_words(friend: int) -> String:
@@ -656,6 +662,9 @@ static func acts_for(biz: Dictionary, ctx: Dictionary) -> Array:
 		if a.get("crises", null) is Array and not _any_in(a["crises"] as Array, ctx.get("crises", []) as Array):
 			continue
 		var why := ""
+		# QA AUDIT_11 row 2: do not offer rifling a sleeping guest's pack from behind a barred outer door.
+		if role == "thief" and String(a.get("id", "")) == "lift_purse" and not bool(ctx.get("open", true)) and not bool(ctx.get("inside", false)):  # theme-lint: ok (catalog action id)
+			continue
 		if bool(a.get("open_only", true)) and not bool(ctx.get("open", true)):
 			if role == "thief":
 				continue   # a hand in the till wants a till that is minded: behind a barred door there is only the break-in

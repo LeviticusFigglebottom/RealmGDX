@@ -120,9 +120,12 @@ static func plan(design: RegionDesign) -> void:
 	# The outlying settlements (cloud F, docs/slice/b1/SETTLEMENTS.md): their sites and pads join the farmstead's. They
 	# plan on the design's own heights (the pad index is still empty), and are indexed with the farmstead below.
 	design.settlement_recs = SettlementPlanner.plan_all(design, design.settlement_facts, design.settlement_knobs)
+	SettlementPlanner._Ctx.lap("last place joined")
 	design._setup_clearings()                 # the woods stand back from a town, before anything is set among them
 	LoadTrace.tick()
+	SettlementPlanner._Ctx.lap("all: clearings")
 	SettlementDress.plan_all(design)          # what stands round them (settlement/dress): yards, props, worn ground
+	SettlementPlanner._Ctx.lap("all: dress")
 	for rec: Dictionary in design.settlement_recs:
 		SettlementPlanner.assign_variants(design, rec)
 		var ruins := SettlementPlanner.ruin_marks(rec, float(design.ruined.get(int(rec.get("settlement_id", 0)), 0.0)), design.seed_val)
@@ -130,6 +133,7 @@ static func plan(design: RegionDesign) -> void:
 			SettlementPlanner.apply_marks(design, rec, func(sid: int, house: String) -> String:
 				var own := String(design.variant_of.call(sid, house)) if design.variant_of.is_valid() else ""
 				return own if own != "" else String(ruins.get(house, "")))
+	SettlementPlanner._Ctx.lap("all: variants, marks")
 	var own: Array[PackedVector2Array] = []
 	for rec2: Dictionary in design.settlement_recs:
 		if (rec2.get("own_ground", PackedVector2Array()) as PackedVector2Array).size() > 2:
@@ -143,20 +147,24 @@ static func plan(design: RegionDesign) -> void:
 	LoadTrace.tick()
 	if not own.is_empty():
 		design.give_ground(own, towns)
+	SettlementPlanner._Ctx.lap("all: gates, own ground")
 	# The places of interest (cloud L pois, docs/cloud/l/POIS.md): set pieces with a story, clear of all the above.
 	LoadTrace.tick()
 	PoiPlan.plan_into(design)
+	SettlementPlanner._Ctx.lap("all: places of interest")
 	# The 88 kinds of place, each on ground of its own (PlaceGround): last of all, clear of everything that stands.
 	# A journey keeps the ones it has found; the first country had none that needed ground.
 	if design.kept_places is Array:
 		lay_places(design, WildCountry.with_ground(design.kept_places))
 	elif design.country_rev >= RegionSwitch.GROUNDED:
 		lay_places(design, WildCountry.design_rows(design, design.place_why))
+	SettlementPlanner._Ctx.lap("all: wild places")
 	design.index_site_pads()
 	design.grounds()                                   # made here once: the blocks' workers only read it
 	if not gates.is_empty():
 		_ease_ways(design, _gate_ways(design, gates))
 		design.index_site_pads()
+	SettlementPlanner._Ctx.lap("all: pads indexed, gates' ways")
 
 
 ## Gives the rows of wild places their ground: their pads, and a site for a body made of craft. Before the first block is built.
@@ -535,6 +543,8 @@ static func _mouth_spot(design: RegionDesign, site_c: Vector2, piece: Dictionary
 			var n := 1 if ring == 0.0 else int(ceil(TAU * ring / MOUTH_SEEK_STEP_M))
 			for k in n:
 				var c := (site_c + Vector2.from_angle(TAU * float(k) / float(n)) * ring).snapped(Vector2(0.5, 0.5))
+				if not best.is_empty() and c.distance_to(site_c) * 0.3 > float(best["cost"]) + 0.01:      # no part of a cost is less than nothing: so far off it cannot be the better one
+					continue
 				var m := _mouth_at(design, c, piece, roads, dry)
 				if m.is_empty():
 					continue
@@ -903,6 +913,8 @@ static func _try_farm(design: RegionDesign, centre: Vector2, rot: int, s: int, n
 	var parts: Array = []
 	var part := func(pid: String, kind: String, type: String, local: Vector2, lrot: int, sd: int) -> void:
 		parts.append({"id": id + "_" + pid, "kind": kind, "type": type, "pos": at.call(local), "rot": (rot + lrot) & 3, "seed": sd, "y": y})
+		if kind == "structure" and RoomsSwitch.for_site(type) != RoomsSwitch.OLD:
+			parts[-1]["rooms"] = RoomsSwitch.for_site(type)
 	part.call("house", "structure", "cottage", HOUSE_AT, 0, house_seed)
 	part.call("byre", "structure", "longhouse", BYRE_AT, 0, byre_seed)
 	part.call("woodpile", "prop", "woodpile", Vector2(-10.25, -4.5), 1 if not mirror else 3, 81)
@@ -1853,7 +1865,7 @@ static func _boundaries(st: Dictionary, craft: Craft, batch: Kit.Batch, faces: P
 		var wx2 := (float(c3.x) + 0.5) * 0.5
 		var wz2 := (float(c3.y) + 0.5) * 0.5
 		if is_instance_valid(batch):
-			batch.add_arrays(craft.boundary_piece("rail_post", 0), Transform3D(Basis.IDENTITY, Vector3(wx2, y, wz2)))
+			batch.add_arrays(craft.boundary_piece("rail_post" if RegionSwitch.rails() else "fence_post", 0), Transform3D(Basis.IDENTITY, Vector3(wx2, y, wz2)))
 		VoxelOverworld._box_faces(faces, Vector3(wx2 - 0.25, y - 0.25, wz2 - 0.25), Vector3(wx2 + 0.25, y + 0.9, wz2 + 0.25))
 
 

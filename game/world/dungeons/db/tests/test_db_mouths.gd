@@ -392,7 +392,12 @@ func _bodies() -> void:
 	for r in rows:
 		if PoiBody.planned(r).is_empty() or not PoiBody.has_body(String(r["poi"])):
 			bad.append("%s: no ground for it" % r["poi"])
-	_ok(stood.size() == held.size() and rows.size() == held.size() and bad.is_empty(), "MO8 %d of %d stand in a country, no piece in them, the way out leads out" % [stood.size(), held.size()], str(bad))
+	# (a wide country may have a place of such a kind of its own besides the one put there)
+	var kinds := {}
+	for e2: Dictionary in stood:
+		kinds[String(e2.poi)] = true
+	_ok(kinds.size() == held.size() and held.all(func(k2: String) -> bool: return kinds.has(k2)) and rows.size() == stood.size() and bad.is_empty(),
+		"MO8 %d kinds of %d stand in a country, %d in all, no piece in them, the way out leads out" % [kinds.size(), held.size(), stood.size()], str(bad))
 
 
 static func _in_the_way(state: String, rows: Array) -> Array:

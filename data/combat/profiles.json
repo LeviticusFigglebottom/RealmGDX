@@ -584,10 +584,20 @@
       "clip_set": "bow",
       "label": "Bow",
       "ranged": true,
+      "shot": {
+        "doc": "What an arrow is worth at the draw it was loosed at, 0..1 of the string (BowDraw): damage = weapon x (snap .. full by draw^curve), speed_mps from snap to the bow's own, stray_deg a cone round the mark that closes toward stray_none_from. Held past hold_before_sway_f the arm shakes (stray grows by shake_deg_s, spent of breath to tired_deg). Recovery is the hand to the quiver and the next arrow on the string.",
+        "damage": {"snap": 0.2, "full": 1.25, "curve": 1.6},
+        "speed_snap_mps": 20,
+        "stray_deg": 5.0,
+        "stray_none_from": 0.9,
+        "shake_deg_s": 0.6,
+        "tired_deg": 3.0
+      },
       "tp": {
         "draw_full_f": 51,
         "release_a_f": 1,
-        "recovery_f": 18,
+        "recovery_f": 30,
+        "chain_from_f": 26,
         "hold_before_sway_f": 84,
         "sway": {
           "amp_deg": 0.4,
@@ -623,15 +633,16 @@
       "fp": {
         "draw_full_f": 42,
         "release_a_f": 1,
-        "recovery_f": 12,
+        "recovery_f": 26,
+        "chain_from_f": 22,
         "hold_before_sway_f": 120,
         "sway": {
           "amp_deg": 0.3,
           "growth_deg_s": 0.3
         },
         "stamina": {
-          "draw": 6,
-          "per_s_held": 5
+          "draw": 10,
+          "per_s_held": 8
         },
         "arrow_speed_mps": [
           28,

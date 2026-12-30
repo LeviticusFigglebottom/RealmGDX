@@ -120,24 +120,55 @@ func sync(lv: Node) -> int:
 	var e := _engine(lv)
 	if e == null:
 		return 0
+	var s: Object = lv.get(&"session")
+	var ch: Object = s.get(&"chronicle") as Object if s != null else null
+	if ch == null:
+		return 0
 	var slot := int(lv.get(&"local_slot"))
 	e.join(slot)
 	_door = FlagonDoor.of(lv).entry() if lv is LivingValley and (lv as LivingValley).world != null else {}
 	_out = out_village(lv)
 	StoryEngine.village = String(_out.get("name", ""))
-	var snap := snapshot(lv.get(&"session"))
-	if snap.is_empty():
-		return 0
+	var cur_tick := int(ch.call(&"get_tick"))
+	var cur_day := cur_tick / StoryEngine.TICKS_PER_DAY
 	var ad: Variant = lv.get(&"ai_director")
 	var ck: Variant = (ad as Object).get(&"clock") if ad is Object and is_instance_valid(ad) else null
+	var market: Array = []
 	if ck is ValleyClock:                # the town's market day, which the sky's clock counts, in the Chronicle's days
 		var every := (ck as ValleyClock).market_day_every
-		snap["market"] = [every, int(snap["day"]) + posmod((ck as ValleyClock).market_day_offset - (ck as ValleyClock).day(), every)]
+		market = [every, cur_day + posmod((ck as ValleyClock).market_day_offset - (ck as ValleyClock).day(), every)]
 	var n := 0
-	if e.day < 0 or int(snap["day"]) > e.day:
-		n = e.advance(snap)
+	var need_full := e.day < 0 or cur_day > e.day
+	if not need_full:
+		var cur_min := cur_day * StoryEngine.TICKS_PER_DAY + posmod(cur_tick, StoryEngine.TICKS_PER_DAY)
+		for s_v: Variant in e.slots.keys():
+			var sl: Dictionary = e.slots[s_v]
+			var q := int(sl.get("quiet_until", -1))
+			if not bool(sl.get("asked", false)) and q >= 0 and e.now_min < q and cur_min >= q:
+				need_full = true
+				break
+		if not need_full:
+			var qd: Object = s.get(&"quest_director")
+			if qd != null:
+				for q_v: Variant in qd.call(&"get_quests_by_state", "active"):
+					if q_v is Dictionary and String((q_v as Dictionary).get("situation_kind", "")) == "missing_person":
+						need_full = true
+						break
+	if need_full:
+		var snap := snapshot(s)
+		if snap.is_empty():
+			return 0
+		if not market.is_empty():
+			snap["market"] = market
+		if e.day < 0 or int(snap["day"]) > e.day:
+			n = e.advance(snap)
+		else:
+			e.see_hour(snap)         # the hour moves within the day: a night meeting comes and goes, the first hour ends
 	else:
-		e.see_hour(snap)         # the hour moves within the day: a night meeting comes and goes, the first hour ends
+		var light := {"tick": cur_tick, "day": cur_day}
+		if not market.is_empty():
+			light["market"] = market
+		e.see_clock(light)
 	for o: Dictionary in e.drain(slot):
 		apply_effects(lv, o.get("effects", []))
 	_tell(lv, e, slot)
@@ -585,7 +616,7 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 		if Vector2(at.x - pos.x, at.z - pos.z).length() > REACH_M * 3.0:
 			continue
 		out.append({"id": "%s%s" % [ID_PREFIX, String(s["line"]) if String(s["line"]) != "" else "singer"], "line": String(s["line"]),
-			"after": bool(s.get("after", false)), "singer": bool(s.get("singer", false)), "pos": Vector3(at.x, pos.y, at.z), "reach": REACH_M, "fixed": true,
+			"after": bool(s.get("after", false)), "singer": bool(s.get("singer", false)), "pos": Vector3(at.x, pos.y, at.z), "reach": REACH_M, "fixed": true, "person": true,
 			"bias_deg": 0.0 if bool(s.get("singer", false)) else MEET_FIRST_DEG})
 	for m: Dictionary in marks(lv):
 		var at: Vector3 = m["pos"]

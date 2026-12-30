@@ -18,6 +18,7 @@ const E := preload("res://people/people_enums.gd")
 const Witness := preload("res://people/crime_witness.gd")
 const INN_PLACE_KEY := &"inn"
 const KEEPER_JOB := "innkeeper"
+const SLAIN := "slain_at_the_flagon"      # on his Person here (saved with the people): the full names of those he killed there
 
 
 static func _who(store: Object, id: int) -> Dictionary:
@@ -82,6 +83,16 @@ static func keeper(store: Object) -> int:
 	return 0
 
 
+## Whom the players have killed in the Flagon: their seats there stay empty (InnJourneyPurse), also when the room is built
+## anew after a load. Most of them do not live in Belorgard, so the town's own dead (TownLives) do not know of them.
+static func slain(store: Object) -> Array:
+	var out: Array = []
+	for id: Variant in (store.get("persons") as Dictionary):
+		if bool(store.call(&"is_player", int(id))):
+			out.append_array((store.get("extra") as Dictionary).get(id, {}).get(SLAIN, []) as Array)
+	return out
+
+
 ## Records the inn's deeds (export_from_inn) in Belorgard's people for `slot`. Returns {ok, recorded: [...]}.
 static func apply_to_valley(session: Object, slot: int, deeds_in: Array) -> Dictionary:
 	if session == null or session.get("deeds") == null or deeds_in.is_empty():
@@ -111,9 +122,23 @@ static func apply_to_valley(session: Object, slot: int, deeds_in: Array) -> Dict
 			wit, 2 if not wit.is_empty() else 1, [0, int(d.get("flags", 0))], slot, String(d.get("subkind", "")), vd.next_seq())
 		store.call(&"submit_deed", dd)
 		store.call(&"advance_ticks", 0)
+		var ev_id := int(vd.call(&"_last_deed_event", agent, E.deed_kind(StringName(kind))))
 		var rec := {"ok": true, "slot": slot, "kind": kind, "subkind": String(d.get("subkind", "")), "agent": agent,
-			"victim": victim, "witnesses": wit.duplicate(), "place": place, "tick": int(store.get("tick")), "from": "inn",
+			"victim": victim, "witnesses": wit.duplicate(), "event": ev_id, "identified": true, "identified_by": wit.duplicate(),
+			"place": place, "tick": int(store.get("tick")), "from": "inn",
 			"inn_victim": String((d.get("victim", {}) as Dictionary).get("name", ""))}
 		vd.remember(rec)
+		if kind == "Kill" and String(rec["inn_victim"]) != "":
+			var ex: Dictionary = (store.get("extra") as Dictionary)[agent]
+			var slain: Array = ex.get(SLAIN, [])
+			if not (rec["inn_victim"] in slain):
+				slain.append(rec["inn_victim"])
+			ex[SLAIN] = slain
+			store.call(&"_touch", "extra", agent)
+		# B1: forward witnessed inn crimes into Belorgard's ValleyLaw so bounties and watch warrants follow the player out the door.
+		var law := ValleyLaw.of(session)
+		if law != null:
+			law.on_deed(slot, rec, [])
+			law.raise_hue(slot)
 		recorded.append(rec)
 	return {"ok": true, "recorded": recorded}

@@ -5,6 +5,7 @@ extends RefCounted
 ## in hand. The rules and the state are ValleyErrands' (data/quests/errands.json). Per player slot; no state of its own.
 
 const PREFIX := "errand:"
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 
 
 static func _book(talk: Object) -> ValleyErrands:
@@ -95,36 +96,152 @@ static func _answer(book: ValleyErrands, slot: int, key: String, choice: String,
 # ------------------------------------------------------------------ inside the Flagon (InnEvening: its own people, the valley parked behind the door)
 
 const HOSTESS := "marta_quillfeather"
+## Residents who appear both in the Sunken Flagon cast and in Belorgard's valley cast.
+const INN_VALLEY_KEYS := {
+	"marta": "marta_quillfeather",
+	"wendel": "wendel_marsh",
+	"odile": "odile_vane",
+	"harl": "harl_tenpenny",
+}
+const SLATE_HINT_CHOICE := PREFIX + "inn_hint:the_slate:rusk"
 
 static var _inn_said: Dictionary = {}          # the inn talk's last answer, for its menu
 
 
-static func _inn_book(inn: Node, npc: int) -> ValleyErrands:
+static func _inn_book_any(inn: Node) -> ValleyErrands:
 	var lv := ValleyStories._behind_the_door(inn)
-	var bubble: Object = inn.get(&"bubble")
-	if lv == null or bubble == null or npc != int(bubble.get(&"store").call(&"person_by_key", &"marta")):
+	if lv == null and inn != null and inn.has_meta(&"_parked_valley_override"):
+		lv = inn.get_meta(&"_parked_valley_override") as Node
+	if lv == null:
 		return null
-	return (lv.get(&"session").quest_board as ValleyQuestBoard).errand_book()
+	var sess: Object = lv.get(&"session")
+	var bd: Variant = sess.get(&"quest_board") if sess != null else null
+	return (bd as ValleyQuestBoard).errand_book() if bd is ValleyQuestBoard else null
 
 
-## The hostess's answer `resp` in her own house, with her errand on it. She says it on the greeting.
+static func _inn_npc_key(inn: Node, npc: int) -> String:
+	var bubble: Object = inn.get(&"bubble")
+	var st: Object = bubble.get(&"store") if bubble != null else null
+	if st == null or npc == 0:
+		return ""
+	return String((st.get(&"extra") as Dictionary).get(npc, {}).get("key", ""))
+
+
+static func _inn_book(inn: Node, npc: int) -> ValleyErrands:
+	var book := _inn_book_any(inn)
+	if book == null:
+		return null
+	var ikey := _inn_npc_key(inn, npc)
+	return book if INN_VALLEY_KEYS.has(ikey) else null
+
+
+## Mirrors active valley errands (e.g. Marta's "A Slate at the Flagon") into the inn scene's own PlayerQuestLog so the
+## Journal (J) and HUD tracker show them immediately inside the Flagon as well as back in Belorgard (D3).
+static func sync_inn_quest_log(inn: Node) -> void:
+	if inn == null:
+		return
+	var book := _inn_book_any(inn)
+	var ql: PlayerQuestLog = inn.get(&"quest_log") as PlayerQuestLog
+	if book == null or ql == null or book.session == null or book.session.quest_log == null:
+		return
+	var slot := int(inn.get(&"local_slot"))
+	ql.ensure_slot(slot)
+	var vql: PlayerQuestLog = book.session.quest_log
+	var tick := int(inn.bubble.store.tick) if inn.get(&"bubble") != null and inn.bubble.get(&"store") != null else 0
+	for r: Dictionary in book.asked_rows():
+		var eid := String(r.get("id", ""))
+		var st := book.asked_state(slot, eid)
+		if st.is_empty() or st.has("done"):
+			continue
+		var qid := ValleyErrands.quest_id_of(eid)
+		var qrec := book.quest_of(r)
+		var ve := vql.get_entry(slot, qid)
+		var obj := String(ve.get("objective", book.named(String(r.get("objective", "")))))
+		var surfs: Dictionary = (qrec.get("surfaces", {}) as Dictionary).duplicate(true)
+		surfs["objective"] = obj
+		qrec["surfaces"] = surfs
+		if ql.get_entry(slot, qid).is_empty():
+			ql.accept_quest(slot, qrec, tick)
+			ql.set_objective(slot, qid, obj)
+		else:
+			ql.set_objective(slot, qid, obj)
+
+
+static func _rusk_slate_active(book: ValleyErrands, slot: int) -> bool:
+	if book == null:
+		return false
+	var st := book.asked_state(slot, "the_slate")
+	return not st.is_empty() and not st.has("done")
+
+
+## A regular's answer `resp` in the Flagon, with their resident errand (Marta, Wendel, Odile, Harl) or Watchman Rusk's
+## contextual pointer for Marta's unpaid watch slate ("the_slate").
 static func inn_decorate(inn: Node, resp: Dictionary) -> Dictionary:
 	var npc := int(resp.get("npc", 0))
-	var book := _inn_book(inn, npc)
-	if book == null or bool(resp.get("closed", false)):
+	if bool(resp.get("closed", false)):
 		return resp
+	var ikey := _inn_npc_key(inn, npc)
+	var slot := int(inn.get(&"local_slot"))
+	var book := _inn_book_any(inn)
+	if book == null:
+		return resp
+	if ikey == "rusk" and _rusk_slate_active(book, slot):
+		var out := resp.duplicate(true)
+		var menu: Array = (out.get("menu", []) as Array).duplicate(true)
+		if not menu.any(func(r: Dictionary) -> bool: return String(r.get("id", "")) == SLATE_HINT_CHOICE):
+			var garren := book.named("{garren_pike}")
+			menu.push_front({"id": SLATE_HINT_CHOICE, "label": ScreenWords.w("valley.errand.rusk_ask_slate", {"garren": garren})})
+			out["menu"] = menu
+		_inn_said = out
+		return out
+	if not INN_VALLEY_KEYS.has(ikey):
+		return resp
+	var vkey := String(INN_VALLEY_KEYS[ikey])
 	var greets := (resp.get("lines", []) as Array).any(func(l: Dictionary) -> bool: return String(l.get("kind", "")) == "greet")
-	_inn_said = _decorated(book, int(inn.get(&"local_slot")), HOSTESS, resp.duplicate(true), npc, greets)
+	_inn_said = _decorated(book, slot, vkey, resp.duplicate(true), npc, greets)
 	return _inn_said
 
 
 static func inn_answer(inn: Node, npc: int, choice: String) -> Dictionary:
-	var book := _inn_book(inn, npc)
+	var book := _inn_book_any(inn)
 	if book == null:
 		return _inn_said
 	var slot := int(inn.get(&"local_slot"))
-	var got := _answer(book, slot, HOSTESS, choice, null)
-	var out := _inn_said.duplicate()
+	var ikey := _inn_npc_key(inn, npc)
+	if choice == SLATE_HINT_CHOICE and ikey == "rusk":
+		var garren := book.named("{garren_pike}")
+		var reply := ScreenWords.w("valley.errand.rusk_reply_slate", {"garren": garren})
+		var ql: PlayerQuestLog = inn.get(&"quest_log") as PlayerQuestLog
+		if ql != null:
+			var entry := ql.accepted_entry(slot, ValleyErrands.quest_id_of("the_slate"))
+			if not entry.is_empty():
+				var note := ScreenWords.w("valley.errand.rusk_note_slate", {"garren": garren})
+				var notes: Array = entry.get("notes", [])
+				if not (note in notes):
+					notes.append(note)
+		var out_r := _inn_said.duplicate(true)
+		out_r["lines"] = [{"who": npc, "text": reply, "kind": "errand"}]
+		out_r["menu"] = (out_r.get("menu", []) as Array).filter(func(r: Dictionary) -> bool: return String(r.get("id", "")) != SLATE_HINT_CHOICE)
+		_inn_said = out_r
+		return out_r
+	if not INN_VALLEY_KEYS.has(ikey):
+		return _inn_said
+	var vkey := String(INN_VALLEY_KEYS[ikey])
+	var got := _answer(book, slot, vkey, choice, null)
+	if choice.begins_with(PREFIX + "take:"):
+		var eid := choice.trim_prefix(PREFIX + "take:")
+		if not book.asked_state(slot, eid).is_empty():
+			sync_inn_quest_log(inn)
+			var ql2: PlayerQuestLog = inn.get(&"quest_log") as PlayerQuestLog
+			var qid := ValleyErrands.quest_id_of(eid)
+			if ql2 != null:
+				ql2.pin_quest(slot, qid)
+			var r := book.row(eid)
+			var hud_v: Variant = inn.get(&"hud")
+			if hud_v != null and is_instance_valid(hud_v) and hud_v.has_method(&"add_caption"):
+				hud_v.call(&"add_caption", "%s — %s" % [String(r.get("title", ScreenWords.w("valley.errand.default_title"))), book.named(String(r.get("objective", "")))], "deed")
+	var out := _inn_said.duplicate(true)
 	out["lines"] = [{"who": npc, "text": _bare(String(got["text"])), "kind": "errand"}]
-	out["menu"] = _rows(book, slot, HOSTESS, out.get("menu", []), String(got["asked"]))
+	out["menu"] = _rows(book, slot, vkey, out.get("menu", []), String(got["asked"]))
+	_inn_said = out
 	return out

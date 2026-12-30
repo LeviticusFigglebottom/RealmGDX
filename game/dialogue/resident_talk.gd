@@ -176,12 +176,13 @@ func nearest(pos: Vector3, fwd: Vector3) -> Dictionary:
 		var in_front := f2 == Vector2.ZERO or d < 0.05 or to.normalized().dot(f2) >= FRONT_DOT
 		if d > CLOSE_REACH_M and not in_front:
 			continue
-		if d < best_d or (is_equal_approx(d, best_d) and String(c.key) < String(best.get("key", ""))):
-			best_d = d
+		var e := KeyChoice.eyed(Vector3(to.x, 0.0, to.y), fwd)          # of two in reach the one he looks at, not the nearer
+		if e < best_d or (is_equal_approx(e, best_d) and String(c.key) < String(best.get("key", ""))):
+			best_d = e
 			best = c
 	if not best.is_empty():
 		best = best.duplicate()
-		best["distance_m"] = best_d
+		best["distance_m"] = Vector2(best.pos.x - pos.x, best.pos.z - pos.z).length()
 	return best
 
 
@@ -242,6 +243,12 @@ func _sun() -> DirectionalLight3D:
 	return null
 
 
+const SHOT_RECOMPOSE_M := 0.75
+var _shot_speaker_key := ""
+var _shot_face := Vector3.INF
+var _shot_me := Vector3.INF
+
+
 ## The speaker's portrait while the panel is open (TalkLens). Presentation only.
 func _tick_lens() -> void:
 	var me := _player_body() if is_open() and (talking != 0 or talking_key != "") else null      # (their last words too are said to one's face)
@@ -249,6 +256,9 @@ func _tick_lens() -> void:
 	if sp.is_empty():
 		if _shot_key != "":
 			_shot_key = ""
+			_shot_speaker_key = ""
+			_shot_face = Vector3.INF
+			_shot_me = Vector3.INF
 			shot = {}
 			_speaker_looks(NAN)
 			var own := _own_camera()
@@ -260,11 +270,15 @@ func _tick_lens() -> void:
 		add_child(lens)
 	var face: Vector3 = sp.face
 	var mine := TalkLens.face_of((me as RigActor).rig) if me is RigActor and (me as RigActor).rig != null else me.global_position + Vector3(0.0, 1.5, 0.0)
-	var key := "%s %s %s" % [talking_key, face.snapped(Vector3.ONE * 0.4), me.global_position.snapped(Vector3.ONE * 0.4)]
-	if key != _shot_key:
-		if _shot_key == "" or not _shot_key.begins_with(talking_key + " "):
+	var speaker_changed := _shot_key == "" or _shot_speaker_key != talking_key
+	var moved_far := speaker_changed or face.distance_to(_shot_face) > SHOT_RECOMPOSE_M or me.global_position.distance_to(_shot_me) > SHOT_RECOMPOSE_M
+	if moved_far:
+		if speaker_changed:
 			lens.cut()
-		_shot_key = key
+		_shot_speaker_key = talking_key
+		_shot_face = face
+		_shot_me = me.global_position
+		_shot_key = "%s %s %s" % [talking_key, face.snapped(Vector3.ONE * 0.4), me.global_position.snapped(Vector3.ONE * 0.4)]
 		var skip: Array[RID] = sp.get("skip", [] as Array[RID])
 		if me is CollisionObject3D:
 			skip.append((me as CollisionObject3D).get_rid())
@@ -342,8 +356,9 @@ func _show(resp: Dictionary, opening: bool) -> Dictionary:
 	if opening:
 		_own_tic(out)
 	out = _decorate(out, opening)
-	out = ValleyErrands.talk_decorate(self, out, opening)      # the word an errand of a mod's carries to them
-	out = SiteAfterLive.talk_decorate(self, out, opening)   # cloud DB life after: the town's news of a changed site
+	if not bool(out.get("grave", false)):                          # lane N: what weighs on them is said alone (SettlementTalk.grave_only)
+		out = ValleyErrands.talk_decorate(self, out, opening)      # the word an errand of a mod's carries to them
+		out = SiteAfterLive.talk_decorate(self, out, opening)   # cloud DB life after: the town's news of a changed site
 	last_response = out
 	history.append(out)
 	var who := int(out.get("npc", 0))

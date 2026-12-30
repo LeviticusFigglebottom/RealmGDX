@@ -9,6 +9,10 @@ const DRAW_M := 220.0
 
 var look: Array = []            # what stands now, for tests and the PC's pictures: [{pos, yaw}]
 var _drawn := ""
+var _last_did := 0
+var _last_day := -1
+var _last_open := false
+var _last_carts: Array = []
 
 
 ## A drawn assembly of the road's own (data/ai/voxel_props.json): [[model, offset, yaw], ...].
@@ -35,11 +39,23 @@ func tick(_tl: Object, lv: Node, _dt: float) -> void:
 	var s := lv.get(&"session") as ValleySession
 	if d == null or s == null:
 		return
-	var here := SettlementServices.carts_of(d, LandWorth.day_of(s), TownLife.hour_of(lv))
+	var did := d.get_instance_id()
+	var day := LandWorth.day_of(s)
+	var hr := TownLife.hour_of(lv)
+	var rdoc := RoadDays.doc()
+	var open := hr >= float(rdoc.get("from", 6)) and hr < float(rdoc.get("until", 18))
+	if did != _last_did or day != _last_day or open != _last_open:
+		_last_did = did
+		_last_day = day
+		_last_open = open
+		_last_carts = SettlementServices.carts_of(d, day, hr) if open else []
+	var here := _last_carts
 	var hero: Variant = lv.get(&"player_actor")
 	if not here.is_empty() and (not (hero is Node3D) or ((hero as Node3D).global_position).distance_to(here[0]["pos"]) > DRAW_M):
 		here = []
-	var key := "%d:%s" % [d.get_instance_id(), str(here.map(func(p: Dictionary) -> Vector3: return p["pos"]))]
+	if here.is_empty() and _drawn == "":
+		return
+	var key := "%d:%s" % [did, str(here.map(func(p: Dictionary) -> Vector3: return p["pos"]))]
 	if key == _drawn:
 		return
 	_drawn = key

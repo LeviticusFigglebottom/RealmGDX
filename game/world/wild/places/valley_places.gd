@@ -76,6 +76,20 @@ var finds := {}                     # each of them by its id (two may come at on
 
 var _lv: Node = null
 var _plan_key := ""
+var _plan_w_id := 0
+var _plan_day := -1
+var _plan_seed := 0
+var _plan_design_id := 0
+var _plan_hg := Vector2i.ZERO
+var _plan_digest := ""
+var _plan_by_id: Dictionary = {}
+var _plan_ref: Array = []
+var _plan_reach := PackedFloat32Array()
+var _plan_sight := PackedFloat32Array()
+var _nest_by_id: Dictionary = {}
+var _nest_ref: Array = []
+var _nest_reach := PackedFloat32Array()
+var _nest_sight := PackedFloat32Array()
 var _bodies_land := ""           # the land (_land_key) the bodies were laid on: another journey opened in this one brings another
 static var planted_old_ground := false      # a planted fault for test_another_ground: they stay on the ground of the journey he left
 var _acc := 0.0
@@ -181,10 +195,33 @@ func ensure_plan(lv: Node) -> void:
 	var w := _world(lv)
 	if w == null or w.landscape == null:
 		return
-	var key := "%s:%d" % [_land_key(lv, w), today(lv)]
+	var wid := w.get_instance_id()
+	var day := today(lv)
+	var sd := _seed(lv)
+	var region: Object = w.get(&"region")
+	var design: RegionDesign = region.get(&"design") if region != null else null
+	var did := design.get_instance_id() if design != null else 0
+	if _plan_key != "" and wid == _plan_w_id and day == _plan_day and sd == _plan_seed and did == _plan_design_id:
+		var hg: Vector2i = w.home_ground()
+		var dig := String(design.plan.get("digest", "")) if design != null else "none"
+		if hg == _plan_hg and dig == _plan_digest:
+			return
+	var key := "%s:%d" % [_land_key(lv, w), day]
 	if key == _plan_key:
+		_plan_w_id = wid
+		_plan_day = day
+		_plan_seed = sd
+		_plan_design_id = did
+		_plan_hg = w.home_ground()
+		_plan_digest = String(design.plan.get("digest", "")) if design != null else "none"
 		return
 	_plan_key = key
+	_plan_w_id = wid
+	_plan_day = day
+	_plan_seed = sd
+	_plan_design_id = did
+	_plan_hg = w.home_ground()
+	_plan_digest = String(design.plan.get("digest", "")) if design != null else "none"
 	plan_count += 1
 	var us0 := Time.get_ticks_usec()
 	var lay := layout(w.landscape, _session(lv))
@@ -198,12 +235,76 @@ func ensure_plan(lv: Node) -> void:
 	plan_list.append_array(_war_places(lv, w))
 	for r: Dictionary in country_nests:
 		nest_list.append({"id": String(r["id"]), "kind": String(r["kind"]), "pos": r["pos"]})
+	_sync_plan_index()
 	var us2 := Time.get_ticks_usec()
 	memory.refresh(lv, self)
+	_sync_plan_index()
 	_stand_bodies(lv, w)
 	var us3 := Time.get_ticks_usec()
 	_build_markers(lv)
 	plan_us = {"layout": us1 - us0, "country": us2 - us1, "memory": us3 - us2, "markers": Time.get_ticks_usec() - us3}
+
+
+func _ensure_plan_index() -> void:
+	if not is_same(_plan_ref, plan_list) or _plan_reach.size() != plan_list.size() or not is_same(_nest_ref, nest_list) or _nest_reach.size() != nest_list.size():
+		_sync_plan_index()
+
+
+func _sync_plan_index() -> void:
+	_plan_by_id.clear()
+	_plan_ref = plan_list
+	var pn := plan_list.size()
+	_plan_reach.resize(pn)
+	_plan_sight.resize(pn)
+	var rm: Dictionary = wp.valley.get("reach_m", {})
+	var rm_places: Dictionary = rm.get("places", {})
+	var rm_tpls: Dictionary = rm.get("templates", {})
+	var rm_def := float(rm.get("default", REACH_DEFAULT_M))
+	var ar: Dictionary = acts.get("reach_m", {})
+	var ar_def := float(ar.get("default", REACH_DEFAULT_M))
+	var c_bonus := float((wp.data.get("country", {}) as Dictionary).get("reach_bonus_m", 0.0))
+	var s_base := float((wp.valley.get("sight", {}) as Dictionary).get("sight_m", DISCOVER_M))
+	var c_sight := float((wp.data.get("country", {}) as Dictionary).get("sight_m", s_base))
+	for i in pn:
+		var p: Dictionary = plan_list[i]
+		var pid := String(p["id"])
+		if not _plan_by_id.has(pid):          # two of one id: the first is meant, as it always was
+			_plan_by_id[pid] = p
+		var poi := String(p["poi"])
+		if poi.begins_with(NAT_POI) or poi.begins_with("site:"):
+			_plan_reach[i] = maxf(float(ar.get(poi.trim_prefix(NAT_POI), ar.get(poi, ar_def))), float(p.get("radius", 0.0)) + 1.5)
+		else:
+			var tpl := String((wp.places.get(poi, {}) as Dictionary).get("template", ""))
+			var src := String(p.get("source", ""))
+			var bonus := c_bonus if (src == WildCountry.SOURCE or src == WarPlaces.SOURCE) else 0.0
+			_plan_reach[i] = bonus + float(rm_places.get(poi, rm_tpls.get(tpl, rm_def)))
+		var mem_s := ValleyMemory.seen_m(p)
+		if mem_s > 0.0:
+			_plan_sight[i] = mem_s
+		elif PoiBody.stands(p):
+			_plan_sight[i] = PoiBody.found_m(poi)
+		else:
+			var sc_s := ScenicStand.seen_m(poi)
+			if sc_s > 0.0:
+				_plan_sight[i] = sc_s
+			else:
+				var src2 := String(p.get("source", ""))
+				_plan_sight[i] = c_sight if (src2 == WildCountry.SOURCE or src2 == WarPlaces.SOURCE) else s_base
+	_nest_by_id.clear()
+	_nest_ref = nest_list
+	var nn := nest_list.size()
+	_nest_reach.resize(nn)
+	_nest_sight.resize(nn)
+	var wcn_sight := float(wcn.rules.get("sight_m", s_base))
+	for i in nn:
+		var n: Dictionary = nest_list[i]
+		var nid := String(n["id"])
+		if not _nest_by_id.has(nid):
+			_nest_by_id[nid] = n
+		var rec := wn.rec(nid)
+		var nr := float(rec.get("reach_m", rm_def)) if not rec.is_empty() else 0.0
+		_nest_reach[i] = nr
+		_nest_sight[i] = maxf(s_base, wcn_sight if wn.is_country(nid) else nr + 6.0)
 
 
 ## Where the places, nests and grounds stand on `landscape` for `s` (no side effects): {places, nests}. ValleyWorld
@@ -832,16 +933,18 @@ func place_by_id(id: String) -> Dictionary:
 
 ## A planned place (the valley's or the country's), never a set piece.
 func plan_row(id: String) -> Dictionary:
-	for p: Dictionary in plan_list:
-		if String(p["id"]) == id:
-			return p
+	_ensure_plan_index()
+	var hit: Variant = _plan_by_id.get(id, null)
+	if hit is Dictionary:
+		return hit as Dictionary
 	return {}
 
 
 func nest_by_id(id: String) -> Dictionary:
-	for n: Dictionary in nest_list:
-		if String(n["id"]) == id:
-			return n
+	_ensure_plan_index()
+	var hit: Variant = _nest_by_id.get(id, null)
+	if hit is Dictionary:
+		return hit as Dictionary
 	return {}
 
 
@@ -981,41 +1084,62 @@ func vantage_pos(lv: Node, id: String) -> Vector3:
 
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	ensure_plan(lv)
+	_ensure_plan_index()
 	var out: Array = []
+	var px := pos.x
+	var py := pos.y
+	var pz := pos.z
 	var run_m := float((wp.valley.get("reach_m", {}) as Dictionary).get("running", 0.0)) if _speed > RUN_MPS else 0.0
 	var at_thing := {}                                  # places at one of whose things he stands: there the key is the thing's, the place's own a step aside
 	if is_instance_valid(bodies):                       # an act of its card, at the thing itself
 		for h: Dictionary in bodies.acts_near(pos):
-			if not plan_row(String(h["id"])).is_empty() and _choice_open(lv, String(h["id"]), String(h["choice"])):
+			var hid := String(h["id"])
+			if not plan_row(hid).is_empty() and _choice_open(lv, hid, String(h["choice"])):
 				var hp: Vector3 = h["pos"]
-				out.append({"id": CAND + String(h["id"]) + ACT + String(h["choice"]), "pos": hp, "reach": PoiBodyStand.ACT_M, "fixed": true, "bias_deg": -20.0})
-				if Vector2(hp.x - pos.x, hp.z - pos.z).length() <= AT_THING_M:
-					at_thing[String(h["id"])] = true
-	for p: Dictionary in plan_list:
-		if at_thing.has(String(p["id"])):
-			continue
+				out.append({"id": CAND + hid + ACT + String(h["choice"]), "pos": hp, "reach": PoiBodyStand.ACT_M, "fixed": true, "bias_deg": -20.0})
+				var hdx := hp.x - px
+				var hdz := hp.z - pz
+				if hdx * hdx + hdz * hdz <= AT_THING_M * AT_THING_M:
+					at_thing[hid] = true
+	var has_thing := not at_thing.is_empty()
+	for i in plan_list.size():
+		var p: Dictionary = plan_list[i]
 		var at: Vector3 = p["pos"]
-		var reach := reach_of(String(p["id"]))
-		if run_m > 0.0:                             # running past is not asking: the words come when he slows or stops
-			reach = minf(reach, run_m)
-		if Vector2(at.x - pos.x, at.z - pos.z).length() <= reach:
-			out.append({"id": CAND + String(p["id"]), "pos": Vector3(at.x, pos.y, at.z), "reach": reach, "fixed": true,
+		var dx := at.x - px
+		var dz := at.z - pz
+		var reach := _plan_reach[i]
+		if run_m > 0.0 and run_m < reach:               # running past is not asking: the words come when he slows or stops
+			reach = run_m
+		if dx * dx + dz * dz <= reach * reach:
+			var pid := String(p["id"])
+			if has_thing and at_thing.has(pid):
+				continue
+			out.append({"id": CAND + pid, "pos": Vector3(at.x, py, at.z), "reach": reach, "fixed": true,
 				"everyday": String(p["poi"]) == "site:farmstead"})
-	for n: Dictionary in nest_list:
+	for i in nest_list.size():
+		var n: Dictionary = nest_list[i]
 		var at: Vector3 = n["pos"]
-		var reach := reach_of(String(n["id"]))
-		if Vector2(at.x - pos.x, at.z - pos.z).length() <= reach:
-			out.append({"id": CAND + String(n["id"]), "pos": Vector3(at.x, pos.y, at.z), "reach": reach, "fixed": true})
+		var dx := at.x - px
+		var dz := at.z - pz
+		var reach := _nest_reach[i]
+		if dx * dx + dz * dz <= reach * reach:
+			out.append({"id": CAND + String(n["id"]), "pos": Vector3(at.x, py, at.z), "reach": reach, "fixed": true})
 	for r: Dictionary in nature_near(lv, pos):
 		var at: Vector3 = r["pos"]
+		var dx := at.x - px
+		var dz := at.z - pz
 		var reach := reach_of(String(r["id"]))
-		if Vector2(at.x - pos.x, at.z - pos.z).length() <= reach:
-			out.append({"id": CAND + String(r["id"]), "pos": Vector3(at.x, pos.y, at.z), "reach": reach, "fixed": true, "everyday": true})
+		if dx * dx + dz * dz <= reach * reach:
+			out.append({"id": CAND + String(r["id"]), "pos": Vector3(at.x, py, at.z), "reach": reach, "fixed": true, "everyday": true})
 	for v_v: Variant in wp.valley.get("vantages", []):
 		var v: Dictionary = v_v
-		var at := Vector3(float(v["xz"][0]), pos.y, float(v["xz"][1]))
-		if Vector2(at.x - pos.x, at.z - pos.z).length() <= float(v.get("reach_m", REACH_DEFAULT_M)):
-			out.append({"id": CAND + VANTAGE_PREFIX + String(v["id"]), "pos": at, "reach": float(v.get("reach_m", REACH_DEFAULT_M)),
+		var vx := float(v["xz"][0])
+		var vz := float(v["xz"][1])
+		var vr := float(v.get("reach_m", REACH_DEFAULT_M))
+		var dx := vx - px
+		var dz := vz - pz
+		if dx * dx + dz * dz <= vr * vr:
+			out.append({"id": CAND + VANTAGE_PREFIX + String(v["id"]), "pos": Vector3(vx, py, vz), "reach": vr,
 				"fixed": true, "bias_deg": float(v.get("bias_deg", 0.0))})
 	return out
 
@@ -1025,13 +1149,22 @@ const RIDER_M := 9.0
 
 func place_beside(lv: Node, pos: Vector3) -> String:
 	ensure_plan(lv)
-	var best := INF
+	_ensure_plan_index()
+	var best2 := INF
 	var out := ""
-	for p: Dictionary in plan_list:
+	var px := pos.x
+	var pz := pos.z
+	for i in plan_list.size():
+		var p: Dictionary = plan_list[i]
 		var at: Vector3 = p["pos"]
-		var d := Vector2(at.x - pos.x, at.z - pos.z).length()
-		if d < best and d <= reach_of(String(p["id"])) + RIDER_M:
-			best = d
+		var dx := at.x - px
+		var dz := at.z - pz
+		var d2 := dx * dx + dz * dz
+		if d2 >= best2:
+			continue
+		var lim := _plan_reach[i] + RIDER_M
+		if d2 <= lim * lim:
+			best2 = d2
 			out = String((wp.places.get(String(p["poi"]), {}) as Dictionary).get("title", ""))
 	return out
 
@@ -1183,22 +1316,54 @@ func _discover(lv: Node) -> void:
 	var st := store(lv)
 	if actor == null or not is_instance_valid(actor) or st == null:
 		return
-	var found: Dictionary = st.slot(_slot(lv))["discovered"]
+	_ensure_plan_index()
+	var slot := _slot(lv)
+	var found: Dictionary = st.slot(slot)["discovered"]
 	var keen := discover_m(lv) - DISCOVER_M      # cloud SK: the scout's eye sees a place from farther off
 	var we := WeWeatherLife.on(lv)
 	var air := we.eyes() if we != null else 1.0          # cloud WE: fog, rain and the dark shorten the player's sight too
+	var me := actor.global_position
+	var px := me.x
+	var py := me.y
+	var pz := me.z
 	# Out of a town's streets nothing is found by looking: a mill over the roofs told him "Found" before his first step (Z, 25 December).
-	var streets := bool(WildEncounters.town_at(lv, actor.global_position)["in_town"])
-	for p: Dictionary in plan_list:
-		if not found.has(String(p["id"])) and _stands_at(actor.global_position, p):      # where the key already offers it, it is found, whichever way he came
-			discover(lv, String(p["id"]))
-		elif streets:
+	var streets := bool(WildEncounters.town_at(lv, me)["in_town"])
+	for i in plan_list.size():
+		var p: Dictionary = plan_list[i]
+		var pid := String(p["id"])
+		if found.has(pid):
 			continue
-		elif not found.has(String(p["id"])) and bool(sees(lv, p["pos"], (sight_m_of(String(p["id"])) + keen) * air, maxf(maxf(ScenicStand.tall_m(String(p["poi"])), PoiBody.tall_m(String(p["poi"])) * 0.8 if PoiBody.stands(p) else 0.0), ValleyMemory.tall_m(p)))["seen"]):
-			discover(lv, String(p["id"]))
-	for n: Dictionary in nest_list:                     # a nest or a ground is found the same way (QA: the den's wolves
-		if not found.has(String(n["id"])) and bool(sees(lv, n["pos"], maxf(sight_m_of(String(n["id"])) * air * felt(lv, _slot(lv), "nose"), reach_of(String(n["id"])) + 2.0))["seen"]):   # bit first)
-			discover(lv, String(n["id"]))
+		var at: Vector3 = p["pos"]
+		var dx := at.x - px
+		var dz := at.z - pz
+		var d2 := dx * dx + dz * dz
+		var stand_r := minf(_plan_reach[i], 10.0)
+		if absf(at.y - py) < 5.0 and d2 <= stand_r * stand_r:      # where the key already offers it, it is found, whichever way he came
+			discover(lv, pid)
+			continue
+		if streets:
+			continue
+		var sm := (_plan_sight[i] + keen) * air
+		if sm <= 0.0 or d2 > sm * sm:
+			continue
+		var poi := String(p["poi"])
+		var tall := maxf(maxf(ScenicStand.tall_m(poi), PoiBody.tall_m(poi) * 0.8 if PoiBody.stands(p) else 0.0), ValleyMemory.tall_m(p))
+		if bool(sees(lv, at, sm, tall)["seen"]):
+			discover(lv, pid)
+	var nose := felt(lv, slot, "nose")
+	for i in nest_list.size():                     # a nest or a ground is found the same way (QA: the den's wolves
+		var n: Dictionary = nest_list[i]
+		var nid := String(n["id"])
+		if found.has(nid):
+			continue
+		var at: Vector3 = n["pos"]
+		var dx := at.x - px
+		var dz := at.z - pz
+		var sm := maxf(_nest_sight[i] * air * nose, _nest_reach[i] + 2.0)
+		if dx * dx + dz * dz > sm * sm:
+			continue
+		if bool(sees(lv, at, sm)["seen"]):   # bit first)
+			discover(lv, nid)
 
 
 ## How far off a place may be seen and found: a valley place within valley.sight.sight_m, a country place within
@@ -1237,13 +1402,15 @@ func sees(lv: Node, at: Vector3, sight_m: float, tall := 0.0) -> Dictionary:
 	var w := _world(lv)
 	if actor == null or w == null:
 		return {"seen": false, "why": "nobody"}
+	var pos := actor.global_position
+	var dx := at.x - pos.x
+	var dz := at.z - pos.z
+	if sight_m < 0.0 or dx * dx + dz * dz > sight_m * sight_m:
+		return {"seen": false, "why": "far"}
 	var rules: Dictionary = (wp.valley.get("sight", {}) as Dictionary).duplicate()
 	rules["sight_m"] = sight_m
 	if tall > 0.0:
 		rules["post_h"] = (WildSight.rule(rules, "post_h") as Array) + [tall]
-	var pos := actor.global_position
-	if Vector2(at.x - pos.x, at.z - pos.z).length() > sight_m:
-		return {"seen": false, "why": "far"}
 	var eye := pos + Vector3(0.0, float(rules.get("eye_h", 1.6)), 0.0)
 	var post := Vector3(at.x, float(w.ground_y_at(at.x, at.z)), at.z)
 	return WildSight.sees(eye, facing(lv), post, Callable(w, &"ground_y_at"), rules, _wall_ray.bind(actor))

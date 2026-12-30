@@ -40,6 +40,11 @@ var _bodies: StandIns = null
 var _sig := ""
 var _lamp: Node3D = null
 var _goal := Vector3.INF
+var _spot_cache: Dictionary = {}
+var _spot_world_id := 0
+var _spot_rev := -1                   # EarthLedger.ground_rev they were asked at
+var _deep_sid := 0
+var _deep_val := 0
 
 
 static func of(lv: Node) -> ValleyWaysDown:
@@ -89,12 +94,41 @@ static func spot(lv: Node, id: String) -> Vector3:
 	return StandIns.low_ground(lv.get(&"world"), Vector3(float(a[0]), 0.0, float(a[1])))
 
 
+func _deep_of(s: Object) -> int:
+	if s == null:
+		return 0
+	var sid := s.get_instance_id()
+	if sid != _deep_sid:
+		_deep_sid = sid
+		_deep_val = TownWorld.deep_of(s)
+	return _deep_val
+
+
+func _spot_cached(lv: Node, id: String) -> Vector3:
+	var w: Variant = lv.get(&"world")
+	var wid := (w as Object).get_instance_id() if w is Object and is_instance_valid(w) else 0
+	if wid != _spot_world_id or _spot_rev != EarthLedger.ground_rev:
+		_spot_world_id = wid
+		_spot_rev = EarthLedger.ground_rev
+		_spot_cache.clear()
+	if wid != 0 and _spot_cache.has(id):
+		return _spot_cache[id] as Vector3
+	var p := spot(lv, id)
+	if wid != 0:
+		_spot_cache[id] = p
+	return p
+
+
 ## Who stands in the town now: [{id, pos}].
 func spots(lv: Node) -> Array:
 	var s := _session(lv)
 	if s == null or AwayTown.is_away(lv):
 		return []
-	return Array(WaysDown.out(s, _slot(lv), TownWorld.deep_of(s))).map(func(id: String) -> Dictionary: return {"id": id, "pos": spot(lv, id)})
+	var deep := _deep_of(s)
+	var out: Array = []
+	for id: String in WaysDown.out(s, _slot(lv), deep):
+		out.append({"id": id, "pos": _spot_cached(lv, id)})
+	return out
 
 
 ## The others who stand about because of a job now: [{id, folk, pos, row}]. By a door they stand at its mouth, `door` metres
@@ -205,11 +239,23 @@ func _stand(lv: Node) -> void:
 # ------------------------------------------------------------------ the interact key above ground
 
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
+	var s := _session(lv)
+	if s == null or AwayTown.is_away(lv):
+		return []
+	var slot := _slot(lv)
+	if WaysDown.state(s, slot).is_empty() and _deep_of(s) < ASK_DEEP:
+		return []
 	var out: Array = []
+	var lim2 := (REACH_M * 3.0) * (REACH_M * 3.0)
+	var px := pos.x
+	var py := pos.y
+	var pz := pos.z
 	for p: Dictionary in spots(lv) + folk(lv):
 		var at: Vector3 = p["pos"]
-		if Vector2(at.x - pos.x, at.z - pos.z).length() <= REACH_M * 3.0:
-			out.append({"id": "ways_down:" + String(p["id"]) + (":" + String(p["folk"]) if p.has("folk") else ""), "job": String(p["id"]), "folk": String(p.get("folk", "")), "pos": Vector3(at.x, pos.y, at.z), "reach": REACH_M, "fixed": true})
+		var dx := at.x - px
+		var dz := at.z - pz
+		if dx * dx + dz * dz <= lim2:
+			out.append({"id": "ways_down:" + String(p["id"]) + (":" + String(p["folk"]) if p.has("folk") else ""), "job": String(p["id"]), "folk": String(p.get("folk", "")), "pos": Vector3(at.x, py, at.z), "reach": REACH_M, "fixed": true})
 	return out
 
 

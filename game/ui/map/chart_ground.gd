@@ -38,6 +38,7 @@ var build_ms := 0.0                          # from its beginning until the work
 var hand_ms := 0.0                           # on the main thread
 var _col: Dictionary[String, Color] = {}     # the inks, looked up before the worker starts
 var _world: ValleyWorld = null               # the main thread's: it may be gone before the worker is done
+var _root_hooked: Node = null                # root viewport whose tree_exiting is connected to _end while workers run
 var _ls: ValleyLandscapeBuilder = null       # the worker's own hold on what it reads, let go in _forget
 var _design: RegionDesign = null
 var _bands: Array = []                       # row -> [heights, waters, wood, field]
@@ -147,7 +148,10 @@ func _start(world: ValleyWorld, p_kind: String) -> void:
 	_samples = WorkerThreadPool.add_group_task(_read_row, N, -1, false, "the map's ground, row by row")      # then _read, once all rows are there # l10n: ok (the task's name)
 	world.get_tree().process_frame.connect(_poll)
 	if not planted_left:
-		world.get_tree().root.tree_exiting.connect(_end)
+		var rt := world.get_tree().root
+		if rt != null and not rt.tree_exiting.is_connected(_end):
+			rt.tree_exiting.connect(_end)
+			_root_hooked = rt
 
 
 ## The game ends straight out of the valley: no frame comes any more in which _poll could see it. The workers stop at their next step
@@ -504,8 +508,9 @@ func _poll() -> void:
 			return
 		WorkerThreadPool.wait_for_group_task_completion(_samples)
 		_samples = -1
-		_task = WorkerThreadPool.add_task(_read, false, "the map's ground")  # l10n: ok (the worker task's name in the debugger)
-		return
+		if not _gone:
+			_task = WorkerThreadPool.add_task(_read, false, "the map's ground")  # l10n: ok (the worker task's name in the debugger)
+			return
 	if _gone:                                          # the world went while its ground was read
 		if _task < 0 or WorkerThreadPool.is_task_completed(_task):
 			if _task >= 0:
@@ -543,12 +548,17 @@ func _forget() -> void:
 	_v.clear()
 	_c.clear()
 	_i.clear()
+	_bands.clear()
 	_wood.clear()
 	_field.clear()
 	_mask.clear()
 	_relief.clear()
 	_ls = null
 	_design = null
+	_world = null
+	if _root_hooked != null and is_instance_valid(_root_hooked) and _root_hooked.tree_exiting.is_connected(_end):
+		_root_hooked.tree_exiting.disconnect(_end)
+	_root_hooked = null
 
 
 func _hand_over() -> void:

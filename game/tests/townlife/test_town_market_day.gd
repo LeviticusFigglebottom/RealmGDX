@@ -70,7 +70,8 @@ func _here() -> Array:
 
 
 func _tomorrow() -> bool:
-	return TownVisitors.is_market(int(v.session.world_seed), tl.town_of(v, TownLife.VALLEY_SID), TownLife.today(v) + 1)
+	var day := TownLife.today(v) + 1
+	return TownVisitors.is_market(int(v.session.world_seed), tl.town_of(v, TownLife.VALLEY_SID), day) and TownFair.here_on(tl, v, day).is_empty()
 
 
 func _run() -> void:
@@ -113,9 +114,9 @@ func _week() -> void:
 	var pr0: String = D.prompt()
 	_gate("MD2", not TownVisitors.is_market(int(v.session.world_seed), tl.town_of(v, TownLife.VALLEY_SID), TownLife.today(v)) and _here().is_empty() and vis.look.is_empty()
 		and not Array(words.split("|", false)).any(func(x: String) -> bool: return pr0.contains(x)), "an ordinary day: no stall, and no prompt where one would stand", pr0)
-	# ---- to the eve
+	# ---- to the eve (skip a seasonal fair day, which brings four traders and is covered by test_town_fair_day)
 	var nights := 0
-	while not _tomorrow() and nights < 8:
+	while not _tomorrow() and nights < 15:
 		await _night()
 		nights += 1
 	await _open(_inn())

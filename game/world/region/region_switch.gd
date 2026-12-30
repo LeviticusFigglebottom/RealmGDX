@@ -10,8 +10,8 @@ extends RefCounted
 ## The environment's REALM_REGION wins over all of it, for tools and tests: "1" the country (its own number's, at least the near one), "0" the old valley, in every
 ## journey and in the menu. Unset, as every player has it, the journey's own number holds.
 ## REALM_COUNTRY=wide asks for the wide country in every journey BEGUN under it (tools, tests, a ride on the PC); a journey already
-## begun keeps its own number, whatever the variable says. REALM_COUNTRY=quarters asks for QUARTERED in the same way, =towns for
-## TOWNED, until the lead gives them to new journeys.
+## begun keeps its own number, whatever the variable says. =quarters asks for QUARTERED, =towns for TOWNED and =near for the last
+## near one (GROUNDED) in the same way.
 
 const NONE := -1                   # the old valley, with nothing beyond its rim
 const NEAR := 0                    # the near country as the owner first played it (0e1889845): three dungeon mouths, the first finder of wild places
@@ -33,7 +33,7 @@ static var _now := NEW_JOURNEYS
 
 ## What a journey begun this moment gets.
 static func for_new() -> int:
-	return _told({"wide": WIDE, "quarters": QUARTERED, "towns": TOWNED}.get(OS.get_environment("REALM_COUNTRY"), NEW_JOURNEYS))
+	return _told({"near": GROUNDED, "wide": WIDE, "quarters": QUARTERED, "towns": TOWNED}.get(OS.get_environment("REALM_COUNTRY"), NEW_JOURNEYS))
 
 
 ## The wide country's number?
@@ -54,6 +54,12 @@ static func of(rev: int) -> bool:
 ## Whether the journey being played (at the title: the one about to be begun) has the country.
 static func on() -> bool:
 	return of(_now)
+
+
+## Post and rail by its line, whole runs only (PostRail), came with number 3. A journey begun before it keeps every fence as it stood:
+## the old pieces on their cells, the old runs along Belorgard's trails and yards, and with them the plants that grew clear of those.
+static func rails() -> bool:
+	return _told(_now) >= GROUNDED
 
 
 ## This journey is the one being played now. Lists read under the other answer are read anew.

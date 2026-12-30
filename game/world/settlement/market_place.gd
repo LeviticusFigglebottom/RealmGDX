@@ -367,6 +367,8 @@ class Stand:
 		var h := half(type)
 		var x := Vector2(dir.y, -dir.x)
 		if not off_space:
+			if not (sp["rect"] as Rect2).grow(0.5).has_point(p):
+				return false
 			for c: Vector2 in [Vector2(h.x, h.y), Vector2(-h.x, h.y), Vector2(h.x, -h.y), Vector2(-h.x, -h.y)]:
 				if not Geometry2D.is_point_in_polygon(p + x * c.x + dir * c.y, sp["poly"]):
 					return false
@@ -617,9 +619,13 @@ static func _by_shore(st: Stand, type: String) -> bool:
 ## The well where the ways meet, its trough beside it, both on wet stones with a path to the road.
 static func _well(st: Stand, cr: Dictionary, pave: int, at: Vector2) -> bool:
 	var first := "village_well" if String(cr.get("square_centre", "")) == "village_well" else "roadside_well"
-	for off: bool in [false, true]:                  # on the square, or else just across the way from it
+	var reach := [0.0, 16.0]                         # on the square, or else just across the way from it
+	if st.b.g.cx.design.country_rev >= RegionSwitch.GROUNDED:
+		reach.append(40.0)                           # or farther along: a town with a full square had none at all
+	for far: float in reach:
+		var off := far > 0.0
 		for well: String in [first, "roadside_well"]:
-			var wp := _by_way(st, well, at, off)
+			var wp := _by_way(st, well, at, off, far)
 			if wp.is_empty():
 				continue
 			var p: Vector2 = wp[0]
@@ -732,7 +738,7 @@ static func _open_middle(st: Stand, type: String, dir: Vector2) -> Vector2:
 
 
 ## Beside a way, near `at`: [pos, facing the way].
-static func _by_way(st: Stand, type: String, at: Vector2, off := false) -> Array:
+static func _by_way(st: Stand, type: String, at: Vector2, off := false, far := 16.0) -> Array:
 	var h := st.half(type)
 	var best: Array = []
 	var least := INF
@@ -751,7 +757,7 @@ static func _by_way(st: Stand, type: String, at: Vector2, off := false) -> Array
 			for sg: float in [1.0, -1.0]:
 				var o := Vector2(-(pa[1] as Vector2).y, (pa[1] as Vector2).x) * sg
 				var p := q + o * (float(w[1]) + h.y + 0.9)
-				if cost < least and (not off or cost < 16.0) and st.can(type, p, -o, 0.8, 0.6, off):
+				if cost < least and (not off or cost < far) and st.can(type, p, -o, 0.8, 0.6, off):
 					least = cost
 					best = [p, -o]
 	return best
@@ -795,6 +801,8 @@ static func _by_door(st: Stand, bd: Dictionary, type: String) -> bool:
 				continue
 			for off: float in [0.3, 0.6]:
 				var p := (bd["pos"] as Vector2) + x * sg * along + f * (own.y + h.y + off)
+				if st.b.g.cx.design.country_rev >= RegionSwitch.GROUNDED:
+					p = p.snapped(Vector2(0.125, 0.125))        # asked where `put` sets it: moved after, net poles stood farther in the lane than allowed
 				if st.can(type, p, f, 0.2, -0.75, true):       # on its own step, a hand's breadth of the lane at most
 					st.put(type, p, f, "wall:" + String(bd["id"]))
 					return true
@@ -934,23 +942,36 @@ static func _holes(rec: Dictionary, design: RegionDesign) -> Array:
 
 ## Pads for what is left of grass where none should be (_holes), when all the ground of the place is laid: it is trodden like the
 ## ground beside it.
+const MEND_M := 40.0
+
 static func mend(rec: Dictionary, design: RegionDesign) -> PackedFloat64Array:
 	var out := PackedFloat64Array()
 	if not (rec.get("space", {}) as Dictionary).has("rect"):
 		return out
 	var name := String(rec["space"].get("mat", ""))
 	var pads: PackedFloat64Array = design.site_pads
+	var by := (rec["space"]["rect"] as Rect2).grow(MEND_M)
+	var near := PackedInt32Array()                 # the pads about the square, in their order: not the whole country's for every hole
+	for q0 in range(0, pads.size(), 8):
+		if pads[q0 + 4] >= 0.0 and by.has_point(Vector2(pads[q0], pads[q0 + 1])):
+			near.append(q0)
 	for one: Array in _patches(rec, design):
 		if name == "" and one.size() * HOLE_S * HOLE_S >= SCRAP_M2:
 			continue
 		for p: Vector2 in one:
 			var y := 0.0
 			var least := INF
-			for q in range(0, pads.size(), 8):
+			for q in near:
 				var far := p.distance_squared_to(Vector2(pads[q], pads[q + 1]))
-				if pads[q + 4] >= 0.0 and far < least:
+				if far < least:
 					least = far
 					y = pads[q + 3]
+			if least > MEND_M * MEND_M * 0.9:         # none so near: one outside may be nearer
+				for q in range(0, pads.size(), 8):
+					var far := p.distance_squared_to(Vector2(pads[q], pads[q + 1]))
+					if pads[q + 4] >= 0.0 and far < least:
+						least = far
+						y = pads[q + 3]
 			out.append_array([p.x, p.y, HOLE_S * 0.75, y, float(F.Mat.get(name, F.Mat.DIRT)), 0.0, 0.0, 0.5])
 	return out
 

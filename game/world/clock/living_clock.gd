@@ -162,10 +162,11 @@ func bind_session(p_session: ValleySession) -> void:
 	session = p_session
 	if session != null:
 		session.before_save = catch_up
+		session.after_load = refresh_quests      # saved in the middle of the day's round, or loaded in the middle of ours
 	_known_tick = _tick()
 	_event_cursor = _event_count()
 	_jobs.clear()
-	_quest_places.clear()
+	_quest_slice = {}
 
 
 ## Binds the sky clock. With `sync_hour` the rig's hour is set to the Chronicle's time of day (unless the rig holds
@@ -511,35 +512,33 @@ func _run_job(job: StringName) -> void:
 	_job_total_usec[job] = int(_job_total_usec.get(job, 0)) + us
 
 
-var _quest_places: Array[int] = []      # places whose quests the day's job has still to word
-var _quest_ctx := {}
+var _quest_slice: Dictionary = {}       # incremental QuestDirector.sync_slice_begin state
 const QUESTS_FRAME_USEC := 4000
+var quests_a_frame := 8                 # at most, whatever the time says
 
 ## The quests of every place brought up to the present minute, in the day's small shares from the next frame on (a round
 ## already under way begins again).
 func refresh_quests() -> void:
-	_quest_places.clear()
+	_quest_slice = {}
 	_queue(&"quests")
 
 
-## The day's quests, a few places a frame: the realm's 700 worded at once were a frame of 2 s and more every morning.
+## The day's quests, a few situations a frame: building the world context gets its own slice and every subsequent slice
+## stays within QUESTS_FRAME_USEC (including place==0 realm/caravan situations, never falling back to a single-frame dump).
 func _sync_quests() -> void:
 	var qd := session.quest_director
 	var was := qd.skip_settled_closed
 	qd.skip_settled_closed = true
-	var us0 := Time.get_ticks_usec()
-	if _quest_places.is_empty():
-		_quest_places = qd.situation_places(session.chronicle)
-		_quest_ctx = qd.world_context(session.chronicle)
-		if _quest_places.is_empty():
-			qd.sync(session.chronicle, session.quest_log, 0)
-	while not _quest_places.is_empty():
-		qd.sync(session.chronicle, session.quest_log, _quest_places.pop_front(), _quest_ctx)
-		if Time.get_ticks_usec() - us0 > QUESTS_FRAME_USEC:
-			break
+	if _quest_slice.is_empty():
+		_quest_slice = qd.sync_slice_begin(session.chronicle)
+		qd.skip_settled_closed = was
+		if not _quest_slice.is_empty():
+			_jobs.push_front(&"quests")          # materialization starts next frame so ctx build never stacks with it
+		return
+	var done := qd.sync_slice_step(session.chronicle, session.quest_log, _quest_slice, QUESTS_FRAME_USEC, quests_a_frame)
 	qd.skip_settled_closed = was
-	if _quest_places.is_empty():
-		_quest_ctx = {}
+	if done:
+		_quest_slice = {}
 	else:
 		_jobs.push_front(&"quests")              # the rest next frame, before anything that reads them
 

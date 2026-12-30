@@ -129,6 +129,8 @@ func _candidates() -> Array:
 	for a: ValleyResidents.Agent in r.agents:
 		if a.phase != ValleyResidents.PH_AT and a.phase != ValleyResidents.PH_WALK:
 			continue
+		if host is LivingValley and (host as LivingValley).town_fighters().in_a_fight(a):
+			continue
 		if a.summoned:
 			continue                   # led by the watch, or out on business nobody is to see: not now
 		# A keeper at their stall deals through the stall's card (WS5: buy, and the grain the granary needs).
@@ -247,6 +249,11 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 	if opening and _resident_key(npc) == "marta_quillfeather":
 		out = ValleyOrientation.marta_opens(host, out, _store())
 	if opening:
+		# lane N: Osric Wade had him out of the pond, and it has gone round; not in one breath with what somebody saw him do.
+		var wet := "" if (out.get("lines", []) as Array).any(func(l: Dictionary) -> bool: return String(l.get("kind", "")) == "deed") else ValleyWater.heard_line(host, player_slot, _resident_key(npc),
+			String(((_store().get(&"extra") as Dictionary).get(npc, {}) as Dictionary).get("age_band", "adult")) == "child")
+		if wet != "":
+			(out.get_or_add("lines", []) as Array).append({"who": npc, "text": wet, "kind": "place"})
 		_offer.erase(npc)
 		_ask.erase(npc)
 		_regard_opening(out, npc)

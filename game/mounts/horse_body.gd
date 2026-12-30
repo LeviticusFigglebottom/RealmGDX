@@ -74,6 +74,7 @@ const SEAT_FALLBACK := 0.36          # m from the rider's origin to his seated h
 ## together, then the moment of suspension; gallop: four beats in a quick roll, then suspension.
 const BEATS := {&"walk": [0.0, 0.25, 0.5, 0.75], &"trot": [0.0, 0.5], &"canter": [0.0, 0.14, 0.28],
 	&"gallop": [0.0, 0.1, 0.21, 0.31]}
+const BEATS_BY_IDX: Array = [[], [0.0, 0.25, 0.5, 0.75], [0.0, 0.5], [0.0, 0.14, 0.28], [0.0, 0.1, 0.21, 0.31]]
 ## mount-b: a standing horse is solid to people walking (RigActor.ACTOR_LAYER: actors collide with it, the camera's
 ## world probe and the horse's own wall ray do not). Her barrel and legs, and her neck and head, in her frame (m).
 const SOLID_BODY := AABB(Vector3(-0.3, 0.25, -1.05), Vector3(0.6, 1.4, 2.0))
@@ -118,7 +119,10 @@ var _about := false                  # she is coming right about
 var _asked := false                  # sprint, as it was held last tick
 var pace := 1.0                      # what road, gear, breed and rider make of her gaits' speeds, eased (her gait is judged without it)
 var laden := 0.0                     # cloud WE: how full her saddlebags are, 0..1 (ValleyHorseDealings)
-var gait := &"halt"
+var gait := &"halt":
+	set(v):
+		gait = v
+		_gait_i = int(MountData._gait_idx.get(v, 0))
 var sprint_t := 0.0
 var on_road := false
 var water_depth := 0.0
@@ -144,6 +148,7 @@ var _idle_left := 4.0
 var _idle_n := 0
 var _turning := false
 var _solid_body: StaticBody3D = null
+var _solid_shapes: Array[CollisionShape3D] = []
 var _solid_wait := 0.0
 var _frame := ""
 var _phase := 0.0
@@ -176,9 +181,40 @@ var _turns := false
 var _looked := Vector3.ZERO
 var _looked_on := Vector3.ZERO
 var _clear := INF
+var _clear_ray_ok := false         # true when _clear_ahead just cast a clear ray from pos along fwd this tick
+var _clear_ray_dx := 0.0
+var _clear_ray_dz := 0.0
+var _clear_ray_from_y := 0.0
+var _clear_ray_slope := 0.0
+var _clear_ray_reach := 0.0
 var along_ground := true            # test_horse_ride plants false: she looks level
 var sees_walls := true              # test_horse_ride plants false: she looks no farther than her chest
 var _detour_clear := 0.0
+var _here_at := Vector2.INF        # where _ask_here asked last (INF: ask anew)
+var _here_g := 0.0
+var _here_w := -INF
+var _in_step := false               # outside a step she asks anew each time
+var _gait_i := 0
+var _ray: PhysicsRayQueryParameters3D = null
+var _ray_spares: Array[RID] = []
+var _in_tree := false
+var _cached_space: PhysicsDirectSpaceState3D = null
+var _step_space: PhysicsDirectSpaceState3D = null
+var _step_vf: VoxelTerrainField = null
+var _last_dt := -1.0
+var _last_slide := -1.0
+var _k_slide := 0.0
+var _k_y := 0.0
+var _k_pitch := 0.0
+var _last_ny_vf: VoxelTerrainField = null
+var _last_ny_x := INF
+var _last_ny_z := INF
+var _last_ny_g := 0.0
+var _last_road_vf: VoxelTerrainField = null
+var _last_road_x := INF
+var _last_road_z := INF
+var _last_road_d := 0.0
+var _last_road_on := false
 
 
 func _init() -> void:
@@ -187,6 +223,7 @@ func _init() -> void:
 
 
 func setup(p_id: String, p_terrain: HorseTerrain, p_visuals: bool) -> void:
+	MountData.fresh()
 	horse_id = p_id
 	horse_name = String(MountData.horse(p_id).get("name", p_id.capitalize()))
 	terrain = p_terrain
@@ -205,7 +242,7 @@ func setup(p_id: String, p_terrain: HorseTerrain, p_visuals: bool) -> void:
 	rig.setup(species, tack, String(hd.get("coat", "")), absi(p_id.hash()) % 9973 + 1, visuals)
 	add_child(rig)
 	_seat = rig.point("seat")
-	stamina = MountData.rf("stamina_max", 100.0)
+	stamina = MountData.stamina_max
 	_set_frame("stand")
 
 
@@ -215,9 +252,12 @@ func forward() -> Vector3:
 
 ## Puts her at `p` (on the ground there) facing `yaw`, standing still.
 func place(p: Vector3, yaw: float) -> void:
+	MountData.fresh()
 	heading = wrapf(yaw, -PI, PI)
 	speed = 0.0
 	yaw_rate = 0.0
+	_gait_i = 0
+	gait = &"halt"
 	_settled = true
 	_set_solid(false)                    # mount-b: re-checked where she now stands before she blocks anyone
 	_solid_wait = SOLID_RECHECK_S
@@ -259,7 +299,14 @@ func cloth_bodies() -> Array[Dictionary]:
 # ------------------------------------------------------------------ ticking
 
 func _enter_tree() -> void:
+	_in_tree = true
+	_cached_space = get_world_3d().direct_space_state if get_world_3d() != null else null
 	TickSmooth.ask(self)
+
+
+func _exit_tree() -> void:
+	_in_tree = false
+	_cached_space = null
 
 
 func _physics_process(dt: float) -> void:
@@ -274,6 +321,7 @@ func tick(dt: float) -> void:
 	if dt <= 0.0:
 		return
 	var t0 := Time.get_ticks_usec()
+	MountData.fresh()
 	ticks += 1
 	refusal = &""
 	if mode != &"called":
@@ -303,21 +351,29 @@ func tick(dt: float) -> void:
 				_settled = false
 				_step(_ashore_dir, false, false, dt, false)
 			elif absf(speed) < 0.001 and absf(yaw_rate) < 0.001 and _settled:
+				_gait_i = 0
 				gait = &"halt"
-				_stamina(dt)
+				if stamina < MountData.stamina_max or winded or blown or water_depth > MountData.deep_m:
+					_stamina(dt)
 				idle_t += dt
-				_apply_frame(dt)
+				if rig != null:
+					rig.stretch = 1.0
+				_frame = "graze" if _idle_clip == "graze" else "stand"
 			else:
 				_step(Vector3.ZERO, false, false, dt, false)
 	if mode == &"ridden" and rider != null:
 		_place_rider()
-	_update_solid(dt)
+	if not (solid and rider == null and (mode == &"idle" or mode == &"stabled") and absf(speed) < 0.05):
+		_update_solid(dt)
+	elif _solid_body.global_transform != global_transform:
+		_solid_body.global_transform = global_transform      # (it does not hang on her: a start turns her where she stands)
 	tick_usec += Time.get_ticks_usec() - t0
 
 
 func _rest(dt: float) -> void:
 	speed = 0.0
 	yaw_rate = 0.0
+	_gait_i = 0
 	gait = &"halt"
 	_stamina(dt)
 	_set_frame("stand")
@@ -365,10 +421,10 @@ func refuses_at(p: Vector3, yaw: float, end := false) -> bool:
 	var ry := terrain.ground_y(r.x, r.z)
 	if not end and _blocked_along(d, 1.0, Vector3(p.x, gy, p.z)) != &"":
 		return true
-	if not terrain.inside(f.x, f.z) or absf(fy - ry) > 2.0 * BODY_HALF * tan(deg_to_rad(MountData.rf("max_climb_deg", 36.0))):
+	if not terrain.inside(f.x, f.z) or absf(fy - ry) > 2.0 * BODY_HALF * MountData.max_climb_tan:
 		return true
 	var wy := terrain.water_y(Vector3(p.x, gy, p.z))
-	if is_finite(wy) and wy - gy > MountData.rf("deep_m", 1.1):
+	if is_finite(wy) and wy - gy > MountData.deep_m:
 		return true
 	if not is_inside_tree():
 		return false
@@ -406,54 +462,106 @@ func _fan(dir: Vector3, dt: float) -> Vector3:
 
 
 func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool, ahead := false) -> void:
-	var fwd := forward()
+	var sh := sin(heading)
+	var ch := cos(heading)
+	var fwd := Vector3(sh, 0.0, ch)
 	var dir := Vector3(dir_in.x, 0.0, dir_in.z)
 	var want := 0.0
 	var want_rate := 0.0
 	var reining := false
 	var bending := false
-	var max_turn := MountData.turn_rate_at(speed) * gear_turn * breed_turn
+	if MountData._of != AiData.version:
+		MountData._take()
+	if dt != _last_dt or MountData.slide != _last_slide:
+		_last_dt = dt
+		_last_slide = MountData.slide
+		_k_slide = 1.0 - exp(-MountData.slide * dt)
+		_k_y = 1.0 - exp(-16.0 * dt)
+		_k_pitch = 1.0 - exp(-10.0 * dt)
+	var v_abs := absf(speed)
+	var max_turn_base: float
+	if v_abs >= MountData._speed[4]:
+		max_turn_base = MountData._turn[4]
+	elif v_abs <= 0.0001:
+		max_turn_base = MountData._turn[0]
+	else:
+		max_turn_base = MountData._turn[0]
+		var prev_s := 0.0
+		for ti in 5:
+			var ts := MountData._speed[ti]
+			var tt := MountData._turn[ti]
+			if v_abs <= ts:
+				max_turn_base = tt if ts <= prev_s + 0.0001 else lerpf(max_turn_base, tt, (v_abs - prev_s) / (ts - prev_s))
+				break
+			prev_s = ts
+			max_turn_base = tt
+	var max_turn := max_turn_base * gear_turn * breed_turn
 	var pos := global_position
-	if dir.length_squared() > 0.01:
-		dir = dir.normalized()
+	_here_at = Vector2.INF
+	_clear_ray_ok = false
+	_in_step = true
+	var inside_tree := _in_tree
+	if inside_tree and _cached_space == null:
+		_cached_space = get_world_3d().direct_space_state if get_world_3d() != null else null
+	_step_space = _cached_space if inside_tree else null
+	if terrain != null:
+		terrain.prepare_step(pos.x, pos.z, 18.0)
+		_step_vf = terrain._step_clear_vf
+	else:
+		_step_vf = null
+	if _ray == null:
+		_ray = PhysicsRayQueryParameters3D.new()      # (it sees back faces, as it must: the walls of houses are wound that way, RigWorld.add_collision)
+		_ray.collision_mask = 1
+	var ex_n := exclude.size()
+	if ex_n != _ray_spares.size() or (ex_n > 0 and _ray_spares != exclude):
+		_ray_spares = exclude.duplicate()
+		_ray.exclude = _ray_spares
+	var d_len_sq := dir.x * dir.x + dir.z * dir.z
+	if d_len_sq > 0.01:
+		if absf(d_len_sq - 1.0) > 1e-4:
+			var inv_d := 1.0 / sqrt(d_len_sq)
+			dir = Vector3(dir.x * inv_d, 0.0, dir.z * inv_d)
 		_bank_t = maxf(0.0, _bank_t - dt)
-		if ridden and (_bank_t > 0.0 or afloat()) and (ahead or dir.dot(fwd) > -0.7):
+		if ridden and (_bank_t > 0.0 or water_depth > MountData.deep_m) and (ahead or dir.x * sh + dir.z * ch > -0.7):
 			dir = _around(dir, dt)           # coming out of the river she finds herself the place where the bank lets her up
-		var along := dir.dot(fwd)
+		var along := dir.x * sh + dir.z * ch
 		# Back, or the view turned round and forward pressed? The direction is the same; for forward she comes about (she
 		# crept backwards at 0.8 m/s for as long as it was held).
 		if ridden and along < -0.7 and not ahead:
 			reining = true
-			want = 0.0 if speed > 0.3 else -MountData.rf("rein_back", 0.8)
+			want = 0.0 if speed > 0.3 else -MountData.rein_back
 			sprint_t = 0.0
 		else:
 			# In a brook under a bank she cannot climb she looks for the gap beside it herself, as near his way as there is one. (Deep
 			# water she refuses, and he is told.)
-			if scramble and ridden and not collect and _wet_at.distance_squared_to(Vector2(pos.x, pos.z)) < SCRAMBLE_M * SCRAMBLE_M:
-				var why_not := _blocked_along(dir, 2.5)
-				if why_not == &"water":
-					_detour_t = 0.0
-				elif _detour_t > 0.0 or why_not == &"slope" or why_not == &"wall":
-					dir = _fan(dir, dt)
+			if scramble and ridden and not collect and _wet_at.x < 1e20:
+				var wdx := pos.x - _wet_at.x
+				var wdz := pos.z - _wet_at.y
+				if wdx * wdx + wdz * wdz < SCRAMBLE_M * SCRAMBLE_M:
+					var why_not := _blocked_along(dir, 2.5)
+					if why_not == &"water":
+						_detour_t = 0.0
+					elif _detour_t > 0.0 or why_not == &"slope" or why_not == &"wall":
+						dir = _fan(dir, dt)
 			if ridden and comes == null:
 				_look_n += 1
-				_turns = dir.dot(fwd) < TURNS_COS
-				if _passing or _turns or not spares_looks or _look_n % LOOKS_EVERY == 0 or dir.dot(_looked) < LOOKED_COS:
+				_turns = along < TURNS_COS
+				if _passing or _turns or not spares_looks or _look_n % LOOKS_EVERY == 0 or (dir.x * _looked.x + dir.z * _looked.z) < LOOKED_COS:
 					_looked = dir
 					dir = _past(pos, dir)
-			var err := wrapf(atan2(dir.x, dir.z) - heading, -PI, PI)
-			var g := &"trot"
+			var err := atan2(dir.x * ch - dir.z * sh, dir.x * sh + dir.z * ch)
+			var gi := 2 # trot
 			if collect:
-				g = &"walk"
+				gi = 1 # walk
 				sprint_t = 0.0
 			elif sprint and not blown:
 				sprint_t += dt
 				if winded and not _asked and gait == &"canter" and stamina > 0.0:
 					spurred = true
-				g = &"gallop" if spurred or not winded and sprint_t >= MountData.rf("gallop_after_s", 1.2) else &"canter"
+				gi = 4 if (spurred or (not winded and sprint_t >= MountData.gallop_after_s)) else 3
 			else:
 				sprint_t = 0.0
-			want = MountData.gait_speed(g) * gear_speed * rider_speed * breed_speed * keep_speed
+			want = MountData._speed[gi] * gear_speed * rider_speed * breed_speed * keep_speed
 			if gathers and ridden and comes == null and absf(err) > BEND_FROM:
 				# The tighter the bend asked of her, the more she gathers herself: at full speed her circle is wider than a road's bends,
 				# and at the trot wider than a lane.
@@ -461,10 +569,10 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 				bending = true
 				_about = absf(err) > ABOUT_FROM and speed > BEND_PACE or _about and absf(err) > ABOUT_DONE
 				if _about:
-					want = minf(want, MountData.gait_speed(&"walk"))
+					want = minf(want, MountData._speed[1])
 			elif absf(err) > 1.3:
 				_about = false
-				want = minf(want, MountData.gait_speed(&"trot"))     # a hard turn is taken gathered, not flat out
+				want = minf(want, MountData._speed[2])     # a hard turn is taken gathered, not flat out
 			if ridden and comes == null and folk_pace < want:
 				want = folk_pace
 				bending = true
@@ -478,7 +586,7 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 					bending = true
 			want_rate = clampf(err * 2.5, -max_turn, max_turn) * (1.0 - 0.8 * smoothstep(2.0, 4.0, speed) if _about else 1.0)
 			if comes != null:
-				want = minf(comes.speed, MountData.gait_speed(&"trot")) if blown or absf(err) > 1.3 else comes.speed
+				want = minf(comes.speed, MountData._speed[2]) if blown or absf(err) > 1.3 else comes.speed
 				if is_finite(comes.rate):
 					want_rate = clampf(comes.rate, -max_turn, max_turn)
 	else:
@@ -488,22 +596,49 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 		_shy_t = maxf(0.0, _shy_t - dt)
 		want_rate = clampf(want_rate + _shy_yaw * _shy_t / FLINCH_S, -max_turn, max_turn)
 	# The ground and water where she is.
-	var gy := terrain.ground_y(pos.x, pos.z)
-	var wy := terrain.water_y(Vector3(pos.x, gy, pos.z))
-	water_depth = maxf(0.0, wy - gy) if is_finite(wy) else 0.0
-	on_road = terrain.on_road(pos.x, pos.z)
+	if _step_vf != null:
+		_here_at = Vector2(pos.x, pos.z)
+		if _step_vf == _last_ny_vf and pos.x == _last_ny_x and pos.z == _last_ny_z:
+			_here_g = _last_ny_g
+		else:
+			_here_g = _step_vf.surface_at(pos.x, pos.z)
+		_here_w = -INF
+		water_depth = 0.0
+		var r_hit := false
+		if _step_vf == _last_road_vf:
+			var r_mar := absf(_last_road_d) - 1.0
+			if r_mar > 0.0:
+				var rdx := pos.x - _last_road_x
+				var rdz := pos.z - _last_road_z
+				if rdx * rdx + rdz * rdz < r_mar * r_mar:
+					on_road = _last_road_on
+					r_hit = true
+		if not r_hit:
+			var rd_val := _step_vf.road_edge_at(pos.x, pos.z)
+			_last_road_vf = _step_vf
+			_last_road_x = pos.x
+			_last_road_z = pos.z
+			_last_road_d = rd_val
+			_last_road_on = rd_val <= 0.0
+			on_road = _last_road_on
+	else:
+		_ask_here(pos)
+		var gy := _here_g
+		var wy := _here_w
+		water_depth = maxf(0.0, wy - gy) if is_finite(wy) else 0.0
+		on_road = terrain.on_road(pos.x, pos.z)
 	if comes == null:
-		pace = move_toward(pace, gear_speed * rider_speed * breed_speed * (MountData.rf("road_bonus", 1.15) if on_road else 1.0), dt * 0.4)
+		pace = move_toward(pace, gear_speed * rider_speed * breed_speed * (MountData.road_bonus if on_road else 1.0), dt * 0.4)
 	else:
 		pace = 1.0
 	if want > 0.0 and on_road and comes == null:
-		want *= MountData.rf("road_bonus", 1.15)
+		want *= MountData.road_bonus
 	if want > 0.0 and comes == null:
 		want *= ground_pace
-	if afloat():
-		want = clampf(want, -MountData.rf("rein_back", 0.8), MountData.rf("swim_speed", 1.4))
-	elif water_depth > MountData.rf("wade_m", 0.35):
-		want = clampf(want, -MountData.rf("wade_speed", 1.6), MountData.rf("wade_speed", 1.6))
+	if water_depth > MountData.deep_m:
+		want = clampf(want, -MountData.rein_back, MountData.swim_speed)
+	elif water_depth > MountData.wade_m:
+		want = clampf(want, -MountData.wade_speed, MountData.wade_speed)
 	# What lies ahead in the direction of travel: refuse it, or climb it slower.
 	var s := 1.0 if (want > 0.01 or (absf(want) <= 0.01 and speed >= 0.0)) else -1.0
 	if absf(want) > 0.01 or absf(speed) > 0.05:
@@ -512,72 +647,115 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 			refusal = why
 			refusals[why] = int(refusals.get(why, 0)) + 1
 			refused.emit(why)
-			if why in [&"slope", &"wall"] and _wet_at.distance_squared_to(Vector2(pos.x, pos.z)) < SCRAMBLE_M * SCRAMBLE_M and terrain.swims(pos) != &"deep":
-				_bank_t = 1.5                 # a steep bank of the open country's river
+			if why in [&"slope", &"wall"] and _wet_at.x < 1e20:
+				var wdx2 := pos.x - _wet_at.x
+				var wdz2 := pos.z - _wet_at.y
+				if wdx2 * wdx2 + wdz2 * wdz2 < SCRAMBLE_M * SCRAMBLE_M and terrain.swims(pos) != &"deep":
+					_bank_t = 1.5                 # a steep bank of the open country's river
 			want = 0.0
 			if signf(speed) == s:
 				speed = 0.0                 # she balks at the edge
 		else:
 			var grade := _last_grade
 			if grade > 0.0:
-				want *= 1.0 - 0.45 * clampf(grade / tan(deg_to_rad(MountData.rf("max_climb_deg", 36.0))), 0.0, 1.0)
+				want *= 1.0 - 0.45 * clampf(grade / MountData.max_climb_tan, 0.0, 1.0)
 	# Speed with momentum.
 	if want > speed:
-		speed = minf(want, speed + MountData.rf("accel", 2.6) * dt)
+		speed = minf(want, speed + MountData.accel * dt)
 	else:
-		var dec := MountData.rf("brake", 5.5) if reining else comes.brake if comes != null else (ABOUT_BRAKE if _about else BEND_BRAKE) if bending else MountData.rf("coast", 2.4)
+		var dec := MountData.brake if reining else comes.brake if comes != null else (ABOUT_BRAKE if _about else BEND_BRAKE) if bending else MountData.coast
 		speed = maxf(want, speed - dec * dt)
 	# Weighty turning: the turn rate itself eases toward what is asked, inside what this speed allows.
-	var ta := MountData.rf("turn_accel", 4.0) * dt
+	var ta := MountData.turn_accel * dt
 	yaw_rate = clampf(move_toward(yaw_rate, want_rate, ta), -max_turn, max_turn)
 	heading = wrapf(heading + yaw_rate * dt, -PI, PI)
-	fwd = forward()
-	travel = travel.lerp(fwd, 1.0 - exp(-MountData.rf("slide", 5.0) * dt))
-	travel.y = 0.0
-	travel = travel.normalized() if travel.length_squared() > 1e-6 else fwd
-	var np := pos + travel * speed * dt
-	np = _carried(np, dt)
-	if not terrain.inside(np.x, np.z):
-		np = pos
-		speed = 0.0
-	var ny := foot_y(np.x, np.z)
+	sh = sin(heading)
+	ch = cos(heading)
+	fwd = Vector3(sh, 0.0, ch)
+	var tx := travel.x + (sh - travel.x) * _k_slide
+	var tz := travel.z + (ch - travel.z) * _k_slide
+	var t_sq := tx * tx + tz * tz
+	if t_sq > 1e-6:
+		var inv_t := 1.0 / sqrt(t_sq)
+		tx *= inv_t
+		tz *= inv_t
+		travel = Vector3(tx, 0.0, tz)
+	else:
+		tx = sh
+		tz = ch
+		travel = fwd
+	var step_d := speed * dt
+	var np := Vector3(pos.x + tx * step_d, pos.y, pos.z + tz * step_d)
+	if water_depth > MountData.wade_m:
+		np = _carried(np, dt)
+	var ny: float
+	if _step_vf != null:
+		ny = _step_vf.surface_at(np.x, np.z)
+		_last_ny_vf = _step_vf
+		_last_ny_x = np.x
+		_last_ny_z = np.z
+		_last_ny_g = ny
+	else:
+		if not terrain.inside(np.x, np.z):
+			np = pos
+			speed = 0.0
+		ny = terrain.foot_y(np.x, np.z, MountData.swim_draft_m)
+		_last_ny_vf = null
 	var y := pos.y
 	# With the slope she is on, then eased onto what is left of the way: eased alone she ran into a hill to her hocks at speed.
 	if hill:
-		y += tan(clampf(_pitch, -0.7, 0.7)) * speed * travel.dot(fwd) * dt
-	y = ny if absf(ny - y) > 1.5 else lerpf(y, ny, 1.0 - exp(-16.0 * dt))
-	global_position = Vector3(np.x, y, np.z)
+		y += tan(clampf(_pitch, -0.7, 0.7)) * step_d * (tx * sh + tz * ch)
+	y = ny if absf(ny - y) > 1.5 else lerpf(y, ny, _k_y)
+	var new_pos := Vector3(np.x, y, np.z)
 	_settled = absf(speed) < 0.001 and absf(y - ny) < 0.002 and absf(yaw_rate) < 0.001
 	if not bending:
 		_about = false
 	_asked = sprint
 	if not sprint:
 		spurred = false
-	gait = MountData.band_of(speed / maxf(pace, 0.1), gait)
+	var v_g := absf(speed / maxf(pace, 0.1))
+	var next_gi := 0
+	for k in range(1, 5):
+		var fm := MountData._from[k]
+		if v_g >= (fm - 0.25 if _gait_i >= k else fm):
+			next_gi = k
+	if next_gi != _gait_i:
+		gait = MountData.GAITS[next_gi]
 	_stamina(dt)
 	idle_t = idle_t + dt if (absf(speed) < 0.05 and mode == &"idle") else 0.0
-	_apply_visual(dt)
+	_apply_visual_step(dt, inside_tree, new_pos, sh, ch)
+	_in_step = false
+	_step_space = null
+	_step_vf = null
+	if terrain != null:
+		terrain.finish_step()
+
+
+## The ground and the water where she stands, asked once a step: her stance, the way before her and the ways round all begin there.
+func _ask_here(p: Vector3) -> void:
+	if p.x != _here_at.x or p.z != _here_at.y:
+		_here_at = Vector2(p.x, p.z)
+		_here_g = terrain.ground_y(p.x, p.z)
+		_here_w = terrain.water_y_xyz(p.x, _here_g, p.z)
 
 
 ## Out of her depth: she swims.
 func afloat() -> bool:
-	return water_depth > MountData.rf("deep_m", 1.1)
+	return water_depth > MountData.deep_m
 
 
 ## Where her hooves are at (x, z): on the ground, or under her as she swims.
 func foot_y(x: float, z: float) -> float:
-	var g := terrain.ground_y(x, z)
-	var w := terrain.water_y(Vector3(x, g, z))
-	return maxf(g, w - MountData.rf("swim_draft_m", 1.15)) if is_finite(w) else g
+	return terrain.foot_y(x, z, MountData.swim_draft_m)
 
 
 ## `np` with what the running water adds to her step: all of it where she swims, less the shallower she stands. It lays her
 ## against a bank, never up on one.
 func _carried(np: Vector3, dt: float) -> Vector3:
-	var lo := MountData.rf("wade_m", 0.35)
+	var lo := MountData.wade_m
 	if water_depth <= lo:
 		return np
-	var fl := terrain.current(np) * clampf((water_depth - lo) / (MountData.rf("deep_m", 1.1) - lo), 0.0, 1.0)
+	var fl := terrain.current(np) * clampf((water_depth - lo) / (MountData.deep_m - lo), 0.0, 1.0)
 	if fl.length_squared() < 0.0001:
 		return np
 	var to := np + fl * dt
@@ -592,7 +770,7 @@ func _ashore() -> Vector3:
 	var p := global_position
 	var g := terrain.ground_y(p.x, p.z)
 	var w := terrain.water_y(Vector3(p.x, g, p.z))
-	if not is_finite(w) or w - g <= MountData.rf("deep_m", 1.1):
+	if not is_finite(w) or w - g <= MountData.deep_m:
 		return Vector3.ZERO
 	for r in range(2, 26, 2):
 		for k in 16:
@@ -600,7 +778,7 @@ func _ashore() -> Vector3:
 			var q := p + d * float(r)
 			var qg := terrain.ground_y(q.x, q.z)
 			var qw := terrain.water_y(Vector3(q.x, qg, q.z))
-			if terrain.inside(q.x, q.z) and qg < w + MountData.rf("max_drop_m", 1.1) and (not is_finite(qw) or qw - qg < 0.1):
+			if terrain.inside(q.x, q.z) and qg < w + MountData.max_drop_m and (not is_finite(qw) or qw - qg < 0.1):
 				return d
 	return forward()
 
@@ -614,23 +792,20 @@ static func pace_for(along: float, side: float, half: float) -> float:
 
 
 func _stamina(dt: float) -> void:
-	var g := MountData.gait(gait)
-	var drain := float(g.get("drain", 0.0))
-	if afloat() and mode == &"ridden":
-		drain = MountData.rf("swim_drain", 4.0)
+	var drain := MountData.swim_drain if (water_depth > MountData.deep_m and mode == &"ridden") else MountData._drain[_gait_i]
 	if drain > 0.0:
 		drain *= gear_drain * rider_drain * keep_drain * air_drain
 		if breed_drain != 1.0 or laden > 0.0:
 			drain *= breed_drain * (1.0 + HorseStock.rule("bags", "laden_drain", 0.25) * laden)
-	stamina = clampf(stamina - drain * dt, 0.0, MountData.rf("stamina_max", 100.0))
-	if stamina <= MountData.rf("winded_at", 30.0):
+	stamina = clampf(stamina - drain * dt, 0.0, MountData.stamina_max)
+	if stamina <= MountData.winded_at:
 		winded = true
-	elif winded and stamina >= MountData.rf("fresh_at", 50.0):
+	elif winded and stamina >= MountData.fresh_at:
 		winded = false
 	if stamina <= 0.0:
 		blown = true
 		spurred = false
-	elif blown and stamina >= MountData.rf("blown_until", 35.0):
+	elif blown and stamina >= MountData.blown_until:
 		blown = false
 
 
@@ -648,61 +823,114 @@ func _grade(d: Vector3) -> float:
 ## out only up a slope of 36 degrees (QA audit 4, (-58, 20)).
 func _blocked_along(d: Vector3, reach: float, from_p := Vector3.INF) -> StringName:
 	var p := from_p if from_p.is_finite() else global_position
-	var a := p + d * (BODY_HALF * 0.5 + PROBE_NEAR)
-	var b := p + d * (BODY_HALF * 0.5 + PROBE_FAR * maxf(reach, 1.0))
-	if not terrain.inside(b.x, b.z):
+	var near := BODY_HALF * 0.5 + PROBE_NEAR
+	var far_d := BODY_HALF * 0.5 + PROBE_FAR * maxf(reach, 1.0)
+	var ax := p.x + d.x * near
+	var az := p.z + d.z * near
+	var bx := p.x + d.x * far_d
+	var bz := p.z + d.z * far_d
+	if _step_vf != null and not from_p.is_finite() and far_d <= 18.0:
+		var g0_f := _here_g
+		var ga_f := _step_vf.surface_at(ax, az)
+		var gb_f := _step_vf.surface_at(bx, bz)
+		_last_grade = (gb_f - ga_f) / (far_d - near)
+		_last_front = ga_f
+		var in_w := false
+		if scramble and _wet_at.x < 1e20:
+			var wdx_f := p.x - _wet_at.x
+			var wdz_f := p.z - _wet_at.y
+			in_w = wdx_f * wdx_f + wdz_f * wdz_f < SCRAMBLE_M * SCRAMBLE_M
+		if _last_grade > MountData.max_climb_tan or (ga_f - g0_f) / near > MountData.max_climb_tan:
+			if not in_w or ga_f - g0_f > MountData.max_drop_m:
+				return &"slope"
+		if ga_f - gb_f > MountData.max_drop_m or g0_f - ga_f > MountData.max_drop_m:
+			return &"drop"
+		var up_f := maxf(0.0, ga_f - g0_f) if in_w else 0.0
+		var w_reach := BODY_HALF + 0.6
+		if _clear_ray_ok and up_f == 0.0 and w_reach <= _clear_ray_reach and absf(d.x - _clear_ray_dx) < 1e-4 and absf(d.z - _clear_ray_dz) < 1e-4:
+			var wy_here := _step_vf.surface_at(p.x + d.x * w_reach, p.z + d.z * w_reach) + WALL_RAY_Y
+			if absf((_clear_ray_from_y + _clear_ray_slope * w_reach) - wy_here) < 0.02:
+				return &""
+		return &"wall" if is_finite(_wall_at(p, d, up_f, w_reach)) else &""
+	if not terrain.inside(bx, bz):
 		return &"edge"
-	var g0 := terrain.ground_y(p.x, p.z)
-	var ga := terrain.ground_y(a.x, a.z)
-	var gb := terrain.ground_y(b.x, b.z)
+	# Rock on the way to there. Whom it stands at already may go wherever the way ends free of it.
+	# (The short way above is Belorgard's own ground, which has no such rock.)
+	var by := terrain.rock(bx, bz)
+	if not by and not terrain.rock(p.x, p.z):
+		for k in 4:
+			var t := 0.35 + 0.18 * float(k)
+			by = by or terrain.rock(lerpf(p.x, bx, t), lerpf(p.z, bz, t))
+	if by:
+		return &"wall"
+	if not _in_step:
+		_here_at = Vector2.INF
+	_ask_here(p)
+	var g0 := _here_g
+	var ga := terrain.ground_y(ax, az)
+	var gb := terrain.ground_y(bx, bz)
 	# Water she cannot stand in: she swims it if she is swimming already, or if her rider asks it of her and it is such a river.
 	var bed := gb
-	var wy0 := terrain.water_y(Vector3(p.x, g0, p.z))
-	var swims := is_finite(wy0) and wy0 - g0 > MountData.rf("deep_m", 1.1)
+	var wy0 := _here_w
+	var wb := NAN                        # the water at `b`, once it is asked
+	var swims := is_finite(wy0) and wy0 - g0 > MountData.deep_m
 	if not swims and mode == &"ridden":
 		# The ground lies in cells of half a metre, and between her chest and a stride on there is room for one: a single deep cell
 		# there took her in, and once afloat nobody asked her about the flood any more (119, -747 on seed 11). Asked where there is water.
 		var near_water := is_finite(wy0)
 		for n in 3:
-			var q := Vector3(b.x, gb, b.z) if n == 0 else Vector3(a.x, ga, a.z)
-			if n == 2:
+			var qx: float
+			var qy: float
+			var qz: float
+			if n == 0:
+				qx = bx
+				qy = gb
+				qz = bz
+			elif n == 1:
+				qx = ax
+				qy = ga
+				qz = az
+			else:
 				if not near_water or not water_between:
 					break
-				q = (a + b) * 0.5
-				q.y = terrain.ground_y(q.x, q.z)
-			var wq := terrain.water_y(q)
+				qx = (ax + bx) * 0.5
+				qz = (az + bz) * 0.5
+				qy = terrain.ground_y(qx, qz)
+			var wq := terrain.water_y_xyz(qx, qy, qz)
+			if n == 0:
+				wb = wq
 			near_water = near_water or is_finite(wq)
-			if is_finite(wq) and wq - q.y > MountData.rf("deep_m", 1.1):
-				balked = terrain.swims(q)
+			if is_finite(wq) and wq - qy > MountData.deep_m:
+				balked = terrain.swims(Vector3(qx, qy, qz))
 				swims = balked == &""
 				if balked in [&"wide", &"flood"] or n == 2 and not swims:
 					return &"water"           # (a hole just before her too: once in it she would be swimming)
 				break
 	if swims:
 		g0 = foot_y(p.x, p.z)
-		ga = foot_y(a.x, a.z)
-		gb = foot_y(b.x, b.z)
-	var near := BODY_HALF * 0.5 + PROBE_NEAR
-	var limit := tan(deg_to_rad(MountData.rf("max_climb_deg", 36.0)))
+		ga = foot_y(ax, az)
+		gb = foot_y(bx, bz)
+	var limit := MountData.max_climb_tan
 	# Here to the chest, and the chest to a stride beyond it: either rise refuses, either fall too deep refuses.
-	var far := BODY_HALF * 0.5 + PROBE_FAR * maxf(reach, 1.0) - near
-	_last_grade = (gb - ga) / far
+	_last_grade = (gb - ga) / (far_d - near)
 	_last_front = ga
-	var in_water := scramble and (is_finite(wy0) and wy0 - g0 > 0.1 or terrain.dug(p.x, p.z))      # lane DG: a pit somebody dug is as good a trap
+	var in_water := scramble and ((is_finite(wy0) and wy0 - g0 > 0.1) or terrain.dug(p.x, p.z))      # lane DG: a pit somebody dug is as good a trap
 	if in_water:
 		_wet_at = Vector2(p.x, p.z)
-	else:
-		in_water = scramble and _wet_at.distance_squared_to(Vector2(p.x, p.z)) < SCRAMBLE_M * SCRAMBLE_M
+	elif scramble and _wet_at.x < 1e20:
+		var wdx := p.x - _wet_at.x
+		var wdz := p.z - _wet_at.y
+		in_water = wdx * wdx + wdz * wdz < SCRAMBLE_M * SCRAMBLE_M
 	if _last_grade > limit or (ga - g0) / near > limit:
-		if not in_water or ga - g0 > MountData.rf("max_drop_m", 1.1):      # only the ledge before her: a wall beyond it stops her there
+		if not in_water or ga - g0 > MountData.max_drop_m:      # only the ledge before her: a wall beyond it stops her there
 			return &"slope"
-	var drop := MountData.rf("max_drop_m", 1.1) + (MountData.rf("plunge_m", 0.7) if swims else 0.0)      # the water takes her fall
+	var drop := MountData.max_drop_m + (MountData.plunge_m if swims else 0.0)      # the water takes her fall
 	if ga - gb > drop or g0 - ga > drop:
 		return &"drop"
-	var wy := terrain.water_y(Vector3(b.x, gb, b.z))
-	if not swims and is_finite(wy) and wy - bed > MountData.rf("deep_m", 1.1) and not (in_water and is_finite(wy0) and wy - gb <= wy0 - g0 + 0.02):
+	var wy := -INF if swims else wb if not is_nan(wb) else terrain.water_y_xyz(bx, gb, bz)
+	if not swims and is_finite(wy) and wy - bed > MountData.deep_m and not (in_water and is_finite(wy0) and wy - gb <= wy0 - g0 + 0.02):
 		return &"water"
-	return &"wall" if _wall_along(p, d, maxf(0.0, ga - g0) if in_water else 0.0) else &""      # over the bank she climbs
+	return &"wall" if is_finite(_wall_at(p, d, maxf(0.0, ga - g0) if in_water else 0.0, BODY_HALF + 0.6)) else &""      # over the bank she climbs
 
 
 ## A wall before her chest from `p` along `d`, looked for `up` higher than on the level.
@@ -714,23 +942,38 @@ func _wall_along(p: Vector3, d: Vector3, up: float) -> bool:
 ## of it she cannot climb is &"slope"): it climbs in steps of half a metre, and looked at level a hill was a wall to brake and turn
 ## aside for, and a steep one she can climb a wall to stand before.
 func _wall_at(p: Vector3, d: Vector3, up: float, reach: float) -> float:
-	if not is_inside_tree():
-		return INF
-	var space := get_world_3d().direct_space_state
+	var space := _step_space
 	if space == null:
-		return INF
-	var from := p + Vector3(0.0, WALL_RAY_Y + up, 0.0)
-	var to := from + d * reach
+		if not is_inside_tree():
+			return INF
+		space = get_world_3d().direct_space_state
+		if space == null:
+			return INF
+	var from := Vector3(p.x, p.y + WALL_RAY_Y + up, p.z)
+	var tx := from.x + d.x * reach
+	var tz := from.z + d.z * reach
+	var ty := from.y + d.y * reach
 	if along_ground:
-		var there := terrain.ground_y(to.x, to.z) + WALL_RAY_Y
-		to.y = maxf(from.y, there) if up > 0.0 else there      # (over a bank she looks from its top)
-	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, 1, exclude))
+		var there := (_step_vf.surface_at(tx, tz) if (_step_vf != null and reach <= 18.0) else terrain.ground_y(tx, tz)) + WALL_RAY_Y
+		ty = maxf(from.y, there) if up > 0.0 else there      # (over a bank she looks from its top)
+	if not _in_step:
+		if _ray == null:
+			_ray = PhysicsRayQueryParameters3D.new()
+			_ray.collision_mask = 1
+		if not (exclude.is_empty() and _ray_spares.is_empty()) and _ray_spares != exclude:
+			_ray_spares = exclude.duplicate()
+			_ray.exclude = _ray_spares
+	_ray.from = from
+	_ray.to = Vector3(tx, ty, tz)
+	var hit := space.intersect_ray(_ray)
 	if hit.is_empty() or (hit["normal"] as Vector3).y >= 0.6:
 		return INF
 	var at := hit["position"] as Vector3
 	if along_ground and maxf(terrain.ground_y(at.x + d.x * 0.3, at.z + d.z * 0.3), terrain.ground_y(at.x, at.z)) > at.y - 0.15:
 		return INF
-	return Vector2(at.x - from.x, at.z - from.z).length()
+	var hdx := at.x - from.x
+	var hdz := at.z - from.z
+	return sqrt(hdx * hdx + hdz * hdz)
 
 
 ## The way she takes when `dir` is asked of her and something no wider than herself stands in it: past it, on the side she began, and
@@ -767,38 +1010,75 @@ func _past(p: Vector3, dir: Vector3) -> Vector3:
 func _clear_ahead(p: Vector3, fwd: Vector3) -> float:
 	var stop := BODY_HALF + 0.6
 	var ahead := speed * float(LOOKS_EVERY - 1) / 60.0            # (as far as she comes before the next look)
-	var at := _wall_at(p, fwd, 0.0, stop + ahead + speed * speed / (2.0 * WALL_BRAKE))
+	var reach := stop + ahead + speed * speed / (2.0 * WALL_BRAKE)
+	var at := _wall_at(p, fwd, 0.0, reach)
+	if not is_finite(at) and _ray != null and reach > 0.1:
+		_clear_ray_ok = true
+		_clear_ray_dx = fwd.x
+		_clear_ray_dz = fwd.z
+		_clear_ray_from_y = _ray.from.y
+		_clear_ray_slope = (_ray.to.y - _ray.from.y) / reach
+		_clear_ray_reach = reach
+	else:
+		_clear_ray_ok = false
 	return INF if not is_finite(at) else sqrt(WALL_PACE * WALL_PACE + 2.0 * WALL_BRAKE * maxf(0.0, at - stop))
 
 
 # ------------------------------------------------------------------ drawing
 
 func _apply_frame(dt: float) -> void:
-	var gd := MountData.gait(gait)
 	var was := _phase
 	# Along the ground, which on a slope is more than on the map: or her hooves slide there.
 	var over := absf(speed) / maxf(cos(_pitch), 0.6)
-	var stride := MountData.stride_of(gait, over)
+	var gi := _gait_i
+	var base_stride := MountData._stride_m[gi]
+	var at := MountData._stride_at[gi]
+	var stride := base_stride * (pow(clampf(over / at, 0.4, 3.0), 0.85) if at > 0.0 else 1.0)
 	_phase += over * dt / stride
 	if rig != null:
-		rig.stretch = stride / maxf(float(gd.get("stride_m", 1.5)), 0.1)
-	var fr := String(gd.get("frame", "stand"))
-	if fr == "stand":
-		_set_frame("graze" if _idle_clip == "graze" else "stand")
+		var st := stride / base_stride
+		if absf(rig.stretch - st) > 0.0005:
+			rig.stretch = st
+	if gi == 0:
+		_frame = "graze" if _idle_clip == "graze" else "stand"
 	else:
-		_set_frame(fr + ("_a" if fposmod(_phase, 1.0) < 0.5 else "_b"))
+		_frame = MountData._frames_a[gi] if (_phase - floorf(_phase)) < 0.5 else MountData._frames_b[gi]
 	_beats(was, _phase)                  # mount-b: after the swap, so a hoof lands on the frame it is drawn in
 
 
+func _apply_visual_step(dt: float, inside: bool, p: Vector3, sh: float, ch: float) -> void:
+	if _step_vf != null:
+		var fx := sh * BODY_HALF
+		var fz := ch * BODY_HALF
+		var want_pitch := atan2(_step_vf.surface_at(p.x + fx, p.z + fz) - _step_vf.surface_at(p.x - fx, p.z - fz), BODY_HALF * 2.0)
+		_pitch = want_pitch if dt <= 0.0 else lerpf(_pitch, want_pitch, _k_pitch)
+	elif terrain != null:
+		var fx2 := sh * BODY_HALF
+		var fz2 := ch * BODY_HALF
+		var draft := MountData.swim_draft_m
+		var want_pitch2 := atan2(terrain.foot_y(p.x + fx2, p.z + fz2, draft) - terrain.foot_y(p.x - fx2, p.z - fz2, draft), BODY_HALF * 2.0)
+		_pitch = want_pitch2 if dt <= 0.0 else lerpf(_pitch, want_pitch2, _k_pitch)
+	var sp := sin(_pitch)
+	var cp := cos(_pitch)
+	var b := Basis(Vector3(ch, 0.0, -sh), Vector3(-sh * sp, cp, -ch * sp), Vector3(sh * cp, sp, ch * cp))
+	if inside:
+		global_transform = Transform3D(b, p)
+	else:
+		transform = Transform3D(b, p)
+	_apply_frame(dt)
+
+
 func _apply_visual(dt := 0.0) -> void:
-	var p := global_position if is_inside_tree() else position
+	var inside := is_inside_tree()
+	var p := global_position if inside else position
 	if terrain != null:
-		var f := p + forward() * BODY_HALF
-		var r := p - forward() * BODY_HALF
-		var want_pitch := atan2(foot_y(f.x, f.z) - foot_y(r.x, r.z), BODY_HALF * 2.0)
+		var fx := sin(heading) * BODY_HALF
+		var fz := cos(heading) * BODY_HALF
+		var draft := MountData.swim_draft_m
+		var want_pitch := atan2(terrain.foot_y(p.x + fx, p.z + fz, draft) - terrain.foot_y(p.x - fx, p.z - fz, draft), BODY_HALF * 2.0)
 		_pitch = want_pitch if dt <= 0.0 else lerpf(_pitch, want_pitch, 1.0 - exp(-10.0 * dt))
 	var b := Basis(Vector3.UP, heading) * Basis(Vector3.RIGHT, -_pitch)
-	if is_inside_tree():
+	if inside:
 		global_basis = b
 	else:
 		basis = b
@@ -846,7 +1126,7 @@ func animate(dt: float) -> void:
 		rig.jolt(Vector3(-11.0, -5.0 if from_right else 5.0, 30.0 if from_right else -30.0))     # he swings up: she gives to his side, and steadies
 	rig.speed = speed
 	rig.turn_rate = yaw_rate
-	var spent := clampf(1.0 - stamina / maxf(1.0, MountData.rf("fresh_at", 50.0)), 0.0, 1.0)
+	var spent := clampf(1.0 - stamina / maxf(1.0, MountData.fresh_at), 0.0, 1.0)
 	rig.droop = spent * (1.0 if gait in [&"halt", &"walk"] else 0.4 if gait != &"gallop" else 0.0)      # out of wind she carries her head low
 	rig.ears_back = 1.0 if _shy_t > 0.0 else 0.55 if gait == &"gallop" else (0.8 if refusal != &"" else spent * 0.4)
 	rig.rein = Vector3(-0.12 if speed < -0.05 else 0.0, yaw_rate * 0.28, 0.0)
@@ -1037,15 +1317,17 @@ func _ball_of(sd: String) -> Vector3:
 
 ## Emits `footfall` for every beat of the current gait the stride phase crossed between `was` and `now`.
 func _beats(was: float, now: float) -> void:
-	if now <= was:
+	if now <= was or _gait_i == 0:
 		return
-	var pat: Variant = BEATS.get(gait)
-	if not (pat is Array):
-		return
+	var pat: Array = BEATS_BY_IDX[_gait_i]
 	var b0 := floori(was)
-	for cyc in range(b0, floori(now) + 1):
-		for i in (pat as Array).size():
-			var at := float(cyc) + float((pat as Array)[i])
+	var b1 := floori(now)
+	if b0 == b1 and (was - float(b0)) >= float(pat[pat.size() - 1]):
+		return
+	for cyc in range(b0, b1 + 1):
+		var fcyc := float(cyc)
+		for i in pat.size():
+			var at := fcyc + float(pat[i])
 			if at > was and at <= now:
 				footfalls += 1
 				footfall.emit(i, gait)
@@ -1081,21 +1363,29 @@ func _ensure_solid_body() -> void:
 		return
 	_solid_body = StaticBody3D.new()
 	_solid_body.name = "SolidBody"
+	_solid_body.top_level = true
 	_solid_body.collision_layer = 0
 	_solid_body.collision_mask = 0
+	_solid_shapes.clear()
 	for box: AABB in [SOLID_BODY, SOLID_HEAD]:
 		var cs := CollisionShape3D.new()
 		var sh := BoxShape3D.new()
 		sh.size = box.size
 		cs.shape = sh
 		cs.position = box.get_center()
+		cs.disabled = true
 		_solid_body.add_child(cs)
+		_solid_shapes.append(cs)
 	add_child(_solid_body)
 
 
 func _set_solid(on: bool) -> void:
 	solid = on
 	if _solid_body != null:
+		if on and is_inside_tree():
+			_solid_body.global_transform = global_transform
+		for cs: CollisionShape3D in _solid_shapes:
+			cs.disabled = not on
 		_solid_body.collision_layer = RigActor.ACTOR_LAYER if on else 0
 
 
@@ -1142,10 +1432,10 @@ func _place_rider() -> void:
 		return
 	# Where the rider's hips rest above his feet, from the rig's rest pose (not the posed hips: the rise of the
 	# posting trot, the forward seat and the climb into the saddle are the animator's, and must not be undone).
-	var hips: Variant = rider.rig.bones.get(&"hips") if rider.rig != null else null
-	if hips is Node3D and rider.rig.rest.has(&"hips"):
-		var par := (hips as Node3D).get_parent() as Node3D
-		var h := (par.global_transform * (rider.rig.rest[&"hips"] as Vector3)).y - rider.global_position.y
+	# Asked at every step: kept from the first one it held whatever he was doing as he took hold of her (a stair's edge, a roll).
+	var hips := rider.rig.bones.get(&"hips") as Node3D if rider.rig != null else null
+	if hips != null and rider.rig.rest.has(&"hips"):
+		var h := ((hips.get_parent() as Node3D).global_transform * (rider.rig.rest[&"hips"] as Vector3)).y - rider.global_position.y
 		if h > 0.1 and h < 1.2:
 			_hip_h = h
 	var seat := seat_world()                 # her back carries the seat: it rises and pitches with the gait

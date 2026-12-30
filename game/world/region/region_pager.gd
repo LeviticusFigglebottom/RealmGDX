@@ -17,6 +17,7 @@ const M := preload("res://world/grammar/voxel_terrain_mesher.gd")
 const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
 const Bank := preload("res://world/foliage/voxel_flora_bank.gd")
 const Water := preload("res://world/region/region_water.gd")
+const RockBody := preload("res://world/nature/rock_body.gd")
 
 var load_m := 416.0                 # a block is wanted inside this distance (the player camera's far plane is 400 m)
 var unload_m := 480.0               # ... and let go beyond this
@@ -35,6 +36,8 @@ const HOUSES_WHOLE_M := 140.0        # houses_stand: nearer than this a place st
 var upload_budget_bytes := 4 << 20  # buffers handed to the rendering server a frame (_step_upload)
 const SHAPES_PER_BODY := 32         # flora boxes a body: a body enters the physics space in one step, at about 10 us a box
 const JOBS := 2                     # block tasks in flight
+const ROCK_UNIT := RockBody.NODE    # metres in one unit of _collision_heights
+const ROCKS_PER_BODY := 12          # a stone's shape is a hull the physics server works out for itself
 const SHAPES_PER_STEP := 32
 const PIECE_US := 400               # a step that adds or frees a block's nodes stops after this, the rest in the next
 const FLORA_BODY_M := 32.0           # one static body of tree boxes per cell: a body enters the physics space in one step
@@ -101,6 +104,8 @@ class Block:
 	var ground_live := false
 	var cover_layer := -1            # its layer in _cover_map while it is shown
 	var relief: Array = []
+	var rock_spots := PackedVector3Array()      # (x, z, radius) of its loose stones
+	var rock_cover := PackedByteArray()  # by the square metre: 1 where rock stands over the ground (RockBody); empty: none
 	var casters: Array = []          # far_shadows: [{mi, centre, half}] its bridges' and sites' shadow casters
 	var trees := {}                  # species -> Array of hash keys this block added
 	var packs := {}                  # variant -> {cell: buffer} it handed the FloraField, given back when it goes
@@ -271,6 +276,11 @@ var _key_t0 := {}
 ## growth must never hold up a block): one on 4 to 8 threads, up to four where there are cores to spare. A city's 40
 ## prefabs at 1 to 5 s each kept a first visitor waiting over a minute at one at a time.
 var growers := clampi(OS.get_processor_count() / 6, 1, 4)
+## ... and this many for what is beyond the hold (the look ahead, silhouettes) while he is on his way: each worker beyond the second makes every call
+## of the frame dearer, four of them by a sixth to a third (the engine's locks). What is near him has them all.
+var riding_growers := 2
+## Optional () -> bool: true while a player talks, reads or has a card open (all growers work then).
+var modal_fn := Callable()
 ## ... and this many while an arrival is held, for its houses and then the silhouettes round about (houses_stand): the card is up, nobody sees the frames, and every other thread
 ## stood idle while a hamlet's houses grew one by one (its ground was in after 1.7 s, the arrival let go after 13). One thread is left for the blocks.
 var held_growers := maxi(growers, clampi(OS.get_processor_count() - 1, 1, 3))
@@ -366,6 +376,7 @@ func prepare(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}
 		places = NaturePlaces.new()
 		places.setup(design, seed_val, roadside)
 	stats["design_ms"] = design.setup_ms
+	WalkRound.rock_fn = rock_at
 	for rec: Dictionary in design.settlement_recs:      # where each settlement stands, for whoever photographs them
 		print("region settlement %s \"%s\" at (%.0f, %.0f): %s, %s round %s, %d buildings, %s, %s" % [rec["hamlet_id"],
 			rec["name"], (rec["pos"] as Vector2).x, (rec["pos"] as Vector2).y, rec["trade"], rec["pattern"], rec["centre"],
@@ -406,9 +417,11 @@ func start(p_world: Node, p_overworld: VoxelOverworld, p_visuals: bool) -> void:
 	M.ensure_tables()
 	_tables = {"top": M._top, "strata": M._strata, "earth": M._earth, "wet": M._wet, "kind": M._kind, "cls": M._class}
 	_water_mat = VoxelOverworld.water_material(ValleyLandscapeBuilder.WATER_LEVEL)
+	_water_mat.set_shader_parameter(&"home_woods", true)      # its river in Belorgard's upper channel runs between Belorgard's woods
 	water_flow = Water.flow_of(design)
 	if visuals and look != null:          # cloud L looks: the pages' own ground and water materials
 		_page_mat = look.page_material(overworld.terrain_material())
+		_page_mat.set_shader_parameter(&"real_rock", 1.0 if design.broken_sides and RockBody.on else 0.0)
 		var ring := overworld.get_node_or_null(^"MountainHorizonVista2km") as MeshInstance3D
 		if ring != null and overworld.ring_look != null:
 			ring.mesh.surface_set_material(0, _page_mat)       # its cover is told to the ground shader, as the far pages'
@@ -466,21 +479,47 @@ func ground_y(x: float, z: float) -> float:
 	return maxf(y, design.deck_y_at(x, z))
 
 
+var _bel_reach_design: Object = null
+var _has_bel_reach := false
+var _bel_reach_x0 := 0.0
+var _bel_reach_x1 := 0.0
+var _bel_reach_z0 := 0.0
+var _bel_reach_z1 := 0.0
+
+func _sync_bel_reach() -> void:
+	_bel_reach_design = design
+	_has_bel_reach = design != null and not design.bel_reach.is_empty()
+	if _has_bel_reach:
+		var r: Rect2 = design.bel_reach["rect"]
+		_bel_reach_x0 = r.position.x
+		_bel_reach_x1 = r.end.x
+		_bel_reach_z0 = r.position.y
+		_bel_reach_z1 = r.end.y
+
+
 ## The surface of the region's water in Belorgard's own upper channel over a point (RegionDesign.bel_reach), or -INF
 ## where its mesh draws none: the same rule the mesh is made by (RegionWater.reach_top), by world position.
 func reach_water_y(x: float, z: float) -> float:
-	if design.bel_reach.is_empty() or not (design.bel_reach["rect"] as Rect2).has_point(Vector2(x, z)):
+	if _bel_reach_design != design:
+		_sync_bel_reach()
+	if not _has_bel_reach or x < _bel_reach_x0 or x >= _bel_reach_x1 or z < _bel_reach_z0 or z >= _bel_reach_z1:
 		return -INF
 	var f: VoxelTerrainField = bel.voxel_field
-	var w := Water.reach_top(design, f, int(floor((x - f.x0) * 2.0)), int(floor((z - f.z0) * 2.0)))
-	return w if w > -999.0 else -INF
+	var w := Water.reach_top(design, f, floori((x - f.x0) * 2.0), floori((z - f.z0) * 2.0))
+	return Water.drawn(design, x, z, w) if w > -999.0 else -INF
 
 
-## The river's surface over a point, or -INF where there is no water. The level is the place's own (the river comes
-## down in steps), never one number for a page.
+## The river's surface over a point, as it is drawn there, or -INF where there is no water. The level is the place's own,
+## never one number for a page.
 func water_y(x: float, z: float) -> float:
 	var f := page_field(x, z)
-	var w := f.water_at(x, z) if f != null else design.water_at(x, z)
+	var w := -1000.0
+	if f != null:                          # as the sheet lies: from the middle of its half metre to that one's corners (WaterSurface.mesh)
+		var cx := floorf(x * 2.0) * 0.5 + 0.25
+		var cz := floorf(z * 2.0) * 0.5 + 0.25
+		w = Water.drawn(design, x, z, Water.level(design, cx, cz, f.water_at(cx, cz)))
+	else:
+		w = Water.level(design, x, z, design.water_at(x, z))
 	if w < -999.0:
 		return -INF
 	w += river_up(x, z)
@@ -523,8 +562,38 @@ func is_walkable(x: float, z: float) -> bool:
 		return true
 	if f.surface_at(x, z) < f.water_at(x, z) + river_up(x, z) - 0.85:
 		return false
+	if rock_at(x, z):
+		return false
 	var hr := f.height_range(x, z, 0.5, 0.5)
 	return hr.y - hr.x <= 1.0
+
+
+## A block's rock is there: whoever laid something on its ground before looks again. Main thread.
+signal rock_shown(rect: Rect2)
+
+
+## The loose stones of the shown blocks that touch `rect`, each (x, z, radius). Main thread.
+func rock_spots(rect: Rect2) -> Array:
+	var out: Array = []
+	for pg: Page in pages.values():
+		for b in pg.blocks:
+			if b.rock_spots.is_empty() or not b.rect.grow(1.5).intersects(rect):
+				continue
+			for s in b.rock_spots:
+				if rect.grow(s.z).has_point(Vector2(s.x, s.y)):
+					out.append(s)
+	return out
+
+
+## Whether a wall or a bed of rock stands over the ground there. Bodies run into it; whoever is moved without one (a beast on its cells, a
+## pedlar set down, a raid's place) learns it here.
+func rock_at(x: float, z: float) -> bool:
+	var b := block_at(x, z)
+	if b == null or b.rock_cover.is_empty():
+		return false
+	var i := clampi(int(floorf(x - b.rect.position.x)), 0, int(RegionGrid.BLOCK_M) - 1)
+	var j := clampi(int(floorf(z - b.rect.position.y)), 0, int(RegionGrid.BLOCK_M) - 1)
+	return b.rock_cover[j * int(RegionGrid.BLOCK_M) + i] != 0
 
 
 func ground_live(x: float, z: float) -> bool:
@@ -1409,11 +1478,15 @@ func _block_task(b: Block) -> void:
 		_bridge_decks(b, root)
 		mark["water"] = (Time.get_ticks_usec() - t) / 1000.0
 	t = Time.get_ticks_usec()
-	b.out["col_q"] = _quarters(_collision_heights(f, b.at))
+	var heights := _collision_heights(f, b.at)
+	b.out["col_q"] = _quarters(heights)
 	mark["heights"] = (Time.get_ticks_usec() - t) / 1000.0
 	t = Time.get_ticks_usec()
 	_flora(b, gen, root, ups)
 	mark["flora"] = (Time.get_ticks_usec() - t) / 1000.0
+	t = Time.get_ticks_usec()
+	_rock(b, gen, heights, root, ups)
+	mark["rock"] = (Time.get_ticks_usec() - t) / 1000.0
 	t = Time.get_ticks_usec()
 	if visuals:
 		_cover(gen, tiles, root, b, ups)
@@ -1540,7 +1613,7 @@ func _want_sites(focus: Array[Vector3]) -> void:
 		var ks := want.keys().filter(func(k0: String) -> bool: return not _key_state.has(k0))
 		ks.sort_custom(func(a: String, b: String) -> bool: return want[a] < want[b] if want[a] != want[b] else a < b)
 		for key2: String in ks:
-			if _grow.size() >= most:
+			if _grow.size() >= (mini(most, riding_growers) if float(want[key2]) > load_m + HOLD_MORE_M and _rides() else most):
 				break
 			_key_state[key2] = 1
 			if float(want[key2]) >= FAR_NEED:
@@ -1605,6 +1678,13 @@ func _site_need(run: SiteRun, focus: Array[Vector3], first: Array[Vector3]) -> f
 	if not first.is_empty() and _distance(run.block.rect, first) <= HELD_REACH_M:
 		return -1.0
 	return _soon(run.rect) if not _toward.is_empty() else _distance(run.rect, focus)
+
+
+## Somebody is on his way (faster than a stroll), unless talking, reading or holding a card open.
+func _rides() -> bool:
+	if modal_fn.is_valid() and bool(modal_fn.call()):
+		return false
+	return _pace.any(func(v: Vector2) -> bool: return v.length_squared() > 4.0)
 
 
 func _grow_task(part: Dictionary) -> void:
@@ -3783,6 +3863,48 @@ func _quad_task(q: Quad, f: RegionPageField) -> void:
 ## tree is built where the physics server runs, the main thread), then the body; its flora boxes SHAPES_PER_STEP a
 ## step on bodies of at most SHAPES_PER_BODY boxes, each body added in a step of its own; its decks; its meshes'
 ## buffers, one mesh or MultiMesh a step within the frame's upload budget; then the root shown in one step.
+## The body of the rock on the block's steep ground (RockBody): one mesh in the ground's own material, convex shapes for what holds a
+## man. The beds are walked on as they are drawn (_step_rock_faces). A journey begun before ground 4 keeps its bare slopes.
+func _rock(b: Block, gen: VoxelOverworld, heights: PackedFloat32Array, root: Node3D, ups: Array) -> void:
+	if not design.broken_sides or not RockBody.on:
+		return
+	var clear: Array = gen.keep_clear.duplicate()
+	for w: Dictionary in design.falls:
+		clear.append(Vector3((w["pos"] as Vector2).x, (w["pos"] as Vector2).y, 14.0))
+	var near: Array = clear.filter(func(c: Vector3) -> bool: return b.rect.grow(c.z + 12.0).has_point(Vector2(c.x, c.y)))      # (its room is asked for beyond the border too)
+	# The height shape's numbers are in its own cells of half a metre (_plan_commit scales it): taken for metres, the rock hung over the hill.
+	var metres := heights.duplicate()
+	for k in metres.size():
+		metres[k] *= ROCK_UNIT
+	var got := RockBody.build(b.page.field, b.rect, metres, NODES, gen.keep_rects, near, seed_val)
+	if got.is_empty():
+		return
+	b.out["rock_cover"] = got["cover"]
+	b.out["rock_spots"] = got["spots"]
+	b.out["rock"] = got["shapes"]
+	b.out["rock_faces"] = got["faces"]
+	b.out["rock_told"] = [got["ledges"], got["stones"], got["outcrops"]]
+	if not visuals:
+		return
+	var mi := _mesh_node(got["arrays"] as Array, _page_mat if is_instance_valid(_page_mat) else overworld.terrain_material(), "Rock", Vector3.ZERO, ups)
+	root.add_child(mi)
+	b.relief.append({"mi": mi, "half": RegionGrid.BLOCK_M * 0.5, "centre": Vector3(b.rect.get_center().x, 0.0, b.rect.get_center().y)})
+
+
+## The beds of one square, walked on as they are drawn.
+func _step_rock_faces(body: StaticBody3D, tris: PackedVector3Array) -> void:
+	var sh := ConcavePolygonShape3D.new()
+	sh.set_faces(tris)
+	body.shape_owner_add_shape(body.create_shape_owner(body), sh)
+
+
+func _step_rock_shapes(body: StaticBody3D, list: Array) -> void:
+	for rec: Array in list:
+		var o := body.create_shape_owner(body)
+		body.shape_owner_add_shape(o, VoxelOverworld.Bank.shape_of(rec[0], true, rec[2]))
+		body.shape_owner_set_transform(o, rec[1])
+
+
 func _plan_commit(b: Block) -> void:
 	var ground := StaticBody3D.new()
 	ground.name = "Ground_%d_%d_%d_%d" % [b.page.id.x, b.page.id.y, b.at.x, b.at.y]
@@ -3818,6 +3940,24 @@ func _plan_commit(b: Block) -> void:
 				for k in range(0, part.size(), SHAPES_PER_STEP):
 					b.steps.append(_step_flora_shapes.bind(body, part, k))
 				b.steps.append(_step_add_body.bind(b, body))
+	for tris: PackedVector3Array in b.out.get("rock_faces", []):
+		var beds := StaticBody3D.new()
+		beds.name = "Beds"
+		beds.set_meta(&"rock_beds", true)
+		beds.set_meta(SoundFacts.NO_ROOM, true)
+		beds.collision_mask = 0
+		made.append(beds)
+		b.steps.append(_step_rock_faces.bind(beds, tris))
+		b.steps.append(_step_add_body.bind(b, beds))
+	var rock: Array = b.out.get("rock", [])
+	for c0 in range(0, rock.size(), ROCKS_PER_BODY):
+		var stone := StaticBody3D.new()
+		stone.name = "Rock_%d" % c0
+		stone.set_meta(SoundFacts.NO_ROOM, true)
+		stone.collision_mask = 0
+		made.append(stone)
+		b.steps.append(_step_rock_shapes.bind(stone, rock.slice(c0, c0 + ROCKS_PER_BODY)))
+		b.steps.append(_step_add_body.bind(b, stone))
 	if b.out.get("roadside_body") is StaticBody3D:     # cloud L roadside: its props' body, as a flora body
 		var rb: StaticBody3D = b.out["roadside_body"]
 		made.append(rb)
@@ -4090,6 +4230,10 @@ func _mark_shown(b: Block, on: bool) -> void:
 
 func _step_show(b: Block) -> void:
 	b.root = b.out["root"]
+	b.rock_cover = b.out.get("rock_cover", PackedByteArray())
+	b.rock_spots = b.out.get("rock_spots", PackedVector3Array())
+	if not b.rock_cover.is_empty():
+		rock_shown.emit(b.rect)
 	add_child(b.root)
 	var hash: Dictionary = b.out["hash"]
 	for vname: String in hash:
@@ -4168,6 +4312,8 @@ func _step_hide(b: Block) -> void:
 				keep.append(rec2)
 		overworld._relief_tiles.assign(keep)
 	b.relief = []
+	b.rock_cover = PackedByteArray()
+	b.rock_spots = PackedVector3Array()
 	if not b.casters.is_empty():
 		var gone2 := {}
 		for rec3: Dictionary in b.casters:

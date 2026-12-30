@@ -29,7 +29,7 @@ var _ready: Array[int] = []     # P1 perf: indices of built[] finished since the
 
 
 static func key_of(site: Dictionary) -> String:
-	return "%s|%s|%d%s%s" % [site["kind"], site["type"], int(site["seed"]), style_tag(site), _Dwellers.tag(site)]
+	return "%s|%s|%d%s%s%s" % [site["kind"], site["type"], int(site["seed"]), style_tag(site), _Dwellers.tag(site), RoomsSwitch.tag(site)]
 
 
 ## A part may carry `style` {culture, biome, wealth} (region settlements, SETTLEMENTS.md): it goes into the grammar's
@@ -47,6 +47,10 @@ static func style_tag(site: Dictionary) -> String:
 		tag += "|v:%s" % String(d["variant"])         # a builder variant (a town wall's plain run, SETTLEMENTS.md 20)
 	if d.get("k") is Dictionary:
 		tag += LookKnobs.tag(d["k"])                  # New Journey look rules moved off their defaults
+	if int(d.get("eaves", 0)) > 0:
+		tag += "|e"                                  # no lawn under the eaves (VoxelCraft._no_lawn)
+	if int(d.get("grain", 0)) > 0:
+		tag += "|g"                                  # boards and washed walls in long tones, not speckled (WallGrain)
 	if String(d.get("state", "")) != "":
 		tag += "|s:%s" % String(d["state"])           # a burnt shell in a sacked quarter (SETTLEMENTS.md 21)
 	return tag
@@ -91,9 +95,13 @@ func _grow(i: int) -> void:
 		if htag != "":
 			ctx = ctx.duplicate()
 			ctx["home"] = st["home"]
-		var path := _cache_path(kind, sd, tag + htag)
+		var rtag := RoomsSwitch.tag(st)           # the journey's rooms ("" for the first ones)
+		if rtag != "":
+			ctx = ctx.duplicate()
+			ctx["rooms"] = int(st["rooms"])
+		var path := _cache_path(kind, sd, tag + htag + rtag)
 		var g := _cache_read(path, kind, ctx) if path != "" and not _Shipped.baking() else {}
-		var ship_id := "%s|%d%s" % [kind, sd, htag]
+		var ship_id := "%s|%d%s%s" % [kind, sd, htag, rtag]
 		if g.is_empty() and path != "" and tag == "":
 			# P1 perf: the copy shipped in the package for the default world (keyed by content, not scripts).
 			var shipped := _Shipped.find("craft", ship_id)
@@ -116,7 +124,7 @@ func _grow(i: int) -> void:
 				pf["coarse"] = coarse
 			pf["far_tried"] = true
 	else:
-		pf = craft.build_prop(String(st["type"]), int(st["seed"]))
+		pf = craft.build_prop(String(st["type"]), int(st["seed"]), int(st.get("rooms", 0)))
 	pf["grow_ms"] = Time.get_ticks_msec() - t0
 	built[i] = pf
 	_hits_mutex.lock()

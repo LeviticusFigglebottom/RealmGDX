@@ -32,9 +32,14 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 
+## The country the rows are about: the last near one, its three places raised to the tiers asked for. Of the wide one's own towns, and
+## of places made of quarters, one row asks whether they are sound.
+var rev := RegionSwitch.GROUNDED
+
+
 func _plan(seed_v: int, tiers: Array) -> Dictionary:
 	preload("res://world/region/region_planner.gd").tool_villages = range(tiers.size()).filter(func(i: int) -> bool: return int(tiers[i]) == 1)
-	var plan := D.make_plan(seed_v, [], 0, {})
+	var plan := D.make_plan(seed_v, [], 0, {}, "?", rev)
 	var k := 0
 	for h: Dictionary in plan.get("hamlets", []):
 		if String(h.get("node", "")) == "hub" or String(h.get("id", "")) == "hub":
@@ -53,6 +58,7 @@ func _design(seed_v: int, tiers: Array, knobs := {}, facts := {}) -> RegionDesig
 	var d := RegionDesign.new()
 	d.settlement_knobs = knobs
 	d.settlement_facts = facts
+	d.country_rev = rev
 	d.setup(bel, seed_v, _plan(seed_v, tiers), true)
 	return d
 
@@ -406,7 +412,17 @@ func _run() -> void:
 		ew += float((wide.settlement_recs[i2]["signature"] as Dictionary)["mean_dist"])
 		et += float((tight.settlement_recs[i2]["signature"] as Dictionary)["mean_dist"])
 	_ok(ew > et * 1.1, "rural_spread 1.6 spreads the towns: mean distance from the centre %.1f m (default %.1f m)" % [ew / 3.0, et / 3.0])
-	# ---- 5 cost
+	# ---- 5 a country of quarters as it is, its town and its city with it
+	rev = RegionSwitch.QUARTERED
+	var q_bad := 0
+	var q_n := 0
+	for sq: int in [1, 2, 3, 4]:
+		var dq := _design(sq, [])
+		q_bad += _sound(dq, "quarters, seed %d" % sq)
+		q_n += dq.settlement_recs.size()
+	rev = RegionSwitch.GROUNDED
+	_ok(q_bad == 0 and q_n >= 20, "the %d places of four countries made of quarters are sound (%d faults)" % [q_n, q_bad])
+	# ---- 6 cost
 	var t1 := Time.get_ticks_usec()
 	var d5 := _design(1, [2, 3, 4])
 	var all_ms := (Time.get_ticks_usec() - t1) / 1000.0

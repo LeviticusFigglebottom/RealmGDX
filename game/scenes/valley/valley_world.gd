@@ -278,6 +278,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	var foliage_density := float(opts.get("foliage_density", 0.72))
 	if p_session != null:
 		RegionSwitch.play(p_session.country_rev)      # another journey may have been opened since this one was read
+		RoomsSwitch.play(p_session.rooms_rev)
 	var want_region := bool(opts.get("region", region_on()))
 	_drop_holds()
 	if want_region:
@@ -429,12 +430,16 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		overworld.built_ground = built
 		var ow_stats := overworld.build(landscape, landscape.voxel_field, {"seed": ground_seed, "visuals": build_visuals_enabled})
 		mill_wheel = overworld.mill_wheel
+		overworld.built_waters.session_fn = get.bind(&"session")
 		if region != null:
 			region.focus_fn = _region_focus_points
 			region.priority_fn = held_points
 			region.view_fn = _player_view
 			ValleyPlaces.hold_country(landscape, region, hamlet_places, session, self)   # cloud Y: the woods keep off the scenic places
 			region.bodies_fn = free_bodies
+			var lv := get_parent()
+			if lv != null and lv.has_method(&"_is_any_modal_open"):
+				region.modal_fn = Callable(lv, &"_is_any_modal_open")
 			_terrain_root.add_child(region)
 			region.start(self, overworld, build_visuals_enabled)
 		if build_visuals_enabled and GroundCarpet.on():
@@ -738,10 +743,12 @@ func _populate_world_anchors_and_structures() -> void:
 	}
 
 
+var _ditch_active := false
+
 ## Authoritative walkable ground elevation at (x, z) across the 512 m x 512 m valley (including bridge deck!), with
 ## what hands have dug away or heaped up there (lane DG).
 func ground_y_at(x: float, z: float) -> float:
-	if is_instance_valid(earth):
+	if is_instance_valid(earth) and earth.ledger._has_tops:
 		var ey := earth.changed_y(x, z)
 		if not is_nan(ey):
 			return ey
@@ -750,7 +757,7 @@ func ground_y_at(x: float, z: float) -> float:
 
 ## `ground_y_at` as the world was made, whatever has been dug since.
 func natural_y_at(x: float, z: float) -> float:
-	if is_instance_valid(region) and not _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(x, z)):
+	if (x < -256.0 or x >= 256.0 or z < -256.0 or z >= 256.0) and is_instance_valid(region):
 		return region.ground_y(x, z)
 	if is_instance_valid(landscape):
 		return landscape.ground_y_at(x, z)
@@ -760,8 +767,21 @@ func natural_y_at(x: float, z: float) -> float:
 ## Cloud SK magic: what bears a body at (x, z): the ice a spell laid on the water, else the ground. For whoever walks
 ## without physics. Main thread only (ground_y_at is asked by workers, and they want the ground).
 func stand_y_at(x: float, z: float) -> float:
-	var top: float = ice.top_at(x, z) if is_instance_valid(ice) else -INF
-	return top if top > -INF else ground_y_at(x, z)
+	if ice != null and not ice._top.is_empty():
+		var top: float = ice.top_at(x, z)
+		if top > -INF:
+			return top
+	if earth != null and is_instance_valid(earth) and not earth.ledger.clear_at(x, z):
+		var ey := earth.changed_y(x, z)
+		if not is_nan(ey):
+			return ey
+	if x >= -256.0 and x < 256.0 and z >= -256.0 and z < 256.0:
+		if landscape != null:
+			return landscape.ground_y_at(x, z)
+		return float(GROUND_Y + 1) * S
+	if region != null and is_instance_valid(region):
+		return region.ground_y(x, z)
+	return landscape.ground_y_at(x, z) if landscape != null else float(GROUND_Y + 1) * S
 
 
 # B1 callers (docs/slice/b1/CALLERS.md): the voxel ground's answers by world position, right on any page. Inside
@@ -771,7 +791,7 @@ func stand_y_at(x: float, z: float) -> float:
 ## The voxel field that holds (x, z): Belorgard's inside it (or with the region off), the page's outside once its field
 ## is built; null where none is.
 func terrain_field_at(x: float, z: float) -> VoxelTerrainField:
-	if region != null and not _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(x, z)):
+	if region != null and (x < -256.0 or x >= 256.0 or z < -256.0 or z >= 256.0):
 		return region.page_field(x, z)
 	return landscape.voxel_field if landscape != null else null
 
@@ -790,10 +810,16 @@ func terrain_y_at(x: float, z: float) -> float:
 
 ## Distance (m) to the nearest road's edge, negative on its bed; 99 with no road near (the field's cap).
 func road_edge_at(x: float, z: float) -> float:
-	var f := terrain_field_at(x, z)
-	if f != null:
-		return f.road_edge_at(x, z)
-	return minf(region.design._query_road_info(x, z).x, 99.0) if region != null else 99.0
+	if x >= -256.0 and x < 256.0 and z >= -256.0 and z < 256.0:
+		if landscape != null and landscape.voxel_field != null:
+			return landscape.voxel_field.road_edge_at(x, z)
+		return 99.0
+	if region != null:
+		var f := region.page_field(x, z)
+		if f != null:
+			return f.road_edge_at(x, z)
+		return minf(region.design._query_road_info(x, z).x, 99.0)
+	return landscape.voxel_field.road_edge_at(x, z) if (landscape != null and landscape.voxel_field != null) else 99.0
 
 
 ## Distance (m) to open water's edge, negative in it; 60 with none near (the field's cap).
@@ -822,6 +848,9 @@ func height_range_at(x: float, z: float, hx: float, hz: float) -> Vector2:
 ## The ground's material (VoxelTerrainField.Mat) at (x, z). Without a field a coarse guess from the design: a site's pad
 ## material on its pad, gravel under water, dirt on a road bed, meadow elsewhere.
 func ground_mat_at(x: float, z: float) -> int:
+	if x >= -256.0 and x < 256.0 and z >= -256.0 and z < 256.0:
+		if landscape != null and landscape.voxel_field != null:
+			return landscape.voxel_field.mat_at(x, z)
 	var f := terrain_field_at(x, z)
 	if f != null:
 		return f.mat_at(x, z)
@@ -871,6 +900,11 @@ func is_walkable(pos: Vector3) -> bool:
 	# Walkable: not a cliff (the voxel ground rises less than 1 m across the 1 m around the spot).
 	var hr := landscape.voxel_field.height_range(pos.x, pos.z, 0.5, 0.5)
 	return hr.y - hr.x <= 1.0
+
+
+## Rock that stands over the ground there (RegionPager.rock_at): no body moved without physics goes in.
+func rock_at(x: float, z: float) -> bool:
+	return region != null and region.rock_at(x, z)
 
 
 func get_landmarks() -> Dictionary:
@@ -1950,39 +1984,88 @@ func _drawn_ground_at(x: float, z: float) -> float:
 
 ## Unified water surface query across the entire Valley River, Millpond & Flooded Reliquary dungeon!
 func query_water_y(w_pos: Vector3) -> float:
-	if not w_pos.is_finite() or (ice != null and ice.covers(w_pos)):
+	var wx := w_pos.x
+	var wz := w_pos.z
+	if wx >= -256.0 and wx < 256.0 and wz >= -256.0 and wz < 256.0 and is_finite(w_pos.y):
+		if ice != null and not ice._top.is_empty() and ice.covers(w_pos):
+			return -INF
+		if _ditch_active:
+			var dw := EarthWaysDitch.water_y(self, wx, wz)   # lane DG ways: a ditch the river has found
+			if dw > -INF:
+				return dw
+		if landscape == null:
+			return -INF
+		if region != null:
+			if region._bel_reach_design != region.design or (region._has_bel_reach and wx >= region._bel_reach_x0 and wx < region._bel_reach_x1 and wz >= region._bel_reach_z0 and wz < region._bel_reach_z1):
+				var reach := region.reach_water_y(wx, wz)
+				if reach > -INF:
+					return reach
+		var vf := landscape.voxel_field
+		if vf != null and not vf.d_river.is_empty():
+			if vf.d_river[int(wz + 256.0) * 513 + int(wx + 256.0)] > 3.5:
+				return -INF
+		var rinfo := landscape._query_river_info(wx, wz)
+		if rinfo.x > 1.5:
+			return -INF
+		var bed_y := vf.surface_at(wx, wz) if vf != null else landscape.sample_grid_height(wx, wz)
+		if wz < -176.0:
+			return 10.95 if bed_y < 10.9 else -INF
+		return water_level if bed_y < water_level - 0.08 else -INF
+	if not w_pos.is_finite():
 		return -INF
-	var dw := EarthWaysDitch.water_y(self, w_pos.x, w_pos.z)   # lane DG ways: a ditch the river has found
-	return dw if dw > -INF and not in_dungeon(w_pos) else natural_water_y(w_pos)
+	if ice != null and not ice._top.is_empty() and ice.covers(w_pos):
+		return -INF
+	if _ditch_active and wx < DUNGEON_WORLD_OFFSET.x - DUNGEON_SLOT_M * 0.5:
+		var dw2 := EarthWaysDitch.water_y(self, wx, wz)   # lane DG ways: a ditch the river has found
+		if dw2 > -INF:
+			return dw2
+	return natural_water_y(w_pos)
 
 
 ## `query_water_y` as the world was made, without the water in dug ground.
 func natural_water_y(w_pos: Vector3) -> float:
 	if not w_pos.is_finite():
 		return -INF
-	if in_dungeon(w_pos):
+	var wx := w_pos.x
+	var below := wx >= DUNGEON_WORLD_OFFSET.x - DUNGEON_SLOT_M * 0.5
+	if overworld != null and overworld.built_waters != null and not below:
+		var basin := overworld.built_waters.level_at(w_pos)
+		if basin > -INF:
+			return basin
+	if below:
 		var dslot := dungeon_slot_at(w_pos)
 		if site_dungeons != null and site_dungeons.has_site(dslot):
 			var swf: Variant = site_dungeons.state(dslot).get("water_field", null)   # a site level's own pools
 			return float((swf as RefCounted).call(&"query_world_y", w_pos - dungeon_origin(dslot))) if swf is RefCounted else -INF
 		if dungeon_water_field != null:
-			return float(dungeon_water_field.call(&"query_world_y", w_pos - dungeon_origin(dungeon_slot_at(w_pos))))
+			return float(dungeon_water_field.call(&"query_world_y", w_pos - dungeon_origin(dslot)))
 		return -INF
-	if landscape == null or not world_bounds.has_point(Vector2(w_pos.x, w_pos.z)):
+	if landscape == null:
 		return -INF
-	if region != null and not _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(w_pos.x, w_pos.z)):
-		return region.water_y(w_pos.x, w_pos.z)
+	var wz := w_pos.z
+	if wx < world_bounds.position.x or wx >= world_bounds.end.x or wz < world_bounds.position.y or wz >= world_bounds.end.y:
+		return -INF
 	if region != null:
+		if wx < -256.0 or wx >= 256.0 or wz < -256.0 or wz >= 256.0:
+			return region.water_y(wx, wz)
 		# The region's water in Belorgard's own upper channel (drawn by RegionPager._start_bel_reach).
-		var reach := region.reach_water_y(w_pos.x, w_pos.z)
+		var reach := region.reach_water_y(wx, wz)
 		if reach > -INF:
 			return reach
-	var rinfo := landscape._query_river_info(w_pos.x, w_pos.z)
+	# Exact 1-Lipschitz fast reject: d_river stores min(_query_river_info(i, j).x, 60) on the 1 m grid,
+	# so within one cell (diag <= 1.42 m) a node > 3.5 m cannot have _query_river_info.x <= 1.5 m.
+	var vf := landscape.voxel_field
+	if vf != null and not vf.d_river.is_empty():
+		var ix := clampi(int(wx - vf.dx0), 0, vf.dg - 1)
+		var iz := clampi(int(wz - vf.dz0), 0, vf.dg - 1)
+		if vf.d_river[iz * vf.dg + ix] > 3.5:
+			return -INF
+	var rinfo := landscape._query_river_info(wx, wz)
 	if rinfo.x > 1.5:
 		return -INF
-	if w_pos.z < -176.0:
-		return 10.95 if landscape.sample_grid_height(w_pos.x, w_pos.z) < 10.9 else -INF
-	var bed_y := landscape.sample_grid_height(w_pos.x, w_pos.z)
+	var bed_y := vf.surface_at(wx, wz) if vf != null else landscape.sample_grid_height(wx, wz)
+	if wz < -176.0:
+		return 10.95 if bed_y < 10.9 else -INF
 	if bed_y < water_level - 0.08:
 		return water_level
 	return -INF

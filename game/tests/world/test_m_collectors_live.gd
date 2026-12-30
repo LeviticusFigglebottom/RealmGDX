@@ -10,8 +10,9 @@ extends SceneTree
 ##   C4  per-slot dues: purse + holdings at the rate (exact numbers on the card, "why higher" at war);
 ##   C5  slot 0 (Outsider) pleads (refused, naming the rank), then pays: the purse falls by the due, a civic deed;
 ##   C6  slot 1 (Initiate) pleads (25% relief), then refuses: a deed against standing, a rumour heard by slot 0, the
-##       debt carried as arrears; at the next visit it comes back with the surcharge; the visit closes with an absent
-##       slot's due written as arrears;
+##       debt carried as arrears; at the next visit it comes back with the surcharge; what a refusal costs goes by the sum
+##       (five copper never the whole); the visit closes: who saw the roll and gave no answer has it written down, who
+##       never met the collector owes nothing (planted: he does, as it was);
 ##   C7  refugees in person: the siege's refugees are named walkers on the road from the place they fled, rumours name
 ##       the place, the GDScript market's food is dearer while they stay and back to the board's price when they go;
 ##   C8  save / load keeps the visit, the dues, the arrears and the refugees; C9 determinism (two boots, same names
@@ -315,10 +316,17 @@ func _c4_c6(j: Dictionary, sum: Dictionary) -> void:
 	var cr1: Dictionary = rf.get("chronicle", {})
 	var du := float(cr1.get("unrest_after", 0.0)) - float(cr1.get("unrest_before", 0.0))
 	var dr := int(cr1.get("regard_before", 0)) - int(cr1.get("regard_after", 0))
-	_ok("C6T", bool(cr1.get("ok", false)) and (absf(du - 0.05) < 0.0001 or float(cr1.get("unrest_after", 0.0)) >= 1.0) and dr == 80
-		and int(cr1.get("officers_before", 0)) > int(cr1.get("officers_after", 0)) and is_equal_approx(float(cr1.get("treasury_delta", 1.0)), 0.0)
-		and String(rf.get("text", "")).contains("Unrest in") and String(rc.tithe_card(1).get("body", "")).contains("Unrest in")
-		and _notices(s, 1, "event.TaxCollector").any(func(n: Dictionary) -> bool: return String(n.get("text", "")).contains("Unrest in")),
+	var share := int(rf.get("share_bp", 0))
+	var few := rc.refusal_share(0, 5)
+	RealmCollectors.planted_whole = true
+	var whole := rc.refusal_share(0, 5)
+	RealmCollectors.planted_whole = false
+	_ok("C6", share == clampi((a1 - relief) * 10000 / 50, 100, 10000) and few * 80 / 10000 <= 8 and rc.refusal_share(0, 500) == 10000 and whole == 10000,
+		"the price goes by the sum: %d copper %d of 10000, five copper %d (planted: the whole)" % [a1 - relief, share, few], "share")
+	_ok("C6T", bool(cr1.get("ok", false)) and (absf(du - 0.05 * share / 10000.0) < 0.0002 or float(cr1.get("unrest_after", 0.0)) >= 1.0) and dr == 80 * share / 10000
+		and int(cr1.get("officers_before", 0)) >= int(cr1.get("officers_after", 0)) and is_equal_approx(float(cr1.get("treasury_delta", 1.0)), 0.0)
+		and String(rf.get("text", "")).contains("worse of you") and String(rc.tithe_card(1).get("body", "")).contains("worse of you")
+		and _notices(s, 1, "event.TaxCollector").any(func(n: Dictionary) -> bool: return String(n.get("text", "")).contains("worse of you")),
 		"OP_P_TAX: slot 1's refusal raises unrest in the town %.0f%% -> %.0f%% and costs %d regard with the ruler (%+d -> %+d), officers' mean %+d -> %+d: %s" % [
 		float(cr1.get("unrest_before", 0.0)) * 100.0, float(cr1.get("unrest_after", 0.0)) * 100.0, dr, int(cr1.get("regard_before", 0)),
 		int(cr1.get("regard_after", 0)), int(cr1.get("officers_before", 0)), int(cr1.get("officers_after", 0)), String(rf.get("text", ""))], "refuse_chronicle")
@@ -332,9 +340,23 @@ func _c4_c6(j: Dictionary, sum: Dictionary) -> void:
 	_ok("C6", int(d1b.get("arrears", -1)) == arrears and int(d1b.get("arrears_with", -1)) == arrears + arrears * 2500 / 10000 and int(d1b.get("amount", -1)) == int(d1b.get("tax", 0)) + int(d1b.get("arrears_with", 0)),
 		"slot 1's arrears come back with the surcharge: %d + %d = %d cp owed" % [int(d1b.get("tax", 0)), int(d1b.get("arrears_with", 0)), int(d1b.get("amount", 0))], "arrears")
 	var a0 := int(rc.assess(0).get("amount", 0))
+	var seen := rc.tithe_card(1)
+	var hints := str(seen.choices)
+	_ok("C6", hints.contains("Walk off") and hints.contains("take it as a refusal") and hints.contains("worse of you"), "the card says what walking off is, and what it costs: %s" % hints.left(400), "walk_off")
 	_to(j, (rc.anchor_day + every) * 1440 + 1020)
-	_ok("C6", int(rc.slot_state(0).get("arrears", 0)) == a0 and a0 > 0 and _rumours(s, 0, "did not come to the board").size() == 1,
-		"slot 0 never came to the board: %d cp written as arrears when he left" % a0, "absent")
+	_ok("C6", int(rc.slot_state(0).get("arrears", -1)) == 0 and a0 > 0 and _rumours(s, 0, "without your answer").is_empty(),
+		"slot 0 never met him: of %d cp nothing is written down" % a0, "absent")
+	_ok("C6", int(rc.slot_state(1).get("arrears", 0)) == int(d1b.get("amount", -1)) and _rumours(s, 1, "without your answer").size() == 1,
+		"slot 1 saw the roll and gave no answer: %d cp written as arrears when he left" % int(rc.slot_state(1).get("arrears", 0)), "silent")
+	var kept := [rc.slots.duplicate(true), rc.visit.duplicate(true)]
+	rc.slots[0]["due"]["outcome"] = ""
+	rc.slots.erase(1)
+	RealmCollectors.planted_absent_owes = true
+	rc._close_visit(int(s.chronicle.call(&"get_tick")))
+	RealmCollectors.planted_absent_owes = false
+	_ok("C6", int(rc.slot_state(0).get("arrears", 0)) == a0, "planted: with the old rule he owes %d cp for having been away" % a0, "absent_p")
+	rc.slots = kept[0]
+	rc.visit = kept[1]
 	sum["due0"] = want
 
 
