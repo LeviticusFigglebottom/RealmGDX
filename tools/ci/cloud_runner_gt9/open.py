@@ -5,8 +5,8 @@ g=lambda *a: subprocess.run(['git','-C','/home/user/RealmGDX',*a],capture_output
 g('fetch','-q','origin','claude/cloud-hub'); X='origin/claude/cloud-hub'
 fs=g('ls-tree','--name-only',X,'docs/cloud/gate/').split()
 for f in fs:
-    m=re.search(r'REQ_(122[4-9]_(\d+)_.*)\.md$',f)
-    if not m or (m[1].startswith('1224') and m[2]<(sys.argv[1] if len(sys.argv)>1 else '180000')): continue
+    m=re.search(r'REQ_(12(?:29|3\d)_(\d+)_.*)\.md$',f)
+    if not m or (False): continue
     q=g('show',X+':'+f); rs=[h for h in fs if '/RES_'+m[1] in h]; t=' '.join(g('show',X+':'+h) for h in rs)
     if re.search('supersed|withdrawn',q+t,re.I): note='(superseded/withdrawn words)'
     else: note=''

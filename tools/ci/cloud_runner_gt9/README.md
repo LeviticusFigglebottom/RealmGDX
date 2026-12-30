@@ -13,3 +13,9 @@ commit in /home/user/w/<sha8>. `env.sh` is not here: it exports GT_ATTRIBUTION, 
 - `clean.py` removes this runner's own old worktrees; the runner calls it below 18 GB free.
 
 Three games of the open country at once is the most for 16 GB.
+
+## Session of 29 and 30 December
+- `ev.sh <s> <low>` returns on a red (not of a base run), fewer than `low` suites left, a dead runner or a box idle for two minutes. `idle.sh <epoch>` returns on any new request, INBOX or QUEUE. `new.sh <its output>` shows each new request and who has it, `lk.sh <its output>` the verdicts. Both watchers run in the background beside `look.sh`.
+- `runner.py`: a SCRIPT ERROR makes a green suite red (rc 99) as the CI does; `--fixed-fps` is read as the CI reads it; a red of the core list or an idle list runs again and on BASE by itself, and for a request named in `state/bases.json` ({request: sha}) on that base alone; a game killed for memory under an earlier runner no longer blocks the next one.
+- `push.sh` works from a detached worktree and adds only RES_*gt9*.md and STATUS_GT9.md.
+- First run: `state/` with `seen`, `mem.json`, empty `jobs.jsonl` and `results.jsonl`, and `state/ready_<sha8>` for a tree the toolchain has finished.

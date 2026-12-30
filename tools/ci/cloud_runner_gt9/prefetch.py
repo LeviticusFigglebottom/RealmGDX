@@ -7,5 +7,5 @@ def planned():
 one=open('/home/user/gt9/state/prefetch.lock','w'); fcntl.flock(one,fcntl.LOCK_EX)      # one import at a time
 for c in sys.argv[1:]:
     t=time.time()
-    while (planned()>9.4 or runner.availgb()<4) and time.time()-t<900: time.sleep(4)
+    while (planned()>8.6 or runner.availgb()<4) and time.time()-t<900: time.sleep(4)
     print(c[:8],runner.prep(c)[0],flush=True)

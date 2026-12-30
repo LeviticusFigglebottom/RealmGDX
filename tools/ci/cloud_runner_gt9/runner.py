@@ -3,7 +3,7 @@
 import json,os,re,subprocess,threading,time,tempfile,shutil,signal
 H='/home/user/gt9'; HUB='/home/user/hub'; REPO='/home/user/RealmGDX'
 CACHE='/home/user/.cache/realmgdx-cloud'; G=CACHE+'/godot/godot'
-MAXJ=3; MEM=12.4; DEF=4.8
+MAXJ=4; MEM=12.4; DEF=5.0
 lk=threading.Lock(); running={}; tries={}; skipped={}; foreign=set()   # foreign: begun by an earlier runner that only drains
 def need(j):
     try: k=json.load(open(H+'/state/mem.json')).get(j['suite'])
@@ -55,13 +55,23 @@ def find(d,s):
         ds[:]=[x for x in ds if x!='.godot']
         if s+'.gd' in fs: return os.path.relpath(os.path.join(root,s+'.gd'),d+'/game')
 def fixed(path):
-    """the test's own head asks for a fixed frame rate: --fixed-fps N, else ''"""
-    try: L=open(path,errors='replace').read().splitlines()[:60]
+    """as run_godot_headless_ci.sh: a ## line of the first 80 that names the file and says --fixed-fps N"""
+    try: L=open(path,errors='replace').read().splitlines()[:80]
     except Exception: return ''
     for l in L:
-        m=re.search(r'godot\b.*--fixed-fps[ =](\d+)',l)
-        if l.strip().startswith('#') and m and '--script' in l: return m[1]
+        m=re.search(r'--fixed-fps +(\d+)',l)
+        if l.startswith('##') and os.path.basename(path) in l and m: return m[1]
     return ''
+BASE='86ae59887d17f9c17901e4ab49d78837c8509591'
+def again(j):
+    """a red of the core batch: once more alone, then on the last build"""
+    try: own=json.load(open(H+'/state/bases.json')).get(j['req'])
+    except Exception: own=None
+    with open(H+'/jobs.jsonl','a') as f:
+        for tag,c in ((('base '+own[:8],own),) if own else (('again',j['commit']),('base 86ae5988',BASE))):
+            k=dict(j,tag=tag,commit=c,prio=j.get('prio',5)-1); k['id']='|'.join([j['req'],c[:8],j['suite'],j.get('args',''),tag])
+            if tag=='again': k['mem']=9
+            f.write(json.dumps(k)+'\n')
 def run(j):
     c=j['commit']; res=dict(id=j['id'],t0=time.time())
     ok,d=prep(c)
@@ -94,11 +104,14 @@ def run(j):
                 tries[j['id']]=tries.get(j['id'],0)+1; learn(j['suite'],peak/1e6+1.5); shutil.rmtree(xdg,ignore_errors=True)
                 with lk: running.pop(j['id'],None)
                 log('OOM during',j['id'],'rc',pr.returncode,'- run again'); return
-            res.update(rc=pr.returncode,secs=round(time.time()-t),cut=cut,peak=round(peak/1e6,1),log=out)
+            rc=pr.returncode
+            if rc==0 and not j.get('cmd') and any(l.startswith('SCRIPT ERROR') for l in lines(out)): rc=99
+            res.update(rc=rc,secs=round(time.time()-t),cut=cut,peak=round(peak/1e6,1),log=out)
         shutil.rmtree(xdg,ignore_errors=True)
     with lk:
         running.pop(j['id'],None)
         with open(H+'/results.jsonl','a') as f: f.write(json.dumps(res)+'\n')
+    if res['rc'] not in (0,-1,-2) and not j.get('tag') and ('lead-core' in j['req'] or 'idle_z' in j['req'] or j['req'] in open(H+'/state/bases.json').read()): again(j)
     log('done',j['id'],'rc',res['rc'],res['secs'],'s peak',res.get('peak'))
     try: render(j['req'])
     except Exception as e: log('render',repr(e))
@@ -166,7 +179,8 @@ def main():
         if not os.path.exists(H+'/state/pause_%d'%os.getpid()):
             dn={r['id'] for r in rd(H+'/results.jsonl')}
             with lk:
-                for i in [i for i in foreign if i in dn]: running.pop(i,None); foreign.discard(i)
+                gone=len(subprocess.run(['pgrep','-f','runner.py$'],capture_output=True,text=True).stdout.split())<2; rl=open(H+'/logs/runner.log').read() if foreign else ''   # its runner has ended, or it was killed for memory there
+                for i in [i for i in foreign if i in dn or gone or rl.rfind('OOM during '+i+' ')>rl.rfind('start '+i+'\n')]: running.pop(i,None); foreign.discard(i)
             todo=[j for j in rd(H+'/jobs.jsonl') if j['id'] not in dn and j['id'] not in running]
             todo.sort(key=lambda j:j.get('prio',5))
             for j in todo:
