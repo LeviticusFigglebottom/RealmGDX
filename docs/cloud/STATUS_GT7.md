@@ -404,3 +404,4 @@ GT7 only runs tests. It holds no game code: every finding is in `docs/cloud/gate
 - heartbeat 2026-12-30 09:44 UTC. queue empty
 - heartbeat 2026-12-30 10:01 UTC. queue empty
 - heartbeat 2026-12-30 10:18 UTC. 1230_101246_rooms_gt7: 4 green, 1 red, 2 to go
+- heartbeat 2026-12-30 10:34 UTC. 1230_102156_ui-words1_gt7: 0 green, 1 red, 6 to go
