@@ -175,7 +175,10 @@ func _rest(pl: SitePostsLive, id: String) -> bool:
 	bot.t += float(SitePosts.rules("rest").get("card_s", 8.0))        # behind the card nobody strikes him
 	bot._spent["wait"] = float(bot._spent.get("wait", 0.0)) + float(SitePosts.rules("rest").get("card_s", 8.0))
 	SitePostsLive.mend(bot.hero.vitals, pl.hearth())
-	for row: Array in pl.fills(int(r.act.k), bot.pslot, func(what: String) -> int: return int(bot.kit.get(what, 0))):
+	var give := pl.fills(bot.pslot, func(what: String) -> int: return int(bot.kit.get(what, 0)))
+	if not give.is_empty() and not bool(pl._send(bot.pslot, "post", SitePostsSave.fill_key(pl._save(), pl.site_id, pl.level, bot.pslot), {results = [], events = []}).get("ok", false)):
+		give = []
+	for row: Array in give:
 		bot.kit[row[0]] = int(bot.kit.get(row[0], 0)) + int(row[1])
 		bot.out.supplies_found = int(bot.out.supplies_found) + int(row[1])
 	pl.watch_comes(int(r.act.k), bot.pslot)

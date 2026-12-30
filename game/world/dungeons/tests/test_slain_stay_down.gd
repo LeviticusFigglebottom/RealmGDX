@@ -80,11 +80,17 @@ func _initialize() -> void:
 	var none := func(_what: String) -> int: return 0
 	var one := func(_what: String) -> int: return 1
 	live.level = 0
-	_ok(live.fills(1, 0, none) == [["healing_draught", 2]] and live.fills(1, 0, one) == [["healing_draught", 1]] and live.fills(2, 0, none).is_empty(), "SD4 it fills up to two, once", str(live.fills(2, 0, none)))
+	_ok(live.fills(0, none) == [["healing_draught", 2]] and live.fills(0, one) == [["healing_draught", 1]], "SD4 it fills up to two", str(live.fills(0, none)))
+	var full := func(_what: String) -> int: return 4
+	for i in 3:
+		SitePostsSave.apply(null, save, 0, "s", "rest:L00:%d" % (i + 1), plan)
+	_ok(SitePostsSave.rests(save, "s", 0) == 3 and live.fills(0, full).is_empty() and live.fills(0, none) == [["healing_draught", 2]], "SD4 three rests with all he can carry use nothing up")
+	var fill := func() -> Dictionary: return SitePostsSave.apply(null, save, 0, "s", SitePostsSave.fill_key(save, "s", 0, 0), plan)
+	_ok(bool(fill.call().ok) and live.fills(0, none).is_empty() and not bool(fill.call().ok), "SD4 filled once, it does not again, and the save refuses it too")
 	DelveRecord.apply(save, 0, "s", "delve_fall", {outcome = "found_by_passerby"})
-	_ok(live.fills(2, 0, none).size() == 1 and live.fills(3, 0, none).is_empty(), "SD4 and once more after a fall")
+	_ok(live.fills(0, none).size() == 1 and bool(fill.call().ok) and live.fills(0, none).is_empty(), "SD4 and once more after a fall")
 	live.level = 1
-	_ok(live.fills(1, 0, none).is_empty(), "SD4 another fire fills nothing")
+	_ok(live.fills(0, none).is_empty(), "SD4 another fire fills nothing")
 	live.free()
 	w.free()
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [_good, _good + _bad, _bad])

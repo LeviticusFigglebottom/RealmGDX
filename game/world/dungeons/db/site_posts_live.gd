@@ -1015,11 +1015,12 @@ func wood() -> int:
 	return SitePosts.times_of(_posts(), level) - SitePostsSave.rests(_save(), site_id, level)
 
 
-## What the `k`-th rest by a hearth puts into his hands: his draughts up to the hearth's number, once and once more for every fall
-## in this place (it fills what a fight cost, it is no well to sell from). [[what, how many], ...]
-func fills(k: int, player_slot: int, has: Callable) -> Array:
+## What a rest by a hearth puts into his hands: his draughts up to the hearth's number, once and once more for every fall in this
+## place (it fills what a fight cost, it is no well to sell from). Only a rest that did fill something counts: whoever sat there
+## with all he can carry has it still to come. [[what, how many], ...]
+func fills(player_slot: int, has: Callable) -> Array:
 	var out: Array = []
-	if hearth() and k <= DelveRecord.falls(_save(), player_slot, site_id) + 1:
+	if hearth() and SitePostsSave.filled(_save(), site_id, level, player_slot) < DelveRecord.falls(_save(), player_slot, site_id) + 1:
 		for row: Array in (SitePosts.rules("rest").get("hearth", {}) as Dictionary).get("fills", []):
 			var lack := int(row[1]) - int(has.call(String(row[0])))
 			if lack > 0:
@@ -1033,6 +1034,8 @@ static func mend(v: Vitals, whole := false) -> void:
 	v.stamina = v.max_stamina
 
 
+var tag_of_fill := ""
+
 func rested(k: int, player_slot: int, actor: RigActor) -> String:
 	if actor != null and actor.vitals != null:
 		mend(actor.vitals, hearth())
@@ -1043,7 +1046,13 @@ func rested(k: int, player_slot: int, actor: RigActor) -> String:
 	if gear != null:
 		var held := func(what: String) -> int:
 			return gear.ledger.list_items(player_slot).filter(func(it: ItemModel) -> bool: return it.base_id.trim_prefix("kit.") == what).size()
-		var got := DelveLive.grant(sd.world.get(&"session"), player_slot, fills(k, player_slot, held), "%s|hearth%d" % [site_id, k])
+		var give := fills(player_slot, held)
+		if not give.is_empty():
+			var tag := SitePostsSave.fill_key(_save(), site_id, level, player_slot)
+			if not bool(_send(player_slot, "post", tag, {results = [], events = []}).get("ok", false)):
+				give = []
+			tag_of_fill = tag
+		var got := DelveLive.grant(sd.world.get(&"session"), player_slot, give, "%s|%s" % [site_id, tag_of_fill])
 		if not got.is_empty():
 			return SitePosts.line("rest/filled", {until = clock(now), items = ", ".join(got)})
 	return SitePosts.line("rest/done" if n > 0 else "rest/done_alone", {until = clock(now),
