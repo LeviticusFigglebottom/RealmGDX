@@ -81,5 +81,5 @@ static func lay(p: Dictionary, w: Dictionary, hurt: float, kneel: Dictionary, go
 	if hurt > 0.001:
 		var h := smoothstep(0.0, 1.0, hurt)
 		_arms(p, _pose(&"hurt", {l = _HOLD_L.merged({fist = RigPoseKit.to_board(_HOLD_AT)})}), h * (1.0 - maxf(s, b)))
-		_add(p, &"torso", Vector3(9.0, 0.0, -5.0) * h)
-		_add(p, &"head", Vector3(3.0, 0.0, 3.0) * h)
+		_add(p, &"torso", Vector3(19.0, 0.0, -8.0) * h)
+		_add(p, &"head", Vector3(-6.0, 0.0, 4.0) * h)

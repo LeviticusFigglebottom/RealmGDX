@@ -1149,8 +1149,8 @@ var _blow := 0.0                           # 0..1: he strikes, and his hips and 
 var _cloak_laid := false
 const CLOAK_EACH_M := 7.0                  # nearer the eye than this, and in a fight, it is worked out every frame; further off in turns
 const CLOAK_TURNS := 2
-const CLOAK_SLANT := 0.65                  # so much of what the hips would have to stand off is done by the hem
-const CLOAK_SLANT_K := 4.0                 # 1/s
+const CLOAK_SLANT := 0.44                  # its hem goes out so far for the slant (of its length: 24 degrees) ...
+const CLOAK_SLANT_K := 2.0                 # 1/s
 const CLOAK_FALLS_S := 0.9
 const CLOAK_GOING := Vector2(0.2, 2.0)     # it stands off this far (m) for somebody who goes this fast (m/s)
 static var cloak_one_size := false         # a planted fault: a grown man's measures for everybody (test_cloak_statures)
@@ -1272,14 +1272,15 @@ func _cloak_stands(needs: PackedVector2Array) -> Vector2:
 	# hung plumb from there. What it has to stand off for half way down it does by its slant: the hem goes out for it, in its own time
 	# (_cloak_slant; what the thighs ask for changes too fast), and only what the slant does not give is asked of the hips.
 	var out := hem if cloak_shelf else 0.0
-	var plain := 0.0
+	var plain := hem
 	var far := hem if cloak_shelf else minf(hem + _cloak_slant, most)
 	for n in needs:
 		var off := n.y / maxf(smoothstep(0.0, FigureBody.CLOAK_GOES, n.x), 0.3)
 		var under := maxf(1.0 - n.x, 0.25)
 		out = maxf(out, (off - far * n.x) / under)
-		plain = maxf(plain, (off - hem * n.x) / under)
-	_cloak_slants = minf(plain * CLOAK_SLANT, most - hem)
+		plain = maxf(plain, off / maxf(n.x, 0.35))
+	var long := ((_sway[CLOAK_LOW].tip as Vector3) - (_sway[CLOAK_LOW].at as Vector3)).length()
+	_cloak_slants = maxf(minf(minf(plain, long * CLOAK_SLANT), most) - hem, 0.0)
 	return Vector2(far, minf(out, CLOAK_OUT * S * _cloak_size().y))
 
 

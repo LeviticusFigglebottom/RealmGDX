@@ -34,6 +34,10 @@ func _sit(table: bool, sword := true) -> RigActor:
 	await _wait(a, 0.2)
 	a.take_seat(at, 0.0, 0.0)
 	await _wait(a, 4.6)
+	var cam := Camera3D.new()              # somebody looks at him, or his rig lets the near body go again
+	a.add_child(cam)
+	cam.position = Vector3(0.0, 1.4, 2.0)
+	cam.make_current()
 	var t0 := Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t0 < 60000 and not a.rig._full:          # (his near body, made in the background)
 		await process_frame

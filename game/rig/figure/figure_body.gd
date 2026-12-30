@@ -531,7 +531,7 @@ func _hands() -> void:
 
 ## How far down its length a cloak goes wholly with its lower bone: at the shoulder blades, so that it falls from there in one line. (With
 ## 0.62, at the hips, the cloth between the two bones was bowed out over them and had a corner there.)
-const CLOAK_GOES := 0.36
+const CLOAK_GOES := 0.24
 const CLOAK_HEM_FROM := 0.62       # and where its hem begins to go its own way
 ## Goes on before the trunk: the cloak is hollowed out, and then the body fills it.
 func _cloak() -> void:

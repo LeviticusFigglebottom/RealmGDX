@@ -24,7 +24,7 @@ const _HANG_L := {fist = Vector3(0.8, 9.4, 4.8), fwd = Vector3(0.0, 1.0, 0.1), u
 ## hook: whirled over her head, drawn back, let fly; the left hand has the coil.
 const _WHIRL := {fist = Vector3(-4.4, 10.6, 1.2), fwd = Vector3(0.1, 0.9, 0.4), up = Vector3(-0.3, 0.4, -0.85), pole = Vector3(-0.95, 0.1, 0.0)}
 const _THROW_BACK := {fist = Vector3(-6.2, 9.4, -1.6), fwd = Vector3(0.0, 0.9, -0.3), up = Vector3(-0.2, -0.3, -0.9), pole = Vector3(-0.95, 0.0, -0.3)}
-const _THROWN := {fist = Vector3(-3.2, 6.6, 5.4), fwd = Vector3(0.1, 0.1, 1.0), up = Vector3(-0.3, 0.9, -0.1), pole = Vector3(-0.9, -0.5, 0.0)}
+const _THROWN := {wrist = Vector3(-3.0, 8.4, 7.4), out = Vector3(-0.2, 0.9, 0.4), pole = Vector3(-0.8, -0.7, 0.0)}      # the arm long after it, the hand open
 const _COIL := {fist = Vector3(3.6, 1.4, 3.4), fwd = Vector3(-0.3, 0.3, 0.9), up = Vector3(0.4, 0.8, -0.3), pole = Vector3(0.9, -0.4, -0.5)}
 ## By the wrist, the hands empty: over a book on the table, on a quay's edge, up to a shelf, down to the sandglass.
 const _READS_R := {wrist = Vector3(-3.0, 5.3, 4.2), out = Vector3(-0.2, 1.0, 0.0), pole = Vector3(-0.8, -0.7, -0.1)}
@@ -46,6 +46,7 @@ const _CLUTCH_L := {wrist = Vector3(3.8, 10.4, 2.8), out = Vector3(0.4, 0.3, -0.
 const EDGE_H := 1.0
 const HANGS_M := 0.06
 const PULLED_IN := 0.55
+const KNEELS_M := 0.28           # on the stone she is on her knee: so much lower than her drawn up legs alone would leave her
 const SINKS_M := 1.7
 
 
@@ -108,7 +109,7 @@ const HEEL := Vector3(-0.193, 0.0, -0.031)
 static func placed(xf: Transform3D, clip: StringName, phase: float) -> Transform3D:
 	match clip:
 		&"pulled_up":            # over the edge and in upon the quay: at the end she stands there
-			return xf * Transform3D(Basis(), Vector3(0.0, EDGE_H * smoothstep(0.08, 0.72, phase), PULLED_IN * smoothstep(0.45, 0.95, phase)))
+			return xf * Transform3D(Basis(), Vector3(0.0, EDGE_H * smoothstep(0.08, 0.72, phase) - KNEELS_M * _bell(phase, 0.52, 0.68, 0.74, 0.97), PULLED_IN * smoothstep(0.45, 0.95, phase)))
 		&"lets_go":
 			return xf * Transform3D(Basis(), Vector3(0.0, -SINKS_M * pow(smoothstep(0.18, 1.15, phase), 1.3) / pow(smoothstep(0.18, 1.15, 1.0), 1.3), -0.25 * smoothstep(0.1, 0.6, phase)))
 	if clip != &"chain":
