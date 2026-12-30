@@ -11,6 +11,7 @@ render_mode diffuse_lambert, specular_schlick_ggx;
 #include "res://shaders/include/clouds.gdshaderinc"
 #include "res://shaders/include/body_marks.gdshaderinc"
 #include "res://shaders/include/blood.gdshaderinc"
+#include "res://shaders/include/string.gdshaderinc"
 
 uniform float glow_energy = 1.7;
 instance uniform float glow_boost = 1.0;   // VoxelGear.StaffRig: the crystal brightens with charge
@@ -66,6 +67,9 @@ void vertex() {
 	glow = UV.x;
 	reach = UV.x;
 	own_pos = VERTEX;
+	if (UV2.x > 0.0 && PROJECTION_MATRIX[3][3] < 0.5) {      // (a shadow's lens is flat: there it is as thick as it is)
+		VERTEX = string_corner(VERTEX, NORMAL, UV2.x, MODELVIEW_MATRIX, abs(PROJECTION_MATRIX[1][1]), VIEWPORT_SIZE.y);
+	}
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 

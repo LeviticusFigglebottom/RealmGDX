@@ -15,6 +15,7 @@ render_mode depth_draw_opaque, cull_back, diffuse_lambert, specular_schlick_ggx;
 
 #include "res://shaders/include/body_marks.gdshaderinc"
 #include "res://shaders/include/blood.gdshaderinc"
+#include "res://shaders/include/string.gdshaderinc"
 
 uniform float depth_scale : hint_range(0.02, 1.0) = 0.12;
 uniform float viewmodel_fov : hint_range(0.0, 110.0) = 62.0;
@@ -52,6 +53,9 @@ void vertex() {
 	v_glow = UV.x;
 	v_reach = UV.x;
 	v_own = VERTEX;
+	if (UV2.x > 0.0) {
+		VERTEX = string_corner(VERTEX, NORMAL, UV2.x, MODELVIEW_MATRIX, viewmodel_fov > 1.0 ? 1.0 / tan(radians(viewmodel_fov) * 0.5) : abs(PROJECTION_MATRIX[1][1]), VIEWPORT_SIZE.y);
+	}
 	vec4 clip_pos = PROJECTION_MATRIX * MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
 	if (viewmodel_fov > 1.0) {
 		float cam_cot_y = abs(PROJECTION_MATRIX[1][1]);

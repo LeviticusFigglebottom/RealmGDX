@@ -300,6 +300,9 @@ def test_export_markers_are_metres_from_the_pivot(data, volumes):
     for name in BOWS:
         bow = volumes["items"][name]
         assert len(bow["strings"]) == len(bow["nocks"]) == 9
+    for name in list(BOWS) + ["crossbow"]:                 # a string, not a broom handle: 3 to 4 mm (the lead, 2026-12-29)
+        for rods in volumes["items"][name]["strings"]:
+            assert all(0.003 <= 2 * r <= 0.004 for _, _, r in rods), name
 
 
 def test_only_the_staff_glows(volumes):

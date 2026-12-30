@@ -34,6 +34,10 @@ Item fields that `game/items/item_models.gd` reads for items the weapon catalogu
 
 `loft`, `blade`, `plate`, `tube`, `helix`, `limbs`, `crystal` and `board` are faceted; `ball`, `box` and any `tube` or `plate` in the roles fitting, inlay and gem (guards, ornament) are voxels. A part says otherwise with `"facet": false` (stay voxels), `"facet": {}` (facets) or `"facet": {...}` (facets, with these fields instead), and `"only": "voxel"` / `"only": "facet"` leaves it out of the other look. Windings, grain and heraldry are painted on the facets in texels of the item's own voxel size. Facet fields: `sides` of a loft or tube; a blade's `grind` (bevel width), `body` (thickness keys), `front_path` / `back_path`, a fuller's `role`, `rs` and `from_back`; an axe bit's `cols`.
 
+## Strings
+
+A bow's `string_r` and a crossbow's `cord` (`pts`, `r`) are half the thickness of the string in centimetres: 0.14 is a string of 3 mm and a little at the size gear is drawn. They are exported as rods (`strings`), not cut into the grid; the shaders keep them one and a half pixels wide where they would be thinner (`shaders/include/string.gdshaderinc`).
+
 ## Parts
 
 Later parts overwrite earlier ones. Every part has `op`, `role` (colour and surface) and `s`, its shade: a number on the role's ramp (0 lit; fractions mix neighbours), a list for ops with several faces, or a rule: `wrap` (leather or cord winding), `grain` (wood), `rings`, `facet`, `lit`, `cells`.

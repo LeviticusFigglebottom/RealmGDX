@@ -378,6 +378,10 @@ def export_volumes(data, per_metre=None, facets=True):
                 rods, pt = forge.bow_string(item, dr)
                 entry["strings"].append([[_m(a, pivot, k), _m(b, pivot, k), round(r * k / 100.0, 6)] for a, b, r in rods])
                 entry["nocks"].append(_m(pt, pivot, k))
+        if "cord" in item:                                   # a string that is always spanned (a crossbow's)
+            entry["string_material"] = mat("trim", 1)
+            pts = item["cord"]["pts"]
+            entry["strings"] = [[[_m(a, pivot, k), _m(b, pivot, k), round(item["cord"]["r"] * k / 100.0, 6)] for a, b in zip(pts, pts[1:])]]
         for f in HOLD_FIELDS:
             if f in item and "family" in item:           # items the weapon catalogue does not name say this themselves
                 entry[f] = item[f]

@@ -466,7 +466,11 @@ static func _mesh(name: String, tier: String, frame := 0, heraldry_seed := 0) ->
 			idx[t + 2] = v + 2
 			t += 3
 		v += 4
-	# The bowstring: straight rods, drawn as rods (a staircase of voxels would crawl as the string comes back).
+	# The bowstring: straight rods, drawn as rods (a staircase of voxels would crawl as the string comes back). UV2.x holds how
+	# far a corner stands from the middle, along its normal: the shaders keep a far string wide enough to be seen.
+	var uv2 := PackedVector2Array()
+	if not rods.is_empty():
+		uv2.resize(verts.size())
 	for rod: Array in rods:
 		var a := _v3(rod[0])
 		var b := _v3(rod[1])
@@ -485,9 +489,11 @@ static func _mesh(name: String, tier: String, frame := 0, heraldry_seed := 0) ->
 			verts[v + 2] = b + r1
 			verts[v + 3] = b + r0
 			var nn := (r0 + r1).normalized()
+			var round_it: Array[Vector3] = [r0, r1, r1, r0]
 			var cw := (verts[v + 1] - verts[v]).cross(verts[v + 2] - verts[v]).dot(nn) < 0.0
 			for j in 4:
-				normals[v + j] = nn
+				normals[v + j] = round_it[j].normalized()
+				uv2[v + j] = Vector2(h * sqrt(2.0), 0.0)
 				colors[v + j] = scol
 				uvs[v + j] = suv
 			for j in 6:
@@ -501,6 +507,8 @@ static func _mesh(name: String, tier: String, frame := 0, heraldry_seed := 0) ->
 	arr[Mesh.ARRAY_NORMAL] = normals
 	arr[Mesh.ARRAY_COLOR] = colors
 	arr[Mesh.ARRAY_TEX_UV] = uvs
+	if not uv2.is_empty():
+		arr[Mesh.ARRAY_TEX_UV2] = uv2
 	arr[Mesh.ARRAY_INDEX] = idx
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
