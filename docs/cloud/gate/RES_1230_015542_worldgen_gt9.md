@@ -12,6 +12,8 @@
 - **test_settlement_voice VO4: the switch's.** Green on 62c9a3d8e (120 s); with number 4 a dearth in seed 3, days 3 and 4, is told by two in two ways where the row allows none of the kind.
 - **test_settlement_tiers: five rows red with number 4** (1222 s): the same suite stands on GT12's page, and its base run is GT12's; I do not repeat it.
 
+- **test_settlement_planner: red with number 4, and cut at 3000 s** (GT12: red in 2148 s; on 62c9a3d8e green in 286 s, GT11): among others 40 faults in footprints, roads, doors, pads and reach over 40 settlements, no landmark in most of them. The switch's.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_town_pride | 580f8a80 | **FAIL** rc=1 | 544 | 3.4 | 0 |
