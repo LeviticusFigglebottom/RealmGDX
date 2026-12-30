@@ -1,7 +1,8 @@
 extends SceneTree
 ## Laying a country asks no more than it must. LW1 the wild places' search reads its tables once, however many kinds and spots it looks at
 ## (a wide country opened one table 25,000 times); LW2 a place's own list of the roads near it answers as all the country's roads do;
-## LW3 one walk along a road stands where as many questions from its beginning would. Counted, not timed; the times are printed.
+## LW3 one walk along a road stands where as many questions from its beginning would; LW4 the short question for dry land answers
+## as the long one does. Counted, not timed; the times are printed.
 ##   godot --headless --path game --script res://world/region/tests/test_lay_work.gd
 
 const JourneyCountry := preload("res://world/settlement/tools/journey_country.gd")
@@ -68,5 +69,16 @@ func _run() -> void:
 				k += step
 			off += 1 if k <= SettlementPlanner.poly_len(rd["points"]) else 0
 	_ok(steps > 0 and off == 0, "LW3 %d steps along the roads: %d elsewhere" % [steps, off])
+	var dry := 0
+	var pts := 0
+	var other := 0
+	for i in 40000:
+		var p := Vector2.from_angle(float(i) * 2.399963) * sqrt(float(i) / 40000.0) * d.half * 1.3
+		for m: float in [3.0, 14.0]:
+			var is_so := d._query_river_info(p.x, p.y).x >= m and d.water_at(p.x, p.y) <= RegionDesign.NO_WATER
+			pts += 1
+			dry += 1 if is_so else 0
+			other += 1 if d.is_dry(p.x, p.y, m) != is_so else 0
+	_ok(dry > 0 and dry < pts and other == 0, "LW4 %d points, %d dry: %d answered otherwise" % [pts, dry, other])
 	print("LAY_WORK: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 	quit(0 if fails == 0 else 1)

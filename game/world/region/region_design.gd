@@ -2991,6 +2991,21 @@ func _query_river_info(x: float, z: float) -> Vector2:
 	return Vector2(e, o[O_HW])
 
 
+## Is no water within `m` metres of here, nor any standing on it: `_query_river_info` says `m` or more and `water_at` none. For whoever asks
+## thousands of points. The kernel's edge is the river's or a pool's, whichever is nearer: where it is far enough the river is too.
+func is_dry(x: float, z: float, m: float) -> bool:
+	if is_instance_valid(native) and maxf(absf(x), absf(z)) > HALF_B:
+		var nv: PackedFloat64Array = native.call(&"node_values", x, z)
+		if nv[O_WATER + 1] > NO_WATER:
+			return false
+		if nv[O_EDGE + 1] >= maxf(m, 12.0):
+			for l in range(0, _lakes.size(), LAKE_N):
+				if Vector2(x - _lakes[l], z - _lakes[l + 1]).length() - _lakes[l + 2] * 1.2 < m:
+					return false
+			return true
+	return _query_river_info(x, z).x >= m and water_at(x, z) <= NO_WATER
+
+
 func _query_road_info(x: float, z: float) -> Vector2:
 	var o := PackedFloat64Array()
 	o.resize(O_N)

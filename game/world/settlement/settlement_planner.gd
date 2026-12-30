@@ -1133,7 +1133,7 @@ class _Ctx:
 	func dry(rc: Rect2) -> bool:
 		var m := float(r["plots"]["river_clear_m"])
 		for p: Vector2 in [rc.position, rc.end, Vector2(rc.position.x, rc.end.y), Vector2(rc.end.x, rc.position.y), rc.get_center()]:
-			if design._query_river_info(p.x, p.y).x < m or design.water_at(p.x, p.y) > RegionDesign.NO_WATER:
+			if not design.is_dry(p.x, p.y, m):
 				return false
 		return true
 

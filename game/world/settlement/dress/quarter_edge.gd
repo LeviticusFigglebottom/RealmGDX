@@ -315,6 +315,13 @@ static func _on_way(runs: Array, p: Vector2) -> bool:
 	return false
 
 
+## The height at a step of the ring, asked once.
+static func _y(ys: Dictionary, height: Callable, at: PackedVector2Array, k: int) -> float:
+	if not ys.has(k):
+		ys[k] = float(height.call(at[k].x, at[k].y))
+	return ys[k]
+
+
 static func _trace(q: Dictionary, form: Dictionary, ring: PackedVector2Array, all: Array, own: Array, streets: Array, height: Callable, dry: Callable, doors: Array, space := {}) -> Dictionary:
 	var out := {"form": form, "ring": ring, "runs": [], "gates": [], "open": [], "through": [], "faults": [], "along": []}
 	var acres: Array = space.get("acres", [])
@@ -333,6 +340,7 @@ static func _trace(q: Dictionary, form: Dictionary, ring: PackedVector2Array, al
 			at.append(a.lerp(b, float(i) / float(n)))
 	var why: Array[String] = []
 	var ways := _by(streets, at)
+	var ys := {}
 	var near := all.filter(func(b: Dictionary) -> bool: return Geometry2D.is_point_in_polygon(b["pos"], ring) or at[_nearest(at, b["pos"])].distance_to(b["pos"]) < 30.0)
 	for k in at.size():
 		var p := at[k]
@@ -353,7 +361,7 @@ static func _trace(q: Dictionary, form: Dictionary, ring: PackedVector2Array, al
 			w = "door %d" % doors.size()
 		if w == "" and acres.any(func(ac: Dictionary) -> bool: return _in_acre(ac, p, 0.4)):
 			w = "field"
-		if w == "" and absf(float(height.call(p.x, p.y)) - float(height.call(at[k - 1].x, at[k - 1].y))) > DROP_M:
+		if w == "" and absf(_y(ys, height, at, k) - _y(ys, height, at, posmod(k - 1, at.size()))) > DROP_M:
 			w = "cliff"
 		why.append(w)
 	var side := _open_side(q, at, own, float(form["out_m"]))

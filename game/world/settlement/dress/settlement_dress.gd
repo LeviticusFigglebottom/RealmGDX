@@ -609,7 +609,7 @@ static func _space_of(rec: Dictionary, q: Dictionary) -> Dictionary:
 
 ## Dry as the planner has it (SettlementPlanner._Ctx.dry).
 static func _dry(p: Vector2, design: RegionDesign) -> bool:
-	return design._query_river_info(p.x, p.y).x >= float(SettlementPlanner.rules()["plots"]["river_clear_m"]) and design.water_at(p.x, p.y) <= RegionDesign.NO_WATER
+	return design.is_dry(p.x, p.y, float(SettlementPlanner.rules()["plots"]["river_clear_m"]))
 
 
 static func _ground(x: float, z: float, design: RegionDesign) -> float:
