@@ -283,7 +283,7 @@ func _planted(kept: Dictionary, r: Dictionary) -> void:
 	if not small:
 		var swapped := rec.duplicate(true)
 		for b: Dictionary in swapped["buildings"]:
-			b["district"] = {"noble": "slum", "slum": "noble"}.get(b.get("district", ""), b.get("district", ""))
+			b["district"] = {"noble": "slum", "palace": "slum", "slum": "noble"}.get(b.get("district", ""), b.get("district", ""))
 		_ok("planted", says.call(swapped, "SE8"), "the poor at the castle's foot are seen")
 	var bare := rec.duplicate(true)
 	bare["compounds"] = [{"id": "castle", "rect": Rect2(), "rot": 0}]      # theme-lint: ok (id of the rules)
