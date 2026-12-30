@@ -1848,6 +1848,14 @@ func _past_things(space: PhysicsDirectSpaceState3D, from: Vector3, want: Vector3
 	return got / maxf(far, 0.001)
 
 
+## How long the arm could be from `foot`.
+func _room_from(space: PhysicsDirectSpaceState3D, foot: Vector3, want: Vector3) -> float:
+	_tp_probe_query.transform = Transform3D(Basis.IDENTITY, foot)
+	_tp_probe_query.motion = want
+	var r := space.cast_motion(_tp_probe_query)
+	return _past_things(space, foot, want, float(r[0]) if r.size() == 2 else 1.0) * want.length()
+
+
 ## Is `at` in, or at, a whole thing that goes for the lens?
 func _in_a_thing(at: Vector3) -> bool:
 	if interior != null:
@@ -2275,7 +2283,8 @@ func update_camera(dt: float = -1.0) -> void:
 			if eased > sf:
 				_tp_probe_query.transform = Transform3D(Basis.IDENTITY, pivot + shoulder_vec * eased)
 				_tp_probe_query.motion = Vector3.ZERO
-				if not space.intersect_shape(_tp_probe_query, 1).is_empty() and not _in_a_thing(pivot + shoulder_vec * eased):
+				if not space.intersect_shape(_tp_probe_query, 1).is_empty()\
+						and not (_in_a_thing(pivot + shoulder_vec * eased) and _room_from(space, pivot + shoulder_vec * eased, cb.z * _tp_dist_goal_cur) > _tp_smooth_dist * 0.7):
 					eased = sf
 			sf = eased
 		_wall_sf = sf

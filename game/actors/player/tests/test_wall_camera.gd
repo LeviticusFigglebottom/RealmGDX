@@ -112,6 +112,13 @@ func _gone(pc: PlayerController, at: Vector3) -> bool:
 var _was_asked := 0.0
 var _was_arm := 0.0
 var _was_yaw := 0.0
+var _was_says := ""
+
+
+func _arm_says(pc: PlayerController) -> String:
+	return "goal %.2f room %.2f arm %.2f pitch %.3f turning %.2f lift %.2f" % [pc.get(&"_tp_dist_goal_cur"), pc.tp_target_distance, pc.get(&"_tp_smooth_dist"), pc.cam_pitch, pc.get(&"_yaw_speed"), pc.get(&"_tp_lift_cur")]
+
+
 var _was_sf := 0.0
 var _was_foot := Vector3.ZERO
 
@@ -139,11 +146,12 @@ func _look(pc: PlayerController, feet: Vector3, gap: float, turn: float, frames:
 		var now := pc.cam.global_position
 		if i > 0 and now.distance_to(was) > out.leap:
 			out.leap = now.distance_to(was)
-			out.leapt = "asked %.2f rad and arm %.2f m, a tick before %.2f and %.2f; yaw %.2f after %.2f, side step %.2f after %.2f, foot %s, by %s" % [_asked(pc), pc.cam_hit_distance, _was_asked, _was_arm, pc.cam_yaw, _was_yaw, float(pc.get(&"_wall_sf")), _was_sf, ((pc.get(&"_cam_root") as Node3D).global_position - _was_foot).snapped(Vector3.ONE * 0.01), (now - was).snapped(Vector3.ONE * 0.01)]
+			out.leapt = "asked %.2f rad and arm %.2f m, a tick before %.2f and %.2f; yaw %.2f after %.2f, side step %.2f after %.2f, foot %s, %s; before: %s; by %s" % [_asked(pc), pc.cam_hit_distance, _was_asked, _was_arm, pc.cam_yaw, _was_yaw, float(pc.get(&"_wall_sf")), _was_sf, ((pc.get(&"_cam_root") as Node3D).global_position - _was_foot).snapped(Vector3.ONE * 0.01), _arm_says(pc), _was_says, (now - was).snapped(Vector3.ONE * 0.01)]
 		was = now
 		_was_asked = _asked(pc)
 		_was_arm = pc.cam_hit_distance
 		_was_yaw = pc.cam_yaw
+		_was_says = _arm_says(pc)
 		_was_sf = float(pc.get(&"_wall_sf"))
 		_was_foot = (pc.get(&"_cam_root") as Node3D).global_position
 	var foe := _row["feet"] as Vector3
