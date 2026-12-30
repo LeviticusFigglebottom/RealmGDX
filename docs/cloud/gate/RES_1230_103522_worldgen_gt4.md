@@ -1,6 +1,6 @@
-# Result 1230_103522_worldgen_gt4 (part, 11:19 UTC, 2 to come)
+# Result 1230_103522_worldgen_gt4 (part, 11:21 UTC, 1 to come)
 - branch: claude/prod-country-b11; run on 7d0542fe, 908d1d16, 908dtry; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 14 pass, 5 not green; SCRIPT ERROR 3
+- 14 pass, 6 not green; SCRIPT ERROR 3
 
 **Taken by GT4: point 1; point 2 whole (country_sums on A and B, seeds 1 and 6); point 3 whole (test_journey_countries, all twelve seeds, in four runs); point 4 whole (test_falls_rim, test_region_plan, test_region_callers, test_rock_bars, test_village_ground, also with seed 1, 2, 3).** Point 5 is free, whoever has a hand empty.
 
@@ -38,6 +38,7 @@
 | test_rock_bars | - | PASS | 493 | 5.4 | 0 | - | 908d1d16 |
 | test_village_ground one line mended seed 2 | seed=2 | RED (exit 1) | 163 | 3.3 | 0 | - | 908dtry |
 | test_village_ground one line mended seed 3 | seed=3 | PASS | 252 | 3.3 | 0 | - | 908dtry |
+| test_journey_countries on A SEEDS=9_11 | - | RED (exit 1) | 299 | 3.2 | 0 | - | 7d0542fe |
 
 test_journey_countries SEEDS=9_10_11_12, the failing lines:
 ```
@@ -69,4 +70,10 @@ test_village_ground one line mended seed 2, the failing lines:
 FAIL its green has 1 things by its trodden lines: ["bench_tree"]
 ```
 
-To come: test_journey_countries on A SEEDS=9_11, test_village_ground one line mended seed 1
+test_journey_countries on A SEEDS=9_11, the failing lines:
+```
+FAIL JC1 seed 9, country 3: 3 places, 15 faults ["settlement_hamlet_1: the inn settlement_hamlet_1_b6 has no hitching rail", "settlement_hamlet_1: the plot of settlement_hamlet_1_b12 is bare (0 pieces)", "settlement_hamlet_1: the plot of settlement_hamlet_1_b55 is bare (0 pieces)", "settlement_hamlet_1: the plot of settlement_hamlet_1_b61 is bare (0 pieces)", "settlement_hamlet_1: the plot of settlement_hamlet_1_b62 is bare (0 pieces)", "settlement_hamlet_2: the plot of settlement_hamlet_2_b6 is bare (0 pieces)", "settlement_hamlet_2: the inn settlement_hamlet_2_b6 has no hitching rail", "sett
+FAIL JC1 seed 11, country 3: 3 places, 8 faults ["settlement_hamlet_1: the inn settlement_hamlet_1_b6 has no hitching rail", "settlement_hamlet_1: the plot of settlement_hamlet_1_b29 is bare (0 pieces)", "settlement_hamlet_1: the plot of settlement_hamlet_1_b51 is bare (0 pieces)", "settlement_hamlet_1: the plot of settlement_hamlet_1_b55 is bare (0 pieces)", "settlement_hamlet_2: the inn settlement_hamlet_2_b2 has no hitching rail", "settlement_hamlet_2: the plot of settlement_hamlet_2_b10 is bare (0 pieces)", "settlement_hamlet_2: the plot of settlement_hamlet_2_b13 is bare (0 pieces)", "set
+```
+
+To come: test_village_ground one line mended seed 1
