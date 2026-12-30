@@ -65,6 +65,11 @@ func sync(lv: Node) -> void:
 		last_text = String(f["text"])
 		WildEncounters._toast_to(lv, String(f["text"]), 7.0)
 		_journal(s, _slot(lv), String(f["title"]), last_text)
+	var gone := TownSights.missed_due(s, _slot(lv)) if f.is_empty() else {}
+	if not gone.is_empty():
+		last_text = String(gone["text"])
+		WildEncounters._toast_to(lv, last_text, 7.0)
+		_journal(s, _slot(lv), String(gone["title"]), last_text)
 	var a := TownSights.answer_due(s, _slot(lv))
 	if not a.is_empty():
 		last_text = String(a["text"])
@@ -187,7 +192,10 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 
 
 func interact_prompt(lv: Node, t: Dictionary) -> String:
-	return TownSights.say(String(_row(lv, String(t.get("thing", ""))).get("prompt", "")), TownSights.args_of(_session(lv), _slot(lv)))
+	var r := _row(lv, String(t.get("thing", "")))
+	var rec := TownSights.record(_session(lv), _slot(lv))
+	var owing: bool = r.has("prompt_owed") and TownSights.owes(rec) > 0
+	return TownSights.say(String(r.get("prompt_owed" if owing else "prompt", "")), TownSights.debt_args(rec, TownSights.args_of(_session(lv), _slot(lv))))
 
 
 func use_interact_target(lv: Node, t: Dictionary) -> bool:
@@ -244,7 +252,13 @@ func card_spec(lv: Node) -> Dictionary:
 			body = TownSights.say(c.get(st + "_body_" + String(rec["did"]), c.get(st + "_body", "")), args)
 		var mn := ValleyManor.of(s)
 		var purse := mn.purse_of(_slot(lv)) if mn != null else -1
-		for x: Dictionary in TownSights.choices(rec, TownSights.today(s)):
+		var debt := TownSights.debt_choices(rec, TownSights.today(s), purse, WildEncounters.hour_of(lv), args)
+		if not debt.is_empty() and fell.is_empty():
+			body = TownSights.say(r.get("owed", []), args)
+		elif TownSights.owes(rec) > 0 and st == "done":
+			body += " " + TownSights.say(TownSights.debt_terms(rec)["left"], TownSights.debt_args(rec, args))
+		ch.append_array(debt)
+		for x: Dictionary in [] if not debt.is_empty() else TownSights.choices(rec, TownSights.today(s)):
 			var cost := int(x.get("cost", 0))
 			ch.append({"id": String(x["id"]), "text": TownSights.say(String(x["text"]), args), "hint": VoiceWords.money(cost) if cost > 0 else TownSights.say(String(x.get("hint", "")), args),
 				"enabled": cost <= maxi(0, purse)})
@@ -287,7 +301,9 @@ func choose(lv: Node, id: String) -> Dictionary:
 			lv.call(&"sync_modal_input_state", false)
 		return {"ok": true}
 	var mn := ValleyManor.of(s)
-	var r := TownSights.take(s, slot, id, mn.purse_of(slot) if mn != null else -1)
+	var owed: bool = (TownSights.debt_terms(TownSights.record(s, slot)).get("choices", []) as Array).any(func(c: Dictionary) -> bool: return String(c["id"]) == id)
+	var purse := mn.purse_of(slot) if mn != null else -1
+	var r := TownSights.lay_owed(s, slot, id, purse, WildEncounters.hour_of(lv)) if owed else TownSights.take(s, slot, id, purse)
 	if not bool(r["ok"]):
 		return r
 	var money := int(r["pay"]) - int(r["cost"])
@@ -298,7 +314,12 @@ func choose(lv: Node, id: String) -> Dictionary:
 	if String(r["journal"]) != "":
 		_journal(s, slot, TownSights.say(String(_row(lv, _at).get("title", "")), TownSights.args_of(s, slot)), String(r["journal"]))
 	_after = String(r["text"])
-	_present(lv)
+	if int(r.get("minutes", 0)) > 0:                        # he goes and fetches it: the hour goes by, and then he is back at the fire
+		_card.dismiss()
+		_after = String(r["text"])
+		ValleyLawLife.pass_hours(lv, int(r["minutes"]), func() -> void: _present(lv))
+	else:
+		_present(lv)
 	sync(lv)
 	return r
 

@@ -8,6 +8,7 @@ extends RefCounted
 ##
 ## Kept per player slot in WildEncounterLog's record, key "sights" (plain ints and texts, saved with it):
 ##   fell (the evening he was beaten down in the dark), fell_said (what has told him of it): in a hungry land only;
+##   logs (how many he owes the fire for it), logs_day (the last evening reckoned), logs_said (told of the debt), missed (evenings told of);
 ##   {town: settlement id as text (it is larger than JSON holds whole), kit: id, lost: [names, newest first], lost_n, raids, day (the last day he took part or -1),
 ##    times, did (the choice of that day), tied, been, owed {topic, day}, won, read {thing: times read}}
 ## Pure reads and that record; the valley's side is ValleyTownSights.
@@ -354,21 +355,114 @@ static func he_fell(session: Object, slot: int, hour: float) -> void:
 	if not rec.is_empty() and custom_kit_has_fall(rec) and HungryNight.is_dark(hour):
 		rec["fell"] = today(session) - int(hour < 12.0)       # the evening the night began on
 		rec["fell_said"] = ""
+		var o := debt_terms(rec)
+		if not o.is_empty():                                  # and he owes the fire for it: a log an evening, never more than these
+			rec.merge({"logs": int(o["evenings"]), "logs_day": int(rec["fell"]), "logs_said": false, "missed": 0}, true)
 
 
 static func custom_kit_has_fall(rec: Dictionary) -> bool:
 	return not (kit_row(String(rec.get("kit", ""))).get("fall", {}) as Dictionary).is_empty()
 
 
-## What the morning after says of it ({title, text}), once; {} before the morning and when there is nothing.
+# ------------------------------------------------------------------ the log owed
+
+## The lead's order of 30 December: to be beaten down after dark in a hungry land costs something, is said to him plainly, can
+## always be paid, and never grows: a log for each of three evenings (kit `fall.owes`: evenings, cost each, minutes to fetch one).
+## An evening he lets go by is told to him, as often as there were evenings; the log stays owed and may be laid on any later day.
+static func debt_terms(rec: Dictionary) -> Dictionary:
+	return (kit_row(String(rec.get("kit", ""))).get("fall", {}) as Dictionary).get("owes", {})
+
+
+static func owes(rec: Dictionary) -> int:
+	return int(rec.get("logs", 0))
+
+
+## The facts a word about the debt may use.
+static func debt_args(rec: Dictionary, args: Dictionary) -> Dictionary:
+	var o := debt_terms(rec)
+	if not o.is_empty():
+		args["owe"] = String((o["said"] as Array)[clampi(owes(rec), 0, (o["said"] as Array).size() - 1)])
+		args["log_cost"] = VoiceWords.money(int(o["cost"]))
+	return args
+
+
+## The evening that went by without his log ({title, text}), each once; {} otherwise.
+static func missed_due(session: Object, slot: int) -> Dictionary:
+	var rec := record(session, slot)
+	if rec.is_empty() or owes(rec) <= 0 or not bool(rec.get("logs_said", false)):
+		return {}
+	var last := today(session) - 1                            # the last evening that is over
+	if last <= int(rec["logs_day"]):
+		return {}
+	var gone := range(int(rec["logs_day"]) + 1, last + 1).any(func(d: int) -> bool: return d != int(rec["day"]))
+	rec["logs_day"] = last
+	var o := debt_terms(rec)
+	var n := int(rec.get("missed", 0))
+	if not gone or n >= (o["missed"] as Array).size():
+		return {}
+	rec["missed"] = n + 1
+	var args := debt_args(rec, args_of(session, slot))
+	return {"title": say(String(o["title"]), args), "text": say((o["missed"] as Array)[n], args)}
+
+
+## The ways to lay what he owes, [] when he owes nothing or has laid today's: {id, text, hint, cost, enabled}.
+static func debt_choices(rec: Dictionary, day: int, purse: int, hour: float, args: Dictionary) -> Array:
+	var o := debt_terms(rec)
+	var n := owes(rec)
+	if n <= 0 or o.is_empty() or int(rec["day"]) == day:
+		return []
+	debt_args(rec, args)
+	var out: Array = []
+	for c: Dictionary in o["choices"]:
+		if bool(c.get("all", false)) and n < 2:
+			continue
+		var cost := int(o["cost"]) * (n if bool(c.get("all", false)) else 1) if not bool(c.get("fetch", false)) else 0
+		out.append({"id": String(c["id"]), "text": say(String(c["text"]), args), "hint": VoiceWords.money(cost) if cost > 0 else say(String(c["hint"]), args),
+			"cost": cost, "enabled": cost <= maxi(0, purse) if cost > 0 else not HungryNight.is_dark(hour)})
+	return out
+
+
+## He lays it: {ok, text, journal, cost, minutes, standing}.
+static func lay_owed(session: Object, slot: int, id: String, purse: int, hour: float) -> Dictionary:
+	var rec := record(session, slot)
+	var args := args_of(session, slot) if not rec.is_empty() else {}
+	for c: Dictionary in debt_choices(rec, today(session), purse, hour, args) if not rec.is_empty() else []:
+		if String(c["id"]) != id:
+			continue
+		if not bool(c["enabled"]):
+			return {"ok": false, "text": word("too_poor") if int(c["cost"]) > 0 else String(c["hint"])}
+		var o := debt_terms(rec)
+		var way: Dictionary = (o["choices"] as Array).filter(func(x: Dictionary) -> bool: return String(x["id"]) == id)[0]
+		rec["logs"] = 0 if bool(way.get("all", false)) else owes(rec) - 1
+		rec["day"] = today(session)
+		debt_args(rec, args)
+		var clear := owes(rec) == 0
+		return {"ok": true, "cost": int(c["cost"]), "pay": 0, "minutes": int(o["minutes"]) if bool(way.get("fetch", false)) else 0, "standing": float(o["standing"]) if clear else 0.0,
+			"text": say(way["after"], args) + " " + say(o["clear"] if clear else o["left"], args), "journal": say(String(o["journal_clear" if clear else "journal"]), args)}
+	return {"ok": false}
+
+
+## What is said to him of the night itself ({title, text}): the debt as soon as he is on his feet, that they were one short on the
+## morning after (both at once, when it is past midnight), each once; {} when there is nothing.
 static func fall_due(session: Object, slot: int) -> Dictionary:
 	var rec := record(session, slot)
-	if rec.is_empty() or not rec.has("fell") or String(rec.get("fell_said", "")).contains("*") or today(session) <= int(rec["fell"]):
+	if rec.is_empty() or not rec.has("fell"):
 		return {}
-	rec["fell_said"] = String(rec.get("fell_said", "")) + "*"
+	var morning := today(session) > int(rec["fell"]) and not String(rec.get("fell_said", "")).contains("*")
+	var debt := owes(rec) > 0 and not bool(rec.get("logs_said", true))
+	if not morning and not debt:
+		return {}
 	var f: Dictionary = kit_row(String(rec["kit"])).get("fall", {})
-	var args := args_of(session, slot)
-	return {"title": say(String(f["title"]), args), "text": say(f["text"], args)}
+	var o := debt_terms(rec)
+	var args := debt_args(rec, args_of(session, slot))
+	var text: Array = []
+	if morning:
+		rec["fell_said"] = String(rec.get("fell_said", "")) + "*"
+		text.append_array(f["text"])
+	if debt:
+		rec["logs_said"] = true
+		text.append_array(o["debt"] if morning else (o["now"] as Array) + (o["debt"] as Array))
+	return {"title": say(String(o["title"] if debt else f["title"]), args), "text": say(text, args)}
 
 
 ## What `row` says of it to him who comes within FALL_DAYS, each thing once.
