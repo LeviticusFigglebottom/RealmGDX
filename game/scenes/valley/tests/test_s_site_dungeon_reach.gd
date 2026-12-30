@@ -125,6 +125,8 @@ func _run() -> void:
 	var tried := 0
 	var read := 0
 	var prompts_ok := 0
+	var notes := 0
+	var opened := 0
 	for id: String in ids:
 		var p: Dictionary = pts[id]
 		if not (String(p.kind) in ["clue", "lore", "mark"]):
@@ -137,9 +139,14 @@ func _run() -> void:
 			prompts_ok += 1
 		if lv.site_dungeon_interact() and save.has_read(lv.local_slot, sid, String(p.ref)):
 			read += 1
+			if String(p.kind) != "mark":
+				notes += 1
+				opened += int(lv.readings.is_open())
+			lv.readings.close()
 		else:
 			print("     not read: %s (nearest %s)" % [id, u.get("id", "")])
 	_ok(tried > 0 and read == tried and prompts_ok == tried, "SR3 %d of %d clues, notes and marks prompt and are read into the save (%d prompted)" % [read, tried, prompts_ok])
+	_ok(opened == notes, "SR3 each of the %d clues and notes opens a page (%d)" % [notes, opened])
 	# SR4: a riddle, worked at its own things (its tablet is only read)
 	var pz_id := ""
 	for id: String in ids:

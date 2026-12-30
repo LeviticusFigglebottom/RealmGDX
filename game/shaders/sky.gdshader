@@ -284,6 +284,21 @@ vec4 clouds(vec3 ro, vec3 rd, vec3 sun, vec3 sky_here) {
 				// Silver linings: looking toward the sun, thin cloud (little in the way of the light) glows
 				// and thick middles stay dark, so the edges, which are thinnest, light up.
 				c += sun_color * max(sun_energy, 0.0) * pow(max(dot(rd, sun), 0.0), 8.0) * trans * trans * 1.1 * (1.0 - night);
+				// A low sun behind a cloud: its thin parts let the light through, its rims burn, and the sky it stands in lies on it.
+				// Dark grey from edge to edge, as it was, it read as soot.
+				float low_sun = (1.0 - smoothstep(0.16, 0.42, sun.y)) * smoothstep(-0.06, 0.02, sun.y) * (1.0 - night);
+				float ahead = max(dot(rd, sun), 0.0);
+				if (low_sun * ahead > 0.02) {
+					float behind = 0.0;
+					float bl = cs;
+					for (int k = 0; k < 4; k++) {
+						behind += max(cl_density(hp + rd * bl), 0.0) * bl;
+						bl *= 2.0;
+					}
+					float thin = exp(-behind * 0.45);
+					float near_sun = pow(ahead, 8.0);
+					c += low_sun * (sky_here * ahead * ahead * (0.22 + 0.38 * thin) + sun_color * max(sun_energy, 0.1) * thin * (0.45 * near_sun + 0.9 * pow(ahead, 48.0)));
+				}
 				// Lightning lights the cloud from inside: a hot core toward the flash, a dim wash elsewhere,
 				// strongest low in the cloud where the bolt leaves it.
 				float core = pow(max(dot(rd, flash_dir), 0.0), 18.0);

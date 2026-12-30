@@ -103,7 +103,7 @@ func _ground() -> void:
 		pv.facts.lies = WeatherActs.lies(v.session)
 		for p: Vector3 in spots:
 			var foot := v._resolve_valley_surface(null, p)
-			var hoof := vm.ground_kind(p - Vector3(0, 0.05, 0))
+			var hoof := vm.hoof_ground(p - Vector3(0, 0.05, 0))
 			var ear: String = pv.ground_at(p)
 			var is_mud := foot == int(VoxelPalette.Surface.MUD)
 			mud[k] = int(mud.get(k, 0)) + int(is_mud)

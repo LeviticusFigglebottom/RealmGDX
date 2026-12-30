@@ -1155,6 +1155,7 @@ func leave_interior_veiled(opts: Dictionary = {}) -> void:
 		return
 	var place := String(active_journey.get("settlement_name", ""))
 	_veiled(place if place != "" else ScreenWords.w("launcher.the_living_valley"), ScreenWords.w("launcher.the_room_under_the_eaves_smells") if bool(opts.get("to_room", false)) \
+			else ScreenWords.w("launcher.the_watch_carries_you_out") if opts.has("taken") \
 			else ScreenWords.w("launcher.the_night_air_is_cold_after_the"), "",
 		leave_interior.bind(opts))
 
@@ -1547,6 +1548,8 @@ func leave_interior(opts: Dictionary = {}) -> Dictionary:
 		active_interior = {}
 		if bool(opts.get("to_room", false)) and active_world is LivingValley:
 			(active_world as LivingValley).action_rest_tavern()      # Marta's room, taken inside: he comes out in the morning
+		if opts.has("taken") and active_world is LivingValley and ValleyLawLife.of(active_world) != null:
+			ValleyLawLife.of(active_world).taken(active_world, String(opts["taken"]))      # struck down by the watch in there: the cell
 	return r
 
 

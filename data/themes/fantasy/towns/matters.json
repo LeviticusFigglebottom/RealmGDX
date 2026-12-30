@@ -368,7 +368,7 @@
     ]
    },
    "step": {
-    "at": ["temple", "tavern", "courthouse", "bakery"],
+    "at": ["temple", "tavern", "courthouse", "bakery", "inn"],
     "text": {
      "elder": "{stepper} knew the father. \"The will? He could not write. He told each of them it was theirs, on the same day, because he hated a scene. That is the whole of it.\"",
      "younger": "{stepper} knew the father. \"Ploughed it, yes, and the elder paid for the plough. The old man promised it to both. He could never bear a scene.\""

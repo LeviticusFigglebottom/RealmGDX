@@ -42,7 +42,52 @@ When a pack that is turned on could not be used, or not all of it, the title say
 the reason. The rest of the game, and the rest of the pack, go on without it.
 
 Two worked examples: `tools/mod_lint/examples/example_pack/` shows every merge case on small registries, and
-`tools/mod_lint/examples/heathland_kit/` adds a biome, a culture, a building, a quest, an item and a spell (section 8).
+`tools/mod_lint/examples/heathland_kit/` adds a land, a people, a building, a kind of beast, errands, an item, a spell, a
+world to begin in, a story and a kind of dungeon (section 8). To see one made, met and taken out again, start with the next page.
+
+## From a copy to a world and back, start to finish
+
+You need the game, a text editor, and Python 3 for the checker. Nothing is compiled.
+
+1. **Copy.** Copy `tools/mod_lint/examples/heathland_kit/` into the `mods` folder (the table above) and give the folder a name
+   of your own: lower-case letters, digits and `_`, for example `my_heath`.
+2. **Rename.** In `pack.json` set `id` to the folder's name (they must be equal) and `name` to what players shall read.
+   Do not turn on the kit and your copy together: both bring the same rows, and the later one would win over the other.
+   When you give a thing an id of your own, change it everywhere it stands. For the beast that is `smoulderback` in
+   `monsters/species.json`, `creatures/smoulderback.json` (the file name and the `id` in it), `combat/encounter_tuning.json`,
+   `monsters[]` of `biomes/ember_heath.json` and the theme's `monsters/species.json`.
+3. **Check.** `python3 tools/mod_lint/mod_lint.py path/to/mods/my_heath --strict`. It must end with `0 errors, 0 warnings`.
+   A name you missed is told by file and row, with a list of the names there are.
+4. **Turn it on.** Title, **Mods**, **Turn on** beside your pack, **Keep these for next start**. Close the game and start it again.
+5. **Begin a new world.** New Journey, and among the realms the pack's own card, **The Burnt Moors**. That realm asks for the
+   pack's land and people (8.7), so you need not touch a rule. A journey already under way gets the errands and
+   the story, but no new land: a country is laid when its journey begins.
+6. **Meet it.** With the kit as it is and **World seed** 3:
+
+   | What | Where |
+   |---|---|
+   | the errands | Belorgard's notice board, by the market: "Take on: ..." |
+   | the land | some 300 m south of the town, past the rim of the valley: heather, gorse, peat. The screen names the stretch, *Gorsefold* |
+   | the beast | there, at about (-39, 324): two of them in one bed, black, with coals in the crest. They sleep or root about until they see you, and run when they are badly hurt |
+   | the kind of dungeon | *The Black Cutting of Quenuven*, "an old peat cutting", at about (-409, -620), north-west, beyond the town of Quenuven |
+   | the people | the country's three towns, Varunmar, Quenuven and Fenilven, are the Heathkin's |
+
+   The numbers are metres east and south of the middle of the first town. Another seed lays another country, with its own heaths,
+   beds and mouths.
+7. **Save**, and leave the game.
+8. **Take it out.** Title, **Mods**, **Turn off**, **Keep these for next start**, start again (or take the folder away: that is the same).
+   **Continue** opens the journey and says:
+
+   > The mod "Heathland kit" is off. Gone with it: its beasts, deep places, errands, stories, spells, finds. This journey goes on
+   > without them.
+
+   Nothing is broken and nothing is lost that was not the mod's. The beasts, the beds and the peat cuttings are gone; where a
+   cutting was, that place is one of the game's own kinds. The heath is there as ground, in the looks of the land it is most like.
+   The towns and their people stay. An errand you had taken stays in the journal and says that it waits for the mod. What you were
+   given stays in your pack. You can go on, save, and open that save again. A new journey knows nothing of the mod.
+9. **Put it back**, and the same save has it all again: the errand has its own words and can be handed in.
+
+All of this is walked by `game/tests/modkit/test_pack_whole_e2e.gd`, each part in a new start of the game.
 
 ## 2. The manifest, `pack.json`
 
@@ -189,7 +234,8 @@ One file is rejected (the rest of the pack still loads) when:
 
 One row is rejected (the rest of the file still loads) when it loses its id, lacks a key its registry
 requires, tries to remove a row that cannot be removed, or names something that is not there: an errand for a good no
-market sells, a reward hoard or spell nobody made, a hoard with an unknown item, a piece of the second setting's work, a
+market sells, a reward hoard or spell nobody made, a hoard with an unknown item, a beast with a way of living, a lair or a loot item there is
+not, a land that names an unknown beast, a piece of the second setting's work, a
 place or an offer for a good that setting has not, an errand of a kind there is not, a people or a land listed without its
 own file. The report says which name and lists what there is:
 
@@ -211,8 +257,8 @@ lists conflicts with other packs, and runs the game's own data checks over the m
 means the game will load it. `--strict` also fails on warnings; `--emit-merged DIR` writes the merged data so
 you can read exactly what the game will see.
 
-It also warns of an errand that pays less than its goods cost at the base price, and tells you ("Good to know") which of
-your rows need the wide country.
+It also warns of an errand that pays less than its goods cost at the base price and of a beast nobody would ever meet (no body,
+or no land that names it), and tells you ("Good to know") which of your rows are met out in the country.
 
 ## 7. Scaffold a starter pack (M13 SDK)
 
@@ -225,16 +271,18 @@ starter JSON overrides conforming to `data/packs/registries.json`, and passes `m
 
 ## 8. Add content, step by step
 
-**What a player can meet today.** The game begins in one town and its valley. The wide country round it (other hamlets,
-their lands and peoples, the deep places out there) is not finished: no setting in the game turns it on, and only a
-developer's switch (`REALM_REGION=1` in the environment before the game starts) does. So:
+**Where a player meets each kind.** The game begins in one town and its valley, with a country round it: other towns, their
+lands and peoples, the deep places out there. Every new journey has that country. A journey begun before there was one stays in
+the valley, and so does the second setting's camp.
 
-| Kind of row | Met by a player today |
+| Kind of row | Where it is met |
 |---|---|
-| a quest (8.4), an item (8.5), a spell (8.6), a preset (8.7), a story (8.8), the second setting's camp (10) | yes |
-| a biome (8.1), a culture (8.2), a building of your own in a hamlet (8.3), a kind of dungeon (8.9) | only in the wide country. They load, are checked and listed, and wait |
+| a quest (8.4), an item (8.5), a spell (8.6) | in the first town |
+| a preset (8.7) | New Journey |
+| a story (8.8) | in the first town |
+| a biome (8.1), a culture (8.2), a building of your own (8.3), a kind of dungeon (8.9), a kind of beast (8.11) | out in the country, in a journey begun with the pack on. A preset that asks for your land and people (8.7) makes sure of them |
 
-The Mods page and `mod_lint` say this of every pack that has such rows. The rest of the pack works without the country.
+`mod_lint` says this of every pack that has rows of the last line.
 
 Every step is a JSON file in your pack's `data/` folder; no step needs code. The finished pack is
 `tools/mod_lint/examples/heathland_kit/`; copy it and rename. Words a player reads go in the theme's files
@@ -244,8 +292,8 @@ Every step is a JSON file in your pack's `data/` folder; no step needs code. The
 
 1. `data/biomes/<id>.json`: a whole biome file; the file name is the id. Start from a game biome
    (`data/biomes/temperate_meadow.json`) and change `id`, `name`, `tagline`, `placement` (temperature, rainfall,
-   height the biome likes), `palette` (your own colour groups; a group with the same colours as another biome is
-   reported) and `settlement` (walls, roofs, `economy`, `layout_bias`). `settlement.special_buildings` names only
+   height the biome likes: a land that likes 7 to 15 degrees lies nowhere in a warm realm, whatever its weight), `palette`
+   (your own colour groups; a group with the same colours as another biome is reported) and `settlement` (walls, roofs, `economy`, `layout_bias`). `settlement.special_buildings` names only
    types the structure variation matrix maps; `[]` is fine.
 2. `data/biomes/_index.json`: `{ "biomes": [ { "id": "<id>", "name": "...", "family": "temperate", "rollout": "v1",
    "overlay": false, "layer": "surface" } ] }` (a new row; rows of the index cannot be removed).
@@ -259,7 +307,7 @@ Every step is a JSON file in your pack's `data/` folder; no step needs code. The
    Without a list the banner says the land's own `name`.
 
 Where it shows: the biome registry, New Journey's **Biomes** rules (`biomes.enabled`, `biomes.weights`), and the
-country around the arrival town when the region is on. The world history (the Chronicle) knows your biome when the
+country round the arrival town. The world history (the Chronicle) knows your biome when the
 realm is drawn by the second hand (`world.generator` = `v2`); the classic one plans its history on the game's own.
 
 ### 8.2 A culture
@@ -280,7 +328,7 @@ founds towns of your people:
 - the classic generator knows no lands' likings, only `culture.count` seats (5): the peoples of the mods that are on
   take the last ones, in the order of their ids.
 
-Their towns are met only in the wide country (section 8's table). There the families have the names of your `names`
+Their towns stand out in the country (section 8's table). There the families have the names of your `names`
 rules, the clothes of `dress` and the houses of `architecture`. What your files leave out is filled in the plain way of
 the game's first people, and the log says which people lacks what.
 
@@ -357,7 +405,8 @@ and pays 120.
 
 `id` is the file's name. `inherits` names a preset of the game or of your pack; `overrides` lists only what differs, by
 the rules in `data/config/schema.json`. A preset that cannot be read, names a rule that does not exist, or gives a value
-that is not allowed is not offered, and the page says which and why. A pack with `"themes"` offers it under those
+that is not allowed is not offered, and the page says which and why. It may ask for what your pack brings, and a mod's own realm should:
+`"biomes.weights": {"<land>": 6.0}` and `"culture.enabled": ["<people>"]`, both with `"world.generator": "v2"`, as the kit's does. A pack with `"themes"` offers it under those
 settings only, and only when the default setting is one of them (the page is drawn before another is chosen).
 `mod_lint` checks the file's shape; which rules exist and what they may be is checked by the game's page.
 A journey begun in your preset does not need the pack to go on: its save keeps the preset whole. With the pack off the
@@ -395,7 +444,8 @@ keep the row's shape), and rows of the same id beside it:
 | `loot.json` (`boss_hoards`, `dwellers.by_kind`), `judge.json`, `after.json`, `puzzles.json` (`kind_weights`) | what is found, how it ends, who moves in after, which puzzles |
 | `blueprints/<id>.json` | rooms of its own (optional; a purpose without one is dressed by the game's rules) |
 
-The kit's is `peat_cutting`. Dungeons of a kind stand in the wide country (`REALM_REGION=1` until it is the default).
+The kit's is `peat_cutting`. Dungeons of a kind stand out in the country, some eighteen mouths in all, and `poi_kind` and
+`origin_kind` say which of them become yours, and how often. Not every country has one: another seed, another deal of the places.
 
 ### 8.10 What stays closed, and what to do instead
 
@@ -405,6 +455,38 @@ The kit's is `peat_cutting`. Dungeons of a kind stand in the wide country (`REAL
   `data/themes/<theme>/...` and are open.
 - **The rules' defaults** (`config/schema.json`). The compiled world history reads that file itself and refuses one that
   does not match it. Other defaults for a new journey are a preset (8.7): a card of its own in New Journey, with any rule set.
+
+### 8.11 A kind of beast
+
+A beast is a row, a body and a place to live. The kit's is the smoulderback, a heath boar that lies in burning turf.
+
+1. **What it is**: `data/monsters/species.json`, `{ "species": { "<id>": { "archetype", "tone", "family", "lairs", "loot",
+   "weak", "resist", "habitat", "night_only" } } }`. `archetype` is its way of living: one of the game's 39
+   (`data/monsters/archetypes.json`: `pack_hunter`, `great_beast`, ...) or one of your own, as the kit's `heath_smoulderer`.
+   `family` is what New Journey's rule on monsters asks for (`beast`, `undead`, `spirit`, ...).
+2. **How it lives and fights**: your own row in `data/monsters/archetypes.json` (copy the nearest one). `social` `solitary` keeps it alone;
+   `stats` are its health, blow, armour and senses; `morale` below 60 makes it run when it is badly hurt; `attacks[]` gives reach,
+   wind-up and weight of each blow; `behaviours` name rows of `behaviours.json` (`hunt_pack` circles).
+   Then a row in `data/combat/encounter_tuning.json` at `encounters.barrow.species.<id>`: `hp`, `damage`, `windup_s`, `recover_s` (how long it
+   stands open after a blow), `poise`, and `lunge_m`, from how far beyond its reach it rushes in. These win over the archetype's.
+3. **Its body**: `data/creatures/<id>.json`; the file name is the species' id. The short way is `"extends"`: take one of the game's
+   hundred bodies and write only what differs: `size`, `colors`, `coats`, single `parts` by name (another `mat`, `"drop": true`),
+   `stature` (height, radius and length in metres: what a blow must reach), `voice`. The kit's is the great boar, smaller, peat-black, with
+   glowing bristles. A body of your own needs bones, legs, parts and twelve clips (`docs/prod/creatures/README.md`). Without this file
+   the game passes over the beast in silence; `mod_lint` warns.
+4. **Where it sleeps**: a row in `data/monsters/lairs.json` (`class`, `terrain`, `hoard`); the hoard (`loot.json`, 8.5) is what is found on the dead.
+5. **Where it lives**: `monsters[]` of a land's file: `{ "species": "<id>", "weight": 8, "family": "beast", "lair": "<lair>", "matter_hook": "...",
+   "night_only": false }`. `weight` is against the other rows of that land. `"n": [1, 3]` says how many keep one lair; without it the
+   size decides. For one of the game's lands write just that: `data/biomes/temperate_meadow.json` with only your row in `monsters` adds it to the rest.
+6. **Its words**: `data/themes/fantasy/monsters/species.json` (`name`, `plural`, `collective`, `blurb`, `rumours`) and `lairs.json` (`name`).
+
+The country is cut in cells of 176 m, and each may hold one lair, drawn from the rows of the land it lies in
+(`data/monsters/wilds.json`); **monsters.pressure** in New Journey says how many cells do. None lies within 300 m of the first town, on a
+road or beside another town. A lair that was emptied stays empty while the journey is being played; opened again, it may be lived in again.
+
+Not to be had from data: a spell or fire that the beast throws in the open, a beast among the farm animals or the game a hunter
+stalks, and an errand to kill one kind of beast (8.4's `clear` takes the two dens of the valley). Tell of it instead: the kit's errand
+`word_of_the_fires` sends the player to the smith with word of the smoulderbacks.
 
 ## 9. Conflicts, refusals and load order in practice
 
@@ -416,7 +498,8 @@ The kit's is `peat_cutting`. Dungeons of a kind stand in the wide country (`REAL
   no `reward`). An unknown manifest key is a warning, and `--strict` makes every warning fail.
 - The game applies the same rules when it starts and skips what `mod_lint` refuses; nothing in a pack runs.
 - The planted cases are tested in `tools/mod_lint/tests/test_heathland_kit.py`; the whole path, from the Mod Manager
-  to the six kinds in the world, in `game/tests/modkit/test_modkit_pack_e2e.gd`.
+  to the kinds in the world, in `game/tests/modkit/test_modkit_pack_e2e.gd`; the page at the top, in `test_pack_whole_e2e.gd`.
+- A journey remembers the mods it was played with. Opened without one of them it says which mod is off, and what went with it, by kind.
 
 ## 10. Change a theme's small world (its camp, its days)
 
@@ -438,6 +521,12 @@ document. The worked example is `tools/mod_lint/examples/shore_traders`: no code
 | what people say of their own days | the same file | `chat[]` (`who`, `when`, `text`, `bark`): their work, the weather, the night, one another |
 | what the clan has put by | the same file | `store` (`start`, `max`, `words`); ends and acts change it with `"store": n`; `{store}` in a text is the word for it |
 | what each morning brings | the same file | `mornings[]` (`when`, `once`, `store`, `flags`, `line`): what is eaten, what the weather takes, who comes home |
+| a thing put into his hands | an act, an end or a morning | `"gear": [["wpn.thrown.javelin", {"plain": true, "name": "throwing-spear"}]]`; `plain` is made without a forge |
+| a place that is found | `themes/<theme>/structures/world_sites.json` | `sites[].found` {`m`, `line`, `flags`}: told once when he first comes that near; `found:<site>` is a flag |
+| what a beast he brings down is worth | the same file | `quarry.kinds.<wolf or stag>`: `names`, `prompt`, `give`, `gear`, `minutes`, `flags`, `lines`, `all` (when the last has fallen); `quarry.back_days`. `felled:<kind>` is a flag |
+| what follows a blow or a killing | `themes/<theme>/quests/work.json` | `wrongs.Assault`, `wrongs.Kill`: `flags`, `line` ({name}). `no_work` on a site: a condition while its keeper asks for nothing |
+| what hangs in a low doorway | `themes/<theme>/structures/ops.json` | `door_hide` (a role) beside `door` of a cone or a dome; without it a player may push in and be caught |
+| the sounds of a trade, the bell | `themes/<theme>/overrides/audio/people.json` | the game's `audio/people.json`, row by row |
 | the camp's feasts and small days | `themes/<theme>/cultures/<culture>.json`, `_observances.json` | `holidays.<id>.name`; with `"layer": "over_default"` a theme names only what it changes |
 
 `when` reads the player's own days: `{"has": [flags], "not": [flags], "any": [flags], "days": {flag: n}, "until": {flag: n},

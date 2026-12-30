@@ -747,6 +747,9 @@ func record(slot: int, kind: StringName, opts: Dictionary = {}) -> Dictionary:
 	store.advance_ticks(0)                      # applied now, on the Chronicle's minute
 	reconcile_purse(slot)                       # coin the deed moved (a theft, a gift) lands in the one purse
 	var ev_id := _last_deed_event(named if named != 0 else victim, E.deed_kind(kind))   # (with no agent its victim is its first actor)
+	if victim == 0 and ev_id != 0 and String(opts.get("whom", "")) != "" and not store.names.has(ev_id):      # done to somebody the store has no person for
+		var whom := String(opts["whom"])
+		store.names[ev_id] = {"name": whom, "first": whom.get_slice(" ", 0)}
 	barks.on_deed(d)
 	_tell(String(opts.get("report_to", "")), ev_id, agent)
 	var ch_kind := String(opts.get("chronicle", ""))

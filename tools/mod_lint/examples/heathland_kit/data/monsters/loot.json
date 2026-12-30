@@ -12,6 +12,21 @@
    "doc": "A twist of heather and peat-black wire, given for help with the peat.",
    "stack": 1,
    "unique": true
+  },
+  "cinder_tusk": {
+   "tags": [
+    "luxury",
+    "tool"
+   ],
+   "value": 1.4,
+   "uses": [
+    "trophy",
+    "crafting"
+   ],
+   "doc": "A tusk burnt black. Hard as horn, warm for days.",
+   "stack": 20,
+   "material": "mon_bone",
+   "harvest": true
   }
  },
  "hoards": {
@@ -31,6 +46,31 @@
     }
    ],
    "doc": "The heathland kit's errand reward."
+  },
+  "smoulder_bed_ash": {
+   "rolls": [
+    1,
+    2
+   ],
+   "table": [
+    {
+     "item": "cinder_tusk",
+     "weight": 3,
+     "count": [
+      1,
+      2
+     ]
+    },
+    {
+     "item": "beast_hide",
+     "weight": 1,
+     "count": [
+      1,
+      1
+     ]
+    }
+   ],
+   "doc": "What lies in the ash where a smoulderback slept."
   }
  }
 }

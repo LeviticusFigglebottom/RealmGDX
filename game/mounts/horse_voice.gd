@@ -100,7 +100,7 @@ func ground_kind(p: Vector3) -> StringName:
 	if body.water_depth > 0.05:
 		return &"water"
 	if _vm != null:
-		return _vm.ground_kind(p, body.on_road)
+		return _vm.hoof_ground(p, body.on_road)
 	if ctx != null and ctx.has_method(&"ground_kind"):
 		return StringName(ctx.call(&"ground_kind", p, body.on_road))
 	return &"stone" if body.on_road else &"turf"

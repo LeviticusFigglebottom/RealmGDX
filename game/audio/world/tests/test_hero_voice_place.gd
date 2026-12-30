@@ -50,14 +50,6 @@ func _run() -> void:
 	_check(not hv._player.playing or _off(hv) < 0.1, "and goes with him: %.1f m off" % _off(hv))
 	await _say(hv, &"greet")
 	_check(hv._player.bus == SoundBank.BUS_VOICE and _off(hv) < 0.1, "a greeting is speech: %s" % hv._player.bus)
-	var took := PackedFloat32Array()
-	for k in 8:
-		var vn := HeroLook.voice_notes(hv.appearance, 3)
-		var t0 := Time.get_ticks_usec()
-		ProceduralFoley.synthesize_bark(vn.notes, float(vn.cadence), k)
-		took.append((Time.get_ticks_usec() - t0) / 1000.0)
-	took.sort()
-	print("a bark of three syllables is made in %.0f to %.0f ms" % [took[0], took[-1]])
 	# One word cuts off another that is still being made: no frame waits for the one nobody will hear.
 	var gate := Semaphore.new()
 	hv._player.stop()

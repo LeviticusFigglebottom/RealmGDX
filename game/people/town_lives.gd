@@ -147,6 +147,16 @@ static func _surname(name: String) -> String:
 	return "" if w.size() < 2 or " of " in name else w[w.size() - 1]
 
 
+## The family name of `who` ({name, speaker}). A theme may call them otherwise than the name their post is written under: then it is
+## the name they are spoken to by that has it, or has none.
+static func _family(who: Dictionary) -> String:
+	var s := _surname(String(who["name"]))
+	var sp := String(who.get("speaker", ""))
+	if s == "" or sp == "" or s in sp:
+		return s
+	return "" if _surname(sp) == ValleyNames.first_of(sp) else _surname(sp)      # ("Old Ukko" has a first name and no other)
+
+
 ## First names spoken for: everybody living here, and with `dead` those who lie in the burying ground or lived here once.
 static func _taken(st: Dictionary, store: Object, dead: bool) -> Dictionary:
 	var t := {}
@@ -369,6 +379,44 @@ static func _store_death(store: Object, pid: int, key: String, n: int, day: int,
 			store.add_info(id, ev, 0, 255, 0, 0, 200, day * DAY)
 
 
+## `pid` was taken for dead and is not (InnDeedsBridge.living_wins): their flag, and when the town has mourned them since, their post,
+## the grave and the word of it are taken back. False when they were alive all along, or an heir has the post.
+static func never_died(store: Object, pid: int) -> bool:
+	if not store.persons.has(pid) or (int(store.persons[pid].flags) & E.P_ALIVE) != 0:
+		return false
+	var st: Dictionary = store.lives
+	var key := String(store.extra[pid].get("key", ""))
+	if key.begins_with(LATE):
+		key = key.substr(key.find("_", LATE.length()) + 1)
+		if not (st.get("empty", {}) as Dictionary).has(key):
+			return false
+		(st["empty"] as Dictionary).erase(key)
+		var gone := {}
+		for f: Dictionary in st["funerals"]:
+			if int(f["person"]) == pid:
+				gone[int(f["n"])] = true
+		for list: String in ["funerals", "graves", "news"]:
+			st[list] = (st[list] as Array).filter(func(r: Dictionary) -> bool: return not gone.has(int(r.get("n", -1))))
+		st["rev"] = int(st["rev"]) + 1
+		store.extra[pid]["key"] = StringName(key)
+		store._touch("extra", pid)
+		var word := E.event_kind(&"Death")
+		for ev: int in store.events.keys():
+			if int(store.events[ev].kind) == word and int(store.events[ev].actors[0][0]) == pid:
+				for who: int in store.info:
+					var rows: Array = store.info[who]
+					var kept := rows.filter(func(r: Dictionary) -> bool: return int(r.event) != ev)
+					if kept.size() != rows.size():
+						store.info[who] = kept
+						store._touch("info", who)
+				store.events.erase(ev)
+				store._touch("events", ev)
+	store.persons[pid].flags = int(store.persons[pid].flags) | E.P_ALIVE
+	store.persons[pid].death_tick = -1
+	store._touch("persons", pid)
+	return true
+
+
 static func _townsman(store: Object, id: int) -> bool:
 	var fl := int(store.persons[id].flags)
 	return (fl & E.P_ALIVE) != 0 and (fl & (E.P_PLAYER | E.P_OUTLAW | E.P_CAPTIVE)) == 0 and not store.is_visitor(id)
@@ -464,11 +512,11 @@ static func _take_post(st: Dictionary, store: Object, seed: int, key: String, da
 	var late := holder(st, key)
 	var late_age := age_of(st, key, day)
 	var sworn := key in ((cfg()["sworn"] as Dictionary)["keys"] as Array)
-	var kin := not sworn and _surname(String(late["name"])) != "" and _draw(seed, "heir_kin", day, 0, 0, 99) < 70
+	var kin := not sworn and _family(late) != "" and _draw(seed, "heir_kin", day, 0, 0, 99) < 70
 	var sex := "f" if _draw(seed, "heir_sex", day, 0, 0, 1) == 0 else "m"
 	var age := _draw(seed, "heir_age", day, 0, 20, 33)
 	var first := ""
-	var family := _surname(String(late["name"])) if kin else ""
+	var family := _family(late) if kin else ""
 	var born := day - age * YEAR - _draw(seed, "heir_born", day, 0, 0, YEAR - 1)
 	var grown: Array = st["grown"]
 	if not kin and not grown.is_empty():             # one who played at the well as a child

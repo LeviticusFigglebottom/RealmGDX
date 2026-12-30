@@ -17,6 +17,8 @@ extends SceneTree
 ##   KT8  the key asks anew before it acts, so the words are never those of a moment ago
 ##   KT9  a fighter who walks into reach of a hero standing still has his words within a tenth of a second, and loses them so
 ##   KT10 PLANTED FAULT: the old wider reach back (LivingValley.planted_old_reach): KT5's own sweep catches it
+##   KT11 asked a piece a frame (LivingValley.ask_step) he reads the same words as asked all at once, wherever he stands; the last
+##        piece is the fifth. PLANTED FAULT: a piece left out (LivingValley.planted_ask_short) is seen
 ## test_key_as_told_country runs the same sweep with the country on.
 ##   godot --headless --path game --script res://scenes/valley/tests/test_key_as_told.gd   (exit = failures)
 
@@ -211,6 +213,50 @@ func _sweep(places: Array, rings: Array[float], per_ring := 6) -> Dictionary:
 	return {"silent": silent, "bad": bad, "seen": seen}
 
 
+## Round every place the words of the pieces against the words of the whole: {n, worded, differ, frames}.
+func _pieces(places: Array) -> Dictionary:
+	var r := {"n": 0, "worded": 0, "differ": [], "steps": {}}
+	for place: Array in places:
+		for k in 8:
+			var a := TAU * k / 8.0
+			var c: Vector3 = place[1]
+			await _stand(c + Vector3(sin(a), 0.0, cos(a)) * (1.2 + 0.4 * (k % 4)), c)
+			await _settle(3)                  # he stands: the road's quiet lets everyone speak
+			var whole := lv.interact_prompt()
+			var got: Variant = null
+			var steps := 0
+			while got == null and steps < 50:
+				got = lv.ask_step()
+				steps += 1
+			r.n += 1
+			r.worded += int(whole != "")
+			r.steps[steps] = int(r.steps.get(steps, 0)) + 1
+			if got != whole:
+				(r.differ as Array).append("%s %d: '%s' for '%s'" % [place[0], k, got, whole])
+	return r
+
+
+## Places where ValleyLife's providers have something to say, two of each at most: walked for over the town and round it, for a list by hand
+## knew none of the second half of them.
+func _life_places() -> Array:
+	var life := ValleyLife.of(lv)
+	var out: Array = []
+	var had := {}
+	for gx in range(-90, 91, 5):
+		for gz in range(-90, 91, 5):
+			var at := Vector3(gx, lv.world.ground_y_at(gx, gz), gz)
+			for k in LivingValley.ASK_LIFE:
+				for c: Dictionary in life.candidates_part(lv, at, Vector3.FORWARD, k, LivingValley.ASK_LIFE):
+					var who := String(c["provider"])
+					var there: Variant = c.get("pos")
+					if not (there is Vector3) or int(had.get(who, 0)) >= 2 or out.any(func(o: Array) -> bool: return (o[1] as Vector3).distance_to(there) < 1.0):
+						continue
+					had[who] = int(had.get(who, 0)) + 1
+					out.append(["life %d, %s" % [k, who], there])
+	print("  life's places: ", out.map(func(o: Array) -> String: return o[0]))
+	return out
+
+
 ## The places of the valley that hear the key themselves, before the valley's own rule does.
 func _own_key_places() -> Array:
 	var out: Array = [["the board", ValleyDeeds.NOTICE_BOARD_POS], ["the granary", ValleyDeeds.GRANARY_POS],
@@ -348,6 +394,21 @@ func _run() -> void:
 	await _clear()
 	lv.session.rooms_rev = today
 	await _foe_walks_by()
+
+	var all: Array = old + _own_key_places()
+	for id: String in ["smith", "duelist_ser_aldric"]:
+		if lv.combat_encounters._targets_by_id.has(id):
+			all.append([id, lv.combat_encounters._targets_by_id[id]["pos"]])
+	all.append_array(_life_places())
+	var pc := await _pieces(all)
+	var short: Array[int] = []
+	for k in LivingValley.ASK_LIFE:
+		LivingValley.planted_ask_short = k
+		short.append(((await _pieces(all)).differ as Array).size())
+	LivingValley.planted_ask_short = -1
+	_ok("KT11", (pc.differ as Array).is_empty() and int(pc.worded) >= 10 and (pc.steps as Dictionary).keys() == [5] and short.min() > 0,
+		"asked a piece a frame he reads what he reads asked all at once, and each piece of the life's left out is seen",
+		"%d stands, %d with words, pieces %s, differ %s; planted %s" % [pc.n, pc.worded, pc.steps, (pc.differ as Array).slice(0, 4), short])
 
 	lv.planted_old_reach = true
 	var sw10 := await _sweep(old, [4.5, 5.5])

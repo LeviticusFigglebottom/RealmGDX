@@ -137,6 +137,10 @@ static func _orders(tl: TownLife, lv: Node, biz: Dictionary, here: Dictionary, s
 	var land := ValleyLand.of(lv)
 	var slot := int(lv.get(&"local_slot"))
 	var out := {"ok": true, "text": ""}
+	if String(biz["kind"]) == TownGuild.HALL:      # cloud X: for who is on its roll, and it pays its own better
+		if (tl.handlers[TownGuild.PART] as TownGuild).stands(tl, lv, biz) < 1:
+			return {"ok": false, "text": ""}
+		here["over_bp"] = TownGuild.num("order_bp", 1000)
 	if sub != "":
 		out = land.town_order(slot, here, sub)
 		out["text"] = String(out.get("line", ""))
@@ -158,7 +162,9 @@ static func _orders(tl: TownLife, lv: Node, biz: Dictionary, here: Dictionary, s
 
 ## Who in the town wants what the order kinds name: {kind id: the keeper of the first house of its `of`}, not the buyer's own.
 static func askers(tl: TownLife, lv: Node, biz: Dictionary) -> Dictionary:
-	return askers_in(tl.businesses(lv).filter(func(b: Dictionary) -> bool: return String(b["sid"]) == String(biz["sid"])), biz)
+	var houses: Array = tl.businesses(lv).filter(func(b: Dictionary) -> bool: return String(b["sid"]) == String(biz["sid"]))
+	var guild: TownGuild = tl.handlers.get(TownGuild.PART, null)
+	return askers_in(guild.wishes(tl, lv, biz, houses) if guild != null else houses, biz)      # cloud X: a guildhall's board has its own trade's
 
 
 static func askers_in(town_houses: Array, biz: Dictionary) -> Dictionary:

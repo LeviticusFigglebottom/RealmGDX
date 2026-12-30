@@ -415,9 +415,21 @@ func _charge_seen(slot: int, ev: int, rec: Dictionary, observers: Array, wit: Ar
 	post_bounty(slot, ev)
 	var k := String(rec.get("kind", ""))
 	var grave := k == "Arson" or k == "Kill"
-	var guard := _nearest_guard(observers, rec.get("pos", Vector3.ZERO) as Vector3, int(rec.get("agent", 0)), INF if grave else HUE_M)
+	# Who was struck himself is not the one who is called: another of the watch, the captain at a grave crime, and only when there is
+	# nobody else he, as long as he stands.
+	var hit := int(rec.get("victim", 0))
+	var up := observers.filter(func(o: Dictionary) -> bool: return not bool(o.get("lies", false)))
+	var others := up.filter(func(o: Dictionary) -> bool: return int(o.get("id", 0)) != hit or hit == 0)
+	var at: Vector3 = rec.get("pos", Vector3.ZERO)
+	var agent := int(rec.get("agent", 0))
+	var guard := _nearest_guard(others, at, agent, INF if grave else HUE_M)
 	if guard == "" and grave:
 		guard = captain_key(ev)
+		var cap := int((store() as Object).call(&"person_by_key", StringName(guard))) if guard != "" else 0
+		if cap != 0 and (cap == hit or observers.any(func(o: Dictionary) -> bool: return int(o.get("id", 0)) == cap and bool(o.get("lies", false)))):
+			guard = ""
+	if guard == "" and k != "Kill":
+		guard = _nearest_guard(up, at, agent, HUE_M)
 	if guard != "":
 		# The cry is carried to the guard by the walked town (ValleyLawLife's frame calls raise_hue): a headless
 		# session without bodies keeps the old chain (the nightly report).
@@ -706,7 +718,8 @@ func _usual_fine(ev: int) -> int:
 ## Cloud X friends: `teller` (a Person), who was there, goes to the captain of the watch and says who did crime `ev`. What
 ## nobody had a name for has one now; it goes on the sheet like any other and the captain has it from an eyewitness.
 ## Returns the bounty added, -1 when it is answered, posted already or no crime.
-func inform(slot: int, ev: int, teller: int) -> int:
+## `to`: the guard who hears it, the captain when it is nobody in particular; a guard who was struck himself is teller and hearer.
+func inform(slot: int, ev: int, teller: int, to := ValleyDeeds.WATCH_CAPTAIN_KEY) -> int:
 	var s: Object = store()
 	if s == null or not s.events.has(ev) or is_answered(slot, ev) or not PeopleSim._is_crime_event(s.events[ev], s):
 		return -1
@@ -729,7 +742,7 @@ func inform(slot: int, ev: int, teller: int) -> int:
 	var added := post_bounty(slot, ev)
 	if not _hue.has(slot):
 		_hue[slot] = []
-	(_hue[slot] as Array).append({"guard": ValleyDeeds.WATCH_CAPTAIN_KEY, "ev": ev, "teller": teller})
+	(_hue[slot] as Array).append({"guard": to, "ev": ev, "teller": teller})
 	return added
 
 
@@ -2243,6 +2256,31 @@ func stand_trial(slot: int, guilty: bool) -> Dictionary:
 		"sentence": sent, "witnesses": wit.size(), "line": line}
 
 
+## Struck down by the watch, or by those before whom he killed, he is theirs: the bench hears it while he lies there, he pays what
+## it lays on him and comes to in the cell. {} when nothing is charged; {line, cell: whether he is behind the gate}.
+func taken(slot: int, guard: String) -> Dictionary:
+	sync_warrant(slot)
+	charge_known(slot)
+	var charges := charges_here(slot)
+	if charges.is_empty() or serving(slot):
+		return {}
+	var fine := fine_due(slot, charges)
+	var killed := charges.any(func(ch: Dictionary) -> bool: return String(ch.kind) == "Kill")
+	var cause := int(charges[0].ev)
+	for ch: Dictionary in charges:
+		cause = int(ch.ev) if String(ch.kind) == "Kill" else cause
+	var by := ScreenWords.w("valley.law.taken_by_of_the_watch", {"guard_name": guard}) if guard != "" else ScreenWords.w("valley.law.taken_by_the_watch")
+	var r := stand_trial(slot, killed)          # over a dead man there is nothing to deny
+	var line := String(r.get("line", ""))
+	if not bool(r.get("ok", false)):
+		on_arrest(slot, {"outcome": "jailed", "fine": fine, "guard": {"guard_name": guard, "cause": cause}})
+		line = ScreenWords.w("valley.law.locked_up_for", {"what": charge_words(slot, charges)})
+	elif killed and not serving(slot):          # a purse alone buys nobody out of a killing
+		start_sentence(slot, sentence_hours(slot, fine), by, cause)
+		line += " " + ScreenWords.w("valley.law.and_the_cell_for_it")
+	return {"line": line, "cell": serving(slot), "verdict": String(r.get("verdict", "")), "fine": int(r.get("fine", 0)), "killed": killed}
+
+
 static func verdict_words(v: String) -> String:
 	match v:
 		"acquitted":
@@ -2475,5 +2513,6 @@ func from_dict(slot: Variant, d: Variant = null) -> Dictionary:
 	if dd.has("atoned_day"):      # optional: no penance yet
 		_slots[s]["atoned_day"] = int(dd["atoned_day"])
 	_blaze.erase(s)
+	_hue.erase(s)                # a cry of the evening that is undone reaches nobody
 	_known_sig.erase(s)
 	return {"ok": true, "error": ""}

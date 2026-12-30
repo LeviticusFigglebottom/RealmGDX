@@ -185,10 +185,13 @@ def were_jaguar():
 @monster
 def dire_boar():
     P = dict(ms.boar, id="dire_boar", size=1.62, doc="A dire boar: a boar the size of a pony, all shoulder, crest up, sickle tusks and old spear-scars. Looks: black, rust, hoary.",
-             colors=dict(ms.boar["colors"], coat="#3c3029", deep="#1f1814", light="#5f4c3c", tusk="#d9cda8", eye="#a8321c", scar="#7d5a4c"), look={"rim": .35, "eye_shine": .8},
+             colors=dict(ms.boar["colors"], coat="#3c3029", deep="#1f1814", light="#5f4c3c", tusk="#d9cda8", eye="#24100a", scar="#7d5a4c"), look={"rim": .35, "eye_shine": .8},
              coats={"black": {}, "rust": {"colors": {"coat": "#5a3a26", "light": "#7d583c", "deep": "#2f1e14"}}, "hoary": {"colors": {"coat": "#6b665e", "light": "#938c7f", "deep": "#3b3732"}}},
              paint=ms.boar["paint"] + [{"color": "scar", "a": .85, "parts": ["torso"], "x": [1.5, 9], "z": [z, z + .3], "y": [8.5, 13.0]} for z in (1.2, 2.2, -2.8)])
     k = beast(P)
+    for q in k.parts:
+        if q["name"] == "eye_l":               # small, dark and round: the ember colour was a square lamp by day
+            q["rings"] = [dict(q["rings"][0], s=s, h=h) for s, h in ((-.3, .13), (-.14, .27), (.14, .27), (.3, .13))]
     k.parts = [q for q in k.parts if not q["name"].startswith("tusk")]
     on_head(k, "tusk0_l", "tusk", [[1.0, -1.2, 6.2, .34, .34], [2.0, -.9, 7.4, .32, .32], [2.4, .8, 8.3, .25, .25], [1.9, 2.4, 8.4, .05, .05]])
     on_head(k, "tusk1_l", "tusk", [[1.05, -.9, 5.2, .24, .24], [1.75, -.4, 5.8, .2, .2], [1.8, .9, 5.9, .05, .05]])
@@ -285,13 +288,6 @@ def croc(sid, doc, colors, coats, **kw):
     beast_clips(k, ("bite", "tail"), rest_curl=.3)
     lizard_gait(k)
     return k
-
-
-@monster
-def crocodile():
-    return croc("crocodile", "A crocodile of the slow channels: five metres of patience, plated down the back, teeth outside its lips, a pale belly.",
-                {"coat": "#5b6140", "deep": "#363b27", "light": "#b7ae85", "points": "#42472f", "scale": "#2c301f", "scute": "#454a31", "eye": "#c9a83a", "eye_lit": "#0e0e08", "skin": "#33372a", "inner": "#454a31", "tooth": "#d9d0b0"},
-                {"river": {}, "old": {"colors": {"coat": "#4c4d3e", "scute": "#3a3b30", "deep": "#2b2c22"}}}, size=1.15)
 
 
 @monster

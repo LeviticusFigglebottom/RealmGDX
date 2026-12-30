@@ -7,6 +7,7 @@ extends RefCounted
 ## (headless, no extension), the band's creature-kit crowd draws him, one call for them all.
 
 const REL := "monsters/people.json"
+const HandLineT := preload("res://creatures/hand_line.gd")
 const NEAR_M := 38.0                  # he is a person inside this ...
 const FAR_M := 44.0                   # ... and one of the crowd outside this
 const BUILD_M := 60.0                 # his figure is asked for inside this, let go outside DROP_M
@@ -32,6 +33,7 @@ var _clip := ""
 var _swing := -1
 var _accum := 0.0
 var _hands := 1
+var line: HandLineT = null               # the chain or rope that hangs from the fists (`line` in the row)
 
 
 static func rows() -> Dictionary:
@@ -39,6 +41,11 @@ static func rows() -> Dictionary:
 		var v: Variant = DataRoot.load_json(REL)
 		_doc = (v as Dictionary).get("species", {}) if v is Dictionary else {}
 	return _doc
+
+
+## The clips a dead one of this look may still show instead of falling (as `ends` in a creature's own file).
+static func ends(species: String, look: String) -> Array:
+	return ((rows().get(species, {}) as Dictionary).get(look, {}) as Dictionary).get("ends", []) as Array
 
 
 ## Is this species drawn as people here and now?
@@ -193,6 +200,9 @@ func _raise() -> void:
 		var off := AiProps.make_prop(StringName(String(row["off"])))
 		if off != null:
 			rig.hold(&"weapon_l", off)
+	if row.get("line", false):
+		line = HandLineT.new()
+		rig.add_child(line)
 	anim.set_weapon_stance(StringName(String(mv.get("stance_id", "blade_1h"))))
 	_clip = ""
 
@@ -265,6 +275,8 @@ func show(xf: Transform3D, clip: String, phase: float, lands: float, dt: float, 
 	var pose := anim.evaluate(step)
 	rig.set_pose(pose)
 	rig.set_thrust_grip(anim.thrust_grip)
+	if line != null:
+		line.follow(rig, clip, phase)
 
 
 ## The figure's render layers follow the crowd's (a level's bodies are drawn with the rooms).
@@ -279,6 +291,7 @@ func _free_rig() -> void:
 	if rig != null and is_instance_valid(rig):
 		rig.queue_free()
 	rig = null
+	line = null
 	anim = null
 	fsm = null
 	shown = false
@@ -292,4 +305,5 @@ func free_all() -> void:
 	if rig != null and is_instance_valid(rig):
 		rig.free()
 	rig = null
+	line = null
 	shown = false

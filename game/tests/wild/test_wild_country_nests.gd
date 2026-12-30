@@ -215,7 +215,7 @@ func _run() -> void:
 		print("  COUNTRY %s %s at (%d, %d) biome %s, %.0f m off the road, n %s" % [r["kind"], r["id"], roundi(at.x), roundi(at.z), r["biome"], float(r["road_m"]),
 			str((st.nests.get(String(r["id"]), {}) as Dictionary).get("n"))])
 	_gate("WN0", rows.size() >= int(pl.wcn.rules["count"][0]) and rows.size() <= int(pl.wcn.rules["count"][1]) and alive and pl.nest_list.size() == rows.size() + 5 and st.nests.has_all(pl.wn.ids),
-		"the country has its own few dens and grounds, alive, beside the basin's five", "%d %s, planned in %.1f ms (tried %d)" % [rows.size(), str(kinds), float(pl.wcn.stats["ms"]), int(pl.wcn.stats["tried"])])
+		"the country has its own few dens and grounds, alive, beside the basin's five", "%d %s, planned in %.1f ms (tried %d)" % [rows.size(), str(kinds), float(pl.wcn.stats.get("ms", 0.0)), int(pl.wcn.stats.get("tried", 0))])
 	var t := WildCountry.RegionTerrain.new(d, w.hamlet_places, w.wild_monsters)
 	var bad: Array = []
 	for r: Dictionary in rows:

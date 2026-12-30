@@ -1,6 +1,6 @@
 extends Control
-## The valley's compass inside the Sunken Flagon, for one who came in by its door: the quest he follows leads to Marta
-## when she is what it asks for, else to the way out. Nothing without a journey (`--scene inn`) and nothing with
+## The valley's compass inside the Sunken Flagon, for one who came in by its door: the quest he follows leads to Marta,
+## or to whoever in here it asks for, else to the way out. Nothing without a journey (`--scene inn`) and nothing with
 ## gameplay.quest_marks off. One-line hook: InnCompass.tick(self, way out) in InnEvening._process.
 
 const NAME := "InnCompass"
@@ -8,8 +8,10 @@ const HudT := preload("res://scenes/valley/valley_hud.gd")
 const QuestGoal := preload("res://quests/quest_goal.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
 const LineT := preload("res://quests/orientation/orientation_line.gd")
+const Where := preload("res://quests/quest_where.gd")
 const INSIDE_STEPS := ["welcome", "rest"]           # orientation.json: Marta greets him, and lets the room
 
+static var planted_marta_only := false      # tests: as it was, every errand leads out of the door
 var ribbon: HudT._CompassRibbon
 var goal := {}                         # {pos, person}, {} for none
 var door := Vector3.ZERO               # the way out
@@ -65,6 +67,7 @@ static func where(inn: Node, way_out: Vector3) -> Dictionary:
 	var launcher := FlagonDoor.launcher_of(inn)
 	var valley: Variant = launcher.get(&"_parked_valley") if launcher != null else null
 	var step := ""
+	var asked: Array = []
 	if valley is Node and is_instance_valid(valley):
 		var ps: Variant = (valley as Node).get(&"prefs_store")
 		if ps is ClientPrefsStore and not bool((ps as ClientPrefsStore).get_pref(slot, HudT.QUEST_MARKS_PREF)):
@@ -73,14 +76,17 @@ static func where(inn: Node, way_out: Vector3) -> Dictionary:
 		if e.is_empty():
 			return {}
 		step = String(e["quest_id"]).trim_prefix(LineT.QUEST_PREFIX)
+		for key: String in ([] if planted_marta_only else Where.people(valley, slot, e)):      # an errand's next word is with somebody who sits in here
+			if ValleyErrandTalk.INN_VALLEY_KEYS.values().has(key):
+				asked.append(String(ValleyErrandTalk.INN_VALLEY_KEYS.find_key(key)))
 	else:                                   # the valley was written away at the door: the card has read the step
 		var card := inn.get_node_or_null(OrientationInteriorCard.NODE_NAME) as OrientationInteriorCard
 		step = String(card.beat.get("step_id", "")) if card != null else ""
 		if step == "":
 			return {}
-	if step in INSIDE_STEPS:
+	for key: String in (["marta"] if step in INSIDE_STEPS else asked):
 		var b: Object = inn.get(&"bubble")
-		var marta: Variant = (b.get(&"npcs") as Dictionary).get(int((b.get(&"store") as Object).call(&"person_by_key", &"marta")))
-		if marta is Node3D and is_instance_valid(marta) and (marta as Node3D).is_inside_tree():
-			return {"pos": (marta as Node3D).global_position, "person": true}
+		var who: Variant = (b.get(&"npcs") as Dictionary).get(int((b.get(&"store") as Object).call(&"person_by_key", StringName(key))))
+		if who is Node3D and is_instance_valid(who) and (who as Node3D).is_inside_tree():
+			return {"pos": (who as Node3D).global_position, "person": true}
 	return {"pos": way_out, "person": false}

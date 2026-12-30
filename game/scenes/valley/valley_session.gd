@@ -65,6 +65,7 @@ var theme_id: String = ThemeData.DEFAULT_ID
 var player_needs_mode: StringName = NeedsSim.MODE_WET_COLD
 var preset_name: String = "old_empire"
 var pack_preset: Dictionary = {}        # V173: a mod's world preset, whole, so that the journey lasts without the mod (saved)
+var packs_played: Dictionary = {}       # the mods this journey was played with, by id (PackRoll; saved)
 var place_lands: Dictionary = {}        # cloud CT: the open country's places by settlement id, for their prices (LandWorth.bind; not saved)
 var own_rules: Dictionary = {}          # the rows the player changed in New Journey (saved; the world's own come from preset_name)
 var site_plans_rev := 2                 # which published build's planner made the dungeons of a save that has no plans (SiteKept)
@@ -852,6 +853,7 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	# Off: overrides unchanged. On: the staged live-politics knobs join the world overrides (they act only after a join).
 	own_rules = _JourneyKnobs.own_rows(preset_name, overrides).duplicate(true)
 	pack_preset = PackPresets.to_save(preset_name)
+	packs_played = {}
 	rules_kept = true
 	var sim_overrides := LiveCadence.with_live_knobs(overrides, opts)   # what the Chronicle is told: it knows its preset itself
 	overrides = LiveCadence.with_live_knobs(_JourneyKnobs.world_rules(preset_name, overrides), opts)
@@ -3334,6 +3336,8 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	ValleyHomesteadSave.begin_load(self)  # lane N home
 	ValleyWorksSave.begin_load(self)  # lane DG: built pieces
 	ValleyHamletSave.begin_load(self)  # lane DG
+	RumourBook.begin_load(self)    # what has been heard
+	MapKnowledge.begin_load(self)  # what has been uncovered of the map
 	RegionLay.begin_load(self)      # a save from before the country has no record, and must not inherit the running journey's
 	WildEncounterLog.begin_load(self)  # cloud Y: a save from before encounters keeps nobody on the road
 	HamletBook.begin_load(self)  # cloud MQ, the same for the hamlets
@@ -3607,6 +3611,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	var ext_err := ValleyExtendedSave.apply_staged(self, valid_slots)
 	if ext_err != "":
 		push_warning("ValleySession.load_valley: %s" % ext_err)
+	InnDeedsBridge.living_wins(self)      # whom an older build booked as killed in the Flagon while they only lay there
 	migrate_gather_flora()  # cloud W ledger: an old save's gathered flora moves into the ledger once
 	var ld_ov := _JourneyKnobs.with_resets(_JourneyKnobs.overrides_of(self), rules_before)
 	if not ld_ov.is_empty():
@@ -4087,6 +4092,9 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			out["own_rules"] = _session.own_rules.duplicate(true)
 		if not _session.pack_preset.is_empty():
 			out["pack_preset"] = _session.pack_preset.duplicate(true)
+		_session.packs_played = PackRoll.with_now(_session.packs_played)
+		if not _session.packs_played.is_empty():
+			out["packs_played"] = _session.packs_played.duplicate(true)
 		if not CultureRegistry.record().is_empty():
 			out["pack_peoples"] = CultureRegistry.record()
 		if _session.weather_sim != null:
@@ -4156,6 +4164,7 @@ class _ValleyStateSaveAdapter extends RefCounted:
 		_session.own_rules = (vs.get("own_rules", {}) as Dictionary).duplicate(true)
 		_session.pack_preset = (vs.get("pack_preset", {}) as Dictionary).duplicate(true)
 		PackPresets.keep(_session.preset_name, _session.pack_preset)
+		_session.packs_played = (vs.get("packs_played", {}) as Dictionary).duplicate(true)
 		_session.world_seed = int(vs.get("world_seed", _session.world_seed))
 		_session.site_plans_rev = SiteKept.rev_of(vs)
 		_session.home_land_seed = int(vs.get("home_land_seed", _session.world_seed))
@@ -4345,6 +4354,8 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			return "TRVL.kept_places must be an Array"
 		if vs.has("pack_preset") and not (vs["pack_preset"] is Dictionary):
 			return "TRVL.pack_preset must be a Dictionary"
+		if vs.has("packs_played") and PackRoll.fault(vs["packs_played"]) != "":
+			return "TRVL.packs_played " + PackRoll.fault(vs["packs_played"])
 		if vs.has("journey") and not (vs["journey"] is Dictionary):
 			return "TRVL.journey must be a Dictionary"
 		for nk: String in ["world_seed", "home_land_seed", "home_land_rev", "country_rev", "rooms_rev", "ground_rev", "country_shape", "plants_rev", "jump_in_year", "active_settlement_id"]:

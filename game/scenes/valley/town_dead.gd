@@ -43,6 +43,9 @@ func needed_by(key: String) -> String:
 	var lv := _tf.valley()
 	if planted_unneeded or lv == null or lv.session == null or lv.session.quest_log == null:
 		return ""
+	var ts := lv.get_node_or_null(ThemeSites.NODE_NAME) as ThemeSites      # B5: who keeps a place of a theme's town has nobody to follow them there
+	if ts != null and ts.keeps(key):
+		return ts.kept_by(key)
 	return needs(lv.session, key)
 
 
@@ -127,7 +130,7 @@ func died(r: Dictionary) -> void:
 	f["corpse_t"] = LIES_ON
 	bodies[a.key] = f
 	_tf.rows.erase(a.eid)
-	_tf._alarm(rec, a)
+	_tf._alarm(rec, a, true)
 	_home(a)
 
 

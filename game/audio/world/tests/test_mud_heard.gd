@@ -1,14 +1,14 @@
 extends SceneTree
-## A step where the weather lies on the ground: the hero's, others' and a hoof's (people_voice.gd, horse_voice.gd, ValleyMounts.under_weather).
+## A step where the weather lies on the ground: the hero's, others' and a hoof's (people_voice.gd, horse_voice.gd).
 ##   MD1  in mud every weight, a run and a landing ask for a mud step whose file exists; so do others near him
 ##   MD2  mud lets go again: a pull follows each step that was heard, by weight, and none on dry, damp, snowy or thawing ground
 ##   MD3  dry, damp, mud, snow and slush are five different things to hear, for a foot and for a hoof
 ##   MD4  a hoof: the heavy step in mud and its pull (one a stride at speed), snow and slush crushed, all files there
-##   MD5  one rule says what the weather makes of bare ground, for foot and hoof; laid stone is never mud
+## That foot, hoof and ear find mud at the same places is test_land_live's (LL2).
 ## Each with a planted fault.
 ## godot --headless --path game --script res://audio/world/tests/test_mud_heard.gd
 
-const CHECKS := 21                      # so many there are: one that an error swallowed is missed
+const CHECKS := 17                      # so many there are: one that an error swallowed is missed
 const Voice := preload("res://audio/world/people_voice.gd")
 const LIES: Array[StringName] = [&"", &"damp", &"mud", &"snow", &"slush"]
 
@@ -80,7 +80,6 @@ func _run() -> void:
 	_others()
 	_told_apart()
 	_hooves()
-	_one_rule()
 	ws.host = host
 	host.free()
 	for i in 4:
@@ -244,27 +243,3 @@ func _hooves() -> void:
 			m["no file"] = h
 	_ok("MD3", _alike(m).is_empty() and m.size() == 5 and not m.has("no file"), "a hoof tells the five apart too", m)
 	_ok("MD4", _hoof(&"stone", &"").all(func(r: Array) -> bool: return String(r[0]).begins_with("hoof_stone")), "(planted) on laid stone it rings whatever the weather")
-
-
-func _one_rule() -> void:
-	var s := VoxelPalette.Surface
-	var bad: Array = []
-	for l: StringName in LIES:
-		pv.facts.lies = l
-		for u: int in [s.SOIL, s.GRASS, s.STONE, s.WOOD, s.SEEP, s.LEAF, s.GLASS]:
-			var got := ValleyMounts.under_weather(u, l)
-			_on(u, VoxelTerrainField.Mat.DIRT if u == s.SOIL else (VoxelTerrainField.Mat.MEADOW if u == s.GRASS else VoxelTerrainField.Mat.FLAG))
-			if (got == s.MUD) != (pv.ground_at(Vector3.ZERO) == "mud") and u != s.LEAF:       # (dead leaves are the ear's own ground: a hoof has no leaves)
-				bad.append([l, u, got, pv.ground_at(Vector3.ZERO)])
-			if u in [s.STONE, s.WOOD, s.SEEP, s.GLASS] and got != u:
-				bad.append([l, u, got])
-	_ok("MD5", bad.is_empty(), "where the hoof finds mud the ear does, and nowhere else", bad)
-	_ok("MD5", ValleyMounts.under_weather(s.SOIL, &"mud") == s.MUD and ValleyMounts.under_weather(s.GRASS, &"mud") == s.GRASS and ValleyMounts.under_weather(s.SOIL, &"damp") == s.SOIL
-		and ValleyMounts.under_weather(s.GRASS, &"slush") == s.MUD and ValleyMounts.under_weather(s.SOIL, &"snow") == s.GRASS, "earth turns to mud and turf does not; damp is no mud; slush is wet on both")
-	# From the weather itself: wet earth under the depth of mire is no mud to either (it was to the hoof: MUD_FELT, 0.15).
-	var sim := WeatherClimateSim.new(3, "temperate_meadow", 720, true)
-	sim.set_weather_override("clear", null, -1, -1, -1, 120)
-	sim.ground_soak_bps = 6500
-	_ok("MD5", WeatherActs.mud01(sim) > 0.15 and ValleyMounts.under_weather(s.SOIL, WeatherActs.lies(sim)) == s.SOIL, "(planted) the old threshold would have called this damp earth mud", [WeatherActs.mud01(sim), WeatherActs.lies(sim)])
-	sim.ground_soak_bps = 9000
-	_ok("MD5", ValleyMounts.under_weather(s.SOIL, WeatherActs.lies(sim)) == s.MUD, "and this is mud", WeatherActs.lies(sim))

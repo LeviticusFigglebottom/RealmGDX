@@ -728,7 +728,7 @@ func _process(dt: float) -> void:
 	if FigureModel.enabled and FigureModel.usable():
 		_figure_step()
 		if figure != null:
-			overlooked = _nobody_sees()
+			overlooked = nobody_sees()
 			if overlooked:
 				return                       # as they were, until somebody looks round
 			if _hands_due:
@@ -746,10 +746,20 @@ func _process(dt: float) -> void:
 	_slept = 0.0
 
 
-## Whether this one need not be kept up for the picture now. Only people of the crowd say so (CrowdRig).
-func _nobody_sees() -> bool:
-	return false
+## Whether this one need not be kept up for the picture now: behind every camera, his shadow with him. Only those whose hits, sounds and
+## ways do not hang on the drawn body say they may rest (CrowdRig, EncounterActor). The frame somebody turns round, he goes on.
+var may_rest := false
+static var planted_asleep := false     # tests: who rests goes on resting when he is looked at
 
+
+func nobody_sees() -> bool:
+	if planted_asleep:
+		return may_rest
+	return may_rest and is_inside_tree() and get_viewport() == get_tree().root and FigureModel.unseen(get_tree(), global_position, _throws_shadow())
+
+
+func _throws_shadow() -> bool:
+	return true
 
 var overlooked := false
 const HALF_RATE_M := 40.0

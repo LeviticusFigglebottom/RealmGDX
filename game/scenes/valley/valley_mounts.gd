@@ -77,7 +77,7 @@ var talk_asked: Dictionary = {}      # "slot:topic" -> times asked (which of her
 var _master_goal := ""
 const DRAINS: Array[int] = [Field.Mat.SAND, Field.Mat.GRAVEL, Field.Mat.SCREE]      # rain runs through it: no mud there
 var _last_surface := -1
-var hoof_lies := &""                 # what lay on the ground ground_kind() was last asked of (WeatherActs.lies), "" on what is laid, in water and on ice
+var hoof_lies := &""                 # what lay on the ground hoof_ground() was last asked of (WeatherActs.lies), "" on what is laid, in water and on ice
 var _audio_bridge: WorldAudioBridge = null
 var _we_ice: ValleyWeIce = null
 var _host_cached: Node = null
@@ -539,8 +539,9 @@ func ground_kind(p: Vector3, on_road := false) -> StringName:
 		_host_cached = host
 		_host_lv = host as LivingValley
 	var lv := _host_lv
-	var lies := WeatherActs.lies(lv.session if lv != null else _session())      # the one answer, for a hoof as for a foot
-	hoof_lies = &""
+	var sess: ValleySession = lv.session if lv != null else _session()
+	var wsim: WeatherClimateSim = sess.weather_sim if sess != null else null
+	var snow := WeatherActs.snow01(sess)      # lying snow, whether or not the weather has consequences
 	var s := int(VoxelPalette.Surface.SOIL)
 	if lv != null and world != null:
 		if lv._in_dungeon:
@@ -552,9 +553,16 @@ func ground_kind(p: Vector3, on_road := false) -> StringName:
 			if _we_ice != null and _we_ice.carries(probe):
 				s = int(VoxelPalette.Surface.GLASS)
 			else:
-				s = under_weather(int(ValleyGround.surface_at(world, probe)), lies)
-				if s == int(VoxelPalette.Surface.MUD) and lies == WeatherActs.LIES_MUD and world.ground_mat_at(p.x, p.z) in DRAINS:
-					s = int(VoxelPalette.Surface.SOIL)               # (as PeopleVoice.ground_at has it under a foot)
+				var under := int(ValleyGround.surface_at(world, probe))
+				if under == int(VoxelPalette.Surface.SOIL) or under == int(VoxelPalette.Surface.GRASS):
+					if snow >= ValleyWeRoads.SNOW_FELT:
+						s = int(VoxelPalette.Surface.MUD) if WeatherActs.thaws(sess) else int(VoxelPalette.Surface.GRASS)
+					elif under == int(VoxelPalette.Surface.SOIL) and wsim != null and wsim.ground_soak_bps > 0 and wsim.systems_weather_enabled and not wsim.surface_precipitation_blocked and wsim.knob_consequences > 0.0 and WeatherActs.mire01(wsim) > 0.0:
+						s = int(VoxelPalette.Surface.MUD)
+					else:
+						s = under
+				else:
+					s = under
 	elif host != null and host.has_method(&"_resolve_valley_surface"):
 		s = int(host.call(&"_resolve_valley_surface", null, p + Vector3(0.0, 0.05, 0.0)))
 		if (s == int(VoxelPalette.Surface.SOIL) or s == int(VoxelPalette.Surface.GRASS)) and _paved(p):
@@ -562,8 +570,7 @@ func ground_kind(p: Vector3, on_road := false) -> StringName:
 	_last_surface = s
 	match s:
 		VoxelPalette.Surface.GRASS, VoxelPalette.Surface.LEAF, VoxelPalette.Surface.SOIL:
-			hoof_lies = lies
-			if lies in [WeatherActs.LIES_SNOW, WeatherActs.LIES_SLUSH, WeatherActs.LIES_DAMP]:
+			if snow >= ValleyWeRoads.SNOW_FELT or WeatherActs.lies(sess) == WeatherActs.LIES_DAMP:
 				return &"turf"                       # cloud WE: lying snow and wet earth take the ring out of a hoof
 			return &"dirt" if on_road or s == VoxelPalette.Surface.SOIL else &"turf"
 		VoxelPalette.Surface.STONE, VoxelPalette.Surface.METAL, VoxelPalette.Surface.GLASS, VoxelPalette.Surface.PANE:
@@ -573,20 +580,18 @@ func ground_kind(p: Vector3, on_road := false) -> StringName:
 		VoxelPalette.Surface.SEEP:
 			return &"water"
 		VoxelPalette.Surface.MUD:
-			hoof_lies = lies
 			return &"mud"
 	return &"dirt"
 
 
-## What the weather makes of bare ground `under` where `lies` lies on it, for a hoof (ground_kind) and for a foot (LivingValley._resolve_valley_surface). Slush is wet to the ear.
-static func under_weather(under: int, lies: StringName) -> int:
-	if under != int(VoxelPalette.Surface.SOIL) and under != int(VoxelPalette.Surface.GRASS):
-		return under
-	if lies == WeatherActs.LIES_SNOW:
-		return int(VoxelPalette.Surface.GRASS)
-	if lies == WeatherActs.LIES_SLUSH or lies == WeatherActs.LIES_MUD and under == int(VoxelPalette.Surface.SOIL):
-		return int(VoxelPalette.Surface.MUD)
-	return under
+## ... and as a hoof is heard on it (HorseVoice): no mud where the ground drains, as under a foot (PeopleVoice.ground_at), and `hoof_lies` told.
+func hoof_ground(p: Vector3, on_road := false) -> StringName:
+	var kind := ground_kind(p, on_road)
+	var soft := kind == &"mud" or _last_surface in [int(VoxelPalette.Surface.GRASS), int(VoxelPalette.Surface.LEAF), int(VoxelPalette.Surface.SOIL)]
+	hoof_lies = WeatherActs.lies(_session()) if soft else &""
+	if kind == &"mud" and hoof_lies == WeatherActs.LIES_MUD and world != null and world.ground_mat_at(p.x, p.z) in DRAINS:
+		return &"dirt"
+	return kind
 
 
 ## Wet ground raises no dust: water, mud, or rain (or snow) falling now.
@@ -2168,7 +2173,7 @@ func pasture(hb: HorseBody) -> String:
 		var a := TAU * float(i) / 12.0
 		var q := p + Vector3(sin(a), 0.0, cos(a)) * (3.0 if i % 2 == 0 else 7.0)
 		q.y = terrain.ground_y(q.x, q.z)
-		if ground_kind(q, terrain.on_road(q.x, q.z)) == &"turf" and not (hoof_lies == WeatherActs.LIES_DAMP and _last_surface == int(VoxelPalette.Surface.SOIL)):      # (damp earth is only soft, no grass grows on it)
+		if ground_kind(q, terrain.on_road(q.x, q.z)) == &"turf" and not (_last_surface == int(VoxelPalette.Surface.SOIL) and WeatherActs.lies(_session()) == WeatherActs.LIES_DAMP):      # (damp earth is only soft, no grass grows on it)
 			turf += 1
 	return "grass" if turf >= 5 else "bare"
 

@@ -546,7 +546,9 @@ func _rock_arch() -> void:
 		var up := pow(sin(a), 0.62)                     # steep legs, a flat back
 		pts.append(Vector3(cos(a) * half * lerpf(1.0, 0.86, up), -0.5 + (high + 0.5) * up, lean_v * sin(a) + rr(-0.12, 0.12)))
 		rs.append(lerpf(1.55, 0.72, pow(sin(a), 0.8)) * rr(0.90, 1.12) * (1.12 if t < 0.5 else 1.0))
+	strata = 0.9
 	limb(pts, rs, "stone", 9, 0.30)
+	strata = 0.0
 	for s2: float in [-1.0, 1.0]:                        # its feet: broad ledges, worn round
 		_stone(Vector3(half * s2, 0.35, 0), Vector3(1.75, 0.95, 1.95), 0.25, false)
 		_solid(Vector3(half * s2, high * 0.24, 0), Vector3(2.3, high * 0.5, 2.5))
