@@ -211,15 +211,33 @@ func _home(lv: LivingValley, carpet: GroundCarpet, bad: Dictionary) -> int:
 
 ## The fault itself, planted: it must be found.
 func _planted(rg: RegionPager, carpet: GroundCarpet, pages: Array) -> void:
-	var pid: Vector2i = pages[pages.size() - 1]
-	var f := RegionPageField.new()
-	f.setup_page(rg.design, pid, rg.seed_val, rg.use_native)
-	f.build_page()
-	var pr := RegionGrid.page_rect(pid)
+	# The page with the most ground truly under water, by its own field (dry ground beside a river has a level too). Until 29 December only
+	# the middle half of the last page was asked, and on seed 1 that is dry: the planted fault was not found, and the row proved nothing.
+	var f: RegionPageField = null
+	var pr := Rect2()
+	var deep := 0
+	var asked := 0
+	for pid: Vector2i in pages:
+		var f2 := RegionPageField.new()
+		f2.setup_page(rg.design, pid, rg.seed_val, rg.use_native)
+		f2.build_page()
+		var r2 := RegionGrid.page_rect(pid)
+		var n2 := 0
+		asked = 0
+		for z in range(int(r2.position.y) + 2, int(r2.end.y), 4):
+			for x in range(int(r2.position.x) + 2, int(r2.end.x), 4):
+				asked += 1
+				n2 += 1 if _deep(rg, f2, x, z, f2.surface_at(x, z)) > 0.3 else 0
+		if f == null or n2 > deep:
+			f = f2
+			pr = r2
+			deep = n2
+	print("     planted on the page at %s: %d places asked, %d of them deeper than 0.3 m" % [pr.position, asked, deep])
+	_ok(deep > 100, "PI1 planted, its page has water: %d of %d places" % [deep, asked])
 	var was := carpet.wade
 	carpet.wade = {}
 	var bad := {}
-	_small(carpet, rg, f, Rect2(pr.position + pr.size * 0.25, pr.size * 0.5), [], bad, {})
+	_small(carpet, rg, f, pr, [], bad, {})
 	carpet.wade = was
 	var n := _count(bad, "small drowned") + _count(bad, "small, of dry ground, in water")
 	_ok(n > 100, "PI1 planted, a carpet that asks nothing of the water: %d are found" % n)
