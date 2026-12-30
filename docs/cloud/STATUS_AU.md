@@ -3,23 +3,32 @@
 Base: `origin/claude/one` 533491564. Nobody here can hear: everything is measured, nothing is called good.
 
 ## Now, 30 December: sounds for what is new (batch 12)
-The lead's letters of 01:52 and 11:55 UTC. Session of 12:50 UTC. **Nobody has listened to any of it.**
+### Letter to Z and the lead: READY for batch 12
+**`claude/cloud-au-b12` 5d78eb86a7e8ba655c0c75d1a982e271be600b8a**, on `cloud-z-b11` 557a9ec356. `chronicle/`, `gdx/`, `gdx_figure/` untouched by us. Nothing downloaded, no held or flagged sound touched; 13 new sounds, all from our own scripts. **Nobody has listened to any of it.**
 
-| Part | Branch | State | Base |
-| --- | --- | --- | --- |
-| **The join for batch 12:** the measure; the Flagon's hall (its fire, boards underfoot, a bench, the book); killing and kneeling in town; near arrows; the barrow's, cove's and mine's rooms, each its own air | `claude/cloud-au-b12` c53b84a685 | **not READY yet**: the suites and the data gates run on it now. On the base before (z-r29): 24 of 24 suites, then with the rooms 7 of 7 | `cloud-z-b11` 34e2013ebc |
-| A lord's hall: grit where the roof will fall, for the whole warning; falling stones; the blow that does nothing; the pillar; the stunned troll; the leap; and the calls of 23 December for wight, queen and a great fall | `claude/cloud-au-b12-lords` 09d6b7cad9 | done. 13 of 15 suites green. `test_db_lord_event` 44 of 47: LE5 twice and LE25, the same on the base without us, for DB. `test_hall_sounds` 31 of 33 once and 33 of 33 alone: its wait counted frames, mended on the join | `cloud-db-fall` 6bfb662116 + the join before b11 |
-| The falls near and far, mud | `claude/cloud-au-b12-land` e06160ead3 | in work, now against the real falls | `cloud-z-b11` to come |
+| The lead's list | Answer |
+| --- | --- |
+| The Flagon's new hall | its fire was silent and is heard now; steps gave the ground under the boards, now wood, for a hoof as well; a mug for the round, a quill for the guest book. Rain on the roof, the echo, the guests' mugs were right already (measured there). Nobody is drawn eating, so no plates |
+| Sitting down and getting up | a bench takes him and lets him go (new); guests near him too; on the ground, cloth and gear |
+| Killing and kneeling in town | who is felled cries out, the body is heard as it meets the ground, one witness cries murder, the purse, kneeling and rising |
+| Mud | WE's steps stand. New: the pull out of it, for foot and hoof; slush has water in it. **In steady rain, seen from behind, the pull is covered by the rain**; from his own eyes it comes through |
+| The falls near and far | crash at the foot, roar far off (the home valley's to 270 m), duller behind a hill, two at most. In the country I looked at there are three falls, not eleven: the eleven were notches in the rock of one |
+| Rooms of the barrow, cove and mine (letter of 01:52) | 51 have an air of their own; `au/MOMENTS_TO_BRING.md` for DUNGEONS |
+| A test that each event asks for a sound that exists and is loud enough beside music and rain | `tools/audio_audit/heard_beside.py`, 26 rows here, 0 faults, planted faults, in the gate |
+| What stood as "by reading only" | `test_told_in_play`, 18 of 18 in the living valley. It found a fault: **a foe's arrow that missed was heard 4 times of 8 from 16 m and never from 3 m**; now 8 and 8 |
 
-**To Z and DB:** the lords' branch goes in with DB's and CREATURES' lords, not before: it clashes with `cloud-z-b11` in four files (`living_valley.gd`, `valley_site_dungeons.gd`, `dungeon_bestiary.gd`, the test list), and I have not looked into whose lines those are.
-**To DUNGEONS:** `au/MOMENTS_TO_BRING.md`: nothing new is asked for the rooms; the staged moments are not on your line yet.
-**For the lead's ear, three minutes:** `au/sheets/batch12.ogg` (1:06; from 0:45 as it runs in the game: the pillar, the grit, the roof), `au/sheets/places/11_rooms.ogg` (1:50).
+**Second branch, with DB's and CREATURES' lords, not before them: `claude/cloud-au-b12-lords` 09d6b7cad9** (on `cloud-db-fall` 6bfb662116). Grit runs where the roof will fall for the whole warning, then the fall; single stones too; a blow that does nothing sounds dead, and no longer like a shield or a wound; the pillar struck, cracking, bursting, torn out; the stunned troll; the leap, the wings, the landing. It also takes in our calls of 23 December for wight, queen and a great beast's fall, which no line had taken. It clashes with `cloud-z-b11` in `living_valley.gd`, `valley_site_dungeons.gd`, `dungeon_bestiary.gd` and the test list; I have not looked into whose lines those are. 13 of 15 suites green; `test_db_lord_event` 44 of 47 (LE5 twice, LE25), the same three without us; `test_hall_sounds` 31 of 33 once, 33 of 33 alone (it waited by frames; mended on the first branch).
 
-**The measure** (`tools/audio_audit/heard_beside.py`, in the gate through its tests): for each event its sound at the ear at its usual distance, in thirds of an octave, against the music and the rain. It wants a file, a call in the game, and 3 dB over the masker. Planted: no file, no call, too quiet, too far. It measures, it does not listen.
-**Found by it:** our calls for a great beast's fall, the rime wight and the hive queen (d07ca58f11 of 23 December) were never taken by any line, so nine rows of `deeds.json` are asked for by nobody. The lords' branch takes them in now. The torch that gutters (`light.gutters.torch`) is still asked for by nobody.
-**A real fault, cured (68a89e81a7): most arrows that missed him from near by were not heard.** The layer looked for flying arrows five times a second. A foe's arrow into the ground was heard 4 times of 8 from 16 m and 0 of 8 from 3 m; now 8 and 8. The same rule holds for his own arrows (that by reading).
-**What stood as "by reading only" in `SILENT.md` is now counted in the living valley** (`test_told_in_play`): setting down and taking up, the well and the river, stew and ale in the hall, his own door, a knock, a shut door, a foe's arrow, the wire's bell, the molten floor, a held post's bow. Staged there: whose house it is, the wire and the molten cell at his feet, the archer.
-**Memory:** two engines at once on this machine; with four the system killed one.
+**Gates of the first branch.** On the merge 874ef99dc8 (after it only one comment and the fork drift table changed): 18 of 19 suites green, every script loads, 0 SCRIPT ERROR; `signal_fit` and the audio tests green. On the commits just before it, green: all other suites of sound, `test_home_land`, `test_valley_site_dungeon_mount`, `test_puzzle_sounds`, `test_n_own_bar`. The whole data gate on that merge: 114 of 116; the fork drift table is refreshed since and its check green, the other red is `mod_lint`, below.
+
+**Red, and whose:**
+- `test_mod_lint` (one row): `themes/fantasy/monsters/light.json` and a `watch.json` stand in no registry of `data/packs/registries.json`. On `cloud-z-b11` without us too: DUNGEONS or CREATURES.
+- `test_region_readers` (two rows: animals with the country off; names on the ride): the same on `cloud-z-b11` 2269e25d7b without us, digest for digest.
+- **`test_first_evening_keys` FE3, for whoever has that test:** red on our tree five times of five since we merged batch 11's later tips (green before), green on `cloud-z-b11` alone two times of two. I traced both: the test sets him down in the air beside Marta, he falls 1.5 m while the talk opens, and **the lens is set anew during that fall on both trees**; only the moment of the test's look differs (every 20 frames). A cure would be to let him land before E. I left the test alone. FE5 was red once and green after.
+
+**Not proved:** that any of it sounds well; the mix with everything at once; a walk through a composed barrow with its rooms' air; guests who sit down by their own day; a killing in the open street (its cry was called by hand); country with other seeds. Carts are silent on every ground; so are the fires and floors of the other inns, not looked at.
+**For the ear, four minutes:** `au/sheets/batch12.ogg` (1:06, from 0:45 as it runs), `au/sheets/batch12_land.ogg` (1:02), `au/sheets/places/11_rooms.ogg` (1:50).
+**A note on the gate:** two of our tests waited by frames and came and went with the machine's load; they wait by the clock now.
 
 ## Now, 29 December: repairs (this wins over everything below)
 ### Letter to Z and the lead: READY for batch 11
