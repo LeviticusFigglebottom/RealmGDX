@@ -1,7 +1,7 @@
-# Result 1230_164551_worldgen_gt3 (part, 11 to come, 17:04 UTC, by GT3)
+# Result 1230_164551_worldgen_gt3 (part, 10 to come, 17:06 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try1 @ 94544f55e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_every_script_loads.again, test_n_city_day, test_quarter_edge_places, test_quarters, test_region_pages, test_settlement_animals, test_settlement_dress, test_settlement_looks, test_settlement_placement, test_settlement_services, test_settlement_voice.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_n_city_day, test_quarter_edge_places, test_quarters, test_region_pages, test_settlement_animals, test_settlement_dress, test_settlement_looks, test_settlement_placement, test_settlement_services, test_settlement_voice.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 (row MY_STRAY_FILE_not_the_commit) **test_every_script_loads, first run: red by my fault, not the commit's.** A script of mine (zz_gt3_falls_solve.gd) lay in the tree from an earlier request on the slopes. It is out; the row `.again` is the commit's verdict.
 
@@ -78,11 +78,12 @@ PLACE s4 Haliwick, a town of 173
 SUMMARY 3 passed, 1 failed
 ```
 
-0 pass, 2 not; SCRIPT ERROR lines 1; leaks at exit: none
+1 pass, 2 not; SCRIPT ERROR lines 1; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | MY_STRAY_FILE_not_the_commit | **red** | 151 | 3.0 | 2 |
+| test_every_script_loads.again | PASS | 146 | 3.0 | 2 |
 | test_who_stands_where_seeds_1_2_3_4 | **red** | 228 | 3.2 | 1 |
 
 MY_STRAY_FILE_not_the_commit:
