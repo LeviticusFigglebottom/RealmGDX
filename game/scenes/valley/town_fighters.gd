@@ -624,7 +624,7 @@ func _alarm(rec: Dictionary, victim: ValleyResidents.Agent, killing := false) ->
 	if mourner != null and runs.has(mourner.eid):
 		var back := _run(mourner, _beside(victim.pos, mourner.pos), "kneel")
 		back["body"] = victim.pos
-	var hall := _in_hall(victim.pos)
+	var hall := _in_hall(victim.pos) and not planted_sit_on
 	for x: ValleyResidents.Agent in near:
 		var id := _pid(x)
 		var d := x.pos.distance_to(hero)
