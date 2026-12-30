@@ -1,22 +1,20 @@
 {
  "format": "realm.town_year",
  "schema_version": 1,
- "doc": "Cloud PR: what the people of the town say of its own cradles, burials and new hearths (game/world/townlife/town_year.gd), one a day, unasked. {who}: the given name; {age}: in years, in words of their own (\"seventy\"). Kinds: girl, boy, twins; child (a burial under fifteen), grown, old (sixty and more); hearth (somebody moves out into a house of their own, and not alone).",
- "girl": [
-  "It's a girl, two doors from us. {who}. We've all heard her. She has a good deal to say already.",
-  "They've had a girl in the back lane. {who}! After the aunt, so that the aunt will stop asking.",
-  "There's a {who} more in this town since yesterday. She was looked at by eleven people before noon, and slept.",
-  "You'll have heard the noise. That's {who}. She's a day old, and she's cross about something."
- ],
- "boy": [
-  "They've had a boy over the way. {who}. He looks like his grandfather. They all do, at first.",
-  "It's a boy! {who}, they've called him. The father went round telling people who had been there.",
-  "There's a new one at the end of our row. {who}. He has hands like shovels. Somebody's pleased.",
-  "I was up half the night with my neighbour. It's a boy, and he's {who}, and I'm told that I may sleep now."
+ "doc": "Cloud PR: what the people of the town say of its own cradles, burials and new hearths (game/world/townlife/town_year.gd), one a day, unasked. {who}: the first name; {age}: in years, in words of their own (\"seventy\"). Kinds: cradle (names here belong to nobody's sex, so no he or she), twins; child (a burial under fifteen), grown, old (sixty and more); hearth (somebody moves out into a house of their own, and not alone).",
+ "cradle": [
+  "There's a new one two doors from us. {who}. We've all heard. There's a good deal to say already, it seems.",
+  "They've a cradle in the back lane again. {who}! After the aunt, so that the aunt will stop asking.",
+  "There's a {who} more in this town since yesterday. Looked at by eleven people before noon, and slept.",
+  "You'll have heard the noise. That's {who}. One day old, and cross about something.",
+  "They've a little one over the way. {who}. Looks like the grandfather. They all do, at first.",
+  "The baker's row has a new one. {who}, they've said. The father went round telling people who had been there.",
+  "There's a new one at the end of our row. {who}. With hands like shovels. Somebody's pleased.",
+  "I was up half the night with my neighbour. {who} is here now, and well, and I'm told that I may sleep."
  ],
  "twins": [
   "Two! At once! They'd one cradle and one name ready. {who} got the name. The other's still waiting.",
-  "Have you heard? Twins. {who}, and {who}'s brother or sister, I couldn't get near enough to see."
+  "Have you heard? Twins. {who}, and one who looks just like {who}. They've tied a thread round a foot."
  ],
  "child": [
   "They've buried {who} this morning. {age}. I baked too much, and took it round, and nobody knew where to put it.",

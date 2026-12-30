@@ -8,7 +8,7 @@ extends SceneTree
 ##   godot --headless --path game --script res://tests/pr/test_town_year.gd   (exit = failures)
 
 const U := preload("res://people/tests/t_util.gd")
-const KINDS := ["girl", "boy", "twins", "child", "grown", "old", "hearth"]
+const KINDS := ["cradle", "twins", "child", "grown", "old", "hearth"]
 
 
 class Ch extends RefCounted:
@@ -85,6 +85,6 @@ func _go() -> void:
 		var kinds := {}
 		for k: Variant in seen.values():
 			kinds[k] = int(kinds.get(k, 0)) + 1
-		u.check(ok and said.size() >= 20 and kinds.has("hearth") and (kinds.has("girl") or kinds.has("boy")) and (kinds.has("old") or kinds.has("grown")) and not said.any(func(t: String) -> bool: return t.contains("{")),
+		u.check(ok and said.size() >= 20 and kinds.has("hearth") and kinds.has("cradle") and (kinds.has("old") or kinds.has("grown")) and not said.any(func(t: String) -> bool: return t.contains("{") or t.contains(" of B") or t.length() > 160),
 			"TY04 a real town's year is told", [said.size(), kinds, said.slice(0, 5)])
 	quit(u.finish())

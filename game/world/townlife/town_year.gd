@@ -20,7 +20,7 @@ static func doc() -> Dictionary:
 	return ThemeData.table(SUB)
 
 
-## The town's news of the last days, the oldest first: [{id, kind (girl, boy, twins, child, grown, old, hearth), who, age, day}].
+## The town's news of the last days, the oldest first: [{id, kind (cradle, twins, child, grown, old, hearth), who, age, day}].
 static func rows(ch: Object, home: int, today: int) -> Array:
 	var out: Array = []
 	if ch == null or not ch.has_method(&"events_since"):
@@ -33,10 +33,10 @@ static func rows(ch: Object, home: int, today: int) -> Array:
 		var age := int(e.get("age", 0))
 		var kind := "hearth"
 		if k == BIRTH:
-			kind = "twins" if int(e.get("many", 1)) > 1 else ("girl" if int(e.get("sex", 0)) == 1 else "boy")
+			kind = "twins" if int(e.get("many", 1)) > 1 else "cradle"
 		elif k == DEATH:
 			kind = "child" if age < 15 else ("old" if age >= 60 else "grown")
-		out.append({"id": int(e["id"]), "kind": kind, "who": String(e["who"]), "age": age, "day": day})
+		out.append({"id": int(e["id"]), "kind": kind, "who": String(e["who"]).get_slice(" of ", 0), "age": age, "day": day})      # neighbours say the first name
 	return out
 
 
