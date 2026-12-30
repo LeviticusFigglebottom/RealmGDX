@@ -940,6 +940,7 @@ $godotSuites = @(
     # Cloud U, the open country: the Chronicle's parties on its roads, the places war makes, and both met by keys (REALM_REGION=1 by the test).
     @{ Name = "test_road_routes"; Script = "res://tests/roadlife/test_road_routes.gd" },
     @{ Name = "test_country_rumours"; Script = "res://tests/rumours/test_country_rumours.gd" },
+    @{ Name = "test_howe_rumour"; Script = "res://tests/rumours/test_howe_rumour.gd" },
     @{ Name = "test_lost_people"; Script = "res://tests/people/test_lost_people.gd" },
     @{ Name = "test_world_errands"; Script = "res://tests/roadlife/test_world_errands.gd" },
     @{ Name = "test_errand_met"; Script = "res://tests/roadlife/test_errand_met.gd" },
@@ -1562,6 +1563,7 @@ $godotSuites = @(
     @{ Name = "test_site_composer"; Script = "res://world/dungeons/tests/test_site_composer.gd" },
     @{ Name = "test_site_late_ways"; Script = "res://world/dungeons/tests/test_site_late_ways.gd" },
     @{ Name = "test_site_made"; Script = "res://world/dungeons/tests/test_site_made.gd" },
+    @{ Name = "test_site_way_out"; Script = "res://world/dungeons/tests/test_site_way_out.gd" },
     @{ Name = "test_slain_stay_down"; Script = "res://world/dungeons/tests/test_slain_stay_down.gd" },
     @{ Name = "test_db_lords_owe"; Script = "res://world/dungeons/db/tests/test_db_lords_owe.gd" },
     @{ Name = "test_db_posts"; Script = "res://world/dungeons/db/tests/test_db_posts.gd" },

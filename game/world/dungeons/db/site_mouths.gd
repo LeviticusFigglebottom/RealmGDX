@@ -60,6 +60,8 @@ static func heads(region_plan: Dictionary, roster: Dictionary) -> Dictionary:
 		if laid.has(String(rec.site_id)):
 			rec["preset"] = String(laid[String(rec.site_id)])
 		out[String(rec.site_id)] = SiteDungeonPlanner.head(rec)
+		if String(rec.get("preset", "")).begins_with(SiteComposer.HEAD):
+			(out[String(rec.site_id)] as Dictionary)["made"] = String(rec.preset)
 	return out
 
 
