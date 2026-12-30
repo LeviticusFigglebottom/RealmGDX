@@ -109,7 +109,7 @@ static func stroke_t(gone: float, total: float) -> float:
 
 
 static func swing_s(total: float) -> float:
-	return clampf(total * 0.25, SWING_QUICK_S, SWING_S)
+	return clampf(total * 0.23, SWING_QUICK_S, SWING_S)
 
 
 func visor(light: String) -> void:

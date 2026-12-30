@@ -126,13 +126,14 @@ func _off(a: PackedVector3Array, b: PackedVector3Array) -> float:
 
 
 ## The six of game/tests/ui/test_boss_signs.gd that fall too quickly for words, at the time they have there, and every lord's strokes at
-## the shortest of them.
+## the shortest any lord's stroke may have (`tell_s` in data/dungeons/db/bosses.json).
 func _told_in_time(lords: Array[String]) -> void:
 	var rows: Array = [["smugglers", "rear", 1.0, 0.66], ["smugglers", "rear2", 1.0, 0.66], ["boss_goblin_warchief", "rear2", 1.0, 0.74], ["boss_den_mother", "rear2", 1.0, 0.70], ["boss_thorn_queen", "rear2", 1.0, 0.69]]
+	var least := float((DbBossBook.rules().tell_s as Array)[0])
 	for id in lords:
 		for c: Array in [["rear", 1.0], ["rear2", 1.0], ["blow", 0.5]]:
 			if (CreatureLibrary.spec_of(id)["clips"] as Dictionary).has(c[0]):
-				rows.append([id, c[0], c[1], 0.66])
+				rows.append([id, c[0], c[1], least])
 	var short: Array = []
 	var was := 0
 	for r: Array in rows:
@@ -144,7 +145,8 @@ func _told_in_time(lords: Array[String]) -> void:
 		LordShow.planted_slow = false
 	_ok("TOLD", "a quick blow is told by the body: it stands clear %.1f s before it strikes" % LordShow.CLEAR_S, short.is_empty(), "%d strokes; %s" % [rows.size(), short])
 	_ok("TOLD", "planted: spread over its time, most are not", was > rows.size() / 4, "%d of %d" % [was, rows.size()])
-	print("  and quicker still: the thorn queen's sweep on the hardest delve, 0.52 s: %.2f; 0.44 s: %.2f" % [_stands_clear("boss_thorn_queen", "rear2", 1.0, 0.52), _stands_clear("boss_thorn_queen", "rear2", 1.0, 0.44)])
+	var quicker := _stands_clear("boss_thorn_queen", "rear2", 1.0, least - 0.1)
+	_ok("TOLD", "planted: a tenth of a second less than that and it is not", quicker < LordShow.CLEAR_S - 0.011, "%.2f s" % quicker)
 
 
 ## {top, left, right}: metres, over all of a body at one moment; the sides only above the knee of a man.
