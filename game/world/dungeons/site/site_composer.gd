@@ -68,6 +68,9 @@ static func compose(C: Dictionary, idea: String, seed_v: int) -> Dictionary:
 			rooms[nm] = _room(G, s, row, deep, bool(flips[li]))
 			(by_beat.get_or_add(String(s.beat), []) as Array).append(nm)
 		var edges: Array = []
+		if int(G.get("rough", 0)) > 0:                           # (props and rock take from the height of the least room too)
+			for r0: Dictionary in rooms.values():
+				r0["ceil"] = maxi(int(r0.ceil), 48)
 		for e0: Dictionary in A.edges:
 			var e := _turned(e0, deep, A.rooms) if bool(flips[li]) else e0.duplicate(true)
 			if e.has("lock"):
@@ -439,6 +442,8 @@ static func _dress(rm: Dictionary, doors: Array, kept: Array, R: SiteRng) -> voi
 						out.append(["inlay", p[0], p[1], cx, cz])
 				_:                                                  # a carpet, a gutter: along the longer way, between its two ways if they face
 					var long_x := hx >= hz
+					if what == "runner" and rm.has("steps"):          # the lord's: from the foot of the stair to where he waits
+						long_x = String((rm.steps as Dictionary).side) in ["e", "w"]
 					var inset := 14
 					var a0 := (cx - hx if long_x else cz - hz) + inset
 					var a1 := (cx + hx if long_x else cz + hz) - inset
@@ -449,8 +454,8 @@ static func _dress(rm: Dictionary, doors: Array, kept: Array, R: SiteRng) -> voi
 							break
 					if long_x:
 						out.append([what, a0, across - 13, a1, across + 13])
-					elif what == "runner":                          # (the carpet's pattern runs along x only: a line of brass instead)
-						out.append(["inlay", across, a0, across, a1])
+					elif what == "runner":
+						out.append([what, across - 13, a0, across + 13, a1])
 		elif String(q[1]) == "c":
 			var x := cx - hx + int(2.0 * hx * float(q[2]))
 			var z := cz - hz + int(2.0 * hz * float(q[3]))

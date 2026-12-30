@@ -260,13 +260,13 @@ static func _bearer(h: Hand, tall: int, lit: bool) -> void:
 	h.ball(0.0, top + w * 0.6, 0.0, w * 0.55, w * 0.72, w * 0.55, &"dplaster")
 	var f := roundi(w * 0.5)
 	if h.wants:                                                # the dark under the hood is a hollow, not two rows of squares
-		h._fine().ball(0.0, top + w * 0.55, w * 0.34, w * 0.36, w * 0.46, w * 0.3, &"hollow")
+		h._fine().ball(0.0, top + w * 0.55, w * 0.27, w * 0.38, w * 0.48, w * 0.24, &"hollow")
 		var rim: Array[Vector3] = []
 		for i in 11:
 			var a := TAU * i / 10.0
-			rim.append(Vector3(sin(a) * w * 0.4, top + w * 0.55 + cos(a) * w * 0.56, w * (0.5 + 0.12 * cos(a))))
+			rim.append(Vector3(sin(a) * w * 0.4, top + w * 0.57 + cos(a) * w * 0.52, w * (0.38 + 0.08 * cos(a))))
 		for i2 in 10:
-			h.rod(rim[i2], rim[i2 + 1], w * 0.1, &"dplaster")
+			h.rod(rim[i2], rim[i2 + 1], w * 0.13, &"dplaster")
 	for y3: int in range(0) if h.wants else range(roundi(top + w * 0.25), roundi(top + w * 0.95)):       # a hood, and a dark where the face was
 		for u3 in range(-maxi(1, w / 4), maxi(1, w / 4) + 1):
 			h.dot(u3, y3, f, &"dark")
@@ -606,15 +606,18 @@ static func _cloth(h: Hand, y0: int, wide: int, long: int) -> void:
 
 static func _runner(b: Variant, rm: Dictionary, q: Array) -> void:
 	var fy := int(rm.fy)
-	var mid := (int(q[2]) + int(q[4])) / 2.0
-	for x in range(int(q[1]), int(q[3])):
-		for z in range(int(q[2]), int(q[4])):
-			var side := mini(z - int(q[2]), int(q[4]) - 1 - z)
+	var along_x := int(q[3]) - int(q[1]) >= int(q[4]) - int(q[2])
+	var lo := Vector2i(int(q[1]), int(q[2])) if along_x else Vector2i(int(q[2]), int(q[1]))
+	var hi := Vector2i(int(q[3]), int(q[4])) if along_x else Vector2i(int(q[4]), int(q[3]))
+	var mid := (lo.y + hi.y) / 2.0
+	for x in range(lo.x, hi.x):                                # x runs along it, z across, whichever way it lies
+		for z in range(lo.y, hi.y):
+			var side := mini(z - lo.y, hi.y - 1 - z)
 			var worn := absf(z - mid) < 5.0 + 3.0 * VoxelVolume.value_noise(x / 9.0, z / 9.0, 4) and VoxelVolume.value_noise(x / 6.0, z / 5.0, 9) > 0.35
-			if worn or VoxelVolume.value_noise(x / 14.0, z / 8.0, 21) > 0.86 or not bool(b.solid(x, fy - 1, z)):
+			if worn or VoxelVolume.value_noise(x / 14.0, z / 8.0, 21) > 0.86 or not bool(b.solid(x if along_x else z, fy - 1, z if along_x else x)):
 				continue
 			var diamond := absi(posmod(x, 28) - 14) + absi(roundi(z - mid))
-			b.put(x, fy - 1, z, &"rug", 0 if side < 2 or diamond in [8, 9] else (3 if side == 3 or diamond < 3 else 1))
+			b.put(x if along_x else z, fy - 1, z if along_x else x, &"rug", 0 if side < 2 or diamond in [8, 9] else (3 if side == 3 or diamond < 3 else 1))
 
 
 static func _inlay(b: Variant, rm: Dictionary, q: Array) -> void:

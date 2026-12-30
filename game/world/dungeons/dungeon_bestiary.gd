@@ -144,6 +144,7 @@ var delve: Dictionary = {}
 ## Cloud DB: bodies that stand here beside the faction (rows in the layout's shape, set before setup: the barrow's king,
 ## DbBarrow.guests). They fight like the rest; the faction's plan, its layout hash and its save know nothing of them.
 var guests: Array = []
+var took := {}                          # what each part of setup took, in microseconds (ValleySiteDungeons.step_ms)
 
 
 ## Builds the occupants of `built` (DungeonGrammar.build) on the stand cells of `reach`. `world_base` and `off`
@@ -185,12 +186,19 @@ func setup(built: Dictionary, reach: Dictionary, p_seed: int, p_world_base: Vect
 			if _walls.get_voxel(mid.x, mid.y, mid.z) != 0:
 				paths.shut_door(String(bk.id), lo, hi)
 	add_to_group(PROJECTILE_GROUP)
+	var at := [Time.get_ticks_usec()]
+	var lap := func(what: String) -> void:
+		took[what] = Time.get_ticks_usec() - int(at[0])
+		at[0] = Time.get_ticks_usec()
 	var pal := MonsterPalette.new(monster_data.palette_groups)
 	_build_arenas(built, pal)
+	lap.call("arenas")
 	_spawn_occupants()
+	lap.call("bodies")
 	_vol = null
 	if build_visuals:
 		_build_visuals(pal)
+	lap.call("looks")
 	return summary()
 
 
