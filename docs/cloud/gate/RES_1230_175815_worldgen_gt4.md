@@ -1,10 +1,11 @@
-# Result 1230_175815_worldgen_gt4 (part, 18:38 UTC, 2 to come)
+# Result 1230_175815_worldgen_gt4 (part, 18:43 UTC, 2 to come)
 - branch: claude/prod-worldgen-four-try7; run on 4ea6b4d3; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 2 pass, 0 not green; SCRIPT ERROR 0
 
-**GT4 has test_who_stands_where, test_hamlet_hours and test_town_inn_bed twice (seed=1 let=1; seed=2 let=1).** To come: the last three.
+**GT4 has test_who_stands_where, test_hamlet_hours and test_town_inn_bed twice (seed=1 let=1; seed=2 let=1).** To come: the inn beds.
 
-- **test_who_stands_where: green, 4 of 4.** Osemar still has nobody with the beasts at 08 (one at 17); test_hamlet_hours (HH5) will say whether that is what it asks. Whole output:
+- **test_hamlet_hours: green, 13 of 13. HH5 is cured** (on try5 Osemar had nobody with the beasts in the morning).
+- **test_who_stands_where: green, 4 of 4.** The table shows nobody with Osemar's beasts at 08 (one at 17), but HH5 is content with the morning as a whole. Whole output:
 ```
 PLACE s1 Fenunmere, a hamlet of 9
   08    7 out of doors; most at one thing: 2 at the smithy; { work: 4, on the way: 2, home (in): 1, beasts: 1, inn (in): 1 }
