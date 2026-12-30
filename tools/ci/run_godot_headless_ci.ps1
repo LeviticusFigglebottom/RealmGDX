@@ -1655,6 +1655,11 @@ $godotSuites = @(
     @{ Name = "test_n_household_page"; Script = "res://scenes/valley/n/tests/test_n_household_page.gd" },
     @{ Name = "test_n_household_e2e"; Script = "res://scenes/valley/n/tests/test_n_household_e2e.gd" },
     @{ Name = "test_n_household_home_e2e"; Script = "res://scenes/valley/n/tests/test_n_household_home_e2e.gd" },
+    # lane N, the heirs at a death (rules, then by keys in an Ironman journey), the hound over a load, the pen by his own house (5 to 15 min each).
+    @{ Name = "test_n_heirs"; Script = "res://scenes/valley/n/tests/test_n_heirs.gd" },
+    @{ Name = "test_n_heirs_e2e"; Script = "res://scenes/valley/n/tests/test_n_heirs_e2e.gd" },
+    @{ Name = "test_n_hound_e2e"; Script = "res://scenes/valley/n/tests/test_n_hound_e2e.gd" },
+    @{ Name = "test_n_home_pen_e2e"; Script = "res://scenes/valley/n/tests/test_n_home_pen_e2e.gd" },
     # lane N, the wishes of the second month: their rules (1 min), then by keys in a village (house, estate, cart, wood, shop) and the estate in Belorgard (5 to 20 min each).
     @{ Name = "test_n_wishes"; Script = "res://scenes/valley/n/tests/test_n_wishes.gd" },
     @{ Name = "test_n_wish_house_e2e"; Script = "res://scenes/valley/n/tests/test_n_wish_house_e2e.gd" },

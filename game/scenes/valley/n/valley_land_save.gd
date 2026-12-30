@@ -132,6 +132,7 @@ static func make_slot(rec: Dictionary) -> Dictionary:
 	ValleyHands.put(out, rec)
 	ValleyUpland.put(out, rec)
 	ValleyUpland.put(out, rec, CountryPines.KEY)
+	HomePen.put(out, rec)
 	return out
 
 
@@ -154,6 +155,7 @@ static func read_slot(d: Dictionary) -> Dictionary:
 	ValleyHands.take(out, d)
 	ValleyUpland.take(out, d)
 	ValleyUpland.take(out, d, CountryPines.KEY)
+	HomePen.take(out, d)
 	return out
 
 
@@ -215,6 +217,7 @@ static func validate_slot(d: Dictionary) -> String:
 			return "stands must name places of two whole numbers"  # l10n: ok (a save's fault, for the log)
 	var bad := ValleyOrders.validate(d)
 	bad = bad if bad != "" else ValleyHands.validate(d)
+	bad = bad if bad != "" else HomePen.validate(d)
 	return bad if bad != "" else ValleyUpland.validate(d) + ValleyUpland.validate(d, CountryPines.KEY)
 
 

@@ -304,7 +304,7 @@ func _place_pets(slot: int) -> void:
 		var p: Dictionary = pets[pk]
 		if String(p.get("mode", "follow")) == "stay" and p.get("at") is Array and not planted_lost_spot:
 			pet_pos[key] = _ground(Vector3(float(p["at"][0]) / 1000.0, 0.0, float(p["at"][1]) / 1000.0))      # where he was told to stay
-		elif not pet_pos.has(key):
+		elif not pet_pos.has(key) or pet_pos[key].distance_to(a.global_position if a != null else table_pos) > float(sec("pets").get("follow_m", 2.2)) + PET_REST_M:      # (left where another moment had it)
 			var base: Vector3 = a.global_position if a != null else table_pos
 			pet_pos[key] = _ground(base + Vector3(1.5 + float(i), 0.0, 1.5))
 		i += 1
@@ -1415,6 +1415,11 @@ func call_pets(slot: int) -> int:
 	return n
 
 
+const PET_REST_M := 1.2
+## Planted fault for the tests: a pet at heel trots round whoever turns to it, always out of reach, as it did.
+static var planted_circles := false
+
+
 func _move_pets(slot: int, dt: float) -> void:
 	var a := _actor(slot)
 	if a == null or world == null:
@@ -1423,6 +1428,7 @@ func _move_pets(slot: int, dt: float) -> void:
 	var follow := float(pd.get("follow_m", 2.2))
 	var speed := float(pd.get("run_mps", 5.5))
 	var sulk := float(pd.get("sulk_hunger", 90.0))
+	var still := Vector2(a.velocity.x, a.velocity.z).length() < 0.3
 	var i := 0
 	for pk: Variant in pets(slot).keys():
 		var p := pets(slot)[pk] as Dictionary
@@ -1432,6 +1438,8 @@ func _move_pets(slot: int, dt: float) -> void:
 			var goal := a.global_position + (a.global_transform.basis.z * follow) + a.global_transform.basis.x * (0.8 * float(i))
 			var to := Vector3(goal.x - at.x, 0.0, goal.z - at.z)
 			var d := to.length()
+			if still and Vector2(at.x - a.global_position.x, at.z - a.global_position.z).length() <= follow + PET_REST_M and not planted_circles:
+				d = 0.0            # he stands, and it is by him: it does not trot round him as he turns, so that he can step up to it
 			if d > 40.0:
 				at = goal
 			elif d > 0.4:
