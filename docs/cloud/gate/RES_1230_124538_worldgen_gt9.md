@@ -4,6 +4,9 @@
 
 **Point 5, whole. Taken by GT9, 12:50 UTC: test_parish, test_snow_cover, test_lay_work, test_place_ground, test_place_room, test_kept_ground_newer, test_pass_pages_kept.** What is not named here is free. **GT4: you named points 1 and 5 at 12:49, eighteen suites; point 5 runs here from 12:50 on, so please keep point 1 and leave these seven out.** Those you had begun by then: both rows count.
 
+- **Point 5, the times (two or three games beside each other):** test_parish 285 s, test_snow_cover 84 s, test_lay_work 177 s, test_place_ground 313 s, test_kept_ground_newer 370 s, test_pass_pages_kept 448 s, test_place_room 944 s. **None comes near half an hour; the longest is test_place_room with 16 minutes.** All seven may stay in the list.
+- **Six green, one red: test_place_room, ONE place of 545:** `place_hillfort_-544_-352` in seed 13 stands 0.9 m over its land. 545 places of 86 kinds in 40 countries were looked at; the troll bridge and the toll bridge were never met. The base 7d0542febb runs now. On 580f8a80 the suite was red in every block of seeds (GT11).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_parish | d04094e8 | pass | 285 | 3.3 | 0 |
