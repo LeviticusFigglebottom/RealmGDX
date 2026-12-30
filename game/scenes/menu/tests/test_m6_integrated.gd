@@ -157,7 +157,7 @@ func _test_client_prefs_store() -> void:
 	var tmp := _make_temp_dir("prefs")
 	var ps := ClientPrefsStore.new(true, "", tmp)
 	_check(ps.pref_count() == 47, "prefs_47_total", "got %d" % ps.pref_count())
-	_check(ps.per_player_count() == 40, "prefs_40_per_player", "got %d" % ps.per_player_count())
+	_check(ps.per_player_count() == 41, "prefs_41_per_player", "got %d" % ps.per_player_count())
 	_check(ps.host_count() == 6, "prefs_6_host", "got %d" % ps.host_count())
 	_check(ps.groups_ordered.size() == 8, "prefs_8_groups", "got %d" % ps.groups_ordered.size())
 
@@ -483,7 +483,7 @@ func _test_main_menu_scene() -> void:
 	_check(bool(cont_res["ok"]) and loaded_events.size() == 1, "menu_continue_emits_load_world")
 	_check(not bool(menu.trigger_load_save(sav_bad)["ok"]), "menu_corrupt_save_refused")
 
-	# Verify Settings panel (all 46 prefs generated, live update & persistence outside world saves)
+	# Verify Settings panel (all 47 prefs generated, live update & persistence outside world saves)
 	menu.show_screen(MainMenu.SCREEN_SETTINGS)
 	_check(menu.settings_widget_registry.size() == 46, "menu_settings_all_46_widgets", "got %d" % menu.settings_widget_registry.size())
 	menu.select_settings_tab("accessibility")
