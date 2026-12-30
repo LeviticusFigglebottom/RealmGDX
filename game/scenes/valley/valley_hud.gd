@@ -312,6 +312,10 @@ func vitals_opacity() -> float:
 	return _vitals_alpha
 
 
+func words_shown() -> String:                    # as they stand on the screen, without the first key's cap
+	return _prompt_lbl.text if _prompt_lbl != null and is_prompt_visible() else ""
+
+
 func is_prompt_visible() -> bool:
 	return _prompt_panel != null and _prompt_panel.visible
 
@@ -485,13 +489,14 @@ func clear_prompt() -> void:
 
 
 var _prompt_epoch := 0
+var _seat_words := ""        # the sit key's by a bench, beside a prompt another system has put up (the barrel's by the Flagon's tables)
 
 ## Splits "[@interact] Talk to Marta" into the key cap (the key or pad button bound now) and the words.
 func _apply_prompt(raw: String) -> void:
 	_prompt_text = raw.strip_edges()
 	if _prompt_lbl != null:
 		var key := ""
-		var words := _prompt_text
+		var words := _prompt_text + ("   " + _seat_words if _seat_words != "" and _manual_prompt_active and _prompt_text != "" else "")
 		if words.begins_with("["):
 			var close := words.find("]")
 			if close > 1:
@@ -1596,6 +1601,10 @@ func _sync_prompt() -> void:
 	asked += 1
 	_ask_at = actor.global_position
 	_ask_yaw = _look_yaw(p, actor)
+	var seat := ValleySeats.key_words(p) if _manual_prompt_active and not _in_dungeon else ""
+	if seat != _seat_words:
+		_seat_words = seat
+		_apply_prompt(_prompt_text)
 	# Auto proximity prompt (<= 3.0 m) when no explicit manual prompt override is set
 	if actor.has_method(&"is_down") and bool(actor.call(&"is_down")):
 		if _prompt_text != "":
