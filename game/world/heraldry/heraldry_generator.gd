@@ -1475,7 +1475,7 @@ static func _audit_banner_cloth_palette(pal: VoxelPalette) -> Dictionary:
 ##   - Matte non-swaying cloth (`sway == 0.0`, `glow == false`, `Surface.CLOTH`, STYLE_RULES §3.4)
 ##   - Mirrors the exact same division, tinctures, and 3D-appliqué charge as the 2D heater shield!
 static func build_voxel_banner(arms: Dictionary, world: VoxelVolume, origin: Vector3i, options: Dictionary = {}) -> Dictionary:
-	if world == null:
+	if not is_instance_valid(world):
 		return {"ok": false, "error": "null_voxel_volume"}
 	var vsz := world.get_size()
 	if vsz.x <= 0 or vsz.y <= 0 or vsz.z <= 0:

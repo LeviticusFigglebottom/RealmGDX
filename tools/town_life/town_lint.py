@@ -61,6 +61,8 @@ and of `towns/fair.json` (the season's fair, TownFair), when the folder has one:
 and of `lands/quarters.json` (what a quarter of a place is made of), when the theme has one: Q01 to Q06, see validate_quarters; Q07: a small village serves every need, see validate_small_place
 and of `towns/fronts.json` (signs and counters before the doors, TownFronts), when the folder has one: T01 to T03, see validate_fronts
 and of `towns/prides.json` (what a country town is proud of, TownPride), when the folder has one: H01 to H07, see validate_prides
+and of `towns/characters.json` (what makes a place unlike the others, PlaceCharacter): U01 to U08, see validate_characters
+and of `lands/quarter_names.json` in every theme (QuarterNames): V01 to V04, see validate_quarter_names
 and of `towns/board.json` (a country square's notice board, TownBoard), when the folder has one:
     B01 a thing to look for with no name, or found by neither a duty of duties.json nor known kinds
     B02 a crisis of crisis_order with no line; a word the code asks for that is missing
@@ -875,6 +877,81 @@ def validate_prides(d: dict, top: dict, kinds: dict, poi: set[str], matters: set
     return out
 
 
+def quirk_ids(path: Path = ROOT / "game/people/hamlet_people.gd") -> set[str]:
+    """The quirks a grown resident of a country place may have in talk (HamletPeople.QUIRKS)."""
+    m = re.search(r"^const QUIRKS := \[(.*?)\]", path.read_text(encoding="utf-8"), re.S | re.M)
+    return set(re.findall(r'"([a-z_]+)"', m.group(1)))
+
+
+HOURS_SAID = {6: "at six", 7: "at seven", 8: "at eight", 9: "at nine", 10: "at ten", 11: "at eleven", 12: "at noon", 13: "at one", 14: "at two", 15: "at three", 16: "at four", 17: "at five", 18: "at six"}
+
+
+def validate_characters(d: dict, quirks: set[str], forms: set[str], middles: set[str], pieces: set[str], poi: set[str], crises: set[str], asked: set[str]) -> list[str]:
+    """U01 a custom that would end in the dark (winter's dusk bell is at 17, and it lasts two hours), whose sentence does not say its hour, or whose act does not end within it
+    U02 a custom at a thing no square has, off in no crisis there is, or that needs a thing and names none
+    U03 its deed: a prompt without its key, a missing text, an effect that is not one, more than one copper, more fame or friendship than 3
+    U04 a quirk of the country's people without words, or words for none
+    U05 a form a place may have without words, or a middle no square has
+    U06 a kind of place no stranger is sent to that is none
+    U07 a word the code asks for that is missing
+    U08 two customs of one name, one hour with one clause, or fewer than five (a near country has up to four places)"""
+    out: list[str] = []
+    acts = json.loads((ROOT / "data/surfacing/nature_acts.json").read_text(encoding="utf-8"))["places"]
+    rows = d.get("customs", [])
+    for r in rows:
+        i, a = r.get("id"), r.get("act", {})
+        h = r.get("hour", -1)
+        if not 6 <= h <= 15 or HOURS_SAID.get(h, "?") + " " not in r.get("clause", "") or not 1 <= a.get("minutes", 99) <= 45:
+            out.append(f"U01 {i}")
+        if not set(r.get("at", [])) <= pieces or not r.get("off") or not set(r["off"]) <= crises or (r.get("needs_piece") and not r.get("at")) or not set(r.get("who", ["?"])) <= {"child", "youth", "adult", "elder"}:
+            out.append(f"U02 {i}")
+        ch = a.get("chance", {})
+        effs = a.get("effects", []) + ch.get("win", []) + ch.get("lose", [])
+        text = a.get("text") or (ch.get("win_text") and ch.get("lose_text"))
+        if not r.get("prompt", "").startswith("[@interact] ") or not all([text, a.get("label"), a.get("hint"), r.get("title"), r.get("body"), r.get("after")]) or a.get("cost", 0) > 1 \
+                or not effs or any(set(e) - {"fame", "friend", "eat", "drink", "tire"} or max(e.get("fame", 0), e.get("friend", 0)) > 3 for e in effs):
+            out.append(f"U03 {i}")
+    out += [f"U04 {q}" for q in sorted(quirks ^ set(d.get("traits", {})))]
+    out += [f"U05 form {f}" for f in sorted(forms - {k for k, v in d.get("forms", {}).items() if v})]
+    out += [f"U05 middle {k}" for k, v in d.get("middles", {}).items() if not v or k not in middles]
+    out += [f"U06 {k}" for k in d.get("sight_not", []) if k not in poi and (not k.startswith("site:") or k not in acts)]
+    out += [f"U07 {w}" for w in sorted(asked) if not d.get("words", {}).get(w)]
+    if len({r.get("id") for r in rows}) != len(rows) or len({r.get("clause") for r in rows}) != len(rows) or len(rows) < 5:
+        out.append("U08")
+    return out
+
+
+def validate_quarter_names(d: dict, kinds: set[str], outlying: set[str]) -> list[str]:
+    """V01 a kind of quarter without a name of its own, or a hamlet's kind without one for a parish
+    V02 a row that is not a name and a phrase, a phrase without a preposition, a name over the length a goal line holds
+    V03 a kind that asks a group there is not, or a `lies` that leads nowhere
+    V04 one name in two rows of the names drawn at large (place, spare, clan)"""
+    out = [f"V01 {k}" for k in sorted(kinds) if not d.get("kinds", {}).get(k)]
+    out += [f"V01 outlying {k}" for k in sorted(outlying) if not d.get("outlying", {}).get(k)]
+    out += [f"V01 outlying {k}: {n}" for k, l in d.get("outlying", {}).items() for n in l if "{village}" not in n]
+    prep = {"in", "at", "on", "by", "among", "under", "over", "down", "round", "up", "just", "outside"}
+    rows = d.get("clan", []) + d.get("spare", []) + [r for g in ("kinds", "craft", "place") for l in d.get(g, {}).values() for r in l]
+    for r in rows:
+        if set(r) != {"name", "in"} or r["in"].split(" ")[0] not in prep or len(r["name"].replace("{clan}", "Ashdown")) > d.get("longest", 0) or d["longest"] > 18:
+            out.append(f"V02 {r}")
+    out += [f"V03 {k}" for k, l in d.get("asks", {}).items() if k not in kinds or not set(l) <= {"kinds", "clan", "craft", "place"}]
+    out += [f"V03 lies {k}" for k, g in d.get("lies", {}).items() if g not in d.get("place", {})]
+    wide = [r["name"] for r in d.get("clan", []) + d.get("spare", []) + [x for l in d.get("place", {}).values() for x in l] if "name" in r]
+    out += [f"V04 {n}" for n in sorted({n for n in wide if wide.count(n) > 1})]
+    return out
+
+
+def characters_asked() -> tuple:
+    """What validate_characters goes by: quirks, forms, middles, pieces of a square, wild places, crises, words the code asks for."""
+    rules = json.loads((ROOT / "data/world/settlement_rules.json").read_text(encoding="utf-8"))
+    shapes = json.loads((THEME.parent / "lands/village_shapes.json").read_text(encoding="utf-8"))["settlement"]["village_shapes"]["shapes"]
+    pieces = set(re.findall(r'"([a-z_]+)"', json.dumps([rules, shapes])))      # every thing the planner's rules name
+    code = "".join((ROOT / "game/world/townlife" / f).read_text(encoding="utf-8") for f in ("place_character.gd", "parts/town_character.gd"))
+    asked = set(re.findall(r'word\("([a-z_]+)"', code)) | {"sentence", "sentence_short", "a", "an"}
+    top = json.loads((THEME / "town_life.json").read_text(encoding="utf-8"))
+    return quirk_ids(), set(shapes) | set(rules["patterns"]) | (set(rules["styles"]) - {"doc"}), pieces | {"walls"}, pieces, wild_kinds(), set(top["crisis_order"]), asked
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--check", action="store_true")
@@ -923,6 +1000,14 @@ def main(argv=None) -> int:
         found += validate_quarters(json.loads(zp.read_text(encoding="utf-8")), kinds, structure_types() | {"exchange"})
         if (root / "duties.json").exists() and (root / "matters.json").exists():
             found += validate_small_place(*(json.loads((root / f).read_text(encoding="utf-8")) for f in ("duties.json", "matters.json")))
+        np = root.parent / "lands" / "quarter_names.json"
+        if np.exists():
+            quarters = json.loads(zp.read_text(encoding="utf-8"))["quarters"]
+            for f in sorted(root.parent.parent.glob("*/lands/quarter_names.json")):
+                found += [f"{f.parts[-3]}: {x}" for x in validate_quarter_names(json.loads(f.read_text(encoding="utf-8")), set(quarters), {k for k, q in quarters.items() if "hamlet" in q["sizes"]})]
+    cp = root / "characters.json"
+    if cp.exists():
+        found += validate_characters(json.loads(cp.read_text(encoding="utf-8")), *characters_asked())
     rp = root / "prides.json"
     if rp.exists():
         found += validate_prides(json.loads(rp.read_text(encoding="utf-8")), top, kinds, wild_kinds(), hamlet_matters(root), prop_models(), sound_cues())

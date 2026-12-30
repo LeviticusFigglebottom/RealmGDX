@@ -166,15 +166,15 @@ func _book() -> RealmLawBook:
 
 
 ## Whether the realm's law `tag` stands in the walked town (a bare host without a law book keeps the old custom).
-func _stands(tag: String) -> bool:
+func _stands(tag: String, rid := 0) -> bool:
 	var b := _book()
-	return b == null or b.stands(tag)
+	return b == null or b.stands(tag, rid)
 
 
 ## The law `tag` as it stands: {name, reason, scale_bp...}; {} without one.
-func _law(tag: String) -> Dictionary:
+func _law(tag: String, rid := 0) -> Dictionary:
 	var b := _book()
-	return b.law(tag) if b != null else {}
+	return b.law(tag, rid) if b != null else {}
 
 
 # ------------------------------------------------------------------ the clock
@@ -762,19 +762,21 @@ func _due_vars(slot: int, due: Dictionary) -> Dictionary:
 
 ## Today's toll for `slot` at the bridge: {realm, realm_name, amount, base, pressure_bp, war_bp, treasury, pop, why,
 ## waived, waive}. amount 0 and realm 0 when the town has no realm.
-func toll_quote(slot: int) -> Dictionary:
+## `at_border`: the realm a border post stands for (cloud CT, BorderDesk) in place of the one that holds the bridge: its own law, and
+## its true rate of tax moves the toll (`tax_bp`; the bridge's sum is as it was).
+func toll_quote(slot: int, at_border := 0) -> Dictionary:
 	var w := _world()
 	var sid := _valley_sid()
-	var rid := int((w.setl.get(sid, {}) as Dictionary).get("owner", 0))
+	var rid := at_border if at_border != 0 else int((w.setl.get(sid, {}) as Dictionary).get("owner", 0))
 	var out := {"realm": rid, "amount": 0, "base": 0, "pressure_bp": 0, "war_bp": 0, "why": "", "waived": false, "waive": "",
-		"stands": _stands("tolls"), "law": "", "law_bp": 0, "keeper": keeper_name(), "bridge": _bridge_name()}
+		"stands": _stands("tolls", at_border), "law": "", "law_bp": 0, "tax_bp": 0, "tax_rate": 0.0, "keeper": keeper_name(), "bridge": _bridge_name()}
 	if rid == 0 or not w.realms.has(rid):
 		return out
 	var r: Dictionary = w.realms[rid]
 	if not bool(out.stands):
 		out["realm_name"] = String(r.get("name", "the realm"))
 		return out                                 # no such law here: the bridge is free and nobody keeps it
-	var law := _law("tolls")
+	var law := _law("tolls", at_border)
 	var law_bp := int(law.get("scale_bp", BP)) - BP       # the ruler's greed
 	var tc: Dictionary = _texts().get("toll", {})
 	var pol := _policy(rid)
@@ -786,7 +788,9 @@ func toll_quote(slot: int) -> Dictionary:
 	var wars := int(r.get("wars", 0))
 	var war_bp := wars * int(tc.get("war_bp", 5000))
 	var base := maxi(0, RealmKnobs.i(session, RealmKnobs.TOLL_BASE_CP))
-	var amount := clampi(int(round(float(base) * float(BP + pressure_bp + war_bp + law_bp) / float(BP))), 0, maxi(0, RealmKnobs.i(session, RealmKnobs.TOLL_MAX_CP)))
+	var rate := float(pol.get("tax_rate", FAIR_TAX))
+	var tax_bp := clampi(roundi((rate - FAIR_TAX) / FAIR_TAX * float(BP)), -BP / 2, BP) if at_border != 0 else 0
+	var amount := clampi(int(round(float(base) * float(BP + pressure_bp + war_bp + law_bp + tax_bp) / float(BP))), 0, maxi(0, RealmKnobs.i(session, RealmKnobs.TOLL_MAX_CP)))
 	var enemies: Array = []
 	for e_v: Variant in Array(r.get("enemies", PackedInt64Array())):
 		enemies.append(String((w.realms.get(int(e_v), {}) as Dictionary).get("name", "the enemy")))
@@ -799,7 +803,7 @@ func toll_quote(slot: int) -> Dictionary:
 	if war_bp > 0:
 		parts.append(_sub(_line("toll_why_war"), {"enemies": _join(enemies), "war": _pct(war_bp)}))
 	out.merge({"law": String(law.get("name", "")) if not law.is_empty() else _line("law_unnamed"), "law_bp": law_bp, "law_reason": String(law.get("reason", "")),
-		"realm_name": rname, "amount": amount, "base": base, "pressure_bp": pressure_bp, "war_bp": war_bp,
+		"realm_name": rname, "amount": amount, "base": base, "pressure_bp": pressure_bp, "war_bp": war_bp, "tax_bp": tax_bp, "tax_rate": rate,
 		"treasury": treasury, "pop": pop, "wars": wars, "enemies": enemies, "why": "; ".join(PackedStringArray(parts))}, true)
 	var waive := _waiver(slot, rid, rname)
 	out["waived"] = waive != ""
@@ -821,6 +825,8 @@ func _waiver(slot: int, rid: int, rname: String) -> String:
 			var e: Dictionary = m.sim.estates[eid]
 			if int(e.get("chronicle_realm_id", 0)) == rid:
 				return _fill(_line("waive_manor"), {"estate": String(e.get("name", "a manor"))})
+	if session != null and TownCourt.safe(session, slot, rid, _now() / TICKS_PER_DAY) > 0:      # cloud CT: safe conduct from that realm's court
+		return TownCourt.word("waive")
 	return ""
 
 
@@ -907,6 +913,70 @@ func refuse_toll(slot: int, walked := false) -> Dictionary:
 	_log("toll_refused", text, now, {"slot": slot, "amount": due, "deed": kind, "walked": walked})
 	_poll(now)
 	return {"ok": true, "outcome": "refused", "amount": due, "text": text, "deed": deed, "deed_kind": kind}
+
+
+# ------------------------------------------------------------------ b2. the border posts (cloud CT, docs/cloud/ct/REALM.md)
+
+## What a ruler who is neither greedy nor kind takes (TownWorld.HARD_TAX says when people complain).
+const FAIR_TAX := 0.02
+
+
+func _border(slot: int) -> Dictionary:
+	return _st(slot).get_or_add("border", {"passed": {}, "asked": {}, "owed": {}}) as Dictionary
+
+
+## Whether `slot` has settled at `post` today, and whether the guard has already answered his talk today.
+func border_passed(slot: int, post: String) -> bool:
+	return int((_border(slot)["passed"] as Dictionary).get(post, -1)) == _now() / TICKS_PER_DAY
+
+
+func border_asked(slot: int, post: String) -> bool:
+	return int((_border(slot)["asked"] as Dictionary).get(post, -1)) == _now() / TICKS_PER_DAY
+
+
+func border_owed(slot: int, rid: int) -> int:
+	return int((_border(slot)["owed"] as Dictionary).get(str(rid), 0))
+
+
+## What the guard of a post before the land of `rid` asks of `slot`: today's toll and what is written against him there.
+func border_due(slot: int, rid: int, q: Dictionary = {}) -> int:
+	if q.is_empty():
+		q = toll_quote(slot, rid)
+	return 0 if bool(q.waived) or not bool(q.stands) or int(q.amount) <= 0 else int(q.amount) + border_owed(slot, rid)
+
+
+## The day's leave to pass, by coin (`due` from the one purse) or by word (0). False when the purse is short.
+func border_pass(slot: int, post: String, rid: int, due: int) -> bool:
+	if due > 0 and (maxi(0, _purse(slot)) < due or not _purse_move(slot, -due)):
+		return false
+	var b := _border(slot)
+	var day := _now() / TICKS_PER_DAY
+	for part: String in ["passed", "asked"]:                       # only today's are of any use
+		for k: String in (b[part] as Dictionary).keys():
+			if int(b[part][k]) != day:
+				(b[part] as Dictionary).erase(k)
+	b["passed"][post] = day
+	if due > 0:
+		(b["owed"] as Dictionary).erase(str(rid))
+		_st(slot)["toll_total"] = int(_st(slot).get("toll_total", 0)) + due
+	_log("border_paid" if due > 0 else "border_let_by", post, _now(), {"slot": slot, "amount": due, "realm": rid})
+	return true
+
+
+func border_heard(slot: int, post: String) -> void:
+	_border(slot)["asked"][post] = _now() / TICKS_PER_DAY
+
+
+## Past the bar unpaid, or through it in a war, under the guard's eyes: the sum is written down and the realm has the deed.
+func border_broke(slot: int, post: String, rid: int, due: int) -> Dictionary:
+	var b := _border(slot)
+	b["passed"][post] = _now() / TICKS_PER_DAY                     # written down once a day
+	if due > 0:
+		b["owed"][str(rid)] = due
+	var tc: Dictionary = _texts().get("toll", {})
+	var kind := String(tc.get("refuse_deed", "Trespass"))
+	_log("border_broken", post, _now(), {"slot": slot, "amount": due, "realm": rid, "deed": kind})
+	return {"deed": _deed_in(rid, slot, kind, float(tc.get("refuse_deed_magnitude", 0.4))), "deed_kind": kind}
 
 
 ## The warden's question (InteractionCard spec): yes, no, or an empty purse.

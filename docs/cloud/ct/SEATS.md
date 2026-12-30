@@ -51,6 +51,17 @@ So the small seat is met as often as the great one, and home itself (Belorgard, 
 - `sizes.city` and `sizes.seat` have `must: [["academy"]]`, `must_in: [temple, old_core]` (the lead, 25 December). `PlaceWorks` raises it wherever the
   rules have quarters.
 
+## What a player does there: the ruler's court (branch `claude/cloud-ct-court`)
+People on the road have long sent a stranger to the seat of the realm with his plea; there was nothing there for him. Now the hall of whichever walked place is
+a capital **today** has the row "Go up to the court of ...": in a country with seats the seat's own hall, in today's country the town's hall.
+- **The day there:** who rules, the tax, with whom there is war or a pact, whether the treasury is low; two to four lines, each one the Chronicle's.
+- **The clerk** strikes out what is posted on his name, for its price (`ValleyLaw.pay_posted`); the row is there only when something is.
+- **A letter of safe conduct:** eight days' toll, good for thirty; the guards at that realm's border let him in without paying, in war too
+  (`RealmCollectors._waiver`). Refused while the watch there wants him, with an empty purse, or where no toll is asked; the button says which.
+- **At home**, where Belorgard is the capital, the realm's hall has the letter among its rows.
+- Shut at night and on the day of rest, like the house it is in. If the realm moves its capital, the court goes with it.
+Proof: `test_town_court` (pure) and `test_town_court_live` (from New Journey by keys: the card, the letter, the purse, the border's quote, F5 and F9).
+
 ## Checks
 - `tools/town_life/seats_lint.py` (S01 to S10, in the data CI): ground, wall, street, gates, who serves, no two alike; each with a planted fault.
 - `test_seats` (SE1 to SE7, four parts; `small=1` for the small ones): ten capitals laid by the planner; one walks from the gate to every door, and in by the gates alone.

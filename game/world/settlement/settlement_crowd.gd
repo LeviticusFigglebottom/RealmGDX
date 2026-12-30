@@ -110,6 +110,7 @@ class Town extends RefCounted:
 	var day := {}                  # and its day as it is now: market, feast, crises ... (`day_of_town`)
 	var called := {}               # whom a matter has called elsewhere (call_out)
 	var asked := {}                # and who has given him his word to be somewhere (ask_out)
+	var customs := {}              # and who keeps the place's custom at its hour (keep_customs): behind both
 	var day_rev := 0               # counts the days laid out
 	var laid: Array = []           # that day for each resident: {by_hour, spots, roof} (_lay_town)
 	var unhung := 0                # houses whose doorway is still the planner's guess: their prefab had not grown (_hang_doors)
@@ -239,6 +240,7 @@ func setup(p_world: Object, p_clock: ValleyClock, design: Object, opts: Dictiona
 	world = p_world if (p_world != null and is_instance_valid(p_world)) else null
 	clock = p_clock
 	seed_val = int(design.get(&"seed_val")) if design != null else 1
+	QuarterNames.use(seed_val)                # the quarters' names hang on the same people
 	_design = design
 	if world != null:
 		world.set_meta(META, weakref(self))             # ValleyWorld.place_of asks where somebody is
@@ -475,10 +477,14 @@ func day_of_town(idx: int, st: Dictionary, ctx := {}) -> void:
 	var tw: Town = towns[idx]
 	if not ctx.is_empty():
 		tw.ctx = ctx
-	if not tw.called.is_empty() or not tw.asked.is_empty():
-		var out := tw.called.duplicate()
-		for key: String in tw.asked:              # the later row of an hour holds: his word that morning, the matter for the rest of the day
-			out[key] = (tw.called.get(key, []) as Array) + (tw.asked[key] as Array)
+	if not tw.called.is_empty() or not tw.asked.is_empty() or not tw.customs.is_empty():
+		var out := {}
+		for key0: String in tw.customs:           # not who is on the road, gone to market or gone for good
+			if not ["walkers", "absent", "lost"].any(func(k: String) -> bool: return (st.get(k, {}) as Dictionary).has(key0)):
+				out[key0] = tw.customs[key0]
+		for own: Dictionary in [tw.called, tw.asked]:      # the later row of an hour holds: his word that morning, the matter for the rest of the day
+			for key: String in own:
+				out[key] = (out.get(key, []) as Array) + (own[key] as Array)
 		st = st.merged({"called": out})
 	if tw.day == st and ctx.is_empty():
 		return
@@ -506,6 +512,19 @@ func ask_out(sid: int, who: Dictionary) -> void:
 	for tw: Town in towns:
 		if sid != 0 and int(tw.rec.get("settlement_id", 0)) == sid and tw.asked != who:
 			tw.asked = who.duplicate(true)
+			var st := tw.day.duplicate()
+			st.erase("called")
+			day_of_town(tw.idx, st)
+
+
+## Cloud CT: the custom of settlement `sid` (TownCharacter), the same rows as call_out's: every day at its hour, behind a matter and a word
+## given. {}: none is held now.
+func keep_customs(sid: int, who: Dictionary) -> void:
+	for tw: Town in towns:
+		if sid != 0 and int(tw.rec.get("settlement_id", 0)) == sid and String(tw.rec.get("of", "")) == "" and tw.customs != who:
+			tw.customs = who.duplicate(true)
+			if tw.day.is_empty():                 # nobody has given it a day yet: it comes in with that
+				continue
 			var st := tw.day.duplicate()
 			st.erase("called")
 			day_of_town(tw.idx, st)
@@ -1139,6 +1158,8 @@ func _hours_under(a: Agent, asks: StringName) -> PackedInt32Array:
 	if asks == &"" or a.under_roof < 0 or a.on_duty or (asks == &"wet" and not a.idle):
 		return out
 	for h in 24:
+		if asks != &"hard" and (a.town.customs.get(a.key, []) as Array).any(func(c: Array) -> bool: return h >= int(c[0]) and h < int(c[1]) and String((a.spots[out[h]] as Dictionary)["kind"]) == String(c[2])):
+			continue                                          # a little rain breaks up no custom
 		if only_well and not bool((a.spots[out[h]] as Dictionary).get("well", false)):
 			continue
 		var kind := String((a.spots[out[h]] as Dictionary)["kind"])

@@ -24,7 +24,7 @@ var books: Dictionary = {}
 var heard: Dictionary = {}         # rows of SettlementVoice he has heard in any town since this journey was opened
 var _cur := ""
 var _loads := 0
-static var planted := ""           # tests only: "stranger": nobody knows him, as it was; "deaf": the day's matters are those of its first talk
+static var planted := ""           # tests only: "stranger": nobody knows him, as it was; "deaf": the day's matters are those of its first talk; "council": they answer to a notable of their own
 var _last_choice := ""
 ## A crowd handed in directly (tests); else the host's AiDirector's.
 var crowd_override: SettlementCrowd = null
@@ -68,6 +68,11 @@ func crowd() -> SettlementCrowd:
 
 # ------------------------------------------------------------------ the settlement's people
 
+## What the people of the settlement record `rec_id` are built from (HamletPeople.build), `design_seed` the crowd's.
+static func people_seed(design_seed: int, rec_id: String) -> int:
+	return design_seed * 7919 + 0x5E77 + (RealmRng.hash_string(rec_id) & 0xFFFF)
+
+
 ## The PersonStore and talk of a live settlement, built on first talk there.
 func book(tw: SettlementCrowd.Town) -> Dictionary:
 	var sid := String(tw.rec["id"])
@@ -79,7 +84,7 @@ func book(tw: SettlementCrowd.Town) -> Dictionary:
 	if books.has(sid):
 		return books[sid]
 	var sc := crowd()
-	var seed := sc.seed_val * 7919 + 0x5E77 + (RealmRng.hash_string(sid) & 0xFFFF)
+	var seed := people_seed(sc.seed_val, sid)
 	var hh_index := {}
 	var residents: Array = []
 	for r: Dictionary in tw.cast["residents"]:
@@ -189,7 +194,30 @@ func talk_to_key(key: String) -> Dictionary:
 ## day either: the people's own memory of whom they have spoken with is told of it before the first word is chosen (greet.again, no "new face").
 func talk_to(npc: int) -> Dictionary:
 	_acquaint(npc)
+	_true_realm()
 	return super.talk_to(npc)
+
+
+## Cloud CT (docs/cloud/ct/REALM.md): whose land they live in, who rules it and how it stands, from the Chronicle as it is at this talk, in
+## place of the local notable their store was built with. What is only Belorgard's (its guilds' quarrel, the serjeant by its training
+## yard) is not theirs to tell.
+const HOME_FACTS: Array[String] = ["quarrel", "quarrel_a", "quarrel_b", "quarrel_over", "quarrel_end", "muster"]
+
+func _true_realm() -> void:
+	var st := _store()
+	var sess: Variant = host.get(&"session") if host != null and is_instance_valid(host) else null
+	var ch: Variant = (sess as Object).get(&"chronicle") if sess is Object and is_instance_valid(sess) else null
+	if st == null or not (ch is Object) or not is_instance_valid(ch) or not (ch as Object).has_method(&"get_settlements") or planted == "council":
+		return
+	var sid := _here_sid()
+	for row: Dictionary in (ch as Object).call(&"get_settlements"):
+		if int(row.get("id", 0)) == sid and sid != 0:
+			TownWorld.refresh(st, sess as Object, row)
+			var w: Dictionary = (st.get(&"settlement_info") as Dictionary).get("world", {})
+			for k: String in HOME_FACTS:
+				w.erase(k)
+			w["away"] = true                    # a village: no bench of justice, and what else only the great town has
+			return
 
 
 func _acquaint(npc: int) -> void:

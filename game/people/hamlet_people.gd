@@ -63,8 +63,7 @@ static func build(seed: int, start_tick: int, residents: Array, site: Dictionary
 		var traits: Array = []
 		for i in 8:
 			traits.append(RealmRng.draw_int_range(seed, eid, RealmRng.STREAM_GEN_TRAITS, i, 0, -45, 65))
-		var pool: Array = CHILD_QUIRKS if age == "child" else QUIRKS
-		var q := String(pool[RealmRng.draw_int_range(seed, eid, RealmRng.STREAM_GEN_QUIRKS, 0, 0, 0, pool.size() - 1)])
+		var q := quirk_of(seed, rid, age)
 		var id: int = s.add_person({"key": rid, "name": nm, "first": first, "sex": sex, "age_band": age,
 			"role": _role(String(r.get("role", "commoner"))), "job": String(r.get("role", "")), "traits": traits,
 			"quirks": [q], "wealth": 10 + 25 * wealth, "home": s.venue, "location": s.venue})
@@ -88,6 +87,12 @@ static func build(seed: int, start_tick: int, residents: Array, site: Dictionary
 	Sim.hourly(s)
 	s._flush_events()
 	return s
+
+
+## The quirk the resident `rid` of a store built with `seed` has in talk, without building it.
+static func quirk_of(seed: int, rid: String, age: String) -> String:
+	var pool: Array = CHILD_QUIRKS if age == "child" else QUIRKS
+	return String(pool[RealmRng.draw_int_range(seed, _key_id(rid), RealmRng.STREAM_GEN_QUIRKS, 0, 0, 0, pool.size() - 1)])
 
 
 static func _role(r: String) -> String:

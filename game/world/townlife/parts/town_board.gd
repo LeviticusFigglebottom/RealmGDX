@@ -149,6 +149,9 @@ func _read(tl: TownLife, lv: Node, who: Dictionary) -> void:
 	facts.append({"k": word("fact_law"), "v": word("law", {"house": law["name"], "hours": hours_words(_hours(tl, lv, law))}) if not law.is_empty() else word("law_none" if other != "" else "law_nowhere", {"other": other})})
 	facts.append_array(SeatWays.board_facts(lv, sid))
 	var said := PackedStringArray([word("body")])
+	var own := TownCharacter.line_of(tl, lv, sid)
+	if own != "":
+		said.append(own)
 	for c: Variant in tl.crises_at(lv, sid):
 		var cw := String((doc().get("crises", {}) as Dictionary).get(String(c), ""))
 		if cw != "":
