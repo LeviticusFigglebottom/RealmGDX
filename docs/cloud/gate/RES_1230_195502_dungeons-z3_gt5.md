@@ -1,4 +1,4 @@
-# Result 1230_195502_dungeons-z3_gt5 (partial, 20:08 UTC, by GT5; 6 of 9)
+# Result 1230_195502_dungeons-z3_gt5 (partial, 20:10 UTC, by GT5; 7 of 9)
 - taken by GT5, 2026-12-30 19:56 UTC
 - branch: claude/prod-dungeons-r29-z @ 373f2e84; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -10,8 +10,9 @@
 | test_wild_monsters | PASS | 90 | 3.3 | 0 | 0 |
 | test_creature_model_turns | PASS | 67 | 3.3 | 0 | 0 |
 | test_db_bosses_unit | PASS | 75 | 3.3 | 0 | 0 |
+| test_lord_bodies | PASS | 157 | 3.4 | 0 | 0 |
 
-Still to come: test_lord_bodies, test_db_lord_ship, test_life_dungeon_defeat
+Still to come: test_db_lord_ship, test_life_dungeon_defeat
 
 ### test_valley_site_dungeon_mount: failing lines
 ```
