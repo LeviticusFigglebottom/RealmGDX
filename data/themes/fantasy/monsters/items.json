@@ -769,7 +769,8 @@
   "giant_ring": {"name": "Giant's ring", "desc": "Bronze, and wide enough for your arm. Inside is scratched a mark, twice."},
   "king_tooth": {"name": "King's tooth in silver", "desc": "A great yellow molar in a silver claw. It lay under the rocking stone, where only a fool would put his arm."},
   "lamp_wick": {"name": "Wick that has burned at every shrine", "desc": "Braided cotton, black at both ends. It was lit at one lamp and has lit a whole road."},
-  "lead_stump": {"name": "Stump of writing lead", "desc": "Eighteen people have written their names with it. It is good for some two hundred more."}
+  "lead_stump": {"name": "Stump of writing lead", "desc": "Eighteen people have written their names with it. It is good for some two hundred more."},
+  "beast_spare": {"name": "Bone that was left over", "desc": "It fitted nowhere, and the beast stands without it. One lies awake over such things."}
  },
  "instance_grammar": {
   "victim_belongings": [

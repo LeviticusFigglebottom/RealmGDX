@@ -2450,7 +2450,8 @@
   "giant_ring": {"tags": ["luxury"], "value": 22.0, "uses": ["trophy"], "doc": "Bronze, and wide enough for your arm. Inside is scratched a mark, twice.", "stack": 20, "unique": true},
   "king_tooth": {"tags": ["luxury"], "value": 16.0, "uses": ["trophy"], "doc": "A great yellow molar in a silver claw. It lay under the rocking stone, where only a fool would put his arm.", "stack": 20, "unique": true},
   "lamp_wick": {"tags": ["luxury"], "value": 7.0, "uses": ["trophy"], "doc": "Braided cotton, black at both ends. It was lit at one lamp and has lit a whole road.", "stack": 20, "unique": true},
-  "lead_stump": {"tags": ["luxury"], "value": 4.0, "uses": ["trophy"], "doc": "Eighteen people have written their names with it. It is good for some two hundred more.", "stack": 20, "unique": true}
+  "lead_stump": {"tags": ["luxury"], "value": 4.0, "uses": ["trophy"], "doc": "Eighteen people have written their names with it. It is good for some two hundred more.", "stack": 20, "unique": true},
+  "beast_spare": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "It fitted nowhere, and the beast stands without it. One lies awake over such things.", "stack": 20, "unique": true}
  },
  "hoards": {
   "none": {

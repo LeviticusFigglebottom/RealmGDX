@@ -596,7 +596,8 @@
   "giant_ring": "a giant's ring",
   "king_tooth": "a king's tooth in silver",
   "lamp_wick": "a wick that has burned at every shrine",
-  "lead_stump": "a stump of writing lead"
+  "lead_stump": "a stump of writing lead",
+  "beast_spare": "a bone that was left over"
  },
  "templates": {
   "shrine": {
