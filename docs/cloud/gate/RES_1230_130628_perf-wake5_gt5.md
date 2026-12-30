@@ -1,0 +1,8 @@
+# Result 1230_130628_perf-wake5_gt5 (partial, 13:07 UTC, by GT5; 0 of 7)
+- taken by GT5, 2026-12-30 13:07 UTC
+- branch: claude/prod-perf-wake @ 53aad3a8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
+
+| suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
+|---|---|---|---|---|---|
+
+Still to come: test_beast_lairs, test_playable_wave5_integrated, test_overhaul_p1_ui_detox, test_config_validator_and_calendar_hud, test_we_snow_seen, test_we_country_e2e, test_place_bodies_walk
