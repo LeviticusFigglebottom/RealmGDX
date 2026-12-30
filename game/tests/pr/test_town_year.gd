@@ -5,10 +5,12 @@ extends SceneTree
 ##   TY03 through a save
 ##   TY04 with the library that has these events (else said so): in a year of a real town they come, with names, and are told
 ##   TY05 PLANTED: without the note of what was told the same is told again
+##   TY06 a wedding is asked to on its own day and kept at the inn that evening: not the day after, not for a town that is not his,
+##        nor for one who moved out alone
 ##   godot --headless --path game --script res://tests/pr/test_town_year.gd   (exit = failures)
 
 const U := preload("res://people/tests/t_util.gd")
-const KINDS := ["cradle", "twins", "child", "grown", "old", "hearth", "wed"]
+const KINDS := ["cradle", "twins", "child", "grown", "old", "hearth", "wed", "wed_tonight"]
 
 
 class Ch extends RefCounted:
@@ -63,6 +65,21 @@ func _go() -> void:
 	var again := TownYear.line(e2, 0, ch, 7)
 	TownYear.planted_again = false
 	u.check(again != "", "TY05 PLANTED: without the note it is told again", again)
+	var e4 := StoryEngine.new()
+	e4.join(0)
+	e4.day = 100
+	var wed := _ev(9, TownYear.HOUSE, 100, 7, 24, "Hild of Ashford")
+	wed["with"] = "Osric of Ashford"
+	ch.rows = [wed]
+	var asked := TownYear.line(e4, 0, ch, 7)
+	var there := TownYear.evening(ch, 7, 100, "Marta")
+	var late := TownYear.evening(ch, 7, 101, "Marta")
+	var other := TownYear.evening(ch, 8, 100, "Marta")
+	ch.rows = [_ev(9, TownYear.HOUSE, 100)]
+	var alone := TownYear.evening(ch, 7, 100, "Marta")
+	var tonight: Array = (TownYear.doc()["wed_tonight"] as Array).map(func(t: String) -> String: return t.format({"who": "Hild", "with": "Osric"}))
+	u.check(asked in tonight and there.contains("Hild") and there.contains("Osric") and not there.contains("{") and not there.contains(" of ") and late == "" and other == "" and alone == "",
+		"TY06 a wedding is kept at the inn on its own evening", [asked, there, late, other, alone])
 	var s := ValleySession.new()
 	var ok := bool(s.boot({"preset": "old_empire", "seed": 1, "jump_in_year": 2, "player_slots": [0], "threads": 2}).get("ok", false))
 	var c: Object = s.chronicle

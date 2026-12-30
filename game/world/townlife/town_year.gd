@@ -43,6 +43,15 @@ static func rows(ch: Object, home: int, today: int) -> Array:
 	return out
 
 
+## The wedding kept at the inn this evening, as he finds it: two of the town moved in together today. "" on any other evening.
+static func evening(ch: Object, home: int, today: int, keeper: String) -> String:
+	var pool: Array = doc().get("wed_evening", [])
+	for r: Dictionary in rows(ch, home, today):
+		if String(r["kind"]) == "wed" and int(r["day"]) == today and not pool.is_empty():
+			return String(pool[posmod(int(r["id"]), pool.size())]).format({"who": r["who"], "with": r["with"], "keeper": keeper})
+	return ""
+
+
 ## An age as people say it, "seventy-two" (begin_well writes it large where it opens a sentence); under two years the data's own words.
 static func age_words(n: int) -> String:
 	var a: Dictionary = doc().get("ages", {})
@@ -74,7 +83,7 @@ static func line(e: StoryEngine, s: int, ch: Object, home: int, speaker := "") -
 			best = r
 	if best.is_empty():
 		return ""
-	var pool: Array = doc().get(String(best["kind"]), [])
+	var pool: Array = doc().get("wed_tonight" if String(best["kind"]) == "wed" and int(best["day"]) == e.day else String(best["kind"]), [])
 	if pool.is_empty():
 		return ""
 	kept["day"] = e.day

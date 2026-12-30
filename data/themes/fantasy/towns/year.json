@@ -1,7 +1,7 @@
 {
  "format": "realm.town_year",
  "schema_version": 1,
- "doc": "Cloud PR: what the people of the town say of its own cradles, burials and new hearths (game/world/townlife/town_year.gd), one a day, unasked. {who}: the first name; {age}: in years, in words of their own (\"seventy\"). Kinds: cradle (names here belong to nobody's sex, so no he or she), twins; child (a burial under fifteen), grown, old (sixty and more); hearth (somebody moves out into a house of their own); wed (the same with {with}, whom the Chronicle names).",
+ "doc": "Cloud PR: what the people of the town say of its own cradles, burials and new hearths (game/world/townlife/town_year.gd), one a day, unasked. {who}: the first name; {age}: in years, in words of their own (\"seventy\"). Kinds: cradle (names here belong to nobody's sex, so no he or she), twins; child (a burial under fifteen), grown, old (sixty and more); hearth (somebody moves out into a house of their own); wed (the same with {with}, whom the Chronicle names); wed_tonight (said on the day itself: the evening is kept at the inn); wed_evening (what he finds there: the body of the table's page, {keeper}: the host).",
  "cradle": [
   "There's a new one two doors from us. {who}. We've all heard. There's a good deal to say already, it seems.",
   "They've a cradle in the back lane again. {who}! After the aunt, so that the aunt will stop asking.",
@@ -44,6 +44,16 @@
   "{who}'s married! {with}, it is. The mother goes past the new house four times a day. By chance.",
   "There was dancing in the lane last night. {who} and {with}. We carried a bed the length of the town, and they'd forgotten the legs.",
   "They've wed, {who} and {with}. I said so in the spring. I said it of somebody else, but I said it."
+ ],
+ "wed_tonight": [
+  "{who} and {with} are wed since this morning! It's at the inn tonight. You needn't bring anything. Bring a stool, if you've one.",
+  "Come to the inn tonight! {who} has married {with}. Both families will be there, so sit near the door.",
+  "It's done. {who} and {with}. I've cried already. I'm going to cry again at the inn, about eight, if you'd care to come."
+ ],
+ "wed_evening": [
+  "Somebody has hung green over the door. {who} and {with} sit in the middle, bolt upright, and can't eat for being looked at. {keeper} puts a plate before you without asking.",
+  "It is {who}'s evening, and {with}'s. Two families have been given one table, and hold on to their own ends of it. The soup has got as far as the middle.",
+  "They are dancing between the benches, {who} and {with} and anyone who stood too near. {keeper} has carried the good jug out to the back, and guards it."
  ],
  "ages": {"under": "not two years old", "words": ["", "ten", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety", "a hundred"], "ones": ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"], "teens": ["ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"]}
 }
