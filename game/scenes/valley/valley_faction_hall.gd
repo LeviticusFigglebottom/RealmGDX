@@ -84,7 +84,7 @@ func use_interact_target(v: Node, _t: Dictionary) -> bool:
 	return true
 
 
-func on_valley_tick(v: Node, _dt: float) -> void:
+func on_valley_tick(v: Node, dt: float) -> void:
 	lv = v
 	var c := council()
 	if c == null:
@@ -100,6 +100,7 @@ func on_valley_tick(v: Node, _dt: float) -> void:
 		w.ground_is_another.connect(_on_ground)
 	if not _props_built:
 		_build_banner(v)
+	_tend_banner(v, dt)
 	if _seen_seq < 0 or c.outcome_seq < _seen_seq:
 		_seen_seq = c.outcome_seq
 	for o: Variant in c.outcomes:
@@ -425,6 +426,35 @@ func _on_ground() -> void:
 	_props_built = false
 
 
+var _banner_of := 0
+var _banner_t := 0.0
+
+
+## Whose hall it is: the realm that holds Belorgard now (a row of get_realms), {} for nobody.
+static func _realm_row(v: Node) -> Dictionary:
+	var h := RealmHere.of(v)
+	var s := v.get(&"session") as ValleySession
+	if h == null or s == null or s.chronicle == null:
+		return {}
+	var owner := 0
+	for st: Dictionary in s.chronicle.call(&"get_settlements"):
+		if int(st["id"]) == ValleyPlaces.home_sid(s):
+			owner = int(st.get("owner", 0))
+	for r: Dictionary in s.chronicle.call(&"get_realms"):
+		if int(r["id"]) == owner and bool(r.get("alive", true)):
+			return r
+	return {}
+
+
+## Another realm holds the town: its banner hangs there from the next look on (every five seconds).
+func _tend_banner(v: Node, dt: float) -> void:
+	_banner_t -= dt
+	if _props_built and _banner_t <= 0.0:
+		_banner_t = 5.0
+		if int(_realm_row(v).get("id", 0)) != _banner_of:
+			_on_ground()
+
+
 func _build_banner(v: Node) -> void:
 	_props_built = true
 	var at := hall_pos(v)
@@ -445,9 +475,11 @@ func _build_banner(v: Node) -> void:
 	var root := Node3D.new()
 	root.name = PROPS_NODE
 	v.add_child(root)
-	var pole := AiVoxelModels.make("banner_blue", true)      # the realm's colours by the door, facing whoever comes
+	var realm := _realm_row(v)
+	_banner_of = int(realm.get("id", 0))
+	var pole: Node3D = RealmArms.standard((v.get(&"session") as Object).get(&"chronicle") as Object, realm) if not realm.is_empty() else null      # cloud CT: the realm's own arms by the door, facing whoever comes
 	if pole != null:
 		root.add_child(pole)
 		pole.global_position = StandIns.low_ground(world, at + out_dir * 0.55 + side * 2.5)
-		pole.scale = Vector3.ONE * 0.72                          # by the door, not over the front of the house
+		pole.scale = Vector3.ONE * 0.85                          # by the door, not over the front of the house
 		pole.rotation.y = atan2(out_dir.x, out_dir.z)

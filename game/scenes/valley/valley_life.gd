@@ -72,6 +72,7 @@ func register_all(_lv: Node) -> void:
 	add_provider("pleas", ValleyPleas.new())  # cloud MQ: the people a notice is about, and the deed done with them (game/world/pleas)
 	add_provider("plots", PlotLife.new())  # cloud U plot: the realm's plot as people who come to the player (game/world/realm/plot_life.gd)
 	add_provider("property", ValleyHomesLife.new())  # B2 property: houses for sale, home, chest, furnishings, lodger (valley_homes_life.gd)
+	add_provider("realm_arms", RealmArms.new())  # cloud CT: the realm's own banner on the roads into the towns and at the borders (game/world/realm/here/realm_arms.gd)
 	add_provider("realm_here", RealmHere.new())  # cloud CT: whose land this is, the border crossed, its guard (game/world/realm/here/)
 	add_provider("realm_laws", RealmLawLife.new())  # cloud U laws: the laws' page, the watch at curfew (game/world/realm/realm_law_life.gd)
 	add_provider("roadlife", RoadLife.new())  # cloud U part 1: everyday traffic on every road (game/world/roadlife/)

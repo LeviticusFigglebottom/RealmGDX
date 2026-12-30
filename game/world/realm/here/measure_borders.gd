@@ -8,7 +8,7 @@ extends SceneTree
 const WW := preload("res://tests/war/war_worlds.gd")
 const Knobs := preload("res://core/journey_knobs.gd")
 
-const PRESETS := "old_empire,shattered_provinces,free_cities,dark_age,frontier_colonies,daggerfall_classic"
+const PRESETS := "old_empire,shattered_provinces,free_cities,dark_age,frontier_colonies,daggerfall_classic"      # theme-lint: ok (the presets' ids)
 const SEEDS := "1,2,3,5,7,11,13,42"
 
 
