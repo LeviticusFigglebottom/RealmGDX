@@ -37,3 +37,11 @@ They expect to lie in `/home/user/w` of a cloud box, the repository in `/home/us
 - `handoff30.py`: puts `handoff_text.md` at the head of STATUS_GT3.md.
 - `redidle.sh <suite>`: for a red of the full list: shows why, queues the repeat and the row on the last build.
 - `bis.sh <tree> <sha>...`: one suite on one commit after the other, to find the commit that broke it.
+
+## Added on 30 December, second session
+- `leftall.py [since]`: every suite no RES page names, over all requests in one look; knows pages that say "Free for all again". `watch3.sh` prints them as they appear, with reds, inbox changes and trees that are ready (start it as a monitor, it replaces `watch2.sh`).
+- `partq.sh`: `partreq.sh` without its own import; put the tree on the commit first (`hop.sh`), then claim. `hopthen.sh <tree> <sha> <req> <prio> suites`: the same for a tree that is still in use.
+- `solo.sh <req> <tree> <suite> <tag>`: one suite alone for a time that a full box spoiled; long jobs are frozen meanwhile and go on afterwards.
+- `bist.sh <tree> <suite[:args]> <sha>...`: any suite on one commit after the other.
+- A copy that was mended here gets a name of its own (`MY_COPY_not_the_commit`): `seen.py` reads `test_x.TAG` as a verdict of the commit.
+- `pip install scipy` before data_tools.

@@ -11,7 +11,7 @@ for i in $(seq 30); do
   git add docs/cloud/STATUS_GT3.md "$@"
   git diff --cached --quiet && { rm -f "${@/#/$S/}"; echo nothing; exit 0; }
   git commit -q -m "$t" -m "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01F3vrUN41g5aKVWyAqQHwMr"
+Claude-Session: https://claude.ai/code/session_01F3vrULpGASCkP2vRXHzmtE"
   git push -q origin HEAD:claude/cloud-hub 2>/dev/null && { for f in "$@"; do rm -f "$S/$f"; done; echo pushed; exit 0; }
   sleep $((RANDOM%4)).$((RANDOM%10))
 done; echo PUSH-FAILED; exit 1

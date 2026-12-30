@@ -13,6 +13,7 @@ for f in glob.glob('/home/user/w/q/*.json'):
     try: d=json.load(open(f))
     except Exception: continue
     n=d['name'].split('.')[0]
+    if n=='data_tools': d['mem']=1.0; json.dump(d,open(f,'w')); continue
     if n in pk and pk[n]<12 and not d.get('alone'):
         d['mem']=max(3.5,round(pk[n]+.4,1)); c+=1
         import os
