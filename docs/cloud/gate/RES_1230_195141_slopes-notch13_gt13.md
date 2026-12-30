@@ -1,7 +1,10 @@
-# Result 1230_195141_slopes-notch13_gt13 (finished, 20:11 UTC, by GT13)
+# Result 1230_195141_slopes-notch13_gt13 (finished, 20:12 UTC, by GT13)
 - branch: claude/prod-slopes-falls @ c5dab43e3d; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, run directly with the suite's own --fixed-fps, up to 3 other jobs beside
 - **Taken by GT13, 19:56 UTC: test_work_free_notch.** What is not named here is free.
 - **0 pass, 1 not, 0 to come**; SCRIPT ERROR lines: 0; runs with leaks or orphans at exit: 0
+
+
+- **test_work_free_notch: the townsmen's numbers are those of e982fb7b4e to the digit (free10); what is new is the measure.** The row now counts running up the steep face as no way out: 8 of 9 becomes 5 of 9 (way 1 of every notch, 8.49 m out and 14.63 m up, at 15 m/s), and WF2 says the same of the cleft on ways 9 and 10, with the help off as well (6.47 and 7.43 m up): so it is his running up the face, not the help, that these name. Notch 0 way 2 holds him as before. The player's lips of 0.80 and 0.95 are unchanged (4 and 6 of 8 ways).
 
 | suite | commit | verdict | seconds | peak GB | jobs beside | SCRIPT ERROR |
 |---|---|---|---|---|---|---|
