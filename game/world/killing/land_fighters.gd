@@ -7,6 +7,7 @@ extends TownFighters
 
 var folk: LandFolk = null
 var horn: LandHorn = null
+var graves: LandGraves = null
 var _book_s := 0.0
 var _seen_rev := -1
 var _seen_crowd := 0
@@ -14,6 +15,19 @@ const BOOK_EVERY_S := 1.0
 
 
 class Bodies extends TownDead:
+	func candidates(pos: Vector3) -> Array:
+		var g := (_tf as LandFighters).graves
+		return super.candidates(pos) + (g.candidates(pos) if g != null and is_instance_valid(g) else [])
+
+	func prompt_for(t: Dictionary) -> String:
+		return "[@interact] " + (_tf as LandFighters).graves.words(t, false) if String(t["ref"]).begins_with("grave:") else super.prompt_for(t)
+
+	func use(t: Dictionary) -> bool:
+		if not String(t["ref"]).begins_with("grave:"):
+			return super.use(t)
+		_tf.valley().hud.show_toast((_tf as LandFighters).graves.words(t, true))
+		return true
+
 	func _lives() -> Dictionary:
 		var b := (_tf as LandFighters).book()
 		return {"fallen": b.fallen} if b != null else {}
@@ -103,6 +117,11 @@ func _keep_book(lv: LivingValley, crowd: SettlementCrowd, dt: float) -> void:
 		_book_s = BOOK_EVERY_S
 		for x: Dictionary in b.advance(TownMemory.tick_of(lv.session), crowd.seed_val, _store()):
 			_happened(x)
+	if not b.graves.is_empty() or graves != null:
+		if graves == null or not is_instance_valid(graves):
+			graves = LandGraves.new().setup(self)
+			lv.add_child(graves)
+		graves.tick(dt, lv, crowd, b)
 	if b.rev == _seen_rev and _seen_crowd == crowd.get_instance_id():
 		return
 	_seen_rev = b.rev

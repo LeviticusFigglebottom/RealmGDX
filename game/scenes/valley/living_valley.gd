@@ -5300,7 +5300,7 @@ func town_fighters() -> TownFighters:
 ## Whose one who lies there is (`t`, a row of TownDead.candidates).
 func _fighters_of(t: Dictionary) -> TownFighters:
 	var key := String(t["ref"]).get_slice(":", 1)
-	return land_fighters() if land_fighters().dead.fallen().has(key) or not land_fighters().row_of(key).is_empty() else town_fighters()
+	return land_fighters() if String(t["ref"]).begins_with("grave:") or land_fighters().dead.fallen().has(key) or not land_fighters().row_of(key).is_empty() else town_fighters()
 
 
 ## The same for the people of the country's hamlets, villages and towns (cloud U).

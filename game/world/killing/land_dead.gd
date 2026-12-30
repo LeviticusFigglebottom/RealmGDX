@@ -8,7 +8,7 @@ extends RefCounted
 ##   fallen  {key: {name, pos, yaw, day, searched}}   who still lies where they fell (the shape of TownLives' own `lives.fallen`: TownDead reads it)
 ##   dead    {key: {...}}                             whose place is empty: the post waits for its heir (heir_day) or for nobody (-1)
 ##   heirs   {key: {of, name, sex, age, gen}}         who has the place, the post and the KEY of the dead `of` now
-##   graves  [{rec, sid, name, sex, age, day, culture, key}]
+##   graves  [{rec, sid, name, sex, age, day, culture, key, at}]     at: the plot
 ##   hurt    {key: day}                               who got away wounded keeps to the house until that day
 ##
 ## A row of the cast is only touched when it still bears the name that was written down: the Chronicle's own people move the cast's numbers.
@@ -181,10 +181,17 @@ func advance(now: int, seed_v: int, store: Object = null) -> Array:
 
 
 func _bury(key: String, d: Dictionary) -> void:
-	graves.append({"rec": d["rec"], "sid": d["sid"], "name": d["name"], "sex": d["sex"], "age": d["age"], "day": int(d["day"]) + 1, "culture": d["culture"], "key": key})
-	var here := graves.filter(func(g: Dictionary) -> bool: return String(g["rec"]) == String(d["rec"]))
-	if here.size() > int(doc()["graves"]):          # the oldest plot is used again
-		graves.erase(here[0])
+	var used := graves.filter(func(g: Dictionary) -> bool: return String(g["rec"]) == String(d["rec"])).map(func(g: Dictionary) -> int: return int(g["at"]))
+	var at := 0
+	while used.has(at):
+		at += 1
+	if at >= int(doc()["graves"]):                 # the oldest plot is used again
+		for g: Dictionary in graves:
+			if String(g["rec"]) == String(d["rec"]):
+				at = int(g["at"])
+				graves.erase(g)
+				break
+	graves.append({"at": at, "rec": d["rec"], "sid": d["sid"], "name": d["name"], "sex": d["sex"], "age": d["age"], "day": int(d["day"]) + 1, "culture": d["culture"], "key": key})
 
 
 func _heir(key: String, d: Dictionary, seed_v: int) -> Dictionary:
@@ -228,6 +235,22 @@ func dress(residents: Array) -> Array:
 		r["gen"] = int(h["gen"]) if mine else 0
 		out.append(key)
 	return out
+
+
+## Why nobody serves at house `building` (or, "" , at the stall of `seller`) of the place with cast `cast`: everybody who kept it is dead. "" when
+## somebody does.
+func shut_line(cast: Dictionary, building: String, seller := "") -> String:
+	if dead.is_empty():
+		return ""
+	var last := {}
+	for r: Dictionary in cast["residents"]:
+		if String(r["id"]) == seller if building == "" else String(r.get("work", "")) == building or String(r.get("home", "")) == building and String(r.get("role", "")) in POSTS:
+			if not is_dead(r):
+				return ""
+			last = r
+	if last.is_empty():
+		return ""
+	return line("shut_for_good" if int((dead[String(last["id"])] as Dictionary)["heir_day"]) < 0 else "shut", {"name": last["name"]})
 
 
 ## Those of place `sid` who are mourned at `now`: found, and buried today or not yet. In the form TownCity.dead_of gives the Chronicle's: [{event, text}].
@@ -296,7 +319,7 @@ func load_shared_dict(v: Variant) -> Dictionary:
 			heirs[String(key)] = {"of": String(h.get("of", "")), "name": String(h["name"]), "sex": String(h.get("sex", "m")), "age": int(h.get("age", 30)), "gen": maxi(1, int(h.get("gen", 1))), "kin": bool(h.get("kin", false))}
 	for g: Variant in (src.get("graves", []) as Array if src.get("graves") is Array else []):
 		if g is Dictionary and String((g as Dictionary).get("name", "")) != "":
-			graves.append({"rec": String(g.get("rec", "")), "sid": String(g.get("sid", "0")), "name": String(g["name"]), "sex": String(g.get("sex", "m")), "age": int(g.get("age", 0)),
+			graves.append({"at": maxi(0, int(g.get("at", 0))), "rec": String(g.get("rec", "")), "sid": String(g.get("sid", "0")), "name": String(g["name"]), "sex": String(g.get("sex", "m")), "age": int(g.get("age", 0)),
 				"day": int(g.get("day", 0)), "culture": String(g.get("culture", "")), "key": String(g.get("key", ""))})
 	for key: Variant in _part(src, "hurt"):
 		hurt[String(key)] = int(src["hurt"][key])

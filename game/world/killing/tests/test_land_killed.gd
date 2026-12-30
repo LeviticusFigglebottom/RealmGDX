@@ -7,6 +7,7 @@ extends SceneTree
 ##   LK5  F5 and F9: still dead, and the body lies where it lay. PLANTED: without the book they stand in the street again
 ##   LK6  no child is ever struck
 ##   LK7  the next day: taken up, buried, a grave; the place mourned
+##   LK9  the grave stands and is read
 ##   LK8  one of the Chronicle's own people gets away wounded, and is gone for some days
 ## HARNESS: their health is lowered between blows, his is kept up; hours are passed by the call every wait ends in.
 ##   godot --headless --path game --script res://world/killing/tests/test_land_killed.gd
@@ -197,6 +198,10 @@ func _run() -> void:
 	await c.seconds(2.0)
 	var now := TownMemory.tick_of(c.v.session)
 	c.gate("LK7", not book.fallen.has(key) and bool(book.dead[key]["buried"]) and book.graves.size() == 1 and not book.mourned(int(rec["settlement_id"]), now).is_empty() and not lf.dead.bodies.has(key), "the next noon: taken up, buried, mourned", "%s, %s" % [str(book.graves), book.mourned(int(rec["settlement_id"]), now)])
+	var at := LandGraves.plot(rec, int(book.graves[0]["at"])) if not book.graves.is_empty() else Vector2.ZERO
+	await _before(Vector3(at.x, 0.0, at.y), 1.2)
+	await c.seconds(3.0)
+	c.gate("LK9", c.v.interact_prompt().contains(a.speaker) and lf.graves.drawn.size() == 1, "their grave stands, by the customs of their people, with the name", "%s; %s" % [c.v.interact_prompt(), LandGraves.form(c.v, book.graves[0]) if not book.graves.is_empty() else []])
 	var hers := lf.folk.agents.size() if lf.folk != null else 0
 	a = _pick(func(_r: Dictionary) -> bool: return true)
 	if a != null:                                # HARNESS: the first who is out is made one of the Chronicle's own
