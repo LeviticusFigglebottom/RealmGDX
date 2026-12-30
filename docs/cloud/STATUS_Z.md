@@ -17,7 +17,7 @@
 ## 30 December, morning: ROUND TWO, where it stands (read this first)
 **Tip of `claude/cloud-z-r29`: 820c11a0574c3e226e96acf9d9970d1996df6337 (09:25 UTC). NOT YET THE NAMED SHA.** Nothing under `chronicle/`, `gdx/` or `gdx_figure/` has moved since c6b837517e: the Windows libraries are good.
 
-**Joined at the lead's word of 08:47 UTC, no clash, lints clean:** N's crumbs d55976e399, PERF's landwords f8c51e0461, my notices fc8b72dad1 as INTERFACE's piece. Of the 21 suites they reach, 18 are green, the first evening whole and first_evening_hall among them. `test_db_barrow_e2e`: BE1 only, old. `test_db_barrow_traps_e2e` TE2: the word of the sprung trap comes after 7.9 s, the test asks for five; INTERFACE says how long a line may stand in a fight (xx). `test_life_inheritance` failed on the old Flagon's step, where one who had called him kept the key from the bed (xx, TWO: OLD); the helper hears him out now, and it is green (820c11a057); test_w_watch_comes green too. PR: test_site_level_ahead stands in the list since be8267c92b, the guard has 0 findings on the tip.
+**Joined at the lead's word of 08:47 UTC, no clash, lints clean:** N's crumbs d55976e399, PERF's landwords f8c51e0461, my notices fc8b72dad1 as INTERFACE's piece. Of the 21 suites they reach, 18 are green, the first evening whole and first_evening_hall among them. `test_db_barrow_e2e`: BE1 only, old. `test_db_barrow_traps_e2e` TE2: the word of the sprung trap comes after 7.9 s, the test asks for five; INTERFACE says how long a line may stand in a fight (xx). `test_life_inheritance` failed on the old Flagon's step, where one who had called him kept the key from the bed (xx, TWO: OLD); the helper hears him out now, and it is green (820c11a057); test_w_watch_comes and test_life_law green too. PR: test_site_level_ahead stands in the list since be8267c92b, the guard has 0 findings on the tip.
 
 **Missing, each joined when it is called READY:**
 | What | Whose | State |
@@ -25,6 +25,7 @@
 | Marta's old room, AUDIT_13 rows 1 and 10, FE5; **T2 and T3** | PEOPLE | `prod-people-dead2-r29` |
 | the taproom of the Flagon | ROOMS | `prod-rooms-flagon` |
 | a seat in the Flagon by the key; **two free places at the tables at half past seven** (with PEOPLE) | MOTION | `prod-motion-benches` |
+| an untouched graphics setting means High, not Medium (one small commit on the tip) | PERF | the lead sends its sha |
 | **H6**, another inn's page at the Flagon's bar | N | now |
 | the bastard longsword's cut from the left: the wrist bends to 118 degrees (80 allowed), the arm goes 1.05 voxels into the body: `test_hand_grip`, `test_arm_clear`, NEW, both from 61dfa0687f "a two-edged blade no longer turns over in a cut" (GT3, GT14); and `townsman.strike`'s row in combat_systems.json | WEAPONS | **found by the runners after the lead's list was written; lead: for this round, or batch 11?** |
 
