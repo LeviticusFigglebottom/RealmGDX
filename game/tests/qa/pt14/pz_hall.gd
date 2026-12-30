@@ -394,8 +394,16 @@ func do_night() -> void:
 	var esc := await p.close_all()
 	await fit_("the talk (%d Esc)" % esc)
 	await there_and_back("in the hall")
+	a = p.v.player_actor
 	var bar := FlagonDoor.of(p.v).rest_point(Vector3.ZERO)
 	var slept := false
+	await leg("the bar", bar, 0.35)
+	var odd := p.hud_prompt()
+	if not odd.contains("bed for the night"):                                   # what else the key means at this bar
+		await p.key("E")
+		await p.idle(1.2)
+		o_("   at the bar '%s' by E: page '%s', rows %s: %s" % [odd, p.panel(), str(p.card_ids()), " | ".join(on_screen()).left(420)])
+		await p.close_all()
 	for _t in 4:
 		await leg("the bar", bar, 0.35)
 		p.look_at(FlagonHall.of(p.v).at("bed"))
@@ -425,7 +433,7 @@ func do_night() -> void:
 		if p.tick() - t0 > 240 and want_ != "wait_dusk":
 			slept = true
 			break
-	o_("the morning: slept %s, %s; purse %d hp %d; goal '%s'; %s" % [slept, p.place(), p.purse(), roundi(a.hp), p.goal(), " | ".join(on_screen()).left(500)])
+	o_("the morning: slept %s, %s; purse %d hp %d; goal '%s'; %s" % [slept, p.place(), p.purse(), roundi(p.v.player_actor.hp), p.goal(), " | ".join(on_screen()).left(500)])
 	await fit_("the night")
 	await there_and_back("in the morning")
 	var e := FlagonDoor.of(p.v).entry()
@@ -454,12 +462,13 @@ func fit_(after: String) -> void:
 func there_and_back(where: String) -> void:
 	var a := p.v.player_actor
 	var at0 := a.global_position
-	var was := "%d coppers, hp %d, goal '%s', hall %s, quests %s" % [p.purse(), roundi(a.hp), p.goal(), in_hall(), str(p.quests())]
+	var was := "%d coppers, hp %d, goal '%s', hall %s, quests %s" % [p.purse(), roundi(a.hp), String(p.v.hud.goal_text()), in_hall(), str(p.quests())]
 	await p.save_key()
 	await p.idle(2.0)
 	await load_key_()
 	await p.idle(4.0)
 	a = p.v.player_actor
-	var is_ := "%d coppers, hp %d, goal '%s', hall %s, quests %s" % [p.purse(), roundi(a.hp), p.goal(), in_hall(), str(p.quests())]
+	at0 = at0 if a != null else at0
+	var is_ := "%d coppers, hp %d, goal '%s', hall %s, quests %s" % [p.purse(), roundi(a.hp), String(p.v.hud.goal_text()), in_hall(), str(p.quests())]
 	o_("F5 and F9 %s: %.1f m from there; %s" % [where, at0.distance_to(a.global_position), "the same: " + is_ if is_ == was else "WAS %s   IS %s   <<<<<" % [was, is_]])
 	await fit_("F9 " + where)
