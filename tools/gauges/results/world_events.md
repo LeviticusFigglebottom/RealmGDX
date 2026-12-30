@@ -1,6 +1,6 @@
 # Gauge: world events
 
-**Again on d972e8f90c (30 December, evening, six presets, seeds 1 to 3; `chronicle/` has not moved since the table below): no decree, election, trial, riot or flood in 18 histories of 300 years; plots in 0 of 3 histories of the Frontier and 1 of 3 of the Old Empire within a hundred years; longest stretch without a great event 8 years in the median, 13.2 at worst.**
+**Again on d972e8f90c (30 December, evening, six presets, seeds 1 to 3; `chronicle/` has not moved since the table below): no decree, election, trial, riot or flood in 18 histories of 300 years **without a player** (votes are not in this commit; they come with batch 12 and only where a player lives); plots in 0 of 3 histories of the Frontier and 1 of 3 of the Old Empire within a hundred years; longest stretch without a great event 8 years in the median, 13.2 at worst.**
 
 Measured on `claude/cloud-z-r29` 2d2800f270, 30 December 2026, by `python3 tools/gauges/world_events.py` (six minutes). "Known" counts the living notables who hold the event in memory. The run of 23 December on 533491564 is in this file's history.
 
@@ -52,3 +52,48 @@ Longest stretch with no great event anywhere: median 6.6 years, worst 21.6.
 
 MISSING or rare (fewer than half the seeds within a hundred years):
   plots: frontier_colonies 1 of 10
+
+## A world with a player in it is rougher (d972e8f90c, 30 December)
+    python3 tools/gauges/world_events.py --player 60 --seeds 1-3
+**The roads take caravans only while a player lives in the world** (`sys_economy.cpp`, "live caravan hazards", so meant). In the same six years 18 worlds lose 4,699 caravans with a player and 319 without; missing-caravan quarrels 5,765 against 1,544, shortages 2,995 against 2,574, famines 332 against 272. **So the bands of 300 years, all measured without a player, are those of a gentler world than anybody plays.**
+
+18 worlds, years 60 to 66; a player joins the greatest town at the start.
+
+| Event | without a player | with one | worlds that have it with one |
+| --- | --- | --- | --- |
+| battle | 367 | 345 | 10 of 18 |
+| caravan raid | 319 | 4699 | 18 of 18 |
+| colony founded | 0 | 0 | 0 of 18 |
+| coup | 1 | 0 | 0 of 18 |
+| decree | 0 | 0 | 0 of 18 |
+| drought | 45 | 45 | 15 of 18 |
+| election | 0 | 0 | 0 of 18 |
+| execution | 3 | 4 | 2 of 18 |
+| exile | 15 | 9 | 2 of 18 |
+| famine | 272 | 332 | 16 of 18 |
+| festival | 4138 | 4130 | 18 of 18 |
+| fire | 19 | 26 | 5 of 18 |
+| flood | 0 | 0 | 0 of 18 |
+| league | 2 | 2 | 2 of 18 |
+| monster raid | 2665 | 2736 | 18 of 18 |
+| plague | 16 | 16 | 12 of 18 |
+| raiders strike | 3497 | 3422 | 18 of 18 |
+| realm falls | 17 | 18 | 4 of 18 |
+| revolt | 25 | 22 | 8 of 18 |
+| riot | 0 | 0 | 0 of 18 |
+| sack | 30 | 38 | 8 of 18 |
+| siege | 281 | 271 | 12 of 18 |
+| situation: caravan_missing | 1544 | 5765 | 18 of 18 |
+| situation: debt | 698 | 682 | 17 of 18 |
+| situation: feud | 1159 | 1165 | 18 of 18 |
+| situation: missing_person | 1276 | 1241 | 18 of 18 |
+| situation: plot_forming | 34 | 28 | 5 of 18 |
+| situation: shortage | 2574 | 2995 | 16 of 18 |
+| situation: threat | 2416 | 2421 | 18 of 18 |
+| succession | 32 | 29 | 16 of 18 |
+| succession disputed | 0 | 0 | 0 of 18 |
+| town captured | 102 | 110 | 6 of 18 |
+| trial | 0 | 0 | 0 of 18 |
+| war | 143 | 140 | 12 of 18 |
+| wedding | 26 | 22 | 13 of 18 |
+

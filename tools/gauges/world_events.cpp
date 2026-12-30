@@ -2,7 +2,9 @@
 // The event log tells that a war was declared; whether a siege is an event depends on the Chronicle (none before cloud U's history),
 // how long a famine lasted, or whether anybody still speaks of a sack ten years on. This program steps one world a day
 // at a time and writes one row per spell: kind, start, end, what began it, how it ended, and what was left of it.
-//   world_events <schema> <preset.json> <seed> <years> [--plant KIND]
+//   world_events <schema> <preset.json> <seed> <years> [--plant KIND] [--player YEAR]
+//   --player YEAR: from that year on a player lives in the greatest town that has an owner. The Chronicle gives votes (and what
+//   else goes by days in the player's own town) only while one is joined; a history without a player has none of them.
 // Row: kind \t start_day \t end_day(-1 = still on) \t began_by \t ended_by \t known_30d \t known_1y \t known_10y \t ruins_1y
 //   known_*: living people who hold the event in memory 30 to 60 days, one year and ten years after it began (-1: the run ended first);
 //   ruins_1y: houses of that place still in ashes a year later (-1: no place, or the run ended first).
@@ -121,8 +123,13 @@ std::string point_word(const Event& e) {
 }  // namespace
 
 int main(int argc, char** argv) {
-    if (argc < 5) { std::fprintf(stderr, "world_events <schema> <preset.json> <seed> <years> [--plant KIND]\n"); return 2; }
-    if (argc > 6 && !std::strcmp(argv[5], "--plant")) g_plant = argv[6];
+    if (argc < 5) { std::fprintf(stderr, "world_events <schema> <preset.json> <seed> <years> [--plant KIND] [--player YEAR]\n"); return 2; }
+    long player_year = -1;
+    for (int i = 5; i + 1 < argc; i += 2) {
+        if (!std::strcmp(argv[i], "--plant")) g_plant = argv[i + 1];
+        else if (!std::strcmp(argv[i], "--player")) player_year = std::atol(argv[i + 1]);
+        else { std::fprintf(stderr, "unknown option %s\n", argv[i]); return 2; }
+    }
     Knobs k; std::string err;
     std::vector<std::pair<std::string, std::string>> living = {{"politics.model", "living"}, {"economy.model", "living"}};
     if (!k.load(argv[1], argv[2], living, err)) { std::fprintf(stderr, "knobs: %s\n", err.c_str()); return 1; }
@@ -136,6 +143,13 @@ int main(int argc, char** argv) {
     size_t sit_cur = 0; std::vector<size_t> sit_open;
     size_t cur = 0, watch30 = 0, watch1 = 0, watch10 = 0;     // spells are in order of start, so a cursor each is enough
     for (long day = 0; day < days; ++day) {
+        if (player_year >= 0 && day == player_year * Y) {
+            const World& w = ch.world();
+            EntityId home = 0; long most = 0;
+            for (auto& x : w.settlements) if (x.owner && (long)x.population > most) { most = (long)x.population; home = x.id; }
+            if (home) ch.player_join(0, home, 0, day * TICKS_PER_DAY);
+            else std::fprintf(stderr, "no town for a player\n");
+        }
         ch.run_until((day + 1) * TICKS_PER_DAY - 1, nullptr);
         const World& w = ch.world();
         for (; cur < w.events.size(); ++cur) {
