@@ -50,6 +50,13 @@ const QuestGoalT := preload("res://quests/quest_goal.gd")
 const SIDE_BUTTON := "MOUSE_BUTTON_XBUTTON"
 static var planted_old_words := false         # planted fault for the tests: the side buttons named and the hour not told, as before
 const PRINTED_KEYS := {"BACKSLASH": "\\", "SEMICOLON": ";", "APOSTROPHE": "'", "COMMA": ",", "PERIOD": ".", "SLASH": "/", "MINUS": "-", "EQUAL": "="}
+## He passed the start choice by ("later") and walks: after so long on his feet, or so far, the first step has its line and its mark all
+## the same, and the card folds to its one line. The choice stays open, in the journal; "I know these roads" ends line and mark.
+const UNANSWERED_S := 60.0
+const UNANSWERED_M := 40.0
+static var planted_waits_for_answer := false      # tests only: no line until he answers, as it was
+var _passed_s := 0.0
+var _passed_from := Vector3.INF
 var _way_told := false                  # the arrival card of a chosen way to begin has been read (way_offer)
 var _choice: RoadChoicePanel = null     # the start choice asked in the middle of the screen (ask_road_choice)
 var _road_applied := false              # VISION P2: the journey's way to begin answered the start choice (once)
@@ -360,6 +367,8 @@ func tick(_dt: float) -> void:
 		_session_ref = weakref(s)
 		_booted = false
 		_road_applied = false
+		_passed_s = 0.0
+		_passed_from = Vector3.INF
 	if not _booted:
 		_boot()
 	_wire_signals()
@@ -370,6 +379,7 @@ func tick(_dt: float) -> void:
 		_event("at_flagon")          # saved in her room after she had welcomed him: the save stood still at that step. Asked at every
 		_event("welcomed")           # reading and not in _boot: a quick load reads it into the session that runs
 	_apply_journey_road(l)
+	_passes_by(l, _dt)
 	_poll_facts()
 	var vm := visible_minute(host)
 	var now := step_now()
@@ -380,6 +390,23 @@ func tick(_dt: float) -> void:
 	_sync_card()
 	if _choice != null and not l.offer_pending(slot) and not _choice.is_told():
 		_close_road_choice()      # answered elsewhere (the journal, the card)
+
+
+func _passes_by(l: OrientationLine, dt: float) -> void:
+	var hero: Variant = host.get(&"player_actor")
+	if not l.offer_pending(slot) or ValleyArrival.is_arriving(host) or is_asking(host) or not is_instance_valid(hero) or bool(host.call(&"_is_any_modal_open")):
+		return
+	var at := (hero as Node3D).global_position
+	if _passed_from == Vector3.INF:
+		_passed_from = at
+	_passed_s += minf(dt, 0.25)
+	if Vector2(at.x - _passed_from.x, at.z - _passed_from.z).length() >= UNANSWERED_M:
+		_passed_s = maxf(_passed_s, UNANSWERED_S)
+
+
+## The start choice stands open and he has gone his way meanwhile.
+func has_passed_by() -> bool:
+	return _passed_s >= UNANSWERED_S and not planted_waits_for_answer
 
 
 ## VISION P2: a journey begun with a way to begin (New Journey's "How you want to begin") has already answered the
@@ -1037,7 +1064,8 @@ func card_beat() -> Dictionary:
 		return {}
 	if l.card_hidden(slot):
 		return {"hidden": true}
-	return l.beat(slot, Callable(self, &"_resolve_tokens"))
+	var b := l.beat(slot, Callable(self, &"_resolve_tokens"))
+	return b.merged({"folded": true}) if l.offer_pending(slot) and has_passed_by() else b
 
 
 ## What stands in the open step's way now, as the ending of its `objective_` and `hint_` words (orientation.json), or "":
@@ -1070,10 +1098,10 @@ func step_now() -> String:
 
 
 ## Cloud Z first hour: the current step's objective, one line for the HUD's goal line (ValleyFirstHour); "" when the
-## road is not being walked (set aside, finished, or the start choice not answered yet).
+## road is not being walked (set aside, finished, or the start choice not answered yet and he has only just come).
 func goal_line() -> String:
 	var l := line()
-	if l == null or not l.has_slot(slot) or not l.is_active(slot) or l.offer_pending(slot):
+	if l == null or not l.has_slot(slot) or not l.is_active(slot) or l.offer_pending(slot) and not has_passed_by():
 		return ""
 	var sid := l.current_step_id(slot)
 	return _resolve_tokens(_walked_names(LineT.objective_at(sid, l.flavour(slot), posmod(visible_minute(host), 1440), step_now()))) if sid != "" else ""

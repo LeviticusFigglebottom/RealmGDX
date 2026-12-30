@@ -338,6 +338,9 @@ func set_quest_beat(slot: int, beat: Dictionary) -> void:
 			compact_quest = _in_fight
 			set_process(not _in_fight)
 	if slot == player_slot:
+		if bool(beat.get("folded", false)):      # he passed the start choice by: it gives way to the goal's line
+			compact_quest = true
+			set_process(false)
 		_render_slot()
 
 
