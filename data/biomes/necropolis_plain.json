@@ -136,7 +136,7 @@
     }
   ],
   "fauna": {
-    "critters": ["raven", "beetle", "rat"],
+    "critters": ["raven", "grave_beetle", "rat"],
     "game": ["none"],
     "birds": ["raven", "crow", "barn_owl"]
   },

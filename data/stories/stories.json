@@ -37,7 +37,9 @@
   "board_clock": {
     "one": "It will be settled by tomorrow",
     "many": "{days} days until it is settled, with you or without",
-    "none": "It is being settled now"
+    "none": "It is being settled now",
+    "taken_one": "By tomorrow at the latest, with you or without",
+    "taken_many": "{days} days at the most, with you or without"
   },
   "lead_told": "{who} is asking for you: {where}.",
   "due_told": "{title}: {who} is waiting for you now: {where}.",

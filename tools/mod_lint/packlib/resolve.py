@@ -258,9 +258,34 @@ class Resolver:
             for rid, words in refs.losing_errands([row], self.spec):
                 rep.add("warn", by, "quests/errands.json", "errands", rid, reason=words)
         for layer in self.layers:
+            for sid, words in self.unmet_beasts(layer):
+                rep.add("warn", layer.id, "monsters/species.json", "species", sid, reason=words)
             wide = self.wide_country(layer)
             if wide:
                 rep.add("note", layer.id, reason=wide)
+
+    def unmet_beasts(self, layer: Layer) -> list:
+        """[(species id, reason)] of the beasts a pack brings that nobody would meet: without a body the game passes over
+        them in silence, and one that no other row of the pack places lives nowhere."""
+        rel = "monsters/species.json"
+        rows = (self.load(rel) or {}).get("species", {}) if rel in layer.files else {}
+        core = (self._core_doc(rel) or {}).get("species", {})
+        owners, owner = self.owners.get(rel, ({}, ""))
+        out = []
+        for sid in [s for s in rows if s not in core and owners.get(("species", s), owner) == layer.id]:
+            if self.load("creatures/%s.json" % sid) is None:
+                out.append((sid, "has no body (data/creatures/%s.json): nobody will ever meet it" % sid))
+            elif not any(self._places(path, sid) for f, path in layer.files.items() if f != rel):
+                out.append((sid, "no row of the pack places it (monsters[] of a biomes/<id>.json): it lives nowhere"))
+        return out
+
+    def _places(self, path: str, sid: str) -> bool:
+        """Whether the file at `path` has a row with "species": sid."""
+        def seen(v) -> bool:
+            if isinstance(v, dict):
+                return v.get("species") == sid or any(seen(x) for x in v.values())
+            return isinstance(v, list) and any(seen(x) for x in v)
+        return seen(scan.read_json_file(path, self.spec.limits["max_file_bytes"], self.spec.limits["max_depth"])[0])
 
     def wide_country(self, layer: Layer) -> str:
         """What of a pack is met only in the wide country, in words ('' when nothing is)."""

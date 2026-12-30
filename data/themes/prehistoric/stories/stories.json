@@ -37,6 +37,8 @@
   "board_clock": {
     "one": "It will be settled by tomorrow",
     "many": "{days} sleeps until it is settled, with you or without",
+    "taken_one": "By the next sleep at the latest, with you or without",
+    "taken_many": "{days} sleeps at the most, with you or without",
     "none": "It is being settled now"
   },
   "lead_told": "{who} is asking for you: {where}.",

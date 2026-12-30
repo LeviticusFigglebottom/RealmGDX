@@ -175,6 +175,8 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 			var fits := bool(room.spot(lv, room.frame(lv, String(t["site"])), room.held).get("fits", false))
 			return ValleyHomes.word("prompt_put" if fits else "prompt_no_room", {"the": String(ValleyHomes.piece_def(room.held).get("the", ""))})
 		"child":
+			if String((t["child"] as Dictionary).get("stage", "")) == "cradle":
+				return "[@interact] " + HouseholdDay.word("look_in", {"child": String((t["child"] as Dictionary)["name"])})
 			return "[@interact] " + ScreenWords.w("hamlet.demo.talk_to", {"nm": String((t["child"] as Dictionary)["name"])})
 		_:
 			return ValleyHomes.word("prompt_" + String(t["do"]), {"label": label})
@@ -229,6 +231,7 @@ func go_in(lv: Node, bid: int) -> bool:
 	var site := String(h.house_by_bid(bid).get("site", ""))
 	if not room.step(lv, site, true):
 		return false
+	WorldSound.tell(lv, "door:open", Vector3.INF)   # cloud AU
 	last_result = {"ok": true, "text": ""}
 	_say(lv, ValleyWeave.town_door_greeting(lv, _slot(lv), site))
 	return true
@@ -269,6 +272,9 @@ func _use_inside(lv: Node, h: ValleyHomes, t: Dictionary) -> bool:
 			var talk := ValleyTalk.of(lv)
 			if talk.is_open():
 				return false
+			if String(c.get("stage", "")) == "cradle":      # lane N
+				ValleyHousehold.of(lv).look_in(slot, String(c["heir"]))
+				return true
 			talk.talking_key = String(c["key"])
 			return not talk.talk_to(int(c["person"])).is_empty()
 		_:
@@ -335,6 +341,7 @@ func knock(lv: Node, bid: int) -> Dictionary:
 	var key: String = {"with": "go_in", "out": "go_in_empty", "asleep": "go_in_night"}[st]
 	_card_kind = "knock"
 	_card_bid = bid
+	WorldSound.tell(lv, "door:knock", Vector3.INF)   # cloud AU
 	_ensure_card(lv)
 	return _card.present({"title": String(h.house_by_bid(bid).get("label", "")), "subtitle": HomeVisits.word("sub_night" if st == "asleep" else "sub_out"),
 		"body": ValleyHomes.word("held_with", {"holder": h.holder_name(bid)}) if st == "with" else HomeVisits.word("night" if st == "asleep" else "nobody"),

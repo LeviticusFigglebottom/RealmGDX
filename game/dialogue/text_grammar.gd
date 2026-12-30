@@ -149,6 +149,11 @@ func names_kind(symbol: String, kind: String) -> bool:
 	return (_kinds_named[symbol] as Dictionary).has(kind)
 
 
+## Whether the lexicon has a word for this token.
+func has_word(token: String) -> bool:
+	return _lex_index.has(token)
+
+
 func has_symbol(name: String) -> bool:
 	return symbols.has(name)
 

@@ -3,6 +3,10 @@
   "heath_charm": {
    "name": "Heath Charm",
    "desc": "A twist of heather and peat-black wire."
+  },
+  "cinder_tusk": {
+   "name": "Cinder Tusk",
+   "desc": "A boar's tusk burnt black. It keeps its warmth for days."
   }
  }
 }

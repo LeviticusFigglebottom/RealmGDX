@@ -17,6 +17,7 @@ enum {UNSEEN, HALF_SEEN, SEEN}
 ## Tests only: the dark, or the crouch, counts for nothing, as before (planted faults).
 static var planted_no_dark := false
 static var planted_no_crouch := false
+static var planted_soft_run := false         # tests only (SL7): a run is no louder than a walk
 
 static var _doc: Dictionary = {}
 static var _words: Dictionary = {}
@@ -100,7 +101,7 @@ static func noise(valley: Object) -> float:
 	if crouched(valley):
 		return num("noise", "creep" if _moving(body_of(valley)) else "still", 0.2)
 	var a := body_of(valley)
-	return num("noise", "run", 2.0) if a != null and a.sprint_blend > 0.5 and _moving(a) else 1.0
+	return num("noise", "run", 2.0) if a != null and a.sprint_blend > 0.5 and _moving(a) and not planted_soft_run else 1.0
 
 
 ## The witness rows (ValleyPeople.observers_*) with what is to be seen and heard of him now. `by_fire`: the deed lights

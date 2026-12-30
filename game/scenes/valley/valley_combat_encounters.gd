@@ -32,6 +32,8 @@ var pupil_fn := Callable()           # () -> bool: a lesson on the straw men is 
 signal enemy_attack_resolved(event_info: Dictionary)
 ## Every player arrow or bolt that lands, hit or miss (the valley's wildlife startles at it).
 signal projectile_landed(at: Vector3)
+## (stag or wolf row, burnt: bool) -> bool: the hunt takes over the dead beast (BeastHunt.fell); it lies there to be dressed.
+var beast_fallen := Callable()
 ## A blow by a war band member (apply_ally_melee_hit) that landed: the hit record, with `credit` (WarBand).
 ## Not combat_hit: that one is the local player's own blow (his feel, his HUD bar, his Kill deed).
 signal ally_hit(hit_info: Dictionary)
@@ -1033,6 +1035,54 @@ func remove_battle_beast(id: String) -> void:
 	(w["node"] as Node).queue_free()
 
 
+## B5 (ThemeQuarry): a beast of the wood or the herd that is dead already when the journey is taken up, or is gone for today. `lies_s`:
+## how long its body still lies at `at` (0: it is not there at all). False: there is no such beast.
+func lay_beast(id: String, at: Vector3, yaw: float, lies_s: float) -> bool:
+	var b: Dictionary = _targets_by_id.get(id, {})
+	if not String(b.get("kind", "")) in ["wolf", "stag"]:
+		return false
+	b["alive"] = false
+	b["state"] = "defeated"
+	b["hp"] = 0.0
+	b["corpse_t"] = lies_s
+	b["pos"] = at
+	b["yaw"] = yaw
+	var col := b.get("collider") as StaticBody3D
+	if col != null and is_instance_valid(col):
+		col.collision_layer = 0
+	if _wolf_tokens != null:
+		_wolf_tokens.release(id, sim_time)
+	_sync_wildlife_multimeshes()
+	return true
+
+
+func name_beast(id: String, nm: String) -> void:
+	if String((_targets_by_id.get(id, {}) as Dictionary).get("kind", "")) in ["wolf", "stag"]:
+		_targets_by_id[id]["display_name"] = nm
+
+
+## The same beast's place in the pack or the herd is taken by another: alive, whole and at home.
+func raise_beast(id: String) -> void:
+	var b: Dictionary = _targets_by_id.get(id, {})
+	if b.is_empty() or bool(b.get("alive", true)) or not String(b.get("kind", "")) in ["wolf", "stag"]:
+		return
+	b["alive"] = true
+	b["state"] = "patrol" if String(b["kind"]) == "wolf" else "grazing"
+	b["hp"] = float(b["max_hp"])
+	b["poise"] = float(b["max_poise"])
+	b["corpse_t"] = -1.0
+	b["aggro"] = false
+	b["fleeing"] = false
+	b["pos"] = b["home_pos"]
+	var col := b.get("collider") as StaticBody3D
+	if col != null and is_instance_valid(col):
+		col.collision_layer = HIT_COLLIDER_LAYER
+	var n := b.get("node") as Node3D
+	if n != null and is_instance_valid(n):
+		n.position = b["pos"]
+	_sync_wildlife_multimeshes()
+
+
 ## The wolves that hunt with `w`.
 func _pack_of(w: Dictionary) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
@@ -1045,6 +1095,18 @@ func _pack_of(w: Dictionary) -> Array[Dictionary]:
 # ==============================================================================
 # D. Woodland Red Stags (3 Graceful Sculpted Antlered Stags)
 # ==============================================================================
+
+## Beasts of the valley's own packs that were hunted and have not grown again (`gone`: id -> bool) are not there.
+func leave_out(gone: Callable) -> void:
+	for t: Dictionary in _stags + _wolves:
+		if bool(t["alive"]) and bool(gone.call(String(t["id"]))):
+			t["alive"] = false
+			t["state"] = "defeated"
+			t["corpse_t"] = -1.0
+			var col := t.get("collider") as StaticBody3D
+			if col != null and is_instance_valid(col):
+				col.collision_layer = 0
+
 
 func _build_woodland_stags(anchor: Dictionary) -> void:
 	var herd_root := Node3D.new()
@@ -1597,6 +1659,8 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 			if _wolf_tokens != null:
 				_wolf_tokens.release(tid, sim_time)
 			target["corpse_t"] = _CORPSE_S
+			if kind in ["stag", "wolf"] and beast_fallen.is_valid() and bool(beast_fallen.call(target, String(params.get("element", "")) == "fire")):
+				target["corpse_t"] = -1.0             # the hunt draws it from here on
 			if body != null:
 				# The body topples where it stood and lies a while before it is taken off the field.
 				# A heavy blow throws him back; so does any blow from arm's reach (he would crumple into the lens).
@@ -1641,6 +1705,7 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 		result["sk"] = sk_p.duplicate()             # cloud SK: the tree's numbers this blow carried (tests, fight log)
 	if params.has("credit"):
 		result["credit"] = params["credit"]          # P5: a war band member's blow (apply_ally_melee_hit)
+		_others_blow("guard_break" if guard_broken else ("blocked" if blocked else "hit"), imp_mat, spark_pos)
 		ally_hit.emit(result)
 		return result
 	_last_hit_target_id = tid
@@ -1892,6 +1957,27 @@ func _on_fighter_blow(info: Dictionary, f: Dictionary) -> void:
 	_report_blow(info, f, "")
 
 
+const OTHERS_M := 26.0         # the blows of a fight beside him carry so far ...
+const OTHERS_GAP_S := 0.14     # ... and of a whole battle not more than one in this time is played: the crowd's bed says the rest
+var _others_at := -1.0
+
+
+## A blow between others (his band, the soldiers of a battle): heard where it falls, by what it struck. He feels nothing of it.
+func _others_blow(result: String, material: String, at: Vector3) -> void:
+	var host := get_parent()
+	var br: Variant = host.get(&"audio_bridge") if host != null else null
+	var hero: Variant = host.get(&"player_actor") if host != null else null
+	if not (br is WorldAudioBridge and is_instance_valid(br) and hero is Node3D and is_instance_valid(hero)):
+		return
+	if sim_time - _others_at < OTHERS_GAP_S and sim_time >= _others_at or (hero as Node3D).global_position.distance_to(at) > OTHERS_M:
+		return
+	_others_at = sim_time
+	match result:
+		"parried": (br as WorldAudioBridge).on_combat_parry(&"blade", at)
+		"blocked", "guard_break": (br as WorldAudioBridge).on_combat_block(material, at, result == "guard_break")
+		"hit", "downed", "killed": (br as WorldAudioBridge).on_combat_hit(material, at)
+
+
 func _report_blow(info: Dictionary, src: Dictionary, source: String) -> void:
 	var result := String(info.get("result", "hit"))
 	if result == "dead":
@@ -1902,6 +1988,7 @@ func _report_blow(info: Dictionary, src: Dictionary, source: String) -> void:
 		# (hit_taken). It is not the local player's blow to feel, so nothing is sent on.
 		src["attack_connected"] = true
 		swept_blows += 1
+		_others_blow(result, "metal" if result in ["blocked", "guard_break", "parried"] else "leather", target.global_position + Vector3.UP * 1.2)
 		return
 	var lost := float(info.get("hp_lost", 0.0))
 	var is_proxy := _proxy != null and target == _proxy
@@ -2033,6 +2120,7 @@ func get_lock_on_candidates(_slot: int = 0, lockable_only := true) -> Array:
 			"windup_frac": clampf(float(t.get("windup_clock", t.get("state_t", 0.0))) / windup, 0.0, 1.0) if state == "windup" else 0.0,
 			"windup_sec": windup,
 			"heavy": bool(t.get("attack_heavy", false)) or bool(t.get("guard_break", false)),
+			"shoots": String(t.get("attack_token", "melee")) == "ranged" and not t.has("caster"),
 			"hostile": (bool(t.get("aggro", false)) or bool(t.get("spar_active", false))) and not friendly,
 			"friendly": friendly,
 			"side": String(t.get("side", "")),
@@ -3923,6 +4011,7 @@ func get_target_status(target_id: String) -> Dictionary:
 		"alive": bool(t["alive"]),
 		"state": String(t.get("state", "idle")),
 		"pos": t["pos"] as Vector3,
+		"yaw": float(t.get("yaw", 0.0)),
 		"hits_taken": int(t.get("hits_taken", 0)),
 		"last_damage": float(t.get("last_damage", 0.0)),
 		"spar_active": bool(t.get("spar_active", false)),

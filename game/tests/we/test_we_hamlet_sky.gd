@@ -268,7 +268,19 @@ func _under(y: YardAnimals) -> Array:
 
 
 func _storm(y: YardAnimals, sa: SettlementAnimals, _th: Array, s: int) -> void:
-	var far := [{"pos": Vector3(y.beasts[0].pos.x, 0.0, y.beasts[0].pos.y) + Vector3(40.0, 0.0, 0.0), "gait": "walk"}]
+	# Who looks on stands clear of them all and has them all in sight: what is farther off than a yard is drawn (110 m) stands still, unseen,
+	# and a village is broader than the hamlet this was written for: 40 m from the first beast, three stood 125 m away and never went in.
+	var eye := Vector2.INF
+	for ring in range(0, 24):
+		for k in 24:
+			var q := y.beasts[0].pos + Vector2.from_angle(TAU * float(k) / 24.0) * float(ring) * 5.0
+			var ds := y.beasts.map(func(b: YardAnimals.Beast) -> float: return b.pos.distance_to(q))
+			if eye == Vector2.INF and float(ds.min()) >= 20.0 and float(ds.max()) <= 95.0:
+				eye = q
+	_ok("HS5", eye != Vector2.INF, "seed %d: there is a place that has the whole yard in sight" % s, eye)
+	if eye == Vector2.INF:
+		return
+	var far := [{"pos": Vector3(eye.x, 0.0, eye.y), "gait": "walk"}]
 	for _i in 200:
 		sa.tick(0.05, far)
 	var before := _under(y)

@@ -41,7 +41,7 @@ static func graph(roads: Dictionary, plan: Dictionary) -> Dictionary:
 	for h: Dictionary in plan.get("hamlets", []):
 		var sid := int(h.get("settlement_id", 0))
 		var node := String(h.get("node", h.get("id", "")))
-		if sid != 0 and (g.ways as Dictionary).has(node):
+		if sid != 0 and not h.has("of") and (g.ways as Dictionary).has(node):      # (a village's hamlets bear its number: the way to it ends in the village)
 			g.sids[sid] = node
 	return g
 

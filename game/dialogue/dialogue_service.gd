@@ -13,6 +13,7 @@ extends RefCounted
 signal response(player_id: int, resp: Dictionary)
 signal outcome(player_id: int, npc_id: int, what: String)   # "combat" (the Bubble starts a fight), "jailed", "fined"
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const E := preload("res://people/people_enums.gd")
 const R := preload("res://people/people_rng.gd")
 const D := preload("res://people/people_data.gd")
@@ -215,7 +216,7 @@ func _feel_of_news(npc: int, ev: Dictionary, c: Dictionary) -> String:
 func _label(c: Dictionary, symbol: String, fallback: String) -> String:
 	if not grammar.has_symbol(symbol):
 		return fallback
-	return grammar.realise(symbol, c, 1, {"transforms": false})
+	return ScreenWords.row("dialogue.choice." + symbol.trim_prefix("menu."), grammar.realise(symbol, c, 1, {"transforms": false}))
 
 
 # ---------------------------------------------------------------- open
@@ -913,7 +914,9 @@ func _topic_prices(player_id: int, npc: int, c: Dictionary, lines: Array) -> voi
 		var f := Ctx.fact(store, npc, r, player_id, grammar)
 		c.price = {"good": f.good, "delta_pct": "sharply"}
 		if f.has("cause"):
-			c.price.cause = f.cause
+			var why := Ctx.price_cause(grammar, String((f.cause as Dictionary).get("kind", "")), String((f.cause as Dictionary).get("place", "")))
+			if not why.is_empty():
+				c.price.cause = (f.cause as Dictionary).merged(why, true)
 		_line(lines, npc, _say(c, "prices.up", _seed(npc, "prices", int(r.event)), player_id), "topic")
 		return
 	c.price = {"good": "drink", "delta_pct": 0}
@@ -930,7 +933,9 @@ func _topic_prices_live(player_id: int, npc: int, c: Dictionary, lines: Array, l
 		"delta_pct": "%d%%" % absi(delta), "cheap_good": String(live.get("cheap_good", "")),
 		"dear_place": String(live.get("dear_place", ""))}
 	if String(g.get("cause_kind", "")) != "":
-		c.price.cause = {"kind": String(g.cause_kind), "place": String(g.get("cause_place", ""))}
+		var cause := Ctx.price_cause(grammar, String(g.cause_kind), String(g.get("cause_place", "")), delta >= 10 or (delta > -10 and String(g.get("band", "fair")) != "glut"))
+		if not cause.is_empty():
+			c.price.cause = cause
 	var band := String(g.get("band", "fair"))
 	var sym := "prices.stable"
 	if delta >= 10:

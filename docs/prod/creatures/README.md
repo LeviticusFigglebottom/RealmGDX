@@ -182,6 +182,28 @@ each: its size, looks, where it is met, and what was there before.
 - **Falls are checked** at thirteen moments: nothing in the floor, nothing hanging over it (`tools/creatures/floor_check.py` in seconds; `test_creatures` FLOOR).
 - **One set of bodies**: the dungeon lane's stand-ins are gone; `test_monster_forms` MF3 fails if a second set comes back.
 
+### What each family is made of, and what it does (round two, 2026-12-22)
+
+- **Stuff** (`tools/creatures/stuffs.py`, table `FAMILY`): each family's mats become a kind the shader knows
+  (`CreatureLibrary.KINDS`): veil, slime, flame, water, leaf, scale, membrane, chitin, air, ember, crystal, stone. The veils
+  (veil, slime, water, air) are a second, blended surface (`creature_veil.gdshader`); all share `creature_body.gdshaderinc`.
+- **`smooth: n`** on a part cuts each quad n by n, rounds it and bends it between two bones; `bulge` says how round (0.7 flesh,
+  0.22 beaten plate). **`loose: [root, tip]`** frees what hangs. Hard kinds never move of themselves: on an ember, `loose` is only
+  how it burns toward its tip.
+- **Moments** (`tools/creatures/moments.py`): `idle` (it sniffs, preens, weeps, scratches, now and then while nobody is about) and
+  `signature` (shown once, the first time it sees him, in place of `notice`; up to 1.8 s, during which it does not attack).
+  `DungeonBestiary` plays both; a species without them does as before. Human bands have neither: they move as people do.
+- **Weight and leaves** (`game/world/dungeons/monster_presence.gd`): whatever stands 3 m or more on its feet throws up dust and shakes
+  the lens of a player near it at each step, blow and fall (`PlayerController.add_shake`, nothing under motion reduction). `sheds`
+  in a species file is the colour of the leaves it drops. One draw call a lair or level, nothing past 42 m.
+- **Roosts** (`game/world/wilds/lair_dress.gd`): a beast 8 m long or more keeps a ring of broken trunks, carcasses and its own shed
+  scales. Its lair lies on ground level enough and open enough (`RegionDesign.woods`) for the whole ring. A roost underground, for a
+  grown dragon in a dungeon, is not built: the dungeons lane has the measures (34 x 34 m clear, 18 m of air).
+- **The Vault Warden**: body `tools/creatures/monsters_boss.py`, driver `game/scenes/dungeon/vault_warden_body.gd`, frames
+  `game/tools/creatures/warden_frames.gd`. The fight says which moment he is in; it does not pose him.
+- **A change to any species file or to `CreatureLibrary.VERSION` makes its bake stale**: run `bake_creatures.gd [-- only=id,id]`.
+- `floor_check.py` does not know the rounded skin: for smooth bodies `test_creatures` FLOOR has the last word.
+
 Decisions (one line each): the djinn is a horned storm, not a lamp genie;
 deep-water species (`never_ashore`) have bodies but are not placed yet; a body too tall for a dungeon's roof is drawn as a young one.
 

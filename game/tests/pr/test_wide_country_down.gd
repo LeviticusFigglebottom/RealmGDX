@@ -7,6 +7,7 @@ extends SceneTree
 ##   WD04 the widow stands where the notice says (E answers); she gives the work, the goal line and the map show the barrow
 ##   WD05 out of town by keys to the arch, E, down; a quick save and load below keep it
 ##   WD06 the lamp stands on the way in, E takes it up, the journal turns homeward; up again by the stair
+##   WD16 the mark of that work: below it stands on the lamp, a load later too, and once he has it on the way out; planted, on the way out from the first
 ##   WD07 the end told to her: the pay, the board's proclamation, the journal closed, the town speaks of it
 ##   WD08 "Are there old places under these hills?" gives the second way down; two ways known, both on the map
 ##   WD09 the Sunken Vault by the signpost's road and home: the seller of maps has the account
@@ -25,6 +26,7 @@ extends SceneTree
 const U := preload("res://people/tests/t_util.gd")
 const SP := preload("res://tests/stories/story_play_lib.gd")
 const JK := preload("res://core/journey_knobs.gd")
+const Goal := preload("res://quests/quest_goal.gd")
 const RULES := {"world.dungeon_density": 2.0, "world.size": "large"}
 
 var u: Object
@@ -291,11 +293,18 @@ func _lamp() -> void:
 	var at := ValleyWaysDown.lamp_pos(v.world)
 	var from := v.world.dungeon_entrance_world()
 	var hp0 := v.player_actor.hp
+	var to := Goal.goal(v, v.local_slot)
+	ValleyWaysDown.planted_only_out = true
+	var old := Goal.goal(v, v.local_slot)
+	ValleyWaysDown.planted_only_out = false
 	var left := await _by_the_ways(at, 1.4)
 	var pr: String = p.prompt()
 	await p.key(KEY_E)
 	await p.frames(6)
 	var took := _state("lamp")
+	var back := Goal.goal(v, v.local_slot)
+	u.check(not to.is_empty() and to["way"] == "" and (to["pos"] as Vector3).distance_to(at) < 0.1 and old.get("way", "") == "out" and back.get("way", "") == "out",
+		"WD16 below, the mark stands on the lamp, then on the way out; planted, on the way out from the first", [to, old, back])
 	var foes := v.world.dungeon_bestiary
 	var seen: Array = ValleyWaysDown.of(v).seen
 	print("  about the lamp: %s" % str(foes.occupants.map(func(r: Dictionary) -> Array: return [r.id, r.alive, r.leads, snappedf((r.cell as Vector3).distance_to(foes.world_to_cell(at)) * DungeonBestiary.S, 0.1),

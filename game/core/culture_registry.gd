@@ -258,6 +258,17 @@ static func current() -> Dictionary:
 	return out
 
 
+## What the journey kept of a pack's land {id, family, placement, ...}, {} when it knows none by that id.
+static func kept_land(id: String) -> Dictionary:
+	_lock.lock()
+	var rows: Array = _rows(_plan, "lands")
+	_lock.unlock()
+	for l: Dictionary in rows:
+		if String(l["id"]) == id:
+			return l
+	return {}
+
+
 ## What the journey saves: its plan when packs are in it, else {}.
 static func record() -> Dictionary:
 	return current() if is_told(_plan) else {}

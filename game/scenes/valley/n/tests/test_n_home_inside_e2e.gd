@@ -486,7 +486,7 @@ func _people() -> void:
 				break
 	var live := vf._live_state(sl)
 	live["spouse"] = {"npc_id": npc, "name": ag.speaker, "key": ag.key, "wed_day": vf.day(), "approval": 90}
-	(live["children"] as Array).append({"heir_id": "heir_t1", "given_name": "Wren", "surname": String(live.get("surname", "Vale")), "born_day": vf.day(), "traits": [], "skill_bonuses": {}})
+	(live["children"] as Array).append({"heir_id": "heir_t1", "given_name": "Wren", "surname": String(live.get("surname", "Vale")), "born_day": vf.day() - 5, "traits": {}, "skill_bonuses": {}})
 	((live["children"] as Array)[-1] as Dictionary)["person"] = vf._add_child_person(sl, (live["children"] as Array)[-1])
 	await _frames(60)
 	_ok("HI06", "%s lives in the house" % ag.speaker, vf.spouse_home(sl) == w.lot_id(sl), vf.spouse_home(sl))

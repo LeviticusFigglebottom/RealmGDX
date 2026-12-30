@@ -56,6 +56,7 @@ void RegionKernel::setup(const Dictionary &p) {
 	water = p["water"]; dry = p["dry"]; rock = p["rock"]; moss = p["moss"];
 	kind = p["kind"]; dir = p["dir"];
 	gi = p["cell_x"]; gj = p["cell_z"];
+	ragged = (bool)p.get("ragged", true);
 	terrace = p.has("terrace") ? (PackedFloat64Array)p["terrace"] : PackedFloat64Array();
 }
 
@@ -71,6 +72,21 @@ int RegionKernel::material(int64_t ci, int64_t cj, double x, double z, double hh
 	shade = shade < 0 ? 0 : (shade > 3 ? 3 : shade);
 	int mat = MEADOW;
 	bool wet = rv > 0.5 && hh < wl + 0.1;
+	// The shore's sand and the road's verge end in bays and tongues (RegionPageField._page_material).
+	bool sandy = false, verge = false;
+	double fr = 0.5, ff = 0.0;
+	if (rv > 0.5 && ((rv < 4.0 && hh < wl + 1.3) || (rd >= 0.0 && rd < 1.7))) {
+		fr = vnoise(x * 0.33 + 2.0, z * 0.33 - 9.0, s + 61);
+		ff = vnoise(x * 1.3 + 4.0, z * 1.3 - 7.0, s + 911) - 0.5;
+		sandy = rv < 1.0 + 2.6 * fr + 0.7 * ff && hh < wl + 0.2 + 0.9 * fr + 0.3 * ff;
+		verge = rd < 0.3 + 1.1 * fr + 0.5 * ff && unit < 4 && sl <= 0.95;
+	}
+	const bool by_shore = rv < 2.5 && hh < wl + 0.6, by_road = rd < 0.9 && rv > 0.5 && unit < 4 && sl <= 0.95;
+	if (!ragged) {
+		sandy = by_shore;
+		verge = by_road;
+		ff = 0.0;
+	}
 	if (rv <= 0.5 && hh < wl + 0.05) {
 		mat = hh < wl - 1.1 ? SILT : GRAVEL;
 		shade = 1 + (shade >> 1);
@@ -90,10 +106,10 @@ int RegionKernel::material(int64_t ci, int64_t cj, double x, double z, double hh
 			else if (lat < 0.75 && edge < 0.34) mat = RUT;
 			else { mat = DIRT; shade = 1 + (shade >> 1); }
 		}
-	} else if (wet || (rv < 2.5 && hh < wl + 0.6)) {
-		mat = (hh > wl + 0.3 || blob > 0.5) ? SAND : GRAVEL;
+	} else if (wet || (sandy && by_shore) || (rv <= 0.5 && hh < wl + 0.6)) {
+		mat = (hh > wl + 0.3 + 0.5 * ff || blob > 0.5) ? SAND : GRAVEL;
 		shade = 1 + (shade >> 1);
-	} else if (rd < 0.9 && rv > 0.5 && unit < 4 && sl <= 0.95) {
+	} else if (verge && by_road && !by_shore) {
 		mat = VERGE;
 	} else {
 		// The cover follows the land (RegionPageField._page_material).
@@ -115,6 +131,8 @@ int RegionKernel::material(int64_t ci, int64_t cj, double x, double z, double hh
 			else if (ledge < hold + 0.05) mat = SCREE;
 		}
 		else if (bare > 0.52) mat = SCREE;
+		if (mat == ROCK && (by_shore || by_road)) mat = SCREE;      // rock moves the bend: what was none does not become it
+		else if (mat != ROCK && (sandy || verge)) return (sandy ? SAND : VERGE) * 4 + (sandy ? 1 + (shade >> 1) : shade);
 		if (mat == ROCK || mat == SCREE) {
 			// Its greys lie in beds, one over the other, never in squares.
 			double bed = hh * 0.31 + (vnoise(x * 0.021 + 7.0, z * 0.021 - 3.0, s + 611) - 0.5) * 4.0 + e * 0.6;
@@ -307,6 +325,7 @@ constexpr double CRAG_TOLERANCE = 60.0, ROCK_ROUGH = 1.6; constexpr float PIN = 
 struct Grid {
 	const int32_t *h[TILES * TILES] = {};
 	const uint8_t *r[TILES * TILES] = {};
+	const uint8_t *m[TILES * TILES] = {};
 	const int32_t *bh[9] = {};
 	const uint8_t *br[9] = {};
 	std::vector<Array> keep;
@@ -328,6 +347,11 @@ struct Grid {
 			cj = CLAMP(cj, 0, N - 1);
 		}
 		return h[(cj >> 8) * TILES + (ci >> 8)][(cj & 255) * T + (ci & 255)];
+	}
+	// The material of a cell of the field itself; -1 outside it.
+	inline int M(int ci, int cj) const {
+		if ((unsigned)ci >= (unsigned)N || (unsigned)cj >= (unsigned)N) return -1;
+		return m[(cj >> 8) * TILES + (ci >> 8)][(cj & 255) * T + (ci & 255)] >> 2;
 	}
 	inline int R(int ci, int cj) const {
 		if ((unsigned)ci >= (unsigned)N || (unsigned)cj >= (unsigned)N) {
@@ -408,6 +432,17 @@ bool bends(const Grid &g, int ci, int cj, double *y) {
 	return true;
 }
 
+// VoxelTerrainField.hang_at: the height the mesh gives a cell of the bend that hangs over a crag's rim, or NO_HANG.
+constexpr double HANG = 1.7;
+constexpr int NO_HANG = -(1 << 30);
+int hang_at(const Grid &g, int ci, int cj) {
+	if (g.bn[BN * BN + BC * BC + (fdiv(cj, BL) + 1) * BC + fdiv(ci, BL) + 1] == 0.0f) return NO_HANG;
+	const int i = ci & ~1, j = cj & ~1;
+	const double h00 = bend_at(g, i, j), h10 = bend_at(g, i + 2, j), h01 = bend_at(g, i, j + 2), h11 = bend_at(g, i + 2, j + 2);
+	const double gx = (h10 + h11 - h00 - h01) * 0.25, gz = (h01 + h11 - h00 - h10) * 0.25;
+	return gx * gx + gz * gz > HANG * HANG ? (int)std::floor((h00 + h10 + h01 + h11) * 0.25 + 0.5) : NO_HANG;
+}
+
 struct Buf {
 	std::vector<Vector3> v, n;
 	std::vector<Color> c;
@@ -428,11 +463,11 @@ inline Vector3 V(double x, double y, double z) { return Vector3((float)x, (float
 inline int floordiv2(int a) { return (int)std::floor((double)a / 2.0); }
 inline int posmod(int a, int b) { int m = a % b; return m < 0 ? m + b : m; }
 
-void quad_facing(Buf &buf, const Vector3 &p0, const Vector3 &p1, const Vector3 &p2, const Vector3 &p3, const Vector3 &nrm, const Color &col, double kind = KIND_SOIL) {
+void quad_facing(Buf &buf, const Vector3 &p0, const Vector3 &p1, const Vector3 &p2, const Vector3 &p3, const Vector3 &nrm, const Color &col, double kind = KIND_SOIL, int mat_byte = 0) {
 	Vector3 cr = (p1 - p0).cross(p2 - p0);
 	if ((double)cr.length_squared() < 1e-10) cr = (p2 - p0).cross(p3 - p0);
-	if (cr.dot(nrm) > 0.0f) buf.quad(p3, p2, p1, p0, nrm, col, col, col, col, kind, false);
-	else buf.quad(p0, p1, p2, p3, nrm, col, col, col, col, kind, false);
+	if (cr.dot(nrm) > 0.0f) buf.quad(p3, p2, p1, p0, nrm, col, col, col, col, kind, false, mat_byte);
+	else buf.quad(p0, p1, p2, p3, nrm, col, col, col, col, kind, false, mat_byte);
 }
 
 struct Tables {
@@ -498,15 +533,18 @@ bool road_grade(const Grid &g, int gi0, int gj0, const std::vector<int32_t> &hh,
 	return true;
 }
 
+// VoxelTerrainMesher._bare_rock.
+bool bare_rock(int m) { return m == ROCK || m == SCREE || m == WET; }
+
 // VoxelTerrainMesher._bank_seam: a seam taller than SEAM_M beside a graded road, in a lip of turf and courses of
 // earth or rock.
 constexpr double SEAM_M = 0.3;
-void bank_seam(Buf &buf, const Tables &tb, const Vector3 &a, const Vector3 &b, double ny, const Vector3 &nrm, bool turf, const Color &top_col) {
+void bank_seam(Buf &buf, const Tables &tb, const Vector3 &a, const Vector3 &b, double ny, const Vector3 &nrm, bool turf, const Color &top_col, bool stone) {
 	const double ay = (double)a.y, by = (double)b.y;
 	bool above = ny > ay;
 	double hi = above ? ny : (ay < by ? ay : by);
 	double lo = above ? (ay > by ? ay : by) : ny;
-	bool rock = std::fabs(hi - lo) >= 4.0 * CELL - 0.01;
+	bool rock = stone || std::fabs(hi - lo) >= 4.0 * CELL - 0.01;
 	double y = hi;
 	bool first = true;
 	Color col = tb.earth[0];
@@ -535,7 +573,7 @@ void bank_seam(Buf &buf, const Tables &tb, const Vector3 &a, const Vector3 &b, d
 
 // VoxelTerrainMesher._bends: natural cells on the bend get sm 2 and their corners in `ch` (a corner a graded road cell touches keeps
 // the road's height, so the two surfaces meet). Returns whether there is any.
-bool bend_cells(const Grid &g, int gi0, int gj0, const std::vector<int32_t> &hh, std::vector<uint8_t> &sm, std::vector<float> &ch, bool road, std::vector<uint8_t> &rc) {
+bool bend_cells(const Grid &g, int gi0, int gj0, std::vector<int32_t> &hh, std::vector<uint8_t> &sm, std::vector<float> &ch, bool road, std::vector<uint8_t> &rc) {
 	if (ch.empty()) ch.assign((size_t)CW * CW, 0.0f);
 	rc.assign((size_t)CW * CW, 0);
 	std::vector<uint8_t> used((size_t)CW * CW, 0);
@@ -548,8 +586,10 @@ bool bend_cells(const Grid &g, int gi0, int gj0, const std::vector<int32_t> &hh,
 	for (int j = 0; j < W; j++)
 		for (int i = 0; i < W; i++) {
 			const size_t p = (size_t)j * W + i;
-			const double c = (double)hh[p];
 			if (sm[p] || !bends(g, gi0 - 1 + i, gj0 - 1 + j, y)) continue;
+			const int hang = hang_at(g, gi0 - 1 + i, gj0 - 1 + j);
+			if (hang != NO_HANG) { hh[p] = hang; continue; }      // over the edge: the crag's own blocks
+			const double c = (double)hh[p];
 			const int q[4] = { j * CW + i, j * CW + i + 1, (j + 1) * CW + i, (j + 1) * CW + i + 1 };
 			bool differs = false;
 			for (int k = 0; k < 4; k++) differs = differs || std::fabs(y[k] - c) > 0.0005;
@@ -580,6 +620,8 @@ bool bend_cells(const Grid &g, int gi0, int gj0, const std::vector<int32_t> &hh,
 }
 
 // The bend's tops: rectangles of one material inside a lattice cell, light from the bend itself.
+constexpr double LAP_M = 0.002;      // VoxelTerrainMesher.LAP_M: a bend's sheet lies this far over its neighbours, or cracks show
+
 void emit_bends(Buf &buf, const Tables &tb, const Grid &g, int gi0, int gj0, const uint8_t *own_m, const std::vector<uint8_t> &sm, const std::vector<float> &ch, const std::vector<uint8_t> &rc,
 		std::vector<uint8_t> &done, double xo, double zo) {
 	const TileNormals tn(g, gi0, gj0);
@@ -605,7 +647,7 @@ void emit_bends(Buf &buf, const Tables &tb, const Grid &g, int gi0, int gj0, con
 			const double y00 = ch[q0] * CELL, y10 = ch[q0 + wd] * CELL, y01 = ch[q2] * CELL, y11 = ch[q2 + wd] * CELL;
 			const double x0 = xo + (double)i * CELL, x1 = x0 + (double)wd * CELL, z0 = zo + (double)j * CELL, z1 = z0 + (double)dp * CELL;
 			const Color col = tb.top[mb];
-			buf.quad(V(x0, y00, z0), V(x1, y10, z0), V(x1, y11, z1), V(x0, y01, z1), Vector3(0, 1, 0), col, col, col, col, tb.kind[mb >> 2], std::fabs(y00 - y11) > std::fabs(y10 - y01), mb);
+			buf.quad(V(x0 - LAP_M, y00, z0 - LAP_M), V(x1 + LAP_M, y10, z0 - LAP_M), V(x1 + LAP_M, y11, z1 + LAP_M), V(x0 - LAP_M, y01, z1 + LAP_M), Vector3(0, 1, 0), col, col, col, col, tb.kind[mb >> 2], std::fabs(y00 - y11) > std::fabs(y10 - y01), mb);
 			const size_t e = buf.n.size();
 			if ((mb >> 2) == ROCK) {      // rock breaks in planes: half the light is the lattice cell's own
 				const Vector3 fl = bend_normal(tn, gi0 + (i / BL) * BL + BL / 2, gj0 + (j / BL) * BL + BL / 2);
@@ -620,7 +662,7 @@ void emit_bends(Buf &buf, const Tables &tb, const Grid &g, int gi0, int gj0, con
 		}
 }
 
-void emit_graded(Buf &buf, const Tables &tb, int i, int j, const std::vector<float> &ch, int mb, const std::vector<int32_t> &hh, const std::vector<uint8_t> &sm, double xo, double zo) {
+void emit_graded(Buf &buf, const Tables &tb, int i, int j, const std::vector<float> &ch, int mb, const std::vector<int32_t> &hh, const std::vector<uint8_t> &sm, double xo, double zo, bool land, const Grid &g, int gi0, int gj0) {
 	int pi = i + 1, pj = j + 1;
 	double y00 = ch[pj * CW + pi] * CELL, y10 = ch[pj * CW + pi + 1] * CELL, y01 = ch[(pj + 1) * CW + pi] * CELL, y11 = ch[(pj + 1) * CW + pi + 1] * CELL;
 	double x0 = xo + (double)i * CELL, x1 = x0 + CELL, z0 = zo + (double)j * CELL, z1 = z0 + CELL;
@@ -628,7 +670,9 @@ void emit_graded(Buf &buf, const Tables &tb, int i, int j, const std::vector<flo
 	Vector3 nrm = V(-((y10 + y11) - (y00 + y01)) * 0.5 / CELL, 1.0, -((y01 + y11) - (y00 + y10)) * 0.5 / CELL).normalized();
 	if (sm[(size_t)pj * W + pi] == 1)         // the bend's own tops: emit_bends
 		buf.quad(V(x0, y00, z0), V(x1, y10, z0), V(x1, y11, z1), V(x0, y01, z1), nrm, col, col, col, col, tb.kind[mb >> 2], std::fabs(y00 - y11) > std::fabs(y10 - y01), mb);
-	const Color seam = scale(col, 0.82);
+	const Color seam = scale(col, land ? 0.9 : 0.82);      // a page's low edge is the same ground bending, in its own stuff
+	const double skd = land ? (double)tb.kind[mb >> 2] + 0.25 : KIND_SOIL;
+	const int smb = land ? mb : 0;
 	int p = pj * W + pi;
 	struct E { int nb; Vector3 a, b, out; };
 	const E edges[4] = { { -1, V(x0, y00, z0), V(x0, y01, z1), Vector3(-1, 0, 0) }, { 1, V(x1, y10, z0), V(x1, y11, z1), Vector3(1, 0, 0) },
@@ -639,14 +683,17 @@ void emit_graded(Buf &buf, const Tables &tb, int i, int j, const std::vector<flo
 		if (std::fabs(da) < 0.001 && std::fabs(db) < 0.001) continue;
 		Vector3 q2 = V(e.b.x, ny, e.b.z), q3 = V(e.a.x, ny, e.a.z);
 		if ((std::fabs(da) < std::fabs(db) ? std::fabs(da) : std::fabs(db)) > SEAM_M && (da > 0.0) == (db > 0.0)) {
-			bank_seam(buf, tb, e.a, e.b, ny, da > 0.0 ? e.out : -e.out, tb.cls[mb >> 2] == 0, col);
+			// Where a rock stands higher, the face between the two is its own, no bank of earth (_rock_by).
+			const int nm = da < 0.0 ? g.M(gi0 + i + (int)e.out.x, gj0 + j + (int)e.out.z) : -1;
+			const bool by = nm >= 0 && bare_rock(nm);
+			bank_seam(buf, tb, e.a, e.b, ny, da > 0.0 ? e.out : -e.out, tb.cls[mb >> 2] == 0 && !by, col, da > 0.0 ? bare_rock(mb >> 2) : by);
 			continue;
 		}
-		if (da >= -0.001 && db >= -0.001) quad_facing(buf, e.a, e.b, q2, q3, e.out, seam);
-		else if (da <= 0.001 && db <= 0.001) quad_facing(buf, e.a, e.b, q2, q3, -e.out, seam);
+		if (da >= -0.001 && db >= -0.001) quad_facing(buf, e.a, e.b, q2, q3, e.out, seam, skd, smb);
+		else if (da <= 0.001 && db <= 0.001) quad_facing(buf, e.a, e.b, q2, q3, -e.out, seam, skd, smb);
 		else {
-			quad_facing(buf, e.a, e.b, q2, q3, e.out, seam);
-			quad_facing(buf, e.a, e.b, q2, q3, -e.out, seam);
+			quad_facing(buf, e.a, e.b, q2, q3, e.out, seam, skd, smb);
+			quad_facing(buf, e.a, e.b, q2, q3, -e.out, seam, skd, smb);
 		}
 	}
 }
@@ -732,7 +779,7 @@ void build_tile(Buf &buf, const Grid &g, const uint8_t *own_m, const Tables &tb,
 			for (int i = 0; i < T; i++)
 				if (sm[(size_t)(j + 1) * W + i + 1]) {
 					done[(size_t)j * T + i] = 1;
-					emit_graded(buf, tb, i, j, ch, own_m[j * T + i], hh, sm, xo, zo);
+					emit_graded(buf, tb, i, j, ch, own_m[j * T + i], hh, sm, xo, zo, tb.lip.size() == 5, g, gi0, gj0);
 				}
 	const Vector3 up(0, 1, 0);
 	for (int j = 0; j < T; j++)
@@ -820,10 +867,11 @@ Held::Held(const Dictionary &f) {
 	for (int t = 0; t < TILES * TILES; t++) {
 		g.h[t] = kh[t].ptr();
 		if (g.has_r) g.r[t] = kr[t].ptr();
+		g.m[t] = km[t].ptr();
 	}
 	if (f.has("bends")) {
 		kb = f["bends"];
-		if (kb.size() == BN * BN + BC * BC) g.bn = kb.ptr();
+		if (kb.size() == BN * BN + 2 * BC * BC) g.bn = kb.ptr();
 	}
 	Dictionary border = f["border"];
 	bh.reserve(8);
@@ -921,7 +969,7 @@ PackedFloat32Array RegionKernel::bend_nodes(const Dictionary &f) {
 		}
 	}
 	PackedFloat32Array out;
-	out.resize(BN * BN + BC * BC);
+	out.resize(BN * BN + 2 * BC * BC);
 	float *o = out.ptrw();
 	for (int b = 0; b < BN; b++)
 		for (int a = 0; a < BN; a++) {
@@ -944,7 +992,9 @@ PackedFloat32Array RegionKernel::bend_nodes(const Dictionary &f) {
 			const uint8_t *q = &raw[(size_t)(b + 1) * RW + a + 1];
 			int near_n = 0;
 			for (int d : { -RW - 1, -RW, -RW + 1, -1, 1, RW - 1, RW, RW + 1 }) near_n += q[d] == 1;
-			o[BN * BN + b * BC + a] = (q[0] == 2 || (q[0] == 1 && near_n >= CRAG_KIN)) ? 1.0f : 0.0f;
+			const bool stands = q[0] == 2 || (q[0] == 1 && near_n >= CRAG_KIN);
+			o[BN * BN + b * BC + a] = stands ? 1.0f : 0.0f;
+			o[BN * BN + BC * BC + b * BC + a] = !stands && near_n >= 2 ? 1.0f : 0.0f;      // at a crag's rim (hang_at)
 		}
 	return out;
 }

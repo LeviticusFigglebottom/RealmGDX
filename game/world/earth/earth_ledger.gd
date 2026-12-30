@@ -63,7 +63,7 @@ func _field(cx: int, cz: int) -> VoxelTerrainField:
 ## The natural ground's height (cells: the first air cell) and material in a column.
 func base_top(cx: int, cz: int) -> int:
 	var f := _field(cx, cz)
-	if f != null:
+	if is_instance_valid(f):
 		return f.cell_h(cx - roundi(f.x0 / CELL), cz - roundi(f.z0 / CELL))
 	return roundi(float(height_fn.call((float(cx) + 0.5) * CELL, (float(cz) + 0.5) * CELL)) / CELL) if height_fn.is_valid() else 0
 
@@ -105,7 +105,7 @@ func set_lodes(all: Array[EarthLode]) -> void:
 
 func material(c: Vector3i) -> int:
 	var pl: Variant = plots.get(plot_of(c.x, c.z))
-	if pl != null:
+	if pl is Dictionary:
 		var m: int = (pl as Dictionary).get(key_of(c.x, c.y, c.z), -1)
 		if m >= 0:
 			return m
@@ -114,7 +114,7 @@ func material(c: Vector3i) -> int:
 
 func solid(c: Vector3i) -> bool:
 	var pl: Variant = plots.get(plot_of(c.x, c.z))
-	if pl != null:
+	if pl is Dictionary:
 		var m: int = (pl as Dictionary).get(key_of(c.x, c.y, c.z), -1)
 		if m >= 0:
 			return m != EarthStrata.AIR
