@@ -235,4 +235,6 @@ func tick(lv: Node, dt: float) -> void:
 		if hud is ValleyHUD and (hud as ValleyHUD).is_prompt_visible():
 			quiet.heard(_passing(lv, (hud as ValleyHUD).prompt_text()))
 	for p: Object in _tick_list:
+		var _pq := Time.get_ticks_usec()
 		p.call(&"on_valley_tick", lv, dt)
+		LoadTrace.add("L." + String((p.get_script() as Script).resource_path.get_file()), _pq)

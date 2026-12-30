@@ -1339,28 +1339,56 @@ func dress_screens(p_origin_culture: String, p_settlement_culture: String, p_dar
 
 
 func dress_hud(p_origin_culture: String, p_settlement_culture: String, p_dark_place: bool, p_rot_site: bool) -> void:
+	var _pt := Time.get_ticks_usec()
 	_ensure_built()
+	LoadTrace.add("H.1342", _pt)
+	_pt = Time.get_ticks_usec()
 	var rot_eff: bool = p_dark_place and p_rot_site
+	LoadTrace.add("H.1343", _pt)
+	_pt = Time.get_ticks_usec()
 	calendar_hud.set_text_scale(text_scale)
+	LoadTrace.add("H.1344", _pt)
+	_pt = Time.get_ticks_usec()
 	calendar_hud.set_dark_override(p_dark_place, rot_eff)
+	LoadTrace.add("H.1345", _pt)
+	_pt = Time.get_ticks_usec()
 	notice_toast_bar.text_scale = text_scale
+	LoadTrace.add("H.1346", _pt)
+	_pt = Time.get_ticks_usec()
 	notice_toast_bar.set_dark_override(p_dark_place, rot_eff)
+	LoadTrace.add("H.1347", _pt)
+	_pt = Time.get_ticks_usec()
 	onboarding_overlay.text_scale = text_scale
+	LoadTrace.add("H.1348", _pt)
+	_pt = Time.get_ticks_usec()
 	onboarding_overlay.set_dark_override(p_dark_place, rot_eff)
+	LoadTrace.add("H.1349", _pt)
+	_pt = Time.get_ticks_usec()
 	_codex_skin_id = _resolve_codex_skin(p_origin_culture, p_dark_place)
+	LoadTrace.add("H.1350", _pt)
+	_pt = Time.get_ticks_usec()
 	if codex_screen != null and is_instance_valid(codex_screen):
 		codex_screen.apply_skin(_codex_skin_id, clampf(text_scale, 0.9, 1.30), int(_effective_viewport_size().y))
+	LoadTrace.add("H.1351", _pt)
+	_pt = Time.get_ticks_usec()
 	if atlas_overlay != null and is_instance_valid(atlas_overlay):
 		atlas_overlay.apply_skin(_codex_skin_id, _surface_text_scale(), int(_effective_viewport_size().y))
+	LoadTrace.add("H.1353", _pt)
+	_pt = Time.get_ticks_usec()
 	if calendar_season_hud != null and is_instance_valid(calendar_season_hud):
 		_season_hud_culture_override = ""
 		var csh_cult := p_settlement_culture if p_settlement_culture.strip_edges() != "" else p_origin_culture
 		var csh_skin := "dark" if p_dark_place else (csh_cult if csh_cult.strip_edges() != "" else "hearthfolk")
 		calendar_season_hud.set_culture(csh_cult if csh_cult.strip_edges() != "" else "hearthfolk", false)
 		calendar_season_hud.apply_skin(csh_skin, clampf(text_scale * 0.85, 0.85, 1.45), clampf(calendar_season_hud.ui_scale, 0.75, 1.5), int(_effective_viewport_size().y), rot_eff)
+	LoadTrace.add("H.1355", _pt)
+	_pt = Time.get_ticks_usec()
 	if perf_telemetry_hud != null and is_instance_valid(perf_telemetry_hud):
 		perf_telemetry_hud.set_text_scale(clampf(text_scale * 0.88, 0.75, 1.35), int(_effective_viewport_size().y))
+	LoadTrace.add("H.1361", _pt)
+	_pt = Time.get_ticks_usec()
 	_layout_hud()
+	LoadTrace.add("H.1363", _pt)
 
 
 func apply_client_prefs(prefs_store: ClientPrefsStore) -> void:
@@ -2963,18 +2991,31 @@ func _on_viewport_resized() -> void:
 
 
 func _layout_hud() -> void:
+	var _pt := Time.get_ticks_usec()
 	if not _built:
 		return
+	LoadTrace.add("HL.2994", _pt)
+	_pt = Time.get_ticks_usec()
 	var vs: Vector2 = _effective_viewport_size()
 	# Ambient HUD pieces live inside the 16:9 HUD frame (UiMetrics.hud_frame), 32 du from every canvas edge.
 	# The valley HUD owns: compass top centre (420x30), vitals bottom-left, weapon strip bottom-right, caption
 	# pill bottom centre; notice toasts hang top-right from the frame's top edge.
+	LoadTrace.add("HL.2996", _pt)
+	_pt = Time.get_ticks_usec()
 	var frame: Rect2 = UiMetricsT.hud_frame(vs, false)
+	LoadTrace.add("HL.3000", _pt)
+	_pt = Time.get_ticks_usec()
 	var compass_bottom: float = frame.position.y + 30.0
 
 	# 1. CalendarHud top-right of the HUD frame (only shown when the scene asks for the ambient calendar)
+	LoadTrace.add("HL.3001", _pt)
+	_pt = Time.get_ticks_usec()
 	var cal_bottom: float = frame.position.y
+	LoadTrace.add("HL.3004", _pt)
+	_pt = Time.get_ticks_usec()
 	var cal_visible: bool = calendar_hud != null and calendar_hud.visible
+	LoadTrace.add("HL.3005", _pt)
+	_pt = Time.get_ticks_usec()
 	if calendar_hud != null:
 		var cal_min: Vector2 = calendar_hud.get_combined_minimum_size()
 		# The clock slot of the one HUD layout (HudLayout `clock`, top of the right column).
@@ -2989,7 +3030,11 @@ func _layout_hud() -> void:
 			cal_bottom = calendar_hud.position.y + cal_h
 
 	# 1B. PerfTelemetryHud (developer toggle) under the calendar
+	LoadTrace.add("HL.3006", _pt)
+	_pt = Time.get_ticks_usec()
 	var right_col_bottom: float = cal_bottom
+	LoadTrace.add("HL.3020", _pt)
+	_pt = Time.get_ticks_usec()
 	if perf_telemetry_hud != null and is_instance_valid(perf_telemetry_hud):
 		perf_telemetry_hud.apply_viewport_size(vs)
 		var ph_root := perf_telemetry_hud.get_hud_root()
@@ -3011,6 +3056,8 @@ func _layout_hud() -> void:
 	#    readout only when one of them is showing.
 	# The toasts have their own region under the clock (HudLayout `toasts`); the bar places its stack there itself.
 	# A developer readout (perf telemetry) may push them down; nothing a player sees does.
+	LoadTrace.add("HL.3021", _pt)
+	_pt = Time.get_ticks_usec()
 	if notice_toast_bar != null:
 		var y_offset: float = 0.0
 		var toasts_top: float = HudLayoutT.region(HudLayoutT.TOASTS, vs).position.y
@@ -3020,6 +3067,8 @@ func _layout_hud() -> void:
 		notice_toast_bar.rotation = 0.0
 
 	# 3. DevConsole (developer layer): top centre, inside the safe frame
+	LoadTrace.add("HL.3042", _pt)
+	_pt = Time.get_ticks_usec()
 	if dev_console != null:
 		var safe: Rect2 = UiMetricsT.safe_rect(vs)
 		var con_w: float = minf(clampf(vs.x * 0.56, 560.0, 960.0), safe.size.x)
@@ -3029,7 +3078,11 @@ func _layout_hud() -> void:
 		dev_console.rotation = 0.0
 
 	# 4. Sky line (moon phase and weather) under the compass, top centre
+	LoadTrace.add("HL.3051", _pt)
+	_pt = Time.get_ticks_usec()
 	var pill_bottom: float = compass_bottom
+	LoadTrace.add("HL.3060", _pt)
+	_pt = Time.get_ticks_usec()
 	if atlas_status_pill != null and is_instance_valid(atlas_status_pill):
 		var pill_w: float = minf(360.0, frame.size.x)
 		var pill_h: float = 32.0
@@ -3039,6 +3092,8 @@ func _layout_hud() -> void:
 		pill_bottom = atlas_status_pill.position.y + pill_h   # the ribbon keeps clear of the sky line's slot
 
 	# 5. Seasonal calendar ribbon: centre column, under the compass and the sky line
+	LoadTrace.add("HL.3061", _pt)
+	_pt = Time.get_ticks_usec()
 	if _season_hud_host != null and is_instance_valid(_season_hud_host) and calendar_season_hud != null and is_instance_valid(calendar_season_hud):
 		var side_clear: float = 320.0 + 16.0   # toast / calendar column on the right, mirrored on the left
 		var avail_w: float = maxf(420.0, frame.size.x - 2.0 * side_clear)
@@ -3052,6 +3107,7 @@ func _layout_hud() -> void:
 		calendar_season_hud.rotation = 0.0
 
 	# 6. The onboarding card lays itself out in its HudLayout region (left column, above the vitals).
+	LoadTrace.add("HL.3070", _pt)
 
 
 ## The sky line's ground: the HUD wash, tinted for an omen. Art, not a bordered panel.

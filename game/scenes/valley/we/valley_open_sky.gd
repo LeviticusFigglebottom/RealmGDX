@@ -178,12 +178,22 @@ func _hour(lv: Node) -> float:
 
 ## The trees by him, the ground round him, and whether anything stands between him and the sun.
 func _look_round(lv: Node, w: ValleyWorld, a: RigActor) -> void:
+	var _pt := Time.get_ticks_usec()
 	var p := a.global_position
+	LoadTrace.add("SL.181", _pt)
+	_pt = Time.get_ticks_usec()
 	trees = trees_near(w, p, 20.0)
+	LoadTrace.add("SL.182", _pt)
+	_pt = Time.get_ticks_usec()
 	stand = WeOpenSky.standing(Callable(w, &"terrain_y_at"), p)
+	LoadTrace.add("SL.183", _pt)
+	_pt = Time.get_ticks_usec()
 	shade = ValleyWeRoads.of(lv)._roofed(a, true) or WeOpenSky.ground_shades(Callable(w, &"terrain_y_at"), p, _hour(lv))
+	LoadTrace.add("SL.184", _pt)
+	_pt = Time.get_ticks_usec()
 	for d in trees:
 		shade = shade or d <= 3.5
+	LoadTrace.add("SL.185", _pt)
 
 
 ## The foot of the tree nearest `at` within `reach` metres, Vector2.INF for none.
@@ -258,32 +268,64 @@ func _sign(lv: Node, key: String, when: int, text: String) -> bool:
 # ------------------------------------------------------------------ heat
 
 func _heat(lv: Node, s: ValleySession, a: RigActor) -> void:
+	var _pt := Time.get_ticks_usec()
 	var slot := int(lv.get(&"local_slot"))
+	LoadTrace.add("SH.271", _pt)
+	_pt = Time.get_ticks_usec()
 	var hb := a.carrier as HorseBody
+	LoadTrace.add("SH.272", _pt)
+	_pt = Time.get_ticks_usec()
 	var way := hb.velocity() if hb != null else a.velocity
+	LoadTrace.add("SH.273", _pt)
+	_pt = Time.get_ticks_usec()
 	var work := &"idle"
+	LoadTrace.add("SH.274", _pt)
+	_pt = Time.get_ticks_usec()
 	if hb != null:
 		work = &"walk" if hb.speed > 1.0 else &"idle"
 	elif a.fsm != null and a.fsm.is_attack() or a.sprint and Vector2(way.x, way.z).length() > 2.0:
 		work = &"hard"
 	elif Vector2(way.x, way.z).length() > 0.4:
 		work = &"walk"
+	LoadTrace.add("SH.275", _pt)
+	_pt = Time.get_ticks_usec()
 	var hour := _hour(lv)
+	LoadTrace.add("SH.281", _pt)
+	_pt = Time.get_ticks_usec()
 	var water := bool(s.swim.state_of(slot).get("in_water", false)) if s.swim != null else false
+	LoadTrace.add("SH.282", _pt)
+	_pt = Time.get_ticks_usec()
 	var off := s.needs.mode == NeedsSim.MODE_OFF
+	LoadTrace.add("SH.283", _pt)
+	_pt = Time.get_ticks_usec()
 	heat_load = 0.0 if off else WeOpenSky.heat_load(s, {"hour": hour, "shade": shade, "water": water, "work": work,
 		"insulation": ValleyWeRoads.insulation_of(lv, slot)})
+	LoadTrace.add("SH.284", _pt)
+	_pt = Time.get_ticks_usec()
 	var heat := float(s.needs.state_of(slot).get("heat", 0.0))
+	LoadTrace.add("SH.286", _pt)
+	_pt = Time.get_ticks_usec()
 	a.heat_wind = 1.0 if off else WeOpenSky.wind_kept(heat)
+	LoadTrace.add("SH.287", _pt)
+	_pt = Time.get_ticks_usec()
 	if hb != null:
 		hb.air_drain = 1.0 if off else WeOpenSky.horse_drain(s, hour, shade, hb.water_depth > 0.2)
+	LoadTrace.add("SH.288", _pt)
+	_pt = Time.get_ticks_usec()
 	@warning_ignore("integer_division")
+	LoadTrace.add("SH.290", _pt)
+	_pt = Time.get_ticks_usec()
 	var day := ValleyOrientation.visible_minute(lv) / 1440
+	LoadTrace.add("SH.291", _pt)
+	_pt = Time.get_ticks_usec()
 	var h := WeOpenSky.rules("heat")
+	LoadTrace.add("SH.292", _pt)
+	_pt = Time.get_ticks_usec()
 	if heat >= float(h.get("heavy", 70.0)):
 		_sign(lv, "heat_heavy", day, word("heat_heavy_ride" if hb != null else "heat_heavy"))
 	elif heat >= float(h.get("felt", 35.0)) and heat_load * 100.0 >= heat:
 		_sign(lv, "heat_felt", day, word("heat_felt"))
+	LoadTrace.add("SH.293", _pt)
 
 
 ## The word beside his bars while the heat is on him ("" when it is not).
@@ -298,17 +340,30 @@ static func hud_word(needs_state: Dictionary) -> String:
 # ------------------------------------------------------------------ lightning
 
 func _storm(lv: Node, s: ValleySession, w: ValleyWorld, a: RigActor, open: bool) -> void:
+	var _pt := Time.get_ticks_usec()
 	var chance := WeOpenSky.strike_chance(s)
+	LoadTrace.add("ST.311", _pt)
+	_pt = Time.get_ticks_usec()
 	var now := ValleyOrientation.visible_minute(lv)
+	LoadTrace.add("ST.312", _pt)
+	_pt = Time.get_ticks_usec()
 	if chance <= 0.0:
 		pending = {}
 		danger = &""
 		return
+	LoadTrace.add("ST.313", _pt)
+	_pt = Time.get_ticks_usec()
 	var hb := a.carrier as HorseBody
+	LoadTrace.add("ST.317", _pt)
+	_pt = Time.get_ticks_usec()
 	danger = &"" if not open or a.is_down() or ValleyWeRoads.of(lv)._roofed(a) \
 		else WeOpenSky.danger(stand, trees, a.crouched, hb != null)
+	LoadTrace.add("ST.318", _pt)
+	_pt = Time.get_ticks_usec()
 	if not pending.is_empty() and absi(int(pending["at"]) - now) > LATE_MIN:
 		pending = {}                                    # the clock leapt: that one fell while he slept
+	LoadTrace.add("ST.320", _pt)
+	_pt = Time.get_ticks_usec()
 	if pending.is_empty():
 		var lead := int(WeOpenSky.rules("storm").get("warn_min", 8))
 		for m: int in [now, now + lead]:
@@ -316,9 +371,15 @@ func _storm(lv: Node, s: ValleySession, w: ValleyWorld, a: RigActor, open: bool)
 			if at >= now and at - now <= lead and at != _done:
 				pending = {"at": at, "warned": false, "left": 0.0, "spot": a.global_position}
 				break
+	LoadTrace.add("ST.322", _pt)
+	_pt = Time.get_ticks_usec()
 	if pending.is_empty():
 		return
+	LoadTrace.add("ST.329", _pt)
+	_pt = Time.get_ticks_usec()
 	var warned := bool(pending["warned"])
+	LoadTrace.add("ST.331", _pt)
+	_pt = Time.get_ticks_usec()
 	if danger != &"":
 		pending["spot"] = a.global_position
 		if not warned:
@@ -332,8 +393,11 @@ func _storm(lv: Node, s: ValleySession, w: ValleyWorld, a: RigActor, open: bool)
 	elif warned and bool(pending.get("in", true)):
 		pending["in"] = false
 		_hud_say(lv, word("hum_gone"))
+	LoadTrace.add("ST.332", _pt)
+	_pt = Time.get_ticks_usec()
 	if now >= int(pending["at"]) and (danger == &"" or float(pending["left"]) <= 0.0):
 		_fall(lv, w, a, hb)
+	LoadTrace.add("ST.345", _pt)
 
 
 func _warn(lv: Node, a: RigActor, hb: HorseBody) -> void:
@@ -399,32 +463,65 @@ func _beside(w: ValleyWorld, me: Vector3, left: Vector3, warned: bool, at: int) 
 
 @warning_ignore("integer_division")
 func _signs(lv: Node, s: ValleySession, _w: ValleyWorld, a: RigActor, design: RegionDesign, open: bool) -> void:
+	var _pt := Time.get_ticks_usec()
 	var ws := s.weather_sim
+	LoadTrace.add("SS.412", _pt)
+	_pt = Time.get_ticks_usec()
 	var now := ValleyOrientation.visible_minute(lv)
+	LoadTrace.add("SS.413", _pt)
+	_pt = Time.get_ticks_usec()
 	if _against < 0.88:                              # between the houses too: it slows him there as well
 		@warning_ignore("integer_division")
 		_sign(lv, "gale", now / 360, word("gale_ride" if a.carrier is HorseBody else "gale"))
+	LoadTrace.add("SS.414", _pt)
+	_pt = Time.get_ticks_usec()
 	if WeatherActs.strength(ws) <= 0.0 or not open:
 		_show_cap(lv, {})
 		return
+	LoadTrace.add("SS.417", _pt)
+	_pt = Time.get_ticks_usec()
 	var day := now / 1440
+	LoadTrace.add("SS.420", _pt)
+	_pt = Time.get_ticks_usec()
 	var turn := now / 360
+	LoadTrace.add("SS.421", _pt)
+	_pt = Time.get_ticks_usec()
 	var hour := float(posmod(now, 1440)) / 60.0
 	# The land he has come into, once a day for each.
+	LoadTrace.add("SS.422", _pt)
+	_pt = Time.get_ticks_usec()
 	var p := a.global_position
+	LoadTrace.add("SS.424", _pt)
+	_pt = Time.get_ticks_usec()
 	var ground := design.biome_at(p.x, p.z)
+	LoadTrace.add("SS.425", _pt)
+	_pt = Time.get_ticks_usec()
 	var land := ws.surface_land()
+	LoadTrace.add("SS.426", _pt)
+	_pt = Time.get_ticks_usec()
 	if land != _land and land == ground:             # (its weather follows him over the border some seconds late)
 		var st := "sleet" if WeatherActs.state(ws) == "rain" and WeatherActs.sleet(ws) else WeatherActs.state(ws)
 		if int(_told.get("land:" + land, -1)) == day or _sign(lv, "land:" + land, day, word("enter").format([String(ws.get_biome_meta(land).get("name", land)), String(_row("sky").get(st, st))])):
 			_land = land
 	# What stands over the land he goes toward.
+	LoadTrace.add("SS.427", _pt)
+	_pt = Time.get_ticks_usec()
 	var hb := a.carrier as HorseBody
+	LoadTrace.add("SS.432", _pt)
+	_pt = Time.get_ticks_usec()
 	var way := hb.velocity() if hb != null else a.velocity
+	LoadTrace.add("SS.433", _pt)
+	_pt = Time.get_ticks_usec()
 	if Vector2(way.x, way.z).length() < 0.5:
 		way = hb.forward() if hb != null else Vector3(sin(a.face_yaw), 0.0, cos(a.face_yaw))
+	LoadTrace.add("SS.434", _pt)
+	_pt = Time.get_ticks_usec()
 	var next := WeOpenSky.land_ahead(Callable(design, &"biome_at"), p, way, ground)
+	LoadTrace.add("SS.436", _pt)
+	_pt = Time.get_ticks_usec()
 	var over := ""
+	LoadTrace.add("SS.437", _pt)
+	_pt = Time.get_ticks_usec()
 	if not next.is_empty():
 		var key := "%s %s" % [next["land"], WeatherActs.state(ws)]
 		@warning_ignore("integer_division")
@@ -435,17 +532,31 @@ func _signs(lv: Node, s: ValleySession, _w: ValleyWorld, a: RigActor, design: Re
 		if not _over.has(key):
 			_over[key] = WeOpenSky.seen_over(ws, String(next["land"]))
 		over = String(_over[key])
+	LoadTrace.add("SS.438", _pt)
+	_pt = Time.get_ticks_usec()
 	ahead = {}
+	LoadTrace.add("SS.448", _pt)
+	_pt = Time.get_ticks_usec()
 	if over != "":
 		ahead = next
 		ahead["state"] = over                        # (once a turn for each kind of weather: where four lands meet, one fog was told four times)
 		_sign(lv, "ahead:" + over, turn, String(_row("ahead").get(over, "")).format([land_name(ws, String(ahead["land"]))]))
+	LoadTrace.add("SS.449", _pt)
+	_pt = Time.get_ticks_usec()
 	_show_cap(lv, ahead)
+	LoadTrace.add("SS.453", _pt)
+	_pt = Time.get_ticks_usec()
 	road.look(lv, self, p, way)                      # how the road lies there, and the river
+	LoadTrace.add("SS.454", _pt)
+	_pt = Time.get_ticks_usec()
 	if WeatherActs.sleet(ws):                        # the wettest cold there is: said before he is chilled through
 		_sign(lv, "sleet", day, word("sleet"))
 	# What is coming here, as the land shows it.
+	LoadTrace.add("SS.455", _pt)
+	_pt = Time.get_ticks_usec()
 	var c := WeatherActs.coming(ws, int(WeOpenSky.rules("signs").get("coming_h", 6)))
+	LoadTrace.add("SS.458", _pt)
+	_pt = Time.get_ticks_usec()
 	if not c.is_empty():
 		_sign(lv, "coming:" + String(c["state"]), roundi((float(now) + float(c["in_hours"]) * 60.0) / 360.0),      # the turn of the weather that brings it: by the hour one front was told twice
 			String(_row("coming").get(String(c["state"]), "")).format([WeWeatherLife.when_word(float(posmod(now, 1440)), float(c["in_hours"]))]))
@@ -453,6 +564,7 @@ func _signs(lv: Node, s: ValleySession, _w: ValleyWorld, a: RigActor, design: Re
 		_sign(lv, "mist", day, word("mist_evening"))
 	elif hour >= 5.0 and hour < 10.0 and noon_heat(ws) >= float((WeatherActs.rules().get("hard", {}) as Dictionary).get("heat_c", [27.0, 38.0])[0]) + 3.0:
 		_sign(lv, "heat_morning", day, word("heat_morning"))
+	LoadTrace.add("SS.459", _pt)
 
 
 ## The warmth (C) the middle of this day has in this land under this sky.
