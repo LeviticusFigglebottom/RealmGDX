@@ -251,9 +251,12 @@ func _paths(stage: Node3D) -> void:
 		Finder.equip(actor, [e, "", &"", &""])
 		for heavy: bool in [false, true]:
 			for dir: StringName in [&"right", &"left", &"overhead", &"thrust"]:
-				var seen := [[], []]
-				for k in 2:
+				var seen := [[], [], []]
+				var short := [0.0, 0.0, 0.0]
+				for k in 3:                                        # (the third as the first: what the two differ by is no finding)
 					ArmWays.on = k == 1
+					actor.anim.t = 0.0
+					actor.anim.phase = 0.0
 					for i in 60:
 						actor.fsm.tick(DT)
 						actor._pose(actor.anim.evaluate(DT))
@@ -261,16 +264,22 @@ func _paths(stage: Node3D) -> void:
 					actor.fsm.begin_attack(dir, heavy, false)
 					for i in 240:
 						actor.fsm.tick(DT)
+						RigPoseKit.probe = (func(side: int, _s: Dictionary, _d: Vector3, _x: Vector3, _h: Vector3, _b: Basis, _a: float, _l: float, sh: Vector3, wrist: Vector3) -> void:
+							if side < 0 and actor.fsm.state == ActionFSM.State.ACTIVE:
+								short[k] = maxf(short[k], (wrist - sh).length() - RigPoseKit.UPPER - RigPoseKit.LOWER))
 						actor._pose(actor.anim.evaluate(DT))
+						RigPoseKit.probe = Callable()
 						if actor.fsm.state == ActionFSM.State.ACTIVE:
 							(seen[k] as Array).append(actor.weapon_segment())
 						if actor.fsm.state == ActionFSM.State.IDLE:
 							break
 				var off := [0.0, 0.0]
+				var same := 0.0
 				var n := mini((seen[0] as Array).size(), (seen[1] as Array).size())
 				for i in n:
+					same = maxf(same, (seen[0][i][1] as Vector3).distance_to(seen[2][i][1]) * 100.0)
 					for p in 2:
 						off[p] = maxf(off[p], (seen[0][i][p] as Vector3).distance_to(seen[1][i][p]) * 100.0)
-				_check(n > 2 and (seen[0] as Array).size() == (seen[1] as Array).size() and maxf(off[0], off[1]) <= ASIDE_CM, "AW5 %s %s %s: base %.1f cm, tip %.1f cm from where the keys put them, %d live ticks (at most %.1f)" % [e, "heavy" if heavy else "light", dir, off[0], off[1], n, ASIDE_CM])
+				_check(n > 2 and (seen[0] as Array).size() == (seen[1] as Array).size() and maxf(off[0], off[1]) <= ASIDE_CM, "AW5 %s %s %s: base %.1f cm, tip %.1f cm from where the keys put them, %d live ticks (at most %.1f); twice without a way differs by %.1f cm; the arm too short by %.2f voxels, %.2f without" % [e, "heavy" if heavy else "light", dir, off[0], off[1], n, ASIDE_CM, same, short[1], short[0]])
 	ArmWays.on = true
 	actor.free()
