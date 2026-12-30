@@ -51,3 +51,16 @@ The Flagon's door while the loading card is up: without a window the card is gon
 
 ## 5. The taproom before its new dressing (6cde800646, the room alone, one minute)
 `pz_taproom.gd`: from the door to the bar, the hearth, the stair, up and down, to the dice and to two tables, going round the guests: **caught 0 times**, twice alike; four blows beside a laid table: each swing full, nothing holds the blade or moves him. This is what the dressed room is measured against.
+
+## 6. The town's own hall, where a new journey spends its evening (e0bbd9badb, seed 1; `pz_hall.gd`)
+**Killings, four evenings.** Wendel, struck down by one blow, dies of the second cut over him (HARNESS: breath and health held up): "Kill" on the record, "murder and assault", 222 coppers. Captain Torwald is at the killer within a second or two, fights for 45 s, Garren comes too, then the arrest; nine people run. **Row 1 does not happen here.** Orin (two evenings) and Brannoc were struck down and did not die of six cuts each: the captain stood within reach, and a foe on his feet is met first; for Brannoc the cuts went into the captain, for Orin they met nobody, and I do not know why.
+| | What he meets there | Whose |
+| --- | --- | --- |
+| **H1** | **A dead man calls for help.** Wendel dies at 19:38; at 19:50: "Wendel: No sense lying: Help! Fetch the watch! You mark an old body's words." | PEOPLE, N |
+| **H2** | **Row 10 again, with the captain himself:** Torwald, struck to the floor beside Brannoc, opens the arrest page from there: "Come quietly. Or don't." 22 coppers | PEOPLE |
+| **H3** | **"The fog hid you from Wendel"**, inside a lit hall | PEOPLE, X |
+| **H4** | A murder before eight witnesses is closed for 222 coppers on the spot; a free start has 225 in the purse. For the lead to judge | lead |
+| **H5** | At 20:34 all sixteen are back in the hall about their evening, an hour after the killing | PEOPLE |
+| **12** | The sit key sets him on the floor in the hall too | MOTION |
+**Right there:** the walk (0 times caught), the pages by keys; see INBOX_LEAD, 03:08. The evening and night of a guided newcomer are being played.
+
