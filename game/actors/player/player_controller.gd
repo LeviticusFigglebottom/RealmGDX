@@ -1559,6 +1559,8 @@ const WALL_SHOULDER_M := 0.9              # where there is no room for the arm: 
 const WALL_UNDER_M := 0.08                # the arm's foot stays so far off a ceiling and off a side wall: touching it, no sweep from there got anywhere
 var _wall_pan := 0.0
 const WALL_PAN_AT := 0.7                  # of half the picture's width: no further out than this stand either of them
+const WALL_WAIST_M := 0.88          # ... and so far down he himself has to be in the picture
+const WALL_WIDER_DEG := 12.0        # ... which may open by so much for it
 const WALL_CLEAR_M := 1.1                 # so far from his head the lens shows him, however short its arm
 static var wall_view := true              # (test_wall_camera plants false)
 const BIG_RATE := 1.6                     # per second, 0 to 1
@@ -1698,9 +1700,19 @@ func _tilt_for(lens: Vector3, pitch: float, feet: Vector3) -> float:
 	var soles := atan2(feet.y - lens.y, to_him) - atan(half * BIG_SOLES_AT)
 	var his_soles := atan2(_foe_at.y - lens.y, to_foe) - atan(half * BIG_SOLES_AT)
 	var raised := atan2(_foe_at.y + _foe_h * lerpf(BIG_RAISED_K, 1.0, smoothstep(TALL_ARMS_M, GIANT_M, _foe_h)) - lens.y, to_foe) - atan(half * BIG_RAISED_AT)
-	var breast := atan2(feet.y + 1.1 * body_scale - lens.y, to_him) + atan(half) - GIANT_EDGE
+	var breast := atan2(feet.y + (WALL_WAIST_M if wall_view and lock_tight else 1.1) * body_scale - lens.y, to_him) + atan(half) - GIANT_EDGE
 	var want := minf(maxf(minf(crest, minf(soles, his_soles)), raised), maxf(breast, minf(soles, his_soles)))
 	return (want - pitch) * _big
+
+
+## By how much the picture is widened at a wall (degrees) so that he, down to his waist, and the big foe's crest both go into its height.
+func _wall_wider(feet: Vector3) -> float:
+	if not wall_view or not is_locked() or not lock_tight or _big <= 0.0 or cam == null:
+		return 0.0
+	var lens := cam.global_position
+	var low := atan2(feet.y + WALL_WAIST_M * body_scale - lens.y, maxf(Vector2(feet.x - lens.x, feet.z - lens.z).length(), 0.3))
+	var top := atan2(_foe_at.y + _foe_h - lens.y, maxf(Vector2(_foe_at.x - lens.x, _foe_at.z - lens.z).length(), 0.5))
+	return clampf(rad_to_deg(top - low + 2.0 * GIANT_EDGE) - (tp_fov_deg + tp_fov_offset + LOCK_ROOM_FOV_ADD), 0.0, WALL_WIDER_DEG) * _big
 
 
 ## At a wall the arm runs along it, and the view turns back from it so that both he and the big foe stand in the picture (rad; `yaw`: the arm's).
@@ -2093,7 +2105,7 @@ func update_camera(dt: float = -1.0) -> void:
 	_tp_dist_goal_cur = lerpf(_tp_dist_goal_cur, want_dist, kb)
 	_tp_shoulder_cur = lerpf(_tp_shoulder_cur, want_shoulder, kb)
 	var locked_tight := tp_profile == &"locked" and lock_tight
-	_tp_fov_add_cur = lerpf(_tp_fov_add_cur, LOCK_ROOM_FOV_ADD if locked_tight else float(prof["fov_add"]), kb)
+	_tp_fov_add_cur = lerpf(_tp_fov_add_cur, LOCK_ROOM_FOV_ADD + _wall_wider(body.origin) if locked_tight else float(prof["fov_add"]), kb)
 	# The whole man stands in the picture, ground under his soles (HeroFraming); before a big foe his head goes first.
 	var above := float(prof["look_above"])
 	if tp_profile != &"aim":
