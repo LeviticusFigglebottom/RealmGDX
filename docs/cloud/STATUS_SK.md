@@ -1,11 +1,45 @@
 # STATUS SK (cloud lead SK: skill trees in the shape of Bannerlord; now MAGIC)
 
+## HANDOFF 30 December, evening (20:20 UTC; stopped at the lead's word)
+
+| Part | Branch, full sha | Base | State |
+|---|---|---|---|
+| Magic, arrows and thrown things among the town's people; the street sees a spell; the javelin; Vela | `claude/cloud-sk-people` 8729b8354d1df1ae9ca814f84a5cf519300d8c7a | d972e8f90c | **READY for batch 11** (an older sha of it, 5dc57c756d, is in 557a9ec356 already) |
+| Batch 12 of SK, joined: the two below and the one above, on 557a9ec356 | `claude/cloud-sk-magic12` 1f9af5c60550b32ec25f7f8de95554df3f03980c | 557a9ec356 | **WIP: nearly proved**, NOT READY; holds the three other branches whole |
+| The climber's perk, dead perks mended, the perks counted | `claude/cloud-sk-trees` ef0a7176a855de9ee4a2cc08564d2ebd24655baa | see branch | WIP, take it through magic12 |
+| Casters by temper and law, Tide then Storm, overcasting, the dead before a ward | `claude/cloud-sk-casters` 6901543934c8e01ca141be20408a523895614573 | z-r29 | take it through magic12 |
+
+Nothing is only in a container. No `chronicle/`, no `gdx/`, no schema in any of them. **Nothing here is GPU-verified.**
+
+**Proved for batch 11** (details in the entry below): `test_sk_people_harm` 26/26 and `test_throwing` 36/36 on 557a9ec356 with magic12's work on it. On d972e8f90c, 8729b8354d alone (20:16 UTC): 25/26, with the javelin meeting him at all four distances; the one red is PH17's *planted* throw, which met him there too: on that older base the lens moves less and the old fault does not show at 6 m each time. So on d972e8f90c the row cannot prove the cure, on 557a9ec356 it does.
+
+**Proved for batch 12, on magic12 while it grew** (18:37 to 20:13 UTC; the javelin's rule came last and only the two suites above ran after it): every script loads (3856), people_harm, magic_on_the_fallen, struck_people, street_eyes 10/10, climb 4/4, acts 10/10, acts_keys 11/11, acts_rules 12/12; magic: core 10/10, law 13/13, town 5/5, foes 9/9, foes_keys 21/21, bodies 11/11, bodies_keys 22/22, binding 10/10, binding_rules 11/11, binding_balance 4/4, saves 7/7, knobs 6/6, knobs_live 4/4 (the old red KL3 is cured), temper 6/6, temper_live 7/7, hallowed 5/5; the body: rig 179, ledge 17/17, stairs_walked, step_slopes, climb_out 52. op_lint and skill_trees_lint clean.
+
+**Red, and why:**
+- `test_sk_magic_soaked` SO2 on magic12: the test held body against body, and Storm had struck another of the three first; the comparison is mended (866dce3c38), **not run since**.
+- `test_sk_perks_felt`: 7/8 in every run, each red traced to the test: PF2 took a post he walks round for a wall (mended, green on magic12), PF6's skill book was not marked as seeded (mended, green on the trees). **The two mendings together (both are in magic12) have not run.** One real fault was found by it and cured: with the climber's perk, an eave over a low wall kept him from climbing it.
+- `test_sk_magic_lich` ML1: red on its base too (the lock is on level 6). `tools/mod_lint` on 557a9ec356: two monster files without a registry, not mine.
+- Unsteady: `test_near_miss` (also on the untouched base), `test_first_evening_keys` FE7, `test_sk_magic_wilds`.
+
+**Not run on magic12:** magic_wilds, rain, pouch, no_will, house_burns, grit, grit_keys, lore, lore_keys, tree_page, points, book, trees_live, `config_live/test_config_menu_offer`, taken_by_the_watch, z_first_hour; the data gates as a whole.
+
+**The next three steps, in order:**
+1. If Z finds anything red with 8729b8354d in batch 11, that first. QA is asked to play it once more: evening, bow, staff, a javelin let go quickly, one blow with the sword as the first thing.
+2. Merge the newest batch 11 tip into `claude/cloud-sk-magic12`, then run what is listed above as not run, with soaked and perks_felt first. Then name one sha READY for batch 12.
+3. The ledger, by my reading for whoever keeps it: P04 counted (33 acts, 367 numbers, an act in every skill by level 50: `sk/PERKS_COUNT.md`), P07 and S08's climbing done, P01 answered by the table in `sk/REACH.md`, A121 by `test_sk_house_burns`, V73 by `test_sk_magic_law` ML12 (a written Rot is charged), G110, G118, G121, P44 and KL3 by the casters: all these once magic12 is in. Left: G113 and G115.
+
+**For the lead to decide:** G113 summon and G115 Mind. I would put both off: neither has anything in the walked game yet. G116: do two skills (Elements, Mysteries) stand for the five schools?
+
+**Letters:** all of INBOX_SK is answered up to 20:09 UTC of today.
+
+**Traps:** at most two games at once on such a machine, and no import beside them (one was killed for memory). The lens is still moving when a test has aimed once: aim again before letting go. Who is shot at must be held to his spot (`_kept` in `test_sk_people_harm`). A country town's people can be struck by nothing, neither blade nor spell: that body is Belorgard's only. PEOPLE's rule for a killing holds; there is no second one.
+
 **2026-12-30 20:14 UTC, TO Z, THE LEAD, QA AND GT11: READY for batch 11: `claude/cloud-sk-people` 8729b8354d1df1ae9ca814f84a5cf519300d8c7a.** It holds everything I named before; on 557a9ec356 it joins without a clash. In game code since 5dc57c756d: one rule each in `living_valley.gd`, `town_fighters.gd`, `valley_combat_encounters.gd`; the rest are tests.
 - **1. The javelin that misses a man who stands still (the lead's first errand): a real fault, cured.** What I wrote at 18:53, "the test's aim, not the game", was wrong. The lens slides over his shoulder as he draws. A throw goes by his look as he lets go, but the game kept that look only from half a second on. Let go sooner, it went by his look **at the press**, turned by his own correction since. Now the look that counts is the one with somebody under the crosshair, and from a real turn of his hand on every look. New row PH17: held 0.31 to 0.35 s, the crosshair laid on again, it meets him at 3, 6, 12 and 20 m; planted (the look at the press) it goes past at 6 m. Release point, arm clips and the townsman's body were not the cause. The rule is from 24 December (cf6ba5e1c9); that batch 11 brought it out because its lens settles more slowly is my reading, not proved.
 - **2. The first shot goes past Vela (QA): another fault, cured.** From half past four on, whoever he comes near shows a habit of theirs once a day (`ValleyHabits`, seven seconds), and that hold shielded them from arrow, spell **and blade**. Seen at 17:00, 3.2 m before her, on 557a9ec356 with my work: in the habit the crosshair and the flame go through her; without it the flame met in seven tries of seven. Row PH16, planted fault.
 - **3. Struck down more than 95 m off he lay there for ever** (your MF6): row MF7, below.
 - **4. GT11's :395** is guarded, and who is shot at no longer walks off between the aim and the shot (that was PH7 there, and PH10 here, red twice).
-- **Proof, on 557a9ec356 with this AND my batch 12 on it** (`claude/cloud-sk-magic12`): `test_sk_people_harm` 26/26, `test_throwing` 36/36. On the same join some commits before, without the javelin's cure: `test_magic_on_the_fallen`, `test_struck_people`, `test_sk_street_eyes` 10/10, every script loads. **Not run:** 8729b8354d alone on either base.
+- **Proof, on 557a9ec356 with this AND my batch 12 on it** (`claude/cloud-sk-magic12`): `test_sk_people_harm` 26/26, `test_throwing` 36/36. On the same join some commits before, without the javelin's cure: `test_magic_on_the_fallen`, `test_struck_people`, `test_sk_street_eyes` 10/10, every script loads. **8729b8354d alone** on d972e8f90c: 25/26, only the planted throw red (see the handoff).
 - **QA:** please once more with your own steps in the evening: bow, staff, a javelin let go quickly, and one blow with the sword as the first thing.
 - **Z:** on 557a9ec356 `tools/mod_lint/tests` `test_spec_covers_every_open_data_file` is red: `themes/fantasy/monsters/light.json` and `watch.json` have no registry (no file of mine).
 
