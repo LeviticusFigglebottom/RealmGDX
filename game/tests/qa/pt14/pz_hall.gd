@@ -327,8 +327,19 @@ func do_kill() -> void:
 			over += 1
 			if p.v.player_ctrl.lock.target_id != "":
 				p.v.player_ctrl.lock.clear()                                  # (the middle button)
-			p.v.player_ctrl.cam_pitch = -0.6                                 # he looks down at them
-			await p.idle(0.9)
+			var mid := RigActor._middle_of(b)                                 # a step off their trunk, his eyes on it
+			for _i in 40:
+				var off := Vector3(a.global_position.x - mid.x, 0, a.global_position.z - mid.z)
+				if absf(off.length() - 1.1) < 0.12:
+					break
+				p.v.player_ctrl.cam_yaw = atan2(off.x, off.z)
+				var kc := KEY_S if off.length() < 1.1 else KEY_W
+				p.raw_key(kc, true)
+				await physics_frame
+				p.raw_key(kc, false)
+			p.look_at(mid)
+			p.v.player_ctrl.cam_pitch = -0.6
+			await p.idle(0.5)
 		a.vitals.stamina = 100.0                                              # HARNESS: breath and health
 		a.vitals.hp = maxf(a.vitals.hp, 60.0)
 		p.mouse(MOUSE_BUTTON_LEFT, true)
@@ -337,6 +348,8 @@ func do_kill() -> void:
 		p.mouse(MOUSE_BUTTON_LEFT, false)
 		await p.idle(0.7)
 		o_("%s %d: %.1f m; bodies %s; bounty %d; told %s; panel '%s'" % ["cut over the fallen" if down else "blow", k + 1, a.global_position.distance_to(at), bodies(tf), law.bounty(0), str(p.toasts.slice(n0).map(func(x: Dictionary) -> String: return String(x.text).left(140))), p.panel()])
+		if down and b != null and is_instance_valid(b):
+			o_("      cuts on them %s, off the middle of his view %.2f, may die %s, needed for '%s'; the swing met %s; what he reads: %s" % [str(b.get(&"finish_cuts")), p.v.player_ctrl._fallen_off(b), b.may_die(), (load("res://scenes/valley/town_dead.gd") as GDScript).call(&"needs", p.v.session, vic.key) if ResourceLoader.exists("res://scenes/valley/town_dead.gd") else "?", str(p.v.last_melee_swing).left(170), " | ".join(on_screen().filter(func(x: String) -> bool: return x.length() > 30)).left(260)])
 		n0 = p.toasts.size()
 		if p.panel() != "":
 			break
