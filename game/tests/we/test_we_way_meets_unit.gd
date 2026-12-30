@@ -1,0 +1,128 @@
+extends SceneTree
+## Cloud WE: the meetings on the road that the weather makes, as rules (docs/cloud/we/between.md); no valley.
+##   WM1  every row can be staged: a look, a prompt, three to five choices, a way to walk on, and no word in braces that nobody fills
+##   WM2  the sky decides which: none in fair weather, the tree in rain, another tree in thunder, the cart in mud, the bell in fog
+##   WM3  few: each once in a day, two in a day at most, all of them again the next day
+##   WM4  a name stays: somebody helped or wronged comes again once from the next day on, never one who only shared a tree; settled it is done
+##   WM5  the record goes through a save as it was; a broken one opens empty; a save without it opens
+##   WM6  whoever can be bound says later what it was
+##   WM7  without a hook the road's own draw never brings one (fast travel, older journeys)
+## Each with a planted fault.
+## godot --headless --path game --script res://tests/we/test_we_way_meets_unit.gd
+
+const D := preload("res://world/wild/wild_encounter_director.gd")
+const FILLED := ["name", "road", "news", "money", "place", "deed", "count", "count_word"]
+var checks := 0
+var fails := 0
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _gate(id: String, ok: bool, what: String, detail := "") -> void:
+	checks += 1
+	fails += 0 if ok else 1
+	print("%s %s %s%s" % ["PASS" if ok else "FAIL", id, what, "  [%s]" % detail if detail != "" else ""])
+
+
+## What is wrong with the rows of `d`, in words.
+func _wrong(d: Dictionary) -> PackedStringArray:
+	var out := PackedStringArray()
+	for k: String in d["kinds"]:
+		var r: Dictionary = d["kinds"][k]
+		if not (d["looks"] as Dictionary).has(k):
+			out.append(k + ": nobody to see")
+		var cs: Array = r["choices"]
+		if cs.size() < 3 or cs.size() > 5:
+			out.append("%s: %d choices" % [k, cs.size()])
+		if String(cs[-1]["id"]) != "avoid":
+			out.append(k + ": no way to walk on")
+		var known := FILLED + (r["amounts"] as Dictionary).keys()
+		var re := RegEx.create_from_string("\\{([a-z_]+)\\}")
+		for m: RegExMatch in re.search_all(JSON.stringify([r["texts"], cs])):
+			if not known.has(m.get_string(1)):
+				out.append("%s: {%s}" % [k, m.get_string(1)])
+		for c: Dictionary in cs:
+			for eff: Dictionary in [c, c.get("win", {}), c.get("lose", {})]:
+				var how := String(eff.get("bond", ""))
+				if how in [RoadWeather.HELPED, RoadWeather.WRONGED] and String((d["deeds"].get(k, {}) as Dictionary).get(how, "")) == "":
+					out.append("%s: %s and nothing to say of it later" % [k, how])
+			if String(c["outcome"] if c.has("outcome") else (c["win"] as Dictionary).get("outcome", "")) == "":
+				out.append("%s %s: no end" % [k, c["id"]])
+	return out
+
+
+func _e(id: int, kind: String) -> Dictionary:
+	return {"id": id, "kind": kind, "vars": {"name": "Runa Cobb", "who": "a carter", "road": "the long road"}}
+
+
+func _run() -> void:
+	var d := RoadWeather.doc()
+	var wrong := _wrong(d)
+	_gate("WM1", wrong.is_empty() and (d["kinds"] as Dictionary).size() == 9, "every row can be staged and says only what is filled in", str(wrong))
+	var bad := d.duplicate(true)
+	bad["kinds"]["sky_cart"]["texts"]["body"] = "{nobody} stands here."
+	(bad["looks"] as Dictionary).erase("sky_fog")
+	(bad["deeds"]["sky_oak"] as Dictionary).erase("helped")
+	_gate("WM1 planted", _wrong(bad).size() == 3, "a word nobody fills, a row nobody is seen in, a deed nobody can tell of", str(_wrong(bad)))
+
+	var r := RoadWeather.fitting({"rain": true})
+	_gate("WM2", RoadWeather.fitting({}).is_empty() and RoadWeather.fitting({"fair": true}).is_empty() and r == ["sky_oak"] and RoadWeather.fitting({"storm": true}) == ["sky_storm_oak"]
+		and RoadWeather.fitting({"mud": true}) == ["sky_cart"] and RoadWeather.fitting({"fog": true}) == ["sky_fog"], "the sky decides which", str(r))
+	_gate("WM2 planted", RoadWeather.fitting({"again": true}).size() == 2, "a sky called 'again' would bring the two who come of themselves")
+
+	var st := {}
+	RoadWeather.placed(st, "sky_oak", 7)
+	var one := RoadWeather.may_come(st, "sky_oak", 7) == false and RoadWeather.may_come(st, "sky_cart", 7)
+	RoadWeather.placed(st, "sky_cart", 7)
+	_gate("WM3", one and not RoadWeather.may_come(st, "sky_fog", 7) and RoadWeather.may_come(st, "sky_oak", 8), "each once and two in a day, and the next day afresh")
+	st["way"]["met"] = []
+	_gate("WM3 planted", RoadWeather.may_come(st, "sky_oak", 7), "a record that forgets the day lets the same one come again")
+
+	st = {}
+	RoadWeather.bind(st, _e(3, "sky_oak"), "shared", 10)
+	var none := RoadWeather.again(st, 12).is_empty()
+	RoadWeather.bind(st, _e(4, "sky_cart"), "wronged", 10)
+	var b := RoadWeather.again(st, 11)
+	var early := RoadWeather.again(st, 10).is_empty()
+	var late := RoadWeather.again(st, 40).is_empty()
+	b["last"] = 11
+	var twice := RoadWeather.again(st, 11).is_empty() and not RoadWeather.again(st, 12).is_empty()
+	var words := RoadWeather.deed_words(b)
+	RoadWeather.settle(st, 4)
+	_gate("WM4", none and int(b.get("id", 0)) == 4 and early and late and twice and RoadWeather.again(st, 12).is_empty(), "who was wronged comes again, not the same day, not for ever, not twice a day; settled it is done")
+	st["way"]["bonds"][1]["how"] = "wronged"
+	_gate("WM4 planted", not RoadWeather.again(st, 12).is_empty(), "a debt nobody strikes out comes again")
+	_gate("WM6", words.contains("the long road") and not words.contains("{"), "they say what it was", words)
+
+	var log := WildEncounterLog.new()
+	log.slot(0)["way"] = st["way"]
+	RoadWeather.placed(log.slot(0), "sky_fog", 12)
+	var packed: Variant = JSON.parse_string(JSON.stringify(log.to_dict(0)))
+	var back := WildEncounterLog.new()
+	var ok := bool(back.from_dict(0, packed)["ok"])
+	var same := RealmRng.canonical_json(back.slot(0)["way"]) == RealmRng.canonical_json(log.slot(0)["way"])
+	_gate("WM5", ok and same, "the record goes through a save as it was", RealmRng.canonical_json(back.slot(0)["way"]).left(160))
+	(packed as Dictionary)["way"] = {"day": "x", "met": ["nobody", 3], "bonds": [{"id": 1}, 7]}
+	var broken := WildEncounterLog.new()
+	broken.from_dict(0, packed)
+	(packed as Dictionary).erase("way")
+	var old := WildEncounterLog.new()
+	_gate("WM5b", (broken.slot(0)["way"]["bonds"] as Array).is_empty() and (broken.slot(0)["way"]["met"] as Array).is_empty() and bool(old.from_dict(0, packed)["ok"])
+		and RoadWeather.may_come(old.slot(0), "sky_fog", 12) and RoadWeather.again(old.slot(0), 12).is_empty(), "a broken record opens empty, an older save opens without one")
+	var lost: Dictionary = log.to_dict(0)
+	lost.erase("way")
+	var forgot := WildEncounterLog.new()
+	forgot.from_dict(0, lost)
+	_gate("WM5 planted", not RoadWeather.may_come(back.slot(0), "sky_fog", 12) and RoadWeather.may_come(forgot.slot(0), "sky_fog", 12), "a save that leaves it out brings the same one twice in a day")
+
+	var full := D.doc()
+	var facts := {"on_road": 1.0, "storm": 1.0, "fog": 1.0, "season_winter": 1.0, "night": 1.0}
+	var w := D.weights(full, facts)
+	var ours: Array = w.keys().filter(func(k: String) -> bool: return RoadWeather.is_own(k))
+	_gate("WM7", ours.size() == 9 and ours.all(func(k: String) -> bool: return float(w[k]) == 0.0), "without a hook none of them is ever drawn", str(ours.size()))
+	var hooked := D.weights(full, facts, [{"kind": "sky_fog", "weight": RoadWeather.num("weight")}])
+	_gate("WM7b", float(hooked["sky_fog"]) == 3.0, "with one it is", str(hooked["sky_fog"]))
+	print("WAY MEETS UNIT: %d checks, %d failed" % [checks, fails])
+	quit(1 if fails > 0 else 0)

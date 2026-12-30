@@ -176,7 +176,10 @@ func _tell_season(s: ValleySession) -> void:
 
 ## Laid stone, a plank deck, a floor: only a share of the mud and snow lies on it.
 func _paved(p: Vector3) -> bool:
-	var w := host.get(&"world") as ValleyWorld
+	return paved_at(host.get(&"world") as ValleyWorld, p)
+
+
+static func paved_at(w: ValleyWorld, p: Vector3) -> bool:
 	return ValleyGround.surface_at(w, p + Vector3(0.0, 0.05, 0.0)) in [int(VoxelPalette.Surface.STONE), int(VoxelPalette.Surface.WOOD)]
 
 

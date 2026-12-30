@@ -716,15 +716,30 @@ func _make_body(lv: Node, sc: Dictionary) -> Dictionary:
 	if String(sc["kind"]) == "charcoal" or bool(sc["fire"]) or String(sc["trace_kind"]) == "burned_camp":
 		_smoke(root, String(sc["kind"]) == "charcoal")
 	if bool(sc["fire"]):
-		var fire := OmniLight3D.new()
-		var fl: Array = _looks().get("fire_light", [1, 1, 1])
-		fire.light_color = Color(float(fl[0]), float(fl[1]), float(fl[2]))
-		fire.light_energy = 1.6
-		fire.omni_range = 7.0
-		fire.name = "Fire"
-		fire.position = Vector3(0, 0.5, 0)
-		root.add_child(fire)
+		_fire_light(root)
 	return {"root": root, "rigs": [], "anims": [], "looks": [], "key": _res_key, "doc": d.get("version", 1)}
+
+
+func _fire_light(root: Node3D) -> void:
+	var fire := OmniLight3D.new()
+	var fl: Array = _looks().get("fire_light", [1, 1, 1])
+	fire.light_color = Color(float(fl[0]), float(fl[1]), float(fl[2]))
+	fire.light_energy = 1.6
+	fire.omni_range = 7.0
+	fire.name = "Fire"
+	fire.position = Vector3(0, 0.5, 0)
+	root.add_child(fire)
+
+
+## A fire at `at` as the camps by the road have it, for somebody else's meeting (cloud WE): its light and its smoke.
+func make_fire(lv: Node, at: Vector3) -> Node3D:
+	var root := Node3D.new()
+	root.name = "RoadFire"
+	lv.add_child(root)
+	root.global_position = at
+	_smoke(root, false)
+	_fire_light(root)
+	return root
 
 
 ## Cloud WE: a camp's open fire goes down while it rains or snows on it; after it, it is lit again. (A charcoal clamp lies under earth and smokes on.)

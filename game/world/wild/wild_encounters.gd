@@ -291,7 +291,10 @@ func check(lv: Node, pos: Vector3, now: float) -> Dictionary:
 		"barred": barred, "ground": ground_of(here, at, pos)}
 	if kind == "":
 		return last_draw
-	var e := _make(lv, kind, read, place, WildEncounterDirector.hook_for(kind, hooks), int(view["checks"]), now, at)
+	var hook := WildEncounterDirector.hook_for(kind, hooks)
+	if hook.get("at") is Vector3:                       # cloud WE: a hook may say where they stand (a tree, a bridge)
+		at = hook["at"]
+	var e := _make(lv, kind, read, place, hook, int(view["checks"]), now, at)
 	if e.is_empty():
 		last_draw["reason"] = "nothing_to_cast"
 		return last_draw
@@ -304,6 +307,7 @@ func check(lv: Node, pos: Vector3, now: float) -> Dictionary:
 	st["last_min"] = now
 	st["last_play_s"] = float(st.get("play_s", 0.0))
 	_live[slot] = e
+	_tell_source(lv, hook, &"on_encounter_placed", [lv, hook])
 	_build_bodies(lv, e)
 	return last_draw
 
@@ -870,6 +874,7 @@ func open_card(lv: Node) -> Dictionary:
 		var need: Dictionary = c.get("needs", {})
 		if need.has("money") and money < int(v.get(String(need["money"]), 0)):
 			ok = false
+		ok = ok and RoadWeather.has_needs(lv, slot, need)
 		choices.append({"id": String(c["id"]), "text": WildEncounterDirector.fill(String(c.get("label", c["id"])), v), "enabled": ok,
 			"hint": WildEncounterDirector.fill(String(c.get("hint", "")), v), "harm": _harms(c)})
 	var facts: Array = [
@@ -920,6 +925,8 @@ func choose(lv: Node, choice_id: String) -> Dictionary:
 	var need: Dictionary = c.get("needs", {})
 	if need.has("money") and money_of(s, slot) < int(v.get(String(need["money"]), 0)):
 		return {"ok": false, "error": "not enough money"}
+	if not RoadWeather.has_needs(lv, slot, need):
+		return {"ok": false, "error": "he has not what it takes"}
 	if _card != null and is_instance_valid(_card) and _card.is_open():
 		_card.dismiss()
 	var eff := _base_effects(c)
@@ -932,6 +939,7 @@ func choose(lv: Node, choice_id: String) -> Dictionary:
 		e["odds"] = p
 	var out := apply_effects(lv, slot, e, choice_id, eff)
 	out["won"] = won
+	out["eff"] = eff
 	if String(eff.get("place", "")) != "":
 		v["place"] = _tell_place(lv, e, String(eff["place"]))
 	if bool(eff.get("news", false)) and String(v.get("echo", "")) != "":
@@ -1165,13 +1173,18 @@ static func _ground_row(e: Dictionary) -> Dictionary:
 
 func _notify_hook(lv: Node, e: Dictionary, choice_id: String, out: Dictionary) -> void:
 	var hook: Dictionary = e.get("hook", {})
+	_tell_source(lv, hook, &"on_encounter_outcome", [lv, hook, choice_id, out])
+
+
+## Whoever offered `hook` hears `what` of it, if it listens for that.
+static func _tell_source(lv: Node, hook: Dictionary, what: StringName, args: Array) -> void:
 	var src := String(hook.get("source", ""))
 	if src == "" or src == PROVIDER:
 		return
 	var vl := ValleyLife.of(lv)
 	var p: Object = vl.provider(src) if vl != null else null
-	if p != null and p.has_method(&"on_encounter_outcome"):
-		p.call(&"on_encounter_outcome", lv, hook, choice_id, out)
+	if p != null and p.has_method(what):
+		p.callv(what, args)
 
 
 # ------------------------------------------------------------------ fights with bodies
