@@ -1,9 +1,11 @@
-# Result 1230_idle_z-r29-full_gt8 (19 answered, 24 to come, 30 December 05:53 UTC, by GT8)
+# Result 1230_idle_z-r29-full_gt8 (19 answered, 26 to come, 30 December 05:54 UTC, by GT8)
 - branch: claude/cloud-z-r29@11fb704d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: test_out_of_the_water, test_over_the_way, test_overhaul_p2_perf_and_viewmodel. Waiting: test_overhaul_p3_pbr_foliage, test_overhaul_p5_locomotion, test_overhaul_p6a_weapons, test_overhaul_p6b_live_combat, test_owned_places, test_p5_rank_manor_scene, test_pack_rules, test_pageant_fireworks_integrated, test_pages_after_load, test_papermill_vellum_integrated, test_person_foe, test_place_shortcuts, test_place_troubles_journey, test_place_troubles_journey_2, test_plague_medicine_integrated, test_playable_slice_release, test_playable_wave2_wiring, test_playable_wave3_wiring, test_playable_wave4_wiring, test_playable_wave5_integrated, test_playable_world_wiring.
+**Taken by GT8.** Running: test_out_of_the_water, test_over_the_way, test_overhaul_p2_perf_and_viewmodel. Waiting: BASE86AE_test_one_money_word, test_overhaul_p3_pbr_foliage, test_overhaul_p5_locomotion, test_overhaul_p6a_weapons, test_overhaul_p6b_live_combat, test_owned_places, test_p5_rank_manor_scene, test_pack_rules, test_pageant_fireworks_integrated, test_pages_after_load, test_papermill_vellum_integrated, test_person_foe, test_place_shortcuts, test_place_troubles_journey, test_place_troubles_journey_2, test_plague_medicine_integrated, test_playable_slice_release, test_playable_wave2_wiring, test_playable_wave3_wiring, test_playable_wave4_wiring, test_playable_wave5_integrated, test_playable_world_wiring, test_wild_country_places.
 
 **Nobody asked for this; any request goes before it.** On the newest claude/cloud-z-r29: first GT8's three NEW reds of the core round (test_town_at_peace T5, test_valley_deeds_live, test_sk_magic_law ML12: cured or not?), then of what the profile `full` has beyond `core` (420 suites) the middle, rows 195 to 234 by the alphabet, test_mercenaries_integrated to test_playable_world_wiring. GT14 goes from the front, GT13 from the end; what is not named is free. A red runs on 86ae59887d too.
+
+**Cured on 11fb704d: all three of GT8's NEW reds of the core round.** test_town_at_peace (T5, and its old T1, T2 and SCRIPT ERRORs too), test_valley_deeds_live and test_sk_magic_law are all green here, one run each.
 
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
 |---|---|---|---|---|---|
