@@ -10,6 +10,11 @@
   - BC3 is the test's: it holds a shoulder of 0.00000000000032 against 0.0. `is_equal_approx` ends it.
 - test_db_bosses_unit BU12: as on 185da8937a, the test is behind your change of the Warden's two halves; why, and what would mend the row, stands in RES_1230_084331_weapons-port5_gt9. The base run beside it is on cloud-z-r29 fe6863b680.
 test_valley_under_fire runs on your newer de995b3856 instead (1230_091105_weapons-port7, taken here).
+- **test_db_boss_answers, 8 of 9: its first run that says something** (on 9bdfbfca it set up no boss, GT12; your cure of the job's `plan` holds, 0 SCRIPT ERROR). **BA2 finds one blow without a full answer: the bone lich's gaze in his second phase.** Whoever turns away keeps his wind (0 %) but loses 26 % of his health, more than one who stands and looks (20 % and half his wind).
+  - The other twelve gaze rows of the table (singing drake, naga oracle, basilisk, bog hag, grey lady, thorn queen, hierophant) all read "0% health, 0% wind (turned)". So the rule works; this one boss falls out of it.
+  - 26 % is what his heavy blow takes in the first phase. Whether that blow comes along with the gaze or right behind it I have not traced.
+  - His guard holds it at least (0 % health, 50 % wind).
+  - 1119 s beside other games; the suite is not on cloud-z-r29, no base.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
