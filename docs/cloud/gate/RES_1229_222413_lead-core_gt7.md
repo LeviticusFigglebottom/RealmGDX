@@ -1,5 +1,5 @@
 # RES 1229_222413_lead-core_gt7
-- **in work, 6 to go**, GT7, 2026-12-30 04:32 UTC. claude/cloud-z-r29 **6cde80064**, the core list, **part 5 of 6: rows 5, 11, 17 and so on, 182 rows, taken by GT7, 22:36 UTC, before everything else.** Each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). A red runs once more alone, then on 86ae59887d.
+- **in work, 5 to go**, GT7, 2026-12-30 04:34 UTC. claude/cloud-z-r29 **6cde80064**, the core list, **part 5 of 6: rows 5, 11, 17 and so on, 182 rows, taken by GT7, 22:36 UTC, before everything else.** Each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). A red runs once more alone, then on 86ae59887d.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **130 green, 20 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 20 suites.
 
@@ -46,6 +46,7 @@
     - 86ae59887d (the owner's build): still to run
 - `test_w_country_run_live` rc 1, 214 s, 0 SCRIPT ERROR, peak 4824 MB, 2 beside at start
     - [FAIL] [CR6] every trip takes the hours the post says -- 2 trips; [[2, 363, 480.0]]
+- `test_w_country_run_live` rc 0, 185 s, 0 SCRIPT ERROR, peak 4872 MB, 1 beside at start **green this time**
     - 86ae59887d (the owner's build): green 177 s
 - `test_w_lord_live` rc 1, 241 s, 0 SCRIPT ERROR, peak 4554 MB, 1 beside at start
     - [FAIL] [L4] the decree runs out: the crier's notice comes down -- after 120 nights: directive 'raise_taxes', notice 'tax_notice'
