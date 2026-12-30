@@ -13,7 +13,7 @@ const STEP_COST := 0.5                # a place in half a tick
 const HAND_KEYED := 0.8
 const OVER := 4.0
 const EDGE := 0.35
-const FAR := 12.0                      # a voxel by which the arm is too short
+const FAR := 12.0                      # a voxel by which the arm is too short (and two, by which it cannot fold so close: he would hold the weapon elsewhere)
 const EASY := 62.0                    # degrees the wrist may bend for nothing ...
 const LAST := 74.0                    # ... and what it may not (the gate says 80; the roll of the edge comes on top)
 var _seen: Array = []
@@ -184,7 +184,7 @@ static func reach(side: int, spec: Dictionary, up: Vector3) -> Array:
 	to = wrist - sh
 	var d := clampf(to.length(), RigPoseKit.NEAREST, total - 0.001)
 	var a := acos(clampf((RigPoseKit.UPPER * RigPoseKit.UPPER + d * d - RigPoseKit.LOWER * RigPoseKit.LOWER) / (2.0 * RigPoseKit.UPPER * d), -1.0, 1.0))
-	return [to.normalized(), RigPoseKit.UPPER * cos(a) - d, RigPoseKit.UPPER * sin(a), sh, wrist, hand, maxf(0.0, to.length() - total * 0.97)]
+	return [to.normalized(), RigPoseKit.UPPER * cos(a) - d, RigPoseKit.UPPER * sin(a), sh, wrist, hand, maxf(0.0, to.length() - total * 0.97) + 2.0 * maxf(0.0, RigPoseKit.NEAREST - to.length())]
 
 
 func _way(key: String, seen: Array, ats: PackedFloat32Array, trunk: Array[Vector3], light: Array) -> Array:

@@ -5,7 +5,10 @@ extends SceneTree
 ##        throw, with every weapon and shield; a foe's told blow the same
 ##   AW3  first person: nor do the hand and the forearm he sees
 ##   AW4  the monsters with hands, who are posed by clips of their own: raise, strike, are hurt, from the stand and back to it
-##   AW5  the way is the arm's alone: base and tip of the weapon are where the keys put them, as with no way, on every live tick
+##   AW5  the way is the arm's alone, on every live tick, with no exception: the weapon's line lies where the keys put it, as with no
+##        way, and so do its base and tip; those of a cut only then not when its edge leads better than theirs (an axe's stand 32 cm out at
+##        the blade: they swing round as it is rolled in the hand)
+##   AW6  a blow struck while the hand still comes back from the belt goes the same way when live; planted: the draw left to run on
 ##   and no wrist bends past WRIST in any of it
 ## Planted fault: old=1 looks for the arm's place anew each tick, as it was: AW2 is red.
 ## Run: godot --headless --fixed-fps 60 --path game --script res://rig/tests/test_arm_ways.gd [-- only=<weapon> old=1 say=1]
@@ -61,6 +64,7 @@ func _run() -> void:
 	if _only == "":
 		_monsters(stage)
 		_paths(stage)
+		_drawn(stage)
 		var was := ArmWays.on
 		ArmWays.on = false
 		var finder := Finder.new()
@@ -239,6 +243,53 @@ func _monsters(stage: Node3D) -> void:
 	_check(seen >= 50, "AW4 %d monsters with hands looked at" % seen)
 
 
+# ---------- drawn and struck at once ----------
+
+## The hand on its way back from the belt does not bend the cut: live, base and tip go where they go when it was long drawn.
+func _drawn(stage: Node3D) -> void:
+	var mat := StandardMaterial3D.new()
+	var actor: RigActor = RigWorld.spawn_actor(stage, Vector3.ZERO, 0.0, mat, mat, GearLayers.hero_desc(&"soldier"))
+	actor.standalone = false
+	var bent := 0.0
+	for ends: bool in [true, false]:
+		RigAnimator.blow_ends_reach = ends
+		for e: String in ["rondel_dagger", "arming_sword", "flanged_mace"]:
+			Finder.equip(actor, [e, "", &"", &""])
+			CombatProfiles.bind(actor.fsm, e, &"tp")          # (at its own pace: a dagger is back before the hand is)
+			for dir: StringName in [&"right", &"left", &"overhead", &"thrust"]:
+				var seen := [[], []]
+				for k in 2:
+					actor.anim.t = 0.0
+					actor.anim.phase = 0.0
+					for i in 60:
+						actor.fsm.tick(DT)
+						actor._pose(actor.anim.evaluate(DT))
+					actor.vitals.stamina = actor.vitals.max_stamina
+					actor.anim.reach_back = false
+					actor.anim.reach_draws = true
+					actor.anim.reach_t = actor.anim.reach_s() * 0.5 if k == 1 else -1.0
+					actor.fsm.begin_attack(dir, false, false)
+					for i in 240:
+						actor.fsm.tick(DT)
+						actor._pose(actor.anim.evaluate(DT))
+						if actor.fsm.state == ActionFSM.State.ACTIVE:
+							(seen[k] as Array).append(actor.weapon_segment())
+						if actor.fsm.state == ActionFSM.State.IDLE:
+							break
+				var off := 0.0
+				var n := mini((seen[0] as Array).size(), (seen[1] as Array).size())
+				for i in n:
+					for p in 2:
+						off = maxf(off, (seen[0][i][p] as Vector3).distance_to(seen[1][i][p]) * 100.0)
+				if ends:
+					_check(n > 2 and off <= ASIDE_CM, "AW6 %s %s: struck as it is drawn it goes %.1f cm beside its way, %d live ticks (at most %.1f)" % [e, dir, off, n, ASIDE_CM])
+				bent = maxf(bent, off if not ends else 0.0)
+	RigAnimator.blow_ends_reach = true
+	_check(bent > ASIDE_CM, "AW6 planted: with the draw left to run on, no cut went aside (%.1f cm)" % bent)
+	print("AW6 planted: the draw left to run on, %.1f cm aside" % bent)
+	actor.free()
+
+
 # ---------- the weapon's own path ----------
 
 func _paths(stage: Node3D) -> void:
@@ -266,20 +317,38 @@ func _paths(stage: Node3D) -> void:
 						actor.fsm.tick(DT)
 						RigPoseKit.probe = (func(side: int, _s: Dictionary, _d: Vector3, _x: Vector3, _h: Vector3, _b: Basis, _a: float, _l: float, sh: Vector3, wrist: Vector3) -> void:
 							if side < 0 and actor.fsm.state == ActionFSM.State.ACTIVE:
-								short[k] = maxf(short[k], (wrist - sh).length() - RigPoseKit.UPPER - RigPoseKit.LOWER))
+								var far := (wrist - sh).length()
+								short[k] = maxf(short[k], maxf(far - RigPoseKit.UPPER - RigPoseKit.LOWER, RigPoseKit.NEAREST - far)))
 						actor._pose(actor.anim.evaluate(DT))
 						RigPoseKit.probe = Callable()
 						if actor.fsm.state == ActionFSM.State.ACTIVE:
-							(seen[k] as Array).append(actor.weapon_segment())
+							(seen[k] as Array).append(actor.weapon_segment() + [actor.weapon.global_transform])
 						if actor.fsm.state == ActionFSM.State.IDLE:
 							break
 				var off := [0.0, 0.0]
 				var same := 0.0
+				var line := 0.0
+				var far := (actor.weapon.get_node("Tip") as Node3D).position.y
+				var led := [_leads(seen[0], far, actor.weapon), _leads(seen[1], far, actor.weapon)]
 				var n := mini((seen[0] as Array).size(), (seen[1] as Array).size())
 				for i in n:
 					same = maxf(same, (seen[0][i][1] as Vector3).distance_to(seen[2][i][1]) * 100.0)
 					for p in 2:
 						off[p] = maxf(off[p], (seen[0][i][p] as Vector3).distance_to(seen[1][i][p]) * 100.0)
-				_check(n > 2 and (seen[0] as Array).size() == (seen[1] as Array).size() and maxf(off[0], off[1]) <= ASIDE_CM, "AW5 %s %s %s: base %.1f cm, tip %.1f cm from where the keys put them, %d live ticks (at most %.1f); twice without a way differs by %.1f cm; the arm too short by %.2f voxels, %.2f without" % [e, "heavy" if heavy else "light", dir, off[0], off[1], n, ASIDE_CM, same, short[1], short[0]])
+						line = maxf(line, ((seen[0][i][2] as Transform3D) * Vector3(0, far * p, 0)).distance_to((seen[1][i][2] as Transform3D) * Vector3(0, far * p, 0)) * 100.0)
+				_check(n > 2 and (seen[0] as Array).size() == (seen[1] as Array).size() and line <= ASIDE_CM and (maxf(off[0], off[1]) <= ASIDE_CM or dir != &"thrust" and led[1] <= led[0]), "AW5 %s %s %s: its line %.1f cm, base %.1f cm, tip %.1f cm from where the keys put them, the edge %.1f degrees off its travel, %.1f without, %d live ticks (at most %.1f cm); twice without a way differs by %.1f cm; the hand %.2f voxels off its place, %.2f without" % [e, "heavy" if heavy else "light", dir, line, off[0], off[1], led[1], led[0], n, ASIDE_CM, same, short[1], short[0]])
 	ArmWays.on = true
 	actor.free()
+
+
+## By how many degrees the leading edge is off the way it goes, on the average of the live ticks (0: it has none).
+func _leads(seen: Array, far: float, weapon: Node3D) -> float:
+	if GearHolds.edge(weapon) == &"none" or seen.size() < 3:
+		return 0.0
+	var sum := 0.0
+	for i in seen.size() - 1:
+		var at: Transform3D = seen[i][2]
+		var v := ((seen[i + 1][2] as Transform3D) * Vector3(0, far, 0) - at * Vector3(0, far, 0)).slide(at.basis.y.normalized())
+		var off := rad_to_deg(at.basis.z.angle_to(v))
+		sum += off if GearHolds.edge(weapon) == &"one" else minf(off, 180.0 - off)
+	return sum / (seen.size() - 1)

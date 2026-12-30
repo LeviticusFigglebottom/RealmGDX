@@ -455,6 +455,9 @@ func _foot_at(u: float) -> Vector3:
 func evaluate(dt: float) -> Dictionary:
 	t += dt
 	on_way = false
+	way_turn = 0.0
+	way_full = 0.0
+	way_sure = 0.0
 	haft_up = Vector3.ZERO
 	var dead := fsm != null and fsm.is_down()
 	var p := _base(dt)
@@ -1379,6 +1382,9 @@ func _sample_targets(keys: Array, ct: float, c: Dictionary = {}) -> Dictionary:
 	var sp: Dictionary
 	_way_at = -1.0
 	on_way = false
+	way_turn = 0.0
+	way_full = 0.0
+	way_sure = 0.0
 	haft_up = Vector3.ZERO
 	var seg := RigCombatMotion.key_at(c, ct, fsm != null and fsm.heavy) if not c.is_empty() else []
 	var free_l := 0.0
@@ -1462,6 +1468,9 @@ func _with_off_hand(sp: Dictionary) -> Dictionary:
 
 
 ## The same targets with the way of each arm through this cut (ArmWays); a cut that has none is solved tick by tick as before.
+var way_turn := 0.0                # by how much the way has turned that hand round the handle from where the keys have it (rad)
+var way_full := 0.0                # (the same, however little the keys mean it: way_sure, 0..1)
+var way_sure := 0.0
 var on_way := false                # the right arm goes a planned way: its hand lies as it spares the wrist
 var haft_up := Vector3.ZERO         # (VoxelRig's: the left hand on the haft; ZERO outside a cut)
 var haft_elbow := Vector3.ZERO
@@ -1494,6 +1503,13 @@ func _with_ways(sp: Dictionary, cut: String, at: float) -> Dictionary:
 		if is_same(out, sp):
 			out = sp.duplicate()
 		var arm: Dictionary = (sp[side] as Dictionary).duplicate()
+		if side == "r" and arm.has("up"):
+			var z := (arm.fwd as Vector3).normalized()
+			var keyed := (arm.up as Vector3).slide(z)
+			if keyed.length() > 0.1:
+				way_sure = smoothstep(0.1, 0.5, keyed.length())
+				way_full = up.slide(z).signed_angle_to(keyed, z)
+				way_turn = way_full * way_sure
 		arm["way_up"] = up
 		arm["way_elbow"] = elbow
 		on_way = on_way or side == "r"
@@ -2132,6 +2148,7 @@ const REACH_BACK_S := 0.72          # over the shoulder is twice as far; for an 
 const REACH_ARM_M := 0.5
 const REACH_VIA := {false: Vector3(-3.0, -0.5, 6.0), true: Vector3(-9.0, 5.5, 5.5)}      # voxels: before the belt; out and up at his side
 var reach_t := -1.0
+static var blow_ends_reach := true      # (tests plant false: as it was)
 var reach_back := false
 var reach_draws := false            # it comes out; false: it is put away
 var reach_w := 0.0
@@ -2152,6 +2169,10 @@ func reach_s() -> float:
 func _reach_layer(p: Dictionary, dt: float) -> void:
 	reach_t += dt
 	var w := smoothstep(0.0, 0.45, reach_t / reach_s()) * (1.0 - smoothstep(0.55, 1.0, reach_t / reach_s()))
+	if blow_ends_reach and _keyed_swing():
+		# Drawn and struck at once: the way back from the belt is over by the time the blow is live (half a hand on its way home bent the
+		# cut out of its line, and between two places the forearm turned half round).
+		w *= 1.0 - smoothstep(0.0, 0.8, fsm.clip_t / maxf(float(style.clip(fsm.clip).get("windup", 0.2)), 0.001))
 	reach_w = w
 	var to: Dictionary = RigStances.REACH_BACK if reach_back else RigStances.REACH_BELT
 	var via: Vector3 = REACH_VIA[reach_back]

@@ -2492,7 +2492,11 @@ func _face_turn() -> void:
 func _edge_roll() -> void:
 	if _edge_planning:
 		return
-	if weapon == null or fsm == null or not fsm.is_attack() or fsm.dir == &"thrust" or fsm.clip == &"":
+	if weapon == null or fsm == null or not fsm.is_attack() or fsm.clip == &"":
+		return
+	if fsm.dir == &"thrust":                     # no edge leads: head and blade stand as the keys have them, whatever way the hand has taken round the haft
+		if anim.on_way and thrust_kept and not weapon.has_meta(&"in_hand"):
+			_let_slip(anim.way_turn)
 		return
 	var tip_n := weapon.get_node_or_null("Tip") as Node3D
 	var sock := rig.sockets.get(&"weapon_r", null) as Node3D
@@ -2604,6 +2608,7 @@ const PLAN_DT := 0.004
 const HAFT_STEPS := 12
 var _haft_key := ""
 var _haft_plan := PackedFloat32Array()
+var _haft_turn := PackedFloat32Array()        # how far the hand stood round the haft at each of its places (RigAnimator.way_full)
 var _haft_ct := -1.0
 var _slipped: Node3D = null         # the blade that has turned in his fist this pose, and by how much
 var _slip := 0.0
@@ -2663,6 +2668,8 @@ func _planned_roll() -> float:
 		var x := (ct - a0) / (a1 - a0) * float(HAFT_STEPS - 1)
 		var i := mini(int(x), HAFT_STEPS - 2)
 		roll = lerpf(_haft_plan[i], _haft_plan[i + 1], x - float(i))
+		if anim.on_way and between_kept:           # (the hand's own way round the haft is no straight line between two places of the plan: the edge fell behind it)
+			roll += wrapf(anim.way_full - lerpf(_haft_turn[i], _haft_turn[i + 1], x - float(i)), -PI, PI) * anim.way_sure
 	else:
 		roll = _haft_plan[HAFT_STEPS - 1] * (1.0 - smoothstep(a1, lerpf(a1, float(c.length), 0.6), ct))
 	if _roll_over:
@@ -2687,6 +2694,8 @@ var _roll_from := 0.0
 var _roll_since := 0.0
 const ROLL_OVER_S := 0.2
 var _roll_id := -1
+static var thrust_kept := true
+static var between_kept := true
 static var plan_leaves_no_trace := true
 static var roll_goes_over := true      # (tests plant false)
 
@@ -2705,6 +2714,7 @@ func _plan_haft(a0: float, a1: float) -> PackedFloat32Array:
 	var turn := PI if GearHolds.edge(weapon) != &"one" else TAU        # with two edges half a turn is none
 	var near := PI if GearHolds.rolls(weapon) else turn * 0.5
 	var raw: Array[float] = []
+	_haft_turn.resize(HAFT_STEPS)
 	for i in HAFT_STEPS:
 		var t := clampf(lerpf(a0, a1, float(i) / float(HAFT_STEPS - 1)), a0 + PLAN_DT * 2.0, a1 - PLAN_DT * 2.0)
 		_pose_at(t + PLAN_DT)
@@ -2713,6 +2723,7 @@ func _plan_haft(a0: float, a1: float) -> PackedFloat32Array:
 		v -= weapon.global_transform * Vector3(0.0, tip_y, 0.0)
 		var b := (weapon.get_parent() as Node3D).global_transform.basis.orthonormalized() * (weapon.get_meta(&"face_base", weapon.basis) as Basis)
 		var want := v - b.y * v.dot(b.y)
+		_haft_turn[i] = anim.way_full if i == 0 else _haft_turn[i - 1] + wrapf(anim.way_full - _haft_turn[i - 1], -PI, PI)
 		var ang := b.z.signed_angle_to(want.normalized(), b.y) if want.length() > 0.004 else (raw[-1] if not raw.is_empty() else INF)
 		raw.append(ang if raw.is_empty() or raw[-1] == INF or ang == INF else raw[-1] + wrapf(ang - raw[-1], -near, near))
 	fsm.state = was
@@ -2728,14 +2739,40 @@ func _plan_haft(a0: float, a1: float) -> PackedFloat32Array:
 		return out
 	# A spear's leaf has two edges: the nearer one leads. Then the turn is counted the short way.
 	var shift := -roundf(raw[0] / turn) * turn
-	for pass_n in (2 if GearHolds.rolls(weapon) else 0):
-		var soft := raw.duplicate()
-		for i in range(1, HAFT_STEPS - 1):
-			soft[i] = (raw[i - 1] + 2.0 * raw[i] + raw[i + 1]) * 0.25
-		raw = soft
+	if GearHolds.rolls(weapon):
+		# Smoothed as the head turns in the hand, or as it turns on the haft's line, the hand's own turn left out: whichever leads better.
+		var ways: Array = [_soft(raw, false)] + ([_soft(raw, true)] if between_kept and anim.on_way else [])
+		var least := INF
+		var ideal := raw
+		for w: Array[float] in ways:
+			var off := 0.0
+			for i in HAFT_STEPS:
+				off += absf(w[i] - ideal[i])
+			if off < least - 1e-4:
+				least = off
+				raw = w
 	for r: float in raw:
 		out.append(r + shift)
 	return out
+
+
+## The planned turns evened out (a round haft does not jerk); `apart`: the hand's own turn (_haft_turn) is taken out before and put back after.
+func _soft(plan: Array[float], apart: bool) -> Array[float]:
+	var own: Array[float] = []
+	for i in HAFT_STEPS:
+		var by := _haft_turn[i] - _haft_turn[i - 1] if apart and i > 0 else 0.0
+		own.append((own[i - 1] if i > 0 else 0.0) + (by if absf(by) < 1.0 else 0.0))      # (more in one step is where the keys' own `up` turns over)
+	var at: Array[float] = []
+	for i in HAFT_STEPS:
+		at.append(plan[i] - own[i])
+	for pass_n in 2:
+		var soft := at.duplicate()
+		for i in range(1, HAFT_STEPS - 1):
+			soft[i] = (at[i - 1] + 2.0 * at[i] + at[i + 1]) * 0.25
+		at = soft
+	for i in HAFT_STEPS:
+		at[i] += own[i]
+	return at
 
 
 ## The edge roll as far as the wrist allows (the lead's limit, 12-17: no hand more than 80 degrees from its forearm on
