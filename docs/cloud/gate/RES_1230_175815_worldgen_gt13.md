@@ -1,4 +1,4 @@
-# Result 1230_175815_worldgen_gt13 (part, 1 to come, 18:24 UTC, by GT13)
+# Result 1230_175815_worldgen_gt13 (part, 1 to come, 18:25 UTC, by GT13)
 - branch: claude/prod-worldgen-four-try7 @ 4ea6b4d342; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, run directly with the suite's own --fixed-fps, up to 3 other jobs beside
 - **Taken by GT13, 18:08 UTC: test_quarters, test_settlement_placement, test_quarter_edge_places, test_settlement_dress, test_hamlets_whole.** What is not named here is free.
 - **0 pass, 4 not, 1 to come**; SCRIPT ERROR lines: 0; runs with leaks or orphans at exit: 0
@@ -42,6 +42,7 @@ FAIL QP1 50 quarters, 33 with a line, 4796 m of it, 76 ways in, 25 open on a sid
      q0: open at (-627.7, -766.7)
 FAIL seed 2: the rule holds on 5 settlements (3 breaches)
 ```
+- **test_settlement_dress's three breaches are the first three of test_quarter_edge_places' ten faults** (seed 2: open at (-500.7, 440.2); street 1 across the edge at (-626.6, -769.3); open at (-627.7, -766.7)), and the same as on the commit of 1230_162503 (GT11). One cure turns both suites.
 
 Still to come: test_hamlets_whole
 
