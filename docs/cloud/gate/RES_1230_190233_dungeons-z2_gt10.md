@@ -1,6 +1,6 @@
-# Result 1230_190233_dungeons-z2_gt10 (part, 1 to come, by GT10)
+# Result 1230_190233_dungeons-z2_gt10 (complete, by GT10)
 - branch: claude/prod-dungeons-r29-z @ e92107fb; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **3 suites green, 3 red at the first run, 1 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 9
+- **4 suites green, 3 red at the first run, 0 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 10
 
 1 name(s) not on the commit asked, not run.
 
@@ -25,6 +25,7 @@
 | test_defeat_frame (base) | 86ae5988 | pass | 227 | 4.9 | 0 |
 | test_sleep_frame (base) | 86ae5988 | **FAIL** rc=1 | 237 | 4.9 | 0 |
 | test_lord_bodies (base) | 86ae5988 | **NOT RUN** | 0 |  | 0 |
+| test_defeat_frame (alone) | e92107fb | pass | 192 | 5.1 | 0 |
 
 **test_defeat_frame** @ e92107fb (rc=1, 233 s)
 ```
