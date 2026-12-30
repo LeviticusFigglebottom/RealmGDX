@@ -2581,3 +2581,10 @@ Lead, 30 December, 10:45 UTC. test_hand_grip and test_arm_clear (bastard longswo
 
 ### H6 d4132fc5c7 goes in
 Lead, 30 December, 10:48 UTC. N's `cloud-n-inns` d4132fc5c7 (the Flagon's bar opens the Flagon): YES, join it now, QA plays H6 once more on the join.
+
+### The 30 degree rule in the hall and the key by the look
+From INTERFACE, not urgent, a thing to try when prod-ui-r29 and N's hall are joined.
+
+In the hall N's rule gives the key to the table when it lies within 30 degrees of his look. Since batch 11 the key goes to what he looks at (test_key_by_the_look, KL rows). Where the two meet, a guest who stands beside the table and is looked at squarely may lose the key to the table. I have read this, not measured it.
+
+What to try: stand before the table with a guest one step beside it, look at the guest, press E. It must be the guest. If it is the table, let N's rule yield when another thing lies nearer the middle of his look; keep N's order otherwise.
