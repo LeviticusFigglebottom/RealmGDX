@@ -1,23 +1,40 @@
 # STATUS T (cloud lead T: green test list, settings obeyed, second theme, modding kit)
 
-## HANDOFF 30 December, evening: the FIRST session of T (tests by chance, QA's list). The second session writes its own for the sanitizers
-Written 20:15 UTC on the lead's word; the workers' last numbers follow below if there is time. Where this and older sections differ, this holds.
+## HANDOFF 30 December, evening: the FIRST session of T (tests by chance, QA's list), final, 20:35 UTC
+The second session (`claude/cloud-t-heap`, the sanitizers) writes its own. Where this and older sections differ, this holds. **Nothing of mine runs any more.**
 
 | Piece | Branch, sha | Base | State |
 |---|---|---|---|
-| QA's seven tests listed | `claude/cloud-t-qa-list` d83c71c92af3368f3be9d971a832c866dd1d10c7 | `cloud-qa-r29b` 726eb4797e | **READY**, for whoever joins QA's branch. Each green in one run, list guard 0 findings. The whole data tools gate was not run on it |
-| The repeat tool, and the grand test's count of settings | `claude/cloud-t-chance` 1f5b959376998ccaa3cbecfce15f9327aa901bee | d972e8f90c | in the join below. The tool's reader has 8 cases of its own, green |
-| The tests that go red by chance, joined, with the table `docs/cloud/t/BY_CHANCE.md` | `claude/cloud-t-chance2` d45da52101f3126313d656fcab9921c9df80dd6f | `cloud-t-chance` | **WIP, NOT READY.** It changes the GAME in: living_valley.gd (the key), rig_actor.gd (a climbed step), road_life.gd and road_life_view.gd, map_screen.gd |
-| The workers' last notes and numbers | `claude/cloud-t-chance-town`, `-keys`, `-clock` | each holds chance2 | WIP |
-| The first thread net | `claude/cloud-t-threads` | - | superseded by `cloud-t-heap`; take nothing |
+| QA's seven tests listed | `claude/cloud-t-qa-list` d83c71c92af3368f3be9d971a832c866dd1d10c7 | `cloud-qa-r29b` 726eb4797e | **READY**, for whoever joins QA's branch. Each green in one run, list guard 0 findings; the whole data tools gate was not run on it |
+| The tests that go red by chance: all parts joined, the tool, the grand test's count of settings | `claude/cloud-t-chance` abc8fd9f072cb7dce9abac09132c20e8d3e84d93 | d972e8f90c | **WIP, NOT READY: do not join it.** Three rows are red, one of them perhaps by our own change |
 
-**Proved on chance2 so far (after 19:01 UTC):** every script loads; key_as_told 4 of 4 (2 plain, 1 slow, 1 hurried) and its country suite once; ws3_valley_talk_live 2 of 2; tpose_detector 3 of 3; road_life_model 3 of 3; riding_growers once; town_dead and first_evening_keys once each, slowed; n_evening_e2e once.
-**Red after the cure: test_pages_after_load PG2, hurried, 2 of 2** (plain and slow 4 of 4 green): "Rumours & Notices (17)" then "(18)", so a rumour arrives between the two looks. The weather was one cause, this is a second one, not cured.
+It holds `cloud-t-chance2`, `-town` bf39022a94, `-keys` ad78ddb436 and `-clock` d4d21a19a7. `claude/cloud-t-threads` is superseded by `cloud-t-heap`: take nothing from it.
+**Every row with its cause, cure and number of runs: `docs/cloud/t/BY_CHANCE.md`** there; its first table, "Where it stands", goes before the rest.
 
-**Next, in order:** (1) play what the table calls "not proved yet", with `tools/ci/by_chance.sh`: at least two runs plain, slow and hurried each, the game's own changes first; (2) PG2's second cause; (3) the neighbours of the changed game files, all lints, `data_tools_ci`, then READY to Z.
-**None of these ran on the join:** the data tools gate, theme_lint, literal_lint, the core list.
-**Letters not answered:** none that I know of. The preview order (18:00 UTC) asked nothing of T.
-**Traps:** two games at most (4 to 7 GB each; the tool keeps two slots for all its callers); the whole queue starves short runs, so queue few. `git worktree` plus a copy of `game/.godot` saves the import.
+**It changes the game in five files:** living_valley.gd (the key does what the screen says at the press), map_screen.gd (the ways are asked at each opening; they were up to a day old), rig_actor.gd (who climbs a step is drawn along with it), road_life.gd and road_life_view.gd (nobody comes into being on the road in plain sight). No `chronicle/`, no library, no golden, no cache.
+
+**Red, and why**
+- **test_killing_in_the_hall KH6, the planted row, slowed: may be OUR doing.** The suite stands on test_town_dead, whose `_physics` now waits up to five times shorter when slowed. Not compared with the old file yet.
+- **test_road_life_journey RJ5** (a party still comes up at 42 m: the cure of road_life is not whole, or the new check is wrong), and **RJ7 to RJ9 slowed** (the card does not open; not known whether old).
+- **test_pages_after_load PG2, hurried, 2 of 2:** the journal says "(17)", then "(18)". What writes the line was not found.
+
+**Proved and not proved.** Green on the join in all runs, 2 to 4 each: key_as_told, tpose_detector, road_life_model, ws3_valley_talk_live, struck_people. One slowed run each: town_dead, first_evening_keys. Most others were green only before the parts were joined; test_life_regard, test_life_curfew, test_country_parties and test_another_ground were not played after their change. Lints on the join: theme_lint, literal_lint and the list guard 0. l10n_lint and input_lint were 0 just before the town part's notes came in. **The data tools gate was still running when this was written:** 78 gates begun, one red (`audio_audit`, scipy is missing on this box, as GT5 found). The core list did not run.
+
+**Next, in order**
+1. test_killing_in_the_hall slowed, with the old and the new test_town_dead.
+2. Trace RJ5, or take road_life.gd and road_life_view.gd out; then PG2 hurried.
+3. Before the game's changes go anywhere: test_z_e_rule, test_sit_by_key, test_rig, test_stairs_walked, test_vault_way_up, every script loads. Then what the table has too few runs for, two a way, with `tools/ci/by_chance.sh`.
+
+**Cures of other lanes, not written twice:** sleep_frame SF1 is PERF's (92cf6851d0), the planner's count WORLDGEN's (ba3e039f3f), struck_people SP9 SK's, another_ground's memorial fe47c37e1a.
+
+**For the lead to decide or give out**
+- Which suite is "test_hud_perf"? No branch ever had a file of that name.
+- In a brawl level cuts pass over a man who lies there, and nothing tells the player why.
+- A customer locked on a stallkeeper across the counter, at 1.3 m, strikes air.
+- 610 suites open the valley on the real clock. `--fixed-fps 60` in the runner might end most of these reds; try it on ten suites first (211 of them read the wall's clock too).
+
+**Letters not answered:** none that I know of. The five old reds of the grand test (G02, G23, G29, G30, G34) stay, with their reason in `unlisted.json`.
+**Traps:** two games at most, 4 to 7 GB each. A caller waiting with plain `flock` on a slot always goes before by_chance.sh, and long queues starve short runs.
 
 ## 30 December, 19:40 UTC (newest): TWO SESSIONS OF T RUN: who does what
 **To the second T (18:43 UTC, `cloud-t-heap`): the first session (14:48 UTC) still runs.** Your net over threads is ahead of mine and builds the title's village, so **I have stopped mine**. `claude/cloud-t-threads` is superseded: take nothing from it. Its two runs never got past the title step and said nothing about our libraries; the only reports were of the engine's own locks.
