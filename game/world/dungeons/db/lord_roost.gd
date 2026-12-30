@@ -158,7 +158,7 @@ func used(_pid: String) -> String:
 func tick(rec: Dictionary, who: Dictionary, now: float) -> void:
 	var dt := clampf(now - _was, 0.0, 0.2) if _was > 0.0 else 0.0
 	_was = now
-	pieces.tick(now, func(_id: String, _r: Array) -> Array: return [])
+	pieces.tick(now, func(_id: String, _r: Array, _his: bool) -> Array: return [])
 	if _show_till > 0.0 and now >= _show_till:
 		_show(rec, "")
 	if live.finished or rec.is_empty() or mode in ["away", "gone"]:
