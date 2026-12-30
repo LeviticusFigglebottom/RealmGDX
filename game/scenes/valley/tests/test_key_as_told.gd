@@ -364,10 +364,10 @@ func _at_the_bar(bar: Vector3, step: Vector3, door: Vector3) -> void:
 	var words := _words()
 	var before := _state()
 	await _key(KEY_E)
-	var asked := _card() != null and _card().call(&"choice_button", "sleep") != null
+	var asked := ValleyRest.of(lv).card_open() and ValleyRest.of(lv).choice_ids().has("sleep")
 	await _choose("leave")
-	_ok("KT2c", FlagonDoor.of(lv).own_hall() and not outside.to_lower().contains("rest at") and words.to_lower().ends_with("rest at the tavern") and asked and _state() == before,
-		"a journey of today: the bed is asked for at the bar, not on the step, and asking costs nothing", "'%s' | '%s' | %s -> %s" % [outside, words, before, _state()])
+	_ok("KT2c", FlagonDoor.of(lv).own_hall() and not outside.to_lower().contains("rest at") and not outside.to_lower().contains("bed") and words.ends_with(ScreenWords.w("valley.hall.prompt_bed")) and asked and _state() == before,
+		"a journey of today: the bed is asked for at the bar, not on the step, and asking costs nothing", "'%s' | '%s' | asked %s | %s -> %s" % [outside, words, asked, before, _state()])
 	await _clear()
 
 
