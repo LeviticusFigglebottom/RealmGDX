@@ -4,6 +4,8 @@
 
 **Taken by GT11, 17:45 UTC: test_great_water_dry.** What is not named here is free.
 
+**The one real cliff: seed 12 frozen medium, 9.2 m at once at (2247, 2260), 58 m from the shore** (12.0 to 21.2). The other five steps are 1.0 to 1.6 m on banks that slope evenly. The unsound plan of seed 20 is told of the same country without a great water: road_2 lies in the water off a bridge.
+
 A probe over five worlds. All its lines, whole:
 ```
 PASS seed 6 frozen large: 31 places (2 a town or city), 40 sites, 156 roads, 461 houses, 0 of them in the water
