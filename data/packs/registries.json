@@ -4059,13 +4059,7 @@
   {
    "id": "surfacing.place_kin",
    "match": "surfacing/place_kin.json",
-   "collections": [
-    {
-     "path": "families",
-     "kind": "map",
-     "required": []
-    }
-   ]
+   "collections": []
   },
   {
    "id": "surfacing.moments_list",
