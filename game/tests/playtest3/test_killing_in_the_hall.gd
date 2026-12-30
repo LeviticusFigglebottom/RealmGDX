@@ -173,6 +173,7 @@ func _one(where: String) -> void:
 	if where == "planted: they forget":
 		ok("KH6", anybody == "", "PLANTED: with who is back at his day forgotten, nobody kneels", anybody)
 		return
+	await _drawn_kneeling()
 	if where == "by the bar":
 		ok("KH6", knelt, "a friend of the dead who is no fighter kneels by them", friend.key if friend != null else "nobody")
 	else:
@@ -229,3 +230,34 @@ func _youth() -> void:
 	v.hud._toast_waits("Somebody: Murderer!")
 	v.action_quick_load()
 	ok("KH7", not v.hud._toasts_waiting.has("Somebody: Murderer!") and not v.hud._status_toast_lbl.text.contains("Murder"), "a save loaded, nothing of the undone evening is still said", v.hud._toasts_waiting)
+
+
+## Whom one sees by the dead is on their knees, their eyes under 1.2 m, and not inside the man who stands there: read off the drawn body.
+func _drawn_kneeling() -> void:
+	for y: Dictionary in tf.runs.values():
+		var x: ValleyResidents.Agent = y["a"]
+		if String(y["what"]) != "kneel" or x.pose_kind != &"kneel":
+			continue
+		if not res.visuals:                  # without a screen nobody has a body: from here on they do
+			res._rigs = CrowdRigFactory.new(false, res.culture)
+			res._own_rigs = true
+			res.visuals = true
+		for _i in 900:
+			y["left"] = 30.0
+			await _physics(1)
+			if x.rig != null:
+				break
+		if x.rig == null:
+			ok("KH6", false, "who kneels has a body to be seen", x.key)
+			return
+		await _physics(40)
+		var eyes := x.rig.eye_global().y - x.pos.y
+		var off := Vector2(x.pos.x - v.player_actor.global_position.x, x.pos.z - v.player_actor.global_position.z).length()
+		ok("KH6", eyes < 1.2 and off > 0.6, "who kneels is seen on their knees, and not inside him", [x.key, snappedf(eyes, 0.01), snappedf(off, 0.01)])
+		TownFighters.planted_kneels_walking = true
+		x.phase = ValleyResidents.PH_WALK
+		await _physics(40)
+		ok("KH6", x.rig.eye_global().y - x.pos.y > 1.3, "PLANTED: still counted as walking they stand upright by the dead", snappedf(x.rig.eye_global().y - x.pos.y, 0.01))
+		TownFighters.planted_kneels_walking = false
+		return
+	ok("KH6", false, "somebody is on their knees by the dead, to be looked at")
