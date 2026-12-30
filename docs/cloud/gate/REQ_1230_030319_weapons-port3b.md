@@ -1,0 +1,5 @@
+# Request 1230_030319_weapons-port3b
+- lane: weapons-port3b
+- branch: claude/prod-weapons-port-1229
+- commit: 9bdfbfcab7b493d9e87c4cdc4f2f818f9acb7c28
+- suites: test_arrow_stock test_item_loop test_vault_fight test_vault_journey test_vault_warden test_vault_warden_answers test_vault_warden_body test_drop_words test_shut_door test_site_break test_tree_felling test_valley_under_fire test_db_boss_answers test_db_boss_duels test_door_way_round test_under_fire test_ws8b_species_hooks test_ws8c_lurk_lock test_person_foe
