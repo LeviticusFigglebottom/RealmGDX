@@ -32,7 +32,7 @@
    "quiet_db": -2
   },
   "pull": {
-   "db": 7,
+   "db": 8,
    "unit": 2.6,
    "reach": 12,
    "prio": 3,
