@@ -4,6 +4,8 @@ extends SceneTree
 ##   SF1  foe up, player up and near: the fight goes on
 ##   SF2  the player falls (LivingValley writes a new last_defeat) and wakes beside the foe: the story goes on, lost
 ##   SF3  an older fall, before the fight, does not end it
+##   SF4  a story's foe and a plea's foe have the same name (his blade and pack are drawn from it) however long the machine has
+##        run, and the next one after him has another
 ## A stand-in valley round a real session; the real fall is test_fix_defeat's.
 ##   godot --headless --path game --script res://tests/stories/test_story_fight_fall.gd
 
@@ -14,8 +16,21 @@ class Enc extends Node:
 	func get_target_status(_id: String) -> Dictionary:
 		return {"alive": alive}
 
+	func spawn_battle_fighter(spec: Dictionary) -> Dictionary:
+		return spec
+
+
+class Ground extends Node:
+	func ground_y_at(_x: float, _z: float) -> float:
+		return 0.0
+
+
+class Body extends Node3D:
+	var face_yaw := 0.0
+
 
 class Lv extends Node:
+	var world: Node = null
 	var session: ValleySession = null
 	var combat_encounters: Node = null
 	var player_actor: Node3D = null
@@ -40,9 +55,11 @@ func _run() -> void:
 	lv.session = ValleySession.new()
 	lv.session.boot({"seed": 1, "player_slots": [0], "jump_in_year": 0})
 	lv.combat_encounters = Enc.new()
-	lv.player_actor = Node3D.new()
+	lv.player_actor = Body.new()
 	lv.add_child(lv.combat_encounters)
 	lv.add_child(lv.player_actor)
+	lv.world = Ground.new()
+	lv.add_child(lv.world)
 	root.add_child(lv)
 	lv.last_defeat = {"text": "an older fall"}
 	var vs := ValleyStories.new()
@@ -53,6 +70,22 @@ func _run() -> void:
 	lv.last_defeat = {"text": "an older fall"}      # a new record, even with the same words
 	vs._watch_fight(lv)
 	_ok("SF2", vs.fight_id() == "" and String(vs.last_result.get("text", "")) == StoryEngine.word("fight.lost"), "he falls and wakes beside the foe: the story goes on, lost (%s)" % str(vs.last_result.get("text", "")))
+	var names: Array = []
+	for n in 2:
+		var st := ValleyStories.new()
+		var vp := ValleyPleas.new()
+		var run := {"qid": "q1", "people": {"foe": {"name": "Rook", "cm": [0, 0]}}}
+		var way := {"id": "w", "fight": {"name": "foe", "won": "won"}}
+		var got: Array = []
+		for k in 2:
+			st.start_fight(lv, "none", {})
+			got.append(st.fight_id())
+			vp._draw_on(lv, run, way)
+			got.append(vp.fight_id())
+		names.append(got)
+		OS.delay_msec(40)
+	var a: Array = names[0]
+	_ok("SF4", a == names[1] and not a.has("") and a[0] != a[2] and a[1] != a[3], "the same journey played the same way draws the same foes, each his own (%s, then %s)" % [a, names[1]])
 	lv.session.release()
 	lv.queue_free()
 	quit(1 if _bad > 0 else 0)
