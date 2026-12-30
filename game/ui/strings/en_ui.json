@@ -9563,6 +9563,8 @@
     "valley.siege.the_besiegers_come_at_the_walls": "The besiegers come at the walls of {town}.",
     "valley.siege.you_go_at_the_walls_of_with_the": "You go at the walls of {town} with the besiegers.",
     "valley.saddle.fitted": "Fitted",
+    "valley.seat.down": "Sit down",
+    "valley.seat.up": "Get up",
     "valley.saddle.fit": "Fit {nm}",
     "valley.saddle.buy": "Buy {nm} ({money})",
     "valley.saddle.speed": "Speed",
