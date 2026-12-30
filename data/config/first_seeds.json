@@ -6,8 +6,8 @@
     "old_empire": {"seed": 1, "holds": {"share": [0.6, 1.0], "rule": ["vast"], "calm": true}},
     "shattered_provinces": {"seed": 1, "holds": {"realms": [11, 99], "rule": ["feuding"], "at_war": true, "calm": true}},
     "free_cities": {"seed": 2, "holds": {"realms": [4, 99], "government": ["free_city"], "home_people": [2000, 99999], "calm": true}},
-    "frontier_colonies": {"seed": 1, "holds": {"realms": [5, 99], "rule": ["colony", "none"], "calm": true}},
-    "dark_age": {"seed": 2, "holds": {"realms": [3, 99], "rule": ["chiefdom"], "home_people": [300, 800], "calm": true}},
+    "frontier_colonies": {"seed": 4, "holds": {"realms": [5, 99], "rule": ["colony", "none"], "calm": true}},
+    "dark_age": {"seed": 8, "holds": {"realms": [3, 99], "rule": ["chiefdom"], "home_people": [300, 800], "calm": true}},
     "daggerfall_classic": {"seed": 1, "holds": {"realms": [6, 99], "rule": ["wide", "crown"], "calm": true}}
   }
 }
