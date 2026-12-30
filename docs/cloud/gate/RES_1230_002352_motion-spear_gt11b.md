@@ -1,10 +1,10 @@
-# Result 1230_002352_motion-spear_gt11b (part, 2 to come, 03:00 UTC, by GT11's second session)
+# Result 1230_002352_motion-spear_gt11b (part, 1 to come, 03:00 UTC, by GT11's second session)
 - branch: claude/prod-motion-r29 @ dfa70f57f7; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
 - first runs: **13 pass, 6 not**; SCRIPT ERROR lines, all runs: 0
 
 taken whole, together with the suites of 1229_231236_motion-turn (ad667c3d) and 1229_232547_motion-bow (0b5e16df): both commits are in this one, so every suite runs once, here. test_spear_stands runs also on 30f0248b, the branch's next commit, which says it lifts the butt.
 
-Still to come: test_spear_stands, test_walk_smooth~crowds30-on6cde8006
+Still to come: test_walk_smooth~crowds30-on6cde8006
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -17,6 +17,7 @@ Still to come: test_spear_stands, test_walk_smooth~crowds30-on6cde8006
 | test_bow_draw_pose | dfa70f57f7 | RED | 33 | 3.1 | 0 | 0 | 2 |
 | test_bow_draw_pose (run 2, alone) | dfa70f57f7 | RED | 31 | 3.1 | 0 | 0 | 0 |
 | test_spear_stands | dfa70f57f7 | RED | 35 | 3.3 | 0 | 0 | 2 |
+| test_spear_stands (run 2, alone) | dfa70f57f7 | RED | 33 | 3.2 | 0 | 0 | 0 |
 | test_soles | dfa70f57f7 | pass | 36 | 3.1 | 0 | 0 | 2 |
 | test_view_heave | dfa70f57f7 | pass | 33 | 3.1 | 0 | 0 | 2 |
 | test_turns_end_where | dfa70f57f7 | pass | 45 | 3.2 | 0 | 0 | 2 |
@@ -75,6 +76,48 @@ BOW DRAW POSE: 14 checks, 2 failed
 ```
 
 ### test_spear_stands, run 1: RED (exit 1)
+```
+FAIL SP1 guard m "" standing and turning: 4 degrees off upright at most, the butt -12 to 0 cm over the ground
+FAIL SP1 guard m "" walking: 2 degrees off upright at most, the butt -15 to 0 cm over the ground
+FAIL SP1 guard m "guard" standing and turning: 4 degrees off upright at most, the butt -12 to 0 cm over the ground
+FAIL SP1 guard m "guard" walking: 2 degrees off upright at most, the butt -15 to 0 cm over the ground
+FAIL SP1 guard m "guard_talk" standing and turning: 4 degrees off upright at most, the butt -12 to 0 cm over the ground
+FAIL SP1 guard m "guard_talk" walking: 2 degrees off upright at most, the butt -15 to 0 cm over the ground
+FAIL SP1 guard m "patrol" standing and turning: 4 degrees off upright at most, the butt -12 to 0 cm over the ground
+FAIL SP1 guard m "patrol" walking: 2 degrees off upright at most, the butt -15 to 0 cm over the ground
+FAIL SP1 guard m "idle_look" standing and turning: 4 degrees off upright at most, the butt -14 to 0 cm over the ground
+FAIL SP1 guard m "idle_look" walking: 2 degrees off upright at most, the butt -16 to 0 cm over the ground
+FAIL SP1 guard f "" standing and turning: 4 degrees off upright at most, the butt -16 to 0 cm over the ground
+FAIL SP1 guard f "" walking: 2 degrees off upright at most, the butt -19 to 0 cm over the ground
+FAIL SP1 guard f "guard" standing and turning: 4 degrees off upright at most, the butt -16 to 0 cm over the ground
+FAIL SP1 guard f "guard" walking: 2 degrees off upright at most, the butt -19 to 0 cm over the ground
+FAIL SP1 guard f "guard_talk" standing and turning: 4 degrees off upright at most, the butt -16 to 0 cm over the ground
+FAIL SP1 guard f "guard_talk" walking: 2 degrees off upright at most, the butt -19 to 0 cm over the ground
+FAIL SP1 guard f "patrol" standing and turning: 4 degrees off upright at most, the butt -16 to 0 cm over the ground
+FAIL SP1 guard f "patrol" walking: 2 degrees off upright at most, the butt -19 to 0 cm over the ground
+FAIL SP1 guard f "idle_look" standing and turning: 4 degrees off upright at most, the butt -17 to 0 cm over the ground
+FAIL SP1 guard f "idle_look" walking: 2 degrees off upright at most, the butt -20 to 0 cm over the ground
+FAIL SP1 commoner m "" standing and turning: 3 degrees off upright at most, the butt -7 to 0 cm over the ground
+FAIL SP1 commoner m "" walking: 2 degrees off upright at most, the butt -10 to 0 cm over the ground
+FAIL SP1 commoner m "guard" standing and turning: 3 degrees off upright at most, the butt -7 to 0 cm over the ground
+FAIL SP1 commoner m "guard" walking: 2 degrees off upright at most, the butt -10 to 0 cm over the ground
+FAIL SP1 commoner m "guard_talk" standing and turning: 3 degrees off upright at most, the butt -7 to 0 cm over the ground
+FAIL SP1 commoner m "guard_talk" walking: 2 degrees off upright at most, the butt -10 to 0 cm over the ground
+FAIL SP1 commoner m "patrol" standing and turning: 3 degrees off upright at most, the butt -7 to 0 cm over the ground
+FAIL SP1 commoner m "patrol" walking: 2 degrees off upright at most, the butt -10 to 0 cm over the ground
+FAIL SP1 commoner m "idle_look" standing and turning: 2 degrees off upright at most, the butt -8 to 0 cm over the ground
+FAIL SP1 commoner m "idle_look" walking: 2 degrees off upright at most, the butt -11 to 0 cm over the ground
+FAIL SP3 the hero at his ease, lucerne_warhammer (heavy_2h): 61 degrees off upright at most, a neighbour 0.59 m from an end
+FAIL SP3 the hero at his ease, great_dane_axe (heavy_2h): 60 degrees off upright at most, a neighbour 0.57 m from an end
+SPEAR STANDS: 32 FAILED
+--- last lines
+ok   SP3 the hero at his ease, halberd (polearm): 2 degrees off upright at most, a neighbour 0.76 m from an end
+FAIL SP3 the hero at his ease, lucerne_warhammer (heavy_2h): 61 degrees off upright at most, a neighbour 0.59 m from an end
+FAIL SP3 the hero at his ease, great_dane_axe (heavy_2h): 60 degrees off upright at most, a neighbour 0.57 m from an end
+SPEAR STANDS: 32 FAILED
+```
+
+### test_spear_stands, run 2: RED (exit 1)
 ```
 FAIL SP1 guard m "" standing and turning: 4 degrees off upright at most, the butt -12 to 0 cm over the ground
 FAIL SP1 guard m "" walking: 2 degrees off upright at most, the butt -15 to 0 cm over the ground
