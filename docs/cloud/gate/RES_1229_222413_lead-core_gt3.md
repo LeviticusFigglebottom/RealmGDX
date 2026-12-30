@@ -1,7 +1,7 @@
-# Result 1229_222413_lead-core_gt3 (part, 4 to come, 04:22 UTC, by GT3)
+# Result 1229_222413_lead-core_gt3 (part, 2 to come, 04:28 UTC, by GT3)
 - branch: claude/cloud-z-r29 @ 6cde80064; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_first_ten_minutes_stress, test_own_story_dark, test_plot_silent, test_site_closed.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_plot_silent, test_site_closed.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **Part 1 of 6: 162 of 183 rows run, 144 green, 18 to look at.** 6cde80064, core profile, each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). Not run yet: 21.
 
@@ -24,7 +24,7 @@ To look at: test_ai_round_three (red), test_any_sword (PASS, 1 SCRIPT ERROR), te
 - **test_world_key_receivers_below** KR3: two actions do nothing to be seen below ground and have no reason in the list: `dig_tool` (OLD, as in the sister tests) and **`rest_wait`** (the wait key; not known before). Every key and pad route does what its action does (KR1, KR2 green). Green on 25 December. **`dig_tool` OLD, `rest_wait` NEW:** both missing twice on 6cde80064, `dig_tool` alone on 86ae59887 (put right 04:07 UTC; for a minute I had called both old). **Proved the test's:** since 4f311ad336 the same line is not said twice while a fight lasts; the test presses the wait key more than once with foes about, so its refusal ("not below ground") is not shown again. With `ValleyHUD.planted_fight_again = true` the line is there and only `dig_tool` is left. Mend: set that in the test.
 - **Given over:** to GT10 test_stop_and_ask_tithe, test_envoys, test_war_march, test_life_births_deaths, test_life_law, test_life_friends (test_sk_magic_foes was in its fifth minute here and ends here); to GT13 the 13 it names in its file (04:12 UTC). None was begun here.
 
-157 pass, 26 not; SCRIPT ERROR lines 8; leaks at exit: test_ai_round_three, test_ai_round_three.again, test_ai_round_three.on_86ae5988, test_border_walk_2, test_bout_and_guard.on_86ae5988, test_days_pass, test_door_parking, test_free_goal, test_leaving_asks, test_n_weave_e2e, test_pad_reach_all_screens, test_pad_reach_all_screens.again, test_pad_reach_all_screens.on_86ae5988, test_shot_as_drawn, test_sk_magic_foes, test_sk_magic_seat.on_86ae5988, test_sk_traces_country, test_valley_mounts, test_valley_player_words.on_86ae5988, test_w_court_live.on_86ae5988, test_w_road_days_live, test_war_preset_bound, test_war_preset_bound.on_86ae5988, test_waystone_stones, test_we_open_sky_journey, test_wild_encounters_journey, test_world_furnished_inn, test_world_key_receivers_below, test_world_key_receivers_below.again, test_world_key_receivers_below.lines_again, test_world_key_receivers_below.on_86ae5988
+159 pass, 26 not; SCRIPT ERROR lines 8; leaks at exit: test_ai_round_three, test_ai_round_three.again, test_ai_round_three.on_86ae5988, test_border_walk_2, test_bout_and_guard.on_86ae5988, test_days_pass, test_door_parking, test_free_goal, test_leaving_asks, test_n_weave_e2e, test_pad_reach_all_screens, test_pad_reach_all_screens.again, test_pad_reach_all_screens.on_86ae5988, test_shot_as_drawn, test_sk_magic_foes, test_sk_magic_seat.on_86ae5988, test_sk_traces_country, test_valley_mounts, test_valley_player_words.on_86ae5988, test_w_court_live.on_86ae5988, test_w_road_days_live, test_war_preset_bound, test_war_preset_bound.on_86ae5988, test_waystone_stones, test_we_open_sky_journey, test_wild_encounters_journey, test_world_furnished_inn, test_world_key_receivers_below, test_world_key_receivers_below.again, test_world_key_receivers_below.lines_again, test_world_key_receivers_below.on_86ae5988
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -72,6 +72,7 @@ To look at: test_ai_round_three (red), test_any_sword (PASS, 1 SCRIPT ERROR), te
 | test_every_place_page_hamlet | PASS | 252 | 7.5 | 1 |
 | test_first_evening | PASS | 240 | 4.6 | 1 |
 | test_first_evening_hall | PASS | 306 | 5.0 | 1 |
+| test_first_ten_minutes_stress | PASS | 411 | 5.9 | 1 |
 | test_fix_crime | PASS | 290 | 4.3 | 1 |
 | test_four_slot_lockstep_soak | PASS | 42 | 3.1 | 2 |
 | test_free_goal | PASS | 291 | 5.3 | 1 |
@@ -106,6 +107,7 @@ To look at: test_ai_round_three (red), test_any_sword (PASS, 1 SCRIPT ERROR), te
 | test_n_weave_e2e | PASS | 298 | 5.9 | 1 |
 | test_npc_kits | PASS | 39 | 3.0 | 2 |
 | test_opening | PASS | 38 | 3.0 | 2 |
+| test_own_story_dark | PASS | 359 | 4.9 | 1 |
 | test_pack_preset_e2e | PASS | 169 | 4.8 | 1 |
 | test_pad_layout_routes | PASS | 41 | 3.0 | 2 |
 | test_pad_reach_all_screens | PASS | 115 | 3.1 | 2 |
