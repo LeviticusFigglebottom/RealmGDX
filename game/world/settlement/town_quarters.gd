@@ -386,7 +386,7 @@ static func outline(form: String, h: Vector2, s: int, key: int) -> PackedVector2
 		"court":                            # behind an arch: deep and square
 			rows = [[-1.0, -1.0], [j.call(0, 0.12), -1.0], [1.0, 1.0], [-j.call(1, 0.12), 1.0]]
 		"quay":                             # a strip on the bank
-			rows = [[-1.1, -0.8], [1.1, -j.call(0, 0.3)], [1.1, 0.8], [-1.1, j.call(1, 0.3)]]
+			rows = [[-1.1, -1.0], [1.1, -j.call(0, 0.1)], [1.1, 1.0], [-1.1, j.call(1, 0.1)]]
 		"green":                            # grass with the ways round it
 			rows = [[-0.75, -1.0], [0.4, -1.1], [1.0, -0.45], [1.05, 0.5], [0.3, 1.0], [-0.8, 0.95], [-1.1, 0.0]]
 		"steps":                            # up a slope, narrower at the top
@@ -519,7 +519,18 @@ static func ways(b: SettlementCity.Build, qs: Array, sq_rect: Rect2) -> Array:
 			continue
 		var poly: PackedVector2Array = q["poly"]
 		var round := grown(poly, -LANE)
-		round.append(round[0])
+		if String(ground_of(b.r, q["kind"]).get("form", "")) == "quay":      # no lane between a quay and its water: there the crane stands
+			var off := _off_water(g.cx.design, SettlementCity.poly_mid(poly))
+			var wet := 0
+			for k0 in round.size():
+				if (round[k0] + round[(k0 + 1) % round.size()]).dot(off) < (round[wet] + round[(wet + 1) % round.size()]).dot(off):
+					wet = k0
+			var land := PackedVector2Array()
+			for k1 in round.size():
+				land.append(round[(wet + 1 + k1) % round.size()])
+			round = land
+		else:
+			round.append(round[0])
 		var st := SettlementCity._lane(round, LANE, 1)
 		st["ring_arc"] = true
 		st["round"] = String(q["id"])
@@ -626,8 +637,8 @@ static func edge_kind(tier: String, seat: String, wealth: int, s: int, ent: int)
 
 
 ## The town's edge where it has no wall: the line an old one had, a ditch or its gardens, round all that belongs inside, with its gates.
-static func edge(b: SettlementCity.Build, ms: Array, kind: String) -> Dictionary:
-	var pts := PackedVector2Array()
+static func edge(b: SettlementCity.Build, ms: Array, kind: String, qs: Array) -> Dictionary:
+	var pts := within(b, qs.filter(func(q: Dictionary) -> bool: return not OUTSIDE.has(String(q["kind"]))))
 	for h: Dictionary in b.buildings:
 		if String(h.get("quarter_kind", "")) in OUTSIDE or String(h.get("district", "")) == "outside":
 			continue
@@ -752,7 +763,9 @@ static func furnish(b: SettlementCity.Build, qs: Array, pieces: Array, gy: float
 				continue
 			if stood == "":
 				var mid: Vector2 = SettlementCity.poly_mid(q["poly"])
-				if not st.can(String(t), mid, dir, 0.3, 0.5):
+				if String(ground_of(b.r, q["kind"]).get("form", "")) == "quay":      # its jib over the bank
+					mid = _at_the_edge(st, String(t), mid, dir)
+				if not mid.is_finite() or not st.can(String(t), mid, dir, 0.3, 0.5):
 					mid = MarketPlace._open_middle(st, String(t), dir)
 				if mid.is_finite():
 					st.put(String(t), mid, dir, "quarter")
@@ -761,6 +774,45 @@ static func furnish(b: SettlementCity.Build, qs: Array, pieces: Array, gy: float
 			else:
 				MarketPlace._by_piece(st, String(t), st.pieces.map(func(o: Dictionary) -> String: return String(o["type"])))
 		pieces.append_array(st.pieces)
+
+
+## On a quay, near its middle, as far to the water as a thing of this kind can stand.
+static func _at_the_edge(st: MarketPlace.Stand, type: String, mid: Vector2, dir: Vector2) -> Vector2:
+	var x := Vector2(dir.y, -dir.x)
+	for step in 40:
+		var out := mid + x * (float(step + 1 >> 1) * 0.5 * (1.0 if step % 2 == 0 else -1.0))
+		var y := 8.0
+		while y > -3.0:
+			if st.can(type, out + dir * y, dir, 0.3, 0.3):
+				return out + dir * y
+			y -= 0.25
+	return Vector2.INF
+
+
+## What a town's wall goes round besides its houses: every quarter's yard, and at a quay the water itself, so that the wall ends at the bank to
+## either side of the landing and never stands between it and the boats.
+static func within(b: SettlementCity.Build, qs: Array) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for q: Dictionary in qs:
+		if not q.has("poly") or q.has("by"):
+			continue
+		var poly: PackedVector2Array = q["poly"]
+		out.append_array(poly)
+		if String(ground_of(b.r, q["kind"]).get("form", "")) != "quay":
+			continue
+		var mid := SettlementCity.poly_mid(poly)
+		var to := -_off_water(b.g.cx.design, mid)
+		var x := Vector2(to.y, -to.x)
+		for p: Vector2 in poly:
+			if (p - mid).dot(to) <= 0.0:
+				continue
+			for aside: float in [0.0, 5.0]:
+				var a := p + x * signf((p - mid).dot(x)) * aside
+				for k in 40:
+					if VillageShape.water_m(b.g.cx.design, a + to * float(k)) < -1.5:
+						out.append(a + to * float(k))
+						break
+	return out
 
 
 ## Who belongs to which, and the quarters as the record has them.

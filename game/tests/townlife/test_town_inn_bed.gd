@@ -16,6 +16,7 @@ extends SceneTree
 ##   IL3  he goes in by that door, stands on its floor, and a bed is on it, or the stair up to one
 ##   godot --headless --path game --script res://tests/townlife/test_town_inn_bed.gd [-- seed=1] [let=1]
 
+const Craft := preload("res://world/grammar/voxel_craft.gd")
 const LJ := preload("res://tests/life/life_journey.gd")
 const TD := preload("res://tests/townlife/town_drive.gd")
 
@@ -176,9 +177,13 @@ func _house() -> void:
 	var home := host.filter(func(a: SettlementCrowd.Agent) -> bool: return TownEvening._in_house(a, bid) and String(a.r.get("home", "")) == bid)
 	_gate("IL2", not home.is_empty(), "its host is in", "%s; %s keeps it by its card" % [host.map(func(a: SettlementCrowd.Agent) -> String: return "%s, %s" % [a.name, a.phase]), inn["keeper"]])
 	var d := SettlementServices.design_of(v)
-	var pf: Dictionary = SettlementServices.kit_of(v).prefab(SettlementDoors.part_of(d, TownEvening._building(tw, bid)))
-	# (a house of the country names the beds of its ground floor and the foot of its stair: the host's guests lie above where there is one)
-	var uses: Array = ((pf.get("uses", (pf.get("meta", {}) as Dictionary).get("uses", []))) as Array).map(func(u: Array) -> String: return String(u[0]))
+	var part: Dictionary = SettlementDoors.part_of(d, TownEvening._building(tw, bid))
+	# (a house of the country names the beds of its ground floor and the foot of its stair where it is grown; the prefab does not hand them on)
+	var ctx: Dictionary = (part.get("look", part.get("style", {})) as Dictionary).duplicate()
+	if part.has("rooms"):
+		ctx["rooms"] = int(part["rooms"])
+	var grown: Dictionary = Craft.new().grow_structure(String(part["type"]), int(part["seed"]), ctx)
+	var uses: Array = (grown["meta"] as Dictionary).get("uses", []).map(func(u: Array) -> String: return String(u[0]))
 	var beds := uses.filter(func(k: String) -> bool: return k.begins_with("bed") or k == "stair_foot")
 	var dr: Dictionary = tw.doors.get(bid, {})
 	HomeVisits.set_down(v, dr["door"], dr["out_dir"], true)

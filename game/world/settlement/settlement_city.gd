@@ -1040,6 +1040,7 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	for cp4: Dictionary in placed:
 		b.compound(cp4)
 	TownQuarters.jetties(b, tqs, gy)
+	b.yards = TownQuarters.within(b, tqs)
 	var old_line := PackedVector2Array()         # a great capital has two walls: the first round its heart, with the ways through it
 	if target >= TownQuarters.GREAT_N and not tqs.is_empty():
 		old_line = TownQuarters.old_line(b, tqs, placed, sq_rect, reach)
@@ -1238,7 +1239,7 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	var made_of := SettlementPlanner.finish_place(cx, pf, r, cplan, {"sid": sid, "tier": tier, "own_houses": PlaceWorks.on(r), "layout": town["layout"], "net": town["net"], "districts": districts,
 		"walls": wall_recs, "town": true, "target": target, "wealth": wealth, "buildings": b.buildings, "pieces": pieces, "lamps": b.lamps,
 		"fields": b.fields, "arrival": arrival, "compounds": placed.map(b.seat_row),
-		"square": sq_rect, TownQuarters.KEY: town_qs, "town_edge": TownQuarters.edge(b, ms, rim_kind) if not tqs.is_empty() and not walled else {}, "gardens": TownQuarters.gardens(b, tqs, b.wall_poly) if not tqs.is_empty() else [], "own_ground": b.own_ground, "shape": String(town.get("shape", "")), "space": place,
+		"square": sq_rect, TownQuarters.KEY: town_qs, "town_edge": TownQuarters.edge(b, ms, rim_kind, tqs) if not tqs.is_empty() and not walled else {}, "gardens": TownQuarters.gardens(b, tqs, b.wall_poly) if not tqs.is_empty() else [], "own_ground": b.own_ground, "shape": String(town.get("shape", "")), "space": place,
 		"quarters": [Quarter.record(b, place, pieces, qk, pf, qr)] if not qr.is_empty() else []})
 	cx.lap("put into sites")
 	return made_of
@@ -1648,6 +1649,7 @@ static func build_wall(b: Build, walls: Dictionary, tr: Dictionary, ms: Array, s
 	for rc: Rect2 in b.grounds:
 		for v2: Vector2 in [rc.position, rc.end, Vector2(rc.position.x, rc.end.y), Vector2(rc.end.x, rc.position.y)]:
 			pts.append(v2)
+	pts.append_array(b.yards)
 	# A street of its own that ends before a house has no way out: a gate there stood in the wall with nothing behind it.
 	var first_ring := hull(g, pts, float(wr.get("margin_m", 7.0)))
 	ms = ms.filter(func(m: Dictionary) -> bool:
@@ -2229,6 +2231,7 @@ class Build:
 	var fields: Array = []
 	var lamps: Array = []
 	var grounds: Array[Rect2] = []
+	var yards := PackedVector2Array()    # what else its wall goes round (TownQuarters.within)
 	var pwork: Array = []
 	var wall_recs: Array = []
 	var wall_poly := PackedVector2Array()
@@ -3135,7 +3138,7 @@ class Build:
 			if k >= L:
 				continue
 			var model: String = form_of("smithy", "smithy") if not smith else home_model("edge", 5000 + n)
-			var back: float = 1.2 + 9.0 * f.call(n * 5 + 3) if smith else 3.5
+			var back: float = 1.0 + 15.0 * pow(f.call(n * 5 + 3), 1.6) if smith else 3.5
 			var gap: float = 2.0 + 5.0 * f.call(n * 5 + 4) + (9.0 if f.call(n * 5 + 2) > 0.66 else 0.0) + k * 0.05
 			for _slide in 14:
 				var sp := spot(si, k, side, model, back)

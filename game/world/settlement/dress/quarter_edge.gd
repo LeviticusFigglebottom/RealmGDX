@@ -84,6 +84,26 @@ static func _in_house(b: Dictionary, p: Vector2, grow: float) -> bool:
 ## `space`: rec["space"] where this quarter's common ground is described there: its fields (acres), what stands at its rim (edge_at, with
 ## its half size in `edge_half`) and its path to the water (watering). The line goes round the one, over none of the others.
 static func plan(q: Dictionary, all: Array, streets: Array, height: Callable, dry: Callable, doors: Array = [], space := {}) -> Dictionary:
+	var out := _plan(q, all, streets, height, dry, doors, space)
+	var was := leaks(q, out, all, height, dry).size()
+	if was == 0:
+		return out
+	# A road that ends in its middle and that the record names no way in: the edge was drawn back along it, up to the very yard. It leads in.
+	var hull := outline(q, all.filter(func(b: Dictionary) -> bool: return String(b.get("quarter", "")) == String(q["id"])), float((out["form"] as Dictionary)["out_m"]))
+	var into := PackedInt32Array()
+	for i in streets.size():
+		var pts: PackedVector2Array = streets[i]["points"]
+		if not (q.get("way_streets", []) as Array).has(i) and (Geometry2D.is_point_in_polygon(pts[0], hull) or Geometry2D.is_point_in_polygon(pts[pts.size() - 1], hull)):
+			into.append(i)
+	if into.is_empty():
+		return out
+	var q2 := q.duplicate()
+	q2["way_streets"] = Array(q.get("way_streets", [])) + Array(into)
+	var out2 := _plan(q2, all, streets, height, dry, doors, space)
+	return out2 if leaks(q2, out2, all, height, dry).size() + (out2["faults"] as Array).size() < was + (out["faults"] as Array).size() else out
+
+
+static func _plan(q: Dictionary, all: Array, streets: Array, height: Callable, dry: Callable, doors: Array, space: Dictionary) -> Dictionary:
 	var form := form_of(String(q["kind"]), String(q.get("people", "")), String(q.get("lies", "")))
 	if String(form["line"]) == "none" and String(form["gate"]) == "none":
 		return {"form": form, "ring": PackedVector2Array(), "runs": [], "gates": [], "open": [], "through": [], "fields": [], "faults": []}
