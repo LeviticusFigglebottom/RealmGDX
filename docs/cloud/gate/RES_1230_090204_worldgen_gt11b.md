@@ -1,6 +1,6 @@
-# Result 1230_090204_worldgen_gt11b (whole, 09:27 UTC, by GT11's second session)
+# Result 1230_090204_worldgen_gt11b (whole, 09:29 UTC, by GT11's second session)
 - branch: claude/prod-country-b11 @ 7d0542febb; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **11 pass, 3 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **12 pass, 4 not**; SCRIPT ERROR lines, all runs: 0
 
 Taken: what is named here, of what nobody else had named at 09:06 UTC; the rest is free or others'. Of point 2 the sums of seed 1, A and B; of point 3 the last three; of point 4 the last seven named here.
 
@@ -21,6 +21,8 @@ Taken: what is named here, of what nobody else had named at 09:06 UTC; the rest 
 | test_country_kept | 7d0542febb | pass | 563 | 4.9 | 0 | 1 | 2 |
 | test_settlement_planner | 7d0542febb | pass | 235 | 3.2 | 0 | 0 | 2 |
 | test_region_switch | 7d0542febb | pass | 176 | 4.8 | 0 | 0 | 1 |
+| test_region_plan~on_ba0d5da3 | ba0d5da3aa | RED | 57 | 2.9 | 0 | 1 | 2 |
+| test_region_plan~onA_a73f4df0 | a73f4df054 | pass | 58 | 3.1 | 0 | 1 | 2 |
 
 ### test_region_callers, run 1: RED (exit 1)
 ```
@@ -70,6 +72,18 @@ FAIL at 3641 points of Belorgard's north-west quarter: 340 lie in the reach's wa
        field height span under 1 m x 1 m: mean 0.161, median 0.000, p95 0.500, p99 0.500, max 4.500 m
 ok   design and field agree on 'on the road' at all but 0 of 65 road points
 18 checks, 1 failed
+```
+
+### test_region_plan~on_ba0d5da3, run 1: RED (exit 1)
+```
+[FAIL] [RGN-D3] golden digest seed1_default (Linux-measured) -- expected bca86000741a51e63ddc77abaff807273193395af7be5263760d4632efc3560a got ed7951f07751dc90616ad221f27245da1fa265e807b2215f20fe9780448249e0
+[FAIL] [RGN-D3] golden digest seed7_default (Linux-measured) -- expected 62c6e637c508618671066dbb002f7e7833dce5b6ed6cc91506b6c05ca51864e1 got 427a1cb196c3b0b94a1553b15d4fcbe8507334d999c6635a8e8faa98a7a1c0b0
+[FAIL] [RGN-D3] golden digest seed424242_tiny_cold (Linux-measured) -- expected be1ebb4ba91915eaeed8752243e9dd4b3d67c274b6b66e994e87a80d1f456945 got 3207fb2948404b22b401f94b94cf93ee43ca4d4749d07fbc3946bca8a99c3428
+--- last lines
+  [PASS] [RGN-I1] on 34 plans: a road at a basin gate is a highroad, the highroads from each gate run on to their own edge node on the bounds, node ids match their kinds, synthetic hamlets have settlement_id 0; hamlet ids are hub then hamlet_1.. without a gap, 3 or 4 outlying, none unplaced (start.p
+  [PASS] [RGN-H1] planner sources: no raw RNG, clock, OS, files, scene tree, C-library maths or registry nouns
+  [PASS] [RGN-H2] zero orphan nodes -- 0.0
+REGION_PLAN: 73 passed, 3 failed, 29282 ms
 ```
 
 ### country_sums~A_seed1, run 1: the lines asked for (3)
