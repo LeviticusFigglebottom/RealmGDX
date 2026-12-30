@@ -1,6 +1,6 @@
-# Result 1230_093111_creatures_gt6 (part, 1 to come, by GT6)
+# Result 1230_093111_creatures_gt6 (complete, by GT6)
 - branch: claude/prod-creatures-fight @ fa7b3938; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 pass, 3 red, 1 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 1
+- **4 pass, 4 red, 0 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 1
 
 taken by GT6: suites test_db_trophy, test_db_lord_event, test_wolves_wary, test_creature_voices, test_lord_bodies, test_every_script_loads, 09:32 UTC. **What is not named here is free.**
 
@@ -18,6 +18,7 @@ taken by GT6: suites test_db_trophy, test_db_lord_event, test_wolves_wary, test_
 | test_lord_bodies | fa7b3938 | **FAIL** rc=1 | 68 | 3.4 | 1 |
 | test_every_script_loads | fa7b3938 | pass | 128 | 3.2 | 0 |
 | test_wolves_wary (the_join_before_it) | 72b32358 | pass | 151 | 4.8 | 0 |
+| test_wolves_wary (again) | fa7b3938 | **FAIL** rc=1 | 139 | 4.6 | 0 |
 
 **test_db_lord_event** @ fa7b3938 (rc=1, 570 s)
 ```
@@ -35,4 +36,9 @@ FAIL WW6 followed for 250 m it goes off in stretches and looks back, and stays a
   [FAIL] WOUND :: a blow from any side finds its place on the body (396 blows) - lost ["boss_cult_hierophant strike 2", "boss_goblin_warchief strike 4", "boss_obsidian_warden stand 2"]
 SCRIPT ERROR: Out of bounds get index '15' (on base: 'Array')
 SUMMARY 371 passed, 1 failed
+```
+
+**test_wolves_wary (again)** @ fa7b3938 (rc=1, 139 s)
+```
+FAIL WW6 followed for 250 m it goes off in stretches and looks back, and stays about its den  [longest 0 m, 0 looks back, growls in 0 steps, at most 0 m from the den, never nearer than 0.0 m]
 ```
