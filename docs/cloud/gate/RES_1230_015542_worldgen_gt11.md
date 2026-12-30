@@ -1,4 +1,4 @@
-# Result 1230_015542_worldgen_gt11 (part, 20 to come, 05:54 UTC, by GT11)
+# Result 1230_015542_worldgen_gt11 (part, 19 to come, 05:55 UTC, by GT11)
 - branch: claude/prod-worldgen-number4 @ 580f8a80; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
 - first runs: **26 pass, 25 not**; SCRIPT ERROR lines, all runs: 0
 
@@ -45,7 +45,7 @@ seed 32 : place_hillfort_-2072_128 stands only 0.7 m over its land
 ```
 - test_we_roof_every_km RK1: in all ten countries looked at, long roads have no roof within a kilometre (4.4 to 12.1 km bare in all): the wide country has longer roads and no more shelters. Base run follows.
 
-Still to come: test_biome_looks (again, alone), test_poi_setpieces (again, 5400 s), test_site_puzzles_by_hand (PH6, seed 10), test_site_puzzles_by_hand (PH6, seed 11), test_site_puzzles_by_hand (PH6, seed 12), test_site_puzzles_by_hand (PH6, seed 3), test_site_puzzles_by_hand (PH6, seed 4), test_site_puzzles_by_hand (PH6, seed 5), test_site_puzzles_by_hand (PH6, seed 6), test_site_puzzles_by_hand (PH6, seed 7), test_site_puzzles_by_hand (PH6, seed 8), test_site_puzzles_by_hand (PH6, seed 9), test_site_puzzles_by_hand_a, test_site_puzzles_by_hand_b01, test_site_puzzles_by_hand_b02, test_walk_smooth (again, alone), test_walk_smooth (base 62c9a3d8), test_we_roof_every_km (base 62c9a3d8), test_we_settlement_sky (again, alone), test_wide_journey (again, alone)
+Still to come: test_biome_looks (again, alone), test_poi_setpieces (again, 5400 s), test_site_puzzles_by_hand (PH6, seed 1), test_site_puzzles_by_hand (PH6, seed 10), test_site_puzzles_by_hand (PH6, seed 11), test_site_puzzles_by_hand (PH6, seed 12), test_site_puzzles_by_hand (PH6, seed 2), test_site_puzzles_by_hand (PH6, seed 3), test_site_puzzles_by_hand (PH6, seed 4), test_site_puzzles_by_hand (PH6, seed 5), test_site_puzzles_by_hand (PH6, seed 6), test_site_puzzles_by_hand (PH6, seed 7), test_site_puzzles_by_hand (PH6, seed 8), test_site_puzzles_by_hand (PH6, seed 9), test_walk_smooth (again, alone), test_walk_smooth (base 62c9a3d8), test_we_roof_every_km (base 62c9a3d8), test_we_settlement_sky (again, alone), test_wide_journey (again, alone)
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -122,6 +122,7 @@ Still to come: test_biome_looks (again, alone), test_poi_setpieces (again, 5400 
 | test_place_room (seeds 21 to 30) | 580f8a80 | **FAIL** rc=1 | 748 | 3.8 | 0 | 0 | 2 |
 | test_place_room (seeds 31 to 40) | 580f8a80 | **FAIL** rc=1 | 730 | 3.8 | 0 | 0 | 2 |
 | test_we_roof_every_km | 580f8a80 | **FAIL** rc=1 | 722 | 3.2 | 0 | 0 | 2 |
+| test_site_puzzles_by_hand (all rows but PH6) | 580f8a80 | **FAIL** rc=1 | 949 | 4.1 | 0 | 0 | 2 |
 
 **test_wide_journey** @ 580f8a80 (rc=1, 424 s)
 ```
@@ -370,4 +371,10 @@ FAIL RK1 seed 15: no kilometre of road without a roof  [5274 m bare]
 FAIL RK1 seed 23: no kilometre of road without a roof  [10970 m bare]
 FAIL RK1 seed 31: no kilometre of road without a roof  [9588 m bare]
 FAIL RK1 seed 42: no kilometre of road without a roof  [7859 m bare]
+```
+
+**test_site_puzzles_by_hand (all rows but PH6)** @ 580f8a80 (rc=1, 949 s)
+```
+  [FAIL] PH1 30001 tangles, every one has a way on -- ["s1_site_31 pz2 pressure_plates: [\"plate1\", (0.0, 0.0)] refused in ", "s2_site_30 pz3 pressure_plates: [\"plate1\", (0.0, 0.0)] refused in ", "s3_site_3 pz1 pressure_plates: [\"plate3\", (0.0, 0.0)] refused in ", "s3_site_7 pz2 pressure_plates: [\"plate3\", (0.0, 0.0)] refused in ", "s3_site_12 pz1 pressure_plates: [\"plate4\", (0.0, 0.0)] refused in ", "s3_site_23 pz1 pressure_plates: [\"plate1\", (0.0, 0.0)] refused in "]
+SUMMARY: 25/26 PASS, 1 FAIL
 ```
