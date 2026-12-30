@@ -6,7 +6,8 @@ from beast_kit import beast_clips, on_head, wings
 from monster_kit import *                                           # noqa: F401,F403
 from monsters_beasts import bird
 from monsters_made import glow
-from odd_kit import stipple
+from monsters_folk import axe, beard, belt, mask, person, finish, shorthair, tunic
+from odd_kit import stipple, tresses
 
 SPECIES = {}
 
@@ -531,4 +532,124 @@ def giant_scorpion():
     k.unsettled = True
     down = {"body": [0, 6, 7, 0, -3.0, 0], "belly": [0, 8, 0], "belly2": [2, 10, 0], **arms(16, -26, -22, 8, -4), "tail0": [4, 16, 0], "tail1": [2, 22, 0], "tail2": [0, 26, 0], "tail3": [0, 26, 0], "tail4": [0, 18, 0]}
     k.once("dead", [(0, low), (.2, mix(high, {"body": [-6, 0, 0]})), (.42, mix(high, {"body": [-4, 8, 20, 0, -2.0, 0]})), (.7, down, drawn(.3, .8)), (.8, mix(down, {"body": [0, 0, -2, 0, .3, 0]}), curled), (.88, down, curled), (1, down, curled)], 1.7)
+    return k
+
+
+# ------------------------------------------------------------------ laurel forest: the men who burn charcoal
+
+def leaf_cape(k, name, mat, rows, spread=1.0, n=13, long=4.6, seed=3):
+    """A rain cape of whole laurel twigs laid like tiles, row over row, from the shoulders down: (height, half width, half depth, bone)."""
+    rng = random.Random(seed)
+    for i, (y, w, d, b) in enumerate(rows):
+        top = b == "chest" and i == len(rows) - 1                         # the row that lies over the shoulders starts at the neck
+        a0 = .50 if top else .94
+        k.slices("%s_under%d" % (name, i), mat, b, [(y + (1.0 if top else .3), 0, .1, w * a0 * .98, d * a0 * .98), (y - .4, 0, .1, w * .97, d * .99), (y - long * .62, 0, .1, w * 1.03 * spread, d * 1.05 * spread)], c=.9, two_sided=True, caps=[False, False])
+        for j in range(n):
+            a = (j + .5 * (i % 2)) / n * math.tau
+            c, s = math.sin(a), math.cos(a)
+            L = long * rng.uniform(.85, 1.2)
+            tip = 1.14 * spread * rng.uniform(.96, 1.12)
+            f = rng.uniform(.70, 1.0)
+            lift = rng.uniform(.0, .22)
+            k.tube("%s_leaf%d_%d" % (name, i, j), mat if rng.random() < .74 else mat + "_old", b,
+                   [[c * w * a0, y + (1.15 if top else .5), s * d * a0 + .1, f * .45, .07], [c * (w * 1.03 + lift), y - (.35 if top else L * .22), s * (d * 1.05 + lift) + .1, f, .07],
+                    [c * (w * tip + lift), y - L * .66, s * (d * tip + lift) + .1, f * .8, .06], [c * (w * tip * 1.08 + lift), y - L, s * (d * tip * 1.1 + lift) + .1, .06, .03]], up=[r(c), .25, r(s)], two_sided=True)
+    return [name + "_*"]
+
+
+@monster
+def charcoal_outlaws():
+    """Soot in every line of their faces and in their hands for good. They wear the forest against the drip and carry the fire with them."""
+    k = person("charcoal_outlaws", "Charcoal burners who stopped paying for the wood, and then for everything else. Ash and soot in every line of their faces, wet cloths over the mouth, capes of whole laurel twigs: a raker with his long rake, a hodman with a hod of coal still alight on his back, one who swings a smoke pot on a chain, and the old Collier under her bark hat, with tongs.",
+               skin="#a98468", deep="#6e5140", light="#c9a88c", inner="#9a5a48", lips="#86584a", hair="#2a2421", hair_deep="#12100f", eye="#6b5a3a", shirt="#5c564b", shirt_deep="#2f2b26", hose="#37322c", hose_deep="#1c1917", tunic="#4a4038", tunic_deep="#262019", scarf="#8b9287", scarf_deep="#565c54",
+               leather="#4c382a", leather_deep="#271b13", wood="#6b573f", glow="#ff8a3a")
+    g = k.geo
+    hw, hh, hd, hy, hz = g["hw"], g["hh"], g["hd"], g["hy"], g["hz"]
+    k.colors.update(leaf="#35582f", leaf_deep="#1b3219", leaf_light="#6f9250", leaf_old="#6e5a30", straw="#a8925c", straw_deep="#6b5a34", straw_old="#7a6638", bark="#5b4a3a", bark_deep="#322820", moss="#93a56c", soot="#171412", coal="#1a1716", wicker="#7d6440", wicker_deep="#473622", ash="#6f6a63")
+    for m in ("leaf", "leaf_old", "straw", "straw_old", "bark", "coal", "wicker"):
+        k.mat(m, "matte")
+    crop, brd = shorthair(k), beard(k, 1.5)
+    tu, bl, mk = tunic(k, hem=.3), belt(k, "ropebelt", "wrap"), mask(k, "wetcloth")
+    ap = tunic(k, "apron", "leather", g["hip"] - 6.6, 0, 1.06, False, .04)
+    k.cut("apron", z=[-99, .5], y=[0, g["waist_y"]])
+    sh = g["sy"]
+    cape = leaf_cape(k, "cape", "leaf", [(g["hip"] + 4.2, 3.7, 2.9, "spine"), (g["chest_y"] + 1.0, 4.4, 2.9, "chest"), (sh + .7, 4.5, 2.5, "chest")], n=15)
+    shaw = leaf_cape(k, "shoulder", "leaf", [(sh + .7, 4.5, 2.5, "chest")], n=15, long=3.6, seed=8)
+    robe = leaf_cape(k, "straw", "straw", [(g["hip"] - 1.6, 3.4, 3.0, "sway"), (g["hip"] + 3.2, 3.6, 2.8, "spine"), (g["chest_y"] + .8, 4.4, 2.9, "chest"), (sh + .7, 4.5, 2.5, "chest")], n=19, long=5.6, seed=5)
+    # a hood of leaves for the raker
+    k.slices("leafhood", "leaf", "head", [(hy + hh * 1.38, 0, hz - hd * .5, hw * .5, hd * .5), (hy + hh * .95, 0, hz - .15, hw * 1.12, hd * 1.08), (hy + hh * .3, 0, hz - .1, hw * 1.30, hd * 1.2), (hy - hh * .95, 0, hz - .3, hw * 1.3, hd * 1.1)], c=.6, two_sided=True, caps=[True, False])
+    k.cut("leafhood", z=[hz + hd * .36, 99], y=[hy - hh * 1.2, hy + hh * .66], ax=[0, hw * 1.02])
+    for j in range(34):
+        a = j * 2.399
+        t = .05 + .9 * ((j * .618) % 1)
+        c, s = math.sin(a), math.cos(a)
+        y = hy + hh * (1.35 - 1.7 * t)
+        R = .62 + .80 * min(1, t * 1.8)
+        if s > .3 and y < hy + hh * .72:
+            continue
+        k.tube("leafhood_l%d" % j, "leaf" if j % 4 else "leaf_old", "head", [[c * hw * R, y, hz - .2 + s * hd * R, .28, .06], [c * hw * (R + .24), y - .8, hz - .2 + s * hd * (R + .22), .62, .06], [c * hw * (R + .30), y - 2.2, hz - .2 + s * hd * (R + .26), .05, .03]], up=[r(c), .3, r(s)], two_sided=True)
+    # the bark hat: one roll of bark sewn to a cone, moss on it
+    k.slices("barkhat", "bark", "head", [(hy + hh * 2.7, 0, hz - .5, .12, .12), (hy + hh * 1.7, 0, hz - .3, hw * .95, hd * .9), (hy + hh * .62, 0, hz - .1, hw * 2.25, hd * 2.05), (hy + hh * .50, 0, hz - .1, hw * 2.2, hd * 2.0)], c=.9, two_sided=True)
+    k.tube("barkhat_seam", "wrap", "head", [[.3, hy + hh * 2.5, hz - .1, .12, .1], [.8, hy + hh * 1.6, hz + hd * .72, .14, .1], [1.3, hy + hh * .64, hz + hd * 1.86, .14, .1]])
+    for j in range(5):
+        a = 1.1 + j * 1.2
+        k.tube("barkhat_beard%d" % j, "moss", "head", [[math.sin(a) * hw * 2.1, hy + hh * .55, hz + math.cos(a) * hd * 1.9, .3, .07], [math.sin(a) * hw * 2.2, hy - hh * .1 - .3 * j, hz + math.cos(a) * hd * 2.0, .22, .06], [math.sin(a) * hw * 2.15, hy - hh * .7 - .4 * j, hz + math.cos(a) * hd * 1.95, .04, .03]], two_sided=True)
+    k.mat("moss", "matte")
+    tresses(k, hy - 6.0, name="grey")
+    # the hod: a wicker basket of coal that never went out
+    k.slices("hod", "wicker", "chest", [(sh + 3.4, 0, -4.2, 3.0, 2.0), (sh - 1.0, 0, -4.0, 2.6, 1.8), (g["waist_y"] - .6, 0, -3.5, 1.8, 1.3)], c=.7, two_sided=True, caps=[False, True])
+    for i in range(3):
+        y, q = sh + 3.3 - i * 2.4, 1 - .07 * i
+        k.slices("hod_rim%d" % i, "wicker", "chest", [(y + .25, 0, -4.2 + .1 * i, 3.14 * q, 2.14 * q), (y - .25, 0, -4.2 + .1 * i, 3.14 * q, 2.14 * q)], c=.72)
+    rng = random.Random(12)
+    for j in range(20):
+        x, z = rng.uniform(-2.3, 2.3), -4.2 + rng.uniform(-1.4, 1.4)
+        q = rng.uniform(.38, .7)
+        k.block("hod_coal%d" % j, "glow" if j % 4 == 1 else "coal", "chest", [x, sh + 3.2 + rng.uniform(-.1, .9) - .12 * x * x, z], (q, q * .8, q * 1.1), rot=[rng.randint(-40, 40), rng.randint(0, 90), rng.randint(-40, 40)], c=.12)
+    k.tube("hod_strap_l", "wrap", "chest", [[1.5, sh + .2, -2.3, .34, .1], [1.8, sh + 1.0, -.4, .34, .1], [1.8, sh - .8, 2.2, .34, .1], [2.1, g["waist_y"] + 1, 1.3, .34, .1]], two_sided=True)
+    # what they work and fight with
+    x, y, z = staff(k, "rake", length=33, back=.45, mat="wood")
+    k.tube("rake_head", "wood", "hand_r", [[x - 3.0, y, z - .6, .32, .36], [x + 3.0, y, z - .6, .32, .36]])
+    for i in range(7):
+        k.tube("rake_tine%d" % i, "iron", "hand_r", [[x - 2.7 + i * .9, y, z - .6, .16, .18], [x - 2.7 + i * .9, y - 1.4, z - .2, .12, .13], [x - 2.7 + i * .9, y - 2.5, z + .5, .03, .03]])
+    ax = axe(k, "felling", length=10.5, big=1.15)
+    lx, ly, lz = grip_r(k)
+    k.bone("pot0", [lx, ly, lz + 1.6], "hand_r")
+    k.bone("pot1", [lx, ly, lz + 5.4], "pot0")
+    k.tube("pot_grip", "wood", "hand_r", [[lx, ly, lz - 1.6, .3, .3], [lx, ly, lz + 1.7, .3, .3]])
+    for i in range(7):
+        k.block("pot_link%d" % i, "iron", "pot0" if i < 4 else "pot1", [lx, ly, lz + 2.0 + i * .95], (.28 if i % 2 else .11, .11 if i % 2 else .28, .56), lopsided=True)
+    k.along("pot_shell", "iron", "pot1", [(lz + 8.4, lx, ly, .6, .6), (lz + 9.2, lx, ly, 1.45, 1.45), (lz + 10.8, lx, ly, 1.75, 1.75), (lz + 12.4, lx, ly, 1.3, 1.3), (lz + 13.0, lx, ly, .6, .6)], c=.75, lopsided=True)
+    for i in range(6):
+        a = math.tau * i / 6
+        k.block("pot_hole%d" % i, "glow", "pot1", [lx + 1.55 * math.cos(a), ly + 1.55 * math.sin(a), lz + 10.6], (.34, .34, .5), rot=[0, 0, r(math.degrees(a))], c=.1, lopsided=True)
+    k.tube("tongs_a", "iron", "hand_r", [[lx + .3, ly, lz - 6, .16, .16], [lx - .25, ly, lz + 5, .18, .18], [lx - .9, ly, lz + 11, .17, .17], [lx - .2, ly, lz + 13.6, .2, .2]])
+    k.tube("tongs_b", "iron", "hand_r", [[lx - .3, ly, lz - 6, .16, .16], [lx + .25, ly, lz + 5, .18, .18], [lx + .9, ly, lz + 11, .17, .17], [lx + .2, ly, lz + 13.6, .2, .2]])
+    k.block("tongs_coal", "glow", "hand_r", [lx, ly, lz + 13.4], (.62, .55, .8), rot=[10, 20, 30], c=.15)
+    # soot, and where the sweat and the wet cloth have washed it off
+    k.tint("soot", .8, ["palm_*", "finger*", "thumb*"], spots={"scale": .9, "min": .36, "seed": 4})
+    k.tint("ash", .55, ["skull", "neck", "neck_base"], spots={"scale": .7, "min": .56, "seed": 4, "stretch": [1.6, .6, 1]})
+    k.tint("ash", .5, ["arm_*", "forearm_*"], spots={"scale": .8, "min": .52, "seed": 8})
+    k.tint("soot", .5, ["skull"], y=[r(hy + hh * .40), r(hy + hh * .54)], z=[r(hz + hd * .3), 99], spots={"scale": .9, "min": .40, "seed": 9})          # where the back of a hand has wiped the brow
+    k.tint("soot", .6, ["tunic*", "apron", "hose*", "leg*", "bootleg*"], spots={"scale": 1.1, "min": .52, "seed": 21})
+    k.tint("leaf_light", .55, ["cape_leaf*", "shoulder_leaf*", "leafhood_l*"], mats=["leaf"], spots={"scale": 2.2, "min": .5, "seed": 5})
+    k.tint("leaf_deep", .85, ["*_under*", "leafhood"], mats=["leaf"])
+    k.tint("straw_deep", .75, ["straw_under*"])
+    k.tint("straw_deep", .45, mats=["straw", "straw_old"], spots={"scale": .35, "min": .55, "seed": 5, "stretch": [.4, 2, .4]})
+    k.tint("bark_deep", .7, ["barkhat"], spots={"scale": .6, "min": .52, "seed": 6, "stretch": [2, .4, 2]})
+    k.tint("moss", .6, ["barkhat"], n=[-.4, .8, -.4], nmin=.6, spots={"scale": .6, "min": .5, "seed": 9})
+    k.tint("wicker_deep", .8, ["hod", "hod_rim*"], spots={"scale": 1.6, "max": .3, "min": -1, "kind": "weave"})
+    finish(k, {"raker": {"parts": tu + bl + mk + cape + ["leafhood", "leafhood_*", "rake", "rake_*"]},
+               "hodman": {"parts": tu[:1] + bl + ap + mk + crop + ["hod", "hod_*"] + ax, "colors": {"skin": "#8a6148", "deep": "#563a29", "light": "#aa7f62", "tunic": "#5b4a38", "tunic_deep": "#30261b"}},
+               "smoker": {"parts": tu + bl + ap + mk + shaw + crop + brd + ["pot_*"], "colors": {"scarf": "#a59a80", "scarf_deep": "#6b6350", "hair": "#54291a", "hair_deep": "#2b140c"}},
+               "leader": {"parts": tu + bl + robe + ["barkhat", "barkhat_*", "grey*", "tongs_*"], "colors": {"hair": "#a7a196", "hair_deep": "#6b665e", "eye": "#7d9a94", "skin": "#bd9a80", "deep": "#86644f", "light": "#d9bca4"}}}, attacks=("chop", "sweep"), feed="work")
+    # the pot hangs, and flies out when he swings
+    for n, c in k.clips.items():
+        flung = n in ("strike", "strike2")
+        for q in (c["keys"] if "keys" in c else [c]):
+            p = q.setdefault("pose", {})
+            out = flung and q.get("t", 0) > .1
+            p["pot0"], p["pot1"] = ([8, 0, 0], [6, 0, 0]) if out else ([62, 0, 0], [20, 0, 0])
+        if "osc" in c:
+            c["osc"] += [{"bone": "pot0", "ch": "rz", "amp": 7, "at": .3}, {"bone": "pot0", "ch": "rx", "amp": 5, "at": .1}]
     return k

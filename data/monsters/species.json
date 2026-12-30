@@ -6809,6 +6809,57 @@
         "faction party at night"
       ]
     },
+    "charcoal_outlaws": {
+      "archetype": "outlaw_band",
+      "tone": {
+        "whimsy": 0.4,
+        "dread": 0.4
+      },
+      "hooks": [
+        {
+          "kind": "smoke_screen",
+          "doc": "smoke screens in wet wood"
+        }
+      ],
+      "loot": [
+        {
+          "item": "charcoal",
+          "chance": 0.9,
+          "count": 3
+        }
+      ],
+      "tells": [
+        "blue smoke lying in the trees where no village is",
+        "a round black floor in the forest, swept"
+      ],
+      "marks": [
+        "scar",
+        "brand",
+        "missing_finger"
+      ],
+      "body": {
+        "plan": "biped_barony"
+      },
+      "palette": [
+        "tunic",
+        "leather",
+        "rag"
+      ],
+      "sim_responses": [
+        "policy_smuggling"
+      ],
+      "family": "humanoid",
+      "habitat": {
+        "laurel_forest": 1
+      },
+      "lairs": [
+        "bandit_camp"
+      ],
+      "night_only": false,
+      "biome_hook_text": [
+        "smoke screens in wet wood"
+      ]
+    },
     "wreckers": {
       "archetype": "outlaw_band",
       "tone": {

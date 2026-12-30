@@ -1098,6 +1098,18 @@
     "Cheap brandy at the {settlement} inn. Don't ask."
    ]
   },
+  "charcoal_outlaws": {
+   "name": "Charcoal Outlaw",
+   "plural": "Charcoal Outlaws",
+   "collective": "clamp",
+   "blurb": "Burners who stopped paying the crown for its wood. They live behind their own smoke, wear the forest on their backs, and swing the fire they carry.",
+   "rumours": [
+    "Smoke that does not rise is somebody's. In the laurels it is theirs.",
+    "They took my cousin's cart and left the cousin. They even tied the wet cloth on him, so that he should not cough.",
+    "The old Collier has not let that fire go out in thirty years. She took it with her when they burned her roof.",
+    "Best smith's coal in the country, up by {lair}. You leave the money on the stump, and you do not look round."
+   ]
+  },
   "wreckers": {
    "name": "Wrecker",
    "plural": "Wreckers",

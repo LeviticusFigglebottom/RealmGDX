@@ -3,7 +3,7 @@ extends SceneTree
 ## three of the harpy flock on a ledge against the sky, the dust devil on open ground, and each beside the body it must not be taken for.
 ##   godot --path game --script res://tools/creatures/land_beasts.gd -- out=<dir> [baked=0] [only=ledge,devil,beside,far]
 
-var _a := {"out": "user://land", "baked": "0", "only": "ledge,devil,beside,far"}
+var _a := {"out": "user://land", "baked": "0", "only": "ledge,devil,beside,far,garden"}
 var lv: LivingValley = null
 var cam: Camera3D = null
 var crowds: Array[CreatureCrowd] = []
@@ -150,6 +150,21 @@ func _run() -> void:
 			await _shoot("beside", on.call(Vector3(0.4, 0, 9.0)) + Vector3.UP * 1.65, flat + Vector3(0.4, 1.5, 0), 56.0)
 		if only.has("far"):
 			await _shoot("far", on.call(Vector3(0.4, 0, 24.0)) + Vector3.UP * 1.65, flat + Vector3(0.4, 1.5, 0), 56.0)
+		_clear()
+	if only.has("garden"):
+		_put("giant_scorpion", 0, "rest", 0.1, on.call(Vector3.ZERO), 0.6)
+		await _shoot("garden_day", on.call(Vector3(1.0, 0, 6.5)) + Vector3.UP * 1.65, flat + Vector3.UP * 0.7, 50.0)
+		_clear()
+		lv.ai_director.set_hour(19.6)
+		lv.atmosphere_rig.set_hour(19.6, true)
+		for m: Array in [["notice", 0.34], ["threat", 0.1], ["rear", 1.0], ["strike", 0.55], ["rear2", 1.0]]:
+			_put("giant_scorpion", 0, m[0], m[1], on.call(Vector3.ZERO), 0.45)
+			await _shoot("garden_" + String(m[0]), on.call(Vector3(1.0, 0, 5.6)) + Vector3.UP * 1.65, flat + Vector3.UP * 1.0, 56.0)
+			_clear()
+		lv.ai_director.set_hour(23.0)
+		lv.atmosphere_rig.set_hour(23.0, true)
+		_put("giant_scorpion", 1, "walk", 0.2, on.call(Vector3.ZERO), 2.4)
+		await _shoot("garden_night", on.call(Vector3(1.0, 0, 5.0)) + Vector3.UP * 1.65, flat + Vector3.UP * 0.8, 56.0)
 		_clear()
 	print("LAND done")
 	lv.prepare_for_teardown()
