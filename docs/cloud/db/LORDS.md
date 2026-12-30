@@ -37,14 +37,24 @@ Each of the 28 lords (and the Vault's Warden) leaves one thing of his own, `loot
 
 | What | Things |
 |---|---|
-| opens one lock a place (`tool: key_ring`) | founder's key, gaoler's ring |
+| opens one lock a place (`tool: key_ring`) | founder's chain, gaoler's ring |
 | lifts a bar from the wrong side (`tool: grapnel`) | troll's tusk |
-| tells the hidden way of a level (`tool: lantern`) | lich's page, smuggler queen's ledger, sapper's map, drake's crystal |
-| some dwellers notice him later (`quiet`) | oath-ring, buckle, rat's knot, den claw, serpent's fang, warden's shard, dragon's horn, hive's wing, locket, thorn crown, rite-knife, physician's bag |
-| a meal feeds more (`feeds`) | war-ladle, hag's spoon |
-| spares him a harm of the room or a gaze (`spares`, new) | fire: ember-gland, frozen heart; water: still heart; stones: chain-link, vault crest; gaze: oracle's eye, basilisk's lid; the dark: sun mask |
+| tells the hidden way of a level (`tool: lantern`) | lich's book, smuggler queen's ledger, sapper's map, drake's crystal |
+| some dwellers notice him later (`quiet`) | oath-ring, captain's bolts, rat king's crown, den mother's spearhead, serpent's tail-light, warden's key, dragon's horn, hive's cell, grey lady's twig, pale flower, hierophant's mask, physician's bag |
+| a meal feeds more (`feeds`) | war-pot, hag's pole-lamp |
+| spares him a harm of the room or a gaze (`spares`, new) | fire: living coal, ice crown; water: drowned bell; stones: thrall's tongs, vault crest; gaze: crown-gem, basilisk's stone eye; the dark: sun mask |
 
 A lord's own blows are never lessened. **Not agreed with W yet; not seen by anybody, not even on llvmpipe:** where it hangs on each body is reckoned from his height and girth, and it does not follow a limb. The creatures' own `trophy.piece` wins where a body has one.
+
+**30 December: the names follow the bodies** (CREATURES' list of 22, `trophy.parts`). The ids in the save are the old ones (`t_den_claw` is the spearhead now) and what each does is unchanged; the forms of `lord_things.json` are redrawn to match and stand in only where a lord wears a borrowed body.
+
+## The fall
+A lord's fall is told, shown and remembered, each in his own way. The row is `fall` in `bosses.json`, the words are `fallen` in `boss_text.json`; `DbBossBook.lint` names a lord without them. test_db_lord_fall goes through all 28 (the Vault's Warden has his own test).
+
+- **Told.** With his last blow one thing is read, at once and alone (`DungeonBestiary.notice_alone`, `ValleyHUD.show_alone`): how he falls, and what becomes of his people. A hall made for him (troll, dragon, queen) has its own words for it, and then the common ones are not said as well. What he leaves and what he kept come after.
+- **Shown** (`LordFall`). Those who came at his word fall with him (the dead, the made things, the swarm) or run for the way out and are gone once out of sight; one who is struck as he runs turns and fights. In nine halls the lights sink for 2.4 s and come back; from 21 lords a light of his own colour rises and goes (5 s). None of it takes the controls, gives anything or changes who is counted as slain.
+- **Remembered.** The slayer's page has the lord's own line in place of a common one. Every lord is in the deed history, not only those with a name. The nearest town speaks of him for 30 days: once by itself at a greeting, and now and then under "Rumours?". Before this nobody in a town ever spoke of a lord who died by the sword, only of those who were settled another way.
+- **Not seen by anybody.** To photograph: the moment after the last blow of the lich (dark, green light, the raised fall), the bandit captain (his men run) and the ember wyrm.
 
 ## The first dungeon near him (seeds 1 to 4; 5 to 8 were not run)
 `tools/run_db_first.gd`: metres by road from the home's square. The home's own barrow stands in every world and comes before all of these. `--play=1` has the looker play each; not run.
