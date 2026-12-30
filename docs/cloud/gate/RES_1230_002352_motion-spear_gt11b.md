@@ -1,6 +1,6 @@
-# Result 1230_002352_motion-spear_gt11b (part, 11 to come, 02:09 UTC, by GT11's second session)
+# Result 1230_002352_motion-spear_gt11b (part, 11 to come, 02:10 UTC, by GT11's second session)
 - branch: claude/prod-motion-r29 @ dfa70f57f7; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **4 pass, 2 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **4 pass, 3 not**; SCRIPT ERROR lines, all runs: 0
 
 taken whole, together with the suites of 1229_231236_motion-turn (ad667c3d) and 1229_232547_motion-bow (0b5e16df): both commits are in this one, so every suite runs once, here.
 
@@ -9,22 +9,13 @@ Still to come: test_bow_draw_pose, test_soles, test_spear_stands, test_stairs_wa
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
 | test_anim_events | dfa70f57f7 | pass | 40 | 3.1 | 0 | 0 | 2 |
-| test_bow_draw_pose | dfa70f57f7 | RED | 33 | 3.1 | 0 | 0 | 2 |
 | test_cover | dfa70f57f7 | pass | 91 | 3.3 | 0 | 0 | 2 |
 | test_at_ease | dfa70f57f7 | RED | 172 | 3.2 | 0 | 0 | 2 |
 | test_at_ease (run 2, alone) | dfa70f57f7 | RED | 159 | 3.2 | 0 | 0 | 0 |
 | test_person_foe | dfa70f57f7 | pass | 50 | 3.3 | 0 | 0 | 2 |
 | test_every_script_loads | dfa70f57f7 | pass | 100 | 3.2 | 0 | 0 | 2 |
-
-### test_bow_draw_pose, run 1: RED (exit 2)
-```
-(no FAIL line)
---- last lines
-    x held at full draw his bow hand moves 9.7 mm to and fro
-    ok out of wind it shakes 27.6 mm
-    x planted fault: one who never tires shakes 19.9 mm
-BOW DRAW POSE: 14 checks, 2 failed
-```
+| test_bow_draw_pose | dfa70f57f7 | RED | 33 | 3.1 | 0 | 0 | 2 |
+| test_spear_stands | dfa70f57f7 | RED | 35 | 3.3 | 0 | 0 | 2 |
 
 ### test_at_ease, run 1: RED (exit 1)
 ```
@@ -47,3 +38,58 @@ test_at_ease: 1218 of 1220
   [PASS] long skirt, arming_sword: her hands (planted: as if her legs were seen) -- before the belt 0 percent of a minute, 0.1 cm in a tick at most
 test_at_ease: 1218 of 1220
 ```
+
+### test_bow_draw_pose, run 1: RED (exit 2)
+```
+x held at full draw his bow hand moves 9.7 mm to and fro
+x planted fault: one who never tires shakes 19.9 mm
+--- last lines
+    x held at full draw his bow hand moves 9.7 mm to and fro
+    ok out of wind it shakes 27.6 mm
+    x planted fault: one who never tires shakes 19.9 mm
+BOW DRAW POSE: 14 checks, 2 failed
+```
+
+### test_spear_stands, run 1: RED (exit 1)
+```
+FAIL SP1 guard m "" standing and turning: 4 degrees off upright at most, the butt -12 to 0 cm over the ground
+FAIL SP1 guard m "" walking: 2 degrees off upright at most, the butt -15 to 0 cm over the ground
+FAIL SP1 guard m "guard" standing and turning: 4 degrees off upright at most, the butt -12 to 0 cm over the ground
+FAIL SP1 guard m "guard" walking: 2 degrees off upright at most, the butt -15 to 0 cm over the ground
+FAIL SP1 guard m "guard_talk" standing and turning: 4 degrees off upright at most, the butt -12 to 0 cm over the ground
+FAIL SP1 guard m "guard_talk" walking: 2 degrees off upright at most, the butt -15 to 0 cm over the ground
+FAIL SP1 guard m "patrol" standing and turning: 4 degrees off upright at most, the butt -12 to 0 cm over the ground
+FAIL SP1 guard m "patrol" walking: 2 degrees off upright at most, the butt -15 to 0 cm over the ground
+FAIL SP1 guard m "idle_look" standing and turning: 4 degrees off upright at most, the butt -14 to 0 cm over the ground
+FAIL SP1 guard m "idle_look" walking: 2 degrees off upright at most, the butt -16 to 0 cm over the ground
+FAIL SP1 guard f "" standing and turning: 4 degrees off upright at most, the butt -16 to 0 cm over the ground
+FAIL SP1 guard f "" walking: 2 degrees off upright at most, the butt -19 to 0 cm over the ground
+FAIL SP1 guard f "guard" standing and turning: 4 degrees off upright at most, the butt -16 to 0 cm over the ground
+FAIL SP1 guard f "guard" walking: 2 degrees off upright at most, the butt -19 to 0 cm over the ground
+FAIL SP1 guard f "guard_talk" standing and turning: 4 degrees off upright at most, the butt -16 to 0 cm over the ground
+FAIL SP1 guard f "guard_talk" walking: 2 degrees off upright at most, the butt -19 to 0 cm over the ground
+FAIL SP1 guard f "patrol" standing and turning: 4 degrees off upright at most, the butt -16 to 0 cm over the ground
+FAIL SP1 guard f "patrol" walking: 2 degrees off upright at most, the butt -19 to 0 cm over the ground
+FAIL SP1 guard f "idle_look" standing and turning: 4 degrees off upright at most, the butt -17 to 0 cm over the ground
+FAIL SP1 guard f "idle_look" walking: 2 degrees off upright at most, the butt -20 to 0 cm over the ground
+FAIL SP1 commoner m "" standing and turning: 3 degrees off upright at most, the butt -7 to 0 cm over the ground
+FAIL SP1 commoner m "" walking: 2 degrees off upright at most, the butt -10 to 0 cm over the ground
+FAIL SP1 commoner m "guard" standing and turning: 3 degrees off upright at most, the butt -7 to 0 cm over the ground
+FAIL SP1 commoner m "guard" walking: 2 degrees off upright at most, the butt -10 to 0 cm over the ground
+FAIL SP1 commoner m "guard_talk" standing and turning: 3 degrees off upright at most, the butt -7 to 0 cm over the ground
+FAIL SP1 commoner m "guard_talk" walking: 2 degrees off upright at most, the butt -10 to 0 cm over the ground
+FAIL SP1 commoner m "patrol" standing and turning: 3 degrees off upright at most, the butt -7 to 0 cm over the ground
+FAIL SP1 commoner m "patrol" walking: 2 degrees off upright at most, the butt -10 to 0 cm over the ground
+FAIL SP1 commoner m "idle_look" standing and turning: 2 degrees off upright at most, the butt -8 to 0 cm over the ground
+FAIL SP1 commoner m "idle_look" walking: 2 degrees off upright at most, the butt -11 to 0 cm over the ground
+FAIL SP3 the hero at his ease, lucerne_warhammer (heavy_2h): 61 degrees off upright at most, a neighbour 0.59 m from an end
+FAIL SP3 the hero at his ease, great_dane_axe (heavy_2h): 60 degrees off upright at most, a neighbour 0.57 m from an end
+SPEAR STANDS: 32 FAILED
+--- last lines
+ok   SP3 the hero at his ease, halberd (polearm): 2 degrees off upright at most, a neighbour 0.76 m from an end
+FAIL SP3 the hero at his ease, lucerne_warhammer (heavy_2h): 61 degrees off upright at most, a neighbour 0.59 m from an end
+FAIL SP3 the hero at his ease, great_dane_axe (heavy_2h): 60 degrees off upright at most, a neighbour 0.57 m from an end
+SPEAR STANDS: 32 FAILED
+```
+
+test_at_ease: the two rows of the small body in the saddle (ride arms_hip, ride stow_hip with the tower and kite shield) are the ones GT3's handoff of 29 December names as the test's own, already known; nothing new is red there.
