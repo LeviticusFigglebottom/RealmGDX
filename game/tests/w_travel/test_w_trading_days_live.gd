@@ -270,6 +270,8 @@ func _leg(log: PackedStringArray) -> bool:
 		if score > 0.0 and (pick.is_empty() or score > float(pick["score"])):
 			pick = {"score": score, "idx": i, "load": now[1], "name": post[i]["name"]}
 	if pick.is_empty():
+		if _trace:
+			print("    no way from %s at %.1f h: post %s, prompt '%s', held %s, party %s, hp %s" % [_here_name(), _hour(), str(post).left(300), v.interact_prompt(), v.world.is_held(v.player_actor), str(ValleyRoadTravel.of(v).party_of(v.local_slot)).left(200), str(v.session.surfaces.player_state(v.local_slot).get("hp"))])
 		return false
 	var got := PackedStringArray()
 	var from := _here_name()
@@ -320,8 +322,9 @@ func _night() -> int:
 	if b.is_empty():
 		return -1
 	for _try in 3:
-		if _hour() < 20.0 and _hour() > 5.0:
-			ValleyOrientation.pass_minutes(v, posmod(roundi(20.5 * 60.0) - ValleyOrientation.visible_minute(v), 1440))     # he waits for the evening (the wait's own rule)
+		var eve := 20.5 if not bool(tl.rhythm_at(v, sid).get("curfew", false)) else 18.5      # under a curfew the inns bar the door at dusk: he is there before
+		if _hour() < eve - 0.5 and _hour() > 5.0:
+			ValleyOrientation.pass_minutes(v, posmod(roundi(eve * 60.0) - ValleyOrientation.visible_minute(v), 1440))     # he waits for the evening (the wait's own rule)
 			await _frames(20)
 		await D.go_to(b)
 		await D.press(&"interact")
@@ -333,12 +336,16 @@ func _night() -> int:
 	if not tl.card_open():
 		print("    no card at %s: '%s'" % [b.get("name", "?"), v.interact_prompt()])
 		return -1
+	if _trace:
+		print("    card of %s (%s) at %.1f h, shut: '%s': %s" % [b["name"], b.get("kind", "?"), _hour(), tl.shut_why(v, b), str(D.card_ids())])
 	await D.click("buy")                             # the cheapest supper, then the cheapest bed
 	var food := _least(b, "eat")
 	if food[0] != "":
 		await D.click(food[0])
 	await D.click("back")
 	await D.click("beds")
+	if _trace:
+		print("    its beds: %s" % str(D.card_ids()))
 	var bed := _least(b, "sleep")
 	if _trace:
 		print("    %s: supper %s %d, bed %s %d" % [b["name"], food[0], food[1], bed[0], bed[1]])
