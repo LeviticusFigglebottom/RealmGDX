@@ -1,6 +1,6 @@
-# Result 1230_idle_z-r29-full_gt11b (part, 26 to come, 06:30 UTC, by GT11's second session)
+# Result 1230_idle_z-r29-full_gt11b (part, 26 to come, 06:31 UTC, by GT11's second session)
 - branch: claude/cloud-z-r29 @ 8622dc8d71; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **19 pass, 2 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **19 pass, 3 not**; SCRIPT ERROR lines, all runs: 1
 
 Nobody asked for this; any request goes before it. Of what the profile full has beyond core (420 suites): rows 150 to 194 by the alphabet, up to where GT8 begins. Rows 96 to 149 are free, and those after GT10's last (test_ripples_headless) up to GT13's. A red runs once more alone, then on 6cde8006 or 86ae5988.
 
@@ -29,6 +29,7 @@ Still to come: test_launcher, test_live_play_fixes_b, test_living_valley_integra
 | test_m6_integrated | 8622dc8d71 | pass | 37 | 3.1 | 0 | 1 | 2 |
 | test_m7_progression_integrated | 8622dc8d71 | pass | 35 | 3.2 | 0 | 0 | 2 |
 | test_m7_screens | 8622dc8d71 | pass | 41 | 3.1 | 0 | 0 | 2 |
+| test_m9_magic_combat_integrated | 8622dc8d71 | RED | 52 | 3.1 | 1 | 1 | 2 |
 
 ### test_m14_ship_quality, run 1: RED (exit 1)
 ```
@@ -49,4 +50,15 @@ M14_SHIP_QUALITY_TESTS: passed=234 failed=1 master_digest=376680573778963ea590e2
   [PASS] S6 Static Lint: 0 singletons, 0 unseeded RNG & 0 var_to_bytes across 3 M5 structure scripts — 0 hits
 DETERMINISTIC_DIGEST=509122be2ebacf8e40bb18264dfb058491c0e95a2db2ad5006674ee59854fb20
 === M5 STRUCTURES INTEGRATED SUMMARY: 120 passed, 1 failed (186816 ms) -> FAIL ===
+```
+
+### test_m9_magic_combat_integrated, run 1: RED (exit 134)
+```
+SCRIPT ERROR: Attempted to free a locked object (calling or emitting).
+at: _gate_g4_directional_combat_commands_audio (res://magic/tests/test_m9_magic_combat_integrated.gd:399)
+--- last lines
+WARNING: 128 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+corrupted size vs. prev_size
+x: line 1: 23566 Aborted                 "$@"
 ```
