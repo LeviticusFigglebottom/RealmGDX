@@ -1,7 +1,7 @@
 extends SceneTree
 ## Where a clash is seen, in the real valley:
-##   CP1  a robber's sword on the hero's, parried and blocked: the spark is between the two drawn blades, no farther from either than half
-##        the gap between them; planted, where it was before: beside them
+##   CP1  a robber's sword on the hero's, parried and blocked: the spark is on the hero's drawn blade, where the other's is nearest;
+##        planted, where it was before: beside it
 ##   CP2  the hero's sword on a barrow's wall: one spark a swing, on the stone and on the blade; three metres off it none
 ##   CP3  that ring tells nobody anything: no noise of his body beside a swing's own, and nobody in the barrow knows more than before
 ##   godot --headless --path game --fixed-fps 60 --script res://scenes/valley/tests/test_clash_place.gd
@@ -63,62 +63,58 @@ func _run() -> void:
 	quit(_fail)
 
 
+## Measured on his blade as it is, or as it was a tick before (it moves 10 cm in one).
 func _blades() -> void:
 	var home := _a.global_position
-	for planted: bool in [false, true]:
-		LivingValley.planted_beside = planted
-		var worst := 0.0
-		var seen := {}
-		var told := PackedStringArray()
-		for parry: bool in [true, false]:
-			var at := home + Vector3(0.0, 0.0, -1.6)
-			at.y = _lv.world.ground_y_at(at.x, at.z)
-			_lv.world.teleport_player(_a, home + Vector3(0.0, 0.1, 0.0))
-			var f := _lv.combat_encounters.spawn_battle_fighter({"id": "clash:%s%s" % [parry, planted], "display_name": "Robber", "kind": "bandit", "faction": "bandit", "role": &"commoner", "gear_kit": &"outlaw",
-				"archetype": "arming_sword", "shield_kind": "", "material_tier": "iron", "hp": 90.0, "poise": 40.0, "attack_damage": 6.0, "attack_poise": 4.0, "move_speed": 3.2, "hostile": true, "mortal": true,
-				"side": "b", "pos": at, "person_seed": 77, "brain_id": "bandit_skirmisher", "traits": {"bold": 95, "hot": 80}, "patrol_points": [at], "impact_material": "flesh"})
-			f["aggro"] = true
-			f["state"] = "chase"
-			var vfx := _lv.combat_feedback_vfx
-			vfx.last_clash = {}
-			var up := false
-			var got := 0
-			for i in 2400:
-				_a.vitals.hp = _a.vitals.max_hp
-				_a.vitals.stamina = _a.vitals.max_stamina
-				_face(f["pos"])
-				var left := float(f.get("windup_sec", 0.6)) - float(f.get("state_t", 0.0)) if String(f["state"]) == "windup" else 9.0
-				var want := not parry or left < 0.05 or String(f["state"]) == "active"
-				if want != up:
-					up = want
-					_a.command(&"block", {"on": up})
-				await physics_frame
-				if vfx.last_clash.is_empty():
-					continue
-				var foe := f["actor"] as RigActor
-				var mine := _a.weapon_segment()
-				var his := foe.weapon_segment()
+	var worst := {false: 0.0, true: 0.0}
+	var seen := {}
+	var told := PackedStringArray()
+	for parry: bool in [true, false]:
+		var at := home + Vector3(0.0, 0.0, -1.6)
+		at.y = _lv.world.ground_y_at(at.x, at.z)
+		_lv.world.teleport_player(_a, home + Vector3(0.0, 0.1, 0.0))
+		var f := _lv.combat_encounters.spawn_battle_fighter({"id": "clash:%s" % parry, "display_name": "Robber", "kind": "bandit", "faction": "bandit", "role": &"commoner", "gear_kit": &"outlaw",
+			"archetype": "arming_sword", "shield_kind": "", "material_tier": "iron", "hp": 90.0, "poise": 40.0, "attack_damage": 6.0, "attack_poise": 4.0, "move_speed": 3.2, "hostile": true, "mortal": true,
+			"side": "b", "pos": at, "person_seed": 77, "brain_id": "bandit_skirmisher", "traits": {"bold": 95, "hot": 80}, "patrol_points": [at], "impact_material": "flesh"})
+		f["aggro"] = true
+		f["state"] = "chase"
+		var vfx := _lv.combat_feedback_vfx
+		vfx.last_clash = {}
+		var up := false
+		var got := 0
+		var before: Array = _a.weapon_segment()
+		for i in 3600:
+			LivingValley.planted_beside = got >= 3         # the last two of each: beside the blades, as it was
+			_a.vitals.hp = _a.vitals.max_hp
+			_a.vitals.stamina = _a.vitals.max_stamina
+			_face(f["pos"])
+			var left := float(f.get("windup_sec", 0.6)) - float(f.get("state_t", 0.0)) if String(f["state"]) == "windup" else 9.0
+			var want := not parry or left < 0.05 or String(f["state"]) == "active"
+			if want != up:
+				up = want
+				_a.command(&"block", {"on": up})
+			await physics_frame
+			var mine := _a.weapon_segment()
+			if not vfx.last_clash.is_empty():
+				var his := (f["actor"] as RigActor).weapon_segment()
 				var p := Geometry3D.get_closest_points_between_segments(mine[0], mine[1], his[0], his[1])
-				var gap := p[0].distance_to(p[1])
-				var off := maxf(_off(vfx.last_clash["at"], mine), _off(vfx.last_clash["at"], his))
-				told.append("%s gap %.0f off %.0f" % [vfx.last_clash["kind"], gap * 100.0, off * 100.0])
-				if gap <= LivingValley.BLADES_NEAR_M:
+				var off := minf(_off(vfx.last_clash["at"], mine), _off(vfx.last_clash["at"], before))
+				told.append("%s%s: blades %.0f apart, spark %.0f off his" % ["planted " if got >= 3 else "", vfx.last_clash["kind"], p[0].distance_to(p[1]) * 100.0, off * 100.0])
+				if got < 3:
 					seen[String(vfx.last_clash["kind"])] = true
-					worst = maxf(worst, off - gap * 0.5)
+				worst[got >= 3] = maxf(worst[got >= 3], off)
 				vfx.last_clash = {}
 				got += 1
-				if got >= 3:
+				if got >= 5:
 					break
-			_a.command(&"block", {"on": false})
-			_lv.combat_encounters._fighters.erase(f)
-			(f["actor"] as Node).queue_free()
-			await _phys(60)
-		var said := "%s: at worst %.0f cm beside the middle between the blades (limit %.0f; cm: %s)" % [", ".join(seen.keys()), worst * 100.0, TIGHT_M * 100.0, "; ".join(told)]
-		if planted:
-			_ok("CP1 planted, beside the blades as it was, is caught:", worst > TIGHT_M, said)
-		else:
-			_ok("CP1", worst <= TIGHT_M and seen.has("parry") and seen.has("steel"), said)
+			before = mine
+		_a.command(&"block", {"on": false})
+		_lv.combat_encounters._fighters.erase(f)
+		(f["actor"] as Node).queue_free()
+		await _phys(60)
 	LivingValley.planted_beside = false
+	_ok("CP1", worst[false] <= TIGHT_M and seen.has("parry") and seen.has("steel"), "%s: the spark is at most %.1f cm off the hero's own blade (limit %.0f; cm: %s)" % [", ".join(seen.keys()), float(worst[false]) * 100.0, TIGHT_M * 100.0, "; ".join(told)])
+	_ok("CP1 planted, beside the blades as it was, is caught:", worst[true] > TIGHT_M, "%.1f cm off" % (float(worst[true]) * 100.0))
 
 
 ## Who in the barrow knows of him, and how near he may come.

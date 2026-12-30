@@ -6224,7 +6224,7 @@ func _tick_live_combat(dt: float) -> void:
 const BLADES_NEAR_M := 0.6
 static var planted_beside := false          # tests: the spark where it was put before, beside the blades
 
-## Where the hero's weapon and `foe_id`'s are nearest each other as they are drawn, the ways they run (grip to point) and what they
+## The place on the hero's weapon nearest `foe_id`'s, as they are drawn, the ways they run (grip to point) and what they
 ## are made of: {at, ways, metals}. On a shield (his: `on_shield`) only the foe's counts. `at` stays where no two blades are near.
 func blades_meet(foe_id: String, at: Vector3, on_shield := false) -> Dictionary:
 	var out := {"at": at, "ways": [], "metals": []}
@@ -6244,7 +6244,7 @@ func blades_meet(foe_id: String, at: Vector3, on_shield := false) -> Dictionary:
 		var p := Geometry3D.get_closest_points_between_segments(mine[0], mine[1], his[0], his[1]) if not mine.is_empty() \
 			else PackedVector3Array([at, Geometry3D.get_closest_point_to_segment(at, his[0], his[1])])
 		if p[0].distance_to(p[1]) <= BLADES_NEAR_M and not planted_beside:
-			out["at"] = (p[0] + p[1]) * 0.5
+			out["at"] = p[1] if mine.is_empty() else p[0]        # on steel, never in the air between them: they are 20 to 45 cm apart as a parry counts
 	return out
 
 
