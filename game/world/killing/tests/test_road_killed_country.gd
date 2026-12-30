@@ -10,6 +10,13 @@ extends "res://world/killing/tests/test_road_killed.gd"
 const LC := preload("res://tests/life/life_country.gd")
 
 
+## Two at least on foot, neither armed nor with children, out on the road, and nearer to town `rec` than to any other with a watch.
+func _likes(q: Dictionary, rec: Dictionary) -> bool:
+	var at := Vector2((q["pos"] as Vector3).x, (q["pos"] as Vector3).z)
+	return not bool(q.get("rides", false)) and int(q["people"]) >= 2 and not q.has("errand") and not String(q["kind"]) in ["patrol", "levy", "army", "hunter", "family"] \
+		and int(rf._town(q["pos"])["sid"]) == int(rec["settlement_id"]) and at.distance_to(rec["pos"]) > float(rec.get("radius", 60.0)) + 60.0
+
+
 func _run() -> void:
 	OS.set_environment("REALM_REGION", "1")
 	var c: RefCounted = LC.new()
@@ -29,8 +36,7 @@ func _run() -> void:
 	await c.D.wait_ground()
 	await _seconds(3.0)
 	var sid0 := int(rec["settlement_id"])
-	var ps := await _party(func(q: Dictionary) -> bool: return not bool(q.get("rides", false)) and int(q["people"]) >= 2 and not q.has("errand") and not String(q["kind"]) in ["patrol", "levy", "army", "hunter", "family"]
-		and int(rf._town(q["pos"])["sid"]) == sid0 and (q["pos"] as Vector3 * Vector3(1, 0, 1)).distance_to(Vector3((rec["pos"] as Vector2).x, 0.0, (rec["pos"] as Vector2).y)) > float(rec.get("radius", 60.0)) + 60.0)
+	var ps := await _party(_likes.bind(rec))
 	_gate("RC0", ps.size() >= 2, "two who travel together near it", str(ps.map(func(x: ValleyResidents.Agent) -> String: return x.speaker)))
 	if ps.is_empty():
 		await _end()
