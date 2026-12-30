@@ -3556,6 +3556,16 @@
    "collections": []
   },
   {
+   "id": "themes.monsters.light",
+   "match": "themes/*/monsters/light.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dungeons.watch",
+   "match": "themes/*/dungeons/watch.json",
+   "collections": []
+  },
+  {
    "id": "themes.dungeons.lord_things",
    "match": "themes/*/dungeons/lord_things.json",
    "collections": []
