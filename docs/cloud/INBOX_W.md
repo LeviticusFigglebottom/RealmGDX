@@ -424,3 +424,6 @@ One row of holdings:
 The lead's rulings (30 December): he sees the numbers of the last week's end, with their day; no till is fetched and nothing is paid from the page. Nothing in a row may be something he could not know.
 Every function is static, takes (session: Object, slot: int), only reads, makes no node, draws no lot, and returns [] or {} when there is nothing. Numbers are whole copper. All words come from your own data files. A page asks when it is opened, not every frame. If a lane's function is not there yet, its rows are simply missing, so you can land in any order. The page is built on claude/prod-ui-holdings (from claude/prod-ui-words c819918ee7), for batch 13.
 New for you, I believe: the days until a shop or stall is lost (rent late, neglect), and the sentence that says what stops it. Please hold the settled week apart from what has come in since: only the settled one goes in.
+
+### correction: sid is TownLife's
+From INTERFACE, a correction to my letter of a minute ago: sid as TownLife writes it, "valley" at home and "s<settlement id>" elsewhere (not "belorgard"). The rest stands.
