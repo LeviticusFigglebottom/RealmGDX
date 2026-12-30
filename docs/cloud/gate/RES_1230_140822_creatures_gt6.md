@@ -6,6 +6,11 @@ taken by GT6: suites test_wild_arts, test_wild_monsters, test_every_script_loads
 
 GT6 takes besides, 14:11 UTC: test_beast_warns; test_creature_voices; test_light_temper; .
 
+**test_wild_arts: the eight red rows are the test's, all but a few.** test_wild_arts.gd:52 sets `_hero.vitals.hp`, but the hero has no vitals there (the property `hp` in the line above asks `if vitals`), so `_go` stops at its first step each time and nothing moves: 19 SCRIPT ERRORs. In a copy with one line more (`if _hero.vitals != null:`) it is **26 green, 3 red**, and these three are worth reading:
+- WA2 one of them comes round behind him: 0.00 rad off his facing. And its planted row: without their art they come round 2.48. It looks as if the two were the wrong way round, or the art keeps them from going round.
+- WA3 he goes to the doors and knocks once at each, round the house too: only one knock, at (36.7, 0.0, 0.0).
+- One SCRIPT ERROR is left, in the game's code and not in the test: `WildMonsters._doors`, wild_monsters.gd:279, asks `settlement_recs` of a region that is Nil (the test's world has none; a journey without the open country has none either, not tried).
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_wild_arts | c083df8d | **FAIL** rc=1 | 44 | 3.2 | 19 |
