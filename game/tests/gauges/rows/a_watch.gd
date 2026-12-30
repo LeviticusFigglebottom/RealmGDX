@@ -126,6 +126,17 @@ func _run() -> void:
 	await m.click(h["jump_btn"], "Begin Here")
 	await m.frames(12)
 	print("[watch] where he begins: %s" % m.texts(m.menu, 3500))
+	var tw := Time.get_ticks_msec()
+	while m.find("SettlementList") == null and Time.get_ticks_msec() - tw < 90000:       # the country is planned by a worker; the page says so by itself
+		await process_frame
+	print("[watch] the other places stood on the page after %d ms" % (Time.get_ticks_msec() - tw))
+	var pages: Array = []
+	for _k in 4:                                                   # V15: the pages of the town's people by the mouse
+		var tx := m.texts(m.menu, 9000)
+		pages.append(tx.substr(tx.find("grown people live here"), 110))
+		await m.click(m.by_text("Next page"), "Next page")
+		await m.frames(8)
+	row("V15", pages[0] != pages[1] and pages[1] != pages[2] and pages[2] != pages[3], "four pages of the town's people by the mouse: %s" % str(pages))
 	var lst := m.find("SettlementList")
 	var pick := ""
 	if lst != null:
@@ -144,6 +155,7 @@ func _run() -> void:
 		print("[watch] P94 the hero's page has: %s" % str(cb).left(2500))
 	# to the end of the hero's pages, whatever the last button is called
 	var heads := {}
+	process_frame.connect(_heads.bind(heads))
 	for _k in 12:
 		if m.la.active_world is LivingValley or m.menu.current_screen != "creator":
 			break
@@ -172,6 +184,7 @@ func _run() -> void:
 		print("[watch] missed %s" % str(m.missed))
 		quit(1)
 		return
+	process_frame.disconnect(_heads.bind(heads))
 	print("[watch] P91 the loading card said in %d s: %s" % [(Time.get_ticks_msec() - t0) / 1000, str(heads.keys())])
 	var told: PackedStringArray = (load("res://scenes/menu/history_headlines.gd") as GDScript).call(&"lines", v.session.chronicle if "chronicle" in v.session else wm.ch)
 	var n := 0
@@ -188,7 +201,11 @@ func _run() -> void:
 	for hp: Dictionary in v.world.hamlet_places:
 		near += " %d at %s, %.0f m;" % [hp["idx"], str((hp["pos"] as Vector2).round()), (hp["pos"] as Vector2).distance_to(Vector2(hero.x, hero.z))]
 	print("[watch] he stands at %s, in hamlet %d; the country's places:%s" % [str(hero.round()), v.world.hamlet_containing(hero), near])
-	row("G021b", pick == "hub" or v.world.hamlet_containing(hero) >= 0 or near.contains("0 m;"), "he arrives in the place he chose")
+	var least := INF
+	for hp2: Dictionary in v.world.hamlet_places:
+		if "hamlet_%d" % int(hp2["idx"]) == pick:
+			least = (hp2["pos"] as Vector2).distance_to(Vector2(hero.x, hero.z))
+	row("G021b", pick != "" and pick != "hub" and least < 160.0, "he arrives %.0f m from the middle of the place he chose, %s" % [least, pick])
 	print("[watch] he reads: %s" % m.texts(root, 2500))
 	print("[watch] mouse presses %d, not answered to the mouse %s" % [m.clicks, str(m.missed)])
 	print("[watch] %d FAIL" % bad)

@@ -376,6 +376,7 @@ func fight_from_it() -> void:
 			if not m.is_mounted(0):
 				say("G166", "HARNESS mounts: %s" % str(m.mount(0)))
 				await p.idle(2.5)
+			await down((f_(foes[0])["pos"] as Vector3) + Vector3(22, 0.1, 8))      # (mounted: she goes with him)
 		await arm(base)
 		me().vitals.hp = me().vitals.max_hp
 		hits.clear()

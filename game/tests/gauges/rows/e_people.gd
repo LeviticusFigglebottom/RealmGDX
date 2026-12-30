@@ -11,9 +11,9 @@ func look_at_(key: String) -> Dictionary:
 	if a == null:
 		return {}
 	var id := int(v.session.deeds.store.person_by_key(StringName(key)))
-	var pr: Object = v.session.deeds.store.persons[id] if id != 0 else null
+	var pr: Variant = v.session.deeds.store.persons[id] if id != 0 else null
 	return {"doing": a.activity, "zone": a.zone, "phase": String(a.phase), "seated": a.seated, "holds": String(a.held_r) + String(a.prop), "at": "(%d,%d)" % [roundi(a.pos.x), roundi(a.pos.z)],
-		"mood": int(pr.mood) if pr != null else 0, "needs": str(pr.needs) if pr != null else ""}
+		"mood": int(pr["mood"]) if pr != null else 0, "needs": str(pr["needs"]) if pr != null else ""}
 
 
 func play() -> void:

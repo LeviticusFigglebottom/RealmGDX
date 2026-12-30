@@ -33,6 +33,8 @@ func _run() -> void:
 		await group()
 	if on("bow"):
 		await bow()
+	if on("bow2"):
+		await bow2()
 	fin()
 
 
@@ -430,3 +432,66 @@ func flat_near(at: Vector3) -> Vector3:
 			if hi - lo < 0.7:
 				return Vector3(q.x, w.ground_y_at(q.x, q.z), q.z)
 	return at
+
+
+## What c_magic's first bow fights left open: 48 arrows home and nobody dead. Who is healed whole, how often, at what distance he stands?
+## Two stands: he keeps between 9 and 17 m of the nearest (as near as a bowman likes), and he stays where he shot first (control).
+func bow2() -> void:
+	await arm("wpn.ranged.longbow")
+	await view(&"tp")
+	var ids := ["bandit_cleaver", "bandit_skirmisher", "bandit_marksman"]
+	for stand: String in ["keeps 9 to 17 m", "keeps 9 to 17 m, again", "stays at 26 m"]:
+		for i: String in ids:                                         # HARNESS: the three on their feet and whole (one who fell stays down)
+			if bool(f_(i)["alive"]):
+				whole(f_(i))
+		me().vitals.hp = me().vitals.max_hp
+		var alive0 := ids.filter(func(i: String) -> bool: return bool(f_(i)["alive"]))
+		if alive0.is_empty():
+			say("V71", "nobody left for '%s'" % stand)
+			return
+		await down(clear_spot(f_(alive0[0])["pos"], 26.0 if stand.begins_with("stays") else 15.0))
+		hits.clear()
+		var healed := 0
+		var hp := {}
+		var far: Array = []
+		var shots := 0
+		var ran := 0
+		var a := me()
+		var t := Engine.get_physics_frames()
+		while Engine.get_physics_frames() - t < 60 * 120 and not a.is_down():
+			var alive := ids.filter(func(i: String) -> bool: return bool(f_(i)["alive"]))
+			if alive.is_empty():
+				break
+			alive.sort_custom(func(x: String, y: String) -> bool: return a.global_position.distance_to(f_(x)["pos"]) < a.global_position.distance_to(f_(y)["pos"]))
+			var f := f_(alive[0])
+			var d := a.global_position.distance_to(f["pos"])
+			if not stand.begins_with("stays"):
+				if d > 17.0:
+					await p.walk_keys(f["pos"], 14.0, 3.0, true)
+				elif d < 4.5 and String(f["state"]) != "staggered":
+					await p.walk_keys(a.global_position + (a.global_position - (f["pos"] as Vector3)).normalized().rotated(Vector3.UP, 0.5) * 12.0, 1.0, 2.4, true)
+					ran += 1
+			await aim((f["pos"] as Vector3) + Vector3(0, 1.15, 0))
+			p.mouse(MOUSE_BUTTON_LEFT, true)
+			for i in (16 if a.global_position.distance_to(f["pos"]) < 4.0 else 62):
+				await physics_frame
+				if i % 6 == 0:
+					p.look_at(f["pos"])
+				for id: String in ids:
+					var h: float = f_(id)["hp"]
+					if bool(f_(id)["alive"]) and hp.has(id) and h > float(hp[id]) + 5.0:
+						healed += 1
+						if far.size() < 8:
+							far.append("%s %.0f to %.0f at %.0f m (%s)" % [id.trim_prefix("bandit_"), hp[id], h, a.global_position.distance_to(f_(id)["pos"]), f_(id)["state"]])
+					hp[id] = h
+			await aim((f["pos"] as Vector3) + Vector3(0, 1.15, 0))
+			p.mouse(MOUSE_BUTTON_LEFT, false)
+			shots += 1
+			await ticks(16)
+		say("V71", "%s: %s after %.0f s; %d shots, %d hits, harm %.0f; ran %d times; health %.0f; fell %d of %d; healed whole %d times: %s" % [stand, "HE IS DOWN" if a.is_down() else ("WON" if ids.all(func(i: String) -> bool: return not bool(f_(i)["alive"])) else "time up"), (Engine.get_physics_frames() - t) / 60.0, shots, hits.size(),
+			hits.reduce(func(acc: float, h: Dictionary) -> float: return acc + float(h["damage"]), 0.0), ran, a.vitals.hp, alive0.size() - ids.filter(func(i: String) -> bool: return bool(f_(i)["alive"])).size(), alive0.size(), healed, str(far)])
+		for _w in 60:
+			if not me().is_down():
+				break
+			await p.idle(0.5)
+		await p.close_all()
