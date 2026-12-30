@@ -56,7 +56,6 @@
  },
  "kinds": {
   "debt": {
-   "notice": "{a} owes {b} {sum}, and {b} will have them, or the hide-frame. Somebody with a cool head is asked for.",
    "goal": [
     {},
     {
@@ -125,6 +124,7 @@
      }
     }
    },
+   "notice": "{a} owes {b} {sum}, and {b} will have them, or the hide-frame. Somebody with a cool head is asked for.",
    "again": [
     "\"I'm not the first you've had with this, am I? No. It goes round.\"",
     "\"They say you've been asked about debts before. Then you know how I sleep.\"",
@@ -284,7 +284,6 @@
    }
   },
   "feud": {
-   "notice": "{a} says {b} moved the boundary stake. {b} says it moved by itself. Would somebody please go and look at it.",
    "goal": [
     {},
     {},
@@ -340,6 +339,7 @@
      }
     }
    },
+   "notice": "{a} says {b} moved the boundary stake. {b} says it moved by itself. Would somebody please go and look at it.",
    "again": [
     "\"You'll have seen this before,\" says {a}. \"So have I.\"",
     "\"They tell me you've been asked to take sides before now. Then you'll know which one to believe.\"",
@@ -490,7 +490,6 @@
    }
   },
   "missing_person": {
-   "notice": "{x} has not been home for three nights. {k} asks anybody leaving the camp to look.",
    "says": {
     "k": {
      "body": "\"{x} has been gone three nights,\" says {k}. \"Somebody saw a fire. Try {where_x}. I'd go myself. I've been told not to, by everyone, twice. There's {pay} for you if you bring {x} home.\""
@@ -545,6 +544,7 @@
      }
     }
    },
+   "notice": "{x} has not been home for three nights. {k} asks anybody leaving the camp to look.",
    "again": [
     "\"They say you've been asked to look for somebody before,\" says {k}. \"That's why I'm asking.\"",
     "\"You've had people stand in front of you like this. I can see it. I'll be quick.\"",
@@ -761,7 +761,6 @@
    }
   },
   "caravan_missing": {
-   "notice": "Two sledges of {good}, {haul}, are four sleeps late. {g} has something put by for whoever gets them in.",
    "goal": [
     {
      "why": "{h} is holding the sledges."
@@ -846,6 +845,7 @@
      }
     }
    },
+   "notice": "Two sledges of {good}, {haul}, are four sleeps late. {g} has something put by for whoever gets them in.",
    "again": [
     "\"Yes, sledges, again,\" says {g}. \"You could roof a hut with late sledges.\"",
     "\"You've been asked this before, I know. The trails are what they are.\"",
@@ -1022,7 +1022,6 @@
    }
   },
   "threat": {
-   "notice": "There is a band on the trail, living off whoever uses it. {w} has everybody's share put by for the end of it.",
    "goal": [
     {},
     {
@@ -1060,6 +1059,7 @@
      }
     }
    },
+   "notice": "There is a band on the trail, living off whoever uses it. {w} has everybody's share put by for the end of it.",
    "again": [
     "\"You'll think there's always some band or other,\" says {w}. \"There is. This is today's.\"",
     "\"You've been asked this kind of thing before. I'm sorry it's a kind of thing.\"",
@@ -1176,7 +1176,6 @@
    }
   },
   "threat_wolves": {
-   "notice": "Wolves, seven goats so far. {w} has everybody's share put by for whoever puts a stop to it.",
    "goal": [
     {
      "why": "The goats the wolves have been at."
@@ -1218,6 +1217,7 @@
      }
     }
    },
+   "notice": "Wolves, seven goats so far. {w} has everybody's share put by for whoever puts a stop to it.",
    "again": [
     "\"You've been told about wolves before,\" says {w}. \"I don't think the wolves have.\"",
     "\"Yes. That again. They don't get tired of it.\"",
@@ -1344,7 +1344,6 @@
    }
   },
   "lost_item": {
-   "notice": "Lost: {item}. It was {g}'s mother's. {g} will give well to have it back, and will not ask where it was.",
    "goal": [
     {},
     {},
@@ -1388,6 +1387,7 @@
      }
     }
    },
+   "notice": "Lost: {item}. It was {g}'s mother's. {g} will give well to have it back, and will not ask where it was.",
    "again": [
     "\"I hear people bring you their lost things,\" says {g}. \"It can't all turn up. I know that.\"",
     "\"You've been asked to look for something before, haven't you? You've the face for it.\"",
@@ -1532,7 +1532,6 @@
    }
   },
   "ambition_blocked": {
-   "notice": "{a} asks for the fish weir, and fairly, for the third time. {b} says no, for the third time.",
    "goal": [
     {},
     {
@@ -1586,6 +1585,7 @@
      }
     }
    },
+   "notice": "{a} asks for the fish weir, and fairly, for the third time. {b} says no, for the third time.",
    "again": [
     "\"You'll have met my sort before,\" says {a}. \"Wanting things. We mean well.\"",
     "\"Yes, I know. Somebody wants, and somebody won't. You must be sick of it.\"",

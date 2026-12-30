@@ -10,7 +10,7 @@ extends SceneTree
 ##   PS4  a notice he only read is known to him; one that hangs is not told by a second; two players have each their own
 ##   PS5  a save from before this: its people keep the words they had, those count as met; nonsense in a save is dropped; it stays small
 ##   PS6  whoever asks knows it is not his first: nothing at the first, one line from the second on, by turns, once
-##   godot --headless --path game --script res://tests/pleas/test_plea_stories.gd
+##   godot --headless --path game --script res://tests/pleas/test_plea_stories.gd [-- words]   (prints every sentence)
 
 const KINDS: Array[String] = ["debt", "feud", "missing_person", "caravan_missing", "threat", "threat_wolves", "lost_item", "ambition_blocked"]
 const MONEY: Array[String] = ["sum", "pay", "cost", "worth", "share", "give"]
@@ -23,8 +23,8 @@ const TELLS := {
 		"missing_person": {"lamp": ["lamp", "soup", "dice", "crow"], "wedding": ["wedding", "married", "cake", "fiddler", "list"], "salt": ["salt", "hurry", "hurrying", "sack"]},
 		"caravan_missing": {"late": ["mice", "hat"], "wager": ["bet", "drinks", "wins"], "father": ["father", "old man", "chair"]},
 		"threat": {"hungry": ["we want to eat", "smoke again", "gate and none"], "unpaid": ["soldiers", "coat", "wages", "months"], "baker": ["baker", "tax", "loaf", "waved"]},
-		"threat_wolves": {"seven": ["seven", "a dog", "noon"], "reared": ["reared", "stove", "whistles", "whistled", "friends"], "everybodys": ["everybody's", "duchess", "door", "names", "nine"]},
-		"lost_item": {"mother": ["mother", "tray", "sill", "dance"], "brother": ["brother", "cards", "boy", "hens"], "minded": ["neighbour", "slate", "jam", "minding"]},
+		"threat_wolves": {"seven": ["seven", "a dog", "noon"], "reared": ["reared", "stove", "whistles", "whistled", "friends", "when it is called"], "everybodys": ["everybody's", "duchess", "door", "names", "nine"]},
+		"lost_item": {"mother": ["mother", "tray", "sill", "dance"], "brother": ["brother", "cards", "boy", "hens"], "minded": ["neighbour", "slate", "jam", "minding", "somebody else"]},
 		"ambition_blocked": {"mill": ["mill", "wheel", "lease"], "boat": ["boat", "aunt", "knot", "fish"], "cake": ["cake", "recipe", "nan", "oven"]},
 	},
 	"prehistoric": {
@@ -33,8 +33,8 @@ const TELLS := {
 		"missing_person": {"lamp": ["broth", "knucklebones", "crow", "the weather"], "wedding": ["feast", "feathers", "honeycomb", "drummer"], "salt": ["salt", "hurry", "hurrying"]},
 		"caravan_missing": {"late": ["mice", "beads", "birch"], "wager": ["bet", "wins"], "father": ["father", "old man", "bearskin"]},
 		"threat": {"hungry": ["we want to eat", "smoke again", "none for the trail"], "unpaid": ["paint", "eleven moons", "sinew"], "baker": ["smoker", "waved", "fish"]},
-		"threat_wolves": {"seven": ["seven", "a dog"], "reared": ["reared", "whistles", "whistled", "friends"], "everybodys": ["everybody's herd", "grumble", "names", "nine"]},
-		"lost_item": {"mother": ["mother", "drums", "chip"], "brother": ["brother", "knucklebones", "boy"], "minded": ["neighbour", "berry-drink", "minding"]},
+		"threat_wolves": {"seven": ["seven", "a dog"], "reared": ["reared", "whistles", "whistled", "friends", "when it is called"], "everybodys": ["everybody's herd", "grumble", "names", "nine"]},
+		"lost_item": {"mother": ["mother", "drums", "chip"], "brother": ["brother", "knucklebones", "boy"], "minded": ["neighbour", "berry-drink", "minding", "somebody else"]},
 		"ambition_blocked": {"mill": ["weir", "stakes"], "boat": ["canoe", "aunt", "knot"], "cake": ["cake", "grandmother", "bowl"]},
 	},
 }
@@ -126,7 +126,7 @@ func _all_words(scene: String, cause: String) -> Dictionary:
 		if (def["ends"] as Dictionary).has("other"):
 			_end_words(out, r, def, "other", at)
 		var a := PleaBook.args(r)
-		a.merge({"by": "the town watch", "By": "The town watch"})
+		a.merge({"by": "the reeve's men", "By": "The reeve's men"} if ThemeData.active_id() == "fantasy" else {"by": "the chief's spears", "By": "The chief's spears"})
 		for how: String in (def["causes"].get(cause, {}) as Dictionary).get("left", PleaBook.data()["left"][scene]):
 			var pair: Array = (def["causes"].get(cause, {}) as Dictionary).get("left", PleaBook.data()["left"][scene])[how]
 			for i in pair.size():
@@ -195,6 +195,13 @@ func _faults(th: String, scene: String) -> Array:
 
 
 func _words(th: String) -> void:
+	if "words" in OS.get_cmdline_user_args():              # to read them through as a stranger
+		for k: String in KINDS:
+			for c: String in PleaBook.causes(k).slice(1):
+				print("== %s %s/%s" % [th, k, c])
+				var all := _all_words(k, c)
+				for at: String in all:
+					print("  %s: %s" % [at, all[at]])
 	var bad: Array = []
 	var n := 0
 	for k: String in KINDS:
