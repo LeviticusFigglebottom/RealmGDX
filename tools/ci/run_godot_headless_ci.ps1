@@ -1510,6 +1510,7 @@ $godotSuites = @(
     @{ Name = "test_kept_ground_newer"; Script = "res://tests/saves/test_kept_ground_newer.gd" },
     @{ Name = "test_old_fences"; Script = "res://tests/saves/test_old_fences.gd" },
     @{ Name = "test_snow_cover"; Script = "res://world/grammar/tests/test_snow_cover.gd" },
+    @{ Name = "test_one_mark"; Script = "res://world/grammar/tests/test_one_mark.gd" },
     @{ Name = "test_no_lawn"; Script = "res://world/grammar/tests/test_no_lawn.gd" },
     @{ Name = "test_lay_work"; Script = "res://world/region/tests/test_lay_work.gd" },
     @{ Name = "test_pass_pages_kept"; Script = "res://world/region/tests/test_pass_pages_kept.gd" },
