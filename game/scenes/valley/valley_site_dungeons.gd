@@ -137,6 +137,7 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 		var rids: Array = (built.get("rooms", {}) as Dictionary).keys()
 		rids.sort()
 		room_cells = SiteDungeonOccupants._cells_by_room(built.get("rooms", {}), rids, reach, built.get("origin", Vector3i.ZERO))
+	var near_cells := DbBossLive.near_cells(plan, built, level, room_cells)
 	var fielded := field_roster(occ.get("occupants", []), slain)
 	_lap(ms, "who stands")
 	var best_seed := (int(plan.get("seed", 1)) * 31 + level) & 0x7fffffff
@@ -194,7 +195,7 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 		reach_n = reach.size(), occupants = occ.get("occupants", []), occupants_ok = bool(occ.get("ok", false)),
 		lights = SiteDungeonLights.plan(built), faces = faces, meshes = meshes, fines = fines,
 		reach = reach, roster = fielded.roster, pack_bodies = fielded.pack_bodies, best_seed = best_seed, best_pre = best_pre,
-		delve = delve, posts = posts, room_cells = room_cells, ms = ms,
+		delve = delve, posts = posts, room_cells = room_cells, near_cells = near_cells, ms = ms,
 	}
 
 

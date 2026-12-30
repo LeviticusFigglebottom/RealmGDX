@@ -112,6 +112,7 @@ class _B extends RefCounted:
 	var KD: Dictionary = {}
 	var R: SiteRng
 	var vol := VoxelVolume.new()
+	var keep_wall: Array = []                  # what no worked face may cover: {what, lo, hi} in the level's own cells (hi not in it): niches, tells, plates
 	var fine: Array = []                       # what is drawn finer than its voxels (SiteFine)
 	var pal: VoxelPalette
 	var size := Vector3i.ONE
@@ -2124,6 +2125,8 @@ class _B extends RefCounted:
 					put(x, y0 - 1, z, trim_g)
 				if solid(x, y0 + nh, z):
 					put(x, y0 + nh, z, trim_g)
+		var n0 := Vector3i(a - 1, y0 - 1, mini(wpos, wpos + outd * depth)) if along_x else Vector3i(mini(wpos, wpos + outd * depth), y0 - 1, a - 1)
+		keep_wall.append({what = "niche", lo = n0, hi = n0 + (Vector3i(nw + 2, nh + 2, depth + 1) if along_x else Vector3i(depth + 1, nh + 2, nw + 2))})
 		var hv := VoxelVolume.hash3(a, y0, salt)
 		if hv < (0.75 if bodies else 0.5):
 			var bx := (a + nw / 2) if along_x else (wpos + outd * 3)
@@ -3410,6 +3413,7 @@ class _B extends RefCounted:
 	func _tell(pos: Vector3i, tell: String, eid: String) -> void:
 		match tell:
 			"scratches":
+				keep_wall.append({what = "tell", lo = pos + Vector3i(-7, -1, -7), hi = pos + Vector3i(8, 1, 8)})
 				for k in 10:
 					var x := pos.x + R.i(-6, 6)
 					var z := pos.z + R.i(-6, 6)
@@ -3427,6 +3431,7 @@ class _B extends RefCounted:
 						var lo: Vector3i = b.lo
 						var hi: Vector3i = b.hi
 						put((lo.x + hi.x) / 2, lo.y + 14, (lo.z + hi.z) / 2, &"sbrick", 0)
+						keep_wall.append({what = "tell", lo = Vector3i((lo.x + hi.x) / 2 - 2, lo.y + 12, (lo.z + hi.z) / 2 - 2), hi = Vector3i((lo.x + hi.x) / 2 + 3, lo.y + 17, (lo.z + hi.z) / 2 + 3)})
 			_:
 				(anchors.drips as Array).append(Vector3(pos))
 
@@ -3441,6 +3446,7 @@ class _B extends RefCounted:
 				var dist := absi(dp.x - c.x) if nn.x != 0 else absi(dp.z - c.y)
 				p = Vector3i(dp.x, fy, dp.z) + nn * clampi(dist / 2, 4, 14)
 				break
+		keep_wall.append({what = "plate", lo = p + Vector3i(-4, -1, -4), hi = p + Vector3i(4, 1, 4)})
 		for dz in range(-3, 3):
 			for dx in range(-3, 3):
 				if solid(p.x + dx, fy - 1, p.z + dz) and air(p.x + dx, fy, p.z + dz):
@@ -3925,7 +3931,7 @@ class _B extends RefCounted:
 		return {
 			format = "realm-site-dungeon-level", site_id = String(plan.get("site_id", "")), level = level,
 			kind = lkind, style = style, layer = layer, culture = culture, natural = natural,
-			origin = origin, size = size, volume = vol, pal = pal, fine = fine_out,
+			origin = origin, size = size, volume = vol, pal = pal, fine = fine_out, keep_wall = keep_wall,
 			rooms = rooms_out, entry = entry, exit_down = exit_d, hero_room = hero,
 			entrance_pos = Vector3i(int(ent_rm.c.x), int(ent_rm.fy), int(ent_rm.c.y)) + origin,
 			hero_room_pos = Vector3i(int(hero_rm.c.x), int(hero_rm.fy), int(hero_rm.c.y)) + origin,

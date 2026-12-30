@@ -83,6 +83,7 @@ var seen: Dictionary = {}             # how far his body draws each blow (DbBoss
 var turns_until := -1.0               # sim time until which he shows the face of a new phase: he stands, faces them, strikes at nobody
 static var faces: Object = null       # (tests put their own show_phase in)
 var resumed := 0                      # the phase the save found him in (0: he had not been fought)
+var _nearest := false                  # the cells looked through come nearest first (near_cells)
 var _adds_called := false             # some phase of his calls the escort by name (else his second phase does)
 
 
@@ -117,7 +118,7 @@ static func make(p_sd: ValleySiteDungeons, p_slot: int, prep: Dictionary, site: 
 			settled = true
 			n.sealed = false
 	t = _lap(p_sd, "save", t)
-	n._place_points(prep.get("reach", {}), settled, prep.get("room_cells", {}))
+	n._place_points(prep.get("reach", {}), settled, prep.get("near_cells", prep.get("room_cells", {})), prep.has("near_cells"))
 	t = _lap(p_sd, "points", t)
 	if n.level == int(c.level):
 		n.reach = prep.get("reach", {})
@@ -131,7 +132,9 @@ static func make(p_sd: ValleySiteDungeons, p_slot: int, prep: Dictionary, site: 
 		t = _lap(p_sd, "arena", t)
 		n.fight = DbBossFight.new(c.def, {}, n.arena_check.get("drop", []))
 		n.fight.feints = int(n.plan.get("tier", 1)) >= int((DbBossBook.rules().get("feint", {}) as Dictionary).get("tier_min", 2))
+		t = _lap(p_sd, "fight", t)
 		n._take_body()
+		t = _lap(p_sd, "his numbers", t)
 		n._resume(save.boss_phase(n.site_id) if save != null else 0)
 		t = _lap(p_sd, "body", t)
 	if n.level == int(c.level) and not LordPieces.of(n.plan).is_empty():
@@ -1046,7 +1049,50 @@ func _lights_back() -> void:
 
 # ------------------------------------------------------------------ points
 
-func _place_points(reach: Dictionary, settled: bool, sorted := {}) -> void:
+## For the worker that builds level `lv`: the floor of the rooms _place_points looks for a place in, the cells nearest a room's middle first
+## ({room: cells}). A great hall has seventy thousand, and to look through them all on the frame was the longest step of a stair.
+static func near_cells(p_plan: Dictionary, p_built: Dictionary, lv: int, sorted: Dictionary) -> Dictionary:
+	var pk := DbBossBook.boss_pack(p_plan)
+	if pk.is_empty():
+		return {}
+	var rooms: Dictionary = p_built.get("rooms", {})
+	var origin: Vector3i = p_built.get("origin", Vector3i.ZERO)
+	var entry := String(p_built.get("entry", ""))
+	var want: Array[String] = []
+	if lv == 0:
+		want.append(entry)
+	if lv == int(pk.get("level", 0)):
+		var ante := _antechamber(rooms, String(pk.get("room", "")), entry)
+		if not want.has(ante):
+			want.append(ante)
+	var out := {}
+	for rid: String in want:
+		var pool: Array = sorted.get(rid, [])
+		var mid := _middle(rooms, rid, origin)
+		var order: Array = []
+		for i in pool.size():
+			var c: Vector3i = pool[i]
+			order.append([_off_middle(c, mid), i])         # (as far: the earlier one, as the search takes them)
+		order.sort()
+		var cells: Array[Vector3i] = []
+		for o: Array in order:
+			var at: Vector3i = pool[int(o[1])]
+			cells.append(at)
+		out[rid] = cells
+	return out
+
+
+static func _middle(rooms: Dictionary, rid: String, origin: Vector3i) -> Vector3:
+	return Vector3(((rooms.get(rid, {}) as Dictionary).get("centre", Vector3i.ZERO) as Vector3i) - origin)
+
+
+static func _off_middle(c: Vector3i, mid: Vector3) -> float:
+	return Vector3(c).distance_to(mid) + absf(float(c.x - int(mid.x))) * 0.01
+
+
+## `nearest`: the cells of `sorted` are near_cells' own.
+func _place_points(reach: Dictionary, settled: bool, sorted := {}, nearest := false) -> void:
+	_nearest = nearest
 	if settled or reach.is_empty():
 		return
 	var def: Dictionary = card.def
@@ -1055,7 +1101,7 @@ func _place_points(reach: Dictionary, settled: bool, sorted := {}) -> void:
 	var origin: Vector3i = built.get("origin", Vector3i.ZERO)
 	var rids: Array = rooms.keys()
 	rids.sort()
-	var cells: Dictionary = sorted if not sorted.is_empty() else SiteDungeonOccupants._cells_by_room(rooms, rids, reach, origin)
+	var cells: Dictionary = sorted if nearest or not sorted.is_empty() else SiteDungeonOccupants._cells_by_room(rooms, rids, reach, origin)
 	var avoid: Array[Vector3i] = []
 	for m: Variant in (built.get("mission_points", {}) as Dictionary).values():
 		avoid.append((m as Dictionary).pos as Vector3i)
@@ -1131,12 +1177,12 @@ func _cell_in(cells: Dictionary, rid: String, rooms: Dictionary, origin: Vector3
 
 func _cell_clear(cells: Dictionary, rid: String, rooms: Dictionary, origin: Vector3i, avoid: Array[Vector3i], clear: float) -> Vector3i:
 	var pool: Array = cells.get(rid, [])
-	var mid: Vector3 = Vector3(((rooms.get(rid, {}) as Dictionary).get("centre", Vector3i.ZERO) as Vector3i) - origin)
+	var mid := _middle(rooms, rid, origin)
 	var best_c := Vector3i(-9999, -9999, -9999)
 	var bd := INF
 	for c_v: Variant in pool:
 		var c: Vector3i = c_v
-		var d := Vector3(c).distance_to(mid) + absf(float(c.x - int(mid.x))) * 0.01
+		var d := _off_middle(c, mid) if not _nearest else 0.0
 		if d >= bd:                                # farther than one already found: no need to hold it against everything about it
 			continue
 		var ok := true
@@ -1148,6 +1194,8 @@ func _cell_clear(cells: Dictionary, rid: String, rooms: Dictionary, origin: Vect
 			continue
 		bd = d
 		best_c = c + origin
+		if _nearest:
+			break
 	return best_c
 
 

@@ -199,6 +199,24 @@ class Hand extends RefCounted:
 		if wants:
 			fine.quiet = false
 
+	## Aslant from `a` to `c`; only where the thing is drawn finer.
+	func slab(a: Vector3, c: Vector3, hw: float, hh: float, g: StringName) -> void:
+		_fine().slab(a, c, hw, hh, g)
+		fine.quiet = true
+		var n := maxi(1, ceili(a.distance_to(c)))
+		for i in n + 1:
+			var p := a.lerp(c, float(i) / n)
+			for k in range(-roundi(hw), roundi(hw) + 1):
+				for y in range(roundi(p.y - hh), roundi(p.y + hh) + 1):
+					if absf(c.z - a.z) >= absf(c.x - a.x):
+						dot(roundi(p.x) + k, y, roundi(p.z), g)
+					else:
+						dot(roundi(p.x), y, roundi(p.z) + k, g)
+		fine.quiet = false
+
+	func shield(c: Vector3, way: Vector3, r: float, g: StringName, g2: StringName) -> void:
+		_fine().shield(c, way, r, g, g2)
+
 	func _ball(cu: float, cy: float, cv: float, ru: float, ry: float, rv: float, g: StringName) -> void:
 		for y in range(floori(cy - ry), ceili(cy + ry) + 1):
 			for v in range(floori(cv - rv), ceili(cv + rv) + 1):
@@ -242,7 +260,13 @@ static func _bearer(h: Hand, tall: int, lit: bool) -> void:
 	h.ball(0.0, top + w * 0.6, 0.0, w * 0.55, w * 0.72, w * 0.55, &"dplaster")
 	var f := roundi(w * 0.5)
 	if h.wants:                                                # the dark under the hood is a hollow, not two rows of squares
-		h.ball(0.0, top + w * 0.6, w * 0.3, w * 0.34, w * 0.48, w * 0.34, &"dark")
+		h._fine().ball(0.0, top + w * 0.55, w * 0.34, w * 0.36, w * 0.46, w * 0.3, &"hollow")
+		var rim: Array[Vector3] = []
+		for i in 11:
+			var a := TAU * i / 10.0
+			rim.append(Vector3(sin(a) * w * 0.4, top + w * 0.55 + cos(a) * w * 0.56, w * (0.5 + 0.12 * cos(a))))
+		for i2 in 10:
+			h.rod(rim[i2], rim[i2 + 1], w * 0.1, &"dplaster")
 	for y3: int in range(0) if h.wants else range(roundi(top + w * 0.25), roundi(top + w * 0.95)):       # a hood, and a dark where the face was
 		for u3 in range(-maxi(1, w / 4), maxi(1, w / 4) + 1):
 			h.dot(u3, y3, f, &"dark")
@@ -261,7 +285,7 @@ static func _bearer(h: Hand, tall: int, lit: bool) -> void:
 	if lit:
 		h.box(-2, hand + 4, w + 3, 2, hand + 7, w + 6, &"ember")
 		h.box(-1, hand + 8, w + 4, 1, hand + 11, w + 5, &"ember")
-		h.lamp("bowls", h.at(0.0, hand + 13.0, w + 5.0))
+		h.lamp("bowls", h.at(0.0, hand + (6.5 if h.wants else 13.0), w + 5.0))
 	h.keep(w + 3, w + 9)
 
 

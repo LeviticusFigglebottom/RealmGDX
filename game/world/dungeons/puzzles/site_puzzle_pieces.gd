@@ -245,6 +245,9 @@ static func cell_under(board: Dictionary, at: Vector3, rim := 0.12) -> Vector2i:
 static func _put_piece(built: Dictionary, sp: Space, piece: Dictionary, spot: Dictionary, foot: Array) -> void:
 	var out: Vector2i = spot.out
 	piece.merge({at = Vector3(float(spot.x), float(sp.fy), float(spot.z)), out = out, high = int(foot[2]), w = int(foot[0]), d = int(foot[1])}, true)
+	var half := maxi(int(foot[0]), int(foot[1])) / 2 + 1
+	var foot_at := Vector3i(int(spot.x), int(sp.fy), int(spot.z))
+	(built.get_or_add("keep_wall", []) as Array).append({what = "riddle", lo = foot_at + Vector3i(-half, -1, -half), hi = foot_at + Vector3i(half + 1, int(foot[2]) + 1, half + 1)})
 	var b := Bench.new(built, piece)
 	match String(piece.get("shape", piece.kind)):
 		"frieze":

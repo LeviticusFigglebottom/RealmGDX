@@ -142,6 +142,8 @@ static func _doorstone(h: SiteShapes.Hand, long: int) -> void:
 	for v in range(-long / 2, long / 2 + 1):                   # leaning: its foot on the ground, its head on what it broke
 		var t := float(v + long / 2) / long
 		var y := int(t * 15.0)
+		if h.wants:
+			break
 		var broken := v == long / 6 or v == long / 6 + 1
 		var w := 17 - (3 if t > 0.86 else 0) - (int(_n(v / 3, 5, h.x) * 2.0))
 		for u in range(-w, w + 1):
@@ -151,6 +153,18 @@ static func _doorstone(h: SiteShapes.Hand, long: int) -> void:
 				h.dot(u + (2 if v > long / 6 else 0), y + k, v, &"cstone", 1 if k == 0 or absi(u) == w else -1)
 			if absi(absi(u) - 11) <= 0 or (absi(u) <= 11 and (v + 400) % 22 == 4):
 				h.dot(u + (2 if v > long / 6 else 0), y + 6, v, &"dark")      # bands cut in it, as the bearers' line over the door
+	if h.wants:                                                # two pieces of one stone, the break between them, bands cut along it
+		var foot := Vector3(0.0, 3.0, -long / 2.0)
+		var head := Vector3(0.0, 18.0, long / 2.0)
+		var brk := foot.lerp(head, 0.66)
+		h.slab(foot, brk + (foot - head).normalized() * 1.2, 17.0, 3.5, &"cstone")
+		h.slab(brk + Vector3(1.8, 1.6, 1.0), head + Vector3(3.4, 0.4, 0.0), 15.5, 3.5, &"cstone")
+		for s2: int in [-11, 11]:
+			h.slab(foot + Vector3(s2, 3.45, 2.0), brk + Vector3(s2, 3.45, -3.0), 0.5, 0.2, &"dark")
+			h.slab(brk + Vector3(s2 + 1.8, 5.05, 3.0), head + Vector3(s2 + 3.2, 3.85, -2.0), 0.5, 0.2, &"dark")
+		for t2: float in [0.12, 0.34, 0.56]:
+			var c2 := foot.lerp(head, t2) + Vector3(0.0, 3.45, 0.0)
+			h.slab(c2 - Vector3(11.0, 0.0, 0.0), c2 + Vector3(11.0, 0.0, 0.0), 0.5, 0.2, &"dark")
 	for i in 11:                                              # what it lies on, and what it threw about
 		var a := TAU * i / 11.0
 		var far := 20.0 + _n(i, 2, h.z) * 9.0
@@ -1014,6 +1028,9 @@ static func _prow(h: SiteShapes.Hand, wide: int) -> void:
 		var t4 := (v4 + 34.0) / 64.0
 		var w4 := 30.0 * sqrt(1.0 - t4 * t4) + 3.0
 		for s3: int in [-1, 1]:
+			if h.wants:
+				h.shield(Vector3(s3 * w4, 36.0, v4), Vector3(s3, 0.0, 0.0), 7.5, &"rug", &"linen")
+				continue
 			for y4 in range(-7, 8):
 				for z4 in range(-7, 8):
 					var d := Vector2(y4, z4).length()

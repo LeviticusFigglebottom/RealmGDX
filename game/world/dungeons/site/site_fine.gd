@@ -90,6 +90,20 @@ func rod(a: Vector3, c: Vector3, r: float, g: StringName) -> void:
 	pieces.append(["rod", g, _at(a.x, a.y + 0.5, a.z), _at(c.x, c.y + 0.5, c.z), maxf(r, 0.42)])
 
 
+## A slab or a post laid aslant: from `a` to `c` in the thing's frame along its middle, `hw` half its width across, `hh` half its thickness.
+func slab(a: Vector3, c: Vector3, hw: float, hh: float, g: StringName) -> void:
+	var p := _at(a.x, a.y + 0.5, a.z)
+	var q := _at(c.x, c.y + 0.5, c.z)
+	var long := (q - p).normalized()
+	var over := long.cross(Vector3.UP).normalized() if absf(long.y) < 0.95 else u
+	pieces.append(["slab", g, (p + q) * 0.5, Vector3(p.distance_to(q) * 0.5, hh, hw), long, over.cross(long).normalized(), over])
+
+
+## A round shield: its boss out along `out` (the thing's frame), quarters of `g` and `g2`, bound with metal.
+func shield(c: Vector3, out: Vector3, r: float, g: StringName, g2: StringName) -> void:
+	pieces.append(["shield", g, _at(c.x, c.y + 0.5, c.z), (u * out.x + Vector3.UP * out.y + w * out.z).normalized(), r, String(g2)])
+
+
 func _at(pu: float, y: float, pv: float) -> Vector3:
 	return o + u * pu + w * pv + Vector3.UP * y
 
@@ -134,8 +148,9 @@ func mesh(off: Vector3) -> ArrayMesh:
 	var fc := FineCraft.new()
 	var pal: VoxelPalette = b.pal
 	var entries: Array = pal.get("_entries")
-	var kinds := {"mortar": FineCraft.STONE}
+	var kinds := {"mortar": FineCraft.STONE, "hollow": FineCraft.CLOTH}
 	fc.shades["mortar"] = _shades([Color(0.035, 0.032, 0.03)])
+	fc.shades["hollow"] = _shades([Color(0.012, 0.012, 0.015)])
 	for g: Variant in pal.groups:
 		var cs: Array[Color] = []
 		for id: Variant in pal.groups[g]:
@@ -154,6 +169,8 @@ func mesh(off: Vector3) -> ArrayMesh:
 			continue
 		match String(q[0]):
 			"box": _box(fc, g, q[2], q[3])
+			"slab": _slab(fc, g, q[2], q[3], [q[4], q[5], q[6]])
+			"shield": _shield(fc, g, q[2], q[3], q[4], q[5])
 			"ball": _ball(fc, g, q[2], q[3])
 			"rod": _rod(fc, g, q[2], q[3], q[4])
 			"burn": _burn(fc, q[2], q[3])
@@ -248,6 +265,48 @@ func _boards(fc: FineCraft, g: String, c: Vector3, la: Vector3, aa: Vector3, ba:
 			{"edge": 0.3, "strips": 3 if wide > 3.0 else 1, "segs": maxi(1, int(hl / 11.0)), "wob": 0.16})
 
 
+## A slab of cut stone in its own three directions (long, up out of it, across); of wood, a beam.
+func _slab(fc: FineCraft, g: String, c: Vector3, h: Vector3, ax: Array) -> void:
+	var long: Vector3 = ax[0]
+	var up: Vector3 = ax[1]
+	var over: Vector3 = ax[2]
+	if not g in CUT:
+		fc.bar(g, c - long * h.x, c + long * h.x, up, h.z, h.y, {"edge": 0.25, "strips": 3, "segs": maxi(1, int(h.x / 9.0)), "wob": 0.12})
+		return
+	for s: float in [-1.0, 1.0]:
+		for q: Array in [[up, long, over, h.y, h.x, h.z], [over, long, up, h.z, h.x, h.y], [long, over, up, h.x, h.z, h.y]]:
+			var n: Vector3 = (q[0] as Vector3) * s
+			var hn: float = q[3]
+			var hp: float = q[4]
+			var hq: float = q[5]
+			var deep := minf(0.55, hn * 0.5)
+			fc.block(g, c + n * (hn - deep), q[1], q[2], n, -hp + deep * 0.4, -hq + deep * 0.4, hp - deep * 0.4, hq - deep * 0.4, deep, minf(0.6, minf(hp, hq) * 0.4), fc.rnd())
+
+
+func _shield(fc: FineCraft, g: String, c: Vector3, out: Vector3, r: float, g2: String) -> void:
+	var p := out.cross(Vector3.UP).normalized()
+	var q := p.cross(out).normalized()
+	for i in 16:
+		var a0 := TAU * float(i) / 16.0
+		var a1 := TAU * float(i + 1) / 16.0
+		var way0 := p * cos(a0) + q * sin(a0)
+		var way1 := p * cos(a1) + q * sin(a1)
+		var role := g if int(i / 4.0) % 2 == 0 else g2
+		if not fc.shades.has(role):
+			role = g
+		var top := c + out * 1.1
+		for part: Array in [[1.6, 0.6, 0.3], [r * 0.62, 0.3, 0.9]]:     # two rings of boards, a little domed
+			var r0: float = part[0]
+			var r1 := r * 0.62 if r0 < 2.0 else r
+			var z0 := 0.6 if r0 < 2.0 else 0.3
+			var z1 := 0.3 if r0 < 2.0 else -0.5
+			fc.plain(role, top + way0 * r0 + out * z0, top + way1 * r0 + out * z0, top + way1 * r1 + out * z1, top + way0 * r1 + out * z1, out, fc.between(0.3, 0.7), fc.between(0.9, 1.08))
+			fc.plain("dplank" if fc.shades.has("dplank") else role, top + way0 * r0 - out * 0.6, top + way1 * r0 - out * 0.6, top + way1 * r1 - out * 1.0, top + way0 * r1 - out * 1.0, -out, 0.2, 0.8)
+	fc.hoop("iron" if fc.shades.has("iron") else g, c + out * 0.6, out, r, 0.42, 16)
+	var boss: Array[Vector2] = [Vector2(2.0, 0.0), Vector2(1.9, 0.6), Vector2(1.2, 1.5), Vector2(0.0, 1.9)]
+	fc.turned("brass" if fc.shades.has("brass") else g, c + out * 1.4, out, boss, 9, 0.05)
+
+
 ## A hewn lump, or a turned thing when it is metal: few flat sides, no two alike.
 func _ball(fc: FineCraft, g: String, c: Vector3, r: Vector3) -> void:
 	var rough := 0.02 if g in FORGED else (0.05 if g in WOOD or g in SOFT or g == "bone" else 0.13)
@@ -296,6 +355,12 @@ func _rod(fc: FineCraft, g: String, a: Vector3, c: Vector3, r: float) -> void:
 func _burn(fc: FineCraft, foot: Vector3, d: Vector3i) -> void:
 	if not fc.shades.has("flame"):
 		fc.shades["flame"] = _shades([Color(1.0, 0.62, 0.22)])
+	if d.x >= 3 and d.z >= 3:                                       # a bed of coals: the flame over it moves (ValleySiteDungeonFx)
+		fc.shades["coals"] = _shades([Color(0.9, 0.24, 0.05), Color(1.0, 0.42, 0.12), Color(0.55, 0.1, 0.03)])
+		var r := maxf(d.x, d.z) * 0.62
+		var bed: Array[Vector2] = [Vector2(r, 0.0), Vector2(r * 0.82, d.y * 0.22), Vector2(r * 0.45, d.y * 0.4), Vector2(0.0, d.y * 0.46)]
+		fc.turned("coals", foot, Vector3.UP, bed, 9, 0.9, -1.0, 1.0, true)
+		return
 	var nu := maxi(1, d.x / 2)
 	var nw := maxi(1, d.z / 2)
 	for i in nu:

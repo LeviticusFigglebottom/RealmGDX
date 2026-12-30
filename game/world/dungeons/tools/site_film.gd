@@ -2,6 +2,7 @@ extends SceneTree
 ## A dungeon laid out by hand, seen and played in the living valley (region on, seed 1, High), sound off.
 ##   godot --path game --script res://world/dungeons/tools/site_film.gd -- out=<dir> id=last_procession rooms [fp]
 ##       one frame of each room from the door he comes in by (<out>/room_<nn>_<name>.jpg), with the frame time there
+##       only=a,b: these rooms and no others, each from the door and from the far corner (_b)
 ##   ... -- out=<dir> id=last_procession play [god]
 ##       he walks it from mouth to way out by keys alone: move_forward, interact, the attack key; a frame every two seconds,
 ##       the riddles by their friezes, foes met on the way fought with the attack key. Prints FILM lines: when he came into each
@@ -177,6 +178,8 @@ func _rooms() -> void:
 		for id: String in ids:
 			var r: Dictionary = L.rooms[id]
 			k += 1
+			if _args.has("only") and not String(_args.only).split(",").has(String(r.get("name", id))):
+				continue
 			var door := Vector3((r.lo as Vector3i).x + 10, r.floor_y, ((r.lo as Vector3i).z + (r.hi as Vector3i).z) * 0.5)
 			var from := _way_in(L, id)
 			for e: Dictionary in L.edges:
@@ -207,7 +210,26 @@ func _rooms() -> void:
 			print("FILM room %02d %s: %.1f ms a frame, lights %d, tris %d, draws %d" % [k, String(r.get("name", id)), ms, (_sd.state(SLOT).lights as Array).size(),
 				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
 			_shot("room_%02d_%s" % [k, String(r.get("name", id))])
-		await _road(lv, best)
+			if _args.has("only"):                              # and once across it, from the corner he has not seen it from
+				var lo := Vector3(r.lo as Vector3i)
+				var hi := Vector3(r.hi as Vector3i)
+				var far := Vector3(lerpf(hi.x, lo.x, 0.12) if at.x < mid.x else lerpf(lo.x, hi.x, 0.12), door.y, lerpf(hi.z, lo.z, 0.12) if at.z < mid.z else lerpf(lo.z, hi.z, 0.12))
+				var two := Vector3.INF
+				least = 60.0
+				for c: Vector3i in reach:
+					var d := (Vector3(c) - far).length()
+					if d < least:
+						least = d
+						two = Vector3(c)
+				if two.is_finite():
+					_lv.world.teleport_player(a, _sd.cell_world(SLOT, two + Vector3(0.5, 0.4, 0.5)))
+					_turn(_sd.cell_world(SLOT, mid))
+					await _frames(45)
+					_turn(_sd.cell_world(SLOT, mid))
+					await _frames(15)
+					_shot("room_%02d_%s_b" % [k, String(r.get("name", id))])
+		if not _args.has("only"):
+			await _road(lv, best)
 
 
 ## What helps him on his way, on level `lv`: the ladder and its grate, the fire, and what hangs over the far bank from where its rope ends.
