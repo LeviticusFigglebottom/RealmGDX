@@ -17,7 +17,7 @@ extends SceneTree
 ##   SF7  a quick save in the middle holds the whole night, once; SF8 a load in the middle drops the night
 ##   SF9  leaving to the title in the middle: no card, no paused tree; SF10 zero errors and orphans
 ##   SF11 hours that pass in one go are lived by the Chronicle in the weather that lies here as they begin, however lately it
-##        came. PLANTED: told only at the next quarter second, as before
+##        came. PLANTED: told only at the next quarter second, as before. SF12: the same of whom death may not take
 ## Frame time is this thread's CPU time, best of up to three nights (see test_defeat_frame).
 ##   godot --headless --path game --script res://tests/life/test_sleep_frame.gd
 
@@ -78,14 +78,13 @@ func rests() -> int:
 
 
 ## Read when the Chronicle knows the weather that lies here now: play tells it within a quarter second, and a hash taken sooner or
-## later than that is another one of the same world.
+## later than that is another one of the same world. The people are read after the look (_live): who comes to the door on the new
+## day is written among them by the next ticks of play.
 func world_state() -> Dictionary:
 	v.session.flush_p5_day()
 	ValleyWeRoads.tell_before_hours(v)
-	var people: PackedByteArray = v.session.deeds.store.snapshot()
-	_people[hash(people)] = people
 	return {"hash": String(v.session.chronicle.call(&"state_hash")), "tick": tick(),
-		"purse": int(v.session.surfaces.coin_of(v.local_slot)), "people": hash(people), "rests": rests(),
+		"purse": int(v.session.surfaces.coin_of(v.local_slot)), "rests": rests(),
 		"hp": v.player_actor.vitals.hp}
 
 
@@ -212,6 +211,7 @@ func _live(states: Array, sections: Array) -> Dictionary:
 		sky.append(ValleyOrientation.visible_minute(v))
 		states.append(world_state())
 		sections.append(await save_sections())
+		states.back()["people"] = _people_hash()
 		print("    %d s, night %d: %d frames, longest cpu %.0f ms (frame %d), clock %.0f" % [Time.get_ticks_msec() / 1000, i, d["frames"], d["cpu"], d["at"], d["wall"]])
 		if float(d["cpu"]) < float(best["cpu"]):
 			best = d
@@ -221,6 +221,7 @@ func _live(states: Array, sections: Array) -> Dictionary:
 	sky.append(ValleyOrientation.visible_minute(v))
 	states.append(world_state())
 	sections.append(await save_sections())
+	states.back()["people"] = _people_hash()
 	print("    wait to dusk: %d frames, longest cpu %.0f ms (frame %d)" % [w["frames"], w["cpu"], w["at"]])
 	best["sky"] = sky
 	best["early"] = early
@@ -340,6 +341,9 @@ func _run() -> void:
 	var told := await _hours_after_a_change("blizzard", false)
 	var late := await _hours_after_a_change("clear", true)
 	_gate("SF11", told["new"] and told["lived"] and late["new"] and not late["lived"], "the hours are lived in the weather they begin in; PLANTED: told late they are not", "%s / %s" % [told, late])
+	var bound := _hour_of_the_bound(false)
+	var unbound := _hour_of_the_bound(true)
+	_gate("SF12", not bound.is_empty() and bound == ValleyLivesLife._spare(v) and unbound.is_empty(), "nor is anybody taken who is bound to him as they begin; PLANTED: told late nobody is known to be bound", "%s / %s" % [bound, unbound])
 	v.set_live_weather("auto")
 	_to_hour(21)
 	var slow := Slow.new()
@@ -360,6 +364,12 @@ func _run() -> void:
 	await _frames(10)
 	_gate("SF9", bool(m["ok"]) and not paused and not card.visible and launcher.menu_node.visible, "leaving in the middle: no card, no paused tree", str(m))
 	await _end(j, base_orphans)
+
+
+func _people_hash() -> int:
+	var b: PackedByteArray = v.session.deeds.store.snapshot()
+	_people[hash(b)] = b
+	return hash(b)
 
 
 func _people_text(h: int) -> String:
@@ -392,12 +402,22 @@ func _hours_after_a_change(state: String, late: bool) -> Dictionary:
 	var want := ValleyWeRoads.road_weather(v.session)
 	var is_new := not ValleyWeRoads._same(ch.call(&"get_road_weather"), want)
 	var t0 := tick()
-	ValleyWeRoads.planted_tells_late = late
+	ValleyOrientation.planted_tells_late = late
 	ValleyOrientation.pass_minutes(v, 60)
-	ValleyWeRoads.planted_tells_late = false
+	ValleyOrientation.planted_tells_late = false
 	roads._accum = 0.0
 	var now: Dictionary = ch.call(&"get_road_weather")
 	return {"new": is_new, "lived": ValleyWeRoads._same(now, want) and int(now.get("since", 0)) <= t0 + 1, "want": want, "told": now, "from": t0}
+
+
+## Who is known to be bound to a player in an hour begun before the lives' half second is round, nobody being known before it.
+func _hour_of_the_bound(late: bool) -> Array:
+	var st := ValleyLivesLife.lives(v)
+	st["spare"] = []
+	ValleyOrientation.planted_tells_late = late
+	ValleyOrientation.pass_minutes(v, 60)
+	ValleyOrientation.planted_tells_late = false
+	return (st["spare"] as Array).duplicate()
 
 
 ## Into a night at the Flagon with two of its hours gone: {ok, wake: the minute it should end at}.

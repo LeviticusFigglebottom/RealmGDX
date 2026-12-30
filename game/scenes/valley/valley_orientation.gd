@@ -268,7 +268,7 @@ static func pass_minutes(valley: Node, minutes: int) -> Dictionary:
 	var now := visible_minute(valley)
 	if minutes <= 0:
 		return {"ok": true, "from_tick": t0, "to_tick": t0, "target_tick": now, "advanced_min": 0}
-	ValleyWeRoads.tell_before_hours(valley)
+	_before_hours(valley)
 	var target := now + minutes
 	var day := _sky_day_at(valley, now, target)
 	var clock: Variant = valley.get(&"living_clock")
@@ -284,6 +284,17 @@ static func pass_minutes(valley: Node, minutes: int) -> Dictionary:
 	return {"ok": true, "from_tick": t0, "to_tick": t1, "target_tick": target, "advanced_min": minutes}
 
 
+## What the Chronicle and the town are told by timers of play, told as the hours begin: a wait begun sooner after the last was
+## lived in what had been told before it, and another world came of it.
+static func _before_hours(valley: Node) -> void:
+	if not planted_tells_late:
+		ValleyWeRoads.tell_before_hours(valley)
+		ValleyLivesLife.tell_before_hours(valley)
+
+
+static var planted_tells_late := false      # test_sleep_frame SF11, SF12
+
+
 ## pass_minutes in two halves, for ValleyPassage, which runs LivingClock.step_passage between them: the same target is
 ## read here, the same sky and carry are set by `end_minutes`. {} when there is nothing to step (no living clock).
 static func begin_minutes(valley: Node, minutes: int) -> Dictionary:
@@ -292,7 +303,7 @@ static func begin_minutes(valley: Node, minutes: int) -> Dictionary:
 			or (clock as LivingClock).session.chronicle == null:
 		return {}
 	var now := visible_minute(valley)
-	ValleyWeRoads.tell_before_hours(valley)
+	_before_hours(valley)
 	var target := now + minutes
 	var day := _sky_day_at(valley, now, target)
 	(clock as LivingClock).begin_passage(target - int((clock as LivingClock).session.chronicle.call(&"get_tick")))

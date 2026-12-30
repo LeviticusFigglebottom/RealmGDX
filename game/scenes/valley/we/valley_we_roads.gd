@@ -257,13 +257,10 @@ static func road_weather(from: Variant) -> Dictionary:
 ## Before hours pass in one go (ValleyOrientation): the Chronicle lives them in the weather that lies here as they begin. It was told
 ## four times a second of play, so that a wait begun sooner after the last had the old weather, and another world came of it.
 static func tell_before_hours(p_host: Node) -> void:
-	var n := p_host.get_node_or_null(NODE_NAME) as ValleyWeRoads if p_host != null and not planted_tells_late else null
+	var n := p_host.get_node_or_null(NODE_NAME) as ValleyWeRoads if p_host != null else null
 	var s := n._session() if n != null else null
 	if s != null and s.weather_sim != null and bool(p_host.get(&"_ready_done")):
 		n.tell_chronicle(s)
-
-
-static var planted_tells_late := false      # test_sleep_frame SF11
 
 
 func tell_chronicle(s: ValleySession) -> void:
