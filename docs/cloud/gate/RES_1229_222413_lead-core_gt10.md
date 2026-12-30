@@ -98,6 +98,7 @@
 | test_wild_country_encounters | 6cde8006 | pass | 373 | 4.8 | 0 |
 | test_pleas_play (once more) | 6cde8006 | **FAIL** rc=4 | 191 | 4.6 | 0 |
 | test_pleas_play (base) | 86ae5988 | **FAIL** rc=4 | 181 | 4.6 | 0 |
+| test_wild_scenic_stand (once more) | 6cde8006 | **FAIL** rc=1 | 1382 | 5.8 | 0 |
 
 **test_n_bread_eases_e2e [--fixed-fps 60]** @ 6cde8006 (rc=2, 157 s)
 ```
@@ -222,4 +223,21 @@ FAIL PP3 F5 and F9 in the middle --
 FAIL PP4 a week later -- 
 PASS PP5 0 SCRIPT ERROR -- []
 FAIL PP6 it is one of the kinds the town can ask (which one is the world's: every kind is ended in test_pleas_live) -- 
+```
+
+**test_wild_scenic_stand (once more)** @ 6cde8006 (rc=1, 1382 s)
+```
+FAIL ST3 letter_trees in the saddle  [up true, rode to 1.6 m, down false, '[@interact] Dismount at the trees with letters on']
+FAIL ST4 letter_trees by night  [23:00, 2.9 m short, '[@interact] Rein in at the trees with letters on', 0 lights]
+FAIL ST2 petal_weir on foot by day  [seen from 45 m false, 2.9 m short, '[@interact] Rein in at the weir of petals' | By the end you have a voice like a clerk. It is quieter than when you began. (Quiet dead: trouble on the road is less likely to find you.)]
+FAIL ST3 petal_weir in the saddle  [up false, rode to 2.8 m, down true, '']
+FAIL ST5 petal_weir after a load it stands as it was left  [{ "pack": "{  }", "purse": 130, "hp": 100, "boons": "{ \"clear_head\": 1998, \"light_feet\": 1996, \"quiet_dead\": 1998 }", "used": "[\"sc:answering_hollow|call\", \"sc:bell_field|ring\", \"sc:chamois_stair|sit\", \"sc:letter_trees|under\", \"wc:sc:answering_hollow:-620_-416|reveal\", \"wc:sc:bell_field:950_66|reveal\", \"wc:sc:chamois_stair:953_-228|reveal\"]", "place": "{  }" } | { "pack": "{  }", "purse": 130, "hp": 100, "boons": "{ \"clear_head\": 1998, \"light_feet\": 1996, \"quiet_dead\": 1998 }", "used": "[]", "place": "{  }" }]
+FAIL ST3 dew_mirror in the saddle  [up true, rode to 1.6 m, down false, '[@interact] Kneel at the edge of the pond']
+FAIL ST3 tuning_field in the saddle  [up true, rode to 1.5 m, down false, '[@interact] Dismount at the tuning field']
+FAIL ST4 tuning_field by night  [23:00, 2.9 m short, '[@interact] Rein in at the tuning field', 0 lights]
+FAIL ST2 hour_graves on foot by day  [seen from 45 m true, 2.9 m short, '[@interact] Rein in at the family of the hours' | It is a tune by the time you reach the end. You did not make it up. It was in the order in which they stood. (Glass chime: your horse hears your whistle from twice as far.)]
+FAIL ST3 hour_graves in the saddle  [up false, rode to 2.9 m, down true, '']
+FAIL ST5 hour_graves after a load it stands as it was left  [{ "pack": "{  }", "purse": 130, "hp": 100, "boons": "{ \"clear_head\": 1998, \"downs_claim\": 1999, \"fey_luck\": 1998, \"glass_chime\": 2001, \"light_feet\": 1996, \"quiet_dead\": 1998, \"warm_bones\": 2001 }", "used": "[\"sc:dew_mirror|drink\", \"sc:down_moon|lime\", \"sc:long_table|eat\", \"sc:rose_window|stand\", \"sc:tuning_field|play\", \"wc:sc:dew_mirror:153_592|reveal\", \"wc:sc:down_moon:579_310|reveal\", \"wc:sc:long_table:-477_471|reveal\", \"wc:sc:petal_weir:-240_617|reveal\", \"wc:sc:rose_window:741_65|reveal\"]", "place": "{  }" } | { "pack": "{  }", "purse": 130, "hp": 100, "boons": "{ \"clear_head\": 1998, \"downs_claim\": 1999, \"fey_luck\": 1998, \"glass_chime\": 2001, \"light_feet\": 1996, \"quiet_dead\": 1998, \"warm_bones\": 2001 }", "used": "[]", "place": "{  }" }]
+FAIL ST3 scarecrow_wedding in the saddle  [up true, rode to 0.7 m, down false, '[@interact] Take a place among the guests']
+PASS ST6 no SCRIPT ERROR; never through the floor  [0 [] falls 0]
 ```
