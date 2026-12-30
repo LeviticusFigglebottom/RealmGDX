@@ -1,5 +1,7 @@
 # STATUS CT: cities that work (buildings with a purpose, staff and something to do)
 
+**2026-12-30 03:50 UTC: new CT session started** (the lead's order of 30 December: the seat of a realm, a realm as a whole, no two places alike). Branch `claude/cloud-ct-seat`, on `cloud-z-r29` 2d2800f270 with `cloud-dg-commons-ct` 753a9e9ef8 joined (one clash, `culture_forms.gd`: rooms fitted out first, then the smoke hole; both kinds of `meta`). Not run yet: the toolchain is building.
+
 **2026-12-25 11:10 UTC: new CT session started** (the lead's newest order: what a town is proud of, for batch 10). Branch `claude/cloud-ct-pride`, on `cloud-z-batch9` 87964393d.
 
 **19:12 UTC. Handoff, the last of this session.** The list is done or waits for others:
