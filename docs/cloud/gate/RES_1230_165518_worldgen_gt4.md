@@ -7,6 +7,9 @@
 - **zz_dbg5.gd printed no row: a script error at line 121, then it hung (stopped by hand after 8 minutes).** `tw.ctx` has no "herds" there: the place is woken, but was given no day. A copy of the tool with one line more, `_give(tw, "plain")` before the print (its default, day 3), ran to its end: whole output at the bottom. (The table row "0 files of that name" is my own slip in starting it, nothing of yours.)
 - **What it shows of Osemar (HH5 in test_hamlet_hours, "0 with them in the morning, 1 in the evening"):** both who tend its beasts are between places that whole day. p4 wakes in a lodging at Halarven (-564, 196), walks home from about 07:10 and is in by 16:30; p9 leaves about 06:30 and is on the road until about 18:50. So nobody is there in the morning, and p4 alone is with the beasts at 18:50. It looks like the choice of who walks abroad (`walkers_of`) not leaving one tender at home, rather than the beasts' hours; that last step is a reading of the table, I tried no cure.
 - **zz_dbg4.gd ran to its end** (501 s with others beside it), whole output below. Rows with a D: 2:x and 2:0 (the same three), 4:0 (one), 7:0 (six); none for 1:x, 3:x, 1:0, 3:0.
+- **test_town_inn_bed seed=1 let=1: 9 of 10; IL3 red ("0 beds: [] of []"), and 2 SCRIPT ERROR.** The house is The Drowned Rat in Ulogard; the guest's night (IL4, IL5, IL6 and the planted one) is green. Both faults look like the test's own, from reading the code (nothing tried):
+  - IL3: he is in (0.7 m) and on the floor (0.00 m); only the bed is not found, and the list it is looked for in is empty altogether. `looks` is written for the named homes only (voxel_craft.gd 683, `if not home.is_empty()`); a settlement's house with a wealth has its beds in the meta's `uses` instead, and there only those of the ground floor.
+  - The errors: line 177 reads `a.activity`, which SettlementCrowd.Agent has not. It is only in the row's words; IL2 itself (the host is at home) is truly met.
 
 zz_dbg5, whole:
 ```
@@ -169,6 +172,78 @@ settlement_hamlet_3 Osemar herds [{ "species": "horse", "at": (-268.1341, -566.0
   18:30 settlement_hamlet_3_p9 walk abroad (-10.7159, 0.819746)
   18:50 settlement_hamlet_3_p4 at beasts (-274.5432, -585.5411)
   18:50 settlement_hamlet_3_p9 at abroad (-6.8, -7.0)
+```
+
+test_town_inn_bed seed=1 let=1, whole:
+```
+region settlement hamlet_1 "Draunbrook" at (320, -580): timber, street round green, 18 buildings, clanfolk, pine_upland
+region settlement hamlet_2 "Ithenholt" at (0, 700): grain, green round green, 18 buildings, clanfolk, blossom_vale
+region settlement hamlet_3 "Ulogard" at (400, 460): trade, green round shrine_close, 5 buildings, clanfolk, blossom_vale
+region settlement hamlet_4 "Fenothas" at (-1720, 120): iron, street round forge_yard, 122 buildings, clanfolk, pine_upland
+region settlement hamlet_5 "Rosiador" at (2480, -2220): trade, green round well_square, 60 buildings, clanfolk, temperate_meadow
+region settlement hamlet_6 "Varuford" at (-2200, -2540): cloth, street round green, 18 buildings, clanfolk, pine_upland
+region settlement hamlet_7 "Draunbrook Landing" at (180, -700): fish, strand round well_square, 5 buildings, clanfolk, pine_upland
+region settlement hamlet_8 "Draunbrook Cross" at (460, -660): trade, street round market, 5 buildings, clanfolk, pine_upland
+region settlement hamlet_9 "Draunbrook Forge" at (420, -460): iron, strand round forge_yard, 6 buildings, clanfolk, pine_upland
+region settlement hamlet_10 "Ithenholt Mill" at (120, 600): grain, cross round well_square, 5 buildings, clanfolk, blossom_vale
+region settlement hamlet_11 "Fenothas Hearths" at (-1940, 200): timber, strand round timber_yard, 7 buildings, clanfolk, pine_upland
+region settlement hamlet_12 "Rosiador Grange" at (2540, -2020): grain, street round fold, 7 buildings, clanfolk, temperate_meadow
+region settlement hamlet_13 "Rosiador Pit" at (2680, -2280): stone, green round well_square, 7 buildings, clanfolk, blossom_vale
+region settlement hamlet_14 "Varuford Hearths" at (-2300, -2380): timber, scatter round timber_yard, 5 buildings, clanfolk, taiga
+PASS IB0 New Journey, seed 1: The Drowned Rat in Ulogard
+ValleyWorld arrival: a plant stands at (218.17, 17.66, 258.65); set down beside it at (217.79, 17.58, 259.30)
+ValleyWorld arrival: a plant stands at (218.25, 17.67, 258.74); set down beside it at (218.25, 17.59, 259.49)
+ValleyWorld arrival: a plant stands at (218.32, 17.67, 258.83); set down beside it at (218.32, 17.60, 259.58)
+ValleyWorld arrival: a plant stands at (218.40, 17.67, 258.91); set down beside it at (218.40, 17.60, 259.66)
+ValleyWorld arrival: a plant stands at (218.48, 17.68, 259.00); set down beside it at (218.48, 17.60, 259.75)
+ValleyWorld arrival: a plant stands at (218.55, 17.68, 259.09); set down beside it at (218.55, 17.61, 259.84)
+ValleyWorld arrival: a plant stands at (218.63, 17.68, 259.18); set down beside it at (218.63, 17.61, 259.93)
+ValleyWorld arrival: a plant stands at (218.71, 17.69, 259.26); set down beside it at (218.71, 17.61, 260.01)
+ValleyWorld arrival: a plant stands at (218.79, 17.69, 259.35); set down beside it at (218.79, 17.61, 260.10)
+ValleyWorld arrival: a plant stands at (218.86, 17.69, 259.44); set down beside it at (219.24, 17.65, 260.09)
+ValleyWorld arrival: a plant stands at (218.94, 17.69, 259.53); set down beside it at (219.59, 17.68, 259.90)
+ValleyWorld arrival: a plant stands at (219.02, 17.70, 259.61); set down beside it at (219.77, 17.70, 259.61)
+ValleyWorld arrival: a plant stands at (219.09, 17.70, 259.70); set down beside it at (219.84, 17.70, 259.70)
+ValleyWorld arrival: a plant stands at (219.17, 17.70, 259.79); set down beside it at (219.92, 17.71, 259.79)
+ValleyWorld arrival: a plant stands at (219.25, 17.70, 259.88); set down beside it at (220.00, 17.71, 259.88)
+ValleyWorld arrival: a plant stands at (341.88, 22.10, 399.64); set down beside it at (342.63, 22.05, 399.64)
+ValleyWorld arrival: a plant stands at (341.96, 22.10, 399.73); set down beside it at (342.71, 22.05, 399.73)
+ValleyWorld arrival: a plant stands at (342.04, 22.10, 399.82); set down beside it at (342.79, 22.05, 399.82)
+ValleyWorld arrival: a plant stands at (342.12, 22.10, 399.90); set down beside it at (342.87, 22.06, 399.90)
+ValleyWorld arrival: a plant stands at (342.19, 22.10, 399.99); set down beside it at (342.94, 22.06, 399.99)
+ValleyWorld arrival: a plant stands at (342.27, 22.10, 400.08); set down beside it at (343.02, 22.06, 400.08)
+ValleyWorld arrival: a plant stands at (342.35, 22.10, 400.17); set down beside it at (343.10, 22.06, 400.17)
+ValleyWorld arrival: a plant stands at (342.42, 22.11, 400.25); set down beside it at (343.17, 22.06, 400.25)
+ValleyWorld arrival: a plant stands at (342.50, 22.11, 400.34); set down beside it at (343.25, 22.07, 400.34)
+ValleyWorld arrival: a plant stands at (342.58, 22.11, 400.43); set down beside it at (343.33, 22.07, 400.43)
+PASS IL1 its door is the house's, and the host's card has a bed  [[@interact] Drink at The Drowned Rat | ["talk", "evening:sit", "buy", "sell", "act:knucklebones", "act:arm_wrestle", "act:sing_for_supper", "act:pride_post_paint", "act:pride_post_scrape", "act:skim_till", "about:town", "matter:tell:s216172782113783847", "service:kitchen", "service:watch", "service:ferry", "service:bed", "service:table", "service:barrel", "leave"]]
+SCRIPT ERROR: Invalid access to property or key 'activity' on a base object of type 'RefCounted (Agent)'.
+          at: <anonymous lambda> (res://tests/townlife/test_town_inn_bed.gd:177)
+          GDScript backtrace (most recent call first):
+              [0] <anonymous lambda> (res://tests/townlife/test_town_inn_bed.gd:177)
+              [1] _house (res://tests/townlife/test_town_inn_bed.gd:177)
+              [2] _shut (res://tests/townlife/test_town_inn_bed.gd:69)
+              [3] click (res://tests/townlife/town_drive.gd:188)
+              [4] frames (res://tests/townlife/town_drive.gd:35)
+SCRIPT ERROR: Invalid access to property or key 'activity' on a base object of type 'RefCounted (Agent)'.
+          at: <anonymous lambda> (res://tests/townlife/test_town_inn_bed.gd:177)
+          GDScript backtrace (most recent call first):
+              [0] <anonymous lambda> (res://tests/townlife/test_town_inn_bed.gd:177)
+              [1] _house (res://tests/townlife/test_town_inn_bed.gd:177)
+              [2] _shut (res://tests/townlife/test_town_inn_bed.gd:69)
+              [3] click (res://tests/townlife/town_drive.gd:188)
+              [4] frames (res://tests/townlife/town_drive.gd:35)
+PASS IL2 its host is in  [["", ""]; Dughal Inverbane keeps it by its card]
+FAIL IL3 inside, on its floor, and a bed is there  [0.7 m in, 0.00 m over the sill, 0 beds: [] of []]
+PASS IL4 by day the bed is shown, and why not yet  [{ "id": "service:bed:sleep", "text": "Sleep here until 07:00 (8 copper)", "enabled": false, "hint": "Beds are let from dusk (18:00)." }]
+PASS IL5 by either card the same bed at the same price  [Sleep here until 07:00 (8 copper) | Sleep here until 07:00 (8 copper)]
+PASS IL6 he sleeps there for 8 coppers and wakes in the morning  [day 36197 to 36198, 7.0 h, paid 8, 'Sleep here until 07:00 (8 copper)']
+PASS IL5p planted: a second way to a bed is seen
+PASS IB5 shut at noon, and why  [[@interact] Sianie's Goods (shut: it is the day of rest) | The door is barred: it is the day of rest, and Sianie Ardgowan keeps it. Sianie's Goods opens again tomorrow at 07:00. | Sianie Ardgowan, again tomorrow, for today is a day of rest. Shut now.]
+PASS IB5p planted: shut without a why is caught  [[@interact] Sianie's Goods (shut: opens at 07:00) | The door is barred. Sianie's Goods opens at 07:00. | Sianie Ardgowan, again tomorrow, for today is a day of rest. Shut now.]
+TOWN INN BED: 9/10 passed
+WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
 ```
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
