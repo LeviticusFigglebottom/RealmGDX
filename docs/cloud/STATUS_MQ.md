@@ -1,6 +1,9 @@
 # STATUS MQ (cloud lead MQ: the story engine and the major quest lines)
 
-## 29 December (newest; kept true)
+## 30 December (newest; kept true)
+**08:55 UTC: new session started.** I hold `claude/cloud-mq-r30` = join-r29 1202235589 + `cloud-z-r29` a73f4df054. In this order: the two suites SP found red; the days a great line takes from him behind a card (PR); SP's three goal lines (S32); PR's openings for the pleas; the two villages that break the shape. **If another MQ session runs, write it here and I yield.**
+
+## 29 December
 **22:50 UTC: new session started.** I hold `claude/cloud-mq-r29`, on `cloud-z-r29` 6cde800646. The two orders of 29 December, nothing else opened. **If another MQ session runs, write it here and I yield.**
 
 **HANDOFF, 30 December 05:20 UTC. Everything of ours is READY, nothing runs, nothing lives only in a container.**
