@@ -75,11 +75,12 @@ func _initialize() -> void:
 			changed += 1
 		Fine.hide(built)
 		var cells := _cells(shell)
+		var hung := _take_hung(built, cells)
 		var fam := Shell.family(built)
 		seen[fam] = int(seen.get(fam, 0)) + (1 if not cells.is_empty() else 0)
 		stones += cells.size()
-		out += _before(shell, vol, cells, off, 0.0)
-		out_planted += _before(shell, vol, cells, off, 1.0)
+		out += _before(shell, vol, cells, off, 0.0, hung)
+		out_planted += _before(shell, vol, cells, off, 1.0, hung)
 		on += _covered(built, cells)
 		holes += _seen_through(vol, cells)
 		var n := vol.get_size().x * vol.get_size().y * vol.get_size().z
@@ -172,7 +173,7 @@ static func _cells(shell: Dictionary) -> Dictionary:
 
 
 ## Corners of the stones, `push` voxels along their faces' own way, that lie in none of the voxels left out (a hair's breadth allowed).
-static func _before(shell: Dictionary, vol: VoxelVolume, cells: Dictionary, off: Vector3, push: float) -> int:
+static func _before(shell: Dictionary, vol: VoxelVolume, cells: Dictionary, off: Vector3, push: float, hung: Dictionary) -> int:
 	var n := 0
 	for p: Dictionary in shell.values():
 		var a: Array = p["arrays"]
@@ -187,12 +188,33 @@ static func _before(shell: Dictionary, vol: VoxelVolume, cells: Dictionary, off:
 				continue
 			# the foot of a stone lies on the voxel behind: within a hand of one left out, and behind it
 			var near := false
+			for dy in range(-3, 4):                          # a root or a leaf: by the strand it stands for
+				for dx in range(-2, 3):
+					for dz in range(-2, 3):
+						near = near or hung.has(c + Vector3i(dx, dy, dz))
+			if near:
+				continue
 			for d: Vector3i in [Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 0, -1), Vector3i(0, 1, 0), Vector3i(0, -1, 0)]:
 				if cells.has(c + d) and vol.get_voxel(c.x, c.y, c.z) != 0 and AABB(Vector3(c + d), Vector3.ONE).grow(HAND - 1.0).has_point(q):
 					near = true
 			if not near:
 				n += 1
 	return n
+
+
+## The voxels of roots and moss out of `cells`: they hang in the air and are no wall.
+static func _take_hung(built: Dictionary, cells: Dictionary) -> Dictionary:
+	var ids := {}
+	var pal: VoxelPalette = built["pal"]
+	for g: String in Shell.HANGS:
+		for id: Variant in (pal.groups[StringName(g)] if pal.groups.has(StringName(g)) else []):
+			ids[int(id)] = true
+	var out := {}
+	for c: Vector3i in cells.keys():
+		if ids.has(int(cells[c])):
+			out[c] = true
+			cells.erase(c)
+	return out
 
 
 static func _stuffs(built: Dictionary) -> Dictionary:

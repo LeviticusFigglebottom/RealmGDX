@@ -3386,7 +3386,6 @@ func site_dungeon_room_tick(dt: float) -> String:
 			more.clear()
 			if line == "":
 				return rid
-			hud.toasts_anew()
 		var once := "%d|%s|%s" % [int(b.get("level", -1)), rid, line]
 		if not _site_lines.has(once) or String(b.get("moment_line", "")) != "":               # crossing a threshold again says nothing, unless there is something new
 			_site_lines[once] = true

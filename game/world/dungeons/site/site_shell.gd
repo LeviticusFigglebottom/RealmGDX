@@ -31,6 +31,7 @@ const FAMILY := {
 }
 const WALLS := ["dcobble", "sashlar", "sbasalt", "sbrick", "cstone", "dplaster", "drock", "dmortar"]
 const FLOORS := ["dflag", "dmortar", "dplank", "drock", "dcobble", "sashlar"]
+const HANGS := ["root", "hmoss"]
 const LEAST := 2                       # a stone narrower or lower than this is not laid
 
 var vol: VoxelVolume
@@ -43,6 +44,7 @@ var _kinds := {}
 var kept: Array[AABB] = []             # boxes nothing is laid over (keep())
 var _wall := {}                        # voxel id -> true for bare wall, floor
 var _floor := {}
+var _of := {}                          # what hangs: voxel id -> its group
 var _salt := 0
 
 
@@ -57,11 +59,11 @@ static func family(built: Dictionary) -> String:
 static func draw(built: Dictionary, off: Vector3, fam := "") -> Dictionary:
 	var f := fam if fam != "" else family(built)
 	var out := {}
-	if not LOOKS.has(f):
-		return out
 	var shell := new()
-	shell._ready_for(built, LOOKS[f])
-	for id: Variant in _sorted((built["rooms"] as Dictionary).keys()):
+	shell._ready_for(built, LOOKS.get(f, {}))
+	for h: Dictionary in built.get("hung", []):
+		shell._strand(h["at"], int(h["long"]), String(h["g"]))
+	for id: Variant in _sorted((built["rooms"] as Dictionary).keys() if LOOKS.has(f) else []):
 		var r: Dictionary = built["rooms"][id]
 		if String(r.get("shell", "")) != "own":
 			shell._room(r)
@@ -127,9 +129,11 @@ func _ready_for(built: Dictionary, p_look: Dictionary) -> void:
 				_wall[int(id)] = name
 			if name in FLOORS:
 				_floor[int(id)] = name
+			if name in HANGS:
+				_of[int(id)] = name
 		if not cs.is_empty():
 			_shades[name] = _quiet(cs)
-			_kinds[name] = FineCraft.WOOD if name in ["dtimber", "dplank"] else FineCraft.STONE
+			_kinds[name] = FineCraft.WOOD if name in ["dtimber", "dplank", "root", "hmoss"] else FineCraft.STONE
 	var o := Vector3(built.get("origin", Vector3i.ZERO))
 	for b: Dictionary in built.get("blockers", []):
 		kept.append(AABB(Vector3(b["lo"]) + o, Vector3(b["hi"]) - Vector3(b["lo"])).grow(2.0))
@@ -300,6 +304,56 @@ func _lay(o: Vector3, u: Vector3, v: Vector3, n: Vector3, u0: float, v0: float, 
 		gain *= 1.12
 	edge = minf(edge, minf(u1 - u0, v1 - v0) * 0.25)
 	fc.block(role, o, u, v, n, u0 + 0.14, v0 + 0.14, u1 - 0.14, v1 - 0.14, deep, edge, t, gain)
+
+
+## A root or a strand of moss from the roof, `long` voxels down from `at`: a stem that winds and thins, with side roots or small leaves. It
+## stays within a voxel and a half of the strand it stands for.
+func _strand(at: Vector3i, long: int, g: String) -> void:
+	var n := 0
+	while n < long and String(_of.get(vol.get_voxel(at.x, at.y - n, at.z), "")) == g:       # (what was built through it later is left)
+		n += 1
+	if n < 1 or not _shades.has(g):
+		return
+	_take_piece(Vector2i(floori(at.x / float(CHUNK)) * CHUNK, floori(at.z / float(CHUNK)) * CHUNK))
+	for k in n:
+		_cells[at - Vector3i(0, k, 0)] = true
+	_salt = absi(at.x * 131 + at.z * 57)
+	var p := Vector3(at) + Vector3(0.5, 1.15, 0.5)
+	var steps := maxi(2, ceili(n / 2.0))
+	var each := (float(n) + 0.15) / float(steps)
+	var tone := _dice(3, 1)
+	var thick := lerpf(0.20, 0.42, _dice(5, 2)) if g == "root" else 0.13
+	var gain := lerpf(0.8, 1.1, _dice(7, 4))
+	for i in steps:
+		var q := Vector3(at.x + 0.5 + (_dice(i, 11) - 0.5) * 1.5, p.y - each, at.z + 0.5 + (_dice(i, 13) - 0.5) * 1.5)
+		var r0 := thick * (1.0 - float(i) / float(steps) * 0.75)
+		var r1 := thick * (1.0 - float(i + 1) / float(steps) * 0.75)
+		fc.turned(g, p, q - p, [Vector2(r0, 0.0), Vector2(r1, p.distance_to(q))], 4, 0.12, tone, gain)
+		var turn := _dice(i, 17) * TAU
+		for s in (2 if g == "root" else 5):
+			var a := turn + TAU * float(s) / (2.0 if g == "root" else 5.0)
+			var out := Vector3(cos(a), 0.0, sin(a))
+			var foot := p.lerp(q, _dice(i * 7 + s, 19))
+			var far := lerpf(0.5, 1.0, _dice(i * 7 + s, 23))
+			if g == "root":                              # a side root, as fine as a cord
+				var tip := foot + out * far - Vector3.UP * lerpf(0.6, 1.6, _dice(i * 7 + s, 29))
+				fc.turned(g, foot, tip - foot, [Vector2(0.10, 0.0), Vector2(0.03, foot.distance_to(tip))], 3, 0.1, tone, gain)
+			else:
+				_leaf(g, foot, out, far, gain * lerpf(0.75, 1.25, _dice(i * 7 + s, 31)), _dice(i * 7 + s, 37))
+		p = q
+
+
+## A leaf on its stem, folded along its rib, seen from both sides.
+func _leaf(g: String, from: Vector3, out: Vector3, far: float, gain: float, t: float) -> void:
+	var side := Vector3(-out.z, 0.0, out.x)
+	var tip := from + out * far - Vector3.UP * far * 0.8
+	var mid := from.lerp(tip, 0.45) + Vector3.UP * 0.12
+	var q := fc.col(g, t, gain)
+	for s: float in [-1.0, 1.0]:
+		var nn := (Vector3.UP + out * 0.4 + side * s * 0.5).normalized()
+		var edge := mid + side * (s * far * 0.42)
+		fc.quad(from, edge, tip, mid, nn, q, q, q, q, FineCraft.CLOTH)
+		fc.quad(from, edge, tip, mid, -nn, q, q, q, q, FineCraft.CLOTH)
 
 
 func _plastered(p: Vector3) -> bool:

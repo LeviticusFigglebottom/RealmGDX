@@ -112,6 +112,7 @@ class _B extends RefCounted:
 	var KD: Dictionary = {}
 	var R: SiteRng
 	var vol := VoxelVolume.new()
+	var hung: Array = []                       # roots and moss from the roof: {at: the topmost voxel, long, g} (SiteShell draws them finer)
 	var keep_wall: Array = []                  # what no worked face may cover: {what, lo, hi} in the level's own cells (hi not in it): niches, tells, plates
 	var fine: Array = []                       # what is drawn finer than its voxels (SiteFine)
 	var pal: VoxelPalette
@@ -3813,6 +3814,8 @@ class _B extends RefCounted:
 				var ln := mini(int(maxlen * clampf((clump - 0.6) * 4.0, 0.3, 1.0)) - int(VoxelVolume.hash3(x, z, 52) * 3.0), y - fy - (DungeonSpace.FIGHT_H + 1 if _on_fight(rm, x, z) else HEAD + 2))
 				for k in range(1, ln):
 					put(x, y - k, z, g)
+				if ln > 1:
+					hung.append({at = Vector3i(x, y - 1, z), long = ln - 1, g = g})
 
 	func _frost(rm: Dictionary) -> void:
 		var lo: Vector3i = rm.lo
@@ -3934,7 +3937,7 @@ class _B extends RefCounted:
 		return {
 			format = "realm-site-dungeon-level", site_id = String(plan.get("site_id", "")), level = level,
 			kind = lkind, style = style, layer = layer, culture = culture, natural = natural,
-			origin = origin, size = size, volume = vol, pal = pal, fine = fine_out, keep_wall = keep_wall,
+			origin = origin, size = size, volume = vol, pal = pal, fine = fine_out, keep_wall = keep_wall, hung = hung,
 			rooms = rooms_out, entry = entry, exit_down = exit_d, hero_room = hero,
 			entrance_pos = Vector3i(int(ent_rm.c.x), int(ent_rm.fy), int(ent_rm.c.y)) + origin,
 			hero_room_pos = Vector3i(int(hero_rm.c.x), int(hero_rm.fy), int(hero_rm.c.y)) + origin,
