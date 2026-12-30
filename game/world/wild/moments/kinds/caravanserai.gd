@@ -59,10 +59,26 @@ func _take_seats() -> void:
 		_seats[s[0]] = best
 
 
-func _free(p: Vector3) -> bool:
-	for o: Vector2 in [Vector2.ZERO, Vector2(0.55, 0.0), Vector2(-0.55, 0.0), Vector2(0.0, 0.55), Vector2(0.0, -0.55)]:
-		if absf(foot(p + Vector3(o.x, 0.0, o.y)).y - floor_y) > 0.3:
+func _even(p: Vector3, r: float) -> bool:
+	for o: Vector2 in [Vector2.ZERO, Vector2(r, 0.0), Vector2(-r, 0.0), Vector2(0.0, r), Vector2(0.0, -r)]:
+		if absf(foot(p + Vector3(o.x, 0.0, o.y)).y - floor_y) > 0.2:      # (a rug lies on it, but no hearth)
 			return false
+	return true
+
+
+## Beside them, `m` to the hand that has room for it.
+func _beside(who: String, m: float) -> Vector3:
+	var across := _back(who).cross(Vector3.UP)
+	for d: float in [m, -m, m + 0.4, -m - 0.4]:
+		var p := Vector3(seat(who).x, floor_y, seat(who).z) + across * d
+		if _even(p, 0.35):
+			return foot(p)
+	return foot(seat(who) + across * m)
+
+
+func _free(p: Vector3) -> bool:
+	if not _even(p, 0.55):
+		return false
 	var a := lv.get(&"player_actor") as Node3D
 	if a == null or not a.is_inside_tree():
 		return true
@@ -113,13 +129,12 @@ func _court(on: bool) -> void:
 	if ended() == 0:
 		var g: Dictionary = tale_row().get("gate", looks_["gate"])
 		folk("gate", g["look"], seat("gate"), StandIns.yaw_to(seat("gate"), hub()), String(g["does"]), String(g.get("holds", "")))
-	var side := _back("hen").cross(Vector3.UP) * 0.8
-	host_of("hen", "hen", [{"pos": foot(seat("hen") + side), "yaw": yaw + 1.0, "clip": "stand"}])
-	thing("pot", foot(seat("pot") - _back("pot") * 0.1 + _back("pot").cross(Vector3.UP) * 0.8), yaw, Vector2(0.5, 0.5), 1.0, func(c: PoiCanvas) -> void: _pot(c))
+	host_of("hen", "hen", [{"pos": _beside("hen", 0.8), "yaw": yaw + 1.0, "clip": "stand"}])
+	thing("pot", _beside("pot", 0.8), yaw, Vector2(0.5, 0.5), 1.0, func(c: PoiCanvas) -> void: _pot(c))
 	thing("basin", foot(seat("basin") - _back("basin") * 0.55), yaw, Vector2(0.5, 0.5), 0.5, func(c: PoiCanvas) -> void: _basin(c))
-	thing("rugs", foot(seat("rugs") + _back("rugs").cross(Vector3.UP) * 0.95), yaw, Vector2(0.8, 0.6), 0.9, func(c: PoiCanvas) -> void: _rugs(c))
+	thing("rugs", _beside("rugs", 0.95), yaw, Vector2(0.8, 0.6), 0.9, func(c: PoiCanvas) -> void: _rugs(c))
 	if ended() == 0:
-		thing("lamp", foot(seat("gate") + _back("gate").cross(Vector3.UP) * 0.6), yaw, Vector2(0.3, 0.3), 0.6, func(c: PoiCanvas) -> void: _lamp(c))
+		thing("lamp", _beside("gate", 0.6), yaw, Vector2(0.3, 0.3), 0.6, func(c: PoiCanvas) -> void: _lamp(c))
 
 
 static func _pot(c: PoiCanvas) -> void:

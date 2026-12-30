@@ -9,6 +9,11 @@ var cam: Camera3D = null
 var rig: AtmosphereRig = null
 
 
+## What StandIns asks for a person's body: the director's own factory, without a director.
+class Rigs extends RefCounted:
+	var rigs := CrowdRigFactory.new(false)
+
+
 func _run() -> void:
 	var a := {}
 	for s: String in OS.get_cmdline_user_args():
@@ -26,6 +31,7 @@ func _run() -> void:
 	RenderingServer.render_loop_enabled = false      # drawn only for a picture (run it with --fixed-fps 60; there are no GPU particles here)
 	_stage()
 	lv.world.overworld = VoxelOverworld.new()
+	lv.ai_director = Rigs.new()
 	_floor()
 	for kind: String in String(a.get("kinds", "tor")).split(","):
 		var how: GDScript = load("res://tests/wild/moments/%s.gd" % kind)
@@ -73,6 +79,7 @@ func _shots(m: PlaceMoment, name: String) -> void:
 	for i in 240:                                    # what its moment changed on the body is grown on a worker: until that stands
 		pl.bodies.tend([lv.player_actor.global_position] as Array[Vector3], h, ValleyPlaces.darkness(h))
 		pl.moments.tick(lv, FRAME)
+		(lv.ai_director as Rigs).rigs.begin_frame()
 		await process_frame
 		if i >= 40 and pl.bodies.is_settled("p1") and pl.bodies._busy.is_empty():
 			break

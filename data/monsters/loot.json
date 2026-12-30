@@ -2556,7 +2556,17 @@
   "careful_pen": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "It has never written down a number that anybody was glad of, or one that was wrong.", "stack": 20, "unique": true},
   "goat_chalk": {"tags": ["luxury"], "value": 7.0, "uses": ["trophy"], "doc": "Whatever is drawn with it had better be so.", "stack": 20, "unique": true},
   "patient_wick": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "It has burned for seven years for somebody who could not abide onions.", "stack": 20, "unique": true},
-  "story_glass": {"tags": ["luxury"], "value": 15.0, "uses": ["trophy"], "doc": "For somebody with a share in the business. One drinks from it and says nothing.", "stack": 20, "unique": true}
+  "story_glass": {"tags": ["luxury"], "value": 15.0, "uses": ["trophy"], "doc": "For somebody with a share in the business. One drinks from it and says nothing.", "stack": 20, "unique": true},
+  "gnawed_button": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "Taken from somebody in place of two coppers, thought about for a hundred years, and given back.", "stack": 20, "unique": true},
+  "toll_stone_chip": {"tags": ["luxury"], "value": 14.0, "uses": ["trophy"], "doc": "It has been held for a long time in a large hand. Whoever shows it at a bridge is not asked for coppers.", "stack": 20, "unique": true},
+  "blue_ball": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "From a shirt that has become a ball. She had left it on so that he should know it.", "stack": 20, "unique": true},
+  "corvins_ball": {"tags": ["luxury"], "value": 14.0, "uses": ["trophy"], "doc": "Heavier on one side, on purpose. The other six are in use.", "stack": 20, "unique": true},
+  "straw_from_hat": {"tags": ["luxury"], "value": 6.0, "uses": ["trophy"], "doc": "It came over a wall with the ball, and nobody wants it back.", "stack": 20, "unique": true},
+  "wall_pear": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "It grew flat against a wall, on the warm side. Say that it is from a cousin.", "stack": 20, "unique": true},
+  "cap_tine": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "It came off on a branch, while somebody was running for his life and his supper.", "stack": 20, "unique": true},
+  "good_spoon": {"tags": ["luxury"], "value": 15.0, "uses": ["trophy"], "doc": "Horn, with a silver rim. It has been laid for somebody who is only washing his hands.", "stack": 20, "unique": true},
+  "plate_shard": {"tags": ["luxury"], "value": 6.0, "uses": ["trophy"], "doc": "One of forty-one. It was dropped at the right moment.", "stack": 20, "unique": true},
+  "three_ribbons": {"tags": ["luxury"], "value": 10.0, "uses": ["trophy"], "doc": "All three, and home. A hound has had one of them in his mouth.", "stack": 20, "unique": true}
  },
  "hoards": {
   "none": {

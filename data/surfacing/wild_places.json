@@ -702,7 +702,17 @@
   "careful_pen": "a careful man's second pen",
   "goat_chalk": "a bit of chalk, used for a goat",
   "patient_wick": "a lamp wick, burnt out",
-  "story_glass": "a tea glass with a gold rim"
+  "story_glass": "a tea glass with a gold rim",
+  "gnawed_button": "a coat button, gnawed all round",
+  "toll_stone_chip": "a warm chip of the toll stone",
+  "blue_ball": "a collar button on a blue thread",
+  "corvins_ball": "one of Master Corvin's balls",
+  "straw_from_hat": "a straw out of somebody's hat",
+  "wall_pear": "a dried pear from the best garden",
+  "cap_tine": "a tine from the stag's cap",
+  "good_spoon": "the good spoon",
+  "plate_shard": "a shard of a white plate",
+  "three_ribbons": "three ribbons in a knot"
  },
  "templates": {
   "shrine": {

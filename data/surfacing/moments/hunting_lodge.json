@@ -1,0 +1,83 @@
+{
+ "doc": "The hunting lodge: he is the stag. In `hours` he may tie on the cap. Three ribbons hang out in the land, each at the first of ribbon_m that the ground allows; within take_m he has one. After lead_s the hounds are let go and follow his track from the kennel on at hound_mps; where it crosses itself, more than loop_m farther on, they stand think_s. Within home_m of the post with all three he has won; farther than lost_m from the lodge it is broken off. Tales: old_one (an old hound lies by the post and sits at the third ribbon), beside (a `hind` runs with him from the second ribbon, hind_mps), leaves: what is there for good. Two ends: one, other.",
+ "hours": [6.0, 18.0], "ribbon_m": [34.0, 27.0, 20.0], "take_m": 2.0, "lead_s": 5.0, "hound_mps": 7.2, "think_s": 6.0, "loop_m": 9.0, "home_m": 2.2, "lost_m": 110.0, "hind_mps": 8.0, "hind": "deer",
+ "leaves": "grave", "shows": ["cut"],
+ "cues": {"horn": "pe_horn_ox_1", "ribbon": "pe_break_cloth_1", "bark": "dog_bark_2", "whine": "dog_whine_1", "have": "dog_bark_1"},
+ "said": "People say that anybody may eat with the foresters once, and that he has to come in as the stag. They say that most people find that they are not hungry.",
+ "words": {
+  "cap": "Look at the cap with the antlers", "cap_again": "Take down the cap with the antlers again", "go": "Tie it on, and run", "not_now": "\"I have eaten, thank you.\"", "sit": "Go in to the long table",
+  "by_night": "The hounds are asleep, all in one heap. And one does not go about in the dark with antlers on. People shoot.",
+  "cap_title": "The stag's place",
+  "cap_text": "A leather cap hangs on a post, with a pair of antlers on it, and strings to tie under one's chin. \"We are eleven at table,\" says the forester, \"and we lay for twelve. The twelfth place is the stag's. There are three ribbons out there. Fetch them, all three, and be back at this post before the young hounds have you. They won't run at you. They go where you *went*, to the foot. A clever old stag goes across his own track. Then they've two, and fall out over it.\"",
+  "off": "A horn! In the kennel five young ones have understood that it is today. The ribbons hang to the {a}, the {b} and the {c}, and somebody is counting to five, not very slowly.",
+  "ribbon1": "One. Behind you it is louder than it was.",
+  "ribbon2": "Two. With antlers on, one finds, one cannot look round and run through a wood.",
+  "ribbon3": "Three! And now home to the post.",
+  "beside": "Something is running next to you. You had taken it for your shadow. It is on the wrong side.",
+  "puzzled": "Behind you the noise breaks off. They have come to where your track goes over itself. One is for the left. One is for the right. One has sat down.",
+  "puzzled_again": "They are standing at another crossing. One can hear whose fault it is: everybody's.",
+  "lost": "You have run so far that nobody is after you any more. The horn blows for the end, a little hurt. A boy comes after you and would like the cap back.",
+  "caught1": "They have you. One has your sleeve and one has your boot, and the others lick you until you cannot see. It takes a while before the forester comes. He has to hold on to a tree.",
+  "caught2": "They have you, and are so proud of it that they fetch you a stick.",
+  "caught3": "They have you. The smallest has got hold of an antler, and will not hear of giving it back.",
+  "ask_title": "The twelfth place",
+  "ask_text": "Eleven at one long table, and the twelfth place is at the head. You are given turnips. For the stag, out of tact, there is no venison. A hundred and six pairs of antlers hang on the wall, and a few of them are only caps: that was somebody. \"The stag has one word,\" says the oldest. \"What he says is done, tonight, and nobody asks why.\" Through the door one sees the gate and the cage. The man in it took a hare, forty years ago, in a hard winter. He had four children.",
+  "one": "\"Take him down.\"", "other": "\"Nobody shoots anything for a month.\""
+ },
+ "ends": [
+  {"id": "one", "title": "The stag's word",
+   "text": "Nobody asks why. They get up, all eleven, with their napkins still in their collars, and go out with a ladder and two lanterns. The oldest goes up himself. It was he who hung him there. \"It was a hare,\" he says, up on the ladder, to nobody. \"I've always told it as a stag.\" They lay him by the gate, where one can hear the hounds, and put a green fir branch on him, as they do with game that has been well brought home. When they come in again the turnips are cold. Everyone eats them all up.",
+   "win": {"item": "cap_tine", "count": 1, "boon": "quiet_dead", "boon_days": 8},
+   "after": "The cage is empty. Under it lies a grave with a fir branch on it, and the branch is always a green one. On the post hangs a board with a pair of antlers and your name.",
+   "heard": "They've taken him down, up at the lodge. My mother is one of the four. This morning there was a hare on her step, skinned, with parsley. She says that she doesn't know whom to thank for it. Oh, she knows. She only wants to be angry a little longer."},
+  {"id": "other", "title": "A month",
+   "text": "There is an outcry, and a spoon falls on the floor. But it is the stag's word. So for four weeks eleven foresters sit on the porch and do not know what to do with their hands. One of them takes up knitting. In the second week a hind comes out of the wood and drinks from the hounds' trough. The hounds look at the foresters. The foresters look at the hounds. \"Is she allowed to do that?\" asks the youngest. When the month is over somebody says that it looks like rain, and that a bow does not like the wet.",
+   "win": {"item": "three_ribbons", "count": 1, "boon": "shepherds_eye", "boon_days": 8},
+   "after": "Two hinds graze before the lodge, and look up when anybody is loud. On the post hangs a board with a pair of antlers, your name, and \"one month\". The \"one\" has been scratched out.",
+   "heard": "The foresters were here for *eggs*. Eggs! They've nothing up there but turnips, and there's deer looking in at the window. Well, shoot one, I said. They went quite stiff. \"Not Agnes,\" they said."}
+ ],
+ "tales": [
+  {},
+  {"old_one": true, "leaves": "old",
+   "said": "People say that one of the hounds up there does not hunt any more. They say that she lies by the gate, and gets up for anybody who comes with a hat on, and lies down again.",
+   "words": {
+    "cap_text": "A leather cap hangs on a post, with a pair of antlers on it, and an old hound with a grey face lies beside it. \"We are eleven at table,\" says the forester, \"and we lay for twelve. The twelfth place is the stag's. There are three ribbons out there. Fetch them, all three, and be back at this post before the young hounds have you. They go where you *went*, to the foot. If you go across your own track they've two, and fall out over it.\" He looks at the old one. \"She won't run,\" he says. \"She only wants to see who it is.\"",
+    "off": "A horn! In the kennel five young ones have understood that it is today. The old one has got up and gone ahead. The ribbons hang to the {a}, the {b} and the {c}, and somebody is counting to five.",
+    "ask_text": "Eleven at one long table, and the twelfth place is at the head, and it is yours. But nobody begins. The door is open. \"She won't come in,\" says the oldest. She was Harl's, and Harl was the stag, nineteen years running. Last autumn he ran out with the cap on, and did not come home. They found him by the third stick, sitting against a tree, with all three ribbons in his hand. \"He would have won,\" says the oldest. \"Whenever there's somebody with antlers on, she gets up. And then it isn't him.\"",
+    "one": "Take off the cap, and lay it down in front of her", "other": "\"Lay for thirteen.\""},
+   "ends": {
+    "one": {"title": "Right inside, at the band",
+     "text": "You undo the strings, go out, and lay it down in front of her. She smells at it for such a long time that indoors somebody puts down a spoon. It smells of you now, and of five young idiots. But right inside, at the band, there must be something left. She goes round it three times. Then she lies down, with her chin between the antlers, and breathes out, all the way. The oldest says that one could eat now. He has something in his eye. It is the onions, he says. There are no onions.",
+     "win": {"item": "three_ribbons", "count": 1, "boon": "humble_heart", "boon_days": 8},
+     "after": "Beside the post an old hound sleeps with her chin on a cap with antlers. They have had to make a new one for the stag. On the post hangs a board with your name, and over it stands his.",
+     "heard": "The old bitch at the lodge sleeps through! My husband has the bed by the door there. Every night since the autumn she stood at it, and every night one of the eleven got up and let her out. And in the morning not one of them ever said that it had been him."},
+    "other": {"title": "For thirteen",
+     "text": "Nobody asks what for. The youngest fetches a plate, and the oldest fetches the good spoon. They lay it next to yours, and pull the chair out a little, as one does for somebody who is only washing his hands. It is given turnips. Then somebody tells how Harl once took the wrong gate and ran through the washing, and came home first with three shirts and a bolster on his antlers. It is a long story, and they all tell it at once. When they have done laughing the old hound is lying under the chair. Nobody saw her come in.",
+     "win": {"item": "good_spoon", "count": 1, "boon": "guest_right", "boon_days": 8},
+     "after": "An old hound lies on a hide before the door, and looks at people's boots now, and no longer up the road. Indoors they lay for thirteen. On the post hangs a board with a pair of antlers and your name.",
+     "heard": "They've ordered another chair from my father, up at the lodge. Who's it for? he says. For Harl, they say. But Harl's *dead*, he says. Yes, they say, but she isn't. He's made it a good low one, so that there's room underneath."}}},
+  {"beside": true, "leaves": "plates",
+   "said": "People say that there are sometimes two stags in that game. They say that the foresters only ever know of the one.",
+   "words": {
+    "ribbon3": "Three! The one beside you has not got any, and runs all the same. And now home to the post.",
+    "ask_text": "Eleven at one long table, and the twelfth place is at the head, and it is yours. From there one sees out at the door. She is standing by the gate, a hind, black with sweat, and her sides go in and out. After her they were in earnest: two men with bows, since daybreak, from the next valley. She ran where you ran, and went across herself where you did, and now she stands where you came in, and does not know how it goes on. The forester has seen your face. He puts down his spoon, and begins to turn round.",
+    "one": "\"She's with me. She was home before the hounds.\"", "other": "Knock over the whole stack of plates"},
+   "ends": {
+    "one": {"title": "It does not say on how many legs",
+     "text": "Eleven foresters look out at the door, and one can watch them thinking. \"Whoever is home before the hounds has a place at the table,\" says the oldest slowly. \"It doesn't say on how many legs.\" Nobody can find anything wrong with that, though they try. So one of them carries out a plate of turnips at arm's length, puts it down by the post, wishes her a good appetite, and comes in again backwards. Later on two men with bows are standing at the gate. They are told that the company is at table.",
+     "win": {"item": "cap_tine", "count": 1, "boon": "light_feet", "boon_days": 8},
+     "after": "By the post stands a wooden plate. Every evening there are turnips on it, and every morning there are none. The board on the post has a pair of antlers and your name. Hers is not on it. They did not like to ask.",
+     "heard": "My brother and his lad are after a hind for a whole day, and she runs in at the *lodge*. And out come the foresters with their napkins on, and say that the lady is dining! He's sold his bow. One can't work in such conditions, he says."},
+    "other": {"title": "Forty-one",
+     "text": "It is a tall stack, and it takes much longer than one would think until the last of them has finished. Eleven heads have turned to you. When they turn back there is only a branch by the gate, going up and down. \"I saw something,\" says the forester. \"Plates,\" you say. He looks at you for some time. He has been in the wood for thirty years, and he is not stupid. Then he goes and gets the broom. When you are both on your knees behind the table he says, very low, \"She had a white ear.\" And after that, \"Four coppers. For the plates.\"",
+     "win": {"item": "plate_shard", "count": 1, "cost_cp": 4, "boon": "hunters_tip", "boon_days": 8},
+     "after": "Beside the post lies a heap of white shards; it is to be a flower bed. The board on the post has a pair of antlers, your name, and \"forty-one\". There are new plates. They are thinner.",
+     "heard": "You're the one with the plates! I'm the potter. Forty-one at a go! And the forester comes about the new ones himself, and says, make them thin. Thin? I say. So that it *carries*, he says. In case one should need it again."}}}
+ ],
+ "items": {
+  "cap_tine": {"name": "a tine from the stag's cap", "desc": "It came off on a branch, while somebody was running for his life and his supper.", "value": 12},
+  "three_ribbons": {"name": "three ribbons in a knot", "desc": "All three, and home. A hound has had one of them in his mouth.", "value": 10},
+  "good_spoon": {"name": "the good spoon", "desc": "Horn, with a silver rim. It has been laid for somebody who is only washing his hands.", "value": 15},
+  "plate_shard": {"name": "a shard of a white plate", "desc": "One of forty-one. It was dropped at the right moment.", "value": 6}
+ }
+}

@@ -1,0 +1,81 @@
+extends RefCounted
+## A word is no answer. The shadow laid beside the stone is none; laid across it, it is. A foot that stirs breaks a silence. Five steps are
+## not seven. What is asked for is the tale's.
+const END := "one"
+const HOUR := 10.0
+
+
+## A clear hour of the day whose sun has its place beside the stone free, waited for by the day.
+static func _sun(t: Variant, p: Variant, m: PlaceMoment) -> void:
+	for d in 14:
+		for h: float in [9.5, 12.0, 14.5]:
+			await t.to_hour(p, h)
+			await p.frames(40)
+			if m.shines():
+				await p.walk_keys(_behind(m), 0.3, 14.0)
+				if m.shadow_on(m.me()):
+					return
+	print("    no sun, or no room for it, on fourteen days: the sky is %s" % m.sky()["state"])
+
+
+static func _behind(m: PlaceMoment) -> Vector3:
+	return m.stone() + m.sun_at(m.hour()) * clampf(m.long_m(m.hour()) * 0.8, 0.85, 2.2)
+
+
+static func wrong(t: Variant, p: Variant, m: PlaceMoment) -> void:
+	await t.do(p, m, "ask")
+	await t.do(p, m, "say")
+	t._gate("TB1", m.num("heard") == 1 and m.num("wrong") == 1 and m.num("laid") == 0, "a word is no answer", str(m.pm.said.slice(-1)))
+	match m.answer():
+		"shadow":
+			await _sun(t, p, m)
+			await p.walk_keys(m.stone() - m.sun_at(m.hour()) * 1.4, 0.4, 12.0)
+			await p.frames(200)
+			t._gate("TB2", m.num("laid") == 0 and m.held == 0.0, "on the sunny side of him the stone has no shadow on it")
+		"silence":
+			await p.walk_keys(m.stand(), 0.4, 10.0)
+			await t.until(p, func() -> bool: return m.held > 8.0, 14.0)
+			var tried: int = m._tried
+			await p.walk_keys(m.stand() + (m.stand() - m.stone()).normalized() * 0.9, 0.2, 3.0)
+			t._gate("TB2", tried >= 1 and m.held < 1.0 and m.num("laid") == 0, "the voice wants to be spoken to; whoever stirs has broken it", "tried %d times; %s" % [tried, m.pm.said.slice(-1)])
+		"steps":
+			await _walk(t, p, m, 5)
+			t._gate("TB2", m.num("laid") == 0 and m.steps == -1 and not m.has_thing("prints"), "five are not seven", str(m.pm.said.slice(-1)))
+
+
+## From the stone so many steps up the road, and stop.
+static func _walk(t: Variant, p: Variant, m: PlaceMoment, n: int) -> void:
+	await p.walk_keys(m.stand(), 0.4, 10.0)
+	await p.frames(30)
+	var to: Vector3 = m.over(0.0, 0.0, m.local(m.stand()).y + 20.0)
+	for i in 400:
+		if m._went >= (float(n) + 0.35) * m.rule("pace_m") or m.num("laid") != 0:
+			break
+		await p.walk_keys(to, m.flat(m.me(), to) - 0.12, 2.0)
+	await t.until(p, func() -> bool: return m.steps < 0 or m.num("laid") != 0, 5.0)
+
+
+static func half(t: Variant, p: Variant, m: PlaceMoment) -> void:
+	for tries in 4:
+		match m.answer():
+			"shadow":
+				await _sun(t, p, m)
+			"silence":
+				await p.walk_keys(m.stand(), 0.4, 10.0)
+			"steps":
+				await _walk(t, p, m, 7)
+		await t.until(p, func() -> bool: return m.num("laid") != 0, 40.0)
+		if m.num("laid") != 0:
+			break
+	t._gate("TB3", m.num("laid") == 1 and m.ended() == 0, "the thing itself lies on the stone", "%s at %.1f, %.1f m off" % [m.answer(), m.hour(), m.flat(m.me(), m.stone())])
+	await p.press_card("leave")
+	await p.close_all()
+
+
+static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
+	await t.do(p, m, "last")
+	await p.press_card("one")
+
+
+static func after(_t: Variant, _p: Variant, m: PlaceMoment) -> bool:
+	return m.has_thing({"shadow": "outline", "silence": "straw", "steps": "big"}[m.answer()])
