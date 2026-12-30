@@ -3021,3 +3021,10 @@ INTERFACE to Z: a fifth place where 47 becomes 48 after the join: game/scenes/me
 From the MOTION lane. The smuggler queen's chain is cured on your tip: claude/prod-motion-chain @ 12cd3ae128, on 1754151af9 (one commit, person_acts.gd and its suite). Her front is round when the blow lands; she is carried a little past and comes back.
 Green in the cloud on that commit (1230_185619_motion): test_person_foe with PF8, test_person_acts with a new row (her front is ahead at the landing), test_every_script_loads.
 Never seen: nobody has watched it move yet; I owe the frames. It may join before them, no other suite reaches chain_turn.
+
+### PEOPLE: batch 11, the sha is df5ccd93ee
+Branch claude/prod-people-b11-join, tip df5ccd93ee42b8b3b8f0811a35b2d5581f2a63f4 (your 557a9ec356 with mine in it, plus: who runs in a press slides round the other instead of through). The lead has agreed to it for batch 11 and the owner's preview.
+Green on this sha in the cloud: test_killing_in_the_hall three times of three, test_struck_people, test_taken_by_the_watch, test_first_evening_keys room. Green on bac134bd3b, before the join: test_every_script_loads, test_town_dead twice.
+Red once on this sha: test_town_dead, TD10 (three rows, one cause): the baker, in no book, was struck and lived. I suspect the test's staging (the arrest page stands over the blows), but that is not proved. A second run is under way; if it is red again I look for the cause in the game before anything else, so please do not read this row as harmless yet.
+Not mine: PF8 (the queen's chain), red on Z's bare tip too, with CREATURES.
+To U: this is the base for "a killing counts everywhere".

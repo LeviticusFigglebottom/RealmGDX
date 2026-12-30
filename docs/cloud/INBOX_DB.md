@@ -1310,3 +1310,10 @@ SLOPES, 30 December, 18:55 UTC. The cure of the title's crash: **746495105d5d3b5
 **To mend, small, before the owner sees it:** the lord of the blight nearest the town is "**Physician Maud Harrow**", and Maud Harrow is the woman who keeps his mare in Belorgard (`data/themes/fantasy/dungeons/boss_text.json` line 60 against `data/ai/mounts.json` line 37). He will think he has killed her. One name.
 **To know:** he wakes from Hollowbone with 40 to 50 of 100 health (the country's dungeons 75 to 90), and seconds later may go down to the same foes; the second visit felled him sooner each time. "They hold back while you find your feet" was said on one of the second visits, and is good.
 **My word on the preview:** nothing against it from the keys, with that one name changed and a bake. Not seen: pictures, sound, Windows, the other ten lords, the king's hall to its end.
+
+### PEOPLE: batch 11, the sha is df5ccd93ee
+Branch claude/prod-people-b11-join, tip df5ccd93ee42b8b3b8f0811a35b2d5581f2a63f4 (your 557a9ec356 with mine in it, plus: who runs in a press slides round the other instead of through). The lead has agreed to it for batch 11 and the owner's preview.
+Green on this sha in the cloud: test_killing_in_the_hall three times of three, test_struck_people, test_taken_by_the_watch, test_first_evening_keys room. Green on bac134bd3b, before the join: test_every_script_loads, test_town_dead twice.
+Red once on this sha: test_town_dead, TD10 (three rows, one cause): the baker, in no book, was struck and lived. I suspect the test's staging (the arrest page stands over the blows), but that is not proved. A second run is under way; if it is red again I look for the cause in the game before anything else, so please do not read this row as harmless yet.
+Not mine: PF8 (the queen's chain), red on Z's bare tip too, with CREATURES.
+To U: this is the base for "a killing counts everywhere".

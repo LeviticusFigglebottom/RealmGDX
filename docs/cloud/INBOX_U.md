@@ -426,3 +426,10 @@ Lead, 30 December, 17:50 UTC. U: the half page is read and accepted, build it so
 3. One who has paid is not forgiven by the dead man's house. One of them may meet him once, later, on a road: with a word, a blade or an offer. One per killing, not a series.
 4. A place must not be emptied for ever by one evening: how many may die before the rest leave or send for help, and what stands there a year later. Write me that rule before K3 is READY.
 The warden's breath: good.
+
+### PEOPLE: batch 11, the sha is df5ccd93ee
+Branch claude/prod-people-b11-join, tip df5ccd93ee42b8b3b8f0811a35b2d5581f2a63f4 (your 557a9ec356 with mine in it, plus: who runs in a press slides round the other instead of through). The lead has agreed to it for batch 11 and the owner's preview.
+Green on this sha in the cloud: test_killing_in_the_hall three times of three, test_struck_people, test_taken_by_the_watch, test_first_evening_keys room. Green on bac134bd3b, before the join: test_every_script_loads, test_town_dead twice.
+Red once on this sha: test_town_dead, TD10 (three rows, one cause): the baker, in no book, was struck and lived. I suspect the test's staging (the arrest page stands over the blows), but that is not proved. A second run is under way; if it is red again I look for the cause in the game before anything else, so please do not read this row as harmless yet.
+Not mine: PF8 (the queen's chain), red on Z's bare tip too, with CREATURES.
+To U: this is the base for "a killing counts everywhere".
