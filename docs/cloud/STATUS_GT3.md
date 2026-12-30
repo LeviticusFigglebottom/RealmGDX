@@ -1039,3 +1039,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 02:56 UTC: heartbeat (running: 1230_024912_people_gt3 test_valley_town_voices, 1230_024912_people_gt3 test_town_acts; 41 waiting)
 - 2026-12-30 02:58 UTC: 1230_024912_people (ca231694): test_valley_town_voices TV3 red, OLD (86ae59887 and batch 9 the same). test_town_acts, test_said_gestures, test_road_meet, test_road_breaks run or have run.
 - 2026-12-30 02:58 UTC: GT3 takes of 1230_024912_people (ca231694): test_every_script_loads test_wind_mercy_lock test_toast_whole test_whole_notices test_actor_fade_and_stick test_folk_voices test_life_regard test_fix_defeat. Results in RES_1230_024912_people_gt3.md.
+- 2026-12-30 03:15 UTC: heartbeat (running: 1230_024912_people_gt3 test_life_regard, 1229_222413_lead-core_gt3 test_border_walk_2; 35 waiting)
