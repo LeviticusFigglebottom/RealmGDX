@@ -25,6 +25,8 @@ Doors shut by hand are not in the batch 11 join (8622dc8d has no `_work_door`): 
 
 **Red: test_tree_felling TF4, 20 of 21; old in the port** (GT12 has the same row on earlier shas). The walls do what they should (no lane, the tree stands, it is not hewn), but he is not told "no room": the words still shown are those of the tree before. By the code that means the blow of that one swing never came to the tree at all (TreeFelling.blow would either have said it or counted the blow). So the single swing met nothing there, or the ring of walls; a second swing, or a look at what stops it, would tell the two apart.
 
+(Rows on `a5859nok` are a5859c32 with a small change of GT4 for the trial, nothing of it pushed: first without the four lines in place_danger.keeps, then with the one condition in dungeon_bestiary. The count above holds those trials and the runs on 185da893 too.)
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_vault_warden | - | PASS | 143 | 4.7 | 0 | - | a5859c32 |
