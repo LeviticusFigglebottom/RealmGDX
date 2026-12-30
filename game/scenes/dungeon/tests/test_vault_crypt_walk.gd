@@ -35,13 +35,18 @@ func _leg(what: String, there: Callable, not_by: Callable, rise := 4) -> Array:
 	var why := ""
 	var way: Array[Vector3i] = []
 	var held: Array[Vector3i] = []             # where something stood in his way that the stone does not show: he goes round it
-	for _try in 6:
+	var off := 0
+	for _try in 12:
 		way = _way(_on_floor_cell(_cell(hero.global_position)), there, func(c: Vector3i) -> bool: return bool(not_by.call(c)) or held.any(func(h: Vector3i) -> bool: return Vector2(h.x - c.x, h.z - c.z).length() < 7.0), rise)
 		if way.is_empty():
 			return [false, "%s: no way of %d-cell rises from cell %s, held up at %s" % [what, rise, _cell(hero.global_position), str(held)]]
 		why = await _walk(way, rise > 4, 12 + int(way.size() * S / 2.0))
-		if why == "" or hero.is_down():
+		if why == "" or hero.is_down() or _try - off >= 5:
 			break
+		if why == OFF:                          # thrown off it by a blow: from where he stands now, and nothing there is in the way
+			off += 1
+			print("     thrown off the way, at cell %s" % _cell(hero.global_position))
+			continue
 		var c := _cell(hero.global_position)
 		var f := Vector2(-sin(pc.cam_yaw), -cos(pc.cam_yaw)) * 8.0
 		held.append(c + Vector3i(roundi(f.x), 0, roundi(f.y)))
