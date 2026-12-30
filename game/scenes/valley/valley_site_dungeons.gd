@@ -632,10 +632,15 @@ func _as_occupants(slot: int, n: Node3D, prep: Dictionary, ctx: Dictionary) -> v
 ## The assembled level takes the slot: the level that stood there goes, this one enters the tree.
 func _commit(slot: int, root: Node3D, rel: Vector3, prep: Dictionary, ctx: Dictionary) -> void:
 	var site := site_for_slot(slot)
+	var t := Time.get_ticks_usec()
 	unmount(slot)
+	_note("commit: the old one away", t)
+	t = Time.get_ticks_usec()
 	var n: Node3D = ctx.node
 	n.position = rel
 	root.add_child(n)
+	_note("commit: into the tree", t)
+	t = Time.get_ticks_usec()
 	var off: Vector3 = prep.local_off
 	var view: Variant = world.get(&"dungeon_view")
 	var built: Dictionary = prep.built
@@ -658,11 +663,15 @@ func _commit(slot: int, root: Node3D, rel: Vector3, prep: Dictionary, ctx: Dicti
 	if view is InteriorView:
 		(view as InteriorView).blocks[slot] = _whole_things(built, off, root.transform * Transform3D(Basis.IDENTITY, rel), works)
 	slots[slot]["lines"] = _put_ladders(n, built, off)
+	_note("commit: riddles, ladders", t)
+	t = Time.get_ticks_usec()
 	# cloud DB: the level's boss fight, its book, survivor, anchors and other ways out (DbBossLive; none without a boss)
 	var boss := DbBossLive.make(self, slot, prep, site, ctx.bestiary, world.get(&"session"))
 	if boss != null:
 		n.add_child(boss)
 		slots[slot]["boss"] = boss
+	_note("commit: the lord", t)
+	t = Time.get_ticks_usec()
 	var scenes := SiteScenes.make(prep, ctx.bestiary)       # who stood where, doing what, before he came
 	if scenes != null:
 		n.add_child(scenes)
@@ -671,6 +680,7 @@ func _commit(slot: int, root: Node3D, rel: Vector3, prep: Dictionary, ctx: Dicti
 	if posts != null:
 		slots[slot]["posts"] = posts
 		n.add_child(posts)
+	_note("commit: scenes, things, posts", t)
 
 
 ## What the lens lets go whole when it stands before him: the pillars and the things of the puzzles, with what hangs on them.

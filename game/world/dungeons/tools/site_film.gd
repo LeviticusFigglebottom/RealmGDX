@@ -38,6 +38,7 @@ func _initialize() -> void:
 	OS.set_environment("REALM_REGION", "1")
 	AudioServer.set_bus_mute(0, true)
 	create_timer(float(_args.get("watchdog", "840")), true, false, true).timeout.connect(func() -> void:
+		_dear()
 		print("FILM watchdog")
 		OS.kill(OS.get_process_id()))
 	_run.call_deferred()
@@ -549,6 +550,16 @@ func _come_back(room: String) -> void:
 		print("FILM %6.1f s: back in %s after %.0f s of walking" % [_clock, room, _clock - t])
 
 
+## The dearest steps of putting levels up on the main thread.
+func _dear() -> void:
+	if _sd == null:
+		return
+	var by: Array = _sd.step_ms.keys()
+	by.sort_custom(func(x: String, y: String) -> bool: return float(_sd.step_ms[x][2]) > float(_sd.step_ms[y][2]))
+	for k: String in by.slice(0, 8):
+		print("FILM step on the main thread: %-28s %d times, %.0f ms in all, longest %.0f ms" % [k, int(_sd.step_ms[k][0]), float(_sd.step_ms[k][1]), float(_sd.step_ms[k][2])])
+
+
 ## A riddle as he meets it, from the door: before, a wrong bowl, the right ones, what opens.
 func _riddle(room: String) -> void:
 	var a := _lv.player_actor
@@ -736,7 +747,9 @@ func _play() -> void:
 		_lv.action_equip_weapon_in_slot(1, String(_args.get("weapon", "arming_sword")), "iron")
 	if _args.has("sneak"):
 		Input.action_press(&"crouch")
-		await _frames(20)
+		await _frames(40)
+		print("FILM crouch: key down %s, toggled %s, asked of the body %s, swimming %s, keys on %s, muted %s" % [Input.is_action_pressed(&"crouch"), _lv.player_ctrl.input_binder != null and _lv.player_ctrl.input_binder.is_toggle_mode(0, "crouch"),
+			a.want_crouch, a.is_swimming, _lv.player_ctrl.input_enabled, str(_lv.player_ctrl.muted_actions)])
 	print("FILM he goes in with %s in hand, %d health, %s" % [String(_lv.valley_gear.gear.in_hand().base_id) if _lv.valley_gear.gear.in_hand() != null else "nothing", int(a.vitals.max_hp), "crouched" if a.crouched else "upright"])
 	_filming = true
 	_clock = 0.0
@@ -758,10 +771,7 @@ func _play() -> void:
 			i += 1
 	a = _lv.player_actor
 	print("FILM %6.1f s: he fell %d times and drank %d" % [_clock, fell, _drunk])
-	var dear: Array = _sd.step_ms.keys()
-	dear.sort_custom(func(x: String, y: String) -> bool: return float(_sd.step_ms[x][2]) > float(_sd.step_ms[y][2]))
-	for k: String in dear.slice(0, 8):
-		print("FILM step on the main thread: %-28s %d times, %.0f ms in all, longest %.0f ms" % [k, int(_sd.step_ms[k][0]), float(_sd.step_ms[k][1]), float(_sd.step_ms[k][2])])
+	_dear()
 	print("FILM %6.1f s: lord dead %s, he is down %s, health %d" % [_clock, str((_sd.state(SLOT).get("boss") as DbBossLive).finished if _sd.state(SLOT).get("boss") != null else null), str(a.is_down()), int(a.vitals.hp)])
 	await _link("king")
 	await _frames(60)
