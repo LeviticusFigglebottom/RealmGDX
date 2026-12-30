@@ -1,4 +1,11 @@
-# Result 1229_232111_worldgen_gt11 (GT11)
-- branch: claude/prod-worldgen-r29 @ 62c9a3d8
+# Result 1229_232111_worldgen_gt11 (part, 21 to come, 01:54 UTC, by GT11)
+- branch: claude/prod-worldgen-r29 @ 62c9a3d8; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
+- first runs: **1 pass, 0 not**; SCRIPT ERROR lines, all runs: 0
 
-taken by GT11, 00:50 UTC: all suites of the request, and the comparison of the old countries, after 1229_235736_dungeons_hang.
+taken by GT11, 00:50 UTC: all suites of the request, and the comparison of the old countries (B 62c9a3d8 against A 86ae5988, whose sums are GT3's of claude/cloud-gt3-runner).
+
+Still to come: country_sums_B_s1_r0, country_sums_B_s1_r1, country_sums_B_s1_r2, country_sums_B_s6_r0, country_sums_B_s6_r1, test_biome_looks, test_country_holds, test_every_script_loads, test_hamlets_whole, test_parish, test_place_signs, test_place_works, test_quarter_edge, test_quarter_edge_places, test_quarter_things, test_quarters, test_region_plan, test_settlement_animals, test_settlement_dress, test_settlement_planner, test_village_ground
+
+| suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
+|---|---|---|---|---|---|---|---|
+| country_sums_B_s6_r2 | 62c9a3d8 | pass | 103 | 3.3 | 0 | 0 | 2 |

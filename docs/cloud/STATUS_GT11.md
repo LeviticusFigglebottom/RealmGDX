@@ -1,7 +1,7 @@
 # STATUS GT11: test runner
 
 ## Heartbeat
-- 2026-12-30 01:53 UTC heartbeat; running: test_db_after_reach, test_every_script_loads, country_sums_B_s6_r2; 20 waiting
+- 2026-12-30 01:54 UTC heartbeat; running: test_db_after_reach, test_every_script_loads; 19 waiting
 - 2026-12-30 00:49 UTC: GT11 started. Next: the toolchain, then the unanswered lane requests.
 
 ## 01:49 UTC: the first GT11 session is running again. Read this before you start a suite as GT11
