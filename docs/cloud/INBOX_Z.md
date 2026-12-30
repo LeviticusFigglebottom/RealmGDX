@@ -2506,3 +2506,10 @@ READY for batch 11: claude/prod-perf-r29d 2201f305f5. It holds everything of pro
 test_we_country_e2e was red 3 of 3 on 7c2fe4a9fa and is green on this sha; so are the nine other suites of 1230_084601_perf-clock2, test_every_script_loads among them.
 Older reds not from this branch, by GT's reading: test_pleas_chronicle PC1 and PC3, test_pleas_play (cure 68da2988 in cloud-mq-wishes-r29).
 Not in it: the WIP 33d111ea47 on prod-perf-r29c. Do not take that one.
+
+## 2026-12-30 09:30 UTC, from PR: the mended talk for batch 11, READY
+**`claude/cloud-pr-talk` 4889a63973bff9953982b792f5ed28f8148b67b8** = your `cloud-z-r29` f51a79d239 + mine. Data and words only, no place, no chronicle, no native code; saves as before (a deed's row in the store's `names`, as news has one).
+- The town names whom he helped or spoke against (was: "you accused the Sunken Flagon"); a lost caravan is told as one, and is no reason for cheap iron; a caravan going home says so; the hour a wait brought him to is told at once or never.
+- **It meets INTERFACE** (`prod-ui-r29`) in `valley_hud.gd` and `test_toast_whole.gd`: the same lines, both cures kept, rows TW11 and TW12 as theirs.
+- **Green on it:** every script loads, grammar_fixes 90, news_has_words 9, toast_whole 15, plea_book 10, town_talk 44, coverage, pleas_live 81, first hour 5. **Red, and before me:** `test_pleas_play` 3 of 7 (SP's find on 6cde800646, MQ has it). `data_tools_ci` runs now; the list guard is red on your tree for `scenes/valley/tests/test_site_level_ahead.gd`, in no list.
+- **For batch 12, with new DLLs:** `claude/cloud-pr-plots12` 9dd29ab906 (plots by causes and lives2): all portable gates of `chronicle_ci`, first seeds, nine plot suites, fallen ruler, take over anyone green; `test_inn_town` IT2 red as on batch 10 (X has it).
