@@ -573,6 +573,53 @@
           }
         }
       },
+      "outlaw_caster": {
+        "source": "data/ai/combat_enemies.json",
+        "attacks": {
+          "cast": {
+            "windup_f": 78,
+            "active_f": 6,
+            "recover_f": 66,
+            "cue": "light_at_hand",
+            "cue_lead_f": 10,
+            "parryable": false,
+            "blockable": true,
+            "guard_break": false,
+            "heavy": false,
+            "poise": 8,
+            "ranged": true
+          },
+          "strike": {
+            "windup_f": 39,
+            "active_f": 9,
+            "recover_f": 48,
+            "cue": "staff_drawn",
+            "cue_lead_f": 10,
+            "parryable": true,
+            "blockable": true,
+            "guard_break": false,
+            "heavy": false,
+            "poise": 12
+          }
+        }
+      },
+      "townsman": {
+        "source": "data/ai/combat_enemies.json",
+        "attacks": {
+          "strike": {
+            "windup_f": 39,
+            "active_f": 9,
+            "recover_f": 42,
+            "cue": "fist_drawn",
+            "cue_lead_f": 10,
+            "parryable": true,
+            "blockable": true,
+            "guard_break": false,
+            "heavy": false,
+            "poise": 8
+          }
+        }
+      },
       "wolf_alpha": {
         "source": "data/ai/combat_enemies.json",
         "attacks": {

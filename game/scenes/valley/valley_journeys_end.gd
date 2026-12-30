@@ -48,7 +48,8 @@ static func is_over(host: Node) -> bool:
 static func takes(host: Node, plan: Dictionary) -> bool:
 	var s: Variant = host.get(&"session")
 	var gs: Variant = (s as Object).get(&"game_session") if s is Object else null
-	return gs is GameSession and AutosaveManager.is_ironman_session(gs as GameSession) and StringName(plan.get("victor", &"")) != &"brawl"
+	return gs is GameSession and AutosaveManager.is_ironman_session(gs as GameSession) and StringName(plan.get("victor", &"")) != &"brawl" \
+		and StringName(plan.get("outcome", &"")) != &"taken"          # the watch locks him up, it does not kill him
 
 
 static func _has_heir(host: Node) -> bool:
