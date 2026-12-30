@@ -8,6 +8,8 @@ extends RefCounted
 const FROM := 3                          # RegionSwitch: the first country number whose journeys have them
 const IDEAS := {"bearers_fire": 1, "undermining": 1, "pumps": 1}      # idea -> which of its places (the ones looked at)
 
+const ALWAYS := ["bearers_fire"]        # these stand in every such journey, behind another mouth where none leads to their kind
+
 static var planted_nobody := false       # (test: none is placed)
 
 
@@ -36,9 +38,13 @@ static func choose(rows: Array, region_plan: Dictionary, country: int) -> void:
 			# one whose mouth leads there already before one whose mouth only might
 			var c := float(at[sid])
 			if SiteDungeonRoster.kind_of(rec) != kind:
-				if not (draws.get(String(rec.get("poi", "")), {}) as Dictionary).has(kind):
+				var may: Dictionary = draws.get(String(rec.get("poi", "")), {})
+				if may.has(kind):
+					c += 1.0e6
+				elif ALWAYS.has(idea):           # (a journey begun among other towns may have no such mouth in all its country: wizard, seed 1)
+					c += 1.0e7 if may.has("crypt") else 1.0e8
+				else:
 					continue
-				c += 1.0e6
 			if c < cost or c == cost and sid < String(best.get("site_id", "~")):
 				cost = c
 				best = rec

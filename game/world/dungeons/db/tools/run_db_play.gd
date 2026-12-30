@@ -8,6 +8,9 @@ extends SceneTree
 ## own, at any tier.
 ##   godot --headless --fixed-fps 60 --path game --script res://world/dungeons/db/tools/run_db_play.gd -- \
 ##     --kind=crypt --size=den --tier=1 [--cap=<minutes played below, 25>] [--seed=11] [--style=guard|swing]
+##   ... -- --place=bearers_fire [--whole]      a place SiteComposer laid out, where it stands in the journey (SiteMade), nothing put behind
+##     its mouth and nobody set down before it: he asks Marta for rumours, walks out of the village by the roads with W, goes down,
+##     through it to its lord, and out. --whole: his health is given back all the while (the way is asked, not the fight).
 ## Prints one line PLAY_ROW {json}.
 
 const QP := preload("res://tests/qa/qa_play_lib.gd")
@@ -20,6 +23,7 @@ var slot := 1
 var frames_below := 0
 var last_progress := 0
 var _doing := ""
+var whole := false                # --whole
 var style := "guard"               # --style=: "guard" waits behind his guard for the opening, "swing" strikes whenever nothing is on its way
 var _let_be: Dictionary = {}       # foe id -> frames_below until which he leaves it (he cannot get at it)
 var out := {fights = 0, falls = 0, killed_by = [], found = [], no_words = 0, step_fallbacks = 0, lost_s = 0.0, prompts = {}, puzzles_seen = 0, secrets = 0,
@@ -87,6 +91,8 @@ func _step(n := 1) -> void:
 	for _i in n:
 		await p.frames(1)
 		frames_below += 1
+		if whole and p.v.player_actor.downed_t < 0.0:
+			p.v.player_actor.vitals.hp = p.v.player_actor.vitals.max_hp
 		if frames_below % 600 == 0:
 			print("PLAY_AT %.1f min (%d s of real time, frame %.0f ms, physics %.0f ms) level %d, %s, health %.0f, swings %d, falls %d" % [frames_below / 3600.0, Time.get_ticks_msec() / 1000,
 				Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
@@ -106,32 +112,46 @@ func _run() -> void:
 	var vw: ValleyWorld = p.v.world
 	vw.arrival_timeout_s = 280.0
 	var ent := {}
+	var place := _arg("place")
+	whole = OS.get_cmdline_user_args().has("--whole")
+	var since := Time.get_ticks_msec()               # (on a slow machine the country is still being laid when the first frames are over)
+	while vw.region != null and vw.region.design.entrances.is_empty() and Time.get_ticks_msec() - since < 240000:
+		await p.frames(10)
+	print("PLAY_MOUTHS after %d s: %s" % [(Time.get_ticks_msec() - since) / 1000, (vw.region.design.entrances.map(func(e: Dictionary) -> String: return "%s %s" % [e["plan_site"], e.get("made", "")]) if vw.region != null else "no country")])
 	for e: Dictionary in vw.region.design.entrances if vw.region != null else []:
-		if int(e["slot"]) == slot:
+		if int(e["slot"]) == slot if place == "" else String(e.get("made", "")).contains(place):
 			ent = e
 	if ent.is_empty():
 		print("PLAY_FAIL no mouth")
 		quit(1)
 		return
+	if place != "":
+		slot = int(ent["slot"])
+		await _hear()
 	# the kind and size asked for, behind this mouth
 	var roster: Dictionary = p.v.session.ensure_site_dungeon_roster(vw.region.design.plan)
 	var sid := ""
 	for id: Variant in (roster.slots_by_site_id as Dictionary).keys():
 		if int(roster.slots_by_site_id[id]) == slot:
 			sid = String(id)
+	var plan: Dictionary = (roster.plans_by_site_id as Dictionary).get(sid, {})
 	var rec := SiteDungeonRecord.from_dict({site_id = sid, seed = 7000 + int(_arg("seed", "11")) * 131, kind = kind, tier = tier, size = size})
 	rec["size"] = size                         # (from_dict keeps no size; a record's own size wins: SiteSize.band_of)
-	var plan := SiteDungeonPlanner.plan(rec, DungeonRoster.resolve_knobs({}))
-	(roster.plans_by_site_id as Dictionary)[sid] = plan
-	sd = vw.site_dungeons
-	if sd != null:
-		sd._drain(slot)
-		sd.unmount(slot)
+	if place == "":
+		plan = SiteDungeonPlanner.plan(rec, DungeonRoster.resolve_knobs({}))
+		(roster.plans_by_site_id as Dictionary)[sid] = plan
+		sd = vw.site_dungeons
+		if sd != null:
+			sd._drain(slot)
+			sd.unmount(slot)
 	# up to the mouth by W, down by E
 	var m: Vector2 = ent["mouth"]
 	var to_arch := ((ent["pos"] as Vector2) - m).normalized()
-	var from := m - to_arch * 15.0
-	vw.teleport_player(p.v.player_actor, Vector3(from.x, vw.ground_y_at(from.x, from.y) + 0.4, from.y))
+	if place == "":
+		var from := m - to_arch * 15.0
+		vw.teleport_player(p.v.player_actor, Vector3(from.x, vw.ground_y_at(from.x, from.y) + 0.4, from.y))
+	else:
+		await _by_road(vw.region.design, m)
 	var t0 := Time.get_ticks_msec()
 	while vw.is_held(p.v.player_actor) and Time.get_ticks_msec() - t0 < 300000:
 		await p.frames(1)
@@ -447,7 +467,9 @@ func _use(id: String, kind: String) -> void:
 		(m.read as Dictionary)[id] = true
 		if id.begins_with("puzzle:"):
 			out.puzzles_seen = int(out.puzzles_seen) + 1
-			for _k in 14:                          # the key alone: look, then strike it where it can be forced
+			if _arg("place") != "":
+				await _riddle(id.substr(7))
+			for _k in 14 if _arg("place") == "" else 0:                          # the key alone: look, then strike it where it can be forced
 				if bot.save.is_puzzle_solved(bot.site_id, id.substr(7)) or p.hud_prompt() == "":
 					break
 				await p.key("E")
@@ -789,3 +811,141 @@ func _finish(kind: String, size: String, tier: int, plan: Dictionary) -> void:
 	print("PLAY_ROW " + JSON.stringify(out))
 	p.finish()
 	quit(0)
+
+
+# ------------------------------------------------------------------ a composed place, from the village (--place)
+
+## Up to Marta by the keys, and "Rumours?" as often as she has something new: what she said, and the marks it left on his map.
+func _hear() -> void:
+	const MARTA := "marta_quillfeather"
+	var a: ValleyResidents.Agent = p.v.ai_director.residents.agent(MARTA)
+	var book := RumourBook.of(p.v.session)
+	if a != null:
+		out["to_marta"] = await p.go(a.pos, 1.3, false)
+		p.look_at(a.pos)
+		await p.frames(4)
+		await p.key("E")
+		await p.frames(6)
+		var talk := ValleyTalk.of(p.v)
+		if talk.is_open() and talk.panel != null:
+			for b: Button in talk.panel.choice_buttons():
+				if String(b.get_meta(&"choice_id", "")) == "topic:rumours" and not b.disabled:
+					b.pressed.emit()
+					break
+			await p.frames(6)
+		await p.close_all()
+	out["told"] = book.open_rumours(p.v.local_slot).map(func(r: Dictionary) -> String: return "%s | %s | %s" % [r["text"], r["way"], r["subject"]])
+	print("PLAY_TOLD %s" % str(out["told"]))
+
+
+## Out of the village and along the roads to `to`: the shortest way over their points, W held, the camera on the next one.
+func _by_road(design: RegionDesign, to: Vector2) -> void:
+	var pts: Array[Vector2] = []
+	var cells := {}
+	for i in design._sax.size():
+		var a := Vector2(design._sax[i], design._saz[i])
+		var b := Vector2(design._sbx[i], design._sbz[i])
+		var n := maxi(1, ceili(a.distance_to(b) / 4.0))
+		for k in n + 1:
+			var q := a.lerp(b, float(k) / n)
+			var c := Vector2i((q / 5.0).floor())
+			if not cells.has(c):
+				cells[c] = []
+			(cells[c] as Array).append(pts.size())
+			pts.append(q)
+	var here := Vector2(_me().x, _me().z)
+	var first := 0
+	var last := 0
+	for i in pts.size():
+		if pts[i].distance_squared_to(here) < pts[first].distance_squared_to(here):
+			first = i
+		if pts[i].distance_squared_to(to) < pts[last].distance_squared_to(to):
+			last = i
+	var star := AStar2D.new()
+	for i in pts.size():
+		star.add_point(i, pts[i])
+	for i in pts.size():
+		var c := Vector2i((pts[i] / 5.0).floor())
+		for dx in range(-1, 2):
+			for dz in range(-1, 2):
+				for j: int in cells.get(c + Vector2i(dx, dz), []):
+					if j > i and pts[i].distance_to(pts[j]) < 5.0:
+						star.connect_points(i, j)
+	var way := star.get_point_path(first, last)
+	var t0 := p.tick()
+	var how := {}
+	var m := 0.0
+	var i := 0
+	while i < way.size():
+		i = mini(i + 3, way.size())
+		var q := way[i - 1]
+		m += Vector2(_me().x, _me().z).distance_to(q)
+		var got := (await p.go(Vector3(q.x, 0.0, q.y), 2.0, true)).get_slice("(", 0)
+		how[got] = int(how.get(got, 0)) + 1
+		if p.v._is_any_modal_open():
+			await p.close_all()
+	out["road"] = {points = way.size(), metres = roundi(m), how = how, left_m = roundi(Vector2(_me().x, _me().z).distance_to(to)), minutes = p.tick() - t0}
+	print("PLAY_ROAD %s" % str(out["road"]))
+
+
+## A riddle worked thing by thing by who has understood it: to where the key means that thing and no other, a look, and E.
+func _riddle(pid: String) -> void:
+	var pz := SiteLive.puzzle_of(bot.plan, pid)
+	var st := sd.puzzle_stage(slot)
+	if st == null or not st.has_puzzle(pid):
+		return
+	for _k in 60:
+		var s := st.state_of(pid)
+		if bool(s.solved):
+			break
+		var way := SitePuzzleHands.way_from(pz, s)
+		if way.is_empty() and String(pz.model) == "push":
+			way = [["winch0", Vector2.ZERO]]
+		if way.is_empty() or not await _hand(pid, String(way[0][0]), way[0][1]):
+			print("PLAY_RIDDLE %s %s stands at %s" % [pid, String(pz.family), str(way.slice(0, 2))])
+			break
+	print("PLAY_RIDDLE %s %s solved %s" % [pid, String(pz.family), str(st.state_of(pid).solved)])
+
+
+func _hand(pid: String, id: String, side: Vector2) -> bool:
+	var st := sd.puzzle_stage(slot)
+	if id.begins_with("plate"):
+		return await _keys_to(st.thing_at(pid, id), 0.2)
+	var full := "%s/%s" % [pid, id]
+	var pts := st.points()
+	if not pts.has(full):
+		return false
+	var at: Vector3 = pts[full]
+	bot._dirty = true
+	bot._refresh()
+	var fl := bot._flood_from(bot._key_of(_me()))
+	var near: Array = []
+	for k: Vector3i in (fl.dist as Dictionary).keys():
+		var off := bot._world_of(bot._nodes[k]) - at
+		if absf(off.y) > 1.2:
+			continue
+		off.y = 0.0
+		if off.length() < SitePuzzleStage.REACH_M - 0.3 and (side == Vector2.ZERO or Vector2(off.x, off.z).normalized().dot(side) > 0.85):
+			near.append([absf(off.length() - 0.75) + 0.01 * float((fl.dist as Dictionary)[k]), k])
+	near.sort_custom(func(x: Array, y: Array) -> bool: return float(x[0]) < float(y[0]) or float(x[0]) == float(y[0]) and str(x[1]) < str(y[1]))
+	var tried := 0
+	for row: Array in near:
+		var w := bot._world_of(bot._nodes[row[1]])
+		var look := (at - w) * Vector3(1, 0, 1)
+		if String(sd.nearest_use(slot, w, p.v.local_slot, false, look).get("id", "")) != "h|" + full:
+			continue
+		tried += 1
+		if tried > 4:
+			break
+		if not await _walk({goal = row[1], fl = fl, id = full, kind = "thing"}):
+			return await _fight()
+		p.look_at(at)
+		await _step(6)
+		if p.hud_prompt() == "":
+			continue
+		var was := str(st.state_of(pid))
+		await p.key("E")
+		await _step(12)
+		if str(st.state_of(pid)) != was:
+			return true
+	return false

@@ -399,7 +399,7 @@ func _initialize() -> void:
 	var bg2 := fnt.windup(6, 0.6, false)
 	_ok([dk1, dk2, bg1, bg2].all(func(w: Dictionary) -> bool: return (w.into as Dictionary).is_empty()), "BU14 none in the dark, none where the place is for beginners")
 	# ---------------------------------------------------------------- BU42: learn, use, change
-	var lords := (DbBossBook.data().bosses as Array).filter(func(b: Dictionary) -> bool: return b.has("hall"))
+	var lords := (DbBossBook.data().bosses as Array).filter(func(b: Dictionary) -> bool: return b.has("hall") and (b.hall as Dictionary).has("phases"))      # (the barrow king fights in his hall by his own parts)
 	var odd: Array = []
 	for b: Dictionary in lords:
 		odd.append_array(DbBossBook.learn_use_change(b))
