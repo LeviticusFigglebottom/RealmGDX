@@ -84,3 +84,5 @@ SK FINESSE: 11/12 passed
 test_overhaul_p2_perf_and_viewmodel: one row, dll.realm_voxel_bin_mirror_identical, and it is not this lane's. The committed game/bin/realm_voxel.windows.template_release.x86_64.dll was built anew on 23 December (dd69cb88), its copy in game_bin/ is still that of 18 December (4b832a67). The two differ in the same way on cloud-z-r29, cloud-au-r29, prod-slopes-r29, prod-ui-r29, prod-nature-b11 and prod-motion-r29. The game loads game/bin, so no player meets it; copying the file over (on the PC) turns the row green.
 
 test_overhaul_p6b_live_combat: the one row P6B-03 (subviewports=1, none wanted) was red before this lane's commits as well (hub: 160fd36d, a95d2953, 0e608064 are red in this suite).
+
+test_sk_finesse: 11 of 12, the same row beside others and alone, and it is the test's own fault. FIN4 asks that the toast equals the line call_far of mounts.json; valley_mounts.gd:1173 now adds a second sentence to it ("Maud's lads at Harrow's Stable fetch strays, ..."). The game does what the row is about: the horse stays idle, 232 m, x1.00. The test should ask that the toast begins with that line.
