@@ -16,9 +16,8 @@
 - Limits: the beast's body is the great boar's, smaller and recoloured; no errand can ask for one kind of beast.
 
 **What ran, on 75d8dcc571** (the sha above adds two lines to a document):
-- `data_tools_ci` 112 of 112. 44 Godot suites named by hand: the second theme's 13, the mod kit's 10, and neighbours (saves, menus, pages, town dead, throwing, gear, wolves). **41 green.**
+- `data_tools_ci` 112 of 112. 44 Godot suites named by hand: the second theme's 13, the mod kit's 10, and neighbours (saves, menus, pages, town dead, throwing, gear, wolves). **42 green**, `test_site_kept` among them (40 minutes: it needs `--timeout 3000`).
 - **Two red, and red the same way on the untouched base 2d2800f270:** `test_data_packs` (the shipped cache, waits for your bake; same key) and `test_pages_after_load` PG2 (the weather turns between its two looks).
-- **One not ended:** `test_site_kept` is green to KE5 and still in KE6 after more than 40 minutes on this box. T's change in `site_kept.gd` acts only when a dungeon's kind is not there any more. Please let a runner take it.
 - **Not run:** the full list, anything on a GPU.
 
 **Tests T changed:** `test_camp_pay_e2e` (F1 has two pages; fewer rules are offered; six reds of the base are green), `test_pack_preset_off_e2e` and `test_pack_story_play` M1 (it counts the story files instead of a fixed eight).
@@ -27,7 +26,7 @@
 
 **Traps:** `test_camp_wild_e2e` about 6 minutes, `test_pack_whole_e2e` 13 (`--timeout 1800`). A doorway of a cone or dome lower than a person needs `door_hide`. The aim of a thrown spear holds only while he stays crouched.
 
-**Next for T, in order:** (1) `test_site_kept` read when it ends; (2) a goal kind for a beast, so that a mod's errand can ask for one; (3) a weapon look of the theme's own once the PC has bodies.
+**Next for T, in order:** (1) a goal kind for a beast, so that a mod's errand can ask for one; (2) a weapon look of the theme's own once the PC has bodies.
 
 ## 25 December, 18:52 UTC
 **READY for Z: `claude/cloud-t-country2` 04a222f6c279e5bcbcd6ca53d8d50c2107b692fb** (holds 9356d50f3; adds tests, tools and one line in `collision_stream.gd`: a room begun with no player in it kept floor without collision). What ran and what did not: INBOX_Z, 18:52 and 17:42. No `chronicle/`, no DLL, no golden, no cache.
