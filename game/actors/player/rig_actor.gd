@@ -527,7 +527,10 @@ func execute(cmd: GameCommand) -> void:
 			want_crouch = bool(a.get("on", false))
 		&"sit":
 			if not is_down() and not is_riding():      # a rider is astride, not sitting (dismount to sit)
-				sitting = StringName(a.get("pose", &""))
+				var pose := StringName(a.get("pose", &""))
+				if bench == null and (pose == &"") != (sitting == &""):      # (a bench is heard from BenchSeat)
+					noise.emit(&"rises" if pose == &"" else &"sits", global_position)
+				sitting = pose
 		&"attack_press":
 			_press_attack(StringName(a.get("dir", &"auto")))
 		&"attack_release":
@@ -3498,19 +3501,20 @@ func yield_to(to: int) -> void:
 		return
 	if fsm.yield_():
 		yielded = true
+		noise.emit(&"yield", global_position)
 		if to == 0 and Engine.get_physics_frames() - _last_hitter_at <= YIELD_FOE_FRAMES:
 			var foe := find_actor(_last_hitter)
 			to = _last_hitter if foe != null and not foe.is_down() else 0
 		if to == 0:
 			return
 		deeds.emit(CombatDeeds.YIELD, actor_id, [to] if to != 0 else [], global_position, {witnesses = _witnesses([to])})
-		noise.emit(&"yield", global_position)
 
 
 ## Takes the surrender back: on his feet again, and whoever fought him may go on.
 func rise() -> void:
 	if yielded and not dead:
 		yielded = false
+		noise.emit(&"rises", global_position)
 		fsm.revive()
 
 

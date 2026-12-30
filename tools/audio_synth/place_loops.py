@@ -765,6 +765,20 @@ def lair_breath(n: int, r: Rng) -> np.ndarray:                  # something larg
     return hall(0.35 * a * inn[:, None] + b * (ex * rat)[:, None] + 0.10 * noise(n, r, "brown", 40, 300), 2.2, 0.5, r, 1500.0)
 
 
+def sleepers(n: int, r: Rng) -> np.ndarray:                     # four who sleep in one room, none in step: in through the nose, out through the mouth, one of them rough
+    t = np.arange(n) / SR
+    out = 0.05 * noise(n, r, "brown", 50, 260)
+    for period, pan, loud, nose, mouth, rough in ((4.1, -0.7, 1.0, 1150, 430, 0.0), (4.9, 0.55, 0.8, 980, 360, 0.0), (3.6, 0.1, 0.55, 1400, 520, 0.0), (5.6, -0.25, 0.9, 820, 250, 0.75)):
+        u = (t / period + r.uniform(0, 1) + 0.06 * np.sin(TAU * t / r.uniform(13, 21))) % 1.0
+        inn = np.where(u < 0.36, np.sin(math.pi * u / 0.36), 0.0) ** 1.5
+        ex = np.where((u > 0.42) & (u < 0.86), np.sin(math.pi * (u - 0.42) / 0.44), 0.0) ** 1.2
+        a = np.mean(shape(noise(n, r, "pink", 300, 3200, 0.2), lambda f, q, c=nose: peak(f, c, 3)), axis=1)
+        b = np.mean(shape(noise(n, r, "pink", 90, 1500, 0.2), lambda f, q, c=mouth: peak(f, c, 2.5)), axis=1)
+        flap = 1.0 - rough * (0.5 + 0.5 * np.sin(TAU * 27.0 * t + 3.0 * slow(n, r, 2.0)))      # the soft palate, twenty odd times a second
+        g.add_mono(out, loud * slow(n, r, 0.15, 0.6, 1.0) * (0.4 * a * inn * flap + b * ex), 0, pan)
+    return hall(out, 0.9, 0.25, r, 2600.0)
+
+
 def burrow(n: int, r: Rng) -> np.ndarray:                       # small busy hands in the next tunnel, earth that trickles
     dig = np.clip(slow(n, r, 2.4, -0.3, 1), 0, 1) * np.clip(slow(n, r, 0.25, -0.7, 1), 0, 1)
     y = noise(n, r, "pink", 300, 2300, 0.5) * dig[:, None]
@@ -846,5 +860,6 @@ LOOPS: dict[str, tuple] = {
     "drowned": (33.4, -30, drowned, "deep water pressing on all sides"),
     "arcane": (25.8, -31, arcane, "the hum of a wizard's tower"),
     "lair_breath": (42.0, -30, lair_breath, "something large asleep in the next hall"),
+    "sleepers": (43.0, -34, sleepers, "a few who sleep in one room, each at his own breath"),
     "burrow": (22.8, -31, burrow, "small hands digging in the next tunnel"),
 }

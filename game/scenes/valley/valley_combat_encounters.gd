@@ -659,6 +659,7 @@ func _spawn_humanoid_fighter(parent: Node3D, p_spec: Dictionary) -> Dictionary:
 	elif kind in ["soldier", "chief"]:
 		actor.victor_kind = &"soldier"
 	actor.mortal = bool(spec.get("mortal", false))
+	actor.anim_event.connect(_on_body_beat.bind(actor))
 	actor.place(pos, 0.0)
 	actor.vitals.max_hp = float(spec.get("hp", 80.0))
 	actor.vitals.hp = float(spec.get("hp", 80.0))
@@ -1595,6 +1596,8 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 			target["blocking"] = false
 			target["aggro"] = false
 			_release_tokens(tid)
+			if not staggered:                    # (who reels is heard already, CombatImpactFeel.stagger_voice)
+				WorldAudioBridge.told(get_parent(), "body.struck_down", (target["pos"] as Vector3) + Vector3.UP * 1.5)
 			if body != null:
 				body.knock_down(Vector3(hit_dir.x, 0.0, hit_dir.z))
 		elif kind != "duelist" and float(target["hp"]) <= 0.0:
@@ -1928,6 +1931,19 @@ func _others_blow(result: String, material: String, at: Vector3) -> void:
 		"parried": (br as WorldAudioBridge).on_combat_parry(&"blade", at)
 		"blocked", "guard_break": (br as WorldAudioBridge).on_combat_block(material, at, result == "guard_break")
 		"hit", "downed", "killed": (br as WorldAudioBridge).on_combat_hit(material, at)
+
+
+## A body strikes the ground, at the moment its fall ends (RigAnimator, body_fall). Whoever lies there out of a save fell before:
+## he is laid down first and counted among the fallen after (TownDead._lay).
+func _on_body_beat(kind: StringName, _info: Dictionary, actor: EncounterActor) -> void:
+	if kind != &"body_fall" or not is_instance_valid(actor):
+		return
+	if not _fighters.any(func(f: Dictionary) -> bool: return is_same(f.get("actor"), actor) and String(f["state"]) in ["floored", "defeated"]):
+		return
+	var host := get_parent()
+	var hero: Variant = host.get(&"player_actor") if host != null else null
+	if hero is Node3D and is_instance_valid(hero) and (hero as Node3D).global_position.distance_to(actor.global_position) <= OTHERS_M:
+		WorldAudioBridge.told(host, "body.falls", actor.global_position + Vector3.UP * 0.2)
 
 
 func _report_blow(info: Dictionary, src: Dictionary, source: String) -> void:

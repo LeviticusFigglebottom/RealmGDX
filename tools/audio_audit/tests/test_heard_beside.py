@@ -1,5 +1,6 @@
 """heard_beside.py: what the game asks for must have a file and come through the music and the rain; each check with a planted fault."""
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -85,9 +86,13 @@ def test_rows_files_are_json_objects():
 
 
 def called(when: str, code: str) -> bool:
-    """Whether some line of the game names the deed: whole ("site.key") or by its beginning with the rest joined on ("shove." +)."""
+    """Whether the game names the deed: whole ("site.key"), or by its beginning with the rest joined on, and then only in a line
+    that asks the bridge (told, told_loop, deed, deed_loop). Another table's words may begin alike."""
+    if f'"{when}"' in code:
+        return True
     parts = when.split(".")
-    return any(f'"{w}"' in code for w in [when] + [".".join(parts[:i]) + "." for i in range(1, len(parts))])
+    heads = [re.escape(".".join(parts[:i]) + ".") for i in range(1, len(parts))]
+    return bool(heads) and re.search(r'\b(?:told|told_loop|deed|deed_loop)\([^\n]*"(?:' + "|".join(heads) + r')"', code) is not None
 
 
 # Tables of which the game reads the deeds' names: DbBossLive._hear, LordVoices. Never deeds.json itself.
@@ -100,3 +105,6 @@ def test_every_deed_is_asked_for_by_the_game():
     lost = [r["when"] for r in hb.rows_of(ROOT) if "when" in r and not called(r["when"], code)]
     assert not lost, lost
     assert not called("unheard.of.deed", code), "planted: a deed nobody asks for is found"
+    assert not called("no.such.deed", code), "planted: a deed nobody asks for is found"
+    assert not called("no.such.deed", 'var body := TownSchools.word("no." + no)'), "planted: another table's words are no call"
+    assert called("light.out.torch", 'WorldAudioBridge.told(host, "light.out." + kind)')

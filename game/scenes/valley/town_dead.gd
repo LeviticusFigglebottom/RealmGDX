@@ -127,7 +127,7 @@ func died(r: Dictionary) -> void:
 	f["corpse_t"] = LIES_ON
 	bodies[a.key] = f
 	_tf.rows.erase(a.eid)
-	_tf._alarm(rec, a)
+	_tf._alarm(rec, a, true)
 	_home(a)
 
 
@@ -260,6 +260,7 @@ func search(key: String) -> bool:
 		return false
 	d["searched"] = true
 	var lv := _tf.valley()
+	WorldAudioBridge.told(lv, "hand.takes")
 	var s := _tf._store()
 	var pid := int(s.call(&"person_by_key", StringName(key)))
 	var coin := int(s.get(&"persons")[pid].wealth) / E.FX_ONE if pid != 0 else 0

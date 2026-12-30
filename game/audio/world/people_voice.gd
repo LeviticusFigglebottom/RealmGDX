@@ -48,6 +48,7 @@ var _begun := 0                            # sounds begun in this frame
 var _wait := 0.0
 var _half: Dictionary = {}                 # who -> the half cycle of his gait he was in
 var _hand: Dictionary = {}                 # who -> [pose, time in it]
+var _sat: Dictionary = {}                  # who, near him -> whether they sat at the last look
 var _bouts: Dictionary = {}                # workplace -> when its next bout begins
 var _throat: Dictionary = {}               # throat's number -> when it last spoke
 var _voice_at := 0.0
@@ -378,13 +379,14 @@ func tick(dt: float, f: SoundFacts) -> void:
 		if ws != null and ws.host != null and not ears_off:
 			ears.read(ws.host, f, cfg)
 		_door_steps()
+		_seats()
 		_crowd(f)
 		_work_behind_walls()
 		_bells(f)
 		_host(f)
 		_ways(f)
-		_arrows()
 		_matter()
+	_arrows()                                   # every frame: from near by an arrow is in the ground before the ears look again
 	_feet(dt)
 	_hands(dt)
 	_wild_swing()
@@ -528,8 +530,8 @@ func ground_at(at: Vector3, told := "dirt") -> String:
 		above = float(v[2])
 	elif facts.place != SoundFacts.DUNGEON and ws != null and ws.host != null and ws.host.get(&"world") is ValleyWorld:
 		var w := ws.host.get(&"world") as ValleyWorld
-		surf = ValleyGround.surface_at(w, at)
-		mat = w.ground_mat_at(at.x, at.z)
+		surf = ValleyGround.underfoot(w, at)
+		mat = w.ground_mat_at(at.x, at.z) if surf != VoxelPalette.Surface.WOOD else -1      # (boards: what lies under them is not trodden)
 		above = at.y - w.ground_y_at(at.x, at.z)
 	if surf < 0:
 		return told
@@ -681,6 +683,27 @@ func _door_steps() -> void:
 	ears.doors.clear()
 
 
+## Who sits down on a bench near him, or gets up from one: one in a look, so that an hour that is slept away is no clatter.
+func _seats() -> void:
+	var now_sat: Dictionary = {}
+	var told := false
+	for a: Object in ears.folk:
+		if not is_instance_valid(a):
+			continue
+		var p: Vector3 = a.get(&"pos")
+		if p.distance_to(facts.pos) > float(cfg.get("seats_m", 9.0)):
+			break
+		if not a.get(&"seated") is bool:                 # (the country's townsfolk have no such word)
+			continue
+		var id := int(a.get(&"eid"))
+		var sits := bool(a.get(&"seated"))
+		now_sat[id] = sits
+		if _sat.has(id) and bool(_sat[id]) != sits and not told and ws != null and ws.host != null:
+			told = true
+			WorldAudioBridge.told(ws.host, "seat.takes" if sits else "seat.lets_go", p + Vector3.UP * 0.45)
+	_sat = now_sat
+
+
 ## He goes under ground or comes up again: what closes behind him, by what the place is.
 func _ways(f: SoundFacts) -> void:
 	var was := _was_place
@@ -753,6 +776,9 @@ func _arrows() -> void:
 	for p: Variant in both:
 		if is_instance_valid(p) and p is RangedArrowProjectile and not (p as RangedArrowProjectile).impacted.is_connected(_on_arrow):
 			(p as RangedArrowProjectile).impacted.connect(_on_arrow)
+			var there := p as RangedArrowProjectile
+			if there.state == RangedArrowProjectile.State.LODGED and there.flight_time < 0.2 and not there.last_hit_info.is_empty():
+				_on_arrow(there.last_hit_info)          # shot at a wall before him: it struck before anybody could listen
 
 
 func _on_arrow(hit: Dictionary) -> void:

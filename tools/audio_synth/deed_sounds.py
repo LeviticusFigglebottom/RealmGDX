@@ -560,6 +560,38 @@ def ladder_slides(n, rng):
     return (breath(n, rng, 260, 1300) + 0.45 * breath(n, rng, 1300, 5200)) * flut * (1 + 0.15 * np.sin(2 * math.pi * 9.7 * t)) + 0.3 * grit(n, rng, 900, 4200, 500), None
 
 
+# ------------------------------------------------------------------ a bench and who sits on it (the Flagon's hall)
+
+SEAT = [(118, 0.05, 1.0), (207, 0.042, 0.8), (331, 0.03, 0.55), (548, 0.02, 0.35), (890, 0.012, 0.2)]
+
+
+def bench_takes(n, rng):
+    """Somebody lets himself down on an oak bench: thighs in wool meet the plank (broad and soft, no knock), the plank bends
+    and answers low, choked by the body that lies on it; then the pegged legs take the load and give one short creak."""
+    x = np.zeros(n)
+    put(x, ps.burst(0.12, 220, 1900, 0.028, rng, 0.008, "pink"), 0.0, 0.9)
+    put(x, ps.thud(172, 118, 0.11, rng, 1.5, 0.2), 0.004, 0.45)
+    put(x, tone(int(0.3 * SR), SEAT, rng, rng.uniform(1.0, 1.12), 0.7), 0.008, 0.6)
+    s = rng.uniform(0.13, 0.19)
+    m = int(s * SR)
+    creak = groan((m + 0.5) / SR, [(0, rng.uniform(34, 46)), (1, 19)], BEAM, rng, 0.4)[:m]
+    put(x, creak * ramp(m, (0, 0), (0.2, 1), (1, 0)), rng.uniform(0.1, 0.14), 0.3)
+    put(x, ps.burst(0.12, 900, 4200, 0.04, rng, 0.02, "pink"), 0.16, 0.12)            # the cloth settles
+    return x, 0.06
+
+
+def bench_lets_go(n, rng):
+    """He gets up: the joints creak back first, faster as the load leaves them, his clothes come off the wood with a rub, and
+    the freed plank springs back and rings a little longer and higher than it did under him."""
+    x = np.zeros(n)
+    m = int(rng.uniform(0.15, 0.2) * SR)
+    creak = groan((m + 0.5) / SR, [(0, 21), (1, rng.uniform(44, 58))], BEAM, rng, 0.4)[:m]
+    put(x, creak * ramp(m, (0, 0), (0.5, 1), (1, 0)), 0.0, 0.32)
+    put(x, ps.burst(0.2, 700, 4600, 0.06, rng, 0.05, "pink"), 0.06, 0.4)
+    put(x, tone(int(0.3 * SR), SEAT, rng, rng.uniform(1.25, 1.4), 1.2), 0.2, 0.5)
+    return x, 0.06
+
+
 # ------------------------------------------------------------------ the lantern in the hand (claude/prod-light)
 
 def lantern_lit(n, rng):
@@ -622,6 +654,8 @@ CUES = {
     **several("rung_iron", 4, (rung_iron, 0.34, -26.0, "actor", "A hand and a sole on a wet iron rung")),
     **several("rope_grip", 3, (rope_grip, 0.34, -28.0, "actor", "A hand closes on a hemp rope and it takes his weight")),
     "ladder_slides": (ladder_slides, 3.3, -27.0, "actor", "Palms and soles slide down a ladder's rails, a loop"),
+    **several("bench_takes", 3, (bench_takes, 0.42, -26.0, "actor", "Somebody sits down on an oak bench, the plank takes him and a joint creaks")),
+    **several("bench_lets_go", 3, (bench_lets_go, 0.5, -28.0, "actor", "Somebody gets up from an oak bench, a joint creaks and the plank springs back")),
     "lantern_lit": (lantern_lit, 0.5, -28.0, "dungeon", "A lantern's glass door, a flint, a small wick takes"),
     "lantern_out": (lantern_out, 0.5, -30.0, "dungeon", "A lantern's door, a breath, the wick goes out"),
     "roof_grit": (roof_grit, 4.1, -23.0, "dungeon", "Grit and dust run out of a roof that will fall, small stones tick on the flags, a loop"),
@@ -636,7 +670,7 @@ CUES = {
 # Low cut in dB below 150 Hz. A blow's first measure had nine tenths of its energy under 120 Hz, which a small loudspeaker
 # does not give at all: what tells wood from earth from a shield stands between 200 and 3000 Hz. Great falls keep theirs.
 LEAN = {"axe_tree": 14, "tree_creaks": 5, "tree_goes": 3, "tree_crash": 5, "tree_trim": 12, "bite_hide": 12, "horse_throws": 6, "rider_thrown": 9, "shove_board": 10, "shove_hands": 11,
-        "earth_bites": 7, "earth_lets_go": 5, "beast_falls": 4, "beast_drops": 8, "hand_tilt": 9, "hand_wheel": 5, "hand_lever": 9, "hand_strain": 11, "hand_peg": 6, "rung_wood": 6, "rung_iron": 6,
+        "earth_bites": 7, "earth_lets_go": 5, "beast_falls": 4, "beast_drops": 8, "hand_tilt": 9, "hand_wheel": 5, "hand_lever": 9, "hand_strain": 11, "hand_peg": 6, "rung_wood": 6, "rung_iron": 6, "bench_takes": 13, "bench_lets_go": 5,
         "roof_grit": 12, "pillar_cracks": 7, "pillar_goes": 5, "blow_dead": 10, "beast_leaps": 5, "wings_great": 4}
 
 

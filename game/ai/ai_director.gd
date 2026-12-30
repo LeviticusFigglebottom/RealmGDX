@@ -502,9 +502,10 @@ func tick(dt: float, in_dungeon: bool = false) -> void:
 		pts.append(a.global_position)
 		threats.append({"pos": a.global_position, "gait": WildlifeHerds.gait_of(a), "scent": weather_life.scent() if weather_life != null else 1.0})
 		var sit_v: Variant = a.get(&"sitting")
-		if sit_v is StringName and (sit_v as StringName) != &"":
+		var on := a.get(&"bench") as BenchSeat          # (his from the moment he goes to it)
+		if on != null or sit_v is StringName and (sit_v as StringName) != &"":
 			var slot_v: Variant = a.get(&"slot")
-			sitters.append({"slot": int(slot_v) if (slot_v is int) else sitters.size(), "pos": a.global_position})
+			sitters.append({"slot": int(slot_v) if (slot_v is int) else sitters.size(), "pos": on.at if on != null else a.global_position})
 	# The red stags of the combat encounters read each slot's own gait from the target rows the valley hands the
 	# encounter; this is the fallback for a caller that hands it none.
 	if combat != null and is_instance_valid(combat) and not threats.is_empty() and &"player_gait" in combat:
