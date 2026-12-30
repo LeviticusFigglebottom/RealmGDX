@@ -1,7 +1,7 @@
-# Result 1229_222413_lead-core_gt8 (130 answered, 14 to come, 30 December 02:55 UTC, by GT8)
+# Result 1229_222413_lead-core_gt8 (137 answered, 8 to come, 30 December 02:58 UTC, by GT8)
 - branch: claude/cloud-z-r29@6cde8006; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: test_plot_expose, test_town_kinds3, test_town_model. Waiting: THIRD_test_world_key_receivers, test_fair_on_its_feast, test_place_bodies, test_sk_traces, test_town_bank, test_town_blessing, test_town_election_session, test_wild_country_data, test_wild_places_change, test_wild_places_data, test_wild_scenic_forms_d.
+**Taken by GT8.** Running: BASE86AE_test_toll_takers_strike, test_fair_on_its_feast, test_wild_places_change. Waiting: THIRD_test_world_key_receivers, test_place_bodies, test_sk_traces, test_wild_country_data, test_wild_scenic_forms_d.
 
 Taken by GT8, 22:41 UTC (late: my watcher did not wake me for it): part 6 of 6, every sixth row from row 6 on, 182 suites. Each row is run as the CI runs it, with its own --fixed-fps. A red one runs again (AGAIN_) and on 86ae59887d (BASE86AE_).
 **For Z: I may push only to RES files and my own status page, so my reds do not go into INBOX_Z; they stand here, at the top, as they come.**
@@ -116,6 +116,7 @@ Taken by GT8, 22:41 UTC (late: my watcher did not wake me for it): part 6 of 6, 
 | test_pad_creator | PASS | 0 | 54 | 0 | 0 |
 | test_panel_models | PASS | 0 | 44 | 0 | 1 |
 | test_phase_r0_ui_triage | PASS | 0 | 40 | 0 | 1 |
+| test_plot_expose | PASS | 0 | 552 | 0 | 0 |
 | test_q11_law_on_the_road | PASS | 0 | 37 | 0 | 0 |
 | test_region_defeat_wake | PASS | 0 | 248 | 0 | 1 |
 | test_ride_beats_running | PASS | 0 | 799 | 0 | 1 |
@@ -140,6 +141,11 @@ Taken by GT8, 22:41 UTC (late: my watcher did not wake me for it): part 6 of 6, 
 | test_three_difficulties | PASS | 0 | 52 | 0 | 1 |
 | test_throw_clear | PASS | 0 | 127 | 0 | 0 |
 | test_torch_at_brazier | PASS | 0 | 173 | 0 | 0 |
+| test_town_bank | PASS | 0 | 36 | 0 | 0 |
+| test_town_blessing | PASS | 0 | 39 | 0 | 0 |
+| test_town_election_session | PASS | 0 | 48 | 0 | 0 |
+| test_town_kinds3 | PASS | 0 | 41 | 0 | 0 |
+| test_town_model | PASS | 0 | 42 | 0 | 0 |
 | test_town_reasons | PASS | 0 | 175 | 0 | 0 |
 | test_valley_fire_crew | PASS | 0 | 66 | 0 | 0 |
 | test_valley_s10_spell_wiring | PASS | 0 | 137 | 0 | 0 |
@@ -156,6 +162,7 @@ Taken by GT8, 22:41 UTC (late: my watcher did not wake me for it): part 6 of 6, 
 | test_we_water_e2e | PASS | 0 | 240 | 0 | 0 |
 | test_web_view_stub | PASS | 0 | 1 | 0 | 0 |
 | test_wild_director | PASS | 0 | 38 | 0 | 0 |
+| test_wild_places_data | PASS | 0 | 52 | 0 | 0 |
 | test_world_living_politics | PASS | 0 | 51 | 0 | 0 |
 | test_world_sound | PASS | 0 | 47 | 0 | 0 |
 | test_ws5b_watch_pursuit | PASS | 0 | 175 | 0 | 1 |
