@@ -79,7 +79,7 @@ func _tall(a: RigActor) -> float:
 
 
 func _one(recipe: Dictionary) -> RigActor:
-	var desc := NpcAssembler.build_rig_desc({"role": "commoner", "lineage_seed": 5}.merged(recipe))
+	var desc := NpcAssembler.build_rig_desc(recipe.merged({"role": "commoner", "lineage_seed": 5}))
 	var kit := {"pieces": {}}
 	WornLook._lay(kit, GearCatalog.doc().get("body", {}))
 	WornLook._lay(kit, (GearCatalog.doc().get("gear_look", {}) as Dictionary).get("arm.cloak", {}))
