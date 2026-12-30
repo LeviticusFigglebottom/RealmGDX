@@ -1287,3 +1287,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 18:04 UTC: GT3 takes of 1230_180213_wall11 (80f6793a): test_wall_camera test_near_things test_big_foe_camera test_tight_camera. Results in RES_1230_180213_wall11_gt3.md.
 - 2026-12-30 18:06 UTC: GT3 takes of 1230_180509_preview-dungeons (6655e0be): test_every_script_loads test_site_made test_valley_site_dungeon_mount test_slain_stay_down test_site_late_ways test_dungeon_watch test_db_mouths test_last_procession test_db_lord_ship test_site_composer. Results in RES_1230_180509_preview-dungeons_gt3.md.
 - 2026-12-30 18:09 UTC: GT3 takes of 1230_180449_wall12 (77a4e8e5): test_wall_camera test_near_things test_big_foe_camera test_tight_camera. Results in RES_1230_180449_wall12_gt3.md.
+- 2026-12-30 18:10 UTC: GT3 takes 1230_180823 (3d04f91a), all five parts.
