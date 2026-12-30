@@ -6,12 +6,12 @@
 **11:25 UTC, all in work, nothing READY yet.**
 | Piece | Where | State |
 | --- | --- | --- |
-| The two red suites | cure of `test_pleas_play` is 68da2988 (a test alone: it followed the first notice, now a story's), in `cloud-mq-join-r29`; Z's tree and the batch 11 trial lack it | `test_valley_deeds_live` is green on join + a73f4df054; `test_pleas_play` waits for a slot here |
-| Days behind a card | `claude/cloud-mq-r30` | the War takes 6 days instead of 14, never more than about a day behind one card: three evenings on the way are lived, one in the Crown. His own time stands first on the card, and the other row says what passes and what of his own runs out. Journey and plays by keys not run yet |
-| Two villages that break the shape | the same branch | written; by the book 10 of 10, the lasting enemy 5 days, save and load, his counter shut: green. Not played by keys yet |
+| The two red suites | cure of `test_pleas_play` is 68da2988 (a test alone: it followed the first notice, now a story's), in `cloud-mq-join-r29`; Z's tree and the batch 11 trial lack it | `test_valley_deeds_live` is green on join + a73f4df054, `test_pleas_play` too (7 of 7). **Neither was the game's.** Z: the one-line cure is on `claude/cloud-mq-packtalk` for batch 11 |
+| Days behind a card | `claude/cloud-mq-r30` | the War takes 6 days instead of 14, never more than about a day behind one card: three evenings on the way are lived, one in the Crown. His own time stands first on the card, and the other row says what passes and what of his own runs out. `test_stories_journey` 20 of 20; the plays of the War and the Crown by keys wait for a slot |
+| Two villages that break the shape | the same branch | written; by the book 10 of 10, the lasting enemy 5 days, save and load, his counter shut: green. The flock's village played by keys, seed 5: 12 of 13, the red row was the test's (it wanted every house to like him; the enemy's does not), mended, not run again. The liar's village waits for a slot |
 | A pack's notice breaks off the talk (batch 11) | `claude/cloud-mq-packtalk` | cure and planted fault written, runs now |
 | A matter that never opens after a load (SP) | `claude/cloud-mq-packtalk` | **SP was right, it is the game's:** what `ValleyPleas` had read of the board counted as read after F9, so at the same minute nobody came to the notice. Every load makes the board unread now; its test runs |
-| **The second month, one page, FOR THE LEAD (and PR)** | `docs/cloud/mq/SECOND_MONTH.md` on `claude/cloud-mq-r30` | three of the seven lines wait for a cause; from day 20 short matters that hang on real events, grudges and favours with names he knows; what 2,000 coppers can want. **Three questions stand at its end; nothing is built before your word** |
+| **The second month, FOR THE LEAD AND PR** | PR's page of 12:05 (INBOX_LEAD) | **MQ agrees with it and takes the words; I withdraw my own page.** Five small additions and one question are in `docs/cloud/mq/SECOND_MONTH.md` on `claude/cloud-mq-r30`: The Thing Below should wait rather than The Wild; the enemies of the villages are the first to come back; may a grudge cost him something he owns, if he was warned? Nothing is built before the lead's yes |
 | Pleas' openings; the three goal lines | `cloud-mq-pleas-r30`, `cloud-mq-lines-r30` | two helpers, WIP |
 
 ## 29 December
