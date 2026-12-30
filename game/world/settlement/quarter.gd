@@ -1660,7 +1660,12 @@ static func faults(rec: Dictionary, design: RegionDesign = null) -> Array:
 			if step > float(off[0]):
 				off = [step, pt, ask[1]]
 		if float(off[0]) > OFF_LAND_M:
-			out.append("quarter: %s lies %.2f m off its land at %s" % [off[2], off[0], off[1]])
+			var by: Array = []                       # what lifts or cuts it there: each pad's middle, half width and height
+			var hit := design._pads_at((off[1] as Vector2).x, (off[1] as Vector2).y)
+			for kh in range(0, hit.size(), 3):
+				var ph := int(hit[kh])
+				by.append("(%.1f, %.1f) %.1f/%.1f wide at %.2f" % [design.site_pads[ph], design.site_pads[ph + 1], design.site_pads[ph + 2], design.site_pads[ph + 5], design.site_pads[ph + 3]])
+			out.append("quarter: %s lies %.2f m off its land at %s (its land %.2f; pads %s)" % [off[2], off[0], off[1], design.design_height((off[1] as Vector2).x, (off[1] as Vector2).y), ", ".join(PackedStringArray(by))])
 	for i in all.size():
 		for k in range(i + 1, all.size()):
 			if SettlementCity.overlap(all[i], all[k]):

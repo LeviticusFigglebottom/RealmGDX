@@ -13,7 +13,7 @@ extends SceneTree
 ## With let=1 the inn is a dwelling of a small place where somebody has a bed to let (Quarter), and beside the nights:
 ##   IL1  by day and after dusk its door offers a room under a name of its own
 ##   IL2  after dusk its host is in the house, and is one of the place's people, at home there
-##   IL3  he goes in by that door, stands on its floor, and a bed is in the house, on a storey he can reach
+##   IL3  he goes in by that door, stands on its floor, and a bed is on it, or the stair up to one
 ##   godot --headless --path game --script res://tests/townlife/test_town_inn_bed.gd [-- seed=1] [let=1]
 
 const LJ := preload("res://tests/life/life_journey.gd")
@@ -174,17 +174,19 @@ func _house() -> void:
 	var bid := String(inn["building_id"])
 	var host := tw.agents.filter(func(a: SettlementCrowd.Agent) -> bool: return TownEvening._keeps(a, bid))
 	var home := host.filter(func(a: SettlementCrowd.Agent) -> bool: return TownEvening._in_house(a, bid) and String(a.r.get("home", "")) == bid)
-	_gate("IL2", not home.is_empty(), "its host is in", "%s; %s keeps it by its card" % [host.map(func(a: SettlementCrowd.Agent) -> String: return "%s, %s" % [a.name, a.activity]), inn["keeper"]])
+	_gate("IL2", not home.is_empty(), "its host is in", "%s; %s keeps it by its card" % [host.map(func(a: SettlementCrowd.Agent) -> String: return "%s, %s" % [a.name, a.phase]), inn["keeper"]])
 	var d := SettlementServices.design_of(v)
 	var pf: Dictionary = SettlementServices.kit_of(v).prefab(SettlementDoors.part_of(d, TownEvening._building(tw, bid)))
-	var beds := (pf.get("looks", []) as Array).filter(func(l: Dictionary) -> bool: return HomeVisits.plain_kind(String(l["kind"])) == "bed")
+	# (a house of the country names the beds of its ground floor and the foot of its stair: the host's guests lie above where there is one)
+	var uses: Array = ((pf.get("uses", (pf.get("meta", {}) as Dictionary).get("uses", []))) as Array).map(func(u: Array) -> String: return String(u[0]))
+	var beds := uses.filter(func(k: String) -> bool: return k.begins_with("bed") or k == "stair_foot")
 	var dr: Dictionary = tw.doors.get(bid, {})
 	HomeVisits.set_down(v, dr["door"], dr["out_dir"], true)
 	await D.frames(90)
 	var in_m := -(v.player_actor.global_position - (dr["door"] as Vector3)).dot(dr["out_dir"])
 	var up := v.player_actor.global_position.y - (dr["door"] as Vector3).y
-	_gate("IL3", bool(dr.get("walk_in", false)) and in_m > 0.3 and absf(up) < 0.8 and not beds.is_empty(), "inside, on its floor, and a bed is there",
-		"%.1f m in, %.2f m over the sill, %d beds: %s of %s" % [in_m, up, beds.size(), str(beds.map(func(l: Dictionary) -> String: return "%s at %.1f m" % [l["kind"], (l["pos"] as Vector3).y])), str((pf.get("looks", []) as Array).map(func(l: Dictionary) -> String: return String(l["kind"])))])
+	_gate("IL3", bool(dr.get("walk_in", false)) and in_m > 0.3 and absf(up) < 0.8 and not beds.is_empty(), "inside, on its floor, and a bed or the stair to it is there",
+		"%.1f m in, %.2f m over the sill, %s of %s" % [in_m, up, beds, uses])
 	HomeVisits.set_down(v, dr["door"], dr["out_dir"], false)
 	await D.frames(30)
 
