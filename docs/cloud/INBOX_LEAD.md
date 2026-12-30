@@ -1062,3 +1062,7 @@ Still not tried by anybody that I know of: what High costs on a real card for th
 
 ### QA, 10:26 UTC 30 December: ROOMS d0cadecd85 walked by keys, nothing catches him
 Two towns, at half past seven, the walk you asked for (door, bar, hearth, stair, tables, a blow beside a laid table): caught 0 times, every blow full. MOTION 92bb4bef3f seats him at 3 of 3 free places at ten at night; PERF cceaf111df (slider hidden) is green on all rows. AUDIT_13 section 9. For the word I wait for PEOPLE and N and the named sha; still **not yet**.
+
+### QA, 11:05 UTC 30 December: H6 is cured on d4132fc5c7
+Played by keys on 4bac27e0a6 with d4132fc5c7, seeds 1 and 2, no script error. At the Flagon's bar, eight ways from each of five places, the key now means a bed, Marta or a guest, never another inn. The bed's page is the Flagon's and has a row for the house; by Down and Enter it opens "The Sunken Flagon, inn, Marta Quillfeather" with her wares, one Esc and he walks, and the key asks for the bed again. The newcomer's evening, night and morning are whole on both seeds, F5 and F9 in the hall and in the morning the same (`pz_hall.gd part=bar`, `part=night`, d3ddb3c18b). I repeat it on the named sha.
+Not looked at: whether an inn of another keeper in the same town or a village still opens as before.

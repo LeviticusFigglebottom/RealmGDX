@@ -101,3 +101,5 @@ Red, `pz_gfx.gd`: a fresh profile gets Medium in the valley while the title's Se
 
 ## 9. The Flagon as it will be (`claude/cloud-qa-try29` bc717e6013: 297a483dfb with ROOMS d0cadecd85, MOTION 92bb4bef3f, PERF cceaf111df and PEOPLE's older 0bf6d04134; 10:26 UTC)
 Walked by keys at half past seven, seeds 1 and 2: from the door to the bar, the pot, the cask, the guest book, the dice, the barrel, up the stair and down, behind the bar, to the guests' tables: **caught 0 times;** four blows beside the dice table, all full, twice. At ten at night 3 of 3 free places seat him. The graphics rows are green with the slider hidden. No script error. On seed 2 my walker does not come to Harl's place (3.6 m short) and does not on 6cde800646 either, so it is not the new dressing; it does not pass closer than half a metre to a guest, and I did not look further. Not played there: PEOPLE's newer work, H6; pictures are the lead's.
+
+**H6: cured on d4132fc5c7** (11:05 UTC, seeds 1 and 2, `part=bar`): the Flagon's bar opens the Flagon.
