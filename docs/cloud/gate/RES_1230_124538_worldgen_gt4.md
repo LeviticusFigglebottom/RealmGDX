@@ -1,6 +1,6 @@
-# Result 1230_124538_worldgen_gt4 (part, 13:31 UTC, 1 to come)
+# Result 1230_124538_worldgen_gt4 (final)
 - branch: claude/prod-country-b11-mend; run on d04094e8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 16 pass, 2 not green; SCRIPT ERROR 0
+- 16 pass, 3 not green; SCRIPT ERROR 0
 
 **Taken by GT4, 12:49 UTC: points 1 and 5, all eighteen suites.** Point 2 is GT3's (GT4 had named it too and leaves it to them), points 3 and 4 are GT11b's. Point 6 (the Python gates) runs at GT3 and, because it had begun, here too.
 
@@ -24,6 +24,7 @@
 | test_pass_pages_kept, listed | - | PASS | 748 | 3.2 | 0 | - | d04094e8 |
 | test_parish, listed | - | PASS | 307 | 3.2 | 0 | - | d04094e8 |
 | data_tools, whole | - | RED (exit -15) | 2663 | 2.9 | 0 | - | d04094e8 |
+| test_place_room, listed | - | RED (exit 1) | 1006 | 3.9 | 0 | - | d04094e8 |
 
 test_settlement_planner, listed, the failing lines:
 ```
@@ -47,4 +48,8 @@ datalint: 950 files in 39.34 s; 0 errors, 30 warnings, 0 info (22 known errors h
 ...................................................
 ```
 
-To come: test_place_room, listed
+test_place_room, listed, the failing lines:
+```
+FAIL no slope through a wall, no trunk inside, the way to the door open: 1 faults
+SUMMARY 1 FAILED
+```
