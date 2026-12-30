@@ -1,6 +1,6 @@
-# Result 1230_015542_worldgen_gt11 (part, 20 to come, 04:18 UTC, by GT11)
+# Result 1230_015542_worldgen_gt11 (part, 19 to come, 04:20 UTC, by GT11)
 - branch: claude/prod-worldgen-number4 @ 580f8a80; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
-- first runs: **22 pass, 14 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **23 pass, 14 not**; SCRIPT ERROR lines, all runs: 0
 
 taken by GT11, 02:07 UTC: the whole request, the six that decide first.
 
@@ -19,7 +19,7 @@ taken by GT11, 02:07 UTC: the whole request, the six that decide first.
 - test_biome_flora: its two red rows (Belorgard's plants, digests 59bccb21 and e7d27af0) are red on the base with the very same digests: old, known since 25 December, not the switch's. The base run was killed for memory after these two rows; since nothing else is red here, I do not repeat it.
 - test_poi_setpieces: green on the base in 292 s; here cut at 1801 s, in its part "landforms", still at work. One row was red by then: "world.poi_density 2: more places (60 vs 60)" (base 24 against 20): the wide country already holds 60 at density 1, so the knob's upper half does nothing. It runs again at the end with more time.
 
-Still to come: test_biome_looks (again, alone), test_dress_countries, test_modkit_pack_e2e, test_n_angling_e2e, test_place_ground, test_place_room, test_poi_setpieces (again, 5400 s), test_post_rail, test_region_lay, test_region_pages, test_region_sites, test_roadside, test_site_puzzles_by_hand, test_walk_smooth, test_we_road_ahead, test_we_roof_every_km, test_we_settlement_sky (again, alone), test_wide_country, test_wide_journey (again, alone), test_wild_monsters
+Still to come: test_biome_looks (again, alone), test_dress_countries, test_modkit_pack_e2e, test_n_angling_e2e, test_place_ground, test_place_room, test_poi_setpieces (again, 5400 s), test_post_rail, test_region_pages, test_region_sites, test_roadside, test_site_puzzles_by_hand, test_walk_smooth, test_we_road_ahead, test_we_roof_every_km, test_we_settlement_sky (again, alone), test_wide_country, test_wide_journey (again, alone), test_wild_monsters
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -68,6 +68,7 @@ Still to come: test_biome_looks (again, alone), test_dress_countries, test_modki
 | test_poi_setpieces | 580f8a80 | **no end, cut at 1801 s** | 1802 | 4.1 | 0 | 0 | 2 |
 | test_poi_setpieces (base 62c9a3d8) | 62c9a3d8 | pass | 292 | 3.9 | 0 | 0 | 1 |
 | test_gate_roads_clear | 580f8a80 | pass | 324 | 3.3 | 0 | 0 | 2 |
+| test_region_lay | 580f8a80 | pass | 164 | 3.2 | 0 | 0 | 2 |
 
 **test_wide_journey** @ 580f8a80 (rc=1, 424 s)
 ```
