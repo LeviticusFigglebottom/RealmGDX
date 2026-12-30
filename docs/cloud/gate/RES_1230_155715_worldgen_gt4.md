@@ -1,6 +1,6 @@
-# Result 1230_155715_worldgen_gt4 (part, 16:11 UTC, 5 to come)
+# Result 1230_155715_worldgen_gt4 (part, 16:11 UTC, 4 to come)
 - branch: claude/prod-worldgen-four-try3; run on be583258; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 1 pass, 2 not green; SCRIPT ERROR 0
+- 1 pass, 3 not green; SCRIPT ERROR 0
 
 **GT4 has eight: test_quarter_edge, test_settlement_looks, test_settlement_animals, test_settlement_voice, test_quarter_edge_places, test_biome_looks, test_hamlets_whole, test_quarters. In work.** The rest is GT11b's.
 
@@ -76,6 +76,7 @@ FAIL plots_of: 234 plots, every one sound (33 faults)
 | test_quarter_edge | - | PASS | 100 | 3.0 | 0 | - | be583258 |
 | test_settlement_animals | - | RED (exit 1) | 249 | 3.2 | 0 | - | be583258 |
 | test_settlement_looks | - | RED (exit 1) | 458 | 3.2 | 0 | - | be583258 |
+| test_settlement_voice | - | RED (exit 1) | 241 | 3.2 | 0 | - | be583258 |
 
 test_settlement_animals, the failing lines:
 ```
@@ -89,4 +90,9 @@ FAIL plots_of: 234 plots, every one sound (33 faults)
 SUMMARY 13/14
 ```
 
-To come: test_settlement_voice, test_quarter_edge_places, test_biome_looks, test_hamlets_whole, test_quarters
+test_settlement_voice, the failing lines:
+```
+CHECK FAIL VO4 a dearth is told by those it touches, and only then [[" of seed 1 day 3: 3 in 3 ways", " of seed 1 day 4: 3 in 3 ways", " of seed 3 day 3: 2 in 2 ways", " of seed 3 day 4: 2 in 2 ways"], []]
+```
+
+To come: test_quarter_edge_places, test_biome_looks, test_hamlets_whole, test_quarters
