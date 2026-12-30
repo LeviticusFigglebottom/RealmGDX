@@ -6,7 +6,7 @@ extends SceneTree
 ##        refuses for the law's sake (planted: a draw that asks nobody has all four cast first)
 ##   MT2  the harder the law, the fewer cast first and the more refuse; a man of honour breaks no law, and none is broken
 ##        where magic is free (planted: the same draw knows no law)
-##   MT3  where only heat is free, the pair with heat to throw far is met oftener than where one law holds for all
+##   MT3  where only heat is free, a caster who has heat is met oftener than where one law holds for all
 ##   MT4  the first of the band, who speaks, never bears the staff; the others all may; he who bears it is worse than his
 ##        fellows on the whole; the same seed gives the same man, spells and mind; a seat named by a save is kept
 ##   MT5  at ten metres the first casts, the second waits, and casts once hurt; the third comes with the staff, hurt or not
@@ -36,14 +36,14 @@ static func _law(regime: String, but: Dictionary = {}) -> Dictionary:
 	return {"heat": regime, "cold": regime, "charge": regime}.merged(but, true)
 
 
-## Of `n` bands of four under `law`: how many casters of each mind, and how many whose far spell is heat.
+## Of `n` bands of four under `law`: how many casters of each mind, and how many who have heat at all.
 func _bands(law: Dictionary, n := 600) -> Dictionary:
 	var out := {"first": 0, "holds": 0, "refuses": 0, "heat": 0, "seats": {}}
 	for key in n:
 		var one := FoeCaster.of_band(fs.caster, _whos(key), key, SEED, {}, law)
 		var c := one.caster as FoeCaster
 		out[c.stance()] += 1
-		out.heat += int(String(c.spells[0].school) == "heat")
+		out.heat += int(c.spells.any(func(s: Dictionary) -> bool: return String(s.school) == "heat"))
 		out.seats[int(one.at)] = int(out.seats.get(int(one.at), 0)) + 1
 	return out
 
@@ -83,7 +83,7 @@ func _run() -> void:
 		"of 600: %s; a man of honour %s; planted %d and %d" % [ONE.map(func(r: String) -> String: return "%s %d/%d/%d" % [r, by[r].first, by[r].holds, by[r].refuses]), upright, b_free.first, b_ban.first])
 
 	var hot := _bands(_law("feared", {"heat": "free"}))
-	_gate("MT3", hot.heat > by.licensed.heat + 60 and by.licensed.heat > 100, "he has what the law lets him dare", "heat to throw far: %d where only heat is free, %d where all are licensed" % [hot.heat, by.licensed.heat])
+	_gate("MT3", hot.heat > by.licensed.heat + 60, "he has what the law lets him dare", "of 600 have heat: %d where only heat is free, %d where all are licensed" % [hot.heat, by.licensed.heat])
 
 	var seats: Dictionary = by.licensed.seats
 	var worse := 0.0

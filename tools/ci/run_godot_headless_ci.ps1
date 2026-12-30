@@ -709,6 +709,12 @@ $godotSuites = @(
     @{ Name = "test_sk_magic_knobs"; Script = "res://tests/sk/test_sk_magic_knobs.gd" },
     @{ Name = "test_sk_magic_knobs_live"; Script = "res://tests/sk/test_sk_magic_knobs_live.gd" },
     @{ Name = "test_sk_magic_foes"; Script = "res://tests/sk/test_sk_magic_foes.gd" },
+    # Cloud SK magic, specs G121, G110, G118, P44: a hedge-caster by his temper and the law (the rules, then met three times on the
+    # road, live); Tide then Storm at the wolf pack and Flame past the end of his Will; the barrow's dead before a ward (minutes).
+    @{ Name = "test_sk_magic_temper"; Script = "res://tests/sk/test_sk_magic_temper.gd" },
+    @{ Name = "test_sk_magic_temper_live"; Script = "res://tests/sk/test_sk_magic_temper_live.gd" },
+    @{ Name = "test_sk_magic_soaked"; Script = "res://tests/sk/test_sk_magic_soaked.gd" },
+    @{ Name = "test_sk_magic_hallowed"; Script = "res://tests/sk/test_sk_magic_hallowed.gd" },
     # Cloud SK magic: statuses, Will, a mantle and a burn through quick save and quick load, on the road and in the barrow.
     @{ Name = "test_sk_magic_saves"; Script = "res://tests/sk/test_sk_magic_saves.gd" },
     # Cloud SK: attribute points and the open perk choice spent on the Character page (K) by keys; kept by a save.
