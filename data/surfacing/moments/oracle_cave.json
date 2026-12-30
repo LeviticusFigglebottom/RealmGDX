@@ -1,6 +1,7 @@
 {
  "doc": "The oracle: he may ask one of four questions (a1 to a4 answer it, and are the same in every tale), and she adds one small thing that he will do (`told`, the tale's). It comes true or it does not. Tale 0: find_m metres from her door he finds her ring in his hand; back to her, or down on the stone. Tale 1: paces_m from her door without standing still for still_s seconds, with lures at lures_m. Tale 2: an old man with a spade (`digger`).",
  "find_m": 5.0, "paces_m": 40.0, "still_s": 1.4, "lures_m": [9.0, 20.0, 31.0],
+ "cues": {"found": "pl_coins_1", "digger": "pe_tool_spade_1", "lure2": "pl_coins_2"},
  "digger": {"role": "farmer", "sex": "m", "age_band": "elder", "wealth": "poor"},
  "said": "People say that she answers never the question you meant to ask, and that nobody has yet caught her out. Several have tried.",
  "words": {

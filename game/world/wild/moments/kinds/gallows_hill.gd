@@ -82,7 +82,7 @@ func use(key: String) -> void:
 			mode = COMES
 			var from := fell + (fell - stand()).normalized() * rule("from_m")
 			_rider = {"pos": Vector3(from.x, PlaceMoments.ground(lv, from), from.z), "yaw": StandIns.yaw_to(from, stand()), "clip": "gallop", "tint": Color(0.75, 0.8, 0.85)}      # theme-lint: ok (pale by night)
-			host_of("rider", "horse", [_rider], 160.0)
+			host_of("rider", String(doc["mount"]), [_rider], 160.0)
 			host_of("shape", "restless_ghost", [{"pos": beam(), "yaw": StandIns.yaw_to(beam(), stand()), "clip": "stand"}])
 			lamp("pale", beam() + Vector3(0.0, 1.6, 0.5), "bone", 0.9, 6.0)
 			say("begins" if num("nights") == 0 else "begins_again", {"dir": pm.pl._dir_word(stand(), fell)})
@@ -111,7 +111,7 @@ func near(dt: float, p: Vector3) -> void:
 			_beat -= dt
 			if _beat <= 0.0:               # the drum: the less time, the quicker
 				_beat = lerpf(0.35, 1.3, clampf(left_s / time_for(), 0.0, 1.0))
-				sound(String(doc["drum"]), beam(), 0.0, 0.8, 120.0)
+				cue("drum", beam(), 0.0, 0.8, 120.0)
 			if left_s <= 0.0:
 				_falls()
 			elif flat(p, stand()) > flat(fell, stand()) + rule("gone_m"):
@@ -121,19 +121,19 @@ func near(dt: float, p: Vector3) -> void:
 func _gallops(dt: float) -> void:
 	var at_: Vector3 = _rider["pos"]
 	var left := flat(at_, fell)
-	var step := minf(rule("horse_mps") * dt, left)
+	var step := minf(rule("comes_mps") * dt, left)
 	var q := at_ + Vector3(fell.x - at_.x, 0.0, fell.z - at_.z).normalized() * step
 	_rider["pos"] = Vector3(q.x, PlaceMoments.ground(lv, q), q.z)
 	_hoof += step
 	if _hoof > 2.6:
 		_hoof = 0.0
-		sound(String(doc["hoof"]), q, 6.0, 0.9, 200.0)
+		cue("hoof", q, 6.0, 0.9, 200.0)
 	if left - step < 0.2:
 		mode = RUNS
 		left_s = time_for()
 		_beat = 0.0
 		no_host("rider")
-		sound("horse_neigh_1", fell, 4.0, 0.9, 160.0)
+		cue("falls", fell, 4.0, 0.9, 160.0)
 		thing("paper", fell, 0.4, Vector2(0.4, 0.4), 0.4, func(c: PoiCanvas) -> void:
 			box(c, "hide", Vector3(-0.25, 0.0, -0.18), Vector3(0.25, 0.14, 0.18))
 			box(c, "canvas", Vector3(-0.1, 0.14, -0.2), Vector3(0.2, 0.18, 0.1)))

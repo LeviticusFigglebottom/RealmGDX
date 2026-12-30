@@ -135,6 +135,12 @@ static func faults(d: Dictionary, src: String, wild: Dictionary, cues: Dictionar
 	for m in re.search_all(src):
 		if not cues.has(m.get_string(1)):
 			out.append("no sound " + m.get_string(1))
+	for k: String in d.get("cues", {}):
+		if not cues.has(String(d["cues"][k])):
+			out.append("no sound %s (%s)" % [d["cues"][k], k])
+	for m in RegEx.create_from_string("\\bcue\\(\"([a-z_0-9]+)\"").search_all(src):
+		if not (d.get("cues", {}) as Dictionary).has(m.get_string(1)):
+			out.append("its file names no sound for " + m.get_string(1))
 	return out
 
 
@@ -170,4 +176,7 @@ func _planted(wild: Dictionary, cues: Dictionary) -> void:
 	a["tales"][1] = {}
 	caught.append(faults(a, src, wild, cues).size() > whole)
 	caught.append(faults(PlaceMoments.doc_of("tor"), src + "\nsound(\"no_such_cue\")", wild, cues).size() > whole)
+	a = PlaceMoments.doc_of("oracle_cave").duplicate(true)
+	a["cues"]["found"] = "no_such_cue"
+	caught.append(faults(a, "", wild, cues).size() == 1)
 	_gate("PD8", not false in caught, "planted: a missing word, a silent town, an unknown thing, two equal tales, an unknown sound are caught", str(caught))

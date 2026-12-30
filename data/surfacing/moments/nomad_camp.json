@@ -1,6 +1,6 @@
 {
  "doc": "The nomad camp: do as the dog does. He goes the `round` (each tale its own), waits wait_s at each station; the guest goes it after him in the same order. Then he may sit, and is asked one question with two answers (one, other).",
- "round": ["mare", "door", "fire", "felt"], "wait_s": 2.2, "dog_mps": 2.4, "lost_m": 40.0,
+ "round": ["mare", "door", "fire", "felt"], "cues": {"mare": "horse_nicker_1", "fire": "pe_tool_pour_1", "door": "pe_door_knock_1", "felt": "pe_step_cloth_common_1", "slip": "horse_snort_1"}, "wait_s": 2.2, "dog_mps": 2.4, "lost_m": 40.0,
  "said": "People say that they never tell you what you have done wrong. They only look at the sky.",
  "words": {
   "dog": "Look at the old dog", "dog_again": "Look at the old dog again", "sit": "Sit down on the felt",

@@ -849,7 +849,9 @@
   "smoked_knuckle": {"name": "Smoked knuckle of ham", "desc": "From one of the two pigs in the valley. There have been a great many of those two."},
   "thumb_you": {"name": "Yourself, carved, thumb high", "desc": "Walking behind a goat, and trying not to look as if you were. It is very like."},
   "two_cheeses": {"name": "Two cheeses of one goat", "desc": "From two people who have never met. They taste of the same hill."},
-  "worn_spade_edge": {"name": "Worn edge of a spade", "desc": "Thin as a spoon with leeks and people. He has a new one now, and does not trust it."}
+  "worn_spade_edge": {"name": "Worn edge of a spade", "desc": "Thin as a spoon with leeks and people. He has a new one now, and does not trust it."},
+  "bent_grass": {"name": "Wisp of flattened grass", "desc": "It was lain on by several tons that were in excellent spirits. It does not straighten."},
+  "warm_pebble": {"name": "Pebble that is warm on one side", "desc": "Always on the side where your hand is. It is a small one, and has all its time before it."}
  },
  "instance_grammar": {
   "victim_belongings": [

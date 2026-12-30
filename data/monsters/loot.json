@@ -2530,7 +2530,9 @@
   "smoked_knuckle": {"tags": ["luxury"], "value": 7.0, "uses": ["trophy"], "doc": "From one of the two pigs in the valley. There have been a great many of those two.", "stack": 20, "unique": true},
   "thumb_you": {"tags": ["luxury"], "value": 11.0, "uses": ["trophy"], "doc": "Walking behind a goat, and trying not to look as if you were. It is very like.", "stack": 20, "unique": true},
   "two_cheeses": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "From two people who have never met. They taste of the same hill.", "stack": 20, "unique": true},
-  "worn_spade_edge": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "Thin as a spoon with leeks and people. He has a new one now, and does not trust it.", "stack": 20, "unique": true}
+  "worn_spade_edge": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "Thin as a spoon with leeks and people. He has a new one now, and does not trust it.", "stack": 20, "unique": true},
+  "bent_grass": {"tags": ["luxury"], "value": 7.0, "uses": ["trophy"], "doc": "It was lain on by several tons that were in excellent spirits. It does not straighten.", "stack": 20, "unique": true},
+  "warm_pebble": {"tags": ["luxury"], "value": 11.0, "uses": ["trophy"], "doc": "Always on the side where your hand is. It is a small one, and has all its time before it.", "stack": 20, "unique": true}
  },
  "hoards": {
   "none": {

@@ -92,7 +92,7 @@ func _show() -> void:
 func _does(key: String) -> void:
 	if key == String(round_()[step]):
 		step += 1
-		sound({"mare": "horse_nicker_1", "fire": "pe_tool_pour_1", "door": "pe_door_knock_1", "felt": "pe_step_cloth_common_1"}[key], station(key), -2.0)
+		cue(key, station(key), -2.0)
 		if step < round_().size():
 			say("did_" + key)
 			return
@@ -105,7 +105,7 @@ func _does(key: String) -> void:
 	mode = LIES
 	dog["pos"] = _bed()
 	dog["clip"] = "lie"
-	sound("horse_snort_1", station("mare"), 0.0)
+	cue("slip", station("mare"))
 	say("slip")
 
 

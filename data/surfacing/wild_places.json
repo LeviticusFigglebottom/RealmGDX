@@ -676,7 +676,9 @@
   "smoked_knuckle": "a smoked knuckle of ham",
   "thumb_you": "yourself, carved, thumb high",
   "two_cheeses": "two cheeses of one goat",
-  "worn_spade_edge": "the worn edge of a spade"
+  "worn_spade_edge": "the worn edge of a spade",
+  "bent_grass": "a wisp of flattened grass",
+  "warm_pebble": "a pebble that is warm on one side"
  },
  "templates": {
   "shrine": {

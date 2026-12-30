@@ -266,6 +266,11 @@ func sound(cue: String, p: Vector3, db := 0.0, pitch := 1.0, far := 40.0) -> voi
 	pm.sound(cue, p, db, pitch, far)
 
 
+## A sound its file names (`cues`: what it is for -> the bank's cue).
+func cue(key: String, p: Vector3, db := 0.0, pitch := 1.0, far := 40.0) -> void:
+	sound(String((doc.get("cues", {}) as Dictionary).get(key, "")), p, db, pitch, far)
+
+
 ## Sets a thing down (or lets it be when it is there already, made from the same `sig`). `draw(c: PoiCanvas)` draws it in 1/8 m voxels round
 ## its foot, its front +z; `half_m`, `high` its room; draw with `lump`, `bar`, `box`, which take metres. `solid`: one walks round it. Nothing is drawn without a display, walls stand anyway.
 func thing(name: String, p: Vector3, turn_yaw: float, half_m: Vector2, high: float, draw: Callable, solid := false, sig := 0) -> Node3D:

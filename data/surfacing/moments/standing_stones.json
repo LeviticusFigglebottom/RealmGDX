@@ -1,0 +1,65 @@
+{
+ "doc": "The standing stones: counted three times there is one too many. It stands out_m before the way in, goes at goes_mps whenever he does not look at it (look_dot: the cosine of what counts as looking), keeps keep_m from him, leans on him after lean_s; past lost_m it goes back. Within fits_m of the hole (socket_z before the middle) and looked at, he may hold it. Two answers: home, loose.",
+ "out_m": [15.0, 12.0, 9.0], "goes_mps": 1.7, "look_dot": 0.3, "keep_m": 1.7, "lean_s": 5.0, "lost_m": 48.0, "socket_z": 9.4, "fits_m": 1.3,
+ "said": "People say that nobody has ever counted them twice and got the same. They say that it is better not to count three times.",
+ "words": {
+  "count": "Count the stones", "count_again": "Count them again", "hold": "Lay your hand on it",
+  "count1": "You count them, going round, a finger for each. It is a good round number. In the way in there is a hole in the turf where one has been.",
+  "count2": "You count them again. It is one fewer. You must have taken the fallen one for two.",
+  "count3": "You count them a third time, slowly, and touch each. It is one more. Somewhere behind you, outside, something very heavy has just stopped.",
+  "moved": "It stood farther off before. You are quite sure of that. It stands there like a stone, with grass bent down behind it all the way.",
+  "at_hole": "It stands over the hole in the way in. It does not go on. One could think that it was holding its breath.",
+  "leans": "Something cold and as heavy as a church leans on your shoulder, quite gently. You take a step forward, and your shoulder will be blue tomorrow. You had stood with your back to it for rather long.",
+  "hold_title": "The youngest", "hold_text": "It is warm on the side where it was turned to you. The others are all grey, and lean, and have been here since before there were numbers. This one is not half as weathered. It has been put up last, you think, by the way in, with its face to the path, where people come by, and nobody has ever stopped at it. They all walk past it to see the big one.",
+  "home": "Push it down into its hole, and stay a while", "loose": "Stand aside, and leave the way free"
+ },
+ "ends": [
+  {"id": "home", "title": "By the way in",
+   "text": "It goes down into the earth with a sigh, all by itself, as soon as it feels a hand on its back. You sit down against it, on the warm side, and eat your bread, and tell it, since there is nobody else, where you have been. It takes a long time. When you get up the sun has gone round, and the shadow of it lies over your boots like a dog. Count them now. It is the right number, whatever that is.",
+   "win": {"item": "warm_pebble", "count": 1, "boon": "stone_calm", "boon_days": 7},
+   "after": "By the way in stands a stone that is warm on one side. Whoever comes by lays a hand on it. Nobody has told them to.",
+   "heard": "Have you been up at the stones? There's one by the path that my husband *leans* on. He goes up there with his pipe. He says that it's a good listener, and what am I to say to that?"},
+  {"id": "loose", "title": "The way free",
+   "text": "You step aside and look at the sky. There is a pause, such as there is when somebody has been given a present and does not believe it. Then the grass hisses. When you look again the hole is empty, and out there, a good way off, at the edge of the land, where there was none, stands a stone and looks at the view. You wave. You know that it will wait until you have turned round before it waves back.",
+   "win": {"item": "bent_grass", "count": 1, "boon": "far_sight", "boon_days": 7},
+   "after": "One of the stones stands outside now, farther off, with its back to the others. It is a little farther every year. It sends no word.",
+   "heard": "There's a stone in our top field! It wasn't there yesterday. The ox walked round it. And today it's in my *brother's* top field, and he says that I put it there."}
+ ],
+ "tales": [
+  {},
+  {"said": "People say that they were girls who danced on a holy day, and that the piper was never found.",
+   "words": {
+    "hold_title": "She", "hold_text": "It is narrower at the waist than the others. If one lays a hand there, as one does for a certain sort of dance, there is a place for it, worn smooth, and nothing about that is chance. She has stopped with one foot a little in front. She has been waiting for the second half of a tune since before your village had a name, and you had your back turned, and you whistled. You had not noticed that you did.",
+    "home": "Whistle the end of it for her", "loose": "Whistle the beginning again"},
+   "ends": {
+    "home": {"title": "The end of it",
+     "text": "You do not know it. You whistle what must come, and it seems that there are not so many ways for a tune to end. She turns, once, slowly, on one foot, with a noise like a mill; you feel it in your teeth. Then she stands, in her place, by the way in, and it is over, and was good. All round the ring the grass lies down as though a great many skirts had just come to rest.",
+     "win": {"item": "warm_pebble", "count": 1, "boon": "stone_calm", "boon_days": 7},
+     "after": "By the way in stands a slim stone with one foot in front. The grass inside the ring no longer lies flat of a morning. They have slept.",
+     "heard": "I heard whistling, from up there, and then such a rumble that the plates sang. My grandmother took off her spectacles. \"There,\" she says. \"They've been let finish.\""},
+    "loose": {"title": "The beginning again",
+     "text": "You whistle the beginning. It is a good beginning. You shut your eyes for it, since one ought to be polite, and round you the whole hill starts to go. You feel them pass, near, enormous, on both sides, very light on their feet, and wind from skirts of stone. When you have no breath left you open your eyes. They all stand quite still. No one of them is where she was, and the slim one is out in the meadow, with her back bent, as one is who laughs.",
+     "win": {"item": "bent_grass", "count": 1, "boon": "light_feet", "boon_days": 7},
+     "after": "The slim stone stands outside in the meadow now. On feast days people do not go up there before noon. One lets them have the morning.",
+     "heard": "The hill was *hopping* last night! All my hens are on the roof and won't come down. The priest is looking for a passage about it. My wife says that he was tapping his foot."}}},
+  {"said": "People say that each of them stands for one who fell there, and that there was one who did not fall.",
+   "words": {
+    "hold_title": "The one who ran", "hold_text": "On the others there is a line cut at the height of the breast, each with its own notch. On this one there is none. It has the face of a stone; but it is standing as somebody stands who has followed you for half an hour and now does not know how to begin. All the rest of them, one notices only now, are turned a very little toward the hole. They have left it open. It must have cost them something, in this ground.",
+    "home": "\"They have kept your place.\"", "loose": "\"You need not go in. I only wanted you to see it.\""},
+   "ends": {
+    "home": {"title": "Kept",
+     "text": "It does not move. You turn your back, since you know by now how that is done. It takes so long that your feet go cold. Then there is a sound like a boat being drawn up on gravel, and after it a second sound, all round, very low, as when a row of men who have been standing to attention for eleven hundred years are told that they may stand easy. When you look there is a notch in it. It is fresh, and white, at the height of the breast.",
+     "win": {"item": "warm_pebble", "count": 1, "boon": "ancestors_nod", "boon_days": 7},
+     "after": "By the way in stands a stone with a notch newer than the others. They lean less than they did.",
+     "heard": "My uncle's up there each year on the day, on account of his having come home and his brother not. He says that there's a new one in the row this year. He says that he didn't cry, and I didn't ask."},
+    "loose": {"title": "Only to see it",
+     "text": "You sit down with your back to it, and for once it does not lean. It stands beside you, or something does. The two of you look at the hole, and at the row, and the sun goes down behind the big one. \"I had a child at home,\" says somebody. It may have been the wind. In the morning the hole has been filled in, and flowers have been pressed into the soft earth, clumsily, by something that has never picked any.",
+     "win": {"item": "bent_grass", "count": 1, "boon": "humble_heart", "boon_days": 7},
+     "after": "The hole in the way in is filled, and there are always flowers there. One stone stands out in the land where one can just see it. It comes a little nearer every year.",
+     "heard": "Somebody has been at my flower bed. There's no footprint, only a sort of *dent*. I was going to shout. Then I followed it with my eyes, up the hill, and I didn't."}}}
+ ],
+ "items": {
+  "warm_pebble": {"name": "a pebble that is warm on one side", "desc": "Always on the side where your hand is. It is a small one, and has all its time before it.", "value": 11},
+  "bent_grass": {"name": "a wisp of flattened grass", "desc": "It was lain on by several tons that were in excellent spirits. It does not straighten.", "value": 7}
+ }
+}

@@ -131,7 +131,7 @@ func use(key: String) -> void:
 			carries = true
 			_told_dark = false
 			gone("gift")
-			sound("hand_wood_1" if tale != 1 else "pl_coins_1", gift(), -4.0)
+			cue("taken" if tale != 1 else "taken_2", gift(), -4.0)
 			say("taken")
 		"plant":
 			var l := local(me())

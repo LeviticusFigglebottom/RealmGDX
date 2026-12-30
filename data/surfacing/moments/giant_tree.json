@@ -1,6 +1,6 @@
 {
  "doc": "The elder tree: plant what lies among the roots (tale: an acorn, a horseshoe, a wooden bird) out of its shade, farther than shade_m from its middle. The next day it is up and wants tying; the day after it is a tree. In the shade it has come to nothing by the next day. Two answers under the new tree: keep, open.",
- "shade_m": 13.0,
+ "shade_m": 13.0, "cues": {"taken": "hand_wood_1", "taken_2": "pl_coins_1"},
  "said": "People say that whatever is laid between its roots is not a gift to the tree. It is something that somebody could not bring himself to plant.",
  "words": {
   "take": "Pick up the acorn", "plant": "Bury it here", "tie": "Tie it to a stick", "tree": "Stand under the new tree",

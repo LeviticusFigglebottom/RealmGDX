@@ -1,6 +1,6 @@
 {
  "doc": "The reprieve: within hours, from the place of the last words, a rider is heard from from_m metres beyond the spot where his horse goes down (fell_m from the hill, the first that the ground allows). From then he has the way there and back at run_mps and more_s seconds; farther than gone_m past the horse counts as gone. What the paper says and the two readings of it (truth, kind) are the tale's.",
- "hours": [21.0, 4.0], "fell_m": [52.0, 42.0, 32.0], "from_m": 60.0, "horse_mps": 10.0, "run_mps": 4.0, "more_s": 7.0, "gone_m": 30.0, "drum": "pe_drum_skin_1", "hoof": "hoof_turf_1",
+ "hours": [21.0, 4.0], "fell_m": [52.0, 42.0, 32.0], "from_m": 60.0, "comes_mps": 10.0, "run_mps": 4.0, "more_s": 7.0, "gone_m": 30.0, "mount": "horse", "cues": {"drum": "pe_drum_skin_1", "hoof": "hoof_turf_1", "falls": "horse_neigh_1"},
  "said": "People say that if one stands up there by night, where the last words are said, one hears a horse. They say that it never arrives.",
  "words": {
   "listen": "Stand where the last words are said, and listen", "paper": "Take the paper out of the grass", "read": "Read it out",

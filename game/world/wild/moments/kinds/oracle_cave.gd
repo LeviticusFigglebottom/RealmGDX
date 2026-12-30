@@ -147,7 +147,7 @@ func near(dt: float, p: Vector3) -> void:
 		_fifty(dt, p, l.y)
 	elif num("out") == 0 and l.y > rule("find_m"):
 		put("out", 1)
-		sound("pl_coins_1" if tale == 0 else "pe_tool_spade_1", p, -6.0)
+		cue("found" if tale == 0 else "digger", p, -6.0)
 		say("outside")
 
 
@@ -171,8 +171,8 @@ func _fifty(dt: float, p: Vector3, out_m: float) -> void:
 			1:
 				sound("pl_far_knock_1", door(), 2.0)
 			2:
-				sound("pl_coins_2", p, 0.0)
-				thing("coin", foot(p + (p - door()).normalized() * 3.0), 0.0, Vector2(0.3, 0.3), 0.3, func(c: PoiCanvas) -> void:
+				cue("lure2", p)
+				thing("glint", foot(p + (p - door()).normalized() * 3.0), 0.0, Vector2(0.3, 0.3), 0.3, func(c: PoiCanvas) -> void:
 					box(c, "accent", Vector3(-0.1, 0.0, -0.1), Vector3(0.1, 0.05, 0.1)))
 		say("lure" + str(_said))
 	if _walk > rule("paces_m"):
