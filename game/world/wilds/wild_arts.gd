@@ -13,6 +13,8 @@ extends RefCounted
 ##   grave      {burns, asleep_k, walking_k, whines_m}     a dead man who has a grave (GraveDress) can be beaten by who knows how: at first light he lets
 ##              be whom he fights and walks home; under a roof he does not follow, he knocks there; by day he lies in his grave, where one of
 ##              `burns` ends him and any other harm counts asleep_k times and wakes him. A dog whines where he comes by
+##   sign       {from_m, every_s}                         unaware of him it gives itself away now and then, by what it does when alone: whoever comes
+##              near hears of it (animal_voices.json arts `sign`) while there is still time to go round
 
 const KNOCK_S := 4.5                    # its clip, and when the knuckle meets the wood
 const KNOCK_AT := 1.17
@@ -27,6 +29,8 @@ static func step(b: WildBestiary, rows: Array) -> void:
 	var dt := 1.0 / b.AI_HZ
 	if b.arts.has("calls"):
 		_calls(b, rows, dt)
+	if b.arts.has("sign"):
+		_sign(b, rows, dt)
 	if b.arts.has("smoke"):
 		_smoke(b, rows, dt)
 	if (b.arts.get("undone_by", []) as Array).has("water") and b.sky in ["rain", "storm", "snow"]:
@@ -79,6 +83,31 @@ static func _calls(b: WildBestiary, rows: Array, dt: float) -> void:
 ## How near he must come before the one that calls him stops calling (INF: it does not call).
 static func waits_until(b: WildBestiary) -> float:
 	return float((b.arts.calls as Dictionary).to_m) if b.arts.has("calls") and not b.by_day else INF
+
+
+# ------------------------------------------------------------------ what gives it away
+
+static func _sign(b: WildBestiary, rows: Array, dt: float) -> void:
+	b.sign_t = maxf(0.0, b.sign_t - dt)
+	if b.sign_t > 0.0 or b.mood != "" or (b.arts.has("grave") and b.by_day):      # by day his grave is the sign
+		return
+	var one := {}
+	for rec: Dictionary in b.occupants:
+		if bool(rec.alive) and bool(rec.awake):
+			return
+		if bool(rec.alive) and one.is_empty():
+			one = rec
+	if one.is_empty():
+		return
+	var at := b.cell_to_world(one.cell)
+	var hero := _nearest(b, rows, at)
+	var s: Dictionary = b.arts.sign
+	if hero == null or hero.global_position.distance_to(at) > float(s.from_m):
+		return
+	b.signs += 1
+	var every: Array = s.every_s
+	b.sign_t = RealmRng.draw_float_range(b.world_seed, int(one.uid), RealmRng.STREAM_MON_SPAWN, 9800 + b.signs, 0, float(every[0]), float(every[1]))
+	b.warned.emit(b.species, at, "sign")
 
 
 # ------------------------------------------------------------------ the smoke
@@ -304,6 +333,31 @@ static func _to_that_door(b: WildBestiary, rec: Dictionary, bid: String) -> void
 			r.i = i
 			r.wait = 0.0
 			r.since = 0.0
+
+
+## The dead man who lies in his grave within `reach` of `p` and has not been woken: [his band, him], [] for none.
+static func asleep_at(wild: WildMonsters, p: Vector3, reach: float) -> Array:
+	for w: Variant in wild.all():
+		var b := w as WildBestiary
+		if not b.arts.has("grave") or not b.by_day:
+			continue
+		for rec: Dictionary in b.occupants:
+			if bool(rec.alive) and not bool(rec.awake) and not rec.has("risen_at") and String(rec.get("doing", "")) == "rest" and b.cell_to_world(rec.cell).distance_to(p) < reach:
+				return [b, rec]
+	return []
+
+
+## Fire put to him there. True when that was his end.
+static func set_alight(b: WildBestiary, rec: Dictionary, slot: int) -> bool:
+	b._damage_occupant(rec, 10.0, "heat", slot, Vector3.FORWARD, 0, "torch")
+	if bool(rec.alive):
+		return false
+	b.warned.emit(b.species, b.cell_to_world(rec.cell), "burns")
+	if b.is_inside_tree() and b.visuals_on:
+		var fx := WildSmoke.make(1.3, 14.0)
+		b.add_child(fx)
+		fx.global_position = b.cell_to_world(rec.cell)
+	return true
 
 
 ## What a blow of `dtype` that would take `raw` takes from him by day.

@@ -79,6 +79,8 @@ func _run() -> void:
 	_how_many()
 	_gets_away()
 	_by_knowing()
+	_torch()
+	_signs()
 	_hero.queue_free()
 	_wild.teardown()
 	print("WILD ARTS: %s (%d passed, %d failed)" % ["PASS" if _bad == 0 else "FAILED", _good, _bad])
@@ -296,6 +298,89 @@ func _gets_away() -> void:
 	var sp: Dictionary = (DataRoot.load_json("monsters/species.json") as Dictionary).species.vrykolakas
 	var said := (ThemeData.table("monsters/species.json").species.vrykolakas.rumours as Array).any(func(l: String) -> bool: return l.contains("axe") and l.contains("hammer"))
 	_ok(said and float(sp.weak.cut) > 1.0 and float(sp.resist.crush) < 1.0, "WA9 an edge and not a hammer: said, and so")
+
+
+class FakeValley extends Node:
+	var world: Variant = null
+	var local_slot := 0
+
+
+class FakeLand extends Object:
+	var wild_monsters: Variant = null
+
+
+func _torch() -> void:
+	var lv := FakeValley.new()
+	var land := FakeLand.new()
+	land.wild_monsters = _wild
+	lv.world = land
+	root.add_child(lv)
+	var g := GraveFire.new()
+	var b := _band("vrykolakas", 1, 71)
+	b.by_day = true
+	b.life = WildArts.round_of_doors.bind(b)
+	_go(b, 30.0, AT + Vector3(0, 0, -200))
+	var rec: Dictionary = b.occupants[0]
+	var by := b.cell_to_world(rec.cell) + Vector3(0, 0, 1.2)
+	_ok(String(rec.get("doing", "")) == "rest" and g.interact_candidates(lv, by, Vector3.FORWARD).is_empty(), "WA12 he lies there, and who has no light is offered nothing")
+	var light := WeHandLight.new()
+	light.name = WeHandLight.NODE_NAME
+	light.set_process(false)
+	light.lit = 1
+	lv.add_child(light)
+	b.by_day = false
+	_ok(g.interact_candidates(lv, by, Vector3.FORWARD).is_empty(), "WA12 nor by night, with a light")
+	b.by_day = true
+	var c := g.interact_candidates(lv, by, Vector3.FORWARD)
+	_ok(c.size() == 1 and g.interact_prompt(lv, c[0]).contains("[@interact]"), "WA12 by day with a light in his hand he is")
+	_ok(c.size() == 1 and g.use_interact_target(lv, c[0]) and not bool(rec.alive) and _count("burns") == 1, "WA12 and it is the end of him")
+	_ok(g.interact_candidates(lv, by, Vector3.FORWARD).is_empty(), "WA12 once")
+	_wild.send_away(b)
+	lv.queue_free()
+	land.free()
+
+
+const AFAR_M := 30.0
+
+## The word a man had of `species` before he was within AFAR_M of it, walking up from 60 m ("" for none), and how far off it was then.
+func _word_of(species: String, key: int, night: bool, planted: bool) -> Array:
+	var b := _band(species, 2, key)
+	b.by_day = not night
+	if planted:
+		b.arts = {}
+	var one := b.cell_to_world(b.occupants[0].cell)
+	var got := ["", 0.0]
+	var d := 60.0
+	while d > AFAR_M and got[0] == "":
+		_go(b, 0.5, one + Vector3(0, 0, d))
+		d -= 0.7
+		if not _said.is_empty():
+			got = [String(_said[0][0]), d]
+	_wild.send_away(b)
+	return got
+
+
+## WA11: whoever walks on hears of each of the lands' beasts at 30 m and more: going round them is the way past that costs nothing.
+func _signs() -> void:
+	var voices := CreatureVoices.new(1)
+	var heard := []
+	voices.play = func(cue: StringName, _p: Vector3, _db: float, reach: float, _pitch: float, caption: String) -> void: heard.append([cue, reach, caption])
+	var since: Dictionary = (DataRoot.load_json("monsters/wilds.json") as Dictionary).since
+	var key := 80
+	var words := {}
+	for species: String in since:
+		key += 1
+		var night: bool = species in ["bone_coyote", "vrykolakas", "giant_scorpion"]
+		var got := _word_of(species, key, night, false)
+		heard.clear()
+		voices.now += 1000.0
+		voices.warning(species, Vector3(0, 0, -AFAR_M), got[0])
+		var ok: bool = got[0] != "" and heard.size() == 1 and float(heard[0][1]) >= AFAR_M and String(heard[0][2]) != "" and not words.has(heard[0][2])
+		_ok(ok, "WA11 %s lets a man know of it before he is at %d m (%s at %.0f m: %s)" % [species, AFAR_M, got[0], got[1], heard])
+		if not heard.is_empty():
+			words[heard[0][2]] = true
+		if species == "vrykolakas":
+			_ok(_word_of(species, key + 50, night, true)[0] == "", "WA11 planted, without the art: nothing is heard")
 
 
 ## The dead man awake and at him by night, with one house to knock at: [b, rec].
