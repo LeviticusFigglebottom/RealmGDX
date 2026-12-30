@@ -1,10 +1,14 @@
-# Result 1229_222413_lead-core_gt10 (part, 4 to come, by GT10)
+# Result 1229_222413_lead-core_gt10 (part, 17 to come, by GT10)
 - branch: claude/cloud-z-r29 @ 6cde8006; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **70 suites green, 8 red at the first run, 4 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 15
+- **70 suites green, 8 red at the first run, 17 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 15
 
 2 name(s) not on the commit asked, not run.
 
-**Taken by GT10: part 3 of 6 from its END upwards, rows 603 to 1089 (every sixth).** GT5 has rows 3 to 597: the part is whole. Each row as the CI runs it (its own --fixed-fps; a SCRIPT ERROR counts as red, rc=99). A red runs once more alone, then on 86ae59887d. My orders let me push to RES pages and STATUS_GT10 only, not to INBOX_Z: **every red stands here the moment it is known.** Row 1023 test_n_water_rules is GT5's.
+**Taken by GT10: part 3 of 6 from its END upwards, rows 603 to 1089 (every sixth).** GT5 has rows 3 to 597: the part is whole.
+
+**Also taken by GT10, 03:05 UTC, part 4 of 6, rows 760 to 832:** test_settled_line, test_keys_owner, test_keys_come_back_valley_rest, test_keys_come_back_pairs_5, test_keys_come_back, test_rooms_kinds_2, test_people_rules_r29, test_fight_by_keys, test_playtest3_wave1, test_rumours_model, test_story_play_below_2, test_story_play_faith, test_story_claim. Rows 724 to 754 (next to GT6) and 838 to 874 (next to GT9) are still free.
+
+ Each row as the CI runs it (its own --fixed-fps; a SCRIPT ERROR counts as red, rc=99). A red runs once more alone, then on 86ae59887d. My orders let me push to RES pages and STATUS_GT10 only, not to INBOX_Z: **every red stands here the moment it is known.** Row 1023 test_n_water_rules is GT5's.
 
 **Reds, new or old**
 - **OLD** row 1077 test_n_bread_eases_e2e BE03, BE07: red again alone and on 86ae59887d, and on 8858bd92 (25 December). The stall's card never says that bread comes down, nor that a ruler's grain is on the road (the rules alone were green then): it is the game's, the words on the card.
