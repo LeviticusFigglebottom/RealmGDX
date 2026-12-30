@@ -276,6 +276,8 @@ func _knocks_far(rows: Array) -> float:
 ## The doors of the homes of the region's settlements within `r` of `p`, the nearest first: [door, where one stands who knocks, building id].
 func _doors(p: Vector2, r: float) -> Array:
 	var out: Array = []
+	if _design() == null:
+		return out                            # raised where there is no country (raise_at)
 	for rec: Dictionary in _design().settlement_recs:
 		if (rec["pos"] as Vector2).distance_to(p) > float(rec.get("radius", 60.0)) + r + 120.0:
 			continue

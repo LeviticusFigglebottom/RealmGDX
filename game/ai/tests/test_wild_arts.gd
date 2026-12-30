@@ -48,8 +48,6 @@ func _band(species: String, n: int, key: int) -> WildBestiary:
 func _go(b: WildBestiary, secs: float, hero: Vector3, each := Callable()) -> void:
 	_hero.global_position = hero
 	for i in int(secs / DT):
-		_hero.hp = 100.0
-		_hero.vitals.hp = 100.0
 		b.tick_combat(DT, [{"slot": 0, "actor": _hero, "untouchable": false, "gait": "walk"}], false)
 		if each.is_valid():
 			each.call(i * DT)
@@ -168,7 +166,7 @@ func _doors() -> void:
 	_ok(asked.has("empty") and not knocked.any(func(p: Vector3) -> bool: return p.z > 10.0), "WA3 where nobody is in he does not knock")
 	b.by_day = true
 	_go(b, 150.0, AT + Vector3(0, 0, -200))
-	_ok(Vector3(rec.cell).distance_to(home) * b.S < 1.0 and String(rec.doing) == "rest", "WA3 by day he lies at home")
+	_ok(Vector3(rec.cell).distance_to(home) * b.S < 1.0 and String(rec.get("doing", "")) == "rest", "WA3 by day he lies at home")
 	_go(b, 60.0, AT + Vector3(0, 0, -200))
 	_ok(_said.filter(func(r: Array) -> bool: return r[0] == "knock").size() == knocked.size(), "WA3 and knocks no more")
 	_wild.send_away(b)
