@@ -1,6 +1,7 @@
 extends "res://tools/visual_audit/weapon_frames.gd"
 ## Whole cuts, a picture a tick, from before him and from the play camera; run with --fixed-fps 60 (a picture is then a tick of the game).
 ##   godot --path game --fixed-fps 60 --script res://tools/visual_audit/swing_film.gd -- out=<dir> kits=bastard_longsword,ash_spear [cuts=heavy:right,heavy:left] [cuts.ash_spear=light:thrust,throw:overhead] [views=front,play,eyes] [beast=hill_troll] [old=1]
+## drawn:right: struck as it is drawn.
 ## A held heavy is pressed, held and let go, as a player does it; a throw leaves his hand. beast=: a monster with hands, by its own clips, once.
 ## old=1: the arms as they were before 30 Dec (ArmWays off: hand and elbow looked for anew each tick).
 
@@ -22,6 +23,9 @@ func _initialize() -> void:
 			_film_views = a.substr(6)
 		elif a == "old=1":
 			ArmWays.on = false
+			RigAnimator.blow_ends_reach = false
+			RigActor.thrust_kept = false
+			RigActor.between_kept = false
 			RigActor.roll_goes_over = false
 			RigActor.plan_leaves_no_trace = false
 			ViewModel.fist_leaps = true
@@ -49,6 +53,10 @@ func _one(name: String, arch: String, _shield: String) -> void:
 			if how == "throw":                           # (the last one left his hand)
 				await _equip(1)
 				await _equip(2, arch)
+			if how == "drawn":                           # struck with the hand just past the belt
+				a.anim.reach_back = false
+				a.anim.reach_draws = true
+				a.anim.reach_t = a.anim.reach_s() * 0.5
 			a.fsm.begin_attack(StringName(cut.get_slice(":", 1)), false, how == "heavy")
 			if how == "throw":
 				a.throwing = a.fsm.swing_id
@@ -61,7 +69,7 @@ func _one(name: String, arch: String, _shield: String) -> void:
 				await RenderingServer.frame_post_draw
 				if a.fsm.state == ActionFSM.State.IDLE:
 					break
-				if a.fsm.clip_t < float(c.active[0]) * 0.5 or (a.fsm.charging and i < 26) or n >= 60:
+				if how != "drawn" and a.fsm.clip_t < float(c.active[0]) * 0.5 or (a.fsm.charging and i < 26) or n >= 60:
 					continue
 				_shot("%s_%s_%s" % [name, cut.replace(":", "_"), view], n, Rect2i(420, 40, 1080, 1000) if view == "front" else Rect2i(240, 0, 1440, 1080))
 				n += 1
