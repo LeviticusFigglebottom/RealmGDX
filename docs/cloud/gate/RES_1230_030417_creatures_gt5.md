@@ -15,3 +15,6 @@ Still to come: test_db_lord_event, test_db_lord_roost, test_db_boss_bodies, test
   [FAIL] TR2 barrow_king: a stand-in lies at the point while no figure draws it
   [FAIL] TR2 pillar_troll: a stand-in lies at the point while no figure draws it
 ```
+
+## Notes
+- test_db_trophy, 51 of 54: TR2 barrow_king and pillar_troll stood red on 22d835f6 already (GT13, RES_1230_005526_creatures). TR10 pillar_troll is new. By reading, all three ask for the old way: a separate LordThing on him in the fight and a SiteTrophy lying at the point after. 87eb45f9 (no second trophy beside a body that draws its own) takes just that away for a body with its own piece, so the rows want a word for such bodies: the piece on the body in the fight, and what lies there after. Whether his own piece IS seen after he falls, no row asks. The suite is green on 6cde8006 (GT9).
