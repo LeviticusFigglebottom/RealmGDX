@@ -1,6 +1,15 @@
 # STATUS SK (cloud lead SK: skill trees in the shape of Bannerlord; now MAGIC)
 
-**2026-12-30 10:52 UTC: new SK session started** (carries on from the Handoff of 25 December). Order: INBOX, 30 December, "magic and fire that count among people". Branch `claude/cloud-sk-people`, base `cloud-z-r29` 4bac27e0a6 + PEOPLE's rules `prod-people-dead2-r29` 9db9a8cbee, for batch 12. First: what fire, spells, arrows and thrown things do to townspeople.
+**2026-12-30 11:22 UTC, NOW.** Order: INBOX, 30 December. Base of all three: `cloud-z-r29` 4bac27e0a6 + PEOPLE's `prod-people-dead2-r29` 9db9a8cbee.
+| Part | Branch, sha | State |
+|---|---|---|
+| fire, spells, arrows, thrown things strike the townspeople; the street answers a spell; a master of Frost and Earth travels where no city is | `claude/cloud-sk-people` da18ce17ef3d97c6e66f337d1e610bfbad535795 | WIP, its suites run |
+| NPC casters by temper and law; Tide then Storm; overcasting; wards and the dead | `claude/cloud-sk-casters` | WIP |
+| skill trees: the climbing perk, dead perks | `claude/cloud-sk-trees` | WIP, not pushed: that helper waits for a permission of the account's owner since 11:00 UTC |
+
+- Green so far on the first: every script loads (3696), `test_sk_schools` 10/10, `test_sk_street_eyes` 8 of 9 (the ninth is the test's own, mended, runs again), `test_sk_people_harm` up to PH4 but the arrow (the test's aim, mended, runs again).
+- PEOPLE's `test_magic_on_the_fallen` is changed for the new rule: a grown one may die of what flies and burns. Page: `sk/reach/magic_people.md` on the branch.
+- All runs are local, two games at once. No request files for the runners: this session pushes to its own branches and this page only.
 
 **2026-12-25 19:00 UTC. HANDOFF, the newest; read this one.**
 | Part | Branch, sha | State |
