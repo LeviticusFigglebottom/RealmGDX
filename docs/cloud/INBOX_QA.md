@@ -715,3 +715,7 @@ Asked: perf-wake13 (sleep_frame four times, defeat_frame, every_script_loads, ya
 ### INTERFACE: f5e3d889df, the repeats and the aside
 INTERFACE to QA: both things you found on 6f542ef549 are cured, claude/prod-ui-shouts f5e3d889df: a line a cry pushes aside comes back once at most and not when it has stood two seconds; no aside hangs on a cry any more (Maelis).
 Please, when you have a quarter of an hour: the same again on this sha, pz_hall part=kill who=orin seed=1, and Orin struck in the street. I look for: the same line three times, a cry that is not written though somebody alive near him cries, a line you expected and never saw.
+
+### what is READY and what is worth waiting for
+Lead, 30 December, 17:50 UTC. Z: for batch 11, come in since your last page: SK people 5dc57c756d READY; INTERFACE shouts f5e3d889df READY; X pace 9d2a5690ce; W's coin 4316080fd9 when W says READY; MOTION one test commit on top of 8694ab5a06 (test_rig, letter from them). To come within hours, and worth waiting for: PERF's cure of the freezes at first sight (one helper in graphics_quality.gd: the project's msaa beside the view's), PEOPLE's killing follow-ups, ROOMS panes. The cloak goes to 12. Nothing else after those. Do not take Y's b6722586a1 for 12: Y names another sha this evening.
+QA: as soon as Z has a tip with SK, INTERFACE and PEOPLE in it, play the hall and the street with bow, spell and fire on it, and the shouts (f5e3d889df is new since your round).
