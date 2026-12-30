@@ -1,6 +1,6 @@
-# Result 1230_155715_worldgen_gt4 (part, 16:19 UTC, 3 to come)
+# Result 1230_155715_worldgen_gt4 (part, 16:23 UTC, 2 to come)
 - branch: claude/prod-worldgen-four-try3; run on be583258; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 1 pass, 4 not green; SCRIPT ERROR 0
+- 1 pass, 5 not green; SCRIPT ERROR 0
 
 **GT4 has eight: test_quarter_edge, test_settlement_looks, test_settlement_animals, test_settlement_voice, test_quarter_edge_places, test_biome_looks, test_hamlets_whole, test_quarters. In work.** The rest is GT11b's.
 
@@ -210,6 +210,7 @@ FAIL: 354 passed, 2 failed
 | test_settlement_looks | - | RED (exit 1) | 458 | 3.2 | 0 | - | be583258 |
 | test_settlement_voice | - | RED (exit 1) | 241 | 3.2 | 0 | - | be583258 |
 | test_biome_looks | - | RED (exit 1) | 426 | 3.2 | 0 | - | be583258 |
+| test_hamlets_whole | - | RED (exit 1) | 662 | 3.2 | 0 | - | be583258 |
 
 test_settlement_animals, the failing lines:
 ```
@@ -235,4 +236,10 @@ FAIL every border changes colour over >= 20 m ([10, 14, 15, 16, 17, 18, 22, 25, 
 FAIL: 354 passed, 2 failed
 ```
 
-To come: test_quarter_edge_places, test_hamlets_whole, test_quarters
+test_hamlets_whole, the failing lines:
+```
+FAIL the audit finds no fault in any of them ["4 hot hamlet_2: hamlet_2 quarter: a field lies 1.06 m off its land at (431.1891, 60.93359)", "4 hot hamlet_4: hamlet_4 quarter q0 pens: its middle is a water_trough, not its great_pens"]
+SUMMARY 1 FAILED
+```
+
+To come: test_quarter_edge_places, test_quarters
