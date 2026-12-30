@@ -2,7 +2,9 @@
 - branch: claude/prod-slopes-falls; run on 606c77eb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 3 pass, 1 not green; SCRIPT ERROR 0
 
-**There is no test_map_knowledge**, on this commit or any other branch here. In its place GT4 runs two of the suites that hold MapKnowledge: test_known_land and test_map_wide. Others that use it: test_map_rim, test_map_stall, test_known_land_journey, test_country_rumours.
+**FINAL: the cure holds. test_another_ground is green on 606c77ebc3: 0 differ,** where d6b4a7c3d7 had 20 with the same planted map and forms (104 squares uncovered, 2 forms being shaped, in both). 36,843 places are held outside the world, 32,477 the same at every opening.
+
+**There is no test_map_knowledge** in the repository. In its place GT4 ran two suites that hold MapKnowledge, both green: test_known_land (10 of 10) and test_map_wide (22 checks). Others that use it, not run: test_map_rim, test_map_stall, test_known_land_journey, test_country_rumours.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
