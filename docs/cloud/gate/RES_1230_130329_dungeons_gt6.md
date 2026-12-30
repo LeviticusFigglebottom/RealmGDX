@@ -1,6 +1,6 @@
-# Result 1230_130329_dungeons_gt6 (part, 5 to come, by GT6)
+# Result 1230_130329_dungeons_gt6 (part, 4 to come, by GT6)
 - branch: claude/prod-dungeons-r29 @ 7cbf20d4; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 2 red, 5 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 2 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_site_composer, 13:04 UTC. **What is not named here is free.**
 
@@ -10,6 +10,7 @@ GT6 takes the whole of it, 13:06 UTC: test_site_composer, **test_barrow_road see
 |---|---|---|---|---|---|
 | test_site_composer | 7cbf20d4 | **FAIL** rc=1 | 253 | 3.9 | 0 |
 | preset_check -- --ids=made_bearers_fire_1,made_bearers_fire_2 | 7cbf20d4 | **FAIL** rc=1 | 102 | 3.8 | 0 |
+| preset_check (all_ids_of_the_index) | 7cbf20d4 | pass | 299 | 4.2 | 0 |
 
 **test_site_composer** @ 7cbf20d4 (rc=1, 253 s)
 ```
@@ -55,4 +56,15 @@ Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
   view: ok
   play: ok
 PRESET CHECK faults=1
+```
+
+preset_check (all_ids_of_the_index) @ 7cbf20d4, lines asked for:
+```
+== borrowed_supper (seed 4242, mixed_forest): The Borrowed Supper, 7 rooms, 1 levels, digest acd6125bc320
+== widows_light (seed 4242, mixed_forest): The Widow's Light, 14 rooms, 2 levels, digest 95a4fdcd2c17
+== house_that_counts (seed 4242, mixed_forest): The House That Counts Its Dead, 14 rooms, 2 levels, digest 454273854d13
+== last_shift (seed 4242, mixed_forest): Last Shift at Karrow Deep, 22 rooms, 3 levels, digest 2f228c7d629b
+== tower_downward (seed 4242, mixed_forest): The Tower Built Downward, 29 rooms, 4 levels, digest 88b5850b5331
+== drowned_choir (seed 4242, mixed_forest): The Drowned Choir, 37 rooms, 5 levels, digest 220dee045531
+PRESET CHECK faults=0
 ```
