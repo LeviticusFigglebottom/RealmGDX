@@ -1,6 +1,6 @@
 # Result 1229_222413_lead-core_gt10 (part, 17 to come, by GT10)
 - branch: claude/cloud-z-r29 @ 6cde8006; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **45 pass, 6 red, 17 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 12
+- **45 pass, 7 red, 17 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 12
 
 **Taken by GT10: part 3 of 6 from its END upwards, rows 705 to 1089 (every sixth).** GT5 has it from the beginning; I name the next rows here before I begin them. Each row as the CI runs it (its own --fixed-fps; a SCRIPT ERROR counts as red, rc=99). A red runs once more alone, then on 86ae59887d. My orders let me push to RES pages and STATUS_GT10 only, not to INBOX_Z: **every red stands here the moment it is known.** Row 1023 test_n_water_rules is GT5's.
 
@@ -58,6 +58,7 @@
 | test_keys_after_the_pack | 6cde8006 | pass | 128 | 5.5 | 0 |
 | test_keys_come_back_valley_pairs | 6cde8006 | pass | 247 | 4.8 | 0 |
 | test_keys_come_back_pairs_4 | 6cde8006 | pass | 166 | 5.4 | 0 |
+| test_rooms_kinds_1 | 6cde8006 | **FAIL** rc=1 | 164 | 3.2 | 0 |
 | test_prop_collision (once more) | 6cde8006 | **FAIL** rc=4 | 104 | 4.5 | 0 |
 | test_prop_collision (base) | 86ae5988 | **FAIL** rc=4 | 78 | 4.4 | 0 |
 | test_villain_ears | 6cde8006 | pass | 40 | 3.1 | 0 |
@@ -87,6 +88,14 @@
   [FAIL] REACH :: wildlife_tracking_blind opens from 1.5 m beyond its use point, a spot 1.25 m clear of every prop box — open=false nearest=wildlife_tracking_blind
   [FAIL] REACH :: every mechanic on a grounded prop still opens (17 of them) — 15/17
 SUMMARY 41/45
+```
+
+**test_rooms_kinds_1** @ 6cde8006 (rc=1, 164 s)
+```
+  [FAIL] ROOM mine_head            1   open 24 taken 17% uses 2 pieces 4 | mend 1 | loose 3 moved [] left ["bed"] # mend: 1 of 3 sets left out: mend it by hand
+  [FAIL] ROOM hold_store           1 P open 52 taken 21% uses 2 pieces 8 | clip 2 | loose 0 moved [] left [] # clip: small_sack in the building 10 at (38, 23, 102); small_sack in the building 10 at (108, 23, 102)
+  [FAIL] ROOM hold_store           2 P open 52 taken 21% uses 2 pieces 8 | clip 2 | loose 0 moved [] left [] # clip: small_sack in the building 10 at (38, 23, 102); small_sack in the building 10 at (108, 23, 102)
+  [FAIL] ROOM hold_store           3 P open 52 taken 21% uses 2 pieces 8 | clip 2 | loose 0 moved [] left [] # clip: small_sack in the building 10 at (38, 23, 102); small_sack in the building 10 at (108, 23, 102)
 ```
 
 **test_prop_collision (once more)** @ 6cde8006 (rc=4, 104 s)
