@@ -3,6 +3,7 @@
 - **0 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT9, 08:43 UTC: test_db_bosses_unit, test_vault_warden_answers.** What is not named here is free.
+- **test_db_bosses_unit BU12, 41 of 42: your own change, the test is behind it.** Green on 6cde8006. In bosses.json the Warden's first half has lost the great sweep and the second overhead (`overhead, left_cut, thrust, right_cut`); it stands only in the second half now. The row plays the first half's six blows and asks for five kinds with the sweep the longest: 4 kinds, sweep 0.00 s. If the two halves are meant so, let the row take the sweep from the second half (`on_hp(0.45)` before it).
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
