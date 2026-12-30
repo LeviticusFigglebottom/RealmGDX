@@ -23,6 +23,7 @@ const POST_ALONG_M := 6.0
 const PAD := HeraldryGenerator.BANNER_PAD_DEPTH
 
 static var _meshes: Dictionary = {}                    # digest -> ArrayMesh
+static var _arms: Dictionary = {}
 static var _baking: Dictionary = {}                    # digest -> [task, [mesh]]
 static var planted := ""                               # tests only: "blue": one banner for all; "stale": the first owner's for good
 
@@ -36,7 +37,17 @@ var _gates: Array = []
 
 # ------------------------------------------------------------------ whose arms
 
+## Kept a realm, a name and a seat of it: the rules of its people are read from a file each time they are asked.
 static func arms_of(ch: Object, realm: Dictionary) -> Dictionary:
+	var key := "%d|%d|%s|%d" % [int(ch.call(&"get_seed")), int(realm.get("id", 0)), String(realm.get("name", "")), int(realm.get("capital", 0))]
+	if not _arms.has(key):
+		if _arms.size() > 64:
+			_arms.clear()
+		_arms[key] = _arms_new(ch, realm)
+	return _arms[key]
+
+
+static func _arms_new(ch: Object, realm: Dictionary) -> Dictionary:
 	var cul := ""
 	if int(realm.get("capital", 0)) != 0 and ch.has_method(&"get_site_descriptor"):
 		var sd: Variant = ch.call(&"get_site_descriptor", int(realm["capital"]))
@@ -258,6 +269,9 @@ func stand(lv: Node) -> void:
 	if _gates_of != rs.get_instance_id():
 		_gates_of = rs.get_instance_id()
 		_clear()
+		for sid: int in f["towns"]:                       # as the country opens, not at the first step toward a banner
+			if (f["realms"] as Dictionary).has(int(f["towns"][sid]["owner"])):
+				ready(arms_of((lv.get(&"session") as Object).get(&"chronicle"), f["realms"][int(f["towns"][sid]["owner"])]))
 		_gates = gates(rs, f["towns"]) + at_seats((region.get(&"design") as RegionDesign).settlement_recs, f["towns"])
 	rows = _gates + _posts(lv, w, region, f)
 	var p := Vector2((a as Node3D).global_position.x, (a as Node3D).global_position.z)
