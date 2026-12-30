@@ -1,11 +1,33 @@
 # STATUS T (cloud lead T: green test list, settings obeyed, second theme, modding kit)
 
-## 30 December, 06:10 UTC (newest)
-Order of 30 December. Base `claude/cloud-z-r29` 2d2800f270. **Not READY yet**: the second theme's fourteen suites run now. No `chronicle/`, no DLL, no golden, no cache.
-- **(1) done:** 04a222f6c is in `claude/cloud-t-r29`.
-- **(2) the second theme, `claude/cloud-t-r29`:** walked by keys. A hunt, a fight, places to find and an answer to a blow did not exist for that theme; they do now, as its data. Two faults cured: **a turf house's doorway caught the player for good**; heirs of the dead had the first theme's names. New Journey no longer offers it realms, forecasts and rules it has not; the hour bell is silent there. The list of what still looks and sounds like the first theme, for the PC: `docs/cloud/t/REACH_THEME.md`, section 00.
-  Green by itself so far: `test_camp_e2e` 59, `test_camp_wrong_e2e` 13 to 15, `test_camp_no_trap` on the turf house only. `test_camp_wild_e2e` has been green in its parts, not yet as one run.
-- **(3) the example mod, `claude/cloud-t-mod30`:** a beast of its own in `heathland_kit`; met, saved, taken out and put back in one suite (61 checks, by its session's word). Being finished.
+## 30 December, 09:25 UTC (newest)
+**READY for Z: `claude/cloud-t-r29` 4b98289d09b80bf124671d91a18ce237033d9bdd** (holds `cloud-z-r29` a73f4df054, `cloud-t-mod30` f4621393c6 and `cloud-t-country2` 04a222f6c). No `chronicle/`, no DLL, no golden, no cache. No place, road or ground of the default game moves. All three points of the order are done.
+
+**1. The commit left out on 25 December** is in.
+
+**2. The second theme, walked by keys** (`docs/cloud/t/REACH_THEME.md`, section 00):
+- **What was missing exists now, as the theme's data:** spears lent at the knapping stone, a stag hunted and cut up, the wolves fought, three places found, an answer to a blow and a price for a life. F5 and F9 keep all of it.
+- **Two faults a player would have met, cured:** a turf house's low doorway caught him and no key got him out (`test_camp_no_trap`, red on the old houses); whoever followed a dead clansman had a name of the first theme.
+- **Words and data cured:** New Journey offered it realms, forecasts and rules it has not; the watch in what is said after a crime; the hour bell and the anvil; the Flagon's chest; F1's list of keys that do nothing there; 79 kinds of call that spoke of gates, taverns, gods and knights.
+- **Still of the first theme, for the PC:** seven rows in that section (weapons, dress, props, lean-to and den, landing and fields, music, the new door hides), with places and hours to photograph.
+
+**3. The example mod:** `heathland_kit` brings a beast of its own, the smoulderback, beside its land, dungeon kind and errands. `test_pack_whole_e2e`, four real starts: met in a new world and saved; taken out, the save says which mod is off and what went with it, opens and saves; a new journey shows nothing of it; put back, it goes on. `docs/MODDING.md` has the page from start to finish and step 8.11.
+- Real faults it showed, cured: a word with any townsman made a mod's board errand lapse; a mod's world was settled by the game's own peoples; an entered dungeon of a mod's kind had no words once the mod was off.
+- Limits: the beast's body is the great boar's, smaller and recoloured; no errand can ask for one kind of beast.
+
+**What ran, on 75d8dcc571** (the sha above adds two lines to a document):
+- `data_tools_ci` 112 of 112. 44 Godot suites named by hand: the second theme's 13, the mod kit's 10, and neighbours (saves, menus, pages, town dead, throwing, gear, wolves). **41 green.**
+- **Two red, and red the same way on the untouched base 2d2800f270:** `test_data_packs` (the shipped cache, waits for your bake; same key) and `test_pages_after_load` PG2 (the weather turns between its two looks).
+- **One not ended:** `test_site_kept` is green to KE5 and still in KE6 after more than 40 minutes on this box. T's change in `site_kept.gd` acts only when a dungeon's kind is not there any more. Please let a runner take it.
+- **Not run:** the full list, anything on a GPU.
+
+**Tests T changed:** `test_camp_pay_e2e` (F1 has two pages; fewer rules are offered; six reds of the base are green), `test_pack_preset_off_e2e` and `test_pack_story_play` M1 (it counts the story files instead of a fixed eight).
+
+**Told to nobody yet, for other lanes:** a struck man's cry is joined to his quirk ("Mother! Not that there's a hide in it for me."), in both themes; a wild lair that was emptied fills again when the journey is reopened (`WildMonsters.cleared` is not saved).
+
+**Traps:** `test_camp_wild_e2e` about 6 minutes, `test_pack_whole_e2e` 13 (`--timeout 1800`). A doorway of a cone or dome lower than a person needs `door_hide`. The aim of a thrown spear holds only while he stays crouched.
+
+**Next for T, in order:** (1) `test_site_kept` read when it ends; (2) a goal kind for a beast, so that a mod's errand can ask for one; (3) a weapon look of the theme's own once the PC has bodies.
 
 ## 25 December, 18:52 UTC
 **READY for Z: `claude/cloud-t-country2` 04a222f6c279e5bcbcd6ca53d8d50c2107b692fb** (holds 9356d50f3; adds tests, tools and one line in `collision_stream.gd`: a room begun with no player in it kept floor without collision). What ran and what did not: INBOX_Z, 18:52 and 17:42. No `chronicle/`, no DLL, no golden, no cache.
