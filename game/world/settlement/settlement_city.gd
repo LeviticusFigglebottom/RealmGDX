@@ -71,6 +71,15 @@ class Ground:
 		var w2 := sqrt(maxf(1.0 - b1, 0.0))
 		return (out_r[i1] * w1 + out_r[i2] * w2) / maxf(w1 + w2, 0.0001)
 
+	## The outline goes out as far as `m` metres past the rectangle, in the directions it lies in.
+	func take_in(rc: Rect2, m: float) -> void:
+		for k in 25:
+			var q := rc.position + Vector2(rc.size.x * float(k % 5) / 4.0, rc.size.y * floorf(float(k) / 5.0) / 4.0)
+			var v := q - c
+			for i in dirs.size():
+				if dirs[i].dot(v.normalized()) > 0.93:
+					out_r[i] = maxf(out_r[i], v.length() + m)
+
 	func inside(p: Vector2, m := 0.0) -> bool:
 		return p.distance_to(c) <= radius_at(p) - m
 
@@ -788,7 +797,7 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	for cp: Dictionary in comp:
 		var ch: Array = cp["rule"]["half"]
 		var about := 9.0 if is_town and float(ch[0]) > 10.0 else 4.0          # its lane, and a row of houses between it and the next street
-		area += (float(ch[0]) + about) * (float(ch[1]) + about) * 4.0
+		area += (float(ch[0]) + about) * (float(ch[1]) + about) * (8.0 if String(cp["id"]) == SeatPlan.ID and tier != "capital" else 4.0)      # the ways that cross a small place leave little whole ground: it is as large as its seat needs
 	if style.has("round_m"):
 		# what the ring cannot seat stands along short lanes that leave it like spokes, never in a row down the road
 		var rest := maxi(target - int(TAU * float(style["round_m"]) / 10.5 * 0.8), 0)
@@ -862,8 +871,12 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	var placed: Array = []
 	for cp2: Dictionary in comp:
 		var at := _place_compound(g, cp2, districts, sq_rect, s, ent)
-		for more: Variant in (cp2["rule"].get("reliefs", []) as Array).slice(1) if at.is_empty() else []:      # no realm is without its seat for a little slope
-			at = _place_compound(g, cp2, districts, sq_rect, s, ent, float(more))
+		for more: Variant in cp2["rule"].get("reliefs", []) if at.is_empty() else []:      # no realm is without its seat for a little slope: every yard is looked at then
+			at = _place_compound(g, cp2, districts, sq_rect, s, ent, float(more), 2.0)
+			if at.is_empty():                          # then it stands at the edge, and a town's own ground and wall go out round it
+				at = _place_compound(g, cp2, districts, sq_rect, s, ent, float(more), 3.0, true)
+				if not at.is_empty() and is_town:
+					g.take_in(at["rect"], 10.0)
 			if not at.is_empty():
 				break
 		if at.is_empty():
@@ -882,6 +895,8 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 			if (cp2["rule"].get("district", []) as Array).has(String(dw["id"])):
 				dw["anchor"] = cp2["pos"]
 				break
+		if seat == "great" and String(cp2["id"]) == SeatPlan.ID:
+			SeatPlan.gather(r, districts, design, cp2["pos"], minf(float(cp2["rule"]["half"][0]), float(cp2["rule"]["half"][1])), c, reach, first)
 		var rc: Rect2 = cp2["rect"]
 		g.take(rc)
 		streets.append(_ring_street(rc.grow(1.5), 1.5, String(cp2["id"])))
@@ -1222,7 +1237,7 @@ static func _compounds(r: Dictionary, tr: Dictionary, cplan: Dictionary, work: A
 
 
 ## Ground for a compound: the clear place nearest its district's anchor, its front to the nearest main street.
-static func _place_compound(g: Ground, cp: Dictionary, districts: Array, sq_rect: Rect2, s: int, ent: int, relief := 0.0) -> Dictionary:
+static func _place_compound(g: Ground, cp: Dictionary, districts: Array, sq_rect: Rect2, s: int, ent: int, relief := 0.0, step := 5.0, rim := false) -> Dictionary:
 	var rule: Dictionary = cp["rule"]
 	if relief <= 0.0:
 		relief = float(rule["reliefs"][0]) if rule.has("reliefs") else float(rule.get("relief_m", 2.5))
@@ -1239,15 +1254,16 @@ static func _place_compound(g: Ground, cp: Dictionary, districts: Array, sq_rect
 		aim = g.c + g.dirs[int(RealmRng.draw_f01(s, ent, C_PLACE, 5 + int(cp.get("n", 0))) * 24.0) % 24] * near * g.out_r[0]
 	var best := INF
 	var out := {}
-	for dx in range(-22, 23):
-		for dz in range(-22, 23):
-			var p := g.c + Vector2(float(dx), float(dz)) * 5.0
+	var far := int(110.0 / step)
+	for dx in range(-far, far + 1):
+		for dz in range(-far, far + 1):
+			var p := g.c + Vector2(float(dx), float(dz)) * step
 			var cost := p.distance_to(aim)
 			if cost >= best:
 				continue
 			var hm := minf(float(h[0]), float(h[1]))
 			var core := Rect2(p - Vector2(hm, hm), Vector2(hm, hm) * 2.0)
-			if not g.inside(p, hm) or core.intersects(sq_rect) or not g.is_free(core) or g.street_hit(core, 3.2):
+			if not g.inside(p, hm if not rim else -hm - 6.0) or core.intersects(sq_rect) or not g.is_free(core) or g.street_hit(core, 3.2):
 				continue
 			var fr := g.c - p
 			# its front looks to the nearest main street
@@ -1262,7 +1278,7 @@ static func _place_compound(g: Ground, cp: Dictionary, districts: Array, sq_rect
 			var wh := Vector2(float(h[0]), float(h[1])) if (rot & 1) == 0 else Vector2(float(h[1]), float(h[0]))
 			var rc := Rect2(p - wh, wh * 2.0)
 			var rg := rc.grow(3.2)
-			if not g.inside_rect(rc, 4.0) or not g.is_free(rg) or rg.intersects(sq_rect.grow(3.5)) or g.street_hit(rc, 3.2):
+			if not rim and not g.inside_rect(rc, 4.0) or rim and not g.cx.dry(rc) or not g.is_free(rg) or rg.intersects(sq_rect.grow(3.5)) or g.street_hit(rc, 3.2):
 				continue
 			if g.cx.rows:
 				# A row of houses fits between it and the square, and between it and a main street it does not front.

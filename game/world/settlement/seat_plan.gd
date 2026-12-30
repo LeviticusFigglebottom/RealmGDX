@@ -26,7 +26,7 @@ static func table() -> Dictionary:
 ## What a country with seats has over the settlement rules.
 static func over() -> Dictionary:
 	var t := table()
-	return {} if t.is_empty() else {"seats": {"relief_m": t["relief_m"], "peoples": t["seats"], "small": t["small"]}}
+	return {} if t.is_empty() else {"seats": {"relief_m": t["relief_m"], "gather": t["gather"], "peoples": t["seats"], "small": t["small"]}}
 
 
 static func on(r: Dictionary) -> bool:
@@ -81,7 +81,7 @@ static func on_bodies(r: Dictionary, culture: String) -> Dictionary:
 ## The seat as a compound {id, rule, items, uses}: what the plan has already of its houses is taken out of `work`, the rest is raised too.
 static func compound(r: Dictionary, culture: String, work: Array, small := false) -> Dictionary:
 	var rule: Dictionary = of(r, culture, small).duplicate()
-	rule["district"] = ["palace", "garrison", "noble", "fort"]
+	rule["district"] = r["seats"]["gather"]["at"]
 	rule["reliefs"] = r["seats"]["relief_m"]
 	rule["relief_m"] = float((rule["reliefs"] as Array)[-1])
 	var uses: Array = []
@@ -97,7 +97,7 @@ static func compound(r: Dictionary, culture: String, work: Array, small := false
 	for u: Dictionary in uses:
 		work.erase(u)
 	# One ruler, one hall: what the plan names of the common ward besides would stand in the town as a second castle.
-	for w2: Dictionary in work.filter(func(x: Dictionary) -> bool: return String(x["type"]) in ["palace", "concentric_castle", "citadel", "stone_keep"]):      # theme-lint: ok (ids of building types)
+	for w2: Dictionary in work.filter(func(x: Dictionary) -> bool: return (r["seats"]["gather"]["one_hall"] as Array).has(String(x["type"]))):
 		work.erase(w2)
 	return {"id": ID, "rule": rule, "items": items, "uses": uses, "n": 0}
 
@@ -116,6 +116,27 @@ static func lies(rule: Dictionary, design: RegionDesign, p: Vector2, middle_y: f
 				cost = 12.0
 		best = minf(best, cost)
 	return best if best < INF else 0.0
+
+
+## Who lives near whom, once the seat has its ground (TOWNS_PLAN.md section 3): the noble houses between it and the old middle, the garrison
+## at its side towards the main gate, the poor on the far side of the town, where there is land.
+static func gather(r: Dictionary, districts: Array, design: RegionDesign, seat: Vector2, half: float, c: Vector2, reach: float, first: Vector2) -> void:
+	var away := (c - seat).normalized() if seat.distance_to(c) > 1.0 else first
+	var beside := Vector2(-away.y, away.x)
+	if beside.dot(first) < 0.0:
+		beside = -beside
+	var who: Dictionary = r["seats"]["gather"]
+	for d: Dictionary in districts:
+		var to: Vector2 = d["anchor"]
+		var id := String(d["id"])
+		if id == String(who["foot"]):
+			to = seat + away * (half + 14.0) if seat.distance_to(c) > half + 55.0 else seat - beside * (half + 14.0)      # where the market comes near, on its free side
+		elif id == String(who["gate"]):
+			to = seat + beside * (half + 12.0)
+		elif id == String(who["far"]) and to.distance_to(seat) < reach:
+			to = c + away * reach * 0.85
+		if design.water_at(to.x, to.y) <= RegionDesign.NO_WATER:
+			d["anchor"] = SettlementPlanner._snap(to)
 
 
 ## The walls of a ring as spans in the seat's own metres: [middle, outward, length, is a gate]. A gate stands in the middle of its edge.
