@@ -221,6 +221,7 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 				voices.warning(species, at, how))
 		if valley != null:
 			wild.at_home = _somebody_home
+			wild.within = _house_round
 			wild.knocked.connect(_knocked)
 	_sync_duelist()
 	_bind_sound_clock(true)
@@ -240,6 +241,10 @@ func _hunts_packs() -> Object:
 
 func _somebody_home(bid: String) -> bool:
 	return WildArts.somebody_home(valley as Node, bid)
+
+
+func _house_round(p: Vector3) -> String:
+	return WildArts.house_round(valley as Node, p)
 
 
 ## One knock at a door: by daylight the people speak of it (ValleyRumours), once for each night and lair.

@@ -3,7 +3,7 @@ extends SceneTree
 ## three of the harpy flock on a ledge against the sky, the dust devil on open ground, and each beside the body it must not be taken for.
 ##   godot --path game --script res://tools/creatures/land_beasts.gd -- out=<dir> [baked=0] [only=ledge,devil,beside,far]
 
-var _a := {"out": "user://land", "baked": "0", "only": "ledge,devil,near,beside,far,garden,coyote,dead,satyr,smoke"}
+var _a := {"out": "user://land", "baked": "0", "only": "ledge,devil,near,beside,far,garden,coyote,dead,grave,satyr,smoke"}
 var lv: LivingValley = null
 var cam: Camera3D = null
 var crowds: Array[CreatureCrowd] = []
@@ -225,6 +225,18 @@ func _run() -> void:
 			_put("vrykolakas", 0, m[0], m[1], on.call(Vector3.ZERO), 0.5)
 			await _shoot("dead_" + String(m[0]), on.call(Vector3(0.8, 0, m[2])) + Vector3.UP * 1.65, flat + Vector3.UP * 1.1, 50.0)
 			_clear()
+	if only.has("grave"):
+		var gr := GraveDress.make(lv.world, flat, 0.5, 7)
+		lv.add_child(gr)
+		for h: Array in [[23.0, "night"], [9.5, "day"]]:
+			lv.ai_director.set_hour(h[0])
+			lv.atmosphere_rig.set_hour(h[0], true)
+			if h[1] == "day":
+				_put("vrykolakas", 0, "rest", 0.3, on.call(Vector3.ZERO), 0.5)
+			await _shoot("grave_" + String(h[1]), on.call(Vector3(1.2, 0, 4.4)) + Vector3.UP * 1.65, flat + Vector3.UP * 0.3, 50.0)
+			await _shoot("grave_%s_far" % h[1], on.call(Vector3(-5.0, 0, 10.0)) + Vector3.UP * 1.65, flat + Vector3.UP * 0.6, 50.0)
+		_clear()
+		gr.queue_free()
 	if only.has("satyr") or only.has("smoke"):
 		lv.ai_director.set_hour(17.5)
 		lv.atmosphere_rig.set_hour(17.5, true)
@@ -239,10 +251,14 @@ func _run() -> void:
 		await _shoot("outlaws", on.call(Vector3(0.3, 0, 7.0)) + Vector3.UP * 1.65, flat + Vector3.UP * 1.1, 54.0)
 		var sm := WildSmoke.make(4.2, 20.0)
 		lv.add_child(sm)
-		sm.global_position = flat + Vector3.UP * 0.9
-		await _frames(260)
+		sm.global_position = flat
+		await _frames(12)
+		await _shoot("smoke_first", on.call(Vector3(0.3, 0, 7.0)) + Vector3.UP * 1.65, flat + Vector3.UP * 1.1, 54.0)
+		await _frames(240)
 		await _shoot("smoke", on.call(Vector3(0.3, 0, 7.0)) + Vector3.UP * 1.65, flat + Vector3.UP * 1.1, 54.0)
-		await _shoot("smoke_far", on.call(Vector3(0.3, 0, 13.0)) + Vector3.UP * 1.65, flat + Vector3.UP * 1.1, 54.0)
+		await _shoot("smoke_far", on.call(Vector3(0.3, 0, 15.0)) + Vector3.UP * 1.65, flat + Vector3.UP * 1.6, 54.0)
+		await _shoot("smoke_side", on.call(Vector3(15.0, 0, 0.3)) + Vector3.UP * 1.65, flat + Vector3.UP * 1.6, 54.0)
+		sm.queue_free()
 		_clear()
 	print("LAND done")
 	lv.prepare_for_teardown()

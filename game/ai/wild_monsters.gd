@@ -18,6 +18,7 @@ var hour := 12.0
 var sky := "clear"                     # the weather now (WeatherActs.state): some are not abroad in some (wilds.json `airs`)
 signal knocked(lair_id: int, at: Vector3)      # one that goes from door to door stood at this one (WildArts)
 var at_home := Callable()              # (building id) -> bool: whether anybody is in there now; unset, somebody is
+var within := Callable()               # (Vector3) -> String: the house a man at that place stands in, "" for none
 signal warned(species: String, at: Vector3, how: String)      # one of them lets him know (WildBestiary.warned)
 
 var lairs: Dictionary = {}             # cell id -> WildBestiary standing now
@@ -112,7 +113,7 @@ func tick(dt: float, points: Array) -> void:
 			near = minf(near, Vector2(p.x - b.centre.x, p.z - b.centre.z).length())
 		if b.alive_count() == 0:
 			cleared[id] = true
-		if near > reach + 40.0 or ((b.night_only and not is_night() or kept_in(b.species)) and near > 45.0 and not visitors.values().has(b)):
+		if near > reach + 40.0 or ((b.night_only and not is_night() and not has_grave(b.species) or kept_in(b.species)) and near > 45.0 and not visitors.values().has(b)):
 			_drop(id)
 	var built := 0
 	var r := int(ceil(reach / cell))
@@ -127,7 +128,7 @@ func tick(dt: float, points: Array) -> void:
 				if built >= LAIRS_PER_TICK or lairs.has(id) or cleared.has(id):
 					continue
 				var pl := plan(cx + dx, cz + dz)
-				if pl.is_empty() or (bool(pl.night_only) and not is_night()) or kept_in(String(pl.species)):
+				if pl.is_empty() or (bool(pl.night_only) and not is_night() and not has_grave(String(pl.species))) or kept_in(String(pl.species)):
 					continue
 				if Vector2(p.x - float(pl.at.x), p.z - float(pl.at.y)).length() > reach:
 					continue
@@ -141,6 +142,11 @@ const OPEN_WOODS := 0.12               # of RegionDesign.woods, 0..1
 ## Whether the sky keeps `species` at home now.
 func kept_in(species: String) -> bool:
 	return ((_doc.get("airs", {}) as Dictionary).get(species, []) as Array).has(sky)
+
+
+## One with a grave of his own is there by day too: he lies in it.
+func has_grave(species: String) -> bool:
+	return ((_doc.get("arts", {}) as Dictionary).get(species, {}) as Dictionary).has("grave")
 
 
 func is_night() -> bool:
@@ -385,11 +391,13 @@ func _raise(id: int, pl: Dictionary) -> bool:
 			var door: Vector2 = d[0]
 			b.stops.append([Vector3(stand.x, float(world.call(&"ground_y_at", stand.x, stand.y)), stand.y), Vector3(door.x, c.y, door.y), String(d[2])])
 		if not b.stops.is_empty():
-			b.life = WildArts.round_of_doors.bind(b)
 			b.at_home = at_home
 			b.warned.connect(func(_sp: String, p: Vector3, how: String) -> void:
 				if how == "knock":
 					knocked.emit(id, p))
+	if b.arts.has("grave") or not b.stops.is_empty():
+		b.life = WildArts.round_of_doors.bind(b)
+		b.within = within
 	b.setup_wild(world, "%d" % id, bodies, c, absi(world_seed * 31 + id) & 0x7fffffff, visuals, _data())
 	for rec: Dictionary in b.occupants:
 		if gone.has(int(rec.uid)):

@@ -27,7 +27,8 @@
   "arts": {
     "bone_coyote": {"calls": {"from_m": 60, "to_m": 7, "every_s": [9, 17], "shows": "threat", "shows_m": 32}},
     "charcoal_outlaws": {"smoke": {"radius_m": 4.2, "lasts_s": 11, "again_s": 38, "hurt": 0.55}},
-    "vrykolakas": {"knocks": {"reach_m": 100, "near_m": 34, "far_m": 85, "stops": 4, "waits_s": 7, "home_s": 60}},
+    "vrykolakas": {"knocks": {"reach_m": 100, "near_m": 34, "far_m": 85, "stops": 4, "waits_s": 7, "home_s": 60},
+      "grave": {"burns": ["heat"], "asleep_k": 3.0, "walking_k": 2.0, "whines_m": 26}},
     "dust_devil": {"undone_by": ["water"]}
   },
   "arts_doc": "What only its kind does (game/world/wilds/wild_arts.gd says what each means).",
