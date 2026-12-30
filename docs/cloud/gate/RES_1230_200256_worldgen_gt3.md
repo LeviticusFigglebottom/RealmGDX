@@ -1,4 +1,4 @@
-# Result 1230_200256_worldgen_gt3 (part, 2 to come, 20:11 UTC, by GT3)
+# Result 1230_200256_worldgen_gt3 (part, 2 to come, 20:12 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try12 @ 508504155; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: test_settlement_placement, zz_plan_dump.round2.** Whoever takes one of these: name it in your RES file, and it leaves this list.
@@ -24,6 +24,16 @@ PASS P5 planted: a bed forty metres from its house is named
 PASS P6 planted: a wall over the market is named
 PASS P4 planted: a way like a ruler is named
 test_towns_whole: PASS
+```
+
+**test_every_script_loads: green (3758 scripts). test_quarter_things: green, the crane too.**
+
+**old_empire:1:5, SCRIPT ERROR lines: 0.** The archive: branch `claude/cloud-gt3-plans`, `docs/cloud/gate/files/plans_1230_200256.tar.gz`; the second round comes as plans_1230_200256b.tar.gz.
+
+```
+DUMP old_empire:1:5 settlement_hamlet_4 Fenothas city of clanfolk, 117 houses, 10 quarters, ruled by realm, river 102 m, water 999 m, walls 95, wealth 3
+DUMP old_empire:1:5 settlement_hamlet_5 Rosiador town of clanfolk, 62 houses, 6 quarters, ruled by -, river 1208 m, water 921 m, walls 0, wealth 3
+TIME 123121 ms
 ```
 
 4 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
