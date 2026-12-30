@@ -610,16 +610,42 @@ static func _way_rows(run: Dictionary, role: String) -> Array:
 	return HamletBook.ways(run, role).map(func(w: Dictionary) -> Dictionary: return {"id": "%s%s:%s" % [DO, run["hid"], w["id"]], "label": w["label"]})
 
 
+## Tests only: the villages thank him with coin alone, as they did.
+static var planted_coin_only := false
+
+
+## The thing a village thanks him with (lane W's TownSavedFor), and its name; "" where it cannot be given (he has that bed already, or no
+## house there keeps one, or his pack cannot take it): then it is the coin, with the words for the coin.
+static func _thanks(lv: Node, g: Dictionary) -> String:
+	if g.is_empty() or planted_coin_only:
+		return ""
+	var tl := ValleyLife.of(lv).provider("townlife") as TownLife
+	if tl == null or ((SavedFor.thing(String(g["id"])).get("gives", {}) as Dictionary).has("bed") and TownSavedFor.house_of(tl, lv, "s%d" % int(g["sid"]), String(g["id"])).is_empty()):
+		return ""
+	var r := TownSavedFor.give(lv, String(g["id"]), int(g["sid"]), String(g["by"]))
+	if not bool(r.get("ok", false)):
+		return ""
+	var hud: Object = lv.get(&"hud")
+	if hud != null and is_instance_valid(hud):
+		hud.call(&"show_toast", HamletBook.word("got", {"name": r["name"]}))
+	return String(r["name"])
+
+
 ## A week after: the one who has a word for him says it. Else the first of the village he speaks with that day says what it is like now.
 func _speaks_of_it(lv: Node, run: Dictionary, rec_id: String, key: String, day: int, lines: Array, npc: int) -> bool:
 	var role := HamletBook.role_of(run, key)
 	var w := HamletBook.after(run, day)
 	if role != "" and String(w.get("role", "")) == role:
+		var got := _thanks(lv, w["gift"])
+		if got != "":
+			w["say"] = w["gift"]["say"]
+			w["give"] = 0
+			run["got"] = got
 		lines.assign([{"who": npc, "text": w["say"], "kind": "deed"}])
 		if int(w["give"]) > 0:
 			ValleyManor.of(_session(lv)).purse_move(_slot(lv), int(w["give"]))
 		run["state"] = "said"
-		log.append({"day": day, "hid": run["hid"], "what": "after", "role": role, "text": w["say"], "give": w["give"]})
+		log.append({"day": day, "hid": run["hid"], "what": "after", "role": role, "text": w["say"], "give": w["give"], "got": got})
 		return true
 	var k := "folk_day" if String(run["id"]) == rec_id else "other_day"
 	var text := HamletBook.says_of_it(run, rec_id, _tick(_session(lv)))

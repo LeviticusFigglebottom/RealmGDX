@@ -341,7 +341,7 @@ func _after(rec: Dictionary, hid: String) -> void:
 	var away: bool = gone.all(func(r: String) -> bool:
 		var a := ValleyHamlets.agent(p.v, String(run["people"][r]["key"]))
 		return a == null or a.phase == SettlementCrowd.PH_INDOORS)
-	_gate("HP7", not w.is_empty() and String(run["state"]) == "said" and p.heard.any(func(h: String) -> bool: return h.contains(String(w["say"]))) and away, "a week after, %s has a word for him; %d gone away" % [run["people"].get(String(w.get("role", "")), {}).get("name", "nobody"), gone.size()], str(w.get("say", "")))
+	_gate("HP7", not w.is_empty() and String(run["state"]) == "said" and p.heard.any(func(h: String) -> bool: return h.contains(String(w["say"])) or (not (w["gift"] as Dictionary).is_empty() and h.contains(String(w["gift"]["say"])))) and away, "a week after, %s has a word for him; %d gone away" % [run["people"].get(String(w.get("role", "")), {}).get("name", "nobody"), gone.size()], str(w.get("say", "")))
 	var others: Array = p.runs().values().filter(func(r: Dictionary) -> bool: return String(r["hid"]) != hid)
 	for _i in 40:
 		if others.is_empty() or others.any(func(r: Dictionary) -> bool: return not HamletBook.open(r)):

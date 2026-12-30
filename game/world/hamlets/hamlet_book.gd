@@ -586,7 +586,9 @@ static func after(run: Dictionary, day: int) -> Dictionary:
 	if String(run.get("state", "")) != "ended" or since < int(rule("after_days")) or since > int(rule("after_days") + rule("after_for")):
 		return {}
 	var w: Dictionary = end_of(run).get("week", {})
-	return {"role": String(w["who"]), "say": text_of(run, w["say"]), "give": int(w.get("give", 0))} if not w.is_empty() else {}
+	var g: Dictionary = w.get("gift", {})         # a thing instead of the coin (TownSavedFor.give), with its own words
+	return {"role": String(w["who"]), "say": text_of(run, w["say"]), "give": int(w.get("give", 0)), "gift": {} if g.is_empty() else {"id": String(g["id"]),
+		"sid": String(run["other_sid" if String(g.get("in", "here")) == "other" else "sid"]).to_int(), "by": String(args(run).get(String(g.get("by", "")), "")), "say": text_of(run, g["say"])}} if not w.is_empty() else {}
 
 
 ## The props before the workhouse of the hamlet `rec_id`, as the data has them.
@@ -748,6 +750,9 @@ static func validate(d: Dictionary, props: Array = []) -> Array[String]:
 		var looks := {}
 		for e: String in ends:
 			var ed: Dictionary = ends[e]
+			var gift: Dictionary = (ed.get("week", {}) as Dictionary).get("gift", {})
+			if not gift.is_empty() and (SavedFor.thing(String(gift.get("id", ""))).is_empty() or not gift.has("say") or not people.has(String(gift.get("by", ed["week"]["who"]))) or int(ed["week"].get("give", 0)) <= 0):
+				errs.append("%s/%s: the thing it is thanked with is none, has no words, or has no coin in its place" % [id, e])
 			if e != LEFT and not by_word.has(e):
 				errs.append("%s: no way leads to %s" % [id, e])
 			if e != LEFT:

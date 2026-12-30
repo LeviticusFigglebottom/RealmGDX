@@ -78,7 +78,8 @@
   "seen_road": "Somebody has sat down by the road to {village}, with a cradle, and doesn't go on.",
   "seen": "Something is wrong in {village}.",
   "called": "{who} would like a word with you.",
-  "done": "{title}: settled."
+  "done": "{title}: settled.",
+  "got": "Yours: {name}."
  },
  "notices": {
   "first": [
@@ -2340,7 +2341,13 @@
      "week": {
       "who": "smith",
       "say": "\"I've nine blades here that nobody ought to have.\" {smith} is beating one of them flat. \"They'll be scythes. The carter's widow gets the first. And you get the bag that was under the stone. It's your bag, I should think, if it's anybody's.\"",
-      "give": 40
+      "give": 40,
+      "gift": {
+       "id": "knife",
+       "by": "smith",
+       "in": "here",
+       "say": "\"I've blades here that nobody ought to have.\" {smith} is beating one of them flat. \"They'll be scythes. The carter's widow gets the first.\" Another lies on the bench, cut down short, with a new handle. \"That one's yours. It has never done anything. I'd like it to cut bread.\""
+      }
      },
      "greet": "Slept well? So did we!",
      "eve": "Listen. No, listen! Nothing! Isn't it wonderful?",
@@ -2823,7 +2830,13 @@
      "week": {
       "who": "weaver",
       "say": "\"Hold still.\" {weaver} measures you across the shoulders with a cord, without asking. \"I can't pay it back. Not this year. But this is the first piece off the loom, and I've sold it, and half is yours. Don't pull such a face. I know how to count too.\"",
-      "give": 35
+      "give": 35,
+      "gift": {
+       "id": "mantle",
+       "by": "weaver",
+       "in": "other",
+       "say": "\"Hold still.\" {weaver} measures you across the shoulders with a cord, without asking, and then holds up something that is finished already. \"I thought so. I measured you by eye, that day.\" It has a hood, and it smells of sheep. \"I can't pay it back. Not this year. But nobody's to say you got wet on our account.\""
+      }
      },
      "greet": "Hold still, I need your size!",
      "eve": "You paid {lender}? With money? {lender} has been counting it ever since, out of pure grief.",
@@ -2880,7 +2893,12 @@
      "week": {
       "who": "shepherd",
       "say": "\"{lender} came with a man from the court. He looked at the sheep for a long time, and he said that he couldn't take evidence from anything so ugly.\" {shepherd} grins. \"Our own wool's sold. We took a vote. The first of the money is yours.\"",
-      "give": 20
+      "give": 20,
+      "gift": {
+       "id": "mantle",
+       "in": "here",
+       "say": "\"{lender} came with a man from the court. He looked at the sheep for a long time, and he said that he couldn't take evidence from anything so ugly.\" {shepherd} grins, and puts a mantle over your arm. \"That's them. All eleven. We took a vote. It keeps the rain off, only I'd not wear it past {lender}'s.\""
+      }
      },
      "greet": "We never saw you. Welcome!",
      "eve": "I've got blisters on my thumbs and I've seen nothing. Remember that. Nothing.",
@@ -3322,7 +3340,22 @@
         "say": "People take turns here to come and eat with {waiting}. \"I've never had so much company,\" says {waiting}. \"He'd have hated it. Here, the village put this together. We're bad at owing.\""
        }
       ],
-      "give": 35
+      "give": 35,
+      "gift": {
+       "id": "bed",
+       "in": "other",
+       "say": [
+        {
+         "if": [
+          "buried"
+         ],
+         "say": "{waiting} has the wooden horse along. Somebody has finished the ears. \"They're too long,\" says {waiting}. \"I'm no good at it. They've got to stay like that now.\" A nod, over towards the inn. \"Your name's on the board there. A bed and a bowl, whenever you come. The village voted. We're bad at owing.\""
+        },
+        {
+         "say": "People take turns here to come and eat with {waiting}. \"I've never had so much company,\" says {waiting}. \"He'd have hated it. They had a meeting, about you. Nobody had any money, so it's a bed. Your name's on the board at the inn. For life, they said, and then they all went rather quiet.\""
+        }
+       ]
+      }
      },
      "greet": "The mule's asking for you!",
      "eve": "{porter} was practising, all the way down the street. A song! Somebody ought to tell {porter}.",

@@ -354,6 +354,7 @@ func _planted(d: Dictionary, props: Array) -> void:
 			for w: Dictionary in m["ways"]:
 				if w.has("hands"):
 					w["hands"]["prompt"] = "[@interact] Load a crate",
+		"a gift nobody makes": func(m: Dictionary) -> void: (m["ends"].values()[0] as Dictionary)["week"]["gift"] = {"id": "no_such_thing", "say": "Here."},
 		"nothing that stays": func(m: Dictionary) -> void: (m["ends"].values()[0] as Dictionary).erase("keep"),
 		"no end for doing nothing": func(m: Dictionary) -> void: (m["ends"] as Dictionary).erase("left"),
 		"one end only": func(m: Dictionary) -> void: m["ways"] = (m["ways"] as Array).filter(func(w: Dictionary) -> bool: return not w.has("end")).slice(0, 1) + [(m["ways"] as Array).filter(func(w: Dictionary) -> bool: return w.has("end"))[0]],
