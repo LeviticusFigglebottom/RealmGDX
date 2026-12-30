@@ -106,10 +106,10 @@
  "bar": {"doc": "beside the way in: metres off its middle, and how far within", "off_m": 2.6, "in_m": 1.5},
  "stay": {"doc": "kinds of quarter in which somebody is always at home, day and night, wherever the others go", "kinds": ["fold", "farmyard"]},
  "core": {
-  "doc": "what an outlying hamlet (rec.of) does in its village, whose people it belongs to. evening: p of the grown go to its inn, those of `always` with a trade on `trade_p` of the nights, from until until (hours there), and leave their work at `leaves` on such an evening. market: on market day p of those without a trade, for stay_h hours. rest: before noon, where the hamlet has no holy house of its own. play: its children on the green, where it is no farther than most_m. feast: p of all. far_m: nobody goes farther than that. within_m: what the lanes within both places add to the way. The hours are those there; each sets out as much sooner as the way asks",
+  "doc": "what an outlying hamlet (rec.of) does in its village, whose people it belongs to. evening: p of the grown go to its inn, those of `always` with a trade on `trade_p` of the nights, from until until (hours there), and leave their work at `leaves` on such an evening, are home by home_by, and do not go farther than most_m for a drink. market: on market day p of those without a trade, for stay_h hours. rest: before noon, where the hamlet has no holy house of its own. play: its children on the green, where it is no farther than most_m. feast: p of all. far_m: nobody goes farther than that. within_m: what the lanes within both places add to the way. The hours are those there; each sets out as much sooner as the way asks",
   "far_m": 420,
   "within_m": 60,
-  "evening": {"p": 0.35, "always": ["windmill", "watermill", "smithy", "sawmill", "mine_head", "fishery"], "trade_p": 0.75, "from": 19, "until": 21, "leaves": 17, "late_until": 23, "late_p": 0.3, "spared": ["plague", "unrest", "siege", "war"]},
+  "evening": {"p": 0.35, "always": ["windmill", "watermill", "smithy", "sawmill", "mine_head", "fishery"], "trade_p": 0.75, "from": 19, "until": 21, "leaves": 17, "home_by": 25.5, "most_m": 300, "late_until": 23, "late_p": 0.3, "spared": ["plague", "unrest", "siege", "war"]},
   "market": {"p": 0.5, "from": [9, 10], "stay_h": 2},
   "rest": {"p": 0.7, "from": 10, "until": 12},
   "play": {"p": 0.7, "from": 14, "until": 16, "most_m": 170},

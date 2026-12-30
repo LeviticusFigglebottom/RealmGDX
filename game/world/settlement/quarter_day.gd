@@ -416,12 +416,12 @@ static func after(out: Array, r: Dictionary, ri: int, ctx: Dictionary, st: Dicti
 		var off := floori(float(from) - float(pa["early_h"]))
 		# Of an evening on which he goes to the village's inn he leaves his work an hour sooner than on others: it is a long way (`leaves`).
 		var may := func(h: int) -> bool:
-			return bool(free.call(h)) or (kind == "tap" and planted != "till_six" and h >= int(_r("core")["evening"]["leaves"]) and String((out[posmod(h, 24)] as Array)[0]) in ["work", "part"])
+			return bool(free.call(h)) or (kind == "tap" and planted != "till_six" and h >= int(_r("core")["evening"]["leaves"]) and String((out[posmod(h, 24)] as Array)[0]) == "work")      # (what the quarter lives by he sees to its end)
 		while off < from and not bool(may.call(off)):
 			off += 1                                          # he finishes what he is at, and is there later
 		if kind == "tap":                                         # ... and stays the later, or does not go so far for nothing
-			until = maxi(until, ceili(float(off) + float(pa["early_h"])) + 2)
-			if until > 24:
+			until = mini(maxi(until, ceili(float(off) + float(pa["early_h"])) + 2), floori(float(_r("core")["evening"]["home_by"]) - float(pa["early_h"])))
+			if float(until) < float(off) + float(pa["early_h"]) + 1.0:
 				return
 		for h in range(off, until):
 			if not bool(may.call(h)):
@@ -449,7 +449,7 @@ static func after(out: Array, r: Dictionary, ri: int, ctx: Dictionary, st: Dicti
 			go.call("play", int(ru["play"]["from"]), int(ru["play"]["until"]))
 		return
 	var ev: Dictionary = ru["evening"]
-	if tied or String(pa["tap"]) == "" or String(ctx["tap"]) != "" or CityDay._any(st, ev["spared"] as Array):
+	if tied or float(pa["len"]) > float(ev["most_m"]) or String(pa["tap"]) == "" or String(ctx["tap"]) != "" or CityDay._any(st, ev["spared"] as Array):
 		return                                            # it sits in its own inn, or nowhere tonight
 	var always: bool = String(r.get("work", "")) != "" and (ctx.get("trades", {}) as Dictionary).get(String(r["work"]), "") in (ev["always"] as Array)
 	var u := _lot(ctx, ri, 8, lot)

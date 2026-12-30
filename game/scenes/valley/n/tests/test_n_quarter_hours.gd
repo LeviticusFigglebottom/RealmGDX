@@ -390,7 +390,10 @@ func _with_core(tw: SettlementCrowd.Town, who: String) -> void:
 		for y3: Dictionary in _at(26 * 60.0 - 1440.0 + 55.0):
 			if y3["kind"] == "core" and y3["phase"] != "walk" or (y3["pos"] as Vector2).distance_to(tw.rec["pos"]) > 120.0:
 				bad[8].append("%s: %s is not home before three" % [who, y3["key"]])
-	if String(ctx_tap(tw)) == "" and nights == 0 and goers > 1:
+	if float(pa["len"]) > float(QuarterDay._r("core")["evening"]["most_m"]):
+		if nights > 0:
+			bad[8].append("%s: %.0f m to the village's inn, and somebody goes" % [who, pa["len"]])
+	elif String(ctx_tap(tw)) == "" and nights == 0 and goers > 1:
 		bad[8].append("%s: somebody in the village's inn on %d of 7 nights" % [who, nights])
 	var most := 0
 	for m0 in range(0, 6 * 200, 20):                    # six market days, of each the hours before noon
