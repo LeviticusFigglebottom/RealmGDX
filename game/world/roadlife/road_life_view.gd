@@ -378,6 +378,7 @@ func _place(b: Body, dt: float, eye: Vector3, shadow: bool) -> void:
 		anim.speed = walk
 		anim.local_vel = b.walkers.local_vel(i) if walk > 0.0 else Vector3.ZERO
 		anim.on_floor = true
+		anim.heading = b.walkers.face[i]
 		var pose := anim.evaluate(pdt if whole else dt)
 		pose = NpcAssembler.apply_posture(pose, b.looks[i], false, 7.0)
 		if pose_name != &"":

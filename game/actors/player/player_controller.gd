@@ -776,7 +776,8 @@ func _update_vm(dt: float) -> void:
 	if actor.hands_wet():
 		vm.draw_again()                          # on land again he draws it, it is not simply there
 	# Climbing out of the water his own arms are seen at the edge, not the drawn hands before the lens.
-	var own := view == &"fp" and (actor.climbing() or actor.is_swimming)
+	# On a seat likewise: they lie on the table before him, or on his thighs (SeatedArms).
+	var own := view == &"fp" and (actor.climbing() or actor.is_swimming or actor.on_seat() and not seat_ok)
 	actor.anim.swim_eyes = 1.0 if view == &"fp" else 0.0
 	if own and not _own_arms:
 		_own_arms = actor.rig.show_part_layers(ARM_PARTS, 1)

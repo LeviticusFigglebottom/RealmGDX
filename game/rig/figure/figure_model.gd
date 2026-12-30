@@ -24,6 +24,8 @@ const GONE := Transform3D(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3(0.0,
 ## they keep the old path unless a test turns this on.
 static var enabled := DisplayServer.get_name() != "headless" or OS.get_environment("REALM_FIGURES") == "1"
 
+static var without: Array[StringName] = []      # shapes of hand left out, to measure what they cost (seat_shots.gd)
+
 var sculpt := FigureSculpt.new()
 var ok := false
 var base := {}                     # group key -> ArrayMesh
@@ -156,6 +158,8 @@ func _handed(a: Array, bones: PackedInt32Array, far: bool, every := false) -> Ar
 		var hand := FigureOps.bone_index(StringName("hand" + side))
 		if bones.has(hand):
 			for shape: StringName in HandMesh.SHAPES:
+				if without.has(shape):
+					continue
 				if side == "_l" and bool((HandMesh.SHAPES[shape] as Dictionary).get("right_only", false)):
 					continue
 				if not far or every or str(HandMesh.FAR[shape]) == str(shape):
