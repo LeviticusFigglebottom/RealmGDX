@@ -3,7 +3,7 @@
 
 **Taken by GT8, 03:53 UTC, of part 1 (GT3's), from its end upwards, rows 667 to 1081:** test_n_upland_e2e test_n_mixed_week_e2e test_n_villages_e2e test_db_posts test_w_table_live test_free_goal test_z_belorgard_fit test_keys_random_walk_3 test_story_play_wild_2 test_story_play_past_2 test_story_anchor_reach test_wild_country_places 
 
-- **test_wild_country_places: NEW against 86ae59887d.** The prompt is empty where E, card and button all work: WC6 (the cairn, "Add a stone to the cairn" there) in both runs here, WC5 (the farmstead, "Call at the farmstead") in one of the two. Both are green on 86ae59887d. It runs on fed5ee5cde (here) and on the newest head 11fb704d (RES_1230_idle_z-r29-full_gt8).
+- **test_wild_country_places: NEW against 86ae59887d.** The prompt is empty where E, card and button all work: WC6 (the cairn, "Add a stone to the cairn" there) in both runs here, WC5 (the farmstead, "Call at the farmstead") in one of the two. Both are green on 86ae59887d. WC6 is red on fed5ee5cde as well, so one of the ten audited commits brought it. **Cured on the newer head 11fb704d:** both green there, one run (RES_1230_idle_z-r29-full_gt8).
 - The other eleven are green.
 
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
