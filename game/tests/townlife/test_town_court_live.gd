@@ -10,6 +10,7 @@ extends SceneTree
 ##   CT5  after its days it is no letter any more (asked of later days, the clock is not turned)
 ##   CT6  a purse too short: the button says so and takes nothing
 ##   CT7  at home, where home is a capital, the realm's hall has the letter among its rows; else it has none
+##   CT8  the country's records are read: where a place has a seat, the court is in its own hall
 ##   planted: with every hall a court CT1 fails
 ## Said plainly: he runs in a straight line (town_drive.gd), the hour is set by the wait's own rule, his purse is filled for the letter.
 ##   godot --headless --path game --script res://tests/townlife/test_town_court_live.gd [-- seed=1] [preset=free_cities]
@@ -151,6 +152,14 @@ func _one_each() -> bool:
 
 
 func _court(b: Dictionary) -> void:
+	# Where the country has seats (REALM_COUNTRY=towns) the court is the seat's own hall; it was the town's hall while nobody found the records.
+	var recs := TownCourt._records(v)
+	var halls: Array = []
+	for rec: Dictionary in recs:
+		for comp: Dictionary in rec.get("compounds", []) if "s%d" % int(rec.get("settlement_id", 0)) == String(b["sid"]) else []:
+			if comp.has("serves"):
+				halls.append(String(comp["serves"]["rule"]))
+	_gate("CT8", not recs.is_empty() and (halls.is_empty() or halls.has(String(b["building_id"]))), "the country's records are found, and a seat's own hall is its court", "%d places, halls %s, the court in %s" % [recs.size(), str(halls), b["building_id"]])
 	var r := TownCourt.court_of(tl, v, b)
 	var rid := int(r["id"])
 	var p: Vector3 = b["pos"]
