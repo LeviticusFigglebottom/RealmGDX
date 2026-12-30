@@ -72,7 +72,10 @@ static func build_manor_house(st: M7StructureBuilder.BuildState) -> void:
 	# 1F Manor Great Hall: west hearth, banquet trestle table, east dais_throne!
 	M7StructureBuilder.interior_hearth(st, cb.x0 + 2, g_y, cb.z0 + 42, Vector3i(1, 0, 0), 34, 6)
 	st.place_op(&"dais_throne", Vector3i((cb.x1 - st.origin.x) - 10, g_y - st.origin.y, (cb.z0 - st.origin.z) + 42), {facing = Vector3i(-1, 0, 0)})
-	M7StructureBuilder.trestle_table(st, Vector3i(cb.x0 + 28, g_y, cb.z0 + 36), 28, 12, true)
+	if int(st.plan.get("rooms", 0)) >= 1:                              # under the front windows: the carpet to the high seat is free
+		M7StructureBuilder.trestle_table(st, Vector3i(cb.x0 + 52, g_y, cb.z0 + 53), 28, 10, true)
+	else:
+		M7StructureBuilder.trestle_table(st, Vector3i(cb.x0 + 28, g_y, cb.z0 + 36), 28, 12, true)
 	M7StructureBuilder.wall_banner(st, Vector3i(cb.x1 - 2, g_y + 28, cb.z0 + 42), Vector3i(-1, 0, 0), 4, 15, 0)
 	M7StructureBuilder.wall_shield(st, Vector3i(cb.x0 + 2, g_y + 24, cb.z1 - 10), Vector3i(1, 0, 0), int(st.plan.seed))
 	M7StructureBuilder.rug(st, cb.x0 + 26, g_y, cb.z0 + 34, 48, 16, 0, 2)

@@ -2667,9 +2667,15 @@ static func _build_tavern(st: _BuildState) -> void:
 	st.kit.bench(tbl1 + Vector3i(2, 0, 11), 12)
 
 	var tbl2 := Vector3i(cb.x0 + 58, g_y, cb.z1 - 14) if walk_in else Vector3i(cb.x0 + 52, g_y, cb.z1 - 14)   # its stool stood at the door lane's edge
-	st.kit.table(tbl2, 13, 9, 13)
-	st.kit.stool(tbl2 + Vector3i(-4, 0, 3))
-	st.kit.stool(tbl2 + Vector3i(14, 0, 3))
+	if int(st.plan.get("rooms", 0)) >= 1:                              # in the corner by the window, clear of the way behind the bar
+		tbl2 = Vector3i(cb.x0 + 84, g_y, cb.z1 - 9)
+		st.kit.table(tbl2, 13, 9, 13)
+		st.kit.stool(tbl2 + Vector3i(2, 0, -3))
+		st.kit.stool(tbl2 + Vector3i(9, 0, -3))
+	else:
+		st.kit.table(tbl2, 13, 9, 13)
+		st.kit.stool(tbl2 + Vector3i(-4, 0, 3))
+		st.kit.stool(tbl2 + Vector3i(14, 0, 3))
 
 	var chr_o := Vector3i(cb.x0 + 5, g_y, cb.z1 - 12)
 	_counter(st, chr_o, 15, 9, 12)

@@ -21,8 +21,8 @@ const KINDS: Array[String] = ["tavern_hall", "alchemist", "almshouse", "argentar
 	"brewery", "burrow_store", "caravanserai", "cathedral", "chapel", "chief_blackhouse", "chief_mead_hall", "clan_hall",      # theme-lint: ok (keys: kinds of building)
 	"clan_stable", "clan_store", "council_hall", "courthouse", "cult_lodge", "gaming_house", "gaol", "goldsmith",      # theme-lint: ok (keys: kinds of building)
 	"guildhall", "hillfort", "hold_house", "hold_store", "horse_lines", "manor_house", "mine_head", "monastery",      # theme-lint: ok (keys: kinds of building)
-	"money_court", "moot_hall", "necropolis_quarter", "polder_hall", "river_fort", "sawmill", "stone_keep", "tavern",      # theme-lint: ok (keys: kinds of building)
-	"temple", "townhouse_row", "trade_tent", "trading_post", "village_hall", "water_court", "watermill", "wayside_inn",      # theme-lint: ok (keys: kinds of building)
+	"money_court", "moot_hall", "necropolis_quarter", "palace", "polder_hall", "river_fort", "sawmill", "stone_keep", "tavern",      # theme-lint: ok (keys: kinds of building)
+	"temple", "townhouse_row", "trading_post", "village_hall", "water_court", "watermill", "wayside_inn", "windmill",      # theme-lint: ok (keys: kinds of building)
 	"weaver"]      # theme-lint: ok (keys: kinds of building)
 
 ## What a journey begun this moment gets. Tests of the old rooms set it to OLD before they begin one.

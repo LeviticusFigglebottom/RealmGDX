@@ -38,6 +38,10 @@ func _initialize() -> void:
 	_ok(ware.is_empty() and (_told["lost"] as Array).is_empty() and not (_told["moved"] as Array).is_empty(), "a ledger goes with its table: %s, %s" % [str(ware), str(_told)])
 	audit("hang", true)
 	_ok(not (_told["lost"] as Array).is_empty(), "PLANTED: what nobody noted hangs in the air when its table goes, and is told")
+	audit("", true, [["bed", Vector3i(8, FY, 8), Vector3i(-5, 0, 0)]])
+	_ok(str(_told["lost"]).contains("set into"), "PLANTED: a mend that sets the bed into the wall is told %s" % str(_told["lost"]))
+	audit("", true, [["bed", Vector3i(8, FY, 8), Vector3i(4, 0, 0)]])
+	_ok((_told["lost"] as Array).is_empty(), "a mend onto free floor is not")
 	var before := grown("", false)
 	_ok(before == grown("", true) and (_told["moved"] as Array).is_empty() and (_told["left"] as Array).is_empty(), "a good room is not touched, to the voxel")
 	_ok(grown("door", true) == grown("door", true), "the same room twice over")
@@ -49,8 +53,8 @@ func _initialize() -> void:
 
 ## A room of 96 x 96 columns between walls 4 thick, 44 high, the door in the middle of the front (+z), a bed in the back left
 ## corner, a table with a stool east of the middle, a barrel in the back right corner; and the fault `f`.
-func audit(f: String, fit := false) -> Dictionary:
-	return _room(f, fit)[0]
+func audit(f: String, fit := false, mends: Array = []) -> Dictionary:
+	return _room(f, fit, mends)[0]
 
 
 func grown(f: String, fit: bool) -> PackedByteArray:
@@ -64,7 +68,7 @@ static func count(d: PackedByteArray) -> int:
 var _told := {}
 
 
-func _room(f: String, fit: bool) -> Array:
+func _room(f: String, fit: bool, mends: Array = []) -> Array:
 	var pal := VoxelPalette.new(&"cottage")
 	var vol := VoxelVolume.new()
 	vol.create(Vector3i(112, 64, 116))
@@ -122,7 +126,7 @@ func _room(f: String, fit: bool) -> Array:
 			piece.call(&"crate", Vector3i(76, FY, 62), Vector3i(28, 8, 40))
 	var uses := [{"kind": "bed", "at": [Vector2i(27, 24)]}, {"kind": "table", "at": [Vector2i(72, 50)]}]
 	if fit:
-		_told = RoomFit.settle(vol, RoomAudit.solid_of(pal), led, Vector3i(56, FY, 107), Vector2i(0, 1), uses, false)
+		_told = RoomFit.settle(vol, RoomAudit.solid_of(pal), led, Vector3i(56, FY, 107), Vector2i(0, 1), uses, false, mends)
 	var a := RoomAudit.new(vol, RoomAudit.solid_of(pal))
 	uses.append_array(led.feet)
 	if not a.stand_in(Vector3i(56, FY, 107), Vector2i(0, 1)):

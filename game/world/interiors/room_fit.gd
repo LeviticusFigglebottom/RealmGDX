@@ -19,16 +19,15 @@ const LEAVE: Array[String] = ["granary"]
 const OUT := Vector3i(0, -999, 0)
 const MENDS := {
 	"tavern": [["counter", Vector3i(85, 21, 50), Vector3i(-6, 0, 0)]],      # theme-lint: ok (a key: the kind of building or piece)
-	"sawmill": [["crate", Vector3i(20, 21, 24), Vector3i(64, 0, 37)]],                    # it left 0.6 m round the saw
-	"manor_house": [["trestle_table", Vector3i(54, 21, 48), Vector3i(24, 0, -9)]],        # before the high seat, off the way in  # theme-lint: ok (a key: the kind of building)
-	"moot_hall": [["counter", Vector3i(85, 21, 57), Vector3i(3, 0, 0)], ["pew", Vector3i(34, 21, 55), Vector3i(0, 0, 8)]],
+	"sawmill": [["crate", Vector3i(20, 21, 24), Vector3i(64, 0, 36)]],                    # it left 0.6 m round the saw
+	"moot_hall": [["counter", Vector3i(85, 21, 57), Vector3i(2, 0, 0)], ["pew", Vector3i(34, 21, 55), Vector3i(0, 0, 8)]],
 	"bandit_hideout": [["pallet_bed", Vector3i(20, 14, 50), Vector3i(4, 0, -4)], ["pallet_bed", Vector3i(100, 14, 50), Vector3i(-4, 0, -4)],
 		["crate", Vector3i(88, 14, 22), Vector3i(-5, 0, 7)], ["barrel", Vector3i(101, 14, 22), Vector3i(-1, 0, 6)]],
 	"hillfort": [["crate", Vector3i(100, 14, 46), Vector3i(-5, 0, 0)]],
 	"watermill": [["sack", Vector3i(89, 21, 60), OUT]],          # behind the stones, where nobody comes; one stands upstairs  # theme-lint: ok (a key: the kind of building or piece)
-	"council_hall": [["stocked_shelf", Vector3i(45, 61, 57), Vector3i(1, 0, 0)]],          # their backs were in the wall
-	"guildhall": [["stocked_shelf", Vector3i(23, 61, 62), Vector3i(1, 0, 0)]],      # theme-lint: ok (a key: the kind of building or piece)
-	"courthouse": [["stocked_shelf", Vector3i(23, 61, 59), Vector3i(1, 0, 0)], ["pew", Vector3i(32, 21, 54), Vector3i(-7, 0, 0)], ["pew", Vector3i(32, 21, 68), Vector3i(-7, 0, 0)]],
+	"council_hall": [["stocked_shelf", Vector3i(45, 61, 57), Vector3i(2, 0, 0)]],          # their backs were in the wall
+	"guildhall": [["stocked_shelf", Vector3i(23, 61, 62), Vector3i(2, 0, 0)], ["trestle_table", Vector3i(46, 21, 52), Vector3i(-16, 0, 13)]],      # theme-lint: ok (a key: the kind of building or piece)
+	"courthouse": [["stocked_shelf", Vector3i(23, 61, 59), Vector3i(2, 0, 0)], ["pew", Vector3i(32, 21, 54), Vector3i(-7, 0, 0)], ["pew", Vector3i(32, 21, 68), Vector3i(-7, 0, 0)]],
 	"temple": [["pew", Vector3i(60, 18, 34), Vector3i(-9, 0, 0)], ["pew", Vector3i(82, 18, 34), Vector3i(10, 0, 0)],      # they left 0.4 m before the door
 		["pew", Vector3i(82, 18, 70), Vector3i(10, 0, 0)], ["pew", Vector3i(60, 18, 70), OUT]],
 }
@@ -280,7 +279,14 @@ func _hanging(g: Array) -> void:
 				return
 
 
+## Never over something in silence: a piece carried elsewhere that meets what stands there is told.
 func _draw(g: Array, by: Vector3i) -> void:
+	var into := 0
+	for i: int in g:
+		for p: Vector3i in led.list[i]["vox"] if by != Vector3i.ZERO else {}:
+			into += 1 if vol.get_voxel(p.x + by.x, p.y + by.y, p.z + by.z) != 0 else 0
+	if into > 4:
+		(told["lost"] as Array).append([led.list[g[0]]["kind"], by, "is set into %d voxels of something" % into])
 	for i: int in g:
 		var l := led.list[i]
 		var to := {}
