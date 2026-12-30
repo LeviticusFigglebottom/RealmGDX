@@ -4,6 +4,9 @@ extends SceneTree
 ##   godot --headless --path game --script res://tests/pr/pr_news_probe.gd [-- --days=60 --preset=dark_age]
 
 const F := preload("res://tests/pr/pr_first_seeds.gd")
+## What a waiting line takes for its cause, wherever it happens.
+const WAITS := {"war": ["WarDeclared", "SiegeLaid", "Battle", "SettlementCaptured", "Sacked"], "faith": ["Famine", "PlagueDeath", "Death", "MissingPresumedDead"],
+	"wild": ["MonsterRaid", "ThreatEscalated", "CaravanLost"]}
 const PRESETS := ["daggerfall_classic", "old_empire", "shattered_provinces", "free_cities", "frontier_colonies", "dark_age"]
 
 
@@ -58,6 +61,11 @@ func _world(p: String, ch: Object, home: int, days: int) -> void:
 			(row[3] as Array).append((int(e["tick"]) - t0) / 1440)
 			if String(row[4]) == "" or not named.is_empty() and not String(row[4]).begins_with("*"):
 				row[4] = ("*" if not named.is_empty() else "") + String(e["text"]).left(110)
+	for line: String in WAITS:
+		var all: Array = evs.filter(func(e: Dictionary) -> bool: return not bool(e.get("secret", false)) and String(PeopleEnums.EVENT_KINDS[int(e["kind"])]) in (WAITS[line] as Array))
+		var near: Array = all.filter(func(e: Dictionary) -> bool: return Array(e.get("realms", [])).has(realm) or int(e.get("place", 0)) == home)
+		var of := func(a: Array) -> Array: return a.map(func(e: Dictionary) -> int: return (int(e["tick"]) - t0) / 1440)
+		print("  WAITS %s: anywhere on days %s; his town or realm %s" % [line, of.call(all), of.call(near)])
 	var ks := by.keys()
 	ks.sort_custom(func(a: String, b: String) -> bool: return by[a][0] * 1000 + by[a][1] > by[b][0] * 1000 + by[b][1])
 	print("  %d events in %d days; kind: here / his realm / elsewhere, most weight, days (here and his realm), an example (* = a living notable acts)" % [evs.size(), days])
