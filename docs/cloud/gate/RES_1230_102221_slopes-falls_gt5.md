@@ -1,4 +1,4 @@
-# Result 1230_102221_slopes-falls_gt5 (partial, 10:43 UTC, by GT5; 8 of 13)
+# Result 1230_102221_slopes-falls_gt5 (partial, 10:46 UTC, by GT5; 9 of 13)
 - taken by GT5, 2026-12-30 10:23 UTC
 - branch: claude/prod-slopes-falls @ 556e67ea; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -12,8 +12,9 @@
 | test_another_ground | **red** (exit 1) | 303 | 4.5 | 0 | 1 |
 | test_home_plants | **red** (exit 1) | 437 | 4.7 | 0 | 1 |
 | test_another_ground_again | **red** (exit 1) | 291 | 4.5 | 0 | 1 |
+| test_home_plants_again | **red** (exit 1) | 438 | 4.8 | 0 | 1 |
 
-Still to come: test_another_ground_on_base, test_home_plants_on_base, test_another_ground_before_the_falls, test_home_plants_before_the_falls, test_home_plants_again
+Still to come: test_another_ground_on_base, test_home_plants_on_base, test_another_ground_before_the_falls, test_home_plants_before_the_falls
 
 
 
@@ -32,4 +33,10 @@ FAIL playtest-2026-12-23_slopes_f3, the thing in the tree: none in the way of an
 ```
 FAIL and the same when it is opened inside another journey: 808 differ
 SUMMARY 1 FAILED
+```
+
+### test_home_plants_again: failing lines
+```
+FAIL playtest-2026-12-23_slopes_f3: none in the way of anything (6008 looked at)
+FAIL playtest-2026-12-23_slopes_f3, the thing in the tree: none in the way of anything (6007 looked at)
 ```
