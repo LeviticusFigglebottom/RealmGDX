@@ -11,6 +11,17 @@
 - **Point 2.** `preset_check` over all: **faults=0**. The six old presets (borrowed_supper, widows_light, house_that_counts, last_shift, tower_downward, drowned_choir) are ok in every row, **"shortcut" included: no old place shows SHORTCUT_BLOCKED.** Lines other than "ok" are only the measures (built in, steps, stands; "0 out of his reach" four times).
 - `preset_check --ids=made_bearers_fire_1`: **faults=2**, the same two as in the composer: `walk: L1 HEADROOM_LOW:26<32@(535, 27, 88)` and `view: NO_SIGHT: shaft is not seen from promise`. shortcut, space and play are ok.
 - Green: test_last_procession, test_last_procession_live, test_db_posts, test_db_posts_e2e, test_db_kinds_e2e.
+- **Point 1, seeds 14, 15 and 16 in short** (the rows as asked are below):
+
+  | seed | steady | careful | novice |
+  |---|---|---|---|
+  | 14 | cleared, 3 falls | gave up after 5, reached the lord | gave up after 5, before the lord |
+  | 15 | **stuck**, 0 falls, lord slain | gave up after 5, reached the lord | gave up after 5, before the lord |
+  | 16 | **stuck**, 0 falls, lord slain | gave up after 5, reached the lord | gave up after 5, before the lord |
+
+  - Steady falls 3 times in 3 journeys, all in the lord's hall on seed 14. The bar of 0.34 is over all six seeds: these three alone have used up more than the two falls it leaves.
+  - **Both "stuck" ends are alike**: the lord is slain and all three locks are open, but one skeleton stands guard in L1R01 and the secret L1R10 is unseen. The bot goes back there and finds no more to do.
+  - Careful and novice clear nothing. The 33 falls lie at: the lord's hall L0R06 12, L1R08 11, L1R04 3, L1R07 3, four other rooms one each. L1R08 (skeletons and a mummy) is the wall for the novice.
 
 **Point 1, seed 14**
 ```
