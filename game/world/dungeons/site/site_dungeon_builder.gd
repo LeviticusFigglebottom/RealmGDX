@@ -1426,53 +1426,72 @@ class _B extends RefCounted:
 		var c: Vector2i = rm.c
 		var fy := int(rm.fy)
 		var order := R.shuffled([0, 1, 2, 3])
-		for side: int in order:
-			for off: int in [0, -1, 1, -2, 2]:
-				var r := Rect2i()
-				var shift := off * along / 2
-				match side:
-					0: r = Rect2i(hi.x + 1, c.y - along / 2 + shift, depth, along)
-					1: r = Rect2i(lo.x - 1 - depth, c.y - along / 2 + shift, depth, along)
-					2: r = Rect2i(c.x - along / 2 + shift, hi.z + 1, along, depth)
-					_: r = Rect2i(c.x - along / 2 + shift, lo.z - 1 - depth, along, depth)
-				# the throat (20 wide on the annex's centre line) must stay inside the room's own span
-				var mc := r.get_center()
-				if side < 2 and (mc.y - 12 < lo.z + 2 or mc.y + 12 > hi.z - 2):
-					continue
-				if side >= 2 and (mc.x - 12 < lo.x + 2 or mc.x + 12 > hi.x - 2):
-					continue
-				var g := r.grow(5)
-				if steps.has_area() and r.merge(Rect2i(c - Vector2i.ONE, Vector2i(2, 2))).intersects(steps):
-					continue                                       # never through the steps the room is come down by
-				if not all_rock(Vector3i(g.position.x, fy - 16, g.position.y), Vector3i(g.end.x, fy + HEAD + 14, g.end.y)):
-					continue
-				carve(Vector3i(r.position.x, fy, r.position.y), Vector3i(r.end.x, fy + HEAD + 8, r.end.y))
-				# the throat from the annex mouth to the centre
-				var m := r.get_center()
-				var w := 20
-				var mouth := Vector3i(m.x, fy, m.y)
-				if side < 2:
-					carve(Vector3i(mini(m.x, c.x), fy, m.y - w / 2), Vector3i(maxi(m.x, c.x) + 1, fy + HEAD + 4, m.y + w / 2))
-					carve(Vector3i(c.x - w / 2, fy, mini(m.y, c.y) - w / 2), Vector3i(c.x + w / 2, fy + HEAD + 4, maxi(m.y, c.y) + w / 2))
-					(rm.lanes as Array).append(Rect2i(mini(m.x, c.x), m.y - w / 2 - 2, absi(m.x - c.x) + 1, w + 4))
-				else:
-					carve(Vector3i(m.x - w / 2, fy, mini(m.y, c.y)), Vector3i(m.x + w / 2, fy + HEAD + 4, maxi(m.y, c.y) + 1))
-					carve(Vector3i(mini(m.x, c.x) - w / 2, fy, c.y - w / 2), Vector3i(maxi(m.x, c.x) + w / 2, fy + HEAD + 4, c.y + w / 2))
-					(rm.lanes as Array).append(Rect2i(m.x - w / 2 - 2, mini(m.y, c.y), w + 4, absi(m.y - c.y) + 1))
-				(rm.lanes as Array).append(Rect2i(c.x - w / 2 - 2, mini(m.y, c.y) - w / 2 - 2, w + 4, absi(m.y - c.y) + w + 4))
-				# floor and walls of the annex and its throat in the room's stone
-				for z in range(r.position.y - 1, r.end.y + 1):
-					for x in range(r.position.x - 1, r.end.x + 1):
-						if air(x, fy, z):
-							put_id(x, fy - 1, z, floor_id(x, z, fy))
-						else:
-							for y in range(fy, fy + HEAD + 9):
-								if solid(x, y, z):
-									put_id(x, y, z, wall_id(x, y, z, x + z, rm.wall_g, rm.wall_pat))
-				_fix_floor(Vector3i(mini(m.x, c.x) - w / 2, fy, mini(m.y, c.y) - w / 2), Vector3i(maxi(m.x, c.x) + w / 2 + 1, fy, maxi(m.y, c.y) + w / 2 + 1))
-				(rm.doors as Array).append({p = mouth, n = Vector3i.ZERO, w = w, h = HEAD + 4, edge = "annex", ax = 0 if side < 2 else 2, annex = true})
-				return r
+		for turn in 40:                                            # (every side and place that spares the stairs; then any)
+			var side: int = order[(turn / 5) % 4]
+			var off: int = [0, -1, 1, -2, 2][turn % 5]
+			var r := Rect2i()
+			var shift := off * along / 2
+			match side:
+				0: r = Rect2i(hi.x + 1, c.y - along / 2 + shift, depth, along)
+				1: r = Rect2i(lo.x - 1 - depth, c.y - along / 2 + shift, depth, along)
+				2: r = Rect2i(c.x - along / 2 + shift, hi.z + 1, along, depth)
+				_: r = Rect2i(c.x - along / 2 + shift, lo.z - 1 - depth, along, depth)
+			# the throat (20 wide on the annex's centre line) must stay inside the room's own span
+			var mc := r.get_center()
+			if side < 2 and (mc.y - 12 < lo.z + 2 or mc.y + 12 > hi.z - 2):
+				continue
+			if side >= 2 and (mc.x - 12 < lo.x + 2 or mc.x + 12 > hi.x - 2):
+				continue
+			var g := r.grow(5)
+			if steps.has_area() and r.merge(Rect2i(c - Vector2i.ONE, Vector2i(2, 2))).intersects(steps):
+				continue                                       # never through the steps the room is come down by
+			if turn < 20 and _throat_cuts_stair(r.get_center(), c, side < 2):
+				continue
+			if not all_rock(Vector3i(g.position.x, fy - 16, g.position.y), Vector3i(g.end.x, fy + HEAD + 14, g.end.y)):
+				continue
+			carve(Vector3i(r.position.x, fy, r.position.y), Vector3i(r.end.x, fy + HEAD + 8, r.end.y))
+			# the throat from the annex mouth to the centre
+			var m := r.get_center()
+			var w := 20
+			var mouth := Vector3i(m.x, fy, m.y)
+			if side < 2:
+				carve(Vector3i(mini(m.x, c.x), fy, m.y - w / 2), Vector3i(maxi(m.x, c.x) + 1, fy + HEAD + 4, m.y + w / 2))
+				carve(Vector3i(c.x - w / 2, fy, mini(m.y, c.y) - w / 2), Vector3i(c.x + w / 2, fy + HEAD + 4, maxi(m.y, c.y) + w / 2))
+				(rm.lanes as Array).append(Rect2i(mini(m.x, c.x), m.y - w / 2 - 2, absi(m.x - c.x) + 1, w + 4))
+			else:
+				carve(Vector3i(m.x - w / 2, fy, mini(m.y, c.y)), Vector3i(m.x + w / 2, fy + HEAD + 4, maxi(m.y, c.y) + 1))
+				carve(Vector3i(mini(m.x, c.x) - w / 2, fy, c.y - w / 2), Vector3i(maxi(m.x, c.x) + w / 2, fy + HEAD + 4, c.y + w / 2))
+				(rm.lanes as Array).append(Rect2i(m.x - w / 2 - 2, mini(m.y, c.y), w + 4, absi(m.y - c.y) + 1))
+			(rm.lanes as Array).append(Rect2i(c.x - w / 2 - 2, mini(m.y, c.y) - w / 2 - 2, w + 4, absi(m.y - c.y) + w + 4))
+			# floor and walls of the annex and its throat in the room's stone
+			for z in range(r.position.y - 1, r.end.y + 1):
+				for x in range(r.position.x - 1, r.end.x + 1):
+					if air(x, fy, z):
+						put_id(x, fy - 1, z, floor_id(x, z, fy))
+					else:
+						for y in range(fy, fy + HEAD + 9):
+							if solid(x, y, z):
+								put_id(x, y, z, wall_id(x, y, z, x + z, rm.wall_g, rm.wall_pat))
+			_fix_floor(Vector3i(mini(m.x, c.x) - w / 2, fy, mini(m.y, c.y) - w / 2), Vector3i(maxi(m.x, c.x) + w / 2 + 1, fy, maxi(m.y, c.y) + w / 2 + 1))
+			(rm.doors as Array).append({p = mouth, n = Vector3i.ZERO, w = w, h = HEAD + 4, edge = "annex", ax = 0 if side < 2 else 2, annex = true})
+			return r
 		return Rect2i()
+
+	## Would the throat of an annex about `m` be cut through a flight that already stands in the room about `c`? (A beast nest's stair to
+	## the open lost its three treads to the shaft beside it: seed 8919, tier 2.)
+	func _throat_cuts_stair(m: Vector2i, c: Vector2i, by_x: bool) -> bool:
+		var from := Vector2i(mini(m.x, c.x), mini(m.y, c.y))
+		var span := Vector2i(absi(m.x - c.x), absi(m.y - c.y))
+		var legs := [Rect2i(from.x, m.y - 10, span.x + 1, 20), Rect2i(c.x - 10, from.y - 10, 20, span.y + 20)] if by_x \
+				else [Rect2i(m.x - 10, from.y, 20, span.y + 1), Rect2i(from.x - 10, c.y - 10, span.x + 20, 20)]
+		for st: Dictionary in stairs:
+			var lo: Vector3i = st.lo
+			var hi: Vector3i = st.hi
+			var flight := Rect2i(lo.x, lo.z, hi.x - lo.x, hi.z - lo.z)
+			for leg: Rect2i in legs:
+				if leg.intersects(flight):
+					return true
+		return false
 
 	# ------------------------------------------------------------------------------------------ links
 
