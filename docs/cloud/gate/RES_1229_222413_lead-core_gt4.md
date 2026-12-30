@@ -1,4 +1,4 @@
-# Result 1229_222413_lead-core_gt4 (part, 01:05 UTC, 97 to come)
+# Result 1229_222413_lead-core_gt4 (part, 01:06 UTC, 97 to come)
 - branch: claude/cloud-z-r29; run on 6cde8006, 86ae5988; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 74 pass, 20 not green; SCRIPT ERROR 5
 
@@ -17,6 +17,7 @@ My orders let me push to RES pages and STATUS_GT4 only, not to INBOX_Z: **every 
 - **OLD** row 866 test_ws3_talk T3, two rows (the clerk's hook: "Bad Blood at Draidor" on the board, errand_guild_timber in the journal): the same two in batch 10, 267183680, which 86ae59887d holds (GT7, RES_1225_182733_z-b10-gate_gt7). MQ's (errands) or T's; nobody has said yet whether the game or the test is right.
 - **OLD** row 176 test_pack_story_play M1, two rows: the row counts eight story lines, the game has twelve (beams, below, count, crown, drum, faith, guilds, halls, past, petition, war, wild); the same twelve files stand in data/stories/lines on 86ae59887d (compared, not run there), and with the mod there are thirteen, one more, as meant. The test's: 12 and 13 for 8 and 9, or better the difference alone.
 - **OLD** row 218 test_journey_continuity JC15 (F7 to the inn and back changes the Chronicle's hash): the same row with the very same two values on 9ea60e94, 25 December, in T's table of known reds (RES_1225_111441_z-b9-core_gt4).
+- **OLD** row 518 test_fix_defeat DW1 (the pack downs him, standing still at the den): falls out differently from run to run, on 86ae59887d too: red there with GT3 (RES_1229_225045_weapons-round2_gt3), green there with GT6 (RES_1229_235501_weapons-round2b_gt6). The other 13 rows are green here.
 
 Row 2, raw_rng_lint check (Python): pass: 0 errors; 0 global or unseeded uses in 0 files
 
