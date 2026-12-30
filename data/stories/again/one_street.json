@@ -2,12 +2,11 @@
   "schema": "realm-story-line/1",
   "id": "one_street",
   "title": "Bread for One Street",
-  "again": {
+  "season": {
     "family": "town",
-    "cause": "hunger",
-    "_cause": "EK_FAMINE in the home town, or bread at its ceiling there, for 5 days or more",
-    "roles": {},
-    "args": []
+    "causes": [
+      "bread_short"
+    ]
   },
   "summary": "The baker has flour for one street for a week, or for the whole town till the day after tomorrow, and would like somebody else to say which.",
   "orphan": "thin",

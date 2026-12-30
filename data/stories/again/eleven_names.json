@@ -2,21 +2,19 @@
   "schema": "realm-story-line/1",
   "id": "eleven_names",
   "title": "Eleven Names",
-  "again": {
+  "season": {
     "family": "court",
-    "cause": "succession",
-    "_cause": "EK_SUCCESSION in his realm within 20 days: {late} is the ruler who died, {heir} the one who sits there now",
-    "roles": {
-      "late": "the dead ruler (event)",
-      "heir": "the new ruler (event)"
-    },
-    "args": []
+    "causes": [
+      "old_ruler",
+      "heirless",
+      "long_reign"
+    ]
   },
-  "summary": "The late ruler left a letter, and whoever holds it is told to burn it. It is not what anybody thinks.",
+  "summary": "A letter lies in the drawer of the ruler before this one, and was to be burnt long ago. It is not what anybody thinks.",
   "orphan": "ash",
   "roles": {
     "late": {
-      "rule": "event:0",
+      "rule": "ruler_before",
       "fallback": "figure:ruler",
       "label": "the late ruler"
     },
@@ -47,9 +45,9 @@
       "act": 1,
       "at": "hall",
       "who": "servant",
-      "title": "Three Fires",
-      "journal": "{servant}, who made the fires for {late}, was told to burn a letter, and can't.",
-      "body": "{servant} smells of smoke and draws you behind the woodpile. \"I made {late}'s fires for twenty-two years. I was told: when I'm dead, burn what's in the drawer. I've lit the fire three times.\" A letter comes out of the apron, thick, sealed, a little brown at one corner. \"{heir} asked me yesterday whether there was anything in the drawer. I said a spoon.\"",
+      "title": "A Fire Every Winter",
+      "journal": "{servant}, who made the fires for {late}, was told to burn a letter years ago, and can't.",
+      "body": "{servant} smells of smoke and draws you behind the woodpile. \"I made {late}'s fires for twenty-two years. I was told: when I'm dead, burn what's in the drawer. I light a fire for it every winter, and then I sit by it, and it gets warm, and that's all.\" A letter comes out of the apron, thick, sealed, a little brown at one corner. \"Now the desk's to be mended. {heir} asked me yesterday whether there was anything in the drawer. I said a spoon.\"",
       "choices": [
         {
           "id": "take",
@@ -145,7 +143,7 @@
       "hours": "day",
       "title": "The Stool Beside the Chair",
       "journal": "{heir} wants to know what {late} wrote.",
-      "body": "{heir} isn't sitting in the chair. There's a stool beside it. \"I keep meaning to,\" says {heir}. \"It's got the shape of somebody else.\" The hand that's held out for the letter isn't quite steady. \"Is it about me?\"",
+      "body": "{heir} isn't sitting in the chair. There's a stool beside it, and the stool is quite worn. \"I keep meaning to,\" says {heir}. \"All these years. It's got the shape of somebody else.\" The hand that's held out for the letter isn't quite steady. \"Is it about me?\"",
       "choices": [
         {
           "id": "give",
@@ -158,7 +156,7 @@
           "id": "lie",
           "text": "\"It says that you should have the chair.\"",
           "hint": "It isn't what it says, or you don't know that it is. A kindness, then. {heir} will build on it.",
-          "result": "{heir} shuts both eyes for a moment. Then {heir} sits down in the chair, carefully, as if it might be hot, and puts the letter in the fire unread.",
+          "result": "{heir} shuts both eyes for a moment. Then {heir} sits down in the chair, for the first time, carefully, as if it might be hot, and puts the letter in the fire unread.",
           "next": "end:kind_lie",
           "effects": [
             {
@@ -295,13 +293,13 @@
     },
     "ash": {
       "title": "Ash",
-      "text": "That's that, then. {servant} made one more fire that day, a small one, and then gave notice.",
+      "text": "That's that, then. {servant} made no fire that evening, and went home early, and didn't know what to do there.",
       "later": "{late} left nothing behind, they say. Not a line. A clear conscience, then.",
       "after": {
         "at": "hall",
         "who": "servant",
         "title": "The Spoon",
-        "body": "{servant} is packed and ready to go, and gives you a spoon. \"There was one in the drawer, after all,\" says {servant}. \"So that wasn't a lie.\""
+        "body": "{servant} has something for you in a cloth, and it's a spoon. \"There was one in the drawer, after all,\" says {servant}. \"So that wasn't a lie.\""
       },
       "effects": [
         {

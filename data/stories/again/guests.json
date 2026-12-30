@@ -2,22 +2,18 @@
   "schema": "realm-story-line/1",
   "id": "guests",
   "title": "The Guests on the Road",
-  "again": {
-    "family": "neighbours",
-    "cause": "marriage",
-    "_cause": "EK_MARRIED or EK_MARRIAGE_PACT between his realm and another within 20 days: {far} is the other realm, {bride} the one who comes from there",
-    "roles": {
-      "bride": "who comes from the other realm (event)"
-    },
-    "args": [
-      "far"
+  "season": {
+    "family": "neighbour",
+    "causes": [
+      "feud",
+      "neighbour_at_war"
     ]
   },
-  "summary": "A wedding binds two realms, and the other side's guests are sitting on their trunks at the bridge and will not cross.",
+  "summary": "A wedding is to end the quarrel of two houses, one here and one in {far}, and the guests are sitting on their trunks at the bridge and will not cross.",
   "orphan": "home",
   "roles": {
     "bride": {
-      "rule": "event:1",
+      "rule": "figure:townsfolk",
       "fallback": "figure:townsfolk",
       "label": "the one who is to marry"
     },
@@ -40,13 +36,13 @@
       "who": "aunt",
       "hours": "day",
       "title": "Fourteen Trunks and a Goose",
-      "journal": "The wedding guests from {far} are sitting at the bridge, and won't cross it.",
-      "body": "Fourteen trunks stand on the far side of the bridge, with a person on each, and {aunt} on the biggest, holding a goose. \"We're the bride's side. We don't cross water until somebody from the other side has carried bread over to us and walked back ahead. That's how it's done.\" You say that perhaps nobody here knows that. \"Then it's a good thing we found out before the wedding,\" says {aunt}. The goose looks at you.",
+      "journal": "A wedding is to end an old quarrel between a house here and one in {far}. The guests are sitting at the bridge, and won't cross it.",
+      "body": "Fourteen trunks stand on the far side of the bridge, with a person on each, and {aunt} on the biggest, holding a goose. \"We're the bride's side. Forty years our two houses have been burning each other's barns, and tomorrow it's to stop. We don't cross water until somebody from the other side has carried bread over to us and walked back ahead. That's how it's done.\" You say that perhaps nobody here knows that. \"Then it's a good thing we found out before the wedding,\" says {aunt}. The goose looks at you.",
       "choices": [
         {
           "id": "bread",
           "text": "Fetch bread, and walk it over.",
-          "hint": "You'd be standing for the whole realm, with a loaf.",
+          "hint": "You'd be standing for the other house, and for the town, with a loaf.",
           "result": "You carry it on both hands, because it seems right. Fourteen people stand up from their trunks. {aunt} breaks it, gives a piece to the goose, and says, \"Now we're in your care.\" You hadn't known that that was part of it.",
           "next": "missing",
           "hands": {
@@ -104,7 +100,7 @@
       "hours": "dusk",
       "title": "The Fifteenth",
       "journal": "{aunt} wants a word with you, away from the others.",
-      "body": "{aunt} has left the goose with somebody, so it's serious. \"You'll have counted us. Fourteen.\" You have. \"There were fifteen. {bride} got down at the last inn to look at a horse.\" The wheel turns. \"That was two days ago. The horse is gone as well.\" {aunt} looks older without the goose. \"If I say it, there's no wedding, and if there's no wedding there's no peace, and I've three nephews of the right age for a war. The feast's tomorrow. What would you do?\"",
+      "body": "{aunt} has left the goose with somebody, so it's serious. \"You'll have counted us. Fourteen.\" You have. \"There were fifteen. {bride} got down at the last inn to look at a horse.\" The wheel turns. \"That was two days ago. The horse is gone as well.\" {aunt} looks older without the goose. \"If I say it, there's no wedding, and if there's no wedding there's no peace, and I've three nephews of the right age for barns. The feast's tomorrow. What would you do?\"",
       "choices": [
         {
           "id": "find",
@@ -155,7 +151,7 @@
       "choices": [
         {
           "id": "back",
-          "text": "\"Three of your cousins are the right age for a war.\"",
+          "text": "\"Three of your cousins are the right age for barns.\"",
           "hint": "It'll work. It's also not fair, and you both know it.",
           "result": "{bride} looks at the hat for some time. \"That's what my aunt would've sent you to say,\" says {bride}, and whistles for the horse.",
           "next": "end:late",
@@ -188,7 +184,7 @@
     "late": {
       "title": "Two Days Late",
       "text": "The wedding was two days late, and one of the couple smelled of horse. In {far} they'll say that that's how it's done here. The road is open. There are three nephews who'll be very bored this summer.",
-      "later": "Those two still come in by the back to their own feasts, two days late, with a horse. There's been no war in all that time. I don't say it's the horse.",
+      "later": "Those two still come in by the back to their own feasts, two days late, with a horse. Not a barn has burnt in all that time. I don't say it's the horse.",
       "after": {
         "at": "green",
         "who": "aunt",
@@ -214,12 +210,12 @@
     "honest": {
       "title": "Said Before Supper",
       "text": "There was no wedding, so they had the feast without one. {steward} and {aunt} wrote something down between the fish and the pears. It isn't a marriage. It's a price for wool, and the three nephews carry it.",
-      "later": "It was to have been a wedding, that treaty. You can still see the grease on it.",
+      "later": "It was to have been a wedding, that paper. You can still see the grease on it.",
       "after": {
         "at": "hall",
         "who": "steward",
         "title": "Between the Fish and the Pears",
-        "body": "\"It's the dullest thing I've ever signed,\" says {steward}, with real tenderness. \"Wool. Tolls. Whose sheep may drink where. You couldn't start a war over it if you tried. You'd fall asleep before the second page.\""
+        "body": "\"It's the dullest thing I've ever signed,\" says {steward}, with real tenderness. \"Wool. Tolls. Whose sheep may drink where. You couldn't start a quarrel over it if you tried. You'd fall asleep before the second page.\""
       },
       "effects": [
         {
@@ -235,7 +231,7 @@
     },
     "free": {
       "title": "Not Here Yet",
-      "text": "Nobody found {bride}. The guests went home by the road they had come, faster. At the bridge there are four people now where there used to be nobody, with a pole across it.",
+      "text": "Nobody found {bride}. The guests went home by the road they had come, faster. A barn burnt on the third night. At the bridge there are four people now where there used to be nobody, with a pole across it.",
       "later": "There's somebody who sells horses, up north, with no hat. Pays in coin from {far}. I don't ask.",
       "after": {
         "at": "bridge",
@@ -262,7 +258,7 @@
     "home": {
       "title": "Fourteen, and a Goose",
       "text": "They counted the guests, and after that it turned out that everybody had known all along. The trunks went back over the bridge in the night. {aunt} left the goose. Nobody can say whether it's an insult.",
-      "later": "We nearly had a war over an empty chair. The goose? The goose is still here.",
+      "later": "It all began again over an empty chair. The goose? The goose is still here.",
       "after": {
         "at": "bridge",
         "who": "steward",

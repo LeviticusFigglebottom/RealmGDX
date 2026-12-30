@@ -2,22 +2,17 @@
   "schema": "realm-story-line/1",
   "id": "owed",
   "title": "Owed",
-  "again": {
-    "family": "past",
-    "cause": "crossed",
-    "_cause": "somebody who lost by him in a plea, a quarrel or a village's matter 12 to 40 days ago, met at least twice; {did} is that deed in one sentence, said to him ('You swore the strip by the wall was somebody else's.')",
-    "roles": {
-      "foe": "the one who lost by it"
-    },
-    "args": [
-      "did"
+  "season": {
+    "family": "own",
+    "causes": [
+      "crossed"
     ]
   },
   "summary": "Somebody he crossed in his first month has thought about what to do to him, and has decided to be kind.",
   "orphan": "worse",
   "roles": {
     "foe": {
-      "rule": "past",
+      "rule": "own:who",
       "fallback": "figure:townsfolk",
       "label": "somebody you crossed"
     },
@@ -36,7 +31,7 @@
       "hours": "dusk",
       "title": "Your Bed Is Paid For",
       "journal": "Somebody has been paying for your bed at the Flagon. It is {foe}.",
-      "body": "Your bed's paid for, they tell you, and the bowl, and yesterday's. {foe} is sitting on the bench outside with folded hands. \"{did}\" It's said without any heat. \"I thought about what I'd do. I was going to break something of yours. I had a stick picked out. And then I thought, no. I'll be good to you. I'll be so good to you that you can't stand it.\" {foe} moves over, to make room.",
+      "body": "Your bed's paid for, they tell you, and the bowl, and yesterday's. {foe} is sitting on the bench outside with folded hands. \"{cause}\" It's said without any heat. \"I thought about what I'd do. I was going to break something of yours. I had a stick picked out. And then I thought, no. I'll be good to you. I'll be so good to you that you can't stand it.\" {foe} moves over, to make room.",
       "choices": [
         {
           "id": "sit",
