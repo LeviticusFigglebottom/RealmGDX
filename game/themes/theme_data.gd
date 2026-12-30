@@ -236,6 +236,7 @@ static func set_pack_root(theme_id: String, dir: String) -> void:
 	_fast_ints.clear()
 	_fast_theme = ""
 	_lock.unlock()
+	DataRoot.forget_shared()              # whoever keeps an answer made of a theme's table hears of it
 
 
 static func clear_cache() -> void:

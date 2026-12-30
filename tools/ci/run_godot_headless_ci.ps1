@@ -1774,6 +1774,7 @@ if ($Profile -eq "full") {
         @{ Name = "test_quest_slice"; Script = "res://tests/world/test_quest_slice.gd" },
         @{ Name = "test_ground_shortcuts"; Script = "res://tests/world/test_ground_shortcuts.gd" },
         @{ Name = "test_kept_news_and_fairs"; Script = "res://tests/world/test_kept_news_and_fairs.gd" },
+        @{ Name = "test_read_once"; Script = "res://tests/world/test_read_once.gd" },
         @{ Name = "test_places_after_digging"; Script = "res://tests/world/test_places_after_digging.gd" },
     @{ Name = "test_place_shortcuts"; Script = "res://tests/world/test_place_shortcuts.gd" },
         @{ Name = "test_brawl_cost"; Script = "res://tests/world/test_brawl_cost.gd" },
