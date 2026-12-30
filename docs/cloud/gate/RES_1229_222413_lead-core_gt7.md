@@ -1,5 +1,5 @@
 # RES 1229_222413_lead-core_gt7
-- **in work, 14 to go**, GT7, 2026-12-30 04:00 UTC. claude/cloud-z-r29 **6cde80064**, the core list, **part 5 of 6: rows 5, 11, 17 and so on, 182 rows, taken by GT7, 22:36 UTC, before everything else.** Each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). A red runs once more alone, then on 86ae59887d.
+- **in work, 12 to go**, GT7, 2026-12-30 04:01 UTC. claude/cloud-z-r29 **6cde80064**, the core list, **part 5 of 6: rows 5, 11, 17 and so on, 182 rows, taken by GT7, 22:36 UTC, before everything else.** Each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). A red runs once more alone, then on 86ae59887d.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **130 green, 19 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 20 suites.
 
@@ -16,7 +16,7 @@
 - `test_w_collector_live` DC4: after the first debt is paid off (DC3), a second loan lapses and **no collector comes in 120 s** (his name is empty), so nobody can be refused; the only debt at hand is still the first, `stage: settled`. DC1 to DC3 and DC6 green. Green on the hub until 25 December; `realm_collectors.gd` changed since the owner's build (+48, -15). Repeat alone and on 86ae59887d follow.
 - `test_shipped_cache_fresh` SF02: 20 stale files; known, waits for the lead's bake (as test_shipped_cache). Not repeated.
 - `test_life_inheritance` HE6b (the death told first, then the will): nothing of the will comes in the same breath and the journal has them in order (14 < 15), both as wanted; what fails is `alone`: when the will is told on the screen, it does not stand there by itself (or not yet). **NEW: green on 86ae59887d (619 s)** and on 82f27f5f3 (GT3). Likely, not proved: the ui join lets notices wait while a blade is at work (`_toast_waits`, five seconds after the last blow), so the will waits behind the death; the same change as in `test_db_barrow_e2e` (RES_1229_214629_dungeons_r29_gt7). Repeat alone and on 86ae59887d follow.
-- `test_sk_acts` ACT1: **a hero WITHOUT the climbing perk now stands on top of a 1.4 m wall** by forward and the jump key (0.00 m from its top; on 25 December he stayed 1 to 1.5 m below). Every other part of the row is as it was, and ACT7, the wall with the perk, is green: so the perk gives nothing any more. Likely the new leap from prod-motion ("drawn-up knees, a reach for the ground", 31ea09ab3); not proved. For motion and SK. Repeat alone and on 86ae59887d follow.
+- `test_sk_acts` ACT1: **old: the same on 86ae59887d** (and there ACT7 is red too, green here). What it says stays true and is worth a lane: a hero WITHOUT the climbing perk comes to stand on top of a 1.4 m wall by forward and the jump key (0.00 m from its top; early on 25 December he stayed 1 to 1.5 m below), so the perk gives nothing. My guess of 00:14 UTC that motion's new leap did it was wrong: it came before 86ae59887d. Not repeated.
 - `test_sk_balance` BL5 (fighters lose 28 blood a fight, casters 15): old, on 4d04747b (24 December) 26 against 12 (GT8). Not repeated.
 - `test_life_regard` RG3b: the realm's bread is one a day as it should be (12, 13, 13), but the second asking gets no word of refusal (the row's last value is empty). **Old: the same row, the same numbers on 86ae59887d (1020 s).** Not repeated.
 - `test_life_thief_country`: TH7 (the watch asks once, then loses him) and TH8 (whom he robbed has forgotten) are **old, the same words on 86ae59887d.** **TH6 (a forced shutter leaves no trace: not seen, no loss told) is green there;** its repeat alone follows.
@@ -63,7 +63,7 @@
     - 86ae59887d (the owner's build): green 619 s
 - `test_sk_acts` rc 1, 237 s, 0 SCRIPT ERROR, peak 4986 MB, 1 beside at start
     - FAIL ACT1 planted fault: without the perks the shove, the steal key, the cast key without a staff, the forge's card and the wall are as they always were  [bout true bare true shove {  } steal { "open": true, "tried": 1, "why": [""], "odds": 0.62324756675962 } blade true tide true will 74.0 -> 74.0 forge true ["make", "buy", "order:open", "mend:open", "works_tool", "mode:standard", "mode:deep", "leave"] wall 0.00]
-    - 86ae59887d (the owner's build): still to run
+    - 86ae59887d (the owner's build): RED too (rc 1): FAIL ACT1 planted fault: without the perks the shove, the steal key, the cast key without a staff, the forge's card and the wall are as they always were  [bout true bare true shove {  } steal { "open" // FAIL ACT7 forward and the jump key at a 1.4 m wall: he is on top of it (at its foot before)  [0.00 m from the top, before 0.00; pulled up 0] 225 s
 - `test_sk_balance` rc 1, 406 s, 0 SCRIPT ERROR, peak 3167 MB, 1 beside at start
     - FAIL BL5 neither is better over the same fights  [blood lost a fight: fighters 28, casters 15; won 100% and 100%]
     - 86ae59887d (the owner's build): still to run
