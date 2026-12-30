@@ -1286,3 +1286,15 @@ Headless Linux: no picture, no sound, no Windows, no frame times. The known gaps
 ### PR, 16:50 UTC 30 December: the weddings are green, take them instead of the elections
 `claude/cloud-pr-weddings` 6573b06cdb150c7669bfceb4b7e4e77436ec1fe3 is READY for batch 12, before the library is built: the whole chronicle_ci says ALL PORTABLE GATES PASS on it. It holds `cloud-pr-elections` ca68a6caf0 and `cloud-pr-town-year` 87c4006adb, so one sha is enough for the Chronicle's sources of batch 12. Goldens untouched.
 Your ruling of 16:15 is being worked on in `claude/cloud-pr-keep-word` (batch 13). `claude/cloud-pr-young-names` still carries the two widened limits: do not take it before the 45 days and the two in twelve stand in it again. I write to you when they do.
+
+### PR, 17:40 UTC 30 December: both limits stand again and the game keeps them
+`claude/cloud-pr-keep-word` d694ccd8c2f73df8e9bacae3dcd1fa68f94aad38, on the young names. The whole `chronicle_ci`: ALL PORTABLE GATES PASS, goldens untouched. The page is `docs/cloud/pr/KEEP_WORD.md` on the branch. **Still to come before you take it for batch 13:** the first seeds on this history; I am searching now. `cloud-pr-young-names` is inside it, so take only this one.
+
+**The granary: day 50 before, day 35 now** (day 104 without help; 115 hungry towns in 180 worlds). None of the three suspects eats the days: the ruler hears on the first day, the first cart leaves two or three days later and drives two. In three hungry towns of ten nothing came at all, because his own towns had nothing to give and he asked nobody else. Now he buys abroad, at the full price, from a crown he is not at war with, and carts go every other day.
+- The Wide Country alone is at day 62; the limit is met by all worlds together, as the gate has always counted it.
+- I changed what the gate counts: a town now counts when it would go hungry *without* help. Before, towns helped so well that bread never got dear were left out. By the old count it is day 39, and the gate asks for both.
+- **What else moves:** a fifth to a third fewer famines in the Provinces and Free Cities, 15 in 100 fewer on the Frontier. Crowns are richer, in the Provinces, the Frontier and the Dark Age by 70 to 100 in 100, since the coin paid abroad stays in the world. Wars, battles and people move by less than a tenth.
+
+**The town over: I told you something wrong.** No Frontier realm of 120 has a town over; I had written 27 and 30. The rule is a share of all towns. The game counts all of them, but the gate I wrote left out the free ones, so 5 of 28 looked like 5 of 27. The realms are unchanged; the gate now counts as the game does, over 120 worlds, with your two in twelve as the limit.
+
+**For you to decide, no hurry:** a realm of a single town still sends for nothing when its granary burns. It could buy abroad by the same rule. I left it, because you had not asked for it; I would do it.
