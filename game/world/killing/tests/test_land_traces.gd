@@ -80,12 +80,12 @@ func _run() -> void:
 	await c.save_load()
 	lf = c.v.land_fighters()
 	await c.into(rec)
-	c.gate("LT5", not _named(two) and bool(lf.book().dead[two]["purse"]) and _named(one), "F5 and F9 keep it", str(lf.book().dead.keys()))
-	lf.book().dead[two]["purse"] = false
+	c.gate("LT5", not _named(two) and bool(lf.book().dead[two]["loot"]) and _named(one), "F5 and F9 keep it", str(lf.book().dead.keys()))
+	lf.book().dead[two]["loot"] = false
 	for _i in 12:
 		lf.traces.paid_in(String(rec["id"]))
 	var before := _named(two)
-	lf.book().dead[two]["purse"] = true
+	lf.book().dead[two]["loot"] = true
 	var n := 0
 	while n < 12 and not _named(two):
 		n += 1

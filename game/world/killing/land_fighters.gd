@@ -39,7 +39,7 @@ class Bodies extends TownDead:
 		var got := super.search(key)
 		var d: Dictionary = (_tf as LandFighters).book().dead.get(key, {})
 		if got and not d.is_empty():
-			d["purse"] = true
+			d["loot"] = true
 		return got
 
 	func _in_the_book(_key: String) -> void:

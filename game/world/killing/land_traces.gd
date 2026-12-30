@@ -64,13 +64,13 @@ static func _day(lv: LivingValley) -> bool:
 
 
 ## The dead of `a`'s place whom he killed and nobody can put a name to yet: {key, d}, the last one.
-func _whom(book: LandDead, a: ValleyResidents.Agent, now: int, purse := false) -> Dictionary:
+func _whom(book: LandDead, a: ValleyResidents.Agent, now: int, loot := false) -> Dictionary:
 	var c: SettlementCrowd.Agent = _f().folk.figures.get(a.key)
 	var out := {}
 	for key: String in book.dead:
 		var d: Dictionary = book.dead[key]
 		if c != null and c.town != null and String(d["rec"]) == String(c.town.rec["id"]) and not bool(d["named"]) and not bool(d["hood"]) and int(d["found"]) >= 0 \
-				and (not purse or bool(d["purse"])) and now - int(d["tick"]) <= int(rules()["purse_days" if purse else "blood_days"]) * LandDead.DAY \
+				and (not loot or bool(d["loot"])) and now - int(d["tick"]) <= int(rules()["loot_days" if loot else "blood_days"]) * LandDead.DAY \
 				and (out.is_empty() or int(d["tick"]) > int(out["d"]["tick"])):
 			out = {"key": key, "d": d}
 	return out
@@ -134,8 +134,8 @@ func paid_in(rec: String) -> void:
 	if d.is_empty():
 		return
 	d["d"]["shown"] = int(d["d"].get("shown", 0)) + 1
-	if RealmRng.draw_f01(1, AiData.key_id(String(d["key"])), RealmRng.STREAM_DEM_DEATH, 79, int(d["d"]["shown"])) < float(rules()["purse_p"]):
-		_told(best, d, "purse")
+	if RealmRng.draw_f01(1, AiData.key_id(String(d["key"])), RealmRng.STREAM_DEM_DEATH, 79, int(d["d"]["shown"])) < float(rules()["loot_p"]):
+		_told(best, d, "loot")
 
 
 ## `a` knows now who it was, and does not keep it to themselves.

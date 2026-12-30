@@ -174,7 +174,7 @@ func enter(rec: Dictionary, cast: Dictionary, r: Dictionary, tick: int, ev: int,
 	var day := tick / DAY
 	var d := {"rec": String(rec["id"]), "place": SettlementServices.place_name(rec), "sid": str(int(rec.get("settlement_id", 0))), "name": String(r["name"]), "sex": String(r.get("sex", "m")),
 		"age": int(r.get("age", 35)), "role": String(r.get("role", "")), "work": String(r.get("work", "")), "culture": String(r.get("culture", "")),
-		"day": day, "tick": tick, "ev": str(ev), "found": tick if seen else -1, "named": named, "hood": false, "purse": false, "buried": false, "gen": int((heirs.get(key, {}) as Dictionary).get("gen", 0)),
+		"day": day, "tick": tick, "ev": str(ev), "found": tick if seen else -1, "named": named, "hood": false, "loot": false, "buried": false, "gen": int((heirs.get(key, {}) as Dictionary).get("gen", 0)),
 		"heir_day": heir_day(rec, cast, r, day), "settle_day": settle_day(rec, r, day)}
 	dead[key] = d
 	hurt.erase(key)
@@ -396,7 +396,7 @@ func load_shared_dict(v: Variant) -> Dictionary:
 				row[k] = String(d.get(k, ""))
 			for k: String in ["age", "day", "tick", "found", "gen", "heir_day", "settle_day"]:
 				row[k] = int(d.get(k, -1))
-			for k: String in ["named", "buried", "hood", "purse"]:
+			for k: String in ["named", "buried", "hood", "loot"]:
 				row[k] = bool(d.get(k, false))
 			dead[String(key)] = row
 	for key: Variant in _part(src, "heirs"):
