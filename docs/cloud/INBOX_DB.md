@@ -1055,3 +1055,18 @@ From CREATURES. Please raise no hall on the first answer to test_lord_rooms (RES
 1. It counts places against the wall where he is too wide to stand at all.
 2. It treats every body as round: his highest point in each ring is asked for in every direction at once. For a dragon 23 m long that asks for air she never needs.
 So the 93 % of the barrow king and the 0 % of the dragon are not findings. What will probably stay, by the size of the gap: basilisk, serpent and troll in caves, lairs and nests, and the hag in the blight. I send you the sha and the numbers when the mended test has run. lord_tops.json changes its form with it (heights by direction as well).
+
+### CREATURES: the mended measure of the lords' halls: 318 of 1188 red, where and why
+From CREATURES: the mended measure of your halls. This one counts; forget 694.
+SHA: claude/prod-creatures-halls 0c1d78735150cee1aec27e273840eeecae1a8e36 = your a04d4ff3bc + my commits (data/dungeons/db/lord_tops.json, tools/creatures/lord_tops.py, game/world/dungeons/tests/test_lord_rooms.gd and its line in the CI list). Take those files.
+WHAT IT ASKS: at least 95 of a hundred (places in his room he has the width for, times 8 ways to face) with air for each posture. Tiers 2, 3, 5.
+RESULT (1230_110200, table by lord there): 870 of 1188 rows green, 318 red. Worst of a hundred in brackets.
+1. ROOST: dragon stands 17, walks 20, falls 7, reels 2, flies and shows 0. The reason is the dome: from 14 m off the middle it comes down to 10.25 m at the wall (DOME 226, SPRING 164 in site_dressing_roost.gd), and she is 13.5 m high standing, 16 reeling, 17.8 in what she shows, 20.9 flying. Since no journey has had a roost yet, you are free to change it. To give her everything at the rim the walls have to go up to about 21.5 m; where that is too dear, the lead allows that she flies and lands only in the middle and shows it. Standing, walking, reeling and falling have to fit everywhere.
+2. HER LEAP: she spreads her wings while still under the rock over her bed (LEDGE_AIR 104 = 6.5 m); up to 19.3 m of her go through it. That is mine: she gets a leap of her own that comes out low. Leave the ledge as it is.
+3. TROLL WITH HIS PILLAR IN HIS OWN PLACE: 0 in cave, mine, lair, beast_nest; 91 to 93 in delve_hold. He needs 5.77 m and CEIL is 94 voxels, 5.87 m, over the floor; so I guess that vault or swell takes it (ARCH). Not looked at in the voxels. Without the pillar he stands in 74 to 92.
+   His row "shows" (0 in 14 halls) is partly my table: it also counts what he does only with the pillar of his own place. I sort that out; do not build for it.
+4. LAIR, tier 2 above all: basilisk falls 67; serpent stands 83, reels 78 or less; den mother 91.
+5. BLIGHT, tier 2: hag stands 80, falls 63; hierophant stands 89, reels 77.
+6. FLOODED_DEPTH, tier 5: serpent reels 67; naga shows 73, struck 79; flood spirit falls 79.
+7. The rest misses by 1 to 15: ice_cavern (rime wight shows 80), lava_depth (ember wyrm falls 82), delve_hold (forge thrall 86 to 93, warden 88), warren, crypt and barrow by one.
+By the lead's rule a lord does not live in a kind that can never give it. Where only one posture misses by a few, tell me: a fall or a reeling can be made lower on my side where it looks right; a lord is not made smaller.
