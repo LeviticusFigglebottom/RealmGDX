@@ -40,7 +40,7 @@ func _run() -> void:
 				here += 1
 				var k := String(TIERS[clampi(int(tier.get(sid, 0)), 0, 4)])
 				by[k] = int(by.get(k, 0)) + 1
-				print("  %s %s: %s, a %s, seat of %s" % [preset, sd, h.get("name", "?"), k, caps[sid]["name"]])
+				print("  %s %s: %s, a %s of the %s, seat of %s" % [preset, sd, h.get("name", "?"), k, CultureRegistry.id_of(SettlementPlanner._culture_of(ch, {"id": sid, "name": h.get("name", "")})), caps[sid]["name"]])
 			n += 1
 			with += int(here > 0)
 			home_too += int(caps.has(home))
