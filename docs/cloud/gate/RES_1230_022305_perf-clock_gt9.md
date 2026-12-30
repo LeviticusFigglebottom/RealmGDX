@@ -1,10 +1,10 @@
-# Result 1230_022305_perf-clock_gt9 (part, 5 to come, by GT9)
+# Result 1230_022305_perf-clock_gt9 (part, 4 to come, by GT9)
 - branch: claude/prod-perf-r29c @ 7c2fe4a9; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 0 red, 5 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **1 pass, 0 red, 4 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT9, 05:34 UTC: test_we_sickness_journey, test_we_country_e2e, test_villains_journey, test_we_snow_seen, test_life_law_country.** What is not named here is free. **GT11b: these are from the END of your list of 05:20 UTC (you took it whole, ten had not begun). Please leave them out;** if one runs already, both rows count.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
-
+| test_we_sickness_journey | 7c2fe4a9 | pass | 381 | 4.8 | 0 |
 
