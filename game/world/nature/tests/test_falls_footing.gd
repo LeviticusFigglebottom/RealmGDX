@@ -253,7 +253,7 @@ func _run() -> void:
 		if Vector2(p.x + 60.0, p.z + 152.0).length() < 1.0:
 			pitted.append(p)
 	var caught := await _held(pitted)
-	_ok(places > 40000 and stuck.is_empty() and caught.size() > 0, "FF1 %d of %d places round the falls hold a man (%d looked into); planted, a pit: %d of %d" % [stuck.size(), places, doubt.size(), caught.size(), pitted.size()])
+	_ok(places > 40000 and stuck.is_empty() and caught.size() > 0, "FF1 %d of %d places round the falls hold a man %s (%d looked into); planted, a pit: %d of %d" % [stuck.size(), places, stuck.slice(0, 12), doubt.size(), caught.size(), pitted.size()])
 	_ok(way[1] > 0 and way[1] * 10 > way[0] * 9, "FF2 %d of %d places at the pool get up to the stream; planted, no jump: %d" % [way[1], way[0], lame[1]])
 	_ok(is_instance_valid(rock) and stood > 500 and on_rock == 0, "FF3 %d places on the rock itself; planted, its body gone: %d" % [stood, on_rock])
 	await Lib.close(self, lv)

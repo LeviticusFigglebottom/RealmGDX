@@ -3177,6 +3177,7 @@ func _mount_cliff(job: int, made: Array) -> void:
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, got["arrays"])
 	mesh.surface_set_material(0, home_ground_material())
 	home_ground_material().set_shader_parameter(&"falls_at", Vector4((FALLS_X0 + FALLS_X1) * 0.5, -170.5, (FALLS_X1 - FALLS_X0) * 0.5, 1.0))
+	home_ground_material().set_shader_parameter(&"falls_rock", M.top_color(int(F.Mat.ROCK) * 4 + 2))
 	var mi := MeshInstance3D.new()
 	mi.name = "FallsRock"
 	mi.mesh = mesh

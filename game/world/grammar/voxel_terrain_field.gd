@@ -1293,8 +1293,8 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 					mb = _shelf_material(x, z, h, _pool_bank(x, z, h, mb, river, s), s)
 				if grown_cliff and land_rev >= SPRAY_REV and _pool_shore(x, z) and (mb >> 2) in [Mat.MOSS, Mat.SCREE]:
 					mb = Mat.ROCK * 4 + 2                 # one shelf of stone: what is moss on it and what is wet the shader draws (falls_at), these lay there in squares
-				if grown_cliff and (mb >> 2) == Mat.WET and (by_cliff or (land_rev >= SPRAY_REV and _pool_shore(x, z))) and h > water_level + 0.1:
-					mb = Mat.ROCK * 4 + 2                 # bed and bank are one stone: the shader wets it by how near the falls are. Cell by cell it showed as a black saw's edge where the water bends down to the lip, and as black holes through the sheet
+				if by_cliff and grown_cliff and x > -95.0 and x < -74.5 and z > ValleyLandscapeBuilder.FALLS_LIP_Z + 1.0 and z < ValleyLandscapeBuilder.FALLS_POOL_Z + 1.5 and (mb >> 2) != Mat.WET:
+					mb = Mat.ROCK * 4 + 2                 # one stone down to the pool's bed: a square of silt and moss stood in the wall. (WET is the same stone to the eye: voxel_terrain.gdshader, falls_rock)
 				if by_cliff and grown_cliff and h > water_level + 0.4 and (river > 0.6 or _beside_sheet(x, z)) and slope > _turf_holds(x, z, river, s):
 					mb = Mat.ROCK * 4 + 2                 # too steep for turf
 				elif by_cliff and grown_cliff and river > 1.0 and h > water_level + 1.5 and (mb >> 2) in [Mat.ROCK, Mat.SCREE, Mat.SAND, Mat.SOIL, Mat.GRAVEL, Mat.WET, Mat.LUSH, Mat.MOSS]:

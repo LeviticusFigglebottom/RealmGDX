@@ -918,9 +918,10 @@ func _lips(out: Dictionary, c: Vector2i, fld: F, rects: Array, circles: Array, b
 				var tint := look.ground_colour(x, y, z, mb, false) if is_instance_valid(look) else M.top_color(mb)
 				var yaw := atan2(-float(d.y), float(d.x)) + (u - 0.5) * 0.5
 				if flush:
-					if u < (0.14 if to_rock else 0.45):       # (beside grown rock few: one at every hand's breadth, they lay there like a string of dice)
+					if u < (0.07 if to_rock else 0.45):       # (beside grown rock few: one at every hand's breadth, they lay there like a string of dice)
 						var size := lerpf(0.8, 2.1, fposmod(u * 57.0, 1.0))
-						_put(out, "rim_stones", x, y, z, yaw, size, size, M.top_color(int(F.Mat.ROCK if to_rock else F.Mat.WET) * 4 + int(u * 7.0)), u)
+						var tone := M.top_color(int(F.Mat.ROCK if to_rock else F.Mat.WET) * 4 + int(u * 7.0))
+						_put(out, "rim_stones", x, y - (0.12 * size if to_rock else 0.0), z, yaw, size, size, tone.darkened(0.42) if to_rock else tone, u)      # (sunk in the turf and as dark as the wall: they lay there like boxes)
 					elif u < (0.42 if to_rock else 0.62):
 						_put(out, "fern", x, y, z, u * 60.0, lerpf(0.6, 1.1, u), lerpf(0.6, 1.1, u), tint, u)
 					else:

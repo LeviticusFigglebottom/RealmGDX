@@ -18,6 +18,7 @@ uniform float real_rock = 0.0;        // 1 where the crags have a body of rock (
 global uniform vec3 sky_zenith;
 global uniform vec3 sun_dir;          // toward the sun
 global uniform vec3 sky_horizon;
+uniform vec3 falls_rock = vec3(0.3);        // the colour of its rock (linear, as the ground's vertices carry it): the wet cells beside the water are drawn from the same stone
 uniform vec4 falls_at = vec4(0.0);         // the falls whose cliff is grown rock (FallsRock): middle x and z, half their width; w = 1: there are any
 uniform float detail_near = 22.0;     // full pattern contrast inside this distance (m)
 uniform float detail_far = 70.0;      // flat tone beyond this
@@ -744,13 +745,18 @@ void fragment() {
 		// The falls' cliff: the country's rock in the home valley, black and shining where the spray reaches it, moss in the damp beyond.
 		vec2 to = max(abs(world_pos.xz - falls_at.xy) - vec2(falls_at.z, 5.0), vec2(0.0));
 		bool grown_rock = fract(face_kind) > 0.05 && fract(face_kind) < 0.07;
+		if (length(to) < 34.0 && mat == M_WET && world_nrm.y > 0.04) {      // cell by cell it was a black saw's edge at the lip, and black holes through the sheet
+			alb = corner_shade(falls_rock, corner, 0.45, 2.2);
+			mat = M_ROCK;
+			ms = M_ROCK * 4 + 2;
+		}
 		if (length(to) < 34.0 && mat == M_ROCK && (world_nrm.y > 0.04 || grown_rock)) {      // (a stone's plumb sides too: they stood dry and pale beside the water)
 			float off = length(to) - 3.0 * (1.0 - smoothstep(-1.0, 5.0, world_pos.y)) + (vnoise(world_pos.xz * 0.45 + 7.0) - 0.5) * 3.5 + (vnoise3(world_pos * vec3(1.7, 0.6, 1.7)) - 0.5) * 1.6;
 			if (!region_look) {
 				vec4 st = crag_stone(world_pos, world_nrm, px, grown_rock ? 0.45 : 0.0);
 				st.rgb = pow(st.rgb, vec3(1.6));      // it has been washed for a thousand years: beds and joints stand deep
-				float k = smoothstep(0.25, 0.55, length(world_nrm.xz) / max(abs(world_nrm.y), 0.05));
-				alb *= mix(vec3(1.0), st.rgb, k);
+				float k = max(smoothstep(0.25, 0.55, length(world_nrm.xz) / max(abs(world_nrm.y), 0.05)), 0.7);      // (level stone too: its tops and slants lay there blank)
+				alb *= mix(vec3(1.0), st.rgb, k) * mix(0.74, 1.0, smoothstep(16.0, 30.0, length(to)));
 				alb = mix(alb, vec3(dot(alb, vec3(0.36))) * vec3(1.04, 1.12, 0.78), st.a * 0.18 * k);
 				NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(crag_turn(world_pos, px), 0.0)).xyz * 0.7 * k);
 			}
