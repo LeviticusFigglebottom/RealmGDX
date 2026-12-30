@@ -1,6 +1,6 @@
-# Result 1229_222413_lead-core_gt6 (part, 11 to come, by GT6)
+# Result 1229_222413_lead-core_gt6 (part, 10 to come, by GT6)
 - branch: claude/cloud-z-r29 @ 6cde8006; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **107 pass, 20 red, 11 to come**; SCRIPT ERROR lines: 18; leak or orphan lines: 24
+- **107 pass, 21 red, 10 to come**; SCRIPT ERROR lines: 18; leak or orphan lines: 25
 
 <!--reds-->
 **Reds, each as it comes** (GT6 may push only to RES pages and its own status page, so they stand here and not in INBOX_Z):
@@ -27,6 +27,8 @@ Row 4, shortcut_clash_lint check (Python): pass, 0 errors.
 **Taken by GT6, 04:24 UTC, part 4 from its beginning, rows 724 to 874 of the whole list (every sixth, 26 suites):** test_villains_hear_journey, test_grain_carts, test_pleas_play_2, test_story_marks, test_town_remembers, test_valley_matters_4, test_story_claim, test_story_play_faith, test_story_play_below_2, test_rumours_model, test_playtest3_wave1, test_fight_by_keys, test_people_rules_r29, test_rooms_kinds_2, test_keys_come_back, test_keys_come_back_pairs_5, test_keys_come_back_valley_rest, test_keys_owner, test_settled_line, test_chroniclers, test_z_view_kept, test_quest_where, test_first_morning, test_z_audit2, test_ws3_bribe_kept, test_orientation_never_sticks.
 
 **Free for all again, 04:31 UTC (not begun here):** test_villains_hear_journey; test_grain_carts; test_pleas_play_2; test_story_marks; test_town_remembers; test_valley_matters_4; test_story_claim; test_story_play_faith; test_story_play_below_2; test_rumours_model; test_playtest3_wave1; test_fight_by_keys; test_people_rules_r29; test_rooms_kinds_2; test_keys_come_back; test_keys_come_back_pairs_5; test_keys_come_back_valley_rest; test_keys_owner; test_settled_line; test_chroniclers; test_z_view_kept; test_quest_where; test_first_morning; test_z_audit2; test_ws3_bribe_kept; test_orientation_never_sticks
+
+**The rows given back at 04:32 are GT10s** (named there before I named them; my mistake).
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
@@ -157,6 +159,7 @@ Row 4, shortcut_clash_lint check (Python): pass, 0 errors.
 | test_town_credit (again) | 6cde8006 | **FAIL** rc=99 | 36 | 3.3 | 6 |
 | test_town_credit (old_build) | 86ae5988 | **FAIL** rc=99 | 36 | 3.3 | 6 |
 | test_siege_own_town (again) | 6cde8006 | **FAIL** rc=1 | 437 | 5.0 | 0 |
+| test_siege_own_town (old_build) | 86ae5988 | **FAIL** rc=1 | 425 | 5.0 | 0 |
 
 **test_kin_greets_refused** @ 6cde8006 (rc=1, 372 s)
 ```
@@ -315,6 +318,14 @@ SCRIPT ERROR: Invalid call. Nonexistent function 'ensure_election_sim (via call)
 
 **test_siege_own_town (again)** @ 6cde8006 (rc=1, 437 s)
 ```
+FAIL [FALL] the charge stood when the town was stormed, and the town has fallen  (charges 1, after 576 hours, owner 360287970189639681)
+FAIL [FALL] a week under its new lord: remembered still, thought the less of, and the standing with the town as lost  (standing town 0 -> -139, realm 0 -> -163; 11 of 13 know, 11 think ill, opinions -140 -> -736, said ''; charges [], bounty 0, warrant {  })
+```
+
+**test_siege_own_town (old_build)** @ 86ae5988 (rc=1, 425 s)
+```
+FAIL [HOLD] the sheet names it in words  (plotting)
+FAIL [HOLD] the guard comes for him in the town, and the card has the charge  (Warden Lyra Fenwick / The watch of Belorgard / Leave /  / Straight answer: Pay the fine of 138 coppers, or come with me to the cells, wanderer.
 FAIL [FALL] the charge stood when the town was stormed, and the town has fallen  (charges 1, after 576 hours, owner 360287970189639681)
 FAIL [FALL] a week under its new lord: remembered still, thought the less of, and the standing with the town as lost  (standing town 0 -> -139, realm 0 -> -163; 11 of 13 know, 11 think ill, opinions -140 -> -736, said ''; charges [], bounty 0, warrant {  })
 ```
