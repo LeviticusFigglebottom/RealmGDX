@@ -9,6 +9,18 @@ Measures and no tests: their MEASURE lines are marked FAIL so that they are show
 - **test_measure_roads as committed stops in its first step** (line 101, `hero.vitals.reset()`: a RigActor that is not set up has no vitals). The REPAIRED_COPY has two lines more, as test_wild_monsters sets its man up: a material, and `hero.setup(RigParts.villager(), RigWorld.style(&"default"), mat, mat)` after `root.add_child(hero)`.
   All six lines came: each covers 7.4 km (0.7 h on foot), all the roads this country has, not the 45 km asked, so one meeting counts as 1.4 an hour: thin ground for a rate.
 
+**Wins out of six, on foot** (from the MEASURE lines below):
+
+| beast | new | careless | skilled |
+|---|---|---|---|
+| harpy_flock | 0 | 0 | 1 |
+| bone_coyote | 1 | 1 | 2 |
+| vrykolakas | 2 | 1 | 5 |
+| dust_devil | 2 | 0 | 6 |
+| satyr_band | 5 | 3 | 6 |
+| giant_scorpion | 6 | 5 | 6 |
+| charcoal_outlaws | 6 | 6 | 6 |
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_measure_roads | 55456eca | **FAIL** rc=-9 | 309 | 3.4 | 2 |
