@@ -1907,7 +1907,10 @@ func _hoodoo() -> void:
 	for i in 7:
 		var a := TAU * (float(i) + r()) / 7.0
 		var q := rad * rr(0.16, 0.42)
-		_bed_block(Vector3(cos(a), 0, sin(a)) * rad * rr(1.35, 2.3), r() * TAU, q * rr(0.9, 1.4), q * rr(0.7, 1.0), q * rr(0.5, 0.9), Vector3(rr(-0.3, 0.3), 1.0, rr(-0.3, 0.3)).normalized(), beds, q * 1.6 + 0.08)
+		# It leans against the foot, or lies so far out that a man passes between: he was held fast in the gap a hand wide.
+		var out := rr(1.35, 2.3)
+		out = rad * 1.02 + q * 0.3 if out < 1.85 else rad * 1.2 + q * 1.4 + 0.75
+		_bed_block(Vector3(cos(a), 0, sin(a)) * out, r() * TAU, q * rr(0.9, 1.4), q * rr(0.7, 1.0), q * rr(0.5, 0.9), Vector3(rr(-0.3, 0.3), 1.0, rr(-0.3, 0.3)).normalized(), beds, q * 1.6 + 0.08)
 
 
 ## A column of worn beds from a metre under the ground to `high`; returns the middle of its top.
