@@ -159,7 +159,7 @@ play() {
   XDG_DATA_HOME="$W/user" \
   ASAN_OPTIONS="detect_leaks=0:detect_odr_violation=0:verify_asan_link_order=0:alloc_dealloc_mismatch=0:quarantine_size_mb=1024:malloc_context_size=30:log_path=$RUNS/${n}_memory" \
   UBSAN_OPTIONS="print_stacktrace=1:log_path=$RUNS/${n}_undefined" \
-  TSAN_OPTIONS="exitcode=0:report_thread_leaks=0:report_signal_unsafe=0:ignore_noninstrumented_modules=0:history_size=4:log_path=$RUNS/${n}_threads" \
+  TSAN_OPTIONS="exitcode=0:report_thread_leaks=0:report_signal_unsafe=0:ignore_noninstrumented_modules=0:history_size=2:memory_limit_mb=9000:log_path=$RUNS/${n}_threads" \
     timeout "${REALMGDX_SANITIZER_TIMEOUT:-3600}" "${STILL[@]}" env LD_PRELOAD="$pre" "$CACHE/godot/godot" --headless --path "$REPO/game" "$@" > "$RUNS/$n.log" 2>&1
   rc=$?
   for f in "$RUNS/${n}"_memory* "$RUNS/${n}"_undefined* "$RUNS/${n}"_threads.*; do
@@ -173,6 +173,7 @@ play() {
     grep -E '^SUMMARY:' "$f" | sort | uniq -c | sort -rn | head -40
   done
   say "$n: exit $rc in $((SECONDS - t0)) s; $(grep -oE '(REALM_FLOW_PROBE_RESULT|SANITIZER_TITLE).*' "$RUNS/$n.log" | tail -1); $reports report(s)"
+  [ "$rc" = 137 ] && say "$n: KILLED, most likely for want of memory (a country under a sanitizer wants 8 to 10 GB): no verdict"
   if [ "$rc" != 0 ] || [ "$reports" != 0 ] || { [ -n "$want" ] && ! grep -qF "$want" "$RUNS/$n.log"; }; then red=1; tail -5 "$RUNS/$n.log"; fi
 }
 put_back() {
