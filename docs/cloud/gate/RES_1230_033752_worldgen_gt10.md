@@ -1,6 +1,6 @@
-# Result 1230_033752_worldgen_gt10 (part, 4 to come, by GT10)
+# Result 1230_033752_worldgen_gt10 (part, 3 to come, by GT10)
 - branch: claude/prod-worldgen-r29 @ 4c3553a1; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **7 suites green, 0 red at the first run, 4 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **8 suites green, 0 red at the first run, 3 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **The comparison of sums (A against B) is left to GT5, who has A = 62c9a3d8 on its box already (RES_1230_032006_worldgen_gt5).** A red here runs once more, then on A.
 
@@ -15,4 +15,5 @@
 | test_place_ground | 4c3553a1 | pass | 207 | 3.4 | 0 |
 | test_settlement_dress | 4c3553a1 | pass | 116 | 3.4 | 0 |
 | test_quarters | 4c3553a1 | pass | 181 | 3.4 | 0 |
+| test_dungeon_roster | 4c3553a1 | pass | 431 | 3.7 | 0 |
 
