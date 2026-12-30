@@ -1216,3 +1216,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 15:41 UTC: GT3 takes of 1230_154047_people (98edbccd): test_fix_companions test_life_companions test_laws_journey test_sk_bars test_sk_magic_law test_sk_magic_binding test_n_rv_words_e2e test_ws5c_one_purse. Results in RES_1230_154047_people_gt3.md.
 - 2026-12-30 15:44 UTC: heartbeat (running: 1230_153433_ui-shouts3_gt3 test_killing_in_the_hall, 1230_153539_ui-eyes1_gt3 test_sk_street_eyes; 16 waiting)
 - 2026-12-30 15:45 UTC: GT3 takes of 1230_154436_motion (4f06e95a): test_cloak_statures test_cloak_falls. Results in RES_1230_154436_motion_gt3.md.
+- 2026-12-30 15:49 UTC: GT3 takes of 1230_154918_armway3 (4b90d457): test_arm_ways test_weapon_fit test_swing_cost test_hand_grip test_arm_clear test_every_script_loads. Results in RES_1230_154918_armway3_gt3.md.
