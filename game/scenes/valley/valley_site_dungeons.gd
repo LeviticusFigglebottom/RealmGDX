@@ -1144,7 +1144,7 @@ func use_prompt(slot: int, u: Dictionary) -> String:
 			solved = save.is_puzzle_solved(String(slots[slot].site_id), String(sp.ref))
 		return SiteLive.prompt(sp, solved)
 	if String(u.kind) == "h":
-		return puzzle_stage(slot).prompt(String(u.id).substr(2)) if puzzle_stage(slot) != null else ""
+		return DoorWords.with_state(puzzle_stage(slot), String(u.id).substr(2), puzzle_stage(slot).prompt(String(u.id).substr(2))) if puzzle_stage(slot) != null else ""
 	if String(u.kind) == "b" and (slots[slot] as Dictionary).get("boss", null) is DbBossLive:
 		return (slots[slot].boss as DbBossLive).prompt(String(u.id).substr(2))   # cloud DB
 	var pl := SitePostsLive.here(slots[slot])   # cloud DB: a thing that asks says what, before it is paid

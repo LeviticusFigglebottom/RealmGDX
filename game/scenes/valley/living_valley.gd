@@ -3285,6 +3285,9 @@ func site_dungeon_interact() -> bool:
 		return true
 	var res := sd.use_point(slot, String(u.id), local_slot, sd.room_at(slot, pos))
 	RiddleMemory.looked(sd.puzzle_stage(slot), String(u.id), local_slot)
+	var shut := DoorWords.tried(sd, slot, String(u.id), local_slot, sd.room_at(slot, pos), pos, res)
+	if shut != "":
+		res.text = shut
 	if bool(res.get("ok", false)) and readings.used(self, slot, String(u.id), String(res.get("text", ""))):
 		return true
 	if SitePostsLive.after_use(self, slot, String(u.id), res):
@@ -3351,6 +3354,7 @@ func site_dungeon_room_tick(dt: float) -> String:
 		return ""
 	world.site_dungeons.prefetch_links(slot, player_actor.global_position)   # the next level builds while they near its stair
 	RiddleMemory.tick(self, slot)
+	DoorWords.tick(world.site_dungeons.slots[slot], local_slot, player_actor.global_position)
 	readings.tick(self)
 	var rid := world.site_dungeons.room_at(slot, player_actor.global_position)
 	if rid == "" or rid == _site_room:
