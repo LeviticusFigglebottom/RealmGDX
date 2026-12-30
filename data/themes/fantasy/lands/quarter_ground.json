@@ -343,7 +343,37 @@
    "hedgefolk": {"wall_swap_from": {"town": {"curtain_wall": "wall_hedgefolk", "gatehouse": "gate_hedgefolk", "wall_tower": "tower_hedgefolk", "palisade": "wall_hedgefolk", "palisade:town": "gate_hedgefolk", "wall_post": "tower_hedgefolk"}}},
    "forgefolk": {"wall_swap_from": {"town": {"curtain_wall": "wall_forgefolk", "gatehouse": "gate_forgefolk", "wall_tower": "tower_forgefolk"}}}
   },
-  "plan_words": {"doc": "What is raised for a word of the Chronicle's plan (data/structures/settlements.json) that is no builder's own name; the data says most of them itself: \"customs (toll_house variant)\".", "customs": "toll_house", "lofts": "fishery", "walk": "cooperage", "chapel_of_drowned": "chapel", "row": "mausoleum", "stable": "posting_house", "assay": "exchange", "housing": "tenement", "loot_heap": "market_cross"},
+  "town_compounds": {
+  "temple_close": {"half": [14.5, 12.5], "items": [["cathedral|temple", 0.0, -7.0, 0, "need"], ["almshouse|library|chapel", -10.5, 2.5, 1, "add"], ["library|columbarium|pilgrim_hospice", 10.5, 2.5, 3, "add"]], "props": [["flower_tubs", -4.0, -2.2], ["flower_tubs", 4.0, -2.2], ["tree_ring", -10.5, 9.0], ["bench", -3.5, 7.0, 1], ["bench", 3.5, 7.0, 3], ["lamp_post", -3.25, 10.5, 1]]},
+  "cloister": {"half": [14.5, 13.0], "items": [["monastery", 0.0, -7.5, 0, "need"], ["pilgrim_hospice|inn", -10.5, 3.0, 1, "add"], ["brewery|almshouse", 10.5, 3.0, 3, "add"]], "props": [["garden", 9.0, -8.5], ["garden", -9.0, -8.5], ["roadside_well", 5.5, 9.5, 3], ["bench", -3.75, 8.0, 1]]}
+ },
+ "town_grounds": {
+  "doc": "How a quarter lies in a town (TownQuarters; country 5). half: the half sizes of its common ground in metres; form: its outline (TownQuarters.outline); town_compounds beside this: the closes of a town as its own houses fill them; aim: where it looks for its place [how, share of the way out]: gate, trade_gate and behind go by the main road, water, low, high and foul (below the town's water, else down the wind) by the land, ring where nobody is yet; district: which of the town's districts it carries with it; by: the ground of its own a town lays for it already (rules compounds).",
+  "market": {"by": ["square"], "aim": ["centre", 0.0], "district": "market"},
+  "castle": {"by": ["seat", "castle"], "aim": ["high", 0.7], "district": ""},
+  "temple": {"by": ["temple_close", "cloister"], "half": [10, 9], "form": "court", "aim": ["high", 0.5], "district": "temple"},
+  "noble": {"by": ["palace_court"], "half": [11, 9], "form": "steps", "aim": ["high", 0.6], "district": "noble"},
+  "inns": {"half": [11, 9], "form": "triangle", "aim": ["gate", 0.42], "district": ""},
+  "old_core": {"half": [8.5, 8], "form": "crooked", "aim": ["ring", 0.36], "district": ""},
+  "craft": {"half": [15, 5], "form": "long", "aim": ["behind", 0.4], "district": "craft"},
+  "stores": {"half": [13, 5.5], "form": "long", "aim": ["gate", 0.74], "district": ""},
+  "garrison": {"half": [11, 9.5], "form": "court", "aim": ["gate", 0.8], "district": "garrison"},
+  "industry": {"half": [12, 7], "form": "long", "aim": ["foul", 0.82], "district": ""},
+  "homes": {"half": [8, 7], "form": "crooked", "aim": ["ring", 0.62], "district": ""},
+  "clan": {"half": [10, 9], "form": "green", "aim": ["ring", 0.66], "district": ""},
+  "foreign": {"half": [8.5, 10], "form": "court", "aim": ["trade_gate", 0.72], "district": ""},
+  "poor": {"half": [7.5, 6], "form": "crooked", "aim": ["low", 0.88], "district": "slum"},
+  "games": {"half": [12, 11], "form": "green", "aim": ["ring", 0.84], "district": ""},
+  "landing": {"half": [15, 5.5], "form": "quay", "aim": ["water", 0.0], "district": "docks"},
+  "posting_yard": {"half": [17, 6.5], "form": "long", "aim": ["gate", 0.6], "district": ""},
+  "pens": {"half": [17, 7.5], "form": "long", "aim": ["ring", 0.8], "district": ""},
+  "fold": {"half": [11, 9.5], "form": "green", "aim": ["ring", 0.72], "district": ""},
+  "orchard_yard": {"half": [11, 9.5], "form": "green", "aim": ["ring", 0.72], "district": ""},
+  "forge_yard": {"half": [10, 8], "form": "crooked", "aim": ["foul", 0.72], "district": ""},
+  "mill_yard": {"half": [11, 8], "form": "triangle", "aim": ["water", 0.0], "district": ""},
+  "default": {"half": [10, 8.5], "form": "crooked", "aim": ["ring", 0.8], "district": ""}
+ },
+ "plan_words": {"doc": "What is raised for a word of the Chronicle's plan (data/structures/settlements.json) that is no builder's own name; the data says most of them itself: \"customs (toll_house variant)\".", "customs": "toll_house", "lofts": "fishery", "walk": "cooperage", "chapel_of_drowned": "chapel", "row": "mausoleum", "stable": "posting_house", "assay": "exchange", "housing": "tenement", "loot_heap": "market_cross"},
   "plan_elsewhere": {
    "doc": "Words of the plan that are not raised as a plot of their own, and who sees to them. A line that begins with OWED is a building nobody raises yet: plan_kinds_lint.py prints it every time.",
    "curtain_wall": "the wall ring",

@@ -79,11 +79,13 @@ static func on_bodies(r: Dictionary, culture: String) -> Dictionary:
 
 
 ## The seat as a compound {id, rule, items, uses}: what the plan has already of its houses is taken out of `work`, the rest is raised too.
-static func compound(r: Dictionary, culture: String, work: Array, small := false) -> Dictionary:
+static func compound(r: Dictionary, culture: String, work: Array, small := false, tight := false) -> Dictionary:
 	var rule: Dictionary = of(r, culture, small).duplicate()
 	rule["district"] = r["seats"]["gather"]["at"]
 	rule["reliefs"] = r["seats"]["relief_m"]
 	rule["relief_m"] = float((rule["reliefs"] as Array)[-1])
+	if tight:
+		drawn_in(rule)
 	var uses: Array = []
 	var items: Array = []
 	for it: Array in rule["items"]:
@@ -100,6 +102,56 @@ static func compound(r: Dictionary, culture: String, work: Array, small := false
 	for w2: Dictionary in work.filter(func(x: Dictionary) -> bool: return (r["seats"]["gather"]["one_hall"] as Array).has(String(x["type"]))):
 		work.erase(w2)
 	return {"id": ID, "rule": rule, "items": items, "uses": uses, "n": 0}
+
+
+## The seat's wall drawn in to what stands within it, so that its houses lean on their wall and the ward between them is a yard and no meadow
+## (a town of quarters): each corner comes towards the middle as far as the houses, the props and the inner wall let it, the gate's two together.
+static func drawn_in(rule: Dictionary) -> void:
+	if not rule.has("ring"):
+		return
+	var pts := PackedVector2Array()
+	for q: Array in rule["ring"]:
+		pts.append(Vector2(float(q[0]), float(q[1])))
+	var hold := PackedVector2Array()            # what must stay within, and how far off the wall
+	for it: Array in rule["items"]:
+		var type := String(it[0])
+		var h := SettlementCity.half_of(String((rule.get("forms", {}) as Dictionary).get(type, SettlementCity.form_of(type, type))), int(it[3])) + Vector2(1.6, 1.6)
+		for c: Vector2 in [h, -h, Vector2(h.x, -h.y), Vector2(-h.x, h.y)]:
+			hold.append(Vector2(float(it[1]), float(it[2])) + c)
+	for pr: Array in rule.get("props", []):
+		for c2: Vector2 in [Vector2(2, 2), Vector2(-2, 2), Vector2(2, -2), Vector2(-2, -2)]:
+			hold.append(Vector2(float(pr[1]), float(pr[2])) + c2)
+	for q2: Array in (rule.get("inner", {}) as Dictionary).get("ring", []):
+		var v := Vector2(float(q2[0]), float(q2[1]))
+		hold.append(v + v.normalized() * 5.0)
+	hold = Geometry2D.convex_hull(hold)
+	var gate := {}
+	for g: Variant in rule.get("gates", []):
+		gate[int(g)] = true
+		gate[(int(g) + 1) % pts.size()] = true
+	var done := {}
+	for _step in 24:
+		for i in pts.size():
+			var set_of: Array = [i]
+			if gate.has(i):                     # the gate's side only moves straight in
+				set_of = [i, (i + 1) % pts.size()] if (rule["gates"] as Array).any(func(g2: Variant) -> bool: return int(g2) == i) else []
+			if set_of.is_empty() or done.has(i):
+				continue
+			var trial := pts.duplicate()
+			for k: int in set_of:
+				trial[k] = pts[k] - (Vector2(0.0, signf(pts[k].y)) * 0.5 if gate.has(k) and absf(pts[set_of[0]].y - pts[set_of[-1]].y) < 0.1 and set_of.size() > 1 else (Vector2(signf(pts[k].x), 0.0) * 0.5 if gate.has(k) else pts[k].normalized() * 0.5))
+			var ok := Geometry2D.convex_hull(trial).size() == trial.size() + 1      # still a ring without a dent
+			for h2 in hold:
+				ok = ok and Geometry2D.is_point_in_polygon(h2, trial)
+			if ok:
+				pts = trial
+			else:
+				done[i] = true
+	rule["ring"] = Array(pts).map(func(p: Vector2) -> Array: return [p.x, p.y])
+	var most := Vector2.ZERO
+	for p2 in pts:
+		most = most.max(p2.abs())
+	rule["half"] = [minf(ceilf(most.x + 1.0), float(rule["half"][0])), minf(ceilf(most.y + 1.0), float(rule["half"][1]))]
 
 
 ## What a piece of ground is to this people's seat, in metres to be counted against it: the land it looks for costs nothing.

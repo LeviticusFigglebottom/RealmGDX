@@ -107,6 +107,18 @@ static func plan(q: Dictionary, all: Array, streets: Array, height: Callable, dr
 ## the quarter on both its sides leads into it (Quarter.record names them so).
 static func led_through(q: Dictionary, all: Array, streets: Array) -> PackedInt32Array:
 	var out := PackedInt32Array()
+	var known := q.duplicate()
+	for _i in streets.size():            # one more way in draws the edge anew, and that may meet the next one
+		known["way_streets"] = Array(q.get("way_streets", [])) + Array(out)
+		var more := _led_through(known, all, streets)
+		if more.is_empty():
+			break
+		out.append_array(more)
+	return out
+
+
+static func _led_through(q: Dictionary, all: Array, streets: Array) -> PackedInt32Array:
+	var out := PackedInt32Array()
 	var form := form_of(String(q["kind"]), String(q.get("people", "")), String(q.get("lies", "")))
 	if String(form["line"]) == "none" and String(form["gate"]) == "none":
 		return out

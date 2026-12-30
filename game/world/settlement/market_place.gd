@@ -318,6 +318,7 @@ class Stand:
 	var carts: Array = []                # the same, before each counter: ground nothing else may take
 	var lanes: Array = []                # [points, half width] of every way, great and small
 	var pieces: Array = []
+	var from := 0                        # how many the place has already (a town's other quarters)
 	var near_ways: Array = []            # `ways` and `lanes` as far as they can matter here: a road of the region has hundreds of pieces
 	var near_lanes: Array = []
 
@@ -398,7 +399,7 @@ class Stand:
 	func put(type: String, p: Vector2, dir: Vector2, by: String) -> void:
 		var cx := b.g.cx
 		p = p.snapped(Vector2(0.125, 0.125))
-		var i := pieces.size()
+		var i := from + pieces.size()
 		var kind := "structure" if (b.r["footprints"] as Dictionary).has(type) else "prop"
 		var y := MarketPlace._y(cx, p, gy)
 		var h := half(type)
@@ -460,9 +461,14 @@ static func furnish(b: SettlementCity.Build, sp: Dictionary, tier: String, pf: D
 				mid = rim[0]
 				st.put(String(own[0]), mid, rim[1], "heart")
 			else:
-				mid = _open_middle(st, String(own[0]), -n)
+				var face := -n
+				mid = _open_middle(st, String(own[0]), face)
+				for other: Vector2 in [t, -t, n]:     # a long thing lies along the ground it has
+					if not mid.is_finite():
+						mid = _open_middle(st, String(own[0]), other, true)
+						face = other
 				if mid.is_finite():
-					st.put(String(own[0]), mid, -n, "heart")
+					st.put(String(own[0]), mid, face, "heart")
 	if small and not bool(sp.get("by_water", false)):                                    # a hamlet has its well before anything else
 		_well(st, cr, pave, b.g.c)
 	var row_at := _row(st, stalls, n, t)
@@ -721,7 +727,7 @@ static func _cart_before(st: Stand, p: Vector2, d: Vector2, h: Vector2) -> bool:
 
 
 ## The point of the space farthest from ways, houses and what stands: where one thing may stand alone, a cart's way all round it.
-static func _open_middle(st: Stand, type: String, dir: Vector2) -> Vector2:
+static func _open_middle(st: Stand, type: String, dir: Vector2, tight := false) -> Vector2:
 	var rc: Rect2 = st.sp["rect"]
 	var h := st.half(type)
 	var all: Array = []
@@ -739,7 +745,7 @@ static func _open_middle(st: Stand, type: String, dir: Vector2) -> Vector2:
 			for s: Array in st.stood:
 				d = minf(d, (s[0] as Vector2).distance_to(p) - (s[2] as Vector2).y - 1.0)
 			d -= p.distance_to(rc.get_center()) * 0.04
-			if d > maxf(h.x, h.y) + (0.2 if st.sp.has("common") else 0.6):
+			if d > (minf(h.x, h.y) if tight else maxf(h.x, h.y)) + (0.2 if st.sp.has("common") else 0.6):
 				all.append([d, p])
 		x += 1.0
 	all.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0] if a[0] != b[0] else (a[1] as Vector2) < (b[1] as Vector2))

@@ -1,0 +1,669 @@
+class_name TownQuarters
+extends RefCounted
+
+const F := preload("res://world/grammar/voxel_terrain_field.gd")
+const SitePlan := preload("res://world/grammar/valley_site_plan.gd")
+const RegionPlan := preload("res://world/region/region_plan.gd")
+
+## A town, a city or a realm's seat of quarters (docs/cloud/TOWNS_PLAN.md; RegionSwitch.TOWNED): nine to sixteen houses to each, some round
+## its one common thing, the rest wall to wall along the ways to the next. WHICH quarters a place of its size, purse and trade has and what each is made of stands in
+## lands/quarters.json (`sizes`, `quarters`, `peoples`); where a quarter looks for its ground and how large that is in
+## lands/quarter_ground.json (`town_grounds`). The square is the market's ground, a close or a castle that of its own quarter; every other
+## gets a yard of the form its use gives it, its houses the yard's own walls. A back lane goes round from quarter to quarter, and each has
+## its way to the nearest great street (`net`). Round it all goes the town's edge (`edge`): its wall, or the line of an old one, with a gate
+## where a great way crosses it.
+## A quarter in the record (rec["town_quarters"]): {id, kind, label, people, common: {type, pos, dir, first}, poly, rect, houses: [building ids],
+## works: [types]}; a building says `in_quarter` and `quarter_kind`.
+
+const KEY := "town_quarters"
+const PER := 13.0                      # the buildings of a quarter
+const LANE := 1.5
+const BACK := 1.7                      # half the back lane: two who meet with a load
+const WIND := Vector2(0.866, -0.5)      # where the usual wind blows to (WeatherClimateSim: from 240 degrees)
+const APART := 22.0                    # two yards' rims: a row of houses to each, and their gardens between
+const MOST := 16
+const GARDEN_M := 13.0
+const ROUND := 9                       # and of them round the yard itself
+const OUTSIDE := ["industry", "poor"]    # what stinks and who has nothing: before the gate
+const K_PICK := 7301
+const K_SIDE := 7302
+
+## Planted for the tests: the town as it was, one square and loose lanes.
+static var tool_off := false
+
+
+static func on(design: RegionDesign, r: Dictionary, tier: String) -> bool:
+	return not tool_off and design.country_rev >= RegionSwitch.TOWNED and r.has("town_grounds") and r.has("quarters") and not tier in ["farmstead", "hamlet", "village"]
+
+
+static func ground_of(r: Dictionary, kind: String) -> Dictionary:
+	var all: Dictionary = r["town_grounds"]
+	return all.get(kind, all["default"])
+
+
+## The quarters of a place for `total` buildings: what no such place is without, its niche, then what its purse asks for.
+static func pick(r: Dictionary, pf: Dictionary, tier: String, seat: String, culture: String, lie: Dictionary, total: int, s: int, ent: int) -> Array:
+	var size := "town" if tier == "town" else ("seat" if seat == "great" else "city")
+	var t := Quarter.table()
+	var row: Dictionary = t["sizes"][size]
+	var n := clampi(int(roundf(float(total) / PER)), 4, 14)      # by its houses, not by a number of quarters (the lead, 30 December)
+	var kinds: Array = []
+	var add := func(k: Variant) -> void:
+		if kinds.size() < n and not kinds.has(k) and k != "homes" and k != "":      # who only lives there belongs to a quarter with a name
+			kinds.append(k)
+	add.call("market")
+	if seat != "":
+		add.call("castle")
+	var niche := String(Quarter.hamlet_kind(r, pf, culture, lie, s, ent).get("kind", ""))
+	if ((t["quarters"].get(niche, {}) as Dictionary).get("sizes", []) as Array).has("town"):
+		add.call(niche)
+	add.call("inns")
+	add.call("old_core")
+	var purse: Array = (t["by_wealth"] as Dictionary).get(str(clampi(int(pf["wealth"]), 0, 3)), [])
+	var rest: Array = []
+	for k0: Variant in (row["always"] as Array) + (row["some"] as Array):
+		if not rest.has(k0) and k0 != "castle":
+			rest.append(k0)
+	var lots := {}
+	for i in rest.size():                   # what no city is without, then what its purse asks for, the rest by the lot
+		lots[rest[i]] = RealmRng.draw_f01(s, ent, K_PICK, i) + (0.0 if (row["always"] as Array).has(rest[i]) else 0.6) - (0.35 if purse.has(rest[i]) else 0.0)
+	rest.sort_custom(func(a: Variant, b: Variant) -> bool: return lots[a] < lots[b])
+	for k: Variant in rest:
+		add.call(k)
+	var out: Array = []
+	for i2 in kinds.size():
+		var q := Quarter.kind_of(r, String(kinds[i2]), culture)
+		q["kind"] = String(kinds[i2])
+		q["id"] = "t%d" % i2
+		q["works"] = []
+		out.append(q)
+	return out
+
+
+## What a quarter is not without and the place's own list lacks, as works; each building of the list answers for one quarter.
+static func lacking(r: Dictionary, qs: Array, work: Array) -> Array:
+	var fps: Dictionary = r["footprints"]
+	var used := {}
+	var out: Array = []
+	for q: Dictionary in qs:
+		for row: Array in q.get("must", []):
+			var got := -1
+			for i in work.size():
+				if got < 0 and not used.has(i) and row.has(String(work[i]["type"])):
+					got = i
+			if got >= 0:
+				used[got] = true
+				continue
+			for t: Variant in row:
+				if fps.has(String(t)):
+					out.append({"type": String(t), "role": "work", "own": true})
+					break
+	return out
+
+
+## Whose each work is: first what a quarter must have, then what it may, the one with the fewest first; `w["q"]` names it.
+static func assign(qs: Array, work: Array) -> void:
+	for step in 2:
+		for q: Dictionary in qs:
+			for row: Array in (q.get("must", []) if step == 0 else []):
+				for w: Dictionary in work:
+					if not w.has("q") and row.has(String(w["type"])):
+						_give(q, w)
+						break
+		if step == 0:
+			continue
+		for w2: Dictionary in work:
+			if w2.has("q"):
+				continue
+			var best := {}
+			for q2: Dictionary in qs:
+				var may: Array = (q2.get("may", []) as Array) + (q2.get("may+", []) as Array)
+				var must := (q2.get("must", []) as Array).any(func(row2: Array) -> bool: return row2.has(String(w2["type"])))
+				if (must or may.has(String(w2["type"]))) and (q2["works"] as Array).size() < 6 and (best.is_empty() or (q2["works"] as Array).size() < (best["works"] as Array).size()):
+					best = q2
+			if not best.is_empty():
+				_give(best, w2)
+
+
+static func _give(q: Dictionary, w: Dictionary) -> void:
+	w["q"] = q["id"]
+	(q["works"] as Array).append(String(w["type"]))
+
+
+## How much ground the yards ask for beside the houses' own, in square metres.
+static func area(r: Dictionary, qs: Array) -> float:
+	var out := 0.0
+	for q: Dictionary in qs:
+		if not ground_of(r, q["kind"]).has("half"):
+			continue
+		var h := half(r, q)
+		out += (h.x + 3.0) * (h.y + 3.0) * 4.0
+	return out
+
+
+## The first of its common things that is no work of the shore; what it is laid out for.
+static func thing(q: Dictionary) -> String:
+	for t: Variant in q.get("common", []):
+		if String(t) != "jetty":
+			return String(t)
+	return "village_well"
+
+
+static func half(r: Dictionary, q: Dictionary) -> Vector2:
+	var ru := ground_of(r, q["kind"])
+	var a: Array = ru.get("half", ground_of(r, "")["half"])
+	var h := SettlementCity._square_half(thing(q), 0)
+	return Vector2(clampf(h.x + 3.0, float(a[0]), 16.0), clampf(h.y + 3.0, float(a[1]), 14.0))
+
+
+## The grounds, one after another; `laid` are the town's own yards (its square, its closes) which some quarters have as theirs.
+## Each says why it lies where it lies (`why`).
+static func lay(b: SettlementCity.Build, qs: Array, laid: Dictionary, districts: Array, reach: float, arms: Array, first: Vector2, wealth: int, culture: String, tier: String, s: int, ent: int) -> void:
+	var g := b.g
+	var cx := g.cx
+	var taken: Array = []                  # [middle, how far it reaches]
+	for id: String in laid:
+		taken.append([(laid[id] as Rect2).get_center(), ((laid[id] as Rect2).size.x + (laid[id] as Rect2).size.y) * 0.25])
+	var given := {}
+	for q: Dictionary in qs:
+		for id2: Variant in ground_of(b.r, q["kind"]).get("by", []):
+			if not q.has("rect") and laid.has(id2) and not given.has(id2):
+				given[id2] = true
+				q["rect"] = laid[id2]
+				q["by"] = id2
+				q["why"] = "centre" if String(id2) == "square" else "height"
+	for more: Array in [["castle", "castle"], ["palace_court", "noble"], ["cloister", "temple"]]:      # a yard the plan lays anyway is a quarter, asked for or not
+		if laid.has(more[0]) and not given.has(more[0]):
+			var q3 := Quarter.kind_of(b.r, String(more[1]), culture)
+			q3.merge({"kind": more[1], "id": "t%d" % qs.size(), "works": [], "rect": laid[more[0]], "by": more[0], "why": "height"}, true)
+			var spare := qs.filter(func(o: Dictionary) -> bool: return String(o["kind"]) == String(more[1]) and not o.has("rect"))
+			if spare.is_empty():
+				qs.append(q3)
+	for n in qs.size():
+		var q2: Dictionary = qs[n]
+		if q2.has("rect"):
+			continue
+		var ru := ground_of(b.r, q2["kind"])
+		if not ru.has("half"):
+			cx.miss("quarter_" + String(q2["kind"]))
+			continue
+		var at := {}
+		var aim := _aim(g, ru["aim"], taken, reach, arms, first)
+		for relief: float in [2.5, 4.0]:
+			if at.is_empty():
+				at = _site(g, half(b.r, q2), String(ru.get("form", "court")), aim[0], taken, relief, s, ent * 64 + n)
+		if at.is_empty():
+			cx.miss("quarter_" + String(q2["kind"]))
+			continue
+		q2.merge(at)
+		q2["why"] = aim[1]
+		var h: Vector2 = at["half"]
+		taken.append([at["pos"], (h.x + h.y) * 0.5])
+		for d: Dictionary in districts:
+			if String(d["id"]) == String(ru.get("district", "")):
+				d["anchor"] = SettlementPlanner._snap(at["pos"])
+		q2["green"] = false
+		if String(q2.get("ground", "")) == "":
+			q2["ground"] = "DIRT" if wealth < 2 else "GRAVEL"
+		MarketPlace.ground(b, q2, tier, wealth, "", float(cx.hm["ground_y"]))
+		MarketPlace.take(g, {"poly": grown(q2["poly"], -1.0)})
+
+
+## Where the river that passes goes, zero where none is near.
+static func downstream(design: RegionDesign, c: Vector2) -> Vector2:
+	var at := RegionPlan.river_at(design.plan, c.x, c.y)
+	if float(at["edge_m"]) > 160.0:
+		return Vector2.ZERO
+	var pts: PackedVector2Array = design.plan["river"]["points"]
+	var sy: PackedFloat32Array = design.plan["river"]["surface_y"]
+	var i := clampi(int(at["index"]), 1, pts.size() - 2)
+	var d := (pts[i + 1] - pts[i - 1]).normalized()
+	return d if sy[i + 1] <= sy[i - 1] else -d
+
+
+## The point a quarter would have, by the road, the water, the wind and the lie of the land; and which of them it was: [point, why].
+static func _aim(g: SettlementCity.Ground, row: Array, taken: Array, reach: float, arms: Array, first: Vector2) -> Array:
+	var design := g.cx.design
+	var out := reach * float(row[1])
+	var how := String(row[0])
+	match how:
+		"centre":
+			return [g.c, how]
+		"gate":
+			return [g.c + first * out, how]
+		"behind":
+			return [g.c - first * out, how]
+		"trade_gate":
+			if arms.size() > 1:
+				return [g.c + ((SettlementPlanner.poly_at(arms[1]["points"], 12.0)[0] as Vector2) - g.c).normalized() * out, how]
+			return [g.c - first * out, how]
+	var flow := downstream(design, g.c)
+	var why := how
+	if how == "foul":                        # what stinks and burns: below the town's water, else where the wind carries it off
+		why = "downstream" if flow != Vector2.ZERO else "downwind"
+	var best := -INF
+	var at := g.c - first * out
+	for d: Vector2 in SettlementPlanner.dodecagon():
+		var p := g.c + d * (out if out > 0.0 else reach * 0.75)
+		if design.water_at(p.x, p.y) > RegionDesign.NO_WATER:
+			continue
+		var free := 60.0                   # how far from whoever has his ground already
+		for t: Array in taken:
+			free = minf(free, p.distance_to(t[0]) - float(t[1]))
+		var v := free
+		match why:
+			"high":                         # the rich and the gods: up the hill and up the wind
+				v = design.sample_height(p.x, p.y) * 5.0 + free * 0.5 - d.dot(WIND) * 12.0
+			"low":
+				v = -design.sample_height(p.x, p.y) * 5.0 + free * 0.5 + d.dot(WIND) * 6.0
+			"downwind":
+				v = d.dot(WIND) * 45.0 - design.sample_height(p.x, p.y) * 2.0 + free * 0.5
+			"downstream":
+				v = d.dot(flow) * 45.0 - minf(VillageShape.water_m(design, p), 80.0) * 0.5 + free * 0.4
+			"water":
+				v = -VillageShape.water_m(design, p) + free * 0.2
+		if v > best:
+			best = v
+			at = p
+	return [at, why]
+
+
+## A yard's outline in its own metres, long side along x, its front to +y: what its use makes of it.
+static func outline(form: String, h: Vector2, s: int, key: int) -> PackedVector2Array:
+	var j := func(n: int, m: float) -> float: return 1.0 - m * RealmRng.draw_f01(s, key, K_SIDE, n)
+	var rows: Array = []
+	match form:
+		"long":                             # a street that widens: a horse market, a row of workshops, a store street
+			rows = [[-1.12, -0.35], [-0.9, -j.call(0, 0.25)], [0.8, -j.call(1, 0.25)], [1.12, -0.2], [1.12, 0.45], [0.85, j.call(2, 0.25)], [-0.95, j.call(3, 0.25)], [-1.12, 0.3]]
+		"triangle":                         # where three ways meet
+			rows = [[-1.0, 1.0], [-1.05, 0.75], [-0.18, -1.05], [0.2, -1.05], [1.05, 0.7 * j.call(0, 0.4)], [1.0, 1.0]]
+		"court":                            # behind an arch: deep and square
+			rows = [[-1.0, -1.0], [j.call(0, 0.12), -1.0], [1.0, 1.0], [-j.call(1, 0.12), 1.0]]
+		"quay":                             # a strip on the bank
+			rows = [[-1.1, -0.8], [1.1, -j.call(0, 0.3)], [1.1, 0.8], [-1.1, j.call(1, 0.3)]]
+		"green":                            # grass with the ways round it
+			rows = [[-0.75, -1.0], [0.4, -1.1], [1.0, -0.45], [1.05, 0.5], [0.3, 1.0], [-0.8, 0.95], [-1.1, 0.0]]
+		"steps":                            # up a slope, narrower at the top
+			rows = [[-1.0, 1.0], [-0.62 * j.call(0, 0.2), -1.0], [0.55, -1.0], [1.0, 1.0]]
+		_:                                  # crooked: whatever the old houses left
+			rows = [[-1.0, -0.7], [0.3, -1.0], [1.0, -0.6 * j.call(0, 0.4)], [0.8, 1.0], [-0.7 * j.call(1, 0.2), 0.9]]
+	var out := PackedVector2Array()
+	for v: Array in rows:
+		out.append(Vector2(float(v[0]) * h.x, float(v[1]) * h.y))
+	return out
+
+
+## The clear, level place nearest `aim` for a yard with a lane round it and houses round that, its long side along the nearest main way.
+static func _site(g: SettlementCity.Ground, h: Vector2, form: String, aim: Vector2, taken: Array, relief: float, s: int, key: int) -> Dictionary:
+	var best := INF
+	var out := {}
+	var own := outline(form, h, s, key)
+	var r := (h.x + h.y) * 0.5
+	var wide := 0.4
+	for dx in range(-24, 25):
+		for dz in range(-24, 25):
+			var p := aim + Vector2(float(dx), float(dz)) * 4.0
+			var cost := p.distance_to(aim)
+			if cost >= best or not g.inside(p, minf(h.x, h.y) + 4.0):
+				continue
+			for t: Array in taken:           # nobody's yard backs on another's without a row of houses to each
+				var gap := p.distance_to(t[0]) - r - float(t[1])
+				if gap < APART:
+					cost += (APART - gap) * 5.0
+			if cost >= best:
+				continue
+			var x := Vector2(1, 0)
+			var near := Vector2(0, 1)
+			var bd := INF
+			for sg: Array in g.segs:
+				if int(sg[3]) == -2 and (sg[0] as Vector2).distance_to(sg[1]) > 0.1:
+					var q := SettlementCity._near_pt(p, sg[0], sg[1])
+					if q.distance_to(p) < bd:
+						bd = q.distance_to(p)
+						x = ((sg[1] as Vector2) - (sg[0] as Vector2)).normalized()
+						near = q - p
+			var y := Vector2(-x.y, x.x)
+			if y.dot(near) < 0.0:                # its front to the great way
+				y = -y
+			var poly := PackedVector2Array()
+			for v: Vector2 in own:
+				poly.append((p + x * v.x + y * v.y).snapped(Vector2(0.125, 0.125)))
+			var rim := grown(poly, wide)
+			var bad := false
+			for v2: Vector2 in rim:
+				bad = bad or not g.inside(v2, 1.0)
+			if bad:
+				continue
+			for rc: Rect2 in MarketPlace.strips(rim, 3.0, 400.0):
+				bad = bad or not g.is_free(rc) or g.street_hit(rc, 0.2)
+				if bad:
+					break
+			if bad:
+				continue
+			var shut := 0                       # sides no house can stand on
+			for k in rim.size():
+				var a := rim[k]
+				var c := rim[(k + 1) % rim.size()]
+				if a.distance_to(c) < 5.0:
+					continue
+				var mid := (a + c) * 0.5
+				var front := mid + (mid - p).normalized() * SettlementCity.ROW_M
+				if not g.inside(front, 2.0) or not g.is_free(Rect2(front - Vector2(2, 2), Vector2(4, 4))) or g.street_hit(Rect2(front - Vector2(2, 2), Vector2(4, 4)), 0.5) or not g.cx.dry(Rect2(front - Vector2(4, 4), Vector2(8, 8))):
+					shut += 1
+			cost += 14.0 * maxf(float(shut) - 0.5, 0.0)
+			if cost >= best:
+				continue
+			var box := box_of(rim)
+			if g.cx.level(box, relief) == null:
+				continue
+			best = cost
+			out = {"rect": box_of(poly), "poly": poly, "half": h, "pos": p, "front": y}
+	return out
+
+
+static func grown(poly: PackedVector2Array, m: float) -> PackedVector2Array:
+	var all := Geometry2D.offset_polygon(poly, m, Geometry2D.JOIN_MITER)
+	return all[0] if not all.is_empty() else poly
+
+
+## The line outside a seat's own wall, two metres from it.
+static func rim_of(cp: Dictionary) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for q: Array in (cp["rule"] as Dictionary)["ring"]:
+		out.append((cp["pos"] as Vector2) + SitePlan.turn(int(cp["rot"]), Vector2(float(q[0]), float(q[1]))))
+	return grown(out, 2.5)
+
+
+static func lane_round(rim: PackedVector2Array, what: String) -> Dictionary:
+	var line := grown(rim, LANE)
+	line.append(line[0])
+	var st := SettlementCity._lane(line, LANE, 1)
+	st["ring_arc"] = true
+	st["round"] = what
+	st["yard"] = true
+	return st
+
+
+static func box_of(poly: PackedVector2Array) -> Rect2:
+	var rc := Rect2(poly[0], Vector2.ZERO)
+	for p: Vector2 in poly:
+		rc = rc.expand(p)
+	return rc
+
+
+## The way along each yard's houses, within the yard and of its ground; and the lanes between the quarters: [yards' ways, lanes].
+static func ways(b: SettlementCity.Build, qs: Array, sq_rect: Rect2) -> Array:
+	var g := b.g
+	var rings: Array = []
+	var links: Array = []
+	for q: Dictionary in qs:
+		if not q.has("rect") or q.has("by"):
+			continue
+		var poly: PackedVector2Array = q["poly"]
+		var round := grown(poly, -LANE)
+		round.append(round[0])
+		var st := SettlementCity._lane(round, LANE, 1)
+		st["ring_arc"] = true
+		st["round"] = String(q["id"])
+		st["yard"] = true
+		if String(q.get("mat", "")) != "":
+			st["pave"] = String(q["mat"])
+		rings.append(st)
+		var from := Vector2.INF
+		var to := Vector2.INF
+		for sg: Array in g.segs:
+			if int(sg[3]) != -2:
+				continue
+			for k in poly.size():
+				for f: float in [0.0, 0.5]:      # out of a corner or the middle of a side
+					var p := poly[k].lerp(poly[(k + 1) % poly.size()], f)
+					var at := SettlementCity._near_pt(p, sg[0], sg[1])
+					if not to.is_finite() or at.distance_to(p) < to.distance_to(from) - 0.5:
+						to = at
+						from = p
+		if not to.is_finite() or to.distance_to(from) > 60.0 or to.distance_to(from) < 2.0:
+			continue
+		var d := (to - from).normalized()
+		var lane := SettlementCity._lane(PackedVector2Array([from - d * 1.5, from.lerp(to, 0.5), to]), LANE, 1)
+		lane["leads"] = String(q["id"])
+		links.append(lane)
+		q["gate_at"] = [from + d * minf(2.5, from.distance_to(to) * 0.5), d]
+	links.append_array(net(g, qs, sq_rect))
+	return [rings, links]
+
+
+## The back lane: round the town from quarter to quarter, and on round where no quarter lies, so that no lane runs out into the grass.
+static func net(g: SettlementCity.Ground, qs: Array, sq_rect: Rect2) -> Array:
+	var knots: Array = []                  # [angle, how far out]
+	var core := sq_rect.size.length() * 0.5 + 9.0
+	var sum := 0.0
+	for q: Dictionary in qs:
+		if not q.has("rect"):
+			continue
+		var v: Vector2 = (q["rect"] as Rect2).get_center() - g.c
+		if v.length() > core:
+			knots.append([v.angle(), v.length()])
+			sum += v.length()
+	if knots.size() < 2:
+		return []
+	knots.sort()
+	var mean := sum / float(knots.size())
+	var out: Array = []
+	for i in knots.size():
+		var a: Array = knots[i]
+		var z: Array = knots[(i + 1) % knots.size()]
+		var turn := fposmod(float(z[0]) - float(a[0]), TAU)
+		if turn < 0.12:
+			continue
+		var n := maxi(3, int(ceilf(turn * mean / 7.0)))
+		var line := PackedVector2Array()
+		for k in n + 1:
+			var f := float(k) / float(n)
+			var r := lerpf(float(a[1]), float(z[1]), smoothstep(0.0, 1.0, f))
+			if turn > 1.3:                   # a wide gap: it goes the way the ring goes
+				r = lerpf(r, mean, sin(f * PI))
+			var ang := float(a[0]) + turn * f
+			r = maxf(minf(r, g.radius_at(g.c + Vector2.from_angle(ang)) - 11.0), core)
+			line.append((g.c + Vector2.from_angle(ang) * r).snapped(Vector2(0.125, 0.125)))
+		for q2: Dictionary in qs:              # round a close, not through it
+			if not q2.has("by") or String(q2["by"]) == "square":
+				continue
+			var rc := (q2["rect"] as Rect2).grow(LANE)
+			for k2 in line.size():
+				if rc.has_point(line[k2]):
+					line[k2] = _out_of(rc, line[k2], g.c)
+		var lane := SettlementCity._lane(line, BACK, 1)
+		lane["back"] = true
+		out.append(lane)
+	return out
+
+
+## The nearest place on the rim of `rc`, rather not on the side that looks to `c`.
+static func _out_of(rc: Rect2, p: Vector2, c: Vector2) -> Vector2:
+	var best := INF
+	var at := p
+	for q: Vector2 in [Vector2(rc.position.x, p.y), Vector2(rc.end.x, p.y), Vector2(p.x, rc.position.y), Vector2(p.x, rc.end.y)]:
+		var cost := q.distance_to(p) - q.distance_to(c) * 0.2
+		if cost < best:
+			best = cost
+			at = q
+	return at
+
+
+## What a lane ends at: each yard.
+static func rims(qs: Array) -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
+	for q: Dictionary in qs:
+		if q.has("poly") and not q.has("by"):
+			out.append(grown(q["poly"], -1.0))
+	return out
+
+
+## What a town has round it: its wall, the line of an old one, a ditch or no more than its gardens.
+static func edge_kind(tier: String, seat: String, wealth: int, s: int, ent: int) -> String:
+	if tier != "town" or seat != "":
+		return "wall"                          # a city, and whoever has a lord, keeps its wall up
+	var lot := RealmRng.draw_f01(s, ent, K_PICK, 90) + 0.25 * float(wealth - 2)
+	return "wall" if lot > 0.8 else ("old_wall" if lot > 0.4 else ("ditch" if lot > 0.1 else "gardens"))
+
+
+## The town's edge where it has no wall: the line an old one had, a ditch or its gardens, round all that belongs inside, with its gates.
+static func edge(b: SettlementCity.Build, ms: Array, kind: String) -> Dictionary:
+	var pts := PackedVector2Array()
+	for h: Dictionary in b.buildings:
+		if String(h.get("quarter_kind", "")) in OUTSIDE or String(h.get("district", "")) == "outside":
+			continue
+		for rc: Rect2 in SettlementCity.foot_of(h, 0.0):
+			for p: Vector2 in [rc.position, rc.end, Vector2(rc.position.x, rc.end.y), Vector2(rc.end.x, rc.position.y)]:
+				pts.append(p)
+	if pts.size() < 3:
+		return {}
+	var line := SettlementCity.hull(b.g, pts, 7.0)
+	var gates: Array = []
+	for m: Dictionary in ms:
+		for x: Array in SettlementCity.crossings(line, m["points"]):
+			if gates.all(func(o: Array) -> bool: return (o[0] as Vector2).distance_to(x[0]) > 9.0):
+				gates.append([x[0], x[2]])
+	return {"kind": kind, "poly": line, "gates": gates}
+
+
+## The garden behind each house, as deep as the ground behind it is nobody's: [{of (house id), poly}]. `line`: what they stay within.
+static func gardens(b: SettlementCity.Build, qs: Array, line: PackedVector2Array) -> Array:
+	var held := {}
+	var hold := func(p: Vector2) -> void: held[Vector2i(p.floor())] = true
+	for st: Dictionary in b.streets:
+		var pts: PackedVector2Array = st["points"]
+		var hw := float(st["half_width"]) + 0.6
+		for i in range(1, pts.size()):
+			var n := maxi(1, int(ceilf(pts[i - 1].distance_to(pts[i]))))
+			var side := (pts[i] - pts[i - 1]).normalized().orthogonal()
+			for k in n + 1:
+				var o := -hw
+				while o <= hw:
+					hold.call(pts[i - 1].lerp(pts[i], float(k) / float(n)) + side * o)
+					o += 0.8
+	for h: Dictionary in b.buildings:
+		var hf := SettlementPlanner.own_half(h) + Vector2(0.4, 0.4)
+		var x := -hf.x
+		while x <= hf.x:
+			var z := -hf.y
+			while z <= hf.y:
+				hold.call((h["pos"] as Vector2) + SettlementPlanner.in_world(h, Vector2(x, z)))
+				z += 0.8
+			x += 0.8
+	for q: Dictionary in qs:
+		if q.has("rect"):
+			var rc := (q["rect"] as Rect2).grow(1.0)
+			var poly: PackedVector2Array = q["poly"] if q.has("poly") and not q.has("by") else PackedVector2Array()
+			for x2 in int(rc.size.x) + 1:
+				for z2 in int(rc.size.y) + 1:
+					var p := rc.position + Vector2(x2, z2)
+					if poly.is_empty() or Geometry2D.is_point_in_polygon(p, poly):
+						hold.call(p)
+	var out: Array = []
+	for h2: Dictionary in b.buildings:
+		if String(h2.get("compound", "")) != "" or String(h2.get("role", "")) == "landmark":
+			continue
+		var hf2 := SettlementPlanner.own_half(h2)
+		var deep := 0.0
+		while deep < GARDEN_M:
+			var free := true
+			var x3 := -hf2.x + 0.3
+			while x3 <= hf2.x - 0.3 and free:
+				var at := (h2["pos"] as Vector2) + SettlementPlanner.in_world(h2, Vector2(x3, -hf2.y - 0.9 - deep))
+				free = not held.has(Vector2i(at.floor())) and (line.is_empty() or Geometry2D.is_point_in_polygon(at, line)) and b.g.cx.design.water_at(at.x, at.y) <= b.g.cx.design.sample_height(at.x, at.y)
+				x3 += 0.7
+			if not free:
+				break
+			deep += 1.0
+		if deep < 3.0:
+			continue
+		var poly2 := PackedVector2Array()
+		for c: Vector2 in [Vector2(-hf2.x, -hf2.y), Vector2(hf2.x, -hf2.y), Vector2(hf2.x, -hf2.y - deep), Vector2(-hf2.x, -hf2.y - deep)]:
+			poly2.append((h2["pos"] as Vector2) + SettlementPlanner.in_world(h2, c))
+		out.append({"of": String(h2["id"]), "poly": poly2})
+		var x4 := -hf2.x
+		while x4 <= hf2.x:
+			for k4 in int(deep) + 1:
+				hold.call((h2["pos"] as Vector2) + SettlementPlanner.in_world(h2, Vector2(x4, -hf2.y - 0.5 - float(k4))))
+			x4 += 0.7
+	return out
+
+
+## The homes round each yard, up to nine houses with its works; how many were raised.
+static func homes(b: SettlementCity.Build, qs: Array, most: int, trade: Dictionary, spread: float) -> int:
+	var made := 0
+	for q: Dictionary in qs:
+		if not q.has("rect") or q.has("by"):
+			continue
+		var have := b.buildings.filter(func(h: Dictionary) -> bool: return String(b.streets[int(h["street"])].get("round", "")) == String(q["id"])).size()
+		made += b.fill_homes(clampi(ROUND - have, 0, most - made), trade, spread, String(q["id"]))
+	return made
+
+
+## Its common thing in the middle, what else stands there beside it; the pieces, numbered on from `pieces`.
+static func furnish(b: SettlementCity.Build, qs: Array, pieces: Array, gy: float) -> void:
+	for q: Dictionary in qs:
+		if not q.has("rect") or q.has("by"):
+			continue
+		var st := MarketPlace.Stand.new()
+		st.b = b
+		st.gy = gy
+		st.from = pieces.size()
+		st.sp = q
+		for s0: Dictionary in b.streets:
+			if not s0.has("court"):
+				st.lanes.append([s0["points"], float(s0["half_width"])])
+		st.look_near()
+		var dir: Vector2 = q["front"]
+		var stood := ""
+		for t: Variant in q["common"]:
+			if String(t) == "jetty":
+				continue
+			if stood == "":
+				var mid: Vector2 = SettlementCity.poly_mid(q["poly"])
+				if not st.can(String(t), mid, dir, 0.3, 0.5):
+					mid = MarketPlace._open_middle(st, String(t), dir)
+				if mid.is_finite():
+					st.put(String(t), mid, dir, "quarter")
+					stood = String(t)
+					q["common_at"] = {"type": stood, "pos": st.pieces[0]["pos"], "rot": st.pieces[0]["rot"], "dir": dir, "first": stood == thing(q)}
+			else:
+				MarketPlace._by_piece(st, String(t), st.pieces.map(func(o: Dictionary) -> String: return String(o["type"])))
+		pieces.append_array(st.pieces)
+
+
+## Who belongs to which, and the quarters as the record has them.
+static func record(b: SettlementCity.Build, qs: Array, pf: Dictionary) -> Array:
+	var out: Array = []
+	for q: Dictionary in qs:
+		if q.has("rect"):
+			out.append({"id": q["id"], "kind": q["kind"], "label": q.get("label", ""), "people": String(pf["culture"]), "common": q.get("common_at", {}), "rect": q["rect"], "why": q.get("why", ""), "gate_at": q.get("gate_at", []), "gate": q.get("gate", false), "ground": q.get("mat", ""),
+				"poly": q.get("poly", PackedVector2Array()), "by": String(q.get("by", "")), "works": q["works"], "houses": []})
+	var near: Array = []                   # who stands in the quarter or on its lane first, then the nearest houses, up to its nine
+	for h: Dictionary in b.buildings:
+		var d0 := INF
+		for o0: Dictionary in out:
+			d0 = minf(d0, SettlementCity.rect_pt_dist(o0["rect"], h["pos"]))
+		near.append([d0, String(h["id"]), h])
+	near.sort()
+	for row: Array in near:
+		var h: Dictionary = row[2]
+		var best := {}
+		var bd := 60.0
+		var on_street := String(b.streets[int(h["street"])].get("round", "")) if int(h.get("street", -1)) >= 0 and int(h["street"]) < b.streets.size() else ""
+		for o: Dictionary in out:
+			var rc: Rect2 = o["rect"]
+			var d := SettlementCity.rect_pt_dist(rc, h["pos"])
+			if on_street != "" and (on_street == String(o["id"]) or on_street == String(o["by"])):
+				d = -1.0
+			elif (o["houses"] as Array).size() >= MOST and d > 0.0:
+				continue
+			if d < bd:
+				bd = d
+				best = o
+		if not best.is_empty():
+			h["in_quarter"] = best["id"]
+			h["quarter_kind"] = best["kind"]
+			(best["houses"] as Array).append(h["id"])
+	return out

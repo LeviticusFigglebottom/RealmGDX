@@ -1377,6 +1377,11 @@ static func finish_place(cx: _Ctx, pf: Dictionary, r: Dictionary, plan: Dictiona
 	if bool(o["town"]):
 		for k9: String in ["tier", "layout", "net", "districts", "walls", "compounds", "square", "own_ground", "shape", "own_houses"] + (["space"] if not (o.get("space", {}) as Dictionary).is_empty() else []) + (["quarters"] if not (o.get("quarters", []) as Array).is_empty() else []):
 			rec[k9] = o[k9]
+	if not (o.get(TownQuarters.KEY, []) as Array).is_empty():
+		rec[TownQuarters.KEY] = o[TownQuarters.KEY]
+		if not (o.get("town_edge", {}) as Dictionary).is_empty():
+			rec["town_edge"] = o["town_edge"]
+		rec["town_gardens"] = o["gardens"]
 	var arr := arrival
 	if not plan.is_empty():
 		rec["plan"] = {"kind_id": String(plan.get("kind_id", "")), "tier_name": String(plan.get("tier_name", "")),

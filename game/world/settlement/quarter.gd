@@ -99,7 +99,7 @@ static func over() -> Dictionary:
 ## people's own walls and the hall where it decides, and a building for every word of a town's plan.
 static func towns() -> Dictionary:
 	var v: Variant = ThemeData.load_json(GROUND)
-	return {"plan_words": v["plan_words"], "town_cultures": v["town_cultures"]} if v is Dictionary else {}
+	return {"plan_words": v["plan_words"], "town_cultures": v["town_cultures"], "town_grounds": v["town_grounds"], "compounds": v["town_compounds"]} if v is Dictionary else {}
 
 
 ## What such a country has over the region's rules (RegionPlanInputs).
