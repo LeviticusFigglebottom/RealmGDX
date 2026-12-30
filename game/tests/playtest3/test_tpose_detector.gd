@@ -259,12 +259,11 @@ func _run() -> void:
 		climber.sitting = &""
 		climber.mode = &"walk"
 		climber.walk_to = Vector3(-5.6, 4.6, 9.2)
-		climber.walk_then = &"stand"                  # (up there he stays)
 		for _i in 10:
 			await physics_frame
 		var steps := int(climber.ground_steps)
 		var from_y: float = climber.global_position.y
-		var up := await _watch([climber] as Array[RigActor], 1.5)
+		var up := await _watch([climber] as Array[RigActor], 0.8)      # (two risers; at the top his place at the table has him back)
 		var rose: float = climber.global_position.y - from_y
 		if planted:
 			_ok("PLANT", "set forward by a whole step in one tick: he leaps", not (up.leap as Dictionary).is_empty(), str(up.leap).left(200))

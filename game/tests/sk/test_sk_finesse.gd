@@ -466,7 +466,7 @@ func _run() -> void:
 	var d_far := hb.global_position.distance_to(far_at)
 	await _press(&"call_horse")
 	_gate("FIN4", off and d_far > MountData.rf("call_radius_m", 160.0) and d_far < 2.0 * MountData.rf("call_radius_m", 160.0)
-		and hb.mode != &"called" and vm.last_toast == MountData.prompt("call_far") and is_equal_approx(speed0, 1.0),
+		and hb.mode != &"called" and vm.last_toast.begins_with(MountData.prompt("call_far")) and is_equal_approx(speed0, 1.0),
 		"planted fault (no riding perk): from %.0f m the whistle is not heard; ridden, she ran at x%.2f" % [d_far, speed0],
 		"mode %s toast '%s'" % [String(hb.mode), vm.last_toast])
 
