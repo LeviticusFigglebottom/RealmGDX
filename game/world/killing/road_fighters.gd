@@ -366,7 +366,7 @@ func _say_who_tells(sid: String) -> void:
 	var away: Dictionary = row["away"]
 	var text := RoadDead.words("alone")
 	if not away.is_empty():
-		var with := {"name": away.values()[0], "town": _town_name(int(row["town"]))}
+		var with := {"name": away.values()[0], "town": _town_name(int(String(row["town"])))}
 		if away.size() > 1:
 			with["count"] = VoiceWords.count(away.size() - 1, RoadDead.words("other"))
 		text = RoadDead.words("runs" if away.size() == 1 else "run", with)
@@ -398,7 +398,7 @@ func deed(kind: StringName, key: String) -> Dictionary:
 	if dp == null or not book().broken.has(sid):
 		return {}
 	var a := folk.agent(key)
-	var town := int(book().broken[sid]["town"])
+	var town := int(String(book().broken[sid]["town"]))
 	var towns := ValleyLawLife.of(lv).towns_of(lv)
 	var tw := towns.town(town)
 	if tw != null:
@@ -438,7 +438,7 @@ func _word(sid: String, d: Dictionary) -> bool:
 	if evs.is_empty():
 		return true                      # nobody knew the face under the hood: it is a story, and no charge
 	var slot := int(d["slot"])
-	var town := int(d["town"])
+	var town := int(String(d["town"]))
 	var towns := ValleyLawLife.of(lv).towns_of(lv)
 	var tw := towns.town(town)
 	var who := String((d["away"] as Dictionary).keys()[0])

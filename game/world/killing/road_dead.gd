@@ -6,7 +6,7 @@ extends RefCounted
 ## one part (`road`) of the country's book, LandDead, and is saved with it:
 ##   broken  {sid: {road, tick, kind, to, town, slot, away: {who: name}, dead: [names], evs: [[event, named]], due, told}}
 ##           a party that was struck and scattered: it is on no road any more. `away`: the grown ones who live and saw it; `due`: when the
-##           first of them has got to `town` (a settlement id, 0 for home) with it; `told`: and has told it there
+##           first of them has got to `town` (a settlement id as text, "0" for home) with it; `told`: and has told it there
 ##   fallen  {key: {name, pos, yaw, day, searched, sid, i, id, role, kind, to, tick}}     who still lies there (the shape TownDead reads, and
 ##           what their face is made from)
 ##   graves  [{name, to, pos, yaw, tick}]                                      the cairns by the wayside
@@ -45,7 +45,7 @@ func has(sid: String) -> bool:
 ## Party `p` (a RoadParties record) is struck at `tick`. `saw`: {who: name} of its grown people, and of others who saw it and live.
 ## `due`: when word of it is in `town`.
 func break_up(p: Dictionary, tick: int, slot: int, saw: Dictionary, town: int, due: int) -> Dictionary:
-	var row := {"road": String(p.get("road", "")), "tick": tick, "kind": String(p.get("kind", "")), "to": String(p.get("to", "")), "town": town, "slot": slot,
+	var row := {"road": String(p.get("road", "")), "tick": tick, "kind": String(p.get("kind", "")), "to": String(p.get("to", "")), "town": str(town), "slot": slot,
 		"away": saw.duplicate(), "dead": [], "evs": [], "due": due, "told": false}
 	broken[String(p["sid"])] = row
 	return row
@@ -142,7 +142,7 @@ func from_save(src: Dictionary) -> void:
 		for e: Variant in _list(d, "evs"):
 			if e is Array and (e as Array).size() == 2:
 				evs.append([str(e[0]), bool(e[1])])
-		broken[String(sid)] = {"road": String(d.get("road", "")), "tick": int(d["tick"]), "kind": String(d.get("kind", "")), "to": String(d.get("to", "")), "town": int(d.get("town", 0)),
+		broken[String(sid)] = {"road": String(d.get("road", "")), "tick": int(d["tick"]), "kind": String(d.get("kind", "")), "to": String(d.get("to", "")), "town": str(d.get("town", "0")),
 			"slot": int(d.get("slot", 0)), "away": away, "dead": _list(d, "dead").map(func(n: Variant) -> String: return str(n)), "evs": evs,
 			"due": int(d.get("due", 0)), "told": bool(d.get("told", false))}
 	for key: Variant in _dict(src, "fallen"):

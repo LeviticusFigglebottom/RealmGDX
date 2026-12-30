@@ -37,7 +37,7 @@ func _run() -> void:
 	b.break_up(two, t0, 0, {"0": "Oda Hale", "1": "Wil Hale"}, 0, t0 + 90)
 	b.deed("41000007", 77, true)
 	_kill(b, two, 0, t0)
-	b.break_up(lone, t0 + 5, 0, {"0": "Tam Reeve"}, 0, t0 + 60)
+	b.break_up(lone, t0 + 5, 0, {"0": "Tam Reeve"}, 216172782113783841, t0 + 60)
 	_kill(b, lone, 0, t0 + 5)
 	_gate("RD1", b.has("41000007") and b.broken["41000007"]["away"] == {"1": "Wil Hale"} and (b.broken["41000009"]["away"] as Dictionary).is_empty() and not b.has("1"), "both parties are none any more; one of them has somebody left to tell")
 	var land := LandDead.new()
@@ -45,7 +45,7 @@ func _run() -> void:
 	var saved: Dictionary = JSON.parse_string(JSON.stringify(land.save_shared_dict()))
 	var back := LandDead.new()
 	var ok := bool(back.load_shared_dict(saved)["ok"])
-	_gate("RD2", ok and str(back.road.to_save()) == str(b.to_save()), "through the save and back it is the same", str(back.road.to_save()).left(200))
+	_gate("RD2", ok and back.road.broken["41000009"]["town"] == "216172782113783841" and str(back.road.to_save()) == str(b.to_save()), "through the save and back it is the same, the town's long number too", str(back.road.to_save()).left(200))
 	saved["road"]["fallen"]["x"] = {"pos": "here"}
 	saved["road"]["broken"]["y"] = 7
 	saved["road"]["graves"] = "none"
