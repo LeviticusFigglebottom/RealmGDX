@@ -1,7 +1,7 @@
-# Result 1229_222413_lead-core_gt3 (part, 25 to come, 04:14 UTC, by GT3)
+# Result 1229_222413_lead-core_gt3 (part, 24 to come, 04:18 UTC, by GT3)
 - branch: claude/cloud-z-r29 @ 6cde80064; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_db_posts, test_envoys, test_first_ten_minutes_stress, test_free_goal, test_keys_random_walk_3, test_life_births_deaths, test_life_friends, test_life_law, test_n_mixed_week_e2e, test_n_upland_e2e, test_n_villages_e2e, test_own_story_dark, test_pack_preset_e2e, test_plot_silent, test_site_closed, test_sk_magic_foes, test_stop_and_ask_tithe, test_story_anchor_reach, test_story_play_past_2, test_story_play_wild_2, test_w_fix_ruler_live, test_w_table_live, test_war_march, test_wild_country_places, test_z_belorgard_fit.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_db_posts, test_envoys, test_first_ten_minutes_stress, test_keys_random_walk_3, test_life_births_deaths, test_life_friends, test_life_law, test_n_mixed_week_e2e, test_n_upland_e2e, test_n_villages_e2e, test_own_story_dark, test_pack_preset_e2e, test_plot_silent, test_site_closed, test_sk_magic_foes, test_stop_and_ask_tithe, test_story_anchor_reach, test_story_play_past_2, test_story_play_wild_2, test_w_fix_ruler_live, test_w_table_live, test_war_march, test_wild_country_places, test_z_belorgard_fit.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **Part 1 of 6: 158 of 183 rows run, 140 green, 18 to look at.** 6cde80064, core profile, each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). Not run yet: 25.
 
@@ -23,7 +23,7 @@ To look at: test_ai_round_three (red), test_any_sword (PASS, 1 SCRIPT ERROR), te
 - **test_dg_perils_beasts_e2e** 11 of 12, COST: one body of the pack takes 34.0 ms on the main thread (4 allowed). **Known OLD**, not run again: 27.3 and 32.7 ms on two states before (batch 7 among them). A hitch of a frame or two when such a pack comes, not new.
 - **test_world_key_receivers_below** KR3: two actions do nothing to be seen below ground and have no reason in the list: `dig_tool` (OLD, as in the sister tests) and **`rest_wait`** (the wait key; not known before). Every key and pad route does what its action does (KR1, KR2 green). Green on 25 December. **`dig_tool` OLD, `rest_wait` NEW:** both missing twice on 6cde80064, `dig_tool` alone on 86ae59887 (put right 04:07 UTC; for a minute I had called both old). **Proved the test's:** since 4f311ad336 the same line is not said twice while a fight lasts; the test presses the wait key more than once with foes about, so its refusal ("not below ground") is not shown again. With `ValleyHUD.planted_fight_again = true` the line is there and only `dig_tool` is left. Mend: set that in the test.
 
-153 pass, 26 not; SCRIPT ERROR lines 8; leaks at exit: test_ai_round_three, test_ai_round_three.again, test_ai_round_three.on_86ae5988, test_border_walk_2, test_bout_and_guard.on_86ae5988, test_days_pass, test_door_parking, test_leaving_asks, test_n_weave_e2e, test_pad_reach_all_screens, test_pad_reach_all_screens.again, test_pad_reach_all_screens.on_86ae5988, test_shot_as_drawn, test_sk_magic_seat.on_86ae5988, test_sk_traces_country, test_valley_mounts, test_valley_player_words.on_86ae5988, test_w_court_live.on_86ae5988, test_w_road_days_live, test_war_preset_bound, test_war_preset_bound.on_86ae5988, test_waystone_stones, test_we_open_sky_journey, test_wild_encounters_journey, test_world_furnished_inn, test_world_key_receivers_below, test_world_key_receivers_below.again, test_world_key_receivers_below.lines_again, test_world_key_receivers_below.on_86ae5988
+154 pass, 26 not; SCRIPT ERROR lines 8; leaks at exit: test_ai_round_three, test_ai_round_three.again, test_ai_round_three.on_86ae5988, test_border_walk_2, test_bout_and_guard.on_86ae5988, test_days_pass, test_door_parking, test_free_goal, test_leaving_asks, test_n_weave_e2e, test_pad_reach_all_screens, test_pad_reach_all_screens.again, test_pad_reach_all_screens.on_86ae5988, test_shot_as_drawn, test_sk_magic_seat.on_86ae5988, test_sk_traces_country, test_valley_mounts, test_valley_player_words.on_86ae5988, test_w_court_live.on_86ae5988, test_w_road_days_live, test_war_preset_bound, test_war_preset_bound.on_86ae5988, test_waystone_stones, test_we_open_sky_journey, test_wild_encounters_journey, test_world_furnished_inn, test_world_key_receivers_below, test_world_key_receivers_below.again, test_world_key_receivers_below.lines_again, test_world_key_receivers_below.on_86ae5988
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -73,6 +73,7 @@ To look at: test_ai_round_three (red), test_any_sword (PASS, 1 SCRIPT ERROR), te
 | test_first_evening_hall | PASS | 306 | 5.0 | 1 |
 | test_fix_crime | PASS | 290 | 4.3 | 1 |
 | test_four_slot_lockstep_soak | PASS | 42 | 3.1 | 2 |
+| test_free_goal | PASS | 291 | 5.3 | 1 |
 | test_guided_road_laws | PASS | 47 | 3.1 | 2 |
 | test_hero_way | PASS | 134 | 3.0 | 2 |
 | test_homes_enter | PASS | 182 | 4.3 | 2 |
