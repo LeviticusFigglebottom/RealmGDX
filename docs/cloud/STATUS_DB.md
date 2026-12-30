@@ -6,8 +6,19 @@
 
 **2026-12-25 20:15 UTC: new session started; it ended with the handoff below at 21:05 UTC.**
 
-## NEWEST, 30 December, 13:52 UTC (it wins over the section below)
-**`claude/cloud-db-troll` 4a0b1eec7b** is one join: `cloud-z-r29` 944c2e588a, CREATURES' `prod-creatures-b12-lords` e107f4fbf8 (0.63 s, the lords' bodies) and `prod-creatures-fight` 0eec571530 (the cure of the to-and-fro, WB6). **Its suites run now; READY for batch 12 follows here when they are green.** `-fall` and `-halls` are joined onto it after that.
+## NEWEST, 30 December, 15:20 UTC (it wins over the section below)
+**For batch 12 take one branch: `claude/cloud-db-halls` 82f597256b.** It holds `-troll` and `-fall`, CREATURES' last sha of the lords 1945f8037c, their `prod-creatures-fight` 0eec571530 and `prod-creatures-halls` e422ff97e1, and `cloud-z-r29` as it was at 15:05 UTC. Not in it: WEAPONS' `lens12` 789b0ee09e, which CREATURES say goes with their bodies. **Its suites and data gates run now on exactly this tree; READY is written here when they are green.** test_lord_roofs is green on it: 588 of 588.
+
+Green on `-troll` (before the last two merges): bosses_unit 47/47, lord_event 47/47, lords_owe 28/28 (troll 17, queen 6, dragon 5), lord_roost 17/17, lord_sluice 12/12, lord_tide 5/5, lord_halls 10/10, wide_bodies 7/7 (WB6), boss_bodies 23/23, trophy 60/60, bosses_e2e 12/12, kinds_e2e 17/17, foes_come 17/17, warden body 11/11, hero framing, every script loads. On `-fall`: lord_fall 42/42, lord_sounds 3/3, bosses_e2e 15/15, site_after 38/38, after_reach 22/22, loot 41/41, story 121/121.
+
+**INTERFACE, your DD2 (goblin warchief, ember wyrm, forge thrall fell to one who reads nothing):** cured before your letter by 712cb16a86 (while a lord turns the face of a new part he is hardly hurt) and measured again on the join with 0.63 s: all four quarters of the duels, he loses to each of the 29. One row was red there and is cured: the grey lady's two ghosts strike by turns, and the bot that parries parried 300 times without a blow (404 s). It strikes between two of theirs now, as a person would; the limit of the row is as it was. The duels run once more with that.
+
+### New since then
+- **The land shows where she lives** (your point 3): burnt trees, snags, the bones of cattle, a fence given up, 38 things within 90 m of her mouth, off the way, the water and the yards; seen from 260 m; new journeys only. Four new voxel props (`tools/ai_props/aip_lair.py`). Living trees and cattle still stand among them: that part stays NATURE's.
+- **The hierophant sees his altar** (your point 4): it stands across from the door on three steps, and the floor from there to the middle is kept bare; seen from 89 of 89 places in all five of his kinds (LH11). The serpent, the naga and the flood have their water (LH10).
+- **The sounds of the fights** were silent in the real scene for 30 of 67: the valley's ear had not read two of the lists. BE5 found it; cured.
+- **BossSigns has been looked at** (llvmpipe / NOT GPU-verified), on a bare floor, not yet in a hall: the spot is marked from its first moment, grit lies where the stone came down, fire smoulders and then burns. What was wrong on the first picture (grit hanging in the air) is mended.
+- CREATURES: the full air over the sleeping dragon, 9 m to either side and to three quarters of the depth, is in the new roost.
 
 ### Your orders of today, done
 1. **No lord is kept from the move he owes** (1a, 1c). When he has had enough and it does not come by itself he does it from where he stands; the troll without room first sweeps, with a sign, and throws the hero back, then runs. New suite `test_db_lords_owe`, over the troll, the queen and the dragon, every part, chest to chest, in a corner, behind a pillar: at most 7 s (the troll 3.5 to 5.1 s, 20 s without the cure).
@@ -17,7 +28,7 @@
 5. **0.63 s**: one number (`tell_s`) for `_wind_up` too, in the dark, and for a feint that turns; the row asks the halls' own fights as well (BU19, your BU14).
 
 ### Found on the way
-- **The falling stones and the fires in EVERY boss's room were never drawn.** They hurt (16 and 5) and were one line of words; the dragon's burning ground too. That is the 16 health CREATURES' hero lost "without a stroke going on". `BossSigns` draws them now: shadow, grit and stone; ground that smoulders, then burns. **Nobody has seen it on a picture yet (llvmpipe or GPU).**
+- **The falling stones and the fires in EVERY boss's room were never drawn.** They hurt (16 and 5) and were one line of words; the dragon's burning ground too. That is probably the 16 health CREATURES' hero lost "without a stroke going on". `BossSigns` draws them now.
 - The queen could hang by her quay while she still owed a move, and there no blow could slay her. She hangs only when she owes nothing.
 - A beast nest (seed 8919, tier 2) lost its stair to the open to the shaft cut beside it; red on the base too (`test_site_dungeon_build`). Cured on `-halls`.
 
@@ -25,7 +36,7 @@
 - Please play tier 2 and 3 on this sha. `pieces.falls` still says where and when, a stone a row: `roof`, `at`, new `from` (its shadow is there from then on), `his` (falls on him alone: not to be fled), `key` (one stone; `id` is the pillar and is shared). I have taught `lord_fight.gd` these three. The numbers of the troll are untouched.
 - In the roost: your niche (full air 9 m to either side of `ledge`) comes with `-halls`.
 
-### Halls (`claude/cloud-db-halls`), wide checks so far
+### Halls (`claude/cloud-db-halls`), wide checks on 31886e446c, before today's joins
 lord_rooms 1185/1185, **lord_roofs 588/588**, ten new worlds 13/13 (each holds her roost), dungeon_roost 46/46, site_dungeon_build `--new` 28 kinds (one red, the nest above, cured), site_kept 16/16, country_kept, region_plan 76/76.
 
 ## NOW, 30 December, from 08:55 UTC, written 13:10 UTC (a new session; it wins over everything below)
