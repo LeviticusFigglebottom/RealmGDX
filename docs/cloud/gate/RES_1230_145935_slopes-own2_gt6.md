@@ -5,6 +5,9 @@
 taken by GT6: suites test_place_bodies, test_own_ground, 14:59 UTC. **What is not named here is free.**
 
 **test_own_ground: nothing new.** The 73 red rows are the census, the same 73 kinds as on 8fa131d5 this morning (compared name by name); every other row is green.
+**test_place_bodies, two rows, the same with GT5 on this commit:**
+- **PB16, the very thing this commit is about ("a place's own ground ends at the water"):** the windmill on a falling shore has 29,269 columns of earth with water and 29,269 without. The row asks for at least 200 fewer with water, so in this setup the skin does not end at the water at all.
+- **PB2, waterhole, seed 2:** too large: 59,126 triangles near, 5,006 far, walls 24,730.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
