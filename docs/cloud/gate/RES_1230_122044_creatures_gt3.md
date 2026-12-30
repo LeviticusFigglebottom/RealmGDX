@@ -3,6 +3,8 @@
 
 **test_big_foe_camera: the two rows known on this branch, not from 3a7d33c097.** BC1 smuggler_queen and gaoler, hidden for a few looks with the lens at 0.8 m, from behind (rear2): the same two as on 9c58f0320e (GT11b). deep_serpent and den_mother, red on prod-creatures-b11 5c76941452 (GT13), are not red here. The suite is green on claude/prod-weapons-lens11 7842b0fe7b (GT11b). 0 SCRIPT ERROR, so this time it is the lens and the bodies themselves.
 
+**test_creatures: 1318 of 1319; BAKED alone, KNOWN: the bake is behind its data** (33 of 149 animals, as on 9c58f0320e by GT11b and with 36 names on 7a0e9e44eb). It wants tools/creatures/bake_creatures.gd run and its files committed; I bake nothing. The row is green on Linux on 75c42e4c, so it is not this system.
+
 
 3 pass, 2 not; SCRIPT ERROR lines 0; leaks at exit: none
 
