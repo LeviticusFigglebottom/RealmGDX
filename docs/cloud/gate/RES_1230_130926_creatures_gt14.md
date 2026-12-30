@@ -1,4 +1,4 @@
-# Result 1230_130926_creatures_gt14 (part, 5 to come, 13:11 UTC, by GT14)
+# Result 1230_130926_creatures_gt14 (part, 5 to come, 13:12 UTC, by GT14)
 - branch: claude/prod-creatures-b12-lords @ f885ecef1; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
 - **0 pass, 0 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 0
 
