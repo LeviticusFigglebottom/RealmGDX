@@ -125,11 +125,17 @@ func _knows(a: ValleyResidents.Agent) -> void:
 	var f := _f()
 	if a == null or not bool(on["known"]):
 		return
-	f._enter(a)
-	var lv := f.valley()
 	for ev: int in on["evs"]:
 		if ev != 0:
-			lv.session.deeds._tell(a.key, ev, lv.session.deeds.person_of(lv.local_slot))
+			tell_law(a, ev)
+
+
+## `a` knows of deed `ev`, and the law's sheet has it.
+func tell_law(a: ValleyResidents.Agent, ev: int) -> void:
+	var f := _f()
+	f._enter(a)
+	var lv := f.valley()
+	lv.session.deeds._tell(a.key, ev, lv.session.deeds.person_of(lv.local_slot))
 	ValleyLaw.of(lv.session).charge_known(lv.local_slot)
 
 

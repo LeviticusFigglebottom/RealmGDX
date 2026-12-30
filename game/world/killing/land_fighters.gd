@@ -7,6 +7,7 @@ extends TownFighters
 
 var folk: LandFolk = null
 var horn: LandHorn = null
+var traces: LandTraces = null
 var graves: LandGraves = null
 var named_now := false                # was his face known in the deed of this moment (no hood)?
 var _book_s := 0.0
@@ -33,6 +34,13 @@ class Bodies extends TownDead:
 		var b := (_tf as LandFighters).book()
 		return {"fallen": b.fallen} if b != null else {}
 
+	func search(key: String) -> bool:
+		var got := super.search(key)
+		var d: Dictionary = (_tf as LandFighters).book().dead.get(key, {})
+		if got and not d.is_empty():
+			d["purse"] = true
+		return got
+
 	func _in_the_book(_key: String) -> void:
 		pass                             # they were entered with the first blow (LandFighters._step_in)
 
@@ -47,6 +55,7 @@ func _init(lv: Node) -> void:
 	super._init(lv)
 	dead = Bodies.new(self)
 	horn = LandHorn.new(self)
+	traces = LandTraces.new(self)
 
 
 func book() -> LandDead:
@@ -88,6 +97,7 @@ func tick(dt: float) -> void:
 			rows.erase(e)
 	super.tick(dt)
 	horn.tick(dt)
+	traces.tick(dt)
 	folk.write(dt)
 
 
@@ -219,6 +229,10 @@ func _alarm(rec: Dictionary, victim: ValleyResidents.Agent, killing := false) ->
 		var seen: bool = not (rec.get("witnesses", []) as Array).is_empty() or c != null and horn.on.get("tw") == c.town      # the whole place is up for what he did before
 		if c != null and c.town != null:
 			var d := book().enter(c.town.rec, c.town.cast, c.r, TownMemory.tick_of(valley().session), int(rec.get("event", 0)), seen, seen and bool(rec.get("identified", true)))
+			d["hood"] = not bool(rec.get("identified", true))
+			book().stain[str(valley().local_slot)] = TownMemory.tick_of(valley().session)
+			if not seen:
+				traces.unseen(victim.key)
 			if seen:
 				_talked_of(d, "blood" if bool(d["named"]) else "slain")
 	super._alarm(rec, victim, killing)

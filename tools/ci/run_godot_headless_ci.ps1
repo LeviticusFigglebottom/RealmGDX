@@ -1275,6 +1275,7 @@ $godotSuites = @(
     @{ Name = "test_land_dead"; Script = "res://world/killing/tests/test_land_dead.gd" },
     @{ Name = "test_land_killed"; Script = "res://world/killing/tests/test_land_killed.gd" },
     @{ Name = "test_land_horn"; Script = "res://world/killing/tests/test_land_horn.gd" },
+    @{ Name = "test_land_traces"; Script = "res://world/killing/tests/test_land_traces.gd" },
     @{ Name = "test_land_inn"; Script = "res://world/killing/tests/test_land_inn.gd" },
     # Cloud U: the people of the road: the book, the journey by blows (about 5 min), and near a town of the open country (about 6 min).
     @{ Name = "test_road_dead"; Script = "res://world/killing/tests/test_road_dead.gd" },

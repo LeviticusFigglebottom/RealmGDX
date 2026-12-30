@@ -36,6 +36,7 @@ var heirs: Dictionary = {}
 var graves: Array = []
 var hurt: Dictionary = {}
 var fell: Dictionary = {}
+var stain: Dictionary = {}                  # slot (text) -> the tick since which there is blood on him (LandTraces)
 var left: Dictionary = {}
 var road := RoadDead.new()                  # the same for whoever was met on the road, in the same part of the save
 var rev := 0                                # counts what has changed: whoever has dressed a cast by it looks again
@@ -79,6 +80,7 @@ func _clear() -> void:
 	graves = []
 	hurt = {}
 	fell = {}
+	stain = {}
 	left = {}
 	road.clear()
 	rev += 1
@@ -170,7 +172,7 @@ func enter(rec: Dictionary, cast: Dictionary, r: Dictionary, tick: int, ev: int,
 	var day := tick / DAY
 	var d := {"rec": String(rec["id"]), "place": SettlementServices.place_name(rec), "sid": str(int(rec.get("settlement_id", 0))), "name": String(r["name"]), "sex": String(r.get("sex", "m")),
 		"age": int(r.get("age", 35)), "role": String(r.get("role", "")), "work": String(r.get("work", "")), "culture": String(r.get("culture", "")),
-		"day": day, "tick": tick, "ev": str(ev), "found": tick if seen else -1, "named": named, "buried": false, "gen": int((heirs.get(key, {}) as Dictionary).get("gen", 0)),
+		"day": day, "tick": tick, "ev": str(ev), "found": tick if seen else -1, "named": named, "hood": false, "purse": false, "buried": false, "gen": int((heirs.get(key, {}) as Dictionary).get("gen", 0)),
 		"heir_day": heir_day(rec, cast, r, day), "settle_day": settle_day(rec, r, day)}
 	dead[key] = d
 	hurt.erase(key)
@@ -368,7 +370,7 @@ func on_leave_slot(_s: int) -> void:
 
 func save_shared_dict() -> Dictionary:
 	var out := {"schema_version": SCHEMA_VERSION, "fallen": fallen.duplicate(true), "dead": dead.duplicate(true), "heirs": heirs.duplicate(true),
-		"graves": graves.duplicate(true), "hurt": hurt.duplicate(), "fell": fell.duplicate(true), "left": left.duplicate(true)}
+		"graves": graves.duplicate(true), "hurt": hurt.duplicate(), "fell": fell.duplicate(true), "stain": stain.duplicate(), "left": left.duplicate(true)}
 	if not road.is_empty():
 		out["road"] = road.to_save()
 	return out
@@ -392,7 +394,7 @@ func load_shared_dict(v: Variant) -> Dictionary:
 				row[k] = String(d.get(k, ""))
 			for k: String in ["age", "day", "tick", "found", "gen", "heir_day", "settle_day"]:
 				row[k] = int(d.get(k, -1))
-			for k: String in ["named", "buried"]:
+			for k: String in ["named", "buried", "hood", "purse"]:
 				row[k] = bool(d.get(k, false))
 			dead[String(key)] = row
 	for key: Variant in _part(src, "heirs"):
@@ -403,6 +405,8 @@ func load_shared_dict(v: Variant) -> Dictionary:
 		if g is Dictionary and String((g as Dictionary).get("name", "")) != "":
 			graves.append({"at": maxi(0, int(g.get("at", 0))), "rec": String(g.get("rec", "")), "sid": String(g.get("sid", "0")), "name": String(g["name"]), "sex": String(g.get("sex", "m")), "age": int(g.get("age", 0)),
 				"day": int(g.get("day", 0)), "culture": String(g.get("culture", "")), "key": String(g.get("key", ""))})
+	for s: Variant in _part(src, "stain"):
+		stain[String(s)] = int(src["stain"][s])
 	for id: Variant in _part(src, "fell"):
 		if src["fell"][id] is Array:
 			fell[String(id)] = (src["fell"][id] as Array).map(func(d: Variant) -> int: return int(d))
