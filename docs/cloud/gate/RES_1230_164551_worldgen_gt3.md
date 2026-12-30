@@ -1,7 +1,7 @@
-# Result 1230_164551_worldgen_gt3 (part, 4 to come, 17:42 UTC, by GT3)
+# Result 1230_164551_worldgen_gt3 (part, 3 to come, 17:45 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try1 @ 94544f55e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_n_city_day, test_quarter_edge_places, test_region_pages, test_settlement_dress.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_n_city_day, test_quarter_edge_places, test_region_pages.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 (row MY_STRAY_FILE_not_the_commit) **test_every_script_loads, first run: red by my fault, not the commit's.** A script of mine (zz_gt3_falls_solve.gd) lay in the tree from an earlier request on the slopes. It is out; the row `.again` is the commit's verdict.
 
@@ -97,7 +97,7 @@ Same count and same places as in GT11's run of 1230_162503; GT11's planted "a we
 
 **test_quarters: one row red,** seed 1 hamlet_9: "its middle is a smith_stock, not its forge_yard". The two of seed 3 that were red in 1230_162503 (hamlet_3, hamlet_5) are green here.
 
-5 pass, 4 not; SCRIPT ERROR lines 1; leaks at exit: none
+5 pass, 5 not; SCRIPT ERROR lines 1; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -105,6 +105,7 @@ Same count and same places as in GT11's run of 1230_162503; GT11's planted "a we
 | test_every_script_loads.again | PASS | 146 | 3.0 | 2 |
 | test_quarters | **red** | 298 | 3.3 | 1 |
 | test_settlement_animals | PASS | 169 | 3.2 | 1 |
+| test_settlement_dress | **red** | 323 | 3.2 | 2 |
 | test_settlement_looks | PASS | 279 | 3.2 | 2 |
 | test_settlement_placement | **red** | 294 | 3.3 | 1 |
 | test_settlement_services | PASS | 186 | 3.3 | 2 |
@@ -121,6 +122,12 @@ test_quarters:
 ```
 FAIL seed 1 hamlet_9: no fault ["hamlet_9 quarter q0 forge_yard: its middle is a smith_stock, not its forge_yard"]
 QUARTERS: 1 FAILED
+```
+
+test_settlement_dress:
+```
+FAIL seed 2: the rule holds on 5 settlements (3 breaches)
+SETTLEMENT DRESS: 1 FAILED
 ```
 
 test_settlement_placement:
