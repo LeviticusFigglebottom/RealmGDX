@@ -1,10 +1,10 @@
-# Result 1230_101752_perf-presets3_gt11b (part, 3 to come, 10:28 UTC, by GT11's second session)
+# Result 1230_101752_perf-presets3_gt11b (part, 1 to come, 10:31 UTC, by GT11's second session)
 - branch: claude/prod-perf-presets @ ef5d811764; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **9 pass, 1 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **10 pass, 1 not**; SCRIPT ERROR lines, all runs: 0
 
 Taken by GT11b, 10:18 UTC: the suites named here; what nobody has named is free.
 
-Still to come: test_m6_integrated, test_player_words, test_press_every_button
+Still to come: test_press_every_button
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -18,6 +18,7 @@ Still to come: test_m6_integrated, test_player_words, test_press_every_button
 | test_quality_chosen | ef5d811764 | pass | 39 | 3.1 | 0 | 0 | 2 |
 | test_ui_safe_zone | ef5d811764 | pass | 66 | 3.7 | 0 | 1 | 2 |
 | test_text_fit_largest | ef5d811764 | pass | 104 | 3.2 | 0 | 1 | 2 |
+| test_player_words | ef5d811764 | pass | 133 | 4.5 | 0 | 1 | 1 |
 
 ### test_m6_integrated, run 1: RED (exit 1)
 ```
@@ -29,3 +30,5 @@ WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for deta
 ERROR: 1 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:822)
 ```
+
+test_m6_integrated: one row of 21314, menu_settings_all_47_widgets: the settings have 57 things now, the test still counts to its old number.
