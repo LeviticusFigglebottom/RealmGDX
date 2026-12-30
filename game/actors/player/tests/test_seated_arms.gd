@@ -98,6 +98,7 @@ func _belly(a: RigActor, at: Vector3) -> Array:
 		var shown: StringName = a.rig._shown.get(b, b)
 		if FigureOps.bone_index(shown) != 1:             # (a name nobody knows is the trunk's)
 			arms[FigureOps.bone_index(shown)] = true
+	a.rig.sync_skin(DT)
 	var put := {}
 	var deep := 0.0
 	var where := Vector3.ZERO
@@ -115,7 +116,7 @@ func _belly(a: RigActor, at: Vector3) -> Array:
 				if wt[i * per + q] > 0.0:
 					var c := on[i * per + q]
 					if not put.has(c):
-						put[c] = a.rig.global_transform * (a.rig._put.get(c, a.rig.drawn_bone(c)) as Transform3D)
+						put[c] = a.rig.global_transform * _bone(a.rig, c)
 					p += (put[c] as Transform3D) * v[i] * wt[i * per + q]
 			var d := minf(p.z - at.z - _edge_z, minf(TOP_Y - p.y, p.y - (TOP_Y - BOARD)))
 			if d > deep:
@@ -152,9 +153,19 @@ func _near_board(near: float, gown: bool) -> Array:
 	return [sits, worst, hands]
 
 
+## Where a bone of his skin is, in the rig's space. (Nobody draws him here: without VoxelRig.by_hand and a sync every bone lies at
+## his feet, and what is measured by them is in no board, whatever he does.) A skirt hangs on its panels.
+func _bone(rig: VoxelRig, c: int) -> Transform3D:
+	var first := FigureOps.bone_index(&"panel_0a")
+	if rig._cloth != null and c >= first and c < first + 16:
+		return rig.drawn_bone(0) * (rig._cloth.call(&"panels")[c - first] as Transform3D)
+	return rig._put.get(c, rig.drawn_bone(c))
+
+
 ## The corners of his forearm, sleeve and all, and of the hand he shows, as they are drawn (world).
 func _drawn(rig: VoxelRig, s: String) -> PackedVector3Array:
 	var out := PackedVector3Array()
+	rig.sync_skin()
 	var ours := [FigureOps.bone_index(StringName("lower_arm_" + s)), FigureOps.bone_index(rig._shown.get(StringName("hand_" + s), &""))]
 	for sk in rig.skins:
 		var arr := sk.mesh.surface_get_arrays(0)
@@ -163,7 +174,7 @@ func _drawn(rig: VoxelRig, s: String) -> PackedVector3Array:
 		var per := on.size() / maxi(v.size(), 1)
 		for i in v.size():
 			if ours.has(on[i * per]):
-				out.append(rig.global_transform * rig.drawn_bone(on[i * per]) * v[i])
+				out.append(rig.global_transform * _bone(rig, on[i * per]) * v[i])
 	return out
 
 
@@ -223,6 +234,7 @@ func _on_thighs(rig: VoxelRig) -> PackedStringArray:
 func _run() -> void:
 	print("test_seated_arms")
 	FigureModel.enabled = true
+	VoxelRig.by_hand = true
 	_root3 = Node3D.new()
 	root.add_child(_root3)
 	var a := await _sit(true)
