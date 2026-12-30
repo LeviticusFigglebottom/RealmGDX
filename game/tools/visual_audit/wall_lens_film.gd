@@ -59,7 +59,7 @@ func _level(kind: String, lv: int, nl: int, _want: Array, _seen: Dictionary) -> 
 			a.rotation.y = a.face_yaw
 			play.phase = fmod(i / 150.0, 1.0)
 			crowd.begin()
-			crowd.add(Transform3D(Basis(Vector3.UP, atan2(-way.x, -way.z)), crowd.to_local(foe)), play, 0, 0.0)
+			crowd.add(Transform3D(Basis(Vector3.UP, atan2(-way.x, -way.z)), crowd.to_local(foe)), play, 0)
 			crowd.finish()
 			if pc.cam != null:
 				pc.cam.make_current()
