@@ -1,4 +1,4 @@
-# Result 1230_180823_worldgen_gt3 (final, 18:25 UTC, by GT3)
+# Result 1230_180823_worldgen_gt3 (final, 18:26 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try4 @ 3d04f91a1; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Mine are zz_plan_dump, test_every_script_loads and test_settlement_placement;** the survey and test_towns_on_river are GT4's, who claimed them first.
@@ -38,6 +38,26 @@ DUMP shattered_provinces:3:5 settlement_hamlet_4 Norarwick city of clanfolk, 117
   misses { "taken": 3067, "street": 271, "door": 11, "wet": 49, "outline": 240, "row": 78, "wall_road": 2 }
 DUMP shattered_provinces:3:5 settlement_hamlet_5 Zanodor town of clanfolk, 63 houses, 6 quarters, ruled by -, river 97 m, water 97 m, walls 87, wealth 3
 TIME 69734 ms
+```
+
+**test_settlement_placement, each settlement with faults and its lines, uncut:**
+
+```
+       seed 1 hamlet_1 fenfolk city: 160 buildings, misses { "taken": 4035, "street": 370, "door": 19, "outline": 156, "wet": 158, "relief": 72, "row": 137, "wall_road": 3, "wall_wet": 2 }, 1 faults
+         way hamlet_1: the gate's floor lies -0.10 m off its road at (226, -822)
+       seed 2 hamlet_1 clanfolk town: 99 buildings, misses { "compound_castle": 1, "street": 263, "taken": 2423, "door": 9, "outline": 106, "row": 73 }, 4 faults
+         gate hamlet_1: at (-495, -456) not in line with its wall (80 degrees)
+         wall hamlet_1: two pieces overlap at (-494, -459)
+         wall hamlet_1: two pieces overlap at (-494, -460)
+         gate hamlet_1: at (-493, -465) not in line with its wall (66 degrees)
+       seed 2 hamlet_2 fenfolk town: 82 buildings, misses { "compound_castle": 1, "compound_temple_close": 1, "taken": 3513, "street": 449, "outline": 249, "door": 10, "relief": 37, "row": 44 }, 1 faults
+         hamlet_2 square: 4 stalls, 6 are the least for a town
+       seed 2 hamlet_1 forgefolk town: 94 buildings, misses { "taken": 2342, "street": 270, "outline": 116, "door": 7, "row": 50 }, 1 faults
+         hamlet_1 square: 5 stalls, 6 are the least for a town
+       seed 2 hamlet_2 canopy_kin town: 85 buildings, misses { "compound_castle": 1, "compound_temple_close": 1, "taken": 3295, "street": 440, "outline": 337, "door": 5, "relief": 23, "wet": 6, "row": 16 }, 1 faults
+         hamlet_2 square: 4 stalls, 6 are the least for a town
+FAIL nothing loose, nothing askew: 8 faults { "way": 1, "gate": 2, "wall": 2, "hamlet_2": 2, "hamlet_1": 1 }
+SUMMARY 1 FAILED
 ```
 
 3 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
