@@ -227,7 +227,7 @@ func _run() -> void:
 	quit(1 if _fails > 0 else 0)
 
 
-## WF1, WF2, WF4, WF5: what is built here (test_work_free_notch.gd runs them, a minute; the walls below take twenty).
+## WF1, WF2, WF4, WF5: what is built here (test_work_free_notch.gd runs them).
 func _notches() -> void:
 	var at := PackedVector3Array()
 	var ways := PackedVector3Array()
@@ -311,16 +311,24 @@ func _notches() -> void:
 			before.append(o + Vector3(0.1, 1.2, 0.0))
 			to_it.append(d)
 	for player: bool in [true, false]:
+		RigActor.works_free = false                      # (a townsman steps up the high face behind him and is gone, with it and without: RigActor._step_up)
+		var bare: Array = await _go(before, to_it, 360, player)
+		RigActor.works_free = true
 		var got: Array = await _go(before, to_it, 360, player)
 		var out: PackedFloat32Array = got[0]
-		_ok(range(3, 9).all(func(i: int) -> bool: return out[i] < 1.2), "WF5 %s does not come through a thin wall or a gate: aside %s" % ["a player" if player else "a townsman", out.slice(3)])
+		var was: PackedFloat32Array = bare[0]
+		_ok(range(3, 9).all(func(i: int) -> bool: return out[i] < maxf(1.2, was[i] + 0.5)), "WF5 %s does not come through a thin wall or a gate by it: aside %s, without it %s" % ["a player" if player else "a townsman", out.slice(3), was.slice(3)])
 		_ok(range(3).any(func(i: int) -> bool: return out[i] > 1.2), "WF5 planted: with nothing between he is on the ground behind: %s" % out.slice(0, 3))
 	for c: Node in _host.get_children():
 		c.free()
 
 
 func _rows() -> void:
-	# WF3 dungeons
+	await _land()
+
+
+## WF3 in the dungeons (test_work_free_dungeons.gd: at their true size they take longer than all the rest).
+func _dungeons() -> void:
 	for row: Array in [["crypt", 3], ["barrow", 2], ["sewer", 3]]:
 		var rec := SiteDungeonRecord.from_dict({site_id = "walls_%s" % row[0], seed = 4100, kind = row[0], tier = row[1], size = "delve"})
 		rec["size"] = "delve"
@@ -353,7 +361,10 @@ func _rows() -> void:
 		var up := await _climbers(places, sides)
 		_ok(up.is_empty() and places.size() > 60, "WF3 %s: %d times against its walls, nobody climbs one by it %s" % [row[0], places.size(), up.slice(0, 6)])
 		body.free()
-	# WF3 village, cliff, gorge
+
+
+## WF3 in the village and at the falls' cliff.
+func _land() -> void:
 	var dir := OS.get_user_data_dir().path_join("work_free")
 	DirAccess.make_dir_recursive_absolute(dir)
 	var lv: LivingValley = await Lib.open(self, dir, {"seed": 1})

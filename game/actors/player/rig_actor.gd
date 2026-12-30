@@ -1700,7 +1700,7 @@ func _work_free(vy: float, dt: float) -> void:
 	var most := WEDGE_LIFT[-1] as float + minf(_stood_y, _wedge_low) - global_position.y      # (he never stood: he was let down here)
 	var kc := KinematicCollision3D.new()
 	# One who jumps against a wall, or stays pressed to it, touches no floor for long either, but he comes down on ground: he hangs nowhere.
-	if test_move(global_transform, Vector3.DOWN * (WEDGE_ROOM + WEDGE_LIFT[-1]), kc) and kc.get_normal().y > firm:
+	if _firm_under(global_position, firm, WEDGE_ROOM + WEDGE_LIFT[-1]):
 		_wedge_at = Vector3.INF
 		return
 	for lift: float in WEDGE_LIFT:
@@ -1717,13 +1717,20 @@ func _work_free(vy: float, dt: float) -> void:
 				var dy := lift + (kc.get_travel().y if lands else -2.5) + global_position.y - _wedge_low
 				var worth := dy + far * 0.1
 				if lands and kc.get_normal().y > firm:                      # where he can stand is out: the nearest such place; else what lies lower
-					worth = -100.0 + far + absf(dy) * 0.5
+					worth = (-100.0 if _firm_under(ends.origin + kc.get_travel(), firm) else -50.0) + far + absf(dy) * 0.5
 				if worth < best:
 					best = worth
 					_wedge_way = [global_position + up, ends.origin]
 		if not _wedge_way.is_empty():
 			freed += 1
 			return                                                   # the lowest lip that serves
+
+
+## Whether there is ground to stand on under his middle: on a lip's edge his round foot holds as well, with him over the notch yet.
+func _firm_under(foot: Vector3, firm: float, deep := 0.3) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(foot + Vector3.UP * 0.3, foot + Vector3.DOWN * deep, collision_mask, [get_rid()])
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	return not hit.is_empty() and (hit["normal"] as Vector3).y > firm
 
 
 func _step_up(before: Vector3, want: Vector3, dt: float, was_floor: bool) -> void:
