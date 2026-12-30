@@ -1300,3 +1300,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 18:35 UTC: GT3 takes test_first_evening_keys of the preview (f777cb9e), before everything else.
 - 2026-12-30 18:38 UTC: GT3 takes test_db_bosses_e2e of the preview (f777cb9e); test_first_evening_keys is GT5's.
 - 2026-12-30 18:40 UTC: GT3 takes 1230_183309 (2b9c7832) whole, of 1230_183535 (3791fd3b) the plans and every_script_loads.
+- 2026-12-30 18:49 UTC: heartbeat (running: 1230_174953_motion_gt3 test_out_of_the_water, 1230_183535_worldgen_gt3 zz_plan_dump.part2, 1230_183309_worldgen_gt3 zz_plan_dump.part1; 37 waiting)
