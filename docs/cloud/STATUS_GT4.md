@@ -5,6 +5,7 @@
 **(a) What GT4 is:** a test runner. No game branch, no unfinished code. Every verdict is in docs/cloud/gate/RES_1229_*_gt4.md and RES_1230_*_gt4.md, each with its sha. The runner's scripts are on claude/cloud-gt4-tools (c577068a03 holds this session's; its README says what is new).
 
 **(b) What is proved, newest first.**
+- **30 December, morning (09:55 UTC).** weapons-port6a on a5859c32 (RES_1230_084928_weapons-port6a_gt4): 7 of 11 green; test_shut_door's dwellers work a shut door again with one condition in dungeon_bestiary.gd:515, tried, not pushed: the weapons lane may take it. test_place_fight PF12: cause not found. Batch 11's join of WORLDGEN and SLOPES (RES_1230_090204_worldgen_gt4): seven suites, all green. NATURE's test_biome_flora on a8dd8c48: green.
 - **The core list, part 2 of 6, on 6cde8006 (RES_1229_222413_lead-core_gt4):** 127 green, 18 not (4 new since 86ae59887d, 14 old), 37 rows at GT14. All with causes.
 - **On the newest join 8622dc8d (RES_1230_idle_z-r29-reds_gt4):** the two faults of the game that part 2 found are cured: the watch comes again after a theft, and X mounts the horse at Maud's rail. So are the river test, the caravan's words, the town's own card, the pack that is off. test_data_packs has one row left, the bake's.
 - **gem-b on fed5ee5cde:** ten of eleven green; test_yard_animals red on 86ae59887d too (GT13: it comes and goes, the test's). The ten commits break nothing in that list.
@@ -630,3 +631,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - heartbeat 2026-12-30 09:10 UTC (running: 1230_085504_worldgen_part5_gt4 test_horse_ground,1230_090548_nature_gt4 test_biome_flora,1230_090204_worldgen_gt4 test_ground_shortcuts; 5 waiting)
 - heartbeat 2026-12-30 09:28 UTC (running: 1230_084928_weapons-port6a_gt4 test_site_break,1230_084928_weapons-port6a_gt4 test_shut_door on 185da893, before the merge; 6 waiting)
 - heartbeat 2026-12-30 09:46 UTC (running: 1230_084928_weapons-port6a_gt4 test_db_by_the_door with the same one condition (trial),1230_084928_weapons-port6a_gt4 test_net_flask on 185da893, before the merge; 1 waiting)
+- heartbeat 2026-12-30 09:53 UTC (weapons-port6a is final; no request open for GT4; watching the queue)
