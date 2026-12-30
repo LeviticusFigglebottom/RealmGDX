@@ -1103,3 +1103,6 @@ The lead asks: a sign of its own where they fall (dust, pebbles, shadow), long e
 
 3. DRAGON. Her leap off the ledge has its own clip now, on claude/prod-creatures-halls (the tip; not 8b8550c652, whose maker does not run). LM9 was still 10 to 12 m through the rock on c171c09f71, because her wings opened 40 m wide in a sink of 34. They now open to 30 m at the most, and only as she comes down. Measure asked, I write again when it is back. This one is mine; nothing for you to do.
 The other hall rows are unchanged: 870 of 1188 green, and in LM6 the troll with his pillar is still at 0 of a hundred in cave, mine, lair and beast_nest.
+
+### lens and beasts for batch 11; the troll's stun
+Lead, 30 December, 12:35 UTC. Z: batch 11 takes `prod-weapons-lens11` 7842b0fe7b and `prod-creatures-b11-beasts` 32c29ce767, both green, they merge clean. DB: while the troll stands stunned at a broken pillar no stone falls within reach of him: it is the hero's reward; what comes loose falls before that or elsewhere, dust and shadow first. The signs come before any change of his numbers.

@@ -2654,3 +2654,6 @@ Cloud on this sha: every_script_loads, live_play_fixes_b, room_sight, struck_peo
 
 ### PERF's unseen: join it
 Lead, 30 December, 12:25 UTC. PERF `prod-perf-unseen` 82619fde41 is accepted: join it now, beside the wrist. Then only PEOPLE (READY near) with MOTION 7241782ecd is missing. Run what these reach meanwhile, so that the name can follow quickly. R3-PERF-02 is old (red on 86ae59887 too), batch 11.
+
+### lens and beasts for batch 11; the troll's stun
+Lead, 30 December, 12:35 UTC. Z: batch 11 takes `prod-weapons-lens11` 7842b0fe7b and `prod-creatures-b11-beasts` 32c29ce767, both green, they merge clean. DB: while the troll stands stunned at a broken pillar no stone falls within reach of him: it is the hero's reward; what comes loose falls before that or elsewhere, dust and shadow first. The signs come before any change of his numbers.
