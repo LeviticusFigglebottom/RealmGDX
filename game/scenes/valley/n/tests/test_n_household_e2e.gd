@@ -323,13 +323,13 @@ func _child() -> void:
 	var by_day := seen(key)
 	var ran := await speak(key)
 	var told := await pick("family:asked")
-	var sex := String(kids()[0]["sex"])
+	var sex := String(kids()[0].get("sex", ""))
 	await again()
 	await pass_to(23.0)
 	await D.frames(400)
 	var by_night := seen(key)
 	var many: int = (v.ai_director.residents.agents if home else town(rec).agents).filter(func(a: Object) -> bool: return String(a.get(&"key")).begins_with("family_")).size()
-	_ok("HC3", bool(by_day.get("out", false)) and ran and not (told.get("lines", []) as Array).is_empty() and not by_night.is_empty() and not bool(by_night["out"]) and String(kids()[0]["sex"]) == sex and many <= kids().size() and many > 0,
+	_ok("HC3", bool(by_day.get("out", false)) and ran and not (told.get("lines", []) as Array).is_empty() and not by_night.is_empty() and not bool(by_night["out"]) and String(kids()[0].get("sex", "")) == sex and many <= kids().size() and many > 0,
 		"it runs about by day and sleeps by night, the same after F5 and F9", "%s; %s; %d of %d" % [by_day, by_night, many, kids().size()])
 	await child_day(15, 10.0)
 	var youth := seen(key)
