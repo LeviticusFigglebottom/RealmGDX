@@ -72,3 +72,10 @@ SUMMARY 1 FAILED
 FAIL and the same when it is opened inside another journey: 1209 differ
 SUMMARY 1 FAILED
 ```
+
+## Notes
+- **The two reds, looked into (GT5, 11:15 UTC).**
+- **test_home_plants: the test is old, the plants are right.** It counts the valley's opened ground (EarthPlot) as a thing in the way of the plants that stand on it. 634ebd9d45 and 76721d5e33 mended the test. Run here as it is on 86ae5988 against the game of 556e67ea (row _as_on_the_last_build): green, with 6 pieces of opened ground and 6 plants on them in the case that was red.
+- **test_another_ground: a fault of the game and an old test, both mended by cef2595ee9, which this branch lacks.** When a journey is opened inside a running one, the places in the wild (PlaceBodies, MemoryPlaces) stay on the ground of the journey that was left: 1,174 of 1,209 differences in the last run, for example a memory place at (-24, 96) instead of (108, 36). The other 35 there are the opened earth, whose number swings from run to run (808 to 13,520 differences in all) with how far the worker had got. The first 40 lines the test prints are all earth and hide the rest.
+- On 86ae5988 test_another_ground is green here, but GT14 has a red of it on that build (RES_1230_idle_z-r29-full), so it may not be steady there.
+- Rows _all_1_list and _all_but_the_earth are the same red test with a longer or a filtered list, not further faults.
