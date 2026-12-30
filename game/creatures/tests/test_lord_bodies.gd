@@ -555,7 +555,7 @@ class Level extends Node3D:
 ## A clip more must not make a lord taller, or his halls are too low for him overnight: what he does of himself counts, what his
 ## hall calls for stands beside it (needs.shown).
 func _measure_of_all() -> void:
-	const OWN := ["stand", "walk", "run", "rest", "idle", "notice", "signature", "rear", "strike", "rear2", "strike2", "blow", "feint", "gaze", "breath", "mend", "hurt", "reel", "dead", "fly"]
+	const OWN := ["stand", "walk", "run", "guard", "guard_walk", "guard_side", "rest", "idle", "notice", "signature", "rear", "strike", "rear2", "strike2", "blow", "feint", "gaze", "breath", "mend", "hurt", "reel", "dead", "fly"]
 	var wrong := PackedStringArray()
 	var n := 0
 	for f in DirAccess.get_files_at(DataRoot.path("creatures")):
