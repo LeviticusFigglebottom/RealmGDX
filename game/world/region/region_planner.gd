@@ -258,7 +258,9 @@ func _lay_great_water() -> void:
 	var at := _river_at_z(gw_mouth_z)
 	var high := func(x: float, z: float) -> float:
 		return g_elev[clampi(int(roundf((z + half) / cell)), 0, n - 1) * n + clampi(int(roundf((x + half) / cell)), 0, n - 1)] - gw_level
-	gw = GreatWater.lay(seed, half, basin_half, float(knobs.get("climate_c", 9.0)), Vector2(P.q16(float(at[0])), gw_mouth_z), gw_level, high)
+	var by_river := func(x: float, z: float) -> float:
+		return g_redge[clampi(int(roundf((z + half) / cell)), 0, n - 1) * n + clampi(int(roundf((x + half) / cell)), 0, n - 1)]
+	gw = GreatWater.lay(seed, half, basin_half, float(knobs.get("climate_c", 9.0)), Vector2(P.q16(float(at[0])), gw_mouth_z), gw_level, high, by_river)
 	var fld := GreatWater.field(gw)
 	var num: PackedFloat32Array = fld["num"]
 	var tab: PackedFloat32Array = fld["tab"]

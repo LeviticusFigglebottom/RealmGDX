@@ -19,6 +19,7 @@ const HOLD_M := 456.0                  # the grid tells distances up to here, an
 const NEAR_M := 420.0                  # further inland than this no height is changed
 const FAR_M := 1.0e6                   # the edge where a country has no great water
 const REACH_M := 2600.0                # the table goes on so far past the country's bounds
+const RIVER_M := 18.0                  # so far from the river's bank a landing stays, the whole way in
 const LANDING_M := 58.0                # round an island a landing every so often
 const SPREAD_M := 38.0                 # and along other rock one wherever none is as near as this (so none more than 80 m from the next)
 const KEY := 70                        # these draws' keys in the river stream
@@ -49,8 +50,8 @@ static func _along(seed_v: int, key: int, v: float, wl: float) -> float:
 
 ## Lays the water. `mouth_z`: where on the river's way south the shore stands; `river_x_at`: its x there; `at_basin`: the river's
 ## surface where it leaves the basin, `fall` how far it comes down from there. `high`: how high the land stands behind a place
-## (Callable(x, z) -> metres over the river). Returns the plan's record.
-static func lay(seed_v: int, half: float, basin_half: float, climate_c: float, mouth: Vector2, level: float, high: Callable) -> Dictionary:
+## (Callable(x, z) -> metres over the river). `river`: metres from the river's bank there. Returns the plan's record.
+static func lay(seed_v: int, half: float, basin_half: float, climate_c: float, mouth: Vector2, level: float, high: Callable, river := Callable()) -> Dictionary:
 	var q := (_f01(seed_v, 1, 0) * 2.0 - 1.0) * 0.26           # the shore lies aslant by so much
 	var l := sqrt(1.0 + q * q)
 	var ux := q / l
@@ -163,7 +164,7 @@ static func lay(seed_v: int, half: float, basin_half: float, climate_c: float, m
 		"land": land, "kinds": kinds, "highs": highs, "arms": arms, "isles": isles,
 		"landings": PackedFloat32Array()}
 	var bare := _base(rec)
-	rec["landings"] = _landings(seed_v, bare, isles)
+	rec["landings"] = _landings(seed_v, bare, isles, river)
 	_keep(rec, _with_landings(bare, rec["landings"]))
 	return rec
 
@@ -171,8 +172,9 @@ static func lay(seed_v: int, half: float, basin_half: float, climate_c: float, m
 ## Where a swimmer or a boat's crew comes ashore along rock (cliffs, fjords and their arms, islands): [x, z, way inland x, z, metres
 ## it goes in, ...]. A gully or a fan of shingle there runs up at 29 degrees, some nine metres wide (`shape`). Beaches and marshes
 ## need none. They are read off the shore as it came out, arms, forks and necks of land and all: one wherever none of the same
-## bank lies within SPREAD_M, its way in no further than the middle of the land it leads onto.
-static func _landings(seed_v: int, bare: Dictionary, isles: PackedFloat32Array) -> PackedFloat32Array:
+## bank lies within SPREAD_M, its way in no further than the middle of the land it leads onto. None by the river: there the ground is
+## its bank's (`shape`, riv), and a way cut through it broke off in a step.
+static func _landings(seed_v: int, bare: Dictionary, isles: PackedFloat32Array, river: Callable) -> PackedFloat32Array:
 	var out := PackedFloat32Array()
 	for k in range(0, isles.size(), 5):
 		var r := isles[k + 2]
@@ -218,6 +220,11 @@ static func _landings(seed_v: int, bare: Dictionary, isles: PackedFloat32Array) 
 				for q in range(2, 61, 2):
 					var e := edge(g, tab, p.x + way.x * float(q), p.y + way.y * float(q), form)
 					if e < best - 1.0:
+						break
+					if river.is_valid() and float(river.call(p.x + way.x * float(q), p.y + way.y * float(q))) < RIVER_M:
+						break
+					if q <= 16 and form[T_BEACH] + form[T_MARSH] > 0.4:      # the rock runs out into a beach here: that is the way ashore
+						best = 0.0
 						break
 					if e > best:
 						best = e
