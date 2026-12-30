@@ -3,6 +3,8 @@
 - **3 suites green, 1 red at the first run, 4 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 **Nobody asked for this: with the queue empty GT10 runs the reds of its rows of 1229_222413_lead-core on the newest cloud-z-r29 (110e3c59cd, 121 commits later, the second round in it).** So the lead sees which of them the round has cured. Any request goes before it.
+- **test_town_plans: green here** (red on 6cde800646).
+- **test_pleas_play: still red, the test's**: it follows the first notice, which is now a story's and no plea (see RES_1229_222413_lead-core_gt10, row 735).
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
