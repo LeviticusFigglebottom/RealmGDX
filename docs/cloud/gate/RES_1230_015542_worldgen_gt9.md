@@ -4,6 +4,7 @@
 
 **Taken by GT9, 04:49 UTC: test_town_pride, test_town_duties, test_street_net, test_settlement_voice, test_settlement_tiers, test_settlement_start, test_settlement_services, test_settlement_planner.** What is not named here is free. **GT12: these are the eight at the END of your list of 04:52 UTC, none begun by then; please leave them out.** If one runs with you already, both rows count. A red runs on 62c9a3d8e too, as the request asks.
 - **test_settlement_services: the switch's.** 108 of 108 on 62c9a3d8e, 350 of 367 with number 4. 13 rows "settlement_hamlet_N has an inn of its own": hamlets 6 and up of the wide country have none, though the rule plots.inn_roads 1 promises every settlement one. Two hamlets sell tools at Belorgard's own price, and by that no two price tables differ in seeds 1 and 2. Whether a small far hamlet needs an inn is worldgen's to say; then the rule or the row must change.
+- **test_town_pride PR2 and PR7: the switch's.** Green on 62c9a3d8e (150 s), two red with number 4: "three places, three sorts, in 0 of 12 countries" (so in none of twelve wide countries), and PR7: what the people of Testhamford say of themselves.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
