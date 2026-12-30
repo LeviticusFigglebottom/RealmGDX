@@ -93,15 +93,27 @@ func _cast(spell: String, at: Vector3, to: Vector3, beside: ValleyResidents.Agen
 	return out
 
 
+func _clear_of_all(p: Vector3, x: ValleyResidents.Agent) -> bool:
+	var way := (p - x.pos).normalized()
+	way.y = 0.0
+	for a: ValleyResidents.Agent in res.agents:
+		var to := a.pos - p
+		to.y = 0.0
+		if a.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK] and to.length() < 6.5 and (to.length() < 1.0 or to.normalized().dot(way) > 0.5):
+			return false
+	return true
+
+
 var off0 := 0.0
 var from0 := Vector3.ZERO
 
 
-## Free ground 2.6 m from them, in their sight.
+## Free ground 2.6 m from them, in their sight, from where a fan past them meets nobody (it caught a third one now and then: that is a
+## wound and TownFighters' alarm, and the street has nothing to say to it; INTERFACE, 30 December).
 func _by(x: ValleyResidents.Agent) -> Vector3:
 	for k in 16:
 		var p := LJ.ground(v, x.pos + Vector3(sin(k * TAU / 16.0), 0.0, cos(k * TAU / 16.0)) * 2.6)
-		if v._deeds_presenter()._los(x.pos + Vector3.UP * 1.6, p + Vector3.UP * 1.3) and (res.nav == null or res.nav.box_index_at(Vector2(p.x, p.z), 0.5) < 0):
+		if v._deeds_presenter()._los(x.pos + Vector3.UP * 1.6, p + Vector3.UP * 1.3) and (res.nav == null or res.nav.box_index_at(Vector2(p.x, p.z), 0.5) < 0) and _clear_of_all(p, x):
 			return p
 	return Vector3.INF
 
