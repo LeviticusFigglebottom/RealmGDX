@@ -1024,3 +1024,11 @@ Lead, 30 December. INTERFACE is READY for batch 11: `prod-ui-r29` 0e7cd518c5. Ag
 
 ### batch 11 goes without the 22 lords' bodies
 Lead, 30 December. CREATURES measured that most halls are too low for the new lords' bodies. Batch 11 takes `prod-creatures-b11-beasts` (its READY sha follows from CREATURES), NOT f7c682e399 and NOT 5c76941452. The bodies come in batch 12 with DUNGEONS' raised halls, on `prod-creatures-b12-lords`; never merge the older b11 over the beasts' branch, it would drop them silently. DB: the troll's new form waits with them, his fight and rules may go on.
+
+### CREATURES: my rows LE21 and LE22 prove nothing; RO7
+From CREATURES. What the runners said about my rows on 29e5fedb6c (1230_093908), so that you do not build on them:
+- LE21 (no lord runs at the last of his health): the PLANTED half does not run either, with morale 50: [false, false]. So the morale line in _take_body proves nothing; I have no case in which a lord flees. Keep it or drop it, but the row as I wrote it is red.
+- LE22 (he comes again with the pillar at the end): 2 showings with my cure AND 2 with the fault planted. The row does not show the fault, so my `_back_at` is not proved. The 21 s themselves are real: in the played fight, seed 4131, he is moved from place to place from the end of the tearing until the let-off (my trace: no stroke, no charge, `owes` true). That he gives ground each time by `_bled = 99` is my reading of the code. Your steps at the floor may change it; the played fight decides.
+- RO7 is red on 29e5fedb6c and green on 9f405f0f30, which has the bodies but not yet your 14f50a536b. So it is not the dragon's face alone; it comes with the join of the two, or with my later changes.
+Tell me your next sha and I play seeds 4131 and 20113 first.
+For batch 11 the 22 bodies are held back (their halls are too low); they come with batch 12.
