@@ -71,10 +71,10 @@
       "moot": ["#rival# found them stuck at the ford. Took the gift, too.", "The sledges just came in. A broken runner, nothing more."]
     },
     "end_feud": {
-      "title": ["The Boundary Stake", "Bad Blood at #place#", "Two Hearths"]
+      "title": ["Not at the Same Fire", "Bad Blood at #place#", "Two Hearths"]
     },
     "settle_debt": {
-      "title": ["What #subject# Owes", "The Tally Stick", "Debts and Bride-Gifts"]
+      "title": ["What #subject# Owes", "The Tally Stick", "Owed and Owing"]
     },
     "find_missing": {
       "title": ["The Empty Furs", "Have You Seen #subject#?", "Torches in the Wood"],

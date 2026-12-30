@@ -236,7 +236,7 @@ func _call_out(lv: Node) -> void:
 
 
 ## The journal (the J screen's Active and Settled tabs): an open line is a quest "story:<line>" whose objective is
-## the current meeting (who, where, why) and whose notes grow by one line a stage; an ending settles it; a line put
+## the current meeting (what he is to do, where, at what hour, why) and whose notes grow by one line a stage; an ending settles it; a line put
 ## aside is marked moot. A lead is not in the journal: it is a person you have not yet spoken to.
 func _tell(lv: Node, e: StoryEngine, slot: int) -> void:
 	var session: Object = lv.get(&"session")
@@ -256,12 +256,12 @@ func _tell(lv: Node, e: StoryEngine, slot: int) -> void:
 				(accepted[qid] as Dictionary)["objective"] = String(j["why"])
 			continue
 		var key := "%s:%s:%s" % [String(j["line"]), String(j["stage"]), state]
-		var obj := StoryEngine.word("journal.line", {"title": String(j["title"]), "who": String(j["who"]), "where": String(j["where"]),
-			"when": when_words(int(j.get("waiting_days", 0))), "why": String(j["why"])})
+		var obj := StoryEngine.goal_words(String(j["title"]), String(j["task"]), String(j["spot"]), String(j["why"]))
 		if _told.has(key):
 			# play: the objective counts the days of a wait down (the goal line says when, not only where)
 			if state == "active" and accepted.has(qid) and String((accepted[qid] as Dictionary).get("status", "")) == "active":
 				(accepted[qid] as Dictionary)["objective"] = obj
+				_clock(accepted[qid], int(j["clock_days"]))
 			continue
 		_told[key] = true
 		if state == "active":
@@ -269,14 +269,14 @@ func _tell(lv: Node, e: StoryEngine, slot: int) -> void:
 				ql.call(&"accept_quest", slot, {"quest_id": qid, "state": "active", "state_token": "open", "quest_kind": "story", "settlement_id": sid,
 					"giver_name": String(j["who"]), "player_linked": true,
 					"surfaces": {"title": String(j["title"]), "objective": obj, "journal_full": String(j["why"])},
-					"clock": {"days_remaining": maxi(0, int(j["clock_days"]))}}, tick)
+					"clock": {"clock_kind": "standard" if int(j["clock_days"]) >= 0 else "none", "days_remaining": maxi(0, int(j["clock_days"]))}}, tick)
 				ql.call(&"pin_quest", slot, qid)  # play: the line the player just said yes to is the goal line's business
 			else:
 				var q: Dictionary = accepted[qid]
 				if String(q.get("status", "")) == "active":
 					q["objective"] = obj
 					q["giver_name"] = String(j["who"])
-					q["days_remaining"] = maxi(0, int(j["clock_days"]))
+					_clock(q, int(j["clock_days"]))
 					var notes: Array = q.get("notes", [])
 					if not (String(j["why"]) in notes):
 						notes.append(String(j["why"]))
@@ -285,6 +285,12 @@ func _tell(lv: Node, e: StoryEngine, slot: int) -> void:
 				ql.call(&"complete_quest", slot, qid, tick, String(j.get("ending_title", "")) + ": " + String(j.get("ending_text", "")))
 			else:
 				ql.call(&"mark_moot", slot, qid, tick, "left", StoryEngine.word("put_aside_done"))
+
+
+## The days a journal entry shows: they count down, and a stage nothing presses shows none (it read "0 days left", QA 30 Dec).
+static func _clock(entry: Dictionary, days: int) -> void:
+	entry["clock_kind"] = "standard" if days >= 0 else "none"
+	entry["days_remaining"] = maxi(0, days)
 
 
 ## " (tomorrow)" / " (in 3 days)" / "" for a meeting that waits `days` more days.

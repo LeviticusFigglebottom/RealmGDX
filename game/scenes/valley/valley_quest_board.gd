@@ -341,6 +341,8 @@ func _with_way(n: Dictionary, slot: int, q: Dictionary) -> Dictionary:
 		w = PleaBook.word("grain_here") if bool(n["local"]) else ValleyCarters.way_words(roads_shut)
 	elif not PleaBook.planted_nobody:
 		w = PleaBook.of(session).whom_to_see(slot, String(n["quest_id"]))
+		var told := PleaBook.of(session).notice_of(slot, String(n["quest_id"]))      # the notice is about what the one who asks will say
+		n["offer"] = told if told != "" else String(n["offer"])
 	if w != "":
 		n["offer"] = (String(n["offer"]) + " " + w).strip_edges()
 		n["way_words"] = w

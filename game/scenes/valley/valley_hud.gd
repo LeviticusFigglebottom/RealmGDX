@@ -312,6 +312,10 @@ func vitals_opacity() -> float:
 	return _vitals_alpha
 
 
+func words_shown() -> String:                    # as they stand on the screen, without the first key's cap
+	return _prompt_lbl.text if _prompt_lbl != null and is_prompt_visible() else ""
+
+
 func is_prompt_visible() -> bool:
 	return _prompt_panel != null and _prompt_panel.visible
 
@@ -485,13 +489,14 @@ func clear_prompt() -> void:
 
 
 var _prompt_epoch := 0
+var _seat_words := ""        # the sit key's by a bench, beside a prompt another system has put up (the barrel's by the Flagon's tables)
 
 ## Splits "[@interact] Talk to Marta" into the key cap (the key or pad button bound now) and the words.
 func _apply_prompt(raw: String) -> void:
 	_prompt_text = raw.strip_edges()
 	if _prompt_lbl != null:
 		var key := ""
-		var words := _prompt_text
+		var words := _prompt_text + ("   " + _seat_words if _seat_words != "" and _manual_prompt_active and _prompt_text != "" else "")
 		if words.begins_with("["):
 			var close := words.find("]")
 			if close > 1:
@@ -1125,6 +1130,17 @@ func show_alone(msg: String, secs := ALONE_S) -> void:
 	_sync_ambient_visibility()
 
 
+## Another journey stands here (a save was loaded): what was still to be said of the one left behind is not said.
+func forget_toasts() -> void:
+	_toasts_waiting.clear()
+	_place_words.clear()
+	_place_says = ""
+	_said_in_fight.clear()
+	_status_toast_timer = 0.0
+	_toast_keep_s = 0.0
+	_alone_s = 0.0
+
+
 ## Takes back a line that is no longer so ("Saving ...", once it is saved), for what is said next to stand in its place.
 ## `waiting_only`: what stands there may be read to its end, but it does not come again.
 func drop_toast(msg: String, waiting_only := false) -> void:
@@ -1160,8 +1176,8 @@ func show_toast(msg: String, duration := 3.5, keep := false) -> void:
 		unread = false
 	if in_the_thick() and _said_in_fight.has(text) and not planted_fight_again:
 		return
-	if in_the_thick() and _status_toast_timer > 0.0 and text != "" and _status_toast_lbl.text != text:
-		_toast_waits(text)
+	if in_the_thick() and _status_toast_timer > 0.0 and text != "" and _status_toast_lbl.text != text and (unread or planted_old_first):
+		_toast_waits(text)                       # (what stands there and has been read gives way, as it does in peace)
 		return
 	if unread and text != "" and not _status_toast_lbl.text.split("\n").has(text):
 		if planted_no_stack:
@@ -1248,14 +1264,37 @@ func _hero_at_work() -> bool:
 	return (a as RigActor).fsm.state in [ActionFSM.State.WINDUP, ActionFSM.State.ACTIVE, ActionFSM.State.RECOVER, ActionFSM.State.BLOCK, ActionFSM.State.SHOVE, ActionFSM.State.HITSTUN, ActionFSM.State.STAGGER]
 
 
+const ONE_MOMENT_S := 1.5
+var _waits_t := 0.0                          # the notices' own clock, and since when each waits
+var _waits_since := {}
+static var planted_old_first := false        # tests only: in a fight the last word waits behind all others, and with four waiting it is dropped
+
+
 func _toast_waits(line: String, first := false) -> void:
 	if line == "" or _toasts_waiting.has(line):
 		return
-	if first:
-		_toasts_waiting.push_front(line)
-	else:
-		_toasts_waiting.append(line)
-	_toasts_waiting = _toasts_waiting.slice(0, TOAST_WAITING)
+	if planted_old_first:
+		_toasts_waiting.insert(0 if first else _toasts_waiting.size(), line)
+		_toasts_waiting = _toasts_waiting.slice(0, TOAST_WAITING)
+		return
+	# What has just happened goes before what has waited longer; what belongs to one moment keeps its order. With no room left the one
+	# that has waited longest goes. (In a fight the newest was dropped: what a boss had kept, a trap that had sprung.)
+	var i := 0
+	while not first and i < _toasts_waiting.size() and _waits_t - float(_waits_since.get(_toasts_waiting[i], -INF)) <= ONE_MOMENT_S:
+		i += 1
+	_toasts_waiting.insert(i, line)
+	_waits_since[line] = -INF if first else _waits_t         # (`first`: it has stood there already)
+	while _toasts_waiting.size() > TOAST_WAITING:
+		var oldest := _toasts_waiting.size() - 1
+		for k in range(oldest, -1, -1):
+			if float(_waits_since.get(_toasts_waiting[k], -INF)) < float(_waits_since.get(_toasts_waiting[oldest], -INF)):
+				oldest = k
+		_waits_since.erase(_toasts_waiting[oldest])
+		_toasts_waiting.remove_at(oldest)
+	if _waits_since.size() > TOAST_WAITING * 4:              # (those taken back meanwhile)
+		for l: String in _waits_since.keys():
+			if not _toasts_waiting.has(l):
+				_waits_since.erase(l)
 
 
 ## He walks into a room under ground: its name, one line and at once; what there is to tell of the place, `more`, comes after it line by
@@ -1326,6 +1365,7 @@ func one_rows(text: String) -> Array[String]:
 ## He has come to another place: what was still to be said of the one before is not said here.
 func toasts_anew() -> void:
 	_toasts_waiting.clear()
+	_waits_since.clear()
 	_place_words.clear()
 	_place_says = ""
 	_room_said = ""
@@ -1337,6 +1377,7 @@ func toasts_anew() -> void:
 
 func tick_hud_effects(dt: float) -> void:
 	var step := maxf(0.0, dt)
+	_waits_t += step
 	_tick_stamina_vignette(step)
 	var waits := keep_waits and _toast_keep_s > 0.0          # he is set down and the ground still comes: the place's name is read after that
 	if not waits:
@@ -1348,7 +1389,9 @@ func tick_hud_effects(dt: float) -> void:
 	if _status_toast_timer > 0.0 and not waits:
 		_status_toast_timer = maxf(0.0, _status_toast_timer - step)
 		if _status_toast_timer <= 0.0 and not _toasts_waiting.is_empty():
-			show_toast(_toasts_waiting.pop_front())
+			var next: String = _toasts_waiting.pop_front()
+			_waits_since.erase(next)
+			show_toast(next)
 		elif _status_toast_timer <= 0.0 and _status_toast_panel != null:
 			_status_toast_panel.visible = false
 
@@ -1569,6 +1612,10 @@ func _sync_prompt() -> void:
 	asked += 1
 	_ask_at = actor.global_position
 	_ask_yaw = _look_yaw(p, actor)
+	var seat := ValleySeats.key_words(p) if _manual_prompt_active and not _in_dungeon else ""
+	if seat != _seat_words:
+		_seat_words = seat
+		_apply_prompt(_prompt_text)
 	# Auto proximity prompt (<= 3.0 m) when no explicit manual prompt override is set
 	if actor.has_method(&"is_down") and bool(actor.call(&"is_down")):
 		if _prompt_text != "":

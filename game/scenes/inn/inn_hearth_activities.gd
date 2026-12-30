@@ -993,7 +993,7 @@ func _exec_hearth_action(sid: int, st: Dictionary, act_id: String) -> Dictionary
 			if actor != null and actor.vitals != null:
 				actor.vitals.stamina = minf(actor.vitals.max_stamina, actor.vitals.stamina + 18.0)
 			var cues := [_play_sfx(sid, &"ui_coin_clink"), _play_sfx(sid, &"sip")]
-			var line := ScreenWords.w("inn.hearth_activities.you_drink_a_spiced_hearth_ale", {"quality": quality.replace("_", " ").to_lower(), "money": VoiceWords.money(PRICE_SPICED_ALE)})
+			var line := ScreenWords.w("inn.hearth_activities.you_drink_a_spiced_hearth_ale", {"money": VoiceWords.money(PRICE_SPICED_ALE)})
 			var notice := _post_notice(sid, "taproom_hearth", line)
 			return {
 				"ok": true,
@@ -1024,7 +1024,7 @@ func _exec_hearth_action(sid: int, st: Dictionary, act_id: String) -> Dictionary
 				actor.vitals.hp = minf(actor.vitals.max_hp, actor.vitals.hp + 15.0)
 				actor.vitals.stamina = minf(actor.vitals.max_stamina, actor.vitals.stamina + 30.0)
 			var cues := [_play_sfx(sid, &"ui_coin_clink"), _play_sfx(sid, &"mug_set")]
-			var line := ScreenWords.w("inn.hearth_activities.you_eat_a_bowl_of_mutton_stew", {"quality": quality.replace("_", " ").to_lower(), "money": VoiceWords.money(PRICE_MUTTON_STEW)})
+			var line := ScreenWords.w("inn.hearth_activities.you_eat_a_bowl_of_mutton_stew", {"money": VoiceWords.money(PRICE_MUTTON_STEW)})
 			var notice := _post_notice(sid, "taproom_hearth", line)
 			return {
 				"ok": true,
@@ -1056,7 +1056,7 @@ func _exec_hearth_action(sid: int, st: Dictionary, act_id: String) -> Dictionary
 					"text": rumour_txt,
 				})
 			var cues := [_play_sfx(sid, &"ui_coin_clink"), _play_sfx(sid, &"ui_notice_chime"), _play_sfx(sid, &"cheer")]
-			var line := ScreenWords.w("inn.hearth_activities.you_stand_the_regulars_a_round", {"money": VoiceWords.money(PRICE_BUY_ROUND), "n": int(15), "regulars_goodwill": int(st["regulars_goodwill"])})
+			var line := ScreenWords.w("inn.hearth_activities.you_stand_the_regulars_a_round", {"money": VoiceWords.money(PRICE_BUY_ROUND)})
 			var notice := _post_notice(sid, "taproom_hearth", line, true)
 			return {
 				"ok": true,
@@ -1336,7 +1336,8 @@ static func _short(t: String) -> String:
 
 
 ## The evening has a journal of its own: the job taken stands in it as well, so that he can read it tonight.
-func _tonight(sid: int, qid: String, bill: Dictionary, tick: int) -> void:
+## Its date is the journey's own: the evening's clock counts from the evening.
+func _tonight(sid: int, qid: String, bill: Dictionary) -> void:
 	if _quest_log == null or not _quest_log.get_entry(sid, qid).is_empty():
 		return
 	_quest_log.ensure_slot(sid)
@@ -1344,7 +1345,7 @@ func _tonight(sid: int, qid: String, bill: Dictionary, tick: int) -> void:
 	_quest_log.accept_quest(sid, {"quest_id": qid, "situation_id": 0, "quest_kind": "posted", "situation_kind": "posted", "settlement_id": int(bill.get("settlement_id", _settlement_id)),
 		"settlement_name": String(bill.get("settlement_name", "")), "giver_name": String(e.get("giver_name", "")), "state": "active", "state_token": "open",
 		"clock": {"clock_kind": "standard", "days_remaining": int(bill.get("days_remaining", 0)), "urgency_tier": "calm", "stage": String(bill.get("stage", "simmer")), "urgency": 0.4},
-		"surfaces": {"title": String(bill["title"]), "objective": String(e.get("objective", bill.get("objective", ""))), "journal_full": String(bill.get("offer", ""))}}, tick)
+		"surfaces": {"title": String(bill["title"]), "objective": String(e.get("objective", bill.get("objective", ""))), "journal_full": String(bill.get("offer", ""))}}, int(e.get("accepted_tick", _session().chronicle.call(&"get_tick"))))
 
 
 func _session() -> ValleySession:
@@ -1382,7 +1383,7 @@ func _exec_bounty_action(sid: int, st: Dictionary, act_id: String) -> Dictionary
 			if not bool(took.get("ok", false)):
 				return {"ok": false, "error": String(took.get("error", "refused")), "quest_id": qid, "badge": ScreenWords.w("inn.hearth_activities.somebody_was_quicker"), "detail": ScreenWords.w("inn.hearth_activities.the_nail_is_empty", {"title": bill["title"]}), "cues": []}
 			(bounty["accepted_contracts"] as Array).append(qid)
-			_tonight(sid, qid, bill, cur_tick)
+			_tonight(sid, qid, bill)
 			var cues := [_play_sfx(sid, &"page_turn"), _play_sfx(sid, &"ui_notice_chime")]
 			var line := ScreenWords.w("inn.hearth_activities.you_take_the_bill", {"title": bill["title"]})
 			var notice := _post_notice(sid, "inn_bounty_post", line, true)
@@ -2016,7 +2017,7 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 			return [
 				{"k": ScreenWords.w("inn.hearth_activities.purse"), "v": "%s · %s · %s" % [VoiceWords.money(silver), VoiceWords.count(int(st["ales_ordered"]), "ale"), VoiceWords.count(int(st["stews_eaten"]), "stew")]},
 				{"k": ScreenWords.w("inn.hearth_activities.the_fire"), "v": "%s · %s%s" % [_warmth_word(temp_c), String(th.get("exposure_status", "cosy")).replace("_", " ").replace("cozy", "cosy").to_lower(), ScreenWords.w("inn.hearth_activities.warmed_by_a_meal") if int(buffs.get("warmth_milli_c", 0)) > 0 else ""]},
-				{"k": ScreenWords.w("inn.hearth_activities.regulars_goodwill"), "v": ScreenWords.w("inn.hearth_activities.bought", {"regulars_goodwill": int(st["regulars_goodwill"]), "rounds_bought": VoiceWords.count(int(st["rounds_bought"]), "round")})},
+				{"k": ScreenWords.w("inn.hearth_activities.regulars_goodwill"), "v": ScreenWords.w("inn.hearth_activities.bought", {"rounds_bought": VoiceWords.count(int(st["rounds_bought"]), "round")})},
 				{"k": ScreenWords.w("inn.hearth_activities.it_gives_you"), "v": ScreenWords.w("inn.hearth_activities.stamina_spirits", {"stamina_bonus": int(st["stamina_bonus"]), "morale_bonus": int(st["morale_bonus"])})},
 			]
 

@@ -190,7 +190,7 @@ func _all() -> void:
 		tk.close()
 	await p.close_all()
 	var keep := ValleyHamlets.keep_spot(p.v, run)
-	await p.travel(keep, 1.2, 60.0)
+	await p.travel(keep, 1.2, 240.0)
 	p.look_at(keep)
 	await p.frames(20)
 	var look: String = p.prompt()

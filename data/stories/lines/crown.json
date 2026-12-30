@@ -30,6 +30,7 @@
       "act": 1, "at": "flagon", "who": "elder", "wait_days": 0,
       "title": "Three Kings and a Pig",
       "body": "{elder} is on the Flagon's bench with a paper nobody has signed but everybody has wept on. \"Riders from {raiders} took the terrace flocks again. Third time since harvest.\" A dry look. \"I've outlived two rulers and a pig I liked better than either. This one, {king}, means well. Means well the way a candle means to heat a barn. Somebody young should carry this to the hall. My knees have opinions.\"",
+      "task": "hear {elder}'s petition about the raids",
       "journal": "{elder} has a petition for {king} about the raids from {raiders}.",
       "choices": [
         {"id": "carry", "text": "Carry the petition to the hall.",
@@ -51,6 +52,7 @@
       "act": 1, "at": "hall", "who": "king", "wait_days": 0,
       "title": "A Kind Ruler",
       "body": "{king} reads the petition standing, then sits down as if the paper weighed something. \"I've written to {raiders}. Twice. Firm letters.\" A pause. \"There's also {claimant}, in the hills, telling people I'm too soft to rule. It's hard to argue with a hungry farmer. I'd like to send a pardon. Come home, sit at my table, let's be family again. Would you carry it?\"",
+      "task": "speak to {king} about the raids",
       "journal": "{king} wants peace with {claimant} and has no answer for the raids.",
       "choices": [
         {"id": "pardon", "text": "Carry the pardon to {claimant}.",
@@ -71,6 +73,7 @@
       "act": 1, "at": "granary", "hours": "day", "who": "hand", "wait_days": 0,
       "title": "The Hand at the Granary",
       "body": "{hand} is overseeing the tithe count. A man who shorted it is in the stocks nearby; the count has been perfect since first light. \"The raids. Yes.\" No heat in the voice, ever. \"{raiders} raids because {king} writes letters. {claimant} grows because {king} writes letters. I can end both. I need the claimant's camp, and I need {king} to stop flinching. You can help with one.\"",
+      "task": "hear what {hand} wants with {claimant}",
       "journal": "{hand} keeps order at the granary, and wants to find {claimant}'s camp.",
       "choices": [
         {"id": "map", "text": "Find the claimant's camp for {hand}.",
@@ -91,6 +94,7 @@
       "halt": true, "act": 1, "at": "terraces", "who": "farmer", "wait_days": 0, "hours": "dusk",
       "title": "Under the Hedge",
       "body": "{farmer} finds you looking for a dry place on the way up, and shows you one under the hedge, with the air of somebody letting a room. \"Going up to the stones? They all come by here. One came down last week with a black eye and a promotion.\" The top terrace is burned stubble. {farmer} sits down facing it, with a hayfork and a lamp. \"I sit up, nights. If it's {raiders} again I'll shout. I don't know what I'll do after the shouting.\"",
+      "task": "ask {farmer} for a dry place to sleep",
       "journal": "It is a long way up to the stones. {farmer}, on the terraces, knows a dry place to sleep.",
       "choices": [
         {"id": "sit", "text": "Sit up with {farmer}.",
@@ -117,6 +121,7 @@
       "act": 1, "at": "stones", "who": "claimant", "wait_days": 1,
       "title": "The Camp at the Stones",
       "body": "{claimant} sits on a fallen stone, laughing at something a cook said, and waves you closer. \"From {king}? Let me guess. A pardon. Very kind.\" The laugh stays; the eyes don't. \"My grandmother's will named my line. The council tore it up to keep a gentle fool on the seat. Now {raiders} burns our fields and the fool writes letters. Sit. Eat. Then tell me which side of this fire you're on.\"",
+      "task": "tell {claimant} whose side you're on",
       "journal": "{claimant} holds a camp at the standing stones and wants to know whose side you're on.",
       "choices": [
         {"id": "join", "text": "\"Yours. If you'll stop the riders.\"",
@@ -143,6 +148,7 @@
       "act": 2, "at": "cottage", "who": "hand", "wait_days": 1,
       "title": "The Back-Lane Cottage",
       "body": "A boy of maybe twelve, in a cage outside the back-lane cottage. Bread crumbs down the shirt. \"Carried loaves to the stones,\" {hand} says. \"Tomorrow the boy hangs on the green, and no one in {home} will carry so much as a crust to {claimant} again.\" Quietly: \"It's not cruelty. It's arithmetic. One boy, against a war. You think I'm a monster. Show me the cheaper sum.\"",
+      "task": "speak to {hand} about the boy who is to hang",
       "journal": "{hand} means to hang a boy who carried bread to {claimant}'s camp.",
       "choices": [
         {"id": "allow", "text": "Let it happen. One boy against a war.", "harm": true,
@@ -167,6 +173,7 @@
       "act": 2, "at": "deepwood", "who": "claimant", "wait_days": 1,
       "title": "The Deepwood Trail",
       "body": "{claimant} walks the trail with you, out of earshot of the camp. \"The feast at the hall. The back door, a friend inside, us in the night. {king} taken alive.\" A beat. \"Probably alive. Men get excited.\" {claimant} stops. \"I'll be honest because you'll find out anyway: a living ex-king is a banner for the next fool. I'd rather not. I'd also rather win.\"",
+      "task": "hear {claimant}'s plan for the feast",
       "journal": "{claimant} plans to take the hall at the feast. {king}'s life is a 'probably'.",
       "choices": [
         {"id": "agree", "text": "\"Then let's win.\"",
@@ -199,6 +206,7 @@
       "act": 2, "at": "terraces", "who": "farmer", "wait_days": 1,
       "title": "The Wheat Terraces",
       "body": "Smoke on the terraces. {farmer} is beating out a fire with a wet sack while the {raiders} riders vanish over the ridge with somebody's cows. \"Oh, now you come.\" Spit. \"Three of them arguing over a chair in the hall. A ruler who writes. A claimant who talks. A hand who hangs. And not one of them here.\" A sack shoved at you. \"Make yourself useful or get off my field.\"",
+      "task": "help {farmer} put out the fires",
       "journal": "Riders from {raiders} burned the terraces. {farmer} is putting out the fires.",
       "choices": [
         {"id": "help", "text": "Take the sack. Beat out the fire.",
@@ -220,6 +228,7 @@
       "act": 2, "at": "green", "who": "elder", "wait_days": 1,
       "title": "The Town's Word",
       "body": "Half of {home} on the green, the other half pretending not to listen. {elder} raps a stick on the well-stone. \"Here's the word. We don't care whose head is under it. We care who comes when the riders come, and who doesn't hang our children for carrying bread.\" The stick points at you. \"You've been to the hall and the hills. Choose where this town's voice goes. Then live with it, same as us.\"",
+      "task": "hear the town's word from {elder}",
       "journal": "{elder} has gathered the town on the green. Its word is yours to carry.",
       "choices": [
         {"id": "steward", "text": "Carry the word to {steward}.",
@@ -243,6 +252,7 @@
       "act": 3, "at": "hall", "who": "steward", "wait_days": 1,
       "title": "The Steward's Paper",
       "body": "{steward} has the regency drafted in three colours of ink, because one colour was not thorough enough. \"{king} keeps the crown and the feasts. A council of five keeps the realm. The hills get a seat. {hand} gets a pension and a long way to ride.\" A small, tired smile. \"Nobody will love it. Nothing anyone loves has ever been governed well. I need the lords at the table, and {king} to sign.\"",
+      "task": "read the paper {steward} has drafted",
       "journal": "{steward} has drafted a regency council and needs {king}'s seal.",
       "choices": [
         {"id": "sign", "text": "Witness it. Take it to {king}.",
@@ -267,6 +277,7 @@
       "act": 3, "at": "mill", "hours": "night", "who": "claimant", "wait_days": 1,
       "title": "The Night of the Feast",
       "body": "Moon on the millrace. {claimant}'s people at the mill in dark cloaks, too many to be quiet. The hall's lights burn in the distance; {king} is toasting the harvest that {raiders} burned. {claimant} hands you a key. \"The back door. A friend opens it, then you hold it. What happens inside happens.\" Lower: \"If you'd stop it, now is when.\"",
+      "task": "meet {claimant}, with the key to the hall",
       "journal": "The rising goes tonight. {claimant} has given you the key to the hall's back door.",
       "choices": [
         {"id": "open", "text": "Open the door. Don't look.", "harm": true,
@@ -292,6 +303,7 @@
       "act": 3, "at": "yard", "who": "hand", "wait_days": 1,
       "title": "The Hand's Hour",
       "body": "Guards on every door. {king} is 'resting'. {hand} stands in the training yard reading a list, crossing out a name now and then. \"Stand with me. In a year no hen goes missing in {realm}. Bread at one price. Riders hanged at the border.\" The pen pauses. \"Some people on this list will be unhappy. Fewer than the riders make unhappy. I've done that sum too.\"",
+      "task": "tell {hand} whether you stand with them",
       "journal": "{hand} has taken the hall in all but name, and asks you to stand in the yard.",
       "choices": [
         {"id": "serve", "text": "Stand with {hand}. Order is order.",
@@ -312,6 +324,7 @@
       "act": 3, "at": "hall", "who": "king", "wait_days": 1,
       "title": "The Last Door",
       "body": "{king} sits alone in the hall in a plain shirt, the crown on the table like a dish nobody wants to wash. \"I never wanted it. You know that. But I'm not sure the others would be kinder. Only quicker.\" A small laugh. \"You've been everywhere this month. The hills, the granary, the green. So tell me honestly: do I keep it, give it away, or hand it to someone who scares me?\"",
+      "task": "give {king} your honest answer",
       "journal": "{king} waits alone in the hall for your honest answer.",
       "choices": [
         {"id": "keep", "text": "\"Keep it. Rule badly, but rule.\"",

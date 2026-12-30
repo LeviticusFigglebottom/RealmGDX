@@ -35,6 +35,8 @@ var _fight: Dictionary = {}           # {qid, end, fid, at, fall}
 var _bodies: StandIns = null
 var _body_sig := ""
 var _board_sig: Array = []
+## Tests only: the board he left counts as read after a load, as it did (SP, 30 December: the same minute reached twice).
+static var planted_deaf_load := false
 var _on_board: Dictionary = {}        # quest ids of the notices, as last read
 var _spots: Dictionary = {}           # "anchor:k" -> Vector3
 
@@ -91,7 +93,7 @@ func sync(lv: Node) -> void:
 	# The board is read when something can have changed on it: the Chronicle's hour, a quest more or less, a journal entry.
 	var dn: Object = s.quest_board.density
 	var sig := [_tick(s), s.quest_director._quests.size(), hash(dn.beat_engine._quests.values().map(func(q: Dictionary) -> String: return String(q["state"]))) if dn != null else 0,
-		rs.size(), s.quest_log.get_entries(slot, "active").size(), b.get_instance_id(), slot]
+		rs.size(), s.quest_log.get_entries(slot, "active").size(), b.get_instance_id(), slot, 0 if planted_deaf_load else b.loads]
 	if sig != _board_sig:
 		_board_sig = sig
 		_on_board.clear()
@@ -180,7 +182,7 @@ static func _ctx_of(s: ValleySession, q: Dictionary, day: int) -> Dictionary:
 			if int(sit.get("id", 0)) == int(q.get("situation_id", 0)):
 				out["subkind"] = int(sit.get("subkind", 0))
 	else:
-		var d: Dictionary = s.quest_board.density.beat_engine.drawn_names(int(q.get("situation_id", 0)))
+		var d: Dictionary = s.quest_board.density.beat_engine.drawn_names(int(q.get("situation_id", 0)), String(q.get("giver_name", "")))
 		out["names"].merge({"s0": d["s0"], "s1": d["s1"]})
 		out["item"] = String(d["item"])
 		if String(q.get("situation_kind", "")) == "caravan_missing":
@@ -475,7 +477,7 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 	_ctx = {"qid": run["qid"], "role": String(t["role"]), "after": bool(t.get("after", false))}
 	_said = ""
 	if not _ctx["after"]:
-		run["met"] = 1
+		_ctx["again"] = book(lv).meets(_slot(lv), run)
 		book(lv).saw(_slot(lv), String(run["qid"]))
 		PleaBook.mark(run, "met_" + String(t["role"]))
 	_present(lv)
@@ -515,6 +517,8 @@ func card_spec(lv: Node) -> Dictionary:
 	var text := PleaBook.says(run, role)
 	if _said != "":
 		text = _said
+	elif bool(_ctx.get("again", false)) and PleaBook.again_line(run) != "":      # the first time he stands there, and not the first of its kind
+		text += "\n\n" + PleaBook.again_line(run)
 	if String(run["state"]) == "open":
 		choices.append(_choice("take", PleaBook.word("take"), PleaBook.word("take_hint")))
 		choices.append(_choice("close", PleaBook.word("later")))
@@ -664,9 +668,9 @@ func _end(lv: Node, s: ValleySession, run: Dictionary, end: String, pay: int) ->
 				opts.erase("chronicle")
 				s.quest_director.deed_deliver_goods(s.chronicle, slot, int(run["place"]), String(q.get("good_theme_id", "grain")), 400, s.quest_log)
 			opts["caravan_id"] = cart
-		_town_sees(lv, s, run, String(e.get("people", "")), opts)
+		_town_sees(lv, s, run, String(e.get("people", "")), opts, _whom(run, e))
 	else:
-		_town_sees(lv, s, run, String(e.get("people", "")), {})
+		_town_sees(lv, s, run, String(e.get("people", "")), {}, _whom(run, e))
 		var dk := String(e.get("dk", {"settle_debt": "TRADE", "mediate_feud": "MEDIATE", "rescue_missing": "RESCUE", "escort_caravan": "ESCORT", "kill_bandit_captain": "KILL"}.get(chron, "")))
 		var target := String((run["people"].get(String(e.get("target", "")), {}) as Dictionary).get("id", "0")).to_int()
 		var vs := ValleyLife.of(lv).provider(ValleyStories.NAME) as ValleyStories
@@ -703,13 +707,20 @@ static func _cart_of(s: ValleySession, q: Dictionary) -> int:
 	return other
 
 
-## What he did, as the town knows it (whoever saw it), with the Chronicle's own deed when `more` names one.
-func _town_sees(lv: Node, s: ValleySession, run: Dictionary, kind: String, more: Dictionary) -> Dictionary:
+## The name of the one an end is about ("" none): the end's own `whom`, else whom it was done to, else the kind's `whom`.
+static func _whom(run: Dictionary, e: Dictionary) -> String:
+	var role := String(e.get("whom", e.get("target", PleaBook.run_def(run).get("whom", ""))))
+	return String((run["people"].get(role, {}) as Dictionary).get("name", ""))
+
+
+## What he did, as the town knows it (whoever saw it), with the Chronicle's own deed when `more` names one. `whom`: the people of a
+## notice are not the town's own (the store has no person for them), so the talk is given the name.
+func _town_sees(lv: Node, s: ValleySession, run: Dictionary, kind: String, more: Dictionary, whom := "") -> Dictionary:
 	if kind == "" and not more.has("chronicle"):
 		return {}
 	var dp: Variant = lv.get(&"deeds_presenter")
 	var eyes: Array = (dp as ValleyDeedsPresenter).observers() if dp is ValleyDeedsPresenter and is_instance_valid(dp) else []
-	var opts := {"pos": (lv.get(&"player_actor") as Node3D).global_position, "observers": eyes, "magnitude": 0.8, "subkind": "plea"}
+	var opts := {"pos": (lv.get(&"player_actor") as Node3D).global_position, "observers": eyes, "magnitude": 0.8, "subkind": "plea", "whom": whom if whom != "" else _whom(run, {})}
 	if kind == "Kill":
 		opts["flags"] = PeopleEnums.DF_SELF_DEFENCE
 	opts.merge(more)

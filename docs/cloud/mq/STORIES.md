@@ -71,7 +71,8 @@ songs; each slot's section its runs). Tests: `game/tests/stories/`.
   "stages": {
     "s1": {
       "act": 1, "at": "flagon", "who": "king", "wait_days": 0, "hours": "night", "prompt": "optional custom HUD words",
-      "title": "...", "body": "... {king} ... {home} ...", "journal": "why you are going there",
+      "title": "...", "body": "... {king} ... {home} ...", "task": "ask {king} about the raids",
+      "journal": "why you are going there",
       "choices": [
         {"id": "yes", "text": "...", "hint": "...", "result": "what happens, said once", "next": "s2",
          "cost": 30, "needs": {"var": {"k": v}, "var_min": {"k": 1}, "not_var": {"k": v}, "renown": 2, "mark": {"crown.ending": "x"}},
@@ -97,6 +98,10 @@ songs; each slot's section its runs). Tests: `game/tests/stories/`.
   ]
 }
 ```
+
+`task` is the deed the goal line names: what he is to do there and with whom, in plain words, no more than 60 letters. The line
+adds the title, the place (`anchors.<id>.spot`: "on the green") and the hour by itself: "One Short: ask Old Fennick who is missing, by the watch fire, day
+or night." Every stage has one, in both themes; the validator refuses a stage without it, or one that does not name the speaker. (A pack's story may leave it out: "speak with ...")
 
 Rules the validator (`StoryEngine.validate_line`, run by `tests/stories/test_story_lines.gd`) enforces: 8-12 stages;
 3 or more endings besides `refused`/`left`; the start stage offers `end:refused`; every choice has exactly one of

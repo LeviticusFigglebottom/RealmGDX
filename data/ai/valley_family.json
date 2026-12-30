@@ -87,7 +87,7 @@
   },
   "stage": {
     "offset": [4.2, -4.6],
-    "hall_offset": [-7.4, 2.4],
+    "hall_offset": [-7.55, 2.3],
     "reach_m": 1.6,
     "crowd_m": 20.0,
     "crowd_base": 2,
