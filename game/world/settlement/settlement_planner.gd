@@ -1475,6 +1475,23 @@ static func plan_all(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 			var out2 := plan_one(design, pf, k2)
 			if int(out2["built"]) > int(out["built"]):
 				out = out2
+		# A place of quarters whose common ground left some of its buildings without a plot is laid the next way its land allows; the fullest is kept.
+		var tried: Array = []
+		for _t in 3:
+			var short := Quarter.short_of(out["record"])
+			if short == 0:
+				break
+			tried.append(String((out["record"]["quarters"] as Array)[0]["lies"]))
+			var k3 := knobs.duplicate()
+			k3["_not_lying"] = tried.duplicate()
+			var out3 := plan_one(design, pf, k3)
+			var lies3 := String((out3["record"]["quarters"] as Array)[0]["lies"])
+			if Quarter.short_of(out3["record"]) < short:
+				out = out3
+			elif tried.has(lies3):
+				break                                        # no other way is left
+			else:
+				tried.append(lies3)
 		if (pf["hamlet"] as Dictionary).has("of"):
 			Quarter.name_it(rules_of(design), out["record"], pf["hamlet"], recs)
 		recs.append(out["record"])

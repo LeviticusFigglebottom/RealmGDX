@@ -432,9 +432,13 @@ static func _pick_weighted(cx: _Cx, w: Dictionary) -> String:
 
 # ------------------------------------------------------------------ the plan
 
+## Tests only: places as the planner leaves them, by the same sizes of things (they are in this file's data).
+static var tool_bare := false
+
+
 static func plan_all(design: RegionDesign) -> void:
 	var doc := data()
-	if doc.is_empty():
+	if doc.is_empty() or tool_bare:
 		return
 	if on_laid(design):
 		design.index_site_pads()                 # (what is set down there stands on the ground as laid: `clear`)

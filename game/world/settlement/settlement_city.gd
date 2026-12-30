@@ -862,7 +862,7 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	var place := {}                              # the space its houses leave (MarketPlace), in a country whose villages have shapes
 	if r.has("squares") and not MarketPlace.tool_off:
 		place = MarketPlace.space(g, tier, sh, r, ms, first, s, ent) if qr.is_empty() \
-			else Quarter.lay(g, r, qr, tier, qk, homes_n + work.size(), work.map(func(w4: Dictionary) -> String: return String(w4["type"])), ms, first, s, ent)
+			else Quarter.lay(g, r, qr, tier, qk, homes_n + work.size(), work.map(func(w4: Dictionary) -> String: return String(w4["type"])), ms, first, s, ent, knobs.get("_not_lying", []))
 		sq_rect = place["rect"]
 		if not qk.is_empty():
 			place["common"] = qk["common"]

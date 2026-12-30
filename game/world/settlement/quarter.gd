@@ -323,7 +323,7 @@ static func ground_m(ru: Dictionary, q: Dictionary, count: int) -> float:
 # ------------------------------------------------------------------ the reason of its form
 
 ## Why it lies as it does: the first reason of its kind (lands/quarter_ground.json) whose lie is there, for one in three the next.
-static func reason(r: Dictionary, q: Dictionary, lie: Dictionary, ways: int, has: Array, s: int, ent: int) -> String:
+static func reason(r: Dictionary, q: Dictionary, lie: Dictionary, ways: int, has: Array, s: int, ent: int, tried: Array = []) -> String:
 	var all: Dictionary = q.get("reasons", r["quarters"]["reasons"])
 	var li := lie.merged({"ways": ways})
 	var can: Array = []
@@ -332,16 +332,27 @@ static func reason(r: Dictionary, q: Dictionary, lie: Dictionary, ways: int, has
 			continue
 		if not can.has(id) and VillageShape.can(r["quarters"]["lays"][id], li):
 			can.append(id)
+	var fresh := can.filter(func(x0: String) -> bool: return not tried.has(x0))      # (what was tried already left some of its buildings without ground: short_of)
+	if not fresh.is_empty():
+		can = fresh
 	var own := can.filter(func(x: String) -> bool: return (all.get(q["kind"], []) as Array).has(x))
 	return String(own[1] if own.size() > 1 and RealmRng.draw_f01(s, ent, K_LAY, 0) > 0.67 else can[0])
 
 
+## How many of the buildings a place of quarters should have found no ground (its homes together count as one).
+static func short_of(rec: Dictionary) -> int:
+	var n := 0
+	for why: String in rec["misses"]:
+		n += int(why.begins_with("quarter_"))
+	return n if rec.has("quarters") else 0
+
+
 ## Its common ground by that reason, in the words of MarketPlace.space, and besides: lies (the reason), open (the way its open side
 ## looks, or zero), way (a lane from the road's end to it), row (the lane up the hill its homes stand on), back, gap.
-static func lay(g: SettlementCity.Ground, r: Dictionary, ru: Dictionary, tier: String, q: Dictionary, count: int, has: Array, ms: Array, first: Vector2, s: int, ent: int) -> Dictionary:
+static func lay(g: SettlementCity.Ground, r: Dictionary, ru: Dictionary, tier: String, q: Dictionary, count: int, has: Array, ms: Array, first: Vector2, s: int, ent: int, tried: Array = []) -> Dictionary:
 	var design := g.cx.design
 	var lie := VillageShape.lie(design, g.c)
-	var id := reason(r, q, lie, ms.size(), has, s, ent)
+	var id := reason(r, q, lie, ms.size(), has, s, ent, tried)
 	var by: Dictionary = r["quarters"]["lays"][id]
 	var h := SettlementCity._square_half(String((q["common"] as Array)[0]), 0)
 	var over := String(by["open"]) == "across"       # over the way goes what belongs to the fields there; a forge stays where it is worked
