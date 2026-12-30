@@ -1,4 +1,4 @@
-# Result 1230_030319_weapons-port3b_gt12 (complete, by GT12, 04:41 UTC)
+# Result 1230_030319_weapons-port3b_gt12 (complete, by GT12, 04:48 UTC)
 - branch: claude/prod-weapons-port-1229 @ 9bdfbfcab7; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
 - **13 pass, 9 not, 0 to come**; SCRIPT ERROR lines: 32; leak or orphan lines: 3
 
@@ -11,6 +11,8 @@
 **Not repeated, as the numbers are already known:** test_site_break SB9 (red in both runs on 3800ebd51c with the cures, and here) and test_valley_under_fire VF1, VF2 (three runs, the same figures each time).
 
 **test_db_boss_duels DD4:** one fight of the list is over too soon, cult_hierophant/parry in 13 s where 15 is the least. A narrow miss; runs once more alone.
+
+Alone: test_shut_door breaks off at the same place; test_tree_felling TF4 (walls on every side) red again; test_db_boss_duels DD4 red again, the same 13 s. None of them is load.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | beside at start |
 |---|---|---|---|---|---|---|

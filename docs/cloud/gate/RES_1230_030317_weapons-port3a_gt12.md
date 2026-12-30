@@ -1,10 +1,12 @@
-# Result 1230_030317_weapons-port3a_gt12 (complete, by GT12, 04:42 UTC)
+# Result 1230_030317_weapons-port3a_gt12 (complete, by GT12, 04:48 UTC)
 - branch: claude/prod-weapons-port-1229 @ 9bdfbfcab7; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
 - **13 pass, 9 not, 0 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 5
 
 **The game compiles again.** test_every_script_loads names one file only, a film tool: `tools/visual_audit/place_film.gd`, whose `_set(foe, me)` has the name of an engine method with another signature. Another name for that function should make the suite green. Not repeated: a parse error does not change by running it again.
 
 **Red twice, the second time alone, with the same numbers:** test_net_flask NF12, test_place_fight PF12 and PF13, test_big_foe_camera BC1 (nine foes; the hidden and outside counts are below), test_combat_brains BRAIN-08 (the skirmisher keeps 2.6 m where 3 to 4 is asked). So these are not load. Only test_combat_brains was there at the branch point with cloud-z-r29 (4ea5a3793e) and runs on it (row .on_base_4ea5a379); test_net_flask, test_place_fight and test_big_foe_camera came with the port and have no base.
+
+test_combat_brains is **green on the branch point 4ea5a3793e**: BRAIN-08 comes from this branch.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | beside at start |
 |---|---|---|---|---|---|---|
