@@ -1,13 +1,13 @@
-# Result 1230_180445_slopes-free6_gt4 (part, 18:34 UTC, 1 to come)
+# Result 1230_180445_slopes-free6_gt4 (part, 18:35 UTC, 1 to come)
 - branch: claude/prod-slopes-falls; run on 577316d8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 3 pass, 1 not green; SCRIPT ERROR 0
 
-**GT4 has all five on 577316d8e3.** Green: test_ledge (17 of 17), test_slip_out (0 fails). To come: test_falls_footing, test_house_back.
+**GT4 has all five on 577316d8e3.** Green: test_ledge (17 of 17), test_slip_out (0 fails), test_house_back (7 stair runs, 0 mantles). To come: test_falls_footing.
 
 **test_work_free: 5 FAILED,** beside free5 (d2952a25bf, GT11b: 4 FAILED):
 
 - **WF1, player: 4 of 9 notches, one fewer than on free5 (5 of 9).** The one that changed is the sixth: 1.80 there, 0.76 here. The other eight are the same to the third decimal.
-- **WF1, townsman: 8 of 9, red here** (the lone one listed: notch 1, way 2). It is not among GT11b's red lines for free5, as far as that page shows them.
+- **WF1, townsman: 8 of 9, red** (notch 1, way 2). New since free5: the four red there were the player and the three dungeons.
 - **WF3 crypt, barrow and sewer: red as before, "0 times against its walls":** the suite finds no place to stand at a wall there, so nobody was tried. From the first room's middle most of its looks to the sides see "nothing"; the row asks for more than 60 places. That reads as the suite's own finding of walls, not a climb.
 - Green: WF2 for both, WF3 the village and the falls' cliff (90 times each), the planted ones. 0 SCRIPT ERROR; 1298 s with two games beside.
 
