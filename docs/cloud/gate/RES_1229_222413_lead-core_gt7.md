@@ -1,7 +1,7 @@
 # RES 1229_222413_lead-core_gt7
-- **in work, 2 to go**, GT7, 2026-12-30 05:47 UTC. claude/cloud-z-r29 **6cde80064**, the core list, **part 5 of 6: rows 5, 11, 17 and so on, 182 rows, taken by GT7, 22:36 UTC, before everything else.** Each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). A red runs once more alone, then on 86ae59887d.
+- **in work, 1 to go**, GT7, 2026-12-30 05:49 UTC. claude/cloud-z-r29 **6cde80064**, the core list, **part 5 of 6: rows 5, 11, 17 and so on, 182 rows, taken by GT7, 22:36 UTC, before everything else.** Each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). A red runs once more alone, then on 86ae59887d.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **131 green, 24 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 22 suites.
+- **131 green, 24 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 23 suites.
 
 - My orders let me push to RES pages and STATUS_GT7 only, not to INBOX_Z: **every red stands here at the top the moment it is known.**
 - The repeats of the last seven reds run with one suite beside them (the 80 minutes of site_puzzles_by_hand), not quite alone, so that the answers come sooner; none of them has a row by the clock.
@@ -142,6 +142,9 @@
 - `test_struck_people` rc 0, 185 s, 0 SCRIPT ERROR, peak 4624 MB, 1 beside at start **green this time**
     - 86ae59887d (the owner's build): still to run
 - `test_playtest3_wave2` rc 1, 66 s, 0 SCRIPT ERROR, peak 6311 MB, 1 beside at start
+    - [FAIL] B1 :: killing a patron summons Watchman Rusk immediately even when he was away on patrol — rusk_present=false rusk_mode=away
+    - SUMMARY: 16/17 PASS, 1 FAIL
+- `test_playtest3_wave2` rc 1, 64 s, 0 SCRIPT ERROR, peak 6492 MB, 1 beside at start
     - [FAIL] B1 :: killing a patron summons Watchman Rusk immediately even when he was away on patrol — rusk_present=false rusk_mode=away
     - SUMMARY: 16/17 PASS, 1 FAIL
     - 86ae59887d (the owner's build): still to run
