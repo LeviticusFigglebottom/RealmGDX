@@ -199,6 +199,8 @@ func _acquaint(npc: int) -> void:
 	var a := crowd().agent(talking_key if talking_key != "" else _resident_key(npc)) if crowd() != null and st != null else null
 	if svc == null or a == null or not (sess is Object) or planted == "stranger":
 		return
+	if host is LivingValley and ValleyFamily.of(host).spouse_key(player_slot) == a.key:      # lane N: his wife, her husband
+		st.call(&"set_rel", npc, _player_person(), 700, 200, E.B_SPOUSE)
 	# By name only those who asked it over a drink, a lesson or a bed; to everybody else he is the wayfarer.
 	var hero := PlayerWords.hero_name(player_slot).get_slice(" ", 0)
 	var named := hero != "" and not PlayerWords.is_internal(hero) and TownMemory.of(sess as Object).has_name(player_slot, _here_sid(), a.name)
@@ -235,6 +237,8 @@ func _decorate(resp_in: Dictionary, opening: bool) -> Dictionary:
 	resp = ValleyHamlets.decorate(host, player_slot, _cur, talking_key, resp, opening)   # cloud MQ: what is going on here
 	resp = WeWeatherLife.talk_row(host, resp)          # cloud WE: they can be asked what the weather will do
 	resp = ValleySchools.decorate(self, resp)          # cloud SK: whoever teaches can be asked to
+	if host is LivingValley:                           # lane N: "Court ...", from the second talk on; "Our family"
+		resp = ValleyFamily.of(host).decorate_country(self, resp, not bool(_service().call(&"is_first_meeting", _player_person(), npc)))
 	if opening and bool(resp.get("grave", false)):     # (the matter's own book says so, and has seen to the greeting: ValleyHamlets.decorate)
 		b["said"]["grave:" + talking_key] = true
 		_keep_back(held, npc, opened, resp["lines"])
@@ -454,6 +458,8 @@ func _scene_choice(choice: String) -> Dictionary:
 		return WeWeatherLife.talk_choice(self, host, a != null and a.age == WeWeatherLife.ELDER)
 	if choice == ValleySchools.ASK:                    # cloud SK
 		return ValleySchools.talk_choice(self)
+	if choice.begins_with("family:"):                  # lane N
+		return ValleyFamily.of(host).talk_choice(self, choice) if host is LivingValley else {}
 	var hm := ValleyHamlets.answer(host, player_slot, _cur, talking_key, choice, last_response)   # cloud MQ
 	if not hm.is_empty():
 		return hm
