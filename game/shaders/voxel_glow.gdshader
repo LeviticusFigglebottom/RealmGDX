@@ -23,12 +23,14 @@ const vec3 LEAD = vec3(0.030, 0.027, 0.024);
 
 varying vec3 at;
 varying flat float glazed;
+varying flat float side;                  // which side of the pane this face is (PaneSides): 1 the room's, 0 the street's, -1 nobody said
 varying flat vec3 face;
 
 void vertex() {
 	at = VERTEX;
 	face = abs(NORMAL);
 	glazed = abs(UV.y - PANE) < 0.5 ? 1.0 : 0.0;
+	side = UV.y > PANE + 0.1 ? 1.0 : (UV.y < PANE - 0.1 ? 0.0 : -1.0);
 }
 
 void fragment() {
@@ -45,8 +47,8 @@ void fragment() {
 		vec2 cover = clamp((half_w - d) / w + 0.5, 0.0, 1.0) * min(vec2(1.0), 2.0 * half_w / w + step(w, vec2(2.0 * half_w)));
 		vec3 eye = CAMERA_POSITION_WORLD;
 		vec3 spot = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
-		float inside = 0.0;
-		for (int i = 0; i < 4; i++) {
+		float inside = max(side, 0.0);
+		for (int i = 0; i < 4 && side < 0.0; i++) {
 			inside = max(inside, within[i].w * step(distance(within[i].xyz, eye), 3.0) * (1.0 - smoothstep(within_far[i], within_far[i] + 3.0, distance(spot, eye))));      // (VoxelOverworld.pane_within has the same)
 		}
 		// From outside the leading is seen from across a square; past that a window is one calm dark pane.

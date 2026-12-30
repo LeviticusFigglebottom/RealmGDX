@@ -1922,15 +1922,21 @@ func _follow_the_night() -> void:
 ## light comes from. The glass cannot know which side the eye is on, so each local camera under a roof between walls is told to the
 ## glow shader (`within`: where it is, and how far it has come in, 0 to 1).
 const WITHIN_MAX := 4
-const WITHIN_FADE_S := 0.35
+const WITHIN_FADE_S := 0.12           # who walks through a door sees the glass change, and no longer than this
+const WITHIN_ASK_M := 0.04             # an eye that has moved so far is asked again, in the same frame
+const WITHIN_HOLD_S := 0.2             # ... and what it was answered stands so long: on a threshold it does not flicker
+const WITHIN_NEW_S := 1.0              # after a load or a cut the walls may still be coming: what is learnt in that time is so at once
 const WITHIN_UP_M := 24.0          # over a stair one looks up to the rafters, in a temple higher still
 const WITHIN_SIDE_M := 11.0        # ... or once and a half the height over him: a great hall is wide
 const WITHIN_CUT_M := 1.2          # an eye that is so much further on in one frame has not walked there: the picture was cut
-static var within_planted := ""    # faults for test_panes_from_within: "slow" (a cut is seen a quarter second late), "low" (no rafters)
+static var within_planted := ""    # faults for test_panes_from_within: "slow" (a cut is seen a quarter second late), "low" (no rafters), "walk" (asked every quarter second only, and slow to change)
 var _within: Array[Vector4] = []
 var _within_goal: Array[float] = []
 var _within_far: Array[float] = []       # how far off a pane of the same room can be
 var _within_at: Array[Vector3] = []      # where each eye was a frame ago
+var _within_asked: Array[Vector3] = []   # where it was when it was last asked
+var _within_held: Array[float] = []      # s since its answer changed
+var _within_new: Array[float] = []       # s since it came here by a cut
 
 
 func _within_step(dt: float, look: bool) -> void:
@@ -1947,6 +1953,9 @@ func _within_step(dt: float, look: bool) -> void:
 		_within_goal.pop_back()
 		_within_far.pop_back()
 		_within_at.pop_back()
+		_within_asked.pop_back()
+		_within_held.pop_back()
+		_within_new.pop_back()
 	for i in n:
 		var cut := i >= _within.size() or (eyes[i].distance_to(_within_at[i]) > WITHIN_CUT_M and within_planted != "slow")
 		if i >= _within.size():
@@ -1954,17 +1963,27 @@ func _within_step(dt: float, look: bool) -> void:
 			_within_goal.append(0.0)
 			_within_far.append(WITHIN_SIDE_M)
 			_within_at.append(eyes[i])
+			_within_asked.append(eyes[i])
+			_within_held.append(9.0)
+			_within_new.append(0.0)
 		_within_at[i] = eyes[i]
-		if not (look or cut):
+		_within_held[i] += dt
+		_within_new[i] = 0.0 if cut else _within_new[i] + dt
+		var fresh := cut or (_within_new[i] < WITHIN_NEW_S and within_planted != "slow")
+		if not (look or fresh or (eyes[i].distance_to(_within_asked[i]) > WITHIN_ASK_M and within_planted == "")):
 			continue
+		_within_asked[i] = eyes[i]
 		var far := room_of(eyes[i])
-		_within_goal[i] = 1.0 if far > 0.0 else 0.0
+		var goal := 1.0 if far > 0.0 else 0.0
+		if goal != _within_goal[i] and (fresh or _within_held[i] >= WITHIN_HOLD_S):
+			_within_goal[i] = goal
+			_within_held[i] = 0.0
 		if far > 0.0:
 			_within_far[i] = far
-		_within[i] = Vector4(eyes[i].x, eyes[i].y, eyes[i].z, _within_goal[i] if cut else _within[i].w)
+		_within[i] = Vector4(eyes[i].x, eyes[i].y, eyes[i].z, _within_goal[i] if fresh else _within[i].w)
 		moved = true
 	for i in _within.size():
-		var w := move_toward(_within[i].w, _within_goal[i], dt / WITHIN_FADE_S)
+		var w := move_toward(_within[i].w, _within_goal[i], dt / (WITHIN_FADE_S if within_planted != "walk" else 0.35))
 		if w != _within[i].w:
 			_within[i].w = w
 			moved = true
