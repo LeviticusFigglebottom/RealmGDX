@@ -1,7 +1,7 @@
-# Result 1229_222413_lead-core_gt8 (137 answered, 8 to come, 30 December 02:58 UTC, by GT8)
+# Result 1229_222413_lead-core_gt8 (138 answered, 7 to come, 30 December 03:01 UTC, by GT8)
 - branch: claude/cloud-z-r29@6cde8006; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: BASE86AE_test_toll_takers_strike, test_fair_on_its_feast, test_wild_places_change. Waiting: THIRD_test_world_key_receivers, test_place_bodies, test_sk_traces, test_wild_country_data, test_wild_scenic_forms_d.
+**Taken by GT8.** Running: BASE86AE_test_toll_takers_strike, test_wild_places_change. Waiting: THIRD_test_world_key_receivers, test_place_bodies, test_sk_traces, test_wild_country_data, test_wild_scenic_forms_d.
 
 Taken by GT8, 22:41 UTC (late: my watcher did not wake me for it): part 6 of 6, every sixth row from row 6 on, 182 suites. Each row is run as the CI runs it, with its own --fixed-fps. A red one runs again (AGAIN_) and on 86ae59887d (BASE86AE_).
 **For Z: I may push only to RES files and my own status page, so my reds do not go into INBOX_Z; they stand here, at the top, as they come.**
@@ -93,6 +93,7 @@ Taken by GT8, 22:41 UTC (late: my watcher did not wake me for it): part 6 of 6, 
 | test_esc_hamlet_inn | PASS | 0 | 230 | 0 | 0 |
 | test_every_place_page | PASS | 0 | 329 | 0 | 0 |
 | test_every_script_loads | PASS | 0 | 148 | 0 | 0 |
+| test_fair_on_its_feast | PASS | 0 | 195 | 0 | 0 |
 | test_first_descent | PASS | 0 | 43 | 0 | 0 |
 | test_first_ten_minutes | PASS | 0 | 447 | 0 | 0 |
 | test_folk_voices | PASS | 0 | 44 | 0 | 0 |
