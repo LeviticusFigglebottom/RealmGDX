@@ -1,6 +1,6 @@
-# Result 1230_084928_weapons-port6a_gt4 (part, 09:34 UTC, 7 to come)
+# Result 1230_084928_weapons-port6a_gt4 (part, 09:37 UTC, 6 to come)
 - branch: claude/prod-weapons-port-1229; run on 185da893, a5859c32, a5859nok; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 6 pass, 5 not green; SCRIPT ERROR 1
+- 6 pass, 6 not green; SCRIPT ERROR 1
 
 **Red: test_place_fight PF12 and PF13**, three rows that belong together: "he sees the hero before the drop, and that is told", "his boot is meant to put him over", "driven over, he is hurt by the height" (nothing happened in the 420 steps). The bandit stops at (-47.23, 11.5, 137.09), 1.7 m from the hero, still in `chase`, and never comes near enough to strike. **My first suspect is withdrawn:** without d0a61c7775's four new lines in place_danger.keeps the same three rows are red, the bandit stopping at the very same spot, and "he does not walk off it" goes red too: those lines do what they should. The cause lies elsewhere; the run on 185da893 (before the merge) will say whether the merge brought it.
 
@@ -25,6 +25,7 @@
 | test_shut_door | - | RED (exit 1) | 375 | 4.3 | 0 | - | a5859c32 |
 | test_place_fight without the four new lines of place_danger.keeps | --fixed-fps 60 | RED (exit 1) | 284 | 4.4 | 0 | - | a5859nok |
 | test_shut_door on 185da893, before the merge | - | RED (exit 1) | 285 | 4.6 | 0 | - | 185da893 |
+| test_place_fight on 185da893, before the merge | --fixed-fps 60 | RED (exit 1) | 238 | 4.4 | 0 | - | 185da893 |
 
 test_place_fight, the failing lines:
 ```
@@ -73,4 +74,12 @@ test_shut_door on 185da893, before the merge, the failing lines:
 SUMMARY: 22/29 PASS, 7 FAIL
 ```
 
-To come: test_site_break, test_tree_felling, test_place_fight, once more, test_place_fight on 185da893, before the merge, test_net_flask on 185da893, before the merge, test_net_flask, once more, test_shut_door with one condition more in dungeon_bestiary (trial)
+test_place_fight on 185da893, before the merge, the failing lines:
+```
+CHECK FAIL PF12 he does not walk off it [(-47.23384, 11.25, 135.2521), (-51.05878, 5.737162, 133.4563)]
+CHECK FAIL PF12 he sees the hero before the drop, and that is told 
+CHECK FAIL PF12 his boot is meant to put him over 
+CHECK FAIL PF13 driven over, he is hurt by the height [5.50359487533569, 0.0, {  }]
+```
+
+To come: test_site_break, test_tree_felling, test_place_fight, once more, test_net_flask on 185da893, before the merge, test_net_flask, once more, test_shut_door with one condition more in dungeon_bestiary (trial)
