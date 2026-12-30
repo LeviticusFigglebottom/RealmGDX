@@ -134,6 +134,7 @@ func _book_on_the_counter(at: Dictionary) -> void:
 	var book := ValleyTeachers._book_of(lv)
 	var got := {"none": [], "laid": [], "planted": [], "read": []}
 	var want := {"none": [], "laid": []}
+	var lost: Array[String] = []
 	for id: String in at:
 		var site := id.get_slice(":", 1)
 		var kid := "home_keeper:" + site
@@ -148,6 +149,8 @@ func _book_on_the_counter(at: Dictionary) -> void:
 		want["none"].append(kid)
 		want["laid"].append(id)
 		got["none"].append(String(_key().get("id", "")))
+		if got["none"].back() != kid:
+			lost.append("%s from %s: %s" % [id, from, lv.interact_candidates().map(func(c: Dictionary) -> Array: return [c["id"], c.get("piece", ""), c["pos"], c.get("bias_deg", 0.0)])])
 		shelves[site + ":counter"] = [BOOK]
 		got["laid"].append(String(_key().get("id", "")))
 		HomeVisits.planted_no_book = true
@@ -160,7 +163,7 @@ func _book_on_the_counter(at: Dictionary) -> void:
 		mine["read"] = before
 		shelves.erase(site + ":counter")
 	u.check(not (want["laid"] as Array).is_empty() and got["laid"] == want["laid"], "KL8 an unread book on the counter he looks at has the key, at %d counters" % (want["laid"] as Array).size(), got)
-	u.check(got["none"] == want["none"] and got["read"] == want["none"], "KL8 without a book, or with one he has read, the keeper has it", got)
+	u.check(got["none"] == want["none"] and got["read"] == want["none"], "KL8 without a book, or with one he has read, the keeper has it", [lost, got])
 	u.check(got["planted"] != want["laid"], "KL8 planted: the book counts for nothing, the keeper has the key", got["planted"])
 
 
