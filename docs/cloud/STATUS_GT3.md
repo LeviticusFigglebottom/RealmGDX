@@ -1303,3 +1303,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 18:49 UTC: heartbeat (running: 1230_174953_motion_gt3 test_out_of_the_water, 1230_183535_worldgen_gt3 zz_plan_dump.part2, 1230_183309_worldgen_gt3 zz_plan_dump.part1; 37 waiting)
 - 2026-12-30 19:05 UTC: GT3 takes 1230_190413 (3e76960e): the import and every_script_loads first.
 - 2026-12-30 19:08 UTC: heartbeat (running: 1230_185109_people_gt3 test_first_evening_keys_room, 1230_185109_people_gt3 test_town_dead; 2 waiting)
+- 2026-12-30 19:26 UTC: heartbeat (running: 1230_190413_worldgen_gt3 test_towns_on_river, 1230_190413_worldgen_gt3 test_culture_forms, 1230_190413_worldgen_gt3 test_quarter_things; 16 waiting)
