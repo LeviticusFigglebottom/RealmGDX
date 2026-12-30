@@ -1,10 +1,10 @@
-# Result 1230_idle_z-r29-full_gt11b (part, 22 to come, 06:37 UTC, by GT11's second session)
+# Result 1230_idle_z-r29-full_gt11b (part, 25 to come, 06:38 UTC, by GT11's second session)
 - branch: claude/cloud-z-r29 @ 8622dc8d71; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
 - first runs: **23 pass, 4 not**; SCRIPT ERROR lines, all runs: 1
 
 Nobody asked for this; any request goes before it. Of what the profile full has beyond core (420 suites): rows 150 to 194 by the alphabet, up to where GT8 begins. Rows 96 to 149 are free, and those after GT10's last (test_ripples_headless) up to GT13's. A red runs once more alone, then on 6cde8006 or 86ae5988.
 
-Still to come: test_launcher, test_live_play_fixes_b, test_living_valley_integrated, test_m14_ship_quality, test_m5_structures_integrated, test_m7_structures_integrated, test_m8_integrated, test_m8_town_structures_integrated, test_m9_magic_combat_integrated, test_m_battle_live, test_m_council_save, test_m_deeds_live, test_m_economy_live, test_m_manor_live, test_m_p5_day_slices, test_m_rank_verbs_live, test_m_realm_watch_valley, test_m_warband_live, test_manor_estates_integrated, test_map_rim, test_market_auctions_integrated, test_measured_ride
+Still to come: test_launcher, test_live_play_fixes_b, test_living_valley_integrated, test_m14_ship_quality~on86ae5988, test_m5_structures_integrated, test_m5_structures_integrated~on86ae5988, test_m7_structures_integrated, test_m7_structures_integrated~on86ae5988, test_m8_integrated, test_m8_town_structures_integrated, test_m9_magic_combat_integrated, test_m9_magic_combat_integrated~on86ae5988, test_m_battle_live, test_m_council_save, test_m_deeds_live, test_m_economy_live, test_m_manor_live, test_m_p5_day_slices, test_m_rank_verbs_live, test_m_realm_watch_valley, test_m_warband_live, test_manor_estates_integrated, test_map_rim, test_market_auctions_integrated, test_measured_ride
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -22,6 +22,7 @@ Still to come: test_launcher, test_live_play_fixes_b, test_living_valley_integra
 | test_m12_landplan_integrated | 8622dc8d71 | pass | 80 | 3.1 | 0 | 0 | 2 |
 | test_m13_depth_integrated | 8622dc8d71 | pass | 42 | 3.1 | 0 | 0 | 2 |
 | test_m14_ship_quality | 8622dc8d71 | RED | 37 | 3.1 | 0 | 1 | 2 |
+| test_m14_ship_quality (run 2, beside 1) | 8622dc8d71 | RED | 40 | 3.1 | 0 | 1 | 1 |
 | test_m4_structures_in_game | 8622dc8d71 | pass | 136 | 3.1 | 0 | 0 | 2 |
 | test_m4_surfaces_and_dungeon | 8622dc8d71 | pass | 117 | 3.5 | 0 | 0 | 2 |
 | test_m5_dungeons_integrated | 8622dc8d71 | pass | 112 | 3.5 | 0 | 0 | 2 |
@@ -42,6 +43,16 @@ FAIL [a11y.gamepad_menu_13_of_13]
 --- last lines
 FAIL [a11y.gamepad_menu_13_of_13]
 MIN_SPEC_SUMMARY: chron=0.01ms/d vox_mesh=10.62ms vox_col=2.62ms sched1280=0.49ms skins13=45.4ms foley_avg=16.1ms orphans=0 rids=0
+M14_SHIP_QUALITY_DIGEST: 376680573778963ea590e2e1509f1811c7abc313fb50eb662a32b5ac18295943
+M14_SHIP_QUALITY_TESTS: passed=234 failed=1 master_digest=376680573778963ea590e2e1509f1811c7abc313fb50eb662a32b5ac18295943
+```
+
+### test_m14_ship_quality, run 2: RED (exit 1)
+```
+FAIL [a11y.gamepad_menu_13_of_13]
+--- last lines
+FAIL [a11y.gamepad_menu_13_of_13]
+MIN_SPEC_SUMMARY: chron=0.03ms/d vox_mesh=14.87ms vox_col=3.82ms sched1280=0.83ms skins13=51.5ms foley_avg=17.0ms orphans=0 rids=0
 M14_SHIP_QUALITY_DIGEST: 376680573778963ea590e2e1509f1811c7abc313fb50eb662a32b5ac18295943
 M14_SHIP_QUALITY_TESTS: passed=234 failed=1 master_digest=376680573778963ea590e2e1509f1811c7abc313fb50eb662a32b5ac18295943
 ```
