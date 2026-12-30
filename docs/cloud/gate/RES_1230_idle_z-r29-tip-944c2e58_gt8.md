@@ -1,7 +1,7 @@
-# Result 1230_idle_z-r29-tip-944c2e58_gt8 (8 answered, 3 to come, 30 December 14:01 UTC, by GT8)
+# Result 1230_idle_z-r29-tip-944c2e58_gt8 (9 answered, 2 to come, 30 December 14:10 UTC, by GT8)
 - branch: claude/cloud-z-r29@944c2e58; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: test_save_behind_play. Waiting: CURED_48c5fc53_run1_test_another_ground, CURED_48c5fc53_run2_test_another_ground.
+**Taken by GT8.** Running: nothing. Waiting: CURED_48c5fc53_run1_test_another_ground, CURED_48c5fc53_run2_test_another_ground.
 
 **Begun before Z asks (cloud-z-r29 first).** 944c2e58 is ca5d25ea (GT8: seven green there, RES_1230_idle_z-r29-tip-ca5d25ea) and SLOPES' load of an old journey: what that reaches, saves and the map. Taken by GT8, 13:40 UTC: test_another_ground test_save_released_formats test_map_old_save test_two_journeys test_load_paths test_continue_there test_save_behind_play test_known_land.
 
@@ -16,6 +16,7 @@
 | test_known_land | PASS | 0 | 1 | 0 | 0 |
 | test_load_paths | PASS | 0 | 47 | 0 | 0 |
 | test_map_old_save | PASS | 0 | 221 | 0 | 0 |
+| test_save_behind_play | PASS | 0 | 1014 | 0 | 0 |
 | test_save_released_formats | PASS | 0 | 56 | 0 | 0 |
 | test_two_journeys | PASS | 0 | 324 | 0 | 0 |
 
@@ -60,6 +61,10 @@ LOAD_PATHS passed=7 failed=0 (3688 ms)
 ```
 
 **test_map_old_save** (rc=0, 221 s)
+```
+```
+
+**test_save_behind_play** (rc=0, 1014 s)
 ```
 ```
 
