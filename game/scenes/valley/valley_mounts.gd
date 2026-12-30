@@ -75,7 +75,9 @@ var master_path: Array[Vector3] = [] # the waypoints (world, on the ground) Maud
 var _lantern: HungLanternT = null    # prod-first-look: the light on the stable's bracket
 var talk_asked: Dictionary = {}      # "slot:topic" -> times asked (which of her lines comes next)
 var _master_goal := ""
+const DRAINS: Array[int] = [Field.Mat.SAND, Field.Mat.GRAVEL, Field.Mat.SCREE]      # rain runs through it: no mud there
 var _last_surface := -1
+var hoof_lies := &""                 # what lay on the ground hoof_ground() was last asked of (WeatherActs.lies), "" on what is laid, in water and on ice
 var _audio_bridge: WorldAudioBridge = null
 var _we_ice: ValleyWeIce = null
 var _host_cached: Node = null
@@ -580,6 +582,16 @@ func ground_kind(p: Vector3, on_road := false) -> StringName:
 		VoxelPalette.Surface.MUD:
 			return &"mud"
 	return &"dirt"
+
+
+## ... and as a hoof is heard on it (HorseVoice): no mud where the ground drains, as under a foot (PeopleVoice.ground_at), and `hoof_lies` told.
+func hoof_ground(p: Vector3, on_road := false) -> StringName:
+	var kind := ground_kind(p, on_road)
+	var soft := kind == &"mud" or _last_surface in [int(VoxelPalette.Surface.GRASS), int(VoxelPalette.Surface.LEAF), int(VoxelPalette.Surface.SOIL)]
+	hoof_lies = WeatherActs.lies(_session()) if soft else &""
+	if kind == &"mud" and hoof_lies == WeatherActs.LIES_MUD and world != null and world.ground_mat_at(p.x, p.z) in DRAINS:
+		return &"dirt"
+	return kind
 
 
 ## Wet ground raises no dust: water, mud, or rain (or snow) falling now.
@@ -2161,7 +2173,7 @@ func pasture(hb: HorseBody) -> String:
 		var a := TAU * float(i) / 12.0
 		var q := p + Vector3(sin(a), 0.0, cos(a)) * (3.0 if i % 2 == 0 else 7.0)
 		q.y = terrain.ground_y(q.x, q.z)
-		if ground_kind(q, terrain.on_road(q.x, q.z)) == &"turf":
+		if ground_kind(q, terrain.on_road(q.x, q.z)) == &"turf" and not (_last_surface == int(VoxelPalette.Surface.SOIL) and WeatherActs.lies(_session()) == WeatherActs.LIES_DAMP):      # (damp earth is only soft, no grass grows on it)
 			turf += 1
 	return "grass" if turf >= 5 else "bare"
 

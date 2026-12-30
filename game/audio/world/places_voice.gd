@@ -9,6 +9,7 @@ extends Node
 ##     hunts they stop, and come back slowly. Calls go through the SoundBank's pool, so the mix desk and the gauge see them.
 ##   - Outside is the Ambience bus (its low pass closes behind walls), inside the SFX bus: rain on the roof, the hearth.
 ##     Both effects of the Ambience bus are the SpatialAcousticsDirector's, lent to this layer; its captions go on.
+##   - Waterfalls stand where they are (falls_voice.gd): a broad crash near by, a low roar over the land, at most two at once.
 ## While this layer lives the old bed (WorldAudioBridge.set_biome_ambience) and NatureVoice's birds are silent.
 
 ## Lightning somewhere: how far (metres) and in which direction. The thunder follows by itself. A picture of the flash may
@@ -57,6 +58,7 @@ var loops: Array[Loop] = []
 var singers: Array[Singer] = []
 var played: Array = []                     # the last calls [cue, place, s] (tests, the gauge)
 var strikes := 0
+var falls: FallsVoice = null
 var _t := 0.0
 var _think := 0.0
 var _threshold := 0.0                      # s left of a step over a threshold: the old place goes quickly
@@ -100,6 +102,10 @@ func setup(p_ws: WorldSound) -> void:
 		l.player.volume_db = -80.0
 		add_child(l.player)
 		loops.append(l)
+	falls = FallsVoice.new()
+	falls.name = "Falls"
+	add_child(falls)
+	falls.setup(rule, OUT_BUS)
 	_take_room()
 
 
@@ -134,6 +140,7 @@ func tick(dt: float, f: SoundFacts) -> void:
 		_think = THINK_S
 		_consider(f)
 	_slew(dt)
+	_fall(dt, f)
 	_sing(dt, f)
 	_storm(dt, f)
 	_echo(dt, f)
@@ -315,6 +322,27 @@ func _slew(dt: float) -> void:
 			l.layer = ""
 			continue
 		l.player.volume_db = linear_to_db(maxf(a, 0.0001))
+
+
+## The falls near him. Their two files are asked for when the first fall comes into his country, not before.
+func _fall(dt: float, f: SoundFacts) -> void:
+	if x.is_empty() or f.falls.is_empty() and falls.heard().is_empty():
+		return
+	var s: Array[AudioStream] = []
+	var g: Array[float] = []
+	var under := rule.is_under(place)
+	for key: String in [FallsVoice.NEAR, FallsVoice.FAR]:
+		var path := _path((rule.layers[key] as PlacesRule.Row).cue)
+		if not _streams.has(path):
+			_ask(path)
+		s.append(_streams.get(path) as AudioStream)
+		g.append(0.0 if under else rule.layer_level(key, x, f.season, f.weather, false))
+	if s.has(null):
+		_collect()
+	var was := falls.heard()
+	falls.tick(dt, f, Vector2(g[0], g[1]), s[0], s[1])
+	if falls.heard().size() > was.size():
+		_tell((rule.layers[FallsVoice.FAR] as PlacesRule.Row).cue, OUT_BUS)
 
 
 ## The gauge that logs what a session plays listens to the bank; the loops are told to it as they begin.
@@ -553,4 +581,4 @@ func row() -> Dictionary:
 		if l.layer != "":
 			on[l.layer] = snappedf(linear_to_db(maxf(l.weight * l.level, 0.0001)), 0.1)
 	return {"place": place, "air": air, "loops": on, "singers": singers.map(func(s: Singer) -> String: return s.call), "shut": snappedf(shut, 0.01), "hush": snappedf(hush, 0.01),
-		"wet": snappedf(_space[2], 0.01), "room_wet": snappedf(_space[3], 0.01)}
+		"falls": falls.row(), "wet": snappedf(_space[2], 0.01), "room_wet": snappedf(_space[3], 0.01)}

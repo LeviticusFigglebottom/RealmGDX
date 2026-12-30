@@ -283,6 +283,22 @@ def river(n: int, r: Rng) -> np.ndarray:                      # broad and slow: 
     return y + 0.7 * b / np.std(b) * 0.5 + 0.12 * noise(n, r, "white", 2500, 8000)
 
 
+def falls_near(n: int, r: Rng) -> np.ndarray:                 # a river that comes down on stone, a few strides off: no single drop, a wall of them
+    y = 0.9 * noise(n, r, "brown", 55, 420, 0.7) * slow(n, r, 0.4, 0.8, 1.0)[:, None]            # the weight of it in the pool
+    for _ in range(7):                                         # it does not fall in one sheet: strands that thicken and thin, each where it lands
+        pan, lo = r.uniform(-0.9, 0.9), r.uniform(280, 900)
+        s = noise(n, r, "pink", lo, lo * r.uniform(5, 9), 0.0)[:, 0] * slow(n, r, r.uniform(0.7, 2.2), 0.35, 1.0)
+        y += 0.42 * s[:, None] * np.array([math.sqrt(0.5 * (1 - pan)), math.sqrt(0.5 * (1 + pan))])[None, :] * math.sqrt(2.0)
+    b = spray(n, r, [ping(r.uniform(140, 620), r.uniform(0.02, 0.06), r, 0.5) for _ in range(26)], 110, slow(n, r, 0.6, 0.5, 1))      # air beaten under and coming up
+    h = noise(n, r, "white", 3200, 11000, 0.95) * slow(n, r, 0.35, 0.6, 1.0)[:, None]                                                    # the spray
+    return y + 0.4 * b / np.std(b) + 0.2 * h
+
+
+def falls_far(n: int, r: Rng) -> np.ndarray:                  # the same from a mile of meadow away: air and ground have kept all but the roar
+    y = noise(n, r, "brown", 60, 520, 0.45) * slow(n, r, 0.22, 0.82, 1.0)[:, None] + 0.25 * noise(n, r, "pink", 200, 800, 0.5) * slow(n, r, 0.5, 0.6, 1.0)[:, None]
+    return hall(y, 1.8, 0.35, r, 900.0, 0.03)
+
+
 def fountain(n: int, r: Rng) -> np.ndarray:                   # the spring of the oasis: thin, bright, close
     b = spray(n, r, [ping(r.uniform(700, 2600), r.uniform(0.008, 0.028), r, 0.7) for _ in range(30)], 85, slow(n, r, 0.8, 0.5, 1))
     return b / np.std(b) + 0.35 * noise(n, r, "white", 1800, 9000) + 0.2 * noise(n, r, "pink", 300, 900)
@@ -808,6 +824,8 @@ LOOPS: dict[str, tuple] = {
     "marsh": (28.0, -30, marsh, "marsh gas bubbling up through standing water"),
     "mangrove": (24.0, -29, mangrove, "tide between mangrove roots, snapping shrimps, mud that pops"),
     "river": (16.0, -28, river, "a broad slow river from its bank"),
+    "falls_near": (23.6, -23, falls_near, "a waterfall from its foot: a broad crash with spray"),
+    "falls_far": (37.4, -26, falls_far, "a waterfall over the land: a low dull roar"),
     "fountain": (13.6, -29, fountain, "a spring that runs into a basin"),
     "drips": (30.0, -33, drips, "drops falling from wet leaves"),
     "crickets": (22.5, -31, crickets, "crickets of a cool night"),

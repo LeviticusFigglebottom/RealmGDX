@@ -1,0 +1,10 @@
+{
+ "rows": [
+  {"cue": "pl_falls_near", "db": 8.9, "reach": 320, "at_m": 6, "beside": ["music", "rain"], "why": "the home valley's fall from its foot, beside any music (db brings the pool's law to what FallsVoice.level says there: 1.1 dB)"},
+  {"cue": "pl_falls_far", "db": 19.1, "reach": 320, "at_m": 60, "beside": ["music", "rain"], "music": "wild", "why": "the same over the meadow, in the rain too (db brings the pool's law to what FallsVoice.level says there: -10.3 dB)"},
+  {"cue": "pl_falls_far", "db": 21.7, "reach": 320, "at_m": 100, "beside": ["music", "rain"], "music": "home", "why": "the roar that leads him there, from the village's edge (db brings the pool's law to what FallsVoice.level says there: -13.6 dB)"},
+  {"cue": "pl_falls_far", "db": 24.9, "reach": 320, "at_m": 150, "beside": ["music", "rain"], "music": "wild", "why": "the roar that leads him there, from farther off (db brings the pool's law to what FallsVoice.level says there: -16.2 dB)"},
+  {"cue": "pe_pull_mud", "db": 7.3, "reach": 12, "at_m": 4, "beside": ["music", "rain"], "music": "wild", "why": "in the rain that makes the mud: mud lets go of his own foot; the lens stands 4 m behind (its class and unit in people.json)"},
+  {"cue": "pe_step_water_common", "db": -1.9, "reach": 12, "at_m": 4, "beside": ["music"], "music": "wild", "why": "the water in slush under his step (its class and unit in people.json)"}
+ ]
+}

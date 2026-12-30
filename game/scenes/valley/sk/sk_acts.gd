@@ -28,7 +28,7 @@ const NODE_NAME := "SkActs"
 const HAND_REACH_M := 1.35
 const DIRT_REACH_M := 2.4
 const HAND_ARC_COS := 0.6
-const SOFT: Array[StringName] = [&"turf", &"dirt"]
+const SOFT: Array[StringName] = [&"turf", &"dirt", &"mud"]
 ## The set point: how far off the body it stands, how still he must be, what a man running onto it costs his arms.
 const POINT_M := 2.0
 const POINT_COS := 0.82

@@ -118,7 +118,7 @@ func _read_manifest() -> void:
 
 
 static func _first(cue: String) -> int:
-	return 0 if cue.begins_with("pe_hit") or cue.begins_with("pe_weight") else (1 if cue.begins_with("pe_step") or cue.begins_with("pe_land") or cue.begins_with("pe_run") else 2)
+	return 0 if cue.begins_with("pe_hit") or cue.begins_with("pe_weight") else (1 if cue.begins_with("pe_step") or cue.begins_with("pe_land") or cue.begins_with("pe_run") or cue.begins_with("pe_pull") else 2)
 
 
 # ------------------------------------------------------------------ the files, on the loader's threads
@@ -489,13 +489,16 @@ func _hero_step(what: String, ground: String, pos: Vector3, slot: int, ctx: Dict
 	var fast := actor is RigActor and is_instance_valid(actor) and (actor as RigActor).sprint
 	var weight := String(ears.load.get("weight", "common"))
 	if what == "land":
-		if not has_base("pe_land_" + gr):
+		if not has_base("pe_land_" + _trodden(gr)):
 			return {}
-		return _own(play(&"hero_step", "pe_land_" + gr, pos, {"key": "land:%d" % slot, "db": 2.0 if weight == "heavy" else 0.0, "slot": slot, "pitch": 0.94 if weight == "heavy" else 1.0}))
-	var base := _step_base(gr, weight, fast)
+		var down := play(&"hero_step", "pe_land_" + _trodden(gr), pos, {"key": "land:%d" % slot, "db": 2.0 if weight == "heavy" else 0.0, "slot": slot, "pitch": 0.94 if weight == "heavy" else 1.0})
+		_wet(down, gr, pos, "land:%d" % slot, weight, slot)
+		return _own(down)
+	var base := _step_base(_trodden(gr), weight, fast)
 	if not has_base(base):
 		return {}
-	var r := play(&"hero_step", base, pos, {"key": "hero:%d" % slot, "db": (float(st.get("crouch_db", -6.0)) if low else 0.0) + _damp_db(gr), "slot": slot, "pitch": (0.95 if weight == "heavy" else 1.0) if fast else 1.0})
+	var r := play(&"hero_step", base, pos, {"key": "hero:%d" % slot, "db": (float(st.get("crouch_db", -6.0)) if low else 0.0) + _damp_db(gr), "slot": slot, "pitch": ((0.95 if weight == "heavy" else 1.0) if fast else 1.0) * _damp_pitch(gr)})
+	_wet(r, gr, pos, "hero:%d" % slot, weight, slot, low)
 	_gear(String(ears.load.get("gear", "")), pos, 900000 + slot, low)
 	return _own(r)
 
@@ -503,6 +506,29 @@ func _hero_step(what: String, ground: String, pos: Vector3, slot: int, ctx: Dict
 ## Damp earth takes the crack out of a step: so much quieter it is.
 func _damp_db(ground: String) -> float:
 	return float((cfg.get("steps", {}) as Dictionary).get("damp_db", -3.5)) if ground == "dirt" and facts.lies == WeatherActs.LIES_DAMP else 0.0
+
+
+## ... and the dry grit out of it: so much lower it is.
+func _damp_pitch(ground: String) -> float:
+	return float((cfg.get("steps", {}) as Dictionary).get("damp_pitch", 0.92)) if ground == "dirt" and facts.lies == WeatherActs.LIES_DAMP else 1.0
+
+
+## Slush is wet ground (ground_at says mud), but a foot crushes snow in it: the snow's step, and _wet() lays the water under it.
+func _trodden(ground: String) -> String:
+	return "snow" if ground == "mud" and facts.lies == WeatherActs.LIES_SLUSH else ground
+
+
+## What wet ground does to a step beside the step itself. Mud holds the other foot: a moment after this one is down it is drawn out. In slush
+## there is water. `trod`: the step's receipt (one that was refused leaves nothing behind). `who`: the key that nobody else has.
+func _wet(trod: Dictionary, ground: String, pos: Vector3, who: Variant, weight := "common", slot := -1, low := false) -> void:
+	if ground != "mud" or not bool(trod.get("ok", false)):
+		return
+	var st: Dictionary = cfg.get("steps", {})
+	var opt := {"key": who, "db": float((st.get("wet_db", {}) as Dictionary).get(weight, 0.0)) + (float(st.get("crouch_db", -6.0)) if low else 0.0), "slot": slot if slot >= 0 else facts.slot}
+	if facts.lies == WeatherActs.LIES_SLUSH:
+		play(&"slush", "pe_step_water_common", pos, opt)
+	elif pos.distance_to(facts.pos) <= float(_cls(&"pull").get("reach", 12.0)):
+		later(float(st.get("pull_after_s", 0.12)), &"pull", "pe_pull_mud", pos, opt)
 
 
 func _step_base(ground: String, weight: String, run: bool) -> String:
@@ -601,7 +627,8 @@ func _feet(dt: float) -> void:
 		var guard := prop in (st.get("guard_props", []) as Array)
 		var weight := "heavy" if guard or prop in (st.get("load_props", []) as Array) else ("light" if String(a.get(&"age")) in ["child", "elder"] else "common")
 		var gr := ground_at(p)
-		play(&"step", _step_base(gr, weight, speed > float(st.get("run_speed", 2.6))), p, {"key": id, "db": (-4.0 if String(a.get(&"age")) == "child" else 0.0) + _damp_db(gr)})
+		var trod := play(&"step", _step_base(_trodden(gr), weight, speed > float(st.get("run_speed", 2.6))), p, {"key": id, "db": (-4.0 if String(a.get(&"age")) == "child" else 0.0) + _damp_db(gr), "pitch": _damp_pitch(gr)})
+		_wet(trod, gr, p, id, weight)
 		if guard:
 			_gear("mail", p, id)
 

@@ -53,6 +53,7 @@ var siege := false
 var hearth := false                   # a fire near him
 var talking := false                  # a talk is open: its words come first
 var fires: Array[Vector3] = []        # the start valley's hearths, forges and campfires (all: the layer picks)
+var falls: Array[Dictionary] = []      # the waterfalls round him (FallsNear: foot, across, height, flow, hill), read once a second
 var paused := false
 # What the music asks for (cloud AU, lane music; read once a second by _read_occasion):
 var people := ""                      # whose settlement it is: the culture's id
@@ -121,6 +122,7 @@ func read(lv: Node, dt: float) -> void:
 	_occasion_in -= dt
 	if _occasion_in <= 0.0:
 		_occasion_in = 1.0
+		falls = [] as Array[Dictionary] if below else FallsNear.read(lv, pos)
 		_read_occasion(lv, below)
 
 
