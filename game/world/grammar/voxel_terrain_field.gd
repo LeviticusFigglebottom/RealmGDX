@@ -1252,7 +1252,7 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 					mb = Mat.MUD * 4 + (mb & 3)      # one ground from the path to the turf, not a patchwork
 				if slopes and _pool_shore(x, z) and h > water_level + 0.1 and h < water_level + 1.5:
 					mb = _shelf_material(x, z, h, _pool_bank(x, z, h, mb, river, s), s)
-				if by_cliff and grown_cliff and slope > 0.85 and river > 0.6 and h > water_level + 0.4:
+				if by_cliff and grown_cliff and h > water_level + 0.4 and (river > 0.6 or _beside_sheet(x, z)) and slope > _turf_holds(x, z, river, s):
 					mb = Mat.ROCK * 4 + 2                 # too steep for turf
 				elif by_cliff and rock.y < 0 and river > 2.5 and h > water_level + 1.5 and (mb >> 2) in [Mat.ROCK, Mat.SCREE, Mat.SAND, Mat.SOIL, Mat.GRAVEL]:
 					mb = (Mat.FOREST if _forest_floor(x, z) > 0.5 else Mat.LUSH) * 4 + (mb & 3)      # turf runs up to the blocks: no bare strip between them
@@ -1266,7 +1266,7 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 					if road < 1.5 and river > 2.0 and not padded and square_weight(x, z) <= 0.0:
 						rr[(lj - MARGIN) * nw + (li - MARGIN)] = 1
 					continue
-				if by_cliff and grown_cliff and river > 0.6 and h > water_level + 0.1:
+				if grown_cliff and not on_road and not padded and land_rev >= SPRAY_REV and ((by_cliff and (river > 0.6 and h > water_level + 0.1 or _beside_sheet(x, z))) or _pool_shore(x, z)):
 					rr[(lj - MARGIN) * nw + (li - MARGIN)] = LIES_BENT
 					continue
 				if by_stream and z < -181.0:
@@ -1331,6 +1331,20 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 		for i in nw:
 			out[drow + i] = hq[srow + i]
 	return [out, mm, rr]
+
+
+## (ground 4) Whether the falls' sheet leaves this place of the river's breadth bare: the rock on both sides of it, the bed above its lip and
+## the pool's. Under the sheet the ledges keep their steps, as the water is laid over them.
+static func _beside_sheet(x: float, z: float) -> bool:
+	return x > -77.25 or x < -92.25 or z < ValleyLandscapeBuilder.FALLS_LIP_Z - 1.0 or z > ValleyLandscapeBuilder.FALLS_POOL_Z + 1.0
+
+
+## (ground 4) How steep turf still holds on the falls' cliff: less by the water, more toward the slopes beside it, and unevenly everywhere,
+## so that the rock comes out of the grass in tongues and ends before its own rectangle does.
+static func _turf_holds(x: float, z: float, river: float, s: int) -> float:
+	var out := maxf(absf(x - CLIFF_C.x) / CLIFF_HALF.x, absf(z - CLIFF_C.y) / CLIFF_HALF.y)
+	var uneven := ValleyLandscapeBuilder._vnoise(x * 0.16 + 3.0, z * 0.16 - 8.0, s + 661) * 0.65 + ValleyLandscapeBuilder._vnoise(x * 0.62 - 4.0, z * 0.62 + 2.0, s + 673) * 0.35 - 0.5
+	return 0.80 + uneven * 1.5 * _sstep(1.0, 5.0, river) + 4.0 * _sstep(0.45, 1.0, out + uneven * 0.55) + 9.0 * _sstep(0.93, 1.0, out)
 
 
 ## The cliff the falls come over (ground 4): blocks a stride and more wide in beds of uneven thickness, broad enough to read as rock from

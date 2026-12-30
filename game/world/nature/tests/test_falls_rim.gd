@@ -1,6 +1,7 @@
 extends SceneTree
 ## The turf beside the home valley's falls where it runs out level with the wet rock (GroundCarpet._lips), seed 1.
-##   FR1 stones, fern and hanging turf lie along that line: few metres of it are bare
+##   FR1 stones, fern and hanging turf lie along that line: few metres of it are bare. It asks for the share of the line and for things to the
+##       metre, not for a number of places: how long the line is depends on the cliff (-- old: counts it on the cliff in blocks)
 ##   FR2 a journey begun before ground 4 has the carpet it had: nothing there
 ##   FR3 they stand on the ground of the rim, none in the air and none buried
 ## Planted in FR1: the same rim measured with nothing laid. In FR3: the same things a metre higher.
@@ -11,6 +12,7 @@ const F := preload("res://world/grammar/voxel_terrain_field.gd")
 const G := preload("res://world/nature/ground_carpet.gd")
 const FALLS := Rect2(-96, -192, 32, 24)
 const FROM := 16                       # floats to a plant
+const PER_M := 2.0
 var fails := 0
 
 
@@ -67,15 +69,21 @@ func _near(line: PackedVector3Array, things: PackedVector3Array) -> int:
 	return n
 
 
+## Three quarters of the line and more have something over them, and two things and more lie to its metre (a place of it is a quarter).
+func _dressed(line: PackedVector3Array, things: PackedVector3Array) -> bool:
+	return _near(line, things) * 4 > line.size() * 3 and float(things.size()) > PER_M * 0.25 * float(line.size())
+
+
 func _run() -> void:
 	var dir := OS.get_user_data_dir().path_join("falls_rim")
 	DirAccess.make_dir_recursive_absolute(dir)
+	F.grown_cliff = not OS.get_cmdline_user_args().has("old")
 	var lv: LivingValley = await Lib.open(self, dir, {"seed": 1})
 	var f: VoxelTerrainField = lv.world.landscape.voxel_field
 	var line := _line(f)
 	var things := _laid(f)
 	var dressed := _near(line, things)
-	_ok(f.land_rev >= F.SPRAY_REV and line.size() > 60 and dressed > line.size() * 3 / 4, "FR1 %d of %d places on the line between turf and level wet rock have something over them; planted, nothing laid: %d" % [dressed, line.size(), _near(line, PackedVector3Array())])
+	_ok(f.land_rev >= F.SPRAY_REV and not line.is_empty() and _dressed(line, things) and not _dressed(line, PackedVector3Array()), "FR1 %d of %d places on the line between turf and level wet rock have something over them; planted, nothing laid: %d" % [dressed, line.size(), _near(line, PackedVector3Array())])
 	var rev := f.land_rev
 	f.land_rev = 3
 	var old := _laid(f)
@@ -90,7 +98,7 @@ func _run() -> void:
 		var y := f.surface_at(q.x, q.z)
 		off += int(absf(q.y - y) > 0.3)
 		up += int(absf(q.y + 1.0 - y) > 0.3)
-	_ok(things.size() - on_line == old.size() and on_line > 30, "FR2 ground 3 keeps its %d things and has none of the %d new ones" % [old.size(), on_line])
+	_ok(things.size() - on_line == old.size() and float(on_line) > PER_M * 0.25 * float(line.size()), "FR2 ground 3 keeps its %d things and has none of the %d new ones" % [old.size(), on_line])
 	_ok(off == 0 and up == on_line, "FR3 %d of the new ones off the ground; planted, a metre higher: %d" % [off, up])
 	await Lib.close(self, lv)
 	print("test_falls_rim: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
