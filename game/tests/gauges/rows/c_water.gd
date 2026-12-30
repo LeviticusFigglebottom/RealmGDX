@@ -24,13 +24,15 @@ func _run() -> void:
 		await out_of()
 	if on("sink"):
 		await sink()
-	if on("ford") or on("wolves") or on("wolves2") or on("saddle"):
+	if on("ford2") or on("ford") or on("wolves") or on("wolves2") or on("sword") or on("saddle"):
 		await mount_home()
 	if on("ford"):
 		await ford()
+	if on("ford2"):
+		await brook()
 	if on("wolves") or on("wolves2"):
 		await wolves()
-	if on("saddle"):
+	if on("saddle") or on("sword"):
 		await fight_from_it()
 	if on("boat"):
 		if ValleyMounts.of(p.v).is_mounted(0):
@@ -360,7 +362,7 @@ func fight_from_it() -> void:
 	vs.owned[0] = ["war_saddle"]                                 # HARNESS
 	say("G166", "HARNESS war saddle: %s" % str(vs.fit(0, "war_saddle")))
 	var ce := p.v.combat_encounters
-	for base: String in ["wpn.blade.arming", "wpn.polearm.spear"]:
+	for base: String in (["wpn.blade.arming", "wpn.polearm.spear"] if not "sword" in parts else ["wpn.blade.arming"]):
 		var foes := ["bandit_skirmisher", "bandit_cleaver", "bandit_marksman"].filter(func(i: String) -> bool: return bool(f_(i).get("alive", false)))
 		if foes.is_empty():
 			break
@@ -424,6 +426,9 @@ func fight_from_it() -> void:
 				if not m.is_mounted(0) or me().is_down():
 					break
 			p.mouse(MOUSE_BUTTON_LEFT, false)
+			if not struck:
+				say("G166", "no pass: she stands at %s, he %.0f m off, she refuses '%s' %s, held %s, page %s" % [str(hb.global_position.snappedf(0.1)), me().global_position.distance_to(f["pos"]), hb.get("refusal"), str(hb.get("refusals")), w.is_held(me()), p.panel()])
+				await p.close_all()
 			p.look_at(goal)
 			await ticks(110)
 			Input.action_release(&"move_forward")
@@ -435,3 +440,75 @@ func fight_from_it() -> void:
 				break
 			await p.idle(0.5)
 		await p.close_all()
+
+
+## V84 on the open country: shallows with dry land on both sides, no deeper on the way than she wades; ridden through by W and back.
+func brook() -> void:
+	var m := ValleyMounts.of(p.v)
+	var got: Array = []
+	for x in range(-900, 901, 9):
+		for z in range(-900, 901, 9):
+			if got.size() >= 40:
+				break
+			var wl := w.water_level_at(x, z)
+			var dp := wl - w.ground_y_at(x, z)
+			if not is_finite(wl) or dp < 0.35 or dp > MountData.deep_m - 0.1:
+				continue
+			for ang: float in [0.0, 0.785, 1.57, 2.356]:
+				var d := Vector2(1, 0).rotated(ang)
+				var e: Array = []
+				var most := 0.0
+				var steep := false
+				for sg: float in [-1.0, 1.0]:
+					var y0 := w.ground_y_at(x, z)
+					for r in range(1, 15):
+						var q := Vector2(x, z) + d * sg * r
+						var gy := w.ground_y_at(q.x, q.y)
+						var wl2 := w.water_level_at(q.x, q.y)
+						steep = steep or absf(gy - y0) > 0.6
+						y0 = gy
+						if not is_finite(wl2) or wl2 < gy - 0.05:
+							e.append(Vector2(x, z) + d * sg * (r + 4))
+							break
+						most = maxf(most, wl2 - gy)
+				if e.size() == 2 and most < MountData.deep_m - 0.05 and not steep:
+					got.append([e[0], e[1], most])
+					break
+	say("V84", "%d shallows found with dry land on both sides" % got.size())
+	var last := Vector2.INF
+	var n := 0
+	var across := 0
+	for r: Array in got:
+		if n >= 5:
+			break
+		if last != Vector2.INF and last.distance_to(r[0]) < 60.0:
+			continue
+		last = r[0]
+		n += 1
+		await down(ground(r[0]))
+		if not m.is_mounted(0):
+			m.mount(0)
+			await p.idle(2.5)
+		for turn in 2:
+			var goal2: Vector2 = r[1 - turn]
+			var hb: Node3D = m.body(0)
+			var wet := 0
+			var ok := false
+			var t := Engine.get_physics_frames()
+			Input.action_press(&"move_forward")
+			while Engine.get_physics_frames() - t < 60 * 30:
+				p.look_at(Vector3(goal2.x, 0, goal2.y))
+				await physics_frame
+				var q := hb.global_position
+				var wl := w.water_level_at(q.x, q.z)
+				wet += int(is_finite(wl) and wl - q.y > 0.2)
+				if Vector2(q.x, q.z).distance_to(goal2) < 2.0:
+					ok = true
+					break
+			Input.action_release(&"move_forward")
+			across += int(ok and wet > 0)
+			say("V84", "brook %d, %s, %.2f m deep, %s: %s in %.0f s, %d ticks in the water, mounted %s, refused '%s'" % [n, str(r[turn]), r[2], "there" if turn == 0 else "back", "THROUGH" if ok else "NOT THROUGH", (Engine.get_physics_frames() - t) / 60.0, wet, m.is_mounted(0), str(hb.get("refusals"))])
+			await p.idle(0.5)
+			if not ok:
+				break
+	say("V84", "ridden through water %d times" % across)

@@ -11,6 +11,7 @@ extends "res://tests/qa/pt2/pt_delve2.gd"
 ## buttons. Mine: none. Control: --plant=deaf puts every foe's knowledge out (nobody may be noted: B_NOTICE rows must be 0 while fights are none).
 ##   --native --road --slot=N --world=S [--style=guard] [--cap=25]
 
+const ModalCardT := preload("res://ui/kit/modal_card.gd")
 const Form := preload("res://tests/gauges/rows/b_form.gd")
 var way: Array = []                # [level|room, seconds]
 var noticed := {}
@@ -23,7 +24,7 @@ var _plan: Dictionary = {}
 
 func _new_journey(tag: String) -> bool:
 	FD.rooms = RoomsSwitch.NEW_JOURNEYS
-	ModalCard.force = true
+	ModalCardT.force = true
 	var ok: bool = await super._new_journey(tag)
 	FlagonDoor.one_verb = true
 	return ok
@@ -76,11 +77,12 @@ func _say_room(st: Dictionary, lv: int, r: String, best: Variant) -> void:
 	var rr: Dictionary = (_plan.levels[lv].rooms as Dictionary)[r]
 	var dm := (rr.hi as Vector3i) - (rr.lo as Vector3i)
 	var twins: Array = []
-	for L: Dictionary in _plan.levels:
+	for li in (_plan.levels as Array).size():
+		var L: Dictionary = _plan.levels[li]
 		for o: String in L.rooms:
 			var q: Dictionary = L.rooms[o]
 			var e := (q.hi as Vector3i) - (q.lo as Vector3i)
-			if not (o == r and L == _plan.levels[lv]) and String(q.shape) == String(rr.shape) and absi(maxi(e.x, e.z) - maxi(dm.x, dm.z)) <= 16 and absi(mini(e.x, e.z) - mini(dm.x, dm.z)) <= 16 and absi(e.y - dm.y) <= 8:
+			if not (o == r and li == lv) and String(q.shape) == String(rr.shape) and absi(maxi(e.x, e.z) - maxi(dm.x, dm.z)) <= 16 and absi(mini(e.x, e.z) - mini(dm.x, dm.z)) <= 16 and absi(e.y - dm.y) <= 8:
 				twins.append(o)
 	var who: Array = []
 	if best is DungeonBestiary:

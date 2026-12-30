@@ -10,13 +10,14 @@ extends "res://tests/qa/pt10/pu_base.gd"
 ## HARNESS: the hours are set by the wait's own rule; he is set down 2.5 m before each door; the door's place is asked of the game.
 ## Control: plant=wall aims him at the blind back of each house: nobody may come in.
 ##   seed=N idx=N parts=day,night,in,own n=N
+const ModalCardT := preload("res://ui/kit/modal_card.gd")
 var parts: Array = ["own", "day", "night", "in"]
 var idx := 1
-var n_max := 60
 var plant := false
 
 
 func _run() -> void:
+	n_max = 60
 	for s: String in OS.get_cmdline_user_args():
 		if s.begins_with("idx="):
 			idx = int(s.trim_prefix("idx="))
@@ -26,7 +27,7 @@ func _run() -> void:
 			parts = Array(s.trim_prefix("parts=").split(","))
 		elif s == "plant=wall":
 			plant = true
-	ModalCard.force = true
+	ModalCardT.force = true
 	p = PT.new(self, "btown%d" % idx)
 	if not await p.boot_clicks("sandbox", 1):
 		quit(1)
@@ -96,12 +97,12 @@ func do_in() -> void:
 	for b: Dictionary in tl.businesses(lv):
 		if (b["pos"] as Vector3).distance_to(c) < rad:
 			rows.append([String(b["kind"]), String(b["name"]), String(b.get("building_id", "")), b])
-	var one := {}                                     # one of each kind first
+	var per_kind := {}                                     # one of each kind first
 	for r0: Array in rows:
-		r0.append(int(one.get(r0[0], 0)))
-		one[r0[0]] = int(one.get(r0[0], 0)) + 1
+		r0.append(int(per_kind.get(r0[0], 0)))
+		per_kind[r0[0]] = int(per_kind.get(r0[0], 0)) + 1
 	rows.sort_custom(func(x: Array, y: Array) -> bool: return x[4] < y[4])
-	print("[bt] kinds of house with a trade here: %d %s" % [one.size(), str(one)])
+	print("[bt] kinds of house with a trade here: %d %s" % [per_kind.size(), str(per_kind)])
 	var homes := 0
 	for rec: Dictionary in lv.world.region.design.settlement_recs:
 		if (rec["pos"] as Vector2).distance_to(Vector2(c.x, c.z)) < 60.0:
@@ -308,8 +309,10 @@ func do_city() -> void:
 	print("[bt] CITY %s, before its gate at %s, %s: on the screen %s" % [pick["name"], p.clock_str(), p.place(), " | ".join(on_screen()).left(400)])
 	var left := await travel(Vector3((gp - out_ * 9.0).x, 0, (gp - out_ * 9.0).y), 3.0, 200.0)
 	print("[bt] CITY through the gate: %.1f m short of the street behind it; %s; on the screen %s" % [left, p.place(), " | ".join(on_screen()).left(300)])
-	for d0: Dictionary in pick.get("districts", []):
-		if d0.has("pos"):
+	for d1: Variant in pick.get("districts", []):
+		print("[bt] CITY quarter as laid: %s" % str(d1).left(260))
+		if d1 is Dictionary and (d1 as Dictionary).get("pos") is Vector2:
+			var d0: Dictionary = d1
 			var dl := await travel(Vector3((d0["pos"] as Vector2).x, 0, (d0["pos"] as Vector2).y), 5.0, 90.0)
 			print("[bt] CITY quarter %s: %.1f m short; screen %s; words %s; folk %s" % [d0.get("id", ""), dl, " | ".join(on_screen()).left(260), str(await words_round()), str(near_folk(18.0)).left(400)])
 	for cp: Dictionary in pick["compounds"]:
