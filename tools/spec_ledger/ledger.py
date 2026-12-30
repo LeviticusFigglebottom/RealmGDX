@@ -19,7 +19,8 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 ROWS = os.path.join(HERE, "rows.tsv")
-COLS = ["id", "slice", "miss", "demand", "source", "target", "measured", "evidence", "state", "lane", "next"]
+COLS = ["id", "slice", "miss", "demand", "source", "target", "measured", "evidence", "state", "lane", "next", "proof", "gap", "cure"]
+PROOFS = ["keys", "older keys", "test", "read", "none"]   # how it was measured on the named sha; "older keys": played on an earlier commit, and nothing it stands on has moved since
 STATES = ["met", "partial", "built, not reached", "missing", "not measured", "put off"]   # put off: by the lead, not counted against the slice
 RANK = {"put off": 0, "not measured": 0, "missing": 1, "built, not reached": 2, "partial": 3, "met": 4}
 SLICE = ["Beside the slice", "Worlds", "The open country", "Biomes and scenic places", "Settlements and cultures", "Dungeons", "Bosses",
@@ -83,6 +84,12 @@ def faults(rows, root=ROOT):
             out.append(f"{i}: no demand or no source")
         if r["state"] == "met" and not by_whom(r, root):
             out.append(f"{i}: 'met' without a play as evidence: no page of QA, no suite that presses keys with its result")
+        if r["proof"] not in PROOFS:
+            out.append(f"{i}: proof is one of {', '.join(PROOFS)}, not '{r['proof']}'")
+        if r["state"] == "met" and r["proof"] not in ("keys", "older keys"):
+            out.append(f"{i}: 'met', but not by keys")
+        if r["state"] not in ("met", "put off") and not r["gap"].strip("- "):
+            out.append(f"{i}: not whole, and it does not say what is missing")
         if any("|" in (r[c] or "") for c in COLS):
             out.append(f"{i}: a bar in a cell breaks the table")
         for name, line in re.findall(r"(?<![\w/])([A-Z_0-9]+\.md):(\d+)", r["source"]):
@@ -117,8 +124,8 @@ def render(rows, head):
         part = sorted((r for r in rows if int(r["slice"]) == n), key=lambda r: (r["miss"].replace("-", "9"), order[r["state"]], r["id"]))
         if not part:
             continue
-        out += [f"## {n or '-'}. {SLICE[n]}", "", "| No. | Missed by | State | Demand | Source | Target | Measured now | Evidence | Lane | Next |", "|" + " --- |" * 10]
-        out += ["| " + " | ".join([r["id"], r["miss"], f"**{r['state']}**", r["demand"], r["source"], r["target"], r["measured"], r["evidence"], r["lane"], r["next"]]) + " |" for r in part]
+        out += [f"## {n or '-'}. {SLICE[n]}", "", "| No. | Missed by | State | Proof | Demand | Source | What is missing | Measured now | Evidence | Lane | Cured by | Next |", "|" + " --- |" * 12]
+        out += ["| " + " | ".join([r["id"], r["miss"], f"**{r['state']}**", r["proof"], r["demand"], r["source"], r["gap"], r["measured"], r["evidence"], r["lane"], r["cure"], r["next"]]) + " |" for r in part]
         out.append("")
     return "\n".join(out)
 
@@ -160,13 +167,15 @@ def arrived(rows, ref, root=ROOT):
 
 
 def self_test():
-    good = dict(zip(COLS, ["X1", "1", "3", "a demand", "VISION.md:1", "yes", "yes", "qa/play/PLAY_1.md:3", "met", "Z", "-"]))
+    good = dict(zip(COLS, ["X1", "1", "3", "a demand", "VISION.md:1", "yes", "yes", "qa/play/PLAY_1.md:3", "met", "Z", "-", "keys", "-", "-"]))
     cases = [("a clean row", {}, None), ("unknown state", {"state": "done"}, "unknown state"), ("met by a test alone", {"evidence": "test_x.gd"}, "without a play"),
              ("met by a suite that presses keys", {"evidence": "test_life_wanted.gd green, gate/RES_1229_x.md"}, None),
              ("the same without its result", {"evidence": "test_life_wanted.gd green"}, "without a play"),
              ("a page of QA that did not play it", {"evidence": "qa/AUDIT_9.md; no QA play of it found"}, "without a play"),
              ("a suite that presses no key", {"evidence": "test_combat_rules.gd green, gate/RES_1229_x.md"}, "without a play"),
              ("a line that is not there", {"source": "VISION.md:99999"}, "has no line"), ("no rank", {"miss": ""}, "miss is"), ("no slice row", {"slice": "77"}, "unknown slice"),
+             ("met without keys", {"proof": "read"}, "not by keys"), ("an unknown proof", {"proof": "surely"}, "proof is one of"),
+             ("partial and silent about it", {"state": "partial"}, "what is missing"), ("partial with its gap", {"state": "partial", "proof": "read", "gap": "no roof"}, None),
              ("a broken cell", {"next": "a | b"}, "a bar")]
     ok = True
     for name, change, want in cases:
