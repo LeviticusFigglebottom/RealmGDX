@@ -1,6 +1,6 @@
-# Result 1230_015542_worldgen_gt11 (part, 42 to come, 02:59 UTC, by GT11)
+# Result 1230_015542_worldgen_gt11 (part, 41 to come, 03:00 UTC, by GT11)
 - branch: claude/prod-worldgen-number4 @ 580f8a80; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
-- first runs: **7 pass, 5 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **7 pass, 6 not**; SCRIPT ERROR lines, all runs: 0
 
 taken by GT11, 02:07 UTC: the whole request, the six that decide first.
 
@@ -10,7 +10,7 @@ taken by GT11, 02:07 UTC: the whole request, the six that decide first.
 - test_wide_journey WJ4: green on the base, red here: 6 of 562 people out of doors at noon in Fenarfell. A repeat alone follows at the end.
 - test_biome_looks, green on the base (83 s): "every border changes colour over >= 20 m" now fails, with borders of 6, 10 and 13 m (base: the narrowest is 21 m). This is not the clock's doing. The other row is time: the look's map is built in 29.7 s of 20 allowed, beside other games (base 7.0 s); the repeat alone will tell how much of that is the box.
 
-Still to come: test_biome_fauna, test_biome_flora, test_biome_looks (again, alone), test_country_ahead, test_db_mouths, test_dress_countries, test_dungeon_roster, test_far_water, test_gate_roads_clear, test_hamlet_book, test_map_rim, test_modkit_pack_e2e, test_n_angling_e2e, test_n_roles_count, test_over_the_way, test_place_asks, test_place_ground, test_place_room, test_place_signs, test_places_apart, test_poi_setpieces, test_post_rail, test_region_lay, test_region_pages, test_region_sites, test_roadside, test_roadside_clear, test_site_dungeon_story, test_site_presets, test_site_puzzles_by_hand, test_snow_rule, test_walk_smooth, test_we_hamlet_sky, test_we_road_ahead, test_we_roof_every_km, test_we_settlement_sky, test_we_water_unit, test_wide_country, test_wide_journey (again, alone), test_wild_country_data, test_wild_monsters, test_wild_scenic_lands
+Still to come: test_biome_fauna, test_biome_flora, test_biome_looks (again, alone), test_country_ahead, test_db_mouths, test_dress_countries, test_dungeon_roster, test_far_water, test_gate_roads_clear, test_hamlet_book, test_modkit_pack_e2e, test_n_angling_e2e, test_n_roles_count, test_over_the_way, test_place_asks, test_place_ground, test_place_room, test_place_signs, test_places_apart, test_poi_setpieces, test_post_rail, test_region_lay, test_region_pages, test_region_sites, test_roadside, test_roadside_clear, test_site_dungeon_story, test_site_presets, test_site_puzzles_by_hand, test_snow_rule, test_walk_smooth, test_we_hamlet_sky, test_we_road_ahead, test_we_roof_every_km, test_we_settlement_sky, test_we_water_unit, test_wide_country, test_wide_journey (again, alone), test_wild_country_data, test_wild_monsters, test_wild_scenic_lands
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -27,6 +27,7 @@ Still to come: test_biome_fauna, test_biome_flora, test_biome_looks (again, alon
 | test_hamlets_whole | 580f8a80 | **FAIL** rc=1 | 563 | 3.2 | 0 | 0 | 1 |
 | test_lands_asked | 580f8a80 | pass | 41 | 3.1 | 0 | 2 | 2 |
 | test_quarter_edge_places | 580f8a80 | **FAIL** rc=1 | 606 | 3.3 | 0 | 0 | 2 |
+| test_map_rim | 580f8a80 | **FAIL** rc=1 | 64 | 3.0 | 0 | 0 | 2 |
 
 **test_wide_journey** @ 580f8a80 (rc=1, 424 s)
 ```
@@ -57,4 +58,10 @@ SUMMARY 1 FAILED
 **test_quarter_edge_places** @ 580f8a80 (rc=1, 606 s)
 ```
 FAIL QP1 50 quarters, 33 with a line, 4788 m of it, 76 ways in, 27 open on a side; 19 faults: seed 2 q0: open at (-500.7, 440.2); seed 2 settlement_hamlet_3: q0: street 1 crosses its edge at (-626.6, -769.3) and is no way in; seed 2 q0: open at (-627.7, -766.7); seed 3 settlement_hamlet_1: q0: street 0 crosses its edge at (-39.4, 602.3) and is no way in; seed 3 settlement_hamlet_1: q0: street 0 crosses its edge at (-41.8, 601.5) and is no way in; seed 3 q0: open at (-41.5, 603.3); seed 3 settlement_hamlet_4: q0: street 0 crosses its edge at (325.5, 1678.2) and is no way in; seed 3 q0: open at (326.2, 1671.1); seed 4 q0: nobody comes from its middle to the way in at (532.0, 60.1); seed 6 settlement_hamlet_2: q0: street 0 crosses its edge at (-58.8, 598.0) and is no way in; seed 6 settlement_hamlet_2: q0: street 0 crosses its edge at (-58.8, 602.1) and is no way in; seed 7 settlement_hamle
+```
+
+**test_map_rim** @ 580f8a80 (rc=1, 64 s)
+```
+CHECK FAIL RI5: batch 9's rim is laid into the one grid [{ "ok": true, "error": "" }, 21, 17]
+TEST map_rim FAIL (11 checks, 1 failed)
 ```
