@@ -3337,6 +3337,11 @@
    "collections": []
   },
   {
+   "id": "world.place_ground",
+   "match": "world/place_ground.json",
+   "collections": []
+  },
+  {
    "id": "world.settlement_rules",
    "match": "world/settlement_rules.json",
    "collections": [
