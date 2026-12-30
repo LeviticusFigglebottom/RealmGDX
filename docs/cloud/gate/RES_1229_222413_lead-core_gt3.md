@@ -1,9 +1,9 @@
-# Result 1229_222413_lead-core_gt3 (part, 28 to come, 04:08 UTC, by GT3)
+# Result 1229_222413_lead-core_gt3 (part, 28 to come, 04:09 UTC, by GT3)
 - branch: claude/cloud-z-r29 @ 6cde80064; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: test_db_posts, test_envoys, test_first_ten_minutes_stress, test_free_goal, test_keys_random_walk_3, test_life_births_deaths, test_life_friends, test_life_law, test_n_mixed_week_e2e, test_n_upland_e2e, test_n_villages_e2e, test_own_story_dark, test_pack_preset_e2e, test_plot_silent, test_shot_as_drawn, test_site_closed, test_sk_magic_foes, test_stop_and_ask_tithe, test_story_anchor_reach, test_story_play_past_2, test_story_play_wild_2, test_town_election_day, test_w_fix_ruler_live, test_w_table_live, test_war_march, test_wild_country_places, test_world_key_receivers_below.lines_again, test_z_belorgard_fit.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
-**Part 1 of 6: 155 of 183 rows run, 137 green, 18 to look at.** 6cde80064, core profile, each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). Not run yet: 28.
+**Part 1 of 6: 156 of 183 rows run, 138 green, 18 to look at.** 6cde80064, core profile, each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). Not run yet: 27.
 
 To look at: test_ai_round_three (red), test_any_sword (PASS, 1 SCRIPT ERROR), test_bout_and_guard (red), test_config_live_quests (red), test_dg_perils_beasts_e2e (red), test_dg_ways_siege_e2e (PASS, 1 SCRIPT ERROR), test_inn_town (red, 1 SCRIPT ERROR), test_n_rv_plots_e2e (PASS, 1 SCRIPT ERROR), test_pad_reach_all_screens (PASS, 1 SCRIPT ERROR), test_pleas_live (PASS, 1 SCRIPT ERROR), test_sk_finesse_keys (red, 2 SCRIPT ERROR), test_sk_magic_seat (red), test_sk_traces_country (PASS, 1 SCRIPT ERROR), test_town_life_journey (red, 1 SCRIPT ERROR), test_valley_player_words (red), test_w_court_live (red), test_war_preset_bound (red), test_world_key_receivers_below (red).
 
