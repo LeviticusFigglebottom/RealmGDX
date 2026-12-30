@@ -1,4 +1,4 @@
-# Result 1230_094312_creatures_gt5 (partial, 09:48 UTC, by GT5; 2 of 6)
+# Result 1230_094312_creatures_gt5 (partial, 09:49 UTC, by GT5; 3 of 6)
 - taken by GT5, 2026-12-30 09:44 UTC
 - branch: claude/prod-creatures-b11 @ 5c769414; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -6,5 +6,6 @@
 |---|---|---|---|---|---|
 | test_every_script_loads | PASS | 131 | 3.2 | 0 | 0 |
 | test_db_boss_bodies | PASS | 62 | 3.1 | 0 | 0 |
+| test_db_trophy | PASS | 222 | 3.9 | 0 | 0 |
 
-Still to come: test_db_trophy, test_wild_monsters, test_lord_bodies, test_beast_hunt
+Still to come: test_wild_monsters, test_lord_bodies, test_beast_hunt
