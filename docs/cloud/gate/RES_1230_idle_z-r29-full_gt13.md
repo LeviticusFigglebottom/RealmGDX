@@ -19,6 +19,10 @@
 - **test_way_back** ran in three parts for its length (one whole run was cut by my clock at 1500 s): parts 1 and 3 green; part 2 one row, beast_nest seed 8919, OLD: word for word on 86ae59887d.
 - **test_valley_polish: OLD.** The same 1 red line(s) on 86ae59887d, letter for letter.
 - **test_walk_smooth: OLD.** On 86ae59887d the same three rows with the same numbers (0.35; one backward step; 0.68), so neither the round nor the load brought them. (hamlet@30 gave no measurement there: its child was killed for memory.)
+- **test_valley_life, FOR PEOPLE: NEW against 86ae59887d, three rows, red twice of twice there green.** All from a1f15caa74 (the four of the Flagon's old room are people of the town).
+  - LIFE-01 and LIFE-02 are the test's: it pins 19 residents and 76 checks; there are 23 and 92, with 0 mismatches. Renew the numbers.
+  - **LIFE-04 is the game's: Brannoc Ashby stands inside a wall from 07:00 to 09:30.** Printed by a copy: zone granary, activity tallying, phase at, at (23.6, 2.75, -18.6), which is his target too, within 0.25 m of a building's box in the town's way-finding. His row in data/ai/flagon_house.json sends him to the granary's tallying place; the place is taken from the zone, so either give him another anchor or move that one off the wall. **To look at on the PC: the granary of Belorgard, 07:30, by day.**
+  - The 63 meshes of test_valley_soak SOAK-06 (60 allowed, 55 before) fit the same four people; not proved.
 
 Still to come: test_unified_m9_m14_playable, test_underworld_heists_integrated, test_ui_review_kit, test_valley_save_behind_play
 
