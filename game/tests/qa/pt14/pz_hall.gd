@@ -5,6 +5,7 @@ extends "res://tests/qa/pt14/pz_street.gd"
 ##          down; round the people. CAUGHT: under 0.12 m in half a second with W down. Then the sit key by two tables and four blows beside one
 ##   pages  each thing of the hall by E and by its card's rows (arrows, Enter)
 ##   kill   he goes for a guest with his sword till they lie, twice more by a press of its own, and 60 s of who does what; who=<key>
+##   seat   he goes to the free places on the hall's benches, reads the words, sits by the key and gets up by it or by W
 ##   comp   comp=N (0 to 4) companions walk with him (HARNESS: put into the party), and he asks for a bed at the bar by E, as he would
 const STEP := 0.15
 var caught := 0
@@ -41,7 +42,11 @@ func do_walk() -> void:
 
 
 func into() -> void:
-	ValleyOrientation.pass_minutes(p.v, int(fposmod(19.5 - float(p.v.atmosphere_rig.get_hour()), 24.0) * 60.0))      # HARNESS
+	var hour := 19.5                                                             # hour=12: another hour of the day
+	for s: String in OS.get_cmdline_user_args():
+		if s.begins_with("hour="):
+			hour = float(s.trim_prefix("hour="))
+	ValleyOrientation.pass_minutes(p.v, int(fposmod(hour - float(p.v.atmosphere_rig.get_hour()), 24.0) * 60.0))      # HARNESS
 	await p.idle(3.0)
 	await p.close_all()
 	var e := FlagonDoor.of(p.v).entry()
@@ -445,6 +450,48 @@ func do_night() -> void:
 	await p.idle(1.0)
 	o_("out by the door: in the hall %s, in '%s'; journal %s" % [in_hall(), (p.j.launcher as RealmLauncher).active_scene_id, " | ".join(on_screen()).right(700).left(500)])
 	await p.close_all()
+
+
+func do_seat() -> void:
+	if not ResourceLoader.exists("res://scenes/valley/valley_seats.gd"):
+		o_("no seats on this build")
+		return
+	var vs := load("res://scenes/valley/valley_seats.gd") as GDScript
+	await into()
+	var a := p.v.player_actor
+	var done := 0
+	var floor_y := a.global_position.y
+	var all_ := {}
+	for x in range(-32, -14):                                                    # every place on a bench within the walls
+		for z in range(-32, -14):
+			for r: Dictionary in vs.call(&"about", p.v, Vector3(x, floor_y, z)):
+				if bool(p.v.world.landscape.call(&"in_tavern", Vector3(float(r.x), floor_y, float(r.z)))):
+					all_[r.id] = r
+	var free_: Array = all_.values().filter(func(r: Dictionary) -> bool: return not r.held)
+	o_("places in the hall %d, free %d" % [all_.size(), free_.size()])
+	free_.sort_custom(func(q: Dictionary, r: Dictionary) -> bool: return str(q.id) < str(r.id))
+	var step := maxi(1, free_.size() / 6)
+	for i in range(0, free_.size(), step):
+		var r: Dictionary = free_[i]
+		var at := Vector3(float(r.x), a.global_position.y, float(r.z))
+		await leg("place %s" % r.id, at, 0.7)
+		p.look_at(at)
+		await p.idle(0.6)
+		var near_: Dictionary = vs.call(&"near", p.v)
+		var w := p.hud_prompt()
+		var scr := " | ".join(on_screen()).left(160)
+		await p.key("X", 4)
+		await p.idle(2.2)
+		var on_ := a.bench != null
+		done += int(on_)
+		var mid := a.global_position
+		o_("   place %s: offered %s, words '%s' (%s); by the key: sitting '%s', on a bench %s, %.2f m from it, words '%s'" % [r.id, not near_.is_empty(), w, scr, a.sitting, on_, Vector2(mid.x - at.x, mid.z - at.z).length(), p.hud_prompt()])
+		if i % 2 == 0:
+			await p.key("X", 4)
+			await p.idle(1.5)
+			o_("   up by the key: on a bench %s, sitting '%s'" % [a.bench != null, a.sitting])
+		await fit_("sitting")
+	o_("sat on %d of those tried" % done)
 
 
 func do_comp() -> void:
