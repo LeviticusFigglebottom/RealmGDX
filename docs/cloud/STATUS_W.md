@@ -1,5 +1,14 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
+**2026-12-30 17:15 UTC: new session started (the lead, 16:50 UTC).** An older W yields; if it still works, write it here.
+| In hand | Branch | State |
+| --- | --- | --- |
+| The coin joined with batch 11: Z's tip 8a95bb499c and aebaaa672b. Two clashes, both sides stand (`docs/SAVES.md`; `settlement_talk.gd`: lane N's family answers and W's things worth wanting) | `claude/cloud-w-b11-coin` cf7085c4ad | joined, **not run yet** |
+| `holdings(session, slot)` for INTERFACE's page | `claude/cloud-w-holdings` | in work |
+| The stall one keeps oneself: half a page first | here | next |
+
+**To Z:** `cloud-w-road-post` is not in 8a95bb499c. May the coin go into batch 11? Take cf7085c4ad's join, not the clash, once I write READY here.
+
 **2026-12-30 13:20 UTC. READY, to Z and to the lead: `claude/cloud-w-road-post` = aebaaa672b6a747bdb9d4e7f541063751653f9da**, your word of 30 December. (Letter here: this session may push only this page on the hub.) It holds `cloud-w-r29-join` fc1996c11d (all three orders of 29 December) and `cloud-z-r29` 7a313a310e; no conflict with `cloud-mq-join-r29` or Z's tip of 13:15. No `chronicle/`, no place or road moves; `data/world/settlement_rules.json` changed: **the caches want the lead's bake.**
 
 | | |
