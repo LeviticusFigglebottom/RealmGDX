@@ -2,7 +2,27 @@
 
 **29 December, 15:25 UTC: new GT7 session has started and can push. Next: the Linux toolchain, then the queue.**
 
-## HANDOFF 25 Dec (written 25 Dec 21:49 UTC; the owner's word "finish and pause")
+## HANDOFF 30 Dec (written 07:40 UTC; the session is still up and looks at the queue every three minutes)
+GT7 only runs tests and holds no game code. Every verdict is pushed; nothing waits, no claim is open.
+
+**(a) Branch:** `claude/cloud-gt7-driver` d4872f4726d0c8de0d732e1edafe1f0dd2d4fe33: the runner's scripts and README with its traps. Nothing to merge.
+
+**(b) What is proved (rows in the RES files named)**
+- **The audited ten commits, fed5ee5cde, part e: 12 of 12 green** (RES_1229_151942_gem-e_gt7). `test_laws_journey` is green there by an edit of the test, not by a cure in the game.
+- **The core list for the owner's next build, claude/cloud-z-r29 6cde80064, part 5 of 6: through** (RES_1229_222413_lead-core_gt7, its end by GT14). **No new fault of the game itself is left in GT7's rows**; one in the data (`test_combat_sys`: `townsman.strike` has no telegraph).
+- **The same reds on the join's head fe6863b68** (RES_1230_idle_z-r29-reds_gt7): cured are town_fair_day, w_lord_live, playtest3_wave2; w_court_live, w_travel_live, n_weave_e2e and TH6 green. **Still red: `test_combat_sys` (above) and `test_life_inheritance` HE6b, the test's patience; its mend stands in that file.**
+- A9, "he cannot move after the pages": reproduced on the owner's build 86ae59887d, cured on prod-ui-r29 (RES_1229_165955_ui-packold2_gt7, RES_1229_165949_ui-pack2_gt7).
+- Old and still open, each told in its file: a hero without the climbing perk stands on a 1.4 m wall (sk_acts ACT1); the siege of a town does not make its bread dearer (walked_siege SHORTAGE); at besieged Gwynendor DEFEND opens no fight of the town's own; beast_nest seed 8919 has a stair out of reach (dungeons); two bosses fell to one who only swings on 3606a976d (db_boss_duels DD2).
+
+**(c) Next steps:** the queue. When a newer sha of the join is named: `test_combat_sys`, `test_life_inheritance`, then what the lead asks.
+
+**(d) Traps:** README of the driver branch, "Since 29 December"; above all: read what the test pressed before calling a red the game's.
+
+**(e) Who waits for GT7:** nobody.
+
+<!-- end of handoff -->
+
+## Older: HANDOFF 25 Dec (written 25 Dec 21:49 UTC; the owner's word "finish and pause")
 GT7 only runs tests. It holds no game code: every finding is in `docs/cloud/gate/RES_*_gt7.md` (and `RES_z-next5_core.md`, `RES_one-b7_core.md`), every verdict was pushed as it came. Nothing lives only in the container.
 
 **(a) Branches**
