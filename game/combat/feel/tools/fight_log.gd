@@ -191,6 +191,17 @@ func _main() -> void:
 						"" if _arms.size() == 1 else String(job[1]) + " ", policy, run, res.outcome, res.time_s, res.hero_hp, res.hits, res.ripostes, res.taken, res.countered, res.blocks, res.parries,
 						res.guard_breaks, res.staggers, res.enemy_swings])
 		_write()
+		if _enc.begins_with("wild:"):
+			for p: String in _policies:
+				var mine := _summary.filter(func(q: Dictionary) -> bool: return q.policy == p)
+				var by := {}
+				for q: Dictionary in mine:
+					by[q.outcome] = int(by.get(q.outcome, 0)) + 1
+				var how := PackedStringArray()
+				for q: Dictionary in mine:
+					var up: Dictionary = (q.events as Array).filter(func(e: Dictionary) -> bool: return e.kind == "raised")[0] if (q.events as Array).any(func(e: Dictionary) -> bool: return e.kind == "raised") else {}
+					how.append("%s of %d %.0fs hp%d hit%d took%d swings%d" % [q.outcome, int(up.get("n", 0)) if bool(up.get("stands", false)) else -1, q.time_s, roundi(100.0 * float(q.hero_hp_frac)), q.hits, q.taken, q.enemy_swings])
+				print("FAIL MEASURE %s %s: %s | %s" % [_enc, p, str(by), "; ".join(how)])
 	quit(0)
 
 
@@ -229,6 +240,8 @@ func _foes() -> Array:
 
 func _in_encounter(r: Dictionary) -> bool:
 	var id := String(r.get("id", ""))
+	if _enc.begins_with("wild:"):
+		return String(r.get("kind", "")) == _enc.trim_prefix("wild:")
 	match _enc:
 		"bandits":
 			return id.begins_with("bandit_")
@@ -257,7 +270,9 @@ func _reset(run: int) -> Vector3:
 	a.call("command", &"move", {"dir": Vector3.ZERO})
 	var world: Variant = _lv.get("world")
 	var stand := Vector3.ZERO
-	if _enc == "bandits" or _enc == "aldric":
+	if _enc.begins_with("wild:"):
+		stand = _raise_wild(run)
+	elif _enc == "bandits" or _enc == "aldric":
 		var ce: Variant = _lv.get("combat_encounters")
 		var by_id: Dictionary = ce.get("_targets_by_id")
 		for f: Dictionary in ce.get("_fighters"):
@@ -297,6 +312,54 @@ func _reset(run: int) -> Vector3:
 		stand = best.call("cell_to_world", Vector3(st)) + Vector3(0.0, 0.05, 0.0)
 	world.call("teleport_player", a, stand)
 	return stand
+
+
+## enc=wild:<species>: as many of them as a lair has for a man alone, 15 m before him on open ground near the town, at the hour they are about.
+var _band: WildBestiary = null
+var _open := Vector3.INF
+
+func _raise_wild(run: int) -> Vector3:
+	var world: Variant = _lv.get("world")
+	var wm := world.get("wild_monsters") as WildMonsters
+	if _band != null and is_instance_valid(_band):
+		wm.send_away(_band)
+	_band = null
+	if not _open.is_finite():
+		var least := INF
+		for i in range(-120, 121, 6):
+			for j in range(-120, 121, 6):
+				if Vector2(i, j).length() < 50.0:
+					continue
+				var y := float(world.call("ground_y_at", i, j))
+				var rough := 0.0
+				for k in 24:
+					var q := Vector2(i, j) + Vector2.from_angle(TAU * k / 12.0) * (6.0 if k < 12 else 13.0)
+					var qy := float(world.call("ground_y_at", q.x, q.y))
+					rough += absf(qy - y) + (0.0 if bool(world.call("is_walkable", Vector3(q.x, qy, q.y))) else 50.0)
+				if rough < least:
+					least = rough
+					_open = Vector3(i, y, j)
+		_note("open ground at %s, unevenness %.1f" % [_open, least])
+	var sp := _enc.trim_prefix("wild:")
+	var md := MonsterData.new()
+	md.load_all()
+	var res := md.resolve_species(sp)
+	var few: Array = [1, 1] if String(res.get("social", "")) == "solitary" else ((DataRoot.load_json("monsters/wilds.json") as Dictionary).group as Dictionary).get(String(res.get("size", "large")), [1, 2]) as Array
+	var night := false
+	for f: String in DirAccess.get_files_at(DataRoot.path("world/region_biomes")):
+		var doc: Variant = DataRoot.load_json("world/region_biomes/" + f)
+		for m: Dictionary in (doc as Dictionary).get("monsters", []) if doc is Dictionary else []:
+			if String(m.species) == sp:
+				few = m.get("n", few)
+				night = bool(m.get("night_only", false))
+	var h := 23.0 if night or bool(res.get("night_only", false)) else 12.5
+	_lv.get("atmosphere_rig").call("set_hour", h, true)
+	_lv.get("ai_director").call("set_hour", h)
+	wm.hour = h
+	var n := int(few[0]) + run % (int(few[1]) - int(few[0]) + 1)
+	_band = wm.raise_at(sp, n, _open + Vector3(0, 0, -7.5), 9000 + run)
+	_event("raised", {"species": sp, "n": n, "stands": _band != null, "hour": h})
+	return Vector3(_open.x, float(world.call("ground_y_at", _open.x, _open.z + 7.5)) + 0.05, _open.z + 7.5)
 
 
 func _reset_fighter(ce: Object, f: Dictionary) -> void:
@@ -534,6 +597,8 @@ func _nearest_id(a: Object, alive: Array) -> String:
 
 
 func _pending_rise() -> bool:
+	if _enc.begins_with("wild:"):          # hidden by smoke, or in the ground: they are not beaten
+		return _band != null and is_instance_valid(_band) and _band.alive_count() > 0 and not _foes().any(func(r: Dictionary) -> bool: return bool(r.get("valid", false)))
 	if not (_enc in ["crypt", "goblins", "spider"]):
 		return false
 	var best: Variant = _lv.get("world").get("dungeon_bestiary")
