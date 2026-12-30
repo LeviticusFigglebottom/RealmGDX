@@ -128,6 +128,13 @@ func _run() -> void:
 		var off := _on_thighs(c.rig)
 		_ok("SA2", off.is_empty(), "hands on the thighs, %s: %s" % ["a sword at his hip" if sword else "nothing at his hip", off])
 		if not sword:
+			var plain := RigAnimator.new(c.anim.style)
+			plain.sit = &"sit"
+			for i in 90:
+				plain.evaluate(DT)
+			c.rig.set_pose(plain.evaluate(DT))
+			var both := _on_thighs(c.rig)
+			_ok("SA4", both.is_empty(), "who only sits has both hands on the thighs: %s" % [both])
 			for kind: StringName in [&"sit_drink", &"sit_talk"]:
 				c.rig.set_pose(ResidentPoses.apply(c.anim.evaluate(0.0).duplicate(), kind, 3.5))
 				var left := _on_thighs(c.rig)

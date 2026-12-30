@@ -904,6 +904,8 @@ func _base(dt: float) -> Dictionary:
 	# Sitting replaces the legs (the seat takes the weight).
 	if sit_w > 0.001:
 		var sp := style.pose(sit if sit != &"" else &"sit")
+		if sit != &"sit_ground" and not ride and ride_w <= 0.001:
+			sp = SeatedArms.with_hands(sp)
 		if sit != &"" and leg_k != 1.0:
 			# The hips stay where the bench is; on longer legs it is the feet that stand further out (real_hips scales both).
 			sp = sp.duplicate()

@@ -1146,6 +1146,7 @@ const CLOAK_EACH_M := 7.0                  # nearer the eye than this, and in a 
 const CLOAK_TURNS := 2
 const CLOAK_FALLS_S := 0.9
 const CLOAK_GOING := Vector2(0.2, 2.0)     # it stands off this far (m) for somebody who goes this fast (m/s)
+static var cloak_one_size := false         # a planted fault: a grown man's measures for everybody (test_cloak_statures)
 static var cloak_flaps := false            # a planted fault: it follows every step at once (test_cloak_falls)
 var _cloak_want := Vector2.ZERO            # how far it has to stand off now ...
 var _cloak_off := Vector2(-1.0, 0.0)       # ... and how far it does
@@ -1227,7 +1228,7 @@ func _cloak_hangs(dt: float) -> void:
 			_cloak_goes = lerpf(_cloak_goes, gone / dt if gone < 1.0 else 0.0, minf(dt * 8.0, 1.0))
 			_cloak_air(dt, (global_position.y - _cloak_at.y) / dt if gone < 1.0 else 0.0)
 			_cloak_at = global_position
-		var opens := 0.0 if astride or cloak_flaps else CLOAK_GOING.x * minf(_cloak_goes / CLOAK_GOING.y, 1.0)
+		var opens := 0.0 if astride or cloak_flaps else CLOAK_GOING.x * _cloak_size().y * minf(_cloak_goes / CLOAK_GOING.y, 1.0)
 		# Pushed out at once, it falls back in its own time: with every step it swung out and in by a foot, like a door.
 		_cloak_off = _cloak_want.max(Vector2(opens, opens)).max(_cloak_off.lerp(_cloak_want, 1.0 - exp(-dt / CLOAK_FALLS_S))) if _cloak_off.x >= 0.0 and not cloak_flaps else _cloak_want
 		var hem := maxf(_cloak_off.x + _cloak_lift, minf(_cloak_off.x, _cloak_want.x))
@@ -1251,11 +1252,19 @@ func _cloak_stands(needs: PackedVector2Array) -> Vector2:
 	var hem := 0.0
 	for n in needs:
 		hem = maxf(hem, n.y)
-	hem = minf(hem, CLOAK_HEM * S)
+	hem = minf(hem, CLOAK_HEM * S * _cloak_size().y)
 	var out := hem
 	for n in needs:
 		out = maxf(out, (n.y / maxf(smoothstep(0.0, FigureBody.CLOAK_GOES, n.x), 0.3) - hem * n.x) / maxf(1.0 - n.x, 0.25))
-	return Vector2(hem, minf(out, CLOAK_OUT * S))
+	return Vector2(hem, minf(out, CLOAK_OUT * S * _cloak_size().y))
+
+
+## The measures above are those of a grown man of middle height: how broad, tall and deep this body is beside his (RigPhysique).
+func _cloak_size() -> Vector3:
+	var ph: Dictionary = desc.get("physique", {})
+	if ph.is_empty() or cloak_one_size:
+		return Vector3.ONE
+	return Vector3(float(ph.gx) / 0.74, float(ph.h) / RigPhysique.REF_H, float(ph.gz) / 0.8)
 
 
 ## What is under the cloak: the gown round his hips and thighs, his legs, what hangs on his belt, the saddle behind him. For each
@@ -1264,23 +1273,24 @@ static var _round := PackedVector2Array()
 func _cloak_needs(inv: Transform3D, hung: Transform3D, s: Dictionary, w: float) -> PackedVector2Array:
 	var at := PackedVector3Array()
 	var hips := inv * drawn_bone(0)
+	var size := _cloak_size()
 	var fights := clampf(maxf(_aim.z, _blow), 0.0, 1.0)          # (a wide stance spreads the gown; a walker's legs are measured below)
-	var top := (s.at as Vector3).y - 2.0 * S
+	var top := (s.at as Vector3).y - 2.0 * S * size.y
 	var low := (s.tip as Vector3).y
 	# How the cloth lies fore and aft as it hangs: z = ox + bx x + by y + bz z. What is before the foremost of it is not under it.
 	var bx := hung.basis.x.z
 	var by := hung.basis.y.z
 	var bz := hung.basis.z.z
 	var ox := hung.origin.z
-	var front := maxf(-0.6 * S, ox + absf(bx) * 14.0 * S + maxf(by * (top + 2.0 * S), by * (low - 14.0 * S)) - minf(bz * 0.6, bz * CLOAK_CLEAR.y) * S)
+	var front := maxf(-0.6 * S * size.z, ox + absf(bx) * 14.0 * S * size.x + maxf(by * (top + 2.0 * S * size.y), by * (low - 14.0 * S * size.y)) - minf(bz * 0.6, bz * CLOAK_CLEAR.y) * S * size.z)
 	if w > 0.001:
 		if _round.is_empty():
 			for i in 12:
 				_round.append(Vector2.from_angle(TAU * i / 12.0))
-		var hx := hips.basis.x * (HIPS_HALF.x * S)
-		var hz := hips.basis.z * (lerpf(GOWN_AT_REST, HIPS_HALF.y, fights) * S)
-		var hem := hips.origin - hips.basis.y * (7.0 * S)
-		var half := hips.origin - hips.basis.y * (3.0 * S)
+		var hx := hips.basis.x * (HIPS_HALF.x * S * size.x)
+		var hz := hips.basis.z * (lerpf(GOWN_AT_REST, HIPS_HALF.y, fights) * S * size.z)
+		var hem := hips.origin - hips.basis.y * (7.0 * S * size.y)
+		var half := hips.origin - hips.basis.y * (3.0 * S * size.y)
 		for v in _round:                    # round the gown, at its hem and half way up
 			var r := hx * v.x + hz * v.y
 			if hem.z + r.z < front:
@@ -1291,18 +1301,18 @@ func _cloak_needs(inv: Transform3D, hung: Transform3D, s: Dictionary, w: float) 
 			var hip := inv * drawn_bone(leg[0]).origin
 			var knee := inv * drawn_bone(leg[1]).origin
 			for along: float in [0.4, 0.7, 1.0]:
-				var p := hip.lerp(knee, along) - Vector3(0.0, 0.0, KNEE_GOWN * S)
+				var p := hip.lerp(knee, along) - Vector3(0.0, 0.0, KNEE_GOWN * S * size.z)
 				if p.z < front:
-					at.append(p - Vector3(3.0 * S, 0.0, 0.0))
+					at.append(p - Vector3(3.0 * S * size.x, 0.0, 0.0))
 					at.append(p)
-					at.append(p + Vector3(3.0 * S, 0.0, 0.0))
+					at.append(p + Vector3(3.0 * S * size.x, 0.0, 0.0))
 			var foot := inv * drawn_bone(leg[2]).origin
-			at.append(knee.lerp(foot, 0.5) - Vector3(0.0, 0.0, CALF * S))
-			at.append(foot - Vector3(0.0, 0.0, CALF * S))
+			at.append(knee.lerp(foot, 0.5) - Vector3(0.0, 0.0, CALF * S * size.z))
+			at.append(foot - Vector3(0.0, 0.0, CALF * S * size.z))
 		if is_inside_tree():
 			var from := inv * global_transform.affine_inverse()
-			var under := HUNG_UNDER.x * S
-			var behind := -lerpf(CLOAK_CLEAR.x, HUNG_UNDER.y, fights) * S
+			var under := HUNG_UNDER.x * S * size.x
+			var behind := -lerpf(CLOAK_CLEAR.x, HUNG_UNDER.y, fights) * S * size.z
 			for place: StringName in HUNG:
 				var on := sockets.get(place) as Node3D
 				if on != null:
@@ -1330,8 +1340,8 @@ func _cloak_needs(inv: Transform3D, hung: Transform3D, s: Dictionary, w: float) 
 		var goes := smoothstep(0.0, FigureBody.CLOAK_GOES, down)
 		if goes < 0.04:
 			continue
-		var side := p.x / (7.0 * S)
-		var cloth := -(lerpf(CLOAK_CLEAR.x, CLOAK_CLEAR.y, down) - CLOAK_ROUND * minf(1.0, side * side)) * S
+		var side := p.x / (7.0 * S * size.x)
+		var cloth := -(lerpf(CLOAK_CLEAR.x, CLOAK_CLEAR.y, down) - CLOAK_ROUND * minf(1.0, side * side)) * S * size.z
 		var off := lerpf(cloth, ox + bx * p.x + by * p.y + bz * cloth, goes) - p.z
 		if off > 0.0:
 			out.append(Vector2(down, off * (w if i < his else 1.0)))

@@ -22,8 +22,9 @@ static var planted := false                   # a planted fault (test_seated_arm
 
 
 ## Puts the arms of `pose` (radians) there; `k` (0 .. 1): how far they are on their way. `edge`: (the table's top, its near edge), or INF for
-## none. `sides`: the arms that have nothing to hold; `hilts`: the sides on which something hangs at his hip.
-static func lay(pose: Dictionary, edge: Vector2, k: float, t: float, sides: Array = ["r", "l"], hilts: Array = []) -> void:
+## none. `sides`: the arms that have nothing to hold; `hilts`: the sides on which something hangs at his hip. `risen`: he gets up, and
+## his hips are so far from where he sat (body voxels): his hands stay on the board and push him off it, and go down to his sides from there.
+static func lay(pose: Dictionary, edge: Vector2, k: float, t: float, sides: Array = ["r", "l"], hilts: Array = [], risen := Vector3.INF) -> void:
 	if k <= 0.0 or planted:
 		return
 	var by_table := edge.is_finite() and edge.x >= TOP.x and edge.x <= TOP.y and edge.y >= EDGE.x and edge.y <= EDGE.y
@@ -33,7 +34,7 @@ static func lay(pose: Dictionary, edge: Vector2, k: float, t: float, sides: Arra
 		var leant := Vector3(deg_to_rad(LEAN + sin(t * 1.5) * 0.5), torso.y, torso.z)      # (with his breath)
 		pose[&"torso"] = torso.lerp(leant, w)
 		pose[&"head"] = (pose.get(&"head", Vector3.ZERO) as Vector3) - Vector3(deg_to_rad(LEAN - 8.0) * w, 0.0, 0.0)
-		torso = leant
+		torso = leant if not risen.is_finite() else pose[&"torso"]
 	var glance := sin(t * TAU / LOOKS_S) * maxf(0.0, sin(t * TAU / (LOOKS_S * 2.7)))      # a look aside now and then
 	pose[&"head"] = (pose.get(&"head", Vector3.ZERO) as Vector3) + Vector3(0.0, deg_to_rad(16.0) * glance * w, 0.0)
 	var up := Basis.from_euler(torso).inverse()                 # from the upright frame into the trunk's
@@ -42,14 +43,11 @@ static func lay(pose: Dictionary, edge: Vector2, k: float, t: float, sides: Arra
 	for s: String in sides:
 		if by_table:
 			raised[s] = _arm(s, Vector3(RAISED.x, edge.x + RAISED.y, edge.y + RAISED.z), Vector3(0.12, -0.2, -0.95), Vector3(1.0, -1.0, -0.6), up)
-			rest[s] = _arm(s, Vector3(HAND_X, edge.x + OVER, edge.y + PAST), Vector3(0.12, 0.12, -0.95), Vector3(1.0, -0.3, -0.1), up)
+			var gone := Vector3.ZERO if not risen.is_finite() else Vector3(0.0, risen.y, risen.z)
+			rest[s] = _arm(s, Vector3(HAND_X, edge.x + OVER, edge.y + PAST) - gone, Vector3(0.12, 0.12 + 0.12 * maxf(gone.y, 0.0), -0.95), Vector3(1.0, -0.3, -0.1), up)
 			continue
-		var on := BY_HILT if hilts.has(s) else THIGH
-		var leg := Basis.from_euler(pose.get(StringName("upper_leg_" + s), Vector3(-PI / 2.0, 0.0, 0.0)))
-		var side := Vector3(1.0 if s == "l" else -1.0, 1.0, 1.0)
-		var at := (HIP * side + leg * Vector3(on.x * side.x, -on.z, on.y)) * side
-		rest[s] = _arm(s, at, Vector3(0.3, 0.45, -0.85), Vector3(1.0, 0.4, 0.4) if hilts.has(s) else Vector3(1.0, -0.35, -0.75), up)
-	if by_table:
+		rest[s] = _on_thigh(s, pose.get(StringName("upper_leg_" + s), Vector3(-PI / 2.0, 0.0, 0.0)), BY_HILT if hilts.has(s) else THIGH, up, hilts.has(s))
+	if by_table and not risen.is_finite():
 		_towards(pose, RigPoseKit.pose(raised), smoothstep(0.0, 0.6, k))
 		for s: String in sides:                                                          # (elbows back, as his trunk bends to the board)
 			var arm := StringName("upper_arm_" + s)
@@ -59,6 +57,37 @@ static func lay(pose: Dictionary, edge: Vector2, k: float, t: float, sides: Arra
 		_towards(pose, RigPoseKit.pose(rest), w)
 	if k > 0.5:
 		pose[&"soft_hands"] = Vector3.ONE
+
+
+static var _solved := {}
+
+
+## A style's pose "sit" (degrees, shoulders in voxels) with both hands on the thighs, for everybody who sits; worked out once for each.
+static func with_hands(sp: Dictionary) -> Dictionary:
+	if planted or not sp.has(&"upper_leg_l"):
+		return sp
+	var id := [sp.get(&"torso", Vector3.ZERO), sp[&"upper_leg_l"], sp.get(&"upper_leg_r", Vector3.ZERO)]
+	if not _solved.has(id):
+		var spec := {}
+		var up := Basis.from_euler((id[0] as Vector3) * (PI / 180.0)).inverse()
+		for s: String in ["r", "l"]:
+			spec[s] = _on_thigh(s, (id[1 if s == "l" else 2] as Vector3) * (PI / 180.0), THIGH, up, false)
+		var arms := RigPoseKit.pose(spec)
+		for b: StringName in arms.keys():
+			if String(b).begins_with("shoulder_"):
+				arms[b] = (arms[b] as Vector3).limit_length(ResidentPoses.SHOULDER_ROLL * 16.0)
+			elif not (String(b).begins_with("upper_arm") or String(b).begins_with("lower_arm") or String(b).begins_with("hand")):
+				arms.erase(b)
+		_solved[id] = arms
+	var out := sp.duplicate()
+	out.merge(_solved[id], true)
+	return out
+
+
+static func _on_thigh(s: String, thigh: Vector3, on: Vector3, up: Basis, hilt: bool) -> Dictionary:
+	var side := Vector3(1.0 if s == "l" else -1.0, 1.0, 1.0)
+	var at := (HIP * side + Basis.from_euler(thigh) * Vector3(on.x * side.x, -on.z, on.y)) * side
+	return _arm(s, at, Vector3(0.3, 0.45, -0.85), Vector3(1.0, 0.4, 0.4) if hilt else Vector3(1.0, -0.35, -0.75), up)
 
 
 ## One arm for RigPoseKit: `at` the middle of the hand, `back` from it to its wrist, `pole` where the elbow points; for the left, mirrored for the right.
