@@ -71,11 +71,11 @@ func _all() -> void:
 	var recs: Array = p.recs().duplicate()
 	recs.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return (a["pos"] as Vector2).length() < (b["pos"] as Vector2).length())
 	var hamlets: ValleyHamlets = p.hamlets()
-	var met := [_ways_met(recs), 0]
+	var ways := [_ways_met(recs), 0]
 	RoadCompany.planted_one_piece = true
-	met[1] = _ways_met(recs)
+	ways[1] = _ways_met(recs)
 	RoadCompany.planted_one_piece = false
-	_gate("HR1b", met[0] == recs.size() and met[1] <= met[0] and (seed_val != 1 or met[1] < met[0]), "on the way to each village somebody can be met", "%s of %d (planted, one piece of road: %s)" % [met[0], recs.size(), met[1]])
+	_gate("HR1b", ways[0] == recs.size() and ways[1] <= ways[0] and (seed_val != 1 or ways[1] < ways[0]), "on the way to each village somebody can be met", "%s of %d (planted, one piece of road: %s)" % [ways[0], recs.size(), ways[1]])
 	# along the road without a matter behind him, a good way out; then one is called over, and he goes on
 	var to: Dictionary = recs[0]
 	var goal := Vector3(to["pos"].x, 0.0, to["pos"].y)
@@ -113,7 +113,7 @@ func _all() -> void:
 		return
 	var sits := RoadCompany.stands_at(run)
 	var ahead: float = Vector2(p.pos().x, p.pos().z).distance_to(sits)
-	_gate("HR1", none and planted and ahead > 40.0 and sits.distance_to(to["pos"]) < Vector2(p.pos().x, p.pos().z).distance_to(to["pos"]), "%s sits by the road to %s, %d m ahead of him; before (%s) there was nobody" % [run["people"]["carrier"]["name"], to["name"], roundi(ahead), early], "%s %s way %d m" % [none, planted, roundi(RoadCompany.length_of(RoadCompany.path_of(run)))])
+	_gate("HR1", none and planted and ahead > 40.0 and ahead < 160.0 and (RoadCompany.path_of(run)[-1] as Vector2).distance_to(to["pos"]) < float(to["radius"]) + 60.0, "%s sits by the road to %s, %d m ahead of him; before (%s) there was nobody" % [run["people"]["carrier"]["name"], to["name"], roundi(ahead), early], "%s %s way %d m" % [none, planted, roundi(RoadCompany.length_of(RoadCompany.path_of(run)))])
 	# to them, and E
 	var at := Vector3(sits.x, 0.0, sits.y)
 	await p.travel(at, 1.6, 200.0)
