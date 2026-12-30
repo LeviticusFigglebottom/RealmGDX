@@ -1,6 +1,6 @@
-# Result 1229_222413_lead-core_gt6 (part, 52 to come, by GT6)
+# Result 1229_222413_lead-core_gt6 (part, 51 to come, by GT6)
 - branch: claude/cloud-z-r29 @ 6cde8006; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **67 pass, 11 red, 52 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 16
+- **68 pass, 11 red, 51 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 16
 
 <!--reds-->
 **Reds, each as it comes** (GT6 may push only to RES pages and its own status page, so they stand here and not in INBOX_Z):
@@ -90,6 +90,7 @@ Row 4, shortcut_clash_lint check (Python): pass, 0 errors.
 | test_ws5b_granary_mesh | 6cde8006 | pass | 141 | 6.2 | 0 |
 | test_horse_ride | 6cde8006 | pass | 50 | 3.2 | 0 |
 | test_horse_gaits | 6cde8006 | pass | 50 | 3.3 | 0 |
+| test_getting_on | 6cde8006 | pass | 149 | 4.8 | 0 |
 | test_shipped_cache | 6cde8006 | **FAIL** rc=1 | 56 | 3.3 | 0 |
 | test_life_companions | 6cde8006 | pass | 243 | 4.7 | 0 |
 | test_pack_swim_words | 6cde8006 | pass | 175 | 4.5 | 0 |
