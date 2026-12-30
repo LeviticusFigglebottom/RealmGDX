@@ -115,7 +115,7 @@ func near(dt: float, p: Vector3) -> void:
 		at_ = _from
 		_set_down()
 		return
-	if d <= rule("keep_m"):
+	if d <= rule("keep_m") + 0.05:             # (it comes to stand a hair off: exactly there it would never have come)
 		_near_s += dt
 		if _near_s > rule("lean_s"):
 			_near_s = -6.0
