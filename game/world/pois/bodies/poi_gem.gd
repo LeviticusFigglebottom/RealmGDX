@@ -69,13 +69,10 @@ static func _limb_told(c: PoiCanvas, a: Vector3, b: Vector3, ra: float, rb: floa
 	var ab := b - a
 	var len2 := maxf(ab.length_squared(), 0.0001)
 	var n := ceili(sqrt(len2))
-	var last := Vector3i(-9, -9, -9)
 	for s in n + 1:                                              # what of it lies round its line: a box about every step, each voxel once
 		var p := a.lerp(b, float(s) / float(maxi(n, 1)))
 		var lo := Vector3i((p - Vector3.ONE * m).floor())
 		var hi := Vector3i((p + Vector3.ONE * m).floor())
-		if lo == last:
-			continue
 		for y in range(lo.y, hi.y + 1):
 			for k in range(lo.z, hi.z + 1):
 				for i in range(lo.x, hi.x + 1):
@@ -90,7 +87,6 @@ static func _limb_told(c: PoiCanvas, a: Vector3, b: Vector3, ra: float, rb: floa
 					var far := lerpf(ra, rb, t) * (1.45 if sides == 4 else 1.0) + 0.75      # (a square's corners lie farther out)
 					if at.distance_squared_to(a.lerp(b, t)) <= far * far:
 						cells.append(q)
-		last = lo
 	if cells.size() < 2:
 		return
 	told(c, {"form": "limb", "a": a, "b": b, "ra": maxf(ra * slim, 0.2), "rb": maxf(rb * slim, 0.2), "sides": sides, "ids": ids}, cells)
