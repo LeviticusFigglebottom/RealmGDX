@@ -2450,7 +2450,18 @@
   "giant_ring": {"tags": ["luxury"], "value": 22.0, "uses": ["trophy"], "doc": "Bronze, and wide enough for your arm. Inside is scratched a mark, twice.", "stack": 20, "unique": true},
   "king_tooth": {"tags": ["luxury"], "value": 16.0, "uses": ["trophy"], "doc": "A great yellow molar in a silver claw. It lay under the rocking stone, where only a fool would put his arm.", "stack": 20, "unique": true},
   "lamp_wick": {"tags": ["luxury"], "value": 7.0, "uses": ["trophy"], "doc": "Braided cotton, black at both ends. It was lit at one lamp and has lit a whole road.", "stack": 20, "unique": true},
-  "lead_stump": {"tags": ["luxury"], "value": 4.0, "uses": ["trophy"], "doc": "Eighteen people have written their names with it. It is good for some two hundred more.", "stack": 20, "unique": true}
+  "lead_stump": {"tags": ["luxury"], "value": 4.0, "uses": ["trophy"], "doc": "Eighteen people have written their names with it. It is good for some two hundred more.", "stack": 20, "unique": true},
+  "heart_slab": {"tags": ["luxury"], "value": 11.0, "uses": ["trophy"], "doc": "Two names, forty rings wide. One of them married the miller.", "stack": 20, "unique": true},
+  "paper_palace": {"tags": ["luxury"], "value": 6.0, "uses": ["trophy"], "doc": "Grey paper, in storeys, made by people who could not read. As big as a bell.", "stack": 20, "unique": true},
+  "ringed_arrow": {"tags": ["luxury"], "value": 14.0, "uses": ["trophy"], "doc": "Somebody shot at something, and hit a small tree. It took no notice, and grew.", "stack": 20, "unique": true},
+  "bee_letter": {"tags": ["luxury"], "value": 4.0, "uses": ["trophy"], "doc": "\"Dear Mother, I am NOT dead.\" The bees have sealed it a second time, to be on the safe side.", "stack": 20, "unique": true},
+  "bog_key": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "Black oak, with three teeth. It fits a door that you have seen, and that is shut.", "stack": 20, "unique": true},
+  "bog_rattle": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "It has a pea in it, or something that has the size of a pea. It still sounds quite cheerful.", "stack": 20, "unique": true},
+  "bronze_hook": {"tags": ["luxury"], "value": 13.0, "uses": ["trophy"], "doc": "It is older than iron. She had carried it in her jaw since then, and gave it back when she was asked nicely.", "stack": 20, "unique": true},
+  "eel_bracelet": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "Bronze, thin, and quite smooth. It has been to the sea and back round somebody's neck.", "stack": 20, "unique": true},
+  "gill_ring": {"tags": ["luxury"], "value": 24.0, "uses": ["trophy"], "doc": "Gold. Inside it stands: Not yet.", "stack": 20, "unique": true},
+  "silent_honey": {"tags": ["luxury"], "value": 15.0, "uses": ["trophy"], "doc": "Dark, and it does not run. They made it without a sound.", "stack": 20, "unique": true},
+  "white_eye": {"tags": ["luxury"], "value": 18.0, "uses": ["trophy"], "doc": "White quartz, as big as a plum. If you lay it down, it lies so that it can see you.", "stack": 20, "unique": true}
  },
  "hoards": {
   "none": {
