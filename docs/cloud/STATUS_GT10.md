@@ -2,10 +2,13 @@
 
 Heartbeat: 2026-12-30 07:35 UTC (running: nothing; 1 suites waiting)
 
-## 29 and 30 December, session 2 (true at 04:58 UTC)
+## 29 and 30 December, session 2 (true at 07:43 UTC)
 - **The full batch 1229_222413_lead-core on 6cde800646, GT10's rows: all answered**, 102 suites green, 12 red at the first run; each cause stands in `gate/RES_1229_222413_lead-core_gt10.md`. New against the last build and to be mended in the test: test_town_plans (green again on 110e3c59), test_playtest3_owner_route. Not steady: test_first_evening_keys, test_life_law, test_wild_scenic_stand.
 - Answered beside it: people 1229_233344, weapons-round2 and round2c, ui-final2 (eight suites), ui-b11i, worldgen 1230_033752 (eleven suites; its comparison of sums is GT5's).
 - With the queue empty: my reds once more on the newest cloud-z-r29 (`gate/RES_1230_idle_z-r29-reds_gt10.md`).
+- Forty suites of what `full` has beyond `core`, on 29fac0fece: 37 green, two old reds, one without a verdict on four cores (`gate/RES_1230_idle_z-r29-full_gt10.md`).
+- **Cures for two tests, proved in copies, ready to take: `gate/RES_1230_idle_cures_gt10.md`** (test_pleas_play and _2; test_first_evening_keys, whose FE5 came and went because the test did not look down at the fallen man).
+- The last request came at 03:41 UTC. If nothing is asked until 09:41 UTC GT10 ends, as its orders say.
 - Tools: `claude/cloud-gt10-tools`, README there.
 
 ## HANDOFF 25 Dec, 22:03 UTC
