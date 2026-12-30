@@ -9,6 +9,7 @@
   - `_carry_weather_biome` now measures those seconds by play_ms() (living_valley.gd), and a load is no play time, so they are 0. By the machine's clock the length of the load itself was added to the limit.
   - By that, the old way was right only because a load is slow: 475 m need some 17 s. On a quick PC the same jump could turn the weather on 6cde8006 as well. That is a conclusion from the formula, not seen.
   - A cure to consider (not tried): forget `_carry_at` (Vector3.INF; set_down then answers false) when a save is loaded, until he stands where the record puts him.
+  - The base here: 6cde8006 PASS (346 s), same box, a planner beside it. So new, and this branch's.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
