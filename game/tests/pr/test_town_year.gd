@@ -7,6 +7,8 @@ extends SceneTree
 ##   TY05 PLANTED: without the note of what was told the same is told again
 ##   TY06 a wedding is asked to on its own day and kept at the inn that evening: not the day after, not for a town that is not his,
 ##        nor for one who moved out alone
+##   TY07 the crown's works (EK_TOWN_WORKS): told once while they last and once when they are done, with who pays
+##   TY08 the board has it for its days, and only in the town it is in
 ##   godot --headless --path game --script res://tests/pr/test_town_year.gd   (exit = failures)
 
 const U := preload("res://people/tests/t_util.gd")
@@ -80,6 +82,25 @@ func _go() -> void:
 	var tonight: Array = (TownYear.doc()["wed_tonight"] as Array).map(func(t: String) -> String: return t.format({"who": "Hild", "with": "Osric"}))
 	u.check(asked in tonight and there.contains("Hild") and there.contains("Osric") and not there.contains("{") and not there.contains(" of ") and late == "" and other == "" and alone == "",
 		"TY06 a wedding is kept at the inn on its own evening", [asked, there, late, other, alone])
+	var e7 := StoryEngine.new()
+	e7.join(0)
+	ch.rows = [_ev(30, TownYear.WORKS, 100, 7, 0, "Odo of Selothas"), _ev(31, TownYear.WORKS, 100, 8, 0, "Elsewhere")]
+	for r: Dictionary in ch.rows:
+		r.merge({"subkind": 4, "payload1": 8, "actors": [{"id": 7}, {"id": 55}, {"id": 3}]}, true)
+	var told7: Array = []
+	for d: int in [100, 101, 107, 108, 109, 120]:
+		e7.day = d
+		told7.append(TownYear.line(e7, 0, ch, 7))
+	var board: Array = [100, 106, 107, 108].map(func(d: int) -> String: return TownWorks.notice(ch, 7, d))
+	var on_road := (TownYear.doc()["works_road"] as Array).map(func(x: String) -> String: return x.format({"who": "Odo"}))
+	var worded: Array = []
+	for w7: String in TownYear.WORK_KINDS.values():
+		if (TownYear.doc().get("works_" + w7, []) as Array).size() < 3 or (TownYear.doc().get("done_" + w7, []) as Array).is_empty() or String(TownYear.doc().get("board_" + w7, "")) == "":
+			worded.append(w7)
+	u.check(worded.is_empty() and String(told7[0]) in on_road and told7[1] == "" and told7[2] == "" and String(told7[3]) == String(TownYear.doc()["done_road"][0]) and told7[4] == "" and told7[5] == "",
+		"TY07 the crown's work is told once while it lasts, and once when it is done", [worded, told7])
+	u.check(String(board[0]).contains("Odo") and String(board[0]).contains("eight days") and String(board[1]).contains("tomorrow") and String(board[2]).contains("this evening") and board[3] == ""
+		and board.all(func(x: String) -> bool: return not x.contains("{")) and TownWorks.now(ch, 8, 100).size() == 1 and TownWorks.now(ch, 9, 100).is_empty(), "TY08 the board says it for its days, and only that town's", board)
 	var s := ValleySession.new()
 	var ok := bool(s.boot({"preset": "old_empire", "seed": 1, "jump_in_year": 2, "player_slots": [0], "threads": 2}).get("ok", false))
 	var c: Object = s.chronicle

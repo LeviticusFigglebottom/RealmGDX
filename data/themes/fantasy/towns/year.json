@@ -1,7 +1,7 @@
 {
  "format": "realm.town_year",
  "schema_version": 1,
- "doc": "Cloud PR: what the people of the town say of its own cradles, burials and new hearths (game/world/townlife/town_year.gd), one a day, unasked. {who}: the first name; {age}: in years, in words of their own (\"seventy\"). Kinds: cradle (names here belong to nobody's sex, so no he or she), twins; child (a burial under fifteen), grown, old (sixty and more); hearth (somebody moves out into a house of their own); wed (the same with {with}, whom the Chronicle names); wed_tonight (said on the day itself: the evening is kept at the inn); wed_evening (what he finds there: the body of the table's page, {keeper}: the host).",
+ "doc": "Cloud PR: what the people of the town say of its own cradles, burials and new hearths (game/world/townlife/town_year.gd), one a day, unasked. {who}: the first name; {age}: in years, in words of their own (\"seventy\"). Kinds: cradle (names here belong to nobody's sex, so no he or she), twins; child (a burial under fifteen), grown, old (sixty and more); hearth (somebody moves out into a house of their own); wed (the same with {with}, whom the Chronicle names); wed_tonight (said on the day itself: the evening is kept at the inn); wed_evening (what he finds there: the body of the table's page, {keeper}: the host); works_* (the crown's works while they last, {who}: the ruler who pays) and done_* (the week after); board_* (what the board says of them; {until}: `until`).",
  "cradle": [
   "There's a new one two doors from us. {who}. We've all heard. There's a good deal to say already, it seems.",
   "They've a cradle in the back lane again. {who}! After the aunt, so that the aunt will stop asking.",
@@ -55,5 +55,51 @@
   "It is {who}'s evening, and {with}'s. Two families have been given one table, and hold on to their own ends of it. The soup has got as far as the middle.",
   "They are dancing between the benches, {who} and {with} and anyone who stood too near. {keeper} has carried the good jug out to the back, and guards it."
  ],
+ "works_roofs": [
+  "They're up on the burnt houses, with new beams. {who} pays! In coin! We've all been to look at it, and at the roofs.",
+  "Mind your head by the burnt houses. They're roofing. My cousin's up there, with a mouth full of nails, telling people how.",
+  "There'll be a roof on it before the rain, they say. {who} is paying. They've said it before, but there was no hammering."
+ ],
+ "works_granary": [
+  "The granary's being mended. {who} pays. We had more holes than wall. The mice are moving out, and they've a good deal to carry.",
+  "They've the doors off the granary, and five of ours in it, with hammers. It's to be dry by the winter. Our own dry granary!",
+  "Do you hear that? That's the granary. A penny a board, and {who} pays it. My neighbour's been on the same board since yesterday."
+ ],
+ "works_well": [
+  "They're cleaning the well. Two shoes have come up, and a pan, and somebody's teeth. Nobody wants to say whose.",
+  "You'll have to fetch your water at the brook this week. They're down in the well. {who} pays, so they're not hurrying.",
+  "It's the well's turn. {who} pays for it. They let the smallest down on a rope. He says it's nice down there. Quiet."
+ ],
+ "works_road": [
+  "They're strewing the road this week. {who} pays, for once. My brother's on it, with a shovel, telling everybody else how.",
+  "Have you seen the road? There's gravel on it! They've filled the big hole as well. We'd got used to that hole. It had a name.",
+  "Five of ours are out on the road with shovels. {who} pays by the day. It's going to be a very well-made road."
+ ],
+ "works_bridge": [
+  "They're mending the bridge. {who} pays. One goes over on a plank for now, and one doesn't look down.",
+  "There's hammering at the bridge since morning. New boards, and {who}'s coin. The old ones are on our stove already.",
+  "Don't take a cart over the bridge this week. They've half of it up. {who} has paid for the other half as well, I hope."
+ ],
+ "done_roofs": [
+  "The burnt houses have their roofs on. There was a light in one of them last night. We all walked past it, by chance."
+ ],
+ "done_granary": [
+  "The granary's done. I've been in, and shut the door, and it was dark! One used to see to read in there."
+ ],
+ "done_well": [
+  "The well's clean. The water doesn't taste of anything now. We've all said how good that is. One misses it a little."
+ ],
+ "done_road": [
+  "Have you been on the road? One hears one's own wheels. The carrier was here an hour too soon, and had to wait for us."
+ ],
+ "done_bridge": [
+  "The bridge holds! They sent the miller over first, with a full cart. Nobody had told him that he was the first."
+ ],
+ "board_roofs": "By order of {who}: the burnt houses are being roofed, {until}. Carpenters are paid by the day. Mind what comes down.",
+ "board_granary": "By order of {who}: the granary is being mended, {until}. Grain is given out at the back.",
+ "board_well": "By order of {who}: the well is being cleaned, {until}. Water from the brook. Whoever misses a shoe may ask.",
+ "board_road": "By order of {who}: the road is being strewn, {until}. Whoever has a shovel is paid by the day.",
+ "board_bridge": "By order of {who}: the bridge is being mended, {until}. On foot by the plank, one at a time.",
+ "until": {"today": "until this evening", "tomorrow": "until tomorrow evening", "days": "for {n} days more"},
  "ages": {"under": "not two years old", "words": ["", "ten", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety", "a hundred"], "ones": ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"], "teens": ["ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"]}
 }

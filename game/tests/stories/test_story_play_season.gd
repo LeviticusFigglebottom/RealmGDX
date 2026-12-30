@@ -53,6 +53,9 @@ func before(p: Object) -> void:
 			c["own"] = {"key": "t|lost", "id": c["who"], "how": "lost", "sum": "You swore the strip by the wall was somebody else's.", "day": e.day}
 		"guests":
 			c.merge(StoryCauses.find(snap, "their_war"), true)
+			if int(c["realm"]) == 0:                # nobody is at war in this world today: two of the others are, for the play
+				var two: Array = (snap["realms"] as Array).filter(func(r: Dictionary) -> bool: return bool(r["alive"]) and int(r["id"]) != int(snap["realm"]) and int(r.get("settlements", 0)) > 0)
+				c.merge({"realm": int(two[0]["id"]), "other_realm": int(two[1]["id"]), "place": int(two[0]["capital"])}, true)
 		_:
 			c.merge({"who": int(rr.get("leader", 0)), "realm": int(snap["realm"]), "place": int(snap["home"])}, true)
 	var sl := e._slot(p.v.local_slot)

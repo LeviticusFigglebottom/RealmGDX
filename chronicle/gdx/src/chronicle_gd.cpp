@@ -392,6 +392,7 @@ Array Chronicle::events_since(int64_t index, double min_importance, bool major_o
             d["age"] = (int64_t)(e.payload[1] & 0xFF);
             d["sex"] = (int64_t)((e.payload[1] >> 8) & 0xFF); d["many"] = (int64_t)((e.payload[1] >> 16) & 0xFF);
         }
+        if (e.kind == chr::EK_TOWN_WORKS) d["who"] = S(theme::person_name(w, e.actors[1].id));      // who pays for the works
         out.push_back(d);
     }
     return out;
