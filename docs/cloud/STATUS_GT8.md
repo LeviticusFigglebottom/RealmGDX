@@ -1,11 +1,17 @@
 # STATUS GT8 (cloud test runner: dungeons*, then weapons*, then any)
 
-## HANDOFF 29 Dec (kept true as I go; last 20:29 UTC)
+## HANDOFF 29 and 30 Dec (kept true as I go; last 30 Dec 16:46 UTC)
 GT8 has no game code. Every verdict stands in `gate/RES_1229_*_gt8.md`; this is the short of it.
 
 **The full round on claude/cloud-z-r29 6cde8006 (1229_222413), part 6:** 112 suites by GT8, 70 by GT13. Three NEW against 86ae59887d: test_town_at_peace T5 (red on fed5ee5cde too, so from the ten commits), test_valley_deeds_live and test_sk_magic_law ML12 (green on fed5ee5cde, so from lanes joined after). **On the newer head 11fb704d all are green;** the last two were tests that looked too early. A fourth, test_wild_country_places WC6, was the test's too (a73f4df054: the words are read when he stands). So of the four only T5 was the game. Everything else red is old or turns by chance: `RES_1229_222413_lead-core_gt8.md`, "In short".
 
 **The audit of the ten commits (86ae59887d..fed5ee5cde), GT8's first parts (gem-f, gem-g): nothing found against them; the full round later found one, T5 above.** gem-f and gem-g are all green on fed5ee5cde; the old test_bout_and_guard on the new code too.
+
+**30 December, what matters of it:**
+- **cloud-z-r29 needs the other half of SLOPES' cure** (five lines of memory_stand.gd, 606c77eb), proved: RES_1230_idle_z-r29-tip-944c2e58_gt8. The tip d972e8f9 lacked it at 16:45 UTC.
+- worldgen, number 5 (a66afba4): test_journey_countries judges number 3 unless REV=5 is set; with it 22 faults, 9 of them new against number 4 (RES_1230_161035_worldgen_gt8).
+- the join of worldgen and slopes (7d0542fe, 5877ce1b): old journeys and saves all green.
+- GT8 is a reserve: it takes what nobody has named after five minutes, and cloud-z-r29 at once.
 
 **Old faults, red on 86ae59887d as well, not to be chased as new:**
 - test_orientation_live OQ11: the test asks for the saddle in the same frame, getting on takes about 100 ticks now. The mend is written in RES_1229_153535_people_gt8 (OQ11b needs the same).
