@@ -1,7 +1,7 @@
-# Result 1230_134010_worldgen_gt8 (8 answered, 3 to come, 30 December 14:30 UTC, by GT8)
+# Result 1230_134010_worldgen_gt8 (9 answered, 2 to come, 30 December 14:33 UTC, by GT8)
 - branch: claude/prod-country-b11-mend@5877ce1b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: test_home_land, test_map_truth. Waiting: test_rumours_model.
+**Taken by GT8.** Running: test_home_land. Waiting: test_rumours_model.
 
 **Taken by GT8, 13:51 UTC: point 3, whole:** test_another_ground test_known_land test_kept_ground test_kept_ground_newer test_owned_places test_every_place_stands test_home_land  and the models of the rumours and of the map knowledge. Point 5 (the country sums) is free as far as this page knows.
 
@@ -14,6 +14,7 @@
 | test_kept_ground_newer | PASS | 0 | 262 | 0 | 0 |
 | test_known_land | PASS | 0 | 3 | 0 | 0 |
 | test_map_old_save | PASS | 0 | 189 | 0 | 0 |
+| test_map_truth | PASS | 0 | 239 | 0 | 0 |
 | test_owned_places | PASS | 0 | 342 | 0 | 0 |
 
 **test_another_ground** (rc=0, 226 s)
@@ -47,6 +48,10 @@ KNOWN LAND: 10/10 passed
 ```
 
 **test_map_old_save** (rc=0, 189 s)
+```
+```
+
+**test_map_truth** (rc=0, 239 s)
 ```
 ```
 
