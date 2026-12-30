@@ -1,6 +1,6 @@
-# Result 1230_005526_creatures_gt11b (part, 8 to come, 04:56 UTC, by GT11's second session)
+# Result 1230_005526_creatures_gt11b (part, 8 to come, 05:05 UTC, by GT11's second session)
 - branch: claude/prod-creatures-b11 @ 7a0e9e44eb; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **1 pass, 2 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **2 pass, 2 not**; SCRIPT ERROR lines, all runs: 0
 
 taken by GT11b, but for test_every_script_loads and test_lord_bodies, which GT13 runs on 22d835f6 (RES_1230_005526_creatures_gt13.md).
 
@@ -11,6 +11,7 @@ Still to come: test_creature_voices, test_creatures, test_db_boss_bodies, test_d
 | test_beast_hunt | 7a0e9e44eb | pass | 89 | 3.8 | 0 | 0 | 2 |
 | test_creatures | 7a0e9e44eb | RED | 184 | 3.3 | 0 | 2 | 2 |
 | test_db_boss_bodies | 7a0e9e44eb | RED | 49 | 3.3 | 0 | 0 | 2 |
+| test_db_boss_bodies~base6cde8006 | 6cde800646 | pass | 48 | 3.1 | 0 | 0 | 2 |
 
 ### test_creatures, run 1: RED (exit 1)
 ```
@@ -33,4 +34,4 @@ SUMMARY: 19/20 PASS, 1 FAIL
 SUMMARY: 19/20 PASS, 1 FAIL
 ```
 
-test_creatures BAKED: 36 of 168 baked creatures are older than their data on 7a0e9e44 (the FAIL line names them, the three new lords among them). tools/creatures/bake_creatures.gd run on this commit is what the row asks for; until then the game shows the old bodies.
+test_creatures BAKED: 36 of 168 baked creatures are older than their data on 7a0e9e44 (the FAIL line names them, the three new lords among them). tools/creatures/bake_creatures.gd run on this commit is what the row asks for.
