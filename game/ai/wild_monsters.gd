@@ -265,6 +265,9 @@ func _data() -> MonsterData:
 
 func _raise(id: int, pl: Dictionary) -> bool:
 	var at: Vector2 = pl.at
+	var rg := world.get(&"region") as RegionPager
+	if is_instance_valid(rg) and not ValleyLandscapeBuilder.WORLD_BOUNDS.has_point(at) and not rg.collision_live(at.x, at.y):
+		return false                      # nor is its rock: none is set down where a wall will stand
 	if not bool(world.call(&"is_walkable", Vector3(at.x, float(world.call(&"ground_y_at", at.x, at.y)), at.y))):
 		return false                      # its ground is not in yet
 	var cur := RealmRng.Cursor.new(world_seed, id, RealmRng.STREAM_MON_SPAWN, 5000)

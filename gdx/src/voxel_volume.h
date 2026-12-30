@@ -44,6 +44,7 @@ public:
 	// sky: 8^3-cell occupancy (0..255) and baked openness (0..255), both indexed (y*gz + z)*gx + x
 	Vector3i sky_size;
 	std::vector<uint8_t> occ, sky;
+	std::vector<int> cover;                       // mark_cover: per column the lowest of the five roofs round it
 	float sample_sky(const Vector3 &p) const;
 	void sky_cell(int cx, int cy, int cz);
 	inline bool solid_ao(int x, int y, int z) const { return y < 0 || (inside(x, y, z) && vox[idx(x, y, z)] != 0); }
@@ -86,6 +87,8 @@ public:
 	static bool get_merged_all_borders();
 	static void refuse_threads_after(int n);      // tests: thread_start.h
 	void bake_sky(const Vector3i &from = Vector3i(), const Vector3i &to = Vector3i());
+	void mark_cover(bool all = false);
+	bool covered(int x, int y, int z) const { return !cover.empty() && y < cover[(size_t)z * size.x + x]; }
 	void fill_blob(const Vector3 &centre, const Vector3 &radii, const PackedInt32Array &ids, float roughness = 0.25f, int seed = 0, bool only_air = false);
 	void fill_taper(const Vector3 &a, const Vector3 &b, float radius_a, float radius_b, const PackedInt32Array &ids, int seed = 0, bool only_air = false);
 	void fill_cone(const Vector3 &base, float height, float radius_base, float radius_top, const PackedInt32Array &ids, float roughness = 0.2f, int seed = 0, bool only_air = false);

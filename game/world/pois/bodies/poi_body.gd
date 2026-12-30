@@ -783,6 +783,8 @@ static func _shape(c: PoiCanvas, visuals: bool, off: Vector3, solid := true) -> 
 		if f is PackedVector3Array:
 			out["faces"] = f
 	if visuals:
+		if c.vol.has_method(&"mark_cover"):
+			c.vol.call(&"mark_cover")                     # no snow under its roofs
 		out["mesh"] = c.vol.build_mesh_merged(a, b, S, off)
 		out["far"] = _far_mesh(c, off)
 	return out

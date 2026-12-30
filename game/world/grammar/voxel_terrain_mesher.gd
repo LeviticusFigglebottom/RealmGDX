@@ -231,6 +231,7 @@ static func build_tile_gd(field: F, t: int) -> Array:
 		sm = bend[0]
 		ch = bend[1]
 		rc = bend[2]
+		hh = bend[3]
 	# Grass over the lip (region pages only: RegionPageField.lip; Belorgard's field has none and meshes as before).
 	var lp := PackedFloat64Array()
 	var lip_v: Variant = field.get(&"lip")
@@ -269,7 +270,7 @@ static func build_tile_gd(field: F, t: int) -> Array:
 		for i in T:
 			if sm[(j + 1) * W + i + 1] != 0:
 				done[j * T + i] = 1
-				_emit_graded(buf, i, j, ch, hh[(j + 1) * W + i + 1], int(own_m[j * T + i]), hh, sm, x_org, z_org)
+				_emit_graded(buf, i, j, ch, hh[(j + 1) * W + i + 1], int(own_m[j * T + i]), hh, sm, x_org, z_org, not lp.is_empty(), field, gi0, gj0)
 	var up := Vector3.UP
 	for j in T:
 		for i in T:
@@ -564,6 +565,10 @@ static func _bend_cells(field: F, gi0: int, gj0: int, hh: PackedInt32Array, sm: 
 			var cj := gj0 - 1 + j
 			if sm[j * W + i] != 0 or not field.cell_bends(ci, cj):
 				continue
+			var hang := field.hang_at(ci, cj)
+			if hang != F.NO_HANG:
+				hh[j * W + i] = hang           # over the edge: the crag's own blocks
+				continue
 			var c := float(hh[j * W + i])
 			var y: Array[float] = [field.bend_at(ci, cj), field.bend_at(ci + 1, cj), field.bend_at(ci, cj + 1), field.bend_at(ci + 1, cj + 1)]
 			if not y.any(func(v: float) -> bool: return absf(v - c) > 0.0005):
@@ -596,7 +601,7 @@ static func _bend_cells(field: F, gi0: int, gj0: int, hh: PackedInt32Array, sm: 
 						used[q2] = 2
 						ch[q2] = top
 						rc[q2] = 1
-	return [sm, ch, rc if any else PackedByteArray()]
+	return [sm, ch, rc if any else PackedByteArray(), hh]
 
 
 static func _bend_node_normal(field: F, a: int, b: int) -> Vector3:
@@ -643,6 +648,9 @@ static func _bend_by_road(rc: PackedByteArray, i: int, j: int) -> bool:
 
 
 ## The bend's tops: rectangles of one material inside a lattice cell (the surface is bilinear there: no cracks), lit by the bend.
+## A bend's sheet lies this far over its neighbours: where a wide sheet's side meets two small ones, the sky stood in the crack as bright dots.
+const LAP_M := 0.002
+
 static func _emit_bends(buf: _Buf, field: F, gi0: int, gj0: int, own_m: PackedByteArray, sm: PackedByteArray, ch: PackedFloat32Array, rc: PackedByteArray,
 		done: PackedByteArray, x_org: float, z_org: float) -> void:
 	const T := F.TILE
@@ -683,7 +691,7 @@ static func _emit_bends(buf: _Buf, field: F, gi0: int, gj0: int, own_m: PackedBy
 			var z0 := z_org + float(j) * cs
 			var z1 := z0 + float(dp) * cs
 			var col := _top[mb]
-			buf.quad(Vector3(x0, y00, z0), Vector3(x1, y10, z0), Vector3(x1, y11, z1), Vector3(x0, y01, z1), Vector3.UP, col, col, col, col, _kind[mb >> 2], absf(y00 - y11) > absf(y10 - y01), mb)
+			buf.quad(Vector3(x0 - LAP_M, y00, z0 - LAP_M), Vector3(x1 + LAP_M, y10, z0 - LAP_M), Vector3(x1 + LAP_M, y11, z1 + LAP_M), Vector3(x0 - LAP_M, y01, z1 + LAP_M), Vector3.UP, col, col, col, col, _kind[mb >> 2], absf(y00 - y11) > absf(y10 - y01), mb)
 			var e := buf.n.size()
 			if (mb >> 2) == int(F.Mat.ROCK):          # rock breaks in planes: half the light is the lattice cell's own
 				var fl := _bend_normal(field, gi0 + int(floor(float(i) / float(BL))) * BL + (BL >> 1), gj0 + int(floor(float(j) / float(BL))) * BL + (BL >> 1))
@@ -699,7 +707,7 @@ static func _emit_bends(buf: _Buf, field: F, gi0: int, gj0: int, own_m: PackedBy
 
 ## A graded road cell: one sloped top from its corner heights, and a seam down (or up) to every neighbour that
 ## is not graded, so no crack opens between the ramp and the stepped ground beside it.
-static func _emit_graded(buf: _Buf, i: int, j: int, ch: PackedFloat32Array, c: int, mb: int, hh: PackedInt32Array, sm: PackedByteArray, x_org: float, z_org: float) -> void:
+static func _emit_graded(buf: _Buf, i: int, j: int, ch: PackedFloat32Array, c: int, mb: int, hh: PackedInt32Array, sm: PackedByteArray, x_org: float, z_org: float, land := false, field: F = null, gi0 := 0, gj0 := 0) -> void:
 	const W := F.TILE + 2
 	const cw := W + 1
 	var cs := F.CELL
@@ -718,7 +726,11 @@ static func _emit_graded(buf: _Buf, i: int, j: int, ch: PackedFloat32Array, c: i
 	var nrm := Vector3(-((y10 + y11) - (y00 + y01)) * 0.5 / cs, 1.0, -((y01 + y11) - (y00 + y10)) * 0.5 / cs).normalized()
 	if sm[pj * W + pi] == 1:                    # the bend's own tops: _emit_bends
 		buf.quad(Vector3(x0, y00, z0), Vector3(x1, y10, z0), Vector3(x1, y11, z1), Vector3(x0, y01, z1), nrm, col, col, col, col, kd, absf(y00 - y11) > absf(y10 - y01), mb)
-	var seam := Color(col.r * 0.82, col.g * 0.82, col.b * 0.82, 1.0)
+	# On a region page the low edge is the same ground bending, in its own stuff: as bare soil the shader hung dark turf over it, in paved squares too.
+	var dim := 0.9 if land else 0.82
+	var seam := Color(col.r * dim, col.g * dim, col.b * dim, 1.0)
+	var skd := kd + 0.25 if land else KIND_SOIL
+	var smb := mb if land else 0
 	# [neighbour offset, edge end A, edge end B, outward normal]
 	var p := pj * W + pi
 	var edges := [
@@ -744,27 +756,42 @@ static func _emit_graded(buf: _Buf, i: int, j: int, ch: PackedFloat32Array, c: i
 		var q2 := Vector3(b.x, ny, b.z)
 		var q3 := Vector3(a.x, ny, a.z)
 		if minf(absf(da), absf(db)) > SEAM_M and (da > 0.0) == (db > 0.0):
-			_bank_seam(buf, a, b, ny, out if da > 0.0 else -out, _class[mb >> 2] == 0, col)
+			_bank_seam(buf, a, b, ny, out if da > 0.0 else -out, _class[mb >> 2] == 0 and not (da < 0.0 and _rock_by(field, gi0 + i, gj0 + j, nb)), col, _bare_rock(mb >> 2) if da > 0.0 else _rock_by(field, gi0 + i, gj0 + j, nb))
 			continue
 		if da >= -0.001 and db >= -0.001:
-			_quad_facing(buf, q0, q1, q2, q3, out, seam)
+			_quad_facing(buf, q0, q1, q2, q3, out, seam, skd, smb)
 		elif da <= 0.001 and db <= 0.001:
-			_quad_facing(buf, q0, q1, q2, q3, -out, seam)
+			_quad_facing(buf, q0, q1, q2, q3, -out, seam, skd, smb)
 		else:
-			_quad_facing(buf, q0, q1, q2, q3, out, seam)
-			_quad_facing(buf, q0, q1, q2, q3, -out, seam)
+			_quad_facing(buf, q0, q1, q2, q3, out, seam, skd, smb)
+			_quad_facing(buf, q0, q1, q2, q3, -out, seam, skd, smb)
 
 
 ## A seam taller than SEAM_M is a bank beside the road, and shows what a bank is made of: a lip of turf, then earth or
 ## (from 1 m) rock in the same absolute 0.5 m courses as the risers. It was one sheet in the verge's own green.
 const SEAM_M := 0.3
 
-static func _bank_seam(buf: _Buf, a: Vector3, b: Vector3, ny: float, nrm: Vector3, turf: bool, top_col: Color) -> void:
+## Rock that grew there, not laid stone or gravel: under it lies more of it, no earth.
+static func _bare_rock(m: int) -> bool:
+	return m == F.Mat.ROCK or m == F.Mat.SCREE or m == F.Mat.WET
+
+
+## Whether the neighbour at `nb` (an offset in the padded tile) of cell (ci, cj) is bare rock: where it stands higher, the face between the
+## two is its own, no bank of earth.
+static func _rock_by(field: F, ci: int, cj: int, nb: int) -> bool:
+	if not is_instance_valid(field):
+		return false
+	var i := ci + (nb if absi(nb) == 1 else 0)
+	var j := cj + (0 if absi(nb) == 1 else signi(nb))
+	return i >= 0 and j >= 0 and i < F.N and j < F.N and _bare_rock(field.cell_m(i, j) >> 2)
+
+
+static func _bank_seam(buf: _Buf, a: Vector3, b: Vector3, ny: float, nrm: Vector3, turf: bool, top_col: Color, stone := false) -> void:
 	var cs := F.CELL
 	var above := ny > a.y                       # the bank stands over the road
 	var hi := ny if above else minf(a.y, b.y)
 	var lo := maxf(a.y, b.y) if above else ny
-	var rock := absf(hi - lo) >= 4.0 * cs - 0.01
+	var rock := stone or absf(hi - lo) >= 4.0 * cs - 0.01
 	var y := hi
 	var first := true
 	var col := _earth[0]
@@ -789,11 +816,11 @@ static func _bank_seam(buf: _Buf, a: Vector3, b: Vector3, ny: float, nrm: Vector
 
 ## A quad whose front face looks along `nrm` (front faces wind opposite to (p1 - p0) x (p2 - p0) here, as the
 ## risers above do).
-static func _quad_facing(buf: _Buf, p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, nrm: Vector3, col: Color, kind := KIND_SOIL) -> void:
+static func _quad_facing(buf: _Buf, p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, nrm: Vector3, col: Color, kind := KIND_SOIL, mat_byte := 0) -> void:
 	var cr := (p1 - p0).cross(p2 - p0)
 	if cr.length_squared() < 1e-10:
 		cr = (p2 - p0).cross(p3 - p0)
 	if cr.dot(nrm) > 0.0:
-		buf.quad(p3, p2, p1, p0, nrm, col, col, col, col, kind, false)
+		buf.quad(p3, p2, p1, p0, nrm, col, col, col, col, kind, false, mat_byte)
 	else:
-		buf.quad(p0, p1, p2, p3, nrm, col, col, col, col, kind, false)
+		buf.quad(p0, p1, p2, p3, nrm, col, col, col, col, kind, false, mat_byte)
