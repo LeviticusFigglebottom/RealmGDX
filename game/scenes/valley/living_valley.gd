@@ -4262,6 +4262,18 @@ func _quick_summary(held := false) -> Dictionary:
 	return save_summary
 
 
+## A load takes no time by the play clock, so what is kept for a moment of play would outlive it and speak of the place
+## he left: the weather's last look, the town whose law he stands under, a knock at a door. (His warmth: ValleyWeRoads.on_loaded.)
+func _forget_moments() -> void:
+	_weather_carry = null
+	_carry_at = Vector3.INF
+	_carry_ms = -1
+	HandBars.clock_ms += 60000.0
+	var life := ValleyLawLife.of(self)
+	if life != null:
+		life.towns_of(self)._here = {}
+
+
 func action_quick_load(quiet := false) -> Dictionary:
 	AutosaveManager.settle_all()           # a save still being written is the one he goes back to
 	var res := session.load_valley(quick_save_path())
@@ -4283,6 +4295,7 @@ func action_quick_load(quiet := false) -> Dictionary:
 		validate_runtime_overrides(reload_ov, reload_prefs, local_slot)
 		if hud != null:
 			hud.bind_notice_feed(session.notice_feed, local_slot)
+		_forget_moments()                  # before the rebuild: he stands at the start of the world for a moment
 		var loaded_enc_state: Variant = session.last_voxel_state_summary.get("road_encounters_state", null)
 		var loaded_wild_state: Variant = session.last_voxel_state_summary.get("wilderness_sites_state", null)
 		_rebuild_world_for_hamlet(idx)
@@ -4292,6 +4305,7 @@ func action_quick_load(quiet := false) -> Dictionary:
 			wilderness_sites.import_state_dict(loaded_wild_state as Dictionary)
 		ValleyOrientation.sky_to_chronicle(self)  # lane N time (QA audit 1 round 2): the sky is the saved hour again ...
 		ValleyEconomyBinding.of(self).after_world_ready()  # WS7: restored position/loadout/roadside state (... and the saved minute, LivingClock.restore_minutes)
+		_forget_moments()
 		_bind_hud_orchestrator()
 		apply_live_weather_to_scene()
 		if hud != null:

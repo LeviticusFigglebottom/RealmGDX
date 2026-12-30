@@ -113,6 +113,7 @@ static func insulation_of(p_host: Node, slot: int) -> float:
 ## A journey was opened in the same valley: its season is no turn of the year, and the Chronicle is told anew.
 func on_loaded() -> void:
 	thaw_day = {}
+	_warm_at = {}
 	_season = ""
 	_dry_hour = -1
 	_dry_town = 0
