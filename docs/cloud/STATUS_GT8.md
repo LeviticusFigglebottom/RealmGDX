@@ -308,3 +308,4 @@ GT8 has no game code. Every verdict stands in `gate/RES_1229_*_gt8.md`; this is 
 - heartbeat 2026-12-30 00:09 UTC: running lc.AGAIN_test_town_at_peace nt.test_home_plants; 134 parts waiting
 - heartbeat 2026-12-30 00:25 UTC: running lc.test_mouths_walked lc.test_ruler_save; 125 parts waiting
 - heartbeat 2026-12-30 00:41 UTC: running lc.BASE86AE_test_ruler_save lc.test_ride_beats_running; 122 parts waiting
+- heartbeat 2026-12-30 00:58 UTC: running lc.test_first_ten_minutes lc.test_fix_companions; 115 parts waiting
