@@ -1,6 +1,6 @@
-# Result 1230_145935_slopes-own2_gt6 (part, 1 to come, by GT6)
+# Result 1230_145935_slopes-own2_gt6 (complete, by GT6)
 - branch: claude/prod-slopes-ground @ 85a1fa87; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **0 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_place_bodies, test_own_ground, 14:59 UTC. **What is not named here is free.**
 
@@ -8,7 +8,14 @@ taken by GT6: suites test_place_bodies, test_own_ground, 14:59 UTC. **What is no
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
+| test_place_bodies | 85a1fa87 | **FAIL** rc=1 | 973 | 3.7 | 0 |
 | test_own_ground | 85a1fa87 | **FAIL** rc=1 | 411 | 3.3 | 0 |
+
+**test_place_bodies** @ 85a1fa87 (rc=1, 973 s)
+```
+FAIL PB2 waterhole: grows within its bounds  [seed 2: near 59126, far 5006, walls 24730, 577 ms]
+FAIL PB16 no earth is heaped into the water  [[29269, 29269]]
+```
 
 **test_own_ground** @ 85a1fa87 (rc=1, 411 s)
 ```
