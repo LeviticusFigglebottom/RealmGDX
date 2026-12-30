@@ -3,6 +3,7 @@ extends SceneTree
 ##   WA1  the coyote calls from the dark and does not come; seen, it stands up and beckons; within to_m it is on him; by day it is silent
 ##   WA2  hard pressed the outlaws throw smoke: whom it hides cannot be locked on, one of them comes round behind him; not in the rain
 ##   WA3  the dead man goes to the doors by night, knocks once at each and is home by day
+##   WA6  by daylight somebody speaks of the knock
 ##   WA4  water ends a dust devil at one touch, and so does the rain that comes over it
 ##   WA5  every art the data names is told in words and in sound: a line that speaks of it, a caption where it is heard
 ## godot --headless --path game --script res://ai/tests/test_wild_arts.gd
@@ -70,6 +71,7 @@ func _run() -> void:
 	_smoke()
 	_doors()
 	_water()
+	_talk_of_it()
 	_told()
 	_hero.queue_free()
 	_wild.teardown()
@@ -151,7 +153,11 @@ func _doors() -> void:
 	var rec: Dictionary = b.occupants[0]
 	var home := Vector3(rec.home)
 	b.reach_m = 100.0
-	b.stops = [[AT + Vector3(37, 0, 0), AT + Vector3(38, 0, 0)], [AT + Vector3(47, 0, 0), AT + Vector3(46, 0, 0)]]      # before the house, and behind it
+	b.stops = [[AT + Vector3(10, 0, 20), AT + Vector3(10, 0, 21), "empty"], [AT + Vector3(37, 0, 0), AT + Vector3(38, 0, 0), "a"], [AT + Vector3(47, 0, 0), AT + Vector3(46, 0, 0), "b"]]      # one nobody is in; before the house, and behind it
+	var asked: Array = []
+	b.at_home = func(bid: String) -> bool:
+		asked.append(bid)
+		return bid != "empty"
 	b.life = WildArts.round_of_doors.bind(b)
 	var knocked: Array = []
 	_go(b, 230.0, AT + Vector3(0, 0, -200))
@@ -159,6 +165,7 @@ func _doors() -> void:
 		if r[0] == "knock":
 			knocked.append((r[1] as Vector3) - AT)
 	_ok(knocked.size() >= 2 and absf((knocked[0] as Vector3).x - 37.0) < 0.8 and absf((knocked[1] as Vector3).x - 47.0) < 0.8, "WA3 he goes to the doors and knocks once at each, round the house too: %s" % str(knocked))
+	_ok(asked.has("empty") and not knocked.any(func(p: Vector3) -> bool: return p.z > 10.0), "WA3 where nobody is in he does not knock")
 	b.by_day = true
 	_go(b, 150.0, AT + Vector3(0, 0, -200))
 	_ok(Vector3(rec.cell).distance_to(home) * b.S < 1.0 and String(rec.doing) == "rest", "WA3 by day he lies at home")
@@ -180,6 +187,21 @@ func _water() -> void:
 	_go(r, 0.5, AT + Vector3(0, 0, 9))
 	_ok(not bool(r.occupants[0].alive), "WA4 the rain that comes over it ends it")
 	_wild.send_away(r)
+
+
+func _talk_of_it() -> void:
+	var cast := [{"id": "x", "home": "a", "schedule": [[7, "work", "mill"], [18, "inn", "inn"], [22, "home", "a"]]}, {"id": "y", "home": "b", "schedule": [[7, "home", "b"]]}]
+	_ok(not WildArts.anybody_in(cast, "a", 20) and WildArts.anybody_in(cast, "a", 23) and WildArts.anybody_in(cast, "b", 20) and not WildArts.anybody_in(cast, "c", 23), "WA3 a house is asked by the hours its people keep")
+	_ok(not ValleyRumours.told_now("knock", 23.0) and not ValleyRumours.told_now("knock", 4.0) and ValleyRumours.told_now("knock", 9.0) and ValleyRumours.told_now("wolves", 23.0), "WA6 it is spoken of when it is light")
+	var mill := RumourMill.new()
+	var says: Array = mill.data.topics.heard_says.knock
+	var sb := {"id": "heard:knock", "topic": "knock", "level": 3, "name": "Hollin", "pos": Vector3(60, 0, 0), "road": "", "source": "heard", "says": says}
+	var teller := {"kind": "townsfolk", "id": "t1", "pos": Vector3.ZERO, "honest": true}
+	var said := mill.compose(5, teller, [sb], {}, 3, 0)
+	_ok(not said.is_empty() and says.any(func(l: String) -> bool: return String(said.line).begins_with(l)) and String(said.text).contains("Hollin"), "WA6 and then somebody does: %s" % str(said.get("line", "")))
+	sb.erase("says")
+	var plain := mill.compose(5, teller, [sb], {}, 3, 0)
+	_ok(not says.any(func(l: String) -> bool: return String(plain.line).begins_with(l)), "WA6 planted: without its own words it is told like anything else")
 
 
 func _told() -> void:

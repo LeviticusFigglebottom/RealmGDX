@@ -16,6 +16,8 @@ var visuals := true
 var country_rev := RegionSwitch.NEAR   # the number of the journey's country (RegionSwitch)
 var hour := 12.0
 var sky := "clear"                     # the weather now (WeatherActs.state): some are not abroad in some (wilds.json `airs`)
+signal knocked(lair_id: int, at: Vector3)      # one that goes from door to door stood at this one (WildArts)
+var at_home := Callable()              # (building id) -> bool: whether anybody is in there now; unset, somebody is
 signal warned(species: String, at: Vector3, how: String)      # one of them lets him know (WildBestiary.warned)
 
 var lairs: Dictionary = {}             # cell id -> WildBestiary standing now
@@ -271,7 +273,7 @@ func _knocks_far(rows: Array) -> float:
 	return float(rows.reduce(func(m: float, r: Dictionary) -> float: return maxf(m, float(_knocks(r).get("far_m", 0.0))), 0.0))
 
 
-## The house doors of the region's settlements within `r` of `p`, the nearest first: [door, where one stands who knocks].
+## The doors of the homes of the region's settlements within `r` of `p`, the nearest first: [door, where one stands who knocks, building id].
 func _doors(p: Vector2, r: float) -> Array:
 	var out: Array = []
 	for rec: Dictionary in _design().settlement_recs:
@@ -279,8 +281,8 @@ func _doors(p: Vector2, r: float) -> Array:
 			continue
 		for h: Dictionary in rec.get("buildings", []):
 			var door: Vector2 = h["door"]
-			if door.distance_to(p) < r:
-				out.append([door, door + (door - (h["pos"] as Vector2)).normalized() * 0.9])
+			if String(h.get("role", "")) == "home" and door.distance_to(p) < r:
+				out.append([door, door + (door - (h["pos"] as Vector2)).normalized() * 0.9, String(h["id"])])
 	out.sort_custom(func(a: Array, q: Array) -> bool: return (a[0] as Vector2).distance_squared_to(p) < (q[0] as Vector2).distance_squared_to(p))
 	return out
 
@@ -379,9 +381,13 @@ func _raise(id: int, pl: Dictionary) -> bool:
 		for d: Array in _doors(at, float(k.far_m)).slice(0, int(k.stops)):
 			var stand: Vector2 = d[1]
 			var door: Vector2 = d[0]
-			b.stops.append([Vector3(stand.x, float(world.call(&"ground_y_at", stand.x, stand.y)), stand.y), Vector3(door.x, c.y, door.y)])
+			b.stops.append([Vector3(stand.x, float(world.call(&"ground_y_at", stand.x, stand.y)), stand.y), Vector3(door.x, c.y, door.y), String(d[2])])
 		if not b.stops.is_empty():
 			b.life = WildArts.round_of_doors.bind(b)
+			b.at_home = at_home
+			b.warned.connect(func(_sp: String, p: Vector3, how: String) -> void:
+				if how == "knock":
+					knocked.emit(id, p))
 	b.setup_wild(world, "%d" % id, bodies, c, absi(world_seed * 31 + id) & 0x7fffffff, visuals, _data())
 	for rec: Dictionary in b.occupants:
 		if gone.has(int(rec.uid)):

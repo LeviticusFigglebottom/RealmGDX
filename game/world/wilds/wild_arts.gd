@@ -155,7 +155,22 @@ static func goes_round(b: WildBestiary, rec: Dictionary, rows: Array) -> bool:
 
 # ------------------------------------------------------------------ the round of the doors
 
-## `life` of one that knocks (WildBestiary): b.stops are the places before the doors, [stand, door] in the world.
+## Whether any of `residents` (a settlement's cast with today's hours, TownCity.household_today) is at home in `bid` at `hour`.
+static func anybody_in(residents: Array, bid: String, hour: int) -> bool:
+	return residents.any(func(r: Dictionary) -> bool: return String(r.get("home", "")) == bid and SettlementDoors.place_at(r, hour) == ["home", bid])
+
+
+## The same of the house `bid` of the country, asked of the town's own day.
+static func somebody_home(lv: Node, bid: String) -> bool:
+	var hv := ValleyLife.of(lv).provider("home_visits") as HomeVisits if lv != null and is_instance_valid(lv) else null
+	var h := hv.town_house(lv, bid) if hv != null else {}
+	if h.is_empty():
+		return false
+	var cast := TownCity.household_today(lv, h["rec"], bid, hv._cast(lv, h))
+	return anybody_in(cast.get("residents", []), bid, int(TownLife.hour_of(lv)))
+
+
+## `life` of one that knocks (WildBestiary): b.stops are the places before the doors, [stand, door, building id].
 static func round_of_doors(rec: Dictionary, b: WildBestiary) -> void:
 	var dt := 1.0 / b.AI_HZ
 	var k: Dictionary = b.arts.knocks
@@ -166,6 +181,8 @@ static func round_of_doors(rec: Dictionary, b: WildBestiary) -> void:
 		r.due = float(r.due) - dt
 		if float(r.due) < 0.0:
 			b.warned.emit(b.species, b.cell_to_world(rec.cell), "knock")
+	while int(r.i) < b.stops.size() and float(r.since) == 0.0 and b.at_home.is_valid() and not bool(b.at_home.call(String(b.stops[int(r.i)][2]))):
+		r.i = int(r.i) + 1                    # nobody is in: there he does not knock
 	var homeward := b.by_day or int(r.i) >= b.stops.size()
 	if float(r.wait) > 0.0 and not (b.by_day and int(r.i) < b.stops.size()):
 		r.wait = float(r.wait) - dt

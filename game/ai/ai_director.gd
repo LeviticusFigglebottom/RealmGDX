@@ -219,6 +219,9 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 		wild.warned.connect(func(species: String, at: Vector3, how: String) -> void:
 			if voices != null:
 				voices.warning(species, at, how))
+		if valley != null:
+			wild.at_home = _somebody_home
+			wild.knocked.connect(_knocked)
 	_sync_duelist()
 	_bind_sound_clock(true)
 
@@ -233,6 +236,18 @@ func _hunts_monsters() -> Object:
 
 func _hunts_packs() -> Object:
 	return combat if combat != null and is_instance_valid(combat) else null
+
+
+func _somebody_home(bid: String) -> bool:
+	return WildArts.somebody_home(valley as Node, bid)
+
+
+## One knock at a door: by daylight the people speak of it (ValleyRumours), once for each night and lair.
+func _knocked(lair_id: int, at: Vector3) -> void:
+	var vr := ValleyLife.of(valley as Node).provider("rumours") as ValleyRumours if valley is Node else null
+	if vr != null:
+		var town := ValleyRumours.town_by(valley as Node, at)
+		vr.hear_event(valley as Node, {"kind": "knock", "pos": at, "level": 3, "id": "knock:%d:%d" % [lair_id, _today() if wild.hour >= 12.0 else _today() - 1], "name": town if town != "" else "the houses"})
 
 
 func _today() -> int:

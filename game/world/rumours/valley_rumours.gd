@@ -238,13 +238,15 @@ func subjects(lv: Node) -> Array:
 	var hn := String(topics.get("heard_name", "{road}"))
 	if b != null:
 		for e: Dictionary in b.heard(_slot(lv), d, hfade):
+			if not told_now(String(e.get("kind", "")), TownLife.hour_of(lv)):
+				continue
 			var at := Vector3(float(e["pos"][0]), 0.0, float(e["pos"][1]))
 			var road := nearest_road(rds, at, near)
 			var name := String(e.get("name", ""))
 			if name == "":
 				name = RumourMill.fill(hn, {"road": String((_words("way").get("roads", {}) as Dictionary).get(road, _words("way").get("road_word", "the road")))})
 			out.append({"id": "heard:" + String(e["id"]), "topic": String((topics.get("heard", {}) as Dictionary).get(String(e.get("kind", "")), "seen")),
-				"level": clampi(int(e.get("level", 2)), 1, 3), "name": name, "pos": at, "road": road, "source": "heard"})
+				"level": clampi(int(e.get("level", 2)), 1, 3), "name": name, "pos": at, "road": road, "source": "heard", "says": (topics.get("heard_says", {}) as Dictionary).get(String(e.get("kind", "")), [])})
 	for tr: Dictionary in SpellTraces.of(lv).subjects():      # cloud SK magic: what a spell left lying
 		tr["road"] = nearest_road(rds, tr["pos"], near)
 		out.append(tr)
@@ -359,6 +361,11 @@ func _beast_subjects(lv: Node, rds: Dictionary, near: float) -> Array:
 			"name": RumourMill.fill(String((_words("topics")).get("beast_name", "{plural}")), {"plural": String(said.get("plural", said.get("name", ""))).to_lower()}),
 			"pos": at, "road": nearest_road(rds, at, near), "source": "beast", "says": says})
 	return out
+
+
+## What came in the night is not spoken of before it is light.
+static func told_now(kind: String, hour: float) -> bool:
+	return kind != "knock" or (hour >= 6.0 and hour < 20.0)
 
 
 func _villain_kind(lv: Node, vid: String) -> String:
@@ -504,8 +511,9 @@ func hear_event(lv: Node, ev: Dictionary) -> bool:
 	var id := String(ev.get("id", "%s:%d:%d:%d" % [kind, roundi(p.x), roundi(p.z), today(lv)]))
 	var row := {"id": id, "kind": kind, "pos": [roundi(p.x), roundi(p.z)], "day": today(lv), "name": String(ev.get("name", "")), "level": int(ev.get("level", 2))}
 	var fresh := b.hear(_slot(lv), row, int(_reg("heard_cap", 16)))
-	if fresh and mill.danger_weight("seen") > 0.0:
-		knowledge(lv).danger(_slot(lv), p, mill.danger_weight("seen"), _tick(lv), String(ev.get("words", ev.get("name", kind))), "seen")
+	var weight := mill.danger_weight(String(((_words("topics")).get("heard", {}) as Dictionary).get(kind, "seen")))
+	if fresh and weight > 0.0:
+		knowledge(lv).danger(_slot(lv), p, weight, _tick(lv), String(ev.get("words", ev.get("name", kind))), "seen")
 	return fresh
 
 
