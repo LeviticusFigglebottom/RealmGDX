@@ -660,3 +660,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - heartbeat 2026-12-30 16:05 UTC (running: 1230_153935_ui-hold5_gt4 test_text_fit_in_world,1230_155715_worldgen_gt4 test_settlement_looks,1230_155715_worldgen_gt4 test_settlement_animals; 7 waiting)
 - heartbeat 2026-12-30 16:23 UTC (running: 1230_155715_worldgen_gt4 test_quarter_edge_places,1230_155715_worldgen_gt4 test_quarters; 0 waiting)
 - heartbeat 2026-12-30 16:41 UTC (running: 1230_162248_dungeons_gt4 test_site_puzzles_by_hand,1230_162942_worldgen_gt4 test_we_settlement_sky,1230_162942_worldgen_gt4 test_hamlet_hours; 8 waiting)
+- heartbeat 2026-12-30 16:59 UTC (running: 1230_162503_worldgen_gt4 test_db_mouths,1230_165518_worldgen_gt4 zz_dbg4 tool,1230_165518_worldgen_gt4 zz_dbg5 tool; 9 waiting)
