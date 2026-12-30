@@ -1,6 +1,6 @@
-# Result 1230_015542_worldgen_gt11 (part, 19 to come, 05:01 UTC, by GT11)
+# Result 1230_015542_worldgen_gt11 (part, 18 to come, 05:01 UTC, by GT11)
 - branch: claude/prod-worldgen-number4 @ 580f8a80; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
-- first runs: **23 pass, 20 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **23 pass, 21 not**; SCRIPT ERROR lines, all runs: 0
 
 taken by GT11, 02:07 UTC: the whole request, the six that decide first.
 
@@ -29,7 +29,7 @@ seed 2 : place_hillfort_-264_-808 stands only 0.3 m over its land
 - test_region_pages on the base: 2 of the 6 rows are red there too (Belorgard's shipped field cache; the rise as a slope in seeds 2 to 8). **The switch's are four:** hamlet pads off their height, 19 wet cells over a dry neighbour, the rise at the bounds (9.2 m in 2 m at (-304, 3698)), the two highroads out.
 - test_region_sites: two rows red (a second design takes 31.8 s, a time; the ground round a site's pad 1.264 m off, CALLERS.md allows 0.78). test_roadside: 36 of 38 milestones stand. Base runs follow.
 
-Still to come: test_biome_looks (again, alone), test_dress_countries, test_modkit_pack_e2e, test_n_angling_e2e, test_place_room (seeds 1 to 10), test_place_room (seeds 11 to 20), test_place_room (seeds 21 to 30), test_place_room (seeds 31 to 40), test_poi_setpieces (again, 5400 s), test_post_rail, test_site_puzzles_by_hand, test_walk_smooth, test_we_road_ahead, test_we_roof_every_km, test_we_settlement_sky (again, alone), test_wide_country (again, alone), test_wide_country (base 62c9a3d8), test_wide_journey (again, alone), test_wild_monsters
+Still to come: test_biome_looks (again, alone), test_dress_countries, test_modkit_pack_e2e, test_n_angling_e2e, test_place_room (seeds 1 to 10), test_place_room (seeds 11 to 20), test_place_room (seeds 21 to 30), test_place_room (seeds 31 to 40), test_poi_setpieces (again, 5400 s), test_site_puzzles_by_hand, test_walk_smooth, test_we_road_ahead, test_we_roof_every_km, test_we_settlement_sky (again, alone), test_wide_country (again, alone), test_wide_country (base 62c9a3d8), test_wide_journey (again, alone), test_wild_monsters
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -90,6 +90,7 @@ Still to come: test_biome_looks (again, alone), test_dress_countries, test_modki
 | test_wide_country | 580f8a80 | **FAIL** rc=1 | 145 | 3.2 | 0 | 0 | 2 |
 | test_region_sites (base 62c9a3d8) | 62c9a3d8 | **FAIL** rc=1 | 161 | 4.1 | 0 | 0 | 1 |
 | test_roadside (base 62c9a3d8) | 62c9a3d8 | pass | 92 | 3.8 | 0 | 0 | 2 |
+| test_post_rail | 580f8a80 | **FAIL** rc=1 | 116 | 3.8 | 0 | 0 | 2 |
 
 **test_wide_journey** @ 580f8a80 (rc=1, 424 s)
 ```
@@ -250,4 +251,9 @@ ROADSIDE: 1 FAILED
 ```
 FAIL the same seed and plan give the same sites (digest b9ee823826c68a2c; a second design 1945 ms, its site plan 1472.0 ms)
 REGION SITES: 1 FAILED
+```
+
+**test_post_rail** @ 580f8a80 (rc=1, 116 s)
+```
+FAIL Y 2 yards and paddocks: 29 posts, 27 bays, 47 m: 0 rails without two posts, 0 pairs of posts nearer than half a bay, 0 bays too long, 0 left out on a steep step, 0 posts alone, 0 places buried, 0 hanging high; 0 of them begin or end elsewhere than their cells
 ```
