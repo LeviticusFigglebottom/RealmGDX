@@ -20,7 +20,7 @@
   "requires": [],
   "orphan": "late",
   "hook": {
-    "call": "You. Yes. I thought it was you.",
+    "call": "You. Yes. I thought so.",
     "town": [
       "{a} has been asking where you sleep. Nicely! That's what worries me.",
       "I'd go another way round, if I were you. {a} has a paper."
