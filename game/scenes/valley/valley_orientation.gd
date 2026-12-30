@@ -268,6 +268,7 @@ static func pass_minutes(valley: Node, minutes: int) -> Dictionary:
 	var now := visible_minute(valley)
 	if minutes <= 0:
 		return {"ok": true, "from_tick": t0, "to_tick": t0, "target_tick": now, "advanced_min": 0}
+	ValleyWeRoads.tell_before_hours(valley)
 	var target := now + minutes
 	var day := _sky_day_at(valley, now, target)
 	var clock: Variant = valley.get(&"living_clock")
@@ -291,6 +292,7 @@ static func begin_minutes(valley: Node, minutes: int) -> Dictionary:
 			or (clock as LivingClock).session.chronicle == null:
 		return {}
 	var now := visible_minute(valley)
+	ValleyWeRoads.tell_before_hours(valley)
 	var target := now + minutes
 	var day := _sky_day_at(valley, now, target)
 	(clock as LivingClock).begin_passage(target - int((clock as LivingClock).session.chronicle.call(&"get_tick")))

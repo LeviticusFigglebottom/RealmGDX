@@ -15,6 +15,8 @@ extends SceneTree
 ##   SF6b the session read a part a frame (GameSession.read_ahead) is the session read at once
 ##   SF7  a quick save in the middle holds the whole night, once; SF8 a load in the middle drops the night
 ##   SF9  leaving to the title in the middle: no card, no paused tree; SF10 zero errors and orphans
+##   SF11 hours that pass in one go are lived by the Chronicle in the weather that lies here as they begin, however lately it
+##        came. PLANTED: told only at the next quarter second, as before
 ## Frame time is this thread's CPU time, best of up to three nights (see test_defeat_frame).
 ##   godot --headless --path game --script res://tests/life/test_sleep_frame.gd
 
@@ -60,12 +62,17 @@ func rests() -> int:
 	return int(v.session.surfaces.player_state(v.local_slot).get("rest_count", 0))
 
 
+## Read when the Chronicle knows the weather that lies here now: play tells it within a quarter second, and a hash taken sooner or
+## later than that is another one of the same world.
 func world_state() -> Dictionary:
 	v.session.flush_p5_day()
+	ValleyWeRoads.tell_before_hours(v)
 	return {"hash": String(v.session.chronicle.call(&"state_hash")), "tick": tick(),
 		"purse": int(v.session.surfaces.coin_of(v.local_slot)), "people": hash(v.session.deeds.store.snapshot()), "rests": rests(),
 		"hp": v.player_actor.vitals.hp}
 
+
+var _heard: Array = []              # a state's: sid -> [first, last], the sky's minutes
 
 func save_sections() -> Dictionary:
 	var left := DF.LOOK_S
@@ -74,13 +81,28 @@ func save_sections() -> Dictionary:
 		left -= v.get_process_delta_time()
 	v.session.flush_p5_day()
 	var out := {}
+	var road: Dictionary = RoadLifeLog.of(v.session).slot(v.local_slot)["met"]
+	var heard := {}
+	for sid: String in road:
+		if sid.ends_with(":heard"):            # overheard once he is awake, by the real seconds then: held to 3 minutes, as the sky's
+			heard[sid] = [int(road[sid]["first"]), int(road[sid]["last"])]
+	_heard.append(heard)
 	for c: Dictionary in v.session.game_session._collect_game_plan():
 		if c.has("json"):
 			out[String(c["tag"])] = JSON.stringify(c["json"], "", true).hash()
 		for s: Array in (c.get("slots", []) as Array) + (c.get("tags", []) as Array):
 			if s[1] is Dictionary:
 				for k: Variant in s[1]:
-					out["%s/%s/%s" % [c["tag"], s[0], k]] = JSON.stringify(s[1][k], "", true).hash()
+					var part: Variant = s[1][k]
+					if String(k) == "road_life" and part is Dictionary:
+						part = (part as Dictionary).duplicate(true)
+						for sid: String in heard:
+							if (part.get("met", {}) as Dictionary).has(sid):
+								part["met"][sid].erase("first")
+								part["met"][sid].erase("last")
+					var text := JSON.stringify(part, "", true)
+					DF._texts[text.hash()] = text
+					out["%s/%s/%s" % [c["tag"], s[0], k]] = text.hash()
 	return out
 
 
@@ -220,6 +242,11 @@ func _run() -> void:
 		for k: String in DF.differing(asec[i], bsec[i]):
 			if not REAL_TIME.any(func(e: String) -> bool: return k.ends_with(e)):
 				diff.append("%d:%s" % [i, k])
+		var hb: Dictionary = _heard[i]
+		var ha: Dictionary = _heard[bs.size() + i]
+		for sid: String in hb:
+			if ha.has(sid) and (absi(ha[sid][0] - hb[sid][0]) > 3 or absi(ha[sid][1] - hb[sid][1]) > 3):
+				diff.append("%d:heard %s at %s / %s" % [i, sid, ha[sid], hb[sid]])
 	_gate("SF1", bad.is_empty() and bool(a["ran"]) and not bool(b["ran"]), "sleeps and a wait behind the card leave the world the single call leaves",
 		"; ".join(bad) if not bad.is_empty() else "%d moves, last %s" % [bs.size(), bs.back()["hash"]])
 	_gate("SF1b", diff.is_empty(), "and the same save, section by section", ", ".join(diff))
@@ -290,6 +317,10 @@ func _run() -> void:
 	await _frames(30)
 	_gate("SF8", bool(m["ok"]) and bool(lr.get("ok", false)) and tick() == saved and rests() == r0 + 1 and not v.living_clock.passing(),
 		"a load in the middle leaves the night behind", "%s tick %d, saved %d, rests %d" % [str(lr.get("error", "")), tick(), saved, rests()])
+	var told := await _hours_after_a_change("blizzard", false)
+	var late := await _hours_after_a_change("clear", true)
+	_gate("SF11", told["new"] and told["lived"] and late["new"] and not late["lived"], "the hours are lived in the weather they begin in; PLANTED: told late they are not", "%s / %s" % [told, late])
+	v.set_live_weather("auto")
 	var h0 := String(v.session.chronicle.call(&"state_hash"))
 	ValleyOrientation.pass_minutes(v, 8 * 60)
 	var short := String(v.session.chronicle.call(&"state_hash"))
@@ -307,6 +338,25 @@ func _run() -> void:
 ## The session's sections as a save writes them.
 static func _plan_hash(gs: GameSession) -> int:
 	return hash(GameSession.encode_game_plan(gs._collect_game_plan()))
+
+
+## The weather turns to `state` and an hour passes before the road's quarter second is round: whether that was news, and
+## whether the Chronicle was told as the hour began.
+func _hours_after_a_change(state: String, late: bool) -> Dictionary:
+	var ch: Object = v.session.chronicle
+	var roads := ValleyWeRoads.of(v)
+	roads._accum = -1.0e6
+	v.set_live_weather(state)
+	await _frames(1)
+	var want := ValleyWeRoads.road_weather(v.session)
+	var is_new := not ValleyWeRoads._same(ch.call(&"get_road_weather"), want)
+	var t0 := tick()
+	ValleyWeRoads.planted_tells_late = late
+	ValleyOrientation.pass_minutes(v, 60)
+	ValleyWeRoads.planted_tells_late = false
+	roads._accum = 0.0
+	var now: Dictionary = ch.call(&"get_road_weather")
+	return {"new": is_new, "lived": ValleyWeRoads._same(now, want) and int(now.get("since", 0)) <= t0 + 1, "want": want, "told": now, "from": t0}
 
 
 ## Into a night at the Flagon with two of its hours gone: {ok, wake: the minute it should end at}.
