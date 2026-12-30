@@ -36,7 +36,7 @@ const EVENTS := {
 	"dear": {"kinds": ["PriceShock"], "near": "town"},
 	"wedding": {"kinds": ["Married", "MarriagePact"], "near": "any"},
 }
-const STATES: Array[String] = ["our_war", "heirless", "old_ruler", "claimant", "new_ruler", "their_war", "besieged", "their_hunger", "pact", "bread_short", "bread_long",
+const STATES: Array[String] = ["our_war", "heirless", "old_ruler", "heir_waits", "claimant", "new_ruler", "their_war", "besieged", "their_hunger", "pact", "bread_short", "bread_long",
 	"grown", "shrunk", "own_lost", "own_helped"]
 
 
@@ -193,6 +193,9 @@ static func _state(snap: Dictionary, id: String, own: Array) -> Dictionary:
 		"old_ruler":
 			holds = not ruler.is_empty() and not heir.is_empty() and int(ruler.get("age", 0)) >= OLD_AGE
 			c.merge({"who": int(rr.get("leader", 0)), "other": int(rr.get("heir", 0)), "realm": ours}, true)
+		"heir_waits":                   # nothing is wrong at court: only that somebody will have it one day, and it isn't today
+			holds = not ruler.is_empty() and not heir.is_empty() and int(ruler.get("age", 0)) < OLD_AGE and int(heir.get("age", 0)) >= 16
+			c.merge({"who": int(rr.get("heir", 0)), "other": int(rr.get("leader", 0)), "realm": ours}, true)
 		"claimant":
 			holds = not StoryCast.notable(snap, int(rr.get("crisis_claimant", 0))).is_empty() and not ruler.is_empty()
 			c.merge({"who": int(rr.get("crisis_claimant", 0)), "other": int(rr.get("leader", 0)), "realm": ours}, true)
@@ -241,6 +244,8 @@ static func named(snap: Dictionary, c: Dictionary) -> bool:
 
 ## The one sentence that says why ("" when a name in it is not known).
 static func said(snap: Dictionary, c: Dictionary) -> String:
+	if c.is_empty():
+		return ""
 	if c.has("own"):
 		return String((c["own"] as Dictionary).get("sum", ""))
 	var a := args(snap, c)

@@ -7,13 +7,13 @@ extends SceneTree
 ##        war from the start; from day 24 with what there is, or with nothing: it is never lost. A save from before waits for no day
 ##   SS03 whoever plays ten days meets four of the seven at the least
 ##   SS04 from day 20 one of the world's own matters is always open while there is one left to tell; never two at once, never one
-##        family twice running, none again within sixty days; the great lines go on beside it
+##        family twice running for the same cause, none again within sixty days; the great lines go on beside it
 ##   SS05 his own past comes back only by whom he has met on two days, from day 22, once, with what he did in the asker's mouth
 ##   SS06 saved and loaded in the middle, the same days come the same way
 ##   SS07 PLANTED: shut off, not one comes; a season of no family, without a cause or with an unknown one, of two stages, is refused
 ##   godot --headless --path game --script res://tests/stories/test_story_season.gd   (exit = failures)
 
-const FAMILY_CAUSES := {"court": ["old_ruler", "heirless", "new_ruler", "claimant"], "neighbour": ["battle", "siege", "raid", "their_war", "pact", "their_hunger"],
+const FAMILY_CAUSES := {"court": ["old_ruler", "heirless", "new_ruler", "claimant", "heir_waits"], "neighbour": ["battle", "siege", "raid", "their_war", "pact", "their_hunger"],
 	"town": ["feud", "bread_short", "bread_long", "grown", "shrunk"], "own": ["own_lost", "own_helped"]}
 
 var checks := 0
@@ -93,7 +93,7 @@ func _run() -> void:
 	var two := StoryCauses.best(_at(snap, d0, [raid.call(1, far, d0 - 1), raid.call(2, near, d0 - 3)]), ["heirless", "old_ruler", "bread_short", "raid"])
 	var old := StoryCauses.find(_at(snap, d0, [raid.call(3, near, d0 - 11)]), "raid")
 	var nameless := StoryCauses.find(_at(snap, d0, [{"id": 4, "day": d0, "kind": "WarDeclared", "place": near, "realms": [other], "people": []}]), "war_theirs")
-	var state := StoryCauses.best(_at(snap, d0), ["heirless", "old_ruler", "new_ruler", "claimant"])
+	var state := StoryCauses.best(_at(snap, d0), ["heirless", "old_ruler", "new_ruler", "claimant", "heir_waits"])
 	var said: Array = [StoryCauses.said(snap, two), StoryCauses.said(snap, state)]
 	_gate("SS01", int(two.get("event", 0)) == 2 and old.is_empty() and nameless.is_empty() and not state.is_empty() and int(state["event"]) == 0
 		and not said.any(func(x: String) -> bool: return x == "" or x.contains("{")), "an event before a state, the nearer first, and nothing that cannot be named", [said, old, nameless])
@@ -172,8 +172,8 @@ func _run() -> void:
 	for i in log.size():
 		if int(log[i][0]) < StoryEngine.SEASON_FROM or String(log[i][3]) == "" or String(log[i][3]).contains("{"):
 			bad.append(["when or why", log[i]])
-		if i > 0 and StoryEngine.family_of(String(log[i][1])) == StoryEngine.family_of(String(log[i - 1][1])):
-			bad.append(["one family twice", log[i - 1], log[i]])
+		if i > 0 and StoryEngine.family_of(String(log[i][1])) == StoryEngine.family_of(String(log[i - 1][1])) and String(log[i][2]) == String(log[i - 1][2]):
+			bad.append(["one family twice for one cause", log[i - 1], log[i]])
 		for j in i:
 			if String(log[j][1]) == String(log[i][1]) and int(log[i][0]) - int(log[j][0]) < StoryEngine.SEASON_AGAIN_DAYS:
 				bad.append(["again too soon", log[i]])

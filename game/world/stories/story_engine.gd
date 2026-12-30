@@ -1440,11 +1440,12 @@ func may_begin(snap: Dictionary, s: int, def: Dictionary, d: int) -> Dictionary:
 
 
 ## The world's own matter that opens today: {line, cause}, {} when one is open, or none has a cause. Never the family of the last,
-## never one of the last sixty days, his own past from day 22 and at most every ten days; an event before a state, the nearer first.
+## never one of the last sixty days (a second time running only where no other family has a cause, and then for another cause), his own past from day 22 and at most every ten days; an event before a state, the nearer first.
 func season_due(snap: Dictionary, s: int, d: int) -> Dictionary:
 	if not seasons_on or journey_day(s, d) < SEASON_FROM:
 		return {}
 	var last := ""
+	var last_cause := ""
 	var last_day := LONG_AGO
 	var last_own := LONG_AGO
 	for lid: String in runs(s):
@@ -1458,12 +1459,14 @@ func season_due(snap: Dictionary, s: int, d: int) -> Dictionary:
 		if began > last_day:
 			last_day = began
 			last = fam
+			last_cause = String(r.get("cause", ""))
 		if fam == "own":
 			last_own = maxi(last_own, began)
 	var out := {}
+	var same := {}
 	for lid: String in line_ids():
 		var fam := family_of(lid)
-		if fam == "" or fam == last or not requires_met(snap, line(lid)):
+		if fam == "" or not requires_met(snap, line(lid)):
 			continue
 		if fam == "own" and (journey_day(s, d) < OWN_FROM or d - last_own < OWN_GAP_DAYS):
 			continue
@@ -1473,10 +1476,16 @@ func season_due(snap: Dictionary, s: int, d: int) -> Dictionary:
 		var c := StoryCauses.best(snap, (line(lid)["season"] as Dictionary)["causes"], own_rows(s), StoryCauses.WITHIN_DAYS)
 		if c.is_empty():
 			continue
+		if fam == last:
+			if String(c["id"]) == last_cause:
+				c = StoryCauses.best(snap, ((line(lid)["season"] as Dictionary)["causes"] as Array).filter(func(x: String) -> bool: return x != last_cause), own_rows(s))
+			if not c.is_empty() and (same.is_empty() or StoryCauses._before(c, same["cause"])):
+				same = {"line": lid, "cause": c}
+			continue
 		if out.is_empty() or fam == "own" and family_of(String(out["line"])) != "own" and int((out["cause"] as Dictionary)["event"]) == 0 \
 				or StoryCauses._before(c, out["cause"]) and family_of(String(out["line"])) != "own":
 			out = {"line": lid, "cause": c}
-	return out
+	return out if not out.is_empty() else same
 
 
 func _offer_lead(snap: Dictionary, s: int, d: int) -> void:

@@ -32,6 +32,7 @@
     "our_war": "{realm} is at war with {other_realm}.",
     "heirless": "{who} leads {realm}, and has nobody to leave it to.",
     "old_ruler": "{who} is getting old, and {other} has begun to go round {realm} and look at things.",
+    "heir_waits": "{who} will lead {realm} one day. {other} is in the best of health.",
     "claimant": "{who} says that {realm} was always meant for {who}. {other} is sitting on it.",
     "new_ruler": "{who} is new to leading {realm}, and everybody is being very polite.",
     "their_war": "{realm} and {other_realm} are at war. It isn't our war. One can only hear it from here.",
