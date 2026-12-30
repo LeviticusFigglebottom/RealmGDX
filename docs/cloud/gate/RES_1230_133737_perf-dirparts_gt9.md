@@ -4,6 +4,7 @@
 
 **Taken by GT9, 13:42 UTC: test_ai_round_three.** What is not named here is free.
 A first start had another game beside it and was stopped after 36 seconds, before it measured anything; the run below was alone.
+- **Run once, alone (347 s).** All 91 TICKPART lines and the AI_TICK_BENCH line are below, whole. R3-PERF-02 is red, as the note expects: steady p95 11.3 ms of 4, p99 13.7 of 8, on 4 cloud cores: a number of this box, no verdict.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
