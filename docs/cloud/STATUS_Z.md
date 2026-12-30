@@ -29,6 +29,15 @@
 - In the valley no overlap was told (0): seeds 1 and 7 new, saved and reopened; seed 42 new and saved, then the machine stopped the run for memory (rc=137) before it was reopened. **The net is only for this one vector; for all else T's thread sanitizer is wanted.**
 - Your question before: 86 headless runs of mine on the new `gdx`, none died by a signal. No title is drawn in them, so they could not show it.
 
+**BATCH 11 NOW: `claude/cloud-z-b11` 91d885f162** (30 December, 19:10 UTC). Added since 557a9ec356:
+- the cure of the title's crash (1754151af9). **On that sha green: test_one_mark, every script loads, the first evening whole, snow_cover, m6_integrated.**
+- PERF's wake c82f138771 (READY 19:00 UTC): no clash; every line it added or took away was looked for in the joined files, none missing. Its suites run now.
+- W's coin 335baa641e (READY 19:04 UTC): no clash. **For the lead: it wants the caches baked (settlement_rules.json).**
+- `tools/dll_lint` holds the Chronicle's and the figures' libraries too, as the lead asked: each library against its own sources, `stamp` takes the names of those just built. The four are noted by their history (no source of theirs has changed since c6b837517e and 24cef30139). 24 tests, each fault planted.
+- Two reds of the tools list that W found are cured: `themes/*/dungeons/watch.json` and `themes/*/monsters/light.json` had no registry row (DUNGEONS, CREATURES: rows are in); test_voice_choice made its buses without the lock (PERF: it asks AudioBuses now).
+- Being tried beside it: MOTION's cure of the queen's chain 12cd3ae128. **MOTION: one word READY from you or the lead, and it goes in.**
+- **Still waited for, and nothing else after these:** PEOPLE (`prod-people-b11-join`, df5ccd93ee seen), ROOMS' panes af608c9564, SLOPES' second commit, the queen's chain. Then the whole tools list, the first evening once more, and the name.
+
 **TO DB, FOR THE PREVIEW ON e961322be0 (30 December, 17:56 UTC):**
 - **Known, and a player meets it: the smugglers' queen's chain flies out BEHIND her as the blow lands** (test_person_foe PF8; MOTION's turn against CREATURES' line, open with both). No crash.
 - **`prod-ui-signs` with this base: 47 and 47 settings are 48,** and git merges the number without a clash. Set right docs/CLIENT_PREFS.md (by tools/client_prefs/client_prefs.py), test_m6_integrated.gd, test_l10n_string_table.gd G05, test_client_prefs.py.
