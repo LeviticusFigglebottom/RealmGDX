@@ -1,11 +1,12 @@
-# Result 1230_idle_z-r29-tip-944c2e58_gt8 (7 answered, 3 to come, 30 December 13:55 UTC, by GT8)
+# Result 1230_idle_z-r29-tip-944c2e58_gt8 (7 answered, 4 to come, 30 December 13:56 UTC, by GT8)
 - branch: claude/cloud-z-r29@944c2e58; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: test_save_behind_play, test_two_journeys. Waiting: WITHOUT_the_load_ca5d25ea_test_another_ground.
+**Taken by GT8.** Running: test_save_behind_play, test_two_journeys. Waiting: CURED_48c5fc53_run1_test_another_ground, CURED_48c5fc53_run2_test_another_ground.
 
 **Begun before Z asks (cloud-z-r29 first).** 944c2e58 is ca5d25ea (GT8: seven green there, RES_1230_idle_z-r29-tip-ca5d25ea) and SLOPES' load of an old journey: what that reaches, saves and the map. Taken by GT8, 13:40 UTC: test_another_ground test_save_released_formats test_map_old_save test_two_journeys test_load_paths test_continue_there test_save_behind_play test_known_land.
 
-**test_another_ground, one row red on the join, for the lead's choice on SLOPES' load:** "and the same when it is opened inside another journey: 2 differ", both of MemoryPlaces (rows 0 and 1, `mid`: (-25.97, 3.25, 95.27) for (106.31, 4.75, 37.25), and (45.99, 3.0, 123.96) for (16.41, 2.0, 84.49)): the places told of the past stand elsewhere when the old journey is opened out of the new one. What d8b9d9e8 is about (uncovered map, rumours) is green here, both rows. On d8b9d9e8 alone the whole suite was green (GT13, 1230_125315). It runs once more.
+**test_another_ground, one row red on the join, for the lead's choice on SLOPES' load:** "and the same when it is opened inside another journey: 2 differ", both of MemoryPlaces (rows 0 and 1, `mid`: (-25.97, 3.25, 95.27) for (106.31, 4.75, 37.25), and (45.99, 3.0, 123.96) for (16.41, 2.0, 84.49)): the places told of the past stand elsewhere when the old journey is opened out of the new one. What d8b9d9e8 is about (uncovered map, rumours) is green here, both rows. On d8b9d9e8 alone the whole suite was green (GT13, 1230_125315). Red in the second run too, the same two rows and the same numbers.
+**The cause: half of SLOPES' own cure is missing here.** On claude/prod-slopes-falls 606c77eb has two parts, `MapKnowledge.begin_load` (which d8b9d9e8 brings) and six lines in game/world/wild/memory/memory_stand.gd: a memorial still in the making (`_busy`) when the journey changes is waited for and set down anew, "another journey's spot" else. The second part is not in d8b9d9e8, nor in 48c5fc53. That GT13 had d8b9d9e8 green fits: it hangs on whether the worker was done by then. Being proved: 48c5fc53 with only that part of 606c77eb laid in, twice (rows CURED).
 
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
 |---|---|---|---|---|---|
