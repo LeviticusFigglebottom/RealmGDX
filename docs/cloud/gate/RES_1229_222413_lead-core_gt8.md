@@ -29,7 +29,7 @@ Taken by GT8, 22:41 UTC (late: my watcher did not wake me for it): part 6 of 6, 
 - **test_country_parties turns:** CP1 red in the first run (two parties "Belunford" to "Belorgard" that travel Belorgard to Belorgard), green in the second, and green on 86ae59887d in its one run. No verdict that it is new; the first run had two others beside.
 - **test_toll_takers_strike: open.** It never ended: the guard cut it at 2700 s. It speaks up to leg 6 at 1055 s ("ghost (1) waits ahead") and then no more; on 4d04747b (25 December) it was through in 802 s. It runs on 86ae59887d.
 
-**All 182 suites of part 6 have run:** 112 by GT8, 70 by GT13 (its page).
+**All 182 suites of part 6 are placed:** 112 have run with GT8, 70 are GT13's (its page).
 
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
 |---|---|---|---|---|---|
