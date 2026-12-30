@@ -1,0 +1,10 @@
+{
+ "doc": "Falls and mud have no row in deeds.json: the places' layer and the people's layer play them by their own data. So `rows` is empty and what they play stands in `cues`: db is what its layer adds to the file at that distance (its own fall over the way included).",
+ "rows": [],
+ "cues": [
+  {"cue": "pl_falls_near", "at_m": 6, "db": 1.5, "beside": ["music", "rain"], "why": "the home valley's fall from its foot: 12.6 m high, 14.5 m wide"},
+  {"cue": "pl_falls_far", "at_m": 150, "db": -17.0, "beside": ["music", "rain"], "why": "the same fall over the meadow: it should lead him there on a calm day, a hard rain may hide it"},
+  {"cue": "pe_pull_mud_1", "at_m": 4, "db": -11.0, "beside": ["music", "rain"], "why": "mud lets go of his own foot; he hears it from the lens, 4 m behind"},
+  {"cue": "pe_step_water_light_1", "at_m": 4, "db": -13.0, "beside": ["music"], "why": "the water in slush under his step"}
+ ]
+}

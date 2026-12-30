@@ -1816,14 +1816,7 @@ func _resolve_valley_surface(actor: RigActor, at: Vector3) -> int:
 	var ice := get_node_or_null(ValleyWeIce.NODE_NAME) as ValleyWeIce
 	if ice != null and ice.carries(at):
 		return VoxelPalette.Surface.GLASS
-	var under := ValleyGround.surface_at(world, at)
-	if under in [int(VoxelPalette.Surface.SOIL), int(VoxelPalette.Surface.GRASS)]:      # cloud WE: what the weather left on it
-		var lies := WeatherActs.lies(session)
-		if lies == WeatherActs.LIES_SNOW:
-			return VoxelPalette.Surface.GRASS
-		if lies == WeatherActs.LIES_SLUSH or lies == WeatherActs.LIES_MUD and under == int(VoxelPalette.Surface.SOIL):      # slush is wet to the ear
-			return VoxelPalette.Surface.MUD
-	return under
+	return ValleyMounts.under_weather(int(ValleyGround.surface_at(world, at)), WeatherActs.lies(session))      # cloud WE: what the weather left on it, one answer for foot and hoof
 
 
 func _spawn_local_player() -> void:

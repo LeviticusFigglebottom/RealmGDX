@@ -61,6 +61,7 @@ var _blown_t := 0.0
 var _away := false
 var _neigh_due := -1.0
 var _neigh_cue := &""
+var _due: Array[Dictionary] = []     # hooves on their way out of the mud: {in_s, at, db}
 
 
 func setup(hb: HorseBody, p_ctx: Object, p_slot: int, p_seed: int = 1) -> void:
@@ -138,9 +139,16 @@ func _on_footfall(beat: int, gait: StringName) -> void:
 	var cues: Variant = HOOF_CUES.get(kind)
 	var cue: StringName = (cues as Array)[hoofbeats % 3] if cues is Array else StringName("hoof_%s_%d" % [kind, 1 + hoofbeats % 3])
 	var db := float(HOOF_DB.get(gait, -6.0)) + (-2.5 if kind == &"turf" else 0.0)
-	if kind == &"mud":                       # cloud WE: a hoof that sinks in and is drawn out: the heavy step in mud, deeper
-		cue = StringName("pe_step_mud_heavy_%d" % (1 + hoofbeats % 3))
-	_play(cue, p, db, HOOF_REACH_M, 0.82 if kind == &"mud" else 1.0)
+	var lies: StringName = _vm.hoof_lies if _vm != null else (StringName(ctx.get(&"hoof_lies")) if ctx != null and ctx.get(&"hoof_lies") != null else &"")
+	var own := cue_on(kind, lies, hoofbeats)
+	if own != &"":
+		cue = own
+	_play(cue, p, db, HOOF_REACH_M, HEAVY_PITCH if own != &"" else 1.0)
+	if kind == &"mud":
+		if lies == WeatherActs.LIES_SLUSH:                                    # the water that stands in it
+			_play(StringName("hoof_water_%d" % (1 + hoofbeats % 3)), p, db + SLUSH_DB, HOOF_REACH_M)
+		elif not fast_gait(gait) or beat == 0:                                # ... and is drawn out again; at speed one hears one in a stride
+			_due.append({"in_s": PULL_AFTER_S, "at": p, "db": db + PULL_DB, "n": 1 + hoofbeats % 4})
 	var puffed := 0
 	var fast := gait == &"canter" or gait == &"gallop"
 	var bf := Vector3.ZERO
@@ -163,6 +171,23 @@ func _on_footfall(beat: int, gait: StringName) -> void:
 			bf = Vector3(sin(body.heading), 0.0, cos(body.heading))
 		_play(bcue, body.global_position + bf * 1.3 + Vector3(0.0, 1.6, 0.0), -3.0 if gait == &"gallop" or body.winded else -9.0, HOOF_REACH_M)
 		_note({"cue": String(bcue), "gait": String(gait), "beat": beat})
+
+
+const HEAVY_PITCH := 0.82            # a man's heavy step, for a hoof with a horse's weight on it
+const SLUSH_DB := -7.0
+const PULL_AFTER_S := 0.16           # so long after a hoof comes down the one before it leaves the mud
+const PULL_DB := 2.0
+
+
+static func fast_gait(gait: StringName) -> bool:
+	return gait == &"canter" or gait == &"gallop"
+
+
+## What a hoof is heard as where the weather lies on the ground (cloud WE): it sinks into mud, it crushes snow and slush. &"" elsewhere: HOOF_CUES.
+static func cue_on(kind: StringName, lies: StringName, n: int) -> StringName:
+	if kind == &"mud":
+		return StringName("pe_step_%s_heavy_%d" % ["snow" if lies == WeatherActs.LIES_SLUSH else "mud", 1 + n % 4])
+	return StringName("pe_step_snow_heavy_%d" % (1 + n % 4)) if kind == &"turf" and lies == WeatherActs.LIES_SNOW else &""
 
 
 ## She answers her rider: `kind` &"call" (whistled for: the long neigh, after a breath) or &"mount" (the first time
@@ -203,6 +228,13 @@ func _process(dt: float) -> void:
 	if body == null or not is_instance_valid(body):
 		return
 	_clock += dt
+	for i in range(_due.size() - 1, -1, -1):
+		_due[i]["in_s"] = float(_due[i]["in_s"]) - dt
+		if float(_due[i]["in_s"]) <= 0.0:
+			var u: Dictionary = _due.pop_at(i)
+			var pull := StringName("pe_pull_mud_%d" % int(u["n"]))
+			_play(pull, u["at"], float(u["db"]), HOOF_REACH_M, HEAVY_PITCH)
+			_note({"cue": String(pull), "gait": String(body.gait), "kind": "mud"})
 	if _neigh_due >= 0.0:
 		_neigh_due -= dt
 		if _neigh_due < 0.0:
