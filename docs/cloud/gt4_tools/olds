@@ -1,0 +1,3 @@
+#!/bin/bash
+# olds SUITE [ROW]: what the hub says of this suite's reds
+cd /home/user/w/hub; git fetch -q; git grep -nE "$1" origin/claude/cloud-hub -- docs/cloud/gate/RES_1229* docs/cloud/gate/RES_1225* | grep -vE 'suites:|To come|[Tt]aken|1229_222413_lead-core_gt4' | sed 's/^origin.claude.cloud-hub:docs.cloud.gate.//' | cut -c1-${3:-330} | tail -${2:-12}

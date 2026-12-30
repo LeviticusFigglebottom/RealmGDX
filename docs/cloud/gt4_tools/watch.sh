@@ -16,8 +16,18 @@ for r in R:
     if k not in S and r['verdict']!='PASS' and r['rc']!=-15: print('RED',r['req'],r['label'],r['verdict'],'|',r['lines'][0][:200] if r['lines'] else '',flush=True)
 open(p,'w').write('\n'.join(sorted(K|S))+'\n')
 PY
-  for sk in $(tr ';' '\n' < state | grep -oE '[0-9]+_[^ ]+\|[^ ]+'); do l="logs/${sk/|/__}.log"; if [ -f "$l" ] && [ $(( $(date +%s) - $(stat -c %Y "$l") )) -gt 600 ] && grep -q '^SCRIPT ERROR' "$l" && ! grep -qxF "$sk" hung 2>/dev/null; then echo "HANGS? $sk: a script error, then ten minutes of silence"; echo "$sk" >> hung; fi; done
-  pgrep -f bin/run_new.py >/dev/null && pgrep -f bin/auto.py >/dev/null || { [ $d = 0 ] && echo "RUNNER OR CLAIMER DEAD"; d=1; }
+  python3 - <<'PY'
+import os,re,time
+W='/home/user/w/'
+h=set(open(W+'hung').read().split('\n')) if os.path.exists(W+'hung') else set()
+for x in open(W+'state').read()[9:].split(' ; '):
+    m=re.match(r'(\S+\|.*) \d+s [\d.]+G$',x.strip())
+    if not m: continue
+    l=W+'logs/'+m[1].replace('|','__')+'.log'
+    if m[1] not in h and os.path.exists(l) and time.time()-os.path.getmtime(l)>420 and '\nSCRIPT ERROR' in open(l,errors='replace').read():
+        print('HANGS?',m[1],': a script error, then seven minutes of silence',flush=True); open(W+'hung','a').write(m[1]+'\n')
+PY
+  pgrep -f bin/run_new.py >/dev/null || { [ $d = 0 ] && echo "RUNNER OR CLAIMER DEAD"; d=1; }
   [ -s tc_fail ] && { cat tc_fail; mv tc_fail tc_fail.seen; }
   if [ $((k++ % 6)) = 0 ] && git -C $R fetch -q origin 2>/dev/null; then
     git -C $R ls-tree --name-only $H docs/cloud/gate/ | grep REQ_ | sort > now_req; comm -13 seen_req now_req | grep -E 'REQ_' | sed 's/^/NEW /'; cp now_req seen_req

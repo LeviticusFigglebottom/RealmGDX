@@ -61,7 +61,7 @@ def render(req):
     if os.path.exists(f'{W}/req/{req}.note'): note=open(f'{W}/req/{req}.note').read().strip()+'\n\n'
     final=not todo and not m.get('hold')
     ok=sum(r['verdict']=='PASS' for r in res)
-    o=f"# Result {m.get('name',req)} ({'final' if final else f'part, {now} UTC, {len(todo)} to come'})\n- branch: {m['branch']}; run on {', '.join(sorted({r['tree'] for r in res}) or [m['tree']])}; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 24 Dec)\n- {ok} pass, {len(res)-ok} not green; SCRIPT ERROR {sum(r['se'] for r in res)}\n\n{note}"
+    o=f"# Result {m.get('name',req)} ({'final' if final else f'part, {now} UTC, {len(todo)} to come'})\n- branch: {m['branch']}; run on {', '.join(sorted({r['tree'] for r in res}) or [m['tree']])}; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)\n- {ok} pass, {len(res)-ok} not green; SCRIPT ERROR {sum(r['se'] for r in res)}\n\n{note}"
     if res:
         o+='| suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |\n|---|---|---|---|---|---|---|---|\n'
         for r in res: o+=f"| {r['label']} | {r.get('with','-')} | {r['verdict']} | {r['secs']} | {r['peak']} | {r['se']} | {r['leak']} | {r['tree']} |\n"
@@ -94,7 +94,7 @@ while True:
         if any(a.get('alone') for a in act): break
         if j.get('alone') and act: break
         if len(act)>=MAXJ: break
-        if sum(max(mem(a),0) for a in act)+mem(j)>MAXM-(3 if busy() else 0): continue
+        if sum(max(mem(a),0) for a in act)+mem(j)>MAXM-(4.5 if busy() else 0): continue
         c,w=cmdof(j); j['with']=w; log=f"{W}/logs/{j['req']}__{j['label']}.log"
         if c is None:
             open(log,'w').write(w); finish(j,'none: '+w,0,0,log); ch.add(j['req']); continue
@@ -105,7 +105,7 @@ while True:
     if ch:
         fs=[render(r) for r in sorted(ch)]; push('GT4: '+', '.join(f'{r} {"final" if x[1] else "part"}' for r,x in zip(sorted(ch),fs)),[x[0] for x in fs])
     if time.time()-hb>1080:
-        hb=time.time(); s=','.join(k.replace('|',' ') for k in run) or 'nothing'
+        hb=time.time(); s=re.sub('[^A-Za-z0-9_ ,.()-]','',','.join(k.replace('|',' ') for k in run)) or 'nothing'
         subprocess.run(['flock',W+'/hub.lock','bash','-c',f"echo '- heartbeat {datetime.datetime.now(datetime.timezone.utc):%F %H:%M} UTC (running: {s}; {len(waiting)} waiting)' >> {HUB}/STATUS_GT4.md"])
         push('GT4: heartbeat',[HUB+'/STATUS_GT4.md'])
     open(W+'/state','w').write(time.strftime('%H:%M:%S ')+' ; '.join(f"{k} {round(time.time()-v[2])}s {v[4]:.1f}G" for k,v in run.items())+f' ; waiting {len(waiting)}\n')

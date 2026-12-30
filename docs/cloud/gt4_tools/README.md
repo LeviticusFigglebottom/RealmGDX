@@ -10,3 +10,9 @@ Written for one container, where everything lies in `/home/user/w`; change that 
 - `watch.sh`: prints reds, hangs, new requests, inbox changes. It also looks for a helper `auto.py` (claims by itself) that is not kept here: take that line out.
 
 Traps: a suite that starts a second game (test_region_close) needs 10 GB and leaves its child behind when it is killed; rows run by hand beside the runner are not in its sum.
+
+## 29 and 30 December
+- `run_new.py`: a heartbeat with a quote in a label no longer breaks; an import beside keeps 4.5 GB. `chain.sh` waits for 8.3 GB before an import (below that it was killed near its end). `watch.sh` finds a suite that stands: a SCRIPT ERROR, then seven minutes without a line, also for labels with spaces.
+- `imp.sh TREE PRIO`: holds the jobs of that prio and lower until TREE is imported, then lets them go.
+- For a core list shared by many: `core.py` (part 2 of 6: change the numbers and the sha), `helpers.py` (drops rows that another runner names), `redo.py ROW` (once more, and on the old build), `red.py old|new|open "text" ROW` (writes the red at the top of the page and drops its repeats), `olds SUITE` (what the hub knows of a suite's reds: ask it first).
+- Only scripts differ between two shas? Copy `game/.godot` and `game/bin/*.so` from an imported tree and touch `.go`: no import.
