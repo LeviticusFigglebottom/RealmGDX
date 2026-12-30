@@ -1,11 +1,14 @@
-# Result 1230_idle_z-r29-full_gt8 (22 answered, 23 to come, 30 December 06:06 UTC, by GT8)
+# Result 1230_idle_z-r29-full_gt8 (22 answered, 23 to come, 30 December 06:07 UTC, by GT8)
 - branch: claude/cloud-z-r29@11fb704d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
 **Taken by GT8.** Running: BASE86AE_test_one_money_word, test_out_of_the_water. Waiting: test_overhaul_p3_pbr_foliage, test_overhaul_p5_locomotion, test_overhaul_p6a_weapons, test_overhaul_p6b_live_combat, test_owned_places, test_p5_rank_manor_scene, test_pack_rules, test_pageant_fireworks_integrated, test_pages_after_load, test_papermill_vellum_integrated, test_person_foe, test_place_shortcuts, test_place_troubles_journey, test_place_troubles_journey_2, test_plague_medicine_integrated, test_playable_slice_release, test_playable_wave2_wiring, test_playable_wave3_wiring, test_playable_wave4_wiring, test_playable_wave5_integrated, test_playable_world_wiring.
 
 **Nobody asked for this; any request goes before it.** On the newest claude/cloud-z-r29: first GT8's three NEW reds of the core round (test_town_at_peace T5, test_valley_deeds_live, test_sk_magic_law ML12: cured or not?), then of what the profile `full` has beyond `core` (420 suites) the middle, rows 195 to 234 by the alphabet, test_mercenaries_integrated to test_playable_world_wiring. GT14 goes from the front, GT13 from the end; what is not named is free. A red runs on 86ae59887d too.
 
-**Cured on 11fb704d: all of GT8's NEW reds of the core round.** test_town_at_peace (T5, and its old T1, T2 and SCRIPT ERRORs too), test_valley_deeds_live and test_sk_magic_law are all green here, one run each.
+**GT8's NEW reds of the core round are all green on 11fb704d, one run each. How they got there differs, so that nobody counts four faults of the game:**
+- **test_town_at_peace T5: cured in the game.** Its test changed only for T1 and T2 (it leaves PoiBodyStand out), T5 is judged as before.
+- **test_wild_country_places WC5, WC6: cured in the game;** the test file is the same.
+- **test_valley_deeds_live and test_sk_magic_law ML12: the tests now wait.** The journal is told of a story of the town once a second, and what is said while the staff is at work waits until it rests: by the lanes' own words that is meant, and the old rows looked too early. The quest and the cry do come.
 - test_overhaul_p2_perf_and_viewmodel, 165 of 166: the red one compares the realm_voxel library with its mirrored copy (`dll.realm_voxel_bin_mirror_identical`). This box builds its own Linux library: no verdict, the PC has to say.
 - test_one_money_word MW3: "Win over Dain with a gift of 96" has no money word where the others say "96 coppers". Runs on 86ae59887d.
 - **test_wild_country_places is green here:** the prompts at the cairn and the farmstead, missing on 6cde8006, are back.
