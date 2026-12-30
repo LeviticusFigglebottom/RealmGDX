@@ -783,6 +783,17 @@
    "bytes": 102692
   },
   {
+   "name": "pl_sleepers",
+   "kind": "amb",
+   "seconds": 32.25,
+   "prompt": "a few who sleep in one room, each at his own breath",
+   "category": "place",
+   "covers": [],
+   "ext": "ogg",
+   "generator": "tools/audio_synth/place_sounds.py",
+   "bytes": 120247
+  },
+  {
    "name": "pl_burrow",
    "kind": "amb",
    "seconds": 17.1,
