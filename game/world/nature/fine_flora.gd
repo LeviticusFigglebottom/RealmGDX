@@ -131,7 +131,43 @@ static func solids(arr: Array, form: String) -> Array:
 			box = box.expand(q)
 		if box.end.y < LOW_M or maxf(box.size.x, maxf(box.size.y, box.size.z)) < 0.2 or box.size.x < 0.02 or box.size.y < 0.02 or box.size.z < 0.02:
 			continue
+		if form == "ice" and box.end.y > 0.95:
+			out.append_array(_in_layers(tris, box))
+			continue
 		out.append([box.get_center(), box.size, null, Basis.IDENTITY, true, _hull(tris, box)])
+	return out
+
+
+const ICE_CUTS: Array[float] = [0.65, 1.3, 2.0, 3.0]      # a block of ice has ledges and a waist: one hull round it all is a wall of air before them
+
+
+## A tall piece as a body to each layer of it between ICE_CUTS, each the hull of what is drawn there.
+static func _in_layers(tris: PackedVector3Array, box: AABB) -> Array:
+	var out: Array = []
+	var low := box.position.y
+	for k in ICE_CUTS.size() + 1:
+		var top: float = box.end.y if k == ICE_CUTS.size() else minf(ICE_CUTS[k], box.end.y)
+		if k < ICE_CUTS.size() and box.end.y - top < 0.3:       # no thin lid left over
+			top = box.end.y
+		if top - low < 0.02:
+			continue
+		var part := PackedVector3Array()
+		for t in range(0, tris.size(), 3):
+			for e in 3:
+				var a := tris[t + e]
+				var b := tris[t + (e + 1) % 3]
+				if a.y >= low and a.y <= top:
+					part.append(a)
+				for y: float in [low, top]:
+					if (a.y - y) * (b.y - y) < 0.0:
+						part.append(a.lerp(b, (y - a.y) / (b.y - a.y)))
+		if part.size() >= 4:
+			var bx := AABB(part[0], Vector3.ZERO)
+			for q: Vector3 in part:
+				bx = bx.expand(q)
+			if bx.size.x > 0.02 and bx.size.y > 0.02 and bx.size.z > 0.02:
+				out.append([bx.get_center(), bx.size, null, Basis.IDENTITY, true, _hull(part, bx)])
+		low = top
 	return out
 
 
