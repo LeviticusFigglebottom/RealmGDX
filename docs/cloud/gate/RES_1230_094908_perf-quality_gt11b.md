@@ -1,10 +1,10 @@
-# Result 1230_094908_perf-quality_gt11b (part, 7 to come, 09:54 UTC, by GT11's second session)
+# Result 1230_094908_perf-quality_gt11b (part, 6 to come, 09:56 UTC, by GT11's second session)
 - branch: claude/prod-perf-quality @ 3a80c1f2bd; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **7 pass, 4 not**; SCRIPT ERROR lines, all runs: 1
+- first runs: **8 pass, 4 not**; SCRIPT ERROR lines, all runs: 1
 
 Taken by GT11b, 09:49 UTC: the suites named here; what nobody has named is free.
 
-Still to come: test_l10n_pseudo_screens, test_leaving_asks, test_overhaul_p2_perf_and_viewmodel, test_pad_reach_all_screens, test_player_words, test_press_every_button, test_quality_chosen
+Still to come: test_l10n_pseudo_screens, test_l10n_pseudo_screens~parent_820c11a0, test_pad_reach_all_screens, test_pad_reach_all_screens~parent_820c11a0, test_press_every_button, test_quality_chosen
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -19,6 +19,7 @@ Still to come: test_l10n_pseudo_screens, test_leaving_asks, test_overhaul_p2_per
 | test_overhaul_p2_perf_and_viewmodel | 3a80c1f2bd | RED | 33 | 3.1 | 0 | 0 | 2 |
 | test_text_fit_largest | 3a80c1f2bd | pass | 82 | 3.2 | 0 | 1 | 2 |
 | test_pad_reach_all_screens | 3a80c1f2bd | RED (exit 0, but SCRIPT ERROR) | 105 | 3.2 | 1 | 1 | 2 |
+| test_leaving_asks | 3a80c1f2bd | pass | 231 | 5.6 | 0 | 1 | 2 |
 
 ### test_l10n_pseudo_screens, run 1: RED (exit 5)
 ```
@@ -54,3 +55,7 @@ WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for deta
 ERROR: 1 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:822)
 ```
+
+- test_overhaul_p2_perf_and_viewmodel: only the row dll.realm_voxel_bin_mirror_identical, old on every branch: the committed game_bin copy of the DLL is of 18 December, the one in game/bin of the 23rd. Not repeated.
+- test_pad_reach_all_screens: its rows pass; the SCRIPT ERROR is in the test itself (line 74, a freed node is put into a variable).
+- test_player_words is GT9's.
