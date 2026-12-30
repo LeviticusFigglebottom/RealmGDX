@@ -12,6 +12,7 @@ extends Node3D
 ## Nothing here costs anything while no arrow flies and nothing lies dead: no frame call but draw_fallen(), which returns
 ## at once with no carcass near.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const WHIRR_M := 2.6              # so near a missile goes by a beast before it runs from the sound of it
 const SCARE_M := 9.0              # an arrow in the ground this near sends a herd off
 const DRESS_M := 2.3
@@ -624,9 +625,9 @@ func dress(id: int, slot: int, session: ValleySession, pos: Vector3) -> Dictiona
 		bag.take_purse(slot)
 	var text := "You dress the %s: %s." % [name_of(String(res.kind)), ", ".join(words)]
 	if bool(res.get("alive", false)):
-		text = "You take the %s out of the net, alive." % name_of(String(res.kind))
+		text = ScreenWords.w("hunt.dress.out_of_the_net", {"beast": name_of(String(res.kind))})
 	if String(res.hide) == "torn":
-		text += " The hide is cut to pieces."
+		text += " " + ScreenWords.w("hunt.dress.hide_torn")
 	elif String(res.hide) == "burnt":
-		text += " The hide is burnt through."
+		text += " " + ScreenWords.w("hunt.dress.hide_burnt")
 	return {"ok": true, "text": text, "drops": res.drops}

@@ -246,6 +246,7 @@ static var _sky_shader: Shader
 func _open_roof(at: Vector3, top_y: float) -> void:
 	if _sky_shader == null:
 		_sky_shader = Shader.new()
+		# l10n: ok (a shader's code)
 		_sky_shader.code = "shader_type spatial;\nrender_mode unshaded, cull_disabled, shadows_disabled, fog_disabled;\n" \
 			+ "float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\n" \
 			+ "float n(vec2 p) { vec2 i = floor(p); vec2 f = smoothstep(0.0, 1.0, fract(p)); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }\n" \
