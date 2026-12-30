@@ -277,7 +277,7 @@ func interact_candidates(lv: Node, pos: Vector3, fwd: Vector3) -> Array:
 		if not at_piece and not planted_hidden:
 			for i in range(gives_way.size() - 1, -1, -1):
 				out.remove_at(gives_way[i])
-		out.append({"id": ID_KEEPER + here, "pos": Vector3(kp.x, pos.y, kp.z), "reach": KEEPER_REACH_M, "fixed": true,
+		out.append({"id": ID_KEEPER + here, "pos": Vector3(kp.x, pos.y, kp.z), "reach": KEEPER_REACH_M, "fixed": true, "person": true,
 			"bias_deg": 0.0 if at_piece else NEAR_BIAS_DEG})
 	var dp := (h["door"] as Vector3) - (h["out"] as Vector3) * 0.3
 	if Vector2(dp.x - pos.x, dp.z - pos.z).length() <= OUT_REACH_M:
