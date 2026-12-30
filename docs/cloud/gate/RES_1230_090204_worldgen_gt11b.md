@@ -109,3 +109,7 @@ LAID s1 r2: 3092 ms, 10 files read
 | 2 | 2670 | 2676 | 0 | 6 |
 
 Every one of the 24 lines that only B has is a place's new `shape` or `own_houses`. Seed 6 is GT14's.
+
+**The two reds.**
+- test_region_callers: green on A, **red on SLOPES' ba0d5da3 with the very same line** (285 of 340 points): it comes from SLOPES. Their test on claude/prod-living-waters, 82be385c ("knows the water under the shore's skin"), is not in this join; on that branch the suite is down to 4 points of 56.
+- test_region_plan, six rows RGN-D3: green on A, red on ba0d5da3 as well. GT13 has the cause (RES_1230_085504_worldgen_gt13.md): the test lays the river bed by the newest ground number, its digests were measured on ground 3. No old country has moved: see the sums above.
