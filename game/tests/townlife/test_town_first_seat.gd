@@ -16,6 +16,7 @@ const LC := preload("res://tests/life/life_country.gd")
 
 var c: RefCounted = null
 var tl: TownLife = null
+var lines: Array = []                  # every line the HUD showed
 
 
 func _initialize() -> void:
@@ -84,6 +85,10 @@ func _first_walk(sid: String, say: String) -> void:
 	var out := (come - mid).normalized()
 	# ---- who tells him
 	await c.pass_to_hour(8.6)
+	var hook: Callable = c.v.hud.shown_hook
+	c.v.hud.shown_hook = func(t: String) -> void:
+		lines.append(t)
+		hook.call(t)
 	var before := _told(sid)
 	await c.D.run_to(LC.LJ.ground(c.v, Vector3((mid + out * (r + 45.0)).x, 0.0, (mid + out * (r + 45.0)).y)))
 	await c.seconds(3.0)
@@ -98,8 +103,9 @@ func _first_walk(sid: String, say: String) -> void:
 			break
 		await c.seconds(0.5)
 	var text := String(me.last.get("text", ""))
-	print("  TOLD %s" % text)
-	c.gate("FS1", not before and not outside and _told(sid) and text.contains(String(f["realm"])) and text.contains(String(f["town"])) and (String(f["ruler"]) == "" or text.contains(String(f["ruler"]))) and not text.contains("{"),
+	c.v.hud.shown_hook = hook
+	print("  TOLD %s\n  READ %s" % [text, str(lines)])
+	c.gate("FS1", not before and not outside and _told(sid) and lines.count(text) == 1 and text.contains(String(f["realm"])) and text.contains(String(f["town"])) and (String(f["ruler"]) == "" or text.contains(String(f["ruler"]))) and not text.contains("{"),
 		"told once, on its ground: whose seat it is", "before %s, outside %s, told %s; notices since he came %d" % [before, outside, _told(sid), (c.v.get_node(ValleyFirstHour.NODE_NAME) as ValleyFirstHour).shown_since_arrival])
 	c.gate("planted", not deaf, "nobody told him while the part was deaf")
 	# ---- what he sees

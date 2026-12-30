@@ -232,7 +232,7 @@ func tick(tl: Object, lv: Node, dt: float) -> void:
 
 func _tell(tl: TownLife, lv: Node, sid: String) -> void:
 	var told: Dictionary = TownLifeLog.of(lv.get(&"session")).part(TownLife._slot(lv), PART).get_or_add("told", {})
-	if told.has(sid):
+	if told.has(sid) or not ThemeTown.offers("notice:" + NOTICE):
 		return
 	var text := arrival(facts(tl, lv, sid), TownLife.hour_of(lv), held(tl, lv, sid))
 	var fh := lv.get_node_or_null(ValleyFirstHour.NODE_NAME) as ValleyFirstHour
@@ -240,13 +240,20 @@ func _tell(tl: TownLife, lv: Node, sid: String) -> void:
 		return
 	told[sid] = TownLife.today(lv)
 	last = {"did": "told", "sid": sid, "text": text}
-	ValleyFirstHour.tell(lv, text, NOTICE, 7.0)
+	if fh != null:
+		fh._show(text, NOTICE, 7.0)                          # it has had its turn above; offered again it would only be queued
+	else:
+		ValleyFirstHour.tell(lv, text, NOTICE, 7.0)
 
 
 ## Whose seat he walks into is THE notice of this arrival, not news beside it: it may be the second of the two an arrival shows (first_hour.json
-## `arrival_doc`: one paced, one of his own act), never a third. In the journey's first hour it waits as everything does.
+## `arrival_doc`: one paced, one of his own act), never a third. Where more has come already (his own acts always speak), it waits for a quiet window.
+## In the journey's first hour it waits as everything does.
 func _may_tell(fh: ValleyFirstHour, text: String) -> bool:
-	return fh.may_show(text, NOTICE) or (fh.played_min() >= int(fh._r("first_hour_min", 60)) and fh.arriving() and fh.shown_since_arrival < 2)
+	if fh.may_show(text, NOTICE):
+		return true
+	var quiet := fh.shown.is_empty() or fh.now_min() - int(fh.shown[-1]) >= int(fh._r("window_min", 10))
+	return fh.played_min() >= int(fh._r("first_hour_min", 60)) and fh.arriving() and (fh.shown_since_arrival < 2 or quiet)
 
 
 ## The ruler before their door, while people are heard.
