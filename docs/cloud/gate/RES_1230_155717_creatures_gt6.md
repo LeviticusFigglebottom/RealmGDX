@@ -1,6 +1,6 @@
-# Result 1230_155717_creatures_gt6 (part, 3 to come, by GT6)
+# Result 1230_155717_creatures_gt6 (part, 2 to come, by GT6)
 - branch: claude/prod-creatures-measure @ 55456eca; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 pass, 2 red, 3 to come**; SCRIPT ERROR lines: 2; leak or orphan lines: 0
+- **2 pass, 2 red, 2 to come**; SCRIPT ERROR lines: 2; leak or orphan lines: 0
 
 taken by GT6: suites test_measure_roads, test_measure_fight_a, test_measure_fight_b, test_measure_fight_c, test_measure_fight_d, 15:59 UTC. **What is not named here is free.**
 
@@ -13,6 +13,7 @@ Measures and no tests: their MEASURE lines are marked FAIL so that they are show
 |---|---|---|---|---|---|
 | test_measure_roads | 55456eca | **FAIL** rc=-9 | 309 | 3.4 | 2 |
 | test_measure_fight_a [--fixed-fps 60] | 55456eca | pass | 499 | 4.9 | 0 |
+| test_measure_fight_b [--fixed-fps 60] | 55456eca | pass | 538 | 4.8 | 0 |
 | test_measure_roads (REPAIRED_COPY) | 55456eca | **FAIL** rc=1 | 66 | 3.4 | 0 |
 
 **test_measure_roads** @ 55456eca (rc=-9, 309 s)
@@ -72,6 +73,54 @@ fight_log: RESULT skilled run 5: win in 19.3 s, hero hp 26, hits 11 (ripostes 4)
 FAIL MEASURE wild:dust_devil new: { "loss": 4, "win": 2 } | loss of 1 28s hp0 hit13 took3 swings14; loss of 1 18s hp0 hit11 took3 swings8; loss of 1 12s hp0 hit8 took4 swings5; win of 1 18s hp5 hit14 took4 swings7; win of 1 20s hp48 hit14 took2 swings9; loss of 1 16s hp0 hit11 took3 swings7
 FAIL MEASURE wild:dust_devil careless: { "loss": 6 } | loss of 1 10s hp0 hit7 took3 swings4; loss of 1 8s hp0 hit5 took2 swings3; loss of 1 10s hp0 hit7 took3 swings4; loss of 1 8s hp0 hit5 took2 swings3; loss of 1 8s hp0 hit6 took2 swings3; loss of 1 8s hp0 hit6 took2 swings3
 FAIL MEASURE wild:dust_devil skilled: { "win": 6 } | win of 1 16s hp77 hit9 took1 swings6; win of 1 20s hp4 hit12 took4 swings8; win of 1 16s hp75 hit10 took1 swings6; win of 1 16s hp100 hit8 took0 swings6; win of 1 16s hp100 hit9 took0 swings6; win of 1 19s hp26 hit11 took3 swings7
+```
+
+test_measure_fight_b [--fixed-fps 60] @ 55456eca, lines asked for:
+```
+fight_log: boot 5467 ms, enc=wild:giant_scorpion policies=new,careless,skilled runs=6 seed=7 frames=false
+fight_log: open ground at (42.0, 2.25, -72.0), unevenness 0.1
+fight_log: RESULT new run 0: win in 25.4 s, hero hp 77, hits 6 (ripostes 1), taken 1 (caught mid-swing 0), blocks 2, parries 0, guard breaks 0, staggers dealt 0, enemy swings 5
+fight_log: RESULT new run 1: win in 9.5 s, hero hp 10, hits 8 (ripostes 0), taken 4 (caught mid-swing 0), blocks 0, parries 0, guard breaks 0, staggers dealt 0, enemy swings 5
+fight_log: RESULT new run 2: win in 24.9 s, hero hp 57, hits 6 (ripostes 1), taken 2 (caught mid-swing 0), blocks 1, parries 0, guard breaks 0, staggers dealt 0, enemy swings 5
+fight_log: RESULT new run 3: win in 23.7 s, hero hp 55, hits 7 (ripostes 1), taken 2 (caught mid-swing 0), blocks 0, parries 0, guard breaks 0, staggers dealt 0, enemy swings 3
+fight_log: RESULT new run 4: win in 9.2 s, hero hp 9, hits 8 (ripostes 0), taken 4 (caught mid-swing 0), blocks 0, parries 0, guard breaks 0, staggers dealt 0, enemy swings 5
+fight_log: RESULT new run 5: win in 23.2 s, hero hp 77, hits 5 (ripostes 2), taken 1 (caught mid-swing 0), blocks 0, parries 0, guard breaks 0, staggers dealt 0, enemy swings 4
+fight_log: RESULT careless run 0: win in 24.0 s, hero hp 34, hits 6 (ripostes 1), taken 3 (caught mid-swing 0), blocks 0, parries 0, guard breaks 0, staggers dealt 1, enemy swings 4
+fight_log: RESULT careless run 1: win in 22.9 s, hero hp 33, hits 7 (ripostes 0), taken 3 (caught mid-swing 0), blocks 0, parries 0, guard breaks 0, staggers dealt 0, enemy swings 4
+fight_log: RESULT careless run 2: win in 9.5 s, hero hp 11, hits 8 (ripostes 0), taken 4 (caught mid-swing 0), blocks 0, parries 0, guard breaks 0, staggers dealt 0, enemy swings 5
+fight_log: RESULT careless run 3: loss in 9.2 s, hero hp 0, hits 5 (ripostes 0), taken 4 (caught mid-swing 0), blocks 0, parries 0, guard breaks 0, staggers dealt 0, enemy swings 5
+fight_log: RESULT careless run 4: win in 22.5 s, hero hp 19, hits 7 (ripostes 0), taken 3 (caught mid-swing 1), blocks 0, parries 0, guard breaks 0, staggers dealt 0, enemy swings 4
+fight_log: RESULT careless run 5: win in 24.4 s, hero hp 13, hits 6 (ripostes 1), taken 4 (caught mid-swing 0), blocks 0, parries 0, guard breaks 0, staggers dealt 1, enemy swings 5
+fight_log: RESULT skilled run 0: win in 23.4 s, hero hp 100, hits 3 (ripostes 3), taken 0 (caught mid-swing 0), blocks 0, parries 0, guard breaks 0, staggers dealt 0, enemy swings 3
+fight_log: RESULT skilled run 1: win in 10.1 s, hero hp 56, hits 7 (ripostes 2), taken 2 (caught mid-swing 0), blocks 0, parries 0, guard breaks 0, staggers dealt 0, enemy swings 4
+fight_log: RESULT skilled run 2: win in 10.0 s, hero hp 57, hits 7 (ripostes 2), taken 2 (caught mid-swing 0), blocks 0, parries 0, guard breaks 0, staggers dealt 0, enemy swings 4
+fight_log: RESULT skilled run 3: win in 21.9 s, hero hp 100, hits 4 (ripostes 2), taken 0 (caught mid-swing 0), blocks 0, parries 0, guard breaks 0, staggers dealt 0, enemy swings 3
+fight_log: RESULT skilled run 4: win in 8.0 s, hero hp 100, hits 4 (ripostes 3), taken 0 (caught mid-swing 0), blocks 0, parries 0, guard breaks 0, staggers dealt 0, enemy swings 3
+fight_log: RESULT skilled run 5: win in 21.0 s, hero hp 100, hits 4 (ripostes 2), taken 0 (caught mid-swing 0), blocks 0, parries 0, guard breaks 0, staggers dealt 0, enemy swings 2
+FAIL MEASURE wild:giant_scorpion new: { "win": 6 } | win of 1 25s hp77 hit6 took1 swings5; win of 1 10s hp10 hit8 took4 swings5; win of 1 25s hp57 hit6 took2 swings5; win of 1 24s hp55 hit7 took2 swings3; win of 1 9s hp9 hit8 took4 swings5; win of 1 23s hp77 hit5 took1 swings4
+FAIL MEASURE wild:giant_scorpion careless: { "win": 5, "loss": 1 } | win of 1 24s hp34 hit6 took3 swings4; win of 1 23s hp33 hit7 took3 swings4; win of 1 10s hp11 hit8 took4 swings5; loss of 1 9s hp0 hit5 took4 swings5; win of 1 22s hp19 hit7 took3 swings4; win of 1 24s hp13 hit6 took4 swings5
+FAIL MEASURE wild:giant_scorpion skilled: { "win": 6 } | win of 1 23s hp100 hit3 took0 swings3; win of 1 10s hp56 hit7 took2 swings4; win of 1 10s hp57 hit7 took2 swings4; win of 1 22s hp100 hit4 took0 swings3; win of 1 8s hp100 hit4 took0 swings3; win of 1 21s hp100 hit4 took0 swings2
+fight_log: RESULT new run 0: win in 6.2 s, hero hp 86, hits 4 (ripostes 0), taken 1 (caught mid-swing 0), blocks 0, parries 0, guard breaks 0, staggers dealt 0, enemy swings 3
+fight_log: RESULT new run 1: win in 25.6 s, hero hp 84, hits 7 (ripostes 0), taken 1 (caught mid-swing 0), blocks 2, parries 0, guard breaks 0, staggers dealt 0, enemy swings 7
+fight_log: RESULT new run 2: win in 29.1 s, hero hp 86, hits 10 (ripostes 2), taken 1 (caught mid-swing 0), blocks 0, parries 0, guard breaks 0, staggers dealt 1, enemy swings 8
+fight_log: RESULT new run 3: win in 6.3 s, hero hp 70, hits 4 (ripostes 0), taken 2 (caught mid-swing 0), blocks 0, parries 0, guard breaks 0, staggers dealt 0, enemy swings 3
+fight_log: RESULT new run 4: win in 22.1 s, hero hp 70, hits 6 (ripostes 1), taken 2 (caught mid-swing 0), blocks 0, parries 0, guard breaks 0, staggers dealt 0, enemy swings 5
+fight_log: RESULT new run 5: win in 30.8 s, hero hp 68, hits 8 (ripostes 2), taken 2 (caught mid-swing 0), blocks 2, parries 0, guard breaks 0, staggers dealt 0, enemy swings 8
+fight_log: RESULT careless run 0: win in 5.7 s, hero hp 77, hits 4 (ripostes 0), taken 1 (caught mid-swing 1), blocks 0, parries 0, guard breaks 0, staggers dealt 0, enemy swings 3
+fight_log: RESULT careless run 1: win in 25.3 s, hero hp 41, hits 6 (ripostes 0), taken 4 (caught mid-swing 0), blocks 0, parries 0, guard breaks 0, staggers dealt 1, enemy swings 7
+fight_log: RESULT careless run 2: win in 14.9 s, hero hp 32, hits 10 (ripostes 0), taken 4 (caught mid-swing 1), blocks 0, parries 0, guard breaks 0, staggers dealt 2, enemy swings 9
+fight_log: RESULT careless run 3: win in 5.2 s, hero hp 76, hits 4 (ripostes 0), taken 1 (caught mid-swing 1), blocks 0, parries 0, guard breaks 0, staggers dealt 0, enemy swings 3
+fight_log: RESULT careless run 4: win in 8.4 s, hero hp 47, hits 7 (ripostes 0), taken 3 (caught mid-swing 1), blocks 0, parries 0, guard breaks 0, staggers dealt 1, enemy swings 6
+fight_log: RESULT careless run 5: win in 14.4 s, hero hp 8, hits 10 (ripostes 0), taken 5 (caught mid-swing 2), blocks 0, parries 0, guard breaks 0, staggers dealt 2, enemy swings 9
+fight_log: RESULT skilled run 0: win in 19.5 s, hero hp 100, hits 1 (ripostes 1), taken 0 (caught mid-swing 0), blocks 0, parries 0, guard breaks 0, staggers dealt 0, enemy swings 1
+fight_log: RESULT skilled run 1: win in 25.0 s, hero hp 69, hits 7 (ripostes 0), taken 2 (caught mid-swing 0), blocks 1, parries 0, guard breaks 0, staggers dealt 0, enemy swings 6
+fight_log: RESULT skilled run 2: win in 28.1 s, hero hp 85, hits 6 (ripostes 2), taken 1 (caught mid-swing 0), blocks 0, parries 0, guard breaks 0, staggers dealt 0, enemy swings 5
+fight_log: RESULT skilled run 3: win in 6.6 s, hero hp 85, hits 3 (ripostes 1), taken 1 (caught mid-swing 0), blocks 0, parries 0, guard breaks 0, staggers dealt 0, enemy swings 3
+fight_log: RESULT skilled run 4: win in 8.1 s, hero hp 99, hits 6 (ripostes 1), taken 0 (caught mid-swing 0), blocks 1, parries 0, guard breaks 0, staggers dealt 0, enemy swings 4
+fight_log: RESULT skilled run 5: win in 13.0 s, hero hp 100, hits 6 (ripostes 4), taken 0 (caught mid-swing 0), blocks 0, parries 0, guard breaks 0, staggers dealt 0, enemy swings 5
+FAIL MEASURE wild:charcoal_outlaws new: { "win": 6 } | win of 1 6s hp86 hit4 took1 swings3; win of 2 26s hp84 hit7 took1 swings7; win of 3 29s hp86 hit10 took1 swings8; win of 1 6s hp70 hit4 took2 swings3; win of 2 22s hp70 hit6 took2 swings5; win of 3 31s hp68 hit8 took2 swings8
+FAIL MEASURE wild:charcoal_outlaws careless: { "win": 6 } | win of 1 6s hp77 hit4 took1 swings3; win of 2 25s hp41 hit6 took4 swings7; win of 3 15s hp32 hit10 took4 swings9; win of 1 5s hp77 hit4 took1 swings3; win of 2 8s hp47 hit7 took3 swings6; win of 3 14s hp9 hit10 took5 swings9
+FAIL MEASURE wild:charcoal_outlaws skilled: { "win": 6 } | win of 1 20s hp100 hit1 took0 swings1; win of 2 25s hp69 hit7 took2 swings6; win of 3 28s hp85 hit6 took1 swings5; win of 1 7s hp85 hit3 took1 swings3; win of 2 8s hp99 hit6 took0 swings4; win of 3 13s hp100 hit6 took0 swings5
 ```
 
 **test_measure_roads (REPAIRED_COPY)** @ 55456eca (rc=1, 66 s)
