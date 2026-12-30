@@ -223,23 +223,29 @@ func _calls_no_more(late: bool) -> void:
 		elif not now.contains(name_) and not seen.is_empty() and seen[-1][0] != "":
 			seen.append(["", true])
 	process_frame.connect(look)
-	v.hud.set_blade(true, 0.1)
-	for i in 2:
-		v.hud.show_toast("HARNESS %d: something that has just happened and takes a while to read, longer than a blow takes to fall." % i)
-	v._deeds_presenter().struck_townsman(a.key)           # he cries
-	await _physics(30)
+	var dp := v._deeds_presenter()
 	var down := await _fell(a)
-	await _physics(60)
 	await _answered()
-	await _cuts(a, 5)
-	for _i in 900:
+	dp._cries.clear()
+	dp.struck_townsman(a.key)                            # he cries
+	for i in 600:                                        # HARNESS: a fight that has something new to tell every second
+		v.hud.set_blade(true, 0.0)
+		if i % 60 == 0:
+			v.hud.show_toast("HARNESS %d: something has happened." % i)
+		await _physics(1)
+		if dp._cries.any(func(c: Array) -> bool: return int(c[0]) == tf._pid(a)):
+			break
+	var cried := dp._cries.duplicate(true)
+	if down:
+		tf.dead.died(tf.row_of(a.key))                   # HARNESS: the last cut falls in the next moment
+	for _i in 1800:
 		await _physics(1)
 		v.player_actor.vitals.hp = v.player_actor.vitals.max_hp
 	process_frame.disconnect(look)
 	HudT.planted_cry_waits = false
 	ValleyDeedsPresenter.planted_dead_wait = false
 	var dead_calls := seen.filter(func(s: Array) -> bool: return String(s[0]) != "" and not bool(s[1]))
-	ok("KH9", down and not _lives(a.key) and dead_calls.is_empty() != late, "%s%s" % ["PLANTED: the dead call: " if late else "who is dead calls nobody: ", a.key], seen)
+	ok("KH9", down and not _lives(a.key) and not cried.is_empty() and dead_calls.is_empty() != late, "%s%s" % ["PLANTED: the dead call: " if late else "who is dead calls nobody: ", a.key], [down, _lives(a.key), cried, seen])
 
 
 func _fog_within() -> void:
