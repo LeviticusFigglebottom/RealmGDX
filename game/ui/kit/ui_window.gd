@@ -58,6 +58,15 @@ var extra_below: bool = false
 ## The size of the window whose tabs' place this one keeps when it is laid out larger, so that a tab stays under the hand that chose it; ZERO:
 ## the tabs go with the window.
 var tabs_as := Vector2.ZERO
+## In a window under FOLD_UNDER high, at a text over FOLD_TEXT, the head folds to one line: the tabs, the links behind them in the same
+## strip, and the way out. The title steps aside: the tab that is lit says it. The page is what one opens the window for.
+var fold_low := false
+const FOLD_UNDER := 600.0
+const FOLD_TEXT := 1.5
+static var planted_no_fold := false      # tests: title, links and tabs one above the other, however low the window
+var folded := false
+var _given := false
+var _links_home: Container = null
 
 var scrim: ColorRect
 var panel: PanelContainer
@@ -72,6 +81,8 @@ var _tab_rod: Panel
 var _tab_box: VBoxContainer
 var _tab_gap: Control
 var _tab_margin: MarginContainer
+var _tab_line: HBoxContainer
+var _strip: HBoxContainer
 var _content: VBoxContainer
 var _tabs: Array = []
 var _active_tab: String = ""
@@ -206,8 +217,18 @@ func _build() -> void:
 	tab_scroll.follow_focus = true
 	tab_margin.add_child(tab_scroll)
 	tab_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tab_scroll.add_child(tab_row)
-	_tab_box.add_child(tab_margin)
+	_strip = HBoxContainer.new()
+	_strip.name = "TabStrip"
+	_strip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_strip.add_theme_constant_override(&"separation", 10)
+	_strip.add_child(tab_row)
+	tab_scroll.add_child(_strip)
+	tab_margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_tab_line = HBoxContainer.new()
+	_tab_line.name = "TabLine"
+	_tab_line.add_theme_constant_override(&"separation", 10)
+	_tab_line.add_child(tab_margin)
+	_tab_box.add_child(_tab_line)
 
 	_content = VBoxContainer.new()
 	_content.name = "Content"
@@ -368,10 +389,28 @@ func resize_to(p_max: Vector2) -> void:
 ## All of the window for its page: the title and the tabs step aside. The page then shows its own way out (map_screen.gd).
 func give_page_all(on: bool) -> void:
 	_build()
-	if header_row.visible != on:
+	if _given == on:
 		return
-	header_row.visible = not on
+	_given = on
+	header_row.visible = not on and not folded
 	_tab_box.visible = not on and not _tabs.is_empty()
+
+
+func _fold(on: bool) -> void:
+	if folded != on:
+		folded = on
+		if on:
+			_links_home = header_extra.get_parent() as Container
+			header_extra.reparent(_strip, false)
+			close_button.reparent(_tab_line, false)
+		else:
+			header_extra.reparent(_links_home, false)
+			close_button.reparent(header_row, false)
+			header_extra.custom_minimum_size.x = 0.0
+		header_row.visible = not on and not _given
+	if on and header_extra.has_method(&"row_words_px"):       # in a strip that scrolls sideways the links stand on one line
+		header_extra.custom_minimum_size.x = 0.0
+		header_extra.custom_minimum_size.x = float(header_extra.call(&"row_words_px"))
 
 
 func set_scrim_alpha(a: float) -> void:
@@ -396,6 +435,8 @@ func _layout() -> void:
 	if panel == null or not is_inside_tree():
 		return
 	var canvas := Metrics.canvas_size(get_viewport())
+	if fold_low:
+		_fold(canvas.y < FOLD_UNDER and text_scale > FOLD_TEXT and not planted_no_fold)
 	var safe := Metrics.safe_rect(canvas)
 	var area := safe
 	if dock == DOCK_RIGHT_OF:

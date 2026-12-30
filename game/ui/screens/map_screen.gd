@@ -952,7 +952,7 @@ func _ensure_ui() -> void:
 	_map_canvas.name = "CartographicCanvas"
 	_map_canvas.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_map_canvas.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_map_canvas.custom_minimum_size = Vector2(CHART_LEAST, 160)
+	_map_canvas.custom_minimum_size = Vector2(CHART_LEAST, CANVAS_LEAST_H)
 	_map_canvas.site_clicked.connect(select_site)
 	_map_canvas.land_clicked.connect(_on_land_clicked)
 	_map_canvas.held_changed.connect(_say_keys)
@@ -1042,6 +1042,7 @@ func fold_column(on: bool) -> void:
 static var planted_legend_below := false      # tests: the legend under the chart, as it was near
 static var planted_legend_beside := false     # tests: beside it in every window, as it was until 30 December
 const CHART_LEAST := 220.0
+const CANVAS_LEAST_H := 160.0
 
 
 ## The width the row of chart, legend and column has to be seen in: what of it stands past an edge that cuts it is none.
@@ -1064,8 +1065,35 @@ func _sky_line() -> void:
 		_sky_lbl.custom_minimum_size.x = words
 
 
+## How much of the page's height is seen: the lowest of what clips it.
+func _seen_high() -> float:
+	var high := get_viewport_rect().size.y
+	var up := get_parent()
+	while up is Control:
+		if (up as Control).clip_contents or up is ScrollContainer:
+			high = minf(high, (up as Control).size.y)
+		up = up.get_parent()
+	return high
+
+
+## On a page so low that the buttons over the chart would push it out of sight they stand under it, and the chart has at least half of
+## what is seen (the country's own window, which has all of the screen, keeps its row on top).
+const LOW_PAGE := 420.0
+static var planted_buttons_first := false      # tests: the buttons over the chart, however low the page
+
+func _shape_low(square: bool) -> void:
+	var high := _seen_high()
+	var low := high > 0.0 and high < LOW_PAGE and not square and not planted_buttons_first
+	var row := _sky_lbl.get_parent()
+	var column := row.get_parent()
+	if (row.get_index() > _split.get_index()) != low:
+		column.move_child(row, _split.get_index() if low else _title_lbl.get_index() + 1)
+	_map_canvas.custom_minimum_size.y = maxf(CANVAS_LEAST_H, ceilf(high * 0.5)) if low else CANVAS_LEAST_H
+
+
 func _shape_page() -> void:
 	var square := wants_window()
+	_shape_low(square)
 	var side := 120.0
 	for c: Control in _legend_box.get_children():
 		side = maxf(side, c.get_combined_minimum_size().x)
