@@ -119,6 +119,7 @@ func _run() -> void:
 	var t := 0.0
 	var drawn := 0.0
 	var breaths := 0
+	var away := off
 	var least := 100.0
 	while t < 90.0 and not best.caught and not hero.is_down():
 		t += 1.0 / 60.0
@@ -127,8 +128,10 @@ func _run() -> void:
 		if String(wight.special) == COLD.COLD:
 			if drawn == 0.0:
 				breaths += 1
+				var at := Vector3(_cell(hero.global_position))         # out of its line is wherever he does not stand: from the brink to the dry
+				away = brink if at.distance_to(Vector3(off)) < at.distance_to(Vector3(brink)) else off      # side and back, or he waits there for every breath
 			drawn += 1.0 / 60.0
-			goal = off if drawn > 0.6 else _cell(hero.global_position)       # he sees it draw, and goes
+			goal = away if drawn > 0.6 else _cell(hero.global_position)       # he sees it draw, and goes
 		else:
 			drawn = 0.0
 			if gap < 2.0 and float(wight.hold_t) <= 0.0:      # too near: he gives ground, to whichever place is farther from it
@@ -144,9 +147,14 @@ func _run() -> void:
 		var on := Vector2(w.x - hero.global_position.x, w.z - hero.global_position.z).length() > 0.2
 		_face(w if on else best.cell_to_world(Vector3(wight.cell)))
 		_go(on)
+		if on and drawn > 0.6:                 # out of the line at a run: at a walk every breath caught him, and a long fight killed him
+			Input.action_press(&"sprint")
+		else:
+			Input.action_release(&"sprint")
 		await physics_frame
 		least = minf(least, _hp())
 	_go(false)
+	Input.action_release(&"sprint")
 	Input.action_release(&"block")
 	_ok("VK2", best.caught and vf.lodgers.said.has(VaultLodgers.line("eel_caught")) and not hero.is_down(), "after %.0f s at the brink and %d breaths the eel is shut in the wight's ice; health %.0f of %.0f" % [t, breaths, _hp(), hp0])
 	# VK3
