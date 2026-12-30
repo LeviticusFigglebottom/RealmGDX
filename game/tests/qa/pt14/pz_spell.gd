@@ -3,6 +3,7 @@ extends "res://tests/qa/pt14/pz_hall.gd"
 ## a dungeon of the country. part=
 ##   spell  the staff in hand (HARNESS), 5, his eyes on a guest four metres off, G; what is new in the picture while it flies and bursts, whom it
 ##          reaches, who answers; then the same at the boards
+##   fire   eight flames at the boards, and a minute of looking
 ##   fall   down the nearest mouth with dwellers (HARNESS: set down before it), E, he lets himself be felled (HARNESS: his health low):
 ##          where he wakes, with how much health, what it cost, what he is told; he walks, and E takes him down again
 var new_ := {}
@@ -20,13 +21,14 @@ func seen_(n: Node) -> void:
 
 
 func do_spell() -> void:
-	p.v.valley_gear.lend_practice_arms("Ser Aldric", "staff")                      # HARNESS
+	var bow := Array(OS.get_cmdline_user_args()).has("with=bow")                   # with=bow: the same with an arrow, drawn a full second
+	p.v.valley_gear.lend_practice_arms("Ser Aldric", "throw" if bow else "staff")   # HARNESS
 	var street := Array(OS.get_cmdline_user_args()).has("street")
 	if not street:
 		await into()
 	var a := p.v.player_actor
 	for _q in 8:
-		if inhand().contains("staff"):
+		if inhand().contains("bow" if bow else "staff"):
 			break
 		await p.key("Q")
 		await p.idle(1.0)
@@ -42,7 +44,7 @@ func do_spell() -> void:
 	for s2: String in OS.get_cmdline_user_args():
 		if s2.begins_with("who="):
 			who = s2.trim_prefix("who=")
-	for what_: String in (["the boards", "a guest", "a guest again"] if who == "" else ["a guest", "a guest once more"]):
+	for what_: String in (["the boards", "a guest", "a guest again"] if who == "" else ["a guest", "a guest once more", "a guest a third time"]):
 		var at := a.global_position + Vector3(sin(a.face_yaw), 0, cos(a.face_yaw)) * 3.0
 		var g: ValleyResidents.Agent = null
 		if what_ != "the boards":
@@ -62,9 +64,15 @@ func do_spell() -> void:
 		var n0 := p.toasts.size()
 		ends_.clear()
 		node_added.connect(seen_)
-		p.raw_key(KEY_G, true)
-		await p.idle(0.2)
-		p.raw_key(KEY_G, false)
+		if bow:
+			p.mouse(MOUSE_BUTTON_LEFT, true)
+			await p.idle(1.1)
+			await aim(at)
+			p.mouse(MOUSE_BUTTON_LEFT, false)
+		else:
+			p.raw_key(KEY_G, true)
+			await p.idle(0.2)
+			p.raw_key(KEY_G, false)
 		await p.idle(2.5)
 		node_added.disconnect(seen_)
 		o_("   what flew came down: %s" % str(ends_))
@@ -72,6 +80,42 @@ func do_spell() -> void:
 			o_("   %s now: %s; the aim %s" % [g.key, str(p.v.combat_encounters.get_target_status("resident:%d" % g.eid)).left(200), str(p.v._player_aim_ray()).left(260)])
 		o_("at %s (%s, %.1f m): cast %s; NEW IN THE PICTURE %s; bodies %s; bounty %d; told %s; deeds %s; panel '%s'" % [what_, g.key if g != null else "", at.distance_to(a.global_position), str(said), str(new_), bodies(tf), law.bounty(0), str(p.toasts.slice(n0).map(func(x: Dictionary) -> String: return String(x.text).left(140))), str((p.v.session.deeds.log as Array).slice(-4).map(func(x: Dictionary) -> String: return String(x.get("kind", "")))), p.panel()])
 		await p.idle(3.0)
+		await p.close_all()
+
+
+## Eight flames at the nearest table or stall, and a minute of looking: does anything burn, is it said, does somebody come with a bucket?
+func do_fire() -> void:
+	p.v.valley_gear.lend_practice_arms("Ser Aldric", "staff")                      # HARNESS
+	var street := Array(OS.get_cmdline_user_args()).has("street")
+	if not street:
+		await into()
+	var a := p.v.player_actor
+	for _q in 8:
+		if inhand().contains("staff"):
+			break
+		await p.key("Q")
+		await p.idle(1.0)
+	var sp: ValleySpellCaster = p.v._valley_spells()
+	var sites: Array = []
+	sp.site_added.connect(func(x: Variant) -> void: sites.append(str((x as Object).get(&"id")) if x is Object else str(x)))
+	var law := ValleyLaw.of(p.v.session)
+	var at := a.global_position + Vector3(sin(a.face_yaw), -0.25, cos(a.face_yaw)) * 2.5
+	node_added.connect(seen_)
+	new_.clear()
+	for k in 8:
+		sp.will_of(int(a.actor_id))["cur"] = sp.will_of(int(a.actor_id))["max"]       # HARNESS
+		await aim(at)
+		p.raw_key(KEY_G, true)
+		await p.idle(0.2)
+		p.raw_key(KEY_G, false)
+		await p.idle(1.6)
+		await p.close_all()
+	o_("eight flames: came down %s; matter sites %s; new in the picture %s" % [str(ends_), str(sites), str(new_)])
+	new_.clear()
+	for m in 6:
+		await p.idle(10.0)
+		o_("   +%d s: new in the picture %s; sites %s; bounty %d; hp %d; told %s; panel '%s'" % [(m + 1) * 10, str(new_), str(sites), law.bounty(0), roundi(a.vitals.hp), str(p.toasts.slice(-3).map(func(x: Dictionary) -> String: return String(x.text).left(110))), p.panel()])
+		new_.clear()
 		await p.close_all()
 
 
