@@ -11,6 +11,7 @@ extends RefCounted
 ##   THE HOUR  a turn of the weather is taken in its own hour; the scene looked at the sky every three
 ## Nothing here is saved: all of it follows from the sim and the clock.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const NAME := "front"
 const LOOK_S := 1.0                      # so often the sim is asked
 const RING_S := 0.12                     # so often one look round the ring of lands is taken
