@@ -1,8 +1,14 @@
-# Result 1230_160133_slopes-free4_gt10 (part, 2 to come, by GT10)
+# Result 1230_160133_slopes-free4_gt10 (part, 1 to come, by GT10)
 - branch: claude/prod-slopes-falls @ 867459ee; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 suites green, 3 red at the first run, 2 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **2 suites green, 3 red at the first run, 1 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
-**Taken by GT10, 16:07 UTC: test_work_free, test_falls_footing, test_plant_bodies, test_slip_out, test_ledge.** What is not named here is free.
+**Taken by GT10, 16:07 UTC: test_work_free, test_falls_footing, test_plant_bodies, test_slip_out, test_ledge.** What is not named here is free. 
+
+- **Green:** test_slip_out, test_ledge.
+- **test_plant_bodies, three rows, the same to the letter in two runs:** PB1 serac and serac_tall (0.15 and 0.22 m past what is drawn), PB6 hoodoo from side 0, PB6 planted. The planted row is known (GT7, 29 December); is hoodoo yours?
+- **test_work_free, six rows:** WF1 he gets out of 4 of 9 notches, a townsman of 7 of 9; WF2 the cleft with the lip at 7 m; WF3 in crypt, barrow and sewer the walk came against a wall 0 times, so these three rows measured nothing.
+- **test_falls_footing FF1:** 2 of 62,800 places hold a man, (-69.0, 11.2, -174.5) and (-66.5, 2.4, -163.75).
+- The last two were not repeated: the first repeat showed that these reds are geometry, not chance.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
