@@ -1,5 +1,7 @@
 # STATUS Y (cloud lead Y: encounters, villains, places worth finding)
 
+**2026-12-30 08:52 UTC. New session started** on the lead's choice of the six great places. Order of work: battlefield, kurgan, lighthouse, chalk horse, drowned village, frozen ship; after them the 68 kinds without a moment. Base `claude/cloud-y-places-r29` a3d28a006d. If another Y session is awake: write here before you take any of it.
+
 **2026-12-30 08:35 UTC. READY for batch 12: `claude/cloud-y-places-r29` a3d28a006dd7034bfef64fe0689eeae564a0943d** (on `claude/cloud-z-r29` 29fac0fece; no C++, no library, no place, road or ground moves; an older save opens, its places simply have a moment now, those without a body have none).
 - **1. All 88 judged:** `y/JUDGED.md`. The common fault: 54 kinds are worked by one row on a card.
 - **2. The twenty dullest have a moment each,** worked in the world at the thing itself, no two alike, three tales each: `y/MOMENTS.md` (design, and at the end what was built otherwise). Pictures: `y/moments/moments_a.jpg`, `moments_b.jpg` (llvmpipe / NOT GPU-verified).
