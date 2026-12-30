@@ -1,6 +1,6 @@
-# Result 1230_175815_worldgen_gt4 (part, 19:05 UTC, 1 to come)
+# Result 1230_175815_worldgen_gt4 (final)
 - branch: claude/prod-worldgen-four-try7; run on 4ea6b4d3; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 2 pass, 1 not green; SCRIPT ERROR 0
+- 3 pass, 1 not green; SCRIPT ERROR 0
 
 **GT4 has test_who_stands_where, test_hamlet_hours and test_town_inn_bed twice (seed=1 let=1; seed=2 let=1).** 
 - **test_town_inn_bed seed=2 let=1: IL3 red as on seed 1, and IL6 red again,** in the same words as on try6 (day 36197 to 36198, 7.0 h, 8 coppers paid), so it is no accident. The other rows it reached are green; stopped before the far shop of IB5, as on try6. GT4 is running a copy of the suite that prints which window stands open when he wakes; it comes here.
@@ -69,11 +69,10 @@ WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for deta
 | test_who_stands_where | - | PASS | 185 | 3.2 | 0 | - | 4ea6b4d3 |
 | test_hamlet_hours | - | PASS | 317 | 3.2 | 0 | - | 4ea6b4d3 |
 | test_town_inn_bed seed 1 let 1 | seed=1 let=1 | RED (exit 1) | 607 | 4.8 | 0 | 2 | 4ea6b4d3 |
+| t_gt4_morning seed 2 let 1 | seed=2 let=1 | PASS | 820 | 4.8 | 0 | 2 | 4ea6b4d3 |
 
 test_town_inn_bed seed 1 let 1, the failing lines:
 ```
 FAIL IL3 inside, on its floor, and a bed or the stair to it is there  [0.7 m in, 0.00 m over the sill, [] of []]
 TOWN INN BED: 9/10 passed
 ```
-
-To come: t_gt4_morning seed 2 let 1
