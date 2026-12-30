@@ -115,8 +115,9 @@ func _ground() -> void:
 	_ok("LL2", int(mud[&"mud"]) > 0 and int(mud[&"slush"]) > int(mud[&"mud"]) and int(mud[&""]) == 0 and int(mud[&"damp"]) == 0, "(planted) damp earth is mud to nobody", mud)
 
 
-## Bare earth he can walk over for a few strides.
+## Bare earth he can walk over for a few strides: where the ground says so, and where he then really comes along (carts and people stand about).
 func _earth() -> Array:
+	var tried := 0
 	for r in range(6, 150, 4):
 		for k in 24:
 			var c := LJ.ground(v, Vector3(sin(TAU * k / 24.0) * r, 0.0, cos(TAU * k / 24.0) * r))
@@ -126,13 +127,25 @@ func _earth() -> Array:
 				for m in range(0, 7):
 					var p := LJ.ground(v, c + d * m)
 					fine = fine and absf(p.y - c.y) < 0.8 and ValleyGround.surface_at(v.world, p) == int(VoxelPalette.Surface.SOIL)
-				if fine:
+				if not fine:
+					continue
+				LJ.stand(v, c, c + d * 30.0)
+				await _frames(30)
+				var from := v.player_actor.global_position
+				Input.action_press(&"move_forward")
+				await _frames(100)
+				Input.action_release(&"move_forward")
+				tried += 1
+				if v.player_actor.is_on_floor() and from.distance_to(v.player_actor.global_position) > 2.5:
 					return [c, c + d * 30.0]
+				if tried >= 12:
+					return []
+				break
 	return []
 
 
 func _walk() -> void:
-	var way := _earth()
+	var way := await _earth()
 	_ok("LL3", not way.is_empty(), "a few strides of bare earth", way)
 	if way.is_empty():
 		return
