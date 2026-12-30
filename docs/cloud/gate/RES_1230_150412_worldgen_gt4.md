@@ -1,13 +1,16 @@
-# Result 1230_150412_worldgen_gt4 (part, 15:31 UTC, 1 to come)
+# Result 1230_150412_worldgen_gt4 (part, 15:32 UTC, 1 to come)
 - branch: claude/prod-worldgen-four-try1; run on 3d268baf; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 1 pass, 7 not green; SCRIPT ERROR 0
 
-**Taken by GT4: group A whole, all nine suites. In work.** Green so far: test_settlement_tiers. GT11 and GT12 have parts of B and C.
+**Taken by GT4: group A whole. Eight of nine have answered; test_settlement_doors is running.** Green: test_settlement_tiers. GT11 and GT12 have parts of B and C.
 
 - The planner's new line: `design setup with settlements 5555 ms; planner at most 442.5 ms a settlement` / `at most 310 places tried and 568 points looked at a settlement`. Its clock row says little on this box: the same commit swung between 225 and 456 ms alone (RES_1230_132037_worldgen_gt4). The other row of the planner is real: 40 faults, all of one kind, a house of the `quarters` standing on a lane or a road, on every one of the eight seeds.
 - test_settlement_looks prints only the first twelve of its 33; all twelve are an inn that grows a form of house its variant does not go with.
 - **test_settlement_animals, seed 1, two rows.** The list in brackets is what is ASKED (green seed 2 prints one too), not what is missing. By the flocks printed above it, what is missing is all in settlement_hamlet_5 (grain, green a fold): **no sheep and no oxen**; it has cockerel, dog, hens, horses, mule, pig. The inns all have their horses. The other row, settlement_hamlet_4: worst 0.00 m past the fence, so not the fence: one stands in a wall. Seed 2 is green throughout. All lines of seed 1 are at the end.
 - **test_settlement_placement: 14 of its 19 faults are one thing: the village of hamlet_3 (seed 1, three peoples) whose quarter q0 mill_yard found no room for its own buildings:** mill, smithy, trading post, clan hall, barn. Its misses say why: 8460, 10063 and 9035 places tried were "taken", against some hundreds in a hamlet. One more there: 13 houses round it where 14 to 24 are right. The other four: three squares with 4 stalls for 6 (seed 2), one common ground 2.21 m off its land. Two planted rows bite no more (a well in the middle of the way, a missing run). All its lines at the end.
+- test_settlement_voice: VO4 word for word as in round 1230_015542 (seed 3, days 3 and 4: told in two ways); not touched by batch 11.
+- test_settlement_services: 363 of 367. Two stalls (seed 1 hamlet_10_s0, seed 2 hamlet_12_s0) sell tools_weapons at 48 cp, exactly Belorgard's price, and every good must differ; and one pair of places a seed with the same price table (hamlet_9 and hamlet_11; hamlet_6 and hamlet_10). All small hamlets of the wide country: from hamlet_6 on they still have "0 bed(s) for 0 inn(s)", which the row passes.
+- test_settlement_start: 64 of 65, missed by one metre: hamlet_5's bed lies 121 m from the arrival, under 120 is asked. That hamlets 6 and on have no bed is no red row here any more.
 
 Every FAIL line uncut, with the indented lines before it:
 
@@ -88,6 +91,28 @@ FAILED (2)
 FAIL nothing loose, nothing askew: 19 faults { "hamlet_3": 16, "hamlet_2": 1, "hamlet_1": 2 }
 FAIL a well in the middle of the way is caught
 FAIL a missing run is caught
+```
+
+### test_settlement_voice
+```
+CHECK FAIL VO4 a dearth is told by those it touches, and only then [[" of seed 3 day 3: 2 in 2 ways", " of seed 3 day 4: 2 in 2 ways"], []]
+```
+
+### test_settlement_services
+```
+FAIL settlement_hamlet_10: stall settlement_hamlet_10_s0 sells tools_weapons 48 (Belorgard 48) iron 25 (Belorgard 28) 
+     camera stall settlement_hamlet_1_s0 at settlement_hamlet_1: x 340.5 z -546.7 y 25.2 yaw -124 (looks at x 346.4 z -542.8)
+     camera bed settlement_hamlet_1_b0 at settlement_hamlet_1: x 339.4 z -543.4 y 24.9 yaw 124 (looks at x 333.5 z -539.5)
+     same prices: settlement_hamlet_9 settlement_hamlet_11
+FAIL seed 1: no two settlements have the same price table
+FAIL settlement_hamlet_12: stall settlement_hamlet_12_s0 sells tools_weapons 48 (Belorgard 48) iron 25 (Belorgard 28) 
+     same prices: settlement_hamlet_6 settlement_hamlet_10
+FAIL seed 2: no two settlements have the same price table
+```
+
+### test_settlement_start
+```
+FAIL seed 1: hamlet_5 has an inn bed 121 m from the arrival, and the knob takes "hamlet_5"
 ```
 
 ### test_settlement_animals, all lines of seed 1
