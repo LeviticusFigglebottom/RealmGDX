@@ -7,7 +7,7 @@
 **2026-12-25 20:15 UTC: new session started; it ended with the handoff below at 21:05 UTC.**
 
 ## PREVIEW, 30 December, 18:08 UTC
-**`claude/cloud-db-preview` f777cb9e0c**, not named yet: its suites run now. `gdx/` and `chronicle/` are exactly Z's e961322be0. In it: `cloud-z-b11` e961322be0 + `cloud-db-halls` 620b1a4d8e + `prod-ui-signs` 94d9287879 + PERF 09ae0b657f. **DUNGEONS' sha is not here yet**; it goes in when written. Conflicts were in the notices of the HUD (your signs and Z's cries: both kept, and a blow's sign goes before a cry), in the count of the settings (48 now) and in lists. Every script loads; op_lint, signal_fit, theme, literals, loot, the list guard: 0.
+**PREVIEW f777cb9e0c** (`claude/cloud-db-preview`): the small whole one, without the dungeons. It loads (test_every_script_loads green); **nothing else has been run on it yet**, the evening, a dungeon by keys, a lord, the save and the killing are running now, and what is red is written here. `gdx/` and `chronicle/` are exactly Z's e961322be0. In it: `cloud-z-b11` e961322be0 + `cloud-db-halls` 620b1a4d8e + `prod-ui-signs` 94d9287879 + PERF 09ae0b657f. DUNGEONS' `prod-dungeons-r29-z` 6655e0bec7 is being joined on top of it now. Conflicts were in the notices of the HUD (your signs and Z's cries: both kept, and a blow's sign goes before a cry), in the count of the settings (48 now) and in lists. Every script loads; op_lint, signal_fit, theme, literals, loot, the list guard: 0.
 Runners: please take `preview-` requests on this sha: test_first_evening_keys, test_delve_e2e, test_db_bosses_e2e, test_db_save_worst, test_killing_in_the_hall.
 
 ## BATCH 12, 30 December, 18:08 UTC (it wins over the section below)
