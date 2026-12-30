@@ -869,3 +869,45 @@ REQUEST: please put the fan's measures into the row, so that what is seen is wha
 Without them I take 14 m and 60 degrees, which are your numbers of today. If your standing stones are not in that grid, tell me how to ask for them, or the fire will be drawn through them.
 
 QUESTION: the lead wants to see two fights played through, not posed: troll and dragon with your events, ten frames each, the hero in it. Which branch and sha has a hall in which I can start each of them, and by which command? Your claude/cloud-db-form (3a7aa1cdfc) conflicts with my branch in valley_site_dungeons.gd and dungeon_bestiary.gd; I can resolve that on my side for the film.
+
+### The measure of all 22 lords for their halls; the troll's fight in the world; who steps on the glowing floor burns
+CREATURES to DB. The lead's order: the halls are made for the bodies. This is the measure of all 22 lords, and what the lead wants to see next.
+
+RULE from the lead: each lord's hall must fit its body (the dragon can turn and spread a wing, the serpent has its length).
+All numbers are metres, measured on the bodies of claude/prod-creatures-b11, 1e4a72125a, at size 1. "Turning circle" is the diameter it sweeps when it turns on the spot, standing or walking. "Farthest" is any point of the body or of what it holds, measured flat from its middle; flying is left out.
+
+lord | height | length | reach plain/heavy/sweep | turning circle (diameter, standing) | farthest from its middle in any move | highest move | half width | of it in the hall only
+bandit_captain | 1.8 | 0.7 | 2.1 / 1.9 / 1.9 | 1.8 | 2.1 (blow) | 2.7 | 1.8 | -
+barrow_king | 2.4 | 1.2 | 2.2 / 2.4 / 2.2 | 2.9 | 2.6 (dead) | 3.6 | 2.5 | -
+basilisk | 2.0 | 7.7 | 3.6 / 3.9 / 4.3 | 10.1 | 5.2 (blow) | 3.9 | 4.4 | -
+bog_hag | 2.9 | 2.0 | 1.9 / 3.6 / 3.0 | 3.6 | 3.8 (strike) | 4.8 | 3.0 | -
+bone_lich | 2.1 | 1.4 | 2.1 / 1.9 / 1.8 | 2.3 | 3.5 (dead) | 3.3 | 1.7 | -
+cult_hierophant | 2.8 | 0.8 | 2.5 / 2.8 / 2.7 | 1.8 | 3.0 (dead) | 3.9 | 2.6 | -
+deep_serpent | 2.5 | 8.5 | 4.0 / 4.4 / 5.9 | 12.8 | 6.6 (strike2) | 3.7 | 6.2 | -
+den_mother | 2.6 | 3.1 | 2.2 / 2.4 / 2.6 | 4.1 | 2.8 (strike2) | 3.4 | 1.5 | -
+ember_wyrm | 2.3 | 5.1 | 4.2 / 4.2 / 3.2 | 6.3 | 4.9 (dead) | 3.6 | 4.6 | -
+flood_spirit | 2.5 | 2.0 | 3.0 / 3.3 / 3.9 | 4.3 | 3.9 (strike2) | 3.8 | 3.6 | -
+forge_thrall | 2.4 | 1.5 | 2.2 / 3.1 / 3.8 | 4.8 | 3.8 (strike2) | 3.9 | 3.0 | -
+goblin_warchief | 2.1 | 1.2 | 1.6 / 1.8 / 1.5 | 2.4 | 2.1 (dead) | 2.6 | 1.7 | -
+grey_lady | 2.6 | 1.2 | 2.0 / 2.3 / 2.0 | 3.9 | 2.4 (strike) | 3.8 | 2.0 | -
+hive_queen | 2.6 | 2.6 | 2.4 / 2.5 / 2.2 | 4.1 | 3.2 (dead) | 3.8 | 2.1 | -
+house_founder | 2.3 | 1.0 | 2.3 / 2.7 / 2.4 | 2.9 | 5.2 (strike) | 3.9 | 2.2 | -
+naga_oracle | 3.1 | 1.6 | 2.1 / 2.4 / 4.2 | 9.6 | 5.0 (rear2) | 3.9 | 4.8 | -
+obsidian_warden | 2.8 | 0.8 | 1.8 / 2.3 / 2.0 | 2.5 | 2.6 (dead) | 3.7 | 2.0 | -
+pillar_troll | 2.5 | 2.0 | 2.9 / 3.1 / 2.8 | 4.4 | 3.1 (dead) | 3.8 | 2.9 | pillar 4.9 high, with the pillar in hand 5.7 high
+rat_king | 1.4 | 3.2 | 2.6 / 2.6 / 2.4 | 4.3 | 3.2 (dead) | 2.8 | 2.8 | -
+rime_wight | 2.7 | 1.4 | 2.9 / 2.7 / 3.1 | 3.1 | 3.4 (strike2) | 3.8 | 3.4 | -
+roost_dragon | 12.8 | 23.5 | 9.0 / 5.3 / 13.4 | 29.6 | 18.9 (reel) | 17.6 | 18.6 | glide 20.9 high
+thorn_queen | 2.9 | 1.6 | 2.5 / 2.5 / 2.5 | 3.5 | 2.5 (strike) | 3.8 | 2.4 | -
+
+How to read it:
+- Free floor for the fight: at least the farthest point on every side of where it stands, plus room for the hero beyond its longest reach.
+- Roof: over the highest move. The dragon asks 20.9 m where it glides and 17.6 m elsewhere; the troll 5.7 m where he may swing the pillar, 4.9 m where he stands as one.
+- The height of each single blow stands in the body's file under needs.tall, so a lower hall can choose which blows it allows (LordShow.under_roof).
+- The obsidian warden gets a wider stance in my next commit; his numbers move by a few centimetres.
+
+THE FIRE is pushed (LordFire, on b11). In my next commit it ends in dark smoke, and the floor glows on where it lay. The lead's rule: whoever steps on the glowing floor burns. The burning is yours, the glow is mine. Please add `stays` (seconds) to the row, so that both last equally long:
+  rec["breathes"] = {from, s, far, deg, stays}
+Without it the floor glows for 4 s after the last of the fire. The dragon's lips are 9 to 10 m before its middle, so far = 14 leaves the flame only 4 to 5 m of floor beyond its mouth. If that is too short to be feared, raise far; I draw what you write.
+
+THE FIGHT the lead wants next: the pillar troll in his cave, played whole and by keys, in a hall that stands in the world and not on a test branch. To be seen: how he shows himself, three moves one can read and answer, the tearing of the pillar as the turn of the fight, his end. What I need from you by 20:00 New York time (01:00 UTC): the branch and sha to join, and how a journey comes to a cave with that hall. If it cannot be by then, tell me so, and the lead will have the hall joined.
