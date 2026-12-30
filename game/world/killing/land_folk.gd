@@ -9,14 +9,18 @@ extends ValleyResidents
 ## Nothing of ValleyResidents' own day is used: it is never set up, never ticked, and builds nothing.
 
 const NEAR_M := 70.0
+const CLOSE_M := 9.0                 # whoever is nearer than this is read every tick, the others LOOK_S apart while nothing is up
+const LOOK_S := 0.25
 const HIDES_MIN := 90.0                # who has run home from him stays behind the door so many minutes of the clock
 
 var crowd: SettlementCrowd = null
+var evening: TownEvening = null         # who sits in the inn he is near
 var figures: Dictionary = {}           # key -> SettlementCrowd.Agent
 var _in: Dictionary = {}               # key -> the clock minute (counted on, over days) until which they stay behind their door
 var _was := {}                         # key -> where they were in the last tick, for the figure's gait
 var _minutes := 0.0
 var _min_was := -1.0
+var _look_t := 0.0
 
 
 class Doors extends BelorgardPlaces:
@@ -42,7 +46,15 @@ class Streets extends TownNav:
 
 	func plain_path(from: Vector2, to: Vector2) -> PackedVector2Array:
 		var tw := folk.town_at(from)
-		return folk.crowd.way(tw, from, to) if tw != null else PackedVector2Array([to])
+		if tw == null:
+			return PackedVector2Array([to])
+		var i := box_index_at(from, 0.0)
+		if i >= 0 and box_index_at(to, 0.0) != i:        # out of the house by its door, and then along the street
+			var o: Vector2 = folk.places.home(String((tw.rec["buildings"] as Array)[i]["id"]))["door"]
+			var out := PackedVector2Array([o])
+			out.append_array(folk.crowd.way(tw, o, to))
+			return out
+		return folk.crowd.way(tw, from, to)
 
 	func box_index_at(p: Vector2, inflate: float = INFLATE_M) -> int:
 		var tw := folk.town_at(p)
@@ -85,6 +97,7 @@ func teardown() -> void:
 	places = null
 	nav = null
 	figures.clear()
+	evening = null
 	crowd = null
 	super.teardown()
 
@@ -115,12 +128,21 @@ func town_of_key(key: String) -> SettlementCrowd.Town:
 # ------------------------------------------------------------------ every tick
 
 ## Before TownFighters looks: who is near him, and where they are.
-func read(hero: Vector3) -> void:
+## `up`: somebody is struck, runs or fights: then everybody is read every tick.
+func read(hero: Vector3, dt: float, up: bool) -> void:
 	var m := clock.minute_f()
 	if _min_was >= 0.0:
 		_minutes += fposmod(m - _min_was, 1440.0)
 	_min_was = m
 	var at := Vector2(hero.x, hero.z)
+	_look_t -= dt
+	if _look_t > 0.0:
+		for a: Agent in agents:
+			var c: SettlementCrowd.Agent = figures[a.key]
+			if c.town != null and (up or c.pos2.distance_squared_to(at) < CLOSE_M * CLOSE_M) and not external_hold.has(a.eid):
+				_read(a, c)
+		return
+	_look_t = LOOK_S
 	for key: String in figures.keys():
 		var c: SettlementCrowd.Agent = figures[key]
 		if c.town == null or not c.town.live or c.town.by_key.get(key) != c \
@@ -166,6 +188,22 @@ func _forget(key: String) -> void:
 
 func _read(a: Agent, c: SettlementCrowd.Agent) -> void:
 	crowd.stand(c)
+	var sits: Dictionary = evening.seated.get(a.key, {}) if evening != null and not c.held else {}
+	if not sits.is_empty():              # in the inn, of an evening: the bench and the body there are TownEvening's
+		a.speaker = c.name
+		a.pos = sits["pos"]
+		a.yaw = float(sits["yaw"])
+		if bool(sits["sit"]):
+			a.pos.y = float(evening.room["floor"])
+		a.phase = PH_AT
+		a.speed_now = 0.0
+		var there: StandIns = evening._people
+		a.rig = there.rig_of(a.key) if there != null and is_instance_valid(there) else null
+		a.drawn = a.rig != null
+		a.target = Vector2(a.pos.x, a.pos.z)
+		a.hidden_as_duelist = false
+		a.summoned = false
+		return
 	a.speaker = c.name
 	a.age = c.age
 	a.pos = c.pos
@@ -184,7 +222,7 @@ func _read(a: Agent, c: SettlementCrowd.Agent) -> void:
 func write(dt: float) -> void:
 	for a: Agent in agents:
 		var c: SettlementCrowd.Agent = figures[a.key]
-		if not external_hold.has(a.eid):
+		if not external_hold.has(a.eid) or c.town == null:
 			continue
 		c.held = true
 		c.elsewhere = a.hidden_as_duelist
@@ -264,3 +302,9 @@ func look_again_soon(a: Agent, id: String) -> bool:
 
 func agent(key: String) -> Agent:
 	return by_key.get(key)
+
+
+## Is `a` still one of a living place? (It falls asleep when he rides off, and its figures are gone in that very frame.)
+func stands(a: Agent) -> bool:
+	var c: SettlementCrowd.Agent = figures.get(a.key)
+	return by_key.get(a.key) == a and c != null and c.town != null and c.town.live

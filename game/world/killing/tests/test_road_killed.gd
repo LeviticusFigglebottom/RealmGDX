@@ -11,6 +11,7 @@ extends SceneTree
 ##   RK9  the days after: no body, a cairn, and the key reads it; still there after a load
 ##   RK10 no child is ever a target, though he locks on one
 ##   RK11 whom a story needs gets away wounded
+##   RK12 the watch on patrol does not run: whoever was with the one who was struck comes for him
 ## HARNESS: he is set down before them; their health is lowered between blows, his is kept up; hours are passed by the call every wait ends in;
 ## the traffic is at 3 and the staged encounters are off, as in test_road_life_journey.
 ##   godot --headless --path game --script res://world/killing/tests/test_road_killed.gd
@@ -238,7 +239,7 @@ func _run() -> void:
 	deeds = v.session.deeds
 	var due := int(rf.book().broken[sid]["due"]) - TownMemory.tick_of(v.session)
 	_gate("RK5", law.open_charges(0).is_empty(), "before the word is there nobody asks for him", "due in %d min" % due)
-	await _pass(maxi(due, 60) + 5)
+	await _pass(due + 65)                    # (the clock the book reads goes on by whole hours while he waits)
 	_gate("RK5", bool(rf.book().broken[sid]["told"]) and law.open_charges(0).any(func(ch: Dictionary) -> bool: return String(ch.kind) == "Kill"), "then it is on his sheet", "%s, told %s, known events %s" % [str(law.open_charges(0)), rf.book().broken[sid]["told"], str((rf.book().broken[sid]["evs"] as Array).map(func(e: Array) -> bool: return deeds.store.events.has(int(String(e[0])))))])
 	law.answer_all(0)
 	v._deeds_presenter().close_card()
@@ -309,6 +310,20 @@ func _run() -> void:
 		rf.folk.refs[a.key]["p"]["errand"] = matter
 		await _finish(a)
 		_gate("RK11", lay2 and not rf.book().fallen.has(a.key) and (bool(rf.row_of(a.key).get("wounded", false)) or rf.folk.gone.has(a.key)), "one whom a story needs is up and away with a wound", _state(a.key))
+	# ---- the armed
+	c = await _party(func(q: Dictionary) -> bool: return String(q["kind"]) == "patrol", 60)
+	if c.is_empty():
+		_gate("RK12", false, "a patrol on the road")
+	else:
+		a = c[0]
+		for _i in 6:
+			await _before(a.pos, 1.25)
+			await _blow()
+			if rl.broken.has(rf._sid(a)):
+				break
+		await _seconds(1.0)
+		var up := c.filter(func(x: ValleyResidents.Agent) -> bool: return bool(rf.row_of(x.key).get("f", {}).get("aggro", false)))
+		_gate("RK12", up.size() == c.size() and rf.runs.is_empty(), "the watch on patrol fights, all of them", "%d of %d, said %s" % [up.size(), c.size(), str(rf.said.slice(-4))])
 	await _end()
 
 

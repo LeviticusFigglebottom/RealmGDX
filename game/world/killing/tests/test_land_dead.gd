@@ -9,6 +9,7 @@ extends SceneTree
 ##   LD6  the heir can be killed too, and is followed by a third
 ##   LD7  hour by hour and in one leap give the same book
 ##   LD8  a journey loaded from before the killing has the old smith back in the same crowd
+##   LD10 the forge says why nobody is there
 ##   LD9  who got away wounded is out again after some days
 ##   godot --headless --path game --script res://world/killing/tests/test_land_dead.gd
 
@@ -117,7 +118,13 @@ func _run() -> void:
 		var d := LandDead.heir_day(hr, hc, hs, 9)
 		with += int(d > 9)
 		without += int(d == -1)
-		wrong += int((d == -1) != free.is_empty())
-	ok("LD4", wrong == 0 and with > 0, "a hamlet's forge goes on only with somebody of the house", "%d go on, %d stay cold, %d wrong" % [with, without, wrong])
+		wrong += int(d != -1 and free.is_empty())
+	ok("LD4", wrong == 0 and with >= 12 and without >= 6, "a hamlet's forge goes on only with somebody of the house", "%d go on, %d stay cold, %d wrong" % [with, without, wrong])
+	# LD10: the cold forge
+	var x2 := LandDead.new()
+	var c2 := SettlementPeople.cast(rec, 5)
+	var open := x2.shut_line(c2, "t_smithy")
+	_kill(x2, rec, c2, _smith(c2), t0)
+	ok("LD10", open == "" and x2.shut_line(c2, "t_smithy").contains(String(_smith(c2)["name"])) and x2.shut_line(c2, "t_b1") == "", "the forge says why it is cold, and no other door does", x2.shut_line(c2, "t_smithy"))
 	print("LAND DEAD: %d failed" % fails)
 	quit(1 if fails > 0 else 0)

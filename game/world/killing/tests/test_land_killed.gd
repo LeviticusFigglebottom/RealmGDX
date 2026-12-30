@@ -7,6 +7,7 @@ extends SceneTree
 ##   LK5  F5 and F9: still dead, and the body lies where it lay. PLANTED: without the book they stand in the street again
 ##   LK6  no child is ever struck
 ##   LK7  the next day: taken up, buried, a grave; the place mourned
+##   LK9  the grave stands and is read
 ##   LK8  one of the Chronicle's own people gets away wounded, and is gone for some days
 ## HARNESS: their health is lowered between blows, his is kept up; hours are passed by the call every wait ends in.
 ##   godot --headless --path game --script res://world/killing/tests/test_land_killed.gd
@@ -127,8 +128,13 @@ func _run() -> void:
 	if c.v == null:
 		quit(1)
 		return
-	rec = c.nearest(["village"])
-	c.gate("LK0", not rec.is_empty(), "a village in the country", rec.get("name", ""))
+	var tiers := OS.get_environment("LK_TIERS").split(",", false)
+	rec = c.nearest(Array(tiers) if not tiers.is_empty() else ["farmstead", "hamlet", "village"])
+	if rec.is_empty():
+		rec = c.nearest(["town"])
+	if not c.gate("LK0", not rec.is_empty(), "a place in the country", "%s, %s" % [rec.get("name", ""), rec.get("tier", "")]):
+		quit(await c.end("LAND KILLED"))
+		return
 	await c.pass_to_hour(9.5)
 	await c.into(rec)
 	lf = c.v.land_fighters()
@@ -159,6 +165,9 @@ func _run() -> void:
 	if lf.dead.bodies.has(a.key):
 		await _before(TownDead.middle(lf.dead.bodies[a.key]), 1.0)
 		var words: String = c.v.interact_prompt()
+		if words == "":
+			var at0 := _hero().global_position
+			print("INFO no prompt: fight '%s', modal %s, cards %s, keys %s, he %s, body %s, offered %s" % [ValleyKeyGate.fight_on(c.v), c.v._is_any_modal_open(), str(c.D.card_ids()), KeysOwner.of(c.v.player_ctrl).names(), at0, TownDead.middle(lf.dead.bodies[a.key]), str(lf.dead.candidates(at0))])
 		await c.D.press(&"interact")
 		await c.D.frames(3)
 		c.gate("LK4", words.contains(a.speaker) and bool(book.fallen[a.key]["searched"]), "the key searches the body", words)
@@ -187,10 +196,15 @@ func _run() -> void:
 			x.phase = ValleyResidents.PH_AT
 			struck += int(lf._before(_hero(), LandFighters._id(x.eid)) == x)
 	c.gate("LK6", struck == 0 and TownDead.young("child"), "no child is a target, though he locked on one")
+	await c.pass_to_hour(7.0)          # (the day after)
 	await c.pass_to_hour(12.5)
 	await c.seconds(2.0)
 	var now := TownMemory.tick_of(c.v.session)
-	c.gate("LK7", not book.fallen.has(key) and bool(book.dead[key]["buried"]) and book.graves.size() == 1 and not book.mourned(int(rec["settlement_id"]), now).is_empty() and not lf.dead.bodies.has(key), "the next noon: taken up, buried, mourned", "%s, %s" % [str(book.graves), book.mourned(int(rec["settlement_id"]), now)])
+	c.gate("LK7", not book.fallen.has(key) and bool(book.dead[key]["buried"]) and book.graves.size() == 1 and not book.mourned(int(rec["settlement_id"]), now).is_empty(), "the next noon: taken up, buried, mourned", "lies %s, %s, %s" % [book.fallen.has(key), str(book.graves), book.mourned(int(rec["settlement_id"]), now)])
+	var at := LandGraves.plot(rec, int(book.graves[0]["at"])) if not book.graves.is_empty() else Vector2.ZERO
+	await _before(Vector3(at.x, 0.0, at.y), 1.2)
+	await c.seconds(3.0)
+	c.gate("LK9", c.v.interact_prompt().contains(a.speaker) and lf.graves.drawn.size() == 1 and not lf.dead.bodies.has(key), "the body is gone once he looks away, and their grave stands, by the customs of their people, with the name", "%s; %s" % [c.v.interact_prompt(), LandGraves.form(c.v, book.graves[0]) if not book.graves.is_empty() else []])
 	var hers := lf.folk.agents.size() if lf.folk != null else 0
 	a = _pick(func(_r: Dictionary) -> bool: return true)
 	if a != null:                                # HARNESS: the first who is out is made one of the Chronicle's own
@@ -200,7 +214,7 @@ func _run() -> void:
 		var lay2 := await _fell(a)
 		await _finish(a)
 		await c.seconds(1.0)
-		c.gate("LK8", lay2 and not book.dead.has(a.key) and bool(lf.row_of(a.key).get("wounded", false)) or book.hurt.has(a.key), "one of the Chronicle's own is up and away with a wound", "%s, hurt %s" % [_state(a.key), book.hurt])
+		c.gate("LK8", lay2 and not book.dead.has(a.key) and (bool(lf.row_of(a.key).get("wounded", false)) or book.hurt.has(a.key)), "one of the Chronicle's own is up and away with a wound", "%s, hurt %s" % [_state(a.key), book.hurt])
 		row["person"] = was
 	else:
 		c.gate("LK8", false, "somebody is about at noon", hers)
