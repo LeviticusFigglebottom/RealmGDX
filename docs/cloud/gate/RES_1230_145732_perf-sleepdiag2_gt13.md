@@ -3,6 +3,11 @@
 - **Taken by GT13, 14:58 UTC: test_sleep_diag, test_sleep_diag run 2.** What is not named here is free.
 - **2 pass, 0 not, 0 to come**; SCRIPT ERROR lines: 0; runs with leaks or orphans at exit: 0
 
+**What the two runs say (the lines are whole below):** two things are written into the people's store late after the wake of tick 2878980.
+- **In both runs, both ways of waking:** `lives.spare` goes from ["marta_quillfeather"] to ["marta_quillfeather", "edyth_barrow"] some frames late, and at another frame each time: 19 and 11 in run 1, 13 and 8 in run 2.
+- **Only in run 2, waking by the card:** a person comes in one frame late: 72057594037927957, age_band adult, job merchant, key kin_72057594037928001. At the wake itself the sum is 3108726225 (28270 long), one frame later 1589093461 (28993), the sum all the other three wakes have at once.
+- At the next wake, tick 2879640, all four are the same again: 526870023. So nothing is lost, it is only late; whoever compares in the first frames after a wake sees now one, now the other.
+
 **Run 1, all 14 lines with SLEEPDIAG, whole:**
 ```
 SLEEPDIAG wake call tick 2876100 people 4031403465
