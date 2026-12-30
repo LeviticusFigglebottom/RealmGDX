@@ -194,19 +194,24 @@ func _run() -> void:
 	_gate("TL4", swings > 0 and now and line == FoeCaster.word("roused", "", {"name": String(f["display_name"])}) and _shown(line), "hurt, he throws what he held back",
 		"%d swings, %.0f of %.0f health, %s; on the screen %s" % [swings, f["hp"], f["max_hp"], line, _shown(line)])
 
-	id = await _meet("refuses")
-	await _until(func() -> bool: return staff_blows > 0, 25.0)
-	var blows := staff_blows
-	line = c.said[0] if not c.said.is_empty() else ""
-	var hit := await _strike_him()
-	await _off(10.0)
-	var ever := await _until(func() -> bool: return int(c.stats.begun) > 0, 8.0)
-	_gate("TL5", id >= 0 and blows > 0 and hit > 0 and not ever and int(c.stats.begun) == 0 and c.said.size() == 1 and _shown(line), "one refuses, says so, and comes with the staff",
-		"encounter %d: %s; on the screen %s; %d blows of the staff; hurt by the key, then a spell: %s; temper %s" % [id, line, _shown(line), blows, ever, c.temper])
-
+	id = await _refuses()
 	FoeCaster.planted_blind = true
 	await _meet("refuses", id)
 	var blind := await _until(func() -> bool: return int(c.stats.begun) > 0, 8.0)
 	FoeCaster.planted_blind = false
 	_gate("TL6", blind and c.said.is_empty(), "planted: who is asked neither nature nor law casts, in the same band", "cast %s, said %s" % [blind, c.said])
 	await _end(j)
+
+
+## The third man: how he comes. The encounter's number.
+func _refuses() -> int:
+	var id := await _meet("refuses")
+	await _until(func() -> bool: return staff_blows > 0, 25.0)
+	var blows := staff_blows
+	var line: String = c.said[0] if not c.said.is_empty() else ""
+	var hit := await _strike_him()
+	await _off(10.0)
+	var ever := await _until(func() -> bool: return int(c.stats.begun) > 0, 8.0)
+	_gate("TL5", id >= 0 and blows > 0 and hit > 0 and not ever and int(c.stats.begun) == 0 and c.said.size() == 1 and _shown(line), "one refuses, says so, and comes with the staff",
+		"encounter %d: %s; on the screen %s; %d blows of the staff; hurt by the key, then a spell: %s; temper %s" % [id, line, _shown(line), blows, ever, c.temper])
+	return id
