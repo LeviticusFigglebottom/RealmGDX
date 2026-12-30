@@ -1,6 +1,6 @@
-# Result 1229_222413_lead-core_gt6 (part, 38 to come, by GT6)
+# Result 1229_222413_lead-core_gt6 (part, 37 to come, by GT6)
 - branch: claude/cloud-z-r29 @ 6cde8006; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **107 pass, 19 red, 38 to come**; SCRIPT ERROR lines: 18; leak or orphan lines: 24
+- **107 pass, 20 red, 37 to come**; SCRIPT ERROR lines: 18; leak or orphan lines: 24
 
 <!--reds-->
 **Reds, each as it comes** (GT6 may push only to RES pages and its own status page, so they stand here and not in INBOX_Z):
@@ -154,6 +154,7 @@ Row 4, shortcut_clash_lint check (Python): pass, 0 errors.
 | test_war_lose (old_build) | 86ae5988 | pass | 351 | 5.1 | 0 |
 | test_town_credit (again) | 6cde8006 | **FAIL** rc=99 | 36 | 3.3 | 6 |
 | test_town_credit (old_build) | 86ae5988 | **FAIL** rc=99 | 36 | 3.3 | 6 |
+| test_siege_own_town (again) | 6cde8006 | **FAIL** rc=1 | 437 | 5.0 | 0 |
 
 **test_kin_greets_refused** @ 6cde8006 (rc=1, 372 s)
 ```
@@ -308,4 +309,10 @@ SCRIPT ERROR: Invalid call. Nonexistent function 'ensure_election_sim (via call)
 SCRIPT ERROR: Invalid call. Nonexistent function 'ensure_election_sim (via call)' in base 'RefCounted (Sess)'.
 SCRIPT ERROR: Invalid call. Nonexistent function 'ensure_election_sim (via call)' in base 'RefCounted (Sess)'.
 SCRIPT ERROR: Invalid call. Nonexistent function 'ensure_election_sim (via call)' in base 'RefCounted (Sess)'.
+```
+
+**test_siege_own_town (again)** @ 6cde8006 (rc=1, 437 s)
+```
+FAIL [FALL] the charge stood when the town was stormed, and the town has fallen  (charges 1, after 576 hours, owner 360287970189639681)
+FAIL [FALL] a week under its new lord: remembered still, thought the less of, and the standing with the town as lost  (standing town 0 -> -139, realm 0 -> -163; 11 of 13 know, 11 think ill, opinions -140 -> -736, said ''; charges [], bounty 0, warrant {  })
 ```
