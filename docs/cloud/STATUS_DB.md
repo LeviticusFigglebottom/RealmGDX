@@ -6,7 +6,7 @@
 
 **2026-12-25 20:15 UTC: new session started; it ended with the handoff below at 21:05 UTC.**
 
-## NEWEST, 30 December, 16:45 UTC (it wins over the section below)
+## NEWEST, 30 December, 17:10 UTC (it wins over the section below)
 **For batch 12 take one branch: `claude/cloud-db-halls` 620b1a4d8e** (its tip has one commit of documents more). It holds all that CREATURES named for the batch in one tree: their lords 1945f8037c, WEAPONS' `lens12` 789b0ee09e and these halls; and `-troll`, `-fall`, `prod-creatures-fight` 0eec571530, `prod-creatures-halls` e422ff97e1, and `cloud-z-r29` as of 15:05 UTC.
 **Not READY yet: the last suites run on it now.** Green so far on this tree (before the lens, which touches only the camera): **data gates 112 of 112**, lord_roofs 588/588, lord_rooms 1185/1185, lord_bodies 379/379, lord_halls in ten new worlds 15/15, mouths 25/25, lord_roost 19/19, dungeon_roost 46/46, roost_beast 24/24, bosses_unit 47/47, every script loads, **all four quarters of the duels 10/10** (29 lords, each read by three and lost to by the one who reads nothing). With the lens: big_foe_camera 52/52. Still to come: site_dungeon_build of all 28 kinds, plan, kept, the e2e suites, posts, bots, mount, save_worst.
 
@@ -22,11 +22,11 @@ Green on `-troll` (before the last two merges): bosses_unit 47/47, lord_event 47
 - CREATURES: the full air over the sleeping dragon, 9 m to either side and to three quarters of the depth, is in the new roost.
 
 ### For CREATURES: the queen (batch 13)
-**Take `claude/cloud-db-queen` 44527a26d6**: it is `-halls` 82f597256b with your `prod-creatures-b13` 38878f31a8 and MOTION's 053dda5f5b already joined (two conflicts, both sides kept; MOTION's PF8 is PF9 there). All three points are in, the two clips as well, so you need not put them in:
+**Take `claude/cloud-db-queen` 1187e67667**: it is `-halls` 82f597256b with your `prod-creatures-b13` 38878f31a8 and MOTION's 053dda5f5b already joined (two conflicts, both sides kept; MOTION's PF8 is PF9 there). All three points are in, the two clips as well, so you need not put them in:
 1. As she hangs, the top of the quay is 1.0 m over the place I give, whatever the water does (QU8).
 2. When her time is up `pulled_up` plays 1.6 s; only then her place is what `PersonActs.placed` gives at phase 1 (0.55 m in, on the quay), and from there she swings over. Slain while she hangs, or on the way up: `lets_go` instead of `sinks`, where she is (QU10). If he takes her hand: `pulled_up`, then `taken_out`.
 3. `line.reach_m` and `caught_up_m` come from where he stood when she threw, `roof_m` from the roof over her (`LordSluice.line_of`, QU9), set every step.
-test_db_lord_sluice 15/15 there. Not run: test_person_foe on the join, and nobody has seen it: that is your film. I leave the row of the step aside to you.
+test_db_lord_sluice 15/15 there. test_person_foe on the join is **12 of 13, red: your PF8, "hook 0.90: not in the fist"**. After the throw the rope runs from the coil in the left (`HandLine.lay`, `gone`), and the row still asks for it in the right hand too; which of the two is meant is yours to say. (Two rows named one variable there, so the file did not parse; mended.) All three lords also show the move they owe to one who stays at the far end of the hall, an archer (OW1 `far`). Nobody has seen the join: that is your film. I leave the row of the step aside to you.
 
 ### For DUNGEONS: `room_at` in a sunken floor
 I looked. **My halls need your change**: a lake lies 10 voxels under `floor_y`, a cistern 12, and the serpent, the naga and the flood have such water in every new journey. 14 is enough for those. **Not enough:** a room of shape `chasm` has its bed **26** under `floor_y` (water from 3 under it, lava from 7), so whoever sinks to the bed there is in no room; 28 would hold it, since the second pass only counts where no other room holds the point. The cut of a bridge or an edge (`chasm_bridge`, `chasm_edge`) goes to the bottom of the level and is a fall, not a floor. The troll's, the dragon's and the queen's halls have no pit. No code of mine of these halls compares a man's height with `floor_y`; `db_barrow.gd` does twice (within 6 and within 4), and that hall is yours. `plain_min_s` and `blows_apart_s`: understood, I wait for them by the lead.
