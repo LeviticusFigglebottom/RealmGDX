@@ -6,6 +6,7 @@ extends SceneTree
 ## walk: he walks a square by the W key, four seconds a side, two seconds' rest, by the game's seconds.
 
 const LJ := preload("res://tests/life/life_journey.gd")
+const AP := preload("res://tests/gauges/as_player.gd")
 ## Left out, each because it holds the moment inside the hour at which the frame came, not a history: the sky's hundredths
 ## of a minute, the patrol's and the encounters' running milliseconds, the timers of idle talk.
 const MOMENTS: Array[String] = ["ahead_c", "sky_c", "patrol_elapsed_ms", "play_ms", "barks"]
@@ -22,7 +23,9 @@ func _go() -> void:
 		var kv := s.split("=", true, 1)
 		if kv.size() == 2:
 			a[kv[0]] = kv[1]
+	AP.before()
 	var j: Dictionary = await LJ.begin(self, "gauge_frames")
+	AP.after()
 	var v: LivingValley = j.get("v")
 	if not bool(j.get("ok", false)):
 		print("GAUGE boot failed: ", j.get("error", ""))

@@ -15,6 +15,7 @@ extends SceneTree
 
 const EYES := preload("res://tests/gauges/fun_eyes.gd")
 const FD := preload("res://tests/slice_ws2/test_flagon_door.gd")
+const AP := preload("res://tests/gauges/as_player.gd")
 ## QA's walks: the first-timer's town round (qa_play_firsttimer.gd TOWN), the explorer's and fighter's places (PLAY_1.md).
 const TOWN := [Vector3(-8.5, 0, 6.5), Vector3(-6, 0, -18), Vector3(6.5, 0, -20.5), Vector3(-20, 0, -14), Vector3(-22, 0, 9),
 	Vector3(21.75, 0, 18), Vector3(31, 0, 12), Vector3(29, 0, -11.75), Vector3(0, 0, -40), Vector3(-40, 0, -5), Vector3(45, 0, 20), Vector3(10, 0, 30)]
@@ -54,7 +55,9 @@ func done() -> bool:
 func boot() -> bool:
 	var tmp := OS.get_user_data_dir().path_join("fun")
 	DirAccess.make_dir_recursive_absolute(tmp)
+	AP.before()
 	var la: RealmLauncher = FD.make_launcher(self, tmp, "fun")
+	AP.after()
 	await p.wait_frames(4)
 	var menu := la.menu_node
 	(menu.find_child("NewGameButton", true, false) as Button).pressed.emit()
@@ -80,6 +83,9 @@ func boot() -> bool:
 	p.v = la.active_world as LivingValley
 	if p.v == null or p.v.session == null:
 		print("FUN: no valley after Begin Journey")
+		return false
+	if AP.wrong(p.v) != "":
+		print("FUN: not a player's journey: " + AP.wrong(p.v))
 		return false
 	p.j = {"ok": true, "launcher": la, "v": p.v, "tmp": tmp}
 	p.t0_tick = p.tick()

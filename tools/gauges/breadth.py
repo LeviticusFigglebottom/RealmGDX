@@ -1,19 +1,22 @@
 #!/usr/bin/env python3
 """Gauge: breadth. What a seed really puts within a player's reach, in each world preset, and how much two worlds differ.
 
-    python3 tools/gauges/breadth.py                          six presets and ten seeds, country off and on (30 worlds, about 45 minutes with one Godot)
-    python3 tools/gauges/breadth.py --quick                  six presets, seed 1, country off (about eight minutes)
+    python3 tools/gauges/breadth.py                          six presets and ten seeds, as shipped (15 worlds)
+    python3 tools/gauges/breadth.py --quick                  six presets, seed 1, as shipped
+    python3 tools/gauges/breadth.py --wide                   the same worlds in the wide country beside it (REALM_COUNTRY=wide; long)
+    python3 tools/gauges/breadth.py --jobs 2                 two Godots at once (some 4 GB each)
     python3 tools/gauges/breadth.py --keep DIR               keep each world's JSON in DIR and use those already there
     python3 tools/gauges/breadth.py --self-test              the planted faults (about six minutes)
 
 Each world is a real New Journey booted headless in its own process and save folder (game/tests/gauges/breadth_probe.gd):
-a minute with the country off, about two with it on, most of it the boot. Three counts per kind of thing: declared in
+some minutes each, most of it the boot. As shipped is the near country, with no switch set, as every player has it. Three counts per kind of thing: declared in
 the game's tables / present in this running world / in reach of the player with the switches of that run. Exit 1 for
 faults (a kind of thing nobody can reach, worlds that are the same under another name); the tables are always printed.
 GODOT names the Godot command (default: godot on the PATH, else the cloud toolchain's).
 """
 import argparse
 import collections
+import concurrent.futures
 import itertools
 import json
 import math
@@ -59,13 +62,16 @@ def godot():
 
 
 def world(preset, seed, region, days=30, plant="", keep=None):
-    name = f"{preset}_{seed}_{'on' if region else 'off'}{'_' + plant if plant else ''}.json"
+    name = f"{preset}_{seed}_{'wide' if region else 'shipped'}{'_' + plant if plant else ''}.json"
     if keep and os.path.exists(os.path.join(keep, name)):
         return json.load(open(os.path.join(keep, name)))
     with tempfile.TemporaryDirectory(prefix="breadth_") as tmp:
         out = os.path.join(tmp, "o.json")
         env = dict(os.environ, XDG_DATA_HOME=tmp, BR_PRESET=preset, BR_SEED=str(seed), BR_DAYS=str(days), BR_OUT=out, BR_PLANT=plant)
-        env["REALM_REGION"] = "1" if region else "0"
+        env.pop("REALM_REGION", None)
+        env.pop("REALM_COUNTRY", None)
+        if region:
+            env["REALM_COUNTRY"] = "wide"
         log = os.path.join(tmp, "log")
         with open(log, "w") as f:
             subprocess.run([godot(), "--headless", "--path", os.path.join(ROOT, "game"), "--script", "res://tests/gauges/breadth_probe.gd"],
@@ -186,7 +192,7 @@ def table_counts(by, presets, on):
 
 def table_missing(runs_off, runs_on):
     every = runs_off + runs_on
-    pr = ["| Kind of thing | never present in any run | present, never in reach (country off) | in reach only with the country on |", "| --- | --- | --- | --- |"]
+    pr = ["| Kind of thing | never present in any run | present, never in reach (as shipped) | in reach only in the wide country |", "| --- | --- | --- | --- |"]
 
     def words(s):
         s = sorted(s)
@@ -224,7 +230,7 @@ def table_events(by, presets):
 def table_quests(by, presets, on):
     pr = ["| | " + " | ".join(presets) + " |", "|" + " --- |" * (len(presets) + 1)]
     for mode in ([0, 1] if on else [0]):
-        w = "country on" if mode else "country off"
+        w = "the wide country" if mode else "as shipped"
         i = {p: by[(p, mode)]["info"] for p in presets}
         pr.append(f"| posted on the board in 30 days, {w} | " + " | ".join(str(i[p]["quests_posted"]) for p in presets) + " |")
         pr.append(f"| of these, posted by the beat engine (m5), {w} | " + " | ".join(str(i[p]["quests_from"].get("m5", 0)) for p in presets) + " |")
@@ -277,6 +283,8 @@ def main():
     ap.add_argument("--seeds", default="1-10")
     ap.add_argument("--days", type=int, default=30)
     ap.add_argument("--quick", action="store_true")
+    ap.add_argument("--wide", action="store_true")
+    ap.add_argument("--jobs", type=int, default=1)
     ap.add_argument("--keep")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args()
@@ -285,15 +293,20 @@ def main():
     seeds = list(range(int(lo), int(hi or lo) + 1))
     if a.self_test:
         return self_test(seeds[0], a.keep)
-    on = not a.quick
+    on = a.wide
     if a.quick:
         seeds = seeds[:1]
+    todo = {(p, seeds[0], m) for m in ([0, 1] if on else [0]) for p in presets} | {(presets[0], s, m) for m in ([0, 1] if on else [0]) for s in seeds}
+    if a.jobs > 1:                                 # grown side by side into the folder, read from there below
+        a.keep = a.keep or tempfile.mkdtemp(prefix="breadth_keep_")
+        with concurrent.futures.ThreadPoolExecutor(a.jobs) as ex:
+            list(ex.map(lambda k: world(*k, a.days, keep=a.keep), sorted(todo, key=lambda k: (k[2], k[1], k[0]))))
     by = {(p, m): world(p, seeds[0], m, a.days, keep=a.keep) for m in ([0, 1] if on else [0]) for p in presets}
     sd = {(s, m): by[(presets[0], m)] if s == seeds[0] else world(presets[0], s, m, a.days, keep=a.keep) for m in ([0, 1] if on else [0]) for s in seeds}
     off = [w for (_, m), w in list(by.items()) + list(sd.items()) if not m]
     reg = [w for (_, m), w in list(by.items()) + list(sd.items()) if m]
     print(f"Breadth: {len(presets)} presets at seed {seeds[0]}, {presets[0]} at seeds {seeds[0]}-{seeds[-1]}, {a.days} days each.\n")
-    print("## 1. How many kinds\nEach cell: present in the world / in reach as shipped (country off)" + (" / in reach with REALM_REGION=1" if on else "") + ".\n")
+    print("## 1. How many kinds\nEach cell: present in the world / in reach as shipped" + (" / in reach in the wide country" if on else "") + ".\n")
     print("\n".join(table_counts(by, presets, on)))
     print("\n## 2. Which kinds are missing (all runs together)\n")
     print("\n".join(table_missing(off, reg)))
@@ -304,7 +317,7 @@ def main():
     print("\n## 5. How different two worlds are\n")
     groups = []
     for m in ([0, 1] if on else [0]):
-        w = "country on" if m else "country off"
+        w = "the wide country" if m else "as shipped"
         groups.append((f"six presets, {w}", [by[(p, m)] for p in presets]))
         if len(seeds) > 1:
             groups.append((f"{len(seeds)} seeds, {w}", [sd[(s, m)] for s in seeds]))
@@ -312,14 +325,14 @@ def main():
     print("\n## 6. The same world under another name\n")
     bad = 0
     for m in ([0, 1] if on else [0]):
-        w = "country on" if m else "country off"
+        w = "the wide country" if m else "as shipped"
         for label, named in ((f"Presets, {w}", [(p, by[(p, m)]) for p in presets]), (f"Seeds of {presets[0]}, {w}", [(f"seed {s}", sd[(s, m)]) for s in seeds])):
             if len(named) < 2:
                 continue
             pr, n = pairs_report(label, named)
             bad += n
             print("\n".join(pr) + "\n")
-    faults = [f"{c}: {why} ({w})" for w, ws in (("country off", off), ("country on", reg)) if ws for c, why in dead(ws)]
+    faults = [f"{c}: {why} ({w})" for w, ws in (("as shipped", off), ("the wide country", reg)) if ws for c, why in dead(ws)]
     if bad:
         faults.append(f"{bad} pairs of worlds are the same under another name")
     err = sum(w["info"].get("script_errors", 0) for w in off + reg)

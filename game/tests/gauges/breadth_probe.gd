@@ -11,6 +11,7 @@ extends SceneTree
 ## "no_shops" (no business stands).
 
 const LJ := preload("res://tests/life/life_journey.gd")
+const AP := preload("res://tests/gauges/as_player.gd")
 const Judge := preload("res://people/deed_judge.gd")
 const E := preload("res://people/people_enums.gd")
 const SLOT := 0
@@ -111,12 +112,18 @@ func _run() -> void:
 	var seed_v := int(_env("BR_SEED", "11"))
 	var days := int(_env("BR_DAYS", "30"))
 	var t0 := Time.get_ticks_msec()
+	AP.before()
 	var j := await LJ.begin(self, "breadth", preset, seed_v)
+	AP.after()
 	if not bool(j.get("ok", false)):
 		printerr("breadth: New Journey did not start: " + String(j.get("error", "")))
 		quit(2)
 		return
 	v = j.v
+	if AP.wrong(v) != "":
+		printerr("breadth: not a player's journey: " + AP.wrong(v))
+		quit(2)
+		return
 	s = v.session
 	ch = s.chronicle
 	for _i in 30:

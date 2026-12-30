@@ -27,6 +27,36 @@ SLICE = ["Beside the slice", "Worlds", "The open country", "Biomes and scenic pl
          "Sound, screens, saves, speed"]
 
 
+KEYS = re.compile(r"InputEvent(?:Key|Action|MouseButton|Joypad\w+)|action_event\(|parse_input_event|push_input|Input\.action_press|LJ\.press\(|\bp\.key\(")
+LOADS = re.compile(r'^(?:const \w+\s*:?=\s*preload\(|extends )"res://([^"]+\.gd)"', re.M)
+
+
+def presses(path, root=ROOT, deep=2):
+    """Does this suite, or a test helper it is built on, send a player's input?"""
+    if not os.path.exists(path):
+        return False
+    with open(path, encoding="utf-8") as f:
+        t = f.read()
+    return bool(KEYS.search(t)) or (deep > 0 and any(presses(os.path.join(root, "game", q), root, deep - 1) for q in LOADS.findall(t) if "test" in q))
+
+
+def suites(root=ROOT, found={}):
+    if root not in found:
+        found[root] = {f[:-3]: os.path.join(d, f) for d, _, fs in os.walk(os.path.join(root, "game")) for f in fs if f.startswith("test_") and f.endswith(".gd")}
+    return found[root]
+
+
+def by_whom(r, root=ROOT):
+    """Who met a row: "QA" on a page of theirs, "suite" when only a suite that presses keys did and a page of the gate says how it ended
+    (the lead's order of 30 December 2026 lets such suites count; before it only a play did), "" when nobody."""
+    e = r["evidence"]
+    if re.search(r"qa/(play/)?(PLAY|AUDIT|ROWS|LOOK|WORLDS|LANDS)_|\b(PLAY|AUDIT|ROWS)_|\bSTATUS_QA\b", e):
+        return "QA"
+    if re.search(r"\bRES_\w+", e) and any(presses(suites(root).get(n, ""), root) for n in re.findall(r"\btest_\w+", e)):
+        return "suite"
+    return ""
+
+
 def load(path):
     with open(path, encoding="utf-8", newline="") as f:
         return list(csv.DictReader(f, delimiter="\t", quoting=csv.QUOTE_NONE))
@@ -50,8 +80,8 @@ def faults(rows, root=ROOT):
             out.append(f"{i}: miss is 1 to 5, or - for a row that is met or put off")
         if not r["demand"].strip() or not r["source"].strip():
             out.append(f"{i}: no demand or no source")
-        if r["state"] == "met" and not re.search(r"qa/|PLAY|AUDIT|play", r["evidence"]):
-            out.append(f"{i}: 'met' without a play as evidence")
+        if r["state"] == "met" and not by_whom(r, root):
+            out.append(f"{i}: 'met' without a play as evidence: no page of QA, no suite that presses keys with its result")
         if any("|" in (r[c] or "") for c in COLS):
             out.append(f"{i}: a bar in a cell breaks the table")
         for name, line in re.findall(r"(?<![\w/])([A-Z_0-9]+\.md):(\d+)", r["source"]):
@@ -70,11 +100,12 @@ def counts(rows):
 
 def table(rows):
     c = counts(rows)
-    out = ["| Slice row | Demands | " + " | ".join(s.capitalize() for s in STATES) + " |", "|" + " --- |" * (len(STATES) + 2)]
+    alone = collections.Counter(int(r["slice"]) for r in rows if r["state"] == "met" and by_whom(r) == "suite")
+    out = ["| Slice row | Demands | Met (of these by a suite's keys alone) | " + " | ".join(s.capitalize() for s in STATES[1:]) + " |", "|" + " --- |" * (len(STATES) + 2)]
     for n in list(range(1, len(SLICE))) + [0]:
-        out.append(f"| {n or '-'}. {SLICE[n]} | {sum(c[n].values())} | " + " | ".join(str(c[n][s]) for s in STATES) + " |")
+        out.append(f"| {n or '-'}. {SLICE[n]} | {sum(c[n].values())} | " + " | ".join(f"{c[n][s]} ({alone[n]})" if s == "met" else str(c[n][s]) for s in STATES) + " |")
     t = collections.Counter(r["state"] for r in rows)
-    out.append(f"| **All** | **{len(rows)}** | " + " | ".join(f"**{t[s]}**" for s in STATES) + " |")
+    out.append(f"| **All** | **{len(rows)}** | " + " | ".join(f"**{t[s]} ({sum(alone.values())})**" if s == "met" else f"**{t[s]}**" for s in STATES) + " |")
     return out
 
 
@@ -118,6 +149,9 @@ def arrived(rows, ref, root=ROOT):
 def self_test():
     good = dict(zip(COLS, ["X1", "1", "3", "a demand", "VISION.md:1", "yes", "yes", "qa/play/PLAY_1.md:3", "met", "Z", "-"]))
     cases = [("a clean row", {}, None), ("unknown state", {"state": "done"}, "unknown state"), ("met by a test alone", {"evidence": "test_x.gd"}, "without a play"),
+             ("met by a suite that presses keys", {"evidence": "test_life_wanted.gd green, gate/RES_1229_x.md"}, None),
+             ("the same without its result", {"evidence": "test_life_wanted.gd green"}, "without a play"),
+             ("a suite that presses no key", {"evidence": "test_combat_rules.gd green, gate/RES_1229_x.md"}, "without a play"),
              ("a line that is not there", {"source": "VISION.md:99999"}, "has no line"), ("no rank", {"miss": ""}, "miss is"), ("no slice row", {"slice": "77"}, "unknown slice"),
              ("a broken cell", {"next": "a | b"}, "a bar")]
     ok = True

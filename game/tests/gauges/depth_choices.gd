@@ -12,6 +12,7 @@ extends SceneTree
 ## undo=1 is the planted fault: every choice is taken back (the start is restored) before the world is looked at.
 
 const QP := preload("res://tests/qa/qa_play_common.gd")
+const AP := preload("res://tests/gauges/as_player.gd")
 const LJ := preload("res://tests/life/life_journey.gd")
 const NAV: Array[String] = ["leave", "back", "ok", "close", "go_on", "farewell", "bye", "dialogue_close", "cancel"]
 const VIEWS: Array = [["realms", &"get_realms"], ["settlements", &"get_settlements"], ["people", &"get_notables"], ["parties", &"get_parties"],
@@ -140,12 +141,17 @@ func boot() -> void:
 			await process_frame
 	var points := p.points if p != null else {}
 	p = QP.new(self, "depth_" + String(opt.start))
+	AP.before()
 	var info: Dictionary = await p.boot(String(opt.start), int(opt.seed), String(opt.crown))
+	AP.after()
 	if not bool(info.get("ok", false)) or not bool(info.get("experience_button", false)) or (String(opt.crown) != "" and not bool(info.get("crown_chosen", false))):
 		push_error("depth: New Journey has no way to begin called '%s %s', or did not reach the valley" % [String(opt.start), String(opt.crown)])
 		quit(2)
 	p.points = points
 	v = p.v
+	if v != null and AP.wrong(v) != "":
+		push_error("depth: not a player's journey: " + AP.wrong(v))
+		quit(2)
 	var ow := ValleyOrientation.is_asking(v)
 	if ow:
 		await p.close_all()
