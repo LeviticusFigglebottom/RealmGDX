@@ -6,6 +6,8 @@ taken by GT6: suites test_sleep_diag, 17:15 UTC. **What is not named here is fre
 
 Two runs: the first has one other game beside it (it began a moment too soon), the row "alone" is alone on the box. Red on purpose. Every SLEEPDIAG line stands whole below.
 
+**The two runs beside each other, all 108 lines:** every hash and every section's sum is the same. Eight lines differ, all only in "sky", by one tick: beside another game it is one ahead of the run alone (for example 2876941 for 2876940 before the sleep). So on this commit the load moves the sky's clock and nothing else.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_sleep_diag | dbd5a9c5 | **FAIL** rc=1 | 426 | 4.9 | 0 |
