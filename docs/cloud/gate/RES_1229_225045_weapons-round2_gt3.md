@@ -1,7 +1,7 @@
-# Result 1229_225045_weapons-round2_gt3 (part, 2 to come, 23:57 UTC, by GT3)
+# Result 1229_225045_weapons-round2_gt3 (part, 1 to come, 00:07 UTC, by GT3)
 - branch: claude/prod-weapons-round2-1229 @ 13c50cfae; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_fix_defeat.on_6cde8006, test_fix_defeat.on_86ae5988.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_fix_defeat.on_86ae5988.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 - **test_deaths_valley** is not in the tree of the asked commit, under any folder, and git finds no file of that name in the history I have. Nothing was run for it. Which suite is meant? The other rows run.
 
@@ -24,11 +24,12 @@ FAIL MD8: fp, fell (-1.0, 0.0, 0.0), a table between, its edge, 1.2 m off: 0 of 
 
 - **test_fix_defeat with the missing line** (13c50cfa): 15 green, 1 red, 1 skipped. Green are all the new ones: DF6b his own blow ends the grace, DF6c he reads that he is let be and when it is over. **Red: DW1**, standing still at the wolves' den the pack does not down him, so DW2 to DW5 are not asked. Whether that is old: the test runs next on 86ae59887 and on 6cde80064.
 
-1 pass, 4 not; SCRIPT ERROR lines 5; leaks at exit: none
+2 pass, 4 not; SCRIPT ERROR lines 5; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
 | test_every_script_loads | **red** | 128 | 3.0 | 2 |
+| test_fix_defeat.on_6cde8006 | PASS | 653 | 4.6 | 1 |
 | test_fix_defeat.with_the_line | **red** | 666 | 4.7 | 1 |
 | test_throwing | PASS | 171 | 4.5 | 1 |
 | test_wind_mercy_lock | **red** | 79 | 3.0 | 1 |
