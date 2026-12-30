@@ -625,6 +625,14 @@ func _stand_before(at: Vector3, want := "") -> String:
 	return ""
 
 
+var goes_along := true             # "You go with them and are there in 2 days": the days between pass behind the card
+
+
+## The answers he passes over while another is left.
+func _puts_off() -> Array:
+	return ["leave", "close", "later", "give_up"] + ([] if goes_along else ["story:along"])
+
+
 ## E, and the card heard out: the first answer that is no "later", until none is left.
 func _hear_out(src: String) -> void:
 	await p.key("E")
@@ -640,7 +648,7 @@ func _hear_out(src: String) -> void:
 		var said := ""
 		for id: String in p.card_ids():
 			var b: Button = v.hud_orchestrator.interaction_card.call(&"choice_button", id) as Button
-			if pick == "" and b != null and not b.disabled and not id in ["no", "refuse"] and not ["leave", "close", "later", "give_up"].any(func(x: String) -> bool: return id.contains(x)):
+			if pick == "" and b != null and not b.disabled and not id in ["no", "refuse"] and not _puts_off().any(func(x: String) -> bool: return id.contains(x)):
 				pick = id
 				said = b.text
 		if pick == "" or not await p.press_card(pick):
@@ -857,7 +865,7 @@ func follow_errand() -> void:
 			var said := ""
 			for id: String in p.card_ids():
 				var b: Button = v.hud_orchestrator.interaction_card.call(&"choice_button", id) as Button
-				if pick == "" and b != null and not b.disabled and not id in ["no", "refuse"] and not ["leave", "close", "later", "give_up"].any(func(x: String) -> bool: return id.contains(x)):
+				if pick == "" and b != null and not b.disabled and not id in ["no", "refuse"] and not _puts_off().any(func(x: String) -> bool: return id.contains(x)):
 					pick = id
 					said = b.text
 			if pick == "":

@@ -763,6 +763,7 @@ func _run() -> void:
 	_ev_n = int(v.session.chronicle.call(&"event_count"))
 	out.meta["kind"] = kind
 	stands_his_ground = kind == "fighter"
+	goes_along = false                       # he waits the days of a story out in the town, for the days are what is measured
 	probe("arrival")
 	open_row(0)
 	await p.go(Vector3(0, 0, -8), 3.0)
