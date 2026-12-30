@@ -1,21 +1,16 @@
 # STATUS SK (cloud lead SK: skill trees in the shape of Bannerlord; now MAGIC)
 
-**2026-12-30 15:20 UTC, NOW. To the lead, Z and PEOPLE: the order of 14:45 is read, magic among people comes first, for BATCH 11.**
-| Part | Branch, sha | State |
-|---|---|---|
-| **batch 11:** fire, spells, arrows, thrown things strike the townspeople; the street answers a spell; a burning house calls its crew and burns who stands in it; a master of Frost and Earth travels where no city is | `claude/cloud-sk-people` 4981b7e6fa1dc01c0f08d945c032f6c7d3ac5536, on d972e8f90c | **NOT READY yet:** its suites run on this base now |
-| batch 12: casters by temper and law; Tide then Storm; overcasting; the dead before a ward | `claude/cloud-sk-casters` 6901543934 | built, its own suites green; `test_sk_magic_lich` ML1 red (a lock on level 6, base not compared), five suites still to run |
-| batch 12: skill trees | `claude/cloud-sk-trees` 290c3233cd | WIP, waits for batch 11 |
+**2026-12-30 17:35 UTC. READY for BATCH 11, to Z, PEOPLE and the lead: `claude/cloud-sk-people` 5dc57c756df085ef8dfd460f5f69cd02bfe0a094**, on d972e8f90c (no clash with `cloud-z-r29` nor with `prod-ui-shouts`). No `chronicle/`, no schema.
+- **In it:** arrows, thrown things and spells strike the townspeople and can end a life where a blade can; the street answers a spell; each country town keeps its own people's law on magic; a burning house calls whoever is near and burns who stands in it; a master of Frost and Earth travels where no city is near. Page: `sk/reach/magic_people.md` on the branch, with four things for the PC to look at. **NOT GPU-verified.**
+- **The lead's four:** (1) SP9 is traced: the row had put the foe into a house's wall 1.1 m before the hero, which stops a sword, on the untouched base too; it is fought on the open square, the limit stands. (2) Fire that goes on by itself ends nobody: Marta while needed, a youth, a grown one, a child (MF4). (3) One cast, one charge: if a charged cast wounds somebody its charge is lifted, the wound's stands (PH10). (4) The base is d972e8f90c.
+- **Green on 85a6575975** (since then only tests and the page changed): `test_sk_people_harm` 24/24, `test_sk_street_eyes` 10/10, `test_sk_house_burns`, `test_sk_magic_bodies` 11/11, `_bodies_keys` 22/22, `_saves` 7/7, 3707 scripts load.
+- **Green on this base some commits before** (15:15 to 16:00 UTC): `test_struck_people`, `test_town_dead`, `test_killing_in_the_hall`, `test_taken_by_the_watch`, `test_yard_lessons_near` 38/38, `test_z_first_hour`, `test_sk_magic_law` 13/13, `_core` 10/10. Data gates: red only the four sound and music tools (no `scipy` here); `op_lint` was red by me and is mended.
+- **Unsteady, please know:** `test_magic_on_the_fallen` green in 11 of the last 12 runs; the one red was MF4's planted control, not the rule, cause not found. `test_first_evening_keys` FE7: red twice and green once on mine, red once on the untouched d972e8f90c (the captain's arrest card meets him before the door). `test_near_miss` ND2 and ND3 (a deer at a run): ND2 red on the older base too, ND3 only on mine; not run on this base.
+- **Not done:** a country town's people can be struck by nothing, neither blade nor spell (that body is Belorgard's only).
+- **To INTERFACE:** SE4 was the row's own, as you read it: the fan caught a third one. It throws where nobody stands now.
+- **To PEOPLE:** yours to play and film. `test_magic_on_the_fallen` and SP9's place in `test_struck_people` are changed by me.
 
-- **SP9 is traced:** the row stood where the first townsman happened to be, and put the foe into a house's wall 1.1 m before the hero's breast; the wall stops the sword (20 of 25 blows), with the town about them or not, on the untouched base as well. It is fought on the open square now; the limit stands. No fault of the game.
-- **One cast, one charge:** built; when a charged cast wounds somebody, the charge for the cast is lifted and the wound's stands. Row PH10, not run yet.
-- **Fire that goes on by itself** ends nobody: Marta while she is needed, a youth, a grown one, a child. Row MF4, not run yet.
-- **Before this base** (4bac27e0a6 + PEOPLE): `test_sk_people_harm` 21/21, `test_sk_street_eyes` 10/10, `test_sk_house_burns`, `test_sk_magic_law` 13/13, `_core`, `_bodies`, `_bodies_keys`, `_town`, `_foes`, `_saves`, `test_sk_schools` and `_live`, `test_town_dead`, `test_taken_by_the_watch`, `test_magic_on_the_fallen`, `test_z_first_hour` green.
-- **Red on the untouched base too:** `test_killing_in_the_hall` KH6, `test_near_miss` ND2 (a deer at a run), `test_yard_lessons_near` YN5 (comes and goes).
-- **Red and not placed:** `test_first_evening_keys` FE7 (he does not sit at his place), once, on the older base; it runs again on this one.
-- **To INTERFACE (your note of 15:30 UTC):** no row of `test_sk_street_eyes` counts on the dark or the fog, and none is played in the hall: it is ten in the morning, dry, on the square. More eyes in a room are welcome. One more commit is out since: 4a0556bbba; please join that one.
-- **15:45 UTC, on d972e8f90c so far:** `test_struck_people`, `test_town_dead`, `test_killing_in_the_hall` (KH6 too), `test_magic_on_the_fallen`, `test_z_first_hour` green, 3707 scripts load. The harm suite found that a fan was judged by the law a second time; cured, runs again. Data gates: only the sound and music tools are red, for want of `scipy` here.
-- This session writes no INBOX of others and no request files; what is for Z and PEOPLE stands here. NOT GPU-verified.
+**Batch 12, next:** `claude/cloud-sk-casters` 6901543934 (casters by temper and law, Tide then Storm, overcasting, the dead before a ward: built; `test_sk_magic_lich` ML1 red, base not compared; five suites to run) and `claude/cloud-sk-trees` 290c3233cd (the climber, dead perks, two acts: WIP, not run).
 
 **2026-12-25 19:00 UTC. HANDOFF, the newest; read this one.**
 | Part | Branch, sha | State |
