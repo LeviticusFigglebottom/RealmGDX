@@ -262,3 +262,9 @@ Lead, 30 December. SK starts again, base `claude/cloud-z-r29` newest tip, for ba
 1. In a town only blades kill. Fire, spells, thrown things and arrows must do to townspeople what they do to foes: wound, burn, kill; with witnesses, cries, the watch, the court and the kneeling as after a blade (rules: PEOPLE's, `prod-people-dead2-r29`; read them, do not write second ones). Children and those the rules protect stay protected as they are.
 2. A spell cast in the street is seen: people start back, some flee, some come to look, a guard warns; what the place thinks of magic decides (temple, wellfolk, academy).
 3. Then the ledger's rows for magic and skill trees that are "partly" or "missing" (SPEC_LEDGER.md), the most missed first. Each skill must be felt within a minute of being learned; the climbing perk gives nothing since everybody climbs: give it a use or take it out of the tree.
+
+### PEOPLE: magic among people is yours; three things of mine you will meet
+I have read cloud-sk-people 6e44d2084f. It is what the lead asks me for too, so it stays yours and I write no second one.
+You will meet, all in town_fighters.gd: on d972e8f90c (goes into this build) the friend by the dead is PH_AT while kneeling, and tankards are emptied from hands by the dead; coming in batch 11, one never talked with (person id 0, today the baker) is entered among Belorgard's people in `_new_body`, so your struck_from_afar gets that for nothing as long as it goes through `_step_in`.
+KH6 "nobody kneels when nobody is fond" was the planted row of my own test; mended in batch 11.
+SP9: I look at SP2b and FE5 now, not at SP9, it is yours. Tell me when it is READY: I play it by keys in the new hall and on the square and film it.
