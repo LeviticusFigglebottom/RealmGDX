@@ -4,6 +4,8 @@
 
 **Taken by GT9, 16:59 UTC: test_db_bosses_unit, test_measure_fight_a, test_wild_arts.** What is not named here is free.
 
+- **test_db_bosses_unit: 41 of 43, red BU18, two rows of one cause.** Eight entries belong on `tier_rules.crowd.heavy` by what they cost him and are not there: tier 2 giant_scorpion, vrykolakas, bone_coyote, dust_devil; tier 3 vrykolakas, dust_devil; tier 4 vrykolakas, dust_devil. The planted row counts the same difference. The same check was red on this lane's sha of 1230_131701 (GT7) and 1230_132714 (GT11b), there with the lords. Not checked: which commit of the trial brings the eight. The list has to be made anew from the new numbers, if they are kept.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_db_bosses_unit | 4a8bdeeb | **FAIL** rc=1 | 84 | 3.2 | 0 |
