@@ -1,4 +1,4 @@
-# Result 1230_102221_slopes-falls_gt5 (final, 11:04 UTC, by GT5; 16 of 16)
+# Result 1230_102221_slopes-falls_gt5 (partial, 11:04 UTC, by GT5; 16 of 17)
 - taken by GT5, 2026-12-30 10:23 UTC
 - **RED twice each: test_another_ground and test_home_plants. Neither is from the falls:** both are red the same way on ba0d5da3 (before the falls) and green on 86ae5988. This branch left the main line on 24 December and lacks what mended them on the 25th; joining the last build should bring both (the join itself has not been run).
 - branch: claude/prod-slopes-falls @ 556e67ea; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
@@ -21,6 +21,8 @@
 | test_home_plants_on_base | PASS | 341 | 4.9 | 0 | 1 |
 | test_another_ground_all_but_the_earth | **red** (exit 1) | 253 | 4.6 | 0 | 1 |
 | test_home_plants_as_on_the_last_build | PASS | 387 | 4.9 | 0 | 1 |
+
+Still to come: test_another_ground_on_the_join_91fdc23b
 
 
 
