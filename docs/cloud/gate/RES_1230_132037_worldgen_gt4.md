@@ -1,8 +1,11 @@
-# Result 1230_132037_worldgen_gt4 (part, 13:37 UTC, 5 to come)
+# Result 1230_132037_worldgen_gt4 (part, 13:40 UTC, 5 to come)
 - branch: claude/prod-country-b11-mend; run on 169f7714; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 1 pass, 0 not green; SCRIPT ERROR 0
 
 **Taken by GT4, 13:23 UTC: the six runs, new, old, new, old, new, old, each with the box to itself.** They begin when the three suites and the Python gates of 1230_124538 have ended. A request for cloud-z-r29 would go before this.
+
+For 1230_134010 (5877ce1b9c), which names GT9 or GT4 first: GT4 is measuring here until about 14:03 UTC. GT9 and anybody else, please begin; GT4 takes whatever is unnamed then.
+Run 1 (new): 240.0 ms a settlement.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
