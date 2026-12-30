@@ -2,7 +2,7 @@
 - branch: claude/prod-worldgen-four-try1; run on 3d268baf; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 1 pass, 8 not green; SCRIPT ERROR 0
 
-**FINAL: group A whole on 3d268baf0a. Two of nine green, test_settlement_tiers and test_settlement_doors; seven red, each with its reason below.** GT11 and GT12 have parts of B and C.
+**FINAL: group A whole on 3d268baf0a. One of nine green, test_settlement_tiers; eight red, each with its reason below, some by very little** (start by one metre, doors two of 198, voice one row). GT11 and GT12 have parts of B and C. (Corrected 15:39 UTC: for two minutes this line called test_settlement_doors green, which it is not.)
 
 - The planner's new line: `design setup with settlements 5555 ms; planner at most 442.5 ms a settlement` / `at most 310 places tried and 568 points looked at a settlement`. Its clock row says little on this box: the same commit swung between 225 and 456 ms alone (RES_1230_132037_worldgen_gt4). The other row of the planner is real: 40 faults, all of one kind, a house of the `quarters` standing on a lane or a road, on every one of the eight seeds.
 - test_settlement_looks prints only the first twelve of its 33; all twelve are an inn that grows a form of house its variant does not go with.
@@ -11,6 +11,7 @@
 - test_settlement_voice: VO4 word for word as in round 1230_015542 (seed 3, days 3 and 4: told in two ways); not touched by batch 11.
 - test_settlement_services: 363 of 367. Two stalls (seed 1 hamlet_10_s0, seed 2 hamlet_12_s0) sell tools_weapons at 48 cp, exactly Belorgard's price, and every good must differ; and one pair of places a seed with the same price table (hamlet_9 and hamlet_11; hamlet_6 and hamlet_10). All small hamlets of the wide country: from hamlet_6 on they still have "0 bed(s) for 0 inn(s)", which the row passes.
 - test_settlement_start: 64 of 65, missed by one metre: hamlet_5's bed lies 121 m from the arrival, under 120 is asked. That hamlets 6 and on have no bed is no red row here any more.
+- test_settlement_doors: 28 of 30, seed 1: two of 198 doors do not face their street, one has no clear way at knee height. It took 7.0 GB here (10.2 in the switch round).
 
 Every FAIL line uncut, with the indented lines before it:
 
