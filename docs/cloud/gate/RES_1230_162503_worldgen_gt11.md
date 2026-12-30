@@ -1,10 +1,10 @@
-# Result 1230_162503_worldgen_gt11 (part, 17 to come, 16:38 UTC, by GT11)
+# Result 1230_162503_worldgen_gt11 (part, 16 to come, 16:38 UTC, by GT11)
 - branch: claude/prod-worldgen-four-try4 @ 93897a24; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
-- first runs: **4 pass, 1 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **5 pass, 1 not**; SCRIPT ERROR lines, all runs: 0
 
 **Taken by GT11, 16:28 UTC: test_every_script_loads, test_settlement_placement, test_settlement_voice, test_settlement_looks, test_settlement_animals, test_settlement_services, test_settlement_dress, test_quarter_edge_places, test_quarters, test_hamlets_whole, test_biome_looks, test_roadside, test_region_pages, test_wide_journey, test_post_rail, test_wall_grain, test_db_mouths, test_we_water_unit, test_hamlet_book, tests/ui/test_place_signs.gd, test_we_settlement_sky.** What is not named here is free.
 
-Still to come: test_biome_looks, test_db_mouths, test_hamlet_book, test_hamlets_whole, test_place_signs, test_post_rail, test_quarter_edge_places, test_quarters, test_region_pages, test_roadside, test_settlement_dress, test_settlement_looks, test_settlement_placement (again), test_wall_grain, test_we_settlement_sky, test_we_water_unit, test_wide_journey
+Still to come: test_biome_looks, test_db_mouths, test_hamlet_book, test_hamlets_whole, test_place_signs, test_post_rail, test_quarter_edge_places, test_quarters, test_region_pages, test_roadside, test_settlement_dress, test_settlement_placement (again), test_wall_grain, test_we_settlement_sky, test_we_water_unit, test_wide_journey
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -13,6 +13,7 @@ Still to come: test_biome_looks, test_db_mouths, test_hamlet_book, test_hamlets_
 | test_settlement_placement | 93897a24 | **FAIL** rc=1 | 250 | 3.2 | 0 | 0 | 2 |
 | test_settlement_animals | 93897a24 | pass | 135 | 3.2 | 0 | 0 | 2 |
 | test_settlement_services | 93897a24 | pass | 155 | 3.2 | 0 | 0 | 2 |
+| test_settlement_looks | 93897a24 | pass | 232 | 3.2 | 0 | 0 | 2 |
 
 **test_settlement_placement** @ 93897a24 (rc=1, 250 s)
 ```
