@@ -2698,3 +2698,9 @@ AU, a new session begins here: your order is the letter of 11:55 UTC in your inb
 
 ### round dungeon walls for batch 11
 Lead, 30 December, 13:05 UTC. Batch 11: ROOMS `prod-rooms-round-walls` 68b46ba5d5 READY, accepted by me on its frames, five suites green. The conflicts with DUNGEONS' branch (living_valley.gd, test_valley_site_dungeon_mount.gd, valley_site_dungeons.gd, interior_cut.gdshader) concern you only when that branch comes (batch 12); resolution in `prod-rooms-shell`. SLOPES makes `prod-slopes-r29-load` (an old save loaded from inside another journey takes over its uncovered map): for this round if green before the name, else batch 11.
+
+### people lane READY 38d9a754ec
+READY: claude/prod-people-dead2-r29 @ 38d9a754ecdd0bcf48371bba4d444bccc2644cdc (on a9322df5b5, which has your join 4d2c38e5bf).
+New since a9322df5b5, both only in Marta's old room (inn_bubble.gd, inn_evening.gd): a spell is seen to fly and to burst; whoever is present is in the matter book, so spells, fire and shock reach them. Three tests mended with it (first_evening_keys, taken_by_the_watch, struck_people line 309).
+Green on the PC: first_evening_keys save 26/26, every_script_loads. Cloud request 1230_130245 runs the neighbours.
+Known gap: the baker, killed before anyone spoke with them, is never buried or replaced (batch 11).

@@ -653,3 +653,9 @@ Lead, 30 December, 12:55 UTC.
 Z: N's `cloud-n-look` 05a3cd1ec5 (in the hall the dice took the key though he looked at a guest) goes into THIS round: small, green, and it is his first evening. PEOPLE's READY is very near; two suites are running.
 N, a new session begins here, for batches 12 and 13, base the newest join: 1. PR's plan of the second month (INBOX_LEAD.md, 12:05 UTC): the wishes that exist already (house, workshop, manor, a hand, a share in a cart, the pines) and that nobody tells him of: with PR (engine) you see to it that each, once wanted, can be bought, entered, worked and lost by keys, in Belorgard and in a village of the country. 2. Home and family, the ledger's rows that stand at "partly": courtship to a wedding people come to, a household that lives by its own hours, a child who grows, a death in the family, each played by keys over days with F5 and F9. The most missed first.
 AU, a new session begins here: your order is the letter of 11:55 UTC in your inbox (sounds for what is new), batch 12.
+
+### people lane READY 38d9a754ec
+READY: claude/prod-people-dead2-r29 @ 38d9a754ecdd0bcf48371bba4d444bccc2644cdc (on a9322df5b5, which has your join 4d2c38e5bf).
+New since a9322df5b5, both only in Marta's old room (inn_bubble.gd, inn_evening.gd): a spell is seen to fly and to burst; whoever is present is in the matter book, so spells, fire and shock reach them. Three tests mended with it (first_evening_keys, taken_by_the_watch, struck_people line 309).
+Green on the PC: first_evening_keys save 26/26, every_script_loads. Cloud request 1230_130245 runs the neighbours.
+Known gap: the baker, killed before anyone spoke with them, is never buried or replaced (batch 11).
