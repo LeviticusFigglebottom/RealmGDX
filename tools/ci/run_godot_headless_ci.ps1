@@ -1439,6 +1439,11 @@ $godotSuites = @(
     @{ Name = "test_db_kinds_e2e"; Script = "res://scenes/valley/tests/test_db_kinds_e2e.gd" },
     # Cloud DB posts: a price, a held room, a fire, what a den asks: the deal over every kind, places, save (unit, ~3 min); then in the
     # valley with the region on, by the interact key, the hours on both clocks (planted faults; ~5 min).
+    @{ Name = "test_db_senses"; Script = "res://world/dungeons/db/tests/test_db_senses.gd" },
+    @{ Name = "test_db_lord_event"; Script = "res://world/dungeons/db/tests/test_db_lord_event.gd" },
+    @{ Name = "test_db_lord_roost"; Script = "res://world/dungeons/db/tests/test_db_lord_roost.gd" },
+    @{ Name = "test_db_lord_tide"; Script = "res://world/dungeons/db/tests/test_db_lord_tide.gd" },
+    @{ Name = "test_db_lord_sluice"; Script = "res://world/dungeons/db/tests/test_db_lord_sluice.gd" },
     @{ Name = "test_db_posts"; Script = "res://world/dungeons/db/tests/test_db_posts.gd" },
     @{ Name = "test_db_posts_e2e"; Script = "res://scenes/valley/tests/test_db_posts_e2e.gd" },
     # Whoever opens a hoard wakes its keeper: sound, turn, and two seconds before it may strike (barrow and site level).
