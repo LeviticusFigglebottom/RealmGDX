@@ -51,7 +51,7 @@ static func _make(kind: StringName) -> Node3D:
 	# fist can close on, and a place for the other hand (VoxelRig's "GripL", used when the pose carries gear_ik).
 	var fit: Dictionary = FIT[kind]
 	if fit.has("size"):
-		mi.scale = Vector3.ONE * float(fit["size"])
+		mi.scale = Vector3.ONE * float(TableWare.HELD.get(kind, fit["size"]) if RoomsSwitch.at() else fit["size"])
 	if kind == &"ledger":
 		# (people lane) An open book lies on the palm and along the forearm, reaching from the thumb side across the body:
 		# its covers face the palm (hand -x), its length runs back past the little finger (hand -z), its width along the

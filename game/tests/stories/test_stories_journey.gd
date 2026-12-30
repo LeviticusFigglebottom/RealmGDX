@@ -264,6 +264,28 @@ func _run() -> void:
 	LJ.press_card(v, "drill")
 	await _frames(4)
 	var ways := LJ.card_ids(v)
+	var row_says := LJ.hint_of(v, "story:along")
+	LJ.press_card(v, "story:along")
+	for _i in 6000:
+		await process_frame
+		if not ValleyPassage.is_running(v):
+			break
+	await _frames(90)
+	# the first evening: the same day, in the world, before the one who marches beside him
+	var recruit := String(cast["recruit"]["name"])
+	var evening := e.now_min
+	_gate("SJ11a", ways.find("close") == 0 and ways.find("story:along") == 1 and row_says.contains("rest of the day goes by") and e.day == d0 and e.hour() >= 17.5
+		and LJ.prompt(v).contains(recruit), "his own time stands first, the other row says what it takes, and the same evening he stands in the world beside the recruit", [ways, row_says, d0, e.day, e.hour(), LJ.prompt(v)])
+	# another story of his runs out tomorrow: the row says so before he goes
+	e.runs(0)["petition"] = {"line": "petition", "state": "active", "stage": "a2", "cast": e.cast_line(ValleyStories.snapshot(s), "petition"), "vars": {}, "started": e.day, "stage_day": e.day,
+		"clock_due": e.day + 1, "history": [], "ending": "", "notes": [], "world": {}, "seen": e.day}
+	await _talk(v, "highroad")
+	LJ.press_card(v, "pack")
+	await _frames(4)
+	row_says = LJ.hint_of(v, "story:along")
+	var its := String(StoryEngine.line("petition")["title"])
+	_gate("SJ11b", row_says.contains("The night goes by") and row_says.contains(its), "what of his own runs out meanwhile stands on the row by its name", row_says)
+	e.runs(0).erase("petition")
 	LJ.press_card(v, "story:along")
 	for _i in 6000:
 		await process_frame
@@ -272,10 +294,10 @@ func _run() -> void:
 	await _frames(90)
 	var sergeant := String(cast["sergeant"]["name"])
 	var full: Dictionary = ValleyNeeds.of(v)._state(0)
-	_gate("SJ11", "story:along" in ways and "close" in ways and e.day == d0 + 3 and LJ.prompt(v).contains(sergeant) and here.distance_to(v.player_actor.global_position) > 15.0
-		and v.hud.goal_text().contains(sergeant), "he falls in with the column: three days on he stands before the sergeant, and nobody went by the Flagon", [ways, d0, e.day, LJ.prompt(v), v.hud.goal_text(), str(full).left(300)])
+	_gate("SJ11", "story:along" in ways and "close" in ways and e.day == d0 + 1 and e.now_min - evening <= 16 * 60 and LJ.prompt(v).contains(sergeant) and here.distance_to(v.player_actor.global_position) > 15.0
+		and v.hud.goal_text().contains(sergeant), "he falls in with the column: the next morning he stands before the sergeant, and nobody went by the Flagon", [ways, d0, e.day, LJ.prompt(v), v.hud.goal_text(), str(full).left(300)])
 	var once := vs.choose(v, "story:along")
-	_gate("SJ11p", not bool(once.get("ok", true)) and e.day == d0 + 3, "planted: the same words without the card pass no time", once)
+	_gate("SJ11p", not bool(once.get("ok", true)) and e.day == d0 + 1, "planted: the same words without the card pass no time", once)
 
 	# ---- SJ12 a meeting after dark is one wait away, not fourteen
 	var nrun := e.run_of(0, "war")

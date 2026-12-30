@@ -377,7 +377,7 @@ func _run() -> void:
 					var open := false
 					for st_v: Variant in plan:
 						var st_a: Array = st_v
-						if String(st_a[1]) != "__clock" and not edge_hit.has("%s|%s|%s|%s" % [lid, String(st_a[0]), String(st_a[1]), String(st_a[2])]):
+						if not edge_hit.has("%s|%s|%s|%s" % [lid, String(st_a[0]), String(st_a[1]), String(st_a[2])]):
 							open = true
 					if not open or retries >= 12:
 						break

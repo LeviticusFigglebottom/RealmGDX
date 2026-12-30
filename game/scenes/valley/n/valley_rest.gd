@@ -205,6 +205,9 @@ func card_spec() -> Dictionary:
 			if String(o["id"]) == "wait_hour" or String(o["id"]) == "wait_dusk":
 				choices.append(_wait_choice(o, true))
 		choices.append_array(_meeting_choice(now))
+		var house := _house()
+		if not house.is_empty():
+			choices.append({"id": "house", "text": word("inn_house"), "enabled": true, "hint": word("inn_house_hint")})
 	else:
 		title = word("wait_title")
 		body = word("wait_body")
@@ -219,6 +222,13 @@ func card_spec() -> Dictionary:
 		choices.append_array(_meeting_choice(now))
 	choices.append({"id": "leave", "text": word("leave"), "enabled": true})
 	return {"title": title, "subtitle": "", "body": body, "facts": facts, "choices": choices}
+
+
+## What the Flagon has besides its beds is on its page among the town's houses; from its own bar it is a row of this card.
+func _house() -> Dictionary:
+	var tl := ValleyLife.of(host).provider("townlife") as TownLife
+	var b := tl.flagon(host) if tl != null else {}
+	return b if not b.is_empty() and TownLife.asked_at_its_bar(host, b) else {}
 
 
 func _wait_choice(o: Dictionary, inn: bool) -> Dictionary:
@@ -248,12 +258,16 @@ func _on_choice(id: String) -> void:
 	last_result = choose(id)
 	if card_open():
 		_card.dismiss()
+	if id == "house":                      # the other page comes up when this one is down
+		var b := _house()
+		if not b.is_empty():
+			(ValleyLife.of(host).provider("townlife") as TownLife).open_card(host, b)
 
 
 ## Carries out choice `id` of the card now (the card's buttons call this).
 func choose(id: String) -> Dictionary:
-	if id == "leave" or id == "":
-		return {"ok": true, "id": "leave"}
+	if id == "leave" or id == "" or id == "house":
+		return {"ok": true, "id": id if id != "" else "leave"}
 	if id == "sleep":
 		if _mode != "inn" or not ValleyOrientation.may_sleep(host):
 			return {"ok": false, "error": "not_night"}

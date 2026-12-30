@@ -68,14 +68,23 @@ static func clear_cache() -> void:
 	_meshes.clear()
 
 
-## The model's mesh: one surface, RigBake.material(). Null for an unknown name.
 static func is_made(model_name: String) -> bool:
-	return _meshes.has(model_name)
+	return _meshes.has(_key(model_name))
 
 
+## Under which name a mesh is kept: a journey with the new rooms has its tableware worked (TableWare), an older one as it was.
+static func _key(model_name: String) -> String:
+	return model_name + "|worked" if model_name in TableWare.NEW or (model_name in TableWare.NAMES and RoomsSwitch.at()) else model_name
+
+
+## The model's mesh: one surface, RigBake.material(). Null for an unknown name.
 static func mesh(model_name: String) -> ArrayMesh:
-	if _meshes.has(model_name):
-		return _meshes[model_name] as ArrayMesh
+	var key := _key(model_name)
+	if _meshes.has(key):
+		return _meshes[key] as ArrayMesh
+	if key != model_name:
+		_meshes[key] = TableWare.mesh(model_name)
+		return _meshes[key] as ArrayMesh
 	var m := model(model_name)
 	if m.is_empty():
 		return null

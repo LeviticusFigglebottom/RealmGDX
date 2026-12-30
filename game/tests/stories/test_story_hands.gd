@@ -34,7 +34,7 @@ func _line(at: String) -> Dictionary:
 		"mark": {"at": "green", "off": [1.0, 1.0], "prop": "crate", "prompt": "p", "title": "t", "look": "l"}}
 	var st := {}
 	for i in range(1, 4):
-		st["s%d" % i] = {"act": i, "at": "green", "who": "a", "title": "T%d" % i, "body": "{a} speaks of it.", "journal": "go to {a}",
+		st["s%d" % i] = {"act": i, "at": "green", "who": "a", "title": "T%d" % i, "body": "{a} speaks of it.", "journal": "go to {a}", "task": "speak with {a}",
 			"choices": [{"id": "on", "text": "On", "next": "s%d" % (i + 1) if i < 3 else "end:one"}]}
 	(st["s1"]["choices"] as Array).append({"id": "no", "text": "No", "next": "end:refused"})
 	(st["s3"]["choices"] as Array).append({"id": "two", "text": "Two", "next": "end:two"})
@@ -74,8 +74,8 @@ func _run() -> void:
 		var ways: Array = vs.works(p.v).filter(func(w: Dictionary) -> bool: return String(w["line"]) == lid)
 		var pin := MapKnowledge.of(p.v.session).mark_of(0, "story:" + lid)
 		var a := ValleyStories.anchor_pos(at)
-		_gate("SH1", errs.is_empty() and said.contains("Good, says") and ways.size() == 1 and String(row["where"]) == StoryEngine.where_name(at) and String(row["why"]).contains("0 of %d" % int(WORK[at]["n"]))
-			and (pin.get("pos", []) as Array) == [roundi(a.x), roundi(a.z)], "%s: said, and the way leads to the work" % at, [errs, said.left(80), row["where"], row["why"], pin.get("pos", [])])
+		_gate("SH1", errs.is_empty() and said.contains("Good, says") and ways.size() == 1 and String(row["where"]) == StoryEngine.where_name(at) and String(row["task"]).contains("0 of %d" % int(WORK[at]["n"]))
+			and (pin.get("pos", []) as Array) == [roundi(a.x), roundi(a.z)], "%s: said, and the way leads to the work" % at, [errs, said.left(80), row["where"], StoryEngine.goal_words(row["title"], row["task"], row["spot"], row["why"]), pin.get("pos", [])])
 		if ways.is_empty():
 			continue
 		var renown := int(e._slot(0)["renown"])

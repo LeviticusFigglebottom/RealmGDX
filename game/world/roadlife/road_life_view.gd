@@ -219,6 +219,8 @@ func _rig_id(b: Body, i: int) -> String:
 
 
 func _look_person(b: Body, i: int) -> Dictionary:
+	if b.party.has("look"):                    # somebody of a village, who looks the same there
+		return b.party["look"]
 	var pid := absi(int(b.party.get("id", 0))) * 8 + i
 	return {
 		person_seed = world_seed * 7919 + pid,

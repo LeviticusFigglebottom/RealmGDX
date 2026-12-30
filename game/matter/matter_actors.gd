@@ -333,7 +333,9 @@ func _harm(b: Dictionary, amount: float, kind: StringName, cause: Dictionary, in
 	b.by_kind[kind] = float(b.by_kind.get(kind, 0.0)) + amount
 	b.last_cause = {agent = agent, act = act, kind = kind, instruments = instruments, time = time}
 	if damage_sink.is_valid():
-		damage_sink.call(b.id, amount, kind, b.last_cause)
+		var taken: Variant = damage_sink.call(b.id, amount, kind, b.last_cause)
+		if taken is bool and not taken:       # the vitals' owner took no harm: nobody is told of any
+			return
 	if track_hp:
 		b.hp = float(b.hp) - amount
 		if float(b.hp) <= 0.0:

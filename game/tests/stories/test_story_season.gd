@@ -37,7 +37,7 @@ func _gate(id: String, ok: bool, what: String, detail: Variant = "") -> void:
 func _short(id: String, family: String) -> Dictionary:
 	var st := {}
 	for i in range(1, 4):
-		st["s%d" % i] = {"act": i, "at": "green", "who": "a", "title": "T%d" % i, "body": "{a} speaks of it.", "journal": "go to {a}",
+		st["s%d" % i] = {"act": i, "at": "green", "who": "a", "title": "T%d" % i, "body": "{a} speaks of it.", "journal": "go to {a}", "task": "speak with {a}",
 			"choices": [{"id": "on", "text": "On", "next": "s%d" % (i + 1) if i < 3 else "end:one"}]}
 	(st["s1"]["choices"] as Array).append({"id": "no", "text": "No", "next": "end:refused"})
 	(st["s3"]["choices"] as Array).append({"id": "two", "text": "Two", "next": "end:two"})
@@ -257,9 +257,9 @@ func _run() -> void:
 	by_word._begin_run(snap, 0, "t_hands", d0, long)
 	var passed := by_word.choose(0, "t_hands", "on")
 	_gate("SS09", StoryEngine.validate_line(line9).is_empty() and StoryEngine.validate_line(bad9).size() >= 2 and bool(said9["ok"]) and bool(said9["hands"]) and (said9["effects"] as Array).is_empty()
-		and String(j9["why"]).contains("0 of 2") and String(j9["where"]) == StoryEngine.where_name("terraces") and (first["over"] as Dictionary).is_empty() and bool(twice["hands"]) and at9 == "terraces"
+		and String(j9["task"]).contains("0 of 2") and String(j9["where"]) == StoryEngine.where_name("terraces") and (first["over"] as Dictionary).is_empty() and bool(twice["hands"]) and at9 == "terraces"
 		and String(last9["say"]).begins_with("Two") and not String(last9["say"]).contains("{") and bool((last9["over"] as Dictionary).get("ok", false)) and String(k9.run_of(0, "t_hands")["stage"]) == "s2"
 		and none9.is_empty() and k9.next_at(k9.run_of(0, "t_hands")) == "green" and String(passed["next"]) == "s2",
-		"work he does with his own hands: said, done piece by piece, through a save, once; the bots pass it by word", [said9, j9["why"], first, last9, StoryEngine.validate_line(line9), StoryEngine.validate_line(bad9)])
+		"work he does with his own hands: said, done piece by piece, through a save, once; the bots pass it by word", [said9, j9["task"], first, last9, StoryEngine.validate_line(line9), StoryEngine.validate_line(bad9)])
 	print("SUMMARY %d/%d" % [checks - fails, checks])
 	quit(fails)

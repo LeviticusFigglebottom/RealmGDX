@@ -51,7 +51,12 @@ static func speaker(store: Object, id: int) -> Dictionary:
 		health = "dying"
 	elif int(p.health) < 160:
 		health = "hurt"
-	var amb: Dictionary = (p.ambitions as Array)[0]
+	# What the town's own days move on (PeopleAmbitions) comes before a want that is only said; the guild seat has words of its own.
+	var after: Array = PeopleAmbitions.of(store, id).filter(func(a: Dictionary) -> bool: return String(a["template"]) != "guild_seat")
+	var amb: Dictionary = after[0] if not after.is_empty() else {}
+	var wanted := String(amb.get("want", ""))
+	if wanted == "" or ambition_rival(store, id) != "" or String(store.get_meta(&"town_seat", "")) == String(ex.get("key", "-")):
+		wanted = _want(store, id, String(ex.get("key", "")), String(store.token(int(p.role))))
 	return {
 		"id": id, "name": store.display_name(id), "first": store.first_name(id), "epithet": "",
 		"role": String(store.token(int(p.role))), "traits": (p.traits as Array).duplicate(), "mood": int(p.mood),
@@ -59,8 +64,8 @@ static func speaker(store: Object, id: int) -> Dictionary:
 		"faith": String(store.token(int(p.faith))), "culture": int(p.culture), "wealth_tier": tier,
 		"age_band": String(ex.get("age_band", "adult")), "sex": ["f", "m", "x"][clampi(int(p.sex), 0, 2)],
 		"health": health, "drunk": drunk, "employer": int(p.employer), "liege": int(p.liege),
-		"ambition": {"template": int(amb.template), "target": ""}, "ambition.target": _want(store, id, String(ex.get("key", "")), String(store.token(int(p.role)))), "ambition_rival": ambition_rival(store, id),
-		"ambition_flags": [], "household.size": 3, "household.food_days": 12,
+		"ambition": {"template": String(amb.get("template", "")), "target": wanted}, "ambition.target": wanted, "ambition_rival": ambition_rival(store, id),
+		"ambition_flags": ["blocked"] if bool(amb.get("blocked", false)) else [], "household.size": 3, "household.food_days": 12,
 		"is_companion": (int(p.flags) & E.P_COMPANION) != 0, "fame": float(p.fame) / 65536.0,
 		"infamy": float(p.infamy) / 65536.0, "kin_name": kin if kin != "" else "my old mother",
 		"secret_target": secret_target, "job": String(ex.get("job", "")),
@@ -331,10 +336,13 @@ static func fact(store: Object, holder: int, row: Dictionary, viewer: int, gramm
 		"victim": _who(store, holder, victim, viewer) if victim != 0 else String(store.names.get(int(ev.id), {}).get("name", "some poor soul")),
 		"target": _who(store, holder, target, viewer) if target != 0 else (whom if whom != "" else String(place.get("name", "the place"))),
 		"place": String(place.get("name", "these parts")), "place_role": String(place.get("role", "")),
-		"age_days": age_days, "hops": int(row.get("hops", 0)), "confidence": int(row.get("confidence", 255)),
+		"age_days": age_days, "hops": maxi(int(row.get("hops", 0)), 2 if kind_name in [&"AmbitionFulfilled", &"AmbitionThwarted"] and int(row.get("source", 0)) == agent else 0),   # ("word is Marta has a stall", not "Marta says Marta has")
+		"confidence": int(row.get("confidence", 255)),
 		"distortion": int(row.get("distortion", 0)), "source": store.first_name(int(row.get("source", 0))) if int(row.get("source", 0)) != 0 else "someone",
 		"magnitude": float(ev.magnitude) / 65536.0, "flags": flags, "about_player": viewer != 0 and agent == viewer,
 		"age_ago": days_ago_key(age_days), "season": season_at(store, int(ev.tick)),
+		"want_own": PeopleAmbitions.want(store, sub, target) if kind_name in [&"AmbitionFulfilled", &"AmbitionThwarted"] else "",
+		"want": PeopleAmbitions.want(store, sub, target, true) if kind_name in [&"AmbitionFulfilled", &"AmbitionThwarted"] else "",
 		"item": sub.replace("_", " ") if sub != "" else "purse", "good": sub if sub != "" else "drink",
 		"instrument_dramatic": "a cursed blade", "monstrous_trait": "smoke for breath", "far_place": "Mossby",
 		"victim_bond": "", "agent_id": agent, "victim_id": victim, "target_id": target,

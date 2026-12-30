@@ -4521,6 +4521,11 @@
    "collections": []
   },
   {
+   "id": "themes.people.ambitions",
+   "match": "themes/*/people/ambitions.json",
+   "collections": []
+  },
+  {
    "id": "themes.words.town",
    "match": "themes/*/words/town.json",
    "collections": []
@@ -5007,6 +5012,30 @@
    "id": "themes.towns.rhythm",
    "match": "themes/*/towns/rhythm.json",
    "collections": []
+  },
+  {
+   "id": "themes.towns.saved_for",
+   "match": "themes/*/towns/saved_for.json",
+   "collections": [
+    {
+     "path": "things",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "price"
+     ]
+    },
+    {
+     "path": "gifts",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "worth"
+     ]
+    }
+   ]
   },
   {
    "id": "themes.towns.sizes",

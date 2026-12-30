@@ -33,6 +33,7 @@
       "act": 1, "at": "fountain", "who": "pip",
       "title": "A Hand in Your Purse",
       "body": "A small cold hand is in your purse, and your hand is round its wrist. {pip} does not cry. {pip} does sums. \"Don't shout. If you shout, the watch comes, and the watch takes me to the guild, and the guild takes a finger. Guild's rule.\" A sniff. \"Or the Knife takes two. Knife's rule. I owe dues to both, see. Everyone in the back lane does. Ask the hammer man if you don't believe me.\"",
+      "task": "ask {pip} who takes money from the back lane",
       "journal": "A child cutpurse says the back lane pays dues to the guild and to the Knife both. The craftsman in the back lane will say the same.",
       "choices": [
         {"id": "ask", "text": "Let go. Which hammer man?", "hint": "You keep your purse. {pip} keeps the fingers.",
@@ -51,6 +52,7 @@
       "act": 1, "at": "cottage", "who": "smith",
       "title": "Two Rents",
       "body": "The shop door hangs by one hinge. {smith} is sweeping up a week's work. \"Guild dues on the first. Then the Knife's lads come on the second for 'rent'. Rent on what? I own the roof.\" The broom stops. \"I paid the guild this month. So.\" A nod at the floor. \"I can pay one or eat. I can't pay two. Somebody holds both purses, and I want to see the face on it.\"",
+      "task": "ask {smith} who collects the two rents",
       "journal": "{smith} pays the guild and the Knife and cannot pay both. The guild master at the realm hall collects the first rent.",
       "choices": [
         {"id": "look", "text": "I'll find out who holds the purses.", "hint": "Start at the top: the guild master.",
@@ -66,6 +68,7 @@
       "act": 1, "at": "hall", "who": "master",
       "title": "The Guild Master's Courtesy",
       "body": "{master} receives you on the hall steps, as if the steps were private property. Rings, good gloves, a voice like warm oil. \"The back lane? Dreadful. Lawless. That is why we keep dues: for order, for the widows' fund, for the lamps.\" There are no lamps in the back lane. \"Now. You look capable. Collect our dues down there for a month and I'll pay you better than the Knife would. We do want the same things, you and I.\"",
+      "task": "hear what work {master} has for you",
       "journal": "{master} offers you work collecting guild dues. The Knife meets people behind the Flagon at night.",
       "choices": [
         {"id": "work", "text": "Take the coin. Collect a month.", "harm": true, "hint": "Paid now. The back lane will know your face as a collector.",
@@ -86,6 +89,7 @@
       "act": 1, "at": "flagon", "wait_days": 1, "hours": "night", "who": "boss",
       "title": "Behind the Flagon",
       "body": "Night. Behind the Flagon the fence keeps a lamp low and {boss} keeps a stool by the barrels. \"Sit. No, the other stool, that one's for people I like.\" A grin with a gap in it. \"My mother says I should be nicer to new faces. So: nice. You've been asking about rents. I have a job for a curious face. {box}, behind the granary. Bring me the ledger inside. Keep the silver. I'm not greedy. I'm thorough.\"",
+      "task": "hear what {boss} wants from {box}",
       "journal": "{boss} wants the ledger from {box} behind the granary. Keep the silver, bring back the book.",
       "choices": [
         {"id": "job", "text": "I'll take the job.", "hint": "A break-in at night. If it goes wrong, the guild and the Knife both hunt you.",
@@ -102,6 +106,7 @@
       "act": 2, "at": "granary", "hours": "midnight", "who": "pip",
       "title": "The Strongbox",
       "body": "Midnight behind the granary. {pip} is a shadow with elbows. \"Back shutter's rotten. Box is under the counting desk. Two locks. Guard sleeps from the second bell, unless his wife's been at him.\" A pause. \"Funny thing. The Knife's lads never rob this house. Rob everyone else. Never this one.\" Inside, the dark smells of wax and money.",
+      "task": "break into {box} with {pip}",
       "journal": "Break into {box} behind the granary at night with {pip}, and take the ledger.",
       "choices": [
         {"id": "crack", "text": "Do it quietly.", "harm": true, "hint": "A real risk. Knowing the ledger's hand or a willing lookout helps.",
@@ -119,6 +124,7 @@
       "act": 2, "at": "cottage", "hours": "night", "who": "boss",
       "title": "The Back Lane, After Dark",
       "body": "No moon. The back lane is narrow enough to touch both walls. {boss} steps out of a doorway with two shapes behind, sounding sad. \"I do my own collecting when it's personal. My mother says it builds character.\" A short knife turns, so the window-light runs along it. \"You can give me what you've got, or I can take it, and then I'll have to tell her I was rude.\"",
+      "task": "meet {boss}, and be ready to fight",
       "journal": "{boss} waits for you in the back lane at night.",
       "choices": [
         {"id": "fight", "text": "Fight. Here.", "hint": "Win and the ledger is yours to read. Lose and you wake in the lock-up.",
@@ -135,6 +141,7 @@
       "act": 2, "at": "cottage", "wait_days": 1, "who": "smith",
       "title": "Two Columns, One Hand",
       "body": "{smith} reads by a stub of tallow, mouth moving. Then the ledger goes down flat. \"Guild dues, this column. Knife's rent, that one. Same hand. Same box.\" A thick finger slides down. \"And here. 'The reeve, for patience.' Paid by the guild on the first. Paid by the Knife on the second.\" One laugh, without any fun in it. \"One purse. They just charge us twice for the pleasure of being robbed.\"",
+      "task": "decide with {smith} who sees the ledger",
       "journal": "The ledger shows the guild and the Knife are one purse, and the reeve is paid by both. Decide who sees it.",
       "choices": [
         {"id": "master", "text": "Take it to the guild master.", "hint": "The guild survives by cutting off the Knife. Prices will climb.",
@@ -154,6 +161,7 @@
       "act": 2, "at": "highroad", "who": "reeve",
       "title": "The Lock-Up",
       "body": "The lock-up behind the road-watch smells of old straw. {reeve} sits outside your bars on an upturned bucket. \"I'm not wicked. I'm tired. My roof leaks. My daughter wants a dowry.\" A sigh. \"Everyone pays me. The guild on the first, the Knife on the second. I keep a copy of both books, for when they turn on me.\" A look at your purse. \"You could pay me on the third.\"",
+      "task": "talk your way out of {reeve}'s lock-up",
       "journal": "{reeve} has you in the lock-up, and a copy of the ledger that pays the reeve.",
       "choices": [
         {"id": "bribe", "text": "Pay up. Out, with the copy.", "hint": "A bribe on your name, and the reeve's copy in your hand.", "cost": 60,
@@ -172,6 +180,7 @@
       "act": 3, "at": "hall", "wait_days": 1, "who": "master",
       "title": "The Guild's Offer",
       "body": "{master} reads two pages and closes the book gently, like a coffin. \"Of course it's one purse. Who else could keep order down there? Violence is a service. We bought the best.\" The gloves come off, finger by finger. \"But a partner who gets this sloppy is a partner who swings. Give me the book. I hand {boss} to the reeve, the guild cleans the lanes, and you are paid. Prices will rise. Order is not cheap.\"",
+      "task": "answer {master}'s offer about {knife}",
       "journal": "{master} will break the Knife in return for the ledger.",
       "choices": [
         {"id": "deal", "text": "Take the deal. Break the Knife.", "hint": "Safer streets, a guild monopoly, and higher prices for everyone.",
@@ -188,6 +197,7 @@
       "act": 3, "at": "flagon", "wait_days": 1, "who": "boss",
       "title": "The Knife's Offer",
       "body": "Behind the Flagon {boss} has two stools out, and both are for friends. \"So you know. The guild's my mother's other child, you could say. The guild does the talking. I do the rest.\" A coin goes to the teeth, picking. \"I'm tired of splitting. Give me that book, or what's in your head, and I'll eat the guild whole. Bread for half. Rent for everybody. Safe as houses, if you pay for the house.\"",
+      "task": "answer {boss}'s offer about {guild}",
       "journal": "{boss} will swallow the guild with your help. Or you could try your own luck.",
       "choices": [
         {"id": "deal", "text": "Shake on it. Eat the guild.", "hint": "Cheap goods and protection money. The lanes will be afraid.",
@@ -205,6 +215,7 @@
       "act": 3, "at": "hall", "wait_days": 1, "who": "lord",
       "title": "The Lord's Justice",
       "body": "{lord} hears you at the hall door, cup in hand. \"In my {home}? Impossible. I rule {home}. I should know if someone else did.\" Reading. That face works through surprise, insult, and appetite. \"The reeve sits on the assize. If the reeve judges this, the paymasters walk. If I sit, I want witnesses, not stories.\" Behind, {reeve} is pretending to read a wall.",
+      "task": "bring your case before {lord}",
       "journal": "Bring the guild and the Knife before {lord}. The reeve will try to bend the trial.",
       "choices": [
         {"id": "witness", "text": "Pay the lanes to stand up and swear.", "hint": "Frightened people speak if they can afford a week off work.", "cost": 80,
@@ -221,6 +232,7 @@
       "act": 3, "at": "green", "wait_days": 1, "hours": "noon", "who": "smith",
       "title": "Noon on the Green",
       "body": "The green is full. {smith} stands on a cart with the ledger open, reading names and sums in a flat voice until people stop talking. Weavers. Bakers. {pip}, on a wall, mouthing the numbers. At the back, {boss}'s lads, very still. \"One purse,\" says {smith}. \"So one answer. We stop paying. All of us, same day. They can't break every door.\" A look at you. \"Can they?\"",
+      "task": "stand by {smith} when the ledger is read out",
       "journal": "{smith} reads the ledger to {home} on the green. The lanes could stand together.",
       "choices": [
         {"id": "commune", "text": "Climb up on the cart too.", "hint": "The lanes run themselves. The Knife's men will remember your face.",

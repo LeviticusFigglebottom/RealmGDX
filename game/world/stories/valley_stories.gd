@@ -245,7 +245,7 @@ func _call_out(lv: Node) -> void:
 
 
 ## The journal (the J screen's Active and Settled tabs): an open line is a quest "story:<line>" whose objective is
-## the current meeting (who, where, why) and whose notes grow by one line a stage; an ending settles it; a line put
+## the current meeting (what he is to do, where, at what hour, why) and whose notes grow by one line a stage; an ending settles it; a line put
 ## aside is marked moot. A lead is not in the journal: it is a person you have not yet spoken to.
 func _tell(lv: Node, e: StoryEngine, slot: int) -> void:
 	var session: Object = lv.get(&"session")
@@ -265,8 +265,7 @@ func _tell(lv: Node, e: StoryEngine, slot: int) -> void:
 				(accepted[qid] as Dictionary)["objective"] = String(j["why"])
 			continue
 		var key := "%s:%s:%s" % [String(j["line"]), String(j["stage"]), state]
-		var obj := StoryEngine.word("journal.line", {"title": String(j["title"]), "who": String(j["who"]), "where": String(j["where"]),
-			"when": when_words(int(j.get("waiting_days", 0))), "why": String(j["why"])})
+		var obj := StoryEngine.goal_words(String(j["title"]), String(j["task"]), String(j["spot"]), String(j["why"]))
 		if _told.has(key):
 			# play: the objective counts the days of a wait down (the goal line says when, not only where)
 			if state == "active" and accepted.has(qid) and String((accepted[qid] as Dictionary).get("status", "")) == "active":
@@ -710,7 +709,7 @@ func marks(lv: Node) -> Array:
 	var e := _engine(lv)
 	if e == null or AwayTown.is_away(lv):
 		return []
-	var out := e.marks_left()
+	var out := e.marks_left() + WishPleas.marks_left(lv)      # and what the townspeople's own wishes have come to
 	for m: Dictionary in out:
 		var a := anchor_pos(String(m["at"]))
 		m["pos"] = Vector3(a.x + float(m["off"][0]), 0.0, a.z + float(m["off"][1]))
@@ -803,7 +802,7 @@ func card_spec(lv: Node) -> Dictionary:
 	var def := StoryEngine.line(line_id)
 	if bool(_ctx.get("mark", false)):
 		var mk := _mark_of(lv, line_id)
-		return {"title": String(mk.get("title", "")), "subtitle": String(def.get("title", "")), "body": String(mk.get("look", "")),
+		return {"title": String(mk.get("title", "")), "subtitle": String(mk.get("of", def.get("title", ""))), "body": String(mk.get("look", "")),
 			"choices": [_choice("close", StoryEngine.word("leave"))], "show_hints": true}
 	var which := String(_ctx.get("after", ""))
 	if which != "" and not run.is_empty():
@@ -949,13 +948,47 @@ func _moved_on(lv: Node, line_id: String, at_before: String, res: Dictionary) ->
 			var j := next_words(spk, ncast, where, when_words(wait_left))
 			var ways: Array = [_choice("close", StoryEngine.word("leave"))]
 			var al: Dictionary = nst.get("along", {})
-			if not al.is_empty() and wait_left > 0:
+			var mins := e.minutes_to_meeting(nrun)
+			if not al.is_empty() and mins > 0:
+				# his own time first, and said as plainly what the other way takes from him (the lead, 30 December)
 				_ctx["along"] = true
-				ways.push_front(_choice("story:along", e.fmt(slot, nrun, String(al["text"])), StoryEngine.word("along_hint_one") if wait_left == 1 else StoryEngine.word("along_hint", {"days": wait_left})))
+				ways = [_choice("close", StoryEngine.word("stay_until"), StoryEngine.word("stay_hint", {"where": where.left(1).to_upper() + where.substr(1), "when": when_words(wait_left)})),
+					_choice("story:along", e.fmt(slot, nrun, String(al["text"])), along_words(e.now_min, mins, lapses(lv, e, slot, line_id, mins)))]
 			_card.present({"title": String(StoryEngine.line(line_id).get("title", "")), "body": (note + "\n\n" if note != "" else "") + j,
 				"choices": ways, "show_hints": true})
 	sync(lv)
 	return res
+
+
+## What going along takes from him: the hours that pass at once, and what of his own runs out in them.
+static func along_words(from_min: int, mins: int, lost: Array[String]) -> String:
+	var h0 := posmod(from_min, StoryEngine.TICKS_PER_DAY) / 60.0
+	var nights := (from_min + mins) / StoryEngine.TICKS_PER_DAY - from_min / StoryEngine.TICKS_PER_DAY
+	var part := "both"
+	if mins <= 16 * 60:
+		part = "night" if nights > 0 or h0 < 5.0 else "day"
+	var out := StoryEngine.word("along_gone." + part)
+	if not lost.is_empty():
+		out += " " + StoryEngine.word("along_lost", {"things": StoryEngine.word("along_and").join(lost)})
+	return out
+
+
+## The titles of what he has taken on (notices of the board, his other stories) that will be settled without him within `mins`.
+static func lapses(lv: Node, e: StoryEngine, slot: int, line_id: String, mins: int) -> Array[String]:
+	var out: Array[String] = []
+	var till := (e.now_min + mins) / StoryEngine.TICKS_PER_DAY
+	for lid: String in e.runs(slot):
+		var run: Dictionary = e.runs(slot)[lid]
+		if lid != line_id and String(run.get("state", "")) == "active" and int(run.get("clock_due", -1)) >= 0 and int(run["clock_due"]) <= till:
+			out.append(String(StoryEngine.line(lid).get("title", "")))
+	var s: Object = lv.get(&"session")
+	var board: Object = s.get(&"quest_board") as Object if s != null else null
+	if board != null:
+		for n: Dictionary in board.call(&"notices", slot):
+			if bool(n.get("accepted", false)) and String(n.get("source", "")) != "story" and String(n.get("clock", "")) != "" and int(n.get("days_remaining", -1)) >= 0 \
+					and int(n["days_remaining"]) * StoryEngine.TICKS_PER_DAY < mins:
+				out.append(String(n.get("title", "")))
+	return out.slice(0, 3)
 
 
 ## He goes with the line's people to its next meeting (a march, a night in the tent) instead of waiting for its day in town:

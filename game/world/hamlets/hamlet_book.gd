@@ -16,7 +16,7 @@ const SUB_NAME := "hamlets"
 const SCHEMA_VERSION := 1
 const DATA_REL := "hamlets/matters.json"
 const QUEST := "hamlet:"
-const GOAL_MAX := 80                # of a step's reason: with who and where before it the goal line holds 96 (ValleyFirstHour.whole)
+const GOAL_MAX := 70                # of a step's "why", the deed the goal line names: with the place and the hour the plate holds it
 const LEFT := "left"
 const TRACE := "trace"
 const HANDS := "hands"             # the step of work he does himself (a way's `hands`)
@@ -188,11 +188,11 @@ static func hours_of(r: Dictionary, rec: Dictionary) -> Array:
 ## {} when the hamlet's trade has no matter, or it has no neighbour, no place or nobody in it.
 func begin(slot: int, ctx: Dictionary) -> Dictionary:
 	var rec: Dictionary = ctx["rec"]
-	var hid := String(rec["hamlet_id"])
+	var hid := String(ctx.get("hid", rec["hamlet_id"]))      # (the road's own matter has an id beside the village's: RoadCompany)
 	var have := run_of(slot, hid)
 	if not have.is_empty():
 		return have
-	var m := matter_of_trade(String(rec["trade"]))
+	var m := matter_of_trade(String(ctx.get("trade", rec["trade"])))
 	var other: Dictionary = ctx.get("other", {})
 	var place: Dictionary = ctx.get("place", {})
 	if m.is_empty() or other.is_empty() or place.is_empty() or planted_nothing:
@@ -338,6 +338,8 @@ static func hint(run: Dictionary) -> String:
 
 ## Whether what lies outside is to be found: somebody has spoken of the place.
 static func trace_open(run: Dictionary) -> bool:
+	if has(run, "came") or has(run, "alone") or bool(hands(run).get("walk", false)):      # nobody sits by the road any more
+		return false
 	return open(run) and ((def(run)["trace"] as Dictionary).get("needs", []) as Array).all(func(m: String) -> bool: return has(run, m))
 
 
@@ -439,26 +441,45 @@ static func goal(run: Dictionary) -> Dictionary:
 
 ## The one of its village with whom it begins: the last row of the goal, which holds when he knows nothing yet.
 static func first_of(run: Dictionary) -> String:
-	return String((def(run)["goal"] as Array).back()["who"])
+	for i in range((def(run)["goal"] as Array).size() - 1, -1, -1):
+		var who := String(def(run)["goal"][i]["who"])
+		if (run["people"] as Dictionary).has(who):
+			return who
+	return ""
 
 
-static func objective(run: Dictionary) -> String:
+## What he is to do, where, and by when: "Halafell, north-west of here: ask Klaaven who cuts the nets, before six in the evening."
+## `dir`: the way there from where he stands, "" when he is there. `hour`: the clock's, below 0 when nobody has asked it.
+static func objective(run: Dictionary, dir := "", hour := -1.0) -> String:
 	var g := goal(run)
 	if g.is_empty():
 		return ""
 	var a := args(run)
 	a["why"] = g["why"]
+	a["way"] = word("goal_way", {"dir": dir}) if dir != "" else ""
 	if String(g["who"]) == TRACE:
 		return word("objective_trace", a)
 	if String(g["who"]) == HANDS:
 		var h := hands(run)
+		if bool(h.get("walk", false)):
+			return word("objective_walk", a)
 		var by := {"here": a["village"], "other": a["other"], "trace": a["place"]}
 		a.merge({"place": by[h["at"]], "done": h["done"], "all": int(h["n"])}, true)
 		return word("objective_hands", a)
 	var p: Dictionary = run["people"][String(g["who"])]
-	a["who"] = a[String(g["who"])]
 	a["where"] = a["other"] if int(p["far"]) == 1 else a["village"]
+	a["when"] = when_out(p["hours"], hour)
 	return word("objective", a)
+
+
+## The hours in which somebody is out of doors, told from now: ", before six in the evening", and once they have gone in
+## ", after seven in the morning".
+static func when_out(hours: Array, hour := -1.0) -> String:
+	var from := int(hours[0][0])
+	var to := int(hours.back()[1])
+	if hour < 0.0 or word("clock_%d" % from) == "" or word("clock_%d" % to) == "":
+		return word("goal_by_day")
+	return word("goal_till", {"to": word("clock_%d" % to)}) if hour >= from and hour < to else word("goal_from", {"from": word("clock_%d" % from)})
 
 
 # ------------------------------------------------------------------ what hangs on the board at home
@@ -543,8 +564,9 @@ static func errand_text(e: Dictionary, key: String) -> String:
 	return t.left(1).to_upper() + t.substr(1) if key == "offer" else t
 
 
-static func errand_objective(e: Dictionary) -> String:
-	return word("errand_objective", {"who": e["name"], "village": e["v"]["village"], "why": errand_text(e, "why")})
+static func errand_objective(e: Dictionary, dir := "", hour := -1.0) -> String:
+	return word("errand_objective", {"village": e["v"]["village"], "way": word("goal_way", {"dir": dir}) if dir != "" else "", "why": errand_text(e, "why"),
+		"when": when_out(e["hours"], hour)})
 
 
 func errand_by_quest(slot: int, qid: String) -> Dictionary:
@@ -578,7 +600,28 @@ static func after(run: Dictionary, day: int) -> Dictionary:
 	if String(run.get("state", "")) != "ended" or since < int(rule("after_days")) or since > int(rule("after_days") + rule("after_for")):
 		return {}
 	var w: Dictionary = end_of(run).get("week", {})
-	return {"role": String(w["who"]), "say": text_of(run, w["say"]), "give": int(w.get("give", 0))} if not w.is_empty() else {}
+	var g: Dictionary = w.get("gift", {})         # a thing instead of the coin (TownSavedFor.give), with its own words
+	return {"role": String(w["who"]), "say": text_of(run, w["say"]), "give": int(w.get("give", 0)), "gift": {} if g.is_empty() else {"id": String(g["id"]),
+		"sid": String(run["other_sid" if String(g.get("in", "here")) == "other" else "sid"]).to_int(), "by": String(args(run).get(String(g.get("by", "")), "")), "say": text_of(run, g["say"])}} if not w.is_empty() else {}
+
+
+## Whoever never comes round again after the end (`ever`: one who lies on, one he has made an enemy of): what `role` says to him on `day`,
+## the next of their lines each day they meet, the last of them for good. "" for anybody else, and while a word of the week is due.
+static func ever(run: Dictionary, role: String, day: int) -> String:
+	var ev: Dictionary = end_of(run).get("ever", {}) if over(run) else {}
+	if role == "" or String(ev.get("who", "")) != role:
+		return ""
+	var at: Array = run.get("ever", [-1, -1])             # [which line, on what day]
+	if int(at[1]) != day:
+		at = [mini(int(at[0]) + 1, (ev["say"] as Array).size() - 1), day]
+		run["ever"] = at
+	return fill(run, String((ev["say"] as Array)[int(at[0])]))
+
+
+## The one whose door and talk stay shut to him after the end: {key, name, far}, {} for none.
+static func shut(run: Dictionary) -> Dictionary:
+	var ev: Dictionary = end_of(run).get("ever", {}) if over(run) else {}
+	return (run["people"] as Dictionary).get(String(ev.get("who", "")), {}) if bool(ev.get("shut", false)) else {}
 
 
 ## The props before the workhouse of the hamlet `rec_id`, as the data has them.
@@ -639,7 +682,7 @@ func bidden(slot: int, day: int) -> Dictionary:
 				out.get_or_add(String(t["key"]), t["hours"])
 		for role: String in (run["people"] as Dictionary):
 			var p: Dictionary = run["people"][role]
-			if role in gone:
+			if role in gone or (role == "carrier" and open(run)):      # (out on the road: nobody meets them at home meanwhile)
 				out[String(p["key"])] = [[0, 24, "home", String(p["home"])]]
 			elif (not over(run) or role == has_word) and not (out.has(String(p["key"])) and away(out[String(p["key"])])):
 				out[String(p["key"])] = p["hours"]
@@ -676,7 +719,7 @@ static func validate(d: Dictionary, props: Array = []) -> Array[String]:
 			errs.append("%s: nobody of the neighbour village is in it" % id)
 		if not ends.has(LEFT):
 			errs.append("%s: doing nothing is no end" % id)
-		if not String(m.get("arrive", "")).contains("{%s}" % String((m["goal"] as Array).back()["who"])):
+		if not String(m.get("arrive", "")).contains("{%s}" % String((m["goal"] as Array).back()["who"])) and not bool(m.get("road", false)):
 			errs.append("%s: nobody by name meets him as he arrives" % id)
 		var given := {"poor": 1, "rich": 1}
 		for role: String in people:
@@ -701,7 +744,7 @@ static func validate(d: Dictionary, props: Array = []) -> Array[String]:
 			if w.has(HANDS):
 				var h: Dictionary = w[HANDS]
 				worked += 1
-				if (h.get("steps", []) as Array).size() != int(h.get("n", 0)) or not h.has_all(["begin", "prompt", "why", "model"]) or not (String(h.get("at", "")) in ["here", "other", TRACE]) or w.has("cost") or w.has("pay"):
+				if (h.get("steps", []) as Array).size() != int(h.get("n", 0)) or not h.has_all(["begin", "prompt", "why", "model"]) or not (String(h.get("at", "")) in ["here", "other", TRACE] or bool(h.get("walk", false))) or w.has("cost") or w.has("pay"):
 					errs.append("%s: the work of way %s is not whole" % [id, w["id"]])
 				if not props.is_empty() and not props.has(String(h.get("model", ""))):
 					errs.append("%s: no prop %s" % [id, h.get("model", "")])
@@ -734,11 +777,17 @@ static func validate(d: Dictionary, props: Array = []) -> Array[String]:
 		for step: Dictionary in m["goal"]:
 			if String(step["why"]).length() > GOAL_MAX:
 				errs.append("%s: too long for the goal line: %s" % [id, step["why"]])
-		if not (m["goal"] as Array).any(func(r: Dictionary) -> bool: return String((people.get(String(r["who"]), {}) as Dictionary).get("in", "")) == "other"):
+			if String(step["who"]) != TRACE and not String(step["why"]).contains("{%s}" % String(step["who"])):
+				errs.append("%s: the goal line does not say whom to speak with: %s" % [id, step["why"]])
+		# (The road's own begins with somebody of the neighbour village: he need not go there for them.)
+		if not bool(m.get("road", false)) and not (m["goal"] as Array).any(func(r: Dictionary) -> bool: return String((people.get(String(r["who"]), {}) as Dictionary).get("in", "")) == "other"):
 			errs.append("%s: no step leads into the neighbour village" % id)
 		var looks := {}
 		for e: String in ends:
 			var ed: Dictionary = ends[e]
+			var gift: Dictionary = (ed.get("week", {}) as Dictionary).get("gift", {})
+			if not gift.is_empty() and (SavedFor.thing(String(gift.get("id", ""))).is_empty() or not gift.has("say") or not people.has(String(gift.get("by", ed["week"]["who"]))) or int(ed["week"].get("give", 0)) <= 0):
+				errs.append("%s/%s: the thing it is thanked with is none, has no words, or no sum in its place" % [id, e])
 			if e != LEFT and not by_word.has(e):
 				errs.append("%s: no way leads to %s" % [id, e])
 			if e != LEFT:
@@ -748,6 +797,10 @@ static func validate(d: Dictionary, props: Array = []) -> Array[String]:
 			for k: String in ["sum", "look", "greet", "bark", "folk", "other", "road", "week"]:
 				if not ed.has(k):
 					errs.append("%s/%s: no %s" % [id, e, k])
+			if ed.has("ever"):
+				var ev: Dictionary = ed["ever"]
+				if not people.has(String(ev.get("who", ""))) or String(ev["who"]) in (ed.get("gone", []) as Array) or (ev.get("say", []) as Array).size() < 3:
+					errs.append("%s/%s: who never comes round is nobody there, or has fewer than three lines" % [id, e])
 			var sig := JSON.stringify(ed.get("look", []))
 			if looks.has(sig) or sig == JSON.stringify(m["sight"]):
 				errs.append("%s/%s: the village looks as it did" % [id, e])

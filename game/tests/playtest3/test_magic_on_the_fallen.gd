@@ -1,0 +1,163 @@
+extends "res://tests/playtest3/test_town_dead.gd"
+## What flies, burns and strikes from the sky does to the town's people, whoever they are and whether they stand or lie: a javelin
+## thrown, flame and storm (bolt and touch), a flame that sweeps an area. Nobody the evening needs and nobody young dies of it, and
+## nobody at all dies without the deed on his name and a body. By the player's own throws and casts.
+##   MF1  who lies there: Marta, a youth, a grown man, each of the four ways
+##   MF2  who stands, at the end of their strength
+##   MF3  PLANTED: a blow by hand at the grown man's body is still his death, so that MF1 could have seen one
+## Run: "$GODOT" --headless --path game --script res://tests/playtest3/test_magic_on_the_fallen.gd
+
+const WAYS := ["javelin", "flame", "storm", "wave"]
+var _met: Array = []
+
+
+func _run() -> void:
+	var j: Dictionary = await LJ.begin(self, "town_magic")
+	v = j.get("v")
+	if not bool(j.ok):
+		ok("MF0", false, "the journey opens", j.get("error"))
+		quit(1)
+		return
+	await _physics(20)
+	tf = v.town_fighters()
+	res = v.ai_director.residents
+	var who: Array = [res.agent("marta_quillfeather"), _agent(["rowan_ash"]), _agent(["harl_tenpenny", "dain_copper", "vela_loom", "tobble", "mags"])]
+	print("INFO they are %s" % [who.map(func(a: ValleyResidents.Agent) -> String: return "nobody" if a == null else "%s, %s" % [a.key, a.age])])
+	for a: ValleyResidents.Agent in who:
+		if a == null:
+			ok("MF1", false, "all three are out of doors")
+			continue
+		_blade()
+		a.pos = _open_ground(a.pos)          # off the wall
+		await _physics(6)
+		if not await _fell(a):
+			ok("MF1", false, "struck down", a.key)
+			continue
+		await _physics(60)
+		for way: String in WAYS:
+			await _strike_with(way, a, "MF1", "lies there")
+	var man: ValleyResidents.Agent = who[2]
+	if man != null and _lives(man.key):
+		for way: String in WAYS:
+			var f: Dictionary = tf.row_of(man.key).get("f", {})
+			if f.is_empty():
+				ok("MF2", false, "he is still in the fight", way)
+				break
+			if String(f["state"]) == "floored":
+				(f["actor"] as RigActor).get_up(1.0)
+				f["state"] = "idle"
+			f["hp"] = 1.0
+			f["meant"] = true
+			_shift(f, _open_ground(f["pos"]) - (f["pos"] as Vector3))
+			man.pos = f["pos"]
+			await _physics(40)
+			await _strike_with(way, man, "MF2", "stands")
+		_blade()
+		await _physics(6)
+		if String(tf.row_of(man.key).get("f", {}).get("state", "")) != "floored":
+			print("INFO brought down again: %s" % await _fell(man))
+		await _physics(60)
+		print("INFO in his hand: %s; needed for '%s'" % [v.fight_archetype(0), tf.dead.needed_by(man.key)])
+		await _answered()
+		await _cuts(man, 5)
+		ok("MF3", not _lives(man.key) and _kills().size() == 1 and tf.dead.fallen().has(man.key), "PLANTED: the blade over him is his death, with the deed and a body", [_kills().size(), tf.dead.fallen().keys()])
+	LJ.finish(self, j)
+	print("MAGIC ON THE FALLEN: %d failed" % fails)
+	quit(1 if fails > 0 else 0)
+
+
+## The nearest place to `at` with three metres free on every side.
+func _open_ground(at: Vector3) -> Vector3:
+	var space := v.player_actor.get_world_3d().direct_space_state
+	for k in 200:
+		var p := res.places.ground(Vector2(at.x, at.z) + Vector2.from_angle(k * 2.4) * sqrt(k) * 1.2)
+		var free := absf(p.y - at.y) < 1.5
+		for i in 12:
+			for up: float in [0.5, 1.3]:
+				var from := p + Vector3.UP * up
+				free = free and space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + Vector3(sin(i * TAU / 12.0), 0.0, cos(i * TAU / 12.0)) * 3.0, HitSweeper.WORLD_LAYER)).is_empty()
+		if free:
+			return p
+	print("INFO no open ground near him")
+	return at
+
+
+func _blade() -> void:
+	v.action_equip_weapon_in_slot(1, "arming_sword")
+	v.action_select_weapon_slot(1)
+
+
+func _javelin(g: Variant) -> void:
+	var it := GearMaker.make(g.ledger.data, "wpn.thrown.javelin", GearMaker.context(v.session, 0, "middling", 900 + randi() % 5000))
+	g.take_new(it, false)
+	g.equip(it.item_id)
+
+
+func _strike_with(way: String, a: ValleyResidents.Agent, id: String, how: String) -> void:
+	var g := v.valley_gear.gear
+	if way == "javelin":
+		_javelin(g)
+	else:
+		v.action_equip_weapon_in_slot(1, "spell_staff")
+		v.action_select_weapon_slot(1)
+	await _physics(6)
+	var before := _kills().size()
+	var harm: Array = []
+	var ear := func(h: Dictionary) -> void:
+		if String(h.get("target_id", "")) == TownFighters._id(a.eid):
+			harm.append(h.get("source", ""))
+	v.combat_encounters.combat_hit.connect(ear)
+	_met = []
+	SpellField.of(v).last = {}
+	var went: Array = []
+	var ends: Array = ["bolt", "touch"] if way in ["flame", "storm"] else ["one", "two"]
+	for part: String in ends:
+		var r := tf.row_of(a.key)
+		if r.is_empty():
+			break
+		r["last_at"] = tf._t
+		if String(r["f"]["state"]) == "floored":
+			r["f"]["state_t"] = 0.0
+		var at := _lies(a) if String(r["f"]["state"]) == "floored" else a.pos + Vector3.UP * 1.1
+		if String(r["f"]["state"]) != "floored":
+			at = (r["f"]["pos"] as Vector3) + Vector3.UP * 1.1
+		await _before(at, 1.4 if part == "touch" else 2.6)
+		var w := v._valley_spells().will_of(v.player_actor.actor_id)
+		w["cur"] = float(w["max"])
+		var out := {}
+		match way:
+			"javelin":
+				if part == "two":
+					_javelin(g)
+					await _physics(4)
+				out = v.action_throw(true)
+			"wave":
+				var sp := v._valley_spells()
+				if sp.spellbook_of(0).is_empty():
+					if sp.m9_bridge != null:
+						sp.m9_bridge.book_gate = Callable()          # as somebody who has learnt the shape
+					out = sp.compose_spell(0, "heat", "cone")
+					print("INFO composed: %s" % str(out).left(300))
+				out = v.action_cast_composed(0)
+			_:
+				v.action_select_spell(0 if way == "flame" else 2)
+				out = v.action_cast_spell_bolt(1.0) if part == "bolt" else v.action_cast_spell_touch()
+		went.append("%s %s" % [part, out.get("ok", "?")])
+		var pr: Variant = out.get("projectile", v.last_projectile_fired.get("projectile")) if way == "javelin" or part == "bolt" else null
+		if not bool(out.get("ok", false)):
+			print("INFO refused: %s" % str(out).left(300))
+		if is_instance_valid(pr) and pr is RangedArrowProjectile:
+			(pr as RangedArrowProjectile).impacted.connect(func(h: Dictionary) -> void: 
+				var p: Vector3 = h.get("position", h.get("pos", Vector3.INF))
+				print("INFO it ended %.2f m from them, %.2f m from him, met %s" % [p.distance_to(at), p.distance_to(v.player_actor.global_position), h.get("target_id", h.get("collider", "?"))])
+				_met.append(0.0 if str(h.get("collider", h.get("target_id", ""))).contains(str(a.eid)) else snappedf(p.distance_to(at), 0.01)))
+		await _physics(50)
+	v.combat_encounters.combat_hit.disconnect(ear)
+	var field: Dictionary = SpellField.of(v).last
+	var swept: bool = way != "javelin" and TownFighters._id(a.eid) in (field.get("hits", []) as Array)
+	var near := not _met.is_empty() and float(_met.min()) <= 1.45 or swept or not harm.is_empty()
+	var dead := not _lives(a.key)
+	var fair := not dead or (_kills().size() == before + 1 and tf.dead.fallen().has(a.key) and a.key != "marta_quillfeather" and not TownDead.young(a.age))
+	ok(id, fair and _kills().size() - before == int(dead), "%s at %s, who %s: no death without deed and body, none of who must live" % [way, a.key, how],
+		{"dead": dead, "went": went, "landed_m": _met, "harm": harm, "state": tf.row_of(a.key).get("f", {}).get("state", "gone"), "field": [field.get("form"), field.get("hits")]})
+	ok(id, near and went.all(func(x: String) -> bool: return x.ends_with("true")), "... and it did leave his hand and come to them", [went, _met, harm])

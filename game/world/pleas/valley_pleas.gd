@@ -7,7 +7,8 @@ extends RefCounted
 ## purse, ValleyDeeds.record with the Chronicle's own deed, the density director's branch, the journal, the board), and a week
 ## later somebody it concerned stands before the Flagon with a word for him.
 ##
-## State and rules are PleaBook's (saved, per slot). For lv.local_slot; MULTIPLAYER_READY by slot. Bodies are StandIns.
+## State and rules are PleaBook's (saved, per slot). For lv.local_slot; MULTIPLAYER_READY by slot. Bodies are StandIns; those of
+## a townsman's stopped wish are the residents themselves, met in their own talk (WishPleas).
 
 const NAME := "pleas"
 const PREFIX := "pleas:"
@@ -17,6 +18,7 @@ const TPD := 1440
 const NEAR_STEP_M := 2.6              # who stands beside another
 const CALL_M := 9.0
 const LAID_OUT_M := 48.0              # nearer to him than this what is solid is there to be asked: a spot is settled only then
+const WISH_PIN_M := 6.0
 const FIGHT_HP := 85.0
 const FIGHT_DAMAGE := 12.0
 const FIGHT_GIVE_UP_M := 45.0
@@ -33,6 +35,8 @@ var _fight: Dictionary = {}           # {qid, end, fid, at, fall}
 var _bodies: StandIns = null
 var _body_sig := ""
 var _board_sig: Array = []
+## Tests only: the board he left counts as read after a load, as it did (SP, 30 December: the same minute reached twice).
+static var planted_deaf_load := false
 var _on_board: Dictionary = {}        # quest ids of the notices, as last read
 var _spots: Dictionary = {}           # "anchor:k" -> Vector3
 
@@ -89,7 +93,7 @@ func sync(lv: Node) -> void:
 	# The board is read when something can have changed on it: the Chronicle's hour, a quest more or less, a journal entry.
 	var dn: Object = s.quest_board.density
 	var sig := [_tick(s), s.quest_director._quests.size(), hash(dn.beat_engine._quests.values().map(func(q: Dictionary) -> String: return String(q["state"]))) if dn != null else 0,
-		rs.size(), s.quest_log.get_entries(slot, "active").size(), b.get_instance_id(), slot]
+		rs.size(), s.quest_log.get_entries(slot, "active").size(), b.get_instance_id(), slot, 0 if planted_deaf_load else b.loads]
 	if sig != _board_sig:
 		_board_sig = sig
 		_on_board.clear()
@@ -98,13 +102,14 @@ func sync(lv: Node) -> void:
 			l["first_day"] = day
 		for qid: String in (l["seen"] as Dictionary).keys():
 			b.look_back(slot, quest(s, qid), day)
+		WishPleas.tend(s)
 		for n: Dictionary in s.quest_board.notices(slot, AwayTown.home_of(s)):
 			var qid := String(n["quest_id"])
 			_on_board[qid] = true
 			if String(n["source"]) == "errand" or rs.has(qid):
 				continue
 			var q := quest(s, qid)
-			if not PleaBook.kind_def(String(q.get("situation_kind", ""))).is_empty():
+			if not PleaBook.kind_def(PleaBook.scene_of(q)).is_empty():
 				b.begin(slot, q, _ctx_of(s, q, day))
 	for qid: String in rs:
 		var run: Dictionary = rs[qid]
@@ -125,6 +130,8 @@ func sync(lv: Node) -> void:
 			log.append({"day": day, "qid": qid, "what": "lapsed", "scene": run["scene"]})
 		elif st == "ended" and day > int(run["end_day"]) + int(PleaBook.rule("after_days") + PleaBook.rule("after_for")):
 			run["state"] = "said"
+		if run.has("wish"):
+			WishPleas.whereabouts(lv, run)
 		_way_there(lv, s, slot, run, day)
 
 
@@ -151,6 +158,8 @@ func _watch_den(lv: Node, s: ValleySession, run: Dictionary) -> void:
 
 
 static func quest(s: ValleySession, qid: String) -> Dictionary:
+	if WishPleas.is_wish(qid):
+		return WishPleas.quest(s, qid)
 	var q := s.quest_director.get_quest(qid)
 	if q.is_empty() and s.quest_board.density != null:
 		q = s.quest_board.density.beat_engine.get_quest(qid)
@@ -158,6 +167,8 @@ static func quest(s: ValleySession, qid: String) -> Dictionary:
 
 
 static func _ctx_of(s: ValleySession, q: Dictionary, day: int) -> Dictionary:
+	if q.has("wish"):
+		return WishPleas.ctx(s, q, day)
 	var out := {"seed": s.world_seed, "day": day, "names": {"giver": _bare(String(q.get("giver_name", "")), q)}, "ids": {"giver": int(q.get("giver_id", 0))}, "subkind": 0,
 		"origin": String(q.get("origin_name", "")), "goal": String(q.get("goal_name", "")), "good": String(q.get("good_name", "")), "item": "", "place": String(q.get("settlement_name", "")),
 		"urgency": float((q.get("clock", {}) as Dictionary).get("urgency", 0.4))}
@@ -171,7 +182,7 @@ static func _ctx_of(s: ValleySession, q: Dictionary, day: int) -> Dictionary:
 			if int(sit.get("id", 0)) == int(q.get("situation_id", 0)):
 				out["subkind"] = int(sit.get("subkind", 0))
 	else:
-		var d: Dictionary = s.quest_board.density.beat_engine.drawn_names(int(q.get("situation_id", 0)))
+		var d: Dictionary = s.quest_board.density.beat_engine.drawn_names(int(q.get("situation_id", 0)), String(q.get("giver_name", "")))
 		out["names"].merge({"s0": d["s0"], "s1": d["s1"]})
 		out["item"] = String(d["item"])
 		if String(q.get("situation_kind", "")) == "caravan_missing":
@@ -198,7 +209,11 @@ static func talk_decorate(talk: Object, out: Dictionary, npc: int, opening: bool
 	var lv: Node = talk.get(&"host") as Node if talk != null else null
 	var vl := ValleyLife.of(lv) if lv != null else null
 	var vp := vl.provider(NAME) as ValleyPleas if vl != null else null
-	if vp == null or not opening or bool(out.get("closed", false)) or OneVoice.spoken(out) or AwayTown.is_away(_session(lv)):
+	if vp == null or bool(out.get("closed", false)) or AwayTown.is_away(_session(lv)):
+		return out
+	vp._lv_ref = weakref(lv)
+	out = WishPleas.decorate(lv, vp, out, npc, String(talk.get(&"talking_key")), opening)
+	if not opening or OneVoice.spoken(out):
 		return out
 	var day := _tick(_session(lv)) / TPD
 	var w := book(lv).left_word(_slot(lv), day)
@@ -254,8 +269,11 @@ func _way_there(lv: Node, s: ValleySession, slot: int, run: Dictionary, day: int
 			who = String(run["people"][role]["name"])
 			at = spot(lv, run, role)
 			var def: Dictionary = PleaBook.run_def(run)["people"][role]
-			s.quest_log.set_objective(slot, qid, PleaBook.word("objective" if bool(def.get("always", false)) or by_day(lv) else "objective_day",
-				{"who": who, "where": StoryEngine.word("anchors.%s.name" % String(run["people"][role]["at"])), "why": PleaBook.fill(run, String(g["why"]))}))
+			var when := "objective" if bool(def.get("always", false)) or by_day(lv) else "objective_day"
+			if run.has("wish"):
+				when = "objective" if bool(run["people"][role]["out"]) else "objective_in"
+			s.quest_log.set_objective(slot, qid, PleaBook.word(when,
+				{"who": who, "where": PleaBook.where_of(run["people"][role]), "why": PleaBook.fill(run, String(g["why"]))}))
 			words = PleaBook.word("pin", {"who": who, "title": run["title"]})
 	elif st == "open":
 		var first := PleaBook.present(run)
@@ -267,10 +285,12 @@ func _way_there(lv: Node, s: ValleySession, slot: int, run: Dictionary, day: int
 		who = String(run["people"][String(a["who"])]["name"])
 		at = after_spot(lv, run, a)
 		words = PleaBook.word("pin_after", {"who": who, "title": run["title"]})
-		if not bool(run.get("told", 0)):
+		if not bool(run.get("told", 0)) and (not run.has("wish") or (bool(run["people"][String(a["who"])]["out"]) and OneVoice.may(lv, "matters"))):
 			run["told"] = 1
-			ValleyFirstHour.tell(lv, PleaBook.word("after_told", {"who": who, "where": StoryEngine.word("anchors.%s.name" % String(a["at"]))}), "story")
+			ValleyFirstHour.tell(lv, PleaBook.word("after_told", {"who": who, "where": PleaBook.where_of(run["people"][String(a["who"])]) if run.has("wish") else StoryEngine.word("anchors.%s.name" % String(a["at"]))}), "story")
 	var m := mk.mark_of(slot, id)
+	if run.has("wish") and at != Vector3.INF and (m.get("pos", []) as Array).size() == 2 and Vector2(at.x - float(m["pos"][0]), at.z - float(m["pos"][1])).length() < WISH_PIN_M:
+		at = Vector3(float(m["pos"][0]), at.y, float(m["pos"][1]))      # they go about: the pin follows by strides, not by inches
 	if at == Vector3.INF:
 		if not m.is_empty() and String(m.get("state", "")) != "faded":
 			mk.confirm(slot, id, "faded", "", _tick(s))
@@ -367,6 +387,8 @@ static func _clear(lv: Node, res: ValleyResidents, p: Vector3, from: Vector3) ->
 ## Where `role` of `run` stands. Kept with the run (whole centimetres), so nobody moves when another run ends.
 func spot(lv: Node, run: Dictionary, role: String) -> Vector3:
 	var p: Dictionary = run["people"][role]
+	if p.has("key"):
+		return WishPleas.pos_of(lv, p)
 	if not p.has("cm"):
 		var def: Dictionary = PleaBook.run_def(run)["people"][role]
 		var out := Vector3.INF
@@ -399,6 +421,8 @@ func spot(lv: Node, run: Dictionary, role: String) -> Vector3:
 
 
 func after_spot(lv: Node, run: Dictionary, a: Dictionary) -> Vector3:
+	if run.has("wish"):
+		return WishPleas.pos_of(lv, run["people"][String(a["who"])])
 	return _by_anchor(lv, String(a["at"]), absi(hash(String(run["qid"]))) % 2)
 
 
@@ -416,7 +440,7 @@ func spots(lv: Node) -> Array:
 		return out
 	var day := _tick(s) / TPD
 	for run: Dictionary in b.runs(_slot(lv)).values():
-		if String(_fight.get("qid", "")) == String(run["qid"]):
+		if String(_fight.get("qid", "")) == String(run["qid"]) or run.has("wish"):      # (the residents themselves: their own talk)
 			continue
 		for role: String in PleaBook.present(run):
 			if lost_elsewhere(s, run, role):
@@ -453,7 +477,7 @@ func use_interact_target(lv: Node, t: Dictionary) -> bool:
 	_ctx = {"qid": run["qid"], "role": String(t["role"]), "after": bool(t.get("after", false))}
 	_said = ""
 	if not _ctx["after"]:
-		run["met"] = 1
+		_ctx["again"] = book(lv).meets(_slot(lv), run)
 		book(lv).saw(_slot(lv), String(run["qid"]))
 		PleaBook.mark(run, "met_" + String(t["role"]))
 	_present(lv)
@@ -493,6 +517,8 @@ func card_spec(lv: Node) -> Dictionary:
 	var text := PleaBook.says(run, role)
 	if _said != "":
 		text = _said
+	elif bool(_ctx.get("again", false)) and PleaBook.again_line(run) != "":      # the first time he stands there, and not the first of its kind
+		text += "\n\n" + PleaBook.again_line(run)
 	if String(run["state"]) == "open":
 		choices.append(_choice("take", PleaBook.word("take"), PleaBook.word("take_hint")))
 		choices.append(_choice("close", PleaBook.word("later")))
@@ -595,6 +621,22 @@ func _take(lv: Node, s: ValleySession, run: Dictionary, id: String) -> Dictionar
 	return {"ok": true, "way": id, "end": String(w.get("end", "")), "paid": cost, "got": pay}
 
 
+## He gives his word in the asker's own talk (WishPleas).
+func take_word(lv: Node, run: Dictionary) -> bool:
+	var r := _session(lv).quest_board.accept(_slot(lv), String(run["qid"]))
+	sync(lv)
+	return bool(r.get("ok", false))
+
+
+## One way taken in the talk of the resident who is `role` of `run`: {ok, why, text}.
+func take_way(lv: Node, run: Dictionary, role: String, id: String) -> Dictionary:
+	_ctx = {"qid": run["qid"], "role": role, "after": false}
+	last = _take(lv, _session(lv), run, id)
+	_ctx = {}
+	last["text"] = _said
+	return last
+
+
 ## The hours the work takes, by the one way time passes on purpose. (They held the sky at the hour they ended with, and it stood
 ## still from there on.)
 static func _hours_pass(lv: Node, hours: int) -> void:
@@ -612,6 +654,11 @@ func _end(lv: Node, s: ValleySession, run: Dictionary, end: String, pay: int) ->
 	if pay > 0:
 		ValleyManor.of(s).purse_move(slot, pay)
 	s.quest_log.complete_quest(slot, qid, _tick(s), String(run["sum"]), [], true, slot)
+	if run.has("wish"):
+		WishPleas.finish(lv, self, s, run, e)
+		s.quest_board.answered(qid, String(run["title"]), int(run["place"]), String(run["sum"]))
+		log.append({"day": day, "qid": qid, "what": "ended", "scene": run["scene"], "variant": run["variant"], "end": end, "pay": pay})
+		return
 	var chron := String(e.get("chron", ""))
 	if q.has("subject_ids") and chron != "":
 		var opts := _chron_opts(q, run, e)
@@ -668,9 +715,9 @@ static func _whom(run: Dictionary, e: Dictionary) -> String:
 
 ## What he did, as the town knows it (whoever saw it), with the Chronicle's own deed when `more` names one. `whom`: the people of a
 ## notice are not the town's own (the store has no person for them), so the talk is given the name.
-func _town_sees(lv: Node, s: ValleySession, run: Dictionary, kind: String, more: Dictionary, whom := "") -> void:
+func _town_sees(lv: Node, s: ValleySession, run: Dictionary, kind: String, more: Dictionary, whom := "") -> Dictionary:
 	if kind == "" and not more.has("chronicle"):
-		return
+		return {}
 	var dp: Variant = lv.get(&"deeds_presenter")
 	var eyes: Array = (dp as ValleyDeedsPresenter).observers() if dp is ValleyDeedsPresenter and is_instance_valid(dp) else []
 	var opts := {"pos": (lv.get(&"player_actor") as Node3D).global_position, "observers": eyes, "magnitude": 0.8, "subkind": "plea", "whom": whom if whom != "" else _whom(run, {})}
@@ -680,9 +727,10 @@ func _town_sees(lv: Node, s: ValleySession, run: Dictionary, kind: String, more:
 	if kind == "":
 		kind = "Trade"
 		opts["observers"] = []
-	s.deeds.record(_slot(lv), StringName(kind), opts)
+	var rec := s.deeds.record(_slot(lv), StringName(kind), opts)
 	if String(run.get("scene", "")) != "" and more.has("chronicle"):
 		s.sync_all()
+	return rec
 
 
 ## A week later: `id` answers the one who came to him.

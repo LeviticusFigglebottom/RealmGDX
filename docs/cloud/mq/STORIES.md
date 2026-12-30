@@ -32,8 +32,12 @@ songs; each slot's section its runs). Tests: `game/tests/stories/`.
    Asked again while that lead stands untouched, she names another, each once before the first comes round (`ask_again`); nothing
    is refused by it, and the one left aside goes off the map.
 6. **Waits and clocks.** `wait_days` holds a meeting back (a march, a week in camp). A waiting stage may have an `along`
-   (`{text, note}`): the card that names it then offers to go with them; the days pass behind the loading card, they feed him,
-   and he stands before the one he is to meet (`ValleyStories.go_along`). A `clock` moves the story on
+   (`{text, note}`): the card that names it then offers two ways, his own time first ("Go your own way until then"), then to go
+   with them. That row says what passes at once (the rest of the day, the night, a night and a day) and names what of his own
+   runs out meanwhile (`ValleyStories.along_words`, `lapses`); the hours pass behind the loading card, they feed him, and he
+   stands before the one he is to meet (`ValleyStories.go_along`). Nobody is gone longer than `ALONG_DAYS_MAX` = 1 day behind one
+   card: a longer way has a **halt** between, an evening he lives (`"halt": true`, at most `HALTS_MAX` = 3 a line, beside the 8 to
+   12 stages): a stage like any other, with an `along` and a `clock` of a day, after which they go on without him. A `clock` moves the story on
    without the player after so many days, to a worse stage, never to a dead end: failure goes on.
 7. **The living world answers.** Every day each run checks its cast: a dead cast person is recast by the same rule
    (journal note "X is dead. Y stands where they stood.") unless the line's `adapt` says otherwise or the role is
@@ -67,7 +71,8 @@ songs; each slot's section its runs). Tests: `game/tests/stories/`.
   "stages": {
     "s1": {
       "act": 1, "at": "flagon", "who": "king", "wait_days": 0, "hours": "night", "prompt": "optional custom HUD words",
-      "title": "...", "body": "... {king} ... {home} ...", "journal": "why you are going there",
+      "title": "...", "body": "... {king} ... {home} ...", "task": "ask {king} about the raids",
+      "journal": "why you are going there",
       "choices": [
         {"id": "yes", "text": "...", "hint": "...", "result": "what happens, said once", "next": "s2",
          "cost": 30, "needs": {"var": {"k": v}, "var_min": {"k": 1}, "not_var": {"k": v}, "renown": 2, "mark": {"crown.ending": "x"}},
@@ -94,6 +99,10 @@ songs; each slot's section its runs). Tests: `game/tests/stories/`.
   ]
 }
 ```
+
+`task` is the deed the goal line names: what he is to do there and with whom, in plain words, no more than 60 letters. The line
+adds the title, the place (`anchors.<id>.spot`: "on the green") and the hour by itself: "One Short: ask Old Fennick who is missing, by the watch fire, day
+or night." Every stage has one, in both themes; the validator refuses a stage without it, or one that does not name the speaker. (A pack's story may leave it out: "speak with ...")
 
 Rules the validator (`StoryEngine.validate_line`, run by `tests/stories/test_story_lines.gd`) enforces: 8-12 stages;
 3 or more endings besides `refused`/`left`; the start stage offers `end:refused`; every choice has exactly one of

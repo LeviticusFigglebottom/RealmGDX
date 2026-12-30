@@ -19,6 +19,7 @@
       "act": 1, "at": "flagon", "who": "tie",
       "title": "A name you put down",
       "body": "{tie} catches your sleeve before you reach the door. \"Don't go in. There's someone at the back table asking for you. Not for {you}. For the other name.\" They will not meet your eye. \"I didn't tell them anything. I swear I didn't. But they knew to come to {home}, and only one of us knew you'd come here.\"",
+      "task": "ask {tie} who is looking for you",
       "journal": "{tie} says a stranger at the Flagon is asking for you by your old name.",
       "choices": [
         {"id": "listen", "text": "Who is it? Tell me everything.", "next": "s2", "result": "{tie} lets out a breath they have been holding for a day."},
@@ -34,6 +35,7 @@
       "act": 1, "at": "green", "who": "hunter", "wait_days": 1, "hours": "day",
       "title": "The collector",
       "body": "{hunter} is eating an apple on the green as if it were theirs. \"There you are. You've put on a different coat, but you walk the same.\" A bite, a chew. \"Here's the business. Something was taken, years back. Somebody owes for it, and the name on the slate is yours. Sixty in coin settles it. Or you give me the name of whoever really did it, if it wasn't you. I don't much care which.\"",
+      "task": "answer {hunter} about the old debt",
       "journal": "{hunter} wants sixty in coin, or a name, for an old debt with your name on it.",
       "choices": [
         {"id": "pay", "text": "Here. Sixty. We're done.", "cost": 60, "set": {"paid": true}, "next": "door", "hint": "Clean and quick. And it says the debt was yours.",
@@ -50,6 +52,7 @@
       "act": 1, "at": "flagon", "who": "tie", "wait_days": 1, "hours": "morning", "prompt": "Ask {tie} about the door",
       "title": "In chalk",
       "body": "Somebody has been at the Flagon's door in the night, with chalk. It is your old name, in letters a hand high, and they have even got the spelling right. {tie} is rubbing at it with a sleeve and making it worse. \"I was up at five and it was already here. Six people have been in for their milk since.\" A look along the lane. \"Most of them can't read. They all asked me what it said, though.\"",
+      "task": "meet {tie}, and see what was done to the door",
       "journal": "{tie} wants you at the Flagon in the morning. Something has happened to the door.",
       "choices": [
         {"id": "scrub", "text": "Fetch a bucket. We'll have it off before the town's up.", "set": {"scrubbed": true}, "next": "s3",
@@ -62,6 +65,7 @@
       "act": 1, "at": "hall", "who": "reeve", "hours": "day",
       "title": "A paper with your name",
       "body": "{reeve} has a paper on the desk and a hand flat on top of it. \"Came by the post rider. An old matter, another town, another name. Yours, it says.\" A thin smile. \"Papers get lost. They also get read aloud on market day. I've not decided which this one is. You might help me decide.\"",
+      "task": "answer {reeve} about the warrant",
       "journal": "{reeve} at the realm hall holds a warrant under your old name.",
       "choices": [
         {"id": "bribe", "text": "Lose it. Here's forty for the trouble.", "cost": 40, "set": {"bribed": true}, "effects": [{"do": "deed", "kind": "BRIBE", "on": "reeve"}], "next": "s4",
@@ -76,6 +80,7 @@
       "act": 2, "at": "cottage", "who": "elder", "wait_days": 1,
       "title": "What the old remember",
       "body": "{elder} pours you something too strong and sits. \"I knew your people. I knew {tie}'s, too. You want to know about that debt?\" A long sip. \"It was never yours. {tie} took it and put your name on it, when you were too young to argue and already halfway out the gate. Everyone who knew is dead now. Except me. And them.\"",
+      "task": "ask {elder} whose debt it was",
       "journal": "{elder} says the old debt was {tie}'s, put on your name when you left.",
       "choices": [
         {"id": "thank", "text": "Why tell me now?", "set": {"knows_truth": true}, "next": "s5", "hint": "Now you know. Knowing is a burden too.",
@@ -90,6 +95,7 @@
       "act": 2, "at": "flagon", "who": "tie",
       "title": "Face to face",
       "body": "{tie} knows what you have heard before you open your mouth. \"I was going to tell you. I was. I had a child and nothing in the pot and you were leaving anyway. It was only a name.\" Their hands shake. \"If {hunter} finds out it was me, I'm dead. You know that. You'd be all right. You've always been all right.\"",
+      "task": "have it out with {tie} about the old debt",
       "journal": "Face {tie} with the truth about the old debt.",
       "choices": [
         {"id": "forgive", "text": "It's done. We face {hunter} together.", "set": {"forgave": true}, "effects": [{"do": "deed", "kind": "SPARED", "on": "tie"}], "next": "s6",
@@ -104,6 +110,7 @@
       "act": 2, "at": "bridge", "who": "hunter", "wait_days": 2,
       "title": "On the bridge",
       "body": "{hunter} waits on the bridge with their back to the rail, the way people do who have been pushed off bridges before. \"Days are up, near enough. Coin, a name, or I start asking around town in the loud way. Houses have doors. Doors have hinges.\" A shrug. \"Or you could try me. People do.\"",
+      "task": "settle with {hunter} by coin, a name or a fight",
       "journal": "{hunter} waits on the stone bridge for coin, a name, or a fight.",
       "clock": {"days": 5, "next": "s7", "text": "{hunter} stopped waiting. A door was kicked in on the back lane, and a neighbour of {tie}'s will not walk right again.", "effects": [{"do": "mood", "by": -3}, {"do": "rumour", "text": "A stranger hurt a man on the back lane, asking after somebody's old name."}]},
       "choices": [
@@ -122,6 +129,7 @@
       "act": 3, "at": "green", "who": "elder", "wait_days": 1,
       "title": "The town counts the cost",
       "body": "There is blood on the green that was not there yesterday. {elder} stands over it with a broom nobody has the heart to use. \"They say a stranger did it. They say the stranger came for you.\" No anger in it; only tiredness. \"{reeve} is calling it a matter for the hall. You can stand up in front of them, or you can go. People will understand either. They won't forget either.\"",
+      "task": "tell {elder} how you will put it right",
       "journal": "Someone was hurt because of your old name. {elder} waits on the green.",
       "choices": [
         {"id": "stand", "text": "I'll stand in front of the hall.", "effects": [{"do": "deed", "kind": "YIELD", "on": "reeve"}], "next": "end:answered",
@@ -135,6 +143,7 @@
       "act": 3, "at": "bridge", "who": "tie",
       "title": "The handover",
       "body": "{tie} walks to the bridge beside you, because you asked, and because they always did what you asked in the end. Halfway across they stop. \"My girl's at my sister's. Tell her I went for work in the south. Tell her something good.\" {hunter} is waiting on the far side, not even looking. They know how this goes.",
+      "task": "hand {tie} over to {hunter}, or turn back",
       "journal": "You are taking {tie} to {hunter} on the stone bridge.",
       "choices": [
         {"id": "through", "text": "Keep walking.", "next": "end:betrayed", "hint": "They will not come back. You will be clear of it. Clear.", "result": "Your boots are loud on the planks. {tie} falls into step with you, out of habit. {tie} always did."},
@@ -146,6 +155,7 @@
       "act": 3, "at": "flagon", "who": "tie",
       "title": "After",
       "body": "{hunter} is gone, one way or another. {tie} has saved you a seat, which they have never done before. \"So. What now? Nobody in {home} knows the old name but me, {elder}, and {reeve}, and {reeve}'s paper.\" They push a cup across. \"You could keep it buried. Or you could stand up on market day and say it. It's yours either way. It always was.\"",
+      "task": "tell {tie} what becomes of your old name",
       "journal": "{hunter} is dealt with. Decide what becomes of your old name.",
       "choices": [
         {"id": "say", "text": "I'll say it on market day. Both names.", "next": "market", "hint": "No more hiding. The town gets to decide what it thinks of you.", "result": "\"On market day,\" says {tie}. \"In front of the fish.\" And then, a while later: \"I'll come and stand by you. If you like.\""},
@@ -157,6 +167,7 @@
       "act": 3, "at": "fountain", "who": "tie", "hours": "market", "prompt": "Climb up beside {tie}",
       "title": "In front of the fish",
       "body": "The rim of the fountain is wet and higher than it looks from below. {tie} has a hand out in case you slip. A woman stops haggling over a pike to see what you are doing, and then the man with the pike does. \"You could just wave,\" says {tie}, very low, \"and get down. People wave.\" It has gone quiet enough to hear the water.",
+      "task": "say both your names, with {tie} beside you",
       "journal": "On market day you mean to stand up at the fountain and say both your names. {tie} has promised to come.",
       "choices": [
         {"id": "both", "text": "Say both names. Leave {tie} out of it.", "set": {"shielded": true}, "next": "end:named",
@@ -171,6 +182,7 @@
       "act": 3, "at": "south_road", "hours": "dusk", "who": "hunter",
       "title": "The south road at dusk",
       "body": "You meant to slip away. {hunter} is sitting on a milestone on the south road, bandaged and patient. \"Thought so. You run the same way you walk.\" They do not draw. \"I'm tired. You're tired. Here's my last offer: you go, you stay gone, and I tell my people the name's dead. Or you go back to {home} and take what's coming. I'm not chasing anybody else down this road.\"",
+      "task": "tell {hunter} whether you leave for good",
       "journal": "{hunter} waits on the south road. Leave for good, or go back.",
       "choices": [
         {"id": "gone", "text": "I'm gone. Tell them I'm dead.", "next": "end:gone", "hint": "{home} will tell stories about you. You will not be there to correct them.", "result": "{hunter} gets up off the milestone, stiffly. \"Dead of what?\" You think about it. \"Fever,\" says {hunter}. \"Nobody asks about fever.\""},
