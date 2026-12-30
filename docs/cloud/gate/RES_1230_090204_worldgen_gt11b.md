@@ -1,10 +1,10 @@
-# Result 1230_090204_worldgen_gt11b (part, 5 to come, 09:20 UTC, by GT11's second session)
+# Result 1230_090204_worldgen_gt11b (part, 4 to come, 09:21 UTC, by GT11's second session)
 - branch: claude/prod-country-b11 @ 7d0542febb; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **8 pass, 2 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **8 pass, 3 not**; SCRIPT ERROR lines, all runs: 0
 
 Taken: what is named here, of what nobody else had named at 09:06 UTC; the rest is free or others'. Of point 2 the sums of seed 1, A and B; of point 3 the last three; of point 4 the last seven named here.
 
-Still to come: test_country_kept, test_region_callers~on_ba0d5da3, test_region_plan, test_region_switch, test_settlement_planner
+Still to come: test_country_kept, test_region_plan, test_region_switch, test_settlement_planner
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -18,6 +18,7 @@ Still to come: test_country_kept, test_region_callers~on_ba0d5da3, test_region_p
 | test_quarters | 7d0542febb | pass | 207 | 3.2 | 0 | 0 | 2 |
 | test_region_callers~onA_a73f4df0 | a73f4df054 | pass | 97 | 3.9 | 0 | 0 | 2 |
 | test_settlement_dress | 7d0542febb | pass | 101 | 3.2 | 0 | 0 | 2 |
+| test_region_callers~on_ba0d5da3 | ba0d5da3aa | RED | 101 | 3.7 | 0 | 0 | 2 |
 
 ### test_region_callers, run 1: RED (exit 1)
 ```
@@ -42,6 +43,16 @@ ok   design and field agree on 'on the road' at all but 0 of 93 road points
   [PASS] [RGN-H1] planner sources: no raw RNG, clock, OS, files, scene tree, C-library maths or registry nouns
   [PASS] [RGN-H2] zero orphan nodes -- 0.0
 REGION_PLAN: 73 passed, 6 failed, 27315 ms
+```
+
+### test_region_callers~on_ba0d5da3, run 1: RED (exit 1)
+```
+FAIL at 3641 points of Belorgard's north-west quarter: 340 lie in the reach's water and answer its surface (285 wrong; 124 of them too deep to walk now), the other 3301 answer as with the region off (0 changed)
+--- last lines
+       material: same id 28.1%, same road / not-road class 99.9%
+       field height span under 1 m x 1 m: mean 0.161, median 0.000, p95 0.500, p99 0.500, max 4.500 m
+ok   design and field agree on 'on the road' at all but 0 of 65 road points
+18 checks, 1 failed
 ```
 
 ### country_sums~A_seed1, run 1: the lines asked for (3)
