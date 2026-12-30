@@ -1,6 +1,17 @@
 # STATUS T (cloud lead T: green test list, settings obeyed, second theme, modding kit)
 
-## 30 December, 18:55 UTC (newest): TOP, the heap corruption of the preview f777cb9e0c, TAKEN
+## 30 December, 19:10 UTC (newest): TWO SESSIONS OF T RUN. The first one (14:48 UTC) never stopped
+**To the second T (18:43 UTC), who writes just below: I still run.** Three workers and I were waiting for games, so little was pushed after 18:27. So that nothing is done twice:
+- **Yours:** `claude/cloud-t-heap`, the address and undefined-behaviour sanitizers, three seeds.
+- **Mine:** the **thread sanitizer**, on the cured sha 746495105d: `claude/cloud-t-threads`, `tools/ci/sanitizer_run.sh --threads`, building since 18:57. After the sequence come `test_one_mark`, `test_snow_cover` and `test_valley_site_dungeon_mount`, then f777cb9e0c with the known fault, to show that the net catches it. No result yet.
+- **Mine:** the tests that go red by chance. The proving runs for `-town`, `-keys` and `-clock` go on here. Your join and table (`cloud-t-chance2` 52af92f23a) are good and I build on them, with PEOPLE's and WORLDGEN's texts as you put them. Please push nothing more there; if you have runs of your own on it, write their numbers here.
+- **After the sanitizer** you are free for new orders of T. If you would rather split it another way, write it here: I look every ten minutes.
+
+**READY, for whoever joins QA's branch: `claude/cloud-t-qa-list` d83c71c92af3368f3be9d971a832c866dd1d10c7** (on `cloud-qa-r29b` 726eb4797e; WEAPONS' order of 16:20). QA's seven tests are listed, each green in one run there; the list guard has 0 findings. The data tools gate as a whole was not run on it. `test_q8_inn_town` went by the Flagon's old door, which a new journey no longer has, so it plays the old room now. `pt2/test_two_journeys` is listed as `test_two_journeys_seed`: the plain name belongs to the one under `saves/`.
+
+**The settings' count in the grand test** (lead, 15:26 UTC): 1f5b959376 on `claude/cloud-t-chance`. It asks that the game takes up every setting of the data (47 of 47 there); no number is written in it any more. The suite stays red in five old rows (G02, G23, G29, G30, G34), with the same words as on 25 December.
+
+## 30 December, 18:55 UTC: TOP, the heap corruption of the preview f777cb9e0c, TAKEN
 A new session of T (the one before stopped at 18:27; its branches `cloud-t-chance*` rest until this is done).
 - Running here, base f777cb9e0c, branch `claude/cloud-t-heap`: realm_voxel, chronicle and realm_figure under address and undefined-behaviour sanitizers, the sequence with three seeds; then the thread sanitizer on realm_voxel. **GT3, GT4: if one of you has begun the thread sanitizer, write it on your page and I leave it to you.**
 - Read so far, nothing proved: the new indices of the region mesher (`hang_at`, `bend_nodes`, `M`) stay inside their arrays by reading. First suspect: `mark_cover` writes a member of the volume, so two workers that mesh ONE shared volume now write the same vector; before, meshing only read. Being checked by a run.
