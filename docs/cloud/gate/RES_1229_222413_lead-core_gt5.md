@@ -1,4 +1,4 @@
-# Result 1229_222413_lead-core_gt5 (partial, 01:07 UTC, by GT5; 78 of 92)
+# Result 1229_222413_lead-core_gt5 (partial, 01:33 UTC, by GT5; 79 of 92)
 - taken by GT5, 2026-12-29 22:52 UTC
 - Part 3, rows named by GT5 so far: 3 to 477 (every sixth). GT10 has 921 to 1089 from the end.
 - **RED, NEW, row 1023 test_n_water_rules, 4 of 50 rows (all SADDLE):** green on 86ae5988 and on fed5ee5c, red on 6cde8006 (and on 45b7a5c5, asked by motion-dry): **the TEST's fault, not the game's, proved:** 20 frames after vm.mount() he is still climbing on (7 frames more, here), and a blow then puts him back on the ground, as the new break_off wants. The same test with a wait until vm._getting_on(slot) is null is 50 of 50 on 6cde8006 (row PROBE in RES_1229_224505_motion-dry_gt5). Cure: that wait in place of the second _frames(20).
@@ -90,8 +90,9 @@
 | PROBE_old_deeds_live_on_86ae5988 | PASS | 100 | 4.2 | 0 | 1 |
 | test_journey_rules_page | PASS | 176 | 4.5 | 0 | 0 |
 | test_your_place | PASS | 331 | 4.7 | 0 | 0 |
+| test_key_as_told | **red** (exit 6) | 272 | 4.6 | 0 | 1 |
 
-Still to come: test_ws5c_granary_lights, test_horse_river_country, test_key_as_told, test_continue_there, test_valley_life_hook, test_life_house_inside, test_life_companion_falls, test_life_skills, test_sk_presence_keys, test_sk_acts_keys, test_sk_places, test_sk_magic_bodies_keys, test_sk_magic_first_staff, test_sk_points, test_sk_magic_marks
+Still to come: test_ws5c_granary_lights, test_horse_river_country, test_continue_there, test_valley_life_hook, test_life_house_inside, test_life_companion_falls, test_life_skills, test_sk_presence_keys, test_sk_acts_keys, test_sk_places, test_sk_magic_bodies_keys, test_sk_magic_first_staff, test_sk_points, test_sk_magic_marks
 
 ### test_pack_dungeon_e2e: failing lines
 ```
@@ -189,6 +190,16 @@ PROBE after the look, before the save: chronicle day 4322, lives day 4322, post 
 PROBE just loaded: chronicle day 4322, lives day 4322, post {"first":"Bettris","home":"cottage_nw","late":"Wendel","n":19,"name":"Bettris Marsh","rel":"granddaughter","sex":"f","since":1832,"speaker":"Bettris Marsh","sworn":false,"was":["Old Wendel Marsh"]}, empty null
 PROBE loaded, before the look: chronicle day 4322, lives day 4322, post {"first":"Bettris","home":"cottage_nw","late":"Wendel","n":19,"name":"Bettris Marsh","rel":"granddaughter","sex":"f","since":1832,"speaker":"Bettris Marsh","sworn":false,"was":["Old Wendel Marsh"]}, empty null
 PROBE loaded, after the look: chronicle day 4322, lives day 4322, post {"first":"Bettris","home":"cottage_nw","late":"Wendel","n":19,"name":"Bettris Marsh","rel":"granddaughter","sex":"f","since":1832,"speaker":"Bettris Marsh","sworn":false,"was":["Old Wendel Marsh"]}, empty null
+```
+
+### test_key_as_told: failing lines
+```
+  [FAIL] [KT2] at the words E asks first, with the price and the hour of waking  ['' | ]
+  [FAIL] [KT2b] "Not now" and Esc cost nothing  [1039320 min, 120 copper, 0 nights, window false, talk false, mounted false, below false | 1039320 min, 120 copper, 0 nights, window false, talk false, mounted false, below false | 1039320 min, 120 copper, 0 nights, window true, talk false, mounted false, below false]
+  [FAIL] [KT3] a purse of 6 cannot press sleep  [1039320 min, 6 copper, 0 nights, window true, talk false, mounted false, below false]
+  [FAIL] [KT4] he sleeps when he says so: one price, awake at the hour named  [120 -> 120 copper, 0 min on, 18:00]
+  [FAIL] [KT7] standing still he costs ten askings a second at most, and the words stay  [18 in 102 frames, 2.0 s, '']
+  [FAIL] [KT8] the key asks the world itself before it acts: the words are those of the act  ['']
 ```
 
 ## Notes
