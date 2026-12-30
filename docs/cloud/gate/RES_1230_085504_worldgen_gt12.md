@@ -1,8 +1,8 @@
 # Result 1230_085504_worldgen_gt12 (part, 3 to come, by GT12, 09:38 UTC)
 - branch: claude/prod-country-b11 @ a304b32025; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
-- **18 pass, 3 not, 3 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 9
+- **18 pass, 4 not, 3 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 9
 
-**GT12 holds: test_region_callers, test_river_fall, test_village_ground.** What is not named here or below is free.
+**GT12 holds: test_river_fall, test_village_ground, test_region_callers.again.** What is not named here or below is free.
 
 **Point 2, the old journeys: nothing differs.** 20,397 sums on A, all of them there on B with the same value, seeds 1 and 6, numbers 0, 1 and 2. B has 56 more, only the new keys `own_houses` and `shape` of its hamlets, as the lane expects.
 **Point 1, test_every_script_loads: red, one file, a test:** `world/nature/tests/test_falls_rim.gd:50` calls `_lips()` with 7 arguments where 8 are wanted. No script of the game is named. Until that is mended test_falls_rim (point 3) cannot load. Not repeated: a parse error stays.
@@ -80,6 +80,7 @@ B: DONE s6 r2: 3 places, 87 sites, 15 pages, 1914 sums
 | test_pass_pages_kept | a304b320 | pass | 269 | 3.2 | 0 | 1 |
 | test_place_ground | a304b320 | pass | 237 | 3.2 | 0 | 1 |
 | test_post_rail | a304b320 | pass | 119 | 3.9 | 0 | 1 |
+| test_region_callers | a304b320 | **FAIL** rc=1 | 127 | 4.2 | 0 | 2 |
 | test_rock_bars.again | a304b320 | **FAIL** rc=1 | 236 | 5.2 | 0 | 0 |
 | test_rock_bars | a304b320 | **FAIL** rc=1 | 279 | 4.9 | 0 | 1 |
 | test_rock_body | a304b320 | pass | 44 | 3.0 | 0 | 1 |
@@ -91,6 +92,11 @@ B: DONE s6 r2: 3 places, 87 sites, 15 pages, 1914 sums
 ```
 SCRIPT ERROR: Parse Error: Too few arguments for "_lips()" call. Expected at least 8 but received 7.
 FAIL ES0 3732 scripts load  [res://world/nature/tests/test_falls_rim.gd]
+```
+
+**test_region_callers** @ a304b320 (rc=1, 127 s)
+```
+FAIL at 3641 points of Belorgard's north-west quarter: 340 lie in the reach's water and answer its surface (285 wrong; 124 of them too deep to walk now), the other 3301 answer as with the region off (0 changed)
 ```
 
 **test_rock_bars.again** @ a304b320 (rc=1, 236 s)
