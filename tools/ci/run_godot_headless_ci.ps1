@@ -986,6 +986,8 @@ $godotSuites = @(
     # Cloud CT, A110: the fair's rules (the four days, the rare things, the butts' and the ring's odds), pure.
     @{ Name = "test_town_fair"; Script = "res://world/townlife/tests/test_town_fair.gd" },
     @{ Name = "test_town_niches"; Script = "res://world/settlement/tests/test_town_niches.gd" },
+    # Cloud CT: the names of a place's quarters, on made-up records of every size, two themes (about 1 min).
+    @{ Name = "test_quarter_names"; Script = "res://world/settlement/tests/test_quarter_names.gd" },
     @{ Name = "test_road_days"; Script = "res://world/settlement/tests/test_road_days.gd" },
     @{ Name = "test_land_worth"; Script = "res://world/settlement/tests/test_land_worth.gd" },
     # Cloud CT, A51: the election day's rules (the days, the roll, who wins, once per election, the chair), pure.
@@ -1976,6 +1978,10 @@ if ($Profile -eq "full") {
         # Cloud W: a country inn's bed by either of its two cards at one price, the morning, the bell, and why a shop is shut (about 5 min).
         @{ Name = "test_town_inn_bed"; Script = "res://tests/townlife/test_town_inn_bed.gd" },
         @{ Name = "test_town_pride_journey"; Script = "res://tests/townlife/test_town_pride_journey.gd" },
+        # Cloud CT: no two places of a country alike, each preset's near country on one seed (about 5 min; all eight seeds by hand: seeds=1,2,3,4,5,6,7,8).
+        @{ Name = "test_place_character"; Script = "res://world/townlife/tests/test_place_character.gd" },
+        # ... and as the player meets it: the board, a keeper, the custom at its hour, a load, the next day (about 5 min).
+        @{ Name = "test_town_unlike_journey"; Script = "res://tests/townlife/test_town_unlike_journey.gd" },
         @{ Name = "test_town_tables_live"; Script = "res://tests/townlife/test_town_tables_live.gd" },
         # Cloud CT days: a stranger lives three days in a country town by player commands; day 3 has what day 1 had not (about 15 to 25 minutes: run it with --timeout 2400).
         @{ Name = "test_town_three_days"; Script = "res://tests/townlife/test_town_three_days.gd" },

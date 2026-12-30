@@ -68,6 +68,11 @@ func crowd() -> SettlementCrowd:
 
 # ------------------------------------------------------------------ the settlement's people
 
+## What the people of the settlement record `rec_id` are built from (HamletPeople.build), `design_seed` the crowd's.
+static func people_seed(design_seed: int, rec_id: String) -> int:
+	return design_seed * 7919 + 0x5E77 + (RealmRng.hash_string(rec_id) & 0xFFFF)
+
+
 ## The PersonStore and talk of a live settlement, built on first talk there.
 func book(tw: SettlementCrowd.Town) -> Dictionary:
 	var sid := String(tw.rec["id"])
@@ -79,7 +84,7 @@ func book(tw: SettlementCrowd.Town) -> Dictionary:
 	if books.has(sid):
 		return books[sid]
 	var sc := crowd()
-	var seed := sc.seed_val * 7919 + 0x5E77 + (RealmRng.hash_string(sid) & 0xFFFF)
+	var seed := people_seed(sc.seed_val, sid)
 	var hh_index := {}
 	var residents: Array = []
 	for r: Dictionary in tw.cast["residents"]:

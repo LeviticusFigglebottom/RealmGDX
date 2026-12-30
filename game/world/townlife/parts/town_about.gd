@@ -47,6 +47,9 @@ static func about_lines(t: TownLife, lv: Node, town: Dictionary) -> Array:
 			if not st.is_empty() and (t.banned(st) or int(st.get("friend", 0)) < 0):
 				trouble = true
 	var lines := TownIdentity.about(town, t.towns(lv), log.fame(slot, sid), trouble, sid == TownLife.VALLEY_SID and KnownHere.taken_over(s.get(&"journey")))
+	var own := TownCharacter.line_of(t, lv, sid)      # the place in one sentence, its pride in it: in place of the two marks
+	if own != "":
+		lines[0] = own
 	for hn: String in t.handlers.keys():   # what is going on there now (TownMatter)
 		if (t.handlers[hn] as Object).has_method(&"about_more"):
 			lines.append_array((t.handlers[hn] as Object).call(&"about_more", t, lv, sid) as Array)
