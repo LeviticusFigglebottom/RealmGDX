@@ -34,8 +34,8 @@ vec3 round_normal(vec3 v, vec3 n, vec4 r, vec4 up) {
 	vec2 inward;
 	float off;                                    // metres past the ideal wall
 	if (up.z > 0.5) {
-		if (abs(d.x) > r.z - 1.5 * VOX || abs(d.y) > r.w - 1.5 * VOX) {
-			return n;                             // one of the four walls that stand straight
+		if ((abs(n.x) > 0.5 && abs(d.x) > r.z - 0.5 * VOX) || (abs(n.z) > 0.5 && abs(d.y) > r.w - 0.5 * VOX)) {
+			return n;                             // one of the four walls that stand straight, not the last steps beside it
 		}
 		vec2 g = sign(d) / r.zw;
 		inward = -normalize(g);
