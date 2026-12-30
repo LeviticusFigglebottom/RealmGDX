@@ -1,4 +1,4 @@
-# Result 1229_210244_perf-ask_gt4 (part, 22:41 UTC, 3 to come)
+# Result 1229_210244_perf-ask_gt4 (part, 05:00 UTC, 1 to come)
 - branch: claude/prod-perf-r29; run on 4e7fda67; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 6 pass, 2 not green; SCRIPT ERROR 0
 
@@ -7,6 +7,9 @@
 - And the second half of the life's providers (`_cand_list` from the middle on, valley_life.gd:172) is not asked for a word at any stand of this suite: a fault in that half would pass unseen. Two or three stands where one of those speaks would close the hole; then both halves can be planted.
 
 **test_town_services_gate is cut in parts:** stopped by me at 43 minutes for the lead's core list. Seven of its twelve places were done: seeds 5 and 6 whole and the first of seed 7, 55 checks passed, one red: **Ulilmund (seed 6, settlement_hamlet_2, fenfolk village): court, "The Long Watch: no bench".** Still to come, after the core list: seeds 7 and 8, and Ulilmund on 86ae59887d.
+
+
+Seeds 7 and 8 of test_town_services_gate were not run (five places); the lane has moved on. Ulilmund on 86ae59887d still runs.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -36,4 +39,4 @@ GT4 piece 3 left out: 0 of 112 stands differ  []
   [FAIL] [KT11] asked a piece a frame he reads what he reads asked all at once, and a piece left out is seen  [112 stands, 53 with words, pieces { 5: 112 }, differ []; planted 0]
 ```
 
-To come: test_town_services_gate, seed 6 place 2 on 86ae5988, test_town_services_gate, boot 7, test_town_services_gate, boot 8
+To come: test_town_services_gate, seed 6 place 2 on 86ae5988
