@@ -1,6 +1,6 @@
-# Result 1230_155715_worldgen_gt4 (part, 16:12 UTC, 4 to come)
+# Result 1230_155715_worldgen_gt4 (part, 16:16 UTC, 3 to come)
 - branch: claude/prod-worldgen-four-try3; run on be583258; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 1 pass, 3 not green; SCRIPT ERROR 0
+- 1 pass, 4 not green; SCRIPT ERROR 0
 
 **GT4 has eight: test_quarter_edge, test_settlement_looks, test_settlement_animals, test_settlement_voice, test_quarter_edge_places, test_biome_looks, test_hamlets_whole, test_quarters. In work.** The rest is GT11b's.
 
@@ -83,6 +83,7 @@ CHECK FAIL VO4 a dearth is told by those it touches, and only then [[" of seed 1
 | test_settlement_animals | - | RED (exit 1) | 249 | 3.2 | 0 | - | be583258 |
 | test_settlement_looks | - | RED (exit 1) | 458 | 3.2 | 0 | - | be583258 |
 | test_settlement_voice | - | RED (exit 1) | 241 | 3.2 | 0 | - | be583258 |
+| test_biome_looks | - | RED (exit 1) | 426 | 3.2 | 0 | - | be583258 |
 
 test_settlement_animals, the failing lines:
 ```
@@ -101,4 +102,11 @@ test_settlement_voice, the failing lines:
 CHECK FAIL VO4 a dearth is told by those it touches, and only then [[" of seed 1 day 3: 3 in 3 ways", " of seed 1 day 4: 3 in 3 ways", " of seed 3 day 3: 2 in 2 ways", " of seed 3 day 4: 2 in 2 ways"], []]
 ```
 
-To come: test_quarter_edge_places, test_biome_looks, test_hamlets_whole, test_quarters
+test_biome_looks, the failing lines:
+```
+FAIL the map builds on workers in 69183 ms
+FAIL every border changes colour over >= 20 m ([10, 14, 15, 16, 17, 18, 22, 25, 33, 34, 36, 37, 41, 41, 43, 45, 45, 47, 48, 48, 49, 49, 49, 50, 52, 52, 54, 58, 61, 63, 64, 66, 68, 70, 71, 73, 78, 79, 79, 80, 81, 82, 83, 90, 104, 105, 107, 108, 111, 113, 119, 120, 120, 122])
+FAIL: 354 passed, 2 failed
+```
+
+To come: test_quarter_edge_places, test_hamlets_whole, test_quarters
