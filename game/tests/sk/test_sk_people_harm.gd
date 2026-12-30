@@ -206,7 +206,9 @@ func _shoot(way: String, a: ValleyResidents.Agent, off := 6.0) -> Dictionary:
 			Input.action_press(&"attack")
 			await _physics(30 if way == "arrow" else 12)
 			await J.look(self, v, _middle(a))        # (the lens goes out over his shoulder as he draws)
-			await _physics(20 if way == "arrow" else 4)
+			await _physics(20 if way == "arrow" else 12)
+			await J.look(self, v, _middle(a))        # (and is still settling: past his shoulder it would go for what is behind him)
+			await _physics(2)
 			Input.action_release(&"attack")
 		"touch":
 			v.action_cast_spell_touch()          # (the key gives a body the bolt; the touch is a written spell's shape too)
