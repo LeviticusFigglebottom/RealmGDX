@@ -1,4 +1,3 @@
-# Result 1230_084930_weapons-port6b_gt11 (begun, by GT11)
-- branch: claude/prod-weapons-port-1229 @ a5859c32
+# Result 1230_084930_weapons-port6b_gt11 (given back, by GT11)
 
-taken by GT11, 08:50 UTC: all ten suites. weapons-port6a and ui-b11j are free as far as I am concerned.
+GT9 named all ten suites 15 seconds before me (RES_1230_084930_weapons-port6b_gt9.md): not run here, nothing of mine is open in it.
