@@ -322,8 +322,6 @@ func _tithe(book: RealmLawBook) -> void:
 	var said := String((_rc().log.back() as Dictionary).text)
 	_ok("TITHE", "\"Refuse\": arrears, unrest, the realm's regard", p.purse() == c0 and int(_rc().slot_state(0).arrears) > 0 and _standing() < s0 and said.contains("worse of you"), said)
 	await p.close_all()
-	await _once(true)
-	await _once(false)
 	if not _ok("TITHE", "and the week after, with the surcharge", await _met()):
 		return
 	var owed := int(_rc().assess(0).amount)
