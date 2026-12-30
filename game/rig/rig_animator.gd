@@ -164,6 +164,10 @@ var block_w := 0.0
 var ready_w := 1.0            # 0 weapon carried (rest) .. 1 on guard (ready), smoothed
 var attack_w := 0.0           # 1 while a swing clip plays: the stance's body turn makes way for the clip's
 var yield_w := 0.0
+var fear := &""               # &"" | &"startled" | &"begs" | &"flees" (FearActs): set by whoever knows what befalls him
+var hurt := false             # his hand is on his wound, if it has nothing to hold
+var _fear_w := {}
+var _hurt_w := 0.0
 var stance_w := {}            # stance -> weight (smoothed over the switch time)
 var hit := Vector3.ZERO       # additive hit reaction: x = side, z = front/back (figure frame), decays
 var topple := 0.0             # death: angle fallen (rad)
@@ -637,6 +641,7 @@ func evaluate(dt: float) -> Dictionary:
 		# How far the body may sink onto its legs: a little, but deep in a heavy two-handed blow or a spear's lunge.
 		var deep := fsm != null and fsm.is_attack() and ((fsm.heavy and _last_weapon_stance in TWO_HAND_STANCES) or (_last_weapon_stance == &"polearm" and fsm.dir == &"thrust"))
 		p[&"plant"] = Vector3(plant_w * (1.0 - (_climb_soles[0].x if climb >= 0.0 or line_w > 0.0 else 0.0)), 0.16 if deep else 0.07, 0.0)
+	_fear_layer(p, dt)
 	_last = p
 	var out := _to_radians(p)
 	_aim_on(dt, dead or yield_w > 0.5)
@@ -651,6 +656,24 @@ func evaluate(dt: float) -> Dictionary:
 			out[&"aim"] += Vector3(sway.x, sway.y, 0.0)
 		_aim_from_the_hips(out)
 	return out
+
+
+## Fear and a wound (FearActs), but not over a blow, a fall, a seat or a horse.
+func _fear_layer(p: Dictionary, dt: float) -> void:
+	var can := fsm == null or not (fsm.is_down() or fsm.is_attack())
+	for k: StringName in FearActs.KINDS:
+		var want := 1.0 if fear == k and can else 0.0
+		if want > 0.0 or _fear_w.has(k):
+			var w := move_toward(float(_fear_w.get(k, 0.0)), want, dt * (float(FearActs.COMES[k]) if want > 0.0 else FearActs.GOES) * 0.5)
+			_fear_w[k] = w
+			if w <= 0.0:
+				_fear_w.erase(k)
+	_hurt_w = move_toward(_hurt_w, 1.0 if hurt and can and block_w < 0.1 else 0.0, dt * FearActs.HURT_K * 0.5)
+	if _fear_w.is_empty() and _hurt_w <= 0.0:
+		return
+	FearActs.lay(p, _fear_w, _hurt_w, style.pose(&"yield"), gait_w, t)
+	if fear == &"begs":
+		p.erase(&"gear_ik")
 
 
 ## A shot up or down is bent for from the ground up: the hips take the first share and move under it, so the front knee gives;
