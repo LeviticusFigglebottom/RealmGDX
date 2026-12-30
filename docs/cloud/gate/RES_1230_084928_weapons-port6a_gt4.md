@@ -1,8 +1,8 @@
-# Result 1230_084928_weapons-port6a_gt4 (part, 09:37 UTC, 6 to come)
+# Result 1230_084928_weapons-port6a_gt4 (part, 09:37 UTC, 5 to come)
 - branch: claude/prod-weapons-port-1229; run on 185da893, a5859c32, a5859nok; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 6 pass, 6 not green; SCRIPT ERROR 1
 
-**Red: test_place_fight PF12 and PF13**, three rows that belong together: "he sees the hero before the drop, and that is told", "his boot is meant to put him over", "driven over, he is hurt by the height" (nothing happened in the 420 steps). The bandit stops at (-47.23, 11.5, 137.09), 1.7 m from the hero, still in `chase`, and never comes near enough to strike. **My first suspect is withdrawn:** without d0a61c7775's four new lines in place_danger.keeps the same three rows are red, the bandit stopping at the very same spot, and "he does not walk off it" goes red too: those lines do what they should. The cause lies elsewhere; the run on 185da893 (before the merge) will say whether the merge brought it.
+**Red: test_place_fight PF12 and PF13**, three rows that belong together: "he sees the hero before the drop, and that is told", "his boot is meant to put him over", "driven over, he is hurt by the height" (nothing happened in the 420 steps). The bandit stops at (-47.23, 11.5, 137.09), 1.7 m from the hero, still in `chase`, and never comes near enough to strike. **My first suspect is withdrawn:** without d0a61c7775's four new lines in place_danger.keeps the same three rows are red, the bandit stopping at the very same spot, and "he does not walk off it" goes red too: those lines do what they should. **Nor is it the merge's: on 185da893, before it, the same three are red, the bandit at the same coordinates to the centimetre**, and "does not walk off it" besides, which d0a61c7775 has cured. He comes round so that the hero stands between him and the drop, 1.66 m off, and never strikes in seven seconds; a look at what holds back his blow there (distance, breath, temper) is the next step. Not traced further by me.
 
 **Red: test_net_flask NF5, NF6, NF12.**
 - **NF5 "and it is his again" (new against 3800ebd5, where GT12 had only NF12 red): by the code it is the test's old expectation, not a lost net.** The join brings a rule to valley_gear (`_after_the_last`, 6b0d694877, 29 December: "After the last throw his own weapon comes back to hand"): when the last thrown thing has left him, the weapon he held before comes back into his hand. So when he takes the net up his hand is no longer empty, and the test asks whether the net is IN HIS HAND. It should ask whether it is in his pack, or take it in hand first. Read from the code, not yet tried; a run on 185da893, before the merge, is on its way.
@@ -82,4 +82,4 @@ CHECK FAIL PF12 his boot is meant to put him over
 CHECK FAIL PF13 driven over, he is hurt by the height [5.50359487533569, 0.0, {  }]
 ```
 
-To come: test_site_break, test_tree_felling, test_place_fight, once more, test_net_flask on 185da893, before the merge, test_net_flask, once more, test_shut_door with one condition more in dungeon_bestiary (trial)
+To come: test_site_break, test_tree_felling, test_net_flask on 185da893, before the merge, test_net_flask, once more, test_shut_door with one condition more in dungeon_bestiary (trial)
