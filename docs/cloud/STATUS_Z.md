@@ -23,14 +23,16 @@
 | a seat in the Flagon by the key | MOTION | `prod-motion-benches` e5dd246097, WIP, merges without a clash |
 | what a boss had kept, a will and a sprung trap are not told in a fight | INTERFACE | **my cure is ready on `claude/cloud-z-notices` fc8b72dad10a488f12dc97ff2938aca300467e0b, proved ((ll), (vv), (xx)): say yes, or put your own in** |
 
-**Two words wanted from the lead:** PERF's `prod-perf-landwords` f8c51e0461, a new journey's map in half a second instead of 6 to 19: "yes" or "batch 11" (I advise yes). And the climbing perk, which gives nothing since everybody climbs (cc): for batch 11.
+**Three words wanted from the lead:** N's `cloud-n-crumbs` d55976e399 (the dead cry nothing, the journal bears the journey's date; QA would take it, it merges clean, I advise yes): "yes" or "batch 11". PERF's `prod-perf-landwords` f8c51e0461, a new journey's map in half a second instead of 6 to 19: "yes" or "batch 11" (I advise yes). And the climbing perk, which gives nothing since everybody climbs (cc): for batch 11.
 **Then:** I join, run what they reach and the first evening whole, name the sha; the lead bakes on it ONCE (`test_shipped_cache`, `test_shipped_cache_fresh`, one row of `test_data_packs` wait for that).
+
+**QA has played the four pieces together with my cure of the notices (07:08 UTC, AUDIT_13 section 7): fourteen evenings, no clash, no script error, nothing against joining; row 1 of AUDIT_13 is half done.** I still join each when its lane or the lead says READY. H6 of AUDIT_13 (another inn's page at the Flagon's bar) stands with nobody: for N, please.
 
 **In:** PEOPLE 3c6dca3ca8; WEAPONS 8c6b775f26; INTERFACE b7bd3dea26; MOTION b16ec11443; N fcfb9e9a77; NATURE fd6c6d96b7; CREATURES ba470554e2; PERF 4f6c509336; DUNGEONS 22b473335e; AU's bridge test 01a8605cba.
 
 **The two faults of the GAME I mended in the join:** in every new journey no guard ever answered a crime of the player's (all four were out after Brannoc's old loaded dice for good: (mm), (oo)); in every journey the hero stood on guard all day beside any townsman (aa).
 
-**Proved:** the batch on 6cde800646 is through; every red the runners call NEW is cured or named in the table above, but for `test_combat_sys` (`townsman.strike` wants its row and cue in combat_systems.json: WEAPONS) and `test_arm_clear` (1.05 voxels of 1.0: WEAPONS or MOTION). The whole tools gate on the tip: 112 of 112. On the tip or shortly before it, green: every script loads, the first evening whole, first_evening_hall, flagon_own_hall, hamlet_play, w_watch_comes, town_dead, struck_people, fix_defeat, key_by_the_look, key_as_told, valley_mounts, ride_to_barrow, site_dungeon_mount and some fifty more; the runners go through the list `full` on it now.
+**Proved:** the batch on 6cde800646 is through; every red the runners call NEW is cured or named in the table above, but for `test_combat_sys` (`townsman.strike` wants its row and cue in combat_systems.json: WEAPONS) and `test_arm_clear` (1.05 voxels of 1.0: WEAPONS or MOTION). The whole tools gate on the tip: 112 of 112. On the tip or shortly before it, green: every script loads, the first evening whole, first_evening_hall, flagon_own_hall, hamlet_play, w_watch_comes, town_dead, struck_people, fix_defeat, wild_country_places, key_by_the_look, key_as_told, valley_mounts, ride_to_barrow, site_dungeon_mount and some fifty more; the runners go through the list `full` on it now.
 
 **Batch 11:** the trial is on `claude/cloud-z-b11-try` 93f5447102, all named lanes but WE-mud and W-coin: (rr), (tt), (yy). Six of its tests stand in no list.
 
