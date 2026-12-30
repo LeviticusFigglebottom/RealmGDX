@@ -70,7 +70,12 @@ func _run() -> void:
 				card_ok = card_ok and PlaceMoments.card_line(k, {PlaceMoments.TALE: t, PlaceMoments.ENDED: n}) == String(r["after"]) and String(r["after"]) != open
 				if r.has("heard"):
 					card_ok = card_ok and String(PlaceMoments.word_row(k, "%s%s-%d" % [PlaceMoments.TOLD, r["id"], t])["heard"]) == String(r["heard"])
-	_gate("PD7", card_ok and PlaceMoments.word_row("tor", "help").is_empty() and PlaceMoments.card_line("windmill", {}) == "", "the card and the town say what is so; a kind without a moment says nothing")
+	var without := ""                                # some kind that has none (which it is changes as they are built)
+	for k: String in (wild["places"] as Dictionary):
+		if not k in kinds:
+			without = k
+			break
+	_gate("PD7", card_ok and PlaceMoments.word_row("tor", "help").is_empty() and without != "" and PlaceMoments.card_line(without, {}) == "", "the card and the town say what is so; a kind without a moment says nothing", without)
 	# The key at a thing: against a rabbit half a step off, and a person he looks in the face.
 	var thing := {"id": "m", "pos": Vector3(0.5, 0, 0), "reach": 1.7, "fixed": true, "bias_deg": ValleyPlaces.MOMENT_DEG}
 	var rabbit := {"id": "r", "pos": Vector3(0.0, 0, 2.6), "reach": 6.0, "fixed": true}
