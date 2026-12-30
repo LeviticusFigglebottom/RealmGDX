@@ -132,6 +132,7 @@ static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float =
 			# A pull at the tankard every 7 s; the cup rests on the knee or at the belt between.
 			var u := fposmod(t, 7.0) / 7.0
 			var lift := _pulse(u, 0.05, 0.30)
+			p.erase(&"flat_hands")
 			_put(p, &"upper_arm_r", Vector3(-30.0 - 38.0 * lift, 0.0, -8.0))
 			_put(p, &"lower_arm_r", Vector3(-62.0 - 62.0 * lift, 0.0, 0.0))
 			_plus(p, &"head", Vector3(-12.0 * lift, 18.0 * sin(t * 0.37), 0.0))
@@ -140,12 +141,14 @@ static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float =
 				SeatedArms.lay(p, Vector2(INF, INF), 1.0, 0.0, ["l"])         # the other hand on the thigh
 		&"sit_talk":
 			# Talking over a drink: the cup is down on the knee, clear of the face.
+			p.erase(&"flat_hands")
 			_put(p, &"upper_arm_r", Vector3(-6.0, 0.0, -10.0))
 			_put(p, &"lower_arm_r", Vector3(-46.0, 0.0, 0.0))
 			SeatedArms.lay(p, Vector2(INF, INF), 1.0, 0.0, ["l"])
 		&"sit_give":
 			var u := fposmod(t, 9.0) / 9.0
 			var reach := _pulse(u, 0.10, 0.45)
+			p[&"flat_hands"] = Vector3(1.0, 0.0, 0.0)
 			_put(p, &"upper_arm_l", Vector3(-28.0 - 44.0 * reach, 0.0, 6.0))
 			_put(p, &"lower_arm_l", Vector3(-50.0 + 22.0 * reach, 0.0, 0.0))
 			_plus(p, &"head", Vector3(6.0, 24.0 * reach, 0.0))

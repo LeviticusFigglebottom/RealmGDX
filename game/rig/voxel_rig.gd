@@ -133,6 +133,7 @@ var _face_new := false            # its bones are to be set at the next sync
 var _sway := {}                   # swaying bone -> {on, at, tip, free, max, p (where its end is, world), v, x (its transform on its parent)}
 var _actor: Node         # the RigActor this is the body of, once found
 var reins := false       # in the saddle: an empty hand closes on the reins (RigAnimator)
+var _flat := Vector3.ZERO  # x, y > 0: the right, the left hand lies on something (SeatedArms)
 var _soft := false       # an idle hand with bent fingers (IdleManners)
 var _grip_l := false     # the pose itself closes a hand: on a haft, on a bowstring
 var _grip_r := false
@@ -643,6 +644,9 @@ func _hands_step() -> void:
 			left = &"cast"
 	if main != null and off == null and GearHolds.model(main) == "crossbow":
 		left = &"haft"                   # under the tiller
+	if _flat != Vector3.ZERO and _full and not _soft:
+		right = &"flat" if right == &"open" and _flat.x > 0.0 else right
+		left = &"flat" if left == &"open" and _flat.y > 0.0 else left
 	if _soft and _full:
 		right = &"bow" if right == &"open" else right       # the loosest of the closed hands
 		left = &"bow" if left == &"open" else left
@@ -1502,6 +1506,7 @@ func set_pose(pose: Dictionary, far := false) -> void:
 	cloak_heavy = (pose.get(&"cloak_heavy", Vector3.ZERO) as Vector3).x
 	_blow = (pose.get(&"blow", Vector3.ZERO) as Vector3).x
 	_soft = pose.has(&"soft_hands")
+	_flat = pose.get(&"flat_hands", Vector3.ZERO)
 	_hands_posed = pose.has(&"gear_ik")
 	_grip_l = _hands_posed and (pose[&"gear_ik"] as Vector3).x > 0.4
 	_grip_r = _hands_posed and (pose[&"gear_ik"] as Vector3).y > 0.02

@@ -5,12 +5,15 @@ extends "res://actors/player/tests/test_take_seat.gd"
 ##   SA2  without one: both hands lie on the thighs, not in them, with a sword at the hip and without
 ##   SA3  on the way down and up no hand goes faster than a man's hand does (4 m/s) or through the board
 ##   SA4  the people's other hand too as they drink and talk (ResidentPoses)
+##   SA6  a hand on the table is a hand laid down: palm and finger pads on the wood (4 mm in it to 9 mm over it), the fingers level and
+##        ahead, the wrist bent no more than WRIST degrees                                 (planted: the half closed hand it was)
 ##   SA5  planted: the arms as they were, and SA1 and SA2 are red
 ##   godot --headless --path game --script res://actors/player/tests/test_seated_arms.gd
 
 const V := 1.0 / 16.0
 const TOP_Y := 0.875
 const EDGE_Z := 0.406
+const WRIST := 40.0
 
 
 func _seat_room(table: bool) -> Vector3:
@@ -69,6 +72,33 @@ func _in_board(a: RigActor, at: Vector3) -> int:
 	return 0
 
 
+## [the lowest of the hand as drawn over the board, the lowest of its last finger joints, m; how far its fingers rise, the wrist's bend, degrees]
+func _laid(rig: VoxelRig, s: String, shape := &"flat") -> Array[float]:
+	var h := rig.bones[StringName("hand_" + s)] as Node3D
+	var mesh := HandMesh.build(shape, s == "r", 1.0, &"skin")
+	var low := INF
+	var tips := INF
+	for v in mesh.verts:
+		if v.y < -0.03:                                              # (the wrist's stub is in the sleeve, before the edge)
+			var y := (h.global_transform * v).y - TOP_Y
+			low = minf(low, y)
+			if v.y < -0.15:
+				tips = minf(tips, y)
+	var on := -h.global_basis.orthonormalized().y
+	var fore := -(rig.bones[StringName("lower_arm_" + s)] as Node3D).global_basis.orthonormalized().y
+	return [low, tips, rad_to_deg(asin(on.y)), rad_to_deg(on.angle_to(fore))]
+
+
+func _lies(rig: VoxelRig, shape := &"flat") -> PackedStringArray:
+	var bad := PackedStringArray()
+	for s: String in ["r", "l"]:
+		var q := _laid(rig, s, shape)
+		print("    %s: lowest %.1f mm over the board, the finger tips %.1f; the fingers rise %.0f degrees, the wrist bends %.0f" % [s, q[0] * 1e3, q[1] * 1e3, q[2], q[3]])
+		if q[0] < -0.004 or q[1] > 0.009 or absf(q[2]) > 8.0 or q[3] > WRIST:
+			bad.append(s)
+	return bad
+
+
 func _on_thighs(rig: VoxelRig) -> PackedStringArray:
 	var bad := PackedStringArray()
 	for s: String in ["r", "l"]:
@@ -90,6 +120,9 @@ func _run() -> void:
 	var at := a.bench.at
 	var bad := _by_table(a, at)
 	_ok("SA1", bad.is_empty() and a.on_seat(), "hands on the table's edge: %s" % [bad])
+	var laid := _lies(a.rig)
+	_ok("SA6", laid.is_empty() and a.rig._shown.get(&"hand_r") == &"hand_r_flat" and a.rig._shown.get(&"hand_l") == &"hand_l_flat", "both hands lie flat on it %s, drawn as %s, %s" % [laid, a.rig._shown.get(&"hand_r"), a.rig._shown.get(&"hand_l")])
+	_ok("SA6", _lies(a.rig, &"bow").size() == 2, "planted, the half closed hand")
 	var flat := func(p: Vector2) -> float: return TOP_Y if p.y >= EDGE_Z else 0.0
 	var plan := TableSets.plan([{"key": "x", "pos": Vector3.ZERO, "yaw": 0.0}], flat, 12.5, "hearthfolk", 2, 4)
 	var hit := PackedStringArray()

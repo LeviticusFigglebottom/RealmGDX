@@ -7,16 +7,17 @@ extends RefCounted
 const TRUNK := Vector3(0.0, 10.2, -2.0)       # the trunk's joint as he sits (rig_style_defaults "sit", BenchSeat.SEAT_VOX)
 const LEAN := 21.0                            # degrees: he leans to the table, or his arms are too short for it
 const HAND_X := 3.2                           # beside the plate before him, not on it (TableSets: half_m dish)
-const OVER := 0.75                            # the middle of a hand over what it lies on
+const OVER := 0.36                            # the middle of a hand over what it lies on: half a palm, and the fingers' bend
 const PAST := 0.95                            # ... and past the table's edge
 const EDGE := Vector2(3.5, 9.0)               # an edge nearer than this is in his lap, one further off is out of his reach
 const TOP := Vector2(9.0, 14.6)               # how high over his place a table is
 const HIP := Vector3(1.48, 7.6, -2.0)         # where the thigh begins
-const THIGH := Vector3(0.75, 2.0, 4.0)        # a hand on the thigh: outward from its middle line, over it, along it from the hip
+const THIGH := Vector3(0.75, 1.85, 4.0)        # a hand on the thigh: outward from its middle line, over it, along it from the hip
 const BY_HILT := Vector3(-1.0, 2.0, 4.5)      # ... in his lap, inside a hilt at that hip, which would lift the arm off again (VoxelRig._arm_off_hilt)
 const RAISED := Vector3(3.9, 1.3, -2.7)       # on the way to a table: before its edge, over its top; from there over the edge, not through the board
 const ELBOWS_BACK := 20.0
 const LOOKS_S := 11.0
+const POINTS := Vector3(-0.32, 0.0, 0.95)     # where the fingers of a hand that lies on the table point: ahead and a little in, as the forearm comes
 
 static var planted := false                   # a planted fault (test_seated_arms): the arms stay out in the air
 
@@ -44,7 +45,7 @@ static func lay(pose: Dictionary, edge: Vector2, k: float, t: float, sides: Arra
 		if by_table:
 			var gone := Vector3.ZERO if not risen.is_finite() else Vector3(0.0, risen.y, risen.z)
 			raised[s] = _arm(s, Vector3(RAISED.x, edge.x + RAISED.y, edge.y + RAISED.z) - gone, Vector3(0.12, -0.2, -0.95), Vector3(1.0, -1.0, -0.6), up)
-			rest[s] = _arm(s, Vector3(HAND_X, edge.x + OVER, edge.y + PAST) - gone, Vector3(0.12, 0.12 + 0.12 * maxf(gone.y, 0.0), -0.95), Vector3(1.0, -0.3, -0.1), up)
+			rest[s] = _arm(s, Vector3(HAND_X, edge.x + OVER, edge.y + PAST) - gone, Vector3.INF, Vector3(1.0, -0.3, -0.1), up, POINTS - Vector3(0.0, 0.12 * maxf(gone.y, 0.0), 0.0))
 			continue
 		rest[s] = _on_thigh(s, pose.get(StringName("upper_leg_" + s), Vector3(-PI / 2.0, 0.0, 0.0)), BY_HILT if hilts.has(s) else THIGH, up, hilts.has(s))
 	if by_table:
@@ -56,7 +57,8 @@ static func lay(pose: Dictionary, edge: Vector2, k: float, t: float, sides: Arra
 	else:
 		_towards(pose, RigPoseKit.pose(rest), w)
 	if k > 0.5:
-		pose[&"soft_hands"] = Vector3.ONE
+		var was: Vector3 = pose.get(&"flat_hands", Vector3.ZERO)
+		pose[&"flat_hands"] = Vector3(1.0 if sides.has("r") else was.x, 1.0 if sides.has("l") else was.y, 0.0)
 
 
 static var _solved := {}
@@ -87,12 +89,19 @@ static func with_hands(sp: Dictionary) -> Dictionary:
 static func _on_thigh(s: String, thigh: Vector3, on: Vector3, up: Basis, hilt: bool) -> Dictionary:
 	var side := Vector3(1.0 if s == "l" else -1.0, 1.0, 1.0)
 	var at := (HIP * side + Basis.from_euler(thigh) * Vector3(on.x * side.x, -on.z, on.y)) * side
-	return _arm(s, at, Vector3(0.3, 0.45, -0.85), Vector3(1.0, 0.4, 0.4) if hilt else Vector3(1.0, -0.35, -0.75), up)
+	return _arm(s, at, Vector3.INF, Vector3(1.0, 0.4, 0.4) if hilt else Vector3(1.0, -0.35, -0.75), up, Vector3(-0.28, -0.14, 0.95))
 
 
 ## One arm for RigPoseKit: `at` the middle of the hand, `back` from it to its wrist, `pole` where the elbow points; for the left, mirrored for the right.
-static func _arm(s: String, at: Vector3, back: Vector3, pole: Vector3, up: Basis) -> Dictionary:
+## `points` instead of `back`: the hand lies palm down, its fingers that way. (RigPoseKit's `fwd` and `up` are those of a handle, which
+## lies slanted in the palm: asked for by them the hand itself stood askew on the wrist.)
+static func _arm(s: String, at: Vector3, back: Vector3, pole: Vector3, up: Basis, points := Vector3.ZERO) -> Dictionary:
 	var side := Vector3(1.0 if s == "l" else -1.0, 1.0, 1.0)
+	if points != Vector3.ZERO:
+		var y := -(points * side).normalized()
+		var x := (Vector3.UP - y * y.y).normalized() * side.x      # (the back of the hand: the left's at its +x, the right's at -x)
+		var gear := up * Basis(x, y, x.cross(y)) * VoxelGear.unslant(0.0).inverse()
+		return {"fist": RigPoseKit.to_board(up * (at * side - TRUNK)), "fwd": gear.z, "up": gear.y, "pole": up * (pole * side)}
 	return {"fist": RigPoseKit.to_board(up * (at * side - TRUNK)), "fwd": up * (Vector3(-0.95, 0.0, -0.3) * side),
 		"up": up * (back * side).normalized(), "pole": up * (pole * side)}
 
