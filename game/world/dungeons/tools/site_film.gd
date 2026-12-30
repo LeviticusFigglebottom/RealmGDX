@@ -217,12 +217,18 @@ func _road(lv: int, best: DungeonBestiary) -> void:
 	for lk: Dictionary in SiteLateWays.of(_plan):
 		if (built.link_points as Dictionary).has(String(lk.id)):
 			var at := _sd._stand_world(SLOT, (built.link_points as Dictionary)[String(lk.id)] as Vector3i)
-			see.append(["ladder", _aside(best, at, 4.0), at + Vector3(0, 1.6 if lv > 0 else 0.4, 0)])
+			var want := at + Vector3(0, 1.0, 0)
+			for l: Dictionary in built.get("ladders", []):       # its rungs, not the spot he stands on
+				if String(l.link) == String(lk.id):
+					want = _sd._stand_world(SLOT, Vector3i((l.top if bool(l.down) else l.foot) as Vector3) + (built.get("origin", Vector3i.ZERO) as Vector3i))
+					want.y += 0.0 if bool(l.down) else 1.6
+			see.append(["ladder", _aside(best, at, 3.5, want), want])
 	var posts := SitePostsLive.here(_sd.state(SLOT))
 	for id: String in posts.points if posts != null else {}:
 		var at2 := posts._at(id)
 		if String(posts.points[id].kind) == "load":
-			see.append(["hung", at2, posts._hung_at(posts.points[id].load) + Vector3(0, 2.0, 0)])
+			var bale := posts._hung_at(posts.points[id].load) + Vector3(0, 2.0, 0)
+			see.append(["hung", _aside(best, at2, 1.6, bale), bale])
 			see.append(["rope", _aside(best, at2, 3.0), at2 + Vector3(0, 1.0, 0)])
 		elif String(posts.points[id].kind) == "rest":
 			see.append(["fire", _aside(best, at2, 3.2), at2 + Vector3(0, 0.4, 0)])
@@ -267,14 +273,17 @@ func _still(n: String, from: Vector3, at: Vector3) -> void:
 
 
 ## A place to stand `off` metres from `at`, on the floor and with nothing between.
-func _aside(best: DungeonBestiary, at: Vector3, off: float) -> Vector3:
+func _aside(best: DungeonBestiary, at: Vector3, off: float, want := Vector3.INF) -> Vector3:
 	var got := at
 	var most := 0.0
 	for i in 12:
 		var q := at + Vector3(cos(TAU * i / 12.0), 0, sin(TAU * i / 12.0)) * off
 		var c := best.world_to_cell(q)
 		if best.paths.stand(c) >= 0 and not best.parted(best.world_to_cell(at), c):
-			var d := 1.0 + (0.5 if best.paths.stand(best.world_to_cell(at.lerp(q, 1.6))) >= 0 else 0.0)
+			var eye := q + Vector3(0, 1.7, 0)
+			var goal := want if want.is_finite() else at + Vector3(0, 0.5, 0)
+			var hit := _lv.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(eye, eye.lerp(goal, 0.95), 1))
+			var d := (1.0 if hit.is_empty() else 0.2 * (hit.position as Vector3).distance_to(eye) / maxf(0.1, goal.distance_to(eye))) + (0.5 if best.paths.stand(best.world_to_cell(at.lerp(q, 1.6))) >= 0 else 0.0)
 			if d > most:
 				most = d
 				got = q

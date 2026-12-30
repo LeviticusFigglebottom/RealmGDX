@@ -29,6 +29,7 @@ extends RefCounted
 ##   ["pipe", x, z, side, y, long]                   a lead pipe along the wall behind it, its joints and one leak
 ##   ["crates", x, z, side, n]                       n crates, two below and one on them
 ##   ["berth", x, z, side]                           a bunk of planks, a blanket on it
+##   ["table", x, z, side, long, high, deep]         boards on two trestles
 ##   ["boat", x, z, side, long]                      a boat on two blocks, one strake stove in
 ##   ["prop", x, z, side, tall]                      a pit prop: two posts, a head beam, a wedge
 ##   ["blown", x, z, side]                           candles the wind leans on: their wax and what burns run to the side it faces
@@ -77,6 +78,7 @@ static func lay(b: Variant, rm: Dictionary) -> void:
 			"crates": _crates(h, int(q[4]))
 			"berth": _berth(h)
 			"boat": _boat(h, int(q[4]))
+			"table": _table(h, int(q[4]), int(q[5]), int(q[6]))
 			"prop": _prop(h, int(q[4]))
 			"blown": _blown(h)
 			"drift": _drift(h, int(q[4]))
@@ -630,6 +632,23 @@ static func _pipe(h: Hand, y0: int, long: int) -> void:
 			h.dot(long / 4, y2, 0, &"dmoss")
 
 
+static func _table(h: Hand, long: int, high: int, deep: int) -> void:
+	var a := long / 2
+	var b := deep / 2
+	h.box(-a, high - 2, -b, a, high - 1, b, &"dplank")
+	for v in range(-b + 4, b, 5):                                # its boards
+		for u in range(-a, a + 1):
+			h.dot(u, high - 1, v, &"dtimber")
+	for u2: int in [-a + 3, a - 4]:                              # trestles, and the bar between them
+		for s: int in [-1, 1]:
+			for y in range(0, high - 2):
+				var v2 := roundi(lerpf(b - 1.0, b * 0.45, float(y) / high)) * s
+				h.box(u2, y, v2, u2 + 1, y, v2, &"dtimber")
+		h.box(u2, high - 4, -b / 2, u2 + 1, high - 3, b / 2, &"dtimber")
+	h.box(-a + 4, high / 2, 0, a - 4, high / 2, 0, &"dtimber")
+	h.keep(a, b)
+
+
 static func _crates(h: Hand, n: int) -> void:
 	for i in n:
 		var u := -9 if i == 0 else 9
@@ -638,6 +657,12 @@ static func _crates(h: Hand, n: int) -> void:
 			u = -2
 			y0 = 15
 		h.box(u - 7, y0, -7, u + 7, y0 + 14, 7, &"dplank")
+		for gap: int in [4, 10]:                                 # three boards a side, and dark between them
+			for q in range(-6, 7):
+				for f: int in [-7, 7]:
+					h.dot(u + q, y0 + gap, f, &"dark")
+					h.dot(u + f, y0 + gap, q, &"dark")
+				h.dot(u - 7 + gap, y0 + 14, q, &"dark")
 		for e: int in [-7, 7]:
 			for y in [y0, y0 + 14]:
 				h.box(u - 7, y, e, u + 7, y, e, &"dtimber")

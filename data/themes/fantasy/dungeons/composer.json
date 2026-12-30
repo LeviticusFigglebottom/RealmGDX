@@ -543,7 +543,7 @@
         66
        ],
        "floor": 76,
-       "ceil": 52
+       "ceil": 60
       },
       "rift": {
        "beat": "deep",
@@ -2860,8 +2860,8 @@
      ],
      "light": {
       "fill": [
-       "6a9088",
-       1.1
+       "7ca89c",
+       1.7
       ],
       "glow": [
        [
@@ -3065,8 +3065,8 @@
      ],
      "light": {
       "fill": [
-       "c89058",
-       1.4
+       "d0a070",
+       1.8
       ],
       "glow": [
        [
@@ -3079,7 +3079,7 @@
        ]
       ]
      },
-     "stone": 1,
+     "stone": 3,
      "play": "work"
     },
     {
@@ -3111,8 +3111,8 @@
      ],
      "light": {
       "fill": [
-       "90785a",
-       1.0
+       "a08868",
+       1.5
       ],
       "glow": [
        [
@@ -3166,8 +3166,8 @@
      ],
      "light": {
       "fill": [
-       "7a9a70",
-       1.4
+       "90ac80",
+       1.9
       ],
       "glow": [
        [
@@ -3212,8 +3212,8 @@
      ],
      "light": {
       "fill": [
-       "7898a0",
-       1.6
+       "8cb0bc",
+       2.0
       ],
       "glow": [
        [
@@ -3334,6 +3334,47 @@
       ]
      },
      "stone": 4
+    },
+    {
+     "label": "the rope store",
+     "shapes": [
+      [
+       "coil",
+       "c",
+       0.25,
+       0.3
+      ],
+      [
+       "coil",
+       "c",
+       0.7,
+       0.65
+      ],
+      [
+       "crates",
+       "n",
+       0.6,
+       10,
+       1
+      ]
+     ],
+     "light": {
+      "fill": [
+       "b08858",
+       1.4
+      ],
+      "glow": [
+       [
+        0.4,
+        0.4,
+        0.4,
+        "ffb468",
+        2.6,
+        7
+       ]
+      ]
+     },
+     "stone": 2
     }
    ],
    "hoard": [
@@ -3504,8 +3545,8 @@
      ],
      "light": {
       "fill": [
-       "88a8a0",
-       1.2
+       "90b0b0",
+       1.8
       ],
       "glow": []
      },
@@ -3536,8 +3577,8 @@
      ],
      "light": {
       "fill": [
-       "5a8880",
-       1.0
+       "78a8a0",
+       2.0
       ],
       "glow": [
        [
@@ -3592,6 +3633,29 @@
       "glow": []
      },
      "stone": 0
+    },
+    {
+     "label": "the wet stair",
+     "shapes": [
+      [
+       "stair"
+      ],
+      [
+       "crates",
+       "*",
+       0.8,
+       10,
+       1
+      ]
+     ],
+     "light": {
+      "fill": [
+       "88a8a0",
+       1.5
+      ],
+      "glow": []
+     },
+     "stone": 1
     }
    ],
    "up": [
@@ -3617,12 +3681,36 @@
      ],
      "light": {
       "fill": [
-       "a89068",
+       "98a8a8",
+       1.9
+      ],
+      "glow": []
+     },
+     "stone": 3
+    },
+    {
+     "label": "the drain stair",
+     "shapes": [
+      [
+       "stair"
+      ],
+      [
+       "pipe",
+       "*",
+       0.5,
+       1,
+       38,
+       40
+      ]
+     ],
+     "light": {
+      "fill": [
+       "a09070",
        1.5
       ],
       "glow": []
      },
-     "stone": 1
+     "stone": 2
     }
    ]
   },
@@ -3742,8 +3830,8 @@
      ],
      "light": {
       "fill": [
-       "8098a8",
-       1.4
+       "90a8b8",
+       1.8
       ],
       "glow": [
        [
@@ -3828,8 +3916,8 @@
      ],
      "light": {
       "fill": [
-       "a08868",
-       1.6
+       "b0a890",
+       2.0
       ],
       "glow": [
        [
@@ -3842,7 +3930,7 @@
        ]
       ]
      },
-     "stone": 1
+     "stone": 0
     }
    ],
    "mastery": [
@@ -3874,8 +3962,8 @@
      ],
      "light": {
       "fill": [
-       "8c98a0",
-       1.7
+       "9cacb8",
+       2.1
       ],
       "glow": [
        [
@@ -3932,8 +4020,8 @@
      ],
      "light": {
       "fill": [
-       "d07838",
-       1.5
+       "d88850",
+       1.8
       ],
       "glow": [
        [
@@ -3986,8 +4074,8 @@
      ],
      "light": {
       "fill": [
-       "687c98",
-       1.1
+       "7c94b8",
+       1.7
       ],
       "glow": [
        [
@@ -4081,8 +4169,8 @@
      ],
      "light": {
       "fill": [
-       "90887a",
-       1.6
+       "98a8b4",
+       2.0
       ],
       "glow": [
        [
@@ -4095,7 +4183,7 @@
        ]
       ]
      },
-     "stone": 1,
+     "stone": 3,
      "play": "round"
     }
    ],
@@ -4204,6 +4292,50 @@
       ]
      },
      "stone": 1
+    },
+    {
+     "label": "the blocked drift",
+     "shapes": [
+      [
+       "mound",
+       "c",
+       0.7,
+       0.35,
+       16,
+       10,
+       "drock"
+      ],
+      [
+       "prop",
+       "e",
+       0.5,
+       14,
+       46
+      ],
+      [
+       "berth",
+       "s",
+       0.35,
+       12
+      ]
+     ],
+     "light": {
+      "fill": [
+       "98887a",
+       1.3
+      ],
+      "glow": [
+       [
+        0.35,
+        0.5,
+        0.5,
+        "ffc890",
+        2.6,
+        7
+       ]
+      ]
+     },
+     "stone": 2
     }
    ],
    "hoard": [
@@ -4388,12 +4520,12 @@
      ],
      "light": {
       "fill": [
-       "a8906a",
-       1.2
+       "b09878",
+       1.7
       ],
       "glow": []
      },
-     "stone": 0
+     "stone": 2
     }
    ],
    "lord": [
@@ -4419,8 +4551,8 @@
      ],
      "light": {
       "fill": [
-       "808890",
-       1.2
+       "98a4b4",
+       2.0
       ],
       "glow": [
        [
@@ -4494,12 +4626,12 @@
      ],
      "light": {
       "fill": [
-       "a08c70",
-       1.5
+       "98a4b0",
+       1.9
       ],
       "glow": []
      },
-     "stone": 1
+     "stone": 0
     }
    ],
    "rough": 6
@@ -4808,7 +4940,11 @@
    ],
    "moment": "Far down the shaft something with a crown lifts its head to the light.",
    "tell": "A breath of cold comes through this wall.",
-   "note": "Scratched in the lime: 'Behind the hoard, where the draught is. He would not leave them.'"
+   "note": "Scratched in the lime: 'Behind the hoard, where the draught is. He would not leave them.'",
+   "floors": [
+    "the great shaft",
+    "the king's floor"
+   ]
   },
   "pumps": {
    "reason": "smugglers",
@@ -4827,7 +4963,11 @@
    ],
    "moment": "The water goes down off the stair, step by step.",
    "tell": "The wall sweats here, and nowhere else.",
-   "note": "A tally in chalk: 'One box more than the book has. Behind the boat.'"
+   "note": "A tally in chalk: 'One box more than the book has. Behind the boat.'",
+   "floors": [
+    "the old drain",
+    "the pump floor"
+   ]
   },
   "undermining": {
    "reason": "missing_party",
@@ -4846,7 +4986,11 @@
    ],
    "moment": "Something under the floor strikes stone, slowly, and dust falls from the roof at each blow.",
    "tell": "Dust runs out of a crack here, as if somebody breathed behind it.",
-   "note": "On a prop, in charcoal: 'Good seam behind the store, west. Tell nobody.'"
+   "note": "On a prop, in charcoal: 'Good seam behind the store, west. Tell nobody.'",
+   "floors": [
+    "the three bridges",
+    "the hollow under them"
+   ]
   }
  }
 }

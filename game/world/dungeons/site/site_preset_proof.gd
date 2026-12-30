@@ -61,6 +61,16 @@ static func plan_faults(p: Dictionary) -> Array:
 	var cat := SiteLootCatalog.get_default()
 	var relic := cat.relic_of(String(p.preset))
 	var made := bool(D.get("made", false))                  # (a composed place takes its find from the kind's own, and shows early what its frame shows)
+	if made:                                                # no two rooms by one name, and a floor's name is a name, for the stair says it
+		var said := {}
+		for L: Dictionary in D.levels:
+			if String(L.name) == "" or String(L.name).length() > 32:
+				v.append("FLOOR_NAME:%s" % String(L.name).left(24))
+			for nm: String in L.rooms:
+				var l := String(((L.rooms as Dictionary)[nm] as Dictionary).label)
+				if said.has(l):
+					v.append("TWO_ROOMS_ALIKE:%s" % l)
+				said[l] = true
 	if relic == "":
 		if not made:
 			v.append("NO_RELIC")

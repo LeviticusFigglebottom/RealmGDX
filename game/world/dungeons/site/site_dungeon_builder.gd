@@ -2163,6 +2163,8 @@ class _B extends RefCounted:
 		for id: String in room_ids:
 			var rm: Dictionary = rooms[id]
 			_stalactites(rm, 3 + int(rm.hx) * int(rm.hz) / 500)
+			if bool((rm.r as Dictionary).get("bare", false)):    # laid out by hand: nothing stands in it that was not asked for
+				continue
 			if not (rm.feats as Dictionary).has("stalagmites") and VoxelVolume.hash3(int(rm.c.x), int(rm.fy), 3) < 0.5:
 				_stalagmites(rm, 2 + int(rm.hx) * int(rm.hz) / 900)
 

@@ -2633,7 +2633,7 @@
   {
    "room": "nave",
    "role": "guard",
-   "species": "barrow_wight",
+   "species": "skeleton",
    "count": [
     1,
     1
@@ -2723,7 +2723,7 @@
   {
    "room": "burial",
    "role": "guard",
-   "species": "skeleton",
+   "species": "barrow_wight",
    "count": [
     1,
     1

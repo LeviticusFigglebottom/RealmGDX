@@ -130,6 +130,12 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 	occ["occupants"] = DbBossBook.own_body(occ.get("occupants", []), plan)   # cloud DB: a boss with a figure of his own
 	var posts := SitePostsLive.lay(plan, level, built, reach, occ.get("occupants", []), delve)   # cloud DB: what this level asks him to decide (POSTS.md)
 	occ["occupants"] = posts.rows
+	var room_cells: Dictionary = posts.get("cells", {})       # the floor sorted into rooms: over a second for a large level, so never on the frame
+	posts.erase("cells")
+	if room_cells.is_empty() and not reach.is_empty():
+		var rids: Array = (built.get("rooms", {}) as Dictionary).keys()
+		rids.sort()
+		room_cells = SiteDungeonOccupants._cells_by_room(built.get("rooms", {}), rids, reach, built.get("origin", Vector3i.ZERO))
 	var fielded := field_roster(occ.get("occupants", []), slain)
 	_lap(ms, "who stands")
 	var best_seed := (int(plan.get("seed", 1)) * 31 + level) & 0x7fffffff
@@ -179,7 +185,7 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 		reach_n = reach.size(), occupants = occ.get("occupants", []), occupants_ok = bool(occ.get("ok", false)),
 		lights = SiteDungeonLights.plan(built), faces = faces, meshes = meshes,
 		reach = reach, roster = fielded.roster, pack_bodies = fielded.pack_bodies, best_seed = best_seed, best_pre = best_pre,
-		delve = delve, posts = posts, ms = ms,
+		delve = delve, posts = posts, room_cells = room_cells, ms = ms,
 	}
 
 

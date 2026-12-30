@@ -64,6 +64,7 @@ static func lay(plan: Dictionary, level: int, built: Dictionary, reach: Dictiona
 	rids.sort()
 	var C := {cells = SiteDungeonOccupants._cells_by_room(rooms, rids, reach, origin), avoid = [] as Array[Vector3],
 		mouth = Vector3((built.get("entrance_pos", Vector3i.ZERO) as Vector3i) - origin), origin = origin, rooms = rooms, vol = built.get("volume", null)}
+	out["cells"] = C.cells                                   # (who comes after asks for the same sorting: ValleySiteDungeons.prepare)
 	var avoid: Array[Vector3] = C.avoid
 	for m: Variant in (built.get("mission_points", {}) as Dictionary).values():
 		if not String((m as Dictionary).get("kind", "")) in ["set_piece", "boss"]:

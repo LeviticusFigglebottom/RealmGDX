@@ -81,7 +81,7 @@ static func compose(C: Dictionary, idea: String, seed_v: int) -> Dictionary:
 				e["from"] = e.out
 				e.erase("out")
 			edges.append(e)
-		var L := {name = String(F.doc), size = A.size, entry = A.entry, exit = A.exit, rooms = rooms, edges = edges}
+		var L := {name = String((((C.get("words", {}) as Dictionary).get(idea, {}) as Dictionary).get("floors", ["", ""]) as Array)[li]), size = A.size, entry = A.entry, exit = A.exit, rooms = rooms, edges = edges}
 		for k: String in ["views", "voids"]:
 			if A.has(k):
 				L[k] = (A[k] as Array).map(func(v: Dictionary) -> Dictionary: return _box(v, deep, bool(flips[li])))
@@ -377,6 +377,8 @@ static func _dress(rm: Dictionary, doors: Array, kept: Array, R: SiteRng) -> voi
 			var x := cx - hx + int(2.0 * hx * float(q[2]))
 			var z := cz - hz + int(2.0 * hz * float(q[3]))
 			var ex: Array = q.slice(4)
+			if what == "mound":                                  # a heap lies; it does not stand up like a cone
+				ex[1] = mini(int(ex[1]), ceili(int(ex[0]) * 0.55))
 			if not (what in ["cage", "crown"] and int(ex[0] if not ex.is_empty() else 0) >= DungeonSpace.FIGHT_H + 4):       # what hangs over his head stands in nobody's way
 				var r := _about(what, ex)
 				var free := _beside(kept, rm, x, z, r)
@@ -385,7 +387,12 @@ static func _dress(rm: Dictionary, doors: Array, kept: Array, R: SiteRng) -> voi
 				x = free[0]
 				z = free[1]
 				kept.append([x, z, r])
-			if what == "block":
+			if what == "block" and String(ex[3]) == "dplank" and int(ex[1]) >= 8:      # boards are a table or a crate, not a lump of wood
+				if int(ex[0]) >= 24:
+					out.append(["table", x, z, "n", int(ex[0]), int(ex[1]), int(ex[2])])
+				else:
+					out.append(["crates", x, z, "n", 1])
+			elif what == "block":
 				out.append(["block", x - int(ex[0]) / 2, 0, z - int(ex[2]) / 2, x + int(ex[0]) / 2, int(ex[1]), z + int(ex[2]) / 2, String(ex[3])])
 			else:
 				out.append(([what, x, z] if UNSIDED.has(what) or what in ["cage", "crown"] else [what, x, z]) + ex)

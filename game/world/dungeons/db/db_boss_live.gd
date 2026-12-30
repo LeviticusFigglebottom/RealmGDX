@@ -88,7 +88,9 @@ var _adds_called := false             # some phase of his calls the escort by na
 
 ## The fight for the level of `prep` (ValleySiteDungeons.prepare) standing in `slot`, or null when the plan has no boss.
 static func make(p_sd: ValleySiteDungeons, p_slot: int, prep: Dictionary, site: Dictionary, bestiary: DungeonBestiary, session: Object) -> DbBossLive:
+	var t := Time.get_ticks_usec()
 	var c := DbBossBook.card(site.get("plan", {}), site.get("near", {}))
+	t = _lap(p_sd, "card", t)
 	if c.is_empty():
 		return null
 	var n := DbBossLive.new()
@@ -114,23 +116,37 @@ static func make(p_sd: ValleySiteDungeons, p_slot: int, prep: Dictionary, site: 
 			session.call(&"submit_sim_command", 0, &"site_dungeon_progress", {site_id = n.site_id, action = "boss_end", arg = "starved"})
 			settled = true
 			n.sealed = false
-	n._place_points(prep.get("reach", {}), settled)
+	t = _lap(p_sd, "save", t)
+	n._place_points(prep.get("reach", {}), settled, prep.get("room_cells", {}))
+	t = _lap(p_sd, "points", t)
 	if n.level == int(c.level):
 		n.reach = prep.get("reach", {})
 	n._show_trophy()
+	t = _lap(p_sd, "trophy", t)
 	n._field_alone(bestiary)
+	t = _lap(p_sd, "field", t)
 	if n.level == int(c.level) and bestiary != null and not settled:
 		n.best = bestiary
 		n.arena_check = DbBossBook.arena(n.built, String(c.room), prep.get("reach", {}), {}, _stands_m(bestiary, String(c.pack_key)))
+		t = _lap(p_sd, "arena", t)
 		n.fight = DbBossFight.new(c.def, {}, n.arena_check.get("drop", []))
 		n.fight.feints = int(n.plan.get("tier", 1)) >= int((DbBossBook.rules().get("feint", {}) as Dictionary).get("tier_min", 2))
 		n._take_body()
 		n._resume(save.boss_phase(n.site_id) if save != null else 0)
+		t = _lap(p_sd, "body", t)
 	if n.level == int(c.level) and not LordPieces.of(n.plan).is_empty():
 		n.best = bestiary
 		n.finished = settled
 		n.event = LordEvent.make(n, not (prep.get("meshes", []) as Array).is_empty())
+		_lap(p_sd, "event", t)
 	return n
+
+
+## What each part of putting him there costs the frame (ValleySiteDungeons.step_ms).
+static func _lap(p_sd: ValleySiteDungeons, part: String, since_us: int) -> int:
+	if p_sd != null:
+		p_sd._note("the lord: " + part, since_us)
+	return Time.get_ticks_usec()
 
 
 ## How high the boss of pack `key` stands at his tallest, metres; 0 when his body's file does not say.
@@ -1030,7 +1046,7 @@ func _lights_back() -> void:
 
 # ------------------------------------------------------------------ points
 
-func _place_points(reach: Dictionary, settled: bool) -> void:
+func _place_points(reach: Dictionary, settled: bool, sorted := {}) -> void:
 	if settled or reach.is_empty():
 		return
 	var def: Dictionary = card.def
@@ -1039,7 +1055,7 @@ func _place_points(reach: Dictionary, settled: bool) -> void:
 	var origin: Vector3i = built.get("origin", Vector3i.ZERO)
 	var rids: Array = rooms.keys()
 	rids.sort()
-	var cells := SiteDungeonOccupants._cells_by_room(rooms, rids, reach, origin)
+	var cells: Dictionary = sorted if not sorted.is_empty() else SiteDungeonOccupants._cells_by_room(rooms, rids, reach, origin)
 	var avoid: Array[Vector3i] = []
 	for m: Variant in (built.get("mission_points", {}) as Dictionary).values():
 		avoid.append((m as Dictionary).pos as Vector3i)
