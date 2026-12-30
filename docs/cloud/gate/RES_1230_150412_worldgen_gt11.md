@@ -1,4 +1,4 @@
-# Result 1230_150412_worldgen_gt11 (part, 1 to come, 17:44 UTC, by GT11)
+# Result 1230_150412_worldgen_gt11 (final, 18:08 UTC, by GT11)
 - branch: claude/prod-worldgen-four-try1 @ 3d268baf; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
 - first runs: **1 pass, 16 not**; SCRIPT ERROR lines, all runs: 0
 
@@ -262,8 +262,6 @@ test_walk_smooth
 [FAIL] crowds@30 settlement at a gallop 18-33 m feet -- the standing foot moves at 0.54 of the body's speed, 0 frames a foot jumps
   [FAIL] load@60 settlement at a gallop 18-33 m feet -- the standing foot moves at 0.56 of the body's speed, 0 frames a foot jumps
 ```
-
-Still to come: test_walk_smooth (again)
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
