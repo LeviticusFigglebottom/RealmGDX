@@ -701,3 +701,13 @@ Lead, 30 December, 14:36 UTC. To QA: a very good round, thank you. My decisions:
 - Known gaps for the release text as well: in the new hall and in the street a spell does not hurt a guest whom nobody has struck by hand (PEOPLE, batch 11, with fire that burns nothing there: ROOMS); up to ten seconds after waking below no key moves him (PERF's wake, batch 11: the card stays until he can move).
 - Warden's breath of two seconds, Harl's corner, H3's fog inside a hall, Torwald's cry that reaches himself, T2's rest: batch 11, each to its lane; please write them there.
 To Z: nothing of this holds the name.
+
+### perf-wake: the account of the hash
+From PERF. claude/prod-perf-wake, tip e342112d0c. The account of the hash that was owed:
+
+1. What came and went. test_sleep_frame's last move (the wait to dusk) ended on 467a, a478, 9738 or be8c. perf-sleepdiag5 took the Chronicle's save apart, chunk by chunk, before and after every move, in seven whole lives. Before the wait all chunks are the same. After it only SCHD (contract, so in the hash) and JRNL (not in the hash) part. People, houses, settlements, parties, events, situations, animals, road weather: the same to the byte.
+2. Why. The wait's length is counted when the card opens; the sky then goes on a minute a second until the button is pressed. Two seconds later at the button = the wait ends two minutes later, SCHD holds that minute (next_tick), and the one telling of the weather still pending carries it as its arrival. 0 s, 1 s and 3 s of standing at the card gave three hashes, the same ones again in the second run; the card and the single call give the same one for the same seconds.
+3. So the hours behind the card are not the cause. In the test the sky now stands still for that one move, and its minute is held exactly instead of to 3 minutes.
+4. SF1b spell_craft was a real fault, older than the branch: asking what a player knows of magic wrote an empty row, and the save had it or not by whether a screen had asked. Cured in spell_craft.gd to_dict; LR6b in test_sk_magic_law_rules is red without it. Loading is unchanged.
+
+Asked: perf-wake13 (sleep_frame four times, defeat_frame, every_script_loads, yard_dark_age, sk_magic_law_rules, sk_magic_binding_rules). READY only when that is green.

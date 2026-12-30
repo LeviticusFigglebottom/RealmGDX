@@ -2894,3 +2894,13 @@ Lead, 30 December, 16:50 UTC. PR: weddings 6573b06cdb instead of the elections, 
 
 ### NATURE b213bc6374; what is still to come for 11
 Lead, 30 December, 17:35 UTC. Z: NATURE `prod-nature-b11` b213bc6374 instead of 8234d7447b for batch 11 (two repairs: no air wall at the seracs, nobody held at the hoodoo). Its suite runs as 1230_171744_nature: take it when that is green; "PB6 planted" red alone does not hold it (the old test, SLOPES cures it). Still to come for 11: PEOPLE (door of the leaving guests, then READY), INTERFACE shouts (KH9), ROOMS panes `prod-rooms-panes` af608c9564 (yellow windows by night; film owed), SK people, X pace 9d2a5690ce. MOTION's cloak only if it is READY before you name.
+
+### perf-wake: the account of the hash
+From PERF. claude/prod-perf-wake, tip e342112d0c. The account of the hash that was owed:
+
+1. What came and went. test_sleep_frame's last move (the wait to dusk) ended on 467a, a478, 9738 or be8c. perf-sleepdiag5 took the Chronicle's save apart, chunk by chunk, before and after every move, in seven whole lives. Before the wait all chunks are the same. After it only SCHD (contract, so in the hash) and JRNL (not in the hash) part. People, houses, settlements, parties, events, situations, animals, road weather: the same to the byte.
+2. Why. The wait's length is counted when the card opens; the sky then goes on a minute a second until the button is pressed. Two seconds later at the button = the wait ends two minutes later, SCHD holds that minute (next_tick), and the one telling of the weather still pending carries it as its arrival. 0 s, 1 s and 3 s of standing at the card gave three hashes, the same ones again in the second run; the card and the single call give the same one for the same seconds.
+3. So the hours behind the card are not the cause. In the test the sky now stands still for that one move, and its minute is held exactly instead of to 3 minutes.
+4. SF1b spell_craft was a real fault, older than the branch: asking what a player knows of magic wrote an empty row, and the save had it or not by whether a screen had asked. Cured in spell_craft.gd to_dict; LR6b in test_sk_magic_law_rules is red without it. Loading is unchanged.
+
+Asked: perf-wake13 (sleep_frame four times, defeat_frame, every_script_loads, yard_dark_age, sk_magic_law_rules, sk_magic_binding_rules). READY only when that is green.
