@@ -621,6 +621,8 @@ func on_hit(hit: Dictionary) -> void:
 		_say(DbBossBook.line(card, "intro"))
 	if event != null:
 		event.struck()
+		if bool(hit.get("blocked", false)):
+			event.turned_blow()
 	var ai: MonsterAI = rec.ai
 	_phases(fight.on_hp(ai.hp / maxf(ai.max_hp, 1.0)) if not bool(hit.get("defeated", false)) else [], int(hit.get("slot", 0)))
 	if bool(hit.get("defeated", false)):

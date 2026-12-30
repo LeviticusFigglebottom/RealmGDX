@@ -249,6 +249,7 @@ func _ground(rec: Dictionary, who: Dictionary, now: float, dt: float) -> void:
 				if home.is_finite() and home.distance_to(rec.cell as Vector3) > 6.0:
 					rec.cell = (rec.cell as Vector3).move_toward(home, dt * 2.4 / S)
 				_face_him(rec, who)
+	_comes_to_it(rec, who, now)
 	if free and now >= _next_breath and who.get("actor") is Node3D:
 		rec["db_seated"] = true
 		mode = "breath_in"
@@ -257,6 +258,12 @@ func _ground(rec: Dictionary, who: Dictionary, now: float, dt: float) -> void:
 		rec.windup_s = rec.hold_t
 		_t = now + float(rec.hold_t)
 		_show(rec, "breath_in", float(rec.hold_t))
+
+
+## Its breath asks for no room.
+func _own_now(_rec: Dictionary, _who: Dictionary, now: float) -> bool:
+	_next_breath = minf(_next_breath, now)
+	return false
 
 
 ## Is `c` in the fan of the breath now on its way or coming (cells)?
