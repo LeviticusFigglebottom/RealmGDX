@@ -99,6 +99,7 @@ func _go_to(lv: LivingValley, land: ValleyLand, id: String) -> void:
 	var stand := at + back
 	lv.world.teleport_player(lv.player_actor, Vector3(stand.x, lv.world.ground_y_at(stand.x, stand.z) + 0.05, stand.z))
 	lv.player_actor.face_yaw = atan2(-back.x, -back.z)
+	lv.player_ctrl.cam_yaw = lv.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 	await _frames(3)
 
 
@@ -310,6 +311,7 @@ func _play(lv: LivingValley) -> void:
 	var qp := land.place_pos("quarry")
 	await _stand(lv, qp.x, qp.z + 1.2)
 	lv.player_actor.face_yaw = PI
+	lv.player_ctrl.cam_yaw = lv.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 	await _frames(3)
 	await _tap(&"interact")
 	var names: Array = []
@@ -539,6 +541,7 @@ func _play(lv: LivingValley) -> void:
 	_ok("TOOL", "and its words leave the HUD", h._hint == "" and not (lv.hud.prompt_is_manual() and lv.hud.prompt_text() == h._shown and h._shown != ""), "'%s'" % lv.hud.prompt_text())
 	await _stand(lv, qp.x, qp.z + 1.2)
 	lv.player_actor.face_yaw = PI
+	lv.player_ctrl.cam_yaw = lv.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 	lv.hud.show_prompt("Pick: stone")               # the fault: the line left behind
 	await _tap(&"interact")
 	var deaf := not land.card_open()
