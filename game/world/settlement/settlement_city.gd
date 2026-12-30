@@ -896,7 +896,7 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 				dw["anchor"] = cp2["pos"]
 				break
 		if seat == "great" and String(cp2["id"]) == SeatPlan.ID:
-			SeatPlan.gather(districts, design, cp2["pos"], minf(float(cp2["rule"]["half"][0]), float(cp2["rule"]["half"][1])), c, reach, first)
+			SeatPlan.gather(r, districts, design, cp2["pos"], minf(float(cp2["rule"]["half"][0]), float(cp2["rule"]["half"][1])), c, reach, first)
 		var rc: Rect2 = cp2["rect"]
 		g.take(rc)
 		streets.append(_ring_street(rc.grow(1.5), 1.5, String(cp2["id"])))

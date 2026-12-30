@@ -179,7 +179,8 @@ static func faults(rec: Dictionary, r: Dictionary) -> Array:
 		var near := {}
 		for b3: Dictionary in rec["buildings"]:
 			if String(b3["role"]) == "home":
-				for k3: String in ["all", String(b3.get("district", ""))]:
+				var dn := String(b3.get("district", ""))
+				for k3: String in ["all", "noble" if dn == "palace" else dn]:            # the court's own houses are noble ones
 					(near.get_or_add(k3, []) as Array).append((b3["pos"] as Vector2).distance_to(mid))
 		var mean := func(id: String) -> float: return (near[id] as Array).reduce(func(x: float, y: float) -> float: return x + y, 0.0) / float((near[id] as Array).size()) if near.has(id) else -1.0
 		var nb: float = mean.call("noble")
