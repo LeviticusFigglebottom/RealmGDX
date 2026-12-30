@@ -54,7 +54,7 @@
           "text": "\"Everybody. Thin.\"",
           "hint": "Nobody is chosen and nobody is full. It buys two days for a cart to come.",
           "result": "\"Thin,\" says {baker}, and looks at the sacks as you'd look at people. \"I can make it look like bread.\"",
-          "next": "queue",
+          "next": "crowd",
           "set": {
             "thin": 1
           }
@@ -63,8 +63,8 @@
           "id": "buy",
           "text": "Put money down. Buy grain from the next cart, for the town.",
           "hint": "Fifty of your own copper, and it may only be a few sacks more.",
-          "result": "{baker} counts it twice and then, after thinking, a third time, more slowly. \"That's two sacks. That's two sacks! That's nobody's street. That's just bread.\"",
-          "next": "queue",
+          "result": "{baker} has to sit down on a sack. \"That's two sacks. That's two sacks! That's nobody's street. That's just bread.\"",
+          "next": "crowd",
           "cost": 50,
           "set": {
             "thin": 1,
@@ -74,7 +74,7 @@
         {
           "id": "later",
           "text": "Not today.",
-          "hint": "It will keep a day or two. Not longer.",
+          "hint": "It will keep a day or two. Then somebody else will have seen to it.",
           "stay": true
         },
         {
@@ -92,9 +92,9 @@
       "who": "elder",
       "wait_days": 1,
       "hours": "morning",
-      "title": "Five People, Four Loaves",
+      "title": "The Last in the Row",
       "journal": "There's bread this morning, on the back lane. {baker} wants you to hand it out.",
-      "body": "{baker} has put the basket into your arms and gone to be busy somewhere else. There are more people than you'd been told, and they stand very straight, the way people stand who've decided not to push. {elder} is the last. {elder} has counted too, and got to the same number as you, and nods to you, as if to say: go on, child, begin.",
+      "body": "The children have been and gone, with both hands full, and now it's the others. {baker} has put the basket into your arms and gone to be busy somewhere else. There are more people than you'd been told, and they stand very straight, the way people stand who've decided not to push. {elder} is the last. {elder} has counted too, and got to the same number as you, and nods to you, as if to say: go on, child, begin.",
       "choices": [
         {
           "id": "hand",
@@ -140,6 +140,52 @@
         }
       ]
     },
+    "crowd": {
+      "act": 1,
+      "at": "green",
+      "who": "elder",
+      "wait_days": 1,
+      "hours": "morning",
+      "title": "The Last in the Row",
+      "journal": "There's thin bread for everybody this morning, on the green. {baker} wants you to hand it out.",
+      "body": "The whole town stands round the green in a row that has no beginning, because nobody will say that they were first. The bread is mostly crust, and {baker} has cut it with a string, to waste nothing. You start somewhere. When you come round to where you started, {elder} is still standing there, and the board is empty. \"I let some go ahead of me,\" says {elder}. \"I must have let one too many.\"",
+      "choices": [
+        {
+          "id": "sorry",
+          "text": "\"There'll be more tomorrow.\"",
+          "hint": "It may even be true.",
+          "result": "\"Tomorrow, then,\" says {elder}. {elder} is eighty, and says 'tomorrow' like anybody else.",
+          "next": "night"
+        },
+        {
+          "id": "own",
+          "text": "Give {elder} what you've got in your own bag.",
+          "hint": "Your supper, and tomorrow's.",
+          "result": "{elder} takes it, breaks it, and gives you the bigger piece. There's no way to refuse that.",
+          "next": "night",
+          "cost": 6,
+          "set": {
+            "fed_elder": 1
+          }
+        },
+        {
+          "id": "ask",
+          "text": "Ask, aloud, who has some to spare.",
+          "hint": "Somebody may. Everybody will have been asked.",
+          "result": "It's quiet. Then a child comes over and holds out a crust with a bite out of it, and after that nobody can hold out any longer. In the end {elder} has more than anybody, and stands there with both arms full and is quite angry about it.",
+          "next": "night",
+          "set": {
+            "fair": 1
+          },
+          "effects": [
+            {
+              "do": "mood",
+              "by": 1
+            }
+          ]
+        }
+      ]
+    },
     "night": {
       "act": 2,
       "at": "granary",
@@ -161,7 +207,7 @@
           "id": "half",
           "text": "Cut the string yourself. Give them a bowlful, and let them go.",
           "hint": "It isn't yours. {baker} will count.",
-          "result": "You hold the bag, {thief} holds the scoop, and it's quite hard to say who's stealing. In the morning {baker} counts, and looks at you, and counts again, and says it must have been mice.",
+          "result": "You hold the bag, {thief} holds the scoop, and it's quite hard to say who's stealing. In the morning {baker} looks at the string, and at you, and says it must have been mice.",
           "next": "end:thin",
           "set": {
             "mice": 1
@@ -213,7 +259,7 @@
     },
     "thin": {
       "title": "Mice",
-      "text": "The flour lasted until the day after the day after tomorrow, which is one more than anybody had counted on. Then a cart came. {baker} still says it was mice.",
+      "text": "The flour ran out a day sooner than {baker} had reckoned, and the cart came the same evening. {baker} still says it was mice.",
       "later": "That was the week we ate air with a crust on it. I've had worse, since, from full sacks.",
       "after": {
         "at": "granary",

@@ -55,9 +55,9 @@
             "model": "basket",
             "prompt": "[@interact] Take a loaf for the guests",
             "why": "fetch bread from the Flagon for the guests at the bridge",
-            "begin": "\"Fresh,\" says {aunt}. \"We'll wait. We've waited since yesterday.\"",
+            "begin": "\"Today's bread, if there is any,\" says {aunt}. \"We'll wait. We've waited since yesterday.\"",
             "steps": [
-              "The biggest they have. Nobody asks for money when they hear what it's for."
+              "You ask for the biggest loaf they've got. Nobody wants money for it, when they hear what it's for."
             ]
           },
           "set": {
@@ -84,13 +84,13 @@
         {
           "id": "later",
           "text": "Not today.",
-          "hint": "It will keep a day or two. Not longer.",
+          "hint": "It will keep a day or two. Then somebody else will have seen to it.",
           "stay": true
         },
         {
           "id": "no",
           "text": "Let them sit.",
-          "hint": "Somebody will see to it. It'll be talked about in {far}.",
+          "hint": "They've supper with them. Somebody else will see to it, or nobody will.",
           "result": "\"We've brought our own supper,\" says {aunt}.",
           "next": "end:refused"
         }
@@ -117,7 +117,7 @@
           "id": "stall",
           "text": "\"Then the feast will have to last until you've heard from them.\"",
           "hint": "You'd have to keep a hall full of people happy. The more they like you, the longer it lasts.",
-          "result": "\"How long can people here go on eating?\" asks {aunt}. You think of the levy, and of last winter. \"Long,\" you say.",
+          "result": "\"How long can people here go on eating?\" asks {aunt}. You think of the last wedding, and of the one who had to be carried out with the table. \"Long,\" you say.",
           "check": {
             "base": 0.4,
             "vars": {
@@ -157,7 +157,7 @@
           "id": "back",
           "text": "\"Three of your cousins are the right age for a war.\"",
           "hint": "It'll work. It's also not fair, and you both know it.",
-          "result": "{bride} looks at the hat for some time. \"That's what she'd have said,\" says {bride}, and whistles for the horse.",
+          "result": "{bride} looks at the hat for some time. \"That's what my aunt would've sent you to say,\" says {bride}, and whistles for the horse.",
           "next": "end:late",
           "harm": true
         },
@@ -188,7 +188,7 @@
     "late": {
       "title": "Two Days Late",
       "text": "The wedding was two days late, and one of the couple smelled of horse. In {far} they'll say that that's how it's done here. The road is open. There are three nephews who'll be very bored this summer.",
-      "later": "They say those two go up to the stones, once in the year, and lie in the grass with their hats on. The whole realm's at peace because of that hat.",
+      "later": "Those two still come in by the back to their own feasts, two days late, with a horse. There's been no war in all that time. I don't say it's the horse.",
       "after": {
         "at": "green",
         "who": "aunt",
@@ -219,7 +219,7 @@
         "at": "hall",
         "who": "steward",
         "title": "Between the Fish and the Pears",
-        "body": "\"It's the dullest thing I've ever signed,\" says {steward}, with real tenderness. \"Wool. Tolls. Whose sheep may drink where. Nobody will ever start a war over it. Nobody will ever finish reading it.\""
+        "body": "\"It's the dullest thing I've ever signed,\" says {steward}, with real tenderness. \"Wool. Tolls. Whose sheep may drink where. You couldn't start a war over it if you tried. You'd fall asleep before the second page.\""
       },
       "effects": [
         {
@@ -241,7 +241,7 @@
         "at": "bridge",
         "who": "steward",
         "title": "The Pole",
-        "body": "\"It's only a pole,\" says {steward}, at the bridge. \"They've got one on their side as well. It's painted.\" A long look at the pole. \"Ours is to be painted too.\""
+        "body": "{steward} walks once round the pole at the bridge. \"It's only a pole. They've got one on their side as well. Theirs is painted.\" And then, with an effort: \"Ours is to be painted too.\""
       },
       "effects": [
         {
@@ -261,7 +261,7 @@
     },
     "home": {
       "title": "Fourteen, and a Goose",
-      "text": "They counted, and then everybody had always known it. The trunks went back over the bridge in the night. {aunt} left the goose. Nobody can say whether it's an insult.",
+      "text": "They counted the guests, and after that it turned out that everybody had known all along. The trunks went back over the bridge in the night. {aunt} left the goose. Nobody can say whether it's an insult.",
       "later": "We nearly had a war over an empty chair. The goose? The goose is still here.",
       "after": {
         "at": "bridge",

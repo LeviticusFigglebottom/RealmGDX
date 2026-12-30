@@ -66,7 +66,7 @@
         {
           "id": "later",
           "text": "Not today.",
-          "hint": "It will keep a day or two. Not longer.",
+          "hint": "It will keep a day or two. Then somebody else will have seen to it.",
           "stay": true
         },
         {
@@ -92,7 +92,7 @@
           "id": "say",
           "text": "Stand on the green and say it aloud: you wronged {foe}.",
           "hint": "Everybody hears it, and believes it for good. {foe} would sleep. Your word weighs less here afterwards.",
-          "result": "You say it to the well, more or less, and it's quiet enough that the well could answer. A shutter opens across the green, and stays open.",
+          "result": "You say it to the well, more or less. A shutter opens across the green, and stays open.",
           "next": "end:said",
           "effects": [
             {
@@ -107,9 +107,9 @@
         },
         {
           "id": "work",
-          "text": "Ask what it cost {foe}, and go and put that right.",
+          "text": "Ask what {foe} would be doing now, if it weren't for you.",
           "hint": "A day's work with your own hands, beside somebody who can't bear you.",
-          "result": "\"The wall, mostly,\" says {friend}. \"There was to be a wall there. {foe} had the stones already.\"",
+          "result": "\"The wall,\" says {friend} at once. \"All spring it was: when I've got my wall. {foe} had the stones carted up already. Since that business with you they just lie there.\"",
           "next": "wall"
         },
         {
@@ -133,13 +133,13 @@
       "wait_days": 1,
       "hours": "day",
       "title": "The Stones",
-      "journal": "{foe} had the stones for a wall already. You mean to build it.",
-      "body": "The stones lie in the grass where they were tipped, with nettles through them. {foe} has come out with a cake under a cloth, sees you with your sleeves rolled up, and stops. \"What's that for?\" You say it's for the wall. \"It's not my land any more. It'd be a wall for nobody.\" A long look at the stones. \"It'd have to be straight, though.\"",
+      "journal": "{foe} was going to build a wall, before you came into it. The stones are there.",
+      "body": "The stones lie in the grass where they were tipped, with nettles through them. {foe} has come out with a cake under a cloth, sees you with your sleeves rolled up, and stops. \"What's that for?\" You say it's for the wall. \"I've stopped wanting it. It'd be a wall for nobody.\" {foe} walks once round the stones. \"It'd have to be straight, though.\"",
       "choices": [
         {
           "id": "build",
           "text": "Build it. All of it, today.",
-          "hint": "It will hold nothing in and keep nobody out.",
+          "hint": "Nobody needs it. {foe} might.",
           "result": "{foe} stands with a hand on it for some time, and then leans, to see whether it holds. It holds. \"Well,\" says {foe}. \"That's a stupid place for a wall.\" And sits down on it, and falls asleep.",
           "next": "end:quits",
           "hands": {
@@ -172,7 +172,7 @@
             "base": 0.6,
             "win": "end:quits",
             "lose": "end:worse",
-            "won": "{foe} listens to the end. \"You were pleased with yourself,\" says {foe}. \"I knew it. I only wanted to hear it.\"",
+            "won": "{foe} listens to the end. \"You were pleased with yourself,\" says {foe}. \"I knew it. I only wanted to hear it.\" And then, since you're both there, and the stones are: \"Big ones at the bottom.\" By evening it stands.",
             "lost": "{foe} listens to the end, takes the cake up again, and goes home with it. \"I made it for you,\" says {foe}, from the gate. \"Now I'd choke on it.\""
           }
         },
@@ -212,7 +212,7 @@
     "said": {
       "title": "To the Well",
       "text": "You said it, and now it's so. {foe} slept that night, eleven hours. Here and there somebody who used to ask what you thought of a thing asks somebody else.",
-      "later": "The one who said sorry to a well. You've not heard of it? It's a saying, now.",
+      "later": "{foe} tells it best, how somebody stood on the green and said sorry to the well. {foe} does the voice, too.",
       "after": {
         "at": "green",
         "who": "foe",
@@ -229,7 +229,7 @@
     },
     "worse": {
       "title": "No More Cake",
-      "text": "There's no more cake. {foe} greets you in the street, politely, by your whole name, and in the evening your bed isn't paid for. It turns out that it was easier the other way.",
+      "text": "In the end there's no more cake. {foe} greets you in the street, politely, by your whole name, and in the evening your bed isn't paid for. It turns out that it was easier the other way.",
       "later": "Those two? They greet each other. You want to stand well back when they do.",
       "after": {
         "at": "flagon",

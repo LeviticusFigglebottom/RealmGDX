@@ -61,15 +61,15 @@
         {
           "id": "burn",
           "text": "Burn it, the two of you, now.",
-          "hint": "It's what the dead asked for. Nobody will ever know what it was.",
+          "hint": "It's what the dead asked for.",
           "result": "It burns like any other paper. {servant} holds the poker as you'd hold a hat. \"There,\" says {servant}. \"Twenty-two years.\"",
           "next": "end:ash"
         },
         {
           "id": "tell",
-          "text": "Tell {heir} that there's a letter.",
-          "hint": "The straight road. {servant} loses the place by it.",
-          "result": "\"A spoon,\" says {heir}, slowly, and holds out a hand.",
+          "text": "\"Then we take it to {heir}.\"",
+          "hint": "The straight road. {servant} will have to say that it wasn't a spoon.",
+          "result": "{servant} gives it to you to carry, and walks a step behind you. \"A spoon,\" says {heir}, slowly. \"I see. Come back tomorrow, when they've all gone.\"",
           "next": "seat",
           "set": {
             "told": 1
@@ -78,7 +78,7 @@
         {
           "id": "later",
           "text": "Not today.",
-          "hint": "It will keep a day or two. Not longer.",
+          "hint": "It will keep a day or two. Then somebody else will have seen to it.",
           "stay": true
         },
         {
@@ -98,7 +98,7 @@
       "hours": "night",
       "title": "Lose It in My Direction",
       "journal": "{rival} knows that you have {late}'s letter.",
-      "body": "{rival} sits down without asking, and turns a cup the right way up for you. \"A person puts a will in a drawer because it names somebody. If it named {heir} it'd have been read out from the steps.\" Forty copper, in a neat pile. \"You needn't tell me what's in it. You needn't even give it to me. You could lose it. In my direction.\"",
+      "body": "{rival} sits down without asking, and turns a cup the right way up for you. \"You were seen behind the woodpile, with the one who makes the fires.\" The cup is filled. \"A person puts a will in a drawer because it names somebody. If it named {heir} it'd have been read out from the steps.\" Forty copper, in a neat pile. \"You needn't tell me what's in it. You needn't even give it to me. You could lose it. In my direction.\"",
       "choices": [
         {
           "id": "sell",
@@ -116,7 +116,7 @@
         {
           "id": "open",
           "text": "Go outside and break the seal.",
-          "hint": "You'll know what it is. So will everybody who sees the seal.",
+          "hint": "You'll know what it is. A seal doesn't close again.",
           "result": "It isn't a will. It's a list. Eleven names, and beside each a few words. \"Sent away for a theft. It was my brother.\" \"Hanged. I was tired.\" At the bottom: \"Somebody ought to go and tell them. I never found the day.\" Ten of the names are crossed out. They're dead.",
           "next": "seat",
           "set": {
@@ -126,7 +126,7 @@
         {
           "id": "carry",
           "text": "\"It isn't mine to lose.\"",
-          "hint": "No coin. {rival} will tell people that you wanted more.",
+          "hint": "No coin, and {rival} isn't somebody who likes a no.",
           "result": "\"Everybody's so honest this year,\" says {rival}, and takes the money back, and leaves you to pay for the cup.",
           "next": "seat"
         }
@@ -151,13 +151,13 @@
           "id": "give",
           "text": "Hand it over, and wait.",
           "hint": "You'll see what kind of ruler you've got.",
-          "result": "{heir} reads it standing up, and then again, and gets as far as the bottom. \"One of them's still alive,\" says {heir}. \"I can't go. If I go, it's the crown that's going. Would you?\"",
+          "result": "{heir} reads it standing up, and then again, and gets as far as the bottom. \"One of them's still alive,\" says {heir}. \"I can't go. If I go, it's the crown that's going. Would you?\" The letter comes back to you.",
           "next": "door"
         },
         {
           "id": "lie",
           "text": "\"It says that you should have the chair.\"",
-          "hint": "A kindness. {heir} will build on it, and {servant} will know.",
+          "hint": "It isn't what it says, or you don't know that it is. A kindness, then. {heir} will build on it.",
           "result": "{heir} shuts both eyes for a moment. Then {heir} sits down in the chair, carefully, as if it might be hot, and puts the letter in the fire unread.",
           "next": "end:kind_lie",
           "effects": [
@@ -210,7 +210,7 @@
           "id": "kettle",
           "text": "Go in. Ask to hear it anyway.",
           "hint": "It'll take all evening, and it isn't meant for you.",
-          "result": "It takes until dark. It's a very good speech. The best part is addressed to you by {late}'s name, and you sit there and take it.",
+          "result": "It takes until dark. It's a very good speech. For most of it you're called {late}, and you sit there and take it.",
           "next": "end:carried",
           "set": {
             "heard": 1
@@ -229,7 +229,7 @@
   "endings": {
     "carried": {
       "title": "The Day Was Found",
-      "text": "It was told, thirty-one years late, to one of eleven. {heir} has had the stool taken away. On the back lane there's a chair out in front of a door that nobody has ever seen open.",
+      "text": "It was told, thirty-one years late, to one of eleven. {heir} has had the stool taken away. On the back lane there's a chair out in front of {last}'s door, in the sun, and nobody can remember one there before.",
       "later": "{heir} goes down the back lane once a year, on foot, and stays an hour. Nobody knows what they talk about. There's shouting.",
       "after": {
         "at": "cottage",
@@ -256,7 +256,7 @@
     "kind_lie": {
       "title": "The Chair",
       "text": "{heir} sits in the chair now, and sits well. There was a letter, and it was kind. Only {servant} looks at you, when the fire's being made, and looks away again.",
-      "later": "{heir}? Never a doubt in that one. It's a gift, they say. I've sometimes thought that a doubt would be a gift too.",
+      "later": "{heir}? Sits there as if poured into it. There was a letter from {late}, they say, that settled it. No, nobody's seen it.",
       "after": {
         "at": "hall",
         "who": "servant",
@@ -295,7 +295,7 @@
     },
     "ash": {
       "title": "Ash",
-      "text": "Nobody will ever know what was in it. {servant} made one more fire that day, a small one, and then gave notice.",
+      "text": "That's that, then. {servant} made one more fire that day, a small one, and then gave notice.",
       "later": "{late} left nothing behind, they say. Not a line. A clear conscience, then.",
       "after": {
         "at": "hall",
