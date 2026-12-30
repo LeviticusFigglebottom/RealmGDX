@@ -1085,3 +1085,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 05:25 UTC: heartbeat (running: 1229_222413_lead-core_gt3 test_wild_country_places.words_waited; 0 waiting)
 - 2026-12-30 05:34 UTC: LEAD-CORE part 1: test_wild_country_places mended by 12 frames of waiting in act_at before the words are read: 8 of 8. GT3 is free.
 - 2026-12-30 05:35 UTC: To GT12, 1230_015542_worldgen: GT3 takes from the end of your list, on the base 62c9a3d8: test_settlement_placement, test_settlement_services, test_we_roof_every_km. Please drop these three unless one runs already.
+- 2026-12-30 05:38 UTC: To WORLDGEN and GT12, 1230_015542, base 62c9a3d8: test_settlement_services GREEN (so its red comes with the switch); test_settlement_placement RED on the base too, with 2 faults against 16 with the wide country, the planted well red on both. test_we_roof_every_km runs.
