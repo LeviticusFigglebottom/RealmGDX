@@ -6,14 +6,15 @@ extends RefCounted
 ##           stair:   a tall thin fall that strikes a shelf half way and comes down from it wider and to one side
 ##   card    ritual: wet footmarks from the pool's edge; rest: the seat swept of its leaves; ledge: mussel shells and one pale gleam,
 ##           bare wet stone when it has been taken (`looted`)
-##   parts   the sheets and the foam that runs down them, the pool, the churn at the foot
+##   parts   the pool with its rill, the streams, the spray at their feet: water and no voxels (PoiWater)
 
 const Kit := preload("res://world/pois/bodies/y/water_kit.gd")
+const Water := preload("res://world/pois/bodies/poi_water.gd")
+const Live := preload("res://world/pois/bodies/sk/live.gd")
 const S := PoiCanvas.S
 const WATER := 0.5                       # the pool over the floor
 const FACE := -2.3                       # the rock's face where the water falls (z)
 const LEDGE := 0.625
-const FALLS := 14                        # the foam on the sheets is the same again after so many voxels
 
 
 static func plan(spec: Dictionary) -> Dictionary:
@@ -40,6 +41,12 @@ static func plan(spec: Dictionary) -> Dictionary:
 static func off(spec: Dictionary, x: float, z: float) -> float:
 	var n := Kit.noise(int(spec["seed"]) + 2, x, z, 1.4) - 0.5
 	return (Vector2(x / (3.5 + 0.5 * Kit.u(spec, 8)), (z - 0.1) / 2.7).length() - 1.0) * 2.9 + n * 0.8
+
+
+## How far (m) from the middle of the rill that leaves the pool.
+static func rill(spec: Dictionary, side: float, x: float, z: float) -> float:
+	var on := Geometry2D.get_closest_point_to_segment(Vector2(x, z), Vector2(side * 2.2, 1.9), Vector2(side * 4.4, 6.9))
+	return Vector2(x + 0.35 * sin(z * 1.7 + float(posmod(int(spec["seed"]), 7))), z).distance_to(on)
 
 
 ## The rock's height at (x, z), NONE where there is none.
@@ -84,7 +91,6 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	var p := plan(spec)
 	var side: float = p["side"]
 	var sd := int(spec["seed"])
-	var out := Vector2(side * 4.4, 6.9)                                                   # where the water leaves
 	var at := {}
 	var spot := PoiBody.spot_of("waterfall_grotto")
 	var ways: Array = [[spot, Vector2(spot.x, 7.4)], [spot, Vector2(0.0, 0.0)], [spot, Vector2(float(p["cave"]["x"]), FACE - 0.4)], [spot, Vector2(-side * 2.41, 3.76)]]
@@ -98,19 +104,16 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 				return h
 			var e := off(spec, x, z)
 			if e < 0.0:                                                                     # its bed, a voxel at a time
-				at["r"] = "bed" if Kit.noise(sd + 16, x, z, 0.6) < 0.62 else "stone2"
+				at["r"] = "bed" if Kit.noise(sd + 16, x, z, 0.6) < 0.62 else "stone"
 				return maxf(WATER - 0.125 * (1.0 + floorf(-e / 0.2)), 0.0)
 			var t := WATER + 0.125 - 0.125 * floorf(maxf(e - 0.5, 0.0) / 0.32 + 0.8 * Kit.noise(sd + 18, x, z, 0.8))
 			var way := z > 0.0 and Kit.off_lanes(Vector2(x, z), ways) < 0.95                                             # where feet go, one voxel a step
 			if way:
 				t = WATER + 0.125 - 0.125 * floorf(maxf(e - 0.4, 0.0) / 0.25)
 			# The outflow: a film of water running down over stones to the edge of the place.
-			var from := Vector2(side * 2.2, 1.9)
-			var on := Geometry2D.get_closest_point_to_segment(Vector2(x, z), from, out)
-			var wind := 0.35 * sin(z * 1.7 + float(sd % 7))
-			var run := absf(Vector2(x + wind, z).distance_to(on))
+			var run := rill(spec, side, x, z)
 			if run < 0.42 and z > 1.5:
-				at["r"] = "blue" if Kit.noise(sd + 20, x * 2.0, z, 0.5) < 0.7 else "snow"
+				at["r"] = "bed" if Kit.noise(sd + 20, x * 2.0, z, 0.5) < 0.7 else "stone"
 				return maxf(t - 0.125, 0.125) if t > 0.0 or z < 6.8 else Kit.NONE
 			if run < 0.8 and z > 1.5:
 				at["r"] = "stone"
@@ -171,7 +174,7 @@ static func _hollow(c: PoiCanvas, spec: Dictionary, p: Dictionary) -> void:
 				if off(spec, x, z) > 0.0 and c.vol.get_column_top(i, k) < c.vy(LEDGE):
 					continue
 			c.clear(i, floor_y, k, i, maxi(c.vy(roof), floor_y), k)
-			c.fill("moss" if Kit.noise(c.seed_v + 35, x, z, 0.5) < 0.62 and z < FACE else "stone2", i, floor_y - 1, k, i, floor_y - 1, k)
+			c.fill("stone2", i, floor_y - 1, k, i, floor_y - 1, k)                       # cut steps and a level floor: no living rock (its row), feet go here
 	c.lamp_light("glow", Vector3(x0, 1.6, FACE - 0.9), 0.6, 4.0)
 
 
@@ -184,7 +187,7 @@ static func _lips(c: PoiCanvas, p: Dictionary) -> void:
 			for i in range(c.vi(float(f["x"]) - w), c.vi(float(f["x"]) + w) + 1):
 				if c.vol.get_voxel(i, y - 1, k) == 0:
 					continue
-				var r := "blue" if c.h(i, k / 4, 3) < 0.75 else "snow"
+				var r := "bed" if c.h(i, k / 4, 3) < 0.75 else "stone"
 				c.fill_id(c.shade(r, i, k / 3), i, y - 1, k, i, y - 1, k)
 			for s: int in [-1, 1]:                                                            # stones that hold it in
 				if (k / 5) % 2 == 0 or c.h(k / 5, s, 5) < 0.6:
@@ -248,7 +251,7 @@ static func _green(c: PoiCanvas, spec: Dictionary, p: Dictionary) -> void:
 		for f: Dictionary in p["falls"]:
 			wet = wet or absf(x - float(f["x"])) < float(f["w"]) + 0.15
 		if not wet:
-			c.fill("fern", i, t - 3 - int(c.h(q, 17) * 8.0), k + 1, i, t, k + 1)
+			Kit.tuft(c, spec, x, float(k - c.cz) * S, "fern" if q % 2 == 0 else "tuft", 3)
 
 
 # ------------------------------------------------------------------ the water
@@ -260,65 +263,48 @@ static func _frozen(spec: Dictionary, f: Dictionary) -> float:
 
 static func parts(spec: Dictionary) -> Array:
 	var p := plan(spec)
-	var out: Array = [{"id": "pool", "at": Vector3(0.0, WATER - 0.14, 0.0), "axis": Vector3.UP, "half": Vector3(5.0, 0.4, 4.2), "motion": "bob", "rate": 1.7, "amp": 0.015}]
+	var out: Array = [{"id": "pool", "at": Vector3.ZERO, "node": true}]
 	for n in (p["falls"] as Array).size():
 		var f: Dictionary = p["falls"][n]
-		var high := float(f["top"]) - float(f["foot"])
-		var at := Vector3(float(f["x"]), float(f["foot"]), float(f["z"]))
-		out.append({"id": "sheet%d" % n, "at": at, "axis": Vector3.UP, "half": Vector2(float(f["w"]) + 0.3, 1.2), "height": high + 0.4, "footing": 0.4, "motion": "still"})
-		out.append({"id": "foam%d" % n, "at": at, "axis": Vector3.DOWN, "half": Vector2(float(f["w"]) + 0.3, 1.2), "height": high + 0.4, "footing": 0.4, "motion": "flow", "rate": 3.6, "travel": FALLS * S})
-		out.append({"id": "churn%d" % n, "at": at + Vector3(0, 0.0, 0.55), "axis": Vector3.UP, "half": Vector2(float(f["w"]) + 0.8, 1.1), "height": 1.4, "footing": 0.4, "motion": "bob", "rate": 7.0 + float(n), "amp": 0.06})
+		out.append({"id": "fall%d" % n, "at": Vector3(float(f["x"]), float(f["foot"]) - 0.06, float(f["z"])), "node": true})
 	return out
 
 
-static func draw_part(id: String, c: PoiCanvas, spec: Dictionary) -> void:
-	_roles(c)
+static func node_part(id: String, spec: Dictionary) -> Node3D:
 	var p := plan(spec)
 	if id == "pool":
-		for k in range(2, c.sz - 2):
-			for i in range(2, c.sx - 2):
-				var x := float(i - c.cx) * S
-				var z := float(k - c.cz) * S
-				var e := off(spec, x, z)
-				if e < 0.05 and z > FACE - 0.3:
-					var r := "water" if e < -0.8 + 0.6 * Kit.noise(c.seed_v, x, z, 0.8) else "blue"
-					c.fill_id(c.shade(r, i / 11, k / 5), i, c.gy, k, i, c.gy, k)
-		for f: Dictionary in p["falls"]:                                                       # rings going out from where it strikes
-			if float(f["foot"]) > 1.0:
-				continue
-			for q in 60:
-				var a := PI * float(q) / 59.0
-				for r2: float in [1.2, 1.9]:
-					var i := c.vi(float(f["x"]) + cos(a) * r2 * (float(f["w"]) * 0.6 + 0.5))
-					var k := c.vk(FACE + 0.5 + sin(a) * r2)
-					if c.vol.get_voxel(i, c.gy, k) != 0 and c.h(q / 5, int(r2 * 10.0), 3) < 0.6:
-						c.fill("snow" if r2 < 1.5 else "blue", i, c.gy, k, i, c.gy, k)
-		return
-	var f2: Dictionary = p["falls"][int(id.right(1))]
-	var w := c.vn(float(f2["w"]) - _frozen(spec, f2))
-	var hv := c.vn(float(f2["top"]) - float(f2["foot"]))
-	if id.begins_with("churn"):
-		for q in 46:
-			var i := c.cx + int((c.h(q, 1) * 2.0 - 1.0) * float(w - 1))
-			var k := c.cz + int((c.h(q, 3) - 0.5) * 9.0)
-			var up := int(pow(c.h(q, 5), 3.0) * 4.0)
-			c.fill("snow" if q % 4 > 0 else "blue", i, c.gy - 1 + up, k, i + q % 2, c.gy + (1 if q % 3 == 0 else 0) + up, k)
-		return
-	var foam := id.begins_with("foam")
-	for i in range(-w, w + 1):
-		var gap := c.vol != null and VoxelVolume.hash3(int(spec["seed"]) + 9, i, 5) < 0.1 and absi(i) < w - 1       # threads one sees through
-		var ph := int(VoxelVolume.hash3(int(spec["seed"]), i / 2, 7) * 9.0)
-		for y in range(-2, hv):
-			var t := 1.0 - float(y) / float(hv)                                                 # 0 at the lip
-			var z := 1 + int(roundf(3.2 * sqrt(clampf(t, 0.0, 1.0)))) + (1 if absi(i) % 5 == 0 else 0)
-			if absi(i) > w - int(1.5 * (1.0 - t)):
-				continue
-			var u := VoxelVolume.hash3(i, (y + ph) / 7, int(spec["seed"]) + 3)
-			if foam:                                                                            # it runs down FALLS voxels and is where it was
-				var at_y := posmod(y + ph, FALLS)
-				if y > FALLS - 3 and at_y < 3 + int(8.0 * VoxelVolume.hash3(i, 5, int(spec["seed"]))) and VoxelVolume.hash3(i, 9, int(spec["seed"])) < 0.62:
-					c.fill_id(c.shade("snow", i, 1), c.cx + i, c.gy + y, c.cz + z + 1, c.cx + i, c.gy + y, c.cz + z + 1)
-			elif not gap or t < 0.12:
-				c.fill_id(c.shade("blue" if u < 0.78 else "water", i, (y + ph) / 7), c.cx + i, c.gy + y, c.cz + z, c.cx + i, c.gy + y, c.cz + z)
-	if not foam:                                                                                # over the lip
-		c.fill("blue", c.cx - w, c.gy + hv - 1, c.cz - 1, c.cx + w, c.gy + hv - 1, c.cz + 1)
+		return _pool(spec, p)
+	var f: Dictionary = p["falls"][int(id.right(1))]
+	var half := float(f["w"]) - _frozen(spec, f)
+	var high := float(f["top"]) - float(f["foot"]) + 0.02
+	var n := Node3D.new()
+	n.add_child(Water.fall(high, half))
+	# The stream on its way to the lip, a hand deep between its stones.
+	n.add_child(Water.sheet(Rect2(-half - 0.2, -1.4, half * 2.0 + 0.4, 1.6), func(x: float, z: float) -> Array:
+		return [minf(minf(half - absf(x), (z + 1.4) * 0.5) * 0.6, 0.16), high + 0.02 - 0.06 * smoothstep(-0.2, 0.2, z), 0.35 + 0.5 * smoothstep(-0.7, 0.1, z)]))
+	var mist := Live.steam(0.7, 0.4 + half * 0.45, "cloud")
+	mist.position = Vector3(0.0, 0.0, 0.6)
+	n.add_child(mist)
+	return n
+
+
+## The pool, broken where the streams strike it, and the rill that runs out of it over the stones to the edge of the place.
+static func _pool(spec: Dictionary, p: Dictionary) -> Node3D:
+	var side: float = p["side"]
+	return Water.sheet(Rect2(-5.6, FACE - 0.4, 11.2, 9.6), func(x: float, z: float) -> Array:
+		var e := off(spec, x, z)
+		var deep := minf(-e * 0.6 + 0.08, 0.5)
+		var y := WATER - 0.02
+		var white := 0.0
+		for f: Dictionary in p["falls"]:
+			if float(f["foot"]) < 1.0:
+				var far := Vector2(maxf(absf(x - float(f["x"])) - float(f["w"]) * 0.8, 0.0), z - FACE - 0.5).length()
+				white = maxf(white, 1.0 - smoothstep(0.1, 1.5, far))
+		if z > 1.5:
+			var in_rill := (0.47 - rill(spec, side, x, z)) * 0.5
+			if in_rill > deep:
+				deep = minf(in_rill, 0.14)
+				y = maxf(WATER + 0.04 - 0.39 * maxf(e - 0.5, 0.0), 0.17)
+				white = 0.62
+			deep = minf(deep, (6.9 - z) * 0.5)
+		return [deep, y, white])

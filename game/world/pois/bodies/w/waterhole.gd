@@ -130,10 +130,5 @@ static func _bones(c: PoiCanvas, x: float, z: float) -> void:
 
 
 static func _reeds(c: PoiCanvas, x: float, z: float) -> void:
-	for q in 7:
-		var i := c.vi(x + c.rrange(-0.4, 0.4))
-		var k := c.vk(z + c.rrange(-0.3, 0.3))
-		var hv := c.rint(5, 11)
-		c.fill("leaf" if q % 3 != 0 else "straw", i, c.gy - 6, k, i, c.gy + hv, k)
-		if q % 3 == 0:
-			c.fill("bark", i, c.gy + hv + 1, k, i, c.gy + hv + 2, k)
+	for q in 4:
+		Green.small(c, "reed", x + c.rrange(-0.4, 0.4), z + c.rrange(-0.3, 0.3), c.rrange(0.8, 1.25), -0.15, q + int(x * 5.0))

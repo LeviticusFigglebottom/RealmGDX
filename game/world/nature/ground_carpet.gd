@@ -13,6 +13,8 @@ extends Node3D
 ## Density follows the graphics preset (GraphicsQuality foliage_density_scale) and content.flora_density; the plants
 ## themselves are the same at every preset. No player singleton: focus_fn gives any number of lenses.
 
+const PoiGreen := preload("res://world/pois/bodies/poi_green.gd")
+const Sod := preload("res://world/pois/bodies/poi_sod.gd")
 const Plants := preload("res://world/nature/plant_meshes.gd")
 const BloomMap := preload("res://world/nature/bloom_map.gd")
 const Burial := preload("res://world/nature/burial_ground.gd")
@@ -36,7 +38,8 @@ const SHOW_US := 350
 const PUSH_RANGE := 34.0
 const HALF_B := 256.0
 ## The small life of the air, in the shader's order of styles; data `air` says how many a cell holds, by biome.
-const FLIERS := ["fly_butterfly", "fly_bee", "fly_dragonfly", "fly_moth", "fly_firefly", "fly_down", "fly_petal", "fly_leaf", "fly_wisp", "fly_spark", "fly_frog", "fly_fish"]
+const FLIERS := ["fly_butterfly", "fly_bee", "fly_dragonfly", "fly_moth", "fly_firefly", "fly_down", "fly_petal", "fly_leaf", "fly_wisp", "fly_spark", "fly_frog", "fly_fish", SMOKE]
+const SMOKE := "fly_spindrift"                # loose snow the wind runs over bare ice (nature_spindrift.gdshader)
 const NIGHT_FLIERS := [3, 4, 8]
 const DAY_FLIERS := [0, 1, 2]
 const ARRIVE_M := 36.0                       # what must stand about a body before it is let go after a long way (stands_at)
@@ -68,6 +71,7 @@ var _mat: ShaderMaterial = null
 var _snow_look: RegionBiomeLook = null      # whose snow _mat has been told of
 var _air_mat: ShaderMaterial = null
 var _shaft_mat: ShaderMaterial = null
+var _smoke_mat: ShaderMaterial = null
 var _meshes := {}                             # kind -> ArrayMesh
 var _tris := {}
 var _nodes := {}                              # kind -> {mi, mm: [a, b], cap: [n, n], on}
@@ -165,10 +169,13 @@ func _ready() -> void:
 	_mat = ShaderMaterial.new()
 	_mat.shader = load("res://shaders/nature_plant.gdshader")
 	_mat.set_shader_parameter(&"albedo_gain", VoxelOverworld.ALBEDO_GAIN)
+	PoiGreen.carpet_mat = _mat
 	_air_mat = ShaderMaterial.new()
 	_air_mat.shader = load("res://shaders/nature_flier.gdshader")
 	_shaft_mat = ShaderMaterial.new()
 	_shaft_mat.shader = load("res://shaders/nature_shaft.gdshader")
+	_smoke_mat = ShaderMaterial.new()
+	_smoke_mat.shader = load("res://shaders/nature_spindrift.gdshader")
 	var ks := _kinds.keys()
 	_build_task = WorkerThreadPool.add_task(func() -> void:
 		var o := {}
@@ -234,7 +241,7 @@ func _process(dt: float) -> void:
 		for k: String in _built:
 			var am := ArrayMesh.new()
 			am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _built[k])
-			am.surface_set_material(0, _shaft_mat if k == SHAFT else (_air_mat if k.begins_with("fly_") else _mat))
+			am.surface_set_material(0, _shaft_mat if k == SHAFT else _smoke_mat if k == SMOKE else (_air_mat if k.begins_with("fly_") else _mat))
 			_meshes[k] = am
 			_tris[k] = (_built[k][Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
 		_built = {}
@@ -437,6 +444,12 @@ func _without_bare(plants: Dictionary) -> Dictionary:
 # What people set down (benches, tents, a stall, a rampart) comes after the plants, and some of it on another day: the cells near a lens
 # are gone over again and again, one a frame, and what grows inside a body goes.
 
+## The earth that places raise over the country's own (PoiSod): body id -> {at: its place in the world, inverse, grid}. PoiBodyStand puts it
+## here while the body stands, and the plants of the cells there are set on it.
+static var sods := {}
+static var sods_n := 0                         # counts up with every change
+
+var _lifted := {}                            # [ring, cell] -> sods_n when its plants were set
 var _round: Array = []                       # cells still to be gone over: [ring, cell]
 const FEEL_M := 0.12                         # so high over its foot a plant is asked for
 const FEEL_US := 150                         # and so long a frame at the most
@@ -457,12 +470,52 @@ func _go_round(dt: float) -> void:
 		var have: Dictionary = _cells[e[0]]
 		if not have.has(e[1]) or (have[e[1]] as Dictionary).is_empty():
 			continue
+		if not sods.is_empty() and int(_lifted.get(e, -1)) != sods_n:
+			_lifted[e] = sods_n
+			var up := onto_sods(have[e[1]], e[1])
+			if not up.is_empty():
+				have[e[1]] = up
+				_dirty = true
+				break                                      # one a frame: what lies under a mound may be a thousand plants
 		var less := out_of_bodies(have[e[1]], e[1], get_world_3d().direct_space_state)
 		if not less.is_empty():
 			have[e[1]] = less
 			_dirty = true
 	if _round.is_empty():
 		_rest = REST_S
+
+
+## A cell's plants, those under a place's own earth set on top of it, and none on what is trodden bare there; {} when no such earth is near.
+static func onto_sods(plants: Dictionary, c: Vector2i) -> Dictionary:
+	var here := Rect2(Vector2(c) * CELL, Vector2(CELL, CELL))
+	var near: Array = []
+	for id: String in sods:
+		if (sods[id]["rect"] as Rect2).intersects(here):
+			near.append(sods[id])
+	if near.is_empty():
+		return {}
+	var out := {}
+	var moved := 0
+	for kind: String in plants:
+		var buf: PackedFloat32Array = plants[kind]
+		if kind.begins_with("fly_") or kind == SHAFT:
+			out[kind] = buf
+			continue
+		var kept := PackedFloat32Array()
+		for o in range(0, buf.size(), STRIDE):
+			var drop := false
+			for s: Dictionary in near:
+				var p: Vector3 = (s["inverse"] as Transform3D) * Vector3(buf[o + 3], buf[o + 7], buf[o + 11])
+				var on := Sod.height_at(s["grid"], p.x, p.z)
+				if is_nan(on.x) or p.y > on.x:
+					continue
+				drop = on.y > 1.5 and buf[o + 15] < 0.85       # (its own chance: a few stalks stand in the bare earth)
+				buf[o + 7] += on.x - p.y - 0.012
+				moved += 1
+			if not drop:
+				kept.append_array(buf.slice(o, o + STRIDE))
+		out[kind] = kept
+	return out if moved > 0 else {}
 
 
 ## A cell's plants without those that stand inside something solid; {} when none does. Trees and stones do not count: grass at their feet is right.
@@ -892,7 +945,7 @@ func _lips(out: Dictionary, c: Vector2i, fld: F, rects: Array, circles: Array, b
 
 
 ## Per style: least and most height over the ground, how far it strays (m).
-const AIR_FORM := [[0.5, 1.5, 2.6], [0.4, 0.9, 1.6], [0.6, 1.2, 2.2], [0.8, 2.4, 2.0], [0.5, 2.2, 2.4], [1.0, 3.5, 14.0], [2.5, 6.0, 8.0], [3.0, 7.5, 7.0], [1.0, 2.6, 3.5], [0.8, 3.0, 5.0], [0.0, 0.0, 0.7], [0.0, 0.0, 1.5]]
+const AIR_FORM := [[0.5, 1.5, 2.6], [0.4, 0.9, 1.6], [0.6, 1.2, 2.2], [0.8, 2.4, 2.0], [0.5, 2.2, 2.4], [1.0, 3.5, 14.0], [2.5, 6.0, 8.0], [3.0, 7.5, 7.0], [1.0, 2.6, 3.5], [0.8, 3.0, 5.0], [0.0, 0.0, 0.7], [0.0, 0.0, 1.5], [1.6, 4.2, 9.0]]
 ## What a set piece draws, by style, for each cell within some 9 m of it.
 const PIECE_AIR := {"hives": {1: 7.0, 0: 1.0}, "orchard": {1: 2.0, 0: 1.5, 6: 0.6}, "pool": {2: 1.6, 4: 2.5, 10: 0.9}, "brook": {2: 1.2, 4: 1.8, 0: 0.6, 10: 0.5}, "blossom_ring": {6: 7.0, 1: 1.5, 0: 1.5, 4: 2.0},
 	"glow_ring": {8: 1.8, 4: 3.0, 3: 1.0}, "standing_stones": {8: 0.7, 4: 1.2}, "burnt": {9: 1.4}, "shrine": {4: 1.0, 0: 1.0}, "old_tree": {4: 1.6, 7: 1.2, 0: 0.8}, "mushroom_ring": {4: 1.6, 5: 0.8}, "dolmen": {8: 0.6}}

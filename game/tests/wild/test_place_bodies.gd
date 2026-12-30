@@ -26,7 +26,8 @@ const NEAR_TRIS := 140000
 const FAR_TRIS := 14000
 const WALL_TRIS := 24000
 const MAX_MS := 2500.0
-const KEYS: Array[String] = ["in_hill", "half", "height", "lay", "ground", "spot", "mouth", "seen", "found", "people", "beasts", "by_card", "passes", "bands", "fray", "deep", "road_lane_m", "relief", "tint", "script", "lane", "doc"]
+const Green := preload("res://world/pois/bodies/poi_green.gd")
+const KEYS: Array[String] = ["in_hill", "half", "height", "lay", "ground", "spot", "mouth", "seen", "found", "people", "beasts", "by_card", "passes", "bands", "fray", "deep", "road_lane_m", "relief", "tint", "sod", "earth", "crag", "crag_soft", "wet", "roofs", "tents", "script", "lane", "doc"]
 
 var checks := 0
 var fails := 0
@@ -334,6 +335,20 @@ static func outline(kind: String, seed_v: int) -> Dictionary:
 			if t > c.gy + 1:                                 # what lies flat is no layout
 				out[Vector2i(i / 8, k / 8)] = (t - c.gy) / 12
 				top = maxi(top, t - c.gy)
+	for p: Dictionary in c.plants:                       # its trees and bushes stand there as plants, not as voxels
+		if String(p["kind"]).begins_with(Green.SMALL):
+			continue
+		var g := Green.grown(String(p["kind"]))
+		if g.is_empty():
+			continue
+		var at: Transform3D = p["at"]
+		var r := float(g["wide"]) * at.basis.x.length() * 0.8
+		var t2 := int((at.origin.y + float(g["high"]) * at.basis.y.length()) * PoiCanvas.INV)
+		for k in range(4, c.sz - 4, 8):
+			for i in range(4, c.sx - 4, 8):
+				if Vector2(float(i + 4 - c.cx) * PoiCanvas.S - at.origin.x, float(k + 4 - c.cz) * PoiCanvas.S - at.origin.z).length() < r and t2 > 1:
+					out[Vector2i(i / 8, k / 8)] = maxi(int(out.get(Vector2i(i / 8, k / 8), 0)), t2 / 12)
+		top = maxi(top, t2)
 	out[TOP] = top / 4
 	return out
 

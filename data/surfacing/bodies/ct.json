@@ -56,6 +56,7 @@
    "by_card": ["talk", "news"]
   },
   "nomad_camp": {
+   "tents": ["canvas", "hide"],
    "half": [15, 14],
    "height": 7,
    "lay": "level",
@@ -67,6 +68,7 @@
    "by_card": ["talk", "news"]
   },
   "mushroom_hollow": {
+   "crag_soft": ["canvas", "bone", "cap"],
    "half": [9.5, 9.5],
    "height": 14,
    "lay": "level",
@@ -77,6 +79,7 @@
    "by_card": ["talk", "news"]
   },
   "oracle_cave": {
+   "crag": ["rubble", "stone2"],
    "half": [10, 11],
    "height": 10,
    "lay": "level",
@@ -135,6 +138,7 @@
    "by_card": ["listen", "oil"]
   },
   "hanging_tree": {
+   "crag_soft": ["deadwood"],
    "half": [9, 9],
    "height": 14,
    "lay": "level",

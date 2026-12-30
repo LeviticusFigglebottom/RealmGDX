@@ -8,6 +8,7 @@ extends RefCounted
 ## Three tales: the first place of a kind he comes to tells the first tale, the next one the second; which one is written down there (mo_tale).
 
 const DIR := "surfacing/moments/"
+const Green := preload("res://world/pois/bodies/poi_green.gd")
 const LIVE_M := 95.0
 const DROP_M := 120.0
 const LIVE_MOST := 3
@@ -426,7 +427,7 @@ func shape(m: PlaceMoment, name: String, half_m: Vector2, high: float, draw: Cal
 	draw.call(c)
 	c.clear_border()
 	if prove:
-		var some := false
+		var some := not c.plants.is_empty()
 		for b: int in c.vol.get_data():
 			if b != 0:
 				some = true
@@ -437,6 +438,7 @@ func shape(m: PlaceMoment, name: String, half_m: Vector2, high: float, draw: Cal
 	if shown:
 		var mats: Array = pl.bodies._mats()
 		PoiBodyStand._meshes(n, made, mats[0], mats[1], LIVE_M)
+		Green.stand(n, c.plants, c.ribbons, mats[2], shown, LIVE_M, false)      # the woods' own trees, and no walls: a moment's tree comes down
 		for f: Dictionary in c.flames:
 			var fl := VoxelFlame.new()
 			fl.size = float(f["size"])

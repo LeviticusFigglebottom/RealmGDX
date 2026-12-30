@@ -12,10 +12,19 @@ extends RefCounted
 ## `make` grows one on any thread, from its spec alone: the same spec gives the same body. `site` finds how it lies on a
 ## place's ground. PoiBodyStand sets it down in the world.
 
+const Sod := preload("res://world/pois/bodies/poi_sod.gd")
+const Crag := preload("res://world/pois/bodies/poi_crag.gd")
+const Water := preload("res://world/pois/bodies/poi_water.gd")
+const Roof := preload("res://world/pois/bodies/poi_roof.gd")
+const Gem := preload("res://world/pois/bodies/poi_gem.gd")
 const DIR := "surfacing/bodies/"
 const LANES: Array[String] = ["y", "sk", "w", "ct", "dg", "db", "cr", "u", "we"]
 const S := PoiCanvas.S
 const FAR := 4                           # a far cell is this many voxels (0.5 m)
+const SHUT_NEAR := 60000                 # triangles from which on sides nobody can see are looked for and left out
+const SHUT_FAR := 6000
+const SHUT_WALLS := 10000
+const FAR_MANY := 8000                  # triangles of the far mesh: more, and its stuffs lose their shades
 const RELIEF := 17                       # the ground under a body is read at so many points a side (row `relief`: more, for what lies flat on it)
 const BANK_M := 6.0                       # an earth bank from a level floor down to the land reaches at the most this far out
 const RELIEF_PAST_M := 6.0               # ... this far past its half extents
@@ -560,7 +569,48 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 	c.sweep_floaters(land)
 	if bool(spec.get("only_canvas", false)):                      # what a test needs of twenty builds
 		return {"kind": kind, "canvas": c, "hooks": c.hooks}
-	var out := _shape(c, visuals, Vector3(-c.cx, -c.gy, -c.cz))
+	# Its earth is one smooth skin, and no steps.
+	var sod := Sod.lay(c, land, visuals, r.get("earth", [])) if bool(r.get("sod", true)) and not scr.has_method(&"skin") else {}
+	# And so is its living rock, where the kind's row names it.
+	var drawn: VoxelVolume = sod.get("vol", c.vol)
+	var crag := {}
+	if r.has("crag") or r.has("crag_soft"):
+		crag = Crag.lay(c, drawn.get_data(), r.get("crag", []), r.get("crag_soft", []), visuals)
+		if not crag.is_empty():
+			drawn = VoxelVolume.new()
+			drawn.create(Vector3i(c.sx, c.sy, c.sz))
+			c.pal.apply_to(drawn)
+			drawn.set_data(crag["data"])
+	var gems := Gem.lay(c, drawn.get_data(), visuals)
+	if not gems.is_empty():
+		drawn = VoxelVolume.new()
+		drawn.create(Vector3i(c.sx, c.sy, c.sz))
+		c.pal.apply_to(drawn)
+		drawn.set_data(gems["data"])
+	var out := _shape(c, visuals, Vector3(-c.cx, -c.gy, -c.cz), true, drawn, sod.get("grid", {}))
+	for skin: Dictionary in [crag, gems]:
+		if skin.is_empty():
+			continue
+		var hard: PackedVector3Array = out["faces"]
+		hard.append_array(skin["faces"])
+		out["faces"] = hard
+		if visuals:
+			out["mesh"] = Sod.onto(out["mesh"], skin["near"])
+			out["far"] = Sod.onto(out["far"], skin["far"])
+	if not sod.is_empty():
+		out["sod"] = sod["grid"]
+		var walked: PackedVector3Array = out["faces"]
+		walked.append_array(sod["faces"])
+		out["faces"] = walked
+		if visuals:
+			out["mesh"] = Sod.onto(out["mesh"], sod["near"])
+			out["far"] = Sod.onto(out["far"], sod["far"])
+	if visuals:
+		if c.roles.has("roof") and bool(r.get("roofs", true)) and not scr.has_method(&"skin"):
+			out["mesh"] = Sod.onto(out["mesh"], Roof.lay(c, drawn))
+		if r.has("tents"):
+			out["mesh"] = Sod.onto(out["mesh"], Roof.lay(c, drawn, PackedStringArray(r["tents"] as Array), true))
+		_wet(c, out, r)
 	out.merge({"kind": kind, "state": String(spec["state"]), "band": int(spec["band"]), "marks": spec["marks"], "lights": c.lights, "flames": c.flames, "hooks": c.hooks, "plants": c.plants, "ribbons": c.ribbons, "floaters": c.removed_floaters, "counts": c.counts, "lost": c.lost,
 		"spec": spec, "sdigest": c.structure_digest(), "vdigest": c.voxel_digest(), "tall": float(c.sy - c.gy) * S, "size": Vector3(c.sx, c.sy, c.sz) * S, "parts": []})
 	if bool(spec.get("cover", false)):
@@ -579,6 +629,8 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 			pc.clear_border()
 			(out["lost"] as Dictionary).merge(pc.lost)
 			var made := _shape(pc, visuals, Vector3(-pc.cx, -pc.gy, -pc.cz), bool(p.get("solid", false)))
+			if visuals:
+				_wet(pc, made, r)
 			made.merge(p)
 			(out["parts"] as Array).append(made)
 	if bool(spec.get("keep_canvas", false)):                      # the tests look into it
@@ -586,6 +638,18 @@ static func make(spec: Dictionary, visuals := true) -> Dictionary:
 		out["land"] = land
 	out["ms"] = float(Time.get_ticks_usec() - t0) / 1000.0
 	return out
+
+
+## The country's own water lies on what a kind has drawn of it (PoiWater.skin): a surface of its own in the near mesh. The row's `wet` false: none.
+static func _wet(c: PoiCanvas, made: Dictionary, r: Dictionary) -> void:
+	if not bool(r.get("wet", true)) or not c.roles.has("water") or not made["mesh"] is ArrayMesh:
+		return
+	var arr := Water.skin(c, c.ids("water"))
+	if arr.is_empty():
+		return
+	var m: ArrayMesh = made["mesh"]
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	m.surface_set_name(m.get_surface_count() - 1, "water")
 
 
 ## What stands on the ground goes down into it: under a level floor to below the lowest ground, on open land into the land itself.
@@ -774,24 +838,85 @@ static func _bank(c: PoiCanvas, land: PackedInt32Array, water := NAN) -> void:
 		c.fill_id(c.shade("ground", int(VoxelVolume.value_noise(float(i) / 5.0, float(k) / 5.0, c.seed_v + 404) * 9.0), i / 7), i, maxi(high[at] - 2, maxi(l - 4, 1)), k, i, high[at], k)
 
 
-static func _shape(c: PoiCanvas, visuals: bool, off: Vector3, solid := true) -> Dictionary:
+static func _shape(c: PoiCanvas, visuals: bool, off: Vector3, solid := true, other: VoxelVolume = null, skin: Dictionary = {}) -> Dictionary:
+	var vol := other if is_instance_valid(other) else c.vol      # what is seen and walked on, where that is not all of the canvas (Sod)
 	var a := Vector2i.ZERO
 	var b := Vector2i(c.sx, c.sz)
 	var out := {"mesh": null, "far": null, "faces": PackedVector3Array()}
 	if solid:
-		var f: Variant = c.vol.build_collision(a, b, S, off)
+		var f: Variant = vol.build_collision(a, b, S, off)
 		if f is PackedVector3Array:
-			out["faces"] = f
+			out["faces"] = f if not is_instance_valid(other) else _shut_walls(c, vol, f)
 	if visuals:
-		out["mesh"] = c.vol.build_mesh_merged(a, b, S, off)
-		out["far"] = _far_mesh(c, off)
+		out["mesh"] = vol.build_mesh_merged(a, b, S, off) if not is_instance_valid(other) else _shut_mesh(c, vol, b, S, off, vol.get_data(), SHUT_NEAR)
+		out["far"] = _far_mesh(c, off, vol, skin)
 	return out
+
+
+## Where earth and rock went out from under their skin, what stood against them shows sides that were never seen: those go, in the bodies that
+## are great enough to feel it. The faces he walks against:
+static func _shut_walls(c: PoiCanvas, drawn: VoxelVolume, faces: PackedVector3Array) -> PackedVector3Array:
+	if faces.size() < SHUT_WALLS * 3:
+		return faces
+	var was := c.vol.get_data()
+	var now := drawn.get_data()
+	var left := PackedVector3Array()
+	for t in range(0, faces.size(), 3):
+		var no := (faces[t + 2] - faces[t]).cross(faces[t + 1] - faces[t]).normalized()
+		if not _covered(c, was, now, faces[t], faces[t + 1], faces[t + 2], no) and not _covered(c, was, now, faces[t], faces[t + 1], faces[t + 2], -no):      # (behind it is always the thing itself)
+			left.append_array(faces.slice(t, t + 3))
+	return left
+
+
+## ... and the mesh of `vol` (the canvas without its earth, or that in coarse cells: `now` empty). `least`: triangles from which on it is looked for.
+static func _shut_mesh(c: PoiCanvas, vol: VoxelVolume, to: Vector2i, scale: float, off: Vector3, now: PackedByteArray, least: int) -> ArrayMesh:
+	var recs: Array = vol.mesh_surfaces(Vector2i.ZERO, to, scale, off, true)
+	var was := c.vol.get_data()
+	var mesh := ArrayMesh.new()
+	for rec: Array in recs:
+		var arr: Array = rec[0]
+		var ix: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+		if ix.size() >= least * 3:
+			var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var n: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+			var kept := PackedInt32Array()
+			for t in range(0, ix.size(), 3):
+				if not _covered(c, was, now, v[ix[t]], v[ix[t + 1]], v[ix[t + 2]], n[ix[t]]):
+					kept.append_array(ix.slice(t, t + 3))
+			if not kept.is_empty():
+				arr[Mesh.ARRAY_INDEX] = kept
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		mesh.surface_set_name(mesh.get_surface_count() - 1, "glow" if bool(rec[1]) else ("sway" if (arr[Mesh.ARRAY_TEX_UV] as PackedVector2Array)[0].x > 0.0 else "solid"))
+	return mesh
+
+
+## Has this triangle nothing before it, all over, but what was taken away?
+static func _covered(c: PoiCanvas, was: PackedByteArray, now: PackedByteArray, a: Vector3, b: Vector3, d: Vector3, no: Vector3) -> bool:
+	var mid := (a + b + d) / 3.0
+	for p: Vector3 in [mid, a.lerp(mid, 0.12), b.lerp(mid, 0.12), d.lerp(mid, 0.12), (a + b) * 0.47 + mid * 0.06, (b + d) * 0.47 + mid * 0.06, (d + a) * 0.47 + mid * 0.06]:
+		var q := (p + no * (S * 0.5)) / S
+		var x := floori(q.x) + c.cx
+		var y := floori(q.y) + c.gy
+		var z := floori(q.z) + c.cz
+		if x < 0 or y < 0 or z < 0 or x >= c.sx or y >= c.sy or z >= c.sz:
+			return false
+		var at := x + z * c.sx + y * c.sx * c.sz
+		if was[at] == 0 or not now.is_empty() and now[at] != 0:
+			return false
+	return true
+
+
+static func _tris(m: ArrayMesh) -> int:
+	var n := 0
+	for i in (m.get_surface_count() if is_instance_valid(m) else 0):
+		n += maxi(m.surface_get_array_index_len(i), 0 if m.surface_get_array_index_len(i) > 0 else m.surface_get_array_len(i))
+	return floori(float(n) / 3.0)
 
 
 ## The same body in half-metre cells, for the country beyond NEAR_M: a cell stands where at least an eighth of it does, in the shade
 ## most seen from outside (the outermost found).
-static func _far_mesh(c: PoiCanvas, off: Vector3) -> ArrayMesh:
-	var data := c.vol.get_data()
+static func _far_mesh(c: PoiCanvas, off: Vector3, vol: VoxelVolume, skin: Dictionary = {}) -> ArrayMesh:
+	var data := vol.get_data()
 	var lay := c.sx * c.sz
 	var nx := (c.sx + FAR - 1) / FAR
 	var ny := (c.sy + FAR - 1) / FAR
@@ -799,9 +924,24 @@ static func _far_mesh(c: PoiCanvas, off: Vector3) -> ArrayMesh:
 	var v := VoxelVolume.new()
 	v.create(Vector3i(nx, ny, nz))
 	c.pal.apply_to(v)
+	var under := PackedInt32Array()                              # cells under the earth's skin (Sod): nobody sees them, however near their edge
+	under.resize(nx * nz)
+	if not skin.is_empty():
+		var h: PackedFloat32Array = skin["h"]
+		var w: int = skin["nx"]
+		for k in nz:
+			for i in nx:
+				var low := 1.0e9
+				for b in range(k * 2, k * 2 + 3):
+					for a in range(i * 2, i * 2 + 3):
+						low = minf(low, h[a + b * w] if a < w and b < int(skin["nz"]) else -1.0)
+				under[i + k * nx] = maxi(floori((low - 1.0) / float(FAR)), 0)
+	var tips := PackedInt32Array()                               # cells with next to nothing in them
 	for y in ny:
 		for k in nz:
 			for i in nx:
+				if y < under[i + k * nx]:
+					continue
 				var got := 0
 				var id_v := 0
 				for q in 8:
@@ -815,4 +955,27 @@ static func _far_mesh(c: PoiCanvas, off: Vector3) -> ArrayMesh:
 							id_v = d
 				if got >= 1:
 					v.set_voxel(i, y, k, id_v)
-	return v.build_mesh_merged(Vector2i.ZERO, Vector2i(nx, nz), S * float(FAR), off / float(FAR))
+				if got == 1 and y > 0:
+					tips.append(i + k * nx + y * nx * nz)
+	var mesh := v.build_mesh_merged(Vector2i.ZERO, Vector2i(nx, nz), S * float(FAR), off / float(FAR))
+	if _tris(mesh) > FAR_MANY:                                    # a great fort: from so far each stuff in one shade, not stone by stone
+		var one := PackedByteArray()
+		one.resize(256)
+		for id_v2 in 256:
+			one[id_v2] = id_v2
+		for role: String in c.roles:
+			var ids := c.ids(role)
+			for id_v2: int in ids:
+				if one[id_v2] == id_v2:
+					one[id_v2] = ids[ids.size() >> 1]
+		var cells := v.get_data()
+		tips.reverse()                                            # from above, so that nothing is left in the air
+		for q in tips:                                            # nor does it keep the last hand of every stake
+			if cells[q - nx * nz] != 0:
+				cells[q] = 0
+		for q in cells.size():
+			if cells[q] != 0:
+				cells[q] = one[cells[q]]
+		v.set_data(cells)
+		mesh = _shut_mesh(c, v, Vector2i(nx, nz), S * float(FAR), off / float(FAR), PackedByteArray(), SHUT_FAR)
+	return mesh

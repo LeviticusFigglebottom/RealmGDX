@@ -487,7 +487,11 @@ static func tufts(c: PoiCanvas, x: float, z: float, r: float, n: int, role := "g
 		var y := c.ground_at(i, k)
 		if c.vol.get_voxel(i, y - 1, k) == 0 or c.vol.get_voxel(i, y, k) != 0 or near_way(clear, Vector2(float(i - c.cx), float(k - c.cz)) * PoiCanvas.S) < 1.1:
 			continue
-		c.fill(role, i, y, k, i, y + c.rint(0, hmax - 1), k)
+		var up := c.rint(0, hmax - 1)
+		if role == "ground":
+			Green.small(c, "tuft", float(i - c.cx) * PoiCanvas.S, float(k - c.cz) * PoiCanvas.S, 0.7 + 0.2 * float(up), float(y - c.gy) * PoiCanvas.S, i * 3 + k)
+		else:
+			c.fill(role, i, y, k, i, y + up, k)
 
 
 ## One stone set or lying on whatever ground is there.

@@ -237,6 +237,8 @@ const KINDS := {"hang": 611, "hang_wood": 613, "bank_grass": 617, "bank_stones":
 
 ## The little bodies of nature_flier.gdshader, by its style number: z ahead, x across (UV.x is how far out on a wing).
 static func flier(style: int) -> Array:
+	if style == 12:                                    # blown snow: a strip, as the light's is
+		return shaft()
 	var m: RefCounted = (load("res://world/nature/plant_meshes.gd") as GDScript).new()
 	m.call(&"_flier", style)
 	return m.call(&"arrays")

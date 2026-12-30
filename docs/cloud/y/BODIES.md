@@ -29,6 +29,18 @@ Lanes: `y sk w ct dg db u`, `cr` (creatures). Nobody edits another lane's file, 
 | `passes` | default `["state", "land"]`: the ruin cut, moss, snow, drifts laid over what you drew; `[]` if you do it yourself |
 | `bands` | hours in which it is another: `[[6, 7], [18, 19]]`; `spec.band` is which one it is, -1 none, and it is grown again when that changes, but never round somebody who stands in it |
 | `deep` | foundations deeper than 1 m, for a pit or a cellar |
+| `sod` | (Nature) `false`: its earth stays voxels. By itself every place's turf, soil, sand and path become one smooth skin joined to the land's (`PoiSod`), with the country's own grass and flowers on it. Go on drawing them in voxels: the canvas is what tests and hooks read |
+| `earth` | more roles that are ground here and nothing built (`["chalk"]`): they join that skin |
+| `crag` | roles that are living rock here (`["rubble", "moss"]`): grown as one broken surface like the country's boulders (`PoiCrag`), no cubes. Dressed stone, walls and steps keep their voxels: draw them in another role |
+| `crag_soft` | the same, round and not broken: the bark of a great tree |
+| `roofs` | `false`: its roofs stay stairs. By itself whatever is drawn in the role `roof` and slopes gets a skin from step to step, in courses, with a cut edge (`PoiRoof`) |
+| `tents` | the roles of its tent cloth, e.g. `["canvas", "hide"]`: what slopes in them higher than 0.3 m gets the same skin, without courses |
+| `wet` | `false`: no water laid on it. By itself the country's own moving water lies on every open face of the role `water` (`PoiWater.skin`); the voxels are its bed. Falls and rills: `PoiWater.fall`, `PoiWater.sheet` in a `node` part (see `y/waterfall_grotto.gd`) |
+
+Crystals and blades of glass: draw them with `K.prism` (sk/shapes.gd) or tell `PoiGem.told` what was meant and which voxels it took; the voxels stay on the canvas, and what is seen and walked against is the true prism or blade.
+
+
+Trees, bushes, reeds, flowers and tufts are plants of the country and no voxels: `PoiGreen.put(c, role, x, z, high)`, `PoiGreen.small(c, role, x, z, size)`; roles in `lands/place_greens.json`.
 
 ## What you are told (`spec`)
 `kind seed biome culture state wear marks facts band extras ground water back_m way relief cause era`

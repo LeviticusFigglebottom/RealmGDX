@@ -157,15 +157,10 @@ static func ribbons(c: PoiCanvas, ends: Array[Vector3], roles: Array, n: int) ->
 
 ## A tuft of grass or fern: a few blades.
 static func tuft(c: PoiCanvas, spec: Dictionary, x: float, z: float, r := "tuft", high := 3) -> void:
-	if r == "tuft" and not c.roles.has("tuft"):
-		role(c, "tuft", "tuft")
 	var i := c.vi(x)
 	var k := c.vk(z)
-	for q in 5:
-		var a := i + int(c.h(i, k, q) * 5.0) - 2
-		var b := k + int(c.h(k, i, q + 9) * 5.0) - 2
-		var y := maxi(c.vol.get_column_top(a, b) + 1, land(c, spec, a, b))
-		c.fill(r, a, y - 1, b, a, y + int(c.h(a, b, q) * float(high)), b)
+	var y := maxi(c.vol.get_column_top(i, k) + 1, land(c, spec, i, k))
+	Green.small(c, "tuft" if r == "tuft" else ("fern" if r == "fern" else "flower"), x, z, (0.7 + 0.5 * c.h(i, k, 5)) * (0.6 + 0.14 * float(high)), float(y - c.gy) * PoiCanvas.S, i * 3 + k)
 
 
 ## A loose stone sunk a third into what is there. Metres.

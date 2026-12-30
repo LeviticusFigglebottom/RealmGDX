@@ -118,7 +118,7 @@ static func pond(c: PoiCanvas, x0: float, z0: float, x1: float, z1: float, shore
 				c.fill("soil", i, 1, k, i, c.gy - 2, k)
 				c.fill_id(c.shade("path" if out < 0.5 else "ground", i / 5, k / 5), i, c.gy - 1, k, i, c.gy - 1, k)
 				if out > 0.15 and out < 0.8 and c.h(i, k, 45) < 0.05:
-					c.fill("leaf", i, c.gy, k, i, c.gy + 2 + int(c.h(i, k, 46) * 6.0), k)
+					Green.small(c, "reed" if c.h(i, k, 46) < 0.4 else "tuft", (float(i - c.cx) + 0.5) * PoiCanvas.S, (float(k - c.cz) + 0.5) * PoiCanvas.S, 0.7 + 0.5 * c.h(i, k, 46), 0.0, i)
 
 
 ## Metres outside the pool's shape, a box with round corners (negative in it).

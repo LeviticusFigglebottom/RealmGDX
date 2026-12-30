@@ -12,6 +12,7 @@ extends RefCounted
 ##   snow    where the land's own cover is white the figure is cut down to the dark
 
 const L := preload("res://world/pois/bodies/y/land_shapes.gd")
+const Green := preload("res://world/pois/bodies/poi_green.gd")
 const WAY_Z := 9.7                       # nothing of the hill stands before this at its middle: the way in
 
 ## The drawings, seen from the front: strokes [half width, x, y, x, y, ...], to 24 wide and 6.6 high, looking to +x.
@@ -62,11 +63,11 @@ static func plan(spec: Dictionary) -> Dictionary:
 			p.merge({"mid": Vector2(side * (0.8 + 4.6 * p["u"]), -0.6 - 2.4 * p["v"]), "turn": PI * float(u.call(7)), "long": 8.6 + 2.6 * p["w"], "deep": 8.2 + 1.8 * float(u.call(8)),
 				"high": 5.8 + 1.0 * float(u.call(9)), "fig": Vector2(side * (0.8 + 4.6 * p["u"]), 0.10), "big": 0.76 + 0.10 * p["w"]})
 		"combe":
-			p.merge({"mid": Vector2(side * (0.4 + 2.0 * p["u"]), 5.2 + 1.8 * p["v"]), "turn": 0.0, "long": 8.4 + 1.6 * p["w"], "deep": 5.0 + 1.0 * float(u.call(8)),
-				"high": 4.7 + 0.8 * float(u.call(9)), "fig": Vector2(-side * (1.6 + 1.4 * p["w"]), 0.12), "big": 0.70 + 0.08 * p["w"], "arm": 0.9 + 0.7 * float(u.call(10)), "arm2": 0.2 + 0.7 * float(u.call(11))})
+			p.merge({"mid": Vector2(side * (3.4 * p["u"] - 0.6), 5.0 + 2.2 * p["v"]), "turn": 0.5 * (float(u.call(12)) - 0.5), "long": 8.4 + 1.6 * p["w"], "deep": 4.6 + 1.5 * float(u.call(8)),
+				"high": 4.6 + 1.1 * float(u.call(9)), "fig": Vector2(-side * (1.6 + 1.4 * p["w"]), 0.12), "big": 0.70 + 0.08 * p["w"], "arm": 0.6 + 1.0 * float(u.call(10)), "arm2": 0.1 + 0.9 * float(u.call(11))})
 		_:
-			p.merge({"mid": Vector2(-side * 1.6 * p["u"], -1.4 - 1.4 * p["v"]), "turn": 0.4 * (float(u.call(7)) - 0.5), "long": 11.4 + 2.4 * p["w"], "deep": 7.8 + 1.2 * float(u.call(8)),
-				"high": 6.3 + 1.0 * float(u.call(9)), "fig": Vector2(-side * 1.4, 0.16), "big": 0.70 + 0.08 * p["w"], "cut": 0.6 + 3.0 * float(u.call(10))})
+			p.merge({"mid": Vector2(-side * (2.8 * p["u"] - 0.6), -1.2 - 1.8 * p["v"]), "turn": 0.6 * (float(u.call(7)) - 0.5), "long": 11.4 + 2.4 * p["w"], "deep": 7.8 + 1.2 * float(u.call(8)),
+				"high": 6.3 + 1.0 * float(u.call(9)), "fig": Vector2(-side * 1.4, 0.16), "big": 0.70 + 0.08 * p["w"], "cut": 0.4 + 4.4 * float(u.call(10))})
 	return p
 
 
@@ -92,7 +93,7 @@ static func _down(p: Dictionary, x: float, z: float) -> float:
 			var back := sin(q.x * 0.33 + float(p["v"]) * 6.0) * 0.18 + 0.84
 			var r := absf(q.y - 1.4 * sin(q.x * 0.16 + float(p["w"]) * 6.0)) / dp
 			h = high * back * _ease((1.0 - r) * 1.25) * _ease((ln - absf(q.x)) / 6.0)
-			h += 1.0 * _ease(1.5 - Vector2((q.x - side * 6.0) / 3.0, q.y / 1.7).length()) * 0.8                      # the barrow on it
+			h += 1.0 * _ease(1.5 - Vector2((q.x - side * (2.5 + 6.0 * float(p["v"]))) / 3.0, q.y / 1.7).length()) * 0.8                      # the barrow on it
 		"knoll":
 			var r := Vector2(q.x / ln, q.y / dp).length()
 			h = high * _ease((1.0 - r) * 1.22)
@@ -326,23 +327,9 @@ static func _own(c: PoiCanvas, spec: Dictionary, p: Dictionary, ch: PackedInt32A
 			L.gift(c, "skull", x + 0.2, z + 0.7)
 		"knoll":                                                            # a thorn in the old ring, bent by the wind
 			var at := mid + Vector2(0.5, -0.4)
-			var i := c.vi(at.x)
-			var k := c.vk(at.y)
-			var y := float(c.ground_at(i, k))
-			var bk := PackedInt32Array([L.tones(c, "bark")[1]])
-			var way := [Vector3(i, y - 2, k), Vector3(i + side * 3.0, y + 9, k + 1), Vector3(i + side * 8.0, y + 17, k)]
-			c.vol.fill_taper(way[0], way[1], 2.3, 1.8, bk)
-			c.vol.fill_taper(way[1], way[2], 1.8, 1.0, bk)
-			c.vol.fill_taper(way[1], Vector3(i - side * 2.0, y + 18, k - 4), 1.3, 0.8, bk)
-			var lf := L.tones(c, "leaf")
-			for q in 5:
-				var w := Vector3(i + side * (float(q) * 3.4 - 2.0), y + 19.0 + 3.0 * c.h(q, 33), k - 4 + 7.0 * c.h(q, 34))
-				if not m["forsaken"] or q % 2 == 0:
-					c.vol.fill_blob(w, Vector3(6.4, 3.6, 5.6), PackedInt32Array([lf[q % lf.size()]]), 0.3, c.seed_v + q)
+			var ends := Green.put(c, "crooked", at.x, at.y, 3.4 if not m["forsaken"] else 2.4)
 			if not m["forsaken"]:
-				for q in 4:
-					var r := i + int(side * (3.0 * float(q) - 1.0))
-					c.vol.fill_column(r, k, int(y) + 12, int(y) + 17, c.shade(["cloth", "accent", "canvas"][q % 3], q))
+				Green.tie(c, ends, ["cloth", "accent", "canvas"], 6)
 		"combe":                                                            # a spring rises where the arms meet
 			var x := mid.x + side * 2.6
 			var z := mid.y - float(p["long"]) + float(p["deep"]) + 1.6

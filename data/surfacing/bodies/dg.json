@@ -37,16 +37,19 @@
    "beasts": [{"hook": "beast:crow", "species": "crow", "clip": "stand"}, {"hook": "beast:cat", "species": "cat", "clip": "stand"}]
   },
   "giant_grave": {
+   "crag": ["rubble", "stone"],
    "by_card": ["pace"],
    "half": [16.0, 11.0], "height": 9.0, "lay": "open", "ground": "open", "spot": [0.0, 5.6], "seen": 420.0, "passes": [], "fray": false,
    "beasts": [{"hook": "beast:crow", "species": "crow", "clip": "stand"}]
   },
   "bog_body_site": {
+   "tents": ["canvas"],
    "by_card": ["cover"],
    "half": [10.0, 9.0], "height": 6.5, "lay": "open", "ground": "mire", "spot": [0.0, 2.6], "seen": 260.0, "passes": [], "fray": false,
    "beasts": [{"hook": "beast:crow", "species": "crow", "clip": "stand"}]
   },
   "cliff_dwellings": {
+   "crag": ["rubble"],
    "by_card": ["ladder"],
    "half": [16.0, 11.0], "height": 15.5, "lay": "open", "ground": "cliff", "spot": [0.0, -3.5], "mouth": [0.0, -9.3], "seen": 700.0, "relief": 41, "passes": [], "fray": false,
    "people": [{"hook": "person:lookout", "look": {"role": "bandit"}, "does": "idle_look", "hours": [17.0, 23.0], "states": ["intact", "occupied", "ruined"]}]
@@ -68,6 +71,7 @@
    ]
   },
   "bandit_camp": {
+   "crag": ["rubble"], "tents": ["canvas", "cloth"],
    "by_card": ["string"],
    "half": [14.0, 14.5], "height": 13.0, "lay": "level", "ground": "level", "relief": 33, "passes": [], "fray": false,
    "spot": [0.0, 7.0], "seen": 380.0, "found": 60.0,
@@ -94,11 +98,13 @@
    ]
   },
   "sand_swallowed_caravan": {
+   "tents": ["canvas"],
    "by_card": ["dig"],
    "half": [14.0, 12.0], "height": 8.5, "lay": "level", "ground": "open", "passes": [],
    "spot": [0.0, 8.5], "seen": 300.0
   },
   "smugglers_cove": {
+   "crag": ["rubble"],
    "by_card": ["knots"],
    "half": [12.0, 13.0], "height": 14.0, "lay": "open", "ground": "shore", "deep": 2.0, "passes": [],
    "spot": [0.0, 10.0], "seen": 320.0, "found": 50.0,
@@ -108,6 +114,7 @@
    ]
   },
   "wreckers_light": {
+   "crag": ["rubble"],
    "by_card": ["douse"],
    "half": [11.0, 11.0], "height": 14.5, "lay": "open", "ground": "headland", "deep": 2.0, "passes": [],
    "spot": [0.0, 7.5], "seen": 500.0,

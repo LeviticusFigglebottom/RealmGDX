@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "doc": "Which of the country's own plants and stones stand at a place (game/world/pois/bodies/poi_green.gd): role -> land -> kinds of biome_flora.json; the place's seed takes one. `tree`: what somebody left standing there; `crooked`: the lone old thorn one hangs things on; `dark`: the tree of the dead; `snag`: a dead one; `bush`, `log`, `rock`.",
+ "doc": "Which of the country's own plants and stones stand at a place (game/world/pois/bodies/poi_green.gd): role -> land -> kinds of biome_flora.json; the place's seed takes one. `tree`: what somebody left standing there; `crooked`: the lone old thorn one hangs things on; `dark`: the tree of the dead; `snag`: a dead one; `bush`, `log`, `rock`. `elder`: the masses of a great old tree's crown (`:top`: a tree without its bole). `tuft`, `flower`, `reed`: kinds of ground_plants.json; an empty name: nothing there. `ring_cap`: the toadstools of a fairy ring.",
  "roles": {
   "tree": {
    "temperate_meadow": ["amber_maple", "apple_wild", "elm", "lime_tree", "maple", "oak_a", "poplar"],
@@ -43,6 +43,31 @@
    "salt_marsh": ["juniper_snag", "salt_pine"],
    "witchwood": ["witch_tree"],
    "default": ["oak_young"]
+  },
+  "tuft": {
+   "default": ["tall", "grass", "tall"],
+   "savanna": ["red_grass", "tall"], "steppe": ["feather_grass", "tall"], "coastal_cliffs": ["marram", "tall"], "archipelago": ["marram"], "salt_marsh": ["marram", "sedge"],
+   "fen": ["sedge", "tall"], "highland_moor": ["sedge", "heather"], "tundra": ["sedge"], "taiga": ["bilberry", "deadstalk"], "glacier": [""], "alpine": ["grass", "deadstalk"],
+   "desert_dunes": ["marram", "deadstalk"], "badlands": ["deadstalk"], "redrock_canyon": ["deadstalk", "sage"], "cactus_scrub": ["sage", "deadstalk"],
+   "ashlands": ["deadstalk"], "obsidian_fields": [""], "crystal_barrens": ["glass_grass"], "blighted_land": ["deadstalk"], "warscar": ["deadstalk"], "deepwood": ["fern", "tall"], "jungle": ["fern", "taro"]
+  },
+  "flower": {
+   "default": ["daisy", "cornflower", "poppy", "yarrow", "buttercup"],
+   "deepwood": ["bluebell", "anemone", "foxglove"], "mixed_forest": ["bluebell", "foxglove", "violet"], "highland_moor": ["harebell", "heather", "orchid"], "fen": ["flag_iris", "marigold"],
+   "savanna": ["marigold", "yarrow"], "steppe": ["wild_tulip", "cornflower"], "taiga": ["fireweed", "heather"], "tundra": ["arctic_poppy", "saxifrage"], "glacier": ["frost_flower"], "alpine": ["edelweiss", "gentian"],
+   "desert_dunes": ["succulent"], "badlands": ["paintbrush"], "redrock_canyon": ["paintbrush", "sulphur_flower"], "cactus_scrub": ["paintbrush"], "ashlands": ["ash_lily"], "blighted_land": ["rot_bell"],
+   "necropolis_plain": ["asphodel", "black_iris"], "jungle": ["heliconia", "lily"], "skyshard_reach": ["sky_bell"], "blossom_vale": ["peony", "grape_bell"], "witchwood": ["nightshade", "moonflower"], "fungal_forest": ["moonflower"], "crystal_barrens": ["shard_bloom"]
+  },
+  "reed": {"default": ["cattail", "reed", "reed"], "savanna": ["reed", "papyrus", "cattail"], "oasis": ["papyrus"], "river_delta": ["papyrus", "reed"], "glacier": ["frozen_reed"], "tundra": ["frozen_reed"], "taiga": ["reed", "frozen_reed"]},
+  "ring_cap": {"default": ["fairy_cap", "fairy_cap", "fairy_cap_flat"]},
+  "elder": {
+   "default": ["oak_a:top"],
+   "deepwood": ["oak_b:top"],
+   "mixed_forest": ["oak_a:top", "beech:top"],
+   "lakeland": ["oak_b:top"],
+   "chalk_downs": ["beech:top"],
+   "laurel_forest": ["laurel:top"],
+   "blossom_vale": ["blossom:top"]
   },
   "crooked": {
    "default": ["olive", "rowan"],

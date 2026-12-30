@@ -1,0 +1,335 @@
+extends SceneTree
+## The earth of a place is one smooth skin and no stair of cubes (PoiSod):
+##   SD1  over a mound, a down, a rampart and trenches no step of the voxels shows through the skin
+##   SD2  it lies close to the columns it covers, so that hooks, plants and what is built still stand on it
+##   SD3  the ground between two of its points is no steeper than the voxels say: no spikes
+##   SD4  rooms under a mound keep their walls and roofs: what was air under the earth's surface is as shut in as before
+##   SD5  its height is told to the country's grass, and nothing is told beside it
+##   SD6  living rock and old bark (PoiCrag, the kinds with `crag`) face outward, lie where their voxels lay, and leave none of them behind
+##   SD7  the country's water lies on all the open water a kind has drawn (PoiWater.skin), and on nothing else; a stream falls from its lip to
+##        its pool in one sheet, and pool and rill lie on their bed
+##   SD8  roofs and tent cloth (PoiRoof) slope from step to step and lie over their voxels
+##   SD9  crystals and blades of glass (PoiGem) stand where their voxels stood, in either image of the place, and take those away with them
+##   planted: with the steps left in, and with a mound's fill all taken out, SD1 and SD4 are red
+## Run: godot --headless --path game --script res://world/pois/bodies/tests/test_place_sod.gd   Exit code = failures.
+
+const Crag := preload("res://world/pois/bodies/poi_crag.gd")
+const Sod := preload("res://world/pois/bodies/poi_sod.gd")
+const Gem := preload("res://world/pois/bodies/poi_gem.gd")
+const SkShapes := preload("res://world/pois/bodies/sk/shapes.gd")
+const Roof := preload("res://world/pois/bodies/poi_roof.gd")
+const Water := preload("res://world/pois/bodies/poi_water.gd")
+const Grotto := preload("res://world/pois/bodies/y/waterfall_grotto.gd")
+const KINDS := {"kurgan": "steppe", "chalk_figure": "chalk_downs", "hillfort": "highland_moor", "battlefield": "temperate_meadow", "peat_cuttings": "highland_moor", "execution_block": "temperate_meadow"}
+
+const ROOM := 100                       # voxels: beside a step or under a board a few may go; a chamber's wall is thousands
+
+var _failed := 0
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _ok(good: bool, what: String) -> void:
+	_failed += int(not good)
+	print("%s %s" % ["ok  " if good else "FAIL", what])
+
+
+## Columns under the skin whose own top stands out of it by more than a hair, of those `vol` holds.
+static func through(c: PoiCanvas, grid: Dictionary, vol: VoxelVolume, earth: Dictionary) -> int:
+	var n := 0
+	for k in range(4, c.sz - 4, 3):
+		for i in range(4, c.sx - 4, 3):
+			var at := Sod.height_at(grid, (float(i - c.cx) + 0.5) * PoiCanvas.S, (float(k - c.cz) + 0.5) * PoiCanvas.S)
+			var t := vol.get_column_top(i, k)
+			if is_nan(at.x) or t < 0 or not earth.has(vol.get_voxel(i, t, k)):
+				continue
+			n += int(float(t + 1 - c.gy) * PoiCanvas.S > at.x + 0.03)
+	return n
+
+
+## Air that lies under the earth's surface and touches the sky from the side or above, through where earth was.
+static func opened(c: PoiCanvas, vol: VoxelVolume, grid: Dictionary) -> int:
+	var a := c.vol.get_data()
+	var b := vol.get_data()
+	var lay := c.sx * c.sz
+	var n := 0
+	for k in range(3, c.sz - 3):
+		for i in range(3, c.sx - 3):
+			var at := Sod.height_at(grid, (float(i - c.cx) + 0.5) * PoiCanvas.S, (float(k - c.cz) + 0.5) * PoiCanvas.S)
+			var by := Sod.height_at(grid, (float(i - c.cx) + 1.5) * PoiCanvas.S, (float(k - c.cz) + 1.5) * PoiCanvas.S)
+			var bz := Sod.height_at(grid, (float(i - c.cx) - 0.5) * PoiCanvas.S, (float(k - c.cz) - 0.5) * PoiCanvas.S)
+			if is_nan(at.x) or is_nan(by.x) or is_nan(bz.x) or absf(by.x - bz.x) > 0.25:      # on the face of a bank there is sky beside every step
+				continue
+			for y in range(1, mini(c.vol.get_column_top(i, k), int(at.x * PoiCanvas.INV) + c.gy - 2)):      # well under the surface: a room
+				var q := y * lay + k * c.sx + i
+				if a[q] != 0:
+					continue
+				for d: int in [-1, 1, -c.sx, c.sx, lay]:      # what shut this air in is gone
+					n += int(a[q + d] != 0 and b[q + d] == 0)
+	return n
+
+
+## Of the skin's triangles: how many look out of the rock into the open, and how many the other way.
+static func looks(c: PoiCanvas, faces: PackedVector3Array) -> Vector2i:
+	var out := Vector2i.ZERO
+	for q in range(0, faces.size(), 3):
+		var n := (faces[q + 2] - faces[q]).cross(faces[q + 1] - faces[q]).normalized() * 0.2                 # (farther in it is out again at the back of a slender stone)
+		var mid := (faces[q] + faces[q + 1] + faces[q + 2]) / 3.0
+		var within := c.vol.get_voxel(c.vi(mid.x - n.x), floori((mid.y - n.y) * PoiCanvas.INV) + c.gy, c.vk(mid.z - n.z)) != 0
+		var without := c.vol.get_voxel(c.vi(mid.x + n.x), floori((mid.y + n.y) * PoiCanvas.INV) + c.gy, c.vk(mid.z + n.z)) != 0
+		out.x += int(within and not without)
+		out.y += int(without and not within)
+	return out
+
+
+func _crags() -> void:
+	var wrong: Array[String] = []
+	var left: Array[String] = []
+	var turned := 0
+	for kind: String in PoiBody.rows():
+		var row := PoiBody.row(kind)
+		if not (row.has("crag") or row.has("crag_soft")):
+			continue
+		var made := PoiBody.make(PoiBody.spec_of(kind, 57, "highland_moor", "hearthfolk", {"keep_canvas": true}), false)
+		var c: PoiCanvas = made["canvas"]
+		var got: Dictionary = Crag.lay(c, c.vol.get_data(), row.get("crag", []), row.get("crag_soft", []), false)
+		if got.is_empty():
+			wrong.append("%s has none" % kind)
+			continue
+		var faces: PackedVector3Array = got["faces"]
+		var n := looks(c, faces)
+		if n.y * 40 > n.x or n.x * 3 < faces.size() / 3:
+			wrong.append("%s %s of %d" % [kind, n, faces.size() / 3])
+		faces.reverse()
+		var back := looks(c, faces)
+		turned += int(back.y > back.x)
+		var was := 0
+		var stays := 0
+		var a := c.vol.get_data()
+		var b: PackedByteArray = got["data"]
+		var rock := {}
+		for role: String in row.get("crag", []) + row.get("crag_soft", []):
+			for id_v: int in c.ids(role):
+				rock[id_v] = true
+		for q in a.size():
+			if a[q] != 0 and rock.has(a[q]):
+				was += 1
+				stays += int(b[q] != 0)
+		if stays * 12 > was:
+			left.append("%s %d of %d" % [kind, stays, was])
+	_ok(wrong.is_empty(), "SD6 living rock looks out into the open: %s" % [wrong])
+	_ok(left.is_empty(), "SD6 no cubes are left of it: %s" % [left])
+	_ok(turned > 2, "SD6 ... and turned inside out the check is red (%d kinds)" % turned)
+
+
+## Square metres of a water skin, and how many of its corners lie on no water.
+static func wet_of(c: PoiCanvas, arr: Array) -> Vector2:
+	if arr.is_empty():
+		return Vector2.ZERO
+	var ids := c.ids("water")
+	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var out := Vector2.ZERO
+	for q in range(0, v.size(), 4):
+		out.x += (v[q + 1].x - v[q].x) * (v[q + 3].z - v[q].z)
+		for e: Vector2 in [Vector2(v[q].x + 0.03, v[q].z + 0.03), Vector2(v[q + 2].x - 0.03, v[q + 2].z - 0.03)]:
+			var y := roundi((v[q].y - 0.012) * PoiCanvas.INV) + c.gy
+			var i := floori(e.x * PoiCanvas.INV) + c.cx
+			var k := floori(e.y * PoiCanvas.INV) + c.cz
+			out.y += float(c.vol.get_voxel(i, y - 1, k) not in ids or c.vol.get_voxel(i, y, k) != 0)
+	return out
+
+
+func _waters() -> void:
+	var bad: Array[String] = []
+	var none := 0
+	for kind: String in ["wishing_well", "waterhole", "caravanserai"]:
+		var made := PoiBody.make(PoiBody.spec_of(kind, 57, "temperate_meadow", "hearthfolk", {"keep_canvas": true}), true)
+		var c: PoiCanvas = made["canvas"]
+		var a := c.vol.get_data()
+		var ids := c.ids("water")
+		var open_n := 0
+		for id_v: int in ids:
+			var at := a.find(id_v)
+			while at >= 0:
+				open_n += int(at + c.sx * c.sz >= a.size() or a[at + c.sx * c.sz] == 0)
+				at = a.find(id_v, at + 1)
+		var got := wet_of(c, Water.skin(c, ids))
+		var named: Array = []
+		var m: ArrayMesh = made["mesh"]
+		for si in m.get_surface_count():
+			named.append(m.surface_get_name(si))
+		if got.y > 0.0 or absf(got.x - float(open_n) * PoiCanvas.S * PoiCanvas.S) > 0.02 or named.count("water") != int(open_n > 0):
+			bad.append("%s %s of %d voxels, %s" % [kind, got, open_n, named])
+		none += int(open_n > 0 and wet_of(c, Water.skin(c, PackedInt32Array())).x == 0.0 and wet_of(c, Water.skin(c, c.ids("stone"))).y > 0.0)
+	_ok(bad.is_empty(), "SD7 the country's water lies on what is drawn as water: %s" % [bad])
+	_ok(none > 1, "SD7 ... and laid on stone, or not at all, the check is red (%d kinds)" % none)
+	var worst := 0.0
+	for s in 6:
+		var spec := PoiBody.spec_of("waterfall_grotto", 31 + s * 7, "temperate_meadow", "hearthfolk")
+		for p: Dictionary in Grotto.parts(spec):
+			var node: Node3D = Grotto.node_part(String(p["id"]), spec)
+			if String(p["id"]).begins_with("fall"):
+				var f: Dictionary = Grotto.plan(spec)["falls"][int(String(p["id"]).right(1))]
+				var box := (node.get_child(0) as MeshInstance3D).mesh.get_aabb()
+				worst = maxf(worst, maxf(absf((p["at"] as Vector3).y + box.end.y - float(f["top"])), absf((p["at"] as Vector3).y + box.position.y - float(f["foot"]))))
+			node.free()
+	_ok(worst < 0.1, "SD7 a stream falls from its lip to its pool (%.2f m off)" % worst)
+
+
+## A roof's skin: (its sloping triangles, those that lie under a voxel).
+static func roof_of(c: PoiCanvas, arr: Array) -> Vector2i:
+	if arr.is_empty():
+		return Vector2i.ZERO
+	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var n: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+	var sloped := 0
+	var out := 0
+	for t in range(0, v.size(), 3):
+		if n[t].y < 0.05:                                         # its cut edge
+			continue
+		if n[t].y < 0.985:
+			sloped += 1
+		var mid := (v[t] + v[t + 1] + v[t + 2]) / 3.0
+		var i := c.vi(mid.x)
+		var k := c.vk(mid.z)
+		if float(c.vol.get_column_top(i, k) + 1 - c.gy) * PoiCanvas.S > mid.y + 0.02:
+			out += 1
+	return Vector2i(sloped, out)
+
+
+func _roofs() -> void:
+	var bad: Array[String] = []
+	var off := 0
+	for row: Array in [["witch_hut", ["roof"], false], ["woodcutters_camp", ["roof"], false], ["hermit_cottage", ["roof"], false], ["nomad_camp", ["canvas", "hide"], true], ["war_camp", ["canvas", "cloth"], true]]:
+		var made := PoiBody.make(PoiBody.spec_of(String(row[0]), 57, "temperate_meadow", "hearthfolk", {"keep_canvas": true}), true)
+		var c: PoiCanvas = made["canvas"]
+		var got := roof_of(c, Roof.lay(c, c.vol, PackedStringArray(row[1]), row[2]))
+		var named: Array = []
+		var m: ArrayMesh = made["mesh"]
+		for si in m.get_surface_count():
+			named.append(m.surface_get_name(si))
+		if got.x < 40 or got.y * 50 > got.x or not named.has("sod"):
+			bad.append("%s %s, %s" % [row[0], got, named])
+		off += int(Roof.lay(c, c.vol, PackedStringArray(["iron"]), false).is_empty())
+	_ok(bad.is_empty(), "SD8 roofs and tents slope from step to step, over their voxels: %s" % [bad])
+	_ok(off == 5, "SD8 ... and where no roof is drawn none is laid (%d)" % off)
+
+
+## Of a skin's triangles: how many, and how many have nothing the kind has drawn within two voxels of their middle.
+func astray(c: PoiCanvas, faces: PackedVector3Array) -> Vector2i:
+	var out := Vector2i.ZERO
+	for t in range(0, faces.size(), 3):
+		var mid := (faces[t] + faces[t + 1] + faces[t + 2]) / 3.0
+		out.x += 1
+		var near := false
+		for dy in range(-2, 3):
+			for dz in range(-2, 3):
+				for dx in range(-2, 3):
+					near = near or c.vol.get_voxel(c.vi(mid.x) + dx, floori(mid.y * PoiCanvas.INV) + c.gy + dy, c.vk(mid.z) + dz) != 0
+		out.y += int(not near)
+	return out
+
+
+func _gems() -> void:
+	var bad: Array[String] = []
+	var sides := {}
+	var lost := 0
+	for kind: String in ["glass_garden", "resonance_spire"]:
+		for s in 6:
+			var spec := PoiBody.spec_of(kind, 40 + s, "obsidian_fields", "hearthfolk", {"keep_canvas": true})
+			var made := PoiBody.make(spec, true)
+			var c: PoiCanvas = made["canvas"]
+			var got := Gem.lay(c, c.vol.get_data(), true)
+			var at := astray(c, got["faces"])
+			var left := 0
+			var data: PackedByteArray = got["data"]
+			for gem: Dictionary in c.get_meta(Gem.META):
+				for q: int in gem["cells"]:
+					left += int(q >= 0 and (gem["ids"] as PackedInt32Array).has(data[q]))
+			sides[SkShapes.side(spec)] = true
+			if at.x < 150 or at.y * 25 > at.x or left > 0 or (got["far"] as Array).is_empty():
+				bad.append("%s %d: %s, %d left" % [kind, s, at, left])
+			if kind == "glass_garden":                        # planted: the other image's (a spire is much the same from both sides)
+				Gem.turned(c)
+				var wrong := astray(c, Gem.lay(c, c.vol.get_data(), false)["faces"])
+				lost += int(wrong.y * 25 > wrong.x)
+	_ok(bad.is_empty() and sides.size() == 2, "SD9 crystals stand where they were drawn, in both images: %s %s" % [bad, sides])
+	_ok(lost >= 5, "SD9 ... and turned over once too often the check is red (%d of 6)" % lost)
+
+
+func _run() -> void:
+	var out: Array[String] = []
+	var far: Array[String] = []
+	var spikes: Array[String] = []
+	var open: Array[String] = []
+	var told := 0
+	var steps := 0
+	var gutted := 0
+	for kind: String in KINDS:
+		for s in 2:
+			var made := PoiBody.make(PoiBody.spec_of(kind, 31 + s * 7, KINDS[kind], "hearthfolk", {"keep_canvas": true}), false)
+			var c: PoiCanvas = made["canvas"]
+			var too: Array = PoiBody.row(kind).get("earth", [])
+			var got: Dictionary = Sod.lay(c, made["land"], false, too)
+			if got.is_empty():
+				out.append("%s %d has no earth" % [kind, s])
+				continue
+			var earth := {}
+			var what := Sod.kinds_of(c, too)
+			for id_v in 256:
+				if what[id_v] == 1 or what[id_v] == 2:
+					earth[id_v] = true
+			var grid: Dictionary = got["grid"]
+			var n := through(c, grid, got["vol"], earth)
+			steps += through(c, grid, c.vol, earth)
+			var cells := (got["faces"] as PackedVector3Array).size() / 6
+			if n > cells / 100:
+				out.append("%s %d: %d" % [kind, s, n])
+			var off := 0
+			for k in range(6, c.sz - 6, 5):
+				for i in range(6, c.sx - 6, 5):
+					var at := Sod.height_at(grid, (float(i - c.cx) + 0.5) * PoiCanvas.S, (float(k - c.cz) + 0.5) * PoiCanvas.S)
+					var t := c.vol.get_column_top(i, k)
+					if is_nan(at.x):
+						continue
+					told += 1
+					if t >= 0 and earth.has(c.vol.get_voxel(i, t, k)) and absf(float(t + 1 - c.gy) * PoiCanvas.S - at.x) > 0.55:
+						off += 1
+			if off > told / 25:
+				far.append("%s %d: %d" % [kind, s, off])
+			var h: PackedFloat32Array = grid["h"]
+			var nx: int = grid["nx"]
+			var sharp := 0
+			for q in range(nx + 1, h.size() - nx - 1):
+				if h[q] >= 0.0 and minf(minf(h[q - 1], h[q + 1]), minf(h[q - nx], h[q + nx])) >= 0.0:
+					sharp += int(h[q] - maxf(maxf(h[q - 1], h[q + 1]), maxf(h[q - nx], h[q + nx])) > 2.0)
+			if sharp > cells / 200:
+				spikes.append("%s %d: %d" % [kind, s, sharp])
+			n = opened(c, got["vol"], grid)
+			if n > ROOM:
+				open.append("%s %d: %d" % [kind, s, n])
+			if kind == "kurgan":
+				var bare := VoxelVolume.new()
+				bare.create(Vector3i(c.sx, c.sy, c.sz))
+				var d := c.vol.get_data()
+				for q in d.size():
+					if earth.has(d[q]):
+						d[q] = 0
+				bare.set_data(d)
+				gutted += opened(c, bare, grid)
+			_ok(is_nan(Sod.height_at(grid, 900.0, 0.0).x), "SD5 %s %d: nothing is told of ground beside it" % [kind, s])
+	_ok(out.is_empty(), "SD1 no step stands out of the skin: %s" % [out])
+	_ok(steps > 300, "SD1 ... and with the steps left in the check is red (%d)" % steps)
+	_ok(far.is_empty(), "SD2 it lies close to its columns: %s" % [far])
+	_ok(spikes.is_empty(), "SD3 no spikes: %s" % [spikes])
+	_ok(open.is_empty(), "SD4 rooms under the earth stay shut: %s" % [open])
+	_ok(gutted > 100, "SD4 ... and with all the earth out of a mound the check is red (%d)" % gutted)
+	_ok(told > 1000, "SD5 the grass is told the height of %d places" % told)
+	_crags()
+	_waters()
+	_roofs()
+	_gems()
+	print("FAILS %d" % _failed)
+	quit(_failed)

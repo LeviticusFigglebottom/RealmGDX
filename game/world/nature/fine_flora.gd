@@ -736,7 +736,7 @@ func _spire() -> void:
 	var tiers := int(num("tiers", 9.0)) + 2
 	var droop := num("droop", 1.2)
 	var bole := maxf(2.05, h * num("bole", 0.22))
-	var girth := 0.12 + h * 0.013
+	var girth := (0.12 + h * 0.013) * num("stout", 1.0)
 	var taper := num("taper", 1.0)
 	var snow := num("snow", 0.0) if has("snow") else 0.0
 	var gaps := num("gaps", 0.0)                         # how thin the lowest whorls have grown
@@ -745,7 +745,8 @@ func _spire() -> void:
 	stream(50)
 	bark_skin = "plate"
 	var pts := trunk(h, girth, 0.02, Vector3(r() - 0.5, 0, r() - 0.5) * 0.5, 0.10, "bark", 7, 6, 0.35)
-	roots(5, girth * 2.2, girth, girth * 1.6, "bark", 0.5)
+	if num("roots", 1.0) > 0.0:                          # none: it stands on its cut, and may come down
+		roots(5, girth * 2.2, girth, girth * 1.6, "bark", 0.5)
 	stream(200)
 	if lod == FAR:
 		const RINGS := 6

@@ -1078,6 +1078,7 @@ $godotSuites = @(
     @{ Name = "test_ct_bodies"; Script = "res://tests/bodies/test_ct_bodies.gd" },
     # lane DG bodies A: graves, ruins and fields of the dead: three of a kind in two lands, a walk to every hook, what was done to them (~1 min).
     @{ Name = "test_place_greens"; Script = "res://world/pois/bodies/tests/test_place_greens.gd" },
+    @{ Name = "test_place_sod"; Script = "res://world/pois/bodies/tests/test_place_sod.gd" },
     @{ Name = "test_dg_bodies_a"; Script = "res://world/pois/bodies/dg/tests/test_dg_bodies_a.gd" },
     @{ Name = "test_culture_halls"; Script = "res://world/structures/tests/test_culture_halls.gd" },
     @{ Name = "test_region_site_out"; Script = "res://world/region/tests/test_region_site_out.gd" },

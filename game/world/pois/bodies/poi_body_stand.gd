@@ -366,6 +366,16 @@ func _set_down(id: String, made: Dictionary, sig: int) -> void:
 	for p: Dictionary in u["parts"]:
 		p["ang"] = float((turned.get(p["id"], {}) as Dictionary).get("ang", 0.0))
 		p["toll"] = float((turned.get(p["id"], {}) as Dictionary).get("toll", 0.0))
+	if visuals and made.has("sod"):                             # the country's grass grows on it
+		var g: Dictionary = made["sod"]
+		var xf := node.global_transform
+		var rect := Rect2(Vector2(xf.origin.x, xf.origin.z), Vector2.ZERO)
+		var a: Vector2 = g["at"]
+		for q: Vector2 in [a, -a, Vector2(a.x, -a.y), Vector2(-a.x, a.y)]:
+			var w := xf * Vector3(q.x, 0.0, q.y)
+			rect = rect.expand(Vector2(w.x, w.z))
+		GroundCarpet.sods[id] = {"rect": rect, "inverse": xf.affine_inverse(), "grid": g}
+		GroundCarpet.sods_n += 1
 	var bs: Array = PoiBody.row(String(r["kind"])).get("beasts", [])
 	if visuals and not bs.is_empty():
 		var si := StandIns.make(self, "Beasts")
@@ -509,7 +519,8 @@ static func _meshes(node: Node3D, made: Dictionary, mat: Material, glow: Materia
 		mi.name = "Near" if w == "mesh" else "Far"
 		mi.mesh = m
 		for si in m.get_surface_count():
-			mi.set_surface_override_material(si, glow if m.surface_get_name(si) == "glow" else mat)
+			var named := m.surface_get_name(si)
+			mi.set_surface_override_material(si, glow if named == "glow" else (PoiBody.Water.material() if named == "water" else mat))
 		if bool(made.get("fine", false)):
 			mi.set_instance_shader_parameter(&"tree_like", 2.0)      # nature's own pieces: the woods' material, no crown to cut
 		if w == "mesh":
@@ -658,6 +669,8 @@ func _drop(id: String) -> void:
 		_people.drop_person(pid)
 	(u["node"] as Node).queue_free()
 	_up.erase(id)
+	if GroundCarpet.sods.erase(id):
+		GroundCarpet.sods_n += 1
 	stats["dropped"] = int(stats["dropped"]) + 1
 
 

@@ -12,6 +12,7 @@ extends SceneTree
 ##   DA9  planted: a hook walled in, a pit, a covered grave, a body out of its canvas, open grass for a room are each caught
 ## Run: godot --headless --path game --script res://world/pois/bodies/dg/tests/test_dg_bodies_a.gd [-- kinds=a,b]   Exit code = failures.
 
+const Green := preload("res://world/pois/bodies/poi_green.gd")
 const Walk := preload("res://world/pois/bodies/dg/tests/dg_walk.gd")
 const SEEDS: Array[int] = [5, 8, 31]
 const NEAR := 140000
@@ -81,6 +82,14 @@ static func extent(m: Dictionary) -> Dictionary:
 			top = maxi(top, t + 1)
 			lo = Vector2i(mini(lo.x, i), mini(lo.y, k))
 			hi = Vector2i(maxi(hi.x, i), maxi(hi.y, k))
+	for p: Dictionary in m["plants"]:                    # its trees and bushes stand on it as plants, not as voxels
+		var g := Green.grown(String(p["kind"]))
+		if String(p["kind"]).begins_with(Green.SMALL) or g.is_empty():
+			continue
+		var at: Transform3D = p["at"]
+		var r := float(g["wide"]) * at.basis.x.length() * 0.8
+		lo = Vector2i(mini(lo.x, c.vi(at.origin.x - r)), mini(lo.y, c.vk(at.origin.z - r)))
+		hi = Vector2i(maxi(hi.x, c.vi(at.origin.x + r)), maxi(hi.y, c.vk(at.origin.z + r)))
 	return {"size": Vector3(hi.x - lo.x + 1, top - c.gy, hi.y - lo.y + 1) * PoiCanvas.S, "cut": top >= c.sy - 1}
 
 

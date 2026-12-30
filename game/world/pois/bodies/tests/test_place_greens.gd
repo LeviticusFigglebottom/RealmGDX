@@ -50,6 +50,8 @@ static func faults(made: Dictionary) -> Array[String]:
 				under = under or c.vol.get_voxel(i + e.x, y + d, k + e.y) != 0
 		if not under and absi(y - c.ground_at(i, k)) > 1:
 			out.append("%s hangs at %s" % [p["kind"], at.origin])
+		if String(p["kind"]).begins_with(Green.SMALL):       # grass bars nobody
+			continue
 		var r := bole(String(p["kind"]), size)
 		for h: Dictionary in made["hooks"]:
 			var kind := String(h["kind"])
@@ -81,7 +83,7 @@ func _run() -> void:
 			for p: Dictionary in made["plants"]:
 				var known := false
 				for r: String in roles:
-					known = known or (roles[r] as Dictionary).get(KINDS[kind], (roles[r] as Dictionary)["default"]).has(p["kind"])
+					known = known or (roles[r] as Dictionary).get(KINDS[kind], (roles[r] as Dictionary)["default"]).has(String(p["kind"]).trim_prefix(Green.SMALL))
 				if not known:
 					none.append("%s in %s" % [p["kind"], KINDS[kind]])
 			var u := PoiBodyStand.build(made, false, null, null, 200.0, null)
@@ -90,7 +92,7 @@ func _run() -> void:
 				if Green.grown(String(p["kind"]))["tree"] and n.get_node("Green").get_child_count() == 0:
 					bare.append("%s of %s" % [p["kind"], kind])
 			n.free()
-			if sample.is_empty() and not (made["plants"] as Array).is_empty() and (made["hooks"] as Array).any(func(h: Dictionary) -> bool: return String(h["kind"]).begins_with("act")):
+			if sample.is_empty() and not (made["plants"] as Array).is_empty() and not String(made["plants"][0]["kind"]).begins_with(Green.SMALL) and (made["hooks"] as Array).any(func(h: Dictionary) -> bool: return String(h["kind"]).begins_with("act")):
 				sample = made
 		if got == 0:
 			none.append("%s has none on %d seeds" % [kind, SEEDS])

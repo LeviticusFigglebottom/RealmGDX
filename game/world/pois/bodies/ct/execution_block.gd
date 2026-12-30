@@ -8,7 +8,10 @@ const Y := preload("res://world/pois/bodies/ct/ct_yard.gd")
 
 
 static func draw(c: PoiCanvas, spec: Dictionary) -> void:
-	B.shifted(c, c.rint(-14, 14), c.rint(-8, 6), func() -> void: _stage(c, spec))
+	var ox := c.rint(-14, 14)
+	var oz := c.rint(-8, 6)
+	var size: Array[int] = [0, 0]
+	B.shifted(c, ox, oz, func() -> void: size.assign(_stage(c, spec)))
 	# the post with the sentence, the crier's step: where there is room to read and to hear
 	var p := Y.spot_for(c, spec, 5, 4, 0)
 	if p.x > 900:
@@ -23,9 +26,24 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 	if k.x < 900:
 		B.stones(c, "stone", k.x - 5, 0, k.y - 5, k.x + 5, 3, k.y + 5)
 	Y.about(c, spec, c.rint(1, 4), ["well", "bench", "stones", "wreck", "butt", "pole", "hurdles", "trough", "corner", "crowpole", "woodpile", "stump"])
+	_trodden(c, c.cx + ox, size[0] + 9, c.cz + oz + size[1] - 5, c.vk(6.6))
 
 
-static func _stage(c: PoiCanvas, spec: Dictionary) -> void:
+## The square itself, trodden bare round the stage and before it to where they stand and listen: one floor, so that on falling land the
+## steps end on the ground and not over a hollow.
+static func _trodden(c: PoiCanvas, x: int, w: int, z0: int, z1: int) -> void:
+	var mid := (z0 + z1) * 0.5
+	var deep := (z1 - z0) * 0.5
+	for k in range(maxi(z0, PoiCanvas.BORDER), mini(z1, c.sz - 1 - PoiCanvas.BORDER) + 1):
+		for i in range(maxi(x - w, PoiCanvas.BORDER), mini(x + w, c.sx - 1 - PoiCanvas.BORDER) + 1):
+			var d := pow(absf(float(i - x)) / w, 4.0) + pow(absf(k - mid) / deep, 4.0)
+			var way := absi(i - x) < 9 + PoiBody.FRAY and k < c.cz + 45 + PoiBody.FRAY      # where everybody walks, from the steps to the listeners
+			if (way or d + (VoxelVolume.value_noise(float(i) / 7.0, float(k) / 7.0, c.seed_v + 17) - 0.5) * 0.5 < 0.85) and c.vol.get_voxel(i, c.gy, k) == 0:
+				c.fill("path", i, c.gy, k, i, c.gy, k)
+
+
+## Draws it; gives back its half width and where its back is.
+static func _stage(c: PoiCanvas, spec: Dictionary) -> Array[int]:
 	var laid := B.done(spec, "laid")
 	var hx := c.rint(20, 36)
 	var FY := c.rint(5, 13)
@@ -85,6 +103,7 @@ static func _stage(c: PoiCanvas, spec: Dictionary) -> void:
 	B.at(c, "act:lay", c.cx - s * 8, c.gy + FY + 1, c.cz + 1)
 	B.at(c, "ghost:night", c.cx + 12, c.gy + FY + 1, c.cz - 22)
 	c.add_struct(c.cx - hx - 2, c.cz + z0 - 2, c.cx + hx + 2, c.cz + z1 + 2, c.gy, c.gy + 20, 0.5)
+	return [hx, z0]
 
 
 static func _spikes(c: PoiCanvas, z0: int, laid: bool) -> void:
