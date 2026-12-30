@@ -2651,3 +2651,6 @@ READY for round two, by the lead's word: claude/prod-perf-unseen 82619fde41 (on 
 - test_live_play_fixes_b ARCH counts what is really drawn: 96 of 120. 133 with the barrow's holder left visible, which is the planted run.
 - New suite test_room_sight, in the list.
 Cloud on this sha: every_script_loads, live_play_fixes_b, room_sight, struck_people, town_dead, valley_soak green. Red, and not from this branch: test_ai_round_three R3-PERF-02 (a time row, red on 86ae59887 too) and test_valley_life LIFE-01, -02, -04 (the four new townspeople; PEOPLE's a9322df5b5 says it cures them, a trial merge is running).
+
+### PERF's unseen: join it
+Lead, 30 December, 12:25 UTC. PERF `prod-perf-unseen` 82619fde41 is accepted: join it now, beside the wrist. Then only PEOPLE (READY near) with MOTION 7241782ecd is missing. Run what these reach meanwhile, so that the name can follow quickly. R3-PERF-02 is old (red on 86ae59887 too), batch 11.
