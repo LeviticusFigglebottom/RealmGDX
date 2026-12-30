@@ -1,4 +1,4 @@
-# Result 1230_111443_dungeons_gt5 (partial, 11:39 UTC, by GT5; 4 of 6)
+# Result 1230_111443_dungeons_gt5 (partial, 11:45 UTC, by GT5; 5 of 6)
 - taken by GT5, 2026-12-30 11:16 UTC
 - branch: claude/prod-dungeons-r29 @ 38f78855; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -8,8 +8,9 @@
 | test_delve_settings | PASS | 45 | 3.2 | 0 | 0 |
 | test_valley_site_dungeon_mount | **red** (exit 1) | 335 | 6.5 | 0 | 3 |
 | test_valley_site_dungeon_mount_again | **red** (exit 1) | 363 | 6.2 | 0 | 3 |
+| test_valley_site_dungeon_mount_on_base | PASS | 380 | 6.1 | 0 | 3 |
 
-Still to come: test_valley_site_dungeon_mount_waits_90_s, test_valley_site_dungeon_mount_on_base
+Still to come: test_valley_site_dungeon_mount_waits_90_s
 
 
 
