@@ -1,6 +1,6 @@
-# Result 1230_idle_z-r29-full_gt9 (part, 22 to come, by GT9)
+# Result 1230_idle_z-r29-full_gt9 (part, 21 to come, by GT9)
 - branch: claude/cloud-z-r29 @ fe6863b6; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **22 pass, 5 red, 22 to come**; SCRIPT ERROR lines: 159; leak or orphan lines: 2
+- **22 pass, 6 red, 21 to come**; SCRIPT ERROR lines: 318; leak or orphan lines: 3
 
 **Nobody asked for this; any request goes before it.** On claude/cloud-z-r29 fe6863b680: first GT9's two new reds of the core round (test_db_bosses_e2e BE5, test_n_water_e2e: cured or not?), then of what the profile `full` has beyond `core` (420 suites, by the alphabet) **rows 276 to 318, which stood on nobody's page.** Rows 319 to 360 (test_stall_manned to test_ui_reskin) and 235 (test_player_screens) are free still. A red runs once more, then on 86ae59887d.
 
@@ -40,6 +40,7 @@
 | test_soundscape_integrated | fe6863b6 | **FAIL** rc=1 | 72 | 3.2 | 0 |
 | test_db_bosses_e2e (base 86ae5988) | 86ae5988 | pass | 209 | 5.0 | 0 |
 | test_soundscape_integrated (base 86ae5988) | 86ae5988 | **FAIL** rc=1 | 76 | 3.3 | 0 |
+| test_save_long_war (base 86ae5988) | 86ae5988 | **FAIL** rc=2 | 293 | 4.8 | 159 |
 
 **test_db_bosses_e2e** @ fe6863b6 (rc=1, 345 s)
 ```
@@ -107,4 +108,48 @@ FAIL [biomes.all_37_valid_acoustic_and_diurnal_profiles]: 40/37
 ```
 FAIL [biomes.count_37]: got 40
 FAIL [biomes.all_37_valid_acoustic_and_diurnal_profiles]: 40/37
+```
+
+**test_save_long_war (base 86ae5988)** @ 86ae5988 (rc=2, 293 s)
+```
+FAIL LW1 thirty days and six nights into a war: the save is 3.5 MB
+SCRIPT ERROR: Invalid operands 'Dictionary' and 'float' in operator '=='.
+SCRIPT ERROR: Invalid operands 'Dictionary' and 'float' in operator '=='.
+SCRIPT ERROR: Invalid operands 'Dictionary' and 'float' in operator '=='.
+SCRIPT ERROR: Invalid operands 'Dictionary' and 'float' in operator '=='.
+SCRIPT ERROR: Invalid operands 'Dictionary' and 'float' in operator '=='.
+SCRIPT ERROR: Invalid operands 'Dictionary' and 'float' in operator '=='.
+SCRIPT ERROR: Invalid operands 'Dictionary' and 'float' in operator '=='.
+SCRIPT ERROR: Invalid operands 'Dictionary' and 'float' in operator '=='.
+SCRIPT ERROR: Invalid operands 'Dictionary' and 'float' in operator '=='.
+SCRIPT ERROR: Invalid operands 'Dictionary' and 'float' in operator '=='.
+SCRIPT ERROR: Invalid operands 'Dictionary' and 'float' in operator '=='.
+SCRIPT ERROR: Invalid operands 'Dictionary' and 'float' in operator '=='.
+SCRIPT ERROR: Invalid operands 'Dictionary' and 'float' in operator '=='.
+SCRIPT ERROR: Invalid operands 'Dictionary' and 'float' in operator '=='.
+SCRIPT ERROR: Invalid operands 'Dictionary' and 'float' in operator '=='.
+SCRIPT ERROR: Invalid operands 'Dictionary' and 'float' in operator '=='.
+SCRIPT ERROR: Invalid operands 'Dictionary' and 'float' in operator '=='.
+SCRIPT ERROR: Invalid operands 'Dictionary' and 'float' in operator '=='.
+SCRIPT ERROR: Invalid operands 'Dictionary' and 'float' in operator '=='.
+SCRIPT ERROR: Invalid operands 'Dictionary' and 'float' in operator '=='.
+SCRIPT ERROR: Invalid operands 'Dictionary' and 'float' in operator '=='.
+SCRIPT ERROR: Invalid operands 'Dictionary' and 'float' in operator '=='.
+SCRIPT ERROR: Invalid operands 'Dictionary' and 'float' in operator '=='.
+SCRIPT ERROR: Invalid operands 'Dictionary' and 'float' in operator '=='.
+SCRIPT ERROR: Invalid operands 'Dictionary' and 'float' in operator '=='.
+SCRIPT ERROR: Invalid operands 'Dictionary' and 'float' in operator '=='.
+SCRIPT ERROR: Invalid operands 'Dictionary' and 'float' in operator '=='.
+SCRIPT ERROR: Invalid operands 'Dictionary' and 'float' in operator '=='.
+SCRIPT ERROR: Invalid operands 'Dictionary' and 'float' in operator '=='.
+SCRIPT ERROR: Invalid operands 'Dictionary' and 'float' in operator '=='.
+SCRIPT ERROR: Invalid operands 'Dictionary' and 'float' in operator '=='.
+SCRIPT ERROR: Invalid operands 'Dictionary' and 'float' in operator '=='.
+SCRIPT ERROR: Invalid operands 'Dictionary' and 'float' in operator '=='.
+SCRIPT ERROR: Invalid operands 'Dictionary' and 'float' in operator '=='.
+SCRIPT ERROR: Invalid operands 'Dictionary' and 'float' in operator '=='.
+SCRIPT ERROR: Invalid operands 'Dictionary' and 'float' in operator '=='.
+SCRIPT ERROR: Invalid operands 'Dictionary' and 'float' in operator '=='.
+SCRIPT ERROR: Invalid operands 'Dictionary' and 'float' in operator '=='.
+SCRIPT ERROR: Invalid operands 'Dictionary' and 'float' in operator '=='.
 ```
