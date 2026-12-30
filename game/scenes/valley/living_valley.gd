@@ -2262,6 +2262,15 @@ func _tick_dungeon_foes(dt: float, frozen: bool) -> void:
 		_tick_foes(df, dt, frozen)
 
 
+## The lord this player is fighting in the place he stands in, or null.
+func _lord_fighting() -> DbBossLive:
+	var slot := site_dungeon_slot_here()
+	var boss: Variant = world.site_dungeons.state(slot).get("boss", null) if slot >= 0 else null
+	if not boss is DbBossLive or not (boss as DbBossLive).engaged or (boss as DbBossLive).finished:
+		return null
+	return boss as DbBossLive if bool((boss as DbBossLive).boss_rec().get("alive", false)) else null      # (once he lies there, what he kept is told)
+
+
 ## One combat frame of one set of occupants: a dungeon's, or a lair's in the open country.
 func _tick_foes(df: DungeonBestiary, dt: float, frozen: bool) -> void:
 	if not df.combat_hit.is_connected(_on_combat_hit):
@@ -2269,8 +2278,15 @@ func _tick_foes(df: DungeonBestiary, dt: float, frozen: bool) -> void:
 		df.enemy_attack_resolved.connect(_on_enemy_attack_resolved)
 		df.stirring.connect(_on_foe_stirring)
 		df.notice.connect(func(t: String) -> void:
-			if hud != null:
-				hud.show_toast(t))
+			if hud == null:
+				return
+			var lord := _lord_fighting()
+			if lord != null:
+				if lord.holds_the_floor():
+					return                     # one thing is said at a time while he fights a lord, and it is the lord's
+				if not hud.is_sign(t):           # (the sign of a blow comes by this way too: it stands there already)
+					hud.toasts_anew()
+			hud.show_toast(t))
 		df.notice_sign.connect(func(t: String, lands_s: float) -> void:           # a blow's sign: at once, and gone with the blow
 			if hud != null:
 				hud.show_sign(t, lands_s))
@@ -3066,7 +3082,8 @@ func action_toggle_dungeon(restoring := false) -> void:
 		lt = Time.get_ticks_usec()
 		if hud != null:
 			hud.refresh(session, world, current_camera_label(), _in_dungeon)
-			if not restoring:
+			var goes_in := site_dungeon_slot_here()
+			if not restoring and not (goes_in >= 0 and bool((world.site_dungeons.state(goes_in).get("plan", {}) as Dictionary).get("quiet", false))):
 				hud.show_toast(SettlementEntrances.enter_line(self, String(BarrowEnd.text()["going_in"])))  # B1: the site gone in by
 		_site_room = ""
 		_site_lines.clear()
@@ -3268,7 +3285,13 @@ func site_dungeon_prompt() -> String:
 		return lords if lords != "" or world.barrow_end == null else world.barrow_end.prompt(player_actor.global_position)
 	if world.site_dungeons.at_mouth(slot, player_actor.global_position):
 		return ScreenWords.raw(WAY_OUT_WORDS)
-	return world.site_dungeons.use_prompt(slot, world.site_dungeons.nearest_use(slot, player_actor.global_position, local_slot, ValleyKeyGate.fight_on(self) != &""))
+	var sd := world.site_dungeons
+	var at := player_actor.global_position
+	var hunted := ValleyKeyGate.fight_on(self) != &""
+	var u := sd.nearest_use(slot, at, local_slot, hunted)
+	if u.is_empty() and hunted and String(sd.nearest_use(slot, at, local_slot).get("id", "")).begins_with("h|"):
+		return String((SitePuzzleStage.words().get("say", {}) as Dictionary).get("hunted", ""))     # a bowl, a lever: it is there, and the key says why it waits
+	return sd.use_prompt(slot, u)
 
 
 ## Where the key is the way up: at the foot of the way he came down, and nowhere else.
@@ -3325,7 +3348,7 @@ func site_dungeon_interact() -> bool:
 	if String(u.id).begins_with("reward:") and (bool(res.get("ok", false)) or valley_gear.has_found("find.%s" % chest)):
 		valley_gear.open_find(chest, int(((st.built.mission_points as Dictionary).get(String(u.id), {}) as Dictionary).get("tier", 1)))
 		return true
-	var by_hand: bool = String(u.id).begins_with("h|") and bool(res.get("ok", false)) and String(res.get("text", "")) == ""
+	var by_hand: bool = (String(u.id).begins_with("h|") or String(u.id).begins_with("bowl:")) and bool(res.get("ok", false)) and String(res.get("text", "")) == ""
 	if hud != null and not by_hand:                    # a thing worked by hand shows it itself: nothing to say, nothing said
 		hud.show_toast(_site_use_line(res))
 	return true
@@ -3417,6 +3440,11 @@ func site_dungeon_room_tick(dt: float) -> String:
 		# The place is named at the way in; from then on the room alone is enough.
 		var room := String(b.get("room_label", ""))
 		var line := "%s: %s" % [String(b.get("title", "")), room] if String(b.get("era_line", "")) != "" or String(b.get("after_line", "")) != "" or room == "" else room.left(1).to_upper() + room.substr(1)
+		if bool(b.get("quiet", false)):              # a place that shows what it is: the name of the room, and nothing at its mouth, where its card stands
+			if String(b.get("entry_of", "")) != "" or room == "":
+				return rid
+			line = room.left(1).to_upper() + room.substr(1)
+			more.clear()
 		var once := "%d|%s|%s" % [int(b.get("level", -1)), rid, line]
 		if not _site_lines.has(once) or String(b.get("moment_line", "")) != "":               # crossing a threshold again says nothing, unless there is something new
 			_site_lines[once] = true
@@ -6019,6 +6047,10 @@ func _on_player_projectile_impacted(hit_info: Dictionary) -> void:
 		SpellField.of(self).bolt_landed(local_slot, hit_info)   # cloud SK magic: what the known bolts lay on a body
 	var below := site_dungeon_slot_here() if _in_dungeon else -1
 	var works := world.site_dungeons.puzzle_stage(below) if below >= 0 else null
+	var lord: Variant = world.site_dungeons.state(below).get("boss", null) if below >= 0 else null
+	if is_instance_valid(lord) and lord is DbBossLive and (lord as DbBossLive).bowls != null and hit_info.get("position", null) is Vector3 \
+			and (String(hit_info.get("element", "")) == "fire" or String(hit_info.get("variant", "")) == "fire_arrow"):
+		(lord as DbBossLive).bowls.struck_at(hit_info["position"] as Vector3, local_slot)      # fire thrown at a bowl of his hall
 	if works != null and hit_info.get("position", null) is Vector3:
 		var el := String(hit_info.get("element", "")) if String(hit_info.get("variant", "")) == "spell_bolt" else ""
 		works.struck_at(hit_info["position"] as Vector3, local_slot, "fire" if el == "fire" or String(hit_info.get("variant", "")) == "fire_arrow" else ("water" if el == "water" or el == "frost" else ""))   # an arrow rings a bell

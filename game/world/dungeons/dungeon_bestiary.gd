@@ -154,6 +154,7 @@ var delve: Dictionary = {}
 ## Cloud DB: bodies that stand here beside the faction (rows in the layout's shape, set before setup: the barrow's king,
 ## DbBarrow.guests). They fight like the rest; the faction's plan, its layout hash and its save know nothing of them.
 var guests: Array = []
+var took := {}                          # what each part of setup took, in microseconds (ValleySiteDungeons.step_ms)
 
 
 ## Builds the occupants of `built` (DungeonGrammar.build) on the stand cells of `reach`. `world_base` and `off`
@@ -195,14 +196,21 @@ func setup(built: Dictionary, reach: Dictionary, p_seed: int, p_world_base: Vect
 			if _walls.get_voxel(mid.x, mid.y, mid.z) != 0:
 				paths.shut_door(String(bk.id), lo, hi)
 	add_to_group(PROJECTILE_GROUP)
+	var at := [Time.get_ticks_usec()]
+	var lap := func(what: String) -> void:
+		took[what] = Time.get_ticks_usec() - int(at[0])
+		at[0] = Time.get_ticks_usec()
 	var pal := MonsterPalette.new(monster_data.palette_groups)
 	_build_arenas(built, pal)
+	lap.call("arenas")
 	_ledge = RoostBeast.ledge_of(built)
 	_spawn_occupants()
 	_put_to_bed(built)
+	lap.call("bodies")
 	_vol = null
 	if build_visuals:
 		_build_visuals(pal)
+	lap.call("looks")
 	return summary()
 
 
@@ -2440,7 +2448,7 @@ static func _row_for(rows: Array, slot: int) -> Dictionary:
 func _say(kind: String, text: String) -> void:
 	if sim_time < float(_notice_cool.get(kind, -1.0)):
 		return
-	_notice_cool[kind] = sim_time + 6.0
+	_notice_cool[kind] = sim_time + (INF if kind in ["bones", "rise"] else 6.0)      # what bones do is told once a level: after that he sees it
 	notice.emit(text)
 
 
@@ -3724,6 +3732,8 @@ func _sync_crowds(dt: float) -> void:
 			else:
 				clip = "rear"
 				phase = clampf((w - float(rec.hold_t)) / maxf(w - OccupantBody.STRIKE_S, 0.05), 0.0, 1.0)
+		elif rec.has("lies"):                              # he lies where he was laid, until he sits up (LordShip)
+			clip = "rest"
 		elif float(rec.get("leap_t", -1.0)) >= 0.0:
 			clip = "leap" if crowd.has_clip("leap") else "fly"      # out from under the rock with its wings laid, and only over the edge open
 			phase = clampf(float(rec.leap_t) / RoostBeast.LEAP_S, 0.0, 1.0)
@@ -3804,7 +3814,7 @@ func _sync_crowds(dt: float) -> void:
 		at += Vector3(sin(float(rec.drawn_yaw)), 0.0, cos(float(rec.drawn_yaw))) * float(rec.lunged)
 		rec["drawn"] = world_base + at
 		rec["clip"] = clip
-		crowd.advance(play, clip, dt, paces, 0.05 if clip == "strike" else 0.1)
+		crowd.advance(play, clip, dt, paces, (0.05 if clip == "strike" else 0.1) if not rec.has("rises") else float((rec.rises as Dictionary).s) * 0.9)
 		if phase >= 0.0:
 			play.phase = phase
 		if float(rec.size_k) != 1.0:

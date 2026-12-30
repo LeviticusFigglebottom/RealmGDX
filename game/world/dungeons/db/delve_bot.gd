@@ -82,6 +82,8 @@ var _clear_goal := Vector3.INF    # where he goes to have a clear line at a foe 
 var to_the_last := false            # he goes on when the place is cleared, until nothing is left to do (the puzzles' gate)
 var doors_open := false             # the level stands with every door open (the boss duels: the way to him is won)
 var _open_until := -1.0           # sim time until which the foe that struck at nothing stands open
+var _lord_blows: Array = []              # every blow of the lord he is before that met him: what it was, how long shown, what he did about it
+var _lord_from := {}                     # how he came before him: {at_s, hp, kit}; empty while he is not
 var _last_blows: Array[String] = []      # the last ten that met him, for who reads how he fell
 var boss_done_at := -1.0           # sim time the boss fell or was settled
 var _flee_to := Vector3.INF        # where he runs from under a stone or off a fire, and until when he holds to it
@@ -553,6 +555,13 @@ func _boss_moves(dt: float) -> bool:
 			if id.begins_with("anchor:") and (pts[id] as Vector3).distance_to(here) < nd:
 				nd = (pts[id] as Vector3).distance_to(here)
 				near_id = id
+		if near_id == "":                          # bowls (LordBowls) are lit from the smallest on: who reads the ward has seen the row of them all the way here
+			var least := 1 << 20
+			for id2: String in pts:
+				if id2.begins_with("bowl:") and int(id2.trim_prefix("bowl:")) < least:
+					least = int(id2.trim_prefix("bowl:"))
+					near_id = id2
+					nd = (pts[id2] as Vector3).distance_to(here)
 		if near_id != "":
 			if nd <= DbBossLive.POINT_REACH_M:
 				sd.use_point(slot, "b|" + near_id, pslot, _cur_room)
@@ -738,6 +747,9 @@ func _tick_now(dt: float) -> void:
 			if bl.finished and boss_done_at < 0.0:
 				boss_done_at = t
 			bl.step()                             # what its _process does each frame of play: no frame runs in here
+			if _lord_from.is_empty() and bl.engaged and not bl.finished:
+				_lord_from = {at_s = roundi(t), hp = roundi(hero.hp), kit = kit.duplicate()}
+				_lord_blows.clear()
 		if decides.live() != null:
 			decides.live().step()
 	var keep := hero.global_position
@@ -754,6 +766,7 @@ func _tick_now(dt: float) -> void:
 	for ev: Dictionary in _blows:
 		var lost := float(ev.get("hp_lost", 0.0))
 		var res := String(ev.get("result", ""))
+		var a0: Dictionary = _answer.get(String(ev.get("attacker_id", "")), {})
 		var told := t - float(_seen_tell.get(String(ev.get("attacker_id", "")), -99.0)) <= 3.0
 		_answer.erase(String(ev.get("attacker_id", "")))
 		if res in ["missed", "dodged"]:
@@ -766,6 +779,11 @@ func _tick_now(dt: float) -> void:
 		_last_blows.append("%s %s %.0f at %.1f" % [String(ev.get("attacker_id", "")).get_slice("#", 0).get_file(), res, lost, t])
 		if _last_blows.size() > 10:
 			_last_blows.pop_front()
+		if not _lord_from.is_empty():
+			var by: Dictionary = b.find(String(ev.get("attacker_id", ""))) if b != null else {}
+			_lord_blows.append({t = snappedf(t, 0.1), lord = by.has("db_boss"), stroke = String(by.get("tell", "")) if by.has("db_boss") else String(ev.get("attacker_id", "")).get_file(), res = res, lost = roundi(lost),
+				hp = roundi(hero.hp), shown_s = snappedf(b.sim_time - float(by.get("windup_at", b.sim_time)), 0.05), bot_s = snappedf(t - float(a0.get("first", t)), 0.05), read = bool(a0.get("read", false)), how = String(a0.get("how", "")), breath = int(a0.get("breath", -1)), busy = bool(a0.get("busy", false)),
+				counter = bool(ev.get("counter", false)), dark = boss_live() != null and boss_live().fight != null and boss_live().fight.dark})
 		out.blows_taken = int(out.blows_taken) + 1
 		if res == "parried":
 			out.blows_parried = int(out.blows_parried) + 1
@@ -1066,6 +1084,9 @@ func _enter_room(room: String) -> void:
 	if room == "" or room == _cur_room:
 		return
 	_cur_room = room
+	for f: Dictionary in out.get("falls", []):                 # back where he fell: how long the way took him this time
+		if not f.has("back_s") and String(f.room) == room and t > float(f.get("up_s", INF)):
+			f["back_s"] = roundi(t - float(f.up_s))
 	var m: Dictionary = mem[level]
 	if (m.visited as Dictionary).has(room):
 		out.revisits = int(out.revisits) + 1
@@ -1894,7 +1915,17 @@ func _fight_on() -> void:
 			_tick(dt)
 			continue
 		if incoming == "" and not _blocking:
-			if _frac() < float(skill.get("drink_at", 0.0)) and _drink():
+			if _frac() < float(skill.get("drink_at", 0.0)) and _has_drink():
+				if not bool(skill.get("drinks_with_room", false)) or _room_to_drink(foes) or t > _wants_drink + 4.0:
+					_wants_drink = INF
+					_drink()
+					continue
+				_wants_drink = minf(_wants_drink, t)          # he gives ground until there is room for it, and strikes nobody meanwhile
+				var back := (hero.global_position - (tgt.feet as Vector3)) * Vector3(1, 0, 1)
+				if back.length() > 0.05:
+					_step_straight(hero.global_position + back.normalized() * 2.0, float(pace.get("walk_mps", 2.6)) * 1.3 * dt)
+				_tick(dt)
+				_land_swing()
 				continue
 			if _frac() < float(skill.get("retreat_at", 0.0)) and _supplies_left() == 0:
 				_go_back_up("retreat")
@@ -1933,10 +1964,11 @@ func _incoming(foes: Array, pw: float) -> String:
 			continue
 		var id := String(row.id)
 		var left := float(row.windup_sec) * (1.0 - float(row.windup_frac))
-		if _answer.has(id) and bool((_answer[id] as Dictionary).get("heavy", false)) != bool(row.get("heavy", false)):
+		var turned: bool = _answer.has(id) and bool((_answer[id] as Dictionary).get("heavy", false)) != bool(row.get("heavy", false))
+		if turned:
 			_answer.erase(id)                      # the stroke has turned into another: he reads it anew, or does not
 		if not _answer.has(id):
-			var read := R.chance(float(skill.get("read_tell", 0.5)))
+			var luck := R.f()                          # one throw a blow; whether it is enough depends on how long the blow is shown (reads)
 			var how := "block"
 			var x := R.f()
 			if x < float(skill.get("parry_share", 0.0)):
@@ -1946,9 +1978,10 @@ func _incoming(foes: Array, pw: float) -> String:
 			if bool(row.get("heavy", false)) and skill.get("heeds_colour", true):
 				how = "dodge"                          # shown in the colour no guard holds
 			var jit := (R.f() * 2.0 - 1.0) * float(skill.get("react_jitter_s", 0.1))
-			_answer[id] = {read = read, how = how, jit = jit, heavy = bool(row.get("heavy", false)), sees = t + _to_see()}
+			_answer[id] = {luck = luck, read = false, how = how, jit = jit, heavy = bool(row.get("heavy", false)), first = t if turned else t - float(row.windup_sec) * float(row.windup_frac), breath = roundi(hero.vitals.stamina), busy = hero.fsm.is_busy()}
 		var a: Dictionary = _answer[id]
-		if not bool(a.read) or t < float(a.sees):
+		a.read = float(a.luck) < reads(float(skill.get("read_tell", 0.5)), t + left - float(a.first), cfg)
+		if not bool(a.read) or t < float(a.first) + float((cfg.get("reading", {}) as Dictionary).get("see_s", 0.25)) + float((cfg.get("reading", {}) as Dictionary).get("act_s", 0.25)):
 			continue
 		_threat_s = minf(_threat_s, left)
 		var dt := float(pace.get("fight_dt", 0.05))
@@ -1957,6 +1990,14 @@ func _incoming(foes: Array, pw: float) -> String:
 			left_min = left
 			soonest = id
 	return soonest
+
+
+## The chance to read a blow that is shown `shown_s` seconds: nothing in the time it takes to see it at all, `skill_p` (the
+## skill's read_tell) at bots.json reading.at_s, and from there on as if he had that many more looks at it.
+static func reads(skill_p: float, shown_s: float, c: Dictionary) -> float:
+	var q: Dictionary = c.get("reading", {})
+	var see := float(q.get("see_s", 0.25))
+	return 1.0 - pow(1.0 - clampf(skill_p, 0.0, 1.0), maxf(0.0, shown_s - see) / (float(q.get("at_s", 0.7)) - see))
 
 
 func _defend(id: String) -> void:
@@ -1977,6 +2018,8 @@ func _defend(id: String) -> void:
 ## May he start a blow now? One who fights by answering (skill `patient`) strikes a foe that reels or recovers from its
 ## own blow, and otherwise only when nobody near has wound up for a while; the rest strike whenever they can.
 func _opening(foes: Array, tgt: Dictionary) -> bool:
+	if bool(skill.get("keeps_a_roll", false)) and hero.vitals.stamina < 2.0 * float(CombatData.dodge().get("stamina", 18.0)):
+		return false                              # a blow costs about what a roll does: after it there is one left
 	if not bool(skill.get("patient", false)):
 		return true
 	for row: Dictionary in foes:
@@ -2157,6 +2200,23 @@ func _supplies_left() -> int:
 
 
 ## Drinks the strongest healing thing he carries (a draught), else binds; true when something was used.
+var _wants_drink := INF                  # since when he has been looking for room to drink
+
+func _has_drink() -> bool:
+	return kit.keys().any(func(id: String) -> bool: return int(kit[id]) > 0 and item_heal.has(id))
+
+
+## Nobody's blow is on its way to him, and whoever stands near has just struck, reels, or is some steps off.
+func _room_to_drink(foes: Array) -> bool:
+	for row: Dictionary in foes:
+		if DungeonBestiary.telegraph_shown(row) and int(row.get("target_slot", pslot)) == pslot:
+			return false
+		var d := ((row.feet as Vector3) - hero.global_position) * Vector3(1, 0, 1)
+		if d.length() < 3.0 and not String(row.get("state", "")) in ["staggered", "recover"]:
+			return false
+	return true
+
+
 func _drink() -> bool:
 	var best := ""
 	for id: String in kit.keys():
@@ -2211,10 +2271,12 @@ func _fallen() -> void:
 		var ai: MonsterAI = b.find(String(f.get("id", ""))).get("ai") if b != null else null
 		return "%s:%d%%" % [String(f.get("species", f.get("name", ""))), roundi(100.0 * ai.hp / maxf(ai.max_hp, 1.0)) if ai != null else -1])
 	var bl := boss_live()
-	(out.get_or_add("falls", []) as Array).append({level = level, room = _cur_room, by = by, lord = bl != null and is_instance_valid(bl) and bl.engaged and not bl.finished, at_s = roundi(t), kit = kit.duplicate(), blows = _last_blows.duplicate()})
+	(out.get_or_add("falls", []) as Array).append({level = level, room = _cur_room, by = by, lord = bl != null and is_instance_valid(bl) and bl.engaged and not bl.finished, at_s = roundi(t), kit = kit.duplicate(), blows = _last_blows.duplicate(), before = _lord_from.duplicate(true), lord_blows = _lord_blows.duplicate(true)})
+	_lord_from = {}
 	if _last_down_untold:
 		out.untold_deaths = int(out.untold_deaths) + 1
 	_last_down_untold = false
+	DelveRecord.apply(save, pslot, site_id, "delve_fall", {outcome = "found_by_passerby"})
 	_go_back_up("fall")
 
 
@@ -2225,6 +2287,7 @@ func _go_back_up(why: String) -> void:
 		var wake: Dictionary = (((cfg.get("_settings_doc", {}) as Dictionary).get("defeat", {}) as Dictionary).get("wake", {}) as Dictionary).get("found_by_passerby", {})
 		if not wake.is_empty():
 			hours = float(wake.get("hours", 6))
+			hp = float(wake.get("hp", hp))         # as the game wakes him (DelveDefeat)
 		if bool(skill.get("mends_after_a_fall", false)):       # he sleeps it off in the town and buys what he had, before he goes down again
 			hours += 8.0
 			hp = 1.0
@@ -2254,6 +2317,10 @@ func _go_back_up(why: String) -> void:
 	_refresh()
 	_cur_room = ""
 	_enter_room(sd.room_at(slot, hero.global_position))
+	if why == "fall":
+		var last: Dictionary = (out.falls as Array).back()
+		last["up_s"] = t
+		last["up_hp"] = snappedf(hero.vitals.hp / hero.vitals.max_hp, 0.01)
 
 
 ## What was left when he found nothing more to do (for BOTS.md): packs standing, rooms not seen, shut ways, points.
