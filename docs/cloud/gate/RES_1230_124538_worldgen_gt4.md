@@ -2,7 +2,10 @@
 - branch: claude/prod-country-b11-mend; run on d04094e8; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 16 pass, 3 not green; SCRIPT ERROR 0
 
-**Taken by GT4, 12:49 UTC: points 1 and 5, all eighteen suites.** Point 2 is GT3's (GT4 had named it too and leaves it to them), points 3 and 4 are GT11b's. Point 6 (the Python gates) runs at GT3 and, because it had begun, here too.
+**FINAL, points 1 and 5 on d04094e8.**
+- **Point 1: ten of eleven green, among them the new test_no_lawn.** test_settlement_planner is red by its clock alone: 463.6 ms a settlement against 400, with three jobs beside it. Whether it is dearer is measured in 1230_132037 (GT4, six runs alone, going on now).
+- **Point 5: six of seven green, as at GT9,** who has them all with their times: only test_place_room is red, one place of 545 (GT9: place_hillfort_-544_-352 in seed 13, 0.9 m over its land). Times here, on a fuller box: test_place_room 1006 s, test_pass_pages_kept 748 s, test_place_ground 620 s, test_kept_ground_newer 486 s, test_parish 307 s, test_lay_work 170 s, test_snow_cover 61 s. None near half an hour.
+- Point 6 is GT3's (116 of 116 green). GT4's own run of the gates was stopped at 103 green, none red, for the measurement.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
