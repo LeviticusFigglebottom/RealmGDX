@@ -106,7 +106,14 @@ in a place today. MQ: go over the words.
 ## 7. Proof
 | What | Suite | Result |
 | --- | --- | --- |
-@@PROOF@@
+| None alike, none without, everything said is there, kept, plan untouched | `test_place_character` (in CI: each preset, one seed; by hand with `seeds=` and `keep=`) | 19 places of 6 countries laid on the joined head, and 76 of 24 kept from just before it. Planted: nobody asked what is taken; places without a custom; people asked nobody where they live; no record |
+| By the player's keys from New Journey, seed 1: Draunbrook, Ithenholt, Fenothas | `test_town_unlike_journey` (`only=a`, `b`, `c`) | 8 of 8 each: board or keeper says it, nothing to join before the hour, four stand there at it, joined, paid, done for the day, the person's quirk in the game's own talk, the sight's direction, F5 and F9, held again the next day. Planted: nobody comes; no record |
+| A hamlet: Frontier Colonies, seed 1, Corarmere | the same, `preset=frontier_colonies only=a` | 8 of 8, before the last change (children come too) and before the join with the seats |
+| Names of quarters | `test_quarter_names` | all; 240 made-up places, two themes, planted faults |
+| The tables | `town_lint` U01 to U08, V01 to V04 | clean, 23 planted faults |
+| Prides unhurt | `test_town_pride` | all; and `test_town_pride_journey` by keys, seed 1, 17 of 17 |
+
+Red before this work and left: `test_n_village_day` VD3 and VD4, the same two lines word for word on the base 2bf9daad44; not run again after the join with the seats.
 
 ## 8. For the PC's camera
 New Journey, first preset, seed 1, the near country as it stands. Nobody has seen any of this drawn.
