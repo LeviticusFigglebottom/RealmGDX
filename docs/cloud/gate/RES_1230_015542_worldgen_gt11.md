@@ -1,4 +1,4 @@
-# Result 1230_015542_worldgen_gt11 (final, 11:09 UTC, by GT11)
+# Result 1230_015542_worldgen_gt11 (final, 11:10 UTC, by GT11)
 - branch: claude/prod-worldgen-number4 @ 580f8a80; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
 - first runs: **26 pass, 25 not**; SCRIPT ERROR lines, all runs: 0
 
@@ -6,17 +6,18 @@ taken by GT11, 02:07 UTC: the whole request, the six that decide first.
 
 **In short (reds here against the base 62c9a3d8; the reasons are below):**
 1. *Safe:* old journeys (test_country_kept, all green), test_two_countries, test_region_switch, test_country_holds, test_first_evening.
-2. *The country itself must be mended:* quarters whose streets cross their edge where no way in is (quarter_edge_places, settlement_dress, dress_countries, hamlets_whole); hillforts, and one tor, on ground not raised for them (place_ground, place_room); fields under 2 m wide, "Rect2 size is negative" at settlement_dress.gd:1301; hamlet pads off their level, 19 wet cells, the rise at the bounds, the highroads out (region_pages); the ground round site pads (region_sites); no way to many places off the road (place_signs PS2); biome borders of 6 to 13 m (biome_looks); one matter for two hamlets (hamlet_book); few people out by day (wide_journey WJ4, we_settlement_sky); two milestones (roadside); the map's rim (map_rim RI5).
+2. *The country itself must be mended:* quarters whose streets cross their edge where no way in is (quarter_edge_places, settlement_dress, dress_countries, hamlets_whole); hillforts, and one tor, on ground not raised for them (place_ground, place_room); fields under 2 m wide, "Rect2 size is negative" at settlement_dress.gd:1301; hamlet pads off their level, 19 wet cells, the rise at the bounds, the highroads out (region_pages); the ground round site pads (region_sites); no way to many places off the road (place_signs PS2); biome borders of 6 to 13 m (biome_looks); one matter for two hamlets (hamlet_book); few people out by day in seed 4 (we_settlement_sky); two milestones (roadside); the gallop through a settlement (walk_smooth); the look map built in 29 s of 20 allowed (biome_looks); the density knob (poi_setpieces); the map's rim (map_rim RI5).
 3. *The test must be mended, not the game:* wide_country (names no number for the old country), db_mouths MO8 (counts exactly one), we_water_unit (its planted faults no longer bite), post_rail Y (wants more yards than it finds).
-4. *Red on the base too:* we_hamlet_sky HS5, biome_flora, modkit_pack_e2e M5, puzzles PH1 (plates; not run on this base, known from the near country), we_roof_every_km (but 10 times worse here).
+4. *Not a fault after all:* **wide_journey WJ4** (red once beside other games, green alone; corrected 11:12 UTC).
+5. *Red on the base too:* we_hamlet_sky HS5, biome_flora, modkit_pack_e2e M5, puzzles PH1 (plates; not run on this base, known from the near country), we_roof_every_km (but 10 times worse here).
 
 **test_first_evening_hall is not on 580f8a80** (nor on 62c9a3d8): it came with the hall's rooms (rooms_rev, d270f6f789) on the people branches. Not run. In its place I run test_first_evening of game/tests/pr, which this branch has. The hall's evening with country number 4 can only be proved on the join: ask it there.
 
-**What the switch does, so far (02:52 UTC).** The base is 62c9a3d8, same box; its rows are here or in RES_1229_232111_worldgen_gt11.
-- test_wide_journey WJ4: green on the base, red here: 6 of 562 people out of doors at noon in Fenarfell. A repeat alone follows at the end.
+**What the switch does.** The base is 62c9a3d8, same box; its rows are here or in RES_1229_232111_worldgen_gt11.
+- **test_wide_journey: corrected.** The first run, beside other games, had 6 of 562 people out of doors at noon in Fenarfell (WJ4 red); alone it is 58 or 59 and green, as on the base. The row hangs on how far a loaded box gets, not on the switch.
 - test_biome_looks, green on the base (83 s): "every border changes colour over >= 20 m" now fails, with borders of 6, 10 and 13 m (base: the narrowest is 21 m). This is not the clock's doing. The other row is time: the look's map is built in 29.7 s of 20 allowed, beside other games (base 7.0 s); the repeat alone will tell how much of that is the box.
 - **Pure plans, red with number 4, green on the base** (nothing in them hangs on the clock, so I do not repeat them alone): test_settlement_dress, test_hamlets_whole, test_quarter_edge_places, test_map_rim RI5, test_place_signs PS2 ("no way to ... 999 m": many places have no way found at all). test_hamlet_book HB3: the same matter given to two hamlets of a country; its base run is under way.
-- test_we_settlement_sky SS1, SS2, seed 4: 3 of 12 people out at 11:00; green on the base. It is the same kind of row as WJ4: few people out of doors by day.
+- test_we_settlement_sky SS1, SS2, seed 4: 3 of 12 people out at 11:00; green on the base. Red again alone, the same numbers, so it is not the box.
 - test_country_holds: green on both, but 1527 s here against 468 s on the base (each beside other games).
 - test_hamlet_book HB3: green on the base (214 s): the switch's.
 - test_we_water_unit: green on the base. Here its two planted faults of part H are no longer caught (0 places): with number 4 the test finds no bank and no unasked cell where it looks. The good rows pass, but they prove nothing for the wide country until the plants bite again.
