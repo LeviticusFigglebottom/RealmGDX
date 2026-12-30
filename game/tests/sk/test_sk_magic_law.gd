@@ -354,7 +354,7 @@ func _run() -> void:
 	for _i in 600:                  # what is said while the staff is at work waits until it rests (ValleyHud._toast_waits)
 		if not toasts.is_empty():
 			break
-		await process_frame
+		await physics_frame
 	var wit12: Array = r12.get("witnesses", [])
 	var fell := wit12.filter(func(id: int) -> bool: return int(store.opinion(id, pid)) < int(op0.get(id, 0)))
 	_gate("ML12", bool(learned["ok"]) and bool(wrote["ok"]) and readied and String(r12.get("what", "")) == "charged" and String(r12.get("crime", "")) == "forbidden" and casts_logged().size() == n12 + 1
