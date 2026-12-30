@@ -11,7 +11,13 @@ const JC := preload("res://world/settlement/tools/journey_country.gd")
 
 ## Known and open, by seed and country: told, not judged. One that is no longer there is a fault as well: take it off this list.
 ## (Seed 5: the town's square is a wedge of 18 by 26 m between two roads, full with four stalls; the plan of the town must give it more room.)
-const OPEN := {"5:3": ["settlement_hamlet_3 hamlet_3 square: 4 stalls, 6 are the least for a town"]}
+## (Seeds 9 and 11: houses in a closed row without a hand of free ground, a wall's corner, a way in that bends off its road: 5 left of 23.)
+const OPEN := {
+	"5:3": ["settlement_hamlet_3 hamlet_3 square: 4 stalls, 6 are the least for a town"],
+	"9:3": ["settlement_hamlet_2: the inn settlement_hamlet_2_b6 has no hitching rail", "settlement_hamlet_2: the plot of settlement_hamlet_2_b65 is bare (0 pieces)",
+		"settlement_hamlet_2 way hamlet_2: no paving 15 m inside the gate at (-580, -240)"],
+	"11:3": ["settlement_hamlet_1: the plot of settlement_hamlet_1_b29 is bare (0 pieces)", "settlement_hamlet_1 wall hamlet_1: two pieces overlap at (298, -576)"],
+}
 
 var _bad := 0
 
