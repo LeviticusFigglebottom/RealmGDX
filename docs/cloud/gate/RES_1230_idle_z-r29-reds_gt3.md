@@ -1,7 +1,7 @@
-# Result 1230_idle_z-r29-reds_gt3 (part, 4 to come, 06:30 UTC, by GT3)
+# Result 1230_idle_z-r29-reds_gt3 (part, 3 to come, 06:31 UTC, by GT3)
 - branch: claude/cloud-z-r29 @ fe6863b68; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_w_court_live, test_w_lord_live, test_w_travel_live, test_war_preset_bound.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_w_court_live, test_w_lord_live, test_w_travel_live.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **Nobody asked for this; any request goes before it.** GT3's own reds of 1229_222413_lead-core and of round two, on the newest claude/cloud-z-r29 (fe6863b68): cured or not? test_sk_finesse_keys, test_bout_and_guard, test_sk_magic_seat, test_world_key_receivers_below, test_ride_to_barrow, test_pad_reach_all_screens, test_inn_town, test_war_preset_bound, test_killing_in_the_hall.
 
@@ -11,7 +11,7 @@
 - **CURED on fe6863b68: every new red of part 1 I ran again:** test_sk_finesse_keys, test_bout_and_guard (42 of 42), test_sk_magic_seat, test_world_key_receivers_below (dig_tool too), and test_ride_to_barrow of round two. test_w_court_live, the fifth of part 1, runs next, with test_w_lord_live and test_w_travel_live.
 - **Still red, old:** test_inn_town IT2 (nobody in the inn says the name of the town); test_pad_reach_all_screens is green with its old SCRIPT ERROR in line 74, so three rows of "Where you begin" stay unasked. test_war_preset_bound runs.
 
-6 pass, 1 not; SCRIPT ERROR lines 1; leaks at exit: test_pad_reach_all_screens, test_world_key_receivers_below
+6 pass, 2 not; SCRIPT ERROR lines 1; leaks at exit: test_pad_reach_all_screens, test_war_preset_bound, test_world_key_receivers_below
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -21,6 +21,7 @@
 | test_ride_to_barrow | PASS | 240 | 4.6 | 1 |
 | test_sk_finesse_keys | PASS | 35 | 3.0 | 0 |
 | test_sk_magic_seat | PASS | 225 | 4.9 | 2 |
+| test_war_preset_bound | **red** | 248 | 4.2 | 1 |
 | test_world_key_receivers_below | PASS | 290 | 4.4 | 1 |
 
 test_inn_town:
@@ -33,4 +34,9 @@ TEST inn_town FAIL (8 checks, 1 failed)
 test_pad_reach_all_screens:
 ```
 SCRIPT ERROR: Trying to assign invalid previously freed instance.
+```
+
+test_war_preset_bound:
+```
+FAIL [BOUND] the card says before the start that no war can be declared  (A Great Crown / The Holy See of Rosilias, under Wynn of Elamund / 6 towns, 1,675 people, 1,194 in the treasury. / Your strongest neighbour, the Chiefdom of Evaford, can call out 120 men to your 120. A war between you could go either way.)
 ```
