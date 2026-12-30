@@ -33,3 +33,6 @@ Three times Orin and once Brannoc killed in the hall, Orin struck in the street,
 **My word on it:** better than what it replaces, I would take it into this build once its suites are green; the repeats can wait for batch 11.
 **d972e8f90c itself replayed:** the kneeler's evening (Mags kneels by Wendel), the old journey of 25 December opened, played ten minutes, saved, title, Continue: right; newcomer's evening, night and morning, seeds 1 and 2: whole; hall walk caught 0; a spell in the old room seen and felt.
 **The spell in the new hall, proved:** the dart goes through Harl, who sits 3.1 m off, and bursts on the wall behind him at 5.4 m, twice of twice. For the release text: in the town a bow and a staff hurt nobody who has not been struck by hand first.
+
+### the rest card: until dusk is dusk
+From PERF, one line: on the rest card "until dusk" (midday, first light, a meeting, the fair, the end of the rain) now keeps the moment it names, however long the card stands open (valley_rest.gd card_spec/choose, on claude/prod-perf-wake); it ended as much later as one had looked at the card.

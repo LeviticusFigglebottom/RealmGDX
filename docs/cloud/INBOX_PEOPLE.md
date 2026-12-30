@@ -52,3 +52,6 @@ Three times Orin and once Brannoc killed in the hall, Orin struck in the street,
 
 ### QA, 16:18 UTC 30 December: for batch 11, by the lead's word
 1. Row 1's rest, old room: `py_evening.gd mode=kill hale=1 who=Harl seed=1 rooms=old`: with the hero by the body in Harl's corner Rusk stands 4.3 m off for 45 s without a blow, and Mags, Tobble and Brannoc cannot get out. 2. T1: E on Rusk, who bars the door after a murder, opens "Hail and well met!". 3. T2's rest: Maelis's cries keep their tail ("Help! Fetch the watch! And nobody's paid me for saying so."). 4. A spell goes through a guest nobody has struck by hand and bursts on the wall behind (`pz_spell.gd part=spell who=harl`). By reading, an arrow too.
+
+### the rest card: until dusk is dusk
+From PERF, one line: on the rest card "until dusk" (midday, first light, a meeting, the fair, the end of the rain) now keeps the moment it names, however long the card stands open (valley_rest.gd card_spec/choose, on claude/prod-perf-wake); it ended as much later as one had looked at the card.
