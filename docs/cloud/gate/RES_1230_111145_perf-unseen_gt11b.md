@@ -1,10 +1,10 @@
-# Result 1230_111145_perf-unseen_gt11b (part, 6 to come, 11:38 UTC, by GT11's second session)
+# Result 1230_111145_perf-unseen_gt11b (part, 5 to come, 11:39 UTC, by GT11's second session)
 - branch: claude/prod-perf-unseen @ b99b382799; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **5 pass, 3 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **6 pass, 3 not**; SCRIPT ERROR lines, all runs: 0
 
 Taken by GT11b, 11:12 UTC: the suites named here; what nobody has named is free.
 
-Still to come: test_ai_round_three, test_room_sight, test_struck_people, test_town_dead, test_valley_life, test_valley_soak
+Still to come: test_ai_round_three, test_room_sight, test_struck_people, test_valley_life, test_valley_soak
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -16,6 +16,7 @@ Still to come: test_ai_round_three, test_room_sight, test_struck_people, test_to
 | test_room_sight~on_z-r29_8622dc8d | 8622dc8d71 | no such suite on this commit |  |  |  |  |  |
 | test_flagon_own_hall | b99b382799 | pass | 130 | 4.4 | 0 | 0 | 2 |
 | test_tavern_interior | b99b382799 | pass | 112 | 3.9 | 0 | 0 | 2 |
+| test_town_dead | b99b382799 | pass | 181 | 4.4 | 0 | 0 | 2 |
 
 ### test_room_sight, run 1: RED (exit 1)
 ```
