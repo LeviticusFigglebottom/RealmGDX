@@ -1044,14 +1044,14 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 		out.append({"id": PREFIX + "pair", "what": "pair", "pos": Vector3(mid.x, pos.y, mid.y), "reach": REACH_M, "fixed": true, "bias_deg": 60.0})
 	if _run != null and _run_called:
 		var a := res.agent(_run.key)
-		out.append({"id": PREFIX + "runner", "what": "runner", "who": a.speaker, "pos": Vector3(a.pos.x, pos.y, a.pos.z), "reach": 3.2, "fixed": true, "bias_deg": 60.0})
+		out.append({"id": PREFIX + "runner", "what": "runner", "who": a.speaker, "pos": Vector3(a.pos.x, pos.y, a.pos.z), "reach": 3.2, "fixed": true, "person": true, "bias_deg": 60.0})
 	for p: Dictionary in t.past:                 # a week later: a keeper at his stall (the others in their own talk)
 		for s: String in TownMatters.sides(String(p["id"])):
 			var k := String((TownMatters.matter(String(p["id"]))[s] as Dictionary)["key"])
 			var a := res.agent(k)
 			if a == null or a.activity != "stall_front" or a.phase != ValleyResidents.PH_AT or a.pos.distance_to(pos) > 8.0 or t.after_line(_slot(lv), k).is_empty():
 				continue
-			out.append({"id": PREFIX + "after:" + k, "what": "after", "key": k, "who": a.speaker, "pos": Vector3(a.pos.x, pos.y, a.pos.z), "reach": AFTER_M, "fixed": true, "bias_deg": 30.0})
+			out.append({"id": PREFIX + "after:" + k, "what": "after", "key": k, "who": a.speaker, "pos": Vector3(a.pos.x, pos.y, a.pos.z), "reach": AFTER_M, "fixed": true, "person": true, "bias_deg": 30.0})
 	return out
 
 
