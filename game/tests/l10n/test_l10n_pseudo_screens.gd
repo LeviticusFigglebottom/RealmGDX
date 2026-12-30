@@ -11,6 +11,8 @@ extends SceneTree
 ## Headless: godot --headless --path game --script res://tests/l10n/test_l10n_pseudo_screens.gd   (exit = failures)
 ##   PS5  a line that is the whole name of a person or place of this very world is counted apart ("names"): no tongue says it otherwise.
 ##        A name of nothing but words the table writes small is English; planted: a sentence with a name in it is, and a name of another world
+##   PS6  what a person says is composed by the dialogue grammar (data/dialogue, a grammar of its own for every tongue: owed, after batch 12)
+##        and is no row of the table: counted apart ("speech"), line by line, and printed; planted: a line nobody said is not speech
 ## `-- --write` writes the counts found, never above those that stand.
 
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
@@ -28,6 +30,9 @@ var _counts: Dictionary = {}
 var _allowed_names: Dictionary = {}
 var _name_counts: Dictionary = {}
 var _names: Dictionary = {}          # name -> true: people and places of the world on the screen
+var _allowed_speech: Dictionary = {}
+var _speech_counts: Dictionary = {}
+var _speech: Dictionary = {}         # the lines the talk's last answer holds
 var _small: Dictionary = {}          # the words the table writes small somewhere: English ones
 
 
@@ -57,9 +62,13 @@ func _screen(tag: String, page: Node) -> void:
 		return
 	var plain: Array[Dictionary] = []
 	var named: Array[String] = []
+	var spoken: Array[String] = []
 	for r: Dictionary in _audit.plain_texts(page, tag):
 		if _is_name(String(r["text"])):
 			named.append(String(r["text"]))
+		elif _speech.has(String(r["text"])):
+			spoken.append(String(r["text"]))
+			print("    speech %s | %s" % [r["where"], r["text"]])
 		else:
 			plain.append(r)
 	var bare := _audit.scan_tree(page, tag)
@@ -72,6 +81,9 @@ func _screen(tag: String, page: Node) -> void:
 	if not named.is_empty() or int(_allowed_names.get(tag, 0)) > 0:
 		_name_counts[tag] = named.size()
 		_ok(named.size() <= int(_allowed_names.get(tag, 0)), "PS5 %s: %d names of this world (allowed %d): %s" % [tag, named.size(), int(_allowed_names.get(tag, 0)), ", ".join(named)])
+	if not spoken.is_empty() or int(_allowed_speech.get(tag, 0)) > 0:
+		_speech_counts[tag] = spoken.size()
+		_ok(spoken.size() <= int(_allowed_speech.get(tag, 0)), "PS6 %s: %d lines of speech composed in English only (allowed %d)" % [tag, spoken.size(), int(_allowed_speech.get(tag, 0))])
 	_counts[tag] = plain.size()
 	var most := int(_allowed.get(tag, 0))
 	_ok(said > 0 and plain.size() <= most, "%s: %d lines out of the tables, %d plain (allowed %d)" % [tag, said, plain.size(), most])
@@ -87,6 +99,15 @@ func _is_name(line: String) -> bool:
 		if word.length() >= 3 and not _small.has(word.to_lower()):
 			return true
 	return false
+
+
+## What the talk's answer `resp` says, as the audit reads it: line by line, cut where it cuts.
+func _hear(resp: Dictionary) -> void:
+	_speech.clear()
+	for l: Dictionary in resp.get("lines", []):
+		for part: String in String(l.get("text", "")).split("\n"):
+			if part.strip_edges() != "":
+				_speech[part.strip_edges().substr(0, 120)] = true
 
 
 ## The people and places of `ch`, a Chronicle.
@@ -108,6 +129,7 @@ func _run() -> void:
 	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(ALLOWED))
 	_allowed = (doc as Dictionary).get("plain_lines", {}) if doc is Dictionary else {}
 	_allowed_names = (doc as Dictionary).get("names", {}) if doc is Dictionary else {}
+	_allowed_speech = (doc as Dictionary).get("speech", {}) if doc is Dictionary else {}
 	var words := UiPanelModel.shared_strings()
 	var small := RegEx.create_from_string("(?<![A-Za-z{_])[a-z]{3,}(?![a-z_}])")
 	for k_v: Variant in words.all_keys():
@@ -127,11 +149,14 @@ func _run() -> void:
 			_counts[k] = mini(int(_counts[k]), int(_allowed.get(k, 9999)))
 		for k: String in _name_counts:
 			_name_counts[k] = mini(int(_name_counts[k]), int(_allowed_names.get(k, 9999)))
+		for k: String in _speech_counts:
+			_speech_counts[k] = mini(int(_speech_counts[k]), int(_allowed_speech.get(k, 9999)))
 		var f := FileAccess.open(ALLOWED, FileAccess.WRITE)
 		f.store_string(JSON.stringify({"format": "realm-l10n-pseudo-leaks/1",
 			"doc": "Plain English lines each screen still shows in the pseudo tongue (test_l10n_pseudo_screens): names, lines of data files, and words still in code. A number may only fall.",
 			"names_doc": "Whole names of people and places of the world on the screen: no tongue says them otherwise. A number may only fall.",
-			"names": _name_counts, "plain_lines": _counts}, " ") + "\n")
+			"speech_doc": "Lines a person says, composed by the dialogue grammar, which exists in English only: owed. A number may only fall.",
+			"speech": _speech_counts, "names": _name_counts, "plain_lines": _counts}, " ") + "\n")
 		f.close()
 	print("L10N_PSEUDO_SCREENS_SUMMARY: passed=%d failed=%d" % [_passed, _failed])
 	quit(_failed)
@@ -216,6 +241,7 @@ func _in_world(tmp: String) -> void:
 	root.add_child(lv)
 	await _settle(8)
 	_learn_names(lv.session.chronicle)
+	_names[lv.session.settlement_name()] = true
 	var folk := ValleyTalk.of(lv)
 	for c: Dictionary in folk.call(&"_candidates"):
 		_names[String(c["name"])] = true
@@ -260,7 +286,10 @@ func _talk(lv: LivingValley) -> void:
 		lv.action_context_interact()
 		await _settle(4)
 		if talk.is_open():
+			_hear(talk.last_response)
+			_ok(not _speech.has("The door is barred") and not _speech.is_empty(), "PS6 planted: a line nobody said is not speech (%d said)" % _speech.size())
 			await _screen("talk", talk.panel.get(&"_root") as Control)
+			_speech.clear()
 			return
 	_ok(false, "a talk opens (%d people about)" % cands.size())
 
