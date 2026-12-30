@@ -369,6 +369,44 @@ static func _store_death(store: Object, pid: int, key: String, n: int, day: int,
 			store.add_info(id, ev, 0, 255, 0, 0, 200, day * DAY)
 
 
+## `pid` was taken for dead and is not (InnDeedsBridge.living_wins): their flag, and when the town has mourned them since, their post,
+## the grave and the word of it are taken back. False when they were alive all along, or an heir has the post.
+static func never_died(store: Object, pid: int) -> bool:
+	if not store.persons.has(pid) or (int(store.persons[pid].flags) & E.P_ALIVE) != 0:
+		return false
+	var st: Dictionary = store.lives
+	var key := String(store.extra[pid].get("key", ""))
+	if key.begins_with(LATE):
+		key = key.substr(key.find("_", LATE.length()) + 1)
+		if not (st.get("empty", {}) as Dictionary).has(key):
+			return false
+		(st["empty"] as Dictionary).erase(key)
+		var gone := {}
+		for f: Dictionary in st["funerals"]:
+			if int(f["person"]) == pid:
+				gone[int(f["n"])] = true
+		for list: String in ["funerals", "graves", "news"]:
+			st[list] = (st[list] as Array).filter(func(r: Dictionary) -> bool: return not gone.has(int(r.get("n", -1))))
+		st["rev"] = int(st["rev"]) + 1
+		store.extra[pid]["key"] = StringName(key)
+		store._touch("extra", pid)
+		var word := E.event_kind(&"Death")
+		for ev: int in store.events.keys():
+			if int(store.events[ev].kind) == word and int(store.events[ev].actors[0][0]) == pid:
+				for who: int in store.info:
+					var rows: Array = store.info[who]
+					var kept := rows.filter(func(r: Dictionary) -> bool: return int(r.event) != ev)
+					if kept.size() != rows.size():
+						store.info[who] = kept
+						store._touch("info", who)
+				store.events.erase(ev)
+				store._touch("events", ev)
+	store.persons[pid].flags = int(store.persons[pid].flags) | E.P_ALIVE
+	store.persons[pid].death_tick = -1
+	store._touch("persons", pid)
+	return true
+
+
 static func _townsman(store: Object, id: int) -> bool:
 	var fl := int(store.persons[id].flags)
 	return (fl & E.P_ALIVE) != 0 and (fl & (E.P_PLAYER | E.P_OUTLAW | E.P_CAPTIVE)) == 0 and not store.is_visitor(id)
