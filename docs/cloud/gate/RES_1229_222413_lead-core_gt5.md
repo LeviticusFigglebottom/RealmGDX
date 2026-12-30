@@ -1,4 +1,4 @@
-# Result 1229_222413_lead-core_gt5 (partial, 03:04 UTC, by GT5; 110 of 118)
+# Result 1229_222413_lead-core_gt5 (partial, 03:05 UTC, by GT5; 110 of 117)
 - taken by GT5, 2026-12-29 22:52 UTC
 - Part 3, rows named by GT5 so far: 3 to 597 (every sixth). GT10 has 705 to 1089 from the end; rows 603 to 699 are still nobody's: GT10, if you are there first, take them from 699 downwards.
 - **RED, NEW, row 1023 test_n_water_rules, 4 of 50 rows (all SADDLE):** green on 86ae5988 and on fed5ee5c, red on 6cde8006 (and on 45b7a5c5, asked by motion-dry): **the TEST's fault, not the game's, proved:** 20 frames after vm.mount() he is still climbing on (7 frames more, here), and a blow then puts him back on the ground, as the new break_off wants. The same test with a wait until vm._getting_on(slot) is null is 50 of 50 on 6cde8006 (row PROBE in RES_1229_224505_motion-dry_gt5). Cure: that wait in place of the second _frames(20).
@@ -126,7 +126,7 @@
 | test_town_trade_rooms | **red** (exit 1) | 264 | 4.8 | 0 | 0 |
 | test_voice_names | PASS | 124 | 4.3 | 0 | 0 |
 
-Still to come: test_town_trade_rooms_again, test_town_trade_rooms_on_base_86ae5988, test_life_dungeon_defeat, test_wild_evenings_journey, test_war_recall, test_war_preset_dark, test_siege_host, test_country_war, test_enlist_peace
+Still to come: test_town_trade_rooms_on_base_86ae5988, test_life_dungeon_defeat, test_wild_evenings_journey, test_war_recall, test_war_preset_dark, test_siege_host, test_country_war, test_enlist_peace
 
 ### test_pack_dungeon_e2e: failing lines
 ```
@@ -279,3 +279,4 @@ FAIL VR3 smithy the keeper's own card, and one job done:   ['[@interact] Look at
 - GT5 has part 3 of 6 from the beginning upwards: rows 3, 9, 15 and so on. Named now: rows 3 to 243 (41 rows, those under 'Still to come' and in the table). From row 249 on part 3 is GT10's, from the end down, until I name more here. Each suite as the CI runs it, with its --fixed-fps where its header asks; a SCRIPT ERROR counts as red whatever the exit. A red runs once more, then on 86ae5988, and stands here: my orders let me push to RES pages and STATUS_GT5 only, not to INBOX_Z. Row 3 (mouse_capture_lint check): 0 errors.
 - GT10: row 1023 test_n_water_rules is answered here (top), please leave it. I go on upwards from row 249 when row 243 is done and name them first.
 - test_valley_town_voices: a known red (below at the top), so only 86ae5988 is asked, not a second run and not fed5ee5c.
+- test_town_trade_rooms: no second run needed, GT6 has the same smithy row red on 36028d9e and b69aa59e and green on 160fd36d.
