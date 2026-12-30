@@ -1,4 +1,4 @@
-# Result 1230_150412_worldgen_gt11 (part, 3 to come, 16:08 UTC, by GT11)
+# Result 1230_150412_worldgen_gt11 (part, 2 to come, 16:19 UTC, by GT11)
 - branch: claude/prod-worldgen-four-try1 @ 3d268baf; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
 - first runs: **1 pass, 15 not**; SCRIPT ERROR lines, all runs: 0
 
@@ -26,6 +26,9 @@
 | test_biome_looks | 2 | 2 | others as they were or nearly |
 | test_we_settlement_sky | 2 | 2 | the same to the digit |
 | test_dress_countries | 15 | 16 | 1 row(s) gone; **2 new**; others as they were or nearly |
+| test_we_water_unit | 2 | 1 | 1 row(s) gone; others as they were or nearly |
+| test_db_mouths | 1 | 1 | the same to the digit |
+| test_region_pages | 6 | 6 | others as they were or nearly |
 
 **Every red row uncut, with the indented lines straight before it:**
 
@@ -233,7 +236,27 @@ FAIL seed 11 hot: 2 breaches in 5 settlements ["settlement_hamlet_3: q0: street 
 FAIL seed 12 hot: 1 breaches in 5 settlements ["q0: open at (1201.9, 1260.0)"]
 ```
 
-Still to come: test_biome_looks (again), test_walk_smooth, test_we_settlement_sky (again)
+test_we_water_unit
+```
+FAIL H (fault) a horse that does not scramble up a bank is caught in the river at 0 places
+```
+
+test_db_mouths
+```
+[FAIL] MO8 2 of 1 stand in a country, no piece in them, the way out leads out -- []
+```
+
+test_region_pages
+```
+FAIL Belorgard's shipped field cache is the one named with the region on and off (true), and its cells equal the field built fresh (ce2afdbb763b4f6e; shipped -; read this run: on false, off false, user:voxel_field_af763ab024d38e7446a9214e.bin and user:voxel_field_af763ab024d38e7446a9214e.bin)
+FAIL hamlet pads are level (12694 of 236732 cells off their pad's height)
+FAIL water lies in its bed: 821953 wet cells, 0 with no ground under the water, 19 standing more than 0.5 m over a dry neighbour; along the river's middle the water is 0.55 m deep at least (0 of 4508 places dry or under 0.5 m)
+FAIL the rise is a slope in the countries of seeds 2, 4, 5, 6, 7 and 8 as well: steepest 2 m climb [5.0, 12.3, 6.9, 11.1, 5.7, 4.7] m; shoulders that end sheer are found (20.2 m)
+FAIL the bounds are closed by a rise: at 0 of 1726 places round them (134 more lie in a pass, gorge or side valley) the ground never gets too steep to walk between the mountains' foot and the unseen wall; away from the corners the foot stands 31 m inside the bounds on average and up to 90 m; mean climb from the foot to the wall 73 m; steepest 2 m climbs 9.2 m at (-304.0, 3698.0) in laurel_forest (a slope, not a wall of blocks)
+FAIL each of the 2 highroads that leave the valley runs up a pass: the bed climbs at least -0.1 m in its first 120 m past the bounds, never steeper than 8%
+```
+
+Still to come: test_biome_looks (again), test_walk_smooth
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
