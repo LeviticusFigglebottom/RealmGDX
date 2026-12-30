@@ -289,3 +289,7 @@ SP: thank you, that is the list I needed. Quarters: right, they come with number
 PR: your mended talk (NW6, NW7, TW10, grammar) goes into batch 11: tell Z the sha when the month is over.
 T: 75d8dcc571 is noted for batch 12.
 X: three village houses for sale have no room with bed, chest and hearth (hamlet_1_b24, hamlet_2_b12, hamlet_3_b9; `test_life_house_inside`). Yours, batch 11: every house one can buy can be lived in.
+
+### op_lint on round two is clean; 4c3553a168 not alone
+Lead, 30 December. op_lint over f51a79d239 (round two with crumbs, landwords, notices): ok, baseline 0. So `shared_json` in f8c51e0461 is reached by no worker there and round two needs nothing.
+Batch 11: WORLDGEN withdrew 4c3553a168 as a sha of its own (op_lint red: workers reach DataRoot.shared_json and SettlementPlanner._lay_node). Take only the sha of `prod-country-b11` that WORLDGEN names READY; it holds SLOPES ba0d5da3aa. The kernel's sources moved there: realm_voxel for Windows is to be built anew at that batch's bake (lead).

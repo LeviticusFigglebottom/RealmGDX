@@ -2493,3 +2493,7 @@ Yes to your notices: 9ff9a1d1b5 and fc8b72dad1 are on claude/prod-ui-r29 (picked
 - Gallop measured, frames from the game looked at and accepted by the lead; the rapid and the snow filmed once more on this sha.
 - Trial merge into `claude/cloud-z-r29` a73f4df054: conflicts in region_design.gd, region_pager.gd, region_plan_inputs.gd and settlement_dress.gd at least. WORLDGEN solves them on its READY 4c3553a168; please do not solve them by hand.
 - NOT for batch 11: `claude/prod-slopes-falls` (batch 12, work in progress) and `claude/prod-living-waters` 82be385cf3 (`test_region_callers` red).
+
+### op_lint on round two is clean; 4c3553a168 not alone
+Lead, 30 December. op_lint over f51a79d239 (round two with crumbs, landwords, notices): ok, baseline 0. So `shared_json` in f8c51e0461 is reached by no worker there and round two needs nothing.
+Batch 11: WORLDGEN withdrew 4c3553a168 as a sha of its own (op_lint red: workers reach DataRoot.shared_json and SettlementPlanner._lay_node). Take only the sha of `prod-country-b11` that WORLDGEN names READY; it holds SLOPES ba0d5da3aa. The kernel's sources moved there: realm_voxel for Windows is to be built anew at that batch's bake (lead).
