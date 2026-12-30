@@ -1,6 +1,6 @@
-# Result 1230_165518_worldgen_gt4 (part, 17:41 UTC, 1 to come)
+# Result 1230_165518_worldgen_gt4 (final)
 - branch: claude/prod-worldgen-four-try6; run on 2a0f84a2; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 3 pass, 1 not green; SCRIPT ERROR 2
+- 3 pass, 2 not green; SCRIPT ERROR 4
 
 **GT4 has: zz_dbg4.gd, zz_dbg5.gd, test_town_inn_bed three times (seed=1 let=1; seed=2 let=1; plain).** GT13 and GT9 have the rest.
 
@@ -252,6 +252,7 @@ WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for deta
 | zz_dbg5 with a day given | - | PASS | 145 | 3.2 | 0 | - | 2a0f84a2 |
 | test_town_inn_bed seed 1 let 1 | seed=1 let=1 | RED (exit 1) | 530 | 4.7 | 2 | 2 | 2a0f84a2 |
 | test_town_inn_bed | - | PASS | 532 | 4.8 | 0 | 2 | 2a0f84a2 |
+| test_town_inn_bed seed 2 let 1 | seed=2 let=1 | RED (exit -15) | 998 | 5.2 | 2 | - | 2a0f84a2 |
 
 test_town_inn_bed seed 1 let 1, the failing lines:
 ```
@@ -261,4 +262,10 @@ FAIL IL3 inside, on its floor, and a bed is there  [0.7 m in, 0.00 m over the si
 TOWN INN BED: 9/10 passed
 ```
 
-To come: test_town_inn_bed seed 2 let 1
+test_town_inn_bed seed 2 let 1, the failing lines:
+```
+SCRIPT ERROR: Invalid access to property or key 'activity' on a base object of type 'RefCounted (Agent)'.
+SCRIPT ERROR: Invalid access to property or key 'activity' on a base object of type 'RefCounted (Agent)'.
+FAIL IL3 inside, on its floor, and a bed is there  [0.8 m in, 0.00 m over the sill, 0 beds: [] of []]
+FAIL IL6 he sleeps there for 8 coppers and wakes in the morning  [day 36197 to 36198, 7.0 h, paid 8, 'Sleep here until 07:00 (8 copper)']
+```
