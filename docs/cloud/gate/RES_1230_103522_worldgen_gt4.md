@@ -2,7 +2,11 @@
 - branch: claude/prod-country-b11; run on 7d0542fe, 908d1d16, 908dtry; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 15 pass, 6 not green; SCRIPT ERROR 3
 
-**Taken by GT4: point 1; point 2 whole (country_sums on A and B, seeds 1 and 6); point 3 whole (test_journey_countries, all twelve seeds, in four runs); point 4 whole (test_falls_rim, test_region_plan, test_region_callers, test_rock_bars, test_village_ground, also with seed 1, 2, 3).** Point 5 is free, whoever has a hand empty.
+**FINAL, points 1 to 4 on 908d1d163f (point 5 is GT11b's).**
+1. test_every_script_loads: green.
+2. The old journeys: **0 differing** on both seeds.
+3. The new suite: ten of twelve seeds clean; **seed 9 has three faults, seed 11 two** (on A they had 15 and 8).
+4. test_falls_rim, test_region_plan, test_region_callers, test_rock_bars: green. **test_village_ground: red by a slip in the test, one line cures it (tried).**
 
 **Point 2: 0 differing, none only on A or only on B, both seeds.** Seed 1: 10,093 sums on each (number 0: 2431, 1: 5031, 2: 2631). Seed 6: 9733 on each (1632, 6232, 1869). Run with pages=0 ground=3, as asked.
 
@@ -15,7 +19,7 @@
 **Point 1: test_every_script_loads is green.** Point 5 is GT11b's.
 
 **Point 4: all green but one, and that one by a slip in the test.** test_falls_rim, test_region_plan, test_region_callers, test_rock_bars PASS.
-- **test_village_ground is red, by the test itself:** the new planted row gives a place `pos` as Vector2 (`r2["pos"] = q`), PlaceSigns.way_of wants a Vector3: SCRIPT ERROR, and the planted fault is therefore not seen. **With `r2["pos"] = Vector3(q.x, (r["pos"] as Vector3).y, q.y)` in a copy of GT4 the suite is GREEN** (seed 6, the default; the planted way is seen). Seed 3 with that line is green, seed 1 is to be repeated (killed by memory here, no verdict), seed 2 has only its known row left ("its green has 1 things by its trodden lines: ["bench_tree"]").
+- **test_village_ground is red, by the test itself:** the new planted row gives a place `pos` as Vector2 (`r2["pos"] = q`), PlaceSigns.way_of wants a Vector3: SCRIPT ERROR, and the planted fault is therefore not seen. **With `r2["pos"] = Vector3(q.x, (r["pos"] as Vector3).y, q.y)` in a copy of GT4 the suite is GREEN** (seed 6, the default; the planted way is seen). Seeds 1 and 3 with that line are green, seed 2 has only its known row left ("its green has 1 things by its trodden lines: ["bench_tree"]").
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
