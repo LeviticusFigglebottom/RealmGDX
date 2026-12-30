@@ -230,6 +230,7 @@ func _rebuild_subsystems(seed_val: int) -> void:
 	needs = NeedsSim.new(NeedsSim.MODE_WET_COLD)
 	audio = MaterialAudio.new()
 	surfaces = ValleySurfaces.new(seed_val, needs, audio, game_session.slots, game_session.bus)
+	surfaces.ask_board = _ask_board
 	swim = SwimController.new()
 	weather_sim = WeatherClimateSim.new(seed_val, "temperate_meadow", 720, true)
 	weather_override_state = ""
@@ -1383,6 +1384,12 @@ func slot_has_mount(player_slot: int) -> bool:
 		if int(ts.get("mounted_id", 0)) > 0 or not (ts.get("mounts", []) as Array).is_empty():
 			return true
 	return false
+
+
+## An enemy lies before the town `sid`, as the whole country has heard (the Chronicle; its market shuts for a stranger when he comes:
+## ValleySiege).
+func besieged(sid: int) -> bool:
+	return bool(_settlement_record_by_id(sid).get("besieged", false))
 
 
 func _settlement_record_by_id(sid: int) -> Dictionary:
@@ -2644,6 +2651,14 @@ func _sync_market_prices_from_chronicle(settlement_id: int) -> void:
 	ValleyStories.apply_market(self)  # cloud MQ: what the great stories' endings left in the town's prices
 	ValleyVillains.apply_market(self, settlement_id)   # cloud PR: a guild master who has bought up a trade
 	DbBossRegion.apply_market(self, settlement_id)   # cloud DB: a dragon over the town: dearer food (bounded)
+	surfaces.set_board()   # cloud W: all of the above is the board; refugees, a decree's tax, the season and his own trade come on top there
+
+
+## The board of the town he is in, the stalls' stock left as it is (ValleySurfaces.settle_prices, after an old save).
+func _ask_board() -> void:
+	var stock: Dictionary = (surfaces.market.stock as Dictionary).duplicate()
+	_sync_market_prices_from_chronicle(active_settlement_id)
+	surfaces.market.stock = stock
 
 
 ## Live 8-good Chronicle Price Board + Shop buy/sell prices for `settlement_id`.
@@ -2670,7 +2685,7 @@ func price_board(settlement_id: int = 0) -> Dictionary:
 			"price": float(gd.get("price", 1.0)),
 			"base": float(gd.get("base", 1.0)),
 			"index_ratio": ratio,
-			"band": LandWorth.band(ratio) if place_lands.has(sid) else String(gd.get("band", "fair")),
+			"band": LandWorth.band(ratio) if place_lands.has(sid) or ratio != float(gd.get("index_ratio", 1.0)) else String(gd.get("band", "fair")),
 			"stock": float(gd.get("stock", 0.0)),
 			"demand": float(gd.get("demand", 0.0)),
 			"shop_buy_cp": shop_buy,
@@ -4457,6 +4472,7 @@ class _EconSaveAdapter extends RefCounted:
 		var raw_mult: Dictionary = md.get("price_mult_bp", {})
 		for mk in raw_mult:
 			s.market.price_mult_bp[StringName(String(mk))] = int(raw_mult[mk])
+		s.load_board(md.get("board_bp", {}))      # cloud W: none in a save of before, then the Chronicle is asked (ask_board)
 		s.load_places(d)      # lane N: the outlying markets' purses and stocks, written since cloud F and never read back
 		var pc: Dictionary = d.get("pending_compression", {})
 		var sleepers := {}
@@ -4536,8 +4552,8 @@ class _EconSaveAdapter extends RefCounted:
 		var md: Dictionary = md_v
 		if not (md.get("settlement_id", "") is String) or not ValleySession._is_num(md.get("merchant_coin", 0)):
 			return "ECON.market malformed"
-		for mdict_k: String in ["stock", "price_mult_bp"]:
-			var sub_v: Variant = md.get(mdict_k, null)
+		for mdict_k: String in ["stock", "price_mult_bp", "board_bp"]:
+			var sub_v: Variant = md.get(mdict_k, {} if mdict_k == "board_bp" else null)
 			if not (sub_v is Dictionary):
 				return "ECON.market.%s must be a Dictionary" % mdict_k
 			for k in (sub_v as Dictionary):

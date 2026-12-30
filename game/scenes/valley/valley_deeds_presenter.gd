@@ -557,7 +557,7 @@ func _relief_said(keeper: int) -> String:
 ## The keeper on the dear ware of the stall's own line that lacks something to be made of ("" when none does).
 func _want_said(keeper: int, line: Array) -> String:
 	var s := _session()
-	var goods: Array = (s.chronicle.call(&"prices", s.active_settlement_id) as Dictionary).get("goods", [])
+	var goods: Array = s.price_board(s.active_settlement_id).get("goods", [])      # as dear as his own board says
 	for g: String in line:
 		var want := ValleyEconomyNews.want_behind(goods, g)
 		if want != "" and want != g:

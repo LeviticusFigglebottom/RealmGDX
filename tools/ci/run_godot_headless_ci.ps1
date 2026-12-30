@@ -331,6 +331,7 @@ $godotSuites = @(
     @{ Name = "test_site_readings"; Script = "res://tests/ui/test_site_readings.gd" },
     # Controls words (cloud T): at every row of the interface scale's limit table (text 1.0 and 1.75, 1280x720) every Title page, Settings tab, creator page and Ledger page shows its words whole (TextFitAudit; planted fixed-width/ellipsis/mid-word/clipped labels caught).
     @{ Name = "test_text_fit_largest"; Script = "res://tests/ui/test_text_fit_largest.gd" },
+        @{ Name = "test_quality_chosen"; Script = "res://tests/ui/test_quality_chosen.gd" },
     # Interface scale (cloud T): limited by the canvas, told in Settings, the saved choice kept; a real Window node resized both ways, the text size moves the limit (planted: a scale without the limit, a window that does not follow its size). ~20 s.
     @{ Name = "test_ui_scale_limit"; Script = "res://tests/ui/test_ui_scale_limit.gd" },
     # Controls words (cloud T): the in-world pages (pause menu, every hub tab, Chronicle Book, Worldline) at text 1.75 on 1280x720; a ratchet on cut words per page (LivingValley, ~2 min).
@@ -370,10 +371,14 @@ $godotSuites = @(
         @{ Name = "test_w_road_days_live"; Script = "res://tests/w_travel/test_w_road_days_live.gd" },
         @{ Name = "test_w_day_enough_live"; Script = "res://tests/w_travel/test_w_day_enough_live.gd" },
         @{ Name = "test_w_day_enough_winter_live"; Script = "res://tests/w_travel/test_w_day_enough_winter_live.gd" },
+        @{ Name = "test_w_saved_for_live"; Script = "res://tests/w_travel/test_w_saved_for_live.gd" },
         @{ Name = "test_w_trading_days_live"; Script = "res://tests/w_travel/test_w_trading_days_live.gd" },
         @{ Name = "test_road_ways"; Script = "res://world/region/tests/test_road_ways.gd" },
         @{ Name = "test_w_far_haggle_live"; Script = "res://tests/w_travel/test_w_far_haggle_live.gd" },
         @{ Name = "test_w_stall_row"; Script = "res://tests/w_travel/test_w_stall_row.gd" },
+        @{ Name = "test_w_coin_ends_live"; Script = "res://tests/w_travel/test_w_coin_ends_live.gd" },
+        @{ Name = "test_w_one_price"; Script = "res://tests/w_travel/test_w_one_price.gd" },
+        @{ Name = "test_w_road_post_pays"; Script = "res://tests/w_travel/test_w_road_post_pays.gd" },
         @{ Name = "test_w_prices_move"; Script = "res://tests/w_travel/test_w_prices_move.gd" },
         @{ Name = "test_w_duties_live"; Script = "res://tests/w_travel/test_w_duties_live.gd" },
     @{ Name = "test_w_travel_live"; Script = "res://tests/w_travel/test_w_travel_live.gd" },
@@ -413,6 +418,7 @@ $godotSuites = @(
     @{ Name = "test_w_want_behind"; Script = "res://tests/w_travel/test_w_want_behind.gd" },
     @{ Name = "test_w_collector_live"; Script = "res://tests/w_travel/test_w_collector_live.gd" },
     @{ Name = "test_w_own_trade_live"; Script = "res://tests/w_travel/test_w_own_trade_live.gd" },
+    @{ Name = "test_w_own_pitch_live"; Script = "res://tests/w_travel/test_w_own_pitch_live.gd" },
     @{ Name = "test_w_fix_ruler_live"; Script = "res://tests/w_ruler/test_w_fix_ruler_live.gd" },
     @{ Name = "test_release_dev_gate"; Script = "res://tests/slice_ws1/test_release_dev_gate.gd" },
     # WS11: the exported-EXE flow probe (title -> New Journey -> valley -> save -> Continue), walked headless.
@@ -980,6 +986,7 @@ $godotSuites = @(
     @{ Name = "test_town_bank"; Script = "res://world/townlife/tests/test_town_bank.gd" },
     @{ Name = "test_town_own"; Script = "res://world/townlife/tests/test_town_own.gd" },
     @{ Name = "test_town_own_card"; Script = "res://world/townlife/tests/test_town_own_card.gd" },
+    @{ Name = "test_town_holdings"; Script = "res://world/townlife/tests/test_town_holdings.gd" },
     @{ Name = "test_town_own_trade"; Script = "res://world/townlife/tests/test_town_own_trade.gd" },
     @{ Name = "test_town_credit"; Script = "res://world/townlife/tests/test_town_credit.gd" },
     # Cloud CT, A48: what a prayer gives, once a day, with an end and a number (pure).
@@ -989,6 +996,7 @@ $godotSuites = @(
     # Cloud CT, A110: the fair's rules (the four days, the rare things, the butts' and the ring's odds), pure.
     @{ Name = "test_town_fair"; Script = "res://world/townlife/tests/test_town_fair.gd" },
     @{ Name = "test_town_niches"; Script = "res://world/settlement/tests/test_town_niches.gd" },
+    @{ Name = "test_saved_for"; Script = "res://world/townlife/tests/test_saved_for.gd" },
     @{ Name = "test_road_days"; Script = "res://world/settlement/tests/test_road_days.gd" },
     @{ Name = "test_land_worth"; Script = "res://world/settlement/tests/test_land_worth.gd" },
     # Cloud CT, A51: the election day's rules (the days, the roll, who wins, once per election, the chair), pure.
@@ -1219,11 +1227,13 @@ $godotSuites = @(
     @{ Name = "test_struck_people"; Script = "res://tests/playtest3/test_struck_people.gd" },
     @{ Name = "test_flagon_own_hall"; Script = "res://tests/playtest3/test_flagon_own_hall.gd" },
     @{ Name = "test_first_evening_hall"; Script = "res://tests/playtest3/test_first_evening_hall.gd" },
+    @{ Name = "test_n_own_bar"; Script = "res://tests/townlife/test_n_own_bar.gd" },
     @{ Name = "test_rooms_audit"; Script = "res://tests/world/test_rooms_audit.gd" },
     @{ Name = "test_rooms_kinds_1"; Script = "res://tests/world/test_rooms_kinds_1.gd" },
     @{ Name = "test_rooms_kinds_2"; Script = "res://tests/world/test_rooms_kinds_2.gd" },
     @{ Name = "test_rooms_kinds_3"; Script = "res://tests/world/test_rooms_kinds_3.gd" },
     @{ Name = "test_rooms_kinds_4"; Script = "res://tests/world/test_rooms_kinds_4.gd" },
+    @{ Name = "test_flagon_look"; Script = "res://tests/world/test_flagon_look.gd" },
     @{ Name = "test_town_dead"; Script = "res://tests/playtest3/test_town_dead.gd" },
     @{ Name = "test_dead_in_quests"; Script = "res://tests/playtest3/test_dead_in_quests.gd" },
     @{ Name = "test_dead_teachers"; Script = "res://tests/playtest3/test_dead_teachers.gd" },
@@ -2009,6 +2019,7 @@ if ($Profile -eq "full") {
         @{ Name = "test_valley_life"; Script = "res://ai/tests/test_valley_life.gd" },
         @{ Name = "test_overhaul_p6b_live_combat"; Script = "res://scenes/valley/tests/test_overhaul_p6b_live_combat.gd" },
         @{ Name = "test_valley_soak"; Script = "res://ai/tests/test_valley_soak.gd" },
+        @{ Name = "test_room_sight"; Script = "res://ai/tests/test_room_sight.gd" },
         # WS8: the live valley's dungeon combat hooks (boots the whole valley, about two minutes on Linux).
         @{ Name = "test_living_valley_integrated"; Script = "res://scenes/valley/tests/test_living_valley_integrated.gd" },
         @{ Name = "test_ws8_valley_dungeon_combat"; Script = "res://scenes/valley/tests/test_ws8_valley_dungeon_combat.gd" },

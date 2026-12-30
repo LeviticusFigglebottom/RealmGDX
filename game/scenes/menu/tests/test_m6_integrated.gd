@@ -150,16 +150,16 @@ func _test_input_binder() -> void:
 
 
 # ------------------------------------------------------------------------------
-# T2: ClientPrefsStore (47 prefs: records.play_log in its own group (ledger A88), the quest mark on the compass, camera.fp_weapon_distance, gameplay.directional_assist, gameplay.always_on_guard and gameplay.guard_linger_s joined the 40, clamping, host guard, legacy migration, PLYR)
+# T2: ClientPrefsStore (48 prefs: gameplay.blow_marks, graphics.quality, records.play_log in its own group (ledger A88), the quest mark on the compass, camera.fp_weapon_distance, gameplay.directional_assist, gameplay.always_on_guard and gameplay.guard_linger_s joined the 40, clamping, host guard, legacy migration, PLYR)
 # ------------------------------------------------------------------------------
 
 func _test_client_prefs_store() -> void:
 	var tmp := _make_temp_dir("prefs")
 	var ps := ClientPrefsStore.new(true, "", tmp)
-	_check(ps.pref_count() == 47, "prefs_47_total", "got %d" % ps.pref_count())
-	_check(ps.per_player_count() == 41, "prefs_41_per_player", "got %d" % ps.per_player_count())
+	_check(ps.pref_count() == 48, "prefs_48_total", "got %d" % ps.pref_count())
+	_check(ps.per_player_count() == 42, "prefs_42_per_player", "got %d" % ps.per_player_count())
 	_check(ps.host_count() == 6, "prefs_6_host", "got %d" % ps.host_count())
-	_check(ps.groups_ordered.size() == 8, "prefs_8_groups", "got %d" % ps.groups_ordered.size())
+	_check(ps.groups_ordered.size() == 9, "prefs_9_groups", "got %d" % ps.groups_ordered.size())
 
 	# Range clamping + strict rejection + NaN/Inf + bad enum + host-only guard
 	var c_res := ps.set_pref(0, "audio.master_volume", 5.0, true)
