@@ -1,4 +1,4 @@
-# Result 1230_150412_worldgen_gt11 (final, 17:34 UTC, by GT11)
+# Result 1230_150412_worldgen_gt11 (part, 1 to come, 17:44 UTC, by GT11)
 - branch: claude/prod-worldgen-four-try1 @ 3d268baf; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
 - first runs: **1 pass, 16 not**; SCRIPT ERROR lines, all runs: 0
 
@@ -29,6 +29,7 @@
 | test_we_water_unit | 2 | 1 | 1 row(s) gone; others as they were or nearly |
 | test_db_mouths | 1 | 1 | the same to the digit |
 | test_region_pages | 6 | 6 | others as they were or nearly |
+| test_walk_smooth | 2 | 2 | the same to the digit |
 
 **Every red row uncut, with the indented lines straight before it:**
 
@@ -255,6 +256,14 @@ FAIL the rise is a slope in the countries of seeds 2, 4, 5, 6, 7 and 8 as well: 
 FAIL the bounds are closed by a rise: at 0 of 1726 places round them (134 more lie in a pass, gorge or side valley) the ground never gets too steep to walk between the mountains' foot and the unseen wall; away from the corners the foot stands 31 m inside the bounds on average and up to 90 m; mean climb from the foot to the wall 73 m; steepest 2 m climbs 9.2 m at (-304.0, 3698.0) in laurel_forest (a slope, not a wall of blocks)
 FAIL each of the 2 highroads that leave the valley runs up a pass: the bed climbs at least -0.1 m in its first 120 m past the bounds, never steeper than 8%
 ```
+
+test_walk_smooth
+```
+[FAIL] crowds@30 settlement at a gallop 18-33 m feet -- the standing foot moves at 0.54 of the body's speed, 0 frames a foot jumps
+  [FAIL] load@60 settlement at a gallop 18-33 m feet -- the standing foot moves at 0.56 of the body's speed, 0 frames a foot jumps
+```
+
+Still to come: test_walk_smooth (again)
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
