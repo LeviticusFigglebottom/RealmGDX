@@ -1,9 +1,9 @@
-# Result 1229_222413_lead-core_gt14 (part, 11 to come, 03:27 UTC, by GT14)
+# Result 1229_222413_lead-core_gt14 (part, 10 to come, 03:31 UTC, by GT14)
 - branch: claude/cloud-z-r29 @ 6cde80064; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
-- **49 pass, 6 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 15
+- **50 pass, 6 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 16
 
-**Taken by GT14, still to come:** test_delve_e2e, test_db_posts_e2e, test_vault_fire, test_w_ledger_herbs, test_w_mend_live, test_w_craft_live, test_main_thread_priority, test_dg_alive_walls_e2e (again, alone), test_db_barrow_traps_e2e (again, alone), test_db_barrow_traps_e2e (owner's build), test_dg_earth_e2e (again, alone). What is not named is free.
-Running now: test_delve_e2e, test_db_posts_e2e
+**Taken by GT14, still to come:** test_db_posts_e2e, test_vault_fire, test_w_ledger_herbs, test_w_mend_live, test_w_craft_live, test_main_thread_priority, test_dg_alive_walls_e2e (again, alone), test_db_barrow_traps_e2e (again, alone), test_db_barrow_traps_e2e (owner's build), test_dg_earth_e2e (again, alone). What is not named is free.
+Running now: test_db_posts_e2e, test_vault_fire
 
 - Helps GT7 (part 5 of 6, rows 5, 11, 17 and so on) from the end upwards, as the lead asks in INBOX_GT14, 00:50 UTC. Reds stand here the moment they are known.
 - `test_ws9_census_valley`, four budgets over: **OLD**. The owner's build 86ae59887d is red in the same four rows and a little higher (start view 126, worst heading 144, geometry 74, surfaces 75; here 118, 136, 72, 73). That the two estimates are near twice those of batch 7 (66, 81) is a false count GT9 has explained (RES_1225_192412_z-b10-last-core_gt9): `scene_census.gd` also counts the key light of the pack's doll, which lights nothing of the valley.
@@ -11,6 +11,7 @@ Running now: test_delve_e2e, test_db_posts_e2e
 - GT7's part (5) being through, GT14 goes on with **GT4's part 2 from row 1088 upwards**: the rows are named in the line "Taken by GT14" above.
 - `test_dg_alive_walls_e2e` HITCH, **a time**: the longest of 20 later ways took 8.7 ms where 8 are allowed, with one game beside it; everything else in it is green. Alone once more: see its row.
 - `test_db_barrow_traps_e2e` TE2 (his stone tears the web and should bring a spider down on it: 1 of 2 still hangs), 16 of 17: repeat alone and the owner's build follow.
+- `test_dg_earth_e2e` HITCH, **a time**: finished ground is put in place in 8.5 ms where 8 are allowed, with one game beside it; everything else green. It swings with the box: red on 7ee51b28, green on 160fd36d today. Alone once more: see its row.
 
 | suite | commit | verdict | exit | seconds | peak MB | SCRIPT ERROR | leak lines | beside at start |
 |---|---|---|---|---|---|---|---|---|
@@ -69,6 +70,7 @@ Running now: test_delve_e2e, test_db_posts_e2e
 | test_dg_bot_e2e | 6cde8006 | pass | 0 | 318 | 5859 | 0 | 1 | 1 |
 | test_db_barrow_traps_e2e | 6cde8006 | **red** | 1 | 242 | 4737 | 0 | 0 | 1 |
 | test_dg_earth_e2e | 6cde8006 | **red** | 1 | 338 | 5331 | 0 | 0 | 1 |
+| test_delve_e2e | 6cde8006 | pass | 0 | 274 | 5993 | 0 | 1 | 1 |
 
 test_ws9_census_valley  (6cde8006):
 ```
