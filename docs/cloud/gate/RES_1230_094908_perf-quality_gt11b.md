@@ -103,3 +103,4 @@ ERROR: 1 resources still in use at exit (run with --verbose for details).
 - test_overhaul_p2_perf_and_viewmodel: only the row dll.realm_voxel_bin_mirror_identical, old on every branch: the committed game_bin copy of the DLL is of 18 December, the one in game/bin of the 23rd. Not repeated.
 - test_pad_reach_all_screens: its rows pass; the SCRIPT ERROR is in the test itself (line 74, a freed node is put into a variable).
 - test_player_words is GT9's.
+- **On the parent 820c11a0** (cloud-z-r29, rows parent_820c11a0): test_l10n_pseudo_screens is red there with the very same lines, and test_pad_reach_all_screens has the same SCRIPT ERROR. **So no red here is this commit's.** The plain lines on five screens (New Journey 46 of 44, advanced 78 of 71, where you begin 34 of 32, controls 169 of 164, talk 18 of 17) belong to the join: on 2410e237 the suite was still green (GT10).
