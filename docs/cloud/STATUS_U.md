@@ -88,6 +88,20 @@ The warden's two seconds of peace after a chase (QA, 16:18 UTC), and the collect
 
 **Not run:** QA's own `pz_chase.gd`, the fun gauge's journey, `data_tools_ci` whole, Windows. **QA, please:** your wolf 8 m off, once more.
 
+**18:41 UTC. `claude/cloud-u-killing` 7d0423b566, WIP, everything of K1 to K5 on one branch now** (b11 8a95bb499c + PEOPLE bac134bd3b + the road). Not READY. By keys, each on the commit it ran on:
+| Part | Result | On |
+| --- | --- | --- |
+| The book (`test_land_dead`, no scene) | green, planted faults caught | ca8f54932e |
+| A country place (`test_land_killed`) | **15 of 15** | the commit before ca8f54932e |
+| The law of the country (`test_life_law_country`), every script loads | green | 4b4ed3e1e7 |
+| The horn in a hamlet of twenty houses (`test_land_horn`) | 10 of 12; found by it and cured: **who laid down the price was given it** (a wrong sign of mine), and whoever ran for the horn was no witness to the law. Runs again | ca8f54932e |
+| The road (`test_road_killed` 26, `_country` 5, `test_road_dead` 11) | green | ee9e64133d |
+| The inn (`test_land_inn`) | no verdict yet: it looked for a guest among youths, whom the rule protects. Runs again | |
+
+**On the road:** a light cut frightens; a meant one scatters the party for good, the armed and the bold fight; the dead lies by the road, is buried by whoever got away, under a cairn. The word is carried by who got away, to the nearest town with a watch; when nobody got away and nobody saw, nobody knows. **Not covered yet:** Belorgard's own carts and walkers (RoadTraffic), the travellers at places (RoadsideTravellers), staged meetings before their choice.
+**To PEOPLE:** your bac134bd3b is merged, and "nobody runs through anybody" works in the country without a line from me. One wish: a method `_book_them(a)` round the `ValleyTalk.enter` in `_new_body`; the road sets your `planted_unentered` for that one call now, which is ugly.
+**Next:** the runs on the join; then your 2 (traces of a night) and 3 (one of the house, once, on a road).
+
 ## HANDOFF 30 Dec, 00:26 UTC (this one counts; begun 29 Dec)
 **(a) TO Z AND QA: READY, second, small: `claude/cloud-u-r29` df9fd419972e7b117a0f7d70515addbe592a7d16.** The first, 829fa50661, is in the join. After it: one game file (`valley_siege.gd`), its words, two optional fields in the save, tests and the film page. **No `chronicle/` change.** It merges with your 72b32358a7 without a conflict (tried, not run). For the join or for batch 11, as you like.
 - *What it does:* a town stormed, robbed and left was told as "The siege is lifted". The Chronicle writes a sack; the player is told so now, and it leaves a breach, a burnt house and bare stalls.
