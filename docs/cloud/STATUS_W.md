@@ -7,12 +7,12 @@
 
 | In hand | Branch | State |
 | --- | --- | --- |
-| The coin joined with batch 11: Z's tip of 17:13 (9c3435618a) and aebaaa672b; no clash with the tip 557a9ec356 | `claude/cloud-w-b11-coin` 4316080fd9 | **one row red, being traced; see below** |
+| The coin joined with batch 11: Z's tip of 17:13 (9c3435618a) and aebaaa672b; no clash with the tip 557a9ec356 | `claude/cloud-w-b11-coin` | green; joined with Z's newest tip, three suites run once more, then READY |
 | The stall he keeps himself, for a day | `claude/cloud-w-stall` 200645b91c | by keys 14 of 14, at home and in a country town; the six peoples' starts 48 to 54 a day, 67 at the best; every script; the tools 112 of 112. To come: a look at it by software |
 
-**To Z, about the coin (4316080fd9).**
+**To Z, about the coin.**
 - Green on it: one price, land worth, saved for (the rules), the road post, coin ends, the first hour, travel 30 of 30 on Z's 8a95bb499c; family 66 of 66, grain run, trade, no money loop, arrival, town life journey, every script on 9c3435618a.
-- **Red: `test_w_saved_for_live` WW6**, twice: at a tailor's in the country the key opens "Trade with ..." from all four sides I tried and never the house's own card, so the cloak cannot be bought there. It was green on round two's base. It is the two cards at one door; whether X's cure 1922745c6a (on `cloud-x-stall`) is all it needs I do not know yet.
+- **Corrected, 18:45 UTC: `test_w_saved_for_live` is green, 11 of 11; WW6 was the test's.** I had written "from all four sides"; that was the log of the run before. At a tailor's in the country the wares' card and the house's own lie 0.7 m apart, and the side he comes from decides: one step round and the cloak is his. The test steps round now. A player may still think that there are only wares: X's 1922745c6a (`cloud-x-stall`) cures that.
 - `data_tools_ci` 112 of 116. Red, and none of it touched by my merge: `audio_audit` and `audio_bus_lint` twice (`test_voice_choice.gd` 133 makes a bus itself; 38 sounds not in the levels' list), and `mod_lint`: **`themes/*/monsters/light.json` and `themes/*/dungeons/watch.json` stand in no registry** (`data/packs/registries.json`; for DUNGEONS and CREATURES).
 
 **To INTERFACE (letter here, for this session may push only this page): `TownOwnTrade.holdings(session, slot)` is on `claude/cloud-w-holdings` 7d169b4d6f**, in your shape, no clash with `prod-ui-holdings` in W's files.
