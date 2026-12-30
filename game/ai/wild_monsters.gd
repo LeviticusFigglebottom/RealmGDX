@@ -13,6 +13,7 @@ const TRIES := 14
 var world: Object = null
 var world_seed := 1
 var visuals := true
+var country_rev := RegionSwitch.NEAR   # the number of the journey's country (RegionSwitch)
 var hour := 12.0
 var sky := "clear"                     # the weather now (WeatherActs.state): some are not abroad in some (wilds.json `airs`)
 signal warned(species: String, at: Vector3, how: String)      # one of them lets him know (WildBestiary.warned)
@@ -35,6 +36,7 @@ func setup(p_world: Object, opts: Dictionary = {}) -> void:
 	world = p_world
 	world_seed = int(opts.get("world_seed", 1))
 	visuals = bool(opts.get("visuals", true))
+	country_rev = int(opts.get("country_rev", RegionSwitch._now))
 	knobs = opts.get("knobs", {}) as Dictionary
 	_doc = DataRoot.load_json("monsters/wilds.json") as Dictionary
 	_towns = opts.get("towns", []) as Array
@@ -164,7 +166,7 @@ func _plan(cx: int, cz: int, id: int) -> Dictionary:
 		return {}
 	var cell := float(_doc["cell_m"])
 	var c := Vector2((float(cx) + 0.5) * cell, (float(cz) + 0.5) * cell)
-	var rows := _rows(ds.biome_at(c.x, c.y))
+	var rows := _rows(land_at(c.x, c.y))
 	if rows.is_empty():
 		return {}
 	var weights: Array = []
@@ -209,6 +211,11 @@ func _plan(cx: int, cz: int, id: int) -> Dictionary:
 	return {}
 
 
+## Which land lies there (the wilds' test asks for one of its own).
+func land_at(x: float, z: float) -> String:
+	return _design().biome_at(x, z)
+
+
 ## `room`: how far out from the middle its ground must be near enough level.
 func _fits(ds: RegionDesign, p: Vector2, kind: String, room := 5.0) -> bool:
 	if not (world.get(&"world_bounds") as Rect2).grow(-20.0).has_point(p) or p.length() < float(_doc["hub_radius_m"]):
@@ -250,10 +257,17 @@ func _rows(biome: String) -> Array:
 		var own: Array = (d as Dictionary).get("monsters", []) if d is Dictionary else []
 		for m: Variant in own + ((_doc.get("also", {}) as Dictionary).get(biome, []) as Array):
 			var row := m as Dictionary
+			if not since(String(row["species"])):
+				continue
 			if not (_doc["never_ashore"] as Array).has(String(row.get("lair", ""))) and MonsterLook.has(DungeonBestiary.creature_of(String(row["species"]))):
 				out.append(row)
 		_biomes[biome] = out
 	return _biomes[biome] as Array
+
+
+## Whether this journey's country is new enough for `species` (wilds.json `since`): what lives in an older one never changes.
+func since(species: String) -> bool:
+	return country_rev >= int((_doc.get("since", {}) as Dictionary).get(species, RegionSwitch.NONE))
 
 
 ## A row's weight, turned by what the journey asked for: whimsy for the light ones, dark places for the dread.
