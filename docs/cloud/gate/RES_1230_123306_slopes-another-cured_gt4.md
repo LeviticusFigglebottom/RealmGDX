@@ -1,3 +1,14 @@
-# Result 1230_123306_slopes-another-cured_gt4 (part)
-- branch: claude/prod-slopes-falls @ 606c77eb
-- taken by GT4: test_another_ground, test_map_knowledge. What is not named here is not mine, 12:33 UTC
+# Result 1230_123306_slopes-another-cured_gt4 (part, 12:37 UTC, 1 to come)
+- branch: claude/prod-slopes-falls; run on 606c77eb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
+- 0 pass, 1 not green; SCRIPT ERROR 0
+
+| suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
+|---|---|---|---|---|---|---|---|
+| test_map_knowledge | 0 files of that name | RED (exit none: 0 files of that name) | 0 | 0 | 0 | - | 606c77eb |
+
+test_map_knowledge, the failing lines:
+```
+0 files of that name
+```
+
+To come: test_another_ground
