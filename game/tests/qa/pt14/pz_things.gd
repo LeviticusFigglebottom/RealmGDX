@@ -33,14 +33,16 @@ func _run() -> void:
 		elif s.begins_with("out="):
 			outd = s.trim_prefix("out=")
 	p = PT.new(self, "pz_" + what)
-	if not await p.boot_clicks("sandbox", 1):
+	var guided := Array(OS.get_cmdline_user_args()).has("way=guided")
+	if not await p.boot_clicks("" if guided else "sandbox", 1):
 		quit(1)
 		return
 	await p.idle(3.0)
 	await p.key("ENTER")
 	await p.idle(1.0)
 	await p.close_all()
-	ValleyOrientation.pass_minutes(p.v, int(fposmod(10.0 - float(p.v.atmosphere_rig.get_hour()), 24.0) * 60.0))      # HARNESS: ten in the morning
+	if not guided:
+		ValleyOrientation.pass_minutes(p.v, int(fposmod(10.0 - float(p.v.atmosphere_rig.get_hour()), 24.0) * 60.0))      # HARNESS: ten in the morning
 	await p.idle(2.0)
 	await p.close_all()
 	w = p.v.world
