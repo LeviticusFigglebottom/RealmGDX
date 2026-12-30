@@ -1,4 +1,4 @@
-# Result 1230_123510_dungeons_gt5 (partial, 12:44 UTC, by GT5; 3 of 4)
+# Result 1230_123510_dungeons_gt5 (final, 12:45 UTC, by GT5; 4 of 4)
 - taken by GT5, 2026-12-30 12:35 UTC
 - branch: claude/prod-dungeons-r29 @ c84e4162; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -7,5 +7,16 @@
 | test_slain_stay_down | PASS | 45 | 3.3 | 0 | 0 |
 | test_delve_settings | PASS | 51 | 3.2 | 0 | 0 |
 | test_db_bosses_unit | PASS | 73 | 3.3 | 0 | 0 |
+| test_site_composer | **red** (exit 1) | 324 | 3.8 | 0 | 0 |
 
-Still to come: test_site_composer
+### test_site_composer: failing lines
+```
+  [FAIL] [CO2:made_bearers_fire_1] walk -- ["L0 UNREACHABLE_LINK:K00@(41, 116, 137)", "L0 UNREACHABLE_LINK:K02@(42, 104, 79)", "L0 STAIR_VOXEL_WIDTH:K00:up:2", "L0 STAIR_FOOT_UNREACHABLE:K00:up", "L0 STAIR_TOP_UNREACHABLE:K00:up", "L1 HEADROOM_LOW:31<32@(561, 24, 162)"]
+  [FAIL] [CO2:made_bearers_fire_1] space -- ["L1 FIGHT_ROOM_TIGHT:L1R02:56<64", "L1 FIGHT_ROOM_TIGHT:L1R03:56<96"]
+  [FAIL] [CO2:made_bearers_fire_1] play -- ["the way out is not reached from the boss\'s room"]
+  [FAIL] [CO2:made_bearers_fire_2] walk -- ["L0 UNREACHABLE_LINK:K00@(41, 116, 617)", "L0 UNREACHABLE_LINK:K02@(42, 104, 559)", "L0 STAIR_VOXEL_WIDTH:K00:up:2", "L0 STAIR_FOOT_UNREACHABLE:K00:up", "L0 STAIR_TOP_UNREACHABLE:K00:up", "L1 HEADROOM_LOW:31<32@(561, 24, 162)"]
+  [FAIL] [CO2:made_bearers_fire_2] space -- ["L1 FIGHT_ROOM_TIGHT:L1R03:56<96"]
+  [FAIL] [CO2:made_bearers_fire_2] play -- ["the way out is not reached from the boss\'s room"]
+  [FAIL] [CO2:made_undermining_2] space -- ["L0 FIGHT_ROOM_TIGHT:L0R07:62<64"]
+SUMMARY: 47/54 PASS, 7 FAIL
+```
