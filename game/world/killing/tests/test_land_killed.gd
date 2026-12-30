@@ -93,7 +93,12 @@ func _middle(key: String) -> Vector3:
 
 ## Strikes `a` until they lie; true when they do.
 func _fell(a: ValleyResidents.Agent) -> bool:
+	var had := false
 	for _i in 40:
+		if had and lf.row_of(a.key).is_empty():
+			print("INFO %s got home from him" % a.key)
+			return false
+		had = had or not lf.row_of(a.key).is_empty()
 		await _before(a.pos, 1.25)
 		await _blow()
 		var r := lf.row_of(a.key)
@@ -158,6 +163,15 @@ func _run() -> void:
 	var r := lf.row_of(a.key)
 	c.gate("LK1", lf.warnings > 0 and not r.is_empty() and float(r["f"]["hp"]) == float(r["f"]["max_hp"]) and (c.v.session.deeds.log as Array).size() == log0, "the first light cut only frightens", "%s, said %s" % [_state(a.key), str(lf.said)])
 	var down := await _fell(a)
+	for _i in 4:                                 # one who lives close by is behind their door before the second cut: then it is another
+		if down:
+			break
+		a = _pick(func(r1: Dictionary) -> bool: return int(r1.get("person", 0)) == 0)
+		down = a != null and await _fell(a)
+	if a == null:
+		c.gate("LK2", false, "somebody is still out of doors")
+		quit(await c.end("LAND KILLED"))
+		return
 	var last: Dictionary = (c.v.session.deeds.log as Array).back() if not (c.v.session.deeds.log as Array).is_empty() else {}
 	var law := ValleyLaw.of(c.v.session)
 	c.gate("LK2", down and String(last.get("kind", "")) == "Assault" and int(law.town_of(int(last.get("event", 0))).sid) == int(rec["settlement_id"]), "struck down: an assault, done in this village", "%s %s" % [last.get("kind"), law.town_of(int(last.get("event", 0)))])
@@ -228,6 +242,17 @@ func _run() -> void:
 		var was := int(row.get("person", 0))
 		row["person"] = 1 if was == 0 else was
 		var lay2 := await _fell(a)
+		for _i in 4:
+			if lay2:
+				break
+			row["person"] = was
+			a = _pick(func(_r: Dictionary) -> bool: return true)
+			if a == null:
+				break
+			row = (lf.folk.figures[a.key] as SettlementCrowd.Agent).r
+			was = int(row.get("person", 0))
+			row["person"] = 1 if was == 0 else was
+			lay2 = await _fell(a)
 		await _finish(a)
 		await c.seconds(1.0)
 		c.gate("LK8", lay2 and not book.dead.has(a.key) and (bool(lf.row_of(a.key).get("wounded", false)) or book.hurt.has(a.key)), "one of the Chronicle's own is up and away with a wound", "%s, hurt %s" % [_state(a.key), book.hurt])
