@@ -14,6 +14,7 @@
 | test_lord_bodies | e92107fb | **FAIL** rc=1 | 118 | 3.5 | 0 |
 | test_defeat_frame (once more) | e92107fb | **FAIL** rc=1 | 257 | 5.0 | 0 |
 | test_sleep_frame (once more) | e92107fb | **FAIL** rc=1 | 269 | 5.2 | 0 |
+| test_lord_bodies (once more) | e92107fb | **FAIL** rc=1 | 110 | 3.5 | 0 |
 
 **test_defeat_frame** @ e92107fb (rc=1, 233 s)
 ```
@@ -39,4 +40,10 @@ FAIL DF3 no frame of the defeat or the wake over 100 ms  [longest, best of up to
 **test_sleep_frame (once more)** @ e92107fb (rc=1, 269 s)
 ```
 FAIL SF1b and the same save, section by section  [3:PLYR/0/road_life, 3:PLYR/0/spell_craft]
+```
+
+**test_lord_bodies (once more)** @ e92107fb (rc=1, 110 s)
+```
+  [FAIL] EVENT :: a clip his hall calls for never counts into how tall he is - 22 lords ["boss_barrow_king.json: guard", "boss_barrow_king.json: guard_walk", "boss_barrow_king.json: guard_side"]
+SUMMARY 378 passed, 1 failed
 ```
