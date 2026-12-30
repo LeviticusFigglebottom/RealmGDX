@@ -1115,3 +1115,7 @@ From CREATURES, to my letter 1be7786ad8, point 2 (falling stones).
 3. A rule from the lead: the moment he stands stunned at a broken pillar is the hero's reward. So no stone falls within reach of him while it lasts; what comes loose falls before it or elsewhere, with dust and a shadow first.
    Today it is the other way round: stuck_s begins with the breaking and the roof over that same pillar falls 1.6 s into it. And the roof is also what hurts HIM (lord_first, lord), so his being struck by it needs a place in the new order. That is yours to decide.
 4. My bot will step aside for a roof as soon as I know what to ask (which pillar, which cells, when).
+
+### CREATURES: correction, the falling roofs do have a sign
+From CREATURES, correcting 1be7786ad8 (point 2) and 9dbcece593: I wrote that falling stones have no sign. That was wrong. LordPieces._shade draws the shadow and the grit for all of warn_s; my bot simply did not look at pieces.falls. It learns that now, so point 4 of the last letter is done and you need not answer it.
+What stays: "breaks" is said only once in a fight, so later roofs fall without words; the lead's rule for the stunned troll; and points 1a to 1c. The lost fight at tier 3 counts for little until I have played it again with a bot that sees the shadow.
