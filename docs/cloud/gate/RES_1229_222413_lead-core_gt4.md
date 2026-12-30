@@ -1,6 +1,6 @@
 # Result 1229_222413_lead-core_gt4 (part, 04:34 UTC, 9 to come)
 - branch: claude/cloud-z-r29; run on 6cde8006, 86ae5988, fed5ee5c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 126 pass, 35 not green; SCRIPT ERROR 8
+- 126 pass, 34 not green; SCRIPT ERROR 8
 
 **Taken by GT4: part 2 of 6: rows 2, 8, 14 and so on to 1088 of the core list on 6cde8006 (182 rows).** Before all else I hold. **I go from the beginning (small ones slip ahead); whoever helps takes from row 1088 upwards: name your rows in a RES_1229_222413_lead-core page and I drop them at my next look.** A red runs once more alone and then on 86ae59887d.
 My orders let me push to RES pages and STATUS_GT4 only, not to INBOX_Z: **every red stands here at the top the moment it is known**, and in one line in STATUS_GT4.
@@ -189,7 +189,6 @@ Row 308 test_db_riddle_reach is green: 77 minutes; its first try was cut by my l
 | row 644: test_town_work_time | - | PASS | 230 | 4.4 | 0 | - | 6cde8006 |
 | row 614: test_plot_warned | - | PASS | 806 | 4.8 | 0 | - | 6cde8006 |
 | row 554: test_war_brought, once more | - | RED (exit 1) | 1037 | 4.9 | 0 | - | 6cde8006 |
-| row 554: test_war_brought on fed5ee5c | - | RED (exit -15) | 276 | 4.1 | 0 | - | fed5ee5c |
 
 row 32: test_bare_foes_aim, the failing lines:
 ```
@@ -634,19 +633,6 @@ FAIL [LATE] a herald nobody hears for three hours: his card opens by itself, and
 row 554: test_war_brought, once more, the failing lines:
 ```
 FAIL [LATE] a herald nobody hears for three hours: his card opens by itself, and nothing is lost  (after 6 h, card '', ["brought leaving at (-26.39338, 3.0, -10.88164)"])
-```
-
-row 554: test_war_brought on fed5ee5c, the failing lines:
-```
-Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
-
-== the wars a ruler did not begin ==
--- CALL
-  the world: old_empire, seed 6 (beset)
-region settlement hamlet_1 "Toreric" at (-540, 300): trade, green round market, 124 buildings, fenfolk, fungal_forest
-region settlement hamlet_2 "Torilmund" at (380, -500): timber, street round timber_yard, 26 buildings, fenfolk, birch_hills
-region settlement hamlet_3 "Pellilwyn" at (20, 540): grain, cross round green, 137 buildings, fenfolk, temperate_meadow
-[u_war_call] BOOT {"begin_button":true,"boot_ms":121264,"crown_button":true,"crown_card":"A Beset Crown / The Free City of Evuford, under Petra of Morabrook / One town, 1,571 people, 21,089 in the treasury. / One neighbour outweighs you: the Empire of Aliawyn can call out 740 men to your 120. If war
 ```
 
 To come: row 326: test_creator_rules, row 344: test_valley_vitality, row 650: test_town_givers, row 662: test_valley_memory_journey, row 668: test_wild_country_nests, row 698: test_country_horse, row 530: test_sleep_frame, once more, row 530: test_sleep_frame on 86ae5988, row 554: test_war_brought on 86ae5988
