@@ -756,12 +756,13 @@ void intent_caravan(Ctx& c) {
 // pays: half its price from the treasury, and no more than half of what lies there. They are that town's own caravan, on the caravans' road, in the caravans' time, half as long again in winter; what befalls a caravan befalls them.
 // Where no town of the realm has any to give, the ruler buys it (2026-12-30): from the nearest town of a crown it is not at war with, or of none,
 // at that town's full price, and the coin goes to its crown. In three hungry towns of ten the own realm had nothing, and nothing came at all.
-// Nothing is made: every measure leaves a barn. Loops back: a poor or lone realm sends little or nothing, a realm that feeds
+// Nothing is made: every measure leaves a barn. Loops back: a poor realm sends little or nothing, a realm that feeds
 // one town has less for its next war, and a store that stands near its fair measure again calls for no more. No draw.
 constexpr int kReliefCarts = 4;           // as many on the road to one town
 constexpr i64 kReliefEvery = 2;           // days between one load and the next: a ruler hears, writes, and wagons are found
 constexpr i64 kReliefDays = 5;            // days of the hungry town's bread in one load
 constexpr i64 kReliefFrom = 10;           // days of bread in store at which its ruler hears of it
+constexpr i64 kReserveHead = 4;           // coin a head a crown keeps by it before it pays for works (works_month): twice what worldgen gives it
 constexpr i64 kReliefUntil = 28;          // ... and at which, with what is on the way, no more is sent
 void relief_day(World& w, Tick t) {
     std::vector<std::pair<EntityId, fxl>> coming;                  // (town, grain on the way), one entry a cart
@@ -782,7 +783,7 @@ void relief_day(World& w, Tick t) {
             if (!(d.flags & SF_RELIEF) || d.besieger || (t / TICKS_PER_DAY + (i64)i) % kReliefEvery) continue;
         }
         const Faction& f = w.faction(d.owner);
-        if (!(f.flags & FF_ALIVE) || !f.leader || f.settlements.size() < 2 || f.treasury <= 0) continue;
+        if (!(f.flags & FF_ALIVE) || !f.leader || f.treasury <= 0) continue;
         const fxl a_day = fxl_mul(fxl_from_int(d.population), kPerCap[GOOD_STAPLE]);
         fxl has = d.stock[GOOD_STAPLE]; int carts = 0;
         for (auto& c : coming) if (c.first == d.id) { has += c.second; ++carts; }
@@ -828,6 +829,33 @@ void relief_day(World& w, Tick t) {
         w.events.back().subkind = RELIEF_SENT;
     }
 }
+// ---------------------------------------------------------------- what a full chest pays for (§20.26; cloud PR, 2026-12-30, by the lead's word)
+// A crown takes two in a hundred a month and spent it on hosts and on bread for the hungry, and on nothing else: in a quiet land it lay there
+// and grew for ever (free_cities: 2.8 coin a head at the start, 21 after 200 years, 28 with bread bought abroad). Now what lies over
+// the crown's reserve goes back out, a twelfth of it a month, as wages in the poorest of its towns (roads, wells, roofs), and helps there
+// as a caravan's takings do, never by more than a hundredth. The reserve is twice what a crown begins with in a new world: with once that much
+// a ruler could not pay for enough bread, and a burnt granary was made good on day 47 instead of 41 (relief_day).
+// Loops back: a poorer realm pays nothing; the more there is, the faster it goes, so it stands still at the reserve and a year's taxes. A player who rules spends his own. No draw.
+void works_month(World& w, Tick t) {
+    if (t / TICKS_PER_DAY % 30 != 0) return;
+    for (auto& f : w.factions) {
+        if (!(f.flags & FF_ALIVE) || !f.leader || f.settlements.empty() || w.is_player(f.leader)) continue;    // a player spends his own
+        const fxl reserve = fxl_mul(fxl_from_int((i64)w.realm_population(f.id) * kReserveHead), w.P.starting_wealth);
+        if (f.treasury <= reserve) continue;
+        EntityId at = 0; fx least = FX_MAX;
+        for (EntityId sid : f.settlements) {
+            const Settlement& s = w.settlement(sid);
+            if (s.population && !s.besieger && s.prosperity < least) { least = s.prosperity; at = sid; }
+        }
+        if (!at) continue;
+        const fxl wages = (f.treasury - reserve) / 12;
+        f.treasury -= wages;
+        ++w.faction_gen;
+        Settlement& s = w.settlement(at);
+        s.prosperity = fx_min(FX_ONE, fx_add(s.prosperity, fx_min(F(1, 100), fx_narrow(wages / (fxl)(1 + s.population) / 64))));
+    }
+}
+
 // The wagons are there: the grain is in the store already; the town knows whom to thank.
 void relief_came(World& w, Party& p, fxl load) {
     p.flags &= ~(u32)PTF_RELIEF;

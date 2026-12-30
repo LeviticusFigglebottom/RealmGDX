@@ -1,11 +1,13 @@
 // Relief (§20.21; economy.model=living): a town whose granary burnt is fed from its ruler's other towns, by their own carts.
 //   RL1 a burnt granary (nine tenths of the store gone): over the presets bread is back to fair (1.3 of its base) sooner than
-//       without relief, in the middle within 45 days, over 72 worlds (thirteen had met it by luck, 2026-12-30). A world counts when its
+//       without relief, in the middle within 45 days, over 180 worlds (thirteen had met it by luck, 2026-12-30). A world counts when its
 //       town would be hungry without help; one that help kept from ever being dear counts as day 0, and is left out in the second count
 //   RL2 nothing is made and nothing is free: what comes had left another barn, and the ruler paid
 //   RL3 carts lost on the road bring nothing, and hunger goes on
 //   RL4 a town of nobody's realm, or besieged, is sent nothing
 //   RL6 where the realm has nothing it is bought abroad at the full price, never from an enemy
+//   RL7 a realm of one town buys as well; and what lies over a crown's reserve is paid out: in a quiet land (Free Cities) no more coin a
+//       head after 200 years than after 60, and under 6 (it was 28; PLANTED: without the payments it is)
 //   RL5 the same world twice, and across a save with the carts on the road, is the same
 //   --plant: the relief is held off by hand; RL1 must fail.
 #include "chronicle.h"
@@ -67,7 +69,7 @@ int main(int argc, char** argv) {
     const bool plant = argc > 1 && !std::strcmp(argv[1], "--plant");
     const char* presets[] = {"old_empire", "shattered_provinces", "free_cities", "frontier_colonies", "daggerfall_classic", "dark_age"};
     std::vector<int> with, without, dear; int unsent = 0;
-    for (const char* p : presets) for (u64 s = 1; s <= 12; ++s) {
+    for (const char* p : presets) for (u64 s = 1; s <= 30; ++s) {
         const Run a = burn(p, s, !plant, false), b = burn(p, s, false, false);
         if (a.peak > 1.5) dear.push_back(a.fair);
         if (b.peak <= 1.5) continue;
@@ -123,6 +125,40 @@ int main(int argc, char** argv) {
         const fxl gain = seller ? w.faction(seller).treasury - purse[(size_t)id_index(seller)] : 0;
         const fxl full = cart ? fxl_mul(w.party(cart).cargo[GOOD_STAPLE], fx_max(1, w.settlement(w.party(cart).home).price_smoothed[GOOD_STAPLE])) : 0;
         check(cart && seller != owner && !to_enemy && (!seller || gain >= full), "RL6 with nothing in the realm, " + std::to_string(cart ? fxl_floor(w.party(cart).cargo[GOOD_STAPLE]) : 0) + " measures are bought abroad, and their crown has " + std::to_string(fxl_floor(gain)) + " for them");
+    }
+    {   // RL7: the lone town, and the coin over two centuries
+        Chronicle ch(nullptr, 1u << 30);
+        if (!make(ch, "free_cities", 2)) return 1;
+        ch.run_until(20 * TICKS_PER_YEAR + 200 * TICKS_PER_DAY, nullptr);
+        World& w = ch.world_mut();
+        EntityId lone = 0, fid = 0, cart = 0;
+        for (auto& f : w.factions) if (!lone && (f.flags & FF_ALIVE) && f.leader && f.settlements.size() > 1 && !w.settlement(f.capital).besieger) { fid = f.id; lone = f.capital; }
+        for (auto& f : w.factions) if ((f.flags & FF_ALIVE) && f.id != fid) { while (w.faction(fid).settlements.size() > 1) { const auto own = w.faction(fid).settlements; w.set_settlement_owner(own[0] == lone ? own[1] : own[0], f.id, 0); } break; }
+        w.settlement(lone).stock[GOOD_STAPLE] = 0;
+        w.faction(fid).treasury = fxl_from_int(100000);
+        for (Tick k = 0; k < 4 && !cart; ++k) { relief_day(w, w.tick + k * TICKS_PER_DAY); for (auto& q : w.parties) if ((q.flags & PTF_RELIEF) && q.goal == lone) cart = q.id; }
+        const bool bought = lone && w.faction(fid).settlements.size() == 1 && cart && w.settlement(w.party(cart).home).owner != fid;
+        auto a_head = [](const World& x) { double c = 0, n = 0; for (auto& f : x.factions) if (f.flags & FF_ALIVE) c += (double)f.treasury / FX_ONE; for (auto& s : x.settlements) n += s.population; return c / n; };
+        double at60 = 0, at200 = 0, kept = 0;
+        for (u64 s = 1; s <= 4; ++s) {
+            Chronicle c(nullptr, 1u << 30);
+            if (!make(c, "free_cities", s)) return 1;
+            c.run_until(60 * TICKS_PER_YEAR, nullptr); at60 += a_head(c.world()) / 4;
+            c.run_until(200 * TICKS_PER_YEAR, nullptr); at200 += a_head(c.world()) / 4;
+        }
+        {   // planted: every month the wages lie in the chest again, as if nobody had been paid
+            Chronicle c(nullptr, 1u << 30);
+            if (!make(c, "free_cities", 1)) return 1;
+            for (i64 d = 30; d <= 100 * 360; d += 30) {
+                c.run_until(d * TICKS_PER_DAY - 1, nullptr);
+                std::vector<fxl> wages; for (auto& f : c.world().factions) wages.push_back(std::max<fxl>(0, f.treasury - fxl_mul(fxl_from_int((i64)c.world().realm_population(f.id) * 4), c.world().P.starting_wealth)) / 12);
+                c.run_until(d * TICKS_PER_DAY + 1, nullptr);
+                for (size_t i = 0; i < wages.size(); ++i) if (c.world().factions[i].flags & FF_ALIVE) c.world_mut().factions[i].treasury += wages[i];
+            }
+            kept = a_head(c.world());
+        }
+        char b[200]; std::snprintf(b, sizeof b, "RL7 a realm of one town buys too; coin a head %.1f after 60 years, %.1f after 200 (planted, nobody paid: %.1f after 100)", at60, at200, kept);
+        check(bought && at200 < 6 && at200 <= at60 * 1.25 && kept > 6, b);
     }
     {   // RL3: every cart is robbed on its way
         const Run a = burn("old_empire", 4, true, false), r = burn("old_empire", 4, true, true);
