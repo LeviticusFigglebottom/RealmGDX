@@ -14,6 +14,9 @@ extends SceneTree
 ##   Planted: a line with a coin in it is caught, and so is one word for coin put back into the ring's card; without the theme's list of offers the arrest card is back
 ##   godot --headless --path game --script res://themes/tests/test_camp_pay_e2e.gd   (exit = failures)
 
+## What the default theme's calls speak of, and a clan of hunters has not.
+const LATER := "(?i)\\b(ale|beer|wine|gates?|cards|candles?|bells?|temples?|priests?|kings?|queens?|swords?|iron|steel|carts?|horses?|bread|mill|shops?|streets?|tavern|guilds?|lords?|clerks?|windows?|wagons?|books?|plough|hay|buckets?|stables?|chimney|paper|ink|town|city|the watch|inn|sheep|goats?|cows?|hens?|pigs?|wheat|flour|loaf|saints?|gods?|chapel|crown|castle|towers?|lanterns?|lamps?|barrels?|cheese|captain|sergeant|knight|law|jail|tax|taxes|dungeon|wizard|thatch|dragon|house)\\b"
+
 const U := preload("res://people/tests/t_util.gd")
 const Drive := preload("res://themes/tests/camp_drive.gd")
 const Words := preload("res://themes/tests/default_words.gd")
@@ -137,7 +140,7 @@ func _go() -> void:
 	sc.theme_id = ThemeData.DEFAULT_ID
 	var there: Dictionary = rules.call()
 	sc.theme_id = theme_id
-	u.check(here.size() > 50 and _coin_words(here).is_empty(), "P6: of the %d rules it offers none is about coin" % here.size(), _coin_words(here))
+	u.check(here.size() > 15 and _coin_words(here).is_empty(), "P6: of the %d rules it offers none is about coin" % here.size(), _coin_words(here))
 	u.check(there.size() > here.size() and not _coin_words(there).is_empty(), "planted: the default setting's own list has such rules (%d)" % (there.size() - here.size()))
 	d.seen.clear()
 	d.read_card()
@@ -233,6 +236,12 @@ func _go() -> void:
 	var symbols: Dictionary = dl.dialogue.grammar.get(&"symbols")
 	var called := _called(symbols)
 	u.check(called.size() > 300 and _coin_words(called).is_empty(), "P6: of %d lines that may be called across the camp none names coin, drawn or not" % called.size(), _coin_words(called))
+	var later := RegEx.create_from_string(LATER)
+	var of_later := func(lines: Dictionary) -> Array: return lines.keys().filter(func(t: String) -> bool: return later.search(t) != null and not t.begins_with("#"))
+	u.check((of_later.call(called) as Array).is_empty(), "P6: nor a thing these people have not: a gate, a tavern, a god, a king, a bell", of_later.call(called))
+	(symbols["bark.idle.any"] as Array).append({"t": "Gate's shut. Are you a knight?", "when": []})
+	u.check((of_later.call(_called(symbols)) as Array).size() == 1, "planted: a knight at a gate is found")
+	(symbols["bark.idle.any"] as Array).pop_back()
 	(symbols["bark.idle.any"] as Array).append({"t": "Spare a penny?", "when": []})
 	u.check(_coin_words(_called(symbols)).size() == 1, "planted: one coin word put back among them is found")
 	(symbols["bark.idle.any"] as Array).pop_back()

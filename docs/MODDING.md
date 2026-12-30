@@ -438,6 +438,12 @@ document. The worked example is `tools/mod_lint/examples/shore_traders`: no code
 | what people say of their own days | the same file | `chat[]` (`who`, `when`, `text`, `bark`): their work, the weather, the night, one another |
 | what the clan has put by | the same file | `store` (`start`, `max`, `words`); ends and acts change it with `"store": n`; `{store}` in a text is the word for it |
 | what each morning brings | the same file | `mornings[]` (`when`, `once`, `store`, `flags`, `line`): what is eaten, what the weather takes, who comes home |
+| a thing put into his hands | an act, an end or a morning | `"gear": [["wpn.thrown.javelin", {"plain": true, "name": "throwing-spear"}]]`; `plain` is made without a forge |
+| a place that is found | `themes/<theme>/structures/world_sites.json` | `sites[].found` {`m`, `line`, `flags`}: told once when he first comes that near; `found:<site>` is a flag |
+| what a beast he brings down is worth | the same file | `quarry.kinds.<wolf or stag>`: `names`, `prompt`, `give`, `gear`, `minutes`, `flags`, `lines`, `all` (when the last has fallen); `quarry.back_days`. `felled:<kind>` is a flag |
+| what follows a blow or a killing | `themes/<theme>/quests/work.json` | `wrongs.Assault`, `wrongs.Kill`: `flags`, `line` ({name}). `no_work` on a site: a condition while its keeper asks for nothing |
+| what hangs in a low doorway | `themes/<theme>/structures/ops.json` | `door_hide` (a role) beside `door` of a cone or a dome; without it a player may push in and be caught |
+| the sounds of a trade, the bell | `themes/<theme>/overrides/audio/people.json` | the game's `audio/people.json`, row by row |
 | the camp's feasts and small days | `themes/<theme>/cultures/<culture>.json`, `_observances.json` | `holidays.<id>.name`; with `"layer": "over_default"` a theme names only what it changes |
 
 `when` reads the player's own days: `{"has": [flags], "not": [flags], "any": [flags], "days": {flag: n}, "until": {flag: n},
