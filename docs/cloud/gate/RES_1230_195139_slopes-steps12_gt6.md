@@ -4,6 +4,11 @@
 
 taken by GT6: suites test_work_free_notch, test_step_slopes, 19:54 UTC. **What is not named here is free.**
 
+`test_work_free_notch` on c24dfa19: 3 red, all WF1, against free10 (GT13, 1230_194750):
+- the player: the same ways out as there, [1, 3, 5, 7] with a lip of 0.80 and [1, 2, 3, 5, 6, 7] with 0.95; nothing gained or lost.
+- **a townsman gets out of 5 of 9, where free10 had 8 of 9:** the second of each three (notches 0, 1 and 2 with way 1) went from 8.49 m to 0.50, 0.45 and 0.32 m. Notch 0 way 2 stays held on both (0.78 m).
+- WF4 and both rows "planted: without it he is held there", red on free10, are green here.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_work_free_notch [--fixed-fps 60] | c24dfa19 | **FAIL** rc=1 | 84 | 3.3 | 0 |
