@@ -1,4 +1,4 @@
-# Result 1230_idle_z-r29-full_gt8 (41 answered, 6 to come, 30 December 06:44 UTC, by GT8)
+# Result 1230_idle_z-r29-full_gt8 (41 answered, 6 to come, 30 December 06:45 UTC, by GT8)
 - branch: claude/cloud-z-r29@11fb704d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
 **Taken by GT8.** Running: test_playable_wave2_wiring, test_playable_wave3_wiring. Waiting: test_playable_slice_release, test_playable_wave4_wiring, test_playable_wave5_integrated, test_playable_world_wiring.
@@ -14,6 +14,7 @@
 - **test_wild_country_places is green here:** the prompts at the cairn and the farmstead, missing on 6cde8006, are back.
 - **test_overhaul_p6b_live_combat: OLD.** P6B-03, one SubViewport where none is wanted: on the lead's list of 29 December.
 - test_pages_after_load PG2: two of ten pages read otherwise on their first opening than bound anew: the map says "The roads are deep in mud: 4.0 hours, where 3.5 would do", the character page "Health: 100 of 100" and then "You are soaked.": the weather comes to the page late. Red in the first run, green in the second and on 86ae59887d: it turns with the weather of the moment, no verdict that it is new.
+- **test_out_of_the_water: OLD.** OW4, OW6 (cloth at 2 places, plate at 1) and OW8 in the same words on 25 December (1225_162118 by GT3 and GT10, OW8 in many more). Not run again on 86ae59887d.
 
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
 |---|---|---|---|---|---|
