@@ -586,6 +586,17 @@ static func layer_with(rel: String) -> Dictionary:
 	return {}
 
 
+## The packs that are on, in load order: [{id, title, files: {path under data/: ...}}].
+static func pack_layers() -> Array:
+	_ensure()
+	var out: Array = []
+	for layer_v: Variant in _layers:
+		var layer := layer_v as Dictionary
+		if String(layer["kind"]) == "pack":
+			out.append({"id": String(layer["id"]).trim_prefix("pack:"), "title": String(layer.get("title", "")), "files": layer["files"]})
+	return out
+
+
 ## [{order, kind, id, priority, version, files}], core first.
 static func layers() -> Array:
 	_ensure()

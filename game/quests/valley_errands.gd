@@ -440,6 +440,7 @@ func town_rows() -> Array:
 ## draw (another save). Rows somebody has taken stay until they are done or due; an overdue one is closed in the journal.
 func refresh() -> void:
 	_tend_asked()
+	_tend_asleep()
 	var s := session
 	if s == null or s.get(&"chronicle") == null or s.get(&"quest_board") == null or not s.has_method(&"price_board") or _rules().is_empty():
 		return
@@ -744,6 +745,26 @@ func sequel(slot: int, key: String, late := 0) -> Dictionary:
 					"title": String(r["title"]), "way": String(w["id"])}
 			return {"id": String(r["id"]), "who": String(a["who"]), "text": named(String(a["text"]), st), "title": String(r["title"]), "way": String(w["id"])}
 	return {}
+
+
+## An errand in the journal that no row here knows came with a mod that is off now: it waits, and the journal says so. With the
+## mod on again it has its own words back and goes on.
+func _tend_asleep() -> void:
+	var s := session
+	if s == null or s.quest_log == null:
+		return
+	rows()
+	var asleep := words("asleep")
+	for slot: int in s.quest_log.slot_ids():
+		for e: Dictionary in s.quest_log.get_entries(slot, "active"):
+			var qid := String(e.get("quest_id", ""))
+			if String(e.get("quest_kind", "")) != QUEST_KIND or not is_errand_quest(qid):
+				continue
+			var r := row(qid.trim_prefix(ERRAND_PREFIX))
+			if r.is_empty():
+				s.quest_log.set_objective(slot, qid, asleep)
+			elif String(e.get("objective", "")) == asleep:
+				s.quest_log.set_objective(slot, qid, String(quest_of(r)["surfaces"]["objective"]))
 
 
 ## Once a day: an errand left too long is over; what came of one is sent after him when he has not been by to hear it.
