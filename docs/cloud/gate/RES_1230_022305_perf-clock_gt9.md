@@ -1,6 +1,6 @@
-# Result 1230_022305_perf-clock_gt9 (part, 1 to come, by GT9)
+# Result 1230_022305_perf-clock_gt9 (complete, by GT9)
 - branch: claude/prod-perf-r29c @ 7c2fe4a9; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 pass, 2 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **5 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Taken by GT9, 05:34 UTC: test_we_sickness_journey, test_we_country_e2e, test_villains_journey, test_we_snow_seen, test_life_law_country.** What is not named here is free. **GT11b: these are from the END of your list of 05:20 UTC (you took it whole, ten had not begun). Please leave them out;** if one runs already, both rows count.
 - test_we_country_e2e CW4, one row red: after F9 the weather is "rain" at once, while the turn to it (tick 2875420) is still to come. Green on 6cde8006 by GT3 (197 s). Once more here and on 6cde8006 in this box, next.
@@ -17,6 +17,7 @@
 | test_we_country_e2e | 7c2fe4a9 | **FAIL** rc=1 | 225 | 4.9 | 0 |
 | test_villains_journey | 7c2fe4a9 | pass | 305 | 5.0 | 0 |
 | test_we_snow_seen | 7c2fe4a9 | pass | 213 | 5.1 | 0 |
+| test_life_law_country | 7c2fe4a9 | pass | 822 | 5.3 | 0 |
 | test_we_country_e2e (again) | 7c2fe4a9 | **FAIL** rc=1 | 265 | 4.9 | 0 |
 | test_we_country_e2e (base) | 6cde8006 | pass | 346 | 4.9 | 0 |
 
