@@ -6,7 +6,7 @@ extends "res://scenes/valley/n/tests/test_n_known_e2e.gd"
 ##   CW3 WED      the next morning before all the village: the prompt names the place, the card, the vows; the one store knows them as wed
 ##   CW4 KEPT     after F5 and F9 the talk with husband or wife has "Our family"; nobody else is to be courted
 ##   CW5 CHILD    in the days after a child is born to them, or taken in where husband or wife is old
-## Planted: N_COUNTRY_PLANT=couples (nobody asks who is wed): CW1 red
+## Planted: N_COUNTRY_PLANT=couples (nobody asks who is wed): CW1 red. =young, with seed=2 (the row is offered to one of 22 who then refuses for being no adult): CW1 red
 ##   godot --headless --path game --script res://scenes/valley/n/tests/test_n_country_family_e2e.gd [-- seed=1]
 
 var vf: ValleyFamily = null
@@ -137,7 +137,9 @@ func _play() -> void:
 			wrong.append(a.name)
 		if offered and not is_wed and love == "":
 			var r := await pick("family:court")
-			if String(r.get("outcome", "")) == "refused":
+			if not rows().has("family:walk") and String(r.get("outcome", "")) != "refused":
+				wrong.append("%s, offered and then turned away: %s" % [a.name, str(r.get("lines", [])).left(120)])
+			elif String(r.get("outcome", "")) == "refused":
 				not_looking += 1
 			else:
 				love = a.key

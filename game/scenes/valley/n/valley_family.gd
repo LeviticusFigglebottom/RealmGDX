@@ -708,7 +708,7 @@ func decorate_talk(talk: ResidentTalk, resp: Dictionary, npc: int, opening: bool
 
 # ------------------------------------------------------------------ the country's towns (docs/cloud/n/reach/country_family.md)
 
-## Tests only: "couples": nobody asks who is wed already.
+## Tests only: "couples": nobody asks who is wed already. "young": a grown son or daughter is asked, and answers as a child would.
 static var planted := ""
 
 
@@ -725,7 +725,15 @@ func person_of(talk: ResidentTalk) -> int:
 		return talk.talking
 	var tw := town_of(talk.talking_key)
 	var a := SettlementTalk.crowd_of(host).agent(talk.talking_key) if tw != null else null
-	return ValleyLawLife.of(host).towns_of(host).enrol(_store(), tw, a.r) if a != null else 0
+	if a == null:
+		return 0
+	var id := ValleyLawLife.of(host).towns_of(host).enrol(_store(), tw, a.r)
+	# A grown son or daughter counts as young in a town's cast up to twenty-four; whoever is of an age to wed is grown to the family's rules.
+	if free_to_wed(tw.cast, a.r) and planted != "young":
+		var ex: Dictionary = (_store().get(&"extra") as Dictionary).get(id, {})
+		if String(ex.get("age_band", "")) == "youth":
+			ex["age_band"] = &"adult"
+	return id
 
 
 ## Whether Person `id` is one that somebody courts or is wed to: ValleyLawTowns may not forget them.
