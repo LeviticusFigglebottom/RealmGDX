@@ -129,8 +129,42 @@ func let_go(_result: String) -> void:
 ## Before anybody has come: how he is there, or is not.
 func _waits(_saved: Dictionary) -> void:
 	arriving = "still"
+	_stands_far(live.boss_rec())
 	_show(live.boss_rec(), "pillar")
 	live.boss_rec()["db_seated"] = true
+
+
+const FAR_MORE_M := 3.0                  # so much more than the reach at which he wakes lies between the door and him
+
+## He stands across the hall from the door, not beside it: else he wakes as one comes in, and nobody has taken him for a pillar.
+func _stands_far(rec: Dictionary) -> void:
+	var door := _door_cell()
+	if live.best.paths == null or not door.is_finite():
+		return
+	var want := (float((H.get("arrival", {}) as Dictionary).get("near", 9.0)) + FAR_MORE_M) / S
+	if (rec.cell as Vector3).distance_to(door) >= want:
+		return
+	var mid := live.best.world_to_cell(live._centre_world())
+	var on := ((mid - door) * Vector3(1, 0, 1)).normalized()
+	var got := Vector3.INF
+	for k: float in [120.0, 96.0, 72.0, 48.0, 24.0, 0.0]:
+		for side: float in [0.0, 40.0, -40.0]:
+			var c := live.best.paths.roomy(mid + on * k + on.rotated(Vector3.UP, PI * 0.5) * side, live.best._wide(rec))
+			if c.is_finite() and in_hall(c) and pieces.standing().all(func(id: String) -> bool: return _middle(id).distance_to(c) > 32.0) \
+					and (not got.is_finite() or c.distance_to(door) > got.distance_to(door)):
+				got = c
+	if got.is_finite() and got.distance_to(door) > (rec.cell as Vector3).distance_to(door):
+		rec.cell = got
+		rec.home = got
+		live.best._face(rec, live.best.cell_to_world(door))
+
+
+## Where one comes into his hall, in cells; INF when the plan does not say.
+func _door_cell() -> Vector3:
+	if (live.plan.get("levels", []) as Array).is_empty():
+		return Vector3.INF
+	var tree := SiteMission._tree(SiteMission.graph(live.plan), String((live.plan.levels[0] as Dictionary).entry))
+	return SceneParts._door(live.plan, live.built, tree, String(live.card.room))
 
 
 # ------------------------------------------------------------------ what the save knows
