@@ -1,14 +1,15 @@
-# Result 1230_180058_slopes-edge4_gt14 (part, 5 to come, 18:25 UTC, by GT14)
+# Result 1230_180058_slopes-edge4_gt14 (part, 4 to come, 18:28 UTC, by GT14)
 - branch: claude/prod-slopes-falls @ 853849735; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
-- **1 pass, 1 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 0
+- **2 pass, 1 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 0
 
-**Taken by GT14, still to come:** test_river_fall, test_landmarks_dry, test_water, test_plants_in_place, test_falls_rim (again, alone). What is not named is free.
-Running now: test_river_fall
+**Taken by GT14, still to come:** test_landmarks_dry, test_water, test_plants_in_place, test_falls_rim (again, alone). What is not named is free.
+Running now: test_landmarks_dry, test_water
 
 | suite | commit | verdict | exit | seconds | peak MB | SCRIPT ERROR | leak lines | beside at start |
 |---|---|---|---|---|---|---|---|---|
 | test_falls_rim | 85384973 | **red** | 1 | 148 | 4369 | 0 | 0 | 2 |
 | test_region_callers | 85384973 | pass | 0 | 134 | 4214 | 0 | 0 | 1 |
+| test_river_fall | 85384973 | pass | 0 | 170 | 4020 | 0 | 0 | 1 |
 
 test_falls_rim  (85384973):
 ```
