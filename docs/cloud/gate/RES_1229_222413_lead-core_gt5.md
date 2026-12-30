@@ -6,6 +6,7 @@
 - **RED, OLD, row 177 test_pack_dungeon_e2e, DK1:** red twice on 6cde8006 and in the same words on 86ae5988. The region gives no place of a kind the test looks for (slot -1), so the rest of its row is not tried; not of this build.
 - **RED ONCE, OLD, row 201 test_text_fit_world_cards:** red once and green once on 6cde8006, red with the same words and numbers on 86ae5988. On the notice board 'Bounty warrant · Open' is 2 px too wide (196 of 194) at 914x514, at every text size; presumably it shows only when such a writ hangs there. Small, for the interface lane: a little more room or a shorter word.
 - **RED, OLD, row 297 test_site_content, SC1: 8 of 2352 dungeon plans fall short:** a missing ring in 7 (1 delve, 6 deep_delve; all in smugglers_cove), a missing hidden thing in 1 deep_delve. SC2 green. 86ae5988 gives the same 8 of 2352.
+- **RED, KNOWN SINCE 25 DECEMBER, row 351 test_valley_town_voices, TV3:** the same four fire barks and the same words as on batch 9 (9ea60e94, RES_1225_111441_z-b9-core_gt4, where GT4 has the cause): the passers-by have four lines about a fire and then are silent. 86ae5988 runs to make sure.
 - branch: claude/cloud-z-r29 @ 6cde8006; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
 | suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
