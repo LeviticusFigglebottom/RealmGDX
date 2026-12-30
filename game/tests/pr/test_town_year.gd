@@ -71,11 +71,13 @@ func _go() -> void:
 	e3.join(0)
 	var said: Array = []
 	var seen := {}
+	var full := false                       # a neighbour says the first name alone
 	for k in 150:                                             # five days at a time, two years
 		c.call(&"run_to_tick", int(c.call(&"get_tick")) + 5 * 1440)
 		e3.day = int(c.call(&"get_tick")) / 1440
 		for r: Dictionary in TownYear.rows(c, home, e3.day):
 			seen[r["id"]] = r["kind"]
+			full = full or String(r["who"]).contains(" of ") or String(r["with"]).contains(" of ")
 		var t := TownYear.line(e3, 0, c, home)
 		if t != "":
 			said.append(t)
@@ -85,6 +87,6 @@ func _go() -> void:
 		var kinds := {}
 		for k: Variant in seen.values():
 			kinds[k] = int(kinds.get(k, 0)) + 1
-		u.check(ok and said.size() >= 20 and (kinds.has("hearth") or kinds.has("wed")) and kinds.has("cradle") and (kinds.has("old") or kinds.has("grown")) and not said.any(func(t: String) -> bool: return t.contains("{") or t.contains(" of B") or t.length() > 160),
-			"TY04 a real town's year is told", [said.size(), kinds, said.filter(func(t: String) -> bool: return t.contains("{") or t.contains(" of B") or t.length() > 160), said.slice(0, 5)])
+		u.check(ok and not full and said.size() >= 20 and (kinds.has("hearth") or kinds.has("wed")) and kinds.has("cradle") and (kinds.has("old") or kinds.has("grown")) and not said.any(func(t: String) -> bool: return t.contains("{") or t.length() > 160),
+			"TY04 a real town's year is told", [said.size(), kinds, said.filter(func(t: String) -> bool: return t.contains("{") or t.length() > 160), said.slice(0, 5)])
 	quit(u.finish())
