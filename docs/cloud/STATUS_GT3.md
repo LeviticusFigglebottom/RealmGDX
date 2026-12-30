@@ -1204,3 +1204,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 15:24 UTC: GT3 takes of 1230_152319_motion (02de63bf): test_take_seat test_every_script_loads. Results in RES_1230_152319_motion_gt3.md.
 - 2026-12-30 15:25 UTC: GT3 takes of 1230_152314_motion (02de63bf): test_cloak_statures test_cloak_falls test_swim_pose test_seated_arms test_fear_acts test_person_acts test_person_foe. Results in RES_1230_152314_motion_gt3.md.
 - 2026-12-30 15:25 UTC: GT3 takes of 1230_152319_motion (02de63bf): test_take_seat test_every_script_loads. Results in RES_1230_152319_motion_gt3.md.
+- 2026-12-30 15:25 UTC: GT3 takes of 1230_152459_nature (37bdb7b0): test_plants_in_place test_biome_flora. Results in RES_1230_152459_nature_gt3.md.
