@@ -188,6 +188,7 @@ var last_enemy_attack_event: Dictionary = {}
 var _downed_t := -1.0
 const UP_AFTER_FALL := 0.4       # his health when he is back on his feet
 var _revive_grace_t := 0.0
+var _grace_told := false        # he has read that they let him be; he reads its end too
 ## Cloud T config: what the hero wakes to after being downed (ValleyDefeat; the journey's defeat rules).
 var defeat_plan: Dictionary = {}
 var last_defeat: Dictionary = {}
@@ -1917,6 +1918,8 @@ func _plan_defeat() -> void:
 	var vk := StringName(_down_info.get("victor_kind", &"bandit"))
 	defeat_plan = _ValleyDefeat.resolve(vk, traits, ov, maxi(coin, 0), hash([valley_seed, local_slot, _defeat_seq]))
 	defeat_plan = ValleyCaptive.plan(self, defeat_plan)
+	if not _in_dungeon:
+		defeat_plan = ValleyLawLife.taken_plan(self, attacker as Object, defeat_plan)      # the watch, over a crime of his: the cell
 	_down_info = {}
 	if session != null and session.game_session != null:
 		session.game_session.before_save = _settle_in_save
@@ -2006,6 +2009,24 @@ func _foes_stand_down() -> void:
 		combat_encounters.stand_down()
 
 
+## With a foe at him he reads why nobody strikes him, and when that is over.
+const GRACE_FOE_M := 14.0
+
+func _tell_grace() -> void:
+	if hud == null or _downed_t >= 0.0 or on_the_road:
+		return
+	if _revive_grace_t <= 0.0:
+		if _grace_told:
+			hud.show_toast(ScreenWords.w("valley.living.the_grace_is_over"))
+		_grace_told = false
+	elif not _grace_told and _revive_grace_t > 1.0:
+		for r: Dictionary in _lock_on_candidates(local_slot):
+			if bool(r.get("hostile", true)) and bool(r.get("aggro", true)) and (r.get("pos", Vector3.INF) as Vector3).distance_to(player_actor.global_position) < GRACE_FOE_M:
+				_grace_told = true
+				hud.show_toast(ScreenWords.w("valley.living.they_let_you_be"))
+				return
+
+
 func _rise_from_defeat(plan: Dictionary) -> void:
 	_foes_stand_down()                     # while he is still among them: they are asked for by where he stands
 	if not _in_dungeon:
@@ -2029,6 +2050,10 @@ func _rise_from_defeat(plan: Dictionary) -> void:
 		ValleyCaptive.of(self).begin(self)     # tied up in the camp of those who felled him (valley_captive.gd)
 		_revive_grace_t = DEFEAT_WAKE_GRACE_S
 		last_defeat["woke"] = "held"
+		last_defeat["woke_at"] = player_actor.global_position
+	elif StringName(last_defeat.get("outcome", &"")) == &"taken" and ValleyLawLife.of(self) != null and ValleyLawLife.of(self).taken(self, String(last_defeat.get("guard", ""))):
+		_revive_grace_t = DEFEAT_WAKE_GRACE_S
+		last_defeat["woke"] = "cell"
 		last_defeat["woke_at"] = player_actor.global_position
 	else:
 		_wake_clear_of_foes()
@@ -4257,6 +4282,7 @@ func action_quick_load(quiet := false) -> Dictionary:
 		_bind_hud_orchestrator()
 		apply_live_weather_to_scene()
 		if hud != null:
+			hud.forget_toasts()
 			hud.show_toast(ScreenWords.w("valley.living.journey_restored"))
 	else:
 		if not quiet:
@@ -5976,6 +6002,9 @@ func _tick_live_combat(dt: float) -> void:
 		_revive_grace_t = 0.5                 # nobody strikes a hero who cannot see him for the card
 	if _revive_grace_t > 0.0:
 		_revive_grace_t = maxf(0.0, _revive_grace_t - dt)
+		if _downed_t < 0.0 and not on_the_road and player_actor.fsm != null and (player_actor.fsm.is_attack() or player_actor.fsm.state == ActionFSM.State.SHOVE):
+			_revive_grace_t = 0.0             # whoever strikes is in the fight again: nobody fights untouchable
+		_tell_grace()
 
 	# Tick the encounters (frozen during hit-stop: both sides hold the frame).
 	if not _in_dungeon and combat_encounters != null and is_instance_valid(combat_encounters):

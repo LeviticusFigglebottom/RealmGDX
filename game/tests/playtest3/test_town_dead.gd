@@ -68,6 +68,14 @@ func _look(at: Vector3) -> void:
 	v.player_ctrl.cam_pitch = -atan2(eye.y - at.y, maxf(Vector2(at.x - eye.x, at.z - eye.z).length(), 0.2))
 
 
+## The watch has had its due for what was done so far: the arrest card, which holds his hands, is away.
+func _answered() -> void:
+	ValleyLaw.of(v.session).answer_all(0)
+	if v._deeds_presenter() != null and v._deeds_presenter().is_card_open():
+		v._deeds_presenter().close_card()
+	await _physics(4)
+
+
 ## Where they lie: the middle of the body, which is not where their feet stood.
 func _lies(a: ValleyResidents.Agent) -> Vector3:
 	var f: Dictionary = tf.row_of(a.key).get("f", {})
@@ -88,6 +96,19 @@ func _blow() -> void:
 		await _physics(1)
 		if v.player_actor.fsm.state == ActionFSM.State.IDLE:
 			break
+
+
+func _cuts(a: ValleyResidents.Agent, n: int) -> void:
+	for i in n:
+		if not _lives(a.key):
+			return
+		await _before(_lies(a))
+		var f: Dictionary = tf.row_of(a.key).get("f", {})
+		await _blow()
+		var b := f.get("actor") as RigActor
+		if _lives(a.key) and is_instance_valid(b):
+			print("INFO cut %d: state %s, mortal %s, down %.1f s, fight %s, meant %s, off his view %s, cuts %d, he is %.2f m from them, the swing met %s" % [i + 1, f["state"], b.get(&"mortal"), b.downed_t, tf._in_a_fight_now(v.player_actor), f.get("meant"), v.player_ctrl._fallen_off(b), b.finish_cuts,
+				v.player_actor.global_position.distance_to(_lies(a)), str({"hit": v.last_melee_swing.get("hit"), "whom": v.last_melee_swing.get("target_id", v.last_melee_swing.get("targets"))}).left(200)])
 
 
 ## `a` struck down by his own blows; true when they lie there.
@@ -292,6 +313,14 @@ func _after() -> void:
 	ok("TD5", not body.is_empty() and a.phase == ValleyResidents.PH_INDOORS and (a.rig == null or not a.rig.visible), "one body, and no figure of theirs in the town", a.phase)
 	if body.is_empty():
 		return
+	for _i in 40:                    # whoever is at his heels has given up first: while they are, the key is the fight's and the prompt says nothing
+		var chase: Array = tf.rows.values().filter(func(r: Dictionary) -> bool: return bool(r["f"]["aggro"]))
+		tf._blow_at = -1000.0        # (and the watch with its warrant finds no fight to step into)
+		if chase.is_empty():
+			break
+		for r: Dictionary in chase:
+			r["last_at"] = -1000.0
+		await _physics(10)
 	var at: Vector3 = body["pos"]
 	await _beside_the_box(body)
 	var said := v.interact_prompt()
