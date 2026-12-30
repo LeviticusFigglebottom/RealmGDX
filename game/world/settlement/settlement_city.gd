@@ -703,6 +703,9 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 				feet[bt] = r["bodies"][bt]
 		r = r.duplicate()
 		r["footprints"] = feet
+	var seat := SeatPlan.here(r, tier, culture, bool((pf.get("facts", {}) as Dictionary).get("seat", false)))            # cloud CT: a realm's seat has its people's own ground, not the common ward
+	if seat == "small" and not is_town:
+		r = SeatPlan.on_bodies(r, culture)
 	cx.r = r
 	cx.smooth = not small                      # one level ground, its own streets
 	cx.rows = is_town                          # houses wall to wall
@@ -772,11 +775,10 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	if small:
 		var cr0 := float((r["centres"][String(pf["centre"])] as Dictionary).get("radius", 9.0))
 		sq = [cr0, cr0 * 0.8]                      # its green, well or yard, as large as what stands on it
-	var seat := SeatPlan.here(r, tier, culture)            # cloud CT: a realm's seat has its people's own ground, not the common ward
-	if seat:
+	if seat != "":
 		tr = tr.duplicate()
 		tr["compounds"] = (tr.get("compounds", []) as Array).filter(func(x: Variant) -> bool: return not ["castle", "palace_court"].has(String(x)))      # theme-lint: ok (ids of the rules)
-	var comp: Array = [SeatPlan.compound(r, culture, work)] if seat else []
+	var comp: Array = [SeatPlan.compound(r, culture, work, seat == "small")] if seat != "" else []
 	comp.append_array(_compounds(r, tr, cplan, work, cr, tier, homes_n))
 	if is_town and float((cr.get("gap_m", [0.4]) as Array)[0]) >= 1.0:
 		tr = tr.duplicate()                        # a people whose houses stand apart

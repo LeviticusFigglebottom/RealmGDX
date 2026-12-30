@@ -3,13 +3,16 @@ extends RefCounted
 ## The seat of a realm, one a people (cloud CT, docs/cloud/ct/SEATS.md; data/themes/<theme>/lands/seats.json): its own line of wall, its
 ## own hall, and who rules, advises, guards, prays and keeps stores in which house. It is laid as a compound of SettlementCity in a
 ## capital, in place of the common castle ward and palace court, where a country's rules have "seats" (over()); old journeys have none.
+## Where a small realm's ruler lives in a village or a town (the Chronicle's fact "seat", SettlementPlanner.facts_from), its people's small
+## seat stands there: hall, guard and store in one ring.
 ##
 ## The record of such a place has in rec["compounds"] a row {id: "seat", rect, rot, seat: <people>, serves: {rule: building id, ..},
 ## arms: [[Vector2, quarter turns], ..], gates: [[Vector2, dir], ..], walls: its own pieces, as in rec["walls"]}. Tests: test_seats; the data: tools/town_life/seats_lint.py.
 
 const TABLE := "lands/seats.json"
 const ID := "seat"
-const TIER := "capital"
+const GREAT := ["capital", "metropolis", "city"]
+const SMALL := ["town", "village"]
 
 ## Tools and tests only: every country has them, whatever its number.
 static var tool_on := false
@@ -23,7 +26,7 @@ static func table() -> Dictionary:
 ## What a country with seats has over the settlement rules.
 static func over() -> Dictionary:
 	var t := table()
-	return {} if t.is_empty() else {"seats": {"relief_m": t["relief_m"], "peoples": t["seats"]}}
+	return {} if t.is_empty() else {"seats": {"relief_m": t["relief_m"], "peoples": t["seats"], "small": t["small"]}}
 
 
 static func on(r: Dictionary) -> bool:
@@ -35,28 +38,49 @@ static func laid_over(r: Dictionary) -> Dictionary:
 	return r if on(r) else r.merged(over(), true)
 
 
-static func of(r: Dictionary, culture: String) -> Dictionary:
-	return ((r.get("seats", {}) as Dictionary).get("peoples", {}) as Dictionary).get(culture, {})
+## This people's seat, great or small (what the small one does not say is as in the great one); {} where the country has none.
+static func of(r: Dictionary, culture: String, small := false) -> Dictionary:
+	var out: Dictionary = ((r.get("seats", {}) as Dictionary).get("peoples", {}) as Dictionary).get(culture, {})
+	if not small or out.is_empty():
+		return out
+	out = out.duplicate()
+	for k: String in ["inner", "tower", "props"]:
+		out.erase(k)
+	return out.merged(r["seats"]["small"][culture], true)
 
 
-## Whether this place is a realm's seat and laid as one.
-static func here(r: Dictionary, tier: String, culture: String) -> bool:
-	return tier == TIER and not of(r, culture).is_empty()
+## Which seat this place is laid with: "great", "small", or "" where it is none. A place the Chronicle plans as a capital is one, and any
+## other from a village up where it says that a realm's ruler sits there (`told`).
+static func here(r: Dictionary, tier: String, culture: String, told: bool) -> String:
+	if of(r, culture).is_empty() or not (told or tier == "capital"):
+		return ""
+	return "great" if tier in GREAT else "small" if tier in SMALL else ""
 
 
 ## Every body the seats may raise (they need a footprint).
 static func types(r: Dictionary) -> Array:
 	var out: Array = []
-	for seat: Dictionary in ((r.get("seats", {}) as Dictionary).get("peoples", {}) as Dictionary).values():
+	var s: Dictionary = r.get("seats", {})
+	for seat: Dictionary in (s.get("peoples", {}) as Dictionary).values() + (s.get("small", {}) as Dictionary).values():
 		for it: Array in seat["items"]:
 			out.append(String(it[0]))
 		out.append_array((seat["forms"] as Dictionary).values())
 	return out
 
 
+## In a village a house stands on a lot with room round it; those of the seat stand on their own bodies there too, within one ring.
+static func on_bodies(r: Dictionary, culture: String) -> Dictionary:
+	var seat := of(r, culture, true)
+	var feet: Dictionary = (r["footprints"] as Dictionary).duplicate()
+	for t: String in (seat["items"] as Array).map(func(it: Array) -> String: return String((seat["forms"] as Dictionary).get(it[0], it[0]))):
+		if (r["bodies"] as Dictionary).has(t):
+			feet[t] = r["bodies"][t]
+	return r.merged({"footprints": feet}, true)
+
+
 ## The seat as a compound {id, rule, items, uses}: what the plan has already of its houses is taken out of `work`, the rest is raised too.
-static func compound(r: Dictionary, culture: String, work: Array) -> Dictionary:
-	var rule: Dictionary = of(r, culture).duplicate()
+static func compound(r: Dictionary, culture: String, work: Array, small := false) -> Dictionary:
+	var rule: Dictionary = of(r, culture, small).duplicate()
 	rule["district"] = ["palace", "garrison", "noble", "fort"]
 	rule["reliefs"] = r["seats"]["relief_m"]
 	rule["relief_m"] = float((rule["reliefs"] as Array)[-1])

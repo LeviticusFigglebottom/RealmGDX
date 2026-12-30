@@ -6,9 +6,10 @@ extends SceneTree
 ##   SE4  where the realm's arms hang nothing stands, and one gets there
 ##   SE5  no two peoples have the same line of wall or the same hall
 ##   SE6  no second castle in the town: palace, citadel and keep stand in the seat or nowhere
+##        small=1: the same of a village and a town where a small realm's ruler sits (the Chronicle's fact "seat"): SE1 to SE4, SE6
 ##   SE7  a town that is no capital, and a country without seats, is laid as it was to the last house
 ##   planted: a wall with a gap, a wall without its gate, a house before the gate, arms inside a house, and rules without seats are all seen
-##   godot --headless --path game --script res://world/settlement/tests/test_seats.gd [-- part=0..3] [seed=1] [rev=3]     (three peoples a part; rev: the number of the country)
+##   godot --headless --path game --script res://world/settlement/tests/test_seats.gd [-- part=0..3] [seed=1] [small=1] [rev=3]     (three peoples a part; rev: the number of the country)
 
 const D := preload("res://world/region/region_design.gd")
 const Lab := preload("res://world/settlement/tools/town_lab.gd")
@@ -29,14 +30,17 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 
+static var small := false
+
+
 static func laid(bel: ValleyLandscapeBuilder, s: int, places: Array, seats: bool) -> Array:
-	SettlementPlanner.tool_facts = places.map(func(p: String) -> Dictionary: return Lab.facts_of(p))
+	SettlementPlanner.tool_facts = places.map(func(p: String) -> Dictionary: return Lab.facts_of(p).merged({"seat": true} if small else {}))
 	SeatPlan.tool_on = seats
 	var d := RegionDesign.new()
 	d.country_rev = rev
 	d.setup(bel, s, D.make_plan(s, [], 0, {}, "?", rev), true)
 	SeatPlan.tool_on = false
-	return d.settlement_recs.filter(func(r: Dictionary) -> bool: return r.has("tier") and String(r["tier"]) in ["capital", "town"])
+	return d.settlement_recs.filter(func(r: Dictionary) -> bool: return r.has("tier") and String(r["tier"]) in ["capital", "town", "village"])
 
 
 static func seat_of(rec: Dictionary) -> Dictionary:
@@ -134,9 +138,9 @@ static func faults(rec: Dictionary, r: Dictionary) -> Array:
 		return [["SE1", people + " has no seat"]]
 	if String(seat["seat"]) != people or (rec["compounds"] as Array).any(func(c: Dictionary) -> bool: return String(c["id"]) in ["castle", "palace_court"]):      # theme-lint: ok (ids of the rules)
 		out.append(["SE1", people + " has the common ward too"])
-	var rule := SeatPlan.of(r, people)
+	var rule := SeatPlan.of(r, people, String(rec["tier"]) in SeatPlan.SMALL)
 	var mine: Array = (rec["buildings"] as Array).filter(func(b: Dictionary) -> bool: return String(b.get("compound", "")) == SeatPlan.ID)
-	var swap: Dictionary = SettlementCity.culture_rules(r, people, "capital").get("swap", {})
+	var swap: Dictionary = SettlementCity.culture_rules(r, people, String(rec["tier"])).get("swap", {})
 	var want: Array = (rule["items"] as Array).map(func(it: Array) -> String: return String((rule["forms"] as Dictionary).get(it[0], swap.get(it[0], it[0]))))
 	var got: Array = mine.map(func(b: Dictionary) -> String: return String(b["model"]))
 	want.sort()
@@ -187,9 +191,11 @@ func _run() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("part="):
 			part = a.get_slice("=", 1).to_int()
-			some = PEOPLES.slice(part * 3, part * 3 + 3)
+			some = PEOPLES.slice(part * 3, part * 3 + 3) if part < 3 else ["forgefolk", "imperial"]      # theme-lint: ok, ids of peoples
 		if a.begins_with("seed="):
 			s = a.get_slice("=", 1).to_int()
+		if a == "small=1":
+			small = true
 		if a.begins_with("rev="):
 			rev = a.get_slice("=", 1).to_int()
 	var bel := ValleyLandscapeBuilder.new()
@@ -202,7 +208,7 @@ func _run() -> void:
 	var kept := {}
 	for k in range(0, some.size(), 3):
 		var three: Array = some.slice(k, k + 3)
-		for rec: Dictionary in laid(bel, s, three.map(func(p: String) -> String: return "capital:" + p), true):
+		for rec: Dictionary in laid(bel, s, three.map(func(p: String) -> String: return ("capital:" if not small else "village:" if PEOPLES.find(p) % 2 == int(s % 2 == 0) else "town:") + p), true):
 			n += 1
 			var f := faults(rec, r)
 			var seat := seat_of(rec)
@@ -211,7 +217,7 @@ func _run() -> void:
 			kept[String(rec["culture"])] = rec
 			if draw and not seat.is_empty():
 				var w := Walk.new(rec, seat)
-				var half: Array = SeatPlan.of(r, String(rec["culture"]))["half"]
+				var half: Array = SeatPlan.of(r, String(rec["culture"]), small)["half"]
 				print(w.drawn(w.reach((seat["rect"] as Rect2).get_center() + SettlementPlanner.SitePlan.turn(int(seat["rot"]), Vector2(0.0, float(half[1]) + 3.0)), seat["gates"])))
 	for row: String in ["SE1", "SE2", "SE3", "SE4", "SE6"]:
 		var those := bad.filter(func(f: Array) -> bool: return f[0] == row).map(func(f: Array) -> String: return f[1])
@@ -223,7 +229,7 @@ func _run() -> void:
 		var serve := String(row2["serves"]["rule"])
 		lines["hall " + String((row2["forms"] as Dictionary).get(serve, serve))] = true
 	_ok("SE5", lines.size() == 20, "ten lines of wall and ten halls", str(lines.size()))
-	if part <= 0:
+	if part <= 0 and not small:
 		var with := laid(bel, s, ["town:hearthfolk", "town:clanfolk"], true).map(bones)
 		var without := laid(bel, s, ["town:hearthfolk", "town:clanfolk"], false).map(bones)
 		_ok("SE7", with == without and with.size() >= 2, "a town is laid as it was", str(with.size()))

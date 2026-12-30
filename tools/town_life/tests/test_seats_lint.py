@@ -34,6 +34,20 @@ def test_shipped_seats_are_clean():
     ("S10", lambda s: s["fjordfolk"].update(approach="")),
 ])
 def test_planted(code, fault):
+    """In a great seat."""
     d = copy.deepcopy(DOC)
     fault(d["seats"])
+    assert code in {f.split(" ")[0] for f in sl.validate(d, RULES)}
+
+
+@pytest.mark.parametrize("code,fault", [
+    ("S01", lambda s: s.pop("fenfolk")),
+    ("S04", lambda s: s["imperial"]["items"][0].__setitem__(2, -12.0)),
+    ("S05", lambda s: s["imperial"].update(gates=[1])),
+    ("S06", lambda s: s["clanfolk"]["items"].pop()),
+    ("S08", lambda s: s["clanfolk"].update(ring=copy.deepcopy(s["canopy_kin"]["ring"]))),
+])
+def test_planted_small(code, fault):
+    d = copy.deepcopy(DOC)
+    fault(d["small"])
     assert code in {f.split(" ")[0] for f in sl.validate(d, RULES)}

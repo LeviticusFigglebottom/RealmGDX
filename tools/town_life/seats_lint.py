@@ -70,6 +70,13 @@ def validate(d: dict, r: dict) -> list[str]:
     seats = d["seats"]
     peoples = {p for p in r["town_cultures"] if p not in ("doc", "default")}
     out += [f"S01 {p}: no seat" for p in sorted(peoples - set(seats))] + [f"S01 {p}: no such people" for p in sorted(set(seats) - peoples)]
+    out += [f"S01 {p}: no small seat" for p in sorted(peoples - set(d["small"]))]
+    out += _all(seats, r, 4) + ["small: " + f if not f.startswith("S") else f[:4] + "small " + f[4:] for f in _all({p: {**seats.get(p, {}), "inner": {}, "tower": "", **s} for p, s in d["small"].items()}, r, 2)]
+    return out
+
+
+def _all(seats: dict, r: dict, arms: int) -> list[str]:
+    out: list[str] = []
     halls, rings, said = {}, {}, {}
     for p, s in seats.items():
         lh = s["half"]
@@ -126,7 +133,7 @@ def validate(d: dict, r: dict) -> list[str]:
             if key in said:
                 out.append(f"S08 {p}: says of itself what {said[key]} says: {key}")
             said[key] = p
-        if len(s.get("arms", [])) < 4:
+        if len(s.get("arms", [])) < arms:
             out.append(f"S09 {p}: arms at the gate and at the hall are wanted")
         for x, y, _ in s.get("arms", []):
             if -hw < x < hw and s["way"] < y or any(cross((x - 0.3, y - 0.3, x + 0.3, y + 0.3), b) for _, b in boxes):
@@ -138,5 +145,5 @@ def validate(d: dict, r: dict) -> list[str]:
 
 if __name__ == "__main__":
     found = validate(json.loads(SEATS.read_text(encoding="utf-8")), rules())
-    print("\n".join(found) or "seats_lint: ten seats, none of them another's")
+    print("\n".join(found) or "seats_lint: ten seats, great and small, none of them another's")
     sys.exit(int(bool(found)))
