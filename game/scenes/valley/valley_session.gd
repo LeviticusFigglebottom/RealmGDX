@@ -3880,6 +3880,8 @@ func record_site_dungeon_progress(
 			res = DbBossEnd.apply(self, save, player_slot, site_id, String(arg), plan, near)
 		"boss_phase":   # cloud DB: the phase a fight now on has come to, for a save made in it (0: he left it)
 			res = save.set_boss_phase(site_id, String(arg).to_int())
+		"boss_hall":    # cloud DB: how the pieces of a lord's hall stand, and he himself when he is one of them (LordEvent)
+			res = save.set_boss_hall(site_id, String(arg))
 		"trophy_lay", "trophy_take":   # cloud DB: the one thing on the slain boss, left there and taken by hand (SiteTrophy)
 			res = SiteTrophy.apply(self, save, player_slot, site_id, action, String(arg), plan, near)
 		"post":         # cloud DB: a price paid or pried past, a rest taken, what a den asked settled (SitePostsSave)

@@ -328,6 +328,10 @@ func _fight_site(e: Dictionary) -> void:
 	var intro := live.lines.filter(func(l: String) -> bool: return l.contains(String(c.name).split(" ")[0]) or l.contains(String(live.card.body))).size() > 0
 	_ok(live.engaged and intro and (live.lines as Array).any(func(l: String) -> bool: return l.contains(DbBossBook.line(live.card, "weakness/known"))),
 		"BE3 into the boss room: %s wakes; intro said with what was learnt: \"%s\"" % [String(live.card.name), live.lines[0] if not live.lines.is_empty() else ""])
+	# (the screen is listened to from the first blow on: what he kept is said in the frame he falls in, and four frames later is too late)
+	var told: Array[String] = []
+	var hook: Callable = lv.hud.shown_hook
+	lv.hud.shown_hook = func(t: String) -> void: told.append(t)
 	# BE4: the fight
 	var rec := live.boss_rec()
 	var ai: MonsterAI = rec.ai
@@ -413,14 +417,25 @@ func _fight_site(e: Dictionary) -> void:
 	_ok(not bool(rec.alive) and int(st.boss_slain) == 1 and named_ok and live.finished and live.lines.has(DbBossBook.line(live.card, "slain")),
 		"BE5 %s falls: slain in the save, %s, \"%s\"" % [String(c.name), "named in the deed history" if bool(c.named) else "unnamed", DbBossBook.line(live.card, "slain")])
 	# BE5b: what he kept goes into the pack with his fall, and the player is told
-	var told: Array[String] = []
-	var hook: Callable = lv.hud.shown_hook
-	lv.hud.shown_hook = func(t: String) -> void: told.append(t)
 	var t_tell := Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t_tell < 30000 and not hoard_told(told):
 		await process_frame
 	lv.hud.shown_hook = hook
-	_ok(hoard_told(told), "BE5 what he kept is told on the screen: \"%s\"" % (told.back() if not told.is_empty() else ""))
+	_ok(hoard_told(told), "BE5 what he kept is told on the screen: \"%s\"" % (told.filter(func(l: String) -> bool: return hoard_told([l])).front() if hoard_told(told) else str(told.slice(-12))))
+	# BE5d: what his fight sounds like is known to the ear of the real scene
+	var mute := live.heard.filter(func(h: Array) -> bool: return lv.sound_bank.variants_of(StringName(String(h[1]))).is_empty())
+	_ok(not live.heard.is_empty() and mute.is_empty(), "BE5 his phases, signs and fall are heard: %s%s" % [str(live.heard.slice(-4)), "" if mute.is_empty() else ", unknown to the bank: " + str(mute)])
+	# BE5c: how he fell is one thing to read, at once and alone, with what became of his people; what else there is to tell comes after it
+	var fell_line := DbBossBook.line(live.card, "slain")
+	var k := -1
+	for i in told.size():
+		if k < 0 and told[i].contains(fell_line):
+			k = i
+	var early := told.slice(0, maxi(k, 0)).filter(func(l: String) -> bool: return hoard_told([l]) or l.contains("by hand"))
+	_ok(k >= 0 and early.is_empty() and told.slice(k + 1).any(func(l: String) -> bool: return hoard_told([l])), "BE5 his fall is told on the screen before what he kept: \"%s\"" % (told[k] if k >= 0 else str(told.slice(-12))))
+	var town := String((vw.site_dungeons.state(slot).get("near", {}) as Dictionary).get("name", (vw.site_dungeons.site_for_slot(slot).near as Dictionary).get("name", "")))
+	var word := DbBossBook.line(live.card, "fallen/town")
+	_ok(town == "" or String(SiteAfterLive.news(lv.session, lv.local_slot, town).get("text", "")) == word, "BE5 and in %s the first greeting speaks of him: \"%s\"" % [town if town != "" else "no town near", word])
 	_ok(not hoard_told(["The bandit falls. You take: Old Weapon."]), "planted: a dweller's pockets are not taken for the hoard")
 	# the one boss engine (BossEncounterSim) has it: defeated under its own name, its deed, its relic in the ledger
 	var sim: BossEncounterSim = lv.session.boss_sim

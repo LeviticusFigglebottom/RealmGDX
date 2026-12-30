@@ -276,9 +276,10 @@ func _add(c: CreatureMotion.Clip, p: float, w: float, legs := true) -> void:
 		duty = _duty(c)
 		var stride := c.stride * stretch
 		var going := absf(speed) + absf(turn_rate) * 0.6
-		var share := speed / going if going > 0.01 else 0.0
+		# Going back, the phase itself runs back (_step): the way under a foot stays as it is, and what it turns is the other way.
+		var share := absf(speed) / going if going > 0.01 else 0.0
 		sweep = stride / (S * motion.size) * duty * share
-		turn = turn_rate * stride * duty / maxf(going, 0.3)
+		turn = turn_rate * stride * duty / maxf(going, 0.3) * (-1.0 if speed < 0.0 else 1.0)
 	motion.add(c, p, w, sweep, turn, duty, legs)
 
 

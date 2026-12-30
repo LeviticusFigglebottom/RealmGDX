@@ -2250,6 +2250,9 @@ func _tick_foes(df: DungeonBestiary, dt: float, frozen: bool) -> void:
 		df.notice.connect(func(t: String) -> void:
 			if hud != null:
 				hud.show_toast(t))
+		df.notice_alone.connect(func(t: String) -> void:      # cloud DB: a lord falls
+			if hud != null:
+				hud.show_alone(t))
 		df.notice_back.connect(func(t: String, waiting_only: bool) -> void:      # cloud DB: what is no longer so is not said late
 			if hud != null:
 				hud.drop_toast(t, waiting_only))
@@ -2260,6 +2263,7 @@ func _tick_foes(df: DungeonBestiary, dt: float, frozen: bool) -> void:
 		"scent": we.scent() if we != null else 1.0,
 		"slot": local_slot, "actor": player_actor,
 		"untouchable": _downed_t >= 0.0 or _revive_grace_t > 0.0 or card_hold(), "gait": WildlifeHerds.gait_of(player_actor),
+		"lit": WeHandLight.burning(self),                      # cloud DB: a torch in his hand shows him (SiteSense)
 	}], frozen or SiteDescent.is_waiting(self) or _load_grace_t > 0.0)     # cloud DB: behind the loading card of a stair nobody strikes him, nor in the moment after a load
 	if float(res.get("player_damage_applied", 0.0)) > 0.0:
 		_hud_last_sig = ""
@@ -3147,7 +3151,7 @@ func _site_burn_tick(slot: int) -> void:
 	if _site_burn_t > 0.0 or player_actor.vitals == null or not world.site_dungeons.on_fire_floor(slot, player_actor.global_position):
 		return
 	_site_burn_t = 0.5
-	player_actor.vitals.hp = maxf(1.0, player_actor.vitals.hp - 7.0)
+	player_actor.vitals.hp = maxf(1.0, player_actor.vitals.hp - 7.0 * SiteLoot.spare_k(session, local_slot, "fire"))
 	WorldAudioBridge.told(self, "floor.burns", player_actor.global_position)
 	spell_form_vfx().play("heat", "touch", player_actor.global_position + Vector3(0.0, 0.6, 0.0), player_actor.global_position, {scale = 1.2})
 	_hud_last_sig = ""
@@ -3201,7 +3205,8 @@ func site_dungeon_trap_tick() -> String:
 		return ""
 	var row: Array = ScreenWords.said(SITE_TRAPS.get(String(t.trap), ScreenWords.said(SITE_TRAPS["dart_wall"])))
 	if player_actor.vitals != null and float(row[0]) > 0.0:
-		player_actor.vitals.hp = maxf(1.0, player_actor.vitals.hp - float(row[0]))
+		var harm := String({"falling_stone": "stones", "rockfall": "stones", "fire_vent": "fire", "flood": "water"}.get(String(t.trap), ""))
+		player_actor.vitals.hp = maxf(1.0, player_actor.vitals.hp - float(row[0]) * SiteLoot.spare_k(session, local_slot, harm))
 		if player_actor.anim != null:
 			player_actor.anim.hit_react(Vector3(0.0, 0.0, -0.2), 0.35)
 	var at := t.pos as Vector3
@@ -3731,6 +3736,8 @@ func interact_candidates() -> Array:
 			"pos": Vector3(hp.x, pos.y, hp.y), "reach": INF, "fixed": true})
 	if valley_gear != null:
 		out.append_array(valley_gear.candidates(pos, fwd))
+	if ai_director != null and is_instance_valid(ai_director) and ai_director.hunt != null:
+		out.append_array(ai_director.hunt.candidates(pos))       # a beast brought down, to be dressed
 	var door := FlagonDoor.of(self)
 	if door.on_step(pos):
 		var e := door.entry()
@@ -3886,6 +3893,8 @@ func pick_words(t: Dictionary) -> String:
 			return ScreenWords.raw("valley.living.talk_to", {"name": String(t.get("name", "them"))})
 		"gear_heap":
 			return ScreenWords.raw("valley.living.take_up", {"name": String(t.get("name", ScreenWords.w("valley.living.your_things")))})
+		"beast_down":
+			return ScreenWords.raw("valley.living.take_alive" if bool(t.get("alive", false)) else "valley.living.dress_beast", {"name": String(t.get("name", ScreenWords.w("valley.living.beast")))})
 		"home_chest":
 			return ScreenWords.raw("valley.living.open_your_chest")
 		"deeds_board":
@@ -3978,6 +3987,12 @@ func use_interact_target(t: Dictionary) -> bool:
 			return SettlementServices.of(self).use_point(t.get("pt", {}) as Dictionary)
 		"gear_heap":
 			return valley_gear.take_heap(String(t.ref)) > 0
+		"beast_down":
+			var dr: Dictionary = ai_director.hunt.dress(int(t.ref), local_slot, session, pos)
+			if bool(dr.ok) and hud != null:
+				hud.show_toast(String(dr.text))
+			_hud_last_sig = ""
+			return bool(dr.ok)
 		"home_chest":
 			return valley_gear.open_chest(session.active_settlement_id) != null
 		"talk":
@@ -5174,6 +5189,15 @@ func _on_hero_strike(actor: RigActor, t0: float, t1: float, a1: float) -> void:
 	if _active_archetype() == "spell_staff" and not _staff_strikes(actor.fsm):
 		return                          # the staff casts; it strikes only at arm's length or with the Will gone
 	dungeon_fight().on_strike(local_slot, actor, t0, t1, a1)
+	if not _in_dungeon and actor.fsm.swing_id != _beast_swing and ai_director != null and is_instance_valid(ai_director) and ai_director.hunt != null:
+		_beast_swing = actor.fsm.swing_id
+		var sw := dungeon_fight().swing_now(local_slot)        # a beast of the herds is no foe: the blade meets it if it meets no foe
+		if not sw.is_empty():
+			var mv: Dictionary = sw["swing_mv"]
+			ai_director.hunt.melee(actor.global_position, interact_forward(), float(sw["reach"]), float(mv.get("base_damage", 20.0)) * float(mv.get("dmg_mult", 1.0)), local_slot)
+
+
+var _beast_swing := -1
 
 
 func _begin_melee_swing(heavy: bool) -> Dictionary:

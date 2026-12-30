@@ -128,6 +128,12 @@ static func on_events(session: Object, slot: int, site_id: String, events: Array
 			"region": bool(c.region), "text": DbBossBook.line(c, "slain_deed"),
 		})
 		n += 1
+	else:                                                  # one without a name is remembered all the same (DbBossTalk asks for the day)
+		_history(session, {
+			"tick": tick(session), "slot": slot, "settlement_id": 0, "deed_kind": "site_dungeon_boss_slain",
+			"source": "db_bosses", "site_id": site_id, "boss_id": String(c.id), "boss_name": String(c.name), "named": false,
+			"region": false, "text": _cap(DbBossBook.line(c, "slain_deed_unnamed")),
+		})
 	n += record_in_sim(session, slot, c)
 	if bool(c.region):
 		var news := DbBossBook.line(c, "region_slain")
