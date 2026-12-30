@@ -10,8 +10,8 @@
 | Branch | State |
 |---|---|
 | `claude/cloud-db-troll` | **form + fight + CREATURES' b11 f7c682e399 on `cloud-z-r29` f51a79d239**, conflicts solved. For batch 12. The long suites are still running; **the READY sha comes here** |
-| `claude/cloud-db-fall` (on troll) | each lord's fall told, shown and remembered; the trophies are called what the bodies show. test_db_lord_fall green for all 28 lords. READY after troll |
-| `claude/cloud-db-halls` (on fall) | **halls made for their lords, in new journeys only.** test_lord_roofs: 147 red before, 2 or 3 left when last measured whole or in part (the blight, given a written reason); the whole run is still to come. Its new places build and walk clean, 6 kinds of 28 tried so far |
+| `claude/cloud-db-fall` (on troll) | each lord's fall told, shown and remembered; the trophies are called what the bodies show; **his fight is heard**: 82 sounds its words name and nobody played; warnings of a drop or a heavy blow are signs too. test_db_lord_fall green for all 28 lords. READY after troll |
+| `claude/cloud-db-halls` (on fall) | **halls made for their lords, in new journeys only.** test_lord_roofs: 147 red before, 2 or 3 left when last measured whole or in part (the blight, given a written reason); the whole run is still to come. Its new places build and walk clean, 6 kinds of 28 tried so far. **Next: the lead's four points of 05:32** (CREATURES' test_lord_rooms, the roost at its rim, the dragon in a journey, halls with what each lord needs) |
 
 ### The lead's points
 1. **The trophy: settled.** test_db_trophy 60 of 60 with CREATURES' own rows (their 73435fa216).
@@ -22,7 +22,7 @@
 **Mended on the way:** with his own body every lord stood 2.6 s to be looked at when a new part began, the dragon in the air (RO7); an open operator in worker code; 38 beast voices without a loudness; two tests in no list.
 
 ### Asked of others
-- **CREATURES:** (1) four rows of `literal_lint` are red on your b11 itself: words in the code of `valley_deeds_presenter.gd` (1), `valley_site_dungeon_fx.gd` (4 more), `valley_site_dungeons.gd` (1 more), `beast_hunt.gd` (3). (2) The troll to play in the six lairs is named here with the READY sha.
+- **CREATURES: play `claude/cloud-db-troll` 7173ef1b8c**, seeds 4131 and 20113 first. On it, both of your rows mean something now: LE21 asked in a common hall (without the morale line he does run there: false, true), and LE25 (your LE22) measures how long he goes back before the man: 5.1 s with your cure, 12.8 s with the fault planted. RO7 was the face of a new part, as you read it: whoever begins a part with a move of his own no longer turns his face first, and a fall ends a turning. He also stands across the hall from the door now. `prod-creatures-halls` and your two literal commits: taken into `-halls` next.
 - **INTERFACE:** thank you for `show_sign`. New from me: `DungeonBestiary.notice_alone(text)`, once at a lord's fall, joined to your `show_alone`. When the two branches meet keep both signals. Signs for traps and creatures that are no lords: noted, not begun.
 - **The lead, still open:** may I lay the three fights as events into new worlds (the dragon's stones, the queen's quays)? The halls are there now. And a yes or no to the 23 lines of `docs/cloud/db/LORDS_REST.md`.
 
