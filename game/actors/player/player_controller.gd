@@ -1497,6 +1497,8 @@ func _drive_locked_camera(body_origin: Vector3, eff_dt: float) -> void:
 				_lock_held_s = LOCK_ROOM_HOLD_S
 	var dy := wrapf(want_yaw - cam_yaw, -PI, PI)
 	var step := (LOCK_ROOM_YAW_RATE if (lock_tight and _dodge_recentre_t <= 0.0 and not lost) else LOCK_YAW_RATE) * eff_dt
+	if wall_view and _big > 0.5:               # before a big foe the arm is long: at the end of it 6 rad/s was half a metre in a tick
+		step = minf(step, WALL_SWING_MPS * eff_dt / maxf(cam_hit_distance, 1.0))
 	cam_yaw += clampf(dy * minf(1.0, 10.0 * eff_dt), -step, step) if eff_dt > 0.0 else dy
 	var elev := atan2(tp_pt.y - (body_origin.y + 1.1), maxf(dist, 1.0))
 	var want_pitch := clampf(LOCK_PITCH + elev * 0.6, LOCK_PITCH_MIN, LOCK_PITCH_MAX) + _lock_pitch_add
@@ -1559,7 +1561,8 @@ const WALL_SHOULDER_M := 0.9              # where there is no room for the arm: 
 const WALL_UNDER_M := 0.08                # the arm's foot stays so far off a ceiling and off a side wall: touching it, no sweep from there got anywhere
 var _wall_pan := 0.0
 const WALL_PAN_AT := 0.7                  # of half the picture's width: no further out than this stand either of them
-const WALL_WAIST_M := 0.88          # ... and so far down he himself has to be in the picture
+const WALL_SWING_MPS := 14.0        # the lens goes round no faster than this (the view turns by _pan_for meanwhile)
+const WALL_WAIST_M := 0.72          # ... and so far down he himself has to be in the picture
 const WALL_WIDER_DEG := 12.0        # ... which may open by so much for it
 const WALL_CLEAR_M := 1.1                 # so far from his head the lens shows him, however short its arm
 static var wall_view := true              # (test_wall_camera plants false)
