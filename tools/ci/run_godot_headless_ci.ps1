@@ -434,6 +434,7 @@ $godotSuites = @(
     @{ Name = "test_turns_end_where"; Script = "res://tests/motion/test_turns_end_where.gd" },
     @{ Name = "test_fear_acts"; Script = "res://rig/tests/test_fear_acts.gd" },
     @{ Name = "test_person_acts"; Script = "res://rig/tests/test_person_acts.gd" },
+    @{ Name = "test_strike_stoops"; Script = "res://rig/tests/test_strike_stoops.gd" },
     @{ Name = "test_throw_clear"; Script = "res://rig/tests/test_throw_clear.gd" },
     @{ Name = "test_npc_kits"; Script = "res://rig/tests/test_npc_kits.gd" },
     # combat-anim: the anim_event hooks P3 drives feel from, hit-stop pose freeze, reel vs knockdown (P2).
