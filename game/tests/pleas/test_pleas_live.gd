@@ -14,6 +14,8 @@ extends SceneTree
 ##   PL8  PLANTED (PleaBook.planted_nobody): the board as it was: a siege on it, nobody to do anything with
 ##   PL10 a foe of a great story can be hurt (he was spawned as the drill-master's duelist, whom no blow touches out of a bout)
 ##   PL11 a stray at the feet of whoever waits for him leaves him the key (planted: it takes it)
+##   PL12 the board's notice is of the story the one who asks then tells; no kind opens with the story he met last, and from the second
+##        of a kind on whoever asks says once that he will have met it before
 ##   PL9  0 SCRIPT ERROR
 ##   godot --headless --path game --script res://tests/pleas/test_pleas_live.gd [-- kinds=feud,debt]   (exit = failures)
 
@@ -193,6 +195,27 @@ func _speak(qid: String, role: String, after := false, tries := 2) -> String:
 		talk != null and talk.is_open(), talk.talking_key if talk != null else "", LJ.prompt(v), v.hud.prompt_text(), v.hud.prompt_is_manual(), v.player_actor.is_down(), v._is_any_modal_open(), ValleyKeyGate.fight_on(v)]
 
 
+## PL12: the open card is of a run he has not opened before, or it is not looked at.
+func _opening(qid: String, told: Dictionary, odd: Array) -> void:
+	var run: Dictionary = _book()[qid]
+	if not bool(vp._ctx.get("again", false)):
+		if String(vp.card_spec(v)["body"]).contains(PleaBook.again_line(run)) and PleaBook.again_line(run) != "":
+			odd.append([qid, "said twice"])
+		return
+	var kind := String(run["scene"])
+	var had: Array = told.get_or_add(kind, [])
+	var notice: Array = v.session.quest_board.notices(v.local_slot).filter(func(n: Dictionary) -> bool: return String(n["quest_id"]) == qid)
+	if not had.is_empty() and had.back() == run["cause"]:
+		odd.append([kind, "the same story again", run["cause"]])
+	had.append(run["cause"])
+	if notice.is_empty() or not String(notice[0]["offer"]).begins_with(PleaBook.fill(run, String(PleaBook.run_def(run)["notice"]))):
+		odd.append([kind, run["cause"], "the board says otherwise", notice])
+	var line := PleaBook.again_line(run)
+	if (line == "") != (int(run["nth"]) < 2) or not String(vp.card_spec(v)["body"]).ends_with(line):
+		odd.append([kind, run["nth"], line, vp.card_spec(v)["body"]])
+	print("  %s, his %d.: %s" % [kind, run["nth"], String(vp.card_spec(v)["body"]).replace("\n", " / ")])
+
+
 ## PL11: a stray sits at the feet of whoever waits for him.
 func _hound_beside(qid: String) -> void:
 	vp.sync(v)
@@ -244,6 +267,8 @@ func _run(only: Array) -> void:
 	var ended: Array = []                       # [case, qid]
 	var first := true
 	var loaded := false
+	var told := {}                              # kind -> [the stories, as he met them]
+	var odd: Array = []                         # PL12
 	for c: Array in CASES:
 		if not only.is_empty() and not (String(c[0]) in only):
 			continue
@@ -267,6 +292,7 @@ func _run(only: Array) -> void:
 			dp.close_card()
 			await process_frame
 			var why := await _speak(qid, asks)
+			_opening(qid, told, odd)
 			var ids := LJ.card_ids(v)
 			LJ.press_card(v, "take")
 			await process_frame
@@ -290,6 +316,7 @@ func _run(only: Array) -> void:
 			if why != "":
 				bad.append(why)
 				break
+			_opening(qid, told, odd)
 			if String(st[1]) == "":
 				LJ.press_card(v, "close")
 				await process_frame
@@ -356,6 +383,8 @@ func _run(only: Array) -> void:
 		v.living_clock.advance_minutes(60)                 # the Chronicle takes a deed in on its next hour
 		_ok("PL4", _deeds_since(ev0) > 0, tag + ": the Chronicle has it", _deeds_since(ev0))
 		ended.append([tag, qid])
+
+	_ok("PL12", odd.is_empty() and told.values().any(func(t: Array) -> bool: return t.size() >= 3), "each opens with another story, and knows him from the second on", [odd, told])
 
 	# a week later
 	var heard: Array = []

@@ -1122,6 +1122,7 @@ $godotSuites = @(
     # Cloud MQ, the generated quests (docs/cloud/mq/GENERATED.md): the rules and words (seconds); every way out in the walked valley; the
     # Chronicle's own; two kinds played by keys from New Journey; what he left, told by a townsman.
     @{ Name = "test_plea_book"; Script = "res://tests/pleas/test_plea_book.gd" },
+    @{ Name = "test_plea_stories"; Script = "res://tests/pleas/test_plea_stories.gd" },
     @{ Name = "test_pleas_live"; Script = "res://tests/pleas/test_pleas_live.gd" },
     @{ Name = "test_pleas_chronicle"; Script = "res://tests/pleas/test_pleas_chronicle.gd" },
     @{ Name = "test_pleas_play"; Script = "res://tests/pleas/test_pleas_play.gd" },
