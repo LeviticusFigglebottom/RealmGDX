@@ -1250,10 +1250,15 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 						mb = pad_mat * 4 + (0 if paved else (mb & 3))
 				if bank and ((mb >> 2) == Mat.SAND or (mb >> 2) == Mat.GRAVEL):
 					mb = Mat.MUD * 4 + (mb & 3)      # one ground from the path to the turf, not a patchwork
-				if slopes and _pool_shore(x, z) and h > water_level + 0.1 and h < water_level + 1.5:
+				if slopes and _pool_shore(x, z) and h > water_level + (-0.6 if grown_cliff and land_rev >= SPRAY_REV else 0.1) and h < water_level + 1.5:
 					mb = _shelf_material(x, z, h, _pool_bank(x, z, h, mb, river, s), s)
+				if grown_cliff and land_rev >= SPRAY_REV and _pool_shore(x, z) and (mb >> 2) in [Mat.MOSS, Mat.SCREE]:
+					mb = Mat.ROCK * 4 + 2                 # one shelf of stone: what is moss on it and what is wet the shader draws (falls_at), these lay there in squares
 				if by_cliff and grown_cliff and h > water_level + 0.4 and (river > 0.6 or _beside_sheet(x, z)) and slope > _turf_holds(x, z, river, s):
 					mb = Mat.ROCK * 4 + 2                 # too steep for turf
+				elif by_cliff and grown_cliff and river > 1.0 and h > water_level + 1.5 and (mb >> 2) in [Mat.ROCK, Mat.SCREE, Mat.SAND, Mat.SOIL, Mat.GRAVEL, Mat.WET, Mat.LUSH, Mat.MOSS]:
+					# Turf, and the same as on the hill beside it (_material): bare wet ground lay there as a black patch with a saw's edge.
+					mb = (Mat.FOREST if _forest_floor(x, z) > 0.3 + ValleyLandscapeBuilder._vnoise(x * 0.07 - 3.0, z * 0.07 + 8.0, s + 517) * 0.45 else Mat.DRY) * 4 + (mb & 3)
 				elif by_cliff and rock.y < 0 and river > 2.5 and h > water_level + 1.5 and (mb >> 2) in [Mat.ROCK, Mat.SCREE, Mat.SAND, Mat.SOIL, Mat.GRAVEL]:
 					mb = (Mat.FOREST if _forest_floor(x, z) > 0.5 else Mat.LUSH) * 4 + (mb & 3)      # turf runs up to the blocks: no bare strip between them
 				if not _retold.is_empty() and _retold.has(mb >> 2):
@@ -1336,7 +1341,7 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 ## (ground 4) Whether the falls' sheet leaves this place of the river's breadth bare: the rock on both sides of it, the bed above its lip and
 ## the pool's. Under the sheet the ledges keep their steps, as the water is laid over them.
 static func _beside_sheet(x: float, z: float) -> bool:
-	return x > -77.25 or x < -92.25 or z < ValleyLandscapeBuilder.FALLS_LIP_Z - 1.0 or z > ValleyLandscapeBuilder.FALLS_POOL_Z + 1.0
+	return x > -78.1 or x < -91.4 or z < ValleyLandscapeBuilder.FALLS_LIP_Z - 1.0 or z > ValleyLandscapeBuilder.FALLS_POOL_Z + 1.0
 
 
 ## (ground 4) How steep turf still holds on the falls' cliff: less by the water, more toward the slopes beside it, and unevenly everywhere,
