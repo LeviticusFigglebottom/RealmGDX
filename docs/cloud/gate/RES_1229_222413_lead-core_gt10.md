@@ -1,8 +1,8 @@
 # Result 1229_222413_lead-core_gt10 (part, 17 to come, by GT10)
 - branch: claude/cloud-z-r29 @ 6cde8006; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **55 pass, 11 red, 17 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 14
+- **54 suites green, 5 red at the first run, 17 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 14
 
-2 name(s) not on the branch, not run.
+2 name(s) not on the commit asked, not run.
 
 **Taken by GT10: part 3 of 6 from its END upwards, rows 633 to 1089 (every sixth).** GT5 has it from the beginning; I name the next rows here before I begin them. Each row as the CI runs it (its own --fixed-fps; a SCRIPT ERROR counts as red, rc=99). A red runs once more alone, then on 86ae59887d. My orders let me push to RES pages and STATUS_GT10 only, not to INBOX_Z: **every red stands here the moment it is known.** Row 1023 test_n_water_rules is GT5's.
 
