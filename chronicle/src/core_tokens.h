@@ -287,7 +287,7 @@ enum PlotReject : u8 {
 enum PlotReveal : u8 { PRV_COURT = 0, PRV_INFORMER = 1, PRV_BETRAYED = 2, PRV_CRUSHED = 3,
                             PRV_RULER = 4 /* the ruler, warned, took them first */, PRV_COUNT };
 // EK_SUCCESSION.subkind: 0 = by right or election (as before), 1 = a plot seated a new ruler by force. APPEND-ONLY.
-enum SuccessionHow : u8 { SH_RIGHT = 0, SH_COUP = 1, SH_CLAIM = 2 };   // SH_CLAIM: OP_P_SEAT seated a chosen claimant
+enum SuccessionHow : u8 { SH_RIGHT = 0, SH_COUP = 1, SH_CLAIM = 2, SH_VOTE = 3 };   // SH_CLAIM: OP_P_SEAT seated a chosen claimant
 // OP_P_SEAT rejections (diagnostics reason = 500 + code). APPEND-ONLY.
 enum SeatReject : u8 {
     SEATR_OK = 0, SEATR_NO_ACTOR = 1, SEATR_BAD_REALM = 2, SEATR_DEAD = 3, SEATR_RULES = 4, SEATR_PLAYER = 5, SEATR_NOT_SWORN = 6,

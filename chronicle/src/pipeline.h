@@ -313,6 +313,10 @@ const char* directive_kind_token(u8 kind);        // "raise_taxes" ...
 const char* directive_reject_token(u8 reason);    // "not_officer" ...
 // The realm's monthly tax rate (sys_politics.cpp): the ruler's greed, then an active tax directive.
 fx realm_tax_rate(const World& w, const Faction& f);
+// Where a council or a free city rules the seat is voted on once a year, on the realm's own day (sys_politics.cpp, §20.24): mostly the
+// same head again, and somebody with a name stood against him. Only while a player is joined; a player's own seat is not voted on.
+int election_day_of(EntityId realm);                      // 0..359, the day of the year
+void elections_day(World& w, Tick t);
 void tax_day(World& w, Tick t);           // sys_politics.cpp: the turn of the year, a vast realm's governors reckon the levy (§20.22)
 struct GrudgeView { fx weight = 0; EventId event = 0; u8 kind = GR_NONE; };
 GrudgeView grudge_of(const World& w, const Person& p, Tick t);   // sys_people.cpp: the heaviest wrong of his own he holds against his ruler

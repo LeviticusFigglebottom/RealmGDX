@@ -2317,3 +2317,11 @@ A town's people are born, die, move out and move away once a year, all on the fi
 - **Told:** `EK_TOWN_BIRTH` 115, `EK_TOWN_DEATH` 116, `EK_TOWN_HOUSE` 117 (importance 0.04, never major): place and actors[0] = the town, actors[1] = the household, actors[2] = the new one; payload = {the seed of the name, age | sex << 8 | how many << 16}. Nobody gets a row for it. `events_since` gives `who`, `age`, `sex`, `many`.
 
 Measured: 23 births, 23 deaths and 4 new houses a year to 1,000 people, so in a town of 5,000 something on every second day, in one of 570 on every thirteenth. Five years in 18 towns by the old way and the new: births 1.017, deaths 1.043. A day of the world with 5,201 people in his town: 0.155 ms, 0.136 before. Without a player every golden stands. Gate: `chronicle/tests/town_year.sh`.
+
+### 20.24 The seat is voted on (2026-12-30, cloud PR, by the lead's word)
+`EK_ELECTION` had a number and no line of code that made one. Where a council or a free city rules (`GOV_COUNCIL`, `GOV_FREE_CITY`), `elections_day` (daily, serial; `politics.model living`, only while a player is joined) holds a vote once a year on the realm's own day (`election_day_of`).
+- **Who stands:** the head, and the best of the realm's living nobles, officials, merchants, governors and heir between 25 and 75 as the electors weigh them (as at a ruler's death: wits, bearing, ambition, fame, a whim). Having sat there last year is worth 42; the legitimacy above a half and the court's opinion up to 40 each. Draws: `POL_Succession`, entity = the realm, key = 0xE1EC00000000 + year.
+- **Mostly the same head again:** `EK_ELECTION` {realm, who won, who stood against}, subkind 0, payload[0] = voices of a hundred. Another (subkind 1): the old head stays in the realm as a noble, and an `EK_SUCCESSION` with subkind `SH_VOTE` 3, caused by the election, says so to everything that watches a seat; `get_fates` calls it `heir`, how `voted`.
+- **Not voted on:** a crown, a temple, a chief; a seat a player holds; a realm with nobody to stand.
+
+Measured in 16 worlds over 6 years: 206 votes, another head in 19. Without a player there is none and every golden stands. Gate: `chronicle/tests/elections.sh`.

@@ -149,6 +149,11 @@ echo "== (4r) a player's town, its year day by day (tests/town_year.sh): nobody 
 bash tests/town_year.sh > $OUT/m1_town_year.txt; tyrc=$?
 cat $OUT/m1_town_year.txt
 (( tyrc == 0 )) || fail "town_year"
+echo "== (4s) the seat of a council or a free city is voted on once a year (tests/elections.sh): only while a player is joined; a planted fault"
+bash tests/elections.sh > $OUT/m1_elections.txt; elrc=$?
+cat $OUT/m1_elections.txt
+(( elrc == 0 )) || fail "elections"
+bash tests/elections.sh --plant > /dev/null && fail "elections does not catch its planted fault"
 echo "== (4l) older saves keep every name (tests/old_names.sh); a new living world has names of its own; a planted fault"
 bash tests/old_names.sh > $OUT/m1_old_names.txt; onrc=$?
 cat $OUT/m1_old_names.txt

@@ -125,9 +125,13 @@ std::string describe(const World& w, const Event& e) {
         else if (e.subkind == SH_CLAIM)   // a player seated a chosen claimant (players.cpp OP_P_SEAT, §20.13)
             std::snprintf(b, sizeof b, "CLAIM     %s takes the rule of %s from %s, raised by %s", person_name(w, A(1)).c_str(),
                           realm_name(w, A(0)).c_str(), person_name(w, A(2)).c_str(), person_name(w, A(3)).c_str());
+        else if (e.subkind == SH_VOTE)    // the council chose another head (sys_politics.cpp elections_day, §20.24)
+            std::snprintf(b, sizeof b, "VOTE      %s takes the seat of %s in %s", person_name(w, A(1)).c_str(), person_name(w, A(2)).c_str(), realm_name(w, A(0)).c_str());
         else std::snprintf(b, sizeof b, "CROWN     %s succeeds %s in %s%s", person_name(w, A(1)).c_str(), person_name(w, A(2)).c_str(),
                            realm_name(w, A(0)).c_str(), e.payload[0] ? " (elected)" : "");
         break;
+    case EK_ELECTION: std::snprintf(b, sizeof b, "ELECTION  %s is chosen %sto head %s, %lld voices of a hundred; %s stood against", person_name(w, A(1)).c_str(), e.subkind ? "" : "again ",
+                                    realm_name(w, A(0)).c_str(), (long long)e.payload[0], person_name(w, A(2)).c_str()); break;
     case EK_SUCCESSION_CRISIS: std::snprintf(b, sizeof b, "CRISIS    %s disputes the succession in %s", person_name(w, A(0)).c_str(), realm_name(w, A(1)).c_str()); break;
     case EK_PLOT_REVEALED:
         switch (e.subkind) {    // PlotReveal: how it came to light (§20.12)
