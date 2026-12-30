@@ -903,7 +903,7 @@ def validate_characters(d: dict, quirks: set[str], forms: set[str], middles: set
         h = r.get("hour", -1)
         if not 6 <= h <= 15 or HOURS_SAID.get(h, "?") + " " not in r.get("clause", "") or not 1 <= a.get("minutes", 99) <= 45:
             out.append(f"U01 {i}")
-        if not set(r.get("at", [])) <= pieces or not r.get("off") or not set(r["off"]) <= crises or (r.get("needs_piece") and not r.get("at")) or not set(r.get("who", ["?"])) <= {"youth", "adult", "elder"}:
+        if not set(r.get("at", [])) <= pieces or not r.get("off") or not set(r["off"]) <= crises or (r.get("needs_piece") and not r.get("at")) or not set(r.get("who", ["?"])) <= {"child", "youth", "adult", "elder"}:
             out.append(f"U02 {i}")
         ch = a.get("chance", {})
         effs = a.get("effects", []) + ch.get("win", []) + ch.get("lose", [])
