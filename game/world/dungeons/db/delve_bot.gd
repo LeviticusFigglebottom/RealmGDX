@@ -1042,6 +1042,9 @@ func _enter_room(room: String) -> void:
 	if room == "" or room == _cur_room:
 		return
 	_cur_room = room
+	for f: Dictionary in out.get("falls", []):                 # back where he fell: how long the way took him this time
+		if not f.has("back_s") and String(f.room) == room and t > float(f.get("up_s", INF)):
+			f["back_s"] = roundi(t - float(f.up_s))
 	var m: Dictionary = mem[level]
 	if (m.visited as Dictionary).has(room):
 		out.revisits = int(out.revisits) + 1
@@ -2159,6 +2162,7 @@ func _go_back_up(why: String) -> void:
 		var wake: Dictionary = (((cfg.get("_settings_doc", {}) as Dictionary).get("defeat", {}) as Dictionary).get("wake", {}) as Dictionary).get("found_by_passerby", {})
 		if not wake.is_empty():
 			hours = float(wake.get("hours", 6))
+			hp = float(wake.get("hp", hp))         # as the game wakes him (DelveDefeat)
 		if bool(skill.get("mends_after_a_fall", false)):       # he sleeps it off in the town and buys what he had, before he goes down again
 			hours += 8.0
 			hp = 1.0
@@ -2188,6 +2192,10 @@ func _go_back_up(why: String) -> void:
 	_refresh()
 	_cur_room = ""
 	_enter_room(sd.room_at(slot, hero.global_position))
+	if why == "fall":
+		var last: Dictionary = (out.falls as Array).back()
+		last["up_s"] = t
+		last["up_hp"] = snappedf(hero.vitals.hp / hero.vitals.max_hp, 0.01)
 
 
 ## What was left when he found nothing more to do (for BOTS.md): packs standing, rooms not seen, shut ways, points.

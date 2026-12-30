@@ -53,7 +53,7 @@ func _one(a: PackedStringArray, id: String, seed_v: int, biome: String) -> int:
 			print("  steps: %d down, %d wide, risers %d, %d high over them, disc %d, %d stands (%d off the walked floor), %d out of his reach%s" % [int(st.fall), int(st.w),
 				int(st.riser), int(st.head), int(st.disc), int(st.stands), int(st.jumped), int(st.safe), "" if (st.faults as Array).is_empty() else ": %s" % str(st.faults)])
 			bad += (st.faults as Array).size()
-		for part: Array in [["walk", SitePresetProof.walk_faults(p, built)], ["space", SitePresetProof.space_faults(p, built)],
+		for part: Array in [["walk", SitePresetProof.walk_faults(p, built)], ["shortcut", SitePresetProof.shortcut_faults(p, built)], ["space", SitePresetProof.space_faults(p, built)],
 				["view", SitePresetProof.view_faults(p, built)], ["play", SitePresetProof.play(p, built).why]]:
 			print("  %s: %s" % [part[0], "ok" if (part[1] as Array).is_empty() else str(part[1])])
 			bad += (part[1] as Array).size()

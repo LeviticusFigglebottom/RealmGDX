@@ -359,6 +359,9 @@ static func _range(h: SiteShapes.Hand, wide: int) -> void:
 	var a := wide / 2
 	var top := _roof(h, 0, 8, 30)
 	for s: int in [-1, 1]:                                     # two piers, the fire between them, a hood that narrows into the roof
+		if h.wants:                                             # (drawn finer it is one pier, its courses the mason's)
+			h.box(s * a - (7 if s > 0 else 0), 0, -6, s * a + (0 if s > 0 else 7), 33, 13, &"sashlar")
+			continue
 		for y in 34:
 			h.box(s * a - (7 if s > 0 else 0), y, -6, s * a + (0 if s > 0 else 7), y, 13 - (1 if y % 7 == 0 else 0), &"sashlar")
 	h.box(-a - 2, 34, -6, a + 2, 38, 16, &"dtimber")
@@ -421,12 +424,20 @@ static func _toybier(h: SiteShapes.Hand) -> void:
 
 static func _arch(h: SiteShapes.Hand) -> void:
 	for s: int in [-1, 1]:                                     # it goes down between two who carry the stone over it
+		if h.wants:
+			h.box(s * 25 - 7, 0, -23, s * 25 + 7, 5, -12, &"cstone")
+			h.box(s * 25 - 5, 6, -22, s * 25 + 5, 38, -13, &"cstone")
+			h.box(s * 25 - 7, 39, -23, s * 25 + 7, 43, -12, &"cstone")
 		for y in 44:
+			if h.wants:
+				break
 			var w := 6 - (1 if y % 11 == 0 else 0) - y / 20
 			h.box(s * 25 - w, y, -22 , s * 25 + w, y, -13 + (1 if y > 34 else 0), &"cstone")
 		h.box(s * 25 - 2, 34, -12, s * 25 + 2, 39, -11, &"cstone")
 		h.box(s * 25 - 1, 36, -10, s * 25 + 1, 37, -10, &"dark")
-	for u in range(-34, 35):
+	if h.wants:
+		h.box(-34, 44, -23, 34, 52, -12, &"cstone")
+	for u in range(0) if h.wants else range(-34, 35):
 		var y0 := 44 + int(_n(u / 6, 4, 4) * 2.0)
 		h.box(u, 44, -23, u, y0 + 8, -12, &"cstone")
 	for i in 9:
@@ -443,8 +454,8 @@ static func _lantern_on(h: SiteShapes.Hand, u: int, y: int, v: int) -> void:
 	h.box(u - 2, y - 15, v - 2, u + 2, y - 15, v + 2, &"brass")
 	h.box(u - 2, y - 9, v - 2, u + 2, y - 9, v + 2, &"brass")
 	h.box(u, y - 14, v, u, y - 12, v, &"ember")
-	for c: Array in [[-2, -2], [2, -2], [-2, 2], [2, 2]]:
-		h.box(u + c[0], y - 14, v + c[1], u + c[0], y - 10, v + c[1], &"iron")
+	for c: Vector2i in [Vector2i(-2, -2), Vector2i(2, -2), Vector2i(-2, 2), Vector2i(2, 2)]:
+		h.box(u + c.x, y - 14, v + c.y, u + c.x, y - 10, v + c.y, &"iron")
 	h.lamp("lamps", h.at(u, y - 12.0, v))
 
 

@@ -71,7 +71,8 @@ func box(u0: int, y0: int, v0: int, u1: int, y1: int, v1: int, g: StringName) ->
 	if name == "wax" and d.y >= 2 and d.x <= 3 and d.z <= 3:
 		pieces.append(["wax", g, _at((u0 + u1) * 0.5, float(y0), (v0 + v1) * 0.5), d])
 		return true
-	if name in LOOSE or int(s[2]) < 3 or (int(s[1]) < 2 and (int(s[2]) < 4 or name in CUT or name in ["wax", "linen", "rug"])):
+	# (one row of a form laid row by row is no piece: a stone is two thick at the least, a stick of wood too)
+	if name in LOOSE or int(s[2]) < 3 or (name in CUT and int(s[0]) < 2) or (int(s[1]) < 2 and (int(s[2]) < 4 or not name in FORGED)):
 		return false
 	pieces.append(["box", g, _at((u0 + u1) * 0.5, (y0 + y1 + 1) * 0.5, (v0 + v1) * 0.5), Vector3(d) * 0.5])
 	return true

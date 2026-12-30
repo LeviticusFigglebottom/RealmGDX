@@ -627,6 +627,28 @@ static func link_toward(p: Dictionary, save: SiteDungeonSave, site: String, here
 	return ""
 
 
+## A door that opens from its deep side is a short way back only if a body gets through it both ways once it stands open: every other
+## door shut, from the room on either side to the other.
+static func shortcut_faults(p: Dictionary, built: Array) -> Array:
+	var out: Array = []
+	for li in built.size():
+		var b: Dictionary = built[li]
+		for e: Dictionary in ((p.levels as Array)[li] as Dictionary).edges:
+			if String(e.kind) != "oneway":
+				continue
+			var closed := {}
+			for bl: Dictionary in b.get("blockers", []):
+				if String(bl.id) != "oneway:" + String(e.id):
+					closed[String(bl.id)] = true
+			closed["-"] = true
+			for way: Array in [[String(e.a), String(e.b)], [String(e.b), String(e.a)]]:
+				var c := b.duplicate()
+				c["entrance_pos"] = (b.rooms[way[0]] as Dictionary).centre
+				if int((SiteDungeonWalk.lint(c, p, li, {closed = closed}).reached_rooms as Dictionary).get(way[1], 0)) == 0:
+					out.append("L%d SHORTCUT_BLOCKED:%s:%s>%s" % [li, String(e.id), way[0], way[1]])
+	return out
+
+
 static func _join(adj: Dictionary, a: String, b: String, link: String) -> void:
 	(adj.get_or_add(a, []) as Array).append([b, link])
 	(adj.get_or_add(b, []) as Array).append([a, link])

@@ -3920,10 +3920,12 @@ class _B extends RefCounted:
 			floors[int(rooms[id].fy)] = true
 		var fl: Array = floors.keys()
 		fl.sort()
+		var fine_out := fine                      # (handed over: a thing drawn finer holds its builder, and must not be held by it)
+		fine = []
 		return {
 			format = "realm-site-dungeon-level", site_id = String(plan.get("site_id", "")), level = level,
 			kind = lkind, style = style, layer = layer, culture = culture, natural = natural,
-			origin = origin, size = size, volume = vol, pal = pal, fine = fine,
+			origin = origin, size = size, volume = vol, pal = pal, fine = fine_out,
 			rooms = rooms_out, entry = entry, exit_down = exit_d, hero_room = hero,
 			entrance_pos = Vector3i(int(ent_rm.c.x), int(ent_rm.fy), int(ent_rm.c.y)) + origin,
 			hero_room_pos = Vector3i(int(hero_rm.c.x), int(hero_rm.fy), int(hero_rm.c.y)) + origin,

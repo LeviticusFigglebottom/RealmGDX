@@ -116,7 +116,7 @@ static func lay(b: Variant, rm: Dictionary) -> void:
 							_stair(h)
 						break
 			_: GREAT.lay(h, q)
-		if h.fine != null:
+		if h.fine:
 			h.fine.settle()
 			(b.fine as Array).append(h.fine)
 
@@ -158,7 +158,7 @@ class Hand extends RefCounted:
 			b.put(px, fy + y, pz, g, shade)
 
 	func _fine() -> FINE:
-		if fine == null:
+		if not is_instance_valid(fine):
 			fine = FINE.new(b, self)
 		return fine
 
@@ -241,7 +241,9 @@ static func _bearer(h: Hand, tall: int, lit: bool) -> void:
 	h.box(-w + 1, tall + 2, -2, w - 1, tall + 4, 2, &"dplaster")            # the shoulders
 	h.ball(0.0, top + w * 0.6, 0.0, w * 0.55, w * 0.72, w * 0.55, &"dplaster")
 	var f := roundi(w * 0.5)
-	for y3 in range(roundi(top + w * 0.25), roundi(top + w * 0.95)):       # a hood, and a dark where the face was
+	if h.wants:                                                # the dark under the hood is a hollow, not two rows of squares
+		h.ball(0.0, top + w * 0.6, w * 0.3, w * 0.34, w * 0.48, w * 0.34, &"dark")
+	for y3 in range(0) if h.wants else range(roundi(top + w * 0.25), roundi(top + w * 0.95)):       # a hood, and a dark where the face was
 		for u3 in range(-maxi(1, w / 4), maxi(1, w / 4) + 1):
 			h.dot(u3, y3, f, &"dark")
 	var hand := tall - 3

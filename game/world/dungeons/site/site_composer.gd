@@ -327,9 +327,7 @@ static func _great(rm: Dictionary, doors: Array, kept: Array) -> void:
 		if int(rm.half[0] if ns else rm.half[1]) * 2 < wide + 12 or (fought and spare * 2 < deep):
 			continue
 		var p := _by_wall(rm, side, 0, deep / 2 + 2)
-		if not _free(doors, side, 0, wide / 2) or not range(-1, 2).all(func(k0: int) -> bool:
-				var a0 := _by_wall(rm, side, k0 * wide / 3, deep / 2 + 2)
-				return _clear(kept, int(a0[0]), int(a0[1]), deep / 2)):
+		if not _free(doors, side, 0, wide / 2) or not _strip_clear(kept, p, wide / 2 if ns else deep / 2, deep / 2 if ns else wide / 2):
 			continue
 		var far := 1000.0
 		for d: Array in doors:
@@ -430,11 +428,11 @@ static func _dress(rm: Dictionary, doors: Array, kept: Array, R: SiteRng) -> voi
 				"aisles":                                       # both long sides a step higher than the way between them
 					var deep := 24
 					if hx >= hz:
-						out.append(["aisles", cx - hx, cz - hz, cx + hx, cz - hz + deep])
-						out.append(["aisles", cx - hx, cz + hz - deep, cx + hx, cz + hz])
+						out.append(["aisles", cx - hx + 22, cz - hz, cx + hx - 22, cz - hz + deep])
+						out.append(["aisles", cx - hx + 22, cz + hz - deep, cx + hx - 22, cz + hz])
 					else:
-						out.append(["aisles", cx - hx, cz - hz, cx - hx + deep, cz + hz])
-						out.append(["aisles", cx + hx - deep, cz - hz, cx + hx, cz + hz])
+						out.append(["aisles", cx - hx, cz - hz + 22, cx - hx + deep, cz + hz - 22])
+						out.append(["aisles", cx + hx - deep, cz - hz + 22, cx + hx, cz + hz - 22])
 				"inlay":
 					for d: Array in doors:
 						var p := _by_wall(rm, String(d[0]), int(d[1]), 6)
@@ -531,6 +529,14 @@ static func _put(rm: Dictionary, doors: Array, kept: Array, out: Array, what: St
 static func _clear(kept: Array, x: int, z: int, r: int) -> bool:
 	for k: Array in kept:
 		if Vector2(x - int(k[0]), z - int(k[1])).length() < r + int(k[2]):
+			return false
+	return true
+
+
+## Nothing kept free reaches into the strip `hx` by `hz` about `p`.
+static func _strip_clear(kept: Array, p: Array, hx: int, hz: int) -> bool:
+	for k: Array in kept:
+		if Vector2(maxi(0, absi(int(k[0]) - int(p[0])) - hx), maxi(0, absi(int(k[1]) - int(p[1])) - hz)).length() < int(k[2]):
 			return false
 	return true
 
