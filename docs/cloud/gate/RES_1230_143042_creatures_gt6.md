@@ -10,6 +10,7 @@ taken by GT6: suites test_lord_bodies, test_lord_roofs, test_db_bosses_unit, 14:
 - **No room at all to raise it, 0 of a hundred at every tier:** bog hag and cult hierophant in blight, naga oracle in flooded_depth, roost dragon in dragon_roost.
 - 0 at some tiers: pillar troll in mine, cave and beast_nest; basilisk in beast_nest; flood spirit in flooded_depth; obsidian warden in geode and lava_depth; ember wyrm in lava_depth; hive queen in insect_hive.
 - Near the 95: rat king, goblin warchief and bandit captain everywhere (88 to 95).
+- The same count as on 7a0e9e44eb early this morning (147 of 588: LR2 112, LR3 35; another runner), so nothing has moved here since.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
