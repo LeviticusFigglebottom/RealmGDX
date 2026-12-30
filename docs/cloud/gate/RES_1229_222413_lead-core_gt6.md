@@ -1,6 +1,6 @@
-# Result 1229_222413_lead-core_gt6 (part, 11 to come, by GT6)
+# Result 1229_222413_lead-core_gt6 (part, 39 to come, by GT6)
 - branch: claude/cloud-z-r29 @ 6cde8006; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **106 pass, 19 red, 11 to come**; SCRIPT ERROR lines: 18; leak or orphan lines: 24
+- **106 pass, 19 red, 39 to come**; SCRIPT ERROR lines: 18; leak or orphan lines: 24
 
 <!--reds-->
 **Reds, each as it comes** (GT6 may push only to RES pages and its own status page, so they stand here and not in INBOX_Z):
@@ -12,6 +12,7 @@
 - **test_sk_acts_rules** (rc 1): **OLD:** red on 86ae59887d in the same rows.
 - **test_war_lose** (rc 1): GREEN when it ran again alone or with less beside it.
 - **test_town_credit** (rc 99): **OLD:** red on 86ae59887d in the same rows.
+- **test_siege_own_town** (rc 1): runs again.
 <!--/reds-->
 
 **Taken by GT6, 22:50 UTC, part 4 from its beginning, rows 10 to 238 of the whole list (every sixth, 39 suites):** test_we_house_unit, test_we_road_ahead, test_we_open_sky, test_pressed_home, test_shots_fly_through, test_overhaul_p4_valley_world, test_commands, test_camp_days_e2e, test_w_ledger_barter, test_valley_load_stress, test_load_paths, test_config_validator_and_calendar_hud, test_config_live_camera, test_town_world, test_household_service, test_kin_greets_2, test_kin_greets_refused, test_free_cities, test_town_sights_walk, test_living_den, test_config_live_defeat, test_config_live_look_knobs, test_config_live_wave8a_magic_history, test_audio_buses, test_places_voice, test_hero_voice_place, test_hub_window_rule, test_all_31_models_multi_theme_and_l10n, test_pack_people_table, test_valley_router_purse_complete, test_controls_remap_page, test_toast_whole, test_text_fit_inn_talk, test_colour_not_alone, test_combat_feedback_vfx, test_w_stray_far_live, test_w_trading_days_live, test_w_travel_live, test_we_hamlet_sky_journey.
@@ -22,6 +23,8 @@ Row 4, shortcut_clash_lint check (Python): pass, 0 errors.
 **test_w_travel_live T5 is the test, not the game** (found by another runner, RES_1230_003713_ui-round2_gt3): he rests in Uloholt, whose own inn lets beds on its own card, and the test looks for a night elsewhere.
 
 **Taken by GT6, 02:19 UTC, part 4 from its beginning, rows 484 to 718 of the whole list (every sixth, 40 suites):** test_sk_bars, test_life_factions, test_town_voices_live, test_fix_forge, test_crime_seen, test_silence_rules, test_life_permadeath, test_town_council_hall, test_voice_slips, test_wild_evenings_journey_2, test_stand_tick, test_war_lose, test_war_prices, test_war_preset_cities, test_siege_near, test_lost_people, test_seat_told, test_siege_own_town, test_war_first_minutes, test_enlist_walk, test_law_abroad, test_plot_join, test_plot_cell, test_town_arena, test_town_pride, test_town_credit, test_land_worth, test_town_market_day, test_town_blessing_live, test_wild_places_journey, test_wild_road_party, test_road_quiet, test_we_shelter_journey, test_sk_old_rites_all, test_place_bodies_walk, test_country_elders, test_country_spell, test_wolves_wary, test_closed_in_the_valley, test_onward_data.
+
+**Taken by GT6, 04:24 UTC, part 4 from its beginning, rows 724 to 874 of the whole list (every sixth, 26 suites):** test_villains_hear_journey, test_grain_carts, test_pleas_play_2, test_story_marks, test_town_remembers, test_valley_matters_4, test_story_claim, test_story_play_faith, test_story_play_below_2, test_rumours_model, test_playtest3_wave1, test_fight_by_keys, test_people_rules_r29, test_rooms_kinds_2, test_keys_come_back, test_keys_come_back_pairs_5, test_keys_come_back_valley_rest, test_keys_owner, test_settled_line, test_chroniclers, test_z_view_kept, test_quest_where, test_first_morning, test_z_audit2, test_ws3_bribe_kept, test_orientation_never_sticks.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
