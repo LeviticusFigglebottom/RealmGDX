@@ -14,6 +14,7 @@ var fails := 0
 
 func _initialize() -> void:
 	AudioServer.set_bus_mute(0, true)
+	OS.set_environment("REALM_ROOMS", "0")      # an old journey's Flagon, behind its own door; a new journey has the open hall, whose people are the town's
 	_run.call_deferred()
 
 
