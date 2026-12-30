@@ -183,6 +183,8 @@ static func _stand_at_the_bar(tree: SceneTree, v: LivingValley, tries: int) -> b
 			await tree.process_frame
 		if v.hud.prompt_text().to_lower().contains(words):
 			return true
+		var who := v.interact_target()
+		print("  no word of the bed at %s: '%s' (%s, %.1f m, %.0f degrees off his look)" % [v.player_actor.global_position.snappedf(0.1), v.hud.prompt_text(), who.get("id", "nothing"), float(who.get("distance_m", 0.0)), float(who.get("angle_deg", 0.0))])
 		for _f in 60:
 			await tree.process_frame
 	return false
