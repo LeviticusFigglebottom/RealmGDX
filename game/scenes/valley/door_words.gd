@@ -28,7 +28,7 @@ static func tried(sd: ValleySiteDungeons, slot: int, point_id: String, who: int,
 	var visits := _visit(st, "%d|%s" % [who, point_id], at, (save.site_state(String(st.site_id)).get("puzzles_solved", []) as Array).size())
 	var works: Object = sd.puzzle_stage(slot)
 	var left := PackedStringArray()
-	if works != null and works.has_method(&"untouched"):
+	if works != null and works.has_method(&"untouched"):  # signal_fit: ok (SitePuzzleStage has it from claude/prod-dungeons-r29 on, which joins with this batch)
 		left = works.call(&"untouched", String(pz.id))
 	return words(st.plan, pz, room, visits, left, String(res.get("text", "")))
 
