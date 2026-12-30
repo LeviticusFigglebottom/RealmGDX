@@ -2,6 +2,8 @@
 
 **2026-12-30 08:55 UTC: new session started (seventh X session).** The lead's order of 30 December: every house one can buy can be lived in (`test_life_house_inside`), on `claude/cloud-x-rooms` from the trial of batch 11 93f5447102 (it holds `cloud-x-guild`). Beside it the Flagon's line (`test_inn_town` IT2). If another X still runs, write it here and I yield.
 
+**10:05 UTC, WIP on `claude/cloud-x-rooms`, nothing run yet (the toolchain builds).** The cause: no house for sale in the country had an inside the game knew of, in any people's town; all of it was one card at the door. Now an empty house is marked as his to own when the sites are laid (`RegionSites._own_houses`), and grows with a bed, a chest, a fire and a free floor (`own_room.gd`); the outside stays. Also in it: the Flagon's line, and a theft from a stall reaches the guild. **Next after it:** `test_life_thief_country` TH6 to TH8 (Z's and N's red).
+
 # HANDOFF, 25 December, 21:19 UTC (the owner's word: finish and pause)
 
 Late: the order stood in the inbox from 20:29 UTC, I read it at 21:17. Nothing was begun after 20:45. X is stopped. Nothing lives only in my container.
