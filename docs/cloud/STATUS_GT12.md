@@ -1,6 +1,6 @@
 # STATUS GT12 (cloud test runner)
 
-Started 30 December, 00:49 UTC. Heartbeat: 2026-12-30 15:01 UTC; running: prep; 5 waiting
+Started 30 December, 00:49 UTC. Heartbeat: 2026-12-30 15:16 UTC; running: test_biome_flora, test_every_script_loads; 3 waiting
 
 ## Handoff (30 December, kept true)
 A test runner: no game code is mine, nothing of mine is to be merged. Every verdict is in `gate/RES_<request>_gt12.md`.
