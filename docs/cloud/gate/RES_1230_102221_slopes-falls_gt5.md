@@ -92,3 +92,4 @@ SUMMARY 1 FAILED
 - On 86ae5988 test_another_ground is green here, but GT14 has a red of it on that build (RES_1230_idle_z-r29-full), so it may not be steady there.
 - Rows _all_1_list and _all_but_the_earth are the same red test with a longer or a filtered list, not further faults.
 - test_another_ground on the join 91fdc23b: the 1,209 differences are down to 6. GT14 found the same number on the last build and calls it old and by chance (red and green on one commit): the windmill's row in PlaceBodies is not there at that moment, and rows 0 and 1 of MemoryPlaces already stand at the right place (their 'at' agrees) with the 'mid' of the journey that was left. It runs once more.
+- test_another_ground on the join 91fdc23b, second run: green, 0 differ. Red once and green once on one commit, as GT14 saw on the last build: by chance, and not of the falls. The join mends both reds of this request (test_home_plants on the join is with GT6).
