@@ -1640,18 +1640,23 @@ func _slip_out(before: Vector3, want: Vector3, dt: float) -> void:
 ## jump either, and he hung there for good. So he works himself out of it: over the notch's lip, no higher than a jump, to where he comes
 ## down lower than he hangs; hand over hand, not in a leap. Never over a lip higher than a jump from where he last stood: out of a true
 ## pit it is no way, and no way up a crag.
-const WEDGE_S := 0.35                # so long he hangs before he does something
+const WEDGE_S := 0.5                 # so long he hangs before he does something
+const WEDGE_ROOM := 0.35             # m: who twitches and hops within it, never on a floor, hangs (pressed against a wall he never lay still)
 const WEDGE_LIFT := [0.12, 0.25, 0.4, 0.6]
 const WEDGE_FAR := [0.3, 0.6, 1.0, 1.4]
 const WEDGE_V := 1.4                 # m/s
 static var works_free := true        # tests plant the fault with it
 var _wedge_at := Vector3.INF
 var _wedge_t := 0.0
+var _wedge_low := INF                # the lowest his feet were in this hanging
 var _wedge_way: Array[Vector3] = []
 var _stood_y := INF
 
 func _work_free(vy: float, dt: float) -> void:
-	if not works_free or in_water or leaping() or climbing() or saddle != null or sitting != &"" or is_on_floor():
+	if works_free and (leaping() or climbing()):
+		_wedge_way.clear()
+		return
+	if not works_free or in_water or saddle != null or sitting != &"" or is_on_floor():
 		if is_on_floor() or in_water:
 			_stood_y = global_position.y
 		_wedge_at = Vector3.INF
@@ -1669,16 +1674,18 @@ func _work_free(vy: float, dt: float) -> void:
 		if global_position.distance_to(to) < 0.01:
 			_wedge_way.remove_at(0)
 		return
-	if vy > 0.0 or _wedge_at.distance_to(global_position) > 0.05:
-		_wedge_at = global_position if vy <= 0.0 else Vector3.INF
+	if _wedge_at.distance_to(global_position) > WEDGE_ROOM:
+		_wedge_at = global_position
+		_wedge_low = global_position.y
 		_wedge_t = 0.0
 		return
 	_wedge_t += dt
-	if _wedge_t < WEDGE_S:
+	_wedge_low = minf(_wedge_low, global_position.y)
+	if _wedge_t < WEDGE_S or vy > 0.0:
 		return
 	_wedge_t = 0.0
 	var best := -0.08                                                # so much lower at least, or it is no way out
-	var most := WEDGE_LIFT[-1] as float + minf(_stood_y, global_position.y) - global_position.y      # (he never stood: he was let down here)
+	var most := WEDGE_LIFT[-1] as float + minf(_stood_y, _wedge_low) - global_position.y      # (he never stood: he was let down here)
 	var kc := KinematicCollision3D.new()
 	for lift: float in WEDGE_LIFT:
 		var up := Vector3.UP * lift
@@ -1691,7 +1698,7 @@ func _work_free(vy: float, dt: float) -> void:
 					break
 				var ends := global_transform.translated(up + dir * far)
 				var lands := test_move(ends, Vector3.DOWN * 2.5, kc)
-				var dy := lift + (kc.get_travel().y if lands else -2.5)
+				var dy := lift + (kc.get_travel().y if lands else -2.5) + global_position.y - _wedge_low
 				var worth := dy + far * 0.1
 				if worth < best:
 					best = worth

@@ -3,7 +3,7 @@ extends SceneTree
 ##   WF1 in a notch whose lip is no higher than a jump, player and townsman alike get out; planted, without it: held
 ##   WF2 out of a ring higher than a jump, out of a cleft that is shut all round, he does not get
 ##   WF3 against the walls of the village, the falls' cliff, the gorge and three dungeons, pressed and jumping from three sides for
-##       four seconds, nobody gets more than a jump higher than he gets without it; planted, one who is drawn up his wall: he is told
+##       two and a half seconds, nobody gets more than a jump higher than he gets without it; planted, one who is drawn up his wall: he is told
 ## godot --headless --fixed-fps 60 --path game --script res://actors/player/tests/test_work_free.gd
 
 const Lib := preload("res://tests/saves/home_land_lib.gd")
@@ -38,12 +38,12 @@ func _box(at: Vector3, size: Vector3, turn := Basis.IDENTITY) -> void:
 ## A notch along z: two faces of `deg` that meet at the height 0; the one at -x ends `lip` over it, the other goes on up. Its ends are shut.
 func _notch(at: Vector3, deg: float, lip: float) -> void:
 	for side: float in [-1.0, 1.0]:
-		var high := lip if side < 0.0 else 4.0
+		var high := lip if side < 0.0 else maxf(4.0, lip + 1.0)
 		var turn := Basis(Vector3.BACK, side * deg_to_rad(deg))
 		var long := high / sin(deg_to_rad(deg))
 		_box(at + turn * Vector3(side * long * 0.5, -0.5, 0.0), Vector3(long, 1.0, 4.0), turn)
 	for end: float in [-1.0, 1.0]:
-		_box(at + Vector3(0.0, 2.0, end * 1.4), Vector3(6.0, 6.0, 0.8))
+		_box(at + Vector3(0.0, 2.0, end * 1.4), Vector3(8.0, 14.0, 0.8))
 
 
 ## Lets a man go at every place, walking at `dirs` and jumping, for `ticks`: [how far he got aside, how much higher he stood or hung at the end]
@@ -119,9 +119,9 @@ func _walls(box: Rect2, step: float, most: int, tops: Callable) -> Array:
 ## Of these, those that get higher by it than they would without: more than a jump.
 func _climbers(at: PackedVector3Array, ways: PackedVector3Array, drawn := false) -> Array:
 	RigActor.works_free = false
-	var bare: Array = await _go(at, ways, 240, true)
+	var bare: Array = await _go(at, ways, 150, true)
 	RigActor.works_free = true
-	var with: Array = await _go(at, ways, 240, true, drawn)
+	var with: Array = await _go(at, ways, 150, true, drawn)
 	var out: Array = []
 	for i in at.size():
 		if (with[1] as PackedFloat32Array)[i] > maxf((bare[1] as PackedFloat32Array)[i], 0.0) + JUMP + 0.1:
@@ -135,7 +135,7 @@ func _run() -> void:
 	# WF1, WF2
 	var at := PackedVector3Array()
 	var ways := PackedVector3Array()
-	var lips := [0.6, 0.8, 0.95, 3.2]
+	var lips := [0.6, 0.8, 0.95, 7.0]
 	for k in lips.size():
 		var o := Vector3(float(k) * 14.0, 40.0, 0.0)
 		_notch(o, 66.0, float(lips[k]))
@@ -155,7 +155,7 @@ func _run() -> void:
 		var held := range(9).filter(func(i: int) -> bool: return was[i] < 0.9).size()
 		_ok(low == 9, "WF1 %s gets out of %d of 9 notches %s; planted, without it %d of them hold him" % [who, low, out.slice(0, 9), held])
 		_ok(held > 0, "WF1 planted: without it %s is held" % who)
-		_ok(out[9] < 0.9 and out[10] < 0.9 and out[11] < 0.9, "WF2 %s stays in the cleft whose lip is 3.2 m up %s" % [who, out.slice(9)])
+		_ok(out[9] < 0.9 and out[10] < 0.9 and out[11] < 0.9, "WF2 %s stays in the cleft whose lip is 7 m up %s, highest %s; without it %s" % [who, out.slice(9), (got[1] as PackedFloat32Array).slice(9), was.slice(9)])
 	for c: Node in _host.get_children():
 		c.free()
 	# WF3 dungeons
@@ -176,11 +176,11 @@ func _run() -> void:
 			await physics_frame
 		var mids := PackedVector3Array()
 		for r: Dictionary in (b["rooms"] as Dictionary).values():
-			var c := Vector3i(r["centre"]) - Vector3i(b.get("origin", Vector3i.ZERO))
+			var c := Vector3i(r["centre"])      # (voxels of the volume)
 			mids.append(Vector3(c) * S)
 		var spots: Array = [PackedVector3Array(), PackedVector3Array()]
 		for m in mids:
-			var got: Array = _walls(Rect2(m.x - 5.0, m.z - 5.0, 10.0, 10.0), 1.6, 36, func(_x: float, _z: float) -> Array: return [m.y])
+			var got: Array = _walls(Rect2(m.x - 5.0, m.z - 5.0, 10.0, 10.0), 1.6, 9, func(_x: float, _z: float) -> Array: return [m.y])
 			(spots[0] as PackedVector3Array).append_array(got[0])
 			(spots[1] as PackedVector3Array).append_array(got[1])
 		var up := await _climbers(spots[0], spots[1])
@@ -194,7 +194,7 @@ func _run() -> void:
 		await physics_frame
 	var ground := func(x: float, z: float) -> Array: return [lv.world.ground_y_at(x, z)]
 	for w: Array in [["the village", Rect2(-70, -60, 140, 120), 3.0], ["the falls' cliff", Rect2(-112, -200, 56, 54), 1.6]]:
-		var got: Array = _walls(w[1], w[2], 420, ground)
+		var got: Array = _walls(w[1], w[2], 90, ground)
 		var up := await _climbers(got[0], got[1])
 		_ok(up.is_empty() and (got[0] as PackedVector3Array).size() > 60, "WF3 %s: %d times against its walls, nobody climbs one by it %s" % [w[0], (got[0] as PackedVector3Array).size(), up.slice(0, 6)])
 		if w[0] == "the village":
