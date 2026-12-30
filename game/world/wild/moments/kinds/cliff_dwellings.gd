@@ -15,6 +15,7 @@ var line: ClimbLine = null
 var foot_at := Vector3.ZERO               # the ladder: its foot, its head, the way out from the wall
 var head_at := Vector3.ZERO
 var out := Vector3.BACK
+var base_y := 0.0                         # the terrace: on falling land it lies well over the body's own floor
 var _floor := INF
 var _glow_s := 0.0
 var bad_ := 0.0                           # how badly the ladder stands in this build (0: well)
@@ -167,6 +168,7 @@ func _find() -> void:
 	var ways: Array = pm.pl.bodies.hooks_of(id, "way")
 	var front := at(0.0, half.y - 3.0)
 	var door: Vector3 = ways[2]["pos"] if ways.size() > 2 else front
+	base_y = door.y - 0.125
 	var roof: Vector3 = ways[-2]["pos"] if ways.size() > 6 else door      # the head of the stair: from there one sees both fronts
 	walls = [_wall_round(door, 0, 1), _wall_round(hook_at("act:read", 6.0, 1.0), 1, 3), _wall_round(roof, 2, 3), _wall_round(hook("inside").get("pos", roof), 3, 2)]
 	_find_ladder(signf(local(door).x + 0.001))
@@ -233,15 +235,15 @@ func _find_ladder(side: float) -> void:
 		var top_y := -INF
 		for dx: float in [-0.2, 0.2]:
 			for dz: float in [0.35, 0.8]:
-				var a := over(x + dx, float(t[3]) + 1.75, float(t[1]) - dz)
+				var a := _up(x + dx, float(t[3]) + 1.75, float(t[1]) - dz)
 				var hit := _ray(a, a - Vector3(0.0, 2.4, 0.0))
-				if hit.is_empty() or absf((hit["position"] as Vector3).y - floor_y - float(t[3])) > 0.3:
+				if hit.is_empty() or absf((hit["position"] as Vector3).y - base_y - float(t[3])) > 0.3:
 					bad += 3.0
 				else:
 					top_y = maxf(top_y, (hit["position"] as Vector3).y)
-				bad += 3.0 * float(not _ray(over(x + dx, float(t[3]) + 0.3, float(t[1]) - dz), a).is_empty())
+				bad += 3.0 * float(not _ray(_up(x + dx, float(t[3]) + 0.3, float(t[1]) - dz), a).is_empty())
 		for y: float in [0.4, 1.2, 1.7]:                      # room before the wall to climb in
-			var from := over(x, float(t[2]) + y, float(t[1]) + 1.0)
+			var from := _up(x, float(t[2]) + y, float(t[1]) + 1.0)
 			var w := _ray(from, from - out * 0.9)
 			bad += 2.0 * float(not w.is_empty())
 			var w2 := _ray(from, from - out * 1.4)
@@ -249,13 +251,17 @@ func _find_ladder(side: float) -> void:
 		if bad < least:
 			least = bad
 			bad_ = bad
-			foot_at = over(x, float(t[2]), float(t[1]) + 0.32)
+			foot_at = _up(x, float(t[2]), float(t[1]) + 0.32)
 			var base := _ray(foot_at + Vector3(0.0, 0.8, 0.2), foot_at - Vector3(0.0, 0.8, -0.2))
 			if not base.is_empty():
 				foot_at.y = (base["position"] as Vector3).y
-			head_at = over(x, float(t[3]), float(t[1]))
+			head_at = _up(x, float(t[3]), float(t[1]))
 			if top_y > -INF:
 				head_at.y = top_y
+
+
+func _up(x: float, y: float, z: float) -> Vector3:      # a point of the body, its height over the terrace's ground
+	return over(x, y + base_y - floor_y, z)
 
 
 func last_at() -> Vector3:                # where one stands up there

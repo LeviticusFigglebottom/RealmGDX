@@ -9,9 +9,9 @@ static func way(m: PlaceMoment) -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	var hs: Array = m.pm.pl.bodies.hooks_of(m.id, "way")
 	var n: int = m.num("found")
-	var high: bool = m.me().y > m.floor_y + 1.6
+	var high: bool = m.me().y > m.base_y + 1.6
 	var upto := 3 if n < 2 else hs.size()                     # the terrace, or the roofs
-	if n >= m.PLACES and m.foot_at.y < m.floor_y + 1.6:
+	if n >= m.PLACES and m.foot_at.y < m.base_y + 1.6:
 		upto = 3
 	for i in upto:
 		if high and i < 5 and upto > 3:
@@ -52,9 +52,9 @@ static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
 	t._gate("CD2", m.num("found") == 4 and down, "four times the same hand, and the ladder comes down", "%d found, %d strangers" % [m.num("found"), m.num("wrong")])
 	if p.v.player_actor is CharacterBody3D:                    # a real ladder: he goes up it by the key for going on
 		for tries in 3:
-			if m.foot_at.y < m.floor_y + 1.6 and m.me().y > m.floor_y + 1.6:
+			if m.foot_at.y < m.base_y + 1.6 and m.me().y > m.base_y + 1.6:
 				await _down(p, m)
-			elif m.foot_at.y > m.floor_y + 1.6:
+			elif m.foot_at.y > m.base_y + 1.6:
 				var hs: Array = m.pm.pl.bodies.hooks_of(m.id, "way")
 				await p.walk_keys(hs[-1]["pos"], 0.4, 12.0)
 			await p.walk_keys(m.foot_at + m.out * 1.2, 0.3, 15.0)
@@ -75,6 +75,6 @@ static func after(t: Variant, p: Variant, m: PlaceMoment) -> bool:
 				await p.walk_keys(m.foot_at + m.out * 1.3, 0.4, 16.0)
 		await p.frames(20)
 		t._gate("CD4", m.me().y < m.foot_at.y + 0.5, "and down it again", "%.2f m over its foot" % (m.me().y - m.foot_at.y))
-		if m.foot_at.y > m.floor_y + 1.6:
+		if m.foot_at.y > m.base_y + 1.6:
 			await _down(p, m)
 	return m.has_thing("ladder") and m.has_thing("rim_more") and is_instance_valid(m.line)
