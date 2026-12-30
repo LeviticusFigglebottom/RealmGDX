@@ -24,7 +24,7 @@ Taken by GT8, 22:41 UTC (late: my watcher did not wake me for it): part 6 of 6, 
 - **test_sk_magic_knobs_live: OLD.** KL3 with the same words on 86ae59887d.
 - **test_sk_magic_law, ML12: NEW against 86ae59887d, red twice of twice here.** There Edyth says "Don't let it touch me! Somebody fetch the watch!"; here nobody says a word. fed5ee5cde follows. Rot seen is forbidden magic, bounty 40, 5 of 5 think less of him, but nothing is said ([]).
 - **test_sk_magic_words: OLD.** MG1, the prehistoric theme lacks refuse.cast_bowl and refuse.bowl on 86ae59887d as well.
-- test_sk_finesse: FIN4 is on the lead's list of old ones; FIN9 is green on 86ae59887d and red here once: she hears the whistle, does not arrive in 60 s (7 s there), and ridden she runs at x1.00 for x1.12. It runs again.
+- **test_sk_finesse: OLD in FIN4** (the lead's list; red on 86ae59887d). FIN9, the whistle from 232 m, turns: red in the first run here (not arrived in 60 s), green in the second (47 s) and on 86ae59887d (7 s). The time she needs is the box's or the way's, 60 s is close to it.
 - **test_sk_magic_lich: OLD.** ML1 with the same words on 86ae59887d.
 
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
