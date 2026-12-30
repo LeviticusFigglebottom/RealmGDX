@@ -217,13 +217,15 @@ func _blades(n: int, tier: String, base := "wpn.short.dagger") -> Array:
 func _smith() -> void:
 	var purse := ItemTrade.open(v.session, v.local_slot, "smith").day_purse()
 	var r := _sell(_blades(16, "common"))
-	_gate("CE3", int(r["sold"]) > 1 and int(r["sold"]) < 16 and int(r["cp"]) <= purse and "another morning" in String(r["no"]), "sixteen daggers of the dead to one smith", [r, "purse", purse])
+	var more := _sell(_blades(2, "masterwork", "wpn.blade.great"))
+	_gate("CE3", int(r["sold"]) > 1 and int(r["cp"]) + int(more["cp"]) <= purse and "another morning" in String(more["no"]), "sixteen daggers of the dead to one smith, then two great swords the same day", [r, more, "purse", purse])
 	v.session.chronicle.call(&"advance_days", 1)
 	var p := _sell(_blades(16, "common"), true)
-	_gate("CE3p", int(p["sold"]) == 16 and int(p["cp"]) > purse, "planted: with nothing written down he takes them all", p)
+	_gate("CE3p", int(p["sold"]) == 16 and int(p["cp"]) > purse and int(p["cp"]) * 2 > int(r["cp"]) * 3, "planted: with nothing written down he takes them all", p)
 	v.session.chronicle.call(&"advance_days", 1)
-	var g := _sell(_blades(1, "masterwork", "wpn.blade.great"))
-	_gate("CE3", int(g["sold"]) == 1 and int(g["cp"]) > purse, "one great piece sells, whatever it costs", g)
+	ItemTrade.open(v.session, v.local_slot, "smith")._record()["paid"] = [int(v.session.chronicle.call(&"get_tick")) / 1440, 0]
+	var g := _sell(_blades(3, "masterwork", "wpn.blade.great"))
+	_gate("CE3", int(g["sold"]) == 1 and int(g["cp"]) > 300 and "another morning" in String(g["no"]), "of three great pieces one sells in a day, whatever it costs", g)
 	var shops: Dictionary = JSON.parse_string(JSON.stringify(v.session.journey["shops"]))
 	v.session.journey["shops"] = shops
 	_gate("CE4", ItemTrade.open(v.session, v.local_slot, "smith").paid_today() == int(g["cp"]), "a save keeps what the keeper laid out")

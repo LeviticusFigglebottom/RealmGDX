@@ -652,12 +652,19 @@ func _the_bank() -> void:
 				"the letter is cashed at %s's branch (net of the fee)" % s.settlement_name(s.active_settlement_id), "%d -> %d; card %s; out %s" % [p2, s.purse.coin(slot), str(redeem_ids), str(rt.last_outcome).left(300)])
 			rt.close_card()
 			await _frames(2)
-		# The loan's day passes unpaid: nights at the inn (the tavern door, the interact key).
+		# The loan's day passes unpaid: nights at the inn (the interact key), at home: the hall's bed is in Belorgard.
+		if s.active_settlement_id != home_sid:
+			await _trip_via_waystone(v, _hamlet_idx_of(v, "hub_meadow"))
+			await _settle_road(v, rt, slot)
+			rt.close_card()
+			await _frames(2)
 		var fines0 := (s.surfaces.player_state(slot).get("fines", []) as Array).size()
 		var nights := 0
 		for _n in 30:
 			nights += 1
-			await _rest_at_inn(v)
+			var slept := await _rest_at_inn(v)
+			if slept < 60:
+				print("    night %d: %d min; prompt '%s', card %s %s, held %s, in %s, at %s" % [nights, slept, v.hud.prompt_text(), ValleyRest.of(v).card_open(), ValleyRest.of(v).choice_ids(), v.world.is_held(v.player_actor), s.settlement_name(s.active_settlement_id), v.player_actor.global_position])
 			rt.tick()
 			if int(rt.bank_state(slot).get("debts", 0)) > 0:
 				break

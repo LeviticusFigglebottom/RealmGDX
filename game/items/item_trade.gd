@@ -12,7 +12,8 @@ const FENCE_PAYS := 0.35
 const PAYS_INDEX_MAX := 1.3        # dear as metal may be here, he pays no more than another town's smith asks (0.6 x SHOP_ASKS)
 const KEEP_BOUGHT := 10
 ## Cloud W (COIN_FINDINGS 3): what a keeper of the boards has to spend in a day, by the size of the place. He bought without end what the dead
-## had carried. The first thing of a day he takes whatever it costs, so a great find always sells; and each piece of one make lowers his
+## had carried. The first thing of a day he takes whatever it costs, so a great find always sells, and curios and relics, of which there is one
+## each, are no part of it; and each piece of one make lowers his
 ## price for the next that week (SAME_OFF, down to SAME_LEAST): his rack is full of daggers.
 const DAY_PURSE := {"hamlet": 125, "town": 250, "city": 500}
 const SAME_OFF := 0.1
@@ -154,7 +155,7 @@ func refuses(it: ItemModel) -> String:
 			return "I have paid out all I can for your work today. Bring it another morning."
 	if k == &"curio" and GearCatalog.thing_row(it.base_id).is_empty():
 		return "I would not know what to give you for it."
-	if st == "" and paid_today() > 0 and paid_today() + pays(it) > day_purse():
+	if st == "" and k != &"curio" and paid_today() > 0 and paid_today() + pays(it) > day_purse():
 		return "I have laid out all I can today. Bring it another morning."
 	return ""
 
@@ -213,7 +214,8 @@ func sell(iid: int) -> Dictionary:
 	session.surfaces.credit_coin(slot, got)
 	session.purse.adopt(slot)
 	var rec := _record()
-	rec["paid"] = [_day(), paid_today() + got]
+	if GearCatalog.kind(it) != &"curio":
+		rec["paid"] = [_day(), paid_today() + got]
 	var makes: Dictionary = rec.get("makes", {})
 	makes[it.base_id] = int(makes.get(it.base_id, 0)) + 1
 	rec["makes"] = makes
