@@ -72,7 +72,11 @@
      "need": {
       "hungry": true
      },
-     "ask": "My eyes are not what they were. They mark on the board at the granary who has come in at dusk. See whether there's a stroke against my name for last night, or whether I only dreamt that I went.",
+     "greets": [
+      "{name}. Come to the light, so that I can see it's you. I taught you once, and I like to know where everybody is by dusk.",
+      "{name}! In out of the wind. I taught you your numbers, and it's a number I want."
+     ],
+     "ask": "I can't tell chalk from dirt any more. They mark on the board at the granary who has come in at dusk. See whether there's a stroke against my name for last night, or whether I only dreamt that I went.",
      "step": {
       "goal": "Look for {caller}'s stroke on the board at the granary.",
       "said": "There are eleven strokes against the name of {caller}. The last is for tonight, and it isn't noon."
@@ -90,7 +94,11 @@
        "vast"
       ]
      },
-     "ask": "My eyes are not what they were. The capital has counted us, and the list hangs on the board at the granary. Read me what it says that I am. All of it, if you please, and don't be kind.",
+     "greets": [
+      "{name}. Stand up straight. I taught you once, and in this realm somebody is always writing it down.",
+      "{name}! I taught you your letters. The capital has most of them now."
+     ],
+     "ask": "I hold it as far off as my arm goes, and it gets no clearer. The capital has counted us, and the list hangs on the board at the granary. Read me what it says that I am. All of it, if you please, and don't be kind.",
      "step": {
       "goal": "Read what the capital's list on the granary board says of {caller}.",
       "said": "{caller}: deceased, nine years ago. Two sacks owing."
@@ -109,7 +117,11 @@
        "colony"
       ]
      },
-     "ask": "My eyes are not what they were. When we came, somebody wrote on the board at the granary what each of us had brought. I should like to hear what it was. I tell it larger every year.",
+     "greets": [
+      "{name}! All this way, and the first face I know is one that I used to rap over the knuckles.",
+      "{name}. I taught you once, in a room with a roof on. Do you remember roofs?"
+     ],
+     "ask": "There isn't a pair of spectacles within a month of here. When we came, somebody wrote on the board at the granary what each of us had brought. I should like to hear what it was. I tell it larger every year.",
      "step": {
       "goal": "Read on the granary board what {caller} brought here.",
       "said": "{caller}: one goose, one spade, and a chair with three legs."
@@ -125,7 +137,11 @@
      "need": {
       "borders": true
      },
-     "ask": "My eyes are not what they were. My sacks at the granary have a lord's mark on them, and I've paid two lords this year. Read the board and tell me whose I am.",
+     "greets": [
+      "{name}. Whose are you this week? No, don't tell me. I taught you once, and that will have to do.",
+      "{name}! I taught you your letters, and three lords have changed the spelling since."
+     ],
+     "ask": "My sacks at the granary have a lord's mark on them. I can see that it's a mark, and no more, and I've paid two lords this year. Read the board and tell me whose I am.",
      "step": {
       "goal": "Read on the granary board whose mark stands against {caller}.",
       "said": "Two marks stand against the name of {caller}. One has been crossed out. The other is still wet."
@@ -143,7 +159,11 @@
        "min": 3
       }
      },
-     "ask": "My eyes are not what they were. I scratched a map on the board at the granary, when I was your age, of a door I'd found under the hills. Go and see whether it's still there. The map, I mean. I know that the door is.",
+     "greets": [
+      "{name}. I taught you once. You never could pass a hole without putting your head in it.",
+      "{name}! I taught you your letters. I ought to have taught you knots."
+     ],
+     "ask": "I can't read my own hand now. I scratched a map on the board at the granary, when I was your age, of a door I'd found under the hills. Go and see whether it's still there. The map, I mean. I know that the door is.",
      "step": {
       "goal": "Look for {caller}'s map on the board at the granary.",
       "said": "The map is still there: a hill, a tree, a door. In another hand somebody has scratched a second door beside it."

@@ -3,6 +3,7 @@ extends SceneTree
 ## model calls only (the walked path is test_stories_journey).
 ##   SE1  cast from the living world: the first lead is "past" (priority 10); every role has a name; people are
 ##        living notables; distinct people within a line
+##   SE1d two people of one first name are not cast in one line while somebody else would do (planted: whoever scores best)
 ##   SE2  one gentle lead at a time: one lead meeting, no journal entry before yes; turning it down holds the next
 ##        lead back LEAD_GAP_DAYS, then offers another
 ##   SE3  choices: a cost the purse cannot meet is refused; a hidden choice for another life is not shown; a taken
@@ -123,6 +124,24 @@ func _run() -> void:
 		casts.append("%s: %s" % [lid, ", ".join(nm)])
 	print("  casts: " + " | ".join(casts))
 	_gate("SE1b", all_named, "every line casts every role in this world")
+	# two of one first name in a line: only where the world leaves no choice (its ruler, its heir, its trade master are who they are)
+	var twins := {}
+	for planted: bool in [false, true]:
+		StoryCast.planted_same_name = planted
+		twins[planted] = 0
+		var crowd: Dictionary = snap.duplicate(true)
+		crowd.erase("_by_id")
+		for n: Dictionary in crowd["notables"]:                    # a land where every second one is a Hamon
+			if int(n["id"]) % 2 == 0:
+				n["name"] = "Hamon of " + String(n["name"]).get_slice(" of ", 1)
+		for lid: String in StoryEngine.line_ids():
+			var firsts := {}
+			for ce: Dictionary in e.cast_line(crowd, lid).values():
+				if String(ce.get("kind", "")) == "person" and String((StoryCast.PERSON_RULES.get(String(ce.get("rule", "")), {}) as Dictionary).get("special", "")) == "":
+					twins[planted] += int(firsts.has(String(ce["name"]).get_slice(" ", 0)))
+					firsts[String(ce["name"]).get_slice(" ", 0)] = true
+	StoryCast.planted_same_name = false
+	_gate("SE1d", int(twins[true]) >= 2 and int(twins[false]) * 3 <= int(twins[true]), "a line does not cast two of one first name while another would do; planted, it does", str(twins))
 	var own: Array = StoryEngine.words()["figures"]["child"]
 	var pip := String((e.cast_line(snap, "guilds")["pip"] as Dictionary)["name"])
 	_gate("SE1c", pip in own and not (pip in (StoryEngine.words()["figures"]["townsfolk"] as Array)), "a role cast as a figure takes its own kind's names (the cutpurse is a child, not \"Old Tobin\")", pip)
@@ -277,8 +296,8 @@ func _run() -> void:
 		var early := ew.meetings(0).any(mine)
 		ew.advance(_at(_without(snap, pid) if how == "dead" else snap, d0 + StoryEngine.AFTER_DAYS))
 		var there := ew.meetings(0).any(mine)
-		var once := ew.meet_after(0, "past") if how == "met" else true
-		var again := ew.meet_after(0, "past") if how == "met" else false
+		var once := ew.meet_after(0, "past") == "after" if how == "met" else true
+		var again := ew.meet_after(0, "past") != "" if how == "met" else false
 		ew.advance(_at(snap, d0 + StoryEngine.AFTER_DAYS + StoryEngine.AFTER_LASTS_DAYS))
 		var end_state := String(rw.get("after", ""))
 		ew.drain(0)
@@ -292,6 +311,76 @@ func _run() -> void:
 		word_ok = word_ok and not early and there == (how != "dead") and once and not again and not ew.meetings(0).any(mine) \
 			and end_state == ("met" if how == "met" else "passed") and talk == 2 and ew.drain(0).filter(func(o: Dictionary) -> bool: return String(o["line"]) == "past").is_empty()
 	_gate("SE6d", word_ok, "a week on somebody has a word, once, for three weeks; the dead have none; a year on it is talk", said)
+
+	# ---- SE6e the morning after (the world's own stories): on the day after every ending somebody waits with a word, for three
+	# days, once, also after a save; then the week's word comes as before; two people of the town speak of it that same day.
+	# PLANTED: an ending without its morning has nobody there.
+	var dawn_bad: Array = []
+	var dawns := 0
+	for lid: String in StoryEngine.line_ids():
+		var d_line := StoryEngine.line(lid)
+		if not StoryEngine.own_world(d_line):
+			continue
+		for en: String in (d_line["endings"] as Dictionary).keys():
+			dawns += 1
+			var em := StoryEngine.new()
+			em.join(0)
+			em.advance(snap)
+			em.runs(0).erase(lid)
+			em._begin_run(snap, 0, lid, d0)
+			var rm := em.run_of(0, lid)
+			if rm.is_empty():
+				dawn_bad.append([lid, en, "no run"])
+				continue
+			em._finish(0, rm, en, d0)
+			em.drain(0)
+			var here := func(x: StoryEngine) -> Array: return x.meetings(0).filter(func(m: Dictionary) -> bool: return bool(m.get("after", false)) and String(m["line"]) == lid)
+			var same_day := (here.call(em) as Array).size()
+			em.advance(_at(snap, d0 + 1))
+			var got: Array = here.call(em)
+			var el := StoryEngine.new()                  # saved and loaded while somebody waits
+			el.from_dict(0, JSON.parse_string(JSON.stringify(em.to_dict(0))))
+			el.day = em.day
+			var kept := (here.call(el) as Array).size()
+			var who := String((StoryEngine.after_of(rm, "morning")).get("who", "?"))
+			var words := 0
+			for k in 2:
+				var tl := em.town_line(0, snap)
+				if String(tl.get("line", "")) == lid:
+					words += 1
+					em.town_told(0, tl)
+			var was := em.meet_after(0, lid)
+			var after_that := (here.call(em) as Array).size()
+			em.advance(_at(snap, d0 + StoryEngine.AFTER_DAYS))
+			var week: Array = here.call(em)
+			if same_day != 0 or got.size() != 1 or String(got[0]["role"]) != who or String((got[0]["who"] as Dictionary).get("name", "")) == "" or kept != 1 \
+					or words != 2 or was != "morning" or after_that != 0 or week.size() != 1 or em.meet_after(0, lid) != "after":
+				dawn_bad.append([lid, en, same_day, got.size(), kept, words, was, after_that, week.size()])
+			var late := StoryEngine.new()                # nobody came by: on the fourth day the moment has passed
+			late.join(0)
+			late.advance(snap)
+			late.runs(0).erase(lid)
+			late._begin_run(snap, 0, lid, d0)
+			late._finish(0, late.run_of(0, lid), en, d0)
+			late.advance(_at(snap, d0 + 1))
+			late.advance(_at(snap, d0 + 1 + StoryEngine.MORNING_LASTS_DAYS))
+			if not (here.call(late) as Array).is_empty():
+				dawn_bad.append([lid, en, "still there"])
+	_gate("SE6e", dawns >= 42 and dawn_bad.is_empty(), "the morning after every ending of a world's own story somebody comes, and two people speak of it (%d)" % dawns, dawn_bad)
+	var mute := StoryEngine.new()
+	mute.join(0)
+	mute.advance(snap)
+	mute.runs(0).erase("halls")
+	mute._begin_run(snap, 0, "halls", d0)
+	mute._finish(0, mute.run_of(0, "halls"), "peace", d0)
+	var words_of: Dictionary = StoryEngine.line("halls")["endings"]["peace"]
+	var its_morning: Dictionary = words_of["morning"]
+	words_of.erase("morning")
+	mute.advance(_at(snap, d0 + 1))
+	var nobody := not mute.meetings(0).any(func(m: Dictionary) -> bool: return bool(m.get("after", false)))
+	var told_off := StoryEngine.validate_line(StoryEngine.line("halls")).any(func(x: String) -> bool: return x.contains("no morning"))
+	words_of["morning"] = its_morning
+	_gate("SE6f", nobody and told_off, "PLANTED: an ending without its morning leaves the third day empty, and the lines' own check says so", [nobody, told_off])
 
 	# ---- SE7 save and load through the session
 	var se := StoryEngine.of(s)

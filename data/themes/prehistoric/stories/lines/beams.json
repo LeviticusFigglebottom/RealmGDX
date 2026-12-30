@@ -328,6 +328,10 @@
     "0": "In {home} they closed the bank with a hut. With the people in it! We've three gaps and four cousins, and we've been thinking.",
     "1": "Is it so that a child in {home} frightened them off by counting?"
    },
+   "morning": {
+     "title": "They Want a Hole",
+     "body": "\"They want a hole to look out of,\" says {carpenter}. \"In the wall of a camp! I said, what for? They said, to see if it's still there. The dark.\" It has been cut already, no bigger than a hand, and it has a flap. \"And now there's one with a hut that has no back to it. And the Widow has a north side, she says, if anybody is thinking of a wall. They all want to be in it. I've no wood! I thought that you might as well hear whose doing it is.\""
+   },
    "after": {
     "title": "Five",
     "body": "\"It's a girl,\" says {comer}. \"She was born with her back to the wall. {watch} came round to say that we were to keep the noise up.\" There's a notch in the first post that wasn't there last week, and beside it a very small one. \"They've started to call us the Gate. 'Go up as far as the Gate.' We've been here eleven days!\""
@@ -362,6 +366,10 @@
     "0": "{home} put up a wall and a roof between noon and dark. We took nine winters over our lodge.",
     "1": "We do well enough with {home}. They ask about a tree first, now. It's quite embarrassing."
    },
+   "morning": {
+     "title": "Four People in the Hut",
+     "body": "\"There were four people in my hut when I woke up,\" says {comer}. \"From {near}. They were looking at the roof. One of them had lain down on the ground, so as to see it better.\" {comer} looks up at the new part of the wall, and moves a little to one side, not to be in the way of it. \"They've gone home, and they were still talking about it. They left us a leg of deer. We're to come at the new moon, they say, all of us, and I said that I'd ask you. It was you who did the talking.\""
+   },
    "after": {
     "title": "Nothing to Sit On",
     "body": "\"I've nothing left to sit on,\" says {carpenter}, and stands about by the south trail, with arms that hang down too far. \"I keep coming here in the morning. It's all up there, look, being something.\" There's a tally, on a bit of bark. \"{near} want a smoke hole. The widow wants a rack. I'm to do the rack first. She has said so. Aloud.\""
@@ -384,7 +392,7 @@
   },
   "wall": {
    "title": "Whole",
-   "text": "In the morning {watch} is found asleep at the foot of the new wood, with one hand flat against it. Nothing has come in. By the back hut there is frost on the hide, and it has been shaken out, and folded, and hung up again the other way round, since that side was drier. {comer} says good morning to everybody first.",
+   "text": "Nothing comes in. {watch} sits down at the foot of the new wood, to see what that is like, and is asleep before anybody can say anything, with one hand flat against it. By the back hut there is frost on the hide already, and it has been shaken out, and hung up again the other way round, since that side was drier. {comer} says good night to everybody first.",
    "town": {
     "0": "I slept! The whole night. And then I lay there and thought about the sled.",
     "1": "The wall's sound. Nobody's said thank you yet. Nobody has said anything yet."
@@ -392,6 +400,10 @@
    "abroad": {
     "0": "{home} has closed its wall. There was a family wanted the wood for a roof, they say. There always is.",
     "1": "They're safe in {home} now, them that are inside."
+   },
+   "morning": {
+     "title": "With the Water",
+     "body": "\"I've slept,\" says {watch}, like somebody who has to tell it to the elders. \"I'd forgotten what comes afterwards. One has a whole day.\" On the new wood, low down, there's a hut, done in charcoal. \"I saw that first thing. I thought, I'll wash it off. I've been standing here with the water.\" The bowl is put down. \"You haven't a hide too many, have you? I'd take them mine. But everybody knows it.\""
    },
    "after": {
     "title": "The Other Side",
@@ -423,6 +435,10 @@
    "abroad": {
     "0": "{home} has a hole in its wall and people standing in it. We've a wall, and I wouldn't try either of them.",
     "1": "They stood in a gap all night in {home}. One had a pot. It's in all the versions."
+   },
+   "morning": {
+     "title": "I Am to Ask",
+     "body": "\"I'm to hang this up,\" says {carpenter}, and shows you a board. There are marks on it, in pairs, by a good many hands. \"They've been cutting since it got light. You're at the top. I said, you can't put somebody down who hasn't been asked. They said, well, then ask.\" The pot hangs there already. The Widow won't have it knocked straight. \"There's nobody next to you yet,\" says {carpenter}. \"There was some pushing about it.\""
    },
    "after": {
     "title": "The Left Side",
@@ -458,6 +474,10 @@
     "0": "Something got in, down at {home}. We've been round our own wall twice since, and it isn't even evening.",
     "1": "Nine dogs, they lost. If they want pups we've some, but say it kindly."
    },
+   "morning": {
+     "title": "A Runner",
+     "body": "\"They went right past us,\" says {comer}. \"I lay under the sled with a hand over the little one's mouth, and I could count the feet.\" {comer} has dragged half the sled up here, alone, and leans it against the bar, next to somebody's bed poles. \"We shan't be going anywhere. They've all brought something. There's a door-hide here. Somebody is sitting at home without a door-hide.\" The runner is moved a hand's breadth. \"You'll tell me if it's in the wrong place.\""
+   },
    "after": {
     "title": "The Other Arm",
     "body": "\"It'll bend,\" says {watch}, and shows you how far. \"It'll never be a wall again. But then it never was one.\" The gap has been stopped up with everything there was: sleds, a bed of poles, a door-hide with marks on it. \"They ask me what it was like. I say that it was very quick. I say that they were hungry, the same as anybody. They don't like that. They want me to say that they were wicked.\""
@@ -489,6 +509,10 @@
     "0": "We don't lend to {home} just now. No, it's nothing. It's about some trees.",
     "1": "Straight roof, they have, in {home}. We know where they got it."
    },
+   "morning": {
+     "title": "I Measured with It",
+     "body": "\"I measured with it,\" says {carpenter}. \"This morning. I wanted something about as long as my arm, and it was standing there. And then I saw what I had in my hand.\" The stick has been put back exactly in its hole. \"The children don't play at hunters up there now. They play at {near}. One stands on the trail and says nothing, and then the others have to go home.\" {carpenter} looks at you. \"What does one say to them? It was you who had the talking of it.\""
+   },
    "after": {
     "title": "Eight Stumps",
     "body": "\"I go that way round, now,\" says {wood}. \"So as not to meet them. They used to give me honey.\" The stumps are very pale, in a row. \"They were for a birthing lodge, those. Did I say? They wanted it straight.\" {wood} puts a hand down flat on the nearest. \"It was a good roof you put on. I went and looked. It's what makes it so difficult.\""
@@ -519,6 +543,10 @@
    "abroad": {
     "0": "{home} had the wood lying there the whole time. Lying there! We've had a meeting about it. We've to have another.",
     "1": "Nobody rules in {home}, you know. That's what they wanted. Well."
+   },
+   "morning": {
+     "title": "Whose Task It Was",
+     "body": "\"This was a good hide,\" says {watch}, and holds up a bound arm. \"{comer}'s. And that's {comer}'s cap.\" It hangs on the spear and on the sled pole, on the two of them. \"We hadn't met. I said, who's there? And somebody said, it's me. As if I'd know.\" {watch} tries the arm, and leaves it. \"We had time to talk, after. We said that somebody might have asked you. We couldn't either of us think whose task it was.\""
    },
    "after": {
     "title": "Dew",

@@ -1,0 +1,208 @@
+{
+  "schema": "realm-story-words/1",
+  "id": "again",
+  "_doc": "Prehistoric words for data/stories/lines/again.json (StoryEngine.themed). Words only.",
+  "title": "You Again",
+  "summary": "Somebody who lost by you comes back, by name, about what you did. It is the only story here that you wrote yourself.",
+  "lead": {
+    "notice": {
+      "title": "{a} would like a word",
+      "text": "{a} asks after you, on the dancing ground and at the long hearth. Not angrily. It's the third day running.",
+      "objective": "Hear what {a} wants, outside the long hearth."
+    }
+  },
+  "hook": {
+    "call": "You. Yes. I thought so.",
+    "town": {
+      "0": "{a} has been asking where you sleep. Nicely! That's what worries me.",
+      "1": "I'd go another way round, if I were you. {a} has a bit of hide."
+    }
+  },
+  "roles": {
+    "a": {
+      "label": "somebody who knows you"
+    }
+  },
+  "stages": {
+    "s1": {
+      "title": "A Speech",
+      "body": "\"I've been going past here for half a moon,\" says {a}. \"I had a speech. It was quite a good one. It had your name in it three times.\" The speech is looked for, and can't be found. \"I'm not going to shout. I've tried it, at home, and it only frightened the dog. I'd like to know one thing. Did you know what it was, when you did it?\"",
+      "journal": "{a} has come back about something that I did, and wants to know if I knew what I was doing.",
+      "choices": {
+        "knew": {
+          "text": "Yes. I knew.",
+          "result": "\"Well,\" says {a}. \"That's something. I'd been afraid that you would say you hadn't thought.\""
+        },
+        "not": {
+          "text": "No. I never asked.",
+          "result": "\"No,\" says {a}. \"One would have to sit down for it.\""
+        },
+        "later": {
+          "text": "Not now."
+        },
+        "no": {
+          "text": "It's settled. Leave it.",
+          "hint": "{a} won't ask a second time."
+        }
+      }
+    },
+    "s2": {
+      "title": "One Side of the Hide",
+      "body": "{a} has scratched it down. It goes all the way down one side of the hide. \"I wanted to be fair,\" says {a}. \"So I put in only what one can count. Marrow. A pair of foot-wraps that were never sewn. A day that I walked to the elders and back.\" The thumb stops near the end. \"There were two evenings when nobody said anything. I didn't know what to put for those. I've put a line.\"",
+      "journal": "{a} has made a list of what it cost. It fills one side of a hide.",
+      "choices": {
+        "pay": {
+          "text": "What does it come to?",
+          "hint": "What one can count.",
+          "result": "It's counted twice. {a} gives you two shells back, since that would have been too much."
+        },
+        "line": {
+          "text": "Tell me about the line.",
+          "result": "\"Not in here,\" says {a}. \"Out there. By the spring, when they fetch water. If I tell you in here, then I've only told you.\""
+        },
+        "mine": {
+          "text": "There's another side to that hide.",
+          "result": "{a} turns it over. It's empty. \"Yes,\" says {a}. \"I thought that you might like to say yours by the spring. I'll bring the hide.\""
+        },
+        "leave": {
+          "text": "I can't help you with this."
+        }
+      }
+    },
+    "s3": {
+      "title": "More People Than Water",
+      "body": "There are more people at the spring than can want water. {a} has asked three to come, and each of them has mentioned it to somebody. \"I don't want shells,\" says {a}. \"I thought about it all night, and I'm sorry to say that I don't. I want it said once, where somebody can hear. I've said it so often that they've begun to think I made it up.\" Nobody is looking at you. They're all doing it at the same time.",
+      "journal": "{a} wants it said aloud, by the spring, with people there: what I did.",
+      "choices": {
+        "say": {
+          "text": "Say it aloud. What you did, and to whom.",
+          "result": "It's quite short, when one says it. It takes about as long as filling a water-skin."
+        },
+        "same": {
+          "text": "Say that you'd do the same again.",
+          "result": "You say it clearly, and you say why. Somebody sets down a water-skin."
+        },
+        "go": {
+          "text": "Fill a water-skin, and go."
+        }
+      }
+    }
+  },
+  "endings": {
+    "said": {
+      "title": "Said",
+      "text": "\"Thank you,\" says {a}, when it's over, and folds up the hide, and doesn't seem to know where to put it. People have begun to talk about the weather, all of them, and rather loudly. One of them has moved up on the edge of the spring, so that there's room for one more, or for two. \"I'd thought that it would feel like more than that,\" says {a}. \"But I've been so tired of it. I think that's what it was.\"",
+      "after": {
+        "title": "The Other Side",
+        "body": "\"I needed something to scratch on,\" says {a}. \"And there was that hide.\" On the back of it there's a list again, and this one is for the swapping: roots, a comb, thongs. \"I turned it over, and I couldn't remember what the line was for. I had to think.\" {a} holds it out so that you can see. \"Do you want anything brought?\""
+      },
+      "town": {
+        "0": "You said it. Out loud, with the water-skins standing there! I've got something of my own that I've been meaning to say.",
+        "1": "{a} sang this morning. It isn't a good voice. But we'd missed it."
+      },
+      "mark": {
+        "prompt": "Look at the stool by the spring",
+        "title": "Said",
+        "look": "A stool, by the spring, where there wasn't one before. It has been put there for whoever has something to say. So far it's been used for a basket, and for a dog.",
+        "prop": "stool"
+      },
+      "effects": {
+        "3": {
+          "text": "A stranger stood by the spring at {home} and said aloud what they had done to somebody. Nobody had asked for an elder."
+        }
+      }
+    },
+    "same": {
+      "title": "The Same Again",
+      "text": "Nobody speaks for a time. \"Well,\" says {a}. \"Now I know it, at least.\" It isn't said angrily. {a} folds up the hide, gives it to you, and goes home across the dancing ground, looking a good deal straighter than on the way here. The others fill their water-skins, each in turn, and it takes much longer than usual. One old man nods to you. You'd rather that it had been somebody else.",
+      "after": {
+        "title": "Good Morning",
+        "body": "\"I say good morning to you now,\" says {a}. \"Have you noticed? I couldn't, before. I used to cross over.\" There are new foot-wraps by the door-hide, and they look too large. \"One can say good morning to somebody who did it on purpose. It's when one doesn't know that one has to cross over.\" The door-hide is let down, and quite gently. It's lifted again. \"Good morning,\" says {a}."
+      },
+      "town": {
+        "0": "I don't say that you're right. I say that you said it to somebody's face. There's not many do that here.",
+        "1": "My man says that he'd have done the same. He's sleeping by the racks."
+      },
+      "mark": {
+        "prompt": "Look at the water-skin by the spring",
+        "title": "The Same Again",
+        "look": "A water-skin, full, and nobody's. Somebody set it down while you were speaking, and then went home without it. It has been filled up by the rain.",
+        "prop": "basket"
+      },
+      "effects": {
+        "2": {
+          "text": "At {home} a stranger was asked for a sorry, and gave a reason."
+        }
+      }
+    },
+    "paid": {
+      "title": "What One Can Count",
+      "text": "\"Then we're quits,\" says {a}, and draws a stroke under it, and then a second one, to be sure. It's all in order. You're even seen to the door-hide. It's only from the path that you see {a} still sitting there with the hide, holding it rather far away. The line near the bottom hasn't been crossed out. It must have been overlooked.",
+      "after": {
+        "title": "Forty Shells",
+        "body": "\"I bought the marrow,\" says {a}. \"And the foot-wraps. They're good foot-wraps.\" They stand by the door-hide, and have been greased. \"I've nothing to reproach you with. I say so to everybody. I say, we're quits.\" {a} looks out past you, for a while, at nothing in particular. \"It's odd that one goes on having to say it.\""
+      },
+      "town": {
+        "0": "You paid {a} off, I hear. In shells! Well. It's more than I've ever got out of anybody.",
+        "1": "{a} has new foot-wraps. They creak. One hears {a} coming now, and one thinks of you."
+      },
+      "mark": {
+        "prompt": "Look at the bundle by the door-hide",
+        "title": "What One Can Count",
+        "look": "The bundle that the new foot-wraps came in. It has been put out for anybody who wants it. On the strap there's a sum, worked out twice, and both times it comes to forty.",
+        "prop": "bedroll"
+      },
+      "effects": {
+        "2": {
+          "text": "At {home} somebody was paid for an old wrong, to the shell, and gave two back."
+        }
+      }
+    },
+    "walked": {
+      "title": "Another Time",
+      "text": "{a} doesn't call after you. That's what you notice, going down the path: that you're listening for it. Later on you see {a} through a door-hide, putting a bit of hide into a basket. It's a full basket. It takes some pushing to get the lid on.",
+      "after": {
+        "title": "By the Way",
+        "body": "\"No, no, sit down,\" says {a}. \"It isn't that. It's only that I'm leaving this for you.\" It's a bit of hide, folded, with your mark on it. \"I've made a second one. You needn't read it. I only thought that one of us had it, and the other hadn't, and that it isn't right that it should be me.\""
+      },
+      "town": {
+        "0": "{a} waited for you. Don't mind me. I only mention it because I saw.",
+        "1": "They all went home again from the spring with their water-skins empty. You'd think that they'd have filled them, since they were there."
+      },
+      "mark": {
+        "prompt": "Look at the log",
+        "title": "Another Time",
+        "look": "A log with room for two. Somebody has sat at one end of it for so many evenings that the frost doesn't take there. The other end is white.",
+        "prop": "bench"
+      },
+      "effects": {
+        "1": {
+          "text": "There's somebody at {home} with a list, and a stranger who won't look at it."
+        }
+      }
+    },
+    "late": {
+      "title": "A Second One",
+      "text": "It's a neighbour who brings it. \"I was to give you this,\" the neighbour says. \"It was by the fire, with your mark on.\" It's a bit of hide, scratched all the way down one side. {a} was buried this morning; it was quite sudden. You read it standing up. Near the end there's a line where nothing has been scratched. You turn it over, and the other side is empty.",
+      "after": {
+        "title": "The Basket",
+        "body": "Somebody has cleared out the basket. There were eleven bits of hide in it, all beginning with your mark, and every one of them is a little shorter than the last. They'd thought that you might like to have them. They'd thought, too, that you might not."
+      },
+      "town": {
+        "0": "You had something open with {a}, hadn't you? So had I. One thinks that there's always another day.",
+        "1": "I've been and paid what I owed the axe-maker. It isn't that I'm afraid. I only happened to be passing."
+      },
+      "mark": {
+        "prompt": "Look at the bundle by the spring",
+        "title": "A Second One",
+        "look": "A bundle that nobody has fetched. There's a root in it, and a comb, and some thongs. {a} always put it down just here, to change hands.",
+        "prop": "sack"
+      },
+      "effects": {
+        "1": {
+          "text": "At {home} somebody died with a bit of hide by the fire, and it was meant for a stranger."
+        }
+      }
+    }
+  }
+}

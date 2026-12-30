@@ -82,6 +82,7 @@ songs; each slot's section its runs). Tests: `game/tests/stories/`.
   },
   "endings": {
     "crowned": {"title": "...", "text": "...", "later": "what a year later looks like",
+                "morning": {"at": "green", "who": "claimant", "title": "...", "body": "the day after, for three days: somebody comes because of what he did (a world's own story, with `lead.settles`, must have it, and two town words)"},
                 "after": {"at": "hall", "who": "claimant", "title": "...", "body": "a week later, one of the cast has a word for you"},
                 "effects": [ ... ]}
   },

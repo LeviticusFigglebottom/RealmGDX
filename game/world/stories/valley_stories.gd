@@ -61,7 +61,7 @@ static func snapshot(session: Object) -> Dictionary:
 		var s: Dictionary = s_v
 		setl[int(s["id"])] = {"x": int(s.get("x", 0)), "z": int(s.get("z", 0)), "unrest": float(s.get("unrest", 0.0)), "name": String(s.get("name", "")),
 			"owner": int(s.get("owner", 0)), "ruined": int(s.get("ruined", 0)), "besieged": bool(s.get("besieged", false)), "famine": bool(s.get("famine", false)),
-			"prosperity": float(s.get("prosperity", 0.0)), "population": int(s.get("population", 0))}
+			"prosperity": float(s.get("prosperity", 0.0)), "population": int(s.get("population", 0)), "food_days": float(s.get("food_days", 0.0))}
 		if int(s["id"]) == sid:
 			realm = int(s.get("owner", 0))
 	var realms: Array = ch.call(&"get_realms")
@@ -93,7 +93,13 @@ static func snapshot(session: Object) -> Dictionary:
 	for q: Dictionary in (qd.call(&"get_quests_by_state", "active") if qd != null else []):
 		if String(q.get("situation_kind", "")) == "missing_person" and q.get("subject_ids") is Array and not (q["subject_ids"] as Array).is_empty():
 			lost[int(q["subject_ids"][0])] = true
-	return {"missing": lost, "hungry": TownWorld.is_hungry(TownWorld.JK.overrides_of(session)), "rules": TownWorld.JK.overrides_of(session), "guilds": guilds, "trade_master": master, "players": players, "seed": int(session.get(&"world_seed")), "day": int(ch.call(&"get_tick")) / StoryEngine.TICKS_PER_DAY, "tick": int(ch.call(&"get_tick")), "home": sid,  # theme-lint: ok (a rule's level or an id of the story data, not a word shown)
+	var pb := PleaBook.of(session)       # who lost by him, and whom he helped (StoryCauses.LEFT)
+	var own := {}
+	for sl: int in (pb._slots.keys() if pb != null else []):
+		own[sl] = []
+		for run: Dictionary in pb.runs(sl).values():
+			(own[sl] as Array).append_array(StoryCauses.past_rows(run))
+	return {"own": own, "news": StoryCauses.news(ch, int(ch.call(&"get_tick")) / StoryEngine.TICKS_PER_DAY), "missing": lost, "hungry": TownWorld.is_hungry(TownWorld.JK.overrides_of(session)), "rules": TownWorld.JK.overrides_of(session), "guilds": guilds, "trade_master": master, "players": players, "seed": int(session.get(&"world_seed")), "day": int(ch.call(&"get_tick")) / StoryEngine.TICKS_PER_DAY, "tick": int(ch.call(&"get_tick")), "home": sid,  # theme-lint: ok (a rule's level or an id of the story data, not a word shown)
 		"home_name": home_name, "realm": realm, "realm_name": realm_name, "settlements": setl, "realms": realms,
 		"notables": ch.call(&"get_notables", 0), "sites": ch.call(&"get_sites", ""), "parties": ch.call(&"get_parties"), "past": past}
 
@@ -162,6 +168,7 @@ func sync(lv: Node) -> int:
 			snap["market"] = market
 		if e.day < 0 or int(snap["day"]) > e.day:
 			n = e.advance(snap)
+			StoryWishes.poll(lv)        # once a day: what he could have by now, and nobody has told him
 		else:
 			e.see_hour(snap)         # the hour moves within the day: a night meeting comes and goes, the first hour ends
 	else:
@@ -331,7 +338,7 @@ func _wayfind(lv: Node, e: StoryEngine, slot: int) -> void:
 		var id := "story:" + line_id
 		var state := String(j["state"])
 		if not (state in ["lead", "active"]):
-			if state == "done" and String(e.run_of(slot, line_id).get("after", "")) == "waiting":
+			if StoryEngine.word_waiting(e.run_of(slot, line_id)) != "":
 				_wayfind_after(lv, e, slot, line_id, String(j["title"]), mk, tick)
 				continue
 			if not mk.mark_of(slot, id).is_empty() and String(mk.mark_of(slot, id).get("state", "")) != "faded":
@@ -388,10 +395,11 @@ func _tell_when_due(lv: Node, e: StoryEngine, run: Dictionary, j: Dictionary) ->
 		ValleyFirstHour.tell(lv, StoryEngine.word("due_told", {"who": String(j["who"]), "where": String(j["where"]), "title": String(j["title"])}), "story")
 
 
-## A week after an ending: one map mark at the one who has a word for the player, told once; no goal line, no compass.
+## The morning after an ending, and a week after it (StoryEngine.WORDS): one map mark at the one who has a word for the player, told once; no goal line, no compass.
 func _wayfind_after(lv: Node, e: StoryEngine, slot: int, line_id: String, title: String, mk: MapKnowledge, tick: int) -> void:
 	var run := e.run_of(slot, line_id)
-	var af := StoryEngine.after_of(run)
+	var which := StoryEngine.word_waiting(run)
+	var af := StoryEngine.after_of(run, which)
 	var who := String(((run["cast"] as Dictionary).get(String(af.get("who", "")), {}) as Dictionary).get("name", ""))
 	var id := "story:" + line_id
 	var where := anchor_pos(String(af.get("at", "")))
@@ -399,7 +407,7 @@ func _wayfind_after(lv: Node, e: StoryEngine, slot: int, line_id: String, title:
 	var m := mk.mark_of(slot, id)
 	if m.is_empty() or String(m.get("words", "")) != words or String(m.get("state", "")) == "faded":
 		mk.mark(slot, {"id": id, "kind": "story", "pos": where, "words": words, "source": NAME, "state": "known", "tick": tick})
-	var tkey := "after:" + line_id
+	var tkey := which + ":" + line_id
 	if not _told.has(tkey):
 		_told[tkey] = true
 		ValleyFirstHour.tell(lv, StoryEngine.word("after.told", {"who": who, "where": StoryEngine.where_name(String(af.get("at", "")))}), "story")
@@ -664,7 +672,7 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 	var run := e.run_of(slot, String(t.get("line", "")))
 	if run.is_empty():
 		return ""
-	var st := e.stage_of(run) if not bool(t.get("after", false)) else {"who": StoryEngine.after_of(run).get("who", "")}
+	var st := e.stage_of(run) if not bool(t.get("after", false)) else {"who": StoryEngine.after_of(run, StoryEngine.word_waiting(run)).get("who", "")}
 	var p := String(st.get("prompt", ""))
 	if p == "":
 		var role := String(st.get("who", ""))
@@ -727,9 +735,10 @@ func card_spec(lv: Node) -> Dictionary:
 		var mk := _mark_of(lv, line_id)
 		return {"title": String(mk.get("title", "")), "subtitle": String(def.get("title", "")), "body": String(mk.get("look", "")),
 			"choices": [_choice("close", StoryEngine.word("leave"))], "show_hints": true}
-	if bool(_ctx.get("after", false)) and not run.is_empty():
-		var af := StoryEngine.after_of(run)
-		return {"title": e.fmt(slot, run, String(af.get("title", ""))), "subtitle": StoryEngine.word("after.subtitle", {"title": String(def.get("title", ""))}),
+	var which := String(_ctx.get("after", ""))
+	if which != "" and not run.is_empty():
+		var af := StoryEngine.after_of(run, which)
+		return {"title": e.fmt(slot, run, String(af.get("title", ""))), "subtitle": StoryEngine.word(which + ".subtitle", {"title": String(def.get("title", ""))}),
 			"body": e.fmt(slot, run, String(af.get("body", ""))), "choices": [_choice("close", StoryEngine.word("leave"))], "show_hints": true}
 	if run.is_empty() or not e.ready(run):
 		var body := String(last_result.get("text", ""))
@@ -751,6 +760,8 @@ func card_spec(lv: Node) -> Dictionary:
 	if String(st.get("hours", "")) != "":
 		facts.insert(2, {"k": StoryEngine.word("facts.when"), "v": String(StoryEngine.span(String(st["hours"])).get("when", ""))})
 	var body := e.fmt(slot, run, String(st.get("body", "")))
+	if String(run.get("cause_text", "")) != "" and String(run.get("stage", "")) == String(def.get("start", "")) and not String(st.get("body", "")).contains("{cause}"):
+		body = String(run["cause_text"]) + "\n\n" + body              # why it begins now
 	var since: Array[String] = []
 	for n: Dictionary in run.get("notes", []):
 		if int(n.get("day", 0)) >= int(run.get("seen", 0)):
@@ -919,6 +930,10 @@ static func _keeps_the_flagon(talk: Object) -> bool:
 ## ValleyTalk._decorate hook: the innkeeper can be asked "Anyone need a hand?" (before farewell).
 ## Before it, when a talk opens: one line of what the town makes of a great line that has ended (StoryEngine.town_line).
 static func talk_decorate(talk: Object, out: Dictionary, npc: int, opening := false) -> Dictionary:
+	if opening and talk != null and talk.get(&"host") is LivingValley:      # he has met them today (his own past brings back only whom he knows)
+		var known := _engine(talk.get(&"host"))
+		if known != null:
+			known.saw(int((talk.get(&"host") as LivingValley).local_slot), npc)
 	if opening and not bool(out.get("closed", false)) and not OneVoice.spoken(out):
 		_town_says(talk, out, npc)
 	if bool(out.get("closed", false)) or not _keeps_the_flagon(talk):

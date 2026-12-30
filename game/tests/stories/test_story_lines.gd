@@ -105,6 +105,10 @@ func _run() -> void:
 		d["stages"]["s7"]["choices"][0]["effects"] = [{"do": "teleport"}], "unknown effect teleport")
 	_caught("SL4k", "an ending nobody speaks of a week later", func(d: Dictionary) -> void:
 		(d["endings"]["two"] as Dictionary).erase("after"), "after")
+	_caught("SL4o", "a world's own story with an empty third day", func(d: Dictionary) -> void:
+		d["lead"] = {"settles": {"days": 3, "end": "one"}}, "has no morning")
+	_caught("SL4p", "a world's own story that one person alone speaks of", func(d: Dictionary) -> void:
+		d["lead"] = {"settles": {"days": 3, "end": "one"}}, "one alone")
 	_caught("SL4m", "dice that do not say which way they fell", func(d: Dictionary) -> void:
 		((d["stages"]["s2"]["choices"][1] as Dictionary)["check"] as Dictionary).erase("lost"), "the dice say nothing")
 	_caught("SL4n", "a way to go along where there is nothing to wait for", func(d: Dictionary) -> void:
