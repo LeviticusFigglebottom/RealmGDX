@@ -12,7 +12,7 @@ extends SceneTree
 ##   CT7  at home, where home is a capital, the realm's hall has the letter among its rows; else it has none
 ##   planted: with every hall a court CT1 fails
 ## Said plainly: he runs in a straight line (town_drive.gd), the hour is set by the wait's own rule, his purse is filled for the letter.
-##   godot --headless --path game --script res://tests/townlife/test_town_court_live.gd [-- seed=1] [preset=frontier_colonies]
+##   godot --headless --path game --script res://tests/townlife/test_town_court_live.gd [-- seed=1] [preset=free_cities]
 
 const LJ := preload("res://tests/life/life_journey.gd")
 const TD := preload("res://tests/townlife/town_drive.gd")
@@ -79,7 +79,7 @@ func _choice(id: String) -> Dictionary:
 
 func _run() -> void:
 	var seed_v := 1
-	var knobs := {"preset": "frontier_colonies"}
+	var knobs := {"preset": "free_cities"}
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("seed="):
 			seed_v = int(a.get_slice("=", 1))
