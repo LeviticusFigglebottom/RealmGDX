@@ -49,11 +49,20 @@
   "wind": {
     "swing": 20.0,
     "heavy": 32.0,
-    "regen_mult": 0.3,
+    "regen_mult": 0.21,
     "blown_at": 25.0,
     "breath_s": 2.0,
     "breath_ring_m": 0.5,
     "block_share": 1.2,
+    "breath_gives": 0.6,
+    "by_difficulty": {"story": 0.6, "easy": 0.75, "normal": 1.0, "hard": 1.25, "brutal": 1.5},
+    "open_poise": 2.0,
+    "open_damage": 1.25,
+    "below_blows": 4,
+    "below_forget_s": 7.0,
+    "below_tall_m": 2.4,
+    "gasp": "(gasping)",
+    "open_doc": "by_difficulty: how much wind he has, so how seldom he is blown. A blow that finds him blown breaks his footing (x open_poise) and hurts more (x open_damage). When he has his breath again he has at least breath_gives of it. In a dungeon there is no ring to wait in: after below_blows blows (x by_difficulty), with no pause of below_forget_s between two, an armed man or a beast of below_tall_m and more stands breath_s where he is. Packs of small beasts are never blown.",
     "doc": "A foe's wind: each blow costs swing or heavy (x stance attack_stamina), a blow caught on his shield its own weight x block_share (x stance block_stamina); it comes back at regen_mult of the player's rate (x stance stamina_regen). At blown_at he stands off for breath_s with his guard down. A blow he has no wind to hold opens his guard."
   },
   "throws": {

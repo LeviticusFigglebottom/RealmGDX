@@ -272,6 +272,7 @@
       "name": "flask of lamp oil",
       "lines": {
         "how": "Hold the attack and let go: it breaks where you aim and burns there. Keep out of it yourself.",
+        "on_you": "Burning oil at your feet! Step out of it.",
         "wet": "The water takes the oil before it can burn."
       },
       "payload_names": {

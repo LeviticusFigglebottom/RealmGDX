@@ -28,6 +28,18 @@
     "refused": "bark 'No quarter!' and the fight goes on; the yielder may fight again at +10% damage (desperation)",
     "player_benefit": "yielding before being downed halves wound chance and robbed share, and guarantees no 'captured for sacrifice' from Honest victors"
   },
+  "quarter": {
+    "doc": "The answer in the valley when the hero asks for quarter (game/combat/quarter.gd): the nearest foe speaks after answer_s. Robbers take it by personalities.json mercy + greed x greedy+, times combat.npc_mercy: `demand` is said, nobody strikes for demand_s, then the purse share of a robbing is theirs, he is spared and they leave him be for leaves_be_s unless he strikes. Beasts, soldiers in a battle and whoever comes for vengeance refuse.",
+    "hear_m": 18.0,
+    "answer_s": 0.9,
+    "demand_s": 3.0,
+    "greed": 0.6,
+    "goes_m": 45.0,
+    "leaves_be_s": 600.0,
+    "demand": "Half your purse, and you walk. Stay down!",
+    "refuse": "No quarter!",
+    "took_back": "So be it, then!"
+  },
   "sparing": {
     "player_options_on_downed_npc": [
       {

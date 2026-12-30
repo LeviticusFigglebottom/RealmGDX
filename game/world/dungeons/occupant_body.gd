@@ -212,6 +212,9 @@ static func pose(rec: Dictionary, at: Vector3, dt: float, now: float, w: float, 
 				twist = -0.5 * float(k.coil)
 				lean = 0.18
 				rate = 6.0
+				if FoeTemper.blown_below(rec):                       # out of breath: bent over it, his shoulders going
+					lean = 0.34 + 0.07 * sin(now * 7.0)
+					arm = float(k.end)
 			var q := 1.0 - exp(-dt * rate)
 			b.arm = lerpf(float(b.arm), arm, q)
 			b.twist = lerpf(float(b.twist), twist, q)

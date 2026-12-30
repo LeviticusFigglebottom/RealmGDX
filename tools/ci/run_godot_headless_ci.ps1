@@ -428,6 +428,7 @@ $godotSuites = @(
     @{ Name = "test_under_fire"; Script = "res://world/dungeons/tests/test_under_fire.gd" },
     @{ Name = "test_valley_under_fire"; Script = "res://scenes/valley/tests/test_valley_under_fire.gd" },
     @{ Name = "test_brace"; Script = "res://combat/tests/test_brace.gd" },
+    @{ Name = "test_quarter"; Script = "res://combat/tests/test_quarter.gd" },
     @{ Name = "test_ai_round_three"; Script = "res://ai/tests/test_ai_round_three.gd" },
     # Rig, swing contact and the reference village (WS10): deterministic, about 2 min, 3 min and 1.5 min.
     @{ Name = "test_rig"; Script = "res://actors/player/tests/test_rig.gd" },

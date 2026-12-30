@@ -9,6 +9,7 @@ extends RefCounted
 ##                 gives the same stances, and he always opens it the same way
 ## A stance never shortens a telegraph (only a counter does, and not under the floor).
 
+const JourneyKnobs := preload("res://core/journey_knobs.gd")
 const STREAM := RealmRng.STREAM_MON_RESPONSE
 const KEY_STANCE := 31
 const KEY_TRAIT := 32
@@ -192,6 +193,7 @@ static func _open(f: Dictionary) -> void:
 	f["counter"] = false
 	f["follow"] = false
 	f["followed"] = false
+	f["wind_k"] = wind_of(f.get("actor") as Node)
 	wear(f, choose(f["temper"], [], 1.0, &"", int(f["world_seed"]), 0))
 
 
@@ -213,7 +215,11 @@ static func look(f: Dictionary, dt: float, now: float, engaged: bool, rows: Arra
 	if not f.has("temper"):
 		return
 	f["stance_t"] = maxf(0.0, float(f["stance_t"]) - dt)
-	f["blown_t"] = maxf(0.0, float(f["blown_t"]) - dt)
+	if float(f["blown_t"]) > 0.0:
+		f["blown_t"] = maxf(0.0, float(f["blown_t"]) - dt)
+		if float(f["blown_t"]) <= 0.0:                          # he has his breath again, not all of it
+			var vt := (f["actor"] as EncounterActor).vitals
+			vt.stamina = maxf(vt.stamina, vt.max_stamina * float(_part("wind").get("breath_gives", 0.0)))
 	var was := bool(f.get("fighting", false))
 	f["fighting"] = engaged
 	if not engaged:
@@ -265,6 +271,22 @@ static func blown(f: Dictionary) -> bool:
 	return bool(f.get("fighting", false)) and float(f["blown_t"]) > 0.0
 
 
+## How much wind a foe has in the journey `at` lives in (its difficulty).
+static func wind_of(at: Node) -> float:
+	var how := String(JourneyKnobs.of_node(at).get("combat.difficulty", "normal"))
+	return maxf(0.1, float((_part("wind").get("by_difficulty", {}) as Dictionary).get(how, 1.0)))
+
+
+## What a blow does more to one who is out of breath: {poise, damage}.
+static func open_k() -> Dictionary:
+	var w := _part("wind")
+	return {"poise": float(w.get("open_poise", 1.0)), "damage": float(w.get("open_damage", 1.0))}
+
+
+static func gasp() -> String:
+	return String(_part("wind").get("gasp", ""))
+
+
 static func shields(f: Dictionary) -> bool:
 	return bool(row(f).get("shield", true)) and not blown(f)
 
@@ -304,7 +326,7 @@ static func begun(f: Dictionary, spec: Dictionary) -> void:
 	f["step_left"] = 0.0
 	if not bool(spec.get("ranged", false)):
 		var wind := _part("wind")
-		(f["actor"] as EncounterActor).vitals.spend(float(wind.get("heavy" if bool(spec.get("heavy", false)) else "swing", 0.0)) * mod(f, "attack_stamina"))
+		(f["actor"] as EncounterActor).vitals.spend(float(wind.get("heavy" if bool(spec.get("heavy", false)) else "swing", 0.0)) * mod(f, "attack_stamina") / float(f.get("wind_k", 1.0)))
 
 
 ## The blow is over: how long until his next. A blown man stands off with his guard down.
@@ -355,7 +377,7 @@ static func holds(f: Dictionary, raw: float) -> bool:
 	if not bool(f.get("fighting", false)):
 		return true
 	var vt := (f["actor"] as EncounterActor).vitals
-	var cost := raw * float(_part("wind").get("block_share", 0.0)) * mod(f, "block_stamina")
+	var cost := raw * float(_part("wind").get("block_share", 0.0)) * mod(f, "block_stamina") / float(f.get("wind_k", 1.0))
 	if cost >= vt.stamina:
 		vt.stamina = 0.0
 		return false
@@ -365,6 +387,27 @@ static func holds(f: Dictionary, raw: float) -> bool:
 
 
 # ------------------------------------------------------------------ in a dungeon (records of DungeonBestiary)
+
+## Can he be out of breath below ground? Armed people and big beasts; not a pack, and not a boss, who has openings of his own.
+static func tires(rec: Dictionary, tall: float) -> bool:
+	return on and not rec.has("db_boss") and float(rec.recover_s) > 0.0 and (rec.has("temper") or tall >= float(_part("wind").get("below_tall_m", INF)))
+
+
+## He has struck. Seconds he now stands where he is, out of breath; 0: he has wind for more.
+static func spent(rec: Dictionary, now: float, wind_k: float) -> float:
+	var w := _part("wind")
+	var n := 1 + (int(rec.get("struck_n", 0)) if now - float(rec.get("struck_at", -INF)) <= float(w.get("below_forget_s", 0.0)) else 0)
+	rec["struck_at"] = now
+	rec["struck_n"] = n
+	if n < maxi(2, roundi(float(w.get("below_blows", 4)) * wind_k)):
+		return 0.0
+	rec["struck_n"] = 0
+	return float(w.get("breath_s", 0.0))
+
+
+static func blown_below(rec: Dictionary) -> bool:
+	return bool(rec.get("blown", false)) and String(rec.reel_kind) == "recover" and float(rec.reel_t) > 0.0
+
 
 ## A human foe below ground takes one stance for good: MonsterAI knows no guard and no ring, so it is in his pace, his
 ## blow, his footing, the rest after a blow and the way he stands.

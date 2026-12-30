@@ -9,10 +9,13 @@ extends SceneTree
 ##   FT7  a presser who has struck himself out of breath stands off with his guard down and begins nothing
 ##   FT8  the guarder's shield is opened by a heavy, by a shove and by patience; a light blow alone does not
 ##   FT9  the four foes of the valley: how hard they hit and how long they live, before and after
+##   FT13 out of breath he is open: a blow does more; by the journey he has more or less wind
+##   FT14 below ground: after how many blows, and who
 ##   FT10 in a dungeon a man's stance is in his pace, his rest and his blow
 ##   PF   planted: with FoeTemper off the same checks tell nobody apart
 ## Run: godot --headless --path game --script res://ai/tests/test_foe_temper.gd
 
+const JourneyKnobs := preload("res://core/journey_knobs.gd")
 const DT := 1.0 / 60.0
 const BOLD := {"bold": 90, "hot": 60, "ambitious": 30}
 const TIMID := {"bold": -90, "hot": -50, "loyal": 30}
@@ -67,6 +70,7 @@ func _flat(a: Vector3, b: Vector3) -> float:
 func _watch(enc: ValleyCombatEncounters, f: Dictionary, hero: Vector3, secs: float) -> Dictionary:
 	var out := {"gap": 0.0, "shield": 0.0, "blows": 0, "lean": 0.0, "stances": {}, "said": 0, "order": [], "blown": 0.0, "begun_blown": 0}
 	var n := 0
+	var near_n := 0
 	var was := ""
 	var t := 0.0
 	while t < secs:
@@ -80,14 +84,17 @@ func _watch(enc: ValleyCombatEncounters, f: Dictionary, hero: Vector3, secs: flo
 			(out.order as Array).append(f["stance"])
 		if st == "chase" and t > 2.0:
 			n += 1
-			out.gap += _flat(f["pos"], hero)
+			var out_of_breath := float(f.get("blown_t", 0.0)) > 0.0      # (then he stands off, whatever his temper)
+			near_n += int(not out_of_breath)
+			out.gap += 0.0 if out_of_breath else _flat(f["pos"], hero)
 			out.shield += float(bool(f["blocking"]))
 			out.lean += rad_to_deg(((f["actor"] as EncounterActor).rig.bones[&"torso"] as Node3D).rotation.x)
 			var s := String(f.get("stance", "none"))
 			(out.stances as Dictionary)[s] = int((out.stances as Dictionary).get(s, 0)) + 1
 			out.blown += DT if float(f.get("blown_t", 0.0)) > 0.0 else 0.0
 		was = st
-	for k: String in ["gap", "shield", "lean"]:
+	out.gap = float(out.gap) / maxf(near_n, 1)
+	for k: String in ["shield", "lean"]:
 		out[k] = float(out[k]) / maxf(n, 1)
 	out["mostly"] = ""
 	for s: String in out.stances:
@@ -334,7 +341,33 @@ func _telegraphs() -> void:
 	f["state"] = "chase"
 	enc.tick_encounters(DT, Vector3(200, 0, 203.0), false, false, false)
 	_ok("FT7", not bool(f["blocking"]) and not (enc._fighter_overlay(f) as Dictionary).is_empty(), "and it is seen: bent, his guard down")
+	# what the opening is worth, against the same blow on the same man with his wind
+	var cut := func(blown: float) -> Dictionary:
+		f["hp"] = f["max_hp"]
+		f["poise"] = 1000.0
+		f["blocking"] = false
+		f["blown_t"] = blown
+		f["state"] = "chase"
+		var res := _cut(enc, f, Vector3(200, 0, 201.9), 12.0)
+		return {"hurt": float(res.get("damage", 0.0)), "poise": 1000.0 - float(f["poise"])}
+	var fresh: Dictionary = cut.call(0.0)
+	var open: Dictionary = cut.call(1.0)
+	_ok("FT13", float(open.hurt) > float(fresh.hurt) * 1.2 and float(open.poise) > float(fresh.poise) * 1.8, "a blow on him out of breath does more: %s against %s" % [open, fresh])
+	f["fighting"] = true
+	f["blown_t"] = DT * 0.5
+	(f["actor"] as EncounterActor).vitals.stamina = 20.0
+	FoeTemper.look(f, DT, enc.sim_time, true, [], [])
+	var vt := (f["actor"] as EncounterActor).vitals
+	_ok("FT13", vt.stamina >= vt.max_stamina * (float(FoeTemper._part("wind").breath_gives) - 0.01), "after it he has breath again: %.0f of %.0f" % [vt.stamina, vt.max_stamina])
 	_clear(enc)
+	var spells := {}
+	for how: String in ["easy", "normal", "brutal"]:
+		enc = _field()
+		enc.set_meta(JourneyKnobs.META, {"combat.difficulty": how})
+		f = _man(enc, "man", BOLD)
+		spells[how] = snappedf(float(_watch(enc, f, Vector3(200, 0, 203.0), 180.0).blown), 0.1)
+		_clear(enc)
+	_ok("FT13", float(spells.easy) > float(spells.brutal) and float(spells.brutal) > 0.0, "an easy journey's foes are out of breath oftener than a brutal one's: seconds in three minutes %s" % [spells])
 
 
 ## The guarder with his shield up before a live hero.
@@ -438,6 +471,20 @@ func _dungeon() -> void:
 	print("      ", got)
 	_ok("FT10", got.has(&"press") and got.has(&"guard") and float(got[&"press"].pace) > float(got[&"guard"].pace) and float(got[&"press"].rest) < float(got[&"guard"].rest)
 		and float(got[&"press"].damage) > float(got[&"guard"].damage) and got.values().all(func(g: Dictionary) -> bool: return float(g.windup) >= 0.6), "among sixty bandits below ground some press and some guard, and none winds up faster")
+	var rests := {}
+	for k: float in [0.75, 1.0, 2.0]:
+		var one := {"id": "o1", "recover_s": 0.8, "temper": {}, "reel_kind": "", "reel_t": 0.0}
+		var n := 0
+		while FoeTemper.spent(one, float(n) * 2.0, k) <= 0.0 and n < 30:
+			n += 1
+		rests[k] = n + 1
+	var slow := {"id": "o1", "recover_s": 0.8, "temper": {}}
+	var never := true
+	for i in 12:
+		never = never and FoeTemper.spent(slow, float(i) * 9.0, 1.0) <= 0.0
+	_ok("FT14", rests == {0.75: 3, 1.0: 4, 2.0: 8} and never, "below ground he stands out of breath after so many blows on end, by the journey: %s; with a pause between them never" % [rests])
+	_ok("FT14", FoeTemper.tires({"recover_s": 0.8, "temper": {}}, 1.7) and FoeTemper.tires({"recover_s": 0.8}, 2.6) and not FoeTemper.tires({"recover_s": 0.8}, 0.9)
+		and not FoeTemper.tires({"recover_s": 0.8, "db_boss": "x"}, 3.0), "armed people and big beasts tire; a wolf, a rat and a boss do not")
 	FoeTemper.on = false
 	var plain := {"id": "o1", "uid": 1, "species": "bandit", "pace": 1.0, "windup_s": 0.6, "recover_s": 0.8, "max_poise": 40.0, "poise": 40.0}
 	FoeTemper.settle(plain, MonsterAI.new(7, 1, {"stats": {"damage": 20.0}}, null), "", false, 7)

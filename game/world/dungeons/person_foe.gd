@@ -31,6 +31,8 @@ var _got: Array = [null]               # the worker's answer
 var _task := -1
 var _clip := ""
 var _swing := -1
+var _bend := 0.0             # how far he is bent over, out of breath
+var _gasp := 0.0
 var _accum := 0.0
 var _hands := 1
 
@@ -269,6 +271,16 @@ func show(xf: Transform3D, clip: String, phase: float, lands: float, dt: float, 
 				var l := xf.basis.inverse() * from if from != Vector3.ZERO else Vector3(0, 0, -1)
 				anim.hit_react(l, 0.8)
 	var pose := anim.evaluate(step)
+	if base == "blown":                            # out of breath: bent over his weapon, his shoulders going (as in the valley)
+		_gasp += step
+		_bend = minf(1.0, _bend + step * 4.0)
+	else:
+		_bend = maxf(0.0, _bend - step * 5.0)
+	if _bend > 0.0 and base != "dead":
+		var heave := sin(_gasp * 7.0) * 4.0
+		for bone: StringName in [&"torso", &"head"]:
+			var add := Vector3(20.0 + heave if bone == &"torso" else 6.0 - heave, 0.0, 0.0) * PI / 180.0
+			pose[bone] = (pose.get(bone, Vector3.ZERO) as Vector3).lerp(add, _bend)
 	rig.set_pose(pose)
 	rig.set_thrust_grip(anim.thrust_grip)
 

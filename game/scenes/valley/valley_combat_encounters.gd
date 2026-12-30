@@ -27,6 +27,8 @@ signal parry_triggered(parry_info: Dictionary)
 signal loot_dropped(drop_info: Dictionary)
 signal spar_completed(spar_info: Dictionary)
 signal duelist_said(text: String, call_watch: bool)
+signal quarter_said(slot: int, what: String, who: String)     # the hero asked for quarter: "demand" | "taken" | "refused" | "beast"
+signal foe_blown(who: String)      # one is out of breath for the first time here: the player is told what it is good for
 const ASIDE_M := 2.8                 # so far he steps out of a pupil's line
 var pupil_fn := Callable()           # () -> bool: a lesson on the straw men is open (LivingValley asks ValleyOrientation)
 signal enemy_attack_resolved(event_info: Dictionary)
@@ -1502,6 +1504,11 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 				else ScreenWords.w("valley.combat_encounters.twice_now_put_it_up_or_i_call") if n == 2 else ScreenWords.w("valley.combat_encounters.watch_to_the_yard")), n % 3 == 0)
 		return {"hit": false, "target_id": tid, "reason": "no_bout"}
 
+	var winded := FoeTemper.blown(target)           # out of breath: the opening he gives
+	if winded:
+		raw_dmg *= float(FoeTemper.open_k().damage)
+		poise_dmg *= float(FoeTemper.open_k().poise)
+
 	# Check enemy shield block
 	var blocked := false
 	var guard_broken := false
@@ -1893,6 +1900,8 @@ func _pick_target(f: Dictionary, rows: Array) -> Dictionary:
 	for r: Dictionary in rows:
 		if bool(r.get("ally", false)) and not bool(f.get("hostile", true)):
 			continue                                 # Ser Aldric spars with the hero, not with his band
+		if f.has("gave_slot") and quarter.let_go(f, int(r["slot"])):
+			continue                                 # he gave him quarter
 		var score := _flat_dist(pos, r["pos"] as Vector3)
 		if bool(r["down"]):
 			score += 500.0
@@ -2312,6 +2321,7 @@ func tick_encounters(
 	_player_targets = []
 	_rows = rows
 	_player_shoves(rows)
+	quarter.tick(rows)
 
 	# 1. Step Armor Test Dummy spring wobble oscillations
 	for d: Dictionary in _dummies:
@@ -2744,6 +2754,10 @@ func _attack_spec(f: Dictionary) -> Dictionary:
 	return spec
 
 
+var _told_blown := false
+var quarter := Quarter.new(self)
+
+
 ## A foe calls out what he does.
 func foe_shouts(f: Dictionary, line: String) -> void:
 	if line == "" or _encounters_root == null:
@@ -2899,6 +2913,7 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 	# Play review 7: a player with a card open is held from (f.held: no blow begins, _brain_begin_windup); the crag's
 	# own men leave be a player at their chief's parley (truce_zones).
 	var held := has_target and bool(row.get("held", false))
+	held = held or (has_target and quarter.holds(int(row["slot"])))      # he has asked for quarter
 	f["held"] = SkFoeActs.tick(f, dt) or held     # cloud SK acts: with dirt in his eyes he begins no blow
 	var truce := is_bandit and not f.has("side") and has_target and in_truce(player_pos)
 
@@ -3456,6 +3471,11 @@ func _sync_fighter(f: Dictionary, actor: EncounterActor, pool: CombatBrain.Token
 				f["cooldown_t"] = float(EncounterTuning.fighter_row(id).get("cooldown_s",
 					0.65 if String(f["kind"]) == "duelist" else (1.4 if bool(beh.get("pushes_forward", false)) else 1.6)))
 				f["cooldown_t"] = FoeTemper.rest(f, float(f["cooldown_t"]))
+				if FoeTemper.blown(f):
+					foe_shouts(f, FoeTemper.gasp())
+					if bool(f.get("hostile", true)) and not _told_blown:
+						_told_blown = true
+						foe_blown.emit(String(f.get("display_name", "")))
 				if done == "kick":
 					f["relocate_t"] = 1.6      # back off after the kick
 				_brain_select_attack(f, "")

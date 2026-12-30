@@ -262,7 +262,7 @@ func _break(info: Dictionary) -> void:
 	while fires.size() >= MAX_FIRES:
 		_free(fires[0].node)
 		fires.remove_at(0)
-	var f := {"at": at, "r": float(spec.get("radius_m", 1.2)), "left": float(spec.get("burn_s", 6.0)), "acc": float(spec.get("every_s", 0.5)) * 0.5,
+	var f := {"at": at, "name": name, "r": float(spec.get("radius_m", 1.2)), "left": float(spec.get("burn_s", 6.0)), "acc": float(spec.get("every_s", 0.5)) * 0.5,
 		"spec": spec, "slot": slot, "open_sky": not bool(host.get(&"_in_dungeon")) and _overhead(at).is_empty(), "rain": 0.0, "low": 0.0}
 	_kindle(f)
 	fires.append(f)
@@ -315,6 +315,9 @@ func _scorch(f: Dictionary, hurt: float) -> void:
 	var hero: RigActor = host.get(&"player_actor")
 	if hero != null and is_instance_valid(hero) and hero.vitals != null and not hero.is_down() and not bool(host.call(&"card_hold")) and _in(f, hero.global_position, 0.2):
 		hero.vitals.hp = maxf(minf(1.0, hero.vitals.hp), hero.vitals.hp - hurt)
+		if not bool(f.get("told", false)):              # with his eyes on the foe he does not see what burns at his feet
+			f["told"] = true
+			_say(Throwing.line(String(f.name), "on_you"))
 		if hero.anim != null:
 			hero.anim.hit_react(Vector3(0.0, 0.0, -0.1), 0.2)
 		host.set(&"_hud_last_sig", "")

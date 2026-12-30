@@ -396,7 +396,19 @@ func _run(dt: float) -> void:
 		_drop_shield()
 	var rec := boss_rec()
 	if active and not rec.is_empty():
+		_not_in_him(hero, dt)
 		_since = 0.0 if float(rec.hold_t) > 0.0 else _since + dt
+
+
+const BODY_R := 0.5                    # (the shoulders are wider, and higher than he is)
+const HERO_R := 0.3
+const PUSH_MPS := 3.0
+## He is stone: who runs into him, or stands where he steps down, is set back to the outside of his armour.
+func _not_in_him(hero: RigActor, dt: float) -> void:
+	var out := (hero.global_position - hz._warden_body_pivot.global_position) * Vector3(1.0, 0.0, 1.0)
+	var in_m := BODY_R + HERO_R - out.length()
+	if in_m > 0.0:
+		hero.move_and_collide((out.normalized() if out.length() > 0.01 else Vector3.RIGHT) * minf(in_m, PUSH_MPS * dt))
 
 
 ## (DbBossLive: the boss is down.)

@@ -220,7 +220,11 @@ func _run() -> void:
 	# ---------------------------------------------------------------- VW7
 	hero.global_position = hz.get_warden_position() + Vector3(1.6, 0.05, 1.6)
 	var again: Dictionary = wf.begin(0)
-	_tick(60)
+	_tick(30)
+	hero.global_position = piv.global_position + Vector3(0.15, 0.05, 0.0)
+	_tick(45)
+	var off := Vector2(piv.global_position.x - hero.global_position.x, piv.global_position.z - hero.global_position.z).length()
+	_ok(off > 0.7, "VW20 who stands where he steps down is set beside him, not inside him: from 0.15 m to %.2f m" % off)
 	hero.global_position = hz.get_warden_position() + Vector3(VaultWardenFight.YIELD_M + 1.0, 0.0, 0.0)
 	_tick(3)
 	_ok(bool(again.ok) and not wf.active and hz.get_warden_duel_state(0).status == "retreated" and vf.bestiary.find(VaultWardenFight.BODY_ID).is_empty(), "VW7 walking away yields: he is home, no body left behind")

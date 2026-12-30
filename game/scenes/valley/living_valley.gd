@@ -1905,6 +1905,21 @@ func _spawn_local_player() -> void:
 		move_child(wilderness_sites, -1)
 
 
+## He asked for quarter and was answered (Quarter). Whoever takes it takes what a robbing takes, and no more happens.
+func _on_quarter(slot: int, what: String, who: String) -> void:
+	if slot != local_slot:
+		return
+	var line := ScreenWords.w("valley.quarter.%s" % what)
+	if what == "taken":
+		var coin := maxi(int(session.surfaces.coin_of(slot)), 0) if session != null and session.surfaces != null else 0
+		var share := int(floor(float(coin) * float((_ValleyDefeat.WAKE[&"robbed"] as Dictionary)["coin_share"])))
+		_ValleyDefeat.pay({"coin_taken": share}, session, slot)
+		if share <= 0:
+			line = ScreenWords.w("valley.quarter.taken_nothing")
+	if hud != null:
+		hud.show_toast(line.replace("{who}", who))
+
+
 ## Cloud T config: the hero just went down; draw what he wakes to from the journey's defeat rules.
 func _plan_defeat() -> void:
 	if player_actor == null:
@@ -4460,6 +4475,10 @@ func _mount_combat_stack() -> void:
 				hud.show_toast(t)
 			if call_watch:
 				_deeds_presenter().struck_aldric())
+		combat_encounters.quarter_said.connect(_on_quarter)
+		combat_encounters.foe_blown.connect(func(who: String) -> void:
+			if hud != null:
+				hud.show_toast(ScreenWords.w("valley.combat_encounters.out_of_breath") % who))
 	if not combat_encounters.enemy_attack_resolved.is_connected(_on_enemy_attack_resolved):
 		combat_encounters.enemy_attack_resolved.connect(_on_enemy_attack_resolved)
 	_place_to(combat_encounters)

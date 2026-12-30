@@ -28,6 +28,7 @@ signal stirring(id: String, world_pos: Vector3)
 signal drives(id: String, who: String, kind: String)
 signal went_over(id: String, who: String, danger: Dictionary, slot: int)
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const S := 1.0 / 16.0
 const AI_HZ := 10.0
 const WAKE_M := 9.0                  # a player this close (or one who struck it) is noticed
@@ -1517,6 +1518,9 @@ func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir
 	if tk is Callable and (tk as Callable).is_valid():
 		raw *= float((tk as Callable).call(rec, dtype, slot))
 	raw *= float(rec.get("sf_taken", 1.0))            # cloud SK magic: a hide or armour eaten away
+	if FoeTemper.blown_below(rec):                    # out of breath: the opening he gives
+		raw *= float(FoeTemper.open_k().damage)
+		poise_dmg *= float(FoeTemper.open_k().poise)
 	var bite := ai.damage_multiplier(dtype) * _silvered
 	_silvered = 1.0
 	var dealt := ai.apply_damage_from_slot(slot, maxf(1.0, raw), dtype)
@@ -2246,6 +2250,7 @@ func _blow(rec: Dictionary, target: RigActor, dmg: float, guard_break := false) 
 		if rec.has("db_boss") and float(rec.recover_s) > 0.0:
 			rec.reel_t = opening_s(rec, true)
 			rec.reel_kind = "recover"
+		_tire(rec)
 		enemy_attack_resolved.emit(base)
 		return base
 	var counter := EncounterTuning.counter_mult(target, sim_time - float(rec.get("windup_at", sim_time - float(rec.windup_s))))   # P3: caught mid-swing
@@ -2295,8 +2300,29 @@ func _blow(rec: Dictionary, target: RigActor, dmg: float, guard_break := false) 
 	elif (result != &"dodged" or rec.has("db_boss")) and result != &"dead" and float(rec.recover_s) > 0.0:   # cloud DB: a boss's blow that finds nobody leaves him open too
 		rec.reel_t = opening_s(rec, result == &"dodged")       # P3: it recovers from its blow (the punish window)
 		rec.reel_kind = "recover"
+	if result != &"parried":
+		_tire(rec)
 	enemy_attack_resolved.emit(base)
 	return base
+
+
+## Blow after blow costs him his breath (FoeTemper.spent): then he stands bent and heaving, and whoever waited has his opening.
+func _tire(rec: Dictionary) -> void:
+	rec["blown"] = false
+	if not FoeTemper.tires(rec, _height_of(rec)):
+		return
+	var s := FoeTemper.spent(rec, sim_time, FoeTemper.wind_of(self))
+	if s <= 0.0:
+		return
+	rec["blown"] = true
+	rec.reel_t = maxf(float(rec.reel_t), s)
+	rec.reel_kind = "recover"
+	if not _told_blown:
+		_told_blown = true
+		_say("blown", ScreenWords.w("valley.combat_encounters.out_of_breath") % String(rec.display_name))
+
+
+var _told_blown := false
 
 
 ## P3: the lunge: the body hops in along its line to striking distance (no further than its species' lunge_m).
@@ -4233,6 +4259,7 @@ func _sync_crowds(dt: float) -> void:
 		var clip := "stand"
 		var phase := -1.0
 		var lunge := 0.0
+		var gasps := false
 		var kit := float(rec.height_m) > 0.0             # a monster of the kit: rests, notices, runs, has a second attack
 		var speed := metres / dt if dt > 0.0 else 0.0
 		rec.gait_mps = lerpf(float(rec.get("gait_mps", 0.0)), speed, minf(1.0, dt * 8.0))
@@ -4274,6 +4301,9 @@ func _sync_crowds(dt: float) -> void:
 			if float(rec.get("net_t", 0.0)) > 0.0:       # it fights the net: it bends and turns under it
 				phase = 0.4 + 0.3 * sin(sim_time * 10.0 + float(rec.uid))
 				basis = basis * Basis(Vector3.UP, 0.22 * sin(sim_time * 7.0 + float(rec.uid)))
+			elif float(rec.hurt_t) < 0.0 and FoeTemper.blown_below(rec):      # out of breath: bent, his shoulders going
+				phase = 0.45 + 0.12 * sin(sim_time * 7.0 + float(rec.uid))
+				gasps = true
 		elif float(rec.seen_t) >= 0.0:
 			clip = "notice"
 			phase = clampf(float(rec.seen_t) / NOTICE_S, 0.0, 1.0)
@@ -4314,8 +4344,10 @@ func _sync_crowds(dt: float) -> void:
 			play.phase = phase
 		if float(rec.size_k) != 1.0:
 			basis = basis.scaled(Vector3.ONE * float(rec.size_k))
-		if kit and _as_person(rec, key, Transform3D(basis, at), "guard" if float(rec.get("brace_t", 0.0)) > 0.0 and bool(rec.alive) else clip, play.phase, dt):
+		if kit and _as_person(rec, key, Transform3D(basis, at), "guard" if float(rec.get("brace_t", 0.0)) > 0.0 and bool(rec.alive) else ("blown" if gasps else clip), play.phase, dt):
 			continue
+		if gasps:
+			basis = basis * Basis(Vector3.RIGHT, 0.14 + 0.05 * sin(sim_time * 7.0 + float(rec.uid)))
 		var solid := 1.0 - _ghost(rec, world_base + at, dt)
 		crowd.add(Transform3D(basis, at), play, int(rec.coat) if kit else int(_crowd_coat.get(key, 0)), Color(Color.WHITE, solid))
 	for sid: String in _crowds:

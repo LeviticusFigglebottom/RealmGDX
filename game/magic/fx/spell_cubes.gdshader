@@ -224,6 +224,9 @@ void vertex() {
 		s *= 1.0 - smoothstep(life - (form == 7 ? 2.5 : 0.5), life, t + r.y * 0.2);
 	}
 
+	if (form <= 1 || form == 8) {   // what bursts at his own feet does not fly into his eye as a wall of one colour
+		s *= smoothstep(0.3, 0.9, distance((MODEL_MATRIX * vec4(place, 1.0)).xyz, CAMERA_POSITION_WORLD));
+	}
 	s = max(s, 0.0);           // (the body outlives its cubes)
 	// moving cubes stretch along their way; standing ones keep the grid
 	vec3 q = VERTEX;
