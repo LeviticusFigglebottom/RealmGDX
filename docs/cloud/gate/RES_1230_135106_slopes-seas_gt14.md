@@ -1,9 +1,9 @@
-# Result 1230_135106_slopes-seas_gt14 (part, 6 to come, 14:02 UTC, by GT14)
+# Result 1230_135106_slopes-seas_gt14 (part, 5 to come, 14:03 UTC, by GT14)
 - branch: claude/prod-slopes-seas @ 33856ec33; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
-- **4 pass, 1 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 2
+- **5 pass, 1 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 2
 
-**Taken by GT14, still to come:** test_great_water, test_wide_country, test_country_kept, test_region_pages, world/region/tools/country_sums.gd (A, seed 1), world/region/tools/country_sums.gd (B, seed 1). What is not named is free.
-Running now: test_great_water, world/region/tools/country_sums.gd
+**Taken by GT14, still to come:** test_great_water, test_wide_country, test_country_kept, test_region_pages, world/region/tools/country_sums.gd (B, seed 1). What is not named is free.
+Running now: test_great_water, test_wide_country
 
 - **`test_region_plan` RED, six rows RGN-D3: the plans of country numbers 2 and 3 have other digests than the goldens.** Not the old matter of ba0d5da3aa (that gave other sums, and was cured by 908d1d163f, which this branch holds). **The parent 3918ab2173 is green, so it came with 33856ec33d (the seas)**, which takes no part of the test's goldens along. To see whether journeys already begun move, or only the bookkeeping, the sums of seed 1 (country_sums.gd, numbers 0 to 2, ground=3) run on 3918ab2173 (A) and on this commit (B).
 
@@ -14,6 +14,7 @@ Running now: test_great_water, world/region/tools/country_sums.gd
 | test_shore_landings | 33856ec3 | pass | 0 | 162 | 3195 | 0 | 0 | 2 |
 | test_region_plan (on 3918ab2173, the commit before) | 3918ab21 | pass | 0 | 80 | 3168 | 0 | 1 | 2 |
 | test_great_water_word | 33856ec3 | pass | 0 | 318 | 4790 | 0 | 0 | 2 |
+| world/region/tools/country_sums.gd (A, seed 1) | 3918ab21 | pass | 0 | 288 | 3329 | 0 | 0 | 2 |
 
 test_region_plan  (33856ec3):
 ```
