@@ -1,5 +1,5 @@
 # RES 1230_140259_creatures_gt7
-- **FINAL**, GT7, 2026-12-30 14:29 UTC. claude/prod-creatures-b13 9e38fd4ad. **Taken by GT7, 14:05 UTC: test_every_script_loads, test_wild_monsters, test_wild_arts, test_beast_warns, test_creature_voices, test_light_temper, test_rumours_model, test_country_rumours.** What is not named here is not mine.
+- **FINAL**, GT7, 2026-12-30 14:31 UTC. claude/prod-creatures-b13 9e38fd4ad. **Taken by GT7, 14:05 UTC: test_every_script_loads, test_wild_monsters, test_wild_arts, test_beast_warns, test_creature_voices, test_light_temper, test_rumours_model, test_country_rumours.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **3 green, 1 red.** SCRIPT ERROR lines: 19. Orphan or leak lines: 0 suites.
 
