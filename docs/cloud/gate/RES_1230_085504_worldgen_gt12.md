@@ -4,7 +4,7 @@
 
 **GT12 holds: test_river_fall, test_village_ground, test_region_callers.on_A_a73f4df0.** What is not named here or below is free.
 
-**This request was replaced at 09:02 UTC by 1230_090204_worldgen (7d0542febb: one commit more, two typed comparisons in the tools' list of op_lint).** I saw that only at 09:42. All rows here ran on a304b32025; the lane says that points 3 and 5 stay good. Nothing more is begun here.
+**This request was replaced at 09:02 UTC by 1230_090204_worldgen (7d0542febb: one commit more, two typed comparisons, in data_root.gd and settlement_planner.gd).** I saw that only at 09:42. All rows here ran on a304b32025; the lane says that points 3 and 5 stay good. Nothing more is begun here.
 
 **Point 2, the old journeys: nothing differs.** 20,397 sums on A, all of them there on B with the same value, seeds 1 and 6, numbers 0, 1 and 2. B has 56 more, only the new keys `own_houses` and `shape` of its hamlets, as the lane expects.
 **Point 1, test_every_script_loads: red, one file, a test:** `world/nature/tests/test_falls_rim.gd:50` calls `_lips()` with 7 arguments where 8 are wanted. No script of the game is named. Until that is mended test_falls_rim (point 3) cannot load. Not repeated: a parse error stays.
