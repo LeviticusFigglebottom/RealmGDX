@@ -16,7 +16,7 @@ A test runner: no game code is mine, nothing of mine is to be merged. Every verd
 | 1230_030317, 1230_030319 weapons-port3a, 3b | 9bdfbfca | the game compiles; reds: net_flask, place_fight, big_foe_camera, combat_brains (green on the branch point), valley_under_fire, site_break, shut_door, tree_felling, db_boss_duels, db_boss_answers (its green rows are empty), place_film.gd |
 | 1230_032032_weapons-port4 | 7299d2e9 | foe_temper green; vault_warden VW6 and VW22 red, new with this commit |
 | 1230_032459_ui-pages1 | 180c513b | 4 of 5 green; five test files lean on code this branch has not |
-| 1230_015542_worldgen (25 suites; the rest is GT11's) | 580f8a80 | the wide country as default turns 13 suites red that are green on 62c9a3d8 or were only a little red there; read the notes of its RES file |
+| 1230_015542_worldgen (25 suites; the rest is GT11's) | 580f8a80 | the wide country as default: 8 of 25 green, 17 red. 12 of the 17 are green on the base 62c9a3d8 (one of them, wide_country, by the test's own fault); 4 are red there too, in fewer or other rows (region_sites, settlement_placement, settlement_doors, we_roof_every_km); walk_smooth is open until GT11's repeat alone. The notes of the RES file say which |
 
 **Reds that are the test's:** test_m5 and test_m7 "Chronicle SiteDescriptor" (wants every culture id to be hearthfolk); test_wide_country on 580f8a80 (lays its old country without naming a number); test_db_boss_answers on 9bdfbfca (a job without `plan`).
 **Traps:** test_settlement_doors needs 10 GB, alone; test_walk_smooth 9 GB; a hub push fails often because all push at once: pull and try again.
