@@ -1,7 +1,7 @@
 # RES 1229_222413_lead-core_gt7
-- **in work, 103 to go**, GT7, 2026-12-30 00:38 UTC. claude/cloud-z-r29 **6cde80064**, the core list, **part 5 of 6: rows 5, 11, 17 and so on, 182 rows, taken by GT7, 22:36 UTC, before everything else.** Each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). A red runs once more alone, then on 86ae59887d.
+- **in work, 104 to go**, GT7, 2026-12-30 00:39 UTC. claude/cloud-z-r29 **6cde80064**, the core list, **part 5 of 6: rows 5, 11, 17 and so on, 182 rows, taken by GT7, 22:36 UTC, before everything else.** Each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). A red runs once more alone, then on 86ae59887d.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **81 green, 9 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 12 suites.
+- **81 green, 10 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 13 suites.
 
 - My orders let me push to RES pages and STATUS_GT7 only, not to INBOX_Z: **every red stands here at the top the moment it is known.**
 - Runs from the beginning of the part. **Whoever helps from its end (inbox, 23:00 UTC): name the rows in your RES file of this request, GT7 reads them every 20 minutes and leaves them out.**
@@ -17,6 +17,7 @@
 - `test_life_inheritance` HE6b (the death told first, then the will): nothing of the will comes in the same breath and the journal has them in order (14 < 15), both as wanted; what fails is `alone`: when the will is told on the screen, it does not stand there by itself (or not yet). Green on this day's 82f27f5f3 (GT3), so new since. Likely, not proved: the ui join lets notices wait while a blade is at work (`_toast_waits`, five seconds after the last blow), so the will waits behind the death; the same change as in `test_db_barrow_e2e` (RES_1229_214629_dungeons_r29_gt7). Repeat alone and on 86ae59887d follow.
 - `test_sk_acts` ACT1: **a hero WITHOUT the climbing perk now stands on top of a 1.4 m wall** by forward and the jump key (0.00 m from its top; on 25 December he stayed 1 to 1.5 m below). Every other part of the row is as it was, and ACT7, the wall with the perk, is green: so the perk gives nothing any more. Likely the new leap from prod-motion ("drawn-up knees, a reach for the ground", 31ea09ab3); not proved. For motion and SK. Repeat alone and on 86ae59887d follow.
 - `test_sk_balance` BL5 (fighters lose 28 blood a fight, casters 15): old, on 4d04747b (24 December) 26 against 12 (GT8). Not repeated.
+- `test_life_regard` RG3b: the realm's bread is one a day as it should be (12, 13, 13), but the second asking gets no word of refusal (the row's last value is empty). Also red on people's d309edbe8 at GT6 and here, twice each with the same numbers; RG10, red there, is green here. Repeat alone and on 86ae59887d follow (18 minutes each).
 
 ## Red
 - `test_plant_bodies` rc 1, 763 s, 0 SCRIPT ERROR, peak 3132 MB, 1 beside at start
@@ -55,6 +56,9 @@
     - 86ae59887d (the owner's build): still to run
 - `test_sk_balance` rc 1, 406 s, 0 SCRIPT ERROR, peak 3167 MB, 1 beside at start
     - FAIL BL5 neither is better over the same fights  [blood lost a fight: fighters 28, casters 15; won 100% and 100%]
+    - 86ae59887d (the owner's build): still to run
+- `test_life_regard` rc 1, 1033 s, 0 SCRIPT ERROR, peak 4577 MB, 1 beside at start
+    - FAIL RG3b the realm's bread is real, one a day  [12 13 13, ]
     - 86ae59887d (the owner's build): still to run
 
 ## Green
