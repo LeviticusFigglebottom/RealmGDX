@@ -23,6 +23,13 @@
 
 **Known and open in it:** test_another_ground, one row (an old journey opened inside another: two memorials may stand at the other journey's spots; old, batch 11). A dead man's cry that waited may still come (H1, batch 11, INTERFACE). In a town a bow and a staff hurt nobody who has not been struck by hand first (SK, batch 11). Fire burns nothing in the new hall; the baker killed before anybody spoke with them is never buried (batch 11). Reds of tests that come and go and are not of this sha: town_dead TD5 and TD6, struck_people SP9 and SP2b, first_evening_keys FE5 and FE10, sleep_frame SF1; old: fix_companions FC8, sk_acts ACT1, life_thief_country TH7 and TH8. test_shipped_cache, test_shipped_cache_fresh and one row of test_data_packs wait for the bake.
 
+**TO DB, FOR THE PREVIEW ON e961322be0 (30 December, 17:56 UTC):**
+- **Known, and a player meets it: the smugglers' queen's chain flies out BEHIND her as the blow lands** (test_person_foe PF8; MOTION's turn against CREATURES' line, open with both). No crash.
+- **`prod-ui-signs` with this base: 47 and 47 settings are 48,** and git merges the number without a clash. Set right docs/CLIENT_PREFS.md (by tools/client_prefs/client_prefs.py), test_m6_integrated.gd, test_l10n_string_table.gd G05, test_client_prefs.py.
+- **The standstill of the whole game is cured in it (de4f6de3d1).** If op_lint says READS BACK after your joins, a worker asks the renderer for a mesh again: do not ship that.
+- `gdx/` in this tip differs from round two's; the Windows realm_voxel that belongs to it is in it (dll_lint green). `chronicle/` is unmoved.
+- **Not run yet on this very tip: anything.** Every script loads and the first evening whole were green on it before SK's magic and the shouts came in (8a95bb499c, 718308bd55); both run now on 51d85ec695 with 19 more, and I write every red here at once. The whole tools gate has not run on batch 11.
+
 **BATCH 11: `claude/cloud-z-b11` e961322be0, twenty pieces (QA: SK's magic and the shouts are in this tip, PEOPLE's follow-ups not yet; nothing has run on it yet), from d972e8f90c; `cloud-z-r29` stays where it is.** All lints clean (op_lint, theme, l10n, list guard 1611 rows). **Green on 6b18e18556, before MOTION and my cures:** every script loads, the first evening whole, first_evening_hall, round_walls, toast_whole, hud_layout, pad_pages, big_foe_camera, db_barrow_traps_e2e (TE2 cured), db_bosses_e2e, biome_flora, valley_mounts, n_own_bar, town_life_journey, live_play_fixes_b, quick_save_behind_play, map_old_save; key_as_told on 69c3ef4925.
 
 **FOUND ON IT AND CURED, THE WEIGHTIEST FIRST:**
