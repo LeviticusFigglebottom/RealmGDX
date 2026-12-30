@@ -307,6 +307,8 @@ func _journey_boot_opts(base: Dictionary) -> Dictionary:
 		opts["country_rows"] = session_config["country_rows"]
 	if session_config.has("home_land"):
 		opts["home_land"] = String(session_config["home_land"])
+	if session_config.has("great_water"):
+		opts["great_water"] = String(session_config["great_water"])
 	if travel_back:
 		# The travel snapshot replaces the whole session right after boot, so boot the cheapest world.
 		opts["jump_in_year"] = 0
@@ -358,6 +360,7 @@ func journey_state() -> Dictionary:
 		out["home_land_rev"] = session.home_land_rev
 		out[RegionSwitch.KEY] = session.country_rev
 		out[RoomsSwitch.KEY] = session.rooms_rev
+		out["great_water"] = session.great_water
 		out["preset"] = session.preset_name
 		out["theme_id"] = session.theme_id
 		out["settlement_id"] = session.active_settlement_id

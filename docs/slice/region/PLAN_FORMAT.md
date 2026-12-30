@@ -209,6 +209,24 @@ POI table), `pos`, `ground_y`, `biome`, `seed` (int, for the site's generator), 
 site has no trail), `basin` (false in version 1). From planner revision 2 every site has a trail in every plan the
 test sweeps (`""` stays legal and is counted in `stats.sites_untrailed`); a trail may cross the river on a bridge.
 
+### great_water (only in a country that has one)
+
+A sea, or a lake too wide to see over, to the south; the river runs into it. Laid by `GreatWater.lay` when the knob
+`world.great_water` is `always`, or `auto` and the world's own draw says so (`region_rules.json` great_water.p, four in ten).
+
+| key | meaning |
+|---|---|
+| `level` | the height of its still surface; the river is level with it from `mouth` on |
+| `kind`, `salt`, `hot` | `sea` or `lake`; salt or sweet; a hot land's (mangrove for reeds) |
+| `mouth`, `ux`, `uz`, `v0` | where the river meets it; the way out to open water; the shore line's first station |
+| `land` | how far the land reaches at each station, 8 m apart along the shore |
+| `kinds`, `highs` | the kind of shore there (0 beach, 1 cliff, 2 marsh, 3 fjord) and how high it stands |
+| `arms` | a fjord's arms: x, z, half width, every 12 m inland |
+| `isles` | islands: x, z, radius, how round, height |
+
+Nobody computes with these but `GreatWater.field`, which makes the grid of true distances to the shoreline that the planner, the
+design and the kernel read. Ask the design: `great_edge(x, z)` (metres, negative on the water) and `shore_at(x, z)`.
+
 ## 9. JSON form
 
 `to_json_text` writes the same tree with: `Vector2` as `{"_t":"v2","v":[x,z]}`; `PackedVector2Array` as

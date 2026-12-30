@@ -87,6 +87,9 @@ static func resolve_knobs(overrides: Dictionary = {}, schema_path := "") -> Dict
 	# Carried only when moved: a default plan is byte for byte the plan it was before overlays were wired.
 	if is_equal_approx(float(out.get("biome_overlay_rate", 1.0)), 1.0):
 		out.erase("biome_overlay_rate")
+	# A sea or a great lake (GreatWater): "auto" by the country's own draw, "always", "never". Carried only when it is said.
+	if overrides.has("world.great_water"):
+		out["great_water"] = String(overrides["world.great_water"])
 	return out
 
 
@@ -242,6 +245,8 @@ static func build(seed: int, settlements: Array, focus_settlement_id: int = 0, o
 	var knobs := resolve_knobs(overrides)
 	if knobs.is_empty():
 		return {"error": "config schema not found at %s" % DataRoot.schema_path()}
+	if country_rev < RegionSwitch.QUARTERED:
+		knobs.erase("great_water")         # no country before this number has a sea, whatever is asked
 	var rules: Variant = DataRoot.load_json(RULES_REL)
 	if not (rules is Dictionary):
 		return {"error": "missing %s" % DataRoot.path(RULES_REL)}

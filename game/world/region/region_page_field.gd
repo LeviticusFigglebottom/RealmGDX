@@ -846,6 +846,8 @@ func _page_material(ci: int, cj: int, x: float, z: float, h: float, road: float,
 	elif wet or (sandy and by_shore) or (river <= 0.5 and h < wl + 0.6):
 		mat = Mat.SAND if (h > wl + 0.3 + 0.5 * ff or blob > 0.5) else Mat.GRAVEL
 		shade = 1 + (shade >> 1)
+	elif dry > 1.0 and road >= 0.0 and dry - 1.0 > 0.15 + 0.7 * ValleyLandscapeBuilder._vnoise(x * 0.19 + 2.5, z * 0.19 - 7.5, s + 625) + (_h2(ci, cj, s + 627) - 0.5) * 0.2:
+		mat = Mat.SAND                                    # a beach (RegionDesign._height): turf comes into its sand in tongues and tufts
 	elif verge and by_road and not by_shore:
 		mat = Mat.VERGE
 	else:

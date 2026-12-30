@@ -109,6 +109,8 @@ int RegionKernel::material(int64_t ci, int64_t cj, double x, double z, double hh
 	} else if (wet || (sandy && by_shore) || (rv <= 0.5 && hh < wl + 0.6)) {
 		mat = (hh > wl + 0.3 + 0.5 * ff || blob > 0.5) ? SAND : GRAVEL;
 		shade = 1 + (shade >> 1);
+	} else if (dr > 1.0 && rd >= 0.0 && dr - 1.0 > 0.15 + 0.7 * vnoise(x * 0.19 + 2.5, z * 0.19 - 7.5, s + 625) + (h2(ci, cj, s + 627) - 0.5) * 0.2) {
+		mat = SAND;                                       // a beach (RegionPageField._page_material)
 	} else if (verge && by_road && !by_shore) {
 		mat = VERGE;
 	} else {

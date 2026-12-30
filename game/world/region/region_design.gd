@@ -219,6 +219,10 @@ var variant_of := Callable()
 var ruined := {}
 static var tool_no_sites := false      # tools only (niche_table): the land and its ways, and no site or town on it
 static var tool_sheer_foot := false    # for the test that plants the fault: shoulders that stop short as walls
+## The great water to the south (GreatWater, plan "great_water"): its record (GreatWater.lay); {} when this country has none.
+var great_water := {}
+var _gw := PackedFloat32Array()         # its numbers (GreatWater.G_*), empty without one
+var _gwt := PackedFloat32Array()        # its grid of distances and kinds (GreatWater.field)
 var home_land := ""                    # the land Belorgard's basin wears in this world's climate (HomeLand), "" its own meadow
 
 
@@ -277,6 +281,10 @@ func setup(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}, 
 	road_beds = {}
 	_lakes = PackedFloat64Array()
 	_falls_s = PackedFloat64Array()
+	great_water = plan.get("great_water", {})
+	var gwf: Dictionary = {} if great_water.is_empty() else GreatWater.field(great_water)
+	_gw = gwf.get("num", PackedFloat32Array())
+	_gwt = gwf.get("tab", PackedFloat32Array())
 	_lfk[K_LF_ON] = 0.0                   # the roads' beds are laid on the ground without landforms
 	var t1 := Time.get_ticks_usec()
 	_setup_foot()
@@ -301,7 +309,7 @@ func setup(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}, 
 	LoadTrace.add("region.lakes", t1)
 	data = _kernel_data()
 	native = null
-	if use_native and RegionPageField.kernel_ok():
+	if use_native and RegionPageField.kernel_ok() and (_gw.is_empty() or ClassDB.class_has_method(&"RegionDesignKernel", &"great_edge")):
 		native = ClassDB.instantiate(&"RegionDesignKernel")
 		native.call(&"setup", data)
 	# The sites and their pads, from the plan and the seed (RegionSites.plan): before any page or strip is built.
@@ -327,7 +335,7 @@ func _kernel_data() -> Dictionary:
 		"sax": _sax, "saz": _saz, "sbx": _sbx, "sbz": _sbz, "shw": _shw, "sha": _sha, "shb": _shb, "skind": _skind,
 		"sb_start": _sb_start, "sb_items": _sb_items, "bk0": _bk0, "bkn": _bkn, "pads": _pads, "gaps": _gaps,
 		"broken": broken_sides, "gtab": _gtab, "gnt": GAP_NT, "gstep": GAP_STEP_M, "foot": _foot, "fn": _fn, "forg": _forg, "fcell": FOOT_CELL_M, "foot_max": FOOT_MAX_M, "floor": _floor,
-		"lfk": _lfk, "lf_has": _lf_has, "lakes": _lakes, "falls_s": _falls_s}
+		"lfk": _lfk, "lf_has": _lf_has, "lakes": _lakes, "falls_s": _falls_s, "gw": _gw, "gwt": _gwt}
 
 
 ## The open pages: every page the plan's bounds touch (and one more ring when the bounds end near a page border),
@@ -572,6 +580,8 @@ func _setup_river() -> void:
 	var ws: Array[float] = []
 	var ss: Array[float] = []
 	for i in n:
+		if not _gw.is_empty() and float(pts[i].y) > (great_water["mouth"] as Vector2).y + 60.0:
+			break                          # the great water has it
 		xs.append(float(pts[i].x))
 		zs.append(float(pts[i].y))
 		var w := float(hw[i])
@@ -599,6 +609,8 @@ func _setup_river() -> void:
 		# the river with it.
 		var gi := _add_gap(float(pts[a].x), float(pts[a].y), dx, dz, 22.0, 150.0, 0.94, 70.0, -1.0)
 		var w_end := float(hw[a])
+		if end == 1 and not _gw.is_empty():
+			continue
 		_edge_ways.append([pts[a], Vector2(dx, dz), gi, s2[a], grade if end == 0 else -grade, w_end, false])
 		# One that leaves the bounds at a slant needs more of them to come past the pages' edge.
 		var more := steps
@@ -2664,6 +2676,16 @@ func _height(x: float, z: float, o: PackedFloat64Array) -> float:
 	o[O_PAD] = pad
 	h += det * (1.0 - pad)
 	var rise := _rise(x, z)
+	# The great water's shore: no mountain stands in it, nor close over its strand, but where the shore is a fjord's.
+	var ge := GreatWater.FAR_M
+	var by_shore := 1.0                    # its shore has a shape of its own: no field's benches, tors or river terraces run down into it
+	var gf := PackedFloat64Array()
+	if not _gw.is_empty():
+		gf.resize(GreatWater.T_N)
+		ge = GreatWater.edge(_gw, _gwt, x, z, gf)
+		if ge < 460.0:
+			rise *= _ss(40.0 - 30.0 * gf[GreatWater.T_FJORD], 460.0, ge)
+		by_shore = _ss(50.0, 190.0, ge)
 	o[O_RISE] = rise
 	# The biome's landforms, faded out by roads, the river, pads, the mountains' shoulders and over the skirt.
 	var lf_on := _lfk[K_LF_ON] > 0.0
@@ -2673,7 +2695,7 @@ func _height(x: float, z: float, o: PackedFloat64Array) -> float:
 		road_fade = _ss(_lfk[K_ROAD0], _lfk[K_ROAD1], o[O_ROAD])
 		# On the mountains' shoulders the slope is relief enough: a tor or a crag at full height there was a wall of
 		# blocks (7 m in 2 m).
-		var lf_fade := road_fade * _ss(_lfk[K_RIV0], _lfk[K_RIV1], edge) * (1.0 - pad) * t * (1.0 - (1.0 - _lfk[K_RISE_KEEP]) * _ss(_lfk[K_RISE0], _lfk[K_RISE1], rise))
+		var lf_fade := road_fade * _ss(_lfk[K_RIV0], _lfk[K_RIV1], edge) * (1.0 - pad) * t * (1.0 - (1.0 - _lfk[K_RISE_KEEP]) * _ss(_lfk[K_RISE0], _lfk[K_RISE1], rise)) * by_shore
 		if o[O_CA] > 0.0:
 			# A mesa's cap rock lies level whatever the plain under it does: the ground under the cap goes in ledges.
 			var cl := _lfk[K_MESA_LEDGE]
@@ -2706,7 +2728,7 @@ func _height(x: float, z: float, o: PackedFloat64Array) -> float:
 		if lf_on and o[O_TA] > 0.0:
 			# Terraces up the valley's sides: flat treads and short risers above the river's surface.
 			var st := o[O_TS] / o[O_TA]
-			var tw := o[O_TA] * _ss(6.0, 12.0, edge) * (1.0 - _ss(30.0, RIVER_REACH_M, edge)) * road_fade * (1.0 - pad) * t
+			var tw := o[O_TA] * _ss(6.0, 12.0, edge) * (1.0 - _ss(30.0, RIVER_REACH_M, edge)) * road_fade * (1.0 - pad) * t * by_shore
 			var rel := (h - s) / st
 			var kq := floorf(rel)
 			var th := s + (kq + _ss(0.62, 1.0, rel - kq)) * st
@@ -2728,6 +2750,18 @@ func _height(x: float, z: float, o: PackedFloat64Array) -> float:
 				h = bed + (h - bed) * _ss(-o[O_HW] * 0.5 - bar, BANK_M - bar, edge)
 	if lf_on:
 		h = _basins(x, z, h, o)
+	if ge < GreatWater.NEAR_M:
+		var n1 := _vnoise(x * 0.022 + 6.1, z * 0.022 - 2.9, seed_val + 601)
+		h = GreatWater.shape(_gw, gf, h, ge, n1, _vnoise(x * 0.09 - 4.4, z * 0.09 + 1.3, seed_val + 603), _ss(0.0, 14.0, edge))
+		if ge < 8.0 or gf[GreatWater.T_MARSH] > 0.4 and ge < 95.0 and h < float(_gw[GreatWater.G_LEVEL]):
+			o[O_WATER] = float(_gw[GreatWater.G_LEVEL])
+		if ge < o[O_EDGE]:
+			o[O_EDGE] = ge
+		# A beach's sand: dryness over 1 (RegionPageField._page_material); no wood stands on it.
+		var strand := gf[GreatWater.T_BEACH] * _ss(-6.0, 0.0, ge) * (1.0 - _ss(34.0, 62.0, ge))
+		o[O_DRY] = o[O_DRY] + (3.0 - o[O_DRY]) * strand
+		if ge > 0.0:                          # bare rock on a cliff's edge, scree on a fjord's fans
+			o[O_ROCK] = o[O_ROCK] + (1.0 - o[O_ROCK]) * (gf[GreatWater.T_CLIFF] * (1.0 - _ss(14.0, 30.0, ge)) + 0.6 * gf[GreatWater.T_FJORD] * GreatWater.scree(n1) * (1.0 - _ss(26.0, 46.0, ge)))
 	if t < 1.0:
 		# Over the skirt: from Belorgard's border value to the region's own. Along the river the region's channel
 		# holds to within 14 m of the border (Belorgard's north rim stands over its own river: the stream ends at a
@@ -2756,7 +2790,7 @@ func node(x: float, z: float, o: PackedFloat64Array) -> float:
 	var patch := _fb(x * 0.0085 - 3.0, z * 0.0085 + 17.0, 3, 307)
 	var w := clampf(f + (patch - 0.5) * 1.6 * (4.0 * f * (1.0 - f) + 0.15), 0.0, 1.0)
 	var bare := _ss(50.0, 170.0, o[O_RISE])
-	w = w * (1.0 - bare) * (1.0 - o[O_PAD])
+	w = w * (1.0 - bare) * (1.0 - o[O_PAD]) * (1.0 - _ss(1.1, 1.7, o[O_DRY]))      # (no wood in a beach's sand)
 	var rock := clampf(o[O_ROCK] + bare * 0.5, 0.0, 1.0)
 	# Outside Belorgard the ground cover eases from Belorgard's own (its woodland floor, plain turf) to the region's
 	# over a distance that changes from place to place, COVER_NEAR_M to COVER_FAR_M: Belorgard's woods end in tongues
@@ -2801,6 +2835,10 @@ static func plan_for(session: Object, settlement_id: int, seed_v: int, opts: Dic
 			var over: Dictionary = {}
 			if gs is Object and (gs as Object).get("config_overrides") is Dictionary:
 				over = (gs as Object).get("config_overrides")
+			var water: Variant = session.get("great_water")
+			if water is String and String(water) != "":      # the journey's own word; one from before it has none
+				over = over.duplicate()
+				over["world.great_water"] = String(water)
 			var rows: Array = (ch as Object).call(&"get_settlements")
 			var lay := RegionLay.register(session)            # the numbers this journey's country was first laid from
 			if lay != null:
@@ -2892,6 +2930,8 @@ func pad_weight(x: float, z: float) -> float:
 func sample_vista_height(x: float, z: float) -> float:
 	var h := design_height(x, z)
 	var d := maxf(absf(x), absf(z)) - ext
+	if not _gw.is_empty():
+		d *= _ss(60.0, 700.0, great_edge(x, z))          # over the great water the world ends in open water and haze
 	if d > RIM_FROM_M:
 		# Peaks and saddles stand on it, so that the end of the world has a mountain's outline and never a wall's.
 		var ridge := 1.0 - absf(2.0 * _fb(x * 0.0052 - 3.1, z * 0.0052 + 8.4, 3, 389) - 1.0)
@@ -3101,6 +3141,8 @@ func _pads_at(x: float, z: float) -> PackedFloat64Array:
 
 ## Water surface (m) of the river at a point, or NO_WATER away from it.
 func water_at(x: float, z: float) -> float:
+	if not _gw.is_empty() and great_edge(x, z) < 0.0:
+		return float(_gw[GreatWater.G_LEVEL])
 	var o := PackedFloat64Array()
 	o.resize(O_N)
 	_river(x, z, o)
@@ -3125,6 +3167,8 @@ func _query_river_info(x: float, z: float) -> Vector2:
 	for l in range(0, _lakes.size(), LAKE_N):
 		var dl := Vector2(x - _lakes[l], z - _lakes[l + 1]).length() - _lakes[l + 2] * 1.2
 		e = minf(e, dl)
+	if not _gw.is_empty():
+		e = minf(e, great_edge(x, z))
 	return Vector2(e, o[O_HW])
 
 
@@ -3141,6 +3185,35 @@ func is_dry(x: float, z: float, m: float) -> bool:
 					return false
 			return true
 	return _query_river_info(x, z).x >= m and water_at(x, z) <= NO_WATER
+
+
+## Metres to the great water's shoreline, negative on the water; GreatWater.FAR_M in a country without one. True out to its far haze,
+## two kilometres and more past the pages.
+func great_edge(x: float, z: float) -> float:
+	if _gw.is_empty():
+		return GreatWater.FAR_M
+	var form := PackedFloat64Array()
+	form.resize(GreatWater.T_N)
+	return GreatWater.edge(_gw, _gwt, x, z, form)
+
+
+## The shore at a place, for what dresses it: {edge (as `great_edge`), form, second (GreatWater.FORM_NAMES), weight (the first's
+## share, 1 inside a stretch), high (how tall its rock stands, m)}. {} without a great water.
+func shore_at(x: float, z: float) -> Dictionary:
+	if _gw.is_empty():
+		return {}
+	var form := PackedFloat64Array()
+	form.resize(GreatWater.T_N)
+	var e := GreatWater.edge(_gw, _gwt, x, z, form)
+	var a := 0
+	var b := -1
+	for f in range(1, GreatWater.FORMS):
+		if form[GreatWater.T_BEACH + f] > form[GreatWater.T_BEACH + a]:
+			b = a
+			a = f
+		elif b < 0 or form[GreatWater.T_BEACH + f] > form[GreatWater.T_BEACH + b]:
+			b = f
+	return {"edge": e, "form": GreatWater.FORM_NAMES[a], "second": GreatWater.FORM_NAMES[b], "weight": form[GreatWater.T_BEACH + a], "high": form[GreatWater.T_HIGH]}
 
 
 func _query_road_info(x: float, z: float) -> Vector2:
@@ -3314,11 +3387,17 @@ func sample_biome(x: float, z: float) -> Dictionary:
 		sp = "spruce"
 	elif pick < o[O_PINE] + o[O_SPRUCE] + o[O_BIRCH]:
 		sp = "birch"
-	var dry := o[O_DRY]
+	var dry := minf(o[O_DRY], 1.0)                        # (over 1: a beach's sand)
 	var grass := clampf(0.9 - 0.35 * w - 0.2 * maxf(dry, 0.0), 0.2, 0.95)
 	var flower := clampf(0.5 - 0.3 * w - 0.25 * dry, 0.05, 0.9)
 	var reed := 0.0
-	if r_edge < 4.5:
+	var sea := shore_at(x, z) if r_edge < 18.0 and not _gw.is_empty() else {}
+	if not sea.is_empty() and float(sea["edge"]) <= r_edge + 0.01 and String(sea["form"]) != "marsh":
+		if r_edge < 4.5:                                  # the great water's own shore: no river's willows and reeds, but fallen blocks under its rock
+			forest = 0.0
+		if String(sea["form"]) != "beach":
+			rock = maxf(rock, 0.9)
+	elif r_edge < 4.5:
 		forest = 0.0
 		reed = 0.92
 	elif r_edge < 18.0 and o[O_RISE] < 20.0:

@@ -85,6 +85,10 @@ var rooms_rev: int = RoomsSwitch.for_new()
 ## journey is begun; a save without the field keeps the meadow it was played on.
 const HomeLandT := preload("res://world/region/home_land.gd")
 var home_land := ""
+## Whether the country round it has a sea or a great lake (GreatWater.WORDS): "auto" as its own shape will have it, "always" and "never"
+## as the player asked at New Journey, "" for a journey from before there were any: it keeps its country.
+const GreatWaterT := preload("res://world/region/great_water.gd")
+var great_water := ""
 ## Whether this journey was begun when places had a land of their own (LandOf); one from before keeps the words it had.
 var lands_told := true
 const LandOf := preload("res://world/region/land_of.gd")
@@ -887,6 +891,7 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	var land_word := String(opts.get("home_land", HomeLandT.begin(preset_name, own_rules, overrides, world_seed)))
 	lands_told = land_word != "?"          # "?": on the road in a journey from before the word
 	home_land = HomeLandT.known(land_word)
+	great_water = GreatWaterT.known(String(opts.get("great_water", "auto" if country_rev >= RegionSwitch.QUARTERED else "")))
 	var adopt_person := maxi(0, int(opts.get("adopt_person", 0)))
 	var bg_in: Dictionary = (opts.get("background") as Dictionary).duplicate(true) if opts.get("background") is Dictionary else {}
 
@@ -3531,6 +3536,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 		home_land_rev = 0
 		home_land_seed = world_seed      # a save from before the valley kept its own state
 		home_land = ""
+		great_water = ""
 		lands_told = false
 		country_rev = RegionSwitch.UNSAID
 		rooms_rev = RoomsSwitch.OLD
@@ -4083,6 +4089,8 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			out["kept_places"] = KeptPlaces.to_save(_session.kept_places)
 		if _session.site_plans_rev < 2:
 			out["site_plans_rev"] = _session.site_plans_rev
+		if _session.great_water != "":
+			out["great_water"] = _session.great_water
 		if _session.rules_kept:
 			out["own_rules"] = _session.own_rules.duplicate(true)
 		if not _session.pack_preset.is_empty():
@@ -4163,6 +4171,7 @@ class _ValleyStateSaveAdapter extends RefCounted:
 		_session.rooms_rev = int(vs.get(RoomsSwitch.KEY, RoomsSwitch.OLD))      # a save from before the number
 		_session.home_land = HomeLandT.known(String(vs.get("home_land", "")))
 		_session.lands_told = vs.has("home_land")
+		_session.great_water = GreatWaterT.known(String(vs.get("great_water", "")))
 		_session.saved_ground_rev = int(vs.get("ground_rev", 0))
 		_session.saved_country_shape = int(vs.get("country_shape", RegionDesign.FIRST_KEPT))
 		_session.plants_rev = int(vs.get("plants_rev", 0))
@@ -4337,6 +4346,8 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			return "TRVL.preset_name must be a String"
 		if vs.has("home_land") and not (vs["home_land"] is String):
 			return "TRVL.home_land must be a String"
+		if vs.has("great_water") and not (vs["great_water"] is String):
+			return "TRVL.great_water must be a String"
 		if vs.has("own_rules") and not (vs["own_rules"] is Dictionary):
 			return "TRVL.own_rules must be a Dictionary"
 		if vs.has("pack_peoples") and CultureRegistry.fault(vs["pack_peoples"]) != "":

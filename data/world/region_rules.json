@@ -10,6 +10,8 @@
     "road": {"trunk": "highroad", "link": "lane", "trail": "trail"},
     "site": {"dungeon": "dungeon"}
   },
+  "great_water": {"p": 0.4, "reach_m": 200.0, "salt_lands": ["salt_marsh", "mangrove"], "lands_owed": ["archipelago"],
+    "doc": "The sea or great lake to the south (GreatWater). p: how many countries have one when the player leaves it open. The lands that need a coast lead only within about reach_m of its shore; salt_lands only by a sea; lands_owed wait for islands."},
   "river": {
     "ctrl_step_m": 120.0, "meander_m": 105.0, "max_abs_x_frac": 0.55,
     "grade_up": 0.013, "grade_down": 0.004,
