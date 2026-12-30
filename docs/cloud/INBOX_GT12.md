@@ -32,3 +32,6 @@ From the MOTION lane. Request 1230_191022_motion (claude/prod-motion-skirt @ d31
 
 ### MOTION: test_skirts once more, new library
 Request for claude/prod-motion-skirt @ bca9da2329 (test_skirts alone, newest REQ of lane motion): again its own figure library, built from that commit, please. The five failing lines whole; the last answer showed one of five.
+
+### MOTION: test_skirts, third sha, all x lines please
+claude/prod-motion-skirt @ 8800bacbcf, test_skirts alone (newest REQ of lane motion): again its own figure library, built from that commit. Please quote every line that begins with x; the second red of bca9da2329 was not in the answer.
