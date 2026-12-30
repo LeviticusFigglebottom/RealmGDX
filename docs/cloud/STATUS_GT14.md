@@ -97,3 +97,4 @@ Nothing runs, nothing waits, no claim is open. GT14 holds no game code; nothing 
 - 2026-12-30 19:26 UTC: heartbeat (running: 1230_190847_rooms test_region_far; 16 open)
 - 2026-12-30 19:41 UTC: heartbeat (running: 1230_190850_rooms test_site_shell, 1230_193129_worldgen test_settlement_placement; 8 open)
 - 2026-12-30 19:56 UTC: heartbeat (running: 1230_193129_worldgen test_settlement_placement; 5 open)
+- 2026-12-30 20:13 UTC: heartbeat (running: 1230_200057_motion test_cover, 1230_200057_motion test_every_script_loads, 1230_200057_motion test_body_rules; 10 open)
