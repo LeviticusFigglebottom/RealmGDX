@@ -175,9 +175,20 @@ func save_sections() -> Dictionary:
 						part = (part as Dictionary).duplicate()
 						for f: String in REAL_TIME_FIELDS[String(k)]:
 							(part as Dictionary).erase(f)
+					if part is Dictionary and String(k) == "valley_court":
+						part = _without_the_watch(part as Dictionary)
 					var text := JSON.stringify(part, "", true)
 					_texts[text.hash()] = text
 					out["%s/%s/%s" % [c["tag"], s[0], k]] = text.hash()
+	return out
+
+
+## The court's section but for the night (`night.slots.<n>.word`) in which a watchman last had a word for him: that is had when
+## one on his round comes within seven metres of him, by the seconds that pass while he stands there.
+static func _without_the_watch(court: Dictionary) -> Dictionary:
+	var out := court.duplicate(true)
+	for s: Variant in ((out.get("night", {}) as Dictionary).get("slots", {}) as Dictionary).values():
+		(s as Dictionary).erase("word")
 	return out
 
 
