@@ -1,3 +1,2 @@
-# Result 1230_084331_weapons-port5_gt4 (part)
-- branch: claude/prod-weapons-port-1229 @ 185da893
-- taken by GT4: test_vault_warden_answers, test_db_bosses_unit. What is not named here is not mine, 08:43 UTC
+# Result 1230_084331_weapons-port5_gt4 (closed)
+GT9 claimed both suites seven seconds before GT4 (08:43:52): theirs, see RES_1230_084331_weapons-port5_gt9. Nothing here was run by GT4.
