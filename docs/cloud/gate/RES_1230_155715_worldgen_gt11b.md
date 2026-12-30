@@ -1,10 +1,8 @@
-# Result 1230_155715_worldgen_gt11b (part, 1 to come, 16:21 UTC, by GT11's second session)
+# Result 1230_155715_worldgen_gt11b (whole, 16:23 UTC, by GT11's second session)
 - branch: claude/prod-worldgen-four-try3 @ be583258bb; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **3 pass, 4 not**; SCRIPT ERROR lines, all runs: 2
+- first runs: **3 pass, 5 not**; SCRIPT ERROR lines, all runs: 2
 
 Taken by GT11b, 16:00 UTC: test_every_script_loads, the tool zz_10, test_wall_grain, test_settlement_placement, test_settlement_planner, test_settlement_services and test_settlement_dress. **Free:** test_quarter_edge, test_quarter_edge_places, test_settlement_animals, test_settlement_looks, test_settlement_voice, test_biome_looks, test_hamlets_whole, test_quarters.
-
-Still to come: test_settlement_dress
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -15,6 +13,7 @@ Still to come: test_settlement_dress
 | test_settlement_placement | be583258bb | RED | 278 | 3.2 | 0 | 0 | 2 |
 | test_settlement_services | be583258bb | RED | 193 | 3.2 | 0 | 0 | 2 |
 | test_settlement_planner | be583258bb | pass | 472 | 3.2 | 0 | 0 | 2 |
+| test_settlement_dress | be583258bb | RED | 294 | 3.2 | 0 | 0 | 2 |
 
 ### zz_10, run 1: RED (exit 1)
 ```
@@ -63,6 +62,18 @@ ok   region off: the key does nothing and no node is made
 ok   region off: the surfaces save has no markets or inns (Belorgard's digests unchanged)
 SETTLEMENT SERVICES: 3 FAILED
 SUMMARY 364/367
+```
+
+### test_settlement_dress, run 1: RED (exit 1)
+```
+FAIL seed 2: the rule holds on 5 settlements (3 breaches)
+FAIL the planner's streets and door paths keep their level and ground under the dressing (985 points, 17 changed)
+SETTLEMENT DRESS: 2 FAILED
+--- last lines
+     street point (166.3184, -727.863): height 26.25 -> 26.25, ground 4 -> -1
+FAIL the planner's streets and door paths keep their level and ground under the dressing (985 points, 17 changed)
+     design setup with the dressing 22000 ms
+SETTLEMENT DRESS: 2 FAILED
 ```
 
 ### test_wall_grain, run 1: the lines asked for (14)
@@ -265,6 +276,52 @@ SETTLEMENT SERVICES: 3 FAILED
      design setup with settlements 2054 ms; planner at most 204.5 ms a settlement
      at most 310 places tried and 568 points looked at a settlement
 ok   it does no more work than it did (at most 450 places tried, 800 points looked at a settlement)
+```
+
+### test_settlement_dress, run 1: the lines asked for (42)
+```
+     settlement_hamlet_1  (trade, scatter): 6 buildings, 3 homes, 0 ringed yards, 0 paddocks, 0 rings built, 12 props, 13 trees, 15 pads, rails 1, stalls 0, model repeats 0; rings {  }
+     settlement_hamlet_2  (iron, street): 6 buildings, 3 homes, 2 ringed yards, 0 paddocks, 2 rings built, 15 props, 13 trees, 13 pads, rails 1, stalls 0, model repeats 0; rings {  }
+     settlement_hamlet_3  (grain, green): 6 buildings, 3 homes, 0 ringed yards, 0 paddocks, 0 rings built, 14 props, 22 trees, 17 pads, rails 1, stalls 0, model repeats 0; rings {  }
+     settlement_hamlet_4  (timber, green): 5 buildings, 3 homes, 0 ringed yards, 1 paddocks, 1 rings built, 10 props, 43 trees, 23 pads, rails 1, stalls 0, model repeats 0; rings {  }
+     settlement_hamlet_5  (grain, cross): 5 buildings, 2 homes, 0 ringed yards, 0 paddocks, 0 rings built, 10 props, 44 trees, 31 pads, rails 1, stalls 0, model repeats 0; rings {  }
+     q0: open at (-500.7, 440.2)
+     settlement_hamlet_3: q0: street 1 crosses its edge at (-626.6, -769.3) and is no way in
+     q0: open at (-627.7, -766.7)
+FAIL seed 2: the rule holds on 5 settlements (3 breaches)
+     settlement_hamlet_1  (timber, green): 5 buildings, 3 homes, 0 ringed yards, 0 paddocks, 0 rings built, 8 props, 42 trees, 18 pads, rails 1, stalls 0, model repeats 0; rings {  }
+     settlement_hamlet_2  (grain, street): 6 buildings, 3 homes, 0 ringed yards, 0 paddocks, 0 rings built, 12 props, 21 trees, 19 pads, rails 1, stalls 0, model repeats 0; rings {  }
+     settlement_hamlet_3  (cloth, scatter): 7 buildings, 4 homes, 0 ringed yards, 0 paddocks, 0 rings built, 9 props, 13 trees, 15 pads, rails 1, stalls 0, model repeats 0; rings {  }
+     settlement_hamlet_4  (fish, scatter): 7 buildings, 3 homes, 0 ringed yards, 0 paddocks, 0 rings built, 14 props, 13 trees, 35 pads, rails 1, stalls 0, model repeats 0; rings {  }
+     settlement_hamlet_5  (iron, street): 6 buildings, 3 homes, 2 ringed yards, 2 paddocks, 4 rings built, 14 props, 13 trees, 25 pads, rails 1, stalls 0, model repeats 0; rings {  }
+     settlement_hamlet_1  (grain, green): 5 buildings, 2 homes, 0 ringed yards, 0 paddocks, 0 rings built, 10 props, 25 trees, 24 pads, rails 1, stalls 0, model repeats 0; rings {  }
+     settlement_hamlet_2  (trade, street): 5 buildings, 2 homes, 0 ringed yards, 0 paddocks, 0 rings built, 11 props, 6 trees, 19 pads, rails 1, stalls 0, model repeats 0; rings {  }
+     settlement_hamlet_3  (timber, street): 5 buildings, 3 homes, 0 ringed yards, 0 paddocks, 0 rings built, 10 props, 13 trees, 17 pads, rails 1, stalls 0, model repeats 0; rings {  }
+     settlement_hamlet_4  (cloth, strand): 7 buildings, 4 homes, 0 ringed yards, 0 paddocks, 0 rings built, 14 props, 22 trees, 29 pads, rails 1, stalls 0, model repeats 0; rings {  }
+     settlement_hamlet_5  (iron, scatter): 6 buildings, 3 homes, 3 ringed yards, 3 paddocks, 6 rings built, 13 props, 13 trees, 28 pads, rails 1, stalls 0, model repeats 0; rings {  }
+     door path of settlement_hamlet_1_b1 at (177.5089, -734.1817): height 26.25 -> 26.25, ground 4 -> -1
+     door path of settlement_hamlet_1_b1 at (176.5214, -734.3394): height 26.25 -> 26.25, ground 4 -> -1
+     door path of settlement_hamlet_1_b2 at (177.2702, -749.7827): height 26.25 -> 26.25, ground 4 -> -1
+       dress pad at (181.75, -753.5) r 1.66 y 26.25 ground 17 half (0.0, 0.0) apron 1.0, 5.82 m away
+     door path of settlement_hamlet_1_b2 at (176.2818, -749.6308): height 26.25 -> 26.25, ground 4 -> -1
+       dress pad at (181.75, -753.5) r 1.66 y 26.25 ground 17 half (0.0, 0.0) apron 1.0, 6.70 m away
+     door path of settlement_hamlet_1_b3 at (173.4614, -761.2693): height 26.25 -> 26.25, ground 4 -> -1
+       dress pad at (178.75, -759.25) r 1.69 y 26.25 ground 4 half (0.0, 0.0) apron 1.0, 5.66 m away
+     door path of settlement_hamlet_1_b4 at (148.5105, -727.8931): height 26.50 -> 26.25, ground 4 -> -1
+     door path of settlement_hamlet_1_b4 at (148.0973, -726.9824): height 26.50 -> 26.26, ground 4 -> -1
+     door path of settlement_hamlet_1_b4 at (147.6841, -726.0718): height 26.50 -> 26.27, ground 4 -> -1
+     door path of settlement_hamlet_1_b4 at (147.2709, -725.1611): height 26.50 -> 26.29, ground 4 -> -1
+     door path of settlement_hamlet_1_b4 at (146.8577, -724.2505): height 26.50 -> 26.32, ground 4 -> -1
+     door path of settlement_hamlet_1_b5 at (163.3919, -763.5034): height 26.25 -> 26.25, ground 4 -> -1
+     door path of settlement_hamlet_1_b5 at (163.4393, -762.5045): height 26.25 -> 26.25, ground 4 -> -1
+     street point (170.314, -728.0522): height 26.25 -> 26.25, ground 4 -> -1
+     street point (169.3151, -728.0049): height 26.25 -> 26.25, ground 4 -> -1
+     street point (168.3162, -727.9576): height 26.25 -> 26.25, ground 4 -> -1
+     street point (167.3173, -727.9103): height 26.25 -> 26.25, ground 4 -> -1
+     street point (166.3184, -727.863): height 26.25 -> 26.25, ground 4 -> -1
+FAIL the planner's streets and door paths keep their level and ground under the dressing (985 points, 17 changed)
+     design setup with the dressing 22000 ms
+SETTLEMENT DRESS: 2 FAILED
 ```
 
 **world/settlement/tools/zz_10.gd does not parse on be583258: the member "Sky" shadows a native class (Godot 4.8-beta5).** Give the constant another name. The row zz_10_REPAIRED_COPY is a scratch copy here with only that word changed (Sky to SkyC); its ZZ lines are below.
