@@ -70,7 +70,7 @@ func _area(poly: PackedVector2Array) -> float:
 func _run() -> void:
 	bel = ValleyLandscapeBuilder.new()
 	bel.prepare(1)
-	var r := SettlementPlanner.shaped_rules()
+	var r := SettlementPlanner.rules_of(_design(1))      # the rules of the country it looks at
 	var inn_ids := {}
 	for v: Dictionary in r.get("inns", []):
 		inn_ids[String(v["id"])] = String(v["model"])
@@ -96,7 +96,7 @@ func _run() -> void:
 					models_seen[String(b["model"])] = true
 					# the variant's model, or the form its people give an inn (rules town_cultures.swap)
 					var own := String((SettlementCity.culture_rules(r, String(rec["culture"]), String(rec.get("tier", ""))).get("swap", {}) as Dictionary).get(String(b["type"]), ""))
-					if String(b["model"]) != String(inn_ids.get(inn, "?")) and String(b["model"]) != own:
+					if String(b["model"]) != String(inn_ids.get(inn, "?")) and String(b["model"]) != own and not bool(b.get("let", false)):      # (in six houses somebody has a bed to let: a house as the others are)
 						plot_bad.append("seed %d %s: inn grows %s, variant %s" % [s, rec["id"], b["model"], inn])
 			if not has_inn:
 				no_inn += 1
@@ -164,7 +164,7 @@ func _run() -> void:
 	for l2 in alike_pairs.slice(0, 8):
 		print("       " + l2)
 	_ok(alike_pairs.is_empty(), "no two settlements of a valley share their set of looks")
-	for l3 in plot_bad.slice(0, 12):
+	for l3 in plot_bad:
 		print("       " + l3)
 	_ok(plot_bad.is_empty() and plots_n > 0, "plots_of: %d plots, every one sound (%d faults)" % [plots_n, plot_bad.size()])
 	# ---- 4 the look reaches the grammar; no look keys as before

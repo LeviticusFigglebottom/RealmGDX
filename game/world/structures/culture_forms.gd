@@ -130,11 +130,15 @@ static func grow_form(f: CultureForms, t: StringName, lot: Vector3i, seed_v: int
 		f.pieces = RoomPieces.new()
 	f.call("_" + String(t))
 	var set_out := {}
+	var fire := _fire_piece(f.pieces)
 	if fit and not f.door.is_empty() and LOT_SIZES.has(t):
 		var use_at: Array = f.uses.map(func(u: Array) -> Dictionary:
 			return {"kind": String(u[0]), "staff": String(u[0]) in RoomAudit.STAFF, "at": (u[1] as Array).map(func(q: Array) -> Vector2i: return Vector2i(int(q[0]), int(q[1])))})
 		set_out = RoomFit.settle(f.vol, RoomAudit.solid_of(f.pal), f.pieces, Vector3i(int(f.door[0]), int(f.door[1]) + Y0, int(f.door[2])), Vector2i(0, 1), use_at,
 			RoomAudit.is_public(String(t)), RoomFit.MENDS.get(String(t), []))
+		var fire_now := _fire_piece(f.pieces)            # (the fitting may have moved the hearth: its smoke goes with it)
+		if fire.x > -9999 and fire_now.x > -9999 and f.hearth.x >= 0:
+			f.hearth += Vector3i(fire_now.x - fire.x, 0, fire_now.z - fire.z)
 	if f.smoke.x < 0 and f.hearth.x >= 0:
 		f._smoke_hole(f.hearth.x, f.hearth.z)
 	var cut := 0
@@ -163,6 +167,8 @@ static func grow_form(f: CultureForms, t: StringName, lot: Vector3i, seed_v: int
 		meta["uses"] = f.uses
 	if not f.board.is_empty():
 		meta["sign"] = [int(f.board[0]), int(f.board[1]) + gy, int(f.board[2])]
+	if int(ctx.get("grain", 0)) > 0:
+		WallGrain.work(f.vol, f.pal)
 	return {"vol": f.vol, "meta": meta}
 
 
@@ -404,7 +410,15 @@ func window(x: int, y: int, z: int, ww: int, hh: int, frame: StringName, axis :=
 				put(x, iy, z + k, g)
 
 
-## What makes it lived in: a fire on a stone ring, a bed, a chest, a mat.
+## Where the hearth lies among the pieces of a house that was fitted out; (-9999, 0, 0): none.
+static func _fire_piece(led: RoomPieces) -> Vector3i:
+	if is_instance_valid(led):
+		for p: Dictionary in led.list:
+			if String(p["kind"]) == "interior_hearth" and int(p["n"]) > 0:
+				return p["lo"]
+	return Vector3i(-9999, 0, 0)
+
+
 ## The hole in the roof over a fire at (x, z): a sooty collar on the roof where it is even, as near over the fire as a pole, a
 ## ridge piece or a flag lets it.
 func _smoke_hole(x: int, z: int) -> void:
@@ -449,6 +463,7 @@ func roof_top(x: int, z: int) -> int:
 	return -9999
 
 
+## What makes it lived in: a fire on a stone ring, a bed, a chest, a mat.
 func furnish(x: int, y: int, z: int, half: int, cloth: StringName) -> void:
 	_piece(&"interior_hearth")
 	hearth = Vector3i(x, y, z)

@@ -24,6 +24,16 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 
+## A road that goes through a village has no milestone among its houses: every spot by it there is the village's.
+func _in_a_place(rs: RegionRoadside, rd: Dictionary, s: float, slack: float) -> bool:
+	for k in range(-4, 5):
+		var pt: Array = rs.road_at(String(rd["id"]), clampf(s + slack * float(k) / 4.0, 0.0, float(rd["length_m"])))
+		var side := Vector2(-(pt[1] as Vector2).y, (pt[1] as Vector2).x) * (float(rd["half_width"]) + 1.4)
+		if rs.spot_refusal((pt[0] as Vector2) + side, 0.5) != "hamlet" or rs.spot_refusal((pt[0] as Vector2) - side, 0.5) != "hamlet":
+			return false
+	return true
+
+
 func _run() -> void:
 	var vw := ValleyWorld.new()
 	root.add_child(vw)
@@ -267,7 +277,8 @@ func _gates(rs: RegionRoadside) -> void:
 		var lo := minf(da, db)
 		var k := int(ceil(lo / unit - 0.0001))
 		while float(k) * unit <= lo + float(rd["length_m"]) + 0.001:
-			if k >= 1:
+			var on := float(k) * unit - lo
+			if k >= 1 and not _in_a_place(rs, rd, on if da <= db else float(rd["length_m"]) - on, slack):
 				want_n += 1
 			k += 1
 		for it: Dictionary in rs.items:

@@ -506,6 +506,23 @@ static func poly_at(poly: PackedVector2Array, s: float) -> Array:
 	return [poly[0] if poly.size() > 0 else Vector2.ZERO, Vector2(1, 0)]
 
 
+## poly_at at 0, `step`, 2 * `step` ... to its end, in one walk along it.
+static func poly_steps(poly: PackedVector2Array, step: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	var length := poly_len(poly)
+	var acc := 0.0
+	var i := 1
+	var k := 0.0
+	while k <= length:
+		while i < poly.size() - 1 and acc + poly[i - 1].distance_to(poly[i]) < k:
+			acc += poly[i - 1].distance_to(poly[i])
+			i += 1
+		var l := poly[i - 1].distance_to(poly[i]) if i < poly.size() else 0.0
+		out.append(poly[i - 1] + (poly[i] - poly[i - 1]) * clampf((k - acc) / l, 0.0, 1.0) if l > 0.0 else poly_at(poly, k)[0])
+		k += step
+	return out
+
+
 static func poly_len(poly: PackedVector2Array) -> float:
 	var l := 0.0
 	for i in range(1, poly.size()):
@@ -650,6 +667,8 @@ static func profiles(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 		var fx: Dictionary = facts.get(int(hm.get("settlement_id", 0)), {})
 		if i < tool_facts.size():
 			fx = fx.merged(tool_facts[i], true)
+		if String(hm.get("ruled_by", "")) == "governor":      # no capital lies near enough to ride to: the realm's governor has a hall here (RegionPlanner._choose_seat)
+			fx = fx.merged({"seat": true}, true)
 		if hm.has("of"):                                    # how its village fares, not what stands there: the hall, the smith and the ruins are the village's
 			var kept := {}
 			for k0: String in ["prosperity", "culture"]:
@@ -966,6 +985,11 @@ class _Ctx:
 	extends RefCounted
 	static var on_lap := Callable()        # told the name of each step as it ends: only tools/plan_times.gd sets it (a planner reads no clock)
 
+	## What the planning has asked for so far, without a clock: places for a house tried, and points of the land and of the roads
+	## looked at. Only counted up; test_settlement_planner sets them to 0 and holds them to a limit.
+	static var spots := 0
+	static var points := 0
+
 	static func lap(what: String) -> void:
 		if on_lap.is_valid():
 			on_lap.call(what)
@@ -1024,12 +1048,49 @@ class _Ctx:
 						return false
 				var o := PackedFloat64Array()
 				o.resize(RegionDesign.O_N)
+				points += 1
 				design._road(x, z, o)
 				if o[RegionDesign.O_ROAD] < margin:
 					return false
 				z += minf(step, maxf(rc.size.y, 0.5))
 			x += minf(step, maxf(rc.size.x, 0.5))
 		return true
+
+	const ROADS_M := 500.0         # so far from the place its list of the country's roads reaches
+	var _road_parts: Array = []    # [box, points, half width]: the roads near here in lengths of sixteen segments
+	var _road_parts_made := false
+
+	## Lies `p` within `m` metres of the edge of any of the plan's roads? Only the lengths near the place are looked at, not the whole country's.
+	func by_road(p: Vector2, m: float) -> bool:
+		for rp: Array in _roads_here(p, m):
+			if (rp[0] as Rect2).grow(float(rp[2]) + m + 0.1).has_point(p) and SettlementPlanner.poly_dist(p, rp[1]) < float(rp[2]) + m:
+				return true
+		return false
+
+	## Metres from `p` to the middle of the nearest of those roads; `most` where none is nearer.
+	func road_m(p: Vector2, most: float) -> float:
+		var out := most
+		for rp: Array in _roads_here(p, most):
+			if (rp[0] as Rect2).grow(out + 0.1).has_point(p):
+				out = minf(out, SettlementPlanner.poly_dist(p, rp[1]))
+		return out
+
+	func _roads_here(p: Vector2, m: float) -> Array:
+		points += 1
+		var c: Vector2 = hm["pos"]
+		if not _road_parts_made:
+			_road_parts_made = true
+			for rd: Dictionary in design.plan.get("roads", []):
+				var pts: PackedVector2Array = rd["points"]
+				for from in range(0, pts.size() - 1, 16):
+					var part := pts.slice(from, from + 17)
+					var box := Rect2(part[0], Vector2.ZERO)
+					for q in part:
+						box = box.expand(q)
+					if SettlementCity.rect_pt_dist(box, c) < ROADS_M:
+						_road_parts.append([box, part, float(rd["half_width"])])
+		assert(p.distance_to(c) + m < ROADS_M - 20.0, "asked too far from the place")
+		return _road_parts
 
 	## The level of ground under `rc`: the hamlet's own when inside its disc, else the mean (null when too rough).
 	## A pad whose apron could reach the hamlet's level disc takes the disc's level: the plan's pad stays level
@@ -1047,6 +1108,7 @@ class _Ctx:
 		while x <= rc.end.x + 0.01:
 			var z := rc.position.y
 			while z <= rc.end.y + 0.01:
+				points += 1
 				var h := design.sample_height(x, z)
 				lo = minf(lo, h)
 				hi = maxf(hi, h)
@@ -1067,6 +1129,7 @@ class _Ctx:
 	var rows := false
 	var flats: Array = []
 	var _lay := {}
+	var _land := {}                # Vector2i (2 m) -> the country's height there, as long as this place is planned
 
 	func lay_y(p: Vector2) -> float:
 		var q := p * 0.5
@@ -1083,10 +1146,17 @@ class _Ctx:
 		var h := 0.0
 		for a in range(-2, 3):
 			for b in range(-2, 3):
-				h += design.sample_height(p.x + float(a) * 4.0, p.y + float(b) * 4.0)
+				var at := Vector2i(i + a * 2, j + b * 2)      # its neighbours ask for most of the same points: each is sampled once
+				var y: float = _land.get(at, NAN)
+				if is_nan(y):
+					points += 1
+					y = design.sample_height(p.x + float(a) * 4.0, p.y + float(b) * 4.0)
+					_land[at] = y
+				h += y
 		h /= 25.0
 		var o := PackedFloat64Array()
 		o.resize(RegionDesign.O_N)
+		points += 1
 		design._road(p.x, p.y, o)
 		if o[RegionDesign.O_ROAD] < 14.0:
 			h = lerpf(o[RegionDesign.O_BED], h, RegionDesign._ss(1.0, 14.0, o[RegionDesign.O_ROAD]))
@@ -1107,7 +1177,7 @@ class _Ctx:
 	func dry(rc: Rect2) -> bool:
 		var m := float(r["plots"]["river_clear_m"])
 		for p: Vector2 in [rc.position, rc.end, Vector2(rc.position.x, rc.end.y), Vector2(rc.end.x, rc.position.y), rc.get_center()]:
-			if design._query_river_info(p.x, p.y).x < m or design.water_at(p.x, p.y) > RegionDesign.NO_WATER:
+			if not design.is_dry(p.x, p.y, m):
 				return false
 		return true
 
@@ -1299,6 +1369,8 @@ static func finish_place(cx: _Ctx, pf: Dictionary, r: Dictionary, plan: Dictiona
 		"pattern": String(pf["pattern"]), "landmark": String(pf.get("landmark", "")), "inn": String(inn_v.get("id", "")), "fit": pf["fit"], "buildings": buildings, "centre_pieces": pieces,
 		"lamps": lamps, "streets": street_recs, "fields": fields, "sites": sites.map(func(x: Dictionary) -> String: return String(x["id"])),
 		"max_reach": max_reach, "misses": cx.why}
+	if hm.has("ruled_by"):
+		rec["ruled_by"] = String(hm["ruled_by"])              # "realm": its ruler sits here; "governor": one who rules in the ruler's name
 	for k8: String in TownNiches.KEYS:
 		if pf.has(k8):
 			rec[k8] = pf[k8]
@@ -1313,6 +1385,8 @@ static func finish_place(cx: _Ctx, pf: Dictionary, r: Dictionary, plan: Dictiona
 			"layout": String(plan.get("layout", "")), "castle": bool(plan.get("castle", false))}
 	rec["arrival"] = _snap(arr)
 	rec["arrival_look"] = c
+	if not (rec.get("quarters", []) as Array).is_empty():
+		rec["centre"] = Quarter.centre_of(rec, r)
 	rec["signature"] = signature(rec)
 	return {"record": rec, "sites": sites, "town": bool(o["town"]), "target": int(o["target"]), "built": buildings.size()}
 
@@ -1388,7 +1462,7 @@ static func plan_all(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 		LoadTrace.tick()                 # the loading card moves on between two towns
 		if (pf["hamlet"] as Dictionary).has("of"):
 			var home_id := String(pf["hamlet"]["of"])
-			pf["parish"] = recs.filter(func(o: Dictionary) -> bool: return String(o["hamlet_id"]) == home_id or String(o.get("of", "")) == home_id)
+			pf["kin_places"] = recs.filter(func(o: Dictionary) -> bool: return String(o["hamlet_id"]) == home_id or String(o.get("of", "")) == home_id)
 		var out := plan_one(design, pf, knobs)
 		# A town short of three quarters of its buildings (its lanes ran out on rough or wet ground: every pass walked,
 		# every frontage taken) is planned again reaching farther (x1.25, x1.5, then x2, its tier's reach_m stretched alike).
@@ -1401,6 +1475,23 @@ static func plan_all(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 			var out2 := plan_one(design, pf, k2)
 			if int(out2["built"]) > int(out["built"]):
 				out = out2
+		# A place of quarters whose common ground left some of its buildings without a plot is laid the next way its land allows; the fullest is kept.
+		var tried: Array = []
+		for _t in 3:
+			var short := Quarter.short_of(out["record"])
+			if short == 0:
+				break
+			tried.append(String((out["record"]["quarters"] as Array)[0]["lies"]))
+			var k3 := knobs.duplicate()
+			k3["_not_lying"] = tried.duplicate()
+			var out3 := plan_one(design, pf, k3)
+			var lies3 := String((out3["record"]["quarters"] as Array)[0]["lies"])
+			if Quarter.short_of(out3["record"]) < short:
+				out = out3
+			elif tried.has(lies3):
+				break                                        # no other way is left
+			else:
+				tried.append(lies3)
 		if (pf["hamlet"] as Dictionary).has("of"):
 			Quarter.name_it(rules_of(design), out["record"], pf["hamlet"], recs)
 		recs.append(out["record"])
@@ -1417,6 +1508,15 @@ static func plan_all(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 			its.append_array(mended)
 			last["pads"] = its
 			design.site_pads.append_array(mended)
+	if design.country_rev >= RegionSwitch.QUARTERED:      # a wide country has more places than trades: what troubles the millers is told in one of them, a village before its hamlets
+		var told := {}
+		for parish: bool in [false, true]:
+			for rec: Dictionary in recs:
+				if rec.has("of") != parish:
+					continue
+				if told.has(rec["trade"]):
+					rec["matter_told"] = true
+				told[rec["trade"]] = true
 	return recs
 
 

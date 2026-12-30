@@ -208,7 +208,7 @@ static func reduce_settlements(settlements: Array) -> Array:
 		var d: Dictionary = s
 		if bool(d.get("founded_by_player", false)):
 			continue                             # lane DG: a place he built himself is already in the country; the plan stays the journey's
-		out.append({
+		var row := {
 			"id": int(d.get("id", 0)),
 			"name": String(d.get("name", "")),
 			"x": int(d.get("x", 0)),
@@ -216,9 +216,36 @@ static func reduce_settlements(settlements: Array) -> Array:
 			"population": int(d.get("population", 0)),
 			"tier": int(d.get("tier", 0)),
 			"culture": String(d.get("culture", "")),
-		})
+		}
+		for word: String in RULERS:                       # (only with_rulers says them)
+			if bool(d.get(word, false)):
+				row[word] = true
+		out.append(row)
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["id"]) < int(b["id"]))
 	return out
+
+
+const RULERS: Array[String] = ["seat", "own"]
+
+## The Chronicle's rows with a word more, for a journey whose country has a realm's seat in it (RegionSwitch.TOWNED): `seat`, a living
+## realm is ruled from there; `own`, it answers to the realm of the journey's home. Any other journey's rows are as they came.
+static func with_rulers(rows: Array, chronicle: Object, focus: int, rev: int) -> Array:
+	if rev < RegionSwitch.TOWNED or chronicle == null or not chronicle.has_method(&"get_realms"):
+		return rows
+	var capitals := {}
+	for rm: Dictionary in chronicle.call(&"get_realms"):
+		if bool(rm.get("alive", false)) and int(rm.get("capital", 0)) != 0:
+			capitals[int(rm["capital"])] = int(rm["id"])
+	var home := 0
+	for r: Dictionary in rows:
+		if int(r.get("id", 0)) == focus:
+			home = int(r.get("owner", 0))
+	return rows.map(func(r2: Dictionary) -> Dictionary:
+		var out := r2.duplicate()
+		var owner := int(r2.get("owner", 0))
+		out["seat"] = owner != 0 and int(capitals.get(int(r2.get("id", 0)), 0)) == owner
+		out["own"] = owner != 0 and owner == home
+		return out)
 
 
 ## Six made-up settlement records for tools and tests that have no Chronicle at hand.
@@ -236,8 +263,9 @@ static func demo_settlements() -> Array:
 ## Builds the planner's inputs. `settlements` is Chronicle.get_settlements() (or any array of such records);
 ## `overrides` holds schema keys ("world.size": "tiny"). Returns {"error": "..."} when a data file is missing.
 ## `country_rev` (RegionSwitch.WIDE): the near country by region_rules.json; a wide one has wide_country.json laid over it; the first one the few rules that were others then.
+## `home_rev`: the ground number of the journey's home land (ValleySession.home_land_rev), whose river bed the plan is laid to.
 ## The basin is the land it wears in this climate (HomeLand): `home_land` when a journey says which, else as a new journey draws it.
-static func build(seed: int, settlements: Array, focus_settlement_id: int = 0, overrides: Dictionary = {}, home_land := "?", country_rev := RegionSwitch.NEW_JOURNEYS) -> Dictionary:
+static func build(seed: int, settlements: Array, focus_settlement_id: int = 0, overrides: Dictionary = {}, home_land := "?", country_rev := RegionSwitch.NEW_JOURNEYS, home_rev := LandscapeBuilder._VoxelFieldT.NEWEST_REV) -> Dictionary:
 	var knobs := resolve_knobs(overrides)
 	if knobs.is_empty():
 		return {"error": "config schema not found at %s" % DataRoot.schema_path()}
@@ -255,6 +283,8 @@ static func build(seed: int, settlements: Array, focus_settlement_id: int = 0, o
 		rules = laid_over(rules as Dictionary, (wide as Dictionary)["rules"])
 	if country_rev >= RegionSwitch.QUARTERED or Quarter.tool_on and country_rev >= RegionSwitch.GROUNDED:
 		rules = laid_over(rules as Dictionary, Quarter.region())
+	if country_rev >= RegionSwitch.TOWNED:
+		rules = laid_over(rules as Dictionary, Quarter.region("region_towns"))
 	var basin: Variant = DataRoot.load_json(BASIN_REL)
 	if not (basin is Dictionary):
 		return {"error": "missing %s" % DataRoot.path(BASIN_REL)}
@@ -279,7 +309,7 @@ static func build(seed: int, settlements: Array, focus_settlement_id: int = 0, o
 		"pois": pois,
 		"rules": rules,
 		"basin": basin,
-		"basin_reach": basin_reach(seed, basin as Dictionary, rules as Dictionary),
+		"basin_reach": basin_reach(seed, basin as Dictionary, rules as Dictionary, home_rev),
 	}
 
 
@@ -289,7 +319,7 @@ static func build(seed: int, settlements: Array, focus_settlement_id: int = 0, o
 ## rounded to the voxel field's 0.25 m. It stops early where the channel is already cut under the basin's upper
 ## water (Belorgard's own water from there on). The planner keeps the river's surface over these beds (planner_rev 3).
 ## {"z": PackedFloat64Array, "bed": PackedFloat64Array}, z rising downstream; empty arrays when there is no reach.
-static func basin_reach(seed: int, basin: Dictionary, rules: Dictionary) -> Dictionary:
+static func basin_reach(seed: int, basin: Dictionary, rules: Dictionary, home_rev := LandscapeBuilder._VoxelFieldT.NEWEST_REV) -> Dictionary:
 	var zs := PackedFloat64Array()
 	var beds := PackedFloat64Array()
 	var rr: Dictionary = rules.get("river", {})
@@ -301,6 +331,7 @@ static func basin_reach(seed: int, basin: Dictionary, rules: Dictionary) -> Dict
 	var half := float(basin["half_m"])
 	var b = LandscapeBuilder.new()
 	b.seed_val = seed
+	b.land_rev = home_rev                 # by the newest bed the whole country of an older journey lay some centimetres lower
 	b.call("_build_splines_and_buckets")
 	var sp: PackedVector2Array = b.river_spline
 	var lanes := int(round(probe / step))

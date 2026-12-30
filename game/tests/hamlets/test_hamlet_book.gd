@@ -108,6 +108,10 @@ func _run() -> void:
 		var b := HamletBook.new()
 		var mine := {}
 		for rec: Dictionary in ds.settlement_recs:
+			if bool(rec.get("matter_told", false)):      # another place of the country lives by the same, and has it
+				if not ds.settlement_recs.any(func(o: Dictionary) -> bool: return o["trade"] == rec["trade"] and not o.has("matter_told")) or not b.begin(0, _ctx(ds, casts, rec, sd)).is_empty():
+					wrong.append("seed %d %s (%s): its matter is told nowhere, or twice" % [sd, rec["name"], rec["trade"]])
+				continue
 			var run := b.begin(0, _ctx(ds, casts, rec, sd))
 			if run.is_empty():
 				wrong.append("seed %d %s (%s): nothing" % [sd, rec["name"], rec["trade"]])

@@ -501,6 +501,8 @@ static func prices_for(rec: Dictionary, chronicle: Object = null) -> Dictionary:
 	keys.sort()
 	for g: String in keys:
 		var m := float(pr.get("own_goods", 0.8)) if g in own else float(pr.get("other_goods", 1.1))
+		if not (rec.get("quarters", []) as Array).is_empty():      # many places of one trade in the wide country: each asks its own price
+			m *= 0.93 + 0.14 * float(RealmRng.hash_string("%s %s" % [rec["id"], g]) % 1000) / 1000.0
 		out[g] = clampf(snappedf(m * adj, 0.01), lo, hi)
 	return out
 

@@ -45,7 +45,7 @@ func _run() -> void:
 			preset = a.trim_prefix("preset=")
 		journeys = journeys and a != "demo"
 	Quarter.tool_on = true
-	SettlementPlanner.tool_tiers = [0, 0, 0, 0]
+	SettlementPlanner.tool_tiers = range(24).map(func(_i: int) -> int: return 0)      # the far places too, as many as a country has
 	OS.set_environment("REALM_REGION", "1")
 	var shown := false
 	var farms := 0

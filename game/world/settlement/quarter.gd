@@ -9,6 +9,7 @@ extends RefCounted
 
 const SitePlan := preload("res://world/grammar/valley_site_plan.gd")
 const F := preload("res://world/grammar/voxel_terrain_field.gd")
+const QuarterEdge := preload("res://world/settlement/dress/quarter_edge.gd")
 const TABLE := "lands/quarters.json"
 const GROUND := "lands/quarter_ground.json"
 enum { K_KIND = 101, K_GAP = 102, K_BACK = 103, K_MAY = 104, K_LAY = 105, K_RIM = 106, K_PLOT = 107, K_ACRE = 108, K_WORN = 109, K_GREEN = 110 }
@@ -91,7 +92,7 @@ static func over() -> Dictionary:
 	var tiers: Dictionary = (v["tiers"] as Dictionary).duplicate(true)
 	for k: String in ["houses", "must"]:                      # CT's table says what a village's core has
 		(tiers["village"] as Dictionary)[k] = t["sizes"]["village"][k]
-	return {"quarters": {"tiers": tiers, "by_shore": v["by_shore"], "else_kinds": v["else_kinds"], "core_acres": v["core_acres"], "reasons": v["reasons"], "lays": v["lays"], "green": v["green"], "empty_plot": v["empty_plot"], "acres": v["acres"], "beside": v["beside"], "trades": v["trades"], "names": v["names"], "sea": v["sea"], "kinds": t["quarters"], "niches": t["niches"], "sizes": t["sizes"], "peoples": t["peoples"]}}
+	return {"quarters": {"tiers": tiers, "by_shore": v["by_shore"], "else_kinds": v["else_kinds"], "core_acres": v["core_acres"], "reasons": v["reasons"], "lays": v["lays"], "green": v["green"], "empty_plot": v["empty_plot"], "acres": v["acres"], "beside": v["beside"], "trades": v["trades"], "centre_of": v["centre_of"], "names": v["names"], "sea": v["sea"], "kinds": t["quarters"], "niches": t["niches"], "sizes": t["sizes"], "peoples": t["peoples"]}}
 
 
 ## What a country whose towns are made so too has over that (RegionSwitch.TOWNED; SettlementPlanner.towned_rules): from a town up a
@@ -102,9 +103,9 @@ static func towns() -> Dictionary:
 
 
 ## What such a country has over the region's rules (RegionPlanInputs).
-static func region() -> Dictionary:
+static func region(part := "region") -> Dictionary:
 	var v: Variant = ThemeData.load_json(GROUND)
-	return (v as Dictionary).get("region", {}) if v is Dictionary else {}
+	return (v as Dictionary).get(part, {}) if v is Dictionary else {}
 
 
 ## How a place of this tier is laid as quarters; {} where the country has none, or the tier is not laid out so yet.
@@ -152,7 +153,7 @@ static func hamlet_kind(r: Dictionary, pf: Dictionary, culture: String, lie: Dic
 	var row: Array = (niches.get(String(pf.get("niche", pf["trade"])), niches.get(String(pf["trade"]), ["farmyard"])) as Array).duplicate()
 	if row.size() > 1 and RealmRng.draw_f01(s, ent, K_KIND, 0) < 0.4:
 		row.push_front(row.pop_at(1))
-	var had: Array = (pf.get("parish", []) as Array).map(func(o: Dictionary) -> String: return String((o["quarters"][0] as Dictionary)["kind"]) if not (o.get("quarters", []) as Array).is_empty() else "")
+	var had: Array = (pf.get("kin_places", []) as Array).map(func(o: Dictionary) -> String: return String((o["quarters"][0] as Dictionary)["kind"]) if not (o.get("quarters", []) as Array).is_empty() else "")
 	for kind: String in row:
 		if not had.has(kind) and _has_ground(kind, lie, pf["fit"]):
 			return kind_of(r, kind, culture)
@@ -215,6 +216,7 @@ static func village_kind(r: Dictionary, ru: Dictionary, work: Dictionary, cultur
 	var rows: Array = (heart["must"] as Array).duplicate(true)
 	rows.append_array(work["must"])
 	rows.append_array(ru["must"])
+	rows.append_array(((r["tiers"] as Dictionary)["village"] as Dictionary).get("duties", []))      # a smith, a watch, a stable: what no place of its size is without
 	out["must"] = rows
 	out["may"] = (work["may"] as Array) + (heart["may"] as Array)
 	out["wealth"] = heart["wealth"]
@@ -321,7 +323,7 @@ static func ground_m(ru: Dictionary, q: Dictionary, count: int) -> float:
 # ------------------------------------------------------------------ the reason of its form
 
 ## Why it lies as it does: the first reason of its kind (lands/quarter_ground.json) whose lie is there, for one in three the next.
-static func reason(r: Dictionary, q: Dictionary, lie: Dictionary, ways: int, has: Array, s: int, ent: int) -> String:
+static func reason(r: Dictionary, q: Dictionary, lie: Dictionary, ways: int, has: Array, s: int, ent: int, tried: Array = []) -> String:
 	var all: Dictionary = q.get("reasons", r["quarters"]["reasons"])
 	var li := lie.merged({"ways": ways})
 	var can: Array = []
@@ -330,16 +332,27 @@ static func reason(r: Dictionary, q: Dictionary, lie: Dictionary, ways: int, has
 			continue
 		if not can.has(id) and VillageShape.can(r["quarters"]["lays"][id], li):
 			can.append(id)
+	var fresh := can.filter(func(x0: String) -> bool: return not tried.has(x0))      # (what was tried already left some of its buildings without ground: short_of)
+	if not fresh.is_empty():
+		can = fresh
 	var own := can.filter(func(x: String) -> bool: return (all.get(q["kind"], []) as Array).has(x))
 	return String(own[1] if own.size() > 1 and RealmRng.draw_f01(s, ent, K_LAY, 0) > 0.67 else can[0])
 
 
+## How many of the buildings a place of quarters should have found no ground (its homes together count as one).
+static func short_of(rec: Dictionary) -> int:
+	var n := 0
+	for why: String in rec["misses"]:
+		n += int(why.begins_with("quarter_"))
+	return n if rec.has("quarters") else 0
+
+
 ## Its common ground by that reason, in the words of MarketPlace.space, and besides: lies (the reason), open (the way its open side
 ## looks, or zero), way (a lane from the road's end to it), row (the lane up the hill its homes stand on), back, gap.
-static func lay(g: SettlementCity.Ground, r: Dictionary, ru: Dictionary, tier: String, q: Dictionary, count: int, has: Array, ms: Array, first: Vector2, s: int, ent: int) -> Dictionary:
+static func lay(g: SettlementCity.Ground, r: Dictionary, ru: Dictionary, tier: String, q: Dictionary, count: int, has: Array, ms: Array, first: Vector2, s: int, ent: int, tried: Array = []) -> Dictionary:
 	var design := g.cx.design
 	var lie := VillageShape.lie(design, g.c)
-	var id := reason(r, q, lie, ms.size(), has, s, ent)
+	var id := reason(r, q, lie, ms.size(), has, s, ent, tried)
 	var by: Dictionary = r["quarters"]["lays"][id]
 	var h := SettlementCity._square_half(String((q["common"] as Array)[0]), 0)
 	var over := String(by["open"]) == "across"       # over the way goes what belongs to the fields there; a forge stays where it is worked
@@ -422,8 +435,7 @@ static func side_lane(g: SettlementCity.Ground, place: Dictionary, s: int, ent: 
 				if VillageShape.water_m(design, p) < 22.0:
 					break
 				climb += absf(g.cx.lay_y(p) - g.cx.lay_y(line[k - 1]))
-				for rd: Dictionary in design.plan.get("roads", []):
-					room = minf(room, SettlementPlanner.poly_dist(p, rd["points"]) + maxf(18.0 - float(k) * 4.0, 0.0))
+				room = minf(room, g.cx.road_m(p, room) + maxf(18.0 - float(k) * 4.0, 0.0))
 				line.append(p)
 			if line.size() < 6 or room < 15.0:
 				continue
@@ -727,7 +739,7 @@ static func build(b: SettlementCity.Build, place: Dictionary, kind: Dictionary, 
 		place["edge_at"] = at_the_edge(b, place, String((place["common"] as Array)[0]))
 	_passing(b, SettlementCity.poly_mid(poly))
 	if bool(kind.get("core", false)):
-		place["alehouse"] = true                 # a village has its inn
+		place["alehouse"] = true                 # a village has its inn   # theme-lint: ok (a key of quarters.json)
 	if String(place["lies"]) == "bank":             # and the way to the boats before anybody builds across it
 		place["jetty"] = jetty(b, place, gy)
 	place["acres"] = []
@@ -805,17 +817,13 @@ static func _passing(b: SettlementCity.Build, mid: Vector2) -> void:
 		if had.has(String(rd["id"])) or SettlementPlanner.poly_dist(mid, rd["points"]) > 34.0:
 			continue
 		var near := PackedVector2Array()
-		var L := SettlementPlanner.poly_len(rd["points"])
-		var k := 0.0
-		while k <= L:
-			var p: Vector2 = SettlementPlanner.poly_at(rd["points"], k)[0]
+		for p in SettlementPlanner.poly_steps(rd["points"], 4.0):
 			if p.distance_to(mid) < 95.0:
 				near.append(p)
 			elif near.size() > 5:
 				break
 			else:
 				near.clear()
-			k += 4.0
 		if near.size() > 5:
 			var st := {"points": near, "half_width": float(rd["half_width"]), "real": true, "ring": false, "lane": false, "from_m": 0.0, "level": 0, "main": true, "road": String(rd["id"]), "passing": true}
 			b.streets.append(st)
@@ -906,7 +914,7 @@ static func at_the_edge(b: SettlementCity.Build, place: Dictionary, type: String
 				if VillageShape.water_m(b.g.cx.design, at) < h.length() + 1.0 or b.g.street_hit_turned(at, -o1, h, 0.8) \
 						or not RegionSites.pad_allowed(b.g.cx.design, PackedFloat64Array([at.x, at.y, h.length(), 0.0, -1.0, 0.0, 0.0, 1.0])):
 					continue
-				if b.g.cx.design.plan.get("roads", []).any(func(rd: Dictionary) -> bool: return SettlementPlanner.poly_dist(at, rd["points"]) < float(rd["half_width"]) + h.y + 0.8):
+				if b.g.cx.by_road(at, h.y + 0.8):
 					continue
 				b.g.take_all(SettlementCity.foot_rects(at, h, -o1, 1.5))
 				return [at, -o1]
@@ -973,10 +981,9 @@ static func _run(b: SettlementCity.Build, from: Vector2, away: Vector2, most: fl
 				or not RegionSites.pad_allowed(cx.design, PackedFloat64Array([p.x, p.y, 2.0, 0.0, -1.0, 0.0, 0.0, 1.0])):
 			cx.miss("acre")
 			break
-		for rd: Dictionary in cx.design.plan.get("roads", []):
-			if SettlementPlanner.poly_dist(p, rd["points"]) < float(rd["half_width"]) + 2.2:
-				cx.miss("acre_road")
-				return got
+		if cx.by_road(p, 2.2):
+			cx.miss("acre_road")
+			return got
 		last = y
 		got += 3.0
 	return got
@@ -1156,22 +1163,28 @@ static func on_green(st: MarketPlace.Stand) -> void:
 	var folk := String(st.sp.get("people", ""))
 	var want: Array = [(ru["stone"] as Dictionary).get(folk, ru["stone"]["else"])]
 	want.append_array(ru["things"])
-	for n in want.size():
+	for n0 in want.size() * 2:
+		var n := n0 % want.size()
+		var small := n0 >= want.size()                       # a small green with one thing on it: they stand closer, nearer the lines' ends, and a second bench far from the first is one too
+		if small and st.pieces.filter(func(o: Dictionary) -> bool: return String(o["by"]) == "worn").size() >= 2:
+			break
 		var type := String(want[n])
-		if n > 0 and st.pieces.any(func(o: Dictionary) -> bool: return String(o["type"]) == type):
+		if n > 0 and not small and st.pieces.any(func(o: Dictionary) -> bool: return String(o["type"]) == type):
 			continue
 		var h := st.half(type)
 		var at0 := int(RealmRng.draw_f01(cx.s, cx.ent, K_GREEN, n) * float(lines.size()))
 		var done := false
 		for q in lines.size():
 			var line2: PackedVector2Array = lines[(at0 + q) % lines.size()]
-			for step in range(line2.size() / 4, line2.size() - 2):
+			for step in range(1 if small else line2.size() / 4, line2.size() - 2):
 				var p := line2[step]
 				var tg := (line2[step + 1] - p).normalized()
 				for sg: float in [1.0, -1.0]:
 					var out := Vector2(-tg.y, tg.x) * sg
 					var at := p + out * (0.7 + 0.45 + h.y)
-					if done or st.stood.any(func(s0: Array) -> bool: return (s0[0] as Vector2).distance_to(at) < 5.0 + h.x) or not st.can(type, at, -out, 0.6):
+					if small and st.pieces.any(func(o2: Dictionary) -> bool: return String(o2["type"]) == type and (o2["pos"] as Vector2).distance_to(at) < 12.0):
+						continue
+					if done or st.stood.any(func(s0: Array) -> bool: return (s0[0] as Vector2).distance_to(at) < (2.5 if small else 5.0) + h.x) or not st.can(type, at, -out, 0.6):
 						continue
 					st.put(type, at, -out, "worn")
 					done = true
@@ -1538,7 +1551,20 @@ static func record(b: SettlementCity.Build, place: Dictionary, pieces: Array, q:
 		out["core"] = true
 		out["lanes"] = lanes(b, place, pieces)
 		out["asks"] = {"houses": q["houses"], "must": q["must"], "common": q["common"]}
+	way_streets.append_array(QuarterEdge.led_through(out, b.buildings, b.streets))
+	out["way_streets"] = way_streets
 	return out
+
+
+## The middle of such a place in the words of rules.centres, by the thing that stands there, whatever its trade would have had: its people, its
+## beasts and what one says of it go by that.
+static func centre_of(rec: Dictionary, r: Dictionary) -> String:
+	var by: Dictionary = r["quarters"]["centre_of"]
+	var core: Dictionary = (rec["quarters"] as Array)[0]
+	for q: Dictionary in rec["quarters"]:
+		if bool(q.get("core", false)):
+			core = q
+	return String(by.get(String((core.get("common", {}) as Dictionary).get("type", "")), by[""]))
 
 
 ## What a check can measure of it (SettlementAudit).

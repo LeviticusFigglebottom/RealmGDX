@@ -56,16 +56,17 @@ func _go() -> void:
 	var bad := again.from_dict(0, kept)
 	u.check(not bool(bad["ok"]) and again.is_revealed(0, there.x, there.y), "RI4: a cut rim is refused whole, and what he had stays", bad)
 
+	var out9 := Vector2(minf(there.x, -MapKnowledge.FAR_ORIGIN_M - 40.0), 200)      # as far as its layer reached, 2 km: its countries were no larger
 	var nine: Dictionary = plain.duplicate(true)
 	var rim := PackedByteArray()
 	rim.resize(MapKnowledge.FIRST_GRID * MapKnowledge.FIRST_GRID / 8)
-	var rc := Vector2i(((there - Vector2.ONE * MapKnowledge.FAR_ORIGIN_M) / MapKnowledge.FAR_CELL_M).floor())
+	var rc := Vector2i(((out9 - Vector2.ONE * MapKnowledge.FAR_ORIGIN_M) / MapKnowledge.FAR_CELL_M).floor())
 	var ri := rc.y * MapKnowledge.FIRST_GRID + rc.x
 	rim[ri >> 3] |= 1 << (ri & 7)
 	nine["fog_far"] = Marshalls.raw_to_base64(rim)
 	var ours := MapKnowledge.new()
 	var got := ours.from_dict(0, nine)
-	u.check(bool(got["ok"]) and ours.is_revealed(0, there.x, there.y) and ours.is_revealed(0, 40, -60) and ours.revealed_cells(0) == home.revealed_cells(0) + 4 and not ours.to_dict(0).has("fog_far"),
+	u.check(bool(got["ok"]) and ours.is_revealed(0, out9.x, out9.y) and ours.is_revealed(0, 40, -60) and ours.revealed_cells(0) == home.revealed_cells(0) + 4 and not ours.to_dict(0).has("fog_far"),
 		"RI5: batch 9's rim is laid into the one grid", [got, ours.revealed_cells(0), home.revealed_cells(0)])
 
 	var old := MapKnowledge.new()

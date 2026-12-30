@@ -10,7 +10,11 @@ extends SceneTree
 ## Planted (TownLife.planted): "two_prices" is caught by IB2's check, "no_why" by IB5's.
 ## Said plainly: he runs in a straight line (town_drive.gd), the hour is set by the wait's own rule, the purse is set; the other card is
 ## opened as that key opens it (open_inn_card). The nights pass behind the loading card, as in a window.
-##   godot --headless --path game --script res://tests/townlife/test_town_inn_bed.gd [-- seed=1]
+## With let=1 the inn is a dwelling of a small place where somebody has a bed to let (Quarter), and beside the nights:
+##   IL1  by day and after dusk its door offers a room under a name of its own
+##   IL2  after dusk its host is in the house, and is one of the place's people, at home there
+##   IL3  he goes in by that door, stands on its floor, and a bed is in the house, on a storey he can reach
+##   godot --headless --path game --script res://tests/townlife/test_town_inn_bed.gd [-- seed=1] [let=1]
 
 const LJ := preload("res://tests/life/life_journey.gd")
 const TD := preload("res://tests/townlife/town_drive.gd")
@@ -19,6 +23,7 @@ var D: RefCounted = null
 var v: LivingValley = null
 var tl: TownLife = null
 var inn := {}
+var let_only := false
 var town := ""                    # the inn's town by name
 var heard := {}                   # every line the HUD's toast has shown -> true
 var checks := 0
@@ -121,6 +126,7 @@ func _run() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("seed="):
 			seed_v = int(a.get_slice("=", 1))
+		let_only = let_only or a == "let=1"
 	D = TD.new(self, "town_inn_bed_%d" % seed_v)
 	var j: Dictionary = await D.boot("", seed_v)
 	v = D.v
@@ -128,7 +134,7 @@ func _run() -> void:
 		tl = ValleyLife.of(v).provider("townlife") as TownLife
 		for t: Dictionary in tl.towns(v):
 			for b: Dictionary in t["businesses"]:
-				if inn.is_empty() and String(b["kind"]) == "inn" and String(b["sid"]) != TownLife.VALLEY_SID and TownCatalog.tier_index(String(t["town"]["tier"])) >= TownCatalog.tier_index("village"):
+				if inn.is_empty() and String(b["kind"]) == "inn" and String(b["sid"]) != TownLife.VALLEY_SID and (_is_let(b) if let_only else TownCatalog.tier_index(String(t["town"]["tier"])) >= TownCatalog.tier_index("village")):
 					inn = b
 					town = String(t["town"]["name"])
 	_gate("IB0", not inn.is_empty(), "New Journey, seed %d: %s in %s" % [seed_v, inn.get("name", "no inn"), town])
@@ -138,12 +144,45 @@ func _run() -> void:
 		if orient != null:
 			orient.choose("skip")
 		v.hours_behind_card = true
+		if let_only:
+			await _house()
 		await _nights()
 		await _rest_day()
 	print("TOWN INN BED: %d/%d passed" % [checks - fails, checks])
 	TownLife.planted = ""
 	await D.finish()
 	quit(1 if fails > 0 else 0)
+
+
+## Whether the house of `b` is somebody's dwelling with a bed to let.
+func _is_let(b: Dictionary) -> bool:
+	return bool(TownEvening._building(TownEvening._town(v, String(b["sid"])), String(b["building_id"])).get("let", false)) if TownEvening._town(v, String(b["sid"])) != null else false
+
+
+## The dwelling itself, as a guest finds it: its door, its host, its bed.
+func _house() -> void:
+	await D.run_to(LJ.ground(v, inn["pos"]), Vector3.INF, 3.0)
+	await _to(20.7)
+	var pr := await _door(inn)
+	_gate("IL1", pr.contains("Take a room") and pr.contains(String(inn["name"])), "its door offers a room", pr)
+	await _shut()
+	var tw := TownEvening._town(v, String(inn["sid"]))
+	var bid := String(inn["building_id"])
+	var host := tw.agents.filter(func(a: SettlementCrowd.Agent) -> bool: return TownEvening._keeps(a, bid))
+	var home := host.filter(func(a: SettlementCrowd.Agent) -> bool: return TownEvening._in_house(a, bid) and String(a.r.get("home", "")) == bid)
+	_gate("IL2", not home.is_empty(), "its host is in", "%s; %s keeps it by its card" % [host.map(func(a: SettlementCrowd.Agent) -> String: return "%s, %s" % [a.name, a.activity]), inn["keeper"]])
+	var d := SettlementServices.design_of(v)
+	var pf: Dictionary = SettlementServices.kit_of(v).prefab(SettlementDoors.part_of(d, TownEvening._building(tw, bid)))
+	var beds := (pf.get("looks", []) as Array).filter(func(l: Dictionary) -> bool: return HomeVisits.plain_kind(String(l["kind"])) == "bed")
+	var dr: Dictionary = tw.doors.get(bid, {})
+	HomeVisits.set_down(v, dr["door"], dr["out_dir"], true)
+	await D.frames(90)
+	var in_m := -(v.player_actor.global_position - (dr["door"] as Vector3)).dot(dr["out_dir"])
+	var up := v.player_actor.global_position.y - (dr["door"] as Vector3).y
+	_gate("IL3", bool(dr.get("walk_in", false)) and in_m > 0.3 and absf(up) < 0.8 and not beds.is_empty(), "inside, on its floor, and a bed is there",
+		"%.1f m in, %.2f m over the sill, %d beds: %s of %s" % [in_m, up, beds.size(), str(beds.map(func(l: Dictionary) -> String: return "%s at %.1f m" % [l["kind"], (l["pos"] as Vector3).y])), str((pf.get("looks", []) as Array).map(func(l: Dictionary) -> String: return String(l["kind"])))])
+	HomeVisits.set_down(v, dr["door"], dr["out_dir"], false)
+	await D.frames(30)
 
 
 ## The beds on the open page: row id -> its text.

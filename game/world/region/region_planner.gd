@@ -75,6 +75,7 @@ var stats: Dictionary = {}
 
 # The wide country (rules `far`; empty without it): the Chronicle's places beyond home's own hamlets, each with the spot its true
 # bearing and its rank by distance ask for.
+var the_seat: Dictionary = {}          # {rec, as}: the place a realm is ruled from (_choose_seat)
 var far_places: Array = []             # {rec, role ("town", "city", "village"), at: Vector2, lo, hi, window}
 var near_places: Array = []            # home's own hamlets' records
 var trunk_edge := {}                   # exit id -> Array of nodes its highroad passes through, in order
@@ -1622,6 +1623,10 @@ func _place_hamlets(biome_field: Dictionary) -> Array:
 		stats["hamlets_unplaced"] = unplaced
 	if rules.has("far"):
 		_place_far(out, placed_pos, ids)
+		if not the_seat.is_empty():
+			for h: Dictionary in out:
+				if not bool(h["hub"]) and int(h["settlement_id"]) == int(the_seat["rec"].get("id", 0)):
+					h["ruled_by"] = String(the_seat["as"])
 	if hr.has("outlying") and not tool_alone:
 		_place_outlying(out, ids)
 	return out
@@ -1714,6 +1719,9 @@ func _choose_far(km: float) -> float:
 	var fz := int(focus.get("z", 0))
 	var town_tier := int(fr["town_tier"])
 	var ends: Array = [{}, {}]                # the town, the city
+	the_seat = _choose_seat(others) if fr.has("seat") else {}
+	if not the_seat.is_empty() and int(the_seat["rec"].get("tier", 0)) >= town_tier:
+		ends[1 if int(the_seat["rec"].get("tier", 0)) > town_tier else 0] = the_seat["rec"]
 	var roles: Array = ["town", "city"]
 	for part2: int in [1, 0]:                # the city first: in a world without one its greatest town takes that part, and is not the town too
 		for r: Dictionary in others:
@@ -1761,7 +1769,7 @@ func _choose_far(km: float) -> float:
 		var b := _far_bearing(rec, fx, fz, 41 + rank)
 		var at := Vector2(float(b.x) * at_m, float(b.y) * at_m)
 		far_places.append({"rec": rec, "role": roles[order[rank]], "at": at, "lo": float(band[0]), "hi": float(band[1])})
-		need = maxf(need, maxf(absf(at.x), absf(at.y)) + float(fr["edge_m"]))
+		need = maxf(need, maxf(absf(at.x), absf(at.y)) + float((fr["seat"] if _is_great_seat(rec) else fr)["edge_m"]))
 		marks.append([_far_off(rec, fx, fz), at_m])
 	marks.append([float(marks[2][0]) * 2.0 + 1.0, need * 1.3])
 	# Villages: the nearest first, each at its own bearing and between its neighbours in distance, as thick as `village_apart_m` lets
@@ -1770,7 +1778,11 @@ func _choose_far(km: float) -> float:
 	var spots: Array[Vector2] = [far_places[0]["at"], far_places[1]["at"]]
 	var room := need - float(fr["village_edge_m"])
 	var most := int(fr["villages_max"])
-	for r5: Dictionary in others:
+	var row: Array = others
+	if not the_seat.is_empty() and not ends.has(the_seat["rec"]) and not near_places.has(the_seat["rec"]):      # a ruler who lives in a village: it is chosen before every other
+		row = [the_seat["rec"]] + others.filter(func(o: Dictionary) -> bool: return o != the_seat["rec"])
+	for r5: Dictionary in row:
+		var rules_here: bool = r5 == the_seat.get("rec")
 		if most <= 0:
 			break
 		if near_places.has(r5) or ends.has(r5) or int(r5.get("tier", 0)) >= town_tier:
@@ -1783,6 +1795,8 @@ func _choose_far(km: float) -> float:
 				m5 = float(marks[q - 1][1]) + (float(marks[q][1]) - float(marks[q - 1][1])) * clampf((d5 - float(marks[q - 1][0])) / wide, 0.0, 1.0)
 				break
 		var b5 := _far_bearing(r5, fx, fz, 60)
+		if rules_here:
+			m5 = clampf(m5, near_half * float(hr["ring_frac"]) + apart * 0.6, room)
 		var at5 := Vector2(float(b5.x) * m5, float(b5.y) * m5)
 		if maxf(absf(at5.x), absf(at5.y)) > room or m5 < near_half * float(hr["ring_frac"]) + apart * 0.6:
 			continue
@@ -1790,12 +1804,51 @@ func _choose_far(km: float) -> float:
 		for sp: Vector2 in spots:
 			if (sp.x - at5.x) * (sp.x - at5.x) + (sp.y - at5.y) * (sp.y - at5.y) < apart * apart:
 				free = false
-		if not free:
+		if not free and not rules_here:
 			continue
 		spots.append(at5)
 		most -= 1
 		far_places.append({"rec": r5, "role": "village", "at": at5, "lo": 0.0, "hi": need * 2.0})
 	return need
+
+
+## The place from which a realm is ruled that he can ride to (rules `far.seat`, from country number 5 on; the rows say which places are
+## one, RegionPlanInputs.with_rulers): his own realm's capital, else the nearest of a foreign one that is a town at least, else any
+## that near. `reach_k`: near is as far as this many times the farther of the nearest town and the nearest city. Where no capital lies so
+## near, the greatest place of his own realm (of any, where home is all there is of it) has a governor. {rec, "as": "realm" or "governor"}; {} where nobody lives.
+func _choose_seat(others: Array) -> Dictionary:
+	var focus := _focus()
+	var fx := int(focus.get("x", 0))
+	var fz := int(focus.get("z", 0))
+	var town_tier := int(rules["far"]["town_tier"])
+	var reach := 0.0
+	for t: int in [town_tier, town_tier + 1]:
+		for r: Dictionary in others:
+			if int(r.get("tier", 0)) == t or t > town_tier and int(r.get("tier", 0)) > t:
+				reach = maxf(reach, _far_off(r, fx, fz))
+				break
+	reach = reach * float(rules["far"]["seat"]["reach_k"]) if reach > 0.0 else INF
+	for pass_: int in 3:
+		for r2: Dictionary in others:                  # the nearest first
+			if not bool(r2.get("seat", false)) or _far_off(r2, fx, fz) > reach:
+				continue
+			if bool(r2.get("own", false)) if pass_ == 0 else (int(r2.get("tier", 0)) >= town_tier if pass_ == 1 else true):
+				return {"rec": r2, "as": "realm"}
+	for own: bool in [true, false]:
+		var best := {}
+		for r3: Dictionary in others:
+			if own and not bool(r3.get("own", false)) or _far_off(r3, fx, fz) > reach or bool(r3.get("seat", false)):
+				continue
+			if best.is_empty() or int(r3.get("tier", 0)) > int(best.get("tier", 0)):
+				best = r3
+		if not best.is_empty() and (int(best.get("tier", 0)) >= town_tier or not own):
+			return {"rec": best, "as": "governor"}
+	return {}
+
+
+## Is this place laid with a great seat (SeatPlan.GREAT): it wants a hill, and room for the town at its foot.
+func _is_great_seat(rec: Dictionary) -> bool:
+	return not the_seat.is_empty() and rec == the_seat["rec"] and String(the_seat["as"]) == "realm" and int(rec.get("tier", 0)) > int(rules["far"]["town_tier"])
 
 
 func _far_off(rec: Dictionary, fx: int, fz: int) -> float:
@@ -1831,6 +1884,10 @@ func _place_far(out: Array, placed: Array[Vector2], ids: Array) -> void:
 		var t_i := mini(tier, most.size() - 1)
 		var outline := float(fr["outline_by_tier"][t_i])      # how far its houses and wall may reach, and how much the land may rise and fall in there
 		var relief := float(fr["relief_by_tier"][t_i])
+		var seat_ground := _is_great_seat(rec)
+		if seat_ground:
+			outline = float(fr["seat"]["outline_m"])
+			relief = float(fr["seat"]["relief_m"])
 		var radius := P.q16(clampf(float(hr["radius_base_m"]) + float(fr["radius_per_tier_m"]) * float(tier)
 				+ sqrt(float(maxi(int(rec.get("population", 0)), 0))) * 0.5, float(hr["radius_base_m"]), float(most[mini(tier, most.size() - 1)])))
 		var at: Vector2 = fp["at"]
@@ -1843,6 +1900,9 @@ func _place_far(out: Array, placed: Array[Vector2], ids: Array) -> void:
 			var last := turn == 4                # whatever its slope: the most level ground in the widest window
 			if last and not great:
 				break
+			if seat_ground and turn == 3:        # no such hill far and wide: a city's own ground does
+				outline = float(fr["outline_by_tier"][t_i])
+				relief = float(fr["relief_by_tier"][t_i])
 			var ci := int(roundf((float(at.x) + half) / cell))
 			var cj := int(roundf((float(at.y) + half) / cell))
 			var w := int(ceilf(window / cell))

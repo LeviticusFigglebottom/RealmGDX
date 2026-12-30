@@ -98,7 +98,7 @@ func open(roster: Array, settlements: Array, world_seed: int, overrides: Diction
 		for h: Variant in _hams as Array:
 			var hd: Dictionary = h
 			var sid := int(hd.get("settlement_id", 0))
-			if bool(hd.get("hub", false)) or not by_id.has(sid) or sid == int(home.get("id", 0)):
+			if bool(hd.get("hub", false)) or not by_id.has(sid) or sid == int(home.get("id", 0)) or hd.has("of"):      # (a hamlet of a village's parish has no inn, and its village's name)
 				continue
 			var biome := String(hd.get("biome", (by_id[sid] as Dictionary).get("biome", "")))
 			# The kind by the settlement's tier now (a hamlet that grew is a village when the journey jumps in later).

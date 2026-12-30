@@ -112,6 +112,10 @@ func _run() -> void:
 			d.tick(0.05)
 		var sc := d.settlements
 		var tw: SettlementCrowd.Town = sc.live_towns()[0]
+		if VillageDay.has_day(tw.rec):        # the day a small place is given in the game (TownCity): without one its people keep the bare schedule, at home till ten
+			sc.day_of_town(tw.idx, {"absent": {}, "season": 1, "feast": false, "sorrow": false, "crises": [], "rest": false, "market": false}, VillageDay.context(tw.rec, tw.cast, sc.seed_val))
+			for _i2 in 60:
+				d.tick(0.05)
 		if deaf:
 			for a: SettlementCrowd.Agent in tw.agents:
 				a.under_roof = -1
