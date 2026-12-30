@@ -1,10 +1,12 @@
-# Result 1230_085631_roomsbase_gt11 (part, 2 to come, 09:05 UTC, by GT11)
+# Result 1230_085631_roomsbase_gt11 (part, 2 to come, 09:17 UTC, by GT11)
 - branch: claude/prod-ui-pages @ 7d50c6d8; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
 - first runs: **0 pass, 2 not**; SCRIPT ERROR lines, all runs: 0
 
 taken by GT11, 08:59 UTC: both suites.
 
-Still to come: test_m5_structures_integrated (again, alone), test_m7_structures_integrated (again, alone)
+**Both are red here, in one row each (S6 of m5, M6 of m7: "Chronicle SiteDescriptor"). Both suites are red on 86ae59887 too** (RES_1230_idle_z-r29-full_gt11b.md; that file gives no row there), and on 939a4895 and d139848c. The tests expect culture "hearthfolk" for every number from 0 to 10. A repeat of each follows.
+
+Still to come: test_m5_structures_integrated_again, test_m7_structures_integrated_again
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
