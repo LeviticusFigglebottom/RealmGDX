@@ -1,7 +1,7 @@
 # RES 1230_190233_dungeons-z2_gt7
-- **in work, 2 to go**, GT7, 2026-12-30 19:34 UTC. claude/prod-dungeons-r29-z e92107fb2. **Taken by GT7, 19:03 UTC: test_every_script_loads, test_db_lord_ship, test_db_barrow_king, test_db_trophy, test_db_mouths, test_site_made, test_valley_site_dungeon_mount, test_site_composer, test_site_way_out.** What is not named here is not mine.
+- **in work, 1 to go**, GT7, 2026-12-30 19:35 UTC. claude/prod-dungeons-r29-z e92107fb2. **Taken by GT7, 19:03 UTC: test_every_script_loads, test_db_lord_ship, test_db_barrow_king, test_db_trophy, test_db_mouths, test_site_made, test_valley_site_dungeon_mount, test_site_composer, test_site_way_out.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **6 green, 4 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **6 green, 4 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
 
 - **`test_db_barrow_king` is red on e92107fb2: 24 of 28, the same to the digit in a second run, and the same to the digit on fc1ad3e4a. So it is not the king's guard and circling (612b42da0, c829324aa), as I had supposed here: it is older.** It is green on 6cde80064 and on 32988dd25 (GT8, today). The dodger does not beat him (132 s, dead, the king at 28%), the guarding one beats him in 29 s mostly by parries, no sweep came, and BF1 is red. On the preview's f777cb9e0 it is 26 of 28: only the dodger (76 s, the king at 20%) and BF1. The shas before that are running; the answer comes here.
 - `test_valley_site_dungeon_mount`: the first run was killed for memory (-9), beside a probe of mine: no verdict. It runs again alone.
@@ -33,6 +33,11 @@
     - region settlement hamlet_2 "Evilmund" at (500, 180): iron, street round forge_yard, 28 buildings, clanfolk, fen
     - region settlement hamlet_3 "Belofell" at (140, -560): fish, cross round well_square, 27 buildings, clanfolk, mixed_forest
     -   [PASS] SM1 the valley is up with the region on
+- `test_valley_site_dungeon_mount` rc 1, 439 s, 0 SCRIPT ERROR, peak 6580 MB, alone
+    - [FAIL] SM1 every mouth's slot stands as its site's own level (11 of 12)
+    - [FAIL] SM8 unmounting every level leaves no site node and no orphan Chunk_102 (CollisionShape3D), Chunk_70 (CollisionShape3D), Chunk_52 (CollisionShape3D), Chunk_189 (CollisionShape3D), Chunk_460 (CollisionShape3D), Chunk_427 (CollisionShape3D), Chunk_38 (CollisionShape3D), Chunk_98 (CollisionShape3D), Chunk_56 (CollisionShape3D), Chunk_79 (CollisionShape3D), Chunk_78 (CollisionShape3D), Chunk_58 (CollisionShape3D), 
+    - [FAIL] SM8 two planted orphans are both counted (Chunk_102 (CollisionShape3D), Chunk_70 (CollisionShape3D), Chunk_52 (CollisionShape3D), Chunk_189 (CollisionShape3D), Chunk_460 (CollisionShape3D), Chunk_427 (CollisionShape3D), Chunk_38 (CollisionShape3D), Chunk_98 (CollisionShape3D), Chunk_56 (CollisionShape3D), Chunk_79 (CollisionShape3D), Chunk_78 (CollisionShape3D), Chunk_58 (CollisionShape3D), Chunk_57 (Collision
+    - SUMMARY: 22/25 PASS, 3 FAIL
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
