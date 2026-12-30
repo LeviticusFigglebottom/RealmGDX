@@ -813,7 +813,13 @@
   "judges_ring": {"name": "Ring the judge was paid with", "desc": "Gold, thin, a lady's or a rich man's little finger's. It has a dent, as if somebody had tried to bite it back into money."},
   "mothers_thimble": {"name": "Robber's mother's thimble", "desc": "Silver, and worn through at the tip. It was wrapped up better than the money."},
   "sextons_sheet": {"name": "Sexton's sheet", "desc": "Five lines in a careful hand. The last one has been added to, in yours."},
-  "tenth_pebble": {"name": "Tenth pebble", "desc": "Flat, wet to the touch, and white with lime on one side. The other nine lie in a row by the plague pit, by size."}
+  "tenth_pebble": {"name": "Tenth pebble", "desc": "Flat, wet to the touch, and white with lime on one side. The other nine lie in a row by the plague pit, by size."},
+  "goat_letter": {"name": "Letter without its corners", "desc": "\"I would not know whom to ask.\" The goat has had the date, the greeting and the wax."},
+  "hermit_knife": {"name": "Hermit's whittling knife", "desc": "Worn thin by one thumb over thirty years. It wants to go where he would have gone."},
+  "left_mitten": {"name": "Grey mitten, the left one", "desc": "The thumb is by another hand, and better meant than made. There is a right one, and somebody else has it."},
+  "lime_hand": {"name": "Small wooden hand with a ring", "desc": "Lime wood, no longer than a thumb, a little chewed. You could swear that it is about to point at something."},
+  "thumb_you": {"name": "Yourself, carved, thumb high", "desc": "Walking behind a goat, and trying not to look as if you were. It is very like."},
+  "two_cheeses": {"name": "Two cheeses of one goat", "desc": "From two people who have never met. They taste of the same hill."}
  },
  "instance_grammar": {
   "victim_belongings": [

@@ -2494,7 +2494,13 @@
   "judges_ring": {"tags": ["luxury"], "value": 22.0, "uses": ["trophy"], "doc": "Gold, thin, a lady's or a rich man's little finger's. It has a dent, as if somebody had tried to bite it back into money.", "stack": 20, "unique": true},
   "mothers_thimble": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "Silver, and worn through at the tip. It was wrapped up better than the money.", "stack": 20, "unique": true},
   "sextons_sheet": {"tags": ["luxury"], "value": 5.0, "uses": ["trophy"], "doc": "Five lines in a careful hand. The last one has been added to, in yours.", "stack": 20, "unique": true},
-  "tenth_pebble": {"tags": ["luxury"], "value": 4.0, "uses": ["trophy"], "doc": "Flat, wet to the touch, and white with lime on one side. The other nine lie in a row by the plague pit, by size.", "stack": 20, "unique": true}
+  "tenth_pebble": {"tags": ["luxury"], "value": 4.0, "uses": ["trophy"], "doc": "Flat, wet to the touch, and white with lime on one side. The other nine lie in a row by the plague pit, by size.", "stack": 20, "unique": true},
+  "goat_letter": {"tags": ["luxury"], "value": 6.0, "uses": ["trophy"], "doc": "\"I would not know whom to ask.\" The goat has had the date, the greeting and the wax.", "stack": 20, "unique": true},
+  "hermit_knife": {"tags": ["luxury"], "value": 14.0, "uses": ["trophy"], "doc": "Worn thin by one thumb over thirty years. It wants to go where he would have gone.", "stack": 20, "unique": true},
+  "left_mitten": {"tags": ["luxury"], "value": 5.0, "uses": ["trophy"], "doc": "The thumb is by another hand, and better meant than made. There is a right one, and somebody else has it.", "stack": 20, "unique": true},
+  "lime_hand": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "Lime wood, no longer than a thumb, a little chewed. You could swear that it is about to point at something.", "stack": 20, "unique": true},
+  "thumb_you": {"tags": ["luxury"], "value": 11.0, "uses": ["trophy"], "doc": "Walking behind a goat, and trying not to look as if you were. It is very like.", "stack": 20, "unique": true},
+  "two_cheeses": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "From two people who have never met. They taste of the same hill.", "stack": 20, "unique": true}
  },
  "hoards": {
   "none": {

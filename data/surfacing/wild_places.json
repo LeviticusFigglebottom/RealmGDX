@@ -640,7 +640,13 @@
   "judges_ring": "the ring the judge was paid with",
   "mothers_thimble": "a robber's mother's thimble",
   "sextons_sheet": "the sexton's sheet",
-  "tenth_pebble": "a tenth pebble"
+  "tenth_pebble": "a tenth pebble",
+  "goat_letter": "a letter without its corners",
+  "hermit_knife": "a hermit's whittling knife",
+  "left_mitten": "a grey mitten, the left one",
+  "lime_hand": "a small wooden hand with a ring",
+  "thumb_you": "yourself, carved, thumb high",
+  "two_cheeses": "two cheeses of one goat"
  },
  "templates": {
   "shrine": {
