@@ -1,0 +1,5 @@
+# Request 1230_030317_weapons-port3a
+- lane: weapons-port3a
+- branch: claude/prod-weapons-port-1229
+- commit: 9bdfbfcab7b493d9e87c4cdc4f2f818f9acb7c28
+- suites: test_every_script_loads test_foe_temper test_quarter test_foe_throws test_brace test_net_flask test_thrown_each test_throwing test_combat_brains test_combat_profiles test_combat_rules test_combat_impact_feel test_combat_live_rules test_place_fight test_view_defence test_big_foe_camera test_caption_places
