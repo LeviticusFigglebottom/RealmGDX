@@ -1,6 +1,6 @@
-# Result 1230_idle_z-r29-reds_gt10 (part, 2 to come, by GT10)
+# Result 1230_idle_z-r29-reds_gt10 (part, 1 to come, by GT10)
 - branch: claude/cloud-z-r29 @ 110e3c59; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **6 suites green, 4 red at the first run, 2 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 5
+- **6 suites green, 5 red at the first run, 1 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 5
 
 **Nobody asked for this: with the queue empty GT10 runs the reds of its rows of 1229_222413_lead-core on the newest cloud-z-r29 (110e3c59cd, 121 commits later, the second round in it).** So the lead sees which of them the round has cured. Any request goes before it.
 - **test_town_plans: green here** (red on 6cde800646).
@@ -35,6 +35,7 @@
 | test_first_evening_keys (probe_people4) | 0bf6d041 | pass | 241 | 6.6 | 0 |
 | test_gt10_look_down (copy_1) | 0bf6d041 | (green so; no row for seen.py) | 267 | 6.5 | 0 |
 | test_gt10_look_down (copy_2) | 0bf6d041 | (green so; no row for seen.py) | 251 | 6.5 | 0 |
+| test_gt10_look_down (copy_3) | 0bf6d041 | **FAIL** rc=1 | 257 | 6.6 | 0 |
 
 **test_pleas_play** @ 110e3c59 (rc=4, 162 s)
 ```
@@ -131,4 +132,26 @@ test_gt10_look_down (copy_2) @ 0bf6d041, lines asked for:
 ```
 INFO at the end of it: he is down false, tobble is down true, hp 0.0
 PASS FE5 he strikes a man dead by the mouse -- { "swings": 7, "deeds": ["Assault x7", "Kill x7"] }
+```
+
+**test_gt10_look_down (copy_3)** @ 0bf6d041 (rc=1, 257 s)
+```
+FAIL FE3 one place for the lens in each conversation -- [1, 0, 0]
+```
+
+test_gt10_look_down (copy_3) @ 0bf6d041, lines asked for:
+```
+GT10 cut 1 at him lying (level): beset true, picked false, down for 0.1 s, off his view inf, 0.81 m
+GT10 cut 2 at him lying (level): beset true, picked false, down for 0.7 s, off his view inf, 0.75 m
+GT10 cut 3 at him lying (level): beset true, picked false, down for 1.3 s, off his view inf, 0.71 m
+GT10 cut 4 at him lying (level): beset true, picked false, down for 2.0 s, off his view inf, 0.71 m
+GT10 cut 5 at him lying (level): beset true, picked false, down for 2.6 s, off his view inf, 0.71 m
+GT10 cut 6 at him lying (level): beset true, picked false, down for 3.1 s, off his view inf, 0.71 m
+GT10 cut 7 at him lying (level): beset true, picked false, down for 3.7 s, off his view inf, 0.71 m
+GT10 cut 8 at him lying (level): beset true, picked false, down for 4.3 s, off his view inf, 0.71 m
+GT10 cut 9 at him lying (looking down): beset true, picked true, down for 4.8 s, off his view 0.00, 0.71 m
+GT10 cut 10 at him lying (looking down): beset true, picked true, down for 5.4 s, off his view 0.00, 0.71 m
+GT10 cut 11 at him lying (looking down): beset true, picked true, down for 6.0 s, off his view 0.00, 0.71 m
+INFO at the end of it: he is down false, tobble is down true, hp 0.0
+PASS FE5 he strikes a man dead by the mouse -- { "swings": 18, "deeds": ["Assault x7", "Defeat x3", "Assault x6", "Kill x7"] }
 ```
