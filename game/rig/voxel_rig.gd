@@ -1150,7 +1150,8 @@ var _cloak_laid := false
 const CLOAK_EACH_M := 7.0                  # nearer the eye than this, and in a fight, it is worked out every frame; further off in turns
 const CLOAK_TURNS := 2
 const CLOAK_SLANT := 0.44                  # its hem goes out so far for the slant (of its length: 24 degrees) ...
-const CLOAK_SLANT_K := Vector2(3.0, 0.4)  # ... 1/s, out and in again: the thighs ask for it once a step, it is kept from one to the next
+const CLOAK_SLANT_K := Vector2(3.0, 1.0)  # ... 1/s, out and in again
+const CLOAK_TRAILS := Vector3(0.36, 0.42, 1.0)   # ... of its length behind who walks and who runs, from this pace on (m/s, of a grown man)
 const CLOAK_FALLS_S := 0.9
 const CLOAK_GOING := Vector2(0.2, 2.0)     # it stands off this far (m) for somebody who goes this fast (m/s)
 static var cloak_one_size := false         # a planted fault: a grown man's measures for everybody (test_cloak_statures)
@@ -1233,7 +1234,7 @@ func _cloak_hangs(dt: float) -> void:
 		if _cloak_off.x < 0.0:                             # (seen for the first time: it hangs already)
 			_cloak_stands(_cloak_needs(trunk.affine_inverse(), hung, s, maxf(w, room)))
 			_cloak_slant = _cloak_slants
-		_cloak_slant = lerpf(_cloak_slant, _cloak_slants, 1.0 - exp(-(CLOAK_SLANT_K.x if _cloak_slants > _cloak_slant else CLOAK_SLANT_K.y) * dt))
+		_cloak_slant = lerpf(_cloak_slant, _cloak_slants, 1.0 if cloak_flaps else 1.0 - exp(-(CLOAK_SLANT_K.x if _cloak_slants > _cloak_slant else CLOAK_SLANT_K.y) * dt))
 		if _eye_m < CLOAK_EACH_M or _blow > 0.001 or _aim.z > 0.001 or _cloak_turn % CLOAK_TURNS == 0 or _cloak_off.x < 0.0:
 			_cloak_want = _cloak_stands(_cloak_needs(trunk.affine_inverse(), hung, s, maxf(w, room)))
 		# Who gets going has it open before his heel is at it, or the first long step kicks it out in one frame.
@@ -1278,8 +1279,12 @@ func _cloak_stands(needs: PackedVector2Array) -> Vector2:
 		var off := n.y / maxf(smoothstep(0.0, FigureBody.CLOAK_GOES, n.x), 0.3)
 		var under := maxf(1.0 - n.x, 0.25)
 		out = maxf(out, (off - far * n.x) / under)
-		plain = maxf(plain, off / maxf(n.x, 0.35))
+		plain = maxf(plain, off / maxf(n.x, 0.45))
 	var long := ((_sway[CLOAK_LOW].tip as Vector3) - (_sway[CLOAK_LOW].at as Vector3)).length()
+	# (The thighs ask for it for some frames of each step; what the pace asks for stays. So it trails after a walker and does not beat.)
+	var pace := _cloak_goes / (CLOAK_TRAILS.z * _cloak_size().y)
+	if not (astride or cloak_flaps):
+		plain = maxf(plain, long * (CLOAK_TRAILS.x * smoothstep(0.0, 1.0, pace) + (CLOAK_TRAILS.y - CLOAK_TRAILS.x) * smoothstep(1.5, 4.0, pace)))
 	_cloak_slants = minf(minf(plain, long * CLOAK_SLANT), most)
 	return Vector2(far, minf(out, CLOAK_OUT * S * _cloak_size().y))
 
