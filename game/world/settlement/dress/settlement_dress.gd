@@ -841,7 +841,22 @@ static func _ring(cx: _Cx, b: Dictionary, summary: Dictionary) -> void:
 		if along > 0.0 and off < gd:
 			gd = off
 			gate = p
-	var chain := open_ring(cells, gate, float(yd.get("gate_half_m", 1.0)))
+	var walk: PackedVector2Array = b.get("path", PackedVector2Array())
+	if RegionSwitch.QUARTERED <= cx.design.country_rev and walk.size() > 1:      # the way as it is walked, which may leave the yard round a corner: the gate is where it does
+		gd = INF
+		for p in cells:
+			var by := SettlementPlanner.poly_dist(p, walk)
+			if by < gd:
+				gd = by
+				gate = p
+		gd = 0.0 if gd < 0.75 else INF
+	var gate_half := float(yd.get("gate_half_m", 1.0))
+	var chain := open_ring(cells, gate, gate_half)
+	if RegionSwitch.QUARTERED <= cx.design.country_rev and walk.size() > 1:
+		for wider: float in [0.5, 1.0, INF]:         # a way that leaves aslant wants more room
+			if not _across(chain, walk):
+				break
+			chain = open_ring(cells, gate, gate_half + wider) if is_finite(wider) else PackedVector2Array()
 	if chain.is_empty() or gd > 0.5:
 		tally["gate"] = int(tally.get("gate", 0)) + 1
 		if fences_before(cx.design) and _front_before(cx, b, summary, kind):
@@ -852,6 +867,15 @@ static func _ring(cx: _Cx, b: Dictionary, summary: Dictionary) -> void:
 	cx.rings[id] = rc
 	for q3 in 4:
 		cx.add_solid(_rim(rc, q3), "ring")
+
+
+## Whether a cell of the fence stands in the way that is walked to the door.
+static func _across(chain: PackedVector2Array, walk: PackedVector2Array) -> bool:
+	for c: Vector2 in chain:
+		for q in range(1, walk.size()):
+			if seg_hits(walk[q - 1], walk[q], Rect2(c - Vector2(0.25, 0.25), Vector2(0.5, 0.5)), 0.9):
+				return true
+	return false
 
 
 ## The yard of a house that stands at an angle: a fence, hedge or wall from one back corner round the ground behind it to a gate by
