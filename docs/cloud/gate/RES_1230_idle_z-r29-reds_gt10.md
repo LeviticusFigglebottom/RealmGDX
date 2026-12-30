@@ -1,6 +1,6 @@
-# Result 1230_idle_z-r29-reds_gt10 (part, 1 to come, by GT10)
+# Result 1230_idle_z-r29-reds_gt10 (complete, by GT10)
 - branch: claude/cloud-z-r29 @ 110e3c59; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **6 suites green, 5 red at the first run, 1 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 5
+- **7 suites green, 5 red at the first run, 0 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 5
 
 **Nobody asked for this: with the queue empty GT10 runs the reds of its rows of 1229_222413_lead-core on the newest cloud-z-r29 (110e3c59cd, 121 commits later, the second round in it).** So the lead sees which of them the round has cured. Any request goes before it.
 - **test_town_plans: green here** (red on 6cde800646).
@@ -38,6 +38,7 @@
 | test_gt10_look_down (copy_1) | 0bf6d041 | (green so; no row for seen.py) | 267 | 6.5 | 0 |
 | test_gt10_look_down (copy_2) | 0bf6d041 | (green so; no row for seen.py) | 251 | 6.5 | 0 |
 | test_gt10_look_down (copy_3) | 0bf6d041 | **FAIL** rc=1 | 257 | 6.6 | 0 |
+| test_gt10_look_down (copy_4) | 0bf6d041 | (green so; no row for seen.py) | 241 | 6.6 | 0 |
 
 **test_pleas_play** @ 110e3c59 (rc=4, 162 s)
 ```
@@ -156,4 +157,10 @@ GT10 cut 10 at him lying (looking down): beset true, picked true, down for 5.4 s
 GT10 cut 11 at him lying (looking down): beset true, picked true, down for 6.0 s, off his view 0.00, 0.71 m
 INFO at the end of it: he is down false, tobble is down true, hp 0.0
 PASS FE5 he strikes a man dead by the mouse -- { "swings": 18, "deeds": ["Assault x7", "Defeat x3", "Assault x6", "Kill x7"] }
+```
+
+test_gt10_look_down (copy_4) @ 0bf6d041, lines asked for:
+```
+INFO at the end of it: he is down false, tobble is down true, hp 0.0
+PASS FE5 he strikes a man dead by the mouse -- { "swings": 7, "deeds": ["Assault x7", "Kill x7"] }
 ```
