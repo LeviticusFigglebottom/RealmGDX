@@ -1105,11 +1105,11 @@ class _Ctx:
 		for a in range(-2, 3):
 			for b in range(-2, 3):
 				var at := Vector2i(i + a * 2, j + b * 2)      # its neighbours ask for most of the same points: each is sampled once
-				var y: Variant = _land.get(at)
-				if y == null:
+				var y: float = _land.get(at, NAN)
+				if is_nan(y):
 					y = design.sample_height(p.x + float(a) * 4.0, p.y + float(b) * 4.0)
 					_land[at] = y
-				h += float(y)
+				h += y
 		h /= 25.0
 		var o := PackedFloat64Array()
 		o.resize(RegionDesign.O_N)
