@@ -8,8 +8,12 @@ extends SceneTree
 ##            Walking straight at the warden he is stopped by a body
 ##   BACK     the day after that: Esc, and he turns back: nothing is asked or written; he comes again, is asked again,
 ##            and pays today's and all that was owed
+##   BREATH   a wolf hunts him over the bridge: nobody asks; it gives up, and he has two seconds before he is asked
+##            (planted: without the breath he is asked in the same tick)
 ##   TITHE    the collector crosses the square to him: once he pays (the realm's treasury has it), once he refuses (arrears,
 ##            unrest, regard), once he walks off without an answer, and is told that is a refusal
+##   ONCE     he has pages open while the collector is on his way: the line of his coming is said once a visit, and he
+##            waits near (planted: said again after every page)
 ## Setup that is not a player act is printed as [SETUP]: the purse, the days between.
 ##   godot --headless --path game --script res://tests/laws/test_stop_and_ask.gd
 
@@ -230,6 +234,49 @@ func _toll(book: RealmLawBook) -> void:
 	await _click("pay")
 	_ok("BACK", "and pays the lot", p.purse() == c2 - due * 3 and int(_rc().slot_state(0).toll_owed) == 0, "%d -> %d" % [c2, p.purse()])
 	await p.run_to(Vector3(town.x, 0.0, town.y))
+	await _breath(far, town, true)
+	await _breath(far, town, false)
+
+
+## Hunted on to the bridge; seconds from the foe's giving up to the question. `planted`: as it was, without the breath.
+func _breath(far: Vector2, town: Vector2, planted: bool) -> void:
+	await _pass(1440)
+	RealmArrivalsView.planted_no_breath = planted
+	var ce := v.combat_encounters
+	var at := v.player_actor.global_position + Vector3(7.0, 0.0, 0.0)
+	var rec: Dictionary = ce.spawn_battle_beast("u_breath", String((ce._wolves[0] as Dictionary)["id"]), "u", at, at, "Wolf")
+	print("[SETUP] a wolf has seen him")
+	var hunted := {"on": true}
+	var pin := func() -> void:
+		v.player_actor.vitals.hp = v.player_actor.vitals.max_hp
+		if hunted.on:
+			rec["aggro"] = true
+			rec["target_slot"] = 0
+	physics_frame.connect(pin)
+	var by := ValleyLandscapeBuilder.BRIDGE_CENTER + Vector2(6.0, 0.0)
+	var stopped := await _walk(by)
+	for _i in 60:
+		await physics_frame
+	var was := ce.is_player_in_combat(0)
+	_ok("BREATH", "hunted, he is asked nothing on the bridge", was and not stopped and not _asked() and _rc().toll_asks(0), "hunted %s, asked %s" % [was, _asked()])
+	hunted.on = false
+	ce.remove_battle_beast("u_breath")
+	while ce.is_player_in_combat(0):
+		await physics_frame
+	var t := 0
+	while _view().ask.is_empty() and t < 600:
+		await physics_frame
+		t += 1
+	physics_frame.disconnect(pin)
+	RealmArrivalsView.planted_no_breath = false
+	if planted:
+		_ok("BREATH", "planted, no breath: he is asked at once", t < 30, "%.2f s" % (t / 60.0))
+	else:
+		_ok("BREATH", "two seconds of peace, then he is asked", t >= 105 and t < 300, "%.2f s" % (t / 60.0))
+	await _frames(4)
+	await _click("pay")
+	await p.close_all()
+	await _walk(town)
 
 
 # ------------------------------------------------------------------ the tithe
@@ -272,6 +319,8 @@ func _tithe(book: RealmLawBook) -> void:
 	var said := String((_rc().log.back() as Dictionary).text)
 	_ok("TITHE", "\"Refuse\": arrears, unrest, the realm's regard", p.purse() == c0 and int(_rc().slot_state(0).arrears) > 0 and _standing() < s0 and said.contains("worse of you"), said)
 	await p.close_all()
+	await _once(true)
+	await _once(false)
 	if not _ok("TITHE", "and the week after, with the surcharge", await _met()):
 		return
 	var owed := int(_rc().assess(0).amount)
@@ -284,3 +333,40 @@ func _tithe(book: RealmLawBook) -> void:
 	var told: Array = p.new_toasts()
 	_ok("TITHE", "he walks off: a refusal, and he is told so", String(_rc().assess(0).outcome) == "refused" and int(_rc().slot_state(0).arrears) == owed
 		and " ".join(PackedStringArray(told)).contains("without an answer"), " / ".join(PackedStringArray(told)))
+
+
+## Three pages while the collector crosses the square: how often he says that he comes. He is sent back to his post and the visit
+## forgotten afterwards, so that the next row meets him afresh.
+func _once(planted: bool) -> void:
+	var rc := _rc()
+	var view := _view()
+	RealmArrivalsView.planted_says_again = planted
+	var line := rc._line("collector_hold").get_slice("}", 1).strip_edges()
+	var day := p.tick() / 1440
+	while not rc.is_visit_day(day) or day * 1440 + 545 <= p.tick():
+		day += 1
+	await p.run_to(Vector3(2.0, 0.0, -9.0))
+	await _pass(day * 1440 + 560 - p.tick())
+	p.new_toasts()
+	var said := 0
+	var pages := 0
+	var nearest_wait := INF
+	var end := Time.get_ticks_msec() + 200000
+	while Time.get_ticks_msec() < end and view.ask.is_empty():
+		var w: RealmArrivalsView.Walker = view.walkers.get("collector:%d" % int(rc.visit.get("day", -1)), null)
+		if w != null and w.away and pages < 3 and not v._is_any_modal_open():
+			pages += 1
+			await p.press(&"open_journal")
+			await _frames(90)
+			nearest_wait = minf(nearest_wait, Vector2(w.pos.x, w.pos.z).distance_to(_me()))
+			await p.close_all()
+		await _frames(2)
+		said += p.new_toasts().filter(func(x: Variant) -> bool: return String(x).contains(line)).size()
+	RealmArrivalsView.planted_says_again = false
+	if planted:
+		_ok("ONCE", "planted: he says it again after a page", said > 1, "%d times over %d pages" % [said, pages])
+	else:
+		_ok("ONCE", "three pages, and he says once that he comes; then he asks", said == 1 and pages == 3 and not view.ask.is_empty(), "%d times over %d pages, waited %.1f m off" % [said, pages, nearest_wait])
+	await _frames(4)
+	await _click("pay")
+	await p.close_all()

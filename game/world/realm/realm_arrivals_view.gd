@@ -24,6 +24,7 @@ const DRAW_M := 180.0
 const KEEPER_SEES_M := 6.5       # the warden's post to a player who comes up to the bridge
 const FRONT_M := 1.7             # how near he stands to ask
 const WALK_OFF_M := 4.5          # this far from him without an answer is walking off
+const WAITS_M := 4.0             # ... and waits so near while the player has a page open
 const SEEK_M := 45.0             # the collector crosses the square to a player this near his post
 const SEEK_SPEED := 2.4
 const BODY_R := 0.32
@@ -76,6 +77,11 @@ var _glow: Material = null
 var _card: InteractionCardPresenter = null
 var _card_ref := ""
 var _toll_inside := false
+var _hunted_ago := INF           # seconds since a foe last hunted the local player
+var _held_visit := -1            # the visit day the collector's coming across was told for
+const BREATH_S := 2.0            # so long after a chase nobody stops him with a question
+static var planted_no_breath := false     # op_lint: static ok, tests only (test_stop_and_ask_toll BREATH): asked in the tick the foe gives up
+static var planted_says_again := false    # op_lint: static ok, tests only (test_stop_and_ask_tithe ONCE): told and sent back at every page
 var keeper_stand := Vector2.INF
 
 
@@ -176,6 +182,7 @@ func tick(dt: float) -> void:
 		_refresh_t = REFRESH_S
 		_sync(rc)
 	var pp: Variant = _player_pos()
+	_hunted_ago = 0.0 if _hunted() else _hunted_ago + dt
 	if pp != null:
 		_seek_player(rc, pp as Vector3, dt)
 	for w: Walker in walkers.values():
@@ -550,7 +557,7 @@ func _check_toll(rc: RealmCollectors, pp: Vector3) -> void:
 		or (post != Vector2.INF and here.distance_to(post) <= KEEPER_SEES_M)
 	if on and not _toll_inside:
 		if rc.toll_asks(local_slot()):
-			if not ask.is_empty() or _busy() or not walkers.has("toll_keeper"):
+			if not ask.is_empty() or _busy() or _breathless() or not walkers.has("toll_keeper"):
 				return                                # another matter is in hand: he asks when it is done
 			_stop("toll_keeper", here, rc._line("toll_hold"))
 		else:
@@ -563,12 +570,26 @@ func _check_toll(rc: RealmCollectors, pp: Vector3) -> void:
 # ------------------------------------------------------------------ the stop
 
 func _busy() -> bool:
-	if host == null or (host.has_method(&"_is_any_modal_open") and bool(host.call(&"_is_any_modal_open"))) or bool(host.get(&"_in_dungeon")):
+	if host == null or _reading() or bool(host.get(&"_in_dungeon")):
 		return true
 	var a := host.get(&"player_actor") as RigActor
-	var ce: Variant = host.get(&"combat_encounters")
-	return (a != null and a.is_down()) or (ce is Object and is_instance_valid(ce) and (ce as Object).has_method(&"is_player_in_combat")
-		and bool((ce as Object).call(&"is_player_in_combat", local_slot())))
+	return (a != null and a.is_down()) or _hunted()
+
+
+## A page or a card is open before him.
+func _reading() -> bool:
+	return host != null and host.has_method(&"_is_any_modal_open") and bool(host.call(&"_is_any_modal_open"))
+
+
+func _hunted() -> bool:
+	var ce: Variant = host.get(&"combat_encounters") if host != null else null
+	return ce is Object and is_instance_valid(ce) and (ce as Object).has_method(&"is_player_in_combat") \
+		and bool((ce as Object).call(&"is_player_in_combat", local_slot()))
+
+
+## The foe has only just let him go.
+func _breathless() -> bool:
+	return _hunted_ago < BREATH_S and not planted_no_breath
 
 
 ## Walker `id` stops the player standing at `here`: he steps in front of him and his question is on the card.
@@ -620,18 +641,26 @@ func _seek_player(rc: RealmCollectors, pp: Vector3, dt: float) -> void:
 	if w == null or w.leaving or not (w.at_stand or w.away):
 		return
 	var here := Vector2(pp.x, pp.z)
-	if here.distance_to(RealmCollectors.COLLECTOR_STAND) > SEEK_M or _busy() or not rc.tithe_asks(local_slot()):
-		if w.away:
-			_go_back(w)
-		return
 	var at := Vector2(w.pos.x, w.pos.z)
+	if here.distance_to(RealmCollectors.COLLECTOR_STAND) > SEEK_M or _busy() or _breathless() or not rc.tithe_asks(local_slot()):
+		if w.away:
+			if _reading() and not planted_says_again and here.distance_to(RealmCollectors.COLLECTOR_STAND) <= SEEK_M and rc.tithe_asks(local_slot()):
+				if at.distance_to(here) <= WAITS_M:          # he waits beside whoever reads, and does not run to and fro
+					w.path = PackedVector2Array()
+					w.path_i = 0
+					w.walk = null
+					w.repath = 0.0
+			else:
+				_go_back(w)
+		return
 	if at.distance_to(here) <= FRONT_M + 0.9:
 		_asked_visit = day
 		_stop(w.id, here)
 		return
 	w.repath -= dt
 	if not w.away or w.repath <= 0.0:
-		if not w.away:
+		if not w.away and (_held_visit != day or planted_says_again):
+			_held_visit = day
 			_toast(rc._fill(rc._line("collector_hold"), rc._visit_vars()))
 		w.repath = 1.0
 		var nav := _nav()
