@@ -6459,6 +6459,10 @@
          [
           -4.3,
           3.3
+         ],
+         [
+          1.9,
+          2.9
          ]
         ]
        },
@@ -6560,6 +6564,7 @@
         },
         {
          "id": "table_7",
+         "keep": true,
          "kind": "bench",
          "offset": [
           -2.75,
@@ -6596,6 +6601,7 @@
         },
         {
          "id": "table_11",
+         "keep": true,
          "kind": "bench",
          "offset": [
           1.125,
@@ -6622,7 +6628,7 @@
          "yaw_deg": 270
         }
        ],
-       "seats_doc": "14 seats: two on each of the taproom's six benches, facing their table, and two on the settle by the fire (table_12, table_13), turned to it; yaw 0 = local +z, 90 = +x. They stand where VoxelCraft.TAVERN_TABLES puts the benches: change both together (tests/world/test_tavern_interior.gd).",
+       "seats_doc": "14 seats: two on each of the taproom's six benches, facing their table, and two on the settle by the fire (table_12, table_13), turned to it; `keep`: left free for a player, no resident ever takes it; yaw 0 = local +z, 90 = +x. They stand where VoxelCraft.TAVERN_TABLES puts the benches: change both together (tests/world/test_tavern_interior.gd).",
        "furniture": "world"
       },
       "market": {
@@ -6928,7 +6934,7 @@
         ],
         "tally": [
          [
-          -4.4,
+          -5.9,
           7.4
          ]
         ],
