@@ -968,7 +968,7 @@ func _cloak_step(dt: float) -> void:
 	if _cloak_laid and absf(_hem_turn) + absf(_hem_side) + absf(_hem_twist) > 0.002:      # its lower half goes after the upper one
 		var s: Dictionary = _sway[CLOAK_LOW]
 		var down := (s.tip as Vector3) - (s.at as Vector3)
-		var at := now * ((s.at as Vector3) + down * FigureBody.CLOAK_GOES)
+		var at := now * ((s.at as Vector3) + down * FigureBody.CLOAK_HEM_FROM)
 		var bend := Basis((now.basis * down.cross(s.free as Vector3)).normalized(), _hem_turn) * Basis((now.basis * (s.free as Vector3)).normalized(), _hem_side) \
 			* Basis((now.basis * down).normalized(), _hem_twist)
 		now = Transform3D(bend, at - bend * at) * now
@@ -992,7 +992,7 @@ func _cloak_afloat(dt: float) -> void:
 	var x := (global_transform if is_inside_tree() else Transform3D.IDENTITY) * torso
 	var at: Vector3 = s.at
 	var tip: Vector3 = s.tip
-	var hip := at.lerp(tip, FigureBody.CLOAK_GOES)
+	var hip := at.lerp(tip, FigureBody.CLOAK_HEM_FROM)
 	var free: Vector3 = s.free
 	var a := x * at
 	var hip0 := x * hip
@@ -1149,7 +1149,7 @@ var _blow := 0.0                           # 0..1: he strikes, and his hips and 
 var _cloak_laid := false
 const CLOAK_EACH_M := 7.0                  # nearer the eye than this, and in a fight, it is worked out every frame; further off in turns
 const CLOAK_TURNS := 2
-const CLOAK_SLANT := 0.4                   # so much of what the hips would have to stand off is done by the hem
+const CLOAK_SLANT := 0.9                   # so much of what the hips would have to stand off is done by the hem
 const CLOAK_SLANT_K := 5.0                 # 1/s
 const CLOAK_FALLS_S := 0.9
 const CLOAK_GOING := Vector2(0.2, 2.0)     # it stands off this far (m) for somebody who goes this fast (m/s)
