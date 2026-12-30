@@ -8,6 +8,8 @@ extends SceneTree
 ##   HP3  the same with the pad: its cross, its lower button
 ##   HP4  Esc shuts the page, the pad's right button too, and no menu opens behind it
 ##   HP5  PLANTED FAULT: a card with the focus taken off is seen by HP1's own look
+##   HP6  the bounty post has the bills of the town's own board, so a journey stands behind the room here as in play. Each is taken by keys
+##        until none hangs: the row is shut then and says so, the page keeps the focus, and the next arrow leads on to a row that is open
 ##   godot --headless --path game --script res://scenes/inn/tests/test_hall_pages_by_keys.gd   (exit = failures)
 ## In a window nothing is forced: the card is the game's own choice there. `-- one` one page, by keys alone; `out=<dir>` its picture.
 
@@ -91,6 +93,41 @@ func _focus(card: Control) -> String:
 	return ""
 
 
+func _last_bill() -> void:
+	var acts: Object = sc.hearth_activities
+	var card := await _open(acts, "inn_bounty_post")
+	var taken := 0
+	while not (acts.call(&"bills", 0) as Array).is_empty() and taken < 40:
+		var before := (acts.call(&"bills", 0) as Array).size()
+		for _i in 6:
+			if _focus(card) == "1":
+				break
+			await _key(KEY_DOWN)
+		await _key(KEY_ENTER)
+		await _frames(4)
+		var now: Array = acts.call(&"bills", 0)
+		if now.size() == before and String((acts.call(&"get_last_receipt") as Dictionary).get("error", "")) != "":
+			break
+		taken += 1
+	var row := card.call(&"choice_button", "1") as Button
+	var shut := row != null and row.disabled and (acts.call(&"bills", 0) as Array).is_empty()
+	var inside := bool(card.call(&"has_focus_inside"))
+	_took.clear()
+	var open_at := ""
+	for _i in 4:
+		await _key(KEY_DOWN)
+		var id := _focus(card)
+		if id != "" and not (card.call(&"choice_button", id) as Button).disabled:
+			open_at = id
+			break
+	await _key(KEY_ENTER)
+	await _frames(4)
+	_ok("HP6", taken > 0 and shut and inside and open_at != "" and _took == [open_at], "the last bill taken by keys: its row is shut, the page keeps the focus and goes on",
+		"%d taken, row '%s', focus inside %s, then %s took %s" % [taken, row.text if row != null else "", inside, open_at, _took])
+	await _key(KEY_ESCAPE)
+	await _frames(4)
+
+
 func _run() -> void:
 	root.size = Vector2i(1600, 900)
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
@@ -102,6 +139,11 @@ func _run() -> void:
 	await _frames(16)
 	while not sc.mview.stream.complete():
 		await _frames(5)
+	var s := ValleySession.new()
+	_ok("HP6", bool(s.boot({"preset": "old_empire", "seed": 1, "jump_in_year": 2, "player_slots": [0]}).get("ok", false)), "a journey stands behind the room")
+	s.deeds.join_slot(0)
+	var own := {"s": s}
+	sc.hearth_activities.set(&"_journey", func() -> ValleySession: return own["s"])
 	var pages := 0
 	var shut := 0
 	for host: Node in [sc.hearth_activities, sc.patron_tales_gear]:
@@ -161,10 +203,13 @@ func _run() -> void:
 					sc.action_close_inn_tales_gear()
 				await _frames(3)
 	_ok("HP4", (pages == 1 and shut == 1 if one else pages >= 5 and shut == pages * 2), "all pages of the hall were gone through", "%d pages" % pages)
+	if not one:
+		await _last_bill()
 	var last := await _open(sc.hearth_activities, String((sc.hearth_activities.call(&"get_station_positions") as Dictionary).keys()[0]))
 	root.gui_release_focus()
 	_ok("HP5", last != null and _focus(last) == "", "PLANTED FAULT: a page without the focus is seen")
 	ModalCard.force = false
+	own["s"] = null
 	sc.queue_free()
 	await _frames(4)
 	print("HALL PAGES BY KEYS: %d passed, %d failed" % [_p, _f])
