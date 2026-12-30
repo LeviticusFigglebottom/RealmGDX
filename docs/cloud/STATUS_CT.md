@@ -1,5 +1,51 @@
 # STATUS CT: cities that work (buildings with a purpose, staff and something to do)
 
+## HANDOFF 30 December, evening (20:30 UTC): everything a new session needs
+
+Everything is committed and pushed, no worktree holds anything more. No `chronicle/` change on any branch, no cache baked, goldens untouched. CT has no open agents.
+
+### Branches
+| Branch | Full sha | State |
+| --- | --- | --- |
+| `claude/cloud-ct-first-seat` | `c8e639faa1546003d3cfa9488b04d6ee3e94cec9` | **READY for batch 12.** Accepted at 6e7295bebb; the one commit since is the row of the road you asked for, in the test alone. It holds all of `cloud-ct-batch12` + `cloud-z-r29` d972e8f90c. |
+| `claude/cloud-ct-batch12` | `1481b5d0ab1193d06e7f84239ecbccecd50a9889` | READY, but take first-seat instead: it is in it. Seat, court, realm, unlike and the cured arrival, on WORLDGEN's number 5 16958309e0. |
+| `claude/cloud-ct-governor` | `82dead0fa3943310ec6073f4207cd4a6c1c0c90d` | **Finished and proved, NOT READY as a join:** it stands on `prod-worldgen-five` 1b3661f124, which moves on (tip 70b338b19f at 20:20) and has red lints of its own. It holds first-seat only up to d8b26484df, so not c8e639faa1's history (the same test file is in it) and not r29's last commits (it has 4156164b19). |
+| `claude/cloud-ct-seat`, `-court`, `-realm`, `-unlike` | 919f8e000d281ab270e7901fc1f0dfe00aabb1d4, 5f36e833bf6f8dd2c292b8bae8410925502458cb, 713590d6e131b16adc58d5c724f2cdacb7f9d1fd, 7722b5c999618b366a4a024e2ae3afb002ba70a9 | The parts alone, on r29 without number 5. Older than the joins; only for looking things up. |
+
+### What is new on `cloud-ct-governor`
+- **The governor's court** (order of 16:30): pages `docs/cloud/ct/SEATS.md`, code `parts/town_court.gd`, `world/realm/here/governor_wall.gd`, words `towns/court.json`. `ruled_by` was enough, nothing was asked of WORLDGEN. One name in hall, talk, journal and map (`TownCourt.title_of`). What only a ruler can give is refused, the capital is named. Picture of the ruler and the realm's arms on the hall's wall.
+- **Who governs is real:** the Chronicle's notable whose office is that province and who answers to this realm. In both journeys walked nobody was appointed; then one of the realm's own of that province "stands in for the governor". That choice is the game's (`stand_in` in `court.json`: noble, official, merchant, scholar), not the Chronicle's.
+- **Nine quarrels** (order of 19:00), each only where it is true, one in three without a good answer: table in `docs/cloud/ct/FIRST_SEAT.md`, data `towns/hearing.json`, `TownHearing.truths`, `fits`, `case_of`.
+- Files of others touched: `ui/map/chart_source.gd` and `ui/screens/map_screen.gd` (one line each: whose court is there, INTERFACE); on first-seat: `scenes/valley/we/valley_open_sky.gd` `_others_speak` (WE), `data/ui/first_hour.json` arrival 45 to 90 minutes. A second row `world.quarter_edges` in `registries.json` is taken out.
+
+### Proved (headless, by keys where it says so)
+- **first-seat, on 6e7295bebb:** four first walks by keys, towns journey, court by keys, small seats part 0, every script loads. On c8e639faa1: the towns journey.
+- **governor, on the code of 82dead0fa3 (only docs came after the runs):** `test_town_governor` by keys in Halafell (a town, Old Empire seed 11) and Ithormere (a city, seed 23); first walks by keys in five places; court by keys; towns journey with its new row (0, 0, 3 notices); map of the country; small seats part 0; pure suites of court and hearing; every script loads.
+- Every new row has its planted fault.
+
+### Not proved
+- No picture of a governor's hall or of the ruler before the door in the game. Only the two boards alone were looked at (`docs/cloud/ct/seats/governor_wall_llvmpipe.jpg`, NOT GPU-verified). In Halafell they hang on posts, up to 0.44 m before the wall: please look there first.
+- Of the hard quarrels only the cut river bank came up in a walk; the free place and the bread did not.
+- `test_realm_crossed` ran on the governor's branch before the last join of `prod-worldgen-five`, not after it. Of the ten small seats only part 0 ran on the last joins.
+- Old saves: a hearing from before today opens (what is missing is not said); not tried with a real old save.
+
+### Red, and why
+- `theme_lint` and `test_list_guard` in the data CI, all WORLDGEN's. On first-seat: "parish", "alehouse" in `quarter.gd`, `settlement_city.gd`, `settlement_planner.gd`; `test_parish.gd` in no list. On governor: castle, palace, inns, smithy, noble in `town_quarters.gd`, `settlement_city.gd`, `settlement_dress.gd`; `test_towns_on_river.gd` in no list.
+- Red on the base long before: `test_town_voices_live` TV1, TV2, TV6; `test_n_village_day` VD3, VD4; `near_places` NPc2 at Fenothas; `test_quarters` seed 7.
+
+### The next three steps
+1. Take `cloud-ct-first-seat` c8e639faa1 into batch 12.
+2. When `prod-worldgen-five` is READY: merge it and `cloud-ct-first-seat` into `cloud-ct-governor`, import, run `test_town_governor` (seeds 11 and 23), `test_town_first_seat` (Frontier Colonies 11, Free Cities 2), `test_town_towns_journey`, `test_town_court_live`, `test_realm_crossed`, `test_seats` (`small=1 rev=5`, parts 0 to 3, then great), data CI; then it is READY.
+3. Pictures from the PC: Alador (Frontier Colonies, seed 5) at eleven from the road in and before the hall; the governor's hall in Halafell from inside its door. Then the lists in SEATS, REALM and UNLIKE.
+
+### Letters
+None to CT is unanswered. CT waits for: INTERFACE (map and boards do not ask `QuarterNames`, nobody sees a quarter's name), MQ (words of `quarter_names.json`, `court.json`, `hearing.json`), WORLDGEN (`by` on a town's quarters).
+
+### Running things on Linux
+`tools/ci/cloud_linux_toolchain.sh` first in each worktree, and again after every join that brings a new `class_name`. A live test takes 4 to 5 GB: two at a time on 15 GB. `test_town_first_seat` takes `preset= seed= nth= say=`, `test_town_governor` `preset= seed=` (it asks for number 5 itself). `world/settlement/tools/seat_count.gd -- presets= seeds= rev=5` finds journeys with a governor (4 of 17).
+
+---
+
 **2026-12-30 19:45 UTC. Your condition of 19:00 is met:** `claude/cloud-ct-first-seat` is now `c8e639faa1546003d3cfa9488b04d6ee3e94cec9`, one commit on 6e7295bebb, the test alone: a row of its own (TTxR) counts what the open road says in the last minute before a place. At most four in that minute and three within ten minutes of the game, as `first_hour.json` allows; planted with four at once. Measured: none, none and two. Whole journey green.
 **The governor's court and the nine quarrels** (orders of 16:30 and 19:00): built, `claude/cloud-ct-governor`, walked by keys in a town and a city with a governor; the last suites run on it now.
 
