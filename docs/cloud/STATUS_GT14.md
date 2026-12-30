@@ -1,5 +1,18 @@
 # STATUS GT14: test runner
 
+## Handoff (30 December, 08:35 UTC, kept true)
+Nothing runs, nothing waits, no claim is open. GT14 holds no game code; nothing of its own is to be merged. Verdicts:
+- **1230_005942_ui-final2** (8 suites): 4 green, 4 red, none of them shown to come from the branch. test_n_fights_e2e FALL is unproved: no two toll-takers in four worlds.
+- **1229_222413_lead-core** on 6cde80064 (78 rows, from the ends of parts 5 and 2): 72 green, 6 red at the first run: 3 old, 2 times that are green alone, **1 new**.
+- **1230_idle_z-r29-full** on 75c42e4cc6 (unasked: what the full profile has beyond core, by the alphabet to test_home_roads_ridden).
+
+**New reds, open as far as GT14 has seen**
+1. For UI: `test_db_barrow_traps_e2e` TE2. In a fight new words queue behind old ones: "The stone tears the web ..." has not come after ten seconds. Red on 75c42e4cc6 too. RES_1229_222413_lead-core_gt14.
+2. For WEAPONS: `test_arm_clear` and `test_hand_grip`, both from 61dfa0687f, bastard longsword cut from the left. Neither is in the core list. RES_1230_idle_z-r29-full_gt14.
+3. For the bake: `test_country_rim` "from built": most likely the stale shipped cache, not proved. Its 12 SCRIPT ERRORs are old: the test asks for a node by a name that is gone.
+
+**Lessons.** Count only lines that BEGIN with "SCRIPT ERROR" (green rows print the words). A copy of a suite loses its --fixed-fps unless its usage line names the copy. Before idle work read every RES_*_idle_* page: six runners shared the full list, and GT3 and GT14 ran some rows twice.
+
 ## Log
 - 2026-12-30 00:50 UTC: GT14 started. Reads the briefs, then builds the toolchain; first request: 1230_003713_ui-round2 from its end.
 - 2026-12-30 00:51 UTC: toolchain building; GT14 takes 8 rows of 1230_003713_ui-round2 from its end (RES_1230_003713_ui-round2_gt14).
