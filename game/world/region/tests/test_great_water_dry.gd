@@ -53,6 +53,7 @@ static func in_it(d: RegionDesign, plan: Dictionary, recs: Array) -> Array:
 
 func _run() -> void:
 	var span := PackedStringArray(["1", "20"])
+	var only: Array = [6, 12, 18, 19, 20]          # (probe)
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("seeds="):
 			span = a.trim_prefix("seeds=").split("-")
@@ -61,6 +62,8 @@ func _run() -> void:
 	var worlds := 0
 	var greater := 0
 	for s in range(span[0].to_int(), span[span.size() - 1].to_int() + 1):
+		if not only.is_empty() and not s in only:
+			continue
 		var over := {"world.climate": climates[s % 3], "world.size": sizes[int(float(s) / 3.0) % 3], "world.great_water": "always"}
 		var label := "seed %d %s %s" % [s, over["world.climate"], over["world.size"]]
 		var t0 := Time.get_ticks_msec()
@@ -72,6 +75,7 @@ func _run() -> void:
 		var bel := ValleyLandscapeBuilder.new()
 		bel.prepare(s)
 		var d := RegionDesign.new()
+		d.country_rev = RegionSwitch.QUARTERED
 		d.setup(bel, s, plan, true)
 		worlds += 1
 		var houses := 0
@@ -85,6 +89,10 @@ func _run() -> void:
 		_ok(wet.is_empty() and houses > 0, "%s: %d places (%d a town or city), %d sites, %d roads, %d houses, %d of them in the water" % [label, (plan["hamlets"] as Array).size() - 1, parts.size(),
 			(plan["sites"] as Array).size(), (plan["roads"] as Array).size(), houses, wet.size()])
 		var v := Validator.validate(plan, Inputs.build(s, rows, 0, over, "?", RegionSwitch.QUARTERED))
+		if not (v["errors"] as Array).is_empty():
+			var dry := D.make_plan(s, rows, 0, {"world.climate": over["world.climate"], "world.size": over["world.size"], "world.great_water": "never"}, "?", RegionSwitch.QUARTERED)
+			var same: Dictionary = Validator.validate(dry, Inputs.build(s, rows, 0, {"world.climate": over["world.climate"], "world.size": over["world.size"], "world.great_water": "never"}, "?", RegionSwitch.QUARTERED))
+			print("FAIL-LIST %s: the same country without a great water: %s" % [label, (same["errors"] as Array).slice(0, 3)])
 		_ok((v["errors"] as Array).is_empty(), "%s: the plan is sound %s" % [label, (v["errors"] as Array).slice(0, 3)])
 		var ls: PackedFloat32Array = d.great_water["landings"]
 		var steps: Array = []
@@ -98,6 +106,9 @@ func _run() -> void:
 				var h := d.design_height(lp.x + way.x * float(q), lp.y + way.y * float(q))
 				if was != INF and h - was > 1.0:
 					steps.append([lp.round(), q, snappedf(h - was, 0.1)])
+					var sp := lp + way * float(q)
+					print("FAIL-LIST %s: a step at %s: %.0f m from the river, %.0f from a road, %.0f from the shore, pad %.2f; heights along it %s" % [label, sp.round(), d._query_river_info(sp.x, sp.y).x,
+						d._query_road_info(sp.x, sp.y).x, d.great_edge(sp.x, sp.y), d.pad_weight(sp.x, sp.y), range(q - 4, q + 5).map(func(m: int) -> float: return snappedf(d.design_height(lp.x + way.x * float(m), lp.y + way.y * float(m)), 0.1))])
 					break
 				was = h
 		_ok(steps.is_empty(), "%s: %d landings, none breaks off in a step %s" % [label, ls.size() / 5, steps.slice(0, 6)])
