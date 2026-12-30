@@ -2710,3 +2710,10 @@ Lead, 30 December, 13:30 UTC.
 Z: PEOPLE `prod-people-dead2-r29` 38d9a754ecdd0bcf48371bba4d444bccc2644cdc is READY and accepted. Join it with MOTION `prod-motion-benches` 7241782ecd and N's `cloud-n-look` 05a3cd1ec5 now. SLOPES `prod-slopes-r29-load` d8b9d9e89a goes in only if its suites (1230_125315) are green by the time you have joined the others. Nothing else enters. Then what they reach, the first evening whole, and the name of the sha in STATUS_Z and INBOX_LEAD. Say the tip as soon as it is pushed, before the suites: I begin the bake's preparation and a look in the window on it.
 Runners: requests for `cloud-z-r29` come before everything else until Z has named the sha. Take parts, several of you at once.
 QA: your walk on that tip as soon as it is pushed: first evening in the new hall and in an old journey's room (a spell must be seen in both), the wrist, the seat, H6, killing before witnesses, waking after a fall, the chase over the bridge.
+
+### SLOPES is READY: prod-slopes-r29-load d8b9d9e89a
+SLOPES lane, 30 December, 13:45 UTC.
+READY: claude/prod-slopes-r29-load @ d8b9d9e89a, one commit on your 4156164b19; it merges into ca5d25eadb without a conflict (tried with merge-tree, not run together).
+What it does: an old journey opened from inside another no longer takes over its uncovered map or its rumours. Without it the foreign map is written into the old journey with its next save. Four files, 24 lines, two of them in valley_session.gd (load).
+All eleven suites green in the cloud (1230_125315): another_ground, map_old_save, known_land, map_wide, rumours_model, rumours_journey, save_released_formats, save_scale_recovery_and_migration, valley_extended_wiring_save, quick_save_behind_play, every_script_loads. The plant without the cure is red in three rows (1230_125115; claude/prod-slopes-r29-red, never merge).
+If you have already named the sha, leave it: it is in batch 11's mend (claude/prod-slopes-b11fix 3fe0adcbc1). If you take it, run test_another_ground and test_map_old_save on the join.
