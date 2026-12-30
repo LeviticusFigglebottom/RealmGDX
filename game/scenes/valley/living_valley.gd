@@ -5215,7 +5215,7 @@ func _has_shot(spend: bool) -> bool:
 	var what := ArrowStock.feeds(g.in_hand().base_id)
 	if n == 0 or (spend and not ArrowStock.spend(g)):
 		if hud != null:
-			hud.show_toast(("You have no %s left." if _told_shots else "You have no %s left. Every smith and every market stall sells them, and those you loosed stand where they fell.") % ArrowStock.noun(what, 2))
+			hud.show_toast("You have no %s left." % ArrowStock.noun(what, 2) if _told_shots else ArrowStock.none_left(what))
 			_told_shots = true
 		return false
 	if spend and hud != null and n - 1 in [ArrowStock.FEW, 0]:

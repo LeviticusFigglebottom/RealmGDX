@@ -43,6 +43,7 @@ var captions_shown := 0                # the rattle's caption, pushed to a shown
 var fight: DungeonFight = null
 var lodgers: VaultLodgers = null        # cloud DB (P42, P41): what lives in the gaol; `bestiary` stays the bones alone
 var crypt: VaultCrypt = null            # cloud DB (P43): who keeps the crypt under the chapel
+var bow: VaultBow = null                # what he looses down here
 var foes: VaultFoes = null              # both, as the hero's swing, lock and feel ask for them
 var warden: VaultWardenFight = null    # the statue, when he is taken on
 var _hitstop_t := 0.0
@@ -172,6 +173,7 @@ func setup(p_dungeon: Node3D, vault_seed: int, build_visuals: bool) -> Dictionar
 		parts.append(crypt.bestiary)
 	foes = VaultFoes.new(parts)
 	fight = DungeonFight.new(self)
+	bow = VaultBow.mount(self)
 	_bind_strike()
 	return summary
 
@@ -625,7 +627,8 @@ func _process(dt: float) -> void:
 		if a.is_down():
 			_downed_t[sl] = float(_downed_t.get(sl, 0.0)) + dt
 			if float(_downed_t[sl]) >= DOWNED_S:
-				if warden != null and is_instance_valid(warden) and warden.wake(sl):
+				var last := dungeon.get(&"vault_journey") is VaultJourney and (dungeon.get(&"vault_journey") as VaultJourney).ironman      # (then a fall is his death, by whose hand ever)
+				if not last and warden != null and is_instance_valid(warden) and warden.wake(sl):
 					bestiary.stand_down(sl)
 					_grace_t[sl] = WAKE_GRACE_S
 					_downed_t.erase(sl)          # the Warden has carried him to the way in

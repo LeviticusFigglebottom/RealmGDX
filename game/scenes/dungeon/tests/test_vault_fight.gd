@@ -200,7 +200,69 @@ func _run() -> void:
 	var hp0 := (target.ai as MonsterAI).hp
 	var res: Dictionary = vf.fight.perform_swing(int(dung.get("local_slot")), false)
 	_ok(bool(res.get("hit", false)) and (target.ai as MonsterAI).hp < hp0, "a swing in reach lands on a skeleton (%s, hp %.0f -> %.0f) %s row=%s" % [String(res.get("target_id", "")), hp0, (target.ai as MonsterAI).hp, str(vf.fight.last_of(int(dung.get("local_slot")))), str(row).left(200)])
+	await _bow(dung, vf, hero, hpc)
 	_finish(launcher)
+
+
+## The bow: drawn by the hero's own command it looses, one arrow less in the quiver, and the bones feel it.
+func _bow(dung: Node3D, vf: VaultFight, hero: RigActor, hpc: PlayerController) -> void:
+	var g := dung.get("vault_gear") as PlayerGear
+	g.take_new(GearMaker.make(g.ledger.data, "wpn.ranged.longbow", GearMaker.context(null, 0, "middling", 3)), true)
+	g.take_new(GearMaker.make(g.ledger.data, "arrow_quiver", GearMaker.context(null, 0, "middling", 5)), false)
+	for it: ItemModel in g.ledger.list_items(g.slot):
+		if it.base_id.trim_prefix("kit.") == "wpn.ranged.longbow":
+			g.equip(it.item_id)
+	g.sync_loadout(vf.fight_loadout(0))
+	dung.call(&"_vault_equip_active")
+	await _frames(10)
+	var arch := vf.fight_archetype(0)
+	var n0 := ArrowStock.left(g)
+	_ok(arch == "recurve_bow" and n0 > 0, "a bow in hand (%s) and %d arrows" % [arch, n0])
+	# one who stands, 5 m off with nothing between
+	var space := hero.get_world_3d().direct_space_state
+	var foe := {}
+	for rec: Dictionary in vf.bestiary.occupants:
+		if not bool(rec.alive) or not foe.is_empty():
+			continue
+		var f := vf.bestiary.cell_to_world(rec.cell as Vector3)
+		for k in 16:
+			var c := f + Vector3(5.0, 0.05, 0.0).rotated(Vector3.UP, TAU * float(k) / 16.0)
+			var q := PhysicsRayQueryParameters3D.create(c + Vector3(0, 1.3, 0), f + Vector3(0, 0.9, 0), HitSweeper.WORLD_LAYER, vf.fight_shot_exclude(0))
+			var down := PhysicsRayQueryParameters3D.create(c + Vector3(0, 1.0, 0), c + Vector3(0, -0.5, 0), HitSweeper.WORLD_LAYER, vf.fight_shot_exclude(0))
+			if space.intersect_ray(q).is_empty() and not space.intersect_ray(down).is_empty():
+				hero.global_position = c
+				foe = rec
+				break
+	_ok(not foe.is_empty(), "a place 5 m from one who stands")
+	if foe.is_empty() or hpc == null:
+		return
+	hpc.input_enabled = false
+	hero.vitals.reset()
+	var ai := foe.ai as MonsterAI
+	var hp0 := ai.hp
+	hero.command(&"attack_press", {"dir": &"auto"})
+	var t := 0.0
+	var tight := 0.0
+	while t < 1.5:
+		var at := vf.bestiary.cell_to_world(foe.cell as Vector3) + Vector3(0, 0.9, 0) - (hero.global_position + Vector3(0, 1.5, 0))
+		hpc.cam_yaw = atan2(-at.x, -at.z)
+		hpc.cam_pitch = atan2(at.y, Vector2(at.x, at.z).length())
+		tight = maxf(tight, hpc.ranged_draw)
+		await physics_frame
+		t += 1.0 / 60.0
+	hero.command(&"attack_release", {})
+	for i in 60:
+		await physics_frame
+		await process_frame
+	_ok(vf.bow.loosed == 1 and ArrowStock.left(g) == n0 - 1 and tight > 0.8, "one drawn shot flies and is counted (loosed %d, %d of %d left, drawn to %.2f)" % [vf.bow.loosed, ArrowStock.left(g), n0, tight])
+	_ok(ai.hp < hp0, "and the skeleton feels it (hp %.0f -> %.0f)" % [hp0, ai.hp])
+	for it: ItemModel in ArrowStock.carried(g, "arrow_quiver"):
+		g._do(&"count_shots", {"item_id": it.item_id, "left": 0})
+	hero.command(&"attack_press", {"dir": &"auto"})
+	await _frames(40)
+	hero.command(&"attack_release", {})
+	await _frames(40)
+	_ok(vf.bow.loosed == 1, "with an empty quiver nothing flies")
 
 
 func _finish(launcher: Node) -> void:

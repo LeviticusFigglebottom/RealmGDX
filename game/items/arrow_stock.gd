@@ -12,7 +12,7 @@ const FEW := 5
 static var endless := false          # measures loose for minutes on end
 
 var host: Node
-var gear: ValleyGear
+var gear: Object                     # has `gear` (PlayerGear) and `_say`: ValleyGear, and the vault's VaultBow
 var _in_foe := {}                    # target id -> {arrow_quiver: n, bolt_case: n} that struck it and may be whole
 var _lying: Array[Dictionary] = []   # {at, what, n}: by the fallen
 var _got := {}                       # what: n, not told yet
@@ -21,9 +21,9 @@ var _t := 0.0
 var _n := 0                          # shafts that struck a body, so far
 
 
-func bind(p_gear: ValleyGear) -> ArrowStock:
+func bind(p_gear: Object) -> ArrowStock:
 	gear = p_gear
-	host = gear.host
+	host = gear.get(&"host") as Node
 	name = "ArrowStock"
 	return self
 
@@ -156,6 +156,11 @@ func _process(dt: float) -> void:
 			words.append("%d %s" % [int(_got[w]), noun(w, int(_got[w]))])
 		_got.clear()
 		gear._say("You gather %s." % " and ".join(words))
+
+
+## Where more come from, said when there is none left.
+static func none_left(what: String) -> String:
+	return "You have no %s left. Every smith and every market stall sells them, and those you loosed stand where they fell." % noun(what, 2)
 
 
 static func noun(what: String, n: int) -> String:

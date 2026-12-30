@@ -37,6 +37,16 @@ func apply_player_melee_hit(origin: Vector3, forward: Vector3, moveset: Dictiona
 	return res
 
 
+## The first of them all on the way from `from` to `to` (they have no colliders); {} when there is none.
+func sweep(from: Vector3, to: Vector3) -> Dictionary:
+	var out := {}
+	for b: DungeonBestiary in parts:
+		var hit := b.projectile_sweep(from, to) if is_instance_valid(b) else {}
+		if not hit.is_empty() and (out.is_empty() or float(hit.t) < float(out.t)):
+			out = hit
+	return out
+
+
 func is_player_in_combat(slot: int = 0) -> bool:
 	return parts.any(func(b: DungeonBestiary) -> bool: return is_instance_valid(b) and b.is_player_in_combat(slot))
 
