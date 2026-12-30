@@ -1,6 +1,109 @@
-# Result 1230_093019_perf-presets_gt11b (by GT11's second session)
-- branch: claude/prod-perf-presets @ 3944cdbedb
+# Result 1230_093019_perf-presets_gt11b (part, 7 to come, 09:33 UTC, by GT11's second session)
+- branch: claude/prod-perf-presets @ 3944cdbedb; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
+- first runs: **0 pass, 2 not**; SCRIPT ERROR lines, all runs: 87
 
 taken whole, 09:31 UTC.
 
-Taken, nothing run yet: test_graphics_auto, test_bench_ride, test_m6_integrated, test_l10n_string_table, test_config_validator_and_calendar_hud, test_overhaul_p2_perf_and_viewmodel, test_every_script_loads
+Still to come: test_bench_ride, test_config_validator_and_calendar_hud, test_every_script_loads, test_graphics_auto, test_l10n_string_table, test_m6_integrated, test_overhaul_p2_perf_and_viewmodel
+
+| suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
+|---|---|---|---|---|---|---|---|
+| test_config_validator_and_calendar_hud | 3944cdbedb | RED (exit 0, but SCRIPT ERROR) | 37 | 3.1 | 68 | 1 | 2 |
+| test_bench_ride | 3944cdbedb | RED (exit 0, but SCRIPT ERROR) | 38 | 3.1 | 19 | 0 | 2 |
+
+### test_config_validator_and_calendar_hud, run 1: RED (exit 0, but SCRIPT ERROR) (exit 0)
+```
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:141)
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:141)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "mem" variable because the value doesn't have a set type.
+at: GDScript::reload (res://polish/graphics_auto.gd:141)
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:142)
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:147)
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:147)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "res" variable because the value doesn't have a set type.
+at: GDScript::reload (res://polish/graphics_auto.gd:147)
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:148)
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:153)
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:154)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "out" variable because the value doesn't have a set type.
+at: GDScript::reload (res://polish/graphics_auto.gd:154)
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:156)
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:157)
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:159)
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:160)
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:161)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+at: GDScript::reload (res://polish/graphics_quality.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+at: GDScript::reload (res://world/nature/ground_carpet.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+at: GDScript::reload (res://world/nature/flora_field.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+at: GDScript::reload (res://world/grammar/voxel_overworld.gd:0)
+... 96 more such lines
+--- last lines
+[PASS] G27: Zero leaked orphan nodes after CalendarSeasonHud teardown & free (before=0 after=0 delta=0)
+[PASS] G28: Deterministic SHA-256 CONFIG_CALENDAR_DIGEST generated cleanly (len=64)
+CONFIG_CALENDAR_DIGEST=20202700733b8c59cedcfe19f2e4a8eaae6c785ce4e1cc90fac13ef0c57fe3fb
+=== SUMMARY: 28 passed, 0 failed (total 28 gates) ===
+```
+
+### test_bench_ride, run 1: RED (exit 0, but SCRIPT ERROR) (exit 0)
+```
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:141)
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:141)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "mem" variable because the value doesn't have a set type.
+at: GDScript::reload (res://polish/graphics_auto.gd:141)
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:142)
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:147)
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:147)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "res" variable because the value doesn't have a set type.
+at: GDScript::reload (res://polish/graphics_auto.gd:147)
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:148)
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:153)
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:154)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "out" variable because the value doesn't have a set type.
+at: GDScript::reload (res://polish/graphics_auto.gd:154)
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:156)
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:157)
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:159)
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:160)
+SCRIPT ERROR: Parse Error: Identifier "ScreenWords" not declared in the current scope.
+at: GDScript::reload (res://polish/graphics_auto.gd:161)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+at: GDScript::reload (res://polish/graphics_quality.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+at: GDScript::reload (res://scenes/bench_ride.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+at: GDScript::reload (res://tests/prod_perf/test_bench_ride.gd:0)
+--- last lines
+ok   an empty leg has no numbers
+ok   the way is cut where the town begins
+ok   it is inert unless asked for
+BENCH RIDE: PASS
+```
