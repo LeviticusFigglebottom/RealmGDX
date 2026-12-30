@@ -20,8 +20,15 @@
 | test_region_readers | 29fac0fe | pass | 108 | 4.2 | 0 |
 | test_region_ride | 29fac0fe | pass | 185 | 5.0 | 0 |
 | test_relaxed_no_cost | 29fac0fe | pass | 42 | 3.4 | 0 |
+| test_quest_sync_place (once more) | 29fac0fe | **FAIL** rc=1 | 36 | 3.1 | 0 |
 
 **test_quest_sync_place** @ 29fac0fe (rc=1, 36 s)
+```
+FAIL Q4 and so is the journal: 12 quests taken in 12 places, 0 of them over while he was gone ([])
+QUEST SYNC PLACE: 1 FAILED
+```
+
+**test_quest_sync_place (once more)** @ 29fac0fe (rc=1, 36 s)
 ```
 FAIL Q4 and so is the journal: 12 quests taken in 12 places, 0 of them over while he was gone ([])
 QUEST SYNC PLACE: 1 FAILED
