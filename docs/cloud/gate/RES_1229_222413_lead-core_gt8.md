@@ -1,7 +1,7 @@
-# Result 1229_222413_lead-core_gt8 (92 answered, 83 to come, 30 December 01:08 UTC, by GT8)
+# Result 1229_222413_lead-core_gt8 (92 answered, 83 to come, 30 December 01:11 UTC, by GT8)
 - branch: claude/cloud-z-r29@6cde8006; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: test_sk_magic_knobs_live, test_sk_magic_law, test_sk_teachers_live. Waiting: THIRD_test_world_key_receivers, test_at_ease, test_beast_places, test_border_walk_1, test_compass_goal, test_country_night, test_country_parties, test_dg_bodies_a, test_dg_bodies_steep, test_enlist_absent, test_enlist_field, test_errand_met, test_fair_on_its_feast, test_flagon_own_hall, test_grammar_fixes, test_groom_bound, test_hamlet_book, test_inn_hour, test_inn_purse, test_keys_come_back_over_1, test_keys_come_back_pairs_1, test_keys_random_walk_2, test_known_land, test_life_curfew, test_life_regard_station, test_lives_rules, test_m_collectors_live, test_map_place_signs, test_one_counter_per_slot, test_onward_journey, test_onward_villages, test_orientation_card_moves_on, test_place_bodies, test_place_book, test_place_materials, test_plea_book, test_pleas_board, test_plot_expose, test_q6_morning_errand, test_region_defeat_wake, test_review_loot_provenance_text, test_rooms_kinds_4, test_siege_town, test_sink_chain, test_sk_finesse, test_sk_magic_lich, test_sk_magic_words, test_sk_sheet, test_sk_traces, test_small_crown, test_stop_and_ask_toll, test_story_engine, test_story_play_guilds_2, test_story_play_past, test_story_play_wild, test_talk_face_valley, test_three_crowns, test_toll_takers_strike, test_town_bank, test_town_blessing, test_town_election_session, test_town_kinds3, test_town_model, test_town_reasons, test_tpose_detector, test_valley_habits, test_vault_fight, test_vault_way_up, test_w_crafts_two_pays, test_w_place_trade_live, test_war_preset_wide, test_wild_country_data, test_wild_director, test_wild_places_change, test_wild_places_data, test_wild_scenic_forms_d, test_wind_mercy_lock, test_ws3_valley_talk_live, test_ws9_census_hamlet, test_z_stations_purse.
+**Taken by GT8.** Running: test_sk_magic_law, test_sk_teachers_live. Waiting: BASE86AE_test_mouths_walked, THIRD_test_world_key_receivers, test_at_ease, test_beast_places, test_border_walk_1, test_compass_goal, test_country_night, test_country_parties, test_dg_bodies_a, test_dg_bodies_steep, test_enlist_absent, test_enlist_field, test_errand_met, test_fair_on_its_feast, test_flagon_own_hall, test_grammar_fixes, test_groom_bound, test_hamlet_book, test_inn_hour, test_inn_purse, test_keys_come_back_over_1, test_keys_come_back_pairs_1, test_keys_random_walk_2, test_known_land, test_life_curfew, test_life_regard_station, test_lives_rules, test_m_collectors_live, test_map_place_signs, test_one_counter_per_slot, test_onward_journey, test_onward_villages, test_orientation_card_moves_on, test_place_bodies, test_place_book, test_place_materials, test_plea_book, test_pleas_board, test_plot_expose, test_q6_morning_errand, test_region_defeat_wake, test_review_loot_provenance_text, test_rooms_kinds_4, test_siege_town, test_sink_chain, test_sk_finesse, test_sk_magic_lich, test_sk_magic_words, test_sk_sheet, test_sk_traces, test_small_crown, test_stop_and_ask_toll, test_story_engine, test_story_play_guilds_2, test_story_play_past, test_story_play_wild, test_talk_face_valley, test_three_crowns, test_toll_takers_strike, test_town_bank, test_town_blessing, test_town_election_session, test_town_kinds3, test_town_model, test_town_reasons, test_tpose_detector, test_valley_habits, test_vault_fight, test_vault_way_up, test_w_crafts_two_pays, test_w_place_trade_live, test_war_preset_wide, test_wild_country_data, test_wild_director, test_wild_places_change, test_wild_places_data, test_wild_scenic_forms_d, test_wind_mercy_lock, test_ws3_valley_talk_live, test_ws9_census_hamlet, test_z_stations_purse.
 
 Taken by GT8, 22:41 UTC (late: my watcher did not wake me for it): part 6 of 6, every sixth row from row 6 on, 182 suites. Each row is run as the CI runs it, with its own --fixed-fps. A red one runs again (AGAIN_) and on 86ae59887d (BASE86AE_).
 **For Z: I may push only to RES files and my own status page, so my reds do not go into INBOX_Z; they stand here, at the top, as they come.**
@@ -33,7 +33,6 @@ Taken by GT8, 22:41 UTC (late: my watcher did not wake me for it): part 6 of 6, 
 | BASE86AE_test_camp_pay_e2e | **FAIL** | 1 | 390 | 0 | 1 |
 | BASE86AE_test_config_live_people | **FAIL** | 1 | 38 | 13 | 0 |
 | BASE86AE_test_fix_companions | **FAIL** | 1 | 242 | 0 | 2 |
-| BASE86AE_test_mouths_walked | no verdict (killed) | 137 | 224 | 0 | 0 |
 | BASE86AE_test_pad_pages | **FAIL** | 1 | 128 | 0 | 2 |
 | BASE86AE_test_ruler_save | **FAIL** | 1 | 224 | 0 | 1 |
 | BASE86AE_test_take_over_anyone | **FAIL** | 1 | 272 | 0 | 1 |
@@ -46,6 +45,7 @@ Taken by GT8, 22:41 UTC (late: my watcher did not wake me for it): part 6 of 6, 
 | test_mouths_walked | **FAIL** | 1 | 558 | 0 | 1 |
 | test_pad_pages | **FAIL** | 1 | 171 | 0 | 1 |
 | test_ruler_save | **FAIL** | 1 | 216 | 0 | 0 |
+| test_sk_magic_knobs_live | **FAIL** | 1 | 232 | 0 | 0 |
 | test_take_over_anyone | **FAIL** | 1 | 358 | 0 | 0 |
 | test_theme_fantasy_digest | **FAIL** | 1 | 43 | 0 | 0 |
 | test_town_at_peace | **FAIL** | 1 | 187 | 8 | 0 |
@@ -282,17 +282,6 @@ WARNING: 1414 ObjectDB instances were leaked at exit (run with `--verbose` for d
    at: cleanup (core/object/object.cpp:2609)
 ```
 
-**BASE86AE_test_mouths_walked** (rc=137, 224 s)
-```
-(tail)
-ValleyWorld arrival: Actor1001 set down at (-845.50, 53.30, -202.00) after 2.1 s
-     haunted_manor entrance_site_1: walked; longest held up 0.12 s
-ValleyWorld arrival: Actor1001 held at (861.40, 65.74, -159.47) until the ground there is live
-ValleyWorld arrival: Actor1001 set down at (861.40, 65.74, -159.47) after 5.1 s
-ValleyWorld arrival: Actor1001 held at (864.50, 66.30, -158.00) until the ground there is live
-/home/user/gt8/g.sh: line 8: 30708 Killed                  timeout -k 10 $to /home/user/.cache/realmgdx-cloud/godot/godot --headless $EXTRA --path game --script res://$p "$@"
-```
-
 **BASE86AE_test_pad_pages** (rc=1, 128 s)
 ```
 CHECK FAIL shut shops: the first open choice is a theft on 0 cards, and none starts the pad on it []
@@ -498,6 +487,18 @@ region settlement hamlet_2 "Evunric" at (460, 500): stone, green round shrine_cl
 region settlement hamlet_3 "Feniwyn" at (220, -640): cloth, scatter round fold, 7 buildings, fenfolk, highland_moor
 CHECK FAIL RS11: saved, loaded, and the heir rules ["", ""]
 TEST ruler_save FAIL (12 checks, 3 failed)
+```
+
+**test_sk_magic_knobs_live** (rc=1, 232 s)
+```
+FAIL KL3 where there is no magic nothing teaches it and nothing answers  [[] { "ok": false, "matter": false, "substance": "heat", "form": "touch", "display_name": "Pyre Palm", "site": "", "why": "no magic here" }]
+(tail)
+region settlement hamlet_3 "Beliawyn" at (-500, -520): iron, street round forge_yard, 25 buildings, fenfolk, pine_upland
+PASS KL1 alone at the table nothing is written, and it says whom to ask  [{ "id": "write", "text": "Write a new spell", "enabled": false, "hint": "Not alone. Ask one who teaches: Matron Edyth Barrow, at the shrine." }]
+PASS KL2 beside the teacher it is written, for ink and time  [met true book 1 coin 205 -> 199, 30 minutes, said 'Flame Palm is written. Ready it with Tab.']
+FAIL KL3 where there is no magic nothing teaches it and nothing answers  [[] { "ok": false, "matter": false, "substance": "heat", "form": "touch", "display_name": "Pyre Palm", "site": "", "why": "no magic here" }]
+PASS KL4 at the usual rules the table writes and teaches again  [{ "id": "write", "text": "Write a new spell", "enabled": true, "hint": "6 coppers, 30 minutes." }]
+sk_magic_knobs_live: 4 checks, 1 failed
 ```
 
 **test_take_over_anyone** (rc=1, 358 s)
