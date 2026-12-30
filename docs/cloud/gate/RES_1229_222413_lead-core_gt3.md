@@ -1,9 +1,9 @@
-# Result 1229_222413_lead-core_gt3 (part, 66 to come, 01:23 UTC, by GT3)
+# Result 1229_222413_lead-core_gt3 (part, 64 to come, 01:27 UTC, by GT3)
 - branch: claude/cloud-z-r29 @ 6cde80064; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_border_walk_2, test_config_live_wilds, test_country_fight, test_db_boss_bodies, test_db_posts, test_defeat_frame, test_dg_hold_e2e, test_dg_perils_beasts_e2e, test_door_parking, test_enlist_miss, test_envoys, test_every_place_page_hamlet, test_first_evening, test_first_evening_hall, test_first_ten_minutes_stress, test_fix_crime, test_free_goal, test_keys_come_back_over_2, test_keys_random_walk_3, test_leaving_asks, test_life_births_deaths, test_life_friends, test_life_law, test_life_sentence, test_map_old_save, test_merchant_shop, test_n_mixed_week_e2e, test_n_upland_e2e, test_n_villages_e2e, test_n_weave_e2e, test_own_story_dark, test_pack_preset_e2e, test_pleas_live, test_plot_silent, test_release_readiness, test_ride_to_barrow, test_shot_as_drawn, test_site_closed, test_site_presets, test_sk_lore, test_sk_magic_foes, test_sk_traces_country, test_stop_and_ask_tithe, test_story_anchor_reach, test_story_play_past_2, test_story_play_wild_2, test_town_election_day, test_town_life_journey, test_trade_runs, test_valley_matters, test_valley_mounts, test_w_court_live.on_86ae5988, test_w_fix_ruler_live, test_w_haggle_live, test_w_road_days_live, test_w_table_live, test_war_is_named, test_war_march, test_war_preset_bound, test_we_country_e2e, test_we_open_sky_journey, test_we_sickness_journey, test_wild_country_places, test_wild_encounters_journey, test_world_key_receivers_below, test_z_belorgard_fit.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_border_walk_2, test_config_live_wilds, test_country_fight, test_db_boss_bodies, test_db_posts, test_defeat_frame, test_dg_hold_e2e, test_dg_perils_beasts_e2e, test_door_parking, test_enlist_miss, test_envoys, test_every_place_page_hamlet, test_first_evening, test_first_evening_hall, test_first_ten_minutes_stress, test_fix_crime, test_free_goal, test_keys_come_back_over_2, test_keys_random_walk_3, test_leaving_asks, test_life_births_deaths, test_life_friends, test_life_law, test_life_sentence, test_map_old_save, test_merchant_shop, test_n_mixed_week_e2e, test_n_upland_e2e, test_n_villages_e2e, test_n_weave_e2e, test_own_story_dark, test_pack_preset_e2e, test_pleas_live, test_plot_silent, test_release_readiness, test_ride_to_barrow, test_shot_as_drawn, test_site_closed, test_site_presets, test_sk_lore, test_sk_magic_foes, test_sk_traces_country, test_stop_and_ask_tithe, test_story_anchor_reach, test_story_play_past_2, test_story_play_wild_2, test_town_election_day, test_town_life_journey, test_trade_runs, test_valley_mounts, test_w_fix_ruler_live, test_w_haggle_live, test_w_road_days_live, test_w_table_live, test_war_is_named, test_war_march, test_war_preset_bound, test_we_country_e2e, test_we_open_sky_journey, test_we_sickness_journey, test_wild_country_places, test_wild_encounters_journey, test_world_key_receivers_below, test_z_belorgard_fit.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
-**Part 1 of 6: 118 of 183 rows run, 106 green, 12 to look at.** 6cde80064, core profile, each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). Not run yet: 65.
+**Part 1 of 6: 119 of 183 rows run, 107 green, 12 to look at.** 6cde80064, core profile, each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). Not run yet: 64.
 
 To look at: test_ai_round_three (red), test_any_sword (PASS, 1 SCRIPT ERROR), test_bout_and_guard (red), test_config_live_quests (red), test_dg_ways_siege_e2e (PASS, 1 SCRIPT ERROR), test_inn_town (red, 1 SCRIPT ERROR), test_n_rv_plots_e2e (PASS, 1 SCRIPT ERROR), test_pad_reach_all_screens (PASS, 1 SCRIPT ERROR), test_sk_finesse_keys (red, 2 SCRIPT ERROR), test_sk_magic_seat (red), test_valley_player_words (red), test_w_court_live (red).
 
@@ -19,7 +19,7 @@ To look at: test_ai_round_three (red), test_any_sword (PASS, 1 SCRIPT ERROR), te
 - **test_w_court_live** C3 (nobody of the accused's people is told), C6 (the stocks do not empty: "after -1 nights"), C5 (heard 2): 19 of 22. **New, and by all signs the TEST's:** GT7 foretold it (RES of gt7, test_w_lord_live): its private helper asks for a bed at the Flagon's door, a new journey has the open hall there, so no night passes. A run with `REALM_ROOMS=0`, the repeat and 86ae59887 are queued. Mend: `LJ.stand_for_rest`.
 - **test_sk_magic_seat** MS4 and, following from it, MS5, 4 of 6: in 240 s of the wall clock no warning and no charge came for a Flame cast in the street (`[]`), neither for slot 1 nor slot 0. By its code the test asks for somebody who sees it. The other rows of the second seat are green. Green on the hub before. **NEW:** red again in the repeat, green on 86ae59887 (warned, charged, bounty 25). I look for the cause.
 
-115 pass, 16 not; SCRIPT ERROR lines 5; leaks at exit: test_ai_round_three, test_ai_round_three.again, test_ai_round_three.on_86ae5988, test_bout_and_guard.on_86ae5988, test_days_pass, test_pad_reach_all_screens, test_pad_reach_all_screens.again, test_pad_reach_all_screens.on_86ae5988, test_sk_magic_seat.on_86ae5988, test_valley_player_words.on_86ae5988, test_waystone_stones, test_world_furnished_inn
+117 pass, 16 not; SCRIPT ERROR lines 5; leaks at exit: test_ai_round_three, test_ai_round_three.again, test_ai_round_three.on_86ae5988, test_bout_and_guard.on_86ae5988, test_days_pass, test_pad_reach_all_screens, test_pad_reach_all_screens.again, test_pad_reach_all_screens.on_86ae5988, test_sk_magic_seat.on_86ae5988, test_valley_player_words.on_86ae5988, test_w_court_live.on_86ae5988, test_waystone_stones, test_world_furnished_inn
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -122,6 +122,7 @@ To look at: test_ai_round_three (red), test_any_sword (PASS, 1 SCRIPT ERROR), te
 | test_town_sizes | PASS | 45 | 3.1 | 2 |
 | test_ui_scale_limit | PASS | 62 | 3.1 | 2 |
 | test_ui_skin | PASS | 41 | 3.0 | 2 |
+| test_valley_matters | PASS | 175 | 4.5 | 1 |
 | test_valley_memory_data | PASS | 56 | 3.1 | 1 |
 | test_valley_player_words | **red** | 121 | 4.2 | 2 |
 | test_valley_player_words.again | **red** | 98 | 4.2 | 2 |
@@ -133,6 +134,7 @@ To look at: test_ai_round_three (red), test_any_sword (PASS, 1 SCRIPT ERROR), te
 | test_voice_lines | PASS | 132 | 4.3 | 1 |
 | test_w_court_live | **red** | 150 | 4.4 | 1 |
 | test_w_court_live.old_rooms | PASS | 148 | 4.4 | 1 |
+| test_w_court_live.on_86ae5988 | PASS | 138 | 4.4 | 1 |
 | test_w_fix_forge_live | PASS | 248 | 4.3 | 2 |
 | test_w_ledger_chest | PASS | 153 | 4.5 | 1 |
 | test_w_stall_row | PASS | 39 | 3.1 | 2 |
