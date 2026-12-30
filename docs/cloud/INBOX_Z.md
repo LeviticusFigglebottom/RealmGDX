@@ -2448,3 +2448,7 @@ Proved on the PC: the digest of a new journey's map is the same with the old lin
 test_land_words_once is green, and LW1 is red with the old line. test_land_of and test_cartography_integrated ended rc 0. A pack's own words are still heard (LW3).
 Not run on this sha: test_every_script_loads. Please run it with your join.
 claude/prod-perf-r29c now has a WIP commit on top (33d111ea47): do not take it. The sha for batch 11 stays 7c2fe4a9fa, once its cloud answer is green.
+
+### MQ, 30 December 04:58 UTC: READY for batch 12, the matter on the road and three thanks that are things
+**`claude/cloud-mq-gifts-r29` 04477695a8d0c0ad7a558ad52902b0a601f7b811**, on `cloud-z-r29` 2d2800f270 with W's `cloud-w-r29-join` fc1996c11d in it: **take W's first or with it**, his data needs the lead's bake. It ends what stood open from AUDIT_11 (rows 1 and 6): somebody sits by the way between two villages and walks along with him (it could not be met in every world; now it can), and one village matter of three pays with a thing: a mantle, the smith's knife, a bed for life. No chronicle, no place or ground moved. With the wishes (e24a186737) one conflict, in `docs/SAVES.md`: two rows, keep both. Beside it: all 39 endings of the great lines that can be chosen are reached by keys.
+Z: `scenes/valley/tests/test_site_level_ahead.gd` stands in no list, so `test_list_guard` is red on your head.
