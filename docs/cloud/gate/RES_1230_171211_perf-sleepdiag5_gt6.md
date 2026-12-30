@@ -1,6 +1,6 @@
-# Result 1230_171211_perf-sleepdiag5_gt6 (part, 1 to come, by GT6)
+# Result 1230_171211_perf-sleepdiag5_gt6 (complete, by GT6)
 - branch: claude/prod-perf-sleepdiag-5 @ dbd5a9c5; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **0 pass, 1 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **0 pass, 2 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 taken by GT6: suites test_sleep_diag, 17:15 UTC. **What is not named here is free.**
 
@@ -9,6 +9,7 @@ Two runs: the first has one other game beside it (it began a moment too soon), t
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_sleep_diag | dbd5a9c5 | **FAIL** rc=1 | 426 | 4.9 | 0 |
+| test_sleep_diag (alone) | dbd5a9c5 | **FAIL** rc=1 | 365 | 4.8 | 0 |
 
 **test_sleep_diag** @ dbd5a9c5 (rc=1, 426 s)
 ```
@@ -123,6 +124,162 @@ FAIL SLEEPDIAG before sleep tick 2876940 sky 2876943 hash 0xb3b41b6927213ae6
 FAIL SLEEPDIAG    KNOB 1bb9cb6b  PERS 953a69cd  HOUS 6e6844b1  SETL 6777aed0  BLDG 3e4cee4c  PROV 3f7f5f2d  FCTN 237d480d  PRTY b3958d99  SITE eedc1e75  EVNT 8e003447  INFO 839c2c0e  RELN 7f4cfdb6  SITU 9e441f1b  ANML 7404b31d  PSLT f3d2c2e8  RWTH 72d602d3  SCHD 7b1b931b  JRNL db91d830  
 FAIL SLEEPDIAG    journal 4/5 (cursor 4) arrival 2877541 slot 255 seq 4 kind 0 payload [69, 0, 1, 2147516417280] ext []
 FAIL SLEEPDIAG after sleep   tick 2877540 sky 2877542 hash 0x524f5876e12ffca7
+FAIL SLEEPDIAG    KNOB 1bb9cb6b  PERS 88735524  HOUS 6e6844b1  SETL 44fec1ba  BLDG 3e4cee4c  PROV 3f7f5f2d  FCTN 237d480d  PRTY 04684309  SITE eedc1e75  EVNT f8991e68  INFO 4b16bb9c  RELN bc70ed59  SITU f22f4e38  ANML 7404b31d  PSLT f3d2c2e8  RWTH 25a07283  SCHD 6b06f563  JRNL 9b8eafc7  
+FAIL SLEEPDIAG    journal 5/6 (cursor 5) arrival 2878381 slot 255 seq 5 kind 0 payload [69, 0, 1, 6442516481280] ext []
+FAIL SLEEPDIAG before sleep tick 2878380 sky 2878383 hash 0x57976aa4e219a87e
+FAIL SLEEPDIAG    KNOB 1bb9cb6b  PERS 88735524  HOUS 6e6844b1  SETL 44fec1ba  BLDG 3e4cee4c  PROV 3f7f5f2d  FCTN 237d480d  PRTY 04684309  SITE eedc1e75  EVNT f8991e68  INFO 4b16bb9c  RELN a5a8d126  SITU f22f4e38  ANML 7404b31d  PSLT f3d2c2e8  RWTH 3ef1ea4d  SCHD 07b33e6a  JRNL f4469ee0  
+FAIL SLEEPDIAG after sleep   tick 2878980 sky 2878980 hash 0x9ffa421f40626469
+FAIL SLEEPDIAG    KNOB 1bb9cb6b  PERS b12fded1  HOUS 6e6844b1  SETL c659d78d  BLDG 3e4cee4c  PROV 3f7f5f2d  FCTN 237d480d  PRTY 96336fd1  SITE eedc1e75  EVNT 09eabb04  INFO 4b16bb9c  RELN 8f0c711c  SITU d9815415  ANML 7404b31d  PSLT f3d2c2e8  RWTH f642a7c6  SCHD 7564903b  JRNL f4469ee0  
+FAIL SLEEPDIAG    journal 6/7 (cursor 6) arrival 2879161 slot 255 seq 6 kind 0 payload [69, 0, 1, 2147516417280] ext []
+FAIL SLEEPDIAG before wait_dusk tick 2879160 sky 2879163 hash 0xc9c3d1a4b067f18b
+FAIL SLEEPDIAG    KNOB 1bb9cb6b  PERS b12fded1  HOUS 6e6844b1  SETL c659d78d  BLDG 3e4cee4c  PROV 3f7f5f2d  FCTN 237d480d  PRTY 96336fd1  SITE eedc1e75  EVNT 09eabb04  INFO 4b16bb9c  RELN a29c47a7  SITU d9815415  ANML 7404b31d  PSLT f3d2c2e8  RWTH f642a7c6  SCHD 5dd5acfa  JRNL ebb6d3f4  
+FAIL SLEEPDIAG    journal 7/8 (cursor 7) arrival 2879644 slot 255 seq 7 kind 0 payload [69, 0, 1, 256] ext []
+FAIL SLEEPDIAG after wait_dusk   tick 2879640 sky 2879643 hash 0xbe8c24befb654576
+FAIL SLEEPDIAG    KNOB 1bb9cb6b  PERS b12fded1  HOUS 6e6844b1  SETL c659d78d  BLDG 3e4cee4c  PROV 3f7f5f2d  FCTN 237d480d  PRTY 96336fd1  SITE eedc1e75  EVNT 09eabb04  INFO 4b16bb9c  RELN 5b10630c  SITU d9815415  ANML 7404b31d  PSLT f3d2c2e8  RWTH 0c93bc24  SCHD ee287ada  JRNL 21aff66d  
+FAIL SLEEPDIAG end tick 2879640 sky 2879645 hash 0xbe8c24befb654576
+FAIL SLEEPDIAG    KNOB 1bb9cb6b  PERS b12fded1  HOUS 6e6844b1  SETL c659d78d  BLDG 3e4cee4c  PROV 3f7f5f2d  FCTN 237d480d  PRTY 96336fd1  SITE eedc1e75  EVNT 09eabb04  INFO 4b16bb9c  RELN 5b10630c  SITU d9815415  ANML 7404b31d  PSLT f3d2c2e8  RWTH 0c93bc24  SCHD ee287ada  JRNL 21aff66d  
+FAIL SLEEPDIAG === life 3, card true, idle 3 s
+FAIL SLEEPDIAG    journal 0/2 (cursor 2) arrival 2592001 slot 0 seq 0 kind 6 payload [216172782113783817, 0, 0, 0] ext []
+FAIL SLEEPDIAG    journal 1/2 (cursor 2) arrival 2875141 slot 255 seq 1 kind 0 payload [69, 0, 1, 256] ext []
+FAIL SLEEPDIAG before sleep tick 2875500 sky 2875511 hash 0xaaf4c4890dbb147d
+FAIL SLEEPDIAG    KNOB 1bb9cb6b  PERS c49eed97  HOUS 6e6844b1  SETL 8dae0509  BLDG 3e4cee4c  PROV 3f7f5f2d  FCTN 237d480d  PRTY 669b3147  SITE eedc1e75  EVNT 2696086e  INFO 839c2c0e  RELN be8a538a  SITU bbfc00c8  ANML 7404b31d  PSLT f3d2c2e8  RWTH cbbe89b7  SCHD ebf6f1a0  JRNL 511411a0  
+FAIL SLEEPDIAG    journal 2/3 (cursor 2) arrival 2876101 slot 255 seq 2 kind 0 payload [69, 0, 1, 4295032833280] ext []
+FAIL SLEEPDIAG after sleep   tick 2876100 sky 2876101 hash 0xc09b555d6a06b525
+FAIL SLEEPDIAG    KNOB 1bb9cb6b  PERS 953a69cd  HOUS 6e6844b1  SETL 6777aed0  BLDG 3e4cee4c  PROV 3f7f5f2d  FCTN 237d480d  PRTY b3958d99  SITE eedc1e75  EVNT 8e003447  INFO 839c2c0e  RELN e3bb8a27  SITU 9e441f1b  ANML 7404b31d  PSLT f3d2c2e8  RWTH cbbe89b7  SCHD 49a05a8b  JRNL 19fca825  
+FAIL SLEEPDIAG    journal 3/4 (cursor 3) arrival 2876941 slot 255 seq 3 kind 0 payload [69, 0, 1, 256] ext []
+FAIL SLEEPDIAG before sleep tick 2876940 sky 2876943 hash 0xb3b41b6927213ae6
+FAIL SLEEPDIAG    KNOB 1bb9cb6b  PERS 953a69cd  HOUS 6e6844b1  SETL 6777aed0  BLDG 3e4cee4c  PROV 3f7f5f2d  FCTN 237d480d  PRTY b3958d99  SITE eedc1e75  EVNT 8e003447  INFO 839c2c0e  RELN 7f4cfdb6  SITU 9e441f1b  ANML 7404b31d  PSLT f3d2c2e8  RWTH 72d602d3  SCHD 7b1b931b  JRNL db91d830  
+FAIL SLEEPDIAG    journal 4/5 (cursor 4) arrival 2877541 slot 255 seq 4 kind 0 payload [69, 0, 1, 2147516417280] ext []
+FAIL SLEEPDIAG after sleep   tick 2877540 sky 2877541 hash 0x524f5876e12ffca7
+FAIL SLEEPDIAG    KNOB 1bb9cb6b  PERS 88735524  HOUS 6e6844b1  SETL 44fec1ba  BLDG 3e4cee4c  PROV 3f7f5f2d  FCTN 237d480d  PRTY 04684309  SITE eedc1e75  EVNT f8991e68  INFO 4b16bb9c  RELN bc70ed59  SITU f22f4e38  ANML 7404b31d  PSLT f3d2c2e8  RWTH 25a07283  SCHD 6b06f563  JRNL 9b8eafc7  
+FAIL SLEEPDIAG    journal 5/6 (cursor 5) arrival 2878381 slot 255 seq 5 kind 0 payload [69, 0, 1, 6442516481280] ext []
+FAIL SLEEPDIAG before sleep tick 2878380 sky 2878383 hash 0x57976aa4e219a87e
+FAIL SLEEPDIAG    KNOB 1bb9cb6b  PERS 88735524  HOUS 6e6844b1  SETL 44fec1ba  BLDG 3e4cee4c  PROV 3f7f5f2d  FCTN 237d480d  PRTY 04684309  SITE eedc1e75  EVNT f8991e68  INFO 4b16bb9c  RELN a5a8d126  SITU f22f4e38  ANML 7404b31d  PSLT f3d2c2e8  RWTH 3ef1ea4d  SCHD 07b33e6a  JRNL f4469ee0  
+FAIL SLEEPDIAG after sleep   tick 2878980 sky 2878981 hash 0x9ffa421f40626469
+FAIL SLEEPDIAG    KNOB 1bb9cb6b  PERS b12fded1  HOUS 6e6844b1  SETL c659d78d  BLDG 3e4cee4c  PROV 3f7f5f2d  FCTN 237d480d  PRTY 96336fd1  SITE eedc1e75  EVNT 09eabb04  INFO 4b16bb9c  RELN 8f0c711c  SITU d9815415  ANML 7404b31d  PSLT f3d2c2e8  RWTH f642a7c6  SCHD 7564903b  JRNL f4469ee0  
+FAIL SLEEPDIAG    journal 6/7 (cursor 6) arrival 2879161 slot 255 seq 6 kind 0 payload [69, 0, 1, 2147516417280] ext []
+FAIL SLEEPDIAG before wait_dusk tick 2879160 sky 2879163 hash 0xc9c3d1a4b067f18b
+FAIL SLEEPDIAG    KNOB 1bb9cb6b  PERS b12fded1  HOUS 6e6844b1  SETL c659d78d  BLDG 3e4cee4c  PROV 3f7f5f2d  FCTN 237d480d  PRTY 96336fd1  SITE eedc1e75  EVNT 09eabb04  INFO 4b16bb9c  RELN a29c47a7  SITU d9815415  ANML 7404b31d  PSLT f3d2c2e8  RWTH f642a7c6  SCHD 5dd5acfa  JRNL ebb6d3f4  
+FAIL SLEEPDIAG    journal 7/8 (cursor 7) arrival 2879644 slot 255 seq 7 kind 0 payload [69, 0, 1, 256] ext []
+FAIL SLEEPDIAG after wait_dusk   tick 2879640 sky 2879643 hash 0xbe8c24befb654576
+FAIL SLEEPDIAG    KNOB 1bb9cb6b  PERS b12fded1  HOUS 6e6844b1  SETL c659d78d  BLDG 3e4cee4c  PROV 3f7f5f2d  FCTN 237d480d  PRTY 96336fd1  SITE eedc1e75  EVNT 09eabb04  INFO 4b16bb9c  RELN 5b10630c  SITU d9815415  ANML 7404b31d  PSLT f3d2c2e8  RWTH 0c93bc24  SCHD ee287ada  JRNL 21aff66d  
+FAIL SLEEPDIAG end tick 2879640 sky 2879645 hash 0xbe8c24befb654576
+FAIL SLEEPDIAG    KNOB 1bb9cb6b  PERS b12fded1  HOUS 6e6844b1  SETL c659d78d  BLDG 3e4cee4c  PROV 3f7f5f2d  FCTN 237d480d  PRTY 96336fd1  SITE eedc1e75  EVNT 09eabb04  INFO 4b16bb9c  RELN 5b10630c  SITU d9815415  ANML 7404b31d  PSLT f3d2c2e8  RWTH 0c93bc24  SCHD ee287ada  JRNL 21aff66d  
+```
+
+**test_sleep_diag (alone)** @ dbd5a9c5 (rc=1, 365 s)
+```
+FAIL SLEEPDIAG === life 0, card false, idle 0 s
+FAIL SLEEPDIAG    journal 0/2 (cursor 2) arrival 2592001 slot 0 seq 0 kind 6 payload [216172782113783817, 0, 0, 0] ext []
+FAIL SLEEPDIAG    journal 1/2 (cursor 2) arrival 2875141 slot 255 seq 1 kind 0 payload [69, 0, 1, 256] ext []
+FAIL SLEEPDIAG before sleep tick 2875500 sky 2875509 hash 0xaaf4c4890dbb147d
+FAIL SLEEPDIAG    KNOB 1bb9cb6b  PERS c49eed97  HOUS 6e6844b1  SETL 8dae0509  BLDG 3e4cee4c  PROV 3f7f5f2d  FCTN 237d480d  PRTY 669b3147  SITE eedc1e75  EVNT 2696086e  INFO 839c2c0e  RELN be8a538a  SITU bbfc00c8  ANML 7404b31d  PSLT f3d2c2e8  RWTH cbbe89b7  SCHD ebf6f1a0  JRNL 511411a0  
+FAIL SLEEPDIAG    journal 2/3 (cursor 2) arrival 2876101 slot 255 seq 2 kind 0 payload [69, 0, 1, 4295032833280] ext []
+FAIL SLEEPDIAG after sleep   tick 2876100 sky 2876101 hash 0xc09b555d6a06b525
+FAIL SLEEPDIAG    KNOB 1bb9cb6b  PERS 953a69cd  HOUS 6e6844b1  SETL 6777aed0  BLDG 3e4cee4c  PROV 3f7f5f2d  FCTN 237d480d  PRTY b3958d99  SITE eedc1e75  EVNT 8e003447  INFO 839c2c0e  RELN e3bb8a27  SITU 9e441f1b  ANML 7404b31d  PSLT f3d2c2e8  RWTH cbbe89b7  SCHD 49a05a8b  JRNL 19fca825  
+FAIL SLEEPDIAG    journal 3/4 (cursor 3) arrival 2876941 slot 255 seq 3 kind 0 payload [69, 0, 1, 256] ext []
+FAIL SLEEPDIAG before sleep tick 2876940 sky 2876940 hash 0xb3b41b6927213ae6
+FAIL SLEEPDIAG    KNOB 1bb9cb6b  PERS 953a69cd  HOUS 6e6844b1  SETL 6777aed0  BLDG 3e4cee4c  PROV 3f7f5f2d  FCTN 237d480d  PRTY b3958d99  SITE eedc1e75  EVNT 8e003447  INFO 839c2c0e  RELN 7f4cfdb6  SITU 9e441f1b  ANML 7404b31d  PSLT f3d2c2e8  RWTH 72d602d3  SCHD 7b1b931b  JRNL db91d830  
+FAIL SLEEPDIAG    journal 4/5 (cursor 4) arrival 2877541 slot 255 seq 4 kind 0 payload [69, 0, 1, 2147516417280] ext []
+FAIL SLEEPDIAG after sleep   tick 2877540 sky 2877541 hash 0x524f5876e12ffca7
+FAIL SLEEPDIAG    KNOB 1bb9cb6b  PERS 88735524  HOUS 6e6844b1  SETL 44fec1ba  BLDG 3e4cee4c  PROV 3f7f5f2d  FCTN 237d480d  PRTY 04684309  SITE eedc1e75  EVNT f8991e68  INFO 4b16bb9c  RELN bc70ed59  SITU f22f4e38  ANML 7404b31d  PSLT f3d2c2e8  RWTH 25a07283  SCHD 6b06f563  JRNL 9b8eafc7  
+FAIL SLEEPDIAG    journal 5/6 (cursor 5) arrival 2878381 slot 255 seq 5 kind 0 payload [69, 0, 1, 6442516481280] ext []
+FAIL SLEEPDIAG before sleep tick 2878380 sky 2878380 hash 0x57976aa4e219a87e
+FAIL SLEEPDIAG    KNOB 1bb9cb6b  PERS 88735524  HOUS 6e6844b1  SETL 44fec1ba  BLDG 3e4cee4c  PROV 3f7f5f2d  FCTN 237d480d  PRTY 04684309  SITE eedc1e75  EVNT f8991e68  INFO 4b16bb9c  RELN a5a8d126  SITU f22f4e38  ANML 7404b31d  PSLT f3d2c2e8  RWTH 3ef1ea4d  SCHD 07b33e6a  JRNL f4469ee0  
+FAIL SLEEPDIAG after sleep   tick 2878980 sky 2878981 hash 0x9ffa421f40626469
+FAIL SLEEPDIAG    KNOB 1bb9cb6b  PERS b12fded1  HOUS 6e6844b1  SETL c659d78d  BLDG 3e4cee4c  PROV 3f7f5f2d  FCTN 237d480d  PRTY 96336fd1  SITE eedc1e75  EVNT 09eabb04  INFO 4b16bb9c  RELN 8f0c711c  SITU d9815415  ANML 7404b31d  PSLT f3d2c2e8  RWTH f642a7c6  SCHD 7564903b  JRNL f4469ee0  
+FAIL SLEEPDIAG    journal 6/7 (cursor 6) arrival 2879161 slot 255 seq 6 kind 0 payload [69, 0, 1, 2147516417280] ext []
+FAIL SLEEPDIAG before wait_dusk tick 2879160 sky 2879160 hash 0xc9c3d1a4b067f18b
+FAIL SLEEPDIAG    KNOB 1bb9cb6b  PERS b12fded1  HOUS 6e6844b1  SETL c659d78d  BLDG 3e4cee4c  PROV 3f7f5f2d  FCTN 237d480d  PRTY 96336fd1  SITE eedc1e75  EVNT 09eabb04  INFO 4b16bb9c  RELN a29c47a7  SITU d9815415  ANML 7404b31d  PSLT f3d2c2e8  RWTH f642a7c6  SCHD 5dd5acfa  JRNL ebb6d3f4  
+FAIL SLEEPDIAG    journal 7/8 (cursor 7) arrival 2879641 slot 255 seq 7 kind 0 payload [69, 0, 1, 256] ext []
+FAIL SLEEPDIAG after wait_dusk   tick 2879640 sky 2879640 hash 0x467ae27a7a4bd623
+FAIL SLEEPDIAG    KNOB 1bb9cb6b  PERS b12fded1  HOUS 6e6844b1  SETL c659d78d  BLDG 3e4cee4c  PROV 3f7f5f2d  FCTN 237d480d  PRTY 96336fd1  SITE eedc1e75  EVNT 09eabb04  INFO 4b16bb9c  RELN 5b10630c  SITU d9815415  ANML 7404b31d  PSLT f3d2c2e8  RWTH 0c93bc24  SCHD 060b81a2  JRNL d8c9829b  
+FAIL SLEEPDIAG end tick 2879640 sky 2879642 hash 0x467ae27a7a4bd623
+FAIL SLEEPDIAG    KNOB 1bb9cb6b  PERS b12fded1  HOUS 6e6844b1  SETL c659d78d  BLDG 3e4cee4c  PROV 3f7f5f2d  FCTN 237d480d  PRTY 96336fd1  SITE eedc1e75  EVNT 09eabb04  INFO 4b16bb9c  RELN 5b10630c  SITU d9815415  ANML 7404b31d  PSLT f3d2c2e8  RWTH 0c93bc24  SCHD 060b81a2  JRNL d8c9829b  
+FAIL SLEEPDIAG === life 1, card true, idle 1 s
+FAIL SLEEPDIAG    journal 0/2 (cursor 2) arrival 2592001 slot 0 seq 0 kind 6 payload [216172782113783817, 0, 0, 0] ext []
+FAIL SLEEPDIAG    journal 1/2 (cursor 2) arrival 2875141 slot 255 seq 1 kind 0 payload [69, 0, 1, 256] ext []
+FAIL SLEEPDIAG before sleep tick 2875500 sky 2875509 hash 0xaaf4c4890dbb147d
+FAIL SLEEPDIAG    KNOB 1bb9cb6b  PERS c49eed97  HOUS 6e6844b1  SETL 8dae0509  BLDG 3e4cee4c  PROV 3f7f5f2d  FCTN 237d480d  PRTY 669b3147  SITE eedc1e75  EVNT 2696086e  INFO 839c2c0e  RELN be8a538a  SITU bbfc00c8  ANML 7404b31d  PSLT f3d2c2e8  RWTH cbbe89b7  SCHD ebf6f1a0  JRNL 511411a0  
+FAIL SLEEPDIAG    journal 2/3 (cursor 2) arrival 2876101 slot 255 seq 2 kind 0 payload [69, 0, 1, 4295032833280] ext []
+FAIL SLEEPDIAG after sleep   tick 2876100 sky 2876101 hash 0xc09b555d6a06b525
+FAIL SLEEPDIAG    KNOB 1bb9cb6b  PERS 953a69cd  HOUS 6e6844b1  SETL 6777aed0  BLDG 3e4cee4c  PROV 3f7f5f2d  FCTN 237d480d  PRTY b3958d99  SITE eedc1e75  EVNT 8e003447  INFO 839c2c0e  RELN e3bb8a27  SITU 9e441f1b  ANML 7404b31d  PSLT f3d2c2e8  RWTH cbbe89b7  SCHD 49a05a8b  JRNL 19fca825  
+FAIL SLEEPDIAG    journal 3/4 (cursor 3) arrival 2876941 slot 255 seq 3 kind 0 payload [69, 0, 1, 256] ext []
+FAIL SLEEPDIAG before sleep tick 2876940 sky 2876941 hash 0xb3b41b6927213ae6
+FAIL SLEEPDIAG    KNOB 1bb9cb6b  PERS 953a69cd  HOUS 6e6844b1  SETL 6777aed0  BLDG 3e4cee4c  PROV 3f7f5f2d  FCTN 237d480d  PRTY b3958d99  SITE eedc1e75  EVNT 8e003447  INFO 839c2c0e  RELN 7f4cfdb6  SITU 9e441f1b  ANML 7404b31d  PSLT f3d2c2e8  RWTH 72d602d3  SCHD 7b1b931b  JRNL db91d830  
+FAIL SLEEPDIAG    journal 4/5 (cursor 4) arrival 2877541 slot 255 seq 4 kind 0 payload [69, 0, 1, 2147516417280] ext []
+FAIL SLEEPDIAG after sleep   tick 2877540 sky 2877541 hash 0x524f5876e12ffca7
+```
+
+test_sleep_diag (alone) @ dbd5a9c5, lines asked for:
+```
+FAIL SLEEPDIAG === life 0, card false, idle 0 s
+FAIL SLEEPDIAG    journal 0/2 (cursor 2) arrival 2592001 slot 0 seq 0 kind 6 payload [216172782113783817, 0, 0, 0] ext []
+FAIL SLEEPDIAG    journal 1/2 (cursor 2) arrival 2875141 slot 255 seq 1 kind 0 payload [69, 0, 1, 256] ext []
+FAIL SLEEPDIAG before sleep tick 2875500 sky 2875509 hash 0xaaf4c4890dbb147d
+FAIL SLEEPDIAG    KNOB 1bb9cb6b  PERS c49eed97  HOUS 6e6844b1  SETL 8dae0509  BLDG 3e4cee4c  PROV 3f7f5f2d  FCTN 237d480d  PRTY 669b3147  SITE eedc1e75  EVNT 2696086e  INFO 839c2c0e  RELN be8a538a  SITU bbfc00c8  ANML 7404b31d  PSLT f3d2c2e8  RWTH cbbe89b7  SCHD ebf6f1a0  JRNL 511411a0  
+FAIL SLEEPDIAG    journal 2/3 (cursor 2) arrival 2876101 slot 255 seq 2 kind 0 payload [69, 0, 1, 4295032833280] ext []
+FAIL SLEEPDIAG after sleep   tick 2876100 sky 2876101 hash 0xc09b555d6a06b525
+FAIL SLEEPDIAG    KNOB 1bb9cb6b  PERS 953a69cd  HOUS 6e6844b1  SETL 6777aed0  BLDG 3e4cee4c  PROV 3f7f5f2d  FCTN 237d480d  PRTY b3958d99  SITE eedc1e75  EVNT 8e003447  INFO 839c2c0e  RELN e3bb8a27  SITU 9e441f1b  ANML 7404b31d  PSLT f3d2c2e8  RWTH cbbe89b7  SCHD 49a05a8b  JRNL 19fca825  
+FAIL SLEEPDIAG    journal 3/4 (cursor 3) arrival 2876941 slot 255 seq 3 kind 0 payload [69, 0, 1, 256] ext []
+FAIL SLEEPDIAG before sleep tick 2876940 sky 2876940 hash 0xb3b41b6927213ae6
+FAIL SLEEPDIAG    KNOB 1bb9cb6b  PERS 953a69cd  HOUS 6e6844b1  SETL 6777aed0  BLDG 3e4cee4c  PROV 3f7f5f2d  FCTN 237d480d  PRTY b3958d99  SITE eedc1e75  EVNT 8e003447  INFO 839c2c0e  RELN 7f4cfdb6  SITU 9e441f1b  ANML 7404b31d  PSLT f3d2c2e8  RWTH 72d602d3  SCHD 7b1b931b  JRNL db91d830  
+FAIL SLEEPDIAG    journal 4/5 (cursor 4) arrival 2877541 slot 255 seq 4 kind 0 payload [69, 0, 1, 2147516417280] ext []
+FAIL SLEEPDIAG after sleep   tick 2877540 sky 2877541 hash 0x524f5876e12ffca7
+FAIL SLEEPDIAG    KNOB 1bb9cb6b  PERS 88735524  HOUS 6e6844b1  SETL 44fec1ba  BLDG 3e4cee4c  PROV 3f7f5f2d  FCTN 237d480d  PRTY 04684309  SITE eedc1e75  EVNT f8991e68  INFO 4b16bb9c  RELN bc70ed59  SITU f22f4e38  ANML 7404b31d  PSLT f3d2c2e8  RWTH 25a07283  SCHD 6b06f563  JRNL 9b8eafc7  
+FAIL SLEEPDIAG    journal 5/6 (cursor 5) arrival 2878381 slot 255 seq 5 kind 0 payload [69, 0, 1, 6442516481280] ext []
+FAIL SLEEPDIAG before sleep tick 2878380 sky 2878380 hash 0x57976aa4e219a87e
+FAIL SLEEPDIAG    KNOB 1bb9cb6b  PERS 88735524  HOUS 6e6844b1  SETL 44fec1ba  BLDG 3e4cee4c  PROV 3f7f5f2d  FCTN 237d480d  PRTY 04684309  SITE eedc1e75  EVNT f8991e68  INFO 4b16bb9c  RELN a5a8d126  SITU f22f4e38  ANML 7404b31d  PSLT f3d2c2e8  RWTH 3ef1ea4d  SCHD 07b33e6a  JRNL f4469ee0  
+FAIL SLEEPDIAG after sleep   tick 2878980 sky 2878981 hash 0x9ffa421f40626469
+FAIL SLEEPDIAG    KNOB 1bb9cb6b  PERS b12fded1  HOUS 6e6844b1  SETL c659d78d  BLDG 3e4cee4c  PROV 3f7f5f2d  FCTN 237d480d  PRTY 96336fd1  SITE eedc1e75  EVNT 09eabb04  INFO 4b16bb9c  RELN 8f0c711c  SITU d9815415  ANML 7404b31d  PSLT f3d2c2e8  RWTH f642a7c6  SCHD 7564903b  JRNL f4469ee0  
+FAIL SLEEPDIAG    journal 6/7 (cursor 6) arrival 2879161 slot 255 seq 6 kind 0 payload [69, 0, 1, 2147516417280] ext []
+FAIL SLEEPDIAG before wait_dusk tick 2879160 sky 2879160 hash 0xc9c3d1a4b067f18b
+FAIL SLEEPDIAG    KNOB 1bb9cb6b  PERS b12fded1  HOUS 6e6844b1  SETL c659d78d  BLDG 3e4cee4c  PROV 3f7f5f2d  FCTN 237d480d  PRTY 96336fd1  SITE eedc1e75  EVNT 09eabb04  INFO 4b16bb9c  RELN a29c47a7  SITU d9815415  ANML 7404b31d  PSLT f3d2c2e8  RWTH f642a7c6  SCHD 5dd5acfa  JRNL ebb6d3f4  
+FAIL SLEEPDIAG    journal 7/8 (cursor 7) arrival 2879641 slot 255 seq 7 kind 0 payload [69, 0, 1, 256] ext []
+FAIL SLEEPDIAG after wait_dusk   tick 2879640 sky 2879640 hash 0x467ae27a7a4bd623
+FAIL SLEEPDIAG    KNOB 1bb9cb6b  PERS b12fded1  HOUS 6e6844b1  SETL c659d78d  BLDG 3e4cee4c  PROV 3f7f5f2d  FCTN 237d480d  PRTY 96336fd1  SITE eedc1e75  EVNT 09eabb04  INFO 4b16bb9c  RELN 5b10630c  SITU d9815415  ANML 7404b31d  PSLT f3d2c2e8  RWTH 0c93bc24  SCHD 060b81a2  JRNL d8c9829b  
+FAIL SLEEPDIAG end tick 2879640 sky 2879642 hash 0x467ae27a7a4bd623
+FAIL SLEEPDIAG    KNOB 1bb9cb6b  PERS b12fded1  HOUS 6e6844b1  SETL c659d78d  BLDG 3e4cee4c  PROV 3f7f5f2d  FCTN 237d480d  PRTY 96336fd1  SITE eedc1e75  EVNT 09eabb04  INFO 4b16bb9c  RELN 5b10630c  SITU d9815415  ANML 7404b31d  PSLT f3d2c2e8  RWTH 0c93bc24  SCHD 060b81a2  JRNL d8c9829b  
+FAIL SLEEPDIAG === life 1, card true, idle 1 s
+FAIL SLEEPDIAG    journal 0/2 (cursor 2) arrival 2592001 slot 0 seq 0 kind 6 payload [216172782113783817, 0, 0, 0] ext []
+FAIL SLEEPDIAG    journal 1/2 (cursor 2) arrival 2875141 slot 255 seq 1 kind 0 payload [69, 0, 1, 256] ext []
+FAIL SLEEPDIAG before sleep tick 2875500 sky 2875509 hash 0xaaf4c4890dbb147d
+FAIL SLEEPDIAG    KNOB 1bb9cb6b  PERS c49eed97  HOUS 6e6844b1  SETL 8dae0509  BLDG 3e4cee4c  PROV 3f7f5f2d  FCTN 237d480d  PRTY 669b3147  SITE eedc1e75  EVNT 2696086e  INFO 839c2c0e  RELN be8a538a  SITU bbfc00c8  ANML 7404b31d  PSLT f3d2c2e8  RWTH cbbe89b7  SCHD ebf6f1a0  JRNL 511411a0  
+FAIL SLEEPDIAG    journal 2/3 (cursor 2) arrival 2876101 slot 255 seq 2 kind 0 payload [69, 0, 1, 4295032833280] ext []
+FAIL SLEEPDIAG after sleep   tick 2876100 sky 2876101 hash 0xc09b555d6a06b525
+FAIL SLEEPDIAG    KNOB 1bb9cb6b  PERS 953a69cd  HOUS 6e6844b1  SETL 6777aed0  BLDG 3e4cee4c  PROV 3f7f5f2d  FCTN 237d480d  PRTY b3958d99  SITE eedc1e75  EVNT 8e003447  INFO 839c2c0e  RELN e3bb8a27  SITU 9e441f1b  ANML 7404b31d  PSLT f3d2c2e8  RWTH cbbe89b7  SCHD 49a05a8b  JRNL 19fca825  
+FAIL SLEEPDIAG    journal 3/4 (cursor 3) arrival 2876941 slot 255 seq 3 kind 0 payload [69, 0, 1, 256] ext []
+FAIL SLEEPDIAG before sleep tick 2876940 sky 2876941 hash 0xb3b41b6927213ae6
+FAIL SLEEPDIAG    KNOB 1bb9cb6b  PERS 953a69cd  HOUS 6e6844b1  SETL 6777aed0  BLDG 3e4cee4c  PROV 3f7f5f2d  FCTN 237d480d  PRTY b3958d99  SITE eedc1e75  EVNT 8e003447  INFO 839c2c0e  RELN 7f4cfdb6  SITU 9e441f1b  ANML 7404b31d  PSLT f3d2c2e8  RWTH 72d602d3  SCHD 7b1b931b  JRNL db91d830  
+FAIL SLEEPDIAG    journal 4/5 (cursor 4) arrival 2877541 slot 255 seq 4 kind 0 payload [69, 0, 1, 2147516417280] ext []
+FAIL SLEEPDIAG after sleep   tick 2877540 sky 2877541 hash 0x524f5876e12ffca7
+FAIL SLEEPDIAG    KNOB 1bb9cb6b  PERS 88735524  HOUS 6e6844b1  SETL 44fec1ba  BLDG 3e4cee4c  PROV 3f7f5f2d  FCTN 237d480d  PRTY 04684309  SITE eedc1e75  EVNT f8991e68  INFO 4b16bb9c  RELN bc70ed59  SITU f22f4e38  ANML 7404b31d  PSLT f3d2c2e8  RWTH 25a07283  SCHD 6b06f563  JRNL 9b8eafc7  
+FAIL SLEEPDIAG    journal 5/6 (cursor 5) arrival 2878381 slot 255 seq 5 kind 0 payload [69, 0, 1, 6442516481280] ext []
+FAIL SLEEPDIAG before sleep tick 2878380 sky 2878381 hash 0x57976aa4e219a87e
+FAIL SLEEPDIAG    KNOB 1bb9cb6b  PERS 88735524  HOUS 6e6844b1  SETL 44fec1ba  BLDG 3e4cee4c  PROV 3f7f5f2d  FCTN 237d480d  PRTY 04684309  SITE eedc1e75  EVNT f8991e68  INFO 4b16bb9c  RELN a5a8d126  SITU f22f4e38  ANML 7404b31d  PSLT f3d2c2e8  RWTH 3ef1ea4d  SCHD 07b33e6a  JRNL f4469ee0  
+FAIL SLEEPDIAG after sleep   tick 2878980 sky 2878980 hash 0x9ffa421f40626469
+FAIL SLEEPDIAG    KNOB 1bb9cb6b  PERS b12fded1  HOUS 6e6844b1  SETL c659d78d  BLDG 3e4cee4c  PROV 3f7f5f2d  FCTN 237d480d  PRTY 96336fd1  SITE eedc1e75  EVNT 09eabb04  INFO 4b16bb9c  RELN 8f0c711c  SITU d9815415  ANML 7404b31d  PSLT f3d2c2e8  RWTH f642a7c6  SCHD 7564903b  JRNL f4469ee0  
+FAIL SLEEPDIAG    journal 6/7 (cursor 6) arrival 2879161 slot 255 seq 6 kind 0 payload [69, 0, 1, 2147516417280] ext []
+FAIL SLEEPDIAG before wait_dusk tick 2879160 sky 2879161 hash 0xc9c3d1a4b067f18b
+FAIL SLEEPDIAG    KNOB 1bb9cb6b  PERS b12fded1  HOUS 6e6844b1  SETL c659d78d  BLDG 3e4cee4c  PROV 3f7f5f2d  FCTN 237d480d  PRTY 96336fd1  SITE eedc1e75  EVNT 09eabb04  INFO 4b16bb9c  RELN a29c47a7  SITU d9815415  ANML 7404b31d  PSLT f3d2c2e8  RWTH f642a7c6  SCHD 5dd5acfa  JRNL ebb6d3f4  
+FAIL SLEEPDIAG    journal 7/8 (cursor 7) arrival 2879642 slot 255 seq 7 kind 0 payload [69, 0, 1, 256] ext []
+FAIL SLEEPDIAG after wait_dusk   tick 2879640 sky 2879641 hash 0xa4780baddcf317ef
+FAIL SLEEPDIAG    KNOB 1bb9cb6b  PERS b12fded1  HOUS 6e6844b1  SETL c659d78d  BLDG 3e4cee4c  PROV 3f7f5f2d  FCTN 237d480d  PRTY 96336fd1  SITE eedc1e75  EVNT 09eabb04  INFO 4b16bb9c  RELN 5b10630c  SITU d9815415  ANML 7404b31d  PSLT f3d2c2e8  RWTH 0c93bc24  SCHD 5e15288a  JRNL 8febaec9  
+FAIL SLEEPDIAG end tick 2879640 sky 2879643 hash 0xa4780baddcf317ef
+FAIL SLEEPDIAG    KNOB 1bb9cb6b  PERS b12fded1  HOUS 6e6844b1  SETL c659d78d  BLDG 3e4cee4c  PROV 3f7f5f2d  FCTN 237d480d  PRTY 96336fd1  SITE eedc1e75  EVNT 09eabb04  INFO 4b16bb9c  RELN 5b10630c  SITU d9815415  ANML 7404b31d  PSLT f3d2c2e8  RWTH 0c93bc24  SCHD 5e15288a  JRNL 8febaec9  
+FAIL SLEEPDIAG === life 2, card true, idle 3 s
+FAIL SLEEPDIAG    journal 0/2 (cursor 2) arrival 2592001 slot 0 seq 0 kind 6 payload [216172782113783817, 0, 0, 0] ext []
+FAIL SLEEPDIAG    journal 1/2 (cursor 2) arrival 2875141 slot 255 seq 1 kind 0 payload [69, 0, 1, 256] ext []
+FAIL SLEEPDIAG before sleep tick 2875500 sky 2875511 hash 0xaaf4c4890dbb147d
+FAIL SLEEPDIAG    KNOB 1bb9cb6b  PERS c49eed97  HOUS 6e6844b1  SETL 8dae0509  BLDG 3e4cee4c  PROV 3f7f5f2d  FCTN 237d480d  PRTY 669b3147  SITE eedc1e75  EVNT 2696086e  INFO 839c2c0e  RELN be8a538a  SITU bbfc00c8  ANML 7404b31d  PSLT f3d2c2e8  RWTH cbbe89b7  SCHD ebf6f1a0  JRNL 511411a0  
+FAIL SLEEPDIAG    journal 2/3 (cursor 2) arrival 2876101 slot 255 seq 2 kind 0 payload [69, 0, 1, 4295032833280] ext []
+FAIL SLEEPDIAG after sleep   tick 2876100 sky 2876100 hash 0xc09b555d6a06b525
+FAIL SLEEPDIAG    KNOB 1bb9cb6b  PERS 953a69cd  HOUS 6e6844b1  SETL 6777aed0  BLDG 3e4cee4c  PROV 3f7f5f2d  FCTN 237d480d  PRTY b3958d99  SITE eedc1e75  EVNT 8e003447  INFO 839c2c0e  RELN e3bb8a27  SITU 9e441f1b  ANML 7404b31d  PSLT f3d2c2e8  RWTH cbbe89b7  SCHD 49a05a8b  JRNL 19fca825  
+FAIL SLEEPDIAG    journal 3/4 (cursor 3) arrival 2876941 slot 255 seq 3 kind 0 payload [69, 0, 1, 256] ext []
+FAIL SLEEPDIAG before sleep tick 2876940 sky 2876943 hash 0xb3b41b6927213ae6
+FAIL SLEEPDIAG    KNOB 1bb9cb6b  PERS 953a69cd  HOUS 6e6844b1  SETL 6777aed0  BLDG 3e4cee4c  PROV 3f7f5f2d  FCTN 237d480d  PRTY b3958d99  SITE eedc1e75  EVNT 8e003447  INFO 839c2c0e  RELN 7f4cfdb6  SITU 9e441f1b  ANML 7404b31d  PSLT f3d2c2e8  RWTH 72d602d3  SCHD 7b1b931b  JRNL db91d830  
+FAIL SLEEPDIAG    journal 4/5 (cursor 4) arrival 2877541 slot 255 seq 4 kind 0 payload [69, 0, 1, 2147516417280] ext []
+FAIL SLEEPDIAG after sleep   tick 2877540 sky 2877541 hash 0x524f5876e12ffca7
 FAIL SLEEPDIAG    KNOB 1bb9cb6b  PERS 88735524  HOUS 6e6844b1  SETL 44fec1ba  BLDG 3e4cee4c  PROV 3f7f5f2d  FCTN 237d480d  PRTY 04684309  SITE eedc1e75  EVNT f8991e68  INFO 4b16bb9c  RELN bc70ed59  SITU f22f4e38  ANML 7404b31d  PSLT f3d2c2e8  RWTH 25a07283  SCHD 6b06f563  JRNL 9b8eafc7  
 FAIL SLEEPDIAG    journal 5/6 (cursor 5) arrival 2878381 slot 255 seq 5 kind 0 payload [69, 0, 1, 6442516481280] ext []
 FAIL SLEEPDIAG before sleep tick 2878380 sky 2878383 hash 0x57976aa4e219a87e
