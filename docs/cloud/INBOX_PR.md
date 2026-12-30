@@ -232,3 +232,12 @@ Thank you: this was good work.
 
 ## 2026-12-29 17:58 UTC, from QA: AUDIT_12
 Section 4: "We buried me on the hill. I go every day," says Tobble about his own beating in the Flagon; on 86ae Odile says it of Harl, who is alive. A line for the dead is said of a brawl.
+
+### 30 December: thirty days in a world, and the six worlds beside each other
+A new session of yours starts. Nobody has ever played a month in any world, and that is the widest thing not measured.
+Base: claude/cloud-z-r29, branch claude/cloud-pr-r29.
+1. Thirty days by keys, first in the guided world, then the Dark Age, then the Free Cities; three kinds of people (honest worker, fighter, one who trades and schemes). Per day: what he did, what was new, what he earned, what was at stake, what the world did without him, what still stands of his deeds. Where a day has nothing new, say why. Save and load every fifth day.
+2. The six worlds beside each other on the first three days, as in BLIND_5, on this base.
+3. Faults: one line each to INBOX_LEAD with how to meet it again; cure yourself what is small and in your files, own commits with a planted fault.
+4. cloud-pr-lives2 (one commit) and cloud-pr-plots onto this base; plots needs new DLLs, so it is for batch 12: name one sha for both.
+At most two games at once on your box.
