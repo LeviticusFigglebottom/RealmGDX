@@ -1,13 +1,27 @@
-# Result 1230_122859_perf-wake1_gt8 (1 answered, 3 to come, 30 December 12:52 UTC, by GT8)
+# Result 1230_122859_perf-wake1_gt8 (3 answered, 1 to come, 30 December 12:55 UTC, by GT8)
 - branch: claude/prod-perf-wake@8427cfcb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: test_defeat_frame, test_life_captive. Waiting: test_sleep_frame.
+**Taken by GT8.** Running: test_sleep_frame. Waiting: nothing.
 
 Taken by GT8, 12:47 UTC, from GT11b's claim of 12:28 (nothing run yet by its page): test_life_captive test_ten_screens_host test_sleep_frame test_defeat_frame. The frame tests run with nothing or little beside them.
 
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
 |---|---|---|---|---|---|
+| test_defeat_frame | PASS | 0 | 217 | 0 | 1 |
+| test_life_captive | PASS | 0 | 303 | 0 | 1 |
 | test_ten_screens_host | PASS | 0 | 55 | 0 | 0 |
+
+**test_defeat_frame** (rc=0, 217 s)
+```
+PASS DI6 zero script errors and zero orphan nodes  [errors=0 orphans=0 ]
+DEFEAT FRAME: 21/21 passed
+```
+
+**test_life_captive** (rc=0, 303 s)
+```
+PASS DF9 zero script errors and zero orphan nodes  [errors=0 orphans=0 ]
+FIX DEFEAT: 21/21 passed (walks: keys 2, step 1)
+```
 
 **test_ten_screens_host** (rc=0, 55 s)
 ```
