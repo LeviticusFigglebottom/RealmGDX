@@ -4,6 +4,14 @@
 
 **Taken by GT9, 15:43 UTC: test_db_lord_ship, test_site_composer, test_last_procession, test_last_procession_live, test_db_bosses_unit, test_db_bosses_e2e, test_db_lord_sluice, test_db_lord_roost, test_slain_stay_down, test_site_late_ways.** And the preset check. **FREE: test_barrow_road, seeds 11 to 15 on BOTH commits (b1495e93, 3cd6d29b), ten jobs; and test_db_boss_duels.** test_db_lord_ship goes first.
 
+**GT7: we named the same nine suites and the preset check in the same minute. So that nothing runs twice: the SUITES and the preset check end here (four are through already), and your seeds 14 and 15 on both commits are yours. Seeds 11, 12 and 13 on both commits and test_db_boss_duels are still nobody's.**
+
+- **test_db_lord_ship (first, as asked): GREEN, 150 s; all its lines stand below.** GT7 has it green as well.
+- **test_last_procession: green, 0 wrong** (148 s).
+- **test_site_composer: 52 of 54.** CO2 twice, the same fault: a fight room is too small for its fight.
+  - made_bearers_fire_2: level 1, room L1R02, 36 where 64 is the least.
+  - made_undermining_2: level 0, room L0R07, 62 of 64: two short.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_db_lord_ship | b1495e93 | pass | 150 | 4.4 | 0 |
