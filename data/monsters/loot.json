@@ -2551,7 +2551,12 @@
   "helm_pin": {"tags": ["luxury"], "value": 22.0, "uses": ["trophy"], "doc": "Whalebone, as long as a finger. It is always as warm as if somebody had just let go of it.", "stack": 20, "unique": true},
   "supper_bread": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "Wrapped in a cloth with a double knot. It is still warm. It has been warm for two hundred years.", "stack": 20, "unique": true},
   "village_door_key": {"tags": ["luxury"], "value": 18.0, "uses": ["trophy"], "doc": "Iron, long as a hand, and never rusty. The door it fits stands open.", "stack": 20, "unique": true},
-  "wrapped_drumstick": {"tags": ["luxury"], "value": 15.0, "uses": ["trophy"], "doc": "The head is bound in reindeer skin. In the hand it is quite still. On a table it turns until it points north.", "stack": 20, "unique": true}
+  "wrapped_drumstick": {"tags": ["luxury"], "value": 15.0, "uses": ["trophy"], "doc": "The head is bound in reindeer skin. In the hand it is quite still. On a table it turns until it points north.", "stack": 20, "unique": true},
+  "blue_thread": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "For mending a cap, should one come by.", "stack": 20, "unique": true},
+  "careful_pen": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "It has never written down a number that anybody was glad of, or one that was wrong.", "stack": 20, "unique": true},
+  "goat_chalk": {"tags": ["luxury"], "value": 7.0, "uses": ["trophy"], "doc": "Whatever is drawn with it had better be so.", "stack": 20, "unique": true},
+  "patient_wick": {"tags": ["luxury"], "value": 8.0, "uses": ["trophy"], "doc": "It has burned for seven years for somebody who could not abide onions.", "stack": 20, "unique": true},
+  "story_glass": {"tags": ["luxury"], "value": 15.0, "uses": ["trophy"], "doc": "For somebody with a share in the business. One drinks from it and says nothing.", "stack": 20, "unique": true}
  },
  "hoards": {
   "none": {

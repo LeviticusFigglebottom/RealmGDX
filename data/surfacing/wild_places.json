@@ -697,7 +697,12 @@
   "helm_pin": "the pin of a steering oar",
   "supper_bread": "half a loaf from the drowned village",
   "village_door_key": "a key to a house in the water",
-  "wrapped_drumstick": "a wrapped drumstick"
+  "wrapped_drumstick": "a wrapped drumstick",
+  "blue_thread": "a reel of blue thread",
+  "careful_pen": "a careful man's second pen",
+  "goat_chalk": "a bit of chalk, used for a goat",
+  "patient_wick": "a lamp wick, burnt out",
+  "story_glass": "a tea glass with a gold rim"
  },
  "templates": {
   "shrine": {
