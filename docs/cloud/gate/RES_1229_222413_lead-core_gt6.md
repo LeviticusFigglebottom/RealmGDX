@@ -1,6 +1,6 @@
-# Result 1229_222413_lead-core_gt6 (part, 6 to come, by GT6)
+# Result 1229_222413_lead-core_gt6 (part, 5 to come, by GT6)
 - branch: claude/cloud-z-r29 @ 6cde8006; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **112 pass, 22 red, 6 to come**; SCRIPT ERROR lines: 18; leak or orphan lines: 25
+- **112 pass, 23 red, 5 to come**; SCRIPT ERROR lines: 18; leak or orphan lines: 25
 
 <!--reds-->
 **Reds, each as it comes** (GT6 may push only to RES pages and its own status page, so they stand here and not in INBOX_Z):
@@ -167,6 +167,7 @@ Row 4, shortcut_clash_lint check (Python): pass, 0 errors.
 | test_town_credit (old_build) | 86ae5988 | **FAIL** rc=99 | 36 | 3.3 | 6 |
 | test_siege_own_town (again) | 6cde8006 | **FAIL** rc=1 | 437 | 5.0 | 0 |
 | test_siege_own_town (old_build) | 86ae5988 | **FAIL** rc=1 | 425 | 5.0 | 0 |
+| test_town_blessing_live (again) | 6cde8006 | **FAIL** rc=1 | 309 | 5.2 | 0 |
 
 **test_kin_greets_refused** @ 6cde8006 (rc=1, 372 s)
 ```
@@ -340,4 +341,9 @@ FAIL [HOLD] the sheet names it in words  (plotting)
 FAIL [HOLD] the guard comes for him in the town, and the card has the charge  (Warden Lyra Fenwick / The watch of Belorgard / Leave /  / Straight answer: Pay the fine of 138 coppers, or come with me to the cells, wanderer.
 FAIL [FALL] the charge stood when the town was stormed, and the town has fallen  (charges 1, after 576 hours, owner 360287970189639681)
 FAIL [FALL] a week under its new lord: remembered still, thought the less of, and the standing with the town as lost  (standing town 0 -> -139, realm 0 -> -163; 11 of 13 know, 11 think ill, opinions -140 -> -736, said ''; charges [], bounty 0, warrant {  })
+```
+
+**test_town_blessing_live (again)** @ 6cde8006 (rc=1, 309 s)
+```
+FAIL BT3p the temple's prayer is off that day; planted: asked for directly it is refused, no money taken
 ```
