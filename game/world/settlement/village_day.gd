@@ -133,7 +133,7 @@ static func context(rec: Dictionary, cast: Dictionary, seed: int, more := {}) ->
 	# The place's beasts, the great ones first, and who sees to them: those who keep the house, the nearest of them, one herd each.
 	ctx["herds"] = []
 	if planted != "still":
-		var of: Array = _r("beasts")["species"]
+		var of: Array = _r("beasts")["herds"]
 		for f: Dictionary in SettlementAnimals.plan(rec, seed):
 			if String(f["species"]) in of:
 				ctx["herds"].append({"species": String(f["species"]), "at": f["at"], "radius": float(f["radius_m"])})
