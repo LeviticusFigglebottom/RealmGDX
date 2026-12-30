@@ -338,7 +338,15 @@ func _alarm(_rec: Dictionary, victim: ValleyResidents.Agent, killing := false) -
 		return
 	var cried := false
 	for x: ValleyResidents.Agent in folk.company(sid):
-		if x == victim or rows.has(x.eid) or runs.has(x.eid):
+		if x == victim or runs.has(x.eid):
+			continue
+		if rows.has(x.eid):                  # only frightened till now, or in it already
+			var up: Dictionary = rows[x.eid]
+			if not bool(up["f"]["aggro"]) and String(up["f"]["state"]) != "floored" and String(up["going"]) != "home":
+				if stands(x):
+					_turn_on_him(up)
+				else:
+					_run_home(up, FLEE_MPS)
 			continue
 		if stands(x) and rows.size() < MOST:
 			var r := _step_in(x)
