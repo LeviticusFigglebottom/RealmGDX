@@ -1,9 +1,12 @@
-# Result 1229_222413_lead-core-part1-end_gt8 (final, 30 December 05:47 UTC, by GT8)
+# Result 1229_222413_lead-core-part1-end_gt8 (14 answered, 1 to come, 30 December 05:54 UTC, by GT8)
 - branch: claude/cloud-z-r29@6cde8006; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
+
+**Taken by GT8.** Running: nothing. Waiting: FED5EE5C_test_wild_country_places.
 
 **Taken by GT8, 03:53 UTC, of part 1 (GT3's), from its end upwards, rows 667 to 1081:** test_n_upland_e2e test_n_mixed_week_e2e test_n_villages_e2e test_db_posts test_w_table_live test_free_goal test_z_belorgard_fit test_keys_random_walk_3 test_story_play_wild_2 test_story_play_past_2 test_story_anchor_reach test_wild_country_places 
 
-- test_wild_country_places WC6: at the cairn there is no prompt ("") before E; E, card and button work. It runs on 86ae59887d and once more here. The other suites that are through are green.
+- **test_wild_country_places: NEW against 86ae59887d.** The prompt is empty where E, card and button all work: WC6 (the cairn, "Add a stone to the cairn" there) in both runs here, WC5 (the farmstead, "Call at the farmstead") in one of the two. Both are green on 86ae59887d. It runs on fed5ee5cde (here) and on the newest head 11fb704d (RES_1230_idle_z-r29-full_gt8).
+- The other eleven are green.
 
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
 |---|---|---|---|---|---|
