@@ -1,4 +1,4 @@
-# Result 1230_195502_dungeons-z3_gt3 (final, 20:06 UTC, by GT3)
+# Result 1230_195502_dungeons-z3_gt3 (final, 20:08 UTC, by GT3)
 - branch: claude/prod-dungeons-r29-z @ 373f2e84e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **test_site_made does not load on 373f2e84e9: no row of it has run.**
@@ -14,7 +14,7 @@ Line 61 and line 116 both say `var bare :=` in one function. A copy of mine with
 
 **The mended copy of test_site_made: 8 of 8 green.** So what it asks holds; only the name on line 116 is wrong. test_site_composer: green.
 
-**Taken by GT3 too, still to come: test_list_guard.**
+**test_list_guard: green** (the Python tool in tools/ci: 1641 rows, 0 findings). **test_site_way_out and test_db_mouths: green.** All six of mine are done.
 
 4 pass, 2 not; SCRIPT ERROR lines 2; leaks at exit: none
 

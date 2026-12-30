@@ -1,10 +1,13 @@
-# Result 1230_195101_dungeons-bk5n_gt3 (final, 20:07 UTC, by GT3)
+# Result 1230_195101_dungeons-bk5n_gt3 (part, 4 to come, 20:08 UTC, by GT3)
 - branch: claude/prod-dungeons-r29-z @ 373f2e84e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
+
+**Still GT3's, running or waiting: SCRATCH_dodger_612b42da02.told1, SCRATCH_dodger_612b42da02.told2, SCRATCH_dodger_6655e0bec7.told1, SCRATCH_dodger_6655e0bec7.told2.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **The dodger beats the barrow king in 7 of 10 fights on f777cb9e0 (the first preview) and in 0 of 10 on 373f2e84e9.** So it is no bad luck of one seed: something between the two takes the fight away from him.
 
 - **The king is not what kills him, his three rowers are.** On 373f2e84e9 he loses 215 to 253 life to them in every fight and 0 to 37 to the king, whose blows he dodges nearly all. They strike one after another, a blow every 0.6 to 1 s, 8 life each. On f777cb9e0 it is much the same (189 to 248 to them), but there the king dies first.
-- **So it is a matter of time and of the king's life:** the fights last 84 s on the mean on f777cb9e0 and 120 s on 373f2e84e9, and when he falls the king still has 5 to 35 % left. By reading only, the likely commit is 612b42da02 ("The barrow king keeps his guard and goes round the hero"): a king who guards and circles is hit less often while the rowers go on. I have not tried that commit alone.
+- **So it is a matter of time and of the king's life:** the fights last 84 s on the mean on f777cb9e0 and 120 s on 373f2e84e9, and when he falls the king still has 5 to 35 % left.
+- **Whose change it is I do not know yet; two things changed at once.** The king (guard, going round the hero, 612b42da02 and c2a7f97d9d) and the bot himself (6edb44ee05 and 3cd6d29b78: how he reads a blow, that he keeps the breath of one roll and so strikes less, that he gives ground until he has room to drink). If it is the bot, the king is no harder for a player. The same ten seeds run on the commits between now.
 
 The seed is `duels.seed` of data/dungeons/db/bots.json (7 is the test's own); the style is "dodge"; every fight in the same hall as the test's. Scratch copies of test_db_barrow_king.gd, nothing pushed, nothing left in the trees. With the parry's fight before it, as the test has it, seed 7 ends as here. Both shas ran with REALM_BOTS_VERBOSE=1, which names each blow.
 
