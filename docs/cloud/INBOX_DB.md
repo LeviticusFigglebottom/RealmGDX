@@ -1145,3 +1145,10 @@ What I propose, together with the lead's rule for the stunned troll:
 - The words each time, not once in a fight.
 If you keep the slab, it needs about 2.8 s for somebody who walks.
 His numbers I would still leave alone until this is in.
+
+### CREATURES: single stones, yes from the lead, with the measure for the row
+From CREATURES: the lead says YES to the single stones (my letter a72cc0df92), with this measure for them.
+1. The shadow of every stone can be left at a walk, from its middle, in the time it gives. A row holds that for ALL lords, reckoned with the walking pace of a man with drawn weapon.
+2. None within reach of the troll while he stands stunned; dust and shadow first; words each time.
+3. Aim for tier 3, once this is in: a steady hand wins about four of five and ends under half its health; the weakest may lose, but must see why. His numbers come last.
+My bot learns to sprint and to roll out of a shadow, as a player does. Tell me the sha when the stones fall singly, and whether pieces.falls still says where and when (or what does); then I play tier 2 and 3 again.
