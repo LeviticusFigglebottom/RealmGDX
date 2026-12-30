@@ -1,8 +1,8 @@
-# Result 1230_154109_worldgen_gt12 (part, 2 to come, by GT12, 16:12 UTC)
+# Result 1230_154109_worldgen_gt12 (part, 2 to come, by GT12, 16:18 UTC)
 - branch: claude/prod-worldgen-four-try2 @ f32e8a6fbc; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
-- **4 pass, 1 not, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **4 pass, 2 not, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
-**GT12 holds: test_quarter_edge_places, test_biome_looks.again.** What is not named here or below is free.
+**GT12 holds: test_biome_looks.again, test_quarter_edge_places.again.** What is not named here or below is free.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | beside at start |
 |---|---|---|---|---|---|---|
@@ -11,6 +11,7 @@
 | test_map_rim | f32e8a6f | pass | 74 | 3.3 | 0 | 2 |
 | test_place_signs | f32e8a6f | pass | 48 | 3.0 | 0 | 2 |
 | test_player_words | f32e8a6f | pass | 304 | 4.4 | 0 | 2 |
+| test_quarter_edge_places | f32e8a6f | **FAIL** rc=1 | 680 | 3.3 | 0 | 2 |
 
 **test_biome_looks** @ f32e8a6f (rc=1, 273 s)
 ```
@@ -31,4 +32,42 @@ FAIL every border changes colour over >= 20 m ([10, 14, 15, 16, 17, 18, 22, 25, 
      fauna { "critters": { "marmot": 1.0, "alpine_salamander": 1.0 }, "game": { "ibex": 1.0, "chamois": 1.0 }, "birds": { "chough": 1.0, "golden_eagle": 1.0, "lammergeier": 1.0 } }
      weather { "fronts": { "clear": 0.34782608695652, "cloudy": 0.26086956521739, "drizzle": 0.08695652173913, "rain": 0.17391304347826, "downpour": 0.04347826086957, "storm": 0.08695652173913 }, "specials": [{ "id": "whiteout", "weight": 0.4, "biome": "alpine" }, { "id": "alpenglow", "weight": 0.5, "biome": "alpine" }] }
 FAIL: 354 passed, 2 failed
+```
+
+**test_quarter_edge_places** @ f32e8a6f (rc=1, 680 s)
+```
+     seed 2 q0: open at (-500.7, 440.2)
+     seed 2 settlement_hamlet_3: q0: street 1 crosses its edge at (-626.6, -769.3) and is no way in
+     seed 2 q0: open at (-627.7, -766.7)
+     seed 3 settlement_hamlet_1: q0: street 0 crosses its edge at (-39.4, 602.3) and is no way in
+     seed 3 settlement_hamlet_1: q0: street 0 crosses its edge at (-41.8, 601.5) and is no way in
+     seed 3 q0: open at (-41.7, 603.6)
+     seed 4 q0: nobody comes from its middle to the way in at (532.0, 60.1)
+     seed 6 settlement_hamlet_2: q0: street 0 crosses its edge at (-58.8, 598.0) and is no way in
+     seed 6 settlement_hamlet_2: q0: street 0 crosses its edge at (-58.8, 602.1) and is no way in
+     seed 7 settlement_hamlet_2: q0: street 1 crosses its edge at (646.3, -195.9) and is no way in
+     seed 7 settlement_hamlet_2: q0: street 1 crosses its edge at (640.8, -202.5) and is no way in
+     seed 7 settlement_hamlet_2: q0: street 1 crosses its edge at (639.3, -196.6) and is no way in
+     seed 7 q0: nobody comes from its middle to the way in at (650.0, -193.6)
+     seed 7 q0: nobody comes from its middle to the way in at (642.5, -199.3)
+     seed 7 q0: nobody comes from its middle to the way in at (641.1, -201.4)
+     seed 5 settlement_hamlet_5: wall cell at (3225.25, -384.25) stands on the door path of settlement_hamlet_5_b5
+FAIL QP1 50 quarters, 33 with a line, 4788 m of it, 78 ways in, 27 open on a side; 15 faults: seed 2 q0: open at (-500.7, 440.2); seed 2 settlement_hamlet_3: q0: street 1 crosses its edge at (-626.6, -769.3) and is no way in; seed 2 q0: open at (-627.7, -766.7); seed 3 settlement_hamlet_1: q0: street 0 crosses its edge at (-39.4, 602.3) and is no way in; seed 3 settlement_hamlet_1: q0: street 0 crosses its edge at (-41.8, 601.5) and is no way in; seed 3 q0: open at (-41.7, 603.6); seed 4 q0: nobody comes from its middle to the way in at (532.0, 60.1); seed 6 settlement_hamlet_2: q0: street 0 crosses its edge at (-58.8, 598.0) and is no way in; seed 6 settlement_hamlet_2: q0: street 0 crosses its edge at (-58.8, 602.1) and is no way in; seed 7 settlement_hamlet_2: q0: street 1 crosses its edge at (646.3, -195.9) and is no way in; seed 7 settlement_hamlet_2: q0: street 1 crosses its edge at (640.8, -202.5) and is no way in; seed 7 settlement_hamlet_2: q0: street 1 crosses its edge at (639.3, -196.6) and is no way in; seed 7 q0: nobody comes from its middle to the way in at (650.0, -193.6); seed 7 q0: nobody comes from its middle to the way in at (642.5, -199.3); seed 7 q0: nobody comes from its middle to the way in at (641.1, -201.4)
+     seed 2 q0: open at (-500.7, 440.2)
+     seed 2 settlement_hamlet_3: q0: street 1 crosses its edge at (-626.6, -769.3) and is no way in
+     seed 2 q0: open at (-627.7, -766.7)
+     seed 3 settlement_hamlet_1: q0: street 0 crosses its edge at (-39.4, 602.3) and is no way in
+     seed 3 settlement_hamlet_1: q0: street 0 crosses its edge at (-41.8, 601.5) and is no way in
+     seed 3 q0: open at (-41.7, 603.6)
+     seed 4 q0: nobody comes from its middle to the way in at (532.0, 60.1)
+     seed 6 settlement_hamlet_2: q0: street 0 crosses its edge at (-58.8, 598.0) and is no way in
+     seed 6 settlement_hamlet_2: q0: street 0 crosses its edge at (-58.8, 602.1) and is no way in
+     seed 7 settlement_hamlet_2: q0: street 1 crosses its edge at (646.3, -195.9) and is no way in
+     seed 7 settlement_hamlet_2: q0: street 1 crosses its edge at (640.8, -202.5) and is no way in
+     seed 7 settlement_hamlet_2: q0: street 1 crosses its edge at (639.3, -196.6) and is no way in
+     seed 7 q0: nobody comes from its middle to the way in at (650.0, -193.6)
+     seed 7 q0: nobody comes from its middle to the way in at (642.5, -199.3)
+     seed 7 q0: nobody comes from its middle to the way in at (641.1, -201.4)
+     seed 5 settlement_hamlet_5: wall cell at (3225.25, -384.25) stands on the door path of settlement_hamlet_5_b5
+FAIL QP3 1 breaches of the dressing's rule: seed 5 settlement_hamlet_5: wall cell at (3225.25, -384.25) stands on the door path of settlement_hamlet_5_b5
 ```
