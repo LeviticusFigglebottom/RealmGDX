@@ -584,3 +584,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - heartbeat 2026-12-30 02:16 UTC (running: 1229_222413_lead-core_gt4 row 308: test_db_riddle_reach, again with a longer clock,1229_222413_lead-core_gt4 row 974: test_db_first_room,1229_222413_lead-core_gt4 row 566: test_war_preset_old; 84 waiting)
 - heartbeat 2026-12-30 02:34 UTC (running: 1229_222413_lead-core_gt4 row 308: test_db_riddle_reach, again with a longer clock,1229_222413_lead-core_gt4 row 380: test_whistle_town; 84 waiting)
 - heartbeat 2026-12-30 02:52 UTC (running: 1229_222413_lead-core_gt4 row 308: test_db_riddle_reach, again with a longer clock,1229_222413_lead-core_gt4 row 566: test_war_preset_old on 86ae5988; 82 waiting)
+- heartbeat 2026-12-30 03:10 UTC (running: 1229_222413_lead-core_gt4 row 308: test_db_riddle_reach, again with a longer clock,1229_222413_lead-core_gt4 row 398: test_told_spell_keys; 59 waiting)
