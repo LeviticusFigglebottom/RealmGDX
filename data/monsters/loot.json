@@ -2486,7 +2486,15 @@
   "two_spearheads": {"tags": ["luxury"], "value": 14.0, "uses": ["trophy"], "doc": "Of two makes, point to point. No smith will part them; one offered to, and then would not.", "stack": 20, "unique": true},
   "unpaid_bill": {"tags": ["luxury"], "value": 11.0, "uses": ["trophy"], "doc": "\"To one ARCH, natural. To making it look like nothing: forty silver.\" A chisel is wrapped in it.", "stack": 20, "unique": true},
   "watch_horn": {"tags": ["luxury"], "value": 20.0, "uses": ["trophy"], "doc": "Ox horn, with a lip of bronze. Three times, if it is bad. Once, if you only want company.", "stack": 20, "unique": true},
-  "watch_spearhead": {"tags": ["luxury"], "value": 14.0, "uses": ["trophy"], "doc": "Polished every morning for a war that was over. It has never been used, and it is very sharp.", "stack": 20, "unique": true}
+  "watch_spearhead": {"tags": ["luxury"], "value": 14.0, "uses": ["trophy"], "doc": "Polished every morning for a war that was over. It has never been used, and it is very sharp.", "stack": 20, "unique": true},
+  "bog_cord": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "Plaited, three strands, neatly finished off. It lay in the bog for longer than there have been kings, and it is dry.", "stack": 20, "unique": true},
+  "cage_key": {"tags": ["luxury"], "value": 5.0, "uses": ["trophy"], "doc": "It would have fitted, all week. It lay under the turf, a few paces off.", "stack": 20, "unique": true},
+  "fourth_string": {"tags": ["luxury"], "value": 7.0, "uses": ["trophy"], "doc": "Good gut, neatly coiled. It is in tune, whatever one does with it.", "stack": 20, "unique": true},
+  "half_the_spoons": {"tags": ["luxury"], "value": 24.0, "uses": ["trophy"], "doc": "Six silver spoons in half a case. We divide everything, always, says the note.", "stack": 20, "unique": true},
+  "judges_ring": {"tags": ["luxury"], "value": 22.0, "uses": ["trophy"], "doc": "Gold, thin, a lady's or a rich man's little finger's. It has a dent, as if somebody had tried to bite it back into money.", "stack": 20, "unique": true},
+  "mothers_thimble": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "Silver, and worn through at the tip. It was wrapped up better than the money.", "stack": 20, "unique": true},
+  "sextons_sheet": {"tags": ["luxury"], "value": 5.0, "uses": ["trophy"], "doc": "Five lines in a careful hand. The last one has been added to, in yours.", "stack": 20, "unique": true},
+  "tenth_pebble": {"tags": ["luxury"], "value": 4.0, "uses": ["trophy"], "doc": "Flat, wet to the touch, and white with lime on one side. The other nine lie in a row by the plague pit, by size.", "stack": 20, "unique": true}
  },
  "hoards": {
   "none": {

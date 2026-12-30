@@ -632,7 +632,15 @@
   "two_spearheads": "two spearheads rusted into one",
   "unpaid_bill": "an unpaid bill for an arch",
   "watch_horn": "a horn of the old watch",
-  "watch_spearhead": "a leaf-bladed spearhead"
+  "watch_spearhead": "a leaf-bladed spearhead",
+  "bog_cord": "a cord that is dry",
+  "cage_key": "the key to the gibbet cage",
+  "fourth_string": "a fiddler's fourth string",
+  "half_the_spoons": "half of the judge's spoons",
+  "judges_ring": "the ring the judge was paid with",
+  "mothers_thimble": "a robber's mother's thimble",
+  "sextons_sheet": "the sexton's sheet",
+  "tenth_pebble": "a tenth pebble"
  },
  "templates": {
   "shrine": {
