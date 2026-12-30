@@ -1,4 +1,4 @@
-# Result 1230_200445_worldgen_gt13 (part, 2 to come, 20:23 UTC, by GT13)
+# Result 1230_200445_worldgen_gt13 (part, 2 to come, 20:24 UTC, by GT13)
 - branch: claude/prod-worldgen-four-try11 @ 582d4f1996; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, run directly with the suite's own --fixed-fps, up to 3 other jobs beside
 - **Taken by GT13, 20:11 UTC: test_settlement_placement, test_quarters, test_hamlets_whole, test_town_inn_bed, test_every_script_loads.** What is not named here is free.
 - **1 pass, 2 not, 2 to come**; SCRIPT ERROR lines: 0; runs with leaks or orphans at exit: 0
@@ -12,6 +12,7 @@
 ```
 
 Where it lies three-and-more pads meet: two at 18.75 with 1.4 m skirts and five of the common ground's own at 16.19 to 16.64 with none (0.0).
+- **test_quarters: the one red that 4ea6b4d342 had stands, word for word:** seed 3 hamlet_5, quarter q0 market_green, whose middle is a bench and not its market_cross.
 
 Still to come: test_hamlets_whole, test_town_inn_bed
 
