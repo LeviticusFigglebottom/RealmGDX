@@ -3,7 +3,8 @@ extends SceneTree
 ##   RS1  the rule against the geometry itself: wherever a straight line leads from an eye to a body through the opening, for
 ##        rooms of four quarter turns and one with two openings, the rule says "may be seen"; and it does hide many
 ##   RS2  PLANTED: the opening said to be in another wall: RS1's measure finds bodies that are missing
-##   RS3  the valley at eight in the evening, the hero on the square: those in the hall are not drawn, their day goes on
+##   RS3  the valley at eight in the evening, the hero behind the hall: those in it are not drawn, their day goes on; before
+##        its open door whoever stands in line with it is
 ##   RS4  he walks up to the door, in, and down the hall, an eye behind him as in third person: whoever a ray of the real walls
 ##        reaches is there whole, in every step; and all inside are there before he is at the door
 ##   RS5  PLANTED: the hall's door said to be in its back wall: RS4's measure finds somebody missing
@@ -159,7 +160,7 @@ func _live() -> void:
 	cam.make_current()
 	d.set_hour(20.0)
 	var e: Dictionary = lv.world.landscape.tavern_entry
-	var sq: Vector3 = (e["door"] as Vector3) + (e["out_dir"] as Vector3) * 26.0 + (e["out_dir"] as Vector3).rotated(Vector3.UP, PI * 0.5) * 24.0
+	var sq: Vector3 = (e["door"] as Vector3) + (e["out_dir"] as Vector3) * -28.0 + (e["out_dir"] as Vector3).rotated(Vector3.UP, PI * 0.5) * 10.0
 	sq.y = lv.world.ground_y_at(sq.x, sq.z)
 	for _i in 240:
 		_put(sq)
@@ -169,6 +170,14 @@ func _live() -> void:
 	var shown := folk.filter(func(a: ValleyResidents.Agent) -> bool: return a.rig.visible)
 	var at_it := folk.filter(func(a: ValleyResidents.Agent) -> bool: return a.phase == ValleyResidents.PH_AT and a.rig.position.is_equal_approx(a.pos))
 	_ok("RS3", folk.size() >= 8 and shown.is_empty() and at_it.size() >= folk.size() - 2, "%d in the hall, %d of them drawn, %d at what they do; %d meshes in all" % [folk.size(), shown.size(), at_it.size(), d.drawn_mesh_count()])
+	var front: Vector3 = (e["door"] as Vector3) + (e["out_dir"] as Vector3) * 20.0
+	front.y = lv.world.ground_y_at(front.x, front.z)
+	for _i in 60:
+		_put(front)
+		cam.look_at_from_position(front + Vector3.UP * 2.0, e["door"])
+		await process_frame
+	var line := _inside().filter(func(a: ValleyResidents.Agent) -> bool: return _line(e, front, a.pos))
+	_ok("RS3", not line.is_empty() and line.all(func(a: ValleyResidents.Agent) -> bool: return a.rig.visible), "straight before the door, 20 m off: %d in line with it, all drawn" % line.size())
 	var got: Dictionary = await _walk_in(cam)
 	_ok("RS4", (got["missing"] as Array).is_empty() and int(got["reached"]) > 50 and int(got["before"]) == 0, "%d looks reach somebody inside, missing: %s; not there yet as he stands before the door: %d" % [got["reached"], (got["missing"] as Array).slice(0, 5), got["before"]])
 	print("     from inside: %d meshes in all" % d.drawn_mesh_count())
