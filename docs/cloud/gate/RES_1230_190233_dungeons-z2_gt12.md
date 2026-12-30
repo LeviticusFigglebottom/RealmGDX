@@ -1,4 +1,6 @@
-# Result 1230_190233_dungeons-z2_gt12 (by GT12)
-- branch: claude/prod-dungeons-r29-z @ e92107fb2a
+# Result 1230_190233_dungeons-z2_gt12 (part, 3 to come, by GT12, 19:04 UTC)
+- branch: claude/prod-dungeons-r29-z @ e92107fb2a; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
+- **0 pass, 0 not, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
-Taken by GT12, 19:04 UTC: test_site_composer test_every_script_loads test_list_guard test_valley_site_dungeon_mount test_site_way_out test_db_lord_ship test_db_barrow_king test_howe_rumour test_rumours_model. What is not named here is free.
+**GT12 holds: test_list_guard, test_howe_rumour, test_rumours_model.** What is not named here or below is free.
+
