@@ -16,6 +16,7 @@ const PEOPLE_M := 30.0
 const BEAST_M := 60.0
 const PLACE_M := 140.0
 const HEAR_M := 60.0
+const SMALL := ["birds", "crow", "rabbit", "hare", "squirrel"]      # seen and written down, but no news
 
 var v: LivingValley = null
 var opt := {"preset": "old_empire", "seed": "5", "from": "0", "how": "foot", "sky": "clear", "play": "12"}
@@ -52,6 +53,8 @@ func _new(cls: String, id: String, words: String) -> void:
 	if not minute.has(cls):
 		minute[cls] = []
 	minute[cls].append(words)
+	if cls == "small" or words.ends_with(" 0 there"):
+		return
 	_gap(gaps, last_new)
 	last_new = t
 	if cls == "asked":
@@ -84,11 +87,11 @@ func _look() -> void:
 			_new("met" if int(sc["people"]) > 0 else "seen", "w" + String(sc["id"]), "%s, %d there%s" % [sc["kind"], sc["people"], ", a fire" if bool(sc["fire"]) else ""])
 	for a: WildlifeHerds.Animal in v.ai_director.wildlife.animals:
 		if a.pos.distance_to(me) < BEAST_M:
-			_new("seen", "h" + str(a.herd), "%s" % a.species)
+			_new("small" if String(a.species) in SMALL else "seen", "h" + str(a.herd), "%s" % a.species)
 	if v.ai_director.region_fauna != null:
 		for f: Dictionary in v.ai_director.region_fauna.drawn:
 			if String(f["cls"]) == "ground" and float(f["d"]) < BEAST_M:
-				_new("seen", "f%s%d" % [f["kind"], int(t / 180.0)], String(f["kind"]))          # one of a kind in three minutes is news
+				_new("small" if String(f["kind"]) in SMALL else "seen", "f%s%d" % [f["kind"], int(t / 180.0)], String(f["kind"]))          # one of a kind in three minutes is news
 	for r: Dictionary in (life.provider("places") as ValleyPlaces).plan_list:
 		if _xz(r["pos"]).distance_to(me) < PLACE_M:
 			_new("seen", "l" + String(r["id"]), "place: " + String(r["poi"]))
@@ -116,7 +119,7 @@ func _close_minute() -> void:
 	heard.sort()
 	rows.append(minute)
 	var s := ""
-	for c: String in ["met", "seen", "told", "said", "asked"]:
+	for c: String in ["met", "seen", "small", "told", "said", "asked"]:
 		if minute.has(c):
 			s += "  %s: %s." % [c.to_upper(), "; ".join(PackedStringArray((minute[c] as Array).slice(0, 7)))]
 	print("MIN %2d | %02d:%02d | %.0f m | %s %s |%s  HEARD: %s" % [rows.size(), int(WildEncounters.hour_of(v)), int(fmod(WildEncounters.hour_of(v), 1.0) * 60.0), walked, v.session.weather_sim.surface_land(), WeatherActs.state(v),
@@ -261,7 +264,7 @@ func _run() -> void:
 		_close_minute()
 	_gap(gaps, last_new)
 	_gap(deed_gaps, last_deed)
-	var empty := rows.filter(func(r: Dictionary) -> bool: return r.is_empty()).size()
+	var empty := rows.filter(func(r: Dictionary) -> bool: return r.keys().all(func(c: String) -> bool: return c == "small")).size()
 	print("SUM %s" % JSON.stringify({"seed": opt["seed"], "way": way[1], "how": opt["how"], "sky": opt["sky"], "play_s": roundi(t), "walked_m": roundi(walked), "arrived": k >= pts.size(), "minutes": rows.size(),
 		"empty_minutes": empty, "gaps_over_2min": gaps, "nothing_to_answer_over_2min": deed_gaps, "met": _count("met"), "seen": _count("seen"), "told": _count("told"), "said": _count("said"), "asked": _count("asked"), "stuck": harness,
 		"wall_s": (Time.get_ticks_msec() - wall) / 1000}))
