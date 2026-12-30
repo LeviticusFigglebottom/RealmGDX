@@ -1,10 +1,11 @@
-# Result 1230_100915_perf-slider_gt13 (part, 9 to come, 10:11 UTC, by GT13)
+# Result 1230_100915_perf-slider_gt13 (part, 8 to come, 10:12 UTC, by GT13)
 - branch: claude/prod-perf-quality @ cceaf111df; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, run directly with the suite's own --fixed-fps, up to 3 other jobs beside
 - **Taken by GT13, 10:09 UTC: test_quality_chosen, test_every_script_loads, test_controls_remap_page, test_text_fit_largest, test_ui_safe_zone, test_ui_scale_limit, test_accessibility_live_reach, test_play_log, test_controls_remap_journey, test_press_every_button.** What is not named here is free.
-- **1 pass, 0 not, 9 to come**; SCRIPT ERROR lines: 0; runs with leaks or orphans at exit: 0
+- **2 pass, 0 not, 8 to come**; SCRIPT ERROR lines: 0; runs with leaks or orphans at exit: 0
 
-Still to come: test_every_script_loads, test_controls_remap_page, test_text_fit_largest, test_ui_safe_zone, test_ui_scale_limit, test_accessibility_live_reach, test_play_log, test_controls_remap_journey, test_press_every_button
+Still to come: test_every_script_loads, test_text_fit_largest, test_ui_safe_zone, test_ui_scale_limit, test_accessibility_live_reach, test_play_log, test_controls_remap_journey, test_press_every_button
 
 | suite | commit | verdict | seconds | peak GB | jobs beside | SCRIPT ERROR |
 |---|---|---|---|---|---|---|
 | test_quality_chosen | cceaf111df | PASS | 53 | 3.1 | 0 | 0 |
+| test_controls_remap_page | cceaf111df | PASS | 118 | 3.1 | 2 | 0 |
