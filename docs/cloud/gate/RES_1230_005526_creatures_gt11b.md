@@ -1,10 +1,10 @@
-# Result 1230_005526_creatures_gt11b (part, 5 to come, 05:24 UTC, by GT11's second session)
+# Result 1230_005526_creatures_gt11b (part, 4 to come, 05:25 UTC, by GT11's second session)
 - branch: claude/prod-creatures-b11 @ 7a0e9e44eb; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **6 pass, 3 not**; SCRIPT ERROR lines, all runs: 2
+- first runs: **7 pass, 3 not**; SCRIPT ERROR lines, all runs: 2
 
 taken by GT11b, but for test_every_script_loads and test_lord_bodies, which GT13 runs on 22d835f6 (RES_1230_005526_creatures_gt13.md).
 
-Still to come: test_creature_voices, test_creatures, test_db_boss_bodies, test_lord_roofs, test_wild_monsters
+Still to come: test_creatures, test_db_boss_bodies, test_lord_roofs, test_wild_monsters
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -17,6 +17,7 @@ Still to come: test_creature_voices, test_creatures, test_db_boss_bodies, test_l
 | test_wild_monsters | 7a0e9e44eb | RED (exit 0, but SCRIPT ERROR) | 70 | 3.3 | 2 | 0 | 2 |
 | test_vault_fire | 7a0e9e44eb | pass | 50 | 5.0 | 0 | 0 | 2 |
 | test_wild_monsters~base6cde8006 | 6cde800646 | pass | 67 | 3.1 | 0 | 0 | 2 |
+| test_creature_voices | 7a0e9e44eb | pass | 88 | 4.4 | 0 | 0 | 1 |
 
 ### test_creatures, run 1: RED (exit 1)
 ```
@@ -56,5 +57,5 @@ SUMMARY: 26/26 PASS, 0 FAIL
 test_creatures BAKED: 36 of 168 baked creatures are older than their data on 7a0e9e44 (the FAIL line names them, the three new lords among them). tools/creatures/bake_creatures.gd run on this commit is what the row asks for.
 
 On the base 6cde8006 (rows base6cde8006) test_db_boss_bodies and test_wild_monsters are green: both reds came with this branch.
-- test_db_boss_bodies BB3: the planted row "a body without faces is staggered ()" is not caught.
+- test_db_boss_bodies BB3: a body without faces is no longer staggered (on the base it is: "(staggered)", here "()").
 - test_wild_monsters: its rows pass; two SCRIPT ERRORs, both by way of the test's own _felt (line 56): it attaches a player_controller to a RigActor whose `anim` is still null, and rig_actor.gd:495 asks anim.getting_on.
