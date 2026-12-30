@@ -1,11 +1,13 @@
-# Result 1229_222413_lead-core_gt14 (part, 9 to come, 02:42 UTC, by GT14)
+# Result 1229_222413_lead-core_gt14 (part, 8 to come, 02:42 UTC, by GT14)
 - branch: claude/cloud-z-r29 @ 6cde80064; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
-- **31 pass, 2 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 10
+- **31 pass, 3 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 11
 
-**Taken by GT14, still to come:** test_orientation_live, test_flagon_night_counts, test_ws3_arrest_in_talk, test_z_leftovers, test_map_truth, test_chroniclers_play, test_settled_line_valley, test_keys_owner_valley, test_keys_random_walk. What is not named is free.
-Running now: test_orientation_live, test_flagon_night_counts
+**Taken by GT14, still to come:** test_flagon_night_counts, test_ws3_arrest_in_talk, test_z_leftovers, test_map_truth, test_chroniclers_play, test_settled_line_valley, test_keys_owner_valley, test_keys_random_walk. What is not named is free.
+Running now: test_flagon_night_counts, test_ws3_arrest_in_talk
 
 - Helps GT7 (part 5 of 6, rows 5, 11, 17 and so on) from the end upwards, as the lead asks in INBOX_GT14, 00:50 UTC. Reds stand here the moment they are known.
+- `test_ws9_census_valley`, four budgets over: **OLD**. The owner's build 86ae59887d is red in the same four rows and a little higher (start view 126, worst heading 144, geometry 74, surfaces 75; here 118, 136, 72, 73). That the two estimates are near twice those of batch 7 (66, 81) is a false count GT9 has explained (RES_1225_192412_z-b10-last-core_gt9): `scene_census.gd` also counts the key light of the pack's doll, which lights nothing of the valley.
+- `test_orientation_live` OQ11 alone (18 of 19, `rode` false): **OLD and the test's**, same row and shape on 86ae5988 and fed5ee5c; he must look at the mare (GT3). It is **green on the ui round, 160fd36d90** (GT13, RES_1230_005942_ui-final2), so it goes when that joins. The bed at the Flagon's door that GT7 feared for this suite fells no row here. Not repeated.
 
 | suite | commit | verdict | exit | seconds | peak MB | SCRIPT ERROR | leak lines | beside at start |
 |---|---|---|---|---|---|---|---|---|
@@ -42,6 +44,7 @@ Running now: test_orientation_live, test_flagon_night_counts
 | test_ws9_census_valley | 6cde8006 | **red** | 1 | 134 | 4296 | 0 | 0 | 1 |
 | test_w_crafts_two_live | 6cde8006 | pass | 0 | 314 | 4777 | 0 | 0 | 1 |
 | test_ws9_census_valley (owner's build) | 86ae5988 | **red** | 1 | 118 | 4405 | 0 | 1 | 1 |
+| test_orientation_live | 6cde8006 | **red** | 1 | 280 | 5642 | 0 | 1 | 1 |
 
 test_ws9_census_valley  (6cde8006):
 ```
@@ -65,4 +68,9 @@ test_ws9_census_valley owner's build (86ae5988):
 [FAIL][geometry] geometry = 74 (budget 49)
 [FAIL][mesh_surfaces] mesh_surfaces = 75 (budget 50)
 [FAIL][mesh_surfaces] mesh_surfaces = 75 (budget 50)
+```
+
+test_orientation_live  (6cde8006):
+```
+[FAIL] [OQ11] saddled, Bramble to the archway of the Hollowbone Barrow: the line ends; every step closed in the journal and pinned; 75 cp and three gifts -- [true, true, false, 97.9575729370117, "active", 50, ["orient.flagon_token", "orient.yard_whetstone"]]
 ```
