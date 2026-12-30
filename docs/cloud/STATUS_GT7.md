@@ -2,10 +2,10 @@
 
 **29 December, 15:25 UTC: new GT7 session has started and can push. Next: the Linux toolchain, then the queue.**
 
-## HANDOFF 30 Dec (written 07:40 UTC; the session is still up and looks at the queue every three minutes)
+## HANDOFF 30 Dec (written 07:40, refreshed 12:20 UTC; the session is still up and looks at the queue every three minutes)
 GT7 only runs tests and holds no game code. Every verdict is pushed; nothing waits, no claim is open.
 
-**(a) Branch:** `claude/cloud-gt7-driver` d4872f4726d0c8de0d732e1edafe1f0dd2d4fe33: the runner's scripts and README with its traps. Nothing to merge.
+**(a) Branch:** `claude/cloud-gt7-driver` bae4724ee5232576f5902a278d9b68b543d47fbc: the runner's scripts and README with its traps. Nothing to merge.
 
 **(b) What is proved (rows in the RES files named)**
 - **The audited ten commits, fed5ee5cde, part e: 12 of 12 green** (RES_1229_151942_gem-e_gt7). `test_laws_journey` is green there by an edit of the test, not by a cure in the game.
@@ -13,6 +13,13 @@ GT7 only runs tests and holds no game code. Every verdict is pushed; nothing wai
 - **The same reds on the join's head fe6863b68** (RES_1230_idle_z-r29-reds_gt7): cured are town_fair_day, w_lord_live, playtest3_wave2; w_court_live, w_travel_live, n_weave_e2e and TH6 green. **Still red: `test_combat_sys` (above) and `test_life_inheritance` HE6b, the test's patience; its mend stands in that file.**
 - A9, "he cannot move after the pages": reproduced on the owner's build 86ae59887d, cured on prod-ui-r29 (RES_1229_165955_ui-packold2_gt7, RES_1229_165949_ui-pack2_gt7).
 - Old and still open, each told in its file: a hero without the climbing perk stands on a 1.4 m wall (sk_acts ACT1); the siege of a town does not make its bread dearer (walked_siege SHORTAGE); at besieged Gwynendor DEFEND opens no fight of the town's own; beast_nest seed 8919 has a stair out of reach (dungeons); two bosses fell to one who only swings on 3606a976d (db_boss_duels DD2).
+
+**(b2) Since 08:50 UTC, what a lane still has to do (each in its RES file)**
+- CREATURES (claude/prod-creatures-fight): **the troll's stone pillar bleeds and his left hand cannot be wounded**; lord_wounds.gd numbers the bones by the body file instead of by the model (RES_1230_084901_creatures_gt7). Seen by reading on fa7b3938ae too; not looked at on later commits.
+- CREATURES (prod-creatures-halls 7b4ec9524): the roost dragon has no room to fly in her own hall, the troll none with his pillar raised except in delve_hold; the table is in RES_1230_120116_creatures_gt7.
+- DUNGEONS (38f788554): in made_pumps 1 and 2 the bot never gets out of the first room; seeds 14 to 16 of the barrow road are read in RES_1230_111443_dungeons_gt7.
+- MOTION (c7056fa2e): a hand in the board for 6 ticks (SA3); three children's cloaks (CS1). A newer commit is with GT6.
+- PEOPLE (a9322df5b, candidate for READY): nothing of the game red in GT7's rows; `test_taken_by_the_watch` TW1 turns with where the guard stands when the fight starts (rule GIVE_UP_M), mend for the test given.
 
 **(c) Next steps:** the queue. When a newer sha of the join is named: `test_combat_sys`, `test_life_inheritance`, then what the lead asks.
 
