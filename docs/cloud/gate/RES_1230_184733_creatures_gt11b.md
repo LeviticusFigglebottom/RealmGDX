@@ -1,14 +1,15 @@
-# Result 1230_184733_creatures_gt11b (part, 3 to come, 19:04 UTC, by GT11's second session)
+# Result 1230_184733_creatures_gt11b (part, 2 to come, 19:07 UTC, by GT11's second session)
 - branch: claude/prod-creatures-guard @ 1ec6c95483; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **0 pass, 1 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **1 pass, 1 not**; SCRIPT ERROR lines, all runs: 0
 
 Taken by GT11b, 18:48 UTC: the suites named here; what nobody has named is free.
 
-Still to come: test_creatures, test_every_script_loads, test_lord_bodies
+Still to come: test_creatures, test_lord_bodies
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
 | test_creatures | 1ec6c95483 | RED | 215 | 3.1 | 0 | 2 | 1 |
+| test_every_script_loads | 1ec6c95483 | pass | 131 | 3.2 | 0 | 0 | 1 |
 
 ### test_creatures, run 1: RED (exit 1)
 ```
