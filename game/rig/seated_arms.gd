@@ -42,12 +42,12 @@ static func lay(pose: Dictionary, edge: Vector2, k: float, t: float, sides: Arra
 	var raised := {}
 	for s: String in sides:
 		if by_table:
-			raised[s] = _arm(s, Vector3(RAISED.x, edge.x + RAISED.y, edge.y + RAISED.z), Vector3(0.12, -0.2, -0.95), Vector3(1.0, -1.0, -0.6), up)
 			var gone := Vector3.ZERO if not risen.is_finite() else Vector3(0.0, risen.y, risen.z)
+			raised[s] = _arm(s, Vector3(RAISED.x, edge.x + RAISED.y, edge.y + RAISED.z) - gone, Vector3(0.12, -0.2, -0.95), Vector3(1.0, -1.0, -0.6), up)
 			rest[s] = _arm(s, Vector3(HAND_X, edge.x + OVER, edge.y + PAST) - gone, Vector3(0.12, 0.12 + 0.12 * maxf(gone.y, 0.0), -0.95), Vector3(1.0, -0.3, -0.1), up)
 			continue
 		rest[s] = _on_thigh(s, pose.get(StringName("upper_leg_" + s), Vector3(-PI / 2.0, 0.0, 0.0)), BY_HILT if hilts.has(s) else THIGH, up, hilts.has(s))
-	if by_table and not risen.is_finite():
+	if by_table:
 		_towards(pose, RigPoseKit.pose(raised), smoothstep(0.0, 0.6, k))
 		for s: String in sides:                                                          # (elbows back, as his trunk bends to the board)
 			var arm := StringName("upper_arm_" + s)

@@ -1131,7 +1131,8 @@ const HIPS_HALF := Vector2(7.8, 6.2)       # voxels: a gown's half breadth and h
 const GOWN_AT_REST := 4.2                    # ... and no deeper than this under a cloak while he only stands or goes
 const CLOAK_CLEAR := Vector2(2.4, 3.8)     # ... how far behind the trunk's middle the cloak's lining is by itself: at the shoulders, at its hem
 const CLOAK_ROUND := 1.8                   # ... less at its edges, where it comes round him
-const KNEE_GOWN := 4.6                     # ... the gown behind a thigh
+const KNEE_GOWN := 4.6                     # ... the gown behind a knee
+const THIGH_GOWN := 3.4                    # ... and behind a thigh, near the hip: as deep as at the knee there, it carried a child's cloak out from the shoulders
 const CALF := 2.6                          # ... a leg below it
 const CANTLE := Vector3(3.2, -2.2, -6.0)    # ... from a rider's hips: the upper edge of the saddle behind him
 const CLOAK_HEM := 11.0                    # ... no further out than this at its hem
@@ -1301,7 +1302,7 @@ func _cloak_needs(inv: Transform3D, hung: Transform3D, s: Dictionary, w: float) 
 			var hip := inv * drawn_bone(leg[0]).origin
 			var knee := inv * drawn_bone(leg[1]).origin
 			for along: float in [0.4, 0.7, 1.0]:
-				var p := hip.lerp(knee, along) - Vector3(0.0, 0.0, KNEE_GOWN * S * size.z)
+				var p := hip.lerp(knee, along) - Vector3(0.0, 0.0, (KNEE_GOWN if cloak_one_size else lerpf(THIGH_GOWN, KNEE_GOWN, (along - 0.4) / 0.6)) * S * size.z)
 				if p.z < front:
 					at.append(p - Vector3(3.0 * S * size.x, 0.0, 0.0))
 					at.append(p)
