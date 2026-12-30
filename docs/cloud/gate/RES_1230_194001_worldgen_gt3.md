@@ -9,6 +9,14 @@
 
 **test_towns_on_river is on RES_1230_190413_worldgen_gt3:** green on 3e76960ece, whole output there; it does not run again.
 
+**test_quarter_things: one row red of the seven before,** by 12 mm:
+
+```
+  [FAIL] harbour_crane: the rules know the ground it covers (holds false, with the fault false) (2.5625, 4.8125)
+```
+
+settlement_rules.json says `"harbour_crane": [2.6, 4.8]` and it covers 4.8125 m; the test wants the rule at least as large and less than 0.11 larger, so 4.85 or 4.9 is right.
+
 2 pass, 1 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
