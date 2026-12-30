@@ -93,6 +93,14 @@ func boot_clicks(experience_id := "", seed_val := 11) -> bool:
 	var tmp := OS.get_user_data_dir().path_join("qa3_" + tag)
 	DirAccess.make_dir_recursive_absolute(tmp)
 	var launcher: RealmLauncher = FD.make_launcher(tree, tmp, tag)
+	# A player's journey: the helper begins its journeys in the OLD room behind the Flagon's door and turns a rule of the door off
+	# (QA's own fault until 30 December). rooms=old keeps the helper's way.
+	if not Array(OS.get_cmdline_user_args()).has("rooms=old"):
+		if ResourceLoader.exists("res://world/region/rooms_switch.gd"):
+			var rs := load("res://world/region/rooms_switch.gd") as GDScript
+			rs.set(&"new_journeys", rs.get_script_constant_map()["NEW_JOURNEYS"])
+		if "one_verb" in FlagonDoor:
+			(FlagonDoor as GDScript).set(&"one_verb", true)
 	for _i in 4:
 		await tree.process_frame
 	var menu := launcher.menu_node
@@ -149,6 +157,8 @@ func boot_clicks(experience_id := "", seed_val := 11) -> bool:
 	await frames(90)
 	_prev = state()
 	print("QA BOOT (clicks) %s" % str(boot_info))
+	var fd: Object = FlagonDoor.of(v)
+	print("QA ROOM: the evening is in %s" % ("no other room than the inn scene (this build knows no hall)" if not fd.has_method(&"own_hall") else ("THE TOWN'S OWN HALL" if bool(fd.call(&"own_hall")) else "THE OLD ROOM")))
 	return true
 
 
