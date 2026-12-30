@@ -162,6 +162,7 @@ var land_t := 0.0
 var land_k := 0.0
 var block_w := 0.0
 var ready_w := 1.0            # 0 weapon carried (rest) .. 1 on guard (ready), smoothed
+var still_k := 1.0            # a still picture (dt 0) has the blow whole; 0: it stays as far in as it is (RigActor._planned_roll)
 var attack_w := 0.0           # 1 while a swing clip plays: the stance's body turn makes way for the clip's
 var yield_w := 0.0
 var stance_w := {}            # stance -> weight (smoothed over the switch time)
@@ -911,7 +912,7 @@ func _stance(p: Dictionary, dt: float) -> void:
 		# hands, the grip and the reach are those of a blow from guard (the swing's cross-fade hides the step).
 		ready_w = 1.0
 	var attacking := fsm != null and fsm.is_attack()
-	attack_w = lerpf(attack_w, 1.0 if attacking else 0.0, 1.0 - exp(-18.0 * dt) if dt > 0.0 else 1.0)
+	attack_w = lerpf(attack_w, 1.0 if attacking else 0.0, 1.0 - exp(-18.0 * dt) if dt > 0.0 else still_k)
 	# A swing sampled on its keys starts and ends on the stance itself, body and all (_key_spec's ready key), so the
 	# stance layer hands the body over at once and takes it back at once. Round nine: the ready key used to hold the arms
 	# only, so every blow began and ended with the body turned square (a spearman side-on at 60 degrees swung his
@@ -920,7 +921,7 @@ func _stance(p: Dictionary, dt: float) -> void:
 	# A shot has no clip and is all stance (_bow_spec): its side-on body belongs to it. (The game dropped that turn the moment
 	# the draw began: arms drawn for a body side-on to the mark, on one that stood square, laid the bow across him.)
 	var bodiless := attacking and not keyed and (ws != &"bow_draw" or ride_w > 0.5)
-	_soft_attack_w = lerpf(_soft_attack_w, 1.0 if bodiless else 0.0, 1.0 - exp(-18.0 * dt) if dt > 0.0 else 1.0)
+	_soft_attack_w = lerpf(_soft_attack_w, 1.0 if bodiless else 0.0, 1.0 - exp(-18.0 * dt) if dt > 0.0 else still_k)
 	# Block: the FSM's block state, or a shield held raised (PR3: the shield pose only with a shield stance).
 	var blocking := (fsm != null and fsm.state == ActionFSM.State.BLOCK) or (shield_raised and ws == &"shield_guard")
 	block_w = _settle(lerpf(block_w, 1.0 if blocking else 0.0, 1.0 - exp(-22.0 * dt) if dt > 0.0 else 1.0), 1.0 if blocking else 0.0)

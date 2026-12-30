@@ -13,6 +13,7 @@ const Finder := preload("res://tools/rig/arm_ways_finder.gd")
 const DT := 1.0 / 60.0
 const TURN := 55.0                  # degrees in a tick: what the clean cuts did before the cure
 const TURN_HAND := 65.0             # the hand that holds the haft goes round it as well
+const HELD := 16                    # ticks: let go just past ActionFSM.HOLD_T, the shortest time there is for the change
 const TURN_EYES := 62.0             # (before his eyes a heavy blade itself turns by 55)
 const WRIST := 80.0
 const PARTS: Array[String] = ["upper_arm_r", "lower_arm_r", "hand_r", "upper_arm_l", "lower_arm_l", "hand_l"]
@@ -42,6 +43,7 @@ func _run() -> void:
 			ArmWays.on = false
 			ViewModel.fist_leaps = true
 			RigActor.roll_goes_over = false
+			RigActor.plan_leaves_no_trace = false
 		elif a == "say=1":
 			_all = true
 	var stage := Node3D.new()
@@ -77,7 +79,7 @@ func _run() -> void:
 func _kit(actor: RigActor, e: Array) -> void:
 	Finder.equip(actor, e)
 	var name := " ".join(PackedStringArray([e[0], e[1], e[2], e[3]])).strip_edges()
-	for how: String in ["light", "heavy", "told"]:
+	for how: String in ["light", "heavy", "held", "told"]:
 		for dir: StringName in [&"right", &"left", &"overhead", &"thrust"]:
 			if e[2] != &"" and dir != &"overhead":
 				continue
@@ -87,11 +89,13 @@ func _kit(actor: RigActor, e: Array) -> void:
 			actor.vitals.stamina = actor.vitals.max_stamina
 			actor.anim.telegraph = how == "told"
 			actor.anim.telegraph_heavy = how == "told"
-			actor.fsm.begin_attack(dir, how != "light", false)
+			actor.fsm.begin_attack(dir, how in ["heavy", "told"], how == "held")      # (held: as a player does it, heavy only once it is let go)
 			actor.anim.throwing = e[2]
 			var m := {}
 			_note(actor, m)
 			for i in 240:
+				if how == "held" and i == HELD:
+					actor.fsm.release_attack()
 				actor.fsm.tick(DT)
 				actor._pose(actor.anim.evaluate(DT))
 				_note(actor, m)

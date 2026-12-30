@@ -2628,16 +2628,31 @@ func _planned_roll() -> float:
 	var a0 := float(c.active[0])
 	var a1 := float(c.active[1])
 	var ct := fsm.clip_t
-	var key := "%d|%s|%s" % [fsm.swing_id, fsm.clip, fsm.heavy]
+	var far := fsm.heavy or (roll_goes_over and fsm.charging and fsm.hold >= ActionFSM.HOLD_T)      # held so long it can only be a heavy one
+	var key := "%d|%s|%s" % [fsm.swing_id, fsm.clip, far]
 	var back := not edge_once and ct < _haft_ct - 1e-5
 	_haft_ct = ct
 	if key != _haft_key or back:
 		# held until it became a heavy one: the same blow, on keys of its own from here. The roll goes over to theirs, it does not leap.
 		_roll_over = roll_goes_over and not back and _haft_key.get_slice("|", 0) == key.get_slice("|", 0) and not _haft_plan.is_empty()
 		_haft_key = key
+		var blow := anim.attack_w
+		var soft := anim._soft_attack_w
+		var was_heavy := fsm.heavy
+		var was_high := anim._high
+		fsm.heavy = far
+		if far and roll_goes_over:
+			anim._high = 1.0                       # (as it will be when the cut is live)
 		_haft_plan = _plan_haft(a0, a1)
+		fsm.heavy = was_heavy
+		anim._high = was_high
 		_haft_ct = ct
+		if plan_leaves_no_trace:               # (posed ahead the blow is whole: left so, an axe's head snapped round in the hands as it began)
+			anim.attack_w = blow
+			anim._soft_attack_w = soft
+			anim.still_k = 0.0
 		_pose_at(ct)                           # back to this tick's pose, rolled by the plan (nested call)
+		anim.still_k = 1.0
 		return NAN
 	if _haft_plan.is_empty():
 		return NAN
@@ -2654,9 +2669,13 @@ func _planned_roll() -> float:
 		_roll_over = false
 		_roll_off = wrapf(_roll_was - roll, -PI, PI) if GearHolds.edge(weapon) == &"one" else wrapf(_roll_was - roll, -PI * 0.5, PI * 0.5)
 		_roll_from = ct
+		_roll_since = fsm.state_t
 		_roll_id = fsm.swing_id
 	if _roll_id == fsm.swing_id:
-		roll += _roll_off * (1.0 - smoothstep(_roll_from, lerpf(a0, a1, 0.5), ct))
+		var left := 1.0 - smoothstep(_roll_from, a0, ct)      # over before the cut is live: there the edge leads
+		if fsm.state == ActionFSM.State.WINDUP:
+			left = minf(left, 1.0 - smoothstep(0.0, ROLL_OVER_S, fsm.state_t - _roll_since))      # (held back, the clip stands)
+		roll += _roll_off * left
 	_roll_was = roll
 	return roll
 
@@ -2665,7 +2684,10 @@ var _roll_over := false
 var _roll_was := 0.0
 var _roll_off := 0.0
 var _roll_from := 0.0
+var _roll_since := 0.0
+const ROLL_OVER_S := 0.2
 var _roll_id := -1
+static var plan_leaves_no_trace := true
 static var roll_goes_over := true      # (tests plant false)
 
 

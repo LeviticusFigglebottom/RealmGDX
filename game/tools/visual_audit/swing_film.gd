@@ -4,7 +4,7 @@ extends "res://tools/visual_audit/weapon_frames.gd"
 ## old=1: the arms as they were before 30 Dec (ArmWays off: hand and elbow looked for anew each tick).
 
 var _cuts := "heavy:right,heavy:left"
-var _views := "front,play"
+var _film_views := "front,play"
 
 
 func _initialize() -> void:
@@ -12,10 +12,11 @@ func _initialize() -> void:
 		if a.begins_with("cuts="):
 			_cuts = a.substr(5)
 		elif a.begins_with("views="):
-			_views = a.substr(6)
+			_film_views = a.substr(6)
 		elif a == "old=1":
 			ArmWays.on = false
 			RigActor.roll_goes_over = false
+			RigActor.plan_leaves_no_trace = false
 			ViewModel.fist_leaps = true
 	super()
 
@@ -24,7 +25,7 @@ func _one(name: String, _arch: String, _shield: String) -> void:
 	var a := _actor() as RigActor
 	var pc := _pc() as PlayerController
 	for cut: String in _cuts.split(",", false):
-		for view: String in _views.split(",", false):
+		for view: String in _film_views.split(",", false):
 			pc.set("camera_override", false)
 			pc.set_view(&"fp" if view == "eyes" else &"tp")
 			await _frames(60)
@@ -32,10 +33,12 @@ func _one(name: String, _arch: String, _shield: String) -> void:
 				await _orbit_cam(-0.45, 2.9)
 			a.vitals.reset()
 			var heavy := cut.get_slice(":", 0) == "heavy"
-			a.fsm.begin_attack(StringName(cut.get_slice(":", 1)), heavy, heavy)
+			a.fsm.begin_attack(StringName(cut.get_slice(":", 1)), false, heavy)
 			var c := a.style.clip(a.fsm.clip)
 			var n := 0
 			for i in 400:
+				if heavy and i == 30:
+					a.fsm.release_attack()               # as a player does it
 				await physics_frame
 				await RenderingServer.frame_post_draw
 				if a.fsm.state == ActionFSM.State.IDLE:

@@ -102,6 +102,8 @@ func _ways() -> void:
 								var d := Geometry3D.get_closest_point_to_segment(seg[e], from[e], to[e]).distance_to(seg[e])
 								asked += 1
 								over += int(d > room)
+								if d > room:
+									print("     over: %s %s %s, %.2f of the cut from %.3f, %.3f m aside where %.3f m is allowed" % [arm, dir, "heavy" if heavy else "light", part, t0, d, room])
 								if d > worst:
 									worst = d
 									at = "%s %s %s, %.2f of the cut, %.2f m aside where %.2f m is allowed" % [arm, dir, "heavy" if heavy else "light", part, d, room]
