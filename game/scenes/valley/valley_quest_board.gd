@@ -309,6 +309,25 @@ func notices(slot: int, settlement_id: int = 0) -> Array:
 	return out
 
 
+const ON_CARD := 5
+static var planted_first_five := false       # tests: as it was, the first five for ever
+
+
+## The notices the card has room for, of `rows` (notices()): what can be handed in, then what he can still take, then what he has in
+## hand. When more hang there than it holds, those that find no room take the last place in turn, a day each: a notice that stood
+## sixth stood there for its whole life and nobody ever read it (S32: "A Hall for the Sick", five days).
+func on_card(slot: int, rows := []) -> Array:
+	var all: Array = rows if not rows.is_empty() else notices(slot)
+	if planted_first_five or all.size() <= ON_CARD:
+		return all.slice(0, ON_CARD)
+	var held := func(n: Dictionary) -> bool: return bool(n["accepted"]) and not bool(n.get("ready", false))
+	var out: Array = all.filter(func(n: Dictionary) -> bool: return not held.call(n))
+	if out.size() > ON_CARD:
+		var rest: Array = out.slice(ON_CARD - 1)
+		out = out.slice(0, ON_CARD - 1) + [rest[posmod(int(session.chronicle.call(&"get_tick")) / TICKS_PER_DAY, rest.size())]]
+	return out + all.filter(held).slice(0, ON_CARD - out.size())
+
+
 ## Does a notice that hangs here now tell of a shortage or a famine?
 func shows_hunger() -> bool:
 	var sid := int(session.active_settlement_id) if session != null else 0
