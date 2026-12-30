@@ -8,7 +8,7 @@ extends SceneTree
 ##   SE6  no second castle in the town: palace, citadel and keep stand in the seat or nowhere
 ##   SE7  a town that is no capital, and a country without seats, is laid as it was to the last house
 ##   planted: a wall with a gap, a wall without its gate, a house before the gate, arms inside a house, and rules without seats are all seen
-##   godot --headless --path game --script res://world/settlement/tests/test_seats.gd [-- part=0..3] [seed=1]     (three peoples a part)
+##   godot --headless --path game --script res://world/settlement/tests/test_seats.gd [-- part=0..3] [seed=1] [rev=3]     (three peoples a part; rev: the number of the country)
 
 const D := preload("res://world/region/region_design.gd")
 const Lab := preload("res://world/settlement/tools/town_lab.gd")
@@ -17,6 +17,7 @@ const M := 0.5                          # the walked grid
 const OUT := 9.0                        # metres of ground round the seat that belong to the walk
 
 var fails := 0
+static var rev := RegionSwitch.GROUNDED
 
 
 func _ok(id: String, ok: bool, what: String, detail := "") -> void:
@@ -32,8 +33,8 @@ static func laid(bel: ValleyLandscapeBuilder, s: int, places: Array, seats: bool
 	SettlementPlanner.tool_facts = places.map(func(p: String) -> Dictionary: return Lab.facts_of(p))
 	SeatPlan.tool_on = seats
 	var d := RegionDesign.new()
-	d.country_rev = RegionSwitch.GROUNDED
-	d.setup(bel, s, D.make_plan(s, [], 0, {}, "?", RegionSwitch.GROUNDED), true)
+	d.country_rev = rev
+	d.setup(bel, s, D.make_plan(s, [], 0, {}, "?", rev), true)
 	SeatPlan.tool_on = false
 	return d.settlement_recs.filter(func(r: Dictionary) -> bool: return r.has("tier") and String(r["tier"]) in ["capital", "town"])
 
@@ -60,8 +61,8 @@ class Walk:
 		for b: Dictionary in rec["buildings"]:
 			if String(b.get("compound", "")) == SeatPlan.ID:
 				_put(b["pos"], SettlementPlanner.in_world(b, Vector2(0, 1)), SettlementPlanner.own_half(b) + Vector2(0.2, 0.2), 1)
-		for w: Dictionary in rec["walls"]:
-			if String(w["side"]) == "ward" and not bool(w["gate"]):
+		for w: Dictionary in seat["walls"]:
+			if not bool(w["gate"]):
 				var tower := not is_equal_approx(float(w["sx"]), 1.0) or String(w["type"]).contains("wall") and not String(w["type"]).contains("tower")
 				_put(w["pos"], w["dir"], Vector2(4.0 * float(w["sx"]) + 0.3, 0.5) if tower or String(w["type"]) == "palisade" else Vector2(0.6, 0.6), 2)
 
@@ -105,6 +106,15 @@ class Walk:
 					todo.append(n)
 		return seen
 
+	## Its plan in letters: H a house, # a wall, . where one comes to, a blank where nobody does.
+	func drawn(seen: PackedByteArray) -> String:
+		var out := ""
+		for j in range(0, ny, 2):
+			for i in nx:
+				out += "H" if full[j * nx + i] == 1 else "#" if full[j * nx + i] == 2 else "." if seen[j * nx + i] == 1 else " "
+			out += "\n"
+		return out
+
 	func near(seen: PackedByteArray, p: Vector2, m: float) -> bool:
 		var k := int(ceil(m / M))
 		for i in range(-k, k + 1):
@@ -146,7 +156,8 @@ static func faults(rec: Dictionary, r: Dictionary) -> Array:
 		if not w.near(seen, door, 0.75):
 			out.append(["SE3", "%s: no way to the door of %s" % [people, b["type"]]])
 	if not (rule["ring"] as Array).is_empty() and (rule.get("open", []) as Array).is_empty():
-		var hall: Dictionary = mine.filter(func(b: Dictionary) -> bool: return b["id"] == (seat["serves"] as Dictionary).get("rule", ""))[0] if not mine.is_empty() else {}
+		var halls := mine.filter(func(b: Dictionary) -> bool: return b["id"] == (seat["serves"] as Dictionary).get("rule", ""))
+		var hall: Dictionary = halls[0] if not halls.is_empty() else {}
 		if not hall.is_empty():
 			var door2: Vector2 = (hall["pos"] as Vector2) + SettlementPlanner.in_world(hall, Vector2(0, 1)) * (SettlementPlanner.own_half(hall).y + 0.7)
 			if w.near(w.reach(front, seat["gates"]), door2, 0.75):
@@ -172,15 +183,20 @@ func _run() -> void:
 	var some: Array = PEOPLES
 	var s := 1
 	var part := -1
+	var draw := OS.get_cmdline_user_args().has("draw=1")      # each seat in letters, its gates shut
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("part="):
 			part = a.get_slice("=", 1).to_int()
 			some = PEOPLES.slice(part * 3, part * 3 + 3)
 		if a.begins_with("seed="):
 			s = a.get_slice("=", 1).to_int()
+		if a.begins_with("rev="):
+			rev = a.get_slice("=", 1).to_int()
 	var bel := ValleyLandscapeBuilder.new()
 	bel.prepare(s)
-	var r := SeatPlan.laid_over(SettlementPlanner.shaped_rules())
+	var of := RegionDesign.new()
+	of.country_rev = rev
+	var r := SeatPlan.laid_over(SettlementPlanner.rules_of(of))
 	var bad: Array = []
 	var n := 0
 	var kept := {}
@@ -193,9 +209,13 @@ func _run() -> void:
 			print("  %s: %d houses, seat %s, misses %s" % [rec["culture"], (rec["buildings"] as Array).size(), str(seat.get("rect", "none")), str(rec["misses"])])
 			bad.append_array(f)
 			kept[String(rec["culture"])] = rec
+			if draw and not seat.is_empty():
+				var w := Walk.new(rec, seat)
+				var half: Array = SeatPlan.of(r, String(rec["culture"]))["half"]
+				print(w.drawn(w.reach((seat["rect"] as Rect2).get_center() + SettlementPlanner.SitePlan.turn(int(seat["rot"]), Vector2(0.0, float(half[1]) + 3.0)), seat["gates"])))
 	for row: String in ["SE1", "SE2", "SE3", "SE4", "SE6"]:
-		var of := bad.filter(func(f: Array) -> bool: return f[0] == row).map(func(f: Array) -> String: return f[1])
-		_ok(row, of.is_empty() and n == some.size(), "%d of %d seats" % [n, some.size()], "; ".join(PackedStringArray(of)))
+		var those := bad.filter(func(f: Array) -> bool: return f[0] == row).map(func(f: Array) -> String: return f[1])
+		_ok(row, those.is_empty() and n == some.size(), "%d of %d seats" % [n, some.size()], "; ".join(PackedStringArray(those)))
 	var lines := {}
 	for p: String in SeatPlan.table()["seats"]:
 		var row2: Dictionary = SeatPlan.table()["seats"][p]
@@ -214,21 +234,22 @@ func _run() -> void:
 
 func _planted(kept: Dictionary, r: Dictionary) -> void:
 	var rec: Dictionary = {}
-	for p: String in kept:                             # one with a whole ring
-		if rec.is_empty() and not seat_of(kept[p]).is_empty() and not (SeatPlan.of(r, p)["ring"] as Array).is_empty() and (SeatPlan.of(r, p).get("open", []) as Array).is_empty():
+	for p: String in kept:                             # one with a whole ring, and one ring only
+		if rec.is_empty() and not seat_of(kept[p]).is_empty() and not SeatPlan.of(r, p).has("inner") and not (SeatPlan.of(r, p)["ring"] as Array).is_empty() and (SeatPlan.of(r, p).get("open", []) as Array).is_empty():
 			rec = kept[p]
 	if rec.is_empty():
 		_ok("planted", false, "no seat to plant a fault in")
 		return
+	_ok("planted", faults(rec, r).is_empty(), "the seat they are planted in has none of its own", str(faults(rec, r)))
 	var says := func(x: Dictionary, row: String) -> bool: return faults(x, r).any(func(f: Array) -> bool: return f[0] == row)
 	var gap := rec.duplicate(true)
-	var runs: Array = (gap["walls"] as Array).filter(func(w: Dictionary) -> bool: return String(w["side"]) == "ward" and not bool(w["gate"]) and w["dir"] != SettlementPlanner.SitePlan.turn(int(seat_of(rec)["rot"]), Vector2(0, 1)))
+	var runs: Array = (seat_of(gap)["walls"] as Array).filter(func(w: Dictionary) -> bool: return not bool(w["gate"]) and w["dir"] != SettlementPlanner.SitePlan.turn(int(seat_of(rec)["rot"]), Vector2(0, 1)))
 	for w: Dictionary in runs.slice(0, 3):
-		(gap["walls"] as Array).erase(w)
+		(seat_of(gap)["walls"] as Array).erase(w)
 	_ok("planted", says.call(gap, "SE3"), "a gap in the wall is seen")
 	var shut := rec.duplicate(true)
 	for g: Array in seat_of(shut)["gates"]:
-		(shut["walls"] as Array).append({"type": "curtain_wall", "pos": g[0], "dir": g[1], "sx": 1.2, "side": "ward", "gate": false})      # theme-lint: ok (id of a building type)
+		(seat_of(shut)["walls"] as Array).append({"type": "curtain_wall", "pos": g[0], "dir": g[1], "sx": 1.2, "side": "ward", "gate": false})      # theme-lint: ok (id of a building type)
 	_ok("planted", says.call(shut, "SE3"), "a wall across the gates is seen")
 	var arms := rec.duplicate(true)
 	var hall: Dictionary = (arms["buildings"] as Array).filter(func(b: Dictionary) -> bool: return String(b.get("compound", "")) == SeatPlan.ID)[0]

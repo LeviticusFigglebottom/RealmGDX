@@ -2378,15 +2378,17 @@ class Build:
 
 	## A seat's own line of wall (SeatPlan.spans), corner by corner: runs of about 8 m, its gates, a tower at each corner.
 	func _ring_ward(rule: Dictionary, ring: Dictionary, p: Vector2, rot: int, y: float, cp: Dictionary) -> void:
-		var id := 9000 + wall_recs.size()
 		if not cp.has("gates"):
 			cp["gates"] = []
+			cp["walls"] = []
+		var own: Array = cp["walls"]                   # (the town's own ring is told in the record's walls: this one with its seat)
+		var id := 9000 + own.size()
 		for sp: Array in SeatPlan.spans(ring, 7.4):
 			var out_l: Vector2 = sp[1]
 			var mid: Vector2 = sp[0]
 			if bool(sp[3]):
 				var gp := p + SitePlan.turn(rot, mid)
-				wall_part(String(rule["gate"]), "town", gp, SitePlan.turn(rot, out_l), 1.0, 4.0, true, "ward", wall_recs, id, [], y)
+				wall_part(String(rule["gate"]), "town", gp, SitePlan.turn(rot, out_l), 1.0, 4.0, true, "ward", own, id, [], y)
 				(cp["gates"] as Array).append([gp, SitePlan.turn(rot, out_l)])
 				id += 1
 				continue
@@ -2394,12 +2396,12 @@ class Build:
 			var n := maxi(1, int(round(float(sp[2]) / 8.0)))
 			var run := float(sp[2]) / float(n)
 			for k in n:
-				wall_part(String(rule["wall"]), "plain", p + SitePlan.turn(rot, mid + along * run * (float(k) + 0.5 - float(n) * 0.5)), SitePlan.turn(rot, out_l), run / 8.0, 4.0, false, "ward", wall_recs, id, [4.0, 1.6], y)
+				wall_part(String(rule["wall"]), "plain", p + SitePlan.turn(rot, mid + along * run * (float(k) + 0.5 - float(n) * 0.5)), SitePlan.turn(rot, out_l), run / 8.0, 4.0, false, "ward", own, id, [4.0, 1.6], y)
 				id += 1
 		if String(rule.get("tower", "")) != "":
 			for q: Array in ring.get("ring", []):
 				var cn := Vector2(float(q[0]), float(q[1]))
-				wall_part(String(rule["tower"]), "", p + SitePlan.turn(rot, cn), SitePlan.turn(rot, Vector2(0, 1 if cn.y > 0.0 else -1)), 1.0, 4.0, false, "ward", wall_recs, id, [], y)
+				wall_part(String(rule["tower"]), "", p + SitePlan.turn(rot, cn), SitePlan.turn(rot, Vector2(0, 1 if cn.y > 0.0 else -1)), 1.0, 4.0, false, "ward", own, id, [], y)
 				id += 1
 
 	## What the record of a place says of its seat: who serves in which house, where the arms hang, its gates.
@@ -2414,7 +2416,7 @@ class Build:
 				if String(bd.get("compound", "")) == String(cp["id"]) and String(bd["type"]) == String(rule["serves"][k]):
 					serves[k] = bd["id"]
 					break
-		out.merge({"seat": String(style["culture"]), "serves": serves, "gates": cp.get("gates", []), "y": cp.get("y", 0.0),
+		out.merge({"seat": String(style["culture"]), "serves": serves, "gates": cp.get("gates", []), "walls": cp.get("walls", []), "y": cp.get("y", 0.0),
 			"arms": (rule["arms"] as Array).map(func(a: Array) -> Array: return [(cp["pos"] as Vector2) + SitePlan.turn(int(cp["rot"]), Vector2(float(a[0]), float(a[1]))), (int(cp["rot"]) + int(a[2])) & 3])})
 		return out
 
