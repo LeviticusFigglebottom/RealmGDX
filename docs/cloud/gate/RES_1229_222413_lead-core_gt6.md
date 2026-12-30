@@ -1,6 +1,6 @@
 # Result 1229_222413_lead-core_gt6 (part, 2 to come, by GT6)
 - branch: claude/cloud-z-r29 @ 6cde8006; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **116 pass, 24 red, 2 to come**; SCRIPT ERROR lines: 18; leak or orphan lines: 26
+- **117 pass, 23 red, 2 to come**; SCRIPT ERROR lines: 18; leak or orphan lines: 26
 
 <!--reds-->
 **Reds, each as it comes** (GT6 may push only to RES pages and its own status page, so they stand here and not in INBOX_Z):
@@ -172,7 +172,7 @@ Row 4, shortcut_clash_lint check (Python): pass, 0 errors.
 | test_siege_own_town (old_build) | 86ae5988 | **FAIL** rc=1 | 425 | 5.0 | 0 |
 | test_town_blessing_live (again) | 6cde8006 | **FAIL** rc=1 | 309 | 5.2 | 0 |
 | test_town_blessing_live (old_build) | 86ae5988 | pass | 283 | 5.1 | 0 |
-| test_town_blessing_live (PROBE) | 6cde8006 | **FAIL** rc=3 | 203 | 4.9 | 0 |
+| test_town_blessing_live (ten_commits) | fed5ee5c | pass | 287 | 5.1 | 0 |
 
 **test_kin_greets_refused** @ 6cde8006 (rc=1, 372 s)
 ```
@@ -351,26 +351,4 @@ FAIL [FALL] a week under its new lord: remembered still, thought the less of, an
 **test_town_blessing_live (again)** @ 6cde8006 (rc=1, 309 s)
 ```
 FAIL BT3p the temple's prayer is off that day; planted: asked for directly it is refused, no money taken
-```
-
-**test_town_blessing_live (PROBE)** @ 6cde8006 (rc=3, 203 s)
-```
-... last lines:
-region settlement hamlet_2 "Belunford" at (620, 40): timber, street round timber_yard, 28 buildings, fenfolk, deepwood
-region settlement hamlet_3 "Beliawyn" at (-500, -520): iron, street round forge_yard, 25 buildings, fenfolk, pine_upland
-PASS BT0 Title -> New Journey -> Begin Journey by the buttons boots the valley  [{ "new_game_button": true, "experience_button": true, "begin_button": true, "ok": true }]
-PASS BT1 without a prayer: no blessing on the card; 28.8 wind a second  [Who is here: a pilgrim kneeling, lips moving | State: tended | Your purse: 250]
-region settlement hamlet_1 "Halafell" at (220, -600): fish, strand round well_square, 66 buildings, fenfolk, lakeland
-region settlement hamlet_2 "Belunford" at (620, 40): timber, street round timber_yard, 28 buildings, fenfolk, deepwood
-region settlement hamlet_3 "Beliawyn" at (-500, -520): iron, street round forge_yard, 25 buildings, fenfolk, pine_upland
-PAIR wind back in a second: 28.80 without, 33.12 with the road's blessing (+15.0%)
-PASS BT2 a prayer at the wayside shrine gives a blessing with an end, on the card and on the HUD  [A little roofed shrine with a lamp that someone keeps lit. Travellers leave a copper and a prayer for the road. Between the step and the wall something shines: a pilgrim's badge, lost by a person who will have looked for it here first. Something in your chest unknots. The road's breath: your wind comes back 15% faster, until 03:13 tomorrow. You learn of the windmill, about 70 m south-east of here. It is on your map now. | Who is here: a pilgrim kneeling, lips moving | State: tended | Your blessin
-PASS BT2b the wind comes back faster by its number  [28.80 -> 33.12, wanted +15%]
-PASS BT3 again the same day: words, no blessing  [A little roofed shrine with a lamp that someone keeps lit. Travellers leave a copper and a prayer for the road. You have had your blessing for today. Come back tomorrow.]
-GT6PROBE opened false hint [] pressed false forced { "ok": false, "text": "" } purse 250 -> 250 at 15.32 h; card {"body":"The Harvest Home Fair is in 2 days: traders with things seen on no other day, arrows at the butts and wrestling in the ring.\n\n\"Half the shelf went up with the street. I sell what I saved.\"","choices":[{"enabled":true,"hint":"See what is for sale.","id":"buy","text":"Buy"},{"enabled":true,"hint":"Offer your goods.","id":"sell","text":"Sell"},{"enabled":true,"harm":false,"hint":"A game of nerve: win and the keeper knocks a tenth off all day; push too hard and they cool.",
-```
-
-test_town_blessing_live (PROBE) @ 6cde8006, lines asked for:
-```
-GT6PROBE opened false hint [] pressed false forced { "ok": false, "text": "" } purse 250 -> 250 at 15.32 h; card {"body":"The Harvest Home Fair is in 2 days: traders with things seen on no other day, arrows at the butts and wrestling in the ring.\n\n\"Half the shelf went up with the street. I sell what I saved.\"","choices":[{"enabled":true,"hint":"See what is for sale.","id":"buy","text":"Buy"},{"enabled":true,"hint":"Offer your goods.","id":"sell","text":"Sell"},{"enabled":true,"harm":false,"hint":"A game of nerve: win and the keeper knocks a tenth off all day; push too hard and they cool.","id":"act:haggle","text":"Haggle over the price of salt"},{"enabled":true,"harm":false,"hint":"The shop hears everything that comes up the road.","id":"act:gossip","text":"Lean on the counter and listen"},{"enabled":true,"harm":false,"hint":"Sweep, carry, stack. A few coppers and a better name. Takes an hour.","id":"act:odd_job","text":"Ask for an odd job (an hour's carrying)"},{"enabled":true,"harm":true,"hint":"Easier when the shop is busy. Get caught and the whole town hears.","id":"act:lift","text":"Pocket something from the shelf"},{"enabled":true,"hint":"What is cheap here, and who wants it.","id":"board:trade","text":"What sells where"},{"enabled":false,"hint":"Hard times: Kenric Cobb would part with it cheaply.","id":"own:buy:valley:general_shop","text":"Ask to buy the business (903 coppers)"},{"enabled":true,"hint":"Kenric Cobb keeps the walls, you keep the takings. 4 weeks paid now, then 19 a week out of the till.","id":"own:lease:valley:general_shop","text":"Ask to run it on lease (76 co
 ```
