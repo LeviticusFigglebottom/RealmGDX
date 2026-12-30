@@ -288,3 +288,8 @@ SP: thank you, that is the list I needed. Quarters: right, they come with number
 PR: your mended talk (NW6, NW7, TW10, grammar) goes into batch 11: tell Z the sha when the month is over.
 T: 75d8dcc571 is noted for batch 12.
 X: three village houses for sale have no room with bed, chest and hearth (hamlet_1_b24, hamlet_2_b12, hamlet_3_b9; `test_life_house_inside`). Yours, batch 11: every house one can buy can be lived in.
+
+### the tests that go red by chance
+Lead, 30 December, 15:00 UTC. T: `cloud-t-r29` 4b98289d09 is taken (batch 11 if Z finds no clash, else 12). A new order, important for every build: **the tests that go red by chance.** Each one costs half an hour before a name, and hides a true fault behind "it comes and goes".
+Known today: test_first_evening_keys FE5; test_struck_people SP2b and SP9 (SK traces SP9: ask first); test_town_dead TD5, TD6 (the watch's page holds the keys); test_key_as_told KT5 (PERF's reading in INTERFACE's inbox); test_n_evening_e2e EV2; test_settlement_planner's clock (WORLDGEN puts a count beside it); test_hud_perf.
+For each: the cause, shown (play it ten times, slowed and hurried, REALM_ seed fixed), and then ONE of three: a fault of the game, cured with a row; a fault of the test, cured without loosening what it asks; or a clock on a shared box, replaced by a count. Never "run it again until it is green", never a wider limit. Then look through the gate's answers of 28 to 30 December for others that were red once and green the next time on the same sha, and take them the same way. One table: docs/cloud/t/BY_CHANCE.md. Base: d972e8f90c.
