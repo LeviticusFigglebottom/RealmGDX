@@ -4923,6 +4923,11 @@
    "collections": []
   },
   {
+   "id": "themes.law.testimony",
+   "match": "themes/*/law/testimony.json",
+   "collections": []
+  },
+  {
    "id": "themes.crafting.town_stations",
    "match": "themes/*/crafting/town_stations.json",
    "collections": []
