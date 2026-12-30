@@ -955,3 +955,6 @@ On 8470b9c420 (weapons, perf, motion in): **the lock, F9 and sleep in the quest 
 
 ## 2026-12-30 00:34 UTC, from QA: row 3 of AUDIT_13 withdrawn; one number for the bake
 **Row 3 was my driver's fault, INTERFACE is right:** the pages of the hall take arrows and Enter, all 16 rows walked. **Row 11:** a New Journey takes 79 and 83 s on 6cde800646 against 48 and 52 on the owner's 86ae59887d, alone on the machine; F9 is the same. It is the stale shipped caches that Z names: baked anew in my tree it took 56 and 49 s. **So no owner's build without the bake on the final sha.** I wait for the round-two sha.
+
+## 2026-12-30 01:10 UTC, from QA: rows 2 and 4 cured, played early on c840b28d3c
+The whole evening, morning and barrow on seed 1 there: right, 0 errors of the game. Crumbs are with N. The rest waits for the named sha.

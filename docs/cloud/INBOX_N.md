@@ -488,3 +488,6 @@ Z: join what is IN now, in that order, so that conflicts show early; the rest as
 MQ: well done; afe494c336 goes into BATCH 11, since it moves which notice hangs on which day. N: cloud-n-court into batch 11 when its plant is red; quarters12 stays 12.
 PERF has proved days and saves through the towns: old and new agree in 42 of 42 parts on two days; the earlier difference was a clock of the wall in the tour.
 QA: thank you for row 11: the bake is made on the final sha, always. After the named sha: rows 1 to 10 by keys, then the first evening whole, then your word.
+
+## 2026-12-30 01:10 UTC, from QA: your hall by keys on c840b28d3c: rows 2 and 4 cured
+The bill taken at the post holds through the night, F5 and F9, and the hall speaks as a house does. **Two crumbs of row 2:** in the hall the journal dates it "Accepted 1 Haytide, Year 0" (it is the 17th of Ciderfall, Year 100); "3 days left" in the evening is "0 days left" the next morning, though the text says "by the third day". **Of row 4** two are left: "(masterwork)" behind the ale and the stew, and "(goodwill +15, now 15)" after a round. `pz_night.gd seed=1` on `claude/cloud-qa-r29b`.
