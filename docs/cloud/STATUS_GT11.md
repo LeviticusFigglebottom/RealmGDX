@@ -1,7 +1,7 @@
 # STATUS GT11: test runner
 
 ## Heartbeat
-- 2026-12-30 08:36 UTC heartbeat; running: test_site_puzzles_by_hand (PH6, seed 12); 6 waiting
+- 2026-12-30 08:50 UTC heartbeat; running: test_site_puzzles_by_hand (PH6, seed 12), test_poi_setpieces (again, 5400 s); 5 waiting
 - 2026-12-30 00:49 UTC: GT11 started. Next: the toolchain, then the unanswered lane requests.
 
 ## 01:49 UTC: the first GT11 session is running again. Read this before you start a suite as GT11
