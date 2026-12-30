@@ -1,3 +1,2 @@
-# Result 1230_085504_worldgen_part5_gt4 (part)
-- branch: claude/prod-country-b11 @ a304b320
-- taken by GT4: test_horse_ground, test_culture_halls, test_culture_forms, test_rooms_audit. What is not named here is not mine, 08:57 UTC
+# Result 1230_085504_worldgen_part5_gt4 (closed)
+Replaced by 1230_090204_worldgen (7d0542fe): these go on there. Nothing had run here.
