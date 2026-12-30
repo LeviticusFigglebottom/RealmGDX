@@ -271,17 +271,20 @@ func interact_candidates(lv: Node, pos: Vector3, fwd: Vector3) -> Array:
 	var looks: Array = h["looks"]
 	var kp: Vector3 = _keeper_spot(h)["pos"] if _at_work.has(here) else Vector3.INF
 	var at_piece := false
-	var counter_m := INF                 # how far the counter is over which he looks at the keeper: what stands behind it (the smith's tub) gives way as it does
+	var counter_m := INF                 # how far the counter is over which he looks at the keeper, and how far off the middle of his view: what stands
+	var counter_off := INF               # behind it (the smith's tub) gives way as it does, unless he looks at that rather than at the counter
 	for lk: Dictionary in looks:
 		if kp.is_finite() and not planted_behind and _is_over(lv, here, lk, kp, pos, fwd):
-			counter_m = minf(counter_m, Vector2(lk["pos"].x - pos.x, lk["pos"].z - pos.z).length())
+			counter_m = Vector2(lk["pos"].x - pos.x, lk["pos"].z - pos.z).length()
+			counter_off = _off_view(lk["pos"], pos, fwd)
 	var gives_way: Array[int] = []       # pieces in his view, the keeper more so: a person is seen over what they stand behind
 	for i in looks.size():
 		var lp: Vector3 = looks[i]["pos"]
 		if absf(lp.y - pos.y) < FLOOR_H_M and Vector2(lp.x - pos.x, lp.z - pos.z).length() <= LOOK_REACH_M and look_text(here, String(looks[i]["kind"])) != "":
 			out.append({"id": "%s%s:%d" % [ID_LOOK, here, i], "piece": plain_kind(String(looks[i]["kind"])), "pos": Vector3(lp.x, pos.y, lp.z), "reach": LOOK_REACH_M, "fixed": true,
 				"bias_deg": NEAR_BIAS_DEG * (1.0 - Vector2(lp.x - pos.x, lp.z - pos.z).length() / LOOK_REACH_M)})
-			if kp.is_finite() and Vector2(lp.x - pos.x, lp.z - pos.z).length() <= counter_m and _before_keeper(lv, here, looks[i], kp, pos, fwd):
+			var hidden := Vector2(lp.x - pos.x, lp.z - pos.z).length() > counter_m and _off_view(lp, pos, fwd) > counter_off
+			if kp.is_finite() and not hidden and _before_keeper(lv, here, looks[i], kp, pos, fwd):
 				at_piece = true
 			elif kp.is_finite() and _off_view(kp, pos, fwd) <= InteractPick.LOOK_DEG and _off_view(lp, pos, fwd) <= InteractPick.LOOK_DEG:
 				gives_way.append(out.size() - 1)
