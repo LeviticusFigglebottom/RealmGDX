@@ -1,6 +1,6 @@
 # Result 1229_222413_lead-core_gt10 (part, 6 to come, by GT10)
 - branch: claude/cloud-z-r29 @ 6cde8006; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **80 suites green, 8 red at the first run, 6 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 16
+- **80 suites green, 9 red at the first run, 6 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 16
 
 2 name(s) not on the commit asked, not run.
 
@@ -123,6 +123,7 @@
 | test_keys_come_back_valley_rest | 6cde8006 | pass | 132 | 4.5 | 0 |
 | test_keys_come_back_pairs_5 | 6cde8006 | pass | 146 | 5.3 | 0 |
 | test_keys_come_back | 6cde8006 | pass | 134 | 5.5 | 0 |
+| test_rooms_kinds_2 | 6cde8006 | **FAIL** rc=1 | 150 | 3.2 | 0 |
 | test_rumours_model | 6cde8006 | pass | 36 | 3.1 | 0 |
 | test_story_claim | 6cde8006 | pass | 36 | 3.1 | 0 |
 
@@ -303,4 +304,9 @@ FAIL TP1 three arrivals, one planning, the same towns as planned there  [1 plann
 FAIL TP2 a town grown rich is planned anew at the next arrival  [1 plannings]
 FAIL TP3 replan() plans again
 RESULT town_plans 3 FAILED
+```
+
+**test_rooms_kinds_2** @ 6cde8006 (rc=1, 150 s)
+```
+  [FAIL] ROOM trading_post         1 P open 28 taken 30% uses 2 pieces 12 | way 1 | loose 1 moved [["barrel",[0,2]]] left [] # way: shop_counter_merchant 12
 ```
