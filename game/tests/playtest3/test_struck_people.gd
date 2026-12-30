@@ -256,7 +256,11 @@ func _a_fight_among_them() -> void:
 	if near.size() < 4:
 		ok("SP9", false, "four are out of doors", near.size())
 		return
-	await _before(near[0])
+	# On the open square, not where the first of them happens to stand: at (-16.2, -19.5) 11 to 17 blows of 50 landed, on the square 38 to 41,
+	# before and after cloud SK's change alike (30 December, three rounds each on both).
+	LJ.stand(v, Vector3(0.0, 3.3, 4.0), Vector3(0.0, 3.3, 2.0))
+	_place(near[0], Vector3(0.0, 3.3, 2.75))
+	await _physics(4)
 	var hero := v.player_actor.global_position
 	var to: Vector3 = (near[0].pos - hero)
 	to.y = 0.0
