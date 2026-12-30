@@ -33,6 +33,7 @@ var _swing := -1
 var _accum := 0.0
 var _at := Vector3.INF                    # where he stood when he was last posed
 var _hands := 1
+var _act_s := 0.0                         # seconds in the clip he is in
 
 
 static func rows() -> Dictionary:
@@ -213,6 +214,7 @@ func show(xf: Transform3D, clip: String, phase: float, lands: float, dt: float, 
 	var base := clip.trim_suffix("2") if clip != "reassemble" else clip
 	var was := _clip
 	_clip = clip
+	_act_s = _act_s + step if was == clip else 0.0
 	anim.speed = mps / maxf(k, 0.1) if base in ["walk", "run"] else 0.0
 	anim.local_vel = _way(xf, step) * anim.speed
 	anim.heading = atan2(xf.basis.z.x, xf.basis.z.z)       # he steps round where he stands (RigAnimator._turn_round)
@@ -264,6 +266,10 @@ func show(xf: Transform3D, clip: String, phase: float, lands: float, dt: float, 
 				var l := xf.basis.inverse() * from if from != Vector3.ZERO else Vector3(0, 0, -1)
 				anim.hit_react(l, 0.8)
 	var pose := anim.evaluate(step)
+	if PersonActs.has(base):
+		var ph := clampf(phase, 0.0, 1.0)
+		PersonActs.lay(pose, StringName(base), ph, _act_s)
+		rig.transform = PersonActs.placed(rig.transform, StringName(base), ph)
 	rig.set_pose(pose)
 	rig.set_thrust_grip(anim.thrust_grip)
 

@@ -647,7 +647,7 @@ func evaluate(dt: float) -> Dictionary:
 		out[&"aim"] = Vector3(aim_off.x, aim_off.y, aim_w)
 		if weapon_stance == &"bow_draw" and shooter == &"":
 			# The bow itself wavers about the mark: the aim takes every tremble of the arms out again (RigAim.turn).
-			var sway := bow_shake() * bow_strain() * BOW_SWAY
+			var sway := bow_shake() * maxf(bow_strain() - 0.6, 0.0) * 2.5 * BOW_SWAY      # (a fresh man's bow lies still on the mark)
 			out[&"aim"] += Vector3(sway.x, sway.y, 0.0)
 		_aim_from_the_hips(out)
 	return out
