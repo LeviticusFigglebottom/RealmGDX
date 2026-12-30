@@ -1,6 +1,6 @@
-# Result 1230_idle_z-r29-tip-48c5fc53_gt10 (part, 1 to come, by GT10)
+# Result 1230_idle_z-r29-tip-48c5fc53_gt10 (complete, by GT10)
 - branch: claude/cloud-z-r29 @ 48c5fc53; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 suites green, 11 red at the first run, 1 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 16
+- **2 suites green, 12 red at the first run, 0 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 17
 
 **Nobody asked for this; any request goes before it.** On the tip of claude/cloud-z-r29, 48c5fc5382, for the open questions of STATUS_Z and the lead (13:48 UTC): **test_struck_people five times** (is SP2b chance?), **test_sleep_frame four times** (SF1, SF1b: seed and hashes), test_every_script_loads once. When the kneeler is joined, a request for that tip goes before all of this.
 - **test_struck_people: green five times of five**, SP2b with Odile Vane each time ("begs", true). With Z's green runs: the red on ca5d25eadb looks like chance.
@@ -31,6 +31,7 @@
 | test_gt10_sleep_snap (copy_6) | 48c5fc53 | **FAIL** rc=1 | 221 | 4.9 | 0 |
 | test_gt10_sleep_idle (copy_1) | 48c5fc53 | **FAIL** rc=1 | 229 | 4.8 | 0 |
 | test_gt10_sleep_phase (copy_1) | 48c5fc53 | **FAIL** rc=1 | 219 | 4.9 | 0 |
+| test_gt10_sleep_phase2 (copy_1) | 48c5fc53 | **FAIL** rc=1 | 223 | 4.9 | 0 |
 
 test_struck_people (probe_1) @ 48c5fc53, lines asked for:
 ```
@@ -277,5 +278,32 @@ GT10 snapshot 4230_06.sav: true hash 0x9ffa421f40626469 events 1376
 GT10 road weather told at 2878381
 GT10 life 1: the next look at the weather comes 1.75 s after the jump to ten
 GT10 snapshot 4230_07.sav: true hash 0xc57438fe3d153018 events 1376
+GT10 road weather told at 2878381
+```
+
+**test_gt10_sleep_phase2 (copy_1)** @ 48c5fc53 (rc=1, 223 s)
+```
+FAIL SF1 sleeps and a wait behind the card leave the world the single call leaves  [2: { "hash": "0x9ffa421f40626469", "tick": 2878980, "purse": 609, "people": 4112562445, "rests": 3, "hp": 100.0 } WANT { "hash": "0x9ffa421f40626469", "tick": 2878980, "purse": 609, "people": 3382736733, "rests": 3, "hp": 100.0 }; 3: { "hash": "0xc57438fe3d153018", "tick": 2879640, "purse": 609, "people": 4294678942, "rests": 3, "hp": 100.0 } WANT { "hash": "0x467ae27a7a4bd623", "tick": 2879640, "purse": 609, "people": 4294678942, "rests": 3, "hp": 100.0 }]
+```
+
+test_gt10_sleep_phase2 (copy_1) @ 48c5fc53, lines asked for:
+```
+GT10 snapshot 7869_00.sav: true hash 0xc09b555d6a06b525 events 1327
+GT10 road weather told at 2875141
+GT10 snapshot 7869_01.sav: true hash 0x524f5876e12ffca7 events 1372
+GT10 road weather told at 2876941
+GT10 snapshot 7869_02.sav: true hash 0x9ffa421f40626469 events 1376
+GT10 road weather told at 2878381
+GT10 life 0: the next look at the weather comes 0.25 s after the jump to ten
+GT10 snapshot 7869_03.sav: true hash 0x467ae27a7a4bd623 events 1376
+GT10 road weather told at 2879161
+GT10 snapshot 7869_04.sav: true hash 0xc09b555d6a06b525 events 1327
+GT10 road weather told at 2875141
+GT10 snapshot 7869_05.sav: true hash 0x524f5876e12ffca7 events 1372
+GT10 road weather told at 2876941
+GT10 snapshot 7869_06.sav: true hash 0x9ffa421f40626469 events 1376
+GT10 road weather told at 2878381
+GT10 life 1: the next look at the weather comes 3.25 s after the jump to ten
+GT10 snapshot 7869_07.sav: true hash 0xc57438fe3d153018 events 1376
 GT10 road weather told at 2878381
 ```
