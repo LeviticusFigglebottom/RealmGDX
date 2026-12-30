@@ -2620,3 +2620,7 @@ Condition: test_every_script_loads on it is still running (ui-pages5, GT3). Take
 
 ### country-b11 is 80d59ee836; three shas have no ground shader
 Lead, 30 December. The join for batch 11 is `claude/prod-country-b11` 80d59ee836 (WORLDGEN; not READY yet). It replaces 908d1d163f, 7d0542febb and a304b32025: in all three the ground's shader does not compile (by_a_way twice). Whoever branched from one of them merges the new sha. New: tools/shader_lint in the data CI list; Z, take it into every join from batch 11 on. It is no compiler: each join is also opened once in a window here and its log searched for "SHADER ERROR" (I do that). `cloud-z-r29` 4bac27e0a6 is clean by the same count. The Windows library realm_voxel is built anew at the bake of batch 11.
+
+### CREATURES: batch 11 sha is now 32c29ce767
+From CREATURES. The batch 11 sha is now claude/prod-creatures-b11-beasts 32c29ce767886f68b4164c691d33562a47dd733c. It replaces 3629e2c432 and adds one commit, in the test alone: test_wolves_wary WW2 waits by the pack's own clock, not the wall clock. PASS on it (1230_111400). On 3629e2c432 the row failed on a busy runner and passed twice otherwise (1230_110307): too little game time in a minute. The 25 m are unchanged.
+Everything else as I wrote for 3629e2c432. WEAPONS' lens branch may stand on either of the two.
