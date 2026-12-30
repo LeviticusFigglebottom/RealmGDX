@@ -384,6 +384,23 @@ func _run() -> void:
 	var bad_v := v.duplicate()
 	bad_v["view_cone_deg"] = 0.0
 	_pair("RL14", "in sight: ahead within hide_m; not behind, not far", sight_ok, RoadLifeView.in_sight(bad_v, eye, fwd, Vector3(10, 0, 40)))
+	# A party comes into being forty metres before him: it has no body in that frame nor in any later one until he looks away, and has it then.
+	# Planted: a party that was there when he came is seen at once.
+	var watched := RoadLifeView.new()
+	watched._v = v
+	var newcomer := {"sid": "new", "pos": Vector3(0, 0, 40), "people": 0}
+	var there := {"sid": "old", "pos": Vector3(5, 0, 40), "people": 0}
+	watched.update(0.1, [there], eye, fwd)
+	var stood := watched._bodies.has("old")
+	var seen := 0
+	for _i in 10:
+		watched.update(0.1, [there, newcomer], eye, fwd)
+		seen += 1 if watched._bodies.has("new") else 0
+	var waited := watched.waits("new")
+	watched.update(0.1, [there, newcomer], eye, -fwd)
+	_gate("RL14b", seen == 0 and waited and stood and watched._bodies.has("new") and not watched.waits("new"),
+		"who comes into being in plain sight waits for as long as he looks there", "seen in %d frames of 10, there when he came: %s, once he looked away: %s" % [seen, stood, watched._bodies.has("new")])
+	watched.free()
 	var many: Array = []
 	for i in 30:
 		many.append({"sid": "p%d" % i, "pos": Vector3(float(i), 0, 10), "people": 3, "animals": 4, "rides": i % 5 == 0})

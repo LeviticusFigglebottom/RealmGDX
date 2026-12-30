@@ -106,8 +106,12 @@ func _pass(minutes: int) -> void:
 	(v.living_clock as LivingClock).flush_jobs()
 	rl._facts_t = -INF
 	rl._t_acc = 1.0
-	for _i in 3:
-		await physics_frame
+	# Until the roads have been read anew. Frames of physics are no count of that: after the long frame these hours take the engine runs up to
+	# four of them in one go, before any node has had its turn, and the parties would be yesterday's beside today's Chronicle.
+	for _i in 600:
+		if rl._facts_t > -INF:
+			break
+		await process_frame
 
 
 func _minute() -> int:

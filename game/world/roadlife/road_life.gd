@@ -109,7 +109,7 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 		if not e.is_empty() and String(e.get("state", "")) == "waiting" and Vector2((e["pos"] as Vector3).x - pos.x, (e["pos"] as Vector3).z - pos.z).length() < 8.0:
 			return out
 	for p: Dictionary in _near:
-		if String(p.get("state", "")) == "flee":
+		if String(p.get("state", "")) == "flee" or view != null and is_instance_valid(view) and view.waits(String(p["sid"])):
 			continue
 		var bp := _body_pos(p)
 		if Vector2(bp.x - pos.x, bp.z - pos.z).length() <= reach + 0.5:

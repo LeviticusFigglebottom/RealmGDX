@@ -7,13 +7,39 @@ extends SceneTree
 ##     over a sweep of seeds;
 ##   4 the settlement settings are obeyed: settlement.density (how many), rural_spread (how spread), max_wealth,
 ##     identity_strength 0 (no chaos: still valid), a Chronicle culture (the buildings' style follows it);
-##   5 cost: the planner's main-thread time per settlement.
+##   5 cost: the work of one settlement, counted (how often the planner reads the ground, how many spots it tries for a
+##     house). The same on every machine. Its milliseconds are printed beside it and judged by nobody: they are the box's.
 ## godot --headless --path game --script res://world/settlement/tests/test_settlement_planner.gd
 
 const D := preload("res://world/region/region_design.gd")
 const SEEDS: Array[int] = [1, 2, 3, 4, 5, 6, 7, 8]
 const MIN_FORM_DISTANCE := 1.5
+const MOST_READS := 1.0
+const MOST_TRIED := 1.0
 const PEOPLES: Array[String] = ["hearthfolk", "imperial", "fenfolk", "clanfolk", "fjordfolk", "wellfolk", "forgefolk", "hedgefolk", "canopy_kin", "steppe_riders"]
+
+## The country as the planner asks for it, with a count of the asking.
+class CountedDesign:
+	extends RegionDesign
+	var reads := 0
+	var rough := false                     # the planted fault: no plot is level enough, so every frontage is tried to its end
+
+	func _road(x: float, z: float, o: PackedFloat64Array) -> void:
+		reads += 1
+		super(x, z, o)
+
+	func sample_height(x: float, z: float) -> float:
+		reads += 1
+		return super(x, z) + (3.0 if rough and posmod(floori(x) + floori(z), 2) == 0 else 0.0)
+
+	func water_at(x: float, z: float) -> float:
+		reads += 1
+		return super(x, z)
+
+	func _query_river_info(x: float, z: float) -> Vector2:
+		reads += 1
+		return super(x, z)
+
 
 var fails := 0
 var checks := 0
@@ -31,12 +57,29 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 
-func _design(seed_v: int, overrides := {}, knobs := {}, facts := {}) -> RegionDesign:
-	var d := RegionDesign.new()
+func _design(seed_v: int, overrides := {}, knobs := {}, facts := {}) -> CountedDesign:
+	var d := CountedDesign.new()
 	d.settlement_knobs = knobs
 	d.settlement_facts = facts
 	d.setup(bel, seed_v, D.make_plan(seed_v, [], 0, overrides), true)
 	return d
+
+
+## Plans the settlements of `d` again and says what that took: {reads, tried: a settlement's share, ms}.
+static func _work(d: CountedDesign) -> Dictionary:
+	d.sites = []
+	d.site_pads = PackedFloat64Array()
+	d.reads = 0
+	var t := Time.get_ticks_usec()
+	var recs := SettlementPlanner.plan_all(d)
+	var ms := (Time.get_ticks_usec() - t) / 1000.0
+	var tried := 0
+	for rec: Dictionary in recs:
+		tried += (rec["buildings"] as Array).size()
+		for k: String in rec["misses"]:
+			tried += int(rec["misses"][k])
+	var n := maxf(float(recs.size()), 1.0)
+	return {"reads": float(d.reads) / n, "tried": float(tried) / n, "ms": ms / n}
 
 
 static func digest(d: RegionDesign) -> String:
@@ -206,6 +249,8 @@ func _run() -> void:
 	var total_b := 0
 	var n_set := 0
 	var plan_ms := 0.0
+	var reads := 0.0
+	var tried := 0.0
 	var water_n := 0
 	var water_far := 0
 	var water_worst := 0.0
@@ -248,11 +293,11 @@ func _run() -> void:
 						water_far += 1
 			for j in range(i + 1, recs.size()):
 				min_d = minf(min_d, SettlementPlanner.form_distance(sg, recs[j]["signature"]))
-		var t1 := Time.get_ticks_usec()
-		d.sites = []
-		d.site_pads = PackedFloat64Array()
-		SettlementPlanner.plan_all(d)
-		plan_ms = maxf(plan_ms, (Time.get_ticks_usec() - t1) / 1000.0 / maxf(float(recs.size()), 1.0))
+		var w := _work(d)
+		print("     seed %d: %.0f reads of the ground and %.0f spots tried a settlement, %.1f ms" % [sv, w["reads"], w["tried"], w["ms"]])
+		plan_ms = maxf(plan_ms, w["ms"])
+		reads = maxf(reads, w["reads"])
+		tried = maxf(tried, w["tried"])
 	_ok(faults == 0, "%d settlements over seeds %s: %d faults in footprints, roads, doors, pads and reach" % [n_set, str(SEEDS), faults])
 	_ok(shared == 0 and hub_form == 0, "no two settlements of a valley share a form (%d shared), none has the hub's (%d); forms seen %s" % [shared, hub_form, str(forms)])
 	_ok(min_d >= MIN_FORM_DISTANCE, "every pair of a valley is unlike by measurement: least form distance %.2f (gate %.1f)" % [min_d, MIN_FORM_DISTANCE])
@@ -344,7 +389,11 @@ func _run() -> void:
 	_ok(bio_ok and changed > 0, "buildings follow their hamlet's biome; world.climate frozen changes %d hamlet biome(s) (%s)" % [changed, str(cold.settlement_recs.map(func(x: Dictionary) -> String: return String(x["biome"])))])
 	# ---- 5 cost
 	print("     design setup with settlements %.0f ms; planner at most %.1f ms a settlement" % [setup_ms, plan_ms])
-	_ok(plan_ms < 400.0, "the planner costs %.1f ms a settlement at load (gate 400 ms)" % plan_ms)
+	_ok(reads < MOST_READS and tried < MOST_TRIED, "the planner reads the ground at most %.0f times a settlement (gate %.0f) and tries %.0f spots (gate %.0f)" % [reads, MOST_READS, tried, MOST_TRIED])
+	d2.rough = true
+	var lost := _work(d2)
+	d2.rough = false
+	_ok(lost["reads"] >= MOST_READS or lost["tried"] >= MOST_TRIED, "planted: a planner that tries every spot of every street in vain is found (%.0f reads, %.0f spots, %.1f ms)" % [lost["reads"], lost["tried"], lost["ms"]])
 	print("SETTLEMENT PLANNER: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 	print("SUMMARY %d/%d" % [checks - fails, checks])
 	quit(0 if fails == 0 else 1)
