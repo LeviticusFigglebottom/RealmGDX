@@ -6,6 +6,7 @@
 
 **Reds, new or old**
 - **OLD** row 1077 test_n_bread_eases_e2e BE03, BE07: red again alone and on 86ae59887d, and on 8858bd92 (25 December). The stall's card never says that bread comes down, nor that a ruler's grain is on the road (the rules alone were green then): it is the game's, the words on the card.
+- **OLD** row 903 test_prop_collision, 41 of 45: the same four rows again and on 86ae59887d (SHAPE finds 18 grounded props where the test expects 16; hunters_trailhead and wildlife_tracking_blind do not open from 1.5 m beyond their use point).
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
