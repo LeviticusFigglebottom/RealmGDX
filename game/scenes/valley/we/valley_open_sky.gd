@@ -164,6 +164,17 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	_storm(lv, s, w, a, open)
 
 
+## After hours that passed behind a card (LivingValley.wake_settles): the snow on every land, before the card goes. True when
+## the clock had leapt; the next look finds it done.
+func settle_hour(lv: Node) -> bool:
+	var s := lv.get(&"session") as ValleySession
+	var w := lv.get(&"world") as ValleyWorld
+	if s == null or s.weather_sim == null or w == null or w.region == null or w.region.look == null or not _land_snow.leapt(w.region.look, s.weather_sim):
+		return false
+	_land_snow.tend(w.region.look, s.weather_sim, w.region.look.slot_ids.find(s.home_biome()), WeLandSnow.SEND_S, s.home_biome())
+	return true
+
+
 func _rest(a: RigActor) -> void:
 	heat_load = 0.0
 	pending = {}

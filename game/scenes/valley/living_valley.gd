@@ -3102,13 +3102,17 @@ var _pages_laid := true                # nothing of _pages_and_music is still to
 
 
 ## ValleyPassage asks this each frame behind its card once the wake has run: the pages' dress first, then everybody where the
-## new hour has them. True while there is more. Underground the people wait for him to come up, as their tick does.
+## new hour has them, then the lands' snow. True while there is more. Underground they wait for him to come up, as their ticks do.
 func wake_settles() -> bool:
 	if _torn_down:
 		return false
 	if not _pages_laid:
 		return true
-	return not _in_dungeon and ai_director != null and is_instance_valid(ai_director) and ai_director.settle_hour()
+	if _in_dungeon:
+		return false
+	if ai_director != null and is_instance_valid(ai_director) and ai_director.settle_hour():
+		return true
+	return ValleyLife.of(self).settle_hour(self)
 
 
 func _door_music(mood: StringName, why: String) -> void:

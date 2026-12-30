@@ -15,7 +15,7 @@ extends SceneTree
 ##   DF3  A's longest frame from the fall to 60 frames after the wake is under 0.1 s, with an autosave waiting; the
 ##        last is out of the barrow and over a midnight (the stair, the pages, the music, the day's board)
 ##   DF4  PLANTED FAULT: the same measure on B with the save let go in the wake is over it
-##   DF6  when the card goes, nothing the wake asked for is still to come (the pages' dress, the people's places). PLANTED: the
+##   DF6  when the card goes, nothing the wake asked for is still to come (the pages' dress, the people's places, the snow). PLANTED: the
 ##        card goes at once
 ##   DF5  that waiting autosave was not lost: it is written after the grace, with the defeat in it
 ## Interruptions, each in the middle of the hours (the Chronicle half way), in A:
@@ -246,7 +246,7 @@ func _defeat(after := 60) -> Dictionary:
 		if not v.last_defeat.is_empty():
 			left -= 1
 		if settled < 0 and ran and not ValleyPassage.is_running(v):
-			settled = int(v._pages_laid and not v.ai_director.clock.jumped())
+			settled = int(v._pages_laid and not v.ai_director.clock.jumped() and absi(ValleyOpenSky.of(v)._land_snow._tick - tick()) < WeLandSnow.LEAP_TICKS)
 		ran = ran or ValleyPassage.is_running(v)
 	return {"settled": settled, "ok": left == 0 and up() and not paused, "wall": worst["wall"], "cpu": worst["cpu"], "frames": n, "at": at,
 		"hours_ms": int(v.living_clock.perf_report()["max_step_usec"]) / 1000.0, "minutes": tick() - t0}
@@ -419,7 +419,7 @@ func _run() -> void:
 		_worse(worst, best)
 	_gate("DF3", ok and under(worst), "no frame of the defeat or the wake over %.0f ms" % LIMIT_MS,
 		"longest, best of up to %d: cpu %.0f ms, clock %.0f ms, an hour's step %.1f ms" % [REPEATS, worst["cpu"], worst["wall"], worst["hours"]])
-	_gate("DF6", settled.size() >= 2 and not settled.has(0) and not settled.has(-1), "when the card goes the pages are dressed and everybody stands where the new hour has them", str(settled))
+	_gate("DF6", settled.size() >= 2 and not settled.has(0) and not settled.has(-1), "when the card goes the pages are dressed, everybody stands where the new hour has them and the snow lies as it does then", str(settled))
 	planted["hours"] = 0.0
 	_gate("DF4", not under(planted), "PLANTED FAULT: a save let go in the wake is over the limit",
 		"cpu %.0f ms, clock %.0f ms" % [planted["cpu"], planted["wall"]])

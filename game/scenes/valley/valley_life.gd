@@ -210,6 +210,14 @@ func _passing(lv: Node, text: String) -> bool:
 	return _passing_text == text
 
 
+## Behind a card, after hours that passed there: one system a call does what the new hour asks of it all at once. True when one did.
+func settle_hour(lv: Node) -> bool:
+	for p: Object in _tick_list:
+		if p.has_method(&"settle_hour") and bool(p.call(&"settle_hour", lv)):
+			return true
+	return false
+
+
 func tick(lv: Node, dt: float) -> void:
 	var a := lv.get(&"player_actor") as Node3D
 	if a != null and is_instance_valid(a):
