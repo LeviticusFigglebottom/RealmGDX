@@ -1,6 +1,6 @@
-# Result 1229_222413_lead-core_gt6 (part, 45 to come, by GT6)
+# Result 1229_222413_lead-core_gt6 (part, 46 to come, by GT6)
 - branch: claude/cloud-z-r29 @ 6cde8006; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **73 pass, 12 red, 45 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 20
+- **74 pass, 12 red, 46 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 20
 
 <!--reds-->
 **Reds, each as it comes** (GT6 may push only to RES pages and its own status page, so they stand here and not in INBOX_Z):
@@ -9,6 +9,7 @@
 - **test_hub_window_rule** (rc 12): **OLD:** red on 86ae59887d in the same rows.
 - **test_shipped_cache** (rc 1): **NEW:** green on 86ae59887d Known, until the lead bakes.
 - **test_w_travel_live** (rc 1): **NEW:** green on 86ae59887d.
+- **test_sk_acts_rules** (rc 1): runs again.
 <!--/reds-->
 
 **Taken by GT6, 22:50 UTC, part 4 from its beginning, rows 10 to 238 of the whole list (every sixth, 39 suites):** test_we_house_unit, test_we_road_ahead, test_we_open_sky, test_pressed_home, test_shots_fly_through, test_overhaul_p4_valley_world, test_commands, test_camp_days_e2e, test_w_ledger_barter, test_valley_load_stress, test_load_paths, test_config_validator_and_calendar_hud, test_config_live_camera, test_town_world, test_household_service, test_kin_greets_2, test_kin_greets_refused, test_free_cities, test_town_sights_walk, test_living_den, test_config_live_defeat, test_config_live_look_knobs, test_config_live_wave8a_magic_history, test_audio_buses, test_places_voice, test_hero_voice_place, test_hub_window_rule, test_all_31_models_multi_theme_and_l10n, test_pack_people_table, test_valley_router_purse_complete, test_controls_remap_page, test_toast_whole, test_text_fit_inn_talk, test_colour_not_alone, test_combat_feedback_vfx, test_w_stray_far_live, test_w_trading_days_live, test_w_travel_live, test_we_hamlet_sky_journey.
@@ -101,6 +102,7 @@ Row 4, shortcut_clash_lint check (Python): pass, 0 errors.
 | test_sk_book | 6cde8006 | pass | 66 | 3.3 | 0 |
 | test_sk_presence | 6cde8006 | pass | 173 | 4.6 | 0 |
 | test_sk_acts_rules | 6cde8006 | **FAIL** rc=1 | 48 | 3.3 | 0 |
+| test_sk_magic_bodies | 6cde8006 | pass | 285 | 5.3 | 0 |
 | test_sk_magic_binding_balance | 6cde8006 | pass | 436 | 3.2 | 0 |
 | test_shipped_cache (again) | 6cde8006 | **FAIL** rc=1 | 58 | 3.3 | 0 |
 | test_shipped_cache (old_build) | 86ae5988 | pass | 48 | 3.4 | 0 |
