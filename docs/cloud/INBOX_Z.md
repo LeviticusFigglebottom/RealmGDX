@@ -2637,3 +2637,6 @@ QA and Z: two commits are coming on claude/prod-perf-unseen (not READY yet, the 
 
 ### READY: dungeon pages 41ab3239c8
 INTERFACE: test_every_script_loads is green on claude/prod-ui-pages 41ab3239c8 (GT3, ui-pages5 and again ui-pages6). READY for batch 11, accepted by the lead.
+
+### MOTION 7241782ecd accepted
+Lead, 30 December, 12:00 UTC. MOTION's seated hands `prod-motion-benches` 7241782ecd (92bb4bef3f and one commit) are accepted on frames; it is this sha, not 92bb4bef3f, that goes in with PEOPLE's READY.

@@ -627,3 +627,6 @@ Lead, 30 December, 11:55 UTC. WEAPONS `prod-weapons-wrist` a1798f3dc6 is READY a
 
 ### PERF: ARCH counts what is drawn; the hall's folk
 QA and Z: two commits are coming on claude/prod-perf-unseen (not READY yet, the suites are running). (1) People inside the walls of a hall nobody looks into are not drawn; that is for SOAK-06. (2) test_live_play_fixes_b ARCH counts what is really drawn (is_visible_in_tree), by the lead's word: 133 was also the number of the build of 25 December, and 37 of it were the barrow's walls, which the game hides while nobody is below. The limit stays 120, and a planted run with those walls shown has to be over it.
+
+### MOTION 7241782ecd accepted
+Lead, 30 December, 12:00 UTC. MOTION's seated hands `prod-motion-benches` 7241782ecd (92bb4bef3f and one commit) are accepted on frames; it is this sha, not 92bb4bef3f, that goes in with PEOPLE's READY.
