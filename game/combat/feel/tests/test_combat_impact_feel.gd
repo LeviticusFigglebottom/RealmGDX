@@ -338,7 +338,12 @@ func _run() -> void:
 	vfx.clear_all()
 	var n_imp := vfx.spawn_impact(Vector3(0, 1, -4), Vector3.UP, "sparks", cls["sparks"], 1.0, Vector3.ZERO, {}, "w_a")
 	var n_hb := vfx.spawn_heavy_burst(Vector3(0, 1, -4), Vector3.UP, cls["sparks"], float(f_rip.vfx.burst), "w_b")
-	var n_gr := vfx.spawn_ground_ring(Vector3(0, 0, -4), 0.85, Color("#a8987c"), 12, 0.5, 3.0, "w_c")
+	var n_gr := vfx.spawn_ground_ring(Vector3(0, 0, -4), 0.85, Color("#a8987c"), 12, 0.5, float((CombatImpactFeel.doc().vfx.ground_ring as Dictionary).size_vox), "w_c")
+	var grain := 0.0
+	for c: Dictionary in vfx._cubes:
+		if bool(c.get("matter", false)):
+			grain = maxf(grain, float(c["size"]) if bool(c.get("fine", false)) else 1.0)
+	_gate("FEEL-16b", grain > 0.0 and grain <= 0.05, "The dust at his feet is grains, not blocks", "%.3f m" % grain)
 	var n_none := vfx.spawn_heavy_burst(Vector3(0, 1, -4), Vector3.UP, cls["sparks"], float(f_lt.vfx.burst), "w_d")
 	vfx.clear_all()
 	var before_c := vfx.live_cube_count()

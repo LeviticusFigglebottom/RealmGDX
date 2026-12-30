@@ -70,7 +70,7 @@ const MOTE_SCREEN_CAP := 0.015            # P3 round four: near the eye a mote i
 const FLASH_SCREEN_CAP := 0.05            # ... and a contact flash this much (a voxel a metre from the lens was a flat square)
 const SPARK_STRETCH := 0.022              # s: a block or parry mote is drawn as a streak this much of its travel long
 const HIT_LIFE_S := 0.16
-const SPARK_VOX := 0.35                    # a spark is a splinter 2 cm thick, drawn out along its way: never a block (lead, 12-29)
+const SPARK_VOX := 0.24                    # a spark is a splinter 1.5 cm thick, drawn out along its way: never a block (lead, 12-29)
 const FINE_SCREEN := 0.003                # and never thinner than this much of the screen height
 const NEAR_CULL_M := 0.9
 const NEAR_SHRINK_M := 1.4                # from here to NEAR_CULL_M a cube shrinks away: it never stands large before the lens and is gone
@@ -577,8 +577,9 @@ func spawn_heavy_burst(at: Vector3, normal: Vector3, spec: Dictionary, factor: f
 	return made
 
 
-## P3: a ring of dust cubes rolling out along the ground from a body knocked back hard (at = its feet).
-func spawn_ground_ring(at: Vector3, radius: float, color: Color, cubes := 12, life := 0.5, size_vox := 3.0, source := "player") -> int:
+## P3: grains of dust rolling out along the ground from a body knocked back hard (at = its feet). Grains: as cubes of three
+## voxels they lay on the square like white blocks (seen on film, 12-29).
+func spawn_ground_ring(at: Vector3, radius: float, color: Color, cubes := 12, life := 0.4, size_vox := 0.6, source := "player") -> int:
 	if not _event_allowed(source + ":ground"):
 		return 0
 	var made := 0
@@ -589,7 +590,7 @@ func spawn_ground_ring(at: Vector3, radius: float, color: Color, cubes := 12, li
 		var d := Vector3(cos(a), 0.0, sin(a))
 		_cubes.append({"pos": at + d * radius * 0.25 + Vector3(0.0, size_vox * VOXEL * 0.5, 0.0),
 			"vel": d * (radius / maxf(life, 0.05)) * 1.8 + Vector3(0.0, 0.5, 0.0), "life": life, "max_life": life,
-			"size": size_vox * VOXEL, "color": color, "hang": 1.0, "grav": -0.4, "drag": 4.5, "cool": color.darkened(0.3), "matter": true})
+			"size": size_vox * VOXEL, "color": color, "hang": 1.0, "grav": -0.4, "drag": 4.5, "cool": color.darkened(0.3), "matter": true, "fine": true})
 		made += 1
 	return made
 
