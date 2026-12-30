@@ -154,7 +154,7 @@ BLOWS = {"plain": ("blow",), "heavy": ("rear", "strike"), "sweep": ("rear2", "st
 
 
 # what he does only because of what is in his hall (LordShow.event): a hall is not laid out for it, whoever lets him do it asks `shown`
-EVENTS = ("pillar", "rise", "scrape", "charge", "tear", "to_stone", "glide", "land", "offer", "breath_in", "breath_out", "open", "up", "lie_down")
+EVENTS = ("pillar", "rise", "scrape", "charge", "tear", "to_stone", "glide", "land", "offer", "breath_in", "breath_out", "open", "up", "lie_down", "leap")
 
 
 # what he does of himself: this is how tall and wide he is

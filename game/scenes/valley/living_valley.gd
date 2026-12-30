@@ -2271,9 +2271,15 @@ func _tick_foes(df: DungeonBestiary, dt: float, frozen: bool) -> void:
 		df.notice.connect(func(t: String) -> void:
 			if hud != null:
 				hud.show_toast(t))
+		df.notice_sign.connect(func(t: String, lands_s: float) -> void:           # a blow's sign: at once, and gone with the blow
+			if hud != null:
+				hud.show_sign(t, lands_s))
 		df.notice_hint.connect(func(t: String) -> void:           # what he can see of a trap steps back for what happens
 			if hud != null:
 				hud.note_hint(t))
+		df.notice_alone.connect(func(t: String) -> void:      # cloud DB: a lord falls
+			if hud != null:
+				hud.show_alone(t))
 		df.notice_back.connect(func(t: String, waiting_only: bool) -> void:      # cloud DB: what is no longer so is not said late
 			if hud != null:
 				hud.drop_toast(t, waiting_only))
@@ -2284,6 +2290,7 @@ func _tick_foes(df: DungeonBestiary, dt: float, frozen: bool) -> void:
 		"scent": we.scent() if we != null else 1.0,
 		"slot": local_slot, "actor": player_actor,
 		"untouchable": _downed_t >= 0.0 or _revive_grace_t > 0.0 or card_hold(), "gait": WildlifeHerds.gait_of(player_actor),
+		"lit": WeHandLight.burning(self),                      # cloud DB: a torch in his hand shows him (SiteSense)
 	}], frozen or SiteDescent.is_waiting(self) or _load_grace_t > 0.0)     # cloud DB: behind the loading card of a stair nobody strikes him, nor in the moment after a load
 	if float(res.get("player_damage_applied", 0.0)) > 0.0:
 		_hud_last_sig = ""
@@ -3171,7 +3178,7 @@ func _site_burn_tick(slot: int) -> void:
 	if _site_burn_t > 0.0 or player_actor.vitals == null or not world.site_dungeons.on_fire_floor(slot, player_actor.global_position):
 		return
 	_site_burn_t = 0.5
-	player_actor.vitals.hp = maxf(1.0, player_actor.vitals.hp - 7.0)
+	player_actor.vitals.hp = maxf(1.0, player_actor.vitals.hp - 7.0 * SiteLoot.spare_k(session, local_slot, "fire"))
 	WorldAudioBridge.told(self, "floor.burns", player_actor.global_position)
 	spell_form_vfx().play("heat", "touch", player_actor.global_position + Vector3(0.0, 0.6, 0.0), player_actor.global_position, {scale = 1.2})
 	_hud_last_sig = ""
@@ -3225,7 +3232,8 @@ func site_dungeon_trap_tick() -> String:
 		return ""
 	var row: Array = ScreenWords.said(SITE_TRAPS.get(String(t.trap), ScreenWords.said(SITE_TRAPS["dart_wall"])))
 	if player_actor.vitals != null and float(row[0]) > 0.0:
-		player_actor.vitals.hp = maxf(1.0, player_actor.vitals.hp - float(row[0]))
+		var harm := String({"falling_stone": "stones", "rockfall": "stones", "fire_vent": "fire", "flood": "water"}.get(String(t.trap), ""))
+		player_actor.vitals.hp = maxf(1.0, player_actor.vitals.hp - float(row[0]) * SiteLoot.spare_k(session, local_slot, harm))
 		if player_actor.anim != null:
 			player_actor.anim.hit_react(Vector3(0.0, 0.0, -0.2), 0.35)
 	var at := t.pos as Vector3
@@ -6233,6 +6241,7 @@ func _tick_combat_feedback(dt: float) -> void:
 	var hero := player_actor.global_position
 	if combat_feedback_vfx != null and is_instance_valid(combat_feedback_vfx):
 		var winding: Dictionary = {}
+		var marks := prefs_store == null or bool(prefs_store.get_pref(local_slot, "gameplay.blow_marks"))
 		for row_v: Variant in rows:
 			var row: Dictionary = row_v
 			if not DungeonBestiary.telegraph_shown(row):   # WS8c: valid and winding up, or a lurking spider's drop
@@ -6242,8 +6251,9 @@ func _tick_combat_feedback(dt: float) -> void:
 				continue
 			var id := String(row["id"])
 			winding[id] = true
-			combat_feedback_vfx.set_telegraph(id, feet, float(row.get("windup_frac", 0.0)), bool(row.get("heavy", false)),
-				float(row.get("height", 1.7)), row.get("node", null) as Node3D)
+			if marks and DungeonBestiary.mark_shown(row):
+				combat_feedback_vfx.set_telegraph(id, feet, float(row.get("windup_frac", 0.0)), bool(row.get("heavy", false)),
+					float(row.get("height", 1.7)), row.get("node", null) as Node3D)
 			# One audio tell at the start of each windup (P3: CombatFeelHooks plays it, by the attack's weight).
 			if not _telegraph_cued.has(id):
 				CombatSysLiveBridge.telegraph(combat_sys, local_slot, row)

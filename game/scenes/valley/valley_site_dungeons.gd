@@ -624,6 +624,8 @@ func _as_occupants(slot: int, n: Node3D, prep: Dictionary, ctx: Dictionary) -> v
 	best.light_here = _light()
 	if _tick() >= 0 and DungeonWatch.kept(here_plan):
 		DungeonWatch.on_the_hour(best, prep.built as Dictionary, int(here_plan.get("seed", 1)) * 31 + int(prep.level), _tick(), DungeonWatch.keepers(prep.occupants as Array))
+	SceneParts.seat(best, here_plan, prep.built)   # cloud DB: what they see and hear, and their part in a scene (SENSES.md)
+	best.set_meta(&"scene_fell", _on_site_hit.bind(slot))
 	best.combat_hit.connect(_on_site_hit.bind(slot))
 	ctx.bestiary = best
 
