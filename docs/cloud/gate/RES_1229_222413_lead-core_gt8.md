@@ -1,7 +1,7 @@
-# Result 1229_222413_lead-core_gt8 (77 answered, 124 to come, 30 December 00:42 UTC, by GT8)
+# Result 1229_222413_lead-core_gt8 (78 answered, 122 to come, 30 December 00:48 UTC, by GT8)
 - branch: claude/cloud-z-r29@6cde8006; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: BASE86AE_test_ruler_save, test_ride_beats_running. Waiting: AGAIN_test_valley_deeds_live, BASE86AE_test_mouths_walked, THIRD_test_world_key_receivers, test_at_ease, test_awareness_eye, test_beast_places, test_border_walk_1, test_climb_out, test_compass_goal, test_country_night, test_country_parties, test_db_after_reach, test_db_barrow_e2e, test_db_kinds_e2e, test_db_loot_ten, test_db_pool_exit, test_dg_bodies_a, test_dg_bodies_steep, test_dg_country_build_e2e, test_dg_perils_fire_e2e, test_dg_ways_cell_e2e, test_dodge_feet, test_enlist_absent, test_enlist_field, test_errand_met, test_esc_hamlet_inn, test_fair_on_its_feast, test_first_ten_minutes, test_fix_companions, test_flagon_own_hall, test_friends_rules, test_grammar_fixes, test_groom_bound, test_hamlet_book, test_inn_hour, test_inn_purse, test_keys_come_back_over_1, test_keys_come_back_pairs_1, test_keys_random_walk_2, test_known_land, test_l10n_locale_pack_override, test_l10n_pseudo_screens, test_life_curfew, test_life_regard_station, test_lives_rules, test_m_collectors_live, test_m_valley_homes_rules, test_map_place_signs, test_mount_saved_e2e, test_n_copper_ahead, test_n_evening_e2e, test_n_family_e2e, test_n_fast_road_e2e, test_n_home_inside_e2e, test_n_rv_words_e2e, test_n_share_e2e, test_n_upland_unit, test_n_weave_unit, test_n_week_e2e, test_one_counter_per_slot, test_onward_journey, test_onward_villages, test_orientation_card_moves_on, test_place_bodies, test_place_book, test_place_materials, test_plea_book, test_pleas_board, test_plot_expose, test_q6_morning_errand, test_region_defeat_wake, test_review_loot_provenance_text, test_road_meet, test_rooms_kinds_4, test_settlement_voice, test_siege_town, test_sink_chain, test_sk_bots, test_sk_finesse, test_sk_grit_keys, test_sk_lore_keys, test_sk_magic_knobs_live, test_sk_magic_law, test_sk_magic_lich, test_sk_magic_words, test_sk_sheet, test_sk_teachers_live, test_sk_traces, test_small_crown, test_stop_and_ask_toll, test_story_engine, test_story_play_guilds_2, test_story_play_past, test_story_play_wild, test_talk_face_valley, test_three_crowns, test_toll_takers_strike, test_town_bank, test_town_blessing, test_town_election_session, test_town_kinds3, test_town_model, test_town_reasons, test_tpose_detector, test_two_slot_valley_soak, test_valley_habits, test_vault_fight, test_vault_way_up, test_w_crafts_two_pays, test_w_ledger_land, test_w_place_trade_live, test_war_preset_wide, test_web_view_stub, test_wild_country_data, test_wild_director, test_wild_places_change, test_wild_places_data, test_wild_scenic_forms_d, test_wind_mercy_lock, test_ws3_valley_talk_live, test_ws9_census_hamlet, test_z_stations_purse.
+**Taken by GT8.** Running: test_mount_saved_e2e, test_ride_beats_running. Waiting: BASE86AE_test_mouths_walked, THIRD_test_world_key_receivers, test_at_ease, test_awareness_eye, test_beast_places, test_border_walk_1, test_climb_out, test_compass_goal, test_country_night, test_country_parties, test_db_after_reach, test_db_barrow_e2e, test_db_kinds_e2e, test_db_loot_ten, test_db_pool_exit, test_dg_bodies_a, test_dg_bodies_steep, test_dg_country_build_e2e, test_dg_perils_fire_e2e, test_dg_ways_cell_e2e, test_dodge_feet, test_enlist_absent, test_enlist_field, test_errand_met, test_esc_hamlet_inn, test_fair_on_its_feast, test_first_ten_minutes, test_fix_companions, test_flagon_own_hall, test_friends_rules, test_grammar_fixes, test_groom_bound, test_hamlet_book, test_inn_hour, test_inn_purse, test_keys_come_back_over_1, test_keys_come_back_pairs_1, test_keys_random_walk_2, test_known_land, test_l10n_locale_pack_override, test_l10n_pseudo_screens, test_life_curfew, test_life_regard_station, test_lives_rules, test_m_collectors_live, test_m_valley_homes_rules, test_map_place_signs, test_n_copper_ahead, test_n_evening_e2e, test_n_family_e2e, test_n_fast_road_e2e, test_n_home_inside_e2e, test_n_rv_words_e2e, test_n_share_e2e, test_n_upland_unit, test_n_weave_unit, test_n_week_e2e, test_one_counter_per_slot, test_onward_journey, test_onward_villages, test_orientation_card_moves_on, test_place_bodies, test_place_book, test_place_materials, test_plea_book, test_pleas_board, test_plot_expose, test_q6_morning_errand, test_region_defeat_wake, test_review_loot_provenance_text, test_road_meet, test_rooms_kinds_4, test_settlement_voice, test_siege_town, test_sink_chain, test_sk_bots, test_sk_finesse, test_sk_grit_keys, test_sk_lore_keys, test_sk_magic_knobs_live, test_sk_magic_law, test_sk_magic_lich, test_sk_magic_words, test_sk_sheet, test_sk_teachers_live, test_sk_traces, test_small_crown, test_stop_and_ask_toll, test_story_engine, test_story_play_guilds_2, test_story_play_past, test_story_play_wild, test_talk_face_valley, test_three_crowns, test_toll_takers_strike, test_town_bank, test_town_blessing, test_town_election_session, test_town_kinds3, test_town_model, test_town_reasons, test_tpose_detector, test_two_slot_valley_soak, test_valley_habits, test_vault_fight, test_vault_way_up, test_w_crafts_two_pays, test_w_ledger_land, test_w_place_trade_live, test_war_preset_wide, test_web_view_stub, test_wild_country_data, test_wild_director, test_wild_places_change, test_wild_places_data, test_wild_scenic_forms_d, test_wind_mercy_lock, test_ws3_valley_talk_live, test_ws9_census_hamlet, test_z_stations_purse.
 
 Taken by GT8, 22:41 UTC (late: my watcher did not wake me for it): part 6 of 6, every sixth row from row 6 on, 182 suites. Each row is run as the CI runs it, with its own --fixed-fps. A red one runs again (AGAIN_) and on 86ae59887d (BASE86AE_).
 **For Z: I may push only to RES files and my own status page, so my reds do not go into INBOX_Z; they stand here, at the top, as they come.**
@@ -25,12 +25,13 @@ Taken by GT8, 22:41 UTC (late: my watcher did not wake me for it): part 6 of 6, 
 | AGAIN_test_camp_pay_e2e | **FAIL** | 1 | 370 | 0 | 0 |
 | AGAIN_test_take_over_anyone | **FAIL** | 1 | 296 | 0 | 0 |
 | AGAIN_test_town_at_peace | **FAIL** | 1 | 165 | 8 | 0 |
+| AGAIN_test_valley_deeds_live | **FAIL** | 1 | 104 | 0 | 1 |
 | AGAIN_test_world_key_receivers | **FAIL** | 2 | 328 | 0 | 0 |
 | BASE86AE_test_camp_pay_e2e | **FAIL** | 1 | 390 | 0 | 1 |
 | BASE86AE_test_config_live_people | **FAIL** | 1 | 38 | 13 | 0 |
-| BASE86AE_test_mouths_walked | no verdict (killed) | 137 | 302 | 0 | 0 |
+| BASE86AE_test_mouths_walked | no verdict (killed) | 137 | 258 | 0 | 0 |
 | BASE86AE_test_pad_pages | **FAIL** | 1 | 128 | 0 | 2 |
-| BASE86AE_test_ruler_save | **FAIL** | 1 | 314 | 0 | 1 |
+| BASE86AE_test_ruler_save | **FAIL** | 1 | 224 | 0 | 1 |
 | BASE86AE_test_take_over_anyone | **FAIL** | 1 | 272 | 0 | 1 |
 | BASE86AE_test_theme_fantasy_digest | **FAIL** | 1 | 54 | 0 | 0 |
 | BASE86AE_test_town_at_peace | **FAIL** | 1 | 154 | 8 | 1 |
@@ -176,6 +177,20 @@ TOWN_PEACE_SUMMARY: passed=5 failed=3
 TOWN_PEACE_SUMMARY: passed=5 failed=3
 ```
 
+**AGAIN_test_valley_deeds_live** (rc=1, 104 s)
+```
+CHECK FAIL the quest is in the player's journal story:petition
+CHECK ok   zero script errors and zero orphan nodes after teardown errors=0 orphans=0 
+TEST valley_deeds_live FAIL (18 checks, 1 failed)
+(tail)
+CHECK ok   a spell's fire in the square (MatterDeeds shape) becomes an Arson deed with witnesses by sight line 1
+CHECK ok   the presenter ticks (barks, the watch, proclamations) without error 
+CHECK ok   ws6b: the valley's spell caster sends its matter deeds to ws5's presenter (on_matter_deed) Node(ValleyDeedsPresenter)::on_matter_deed
+CHECK ok   ws6b: the matter steps on a worker, and the spell HUD is on the HUD orchestrator bound to the caster ValleySpellHud:<PanelContainer#2904790463997>
+CHECK ok   zero script errors and zero orphan nodes after teardown errors=0 orphans=0 
+TEST valley_deeds_live FAIL (18 checks, 1 failed)
+```
+
 **AGAIN_test_world_key_receivers** (rc=2, 328 s)
 ```
   FAIL: KR2 each of 68 pad routes does what its own action does (lock_on (JOY_BUTTON_RIGHT_STICK) does [do look, locked, yaw], the action does [pitch, yaw])
@@ -235,15 +250,15 @@ CHECK ok   people.schedule_jitter: 2.0 against 1.0 changes the people 3e8d6d016b
 TEST config_live_people FAIL (27 checks, 1 failed)
 ```
 
-**BASE86AE_test_mouths_walked** (rc=137, 302 s)
+**BASE86AE_test_mouths_walked** (rc=137, 258 s)
 ```
 (tail)
      haunted_manor entrance_site_1: walked; longest held up 0.22 s at (-852.29, 50.19, -202.0)
 ValleyWorld arrival: Actor1001 held at (861.40, 65.74, -159.47) until the ground there is live
-ValleyWorld arrival: Actor1001 set down at (861.40, 65.74, -159.47) after 4.6 s
+ValleyWorld arrival: Actor1001 set down at (861.40, 65.74, -159.47) after 2.8 s
 ValleyWorld arrival: Actor1001 held at (864.50, 66.30, -158.00) until the ground there is live
-ValleyWorld arrival: Actor1001 set down at (864.50, 66.30, -158.00) after 3.0 s
-/home/user/gt8/g.sh: line 8: 29572 Killed                  timeout -k 10 $to /home/user/.cache/realmgdx-cloud/godot/godot --headless $EXTRA --path game --script res://$p "$@"
+/home/user/gt8/g.sh: line 8:  5317 Killed                  timeout -k 10 $to /home/user/.cache/realmgdx-cloud/godot/godot --headless $EXTRA --path game --script res://$p "$@"
+realmgdx-cloud/godot/godot --headless $EXTRA --path game --script res://$p "$@"
 ```
 
 **BASE86AE_test_pad_pages** (rc=1, 128 s)
@@ -262,11 +277,20 @@ WARNING: 1414 ObjectDB instances were leaked at exit (run with `--verbose` for d
    at: cleanup (core/object/object.cpp:2609)
 ```
 
-**BASE86AE_test_ruler_save** (rc=1, 314 s)
+**BASE86AE_test_ruler_save** (rc=1, 224 s)
 ```
+CHECK FAIL RS9: the realm's ruler is the heir by name ["heir_too_small", "Edda of Loriwick", "Rowan Hearthbrook", "Edda of Loriwick"]
+CHECK FAIL RS10: a succession by right, in the annals with both names []
+CHECK FAIL RS11: saved, loaded, and the heir rules ["", ""]
+TEST ruler_save FAIL (12 checks, 3 failed)
+WARNING: 1414 ObjectDB instances were leaked at exit (run with `--verbose` for details).
 (tail)
-Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
-
+region settlement hamlet_2 "Evunric" at (460, 500): stone, green round shrine_close, 29 buildings, hearthfolk, karst
+region settlement hamlet_3 "Feniwyn" at (220, -640): cloth, scatter round fold, 7 buildings, fenfolk, highland_moor
+CHECK FAIL RS11: saved, loaded, and the heir rules ["", ""]
+TEST ruler_save FAIL (12 checks, 3 failed)
+WARNING: 1414 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
 ```
 
 **BASE86AE_test_take_over_anyone** (rc=1, 272 s)
