@@ -1194,3 +1194,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 15:02 UTC: GT3 takes of 1230_150202_nature (8234d744): test_place_moments_stage test_place_bodies_stand. Results in RES_1230_150202_nature_gt3.md.
 - 2026-12-30 15:02 UTC: GT3 takes of 1230_150121_nature (37bdb7b0): test_place_moments_stage test_place_moments test_place_moments_data test_places_apart test_poi_setpieces. Results in RES_1230_150121_nature_gt3.md.
 - 2026-12-30 15:07 UTC: heartbeat (running: 1230_141757_dungeons_gt3 barrow_road_seed15, 1230_143219_rooms_gt3 test_site_shell; 8 waiting)
+- 2026-12-30 15:10 UTC: GT3 takes of 1230_151025_armway1 (91e72bf5): test_arm_ways test_hand_grip test_arm_clear test_weapon_fit test_swing_cost test_swing_contact test_brawl_cost test_windup_pose_face test_every_script_loads. Results in RES_1230_151025_armway1_gt3.md.
