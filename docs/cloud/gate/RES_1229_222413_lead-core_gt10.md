@@ -1,6 +1,6 @@
-# Result 1229_222413_lead-core_gt10 (part, 14 to come, by GT10)
+# Result 1229_222413_lead-core_gt10 (part, 13 to come, by GT10)
 - branch: claude/cloud-z-r29 @ 6cde8006; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **25 pass, 3 red, 14 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 8
+- **26 pass, 3 red, 13 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 8
 
 **Taken by GT10: part 3 of 6 from its END upwards, rows 849 to 1089 (every sixth).** GT5 has it from the beginning; I name the next rows here before I begin them. Each row as the CI runs it (its own --fixed-fps; a SCRIPT ERROR counts as red, rc=99). A red runs once more alone, then on 86ae59887d. My orders let me push to RES pages and STATUS_GT10 only, not to INBOX_Z: **every red stands here the moment it is known.** Row 1023 test_n_water_rules is GT5's.
 
@@ -35,6 +35,7 @@
 | test_n_bread_eases_e2e (once more) [--fixed-fps 60] | 6cde8006 | **FAIL** rc=2 | 161 | 4.6 | 0 |
 | test_n_bread_eases_e2e (base) [--fixed-fps 60] | 86ae5988 | **FAIL** rc=2 | 120 | 4.7 | 0 |
 | test_w_ledger_goods | 6cde8006 | pass | 34 | 3.3 | 0 |
+| test_ws9_census_dungeon | 6cde8006 | pass | 48 | 4.8 | 0 |
 | test_orientation_save_and_multislot | 6cde8006 | pass | 56 | 3.2 | 0 |
 | test_ws3_dialogue_s09 | 6cde8006 | pass | 39 | 3.1 | 0 |
 
