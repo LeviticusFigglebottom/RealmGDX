@@ -2058,7 +2058,7 @@ func _apply_skins() -> void:
 	_goal_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/caption_pill", {modulate = wash_mod, content = Vector4(32, 10, 32, 10)}))      # its own quiet frame: over a house front the wash was part of the timbers
 	_fit_goal()
 	_compass_ribbon.apply(s, ink, gilt)
-	_goal_sign.gilt = gilt
+	_goal_sign.gilt = GILT                 # the task has one colour, below ground too
 	_goal_sign.h = 19.0 * s
 	_goal_sign.queue_redraw()
 	_crest.set_art_scale(0.9 * s)
@@ -2614,6 +2614,7 @@ class _CompassRibbon extends Control:
 	var goal_at_edge := false
 	var said: Array[String] = []           # what the last drawing wrote under the blade (tests)
 	var letters: Dictionary = {}           # and the letters of the sky it drew: {label: from x to x}
+	static var planted_blue_task := false  # tests: the task takes a dark place's steel, as before
 	var pin_ink := Color.TRANSPARENT       # the colour his pin or the riddle's stone was drawn in last
 	const GOAL_H := 25.0
 	const PIN_H := 17.0
@@ -2719,7 +2720,7 @@ class _CompassRibbon extends Control:
 		var foot := Vector2(float(sp["x"]), blade_y - 1.0 * _s)
 		var out := not is_pin and bool(g.get("out", false))
 		var h := (PIN_H * _s) if is_pin else _goal_h()
-		var col := _ink if out or (is_pin and not bool(g.get("leads", false))) else _gilt
+		var col := _ink if out or (is_pin and not bool(g.get("leads", false))) else (_gilt if planted_blue_task else GILT)      # the task has one colour, below ground too
 		if is_pin:
 			pin_ink = col
 			_GoalMark.pin(self, foot, h, col)
@@ -2727,7 +2728,7 @@ class _CompassRibbon extends Control:
 			if out:
 				_GoalMark.place(self, "arch", foot, h, _ink, 0.8)
 			else:
-				_GoalMark.goal(self, foot, h, _gilt)
+				_GoalMark.goal(self, foot, h, col)
 			goal_x = foot.x
 			goal_at_edge = int(sp["edge"]) != 0
 		if int(sp["edge"]) != 0:
