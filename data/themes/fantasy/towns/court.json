@@ -35,7 +35,7 @@
   "safe_short": "It is {price} copper, and your purse holds {have}",
   "safe_held": "You carry one, good for {left} more",
   "safe_wanted": "Not while the watch here wants a word with you",
-  "letter_no_toll": "{realm} asks no toll at its border",
+  "safe_no_toll": "{realm} asks no toll at its border",
   "safe_done": "The clerk writes for a long time, asks how you spell your name, and spells it otherwise. The seal is still warm when you put it away.",
   "waive": "you carry the court's letter",
   "shut": "The court sits by day"

@@ -172,7 +172,7 @@ func _court(b: Dictionary) -> void:
 	await D.click("court:go")
 	var card: Dictionary = tl.last_card
 	var pol: Dictionary = v.session.chronicle.call(&"get_realm_policy", rid)
-	var told := str(card.get("facts", [])) + String(card.get("body", "")) + String(card.get("title", ""))
+	var told := ", ".join(PackedStringArray((card.get("facts", []) as Array).map(func(f: Dictionary) -> String: return "%s %s" % [f["k"], f["v"]]))) + String(card.get("body", "")) + String(card.get("title", ""))
 	print("  CARD %s | %s | %s" % [card.get("title", ""), card.get("facts", []), String(card.get("body", "")).replace("\n", " / ")])
 	_gate("CT2", told.contains(String(r["name"])) and (String(r["leader_name"]) == "" or told.contains(String(r["leader_name"]))) and told.contains(str(snappedf(float(pol["tax_rate"]) * 100.0, 0.1)).trim_suffix(".0"))
 		and not told.contains("{"), "who rules, the tax, war or peace", "%s, %s" % [r["leader_name"], pol["tax_rate"]])
