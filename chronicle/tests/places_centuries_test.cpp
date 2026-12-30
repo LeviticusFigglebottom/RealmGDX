@@ -475,7 +475,7 @@ void same() {
     ThreadPool pool(4);
     Game a, b(&pool, 1);
     std::string err;
-    if (!a.start("free_cities", 2) || !b.start("free_cities", 2) || !a.found(6, 2000) || !b.found(6, plant("threads") ? 2001 : 2000)) { check(false, "same.founded"); return; }
+    if (!a.start("free_cities", 2) || !b.start("free_cities", 2) || !a.found(6, 2000) || !b.found(6, plant("threads") ? 2100 : 2000)) {   // (one sack more was eaten and forgotten in sixty years, once the towns went by days) check(false, "same.founded"); return; }
     const Tick t0 = 2 * TICKS_PER_YEAR + 8 * TICKS_PER_DAY, end = t0 + 60 * TICKS_PER_YEAR;
     std::vector<std::vector<u8>> snap;
     for (int y : {4, 23, 41}) {                                          // on days of the year when nothing else is saved
