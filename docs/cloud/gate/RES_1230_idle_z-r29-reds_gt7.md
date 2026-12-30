@@ -1,7 +1,7 @@
 # RES 1230_idle_z-r29-reds_gt7
-- **in work, 5 to go**, GT7, 2026-12-30 07:10 UTC. claude/cloud-z-r29 **fe6863b68**, its head at 06:18 UTC. Nobody asked for this list: the queue is quiet, and GT7 runs its own new reds of 6cde80064 (RES_1229_222413_lead-core_gt7) again on the join's head, with the suites it expected to fall for the same reason.
+- **in work, 4 to go**, GT7, 2026-12-30 07:12 UTC. claude/cloud-z-r29 **fe6863b68**, its head at 06:18 UTC. Nobody asked for this list: the queue is quiet, and GT7 runs its own new reds of 6cde80064 (RES_1229_222413_lead-core_gt7) again on the join's head, with the suites it expected to fall for the same reason.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **9 green, 4 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 3 suites.
+- **9 green, 5 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 3 suites.
 
 - **CURED: `test_town_fair_day`** (14 of 14: butts, ring, evening, a week on).
 - `test_combat_sys`: ["outlaw_caster.cast", "outlaw_caster.strike", "townsman.strike"]: still so.
@@ -40,6 +40,8 @@
     - LIFE THIEF COUNTRY: 2 FAILED
 - `test_life_inheritance` rc 1, 605 s, 0 SCRIPT ERROR, peak 4923 MB, 1 beside at start
     - FAIL HE6b the death is told first, then the will; the journal has them in that order too  [at once '', alone false, journal 13 < 14]
+- `test_w_country_run_live:n3` rc 1, 163 s, 0 SCRIPT ERROR, peak 4926 MB, 1 beside at start
+    - [FAIL] [CR6] every trip takes the hours the post says -- 2 trips; [[2, 361, 480.0]]
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
