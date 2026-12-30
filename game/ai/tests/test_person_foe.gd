@@ -8,6 +8,7 @@ extends SceneTree
 ##   PF5 a long body bites from its jaws and is struck at its flank: a dragon's reach is not its belly's
 ##   PF7 he wears his own: every garment the sculptor is given has the colours his row states, his hat is his row's, a cloth
 ##       hat has a colour stated, and nobody else's clothes (the items lane's worn_kit) are put over them
+##   PF8 far off he is posed ten times a second, but stands in every frame where his act has carried him (chain, pulled_up, lets_go)
 ##   PF6 dragons are met young, grown and ancient; none is taller than its roof; a leader is no hatchling
 ## godot --headless --path game --script res://ai/tests/test_person_foe.gd
 
@@ -80,6 +81,21 @@ func _run() -> void:
 	_ok("PF1 every human look is cut and armed", bad.is_empty() and n >= 40, "%d looks, at most %d vertices far mesh; bad %s" % [n, most, str(bad)])
 	_ok("PF2 he goes through a foe's every clip, and his blow goes out", wrong.is_empty() and tried == n and n > 0, "%d tried; %s" % [tried, str(wrong.slice(0, 6))])
 	_ok("PF4 looks are the coats' own names", names.is_empty(), str(names))
+	# PF8
+	var her := PersonFoe.make(world, PersonFoe.rows().keys()[0], (PersonFoe.rows().values()[0] as Dictionary).keys()[0], 3, 11)
+	her._got[0] = PersonFoe._describe(her.row, int(her._got[1]))
+	her._raise()
+	var off := 0.0
+	var moved := 0.0
+	for act: String in ["chain", "pulled_up", "lets_go"]:
+		for i in 40:                         # a call every sixtieth of a second, posed at every sixth or so
+			var xf := Transform3D(Basis.IDENTITY, Vector3(5, 0, 5))
+			her.show(xf, act, i / 39.0, 0.55, 1.0 / 60.0, 0.0, 1, Vector3.ZERO, PersonFoe.FINE_M + 8.0)
+			var want := PersonActs.placed(xf, StringName(act), i / 39.0)
+			off = maxf(off, her.rig.transform.origin.distance_to(want.origin) + her.rig.transform.basis.orthonormalized().z.distance_to(want.basis.z))
+			moved = maxf(moved, xf.origin.distance_to(want.origin))
+	her.free_all()
+	_ok("PF8 far off too he is where his act has carried him, between two poses as well", off < 0.01 and moved > 0.9, "%.3f m off, carried up to %.2f m" % [off, moved])
 	# PF7
 	var strange: Array = []
 	for sp: String in PersonFoe.rows():
