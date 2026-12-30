@@ -38,6 +38,7 @@ var tl: TownLife = null
 var checks := 0
 var fails := 0
 var _notices: Array = []
+var _road: Dictionary = {}             # which of them came while he was in no place, nor at the edge of one
 var _last_toast := ""
 var _bar_seen := 0
 var _last_digest := ""
@@ -58,6 +59,19 @@ func _gate(id: String, ok: bool, what: String, detail := "") -> void:
 
 # ------------------------------------------------------------------ notices on screen (as test_z_first_hour counts)
 
+## When a line came: minutes since he came into the place, and how many were counted then.
+func _mark(line: String) -> void:
+	var fh := v.get_node_or_null(ValleyFirstHour.NODE_NAME) as ValleyFirstHour
+	if fh != null:
+		if fh._in_town == "":
+			_road[_notices.size() - 1] = true
+		print("  NOTICE %s | now %d, came %d, shown since %d, in '%s'" % [line.left(40), fh.now_min(), fh.arrived_at, fh.shown_since_arrival, fh._in_town])
+
+
+static func _in_place(all: Array, from: int, road: Dictionary) -> Array:
+	return range(from, all.size()).filter(func(i: int) -> bool: return not road.has(i)).map(func(i: int) -> String: return String(all[i]))
+
+
 func _observe() -> void:
 	if v == null or v.hud == null:
 		return
@@ -68,6 +82,7 @@ func _observe() -> void:
 		for line: String in txt.split("\n"):
 			if line.strip_edges() != "" and not old.has(line):
 				_notices.append(line)
+				_mark(line)
 		_last_toast = txt
 	var bar: Variant = v.hud_orchestrator.get(&"notice_toast_bar") if v.hud_orchestrator != null else null
 	if bar is Object and is_instance_valid(bar):
@@ -75,6 +90,7 @@ func _observe() -> void:
 		if texts is Array:
 			while _bar_seen < (texts as Array).size():
 				_notices.append(String((texts as Array)[_bar_seen]))
+				_mark(_notices[-1])
 				_bar_seen += 1
 		if (bar as Object).has_method(&"visible_digest_line_count"):
 			var dg := "\n".join(PackedStringArray((bar as Object).get(&"_digest_lines"))) if int((bar as Object).call(&"visible_digest_line_count")) > 0 else ""
@@ -82,6 +98,7 @@ func _observe() -> void:
 				_last_digest = dg
 				if dg != "":
 					_notices.append(dg.replace("\n", " / "))
+					_mark(_notices[-1])
 
 
 ## Runs to `to` like TD.run_to, watching the notices on the way.
@@ -200,7 +217,8 @@ func _square_prompts(c: Vector3) -> Dictionary:
 			for cand: Dictionary in v.interact_candidates():
 				var cp: Vector3 = cand.get("pos", Vector3.INF)
 				if cp.is_finite() and bool(cand.get("fixed", false)) and Vector2(cp.x - pos.x, cp.z - pos.z).length() <= float(cand.get("reach", 3.2)) \
-						and String(cand.get("kind", "")) != "talk" and String(cand.get("kind", "")) != "settlement_talk":
+						and String(cand.get("kind", "")) != "talk" and String(cand.get("kind", "")) != "settlement_talk" \
+						and not String(cand.get("id", "")).contains(":evening:who:") and not String(cand.get("id", "")).begins_with("hamlets:person:"):      # people as well: who sits in the inn by the square is met by his look, like whoever stands on it
 					n += 1
 					here.append("%s at %s" % [cand.get("id", ""), str(cp - c)])
 			if n > most:
@@ -222,6 +240,11 @@ func _hub_names() -> Dictionary:
 	for f: Variant in (rn.get("family", []) as Array):
 		out["family"][String(f)] = true
 	return out
+
+
+## The family names a people makes of its trades (its own data: names.rules.trade).
+func _own_families(culture: String) -> Array:
+	return (((ThemeData.table("cultures/%s.json" % culture).get("names", {}) as Dictionary).get("rules", {}) as Dictionary).get("trade", []) as Array).reduce(func(all: Array, x: Variant) -> Array: return all + (x if x is Array else [x]), [])
 
 
 func _hub_named(name: String, hub: Dictionary) -> bool:
@@ -290,7 +313,10 @@ func _run() -> void:
 			var mine := locals.is_empty() or locals.map(func(x: String) -> String: return x.replace("~", "").replace("  ", " ").strip_edges()).has(String(b["keeper"]))
 			if not mine:
 				not_own.append("%s: %s not of %s" % [b["bid"], b["keeper"], str(locals)])
-			if _hub_named(String(b["keeper"]), hub):
+			# a trade the place's own people make family names of (a Tanner of the hearthfolk) is theirs by right: in the country of number 3 the
+			# warehouse of Keliawyn, where nobody lives, is Wynric Tanner's. A whole name of Belorgard's never is.
+			var theirs: bool = mine and _own_families(String(r["culture"])).has(String(b["keeper"]).get_slice(" ", 1))
+			if (hub["full"] as Dictionary).has(String(b["keeper"])) or (_hub_named(String(b["keeper"]), hub) and not theirs):
 				hubbed.append("%s: %s" % [b["bid"], b["keeper"]])
 	_gate("TT2", total >= 25 and off_record.is_empty(),
 		"%d businesses in the country, every one in a house the planner laid" % total, str(off_record))
@@ -332,7 +358,10 @@ func _run() -> void:
 		await _run_watching(_v3(arrive))
 		await _run_watching(_v3(c2))
 		await _settle(3.0)
-		var arrived: Array = _notices.slice(n0)
+		# the walk begins 90 m before the way in, and a village begins later than that: what the open road says there is no part of arriving
+		var arrived := _in_place(_notices, n0, _road)
+		if tag == "a":
+			_gate("planted", _in_place(["road", "x", "y", "z"], 0, {0: true}).size() > 2, "three notices in the place itself would be one too many")
 		_gate("TT%sA" % tag, arrived.size() <= 2, "arriving in %s (%s, %s) shows %d notices" % [t3["name"], r3.get("tier", ""), r3["culture"], arrived.size()], str(arrived))
 		var sq := await _square_prompts(_v3(c2))
 		_gate("TT%sB" % tag, int(sq["most"]) <= 2, "the square of %s: at most %d things answer the key at one spot; %d prompts across it" % [t3["name"], int(sq["most"]), (sq["prompts"] as Array).size()],
