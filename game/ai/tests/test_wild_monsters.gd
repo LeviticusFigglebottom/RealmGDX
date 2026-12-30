@@ -240,6 +240,13 @@ func _moments(world: Object, md: MonsterData) -> void:
 	_ok("WILD-19 planted: with either gone from the data it is missed", caught == 12, "%d of 12" % caught)
 
 
+## He stands again, whoever struck him down: nobody bristles at a dead man.
+func _whole(hero: RigActor) -> void:
+	hero.vitals.reset()
+	hero.dead = false
+	hero.downed_t = -1.0
+
+
 func _acts(world: Object, md: MonsterData, hero: RigActor, id: String) -> String:
 	var sid := id
 	for s: String in md.species:
@@ -253,7 +260,7 @@ func _acts(world: Object, md: MonsterData, hero: RigActor, id: String) -> String
 	var said: Array = []
 	if not _drawn(b, 40.0, []).has("idle"):
 		said.append("idle never")
-	hero.vitals.reset()                                      # (the one before may have killed him, and nobody bristles at a dead man)
+	_whole(hero)
 	hero.global_position = b.cell_to_world(rec.cell) + Vector3(0, 0, 7)
 	var row := {"slot": 0, "actor": hero, "untouchable": false}
 	var met := _drawn(b, 6.0, [row])
@@ -267,6 +274,7 @@ func _acts(world: Object, md: MonsterData, hero: RigActor, id: String) -> String
 	_drawn(b, 1.0, [])
 	rec.awake = false
 	rec.seen_t = -1.0
+	_whole(hero)
 	var second := _drawn(b, 6.0, [row])
 	if second.has("signature") or not second.has("notice"):
 		said.append("again %s" % str(second))
