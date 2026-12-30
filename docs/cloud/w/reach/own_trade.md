@@ -81,4 +81,5 @@ town hall, else at the general shop) begins with a stall on the square: two week
 - **For PR and MQ, second month:** `TownOwnTrade.pitch_in(rec, sid)` is the stall's business id in a town ("" for none), `TownOwnTrade.pitch_terms(wealth)["down"]` the price the wish waits for, `late` of its entry the weeks the rent is owed.
 - **For X:** nothing of the guilds is asked yet. If a guild member's stall should pay less, `pitch_terms` is the one place.
 - **Proof:** `test_w_own_pitch_live` (New Journey, seed 11, by keys: taken, manned, saved, three weeks, given up; in a country place where he is set down; lost by the rent), `test_town_own_trade` (a stall that sells like four shops is planted).
+- **Room:** all 57 places of eighteen countries (six peoples, seeds 1 to 3) have a free spot for it.
 - **To look at (PC):** the stall by the cross and the one on a country square, by day with the hand behind it and at night without; not seen on a card.
