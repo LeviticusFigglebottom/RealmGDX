@@ -1,9 +1,9 @@
-# Result 1230_idle_z-r29-full_gt14 (part, 58 to come, 07:00 UTC, by GT14)
+# Result 1230_idle_z-r29-full_gt14 (part, 57 to come, 07:00 UTC, by GT14)
 - branch: claude/cloud-z-r29 @ 75c42e4cc; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
-- **99 pass, 15 not**; SCRIPT ERROR lines: 24; suites with orphan or leak lines: 17
+- **99 pass, 16 not**; SCRIPT ERROR lines: 24; suites with orphan or leak lines: 17
 
-**Taken by GT14, still to come:** test_arm_clear (on 1d38ea0a90), test_finished_houses, test_first_calls, test_first_look, test_flagon_first_minute, test_followups, test_forestry_glassworks_integrated, test_fp_ribbon, test_full_world_integration, test_gate_roads_clear, test_gauge_depth, test_goldsmith_lapidary_integrated, test_grand_tournament_integrated, test_ground_shortcuts, test_hamlet_board, test_hamlet_day_e2e, test_hamlet_hours, test_hamlet_integration, test_hamlet_place_name, test_hamlet_play, test_hand_grip, test_headgear, test_heraldry_atlas_integrated, test_herds_unseen, test_hero_look, test_home_land, test_home_land_climate, test_home_roads_ridden, test_horology_bells_integrated, test_horsemanship_stables_integrated, test_house_back, test_house_entries, test_house_room, test_houses_ahead, test_hydropower_mills_integrated, test_inn_captions_prose, test_inn_interact_pick, test_input_and_prefs_wiring, test_institutional_realm_hub, test_interact_pick, test_interior_kits_integrated, test_intrigue_integrated, test_item_loop, test_items_valley_live, test_kept_ground, test_knobs, test_l10n_runtime_bridge, test_l10n_string_table, test_ladder_in_play, test_land_haze, test_land_of, test_lands_asked, test_launcher, test_leap_out, test_libraries_press_integrated, test_live_play_fixes_a, test_live_play_fixes_b, test_fauna_ecology_integrated (again, alone). What is not named is free.
-Running now: test_arm_clear, test_finished_houses
+**Taken by GT14, still to come:** test_finished_houses, test_first_calls, test_first_look, test_flagon_first_minute, test_followups, test_forestry_glassworks_integrated, test_fp_ribbon, test_full_world_integration, test_gate_roads_clear, test_gauge_depth, test_goldsmith_lapidary_integrated, test_grand_tournament_integrated, test_ground_shortcuts, test_hamlet_board, test_hamlet_day_e2e, test_hamlet_hours, test_hamlet_integration, test_hamlet_place_name, test_hamlet_play, test_hand_grip, test_headgear, test_heraldry_atlas_integrated, test_herds_unseen, test_hero_look, test_home_land, test_home_land_climate, test_home_roads_ridden, test_horology_bells_integrated, test_horsemanship_stables_integrated, test_house_back, test_house_entries, test_house_room, test_houses_ahead, test_hydropower_mills_integrated, test_inn_captions_prose, test_inn_interact_pick, test_input_and_prefs_wiring, test_institutional_realm_hub, test_interact_pick, test_interior_kits_integrated, test_intrigue_integrated, test_item_loop, test_items_valley_live, test_kept_ground, test_knobs, test_l10n_runtime_bridge, test_l10n_string_table, test_ladder_in_play, test_land_haze, test_land_of, test_lands_asked, test_launcher, test_leap_out, test_libraries_press_integrated, test_live_play_fixes_a, test_live_play_fixes_b, test_fauna_ecology_integrated (again, alone). What is not named is free.
+Running now: test_finished_houses, test_first_calls
 
 **Nobody asked for this.** With the queue empty GT14 runs, on the newest claude/cloud-z-r29, first the reds of its own rows of 1229_222413_lead-core (are they cured?), then what the profile `full` has beyond `core` (419 suites, the core list leaves them out), in portions by the alphabet. Any request goes before it; a portion not named here is free.
 - **`test_db_barrow_traps_e2e` TE2 is still red here, NOT cured by round two** (same row, same figures as on 6cde80064; green on the owner's build). Cause and evidence, for UI: RES_1229_222413_lead-core_gt14.
@@ -131,6 +131,7 @@ Running now: test_arm_clear, test_finished_houses
 | test_figure_bones | 75c42e4c | pass | 0 | 46 | 3176 | 0 | 0 | 1 |
 | test_arm_clear (on 1d38bb625f) | 1d38bb62 | **red** | 2 | 58 | 3183 | 0 | 0 | 1 |
 | test_figure_sculpt | 75c42e4c | pass | 0 | 50 | 3177 | 0 | 0 | 1 |
+| test_arm_clear (on 1d38ea0a90) | 1d38ea0a | **red** | 2 | 58 | 3183 | 0 | 0 | 2 |
 
 test_db_barrow_traps_e2e  (75c42e4c):
 ```
@@ -234,6 +235,12 @@ test_fauna_ecology_integrated  (75c42e4c):
 ```
 
 test_arm_clear on 1d38bb625f (1d38bb62):
+```
+FAILED arm_clear: soldier bastard_longsword heavy left: the right arm's line (upper_arm_r) is 1.05 voxels inside the torso at tick 77 (limit 1.0), its surface (lower_arm_r) 1.14 at tick 77 (limit 1.6)
+FAILED arm_clear: knight bastard_longsword heavy left: the right arm's line (upper_arm_r) is 1.05 voxels inside the torso at tick 77 (limit 1.0), its surface (lower_arm_r) 1.14 at tick 77 (limit 1.6)
+```
+
+test_arm_clear on 1d38ea0a90 (1d38ea0a):
 ```
 FAILED arm_clear: soldier bastard_longsword heavy left: the right arm's line (upper_arm_r) is 1.05 voxels inside the torso at tick 77 (limit 1.0), its surface (lower_arm_r) 1.14 at tick 77 (limit 1.6)
 FAILED arm_clear: knight bastard_longsword heavy left: the right arm's line (upper_arm_r) is 1.05 voxels inside the torso at tick 77 (limit 1.0), its surface (lower_arm_r) 1.14 at tick 77 (limit 1.6)
