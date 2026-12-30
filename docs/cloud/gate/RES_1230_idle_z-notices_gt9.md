@@ -1,6 +1,6 @@
-# Result 1230_idle_z-notices_gt9 (part, 2 to come, by GT9)
+# Result 1230_idle_z-notices_gt9 (part, 1 to come, by GT9)
 - branch: claude/cloud-z-notices @ fc8b72da; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 pass, 3 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **5 pass, 3 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 **Nobody asked for this; any request goes before it.** The cure for the lost line of the boss's find (`claude/cloud-z-notices` fc8b72dad1, waiting for INTERFACE's word in STATUS_Z), run independently: the boss's row that I proved red (test_db_bosses_e2e BE5), the two barrow tests that lost lines in the same way, and the tests of the lines themselves.
 
@@ -19,6 +19,7 @@
 | test_room_words | fc8b72da | pass | 52 | 3.1 | 0 |
 | test_db_barrow_traps_e2e [--fixed-fps 60] | fc8b72da | **FAIL** rc=1 | 273 | 5.0 | 0 |
 | test_db_barrow_e2e [--fixed-fps 60] | fc8b72da | **FAIL** rc=1 | 237 | 5.0 | 0 |
+| test_db_barrow_traps_e2e (base 86ae5988) [--fixed-fps 60] | 86ae5988 | pass | 275 | 4.7 | 0 |
 | test_db_barrow_e2e (base 86ae5988) [--fixed-fps 60] | 86ae5988 | **FAIL** rc=1 | 249 | 4.5 | 0 |
 
 **test_db_barrow_traps_e2e [--fixed-fps 60]** @ fc8b72da (rc=1, 273 s)
