@@ -517,13 +517,23 @@ func t_turn_in_place() -> void:
 	var p := pc.actor
 	await _frames(20)
 	var gw := 0.0
+	var stepped := [0, 0]
 	var y0 := p.rotation.y
 	for i in 20:
 		_mouse(Vector2(40, 0))
 		await _frames(1)
 		gw = maxf(gw, p.anim.gait_w)
+		if p.anim._turn_foot >= 0:
+			stepped[p.anim._turn_foot] += 1
 	check(absf(angle_difference(y0, p.rotation.y)) > 1.0, "body turned with the mouse (%.2f rad)" % angle_difference(y0, p.rotation.y))
-	check(gw > 0.2, "feet shuffle while turning on the spot (gait %.2f)" % gw)
+	# (His feet no longer shuffle under him with the body: each stays where it stands until the body has gone past it, and is then lifted
+	# and set down the new way: RigAnimator.turns_feet, test_turns_round. Here: both have stepped, and neither is left behind.)
+	for i in 60:
+		await _frames(1)
+		if p.anim._turn_foot >= 0:
+			stepped[p.anim._turn_foot] += 1
+	var left := maxf(absf(angle_difference(p.anim._foot_yaw[0], p.rotation.y)), absf(angle_difference(p.anim._foot_yaw[1], p.rotation.y)))
+	check(gw > 0.2 or stepped.min() > 0 and left < RigAnimator.TURN_FROM + 0.05, "feet step round while turning on the spot (frames in the air: right %d, left %d; %.2f rad behind the body in the end)" % [stepped[0], stepped[1], left])
 
 
 # ---------- combat ----------
