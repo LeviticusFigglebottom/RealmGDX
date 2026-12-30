@@ -1,10 +1,11 @@
-# Result 1230_125315_slopes-r29-load_gt13 (part, 5 to come, 13:01 UTC, by GT13)
+# Result 1230_125315_slopes-r29-load_gt13 (part, 4 to come, 13:01 UTC, by GT13)
 - branch: claude/prod-slopes-r29-load @ d8b9d9e89a; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, run directly with the suite's own --fixed-fps, up to 3 other jobs beside
 - **Taken by GT13, 12:55 UTC: test_another_ground, test_known_land, test_map_wide, test_rumours_model, test_quick_save_behind_play, test_every_script_loads.** What is not named here is free.
-- **1 pass, 0 not, 5 to come**; SCRIPT ERROR lines: 0; runs with leaks or orphans at exit: 0
+- **2 pass, 0 not, 4 to come**; SCRIPT ERROR lines: 0; runs with leaks or orphans at exit: 0
 
-Still to come: test_known_land, test_map_wide, test_rumours_model, test_quick_save_behind_play, test_every_script_loads
+Still to come: test_map_wide, test_rumours_model, test_quick_save_behind_play, test_every_script_loads
 
 | suite | commit | verdict | seconds | peak GB | jobs beside | SCRIPT ERROR |
 |---|---|---|---|---|---|---|
 | test_another_ground | d8b9d9e89a | PASS | 280 | 4.9 | 1 | 0 |
+| test_known_land | d8b9d9e89a | PASS | 3 | 0 | 1 | 0 |
