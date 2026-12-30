@@ -16,10 +16,11 @@ const NONE := -1                   # the old valley, with nothing beyond its rim
 const NEAR := 0                    # the near country as the owner first played it (0e1889845): three dungeon mouths, the first finder of wild places
 const WIDE := 1                    # the wide one, with a real town and a real, far city: wide_country.json laid over it
 const MOUTHS := 2                  # the near one with twelve mouths, each with a body of its kind, and the finder that tries again
+const GROUNDED := 3                # ... and each wild place has ground of its own (WildCountry.design_rows, PlaceGround)
 ## Raised by one whenever new journeys get another kind of country; what a lower number means is never changed again
 ## (RegionPlanInputs.build).
 ## The lead, 24 December 2026: a near one, until the wide one has been ridden on a real card.
-const NEW_JOURNEYS := MOUTHS
+const NEW_JOURNEYS := GROUNDED
 const KEY := "country_rev"
 const UNSAID := -2                 # a save that does not carry the number
 

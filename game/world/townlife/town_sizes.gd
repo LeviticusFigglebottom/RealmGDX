@@ -190,7 +190,7 @@ static func from_record(rec: Dictionary, chron: Dictionary = {}) -> Dictionary:
 	var cid := String(chron.get("culture", rec.get("culture", "")))
 	var out := {"sid": "s%d" % sid_n, "settlement_id": sid_n, "entity": sid_n + 7, "name": String(rec.get("name", "")), "tier": String(rec.get("tier", "hamlet")),
 		"wealth": wealth_of(rec, chron), "culture": cid, "family": family_of(cid), "trades": trades, "facts": facts,
-		"crises": crises, "buildings": bs, "places": [], "centre": rec.get("pos", Vector2.ZERO) if rec.get("pos", null) is Vector2 else Vector2.ZERO}
+		"crises": crises, "own_houses": bool(rec.get("own_houses", false)) or rec.has("quarters"), "quarters": rec.has("quarters"), "buildings": bs, "places": [], "centre": rec.get("pos", Vector2.ZERO) if rec.get("pos", null) is Vector2 else Vector2.ZERO}
 	if not fallen.is_empty():
 		out["fallen"] = fallen
 	return out
