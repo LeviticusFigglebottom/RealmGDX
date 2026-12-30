@@ -1444,6 +1444,7 @@ $godotSuites = @(
     @{ Name = "test_dungeon_roost"; Script = "res://world/dungeons/tests/test_dungeon_roost.gd" },
     @{ Name = "test_roost_beast"; Script = "res://world/dungeons/tests/test_roost_beast.gd" },
     @{ Name = "test_lord_bodies"; Script = "res://creatures/tests/test_lord_bodies.gd" },
+    @{ Name = "test_hand_line"; Script = "res://creatures/tests/test_hand_line.gd" },
     @{ Name = "test_lord_roofs"; Script = "res://world/dungeons/tests/test_lord_roofs.gd" },
     @{ Name = "test_beast_warns"; Script = "res://ai/tests/test_beast_warns.gd" },
     @{ Name = "test_wild_arts"; Script = "res://ai/tests/test_wild_arts.gd" },
