@@ -266,7 +266,7 @@ func _someone_with_kin(ct: ValleyCourt) -> void:
 	for id: int in ids:
 		if ct._role(store, id) in (ct.cfg().get("accused_roles", []) as Array) and not ct.kin_of(id).is_empty():
 			for other: int in ids:
-				if other != id and ct._role(store, other) != "" and ct._alive_resident(store, other):
+				if other != id and not other in ct.kin_of(id) and ct._role(store, other) != "" and ct._alive_resident(store, other):
 					if not ct.add_report(id, other, "theft from %s" % store.display_name(other), "Theft", 20, 0, {}).is_empty():
 						return
 
