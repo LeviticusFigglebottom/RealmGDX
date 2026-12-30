@@ -1,13 +1,14 @@
-# Result 1229_222413_lead-core_gt14 (part, 1 to come, 02:54 UTC, by GT14)
+# Result 1229_222413_lead-core_gt14 (part, 21 to come, 02:55 UTC, by GT14)
 - branch: claude/cloud-z-r29 @ 6cde80064; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
 - **38 pass, 3 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 11
 
-**Taken by GT14, still to come:** test_keys_random_walk. What is not named is free.
-Running now: test_keys_random_walk
+**Taken by GT14, still to come:** test_keys_random_walk, test_dg_ways_ground_e2e, test_n_month_e2e, test_n_orders_e2e, test_n_horse_e2e, test_n_band_e2e, test_n_healer_e2e, test_n_tavern_e2e, test_dg_perils_dead_e2e, test_dg_alive_walls_e2e, test_dg_bot_e2e, test_n_needs_e2e, test_dg_earth_e2e, test_db_barrow_traps_e2e, test_delve_e2e, test_db_posts_e2e, test_vault_fire, test_w_ledger_herbs, test_w_mend_live, test_w_craft_live, test_main_thread_priority. What is not named is free.
+Running now: test_keys_random_walk, test_dg_ways_ground_e2e
 
 - Helps GT7 (part 5 of 6, rows 5, 11, 17 and so on) from the end upwards, as the lead asks in INBOX_GT14, 00:50 UTC. Reds stand here the moment they are known.
 - `test_ws9_census_valley`, four budgets over: **OLD**. The owner's build 86ae59887d is red in the same four rows and a little higher (start view 126, worst heading 144, geometry 74, surfaces 75; here 118, 136, 72, 73). That the two estimates are near twice those of batch 7 (66, 81) is a false count GT9 has explained (RES_1225_192412_z-b10-last-core_gt9): `scene_census.gd` also counts the key light of the pack's doll, which lights nothing of the valley.
 - `test_orientation_live` OQ11 alone (18 of 19, `rode` false): **OLD and the test's**, same row and shape on 86ae5988 and fed5ee5c; he must look at the mare (GT3). It is **green on the ui round, 160fd36d90** (GT13, RES_1230_005942_ui-final2), so it goes when that joins. The bed at the Flagon's door that GT7 feared for this suite fells no row here. Not repeated.
+- GT7's part (5) being through, GT14 goes on with **GT4's part 2 from row 1088 upwards**: the rows are named in the line "Taken by GT14" above.
 
 | suite | commit | verdict | exit | seconds | peak MB | SCRIPT ERROR | leak lines | beside at start |
 |---|---|---|---|---|---|---|---|---|
