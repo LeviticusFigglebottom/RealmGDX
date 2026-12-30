@@ -1,8 +1,9 @@
 extends "res://tools/visual_audit/dungeon_kind_frames.gd"
 ## The three lords in the halls made for them, fought through in the living valley with the hero in the picture: one frame at each
 ## moment that matters, through his own camera. Nothing is posed: DbBossLive and LordEvent play the fight, the hero goes by his keys.
-##   godot --path game --fixed-fps 30 --script res://world/dungeons/db/tools/lord_fight_film.gd -- out=<dir> kinds=troll[,dragon,queen] [tier=N] [secs=150] [w=1280] [h=720] [side] [roost]
+##   godot --path game --fixed-fps 30 --script res://world/dungeons/db/tools/lord_fight_film.gd -- out=<dir> kinds=troll[,dragon,queen] [tier=N] [secs=150] [w=1280] [h=720] [side] [roost] [world=<seed>]
 ## He is kept alive; and a lord who has not come to his next phase after `phase` seconds (20) is brought to it, so that all of it is seen.
+## world: the troll in the place that is his in the new world of that seed (LordHalls), in place of the test's lair.
 ## roost: the dragon in the roost the planner makes, with its own great body, in place of the test's hall (which is low: a small drake).
 ## cpu: on a machine without a graphics card nothing is drawn between the pictures (needs --fixed-fps; to be taken out if the game gets
 ## GPU particles). side: each moment a second time, from the side (without the words on the screen).
@@ -41,6 +42,12 @@ func _kind(kind: String) -> void:
 	var plan: Dictionary = {"troll": Halls.troll_place, "dragon": Roosts.roost_place, "queen": Sluices.sluice_place}[kind].call(sid, {"troll": 4131, "dragon": 5200, "queen": 6100}[kind], tier)
 	if kind == "dragon" and _args.has("roost"):
 		plan = _in_its_roost(sid, tier)
+	if kind == "troll" and _args.has("world"):
+		var out: Dictionary = preload("res://world/dungeons/db/tests/test_db_lord_halls.gd").roster(int(_args.world), LordHalls.FROM)
+		for id: String in out.records_by_site_id:
+			if LordHalls.called(out.records_by_site_id[id]):
+				plan = (out.plans_by_site_id[id] as Dictionary).duplicate(true)
+				plan.site_id = sid
 	if plan.is_empty():
 		print("LORD FILM: no hall for ", kind)
 		return

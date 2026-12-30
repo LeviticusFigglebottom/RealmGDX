@@ -413,7 +413,6 @@ func _comes_down(rec: Dictionary, _who: Dictionary, hurt: bool) -> void:
 
 ## Its fire is light: it grows in its throat while it draws breath, and fills the hall while it breathes (drawn places only).
 var _glow: OmniLight3D = null
-static var own_light := true              # false once the creatures' fire brings a light of its own
 
 func glow_at(now: float) -> float:
 	var left := _t - now
@@ -426,9 +425,9 @@ func glow_at(now: float) -> float:
 
 
 func _shines(rec: Dictionary, now: float) -> void:
-	if not pieces._drawn or not own_light:
+	if not pieces._drawn:
 		return
-	var k := glow_at(now)
+	var k := 0.0 if mode == "breath_out" and bool(_body(rec).fire) else glow_at(now)      # (a body with a fire of its own lights the hall by it)
 	if k <= 0.0:
 		if _glow != null:
 			_glow.visible = false

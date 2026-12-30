@@ -89,13 +89,19 @@ func _drawn_as(rec: Dictionary, clip: String) -> bool:
 	if String(rec.get("look_as", "")) != "":                 # a person: her look names them
 		var of := _theirs(PEOPLE, &"ends")
 		return of.is_valid() and (of.call(String(rec.species), String(rec.look_as)) as Array).has(clip)
-	var f := "creatures/%s.json" % String(rec.get("figure", rec.get("species", "")))
-	if not _ends.has(f):
-		var v: Variant = DataRoot.load_json(f) if FileAccess.file_exists(DataRoot.dir().path_join(f)) else {}
-		_ends[f] = (v as Dictionary).get("ends", []) if v is Dictionary else []
-	return (_ends[f] as Array).has(clip)
+	return (_body(rec).get("ends", []) as Array).has(clip)
 
-static var _ends := {}                   # body file -> its `ends`
+
+## What the file of his body says of it: {ends, fire}.
+static func _body(rec: Dictionary) -> Dictionary:
+	var f := "creatures/%s.json" % String(rec.get("figure", rec.get("species", "")))
+	if not _bodies.has(f):
+		var v: Variant = DataRoot.load_json(f) if FileAccess.file_exists(DataRoot.dir().path_join(f)) else {}
+		var d: Dictionary = v if v is Dictionary else {}
+		_bodies[f] = {ends = d.get("ends", []), fire = d.has("fire")}
+	return _bodies[f]
+
+static var _bodies := {}                 # body file -> what this class asks of it
 
 const PEOPLE := "res://world/dungeons/person_foe.gd"
 const BODIES := "res://creatures/lord_show.gd"
