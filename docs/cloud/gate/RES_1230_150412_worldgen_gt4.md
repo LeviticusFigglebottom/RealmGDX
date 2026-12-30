@@ -2,7 +2,7 @@
 - branch: claude/prod-worldgen-four-try1; run on 3d268baf; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 1 pass, 8 not green; SCRIPT ERROR 0
 
-**Taken by GT4: group A whole. Eight of nine have answered; test_settlement_doors is running.** Green: test_settlement_tiers. GT11 and GT12 have parts of B and C.
+**FINAL: group A whole on 3d268baf0a. Two of nine green, test_settlement_tiers and test_settlement_doors; seven red, each with its reason below.** GT11 and GT12 have parts of B and C.
 
 - The planner's new line: `design setup with settlements 5555 ms; planner at most 442.5 ms a settlement` / `at most 310 places tried and 568 points looked at a settlement`. Its clock row says little on this box: the same commit swung between 225 and 456 ms alone (RES_1230_132037_worldgen_gt4). The other row of the planner is real: 40 faults, all of one kind, a house of the `quarters` standing on a lane or a road, on every one of the eight seeds.
 - test_settlement_looks prints only the first twelve of its 33; all twelve are an inn that grows a form of house its variant does not go with.
@@ -113,6 +113,12 @@ FAIL seed 2: no two settlements have the same price table
 ### test_settlement_start
 ```
 FAIL seed 1: hamlet_5 has an inn bed 121 m from the arrival, and the knob takes "hamlet_5"
+```
+
+### test_settlement_doors
+```
+FAIL seed 1: 196 of 198 doors face their street
+FAIL seed 1: 197 of 198 have a clear way at knee height from the step before the door to the street
 ```
 
 ### test_settlement_animals, all lines of seed 1
