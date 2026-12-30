@@ -676,6 +676,7 @@ func _finish(_rec: Dictionary) -> void:
 		var a := best.find(id)
 		if not a.is_empty() and bool(a.get("db_held", false)):
 			a.reel_t = 0.0                    # (one with no way out comes out to a dead master)
+	_hear("slain")
 	var all := " ".join(PackedStringArray(_falling))
 	_falling = null
 	if all != "":
@@ -1322,6 +1323,29 @@ func _cue(ph: int, what := "phase") -> void:
 	if cues.size() > 64:
 		cues.remove_at(0)
 	cue.emit(what, String(c.get("sound", "")), String(c.get("visual", "")))
+	_hear(what, String(c.get("sound", "")))
+
+
+const SOUNDS_REL := "dungeons/boss_sounds.json"
+var heard: Array = []                 # [what, the sound of game/audio it is] (tests, the newest last)
+
+## What a moment of his fight sounds like (boss_sounds.json: a deed in his hall by its kind, else the sound his phase names), where he is.
+func _hear(what: String, sound := "") -> void:
+	var v: Variant = ThemeData.load_json(SOUNDS_REL)
+	var D: Dictionary = v if v is Dictionary else {}
+	var row: Variant = (D.get("deeds", {}) as Dictionary).get(what, null)
+	if row == null and (what == "phase" or what.begins_with("tell_") or what.begins_with("stroke_")):
+		row = (D.get("sounds", {}) as Dictionary).get(sound, null)
+	if not (row is Array) or (row as Array).size() < 3:
+		return
+	heard.append([what, String(row[0])])
+	if heard.size() > 64:
+		heard.remove_at(0)
+	var host: Node = sd.world.get_parent() if is_instance_valid(sd) and is_instance_valid(sd.world) else null
+	var bridge: Variant = host.get(&"audio_bridge") if host != null else null
+	var rec := boss_rec()
+	if bridge is WorldAudioBridge and is_instance_valid(bridge) and not rec.is_empty():
+		(bridge as WorldAudioBridge).play_deed(StringName(String(row[0])), best.cell_to_world(rec.cell) + Vector3(0.0, 1.2, 0.0), -1, float(row[1]), float(row[2]), float(D.get("far_m", 40.0)))
 
 
 ## What the fight is now (tests, a HUD): {boss, name, phase, hp, warded, anchors, dark, hazards, engaged, finished}.

@@ -1467,6 +1467,7 @@ $godotSuites = @(
     @{ Name = "test_hero_framing"; Script = "res://actors/player/tests/test_hero_framing.gd" },
     @{ Name = "test_db_lord_event"; Script = "res://world/dungeons/db/tests/test_db_lord_event.gd" },
     @{ Name = "test_db_lord_fall"; Script = "res://world/dungeons/db/tests/test_db_lord_fall.gd" },
+    @{ Name = "test_db_lord_sounds"; Script = "res://world/dungeons/db/tests/test_db_lord_sounds.gd" },
     @{ Name = "test_db_lord_halls"; Script = "res://world/dungeons/db/tests/test_db_lord_halls.gd" },
     @{ Name = "test_db_lord_roost"; Script = "res://world/dungeons/db/tests/test_db_lord_roost.gd" },
     @{ Name = "test_db_lord_tide"; Script = "res://world/dungeons/db/tests/test_db_lord_tide.gd" },
