@@ -18,7 +18,7 @@ const HALF := 256.0
 const KEEP: Array[Rect2] = [Rect2(-140, -240, 120, 58), Rect2(-140, -158, 120, 60), Rect2(-140, -240, 24, 140), Rect2(-48, -240, 30, 140), Rect2(-91, -240, 12.5, 140), Rect2(-95, -240, 20, 57)]
 
 ## Notches between two faces in which a man was held (test_falls_footing): where his feet came to rest. A fallen stone is wedged in each.
-const NOTCHES: Array[Vector4] = []      # (w: half the stone's width)
+const NOTCHES: Array[Vector4] = [Vector4(-68.92, 11.34, -174.51, 0.45), Vector4(-66.38, 2.62, -163.95, 0.55)]      # (w: half the stone's width)
 
 
 ## Whether this ground has it.

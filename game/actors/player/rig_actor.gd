@@ -1640,7 +1640,7 @@ func _slip_out(before: Vector3, want: Vector3, dt: float) -> void:
 ## jump either, and he hung there for good. So he works himself out of it: over the notch's lip, no higher than a jump, to where he comes
 ## down lower than he hangs, or stands; hand over hand, not in a leap. Never over a lip higher than a jump from where he last stood: out of a true
 ## pit it is no way, and no way up a crag.
-const WEDGE_S := 0.5                 # so long he hangs before he does something
+const WEDGE_S := 0.9                 # so long he hangs, touching the faces that hold him, before he does something (longer than a jump up a wall)
 const WEDGE_ROOM := 0.35             # m: who twitches and hops within it, never on a floor, hangs (pressed against a wall he never lay still)
 const WEDGE_LIFT := [0.12, 0.25, 0.4, 0.6]
 const WEDGE_FAR := [0.3, 0.6, 1.0, 1.4]
@@ -1677,12 +1677,14 @@ func _work_free(vy: float, dt: float) -> void:
 		if global_position.distance_to(to) < 0.01:
 			_wedge_way.remove_at(0)
 		return
-	if _wedge_at.distance_to(global_position) > WEDGE_ROOM:
+	# He hangs who gets neither aside nor down, whatever he does upward: every jump out of a notch that fell back into it had begun it anew.
+	if not _wedge_at.is_finite() or Vector2(_wedge_at.x - global_position.x, _wedge_at.z - global_position.z).length() > WEDGE_ROOM or global_position.y < _wedge_low - WEDGE_ROOM:
 		_wedge_at = global_position
 		_wedge_low = global_position.y
 		_wedge_t = 0.0
 		return
-	_wedge_t += dt
+	if get_slide_collision_count() > 0:
+		_wedge_t += dt
 	_wedge_low = minf(_wedge_low, global_position.y)
 	if _wedge_t < WEDGE_S or vy > 0.0:
 		return

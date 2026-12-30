@@ -193,6 +193,13 @@ func _run() -> void:
 			var got: Array = _walls(Rect2(m.x - 5.0, m.z - 5.0, 10.0, 10.0), 1.6, 9, func(_x: float, _z: float) -> Array: return [m.y])
 			places.append_array(got[0])
 			sides.append_array(got[1])
+		if places.is_empty():
+			var m0 := mids[0]
+			var space := root.world_3d.direct_space_state
+			var seen: Array = []
+			for d: Vector3 in [Vector3.DOWN, Vector3.UP, Vector3.LEFT, Vector3.RIGHT, Vector3.BACK, Vector3.FORWARD]:
+				seen.append(space.intersect_ray(PhysicsRayQueryParameters3D.create(m0 + Vector3.UP * 0.8, m0 + Vector3.UP * 0.8 + d * 30.0, 1)).get("position", "nothing"))
+			print("FAIL-LIST %s: %d rooms, %d corners of the body, volume %s, from the first room's middle %s one sees %s" % [row[0], mids.size(), sh.get_faces().size(), sz, m0, seen])
 		var up := await _climbers(places, sides)
 		_ok(up.is_empty() and places.size() > 60, "WF3 %s: %d times against its walls, nobody climbs one by it %s" % [row[0], places.size(), up.slice(0, 6)])
 		body.free()
