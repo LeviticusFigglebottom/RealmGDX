@@ -111,6 +111,9 @@ func _all() -> void:
 	if run.is_empty():
 		_gate("HR1", false, "somebody sits by the road to %s" % to["name"], str(why))
 		return
+	for r: Dictionary in recs:                               # (the village this road comes to first: it need not be the one he set out for)
+		if RoadCompany.HID + String(r["hamlet_id"]) == String(run["hid"]):
+			to = r
 	var sits := RoadCompany.stands_at(run)
 	var ahead: float = Vector2(p.pos().x, p.pos().z).distance_to(sits)
 	_gate("HR1", none and planted and ahead > 40.0 and ahead < 160.0 and (RoadCompany.path_of(run)[-1] as Vector2).distance_to(to["pos"]) < float(to["radius"]) + 60.0, "%s sits by the road to %s, %d m ahead of him; before (%s) there was nobody" % [run["people"]["carrier"]["name"], to["name"], roundi(ahead), early], "%s %s way %d m" % [none, planted, roundi(RoadCompany.length_of(RoadCompany.path_of(run)))])
