@@ -9,6 +9,7 @@ extends RefCounted
 
 const SitePlan := preload("res://world/grammar/valley_site_plan.gd")
 const F := preload("res://world/grammar/voxel_terrain_field.gd")
+const QuarterEdge := preload("res://world/settlement/dress/quarter_edge.gd")
 const TABLE := "lands/quarters.json"
 const GROUND := "lands/quarter_ground.json"
 enum { K_KIND = 101, K_GAP = 102, K_BACK = 103, K_MAY = 104, K_LAY = 105, K_RIM = 106, K_PLOT = 107, K_ACRE = 108, K_WORN = 109, K_GREEN = 110 }
@@ -1532,6 +1533,8 @@ static func record(b: SettlementCity.Build, place: Dictionary, pieces: Array, q:
 		out["core"] = true
 		out["lanes"] = lanes(b, place, pieces)
 		out["asks"] = {"houses": q["houses"], "must": q["must"], "common": q["common"]}
+	way_streets.append_array(QuarterEdge.led_through(out, b.buildings, b.streets))
+	out["way_streets"] = way_streets
 	return out
 
 

@@ -282,6 +282,18 @@ func _build_palette() -> void:
 					pal.set_pixel(C_PATCH + m * 2, s, _lin(String(hx[4]), tone))
 				if hx.size() > 5:
 					pal.set_pixel(C_PATCH + m * 2 + 1, s, _lin(String(hx[5]), tone))
+		# Fallen leaves lie in drifts (GroundCarpet), they are not painted: of the woods' floor only so much of its colour is left over the
+		# turf's, in a country that has the drifts.
+		var left := float(e.get("leaf_floor", 1.0)) if is_instance_valid(design) and design.country_rev >= RegionSwitch.QUARTERED else 1.0
+		if left < 1.0:
+			for sh3 in 4:
+				var floor_c := pal.get_pixel(F.Mat.FOREST * 4 + sh3, s)
+				var turf := pal.get_pixel(F.Mat.MEADOW * 4 + sh3, s) * 0.88
+				pal.set_pixel(F.Mat.FOREST * 4 + sh3, s, Color(lerpf(turf.r, floor_c.r, left), lerpf(turf.g, floor_c.g, left), lerpf(turf.b, floor_c.b, left), floor_c.a))
+			var turf2 := pal.get_pixel(F.Mat.MEADOW * 4 + 1, s) * 0.88
+			for pc: int in [C_PATCH + F.Mat.FOREST * 2, C_PATCH + F.Mat.FOREST * 2 + 1, C_PATCH + F.Mat.MEADOW * 2]:
+				var patch := pal.get_pixel(pc, s)
+				pal.set_pixel(pc, s, Color(lerpf(turf2.r, patch.r, left), lerpf(turf2.g, patch.g, left), lerpf(turf2.b, patch.b, left), patch.a))
 		var graze := float(wear.get("graze", 0.0)) if id == worn else 0.0
 		if graze > 0.0:                    # no lawn in a dry land: the paddock is its own grass, cropped short
 			for sh2 in 4:

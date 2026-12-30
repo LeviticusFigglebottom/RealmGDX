@@ -103,6 +103,35 @@ static func plan(q: Dictionary, all: Array, streets: Array, height: Callable, dr
 	return out
 
 
+## The streets that go through the edge whatever way it is drawn, though the record names them no way in: a road of the country with houses of
+## the quarter on both its sides leads into it (Quarter.record names them so).
+static func led_through(q: Dictionary, all: Array, streets: Array) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	var form := form_of(String(q["kind"]), String(q.get("people", "")), String(q.get("lies", "")))
+	if String(form["line"]) == "none" and String(form["gate"]) == "none":
+		return out
+	var own := all.filter(func(b: Dictionary) -> bool: return String(b.get("quarter", "")) == String(q["id"]))
+	var ring := outline(q, own, float(form["out_m"]))
+	for i in streets.size():
+		if not (q.get("way_streets", []) as Array).has(i):
+			ring = _kept_off(ring, streets[i], q, own)
+	ring = _round_thing(ring, q.get("space", {}))
+	if ring.is_empty():
+		return out
+	ring.append(ring[0])
+	for i in streets.size():
+		if (q.get("way_streets", []) as Array).has(i):
+			continue
+		var pts: PackedVector2Array = streets[i]["points"]
+		var hit := false
+		for j in range(1, pts.size()):
+			for k in range(1, ring.size()):
+				hit = hit or Geometry2D.segment_intersects_segment(pts[j - 1], pts[j], ring[k - 1], ring[k]) != null
+		if hit:
+			out.append(i)
+	return out
+
+
 static func _box(at: Vector2, dir: Vector2, half: Vector2) -> PackedVector2Array:
 	var x := Vector2(-dir.y, dir.x) * half.x
 	var y := dir * half.y

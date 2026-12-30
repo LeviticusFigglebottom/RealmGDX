@@ -70,7 +70,7 @@ func _area(poly: PackedVector2Array) -> float:
 func _run() -> void:
 	bel = ValleyLandscapeBuilder.new()
 	bel.prepare(1)
-	var r := SettlementPlanner.shaped_rules()
+	var r := SettlementPlanner.rules_of(_design(1))      # the rules of the country it looks at
 	var inn_ids := {}
 	for v: Dictionary in r.get("inns", []):
 		inn_ids[String(v["id"])] = String(v["model"])
@@ -164,7 +164,7 @@ func _run() -> void:
 	for l2 in alike_pairs.slice(0, 8):
 		print("       " + l2)
 	_ok(alike_pairs.is_empty(), "no two settlements of a valley share their set of looks")
-	for l3 in plot_bad.slice(0, 12):
+	for l3 in plot_bad:
 		print("       " + l3)
 	_ok(plot_bad.is_empty() and plots_n > 0, "plots_of: %d plots, every one sound (%d faults)" % [plots_n, plot_bad.size()])
 	# ---- 4 the look reaches the grammar; no look keys as before

@@ -48,6 +48,8 @@ class CountryTerrain extends WildPlaces.Terrain:
 		return []
 	func tilled() -> Array:                      # [PackedVector2Array] the ground of the places made of quarters, with their fields
 		return []
+	func pool_at(_p: Vector2) -> bool:           # standing water no river has: a mire's pools (asked from country number 4 on)
+		return false
 	func keep_outs() -> Array:                   # [{pos, kind, id, gate, lane: Vector2 (a farmstead's gateway, its track's end on the lane)}]
 		return []
 	func stands() -> Array[Vector3]:             # (x, z, radius) of what is built out here: a ring of stones, a watchtower, a barrow's mouth
@@ -137,6 +139,9 @@ class RegionTerrain extends CountryTerrain:
 		if _towns.is_empty():
 			_towns = _all_towns()
 		return _towns
+	func pool_at(p: Vector2) -> bool:
+		var rd := d as RegionDesign
+		return is_instance_valid(rd) and rd.country_rev >= RegionSwitch.QUARTERED and rd.water_at(p.x, p.y) > rd.sample_height(p.x, p.y) + 0.02
 	var _tilled: Array = []
 	func tilled() -> Array:
 		if _tilled.is_empty() and d is RegionDesign:
