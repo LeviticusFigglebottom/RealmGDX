@@ -93,7 +93,9 @@
  ],
  "thief": {
   "id": "rob_box",
-  "label": "Pry open the alms box",
+  "handler": "locks",
+  "lock": {"what": "The alms box"},
+  "label": "Try the lock of the alms box",
   "hint": "Robbing the poor and the gods at once. Easy while the nave is empty; if you are seen, nobody forgets.",
   "chance": {"p": 0.5, "friend_bp": 0, "busy_bp": -2000,
    "win": [{"coin": 14}, {"fame": -1}],

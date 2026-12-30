@@ -446,7 +446,7 @@ func _presenter() -> ValleyDeedsPresenter:
 
 ## A crime at a business's door card (TownLife's thief acts): `caught`, its keeper cries out and knows the face; else he was
 ## none the wiser, and it is for the street to have seen it. False when it is no crime.
-func business_deed(b: Dictionary, kind: String, caught: bool) -> bool:
+func business_deed(b: Dictionary, kind: String, caught: bool, eyes: Array = []) -> bool:
 	var tw := town(int(here().sid))
 	var store := _store()
 	var pr := _presenter()
@@ -454,7 +454,7 @@ func business_deed(b: Dictionary, kind: String, caught: bool) -> bool:
 		return false
 	var k := keeper_of(tw, String(b.get("building_id", "")), String(b.get("keeper", "")))
 	var rec: Dictionary = pr._deeds().record(pr.player_slot, StringName(kind), {"victim": enrol(store, tw, k) if not k.is_empty() else 0,
-		"pos": pr._player_pos(), "observers": pr.observers(), "los": pr._los, "magnitude": 0.6, "subkind": "town_" + String(b["kind"]),
+		"pos": pr._player_pos(), "observers": eyes if not eyes.is_empty() else pr.observers(), "los": pr._los, "magnitude": 0.6, "subkind": "town_" + String(b["kind"]),
 		"flags": 0 if caught else ValleyDeeds.E.DF_UNSEEN_BY_VICTIM, "cries": caught})
 	var now := TownMemory.tick_of(_valley().get(&"session"))
 	pr._done(rec, _told_of == [b["bid"], now])      # a lock and a theft at one shutter are one cry

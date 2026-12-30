@@ -109,12 +109,14 @@
  ],
  "thief": {
   "id": "strongbox",
+  "handler": "locks",
+  "lock": {"what": "The guild strongbox"},
   "label": "Try the guild strongbox",
-  "hint": "Three locks, three keys, three wardens. The beadle never sleeps, they say.",
+  "hint": "Once there were three wardens with three keys. Now there is one lock, and the beadle, who never sleeps, they say.",
   "chance": {"p": 0.3, "friend_bp": 0, "busy_bp": 1000,
    "win": [{"coin": 50}],
    "lose": [{"friend": -70}, {"law": "Theft"}, {"fame": -6}],
-   "win_text": "The third lock gives. You take a handful of silver dues and close the lid gently.",
+   "win_text": "You take a handful of silver dues and close the lid gently.",
    "lose_text": "The beadle's staff comes down on your hand. \"Every guild in the realm will hear your name now.\""}
  },
  "lord": {
