@@ -5,6 +5,8 @@ extends SceneTree
 ##   CO3  every line that may be said is the Chronicle's: no {token} is left over whatever is missing, at most `most` lines, never fewer than two
 ##   CO4  a letter holds for its days, for its realm and its player alone, and costs what the toll there makes it cost
 ##   CO5  the file: every word the part asks for, every line of `order` has its words
+##   CO6  a governor: the Chronicle's notable whose office is that province, never in the capital itself
+##   CO7  what is seen at a governor's court has no ruler in it, and it has a name of its own
 ##   planted: a letter that always holds, and a line without its fact, are seen
 ##   godot --headless --path game --script res://world/townlife/tests/test_town_court.gd
 
@@ -33,6 +35,14 @@ static func faults(said: Array) -> Array:
 	for l: String in said:
 		if l.contains("{") or l.strip_edges() == "" or l.contains("  "):
 			out.append(l)
+	return out
+
+
+## Lines of a governor's day that put the ruler into the hall, and a court under the wrong name.
+static func crowned(said: Array, r: Dictionary) -> Array:
+	var out: Array = said.filter(func(l: String) -> bool: return l == TownCourt.word("ruler", {"ruler": "Orla"}) or l == TownCourt.word("empty") or l == TownCourt.word("pact", {"friend": "C"}))
+	if TownCourt.title_of(r) != TownCourt.word("gov_title", {"realm": String(r["name"])}) or TownCourt.title_of(r) == TownCourt.word("title", {"realm": String(r["name"])}):
+		out.append(TownCourt.title_of(r))
 	return out
 
 
@@ -71,5 +81,22 @@ func _run() -> void:
 	var asked := RegEx.create_from_string("word\\(\"([a-z_]+)\"").search_all(src).map(func(m: RegExMatch) -> String: return m.get_string(1)).filter(func(k: String) -> bool: return k != "back")
 	var lacks: Array = (asked + (TownCourt.doc()["order"] as Array)).filter(func(k: String) -> bool: return String(words.get(k, "")) == "")
 	_ok("CO5", lacks.is_empty() and asked.size() > 15, "every word is there", str(lacks))
+	# ---- a governor
+	var rows := [{"id": 10, "owner": 1, "province": 5, "name": "Farhall"}, {"id": 11, "owner": 1, "province": 6, "name": "Nearby"}, {"id": 12, "owner": 3, "province": 6, "name": "Orphan"}]
+	var folk := [{"id": 70, "office": 5, "name": "Not Here"}, {"id": 71, "office": 0, "name": "No Office"}, {"id": 72, "office": 6, "name": "Berta"}]
+	var g := TownCourt.governed(realms, rows, folk, 11)
+	_ok("CO6", String(g.get("gov", {}).get("name", "")) == "Berta" and String(g.get("cap", "")) == "Farhall" and TownCourt.governed(realms, rows, folk, 10).is_empty() and TownCourt.governed(realms, rows, folk, 12).is_empty()
+		and String(TownCourt.governed(realms, rows, [], 11)["gov"]["name"]) == "" and int(TownCourt.sits(g)["id"]) == 72 and String(TownCourt.sits(a)["name"]) == "Orla",
+		"the governor is the Chronicle's own of that province, not in the capital, and nobody where the office is empty")
+	var off: Array = []
+	for gn: Array in [folk, []]:
+		for lord: String in ["Orla", ""]:
+			for ph2: float in [0.0, 9.0]:
+				var r2 := TownCourt.governed([a.merged({"leader_name": lord}, true), b, c], rows, gn, 11)
+				var said := lines(r2, realms, {"tax_rate": 0.2}, ph2)
+				off.append_array(faults(said) + crowned(said, r2))
+	_ok("CO7", off.is_empty(), "eight days at a governor's court: every line with its facts, and no word of a ruler who sits there", str(off))
+	var fake := a.duplicate()
+	_ok("planted", not crowned(lines(fake, realms, {}, 1.0), g).is_empty(), "a governor's court that is told as the ruler's is seen")
 	print("test_town_court: %s" % ("PASS" if fails == 0 else "FAIL (%d)" % fails))
 	quit(int(fails > 0))

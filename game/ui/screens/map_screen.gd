@@ -1120,6 +1120,8 @@ func _write_inspector() -> void:
 			"_quiet" if kind_s == "settlement" and matters.is_empty() and not has_crisis else ""])] + matters))
 	for p: Dictionary in _chart.get("places", []):
 		if int(p["id"]) == int(site["id"]):
+			if String(p.get("title", "")) != "":
+				_said("CourtHere").text = String(p["title"])
 			_say_quest(p["at"], TOWN_M if kind_s == "settlement" else 14.0)
 
 	var biome_s: String = String(site.get("biome", ScreenWords.w("screen.map.valley")))

@@ -80,12 +80,17 @@ static func case_of(sid: String, seed_v: int, last_day: int, had: String) -> Dic
 	return all[i] if String(all[i]["id"]) != had else all[(i + 1) % all.size()]
 
 
+## The words of a governor's hearing stand beside the ruler's as gov_...: the same rite, in somebody else's name.
+static func _key(f: Dictionary, key: String) -> String:
+	return "gov_" + key if bool(f.get("gov", false)) and (doc()["words"] as Dictionary).has("gov_" + key) else key
+
+
 ## What he is told as he walks in: `f` {town, houses, realm, ruler, hall}, the hour, whether anybody is heard today.
 static func arrival(f: Dictionary, hour: float, held: bool) -> String:
 	var d := doc()
-	var out := word("arrive", f)
+	var out := word(_key(f, "arrive"), f)
 	if String(f["ruler"]) == "":
-		return out + " " + word("empty", f)
+		return out + " " + word(_key(f, "empty"), f)
 	var key := "tomorrow" if not held or hour >= float(d["until"]) else "now" if hour >= float(d["hour"]) else "later"
 	return out + " " + word(key, f.merged({"from": TownSights.number(int(d["hour"]))}))
 
@@ -115,7 +120,7 @@ func seats(tl: TownLife, lv: Node) -> Dictionary:
 		if r.is_empty():
 			continue
 		for rec: Dictionary in TownCourt._records(lv):
-			if "s%d" % int(rec.get("settlement_id", 0)) != sid or rec.has("of") or not (String(rec.get("tier", "")) in SeatPlan.SMALL):
+			if "s%d" % int(rec.get("settlement_id", 0)) != sid or rec.has("of") or not (r.has("gov") or String(rec.get("tier", "")) in SeatPlan.SMALL):
 				continue
 			for h: Dictionary in rec["buildings"]:
 				if String(h["id"]) == String(b["building_id"]):
@@ -127,12 +132,12 @@ func seats(tl: TownLife, lv: Node) -> Dictionary:
 func facts(tl: TownLife, lv: Node, sid: String) -> Dictionary:
 	var e: Dictionary = seats(tl, lv)[sid]
 	return {"town": String(tl.town_of(lv, sid).get("name", "")), "houses": TownSights.number((e["rec"]["buildings"] as Array).size()), "realm": String(e["realm"]["name"]),
-		"ruler": String(e["realm"].get("leader_name", "")), "hall": String(e["hall"])}
+		"ruler": String(TownCourt.sits(e["realm"])["name"]), "lord": String(e["realm"].get("leader_name", "")), "gov": (e["realm"] as Dictionary).has("gov"), "hall": String(e["hall"])}
 
 
 func held(tl: TownLife, lv: Node, sid: String) -> bool:
 	var now := tl.crises_at(lv, sid)
-	return planted != "alone" and String(seats(tl, lv)[sid]["realm"].get("leader_name", "")) != "" and not (doc()["off"] as Array).any(func(c: Variant) -> bool: return now.has(String(c)))
+	return planted != "alone" and String(TownCourt.sits(seats(tl, lv)[sid]["realm"])["name"]) != "" and not (doc()["off"] as Array).any(func(c: Variant) -> bool: return now.has(String(c)))
 
 
 func _those(tl: TownLife, lv: Node, sid: String) -> Array:
@@ -240,6 +245,9 @@ func _tell(tl: TownLife, lv: Node, sid: String) -> void:
 	if fh != null and not _may_tell(fh, text):                # it waits here for its turn: if he goes, it is told the next time
 		return
 	told[sid] = TownLife.today(lv)
+	var sf: Variant = lv.get(&"session").get(&"surfaces")
+	if sf is Object:                                         # the journal calls the place by the court's own name (TownCourt.title_of), as the map does
+		(sf as Object).call(&"submit", TownLife._slot(lv), &"add_journal", {"kind": &"town", "title": TownCourt.title_of(_seats[sid]["realm"]), "body": text})
 	last = {"did": "told", "sid": sid, "text": text}
 	if fh != null:
 		fh._show(text, NOTICE, 7.0)                          # it has had its turn above; offered again it would only be queued
@@ -275,9 +283,9 @@ func _show(tl: TownLife, lv: Node, sid: String, on: bool) -> void:
 	var at := _ruler_at(sid)
 	var face: Vector2 = _seats[sid]["face"]
 	var y := float(_seats[sid]["rec"].get("ground_y", 0.0))
-	var look: Dictionary = doc()["look"]
+	var look: Dictionary = doc()["gov_look" if (_seats[sid]["realm"] as Dictionary).has("gov") else "look"]
 	_stand.person(id, {"role": StringName(String(look["role"])), "wealth": StringName(String(look["wealth"])), "culture": StringName(String(tl.town_of(lv, sid).get("culture", _seats[sid]["rec"].get("culture", "")))),
-		"person_seed": absi(int(_seats[sid]["realm"].get("leader", 1))) % 1000003}, StandIns.low_ground(lv.get(&"world") as Object, Vector3(at.x, y, at.y)), atan2(face.x, face.y))
+		"person_seed": absi(int(TownCourt.sits(_seats[sid]["realm"])["id"])) % 1000003}, StandIns.low_ground(lv.get(&"world") as Object, Vector3(at.x, y, at.y)), atan2(face.x, face.y))
 	var arms := ValleyLife.of(lv).provider("realm_arms") as RealmArms
 	if arms != null:
 		var by := at + Vector2(-face.y, face.x) * 1.9 - face * 0.6
@@ -351,7 +359,7 @@ func _page(tl: TownLife, lv: Node, sid: String, first: String) -> void:
 	rows.append({"id": PART + ":court", "text": word("court"), "enabled": true, "hint": word("court_hint")})
 	rows.append({"id": "leave", "text": word("leave"), "enabled": true, "hint": ""})
 	tl.open_part_page(lv, {"bid": PART + ":" + sid, "sid": sid, "kind": "", "name": "", "keeper": ""}, PART,
-		{"title": v["ruler"], "subtitle": word("subtitle", v), "body": body, "facts": [], "choices": rows, "show_hints": true})
+		{"title": v["ruler"], "subtitle": word(_key(v, "subtitle"), v), "body": body, "facts": [], "choices": rows, "show_hints": true})
 
 
 func choose(tl: Object, lv: Node, biz: Dictionary, id: String) -> Dictionary:

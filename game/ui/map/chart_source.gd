@@ -153,7 +153,8 @@ static func places(lv: Node, slot: int, sites: Array) -> Array[Dictionary]:
 		elif kind != "settlement":
 			continue                                        # a name with no ground in this world
 		out.append({"id": int(row["id"]), "name": String(row["name"]), "at": at, "kind": "town" if kind == "settlement" else kind,
-			"rank": 0 if kind == "settlement" else 1, "known": kind == "settlement" or mk.is_revealed(slot, at.x, at.y), "crisis": bool(row.get("has_crisis", false))})
+			"rank": 0 if kind == "settlement" else 1, "known": kind == "settlement" or mk.is_revealed(slot, at.x, at.y), "crisis": bool(row.get("has_crisis", false)),
+			"title": TownCourt.title_at(lv, int(row["id"])) if kind == "settlement" else ""})      # whose court is there, by the court's own name (CT)
 	var wild := PlaceBook.rows(lv, slot)
 	var marks: Dictionary = w.landscape.landmarks
 	var list: Array = ThemeData.table(Ground.TABLE)["landmarks"]          # the most looked-for first: [key, sign, rank]
