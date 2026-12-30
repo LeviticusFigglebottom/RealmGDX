@@ -148,6 +148,7 @@ const SPEAR_BUTT_M := 0.92         # the butt hangs this far below the fist, jus
 static func _spear() -> Node3D:
 	var sp := VoxelGear.build_weapon("ash_spear", "iron")
 	sp.name = "Prop_spear"
+	sp.set_meta(&"stands", true)          # (VoxelRig._spear_stands)
 	var mi := sp.get_node("Mesh") as MeshInstance3D
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.position.y = -SPEAR_BUTT_M - mi.mesh.get_aabb().position.z

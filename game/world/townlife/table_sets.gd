@@ -78,7 +78,7 @@ static func plan(sitters: Array, top_at_in: Callable, h: float, people: String, 
 		var draw := func(n: int) -> float: return RealmRng.draw_f01(seed, id, RealmRng.STREAM_TWN_LIFE, SALT + int(h) * 16 + day * 512, n)
 		var empty: bool = draw.call(0) < (0.75 if late else 0.2)
 		var ware: String = (f["mugs"] as Array)[mini(w, (f["mugs"] as Array).size() - 1)]
-		_put(out, "mug_" + ware + ("_e" if empty else ""), p + right * 0.21 + fwd * 0.05, y, float(s["yaw"]) + 0.5 + draw.call(4), s["key"], top_at, [Vector2.ZERO, -right * 0.42, -right * 0.12 + fwd * 0.16, fwd * 0.1, -right * 0.21 - fwd * 0.08, -right * 0.21 - fwd * 0.16])
+		_put(out, "mug_" + ware + ("_e" if empty else ""), p + right * 0.21 + fwd * 0.1, y, float(s["yaw"]) + 0.5 + draw.call(4), s["key"], top_at, [Vector2.ZERO, -right * 0.42, -right * 0.12 + fwd * 0.16, fwd * 0.1, -right * 0.21 - fwd * 0.08, -right * 0.21 - fwd * 0.16])
 		if meal[0] != "" and draw.call(1) < rule("eats"):
 			var menu: Array = f[meal[0]]
 			var card: Array = []
