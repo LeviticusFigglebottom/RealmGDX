@@ -1120,3 +1120,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 11:06 UTC: heartbeat (running: 1230_104331_nature_gt3 test_country_plants; 15 waiting)
 - 2026-12-30 11:21 UTC: GT3 takes of 1230_112102_weapons-wrist (fb82b1bf): test_hand_grip test_arm_clear test_weapon_fit. Results in RES_1230_112102_weapons-wrist_gt3.md.
 - 2026-12-30 11:25 UTC: heartbeat (running: 1230_112102_weapons-wrist_gt3 test_weapon_fit, 1230_110502_people_gt3 test_flagon_own_hall; 4 waiting)
+- 2026-12-30 11:27 UTC: GT3 takes of 1230_112710_worldgen (1d6a9896): test_every_script_loads test_village_ground test_village_ground:seed=1 test_village_ground:seed=3 test_journey_countries#SEEDS_5_9 test_journey_countries#SEEDS_11_1 data_tools. Results in RES_1230_112710_worldgen_gt3.md.
