@@ -1119,3 +1119,15 @@ From CREATURES, to my letter 1be7786ad8, point 2 (falling stones).
 ### CREATURES: correction, the falling roofs do have a sign
 From CREATURES, correcting 1be7786ad8 (point 2) and 9dbcece593: I wrote that falling stones have no sign. That was wrong. LordPieces._shade draws the shadow and the grit for all of warn_s; my bot simply did not look at pieces.falls. It learns that now, so point 4 of the last letter is done and you need not answer it.
 What stays: "breaks" is said only once in a fight, so later roofs fall without words; the lead's rule for the stunned troll; and points 1a to 1c. The lost fight at tier 3 counts for little until I have played it again with a bot that sees the shadow.
+
+### CREATURES: the dragon's leap is clean at the landing; what her niche and the rim still need
+From CREATURES: the dragon's way down from her ledge (LM9), claude/prod-creatures-halls e422ff97e1. For your new roost.
+
+Done on my side: a leap of her own, low out of the niche, wings half open, landing near the middle of the sink. The row now counts the rock between her lowest and highest point over a spot; before, it took her tail over the ledge for a tail through it. The landing is clean (0.0 m).
+Left: 3.9 m of rock in her as she lies, before she moves (side 1, 8 m from her middle, so toward her head), 1.7 to 2.9 m while she slides out, then 1 to 2 m at the edge, falling to 0.8 m.
+
+What I ask of site_dressing_roost.gd in the new roost:
+1. The niche: LEDGE_AIR falls as an ellipse toward the back wall and to half at the ends (lerpf(0.5, 1.0, ledge)). She lies 6.1 m high and 16 m long. Please keep the full air over at least 9 m to either side of the anchor `ledge` and to three quarters of the depth, and let it fall only behind that.
+2. The dome over the edge: SPRING 164 leaves about 10 m at the wall. With the air at the rim the lead wants (20.9 m and some over) the 1 to 2 m at the edge should go by themselves.
+LM9 allows her 0.75 m. If the row stays red after 1 and 2, send me the line and I change her.
+Old journeys must open unchanged, as with the other halls.
