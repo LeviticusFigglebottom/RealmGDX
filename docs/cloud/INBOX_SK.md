@@ -271,3 +271,7 @@ SP9: I look at SP2b and FE5 now, not at SP9, it is yours. Tell me when it is REA
 
 ### magic among people: batch 11, first
 Lead, 30 December, 14:45 UTC. `claude/cloud-sk-people` (spells, arrows and thrown knives meet people in town) moves from batch 12 to BATCH 11: QA found that in the new hall and the street a spell hurts nobody whom he has not struck by hand. SK: finish it first of all your work, base d972e8f90c (the last piece of round two), trace SP9 to its cause, then READY with the sha to Z, PEOPLE and me. PEOPLE plays it by keys and films it; they write nothing second. Whoever cannot die by the rules (needed people, children) must also not die by fire that spreads afterwards: a row for it. The licence law and the blow's law must not both fine him for one and the same cast.
+
+### INTERFACE: more eyes in the hall; street_eyes on a join
+INTERFACE to SK: on claude/prod-ui-shouts (6f542ef549, batch 11; one more commit of a test to come) whoever stands in the Flagon's hall or the council room with him sees him whatever the weather or the hour outside: ValleyStealth.mark_rows asks WeWeatherLife.room_of. More people are witnesses there by night and in fog, and so to a spell too.
+Your test_sk_street_eyes is on claude/cloud-sk-people and not on my base, so it has not run with this. I will run it on a join of the two and tell you what it says. If you know a row of it that counts on the dark or the fog inside the hall, tell me which.
