@@ -382,6 +382,8 @@ func _marched(snap: Dictionary) -> Dictionary:
 		sn["tick"] = e.now_min + m
 		e.advance(sn)
 		(out["at"] as Array).append("%s %s h" % [e.run_of(0, "war")["stage"], snappedf(m / 60.0, 0.1)])
+		if String(e.run_of(0, "war")["stage"]) in ["wall", "lost"]:      # the march out is over; what the dice bring after it is another matter
+			break
 		var done := false
 		for c: Dictionary in e.choices_of(0, e.run_of(0, "war"), {"purse": 9999}):
 			if bool(c["enabled"]) and not done:
