@@ -17,6 +17,9 @@ const MOST := 0.95
 const GAP_M := 0.05                    # between his crown and the stone
 const S := DungeonBestiary.S
 const CHEST := 24                      # cells: stone that stands higher than this from the floor is a wall, not a roof
+const FOOT := 8                        # cells: with something solid between here and CHEST it is no roof that is over it but the next board of a rack,
+                                       # the lintel of a niche: what bears it keeps him off (a crypt's hall, 5 m high all over, failed by one
+                                       # rack for the dead in its corner; DB, 30 December). A step or a dais is lower, and its roof is asked
 const ROWS := [["LM1", ["stands", "struck"]], ["LM2", ["walks"]], ["LM3", ["reels", "falls"]], ["LM4", ["shows"]], ["LM5", ["flies"]]]
 
 var _pass := 0
@@ -67,6 +70,12 @@ static func air_of(plan: Dictionary, rings: int) -> Array[PackedFloat32Array]:
 			var z := lo.z + iz * fine
 			var y := fy + CHEST
 			if y >= sz.y or vol.get_voxel(x, y, z) != 0:
+				roof[iz * nx + ix] = INF
+				continue
+			var bears := false
+			for k in range(FOOT, CHEST):
+				bears = bears or vol.get_voxel(x, fy + k, z) != 0
+			if bears:
 				roof[iz * nx + ix] = INF
 				continue
 			while y < sz.y and vol.get_voxel(x, y, z) == 0:

@@ -87,7 +87,7 @@ static func kind(record: Dictionary, K: Dictionary, id: String, g: Dictionary) -
 	if not fits(record):
 		return out
 	var F: Dictionary = g.get("lord_fit", {})
-	var h := CEIL if called(record) else int((F.get("by_kind", {}) as Dictionary).get(id, F.get("high", 0)))
+	var h := CEIL + 4 if called(record) else int((F.get("by_kind", {}) as Dictionary).get(id, F.get("high", 0)))
 	var last := String((F.get("last_style", {}) as Dictionary).get(id, ""))
 	if last != "" and not called(record):
 		out = out.merged({"last_style": last}, true)
