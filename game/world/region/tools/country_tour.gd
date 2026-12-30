@@ -92,7 +92,8 @@ func _water_shots(d: RegionDesign, _n: int) -> Array:
 		var views := {
 			"near": [p + toward.rotated(0.45) * NEAR_M, 1.8],
 			"side": [p + toward.rotated(2.3) * SIDE_M, 1.8],
-			"road": [way if gap >= 24.0 and gap <= ROAD_FAR else p + toward * clampf(gap, 40.0, ROAD_FAR), 2.6]}
+			"road": [way if gap >= 24.0 and gap <= ROAD_FAR else p + toward * clampf(gap, 40.0, ROAD_FAR), 2.6],
+			"coming": [p + toward * clampf(gap, 60.0, 80.0), 2.6]}      # as a rider comes to it, the road's side, 60 to 80 m off
 		if r.has("radius"):
 			# A hamlet: over its green, and from outside its last house, high enough to look over the first roofs.
 			var out_m := float(r["radius"]) + 22.0
