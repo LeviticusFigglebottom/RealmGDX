@@ -50,7 +50,8 @@ def by_whom(r, root=ROOT):
     """Who met a row: "QA" on a page of theirs, "suite" when only a suite that presses keys did and a page of the gate says how it ended
     (the lead's order of 30 December 2026 lets such suites count; before it only a play did), "" when nobody."""
     e = r["evidence"]
-    if re.search(r"qa/(play/)?(PLAY|AUDIT|ROWS|LOOK|WORLDS|LANDS)_|\b(PLAY|AUDIT|ROWS)_|\bSTATUS_QA\b", e):
+    unplayed = re.search(r"no QA play|(not (yet|played) by|not.{0,12} yet by) QA|QA (has|have) not|nobody of QA|not played by QA", e + " " + r["measured"])
+    if not unplayed and re.search(r"qa/(play/)?(PLAY|AUDIT|ROWS|LOOK|WORLDS|LANDS)_|\b(PLAY|AUDIT|ROWS)_|\bSTATUS_QA\b", e):
         return "QA"
     if re.search(r"\bRES_\w+", e) and any(presses(suites(root).get(n, ""), root) for n in re.findall(r"\btest_\w+", e)):
         return "suite"
@@ -151,6 +152,7 @@ def self_test():
     cases = [("a clean row", {}, None), ("unknown state", {"state": "done"}, "unknown state"), ("met by a test alone", {"evidence": "test_x.gd"}, "without a play"),
              ("met by a suite that presses keys", {"evidence": "test_life_wanted.gd green, gate/RES_1229_x.md"}, None),
              ("the same without its result", {"evidence": "test_life_wanted.gd green"}, "without a play"),
+             ("a page of QA that did not play it", {"evidence": "qa/AUDIT_9.md; no QA play of it found"}, "without a play"),
              ("a suite that presses no key", {"evidence": "test_combat_rules.gd green, gate/RES_1229_x.md"}, "without a play"),
              ("a line that is not there", {"source": "VISION.md:99999"}, "has no line"), ("no rank", {"miss": ""}, "miss is"), ("no slice row", {"slice": "77"}, "unknown slice"),
              ("a broken cell", {"next": "a | b"}, "a bar")]

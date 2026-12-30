@@ -2,7 +2,7 @@
 
 Every demand the owner or the plan makes that can be checked, one row each, with its state on `claude/cloud-z-r29` 2d2800f270, the repair join. Kept by lane SP. Data and checks: `tools/spec_ledger/` on `claude/cloud-sp-r29`; this page is made from them, so do not edit it by hand.
 
-**Fourth version, 30 December 2026: first pass, 03:40 UTC. The 154 rows that were missing or out of reach are graded anew and the owner's later words are in (O01 to O25); the other 484 still stand as on 23 December until the second pass today.** Most rows were measured by reading code, tests, the gate's results and QA's plays (`qa/AUDIT_7.md` to `AUDIT_13.md`), not by a new run. "Nothing found" means a search found nothing. Work that is only on another branch does not count; the branch stands under "Next".
+**Fourth version, 30 December 2026: both passes, 03:35 UTC. All 638 rows are graded anew, 53 of them could not be looked at again and say so, and 25 rows of the owner's later words are in (O01 to O25).** Most rows were measured by reading code, tests, the gate's results and QA's plays (`qa/AUDIT_7.md` to `AUDIT_13.md`), not by a new run. "Nothing found" means a search found nothing. Work that is only on another branch does not count; the branch stands under "Next".
 
 What the states mean:
 - **Met:** a player has met it whole: QA by hand and keys, or, by the lead's order of 30 December, a suite that presses a player's keys and has a green result on record. **The number in brackets are those met by such a suite alone; nobody has sat before them,** and some suites give the hero skill, coin or a day to begin with.
