@@ -1275,3 +1275,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 17:18 UTC: GT3 takes of 1230_171723_rooms (e632ee22): test_vault_interior_cut test_panes_from_within test_flagon_look test_site_shell test_blood. Results in RES_1230_171723_rooms_gt3.md.
 - 2026-12-30 17:33 UTC: heartbeat (running: 1230_171723_rooms_gt3 test_site_shell, 1230_164551_worldgen_gt3 test_settlement_animals, 1230_164551_worldgen_gt3 test_settlement_looks; 12 waiting)
 - 2026-12-30 17:38 UTC: GT3 takes 1230_173632 (f00ba035): the survey, the plans, every_script_loads.
+- 2026-12-30 17:43 UTC: GT3 takes of 1230_174217_wall8 (ed1be1fc): test_wall_camera test_big_foe_camera test_tight_camera. Results in RES_1230_174217_wall8_gt3.md.
