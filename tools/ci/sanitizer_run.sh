@@ -16,7 +16,7 @@
 #   --no-flow leaves the sequence out. The title's live backdrop is built first in every run (game/scenes/menu/tools/sanitizer_title.gd):
 #   without a window the menu shows its painted still, and a fault in the live one was met by the owner before any gate.
 #   With --plant that script lets every task of its group mark ONE volume, which was that fault.
-#   A lock or a counter of the engine's own that is no pthread call is not known to it, so a report is read before it is believed.
+#   Only reports that name one of our libraries count (tools/ci/sanitizer_reports.py); the engine's own are said as a number.
 #
 # It sees: reads and writes outside a block or into a freed one, double frees and undefined behaviour IN OUR THREE LIBRARIES,
 # and in libc calls and frees made by any code. It does NOT see: the engine's own code (the official binary is not
@@ -159,11 +159,16 @@ play() {
   XDG_DATA_HOME="$W/user" \
   ASAN_OPTIONS="detect_leaks=0:detect_odr_violation=0:verify_asan_link_order=0:alloc_dealloc_mismatch=0:quarantine_size_mb=1024:malloc_context_size=30:log_path=$RUNS/${n}_memory" \
   UBSAN_OPTIONS="print_stacktrace=1:log_path=$RUNS/${n}_undefined" \
-  TSAN_OPTIONS="exitcode=0:report_thread_leaks=0:report_signal_unsafe=0:ignore_noninstrumented_modules=0:history_size=4:suppressions=$REPO/tools/ci/sanitizer_threads.supp:log_path=$RUNS/${n}_threads" \
+  TSAN_OPTIONS="exitcode=0:report_thread_leaks=0:report_signal_unsafe=0:ignore_noninstrumented_modules=0:history_size=4:log_path=$RUNS/${n}_threads" \
     timeout "${REALMGDX_SANITIZER_TIMEOUT:-3600}" "${STILL[@]}" env LD_PRELOAD="$pre" "$CACHE/godot/godot" --headless --path "$REPO/game" "$@" > "$RUNS/$n.log" 2>&1
   rc=$?
-  for f in "$RUNS/${n}"_memory* "$RUNS/${n}"_undefined* "$RUNS/${n}"_threads*; do
+  for f in "$RUNS/${n}"_memory* "$RUNS/${n}"_undefined* "$RUNS/${n}"_threads.*; do
     [ -s "$f" ] || continue
+    if [[ "$f" == *_threads* ]]; then
+      python3 "$REPO/tools/ci/sanitizer_reports.py" "$f" > "$f.read"; head -200 "$f.read"
+      kinds=$(sed -n 's/^OURS \([0-9]*\) .*/\1/p' "$f.read"); reports=$((reports + ${kinds:-1}))
+      continue
+    fi
     kinds=$(grep -cE "$SAID|runtime error:" "$f"); reports=$((reports + kinds)); head -60 "$f"
     grep -E '^SUMMARY:' "$f" | sort | uniq -c | sort -rn | head -40
   done
