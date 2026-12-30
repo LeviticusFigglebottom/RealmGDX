@@ -1,12 +1,36 @@
-# Result 1230_162942_worldgen_gt4 (part, 16:49 UTC, 1 to come)
+# Result 1230_162942_worldgen_gt4 (part, 16:56 UTC, 1 to come)
 - branch: claude/prod-worldgen-four-try5; run on 45902487; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 1 pass, 4 not green; SCRIPT ERROR 0
 
-**GT4 has the round whole.** To come: test_town_inn_bed (seed=1 let=1; seed=2 let=1; plain).
+**GT4 has the round whole.** To come: test_town_inn_bed plain. (Its two let=1 runs are asked again on try6, 1230_165518, and GT4 has them there.)
 
 - **test_who_stands_where: green, 4 of 4,** its whole output below.
 - **test_we_settlement_sky: 18 of 25, seven red: SS3, SS11 and SS7 on seeds 1 and 4, SS2 on seed 4.** The rows' own figures point one way: the place has twelve people, 5 and 4 of them out at 11:00, so in the rain 0 and 1 are out where workers are wanted, in the plague 1 of 5 and 1 of 4, and as the storm breaks 3 (seed 4). Too few out of doors for what these rows ask; whether the hamlets should send more out, or the suite should look at a village (the table below has 16 to 38 out there by day), is WORLDGEN's to say. SS7's -1.0 (nobody was seen walking in at all) follows from the same, by reading.
 - **test_hamlet_hours: 12 of 13, HH5 red in one place:** "the beasts are seen to, morning and evening -- 2: s2 Osemar, plain day: 0 with them in the morning, 1 in the evening; s2 Osemar, winter day: 0 with them in the morning, 1 in the evening". The table below says the same of Osemar (a hamlet of 10): beasts only at 17:00.
+
+- **test_town_inn_bed let=1, seeds 1 and 2: 0 of 1 each, IB0 "no inn in".** It stops there; no other row ran. Not a missing house: in the country laid by itself (old_empire, seed 1) the hamlet Fenunmere has its tavern with `let=true`, but the town-life plan opens no "inn" business for it (`TownModel.may_have` says no), while the test asked for kind "inn". try6 no longer asks for that kind, so this row should be judged there.
+
+Seed 1 let 1, whole output:
+```
+Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+
+region settlement hamlet_1 "Draunbrook" at (320, -580): timber, street round green, 18 buildings, clanfolk, pine_upland
+region settlement hamlet_2 "Ithenholt" at (0, 700): grain, green round green, 18 buildings, clanfolk, blossom_vale
+region settlement hamlet_3 "Ulogard" at (400, 460): trade, green round shrine_close, 5 buildings, clanfolk, blossom_vale
+region settlement hamlet_4 "Fenothas" at (-1720, 120): iron, street round forge_yard, 122 buildings, clanfolk, pine_upland
+region settlement hamlet_5 "Rosiador" at (2480, -2220): trade, green round well_square, 60 buildings, clanfolk, temperate_meadow
+region settlement hamlet_6 "Varuford" at (-2200, -2540): cloth, street round green, 18 buildings, clanfolk, pine_upland
+region settlement hamlet_7 "Draunbrook Landing" at (180, -700): fish, strand round well_square, 5 buildings, clanfolk, pine_upland
+region settlement hamlet_8 "Draunbrook Cross" at (460, -660): trade, street round market, 5 buildings, clanfolk, pine_upland
+region settlement hamlet_9 "Draunbrook Forge" at (420, -460): iron, strand round well_square, 6 buildings, clanfolk, pine_upland
+region settlement hamlet_10 "Ithenholt Mill" at (120, 600): grain, cross round well_square, 5 buildings, clanfolk, blossom_vale
+region settlement hamlet_11 "Fenothas Hearths" at (-1940, 200): timber, strand round timber_yard, 7 buildings, clanfolk, pine_upland
+region settlement hamlet_12 "Rosiador Grange" at (2540, -2020): grain, street round fold, 7 buildings, clanfolk, temperate_meadow
+region settlement hamlet_13 "Rosiador Pit" at (2680, -2280): stone, green round well_square, 7 buildings, clanfolk, blossom_vale
+region settlement hamlet_14 "Varuford Hearths" at (-2300, -2380): timber, scatter round timber_yard, 5 buildings, clanfolk, taiga
+FAIL IB0 New Journey, seed 1: no inn in 
+TOWN INN BED: 0/1 passed
+```
 
 test_who_stands_where, whole:
 ```
