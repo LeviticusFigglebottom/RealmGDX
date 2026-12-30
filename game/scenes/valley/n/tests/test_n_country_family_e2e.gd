@@ -39,8 +39,10 @@ func _run() -> void:
 	_take()
 	vf = ValleyFamily.of(v)
 	for r: Dictionary in v.world.region.design.settlement_recs:
-		if rec.is_empty() and int(r["settlement_id"]) != 0 and VillageDay.has_day(r) and (r["buildings"] as Array).any(func(b: Dictionary) -> bool: return String(b.get("role", "")) == "inn"):
+		var cast := SettlementPeople.cast(r, v.session.world_seed) if VillageDay.has_day(r) else {}      # (in a hamlet of a few houses there may be nobody free)
+		if rec.is_empty() and not cast.is_empty() and (cast["residents"] as Array).any(func(x: Dictionary) -> bool: return ValleyFamily.free_to_wed(cast, x)) and int(r["settlement_id"]) != 0 and VillageDay.has_day(r) and (r["buildings"] as Array).any(func(b: Dictionary) -> bool: return String(b.get("role", "")) == "inn"):
 			rec = r
+	print("NOTE he looks in %s" % rec.get("name", "no village"))
 	if rec.is_empty() or not await go(rec):
 		_ok("CW0", false, "a village with an inn")
 		await _end()
@@ -119,6 +121,7 @@ func _play() -> void:
 		if a.age == "child" or (love != "" and tried >= 3) or (not free and tried >= 3):
 			continue
 		if not await find(a.key):
+			print("NOTE not met: %s, %s of %d, free %s, his day %s" % [a.name, a.age, int(a.r["age"]), str(free), " ".join(PackedStringArray(Array(a.hours).slice(6, 22).map(func(e: int) -> String: return String(a.spots[e]["kind"]).left(5))))])
 			await morrow()
 			continue
 		if rows().has("family:court"):
