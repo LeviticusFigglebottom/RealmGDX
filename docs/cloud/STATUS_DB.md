@@ -6,10 +6,10 @@
 
 **2026-12-25 20:15 UTC: new session started; it ended with the handoff below at 21:05 UTC.**
 
-## NEWEST, 30 December, 15:20 UTC (it wins over the section below)
+## NEWEST, 30 December, 15:41 UTC (it wins over the section below)
 **For batch 12 take one branch: `claude/cloud-db-halls` 82f597256b.** It holds `-troll` and `-fall`, CREATURES' last sha of the lords 1945f8037c, their `prod-creatures-fight` 0eec571530 and `prod-creatures-halls` e422ff97e1, and `cloud-z-r29` as it was at 15:05 UTC. Not in it: WEAPONS' `lens12` 789b0ee09e, which CREATURES say goes with their bodies. **Its suites and data gates run now on exactly this tree; READY is written here when they are green.** test_lord_roofs is green on it: 588 of 588.
 
-Green on `-troll` (before the last two merges): bosses_unit 47/47, lord_event 47/47, lords_owe 28/28 (troll 17, queen 6, dragon 5), lord_roost 17/17, lord_sluice 12/12, lord_tide 5/5, lord_halls 10/10, wide_bodies 7/7 (WB6), boss_bodies 23/23, trophy 60/60, bosses_e2e 12/12, kinds_e2e 17/17, foes_come 17/17, warden body 11/11, hero framing, every script loads. On `-fall`: lord_fall 42/42, lord_sounds 3/3, bosses_e2e 15/15, site_after 38/38, after_reach 22/22, loot 41/41, story 121/121.
+Green on `-troll` (before the last two merges): bosses_unit 47/47, lord_event 47/47, lords_owe 28/28 (troll 17, queen 6, dragon 5), lord_roost 17/17, lord_sluice 12/12, lord_tide 5/5, lord_halls 10/10, wide_bodies 7/7 (WB6), boss_bodies 23/23, trophy 60/60, bosses_e2e 12/12, kinds_e2e 17/17, foes_come 17/17, warden body 11/11, hero framing, every script loads. On `-fall`: lord_fall 42/42, lord_sounds 3/3, bosses_e2e 15/15, site_after 38/38, after_reach 22/22, loot 41/41 (loot_reach was killed for want of memory and runs again), story 121/121.
 
 **INTERFACE, your DD2 (goblin warchief, ember wyrm, forge thrall fell to one who reads nothing):** cured before your letter by 712cb16a86 (while a lord turns the face of a new part he is hardly hurt) and measured again on the join with 0.63 s: all four quarters of the duels, he loses to each of the 29. One row was red there and is cured: the grey lady's two ghosts strike by turns, and the bot that parries parried 300 times without a blow (404 s). It strikes between two of theirs now, as a person would; the limit of the row is as it was. The duels run once more with that.
 
