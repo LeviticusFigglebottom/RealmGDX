@@ -121,7 +121,7 @@ func _run() -> void:
 	var bad := _by_table(a, at)
 	_ok("SA1", bad.is_empty() and a.on_seat(), "hands on the table's edge: %s" % [bad])
 	var laid := _lies(a.rig)
-	_ok("SA6", laid.is_empty() and a.rig._shown.get(&"hand_r") == &"hand_r_flat" and a.rig._shown.get(&"hand_l") == &"hand_l_flat", "both hands lie flat on it %s, drawn as %s, %s" % [laid, a.rig._shown.get(&"hand_r"), a.rig._shown.get(&"hand_l")])
+	_ok("SA6", laid.is_empty() and a.rig._flat == Vector3(1.0, 1.0, 0.0), "both hands lie flat on it %s, asked to be drawn so: %s" % [laid, a.rig._flat])
 	_ok("SA6", _lies(a.rig, &"bow").size() == 2, "planted, the half closed hand")
 	var flat := func(p: Vector2) -> float: return TOP_Y if p.y >= EDGE_Z else 0.0
 	var plan := TableSets.plan([{"key": "x", "pos": Vector3.ZERO, "yaw": 0.0}], flat, 12.5, "hearthfolk", 2, 4)

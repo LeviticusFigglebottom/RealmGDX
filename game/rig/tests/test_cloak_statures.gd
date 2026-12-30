@@ -89,7 +89,7 @@ func _one(recipe: Dictionary) -> RigActor:
 func _hangs(a: RigActor) -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	var tall := _tall(a) * VoxelRig.S
-	for pace: float in [0.0, 1.2]:
+	for pace: float in [0.0, 1.2 * _tall(a) / 26.0]:          # (the same step for his legs: a child at a man's pace strides)
 		var r := Vector3(0.0, 0.0, -INF)
 		a.rig._cloak_off.x = -1.0
 		for f in 240:

@@ -8,7 +8,7 @@ const TRUNK := Vector3(0.0, 10.2, -2.0)       # the trunk's joint as he sits (ri
 const LEAN := 21.0                            # degrees: he leans to the table, or his arms are too short for it
 const HAND_X := 3.2                           # beside the plate before him, not on it (TableSets: half_m dish)
 const OVER := 0.36                            # the middle of a hand over what it lies on: half a palm, and the fingers' bend
-const PAST := 0.95                            # ... and past the table's edge
+const PAST := 0.75                            # ... and past the table's edge
 const EDGE := Vector2(3.5, 9.0)               # an edge nearer than this is in his lap, one further off is out of his reach
 const TOP := Vector2(9.0, 14.6)               # how high over his place a table is
 const HIP := Vector3(1.48, 7.6, -2.0)         # where the thigh begins
@@ -89,7 +89,7 @@ static func with_hands(sp: Dictionary) -> Dictionary:
 static func _on_thigh(s: String, thigh: Vector3, on: Vector3, up: Basis, hilt: bool) -> Dictionary:
 	var side := Vector3(1.0 if s == "l" else -1.0, 1.0, 1.0)
 	var at := (HIP * side + Basis.from_euler(thigh) * Vector3(on.x * side.x, -on.z, on.y)) * side
-	return _arm(s, at, Vector3.INF, Vector3(1.0, 0.4, 0.4) if hilt else Vector3(1.0, -0.35, -0.75), up, Vector3(-0.28, -0.14, 0.95))
+	return _arm(s, at, Vector3.INF, Vector3(1.0, 0.4, 0.4) if hilt else Vector3(1.0, -0.35, -0.75), up, Vector3(-0.28, -0.45 if hilt else -0.14, 0.88))
 
 
 ## One arm for RigPoseKit: `at` the middle of the hand, `back` from it to its wrist, `pole` where the elbow points; for the left, mirrored for the right.
