@@ -13,6 +13,7 @@ extends RefCounted
 signal response(player_id: int, resp: Dictionary)
 signal outcome(player_id: int, npc_id: int, what: String)   # "combat" (the Bubble starts a fight), "jailed", "fined"
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const E := preload("res://people/people_enums.gd")
 const R := preload("res://people/people_rng.gd")
 const D := preload("res://people/people_data.gd")
@@ -215,7 +216,7 @@ func _feel_of_news(npc: int, ev: Dictionary, c: Dictionary) -> String:
 func _label(c: Dictionary, symbol: String, fallback: String) -> String:
 	if not grammar.has_symbol(symbol):
 		return fallback
-	return grammar.realise(symbol, c, 1, {"transforms": false})
+	return ScreenWords.row("dialogue.choice." + symbol.trim_prefix("menu."), grammar.realise(symbol, c, 1, {"transforms": false}))
 
 
 # ---------------------------------------------------------------- open

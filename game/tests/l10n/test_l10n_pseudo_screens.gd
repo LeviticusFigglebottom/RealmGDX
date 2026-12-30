@@ -116,6 +116,8 @@ func _planted() -> void:
 	_ok(apart.is_empty() and acts.size() > 50, "PS4 the table says of every action, way to begin, subject and kind of folk what its file says (%s)" % str(apart))
 	_ok(_rows_apart("Jump twice") == ["controls.action.jump"], "PS4 planted: a row that says something else than its file is named (%s)" % str(_rows_apart("Jump twice")))
 	words.set_pseudo_localize(true)
+	var theirs := ScreenWords.row("dialogue.choice.farewell", "Walk warm.")
+	_ok(theirs == "Walk warm." and ScreenWords.row("dialogue.choice.farewell", "Farewell.").contains("[!!"), "PS4 another theme's own word for the same row is not written over (%s)" % theirs)
 	await _settle(1)
 
 
@@ -218,6 +220,10 @@ func _rows_apart(jump := "") -> Array[String]:
 			own["new_game.subject.%s.%s" % [g.to_lower(), k]] = String((subjects[g] as Dictionary).get(k, ""))
 	for g: Dictionary in TownFolk.doc().get("groups", []):
 		own["new_game.folk." + String(g["id"])] = String(g["label"])
+	var talk: Dictionary = (DataRoot.load_json("themes/fantasy/dialogue/greeting.json") as Dictionary)["symbols"]
+	for sym: String in talk:
+		if sym.begins_with("menu.") and (talk[sym] as Array).size() == 1:
+			own["dialogue.choice." + sym.trim_prefix("menu.")] = String(talk[sym][0])
 	var out: Array[String] = []
 	for key: String in own:
 		if String(own[key]) != "" and (not UiPanelModel.shared_strings().has_key(key) or ScreenWords.raw(key) != String(own[key])):
