@@ -1,6 +1,6 @@
-# Result 1230_102930_creatures_gt11b (part, 11 to come, 10:37 UTC, by GT11's second session)
+# Result 1230_102930_creatures_gt11b (part, 11 to come, 10:38 UTC, by GT11's second session)
 - branch: claude/prod-creatures-b11-beasts @ 9c58f0320e; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **0 pass, 1 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **0 pass, 2 not**; SCRIPT ERROR lines, all runs: 0
 
 Taken by GT11b, 10:30 UTC: the suites named here; what nobody has named is free.
 
@@ -9,6 +9,7 @@ Still to come: test_beast_hunt, test_big_foe_camera, test_creatures, test_db_bos
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
 | test_big_foe_camera | 9c58f0320e | RED | 52 | 3.1 | 0 | 0 | 2 |
+| test_big_foe_camera~on_z-r29_8622dc8d | 8622dc8d71 | no such suite on this commit |  |  |  |  |  |
 
 ### test_big_foe_camera, run 1: RED (exit 2)
 ```
