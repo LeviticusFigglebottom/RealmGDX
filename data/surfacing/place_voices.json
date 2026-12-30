@@ -1,0 +1,42 @@
+{
+ "format": "realm-place-voices/1",
+ "doc": "Cloud Y (docs/cloud/y/VOICES.md): what the people of the places say, by <kind>/<slot> of data/surfacing/place_folk.json. The shape is PEOPLE's (INBOX_Y, 30 December). This is the model row; no code reads the file yet.",
+ "voices": {
+  "lighthouse/lightkeeper": {
+   "names": {"m": ["Orrin Pell", "Matty Sloke", "Abel Thorne", "Jory Quick", "Tam Hallow"]},
+   "manner": "Shouts, over a wind that is not blowing, and puts it down to the wind. Short, sour, exact about time and weather. Never says \"what?\": he says \"no doubt\", and it fits rather often. Is fond of nobody, and has a second cup.",
+   "greet": {
+    "first": ["\"MIND THE STEP!\" There is no wind at all. \"Wind,\" he explains.", "\"IF IT'S ABOUT THE BELL, I RANG IT!\" You had not said anything about a bell."],
+    "again": ["\"YOU. NO DOUBT.\" He looks at your mouth, not at your eyes, and waits.", "\"STILL BLOWING!\" A leaf comes straight down between you."],
+    "night": ["He is awake, of course. \"I DON'T SLEEP. I LISTEN,\" he shouts, and does not turn round until your lamp falls on the wall."],
+    "after": ["\"No need to shout,\" he says. You were not. He looks past you at the bell, and nods to it."]
+   },
+   "want": "Nobody is to notice that he no longer hears the fog bell. If they notice, the town will take the light from him, and he cannot ask for help without saying so.",
+   "asks": [
+    {"id": "self", "label": "\"How long have you kept the light?\"", "says": ["\"HALF PAST FOUR,\" he shouts. Then he sees that it was not that. \"Thirty-one years,\" he says, a good deal lower. \"It gets into one's ears.\" He seems to regret that he said it."]},
+    {"id": "place", "label": "\"What is the bell for?\"", "says": ["\"Fog. Every minute, one stroke, and I count between. One can tell by the sound whether the rope is wet.\" He says this like something that used to be true."]},
+    {"id": "weather", "label": "\"What will the weather do?\"", "says": ["He holds up a wet finger, and looks at the gulls, and is right to the hour. He needs no ears for that."]},
+    {"id": "moment", "label": "\"Does the lamp ever fail?\"", "says": {
+     "before": ["\"Never.\" He looks at the clockwork as one looks at a dog that has been good so far. \"Come up some night when it blows. After nine. Bring your arms.\""],
+     "seen": ["\"You've had your hand on her. Then you know. Turn on the click.\" He makes the click with his tongue, a little too late."],
+     "done": {
+      "saved": ["\"They sent me a board with her name on it. PATIENCE. I've had worse visitors.\""],
+      "seen": ["\"There's a hen in that basket. I've written her into the log. \"Nothing burning. One egg.\"\""],
+      "lost": ["\"They say that her bell rings of itself when it blows.\" He looks at you. \"DOES it?\""]
+     }}}
+   ],
+   "thing": {
+    "title": "What the wind says",
+    "hook": "He has not turned round. Behind him in the yard the fog bell has just struck, by itself, in the draught, as clear as a plate, and he has not turned round.",
+    "ask": "\"The bell? I hear it perfectly,\" says the keeper of the light. \"Why should I not hear it? Go and ring it, if you don't believe me. I'll tell you when.\"",
+    "objective": "Ring the fog bell in the yard, while he stands with his back to it.",
+    "step": {"at": "spot:act:bell", "label": "Ring the fog bell", "says": "It goes through your teeth, out over the land, and comes back. He stands there with his back to you and his finger raised, very attentive. \"NOW,\" he shouts, some time after the last of it has died away. \"There. You see?\"", "objective": "He did not hear it. Settle it with him, or tell somebody in {town}."},
+    "ways": [
+     {"id": "rag", "at": "spot:act:bell", "label": "Tie a red rag to the bell's tongue, where he can see it from his window", "says": "You say nothing, and nor does he. At dusk the bell strikes, the rag jumps, and up in the window a finger is lifted, exactly then. In the morning a second rag hangs beside it, for when the first wears out. He has hemmed it.", "did": "I tied a red rag to the fog bell at {place}, so that the keeper can see what he does not hear.", "pay": 0, "cost": 0, "after": {"days": 4, "text": "There was fog for two nights. He rang it through both, one stroke a minute. A skipper has left a barrel of herring for him, and he does not know what for."}, "stays": "A red rag at the bell's tongue, and one beside it."},
+     {"id": "ears", "at": "town", "label": "Ask in {town} for somebody with young ears, for the light", "says": "They send Nan, who is eleven, by daylight only. He looks at her for a long time. \"CAN YOU COUNT?\" he shouts. \"You needn't shout,\" says Nan, \"I'm not deaf,\" and then it is very quiet. \"No,\" says the keeper. \"That's me.\"", "did": "I told {town} that the keeper at {place} is deaf. They have sent him Nan, who is not.", "pay": 12, "cost": 0, "after": {"days": 4, "text": "Nan has taught the keeper of the light to read what one says off one's face. He says that it is astonishing what people say."}, "stays": "A small stool beside the bell. By day Nan sits on it."}
+    ]
+   },
+   "gone": "The log lies open. Every night of thirty-one years has a line. The last few hundred all say the same, in a hand that presses harder and harder: \"Bell sounded. No doubt.\""
+  }
+ }
+}
