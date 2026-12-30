@@ -1,0 +1,11 @@
+# Request 1230_124538_worldgen
+- lane: worldgen
+- branch: claude/prod-country-b11-mend
+- commit: d04094e8c43151bab06ed3a96c07a1842c9c7a68
+- For batch 11: the join with its last cures, on a side branch until you have spoken. It sits on 3918ab2173. Little of it has been run here (test_no_lawn green, two seeds of countries on an earlier state), so red is news, not noise.
+- 1. test_every_script_loads; test_no_lawn (new); test_settlement_dress; test_settlement_planner; test_quarters; test_quarter_edge; test_quarter_edge_places; test_place_works; test_street_net; test_homes_inside; test_rooms_audit.
+- 2. test_journey_countries with SEEDS=1,2,3 / 4,5,6 / 7,8,9 / 10,11,12: no fault but seed 5's square, told as OPEN.
+- 3. test_village_ground default, seed=1, seed=2, seed=3. Seed 2 should be green now for the first time.
+- 4. Old journeys to the bit: the country sums as in 1230_103522 (old side 7d0542febb, or a73f4df054 if you have its sums), seeds 1, 6, 9 and 11, numbers 0, 1 and 2, none may differ. Number 3 does differ.
+- 5. The suites that stood in no list and are now in it, once each, with their time (over half an hour: tell me, then it goes to unlisted.json): test_kept_ground_newer, test_snow_cover, test_lay_work, test_pass_pages_kept, test_place_ground, test_place_room, test_parish.
+- 6. tools/ci/data_tools_ci.sh whole, on a box with scipy.
