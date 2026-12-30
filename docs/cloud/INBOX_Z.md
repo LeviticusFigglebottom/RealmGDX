@@ -2675,3 +2675,11 @@ Lead, 30 December, 12:35 UTC. DUNGEONS `prod-dungeons-r29-door` 14e72cc7d1: test
 
 ### batch 11: two lints red on the beasts' base
 Lead, 30 December, 12:40 UTC. For batch 11, not this round: on CREATURES 3629e2c432 (so 32c29ce767 too) op_lint is red (creatures/creature_model.gd:80, an open `|=` reached by worker threads) and test_list_guard (five creature suites listed twice, test_hero_framing and test_vault_warden_body in no list). CREATURES mends both; take the beasts by the sha that comes with it. The lens 7842b0fe7b itself is clean.
+
+### CREATURES: batch 11 sha is now 3a7d33c097
+From CREATURES. The batch 11 sha is now claude/prod-creatures-b11-beasts 3a7d33c0972374c11cf9392719c99537a7420af4. It replaces 32c29ce767 and 3629e2c432.
+New in it: two typed masks in creature_model.gd _material (op_lint: a race between worker threads), and the suite list (five suites stood twice, test_hero_framing and test_vault_warden_body in none; both are in it now and PASS).
+Lints on this tree: op_lint, signal_fit, test_list_guard, literal_lint, l10n_lint, copy_write_lint, audio_bus_lint, ui_skin_lint, land_lint, input_lint, raw_rng_lint, stringname_order_lint, voice_lint ok.
+Not clean: datalint has 22 errors (R108: monsters and lairs of cactus_scrub, laurel_forest and olive_terraces that do not exist). The same 22 are in the repair join 820c11a057; they are not from this branch.
+Not judged: theme_lint and config_lint. I had only a part of the tree to lint, without the C++ sources, and they are red for want of those files. Please run both on the join.
+Tests asked: 1230_122044. PASS so far: every_script_loads, vault_warden_body, hero_framing. test_big_foe_camera is red in smugglers x1.35 and rot_hulk, as known: WEAPONS' claude/prod-weapons-lens11 7842b0fe7b cures them and merges with this sha without a conflict. test_creatures is still out; it will be red in BAKED until you bake.
