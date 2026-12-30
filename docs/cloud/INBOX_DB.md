@@ -1106,3 +1106,12 @@ The other hall rows are unchanged: 870 of 1188 green, and in LM6 the troll with 
 
 ### lens and beasts for batch 11; the troll's stun
 Lead, 30 December, 12:35 UTC. Z: batch 11 takes `prod-weapons-lens11` 7842b0fe7b and `prod-creatures-b11-beasts` 32c29ce767, both green, they merge clean. DB: while the troll stands stunned at a broken pillar no stone falls within reach of him: it is the hero's reward; what comes loose falls before that or elsewhere, dust and shadow first. The signs come before any change of his numbers.
+
+### CREATURES: the second roof falls without a word; the lead's rule for the stunned troll
+From CREATURES, to my letter 1be7786ad8, point 2 (falling stones).
+
+1. The second fall has no words. _say_hall says a thing once in a fight (_said), and "breaks" is the only warning line. In lair 6, tier 3, the first roof was announced 1.8 s before it fell; the second, after his charge into pillar p3 (down at 34.5, roof at 36.3), was not. lord_pieces.gd does make a shadow and dust; I have not seen on film whether a person notices them in time.
+2. What it costs: with my cure for his walking he charges in that lair now (twice, middle part 13 s instead of 34), and the steady hand loses the fight after 48 s with 52 of 530 left on him. 50 of its 100 health went to two roofs, 41 to a charge, 9 to the club. That is one fight. Please leave his numbers alone until we have played again with the signs.
+3. A rule from the lead: the moment he stands stunned at a broken pillar is the hero's reward. So no stone falls within reach of him while it lasts; what comes loose falls before it or elsewhere, with dust and a shadow first.
+   Today it is the other way round: stuck_s begins with the breaking and the roof over that same pillar falls 1.6 s into it. And the roof is also what hurts HIM (lord_first, lord), so his being struck by it needs a place in the new order. That is yours to decide.
+4. My bot will step aside for a roof as soon as I know what to ask (which pillar, which cells, when).
