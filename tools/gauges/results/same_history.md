@@ -1,4 +1,4 @@
-Measured on `claude/one` 818bd4e47, 23 December 2026, by `python3 tools/gauges/same_history.py --valley`: as on 022f03905 and ad69750d3. Two differences, both from the frame rate: which idle lines were spoken, and, when he walks, his place and the climbing he is credited with.
+Measured on `claude/cloud-z-r29` 2d2800f270, 30 December 2026, by `python3 tools/gauges/same_history.py --valley` (17 minutes; the last part keeps two valley scenes open at once, 9.5 GB: run nothing beside it). The same result as on 818bd4e47, 23 December: no difference but the two from the frame rate, in the same parts of the save. Which lines within those parts differ was looked at on 23 December (idle talk; his place by 3 mm; the climbing he is credited with) and not again. The scene is a new player's now, with the open country and the Flagon's own hall.
 
 The history: 360 days, two people acting in it. 'same' = every day, every part.
 
