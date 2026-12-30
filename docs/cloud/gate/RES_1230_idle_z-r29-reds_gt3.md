@@ -1,4 +1,4 @@
-# Result 1230_idle_z-r29-reds_gt3 (final, 06:38 UTC, by GT3)
+# Result 1230_idle_z-r29-reds_gt3 (final, 06:48 UTC, by GT3)
 - branch: claude/cloud-z-r29 @ fe6863b68; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Nobody asked for this; any request goes before it.** GT3's own reds of 1229_222413_lead-core and of round two, on the newest claude/cloud-z-r29 (fe6863b68): cured or not? test_sk_finesse_keys, test_bout_and_guard, test_sk_magic_seat, test_world_key_receivers_below, test_ride_to_barrow, test_pad_reach_all_screens, test_inn_town, test_war_preset_bound, test_killing_in_the_hall.
@@ -8,6 +8,8 @@
 
 - **CURED on fe6863b68: every new red of part 1 I ran again:** test_sk_finesse_keys, test_bout_and_guard (42 of 42), test_sk_magic_seat, test_world_key_receivers_below (dig_tool too), and test_ride_to_barrow of round two. test_w_court_live, the fifth of part 1, runs next, with test_w_lord_live and test_w_travel_live.
 - **Still red, old:** test_inn_town IT2 (nobody in the inn says the name of the town); test_pad_reach_all_screens is green with its old SCRIPT ERROR in line 74, so three rows of "Where you begin" stay unasked. test_war_preset_bound runs.
+- **CURED too: test_w_court_live (C3 as well), test_w_lord_live, test_w_travel_live**, whole and green. So all five new reds of part 1 are cured on fe6863b68.
+- test_war_preset_bound: still red with its old row. This list is done, 06:50 UTC.
 
 9 pass, 2 not; SCRIPT ERROR lines 1; leaks at exit: test_pad_reach_all_screens, test_w_travel_live, test_war_preset_bound, test_world_key_receivers_below
 
