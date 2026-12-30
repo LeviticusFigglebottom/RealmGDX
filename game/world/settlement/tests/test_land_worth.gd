@@ -9,6 +9,10 @@ extends SceneTree
 ##   LW5  (cloud W) a place sends for what the others live by, never cheaply, and nothing else for that reason; such goods and its own go by the
 ##        cartload: sixteen pieces move the price as eight did, and buying and selling them on the spot gains nothing from any glut or dearth
 ##   LW5p planted: nobody sends for anything: the same place asks less than the usual, and the steps are the common ones
+##   LW6  (cloud W) the home is no dearer than the road to its neighbours allows: at the Chronicle's ceiling a good near land gives cheaply
+##        stays under twice its worth, still dearer in want than in plenty; cheap goods, bread and stone, a far town and a home without a
+##        country stay as the Chronicle has them
+##   LW6p planted: the home knows nothing of its neighbours: four times
 ##   planted: by the history alone a timber town with empty stores asks four times the price for timber
 ##   godot --headless --path game --script res://world/settlement/tests/test_land_worth.gd
 
@@ -30,6 +34,23 @@ class Board extends RefCounted:
 
 class Knows extends RefCounted:
 	var place_lands: Dictionary = {}
+
+
+class Hub extends RefCounted:
+	var place_lands: Dictionary = {}
+
+	func hub_settlement_id() -> int:
+		return 50
+
+
+class Journey extends RefCounted:
+	var place_lands: Dictionary = {}
+	var world_seed := 1
+	var valley_map := Hub.new()
+
+
+class Country extends RegionDesign:
+	pass
 
 
 func _ok(id: String, ok: bool, what: String, detail := "") -> void:
@@ -86,8 +107,29 @@ func _initialize() -> void:
 	LandWorth.planted_blind = false
 	_ok("LWp", blind == 4.0 and good < 1.0, "planted: by the history alone the timber town asks four times the price for timber", "%.2f, with its land %.2f" % [blind, good])
 	_loads()
+	_home()
 	print("LAND WORTH: %d/%d passed" % [_n - _fails, _n])
 	quit(1 if _fails > 0 else 0)
+
+
+func _home() -> void:
+	var d := Country.new()
+	d.settlement_recs = [{"biome": "mixed_forest", "tier": "village", "goods": ["iron"], "settlement_id": 1}, {"biome": "karst", "tier": "village", "goods": ["meat_fish", "luxury"], "settlement_id": 2}]
+	var j := Journey.new()
+	LandWorth.bind(j, d)
+	var at := func(sid: int, g: String, r: float) -> float: return LandWorth.place_ratio(j, sid, g, r)
+	var odd: Array = []
+	for g: String in ["iron", "meat_fish", "luxury"]:
+		if not (float(at.call(50, g, 4.0)) < 2.0 and float(at.call(50, g, 4.0)) > float(at.call(50, g, 2.0)) and float(at.call(50, g, 2.0)) > 0.8 and float(at.call(50, g, 0.5)) == 0.5):
+			odd.append([g, at.call(50, g, 4.0), at.call(50, g, 2.0), at.call(50, g, 0.5)])
+	var left := float(at.call(50, "grain", 4.0)) == 4.0 and float(at.call(50, "stone", 4.0)) == 4.0 and float(at.call(99, "iron", 4.0)) == 4.0
+	LandWorth.planted_far = true
+	var far := float(at.call(50, "iron", 4.0))
+	LandWorth.planted_far = false
+	var near := float(at.call(50, "iron", 4.0))
+	LandWorth.bind(j, null)
+	_ok("LW6", odd.is_empty() and left and float(at.call(50, "iron", 4.0)) == 4.0, "the home is as dear as the road allows, and bread as dear as hunger makes it", "iron at the ceiling %.2f; %s" % [near, str(odd)])
+	_ok("LW6p", far == 4.0, "planted: the home knows nothing of its neighbours", "%.2f" % far)
 
 
 func _loads() -> void:

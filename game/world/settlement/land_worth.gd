@@ -9,14 +9,20 @@ extends RefCounted
 ## things are bought by the size of the place and not by its ground (`luxury_by_tier`).
 ##
 ## One rule for whoever asks: the stalls and the counters (SettlementServices.board_ratios) and the word from afar, the waystone's,
-## the map's and the keepers' (ValleySession.price_board through `place_ratio`). Belorgard's own board is not touched. Tunables:
-## "land_worth" in data/world/settlement_rules.json.
+## the map's and the keepers' (ValleySession.price_board through `place_ratio`). Tunables: "land_worth" in
+## data/world/settlement_rules.json.
+##
+## Cloud W (PR's month, docs/cloud/w/ROAD_POST.md): the home's own board stood outside of it, at the Chronicle's ceiling for months (iron
+## and fine things at four times their worth, and a village an hour and a half off gave them away): who did what the road post said
+## earned two and three honest days in one. A town is never much dearer for long than the way to the next place that has the thing:
+## over `near_over` times what the cheapest land near it asks, the home's price keeps `near_history` of its say (`by_the_road`).
 
 const LEAST := 0.25
 const MOST := 4.0
 
 ## The planted fault (tests): true asks the history alone, as before.
 static var planted_blind := false
+static var planted_far := false         # tests: the home knows nothing of its neighbours, as before
 
 
 static func cfg() -> Dictionary:
@@ -98,6 +104,7 @@ static func bind(session: Object, design: RegionDesign) -> void:
 				by[int(r["settlement_id"])] = r
 	session.set(&"place_lands", by)
 	_bind_wants(by)
+	_bind_near(by, session)
 	RoadDays.bind(by, int(session.get(&"world_seed")) if session.get(&"world_seed") != null else 1)
 	var vm: Variant = session.get(&"valley_map")
 	if vm is Object and vm != null:
@@ -109,7 +116,35 @@ static func bind(session: Object, design: RegionDesign) -> void:
 static func place_ratio(knows: Object, sid: int, good: String, chronicle_ratio: float) -> float:
 	var by: Variant = knows.get(&"place_lands") if knows != null else null
 	var r := ratio((by as Dictionary).get(sid, {}) as Dictionary if by is Dictionary else {}, good, chronicle_ratio)
-	return RoadDays.price(sid, good, day_of(knows), r) if by is Dictionary and (by as Dictionary).has(sid) else r
+	if by is Dictionary and (by as Dictionary).has(sid):
+		return RoadDays.price(sid, good, day_of(knows), r)
+	return by_the_road(good, r) if by is Dictionary and not (by as Dictionary).is_empty() and sid == _home else r
+
+
+static var _home := 0                   # the journey's home, when it is no place of the open country's own
+static var _near := {}                  # good -> what the cheapest land near the home makes of its usual price
+
+
+static func _bind_near(by: Dictionary, session: Object) -> void:
+	_near = {}
+	_home = 0
+	var vm: Variant = session.get(&"valley_map")
+	if by.is_empty() or not (vm is Object) or not (vm as Object).has_method(&"hub_settlement_id"):
+		return
+	_home = int((vm as Object).call(&"hub_settlement_id"))
+	for g: StringName in ValleySurfaces.BASE_PRICES:
+		for sid: int in by:
+			_near[String(g)] = minf(float(_near.get(String(g), MOST)), of_land(by[sid], String(g)))
+
+
+## The home's ratio `r` of a good as the road to its neighbours leaves it. Bread and stone in want are left alone (`near_not`): their want
+## is stilled by the first measures already (ValleyLand.want_steps), and hunger must be seen.
+static func by_the_road(good: String, r: float) -> float:
+	var over := float(cfg().get("near_over", 0.0))
+	if planted_far or over <= 0.0 or not _near.has(good) or good in (cfg().get("near_not", []) as Array):
+		return r
+	var top := float(_near[good]) * over
+	return r if r <= top else clampf(top * pow(r / top, float(cfg().get("near_history", 0.25))), LEAST, MOST)
 
 
 ## The Chronicle's day for whoever knows one (the session, its map), -1 for nobody.

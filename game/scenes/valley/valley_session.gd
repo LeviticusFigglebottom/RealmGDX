@@ -2679,7 +2679,7 @@ func price_board(settlement_id: int = 0) -> Dictionary:
 			"price": float(gd.get("price", 1.0)),
 			"base": float(gd.get("base", 1.0)),
 			"index_ratio": ratio,
-			"band": LandWorth.band(ratio) if place_lands.has(sid) else String(gd.get("band", "fair")),
+			"band": LandWorth.band(ratio) if place_lands.has(sid) or ratio != float(gd.get("index_ratio", 1.0)) else String(gd.get("band", "fair")),
 			"stock": float(gd.get("stock", 0.0)),
 			"demand": float(gd.get("demand", 0.0)),
 			"shop_buy_cp": shop_buy,

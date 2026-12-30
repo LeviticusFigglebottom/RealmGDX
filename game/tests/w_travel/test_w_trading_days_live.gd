@@ -8,7 +8,7 @@ extends "res://tests/w_travel/test_w_country_run_live.gd"
 ##   TD2  bed, board and the horse's feed are earned: the ten days end with more than they began
 ##   TD3  and it is no better than a good errand: at most ERRAND_CP clear a day, on the mean
 ##   TD4  he sees more than one place, and carries more than one kind of good
-##   godot --headless --path game --script res://tests/w_travel/test_w_trading_days_live.gd -- [seed=1] [days=10] [shrewd=1]
+##   godot --headless --path game --script res://tests/w_travel/test_w_trading_days_live.gd -- [seed=1] [days=10] [shrewd=1] [preset=free_cities]
 ## `shrewd=1`: a trader who knows every town's prices and fills his purse's worth with whatever pays: the upper bound.
 const TD := preload("res://tests/townlife/town_drive.gd")
 const ERRAND_CP := 75
@@ -19,6 +19,7 @@ var tl: TownLife = null
 var seed_v := 1
 var days := 10
 var shrewd := false
+var preset := ""                # a people's start by its card in New Journey (free_cities ...); "" the first
 var _trace := false
 var _kinds := {}
 var _spent_on_keep := 0
@@ -33,6 +34,7 @@ func _initialize() -> void:
 			"seed": seed_v = int(a.get_slice("=", 1))
 			"days": days = int(a.get_slice("=", 1))
 			"trace": _trace = true
+			"preset": preset = a.get_slice("=", 1)
 			"shrewd": shrewd = a.get_slice("=", 1) == "1"
 	_run.call_deferred()
 
@@ -358,8 +360,8 @@ func _night() -> int:
 
 
 func _run() -> void:
-	D = TD.new(self, "w_trading_%d" % seed_v)
-	var j: Dictionary = await D.boot("", seed_v)
+	D = TD.new(self, "w_trading_%s%d" % [preset, seed_v])
+	var j: Dictionary = await D.boot("", seed_v, {"preset": preset} if preset != "" else {})
 	v = D.v
 	if not bool(j.get("ok", false)) or v.world.region == null:
 		_gate("TD0", false, "New Journey lays the near country", str(j))
@@ -381,6 +383,13 @@ func _run() -> void:
 	var beds := 0
 	var places := {}
 	print("SEED %d | purse %d | %s" % [seed_v, began, ", ".join(v.session.valley_map.hamlets.map(func(h: Dictionary) -> String: return String(h["name"])))])
+	if _trace:
+		var sc := (v.session_config as Dictionary).duplicate()
+		sc.erase("chronicle")
+		print("CONFIG ", str(sc).left(3000))
+		print("START preset %s year %s home %d rules %s" % [v.session.preset_name, v.session.chronicle.call(&"get_date"), v.session.active_settlement_id, str(v.session.own_rules)])
+		for sid: int in [v.session.active_settlement_id] + v.session.place_lands.keys():
+			print("    ", v.session.settlement_name(sid), " ", " ".join((v.session.price_board(sid)["goods"] as Array).map(func(g: Dictionary) -> String: return "%s %.2f" % [String(g["theme_id"]).left(4), g["index_ratio"]])))
 	for d in days:
 		var p0 := _purse()
 		var log := PackedStringArray()
