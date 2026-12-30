@@ -131,7 +131,7 @@ func _rise() -> void:
 	it = _behind(me())
 	sound("pl_gurgle_1", cord(), 2.0, 0.8)
 	say("begin" if num("tries") == 0 else "begin_again", {"dir": pm.pl._dir_word(spot(), _stone)})
-	lamp("pale", _stone + Vector3(0.0, 1.9, 0.0), "bone", 0.5, 4.0)      # the stone is to be seen from there
+	lamp("pale", _stone + _to_pit() * 0.9 + Vector3(0.0, 1.3, 0.0), "bone", 1.0, 5.0)      # the stone is to be seen from there
 
 
 func _behind(p: Vector3) -> Vector3:

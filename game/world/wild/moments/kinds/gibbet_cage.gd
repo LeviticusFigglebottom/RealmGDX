@@ -10,6 +10,7 @@ var _hang := Vector3.ZERO                 # the hook it hangs from
 var _post := Vector3.ZERO                 # the foot of the post it is made fast to, or of the nearest leg
 var _legs := false                        # it hangs in the middle of three legs
 var _town := -1
+var _pin_spot := Vector3.INF
 var _turned := 0.0                        # the way it hangs just now, on its way to where it was turned
 var _hidden := 0
 var _look := 0.0
@@ -25,13 +26,14 @@ func ready() -> void:
 		_town = num("town") - 1
 	_turned = _yaw_of(dir())
 	_hide()
+	_lamps()
 	var open := is_open()
 	var door := _home_is() == "post"
 	thing("cage", _hang - Vector3(0.0, DOWN * S, 0.0), _turned, Vector2(1.1, 1.1), 3.2, func(c: PoiCanvas) -> void: _cage(c, door, open), false, int(open))
-	thing("pin", _pin_at() - _front() * 0.7, yaw, Vector2(0.4, 0.3), 1.3, func(c: PoiCanvas) -> void:
+	thing("pin", foot(_pin_at().lerp(under() if _legs else _post, 0.35)), yaw, Vector2(0.4, 0.3), 1.3, func(c: PoiCanvas) -> void:
 		c.post("timber", c.cx, c.cz, c.gy + 7, 1)
 		c.fill("iron", c.cx - 1, c.gy + 6, c.cz, c.cx + 1, c.gy + 6, c.cz)
-		c.fill("rope", c.cx, c.gy + 4, c.cz + 1, c.cx, c.gy + 5, c.cz + 1))
+		c.fill("lamp", c.cx, c.gy + 3, c.cz + 1, c.cx, c.gy + 4, c.cz + 1))
 	if ended() != 0:
 		thing("hole", share(), yaw, Vector2(0.9, 0.9), 0.6, func(c: PoiCanvas) -> void:
 			c.disc("dark", c.cx, c.cz, 3.0, c.gy - 1, c.gy, 1)
@@ -88,6 +90,13 @@ func _hide() -> void:
 	node.tree_exiting.connect(func() -> void:
 		if is_instance_id_valid(iid):
 			(instance_from_id(iid) as Node3D).visible = true)
+
+
+## By night a lantern hangs at the pin, and about him there is a little light of his own while he talks: one has to see which way he hangs.
+func _lamps() -> void:
+	var k := ValleyPlaces.darkness(hour())
+	lamp("lantern", _pin_at().lerp(under() if _legs else _post, 0.2) + Vector3(0.0, 1.25, 0.0), "lamp", 1.1 * k, 5.0)
+	lamp("his", _hang - Vector3(0.0, 1.6, 0.0) + Vector3(sin(_turned), 0.0, cos(_turned)) * 0.9, "bone", 0.0 if ended() != 0 or is_open() else 0.9 * k, 3.0)
 
 
 # ------------------------------------------------------------------ eighths
@@ -148,8 +157,17 @@ func under() -> Vector3:
 	return foot(Vector3(_hang.x, floor_y, _hang.z))
 
 
+## Where he stands to push in the pin: before the post, or to one side of it when something stands there.
 func _pin_at() -> Vector3:
-	return foot((under() if _legs else _post) + _front() * (2.3 if _legs else 1.8))
+	if _pin_spot != Vector3.INF:
+		return _pin_spot
+	var from := under() if _legs else _post
+	for tight: bool in [true, false]:
+		for a: float in [0.0, 0.6, -0.6, 1.1, -1.1, PI, 2.4, -2.4]:
+			var p := foot(from + _front().rotated(Vector3.UP, a) * (2.3 if _legs else 1.9))
+			if _pin_spot == Vector3.INF and (not tight or _free(p) and flat(p, under()) > 1.7 and flat(p, spot()) > 1.3):
+				_pin_spot = p
+	return _pin_spot
 
 
 func share() -> Vector3:
@@ -222,23 +240,30 @@ func _tell_paces() -> void:
 
 ## The first of its distances where the ground is free.
 func _where_free() -> int:
-	var a := lv.get(&"player_actor") as Node3D
 	var fs: Array = doc["share_m"]
 	for i in fs.size():
 		var p := foot(under() + way(home()) * float(fs[i]))
-		if flat(p, spot()) < 1.8 or absf(p.y - PlaceMoments.ground(lv, p)) > 0.4:
-			continue
-		var ball := SphereShape3D.new()
-		ball.radius = 0.6
-		var q := PhysicsShapeQueryParameters3D.new()
-		q.shape = ball
-		q.collision_mask = 1
-		q.transform = Transform3D(Basis.IDENTITY, p + Vector3(0.0, 1.05, 0.0))
-		if a is CollisionObject3D:
-			q.exclude = [(a as CollisionObject3D).get_rid()]
-		if a.get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty():
+		if flat(p, spot()) >= 1.8 and PlaceMoments.ground(lv, p) > p.y - 0.3 and _free(p):
 			return i
 	return 0
+
+
+## A man can stand there: no wall or heap in it, and nothing higher than the post's own steps under it.
+func _free(p: Vector3) -> bool:
+	var a := lv.get(&"player_actor") as Node3D
+	if a == null or not a.is_inside_tree():
+		return true
+	if p.y - PlaceMoments.ground(lv, p) > 0.4:
+		return false
+	var ball := SphereShape3D.new()
+	ball.radius = 0.5
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = ball
+	q.collision_mask = 1
+	q.transform = Transform3D(Basis.IDENTITY, p + Vector3(0.0, 0.95, 0.0))
+	if a is CollisionObject3D:
+		q.exclude = [(a as CollisionObject3D).get_rid()]
+	return a.get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
 
 
 func near(dt: float, p: Vector3) -> void:
@@ -246,6 +271,7 @@ func near(dt: float, p: Vector3) -> void:
 	if _look > 0.5:
 		_look = 0.0
 		_hide()
+		_lamps()
 		if ended() == 0 and num("told") == 0 and not _called and flat(p, _hang) < rule("call_m") and talks():
 			_called = true
 			sound("pl_chain_1", _hang)

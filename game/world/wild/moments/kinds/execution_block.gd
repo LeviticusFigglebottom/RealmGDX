@@ -5,7 +5,8 @@ extends PlaceMoment
 ## he has heard (heard_knot, heard_rail, heard_seat), and the day from which the block is dry (dry).
 
 const PLACES: Array[String] = ["rail", "seat", "knot"]
-const GROUND := [[-3.4, 4.2], [3.4, 4.2], [-4.6, 5.2], [4.6, 5.2], [-5.6, 3.4], [5.6, 3.4], [-3.0, 8.4], [3.0, 8.4], [-5.6, 7.6], [5.6, 7.6]]
+const GROUND := [[-3.2, 4.2], [3.2, 4.2], [-4.4, 4.8], [4.4, 4.8], [-5.8, 3.6], [5.8, 3.6], [-3.0, 8.2], [3.0, 8.2], [-5.4, 7.2], [5.4, 7.2], [0.0, 8.8], [-6.8, 5.4], [6.8, 5.4]]
+const CLEAR := 2.8                        # so far to the side of the steps
 
 var plays := ""                           # the scene he hears just now
 var _line := 0
@@ -24,6 +25,10 @@ func ready() -> void:
 	if _where.is_empty():
 		_where["knot"] = _on_deck(out.normalized() * 1.75)
 		_ground_places()
+		for w: Array in [["rail", 0.7, "bar"], ["seat", -0.9, "stone"]]:      # once: set down anew, the old rail bears for a moment yet, and the new one would stand on it
+			var q: Vector3 = _where[w[0]]
+			var to := Vector3(_deck.x - q.x, 0.0, _deck.z - q.z).normalized()
+			_where[w[2]] = foot(q + to * float(w[1]))
 	var to_deck := func(p: Vector3) -> float: return atan2(_deck.x - p.x, _deck.z - p.z)
 	thing("feet", (_where["knot"] as Vector3) + Vector3(0.0, 0.01, 0.0), yaw, Vector2(0.4, 0.4), 0.3, func(c: PoiCanvas) -> void:      # two feet and the knot between them
 		for s: int in [-2, 1]:
@@ -31,14 +36,14 @@ func ready() -> void:
 		c.fill("bark", c.cx, c.gy - 1, c.cz + 2, c.cx, c.gy - 1, c.cz + 2))
 	var r: Vector3 = _where["rail"]
 	var ry: float = to_deck.call(r)
-	thing("bar", foot(r + Vector3(sin(ry), 0.0, cos(ry)) * 0.7), ry, Vector2(1.1, 0.3), 1.3, func(c: PoiCanvas) -> void:
+	thing("bar", _where["bar"], ry, Vector2(1.1, 0.3), 1.3, func(c: PoiCanvas) -> void:
 		for s: int in [-7, 7]:
 			c.post("timber", c.cx + s, c.cz, c.gy + 8, 1)
 		c.fill("timber", c.cx - 7, c.gy + 7, c.cz, c.cx + 7, c.gy + 8, c.cz)
 		c.fill("plank", c.cx - 2, c.gy + 8, c.cz, c.cx + 2, c.gy + 8, c.cz), true)      # worn pale by elbows
 	var s2: Vector3 = _where["seat"]
 	var sy: float = to_deck.call(s2)
-	thing("stone", foot(s2 - Vector3(sin(sy), 0.0, cos(sy)) * 0.9), sy, Vector2(0.6, 0.5), 1.4, func(c: PoiCanvas) -> void:
+	thing("stone", _where["stone"], sy, Vector2(0.6, 0.5), 1.4, func(c: PoiCanvas) -> void:
 		c.fill("stone", c.cx - 4, c.gy, c.cz - 2, c.cx + 3, c.gy + 3, c.cz + 2)
 		c.fill("stone", c.cx - 4, c.gy + 4, c.cz - 3, c.cx + 3, c.gy + 9, c.cz - 2)
 		c.fill("cloth", c.cx - 3, c.gy + 4, c.cz - 1, c.cx + 2, c.gy + 4, c.cz + 2), true)
@@ -75,7 +80,7 @@ func _ground_places() -> void:
 		for what: String in ["rail", "seat"]:
 			for q: Array in GROUND:
 				var p := at(float(q[0]), float(q[1]))
-				if _where.has(what) or flat(p, spot()) < 2.2 or _where.has("rail") and flat(p, _where["rail"]) < 4.0 or tight and not _free(p):
+				if _where.has(what) or flat(p, spot()) < 2.2 or _where.has("rail") and flat(p, _where["rail"]) < 4.0 or absf(_right().dot(p - _deck)) < CLEAR and _back().dot(p - _deck) > -5.2 or tight and not (_free(p) and _free(foot(p - (_deck - p).normalized() * Vector3(1.0, 0.0, 1.0)))):
 					continue
 				_where[what] = p
 
@@ -87,7 +92,7 @@ func _free(p: Vector3) -> bool:
 	if p.y - PlaceMoments.ground(lv, p) > 0.4:
 		return false
 	var ball := SphereShape3D.new()
-	ball.radius = 0.9
+	ball.radius = 0.8
 	var q := PhysicsShapeQueryParameters3D.new()
 	q.shape = ball
 	q.collision_mask = 1

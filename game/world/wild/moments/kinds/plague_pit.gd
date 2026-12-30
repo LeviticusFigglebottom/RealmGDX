@@ -13,6 +13,7 @@ var holds := -1                           # the row of the sheet whose slat he h
 var _at: Array[Vector3] = []              # the stakes' feet, from the left
 var _on: Array[int] = []                  # what hangs on each: the row and one, 0 nothing
 var _sheet := Vector3.ZERO
+var _side := 1.0                          # which side of the way in the post stands
 
 
 func ready() -> void:
@@ -20,6 +21,8 @@ func ready() -> void:
 	var board := hook_at("act:names", -1.0, 6.0)
 	var side := signf(PoiBody.turn(Vector2(board.x, board.z) - mid, -yaw).x)
 	_sheet = at(side * 2.6, 6.1)          # on the post's far side: the place's own card keeps the near one
+	_side = side
+	_hang_sheet()
 	if _at.is_empty():
 		_at = _places()
 	_on.clear()
@@ -32,7 +35,7 @@ func ready() -> void:
 		_slat(i)
 	if ended() != 0:
 		for i in STAKES:
-			thing("posy%d" % i, foot(_at[i] + _front() * 0.3 + Vector3(cos(yaw), 0.0, -sin(yaw)) * 0.4), yaw, Vector2(0.3, 0.3), 0.5, func(c: PoiCanvas) -> void:
+			thing("posy%d" % i, foot(_at[i] + _front() * 0.3 - Vector3(cos(yaw), 0.0, -sin(yaw)) * 0.75), yaw, Vector2(0.3, 0.3), 0.5, func(c: PoiCanvas) -> void:
 				for q in 5:
 					c.fill("moss", c.cx - 1 + q % 3, c.gy, c.cz + q % 2, c.cx - 1 + q % 3, c.gy + 1, c.cz + q % 2)
 					c.fill("gold" if q % 2 == 0 else "bone", c.cx - 1 + q % 3, c.gy + 2, c.cz + q % 2, c.cx - 1 + q % 3, c.gy + 2, c.cz + q % 2))
@@ -62,8 +65,9 @@ func _free(p: Vector3) -> bool:
 	var a := lv.get(&"player_actor") as Node3D
 	if a == null or not a.is_inside_tree():
 		return true
-	if p.y - PlaceMoments.ground(lv, p) > 0.4:
-		return false
+	for o: Vector3 in [Vector3.ZERO, _front() * 0.45, _front() * 0.9, Vector3(0.5, 0.0, 0.0), Vector3(-0.5, 0.0, 0.0), Vector3(0.0, 0.0, 0.5), Vector3(0.0, 0.0, -0.5)]:
+		if foot(p + o).y - PlaceMoments.ground(lv, p + o) > 0.2:
+			return false
 	var ball := SphereShape3D.new()
 	ball.radius = 0.5
 	var q := PhysicsShapeQueryParameters3D.new()
@@ -98,6 +102,20 @@ func is_right(stake: int) -> bool:
 	return _on[stake] == row_at(stake) + 1
 
 
+## The sheet at the edge of the warning board, and on a cord under it the slats that nobody has hung up yet.
+func _hang_sheet() -> void:
+	var left := 0
+	for n in STAKES:
+		left += 1 if ended() == 0 and not range(STAKES).any(func(i: int) -> bool: return num("s%d" % i) == n + 1) else 0
+	thing("sheet", over(_side * 2.55, 0.0, 5.55), yaw, Vector2(0.6, 0.3), 2.6, func(c: PoiCanvas) -> void:
+		c.fill("bone", c.cx - 2, c.gy + 13, c.cz, c.cx + 3, c.gy + 20, c.cz)
+		for q in 3:
+			c.fill("char", c.cx - 1, c.gy + 14 + q * 2, c.cz + 1, c.cx + 1 + q % 2, c.gy + 14 + q * 2, c.cz + 1)
+		c.fill("rope", c.cx, c.gy + 2, c.cz, c.cx, c.gy + 12, c.cz)
+		for q in left:
+			c.fill("plank", c.cx - 3, c.gy + 10 - q * 2, c.cz + 1, c.cx + 3, c.gy + 10 - q * 2, c.cz + 1), false, left)
+
+
 func _slat(i: int) -> void:
 	if _on[i] == 0:
 		gone("slat%d" % i)
@@ -112,6 +130,7 @@ func _hang(i: int, row: int) -> void:
 	_on[i] = row + 1
 	put("s%d" % i, row + 1)
 	_slat(i)
+	_hang_sheet()
 
 
 func spots() -> Array:
@@ -174,6 +193,7 @@ func near(_dt: float, p: Vector3) -> void:
 			_on[i] = 0
 			put("s%d" % i, 0)
 			_slat(i)
+			_hang_sheet()
 			sound("impact_wood", _at[i], -6.0)
 			say("slid", {"who": who})
 

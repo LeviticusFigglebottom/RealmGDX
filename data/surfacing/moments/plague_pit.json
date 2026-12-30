@@ -3,9 +3,9 @@
  "gone_m": 2.3,
  "said": "People say that the sexton did write the names down, against orders, and nailed the sheet to the warning post, where nobody who could read would ever go.",
  "words": {
-  "sheet": "Read the sheet under the warning board", "sheet_more": "Take another name from the sheet",
+  "sheet": "Read the sheet on the warning board", "sheet_more": "Take another name from the sheet",
   "title": "The sexton's sheet",
-  "read": "It is nailed up under the board, where the rain cannot get at it. Five went out on one cart. Below it hang five slats, each with a name burnt in. Before the pit stand five stakes without any. The sexton writes: \"I did not know where each of them lies. Somebody did. They keep bringing things.\"",
+  "read": "It is nailed to the edge of the board. Five went out on one cart. On a cord below it hang five slats, each with a name burnt in. Before the pit stand five stakes without any. The sexton writes: \"I did not know where each of them lies. Somebody did. They keep bringing things.\"",
   "read_more": "The slats that are left knock against one another in the wind.",
   "taken": "You take down the slat of {who}.",
   "look": "Look at {left}", "set": "{left}: hang the slat of {who} here",
