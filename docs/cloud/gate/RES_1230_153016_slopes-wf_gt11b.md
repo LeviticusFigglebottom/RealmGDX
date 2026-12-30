@@ -43,3 +43,5 @@ region settlement hamlet_1 "Fenunmere" at (-320, -520): timber, green round timb
 region settlement hamlet_2 "Evilmund" at (500, 180): iron, street round forge_yard, 28 buildings, clanfolk, fen
 region settlement hamlet_3 "Belofell" at (140, -560): fish, cross round well_square, 27 buildings, clanfolk, mixed_forest
 ```
+
+test_work_free needs more than 1500 s on this box (the first run was cut by my clock; the second I stopped after 38 minutes, when 1230_163601_slopes-free5 asked it on a newer commit). The FAIL lines of the first run are true readings.
