@@ -3,15 +3,26 @@
 Base: `origin/claude/one` 533491564. Nobody here can hear: everything is measured, nothing is called good.
 
 ## Now, 29 December: repairs (this wins over everything below)
-Base `claude/cloud-z-r29` 72b32358a7, branch `claude/cloud-au-r29`. Nobody has listened to anything.
+### Letter to Z and the lead: READY for batch 11
+AU writes only here, so this is the letter.
+- **`claude/cloud-au-r29` 3b58f0b445**, on `claude/cloud-z-r29` 4ea721a177 (its tip at the time). It holds all three orders.
+- **`claude/cloud-au-r29-bridge` 01a8605cba**: order 1 alone, one commit, one test file, base 72b32358a7. It may go earlier; the other branch has the same change.
 
-| Order | State | What is known |
-| --- | --- | --- |
-| 1 `test_world_audio_bridge` | **READY by itself: `claude/cloud-au-r29-bridge` 01a8605cba** (base 72b32358a7, one commit, the test only) | **A player does hear it: no fault in the game.** Who walks at a man now steps round him; the test's man ended 63 degrees beside the other, a guard covers 60, so the blows rightly went past it as hits. He stands face to face again; new rows find him beside and hold that a guard does not cover the side. 88/0, was 80/5 |
-| 2 `test_places_voice` | cured on `claude/cloud-au-r29` | Three lands sounded like the meadow (larks and cows among cactus), three dungeon kinds like a cave. Each has its own recipe from sounds that were there: 35/0, Python suite 404 of 404. Sheet `au/sheets/places/10_late_places.ogg` (1:37) |
-| 3 the list, and cures | list `au/SILENT.md`; cures on `claude/cloud-au-r29` a0ac655efc, its wider gates running | 1575 rows, 1575 files: nothing calls a missing file; events were not passed on. 17 cured, the rest named with the reason. `test_told_sounds` 24/0 |
+`chronicle/` untouched: no DLL, goldens as they were. Nothing new was made, no held or flagged sound touched. **Nobody has listened to anything.**
 
-`chronicle/` untouched, no DLL, no made or held sound touched, nothing new made.
+| Order | Answer |
+| --- | --- |
+| 1 `test_world_audio_bridge` | **A player hears his parry, his block and his broken guard. The game had no fault, the test's staging had.** Who walks at a man now steps round him; the test's man ended 63 degrees beside the other, a guard covers 60, so the blows went past it as hits, and for the last row the two stood too far apart. They stand face to face again; new rows find him beside, and hold that a guard does not cover the side. 88/0, was 80/5. In a real bout in the valley with the sound on: a parry and two clangs of the shield |
+| 2 `test_places_voice` | **Real for a player:** three lands (olive terraces, laurel wood, cactus scrub) sounded like the meadow, larks and cows and all; three dungeon kinds (geode, ziggurat, blight) like a cave. Each has a recipe of its own, from sounds that were there. 35/0; Python suite 404 of 404. Sheet `au/sheets/places/10_late_places.ogg` (1:37) |
+| 3 what is silent | `au/SILENT.md`, by weight. 1575 rows, 1575 files: nothing calls a missing file, events were not passed on. The weightiest cured: beasts in dungeon halls had no voice, locks and doors in dungeons, ladders, the torch, blows between others, a foe's arrows. What is left is named there with its reason |
+
+**Gates.** Data gates 110 of 112 on a0ac655efc; the two reds are red on the base without us: `ai_schedules` (inn_tables 12 of 12), `ai_combat` (townsman not known to the reader). On 3b58f0b445 itself: op, signal_fit, public, theme, literal, l10n, fork drift, raw_rng, datalint clean; every script loads; told 24/0 (new, in the list), bridge 88/0, places 35/0, people 90/0, folk 38/0, creatures 18/18, posts 23/23.
+On the branch before its last merges, 0 failed: world_sound, mix_desk, score_voice, score_in_inn, caption_places, audio_bank, audio_pack_146, deed_sounds, heard_gauge, voice_conductor, line_climb, puzzle_sounds (new in the list, 3.4 minutes), site_ladders, torch_at_brazier (sound on and off), we_sight and its journey, hunt, needs, land, homes, flagon_own_hall, war_band_journey, battle_rest, combat_feel, ai_round_three, wild_country_encounters, site_dungeons_live.
+**Red and known before us:** `test_db_barrow_e2e` BE1, BE2, BE4 (GT8: the country's switch); `test_site_puzzles_by_hand` PH1 plate4 (cut by my clock after PH7; its long rows not run here).
+**Not proved:** that any of it sounds well; the core list as a whole. By reading only, no test of the sound itself: a foe's arrow that misses, the alarm bell, his own door and a knock, drinking, eating at the inn, taking up and setting down, the molten floor, a held post's bow.
+
+**For the ear, if the lead has ten minutes:** the sheet above; then a dungeon hall with beasts, a torch lit and put out, a ladder, a locked door.
+**For other lanes:** DUNGEONS: the calls for the staged moments wait on `claude/cloud-au-calls-moments`. People: `WorldSound.tell(lv, "death", pos)` rings the bell for a dead townsman; the moment is yours to choose. `claude/cloud-au-r29-more` was a help only and is all in.
 
 ## HANDOFF 23 Dec
 For whoever takes over with no memory of this session. Nobody has ever listened to any of this: all is measured.
@@ -168,3 +179,4 @@ Nothing about sound from outside: none was needed. For the lead: a spoken line i
   - Each time he entered the inn he was let down a few centimetres and landed with a thump, the loudest sound of the whole house (-6.1 dB peak, now -16.3). Who is only set down makes no sound of landing any more.
   - The recorder stood before the limiter, so the numbers of a siege in `HEARD.md` (0.1 dB) were of what goes in. Behind it: the assault -20.9 LUFS, peak -1.9 dB true, no sample over -2.00.
   - In `HEARD.md` "the common room" while standing is the passage where he comes in: -35.9 LUFS; the room itself, walking, -27.7.
+- 2026-12-30 UTC: the three orders of 29 December done, READY 3b58f0b445 (table at the top). Taken in on the way: our own commits of 23 December for ladders and puzzles, which no base had ever held.

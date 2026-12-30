@@ -23,6 +23,7 @@ Cured rows stand on `claude/cloud-au-r29`, with sounds that were there already. 
 | The alarm-bell trap | the text told of a bell, none rang | it rings, heard to 60 m |
 | A deer, boar or hare that falls *t* | silent | its cry (three made cues, one never used before) |
 | Kneeling *t*; things taken up or set down; a draught, a bandage; water, stew, ale; his own door; a knock | no call | each has one |
+| His own field: the hoe, the pails *t*, the scythe; the molten floor's burn; a bow from a held post | no call | in the rhythm of the work; a flare; a string |
 | The buttons of the main menu; the inn's refusal *t* | a name without a file, made by formula in the frame | the pages' click |
 
 ## Not cured, by weight
@@ -33,12 +34,17 @@ Cured rows stand on `claude/cloud-au-r29`, with sounds that were there already. 
 | The bell for a dead townsman | `WorldSound.tell("death")` is called only from the wayside; the right moment is for the people lane to choose |
 | Drawing or changing a weapon | a click of the pages; nothing that we have fits |
 | Whistling for the horse; whetting an edge | no sound was ever made |
-| Hoe, water, harvest, spade on his own land; dressing a carcass | the sounds are there (`pe_tool_*`); each is a call to place at the stroke |
+| The pick in the quarry, dressing a carcass | no sound of ours fits a pick in stone by hand; the knife has none |
 | Birds of the open country in the air (gulls, kites, owls, parrots, herons) | mute as bodies; the land's bed sings of the same kinds, so a second voice is a question of measure |
-| Thrown from the saddle, getting down; the molten floor's burn; a volley from a held post; eating | small, a call each |
+| Thrown from the saddle, getting down; eating | small; `horse_throws` and `rider_thrown` wait with the horse's calls on `claude/cloud-au-calls-horse-2` |
 | A song called for at another town's inn | the singers do not know which (N's letter of 25 December) |
 | `sleep_chime`, `fine_horn` | heard, but made by formula in the frame that asks |
 | Mammoths | no voice in their data; not checked whether they fight |
 | Steps of foes | not looked into |
 
 `tools/audio_synth/voice_levels.py --check` stops with a division by zero on calls with `"n": 0`; it did before us and stands in no gate.
+
+## Counted in play
+A bout in the real valley, headless with the sound on (`REALM_WORLD_SOUND=1`, `heard_session.gd scen=fight`), 0 SCRIPT ERROR: one parry, two
+clangs of a shield, 16 swings, 17 blows by what they struck, three bow strings, five cries of pain. So parry, block and guard are heard
+by a player (order 1).
