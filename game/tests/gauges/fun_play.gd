@@ -16,6 +16,7 @@ extends SceneTree
 const EYES := preload("res://tests/gauges/fun_eyes.gd")
 const FD := preload("res://tests/slice_ws2/test_flagon_door.gd")
 const AP := preload("res://tests/gauges/as_player.gd")
+const HALL := preload("res://tests/gauges/fun_hall.gd")
 ## QA's walks: the first-timer's town round (qa_play_firsttimer.gd TOWN), the explorer's and fighter's places (PLAY_1.md).
 const TOWN := [Vector3(-8.5, 0, 6.5), Vector3(-6, 0, -18), Vector3(6.5, 0, -20.5), Vector3(-20, 0, -14), Vector3(-22, 0, 9),
 	Vector3(21.75, 0, 18), Vector3(31, 0, 12), Vector3(29, 0, -11.75), Vector3(0, 0, -40), Vector3(-40, 0, -5), Vector3(45, 0, 20), Vector3(10, 0, 30)]
@@ -323,6 +324,12 @@ func board() -> void:
 
 func sleep_now() -> void:
 	p.doing = "to bed"
+	if HALL.own(p.v):
+		await bed_in_the_hall()
+		if night():
+			p.ev("no_bed", {"hud": p.hud_prompt()})
+			await wait_card(["wait_dawn", "wait_hour"])
+		return
 	var e := FlagonDoor.of(p.v).entry()
 	var d: Vector3 = e["door"]
 	var od: Vector3 = e["out_dir"]
@@ -349,6 +356,33 @@ func sleep_now() -> void:
 	if night():                                   # no bed: he waits for the light where he stands
 		p.ev("no_bed", {"hud": p.hud_prompt()})
 		await wait_card(["wait_dawn", "wait_hour"])
+
+
+## The town's own Flagon: in by the door, the bed's words at the bar, the first row that brings the night on.
+func bed_in_the_hall() -> void:
+	var hall := HALL.new(p)
+	if not await hall.in_by_the_door():
+		return
+	for _t in 3:
+		await hall.to_the_bed_words()
+		await p.key("E")
+		await p.wait_frames(40)
+		var got := p.open_cards()
+		var hit := false
+		for c: Dictionary in got:
+			p._offer("card", String(c.title), c.choices)
+			await p.read(String(c.title) + "\n" + String(c.body))
+			for want: String in ["sleep", "night", "room"]:
+				if (c.choices as Array).any(func(x: Dictionary) -> bool: return String(x.get("id", "")) == want and bool(x.get("enabled", true))):
+					await p.click_choice(c, want)
+					hit = true
+					break
+			break
+		await p.wait_frames(60)
+		await p.close_all()
+		if hit and not night():
+			break
+	await hall.out_by_the_door()
 
 
 ## N, the wait page.
@@ -549,6 +583,13 @@ func goal_step() -> void:
 	var d: Vector3 = e["door"]
 	var od: Vector3 = e["out_dir"]
 	match s:
+		"arrival", "welcome" when HALL.own(p.v):
+			var hall := HALL.new(p)
+			if await hall.in_by_the_door():
+				if step() == "welcome" and await hall.to_marta():
+					await use()
+					await p.pass_s(10.0)
+				await hall.out_by_the_door()
 		"arrival", "welcome":
 			await p.go(d + od * 6.0, 1.0)
 			await p.walk_keys(d + od * 1.1, 0.3, 8.0)
