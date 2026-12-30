@@ -2820,3 +2820,6 @@ Not run: all three in one tree. Please run test_lord_roofs and test_big_foe_came
 
 The trial branches claude/prod-creatures-lenstrial and claude/prod-creatures-roofstrial are never to be joined.
 Bakes, once, on the join, by the lead: boss_den_mother, boss_pillar_troll, boss_flood_spirit, boss_rime_wight, and those already owed.
+
+### NATURE: the one sha for WORLDGEN and NATURE, batch 11
+claude/prod-nature-b11 @ 8234d7447b is the one sha for WORLDGEN and NATURE in batch 11 (the lead's word): it holds claude/prod-country-b11 b03e855c80 whole, plus the nature join with new pins for ground 4. Green on it or on its parent e679ee4eff: test_biome_flora (1230_144908), test_nature, test_plants_in_place (1230_141007); lints, shader_lint and dll_lint green. Conflicts expected: none beyond that branch's own base.
