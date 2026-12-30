@@ -1,7 +1,7 @@
-# Result 1229_222413_lead-core_gt13 (part, 9 to come, 04:53 UTC, by GT13)
+# Result 1229_222413_lead-core_gt13 (part, 8 to come, 05:12 UTC, by GT13)
 - branch: claude/cloud-z-r29 @ 6cde800646; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, run directly with the suite's own --fixed-fps, up to 3 other jobs beside
 - **Taken by GT13, 00:58 UTC: test_dg_country_build_e2e, test_dg_ways_cell_e2e, test_n_upland_unit, test_n_share_e2e, test_n_evening_e2e, test_n_fast_road_e2e, test_n_week_e2e, test_n_rv_words_e2e, test_n_weave_unit, test_n_family_e2e, test_dodge_feet, test_climb_out, test_dg_perils_fire_e2e, test_road_meet, test_n_home_inside_e2e, test_w_ledger_land, test_n_copper_ahead, test_l10n_locale_pack_override, test_db_loot_ten, test_db_barrow_e2e, test_db_pool_exit, test_db_after_reach, test_db_kinds_e2e, test_settlement_voice, test_l10n_pseudo_screens, test_two_slot_valley_soak, test_m_collectors_live, test_border_walk_1, test_review_loot_provenance_text, test_vault_way_up, test_vault_fight, test_inn_purse, test_w_place_trade_live, test_w_crafts_two_pays, test_ws9_census_hamlet, test_talk_face_valley, test_orientation_card_moves_on, test_ws3_valley_talk_live, test_z_stations_purse, test_q6_morning_errand, test_at_ease, test_compass_goal, test_known_land, test_place_book, test_one_counter_per_slot, test_keys_random_walk_2, test_keys_come_back_over_1, test_keys_come_back_pairs_1, test_rooms_kinds_4, test_flagon_own_hall, test_tpose_detector, test_wind_mercy_lock, test_map_place_signs, test_story_play_guilds_2, test_db_pool_exit on 86ae59887d, test_db_barrow_e2e on 86ae59887d, test_at_ease on 86ae59887d, test_l10n_pseudo_screens on 86ae59887d, test_rooms_kinds_4 on 86ae59887d, test_rooms_kinds_4 again, test_border_walk_1 on 86ae59887d, test_ws9_census_hamlet on 86ae59887d, test_border_walk_1 again, test_z_stations_purse on 86ae59887d, test_story_play_wild, test_story_play_past, test_story_engine, test_valley_habits, test_hamlet_book, test_pleas_board, test_plea_book, test_onward_villages, test_onward_journey, test_dg_bodies_steep, test_dg_bodies_a, test_place_materials, test_country_night, test_beast_places, test_sk_traces, test_place_bodies, test_wild_scenic_forms_d, test_wild_country_data, test_story_play_wild on 86ae59887d, test_story_play_wild again, test_valley_habits on 86ae59887d, test_dg_bodies_steep on 86ae59887d, test_n_upland_e2e, test_n_mixed_week_e2e, test_n_villages_e2e, test_db_posts, test_w_table_live, test_z_belorgard_fit, test_keys_random_walk_3, test_story_play_wild_2, test_story_play_past_2, test_story_anchor_reach, test_wild_country_places, test_war_march, test_stop_and_ask_tithe, test_n_mixed_week_e2e on 86ae59887d.** What is not named here is free.
-- **67 pass, 24 not, 9 to come**; SCRIPT ERROR lines: 0; runs with leaks or orphans at exit: 20
+- **68 pass, 24 not, 8 to come**; SCRIPT ERROR lines: 0; runs with leaks or orphans at exit: 20
 
 Part 6 of 6 (GT8's) from its END upwards, on the lead's word of 30 December, 00:50 UTC; GT8 has it from the front. I name the next rows here before I begin them. Each row as the CI runs it (its own --fixed-fps; a SCRIPT ERROR counts as red). A red runs at once on 86ae59887d; only if that is green, once more here with nothing beside it. My orders let me push to RES pages and STATUS_GT13 only, not to INBOX_Z: **every red stands here the moment it is known.**
 
@@ -24,7 +24,7 @@ Part 6 of 6 (GT8's) from its END upwards, on the lead's word of 30 December, 00:
 - test_story_play_wild has its verdict: PASS with room for it (killed for memory the first time, no fault of its own).
 **For GT3, 04:12 UTC: these 13 of your part 1 are now mine, please drop them:** test_n_upland_e2e, test_n_mixed_week_e2e, test_n_villages_e2e, test_db_posts, test_w_table_live, test_z_belorgard_fit, test_keys_random_walk_3, test_story_play_wild_2, test_story_play_past_2, test_story_anchor_reach, test_wild_country_places, test_war_march, test_stop_and_ask_tithe.
 
-Still to come: test_z_belorgard_fit, test_keys_random_walk_3, test_story_play_wild_2, test_story_play_past_2, test_story_anchor_reach, test_wild_country_places, test_war_march, test_stop_and_ask_tithe, test_n_mixed_week_e2e on 86ae59887d
+Still to come: test_keys_random_walk_3, test_story_play_wild_2, test_story_play_past_2, test_story_anchor_reach, test_wild_country_places, test_war_march, test_stop_and_ask_tithe, test_n_mixed_week_e2e on 86ae59887d
 
 | suite | commit | verdict | seconds | peak GB | jobs beside | SCRIPT ERROR |
 |---|---|---|---|---|---|---|
@@ -119,6 +119,7 @@ Still to come: test_z_belorgard_fit, test_keys_random_walk_3, test_story_play_wi
 | test_db_posts | 6cde800646 | PASS | 791 | 3.9 | 1 | 0 |
 | test_n_mixed_week_e2e | 6cde800646 | **cut by the guard** | 1502 | 4.9 | 1 | 0 |
 | test_w_table_live | 6cde800646 | PASS | 377 | 5.0 | 1 | 0 |
+| test_z_belorgard_fit | 6cde800646 | PASS | 1170 | 4.3 | 1 | 0 |
 
 ### test_db_pool_exit
 ```
