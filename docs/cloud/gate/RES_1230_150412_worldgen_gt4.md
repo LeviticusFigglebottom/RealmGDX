@@ -1,6 +1,6 @@
-# Result 1230_150412_worldgen_gt4 (part, 15:22 UTC, 6 to come)
+# Result 1230_150412_worldgen_gt4 (part, 15:24 UTC, 5 to come)
 - branch: claude/prod-worldgen-four-try1; run on 3d268baf; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 1 pass, 2 not green; SCRIPT ERROR 0
+- 1 pass, 3 not green; SCRIPT ERROR 0
 
 **Taken by GT4: group A whole, all nine suites. In work.** GT11 and GT12 have parts of B and C.
 
@@ -79,6 +79,7 @@ FAIL the planner costs 442.5 ms a settlement at load (gate 400 ms)
 | test_settlement_looks | - | RED (exit 1) | 429 | 3.2 | 0 | - | 3d268baf |
 | test_settlement_planner | - | RED (exit 1) | 839 | 3.2 | 0 | - | 3d268baf |
 | test_settlement_tiers | - | PASS | 818 | 3.2 | 0 | - | 3d268baf |
+| test_settlement_animals | - | RED (exit 1) | 249 | 3.2 | 0 | - | 3d268baf |
 
 test_settlement_looks, the failing lines:
 ```
@@ -93,4 +94,11 @@ FAIL the planner costs 442.5 ms a settlement at load (gate 400 ms)
 SUMMARY 22/24
 ```
 
-To come: test_settlement_placement, test_settlement_animals, test_settlement_voice, test_settlement_services, test_settlement_start, test_settlement_doors
+test_settlement_animals, the failing lines:
+```
+FAIL seed 1: the trade and buildings call for their animals (settlement_hamlet_1 inn: horse/mule; settlement_hamlet_2 inn: horse/mule; settlement_hamlet_3 inn: horse/mule; settlement_hamlet_3 grain: oxen; settlement_hamlet_4 inn: horse/mule; settlement_hamlet_5: sheep; settlement_hamlet_5 inn: horse/mule; settlement_hamlet_5 grain: oxen)
+FAIL seed 1: settlement_hamlet_4: after 8 s with a viewer circling, every animal is inside its pen (worst 0.00 m past the fence) and out of the walls
+SUMMARY 51/53
+```
+
+To come: test_settlement_placement, test_settlement_voice, test_settlement_services, test_settlement_start, test_settlement_doors
