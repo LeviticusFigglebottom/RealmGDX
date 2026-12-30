@@ -643,3 +643,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - heartbeat 2026-12-30 11:53 UTC (running: 1230_112710_worldgen_gt4 data_tools, whole,1230_110657_rooms_gt4 test_valley_site_dungeon_mount; 0 waiting)
 - heartbeat 2026-12-30 12:11 UTC (running: 1230_115709_perf-r3join_gt4 test_ai_round_three run 2, join; 2 waiting)
 - heartbeat 2026-12-30 12:29 UTC (running: 1230_122604_slopes-another-planted_gt4 test_another_ground,1230_122710_ui-signs6_gt4 test_troll_signs,1230_122710_ui-signs6_gt4 test_room_words; 3 waiting)
+- heartbeat 2026-12-30 12:47 UTC (running: 1230_124153_slopes-notches_gt4 test_falls_footing,1230_124153_slopes-notches_gt4 test_falls_rim,1230_124538_worldgen_gt4 data_tools, whole; 7 waiting)
