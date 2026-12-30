@@ -89,7 +89,7 @@ func _sell_all() -> int:
 		if left.is_empty():
 			break
 		var ids := await _open_stall(pt)
-		if _trace:
+		if _trace and ids.is_empty():
 			print("    to sell %s at %s %.1f h, %s: '%s' %s shut '%s'" % [str(left), _here_name(), _hour(), pt.get("id", "?"), v.interact_prompt(), str(ids), SettlementServices.of(v).shut_line(pt) if not pt.has("keeper") else ""])
 		for g: StringName in left:
 			while int(_load[g]) > 0 and sf.goods_of(slot, g) > 0:
@@ -257,13 +257,13 @@ func _leg(log: PackedStringArray) -> bool:
 	var pick := {}
 	for i: int in post:
 		var h := float(post[i]["hours"])
-		if _hour() + h > 17.4:
+		if _hour() + h > 17.4 or String(post[i]["said"]).contains(ValleyRoadTravel.word("trip_siege_word").strip_edges()):      # he reads what the post says
 			continue
 		var only := _heard(here, i)
 		var now: Array = _load_of(here, i, coin, [] if shrewd else only) if shrewd or not only.is_empty() else [0, []]
 		var then := 0.0
 		for k in v.session.valley_map.hamlets.size():
-			if k == i or (_hour() + h * 2.0 > 17.4 and k == here):
+			if k == i or String((post.get(k, {}) as Dictionary).get("said", "")).contains(ValleyRoadTravel.word("trip_siege_word").strip_edges()) or (_hour() + h * 2.0 > 17.4 and k == here):
 				continue
 			var only2 := _heard(i, k)
 			if shrewd or not only2.is_empty():
