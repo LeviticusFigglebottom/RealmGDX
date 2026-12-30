@@ -354,6 +354,7 @@ $godotSuites = @(
     @{ Name = "test_pad_first_hour"; Script = "res://tests/ui/test_pad_first_hour.gd" },
     @{ Name = "test_windup_pose_face"; Script = "res://rig/tests/test_windup_pose_face.gd" },
     @{ Name = "test_combat_feedback_vfx"; Script = "res://combat/vfx/tests/test_combat_feedback_vfx.gd" },
+    @{ Name = "test_clash_place"; Script = "res://scenes/valley/tests/test_clash_place.gd" },
     # Lane b-combat-sys: parry windows, poise/stagger, stamina rhythm, combo data, telegraphs, AI answers to block/dodge.
     @{ Name = "test_combat_sys"; Script = "res://combat/systems/tests/test_combat_sys.gd" },
     @{ Name = "test_phase_r0_ui_triage"; Script = "res://tests/test_phase_r0_ui_triage.gd" },

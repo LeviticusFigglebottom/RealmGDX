@@ -137,6 +137,7 @@ var _openings: Dictionary = {}              # id -> {at, height, frac, seen} (P3
 var impacts_spawned := 0                    # P3: spawn_impact calls that drew something
 var _lights: Array[OmniLight3D] = []
 var _light_next := 0
+var last_clash := {}                       # the last clash drawn, where it truly was (tests, films)
 var _event_times: Dictionary = {}           # source id -> Array[float] of recent event clock times
 var _flashes: Array[Dictionary] = []        # {nodes: Array, t: float}
 var _clock := 0.0
@@ -348,6 +349,7 @@ func spawn_parry_spark(at: Vector3, normal: Vector3, source := "player", ways: A
 func spawn_clash(kind: String, at: Vector3, normal: Vector3, ways: Array = [], metals: Array = [], source := "player") -> int:
 	if not _event_allowed(source):
 		return 0
+	last_clash = {"kind": kind, "at": at, "ways": ways, "source": source}
 	_breathe(at, float(CLASH_LIGHT.get(kind, 0.0)), metals)
 	at = toward_lens(at, SPARK_PULL_M)
 	var n := normal.normalized() if normal.length_squared() > 0.0001 else Vector3.UP

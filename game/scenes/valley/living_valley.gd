@@ -6222,6 +6222,7 @@ func _tick_live_combat(dt: float) -> void:
 ## Where an enemy blow meets the hero's raised guard: the shield arm (or the sword hand), a little toward the
 ## attacker, kept below the hero's chin. `fallback` when the rig has no such bones.
 const BLADES_NEAR_M := 0.6
+static var planted_beside := false          # tests: the spark where it was put before, beside the blades
 
 ## Where the hero's weapon and `foe_id`'s are nearest each other as they are drawn, the ways they run (grip to point) and what they
 ## are made of: {at, ways, metals}. On a shield (his: `on_shield`) only the foe's counts. `at` stays where no two blades are near.
@@ -6242,7 +6243,7 @@ func blades_meet(foe_id: String, at: Vector3, on_shield := false) -> Dictionary:
 		(out["metals"] as Array).append("iron" if on_shield else "steel")
 		var p := Geometry3D.get_closest_points_between_segments(mine[0], mine[1], his[0], his[1]) if not mine.is_empty() \
 			else PackedVector3Array([at, Geometry3D.get_closest_point_to_segment(at, his[0], his[1])])
-		if p[0].distance_to(p[1]) <= BLADES_NEAR_M:
+		if p[0].distance_to(p[1]) <= BLADES_NEAR_M and not planted_beside:
 			out["at"] = (p[0] + p[1]) * 0.5
 	return out
 
