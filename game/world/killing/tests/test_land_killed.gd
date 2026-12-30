@@ -127,8 +127,13 @@ func _run() -> void:
 	if c.v == null:
 		quit(1)
 		return
-	rec = c.nearest(["village"])
-	c.gate("LK0", not rec.is_empty(), "a village in the country", rec.get("name", ""))
+	var tiers := OS.get_environment("LK_TIERS").split(",", false)
+	rec = c.nearest(Array(tiers) if not tiers.is_empty() else ["farmstead", "hamlet", "village"])
+	if rec.is_empty():
+		rec = c.nearest(["town"])
+	if not c.gate("LK0", not rec.is_empty(), "a place in the country", "%s, %s" % [rec.get("name", ""), rec.get("tier", "")]):
+		quit(await c.end("LAND KILLED"))
+		return
 	await c.pass_to_hour(9.5)
 	await c.into(rec)
 	lf = c.v.land_fighters()
