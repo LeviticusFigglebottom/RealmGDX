@@ -158,9 +158,9 @@ static func _custom(p: Dictionary, seed_v: int, c: Dictionary, used: Dictionary)
 		_take(c, used, "custom", best)
 
 
-## Who keeps it: at most `crowd` residents of the cast who mind no house of business, those who live nearest to where they come together
+## Who keeps it: at most `crowd` residents of the cast who mind no house of business and live within `close_m` of where they come together
 ## (the clock runs on while they walk: from the edge of a city nobody is there within the hour), whoever has work elsewhere after those
-## without. The same ones every day.
+## without; no keeper ever. The same ones every day.
 static func keepers_of(row: Dictionary, p: Dictionary, seed_v: int) -> Array:
 	var busy := {}                            # name -> does he keep the house, or lend a hand there
 	for b: Dictionary in p["businesses"]:
@@ -181,9 +181,14 @@ static func keepers_of(row: Dictionary, p: Dictionary, seed_v: int) -> Array:
 		(hands if busy.has(n) else free).append([int(far / 10.0) if planted != "far" else 0, int(RealmRng.hash_string("custom|%d|%s" % [seed_v, r["id"]]) & 0x7fffffff), String(r["id"])])
 	free.sort()
 	hands.sort()
-	free = free.slice(0, int(rule("crowd")))
-	free.append_array(hands.slice(0, maxi(0, int(rule("few")) - free.size())))      # a small place where nearly everybody serves a house: its hands come
-	return free.map(func(x: Array) -> String: return x[2])
+	var close := func(x: Array) -> bool: return int(x[0]) * 10 < int(rule("close_m"))
+	var out: Array = free.filter(close).slice(0, int(rule("crowd")))
+	if out.size() < int(rule("few")):              # a small place where nearly everybody serves a house, or a long one: the hands who live near come
+		out.append_array(hands.filter(close).slice(0, int(rule("few")) - out.size()))
+	for x: Array in free + hands.slice(0, int(rule("few"))):
+		if out.size() < int(rule("few")) and not out.has(x):
+			out.append(x)
+	return out.map(func(x: Array) -> String: return x[2])
 
 
 ## Their hour as SettlementCrowd.keep_customs takes it: {resident id: [[from, until, kind, id]]}.
