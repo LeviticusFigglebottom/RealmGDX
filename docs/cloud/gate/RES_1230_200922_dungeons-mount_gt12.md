@@ -1,8 +1,6 @@
-# Result 1230_200922_dungeons-mount_gt12 (part, 1 to come, by GT12, 20:37 UTC)
+# Result 1230_200922_dungeons-mount_gt12 (complete, by GT12, 20:55 UTC)
 - branch: claude/prod-dungeons-r29-z @ c0846200dd; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
-- **0 pass, 2 not, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
-
-**GT12 holds: test_valley_site_dungeon_mount.PROBE.** What is not named here or below is free.
+- **0 pass, 3 not, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 4
 
 **c0846200dd: every line that begins with slot, and every line with SM1, FAIL, lint or fault, whole:**
 ```
@@ -40,8 +38,15 @@ SUMMARY: 24/25 PASS, 1 FAIL
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | beside at start |
 |---|---|---|---|---|---|---|
+| test_valley_site_dungeon_mount.PROBE | c0846200 | **FAIL** rc=1 | 315 | 6.6 | 0 | 1 |
 | test_valley_site_dungeon_mount | c0846200 | **FAIL** rc=1 | 355 | 6.5 | 0 | 1 |
 | test_valley_site_dungeon_mount.on_bbe864cb | bbe864cb | **killed (memory?)** rc=-9 | 185 | 5.9 | 0 | 1 |
+
+**test_valley_site_dungeon_mount.PROBE** @ c0846200 (rc=1, 315 s)
+```
+  [FAIL] SM1 every mouth's slot stands as its site's own level (11 of 12)
+SUMMARY: 24/25 PASS, 1 FAIL
+```
 
 **test_valley_site_dungeon_mount** @ c0846200 (rc=1, 355 s)
 ```
