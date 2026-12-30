@@ -199,6 +199,8 @@ func _decorate(resp_in: Dictionary, opening: bool) -> Dictionary:
 		_note_met()
 		return resp
 	if opening:
+		if ValleyHamlets.grave_for(host, talking_key):      # cloud MQ: the matter keeps the day through a save and a load, this book does not
+			b["said"]["grave:" + talking_key] = true
 		var alone := grave_only(resp.get("lines", []), before, b["said"], talking_key)
 		if not alone.is_empty():
 			resp["lines"] = alone["lines"]
