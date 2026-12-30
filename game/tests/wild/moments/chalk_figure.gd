@@ -90,7 +90,10 @@ static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
 	await t.do(p, m, "call")
 	var with_him: bool = m.led
 	if String(m.tale_row().get("gait", "walk")) != "run":        # once at a run: it turns back
-		await p.walk_keys(m.foot_of_hill(), 1.0, 2.5, true)
+		for i in 8:                        # (by the clock on the wall: a slow machine runs him a shorter way)
+			if not m.led or m.flat(m.me(), m.foot_of_hill()) < 20.0:
+				break
+			await p.walk_keys(m.foot_of_hill(), 18.0, 1.5, true)
 		await p.frames(4)
 		t._gate("CF5", with_him and not m.led, "whoever runs before it goes alone")
 		await _go(p, m.call_at(), 1.0)

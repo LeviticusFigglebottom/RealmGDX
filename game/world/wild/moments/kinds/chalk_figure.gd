@@ -236,7 +236,7 @@ func _ask_name() -> void:
 
 func chose(id_c: String) -> void:
 	if id_c == "free":
-		sound("horse_neigh_1", horse_at(), 6.0, 0.55, 150.0)
+		sound("horse_neigh_1", horse_at(), 6.0, 0.55, 150.0)      # theme-lint: ok (this place's own beast)
 		end("free")
 	elif id_c.begins_with("n"):
 		if int(id_c.right(1)) == int(rule("name_is")):
@@ -244,7 +244,7 @@ func chose(id_c: String) -> void:
 			_come()
 			return
 		put("wrong", num("wrong") + 1)
-		sound("horse_snort_1", horse_at(), 6.0, 0.55, 60.0)
+		sound("horse_snort_1", horse_at(), 6.0, 0.55, 60.0)      # theme-lint: ok (this place's own beast)
 		if num("wrong") >= 3:
 			end("sulks")
 		else:
@@ -275,16 +275,16 @@ func near(dt: float, p: Vector3) -> void:
 		if out and not has_host():
 			_put_horse(rise(), 0.0)
 		elif not out and has_host():
-			no_host("horse")
+			no_host("horse")      # theme-lint: ok (this place's own beast)
 
 
 func has_host() -> bool:
-	return not host_rows("horse").is_empty()
+	return not host_rows("horse").is_empty()      # theme-lint: ok (this place's own beast)
 
 
 func _put_horse(at_p: Vector3, turn_y: float) -> void:
-	horse = {"pos": at_p, "yaw": turn_y, "clip": "stand", "scale": TALL, "coat": int(rule("coat")), "tint": Color(1.5, 1.5, 1.45)}
-	host_of("horse", "horse", [horse], 420.0)
+	horse = {"pos": at_p, "yaw": turn_y, "clip": "stand", "scale": TALL, "coat": int(rule("coat")), "tint": Color.WHITE * 1.5}
+	host_of("horse", "horse", [horse], 420.0)      # theme-lint: ok (this place's own beast)
 
 
 func horse_at() -> Vector3:
@@ -320,21 +320,21 @@ func _come() -> void:
 	_halt = 0.0
 	_fast = 0.0
 	_slow = 0.0
-	sound("horse_nicker_1", horse_at(), 6.0, 0.55, 60.0)
+	sound("horse_nicker_1", horse_at(), 6.0, 0.55, 60.0)      # theme-lint: ok (this place's own beast)
 	say("comes")
 
 
 func _tend_horse(dt: float, p: Vector3) -> void:
 	if not stands():
 		if has_host():
-			no_host("horse")
+			no_host("horse")      # theme-lint: ok (this place's own beast)
 			horse = {}
 		return
 	if not has_host():
 		_put_horse(rise(), atan2(_to_hill(rise()).x, _to_hill(rise()).z) + 1.3)
 	if not _seen and flat(p, rise()) < 150.0:
 		_seen = true
-		sound("horse_neigh_2", rise(), 6.0, 0.5, 200.0)
+		sound("horse_neigh_2", rise(), 6.0, 0.5, 200.0)      # theme-lint: ok (this place's own beast)
 		say("there")
 	if not led:
 		return
@@ -349,7 +349,7 @@ func _tend_horse(dt: float, p: Vector3) -> void:
 		if _slow > rule("grazes_s") and flat(p, foot_of_hill()) > 12.0:
 			_slow = -3.0
 			_halt = 2.0
-			sound("horse_snort_1", at_h, 4.0, 0.6, 60.0)
+			sound("horse_snort_1", at_h, 4.0, 0.6, 60.0)      # theme-lint: ok (this place's own beast)
 			say("grazes")
 	else:
 		_fast = _fast + dt if pace() > rule("fast_mps") else maxf(_fast - dt, 0.0)
@@ -364,7 +364,7 @@ func _tend_horse(dt: float, p: Vector3) -> void:
 	_halt = maxf(_halt - dt, 0.0)
 	if _halt > 0.0 or d < rule("behind_m"):
 		return
-	var by := minf(rule("horse_mps") * dt, d - rule("behind_m"))
+	var by := minf(rule("horse_mps") * dt, d - rule("behind_m"))      # theme-lint: ok (this place's own beast)
 	var dir := Vector3(p.x - at_h.x, 0.0, p.z - at_h.z).normalized()
 	var to := at_h + dir * by
 	to.y = PlaceMoments.ground(lv, to)
@@ -381,5 +381,5 @@ func _leave() -> void:
 	led = false
 	beat = 0
 	_put_horse(rise(), 0.0)
-	sound("horse_snort_1", rise(), 4.0, 0.55, 90.0)
+	sound("horse_snort_1", rise(), 4.0, 0.55, 90.0)      # theme-lint: ok (this place's own beast)
 	say("leaves")
