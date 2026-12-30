@@ -1,6 +1,11 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
-**2026-12-30 08:55 UTC: new session started.** Work: PR's find (your word of 30 December), the road post in Free Cities seed 2 earns 96 to 242 a road day where the bound is 75. Branch `claude/cloud-w-road-post` = `cloud-w-r29-join` fc1996c11d + `cloud-z-r29` a73f4df054 (no conflict). Toolchain is being built.
+**2026-12-30, session of 08:55 UTC, in work: the road post (your word of 30 December).** `claude/cloud-w-road-post` = `cloud-w-r29-join` fc1996c11d + `cloud-z-r29` a73f4df054 + the cure. Not READY: its neighbours run now.
+- **Cause:** a country place is priced by its land, the home town was not: it showed the Chronicle's bare ratio, at its ceiling (4 times the usual) for months. Free Cities, seed 2: fine things 0.58 of the usual an hour and a half off, 4.00 at home. The bound had been proved on The Old Empire alone.
+- **Cure:** `LandWorth.by_the_road`: a town is not much dearer than the way to the next place that has the thing. Bread and stone in want are left alone.
+- **Measured in New Journey's own worlds, ten days each, no valley (`probe_w_road_post`):** before the cure who does what the post says cleared over 75 a day in 4 of 18 worlds (six peoples, seeds 1 to 3; 125 the highest). With it 58 at most on the six seeds the cards offer, and 5 to 50 on 18 worlds the numbers were not tuned on (seeds 4 to 6). Seeds 2 and 3 with the last numbers are measured next.
+- **Played by keys, ten days, a trader who reads and asks:** Free Cities seed 2 +15 a day (before the cure its first day alone brought +289), The Old Empire seed 1 +23, seed 3 +27.
+- *For the PC:* no `chronicle/`; `data/world/settlement_rules.json` changed, so the caches want your bake.
 
 **2026-12-30 03:35 UTC. READY, to Z and to the lead: `claude/cloud-w-r29-join` fc1996c11dd65cc519c507b99f467b2bb8b60631**, all three orders of 29 December in one sha. (Letter here, because this session may push only this page on the hub.)
 - **Stands on** `cloud-z-r29` ca07e9a4e8; merges without a conflict into its tip 2d2800f270 of this hour (tried, not run). No `chronicle/`, no caches: **the lead's bake is needed**, my data moved the key (`test_data_packs` 1 row red until then).
