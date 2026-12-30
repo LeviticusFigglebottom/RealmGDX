@@ -295,7 +295,11 @@ func _begin(tl: Object, lv: Node) -> Dictionary:
 	var hard: Array = tl.call(&"crises_at", lv, sid) as Array
 	var wc := StallDay.cfg("warden")
 	var led := TownOwnTrade.ledger_of(lv, slot)
-	var stolen := laid.map(func(w: Dictionary) -> String: return w["good"]).filter(func(g: String) -> bool: return led != null and led.goods_count(slot, g, "", 1) > 0)
+	var stolen: Dictionary = {}
+	for w: Dictionary in laid:
+		var n := led.goods_count(slot, w["good"], "", 1) if led != null else 0
+		if n > 0:
+			stolen[w["good"]] = n
 	var t := StallDay.open(TownLife._seed(s), absi(("stand:%d:%s" % [slot, sid]).hash()), day, laid, {"wealth": wealth, "hours": _hours_left(lv),
 		"market_day": _market_day(tl, lv, sid), "ago": _ago(r, sid, day), "week_left": maxi(0, cap - week_gain(s, slot, sid, week)),
 		"dear": wc.get("dear_goods", []) if hard.any(func(c: Variant) -> bool: return c in (wc.get("dear_in", []) as Array)) else [], "stolen": stolen})
@@ -353,6 +357,12 @@ func _answer(tl: Object, lv: Node, a: String) -> Dictionary:
 	var mk := _market(tl, lv, r["sid"])
 	var sold: Dictionary = o["sold"]
 	var gone: Dictionary = o["lost"]
+	var led := TownOwnTrade.ledger_of(lv, slot)
+	if not gone.is_empty() and String(w.get("event", "")) == "stolen" and led != null:
+		TownOwnTrade._purse(lv, slot)                         # just those pieces, not whichever of the kind lie on top
+		var took := led.take_goods(slot, gone["good"], int(gone["n"]), "", 1)
+		TownOwnTrade._purse(lv, slot)
+		gone = {} if not took.is_empty() else gone
 	for x: Dictionary in [sold, gone]:
 		if not x.is_empty():
 			sf.credit_goods(slot, StringName(String(x["good"])), -int(x["n"]))
@@ -367,7 +377,7 @@ func _answer(tl: Object, lv: Node, a: String) -> Dictionary:
 	if int(o["fame"]) != 0:
 		TownLifeLog.of(s).add_fame(slot, r["sid"], int(o["fame"]))
 	if bool(o.get("deed", false)):
-		var b := {"bid": PART + ":" + String(r["sid"]), "sid": r["sid"], "kind": "", "name": "", "keeper": "", "pos": _ground(lv, r)}
+		var b := {"bid": PART + ":" + String(r["sid"]), "sid": r["sid"], "kind": "stall", "name": word("prompt"), "keeper": "", "building_id": "", "pos": _ground(lv, r)}
 		tl.call(&"_deed", lv, slot, b, "law", String(StallDay.cfg("warden").get("law", "")))
 	var said := _said(tl, lv, w, o)
 	if bool(o["stay"]):

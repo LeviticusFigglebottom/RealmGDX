@@ -9,6 +9,7 @@ extends "res://tests/w_travel/test_w_own_trade_live.gd"
 ##   SL6  the evening's count says what the purse says; the town's stalls pay less for what he sold there
 ##   SL7  not twice on one day; the next day fewer come
 ##   SL8  he walks off: packed up, told, nothing lost
+##   SL11 the warden knows two stolen pieces (HARNESS: they are given, and the warden is sent): he takes those two, and it is a charge
 ##   SL9  in a place of the country (he is SET DOWN there, goods given)
 ##   SL10 the shops' weekly bound knows of it
 ##   godot --headless --path game --script res://tests/w_travel/test_w_stall_day_live.gd
@@ -176,6 +177,7 @@ func _run() -> void:
 	await _click("stand:begin")
 	_ok("SL7", let and _comers() > 0 and _comers() < came, "so soon again fewer come (%d, %d)" % [came, _comers()], str(_ids()))
 	await p.close_all()
+	await _stolen()
 	var kept := str(_goods())
 	hero = (p.v.player_actor as Node3D).global_position
 	await p.run_to(hero + Vector3(0, 0, 22))
@@ -196,6 +198,33 @@ func _run() -> void:
 func _end() -> void:
 	print("W_STALL_DAY: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
+
+
+func _stolen() -> void:
+	var led: ItemLedger = p.v.session.m9_world.item_ledger
+	var slot := p.v.local_slot
+	led.add_goods(slot, "cloth", 2, {"stolen": true})
+	p.v.session.purse.reconcile(slot)
+	var t: Dictionary = _stand()["t"]
+	var laid := StallDay.row(t, "cloth")
+	if laid.is_empty():
+		_ok("SL11", false, "cloth on the table", str(t["rows"]))
+		return
+	var had := led.goods_count(slot, "cloth", "", 0)
+	var law := ValleyLaw.of(p.v.session)
+	var before := law.open_charges(slot).size()
+	t["who"] = {"event": "stolen", "good": "cloth", "n": 2, "i": 1, "line": 0}
+	var know: Variant = StallDay.cfg("warden")["know_bp"]
+	StallDay.cfg("warden")["know_bp"] = 10000
+	await p.press(&"interact")
+	await p.frames(4)
+	var says := String(p.read_card().get("body", ""))
+	await _click("stand:say:deny")
+	StallDay.cfg("warden")["know_bp"] = know
+	await p.close_all()
+	await p.frames(30)
+	_ok("SL11", says.contains("Somebody has missed this") and led.goods_count(slot, "cloth", "", 1) == 0 and led.goods_count(slot, "cloth", "", 0) == had and law.open_charges(slot).size() == before + 1,
+		"the warden takes the two stolen pieces and leaves his own; it is written", "%s | stolen left %d, his own %d of %d, charges %d of %d" % [says.left(200), led.goods_count(slot, "cloth", "", 1), led.goods_count(slot, "cloth", "", 0), had, law.open_charges(slot).size(), before])
 
 
 func _country() -> void:

@@ -221,7 +221,7 @@ func _force(ev: String, opts := {}, low := false, high := false) -> Dictionary:
 func _events() -> void:
 	var got: Array[String] = []
 	var cases := [["thief", {}, false, false], ["neighbour", {}, true, false], ["neighbour", {}, false, false], ["warden", {}, false, false],
-		["warden", {"dear": ["grain"]}, false, true], ["warden", {"stolen": ["cloth"]}, false, false]]
+		["warden", {"dear": ["grain"]}, false, true], ["warden", {"stolen": {"cloth": 2}}, false, false]]
 	var sound := true
 	for c: Array in cases:
 		var first := _force(c[0], c[1], c[2], c[3])
@@ -242,6 +242,9 @@ func _events() -> void:
 	var j := _force("warden", {"dear": ["grain"]}, false, true)
 	StallDay.answer(j, "lower")
 	_ok("SD7", StallDay.row(j, "grain")["ask"] == "fair" and StallDay.row(j, "cloth")["ask"] == "high", "the just price is for bread alone")
+	var st := _force("warden", {"stolen": {"cloth": 2}})
+	StallDay.answer(st, "hand_over")
+	_ok("SD7", int(StallDay.row(st, "cloth")["n"]) == 3 and (st["stolen"] as Dictionary).is_empty(), "the warden takes what is not his and leaves the rest")
 	var wet := _open(4, _load(_board(4), "dear"))
 	StallDay.next(wet, _board(4), true)
 	_ok("SD7", wet["who"].get("event") == "rain", "rain is met when it falls", str(wet["who"]))

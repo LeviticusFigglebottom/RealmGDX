@@ -71,13 +71,13 @@ static func comers(hours: float, market_day: bool, ago: int) -> int:
 
 
 ## The day begins. `rows` as above without ask, laid and firm. `opts`: wealth, hours (left of the day), market_day, ago, week_left (what the
-## town still spends with him this week), dear (goods whose price is watched), stolen (goods the warden knows).
+## town still spends with him this week), dear (goods whose price is watched), stolen ({good: how many pieces are somebody else's}).
 static func open(seed_v: int, ent: int, day: int, rows: Array, opts: Dictionary) -> Dictionary:
 	var c := cfg("day")
 	var most := mini(_at(c.get("gain_by_wealth"), int(opts.get("wealth", 1)), 60), int(opts.get("week_left", 1 << 20)))
 	var t := {"v": VERSION, "seed": seed_v, "ent": ent, "day": day, "rows": [], "plan": [], "i": 0, "who": {}, "most": most, "gain": 0, "wealth": clampi(int(opts.get("wealth", 1)), 0, 3), "step": int(c.get("minutes", 35)), "idle": 0, "sold": [],
 		"missed": {}, "lost": {}, "fines": 0, "fame": 0, "wet": false, "covered": false, "dear": (opts.get("dear", []) as Array).duplicate(),
-		"stolen": (opts.get("stolen", []) as Array).duplicate(), "over": false}
+		"stolen": (opts.get("stolen", {}) as Dictionary).duplicate(), "over": false}
 	for r: Dictionary in rows:
 		t["rows"].append({"good": String(r["good"]), "n": int(r["n"]), "laid": int(r["n"]), "p": maxi(1, int(r["p"])), "m": int(r["m"]),
 			"sp": (r["sp"] as Array).duplicate(), "ask": "fair", "firm": false})
@@ -270,8 +270,8 @@ static func _event(t: Dictionary, e: String, i: int) -> Dictionary:
 			return {"event": "mind", "i": i, "line": line}
 		"warden":
 			for r: Dictionary in t["rows"]:
-				if int(r["n"]) > 0 and r["good"] in (t["stolen"] as Array):
-					return {"event": "stolen", "good": r["good"], "i": i, "line": line}
+				if int(r["n"]) > 0 and int((t["stolen"] as Dictionary).get(r["good"], 0)) > 0:
+					return {"event": "stolen", "good": r["good"], "n": mini(int(r["n"]), int(t["stolen"][r["good"]])), "i": i, "line": line}
 			for r: Dictionary in t["rows"]:
 				if int(r["n"]) > 0 and r["ask"] == "high" and r["good"] in (t["dear"] as Array):
 					return {"event": "just_price", "good": r["good"], "fine": int(cfg("warden").get("fine", 8)), "i": i, "line": line}
@@ -390,14 +390,14 @@ static func _answer_event(t: Dictionary, w: Dictionary, id: String, out: Diction
 			out["fine"] = int(w["fine"])
 			(t["dear"] as Array).erase(w["good"])
 		"stolen:hand_over":
-			out["lost"] = {"good": w["good"], "n": int(row(t, w["good"])["n"])}
+			out["lost"] = {"good": w["good"], "n": int(w["n"])}
+			(t["stolen"] as Dictionary).erase(w["good"])
 		"stolen:deny":
 			out["deed"] = _f(t, K_ACT + 2, i) * BP < int(cfg("warden").get("know_bp", 6000))
 			if out["deed"]:
 				out["say"] += "_known"
-				out["lost"] = {"good": w["good"], "n": int(row(t, w["good"])["n"])}
-			else:
-				(t["stolen"] as Array).erase(w["good"])
+				out["lost"] = {"good": w["good"], "n": int(w["n"])}
+			(t["stolen"] as Dictionary).erase(w["good"])
 		"rain:cover":
 			t["covered"] = true
 		"rain:open":
