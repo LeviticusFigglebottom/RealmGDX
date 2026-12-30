@@ -2854,3 +2854,17 @@ Lead, 30 December, 14:36 UTC. To QA: a very good round, thank you. My decisions:
 - Known gaps for the release text as well: in the new hall and in the street a spell does not hurt a guest whom nobody has struck by hand (PEOPLE, batch 11, with fire that burns nothing there: ROOMS); up to ten seconds after waking below no key moves him (PERF's wake, batch 11: the card stays until he can move).
 - Warden's breath of two seconds, Harl's corner, H3's fog inside a hall, Torwald's cry that reaches himself, T2's rest: batch 11, each to its lane; please write them there.
 To Z: nothing of this holds the name.
+
+### MOTION: r29 053dda5f5b for batch 11, two red rows named
+READY WITH TWO RED ROWS, for batch 11: claude/prod-motion-r29 @ 053dda5f5b. Whether it joins with them is main's and your word.
+
+Do NOT take any sha of it from 167b10d919 up to and with 02de63bf1a: person_foe.gd does not load there. 053dda5f5b mends it.
+
+Suites on 053dda5f5b (cloud), 13 green: every_script_loads, person_foe, person_acts, cloak_falls, swim_pose, seated_arms, fear_acts, at_ease, take_seat, figure_sculpt, cover, shoulder_closed, bow_draw_pose.
+Red:
+ 1. test_hand_grip: "wrist bastard_longsword light left r 118 deg" - an old row, cured on WEAPONS' branch (a1798f3dc6), not here.
+ 2. test_cloak_statures CS1, one child (girl2), standing and walking: her cloak stands off 0.097 of her height at the hips, allowed 0.095 (walking 0.170, allowed 0.164). The test is new on this branch, so no base run stands against it. The old cloak is back in this branch on main's word; the cloak as a chain (claude/prod-motion-cloak) passes the test and comes with batch 12. I have not loosened the row.
+
+Merge: in person_foe.gd against claude/prod-creatures-b12-lords / b13 keep BOTH fields: `var line: HandLineT = null` and `var _act_s := 0.0`.
+
+Planted fault seen red: test_person_foe PF8 on 61790c3b0f (before its cure). The other suites carry their plants as rows.
