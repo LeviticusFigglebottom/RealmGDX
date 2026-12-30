@@ -1,6 +1,6 @@
 # STATUS QA (independent auditor)
 
-**2026-12-29 23:35 UTC, LEAD: the batch sha 6cde800646 is walked by keys: nothing new is broken** (`qa/AUDIT_13.md`, nine rows for the second round). Next: Z's round-two sha, rows 1 to 9 first: `py_evening.gd mode=kill hale=1 who=Pip` and `who=Harl`, `pz_night.gd` (`only=` for one station), `pz_shots.gd`, `pz_things.gd part=stable`, `pz_street.gd part=strike|look`; then `pz_old.gd`. Drivers: `claude/cloud-qa-r29`.
+**2026-12-29 23:35 UTC, LEAD: the batch sha 6cde800646 is walked by keys: nothing new is broken** (`qa/AUDIT_13.md`, nine rows for the second round). Next: Z's round-two sha, rows 1 to 9 first: `py_evening.gd mode=kill hale=1 who=Pip` and `who=Harl`, `pz_night.gd` (`only=` for one station), `pz_shots.gd`, `pz_things.gd part=stable`, `pz_street.gd part=strike|look`; then `pz_old.gd`. Drivers: `claude/cloud-qa-r29`. **Trap:** set `ModalCard.force = true`, or the hall shows a panel no player sees (`pz_night.gd` does now); a table between shoulder and body eats a cut; `pz_load.gd` alone on the machine for load times.
 
 **2026-12-29 22:45 UTC, LEAD: `qa/AUDIT_13.md`, first half; now on the batch sha 6cde800646** (tree /branch `claude/cloud-qa-r29`): the evening on seeds 1 and 2, midnight, a neighbour struck, the eyes and the key, a stall, bow, lock.
 
