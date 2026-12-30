@@ -17,6 +17,8 @@ test_db_by_the_door, which guards that waiting back, is running with the same li
 SD7, by reading only, not tried: valley_site_dungeons.nearest_use weighs each thing by where he looks (KeyChoice.eyed), and that row does not turn him to the snare; so the test probably wants him to look at it first.
 Doors shut by hand are not in the batch 11 join (8622dc8d has no `_work_door`): the six rows touch the port alone.
 
+**Red: test_tree_felling TF4, 20 of 21; old in the port** (GT12 has the same row on earlier shas). The walls do what they should (no lane, the tree stands, it is not hewn), but he is not told "no room": the words still shown are those of the tree before. By the code that means the blow of that one swing never came to the tree at all (TreeFelling.blow would either have said it or counted the blow). So the single swing met nothing there, or the ring of walls; a second swing, or a look at what stops it, would tell the two apart.
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_vault_warden | - | PASS | 143 | 4.7 | 0 | - | a5859c32 |
