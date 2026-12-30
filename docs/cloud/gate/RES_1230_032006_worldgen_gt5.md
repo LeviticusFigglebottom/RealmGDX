@@ -1,4 +1,4 @@
-# Result 1230_032006_worldgen_gt5 (partial, 03:48 UTC, by GT5; 7 of 19)
+# Result 1230_032006_worldgen_gt5 (partial, 03:49 UTC, by GT5; 8 of 19)
 - taken by GT5, 2026-12-30 03:35 UTC, whole; the comparison A against B first (SUM lines diffed below when both are in), then the suites on B
 - claude/prod-worldgen-r29 @ 27f955f0; claude/prod-worldgen-r29 @ 62c9a3d8; Godot 4.8-beta5 Linux headless (no GPU)
 
@@ -11,8 +11,9 @@
 | sums_s6_r1234_A | exit 0 | 203 | 3.3 | 0 | 0 |
 | sums_s6_r1234_B | exit 0 | 183 | 3.3 | 0 | 0 |
 | test_lay_work | PASS | 84 | 3.2 | 0 | 0 |
+| sums_s6_r34_pages_A | exit 0 | 268 | 3.3 | 0 | 0 |
 
-Still to come: test_every_script_loads, test_quarter_edge, test_quarter_edge_places, test_village_ground, test_place_ground, test_place_works, test_settlement_dress, test_settlement_planner, test_quarters, test_dungeon_roster, sums_s6_r34_pages_A, sums_s6_r34_pages_B
+Still to come: test_every_script_loads, test_quarter_edge, test_quarter_edge_places, test_village_ground, test_place_ground, test_place_works, test_settlement_dress, test_settlement_planner, test_quarters, test_dungeon_roster, sums_s6_r34_pages_B
 
 ### sums_s1_r1234_A: 0 lines
 ```
@@ -51,4 +52,9 @@ LAID s6 r1: 7160 ms, 104 files read
 LAID s6 r2: 2010 ms, 18 files read
 LAID s6 r3: 3501 ms, 24 files read
 LAID s6 r4: 18303 ms, 22 files read
+```
+
+### sums_s6_r34_pages_A: 0 lines
+```
+
 ```
