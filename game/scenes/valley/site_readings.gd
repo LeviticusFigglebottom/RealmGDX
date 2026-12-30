@@ -14,7 +14,8 @@ static var planted_one_page := false     # tests: a long text on one page
 static var planted_deaf := false         # tests: a hurt leaves the page open
 
 
-## The texts he has read in the place of `plan`: [{riddle ("" for lore), solved, text}], those of one riddle together.
+## The texts he has read in the place of `plan`: [{riddle ("" for lore), solved, text, parts}], those of one riddle together. `parts`: the
+## same words by the room they were read in, [{at (the room's name), text}].
 static func texts(plan: Dictionary, read: Array, solved: Array) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if read.is_empty() or plan.is_empty():
@@ -22,22 +23,37 @@ static func texts(plan: Dictionary, read: Array, solved: Array) -> Array[Diction
 	var s := SiteLive.site(plan)
 	for pz: Dictionary in (s.puzzles as Dictionary).get("puzzles", []):
 		var pid := String(pz.id)
-		var lines: Array[String] = []
+		var parts: Array[Dictionary] = []
 		var clues: Array = pz.get("clues", [])
 		if read.has(pid + "/sign"):
-			lines.append(SitePuzzles.line(String((pz.text as Dictionary).intro), (pz.text as Dictionary).get("args", {})))
+			_put(parts, plan, String(pz.room), SitePuzzles.line(String((pz.text as Dictionary).intro), (pz.text as Dictionary).get("args", {})))
 		for i in clues.size():
 			var c: Dictionary = clues[i]
 			var here := String(c.room) == String(pz.room)
 			if not String(c.key).ends_with(".key") and (read.has("%s/clue%d" % [pid, i]) or read.has(SiteLive.far_ref(pz, String(c.room))) or here and read.has(pid + "/sign")):
-				lines.append(SitePuzzles.clue_line(plan, c))
-		if not lines.is_empty():
-			out.append({"riddle": pid, "solved": solved.has(pid), "text": "\n".join(lines)})
+				_put(parts, plan, String(c.room), SitePuzzles.clue_line(plan, c))
+		if not parts.is_empty():
+			out.append(_row(pid, solved.has(pid), parts))
 	for list: String in ["clues", "lore"]:
 		for c: Dictionary in (s.secrets as Dictionary).get(list, []):
 			if read.has(String(c.id)) and String(c.get("text", "")) != "":
-				out.append({"riddle": "", "solved": false, "text": String(c.text)})
+				var parts: Array[Dictionary] = []
+				_put(parts, plan, String(c.get("room", "")), String(c.text))
+				out.append(_row("", false, parts))
 	return out
+
+
+## `text`, read in room `room`, under that room's name: beside what else was read there.
+static func _put(parts: Array[Dictionary], plan: Dictionary, room: String, text: String) -> void:
+	for p: Dictionary in parts:
+		if String(p.room) == room:
+			p.text = "%s\n%s" % [p.text, text]
+			return
+	parts.append({"room": room, "at": SiteDungeonStory.room_label(plan, room) if room != "" else "", "text": text})
+
+
+static func _row(riddle: String, solved: bool, parts: Array[Dictionary]) -> Dictionary:
+	return {"riddle": riddle, "solved": solved, "parts": parts, "text": "\n".join(parts.map(func(p: Dictionary) -> String: return String(p.text)))}
 
 
 ## The journal's rows: [{site_id, title, texts}] of every place where he has read something, by name.
@@ -112,7 +128,7 @@ func _show() -> Dictionary:
 		choices.append({"id": "turn", "text": ScreenWords.w("valley.reading.turn"), "enabled": true, "hint": ""})
 	choices.append({"id": "close", "text": ScreenWords.w("valley.reading.close"), "enabled": true, "hint": ""})
 	return _card.present({"title": _title, "subtitle": ScreenWords.w("valley.reading.page_of", {"n": _at + 1, "of": _pages.size()}) if _pages.size() > 1 else "",
-		"body": _pages[_at], "show_hints": false, "realm_material": "manuscript", "choices": choices})
+		"body": _pages[_at], "show_hints": false, "show_close": _pages.size() > 1, "realm_material": "manuscript", "choices": choices})
 
 
 func _on_choice(id: String) -> void:

@@ -14,6 +14,7 @@ extends SceneTree
 ##   TW13 a sign in a fight stands there in the step it is given, whatever is being said, and is gone when its blow has landed; it is
 ##        there again with the next blow of its kind; TW14 the lines it pushed aside come after it; TW15 taken back with its blow it goes
 ##        at once; TW16 planted, a notice like any other: late, or never
+##   TW17 in a fight his own deed is told at once though a hint of the place has just come up, and the hint after it; TW18 planted: it waits
 ##   TW5 planted: without the waiting the long line is never seen again
 ## godot --headless --path game --script res://tests/ui/test_toast_whole.gd
 
@@ -193,6 +194,24 @@ func _run() -> void:
 			_ok(first and not again and _all(p).contains(long), "TW11 what is true only now is said at once or never", str(p))
 	HudT.planted_late = false
 	await _signs(hud)
+	for planted: bool in [false, true]:
+		HudT.planted_hint_stays = planted
+		hud.set_blade(false, 99.0)
+		hud.toasts_anew()
+		hud._status_toast_timer = 0.0
+		hud.set_blade(true, 0.05)
+		var husk := "A husk hangs from the roof in there, with bones on the floor under it. A thread runs from it down the wall beside the way in."
+		hud.note_hint(husk)
+		hud.show_toast(husk)
+		hud.tick_hud_effects(0.3)
+		hud.show_toast("The stone tears the web.")
+		var at_once := hud._status_toast_lbl.text == "The stone tears the web."
+		p = await _panels(hud)
+		if planted:
+			_ok(not at_once, "TW18 planted: his deed waits behind a hint", str(p))
+		else:
+			_ok(at_once and p.size() == 2 and String(p[1][0]) == husk, "TW17 his deed is told at once, the hint of the place after it", str(p))
+	HudT.planted_hint_stays = false
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [_good, _good + _bad, _bad])
 	hud.free()
 	quit(0 if _bad == 0 else 1)

@@ -984,7 +984,28 @@ func _render_place_detail(place: Dictionary) -> void:
 		_right_box.add_child(HSeparator.new())
 		_right_box.add_child(Page.line(tr_key("screen.journal.read_" + part), "SectionLabel"))
 		for t: Dictionary in of:
-			_right_box.add_child(Page.line(String(t.text), ""))
+			_right_box.add_child(_reading(t))
+
+
+const READING_GAP := 12                  # between one riddle's texts and the next one's
+const SOLVED_ALPHA := 0.68               # a solved riddle steps back and can still be read
+
+
+## One riddle's texts (or one other text), each under the room it was read in.
+func _reading(t: Dictionary) -> Control:
+	var col := VBoxContainer.new()
+	col.name = "Reading"
+	if bool(t.solved):
+		col.modulate.a = SOLVED_ALPHA
+	for p: Dictionary in t.parts:
+		if String(p.at) != "":
+			col.add_child(Page.line(String(p.at), "SubtitleLabel"))
+		col.add_child(Page.line(String(p.text), ""))
+	var gap := MarginContainer.new()
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gap.add_theme_constant_override(&"margin_bottom", READING_GAP)
+	gap.add_child(col)
+	return gap
 
 
 func _render_rumour_notice_detail(item: Dictionary) -> void:
