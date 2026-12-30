@@ -1,7 +1,5 @@
-# Result 1230_161035_worldgen_gt8 (14 answered, 1 to come, 30 December 16:41 UTC, by GT8)
+# Result 1230_161035_worldgen_gt8 (final, 30 December 16:45 UTC, by GT8)
 - branch: claude/prod-worldgen-five@a66afba4; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
-
-**Taken by GT8.** Running: test_journey_countries_REV4. Waiting: nothing.
 
 Taken by GT8, 16:17 UTC, everything GT14 does not name: test_seats (its parts and small=1), test_town_forms, test_people_walls, test_people_halls, test_two_countries, test_journey_countries, test_settlement_placement with REALM_COUNTRY=towns.
 
@@ -41,6 +39,7 @@ It runs with REV=4 as well, to say what is new with 5. test_seats part 0 with re
 |---|---|---|---|---|---|
 | CONTROL_without_towns_test_settlement_placement | **FAIL** | 1 | 183 | 0 | 0 |
 | test_journey_countries | PASS | 0 | 278 | 0 | 0 |
+| test_journey_countries_REV4 | **FAIL** | 1 | 317 | 0 | 0 |
 | test_journey_countries_REV5 | **FAIL** | 1 | 497 | 0 | 0 |
 | test_people_halls | PASS | 0 | 61 | 0 | 0 |
 | test_people_walls | PASS | 0 | 83 | 0 | 0 |
@@ -70,6 +69,22 @@ SUMMARY 2 FAILED
 
 **test_journey_countries** (rc=0, 278 s)
 ```
+```
+
+**test_journey_countries_REV4** (rc=1, 317 s)
+```
+FAIL JC1 seed 1, country 4: 14 places, 3 faults ["settlement_hamlet_2: the plot of settlement_hamlet_2_b6 is bare (0 pieces)", "q0: open at (2485.5, -2024.9)", "settlement_hamlet_9 hamlet_9 quarter q0 forge_yard: its middle is a smith_stock, not its forge_yard"]
+FAIL JC1 seed 2, country 4: 38 places, 5 faults ["q0: open at (-389.8, 483.0)", "settlement_hamlet_12: the ring of settlement_hamlet_12_b17 is not closed", "q0: open at (753.8, 1336.4)", "q0: open at (-1530.6, -2301.8)", "settlement_hamlet_13 hamlet_13 quarter q0 farmyard: 13 houses round it, [14.0, 24.0] is right"]
+FAIL JC1 seed 5, country 4: 14 places, 3 faults ["settlement_hamlet_2: q0: no way in", "q0: nobody comes from its middle to the way in at (-1895.3, 1791.1)", "q0: nobody comes from its middle to the way in at (-1922.2, 1817.7)"]
+FAIL JC1 seed 6, country 4: 22 places, 6 faults ["q0: nobody comes from its middle to the way in at (-898.7, 3322.9)", "q0: nobody comes from its middle to the way in at (-866.8, 3308.2)", "q0: open at (-3013.3, -2099.3)", "settlement_hamlet_2 hamlet_2 quarter q0 landing: no barn or posting_house or caravanserai or stabbur", "settlement_hamlet_4 hamlet_4 square: 4 stalls, 6 are the least for a town", "settlement_hamlet_9 hamlet_9 quarter q0 pens: its middle is a bench, not its tree_ring"]
+JOURNEY_COUNTRIES: 4 FAILED
+(tail)
+FAIL JC1 seed 6, country 4: 22 places, 6 faults ["q0: nobody comes from its middle to the way in at (-898.7, 3322.9)", "q0: nobody comes from its middle to the way in at (-866.8, 3308.2)", "q0: open at (-3013.3, -2099.3)", "settlement_hamlet_2 hamlet_2 quarter q0 landing: no barn or posting_house or
+ok   JC2 planted: a thing of the square in the street
+ok   JC2 planted: a well taken away
+ok   JC2 planted: the plot of settlement_hamlet_1_b2 stripped
+ok   JC2 planted: no name board
+JOURNEY_COUNTRIES: 4 FAILED
 ```
 
 **test_journey_countries_REV5** (rc=1, 497 s)
