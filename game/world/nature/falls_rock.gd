@@ -166,8 +166,8 @@ static func _rubble(nodes: PackedFloat32Array, tops: PackedFloat32Array) -> Arra
 						blocks.append(at)
 						out.append([at, lerpf(0.30, 0.48, u)])
 				continue
-			if u < (0.22 if tall < 0.6 else 0.42):
-				out.append([at, lerpf(0.09, 0.17, u * 2.4) if tall < 0.6 else lerpf(0.12, 0.30, RockBody._h(i, j, SEED + 73))])
+			if u < (0.07 if tall < 0.6 else 0.15):
+				out.append([at, lerpf(0.09, 0.19, u * 14.0) if tall < 0.6 else lerpf(0.12, 0.30, RockBody._h(i, j, SEED + 73))])
 	return out
 
 

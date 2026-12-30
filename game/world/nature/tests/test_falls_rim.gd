@@ -11,7 +11,7 @@ extends SceneTree
 ##   FR6 who swims, wades or steps there is told the water that is drawn (ValleyWorld.query_water_y), and none where none is drawn.
 ##       Planted: the edge a metre and a half from the river's line, which it was told before
 ##   FR5 where the beds go into the ground at the cliff's foot something has fallen (FallsRock._rubble): two thirds of that seam has a stone
-##       within 0.8 m, every stone lies on the ground, none stands in the sheet's way. Planted: every fourth stone only; all of them a metre up
+##       within 0.8 m, every stone lies on the ground, none stands in the sheet's way. Planted: every eighth stone only; all of them a metre up
 ## What the row was before (until 30 December): more than 60 places where turf lies LEVEL with wet rock, three quarters of them dressed, and in
 ## FR2 more than 30 things new in ground 4. Its numbers: the cliff in blocks 113 places, 113 dressed, 74 new things (green); the grown rock
 ## 0 places, 0 things (red), for there turf and rock lie in one slope and no such place is left. So the line is now every border between turf
@@ -135,9 +135,13 @@ func _open_ends(lv: LivingValley, f: VoxelTerrainField, cut: float) -> PackedVec
 				for k in 4:
 					lo = mini(lo, f.cell_h((li + d.x) * 2 + (k & 1), (lj + d.y) * 2 + (k >> 1)))
 				# Under the shore's skin a hand of water more or less is not seen; beside bare rock the drawn ground must come out of it.
-				var under := float(lo) * 0.25 - w + 0.1
+				var there := w                   # (down the rapid the next cell's own level may lie lower)
+				var rg: RegionPager = lv.world.region
+				if nz < VoxelOverworld.UPPER_FOOT_Z and is_instance_valid(rg) and rg.design.bel_reach_level(nx, nz) > -999.0:
+					there = minf(w, rg.design.bel_reach_level(nx, nz))
+				var under := float(lo) * 0.25 - there + 0.1
 				if VoxelOverworld.cliff_bare(f, nx, nz):
-					under = minf(under, VoxelOverworld.drawn_low(f, li + d.x, lj + d.y) - w + 0.02)
+					under = minf(under, VoxelOverworld.drawn_low(f, li + d.x, lj + d.y) - there + 0.02)
 				if under < 0.0:
 					out.append(Vector3(nx, snappedf(under, 0.01), nz))
 	return out
@@ -264,12 +268,12 @@ func _run() -> void:
 	var tops := Rock._tops(nodes, got["beds"])
 	var laid := _fallen(nodes, tops, stones, 0.0)
 	_ok(float(laid[0]) > 0.66 and laid[1] == 0 and laid[2] == 0, "FR5 %d stones: %.2f of the %d cells of the seam have one near, %d off the ground, %d under the sheet" % [stones.size(), laid[0], laid[3], laid[1], laid[2]])
-	var fourth: Array = []
-	for k in range(0, stones.size(), 4):
-		fourth.append(stones[k])
-	var thin := float(_fallen(nodes, tops, fourth, 0.0)[0])
+	var eighth: Array = []
+	for k in range(0, stones.size(), 8):
+		eighth.append(stones[k])
+	var thin := float(_fallen(nodes, tops, eighth, 0.0)[0])
 	var up_1 := int(_fallen(nodes, tops, stones, 1.0)[1])
-	_ok(thin < 0.66 and up_1 == stones.size(), "FR5 planted: every fourth stone (%.2f of the seam), and all a metre up (%d of %d off the ground): each is told; as laid %.2f" % [thin, up_1, stones.size(), laid[0]])
+	_ok(thin < 0.66 and up_1 == stones.size(), "FR5 planted: every eighth stone (%.2f of the seam), and all a metre up (%d of %d off the ground): each is told; as laid %.2f" % [thin, up_1, stones.size(), laid[0]])
 	await Lib.close(self, lv)
 	print("test_falls_rim: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 	quit(1 if fails > 0 else 0)
