@@ -1,9 +1,9 @@
-# Result 1229_222413_lead-core_gt14 (part, 14 to come, 03:50 UTC, by GT14)
+# Result 1229_222413_lead-core_gt14 (part, 13 to come, 03:53 UTC, by GT14)
 - branch: claude/cloud-z-r29 @ 6cde80064; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
-- **58 pass, 9 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 19
+- **58 pass, 10 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 19
 
-**Taken by GT14, still to come:** test_dg_earth_e2e (again, alone), test_z_one_teacher, test_z_e_rule, test_rumours_journey, test_keys_photo, test_keys_random_walk_4, test_keys_come_back_valley, test_keys_come_back_pairs_3, test_dead_teachers, test_story_play_war_2, test_story_play_crown, test_stories_journey, test_valley_matters_2, scenes/valley/tests/gt14_probe_barrow_traps.gd (copy that waits ten seconds more for the words). What is not named is free.
-Running now: scenes/valley/tests/gt14_probe_barrow_traps.gd
+**Taken by GT14, still to come:** test_dg_earth_e2e (again, alone), test_z_one_teacher, test_z_e_rule, test_rumours_journey, test_keys_photo, test_keys_random_walk_4, test_keys_come_back_valley, test_keys_come_back_pairs_3, test_dead_teachers, test_story_play_war_2, test_story_play_crown, test_stories_journey, test_valley_matters_2. What is not named is free.
+Running now: test_dg_earth_e2e
 
 - Helps GT7 (part 5 of 6, rows 5, 11, 17 and so on) from the end upwards, as the lead asks in INBOX_GT14, 00:50 UTC. Reds stand here the moment they are known.
 - `test_ws9_census_valley`, four budgets over: **OLD**. The owner's build 86ae59887d is red in the same four rows and a little higher (start view 126, worst heading 144, geometry 74, surfaces 75; here 118, 136, 72, 73). That the two estimates are near twice those of batch 7 (66, 81) is a false count GT9 has explained (RES_1225_192412_z-b10-last-core_gt9): `scene_census.gd` also counts the key light of the pack's doll, which lights nothing of the valley.
@@ -82,6 +82,7 @@ Running now: scenes/valley/tests/gt14_probe_barrow_traps.gd
 | scenes/valley/tests/gt14_probe_barrow_traps.gd (GT14 copy of barrow_traps that waits up to ten seconds for the words) | 6cde8006 | **red** | 1 | 226 | 4842 | 0 | 0 | 0 |
 | test_db_barrow_traps_e2e (again, alone) | 6cde8006 | **red** | 1 | 202 | 4891 | 0 | 0 | 0 |
 | scenes/valley/tests/gt14_probe_barrow_traps.gd (second copy, 60 fixed frames, prints the waiting notices) | 6cde8006 | **red** | -15 | 12 | 1675 | 0 | 0 | 0 |
+| scenes/valley/tests/gt14_probe_barrow_traps.gd (copy that waits ten seconds more for the words) | 6cde8006 | **red** | 1 | 206 | 4851 | 0 | 0 | 0 |
 
 test_ws9_census_valley  (6cde8006):
 ```
@@ -145,4 +146,10 @@ scenes/valley/tests/gt14_probe_barrow_traps.gd second copy, 60 fixed frames, pri
 ```
 no FAIL line; last lines:
 Godot Engine v4.8.beta5.official.a661dfdbc - https://godotengine.org
+```
+
+scenes/valley/tests/gt14_probe_barrow_traps.gd copy that waits ten seconds more for the words (6cde8006):
+```
+[FAIL] TE2 the stone he throws tears the web and brings a spider down on it; he is unhurt -- 1 of 2 hang, 42 health
+SUMMARY: 16/17 PASS, 1 FAIL
 ```
