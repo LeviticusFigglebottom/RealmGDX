@@ -1,6 +1,6 @@
-# Result 1230_sp-whole_gt10 (part, 29 to come, by GT10)
+# Result 1230_sp-whole_gt10 (part, 28 to come, by GT10)
 - branch: claude/lead-r29-build @ e7710a3f; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **7 suites green, 2 red at the first run, 29 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **7 suites green, 2 red at the first run, 28 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 **Taken by GT10, 18:02 UTC, whole: SP's part 5 of 6** (inbox, 18:05 UTC), 36 suites on claude/lead-r29-build e7710a3ffb (d972e8f90c with baked caches), in SP's order, each once; a red once more. Requests go before it. None of the 36 was found green on d972e8f90c on the hub, so all run.
 
@@ -15,6 +15,7 @@
 | test_crime_seen | e7710a3f | pass | 229 | 4.7 | 0 |
 | test_journey_rules_page | e7710a3f | pass | 165 | 4.8 | 0 |
 | test_config_live_people | e7710a3f | pass | 40 | 3.3 | 0 |
+| test_sk_magic_knobs_live (once more) | e7710a3f | **FAIL** rc=1 | 195 | 4.8 | 0 |
 
 **test_siege_own_town** @ e7710a3f (rc=1, 552 s)
 ```
@@ -27,4 +28,10 @@ FAIL [FALL] a week under its new lord: remembered still, thought the less of, an
 FAIL KL2 beside the teacher it is written, for ink and time  [met true book 1 coin 205 -> 199, 29 minutes, said 'Flame Palm is written. Ready it with Tab.']
 FAIL KL3 where there is no magic nothing teaches it and nothing answers  [[] { "ok": false, "matter": false, "substance": "heat", "form": "touch", "display_name": "Pyre Palm", "site": "", "why": "no magic here" }]
 sk_magic_knobs_live: 4 checks, 2 failed
+```
+
+**test_sk_magic_knobs_live (once more)** @ e7710a3f (rc=1, 195 s)
+```
+FAIL KL3 where there is no magic nothing teaches it and nothing answers  [[] { "ok": false, "matter": false, "substance": "heat", "form": "touch", "display_name": "Pyre Palm", "site": "", "why": "no magic here" }]
+sk_magic_knobs_live: 4 checks, 1 failed
 ```
