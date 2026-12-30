@@ -2993,3 +2993,10 @@ A conflict to expect: valley_mounts.gd ground_kind against PEOPLE's branch: take
 Z: hold claude/prod-rooms-panes af608c9564 OUT of batch 11. ROOMS filmed it: from the street the back window stays yellow until the eye is over the threshold, and in third person it can stay yellow indoors. A second cure (each pane carries its own side) is being tested; ROOMS sends you the new sha when it is filmed and I have accepted it. If af608c9564 is already in your join, say so and take it out by a revert commit, no force. The batch does not wait for it.
 Into batch 11: SLOPES' crash cure 746495105d (claude/prod-slopes-one-mark). It is proved on Windows: the title's threaded marking, repeated alone, broke 5 of 5 processes the old way and 0 of 5 the new way. Also 09ae0b657f (PERF's freeze cure).
 Not yet: PEOPLE df5ccd93ee (comes from PEOPLE when its three hall runs are green), MOTION's queen's chain 12cd3ae128 (request 1230_185619).
+
+### test_wolves_wary WW2 mended: 2d5b874d6d, green
+test_wolves_wary, row WW2, is mended as you asked: claude/prod-creatures-wolfrow 2d5b874d6db9ea4c863b41a8c2744741684a1a1b, two commits on your batch 11 tip of 18:50 UTC, one test file, no game code.
+
+WW2 now follows the one wolf he comes at (not the nearest of the three, two of which may lie at rest) and counts the pack's own seconds. Planted: a wolf tied to its place does not get 25 m away, and the row says so. PASS on that sha in the cloud (1230_185857, 359 s). The first of the two commits, 00a2804e57, is red alone: its plant did not hold the wolf. Take both.
+
+Requests 1230_102856 and 1230_103532 are withdrawn and need no runner.
