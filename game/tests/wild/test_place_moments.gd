@@ -3,6 +3,7 @@ extends "res://tests/wild/test_place_worth.gd"
 ## laid is worn by one of its other places, and that is written. He is set down 30 m off; days are passed by code, the walking, E, the cards,
 ## F5 and F9 are his. How each is played stands in game/tests/wild/moments/<kind>.gd:
 ##   const END                         the end `right` comes to
+##   const WAY                         (optional) [[x, z], ..]: the body's own points he goes by on his way to a spot from outside
 ##   static func wrong(t, p, m)        does it wrong once
 ##   static func half(t, p, m)         (optional) goes half way: what is kept then must be kept after a load
 ##   static func right(t, p, m)        does it right; gives the id of the place where it ended, when that is another one
@@ -78,11 +79,15 @@ func moment(p: Variant, id: String) -> PlaceMoment:
 
 ## He walks to a spot of the moment by keys and stands there with the key's words before him: whether they are the moment's own.
 func to_spot(p: Variant, m: PlaceMoment, key: String, secs := 30.0) -> bool:
+	var way: Array = (load("res://tests/wild/moments/%s.gd" % m.kind) as GDScript).get_script_constant_map().get("WAY", [])
 	for tries in 4:
 		var s := spot_of(m, key)
 		if s.is_empty():
 			return false
 		var at: Vector3 = s["at"]
+		if PlaceMoment.flat(p.v.player_actor.global_position, at) > 2.0 or absf(p.v.player_actor.global_position.y - at.y) > 2.0:
+			for q: Array in way:                                    # the way in: a stair's foot, a gap in a wall
+				await p.walk_keys(m.at(float(q[0]), float(q[1])), 0.8, 20.0)
 		await p.walk_keys(at, 0.7, secs)
 		p.look_at(at)
 		await p.frames(12)

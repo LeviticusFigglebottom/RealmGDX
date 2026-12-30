@@ -34,10 +34,13 @@ func _run() -> void:
 		var g := PlaceMoments.script_of(k)
 		if not PoiBody.has_body(k) or g == null or not g.can_instantiate() or PlaceMoments.doc_of(k).is_empty():
 			missing.append(k)
+		var how := load("res://tests/wild/moments/%s.gd" % k) as GDScript      # the journey's walkthrough: a slip in it is told here, not after five minutes
+		if how == null or not how.can_instantiate() or PlaceMoments.end_no(PlaceMoments.doc_of(k), String(how.get_script_constant_map().get("END", ""))) == 0:
+			missing.append(k + "'s walkthrough")
 	for f in DirAccess.get_files_at(DataRoot.dir().path_join("surfacing/moments")):
 		if f.ends_with(".json") and not f.begins_with("_") and not f.trim_suffix(".json") in kinds:
 			missing.append(f + " is not named")
-	_gate("PD1", not kinds.is_empty() and missing.is_empty(), "each kind has its body, its script and its file", "%d kinds; %s" % [kinds.size(), missing])
+	_gate("PD1", not kinds.is_empty() and missing.is_empty(), "each kind has its body, its script, its file and a walkthrough", "%d kinds; %s" % [kinds.size(), missing])
 	for k in kinds:
 		var d := PlaceMoments.doc_of(k)
 		var src := FileAccess.get_file_as_string("res://world/wild/moments/kinds/%s.gd" % k)

@@ -350,6 +350,11 @@ func end(m: PlaceMoment, how: String, with: Dictionary) -> void:
 	m.show(WildPlaces.fill(String(r.get("title", "")), with), (WildPlaces.fill(String(r.get("text", "")), with) + "\n" + got).strip_edges())
 
 
+func pass_minutes(p_lv: Node, n: int) -> void:
+	if int(ValleyPlaces._session(p_lv).surfaces.slots.count()) <= 1:
+		ValleyOrientation.pass_minutes(p_lv, n)
+
+
 ## A line told by what no moment stands for just now (something he carries).
 func tell(p_lv: Node, text: String) -> void:
 	if text != "":

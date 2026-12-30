@@ -292,8 +292,8 @@ func can_pay(cp: int) -> bool:
 
 ## Hours pass (alone in the world only, as with every deed).
 func pass_minutes(n: int) -> void:
-	if n > 0 and int(ValleyPlaces._session(lv).surfaces.slots.count()) <= 1:
-		ValleyOrientation.pass_minutes(lv, n)
+	if n > 0:
+		pm.pass_minutes(lv, n)
 
 
 ## A number between 0 and 1 that is this place's own and today's: the same after a load.

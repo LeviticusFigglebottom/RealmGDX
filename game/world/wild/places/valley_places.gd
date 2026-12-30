@@ -1035,9 +1035,17 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	var pz := pos.z
 	var run_m := float((wp.valley.get("reach_m", {}) as Dictionary).get("running", 0.0)) if _speed > RUN_MPS else 0.0
 	var at_thing := {}                                  # places at one of whose things he stands: there the key is the thing's, the place's own a step aside
+	var doing := moments.candidates(pos)                # a moment of the place, at the thing itself
+	for h: Dictionary in doing:
+		var mp: Vector3 = h["pos"]
+		out.append({"id": CAND + String(h["id"]) + MOMENT + String(h["key"]), "pos": mp, "reach": float(h["reach"]), "fixed": true, "bias_deg": -25.0})
+		if Vector2(mp.x - px, mp.z - pz).length() <= maxf(AT_THING_M, float(h["reach"]) * 0.7):
+			at_thing[String(h["id"])] = true
 	if is_instance_valid(bodies):                       # an act of its card, at the thing itself
 		for h: Dictionary in bodies.acts_near(pos):
 			var hid := String(h["id"])
+			if doing.any(func(q: Dictionary) -> bool: return String(q["id"]) == hid and PlaceMoment.flat(q["pos"], h["pos"]) < AT_THING_M * 1.4):
+				continue                                   # one thing, one word of the key: the act stays on the place's card
 			if not plan_row(hid).is_empty() and _choice_open(lv, hid, String(h["choice"])):
 				var hp: Vector3 = h["pos"]
 				out.append({"id": CAND + hid + ACT + String(h["choice"]), "pos": hp, "reach": PoiBodyStand.ACT_M, "fixed": true, "bias_deg": -20.0})
@@ -1045,11 +1053,6 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 				var hdz := hp.z - pz
 				if hdx * hdx + hdz * hdz <= AT_THING_M * AT_THING_M:
 					at_thing[hid] = true
-	for h: Dictionary in moments.candidates(pos):       # a moment of the place, at the thing itself
-		var mp: Vector3 = h["pos"]
-		out.append({"id": CAND + String(h["id"]) + MOMENT + String(h["key"]), "pos": mp, "reach": float(h["reach"]), "fixed": true, "bias_deg": -25.0})
-		if Vector2(mp.x - px, mp.z - pz).length() <= maxf(AT_THING_M, float(h["reach"]) * 0.7):
-			at_thing[String(h["id"])] = true
 	var has_thing := not at_thing.is_empty()
 	for i in plan_list.size():
 		var p: Dictionary = plan_list[i]
