@@ -1,4 +1,4 @@
-# Result 1230_155715_worldgen_gt4 (part, 16:17 UTC, 3 to come)
+# Result 1230_155715_worldgen_gt4 (part, 16:19 UTC, 3 to come)
 - branch: claude/prod-worldgen-four-try3; run on be583258; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 1 pass, 4 not green; SCRIPT ERROR 0
 
@@ -10,7 +10,7 @@
   The row (test_settlement_looks.gd:98) lets an inn have the variant's own model or the one that `SettlementCity.culture_rules(rules, culture, tier).swap[type]` names. So for these 33 that swap is empty or another: by reading, not tried, the place takes its inn's form from its people by another road than `swap` for its tier (hamlets and villages of quarters), or it asks with another tier than `rec.tier`.
 - **test_settlement_voice: VO4 red, and wider than on try1:** seed 1, days 3 and 4, told in 3 ways, has come to seed 3, days 3 and 4, told in 2 ways.
 - **test_biome_looks: 354 of 356, two rows red** (corrected 16:20 UTC: at first this said one row and all borders ok, which was wrong).
-  - **"every border changes colour over >= 20 m": six of 54 are narrower: 10, 14, 15, 16, 17 and 18 m.** Their lines are in the list at the end (width under 20 m). The three other rows of each border (step, monotone, patchy) are all ok.
+  - **"every border changes colour over >= 20 m": six of 54 are narrower: 10, 14, 15, 16, 17 and 18 m.** **All six are one stretch of one border: birch_hills to pine_upland from (-471, 167) to (-486, 119), some fifty metres long;** there the steps back are larger too, 5 to 17 %. Their lines are in the list at the end. The three other rows of each border (step, monotone, patchy) are all ok.
   - The clock's: the map took 69.2 s to build on workers, with two other games on the four cores (earlier rounds, other boxes: 29.7 to 44.9 s). start() on the main thread 12.8 ms.
 
 Every FAIL line uncut, with the indented lines before it:
