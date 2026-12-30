@@ -115,9 +115,12 @@ func _pressed(key: int, sky: String, plant := false) -> Dictionary:
 	(first.ai as MonsterAI).hp = (first.ai as MonsterAI).max_hp * 0.3
 	first.hurt_by_slot = 0
 	var out := {lay = 0.0, refused = 0, seen = 0, round = 0.0}
+	var way: Array[String] = []                                # where each of them was, second by second, for the row that is red
 	var stand := AT + Vector3(0, 0, 5)
 	_hero.rotation.y = PI                                      # he looks at where they were
-	_go(b, 9.0, stand, func(_t: float) -> void:
+	_go(b, 9.0, stand, func(t: float) -> void:
+		if fmod(t, 1.0) < DT:
+			way.append(", ".join(b.occupants.map(func(o: Dictionary) -> String: return "%s %.1f %.1f%s" % [(o.ai as MonsterAI).state, b.cell_to_world(o.cell).x - stand.x, b.cell_to_world(o.cell).z - stand.z, "" if bool(o.alive) else " dead"])))
 		if b.smoke_s > 0.0:
 			out.lay += DT
 			for row: Dictionary in b.get_lock_on_candidates():
@@ -130,15 +133,16 @@ func _pressed(key: int, sky: String, plant := false) -> Dictionary:
 			if bool(rec.alive) and to.length() < 6.0 and to.length() > 0.2:
 				out.round = maxf(out.round, _hero.global_transform.basis.z.angle_to(to)))
 	out["said"] = _count("smoke")
+	out["way"] = way
 	_wild.send_away(b)
 	return out
 
 
 func _smoke() -> void:
 	var dry := _pressed(21, "clear")
-	_ok(int(dry.said) == 1 and float(dry.lay) > 5.0, "WA2 hard pressed they throw it, once (%s)" % str(dry))
+	_ok(int(dry.said) == 1 and float(dry.lay) > 5.0, "WA2 hard pressed they throw it, once, and it lies %.0f s" % float(dry.lay))
 	_ok(int(dry.refused) > 60, "WA2 whom the smoke hides cannot be locked on")
-	_ok(float(dry.round) > 2.0, "WA2 one of them comes round behind him (%.2f rad off his facing)" % float(dry.round))
+	_ok(float(dry.round) > 2.0, "WA2 one of them comes round behind him (%.2f rad off his facing; from him: %s)" % [float(dry.round), " | ".join(dry.way) if float(dry.round) <= 2.0 else ""])
 	var wet := _pressed(22, "rain")
 	_ok(int(wet.said) == 0 and int(wet.refused) == 0, "WA2 in the rain there is none")
 	var plain := _pressed(23, "clear", true)

@@ -175,7 +175,7 @@ static func round_of_doors(rec: Dictionary, b: WildBestiary) -> void:
 	var dt := 1.0 / b.AI_HZ
 	var k: Dictionary = b.arts.knocks
 	if not rec.has("round"):
-		rec["round"] = {"i": 0, "wait": 3.0, "stuck": 0, "slide": 0.0, "since": 0.0, "due": -1.0}
+		rec["round"] = {"i": 0, "wait": 3.0, "side": 1.0 if int(rec.uid) % 2 == 0 else -1.0, "since": 0.0, "due": -1.0}
 	var r: Dictionary = rec["round"]
 	if float(r.due) >= 0.0:
 		r.due = float(r.due) - dt
@@ -193,7 +193,6 @@ static func round_of_doors(rec: Dictionary, b: WildBestiary) -> void:
 	r.since = float(r.since) + dt
 	if d.length() * b.S < 0.35:
 		r.since = 0.0
-		r.stuck = 0
 		if homeward:
 			r.i = b.stops.size() if b.by_day else 0
 			r.wait = float(k.home_s)
@@ -213,11 +212,14 @@ static func round_of_doors(rec: Dictionary, b: WildBestiary) -> void:
 		return
 	rec.doing = "walk"
 	var before := Vector3(rec.cell)
-	var dir := d.normalized().rotated(Vector3.UP, float(r.slide))
-	rec.cell = b._move_clamped(rec, before, before + dir * minf(d.length(), WALK_MPS / b.AI_HZ / b.S))
-	rec.yaw = lerp_angle(float(rec.yaw), atan2(dir.x, dir.z), 0.3)
-	if Vector3(rec.cell).distance_to(before) < 0.4:
-		r.stuck = int(r.stuck) + 1
-		r.slide = (1.2 if (int(r.stuck) / 25) % 2 == 0 else -1.2)       # along the wall, one way and then the other
-	elif float(r.slide) != 0.0:
-		r.slide = move_toward(float(r.slide), 0.0, 0.06)
+	var step := minf(d.length(), WALK_MPS / b.AI_HZ / b.S)
+	var side := float(r.side)
+	if fmod(float(r.since), 70.0) > 69.9:
+		r.side = -side                        # not that way round
+	for i in 8:                               # round what stands in his way, always the same way: a man who turned back at each corner stays before the wall
+		var dir := d.normalized().rotated(Vector3.UP, side * i * PI / 6.0)
+		var there := b._move_clamped(rec, before, before + dir * step)
+		if Vector2(there.x - before.x - dir.x * step, there.z - before.z - dir.z * step).length() < 0.35:
+			rec.cell = there
+			rec.yaw = lerp_angle(float(rec.yaw), atan2(dir.x, dir.z), 0.3)
+			return
