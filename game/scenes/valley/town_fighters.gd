@@ -715,6 +715,8 @@ func _empty_the_hall(dt: float) -> void:
 	var res := _res()
 	var keeper := InnDeedsBridge.keeper(_store())
 	for a: ValleyResidents.Agent in res.agents:
+		if a.prop in CUPS and _in_hall(a.pos):       # nor does anybody stand there with one, the keeper as little as who walks out
+			a.prop = &""
 		if not (a.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK]) or rows.has(a.eid) or runs.has(a.eid) or a.hidden_as_duelist \
 				or res.external_hold.has(a.eid) or _is_guard(a) or _pid(a) == keeper and keeper != 0:
 			continue
@@ -817,6 +819,8 @@ func _run_on(x: Dictionary, res: ValleyResidents, hero: RigActor, dt: float) -> 
 		runs.erase(a.eid)
 		return
 	res.external_hold[a.eid] = HOLD
+	if a.prop in CUPS:                   # the day's plan had put it back into the hand
+		a.prop = &""
 	var here := Vector2(a.pos.x, a.pos.z)
 	if String(x["what"]) == "watch":
 		var g: ValleyResidents.Agent = x["guard"]
