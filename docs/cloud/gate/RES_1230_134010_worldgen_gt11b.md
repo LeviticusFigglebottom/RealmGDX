@@ -1,4 +1,4 @@
-# Result 1230_134010_worldgen_gt11b (part, 4 to come, 14:04 UTC, by GT11's second session)
+# Result 1230_134010_worldgen_gt11b (part, 4 to come, 14:05 UTC, by GT11's second session)
 - branch: claude/prod-country-b11 @ 5877ce1b9c; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
 - first runs: **7 pass, 0 not**; SCRIPT ERROR lines, all runs: 0
 
@@ -35,3 +35,14 @@ DONE s9 r1: 9 places, 299 sites, 0 pages, 6316 sums
 LAID s9 r2: 1887 ms, 12 files read
 DONE s9 r2: 3 places, 106 sites, 0 pages, 2242 sums
 ```
+
+**Point 5** (pages=0 ground=3; A = 7d0542fe, B = 5877ce1b): 20717 sums on A, 20717 on B; **0 differing**.
+
+| journey | on A | on B | differing | only A | only B |
+|---|---|---|---|---|---|
+| s1 r0 | 2431 | 2431 | 0 | 0 | 0 |
+| s1 r1 | 5031 | 5031 | 0 | 0 | 0 |
+| s1 r2 | 2631 | 2631 | 0 | 0 | 0 |
+| s9 r0 | 2066 | 2066 | 0 | 0 | 0 |
+| s9 r1 | 6316 | 6316 | 0 | 0 | 0 |
+| s9 r2 | 2242 | 2242 | 0 | 0 | 0 |
