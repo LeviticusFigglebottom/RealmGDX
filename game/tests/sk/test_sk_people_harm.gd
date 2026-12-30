@@ -8,7 +8,8 @@ extends SceneTree
 ##        it is an Assault in the book; Flame sets them alight and they cry that they burn; MagicLaw leaves the cast to the wound
 ##   PH3  who burns loses blood by it and dies of no burn: struck down they lie there
 ##   PH4  one who lies there and is shot at again dies of it: one Kill in the book, the body stays; the same by Flame
-##   PH5  Marta and a youth under Flame, standing and lying: struck down and not killed. PLANTED (planted_unneeded): the youth dies
+##   PH5  Marta and a youth under Flame, standing and lying: whoever a quest needs and whoever is young is struck down and not killed. (In
+##        the open world nothing needs Marta; the first evening, which does, is test_magic_on_the_fallen's.) PLANTED (planted_unneeded): the youth dies
 ##   PH6  a child is met by no shot
 ##   PH7  water on one who burns puts it out and is no blow
 ##   PH8  with a foe at him a shot goes past the townsman, unless he has locked on him
@@ -142,12 +143,35 @@ func _middle(a: ValleyResidents.Agent) -> Vector3:
 	return (r["f"]["pos"] if not r.is_empty() else a.pos) + Vector3.UP * 1.05
 
 
+## Whoever a row is about stands on his spot as the next shot comes: the town's own matters take them back to their day between two
+## shots, and one who was struck runs home. Who lies there lies where he fell.
+func _pin(a: ValleyResidents.Agent) -> void:
+	var r := tf.row_of(a.key)
+	if r.is_empty():
+		if _lives(a.key):
+			var hp: Variant = tf._hurt.get(a.key)
+			_hold(a, _spot)
+			if hp != null:
+				tf._hurt[a.key] = hp
+		return
+	var f: Dictionary = r["f"]
+	if String(f["state"]) == "floored" or String(f["state"]) == "defeated":
+		return
+	f["state"] = "idle"
+	f["aggro"] = false
+	f["way"] = PackedVector2Array()
+	f["pos"] = _spot
+	(f["actor"] as EncounterActor).place(_spot, float(f["yaw"]))
+	r["going"] = ""
+	r["begs"] = false
+	r["last_at"] = tf._t
+
+
 ## One go at `a` by the keys. way: arrow | javelin | flame | storm | tide | touch | fan. What it did: {hurt, burning, state, landed}.
 func _shoot(way: String, a: ValleyResidents.Agent, off := 6.0) -> Dictionary:
 	var near := 1.6 if way == "touch" else 2.6 if way == "fan" else off
 	await _give({"arrow": "recurve_bow", "javelin": "javelin"}.get(way, "spell_staff"))
-	if tf.row_of(a.key).is_empty() and _lives(a.key):      # (the town's own matters take them back between two shots)
-		_hold(a, _spot)
+	_pin(a)
 	var at := _middle(a)
 	LJ.stand(v, Vector3(at.x, 0.0, at.z) + Vector3(0.0, 0.0, near), at)
 	await _physics(6)
@@ -160,8 +184,7 @@ func _shoot(way: String, a: ValleyResidents.Agent, off := 6.0) -> Dictionary:
 		await J.ready(self, v, {"storm": "Storm", "tide": "Tide", "fan": fan_name}.get(way, "Flame"))
 	J.fill(v)
 	ValleyMagicLife.of(v).last_law = {}
-	if tf.row_of(a.key).is_empty() and _lives(a.key):
-		_hold(a, _spot)
+	_pin(a)
 	await J.look(self, v, _middle(a))
 	v.last_projectile_fired = {}
 	match way:
@@ -200,19 +223,17 @@ func _lie_on(key: String) -> void:
 		r["f"]["state_t"] = 0.0
 
 
-## Struck by `way` again and again until they lie there; how many it took (0: never).
+## Struck by `way` again and again until they lie there; how many it took (-1: never).
 func _down(way: String, a: ValleyResidents.Agent, most := 9) -> int:
 	for i in most:
 		if tf.is_floored(a.key):
 			return i
 		var r := tf.row_of(a.key)
 		if not r.is_empty():
-			r["f"]["way"] = PackedVector2Array()       # they do not get far
-			r["last_at"] = tf._t
 			r["f"]["hp"] = minf(float(r["f"]["hp"]), 20.0)
 		_alone(a)
 		await _shoot(way, a, 4.0)
-	return most if tf.is_floored(a.key) else 0
+	return most if tf.is_floored(a.key) else -1
 
 
 func _run() -> void:
@@ -269,6 +290,7 @@ func _run() -> void:
 		SpellField.of(v)._put(SpellField._row(v.combat_encounters, r["f"]), 0, "burning", 1.0)
 		await _physics(100)
 		var hp1 := float(r["f"]["hp"]) if not r.is_empty() else -1.0
+		_pin(a)
 		r["f"]["hp"] = 1.0
 		r["f"]["meant"] = true
 		SpellField.of(v)._put(SpellField._row(v.combat_encounters, r["f"]), 0, "burning", 1.0)
@@ -294,7 +316,7 @@ func _run() -> void:
 			_lie_on(a.key)
 			await _shoot("arrow", a, 4.0)
 			i += 1
-		ok("PH4", took > 0 and not _lives(a.key) and _log("Kill") == kills + 1 and tf.dead.fallen().has(a.key), "an arrow does the same", [took, i, _log("Kill")])
+		ok("PH4", took >= 0 and not _lives(a.key) and _log("Kill") == kills + 1 and tf.dead.fallen().has(a.key), "an arrow does the same", [took, i, _log("Kill")])
 	else:
 		ok("PH4", false, "nobody left for the arrow")
 
@@ -314,7 +336,8 @@ func _run() -> void:
 				break
 			_lie_on(key)
 			await _shoot("flame", b, 4.0)
-		ok("PH5", took > 0 and _lives(key), "%s lies there and lives" % key, [took, tf.row_of(key).get("f", {}).get("state", "?")])
+		var must := tf.dead.needed_by(key) != "" or TownDead.young(b.age)
+		ok("PH5", took >= 0 and _lives(key) == must, "%s lies there and %s" % [key, "lives" if must else "dies of it: nothing needs her in this journey"], [took, tf.row_of(key).get("f", {}).get("state", "?")])
 		if key == "rowan_ash":
 			TownDead.planted_unneeded = true
 			for _i in 4:
