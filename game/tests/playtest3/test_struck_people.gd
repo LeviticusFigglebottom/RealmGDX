@@ -314,7 +314,8 @@ func _down_and_up() -> void:
 	await _before(a)
 	await _blow()
 	var actor := r["f"]["actor"] as EncounterActor
-	var alive := (int(v.session.deeds.store.persons[tf._pid(a)].flags) & PeopleEnums.P_ALIVE) != 0
+	var pid := tf._pid(a)          # 0: a townsman the book of persons does not know; he has no life there to lose
+	var alive := not actor.dead and (pid == 0 or (int(v.session.deeds.store.persons[pid].flags) & PeopleEnums.P_ALIVE) != 0)
 	ok("SP6", String(r["f"]["state"]) == "floored" and actor.is_down() and alive, "at no health they lie on the ground, alive", [r["f"]["state"], r["f"]["hp"]])
 	r["f"]["state_t"] = TownFighters.DOWN_S
 	await _physics(4)

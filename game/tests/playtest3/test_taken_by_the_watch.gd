@@ -70,7 +70,8 @@ func _felled(planted: bool) -> void:
 	if a == null or g == null:
 		ok(id, false, "a townsman and a guard are out of doors", [a != null, g != null])
 		return
-	g.pos = a.pos + Vector3(3.0, 0.0, 0.0)
+	var stood := a.pos + Vector3(3.0, 0.0, 0.0)
+	g.pos = stood
 	var down := await _fell(a)
 	await _physics(60)
 	await _answered()
@@ -88,6 +89,7 @@ func _felled(planted: bool) -> void:
 	if r.is_empty():
 		r = tf._step_in(g)
 	r["told"] = true
+	r["f"]["pos"] = stood          # where he stood at the first blow (the dead one's own place is their door by now)
 	if String(r["f"]["state"]) == "floored":
 		ok(id, false, "the guard stands", down)
 		return

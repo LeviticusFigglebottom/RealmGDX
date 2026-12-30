@@ -1311,6 +1311,14 @@ func _tick_mourning() -> void:
 		if n.mode == &"hold" and not _barred.has(id) and (n as Node3D).global_position.distance_to(door_at) < 1.0:
 			_barred[id] = true
 			caption.emit(ScreenWords.w("inn.bubble.watch_waits", {"who": store.first_name(id)}), "crime")
+		# Who is in the room is in the matter book, who is not is not, by whichever way they came or went: a spell, a fire and a
+		# shock know nobody else (a guest who stood there was flown through).
+		if n.is_present() != mactors.bodies.has(id) and not planted_out_of_book:
+			book_mended.append([String(n.key), String(n.mode), int(store.tick)])
+			if n.is_present():
+				_bind_actor(n)
+			else:
+				mactors.unregister(id)
 	if _room_mourns() and store.tick >= _mourned_till:
 		_mourned_till = -1
 		_barred.clear()
@@ -1320,6 +1328,10 @@ func _tick_mourning() -> void:
 				mactors.unregister(id)
 			npcs[id].mourns = false
 		refresh_schedule(true)
+
+
+var book_mended: Array = []            # [who, doing what, when]: whom the pass above found wrongly in or out of the book
+static var planted_out_of_book := false      # op_lint: static ok, tests only (test_first_evening_keys FE10): as it was until 30 December
 
 
 ## Who steps up to a man with a blade: the watch, and who has the heart for it. The innkeeper has her house to think of, and nobody young.
