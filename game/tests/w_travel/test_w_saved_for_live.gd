@@ -29,17 +29,24 @@ func _by_noon() -> void:
 		await _frames(40)
 
 
-## E at the door of `b`, and its card.
+## E at the door of `b`, and its card. A shop's door in the country has two cards a step apart, its plain wares and the house's own, and
+## the side he comes from decides (cloud X, 1922745c6a, lets each lead to the other): where the key says the wares, he steps round.
 func _door(b: Dictionary) -> bool:
-	for _try in 4:
+	for k in 4:
 		if tl.card_open():
 			return true
-		await D.go_to(b)
+		if k == 0:
+			await D.go_to(b)
+		else:
+			var at: Vector3 = b["pos"]
+			var me := (v.player_actor as Node3D).global_position - at
+			await D.run_to(at + Vector3(me.x, 0.0, me.z).normalized().rotated(Vector3.UP, [0.0, 0.9, -1.8, 2.6][k]) * 1.4, at)
 		await D.press(&"interact")
 		await D.frames(4)
 		if tl.card_open():
 			return true
-		print("    no card at %s: '%s'" % [b.get("name", "?"), v.interact_prompt()])
+		print("    no card at %s (%s): '%s', he stands at %s; %s" % [b.get("name", "?"), b["pos"], v.interact_prompt(), v.player_actor.global_position,
+			str(v.interact_candidates().filter(func(c: Dictionary) -> bool: return (c["pos"] as Vector3).distance_to(v.player_actor.global_position) < 5.0).map(func(c: Dictionary) -> Array: return [c.get("id", c.get("kind")), c["pos"], c.get("bias_deg", 0.0), c.get("reach")])).left(1600)])
 		await D.press(&"ui_cancel")
 		await D.frames(20)
 	return false
