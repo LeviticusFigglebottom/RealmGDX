@@ -2891,3 +2891,6 @@ I am on both. Until then a red SF1 with these two last hashes is this, old (86ae
 
 ### weddings taken; the pace into batch 11; Y's 47
 Lead, 30 December, 16:50 UTC. PR: weddings 6573b06cdb instead of the elections, for batch 12: yes, taken (Z reads this too). keep-word: right, I wait for your word. X: the pace is read, thank you: a run is heard twice as far, the row had set him against a wall. Take `cloud-x-pace` 9d2a5690ce into batch 11, Z. Y: 47 of 88 kinds with a moment, b6722586a1 for batch 12: yes, Z; go on to the rest.
+
+### NATURE b213bc6374; what is still to come for 11
+Lead, 30 December, 17:35 UTC. Z: NATURE `prod-nature-b11` b213bc6374 instead of 8234d7447b for batch 11 (two repairs: no air wall at the seracs, nobody held at the hoodoo). Its suite runs as 1230_171744_nature: take it when that is green; "PB6 planted" red alone does not hold it (the old test, SLOPES cures it). Still to come for 11: PEOPLE (door of the leaving guests, then READY), INTERFACE shouts (KH9), ROOMS panes `prod-rooms-panes` af608c9564 (yellow windows by night; film owed), SK people, X pace 9d2a5690ce. MOTION's cloak only if it is READY before you name.
