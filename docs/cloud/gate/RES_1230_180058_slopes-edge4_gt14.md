@@ -1,9 +1,9 @@
-# Result 1230_180058_slopes-edge4_gt14 (part, 2 to come, 18:29 UTC, by GT14)
+# Result 1230_180058_slopes-edge4_gt14 (complete, 18:35 UTC, by GT14)
 - branch: claude/prod-slopes-falls @ 853849735; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
-- **4 pass, 1 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 0
+- **5 pass, 1 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 0
 
-**Taken by GT14, still to come:** test_plants_in_place, test_falls_rim (again, alone). What is not named is free.
-Running now: test_plants_in_place
+- `test_falls_rim`: FR4 and FR5 again, not repeated (no chance in it): the still water still ends in the air at the same 13 places, by less than before (0.00 to 0.08 m under, 0.10 to 0.18 on a36c3560); FR5 planted: 0.71 of the seam with every fourth stone against 0.90 as laid is not told. The lane has newer commits (1230_183031).
+- The other suites are green as far as run.
 
 | suite | commit | verdict | exit | seconds | peak MB | SCRIPT ERROR | leak lines | beside at start |
 |---|---|---|---|---|---|---|---|---|
@@ -12,6 +12,7 @@ Running now: test_plants_in_place
 | test_river_fall | 85384973 | pass | 0 | 170 | 4020 | 0 | 0 | 1 |
 | test_landmarks_dry | 85384973 | pass | 0 | 130 | 4208 | 0 | 0 | 1 |
 | test_water | 85384973 | pass | 0 | 120 | 3900 | 0 | 0 | 1 |
+| test_plants_in_place | 85384973 | pass | 0 | 386 | 4396 | 0 | 0 | 1 |
 
 test_falls_rim  (85384973):
 ```
