@@ -1455,9 +1455,17 @@ func _moved_since_asked() -> bool:
 	var a: Variant = get_parent().get("player_actor") if get_parent() != null else null
 	if not (a is Node3D) or not is_instance_valid(a):
 		return false
-	var yaw: Variant = (a as Node3D).get("face_yaw")
 	return (a as Node3D).global_position.distance_squared_to(_ask_at) > ASK_STEP_M * ASK_STEP_M \
-		or (yaw is float and absf(angle_difference(float(yaw), _ask_yaw)) > ASK_TURN)
+		or absf(angle_difference(_look_yaw(get_parent(), a as Node3D), _ask_yaw)) > ASK_TURN
+
+
+## Where he looks (the key goes by it): the lens; in third person his body stands still while it turns.
+static func _look_yaw(host: Node, a: Node3D) -> float:
+	var pc: Variant = host.get("player_ctrl")
+	if pc is PlayerController and is_instance_valid(pc):
+		return (pc as PlayerController).cam_yaw
+	var yaw: Variant = a.get("face_yaw")
+	return float(yaw) if yaw is float else 0.0
 
 
 ## What changes the prompt's rule itself.
@@ -1560,8 +1568,7 @@ func _sync_prompt() -> void:
 	var actor := actor_v as Node3D
 	asked += 1
 	_ask_at = actor.global_position
-	var yaw_v: Variant = actor.get("face_yaw")
-	_ask_yaw = float(yaw_v) if yaw_v is float else 0.0
+	_ask_yaw = _look_yaw(p, actor)
 	# Auto proximity prompt (<= 3.0 m) when no explicit manual prompt override is set
 	if actor.has_method(&"is_down") and bool(actor.call(&"is_down")):
 		if _prompt_text != "":

@@ -308,6 +308,7 @@ func _find_use_spot() -> bool:
 		_use_spot = Vector3(at.x + 1.2, float(v.world.landscape.ground_y_at(at.x + 1.2, at.z)) + 0.1, at.z)
 		_stand_at(_use_spot)
 		v.player_actor.face_yaw = -PI * 0.5
+		v.player_ctrl.cam_yaw = v.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 		await u.physics(8)
 		if not v.key_use().is_empty():
 			await _try("interact", _press_action(&"interact"))
