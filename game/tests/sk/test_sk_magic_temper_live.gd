@@ -124,6 +124,17 @@ func _strike_him() -> int:
 	return -1
 
 
+func _listen() -> void:
+	ce = v.combat_encounters
+	if not ce.enemy_attack_resolved.is_connected(_blow):
+		ce.enemy_attack_resolved.connect(_blow)
+
+
+func _blow(e: Dictionary) -> void:
+	if String(e.get("source", "")) != "enemy_spell":
+		staff_blows += 1
+
+
 func _set_down() -> void:
 	var t0 := Time.get_ticks_msec()
 	while v.world.is_held(v.player_actor) and Time.get_ticks_msec() - t0 < 90000:
@@ -138,10 +149,7 @@ func _run() -> void:
 		await _end(j)
 		return
 	v.enable_autosave = false
-	ce = v.combat_encounters
-	ce.enemy_attack_resolved.connect(func(e: Dictionary) -> void:
-		if String(e.get("source", "")) != "enemy_spell":
-			staff_blows += 1)
+	_listen()
 	keep = true
 
 	var id := await _meet("first")
@@ -169,7 +177,7 @@ func _run() -> void:
 	await J.press(self, &"quick_load")
 	await J.frames(self, 6)
 	await _set_down()
-	ce = v.combat_encounters
+	_listen()                                         # (a load may raise the field anew)
 	var back := _take()
 	var after := [str(c.temper), str(c.stances), str(c.spells)] if back else []
 	await _off(10.0)

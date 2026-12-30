@@ -60,7 +60,7 @@ func _pack() -> Array[Dictionary]:
 
 
 ## Three whole wolves before him, the first in the middle.
-func _set(dry: bool) -> void:
+func _place(dry: bool) -> void:
 	LJ.stand(v, home, home + Vector3(0.0, 0.0, 9.0))
 	var at := 0
 	for w: Dictionary in _pack():
@@ -80,7 +80,7 @@ func _at(spell: String, dry: bool) -> Array:
 	for _try in 6:
 		if not await J.ready(self, v, spell):
 			return []
-		_set(dry)
+		_place(dry)
 		var had := _pack().map(func(w: Dictionary) -> float: return float(w["hp"]))
 		var first: Dictionary = _pack()[0]
 		v.player_ctrl.cam_pitch = 0.0
@@ -177,6 +177,8 @@ func _soak() -> void:
 func _spend() -> Array:
 	var out: Array = []
 	var a := v.player_actor
+	while not field._embers._touches.is_empty():    # (what the last round lit on him has burnt out)
+		await process_frame
 	a.vitals.reset()
 	J.fill(v)
 	seen.clear()

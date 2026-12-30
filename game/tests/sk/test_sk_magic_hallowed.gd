@@ -167,6 +167,7 @@ func _run() -> void:
 
 	# ---- planted: the same ground with nothing on it
 	await _clear_wards()
+	field._drop(String(o.id), "awed")              # (what the last one left on it has run out)
 	o.cell = home
 	_rouse(o)
 	var n := await _comes(o, hero.global_position)
