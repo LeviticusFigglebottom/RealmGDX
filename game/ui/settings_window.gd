@@ -30,8 +30,9 @@ const TABS: Array[Dictionary] = [
 	{"id": "accessibility", "text": "settings.tab_accessibility"},
 	{"id": "gameplay", "text": "settings.tab_gameplay"},
 ]
-## Preferences with no row of the schema's: the quality has its own (_build_graphics_rows).
-const OWN_ROW: Array[String] = ["graphics.quality"]
+## Preferences with no row of the schema's: the quality has its own (_build_graphics_rows), and the draw distance changes
+## nothing that is drawn (it once stood for the quality), so it is kept and not shown.
+const NO_ROW: Array[String] = ["graphics.quality", "display.render_distance"]
 ## Schema group -> tab. A group that is not listed goes to Gameplay.
 const GROUP_TABS := {
 	"graphics": "display",
@@ -589,7 +590,7 @@ func _build_pref_rows() -> void:
 			continue
 		var tab := String(GROUP_TABS.get(gid, "gameplay"))
 		var box := _page_boxes[tab] as VBoxContainer
-		defs = defs.filter(func(d: Dictionary) -> bool: return not String(d["key"]) in OWN_ROW)
+		defs = defs.filter(func(d: Dictionary) -> bool: return not String(d["key"]) in NO_ROW)
 		if defs.is_empty():
 			continue
 		_section(box, String(entry[1]))
