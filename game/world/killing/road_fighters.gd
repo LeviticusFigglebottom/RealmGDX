@@ -473,9 +473,9 @@ func search(key: String) -> bool:
 	f["searched"] = true
 	var lv := valley()
 	var s := lv.session
-	var purse: Array = RoadDead.rules()["purse"]
+	var on: Array = RoadDead.rules()["on_them"]
 	var eid := AiData.key_id(key)
-	var got := RealmRng.draw_int_range(RoadLife._seed(s), eid, RealmRng.STREAM_TRV_ENCOUNTER, 0x44454144, 0, int(purse[0]), int(purse[1]))
+	var got := RealmRng.draw_int_range(RoadLife._seed(s), eid, RealmRng.STREAM_TRV_ENCOUNTER, 0x44454144, 0, int(on[0]), int(on[1]))
 	life()._pay(s, lv.local_slot, got)
 	var text := RoadDead.words("took", {"money": VoiceWords.money(got), "name": String(f["name"])})
 	if int(f["i"]) == 0 and String(f["kind"]) in ["pedlar", "caravan", "carter"] and s.surfaces != null:
