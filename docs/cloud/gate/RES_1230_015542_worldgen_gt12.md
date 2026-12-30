@@ -1,14 +1,20 @@
-# Result 1230_015542_worldgen_gt12 (part, 27 to come, by GT12, 05:03 UTC)
+# Result 1230_015542_worldgen_gt12 (part, 20 to come, by GT12, 05:03 UTC)
 - branch: claude/prod-worldgen-number4 @ 580f8a80db; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
-- **2 pass, 4 not, 27 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **2 pass, 4 not, 20 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
-**GT12 holds: test_place_room, test_region_pages, test_walk_smooth, test_region_sites.again, test_roadside.again, test_we_roof_every_km.again, test_place_works, test_quarters, test_road_days, test_settlement_actors, test_settlement_animals, test_settlement_doors, test_settlement_looks, test_settlement_people, test_settlement_placement, test_settlement_places, test_settlement_planner, test_settlement_services, test_settlement_start, test_settlement_tiers, test_settlement_voice, test_street_net, test_town_duties, test_town_pride, test_roadside.on_base_62c9a3d8, test_region_sites.on_base_62c9a3d8, test_we_roof_every_km.on_base_62c9a3d8.** What is not named here or below is free.
+**GT12 holds: test_walk_smooth, test_settlement_looks, test_place_works, test_quarters, test_road_days, test_settlement_actors, test_settlement_animals, test_settlement_doors, test_settlement_people, test_settlement_placement, test_settlement_places, test_settlement_planner, test_settlement_services, test_settlement_start, test_settlement_tiers, test_settlement_voice, test_street_net, test_town_duties, test_town_pride, test_we_roof_every_km.on_base_62c9a3d8.** What is not named here or below is free.
 
 **Taken by GT12, 04:36 UTC, from the end of GT11's "still to come"** (claimed at 02:07, not begun): the suites named here. GT11 keeps the other nine: test_biome_looks, test_dress_countries, test_modkit_pack_e2e, test_n_angling_e2e, test_poi_setpieces, test_post_rail, test_site_puzzles_by_hand, test_we_settlement_sky, test_wide_journey. If GT11 has begun one of mine, both rows count.
 
 **test_wide_country, both red rows: the test's, not old journeys'.** Line 293 lays its "near" country with `Inputs.build(1, rows, 0, {})`, without a number, and so gets the new default, the wide one; a 2,000 m country can no longer come out, and the plant after it has nothing to catch. Cure: name the old number there. Journeys already begun are asked by test_country_kept, green on this commit (GT11). Not run on the base; not repeated.
 
 **Also taken by GT12, 04:52 UTC:** the 18 suites of the request that no RES file names (the settlement suites, quarters, road_days, place_works, street_net, town ...); see the list above.
+
+**05:06 UTC:** test_region_pages and test_place_room given back: GT11 has the one and runs the other in four parts. The bases of test_roadside (green) and test_region_sites (red) are GT11's.
+
+**test_region_sites, "the same seed and plan give the same sites": not a time.** The row compares two digests only (test_region_sites.gd:78); the milliseconds in it are just told. A second design from the same seed and plan gives OTHER sites than the first, on 580f8a80 (first digest 394e7047fdbe4d0b, twice) and on the base 62c9a3d8 (b9ee823826c68a2c). So it is older than the switch, but it wants a look: either the test hands the second design something else than the first had, or the laying of sites hangs on more than seed and plan.
+
+**test_we_roof_every_km RK1:** nine seeds have more than a kilometre of road without a roof, 4.4 to 12.1 km. Its base run is queued.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | beside at start |
 |---|---|---|---|---|---|---|
