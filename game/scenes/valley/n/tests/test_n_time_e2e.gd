@@ -304,9 +304,11 @@ func _run() -> void:
 		var to_wake := posmod(7 * 60 - sky, 1440)
 		plant_target = c_before - posmod(c_before, 1440) + sky + to_wake   # the old sleep_until_morning arithmetic
 	p0 = purse()
+	var asked := hud_prompt()
+	var who_had := str(v.interact_target().get("id", "nothing"))
 	await key(KEY_E)
 	await _frames(8)
-	var at_door := "HUD '%s', card %s" % [hud_prompt(), str(card_ids())]
+	var at_door := "before the key '%s' (%s), after it '%s', card %s" % [asked, who_had, hud_prompt(), str(card_ids())]
 	if card_ids().has("sleep"):
 		await press_card("sleep")
 	await _frames(10)
