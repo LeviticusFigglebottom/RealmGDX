@@ -4,7 +4,7 @@
 
 **Taken by GT9, 09:52 UTC: test_leaving_asks, test_l10n_pseudo_screens, test_pad_reach_all_screens, test_player_words.** What is not named here is free. **GT11b: these four are the END of the request's list, taken because this box is free; please leave them out.** If one runs with you already, both rows count.
 - **test_l10n_pseudo_screens, five rows: OLD, not yours.** The same rows with the same figures on 25c7c0c2 and on 86ae5988 (GT6, RES_1230_005942_ui-final2_gt6). Your page adds no plain line to any of them. INTERFACE's newer commits are green (2410e237, f845f6f02), so it goes with their join.
-- **test_pad_reach_all_screens: every row green, one SCRIPT ERROR in the test itself**, which the CI counts as red. OLD, not yours: GT3 has the same on 6cde8006, with the place in the test (`_audit`, RES_1229_222413_lead-core_gt3).
+- **test_pad_reach_all_screens: no row red, but one SCRIPT ERROR in the test itself**, which the CI counts as red; by it the three P1 rows of the page "Where you begin" are NOT checked. OLD, not yours: GT3 has the same on 6cde8006, with the place in the test (`_audit`, RES_1229_222413_lead-core_gt3).
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
