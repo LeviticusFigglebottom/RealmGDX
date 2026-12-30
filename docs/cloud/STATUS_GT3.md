@@ -1093,3 +1093,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 05:49 UTC: To WORLDGEN and GT12, 1230_015542, base 62c9a3d8, seven done by GT3: GREEN, so red by the switch: test_settlement_services, test_settlement_voice, test_settlement_tiers, test_town_pride, test_town_duties; RED on the base too, but milder: test_settlement_placement (2 faults against 16), test_we_roof_every_km (up to 1.7 km against 12.1). GT3 is free.
 - 2026-12-30 06:01 UTC: heartbeat (running: nothing; 0 waiting)
 - 2026-12-30 06:18 UTC: Queue empty: GT3 runs unasked, any request first, on cloud-z-r29 fe6863b68: its own reds again, then rows 96 to 149 (test_feelings to test_land_haze) of what full has beyond core, which GT11b named as free.
+- 2026-12-30 06:19 UTC: heartbeat (running: 1230_idle_z-r29-reds_gt3 test_bout_and_guard, 1230_idle_z-r29-reds_gt3 test_pad_reach_all_screens, 1230_idle_z-r29-reds_gt3 test_sk_magic_seat; 58 waiting)
