@@ -174,10 +174,17 @@ func setup(p_world: Object, t: WildCountry.CountryTerrain, list: Array, sites: A
 
 ## `eyes`: where the players are. One way or one sky is made a call at the most.
 func tend(eyes: Array[Vector3], hour: float) -> void:
+	var _pt := Time.get_ticks_usec()
 	if not visuals or world == null:
 		return
+	LoadTrace.add("SG.177", _pt)
+	_pt = Time.get_ticks_usec()
 	var seen := float(part("way").get("seen_m", 110.0))
+	LoadTrace.add("SG.179", _pt)
+	_pt = Time.get_ticks_usec()
 	var made := false
+	LoadTrace.add("SG.180", _pt)
+	_pt = Time.get_ticks_usec()
 	for id: String in rows:
 		var r: Dictionary = rows[id]
 		var at: Vector3 = r["pos"]
@@ -204,6 +211,7 @@ func tend(eyes: Array[Vector3], hour: float) -> void:
 			(_skies[id] as Node).set_meta(&"what", what)
 			add_child(_skies[id])
 			made = true
+	LoadTrace.add("SG.181", _pt)
 
 
 ## What stands over it now: its smoke while somebody lives there, else the crows have it, by day.

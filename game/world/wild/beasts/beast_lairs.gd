@@ -41,15 +41,28 @@ func held(id: String) -> Dictionary:
 
 
 func tick(lv: Node, vp: ValleyPlaces, at: Vector3, p_hour: float, p_season: String) -> void:
+	var _pt := Time.get_ticks_usec()
 	hour = p_hour
+	LoadTrace.add("DT.44", _pt)
+	_pt = Time.get_ticks_usec()
 	season = p_season
+	LoadTrace.add("DT.45", _pt)
+	_pt = Time.get_ticks_usec()
 	var w: Object = vp.bodies.world if is_instance_valid(vp.bodies) else null
+	LoadTrace.add("DT.46", _pt)
+	_pt = Time.get_ticks_usec()
 	var wm: WildMonsters = w.get(&"wild_monsters") as WildMonsters if is_instance_valid(w) and w.get(&"wild_monsters") is WildMonsters else null
+	LoadTrace.add("DT.47", _pt)
+	_pt = Time.get_ticks_usec()
 	for id: String in _up.keys():
 		if not vp.bodies.rows.has(id) or _far(vp, id, at) > DROP_M:
 			_let_go(id, wm)
+	LoadTrace.add("DT.48", _pt)
+	_pt = Time.get_ticks_usec()
 	if wm == null or not wm.enabled():
 		return
+	LoadTrace.add("DT.51", _pt)
+	_pt = Time.get_ticks_usec()
 	for id: String in vp.bodies.rows:
 		var r: Dictionary = vp.bodies.rows[id]
 		if not bool((r["row"] as Dictionary).get("nest", false)) or not vp.bodies.is_up(id):
@@ -60,6 +73,7 @@ func tick(lv: Node, vp: ValleyPlaces, at: Vector3, p_hour: float, p_season: Stri
 		if _far(vp, id, at) > RAISE_M and not _up.has(id):
 			continue
 		_keep(lv, vp, wm, id)
+	LoadTrace.add("DT.53", _pt)
 
 
 static func _far(vp: ValleyPlaces, id: String, at: Vector3) -> float:
@@ -68,52 +82,102 @@ static func _far(vp: ValleyPlaces, id: String, at: Vector3) -> float:
 
 
 func _keep(lv: Node, vp: ValleyPlaces, wm: WildMonsters, id: String) -> void:
+	var _pt := Time.get_ticks_usec()
 	var form: Dictionary = vp.bodies.made_of(id).get("form", {})
+	LoadTrace.add("DK.85", _pt)
+	_pt = Time.get_ticks_usec()
 	if form.is_empty():
 		return
+	LoadTrace.add("DK.86", _pt)
+	_pt = Time.get_ticks_usec()
 	if not _up.has(id):
 		_up[id] = {"lair": null, "who": [], "dead": {}, "held": (vp.body_state(id, lv)["marks"] as Dictionary).duplicate(true), "fled": false}
+	LoadTrace.add("DK.88", _pt)
+	_pt = Time.get_ticks_usec()
 	var u: Dictionary = _up[id]
+	LoadTrace.add("DK.90", _pt)
+	_pt = Time.get_ticks_usec()
 	if bool(u["fled"]):
 		return
+	LoadTrace.add("DK.91", _pt)
+	_pt = Time.get_ticks_usec()
 	var lair: WildBestiary = u["lair"] as WildBestiary if is_instance_valid(u["lair"]) else null
+	LoadTrace.add("DK.93", _pt)
+	_pt = Time.get_ticks_usec()
 	var stirred := false
+	LoadTrace.add("DK.94", _pt)
+	_pt = Time.get_ticks_usec()
 	if lair != null:
 		for rec: Dictionary in lair.occupants:
 			stirred = stirred or bool(rec.awake) or not bool(rec.alive)
 			if not bool(rec.alive) and not (u["dead"] as Dictionary).has(int(rec.uid)):
 				u["dead"][int(rec.uid)] = true
 				vp.beast_fell(lv, id)
+	LoadTrace.add("DK.95", _pt)
+	_pt = Time.get_ticks_usec()
 	if stirred:
 		_young_run(vp, id)
 		return                                                 # from here on it is a fight, and nobody goes about his day
+	LoadTrace.add("DK.101", _pt)
+	_pt = Time.get_ticks_usec()
 	var here := _rows(vp, id, form)
+	LoadTrace.add("DK.104", _pt)
+	_pt = Time.get_ticks_usec()
 	var who: Array = []
+	LoadTrace.add("DK.105", _pt)
+	_pt = Time.get_ticks_usec()
 	for i in fighters(form):
 		if bool(here[i]["shown"]):
 			who.append(i)
+	LoadTrace.add("DK.106", _pt)
+	_pt = Time.get_ticks_usec()
 	if who == u["who"]:
 		return
+	LoadTrace.add("DK.109", _pt)
+	_pt = Time.get_ticks_usec()
 	if who.any(func(i: int) -> bool: return not wm.models_of(String(form["beasts"][i]["species"]))):
 		return                                                 # a worker makes them; till then the place shows its own
+	LoadTrace.add("DK.111", _pt)
+	_pt = Time.get_ticks_usec()
 	if lair != null:
 		wm.drop_home(lair_id(id))
 		u["lair"] = null
+	LoadTrace.add("DK.113", _pt)
+	_pt = Time.get_ticks_usec()
 	u["who"] = who
+	LoadTrace.add("DK.116", _pt)
+	_pt = Time.get_ticks_usec()
 	if who.is_empty():
 		_hide_grown(vp, id, false)
 		return
+	LoadTrace.add("DK.117", _pt)
+	_pt = Time.get_ticks_usec()
 	var node := vp.bodies.node_of(id)
+	LoadTrace.add("DK.120", _pt)
+	_pt = Time.get_ticks_usec()
 	var bodies: Array = []
+	LoadTrace.add("DK.121", _pt)
+	_pt = Time.get_ticks_usec()
 	for i: int in who:
 		bodies.append({"species": String(form["beasts"][i]["species"]), "pos": node.global_transform * ((here[i]["at"] as Vector3) + (form["off"] as Vector3)),
 			"yaw": node.global_rotation.y + float(here[i]["yaw"]), "leads": i == 0})
+	LoadTrace.add("DK.122", _pt)
+	_pt = Time.get_ticks_usec()
 	var c: Vector3 = vp.bodies.rows[id]["pos"]
+	LoadTrace.add("DK.125", _pt)
+	_pt = Time.get_ticks_usec()
 	var b := wm.raise_home(lair_id(id), String(form["beasts"][int(who[0])]["species"]), String(vp.bodies.rows[id]["kind"]), bodies, c)
+	LoadTrace.add("DK.126", _pt)
+	_pt = Time.get_ticks_usec()
 	u["lair"] = b
+	LoadTrace.add("DK.127", _pt)
+	_pt = Time.get_ticks_usec()
 	_hide_grown(vp, id, b != null)
+	LoadTrace.add("DK.128", _pt)
+	_pt = Time.get_ticks_usec()
 	if b != null:
 		b.life = _live.bind(vp, id)
+	LoadTrace.add("DK.129", _pt)
 
 
 ## The day of one of them, asked by its lair while nothing has roused it.

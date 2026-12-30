@@ -1446,24 +1446,48 @@ func _eye_over_feedback() -> void:
 
 
 func _process(dt: float) -> void:
+	var _pt := Time.get_ticks_usec()
 	keep_waits = _toast_keep_s > 0.0 and _is_held()
+	LoadTrace.add("H.1449", _pt)
+	_pt = Time.get_ticks_usec()
 	set_blade(_hero_at_work(), dt)
+	LoadTrace.add("H.1450", _pt)
+	_pt = Time.get_ticks_usec()
 	tick_hud_effects(dt)
+	LoadTrace.add("H.1451", _pt)
+	_pt = Time.get_ticks_usec()
 	_eye_over_feedback()
+	LoadTrace.add("H.1452", _pt)
+	_pt = Time.get_ticks_usec()
 	_update_goal_sign()
 	# A remap or a pad press while a prompt is up: its key cap and words follow at once (InputPrompt.epoch).
+	LoadTrace.add("H.1453", _pt)
+	_pt = Time.get_ticks_usec()
 	if _prompt_text != "" and InputPrompt.epoch() != _prompt_epoch:
 		_apply_prompt(_prompt_text)
+	LoadTrace.add("H.1455", _pt)
+	_pt = Time.get_ticks_usec()
 	_sync_heading()
+	LoadTrace.add("H.1457", _pt)
+	_pt = Time.get_ticks_usec()
 	_ask_t += dt
+	LoadTrace.add("H.1458", _pt)
+	_pt = Time.get_ticks_usec()
 	var now := _prompt_state()
+	LoadTrace.add("H.1459", _pt)
+	_pt = Time.get_ticks_usec()
 	if now != _ask_state or _moved_since_asked(ASK_LEAP_M, ASK_LEAP_TURN):
 		_ask_state = now
 		_sync_prompt()
 	elif _asking or _ask_t >= ASK_EVERY_S or _moved_since_asked():
 		_ask_on()
+	LoadTrace.add("H.1460", _pt)
+	_pt = Time.get_ticks_usec()
 	_update_lock_marker()
+	LoadTrace.add("H.1465", _pt)
+	_pt = Time.get_ticks_usec()
 	_update_wind_mark()
+	LoadTrace.add("H.1466", _pt)
 
 
 ## The heading follows the lens every frame; what is in reach is asked of the world ten times a second, and at once when he has
@@ -1531,31 +1555,64 @@ func ask_prompt_now() -> void:
 
 
 func _sync_heading() -> void:
+	var _pt := Time.get_ticks_usec()
 	var p := get_parent()
+	LoadTrace.add("HH.1558", _pt)
+	_pt = Time.get_ticks_usec()
 	if p == null or not is_instance_valid(p):
 		return
+	LoadTrace.add("HH.1559", _pt)
+	_pt = Time.get_ticks_usec()
 	var actor_v: Variant = p.get("player_actor")
+	LoadTrace.add("HH.1561", _pt)
+	_pt = Time.get_ticks_usec()
 	if not (actor_v is Node3D) or not is_instance_valid(actor_v):
 		return
+	LoadTrace.add("HH.1562", _pt)
+	_pt = Time.get_ticks_usec()
 	var actor := actor_v as Node3D
+	LoadTrace.add("HH.1564", _pt)
+	_pt = Time.get_ticks_usec()
 	var yaw := actor.rotation.y
+	LoadTrace.add("HH.1565", _pt)
+	_pt = Time.get_ticks_usec()
 	var face_v: Variant = actor.get("face_yaw")
+	LoadTrace.add("HH.1566", _pt)
+	_pt = Time.get_ticks_usec()
 	if face_v is float or face_v is int:
 		yaw = float(face_v)
 	# The ribbon speaks the camera's convention (0 looks down -z, north). A body's yaw looks down +z at 0.
+	LoadTrace.add("HH.1567", _pt)
+	_pt = Time.get_ticks_usec()
 	yaw = wrapf(yaw + PI, -PI, PI)
+	LoadTrace.add("HH.1570", _pt)
+	_pt = Time.get_ticks_usec()
 	var pctrl_v: Variant = p.get("player_ctrl")
+	LoadTrace.add("HH.1571", _pt)
+	_pt = Time.get_ticks_usec()
 	if pctrl_v != null and is_instance_valid(pctrl_v):
 		var cyaw_v: Variant = pctrl_v.get("cam_yaw")
 		if cyaw_v is float or cyaw_v is int:
 			yaw = float(cyaw_v)
 
+	LoadTrace.add("HH.1572", _pt)
+	_pt = Time.get_ticks_usec()
 	_sync_goal(p, actor)
 	# Collect subtle discovered landmark bearings relative to player
+	LoadTrace.add("HH.1577", _pt)
+	_pt = Time.get_ticks_usec()
 	var landmarks: Array = []
+	LoadTrace.add("HH.1579", _pt)
+	_pt = Time.get_ticks_usec()
 	var known: MapKnowledge = MapKnowledge.of(p) if p.get(&"session") is Object else null
+	LoadTrace.add("HH.1580", _pt)
+	_pt = Time.get_ticks_usec()
 	var underground := ValleyWorld.in_dungeon(actor.global_position)
+	LoadTrace.add("HH.1581", _pt)
+	_pt = Time.get_ticks_usec()
 	var world_v: Variant = p.get("world")
+	LoadTrace.add("HH.1582", _pt)
+	_pt = Time.get_ticks_usec()
 	if world_v != null and is_instance_valid(world_v):
 		var anchors_v: Variant = world_v.get("anchors")
 		if anchors_v is Dictionary and world_v.has_method(&"world_pos") and not underground:
@@ -1571,6 +1628,8 @@ func _sync_heading() -> void:
 					if Vector2(delta.x, delta.z).length() > 4.0:
 						var bearing := compass_bearing(delta)
 						landmarks.append({"bearing": bearing, "kind": LANDMARK_SIGNS[ak]})
+	LoadTrace.add("HH.1583", _pt)
+	_pt = Time.get_ticks_usec()
 	if not underground and known != null and world_v is ValleyWorld:
 		var from := Vector2(actor.global_position.x, actor.global_position.z)
 		if Time.get_ticks_msec() >= _places_next or _places_slot != active_slot:
@@ -1582,10 +1641,13 @@ func _sync_heading() -> void:
 			if [goal, goal_pin].any(func(g: Dictionary) -> bool: return not g.is_empty() and to.distance_to(Vector2(g["pos"].x, g["pos"].z)) < 14.0):
 				continue
 			landmarks.append({"bearing": compass_bearing(Vector3(to.x - from.x, 0.0, to.y - from.y)), "kind": "wild", "sign": _PlaceSign.sign_of(String(r["poi"]), String(r["family"])), "state": r["state"]})
+	LoadTrace.add("HH.1598", _pt)
+	_pt = Time.get_ticks_usec()
 	if _compass_ribbon != null:
 		_compass_ribbon.set_goals(_goal_on_ribbon(goal, actor), _goal_on_ribbon(goal_pin, actor))
 		_compass_ribbon.no_distance = _target_panel != null and _target_panel.visible       # a foe's bar has that place
 		_compass_ribbon.set_heading(yaw, landmarks)
+	LoadTrace.add("HH.1609", _pt)
 
 
 ## Standing in the valley he asks a piece a frame (LivingValley.ask_step), five frames for the whole; everywhere else at once.
@@ -1618,17 +1680,30 @@ func _note_asked(actor: Node3D) -> void:
 
 ## `words`: what the world has answered already; else it is asked now, for the whole.
 func _sync_prompt(words: Variant = null) -> void:
+	var _pt := Time.get_ticks_usec()
 	var p := get_parent()
+	LoadTrace.add("HP.1645", _pt)
+	_pt = Time.get_ticks_usec()
 	if p == null or not is_instance_valid(p):
 		return
+	LoadTrace.add("HP.1646", _pt)
+	_pt = Time.get_ticks_usec()
 	var actor_v: Variant = p.get("player_actor")
+	LoadTrace.add("HP.1648", _pt)
+	_pt = Time.get_ticks_usec()
 	if not (actor_v is Node3D) or not is_instance_valid(actor_v):
 		return
+	LoadTrace.add("HP.1649", _pt)
+	_pt = Time.get_ticks_usec()
 	var actor := actor_v as Node3D
+	LoadTrace.add("HP.1651", _pt)
+	_pt = Time.get_ticks_usec()
 	if words == null:
 		_asking = false
 		_note_asked(actor)
 	# Auto proximity prompt (<= 3.0 m) when no explicit manual prompt override is set
+	LoadTrace.add("HP.1652", _pt)
+	_pt = Time.get_ticks_usec()
 	if actor.has_method(&"is_down") and bool(actor.call(&"is_down")):
 		if _prompt_text != "":
 			_apply_prompt("")           # on the ground there is nothing to use until he is up
@@ -1645,6 +1720,7 @@ func _sync_prompt(words: Variant = null) -> void:
 		var below := String(p.call(&"dungeon_prompt")) if p.has_method(&"dungeon_prompt") else ""
 		if below != _prompt_text:
 			_apply_prompt(below)
+	LoadTrace.add("HP.1656", _pt)
 
 
 ## First-look round nine: the prompt stands at the side of its band where the thing it names is, never over the hero.
