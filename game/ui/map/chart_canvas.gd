@@ -417,7 +417,10 @@ func _lay_out() -> Array[Dictionary]:
 		w["label"] = Rect2()
 		# A house's name belongs to its own sign: led from the edge of all that lies there, it began at the town's far side, in the road.
 		# His quest's too, and who asks for him: beside the pile's edge it was three signs away from its banner and had no line.
-		w["pile"] = w["mark"] if w["what"] in ["landmark", "goal", "call"] and not planted_pile else _pile(w, out)
+		w["pile"] = w["mark"] if w["what"] in ["landmark", "goal", "call", "mark"] and not planted_pile else _pile(w, out)
+		# What lies partly on a house's sign, on who asks for him or on his own mark: the line shows where it comes out from under it all.
+		if w["what"] in ["landmark", "call", "mark"] and not planted_pile:
+			w["over"] = out.filter(func(o: Dictionary) -> bool: return o != w and (o["mark"] as Rect2).intersects(w["mark"])).map(func(o: Dictionary) -> Rect2: return o["mark"])
 	var named: Array[Dictionary] = out.duplicate()
 	var names: Array[Rect2] = []
 	var leads: Array[PackedVector2Array] = []
@@ -472,12 +475,16 @@ func _lay_out() -> Array[Dictionary]:
 			_make_room(tries, out, taken, page)           # no town without its name
 		var second := Rect2()                             # free, but its line would run through a name or a sign: only for one that must stand, and where it runs through fewest
 		var second_hits := 1 << 20
-		var by_others := 1 << 20                          # free, but its line passes another's sign and could be read as that one's: only if every way does, and by the fewest
+		var by_others := INF                              # of the free places of a house, a mark or who asks: where the line passes fewest signs, then where it comes out nearest its own
 		for t: Array in tries:
 			var r := Rect2(t[0] as Vector2, t[1] as Vector2).grow_individual(5.0, 0.0, 5.0, 0.0)
 			if not page.encloses(r) or taken.any(func(q: Rect2) -> bool: return q.intersects(r)):
 				continue
-			var lead := lead_of({"mark": w["mark"], "pile": m, "label": r, "beside": t[3]})
+			var lead := lead_of({"mark": w["mark"], "pile": m, "label": r, "beside": t[3], "over": w.get("over", [])})
+			if w.has("over") and int(w["rank"]) > 1 and not lead.is_empty() and lead[0].distance_to(lead[1]) > 60.0:
+				continue                                  # a small place's line is short
+			if not (w.get("over", []) as Array).is_empty() and lead.is_empty() and not bool(t[3]) and not r.grow(11.0).intersects(m):
+				continue                                  # close by what covers its sign, and no line: it would be that one's name
 			var hits := 10 * (leads.filter(func(l: PackedVector2Array) -> bool: return struck(r, l)).size() + names.filter(func(q: Rect2) -> bool: return struck(q, lead)).size())
 			for o2: Dictionary in out:
 				if m == w["mark"] and (o2["mark"] as Rect2).intersects(m):
@@ -489,14 +496,16 @@ func _lay_out() -> Array[Dictionary]:
 					second = r
 					second_hits = hits
 				continue
-			var past := 0 if planted_past else passed(w, out, lead)
-			if past >= by_others:
+			var cost := 0.0
+			if w.has("over") and not planted_past and not lead.is_empty():
+				cost = 1000.0 * passed(w, out, lead) + lead[0].distance_to(m.get_center())
+			if cost >= by_others:
 				continue
-			by_others = past
+			by_others = cost
 			w["label"] = r
 			w["lines"] = t[2]
 			w["beside"] = t[3]
-			if past == 0:
+			if cost == 0.0:
 				break
 		if not (w["label"] as Rect2).has_area():
 			w["label"] = second
@@ -679,9 +688,9 @@ static func struck(r: Rect2, line: PackedVector2Array) -> bool:
 	return not Geometry2D.intersect_polyline_with_polygon(line, PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])).is_empty()
 
 
-## How many signs of others the line to `w`'s name touches or passes close by, those that lie partly on its own sign too.
+## How many signs of others the line to `w`'s name passes close by; one that lies partly on its own sign only if it runs through it.
 static func passed(w: Dictionary, out: Array[Dictionary], line: PackedVector2Array) -> int:
-	return out.filter(func(o: Dictionary) -> bool: return o != w and not o.has("gave") and struck((o["mark"] as Rect2).grow(PASS_PX), line)).size()
+	return out.filter(func(o: Dictionary) -> bool: return o != w and not o.has("gave") and struck((o["mark"] as Rect2).grow(-1.0 if (o["mark"] as Rect2).intersects(w["mark"]) else PASS_PX), line)).size()
 
 
 ## The sign with those that lie on it (far off, his arrow and the goal stand on the town's own sign): its name and the line to
@@ -711,7 +720,15 @@ static func lead_of(w: Dictionary) -> PackedVector2Array:
 	var out_at := m.size.y * 0.5
 	if w.has("pile") and w["pile"] != w["mark"]:          # to the pile's edge, whichever side it leaves by
 		out_at = minf(m.size.x * 0.5 / maxf(absf(way.x), 0.001), m.size.y * 0.5 / maxf(absf(way.y), 0.001))
-	return PackedVector2Array([m.get_center() + way * out_at, to])
+	var c := m.get_center()
+	for o: Rect2 in w.get("over", []):                    # from where it is clear of what covers its sign
+		if struck(o, PackedVector2Array([c, to])):
+			var x := ((o.end.x if way.x > 0.0 else o.position.x) - c.x) / way.x if absf(way.x) > 0.001 else INF
+			var y := ((o.end.y if way.y > 0.0 else o.position.y) - c.y) / way.y if absf(way.y) > 0.001 else INF
+			out_at = maxf(out_at, minf(x, y))
+	if c.distance_to(to) <= out_at:
+		return PackedVector2Array()
+	return PackedVector2Array([c + way * out_at, to])
 
 
 static func _first(w: Dictionary) -> int:
