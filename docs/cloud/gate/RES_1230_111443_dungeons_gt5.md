@@ -1,4 +1,4 @@
-# Result 1230_111443_dungeons_gt5 (partial, 11:24 UTC, by GT5; 2 of 3)
+# Result 1230_111443_dungeons_gt5 (final, 11:29 UTC, by GT5; 3 of 3)
 - taken by GT5, 2026-12-30 11:16 UTC
 - branch: claude/prod-dungeons-r29 @ 38f78855; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -6,8 +6,15 @@
 |---|---|---|---|---|---|
 | test_site_puzzles | PASS | 287 | 3.3 | 0 | 0 |
 | test_delve_settings | PASS | 45 | 3.2 | 0 | 0 |
+| test_valley_site_dungeon_mount | **red** (exit 1) | 335 | 6.5 | 0 | 3 |
 
-Still to come: test_valley_site_dungeon_mount
+
+
+### test_valley_site_dungeon_mount: failing lines
+```
+  [FAIL] SM8 unmounting every level leaves no site node and no orphan Site_settlement_hamlet_2_g-1_-1 (Node3D), SiteCollision_settlement_hamlet_2_g-1_-1 (StaticBody3D), SiteCollision_settlement_hamlet_2_g-1_-2 (StaticBody3D), Site_settlement_hamlet_2_g-1_-2 (Node3D), SiteCollision_settlement_hamlet_2_g-2_-2 (StaticBody3D), SiteCollision_poi_waystation_799_-237 (StaticBody3D), Site_settlement_hamlet_2_g-2_-2 (Node3D), Site_poi_waystation_799_-237 (Node3D), SiteCollision_settlement_hamlet_2_g-3_-1 (StaticBody3D), Site_settlement_hamlet_2_g-3_-1 (Node3D), Stall (Node3D settlement_stall.gd), Site_settlement_hamlet_2_c (Node3D),  (Node3D voxel_overworld.gd), Block_2_0_1_1 (Node3D)
+SUMMARY: 24/25 PASS, 1 FAIL
+```
 
 ## Notes
 - test_site_composer, test_last_procession, test_last_procession_live: GT7 claimed them first.
