@@ -93,6 +93,8 @@
       "no_wait_battle": "Not while the lines are fighting. Nobody rests until the field is settled.",
       "no_wait_below": "Down here there is no telling the hour. Get out first.",
       "inn_title": "The Sunken Flagon",
+      "inn_house": "Ask what else the house has",
+      "inn_house_hint": "Supper and ale to buy, work to be had, and what is said at the bar.",
       "inn_night": "A room for the night is {rate} copper. You will sleep until first light ({wake}).",
       "inn_sleep": "Take a room and sleep until {wake} ({rate} copper)",
       "inn_short": "{purse} in your purse; a room is {rate}",
