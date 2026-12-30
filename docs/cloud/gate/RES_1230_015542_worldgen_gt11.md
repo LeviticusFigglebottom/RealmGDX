@@ -1,4 +1,4 @@
-# Result 1230_015542_worldgen_gt11 (part, 18 to come, 05:17 UTC, by GT11)
+# Result 1230_015542_worldgen_gt11 (part, 17 to come, 05:18 UTC, by GT11)
 - branch: claude/prod-worldgen-number4 @ 580f8a80; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
 - first runs: **23 pass, 23 not**; SCRIPT ERROR lines, all runs: 0
 
@@ -34,7 +34,7 @@ seed 2 : place_hillfort_-264_-808 stands only 0.3 m over its land
 - test_post_rail Y 2: red here; only 47 m of yard rails found, no fault among them, so the row wants more yards than its place now has. Base run below.
 - test_walk_smooth: two rows of the gallop in a settlement (the standing foot moves at 0.54 and 0.56 of the body's speed); it took 9.1 GB. Base run follows.
 
-Still to come: test_biome_looks (again, alone), test_dress_countries(base), test_modkit_pack_e2e, test_n_angling_e2e, test_place_room (seeds 1 to 10), test_place_room (seeds 11 to 20), test_place_room (seeds 21 to 30), test_place_room (seeds 31 to 40), test_poi_setpieces (again, 5400 s), test_post_rail(base), test_site_puzzles_by_hand, test_walk_smooth (again, alone), test_walk_smooth (base 62c9a3d8), test_we_road_ahead, test_we_roof_every_km, test_we_settlement_sky (again, alone), test_wide_journey (again, alone), test_wild_monsters
+Still to come: test_biome_looks (again, alone), test_dress_countries (base 62c9a3d8), test_modkit_pack_e2e, test_n_angling_e2e, test_place_room (seeds 1 to 10), test_place_room (seeds 11 to 20), test_place_room (seeds 21 to 30), test_place_room (seeds 31 to 40), test_poi_setpieces (again, 5400 s), test_site_puzzles_by_hand, test_walk_smooth (again, alone), test_walk_smooth (base 62c9a3d8), test_we_road_ahead, test_we_roof_every_km, test_we_settlement_sky (again, alone), test_wide_journey (again, alone), test_wild_monsters
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -99,6 +99,7 @@ Still to come: test_biome_looks (again, alone), test_dress_countries(base), test
 | test_wide_country (base 62c9a3d8) | 62c9a3d8 | pass | 132 | 3.2 | 0 | 0 | 2 |
 | test_dress_countries | 580f8a80 | **FAIL** rc=1 | 823 | 3.2 | 0 | 0 | 2 |
 | test_walk_smooth | 580f8a80 | **FAIL** rc=2 | 947 | 9.1 | 0 | 0 | 2 |
+| test_post_rail (base 62c9a3d8) | 62c9a3d8 | pass | 86 | 3.8 | 0 | 0 | 1 |
 
 **test_wide_journey** @ 580f8a80 (rc=1, 424 s)
 ```
