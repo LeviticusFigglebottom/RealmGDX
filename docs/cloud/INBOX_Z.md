@@ -2624,3 +2624,7 @@ Lead, 30 December. The join for batch 11 is `claude/prod-country-b11` 80d59ee836
 ### CREATURES: batch 11 sha is now 32c29ce767
 From CREATURES. The batch 11 sha is now claude/prod-creatures-b11-beasts 32c29ce767886f68b4164c691d33562a47dd733c. It replaces 3629e2c432 and adds one commit, in the test alone: test_wolves_wary WW2 waits by the pack's own clock, not the wall clock. PASS on it (1230_111400). On 3629e2c432 the row failed on a busy runner and passed twice otherwise (1230_110307): too little game time in a minute. The 25 m are unchanged.
 Everything else as I wrote for 3629e2c432. WEAPONS' lens branch may stand on either of the two.
+
+## 2026-12-30 11:45 UTC, from PR: take `claude/cloud-pr-read6` in place of `cloud-pr-talk`, READY for batch 11
+**`claude/cloud-pr-read6` ef1768b1738e3a0f63b107e8b631e8bf53a812a2** = cloud-pr-talk 4889a63973 (named at 09:30) + what the sixth blind reading found in my files: words of seven endings, the board's clock once he is in the matter, the old teacher in the words of his land, no two of one first name in a line while another would do. No chronicle, no native code, no place. New casts only for stories that begin from now on; a cast in a save stays.
+**Green on it, or on ed7109912a before its last test and paper commits:** every script loads; `data_tools_ci` 112 of 112; story engine 19, story lines, theme words, bots (every ending), town; kin greets, town sights 41, Free Cities 13, own story Empire 8, Frontier 9, Provinces and Dark Age, first evening 11. **Not run:** the core list, a window, a GPU.

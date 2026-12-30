@@ -1,10 +1,23 @@
 # STATUS PR
 
-**2026-12-30, 03:22 UTC: new session started.** Order of 30 December: `claude/cloud-pr-r29` on `claude/cloud-z-r29` 2d2800f270; thirty days in a world, the six worlds beside each other, faults, lives2 and plots onto this base.
-**04:20 UTC, in work.** `claude/cloud-pr-r29`: the month's player `game/tests/pr/pr_month.gd` (worker, fighter, trader; F5 and F9 every fifth evening) and its table `tools/pr_worlds/month_table.py`. No month is finished yet: three runs were killed for memory on my own box (one game grows to 5.5 or 6 GB, the box bears 14), and begin again.
-- *Mended on the way, each with a planted fault:* a townsman said "ever since caravanlost at Belorgard", and blamed a lost caravan for iron being cheap; "You wait 7 h. It is 18:00" was told again at 19:17.
-- *Plots and lives2 on this base:* `claude/cloud-pr-plots12` 9dd29ab906, one clash (a test's words). `chronicle_ci` all portable gates pass; its game suites run now. It needs new DLLs.
-- *For Z, on 2d2800f270 without me:* `test_list_guard` is red, `scenes/valley/tests/test_site_level_ahead.gd` stands in no list.
+## 30 December, 11:45 UTC (this section wins over all below)
+| Work | Branch, sha | State |
+|---|---|---|
+| The mended talk, and what the readers found | `claude/cloud-pr-read6` ef1768b1738e3a0f63b107e8b631e8bf53a812a2 | **READY for batch 11** (holds `cloud-pr-talk` 4889a63973, on `cloud-z-r29` f51a79d239) |
+| Plots by causes, and lives2 | `claude/cloud-pr-plots12` 9dd29ab906 (on `cloud-z-r29` 2d2800f270) | **READY for batch 12**, needs new DLLs |
+| The month's player and its table | in read6; working branch `claude/cloud-pr-r29` | tools, in no list |
+
+**Order of 30 December:**
+1. *Thirty days:* worker (guided world) and trader (Free Cities) whole; fighter (Dark Age) to day 19, now played again. `docs/cloud/pr/MONTH.md`. **Not done:** the other six pairs of world and man; each takes one to three hours here.
+2. *The six worlds beside each other:* done, `BLIND_6.md`: 12 of 12, 5 and 4½ lives.
+3. *Faults:* lines in INBOX_LEAD, MQ, Z; what was small is cured, with planted faults.
+4. *lives2 and plots:* one sha, above.
+
+**Proved:** read6: every script, `data_tools_ci` 112 of 112, the story suites, kin greets 1, town sights, Free Cities, four own stories, first evening, pleas live 81, first hour 5 (the last two on 4889a63973). plots12: `chronicle_ci` all portable gates, first seeds, nine plot suites, fallen ruler, take over anyone.
+**Red:** `test_pleas_play` 3 of 7 (before me: SP, MQ); `test_inn_town` IT2 on plots12 (old, X).
+**Not run or seen:** the core list, a window, a GPU, a picture.
+**Traps:** this box bears 14 GB and one long game grows to 6.4: two games, and nothing at all beside them, no lint either (four runs of mine died of it). A script that goes to a story's mark once measures its own laziness.
+**Waiting for:** the lead, three questions in INBOX_LEAD of 11:45.
 
 ## HANDOFF 25 December, 20:45 UTC (the owner's word: finish and pause; this section wins over all below)
 
