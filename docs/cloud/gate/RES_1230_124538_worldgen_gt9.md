@@ -1,6 +1,6 @@
-# Result 1230_124538_worldgen_gt9 (part, 2 to come, by GT9)
+# Result 1230_124538_worldgen_gt9 (part, 1 to come, by GT9)
 - branch: claude/prod-country-b11-mend @ d04094e8; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **5 pass, 0 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **6 pass, 0 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Point 5, whole. Taken by GT9, 12:50 UTC: test_parish, test_snow_cover, test_lay_work, test_place_ground, test_place_room, test_kept_ground_newer, test_pass_pages_kept.** What is not named here is free. **GT4: you named points 1 and 5 at 12:49, eighteen suites; point 5 runs here from 12:50 on, so please keep point 1 and leave these seven out.** Those you had begun by then: both rows count.
 
@@ -11,4 +11,5 @@
 | test_lay_work | d04094e8 | pass | 177 | 3.3 | 0 |
 | test_place_ground | d04094e8 | pass | 313 | 3.4 | 0 |
 | test_kept_ground_newer | d04094e8 | pass | 370 | 5.1 | 0 |
+| test_pass_pages_kept | d04094e8 | pass | 448 | 3.4 | 0 |
 
