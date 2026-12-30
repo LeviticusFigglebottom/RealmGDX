@@ -1,7 +1,5 @@
-# Result 1229_222413_lead-core-part1-end_gt8 (13 answered, 1 to come, 30 December 05:38 UTC, by GT8)
+# Result 1229_222413_lead-core-part1-end_gt8 (final, 30 December 05:47 UTC, by GT8)
 - branch: claude/cloud-z-r29@6cde8006; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
-
-**Taken by GT8.** Running: BASE86AE_test_wild_country_places. Waiting: nothing.
 
 **Taken by GT8, 03:53 UTC, of part 1 (GT3's), from its end upwards, rows 667 to 1081:** test_n_upland_e2e test_n_mixed_week_e2e test_n_villages_e2e test_db_posts test_w_table_live test_free_goal test_z_belorgard_fit test_keys_random_walk_3 test_story_play_wild_2 test_story_play_past_2 test_story_anchor_reach test_wild_country_places 
 
@@ -10,6 +8,7 @@
 | suite | verdict | rc | s | SCRIPT ERROR | leak/orphan lines |
 |---|---|---|---|---|---|
 | AGAIN_test_wild_country_places | **FAIL** | 1 | 679 | 0 | 1 |
+| BASE86AE_test_wild_country_places | PASS | 0 | 681 | 0 | 1 |
 | test_db_posts | PASS | 0 | 821 | 0 | 0 |
 | test_free_goal | PASS | 0 | 335 | 0 | 1 |
 | test_keys_random_walk_3 | PASS | 0 | 593 | 0 | 0 |
@@ -37,6 +36,13 @@ PASS WC7 no SCRIPT ERROR on the walk; walked by keys (no teleport); never fell t
 test_wild_country_places: 6/8 passed, 0 skipped
 WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2609)
+```
+
+**BASE86AE_test_wild_country_places** (rc=0, 681 s)
+```
+PASS WC7 no SCRIPT ERROR on the walk; walked by keys (no teleport); never fell through the world  [errors 0 [] | how { "keys": 80, "step": 3, "tp": 0, "code": 0 } | FallNet respawns 0]
+test_wild_country_places: 8/8 passed, 0 skipped
+WARNING: 1415 ObjectDB instances were leaked at exit (run with `--verbose` for details).
 ```
 
 **test_db_posts** (rc=0, 821 s)
