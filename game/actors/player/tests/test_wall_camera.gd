@@ -91,12 +91,15 @@ func _seen(pc: PlayerController, p: Vector3) -> bool:
 
 
 ## The fight held still for a moment, the foe `gap` m off and `turn` rad round from straight before him. {hero, foe, head_m, foe_m, leap, said}
-func _look(pc: PlayerController, feet: Vector3, gap: float, turn: float, frames: int) -> Dictionary:
+func _look(pc: PlayerController, feet: Vector3, gap: float, turn: float, frames: int, x_from: float, x_to: float) -> Dictionary:
 	var out := {leap = 0.0}
 	var was := pc.cam.global_position
 	for i in frames:
 		var way := Vector3(sin(turn), 0.0, cos(turn))
-		_foe(feet + way * (gap + WIDE))
+		var at := feet + way * (gap + WIDE)
+		at.x = clampf(at.x, feet.x + x_from, feet.x + x_to)      # (he does not stand in the wall)
+		at.z = maxf(at.z, feet.z - 0.45 + WIDE + 0.1)
+		_foe(at)
 		pc.lock.target_id = "boss"
 		pc.lock.set(&"_current", _row)
 		pc.actor.anim.ready = true
@@ -165,9 +168,12 @@ func _run() -> void:
 						pc.enter_interior(InteriorView.new())
 					pc.lock.providers.append(func(_slot: int) -> Array: return [_row] if not _row.is_empty() else [])
 					var feet := pc.actor.global_position
+					var half := float(HALLS[name].x)
+					var x_from := -0.45 + WIDE + 0.1 if corner else WIDE + 0.1 - half
+					var x_to := (2.0 * half - 0.45 if corner else half) - WIDE - 0.1
 					for gap: float in [1.2, 2.6]:
 						for turn: float in ([0.0, 0.7, 1.3] if corner else [0.0, -0.8, 0.8]):
-							var r := _look(pc, feet, gap, turn, 240)
+							var r := _look(pc, feet, gap, turn, 240, x_from, x_to)
 							var place := "%s%s, %s, foe at %.1f m, %.0f degrees round" % [name, ", the corner" if corner else "", "indoors" if inside else "open", gap, rad_to_deg(turn)]
 							var good_hero: bool = r.hero >= HERO_SEEN
 							var good_foe: bool = r.foe >= FOE_SEEN
@@ -180,7 +186,7 @@ func _run() -> void:
 					if not plant:
 						var leap := 0.0
 						for k in 60:
-							var r := _look(pc, feet, 1.8, lerpf(0.0, 1.3, k / 59.0), 4)
+							var r := _look(pc, feet, 1.8, lerpf(0.0, 1.3, k / 59.0), 4, x_from, x_to)
 							leap = maxf(leap, r.leap)
 						_ok("WC4", leap <= LEAP_M, "%s%s, %s: the lens goes %.2f m in a tick while the foe walks round" % [name, ", the corner" if corner else "", "indoors" if inside else "open", leap])
 					_row = {}
