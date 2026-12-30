@@ -26,7 +26,8 @@ func life() -> ValleyHomesLife:
 
 
 func frame(site: String) -> Dictionary:
-	for _i in 600:
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 120000:              # (until its house has grown and been read; till then its door has the card)
 		var f := life().room.frame(v, site)
 		if not f.is_empty():
 			return f
