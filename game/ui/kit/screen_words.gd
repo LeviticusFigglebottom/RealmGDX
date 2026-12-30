@@ -59,6 +59,12 @@ static func said(table: Variant) -> Variant:
 	return table
 
 
+## The words of a row of a data file, looked up by the row's id (`controls.action.jump`), as `controls.tip.*` always were; a
+## row the table does not know (a pack's own, a new one) says what its file says.
+static func row(key: String, own: String) -> String:
+	return w(key) if UiPanelModel.shared_strings().has_key(key) else own
+
+
 ## The words of a list of ids: the key `<prefix>.<id in lower case, spaces as _>` of each.
 static func choices(prefix: String, ids: Array) -> Array[String]:
 	var out: Array[String] = []

@@ -12,6 +12,8 @@ const GoalMark := preload("res://ui/kit/goal_mark.gd")
 const PlaceSign := preload("res://ui/map/place_sign.gd")
 const WILD: Array[String] = ["heard", "seen", "been"]      # how well he knows a wild place (place_book.gd)
 static var planted_pile := false
+static var planted_past := false                       # tests: a line may pass by any sign, as before
+const PASS_PX := 4.0
 const LAST: Array[String] = ["goal", "hero"]      # drawn over everything else, in this order
 const FAMILIES_FROM_M := 1100.0        # so much land down the canvas: families' signs, one for several that lie together
 const LAND_INK := 0.84                # the names of lands and woods: under a town's, but not sunk into the paper
@@ -470,6 +472,7 @@ func _lay_out() -> Array[Dictionary]:
 			_make_room(tries, out, taken, page)           # no town without its name
 		var second := Rect2()                             # free, but its line would run through a name or a sign: only for one that must stand, and where it runs through fewest
 		var second_hits := 1 << 20
+		var by_others := 1 << 20                          # free, but its line passes another's sign and could be read as that one's: only if every way does, and by the fewest
 		for t: Array in tries:
 			var r := Rect2(t[0] as Vector2, t[1] as Vector2).grow_individual(5.0, 0.0, 5.0, 0.0)
 			if not page.encloses(r) or taken.any(func(q: Rect2) -> bool: return q.intersects(r)):
@@ -486,10 +489,15 @@ func _lay_out() -> Array[Dictionary]:
 					second = r
 					second_hits = hits
 				continue
+			var past := 0 if planted_past else passed(w, out, lead)
+			if past >= by_others:
+				continue
+			by_others = past
 			w["label"] = r
 			w["lines"] = t[2]
 			w["beside"] = t[3]
-			break
+			if past == 0:
+				break
 		if not (w["label"] as Rect2).has_area():
 			w["label"] = second
 		if (w["label"] as Rect2).has_area():
@@ -669,6 +677,11 @@ static func struck(r: Rect2, line: PackedVector2Array) -> bool:
 	if line.is_empty():
 		return false
 	return not Geometry2D.intersect_polyline_with_polygon(line, PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])).is_empty()
+
+
+## How many signs of others the line to `w`'s name touches or passes close by, those that lie partly on its own sign too.
+static func passed(w: Dictionary, out: Array[Dictionary], line: PackedVector2Array) -> int:
+	return out.filter(func(o: Dictionary) -> bool: return o != w and not o.has("gave") and struck((o["mark"] as Rect2).grow(PASS_PX), line)).size()
 
 
 ## The sign with those that lie on it (far off, his arrow and the goal stand on the town's own sign): its name and the line to

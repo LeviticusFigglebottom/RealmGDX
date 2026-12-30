@@ -16,6 +16,7 @@ extends SceneTree
 ##   CM19 his own arrow lies over everything, also over the banner of his quest
 ##   CM22 a house's name stands by its own sign or is led to it; planted: led from the edge of the whole pile
 ##   CM23 the quest's name touches its own banner or is led to it, whatever lies there; planted: it stands by the pile's edge without a line
+##   CM24 a house's line runs past another's sign only where no free place near spares it that; planted: the first free place, whatever its line passes
 ##   CM21 the whole country has the window to itself, the column folds away; planted: under title and tabs it is small
 ##   CM20 the column: where he stands, his quest (name, how far, which way, what to do), his marks, then the chosen place
 ##   CM17 the quest's name stands by its banner, in two lines rather than at the end of a long one
@@ -114,6 +115,44 @@ func _quest_at_its_banner(canvas: Control, inn: Dictionary) -> void:
 	u.check(not adrift[true].is_empty(), "CM23 planted: by the pile's edge it has neither", adrift[true])
 
 
+## The houses' names near by, with his quest and his mark at the inn: how many signs of others their lines pass, and which.
+func _lines_past_nobody(canvas: Control, inn: Dictionary) -> void:
+	var script := canvas.get_script() as GDScript
+	var past := {false: [], true: []}
+	var led := {false: 0, true: 0}
+	for old: bool in [false, true]:
+		script.set(&"planted_past", old)
+		for shape: Vector2 in SHAPES + ([Vector2(1500, 900)] as Array[Vector2]):
+			for span: float in [330.0, 260.0, 210.0]:
+				var c := script.new() as Control
+				for k: StringName in [&"near", &"ground", &"finer", &"places", &"lands", &"to_come", &"words", &"name_font", &"small_font"]:
+					c.set(k, canvas.get(k))
+				var at: Vector2 = inn["at"]
+				c.set(&"hero", {"at": at + Vector2(8, 10), "yaw": 0.0})
+				c.set(&"goal", {"at": at, "title": "Down the Meadow Road"})
+				var mine: Array[Dictionary] = [{"at": at + Vector2(9, 8), "kind": "mark", "sign": "shelter", "label": "Shelter"}]
+				c.set(&"pins", mine)
+				c.size = shape
+				c.set(&"_free_span", span)
+				c.set(&"_free_at", at)
+				var rows: Array[Dictionary] = c.call(&"layout")
+				for r: Dictionary in rows:
+					if not (r["label"] as Rect2).has_area():
+						continue
+					var line: PackedVector2Array = script.call(&"lead_of", r)
+					led[old] += int(not line.is_empty())
+					var n: int = script.call(&"passed", r, rows, line)
+					if n > 0:
+						past[old].append([r["text"], n, shape, span])
+				c.free()
+	script.set(&"planted_past", false)
+	var sum := func(a: Array) -> int: return a.reduce(func(t: int, x: Array) -> int: return t + int(x[1]), 0)
+	print("INFO CM24: lines %s, signs passed %d (planted %d): %s" % [led, sum.call(past[false]), sum.call(past[true]), past[false]])
+	var inns: Array = past[false].filter(func(x: Array) -> bool: return x[0] == String(inn.get("short", inn["name"])))
+	u.check(led[false] >= 5 and inns.is_empty(), "CM24: no line to the inn's name runs past another's sign", inns)
+	u.check(sum.call(past[true]) > sum.call(past[false]), "CM24 planted: the first free place, and more signs are passed", past[true])
+
+
 ## He stands at the inn's door, in the middle of the town: its name stands by its own sign, or a line leads to that very sign.
 func _names_at_their_signs(page: MapScreen, canvas: Control) -> void:
 	var inn: Array = ((page.get(&"_chart") as Dictionary)["places"] as Array).filter(func(p: Dictionary) -> bool: return String(p.get("sign", "")) == "mug")
@@ -121,6 +160,7 @@ func _names_at_their_signs(page: MapScreen, canvas: Control) -> void:
 	if inn.size() != 1:
 		return
 	_quest_at_its_banner(canvas, inn[0])
+	_lines_past_nobody(canvas, inn[0])
 	var script := canvas.get_script() as GDScript
 	var adrift := {false: [], true: []}
 	var named := {false: 0, true: 0}
