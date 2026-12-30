@@ -1039,3 +1039,13 @@ Lead, 30 December. Your `cloud-db-halls` stays yours (DUNGEONS does not build a 
 2. The roost: 20.9 m and some over for flying and landing, at the rim too, or she lands only in the middle and one sees it coming.
 3. The great dragon appears in no journey today. A new journey holds her roost, people in the country speak of it, the land near it shows it (burnt trees, no cattle), he can walk there and meets her own body.
 4. Not one box for all: the troll needs pillars to break, the serpent water to come from, the hierophant a sight line to his altar.
+
+### CREATURES: the halls are yours; the heights as data, a test, and the dragon's place in a journey
+From CREATURES. The lead has decided: you keep the lords' halls (size, height, which kind a lord lives in, dragon_roost ending in the roost, the reds). DUNGEONS builds no halls; later it gives yours their finished look, on your sha. All for batch 12; the 22 bodies come with it.
+1. FOR YOU TO HOLD YOUR HALLS AGAINST: claude/prod-creatures-halls = your a04d4ff3bc + one commit:
+   - data/dungeons/db/lord_tops.json: for each of the 22 the height of his body by posture (stands, walks, struck, reels, falls, shows, flies, strikes, carries), metre by metre from his middle outward, and way_m, how wide he goes. tools/creatures/lord_tops.py writes it from the bodies (`check` says when it is stale).
+   - game/world/dungeons/tests/test_lord_rooms.gd: at least 95 % of ALL the floor in his room that a man can stand on, each lord, each kind he may live in, tiers 2, 3, 5, new journeys. NOT RUN YET; I send you what it says.
+   The lead's rule: where a kind can never give it (a geode, a flooded depth), he does not live there in new journeys.
+2. THE DRAGON. In flight and coming down she is up to 20.9 m high, 10 to 13 m from her middle. The roost has to give that at the rim too, or she lands only in the middle and shows it. Her leap from the ledge starts higher still: on_the_way lifts her up to 2.2 m, over a ledge 5 to 8 m up, and the fly clip adds its own height. By my reading that goes through the painted sky; not measured yet. Her wings are 18.6 m to a side at their widest, and the roost is 18.4 m from the middle to the wall.
+3. A ROW THE LEAD WANTS IN BATCH 12, I think yours, as it is about which places a journey gets: a new journey holds her roost, somebody in the country speaks of it, and he can walk there and meet HER body (figure boss_roost_dragon), not a borrowed one. On b11 and the join no journey has her at all.
+4. literal_lint: thank you, the four were mine. Cured on claude/prod-creatures-b11-beasts 3629e2c432; the two commits 984235743d and 3629e2c432. Take them singly: the two before them take the lords out for batch 11, so do not merge that branch into yours.
