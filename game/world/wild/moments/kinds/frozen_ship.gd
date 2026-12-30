@@ -362,7 +362,7 @@ func _beat() -> void:
 ## He sits down at the helm, the drum between his knees.
 func _sit() -> void:
 	_seat = Helm.new()
-	_seat.name = "Helm"
+	_seat.name = "Helm"      # theme-lint: ok (where she is steered from)
 	node.add_child(_seat)
 	_seat.at = helm()
 	_seat.turn = _yaw
