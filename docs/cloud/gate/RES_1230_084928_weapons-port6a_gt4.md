@@ -1,6 +1,6 @@
-# Result 1230_084928_weapons-port6a_gt4 (part, 09:47 UTC, 2 to come)
+# Result 1230_084928_weapons-port6a_gt4 (part, 09:50 UTC, 1 to come)
 - branch: claude/prod-weapons-port-1229; run on 185da893, a5859c32, a5859nok; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 8 pass, 8 not green; SCRIPT ERROR 1
+- 8 pass, 9 not green; SCRIPT ERROR 1
 
 **Red: test_place_fight PF12 and PF13**, three rows that belong together: "he sees the hero before the drop, and that is told", "his boot is meant to put him over", "driven over, he is hurt by the height" (nothing happened in the 420 steps). The bandit stops at (-47.23, 11.5, 137.09), 1.7 m from the hero, still in `chase`, and never comes near enough to strike. **My first suspect is withdrawn:** without d0a61c7775's four new lines in place_danger.keeps the same three rows are red, the bandit stopping at the very same spot, and "he does not walk off it" goes red too: those lines do what they should. **Nor is it the merge's: on 185da893, before it, the same three are red, the bandit at the same coordinates to the centimetre**, and "does not walk off it" besides, which d0a61c7775 has cured. He comes round so that the hero stands between him and the drop, 1.66 m off, and never strikes in seven seconds; a look at what holds back his blow there (distance, breath, temper) is the next step. Not traced further by me.
 
@@ -37,6 +37,7 @@ Doors shut by hand are not in the batch 11 join (8622dc8d has no `_work_door`): 
 | test_shut_door with one condition more in dungeon_bestiary (trial) | - | RED (exit 1) | 276 | 4.5 | 0 | - | a5859nok |
 | test_tree_felling | - | RED (exit 1) | 257 | 6.2 | 0 | - | a5859c32 |
 | test_db_by_the_door with the same one condition (trial) | - | PASS | 293 | 4.4 | 0 | - | a5859nok |
+| test_net_flask on 185da893, before the merge | --fixed-fps 60 | RED (exit 1) | 311 | 4.8 | 0 | - | 185da893 |
 
 test_place_fight, the failing lines:
 ```
@@ -105,4 +106,9 @@ test_tree_felling, the failing lines:
 SUMMARY: 20/21 PASS, 1 FAIL
 ```
 
-To come: test_net_flask on 185da893, before the merge, test_net_flask, once more
+test_net_flask on 185da893, before the merge, the failing lines:
+```
+CHECK FAIL NF12 and it is hot there 0
+```
+
+To come: test_net_flask, once more
