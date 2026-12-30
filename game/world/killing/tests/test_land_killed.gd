@@ -192,6 +192,7 @@ func _run() -> void:
 			x.phase = ValleyResidents.PH_AT
 			struck += int(lf._before(_hero(), LandFighters._id(x.eid)) == x)
 	c.gate("LK6", struck == 0 and TownDead.young("child"), "no child is a target, though he locked on one")
+	await c.pass_to_hour(7.0)          # (the day after)
 	await c.pass_to_hour(12.5)
 	await c.seconds(2.0)
 	var now := TownMemory.tick_of(c.v.session)
@@ -205,7 +206,7 @@ func _run() -> void:
 		var lay2 := await _fell(a)
 		await _finish(a)
 		await c.seconds(1.0)
-		c.gate("LK8", lay2 and not book.dead.has(a.key) and bool(lf.row_of(a.key).get("wounded", false)) or book.hurt.has(a.key), "one of the Chronicle's own is up and away with a wound", "%s, hurt %s" % [_state(a.key), book.hurt])
+		c.gate("LK8", lay2 and not book.dead.has(a.key) and (bool(lf.row_of(a.key).get("wounded", false)) or book.hurt.has(a.key)), "one of the Chronicle's own is up and away with a wound", "%s, hurt %s" % [_state(a.key), book.hurt])
 		row["person"] = was
 	else:
 		c.gate("LK8", false, "somebody is about at noon", hers)
