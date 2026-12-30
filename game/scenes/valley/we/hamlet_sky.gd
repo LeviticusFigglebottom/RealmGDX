@@ -352,6 +352,7 @@ func leaf_mesh() -> ArrayMesh:
 	p.fill(p.one(&"oak", 0), -8, 12, 1, 7, 13, 1)
 	p.foot = 0
 	var off := Vector3(-float(p.cx) + 8.0, -float(p.gy) - 8.0, -float(p.cz) - 0.5)
+	Craft.mark_cover(p.vol)
 	_leaf = Craft.mesh_of(p.vol, Vector2i.ZERO, Vector2i(p.size.x, p.size.z), VOX, off)
 	var ow: Variant = _overworld()
 	if ow != null and _leaf != null:
