@@ -7,6 +7,7 @@ extends SceneTree
 ##   FE4  hurt: the hand lies at his side, not in it and not off it, as he stands and as he walks
 ##   FE5  no bone leaps from one tick to the next, into it and out of it                        (planted: laid on at once)
 ##   FE6  the cheap figure and the fighting body, told the same, stand alike in every tick
+##   FE8  planted: the pose as it was written has the knee in the ground
 ##   FE7  planted: without the layer FE1, FE2 and FE4 are red
 
 const DT := 1.0 / 60.0
@@ -94,7 +95,7 @@ func _begs(rows: Array) -> bool:
 	var knee := minf(_o(r, &"lower_leg_r").y, _o(r, &"lower_leg_l").y)
 	var bow := (r[&"head"] as Transform3D).basis.z.normalized().y
 	print("    knee %.3f over the floor, fists %.3f %.3f over the shoulder, face %.2f down" % [knee, r[&"fist_r"].y - r[&"sh"].y, r[&"fist_l"].y - r[&"sh"].y, -bow])
-	return knee < 0.17 and r[&"fist_r"].y > r[&"sh"].y and r[&"fist_l"].y > r[&"sh"].y and bow < -0.3
+	return knee > 0.05 and knee < 0.17 and r[&"fist_r"].y > r[&"sh"].y and r[&"fist_l"].y > r[&"sh"].y and bow < -0.3
 
 
 func _hurt(rows: Array) -> bool:
@@ -108,7 +109,7 @@ func _hurt(rows: Array) -> bool:
 		near = minf(near, off)
 		if p.y < -2.0 or p.y > 3.5:
 			far = INF
-	print("    the hand %.2f to %.2f voxels off his side" % [near, far])
+	print("    the hand %.2f to %.2f voxels off his side, at %s" % [near, far, ((rows[150].torso_t as Transform3D).affine_inverse() * (rows[150][&"fist_l"] as Vector3) / V).snappedf(0.1)])
 	return near > -0.3 and far < 1.6
 
 
@@ -139,6 +140,9 @@ func _run() -> void:
 	await _alike()
 	var none := await _play(&"", 2.0)
 	_ok("FE7", not _startled(none) and not _begs(none) and not _hurt(none), "planted: without it none of the three is seen")
+	RigAnimator.kneels_deep = true
+	_ok("FE8", not _begs(await _play(&"begs", 2.0)), "planted: the hips as low as they were written")
+	RigAnimator.kneels_deep = false
 	print("FEAR ACTS: %s" % ("PASS" if _bad == 0 else "%d FAILED" % _bad))
 	quit(int(_bad > 0))
 

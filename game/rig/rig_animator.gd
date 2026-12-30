@@ -558,7 +558,7 @@ func evaluate(dt: float) -> Dictionary:
 	var yielding := fsm != null and fsm.state == ActionFSM.State.YIELDED
 	yield_w = lerpf(yield_w, 1.0 if yielding else 0.0, 1.0 - exp(-8.0 * dt))
 	if yield_w > 0.001:
-		_blend_into(p, style.pose(&"yield"), yield_w, false)
+		_blend_into(p, _kneeling(), yield_w, false)
 	_stance(p, dt)
 	_clip_layer(p, dt)
 	if _mclip != &"":
@@ -658,6 +658,23 @@ func evaluate(dt: float) -> Dictionary:
 	return out
 
 
+## The style's pose of one who yields, his hips so high that the knee he is on lies on the floor: written for the board's short legs, it put
+## a grown man's knee a hand's breadth into the ground.
+const KNEE_LIES := 0.095            # m, the knee's joint over the floor
+static var kneels_deep := false     # a planted fault (test_fear_acts): as it was written
+var _kneels := {}
+func _kneeling() -> Dictionary:
+	if kneels_deep or hips_rest <= 0.0:
+		return style.pose(&"yield")
+	if _kneels.is_empty():
+		_kneels = style.pose(&"yield").duplicate()
+		var hip := hips_rest - 0.9 * S
+		var thigh := hip * 0.46                      # (RigPhysique: hip at 0.5 of his height, knee at 0.27)
+		var drop := hip - KNEE_LIES - thigh * cos(deg_to_rad((_kneels[&"upper_leg_l"] as Vector3).x))
+		_kneels[&"hips_offset"] = Vector3(0.0, -drop / S / maxf(leg_k, 0.01), (_kneels[&"hips_offset"] as Vector3).z)
+	return _kneels
+
+
 ## Fear and a wound (FearActs), but not over a blow, a fall, a seat or a horse.
 func _fear_layer(p: Dictionary, dt: float) -> void:
 	var can := fsm == null or not (fsm.is_down() or fsm.is_attack())
@@ -671,7 +688,7 @@ func _fear_layer(p: Dictionary, dt: float) -> void:
 	_hurt_w = move_toward(_hurt_w, 1.0 if hurt and can and block_w < 0.1 else 0.0, dt * FearActs.HURT_K * 0.5)
 	if _fear_w.is_empty() and _hurt_w <= 0.0:
 		return
-	FearActs.lay(p, _fear_w, _hurt_w, style.pose(&"yield"), gait_w, t)
+	FearActs.lay(p, _fear_w, _hurt_w, _kneeling(), gait_w, t)
 	if fear == &"begs":
 		p.erase(&"gear_ik")
 

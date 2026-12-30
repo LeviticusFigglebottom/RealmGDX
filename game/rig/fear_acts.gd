@@ -9,16 +9,17 @@ extends RefCounted
 ## Poses in degrees, fists in the trunk's frame (RigPoseKit's board).
 
 const KINDS: Array[StringName] = [&"startled", &"begs", &"flees"]
-const COMES := {&"startled": 14.0, &"begs": 6.0, &"flees": 5.0}      # 1/s
+const COMES := {&"startled": 10.0, &"begs": 6.0, &"flees": 5.0}      # 1/s
 const GOES := 5.0
 const HURT_K := 6.0
 const LOOKS_BACK_S := 2.3
 
 const _START_R := {fist = Vector3(-4.6, 5.4, 5.6), fwd = Vector3(0.9, 0.25, 0.1), up = Vector3(-0.2, -0.9, -0.4), pole = Vector3(-0.9, -0.7, -0.1)}
 const _START_L := {fist = Vector3(5.0, 4.2, 5.0), fwd = Vector3(-0.9, 0.25, 0.1), up = Vector3(0.2, -0.9, -0.4), pole = Vector3(0.9, -0.7, -0.1)}
-const _BEG_R := {fist = Vector3(-5.4, 7.6, 4.8), fwd = Vector3(0.95, 0.1, 0.1), up = Vector3(-0.15, -0.95, -0.25), pole = Vector3(-0.9, -0.6, -0.1)}
-const _BEG_L := {fist = Vector3(5.4, 8.0, 4.8), fwd = Vector3(-0.95, 0.1, 0.1), up = Vector3(0.15, -0.95, -0.25), pole = Vector3(0.9, -0.6, -0.1)}
-const _HOLD_L := {fist = Vector3(4.6, 0.6, 2.9), fwd = Vector3(-0.35, 0.85, 0.35), up = Vector3(0.85, 0.35, -0.4), pole = Vector3(0.9, -0.2, -0.8)}
+const _BEG_R := {fist = Vector3(-5.4, 10.6, 4.4), fwd = Vector3(0.95, 0.1, 0.1), up = Vector3(-0.15, -0.95, -0.25), pole = Vector3(-0.9, -0.6, -0.1)}
+const _BEG_L := {fist = Vector3(5.4, 11.0, 4.4), fwd = Vector3(-0.95, 0.1, 0.1), up = Vector3(0.15, -0.95, -0.25), pole = Vector3(0.9, -0.6, -0.1)}
+const _HOLD_AT := Vector3(3.3, 0.8, 2.9)      # (body voxels: on the flank, before)
+const _HOLD_L := {fwd = Vector3(-0.35, 0.85, 0.35), up = Vector3(0.85, 0.35, -0.4), pole = Vector3(0.9, -0.2, -0.8)}
 
 static var _solved := {}
 
@@ -79,6 +80,6 @@ static func lay(p: Dictionary, w: Dictionary, hurt: float, kneel: Dictionary, go
 		_add(p, &"head", Vector3(-4.0, -10.0, 4.0) * s)
 	if hurt > 0.001:
 		var h := smoothstep(0.0, 1.0, hurt)
-		_arms(p, _pose(&"hurt", {l = _HOLD_L}), h * (1.0 - maxf(s, b)))
+		_arms(p, _pose(&"hurt", {l = _HOLD_L.merged({fist = RigPoseKit.to_board(_HOLD_AT)})}), h * (1.0 - maxf(s, b)))
 		_add(p, &"torso", Vector3(9.0, 0.0, -5.0) * h)
 		_add(p, &"head", Vector3(3.0, 0.0, 3.0) * h)
