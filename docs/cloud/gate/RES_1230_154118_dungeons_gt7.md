@@ -1,7 +1,7 @@
 # RES 1230_154118_dungeons_gt7
-- **in work, 5 to go**, GT7, 2026-12-30 16:14 UTC. claude/prod-dungeons-r29 b1495e93d. **Taken by GT7, 15:43 UTC: test_db_lord_ship, test_site_composer, test_last_procession, test_last_procession_live, test_db_bosses_unit, test_db_lord_sluice, test_db_lord_roost, test_slain_stay_down, test_site_late_ways; seeds 14 and 15 on b1495e93d and on 3cd6d29b7; the preset_check.** What is not named here is not mine.
+- **in work, 4 to go**, GT7, 2026-12-30 16:15 UTC. claude/prod-dungeons-r29 b1495e93d. **Taken by GT7, 15:43 UTC: test_db_lord_ship, test_site_composer, test_last_procession, test_last_procession_live, test_db_bosses_unit, test_db_lord_sluice, test_db_lord_roost, test_slain_stay_down, test_site_late_ways; seeds 14 and 15 on b1495e93d and on 3cd6d29b7; the preset_check.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **7 green, 2 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
+- **7 green, 3 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 1 suites.
 
 - **`test_db_lord_ship`, asked for first: green, 110 s, on b1495e93d.** Its lines:
 
@@ -33,6 +33,52 @@ SUMMARY: 18/18 PASS, 0 FAIL
 - **`test_site_late_ways`: 10 of 11, red LW1, and preset_check names the cause: the Last Procession has a blocked door on b1495e93d.** `last_procession` there: `walk: ["L1 DOOR_BLOCKED_W:L1E08:L1R07:1", "L1 DOOR_BLOCKED_H:L1E08:L1R07:18"]`, digest da150ebfd535. LW1 is red by `walk false` alone, as far as its line shows; LW2 to LW8 are green. On b7c48b20f (digest 13d833ce43a0) `walk` was ok, and `plan` and `space` had the two old faults, which are gone now: so the cure of L1R07's size and of the pack's loop seems to have shut its door. (`play` is ok all the same, and test_last_procession and its live suite are green.) **The road runs on this commit are walked with that door.**
 - Green: test_last_procession, test_last_procession_live, test_db_bosses_unit, test_db_lord_sluice, test_db_lord_roost, test_slain_stay_down.
 
+**seed15 on 3cd6d29b** (still running or cut: no verdict)
+```
+```
+
+**seed15 on b1495e93** (still running or cut: no verdict)
+```
+```
+
+**preset_check, four places, b1495e93d: faults=4**
+```
+== last_procession (seed 4242, mixed_forest): The Last Procession, 19 rooms, 2 levels, digest da150ebfd535
+  plan: ok
+  built in 9048 ms, the end seen from 0 places in the first room
+  steps: 32 down, 53 wide, risers 4, 64 high over them, disc 98, 133697 stands (294 off the walked floor), 0 out of his reach
+  walk: ["L1 DOOR_BLOCKED_W:L1E08:L1R07:1", "L1 DOOR_BLOCKED_H:L1E08:L1R07:18"]
+  shortcut: ok
+  space: ok
+  view: ok
+  play: ok
+== made_bearers_fire_1 (seed 4242, mixed_forest): The Lamplit Howe, 15 rooms, 2 levels, digest 2ee4f8116b9f
+  plan: ok
+  built in 8757 ms, the end seen from 0 places in the first room
+  walk: ok
+  shortcut: ok
+  space: ok
+  view: ok
+  play: ok
+== made_bearers_fire_2 (seed 4242, mixed_forest): The Lamplit Howe, 15 rooms, 2 levels, digest c1715f93973e
+  plan: ok
+  built in 9372 ms, the end seen from 0 places in the first room
+  walk: ok
+  shortcut: ok
+  space: ["L1 FIGHT_ROOM_TIGHT:L1R02:36<64"]
+  view: ok
+  play: ok
+== made_undermining_2 (seed 4242, mixed_forest): The Hanging Bridges, 16 rooms, 2 levels, digest 4e52016fde00
+  plan: ok
+  built in 8353 ms, the end seen from 0 places in the first room
+  walk: ok
+  shortcut: ok
+  space: ["L0 FIGHT_ROOM_TIGHT:L0R07:62<64"]
+  view: ok
+  play: ok
+PRESET CHECK faults=4
+```
+
 ## Red
 - `test_site_composer` rc 1, 245 s, 0 SCRIPT ERROR, peak 3775 MB, 1 beside at start
     - [FAIL] [CO2:made_bearers_fire_2] space -- ["L1 FIGHT_ROOM_TIGHT:L1R02:36<64"]
@@ -41,6 +87,14 @@ SUMMARY: 18/18 PASS, 0 FAIL
 - `test_site_late_ways` rc 1, 173 s, 0 SCRIPT ERROR, peak 4956 MB, 1 beside at start
     - [FAIL] LW1 below: a grate, no ladder to climb, nothing to use (walk false, ladders ["W00"])
     - SUMMARY: 10/11 PASS, 1 FAIL
+- `preset_check_four` rc 1, 177 s, 0 SCRIPT ERROR, peak 3851 MB, 0 beside at start
+    - no FAIL line; last lines:
+    -   walk: ok
+    -   shortcut: ok
+    -   space: ["L0 FIGHT_ROOM_TIGHT:L0R07:62<64"]
+    -   view: ok
+    -   play: ok
+    - PRESET CHECK faults=4
 
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
