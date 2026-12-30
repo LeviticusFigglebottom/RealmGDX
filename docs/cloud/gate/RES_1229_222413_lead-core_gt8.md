@@ -1,7 +1,7 @@
-# Result 1229_222413_lead-core_gt8 (124 answered, 33 to come, 30 December 02:33 UTC, by GT8)
+# Result 1229_222413_lead-core_gt8 (125 answered, 32 to come, 30 December 02:36 UTC, by GT8)
 - branch: claude/cloud-z-r29@6cde8006; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: BASE86AE_test_country_parties, test_toll_takers_strike. Waiting: THIRD_test_world_key_receivers, test_beast_places, test_country_night, test_dg_bodies_a, test_dg_bodies_steep, test_enlist_absent, test_enlist_field, test_fair_on_its_feast, test_hamlet_book, test_onward_journey, test_onward_villages, test_place_bodies, test_place_materials, test_plea_book, test_pleas_board, test_plot_expose, test_sk_traces, test_stop_and_ask_toll, test_story_engine, test_story_play_past, test_story_play_wild, test_town_bank, test_town_blessing, test_town_election_session, test_town_kinds3, test_town_model, test_valley_habits, test_wild_country_data, test_wild_places_change, test_wild_places_data, test_wild_scenic_forms_d.
+**Taken by GT8.** Running: test_enlist_field, test_toll_takers_strike. Waiting: THIRD_test_world_key_receivers, test_beast_places, test_country_night, test_dg_bodies_a, test_dg_bodies_steep, test_enlist_absent, test_fair_on_its_feast, test_hamlet_book, test_onward_journey, test_onward_villages, test_place_bodies, test_place_materials, test_plea_book, test_pleas_board, test_plot_expose, test_sk_traces, test_stop_and_ask_toll, test_story_engine, test_story_play_past, test_story_play_wild, test_town_bank, test_town_blessing, test_town_election_session, test_town_kinds3, test_town_model, test_valley_habits, test_wild_country_data, test_wild_places_change, test_wild_places_data, test_wild_scenic_forms_d.
 
 Taken by GT8, 22:41 UTC (late: my watcher did not wake me for it): part 6 of 6, every sixth row from row 6 on, 182 suites. Each row is run as the CI runs it, with its own --fixed-fps. A red one runs again (AGAIN_) and on 86ae59887d (BASE86AE_).
 **For Z: I may push only to RES files and my own status page, so my reds do not go into INBOX_Z; they stand here, at the top, as they come.**
@@ -71,6 +71,7 @@ Taken by GT8, 22:41 UTC (late: my watcher did not wake me for it): part 6 of 6, 
 | test_world_key_receivers | **FAIL** | 1 | 382 | 0 | 0 |
 | AGAIN_FED5EE5C_test_sk_magic_law | PASS | 0 | 288 | 0 | 0 |
 | AGAIN_FED5EE5C_test_valley_deeds_live | PASS | 0 | 89 | 0 | 1 |
+| BASE86AE_test_country_parties | PASS | 0 | 104 | 0 | 1 |
 | BASE86AE_test_sk_magic_law | PASS | 0 | 295 | 0 | 1 |
 | BASE86AE_test_sk_teachers_live | PASS | 0 | 402 | 0 | 1 |
 | BASE86AE_test_valley_deeds_live | PASS | 0 | 152 | 0 | 2 |
