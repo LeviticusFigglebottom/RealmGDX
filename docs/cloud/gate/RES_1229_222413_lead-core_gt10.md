@@ -1,6 +1,6 @@
 # Result 1229_222413_lead-core_gt10 (part, 6 to come, by GT10)
 - branch: claude/cloud-z-r29 @ 6cde8006; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **69 suites green, 7 red at the first run, 6 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 15
+- **69 suites green, 8 red at the first run, 6 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 15
 
 2 name(s) not on the commit asked, not run.
 
@@ -104,6 +104,7 @@
 | test_pleas_play (once more) | 6cde8006 | **FAIL** rc=4 | 191 | 4.6 | 0 |
 | test_pleas_play (base) | 86ae5988 | **FAIL** rc=4 | 181 | 4.6 | 0 |
 | test_wild_scenic_stand (once more) | 6cde8006 | **FAIL** rc=1 | 1382 | 5.8 | 0 |
+| test_town_plans | 6cde8006 | **FAIL** rc=1 | 38 | 3.3 | 0 |
 
 **test_n_bread_eases_e2e [--fixed-fps 60]** @ 6cde8006 (rc=2, 157 s)
 ```
@@ -245,4 +246,12 @@ FAIL ST3 hour_graves in the saddle  [up false, rode to 2.9 m, down true, '']
 FAIL ST5 hour_graves after a load it stands as it was left  [{ "pack": "{  }", "purse": 130, "hp": 100, "boons": "{ \"clear_head\": 1998, \"downs_claim\": 1999, \"fey_luck\": 1998, \"glass_chime\": 2001, \"light_feet\": 1996, \"quiet_dead\": 1998, \"warm_bones\": 2001 }", "used": "[\"sc:dew_mirror|drink\", \"sc:down_moon|lime\", \"sc:long_table|eat\", \"sc:rose_window|stand\", \"sc:tuning_field|play\", \"wc:sc:dew_mirror:153_592|reveal\", \"wc:sc:down_moon:579_310|reveal\", \"wc:sc:long_table:-477_471|reveal\", \"wc:sc:petal_weir:-240_617|reveal\", \"wc:sc:rose_window:741_65|reveal\"]", "place": "{  }" } | { "pack": "{  }", "purse": 130, "hp": 100, "boons": "{ \"clear_head\": 1998, \"downs_claim\": 1999, \"fey_luck\": 1998, \"glass_chime\": 2001, \"light_feet\": 1996, \"quiet_dead\": 1998, \"warm_bones\": 2001 }", "used": "[]", "place": "{  }" }]
 FAIL ST3 scarecrow_wedding in the saddle  [up true, rode to 0.7 m, down false, '[@interact] Take a place among the guests']
 PASS ST6 no SCRIPT ERROR; never through the floor  [0 [] falls 0]
+```
+
+**test_town_plans** @ 6cde8006 (rc=1, 38 s)
+```
+FAIL TP1 three arrivals, one planning, the same towns as planned there  [1 plannings, 31 businesses, 18 headlines]
+FAIL TP2 a town grown rich is planned anew at the next arrival  [1 plannings]
+FAIL TP3 replan() plans again
+RESULT town_plans 3 FAILED
 ```
