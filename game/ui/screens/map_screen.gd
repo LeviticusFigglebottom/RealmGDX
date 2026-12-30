@@ -1056,6 +1056,14 @@ func _room_px() -> float:
 	return _split.size.x - past
 
 
+## The sky's words stand on one line where the page is wide enough for them, beside the buttons or under them, not in three beside them.
+func _sky_line() -> void:
+	_sky_lbl.custom_minimum_size.x = 0.0
+	var words := Page.WordRow.words_px(_sky_lbl)
+	if words <= _room_px():
+		_sky_lbl.custom_minimum_size.x = words
+
+
 func _shape_page() -> void:
 	var square := wants_window()
 	var side := 120.0
@@ -1106,6 +1114,7 @@ func _sync_canvas() -> void:
 	_map_canvas.small_font = th.get_font("font", "Label") if th != null else null
 	_map_canvas.set_fog(_chart.get("fog", null))
 	_shape_page()
+	_sky_line()
 	_map_canvas.redraw()
 	_map_canvas.ask_finer()
 	_sync_legend.call_deferred()
@@ -1484,6 +1493,7 @@ func _offer_survey() -> void:
 ## The words of sight, chart and sky, kept true while the page is open.
 func _say_survey() -> void:
 	_sky_lbl.text = String(_chart.get("sky", ""))
+	_sky_line()
 	var seen := _inspector_box.find_child("SeenWords", true, false) as Label
 	if seen == null:
 		return

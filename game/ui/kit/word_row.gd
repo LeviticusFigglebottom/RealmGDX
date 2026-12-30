@@ -17,6 +17,10 @@ const STYLES: Array[StringName] = [&"normal", &"hover", &"focus", &"pressed", &"
 ## A wrapping label stands beside its neighbours while it needs no more lines than this there; else it gets a line of
 ## its own.
 const WRAP_LINES := 3.0
+## A button beside a label of several lines keeps its own height once theirs is so many times as great (a button of three lines' height
+## with one word on it, at 914 x 514 and the largest text).
+const STRETCH := 1.6
+static var planted_stretch := false      # tests: it is drawn as high as the line
 
 ## Between two children of a line, and between lines (-1: the same).
 var separation := 4:
@@ -205,7 +209,11 @@ func _place() -> void:
 		var x := 0.0
 		for i in line.size():
 			var at := x if not is_layout_rtl() else size.x - x - widths[i]
-			fit_child_in_rect(line[i], Rect2(at, y, widths[i], tall))
+			var high := tall
+			var own := line[i].get_combined_minimum_size().y
+			if line[i] is BaseButton and tall > own * STRETCH and not planted_stretch:
+				high = own
+			fit_child_in_rect(line[i], Rect2(at, y + floorf((tall - high) * 0.5), widths[i], high))
 			x += widths[i] + float(separation)
 		y += tall + gap
 		_link(line)

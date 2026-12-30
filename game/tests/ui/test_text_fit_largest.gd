@@ -10,6 +10,7 @@ extends SceneTree
 ##   TF2  the Realm Ledger, every page: no cut words
 ##   TF3  planted fault: a label forced to a fixed width with clip_text, one ellipsised, one breaking mid-word and
 ##        one running past a clipping panel are each caught
+##   TF8  a button beside a sentence of several lines is not drawn as high as they are; planted, it is
 ##   TF4  New Journey's rules, every one, with the lands open: their words have grown with the text size, none is cut
 ##   godot --headless --path game --script res://tests/ui/test_text_fit_largest.gd   (exit = failures)
 
@@ -404,6 +405,7 @@ func _planted_boxes() -> void:
 		row.queue_free()
 	_ok(int(cuts["HBoxContainer"]) > 0 and int(cuts["WordRow"]) == 0, "TF5 the same three buttons in 300 px: a plain row cuts words, the wrapping row none (%s)" % str(cuts))
 	await _wide_rows()
+	await _beside_a_tale()
 
 
 ## A planted pair that never settles: a control that changes its own width each time its width changes, by a deferred
@@ -426,6 +428,31 @@ func _brake() -> void:
 	_ok(int(calls[0]) >= guard.MOST - 1 and int(calls[0]) <= guard.MOST * (frames + 1),
 		"TF7 planted: a layout that answers itself for ever is held to %d calls a frame (%d calls in %d frames)" % [guard.MOST, int(calls[0]), frames])
 	c.queue_free()
+
+
+## A button beside a sentence of three lines keeps its own height, in the middle of it; planted: it is drawn as high as they are.
+func _beside_a_tale() -> void:
+	for planted: bool in [false, true]:
+		WordRowT.planted_stretch = planted
+		var row := WordRowT.new()
+		_vp.add_child(row)
+		var b := Button.new()
+		b.text = "Near"
+		row.add_child(b)
+		var tale := Label.new()
+		tale.text = "Last quarter moon, an overcast sky over all of it."
+		tale.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		tale.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(tale)
+		row.size = Vector2(b.get_combined_minimum_size().x + 4.0 + WordRowT.words_px(tale) / 2.4, 0)
+		await _frames(5)
+		var own := b.get_combined_minimum_size().y
+		var mid := absf(b.get_rect().get_center().y - tale.get_rect().get_center().y) < 1.5
+		_ok(tale.get_line_count() >= 3 and (b.size.y > own * 1.6 if planted else absf(b.size.y - own) < 1.0 and mid),
+			"TF8 %s (%d lines; %.0f high, needs %.0f)" % ["planted: a button as high as three lines is seen" if planted else "a button beside three lines keeps its own height", tale.get_line_count(), b.size.y, own])
+		row.queue_free()
+	WordRowT.planted_stretch = false
+	await _frames(2)
 
 
 ## At text 1.0 nothing moves: with room enough the wrapping row places its children where an HBoxContainer does.
