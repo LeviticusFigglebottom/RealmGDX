@@ -1,0 +1,12 @@
+# Result 1230_idle_z-r29-full_gt10 (part, 40 to come, by GT10)
+- branch: claude/cloud-z-r29 @ 29fac0fe; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
+- **0 suites green, 0 red at the first run, 40 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 0
+
+**Nobody asked for this; any request goes before it.** What the profile `full` has beyond `core` (420 suites), on the newest claude/cloud-z-r29 of 05:50 UTC: GT14 goes from the front, GT13 from the end, GT8 has the middle, GT10 goes on after GT8's from row 235. A red runs once more, then on 86ae59887d.
+
+**Taken by GT10, 05:49 UTC:** test_player_words, test_polder_dykes_integrated, test_post_m14_world_systems, test_post_roads_integrated, test_presenter, test_press_every_button, test_projectile_aim, test_quest_slice, test_quest_sync_place, test_quests_integrated, test_quick_save_behind_play, test_quickload_lets_go, test_r104_materials, test_realm_agrarian_hub, test_realm_artisans_hub, test_realm_civic_martial_hub, test_realm_court_spectacle_hub, test_realm_enterprise_hub, test_region_callers, test_region_close, test_region_entrances, test_region_far, test_region_landforms, test_region_lands, test_region_lay, test_region_line, test_region_places, test_region_readers, test_region_ride, test_region_safety, test_region_sites, test_region_stream_cost, test_region_sweep, test_region_switch, test_region_switch_released, test_region_valley_build, test_register_ops_order, test_relaxed_no_cost, test_riding_growers, test_ripples_headless.
+
+| suite | commit | verdict | s | peak GB | SCRIPT ERROR |
+|---|---|---|---|---|---|
+
+
