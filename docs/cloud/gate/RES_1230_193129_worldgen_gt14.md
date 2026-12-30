@@ -3,6 +3,7 @@
 - **0 pass, 2 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 0
 
 **Taken by GT14, still to come:** test_settlement_placement (again, alone). What is not named is free.
+Running now: test_settlement_placement
 
 **GT14 has test_settlement_placement and test_quarters: one red row each** (whole output below). settlement_placement: "nothing loose, nothing askew: 1 faults { "hamlet_2": 1 }". quarters: seed 3 hamlet_5: "hamlet_5 quarter q0 market_green: its middle is a bench, not its market_cross". Nothing in them is chance.
 
