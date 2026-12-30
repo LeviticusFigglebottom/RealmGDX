@@ -196,7 +196,10 @@ func _valley() -> void:
 	sc.world.teleport_player(a, hb.global_position + hb.forward().rotated(Vector3.UP, PI * 0.5) * 1.3)
 	await _frames(20)
 	var m := vm.mount(slot)
-	await _frames(20)
+	for i in 240:                                          # (a blow while he still climbs on puts him back on the ground, as it should)
+		if i >= 20 and vm._getting_on(slot) == null:
+			break
+		await _frames(1)
 	_ok("SADDLE", "mounted for the trial", bool(m["ok"]) and vm.is_mounted(slot), str(m))
 	var n0 := vm.combat_refusals
 	a.command(&"attack_press", {"dir": &"auto"})
