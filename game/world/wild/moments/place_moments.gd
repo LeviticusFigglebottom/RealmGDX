@@ -329,6 +329,11 @@ func open_card(m: PlaceMoment, title: String, text: String, rows: Array) -> void
 		return {"id": String(r["id"]), "text": String(r["text"]), "hint": String(r.get("hint", "")), "enabled": bool(r.get("enabled", true))}), "show_hints": true})
 
 
+## That card was put away with no row taken (Esc): whoever waited for the answer goes on. Without this the stone never walked again.
+func put_away() -> void:
+	_asking = null
+
+
 ## A row of that card was taken. The card is closed first; the moment may open another.
 func chose(choice: String) -> void:
 	var m := _asking

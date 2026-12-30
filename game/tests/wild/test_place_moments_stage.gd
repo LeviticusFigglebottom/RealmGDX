@@ -137,6 +137,7 @@ class Hands extends RefCounted:
 		return true
 	func close_all() -> int:
 		(t.get(&"pl") as StagePlaces).card = {}
+		(t.get(&"pl") as StagePlaces).moments.put_away()      # as ValleyPlaces does it when the card is closed
 		return 0
 	func hud_prompt() -> String:
 		var cs := (t.get(&"pl") as StagePlaces).moments.candidates(v.player_actor.global_position)

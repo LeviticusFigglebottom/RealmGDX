@@ -37,6 +37,11 @@ static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
 			break
 	t._gate("ST3", m.at_home() and m.seen, "led backwards it stands over the hole", "%.2f m from it" % m.flat(m.at_, m.socket()))
 	await t.do(p, m, "hold")
+	var asked: bool = m.pm._asking == m
+	await p.close_all()                              # Esc: he has not made up his mind
+	await p.frames(6)
+	t._gate("ST4", asked and m.pm._asking == null and m.ended() == 0, "the card put away with Esc, it waits for nobody and goes on")
+	await t.do(p, m, "hold")
 	await p.press_card("home")
 
 

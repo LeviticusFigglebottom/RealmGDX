@@ -2239,6 +2239,8 @@ func _rumour(lv: Node, rid: String, text: String) -> void:
 
 
 func _on_card_dismissed() -> void:
+	if String(_open.get("type", "")) == "moment":      # (a row taken has emptied _open before: this is Esc)
+		moments.put_away()
 	_open = {}
 	if _lv != null and is_instance_valid(_lv) and _lv.has_method(&"sync_modal_input_state"):
 		_lv.call(&"sync_modal_input_state", true)
