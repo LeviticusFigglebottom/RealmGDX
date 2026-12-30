@@ -105,6 +105,8 @@ func boot(experience_id: String, seed_val := 11, crown := "", preset := "") -> D
 	info["ways"] = labels
 	var spin := menu.find_child("SeedSpin", true, false)
 	if spin != null and spin is SpinBox:
+		if int((spin as SpinBox).value) == seed_val:       # the number that stands there already: a SpinBox says nothing, and the menu would offer another
+			(spin as SpinBox).value_changed.emit(float(seed_val))      # seed with the next realm's card (MainMenu._offer_first_seed)
 		(spin as SpinBox).value = seed_val          # the player types a seed (reproducible runs)
 		info["seed_typed"] = seed_val
 	await frames(2)
