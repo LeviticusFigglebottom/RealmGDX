@@ -1,7 +1,7 @@
 # RES 1230_181535_creatures_gt7
-- **in work, 2 to go**, GT7, 2026-12-30 18:35 UTC. claude/prod-creatures-measure 4f56ca5f2. **Taken by GT7, 18:21 UTC: test_wild_arts, test_measure_fight_d, test_db_bosses_unit.** What is not named here is not mine.
+- **FINAL**, GT7, 2026-12-30 18:35 UTC. claude/prod-creatures-measure 4f56ca5f2. **Taken by GT7, 18:21 UTC: test_wild_arts, test_measure_fight_d, test_db_bosses_unit.** What is not named here is not mine.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **0 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
+- **2 green, 1 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 0 suites.
 
 - **`test_wild_arts`: 36 lines, two red, both "planted" rows of WA8. The measuring is at fault, and behind it one of its green rows is really red.** No SCRIPT ERROR any more: `fled_s` is mended.
   - **The test.** All four rows say `forgot 0.0`. After the three seconds the snatcher is still only warning him (mood `held`, `awake false`), and `_minds_him` takes the first tick with `awake false` for "forgot". So the two green rows prove nothing either.
@@ -25,4 +25,5 @@
 ## Green
 | suite | commit | verdict | s | peak GB | orphan or leak lines |
 |---|---|---|---|---|---|
-none yet
+| test_measure_fight_d | 4f56ca5f2 | pass | 325 | 4.6 | 0 |
+| test_db_bosses_unit | 4f56ca5f2 | pass | 56 | 3.2 | 0 |
