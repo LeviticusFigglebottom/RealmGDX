@@ -1,12 +1,12 @@
-# Result 1230_194752_slopes-foot11_gt11 (part, 1 to come, 20:05 UTC, by GT11)
+# Result 1230_194752_slopes-foot11_gt11 (part, 1 to come, 20:12 UTC, by GT11)
 - branch: claude/prod-slopes-falls @ e982fb7b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
-- first runs: **3 pass, 1 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **3 pass, 2 not**; SCRIPT ERROR lines, all runs: 0
 
 **Taken by GT11, 19:52 UTC: test_ledge, test_slip_out, test_house_back, test_falls_rim, test_falls_footing.** What is not named here is free.
 
 - **test_falls_rim: FR4 and FR6 themselves are green now** (13 and 308 places on c33d56ab, 4 and 11 on 03637194). The one row left is a plant: FR6 "told only so far as a metre and a half from the river's line" is not caught any more (0 places).
 
-Still to come: test_falls_footing
+Still to come: test_falls_footing (again)
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -14,9 +14,22 @@ Still to come: test_falls_footing
 | test_house_back [--fixed-fps 60] | e982fb7b | pass | 42 | 3.3 | 0 | 0 | 2 |
 | test_falls_rim | e982fb7b | **FAIL** rc=1 | 123 | 4.2 | 0 | 0 | 2 |
 | test_slip_out [--fixed-fps 60] | e982fb7b | pass | 234 | 3.0 | 0 | 0 | 2 |
+| test_falls_footing | e982fb7b | **FAIL** rc=1 | 808 | 4.9 | 0 | 1 | 2 |
 
 **test_falls_rim** @ e982fb7b (rc=1, 123 s)
 ```
 FAIL FR6 planted, told only so far as a metre and a half from the river's line: 0 places
 test_falls_rim: 1 FAILED
+```
+
+**test_falls_footing** @ e982fb7b (rc=1, 808 s)
+```
+FAIL-LIST (-69.5, 11.24955, -174.75) [(0.0, 0.02, 0.0) floor false, hangs 0.4 s, way [], air steps 0, touches FallsRockBody 67 deg FallsRockBody 67 deg FallsRockBody 67 deg FallsRockBody 67 deg FallsRockBody 67 deg FallsRockBody 67 deg] [(0.0, 0.02, 0.0) floor false, hangs 0.4 s, way [], air steps 0, touches FallsRockBody 67 deg FallsRockBody 67 deg FallsRockBody 67 deg FallsRockBody 67 deg FallsRockBody 67 deg FallsRockBody 67 deg] [(0.0, 0.02, 0.0) floor false, hangs 0.4 s, way [], air steps 0, touches FallsRockBody 67 deg FallsRockBody 67 deg FallsRockBody 67 deg FallsRockBody 67 deg FallsRockBody 67 deg FallsRockBody 67 deg] [(0.0, 0.02, 0.0) floor false, hangs 0.4 s, way [], air steps 0, touches FallsRockBody 67 deg FallsRockBody 67 deg FallsRockBody 67 deg FallsRockBody 67 deg FallsRockBody 67 deg FallsRockBody 67 deg] [(0.0, 0.02, 0.0) floor false, hangs 0.4 s, way [], air steps 0
+FAIL-LIST (-67.0, 11.98498, -173.0) [(-0.29, 0.13, 0.27) floor false, hangs 0.0 s, way [(-67.29075, 12.11573, -174.1093)], air steps 0, touches FallsRockBody 90 deg FallsRockBody 90 deg FallsRockBody 90 deg FallsRockBody 90 deg FallsRockBody 90 deg FallsRockBody 90 deg] [(-0.29, 0.13, 0.27) floor false, hangs 0.0 s, way [(-67.29075, 12.11573, -174.1093)], air steps 0, touches FallsRockBody 90 deg FallsRockBody 90 deg FallsRockBody 90 deg FallsRockBody 90 deg FallsRockBody 90 deg FallsRockBody 90 deg] [(-0.29, 0.13, 0.27) floor false, hangs 0.0 s, way [(-67.29075, 12.11573, -174.1093)], air steps 0, touches FallsRockBody 90 deg FallsRockBody 90 deg FallsRockBody 90 deg FallsRockBody 90 deg FallsRockBody 90 deg FallsRockBody 90 deg] [(-0.29, 0.13, 0.27) floor false, hangs 0.0 s, way [(-67.29075, 12.11573, -174.1093)], air steps 0, touches FallsRockBody 90 deg FallsRockBody 90 deg FallsRock
+FAIL-LIST (-67.0, 2.086241, -164.5) [(0.17, 0.26, 0.06) floor false, hangs 0.3 s, way [], air steps 2, touches ValleyTerrainCollision 63 deg ValleyTerrainCollision 63 deg ValleyTerrainCollision 63 deg ValleyTerrainCollision 63 deg ValleyTerrainCollision 63 deg ValleyTerrainCollision 63 deg] [(0.08, 0.27, -0.12) floor false, hangs 0.3 s, way [], air steps 2, touches ValleyTerrainCollision 63 deg ValleyTerrainCollision 63 deg ValleyTerrainCollision 63 deg ValleyTerrainCollision 63 deg ValleyTerrainCollision 63 deg ValleyTerrainCollision 63 deg] [(-0.08, 0.03, -0.16) floor false, hangs 0.3 s, way [], air steps 1, touches FallsRockBody 164 deg FallsRockBody 164 deg] [(0.21, 0.28, 0.05) floor false, hangs 0.0 s, way [(-65.70925, 2.218685, -165.0343)], air steps 0, touches ValleyTerrainCollision 63 deg ValleyTerrainCollision 63 deg ValleyTerrainCollision 63 deg ValleyTerrainCollision 63 deg Va
+FAIL-LIST (-60.25, 7.230211, -152.25) [(0.66, 0.35, 0.0) floor false, hangs 0.3 s, way [], air steps 0, touches @StaticBody3D@10125 90 deg @StaticBody3D@10125 90 deg] [(0.66, 0.41, -0.16) floor false, hangs 0.3 s, way [], air steps 0, touches @StaticBody3D@10125 90 deg] [(-0.01, 0.61, -0.16) floor false, hangs 0.5 s, way [], air steps 0, touches @StaticBody3D@10125 90 deg @StaticBody3D@10125 90 deg] [(-0.16, 0.51, -0.16) floor false, hangs 0.1 s, way [], air steps 0, touches @StaticBody3D@10125 90 deg] [(-0.16, 0.5, 0.0) floor false, hangs 0.1 s, way [], air steps 0, touches @StaticBody3D@10125 90 deg @StaticBody3D@10125 90 deg] [(-0.16, 0.5, 0.66) floor false, hangs 0.1 s, way [], air steps 0, touches @StaticBody3D@10125 90 deg] [(-0.01, 0.59, 0.66) floor false, hangs 0.5 s, way [], air steps 0, touches @StaticBody3D@10125 90 deg @StaticBody3D@10125 90 deg] [(0.66, 0.39, 0.66) floor fal
+FAIL-LIST (-60.0, 7.376039, -152.25) [(0.41, 0.81, 0.0) floor false, hangs 0.5 s, way [], air steps 0, touches @StaticBody3D@10125 90 deg @StaticBody3D@10125 90 deg] [(0.41, 0.83, -0.16) floor false, hangs 0.5 s, way [], air steps 0, touches @StaticBody3D@10125 90 deg @StaticBody3D@10125 90 deg] [(0.0, 0.62, -0.16) floor false, hangs 0.5 s, way [], air steps 0, touches @StaticBody3D@10125 90 deg @StaticBody3D@10125 90 deg] [(-0.41, 0.43, -0.16) floor false, hangs 0.0 s, way [], air steps 0, touches @StaticBody3D@10125 90 deg @StaticBody3D@10125 90 deg] [(-0.41, 0.42, 0.0) floor false, hangs 0.0 s, way [], air steps 0, touches @StaticBody3D@10125 90 deg @StaticBody3D@10125 90 deg] [(-0.41, 0.42, 0.66) floor false, hangs 0.0 s, way [], air steps 0, touches @StaticBody3D@10125 90 deg @StaticBody3D@10125 90 deg] [(0.0, 0.61, 0.66) floor false, hangs 0.5 s, way [], air steps 0, touches @Stati
+FAIL-LIST (-59.75, 7.499414, -152.25) [(0.16, 0.69, 0.0) floor false, hangs 0.5 s, way [], air steps 0, touches @StaticBody3D@10125 90 deg @StaticBody3D@10125 90 deg] [(0.16, 0.7, -0.16) floor false, hangs 0.5 s, way [], air steps 0, touches @StaticBody3D@10125 90 deg @StaticBody3D@10125 90 deg] [(0.0, 0.62, -0.16) floor false, hangs 0.5 s, way [], air steps 0, touches @StaticBody3D@10125 90 deg @StaticBody3D@10125 90 deg] [(-0.66, 0.3, -0.16) floor false, hangs 0.0 s, way [], air steps 0, touches @StaticBody3D@10125 90 deg @StaticBody3D@10125 90 deg] [(-0.66, 0.3, 0.0) floor false, hangs 0.0 s, way [], air steps 0, touches @StaticBody3D@10125 90 deg @StaticBody3D@10125 90 deg] [(-0.66, 0.29, 0.66) floor false, hangs 0.0 s, way [], air steps 0, touches @StaticBody3D@10125 90 deg @StaticBody3D@10125 90 deg] [(0.0, 0.6, 0.66) floor false, hangs 0.5 s, way [], air steps 0, touches @StaticBo
+FAIL FF1 3 of 62781 places round the falls hold a man [(-69.5, 11.24955, -174.75), (-67.0, 11.98498, -173.0), (-67.0, 2.086241, -164.5)] (35 looked into); planted, a pit: 9 of 9
+test_falls_footing: 1 FAILED
 ```
