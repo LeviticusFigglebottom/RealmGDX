@@ -4,6 +4,7 @@ extends "res://tests/qa/pt13/py_evening.gd"
 ## taken, the morning, the horse, the ride to the barrow, a fight below, F5 and F9 there, up again, title and Continue. After each thing: does
 ## he walk? HARNESS: in the morning the horse is granted; 40 m short of the barrow he is set to its door if the ride brought him no nearer.
 ## seed=N  preset=<id>
+const ModalCardT := preload("res://ui/kit/modal_card.gd")
 var bad := 0
 var row := 0
 
@@ -147,39 +148,35 @@ func stations() -> void:
 			var said: Array = []
 			var open_now: bool = sc.is_inn_activity_open() or sc.is_inn_tales_gear_open()
 			said.append("open %s: %s" % [open_now, " | ".join(on_screen()).left(500)])
-			await tap("1")
-			await fr(40)
-			said.append("key 1 (the row says '1.'): purse %s" % purse_in())
-			var host_n := host as Node
-			for i in 4:
-				if sid.contains("guestbook") and i == 2:
-					break                                        # (its third row sleeps until morning)
-				var bt: Button = host.call(&"get_action_button", i) if host.has_method(&"get_action_button") else null
-				if bt == null or not is_instance_valid(bt) or not bt.is_visible_in_tree():
-					continue
-				var fo := root.gui_get_focus_owner()
-				var how := "Enter"
-				for _d in 6:                                                 # by the arrows to it, as a player without a mouse
-					fo = root.gui_get_focus_owner()
-					if fo == bt:
-						break
-					p.raw_key(KEY_DOWN, true)
-					await fr(3)
-					p.raw_key(KEY_DOWN, false)
-					await fr(3)
-				if fo != bt:
-					how = "no arrow led to it, clicked"
-				var tx := bt.text
-				if bt.disabled:
-					said.append("'%s' is off" % tx)
-					continue
-				if how == "Enter":
-					await tap("ENTER")
-				else:
-					bt.pressed.emit()
-				await fr(60)
-				var on_ := " | ".join(on_screen())
-				said.append("'%s' by %s -> purse %s: %s" % [tx, how, purse_in(), on_.right(330)])
+			var card := ModalCardT.of(host as Node) if ModalCardT.of(host as Node) != null else (host as Node).find_child(ModalCardT.NODE_NAME, true, false) as Control
+			if card == null or not card.is_visible_in_tree():
+				bad += 1
+				said.append("NO CARD   <<<<<")
+			else:
+				var ids: Array = Array(card.call(&"choice_ids"))
+				for i in ids.size():
+					if sid.contains("guestbook") and i == 2 or not card.is_visible_in_tree():
+						break                                        # (its third row sleeps until morning)
+					var bt := card.call(&"choice_button", String(ids[i])) as Button
+					if bt == null or bt.disabled:
+						said.append("row '%s' is off" % ids[i])
+						continue
+					var tx := bt.text
+					var moves_ := 0
+					while root.gui_get_focus_owner() != card.call(&"choice_button", String(ids[i])) and moves_ < 12:
+						p.raw_key(KEY_DOWN, true)
+						await fr(3)
+						p.raw_key(KEY_DOWN, false)
+						await fr(4)
+						moves_ += 1
+					var on_it: bool = root.gui_get_focus_owner() == card.call(&"choice_button", String(ids[i]))
+					var pu0 := purse_in()
+					if on_it:
+						await tap("ENTER")
+					else:
+						bad += 1
+					await fr(60)
+					said.append("'%s' (%d times Down, on it %s), Enter -> purse %s to %s: %s" % [tx, moves_, on_it, pu0, purse_in(), " | ".join(on_screen()).right(260)])
 			for _e in 3:
 				if sc.is_inn_activity_open() or sc.is_inn_tales_gear_open():
 					await tap("ESC")
@@ -256,6 +253,7 @@ func room() -> bool:
 
 
 func _run() -> void:
+	ModalCardT.force = true                                   # (what a player with a window gets; INTERFACE's letter of 30 December)
 	p = PT.new(self, "pz_night_%d" % OS.get_process_id())
 	if not await p.boot_clicks("", 1):
 		quit(1)
