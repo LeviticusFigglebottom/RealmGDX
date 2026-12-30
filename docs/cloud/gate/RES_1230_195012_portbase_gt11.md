@@ -1,10 +1,12 @@
-# Result 1230_195012_portbase_gt11 (part, 1 to come, 19:57 UTC, by GT11)
+# Result 1230_195012_portbase_gt11 (part, 1 to come, 20:05 UTC, by GT11)
 - branch: claude/prod-weapons-port-1229 @ 24f069f1; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
 - first runs: **0 pass, 1 not**; SCRIPT ERROR lines, all runs: 0
 
 **Taken by GT11, 19:52 UTC: test_overhaul_p6b_live_combat.** What is not named here is free.
 
-Still to come: test_overhaul_p6b_live_combat (again)
+**P6B-08 is red here too, with the numbers of claude/prod-weapons-clash (473f990e): wolf1_hp 58.0 to 58.0, wolf2_hp 46.0 to 9.3.** So the bow's arrow that does not hurt the wolf came with this port branch or before it, not with the clash. P6B-03 is old.
+
+Still to come: test_overhaul_p6b_live_combat_again
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
