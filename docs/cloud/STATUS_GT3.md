@@ -1,7 +1,7 @@
 # STATUS GT3 (cloud test runner: motion*, weapons*, creatures*, worldgen*, people*)
 
 
-## HANDOFF 30 December, second session (GT3; kept true, last at 16:55 UTC)
+## HANDOFF 30 December, second session (GT3; kept true, last at 18:25 UTC)
 
 **At work.** Every verdict is in `gate/RES_<request>_gt3.md`; tools and log in `claude/cloud-gt3-runner` (README there). No game code is mine. `claude/cloud-gt3-fences` 4c277de355 holds one test fixture for WORLDGEN (`old_fences_2026-12-25.json`, on 169f771489), nothing else.
 
@@ -13,10 +13,12 @@
 - **Country join:** 5877ce1b9c 116 of 116 gates and my journeys green; b03e855c80 all nine suites green.
 - **People** 98edbccd38: nothing red of that branch in my six; life_companions LC10 is red 3 of 3 on the named build too (the watch's arrest card opens in place of the companion's; the test's).
 - **Nature** 15796c998b: test_plant_bodies has a new row, PB6 "hoodoo from side 0"; also on slopes 867459ee7, not on 7332e309.
-- **Wall camera, OPEN:** 140 red of about 305 on 4a29b01203, 82 on 7d23d0f004, 77 on 5632c5cf60 (GT6). Low vault and passage: no leaps left, but the hero is too little seen in all 48 looks (33 % of him in 42, 0 % in 6; 65 % asked). Great hall and under the stair unchanged (leap 3.76 m).
+- **Wall camera, OPEN but nearly there:** 140 red of 305 on 4a29b01203, 29 on 77a4e8e589, 10 of 267 on 84f8cd2c56 (the test asks less there: no stair in the open). Left: five looks at the foe under the stair, leaps of 0.38 to 0.44 m in the great hall (0.35 allowed) and 1.33 m under the stair.
 - **Chained cloak:** cured on 9b1b62cfb9, statures and falls green there; shoulder_closed green on c390674b97.
 - **Wrist-ease, last read 1ac056e739:** AW5 red 8 times (axe 6, falchion 2).
-- **Rooms** b7c066f70c: test_site_shell red (SH1, SH2, SC1, SC3).
+- **Rooms** e632ee2222: test_site_shell 3 rows red; SH1 grew from 60 to 13,203 corners, SH3's plant bites no more. The rest of mine green.
+- **Nature's places** c6d8a0dae5: test_plants_in_place PI2 and PI7 (the new weeds at the walls; by reading, one cause in the test).
+- **test_n_city_day CD4, OPEN, for COUNTRY and batch 11:** green on 6cde80064, four rows red on the country join b03e855c80 (nobody stands before the baker's in a dearth, the curfew, the cloudburst). RES_1230_164551_worldgen_gt3 says how far it is traced.
 
 **Reds that are the test's:** as in the handoffs below, and test_rig turn_in_place (since 16f3289802), life_stealth SL7, places_apart PA2 (a fishing weir stands in water), fix_companions FC8.
 
