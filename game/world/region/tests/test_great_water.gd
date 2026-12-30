@@ -257,7 +257,7 @@ func _run() -> void:
 						who.append([rec.get("id", ""), b.get("kind", ""), b["pos"], d.great_edge(b["pos"].x, b["pos"].y)])
 			drowned = who.size()
 			if drowned > 0:
-				print("     in the water: ", who.slice(0, 12))
+				print("FAIL-LIST in the water: ", who.slice(0, 12))
 			_ok(drowned == 0 and (plan["hamlets"] as Array).size() >= 4, "%s: %d places, no town, road, site or house in the water (%d)" % [label, (plan["hamlets"] as Array).size() - 1, drowned])
 			var v := RegionPlanValidatorT.validate(plan, RegionPlanInputs.build(s, [], 0, {"world.climate": climate, "world.size": size, "world.great_water": "always"}, "?", RegionSwitch.QUARTERED))
 			_ok((v["errors"] as Array).is_empty(), "%s: the plan is sound %s" % [label, (v["errors"] as Array).slice(0, 3)])
