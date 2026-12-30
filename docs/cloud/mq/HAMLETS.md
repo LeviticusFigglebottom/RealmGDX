@@ -74,3 +74,11 @@ neighbour); one played by keys as a newcomer, saved in the middle, F9, and the w
 **Tests:** `test_hamlet_book` (no world, five seeds, ten planted faults), `test_hamlet_board` (what sends him out, about 20 min, any seed), `test_hamlet_play` (one matter to the week after its end, about 25 min, any seed). `-- seed=N`; the last two also take `arrive` and `after` for a short look.
 
 **Learnt:** what a goal line says must be a person, not a crowd ("Ask anybody" read as a template the second time). A shop's door takes the key from whoever stands before it. Rain sends people home from the green, not from before a house. Two readers who know nothing find in ten seconds what ten suites do not.
+
+## 30 December: the road in every world, and three thanks that are things
+
+- **The road's matter** (`RoadCompany`): the way ahead is followed over the crossings to the nearest village by road (300 to 640 m); whoever sits there
+  sits before the next crossing where the road parts, so he comes by whichever way he takes.
+- **Things** (`week.gift` = {id, by, in, say}; `ValleyHamlets._thanks`, lane W's `TownSavedFor.give`): eleven_sheep.paid and .shorn a mantle,
+  night_hammer.fetched the smith's knife, no_driver.sent a bed for life next door. `give` stays beside it: the coin where the thing cannot be given.
+- **The JSON goes on by hand:** `tools/gen_ham.py` writes the state of 25 December.

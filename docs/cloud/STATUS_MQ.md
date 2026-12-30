@@ -7,7 +7,8 @@
 | --- | --- |
 | 1. `quests.director_strength` does nothing | **READY, taken by the lead for BATCH 11: `claude/cloud-mq-r29` = `afe494c33685fd9d0e57c3cc7257600783923740`** |
 | 2. the townspeople's wishes and pleas | **READY for BATCH 12: `claude/cloud-mq-wishes-r29` = `e24a186737a10024d225ca94c2f5998b9ad9ab56`**, on Z's 81699f956d (the repair join with PEOPLE's killing in it). It joins order 1 without a conflict (tried, not run together) |
-| 3. what lay unfinished from 25 December: the matter that meets him on the road | **WIP: `claude/cloud-mq-road-r29`**, on 6cde800646; N's silence after grave words is in the base, so the two halves are joined now. Its play runs |
+| 3. what lay unfinished from 25 December: the matter that meets him ON the road | plays to its end by keys on seeds 1, 2, 3 and 5: `claude/cloud-mq-road-r29` 2aef998b30, on Z's 2d2800f270. It is inside 4; READY is said there |
+| 4. one village matter of three thanks him with a thing (AUDIT_11, 6) | `claude/cloud-mq-gifts-r29` `ffa6461b0f` = 3 + W's fc1996c11d (`TownSavedFor.give`). Its last suites and the data gates run now |
 
 ### Order 2: what the townspeople are after (`mq/WISHES.md` on the branch)
 **What he meets.** On day 4 of every world I measured the board says that somebody of the town wants something and somebody else stops it: a captain's post, a bell, a hall for the sick, a field, a harvest. The one who wants it tells it in their own talk, the other one has a side as well, and there are three ways, each with its price on the row. His journal says whom to see, the pin goes with them. What he did stands in the town afterwards, to be looked at and read, and a week later one of the two has a word for him. Another one comes every two or three weeks, never more than two at once.
@@ -19,6 +20,15 @@
 **Red once, green since:** `test_town_dead` TD5 and TD6 (a townsman was after him and held the key); green three times after, twice on this branch.
 **Not run:** Windows, a card, the runners' list, the prehistoric theme by keys (its words are checked by the book), a journey of the owner's build opened with it.
 **For the PC to look at** (seed 11, metres from the town's middle): the bell by the wayside shrine (85.9, -16.1); the captains' bench in the yard (41.9, 23.9); the sick's bench by the back-lane cottage (-31.7, 32.3); the field's stones and the bench at the terraces (130.8, 48.0) and (128.7, 50.7); the watch's lamp at the east highroad (58.0, -1.0); Harl's mule behind the granary (21.3, -26.7), Vela's loom on the green (-4.4, -0.6), Tessa's wagon at the highroad (57.3, -3.7). The bell is the catalogue's `cracked_bell`; in the second theme it stands for a drum: both want a model of their own.
+
+
+### 3 and 4: what they are, and what was found (30 December, 04:20 UTC)
+**The road:** somebody of one village sits by the way to the next with a cradle and does not go on; he may walk along with them. **Found now:** a road is laid in pieces from crossing to crossing and only one piece was looked along, so on the way to Draunbrook in seed 1 nobody could ever be met. It is followed over its crossings now; on the way from home to each of the three villages somebody can be met in seeds 1, 2, 3, 5, 7 and 11. N's silence after grave words is joined with ours (AUDIT_11 row 1): the one who wrote speaks first and alone, through a save and a load too.
+**The things:** the smith's knife ("{smith}'s knife"), a mantle from the weaver or the shorn eleven, a bed for life at the inn of the village the cart was meant for. Where it cannot be given (he has that bed, no inn) it is the coin, with the words for the coin. The granary stays as it is. `test_hamlet_gifts` 6 of 6.
+**`test_pleas_left`** is green again: he greets at a later hour, when people are out of doors.
+**Red by chance, not ours:** `test_n_waking_e2e` "rob was lived" (90 nights without a robber): on Z's 2d2800f270 alone once green, once red; on ours the same.
+**`hamlets/matters.json` is edited by hand from here on;** `mq/tools/gen_ham.py` would take the things out again.
+**To settle when both go in:** `docs/SAVES.md` is touched by the wishes and by the road, two rows beside each other: keep both.
 
 ### Order 1: the setting was half dead
 **What was wrong.** "Off" did something, but only for a man who works the board empty: one open notice at home, however old, counted as "something is going on", so the director waited for weeks. And gentle, normal and insistent were one and the same in every world I measured (seeds 1 and 5, 60 days): only the daily limit was scaled, and that was never reached.
