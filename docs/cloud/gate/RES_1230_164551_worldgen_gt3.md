@@ -1,7 +1,7 @@
-# Result 1230_164551_worldgen_gt3 (part, 5 to come, 17:39 UTC, by GT3)
+# Result 1230_164551_worldgen_gt3 (part, 4 to come, 17:42 UTC, by GT3)
 - branch: claude/prod-worldgen-five-try1 @ 94544f55e; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_n_city_day, test_quarter_edge_places, test_region_pages, test_settlement_dress, test_settlement_voice.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_n_city_day, test_quarter_edge_places, test_region_pages, test_settlement_dress.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 (row MY_STRAY_FILE_not_the_commit) **test_every_script_loads, first run: red by my fault, not the commit's.** A script of mine (zz_gt3_falls_solve.gd) lay in the tree from an earlier request on the slopes. It is out; the row `.again` is the commit's verdict.
 
@@ -97,7 +97,7 @@ Same count and same places as in GT11's run of 1230_162503; GT11's planted "a we
 
 **test_quarters: one row red,** seed 1 hamlet_9: "its middle is a smith_stock, not its forge_yard". The two of seed 3 that were red in 1230_162503 (hamlet_3, hamlet_5) are green here.
 
-4 pass, 4 not; SCRIPT ERROR lines 1; leaks at exit: none
+5 pass, 4 not; SCRIPT ERROR lines 1; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -108,6 +108,7 @@ Same count and same places as in GT11's run of 1230_162503; GT11's planted "a we
 | test_settlement_looks | PASS | 279 | 3.2 | 2 |
 | test_settlement_placement | **red** | 294 | 3.3 | 1 |
 | test_settlement_services | PASS | 186 | 3.3 | 2 |
+| test_settlement_voice | PASS | 186 | 3.2 | 1 |
 | test_who_stands_where_seeds_1_2_3_4 | **red** | 228 | 3.2 | 1 |
 
 MY_STRAY_FILE_not_the_commit:
