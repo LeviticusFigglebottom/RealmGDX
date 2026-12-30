@@ -14,6 +14,8 @@ Base: `origin/claude/one` `ad69750d3`. Headless Linux only; any render is `llvmp
 
 **25 Dec 20:15 UTC, new session, started; this one carries on.** The lead's decisions of 20:08 UTC. (1) mud later, sleet and thaw by name: `claude/cloud-we-mud`, on batch 10 as named (2671836802) with `cloud-we-underfoot` 759e5e061 in it. (2) the day's length by the season: `claude/cloud-we-daylight`, the list of readers first, `we/daylight.md`. If another WE session is awake: please write it here and start nothing.
 
+**30 Dec 10:30 UTC, new session, started; this one carries on.** The lead's order of 30 December: weather one can read from afar. Branch: `claude/cloud-we-afar`, on `cloud-z-r29` 297a483dfb. If another WE session is awake: please write it here and start nothing.
+
 ## HANDOFF 25 Dec, 21:00 UTC: FINISH AND PAUSE (newest; for a new session on another account, read this one first)
 | Piece | Branch, sha | Base | State |
 |---|---|---|---|
