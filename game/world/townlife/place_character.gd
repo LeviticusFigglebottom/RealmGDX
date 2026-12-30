@@ -15,7 +15,8 @@ const SLOTS: Array[String] = ["niche", "form", "landmark", "custom", "trait", "s
 const K_CUSTOM := 0x7B40
 const K_WHO := 0x7B41
 
-## Planted faults (tests): "alike" asks nobody what is taken; "bare" gives no place a custom.
+## Planted faults (tests): "alike" asks nobody what is taken; "bare" gives no place a custom; "far" asks
+## nobody where they live.
 static var planted := ""
 
 
@@ -157,18 +158,25 @@ static func _custom(p: Dictionary, seed_v: int, c: Dictionary, used: Dictionary)
 		_take(c, used, "custom", best)
 
 
-## Who keeps it: at most `crowd` residents of the cast, those without a house of business to mind first. The same ones every day.
+## Who keeps it: at most `crowd` residents of the cast who mind no house of business, those who live nearest to where they come together
+## (the clock runs on while they walk: from the edge of a city nobody is there within the hour), whoever has work elsewhere after those
+## without. The same ones every day.
 static func keepers_of(row: Dictionary, p: Dictionary, seed_v: int) -> Array:
 	var busy := {}
 	for b: Dictionary in p["businesses"]:
 		for s: Variant in b.get("staff", []):
 			busy[String((s as Dictionary).get("name", ""))] = true
 		busy[String(b.get("keeper", ""))] = true
+	var at := spot(row, p["rec"])
+	var homes := {}
+	for hb: Dictionary in p["rec"].get("buildings", []):
+		homes[String(hb["id"])] = (hb.get("door", hb["pos"]) as Vector2).distance_to(at)
 	var rows: Array = []
 	for r: Dictionary in (p["cast"] as Dictionary).get("residents", []):
 		if not String(r.get("age_band", "")) in (row["who"] as Array) or r.has("watch") or r.has("visitor") or busy.has(String(r["name"])):
 			continue
-		rows.append([int(String(r.get("work", "")) != ""), int(RealmRng.hash_string("custom|%d|%s" % [seed_v, r["id"]]) & 0x7fffffff), String(r["id"])])
+		var far := float(homes.get(String(r.get("home", "")), 999.0)) + (rule("works_m") if String(r.get("work", "")) != "" else 0.0)
+		rows.append([int(far / 10.0) if planted != "far" else 0, int(RealmRng.hash_string("custom|%d|%s" % [seed_v, r["id"]]) & 0x7fffffff), String(r["id"])])
 	rows.sort()
 	return rows.slice(0, int(rule("crowd"))).map(func(x: Array) -> String: return x[2])
 

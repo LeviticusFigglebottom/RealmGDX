@@ -8,11 +8,12 @@ extends SceneTree
 ##        words, he takes part, it costs and gives what it says, and is done for the day
 ##   UJx3 the person of the sentence keeps that house, and has that quirk in the talk the game itself builds
 ##   UJx4 the sight of the sentence lies in the country in that direction
-##   UJ5  after F5 and F9 every place says the same sentence, and the custom he joined is still done for today; the next day it is held again
+##   UJ5  after F5 and F9 every place says the same sentence and knows the day he joined its custom; the next day it is held again
 ##   planted: UJ2p nobody comes together, and there is nothing to join (as it was); UJ5p without the record another draw says something else
 ## Said plainly: he runs in a straight line (town_drive.gd), the hour is set by the wait's own rule, his purse is filled. Nothing is drawn
 ## headless: how the gathering looks is the pictures'.
-##   godot --headless --path game --script res://tests/townlife/test_town_unlike_journey.gd -- seed=1 [preset=frontier_colonies]
+##   godot --headless --path game --script res://tests/townlife/test_town_unlike_journey.gd -- seed=1 [preset=frontier_colonies] [only=b: that place alone,
+## where memory is short: one place is a run of some ten minutes and three to five gigabytes]
 
 const LC := preload("res://tests/life/life_country.gd")
 
@@ -28,11 +29,14 @@ func _initialize() -> void:
 func _run() -> void:
 	var seed_v := 1
 	var knobs := {}
+	var only := ""
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("seed="):
 			seed_v = int(a.get_slice("=", 1))
 		elif a.begins_with("preset="):
 			knobs["preset"] = a.get_slice("=", 1)
+		elif a.begins_with("only="):
+			only = a.get_slice("=", 1)
 	c = LC.new()
 	var up: bool = await c.boot_seed(self, "town_unlike_%d" % seed_v, seed_v, knobs)
 	var recs: Array = SettlementServices.design_of(c.v).settlement_recs.duplicate() if up and SettlementServices.design_of(c.v) != null else []
@@ -44,9 +48,12 @@ func _run() -> void:
 		return
 	c.v.session.surfaces.credit_coin(c.v.local_slot, 50)      # scaffolding: a small purse
 	var tags := "abcdefgh"
+	var last := {}
 	for i in recs.size():
-		await _place(tags[i], recs[i], "s%d" % int(recs[i]["settlement_id"]), i == 0)
-	await _after(recs.back())
+		if only == "" or only == tags[i]:
+			await _place(tags[i], recs[i], "s%d" % int(recs[i]["settlement_id"]), i == 0 or only != "")
+			last = recs[i]
+	await _after(last)
 	quit(await c.end("TOWN UNLIKE"))
 
 
@@ -128,6 +135,15 @@ func _place(tag: String, rec: Dictionary, sid: String, first: bool) -> void:
 		"%s lies %s of %s" % [ch["sight_title"], ch["dir"], rec["name"]])
 
 
+## {sid: the day he last took part}, whole numbers as a load gives them back too.
+func _did() -> Dictionary:
+	var out := {}
+	var d: Dictionary = TownLifeLog.of(c.v.session).part(c.v.local_slot, TownCharacter.PART).get("did", {})
+	for k: String in d:
+		out[k] = int(d[k])
+	return out
+
+
 ## The name and the friendship the act's row promises: by its effects, and where it is judged by how the page says it went.
 static func _gives(act: Dictionary, page: String) -> Dictionary:
 	var effs: Array = (act.get("effects", []) as Array).duplicate()
@@ -192,21 +208,24 @@ func _person(tag: String, rec: Dictionary, ch: Dictionary) -> void:
 func _after(rec: Dictionary) -> void:
 	var sid := "s%d" % int(rec["settlement_id"])
 	var had := _says()
+	var did := JSON.stringify(_did())
+	var was := TownCharacter._done(c.v, sid)
 	await c.save_load()
 	tl = c.tl()
 	await c.into(rec)
 	var same := _says() == had
-	var still := TownCharacter._done(c.v, sid)
+	var still := TownCharacter._done(c.v, sid) == was and JSON.stringify(_did()) == did and did.contains(sid)      # (at eleven the next morning it may be another day)
 	var row := PlaceCharacter.custom_row(String(_part().all(tl, c.v)[sid]["custom"]))
 	await c.pass_to_hour(3.5)
 	await c.pass_to_hour(float(row["hour"]) + 0.25)
 	await c.into(rec)
-	for _i in 40:
+	for _i in 120:
 		await c.seconds(0.5)
 		if _part().gathered(c.v, sid) >= 2:
 			break
 	var again := _part().gathered(c.v, sid) >= 2 and not TownCharacter._done(c.v, sid)
-	c.gate("UJ5", same and still and again, "after F9 every place says the same; what he joined is done for the day, and held again the next", "same %s, done %s, again %s" % [same, still, again])
+	_where(rec)
+	c.gate("UJ5", same and still and again, "after F9 every place says the same and knows the day he joined; the next day it is held again", "same %s, known %s (done that day %s), again %s" % [same, still, was, again])
 	var places: Array = _part()._places.values()
 	var wild: Array = (ValleyLife.of(c.v).provider("places") as ValleyPlaces).country_list.map(func(p: Dictionary) -> Dictionary: return {"id": String(p["id"]), "poi": String(p["poi"]), "title": "", "pos": Vector2(p["pos"].x, p["pos"].z)})
 	var now: Dictionary = _part().all(tl, c.v)

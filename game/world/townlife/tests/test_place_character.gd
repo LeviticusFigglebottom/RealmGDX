@@ -4,7 +4,7 @@ extends SceneTree
 ##   PC1  no place of any size lacks its niche, form, landmark, custom, person or sight; no two of a country share landmark, custom, trait or
 ##        sight; no two of a size have niche and form alike           planted: "alike", nobody asks what is taken; "bare", places without a custom
 ##   PC2  what is said is there: the person lives there and keeps that house, and has that quirk in the talk the game builds; the thing they
-##        gather at stands on the square, at least four come, and all of them live there; the sight stands in that direction, within reach
+##        gather at stands on the square, at least four come who live within 90 m of it   (planted: "far"); the sight stands in that direction, within reach
 ##   PC3  one sentence, no longer than 340 letters, no brace, in every place another
 ##   PC4  the same whoever asks first; what a journey had it keeps when the seed's say, the houses and the country's places turn, and only
 ##        what is gone is chosen anew                                 planted: without the record it changes
@@ -38,7 +38,7 @@ func _run() -> void:
 	var words: Array = []
 	var turned: Array = []
 	var touched: Array = []
-	var caught := {"alike": 0, "bare": 0, "forgot": 0}
+	var caught := {"alike": 0, "bare": 0, "forgot": 0, "far": 0}
 	var countries := 0
 	var many := 0
 	var places := 0
@@ -63,6 +63,10 @@ func _run() -> void:
 			caught["alike"] += int(not PlaceCharacter.faults(c.characters()).is_empty())
 			PlaceCharacter.planted = "bare"
 			caught["bare"] += int(PlaceCharacter.faults(c.characters()).any(func(f: Array) -> bool: return f[0] == "no custom"))
+			PlaceCharacter.planted = "far"
+			for p0: Dictionary in c.places:
+				var row0 := PlaceCharacter.custom_row(String(all[p0["sid"]]["custom"]))
+				caught["far"] += int(not row0.is_empty() and _near(p0, row0, PlaceCharacter.hours_of(row0, p0, c.world_seed)) < 4)
 			PlaceCharacter.planted = ""
 			var said := {}
 			for p: Dictionary in c.places:
@@ -81,7 +85,7 @@ func _run() -> void:
 			await process_frame
 	_ok("PC1", bad.is_empty() and countries > 0, "%d places of %d countries, none alike and none without" % [places, countries], str(bad))
 	_ok("PC1p", caught["alike"] >= many and caught["bare"] == countries, "planted: asked of nobody, %d of the %d countries with more than one place have two alike; %d have a place without a custom" % [caught["alike"], many, caught["bare"]])
-	_ok("PC2", untrue.is_empty(), "everything said is there", str(untrue))
+	_ok("PC2", untrue.is_empty() and caught["far"] > 0, "everything said is there, and who keeps a custom lives near it (planted: asked nobody where they live, %d places have too few)" % caught["far"], str(untrue))
 	_ok("PC3", words.is_empty(), "one sentence a place, the longest of %d letters" % longest, str(words))
 	_ok("PC4", turned.is_empty() and caught["forgot"] > 0, "kept, whoever asks first and whatever turns (planted: without the record %d countries change)" % caught["forgot"], str(turned))
 	_ok("PC5", touched.is_empty(), "the country's plan is as it was", str(touched))
@@ -108,12 +112,24 @@ func _untrue(c: RefCounted, p: Dictionary, ch: Dictionary) -> Array:
 	var who := PlaceCharacter.hours_of(row, p, c.world_seed) if not row.is_empty() else {}
 	if who.size() < 4 or not who.keys().all(func(k: String) -> bool: return folk.has(k)):
 		out.append("%d keep %s" % [who.size(), ch["custom"]])
+	elif _near(p, row, who) < 4:
+		out.append("only %d of those who keep %s live near enough" % [_near(p, row, who), ch["custom"]])
 	elif bool(row.get("needs_piece", false)) and not (rec["centre_pieces"] as Array).any(func(x: Dictionary) -> bool: return String(x["type"]) in (row["at"] as Array)):
 		out.append("no %s here" % str(row["at"]))
 	var site: Array = c.sights.filter(func(w: Dictionary) -> bool: return w["id"] == ch["sight"])
 	if site.is_empty() or (site[0]["pos"] as Vector2).distance_to(rec["pos"]) > PlaceCharacter.rule("near_m") or SettlementVoice._dir((site[0]["pos"] as Vector2) - (rec["pos"] as Vector2)) != ch["dir"] or site[0]["poi"] != ch["poi"]:
 		out.append("no sight %s" % ch["sight"])
 	return out
+
+
+## How many of `who` live within 90 m of where they come together: so far somebody walks within the hour.
+static func _near(p: Dictionary, row: Dictionary, who: Dictionary) -> int:
+	var at := PlaceCharacter.spot(row, p["rec"])
+	var n := 0
+	for r: Dictionary in p["cast"]["residents"]:
+		if who.has(String(r["id"])):
+			n += int((p["rec"]["buildings"] as Array).any(func(b: Dictionary) -> bool: return String(b["id"]) == String(r["home"]) and (b["door"] as Vector2).distance_to(at) < 90.0))
+	return n
 
 
 static func _had(all: Dictionary) -> Dictionary:
