@@ -163,6 +163,8 @@ static func grow(t: StringName, seed_v: int, ctx: Dictionary) -> Dictionary:
 		meta["uses"] = f.uses
 	if not f.board.is_empty():
 		meta["sign"] = [int(f.board[0]), int(f.board[1]) + gy, int(f.board[2])]
+	if int(ctx.get("grain", 0)) > 0:
+		WallGrain.work(f.vol, f.pal)
 	return {"vol": f.vol, "meta": meta}
 
 

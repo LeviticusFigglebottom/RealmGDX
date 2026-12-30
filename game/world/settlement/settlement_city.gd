@@ -727,6 +727,8 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 	b.style = {"culture": culture, "biome": String(hm.get("biome", "")), "wealth": wealth}
 	if design.country_rev >= RegionSwitch.GROUNDED:
 		b.style["eaves"] = 1
+	if design.country_rev >= RegionSwitch.QUARTERED:
+		b.style["grain"] = 1
 	cx.lap("ready")
 	# ---- what it holds: the plan's works, the trade's, a landmark, an inn; and its homes.
 	var pwork: Array = SettlementPlanner.plan_work(cplan, r) if not cplan.is_empty() else []

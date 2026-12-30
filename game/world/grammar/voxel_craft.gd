@@ -636,6 +636,8 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 				meta["door_n"] = [dn.x, dn.y, dn.z]       # the door's outward facing (SettlementDoors); read by nothing else
 		if ctx.has("home"):
 			_look_round_forge(vol, res, meta)
+		if int(ctx.get("grain", 0)) > 0:
+			WallGrain.work(vol, res["palette"])
 		return {"vol": vol, "meta": meta}
 	var cctx := {culture = String(culture), biome = String(biome)}
 	if ctx.has("wealth"):
@@ -689,6 +691,8 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 			if on == &"g" and (what == &"hearth" or what == &"stair_foot" or String(what).begins_with("bed")):
 				uses.append([String(u.kind), (u.at as Array).map(func(q: Vector2i) -> Array: return [q.x, q.y])])
 		meta2["uses"] = uses
+	if int(ctx.get("grain", 0)) > 0:
+		WallGrain.work(pf.vol, (pf.c as CottageBuilder).pal)
 	return {"vol": pf.vol, "meta": meta2}
 
 
