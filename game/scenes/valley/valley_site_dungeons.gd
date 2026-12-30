@@ -165,7 +165,7 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 		DungeonBestiary.warm(fielded.roster)       # the first sight of a species builds its model: 2.3 s in the frame
 		for cz in range(0, sz.z, VIS_CHUNK):
 			for cx in range(0, sz.x, VIS_CHUNK):
-				meshes.append(vis_mesh(vol, Vector2i(cx, cz), off, null, rounds, shell.get(Vector2i(cx, cz), [])))
+				meshes.append(vis_mesh(vol, Vector2i(cx, cz), off, null, rounds, shell.get(Vector2i(cx, cz), {})))
 		SiteFine.show_again(built, under)
 		_lap(ms, "meshes")
 		for f: RefCounted in built.get("fine", []):
@@ -214,9 +214,10 @@ static func _lap(ms: Dictionary, what: String) -> void:
 ## The drawn piece of the level whose first column is `at` (VIS_CHUNK a side), null when it is empty. What sways (roots, moss,
 ## webs) is one surface with the stone: indoors both wear the same material (_dress_mesh), and each piece was drawn in two calls.
 ## With `glows` given, what glows goes there instead of into the piece (glow_piece).
-static func vis_mesh(vol: VoxelVolume, at: Vector2i, off: Vector3, glows: MeshKit.Batch = null, rounds: Array[PackedVector4Array] = [], worked: Array = []) -> ArrayMesh:
+static func vis_mesh(vol: VoxelVolume, at: Vector2i, off: Vector3, glows: MeshKit.Batch = null, rounds: Array[PackedVector4Array] = [], worked: Dictionary = {}) -> ArrayMesh:
 	var sz := vol.get_size()
 	var bt := MeshKit.Batch.new()
+	var took := SiteShell.hide(vol, worked)
 	var recs: Array = vol.mesh_surfaces(at, Vector2i(mini(sz.x, at.x + VIS_CHUNK), mini(sz.z, at.y + VIS_CHUNK)), S, off, true)
 	var near: Array[PackedVector4Array] = []               # most pieces hold no stretch of a round wall
 	var at0 := (Vector2(at) + Vector2(off.x, off.z)) * S
@@ -227,8 +228,9 @@ static func vis_mesh(vol: VoxelVolume, at: Vector2i, off: Vector3, glows: MeshKi
 		if not near.is_empty():
 			_even_ring(rec[0] as Array, vol, off, near)
 		bt.add_arrays(rec[0] as Array, Transform3D.IDENTITY, bool(rec[1]))
-	if not worked.is_empty():                             # the shell drawn over it (SiteShell)
-		bt.add_arrays(worked, Transform3D.IDENTITY)
+	SiteShell.show_again(vol, took)
+	if not (worked.get("arrays", []) as Array).is_empty():       # the stones laid in their place (SiteShell)
+		bt.add_arrays(worked.arrays as Array, Transform3D.IDENTITY)
 	if is_instance_valid(glows):
 		bt.move_glow_to(glows)
 	return _named_mesh(bt)
@@ -1619,7 +1621,7 @@ func _rebuild_chunks(slot: int, chunks: Array) -> void:
 		var i := v.y * vis_row + v.x
 		var mi := vis.get_node_or_null(NodePath("Vis_%d" % i)) as MeshInstance3D
 		var under := SiteFine.hide(st.built, Rect2i(v * VIS_CHUNK, Vector2i.ONE * VIS_CHUNK).grow(2))
-		var m := vis_mesh(vol, v * VIS_CHUNK, off, null, rounds_of(st.built, off), ((st.built as Dictionary).get("shell", {}) as Dictionary).get(v * VIS_CHUNK, []))
+		var m := vis_mesh(vol, v * VIS_CHUNK, off, null, rounds_of(st.built, off), ((st.built as Dictionary).get("shell", {}) as Dictionary).get(v * VIS_CHUNK, {}))
 		SiteFine.show_again(st.built, under)
 		if m == null:
 			if mi != null:
