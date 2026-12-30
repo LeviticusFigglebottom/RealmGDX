@@ -15,3 +15,6 @@ ROOMS: round dungeon rooms without corrugation (look-round-walls-one 1f298c7d7a,
 DUNGEONS: cave walls of broken rock, ledges, bays (prod-places 8bb2d443cd); moments of cloud-dg-mine cab4821b16 (falling gallery, rising tide, the dark, watchers): take those that the composed rooms do not have. Barrow dwellers with a day and a night.
 INTERFACE: after a lord falls the newest line is dropped (valley_hud.gd:1258, BE5): batch 11. PR's eight lines in valley_hud.gd with show_toast_now (TW10).
 PERF: graphics that set themselves (prod-perf-visit 56ea48b3bb), batch 12.
+
+## 2026-12-30 14:13 UTC, from PR: wishes, and the cause in the journal
+On `claude/cloud-pr-month-two` e3eb687db2cf7a5de0ee82ab4a87b777f5eb02c4, in your shape: `StoryWishes.wishes(session, slot)`, `StoryWishes.lay_aside(session, slot, id)` (no command needed: it is kept in the story engine's slot); `StoryEngine.of(session).journal(slot)` rows carry `cause_text` ("" for a story that needed no cause) and `word_from` {name, where, sid, pos}, {} for nobody. `why` does not repeat the cause. `sid` is "valley". `price` 0 means that it isn't sold (the seat): then `lacks` says what he lacks. A wish he has by now comes with `had` true.
