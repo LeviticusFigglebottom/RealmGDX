@@ -1161,10 +1161,11 @@ static func culture_rules(r: Dictionary, culture: String, tier := "") -> Diction
 	var tc: Dictionary = r.get("town_cultures", {})
 	var out: Dictionary = (tc.get("default", {}) as Dictionary).duplicate(true)
 	out.merge(tc.get(culture, {}) as Dictionary, true)
-	var order: Array = (r["tiers"] as Dictionary)["order"] if out.has("swap_from") and tier != "" else []
-	for t: String in order:
-		if order.find(t) <= order.find(tier) and (out["swap_from"] as Dictionary).has(t):
-			out["swap"] = (out.get("swap", {}) as Dictionary).merged(out["swap_from"][t], true)
+	for what: String in ["swap", "wall_swap"]:
+		var order: Array = (r["tiers"] as Dictionary)["order"] if out.has(what + "_from") and tier != "" else []
+		for t: String in order:
+			if order.find(t) <= order.find(tier) and (out[what + "_from"] as Dictionary).has(t):
+				out[what] = (out.get(what, {}) as Dictionary).merged(out[what + "_from"][t], true)
 	return out
 
 
@@ -2484,7 +2485,8 @@ class Build:
 			run_half: Array = [], at_y: Variant = null, ring_y: Variant = null) -> bool:
 		if type == "":
 			return false
-		type = String((cr.get("wall_swap", {}) as Dictionary).get(type, type))      # a people's own wall, gate and tower
+		var own: Dictionary = cr.get("wall_swap", {})                               # a people's own wall, gate ("palisade:town") and tower
+		type = String(own.get(type + ":" + variant, own.get(type, type)))
 		var cx := g.cx
 		var fp: Array = [0.9, 0.9] if CultureProps.has(type) else run_half if not run_half.is_empty() else (r["footprints"] as Dictionary).get(type, [4.0, 3.0])
 		var h := Vector2(float(fp[0]) * sx, float(fp[1]))

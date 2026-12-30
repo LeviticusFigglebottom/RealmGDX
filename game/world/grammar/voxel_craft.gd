@@ -470,6 +470,10 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 	var kn := StringName(kind)
 	if ThemeTown.is_theme_type(kind):
 		return ThemeTown.grow(kind, seed_v)            # B5: one of the active theme's own building types
+	if PeopleWalls.has(kn):
+		return PeopleWalls.raise(kn, seed_v, ctx)      # a people's town wall
+	if PeopleHalls.has(kn):
+		return PeopleHalls.raise(kn, seed_v, ctx)      # where a people decides
 	if CultureForms.has_type(kn):
 		return CultureForms.grow(kn, seed_v, ctx)      # a people's own building (docs/CULTURES.md 7.4)
 	var civic := civic_builder(kn)

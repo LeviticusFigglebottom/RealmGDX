@@ -329,5 +329,16 @@
    "cloth": {"base": 0.4, "fit": {"open": 0.6, "relief": 0.15}},
    "trade": {"base": 0.35, "fit": {"roads": 1.7}}
   }
- }
+ },
+  "town_cultures": {
+   "hearthfolk": {"wall_swap_from": {"town": {"curtain_wall": "wall_hearthfolk", "gatehouse": "gate_hearthfolk", "wall_tower": "tower_hearthfolk"}}, "swap_from": {"town": {"council_hall": "council_hearthfolk", "moot_hall": "council_hearthfolk"}}},
+   "fjordfolk": {"wall_swap_from": {"town": {"curtain_wall": "wall_fjordfolk", "gatehouse": "gate_fjordfolk", "wall_tower": "tower_fjordfolk", "palisade": "wall_fjordfolk", "palisade:town": "gate_fjordfolk", "wall_post": "tower_fjordfolk"}}},
+   "clanfolk": {"wall_swap_from": {"town": {"curtain_wall": "wall_clanfolk", "gatehouse": "gate_clanfolk", "wall_tower": "tower_clanfolk"}}},
+   "fenfolk": {"wall_swap_from": {"town": {"curtain_wall": "wall_fenfolk", "gatehouse": "gate_fenfolk", "wall_tower": "tower_fenfolk", "palisade": "wall_fenfolk", "palisade:town": "gate_fenfolk", "wall_post": "tower_fenfolk"}}},
+   "wellfolk": {"wall_swap_from": {"town": {"curtain_wall": "wall_wellfolk", "gatehouse": "gate_wellfolk", "wall_tower": "tower_wellfolk"}}},
+   "steppe_riders": {"wall_swap_from": {"town": {"curtain_wall": "wall_steppe", "gatehouse": "gate_steppe", "wall_tower": "tower_steppe", "palisade": "wall_steppe", "palisade:town": "gate_steppe", "wall_post": "tower_steppe"}}, "swap_from": {"town": {"council_hall": "council_steppe", "moot_hall": "council_steppe"}}},
+   "canopy_kin": {"wall_swap_from": {"town": {"curtain_wall": "wall_canopy", "gatehouse": "gate_canopy", "wall_tower": "tower_canopy", "palisade": "wall_canopy", "palisade:town": "gate_canopy", "wall_post": "tower_canopy"}}},
+   "hedgefolk": {"wall_swap_from": {"town": {"curtain_wall": "wall_hedgefolk", "gatehouse": "gate_hedgefolk", "wall_tower": "tower_hedgefolk", "palisade": "wall_hedgefolk", "palisade:town": "gate_hedgefolk", "wall_post": "tower_hedgefolk"}}},
+   "forgefolk": {"wall_swap_from": {"town": {"curtain_wall": "wall_forgefolk", "gatehouse": "gate_forgefolk", "wall_tower": "tower_forgefolk"}}}
+  }
 }
