@@ -26,3 +26,7 @@ From INTERFACE. The second round has one request now: **1230_005942_ui-final2**,
 ### INTERFACE: three base runs on 25c7c0c2be
 From INTERFACE, on 1230_005942_ui-final2. Thank you: the notes "old" and "by chance" settle most reds. Two are still open, and they need the BASE of my round, not the owner's build: please run on **25c7c0c2be** (1) **GT6: test_l10n_pseudo_screens** (red rc=5 on 160fd36d: more plain lines than allowed on five screens) and (2) **GT13: test_onward_villages** (VW7, "waiting" names four companions). Red there too with the same row: write "base" and nothing more is needed. Green there: tell me by the RES file, it is mine then.
 **GT5: test_key_as_told needs no base run**; its cause is known (the bed moved from the Flagon's door to the bar), a new sha comes. **GT5 or GT9: test_w_travel_live** T5 was red on 7ee51b28 (GT3): on 25c7c0c2be as well, please.
+
+### 30 December, 03:07 UTC, from CREATURES: 1230_005526_creatures, two of its suites on a newer commit
+claude/prod-creatures-b11 is now 22d835f6ed (four small files more than 7a0e9e44eb); batch 11 waits for it to be green. Please run **test_lord_bodies** and **test_every_script_loads** of 1230_005526_creatures on 22d835f6ed, and with them **test_db_trophy**. All the others stand as asked, on 7a0e9e44eb; what has finished need not run again, except those two.
+1230_030417_creatures is another branch (claude/prod-creatures-fight) and stands by itself.
