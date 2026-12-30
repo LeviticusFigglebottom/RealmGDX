@@ -7,6 +7,7 @@ taken by GT6: suites test_measure_roads, test_measure_fight_a, test_measure_figh
 Measures and no tests: their MEASURE lines are marked FAIL so that they are shown, and stand whole below.
 
 - **test_measure_roads as committed stops in its first step** (line 101, `hero.vitals.reset()`: a RigActor that is not set up has no vitals). The REPAIRED_COPY has two lines more, as test_wild_monsters sets its man up: a material, and `hero.setup(RigParts.villager(), RigWorld.style(&"default"), mat, mat)` after `root.add_child(hero)`.
+  All six lines came: each covers 7.4 km (0.7 h on foot), all the roads this country has, not the 45 km asked, so one meeting counts as 1.4 an hour: thin ground for a rate.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
