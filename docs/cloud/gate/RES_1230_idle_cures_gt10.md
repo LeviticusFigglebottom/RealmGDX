@@ -4,18 +4,22 @@
 
 **Nobody asked for this; any request goes before it.** Cures for two tests that GT10 found at fault, tried in scratch copies on cloud-z-r29 29fac0fece; no file of the game or of the repository is changed. The lines stand here for Z or the lanes to take.
 
-1. `game/tests/pleas/test_pleas_play.gd` (and `_2`, which extends it): the first notice may be a chapter of a story. In `_play`, the line that picks the notice:
+**Both are proved, take them (07:42 UTC).** For Z, MQ (pleas) and QA or PEOPLE (first evening).
+
+1. `game/tests/pleas/test_pleas_play.gd` (and `_2`, which extends it): **7 of 7 in both** (red on 86ae59887d, 6cde800646 and 110e3c59 without it). The first notice may be a story's or a hamlet's; only a plea has a `situation_kind`. In `_play`, the line that picks the notice:
 ```
-if String(ch["id"]).begins_with("accept:") and not String(ch["id"]).begins_with("accept:story:") and bool(ch["enabled"]) and qid == "":
+if String(ch["id"]).begins_with("accept:") and String(ValleyPleas.quest(p.v.session, String(ch["id"]).trim_prefix("accept:")).get("situation_kind", "")) != "" and bool(ch["enabled"]) and qid == "":
 ```
-2. `game/tests/playtest3/test_first_evening_keys.gd`, in `_killing()`, right after `_face(man.global_position)`:
+2. `game/tests/playtest3/test_first_evening_keys.gd`: **15 of 15 six times running**; in two of the six he was floored first, the case that failed (3 of 10 runs were red without it). In `_killing()`, right after `_face(man.global_position)`:
 ```
 		if bool(man.call(&"is_down")):          # in a brawl a cut is for one who lies there only when he looks down at him
 			var mid := RigActor._middle_of(man as RigActor)
 			pc.cam_yaw = atan2(pc.actor.global_position.x - mid.x, pc.actor.global_position.z - mid.z)
 			pc.cam_pitch = atan2(mid.y - pc.actor.global_position.y - 1.6, Vector2(mid.x - pc.actor.global_position.x, mid.z - pc.actor.global_position.z).length())
 ```
-**Running now; do not take them before the verdicts below are in.**
+The rows test_gt10_pleas and test_gt10_pleas_2 without a tag, red below, were a first attempt (it left out story notices only and took a hamlet's); the rows with copy_kind are the cure.
+
+**Seen on the way, for UI or MQ to judge:** a notice and what it becomes have two names. He takes "Three nets in three nights" from the board; the pin on the map then says "Klaaven: Nets in the grass". "Who can open a barred door?" becomes "Aulus: The barred granary", "An answer has come from the capital" becomes "In Answer to Yours". The test lost its way by that; a player may too.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
