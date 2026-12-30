@@ -1,5 +1,8 @@
 # STATUS U (cloud lead U: roads that live, rumours, the map)
 
+## 30 December, 16:47 UTC: new U session (this one counts; kept true)
+**Started on the lead's order of 16:50 UTC.** Base: `claude/cloud-z-b11` 8a95bb499c with PEOPLE's `claude/prod-people-b11` 98edbccd38 merged on top. In order: (1) QA's letter of 16:18, the warden's breath; (2) "a killing counts everywhere", batch 12: first the half page to the lead, then the building. Branches: `claude/cloud-u-breath`, `claude/cloud-u-killing`. If an older U session still runs, it yields to this one.
+
 ## HANDOFF 30 Dec, 00:26 UTC (this one counts; begun 29 Dec)
 **(a) TO Z AND QA: READY, second, small: `claude/cloud-u-r29` df9fd419972e7b117a0f7d70515addbe592a7d16.** The first, 829fa50661, is in the join. After it: one game file (`valley_siege.gd`), its words, two optional fields in the save, tests and the film page. **No `chronicle/` change.** It merges with your 72b32358a7 without a conflict (tried, not run). For the join or for batch 11, as you like.
 - *What it does:* a town stormed, robbed and left was told as "The siege is lifted". The Chronicle writes a sack; the player is told so now, and it leaves a breach, a burnt house and bare stalls.
