@@ -2,8 +2,8 @@ extends SceneTree
 ## RigActor._work_free: who hangs between two faces too steep to stand on works himself out, and nobody climbs by it.
 ##   WF1 in a notch whose lip is no higher than a jump, player and townsman alike get out; planted, without it: held
 ##   WF2 out of a ring higher than a jump, out of a cleft that is shut all round, he does not get
-##   WF4 it never comes over one who has ground he could walk away on: pressed into a wall, a corner, a gap too narrow for him, standing
-##       on a rim or on a beam, jumping there or not, for six seconds. Planted: a man in a notch among them, over him it comes
+##   WF4 it never comes over one who has ground he could walk away on: pressed into a wall, a corner, a gap too narrow for him, at a
+##       doorpost, up a ledge, standing on a rim or on a beam, jumping there or not, for six seconds. Planted: a man in a notch among them, over him it comes
 ##   WF5 it is no way through: a wall a hand thick on the lip, a stride of ground behind it, a gate of bars: he stays before it.
 ##       Planted: the same notch without the wall, he stands on the ground behind
 ##   WF3 against the walls of the village, the falls' cliff, the gorge and three dungeons, pressed and jumping from three sides for
@@ -181,14 +181,19 @@ func _run() -> void:
 	_box(Vector3(8.1, 41.5, 3), Vector3(5, 3, 0.3))
 	_box(Vector3(12, 40.5, 0), Vector3(3, 1, 3))                       # a block to stand on the rim of
 	_box(Vector3(16, 40.9, 0), Vector3(0.2, 0.2, 6))                   # a beam
+	_box(Vector3(-12.05, 41.5, 3), Vector3(5, 3, 0.3))                 # a doorway of 0.9 m with a lintel
+	_box(Vector3(-6.15, 41.5, 3), Vector3(5, 3, 0.3))
+	_box(Vector3(-9.1, 42.5, 3), Vector3(0.9, 1.0, 0.3))
+	_box(Vector3(-15, 40.6, -8), Vector3(3, 1.2, 3))                   # a ledge he climbs with his hands
 	_notch(Vector3(0, 60, 0), 66.0, 0.6)
-	var spots := PackedVector3Array([Vector3(-4.6, 40.05, 1), Vector3(-4.6, 40.05, -4.6), Vector3(5.4, 40.05, 2.4), Vector3(10.45, 41.05, 0), Vector3(16, 41.05, 0), Vector3(0, 61.2, 0)])
-	var press := PackedVector3Array([Vector3.LEFT, Vector3(-1, 0, -1).normalized(), Vector3.BACK, Vector3.ZERO, Vector3.ZERO, Vector3.RIGHT])
+	var spots := PackedVector3Array([Vector3(-4.6, 40.05, 1), Vector3(-4.6, 40.05, -4.6), Vector3(5.4, 40.05, 2.4), Vector3(10.45, 41.05, 0), Vector3(16, 41.05, 0), Vector3(-9.4, 40.05, 2.4), Vector3(-15, 40.05, -5.9), Vector3(0, 61.2, 0)])
+	var press := PackedVector3Array([Vector3.LEFT, Vector3(-1, 0, -1).normalized(), Vector3.BACK, Vector3.ZERO, Vector3.ZERO, Vector3(-0.5, 0, 0.5).normalized(), Vector3.FORWARD, Vector3.RIGHT])
 	for player: bool in [true, false]:
 		var got: Array = await _go(spots, press, 360, player)
 		var n: PackedInt32Array = got[3]
-		_ok(n.slice(0, 5) == PackedInt32Array([0, 0, 0, 0, 0]), "WF4 %s: it comes over him so often at a wall, in a corner, before a gap, on a rim, on a beam: %s %s" % ["a player" if player else "a townsman", n.slice(0, 5), got[2] if n.slice(0, 5) != PackedInt32Array([0, 0, 0, 0, 0]) else ""])
-		_ok(n[5] > 0, "WF4 planted: in a notch it does, %d times" % n[5])
+		var never := n.slice(0, 7).count(0) == 7
+		_ok(never, "WF4 %s: it comes over him so often at a wall, in a corner, before a gap, on a rim, on a beam, at a doorpost, on a ledge he climbs: %s %s" % ["a player" if player else "a townsman", n.slice(0, 7), "" if never else str(got[2])])
+		_ok(n[7] > 0, "WF4 planted: in a notch it does, %d times" % n[7])
 	for c: Node in _host.get_children():
 		c.free()
 	# WF5: the lip of a notch, ground behind it, and between them nothing, a thin wall, a gate of bars
