@@ -1,4 +1,4 @@
-# Result 1230_sp-whole_gt5 (partial, 21:59 UTC, by GT5; 13 of 38)
+# Result 1230_sp-whole_gt5 (partial, 22:04 UTC, by GT5; 14 of 38)
 - SP's part 1 of 6 (INBOX_GT5, 18:05 UTC): the whole measure's key suites on the named sha. Requests and batch 11 go before it.
 - branch: claude/lead-r29-build @ e7710a3ffb (d972e8f90c with baked caches); Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -17,8 +17,9 @@
 | test_life_wanted | PASS | 203 | 4.5 | 0 | 1 |
 | test_town_council_hall | PASS | 219 | 4.6 | 0 | 0 |
 | test_small_crown | PASS | 653 | 4.8 | 0 | 0 |
+| test_dg_bot_e2e | PASS | 254 | 5.8 | 0 | 1 |
 
-Still to come: test_z_long_play_on_86ae5988, test_dg_bot_e2e, test_errands_walked, test_life_dungeon_defeat, test_n_time_e2e, test_plot_expose, test_sk_magic_places, test_take_over_lord, test_two_journeys, test_w_haggle_live, test_we_camp_journey, test_horse_river_country, test_life_captive, test_n_land_e2e, test_vault_journey, test_dg_works_e2e, test_life_sentence, test_n_share_e2e, test_sk_magic_foes, test_w_craft_live, test_war_is_named, test_life_bond, test_ws9_census_valley, test_db_history, test_w_brew_pays
+Still to come: test_z_long_play_on_86ae5988, test_errands_walked, test_life_dungeon_defeat, test_n_time_e2e, test_plot_expose, test_sk_magic_places, test_take_over_lord, test_two_journeys, test_w_haggle_live, test_we_camp_journey, test_horse_river_country, test_life_captive, test_n_land_e2e, test_vault_journey, test_dg_works_e2e, test_life_sentence, test_n_share_e2e, test_sk_magic_foes, test_w_craft_live, test_war_is_named, test_life_bond, test_ws9_census_valley, test_db_history, test_w_brew_pays
 
 
 ### test_life_thief_country: failing lines
