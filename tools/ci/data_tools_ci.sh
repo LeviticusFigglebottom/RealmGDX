@@ -310,6 +310,7 @@ gate "town_life --check (rules C01-C13, M01-M10, O01-O02, coverage floor)"      
 gate "dungeon_blueprints tests (planted faults B01-B10)"           pytest_suite tools/dungeon_blueprints/tests
 gate "dungeon_blueprints lint (programmes and room blueprints)"    $PY -I -B tools/dungeon_blueprints/blueprint_lint.py --root "$ROOT" --report "$OUT/dungeon_blueprints.md"
 gate "dungeon_loot tests (planted faults L01-L09)"                pytest_suite tools/dungeon_loot/tests
+gate "moment items (what the places' moments give is in the lists)"  $PY -I -B tools/moments/moment_items.py --check
 gate "dungeon_loot lint (no showers of junk; docs/cloud/db/LOOT.md)" $PY -I -B tools/dungeon_loot/loot_lint.py --root "$ROOT" --report "$OUT/dungeon_loot.md"
 gate "interior_blueprints tests (planted faults I01-I12)"          pytest_suite tools/interior_blueprints/tests
 gate "interior_blueprints --check (rules I01-I12, parity fixture)" $PY -I -B tools/interior_blueprints/interior_lint.py --check --json "$OUT/interior_blueprints.json"

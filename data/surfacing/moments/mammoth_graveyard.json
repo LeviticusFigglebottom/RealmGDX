@@ -1,0 +1,67 @@
+{
+ "doc": "They come by: he blows the hollow tusk between hours[0] and hours[1], and after call_s they come through, mps fast from far_m away, each `lag` metres behind the first and `off` metres to his one side or the other (herd: [species, lag, off, size]; the last of them is the one that stops). Whoever moves more than stir_m, or faster than stir_mps for a moment, is noticed: they look at him for look_s. The last one waits greet_s before him; in that time he can put out his hand, or not.",
+ "hours": [18.0, 6.0], "call_s": 3.0, "far_m": 22.0, "mps": 2.4, "stir_m": 0.5, "stir_mps": 0.9, "look_s": 3.0, "greet_s": 4.5, "step_s": 1.15,
+ "herd": [["mammoth", 0.0, 4.4, 1.05], ["mammoth", 5.0, -4.6, 0.95], ["mammoth", 9.5, 5.2, 1.0], ["mammoth_young", 12.5, 1.5, 0.8]],
+ "said": "People say that one of the tusks is worn smooth at the thin end, by mouths, and that whoever blows it after sundown had better know how to stand still.",
+ "words": {
+  "blow": "Set your mouth to the worn tusk", "hand": "Put out your hand",
+  "by_day": "You blow till your ears sing. A crow leaves. By daylight it is a tusk with a hole in it.",
+  "blown": "There is no sound. The pebbles on the ground jump, once, and lie differently. Then there is mist, and it comes up from the bones. Stand still.",
+  "come": "In the mist, as high as houses, somebody is on the way through. You are standing in the middle of it.",
+  "pass": "The ground gives and comes back at every step. One goes by so near that you smell wet wool, and does not look.",
+  "last": "The last one, a small one, stops before you. It is wondering what you are.",
+  "noticed": "You moved. They stop, all of them, and turn their heads, and look. And they are bones, and have been for a long time, and your eyebrows are white with frost."
+ },
+ "ends": [
+  {"id": "still", "title": "What you are",
+   "text": "You do not breathe. The tip of a trunk, damp, and as careful as a blind man's hand, goes over your forehead, your nose, your mouth, and takes its time about the ears. Then somebody ahead in the mist rumbles, as one calls a child in, and it runs. It runs like any child. On your collar hangs a tuft of red wool, and it is warm.",
+   "win": {"item": "red_wool", "count": 1, "boon": "ancestors_nod", "boon_days": 6},
+   "after": "Great tracks go right across the place, and one small set that stops, and goes on. No thaw takes them away.",
+   "heard": "My brother goes there for the ivory. He came home without his saw. He says that there are tracks now, and that they were warm, and that he's thinking of taking up fish."},
+  {"id": "hand", "title": "It takes your hand",
+   "text": "You put out your hand, flat, as to a foal. It is looked at. Then the trunk closes round it, quite firmly, and you are being taken along. You go three steps with them, four. Somebody ahead rumbles. You are let go. In your palm lies something it had been carrying about in its mouth, as they do, and it is a milk tusk.",
+   "win": {"item": "milk_tusk", "count": 1, "boon": "ancestors_nod", "boon_days": 6},
+   "after": "Great tracks go right across the place, and beside the smallest of them, for four steps, there are yours.",
+   "heard": "There's tracks up at the bones, like cartwheels, and a man's beside them. For four steps. The whole inn has been out to look where he went after that."}
+ ],
+ "tales": [
+  {},
+  {"said": "People say that the herd went through there long ago, and that one of them had stayed behind to see to something, and has been walking after them ever since.",
+   "herd": [["mammoth", 6.0, 3.0, 1.25]],
+   "words": {
+    "hand": "Point the way that they went",
+    "come": "In the mist somebody is coming, alone, as high as a house. He walks like one who has been told that it is not far now.",
+    "pass": "The ground gives and comes back at every step, and there is a long time between the steps.",
+    "last": "He stops before you. He is very old, and he lowers his head until one eye is level with yours. He is asking something, in the only manner that he has.",
+    "noticed": "You moved. He draws himself up, and looks, without reproach. And he is bones, and you have frost in your eyebrows, and he has still not been told."},
+   "ends": {
+    "still": {"title": "He asks the way",
+     "text": "You stand, and he reads you. He draws in the air at your coat, your hands, the tusk you have blown, from which somebody of his has just called; and he swings his head round and has it, and is off. You would not have thought that something of that size could hurry for joy. There is red wool on the tusk, and it is warm.",
+     "after": "One set of tracks goes right across the place, as wide as cartwheels. At first they are close together. Then they are not.",
+     "heard": "My gran heard one of them go by, in the night, she says. In a hurry. She's ninety, and she sat up and said: well, at last."},
+    "hand": {"title": "You point",
+     "text": "You lift your arm and point, over the bones, to where the ground is trodden down in a road that nobody uses. He looks along your arm like a gunner. Then he lays something in front of your boots, politely, since one pays for such things, and goes, and goes faster. For a while the pebbles jump. Then, from very far off, they jump all at once.",
+     "after": "One set of tracks goes right across the place, as wide as cartwheels, and by it stand yours, and one can see which way you pointed.",
+     "heard": "It thundered in the night with the stars out, a whole herd of thunder. And then one more, coming up behind. I don't know why I should be glad about it."}}},
+  {"said": "People say that there were hunters who lived from them, and who asked their pardon every time, and that they are all still about, the ones and the others.",
+   "hunters": 1,
+   "words": {
+    "hand": "Lift your hand",
+    "come": "First come people, on foot, in skins, without a sound. They see you. One of them lifts a hand, and lays a finger on his lips. Behind them it is as high as houses.",
+    "last": "Last of all comes a small one, and it stops before you. By its side stand the hunters, and wait to see what you will do.",
+    "noticed": "You moved. They all stop, those on four feet and those on two, and look at you, and one of the hunters shakes his head. And they are bones, and your eyebrows are white with frost."},
+   "ends": {
+    "still": {"title": "Nobody hunts tonight",
+     "text": "You stand. The small one goes over your face with its trunk, and sneezes, and is gone. The hunter who had lifted his hand looks after it for a long time. Then he looks at you, touches his chest and points to the ground, here, as if to say: we as well. The mist lies down. On your collar hangs a tuft of red wool, and it is warm.",
+     "after": "Great tracks go right across the place, and between them, light as leaves, the feet of people who were in no hurry.",
+     "heard": "The ivory men have packed up. They found footprints round their tent, bare ones, a ring of them, and in the middle their own saw, very neatly broken."},
+    "hand": {"title": "You lift your hand",
+     "text": "You lift your hand, as he did. He is so pleased that he forgets himself and says a word, and it is a word that you know, it is only very old: it is what we say when somebody has come a long way. Then the mist lies down. Before your feet lies a small tusk, with a hole for a string, such as one gives to a guest's child.",
+     "after": "Great tracks go right across the place, and where you stood there is the print of a hand beside them, in the peat, and it is not yours.",
+     "heard": "You have a look of having been well received somewhere. Up at the bones? By whom, for pity's sake?"}}}
+ ],
+ "items": {
+  "red_wool": {"name": "a tuft of red wool", "desc": "It came from nothing that lives about here, or about now. It has not cooled.", "value": 14},
+  "milk_tusk": {"name": "a milk tusk", "desc": "As long as a finger, and worn on one side by a tongue.", "value": 18}
+ }
+}

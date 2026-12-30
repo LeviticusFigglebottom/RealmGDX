@@ -444,6 +444,7 @@ $godotSuites = @(
     # WS8c: no lock-on or marker on a lurking spider (the marker on its body once it drops); the lair's fire and the
     # occupants' awareness in the save (Continue mid-fire byte-exact); a load without the barrow resets it.
     @{ Name = "test_lock_sight"; Script = "res://actors/player/tests/test_lock_sight.gd" },
+    @{ Name = "test_ease_after_bout"; Script = "res://actors/player/tests/test_ease_after_bout.gd" },
     @{ Name = "test_ws8c_lurk_lock"; Script = "res://world/dungeons/tests/test_ws8c_lurk_lock.gd" },
     @{ Name = "test_ws8c_barrow_fire_save"; Script = "res://world/dungeons/tests/test_ws8c_barrow_fire_save.gd" },
     # Cloud S: room programmes and blueprints (validator rules and planted faults, furnish over 25 kinds x tiers x seeds).
@@ -585,6 +586,7 @@ $godotSuites = @(
     @{ Name = "test_key_as_told"; Script = "res://scenes/valley/tests/test_key_as_told.gd" },
     @{ Name = "test_key_as_told_country"; Script = "res://scenes/valley/tests/test_key_as_told_country.gd" },
     @{ Name = "test_inn_key_as_told"; Script = "res://scenes/inn/tests/test_inn_key_as_told.gd" },
+    @{ Name = "test_hall_pages_by_keys"; Script = "res://scenes/inn/tests/test_hall_pages_by_keys.gd" },
     # Cloud T: the awareness eye (who sees him while he sneaks or does wrong), valley and Flagon.
     @{ Name = "test_awareness_eye"; Script = "res://scenes/valley/tests/test_awareness_eye.gd" },
     @{ Name = "test_inn_awareness_eye"; Script = "res://scenes/inn/tests/test_inn_awareness_eye.gd" },
@@ -1068,6 +1070,9 @@ $godotSuites = @(
     @{ Name = "test_place_materials"; Script = "res://tests/wild/test_place_materials.gd" },
     @{ Name = "test_place_word"; Script = "res://tests/wild/test_place_word.gd" },
     @{ Name = "test_place_worth"; Script = "res://tests/wild/test_place_worth.gd" },
+    @{ Name = "test_place_moments_data"; Script = "res://tests/wild/test_place_moments_data.gd" },
+    @{ Name = "test_place_moments_stage"; Script = "res://tests/wild/test_place_moments_stage.gd" },
+    @{ Name = "test_place_moments"; Script = "res://tests/wild/test_place_moments.gd" },
     @{ Name = "test_home_town"; Script = "res://tests/wild/test_home_town.gd" },
     @{ Name = "test_wolves_wary"; Script = "res://tests/wild/test_wolves_wary.gd" },
     @{ Name = "test_ct_bodies"; Script = "res://tests/bodies/test_ct_bodies.gd" },
@@ -1436,6 +1441,7 @@ $godotSuites = @(
     @{ Name = "test_valley_site_dungeons_live_backend"; Script = "res://tests/world/test_valley_site_dungeons_live_backend.gd" },
     # Stage 3 C3: site dungeon levels mounted in their roster slots, region on (WIRING.md items 5-6; ~3 min).
     @{ Name = "test_valley_site_dungeon_mount"; Script = "res://scenes/valley/tests/test_valley_site_dungeon_mount.gd" },
+    @{ Name = "test_site_level_ahead"; Script = "res://scenes/valley/tests/test_site_level_ahead.gd" },
     # Cloud S live reach: banner purpose and story, clues and lore by the interact key into the save, a puzzle solved (~3 min).
     @{ Name = "test_s_site_dungeon_reach"; Script = "res://scenes/valley/tests/test_s_site_dungeon_reach.gd" },
     # Cloud DB kinds live: a new-kind mouth's prompt names kind and size, the key takes the player in, the entry
@@ -2098,6 +2104,7 @@ if ($Profile -eq "full") {
         @{ Name = "test_stop_and_ask"; Script = "res://tests/laws/test_stop_and_ask.gd" },
         @{ Name = "test_tree_stock"; Script = "res://world/nature/tests/test_tree_stock.gd" },
         @{ Name = "test_valley_interact_pick"; Script = "res://scenes/valley/tests/test_valley_interact_pick.gd" },
+        @{ Name = "test_key_by_the_look"; Script = "res://scenes/valley/tests/test_key_by_the_look.gd" },
         @{ Name = "test_valley_m8_m11_world_depth_e2e"; Script = "res://scenes/valley/tests/test_valley_m8_m11_world_depth_e2e.gd" },
         @{ Name = "test_wave10_inn_tales"; Script = "res://tests/wave10_inn_tales/test_wave10_inn_tales.gd" },
         @{ Name = "test_wave7_hamlet_stations"; Script = "res://tests/wave7_hamlet/test_wave7_hamlet_stations.gd" },

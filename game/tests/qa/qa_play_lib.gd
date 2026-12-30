@@ -683,6 +683,8 @@ func sleep_flagon(note := "") -> int:
 	var via := await go(door + od * 2.0, 0.6)   # under the rest's words: no words, no act (QA audit 1 item 3)
 	look_at(door + od * 10.0)
 	await frames(3)
+	if FlagonDoor.of(v).own_hall():      # a journey of the town's own hall: the bed is asked for at the bar
+		await LJ.stand_for_rest(tree, v)
 	var t0 := tick()
 	var p0 := purse()
 	var hp_s := hud_prompt()

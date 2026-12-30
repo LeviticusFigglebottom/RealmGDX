@@ -1,0 +1,22 @@
+{
+ "format": "realm-place-kin",
+ "schema_version": 1,
+ "doc": "Cloud Y (docs/cloud/y/RIDE.md): which kinds of place a rider takes for one another, by what they are to him and not by what they are made of. Two of one family do not follow each other along a road (WildCountry `unlike`, game/tests/wild/tools/place_ride.gd measures it). Every kind of data/biomes/_pois.json stands in one family.",
+ "families": {
+  "work": ["windmill", "beehive_garden", "woodcutters_camp", "charcoal_burners_clearing", "fishing_weir", "salt_pans", "peat_cuttings", "obsidian_quarry", "waterhole", "floodgate"],
+  "prayer": ["wayshrine", "ice_shrine", "spore_shrine", "mirage_shrine", "sacrificial_altar", "wishing_well"],
+  "old_stone": ["standing_stones", "tor", "natural_arch", "slot_canyon", "chalk_figure"],
+  "strange": ["fairy_ring", "glass_garden", "resonance_spire", "skyshard_isle", "inverted_waterfall", "mirage_pool", "sulfur_vent", "blight_heart"],
+  "water": ["waterfall_grotto", "hot_spring", "giant_tree"],
+  "somebody_lives": ["hermit_cottage", "shepherd_hut", "oracle_cave", "lighthouse", "nomad_camp", "caravanserai", "mushroom_hollow", "leper_colony", "witch_hut", "hunting_lodge"],
+  "law_dead": ["gallows_hill", "gibbet_cage", "hanging_tree", "execution_block", "pirate_gibbets"],
+  "graves": ["kurgan", "mausoleum_row", "giant_grave", "plague_pit", "crypt", "barrow", "ossuary", "bog_body_site", "battlefield"],
+  "bones": ["mammoth_graveyard", "fossil_bed", "dragon_skeleton", "bone_pit"],
+  "ruins": ["ruined_tower", "hillfort", "cliff_dwellings", "drowned_village", "stilt_village_ruin", "haunted_manor", "plague_village", "necromancer_tower", "overgrown_ziggurat", "buried_city", "sunken_temple"],
+  "wrecks": ["shipwreck", "frozen_ship", "sand_swallowed_caravan"],
+  "outlaws": ["bandit_camp", "smugglers_cove", "wreckers_light"],
+  "crossings": ["toll_bridge", "troll_bridge"],
+  "holes": ["abandoned_mine", "cave_mouth", "ice_cave", "lava_tube", "geode_grotto", "sinkhole"],
+  "dens": ["monster_lair", "termite_cathedral", "wolf_den"]
+ }
+}

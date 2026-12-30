@@ -1,0 +1,77 @@
+{
+ "doc": "A beacon on the bank: need bundles of wood from the stone before the gate, carried one at a time, lit within hours. After breaths_s a light answers, far_m[night] metres off (the last number holds for all nights after). The morning after somebody is there (who: StandIns' words for them; {} nobody). Two answers: stays, home.",
+ "need": 3, "hours": [19.0, 5.0], "breaths_s": 9.0, "far_m": [88.0],
+ "who": {"role": "guard", "sex": "f", "age_band": "old", "wealth": "poor"},
+ "said": "People say that there is an iron basket on the bank up there, and that it was lit once, and nobody came. They say that it may only have been a matter of patience.",
+ "words": {
+  "wood": "Take up a bundle of wood", "wood_too": "Take a second bundle as well", "lay": "Lay the wood in the iron basket", "light": "Set light to the wood in the basket", "comer": "Speak to the one by the basket",
+  "one": "Dry ash, tied by somebody who knew how. It goes up to the iron basket on the bank, inside the gate, and it goes one bundle at a time.",
+  "one_more": "The next. It pricks through your shirt in the same place.",
+  "two": "The second slides off the first, and the first off your shoulder. Now they both lie there, and look at you.",
+  "laid": "It lies well. The basket has room for three.",
+  "full": "Three. The basket is full, and it is dark enough to be seen.",
+  "full_day": "Three. The basket is full. By day it would be one more smoke; it wants the dark.",
+  "by_day": "In broad day? It would be one more smoke among the washing fires. It wants the dark.",
+  "too_little": "It goes up like a hat. One tall flame, a handful of ash, and night again, rather darker. It wants all three bundles.",
+  "burns": "It takes. The bank jumps out of the night, every stake with its shadow. Then nothing. You hear yourself breathe.",
+  "answers": "There. To the {dir}, at the edge of the land, very small, where nobody lives: a light goes up. It stays. Whoever it is will be on foot. Come back by day.",
+  "comer_title": "Who called?",
+  "comer_text": "She has walked all night. She is sixty, or eighty, and carries a spear with a leaf blade such as one sees over tavern doors. \"The Fourth Watch,\" she says, and stands as straight as she can. \"There are only me and the kettle now. We saw the fire. How near are they?\" It is some time before you understand whom she means. That war was over before you were born.",
+  "stay": "\"You have come in time. Will you take the watch here?\"", "home": "\"It is over. You won. You can go home.\""
+ },
+ "ends": [
+  {"id": "stays", "title": "The Fourth Watch",
+   "text": "She walks once round the bank, tries the stakes, and moves one of your bundles by a finger's breadth. Then she sets the kettle down like somebody who sets down a year. \"Good place,\" she says. \"Better than ours.\" She gives you the horn from her belt. \"Three times, if it is bad. Once, if you only want company.\"",
+   "win": {"item": "watch_horn", "count": 1, "boon": "safe_passage", "boon_days": 7},
+   "after": "The basket on the bank is filled, and there is a watch in the hillfort again. It has a kettle.",
+   "heard": "There's somebody up at the old fort! With a spear! We were all quite frightened, and then she came down and asked for the news, and it turned out that she meant all of it.",
+   "beacon": {"role": "ember", "y_m": 6.5, "m": 800.0}},
+  {"id": "home", "title": "You won",
+   "text": "\"Won,\" she says. She looks at the spear, and then at the land, all of it, the smoke and the fields, as one looks at a bill that somebody else has paid. \"Well,\" she says. \"Then they might have said.\" She leaves you the spear. She takes the kettle, and goes down the hill rather faster than she came up.",
+   "win": {"item": "watch_spearhead", "count": 1, "boon": "road_news", "boon_days": 4},
+   "after": "The basket on the bank is empty and swept clean. Beside it somebody has planted a bean.",
+   "heard": "An old woman came through with a kettle and asked whether it is true. Whether what is true? That it's over, she says. I said yes, before I knew what. She kissed me."}
+ ],
+ "tales": [
+  {},
+  {"who": {"role": "commoner", "sex": "m", "age_band": "young", "wealth": "poor"},
+   "said": "People say that somebody promised to answer, if ever a fire was lit there. That was nine grandfathers ago. They laugh about it.",
+   "words": {
+    "comer_text": "He is thirteen perhaps, and wears a helmet with a cloth in it so that it stays up. \"We've kept the wood dry,\" he says, before you can say anything. \"Nine of us. I mean, one after the other. Father said that it would not be in my time.\" He is out of breath, and so proud that he can hardly stand still. \"What are we to do?\"",
+    "stay": "\"Keep this one as well, if you will. Somebody should.\"", "home": "\"You have done it. That was all: to answer.\""},
+   "ends": {
+    "stays": {"title": "The tenth",
+     "text": "He puts the helmet down to think, and at once looks twelve. Then he puts it on again. \"I'll want a book,\" he says, \"to write it in,\" and he is already counting the stakes. The horn is on a strap that has been made shorter nine times. \"We've another one,\" he says. \"Blow it, and I'll come. I ran the whole way, you know. I only stopped once.\"",
+     "after": "The basket on the bank is filled, and the wood under it is stacked by length. A boy keeps the book. There is one line in it so far.",
+     "heard": "That boy with the helmet has been here for lamp oil. He paid, too. He says that you called and they came. I told my husband: nine generations, and you can't remember the bread."},
+    "home": {"title": "That was all",
+     "text": "\"That was all?\" he says. He looks round: the bank, the basket, you. One sees him packing it up to take home, piece by piece, so that nothing gets broken. \"I'll tell father,\" he says. \"He will want to know how long it took us to see it.\" It took him three breaths. You tell him two.",
+     "win": {"item": "nine_dry_chips", "count": 1, "boon": "road_news", "boon_days": 4},
+     "after": "The basket on the bank is empty and swept. Far off, on clear evenings, somebody airs his firewood.",
+     "heard": "A boy came through at a run last night with a pot on his head, shouting that it was tonight. And this morning he came back, walking. He bought his father a cake."}}},
+  {"who": {}, "far_m": [88.0, 48.0, 25.0], "far_cue": "pl_moan_2",
+   "said": "People say that the last watch up there lit the fire and saw it answered, and went down the hill in the morning, and moved away, all of them.",
+   "words": {
+    "answers": "There. To the {dir}, at the edge of the land, very small, where nobody lives: a light goes up. It does not flicker as fires do. It looks at you, rather. Come back by day.",
+    "comer": "Look at the basket",
+    "comer_title": "Somebody has been here",
+    "comer_text": "Nobody. But the ash has been swept up, and the basket is filled again, better than you had it. A horn lies on the wood. In the wet grass one track comes up the bank, from the side where the light was, bare feet, very long. There is none that goes down.",
+    "stay": "Leave the wood laid, and say aloud that they are welcome", "home": "Take out the wood, and say aloud that it was a mistake"},
+   "ends": {
+    "stays": {"title": "Welcome",
+     "text": "You feel a fool, and say it all the same. It is quiet. Then the horn on the wood gives a note, all by itself, quite low, the way a bottle does when somebody breathes across it. You take that to be a yes, and you take the horn, since it has been pushed an inch towards you.",
+     "after": "The basket on the bank is always full, and nobody fills it. At night there is a light by the ditch, and nobody has ever been robbed within sight of it.",
+     "heard": "There are two lights up there of a night now, one on the bank and one by the ditch. My brother went up to see who it is. He says that they were very kind. He won't say who.",
+     "far": true, "win": {"item": "watch_horn", "count": 1, "boon": "safe_passage", "boon_days": 7}},
+    "home": {"title": "A mistake",
+     "text": "You take out the wood, all three bundles, and say it. For a while nothing answers. When you look round the horn has gone. Where it lay there is a small heap of dry chips, tied with grass, such as one brings when one is asked to somebody's house. You wish now that you had put it otherwise.",
+     "win": {"item": "nine_dry_chips", "count": 1, "boon": "ill_omen", "boon_days": 1},
+     "after": "The basket on the bank is empty. The light at the edge of the land has not been seen again. One looks for it.",
+     "heard": "Something went by here last night, on the road, going away. It didn't do anything. The dogs all lay down as it passed. It was carrying its shoes, I think."}}}
+ ],
+ "items": {
+  "watch_horn": {"name": "a horn of the old watch", "desc": "Ox horn, with a lip of bronze. Three times, if it is bad. Once, if you only want company.", "value": 20},
+  "watch_spearhead": {"name": "a leaf-bladed spearhead", "desc": "Polished every morning for a war that was over. It has never been used, and it is very sharp.", "value": 14},
+  "nine_dry_chips": {"name": "a bundle of very dry chips", "desc": "Nine generations have turned them so that they should not get damp. They catch if one so much as looks at them.", "value": 5}
+ }
+}

@@ -12,6 +12,8 @@ extends SceneTree
 ##       and drawn, and the blow tells whether it was meant (locked on this very one)
 ##   MD7 the same in the valley's own fights (DungeonFight, ValleyCombatEncounters), by his real swings: a townsman on the ground dies
 ##       of a sword, not of a mace, not while a foe is at him, and nothing locks him
+##   MD8 one who lies beside a table is struck as in the open, whichever side it stands and however he fell; under it the wood is in
+##       the way (only=table; the planted fault asks the line from the shoulder alone)
 ##   LK1  the lock goes from a foe that fell to the next foe, never to a bystander, and lets go when there is none
 ##   LK2  a shot is not drawn onto a bystander; the button still locks one; a flick away from a foe finds foes only
 ## Run: godot --headless --fixed-fps 60 --path game --script res://tests/playtest3/test_wind_mercy_lock.gd
@@ -144,6 +146,8 @@ func _run() -> void:
 		await _wind()
 	if only in ["", "mercy"]:
 		await _mercy()
+	if only in ["", "table"]:
+		await _by_a_table()
 	if only in ["", "valley"]:
 		await _fallen_in_the_valley()
 	if only in ["", "lock"]:
@@ -241,6 +245,140 @@ func pd5_ctrl(a: RigActor) -> PlayerController:
 		if (n as PlayerController).actor == a:
 			return n
 	return null
+
+
+## A table: its board (0.75 m high) and four legs.
+func _table(at: Vector3, size: Vector2) -> StaticBody3D:
+	var b := StaticBody3D.new()
+	b.collision_layer = 1
+	b.collision_mask = 0
+	var parts: Array = [[Vector3(0.0, 0.71, 0.0), Vector3(size.x, 0.08, size.y)]]
+	for sx: float in [-1.0, 1.0]:
+		for sz: float in [-1.0, 1.0]:
+			parts.append([Vector3(sx * (size.x * 0.5 - 0.05), 0.34, sz * (size.y * 0.5 - 0.05)), Vector3(0.09, 0.68, 0.09)])
+	for r: Array in parts:
+		var c := CollisionShape3D.new()
+		var s := BoxShape3D.new()
+		s.size = r[1]
+		c.shape = s
+		c.position = r[0]
+		b.add_child(c)
+	arena.add_child(b)
+	b.global_position = at
+	return b
+
+
+## Three cuts at one who lies `gap` m off, falling `fell`, with a table at `off` from his middle (x: to the side, y: toward the hero).
+## Returns how many landed on him and what stood in the way of the others.
+func _cuts_by_table(gap: float, fell: Vector3, off: Vector2, size: Vector2, v: StringName) -> Dictionary:
+	var pd := await _pair(&"blade", gap)
+	var p: RigActor = pd[0]
+	var d: RigActor = pd[1]
+	d._down(fell)
+	await _frames(100)
+	var mid := _middle(d)
+	var away := Vector3(p.global_position.x - mid.x, 0.0, p.global_position.z - mid.z)
+	away = away.normalized() if away.length() > 0.05 else Vector3.BACK
+	p.global_position = Vector3(mid.x, p.global_position.y, mid.z) + away * gap
+	var side := away.cross(Vector3.UP)
+	var t := _table(Vector3(mid.x, p.global_position.y, mid.z) + side * off.x + away * off.y, size)
+	t.global_basis = Basis(side, Vector3.UP, side.cross(Vector3.UP))
+	await _frames(4)
+	var c := pd5_ctrl(p)
+	c.set_view(v)
+	var on := 0
+	var how: Array = []
+	for i in 3:
+		var at := _middle(d) - (p.global_position + Vector3(0.0, 1.5, 0.0))
+		c.cam_yaw = atan2(-at.x, -at.z)
+		c.cam_pitch = maxf(atan2(at.y, Vector2(at.x, at.z).length()), -1.0 if v == &"tp" else -1.4)
+		await _frames(6)
+		p.vitals.stamina = p.vitals.max_stamina
+		d.finish_cuts = 0
+		d.finish_wear = 0.0
+		var may := p._may_strike(d)
+		p.command(&"attack_press", {"dir": &"auto"})
+		await _frames(2)
+		p.command(&"attack_release")
+		var near := INF
+		for k in 75:
+			await physics_frame
+			if p.fsm.is_attack():
+				var seg := p.weapon_segment()
+				near = minf(near, Geometry3D.get_closest_point_to_segment(_middle(d), seg[0], seg[1]).distance_to(_middle(d)))
+		on += 1 if d.finish_cuts > 0 or d.dead else 0
+		var struck := ""
+		if (d.finish_cuts > 0 or d.dead) and not p.hits_log.is_empty():
+			var h: Dictionary = p.hits_log.back()
+			var m := _middle(d)
+			struck = " (%s, struck %.2f m high, %.2f m from his middle, %.2f toward him)" % [h.bone, (h.point as Vector3).y - d.global_position.y, (h.point as Vector3).distance_to(m), ((h.point as Vector3) - m).dot(away)]
+		how.append("%s may %s, blade within %.2f, he stands %.2f off%s" % ["on" if d.finish_cuts > 0 or d.dead else "MISS", may, near, Vector2(at.x, at.z).length(), struck])
+		if d.dead:
+			on += 2 - i
+			break
+	t.queue_free()
+	await _clear()
+	return {"on": on, "how": how}
+
+
+func _by_a_table() -> void:
+	var beside := {"left": Vector2(-0.75, 0.0), "right": Vector2(0.75, 0.0), "behind him": Vector2(0.0, -0.75), "its corner by his right": Vector2(-0.62, 0.45), "its corner by his left": Vector2(0.62, 0.45)}
+	for v: StringName in [&"tp", &"fp"]:
+		for fell: Vector3 in [Vector3.FORWARD, Vector3.LEFT]:
+			for where: String in beside:
+				for gap: float in [0.8, 1.2]:
+					var r := await _cuts_by_table(gap, fell, beside[where], Vector2(1.1, 0.7), v)
+					# One of the forty: over this corner his eye, his hand and the blade all have the wood before them at the first cut
+					# (measured 2026-12-29); he comes round it by himself and the next two are on him.
+					var round_it := v == &"tp" and fell == Vector3.LEFT and where == "its corner by his left" and gap > 1.0
+					_ok("MD8", int(r.on) >= (2 if round_it else 3), "%s, fell %s, a table %s, %.1f m off: %d of 3 cuts on him %s" % [v, fell, where, gap, r.on, r.how])
+	var between := await _cuts_by_table(1.2, Vector3.FORWARD, Vector2(0.0, 0.62), Vector2(1.6, 0.7), &"tp")
+	_ok("MD8", int(between.on) == 0, "right between them the wood keeps the blade off (%s)" % [between.how])
+	var counter := await _by_a_counter()
+	_ok("MD9", int(counter.inside) == 0, "struck down against a counter he lies before it, not in it: %d parts of him in the wood, his middle %.2f m toward it" % [counter.inside, counter.gone])
+	FallRoom.on = false
+	var through := await _by_a_counter()
+	FallRoom.on = true
+	_ok("MD9", int(through.inside) > 0, "planted, he falls the way he was struck: %d parts of him in the wood, his middle %.2f m toward it" % [through.inside, through.gone])
+	RigActor.over_tables = false
+	var bad := 0
+	for where: String in beside:
+		for fell: Vector3 in [Vector3.FORWARD, Vector3.LEFT]:
+			bad += int((await _cuts_by_table(1.2, fell, beside[where], Vector2(1.1, 0.7), &"tp")).on)
+	RigActor.over_tables = true
+	_ok("MD8", bad < beside.size() * 6, "planted, the line from the shoulder alone: %d of %d" % [bad, beside.size() * 6])
+
+
+## One is struck down with a counter at his back: how many parts of him lie in it, and how many of three cuts reach him.
+func _by_a_counter() -> Dictionary:
+	var pd := await _pair(&"blade", 1.2)
+	var p: RigActor = pd[0]
+	var d: RigActor = pd[1]
+	var into := (d.global_position - p.global_position) * Vector3(1, 0, 1)
+	into = into.normalized()
+	var b := StaticBody3D.new()
+	b.collision_layer = 1
+	b.collision_mask = 0
+	var c := CollisionShape3D.new()
+	var s := BoxShape3D.new()
+	s.size = Vector3(5.0, 1.1, 0.7)
+	c.shape = s
+	b.add_child(c)
+	arena.add_child(b)
+	b.global_transform = Transform3D(Basis(into.cross(Vector3.UP), Vector3.UP, -into), d.global_position + into * 0.75 + Vector3(0.0, 0.55, 0.0))
+	await _frames(3)
+	d.rotation.y = atan2(into.x, into.z)          # he faces the counter: a light blow lets him pitch forward
+	d.face_yaw = d.rotation.y
+	d._down(into)
+	await _frames(100)
+	var gone := (_middle(d) - d.global_position).dot(into)
+	var inside := 0
+	for hb: Hurtbox in d._hurt_areas():
+		var at := b.global_transform.affine_inverse() * hb.centre()
+		inside += 1 if absf(at.x) < 2.5 and absf(at.y) < 0.55 and absf(at.z) < 0.35 else 0
+	b.queue_free()
+	await _clear()
+	return {"inside": inside, "gone": gone}
 
 
 func _mercy() -> void:

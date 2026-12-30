@@ -47,6 +47,7 @@ static func stand(v: LivingValley, p: Vector3, face_to: Vector3 = Vector3.INF) -
 static func face(v: LivingValley, to: Vector3) -> void:
 	var p := v.player_actor.global_position
 	v.player_actor.face_yaw = atan2(to.x - p.x, to.z - p.z)
+	v.player_ctrl.cam_yaw = v.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 
 
 ## Walks to `to` (stopping `stop_short` metres before it) and faces it.
@@ -151,9 +152,12 @@ static func stand_for_rest(tree: SceneTree, v: LivingValley, tries := 12) -> boo
 	for _t in tries:
 		for dist: float in [2.0, 1.5, 2.6]:
 			await walk_to(tree, v, door + od * dist, 0.0)
-			face(v, door + od * (dist + 4.0))
-			for _f in 2:
-				await tree.process_frame
+			for turn: float in [0.0, PI, 2.5, -2.5]:         # what he looks at has the key: with others about him he looks at the door
+				face(v, door + od * dist + od.rotated(Vector3.UP, turn) * 4.0)
+				for _f in 3:
+					await tree.process_frame
+				if v.hud.prompt_text().to_lower().contains("rest at the tavern"):
+					break
 			if not v.hud.prompt_text().to_lower().contains("rest at the tavern"):
 				continue
 			# He stands, and whoever he stands before has the key after a moment (first_hour.json stands_s): one who walks
@@ -162,6 +166,8 @@ static func stand_for_rest(tree: SceneTree, v: LivingValley, tries := 12) -> boo
 				await tree.process_frame
 			if v.hud.prompt_text().to_lower().contains("rest at the tavern"):
 				return true
+		var who := v.interact_target()
+		print("  no word of the rest at %s: '%s' (%s, %.1f m, %.0f degrees off his look)" % [v.player_actor.global_position.snappedf(0.1), v.hud.prompt_text(), who.get("id", "nothing"), float(who.get("distance_m", 0.0)), float(who.get("angle_deg", 0.0))])
 		for _f in 60:
 			await tree.process_frame
 	return false
@@ -182,6 +188,8 @@ static func _stand_at_the_bar(tree: SceneTree, v: LivingValley, tries: int) -> b
 			await tree.process_frame
 		if v.hud.prompt_text().to_lower().contains(words):
 			return true
+		var who := v.interact_target()
+		print("  no word of the bed at %s: '%s' (%s, %.1f m, %.0f degrees off his look)" % [v.player_actor.global_position.snappedf(0.1), v.hud.prompt_text(), who.get("id", "nothing"), float(who.get("distance_m", 0.0)), float(who.get("angle_deg", 0.0))])
 		for _f in 60:
 			await tree.process_frame
 	return false
@@ -239,6 +247,7 @@ static func at_home(tree: SceneTree, v: LivingValley, hs: Dictionary, what: Stri
 		for lk: Dictionary in f["looks"]:
 			if (lk["pos"] as Vector3) == at:
 				v.player_actor.face_yaw = float(lk.get("yaw", 0.0))
+				v.player_ctrl.cam_yaw = v.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 	for _i in 4:
 		await tree.physics_frame
 	var right := String(v.interact_target().get("do", "")) == what

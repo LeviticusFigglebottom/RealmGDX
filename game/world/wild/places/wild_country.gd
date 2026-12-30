@@ -318,18 +318,48 @@ func _pick(world_seed: int, t: CountryTerrain, at: Vector2, out: Array, key: int
 	var deck := deck_of(b if b != "" else String(_r("default_biome", "temperate_meadow")))
 	if deck.is_empty():
 		deck = deck_of(String(_r("default_biome", "temperate_meadow")))
-	for n in tries:
+	var kin := _kin_near(at, out)
+	var like := ""
+	for n in tries if kin == "" else tries * 2:
 		if deck.is_empty():
-			return ""
+			return like
 		var ws: Array = []
 		for dd: Dictionary in deck:
 			ws.append(float(dd["w"]))
 		var i := RealmRng.pick_weighted_index(ws, world_seed, ENTITY, STREAM_PLACE, key, n)
 		var poi := String(deck[i]["poi"])
-		if _spaced(at, poi, out):
+		if _spaced(at, poi, out) and (kin == "" or String(_families().get(poi, poi)) not in kin.split(",")):
 			return poi
+		if _spaced(at, poi, out) and like == "":
+			like = poi                                   # another of the family he has just passed: better than nothing
 		deck.remove_at(i)
-	return ""
+	return like
+
+
+## The families (place_kin.json) of the places next to `at`, "a,b": what a rider has just passed or comes to next. Asked for only where the
+## country's rules say `unlike` (metres to look): a country laid without it stays as it is.
+func _kin_near(at: Vector2, out: Array) -> String:
+	var m := float(_r("unlike", 0.0))
+	var near: Array = []
+	for o: Dictionary in out if m > 0.0 else []:
+		var d := at.distance_to(Vector2((o["pos"] as Vector3).x, (o["pos"] as Vector3).z))
+		if d < m:
+			near.append([d, String(_families().get(String(o["poi"]), String(o["poi"])))])
+	near.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+	return ",".join(near.slice(0, 2).map(func(a: Array) -> String: return String(a[1])))
+
+
+static var _fam: Dictionary = {}
+
+static func _families() -> Dictionary:
+	if _fam.is_empty():
+		var out := {}
+		var f: Dictionary = (WildPlaces.load_json("surfacing/place_kin.json") as Dictionary).get("families", {})
+		for k: String in f:
+			for poi: String in f[k]:
+				out[poi] = k
+		_fam = out
+	return _fam
 
 
 ## Where beside a road point the place stands: a roadside kind within roadside_m of the road's edge, else off_road_m;
