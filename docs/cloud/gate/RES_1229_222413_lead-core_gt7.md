@@ -1,5 +1,5 @@
 # RES 1229_222413_lead-core_gt7
-- **in work, 7 to go**, GT7, 2026-12-30 04:28 UTC. claude/cloud-z-r29 **6cde80064**, the core list, **part 5 of 6: rows 5, 11, 17 and so on, 182 rows, taken by GT7, 22:36 UTC, before everything else.** Each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). A red runs once more alone, then on 86ae59887d.
+- **in work, 6 to go**, GT7, 2026-12-30 04:30 UTC. claude/cloud-z-r29 **6cde80064**, the core list, **part 5 of 6: rows 5, 11, 17 and so on, 182 rows, taken by GT7, 22:36 UTC, before everything else.** Each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). A red runs once more alone, then on 86ae59887d.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
 - **130 green, 20 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 20 suites.
 
@@ -82,6 +82,14 @@
     - FAIL LN1 one afternoon, everybody asked: under one sentence in ten from two or more mouths  [101 of 856]
     - 86ae59887d (the owner's build): still to run
 - `test_town_fair_day` rc 1, 233 s, 0 SCRIPT ERROR, peak 4809 MB, 1 beside at start
+    - FAIL FD5 three arrows for a few coppers, the odds on every mark  ["It was green when I set out. That is how I know how long the road is."]
+    - FAIL FD6 loaded, one arrow is shot and the same arrows fly; one of the town keeps it  [[] -> []; ; 4 min]
+    - FAIL FD7 0 rounds with Garren Pike: he keeps the ring  [[{ "k": "Kept by", "v": "Wystan Underhill" }, { "k": "Hours", "v": "07:00 to 17:00" }, { "k": "They think of you", "v": "as a stranger" }, { "k": "You hold", "v": "929 coppers" }] | "It was green when I set out. That is how I know how long the road is."]
+    - FAIL FD8 one try at each, a keepsake for each won  [{  }]
+    - FAIL FD8p planted: with the old fault the ring takes his coppers again
+    - FAIL FD9 at 8.6 h the games are gone and the prizes told  ["It was green when I set out. That is how I know how long the road is."]
+    - FAIL FD10 a week on it is a market day like another  [["The Far Orchard", "Ashdown\'s Quiet Birds", "The Little Scale", "The Ribbon Pole"]]
+- `test_town_fair_day` rc 1, 215 s, 0 SCRIPT ERROR, peak 4747 MB, 1 beside at start
     - FAIL FD5 three arrows for a few coppers, the odds on every mark  ["It was green when I set out. That is how I know how long the road is."]
     - FAIL FD6 loaded, one arrow is shot and the same arrows fly; one of the town keeps it  [[] -> []; ; 4 min]
     - FAIL FD7 0 rounds with Garren Pike: he keeps the ring  [[{ "k": "Kept by", "v": "Wystan Underhill" }, { "k": "Hours", "v": "07:00 to 17:00" }, { "k": "They think of you", "v": "as a stranger" }, { "k": "You hold", "v": "929 coppers" }] | "It was green when I set out. That is how I know how long the road is."]
