@@ -125,14 +125,15 @@ func _fight(a: RigActor, pc: PlayerController, vf: VaultFight, wf: VaultWardenFi
 	var hold := float(rec.hold_t)
 	var how := String(ANSWER.get(wf._last, "")) if hold > 0.0 else ""
 	a.command(&"block", {"on": how == "guard", "dir": &""})
+	var open := to.length() < 2.1 and not wf.covers(rec, a.global_position) and (hold <= 0.0 or hold > 0.8)
+	if open and how != "guard" and a.fsm.state == ActionFSM.State.IDLE and a.vitals.stamina > 25.0:
+		a.command(&"attack_press", {"dir": &"right" if int(_t) % 2 == 0 else &"left"})
+		a.command(&"attack_release", {})
 	if how == "side" and hold < 0.45:
 		a.command(&"move", {"dir": fwd.rotated(Vector3.UP, PI / 2.0)})
 	elif how == "back":
 		a.command(&"move", {"dir": -fwd})
 	elif how == "":
 		a.command(&"move", {"dir": fwd if to.length() > 1.7 else Vector3.ZERO})
-		if to.length() < 2.1 and a.fsm.state == ActionFSM.State.IDLE and a.vitals.stamina > 25.0:
-			a.command(&"attack_press", {"dir": &"right" if int(_t) % 2 == 0 else &"left"})
-			a.command(&"attack_release", {})
 	else:
 		a.command(&"move", {"dir": Vector3.ZERO})

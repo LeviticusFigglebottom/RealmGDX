@@ -110,19 +110,18 @@ func _run() -> void:
 	var on_plate := hz.check_step_hazards(plate, 0)
 	_ok(dung.foe_on_him() and String(on_plate.get("reason", "")) == "asleep", "VW8 while he fights nothing offers E, and a plate underfoot is still")
 	# ---------------------------------------------------------------- VW2, VW3, VW4
-	var order: Array = ((wf.card.def as Dictionary).phases[0] as Dictionary).strokes
 	var answers := {"overhead": "side", "left_cut": "guard", "thrust": "side", "right_cut": "guard", "great_sweep": "back"}
 	var tells := {}
 	var tips := {}
 	for id: String in answers:
-		var still := _stroke(order.find(id), "")
-		var met := _stroke(order.find(id), String(answers[id]))
+		var still := _stroke(id, "")
+		var met := _stroke(id, String(answers[id]))
 		tells[id] = still.tell
 		tips[id] = still.tip
 		_ok(still.stroke == id and float(still.lost) > 0.5 and float(met.lost) < float(still.lost) * 0.45 and (answers[id] == "guard" or float(met.lost) <= 0.0),
 			"VW2 %s: %.1f to one who stands still, %.1f to one who %s (tell %.2f s)" % [id, still.lost, met.lost, {"side": "steps aside", "guard": "guards", "back": "steps back"}[answers[id]], still.tell])
-	var guard_sweep := _stroke(order.find("great_sweep"), "guard")
-	var back_thrust := _stroke(order.find("thrust"), "back_little")
+	var guard_sweep := _stroke("great_sweep", "guard")
+	var back_thrust := _stroke("thrust", "back_little")
 	_ok(String(guard_sweep.result) == "guard_break" and float(back_thrust.lost) > 0.5, "VW3 planted: a guard against the sweep: %s (staggered, open to the next); half a step back from the thrust costs %.1f" % [guard_sweep.result, back_thrust.lost])
 	var shortest := 9.0
 	for id: String in tells:
@@ -130,17 +129,17 @@ func _run() -> void:
 	for b: String in DungeonHazardsWarden.BRAZIER_ORDER:
 		if not hz.is_brazier_lit(b):
 			hz._braziers[b]["lit"] = true
-	var lit := _stroke(order.find("great_sweep"), "back")
+	var lit := _stroke("great_sweep", "back")
 	_ok(shortest >= 0.6 and float(lit.tell) > float(tells.great_sweep) + 0.1, "VW4 the shortest tell is %.2f s; the sweep's %.2f s is %.2f with every brazier lit" % [shortest, tells.great_sweep, lit.tell])
 
 	# ---------------------------------------------------------------- VW15: what is said under a blow is of that blow
 	var warns := func(hush: bool) -> Array:
 		wf._told.erase("great_sweep")
 		wf._told["overhead"] = 2
-		_stroke(order.find("great_sweep"), "back")
+		_stroke("great_sweep", "back")
 		var under_sweep := _strip()
 		wf._warned = wf._warned and hush
-		_stroke(order.find("overhead"), "side")
+		_stroke("overhead", "side")
 		return [under_sweep, _strip()]
 	var w1: Array = warns.call(true)
 	var w2: Array = warns.call(false)
@@ -152,7 +151,7 @@ func _run() -> void:
 	wf._hurt_run.clear()
 	var hear := func(id: String, how: String) -> String:
 		var from := wf.lines.size()
-		_stroke(order.find(id), how)
+		_stroke(id, how)
 		return " | ".join(wf.lines.slice(from))
 	var one: String = hear.call("overhead", "side")
 	var two: String = hear.call("overhead", "side")
@@ -163,6 +162,29 @@ func _run() -> void:
 	var seven: String = hear.call("overhead", "side")
 	_ok(one.contains("The Vault Warden raises") and two == "Meet it." and three == "" and four == "" and five == "" and six == one and seven == "",
 		"VW18 the first overhead in full (\"%s\"), the second in short (\"%s\"), then nothing; hurt by it twice running he is told again (\"%s\"), and once he has met it no more (\"%s\")" % [one, two, six, seven])
+
+	# ---------------------------------------------------------------- VW23: his shield works for him, and the hero can tell when it does not
+	var shielded := wf.boss_rec()
+	var cut := func(when: String) -> Array:
+		_stroke("left_cut", "stand")
+		(shielded.ai as MonsterAI).hp = (shielded.ai as MonsterAI).max_hp
+		shielded.hold_t = 0.5 if when == "arm" else 0.0
+		shielded.reel_t = 0.4 if when in ["fallen", "twice"] else 0.0
+		wf._since = 2.0
+		var fwd := Vector3(sin(float(shielded.yaw)), 0.0, cos(float(shielded.yaw)))
+		hero.global_position = vf.bestiary.cell_to_world(shielded.cell) + fwd * (-1.4 if when == "behind" else 1.4)
+		var r := vf.bestiary._damage_occupant(shielded, 20.0, "cut", 0, -fwd, 0, "melee")
+		if when == "twice":
+			shielded.reel_t = 0.4
+			r = vf.bestiary._damage_occupant(shielded, 20.0, "cut", 0, -fwd, 0, "melee")
+		return [snappedf(float(r.damage), 0.1), bool(r.blocked)]
+	var said_n := wf.lines.size()
+	var by := {}
+	for when: String in ["shield", "arm", "fallen", "behind", "twice"]:
+		by[when] = cut.call(when)
+	_ok(bool(by.shield[1]) and bool(by.twice[1]) and [by.arm, by.fallen, by.behind].all(func(b: Array) -> bool: return not b[1] and float(b[0]) > float(by.shield[0]) * 4.0),
+		"VW23 a cut on his raised shield rings and does little; with his arm up, his blow fallen, or from behind it bites, once an opening: %s" % str(by))
+	_ok(" ".join(wf.lines.slice(said_n)).contains("His shield takes it"), "VW23 and the first time he is told when to strike")
 
 	# ---------------------------------------------------------------- VW5
 	var nearest := 9.0
@@ -229,6 +251,8 @@ func _run() -> void:
 	_tick(3)
 	_ok(bool(again.ok) and not wf.active and hz.get_warden_duel_state(0).status == "retreated" and vf.bestiary.find(VaultWardenFight.BODY_ID).is_empty(), "VW7 walking away yields: he is home, no body left behind")
 	hero.global_position = hz.get_warden_position() + Vector3(1.6, 0.05, 1.6)
+	for b: String in DungeonHazardsWarden.BRAZIER_ORDER:       # (the hero had lit them all for VW4: now one is his, three are nobody's)
+		hz._braziers[b]["lit"] = b == DungeonHazardsWarden.BRAZIER_ORDER[0]
 	var third: Dictionary = wf.begin(0)
 	var clear := ((vf.bestiary.cell_to_world(wf.boss_rec().cell) - hero.global_position) * Vector3(1.0, 0.0, 1.0)).length()
 	_ok(clear >= VaultWardenFight.STEP_CLEAR_M, "VW21 he steps down where the hero is not: %.2f m from him" % clear)
@@ -243,7 +267,7 @@ func _run() -> void:
 			caught.append(((burning[-1].node as Node3D).global_position - hz.get_warden_position()).length())
 	var outward := caught.duplicate()
 	outward.sort()
-	_ok(caught.size() == DungeonHazardsWarden.BRAZIER_ORDER.size() - lit_before and caught.size() > 0 and caught == outward and hz.get_lit_brazier_count() == lit_before,
+	_ok(caught.size() == DungeonHazardsWarden.BRAZIER_ORDER.size() - lit_before and caught.size() == 3 and caught == outward and hz.get_lit_brazier_count() == lit_before,
 		"VW22 his watch-fires catch one after another from him outward, and are none of the hero's: at %s m" % [caught])
 	hero.hp = 0.0
 	hero.vitals.hp = 0.0
@@ -382,12 +406,18 @@ func _hit_to(frac: float) -> void:
 
 
 ## He begins the `k`th stroke of his first round on a hero 1.5 m before him, who answers with `how` once he has committed.
-func _stroke(k: int, how: String) -> Dictionary:
+## One blow of his by name, in the first half he has it in.
+func _stroke(id: String, how: String) -> Dictionary:
+	var half := 0
+	while not (((wf.card.def as Dictionary).phases[half] as Dictionary).strokes as Array).has(id):
+		half += 1
 	var best := vf.bestiary
 	var rec := wf.boss_rec()
 	var ai: MonsterAI = rec.ai
 	ai.hp = ai.max_hp
-	wf.fight.phase = 0
+	wf.fight.phase = half
+	if half == 0:
+		wf._take_shield_up()
 	hero.revive(best.cell_to_world(rec.cell) + Vector3(1.3, 0.02, 0.0), 0.0) if hero.is_down() else null
 	hero.hp = 100.0
 	hero.vitals.hp = 100.0
@@ -396,7 +426,7 @@ func _stroke(k: int, how: String) -> Dictionary:
 	rec.reel_t = 0.0
 	rec.hold_t = 0.0
 	rec.special = ""
-	wf.swing_n = k
+	wf.swing_n = (((wf.card.def as Dictionary).phases[half] as Dictionary).strokes as Array).find(id)
 	var from := wf.swing_n
 	var guard := 0
 	while wf.swing_n == from and guard < 1200:

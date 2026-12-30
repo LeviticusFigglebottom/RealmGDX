@@ -42,10 +42,17 @@ func _valley() -> void:
 				_pc.cam_yaw += 0.004
 				_a.command(&"move", {"dir": Vector3(sin(_pc.cam_yaw), 0.0, cos(_pc.cam_yaw)) * -1.0 if _t > 2.0 else Vector3.ZERO}))
 		"tempers":
-			for row: Array in [["presses", {"bold": 95, "hot": 80}, -2.0], ["circles", {"honest": -95, "hot": -60}, 0.0], ["guards", {"bold": -95, "hot": -50}, 2.0]]:
-				_foe = _robber(row[0], at + Vector3(row[2], 0.0, -1.5), row[1], "falchion", "buckler")
+			for row: Array in [["presses", {"bold": 95, "hot": 80}], ["circles", {"honest": -95, "hot": -60}], ["guards", {"bold": -95, "hot": -50}]]:
+				_foe = _robber(row[0], at + Vector3(0.0, 0.0, -1.0), row[1], "falchion", "buckler")      # one after another: three circle out of the picture
 				_foe["cooldown_t"] = 60.0
-			await _film(6.0, func() -> void: _look(at))
+				await _phys(150)                      # (his body in full by then)
+				print("temper ", row[0], " from picture ", _shot)
+				await _film(4.0, func() -> void:
+					_foe["cooldown_t"] = 60.0
+					_look(_foe["pos"]))
+				_lv.combat_encounters._fighters.erase(_foe)
+				(_foe["actor"] as Node).queue_free()
+				await _phys(5)
 
 
 func _robber(id: String, at: Vector3, traits: Dictionary, arm: String, shield := "") -> Dictionary:

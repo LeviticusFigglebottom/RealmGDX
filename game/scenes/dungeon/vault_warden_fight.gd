@@ -219,6 +219,7 @@ func begin(p_slot: int) -> Dictionary:
 	_was = best.cell_to_world(rec.cell)
 	_say(DbBossBook.line(card, "intro"))
 	_cue(0)
+	_struck_n = -1
 	_light_fires()
 	return {"ok": true}
 
@@ -336,13 +337,13 @@ var _kneel_at := Vector3.INF           # in his plinth's space, INF: where he st
 
 func _room_to_kneel(piv: Node3D, root3: Node3D) -> Vector3:
 	var a := vault.fight_actor(_striker)
-	if a == null or best == null or Vector2(piv.position.x, piv.position.z).length() < 1.0:          # (on his plinth he kneels where he is)
+	if a == null or best == null or Vector2(piv.position.x, piv.position.z).length() < 0.4:          # (on his plinth he kneels where he is)
 		return Vector3.INF
 	var off := (piv.global_position - a.global_position) * Vector3(1.0, 0.0, 1.0)
 	if off.length() >= KNEEL_GAP_M:
 		return Vector3.INF
 	var away := off.normalized() if off.length() > 0.05 else -Vector3(sin(piv.global_rotation.y), 0.0, cos(piv.global_rotation.y))
-	for turn: float in [0.0, 0.6, -0.6, 1.2, -1.2]:
+	for turn: float in [0.0, 0.6, -0.6, 1.2, -1.2, 1.9, -1.9, 2.6, -2.6]:
 		var to := a.global_position + away.rotated(Vector3.UP, turn) * KNEEL_GAP_M
 		var c := best._stand_at(best.world_to_cell(to))
 		if c.x >= 0 and not best.wall_between(best.world_to_cell(piv.global_position), Vector3(c)):
@@ -481,6 +482,37 @@ func _run(dt: float) -> void:
 	if active and not rec.is_empty():
 		_not_in_him(hero, dt)
 		_since = 0.0 if float(rec.hold_t) > 0.0 else _since + dt
+
+
+## Between his blows he stands behind his shield (later behind the haft held across): a blow from before him rings on it and
+## does little (bosses.json phases `guard_k`). He is open while his arm goes up and till he has it back, for one blow: struck,
+## he closes again until his next. Reeling from a parry he is open to all, and from behind always.
+func covers(rec: Dictionary, striker_at: Vector3) -> bool:
+	if not active or fight == null or String(rec.reel_kind) == "staggered" and float(rec.reel_t) > 0.0:
+		return false
+	if _struck_n != strokes_shown and (float(rec.hold_t) > 0.0 or float(rec.reel_t) > 0.0 or strokes_shown > 0 and _since < FOLLOW_S):
+		return false
+	var to := (striker_at - best.cell_to_world(rec.cell)) * Vector3(1.0, 0.0, 1.0)
+	var way := Vector3(sin(float(rec.yaw)), 0.0, cos(float(rec.yaw)))
+	return to.length() < 0.05 or way.dot(to.normalized()) > 0.0
+
+
+var _told_shield := false
+var _struck_n := -1                    # the stroke in whose opening he has been struck
+
+func _taken_k(rec: Dictionary, dtype: String, striker: int) -> float:
+	var k := super._taken_k(rec, dtype, striker)
+	var hero := vault.fight_actor(striker)
+	var guard := float(fight.phase_row().get("guard_k", 1.0)) if fight != null else 1.0
+	if guard < 1.0 and hero != null and covers(rec, hero.global_position):
+		rec["caught"] = true
+		k *= guard
+		if not _told_shield and fight.phase == 0:
+			_told_shield = true
+			_say(_line("shield_takes"))
+	elif guard < 1.0:
+		_struck_n = strokes_shown
+	return k
 
 
 const BODY_R := 0.5                    # (the shoulders are wider, and higher than he is)

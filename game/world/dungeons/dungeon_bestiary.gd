@@ -1514,6 +1514,7 @@ func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir
 		rec["shot_t"] = sim_time                       # cloud DB: struck from afar (_from_archer)
 		if not bool(rec.awake) and bool(rec.alive):
 			_struck_from_the_dark(rec, slot)
+	rec["caught"] = false                             # (true: the blow rang on his shield; the taken_k below says so)
 	var tk: Variant = rec.get("taken_k", null)        # cloud DB: a boss's ward and known weakness (DbBossLive._taken_k)
 	if tk is Callable and (tk as Callable).is_valid():
 		raw *= float((tk as Callable).call(rec, dtype, slot))
@@ -1569,7 +1570,7 @@ func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir
 		"bite": snappedf(bite, 0.01),
 		"hp": snappedf(ai.hp, 0.1),
 		"max_hp": ai.max_hp,
-		"blocked": false,
+		"blocked": bool(rec.caught),
 		"guard_broken": false,
 		"staggered": staggered,
 		"is_headshot": false,

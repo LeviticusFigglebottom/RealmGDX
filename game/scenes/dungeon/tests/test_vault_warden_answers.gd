@@ -127,11 +127,17 @@ func _run() -> void:
 	for r: Dictionary in rows:
 		print(Answers.line_of("vault_warden", r))
 	var bad: Dictionary = Answers.judge("vault_warden", rows)
+	var due := 0                              # every different blow of either half, and the false one
+	for ph: Dictionary in (wf.card.def as Dictionary).phases:
+		var kinds := {}
+		for id: String in ph.strokes:
+			kinds[id] = true
+		due += kinds.size() + int(ph.has("feint"))
 	var says := {BA1 = "every blow hurts one who stands", BA2 = "every blow can be dodged", BA3 = "what is not shown as unguardable can be held and parried",
 		BA4 = "in every phase a parry, a dodge and a guard each answer something", BA5 = "a broken guard is up again before the next blow lands",
 		BA6 = "every blow is seen in time to answer it", BA7 = "no blow is shown for less than %.2f s" % Answers.TELL_S}
 	for k: String in says:
-		_ok((bad[k] as Array).is_empty() and rows.size() >= 10, "%s %s (%d blows)" % [k, says[k], rows.size()], str(bad[k]))
+		_ok((bad[k] as Array).is_empty() and rows.size() >= due and due >= 7, "%s %s (%d blows)" % [k, says[k], rows.size()], str(bad[k]))
 
 	# the drawing follows the blow that is coming, not the one it began as
 	var names := rows.map(func(r: Dictionary) -> String: return String(r.name))
