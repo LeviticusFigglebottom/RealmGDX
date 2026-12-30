@@ -4,6 +4,8 @@
 
 taken by GT6: suites test_falls_rim, 18:34 UTC. **What is not named here is free.**
 
+`test_falls_rim` on 820b1c04: FR6 is down from 308 places (084866ed) to **11**, and what is left is small: at the first places told, the two waters differ by millimetres to 2 cm. FR4 stands as on 084866ed: 4 places (x -76.75, z -190.75 and -186.25), and the planted row shows only the same 4 where it wants more than 8.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_falls_rim | 820b1c04 | **FAIL** rc=1 | 131 | 4.5 | 0 |
