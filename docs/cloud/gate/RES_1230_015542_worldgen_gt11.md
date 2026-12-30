@@ -1,4 +1,4 @@
-# Result 1230_015542_worldgen_gt11 (part, 13 to come, 05:32 UTC, by GT11)
+# Result 1230_015542_worldgen_gt11 (part, 12 to come, 05:33 UTC, by GT11)
 - branch: claude/prod-worldgen-number4 @ 580f8a80; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
 - first runs: **26 pass, 24 not**; SCRIPT ERROR lines, all runs: 0
 
@@ -34,7 +34,7 @@ seed 2 : place_hillfort_-264_-808 stands only 0.3 m over its land
 - test_post_rail Y 2: red here; only 47 m of yard rails found, no fault among them, so the row wants more yards than its place now has. Base run below.
 - test_walk_smooth: two rows of the gallop in a settlement (the standing foot moves at 0.54 and 0.56 of the body's speed); it took 9.1 GB. Base run follows.
 
-Still to come: test_biome_looks (again, alone), test_modkit_pack_e2e (again, alone), test_modkit_pack_e2e (base 62c9a3d8), test_place_room (seeds 11 to 20), test_place_room (seeds 21 to 30), test_place_room (seeds 31 to 40), test_poi_setpieces (again, 5400 s), test_site_puzzles_by_hand, test_walk_smooth (again, alone), test_walk_smooth (base 62c9a3d8), test_we_roof_every_km, test_we_settlement_sky (again, alone), test_wide_journey (again, alone)
+Still to come: test_biome_looks (again, alone), test_modkit_pack_e2e (again, alone), test_place_room (seeds 11 to 20), test_place_room (seeds 21 to 30), test_place_room (seeds 31 to 40), test_poi_setpieces (again, 5400 s), test_site_puzzles_by_hand, test_walk_smooth (again, alone), test_walk_smooth (base 62c9a3d8), test_we_roof_every_km, test_we_settlement_sky (again, alone), test_wide_journey (again, alone)
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -106,6 +106,7 @@ Still to come: test_biome_looks (again, alone), test_modkit_pack_e2e (again, alo
 | test_n_angling_e2e [--fixed-fps 60] | 580f8a80 | pass | 248 | 4.8 | 0 | 1 | 2 |
 | test_modkit_pack_e2e | 580f8a80 | **FAIL** rc=1 | 119 | 3.1 | 0 | 0 | 2 |
 | test_place_room (seeds 1 to 10) | 580f8a80 | **FAIL** rc=1 | 795 | 3.8 | 0 | 0 | 2 |
+| test_modkit_pack_e2e (base 62c9a3d8) | 62c9a3d8 | **FAIL** rc=1 | 65 | 3.1 | 0 | 0 | 2 |
 
 **test_wide_journey** @ 580f8a80 (rc=1, 424 s)
 ```
@@ -316,4 +317,10 @@ TEST modkit_pack_e2e FAIL (33 checks, 1 failed)
 ```
 FAIL no slope through a wall, no trunk inside, the way to the door open: 2 faults
 SUMMARY 1 FAILED
+```
+
+**test_modkit_pack_e2e (base 62c9a3d8)** @ 62c9a3d8 (rc=1, 65 s)
+```
+CHECK FAIL M5 the settlement planner places the building in the heath's settlements, raised as its model 0
+TEST modkit_pack_e2e FAIL (33 checks, 1 failed)
 ```
