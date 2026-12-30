@@ -1,7 +1,8 @@
 {
   "format": "realm-testimony",
   "schema_version": 1,
-  "doc": "What the witnesses say before the bench (cloud X, docs/cloud/x/law.md; game/scenes/valley/valley_hearing.gd). speech: by the crime (Theft, Arson, Blood for blows and wounds, other), then by how they know it: victim (it was done to them), saw, heard. tail: one more sentence by their nature. ways: the one answer that suits this witness, in this order: hearsay (they only heard it), dark (it was done at night), look (they frighten easily), kindness (they like him), doubt (anybody else). verb: what the answer is tried as (dialogue/attitudes.json), so charm and might count; add: what it adds to the score; ask: the row; yes, no: what comes of it. {name} the witness, {crime} the charge.",
+  "doc": "What the witnesses say before the bench (cloud X, docs/cloud/x/law.md; game/scenes/valley/valley_hearing.gd). as: which crimes are spoken of alike. speech: by the crime (Theft, Arson, Blood for blows and wounds, other), then by how they know it: victim (it was done to them), saw, heard. tail: one more sentence by their nature. ways: the one answer that suits this witness, in this order: hearsay (they only heard it), dark (it was done at night), look (they frighten easily), kindness (they like him), doubt (anybody else). verb: what the answer is tried as (dialogue/attitudes.json), so charm and might count; add: what it adds to the score; ask: the row; yes, no: what comes of it. {name} the witness, {crime} the charge.",
+  "as": {"Assault": "Blood", "Wound": "Blood", "Kill": "Blood", "Pickpocket": "Theft"},
   "speech": {
     "Theft": {
       "victim": ["\"I counted in the morning and I counted at noon. Between the two there was you.\"", "\"It was mine. Then you came by, and it was not.\"", "\"I know what I had on that table. I know who stood at it.\""],
