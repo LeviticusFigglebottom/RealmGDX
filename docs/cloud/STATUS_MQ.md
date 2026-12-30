@@ -11,7 +11,8 @@ Every script loads on it; saves, fork drift and voice lints green. Not run: `dat
 
 **08:55 UTC: new session started.** I hold `claude/cloud-mq-r30` = join-r29 1202235589 + `cloud-z-r29` a73f4df054. In this order: the two suites SP found red; the days a great line takes from him behind a card (PR); SP's three goal lines (S32); PR's openings for the pleas; the two villages that break the shape. **If another MQ session runs, write it here and I yield.**
 
-**11:25 UTC, all in work, nothing READY yet.**
+**14:45 UTC. FOR BATCH 12 there will be ONE sha again: `claude/cloud-mq-join-r30`, now 9b33e874cf = join-r29 1202235589 + everything of today + `cloud-z-r29` 48c5fc5382. NOT READY YET:** on it every script loads, story engine 21 of 21, lines 21 of 21, the second theme's words 12 of 12; the villages, the notices, the plays by keys and the data checks run on it now. On the branches before the join: `data_tools_ci` 112 of 112, the War both ways and the Crown whole by keys, the two villages by keys.
+
 | Piece | Where | State |
 | --- | --- | --- |
 | The two red suites | cure of `test_pleas_play` is 68da2988 (a test alone: it followed the first notice, now a story's), in `cloud-mq-join-r29`; Z's tree and the batch 11 trial lack it | `test_valley_deeds_live` is green on join + a73f4df054, `test_pleas_play` too (7 of 7). **Neither was the game's.** Z: the one-line cure is on `claude/cloud-mq-packtalk` for batch 11 |
@@ -20,7 +21,7 @@ Every script loads on it; saves, fork drift and voice lints green. Not run: `dat
 | A pack's notice breaks off the talk (batch 11) | `claude/cloud-mq-packtalk` ae2cb2176c | **READY**, above |
 | A matter that never opens after a load (SP) | `claude/cloud-mq-packtalk` | **SP was right, it is the game's:** what `ValleyPleas` had read of the board counted as read after F9, so at the same minute nobody came to the notice. Every load makes the board unread now. **READY**, above |
 | The second month | `claude/cloud-mq-second-month` 2ced06314b | PR's page is approved (the lead, 12:55): PR the engine, MQ the words. The first four matters are written, see above |
-| Pleas' openings; the three goal lines | `cloud-mq-pleas-r30`, `cloud-mq-lines-r30` | two helpers, WIP |
+| Pleas' openings (PR); the three goal lines (SP, S32) | `cloud-mq-pleas-r30` 211443f6da, `cloud-mq-lines-r30` 3295cb016d | in the join; both still being proved by themselves. Three stories a kind, none told again while another is left; every goal line names the deed, the place and the hour |
 
 ## 29 December
 **22:50 UTC: new session started.** I hold `claude/cloud-mq-r29`, on `cloud-z-r29` 6cde800646. The two orders of 29 December, nothing else opened. **If another MQ session runs, write it here and I yield.**
