@@ -1897,7 +1897,7 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 		rec.hold_t = float(rec.windup_s)    # the wind-up the player can read and answer
 		var tell := DelveWits.callout_line(rec)   # cloud DB: a kind setting calls the heavy blow
 		if tell != "":
-			_say("delve_tell", tell)
+			_say_sign("delve_tell", tell, float(rec.hold_t))
 		rec["blows"] = int(rec.get("blows", 0)) + 1
 		rec["side"] = OccupantBody.side_of(rec, int(rec.blows))      # bones and goblins cut from a side (&"" the others)
 		rec.swing_n = int(rec.swing_n) + 1
@@ -2393,6 +2393,13 @@ func _say(kind: String, text: String) -> void:
 	notice.emit(text)
 
 
+## A line that is the sign of a blow or a fall to come (cloud DB; INTERFACE shows it at once and drops it when it has landed): each time one
+## comes, however lately the last of its kind was told. `_say` after it is for a screen that knows no signs, and keeps its pause.
+func _say_sign(kind: String, text: String, lands_s: float) -> void:
+	notice_sign.emit(text, lands_s)
+	_say(kind, text)
+
+
 # ------------------------------------------------------------------ WS8b: M5 species hooks (reassembles, web_shot, drop)
 
 static func _attack(resolved: Dictionary, attack_id: String) -> Dictionary:
@@ -2636,7 +2643,7 @@ func _begin_special(rec: Dictionary, rows: Array) -> bool:
 		if d <= float(drop.get("reach_m", 6.0)) + DROP_WARN_M and float(rec.get("stir_t", -1.0)) < 0.0:
 			rec["stir_t"] = sim_time
 			stirring.emit(String(rec.id), _body_pos(rec))
-			_say("stir", "Something moves on the web above you.")
+			_say_sign("stir", "Something moves on the web above you.", DROP_WARN_S + float(rec.windup_s))
 		if d <= DROP_MIN_M:
 			if not _may_drop(rec):
 				return true
