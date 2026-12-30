@@ -30,6 +30,14 @@ func _run() -> void:
 	if own:
 		env.background_color = Color(0.05, 0.07, 0.13)
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	if own:                                       # the game's own curve (rendering/atmosphere.gd)
+		env.tonemap_mode = Environment.TONE_MAPPER_AGX
+		env.tonemap_exposure = 1.3
+		env.tonemap_agx_contrast = 1.6
+		env.tonemap_agx_white = 10.0
+		env.adjustment_enabled = true
+		env.adjustment_saturation = 1.22
+		env.adjustment_contrast = 1.04
 	env.ssao_enabled = true
 	var we := WorldEnvironment.new()
 	we.environment = env
@@ -100,7 +108,7 @@ func _run() -> void:
 			if own:                               # level from the door, and from beside it into the near corners
 				var n := (dw["n"] as Vector3).normalized()
 				var side := Vector3(-n.z, 0.0, n.x)
-				shots[0][2] = (at["door"] as Vector3) - n * 2.0 + Vector3.UP * 0.75
+				shots[0][2] = (at["door"] as Vector3) - n * 2.0 + Vector3.UP * 0.12
 				shots.append(["back_l", (at["mid"] as Vector3) + n * 0.4, (at["mid"] as Vector3) + side * 2.0 - n * 1.5])
 				shots.append(["back_r", (at["mid"] as Vector3) + n * 0.4, (at["mid"] as Vector3) - side * 2.0 - n * 1.5])
 			for s: Array in shots:

@@ -33,6 +33,7 @@ func _draw() -> Dictionary:
 	var lined := _windows()
 	_open_hall()
 	var stair := M7StructureBuilder.build_cottage_stair(st, cb, cb.x0 + 18, cb.z0 + 2, 1, &"ground", &"upper", 5)
+	_clear(1, up, 2, 17, up + 14, WELL)                             # the rail that stood round the old well
 	_solar_wall()
 	_lining(lined)
 	_stair_side()
@@ -125,7 +126,7 @@ func _line(x: int, y: int, z: int, out: Vector3i, u: int, glass: Dictionary) -> 
 		var k := posmod(u + y, 8)
 		st.put_wg(_w(x, y, z), &"rpaint" if k < 4 else &"ochre", 0)
 	else:
-		st.put_wg(_w(x, y, z), &"whitewash", 0 if VoxelVolume.hash3(u / 5, y / 4, x + z) < 0.86 else 1)
+		st.put_wg(_w(x, y, z), &"plast", 0 if VoxelVolume.hash3(u / 5, y / 4, x + z) < 0.86 else 1)
 
 
 ## Flagstones in the hall, oak boards under the solar, rushes where one comes in.
@@ -175,7 +176,6 @@ func _trusses() -> void:
 func _stair_side() -> void:
 	var z := WELL
 	_clear(4, 0, z, SOLAR - 1, plate - 1, z)
-	_clear(1, up, 2, 17, up + 14, WELL)                             # the rail that stood round the old well
 	for x in range(18, SOLAR):
 		var tread := mini(4 * ((x - 18) / 5 + 1), up - 1)
 		for y in range(0, tread):
@@ -189,7 +189,8 @@ func _stair_side() -> void:
 	for n: Array in [[17, 0, 20], [SOLAR - 1, up - 6, up + 17]]:      # newels with a turned head
 		_box(&"doak", int(n[0]) - 1, int(n[1]), z - 1, int(n[0]) + 1, int(n[2]), z + 1, 0)
 		_box(&"doak", int(n[0]) - 2, int(n[2]) + 1, z - 2, int(n[0]) + 2, int(n[2]) + 1, z + 2, 1)
-		_box(GILT, int(n[0]) - 1, int(n[2]) + 2, z - 1, int(n[0]) + 1, int(n[2]) + 3, z + 1, 0)
+		_box(&"oak", int(n[0]) - 1, int(n[2]) + 2, z - 1, int(n[0]) + 1, int(n[2]) + 4, z + 1, 1)
+		_box(&"oak", int(n[0]), int(n[2]) + 5, z, int(n[0]), int(n[2]) + 5, z, 0)
 	_box(&"plank", 48, 2, z, 57, 22, z, 1)                             # the cupboard under it
 	for y: int in [5, 19]:
 		_box(WROUGHT, 48, y, z, 54, y, z, 0)
@@ -210,7 +211,7 @@ func _solar_wall() -> void:
 				continue
 			var h := y - up
 			var post := posmod(z, 16) <= 1 or z == 3 or z == 16 or z == 31 or z == 53 or h % 20 <= 1
-			st.put_wg(_w(SOLAR, y, z), &"doak" if post else &"whitewash", 0)
+			st.put_wg(_w(SOLAR, y, z), &"doak" if post else &"plast", 0)
 	_box(&"doak", SOLAR - 1, up + 11, 30, SOLAR + 1, up + 12, 54, 1)      # its sill, a cloth hung over it
 	_box(&"rug", SOLAR - 2, up + 3, 37, SOLAR - 2, up + 12, 47, 0)
 	_box(GILT, SOLAR - 2, up + 2, 37, SOLAR - 2, up + 2, 47, 1)
@@ -237,20 +238,14 @@ func _hearth() -> void:
 	_box(&"doak", 9, 28, 29, 10, 30, 55, 0)
 	for z: int in [31, 53]:
 		st.kit.candle(_w(9, 34, z), 4)
-	# the arms of the house over it, and two boar spears crossed behind them
-	for k in range(-14, 15):
-		for s: int in [-1, 1]:
-			var y := 54 + k * s
-			st.put_wg(_w(9, y, 42 + k), &"oak", 0)
-			if k * s > 10:
-				st.put_wg(_w(9, y + 1, 42 + k), WROUGHT, 1)
-	for y in range(0, 17):
-		var half := 6 if y > 7 else maxi(0, y - 1)
+	# the arms of the house over it
+	for y in range(0, 23):
+		var half := 8 if y > 9 else maxi(0, y - 1)
 		for z in range(-half, half + 1):
-			var rim := absi(z) == half or y == 16
-			var quarter := (z < 0) == (y > 8)
+			var rim := absi(z) == half or y == 22 or z == 0
+			var quarter := (z < 0) == (y > 12)
 			st.put_wg(_w(10, 46 + y, 42 + z), GILT if rim else (&"rpaint" if quarter else &"dpaint"), 0)
-	st.add_light(Vector3(_w(14, 10, 42)), &"FIRE", 2.2, 8.0)
+	_box(&"ashlar", 3, 19, 31, 6, 30, 53, 2)                          # the hood straight up to the shelf
 
 
 func _wheel() -> void:
@@ -268,9 +263,17 @@ func _wheel() -> void:
 		var v := Vector2.from_angle(TAU * a / 8.0)
 		st.kit.candle(_w(roundi(c.x + v.x * 11.0), y0 + 2, roundi(c.y + v.y * 11.0)), 4)
 	_box(WROUGHT, 41, y0 + 1, 28, 41, plate - 2, 28, 0)
-	st.add_light(Vector3(_w(41, y0 + 6, 28)), &"LAMP", 1.5, 9.0)
+	st.add_light(Vector3(_w(41, y0 + 6, 28)), &"LAMP", 0.8, 8.0)
 	# the great tapestry between the north windows, over the stair
-	st.kit.tapestry(_w(33, 46, 2), Vector3i(1, 0, 0), Vector3i(0, 0, -1), 14, 32)
+	_box(&"doak", 30, 77, 2, 49, 77, 2, 0)
+	for y in range(44, 77):
+		for x in range(31, 49):
+			var edge := x == 31 or x == 48 or y >= 75 or (y >= 46 and y <= 47)
+			var tree := Vector2((x - 39.5) / 6.0, (y - 66.0) / 6.5).length() < 1.0 and posmod(x * 2 + y, 5) != 0
+			var trunk := (x == 39 or x == 40) and y >= 50 and y < 62 or (y == 50 and absi(x - 39) < 6)
+			if y < 46 and posmod(x, 3) == 0:
+				continue
+			st.put_wg(_w(x, y, 2), &"rug" if edge else (&"oakleaf" if tree else (&"oak" if trunk else &"dpaint")), 2 if edge else 0)
 
 
 ## The long table lengthways, laid for the evening: more places than people, one end still in use.
@@ -297,7 +300,7 @@ func _high_seat() -> void:
 			_box(WROUGHT, 83, 20, z, 87, 20, z, 1))
 		for x: int in [83, 85, 87]:
 			st.kit.candle(_w(x, 21, z), 4)
-		st.add_light(Vector3(_w(83, 24, z)), &"LAMP", 0.9, 4.5)
+		st.add_light(Vector3(_w(83, 24, z)), &"LAMP", 0.45, 4.0)
 
 
 # ------------------------------------------------------------------------------------------------ who lives here
@@ -326,12 +329,11 @@ func _hounds() -> void:
 		for y in range(1, 6):
 			for z in range(19, 28):
 				for x in range(2, 14):
-					var d := Vector2((x - 7.5) / 5.5, (z - 23.0) / 3.8).length()
-					if d < 1.0 - (y - 1) * 0.14 and not (d < 0.28 and y > 2):
-						st.put_wg(_w(x, y, z), &"fur", 0 if posmod(x + z, 5) > 0 else 1)
+					if Vector2((x - 7.5) / 5.5, (z - 23.0) / 3.8).length() < 1.0 - (y - 1) * 0.14:
+						st.put_wg(_w(x, y, z), &"fur", 0)
 		_box(&"fur", 10, 1, 25, 14, 4, 27, 0)                            # head on the paws, ears down
 		_box(&"dark", 14, 2, 26, 14, 2, 26, 0)
-		_box(&"fur", 10, 3, 24, 10, 5, 24, 1))
+		_box(&"fur", 10, 3, 24, 10, 5, 24, 0))
 	for z: int in [20, 23, 26]:
 		_box(&"oak", 2, 4, z, 2, 33, z, 0)
 		_box(WROUGHT, 2, 34, z, 2, 38, z, 1)
