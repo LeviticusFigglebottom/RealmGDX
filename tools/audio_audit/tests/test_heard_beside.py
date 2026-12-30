@@ -90,8 +90,13 @@ def called(when: str, code: str) -> bool:
     return any(f'"{w}"' in code for w in [when] + [".".join(parts[:i]) + "." for i in range(1, len(parts))])
 
 
+# Tables of which the game reads the deeds' names: DbBossLive._hear, LordVoices. Never deeds.json itself.
+NAMED_IN = ("data/themes/fantasy/dungeons/boss_sounds.json", "data/ai/animal_voices.json")
+
+
 def test_every_deed_is_asked_for_by_the_game():
-    code = "\n".join(f.read_text("utf-8", errors="replace") for f in (ROOT / "game").rglob("*.gd") if "tests" not in f.parts and "tools" not in f.parts)
+    code = "\n".join([f.read_text("utf-8", errors="replace") for f in (ROOT / "game").rglob("*.gd") if "tests" not in f.parts and "tools" not in f.parts]
+                     + [(ROOT / t).read_text("utf-8") for t in NAMED_IN])
     lost = [r["when"] for r in hb.rows_of(ROOT) if "when" in r and not called(r["when"], code)]
     assert not lost, lost
     assert not called("no.such.deed", code), "planted: a deed nobody asks for is found"

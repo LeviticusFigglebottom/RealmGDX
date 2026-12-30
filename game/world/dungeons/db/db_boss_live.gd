@@ -1393,7 +1393,8 @@ func _where() -> Vector3:
 
 # Grit runs out of a roof before its stones come: from the moment the shadow lies there until they fall, where they will fall, and
 # louder as they come nearer. It is the player's sign to step away.
-const GRIT_FROM_DB := -6.0
+const GRIT_FROM_DB := -4.0
+const UNIT_M := 2.5                    # as the bank's own players carry (SoundBank): the fall after it is played by one of them, and is the louder
 
 ## Something will come down at `at` (world): its grit runs from now on. null where nobody listens.
 func grit_runs(at: Vector3) -> LoopVoice:
@@ -1401,6 +1402,7 @@ func grit_runs(at: Vector3) -> LoopVoice:
 	var v := WorldAudioBridge.told_loop(_host(), "roof.grit", self)
 	if v != null:
 		v.position = at + Vector3(0.0, 1.0, 0.0)
+		v.unit_size = UNIT_M
 		v.set_meta(&"whole_db", v.db)
 		v.db += GRIT_FROM_DB
 	return v
