@@ -11,7 +11,8 @@ Six journeys on foot and six on horseback between two places, W held, the weathe
 First findings, from five journeys (fair, rain and fog ridden, rain on foot):
 - **It is not empty.** No minute without somebody or something new. In a minute in the saddle he passes six to ten people.
 - **There is hardly anything to answer.** In the rain on foot nothing asked for him from second 13 to second 331, five minutes and a quarter.
-- **Why:** a road meeting keeps away for 120 s after a town, and while the next town is less than 380 m ahead. On a way of 850 m that leaves a stretch of some 40 m.
+- **Why** (counted on the stormy walk, 54 checks of the road's director): 42 times somebody's words had only just gone (it waits 110 s after any words, and on a road with 17 things told in seven minutes that is nearly always), 12 times a town was less than 380 m ahead. It never once came to a roll. Before I had counted I held the towns for the main cause; that was wrong.
+- **No road meeting stood on any of the journeys finished so far.**
 - **And the weather changes nothing in what happens,** only in who shelters and what he is told.
 
 ## What is built (WIP)
