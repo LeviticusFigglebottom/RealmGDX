@@ -1,7 +1,7 @@
-# Result 1229_222413_lead-core_gt8 (138 answered, 7 to come, 30 December 03:01 UTC, by GT8)
+# Result 1229_222413_lead-core_gt8 (140 answered, 3 to come, 30 December 03:11 UTC, by GT8)
 - branch: claude/cloud-z-r29@6cde8006; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME each, direct runs, up to 3 jobs on 4 cores
 
-**Taken by GT8.** Running: BASE86AE_test_toll_takers_strike, test_wild_places_change. Waiting: THIRD_test_world_key_receivers, test_place_bodies, test_sk_traces, test_wild_country_data, test_wild_scenic_forms_d.
+**Taken by GT8.** Running: BASE86AE_test_toll_takers_strike, test_wild_scenic_forms_d. Waiting: THIRD_test_world_key_receivers.
 
 Taken by GT8, 22:41 UTC (late: my watcher did not wake me for it): part 6 of 6, every sixth row from row 6 on, 182 suites. Each row is run as the CI runs it, with its own --fixed-fps. A red one runs again (AGAIN_) and on 86ae59887d (BASE86AE_).
 **For Z: I may push only to RES files and my own status page, so my reds do not go into INBOX_Z; they stand here, at the top, as they come.**
@@ -162,7 +162,9 @@ Taken by GT8, 22:41 UTC (late: my watcher did not wake me for it): part 6 of 6, 
 | test_we_sickness_unit | PASS | 0 | 39 | 0 | 0 |
 | test_we_water_e2e | PASS | 0 | 240 | 0 | 0 |
 | test_web_view_stub | PASS | 0 | 1 | 0 | 0 |
+| test_wild_country_data | PASS | 0 | 98 | 0 | 0 |
 | test_wild_director | PASS | 0 | 38 | 0 | 0 |
+| test_wild_places_change | PASS | 0 | 624 | 0 | 1 |
 | test_wild_places_data | PASS | 0 | 52 | 0 | 0 |
 | test_world_living_politics | PASS | 0 | 51 | 0 | 0 |
 | test_world_sound | PASS | 0 | 47 | 0 | 0 |
