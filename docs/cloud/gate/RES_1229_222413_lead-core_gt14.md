@@ -1,9 +1,9 @@
-# Result 1229_222413_lead-core_gt14 (part, 8 to come, 03:32 UTC, by GT14)
+# Result 1229_222413_lead-core_gt14 (part, 7 to come, 03:35 UTC, by GT14)
 - branch: claude/cloud-z-r29 @ 6cde80064; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
-- **52 pass, 6 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 17
+- **53 pass, 6 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 17
 
-**Taken by GT14, still to come:** test_w_ledger_herbs, test_w_mend_live, test_w_craft_live, test_main_thread_priority, test_dg_alive_walls_e2e (again, alone), test_db_barrow_traps_e2e (again, alone), test_db_barrow_traps_e2e (owner's build), test_dg_earth_e2e (again, alone). What is not named is free.
-Running now: test_w_ledger_herbs, test_w_mend_live
+**Taken by GT14, still to come:** test_w_ledger_herbs, test_w_craft_live, test_main_thread_priority, test_dg_alive_walls_e2e (again, alone), test_db_barrow_traps_e2e (again, alone), test_db_barrow_traps_e2e (owner's build), test_dg_earth_e2e (again, alone). What is not named is free.
+Running now: test_w_ledger_herbs, test_w_craft_live
 
 - Helps GT7 (part 5 of 6, rows 5, 11, 17 and so on) from the end upwards, as the lead asks in INBOX_GT14, 00:50 UTC. Reds stand here the moment they are known.
 - `test_ws9_census_valley`, four budgets over: **OLD**. The owner's build 86ae59887d is red in the same four rows and a little higher (start view 126, worst heading 144, geometry 74, surfaces 75; here 118, 136, 72, 73). That the two estimates are near twice those of batch 7 (66, 81) is a false count GT9 has explained (RES_1225_192412_z-b10-last-core_gt9): `scene_census.gd` also counts the key light of the pack's doll, which lights nothing of the valley.
@@ -73,6 +73,7 @@ Running now: test_w_ledger_herbs, test_w_mend_live
 | test_delve_e2e | 6cde8006 | pass | 0 | 274 | 5993 | 0 | 1 | 1 |
 | test_db_posts_e2e | 6cde8006 | pass | 0 | 252 | 4908 | 0 | 1 | 1 |
 | test_vault_fire | 6cde8006 | pass | 0 | 64 | 4560 | 0 | 0 | 1 |
+| test_w_mend_live | 6cde8006 | pass | 0 | 206 | 4593 | 0 | 0 | 1 |
 
 test_ws9_census_valley  (6cde8006):
 ```
