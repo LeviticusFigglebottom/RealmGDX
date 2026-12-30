@@ -618,3 +618,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - 2026-12-30 06:00 UTC, FOR THE LEAD AND Z: core part 2 of 6 on 6cde8006 is through: 127 green here, 18 not green (4 new, 14 old), 37 rows at GT14. New: row 512 the watch never comes after a theft (PEOPLE), row 212 X at Maud's rail opens the card, not the saddle (MOTION), row 44 wants gen_expected.py, row 482 a line in the test. All with causes at the top of RES_1229_222413_lead-core_gt4.
 - heartbeat 2026-12-30 06:10 UTC (running: 1230_idle_z-r29-reds_gt4 test_pad_first_hour,1230_idle_z-r29-reds_gt4 test_data_packs,1230_idle_z-r29-reds_gt4 test_ws3_talk; 7 waiting)
 - heartbeat 2026-12-30 06:28 UTC (running: 1230_idle_z-r29-reds_gt4 test_pack_story_play,1230_idle_z-r29-reds_gt4 test_wild_country_nests; 4 waiting)
+- heartbeat 2026-12-30 06:46 UTC (running: 1230_idle_z-r29-reds_gt4 test_war_preset_old,1230_idle_z-r29-reds_gt4 test_valley_memory_journey; 1 waiting)
