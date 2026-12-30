@@ -16,6 +16,7 @@ const SLOPE := 0.58                      # a bank falls so much a metre: a man w
 static var unsure_m := 0.45                  # the land under a body is known at points metres apart (PoiBody.relief), between them it is a guess: so far under it the bank
                                          # still goes on. Ended where the guess said land, it left dark pits at the rim where the land lay lower
 const DIVE_M := 0.10                     # its rim runs so deep into the turf: no line where it ends
+const SHORE_RISE := 0.7                 # ... and by the water no steeper than this over the land
 const FLAT_M := 0.03                     # trodden earth lies this much over the land
 const THIN := 2                          # columns of earth so many voxels thick are trodden ground, no heap
 const GONE := -1000.0
@@ -25,9 +26,9 @@ const M := preload("res://world/grammar/voxel_terrain_mesher.gd")
 const MAT := {"ground": -1, "moss": -1, "accent": -1, "snow": -1, "soil": F.Mat.SOIL, "stain": F.Mat.SOIL, "path": F.Mat.DIRT, "sand": F.Mat.SAND, "ash": F.Mat.DIRT, "char": F.Mat.SOIL, "water": F.Mat.WET}
 const NONE := 255
 ## The kinds whose own ground is a skin so far; `all` for the rest as well.
-const KINDS: Array[String] = ["shepherd_hut", "waterhole", "windmill"]
+const KINDS: Array[String] = ["shepherd_hut", "waterhole", "windmill"]      # theme-lint: ok (kind ids)
 ## Whose steps are the form itself, cut by hand or standing rock (the lead with the bodies' lanes, 25 December): they stay.
-const STEPS: Array[String] = ["tor", "natural_arch", "slot_canyon", "cliff_dwellings", "chalk_figure", "termite_cathedral", "peat_cuttings",
+const STEPS: Array[String] = ["tor", "natural_arch", "slot_canyon", "cliff_dwellings", "chalk_figure", "termite_cathedral", "peat_cuttings",      # theme-lint: ok (kind ids)
 	"obsidian_quarry", "waterfall_grotto", "hot_spring", "plague_pit", "salt_pans", "bog_body_site"]
 ## Roles that also lie as marks on what is built (a hearth's ash on a floor, a stain on a scaffold, moss on a wall): there they are no ground.
 const MARKS: Array[String] = ["ash", "char", "snow", "moss", "stain", "accent"]
@@ -165,7 +166,7 @@ static func take(c: PoiCanvas, land: PackedInt32Array, spec: Dictionary, open: b
 		for j in g.nz + 1:
 			for i in g.nx + 1:
 				ln[j * (g.nx + 1) + i] = PoiBody.land_at(spec, g.x0 + float(i) * CELL, g.z0 + float(j) * CELL)
-	g._shape(full, level, ln, c.seed_v, open)
+	g._shape(full, level, ln, c.seed_v, open, PackedByteArray(), float(spec.get("water", NAN)))
 	return g if g.area > 0.0 else null
 
 
@@ -212,7 +213,7 @@ static func shaped(o: Dictionary) -> OwnGround:
 
 
 ## Heights at the lattice's nodes: the earth's own, and round it and round a level floor a bank down to the land.
-func _shape(full: PackedByteArray, level: PackedFloat32Array, ln: PackedFloat32Array, sd: int, open: bool, shut := PackedByteArray()) -> void:
+func _shape(full: PackedByteArray, level: PackedFloat32Array, ln: PackedFloat32Array, sd: int, open: bool, shut := PackedByteArray(), water := NAN) -> void:
 	var w := nx + 1
 	var n := w * (nz + 1)
 	h.resize(n)
@@ -275,6 +276,8 @@ func _shape(full: PackedByteArray, level: PackedFloat32Array, ln: PackedFloat32A
 			out += int(h[j * w] > ln[j * w]) + int(h[j * w + nx] > ln[j * w + nx])
 		if out == 0:
 			break
+	if is_finite(water):
+		_to_the_shore(fixed, ln, water)
 	for i in w:                          # and where it still does not: it ends all the same in the turf, no edge in the air
 		for e: int in [i, nz * w + i]:
 			h[e] = minf(h[e], ln[e])
@@ -357,6 +360,33 @@ func _bank(fixed: PackedByteArray, steep: float, sd: int, stop: PackedByteArray)
 					h[at] = s3 / k3
 
 
+## No earth is heaped into the water: a bank comes down to the shore and ends there. `water`: its level over the floor.
+func _to_the_shore(fixed: PackedByteArray, ln: PackedFloat32Array, water: float) -> void:
+	var w := nx + 1
+	var over := PackedFloat32Array()     # how high earth may lie over the land: nothing in the water, and a pace from it little
+	over.resize(h.size())
+	for at in h.size():
+		over[at] = -unsure_m - 0.1 if ln[at] < water else 1.0e6      # (under the land by more than it may be out: no skin there at all)
+	for sweep in 2:
+		for j in nz + 1:
+			for i in w:
+				var at := j * w + i
+				if i > 0:
+					over[at] = minf(over[at], over[at - 1] + CELL * SHORE_RISE)
+				if j > 0:
+					over[at] = minf(over[at], over[at - w] + CELL * SHORE_RISE)
+		for j in range(nz, -1, -1):
+			for i in range(nx, -1, -1):
+				var at := j * w + i
+				if i < nx:
+					over[at] = minf(over[at], over[at + 1] + CELL * SHORE_RISE)
+				if j < nz:
+					over[at] = minf(over[at], over[at + w] + CELL * SHORE_RISE)
+	for at in h.size():
+		if fixed[at] == 0:
+			h[at] = minf(h[at], ln[at] + over[at])
+
+
 func _within(full: PackedByteArray, a: int, b: int) -> bool:
 	for dj in range(-1, 2):
 		for di in range(-1, 2):
@@ -416,25 +446,33 @@ func mesh() -> ArrayMesh:
 	return out
 
 
-## What feet, hooves, arrows and thrown things meet: the same triangles.
+## What feet, hooves, arrows and thrown things meet: the same surface; cells of a row that lie in one plane are one piece.
 func faces() -> PackedVector3Array:
 	var out := PackedVector3Array()
 	var w := nx + 1
 	for b in nz:
-		for a in nx:
+		var a := 0
+		while a < nx:
 			if m[b * nx + a] == NONE:
+				a += 1
 				continue
 			var at := b * w + a
+			var e := a + 1
+			if h[at] == h[at + 1] and h[at + w] == h[at + w + 1]:
+				while e < nx and m[b * nx + e] != NONE and h[b * w + e + 1] == h[at] and h[(b + 1) * w + e + 1] == h[at + w]:
+					e += 1
 			var xa := x0 + float(a) * CELL
+			var xe := x0 + float(e) * CELL
 			var za := z0 + float(b) * CELL
 			var p0 := Vector3(xa, h[at], za)
-			var p1 := Vector3(xa + CELL, h[at + 1], za)
-			var p2 := Vector3(xa + CELL, h[at + w + 1], za + CELL)
+			var p1 := Vector3(xe, h[b * w + e], za)
+			var p2 := Vector3(xe, h[(b + 1) * w + e], za + CELL)
 			var p3 := Vector3(xa, h[at + w], za + CELL)
 			if absf(p0.y - p2.y) > absf(p1.y - p3.y):
 				out.append_array(PackedVector3Array([p1, p2, p3, p1, p3, p0]))
 			else:
 				out.append_array(PackedVector3Array([p0, p1, p2, p0, p2, p3]))
+			a = e
 	return out
 
 
