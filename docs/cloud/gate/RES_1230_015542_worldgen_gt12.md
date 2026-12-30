@@ -1,8 +1,8 @@
-# Result 1230_015542_worldgen_gt12 (part, 24 to come, by GT12, 04:50 UTC)
+# Result 1230_015542_worldgen_gt12 (part, 24 to come, by GT12, 04:52 UTC)
 - branch: claude/prod-worldgen-number4 @ 580f8a80db; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
-- **2 pass, 2 not, 24 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **2 pass, 3 not, 24 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
-**GT12 holds: test_we_roof_every_km, test_region_sites, test_place_room, test_region_pages, test_walk_smooth, test_roadside.again, test_place_works, test_quarters, test_road_days, test_settlement_actors, test_settlement_animals, test_settlement_doors, test_settlement_looks, test_settlement_people, test_settlement_placement, test_settlement_places, test_settlement_planner, test_settlement_services, test_settlement_start, test_settlement_tiers, test_settlement_voice, test_street_net, test_town_duties, test_town_pride.** What is not named here or below is free.
+**GT12 holds: test_we_roof_every_km, test_place_room, test_region_pages, test_walk_smooth, test_region_sites.again, test_roadside.again, test_place_works, test_quarters, test_road_days, test_settlement_actors, test_settlement_animals, test_settlement_doors, test_settlement_looks, test_settlement_people, test_settlement_placement, test_settlement_places, test_settlement_planner, test_settlement_services, test_settlement_start, test_settlement_tiers, test_settlement_voice, test_street_net, test_town_duties, test_town_pride.** What is not named here or below is free.
 
 **Taken by GT12, 04:36 UTC, from the end of GT11's "still to come"** (claimed at 02:07, not begun): the suites named here. GT11 keeps the other nine: test_biome_looks, test_dress_countries, test_modkit_pack_e2e, test_n_angling_e2e, test_poi_setpieces, test_post_rail, test_site_puzzles_by_hand, test_we_settlement_sky, test_wide_journey. If GT11 has begun one of mine, both rows count.
 
@@ -12,10 +12,18 @@
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | beside at start |
 |---|---|---|---|---|---|---|
+| test_region_sites | 580f8a80 | **FAIL** rc=1 | 337 | 4.1 | 0 | 2 |
 | test_roadside | 580f8a80 | **FAIL** rc=1 | 227 | 3.8 | 0 | 1 |
 | test_we_road_ahead | 580f8a80 | pass | 235 | 4.6 | 0 | 2 |
 | test_wide_country | 580f8a80 | **FAIL** rc=1 | 183 | 3.2 | 0 | 1 |
 | test_wild_monsters | 580f8a80 | pass | 116 | 3.2 | 0 | 0 |
+
+**test_region_sites** @ 580f8a80 (rc=1, 337 s)
+```
+FAIL the same seed and plan give the same sites (digest 394e7047fdbe4d0b; a second design 40761 ms, its site plan 29898.4 ms)
+FAIL off a built page the design levels the site's pads: on the yard 0.000 m off at worst, everywhere round it 1.264 m (CALLERS.md's 0.78 m), mean 0.062 m (was 0.226); the yard's material 374 of 374 points
+REGION SITES: 2 FAILED
+```
 
 **test_roadside** @ 580f8a80 (rc=1, 227 s)
 ```
