@@ -155,6 +155,10 @@ func on_valley_tick(lv: Node, _dt: float) -> void:
 	_next_check[slot] = walked + cm
 	var busy := road_busy(lv, rate_of(s))
 	if busy != "":
+		if ValleyWayMeets.may_break_in(lv):         # cloud WE: what the weather makes of this road does not wait for the next town
+			check(lv, pos, now, true)
+			last_draw["from"] = pos
+			return
 		last_draw = {"kind": "", "reason": busy, "from": pos}
 		return
 	check(lv, pos, now)
@@ -246,8 +250,8 @@ static func town_edges_m(lv: Node, pos: Vector3) -> PackedFloat32Array:
 
 # ------------------------------------------------------------------ drawing and placing
 
-## One check at `pos`: asks the director, places what it draws. Returns the director's answer.
-func check(lv: Node, pos: Vector3, now: float) -> Dictionary:
+## One check at `pos`: asks the director, places what it draws. Returns the director's answer. `weather_only`: nobody but those the weather makes.
+func check(lv: Node, pos: Vector3, now: float, weather_only := false) -> Dictionary:
 	var s: Object = lv.get(&"session")
 	var slot := _slot(lv)
 	var log := WildEncounterLog.of(s)
@@ -261,7 +265,7 @@ func check(lv: Node, pos: Vector3, now: float) -> Dictionary:
 	var place := place_info(lv, pos)
 	_track_direction(slot, place)
 	var asked := WildEncounterDirector.due(d, view, rate, seed, slot)
-	var own := WildEvening.turn(st, asked, float(asked["p"]),
+	var own := {"due": asked["due"], "reason": asked["reason"], "kind": ""} if weather_only else WildEvening.turn(st, asked, float(asked["p"]),
 		_JourneyKnobs.overrides_of(s), seed, log.barred(slot, _pacing()))      # the world's own meeting, while it is owed
 	var du := own
 	st["checks"] = int(st["checks"]) + 1
@@ -285,6 +289,10 @@ func check(lv: Node, pos: Vector3, now: float) -> Dictionary:
 	var hooks := collect_hooks(lv, pos)
 	var barred := log.barred(slot, _pacing())
 	var wts := WildEncounterDirector.weights(d, read["facts"], hooks, barred)
+	if weather_only:
+		for k: String in wts:
+			if not RoadWeather.is_own(k):
+				wts[k] = 0.0
 	var ordinary := WildEncounterDirector.pick(wts, seed, slot, int(view["checks"]))
 	var kind := String(own["kind"]) if String(own["kind"]) != "" else ordinary
 	last_draw = {"kind": kind, "reason": "drawn" if kind != "" else "nothing_fits", "weights": wts, "facts": read["facts"],

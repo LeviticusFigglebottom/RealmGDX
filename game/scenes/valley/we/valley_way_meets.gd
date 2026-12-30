@@ -83,6 +83,19 @@ func encounter_hooks(lv: Node, pos: Vector3) -> Array:
 	return out
 
 
+## Where the road keeps quiet for a town ahead or for words just gone, may one of these stand there all the same? The roads between two places are so
+## short that those two holds leave hardly a stretch of them; and these are few (`per_day`).
+static func may_break_in(lv: Node) -> bool:
+	if off or not WildEncounters.is_country(lv) or int(RoadWeather.num("per_day")) < 1:
+		return false
+	var q := ValleyLife.of(lv).quiet
+	if q.since_words() < RoadWeather.num("words_s") or q.near_ahead(RoadWeather.num("town_ahead_m")):
+		return false
+	var st := _slot_record(lv)
+	var day := _day(lv)
+	return RoadWeather.fitting(sky_of(lv)).any(func(k: String) -> bool: return RoadWeather.may_come(st, k, day))
+
+
 static func _hook(_lv: Node, kind: String, at: Vector3, facts: Dictionary, bond: int) -> Dictionary:
 	var h := {"kind": kind, "weight": RoadWeather.num("weight"), "source": PROVIDER, "ref": str(bond), "facts": facts}
 	if at.is_finite():

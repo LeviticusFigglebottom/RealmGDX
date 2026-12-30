@@ -1,6 +1,6 @@
 extends SceneTree
 ## Cloud WE: what the weather makes of the road between two places (ValleyWayMeets, docs/cloud/we/between.md), from New Journey with the country
-## on, by keys: W held along a road, E at whoever stands there, the card's own buttons, F5 and F9. Three parts, for time and memory:
+## on, by keys: W held along a road, E at whoever stands there, the card's own buttons, F5 and F9. Three parts; without part= all of them:
 ##   part=mud   WJ1 in deep mud a cart stands on the road; WJ2 F5, F9: the same one, named the same, at the same spot; WJ3 a shoulder to the wheel:
 ##              paid, half an hour gone, muddy, the name kept, not a second cart that day; WJ4 F5, F9: still so; WJ5 the next fair day the carter
 ##              stands there again and says what it was; the thanks are taken and it is done
@@ -14,7 +14,7 @@ extends SceneTree
 
 const QP := preload("res://tests/qa/qa_play_lib.gd")
 const LJ := preload("res://tests/life/life_journey.gd")
-var part := "mud"
+var part := "all"
 var checks := 0
 var fails := 0
 var p: Variant = null
@@ -187,13 +187,14 @@ func _run() -> void:
 		_gate("WJ0", false, "New Journey boots with the country on")
 	else:
 		await _to_hour(10.0)
-		match part:
-			"mud":
-				await _mud()
-			"fog":
-				await _fog()
-			"spots":
-				await _spots()
+		if part in ["mud", "all"]:
+			await _mud()
+		if part in ["fog", "all"]:
+			await _to_hour(10.0, 0 if part == "fog" else 1)
+			await _fog()
+		if part in ["spots", "all"]:
+			await _to_hour(10.0, 0 if part == "spots" else 1)
+			await _spots()
 	print("WAY MEETS E2E %s: %d checks, %d failed" % [part, checks, fails])
 	await p.finish()
 	quit(1 if fails > 0 else 0)
