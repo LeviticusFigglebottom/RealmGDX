@@ -1,6 +1,6 @@
-# Result 1230_150412_worldgen_gt4 (part, 15:30 UTC, 2 to come)
+# Result 1230_150412_worldgen_gt4 (part, 15:31 UTC, 1 to come)
 - branch: claude/prod-worldgen-four-try1; run on 3d268baf; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 1 pass, 6 not green; SCRIPT ERROR 0
+- 1 pass, 7 not green; SCRIPT ERROR 0
 
 **Taken by GT4: group A whole, all nine suites. In work.** Green so far: test_settlement_tiers. GT11 and GT12 have parts of B and C.
 
@@ -207,6 +207,7 @@ SUMMARY 3 FAILED
 | test_settlement_placement | - | RED (exit 1) | 506 | 3.2 | 0 | - | 3d268baf |
 | test_settlement_voice | - | RED (exit 1) | 282 | 3.2 | 0 | - | 3d268baf |
 | test_settlement_services | - | RED (exit 1) | 325 | 3.2 | 0 | - | 3d268baf |
+| test_settlement_start | - | RED (exit 1) | 282 | 3.1 | 0 | - | 3d268baf |
 
 test_settlement_looks, the failing lines:
 ```
@@ -250,4 +251,10 @@ FAIL seed 2: no two settlements have the same price table
 SUMMARY 363/367
 ```
 
-To come: test_settlement_start, test_settlement_doors
+test_settlement_start, the failing lines:
+```
+FAIL seed 1: hamlet_5 has an inn bed 121 m from the arrival, and the knob takes "hamlet_5"
+SUMMARY 64/65
+```
+
+To come: test_settlement_doors
