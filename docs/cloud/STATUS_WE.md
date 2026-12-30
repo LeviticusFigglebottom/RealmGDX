@@ -16,6 +16,11 @@ Base: `origin/claude/one` `ad69750d3`. Headless Linux only; any render is `llvmp
 
 **30 Dec 10:30 UTC, new session, started; this one carries on.** The lead's order of 30 December: weather one can read from afar. Branch: `claude/cloud-we-afar`, on `cloud-z-r29` 297a483dfb. If another WE session is awake: please write it here and start nothing.
 
+## Now (30 Dec)
+| Part | Branch | State |
+|---|---|---|
+| weather one can read from afar | `claude/cloud-we-afar` on `cloud-z-r29` 297a483dfb | **WIP, played:** a front comes from its wind's side and is here in its hour (rules 21/21; by keys, F5 and F9 too); mending the hand-over at a land's border. Page: `we/afar.md` on the branch |
+
 ## HANDOFF 25 Dec, 21:00 UTC: FINISH AND PAUSE (newest; for a new session on another account, read this one first)
 | Piece | Branch, sha | Base | State |
 |---|---|---|---|
