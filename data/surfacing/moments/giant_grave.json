@@ -12,9 +12,9 @@
  },
  "ends": [
   {"id": "counted", "title": "Twelve feet of him turn over",
-   "text": "At your last knock there is no answer. Then the whole hill moves, from your left hand to your right: he turns over, as one turns over when somebody has at last come and it is all right. Stones roll. When it is still, the knuckle sticks out at the other end.",
+   "text": "At your last knock there is no answer. Then the whole hill moves, from your left hand to your right: he turns over, as one turns over when somebody has at last come and it is all right. Stones roll. When it is still, a second knuckle has come up through the stones, at the other end.",
    "win": {"item": "giant_marble", "count": 1, "boon": "deep_roots", "boon_days": 4},
-   "after": "He lies the other way round now. The knucklebone points at the road, and nobody knocks.",
+   "after": "He lies on his other side now, with a hand out at either end, and nobody knocks.",
    "heard": "The giant has turned over! It was my uncle who saw it. Hundreds of years on his left side, and now he's on his right. My uncle has gone to lie down as well."}
  ],
  "tales": [

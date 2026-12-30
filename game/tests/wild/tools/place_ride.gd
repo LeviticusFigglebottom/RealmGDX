@@ -5,7 +5,8 @@ extends SceneTree
 ##   gap        metres of road from one to the next
 ##   kin        two of one family one after the other (data/surfacing/place_kin.json)
 ##   same       two of one kind one after the other
-## Run: godot --headless --path game --script res://tests/wild/tools/place_ride.gd -- seeds=1,5,11 [unlike=1200] [show=1] [scenic=1]
+## Run: godot --headless --path game --script res://tests/wild/tools/place_ride.gd -- seeds=1,5,11 [unlike=1200] [show=1] [scenic=1] [gaps=250-400-600]
+## `gaps`: the metres from one place to the next along a road, each as likely (road_gaps_m).
 ## `unlike=<metres>` lays the country with the rule on, looking so far round (WildCountry.rules unlike), whatever its number says.
 
 const STREETS_M := 90.0
@@ -143,6 +144,8 @@ func _run() -> void:
 		var wc := WildCountry.new(wp)
 		if args.has("unlike"):
 			wc.rules = wc.rules.merged({"unlike": float(args["unlike"])}, true)
+		if args.has("gaps"):
+			wc.rules = wc.rules.merged({"road_gaps_m": Array(String(args["gaps"]).split("-")).map(func(m: String) -> Array: return [m.to_float(), 1.0])}, true)
 		var rows := wc.plan(sd, t, [])
 		var places := rows.size()
 		if args.has("scenic"):                        # (some forty seconds a country)
