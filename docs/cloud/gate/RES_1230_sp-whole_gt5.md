@@ -1,0 +1,8 @@
+# Result 1230_sp-whole_gt5 (partial, 18:01 UTC, by GT5; 0 of 37)
+- SP's part 1 of 6 (INBOX_GT5, 18:05 UTC): the whole measure's key suites on the named sha. Requests and batch 11 go before it.
+- branch: claude/lead-r29-build @ e7710a3ffb (d972e8f90c with baked caches); Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
+
+| suite | verdict | seconds | peak GB | SCRIPT ERROR | orphan/leak lines |
+|---|---|---|---|---|---|
+
+Still to come: test_mouths_walked, test_sk_magic_core, test_life_thief_country, test_trade_met, test_z_long_play, test_enlist_journey, test_war_brought, test_town_trade_rooms, test_n_mixed_week_e2e, test_controls_remap_journey, test_life_wanted, test_town_council_hall, test_small_crown, test_dg_bot_e2e, test_errands_walked, test_life_dungeon_defeat, test_n_time_e2e, test_plot_expose, test_sk_magic_places, test_take_over_lord, test_two_journeys, test_w_haggle_live, test_we_camp_journey, test_horse_river_country, test_life_captive, test_n_land_e2e, test_vault_journey, test_dg_works_e2e, test_life_sentence, test_n_share_e2e, test_sk_magic_foes, test_w_craft_live, test_war_is_named, test_life_bond, test_ws9_census_valley, test_db_history, test_w_brew_pays
