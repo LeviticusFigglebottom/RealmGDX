@@ -8,6 +8,10 @@ extends SceneTree
 ##   FOLK     sprint held, she comes down from the gallop to a walk by herself before somebody on foot in her way, and never stands
 ##   WALL     the key held toward a post, she goes past it by herself; before a house at the gallop she pulls up in a horse's way,
 ##            never from full speed to nothing in a step; along a wall and past one beside her line she is not slowed
+##   DRAWN    a house's wall as the game builds it (a VoxelVolume's own faces, which are wound the other way round from a box's) and
+##            a pen's fence stop her like a box: ridden at the trot and the gallop, and called from the other side. Planted: a ray that sees
+##            front faces only lets her through the house (26 December)
+##   HIPS     his hips lie on her seat whatever he was doing as he took hold of her, and however tall he is made afterwards
 ##   TURN     the turn rate she reaches falls with speed (walk > trot > canter > gallop) and the turn is wider; she
 ##            carries momentum (a released gallop runs on; the travel direction lags the heading in a bend)
 ##   SLOPE    she climbs a 20 degree hill, refuses a 50 degree face and a 2 m drop, and never ends up above the foot
@@ -162,6 +166,13 @@ func _gate_solid() -> void:
 	walker.global_position = Vector3(1.5, 0.0, 0.0)
 	await _settle(hs, 30)
 	_ok("SOLID", "standing still with nobody near, she is solid within half a second", hs.solid)
+	hs.shy(1.0)
+	var faced := hs.heading
+	await _settle(hs, 40)
+	_ok("SOLID", "startled where she stands, what stops a walker turns with her", hs.solid and absf(hs.heading - faced) > 0.02
+		and hs._solid_body.global_transform.is_equal_approx(hs.global_transform), "%.1f degrees" % rad_to_deg(hs.heading - faced))
+	hs.place(Vector3.ZERO, 0.0)
+	await _settle(hs, 40)
 	var col := walker.move_and_collide(Vector3(-3.0, 0.0, 0.0), true)
 	_ok("SOLID", "a walker stepping into her side is stopped by her body", col != null and col.get_collider() == hs.get_node_or_null("SolidBody")
 		and col.get_travel().length() < 1.3, "travel %.2f m" % (col.get_travel().length() if col != null else -1.0))
@@ -456,10 +467,91 @@ func _gate_wall() -> void:
 	side.free()
 
 
+## A wall 12 m wide and 4 high, its face at x = 40, as the world's own builders make it.
+func _drawn_wall(kind: String) -> Node3D:
+	var n := Node3D.new()
+	root.add_child(n)
+	var faces := PackedVector3Array()
+	if kind == "house":
+		var v := VoxelVolume.new()
+		v.create(Vector3i(24, 66, 194))
+		VoxelPalette.new(&"people").apply_to(v)
+		v.fill_box(Vector3i(1, 1, 1), Vector3i(16, 64, 192), 1)
+		faces = v.build_collision(Vector2i.ZERO, Vector2i(24, 194), 1.0 / 16.0, Vector3(40.0 * 16.0 - 1.0, -1.0, -6.0 * 16.0))      # (the offset counts in voxels)
+	else:
+		VoxelOverworld._box_faces(faces, Vector3(40.0, 0.0, -6.0), Vector3(40.5, 4.0, 6.0))
+	RigWorld.add_collision(n, faces)
+	return n
+
+
+func _gate_drawn() -> void:
+	var X := Vector3(1, 0, 0)
+	for kind: String in ["house", "fence"]:
+		for how: String in ["trot", "gallop", "called", "planted"]:
+			var wall := _drawn_wall(kind)
+			var hb := _horse("flat")
+			hb.place(Vector3(20.0 if how != "called" else 30.0, 0.0, 0.0), PI * 0.5)
+			if how == "planted":
+				hb._ray = PhysicsRayQueryParameters3D.new()
+				hb._ray.collision_mask = 1
+				hb._ray.hit_back_faces = false
+			await physics_frame
+			await physics_frame
+			if how == "called":
+				hb.call_to(Vector3(46.0, 0.0, 0.0))
+			var inside := 0
+			var top := 0.0
+			for i in roundi(9.0 / DT):
+				if how == "called":
+					hb.tick(DT)
+				else:
+					hb._step(X, how != "trot", false, DT, true)
+				top = maxf(top, hb.speed)
+				var at := hb.global_position
+				# (her chest is 0.9 m before her middle: nearer than 0.9 she has it in the wall)
+				inside += int(at.x > 39.15 and at.x < 41.0 and absf(at.z) < 5.8)
+			var tells := "%d ticks in it, at (%.1f, %.1f), %.1f m/s at the most" % [inside, hb.global_position.x, hb.global_position.z, top]
+			if how == "planted":
+				if kind == "house":
+					_ok("DRAWN", "planted: a ray that sees front faces only takes her through the house's wall", inside > 0, tells)
+			else:
+				_ok("DRAWN", "a %s's wall as the game builds it, %s: she never goes through it" % [kind, "called" if how == "called" else "at the " + how], inside == 0 and top > 2.0, tells)
+			hb.free()
+			wall.free()
+
+
+func _gate_hips() -> void:
+	var hb := _horse("flat")
+	var mat := StandardMaterial3D.new()
+	var a := RigWorld.spawn_actor(root, Vector3.ZERO, 0.0, mat, mat, RigParts.villager(), &"", 7001)
+	a.standalone = false
+	hb.rider = a
+	var off := func() -> float:
+		var par := (a.rig.bones[&"hips"] as Node3D).get_parent() as Node3D
+		return absf((par.global_transform * (a.rig.rest[&"hips"] as Vector3)).y - hb.seat_world().y)
+	a.rig.position.y = 0.2                      # just up a step
+	hb._place_rider()
+	a.rig.position.y = 0.0
+	hb._place_rider()
+	var step: float = off.call()
+	a.rig.scale *= 1.12
+	hb._place_rider()
+	var tall: float = off.call()
+	_ok("HIPS", "off a step into the saddle, and made taller: his hips are on her seat", step < 0.002 and tall < 0.002, "%.3f and %.3f m off it" % [step, tall])
+	hb.rider = null
+	hb.free()
+	a.free()
+
+
 func _run() -> void:
 	print("== prod-mount: the horse's ride ==")
 	if OS.has_environment("COME_ONLY"):
 		await _gate_come()
+		quit(_failed)
+		return
+	_gate_hips()
+	await _gate_drawn()
+	if OS.has_environment("DRAWN_ONLY"):
 		quit(_failed)
 		return
 	await _gate_wall()

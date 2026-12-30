@@ -56,7 +56,8 @@ func _init(builder: CottageBuilder) -> void:
 	vol = builder.vol
 	plan = builder.plan
 	host = InteriorHost.new(vol, InteriorHost.aliased(builder.pal._kit))
-	kit = BedroomKit.new(host)
+	host.pieces = plan.interior.get("pieces")
+	kit = PieceKit.new(host)
 	var it: Dictionary = plan.interior
 	rng.seed = hash([int(it.get("seed", plan.seed)), &"interior"])
 	wealth = it.get("wealth", &"common")

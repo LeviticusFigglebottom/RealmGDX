@@ -62,7 +62,7 @@ func _go() -> void:
 			bad.append(k)
 	u.check(n >= 20 and bad.is_empty(), "NW1 every kind of news has words of its own", [n, bad])
 	var lost := _told(&"CaravanLost")
-	u.check(not _wordless(lost) and lost.any(func(l: String) -> bool: return l.contains("caravan") or l.contains("carts")), "NW2 a caravan lost is told as one", lost.slice(0, 2))
+	u.check(not _wordless(lost) and lost.any(func(l: String) -> bool: return l.contains("caravan") or l.contains("carts") or l.contains("wagon")), "NW2 a caravan lost is told as one", lost.slice(0, 2))
 	var far := 0
 	for pid: int in st.places.keys():
 		if far == 0 and pid != int(st.settlement_id) and String(st.places[pid].get("name", "")) != "":

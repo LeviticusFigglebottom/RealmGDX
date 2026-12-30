@@ -1,10 +1,10 @@
 extends SceneTree
 ## Pictures of a fight with blood in it, in the game's own places, by the hero's own keys: two cuts and a heavy one that kills,
 ## one picture every 1/15 s round each blow, then the place as it lies some seconds after, from both views.
-## godot --path game --script res://tools/visual_audit/blood_film.gd -- out=C:/dir [place=camp|wolf|barrow|inn] [who=skeleton]
-##        [kits=arming_sword,great_dane_axe] [level=full] [view=tp|fp] [hour=12]      (needs a window)
+## godot --path game --script res://tools/visual_audit/blood_film.gd -- out=C:/dir [place=stone|meadow|camp|wolf|barrow|inn|bow] [who=skeleton]
+##        [kits=arming_sword,great_dane_axe] [level=full] [view=tp|fp] [hour=12] [snow=1]      (needs a window)
 
-var _args := {"place": "camp", "kits": "arming_sword", "level": "full", "view": "tp", "hour": "12", "who": ""}
+var _args := {"place": "camp", "kits": "arming_sword", "level": "full", "view": "tp", "hour": "12", "snow": "0", "who": ""}
 var _out := ""
 var _lv: LivingValley
 var _host: Node                  # whose Blood it is
@@ -22,6 +22,17 @@ func _initialize() -> void:
 func _phys(n: int) -> void:
 	for i in n:
 		await physics_frame
+
+
+## Deep snow on every land, as RegionBiomeLook draws it (told again each time: the sim's own weather comes over it).
+func _snow() -> void:
+	if _args.snow != "1" or _lv == null:
+		return
+	var look: RegionBiomeLook = _lv.world.region.look
+	var rows := {}
+	for s in look.slot_ids.size() + 1:
+		rows[s] = Color(0.95, 0.0, 0.0, 1.0)
+	look.set_weather(rows, 0)
 
 
 func _save(tag: String) -> void:
@@ -42,6 +53,17 @@ func _run() -> void:
 		await _valley()
 	print("film done, %d pictures" % _shot)
 	OS.kill(OS.get_process_id())
+
+
+## Until the ground under him is live and the loading card is down.
+func _settled() -> void:
+	for i in 7200:
+		var card := _lv.get_node_or_null(^"ArrivalCard")
+		if not _lv.world.is_held(_a) and (card == null or not bool(card.veil.is_up())) and i > 20:
+			break
+		_a.vitals.hp = _a.vitals.max_hp
+		await physics_frame
+	await _phys(40)
 
 
 func _look(at: Vector3, pitch := -0.12, k := 0.35) -> void:
@@ -73,11 +95,14 @@ func _valley() -> void:
 		await _phys(60)
 	Blood.on(_host).level = func() -> String: return String(_args.level)
 	_pc.set_view(StringName(String(_args.view)))
+	if _args.place == "bow":
+		await _bow()
+		return
 	for kit: String in String(_args.kits).split(",", false):
 		_lv.action_equip_weapon_in_slot(1, kit, "steel", "")
 		_lv.action_select_weapon_slot(1)
 		await _phys(50)
-		var foe := _next_foe()
+		var foe: Dictionary = await _victim(kit) if _args.place in ["stone", "meadow"] else _next_foe()
 		if foe.is_empty():
 			print("nobody left to fight")
 			break
@@ -86,6 +111,38 @@ func _valley() -> void:
 
 func _foes() -> Variant:
 	return _lv._melee_foes()
+
+
+## The nearest wide paving to the town's middle, away from the bridge (its warden stops whoever stands there).
+func _paved() -> Vector2:
+	for ring in range(2, 60):
+		for k in 24:
+			var c := Vector2.from_angle(TAU * float(k) / 24.0) * float(ring) * 3.0
+			if c.distance_to(ValleyLandscapeBuilder.BRIDGE_CENTER) < 40.0:
+				continue
+			var ok := true
+			for o: Vector2 in [Vector2.ZERO, Vector2(1.6, 0.0), Vector2(-1.6, 0.0), Vector2(0.0, 1.6), Vector2(0.0, -1.6)]:
+				var q := c + o
+				ok = ok and ValleyGround.surface_at(_lv.world, Vector3(q.x, _lv.world.ground_y_at(q.x, q.y), q.y)) == VoxelPalette.Surface.STONE
+			if ok:
+				return c
+	return ValleyLandscapeBuilder.BRIDGE_CENTER
+
+
+## One robber by himself, who does not strike back: on laid stone out of doors, or in the meadow west of the camp.
+func _victim(kit: String) -> Dictionary:
+	var c := _paved() if _args.place == "stone" else Vector2(-90.0, 150.0)
+	var at := Vector3(c.x, _lv.world.ground_y_at(c.x, c.y), c.y)
+	_lv.world.teleport_player(_a, at + Vector3(0.0, 0.3, 1.5))
+	_snow()
+	await _phys(60)
+	await _settled()
+	at.y = _lv.world.ground_y_at(at.x, at.z)
+	var id := "film:" + kit
+	_lv.combat_encounters.spawn_battle_fighter({"id": id, "display_name": "Robber", "kind": "bandit", "faction": "bandit", "role": &"commoner", "archetype": "falchion",
+		"material_tier": "iron", "hp": 70.0, "poise": 20.0, "hostile": false, "mortal": true, "side": "b", "pos": at, "person_seed": 77 + kit.length()})
+	await _phys(20)
+	return _row(id)
 
 
 func _next_foe() -> Dictionary:
@@ -115,9 +172,14 @@ func _fight(kit: String, foe: Dictionary) -> void:
 	var at: Vector3 = foe.get("feet", foe.point)
 	print("%s against %s at %s" % [kit, id, at])
 	_lv.world.teleport_player(_a, at + Vector3(0.0, 0.3, 1.5))
-	await _phys(20)
+	await _settled()
 	var last := at
-	for blow in 3:
+	for blow in 7:
+		for i in 600:                     # till he stands and may strike
+			if not _a.is_down() and _a.fsm.state == ActionFSM.State.IDLE and i > 10:
+				break
+			_a.vitals.hp = _a.vitals.max_hp
+			await physics_frame
 		for i in 30:                      # up to him
 			var r := _row(id)
 			if not r.is_empty():
@@ -125,12 +187,13 @@ func _fight(kit: String, foe: Dictionary) -> void:
 			_a.vitals.hp = _a.vitals.max_hp
 			_look(last)
 			var gap := Vector2(last.x - _a.global_position.x, last.z - _a.global_position.z).length()
-			_a.command(&"move", {"dir": Vector2.ZERO})
+			_a.command(&"move", {"dir": Vector3.ZERO})
 			if gap > 1.7:
 				_lv.world.teleport_player(_a, last + (_a.global_position - last).normalized() * 1.4 + Vector3(0.0, 0.1, 0.0))
 			await physics_frame
-		if blow == 2:
+		if blow >= 2:
 			_weaken(id)
+		_snow()
 		_a.vitals.stamina = _a.vitals.max_stamina
 		_a.command(&"attack_press", {"dir": &"right" if blow == 0 else (&"left" if blow == 1 else &"overhead")})
 		for i in 80:
@@ -144,9 +207,13 @@ func _fight(kit: String, foe: Dictionary) -> void:
 			await physics_frame
 			if i % 4 == 0 and i > 8:
 				await _save("%s_%s_%s_b%d" % [_args.place, kit, _args.view, blow])
+		if blow >= 2 and not bool(_row(id).get("valid", false)):
+			print("killed by blow %d" % blow)
+			break
 	await _phys(300)
 	for v: StringName in [&"tp", &"fp"]:
 		_pc.set_view(v)
+		_snow()
 		for i in 40:
 			_look(last, -0.75 if v == &"fp" else -0.5)
 			await physics_frame
@@ -184,16 +251,19 @@ func _inn() -> void:
 		_a.set_family(fams.get(kit, &"blade"))
 		var t: RigActor = null
 		var near := INF
+		var stand := Vector3.ZERO
 		for id: int in sc.bubble.npcs:
 			var n: RigActor = sc.bubble.npcs[id]
-			if not n.is_down() and not n.sitting and n.global_position.distance_to(_a.global_position) < near:
+			var spot := _beside(n)
+			if not n.is_down() and not n.sitting and not Blood._young(n.rig) and spot != Vector3.INF and n.global_position.distance_to(_a.global_position) < near:
 				near = n.global_position.distance_to(_a.global_position)
 				t = n
+				stand = spot
 		if t == null:
 			print("nobody stands in the inn")
 			return
 		print("%s against %s" % [kit, t.name])
-		_a.global_position = t.global_position + t.global_basis.z * 1.3
+		_a.global_position = stand
 		await _phys(20)
 		for blow in 5:
 			_a.vitals.stamina = _a.vitals.max_stamina
@@ -216,3 +286,62 @@ func _inn() -> void:
 				await physics_frame
 			await _save("inn_%s_after_%s" % [kit, v])
 		_pc.set_view(StringName(String(_args.view)))
+
+
+## Where he can stand within a sword's length of someone: a floor as high as theirs, room for his body, nothing between the two.
+func _beside(n: RigActor) -> Vector3:
+	var space := n.get_world_3d().direct_space_state
+	var skip: Array[RID] = [n.get_rid(), _a.get_rid()]
+	var body := CapsuleShape3D.new()
+	body.radius = 0.34
+	body.height = 1.3
+	for i in 12:
+		var at := n.global_position + Vector3(1.3, 0.0, 0.0).rotated(Vector3.UP, TAU * i / 12.0)
+		var down := space.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3.UP, at + Vector3.DOWN * 0.5, 1, skip))
+		if down.is_empty() or absf(float((down.position as Vector3).y) - n.global_position.y) > 0.12:
+			continue
+		var room := PhysicsShapeQueryParameters3D.new()
+		room.shape = body
+		room.transform.origin = down.position + Vector3.UP * 1.0
+		room.exclude = skip
+		if space.intersect_shape(room, 1).is_empty() and space.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3.UP, n.global_position + Vector3.UP, 1, skip)).is_empty():
+			return down.position + Vector3.UP * 0.05
+	return Vector3.INF
+
+
+## The mark at the crosshair as the string is drawn: at rest, half, full, and when his arm shakes.
+func _bow() -> void:
+	_lv.action_equip_weapon_in_slot(1, "recurve_bow", "steel", "")
+	_lv.action_select_weapon_slot(1)
+	var post: Vector3 = _lv.combat_encounters.get_target_status("dummy_timber").pos
+	_lv.world.teleport_player(_a, post + Vector3(0.0, 0.3, 10.0))
+	await _settled()
+	for v: StringName in [&"tp", &"fp"]:
+		_pc.set_view(v)
+		for i in 60:
+			_look(post, 0.0)
+			await physics_frame
+		await _save("bow_%s_rest" % v)
+		_a.vitals.reset()
+		_a.command(&"attack_press", {"dir": &"auto"})
+		var half := false
+		var full := false
+		for i in 900:
+			_look(post, 0.0)
+			await physics_frame
+			var d := _a.fsm.draw_amount()
+			if not half and d >= 0.5:
+				half = true
+				await _save("bow_%s_half" % v)
+			elif not full and d >= 1.0 and _a.fsm.hold > 0.7:
+				full = true
+				await _save("bow_%s_full" % v)
+			elif full and BowDraw.over_s(_a.fsm) > 0.8:
+				for k in 3:
+					for j in 25:
+						_look(post, 0.0)
+						await physics_frame
+					await _save("bow_%s_shaking" % v)
+				break
+		_a.command(&"attack_release", {})
+		await _phys(90)

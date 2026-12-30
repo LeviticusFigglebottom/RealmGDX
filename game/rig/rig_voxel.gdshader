@@ -145,7 +145,9 @@ void fragment() {
 	}
 	if (glow < 0.5 && blood_look.r > 0.0) {
 		float how = 0.0;
-		if (wound_a0 != vec4(0.0)) {
+		if (blood_look.a > 0.0) {                     // a weapon: wound_a0 says where its blade is
+			how = blade_blood(own_pos, blood_look.a, wound_a0, step(abs(kind - KIND_METAL), 0.5));
+		} else if (wound_a0 != vec4(0.0)) {
 			how = wound_at(own_pos, wound_a0, wound_a1, wound_a2);
 		}
 		if (wound_b0 != vec4(0.0)) {
@@ -154,15 +156,12 @@ void fragment() {
 		if (wound_c0 != vec4(0.0)) {
 			how = max(how, wound_at(own_pos, wound_c0, wound_c1, wound_c2));
 		}
-		if (blood_look.a > 0.0) {
-			how = max(how, blade_blood(own_pos, blood_look.a));
-		}
 		if (how > 0.0) {
 			ALBEDO = bloodied(ALBEDO, how, blood_look.rgb);
 			EMISSION *= 0.1;
-			mirror *= 0.15;
-			rough = 0.45;
-			spec = max(spec, 0.16);
+			mirror = 0.0;
+			rough = 0.6;
+			spec = 0.08;
 		}
 	}
 	METALLIC = mirror;

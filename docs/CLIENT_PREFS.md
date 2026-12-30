@@ -16,10 +16,10 @@ Client preferences and host save-policy settings are intentionally separated fro
 
 | Scope | `per_player` | Count | Storage | Owner & Multiplayer Rule |
 |---|---|---|---|---|
-| `per_player` | `true` | 40 | `user://prefs_<slot>.cfg` | Local to each player slot; never broadcast as world config (`docs/MULTIPLAYER_READY.md` rule 10). |
+| `per_player` | `true` | 41 | `user://prefs_<slot>.cfg` | Local to each player slot; never broadcast as world config (`docs/MULTIPLAYER_READY.md` rule 10). |
 | `host` | `false` | 6 | `user://host_prefs.cfg` | Session-host policy (`docs/SAVES.md` §3 & §6 Q8). Single-player is its own host; in multiplayer only the host reads and applies it. |
 
-**Totals:** 46 preferences across 8 groups (40 `per_player`, 6 `host`; 4 mapped from legacy `player_prefs.gd`, 6 linked to `JOB-031` hold actions).
+**Totals:** 47 preferences across 9 groups (41 `per_player`, 6 `host`; 4 mapped from legacy `player_prefs.gd`, 6 linked to `JOB-031` hold actions).
 
 ---
 
@@ -68,6 +68,14 @@ Perspective, vertical field of view, and first-person camera bob (GAPS G-33, doc
 | `camera.tp_distance_m` | `float` | `2.0`..`4.5` (m) | `4.0` | `per_player` | `true` | step `0.1` | Third-person camera distance behind the hero in metres; the mouse wheel writes it (PlayerController.TP_DISTANCE = 4.0; COMBAT_CONTROLS_AUDIT_SPEC 7.3). |
 | `camera.lock_on_toggle` | `bool` | `true` / `false` | `true` | `per_player` | `true` | - | When true, lock_on toggles the target lock; when false the lock holds only while lock_on is held (COMBAT_CONTROLS_AUDIT_SPEC 2.5, 7.3). |
 
+### Graphics (`graphics`)
+
+How finely the world is drawn: one preset for the whole picture.
+
+| Key | Type | Range / Values | Default | Scope | `per_player` | Details | Description |
+|---|---|---|---|---|---|---|---|
+| `graphics.quality` | `enum` | `auto` \| `low` \| `medium` \| `high` \| `ultra` | `"auto"` | `per_player` | `true` | - | Preset for the whole picture. auto = nothing chosen yet: High, or Medium on a card with less than 6 GB of memory (GraphicsQuality.chosen). |
+
 ### Display (`display`)
 
 Client draw distance, window mode, vertical sync, and overall UI scale.
@@ -102,7 +110,7 @@ Per-player melee input style and gore presentation level, matching game/scenes/i
 | `gameplay.directional_assist` | `float` | `0.0`..`1.0` | `0.5` | `per_player` | `true` | step `0.05` | Directional melee only: how often a raised guard on the wrong side turns to meet the blow by itself (0 = never, 1 = always; such a block costs a little more stamina). A new journey's combat.directional_assist sets it. Reaches the actor via the prefs command only. |
 | `gameplay.always_on_guard` | `bool` | `true` / `false` | `false` | `per_player` | `true` | - | Keep the hero's weapon raised on guard at all times. Off: he carries it relaxed (polearms upright, blades low) unless a fight is near (CombatReadiness). Presentation only; attack timing and reach never change. |
 | `gameplay.guard_linger_s` | `float` | `0.0`..`30.0` (s) | `6.0` | `per_player` | `true` | step `1.0` | Seconds the hero stays on guard after the last sign of a fight (an attack, block, dodge, aim, cast, lock-on, a hit, or a foe aware of him within 12 m). Presentation only. |
-| `gameplay.gore` | `enum` | `off` \| `low` \| `full` | `"low"` | `per_player` | `true` | legacy `content.gore` | Per-player gore presentation level (off = bloodless/empty cages; low = dried stains and bones; full = fresh blood and gibs; never on children). Exact match to game/scenes/inn/player_prefs.gd (GORE, default low, legacy key content.gore). Purely presentation; never affects sim hash. |
+| `gameplay.gore` | `enum` | `off` \| `low` \| `full` | `"full"` | `per_player` | `true` | legacy `content.gore` | Per-player gore presentation level (off = no blood at all, empty cages; low = about half the blood in a fight, dried stains and bones elsewhere; full = all of it; never on children). Default full since 2026-12-29 (owner: blood and gore wanted). Exact match to game/scenes/inn/player_prefs.gd (GORE, legacy key content.gore). Purely presentation; never affects sim hash. |
 | `gameplay.quest_marks` | `bool` | `true` / `false` | `true` | `per_player` | `true` | - | Show where the tracked quest leads: its banner on the compass and over the goal itself when near, and the player's own map pin. Off: the goal line's words only. Presentation only. |
 | `gameplay.aim_assist` | `float` | `0.0`..`1.0` (scale) | `1.0` | `per_player` | `true` | step `0.05` | Scales the ranged soft-lock cone (0.0 = off, 1.0 = the full 2.5 degrees). The camera never turns; only the solved aim point moves (COMBAT_CONTROLS_AUDIT_SPEC 5.3, 7.3). |
 
@@ -138,7 +146,7 @@ Opt-in local records for playtests (GAPS G-40). Off by default; written beside t
 | `input.mouse_sensitivity` | `mouse_sensitivity` | `1.0` | `0.2`..`4.0` (x) | Matches `player_prefs.gd` default `1.0` and clamp `[0.2, 4.0]` (`pause_menu.gd` slider uses step `0.05` and currently caps at `3.0`). |
 | `camera.perspective` | `camera` | `"third_person"` | `first_person` \| `third_person` | Avoids colliding with world knob `camera.default` in `data/config/schema.json`; matches `CAMERAS` in `player_prefs.gd`. |
 | `gameplay.combat_style` | `combat.style` | `"simple"` | `simple` \| `directional` | Avoids colliding with world knob `combat.style` in `data/config/schema.json`; matches `STYLES` in `player_prefs.gd`. |
-| `gameplay.gore` | `content.gore` | `"low"` | `off` \| `low` \| `full` | Avoids colliding with world knob `content.gore` in `data/config/schema.json`; matches `GORE` in `player_prefs.gd`. |
+| `gameplay.gore` | `content.gore` | `"full"` | `off` \| `low` \| `full` | Avoids colliding with world knob `content.gore` in `data/config/schema.json`; matches `GORE` in `player_prefs.gd`. |
 
 ---
 

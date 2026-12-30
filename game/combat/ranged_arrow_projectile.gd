@@ -72,6 +72,7 @@ var air_drag: float = 0.0
 var wind: Vector3 = Vector3.ZERO       # m/s2, set by the shooter's host before or after launch
 var base_damage: float = 22.0
 var armor_pierce: float = 0.10
+var poise := -1.0                      # what it takes from the footing of whom it strikes; -1: the host's own number
 var headshot_mult: float = 1.5         # cloud SK: a head shot's bonus (the shooter's ranged.headshot_mult raises it)
 var shooter_id: int = 0
 var collision_mask: int = DEFAULT_COLLISION_MASK
@@ -453,6 +454,8 @@ func lodge_at(
 		"element": spell_element,
 		"dir": flight_dir,
 	}
+	if poise >= 0.0:
+		last_hit_info["poise"] = poise
 	if target_id != "":
 		last_hit_info["target_id"] = target_id
 	impacted.emit(last_hit_info)

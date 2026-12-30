@@ -29,6 +29,8 @@ var walk_to := Vector3.ZERO
 var walk_then := &"seat"
 var move_ms := 0.0                    # last _move cost (diagnostics)
 const WEDGE_MS := 12.0
+static var wedge_looks := true         # a planted fault (test_tpose_detector JAMMED): only the clock is asked
+static var all_wedged := false         # (test_tpose_detector JAMMED: as on a slow machine, every step takes too long)
 const WEDGE_FRAMES := 8
 const SETTLE_MPS := 1.0          # the last step onto the bench, and the turn on it
 const SETTLE_TURN := 7.0
@@ -39,6 +41,8 @@ var _wedged := 0
 var fire_intent := {}                 # FireResponse.intents[person] (set by the bubble each tick)
 var bold := 0                         # trait poles, -100..100
 var hot := 0
+var needed := ""                      # the matter of the journey's that still needs them alive ("" for none; InnJourneyPurse)
+var young := false                     # a child or a youth (InnBubble.spawn_npc, by the age they have): never dies of a blow
 var guard := false
 var fight_t := 0.0
 var _down_t := 0.0
@@ -47,6 +51,8 @@ var _last_pos := Vector3.ZERO
 var _hidden := false
 var _provoke_in := -1.0               # seconds until a delayed reaction (a shock convulses first)
 var _provoke_by: RigActor = null
+var _pose_goes := false
+static var gets_up := true             # a planted fault (test_tpose_detector): let go in the bench, as until 25 December
 
 
 func configure(p_person: int, p_key: StringName, trait_row: Array, is_guard: bool) -> void:
@@ -83,40 +89,19 @@ func provoked_after(a: RigActor, delay: float) -> void:
 	_provoke_in = delay
 
 
-## Steps a seated regular cleanly backward away from their table/bench onto open floor so their capsule never wedges
-## onto the table or bench collider and gets stuck airborne in a falling T-pose when provoked or fleeing (A8).
+## Up from the bench to where there is room, as anybody gets up in a hurry (BenchSeat): his body is where the bench is, and let go
+## there it jams on the bench or the table.
 func _stand_off_bench() -> void:
 	if sitting == &"":
+		if gets_up and bench == null and standing_post and held_still and BenchSeat.jammed(self):
+			bench = BenchSeat.aside(self)      # (a post by a counter or a post of the house)
 		return
-	sitting = &""
 	anim.action = &""
-	anim.authored_w = 0.0
-	var fwd := Vector3(sin(seat_yaw), 0.0, cos(seat_yaw))
-	var right := Vector3(fwd.z, 0.0, -fwd.x)
-	var chosen := seat_pos - fwd * 0.65
-	if is_inside_tree() and get_world_3d() != null:
-		var space := get_world_3d().direct_space_state
-		var offsets: Array[Vector3] = [-fwd * 0.70, right * 0.70, -right * 0.70, -fwd * 1.05, right * 1.05, -right * 1.05]
-		var found := false
-		for off: Vector3 in offsets:
-			var cand := Vector3(seat_pos.x + off.x, seat_pos.y, seat_pos.z + off.z)
-			var q_dn := PhysicsRayQueryParameters3D.create(cand + Vector3(0.0, 0.8, 0.0), cand + Vector3(0.0, -0.5, 0.0), 1)
-			var hd := space.intersect_ray(q_dn)
-			if hd.is_empty():
-				continue
-			var fy := (hd.position as Vector3).y
-			if absf(fy - seat_pos.y) > 0.35:
-				continue
-			var q_up := PhysicsRayQueryParameters3D.create(Vector3(cand.x, fy + 0.25, cand.z), Vector3(cand.x, fy + 1.55, cand.z), 1)
-			if space.intersect_ray(q_up).is_empty():
-				chosen = Vector3(cand.x, fy + 0.02, cand.z)
-				found = true
-				break
-		if not found and safe_pos != Vector3.INF:
-			chosen = seat_pos.move_toward(safe_pos, 0.85)
-	global_position = chosen
-	velocity = Vector3.ZERO
-	reset_physics_interpolation()
+	_pose_goes = true
+	if gets_up and is_inside_tree():
+		bench = BenchSeat.seated(self, seat_pos, seat_yaw)
+		bench.rise(self, true)
+	sitting = &""
 
 
 ## Someone attacked this person (a blow, or a spell that landed on them): the Bold / Hot and the watch turn on
@@ -127,7 +112,7 @@ func provoked(a: RigActor) -> void:
 	foe = a
 	_stand_off_bench()
 	anim.action = &""
-	anim.authored_w = 0.0
+	_pose_goes = true
 	talk_to = null
 	if retaliate:
 		mode = &"fight"
@@ -144,7 +129,7 @@ func engage(target: RigActor, seconds := 40.0) -> void:
 	fight_t = seconds
 	_stand_off_bench()
 	anim.action = &""
-	anim.authored_w = 0.0
+	_pose_goes = true
 	talk_to = null
 	retaliate = true
 	mode = &"fight"
@@ -172,6 +157,7 @@ func place_at_seat(pos: Vector3, yaw: float, action: StringName, standing: bool,
 
 
 func _sit_down() -> void:
+	_pose_goes = false
 	mode = &"stand" if standing_post else &"seat"
 	sitting = &"" if standing_post else &"sit"
 	anim.action = &"" if seat_action in [&"watch", &""] else seat_action
@@ -211,6 +197,10 @@ func _show(on: bool) -> void:
 		hb.monitorable = on and not dead
 
 
+func may_die() -> bool:
+	return needed == "" and not young
+
+
 func is_present() -> bool:
 	return mode != &"away"
 
@@ -225,12 +215,19 @@ func _pose(pose: Dictionary) -> void:
 func tick(dt: float) -> void:
 	if mode == &"away":
 		return
+	if _pose_goes:                     # out of the pose of his work over a moment, not in one frame
+		anim.authored_w = move_toward(anim.authored_w, 0.0, dt / 0.2)
+		_pose_goes = anim.authored_w > 0.0
 	super.tick(dt)
 
 
 ## Seated or standing at a post: the body is held exactly on its spot (benches overlap the capsule).
 func _move(dt: float) -> void:
-	if mode in [&"seat", &"stand", &"talk"] and not is_down() and fsm.state in [ActionFSM.State.IDLE, ActionFSM.State.BLOCK]:
+	if is_down():
+		_stand_off_bench()                 # struck down on the bench: he falls beside it
+	# (Burnt or shocked by nobody he jerks where he sits: the bench holds him, he is not let go in it.)
+	if mode in [&"seat", &"stand", &"talk"] and not is_down() and bench == null \
+			and (fsm.state in [ActionFSM.State.IDLE, ActionFSM.State.BLOCK] or gets_up and (sitting != &"" or standing_post)):
 		if _settling and mode != &"talk":
 			global_position = global_position.move_toward(seat_pos, SETTLE_MPS * dt)
 			rotation.y = rotate_toward(rotation.y, seat_yaw, SETTLE_TURN * dt)
@@ -251,10 +248,18 @@ func _move(dt: float) -> void:
 	move_ms = (Time.get_ticks_usec() - t0) / 1000.0
 	# A capsule wedged into rough voxel geometry (a bench, a door stub, rock) makes every move_and_slide resolve
 	# hundreds of tiny triangles. When that persists, step out to known open floor.
-	_wedged = _wedged + 1 if move_ms > WEDGE_MS else 0
+	# (The clock alone does not tell it: on a slow machine every step takes so long. Somebody who touches nothing is not wedged, and
+	# who is on his way off a bench goes on: begun again in the middle, his hips leapt 0.4 m.)
+	_wedged = _wedged + 1 if (move_ms > WEDGE_MS or all_wedged) and (bench == null or not wedge_looks) else 0
 	if _wedged >= WEDGE_FRAMES and safe_pos != Vector3.INF:
+		if wedge_looks and not BenchSeat.jammed(self, 0.04):
+			_wedged = 0
+			return
 		_wedged = 0
 		wedge_resets += 1
+		bench = BenchSeat.aside(self) if gets_up and (wedge_resets % 10 != 0 or wedge_looks and not BenchSeat.jammed(self)) else null
+		if bench != null or wedge_looks and not BenchSeat.jammed(self):
+			return                        # he steps free, seen by everybody; only who jams again and again is set down elsewhere
 		global_position = safe_pos
 		velocity = Vector3.ZERO
 		reset_physics_interpolation()
@@ -288,9 +293,9 @@ func _brain(dt: float) -> void:
 			else:
 				_state(&"look", {"yaw": snappedf(seat_yaw, 0.001), "pitch": 0.0})
 			if not fire_intent.is_empty() and StringName(fire_intent.get("kind", &"idle")) != &"idle":
-				sitting = &""
+				_stand_off_bench()
 				anim.action = &""
-				anim.authored_w = 0.0
+				_pose_goes = true
 				mode = &"fire"
 		&"talk":
 			_state(&"move", {"dir": Vector3.ZERO})
@@ -347,9 +352,9 @@ func _brain(dt: float) -> void:
 
 
 func _walk_home() -> void:
-	sitting = &""
+	_stand_off_bench()
 	anim.action = &""
-	anim.authored_w = 0.0
+	_pose_goes = true
 	walk_to = seat_pos
 	walk_then = &"seat"
 	mode = &"walk"

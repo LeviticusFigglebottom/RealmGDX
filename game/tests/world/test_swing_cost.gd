@@ -6,11 +6,15 @@ extends SceneTree
 ##   SC3  the same blows at the same people, set anywhere about him, on their feet and lying, one and two at a time: the same are struck,
 ##        at the same moment, in the same place, as when every step of the way is gone through
 ##   SC4  the same for the valley's fighters (EncounterActor, who sweep by themselves), and a blow into the air costs them as little
-## `--planted`: SC1 with no room aside, SC2 as it was, SC3 and SC4 with a way asked too narrowly: each must fail.
+##   SC5  a two-edged blade does not turn over in a cut: never by more than a quarter from one tick to the next (it did up to three times in
+##        a cut from the left), and an edge leads: within EDGE_DEG of the way the tip goes at that moment
+## `--planted`: SC5 with half a turn in the middle of the plan, SC1 with no room aside, SC2 as it was, SC3 and SC4 with a way asked too narrowly: each must fail.
 ##   godot --headless --fixed-fps 60 --path game --script res://tests/world/test_swing_cost.gd [-- --planted]
 
 const ARMS := ["arming_sword", "rondel_dagger", "flanged_mace", "ash_spear", "great_dane_axe", "fist"]
 const DIRS: Array[StringName] = [&"right", &"left", &"overhead", &"thrust"]
+
+const EDGE_DEG := 45.0       # (the row prints what it is; the corner in the keys at the cut's middle is the worst of it)
 
 var fails := 0
 var planted := false
@@ -140,6 +144,64 @@ func _air() -> void:
 	RigActor.edge_once = true
 
 
+func _edge_kept() -> void:
+	for arm: String in ["arming_sword", "rondel_dagger"]:
+		var turned := 0.0
+		var off := 0.0
+		var sum := 0.0
+		var n := 0
+		var turns := 0
+		var cuts := 0
+		for view: StringName in [&"tp", &"fp"]:
+			var p := _hero(arm, view)
+			await _f(12)                                  # (his hand is still on the way from the hilt)
+			for dir: StringName in [&"right", &"left", &"overhead"]:
+				for heavy: bool in [false, true]:
+					p.vitals.stamina = p.vitals.max_stamina
+					p.command(&"attack_press", {"dir": dir})
+					if not heavy:
+						p.command(&"attack_release")
+					var z := Vector3.ZERO
+					var began := false
+					var plant := planted
+					for i in 130:
+						if heavy and i == 45:
+							p.command(&"attack_release")
+						await physics_frame
+						var live := p.fsm.state == ActionFSM.State.ACTIVE
+						if plant and live:
+							plant = false
+							for k in range(6, RigActor.HAFT_STEPS):
+								p._haft_plan[k] += PI
+						if began and not p.fsm.is_attack():
+							break
+						began = began or p.fsm.is_attack()
+						var b := p.weapon.global_transform.basis.orthonormalized()
+						if z != Vector3.ZERO and p.fsm.is_attack():
+							var by := rad_to_deg((z - b.y * z.dot(b.y)).angle_to(b.z))
+							turned = maxf(turned, by)
+							turns += int(by > 90.0)
+							if live:
+								# (the travel at this very moment: between two ticks it turns by up to 50 degrees)
+								var ct := p.fsm.clip_t
+								var act: Array = p.style.clip(p.fsm.clip).active       # (not over the corner where the coil ends)
+								p._pose_at(minf(maxf(ct, float(act[0])) + 0.003, float(act[1])))
+								var way := (p.weapon.get_node("Tip") as Node3D).global_position
+								p._pose_at(clampf(ct - 0.003, float(act[0]), float(act[1]) - 0.003))
+								way -= (p.weapon.get_node("Tip") as Node3D).global_position
+								p._pose_at(ct)
+								way -= b.y * way.dot(b.y)
+								var d := rad_to_deg(b.z.angle_to(way))
+								d = minf(d, 180.0 - d)
+								off = maxf(off, d)
+								sum += d
+								n += 1
+						z = b.z
+					cuts += 1
+			await _clear()
+		ok("SC5", cuts == 12 and n > 20 and turns == 0 and off <= EDGE_DEG, "%s, %d cuts: turned over %d times, by %.0f degrees in a tick at the most; the edge %.1f degrees off its way on the average, %.0f at the most (%d ticks)" % [arm, cuts, turns, turned, sum / maxi(n, 1), off, n])
+
+
 ## One blow at people standing where `rng` puts them; everything that came of it, as text. (Not the damage: its roll goes on from blow to
 ## blow within one run. tools/perf/swing_table.gd holds that against each other, one run old and one new.)
 func _blow(arm: String, dir: StringName, view: StringName, places: Array, lying: bool) -> Array[String]:
@@ -265,6 +327,7 @@ func _run() -> void:
 	await _f(2)
 	await _ways()
 	await _air()
+	await _edge_kept()
 	await _same()
 	await _theirs()
 	print("RESULT %d failed" % fails)

@@ -129,6 +129,8 @@ func _candidates() -> Array:
 	for a: ValleyResidents.Agent in r.agents:
 		if a.phase != ValleyResidents.PH_AT and a.phase != ValleyResidents.PH_WALK:
 			continue
+		if host is LivingValley and (host as LivingValley).town_fighters().in_a_fight(a):
+			continue
 		if a.summoned:
 			continue                   # led by the watch, or out on business nobody is to see: not now
 		# A keeper at their stall deals through the stall's card (WS5: buy, and the grain the granary needs).
@@ -247,6 +249,11 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 	if opening and _resident_key(npc) == "marta_quillfeather":
 		out = ValleyOrientation.marta_opens(host, out, _store())
 	if opening:
+		# lane N: Osric Wade had him out of the pond, and it has gone round; not in one breath with what somebody saw him do.
+		var wet := "" if (out.get("lines", []) as Array).any(func(l: Dictionary) -> bool: return String(l.get("kind", "")) == "deed") else ValleyWater.heard_line(host, player_slot, _resident_key(npc),
+			String(((_store().get(&"extra") as Dictionary).get(npc, {}) as Dictionary).get("age_band", "adult")) == "child")
+		if wet != "":
+			(out.get_or_add("lines", []) as Array).append({"who": npc, "text": wet, "kind": "place"})
 		_offer.erase(npc)
 		_ask.erase(npc)
 		_regard_opening(out, npc)
@@ -296,11 +303,6 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 	out = _hamlet_talk(out, npc, opening)  # lane DG: the people of the player's place
 	if opening:
 		_shut_in_line(out, npc)            # lane DG: walled in with no door, that is what they speak of
-		var rescue_note := ValleyWater.neighbour_rescue_line(host, player_slot)
-		if rescue_note != "":
-			var wlines: Array = out.get("lines", [])
-			wlines.append({"who": npc, "text": rescue_note, "kind": "rumour"})
-			out["lines"] = wlines
 	out = ValleyLivesLife.talk_decorate(self, out, npc, opening)  # cloud X lives: the dead, the new born, the heir's first word
 	var tl := _town_life()
 	if tl != null:

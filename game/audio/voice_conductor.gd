@@ -8,7 +8,10 @@ extends RefCounted
 ##   1. Active dialogue (talking == true) or focused speech silences ambient chatter and ducks crowd murmur loops (-18 dB).
 ##   2. Ambient non-urgent barks are paced one at a time with a global breathing gap (AMBIENT_GAP_S) and per-speaker
 ##      cooldown (SPEAKER_GAP_S), so tavern/town speech feels conversational instead of overlapping babble.
-##   3. Urgent calls (crime alarms, combat shouts, priority >= 80) may preempt ambient chatter immediately.
+##   3. Urgent calls (crime alarms, combat shouts, priority >= 80) may preempt ambient chatter immediately, though not
+##      while he is in a talk (FolkVoices has always kept quiet then: the caption says it).
+##      A line refused is dropped, not queued: its caption is still shown. The turn is spent by `spoke`, only when a
+##      mouth really opened, so a call too far off to be heard does not silence the one beside him.
 ##   4. Tests only: `planted_unregulated = true` disables arbitration to prove the pile-up regression is caught.
 
 const AMBIENT_GAP_S := 1.8
@@ -58,8 +61,15 @@ func crowd_loop_duck_db() -> float:
 ## `ambient_active`: count of currently playing ambient mouths/voices.
 ## `urgent`: crime/combat callouts may bypass ambient cooldowns when dialogue is not open.
 func request_ambient(speaker_key: Variant, ambient_active: int, urgent := false) -> bool:
+	if not may_speak(speaker_key, ambient_active, urgent):
+		return false
+	spoke(speaker_key)
+	return true
+
+
+## The same question without taking the turn: whoever asks calls `spoke` once the voice is heard.
+func may_speak(speaker_key: Variant, ambient_active: int, urgent := false) -> bool:
 	if planted_unregulated:
-		granted += 1
 		return true
 	if dialogue_busy():
 		blocked["talking"] = int(blocked["talking"]) + 1
@@ -75,12 +85,21 @@ func request_ambient(speaker_key: Variant, ambient_active: int, urgent := false)
 		if sk != "" and sk != "0" and now_s - float(last_speaker_at.get(sk, -100.0)) < SPEAKER_GAP_S:
 			blocked["speaker_gap"] = int(blocked["speaker_gap"]) + 1
 			return false
-	granted += 1
-	last_ambient_at = now_s
-	var sk2 := str(speaker_key)
-	if sk2 != "" and sk2 != "0":
-		last_speaker_at[sk2] = now_s
 	return true
+
+
+func spoke(speaker_key: Variant) -> void:
+	granted += 1
+	if planted_unregulated:
+		return
+	last_ambient_at = now_s
+	if last_speaker_at.size() > 64:            # whoever may speak again need not be remembered
+		for k: String in last_speaker_at.keys():
+			if now_s - float(last_speaker_at[k]) >= SPEAKER_GAP_S:
+				last_speaker_at.erase(k)
+	var sk := str(speaker_key)
+	if sk != "" and sk != "0":
+		last_speaker_at[sk] = now_s
 
 
 func reset() -> void:

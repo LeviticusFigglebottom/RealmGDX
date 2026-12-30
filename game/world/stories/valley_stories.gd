@@ -263,6 +263,7 @@ func _tell(lv: Node, e: StoryEngine, slot: int) -> void:
 			# play: the objective counts the days of a wait down (the goal line says when, not only where)
 			if state == "active" and accepted.has(qid) and String((accepted[qid] as Dictionary).get("status", "")) == "active":
 				(accepted[qid] as Dictionary)["objective"] = obj
+				_clock(accepted[qid], int(j["clock_days"]))
 			continue
 		_told[key] = true
 		if state == "active":
@@ -270,14 +271,14 @@ func _tell(lv: Node, e: StoryEngine, slot: int) -> void:
 				ql.call(&"accept_quest", slot, {"quest_id": qid, "state": "active", "state_token": "open", "quest_kind": "story", "settlement_id": sid,
 					"giver_name": String(j["who"]), "player_linked": true,
 					"surfaces": {"title": String(j["title"]), "objective": obj, "journal_full": String(j["why"])},
-					"clock": {"days_remaining": maxi(0, int(j["clock_days"]))}}, tick)
+					"clock": {"clock_kind": "standard" if int(j["clock_days"]) >= 0 else "none", "days_remaining": maxi(0, int(j["clock_days"]))}}, tick)
 				ql.call(&"pin_quest", slot, qid)  # play: the line the player just said yes to is the goal line's business
 			else:
 				var q: Dictionary = accepted[qid]
 				if String(q.get("status", "")) == "active":
 					q["objective"] = obj
 					q["giver_name"] = String(j["who"])
-					q["days_remaining"] = maxi(0, int(j["clock_days"]))
+					_clock(q, int(j["clock_days"]))
 					var notes: Array = q.get("notes", [])
 					if not (String(j["why"]) in notes):
 						notes.append(String(j["why"]))
@@ -286,6 +287,12 @@ func _tell(lv: Node, e: StoryEngine, slot: int) -> void:
 				ql.call(&"complete_quest", slot, qid, tick, String(j.get("ending_title", "")) + ": " + String(j.get("ending_text", "")))
 			else:
 				ql.call(&"mark_moot", slot, qid, tick, "left", StoryEngine.word("put_aside_done"))
+
+
+## The days a journal entry shows: they count down, and a stage nothing presses shows none (it read "0 days left", QA 30 Dec).
+static func _clock(entry: Dictionary, days: int) -> void:
+	entry["clock_kind"] = "standard" if days >= 0 else "none"
+	entry["days_remaining"] = maxi(0, days)
 
 
 ## " (tomorrow)" / " (in 3 days)" / "" for a meeting that waits `days` more days.
@@ -617,7 +624,7 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 		if Vector2(at.x - pos.x, at.z - pos.z).length() > REACH_M * 3.0:
 			continue
 		out.append({"id": "%s%s" % [ID_PREFIX, String(s["line"]) if String(s["line"]) != "" else "singer"], "line": String(s["line"]),
-			"after": bool(s.get("after", false)), "singer": bool(s.get("singer", false)), "pos": Vector3(at.x, pos.y, at.z), "reach": REACH_M, "fixed": true,
+			"after": bool(s.get("after", false)), "singer": bool(s.get("singer", false)), "pos": Vector3(at.x, pos.y, at.z), "reach": REACH_M, "fixed": true, "person": true,
 			"bias_deg": 0.0 if bool(s.get("singer", false)) else MEET_FIRST_DEG})
 	for m: Dictionary in marks(lv):
 		var at: Vector3 = m["pos"]

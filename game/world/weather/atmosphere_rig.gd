@@ -95,6 +95,8 @@ var _fog_on_now: bool = false
 var _fog_dens_now: float = 0.0
 var _vfog_on_now: bool = false
 var _vfog_dens_now: float = 0.0
+var _shut_dim := 0.0                    # and how much less of the open sky falls on people in there
+var _shut_in := 0.0                     # how far the weather's haze is kept out of what is seen (shut_in)
 var _sky_top_now: Color = Color.BLACK
 var _sky_hor_now: Color = Color.BLACK
 var _sun_col_now: Color = Color.WHITE
@@ -193,6 +195,20 @@ static func time_of_day_label_for_hour(hour_f: float) -> String:
 
 ## Sets the time of day and relights at once. `hold = true` (the default) freezes the clock there until
 ## `resume_clock()`: what a capture tool wants. `hold = false` lets it run on from `hour`.
+## The mist and the rain's haze stay outside: 0 in the open, near 1 while every local eye is in a room that has its own daylight (RoomDaylight).
+## `dim`: people have no baked shade as the walls have; under a roof by day they would stand in the light of the open street.
+## What the weather is told to be does not change, only what is drawn.
+func shut_in(k: float, dim := 0.0) -> void:
+	k = clampf(k, 0.0, 1.0)
+	if (is_equal_approx(k, _shut_in) and is_equal_approx(dim, _shut_dim)) or world_env == null or world_env.environment == null:
+		return
+	_shut_in = k
+	_shut_dim = clampf(dim, 0.0, 1.0)
+	world_env.environment.ambient_light_energy = _amb_energy_now * (1.0 - _shut_dim)
+	world_env.environment.fog_density = _fog_dens_now * (1.0 - k)
+	world_env.environment.volumetric_fog_density = _vfog_dens_now * (1.0 - k)
+
+
 func set_hour(hour: float, hold: bool = true) -> void:
 	hour_of_day = fposmod(hour, 24.0)
 	clock_paused = hold
@@ -996,7 +1012,7 @@ func _apply_lighting(hour_f: float) -> void:
 		if sky_mat.sun_curve != 0.12:
 			sky_mat.sun_curve = 0.12
 
-	env.ambient_light_energy = amb_energy
+	env.ambient_light_energy = amb_energy * (1.0 - (0.0 if is_sub else _shut_dim))
 	env.tonemap_exposure = exposure
 	env.glow_intensity = glow_int
 	env.glow_bloom = glow_bloom
@@ -1004,12 +1020,12 @@ func _apply_lighting(hour_f: float) -> void:
 	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
 	env.fog_light_color = fog_col
 	env.fog_light_energy = 1.0
-	env.fog_density = fog_dens
+	env.fog_density = fog_dens * (1.0 - (0.0 if is_sub else _shut_in))
 	env.fog_sky_affect = fog_sky_aff
 	env.fog_sun_scatter = fog_scatter
 	env.fog_aerial_perspective = fog_aerial if fog_on else 0.0
 	env.volumetric_fog_enabled = vfog_on
-	env.volumetric_fog_density = vfog_dens
+	env.volumetric_fog_density = vfog_dens * (1.0 - (0.0 if is_sub else _shut_in))
 	env.volumetric_fog_albedo = vfog_albedo
 	env.volumetric_fog_emission = vfog_emiss
 	env.volumetric_fog_anisotropy = vfog_aniso

@@ -630,7 +630,7 @@ func _spawn_humanoid_fighter(parent: Node3D, p_spec: Dictionary) -> Dictionary:
 
 	# The body: a RigActor in its kit (bandits in the outlaw kit: hide jack, rag sleeves, one rusted spaulder,
 	# kerchief), built headless too, because its weapon segment and hurtboxes are what a blow is resolved with.
-	var look: NpcLook = NpcAssembler.look_for({
+	var look: NpcLook = spec["look"] if spec.get("look") is NpcLook else NpcAssembler.look_for({
 		person_seed = int(spec.get("person_seed", 701)),
 		lineage_seed = int(spec.get("person_seed", 701)) / 3,
 		culture = spec.get("culture", &"hearthfolk"),       # lane M battle: the enemy line in its own realm's dress
@@ -647,8 +647,8 @@ func _spawn_humanoid_fighter(parent: Node3D, p_spec: Dictionary) -> Dictionary:
 		actor.water_at = _world.query_water_y
 	parent.add_child(actor)
 	var foe_no := (RealmRng.hash_string("%s|%d" % [String(spec["id"]), world_seed]) & 0x7FFFFFFFFFFF)
-	var weapon_id := ItemSources.foe_weapon(arch, foe_no, world_seed) if kind == "bandit" else ""
-	actor.setup_fighter(NpcAssembler.build_rig_desc(look), _style, arch, tier, sh_kind, AiData.key_id(String(spec["id"])), weapon_id)
+	var weapon_id := ItemSources.foe_weapon(arch, foe_no, world_seed) if kind == "bandit" else String(spec.get("weapon_id", ""))   # (a townsman: TradeWeapons.of)
+	actor.setup_fighter(spec["rig_desc"] as Dictionary if spec.get("rig_desc") is Dictionary else NpcAssembler.build_rig_desc(look), _style, arch, tier, sh_kind, AiData.key_id(String(spec["id"])), weapon_id)
 	# Cloud X (QA audit 1 round 2 #3): who downs the hero decides what he wakes to (defeat.json victor_kinds). The crag's
 	# outlaws are bandits (robbed, captured), a war's soldiers soldiers; only the yard's sparring partner is a brawl
 	# (EncounterActor's own default), which may end in nothing more than getting up.
@@ -656,6 +656,7 @@ func _spawn_humanoid_fighter(parent: Node3D, p_spec: Dictionary) -> Dictionary:
 		actor.victor_kind = &"bandit"
 	elif kind in ["soldier", "chief"]:
 		actor.victor_kind = &"soldier"
+	actor.mortal = bool(spec.get("mortal", false))
 	actor.place(pos, 0.0)
 	actor.vitals.max_hp = float(spec.get("hp", 80.0))
 	actor.vitals.hp = float(spec.get("hp", 80.0))
@@ -719,7 +720,7 @@ func _spawn_humanoid_fighter(parent: Node3D, p_spec: Dictionary) -> Dictionary:
 		"spar_active": bool(spec.get("spar_active", false)),
 		"aggro": false,
 		"alive": true,
-		"state": "idle",        # idle | patrol | chase | alert | windup | active | recover | staggered | return | flee | yielded | parted | defeated
+		"state": "idle",        # idle | patrol | chase | alert | windup | active | recover | staggered | return | flee | yielded | parted | floored (struck down, alive) | defeated
 		"state_t": 0.0,
 		"cooldown_t": 0.65,
 		"stagger_t": 0.0,
@@ -767,7 +768,7 @@ func spawn_battle_fighter(p_spec: Dictionary) -> Dictionary:
 	if _brain != null and p_spec.has("brain_id"):
 		_brain.aliases[String(p_spec["id"])] = String(p_spec["brain_id"])
 	var f := _spawn_humanoid_fighter(root, p_spec)
-	for k: String in ["side", "friendly", "brain_id", "realm", "person_key"]:
+	for k: String in ["side", "friendly", "brain_id", "realm", "person_key", "at_ease"]:
 		if p_spec.has(k):
 			f[k] = p_spec[k]
 	_fighters.append(f)
@@ -816,7 +817,7 @@ func _at_the_mouth(f: Dictionary, was: Vector3, door: Vector2, speed: float, dt:
 ## Takes a battle soldier off the field (its body freed; its tokens given back).
 func remove_battle_fighter(id: String) -> void:
 	var f: Dictionary = _targets_by_id.get(id, {})
-	if f.is_empty() or not f.has("side"):
+	if f.is_empty() or not (f.has("side") or String(f["kind"]) == TOWNSMAN):
 		return
 	_release_tokens(id)
 	_fighters.erase(f)
@@ -1206,7 +1207,7 @@ func apply_player_melee_hit(
 		var dist := to.length()
 		if want_id != "":
 			# The caller chose: only that one, with a little slack for the frame between its test and this call.
-			if String(tgt["id"]) == want_id and dist <= reach + float(tgt.get("radius", 0.45)) + 0.35:
+			if String(tgt["id"]) == want_id and dist <= reach + float(tgt.get("radius", 0.45)) + (1.2 if String(tgt.get("state", "")) == "floored" else 0.35):      # (he lies along the ground)
 				if friend:
 					best_friend = tgt
 				else:
@@ -1233,6 +1234,11 @@ func apply_player_melee_hit(
 		poise_dmg *= ff
 	if best_target.is_empty():
 		return {"hit": false, "target_id": "", "damage": 0.0, "hit_stop_ms": 0}
+	if String(best_target["kind"]) == TOWNSMAN:
+		# A blow at one of the town lands only when it is meant (TownFighters): the first light one they start back from.
+		if not bool(best_target.get("meant", false)) and not bool(moveset.get("heavy", false)):
+			return {"hit": false, "target_id": String(best_target["id"]), "damage": 0.0, "hit_stop_ms": 0, "reason": "warned"}
+		best_target["meant"] = true
 
 	var hit_pos := (best_target["pos"] as Vector3) + Vector3(0.0, float(best_target.get("height", 1.4)) * 0.62, 0.0)
 	if moveset.get("contact_point", null) is Vector3:
@@ -1261,6 +1267,7 @@ func apply_player_melee_hit(
 		"swing": String(moveset.get("swing", "")),
 		"windup_s": float(moveset.get("windup_s", 1.0)),
 		"sk": sk,
+		"intent": moveset.get("intent", {}),
 	})
 	# cloud SK: after the blow, what the tree's keys do with it: a kill gives stamina back, a landed blow drives the
 	# foe back (walls and ground still hold him, nudge_target).
@@ -1317,13 +1324,14 @@ func register_projectile_hit(hit_info: Dictionary) -> Dictionary:
 	return _apply_damage_to_target(target, {
 		"raw_damage": float(hit_info.get("damage", 22.0)) * float(iron.get("mult", 1.0)),
 		"armor_pierce": maxf(float(hit_info.get("armor_pierce", 0.25)), float(iron.get("pierce", 0.0))),
-		"poise_damage": float(SpellCraft.known_bolt("poise", 22.0)) if variant == "spell_bolt" else 16.0,   # cloud SK magic
+		"poise_damage": float(SpellCraft.known_bolt("poise", 22.0)) if variant == "spell_bolt" else float(hit_info.get("poise", 16.0)),   # cloud SK magic
 		"guard_break": variant == "spell_bolt" and bool(SpellCraft.known_bolt("breaks_guard", true)),
 		"hit_stop_ms": 50,
 		"hit_pos": hit_pos,
 		"hit_dir": hit_dir.normalized(),
 		"is_headshot": is_hs,
 		"source": variant,
+		"intent": {"locked": String(hit_info.get("locked_id", "")) == String(target["id"]), "heavy": false, "swing": -1, "way": "" if variant == "spell_bolt" else "pierce", "fists": false},
 		"archetype": "spell_staff" if variant == "spell_bolt" else "recurve_bow",
 	})
 
@@ -1374,6 +1382,45 @@ func blood_of(target_id: String) -> Dictionary:
 	return {"species": String(t.get("kind", "")), "rig": t.get("rig"), "record": t if not (t.get("rig") is VoxelRig) else null}
 
 
+## Whether this blow may be the end of one who lies there. The one place that says so: whoever else must be asked (that it is meant, whom
+## the law keeps) is asked here, by target["kind"] and params["intent"] (DungeonFight.intent_of).
+func _may_finish(target: Dictionary, params: Dictionary) -> bool:
+	var body := target.get("actor", null) as EncounterActor
+	return body != null and body.finishable() and body.downed_t >= RigActor.MERCY_S and String(params.get("source", "")) == "melee" \
+		and Blood.way_of(String(params.get("archetype", ""))) in ["cut", "chop", "pierce"]
+
+
+## The hero's edge on one who lies struck down but alive (state "floored", spec `mortal`): the second cut is his death, a heavy one
+## may be at once (RigActor.finishing). An arrow, a spell, a club, a fist or an ally's blow does nothing to him.
+func _finish_floored(target: Dictionary, params: Dictionary, damage: float, hit_pos: Vector3, hit_dir: Vector3) -> Dictionary:
+	var tid := String(target["id"])
+	var body := target.get("actor", null) as EncounterActor
+	var way := Blood.way_of(String(params.get("archetype", "")))
+	if not _may_finish(target, params):
+		return {"hit": false, "target_id": tid, "damage": 0.0, "hit_stop_ms": 0, "reason": "floored"}
+	var dead := body.finishing(damage, "pierce" if way == "pierce" else "cut", &"torso", &"heavy" if way == "chop" else &"blade")
+	if dead:
+		body.die(Vector3(hit_dir.x, 0.0, hit_dir.z))
+		target["alive"] = false
+		target["state"] = "defeated"
+		target["corpse_t"] = _CORPSE_S
+		var col := target.get("collider", null) as StaticBody3D
+		if col != null and is_instance_valid(col):
+			col.collision_layer = 0
+	_hit_seq += 1
+	var result := {
+		"hit": true, "hit_seq": _hit_seq, "target_id": tid, "target_name": String(target["display_name"]), "target_kind": String(target["kind"]),
+		"armor_type": String(target.get("armor_type", "none")), "armor_dr": 0.0, "effective_dr": 0.0, "damage": snappedf(damage, 0.1), "raw_damage": snappedf(damage, 0.1),
+		"damage_ratio": 1.0, "hp": 0.0, "max_hp": float(target["max_hp"]), "blocked": false, "guard_broken": false, "staggered": false, "is_headshot": false,
+		"defeated": dead, "finished": dead, "spar_yielded": false, "hit_stop_ms": int(params.get("hit_stop_ms", 60)), "spark_pos": hit_pos, "sparks_spawned": 0,
+		"impact_material": String(target.get("impact_material", "flesh")), "loot_drop": {}, "source": "melee", "intent": params.get("intent", {}),
+	}
+	_last_hit_target_id = tid
+	_last_hit_event = result.duplicate(true)
+	combat_hit.emit(result)
+	return result
+
+
 func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictionary:
 	var tid := String(target["id"])
 	var kind := String(target["kind"])
@@ -1387,6 +1434,10 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 	var hit_dir: Vector3 = params.get("hit_dir", Vector3.FORWARD) as Vector3
 	var hit_stop_ms := int(params.get("hit_stop_ms", 60))
 
+	if kind == TOWNSMAN and not bool(target.get("meant", false)):
+		return {"hit": false, "target_id": tid, "reason": "not_meant"}      # a stray shot, whatever flies about in a fight
+	if String(target.get("state", "")) == "floored":
+		return _finish_floored(target, params, raw_dmg, hit_pos, hit_dir)
 	if kind == "duelist" and not bool(target.get("present", true)):
 		return {"hit": false, "target_id": tid, "reason": "away"}
 	# A bout is asked for (start_sparring_duel). A cut at him outside one, a swing still in the air as he yields among
@@ -1523,6 +1574,15 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 				"restore_player_vitals": true,
 				"victories": _spar_victories,
 			})
+		elif kind == TOWNSMAN and float(target["hp"]) <= 0.0:
+			# They go down and come to (TownFighters gets them up). Killing in the town is not switched on yet.
+			target["state"] = "floored"
+			target["state_t"] = 0.0
+			target["blocking"] = false
+			target["aggro"] = false
+			_release_tokens(tid)
+			if body != null:
+				body.knock_down(Vector3(hit_dir.x, 0.0, hit_dir.z))
 		elif kind != "duelist" and float(target["hp"]) <= 0.0:
 			defeated = true
 			target["alive"] = false
@@ -1575,6 +1635,7 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 		"impact_material": imp_mat,
 		"loot_drop": drop_info,
 		"source": String(params.get("source", "melee")),
+		"intent": params.get("intent", {}),       # DungeonFight.intent_of: whether the hero meant it
 	}
 	if not sk_p.is_empty():
 		result["sk"] = sk_p.duplicate()             # cloud SK: the tree's numbers this blow carried (tests, fight log)
@@ -1947,6 +2008,13 @@ func get_lock_on_candidates(_slot: int = 0, lockable_only := true) -> Array:
 		var pos: Vector3 = t["pos"]
 		var state := String(t.get("state", "idle"))
 		var windup := maxf(float(t.get("windup_sec", 0.0)), 0.0001)
+		var fell := t.get("actor", null) as EncounterActor if state == "floored" else null
+		var lying := fell != null and is_instance_valid(fell) and fell.finishable() and fell.downed_t >= RigActor.MERCY_S
+		if lying:
+			for hb: Hurtbox in fell._hurt_areas():          # his middle is no longer over where his feet were
+				if hb.zone == &"torso":
+					pos = Vector3(hb.centre().x, pos.y, hb.centre().z)
+			h = 0.5
 		out.append({
 			"id": String(t["id"]),
 			"encounter_id": String(t["id"]),
@@ -1954,7 +2022,8 @@ func get_lock_on_candidates(_slot: int = 0, lockable_only := true) -> Array:
 			"feet": pos,
 			"point": pos + Vector3(0.0, h * 0.68, 0.0),
 			"height": h,
-			"valid": bool(t.get("alive", false)) and present and state != "yielded",
+			"valid": bool(t.get("alive", false)) and present and state != "yielded" and state != "floored",
+			"lying": lying,            # at his mercy: an edge may still meet him, nothing locks him
 			"fallen": state == "defeated" and float(t.get("corpse_t", -1.0)) > 0.0,
 			"kind": kind,
 			"name": String(t.get("display_name", kind.capitalize())),
@@ -1968,6 +2037,7 @@ func get_lock_on_candidates(_slot: int = 0, lockable_only := true) -> Array:
 			"friendly": friendly,
 			"side": String(t.get("side", "")),
 			"aggro": bool(t.get("aggro", false)),
+			"bystander": kind == TOWNSMAN and not bool(t.get("aggro", false)),
 			"node": t.get("node", null),
 			"impact_material": String(t.get("impact_material", "flesh")),
 			"radius": float(t.get("radius", 0.45)),
@@ -2266,6 +2336,11 @@ func _tick_corpse(f: Dictionary, dt: float) -> void:
 # AI track: data-driven brains (data/ai/combat_enemies.json through CombatBrain)
 # ==============================================================================
 
+## One of the town in a fighter's body (TownFighters): never hostile of themselves, and never struck by a blow not meant.
+const TOWNSMAN := "townsman"
+const STARTLE_S := 0.45
+const STARTLE_MPS := 4.4               # easing off over STARTLE_S: a metre
+const STARTLE_HOLD_S := 1.6
 const _ATTACK_DAMAGE_MULT := {
 	"light_slash": 1.0, "combo_second": 1.15, "buckler_bash": 0.4, "overhead_chop": 1.0, "sweep": 0.8,
 	"bow_loose": 1.0, "kick": 0.4, "strike": 1.0, "lunge": 1.0, "nip": 0.5,
@@ -2551,7 +2626,7 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 		elif bool(f["alive"]):
 			weather_hid = {"kind": kind, "id": id}
 
-	var engaged := (kind == "duelist" and bool(f["spar_active"])) or ((is_bandit or kind in ["soldier", "chief"]) and bool(f["aggro"]))
+	var engaged := (kind == "duelist" and bool(f["spar_active"])) or ((is_bandit or kind in ["soldier", "chief", TOWNSMAN]) and bool(f["aggro"]))
 	var move_speed_actual := 0.0
 	f["cooldown_t"] = maxf(0.0, float(f["cooldown_t"]) - dt)
 	f["state_t"] = float(f["state_t"]) + dt
@@ -2596,6 +2671,37 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 		f.erase("aside_at")                           # the lesson is learnt: back to his post
 		f["state"] = _after_bout(f)
 		f["state_t"] = 0.0
+	elif state == "floored":
+		_release_tokens(id)
+	elif state == "startled":
+		# The warning: a quick step back out of the blade's way, hands up, the face to whoever raised it.
+		_release_tokens(id)
+		f["yaw"] = _lerp_angle_step(float(f["yaw"]), yaw_to_p, 14.0 * dt)
+		var left_s := STARTLE_S - float(f["state_t"])
+		if left_s > 0.0:
+			move_speed_actual = STARTLE_MPS * left_s / STARTLE_S
+			pos -= dir_p * move_speed_actual * dt
+		elif float(f["state_t"]) > STARTLE_HOLD_S:
+			f["state"] = "idle"
+			f["state_t"] = 0.0
+	elif state == "begs":
+		# Struck again as they ran (TownFighters): they stand before him with their hands up till he lets them be.
+		_release_tokens(id)
+		f["blocking"] = false
+		f["yaw"] = _lerp_angle_step(float(f["yaw"]), yaw_to_p, 6.0 * dt)
+	elif state == "on_foot":
+		# Somebody else says where to (TownFighters): along `way`, at `way_mps`.
+		_release_tokens(id)
+		var way: PackedVector2Array = f.get("way", PackedVector2Array())
+		var wi := int(f.get("way_i", 0))
+		while wi < way.size() and Vector2(pos.x, pos.z).distance_to(way[wi]) < 0.35:
+			wi += 1
+		f["way_i"] = wi
+		if wi < way.size():
+			var to_w := Vector3(way[wi].x - pos.x, 0.0, way[wi].y - pos.z)
+			move_speed_actual = minf(float(f.get("way_mps", 1.44)), to_w.length() / maxf(dt, 0.001))
+			pos += to_w.normalized() * move_speed_actual * dt
+			f["yaw"] = _lerp_angle_step(float(f["yaw"]), atan2(to_w.x, to_w.z), 7.0 * dt)
 	elif state == "yielded":
 		_release_tokens(id)
 		f["blocking"] = false
@@ -3022,6 +3128,18 @@ func _fighter_overlay(f: Dictionary) -> Dictionary:
 			var k := clampf(float(f["state_t"]) / 0.25, 0.0, 1.0)
 			return {&"upper_arm_r": Vector3(-78.0 * k, -10.0 * k, 0.0) * D, &"lower_arm_r": Vector3(-12.0 * k, 0.0, 0.0) * D,
 				&"head": Vector3(-10.0 * k, 0.0, 0.0) * D}
+		"startled":
+			# Both hands up before the breast, the head drawn back.
+			var s := clampf(float(f["state_t"]) / 0.12, 0.0, 1.0) * clampf((STARTLE_HOLD_S - float(f["state_t"])) / 0.4, 0.0, 1.0)
+			return {&"upper_arm_r": Vector3(-62.0 * s, 0.0, -12.0 * s) * D, &"lower_arm_r": Vector3(-80.0 * s, 0.0, 0.0) * D,
+				&"upper_arm_l": Vector3(-62.0 * s, 0.0, 12.0 * s) * D, &"lower_arm_l": Vector3(-80.0 * s, 0.0, 0.0) * D,
+				&"torso": Vector3(-10.0 * s, 0.0, 0.0) * D, &"head": Vector3(-6.0 * s, 0.0, 0.0) * D}
+		"begs":
+			# Hands up before a bowed head, the back bent.
+			var g := clampf(float(f["state_t"]) / 0.3, 0.0, 1.0)
+			return {&"upper_arm_r": Vector3(-95.0 * g, 0.0, -10.0 * g) * D, &"lower_arm_r": Vector3(-70.0 * g, 0.0, 0.0) * D,
+				&"upper_arm_l": Vector3(-95.0 * g, 0.0, 10.0 * g) * D, &"lower_arm_l": Vector3(-70.0 * g, 0.0, 0.0) * D,
+				&"torso": Vector3(20.0 * g, 0.0, 0.0) * D, &"head": Vector3(16.0 * g, 0.0, 0.0) * D}
 		"flee":
 			return {&"torso": Vector3(18.0, 0.0, 0.0) * D, &"head": Vector3(8.0, 0.0, 0.0) * D}
 		"yielded":

@@ -1,0 +1,545 @@
+{
+  "schema": "realm.ai.flagon_house/1",
+  "id": "flagon_house",
+  "version": 1,
+  "doc": "The four who lived only in the Flagon's old room, as people of Belorgard (FlagonDoor.house_into): journeys whose Flagon is the hall in the town, and no others. `residents`: rows as in belorgard_residents.json. `people` and `relationships`: as in game/people/data/valley_cast.json (theirs from inn_cast.json; Sergeant Rusk's part is Sergeant Garren Pike's). Ages and trades: town_lives.json. `events`: what they know that the town did not (kept from inn_cast.json; the ale's price and the hanging were left there: the town has live prices, and no gallows).",
+  "residents": [
+    {
+      "key": "brannoc",
+      "name": "Brannoc Ashby",
+      "speaker": "Brannoc Ashby",
+      "role": "farmer",
+      "pious": 0,
+      "pious_source": "game/people/data/inn_cast.json",
+      "source": "game/people/data/inn_cast.json",
+      "shift_parity": 0,
+      "home": "sunken_flagon_tavern",
+      "look": {
+        "role": "herder",
+        "sex": "m",
+        "age_band": "adult",
+        "wealth": "common"
+      },
+      "overrides": [
+        {
+          "from": "06:00",
+          "to": "07:00",
+          "zone": "homes",
+          "activity": "dressing"
+        },
+        {
+          "from": "07:00",
+          "to": "09:30",
+          "zone": "granary",
+          "activity": "tallying"
+        },
+        {
+          "from": "09:30",
+          "to": "13:30",
+          "zone": "east_road",
+          "activity": "road_traffic"
+        },
+        {
+          "from": "13:30",
+          "to": "15:30",
+          "zone": "market",
+          "activity": "browsing"
+        },
+        {
+          "from": "15:30",
+          "to": "23:30",
+          "zone": "inn_tables",
+          "activity": "seated_drinking"
+        },
+        {
+          "from": "23:30",
+          "to": "06:00",
+          "zone": "homes",
+          "activity": "asleep"
+        }
+      ]
+    },
+    {
+      "key": "pip",
+      "name": "Pip Larkspur",
+      "speaker": "Pip Larkspur",
+      "role": "farmer",
+      "pious": 0,
+      "pious_source": "game/people/data/inn_cast.json",
+      "source": "game/people/data/inn_cast.json",
+      "shift_parity": 0,
+      "home": "sunken_flagon_tavern",
+      "look": {
+        "role": "entertainer",
+        "sex": "m",
+        "age_band": "youth",
+        "wealth": "common"
+      },
+      "overrides": [
+        {
+          "from": "05:00",
+          "to": "09:00",
+          "zone": "homes",
+          "activity": "asleep"
+        },
+        {
+          "from": "09:00",
+          "to": "10:30",
+          "zone": "homes",
+          "activity": "at_home"
+        },
+        {
+          "from": "10:30",
+          "to": "14:30",
+          "zone": "market",
+          "activity": "browsing"
+        },
+        {
+          "from": "14:30",
+          "to": "23:30",
+          "zone": "inn_tables",
+          "activity": "seated_drinking"
+        },
+        {
+          "from": "23:30",
+          "to": "05:00",
+          "zone": "homes",
+          "activity": "asleep"
+        }
+      ]
+    },
+    {
+      "key": "mags",
+      "name": "Mags Thornbury",
+      "speaker": "Mags Thornbury",
+      "role": "farmer",
+      "pious": 0,
+      "pious_source": "game/people/data/inn_cast.json",
+      "source": "game/people/data/inn_cast.json",
+      "shift_parity": 0,
+      "home": "cottage_s",
+      "look": {
+        "role": "artisan",
+        "sex": "f",
+        "age_band": "adult",
+        "wealth": "common"
+      },
+      "overrides": [
+        {
+          "from": "05:00",
+          "to": "07:00",
+          "zone": "homes",
+          "activity": "asleep"
+        },
+        {
+          "from": "07:00",
+          "to": "11:00",
+          "zone": "homes",
+          "activity": "at_home"
+        },
+        {
+          "from": "11:00",
+          "to": "13:30",
+          "zone": "market",
+          "activity": "browsing"
+        },
+        {
+          "from": "13:30",
+          "to": "17:00",
+          "zone": "homes",
+          "activity": "at_home"
+        },
+        {
+          "from": "17:00",
+          "to": "22:30",
+          "zone": "inn_tables",
+          "activity": "seated_drinking"
+        },
+        {
+          "from": "22:30",
+          "to": "05:00",
+          "zone": "homes",
+          "activity": "asleep"
+        }
+      ]
+    },
+    {
+      "key": "tobble",
+      "name": "Tobble Brask",
+      "speaker": "Tobble Brask",
+      "role": "farmer",
+      "pious": 0,
+      "pious_source": "game/people/data/inn_cast.json",
+      "source": "game/people/data/inn_cast.json",
+      "shift_parity": 0,
+      "home": "sunken_flagon_tavern",
+      "look": {
+        "role": "laborer",
+        "sex": "m",
+        "age_band": "adult",
+        "wealth": "poor"
+      },
+      "overrides": [
+        {
+          "from": "05:00",
+          "to": "09:30",
+          "zone": "homes",
+          "activity": "asleep"
+        },
+        {
+          "from": "09:30",
+          "to": "12:30",
+          "zone": "granary",
+          "activity": "loading_cart"
+        },
+        {
+          "from": "12:30",
+          "to": "13:30",
+          "zone": "market",
+          "activity": "browsing"
+        },
+        {
+          "from": "13:30",
+          "to": "23:30",
+          "zone": "inn_tables",
+          "activity": "seated_drinking"
+        },
+        {
+          "from": "23:30",
+          "to": "05:00",
+          "zone": "homes",
+          "activity": "asleep"
+        }
+      ]
+    }
+  ],
+  "people": [
+    {
+      "key": "brannoc",
+      "name": "Brannoc Ashby",
+      "first": "Brannoc",
+      "sex": "m",
+      "age_band": "adult",
+      "role": "role.herder",
+      "job": "drover",
+      "traits": [
+        60,
+        -30,
+        -55,
+        70,
+        -40,
+        20,
+        -30,
+        65
+      ],
+      "quirks": [
+        "gambler",
+        "hates_tax_men"
+      ],
+      "attributes": [
+        65,
+        50,
+        45,
+        50,
+        60
+      ],
+      "wealth": 35,
+      "faith": "faith.hearth",
+      "table": "dice_table",
+      "home": "inn"
+    },
+    {
+      "key": "pip",
+      "name": "Pip Larkspur",
+      "first": "Pip",
+      "sex": "m",
+      "age_band": "youth",
+      "role": "role.entertainer",
+      "job": "bard",
+      "traits": [
+        55,
+        20,
+        -20,
+        10,
+        -30,
+        65,
+        -50,
+        20
+      ],
+      "quirks": [
+        "sings_when_drunk",
+        "vain"
+      ],
+      "attributes": [
+        40,
+        70,
+        50,
+        75,
+        50
+      ],
+      "wealth": 12,
+      "faith": "faith.hearth",
+      "table": "hearth",
+      "home": "inn"
+    },
+    {
+      "key": "mags",
+      "name": "Mags Thornbury",
+      "first": "Mags",
+      "sex": "f",
+      "age_band": "adult",
+      "role": "role.artisan",
+      "job": "weaver",
+      "traits": [
+        15,
+        45,
+        -10,
+        0,
+        -10,
+        0,
+        -40,
+        10
+      ],
+      "quirks": [
+        "curious",
+        "collects_buttons"
+      ],
+      "attributes": [
+        40,
+        50,
+        55,
+        60,
+        50
+      ],
+      "wealth": 45,
+      "faith": "faith.hearth",
+      "table": "friends_table",
+      "home": "market"
+    },
+    {
+      "key": "tobble",
+      "name": "Tobble Brask",
+      "first": "Tobble",
+      "sex": "m",
+      "age_band": "adult",
+      "role": "role.laborer",
+      "job": "thatcher",
+      "traits": [
+        -10,
+        20,
+        20,
+        -20,
+        -50,
+        -80,
+        10,
+        -40
+      ],
+      "quirks": [
+        "drinker",
+        "whistles"
+      ],
+      "attributes": [
+        55,
+        35,
+        35,
+        40,
+        45
+      ],
+      "wealth": 8,
+      "faith": "faith.hearth",
+      "table": "long_table",
+      "home": "inn"
+    }
+  ],
+  "relationships": [
+    [
+      "brannoc",
+      "harl_tenpenny",
+      -200,
+      150,
+      [
+        "debt"
+      ]
+    ],
+    [
+      "harl_tenpenny",
+      "brannoc",
+      -300,
+      150,
+      [
+        "debt"
+      ]
+    ],
+    [
+      "marta_quillfeather",
+      "brannoc",
+      -400,
+      200,
+      [
+        "rival"
+      ]
+    ],
+    [
+      "brannoc",
+      "marta_quillfeather",
+      -150,
+      200,
+      [
+        "rival"
+      ]
+    ],
+    [
+      "wendel_marsh",
+      "mags",
+      600,
+      255,
+      [
+        "kin"
+      ]
+    ],
+    [
+      "mags",
+      "wendel_marsh",
+      700,
+      255,
+      [
+        "kin"
+      ]
+    ],
+    [
+      "pip",
+      "marta_quillfeather",
+      300,
+      180,
+      [
+        "debt"
+      ]
+    ],
+    [
+      "marta_quillfeather",
+      "pip",
+      100,
+      180,
+      []
+    ],
+    [
+      "garren_pike",
+      "brannoc",
+      -500,
+      140,
+      []
+    ],
+    [
+      "tobble",
+      "marta_quillfeather",
+      500,
+      220,
+      []
+    ],
+    [
+      "marta_quillfeather",
+      "tobble",
+      150,
+      220,
+      []
+    ],
+    [
+      "mags",
+      "marta_quillfeather",
+      300,
+      230,
+      []
+    ],
+    [
+      "mags",
+      "pip",
+      200,
+      160,
+      []
+    ],
+    [
+      "mags",
+      "odile_vane",
+      250,
+      170,
+      []
+    ],
+    [
+      "mags",
+      "brannoc",
+      -100,
+      150,
+      []
+    ],
+    [
+      "odile_vane",
+      "brannoc",
+      -300,
+      120,
+      []
+    ],
+    [
+      "wendel_marsh",
+      "brannoc",
+      -350,
+      150,
+      []
+    ],
+    [
+      "pip",
+      "mags",
+      250,
+      160,
+      []
+    ],
+    [
+      "tobble",
+      "brannoc",
+      150,
+      160,
+      []
+    ],
+    [
+      "brannoc",
+      "tobble",
+      50,
+      160,
+      []
+    ]
+  ],
+  "events": [
+    {
+      "key": "dice_cheat",
+      "deed": "Theft",
+      "ago": 1500,
+      "place": "inn",
+      "actors": [
+        [
+          "brannoc",
+          0
+        ],
+        [
+          "tobble",
+          1
+        ]
+      ],
+      "magnitude": 0.3,
+      "subkind": "loaded_dice",
+      "secret": true,
+      "holders": [
+        [
+          "brannoc",
+          0,
+          255,
+          0
+        ],
+        [
+          "wendel_marsh",
+          0,
+          210,
+          0
+        ]
+      ]
+    }
+  ]
+}

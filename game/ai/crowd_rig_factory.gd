@@ -87,6 +87,22 @@ func take(id: Variant, mat: Material, glow: Material) -> Dictionary:
 	return {"rig": rig, "look": d["look"]}
 
 
+## The finished description alone ({look, desc}, {} while the worker is at it), for a body somebody else builds (TownFighters).
+func take_desc(id: Variant) -> Dictionary:
+	if not _asked.has(id):
+		return {}
+	_mutex.lock()
+	var r: Variant = _ready.get(id, null)
+	if r != null:
+		_ready.erase(id)
+	_mutex.unlock()
+	if r == null:
+		_pump()
+		return {}
+	_asked.erase(id)
+	return r as Dictionary
+
+
 ## Drop a request that is no longer wanted (the group left the ring before its rig was built).
 func forget(id: Variant) -> void:
 	_asked.erase(id)

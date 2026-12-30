@@ -1,7 +1,7 @@
 extends SceneTree
 ## Integrated Headless Test Suite for Step 4a:
-##   - InputBinder (133 actions, 6 toggleable hold actions, rebinding, conflicts, 2-slot isolation)
-##   - ClientPrefsStore (46 prefs: 40 per_player + 6 host, ranges, enums, persistence, PLYR mirror)
+##   - InputBinder (136 actions, 6 toggleable hold actions, rebinding, conflicts, 2-slot isolation)
+##   - ClientPrefsStore (47 prefs: 41 per_player + 6 host, ranges, enums, persistence, PLYR mirror)
 ##   - M6SchemaConfig (276 knobs, 25 groups, 6 presets, dynamic knob, GameSession parity, live forecast)
 ##   - M6WatchMode & M6SpawnPicker (3 map modes, 3-preset distinct stories, why() + postcards, 2-slot spawn)
 ##   - MainMenu scene (UiSkin neutral + hearthfolk, Continue/Load .rlmsav, New Game wizard -> start_world,
@@ -75,13 +75,13 @@ func _initialize() -> void:
 
 
 # ------------------------------------------------------------------------------
-# T1: InputBinder (133 actions, 6 toggleable hold, rebinding, 2-slot isolation)
+# T1: InputBinder (136 actions, 6 toggleable hold, rebinding, 2-slot isolation)
 # ------------------------------------------------------------------------------
 
 func _test_input_binder() -> void:
 	var tmp := _make_temp_dir("input")
 	var ib := InputBinder.new(true, "", tmp)
-	_check(ib.action_count() == 133, "input_122_actions", "got %d" % ib.action_count())
+	_check(ib.action_count() == 136, "input_136_actions", "got %d" % ib.action_count())
 
 	var toggles := ib.get_toggleable_hold_actions()
 	_check(toggles.size() == 6, "input_6_toggleable_hold", "got %s" % str(toggles))
@@ -89,7 +89,7 @@ func _test_input_binder() -> void:
 		_check(expected in toggles, "input_toggleable_%s" % expected)
 
 	var reg := ib.apply_slot_to_input_map(0)
-	_check(bool(reg["ok"]) and int(reg["registered"]) == 133, "input_register_all_122", str(reg))
+	_check(bool(reg["ok"]) and int(reg["registered"]) == 136, "input_register_all_136", str(reg))
 	for rec: Dictionary in ib.actions_ordered:
 		var aid := String(rec["id"])
 		_check(InputMap.has_action(StringName(aid)), "inputmap_has_%s" % aid)
@@ -150,16 +150,16 @@ func _test_input_binder() -> void:
 
 
 # ------------------------------------------------------------------------------
-# T2: ClientPrefsStore (46 prefs: records.play_log in its own group (ledger A88), the quest mark on the compass, camera.fp_weapon_distance, gameplay.directional_assist, gameplay.always_on_guard and gameplay.guard_linger_s joined the 40, clamping, host guard, legacy migration, PLYR)
+# T2: ClientPrefsStore (47 prefs: graphics.quality, records.play_log in its own group (ledger A88), the quest mark on the compass, camera.fp_weapon_distance, gameplay.directional_assist, gameplay.always_on_guard and gameplay.guard_linger_s joined the 40, clamping, host guard, legacy migration, PLYR)
 # ------------------------------------------------------------------------------
 
 func _test_client_prefs_store() -> void:
 	var tmp := _make_temp_dir("prefs")
 	var ps := ClientPrefsStore.new(true, "", tmp)
-	_check(ps.pref_count() == 46, "prefs_46_total", "got %d" % ps.pref_count())
-	_check(ps.per_player_count() == 40, "prefs_40_per_player", "got %d" % ps.per_player_count())
+	_check(ps.pref_count() == 47, "prefs_47_total", "got %d" % ps.pref_count())
+	_check(ps.per_player_count() == 41, "prefs_41_per_player", "got %d" % ps.per_player_count())
 	_check(ps.host_count() == 6, "prefs_6_host", "got %d" % ps.host_count())
-	_check(ps.groups_ordered.size() == 8, "prefs_8_groups", "got %d" % ps.groups_ordered.size())
+	_check(ps.groups_ordered.size() == 9, "prefs_9_groups", "got %d" % ps.groups_ordered.size())
 
 	# Range clamping + strict rejection + NaN/Inf + bad enum + host-only guard
 	var c_res := ps.set_pref(0, "audio.master_volume", 5.0, true)
@@ -483,9 +483,9 @@ func _test_main_menu_scene() -> void:
 	_check(bool(cont_res["ok"]) and loaded_events.size() == 1, "menu_continue_emits_load_world")
 	_check(not bool(menu.trigger_load_save(sav_bad)["ok"]), "menu_corrupt_save_refused")
 
-	# Verify Settings panel (all 46 prefs generated, live update & persistence outside world saves)
+	# Verify Settings panel (all 47 prefs generated, live update & persistence outside world saves)
 	menu.show_screen(MainMenu.SCREEN_SETTINGS)
-	_check(menu.settings_widget_registry.size() == 46, "menu_settings_all_46_widgets", "got %d" % menu.settings_widget_registry.size())
+	_check(menu.settings_widget_registry.size() == 47, "menu_settings_all_47_widgets", "got %d" % menu.settings_widget_registry.size())
 	menu.select_settings_tab("accessibility")
 	menu.prefs_store.set_pref(0, "accessibility.text_size", 1.15)
 	var sv_res := menu.apply_and_save_settings()

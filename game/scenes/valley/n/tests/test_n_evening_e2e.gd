@@ -96,6 +96,10 @@ func at_door(rec: Dictionary, bz: Dictionary) -> void:
 	var o: Vector3 = dr["outside"]
 	LJ.stand(v, Vector3(o.x, 0, o.z))
 	await D.frames(30)
+	for _i in 180:                                  # off the seat of the hour before, by the body's own ticks: thirty drawn frames may hold none of them
+		await physics_frame
+		if v.player_actor.bench == null:
+			break
 	await D.run_to(o, dr["door"])
 	await D.frames(10)
 
@@ -386,6 +390,8 @@ func _night(rec: Dictionary) -> void:
 	await D.click("evening:drinks")
 	await D.frames(4)
 	var stood := p1 - purse()
+	var mind: Dictionary = TownMemory.of(v.session).town(TownLife._slot(v), int(String(bz["sid"]).trim_prefix("s")))
+	_ok("EV6m", stood > 0 and mind.has(String(bz["keeper"])) and not mind.has(TownMemory.ALL) and not ev.last_said.is_empty(), "who drank with him will know him, the keeper too, and nobody who was not there", "%s of %s" % [str(mind.keys()), str(bz["keeper"])])
 	var again := on_now().has("song") or on_now().has("drinks")
 	stamp("before the save")
 	# ---- F5, F9

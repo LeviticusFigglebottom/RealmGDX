@@ -208,10 +208,16 @@ func _with(run: Dictionary, role: String) -> void:
 	await p.to_daytime(8.0, 16.0)
 	await p.travel(ValleyHamlets.person_pos(p.v, run, role), 6.0, 500.0)
 	await p.to_daytime(8.0, 16.5)
+	var asked_n := func() -> int: return p.hamlets().log.filter(func(l: Dictionary) -> bool: return l["what"] == "asked" and l["hid"] == run["hid"]).size()
+	var asked0: int = asked_n.call()
 	if not await p.talk_with(String(run["people"][role]["key"])):
 		print("  %s was not met: %s" % [run["people"][role]["name"], str(ValleyHamlets.person_pos(p.v, run, role))])
 		return
 	var hid := String(run["hid"])
+	var opened: Array = SettlementTalk.of(p.v).last_response.get("lines", [])
+	if asked_n.call() > asked0:
+		var beside: Array = opened.filter(func(l: Dictionary) -> bool: return not (String(l.get("kind", "")) in ["deed", "hook", "place"]))
+		_gate("HP2m", beside.is_empty(), "the matter is said alone: no greeting, news or gossip in the same breath", str(beside))
 	print("  %s: %s" % [run["people"][role]["name"], await p.say(ValleyHamlets.ASK + hid)])
 	for _i in 3:
 		var mine: Array = p.rows().keys().filter(func(k: String) -> bool: return k.begins_with(ValleyHamlets.DO + hid) and not (p.rows()[k] as Button).text.contains("("))

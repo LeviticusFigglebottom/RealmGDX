@@ -1323,9 +1323,15 @@ func try_interact(slot: int) -> bool:
 ## Cloud Z: what this system would answer the interact key with, unless the valley's own pick is nearer (ValleyKeyGate).
 func interact_target(slot: int) -> Dictionary:
 	var t := _own_interact_target(slot)
-	if not t.is_empty() and ValleyKeyGate.yields(host, float(t.get("distance_m", 0.0)), "horses"):
+	var a := _actor(slot)
+	var at_her := int(_at_horse(a, body(slot, String(t["horse"])), _look(a))) if t.has("horse") else -1
+	if not t.is_empty() and ValleyKeyGate.yields(host, float(t.get("distance_m", 0.0)), "horses", false, at_her):
 		return {}
 	return t
+
+
+var _meant := ""                       # the last choice between them, so that the prompt does not flicker
+static var planted_nearest := false    # tests: the nearer of the two, wherever he looks
 
 
 func _own_interact_target(slot: int) -> Dictionary:
@@ -1347,14 +1353,79 @@ func _own_interact_target(slot: int) -> Dictionary:
 			best_d = INF
 	if not stable.is_empty() and not AwayTown.is_away(host):   # cloud Y: Harrow's Stable is the home town's
 		var dc := Vector2(a.global_position.x - stable_anchor().x, a.global_position.z - stable_anchor().z).length()
-		if dc <= STABLE_REACH_M and dc < best_d:
+		if dc <= STABLE_REACH_M and _means_rail(a, best, best_d, dc):
 			best_d = dc
 			best = {"kind": "card", "distance_m": dc}
 		if master_awake():
 			var dm := Vector2(a.global_position.x - master_pos.x, a.global_position.z - master_pos.z).length()
-			if dm <= ResidentTalk.TALK_REACH_M and absf(a.global_position.y - master_pos.y) < 2.5 and dm + 0.5 < best_d:
+			if dm <= ResidentTalk.TALK_REACH_M and absf(a.global_position.y - master_pos.y) < 2.5 and dm + 0.5 < best_d and not _past_her(a, best):
 				best = {"kind": "maud", "distance_m": dm}
 	return best
+
+
+## Rail or horse, with both in reach: what he looks at (InteractPick, the whole game's rule for the key). By the nearer of the two alone
+## the key opened the stable's card for whoever stood at her left side, where one gets on, looking at her.
+func _means_rail(a: RigActor, best: Dictionary, best_d: float, rail_d: float) -> bool:
+	if not best.has("horse") or planted_nearest:
+		return rail_d < best_d
+	var hb := body(_slot(), String(best["horse"]))
+	var p := a.global_position
+	if best_d < AT_HER_M and not planted_angle and _off_her(a, hb) < 100.0:
+		_meant = "horse"                                 # whoever touches her means her, unless his back is to her: so near, the angle says nothing
+		return false
+	var look := _look(a)
+	var her := hb.global_position                         # of her body, chest to rump, what is most before his eyes
+	for k in range(-2, 3):
+		var q := hb.global_position + hb.forward() * HorseBody.BODY_HALF * k * 0.5
+		if _off_look(q - p, look) < _off_look(her - p, look):
+			her = q
+	# Looking straight at her trunk he means her, though he stands on the very spot the rail is used from.
+	var at_her := _at_horse(a, hb, look)
+	var c := InteractPick.choose([{"id": "horse", "pos": Vector3(her.x, p.y, her.z), "reach": 9.0, "bias_deg": 20.0 if at_her else 0.0}, {"id": "rail", "pos": Vector3(stable_anchor().x, p.y, stable_anchor().z), "reach": 9.0}], p, look, _meant)
+	if c.is_empty():
+		return rail_d < best_d
+	_meant = String(c["id"])
+	return _meant == "rail"
+
+
+const AT_HER_M := 1.0
+static var planted_angle := false                        # a planted fault (test_ride_to_barrow): by the angle alone
+
+
+## Degrees between his front and the nearest of her trunk.
+static func _off_her(a: RigActor, hb: HorseBody) -> float:
+	var f := hb.forward() * HorseBody.BODY_HALF
+	var p := Vector3(a.global_position.x, hb.global_position.y, a.global_position.z)
+	return _look_off(a, Geometry3D.get_closest_point_to_segment(p, hb.global_position - f, hb.global_position + f))
+
+
+## Which way he looks: the scene's word for it (LivingValley.interact_forward, the lens), else his body's.
+func _look(a: RigActor) -> Vector3:
+	if host != null and host.has_method(&"interact_forward") and host.get(&"player_actor") == a:
+		return host.call(&"interact_forward")
+	return Vector3(sin(a.face_yaw), 0.0, cos(a.face_yaw))
+
+
+## Whether he looks straight at the horse's trunk.
+static func _at_horse(a: RigActor, hb: HorseBody, look := Vector3.ZERO) -> bool:
+	for k in range(-1, 2):
+		if _look_off(a, hb.global_position + hb.forward() * 0.5 * k, look) < 12.0:
+			return true
+	return false
+
+
+static func _look_off(a: RigActor, at: Vector3, look := Vector3.ZERO) -> float:
+	var way := Vector2(look.x, look.z) if look != Vector3.ZERO else Vector2(sin(a.face_yaw), cos(a.face_yaw))
+	return rad_to_deg(absf(way.angle_to(Vector2(at.x - a.global_position.x, at.z - a.global_position.z))))
+
+
+## Whether he looks past the stable's mistress at his horse: then he does not mean her, however near she stands.
+func _past_her(a: RigActor, best: Dictionary) -> bool:
+	return best.has("horse") and not planted_nearest and _at_horse(a, body(_slot(), String(best["horse"])), _look(a)) and _look_off(a, master_pos, _look(a)) > 25.0
+
+
+static func _off_look(to: Vector3, look: Vector3) -> float:
+	return Vector2(to.x, to.z).normalized().distance_to(Vector2(look.x, look.z)) * 60.0 + Vector2(to.x, to.z).length() * InteractPick.DEG_PER_M
 
 
 ## Cloud WE: whether `p` is by her flank behind the saddle, where her saddlebags hang (at the shoulder he mounts).
@@ -1384,7 +1455,7 @@ func talk_to_master(slot: int) -> bool:
 func master_greeting() -> String:
 	var talk: Dictionary = MountData.master().get("talk", {})
 	var act := String(master_entry_at(_clock_minute()).get("activity", ""))
-	return String((talk.get("greet", {}) as Dictionary).get(act, ScreenWords.w("valley.mounts.harrows_stable_what_can_i_do")))
+	return String(named_now((talk.get("greet", {}) as Dictionary).get(act, ScreenWords.w("valley.mounts.harrows_stable_what_can_i_do"))))
 
 
 ## Her topics as menu rows (ids "maud:<topic>").
@@ -1400,6 +1471,10 @@ func master_topics() -> Array:
 ## Her answer to topic `topic` for `slot`: {"lines": [String], "trade": bool}. Lines are taken in turn as the topic is
 ## asked again; "earn" is about the orientation's step (it takes the offer, as the card's "earn" does).
 func master_answer(slot: int, topic: String) -> Dictionary:
+	return named_now(_answer(slot, topic))
+
+
+func _answer(slot: int, topic: String) -> Dictionary:
 	var talk: Dictionary = MountData.master().get("talk", {})
 	if _dealings() != null:
 		var k := "%d:%s" % [slot, topic]
@@ -1514,7 +1589,7 @@ func prompt_for(slot: int) -> String:
 
 
 func _sync_prompt() -> void:
-	var txt := prompt_for(_slot())
+	var txt := String(named_now(prompt_for(_slot())))
 	_prompt_owned = ValleyKeyGate.put_words(host, txt, last_prompt, _prompt_owned)
 	last_prompt = txt
 
@@ -1547,7 +1622,47 @@ func open_stable_card(slot: int) -> void:
 ## mount-b: whether Maud is up and about (her schedule has her somewhere in the yard, not asleep in the loft). She
 ## trades only then.
 func master_awake() -> bool:
-	return not AwayTown.is_away(host) and String(master_entry_at(_clock_minute()).get("at", "")) != ""
+	return not AwayTown.is_away(host) and not master_dead() and String(master_entry_at(_clock_minute()).get("at", "")) != ""
+
+
+func _people() -> Object:
+	var s := _session()
+	return s.deeds.store if s != null and s.deeds != null else null
+
+
+## She is dead and nobody has taken the stable yet: nothing is sold or earned; his own horse he leads out himself.
+func master_dead() -> bool:
+	var st := _people()
+	if st == null:
+		return false
+	if ((st.lives as Dictionary).get("empty", {}) as Dictionary).has(MASTER_KEY):
+		return true
+	var id := int(st.person_by_key(StringName(MASTER_KEY)))
+	return id != 0 and (int(st.persons[id].flags) & PeopleEnums.P_ALIVE) == 0
+
+
+## The words of the stable with its present keeper's name in them.
+func named_now(v: Variant) -> Variant:
+	var st := _people()
+	if st == null or not ((st.lives as Dictionary).get("posts", {}) as Dictionary).has(MASTER_KEY):
+		return v
+	if v is String:
+		return TownLives.renamed(st.lives, MASTER_KEY, v)
+	if v is Array:
+		return (v as Array).map(named_now)
+	if v is Dictionary:
+		var out := {}
+		for k: Variant in v:
+			out[k] = named_now(v[k])
+		return out
+	return v
+
+
+## Why nobody trades here now.
+func closed_line(hint := false) -> String:
+	if master_dead():
+		return MountData.line("empty_hint" if hint else "empty")
+	return String(named_now(MountData.line("shut_hint" if hint else "asleep")))
 
 
 func card_choices(slot: int) -> Array:
@@ -1556,7 +1671,7 @@ func card_choices(slot: int) -> Array:
 	var price := price_cp(hid)
 	var out: Array = []
 	var awake := master_awake()
-	var shut := MountData.line("shut_hint")
+	var shut := closed_line(true)
 	if not (owned.get(slot, {}) as Dictionary).has(hid):
 		var sess := _session()
 		var have := sess.surfaces.coin_of(slot) if (sess != null and sess.surfaces != null and sess.surfaces.has_player(slot)) else 0
@@ -1597,7 +1712,7 @@ func _present_card(notice: Dictionary) -> void:
 	var slot := _card_slot
 	var hid := "bramble"
 	master_entry = master_entry_at(_clock_minute())
-	var body_line := MountData.line("asleep") if String(master_entry.get("at", "x")) == "" else \
+	var body_line := closed_line() if master_dead() or String(master_entry.get("at", "x")) == "" else \
 		(MountData.line("sell") if not (owned.get(slot, {}) as Dictionary).has(hid) else MountData.line("greet"))
 	var facts: Array = [{"k": ScreenWords.w("valley.mounts.horse"), "v": ScreenWords.w("valley.mounts.a_bay_mare", {"name": String(MountData.horse(hid).get("name", ""))})},
 		{"k": ScreenWords.w("valley.mounts.price"), "v": VoiceWords.money(price_cp(hid))}]
@@ -1609,9 +1724,9 @@ func _present_card(notice: Dictionary) -> void:
 			{"k": ValleyHorseKeep.word("fact_shoes"), "v": ValleyHorseKeep.word("s_" + ValleyHorseKeep.shoe_word(kr))}]
 		if int(kr["owed"]) > 0:
 			facts.append({"k": ValleyHorseKeep.word("fact_slate"), "v": VoiceWords.money(int(kr["owed"]))})
-		if String(master_entry.get("at", "x")) != "":
+		if String(master_entry.get("at", "x")) != "" and not master_dead():
 			body_line = ValleyHorseKeep.word("slate_full") if int(kr["owed"]) >= ValleyHorseKeep.num("slate_max_cp") else body_line + " " + ValleyHorseKeep.word("keep")
-	_card.present({
+	_card.present(named_now({
 		"title": String(MountData.stable().get("name", ScreenWords.w("valley.mounts.harrows_stable"))),
 		"subtitle": ScreenWords.w("valley.mounts.stablemaster", {"name": String(MountData.master().get("name", ""))}),
 		"body": body_line,
@@ -1620,13 +1735,13 @@ func _present_card(notice: Dictionary) -> void:
 		"choices": card_choices(slot),
 		"show_hints": true,
 		"realm_material": "forge_iron",
-	})
+	}))
 
 
 func choose(slot: int, choice_id: String) -> Dictionary:
 	var out: Dictionary = {}
 	if choice_id.get_slice(":", 0) in ["buy", "earn", "shoe", "settle", "fetch", "fetchpay"] and not master_awake():
-		return {"ok": false, "error": "closed", "line": MountData.line("asleep")}
+		return {"ok": false, "error": "closed", "line": closed_line()}
 	if choice_id.begins_with("horse_") and _dealings() != null:
 		return _dealings().stable_choice(host, slot, choice_id)      # cloud WE
 	var hid := choice_id.get_slice(":", 1) if choice_id.contains(":") else "bramble"
@@ -1705,7 +1820,15 @@ func stablemaster_pos() -> Vector3:
 	return master_pos
 
 
+var _master_name := ""
+
+
+func _keeper() -> String:
+	return String(named_now(String(MountData.master().get("name", ""))))
+
+
 func _build_master() -> void:
+	_master_name = _keeper()
 	master_entry = master_entry_at(_clock_minute())
 	var at := String(master_entry.get("at", "master"))
 	master_pos = stable.get(at if at != "" else "stall_l", stable.get("master", Vector3.ZERO))
@@ -1713,7 +1836,8 @@ func _build_master() -> void:
 		return
 	var m := MountData.master()
 	var lk: Dictionary = m.get("look", {})
-	var person := {person_seed = 7919 * 31 + 4421, lineage_seed = AiData.key_id(String(m.get("key", "maud_harrow"))) & 0xFFFF,
+	var heir := _master_name != String(m.get("name", ""))
+	var person := {person_seed = 7919 * 31 + 4421 + (_master_name.hash() & 0xFFFF if heir else 0), lineage_seed = AiData.key_id(String(m.get("key", "maud_harrow"))) & 0xFFFF,
 		culture = &"hearthfolk", role = StringName(String(lk.get("role", "commoner"))), wealth = StringName(String(lk.get("wealth", "common"))),
 		sex = StringName(String(lk.get("sex", "f"))), age_band = StringName(String(lk.get("age_band", "adult")))}
 	var ctx := {culture = &"hearthfolk", wealth = person.wealth, variety = 1.0, gore = "off"}
@@ -1724,7 +1848,7 @@ func _build_master() -> void:
 	gm.shader = ResourceLoader.load("res://shaders/voxel_glow.gdshader") as Shader
 	var rig := CrowdRig.from_desc(d["desc"], sm, gm)
 	rig.name = "Stablemaster_" + String(m.get("key", "maud_harrow"))
-	rig.set_meta(&"speaker", String(m.get("speaker", "")))
+	rig.set_meta(&"speaker", String(named_now(String(m.get("speaker", "")))))
 	add_child(rig)
 	master_rig = rig
 	_master_anim = RigAnimator.new(RigWorld.style())
@@ -1772,7 +1896,10 @@ static func _door_x(x: float) -> float:
 
 func _tick_master(dt: float) -> void:
 	master_entry = master_entry_at(_clock_minute())
-	var at := String(master_entry.get("at", "")) if not AwayTown.is_away(host) else ""
+	var at := String(master_entry.get("at", "")) if not AwayTown.is_away(host) and not master_dead() else ""
+	if at != "" and master_rig != null and _master_name != _keeper():
+		master_rig.queue_free()                      # somebody else has the stable
+		_build_master()
 	var goal := at if at != "" else "stall_l"
 	var target: Vector3 = stable.get(goal + "_groom", stable.get(goal, master_pos))
 	if goal != _master_goal or master_path.is_empty():

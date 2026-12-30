@@ -330,6 +330,7 @@ func _run() -> void:
 	var aldric_p: Vector3 = aldric_st["pos"] as Vector3
 	lv.world.teleport_player(lv.player_actor, aldric_p + Vector3(0.0, 0.2, 1.6))
 	lv.player_actor.face_yaw = PI
+	lv.player_ctrl.cam_yaw = lv.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 	lv.action_context_interact()  # Starts friendly spar via [E]!
 	var spar_started := bool(lv.combat_encounters.get_target_status("duelist_ser_aldric").get("spar_active", false))
 
@@ -385,6 +386,7 @@ func _run() -> void:
 	var sk_p: Vector3 = sk_st["pos"] as Vector3
 	lv.world.teleport_player(lv.player_actor, sk_p + Vector3(0.0, 0.2, 1.4))
 	lv.player_actor.face_yaw = PI
+	lv.player_ctrl.cam_yaw = lv.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 	# Tick once at Watchtower -> verifies Watchtower bandits active while distant encounters (>95m) sleep!
 	var camp_tick := lv.combat_encounters.tick_encounters(0.05, sk_p + Vector3(0.0, 0.0, 1.4), false, false, false)
 	var culled_at_camp := int(camp_tick.get("culled_ai", 0))
@@ -425,6 +427,7 @@ func _run() -> void:
 	var stand_wolf_p := _clear_stand(lv, wolf_p, 8.0)
 	lv.world.teleport_player(lv.player_actor, stand_wolf_p)
 	lv.player_actor.face_yaw = atan2(wolf_p.x - stand_wolf_p.x, wolf_p.z - stand_wolf_p.z)
+	lv.player_ctrl.cam_yaw = lv.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 	lv.player_actor.aim_pitch = -0.08
 	# Shots go where the crosshair points (_solve_shot reads the controller's camera), so the lens is turned onto
 	# the wolf, not only the body; the old setup left the camera facing wherever it was and the arrow hit the ground.
@@ -452,6 +455,7 @@ func _run() -> void:
 	var stand_wolf2_p := _clear_stand(lv, wolf2_p, 6.0)
 	lv.world.teleport_player(lv.player_actor, stand_wolf2_p)
 	lv.player_actor.face_yaw = atan2(wolf2_p.x - stand_wolf2_p.x, wolf2_p.z - stand_wolf2_p.z)
+	lv.player_ctrl.cam_yaw = lv.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 	lv.player_actor.aim_pitch = -0.06
 	_aim_camera_at(lv, wolf2_p + Vector3(0.0, 0.55, 0.0))
 	var bolt_fire := lv.action_cast_spell_bolt(1.0, "fire")

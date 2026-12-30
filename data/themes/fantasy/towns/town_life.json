@@ -74,14 +74,14 @@
   "wealth": 1,
   "places": [
    {"kind": "general_shop", "landmark": "market_cross", "off": [6.5, -1.0]},
-   {"kind": "inn", "landmark": "tavern", "off": [4.0, 4.0]},
+   {"kind": "inn", "landmark": "tavern", "off": [4.0, 4.0], "house": {"of": "flagon", "name": "The Sunken Flagon", "keeper": "Marta Quillfeather", "keeper_key": "marta_quillfeather"}},
    {"kind": "smith", "landmark": "smithy", "off": [-4.5, -5.0]},
    {"kind": "bakery", "landmark": "granary", "off": [-5.0, 3.5]},
    {"kind": "stable", "landmark": "farmland_barn", "off": [-6.0, 0.0]},
    {"kind": "temple", "landmark": "wayside_shrine", "off": [0.0, 3.0]},
    {"kind": "guard_tower", "landmark": "training_yard", "off": [5.0, -6.0]}
   ],
-  "doc": "Belorgard (the walked valley, region off): which businesses stand at which of its landmarks; off is metres from the landmark in the world frame. The region's towns take theirs from their buildings' types instead."
+  "doc": "Belorgard (the walked valley, region off): which businesses stand at which of its landmarks; off is metres from the landmark in the world frame. `house`: the place is a house the town knows already, with its own name and keeper (none are drawn for it) and nobody's to sell. The region's towns take theirs from their buildings' types instead."
  },
  "words": {
   "prompt_open": "[@interact] {verb} {name}",
@@ -102,6 +102,7 @@
   "hours_fmt": "{open} to {close}",
   "always_open": "day and night",
   "friend_words": ["a thief", "with distrust", "as a stranger", "as a regular", "as a friend", "as family"],
+  "friend_by_name": "as somebody they know by name",
   "friend_cuts": [-40, -10, 10, 30, 60],
   "buy": "Buy",
   "buy_hint": "See what is for sale.",
@@ -135,6 +136,7 @@
   "nothing_to_sell": "You carry nothing {keeper} buys.",
   "closed_body": "The door is barred. {name} opens at {open}.",
   "closed_rest": "The door is barred: it is the day of rest, and {keeper} keeps it. {name} opens again tomorrow at {open}.",
+  "closed_knock": "The door is barred, and there is a light under it. You knock. {keeper} opens by a hand's breadth, looks you up and down, and grumbles that a bed is a bed.",
   "closed_curfew": "The door is barred: the curfew is on, and nobody is served while it stands.",
   "banned_body": "{keeper} will not serve you after what you did.",
   "act_done": "{text}",

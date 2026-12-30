@@ -56,12 +56,12 @@ func setup_fighter(desc: Dictionary, p_style: RigStyle, arch: String, tier: Stri
 	_hurt_rids.clear()
 	figure_height = rig.height
 	var mv := WeaponLoadoutController.get_moveset_profile(arch, "", not shield_kind.is_empty(), tier)
-	var fam: StringName = &"heavy" if int(mv.get("hands", 1)) >= 2 else &"blade"
+	var fam: StringName = &"" if arch == "unarmed" else (&"heavy" if int(mv.get("hands", 1)) >= 2 else &"blade")
 	family = fam
-	fsm.family = fam
+	fsm.family = fam if fam != &"" else &"blade"       # (as RigActor.set_family: bare hands swing by the blade's clips)
 	anim.family = fam
 	# (items lane) the thing in his hand is his own kind of it: a pitchfork is fought with as a spear and looks like a fork
-	weapon = WeaponMeshFactory.build_item(WeaponMeshFactory.model_of(weapon_id, arch) if weapon_id != "" else "", arch, tier)
+	weapon = WeaponMeshFactory.build_item(WeaponMeshFactory.model_of(weapon_id, arch) if weapon_id != "" else "", arch, tier) if arch != "unarmed" else null
 	if weapon != null:
 		rig.hold(&"weapon_r", weapon)
 		ArmsWorn.hang(rig, [], weapon)
@@ -283,11 +283,48 @@ func encounter_tick(dt: float) -> Vector3:
 			_put_away(dt)
 		_aim_along(dt)
 		_pose(anim.evaluate(dt))
+		_ease_over(dt)
 	_was_at = global_position
 	if downed_t >= 0.0:
 		downed_t += dt
 	_combat(dt)
 	return step
+
+
+## Whoever they were a moment ago stands in this body now (TownFighters: a townsman whose drawn figure was a CrowdRig): it
+## starts in that figure's very pose and goes over into its own within TAKE_OVER_S.
+const TAKE_OVER_S := 0.3
+var _was_posed: Dictionary = {}        # bone -> Transform3D of the figure it took over from
+var _was_body := Transform3D.IDENTITY
+var _over_t := 0.0
+var _over_s := TAKE_OVER_S
+
+
+## `from` may be its own rig too: what it does next begins in the pose it has now (up from the ground, `secs` long).
+func take_over(from: VoxelRig, secs := TAKE_OVER_S) -> void:
+	_over_s = secs
+	_was_body = from._body.transform
+	_was_posed = {}
+	for b: Variant in from.bones:
+		_was_posed[b] = (from.bones[b] as Node3D).transform
+	_over_t = 0.0
+	if from != rig:
+		_ease_over(0.0)
+
+
+func _ease_over(dt: float) -> void:
+	if _was_posed.is_empty():
+		return
+	_over_t += dt
+	var k := smoothstep(0.0, _over_s, _over_t)
+	if k >= 1.0 or fsm.is_attack() or is_down():
+		_was_posed = {}
+		return
+	rig._body.transform = _was_body.interpolate_with(rig._body.transform, k)
+	for b: Variant in _was_posed:
+		var n := rig.bones.get(b) as Node3D
+		if n != null:
+			n.transform = (_was_posed[b] as Transform3D).interpolate_with(n.transform, k)
 
 
 ## A shield bash and a kick are the same FSM swing with the limb that strikes posed over the clip.
@@ -321,9 +358,13 @@ func _pose(pose: Dictionary) -> void:
 	rig.set_pose(pose)
 
 
-## The encounter says what becomes of its fallen (a companion or a hired blade gets up again; an outlaw is dead).
+## Whether a player may kill him where he lies. The encounter says what becomes of its fallen (a companion or a hired blade gets
+## up again; an outlaw is dead), so nobody, unless its spec says `mortal`: a townsman who was struck down.
+var mortal := false
+
+
 func finishable() -> bool:
-	return false
+	return mortal and super()
 
 
 func _segment() -> Array:

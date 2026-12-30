@@ -91,13 +91,18 @@ func pick_target(slot: int, reach: float, arc_cos: float) -> Dictionary:
 	var sight_excl: Array[RID] = host.call(&"fight_shot_exclude", slot)
 	var best: Dictionary = {}
 	var best_d := INF
+	var edge := Blood.way_of(String(host.call(&"fight_archetype", slot))) in ["cut", "chop", "pierce"]
+	var beset := false
+	var fallen: Array[Dictionary] = []
 	for row_v: Variant in foes.get_lock_on_candidates(slot, false):
 		var row: Dictionary = row_v
-		if not bool(row.get("valid", false)):
+		var lying := bool(row.get("lying", false))      # one who lies at his mercy: nothing locks him, an edge may meet him
+		if not bool(row.get("valid", false)) and not (lying and edge):
 			continue
 		var feet: Vector3 = row.get("feet", row["point"])
 		var to := Vector3(feet.x - hero.x, 0.0, feet.z - hero.z)
 		var dist := to.length()
+		beset = beset or (bool(row.get("aggro", false)) and not lying and dist < 2.6)
 		if dist > reach + float(row.get("radius", 0.45)):
 			continue
 		if absf(feet.y - hero.y) > 1.8:
@@ -106,12 +111,31 @@ func pick_target(slot: int, reach: float, arc_cos: float) -> Dictionary:
 			continue
 		# (the target's own radius is its body, not a wall: a yard's straw men are drawn and collided as world)
 		if space != null and HitSweeper.world_blocks(space, chest, row["point"] as Vector3, sight_excl, float(row.get("radius", 0.45))):
+			# (over the edge of a table the arm still reaches one who lies behind it: the blade comes down from before his breast)
+			var over := hero + Vector3(0.0, 1.45, 0.0) + face * minf(0.55, dist * 0.6)
+			if not lying or HitSweeper.world_blocks(space, chest, over, sight_excl) \
+					or HitSweeper.world_blocks(space, over, row["point"] as Vector3, sight_excl, float(row.get("radius", 0.45))):
+				continue
+		if lying:
+			fallen.append(row)
 			continue
 		if String(row["id"]) == locked_id:
 			return row
+		# Somebody who has no part in it (a `bystander` row) is met only where no foe is.
+		var aside := bool(row.get("bystander", false))
+		if not best.is_empty() and aside != bool(best.get("bystander", false)):
+			if aside:
+				continue
+			best_d = INF
 		if dist < best_d:
 			best_d = dist
 			best = row
+	# A foe on his feet is always met first; after him the one on the ground whom he means (RigActor.pick_fallen).
+	if not fallen.is_empty() and (best.is_empty() or bool(best.get("bystander", false))):
+		var who := actor.pick_fallen(beset)
+		for row: Dictionary in fallen:
+			if row.get("node") == who:
+				return row
 	return best
 
 
@@ -331,6 +355,7 @@ func land_swing(slot: int, sw: Dictionary, row: Dictionary, contact: Vector3) ->
 	swing_mv["arc_deg"] = float(sw.get("arc_deg", tuned.get("arc_deg", 120.0)))
 	swing_mv["contact_point"] = contact
 	swing_mv["heavy"] = heavy
+	swing_mv["intent"] = intent_of(host.call(&"fight_ctrl", slot), String(row["id"]), heavy, actor.fsm.swing_id, Blood.way_of(arch), arch)
 	var foes: Variant = host.call(&"fight_foes", slot)
 	var res: Dictionary = foes.apply_player_melee_hit(hero + Vector3(0.0, 1.10, 0.0), dir, swing_mv, hero, slot)
 	if bool(res.get("hit", false)):
@@ -365,6 +390,14 @@ func land_swing(slot: int, sw: Dictionary, row: Dictionary, contact: Vector3) ->
 		actor.saddle.on_landed(res)
 	last["bound"] = SpellBinding.on_blow(host, slot, res, dir)   # cloud SK magic: the spell bound to the blade
 	return res
+
+
+## What the hero did, told with every blow of his (apply_player_melee_hit `moveset.intent`, combat_hit `intent`), so that whoever
+## stands for a townsman can say whether it was meant: {locked: on this very one, by the button, heavy, swing: the swing's
+## number (one swing is one deed, however many it meets), way: cut | chop | pierce | crush | "" (Blood.way_of), fists}.
+static func intent_of(ctrl: PlayerController, target_id: String, heavy: bool, swing: int, way: String, arch: String) -> Dictionary:
+	var on := ctrl != null and is_instance_valid(ctrl) and ctrl.lock != null and ctrl.lock.target_id != "" and ctrl.lock.target_id == target_id
+	return {"locked": on, "heavy": heavy, "swing": swing, "way": way, "fists": arch == "unarmed"}
 
 
 # ------------------------------------------------------------------ cloud SK: the short-blade tree

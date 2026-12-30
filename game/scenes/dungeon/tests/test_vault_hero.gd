@@ -92,6 +92,13 @@ func _run() -> void:
 		d.call("action_close_reliquary")
 	else:
 		_ok("interact", false, "no safe spot by the altar")
+	# A9: a page that goes without a word gives the keys back within a few frames.
+	var pause: CanvasLayer = d.get("vault_pause")
+	for how: String in ["shown", "gone"]:
+		pause.visible = how == "shown"
+		for i in 5:
+			await process_frame
+		_ok("keys_" + how, pc.input_enabled == (how == "gone"), "the pause menu is %s, the hero %s" % [how, "hears the keys" if pc.input_enabled else "is deaf"])
 	_ok("no_mannequins", d.get_node_or_null(^"ScaleFigure_0") == null, "no scale figures in a player's session")
 
 	# trap_words (round eleven): a trap that catches him says so in plain words with his name, no slot label, no HP,

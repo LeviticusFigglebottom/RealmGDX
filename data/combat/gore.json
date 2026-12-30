@@ -9,7 +9,7 @@
     "doc": "What bleeds and how a blow throws it (game/combat/vfx/blood.gd). Owner, playtest 3 (2026-12-25): blood and gore wanted, on by default, a setting to reduce it. kinds: colours fresh and dried (sRGB), dull, never glowing; `who` the species that have it, everything else bleeds the default; none: what has no blood. ways: weapon archetype -> how it opens a body ('' none: spells burn or freeze). throw: few..many drops by the share of his health the blow took; through (along the blow), aside (along the blade's travel), up; wide the spread; speed m/s; wound_m the wound's radius; blade how bloody it leaves the weapon; pool the squares (6 cm) under one it kills. low is about half of everything.",
     "default": "red",
     "kinds": {
-      "red": {"fresh": "#7c100b", "dry": "#35110b", "who": []},
+      "red": {"fresh": "#440c08", "dry": "#24100b", "who": []},
       "dark": {"fresh": "#3c1510", "dry": "#1d0f0b", "who": ["ghoul", "drowned_dead", "bog_body", "mammoth_revenant", "plague_lord", "rot_hulk", "hag", "bog_hag", "wendigo", "blight_hound", "black_dog"]},
       "ichor": {"fresh": "#6d7430", "dry": "#35381c", "who": ["giant_spider", "ettercap", "giant_termite", "wasp_queen", "gloom_moth", "giant_leech", "kraken_spawn"]}
     },

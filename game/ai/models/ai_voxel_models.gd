@@ -97,20 +97,35 @@ static func is_warm() -> bool:
 	return _warm >= 0 and WorkerThreadPool.is_task_completed(_warm)
 
 
-## The model's mesh: one surface, RigBake.material(). Null for an unknown name.
 static func is_made(model_name: String) -> bool:
 	_lock.lock()
-	var had := _meshes.has(model_name)
+	var had := _meshes.has(_key(model_name))
 	_lock.unlock()
 	return had
 
 
+## Under which name a mesh is kept: a journey with the new rooms has its tableware worked (TableWare), an older one as it was.
+static func _key(model_name: String) -> String:
+	return model_name + "|worked" if model_name in TableWare.NEW or (model_name in TableWare.NAMES and RoomsSwitch.at()) else model_name
+
+
+## The model's mesh: one surface, RigBake.material(). Null for an unknown name.
 static func mesh(model_name: String) -> ArrayMesh:
+	var key := _key(model_name)
 	_lock.lock()
-	var known: Variant = _meshes.get(model_name, false)       # (null: it has no mesh)
+	var known: Variant = _meshes.get(key, false)       # (null: it has no mesh)
 	_lock.unlock()
 	if not known is bool:
 		return known as ArrayMesh
+	if key != model_name:
+		var ware: ArrayMesh = TableWare.mesh(model_name)
+		_lock.lock()
+		if _meshes.has(key):
+			ware = _meshes[key] as ArrayMesh         # the other thread was first: everybody has the one mesh
+		else:
+			_meshes[key] = ware
+		_lock.unlock()
+		return ware
 	var m := model(model_name)
 	if m.is_empty():
 		return null

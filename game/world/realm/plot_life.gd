@@ -1150,7 +1150,7 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 		return out
 	for p: WarMessenger.Person in bodies:
 		if p.state in ["here", "coming", "waiting"] and p.pos.distance_to(pos) <= REACH_M + 1.0:
-			out.append({"id": "plot%d" % p.id, "pos": Vector3(p.pos.x, pos.y, p.pos.z), "reach": REACH_M, "fixed": false, "bias_deg": 200.0, "plot_kind": p.kind, "person": p.key.to_int()})
+			out.append({"id": "plot%d" % p.id, "pos": Vector3(p.pos.x, pos.y, p.pos.z), "reach": REACH_M, "fixed": false, "bias_deg": 120.0, "waits": true, "plot_kind": p.kind, "person": p.key.to_int()})
 	return out
 
 

@@ -855,11 +855,12 @@ func _someone_speaks(c: Dictionary) -> void:
 	if ws != null and ws.conductor != null:
 		if ws.conductor.now_s < now:
 			ws.conductor.now_s = now
-		if not ws.conductor.request_ambient(int(a.get(&"eid")), 0, false):
+		if not ws.conductor.may_speak(int(a.get(&"eid")), 0, false):
 			return
 	var laugh := int(_u("laugh") * float(c.get("laugh_in", 9))) == 0
 	if folk != null and not laugh:                     # in the voice of his people; not ready yet or too soon: silence
-		folk.chat(folk.who_of(a), (a.get(&"pos") as Vector3) + Vector3.UP * 1.5)
+		if folk.chat(folk.who_of(a), (a.get(&"pos") as Vector3) + Vector3.UP * 1.5) and ws.conductor != null:
+			ws.conductor.spoke(int(a.get(&"eid")))
 		return
 	var throat := throat_for(int(a.get(&"eid")))
 	if throat < 0:
@@ -869,6 +870,8 @@ func _someone_speaks(c: Dictionary) -> void:
 		opt["cue"] = "pe_babble_%d" % throat
 		_throat[throat] = now
 	play(&"voice", "pe_laugh" if laugh else "pe_babble", (a.get(&"pos") as Vector3) + Vector3.UP * 1.5, opt)
+	if ws != null and ws.conductor != null:
+		ws.conductor.spoke(int(a.get(&"eid")))
 
 
 ## The throat of person `who`: always the same one, or the next that has been silent for again_s (-1: all are spent).

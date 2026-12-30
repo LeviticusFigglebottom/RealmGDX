@@ -6,6 +6,9 @@ extends SceneTree
 ##   BL4 one who is killed lies in a pool; the great wound of a heavy blow beats on after it
 ##   BL5 the pool of squares is never outgrown, and what is there longest gives way
 ##   BL6 the one place every fight in the valley and the dungeons goes through (CombatFeelHooks) draws blood, a blocked blow none
+##   BL8 the marks on the ground are of many sizes and drawn out along their flight, never a grid; turf swallows a good part
+##   BL10 no blood on a child nor on a youth (a town's fourteen-year-olds)
+##   BL9 New Journey shows the setting the player has
 ##   BL7 the blade is bloody after, and clean again in the water
 ## Run: godot --headless --fixed-fps 60 --path game --script res://tests/playtest3/test_blood.gd
 
@@ -19,7 +22,7 @@ class Foes extends Node:
 class Host extends Node3D:
 	var foes := Foes.new()
 	var player_actor: RigActor = null
-	var prefs := {}
+	var _hitstop_t := 0.0
 	func _melee_foes() -> Variant:
 		return foes
 
@@ -50,6 +53,10 @@ func _cut(more := {}) -> Dictionary:
 	var d := {"at": arena.ground(96, 96, 0.0) + Vector3(0.0, 1.2, 0.0), "dir": Vector3.FORWARD, "swing": Vector3.RIGHT, "way": "cut", "species": "bandit", "share": 0.25}
 	d.merge(more, true)
 	return d
+
+
+func _is_marked(rig: VoxelRig) -> bool:
+	return blood.marked.any(func(m: Dictionary) -> bool: return (m["rig"] as WeakRef).get_ref() == rig)
 
 
 func _run() -> void:
@@ -90,10 +97,33 @@ func _run() -> void:
 	var g := arena.ground(96, 96, 0.0).y
 	var off := 0
 	for i in blood._stains.size():
-		var at := blood._stain_mm.get_instance_transform(i).origin
-		if absf(at.y - g) > 0.05 or absf(fposmod(at.x / Blood.VOXEL, 1.0) - 0.5) > 0.01:
+		var at: Vector3 = blood._stains[i]["at"]          # (a headless renderer keeps no instance transforms)
+		if absf(at.y - g) > 0.05:
 			off += 1
-	_ok("BL2", blood.drops.is_empty() and blood._stains.size() >= 8 and off == 0, "%d squares lie on the ground, %d of them off it or off the grid" % [blood._stains.size(), off])
+	_ok("BL2", blood.drops.is_empty() and blood._stains.size() >= 8 and off == 0, "%d specks lie on the ground, %d of them off it" % [blood._stains.size(), off])
+	_ok("BL8", _varied(blood._stains) == "", "specks of many sizes, drawn out, turned every way (%s)" % _varied(blood._stains))
+	var tiles: Array[Dictionary] = []
+	for i in 40:
+		tiles.append({"wide": Blood.VOXEL, "long": 1.0, "way": Vector3.BACK})
+	_ok("BL8", _varied(tiles) != "", "planted, equal tiles in rows: caught (%s)" % _varied(tiles))
+	var bare := _thrown(1.0)
+	var turf := _thrown(Blood.ON_GRASS)
+	_ok("BL8", turf < bare * 0.75 and turf > 0, "the same blows leave %d specks on stone, %d on turf" % [bare, turf])
+	var menu := M6SchemaConfig.new()
+	menu.load_all()
+	menu.note_gore(String(ClientPrefsStore.new().get_pref(0, "gameplay.gore")))
+	var bled := {}
+	for band: String in ["child", "youth", "adult"]:
+		var body := RigWorld.spawn_dummy(arena, arena.ground(80, 96, 0.5), 0.0, arena.mat, arena.glow, RigWorld.look(3), 90)
+		body.rig.desc = NpcAssembler.build_rig_desc(NpcAssembler.look_for({"person_seed": 4242, "age_band": band, "sex": "f"}))
+		var stood := blood.marked.size()
+		bled[band] = blood.blow(_cut({"rig": body.rig, "kill": true})) + blood.marked.size() - stood
+		body.queue_free()
+	_ok("BL10", bled.child == 0 and bled.youth == 0 and int(bled.adult) > 0, "never on the young, not a drop nor a wound: %s" % [bled])
+	var first := String(menu.get_value("content.gore"))
+	menu.note_gore("low")
+	_ok("BL9", first == "full" and String(menu.get_value("content.gore")) == "low" and menu.get_user_overrides().is_empty(), "New Journey's row shows the player's own setting: %s, then %s" % [first, menu.get_value("content.gore")])
+	menu.note_gore("full")
 
 	var d := RigWorld.spawn_dummy(arena, arena.ground(96, 96, 0.5), 0.0, arena.mat, arena.glow, RigWorld.look(3), 3)
 	d.respawn_time = 1e9
@@ -137,12 +167,39 @@ func _run() -> void:
 	_ok("BL6", kept == 0 and blood.drops.size() >= 8 and float(rec.get("blood", 0.0)) > 0.2, "blocked %d drops, home %d, and the wolf's hide is bloody (%.2f)" % [kept, blood.drops.size(), rec.get("blood", 0.0)])
 	var n0 := blood.drops.size()
 	hooks.on_enemy_blow({"result": "hit", "attacker_id": "w", "damage_applied": 18.0}, p.global_position + Vector3.UP)
-	_ok("BL6", blood.drops.size() > n0 and not blood.marked.is_empty(), "the hero bleeds as they do")
+	_ok("BL6", blood.drops.size() > n0 and _is_marked(p.rig), "the hero bleeds as they do")
 
 	await _frames(3)
 	var wet := float((blood.blades.values()[0] as Dictionary).amount) if not blood.blades.is_empty() else 0.0
 	p.rig.wetness = 1.0
 	await _frames(2)
-	_ok("BL7", wet > 0.1 and blood.blades.is_empty() and blood.marked.is_empty(), "his blade had %.2f of it; in the water it is gone, from him too" % wet)
+	_ok("BL7", wet > 0.1 and blood.blades.is_empty() and not _is_marked(p.rig), "his blade had %.2f of it; in the water it is gone, from him too (%d blades)" % [wet, blood.blades.size()])
 	print("BLOOD: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)
+
+
+## "" when the marks look thrown, else what is wrong with them.
+func _varied(marks: Array[Dictionary]) -> String:
+	var sizes := {}
+	var ways := {}
+	var drawn := 0
+	for m: Dictionary in marks:
+		sizes[roundi(float(m["wide"]) * 500.0)] = true
+		ways[roundi(rad_to_deg(atan2((m["way"] as Vector3).x, (m["way"] as Vector3).z)) / 5.0)] = true
+		drawn += int(float(m["long"]) > 1.3)
+	return "" if sizes.size() >= 5 and ways.size() >= 5 and drawn * 4 >= marks.size() else "%d sizes, %d ways, %d of %d drawn out" % [sizes.size(), ways.size(), drawn, marks.size()]
+
+
+func _thrown(seen: float) -> int:
+	var b := Blood.new()
+	b.level = func() -> String: return "full"
+	b.shows = func(_p: Vector3) -> float: return seen
+	arena.add_child(b)
+	for i in 5:
+		b.blow(_cut())
+	for d: Dictionary in b.drops:
+		if (d["hit"] as Vector3).is_finite():
+			b._land(d)
+	var n := b.stain_count
+	b.queue_free()
+	return n

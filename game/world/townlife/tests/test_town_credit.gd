@@ -48,6 +48,9 @@ class Sess:
 	func display_town_name() -> String:
 		return "Testford"
 
+	func ensure_election_sim(_slot: int) -> Object:
+		return null             # no campaign here
+
 
 class World:
 	extends RefCounted

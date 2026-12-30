@@ -134,8 +134,8 @@ void fragment() {
 		if (big < bloody * 0.75 && small < 0.25 + 0.6 * bloody) {
 			ALBEDO = bloodied(ALBEDO, 1.0, blood);
 			v_sheen = 0.0;
-			rough = 0.45;
-			spec = 0.3;
+			rough = 0.6;
+			spec = 0.08;
 		}
 	}
 	ROUGHNESS = rough;

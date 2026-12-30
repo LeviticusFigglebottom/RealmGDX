@@ -13,6 +13,7 @@ render_mode cull_disabled, diffuse_lambert, specular_schlick_ggx;
 
 #include "res://shaders/include/clouds.gdshaderinc"
 #include "res://shaders/include/region_look.gdshaderinc"
+#include "res://shaders/include/ground_pool.gdshaderinc"
 
 global uniform float sky_night;
 
@@ -29,6 +30,7 @@ uniform int pusher_count = 0;
 uniform vec4 players[4];                     // the players' heads, w 1 when the row is used (GroundCarpet)
 uniform vec2 clear_lens = vec2(0.7, 1.5);    // metres from the lens to a plant (up to 0.8 m of its height): none inside x, all beyond y
 instance uniform vec4 reach = vec4(0.0, 0.0, 50.0, 70.0);
+instance uniform float wades = 0.0;          // 1: a plant of wet feet (ground_plants.json `wade`); only such stand in the pools of a wet land's hollows
 
 varying float v_kind;
 varying float v_up;
@@ -60,6 +62,17 @@ void vertex() {
 	if (UV.y > 0.5 && UV.y < 1.5) {
 		// Petals fall one plant after the other in the last of autumn, and winter has none.
 		s *= 1.0 - smoothstep(0.60 + 0.30 * rnd, 0.68 + 0.30 * rnd, year.x);
+	}
+	if (region_look && wades < 0.5 && s > 0.0) {
+		float damp = 0.0;
+		float frost = 0.0;
+		look_skin(org, damp, frost);
+		if (damp >= 0.3) {
+			if (snowy) {
+				damp *= 1.0 - look_snow(org) * (1.0 - frost);         // as the ground does: snow covers an unfrozen hollow
+			}
+			s *= damp >= 0.3 ? 1.0 - smoothstep(POOL_AT + 0.005, POOL_AT + 0.025, pool_low(org.xz, damp, 0.0, 0.0)) : 1.0;
+		}
 	}
 	float broad = 1.0 + 0.55 * smoothstep(reach.z * 0.5, reach.w, dist);
 	vec3 p = VERTEX * s * vec3(broad, 1.0, broad);

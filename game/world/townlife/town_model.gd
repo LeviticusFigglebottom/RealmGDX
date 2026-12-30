@@ -83,7 +83,7 @@ static func _plan(seed: int, town: Dictionary) -> Array:
 		var kid := String(pl.get("kind", ""))
 		if TownCatalog.kind(kid).is_empty() or have.has(kid):
 			continue
-		out.append(_make(seed, town, kid, out.size(), String(pl.get("building_id", "place:" + kid)), pl.get("pos", Vector3.ZERO)))
+		out.append(_known_house(_make(seed, town, kid, out.size(), String(pl.get("building_id", "place:" + kid)), pl.get("pos", Vector3.ZERO)), pl.get("house", {})))
 		have[kid] = true
 	var bs: Array = town.get("buildings", []) as Array
 	if allowed.size() > cap - out.size():
@@ -377,6 +377,20 @@ static func _make(seed: int, town: Dictionary, kid: String, index: int, building
 		"pos": pos if pos is Vector3 else Vector3.ZERO, "why": why, "town": String(town.get("name", ""))}
 
 
+## A place that is a house the town knows already (town_life.json valley.places `house`): its own name and keeper stand in place of the
+## drawn ones (QA H6: the Flagon's bar opened "The Crossed Keys", another keeper's). What was drawn beside them, and the id, stay.
+static func _known_house(b: Dictionary, house: Dictionary) -> Dictionary:
+	if house.is_empty():
+		return b
+	b["house"] = String(house["of"])
+	b["name"] = String(house["name"])
+	b["keeper"] = String(house["keeper"])
+	b["keeper_key"] = String(house["keeper_key"])
+	if not (b["staff"] as Array).is_empty():
+		(b["staff"] as Array)[0]["name"] = b["keeper"]
+	return b
+
+
 static func _names_pool() -> Array:
 	var rn: Dictionary = AiData.load_doc("ambient_barks").get("road_names", {}) as Dictionary
 	return [rn.get("given", ["Aldous"]) as Array, rn.get("family", ["Ashby"]) as Array]
@@ -564,7 +578,8 @@ static func _ent(biz: Dictionary) -> int:
 
 ## The keeper's greeting today: a crisis line when one is on (the first in crisis_order the kind has words for),
 ## else a greet line by the culture's words then the kind's, picked by the day.
-static func greeting(biz: Dictionary, crises: Array, day: int) -> String:
+## `known`: he is no stranger to the house any more (friend_cuts): nobody asks a second time for his name.
+static func greeting(biz: Dictionary, crises: Array, day: int, known := false) -> String:
 	var k := TownCatalog.kind(String(biz.get("kind", "")))
 	var w: Dictionary = k.get("words", {}) as Dictionary
 	for c: String in _ordered(crises):
@@ -573,9 +588,14 @@ static func greeting(biz: Dictionary, crises: Array, day: int) -> String:
 			return line
 	var cw: Dictionary = _culture_row(k, biz).get("words", {}) as Dictionary
 	var lines: Array = cw.get("greet", w.get("greet", [])) as Array
+	if known and not (w.get("known", []) as Array).is_empty():
+		lines = w["known"]
 	if lines.is_empty():
 		return ""
 	return String(lines[posmod(day + int(biz.get("index", 0)), lines.size())])
+
+
+const REGULAR := 10                    # from here on a house knows him (town_life.json friend_cuts, "as a regular")
 
 
 static func friend_words(friend: int) -> String:

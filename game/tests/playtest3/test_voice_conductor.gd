@@ -81,6 +81,17 @@ func _test_conductor_rules() -> void:
 		not during_talk and vc.crowd_loop_duck_db() <= -18.0,
 		"during_talk=%s duck=%.1f dB" % [during_talk, vc.crowd_loop_duck_db()])
 
+	# A line nobody hears spends no turn: asked, refused by the mouth (too far), and the one beside him may speak at once.
+	vc.advance(10.0, false)
+	var asked := vc.may_speak(301, 0, false)
+	var beside := vc.may_speak(302, 0, false)
+	vc.spoke(302)
+	_ok("VC1", "the turn is taken by the voice that sounded, not by the asking", asked and beside and not vc.may_speak(303, 0, false))
+	for sid in range(1000, 1400):
+		vc.advance(2.0, false)
+		vc.request_ambient(sid, 0, false)
+	_ok("VC1", "who may speak again is forgotten (the list does not grow for hours)", vc.last_speaker_at.size() <= 66, "kept=%d" % vc.last_speaker_at.size())
+
 	# Planted fault: with planted_unregulated = true, 5 rapid simultaneous speakers all pass (reproduces Playtest 3 pile-up).
 	vc.planted_unregulated = true
 	var pileup := 0
@@ -127,6 +138,8 @@ func _test_live_soundbank_folk_people() -> void:
 		ws.conductor.now_s = 10.0
 
 	# VC3: Simulate a 5-patron burst arriving through FolkVoices' ambient inn/gate hook within 0.05 s:
+	var far_spoke := fv._ambient_utter({"id": 490, "people": "hearthfolk", "sex": "m", "age": "adult"}, "Over here!", Vector3(400.0, 1.5, 0.0), false)
+	_ok("VC3", "a voice out of earshot does not silence the one beside him", not far_spoke and ws.conductor.may_speak(491, 0, false))
 	var before_said := fv.said.size()
 	for i in 5:
 		fv._ambient_utter({"id": 500 + i, "people": "hearthfolk", "sex": "m" if i % 2 == 0 else "f", "age": "adult"}, "Ale is warm tonight.", Vector3(2.0, 1.5, 0.0), false)
@@ -173,6 +186,25 @@ func _test_live_soundbank_folk_people() -> void:
 	_ok("VC4", "dialogue open silences FolkVoices, stops PeopleVoice babble, and ducks crowd loops -18 dB",
 		not fv.sounding() and fv_talk_blocked and pv_voices_after == pv_voices_before and loop0_db_talk <= loop0_db_open - 17.5 and loop1_db_talk <= loop1_db_open - 17.5,
 		"fv_sounding=%s blocked=%s pv_babble=%d->%d loop0=%.1f->%.1f loop1=%.1f->%.1f" % [fv.sounding(), fv_talk_blocked, pv_voices_before, pv_voices_after, loop0_db_open, loop0_db_talk, loop1_db_open, loop1_db_talk])
+
+	# VC5: the neighbours' babble. (Above, twelve people make a crowd loop, and with a loop nobody is picked out: nothing was asked there.)
+	var babble := func(talks: bool) -> int:
+		f.talking = talks
+		ws.facts = f
+		pv.facts = f
+		ws.conductor.talking = talks
+		var was: int = (pv.said as Array).size()
+		for k in 40:
+			pv.now += 9.0
+			ws.conductor.now_s = pv.now
+			for m: Object in fv.mouths:
+				m.set(&"left", 0.0)
+			pv._someone_speaks({"laugh_in": 1, "throats": 36})
+		return (pv.said as Array).size() - was
+	# The talk first: a few voices fill every player there is, and then it would be still without any rule.
+	var still: int = babble.call(true)
+	var loud: int = babble.call(false)
+	_ok("VC5", "while somebody talks with him no neighbour laughs or babbles; after it, they do", loud > 0 and still == 0, "%d in the talk, %d after" % [still, loud])
 
 	host.free()
 	await process_frame

@@ -137,8 +137,8 @@ func _run() -> void:
 			break
 		for down: bool in [true, false]:
 			var e := InputEventKey.new()
-			e.keycode = KEY_ESCAPE
-			e.physical_keycode = KEY_ESCAPE
+			e.keycode = OS.find_keycode_from_string("Escape")
+			e.physical_keycode = OS.find_keycode_from_string("Escape")
 			e.pressed = down
 			Input.parse_input_event(e)
 			for k in 20:

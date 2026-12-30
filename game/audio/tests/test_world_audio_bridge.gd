@@ -127,6 +127,24 @@ func _run() -> void:
 #    Hurt/Downed/Death & Movement Footsteps/Jump/Land
 # ==============================================================================
 
+const APART := 1.15                # m between two who fight here
+
+
+## Puts `a` before `b` at fighting distance, looking at him; `turn` rad off, he looks past him.
+static func _stand_before(a: RigActor, b: RigActor, turn := 0.0) -> void:
+	var to_a := b.global_basis.z * APART
+	a.global_position = Vector3(b.global_position.x + to_a.x, a.global_position.y, b.global_position.z + to_a.z)
+	a.velocity = Vector3.ZERO
+	a.face_yaw = atan2(-to_a.x, -to_a.z) + turn
+	a.rotation.y = a.face_yaw
+
+
+## Does each stand well inside what the other's guard covers?
+static func _face_to_face(a: RigActor, b: RigActor) -> bool:
+	var d := (b.global_position - a.global_position) * Vector3(1, 0, 1)
+	return d.length() > 0.4 and minf(a.global_basis.z.dot(d.normalized()), b.global_basis.z.dot(-d.normalized())) > 0.9
+
+
 func _test_rig_actor_combat_and_movement() -> void:
 	var arena := RigArena.new()
 	root.add_child(arena)
@@ -194,6 +212,38 @@ func _test_rig_actor_combat_and_movement() -> void:
 	a.noise.emit(&"land", a.global_position)
 	_check(bridge.event_log().size() == 1, "actor.a_fall_is_heard", "count=%d" % bridge.event_log().size())
 	_rec("actor_steps_cue", String(steps[0]["resolved_name"]) if not steps.is_empty() else "none")
+
+	# Whoever walks at a man steps round him: he ends beside him, and a guard covers 60 degrees to either side. Beside him the blow
+	# goes past the raised guard and is heard as a hit; for all that follows the two stand face to face.
+	var beside := a.global_position
+	_check(not _face_to_face(a, b), "staging.beside_him_is_found", "he walked past at %s" % [b.global_position - beside])
+	_stand_before(a, b, deg_to_rad(75.0))
+	bridge.clear_event_log()
+	src_a.send(&"block", {"on": true, "dir": &""})
+	for _f in 30:
+		host.step(1.0 / 60.0)
+		bridge.tick(1.0 / 60.0)
+		await _frames(1)
+	src_b.send(&"attack_press", {"dir": &"right"})
+	host.step(1.0 / 60.0)
+	bridge.tick(1.0 / 60.0)
+	await _frames(1)
+	src_b.send(&"attack_release")
+	for _f in 40:
+		host.step(1.0 / 60.0)
+		bridge.tick(1.0 / 60.0)
+		await _frames(1)
+	src_a.send(&"block", {"on": false, "dir": &""})
+	for _f in 30:
+		host.step(1.0 / 60.0)
+		bridge.tick(1.0 / 60.0)
+		await _frames(1)
+	_check(_find_receipts(bridge.event_log(), &"block").is_empty() and _find_receipts(bridge.event_log(), &"parry").is_empty(), "combat.a_guard_does_not_cover_the_side",
+		str(bridge.event_log().map(func(x: Dictionary) -> String: return String(x.category))))
+	a.vitals.reset()
+	b.vitals.reset()
+	_stand_before(a, b)
+	_check(_face_to_face(a, b), "staging.face_to_face")
 
 	# 1B. Live RigActor BLADE swing -> hit_flesh + actor_humanoid_hurt (zero double-trigger!)
 	bridge.clear_event_log()
@@ -426,6 +476,7 @@ func _test_rig_actor_combat_and_movement() -> void:
 
 	bridge.clear_event_log()
 	a.set_family(&"blade")
+	_stand_before(a, b)                       # (the blows before have driven them apart: this one must reach)
 	b.hp = 5.0
 	src_a.send(&"attack_press", {"dir": &"right"})
 	host.step(1.0 / 60.0)

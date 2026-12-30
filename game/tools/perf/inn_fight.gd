@@ -140,7 +140,6 @@ func _beside(v: RigActor, m: float) -> Vector3:
 
 
 func _run() -> void:
-	seed(7)
 	var inn: Node = (load("res://scenes/inn/inn_evening.tscn") as PackedScene).instantiate()
 	inn.set(&"saves_root", OS.get_user_data_dir().path_join("inn_fight_saves"))
 	root.add_child(inn)

@@ -129,7 +129,7 @@ func try_interact(pos: Vector3) -> bool:
 
 ## The stall or bed the interact key would use at `pos`, {} when none is in reach (or the region is off). LivingValley's
 ## InteractPick lists it, so the HUD shows its prompt ("[E] Take a bed at the inn") as it does the Flagon's door.
-func point_near(pos: Vector3) -> Dictionary:
+func point_near(pos: Vector3, fwd := Vector3.ZERO) -> Dictionary:
 	var d := design_of(host)
 	var s := _session()
 	if d == null or s == null or s.get(&"surfaces") == null:
@@ -142,7 +142,7 @@ func point_near(pos: Vector3) -> Dictionary:
 		_points_at = here
 		_points_design = d
 		_points_ms = Time.get_ticks_msec()
-	return _as_lived(nearest(_points + carts_of(d, _day(), _hour()), pos, float(cfg().get("reach_m", 3.0))))
+	return _as_lived(nearest(_points + carts_of(d, _day(), _hour()), pos, float(cfg().get("reach_m", 3.0)), fwd))
 
 
 func _hour() -> float:
@@ -184,6 +184,11 @@ const NIGHT := [20.0, 6.0]
 
 func shut_line(pt: Dictionary) -> String:
 	var st: Dictionary = pt.get("stall", {})
+	var s := _session()
+	if s != null and s.get(&"surfaces") is ValleySurfaces:      # cloud U: a town under siege, before who stands where
+		var why := (s.get(&"surfaces") as ValleySurfaces).closed_reason(open_market(s.get(&"surfaces"), pt["rec"], _chronicle(), s))
+		if why != "":
+			return why
 	var crowd := SettlementTalk.crowd_of(host)
 	if st.has("building") and crowd != null and crowd.clock != null:
 		var h := crowd.clock.minute_f() / 60.0
@@ -296,13 +301,16 @@ static func _building(rec: Dictionary, id: String) -> Dictionary:
 	return {}
 
 
-static func nearest(points: Array, pos: Vector3, reach_m: float) -> Dictionary:
+static func nearest(points: Array, pos: Vector3, reach_m: float, fwd := Vector3.ZERO) -> Dictionary:
 	var best: Dictionary = {}
-	var bd := reach_m
+	var bd := INF
 	for p: Dictionary in points:
 		var at: Vector3 = p["pos"]
-		var d := Vector2(at.x - pos.x, at.z - pos.z).length()
-		if d <= bd and absf(at.y - pos.y) < 4.0:
+		var off := Vector3(at.x - pos.x, 0.0, at.z - pos.z)
+		if off.length() > reach_m or absf(at.y - pos.y) >= 4.0:
+			continue
+		var d := KeyChoice.eyed(off, fwd)          # of two stalls in reach the one he looks at
+		if d <= bd:
 			bd = d
 			best = p
 	return best
@@ -443,11 +451,15 @@ static func open_market(surfaces: ValleySurfaces, rec: Dictionary, chronicle: Ob
 	var mult := {}
 	var stock := {}
 	var board := board_ratios(rec, chronicle)
+	var sid := int(rec.get("settlement_id", 0))
+	var siege: Dictionary = surfaces.siege_press.get(sid, {})      # cloud U: a town under siege sells dear, and little (ValleySiege)
 	for g: StringName in ValleySurfaces.BASE_PRICES:
-		mult[g] = int(round(float(board.get(String(g), pr.get(String(g), 1.0))) * ValleyWeSeasons.worth(sky, String(g)) * float(ValleySurfaces.BP)))
+		mult[g] = int(round(float(board.get(String(g), pr.get(String(g), 1.0))) * ValleyWeSeasons.worth(sky, String(g)) * ValleySiege.press_on(surfaces, sid, String(g)) * float(ValleySurfaces.BP)))
 		stock[g] = int(cf.get("stock_own", 30)) if String(g) in own else int(cf.get("stock_other", 4))
 		if String(g) == String(LandWorth.cfg().get("luxury", "")):      # cloud CT: fine things come a few at a time, wherever they are cheap
 			stock[g] = mini(int(stock[g]), int(cf.get("stock_luxury", 3)))
+		if not siege.is_empty():
+			stock[g] = roundi(float(int(stock[g])) * float(siege["keep"])) + (int(siege["grain_in"]) if g == &"grain" else 0)
 	var coins: Array = cf.get("merchant_coin_by_wealth", [300, 600, 1200, 2400])
 	var mid := market_id(rec)
 	var day := int(chronicle.call(&"get_tick")) / 1440 if chronicle != null and chronicle.has_method(&"get_tick") else -1
@@ -566,7 +578,8 @@ func open_stall_card(pt: Dictionary, notice: Dictionary = {}) -> Dictionary:
 			"enabled": int(m.merchant_coin) >= sp, "hint": word("sell_hint") % sf.goods_of(slot, gk)})
 	if host != null and host.get(&"valley_gear") is ValleyGear:
 		choices.push_front({"id": "wares", "text": word("wares"), "enabled": true, "hint": word("wares_hint")})
-	if String(meets["manner"]) == "refuse":
+	var shut := sf.closed_reason(mid)
+	if String(meets["manner"]) == "refuse" or shut != "":
 		choices.clear()
 	elif keeper != 0:               # cloud W: a talk moves his prices, as at the home market (ValleyHaggle)
 		choices.append(ValleyHaggle.row(sf, slot, keeper, _day(), String(pt["seller"]).get_slice(" ", 0)))
@@ -584,7 +597,7 @@ func open_stall_card(pt: Dictionary, notice: Dictionary = {}) -> Dictionary:
 		body += " " + word("stall_road") % [ValleySurfaces.display_name(StringName(String(road[0]))).to_lower(), String(road[1])]
 	_ensure_card()
 	var res := _card.present(_with_material({"title": (word("stall_title") % seller.get_slice(" ", 0)) if seller != "" else (word("stall_title_anon") if not carts else RoadDays.word("title")),
-		"subtitle": place_name(rec), "body": body if String(meets["line"]) == "" else String(meets["line"]),
+		"subtitle": place_name(rec), "body": String(meets["line"]) if String(meets["line"]) != "" else (shut if shut != "" else body),
 		"facts": [{"k": word("fact_purse"), "v": word("money") % sf.coin_of(slot)}, {"k": word("fact_stall_purse"), "v": word("money") % int(m.merchant_coin)}],
 		"notice": notice, "choices": choices, "show_hints": true}))
 	_sync_modal()

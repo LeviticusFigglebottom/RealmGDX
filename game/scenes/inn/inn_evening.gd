@@ -2243,6 +2243,7 @@ func _bind_hearth_activities(p: Dictionary) -> void:
 		"caption_strip": caption_strip,
 		"world_hud": world_hud,
 		"hud": hud,
+		"journey": journey_session,
 	})
 	hearth_activities.register_slot(local_slot, {
 		"person_id": int(p.get("person", 2000 + local_slot)),
@@ -2254,6 +2255,13 @@ func _bind_hearth_activities(p: Dictionary) -> void:
 		hearth_activities.activity_opened.connect(cb_open)
 	if not hearth_activities.activity_closed.is_connected(cb_close):
 		hearth_activities.activity_closed.connect(cb_close)
+
+
+## The journey this evening belongs to (its valley waits outside), null in an inn of its own.
+func journey_session() -> ValleySession:
+	var launcher := FlagonDoor.launcher_of(self) if is_interior() else null
+	var v: Variant = launcher.get(&"_parked_valley") if launcher != null else null
+	return (v as LivingValley).session if v is LivingValley and is_instance_valid(v) else null
 
 
 func action_open_inn_activity(station_id: String, slot_id: int = -1) -> Dictionary:
@@ -2307,7 +2315,6 @@ func _on_hearth_activity_opened(_sl: int, _station_id: String) -> void:
 
 func _on_hearth_activity_closed(_sl: int, _station_id: String) -> void:
 	_activity_modal_suppressed = false
-	MouseCaptureOwner.hold(self, &"station", false)
 	var vp := get_viewport()
 	if vp != null:
 		vp.gui_release_focus()
@@ -2419,7 +2426,6 @@ func _on_patron_tales_gear_opened(_sl: int, _station_id: String) -> void:
 
 func _on_patron_tales_gear_closed(_sl: int, _station_id: String) -> void:
 	_tales_modal_suppressed = false
-	MouseCaptureOwner.hold(self, &"tales_gear", false)
 	var vp := get_viewport()
 	if vp != null:
 		vp.gui_release_focus()
@@ -2733,6 +2739,22 @@ func _is_world_hud_modal_open() -> bool:
 	)
 
 
+var _had_modal := false
+
+## KeysOwner's three questions, by method's name: it may outlive this room.
+func _page_stands(n: StringName) -> bool:
+	return world_hud == null or world_hud.page_stands(n)
+
+
+func _let_page_go(n: StringName) -> void:
+	if world_hud != null:
+		world_hud.forget_page(n)
+
+
+func _menu_stands() -> bool:
+	return menu != null and menu.visible
+
+
 ## Single authoritative modal input & cursor sync for the inn (A9: prevents leaked capture holds or dead WASD/E).
 func sync_modal_input_state() -> void:
 	if pc == null:
@@ -2743,16 +2765,24 @@ func sync_modal_input_state() -> void:
 	var activity_open := is_inn_activity_open()
 	var tales_open := is_inn_tales_gear_open()
 	var resting_now := bubble != null and bool(bubble.resting)
-	var any_modal := talking or pause_open or world_modal or activity_open or tales_open or resting_now
-	pc.input_enabled = not any_modal
+	var keys := KeysOwner.of(pc)
+	if not keys.stands.is_valid():
+		keys.stands = _page_stands
+		keys.let_go = _let_page_go
+		keys.stands_still = _menu_stands
+	var claims := {&"talk": talking, &"pause": pause_open, &"activity": activity_open, &"tales": tales_open, &"rest": resting_now}
+	if world_hud != null:
+		claims.merge(world_hud.pages_open())
+	var any_modal := keys.hold(claims)
 	MouseCaptureOwner.hold(self, &"dialogue", talking)
 	MouseCaptureOwner.hold(self, &"station", activity_open)
 	MouseCaptureOwner.hold(self, &"tales_gear", tales_open)
 	MouseCaptureOwner.hold(self, &"world_modal", world_modal)
-	if not any_modal and is_inside_tree():
+	if _had_modal and not any_modal and is_inside_tree():      # once, as the last page shuts: a window this list does not know keeps its focus
 		var vp := get_viewport()
 		if vp != null and vp.gui_get_focus_owner() != null:
 			vp.gui_release_focus()
+	_had_modal = any_modal
 
 
 ## Canonical inn equipment sync (A4/A5): arms pc.actor + 1P viewmodel + HUD + InnDiscipline from PlayerGear.
@@ -2788,6 +2818,23 @@ func action_cycle_weapon_slot(delta: int = 1) -> Dictionary:
 		player_gear.sync_loadout(weapon_loadout)
 		_apply_inn_loadout()
 	return weapon_loadout.get_active_loadout()
+
+
+## A key of the quick bar: the thing in the cell; from the fifth on, with no thing there, the spell that stands there.
+func action_press_cell(cell: int) -> void:
+	if cell >= 5:
+		if player_gear == null:
+			_sync_inn_gear_and_loadout()
+		var e: Dictionary = player_gear.quick(cell) if player_gear != null else {}
+		if String(e.get("kind", "")) != "item":
+			spell = clampi(cell - 5, 0, SPELLS.size() - 1)
+			for i in SPELLS.size():
+				if String(SPELLS[i].name) == String(e.get("name", "")):
+					spell = i
+			if hud != null:
+				hud.add_caption(ScreenWords.w("inn.evening.spell", {"spells": SPELLS[spell].name}), "ui")
+			return
+	action_select_weapon_slot(cell)
 
 
 func action_select_weapon_slot(slot_num: int) -> Dictionary:
@@ -3456,6 +3503,7 @@ var _marta_resp: Dictionary = {}
 func _with_room(resp: Dictionary) -> Dictionary:
 	if bool(resp.get("closed", false)) or not is_interior() or int(resp.get("npc", 0)) != int(bubble.store.person_by_key(&"marta")):
 		return resp
+	OrientationInteriorCard.marta_spoke(self)
 	var v: Variant = FlagonDoor.launcher_of(self).get(&"_parked_valley") if FlagonDoor.launcher_of(self) != null else null
 	if v is LivingValley and is_instance_valid(v):
 		resp = ValleyOrientation.marta_opens(v, resp, bubble.store)
@@ -3521,10 +3569,28 @@ func _quick_key_over_a_page(event: InputEvent) -> bool:
 var _over_page: OverPageLine = null
 
 
+## Playtest 3, A9: a rest ("Rest until evening" in the pause menu, or N beside the keys of the pages) held the keys until
+## the next evening with one line of text to say so, and stood still under every page he opened to find out why. Now any
+## key a player tries ends it: walking, E, jump, Esc, N.
+const REST_ENDS: Array[StringName] = [&"move_forward", &"move_back", &"move_left", &"move_right", &"jump", &"interact", &"pause", &"rest_wait"]
+
+func _rest_broken_by(event: InputEvent) -> bool:
+	if bubble == null or not bool(bubble.resting) or event.is_echo() or (menu != null and menu.visible) or _is_world_hud_modal_open():
+		return false
+	for a: StringName in REST_ENDS:
+		if InputMap.has_action(a) and event.is_action_pressed(a):
+			bubble.break_rest()
+			return true
+	return false
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if pc == null:
 		return
 	if _quick_key_over_a_page(event):
+		return
+	if _rest_broken_by(event):
+		get_viewport().set_input_as_handled()
 		return
 	if is_inn_activity_open():
 		var close_act := event.is_action_pressed(&"pause") \
@@ -3614,25 +3680,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		action_cycle_weapon_slot(1)
 		get_viewport().set_input_as_handled()
 	elif QuickBar.cell_of_event(event) != 0:
-		action_select_weapon_slot(QuickBar.cell_of_event(event))
+		action_press_cell(QuickBar.cell_of_event(event))
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"cast_bolt"):
 		cast_readied()                  # one cast key: a touch at what is in reach, else the bolt (Stage 3)
-		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed(&"spell_slot_1"):
-		spell = 0
-		if hud != null:
-			hud.add_caption(ScreenWords.w("inn.evening.spell", {"spells": SPELLS[spell].name}), "ui")
-		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed(&"spell_slot_2"):
-		spell = 1
-		if hud != null:
-			hud.add_caption(ScreenWords.w("inn.evening.spell", {"spells": SPELLS[spell].name}), "ui")
-		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed(&"spell_slot_3"):
-		spell = 2
-		if hud != null:
-			hud.add_caption(ScreenWords.w("inn.evening.spell", {"spells": SPELLS[spell].name}), "ui")
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"spell_radial"):
 		spell = (spell + 1) % SPELLS.size()

@@ -4,6 +4,12 @@ extends SceneTree
 ##   TW2 it stands long enough to be read
 ##   TW3 a line that comes while a long one is unread: the new one first, and the old one whole after it
 ##   TW4 in another place nothing more is said of the one before
+##   TW8 with a blade at work: right of the middle, one line at a time, nothing lost; back in its row when the blade rests
+##   TW6 a line that is no longer so and had to wait is not said late; what waited with it is
+##   TW7 planted: one taken back that comes all the same is seen
+##   TW9 the same line never comes twice while a fight lasts, and may come again in the next
+##   TW10 in a long fight with four lines waiting, what has just happened is told next, and what belongs to one moment in its order;
+##        planted, as it was: the newest of all is never told
 ##   TW5 planted: without the waiting the long line is never seen again
 ## godot --headless --path game --script res://tests/ui/test_toast_whole.gd
 
@@ -84,6 +90,89 @@ func _run() -> void:
 	p = await _panels(hud)
 	HudT.planted_cut = false
 	_ok(_all(p) == "The Hollow: a store of jars", "TW5 planted: pushed off and never told is seen", str(p))
+	var words := ["Nobody else saw you, but Edyth knows your face. Word will reach the watch through the town's talk.", "Found: The windmill"]
+	hud.show_toast("Edyth: Heaven willing, stop it!")
+	hud.tick_hud_effects(0.2)
+	for w2: String in words:
+		hud.show_toast(w2)
+	var stacked := hud._status_toast_lbl.text.split("\n").size()
+	hud.set_blade(true, 0.05)
+	await process_frame
+	await process_frame
+	var panel := hud._status_toast_panel.get_global_rect()
+	var mid := hud._viewport_size().x * 0.5
+	var free := panel.position.x > mid * 1.25 and not panel.intersects(Rect2(mid * 0.8, hud._viewport_size().y * 0.3, mid * 0.4, hud._viewport_size().y * 0.7))
+	p = []
+	for t in 1200:
+		hud.set_blade(true, 0.05)
+		if hud._status_toast_timer <= 0.0:
+			break
+		if p.is_empty() or p[-1] != hud._status_toast_lbl.text:
+			p.append(hud._status_toast_lbl.text)
+		hud.tick_hud_effects(0.05)
+	_ok(stacked > 1 and free, "TW8 in a fight the lines stand beside the fight", "%s, middle %.0f" % [panel, mid])
+	_ok(p.size() == 3 and words.all(func(x: String) -> bool: return p.has(x)), "TW8 one at a time and all of them", str(p))
+	var times := {}
+	for again: bool in [false, true]:
+		HudT.planted_fight_again = again
+		hud.set_blade(false, 99.0)
+		hud.toasts_anew()
+		times[again] = 0
+		var up := false
+		for t in 900:
+			hud.set_blade(true, 0.05)
+			if t % 100 == 0:
+				hud.show_toast("He lifts the great axe.")
+			if hud._status_toast_timer > 0.0 and not up:
+				times[again] += 1
+			up = hud._status_toast_timer > 0.0
+			hud.tick_hud_effects(0.05)
+	HudT.planted_fight_again = false
+	_ok(times[false] == 1 and int(times[true]) > 3, "TW9 the same line once in a fight; planted, again and again", str(times))
+	for planted_old: bool in [false, true]:
+		HudT.planted_old_first = planted_old
+		hud.set_blade(false, 99.0)
+		hud.toasts_anew()
+		p = []
+		for t in 1600:
+			hud.set_blade(t < 1400, 0.05)
+			if t < 240 and t % 40 == 0:                # every two seconds of the fight something is said that takes long to read
+				hud.show_toast("Blow number %d falls, and it is told in a line that takes a good long while to read to its very end, longer than two seconds." % (t / 40))
+			if t == 250:                               # and then it is over
+				hud.show_toast("He falls.")
+				hud.show_toast("You take the sword he kept.")
+			if hud._status_toast_timer > 0.0 and (p.is_empty() or p[-1] != hud._status_toast_lbl.text):
+				p.append(hud._status_toast_lbl.text)
+			hud.tick_hud_effects(0.05)
+		var fell := p.find("He falls.")
+		var took := p.find("You take the sword he kept.")
+		if planted_old:
+			_ok(took < 0, "TW10 planted, as it was: what he kept is never told", str(p))
+		else:
+			_ok(fell >= 0 and took == fell + 1 and p.slice(took + 1).all(func(x: String) -> bool: return x.begins_with("Blow")), "TW10 what has just happened is told next, in its order", str(p))
+	HudT.planted_old_first = false
+	hud.set_blade(false, 99.0)
+	hud.show_toast("Saved.")
+	await process_frame
+	await process_frame
+	_ok(absf(hud._status_toast_panel.get_global_rect().get_center().x - mid) < 40.0, "TW8 the blade rests: they stand in their row again", str(hud._status_toast_panel.get_global_rect()))
+	# the tusk is cut off while its line still waits behind longer ones (QA AUDIT_11 row 8)
+	var tusk := SiteLootCatalog.get_default().text("trophy_left").replace("{item}", "a tusk")
+	for planted: bool in [false, true]:
+		HudT.planted_stale = planted
+		hud.show_toast(tusk)
+		hud.show_toast("The hill is quiet again.")
+		hud.tick_hud_effects(0.2)
+		hud.show_toast(long)
+		hud.show_toast("You have the tusk.")
+		hud.drop_toast(tusk, true)
+		p = await _panels(hud)
+		var late := p.slice(1).any(func(x: Array) -> bool: return String(x[0]).contains(tusk))
+		if planted:
+			_ok(late, "TW7 planted: a line taken back that comes all the same is seen", str(p))
+		else:
+			_ok(not late and _all(p).contains("quiet again"), "TW6 what is no longer so is not said late; what waited beside it is", str(p))
+	HudT.planted_stale = false
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [_good, _good + _bad, _bad])
 	hud.free()
 	quit(0 if _bad == 0 else 1)

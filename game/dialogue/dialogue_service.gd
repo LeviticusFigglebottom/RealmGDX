@@ -463,11 +463,13 @@ func reaction(npc: int, ev: Dictionary, c: Dictionary) -> String:
 	var coin := bool(row.get("coin", kind in [&"Theft", &"Bribe", &"Pickpocket"]))
 	var violent := bool(row.get("violent", false))
 	var p := func(name: String) -> int: return grammar.pole_value(c, name)
-	# Deviation (people/README): grief lines are about loss of life ("we buried..."), so they need a violent deed;
-	# a close victim of a non-violent harm is vengeful if Bold+Hot, else falls through to the judgement rules.
-	if close and harmful and violent and not (p.call("bold") >= 40 and p.call("hot") >= 30):
+	# Deviation (people/README): grief lines are about loss of life ("we buried..."), so they need somebody else's death;
+	# who is close to a harm that nobody died of is vengeful if Bold+Hot, else falls through to the judgement rules.
+	var lost := kind in [&"Kill", &"Death"] and _actor(ev, E.R_VICTIM) != npc
+	var hard: bool = p.call("bold") >= 40 and p.call("hot") >= 30
+	if close and harmful and lost and not hard:
 		return "grief"
-	if close and harmful and (violent or (p.call("bold") >= 40 and p.call("hot") >= 30)):
+	if close and harmful and hard:
 		return "vengeful"
 	if benefited:
 		return "thank"

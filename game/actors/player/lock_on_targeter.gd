@@ -14,7 +14,7 @@ extends RefCounted
 ## Acquire: within 15 m of the hero, inside +/-35 degrees of the camera's flat forward, with a clear line
 ## on world collision (layer 1) from the camera. Score = angle in degrees + 2 x metres; lowest wins; ties
 ## go to the smaller id, never to chance. A row with `bystander` (a townsman, a guest) is locked only when the button asks
-## for it: the lock never goes over to one from a foe that fell, a flick finds one only when no foe stands on that side,
+## for it: the lock never goes over to one from a foe that fell, a flick away from a foe never finds one,
 ## and no shot is drawn onto one. Break: beyond 20 m, no line of sight for 1.5 s, target invalid
 ## (then the nearest valid one within 8 m is taken, else the lock drops), or the button again.
 
@@ -219,8 +219,9 @@ func switch_target(tree: SceneTree, dir_sign: float, hero: Vector3, cam_pos: Vec
 		return false
 	var best: Dictionary = {}
 	var best_ang := INF
+	var from_foe := not bool(current().get("bystander", false))
 	for r: Dictionary in candidates(tree):
-		if not bool(r.get("valid", true)) or String(r["id"]) == target_id:
+		if not bool(r.get("valid", true)) or String(r["id"]) == target_id or (from_foe and bool(r.get("bystander", false))):
 			continue
 		var pt: Vector3 = r["point"]
 		if Vector2(pt.x - hero.x, pt.z - hero.z).length() > BREAK_RANGE_M:

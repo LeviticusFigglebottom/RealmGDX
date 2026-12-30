@@ -61,7 +61,8 @@ func submit(cmd: GameCommand) -> String:
 				cmd.client_seq = last + 1
 			_npc_seq[cmd.actor_id] = cmd.client_seq
 	if why != "":
-		reject_log.append("%s: %s" % [cmd, why])
+		if reject_log.size() < 2000:
+			reject_log.append("%s: %s" % [cmd, why])
 		rejected.emit(cmd, why)
 		return why
 	cmd.arrival = arrival

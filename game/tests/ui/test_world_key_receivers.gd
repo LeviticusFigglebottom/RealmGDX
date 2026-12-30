@@ -27,6 +27,7 @@ const NO_HANDLER := {
 ## Their own effect needs a situation this test does not set up; a thief on their key would still show.
 const SITUATION := {
 	"lock_on_switch_left": "needs a locked foe", "lock_on_switch_right": "needs a locked foe",
+	"dig_tool": "needs a spade in the pack",
 }
 const HOLD := {"yield": 75, "move_forward": 12, "move_back": 12, "move_left": 12, "move_right": 12,
 	"look_up": 12, "look_down": 12, "look_left": 12, "look_right": 12}
@@ -307,6 +308,7 @@ func _find_use_spot() -> bool:
 		_use_spot = Vector3(at.x + 1.2, float(v.world.landscape.ground_y_at(at.x + 1.2, at.z)) + 0.1, at.z)
 		_stand_at(_use_spot)
 		v.player_actor.face_yaw = -PI * 0.5
+		v.player_ctrl.cam_yaw = v.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 		await u.physics(8)
 		if not v.key_use().is_empty():
 			await _try("interact", _press_action(&"interact"))
