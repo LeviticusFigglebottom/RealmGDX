@@ -1,9 +1,9 @@
-# Result 1229_222413_lead-core_gt14 (part, 11 to come, 02:35 UTC, by GT14)
+# Result 1229_222413_lead-core_gt14 (part, 11 to come, 02:38 UTC, by GT14)
 - branch: claude/cloud-z-r29 @ 6cde80064; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
-- **30 pass, 0 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 9
+- **30 pass, 1 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 9
 
-**Taken by GT14, still to come:** test_w_crafts_two_live, test_ws9_census_valley, test_orientation_live, test_flagon_night_counts, test_ws3_arrest_in_talk, test_z_leftovers, test_map_truth, test_chroniclers_play, test_settled_line_valley, test_keys_owner_valley, test_keys_random_walk. What is not named is free.
-Running now: test_w_crafts_two_live, test_ws9_census_valley
+**Taken by GT14, still to come:** test_w_crafts_two_live, test_orientation_live, test_flagon_night_counts, test_ws3_arrest_in_talk, test_z_leftovers, test_map_truth, test_chroniclers_play, test_settled_line_valley, test_keys_owner_valley, test_keys_random_walk, test_ws9_census_valley (again, alone). What is not named is free.
+Running now: test_w_crafts_two_live, test_orientation_live
 
 - Helps GT7 (part 5 of 6, rows 5, 11, 17 and so on) from the end upwards, as the lead asks in INBOX_GT14, 00:50 UTC. Reds stand here the moment they are known.
 
@@ -39,3 +39,16 @@ Running now: test_w_crafts_two_live, test_ws9_census_valley
 | test_vault_hero | 6cde8006 | pass | 0 | 64 | 5233 | 0 | 0 | 1 |
 | test_vault_journey | 6cde8006 | pass | 0 | 314 | 5494 | 0 | 0 | 1 |
 | test_walk_round_live | 6cde8006 | pass | 0 | 184 | 4474 | 0 | 1 | 1 |
+| test_ws9_census_valley | 6cde8006 | **red** | 1 | 134 | 4296 | 0 | 0 | 1 |
+
+test_ws9_census_valley  (6cde8006):
+```
+[FAIL][estimate_start_view] estimate_start_view = 118 (budget 35)
+[FAIL][estimate_start_view] estimate_start_view = 118 (budget 35)
+[FAIL][estimate_worst_heading] estimate_worst_heading = 136 (budget 48)
+[FAIL][estimate_worst_heading] estimate_worst_heading = 136 (budget 48)
+[FAIL][geometry] geometry = 72 (budget 49)
+[FAIL][geometry] geometry = 72 (budget 49)
+[FAIL][mesh_surfaces] mesh_surfaces = 73 (budget 50)
+[FAIL][mesh_surfaces] mesh_surfaces = 73 (budget 50)
+```
