@@ -337,15 +337,205 @@ func fight_day(d: int) -> void:
 		did("I was out after dark.")
 
 
-func trade_day(_d: int) -> void:
-	await stalls()
+func trade_day(d: int) -> void:
 	_for("errands")
 	await follow_marks()
-	await quarrels(60.0)
-	await wait_until(14.0)
-	await stalls()
-	if p.purse() < 40:
-		await forge()
+	if p.purse() < 60:
+		await forge()                      # no wares without coin
+	elif d % 4 == 0:                       # a day at home, among the people whose quarrels he has taken sides in
+		await wait_until(9.0)
+		await quarrels(60.0)
+		await stalls()
+	else:
+		await wait_until(8.0)
+		var home := await trip()
+		if home and hour() < 14.0:
+			await trip()
+
+
+## By the wayfarers' post: what its card says is worth carrying is bought here, taken there, sold, and he comes home by the post of
+## that town the same day. False when nothing pays or no way was open. He is SET DOWN at the post and the stalls (`tp`).
+func trip() -> bool:
+	_for("trade")
+	var out_ := await _leg("")
+	if not out_:
+		return false
+	for _k in 3:
+		if v.world.hamlet_index_at(v.player_actor.global_position) == 0:
+			return true
+		if not await _leg("home"):
+			await p.idle(2.0)
+	note("fault", "", "I could not get home by the road post.")
+	return v.world.hamlet_index_at(v.player_actor.global_position) == 0
+
+
+func _post_rec() -> Dictionary:
+	var post := ValleyRoadTravel.of(v).town_post(v.world.hamlet_index_at(v.player_actor.global_position)) if v.world.region != null else {}
+	if not post.is_empty():
+		return post
+	var st := ValleyWaystoneStones.find(v)
+	return st.placed["waystone_wayfarer"] if st != null and st.placed.has("waystone_wayfarer") else {}
+
+
+func _before(at: Vector3, to: Vector3) -> void:
+	v.world.teleport_player(v.player_actor, Vector3(at.x, float(v.world.ground_y_at(at.x, at.z)) + 0.05, at.z))
+	p.how["tp"] += 1
+	await _held()
+	p.look_at(to)
+	await p.frames(4)
+
+
+## The country holds him until the ground there is live.
+func _held() -> void:
+	var t0 := Time.get_ticks_msec()
+	while v.world.is_held(v.player_actor) and Time.get_ticks_msec() - t0 < 90000:
+		await p.frames(1)
+	await p.frames(10)
+
+
+func _open_post() -> bool:
+	var rec := _post_rec()
+	if rec.is_empty():
+		return false
+	for _k in 3:
+		await close()
+		await _before(rec["use"], rec["pos"])
+		await p.key("E")
+		await p.frames(6)
+		if p.card_ids().has("refuse") and p.card_ids().has("pay"):      # somebody of the realm's stands in the way with a question
+			show("Somebody stopped me", card_words())
+			await p.press_card("pay")
+			await p.frames(10)
+			continue
+		if Array(p.card_ids()).any(func(x: String) -> bool: return x.begins_with("trip_")):
+			return true
+	return false
+
+
+## The stalls where he stands: [where to stand, where to look].
+func _counters() -> Array:
+	var out_: Array = []
+	if v.world.hamlet_index_at(v.player_actor.global_position) == 0:
+		var dp := v._deeds_presenter()
+		for i in 5:
+			var at := dp.stall_front_at(i, v.player_actor.global_position.y)
+			if at.x != 0.0 or at.z != 0.0:
+				out_.append(at)
+		return out_
+	for pt: Dictionary in SettlementServices.points_of(SettlementServices.design_of(v), SettlementServices.kit_of(v)):
+		if String(pt["kind"]) == "stall" and int((pt["rec"] as Dictionary).get("settlement_id", 0)) == v.session.active_settlement_id:
+			out_.append(pt["pos"])
+	return out_
+
+
+## Before a counter, E, its card.
+func _counter(at: Vector3) -> bool:
+	await close()
+	for k in 8:
+		var a := TAU * k / 8.0
+		await _before(at + Vector3(sin(a), 0.0, cos(a)) * 1.5, at)
+		if p.hud_prompt().containsn("trade"):
+			await p.key("E")
+			await p.frames(6)
+			if Array(p.card_ids()).any(func(x: String) -> bool: return x.begins_with("buy")):
+				return true
+			await close()
+	return false
+
+
+## Everything he carries to sell is sold here, wherever it brings more than it cost.
+func _sell_here() -> void:
+	for at: Vector3 in _counters():
+		if _bought.is_empty():
+			return
+		if not await _counter(at):
+			continue
+		for g: String in _bought.keys():
+			var c := p.purse()
+			var per := float(_bought[g][1]) / maxf(1.0, float(_bought[g][0]))
+			var n := 0
+			while int(_bought[g][0]) > n and _price("sell:" + g) > per * 0.8 and await p.press_card("sell:" + g):
+				await p.frames(4)
+				n += 1
+			if n > 0:
+				did("In %s I sold %s, %d times, for %d; one had cost me %.1f." % [v.session.settlement_name(v.session.active_settlement_id), g, n, p.purse() - c, per])
+				_bought[g] = [int(_bought[g][0]) - n, int(_bought[g][1]) - roundi(per * n)]
+				if int(_bought[g][0]) <= 0:
+					_bought.erase(g)
+	await close()
+
+
+## One way by the post: the best of what its card says ("" ), or home with whatever its word for home names.
+func _leg(where: String) -> bool:
+	if not await _open_post():
+		did("The road post would not serve me.")
+		await close()
+		return false
+	var rt := ValleyRoadTravel.find(v)
+	show("The road post", card_words())
+	var rx := RegEx.create_from_string("Worth carrying there: (.+), (\\d+) coppers? at the stalls here and (\\d+) coppers? there")
+	var best := {}
+	for x: Dictionary in rt.destinations(v.local_slot):
+		var idx := int(x["idx"])
+		if not p.card_ids().has("trip_%d" % idx) or (where == "home" and idx != 0):
+			continue
+		var h := float((x["plan"] as Dictionary).get("travel_hours", 0.0))
+		var m := rx.search(rt.price_word(v.local_slot, int(x["settlement_id"])))      # the words of the row's own hint
+		var row := {"idx": idx, "name": String(x["name"]), "good": "", "gain": 0.0, "hours": h}
+		if m != null:
+			for g: StringName in ValleySurfaces.BASE_PRICES:
+				if ValleySurfaces.display_name(g).to_lower() == m.get_string(1).to_lower():
+					row["good"] = String(g)
+			row["gain"] = float(int(m.get_string(3)) - int(m.get_string(2))) / maxf(0.5, h)
+			row["there"] = int(m.get_string(3))
+		if where == "" and (hour() + h * 2.0 > 18.5 or (String(row["good"]) == "" and _bought.is_empty())):
+			continue
+		if best.is_empty() or float(row["gain"]) > float(best["gain"]):
+			best = row
+	await close()
+	if best.is_empty():
+		did("Nothing on the road post was worth the way.")
+		return false
+	if String(best["good"]) != "":
+		var g := String(best["good"])
+		for at: Vector3 in _counters():
+			if not await _counter(at) or not p.card_ids().has("buy:" + g):
+				continue
+			var c := p.purse()
+			var n := 0
+			while n < 10 and p.purse() - _price("buy:" + g) > 25 and _price("buy:" + g) > 0 and _price("buy:" + g) < float(best["there"]) * (1.0 - 0.07 * n) and await p.press_card("buy:" + g):
+				await p.frames(4)
+				n += 1
+			if n > 0:
+				var had: Array = _bought.get(g, [0, 0])
+				_bought[g] = [int(had[0]) + n, int(had[1]) + c - p.purse()]
+				did("I bought %s, %d times, for %d, to sell in %s." % [g, n, c - p.purse(), best["name"]])
+				break
+	if not await _open_post():
+		return false
+	var from := v.world.hamlet_index_at(v.player_actor.global_position)
+	if not await p.press_card("trip_%d" % int(best["idx"])):
+		await close()
+		return false
+	await p.frames(60)
+	await _held()
+	var party: Dictionary = rt.party_of(v.local_slot)
+	if not party.is_empty():
+		show("On the road: %s" % String(party.get("kind", "")), card_words())
+		var pickd := QP.choose(p.card_ids(), ["escort", "help", "listen", "news", "ride", "pay"], ["fight", "raid", "rob"])
+		if pickd != "" and await p.press_card(pickd):
+			await p.frames(10)
+			did("On the road (%s) I answered: %s." % [party.get("kind", ""), pickd])
+			show("Then", card_words())
+	rt.close_card()
+	await p.frames(6)
+	await _held()
+	if v.world.hamlet_index_at(v.player_actor.global_position) == from:
+		did("I set out for %s and did not get there." % best["name"])
+		return false
+	did("I came to %s at %s." % [best["name"], _clock()])
+	await _sell_here()
+	return true
 
 
 ## Every stall: what he holds is sold where it brings a tenth more than he gave; the cheapest thing against its fair price is
