@@ -211,6 +211,8 @@ func _calls_no_more(late: bool) -> void:
 	for x: ValleyResidents.Agent in all:
 		if x.key.begins_with("orin"):
 			a = x
+	v.hud.set_blade(false, 99.0)                         # HARNESS: another fight. In one and the same no line comes twice, and _back() loads the same
+	v.hud.forget_toasts()                                # evening again: he cries the very words he cried in the half before
 	HudT.planted_cry_waits = late
 	ValleyDeedsPresenter.planted_dead_wait = late
 	var name_ := String(tf._store().call(&"first_name", tf._pid(a))) + ": "
@@ -223,6 +225,14 @@ func _calls_no_more(late: bool) -> void:
 		elif not now.contains(name_) and not seen.is_empty() and seen[-1][0] != "":
 			seen.append(["", true])
 	process_frame.connect(look)
+	var trace := [""]                         # DEBUG
+	var spy := func() -> void:
+		var h: Variant = v.hud
+		var t := "wait %s | on %s %.1f | thick %s alone %.1f | said %s | hcries %s | cries %s" % [h._toasts_waiting, h._status_toast_lbl.text if h._status_toast_timer > 0.0 else "-", h._toast_dur, h.in_the_thick(), h._alone_s, h._said_in_fight.keys(), h._cries.keys(), v._deeds_presenter()._cries]
+		if t != trace[0]:
+			trace[0] = t
+			print("TRACE ", Engine.get_physics_frames(), " late=", late, " ", t)
+	process_frame.connect(spy)
 	var dp := v._deeds_presenter()
 	var down := await _fell(a)
 	await _answered()
@@ -235,7 +245,12 @@ func _calls_no_more(late: bool) -> void:
 		await _physics(1)
 		if dp._cries.any(func(c: Array) -> bool: return int(c[0]) == tf._pid(a)):
 			break
+	await process_frame
+	await process_frame
+	var lived := not seen.is_empty() and seen.any(func(s: Array) -> bool: return bool(s[1]) and cried_of(dp).any(func(c: String) -> bool: return String(s[0]).contains(c)))
 	var cried := dp._cries.duplicate(true)
+	if not late:
+		ok("KH11", lived, "what somebody cries while they live is heard, at once", [seen, cried])
 	if down:
 		tf.dead.died(tf.row_of(a.key))                   # HARNESS: the last cut falls in the next moment
 	var waits_on := false                      # half a second after his death it still waits for its turn
@@ -245,6 +260,7 @@ func _calls_no_more(late: bool) -> void:
 		if i == 30:
 			waits_on = v.hud._toasts_waiting.any(func(l: String) -> bool: return l.contains(name_))
 	process_frame.disconnect(look)
+	process_frame.disconnect(spy)
 	HudT.planted_cry_waits = false
 	ValleyDeedsPresenter.planted_dead_wait = false
 	var dead_calls := seen.filter(func(s: Array) -> bool: return String(s[0]) != "" and not bool(s[1]))
@@ -335,3 +351,7 @@ func _drawn_kneeling() -> void:
 		TownFighters.planted_kneels_walking = false
 		return
 	ok("KH6", false, "somebody is on their knees by the dead, to be looked at")
+
+
+static func cried_of(dp: ValleyDeedsPresenter) -> Array:
+	return dp._cries.map(func(c: Array) -> String: return String(c[1]))
