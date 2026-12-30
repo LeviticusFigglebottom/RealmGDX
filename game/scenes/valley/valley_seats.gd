@@ -86,6 +86,8 @@ static func _measured(a: RigActor, r: Dictionary) -> Dictionary:
 	var before: float = down.call(c + fwd * 0.4, 0.3)
 	var floor_y := before if is_finite(before) and absf(before - y) < 0.3 else y
 	var top: float = down.call(c, 1.1)
+	if not is_finite(top) or top - floor_y < LOW_M:          # (AiProps sets the plank 3 voxels behind the place: its front edge is at the place itself)
+		top = down.call(c - fwd * 0.12, 1.1)
 	if not is_finite(top) or top - floor_y < LOW_M or top - floor_y > HIGH_M:
 		return {}
 	var ball := SphereShape3D.new()

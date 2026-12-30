@@ -170,6 +170,9 @@ func _run() -> void:
 	await _ticks(60)
 	print("      up from the ground: '%s'" % a.sitting)
 	# SK5
+	if v.ai_director.residents._furniture == null:          # (without a window the town's own benches are not set out)
+		v.ai_director.residents._build_furniture()
+		await _ticks(3)
 	var out := []
 	for sid: String in places.seats:
 		var s: Dictionary = places.seats[sid]
