@@ -72,7 +72,7 @@ static func speech(lw: ValleyLaw, w: Dictionary) -> String:
 	if d.is_empty() or ev.is_empty():
 		return ""
 	var kind := String(E.DEED_KINDS[int(ev.deed_kind)])
-	kind = "Blood" if kind in RealmLawBook.BLOOD_CRIMES else ("Theft" if kind in ["Theft", "Pickpocket"] else kind)
+	kind = String((d.get("as", {}) as Dictionary).get(kind, kind))      # a blow and a wound are spoken of alike
 	var by_kind: Dictionary = (d["speech"] as Dictionary).get(kind, (d["speech"] as Dictionary)["other"])
 	var how := "victim" if PeopleSim._actor(ev, E.R_VICTIM) == int(w["witness_id"]) else ("saw" if int(w["hops"]) == 0 else "heard")
 	var nature := "plain"
