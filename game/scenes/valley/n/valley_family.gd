@@ -366,6 +366,7 @@ func _physics_process(dt: float) -> void:
 	var slot := _slot()
 	_move_pets(slot, dt)
 	_tick_set(dt)
+	ValleyHousehold.of(host).tick(slot, dt)
 	_sync_prompt()      # every frame: the prompt never lags the key's decision (a running hound crosses reach fast)
 	if _death_pending >= 0.0:
 		_death_pending += dt
@@ -382,6 +383,7 @@ func _physics_process(dt: float) -> void:
 		_day_seen = d
 		if from >= 0 and d > from:
 			on_new_day(slot, d)
+			ValleyHousehold.of(host).days(slot, from, d)
 	_keep_spouse_home(slot)
 	_name_lineage(slot)
 
@@ -425,11 +427,21 @@ func on_new_day(slot: int, d: int) -> void:
 	var full := "%s %s" % [nm, String(live.get("surname", ""))]
 	var note := word("notice_child") % [full, String(live.get("full_name", "")), String(sp.get("name", ""))]
 	var hm := _home_node()
-	if hm != null and hm.has_method(&"child_notice"):  # lane N weave: born in the family's own house
+	var old := takes_in(slot)
+	if old:
+		note = word("notice_child_taken") % [full, String(live.get("full_name", "")), String(sp.get("name", ""))]
+	elif hm != null and hm.has_method(&"child_notice"):  # lane N weave: born in the family's own house
 		var at_home := String(hm.call(&"child_notice", slot, full, String(live.get("full_name", "")), String(sp.get("name", ""))))
 		note = at_home if at_home != "" else note
 	_notice(slot, "event.Birth", note)
-	_toast(word("toast_child") % full)
+	_toast(word("toast_child_taken" if old else "toast_child") % full)
+
+
+## Whether the one he is wed to is old: no child is born to them, one without parents is taken in, and is as much their own.
+func takes_in(slot: int) -> bool:
+	var store: Object = _store()
+	var id := int((state(slot).get("spouse", {}) as Dictionary).get("npc_id", 0))
+	return store != null and id != 0 and String((store.call(&"person", id) as Dictionary).get("age_band", "adult")) == "elder"
 
 
 ## The child as one of Belorgard's people (a Person row, the parent's kin), so the town's store knows them.
@@ -483,7 +495,33 @@ func _home_node() -> Node:
 	return null
 
 
+## The country house the spouse of `slot` lives in with him: {sid, building, site}, {} where they are of Belorgard or he has none in their town.
+func country_house(slot: int) -> Dictionary:
+	var tw := town_of(spouse_key(slot))
+	var w := _home_node() as ValleyWeave
+	if tw == null or w == null or planted == "stays":
+		return {}
+	var h := w.bought_home(slot)
+	return {"sid": int(h["sid"]), "building": String((h["building"] as Dictionary)["id"]), "site": String(h["site"])} \
+		if h.has("sid") and int(h["sid"]) == int(tw.rec.get("settlement_id", 0)) else {}
+
+
+## Moves them there, and back when it is no longer theirs to live in; the town asked last is let go when they are of another.
+func _keep_country_home(slot: int) -> void:
+	var sc := SettlementTalk.crowd_of(host)
+	if sc == null:
+		return
+	var h := country_house(slot)
+	var sid := int(h.get("sid", 0))
+	if _country_sid != 0 and _country_sid != sid:
+		sc.rehome(_country_sid, {})
+	_country_sid = sid
+	if sid != 0:
+		sc.rehome(sid, {spouse_key(slot): String(h["building"])})
+
+
 func _keep_spouse_home(slot: int) -> void:
+	_keep_country_home(slot)
 	var r := _residents()
 	if r == null:
 		return
@@ -515,6 +553,9 @@ func _keep_spouse_home(slot: int) -> void:
 
 
 func spouse_home(slot: int) -> String:
+	var away := country_house(slot)
+	if not away.is_empty():
+		return ValleyWeave.town_lot(String(away["site"]))
 	var r := _residents()
 	var key := String((state(slot).get("spouse", {}) as Dictionary).get("key", ""))
 	var ag := r.agent(key) if r != null and key != "" else null
@@ -600,6 +641,8 @@ func court_status(slot: int, npc: int) -> Dictionary:
 		return {"ok": false, "why": "none"}
 	if not (state(slot).get("spouse", {}) as Dictionary).is_empty():
 		return {"ok": false, "why": "wed"}
+	if ValleyHousehold.of(host).mourning(slot):
+		return {"ok": false, "why": "mourning"}
 	if is_kin(slot, npc):
 		return {"ok": false, "why": "kin"}
 	var c: Dictionary = sec("court")
@@ -665,6 +708,11 @@ func _ensure_suitor(slot: int, npc: int) -> Dictionary:
 		return {}
 	var live: Dictionary = (_live_state(slot)["suitors"] as Dictionary).get(str(npc), {})
 	live["key"] = _npc_key(npc)
+	live["since_day"] = day()                       # for the Household page, and whose courting it was (an heir begins anew)
+	live["gen"] = int(state(slot).get("generation", 1))
+	var tw := town_of(String(live["key"]))
+	if tw != null:
+		live["town"] = int(tw.rec.get("settlement_id", 0))      # where they live, and where the wedding is; none for one of the home town
 	return live.duplicate(true)
 
 
@@ -674,6 +722,9 @@ func decorate_talk(talk: ResidentTalk, resp: Dictionary, npc: int, opening: bool
 	if npc == 0 or bool(resp.get("closed", false)):
 		return resp
 	var slot := talk.player_slot
+	_household_says(talk, resp, npc, opening)
+	if not ValleyHousehold.of(host)._child(slot, talk.talking_key).is_empty():
+		return resp
 	var menu: Array = resp.get("menu", [])
 	for row: Dictionary in menu:
 		if String(row.get("id", "")).begins_with("family:"):
@@ -698,6 +749,161 @@ func decorate_talk(talk: ResidentTalk, resp: Dictionary, npc: int, opening: bool
 	m.insert(at, row)
 	resp["menu"] = m
 	return resp
+
+
+# ------------------------------------------------------------------ the country's towns (docs/cloud/n/reach/country_family.md)
+
+## Tests only: "couples": nobody asks who is wed already. "young": a grown son or daughter is asked, and answers as a child would. "stays": husband or
+## wife stays in the old house whatever he buys in their town.
+static var planted := ""
+var _country_sid := 0          # the settlement whose crowd was last told where his husband or wife lives
+
+
+## The town that resident `key` lives in, null for one of the home town.
+func town_of(key: String) -> SettlementCrowd.Town:
+	var sc := SettlementTalk.crowd_of(host)
+	return sc.town_of(key) if sc != null and key != "" else null
+
+
+## The Person, in the one store, of whom `talk` is with. Somebody of a country town is entered there on first need (ValleyLawTowns.enrol), as
+## those are who saw a crime, and is never let go again once he courts them (keeps).
+func person_of(talk: ResidentTalk) -> int:
+	if not (talk is SettlementTalk):
+		return talk.talking
+	var tw := town_of(talk.talking_key)
+	var a := SettlementTalk.crowd_of(host).agent(talk.talking_key) if tw != null else null
+	if a == null:
+		return 0
+	var id := ValleyLawLife.of(host).towns_of(host).enrol(_store(), tw, a.r)
+	# A grown son or daughter counts as young in a town's cast up to twenty-four; whoever is of an age to wed is grown to the family's rules.
+	if free_to_wed(tw.cast, a.r) and planted != "young":
+		var ex: Dictionary = (_store().get(&"extra") as Dictionary).get(id, {})
+		if String(ex.get("age_band", "")) == "youth":
+			ex["age_band"] = &"adult"
+	return id
+
+
+## Whether Person `id` is one that somebody courts or is wed to: ValleyLawTowns may not forget them.
+static func keeps(p_host: Node, id: int) -> bool:
+	var vf := p_host.get_node_or_null(NODE_NAME) as ValleyFamily if p_host != null else null
+	var f := vf._family() if vf != null else null
+	if f == null:
+		return false
+	for slot in 4:
+		var st := f.state_of(slot)
+		if int((st.get("spouse", {}) as Dictionary).get("npc_id", 0)) == id or (st.get("suitors", {}) as Dictionary).has(str(id)):
+			return true
+		for h: Variant in (st.get("lineage_history", []) as Array):
+			if int((h as Dictionary).get("spouse_id", 0)) == id:
+				return true
+	return false
+
+
+## Whether `r` of a town's `cast` is grown and nobody's husband or wife: the first two of every house are a couple (SettlementPeople.cast); those who
+## lodge there, a grown son or daughter and somebody old whom they keep are free. Of the young only who is `youth_from` or older.
+static func free_to_wed(cast: Dictionary, r: Dictionary) -> bool:
+	match String(r.get("age_band", "")):
+		"adult", "elder": pass
+		"youth":
+			if int(r.get("age", 0)) < int(sec("court").get("youth_from", 20)):
+				return false
+		_: return false
+	if bool(r.get("lodger", false)) or planted == "couples":
+		return true
+	for h: Dictionary in cast["households"]:
+		if String(h["id"]) == String(r["household"]):
+			return (h["members"] as Array).find(String(r["id"])) >= 2
+	return false
+
+
+## What husband or wife, his child, a guest of his wedding or a neighbour of his dead says first (ValleyHousehold.opening): in place of the greeting
+## where it is one, and alone when it is the child who speaks; and the child's own rows in place of the town's.
+func _household_says(talk: ResidentTalk, resp: Dictionary, npc: int, opening: bool) -> void:
+	var hh := ValleyHousehold.of(host)
+	var slot := talk.player_slot
+	var key := talk.talking_key if talk.talking_key != "" else _npc_key(npc)
+	var mine := hh.rows(slot, key)
+	var child := not hh._child(slot, key).is_empty()
+	if child:
+		resp["menu"] = mine + [{"id": "farewell", "label": ScreenWords.w("valley.family.farewell")}]
+		resp["grave"] = true                       # nobody adds the town's news to it
+	if not opening:
+		return
+	# A matter that weighs on them is said alone; the wedding or the dead wait for the next talk.
+	if not child and (resp.get("lines", []) as Array).any(func(l: Dictionary) -> bool: return String(l.get("kind", "")) == "deed"):
+		return
+	var says := hh.opening(slot, key, _talk_age(talk, npc) in ["child"])
+	if says.is_empty():
+		return
+	var lines: Array = [] if bool(says.get("alone", false)) else (resp.get("lines", []) as Array).duplicate()
+	if bool(says.get("greet", false)) and not lines.is_empty() and String((lines[0] as Dictionary).get("kind", "")) == "greet":
+		lines.pop_front()
+	var own := (says["lines"] as Array).map(func(t: String) -> Dictionary: return {"who": npc, "text": t, "kind": "family"})
+	if not child and spouse_key(slot) == key:        # at home nobody greets him as the town does, nor tells him its news before he has sat down
+		resp["lines"] = own + lines.filter(func(l: Dictionary) -> bool: return String(l.get("kind", "")) == "hook")
+		resp["grave"] = true
+		return
+	resp["lines"] = own + lines if bool(says.get("greet", false)) or bool(says.get("alone", false)) else lines + own
+
+
+func _talk_age(talk: ResidentTalk, npc: int) -> String:
+	var st: Object = talk._store()
+	return String((st.call(&"person", npc) as Dictionary).get("age_band", "adult")) if st != null else "adult"
+
+
+## SettlementTalk's hook: "Court ..." for whoever is free and has spoken with him before, "Our family" for his wife or husband.
+func decorate_country(talk: SettlementTalk, resp: Dictionary, met: bool, opening := false) -> Dictionary:
+	var tw := town_of(talk.talking_key)
+	var a := SettlementTalk.crowd_of(host).agent(talk.talking_key) if tw != null else null
+	if a != null and not bool(resp.get("closed", false)):
+		_household_says(talk, resp, talk.talking if talk.talking != 0 else int(resp.get("npc", 0)), opening)
+		if not ValleyHousehold.of(host)._child(talk.player_slot, talk.talking_key).is_empty():
+			return resp
+	var menu: Array = resp.get("menu", [])
+	if a == null or bool(resp.get("closed", false)) or menu.any(func(m: Dictionary) -> bool: return String(m.get("id", "")).begins_with("family:")) \
+			or not menu.any(func(m: Dictionary) -> bool: return String(m.get("id", "")) == "topic:smalltalk"):      # (a narrower talk has no room for it)
+		return resp
+	var slot := talk.player_slot
+	var row := {}
+	if spouse_key(slot) == talk.talking_key:
+		row = {"id": "family:household", "label": word("household_row")}
+	elif met and free_to_wed(tw.cast, a.r) and (state(slot).get("spouse", {}) as Dictionary).is_empty() and not ValleyHousehold.of(host).mourning(slot):
+		var id := int(ValleyLawLife.of(host).towns_of(host)._known(_store()).get(talk.talking_key, 0))
+		if id == 0 or bool(court_status(slot, id)["ok"]):
+			row = {"id": "family:court", "label": word("court_row") % a.name.get_slice(" ", 0)}
+	if row.is_empty():
+		return resp
+	var m := menu.duplicate()
+	var at := m.size()
+	for i in m.size():
+		var mid := String((m[i] as Dictionary).get("id", ""))
+		if mid == "farewell" or mid.begins_with("attitude:"):
+			at = i
+			break
+	m.insert(at, row)
+	resp["menu"] = m
+	return resp
+
+
+func spouse_key(slot: int) -> String:
+	return String((state(slot).get("spouse", {}) as Dictionary).get("key", ""))
+
+
+## Where the wedding of `slot` is held: {pos, id (0: at home), town}: the green of the town the betrothed lives in.
+func wedding_place(slot: int) -> Dictionary:
+	var sid := int(betrothed(slot).get("town", 0))
+	if sid == 0:
+		return {"pos": green_pos, "id": 0, "town": ""}
+	var sc := SettlementTalk.crowd_of(host)
+	var tw: SettlementCrowd.Town = null
+	for t: SettlementCrowd.Town in (sc.towns if sc != null else []):
+		if int(t.rec.get("settlement_id", 0)) == sid:
+			tw = t
+	if tw == null:
+		return {"pos": Vector3.INF, "id": sid, "town": ""}
+	var c: Vector2 = tw.rec["pos"]
+	return {"pos": _ground(Vector3(c.x, 0.0, c.y)) if tw.live else Vector3(c.x, float(tw.rec.get("ground_y", 0.0)), c.y),
+		"id": int(tw.rec.get("settlement_id", 0)), "town": SettlementServices.place_name(tw.rec)}
 
 
 ## Nobody is asked to walk out with him in the first talk they ever have (AUDIT_6 no. 6): from the second one on. A life
@@ -760,7 +966,7 @@ func _court_menu(slot: int, npc: int) -> Array:
 
 func _household_menu(slot: int) -> Array:
 	var st := state(slot)
-	var m: Array = []
+	var m: Array = ValleyHousehold.of(host).rows(slot, spouse_key(slot))
 	for c_v: Variant in (st.get("children", []) as Array):
 		var c := c_v as Dictionary
 		if String(c["heir_id"]) != String(st.get("designated_heir_id", "")):
@@ -786,26 +992,34 @@ func _resp(talk: ResidentTalk, npc: int, lines: Array, menu: Array, outcome: Str
 	var ls: Array = []
 	for t: String in lines:
 		if t != "":
-			ls.append({"who": npc, "text": t, "kind": "family"})
-	return {"npc": npc, "player": _player_person(talk.player_slot), "speaker": String(_store().call(&"display_name", npc)),
+			ls.append({"who": talk.talking, "text": t, "kind": "family"})
+	return {"npc": talk.talking, "player": talk._player_person(), "speaker": String(_store().call(&"display_name", npc)),
 		"lines": ls, "menu": menu, "closed": false, "outcome": outcome}
 
 
 ## ValleyTalk._scene_choice's hook: the "family:*" rows. {} when not ours.
 func talk_choice(talk: ResidentTalk, choice: String) -> Dictionary:
-	var npc := talk.talking
 	var slot := talk.player_slot
-	if npc == 0 or not choice.begins_with("family:"):
+	if talk.talking == 0 or not choice.begins_with("family:"):
+		return {}
+	var key0 := talk.talking_key if talk.talking_key != "" else _npc_key(talk.talking)
+	var did := ValleyHousehold.of(host).choose(slot, key0, choice.trim_prefix("family:"))
+	if did != "":
+		var of_child := not ValleyHousehold.of(host)._child(slot, key0).is_empty()
+		var after: Array = ValleyHousehold.of(host).rows(slot, key0) + [{"id": "farewell", "label": ScreenWords.w("valley.family.farewell")}] if of_child else _household_menu(slot)
+		return _resp(talk, person_of(talk) if not of_child else talk.talking, [did], after, "household").merged({"grave": of_child}, true)
+	var npc := person_of(talk)
+	if npc == 0:
 		return {}
 	var arg := choice.trim_prefix("family:")
 	if arg == "back":
-		var svc: Object = (_session().deeds.dialogue) if _session() != null else null
-		var pid := _player_person(slot)
-		var c: Dictionary = ResidentTalk.Ctx.build(_store(), npc, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
-		var sess: Dictionary = (svc.get(&"sessions") as Dictionary).get("%d:%d" % [pid, npc], {})
-		return _resp(talk, npc, [], svc.call(&"_menu", pid, npc, c, sess))
+		var svc := talk._service()                 # (the talk's own people: a country town's are not those of the one store)
+		var pid := talk._player_person()
+		var c: Dictionary = ResidentTalk.Ctx.build(talk._store(), talk.talking, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
+		var sess: Dictionary = (svc.get(&"sessions") as Dictionary).get("%d:%d" % [pid, talk.talking], {})
+		return _resp(talk, npc, [], svc.call(&"_menu", pid, talk.talking, c, sess))
 	if arg == "household":
-		return _resp(talk, npc, [household_line(slot), ValleyUpbringing.heir_line(_session(), slot, String(heir_of(slot).get("given_name", "")))], _household_menu(slot))
+		return _resp(talk, npc, [household_line(slot), ValleyHousehold.of(host).where_line(slot), ValleyUpbringing.heir_line(_session(), slot, String(heir_of(slot).get("given_name", "")))], _household_menu(slot))
 	if arg.begins_with("heir:"):
 		var r := submit(slot, &"family_designate_heir", {"heir_id": arg.trim_prefix("heir:")})
 		last_result = r
@@ -892,7 +1106,7 @@ func talk_choice(talk: ResidentTalk, choice: String) -> Dictionary:
 			last_result = {"ok": false, "error": "approval_too_low"}
 			return _resp(talk, npc, [word("refuse_low")], _court_menu(slot, npc), "refused")
 		live2["betrothed_day"] = d
-		lines.append(word("accept_propose"))
+		lines.append(HouseholdDay.word("invite"))
 		last_result = {"ok": true, "betrothed": npc}
 		outcome = "betrothed"
 	return _resp(talk, npc, lines, _court_menu(slot, npc), outcome)
@@ -936,17 +1150,22 @@ func wedding_open(slot: int) -> bool:
 
 
 ## The vows on the green: the sim's marriage, the Person store's spouse bond, the spouse's move, the town's notice.
-func hold_wedding(slot: int) -> Dictionary:
+func hold_wedding(slot: int, treat := false) -> Dictionary:
 	if not wedding_open(slot):
 		return {"ok": false, "error": "not_now"}
+	var hh := ValleyHousehold.of(host)
+	var there := hh.here(slot)
+	var came := hh.guests(slot).duplicate() if not there.is_empty() else []
 	var b := betrothed(slot)
 	var npc := int(b["npc_id"])
+	var wp := wedding_place(slot)
 	var r := submit(slot, &"family_marry", {"npc_id": npc})
 	last_result = r
 	if not bool(r.get("ok", false)):
 		return r
 	var live := _live_state(slot)
 	var sp: Dictionary = live["spouse"]
+	sp["town"] = int(wp["id"])
 	sp["wed_day"] = day()
 	sp["key"] = String(b.get("key", _npc_key(npc)))
 	var store: Object = _store()
@@ -960,10 +1179,17 @@ func hold_wedding(slot: int) -> Dictionary:
 		store.call(&"_touch", "persons", pid)
 	_keep_spouse_home(slot)
 	var name := String(sp.get("name", ""))
-	_notice(slot, "event.Wedding", word("notice_wed") % [String(live.get("full_name", "")), name])
-	_toast(word("toast_wed") % [name, _first(npc), home_label(slot)])
-	_crowd_remark("wedding", green_pos)
-	WorldSound.tell(host, "wedding", green_pos)   # cloud AU: the bells, and people cheer
+	if int(wp["id"]) != 0:
+		_notice(slot, "event.Wedding", word("notice_wed_town") % [String(live.get("full_name", "")), name, String(wp["town"])])
+		if country_house(slot).is_empty():
+			_toast(word("toast_wed_town") % [name, _first(npc), String(wp["town"])])
+		else:
+			_toast(word("toast_wed") % [name, _first(npc), home_label(slot)])      # he has a house there already: they move in
+	else:
+		_notice(slot, "event.Wedding", word("notice_wed") % [String(live.get("full_name", "")), name])
+		_toast(word("toast_wed") % [name, _first(npc), home_label(slot)])
+	hh.wedded(slot, came, treat, int(wp["id"]))
+	WorldSound.tell(host, "wedding", wp["pos"])   # cloud AU: the bells, and people cheer
 	return r
 
 
@@ -1207,6 +1433,8 @@ func _input(event: InputEvent) -> void:
 ## Cloud Z: what this system would answer the interact key with, unless the valley's own pick is nearer (ValleyKeyGate).
 func interact_target(slot: int) -> Dictionary:
 	var t := _own_interact_target(slot)
+	if _looks_past_it_in_the_hall(t):
+		return {}
 	if _goes_to_it_in_the_hall(t):
 		return t
 	if not t.is_empty() and ValleyKeyGate.yields(host, float(t.get("distance_m", 0.0)), String(PACED_AS.get(String(t["kind"]), "")),
@@ -1217,6 +1445,25 @@ func interact_target(slot: int) -> Dictionary:
 	if String(t.get("kind", "")) in ["pet", "stray"] and not planted_hound_first and _waited_for():
 		return {}
 	return t
+
+
+## INTERFACE, 30 December: he looks straight at a guest beside the table (or at any other thing of the hall), and the table lies within the
+## middle of his view: what he looks at has the key, as everywhere (InteractPick 7 and 8), and not the table.
+static var planted_table_first := false      # tests only: the table has it, as it had
+
+
+func _looks_past_it_in_the_hall(t: Dictionary) -> bool:
+	if planted_table_first or not (String(t.get("kind", "")) in ["table", "stage"]) or not (host is LivingValley) or not FlagonDoor.of(host).own_hall():
+		return false
+	var lv := host as LivingValley
+	var at := float((lv.key_use().get("pick", {}) as Dictionary).get("angle_deg", 180.0))
+	return at <= InteractPick.LOOK_DEG and at + InteractPick.SAME_LINE_DEG < _off_look(table_pos if String(t["kind"]) == "table" else stage_pos)
+
+
+func _off_look(at: Vector3) -> float:
+	var to := at - (host as LivingValley).player_actor.global_position
+	var fwd := (host as LivingValley).interact_forward()
+	return absf(rad_to_deg(Vector2(to.x, to.z).angle_to(Vector2(fwd.x, fwd.z)))) if Vector2(to.x, to.z).length() > 0.05 else 0.0
 
 
 ## In the Flagon's own hall the dice and the singer's place stand among full benches: a guest is always nearer, and in the first
@@ -1277,7 +1524,14 @@ func _own_interact_target(slot: int) -> Dictionary:
 	for pk: Variant in pets(slot).keys():
 		cands.append(["pet", String(pk), pet_world_pos(slot, String(pk)), float(sec("pets").get("reach_m", 1.8))])
 	if not betrothed(slot).is_empty() and not AwayTown.is_away(host):   # cloud Y: the wedding is on the home town's green
-		cands.append(["wedding", "", green_pos, float(sec("court").get("green_reach_m", 4.0))])
+		var wp := wedding_place(slot)
+		# On a country town's green stands its well or its cross: he stands before it, and the reach is counted from there.
+		cands.append(["wedding", "", wp["pos"], float(sec("court").get("green_reach_m" if int(wp["id"]) == 0 else "square_reach_m", 4.0))])
+	for cr: Array in ValleyHousehold.of(host).cradles(slot):
+		cands.append(["cradle", String(cr[0]), cr[1], 1.8])
+	var vigil := ValleyHousehold.of(host).vigil_at(slot)
+	if vigil.is_finite():
+		cands.append(["vigil", "", vigil, HouseholdDay.num("death", "country_reach_m")])
 	for c: Array in cands:
 		var at: Vector3 = c[2]
 		var d := Vector2(p.x - at.x, p.z - at.z).length()
@@ -1308,8 +1562,19 @@ func prompt_of(slot: int, t: Dictionary) -> String:
 			return "[@interact] %s" % (word("prompt_stray") % String(_stray(String(t["ref"])).get("label", "")))
 		"pet":
 			return "[@interact] %s" % (word("prompt_pet") % String((pets(slot).get(String(t["ref"]), {}) as Dictionary).get("name", "")))
+		"cradle":
+			return "[@interact] %s" % HouseholdDay.word("look_in", {"child": _child_name(slot, String(t["ref"]))})
+		"vigil":
+			return "[@interact] %s" % HouseholdDay.word("vigil", {"late": HouseholdDay.first(String(ValleyHousehold.of(host).late(slot).get("name", "")))})
 		"wedding":
-			return "[@interact] %s" % word("prompt_wedding")
+			return "[@interact] %s" % (word("prompt_wedding") if int(wedding_place(slot)["id"]) == 0 else word("prompt_wedding_town") % String(wedding_place(slot)["town"]))
+	return ""
+
+
+func _child_name(slot: int, heir_id: String) -> String:
+	for c: Dictionary in state(slot).get("children", []):
+		if String(c["heir_id"]) == heir_id:
+			return String(c["given_name"])
 	return ""
 
 
@@ -1338,7 +1603,14 @@ func try_interact(slot: int) -> bool:
 	_sync_prompt()
 	if t.is_empty() or want != shown:
 		return ours
-	open_card(slot, String(t["kind"]), String(t.get("ref", "")))
+	if String(t["kind"]) == "cradle":
+		ValleyHousehold.of(host).look_in(slot, String(t["ref"]))
+		return true
+	if String(t["kind"]) == "vigil":
+		ValleyHousehold.of(host).stand_vigil(slot)
+		return true
+	var wp := wedding_place(slot) if String(t["kind"]) == "wedding" else {}
+	open_card(slot, String(t["kind"]), String(t.get("ref", "")), wp if int(wp.get("id", 0)) != 0 else {})
 	return true
 
 
@@ -1434,6 +1706,8 @@ func card_choices(slot: int) -> Array:
 				out.append({"id": "follow", "text": word("follow") % nm, "hint": "", "enabled": true})
 		"wedding":
 			out.append({"id": "vows", "text": word("vows"), "hint": "", "enabled": wedding_open(slot)})
+			if not ValleyHousehold.of(host).here(slot).is_empty():
+				out.append(ValleyHousehold.of(host).treat_row(slot))
 	out.append({"id": "leave", "text": word("leave"), "hint": "", "enabled": true})
 	return out
 
@@ -1464,7 +1738,7 @@ func _present(notice: Dictionary) -> void:
 			body = word("pet_body") % [int(round(float(p.get("hunger", 0.0)))), int(round(float(p.get("loyalty", 0.0))))]
 		"wedding":
 			title = word("wedding_title")
-			body = word("wedding_body") % String(betrothed(slot).get("name", ""))
+			body = ValleyHousehold.of(host).wedding_body(slot)
 	_card.present({"title": title, "subtitle": sub, "body": body, "facts": [{"k": ScreenWords.w("valley.companion_life.purse"), "v": VoiceWords.money(coin(slot))}],
 		"notice": notice, "choices": card_choices(slot), "show_hints": true, "realm_material": "forge_iron"})
 
@@ -1517,8 +1791,8 @@ func card_choose(choice_id: String) -> void:
 		set_pet_mode(slot, _card_ref, choice_id)
 		_card.dismiss()
 		return
-	elif choice_id == "vows":
-		var r3 := hold_wedding(slot)
+	elif choice_id in ["vows", "vows_treat"]:
+		var r3 := hold_wedding(slot, choice_id == "vows_treat")
 		_card.dismiss()
 		if not bool(r3.get("ok", false)):
 			_toast(word("not_yet"))

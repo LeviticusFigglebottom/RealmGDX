@@ -173,7 +173,19 @@ func _person_for(cand: Dictionary) -> int:
 		return 0
 	_cur = String(tw.rec["id"])
 	var st := _store()
-	return int(st.call(&"person_by_key", StringName(String(cand.key)))) if st != null else 0
+	var id := int(st.call(&"person_by_key", StringName(String(cand.key)))) if st != null else 0
+	return id if id != 0 or st == null else _born_since(st, tw, String(cand.key))
+
+
+## Lane N: a child of the player's (ValleyHousehold) came to the place after its people had been laid out: it is one of them from now on.
+func _born_since(st: Object, tw: SettlementCrowd.Town, key: String) -> int:
+	for r: Dictionary in tw.cast["residents"]:
+		if String(r["id"]) == key and r.has("of_him"):
+			var id := int(st.call(&"add_person", {"key": key, "name": String(r["name"]), "first": String(r["name"]).get_slice(" ", 0), "role": "role.laborer", "age_band": String(r["age_band"]),
+				"sex": String(r["sex"]), "wealth": 0, "home": st.get(&"venue"), "location": st.get(&"venue")}))
+			st.call(&"advance_ticks", 0)
+			return id
+	return 0
 
 
 ## Opens a talk with a drawn resident by key (tests, captures): the same path as the interact key.
@@ -199,6 +211,8 @@ func _acquaint(npc: int) -> void:
 	var a := crowd().agent(talking_key if talking_key != "" else _resident_key(npc)) if crowd() != null and st != null else null
 	if svc == null or a == null or not (sess is Object) or planted == "stranger":
 		return
+	if host is LivingValley and ValleyFamily.of(host).spouse_key(player_slot) == a.key:      # lane N: his wife, her husband
+		st.call(&"set_rel", npc, _player_person(), 700, 200, E.B_SPOUSE)
 	# By name only those who asked it over a drink, a lesson or a bed; to everybody else he is the wayfarer.
 	var hero := PlayerWords.hero_name(player_slot).get_slice(" ", 0)
 	var named := hero != "" and not PlayerWords.is_internal(hero) and TownMemory.of(sess as Object).has_name(player_slot, _here_sid(), a.name)
@@ -235,6 +249,8 @@ func _decorate(resp_in: Dictionary, opening: bool) -> Dictionary:
 	resp = ValleyHamlets.decorate(host, player_slot, _cur, talking_key, resp, opening)   # cloud MQ: what is going on here
 	resp = WeWeatherLife.talk_row(host, resp)          # cloud WE: they can be asked what the weather will do
 	resp = ValleySchools.decorate(self, resp)          # cloud SK: whoever teaches can be asked to
+	if host is LivingValley:                           # lane N: "Court ...", from the second talk on; "Our family"
+		resp = ValleyFamily.of(host).decorate_country(self, resp, not bool(_service().call(&"is_first_meeting", _player_person(), npc)), opening)
 	if opening and bool(resp.get("grave", false)):     # (the matter's own book says so, and has seen to the greeting: ValleyHamlets.decorate)
 		b["said"]["grave:" + talking_key] = true
 		_keep_back(held, npc, opened, resp["lines"])
@@ -459,6 +475,8 @@ func _scene_choice(choice: String) -> Dictionary:
 		return ValleySchools.talk_choice(self)
 	if choice.begins_with(TownSavedFor.PREFIX):      # cloud W
 		return last_response.duplicate(true).merged({"lines": TownSavedFor.told(host, talking_key).map(func(t: String) -> Dictionary: return {"who": talking, "text": t, "kind": "topic"})}, true)
+	if choice.begins_with("family:"):                  # lane N
+		return ValleyFamily.of(host).talk_choice(self, choice) if host is LivingValley else {}
 	var hm := ValleyHamlets.answer(host, player_slot, _cur, talking_key, choice, last_response)   # cloud MQ
 	if not hm.is_empty():
 		return hm

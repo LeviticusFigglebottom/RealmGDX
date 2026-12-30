@@ -693,8 +693,12 @@ func _let_go() -> void:
 
 
 func _children(g: Dictionary, st: Dictionary, seen: bool) -> void:
-	var kids: Array = st.get("children", []) if seen and not (st.get("spouse", {}) as Dictionary).is_empty() else []
-	if children_within.size() == kids.size():
+	var hh := ValleyHousehold.of(host)
+	var w := ValleyWeave.find(host)
+	var home: bool = seen and w != null and String(hh.house(_slot()).get("lot", "")) == w.lot_id(_slot())
+	var kids: Array = (st.get("children", []) as Array).filter(func(c: Dictionary) -> bool: return hh.child_in(_slot(), c)) if home else []
+	var had := children_within.map(func(c: Dictionary) -> String: return "%s%s" % [c["key"], c["stage"]])
+	if had == kids.map(func(c: Dictionary) -> String: return "%s%s" % [ValleyHousehold.child_key(_slot(), c), hh.stage(c)]):
 		return
 	children_within.clear()
 	if _kids != null:
@@ -703,14 +707,17 @@ func _children(g: Dictionary, st: Dictionary, seen: bool) -> void:
 		var c: Dictionary = kids[i]
 		var at := _stand(g, i + 1)
 		children_within.append({"key": "family_%d_%s" % [_slot(), String(c.get("heir_id", ""))], "name": String(c.get("given_name", "")),
-			"person": int(c.get("person", 0)), "pos": at})
+			"person": int(c.get("person", 0)), "pos": at, "stage": hh.stage(c), "heir": String(c.get("heir_id", ""))})
 		if visuals and StandIns.shown():
 			if _kids == null:
 				_kids = StandIns.new()
 				_kids.name = "HomeChildren"
 				_kids.host = host
 				add_child(_kids)
-			_kids.person("child_%s" % String(c.get("heir_id", "")), {"age_band": &"child", "role": &"commoner"}, at, _yaw_to_door(g, at), &"idle_look")
+			if hh.stage(c) == "cradle":
+				_kids.prop("cradle", at, _yaw_to_door(g, at))
+			else:
+				_kids.person("child_%s" % String(c.get("heir_id", "")), {"age_band": StringName(HouseholdDay.band(hh.stage(c))), "sex": StringName(String(c.get("sex", "m"))), "role": &"commoner"}, at, _yaw_to_door(g, at), &"idle_look")
 
 
 # ------------------------------------------------------------------ the key (ValleyLife's provider "homestead")
@@ -775,6 +782,8 @@ func words_for(ref: String) -> String:
 		"go_out":
 			return word("go_out")
 	if ref.begins_with("child:"):
+		if String(_child(ref.substr(6)).get("stage", "")) == "cradle":
+			return HouseholdDay.word("look_in", {"child": String(_child(ref.substr(6)).get("name", ""))})
 		return ScreenWords.w("hamlet.demo.talk_to", {"nm": String(_child(ref.substr(6)).get("name", ""))})
 	if ref.begins_with("set:"):
 		return word("set_here", {"item": word(ref.substr(4))})
@@ -823,6 +832,9 @@ func use(ref: String) -> bool:
 		var talk := ValleyTalk.of(host)
 		if c.is_empty() or talk.is_open():
 			return false
+		if String(c["stage"]) == "cradle":
+			ValleyHousehold.of(host).look_in(_slot(), String(c["heir"]))
+			return true
 		talk.talking_key = String(c["key"])
 		return not talk.talk_to(int(c["person"])).is_empty()
 	if ref.begins_with("set:"):

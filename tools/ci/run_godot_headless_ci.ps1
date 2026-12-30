@@ -1599,7 +1599,19 @@ $godotSuites = @(
     @{ Name = "test_stairs_walked"; Script = "res://actors/player/tests/test_stairs_walked.gd" },
     # lane N family: courtship, the wedding, children, the heir, pets, dice and the barrel (e2e from New Journey ~8 min).
     @{ Name = "test_n_family_unit"; Script = "res://scenes/valley/n/tests/test_n_family_unit.gd" },
+    @{ Name = "test_n_country_family"; Script = "res://scenes/valley/n/tests/test_n_country_family.gd" },
     @{ Name = "test_n_family_e2e"; Script = "res://scenes/valley/n/tests/test_n_family_e2e.gd" },
+    @{ Name = "test_n_country_family_e2e"; Script = "res://scenes/valley/n/tests/test_n_country_family_e2e.gd" },
+    # lane N, the household: the rules (seconds), then a wedding, a child that grows, supper, a room, an illness and a death by keys (about 15 min a place).
+    @{ Name = "test_n_household"; Script = "res://scenes/valley/n/tests/test_n_household.gd" },
+    @{ Name = "test_n_household_page"; Script = "res://scenes/valley/n/tests/test_n_household_page.gd" },
+    @{ Name = "test_n_household_e2e"; Script = "res://scenes/valley/n/tests/test_n_household_e2e.gd" },
+    @{ Name = "test_n_household_home_e2e"; Script = "res://scenes/valley/n/tests/test_n_household_home_e2e.gd" },
+    # lane N, the wishes of the second month: their rules (1 min), then by keys in a village (house, estate, cart, wood, shop) and the estate in Belorgard (5 to 20 min each).
+    @{ Name = "test_n_wishes"; Script = "res://scenes/valley/n/tests/test_n_wishes.gd" },
+    @{ Name = "test_n_wish_house_e2e"; Script = "res://scenes/valley/n/tests/test_n_wish_house_e2e.gd" },
+    @{ Name = "test_n_wishes_e2e"; Script = "res://scenes/valley/n/tests/test_n_wishes_e2e.gd" },
+    @{ Name = "test_n_estate_home_e2e"; Script = "res://scenes/valley/n/tests/test_n_estate_home_e2e.gd" },
     @{ Name = "test_n_tavern_unit"; Script = "res://scenes/valley/n/tests/test_n_tavern_unit.gd" },
     @{ Name = "test_n_tavern_e2e"; Script = "res://scenes/valley/n/tests/test_n_tavern_e2e.gd" },
     # lane N by role (docs/cloud/n/reach/roles.md): healer, orders, table, barrel, bed in a country town by E and card rows (the suite sets REALM_REGION=1; 5 to 12 min), and the

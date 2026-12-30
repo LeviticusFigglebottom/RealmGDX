@@ -175,6 +175,8 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 			var fits := bool(room.spot(lv, room.frame(lv, String(t["site"])), room.held).get("fits", false))
 			return ValleyHomes.word("prompt_put" if fits else "prompt_no_room", {"the": String(ValleyHomes.piece_def(room.held).get("the", ""))})
 		"child":
+			if String((t["child"] as Dictionary).get("stage", "")) == "cradle":
+				return "[@interact] " + HouseholdDay.word("look_in", {"child": String((t["child"] as Dictionary)["name"])})
 			return "[@interact] " + ScreenWords.w("hamlet.demo.talk_to", {"nm": String((t["child"] as Dictionary)["name"])})
 		_:
 			return ValleyHomes.word("prompt_" + String(t["do"]), {"label": label})
@@ -269,6 +271,9 @@ func _use_inside(lv: Node, h: ValleyHomes, t: Dictionary) -> bool:
 			var talk := ValleyTalk.of(lv)
 			if talk.is_open():
 				return false
+			if String(c.get("stage", "")) == "cradle":      # lane N
+				ValleyHousehold.of(lv).look_in(slot, String(c["heir"]))
+				return true
 			talk.talking_key = String(c["key"])
 			return not talk.talk_to(int(c["person"])).is_empty()
 		_:
@@ -484,6 +489,12 @@ func open_home(lv: Node, bid: int) -> Dictionary:
 		choices.append(_row(h, slot, bid, "evict", ValleyHomes.word("evict", {"lodger": lodger}), ""))
 	if owed > 0:
 		choices.append(_row(h, slot, bid, "pay", ValleyHomes.word("pay_arrears", {"owed": owed}), ""))
+	var estate := ValleyManor.of(h.session).estate_of_house(slot, bid) if ValleyManor.of(h.session) != null else 0
+	if estate != 0:
+		choices.push_front({"id": "home_estate", "text": ValleyHomes.word("estate_books"), "enabled": true, "hint": ValleyHomes.word("estate_books_hint")})
+	else:
+		var no_sale := h.sell_refusal(slot, bid)
+		choices.append({"id": "home_sell", "text": ValleyHomes.word("sell"), "enabled": no_sale == "", "hint": no_sale if no_sale != "" else ValleyHomes.word("sell_hint", {"sum": h.resale_of(slot, bid)})})
 	choices.append({"id": "home_leave", "text": ValleyHomes.word("leave"), "enabled": true, "hint": ""})
 	_card_kind = "home"
 	_card_bid = bid
@@ -648,6 +659,18 @@ func _on_choice(id: String) -> void:
 			r = h.furnish(slot, bid)
 			sync_decor(lv)
 			open_home(lv, bid)
+		"home_estate":
+			close_card()
+			TownDesk.of(lv).open(slot, "deeds")
+			return
+		"home_sell":
+			_show(lv, bid, "sell", ValleyHomes.word("sell"), ValleyHomes.word("sell_body", {"label": String(h.house_by_bid(bid).get("label", "")), "sum": h.resale_of(slot, bid)}), [],
+				[{"id": "home_sell_yes", "text": ValleyHomes.word("sell_yes"), "enabled": true, "hint": ""}])
+			return
+		"home_sell_yes":
+			r = h.sell(slot, bid)
+			close_card()
+			sync_decor(lv)
 		"home_let":
 			r = h.let_room(slot, bid)
 			open_home(lv, bid)

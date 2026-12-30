@@ -16,6 +16,7 @@ const GRID_M := 1.0 / 16.0
 const HOLD_GAP_M := 0.45             # the near edge of a carried piece is this far before him
 const FLOOR_STEP_M := 0.35
 const S := 1.0 / 16.0
+const COUNTRY_M := 60.0              # a town's house is read when he is this near
 
 ## The piece in his arms ("" none) and the house it belongs to.
 var held := ""
@@ -32,6 +33,8 @@ var _leaves: Dictionary = {}         # site -> Node3D
 var _ghost: Node3D = null
 var _ghost_kind := ""
 var _child_bodies: StandIns = null
+var _lay_task := -1                  # a country house's room being read (CountryRoom.lay), and whose
+var _laying: Dictionary = {}
 
 
 # ------------------------------------------------------------------ the house in the world
@@ -46,6 +49,8 @@ func frame(lv: Node, site: String) -> Dictionary:
 		_frames_of = w.get_instance_id()
 	if _frames.has(site):
 		return _frames[site]
+	if site.contains(":"):
+		return _country_frame(lv, w, site)      # a house in a town of the country
 	var h: Dictionary = w.home_inside(site)
 	if h.is_empty():
 		return {}
@@ -56,6 +61,37 @@ func frame(lv: Node, site: String) -> Dictionary:
 			h["side"] = Vector3(-o.z, 0.0, o.x)
 			_frames[site] = h
 			return h
+	return {}
+
+
+## A country house's room (lane N, CountryRoom): read on a worker once its house has grown and he is near; {} until then, and for
+## one without floor behind its door. While it is {} the house answers with its card at the door.
+func _country_frame(lv: Node, w: ValleyWorld, site: String) -> Dictionary:
+	var homes := ValleyHomes.of(lv.get(&"session"))
+	var pc := lv.get(&"player_actor") as Node3D
+	if homes == null or w.region == null or pc == null or not is_instance_valid(pc):
+		return {}
+	var h := homes.house(site)
+	if h.is_empty() or not h.has("rec") or not bool(h["raised"]) \
+			or Vector2(pc.global_position.x, pc.global_position.z).distance_to((h["building"] as Dictionary)["pos"]) > COUNTRY_M:
+		return {}
+	if _lay_task >= 0:
+		if not WorkerThreadPool.is_task_completed(_lay_task):
+			return {}
+		WorkerThreadPool.wait_for_task_completion(_lay_task)
+		_lay_task = -1
+		if int(_laying["world"]) == _frames_of:
+			_frames[String(_laying["site"])] = CountryRoom.frame(_laying["b"], _laying["door"], _laying["room"])
+		_laying = {}
+		return _frames.get(site, {})
+	var kit: Object = w.region.sites_kit
+	var door := SettlementDoors.door_of(h["rec"], h["building"], h["part"], kit)
+	if not is_instance_valid(kit) or not bool(door["walk_in"]):
+		return {}
+	_laying = {"site": site, "b": h["building"], "door": door, "world": _frames_of, "room": {}}
+	var part: Dictionary = h["part"]
+	var into := _laying
+	_lay_task = WorkerThreadPool.add_task(func() -> void: into["room"] = CountryRoom.lay(kit.call(&"prefab", part)), false, "the room of his house")  # l10n: ok (a task's name)
 	return {}
 
 
@@ -73,6 +109,9 @@ static func to_world(f: Dictionary, q: Vector3) -> Vector3:
 static func in_house(f: Dictionary, p: Vector3) -> bool:
 	if f.is_empty():
 		return false
+	if f.has("room"):
+		var q := to_house(f, p)
+		return q.z > 0.2 and absf(q.y) < HomeVisits.FLOOR_H_M and (f["room"] as Rect2).has_point(Vector2(q.x, q.z))
 	var c: Vector2 = f["centre"]
 	var half: Vector2 = f["half"]
 	if to_house(f, p).z > 0.2 and absf(p.x - c.x) < half.x and absf(p.z - c.y) < half.y:
@@ -288,6 +327,20 @@ func _build(lv: Node, site: String, f: Dictionary, rows: Array, sig: String) -> 
 			n.add_child(mi)
 		var size := piece_size(String(r["k"]))
 		n.add_child(_solid(size, Vector3(0.0, size.y * 0.5, 0.0)))
+	for p: Dictionary in f.get("fitted", []):              # the bed and the chest a town's house had none of
+		var own := Node3D.new()
+		own.name = "Own_" + String(p["kind"])
+		g.add_child(own)
+		own.global_transform = Transform3D(Basis(Vector3.UP, float(p["yaw"])), p["pos"])
+		var high := float(CountryRoom.HIGH[String(p["kind"])])
+		own.add_child(_solid(Vector3((p["size"] as Vector2).x, high, (p["size"] as Vector2).y), Vector3(0.0, high * 0.5, 0.0)))
+		if DisplayServer.get_name() != "headless":
+			var m := MeshInstance3D.new()
+			m.mesh = CountryRoom.mesh(String(p["kind"]), p["size"])
+			var ow: Variant = (lv.get(&"world") as ValleyWorld).overworld
+			if ow is Object and (ow as Object).has_method(&"material"):
+				m.material_override = (ow as Object).call(&"material") as Material
+			own.add_child(m)
 
 
 static func _solid(size: Vector3, at: Vector3) -> StaticBody3D:
@@ -381,7 +434,30 @@ func _family(lv: Node, slot: int, f: Dictionary, site: String) -> void:
 		ag.speed_now = 0.0
 		if not r.external_hold.has(ag.eid):
 			r.external_hold[ag.eid] = {"talk": {}}
-	_children(lv, slot, f, st.get("children", []) if lives else [])
+	var hh := ValleyHousehold.of(lv)
+	var near: Array = (st.get("children", []) as Array).filter(func(c: Dictionary) -> bool: return hh.child_in(slot, c)) if lives else []
+	var sc := SettlementTalk.crowd_of(lv)
+	var here := {}                         # a village's own: whoever of them the hour has in this house
+	var sid := int(hh.house(slot).get("sid", 0)) if lives else 0
+	if sc != null and sid != 0 and ValleyHousehold.planted != "behind":
+		var bld := String(hh.house(slot)["building"])
+		near = near.filter(func(c: Dictionary) -> bool: return hh.stage(c) == "cradle")
+		for k2: String in [key] + (st.get("children", []) as Array).map(func(c: Dictionary) -> String: return ValleyHousehold.child_key(slot, c)):
+			if sc.due_in(k2, bld):
+				here[k2] = true
+	for k3: String in _village_in.keys():
+		if not here.has(k3):
+			_village_in.erase(k3)
+			if sc != null:
+				sc.in_room(k3, Vector3.INF)
+	for k4: String in here:
+		if not _village_in.has(k4):
+			_village_in[k4] = _stand_by(lv, f, "hearth", within.values() + _village_in.values())
+		sc.in_room(k4, _village_in[k4], _yaw_to(_village_in[k4], f["door"]))
+	_children(lv, slot, f, near)
+
+
+var _village_in := {}                  # key -> the spot of the room where one of a village's crowd stands
 
 
 ## A free spot on the floor near where one uses the `kind` of the house, and not on it: a body stands there clear of the
@@ -442,12 +518,14 @@ func _behind_the_door(r: ValleyResidents, key: String) -> void:
 
 
 func _children(lv: Node, slot: int, f: Dictionary, rows: Array) -> void:
-	if kids.size() == mini(rows.size(), 3):
+	var hh := ValleyHousehold.of(lv)
+	var now := rows.slice(0, 3).map(func(c: Dictionary) -> String: return ValleyHousehold.child_key(slot, c) + hh.stage(c))
+	if kids.map(func(c: Dictionary) -> String: return String(c["key"]) + String(c["stage"])) == now:
 		return
 	kids.clear()
 	if _child_bodies != null and is_instance_valid(_child_bodies):
 		_child_bodies.clear()
-	var spots: Array = within.values()
+	var spots: Array = within.values() + _village_in.values()
 	var before := spots.size()
 	for _n in mini(rows.size(), 3):
 		spots.append(_stand_by(lv, f, "hearth", spots))
@@ -455,8 +533,11 @@ func _children(lv: Node, slot: int, f: Dictionary, rows: Array) -> void:
 	for i in spots.size():
 		var c: Dictionary = rows[i]
 		kids.append({"key": "family_%d_%s" % [slot, String(c.get("heir_id", ""))], "name": String(c.get("given_name", "")),
-			"person": int(c.get("person", 0)), "pos": spots[i]})
+			"person": int(c.get("person", 0)), "pos": spots[i], "stage": hh.stage(c), "heir": String(c.get("heir_id", ""))})
 		if StandIns.shown():
 			if _child_bodies == null or not is_instance_valid(_child_bodies):
 				_child_bodies = StandIns.make(lv, "HouseChildren")
-			_child_bodies.person("child_%d" % i, {"age_band": &"child", "role": &"commoner"}, spots[i], _yaw_to(spots[i], f["door"]))
+			if hh.stage(c) == "cradle":
+				_child_bodies.prop("cradle", spots[i], _yaw_to(spots[i], f["door"]))
+			else:
+				_child_bodies.person("child_%d" % i, {"age_band": StringName(HouseholdDay.band(hh.stage(c))), "sex": StringName(String(c.get("sex", "m"))), "role": &"commoner"}, spots[i], _yaw_to(spots[i], f["door"]))
