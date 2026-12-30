@@ -6,6 +6,7 @@ extends SceneTree
 ##   LM1  standing, seeing somebody, struck       LM2  walking and running
 ##   LM3  reeling and falling                     LM4  in what he shows when a new part of the fight begins
 ##   LM5  flying and coming down (who flies)      LM6  with a pillar in his hands, in the place that is called his
+##   LM9  on her way down from the ledge she sleeps on (RoostBeast.on_the_way) the dragon passes neither rock nor the sky over the hole
 ##   LM7  every lord with a body has a row in lord_tops.json, and a hall that was asked
 ## The end of the level's volume is a roof too: over a roost hangs its piece of sky there. Walls are not asked.
 ## Planted: in the halls as they were before (LordHalls.planted_low) some lord does not stand upright.
@@ -98,6 +99,40 @@ static func air_of(plan: Dictionary, rings: int) -> Array[PackedFloat32Array]:
 	return out
 
 
+## How far (metres) a body of these heights stands through a roof or the end of the level on its way from the ledge to each place it
+## may come down on; [the worst, where that is]. INF: the level has no ledge.
+static func leap_of(plan: Dictionary, body: String, tall: Array) -> Array:
+	var built := SiteDungeonBuilder.build_level(plan, int(DbBossBook.boss_pack(plan).get("level", 0)))
+	var ledge := RoostBeast.ledge_of(built)
+	if ledge.is_empty():
+		return [INF, "no ledge"]
+	var vol := built.volume as VoxelVolume
+	var sz := vol.get_size()
+	var bed: Vector3 = RoostBeast.bed(ledge, vol, body, 1.0).at
+	var worst := -INF
+	var where := ""
+	var n := 0
+	for to in RoostBeast.landings(ledge):
+		n += 1
+		to.y = maxf(0.0, float(RoostBeast.top_at(vol, Vector3(to.x, float(ledge.y) + 24.0, to.z))))
+		for u: float in [0.0, 0.1, 0.2, 0.3, 0.4, 0.6, 0.8, 1.0]:
+			var at := RoostBeast.on_the_way(bed, to, u)
+			for ring in tall.size():
+				for q in 16:
+					var x := int(at.x + sin(q * TAU / 16.0) * (ring + 0.5) / S)
+					var z := int(at.z + cos(q * TAU / 16.0) * (ring + 0.5) / S)
+					var y := int(at.y) + CHEST
+					if float(tall[ring]) <= 0.0 or x < 0 or z < 0 or x >= sz.x or z >= sz.z or y < sz.y and vol.get_voxel(x, y, z) != 0:
+						continue
+					while y < sz.y and vol.get_voxel(x, y, z) == 0:
+						y += 1
+					var through := float(tall[ring]) + GAP_M - (float(y) - at.y) * S
+					if through > worst:
+						worst = through
+						where = "landing %d, %.0f of a hundred of the way, %d m from her middle, %s" % [n, u * 100.0, ring, "the sky" if y >= sz.y else "rock"]
+	return [worst, where]
+
+
 ## The share of those places where a body of these heights has air.
 static func share(air: Array[PackedFloat32Array], tall: Array) -> float:
 	var n := 0
@@ -175,6 +210,11 @@ func _run() -> void:
 					if (tops[body] as Dictionary).has(posture):
 						var s := share(air, tops[body][posture])
 						_ok(row[0], s >= MOST, "%s %s in %s tier %d: air for it on %.0f of a hundred of the floor (%d places)" % [body, posture, kind, jobs[j][1], floorf(s * 100.0), air.size()])
+	for j in jobs.size():
+		for body: String in lords[jobs[j][0]]:
+			if (tops[body] as Dictionary).has("flies"):
+				var w := leap_of(plans[j], body, tops[body]["flies"])
+				_ok("LM9", float(w[0]) <= 0.0, "%s in %s tier %d comes down from her ledge: %.1f m through it at the worst (%s)" % [body, jobs[j][0], jobs[j][1], w[0], w[1]])
 	_called(tops, knobs, only)
 	if only.is_empty():
 		var bodies := tops.keys()
