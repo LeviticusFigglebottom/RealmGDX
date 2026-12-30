@@ -654,7 +654,7 @@ func _tell_stroke(st: String, read: String, striker := 0) -> void:
 ## read. rec.tell: "heavy", "sweep", "gaze", a named stroke's id, or "" for a plain blow; it changes when a stroke turns.
 func _shape(rec: Dictionary, w: Dictionary) -> void:
 	rec["tell"] = String(w.get("shown", "")) if String(w.get("shown", "")) != "" else (String(w.stroke) if String(w.stroke) != "" else String(w.sig))
-	rec["deal_k"] = float(w.deal_k)
+	rec["deal_k"] = float(w.deal_k) * (float(event.H.get("plain_k", 1.0)) if event != null and String(w.sig) == "" and String(w.stroke) == "" else 1.0)      # (a hall may weigh his plain blow)
 	rec["guard_break_blow"] = bool(w.guard_break)
 	rec["parry_reel_k"] = float(w.parry_reel_k)
 	rec["blow_cone_deg"] = float(w.cone_deg)
