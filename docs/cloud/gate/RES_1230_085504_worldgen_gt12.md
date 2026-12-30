@@ -1,8 +1,10 @@
-# Result 1230_085504_worldgen_gt12 (part, 3 to come, by GT12, 09:38 UTC)
+# Result 1230_085504_worldgen_gt12 (part, 3 to come, by GT12, 09:40 UTC)
 - branch: claude/prod-country-b11 @ a304b32025; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
 - **18 pass, 4 not, 3 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 9
 
-**GT12 holds: test_river_fall, test_village_ground, test_region_callers.again.** What is not named here or below is free.
+**GT12 holds: test_river_fall, test_village_ground, test_region_callers.on_A_a73f4df0.** What is not named here or below is free.
+
+**This request was replaced at 09:02 UTC by 1230_090204_worldgen (7d0542febb: one commit more, two typed comparisons in the tools' list of op_lint).** I saw that only at 09:42. All rows here ran on a304b32025; the lane says that points 3 and 5 stay good. Nothing more is begun here.
 
 **Point 2, the old journeys: nothing differs.** 20,397 sums on A, all of them there on B with the same value, seeds 1 and 6, numbers 0, 1 and 2. B has 56 more, only the new keys `own_houses` and `shape` of its hamlets, as the lane expects.
 **Point 1, test_every_script_loads: red, one file, a test:** `world/nature/tests/test_falls_rim.gd:50` calls `_lips()` with 7 arguments where 8 are wanted. No script of the game is named. Until that is mended test_falls_rim (point 3) cannot load. Not repeated: a parse error stays.
@@ -62,6 +64,9 @@ B: DONE s6 r2: 3 places, 87 sites, 15 pages, 1914 sums
 
 **test_rock_bars RW9: green on ba0d5da3aa** (RES_1230_034024_slopes-head_gt11), red on the join. The good halves hold (no rock on the road, no cart met, the man walks 56 of 56 m). What fails is the plant: looked for beside the road, rock is found at 0 places. So either the join's country has the road nearest a steep side somewhere else, where no rock stands beside it, or that rock is no longer laid; test_rock_in_country, green here, speaks against the second.
 **zz_falls_rim_repaired is green:** with the one word at line 50 test_falls_rim passes on the join.
+
+**test_region_callers (285 of 340 points in the reach's water told wrong): SLOPES'.** Green on A a73f4df0, red on ba0d5da3aa (both GT11b, RES_1230_090204_worldgen_gt11b). Not repeated.
+test_rock_bars RW9 red again alone, the same numbers. The rooms' fitting: test_homes_inside green; test_culture_halls green.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | beside at start |
 |---|---|---|---|---|---|---|
