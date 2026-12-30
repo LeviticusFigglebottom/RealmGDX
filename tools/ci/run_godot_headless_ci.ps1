@@ -369,10 +369,14 @@ $godotSuites = @(
         @{ Name = "test_w_road_days_live"; Script = "res://tests/w_travel/test_w_road_days_live.gd" },
         @{ Name = "test_w_day_enough_live"; Script = "res://tests/w_travel/test_w_day_enough_live.gd" },
         @{ Name = "test_w_day_enough_winter_live"; Script = "res://tests/w_travel/test_w_day_enough_winter_live.gd" },
+        @{ Name = "test_w_saved_for_live"; Script = "res://tests/w_travel/test_w_saved_for_live.gd" },
         @{ Name = "test_w_trading_days_live"; Script = "res://tests/w_travel/test_w_trading_days_live.gd" },
         @{ Name = "test_road_ways"; Script = "res://world/region/tests/test_road_ways.gd" },
         @{ Name = "test_w_far_haggle_live"; Script = "res://tests/w_travel/test_w_far_haggle_live.gd" },
         @{ Name = "test_w_stall_row"; Script = "res://tests/w_travel/test_w_stall_row.gd" },
+        @{ Name = "test_w_coin_ends_live"; Script = "res://tests/w_travel/test_w_coin_ends_live.gd" },
+        @{ Name = "test_w_one_price"; Script = "res://tests/w_travel/test_w_one_price.gd" },
+        @{ Name = "test_w_road_post_pays"; Script = "res://tests/w_travel/test_w_road_post_pays.gd" },
         @{ Name = "test_w_prices_move"; Script = "res://tests/w_travel/test_w_prices_move.gd" },
         @{ Name = "test_w_duties_live"; Script = "res://tests/w_travel/test_w_duties_live.gd" },
     @{ Name = "test_w_travel_live"; Script = "res://tests/w_travel/test_w_travel_live.gd" },
@@ -412,6 +416,7 @@ $godotSuites = @(
     @{ Name = "test_w_want_behind"; Script = "res://tests/w_travel/test_w_want_behind.gd" },
     @{ Name = "test_w_collector_live"; Script = "res://tests/w_travel/test_w_collector_live.gd" },
     @{ Name = "test_w_own_trade_live"; Script = "res://tests/w_travel/test_w_own_trade_live.gd" },
+    @{ Name = "test_w_own_pitch_live"; Script = "res://tests/w_travel/test_w_own_pitch_live.gd" },
     @{ Name = "test_w_fix_ruler_live"; Script = "res://tests/w_ruler/test_w_fix_ruler_live.gd" },
     @{ Name = "test_release_dev_gate"; Script = "res://tests/slice_ws1/test_release_dev_gate.gd" },
     # WS11: the exported-EXE flow probe (title -> New Journey -> valley -> save -> Continue), walked headless.
@@ -993,6 +998,7 @@ $godotSuites = @(
     # Cloud CT, A110: the fair's rules (the four days, the rare things, the butts' and the ring's odds), pure.
     @{ Name = "test_town_fair"; Script = "res://world/townlife/tests/test_town_fair.gd" },
     @{ Name = "test_town_niches"; Script = "res://world/settlement/tests/test_town_niches.gd" },
+    @{ Name = "test_saved_for"; Script = "res://world/townlife/tests/test_saved_for.gd" },
     @{ Name = "test_road_days"; Script = "res://world/settlement/tests/test_road_days.gd" },
     @{ Name = "test_land_worth"; Script = "res://world/settlement/tests/test_land_worth.gd" },
     # Cloud CT, A51: the election day's rules (the days, the roll, who wins, once per election, the chair), pure.
@@ -1998,6 +2004,7 @@ if ($Profile -eq "full") {
         @{ Name = "test_valley_life"; Script = "res://ai/tests/test_valley_life.gd" },
         @{ Name = "test_overhaul_p6b_live_combat"; Script = "res://scenes/valley/tests/test_overhaul_p6b_live_combat.gd" },
         @{ Name = "test_valley_soak"; Script = "res://ai/tests/test_valley_soak.gd" },
+        @{ Name = "test_room_sight"; Script = "res://ai/tests/test_room_sight.gd" },
         # WS8: the live valley's dungeon combat hooks (boots the whole valley, about two minutes on Linux).
         @{ Name = "test_living_valley_integrated"; Script = "res://scenes/valley/tests/test_living_valley_integrated.gd" },
         @{ Name = "test_ws8_valley_dungeon_combat"; Script = "res://scenes/valley/tests/test_ws8_valley_dungeon_combat.gd" },

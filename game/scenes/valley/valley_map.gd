@@ -495,10 +495,12 @@ func sync_from_chronicle(chronicle: Object, structure_states: Dictionary = {}) -
 				var pr := float(gd.get("price", 1.0))
 				var bnd := String(gd.get("band", "fair"))
 				var rt := float(gd.get("index_ratio", 1.0))
-				if place_lands.has(sid):   # cloud CT: a country place by its land
+				if not place_lands.is_empty():   # cloud CT: a country place by its land; cloud W: the home by its neighbours'
+					var was := rt
 					rt = LandWorth.place_ratio(self, sid, tid, rt)
-					pr = float(gd.get("base", 1.0)) * rt
-					bnd = LandWorth.band(rt)
+					if place_lands.has(sid) or rt != was:
+						pr = float(gd.get("base", 1.0)) * rt
+						bnd = LandWorth.band(rt)
 				prices_map[tid] = {
 					"price": pr,
 					"index_ratio": rt,

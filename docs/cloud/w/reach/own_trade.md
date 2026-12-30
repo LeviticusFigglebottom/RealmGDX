@@ -63,3 +63,23 @@ New Journey -> The Open World, seed 11, about 10:00.
 - The buying page of one's own shop still sells to its owner at the common price.
 - With the region off only Belorgard's seven businesses and the one frontage can be had.
 - A caravan of one's own is missing everywhere.
+
+## 6. A stall of his own on the square, by the week (30 December, the lead's order for the second month)
+**Why:** the leased shop asks a keeper's friendship and about 112 copper down, a founded one about 400. A newcomer could have neither. Now the same card that lets a frontage ("Rent a frontage to open a business of your own", at the
+town hall, else at the general shop) begins with a stall on the square: two weeks' rent down, then the rent out of the till.
+
+| | Where it stands in `own.json` `pitch` |
+| --- | --- |
+| 12, 18, 28 or 40 a week by the town's wealth, two weeks down (36 in Belorgard) | `rent_by_wealth`, `down_weeks` |
+| general goods, cookshop, tailor, bakery; one stall to a town and owner | `kinds` |
+| sells six tenths of what a shop with a door does; with nobody hired behind it, less than half of that again | `custom_bp`, `staff.none_bp` |
+| the rent missed two weeks running: the place goes to another, and he is told | `late_max` |
+| what a week leaves after rent, wage and levy: 14 to 47 in a village (`test_town_own_trade`) | under an honest day's 75 |
+
+- **In Belorgard** it stands by the market cross, where a founded stall would; **in a place of the country** on a free spot of the square beside those of the long carts, its counter to the middle. His hired hand stands behind it in its hours.
+- All the rest is the owned shop's: prices, hands, the rival, the storeroom (what he carries home from a trading round sells over its counter), thieves, the week's book, F5 and F9.
+- **For PR and MQ, second month:** `TownOwnTrade.pitch_in(rec, sid)` is the stall's business id in a town ("" for none), `TownOwnTrade.pitch_terms(wealth)["down"]` the price the wish waits for, `late` of its entry the weeks the rent is owed.
+- **For X:** nothing of the guilds is asked yet. If a guild member's stall should pay less, `pitch_terms` is the one place.
+- **Proof:** `test_w_own_pitch_live` (New Journey, seed 11, by keys: taken, manned, saved, three weeks, given up; in a country place where he is set down; lost by the rent), `test_town_own_trade` (a stall that sells like four shops is planted).
+- **Room:** all 57 places of eighteen countries (six peoples, seeds 1 to 3) have a free spot for it.
+- **To look at (PC):** the stall by the cross and the one on a country square, by day with the hand behind it and at night without; not seen on a card.

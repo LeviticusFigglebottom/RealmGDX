@@ -18,6 +18,10 @@
   "town": [["general_shop"], ["inn"], ["smith"], ["apothecary", "hospital"], ["temple"], ["guard_tower"], ["stable"], ["gaol"], ["courthouse"]]
  },
  "wealth_names": ["poor", "common", "well_off", "rich"],
+ "lord": {
+  "doc": "Cloud W (docs/cloud/w/COIN_FINDINGS.md): what one lord takes out of all the houses of a town together in one day, in copper (goods at their usual price), by the town's wealth 0 to 3. An honest day's work is 75.",
+  "a_day": [30, 50, 75, 110]
+ },
  "friend": {
   "max": 100,
   "min": -100,
@@ -123,6 +127,7 @@
   "takes_until": "Lasts until {until}.",
   "hint_shut": "Not while the door is barred.",
   "hint_done": "Done for today.",
+  "hint_dues": "You have had out of this town what it will bear in a day.",
   "from_dusk": "Come back for this from {from}.",
   "bed_by_day": "Beds are let from dusk ({from}).",
   "bed_wanted": "No bed here while the watch is after you.",

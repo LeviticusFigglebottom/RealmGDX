@@ -182,6 +182,8 @@ static func _act_hint(a: Dictionary, why: String, no_bed_now: String) -> String:
 		return String(TownModel.break_in().get("watched_hint", ""))
 	if why == "shut":
 		return TownCatalog.word("hint_shut")
+	if why == "dues":
+		return TownCatalog.word("hint_dues")
 	if why == "done_today":
 		return TownCatalog.word("hint_done")
 	if why == "short":
@@ -1031,7 +1033,29 @@ func settle(lv: Node, b: Dictionary) -> Dictionary:
 func act_ctx(lv: Node, b: Dictionary, st: Dictionary) -> Dictionary:
 	var slot := _slot(lv)
 	return {"open": is_open_now(lv, b), "friend": int(st.get("friend", 0)), "rank": rank_of(lv), "day": today(lv), "done": st.get("done", {}), "money": money_of(lv.get(&"session"), slot),
-		"crises": crises_at(lv, String(b["sid"])), "no_bed": no_bed(lv), "minute": _minute(lv), "blessed": TownBlessing.had_now(lv), "watched": _watched(lv, slot), "own": _owns(lv, slot, b)}
+		"crises": crises_at(lv, String(b["sid"])), "no_bed": no_bed(lv), "minute": _minute(lv), "blessed": TownBlessing.had_now(lv), "watched": _watched(lv, slot), "own": _owns(lv, slot, b),
+		"dues_spent": dues_left(lv, slot, b) <= 0}
+
+
+## Cloud W (COIN_FINDINGS 2): what a town still bears of its lord today, in copper: all its houses together, by its wealth (town_life.json
+## `lord.a_day`). One round of the tills was worth a fortnight's wages, in every town, every day.
+func dues_left(lv: Node, slot: int, b: Dictionary) -> int:
+	var by: Array = (TownCatalog.top().get("lord", {}) as Dictionary).get("a_day", [])
+	if by.is_empty():
+		return 1 << 30
+	var d: Dictionary = _dues(lv, slot).get(String(b["sid"]), {})
+	return int(by[clampi(int(b.get("wealth", 1)), 0, by.size() - 1)]) - (int(d.get("cp", 0)) if int(d.get("day", -1)) == today(lv) else 0)
+
+
+func _dues(lv: Node, slot: int) -> Dictionary:
+	return TownLifeLog.of(lv.get(&"session")).part(slot, "dues")
+
+
+func _take_dues(lv: Node, slot: int, b: Dictionary, cp: int) -> void:
+	var left := dues_left(lv, slot, b)
+	var by: Array = (TownCatalog.top().get("lord", {}) as Dictionary).get("a_day", [])
+	if not by.is_empty():
+		_dues(lv, slot)[String(b["sid"])] = {"day": today(lv), "cp": int(by[clampi(int(b.get("wealth", 1)), 0, by.size() - 1)]) - left + cp}
 
 
 func do_act(lv: Node, b: Dictionary, aid: String) -> Dictionary:
@@ -1069,6 +1093,10 @@ func do_act(lv: Node, b: Dictionary, aid: String) -> Dictionary:
 	if went:         # the work's hours first: what it leaves (a buff's hours, the morning's words) begins when it is done
 		_pass_time(lv, TownModel.minutes_of(act, _minute(lv)))
 	var applied := apply_effects(lv, b, st, res.get("effects", []) as Array)
+	if role == "lord":
+		for g: Dictionary in applied:
+			if String(g["key"]) == "good":      # a sack or a ring taken in his name is a due as well
+				_take_dues(lv, slot, b, int(ValleySurfaces.BASE_PRICES.get(StringName(String(g["value"][0])), 10)) * int(g["value"][1]))
 	TownLifeLog.of(s).set_biz(slot, String(b["bid"]), st)
 	var text := String(res.get("text", ""))
 	for a: Dictionary in applied:
@@ -1176,7 +1204,8 @@ func apply_effects(lv: Node, b: Dictionary, st: Dictionary, effs: Array) -> Arra
 			"debt":
 				st["debt"] = int(st.get("debt", 0)) + int(v)
 			"till_take":
-				var take := roundi(float(int(st.get("till", 0))) * clampf(float(v), 0.0, 1.0))
+				var take := mini(roundi(float(int(st.get("till", 0))) * clampf(float(v), 0.0, 1.0)), maxi(0, dues_left(lv, slot, b)))
+				_take_dues(lv, slot, b, take)
 				st["till"] = int(st.get("till", 0)) - take
 				pay(lv, take)
 			"steal":

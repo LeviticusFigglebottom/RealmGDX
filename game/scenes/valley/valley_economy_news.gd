@@ -253,7 +253,7 @@ func price_reasons(settlement_id: int) -> Dictionary:
 			var own := session.trade_flow.cause(settlement_id, tid, pct, float(g.get("demand", 0.0)))
 			cause = own if own != "" else cause
 		if cause == "":      # cloud W (spec G059): what the dear good is short of
-			var want := want_behind(raw.get("goods", []), tid)
+			var want := want_behind(board.get("goods", []), tid)
 			var stalls := ValleyRoadTravel.cfg("stalls")
 			if want == tid:
 				cause = String(stalls.get("want_self", ""))
@@ -988,7 +988,7 @@ func news_text(ev: Dictionary) -> String:
 		var raw: Dictionary = _ch().call(&"view").call(&"prices", place)
 		for g: Dictionary in raw.get("goods", []):
 			if String(g.get("theme_id", "")) == good:
-				ratio = float(g.get("index_ratio", 1.0))
+				ratio = LandWorth.place_ratio(session, place, good, float(g.get("index_ratio", 1.0)))      # cloud W: as many times as the copper beside it says
 				break
 		nums = ScreenWords.w("valley.economy_news.times_a_fair", {"label": label, "cp": VoiceWords.money(int(rs["cp"])), "ratio": "%.1f" % [ratio], "money": VoiceWords.money(fair)})
 		# (A jump the valley saw before its last look, a deed's, is not "since yesterday": only a rise is quoted then.)
