@@ -434,10 +434,11 @@ func open_board() -> Dictionary:
 	var s := _session()
 	var bd := _board()
 	var rows: Array = bd.notices(player_slot)
-	ValleyPleas.saw(s, player_slot, rows.slice(0, 5))    # cloud MQ: what he read here and leaves, somebody tells him the end of
+	var shown: Array = bd.on_card(player_slot, rows)
+	ValleyPleas.saw(s, player_slot, shown)    # cloud MQ: what he read here and leaves, somebody tells him the end of
 	var choices: Array = []
 	var facts: Array = []
-	for n: Dictionary in rows.slice(0, 5):
+	for n: Dictionary in shown:
 		var clock := String(n.clock)
 		if clock != "":
 			clock = clock.left(1).to_upper() + clock.substr(1) + ". "      # under the button with the offer: the button is the work's name
