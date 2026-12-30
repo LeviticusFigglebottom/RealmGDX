@@ -35,9 +35,27 @@ Planted, and seen: a journey in which nobody tells him, one in which nobody come
 - A town built as a cross is entered from beyond its own radius: there he was told nothing. Now the way in counts as its ground.
 - The court in number 5 opened in the town hall, not in the seat's own hall. Cured in batch 12 itself (20492503f6).
 
+## Nine quarrels, each from what is true in the place (branch `claude/cloud-ct-governor`)
+
+| Quarrel | Only where | Good answer |
+| --- | --- | --- |
+| the hedge | the two live within 40 m of each other | yes |
+| the ladder with a rung missing | a mill stands | yes |
+| the goat's bell | the place lives by its fields, its orchard or its beasts | yes |
+| boots in the soup | a river runs by it | yes |
+| the cow from next door | it has a neighbour, named | yes |
+| a neighbour's ware under its own name | it has a ware of its own, named, and a neighbour | yes |
+| the bank that was cut when the river rose | a river | **no** |
+| the free place at the custom | it keeps a custom (told in the custom's own words) | **no** |
+| who walks for the bread | it has no bakery | **no** |
+
+One hearing in three is one of the last three, where the place has one. Whatever he says there, somebody is the poorer for it: his name gains one point, not two
+or three, and nobody thanks him much. Each place remembers its own; the journey counts how often each was heard.
+Not walked by keys: one of the three hard ones; the choice of them is proved in the pure suite, and the card is the same.
+
 ## Limits
 
-- Three quarrels, one a week in each place: a player who seeks out every small capital hears one again.
+- Nine quarrels (the lead, 30 December, 19:00 UTC), one a week in each place. None comes again before every other one that is true there has been heard.
 - People take an hour or more of the game to come; a player who arrives at ten sharp finds the ruler with one or two.
 - In siege, plague and fire nobody is heard. A realm without a ruler has no hearing, only the notice.
 - In today's country the hall is whichever house the court is in: town hall or watch house. A seat that looks like one comes with number 5.
