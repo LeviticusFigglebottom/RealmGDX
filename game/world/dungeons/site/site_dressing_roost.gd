@@ -16,6 +16,7 @@ const LEDGE_IN := 14.0           # it stands out over the floor by this ...
 const LEDGE_DEEP := 84.0         # ... and goes back into the rock by this
 const LEDGE_HALF := 0.62         # half its arc, radians either side of the back
 const LEDGE_AIR := 104
+const LIES_HALF := 148             # so far to either side of the middle of the ledge (9 m)
 const BOULDER_OUT := 1.55        # a boulder reaches this many times its half width from its middle, corners and all
 
 
@@ -103,6 +104,8 @@ static func carve(b: RefCounted, rm: Dictionary) -> void:
 				var top: int = fy + LEDGE_Y - int(5.0 * VoxelVolume.value_noise(float(x) / 9.0, float(z) / 9.0, 67))
 				var deep: float = clampf((d - wall) / maxf(1.0, LEDGE_DEEP * ledge), 0.0, 1.0)
 				var over: int = top + int(float(LEDGE_AIR) * sqrt(maxf(0.0, 1.0 - deep * deep)) * lerpf(0.5, 1.0, ledge))
+				if high > 0 and absi(x - c.x) < LIES_HALF and deep < 0.75:      # (she lies there 16 m long and 6 m high: full air over all of her, and only behind it does it fall; new journeys)
+					over = top + LEDGE_AIR
 				if d < wall:
 					# it is thinner towards its edge: a lip, hollow under it, not a drum
 					var under: int = top - 10 - int((d - (wall - LEDGE_IN)) * 1.6) if high == 0 else fy

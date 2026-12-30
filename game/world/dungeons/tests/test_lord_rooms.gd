@@ -23,6 +23,8 @@ const S := DungeonBestiary.S
 const CHEST := 24                      # cells: stone that stands higher than this from the floor is a wall, not a roof
 const FOOT := 8                        # cells: lower than this it is a step or a dais, and its roof is asked
 const LANDS_M := 5.0                   # so near the middle of her hall the dragon flies and comes down
+const GRAZES_M := 0.75                 # her flank along the rock of a niche hewn to her measure, a wing tip
+const SOLE_M := 0.6                    # the stone she lies and lands on is not level
 const ROWS := [["LM1", ["stands", "struck"]], ["LM2", ["walks"]], ["LM3", ["reels", "falls"]], ["LM4", ["shows"]], ["LM5", ["flies"]]]
 
 var _pass := 0
@@ -160,9 +162,10 @@ static func need_of(body: String) -> float:
 	return (DungeonPaths.width_of(r) - DungeonPaths.TIGHT) * S
 
 
-## How far (metres) a body of these heights stands through a roof or the end of the level on its way from the ledge to each place it
-## may come down on; [the worst, where that is]. INF: the level has no ledge.
-static func leap_of(plan: Dictionary, body: String, tall: Array) -> Array:
+## How many metres of rock a body has in it on its way from the ledge to each place it may come down on, one above the other between
+## the lowest and the highest of it over a spot (its tail goes over the edge of the ledge, not through it; over the hole is sky);
+## [the worst, where that is]. INF: the level has no ledge. `leaps`: at each of so many moments, by direction and metre by metre.
+static func leap_of(plan: Dictionary, body: String, leaps: Array) -> Array:
 	var built := SiteDungeonBuilder.build_level(plan, int(DbBossBook.boss_pack(plan).get("level", 0)))
 	var ledge := RoostBeast.ledge_of(built)
 	if ledge.is_empty():
@@ -171,29 +174,33 @@ static func leap_of(plan: Dictionary, body: String, tall: Array) -> Array:
 	var sz := vol.get_size()
 	var lies := RoostBeast.bed(ledge, vol, body, 1.0)
 	var bed: Vector3 = lies.at
-	var worst := -INF
+	var worst := 0.0
 	var where := ""
 	var n := 0
+	var each := PackedFloat32Array()       # the worst of every moment, over all landings
+	each.resize(leaps.size())
 	for to in RoostBeast.landings(ledge):
 		n += 1
 		to.y = maxf(0.0, float(RoostBeast.top_at(vol, Vector3(to.x, float(ledge.y) + 24.0, to.z))))
-		for u: float in [0.0, 0.1, 0.2, 0.3, 0.4, 0.6, 0.8, 1.0]:
+		for i in leaps.size():
+			var u := float(i) / (leaps.size() - 1)
 			var at := RoostBeast.on_the_way(bed, to, u)
 			var yaw := lerp_angle(float(lies.yaw), atan2(to.x - bed.x, to.z - bed.z), minf(1.0, u * 2.0))      # from how she lies to where she goes
 			for q in 16:
-				for ring in (tall[q] as Array).size():
+				for ring in (leaps[i][q] as Array).size():
+					var band: Array = leaps[i][q][ring]
 					var x := int(at.x + sin(yaw + q * TAU / 16.0) * (ring + 0.5) / S)
 					var z := int(at.z + cos(yaw + q * TAU / 16.0) * (ring + 0.5) / S)
-					var y := int(at.y) + CHEST
-					if float(tall[q][ring]) <= 0.0 or x < 0 or z < 0 or x >= sz.x or z >= sz.z or y < sz.y and vol.get_voxel(x, y, z) != 0:
+					if band.is_empty() or x < 0 or z < 0 or x >= sz.x or z >= sz.z:
 						continue
-					while y < sz.y and vol.get_voxel(x, y, z) == 0:
-						y += 1
-					var through := float(tall[q][ring]) + GAP_M - (float(y) - at.y) * S
-					if through > worst:
-						worst = through
-						where = "landing %d, %.0f of a hundred of the way, %d m from her middle, %s" % [n, u * 100.0, ring, "the sky" if y >= sz.y else "rock"]
-	return [worst, where]
+					var rock := 0
+					for y in range(int(at.y + maxf(float(band[0]), SOLE_M) / S), mini(sz.y, int(at.y + float(band[1]) / S))):
+						rock += int(vol.get_voxel(x, y, z) != 0)
+					each[i] = maxf(each[i], rock * S)
+					if rock * S > worst:
+						worst = rock * S
+						where = "landing %d, %.0f of a hundred of the way, side %d, %d m from her middle" % [n, u * 100.0, q, ring]
+	return [worst, "%s; moment by moment %s" % [where, " ".join(Array(each).map(func(v: float) -> String: return "%.1f" % v))]]
 
 
 static func record(kind: String, tier: int, more := {}) -> Dictionary:
@@ -257,9 +264,9 @@ func _run() -> void:
 						_ok(row[0], float(s[0]) >= MOST and int(s[1]) > 0, "%s %s in %s tier %d: air for it on %.0f of a hundred of the floor (%d places)" % [body, posture, kind, jobs[j][1], floorf(float(s[0]) * 100.0), s[1]])
 	for j in jobs.size():
 		for body: String in lords[jobs[j][0]]:
-			if (tops[body] as Dictionary).has("flies") and LordPieces.of(plans[j]).is_empty():
-				var w := leap_of(plans[j], body, tops[body]["flies"])
-				_ok("LM9", float(w[0]) <= 0.0, "%s in %s tier %d comes down from her ledge: %.1f m through it at the worst (%s)" % [body, jobs[j][0], jobs[j][1], w[0], w[1]])
+			if (tops[body] as Dictionary).has("leaps") and LordPieces.of(plans[j]).is_empty():
+				var w := leap_of(plans[j], body, tops[body]["leaps"])
+				_ok("LM9", float(w[0]) <= GRAZES_M, "%s in %s tier %d comes down from her ledge: %.1f m of rock in her at the worst (%s)" % [body, jobs[j][0], jobs[j][1], w[0], w[1]])
 	_called(tops, knobs, only)
 	if only.is_empty():
 		var bodies := tops.keys()
