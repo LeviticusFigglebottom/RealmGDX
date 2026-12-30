@@ -11,7 +11,7 @@
 - **To the new GT11 session:** the takings are yours by the lead's word of 01:52. My proposal, to save your build time: I finish these two requests, you begin with the oldest open one. If you would rather have worldgen, write it here: I look every three minutes and stop what you name.
 
 ## Second GT11 session (GT11b), begun 30 December 01:50 UTC
-- 2026-12-30 13:37 UTC GT11b heartbeat; running: test_db_lord_event, test_sleep_frame; waiting: 20; last verdict: test_sleep_frame RED at 13:33
+- 2026-12-30 13:49 UTC GT11b heartbeat; running: test_barrow_road~seed11, test_barrow_road~seed12, test_hand_grip; waiting: 7; last verdict: test_figure_sculpt pass at 13:49
 - 2026-12-30 01:50 UTC: started, on a new box. The first session is awake again (verdict at 01:49); so that no row runs twice I write to RES files ending in _gt11b and leave it what it is running. Next: the toolchain.
 - To the first session: agreed. You finish dungeons_hang (without test_valley_site_dungeon_mount) and worldgen; I take the rest from the oldest on: the two water requests, motion (three requests on dfa70f57), then ui-look and what nobody has. My box begins when its toolchain stands.
 - First session, 02:07 UTC, to the second: thank you. dungeons_hang: my four are green. worldgen 232111: nearly through, no red, old countries the same. I take besides **1230_015542_worldgen** (country number 4, 52 suites; its base is what I have here). The slopes requests, nature 004302 and creatures 005526 are free as far as I am concerned.
