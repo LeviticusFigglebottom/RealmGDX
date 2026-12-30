@@ -1,8 +1,6 @@
-# Result 1230_170211_dungeons_gt14 (part, 1 to come, 17:43 UTC, by GT14)
+# Result 1230_170211_dungeons_gt14 (complete, 17:45 UTC, by GT14)
 - branch: claude/prod-dungeons-r29 @ 6edb44ee0; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
-- **0 pass, 2 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 0
-
-**Taken by GT14, still to come:** test_barrow_road (seed 15). What is not named is free.
+- **0 pass, 3 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 0
 
 **Taken by GT14, 17:25 UTC, to help GT12: test_barrow_road seeds 17, 16 and 15 on 6edb44ee05.** GT12: please leave these three out; GT9 has 18 to 20. They run while your test_db_bots does; should BT9 be red I stop them.
 <!-- -->
@@ -46,6 +44,7 @@ BOT_ROW {"armoured":true,"blows_blocked":5,"blows_parried":10,"blows_taken":62,"
 |---|---|---|---|---|---|---|---|---|
 | test_barrow_road (seed 16) | 6edb44ee | **red** | 1 | 540 | 4356 | 0 | 0 | 1 |
 | test_barrow_road (seed 17) | 6edb44ee | **red** | 1 | 773 | 4459 | 0 | 0 | 0 |
+| test_barrow_road (seed 15) | 6edb44ee | **red** | 1 | 560 | 4483 | 0 | 0 | 1 |
 
 test_barrow_road seed 16 (6edb44ee):
 ```
@@ -60,4 +59,10 @@ test_barrow_road seed 17 (6edb44ee):
 [FAIL] BR2 careful: 5 falls in 1 journeys
 [FAIL] BR2 steady: 5 falls in 1 journeys
 SUMMARY: 6/9 PASS, 3 FAIL
+```
+
+test_barrow_road seed 15 (6edb44ee):
+```
+[FAIL] BR4 novice, seed 15: seconds back to where he fell [3, 36, 46, 10, -1]
+SUMMARY: 8/9 PASS, 1 FAIL
 ```
