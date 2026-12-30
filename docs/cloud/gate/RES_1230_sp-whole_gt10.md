@@ -1,6 +1,6 @@
 # Result 1230_sp-whole_gt10 (part, 29 to come, by GT10)
 - branch: claude/lead-r29-build @ e7710a3f; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **7 suites green, 1 red at the first run, 29 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **7 suites green, 2 red at the first run, 29 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 **Taken by GT10, 18:02 UTC, whole: SP's part 5 of 6** (inbox, 18:05 UTC), 36 suites on claude/lead-r29-build e7710a3ffb (d972e8f90c with baked caches), in SP's order, each once; a red once more. Requests go before it. None of the 36 was found green on d972e8f90c on the hub, so all run.
 
@@ -10,6 +10,7 @@
 | test_hungry_night | e7710a3f | pass | 388 | 5.1 | 0 |
 | test_siege_own_town | e7710a3f | **FAIL** rc=1 | 552 | 5.0 | 0 |
 | test_we_fire_journey | e7710a3f | pass | 229 | 4.8 | 0 |
+| test_sk_magic_knobs_live | e7710a3f | **FAIL** rc=1 | 195 | 4.8 | 0 |
 | test_awareness_eye | e7710a3f | pass | 104 | 4.6 | 0 |
 | test_crime_seen | e7710a3f | pass | 229 | 4.7 | 0 |
 | test_journey_rules_page | e7710a3f | pass | 165 | 4.8 | 0 |
@@ -19,4 +20,11 @@
 ```
 FAIL [FALL] the charge stood when the town was stormed, and the town has fallen  (charges 1, after 576 hours, owner 360287970189639681)
 FAIL [FALL] a week under its new lord: remembered still, thought the less of, and the standing with the town as lost  (standing town 0 -> -139, realm 0 -> -163; 11 of 13 know, 11 think ill, opinions -140 -> -736, said ''; charges [], bounty 0, warrant {  })
+```
+
+**test_sk_magic_knobs_live** @ e7710a3f (rc=1, 195 s)
+```
+FAIL KL2 beside the teacher it is written, for ink and time  [met true book 1 coin 205 -> 199, 29 minutes, said 'Flame Palm is written. Ready it with Tab.']
+FAIL KL3 where there is no magic nothing teaches it and nothing answers  [[] { "ok": false, "matter": false, "substance": "heat", "form": "touch", "display_name": "Pyre Palm", "site": "", "why": "no magic here" }]
+sk_magic_knobs_live: 4 checks, 2 failed
 ```
