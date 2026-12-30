@@ -1,8 +1,14 @@
-# Result 1230_030319_weapons-port3b_gt12 (part, 11 to come, by GT12, 03:47 UTC)
+# Result 1230_030319_weapons-port3b_gt12 (part, 10 to come, by GT12, 03:47 UTC)
 - branch: claude/prod-weapons-port-1229 @ 9bdfbfcab7; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
-- **8 pass, 3 not, 11 to come**; SCRIPT ERROR lines: 30; leak or orphan lines: 1
+- **8 pass, 3 not, 10 to come**; SCRIPT ERROR lines: 30; leak or orphan lines: 1
 
-**GT12 holds: test_site_break, test_ws8b_species_hooks, test_tree_felling, test_ws8c_lurk_lock, test_person_foe, test_vault_fight, test_vault_journey, test_db_boss_duels, test_db_boss_answers.again, test_shut_door.again, test_valley_under_fire.again.** What is not named here or below is free.
+**GT12 holds: test_site_break, test_ws8b_species_hooks, test_tree_felling, test_ws8c_lurk_lock, test_person_foe, test_vault_fight, test_vault_journey, test_db_boss_duels, test_shut_door.again, test_valley_under_fire.again.** What is not named here or below is free.
+
+**test_db_boss_answers: the test's fault, and its green rows say nothing.** Line 340 writes a job into `site_dungeons._pending` by hand without `plan`; `prefetch` (valley_site_dungeons.gd:306) now asks `is_same(jobs[lv].plan, site.plan)` and breaks off. No boss is ever set up (BA0: 0 bosses, 0 kinds of blow), so the other six rows pass over nothing. Cure: give that job `plan` = the very same dictionary as the site's. Not repeated.
+
+**test_shut_door: breaks off in SD1.** `sd.state(slot)` has no `built` (test line 94, called from 178) and the keeper of that slot's beasts is freed (179): the place was unmounted between `_place` and the count. Then it hangs; ended by the clock of the runner. Once more alone, waiting. Why the slot is let go I have not looked into.
+
+**test_site_break** on the older commit with the cures: SB9 "the lock says that it is the key it wants" red twice, "nine blows of a great axe do nothing" red once and green once.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | beside at start |
 |---|---|---|---|---|---|---|
