@@ -1,10 +1,12 @@
-# Result 1230_idle_z-r29-full_gt9 (part, 44 to come, by GT9)
+# Result 1230_idle_z-r29-full_gt9 (part, 43 to come, by GT9)
 - branch: claude/cloud-z-r29 @ fe6863b6; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **2 pass, 1 red, 44 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **2 pass, 1 red, 43 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **Nobody asked for this; any request goes before it.** On claude/cloud-z-r29 fe6863b680: first GT9's two new reds of the core round (test_db_bosses_e2e BE5, test_n_water_e2e: cured or not?), then of what the profile `full` has beyond `core` (420 suites, by the alphabet) **rows 276 to 318, which stood on nobody's page.** Rows 319 to 360 (test_stall_manned to test_ui_reskin) and 235 (test_player_screens) are free still. A red runs once more, then on 86ae59887d.
 
 **Taken by GT9, 06:24 UTC:** test_db_bosses_e2e, test_n_water_e2e, test_rng, test_road_encounters_integrated, test_roadside, test_royal_apiaries_integrated, test_royal_armoury_integrated, test_royal_assize_integrated, test_royal_banquets_integrated, test_royal_icehouses_integrated, test_royal_menagerie_integrated, test_royal_mint_integrated, test_saddle_fight, test_said_gestures, test_saltworks_fishery_integrated, test_save_behind_play, test_save_long_war, test_save_memory, test_sculptor_foundry_integrated, test_settle_drain, test_settlement_animals, test_settlement_build, test_settlement_dress, test_settlement_looks, test_settlement_placement, test_settlement_places, test_settlement_planner, test_settlement_reasons, test_settlement_services, test_settlement_tiers, test_shipwreck_salvage_integrated, test_shipyards_armada_integrated, test_shoulder_attach, test_shoulder_closed, test_shut_leaf, test_siege_fortifications_integrated, test_siege_journey, test_signal_relay_integrated, test_site_dungeon_plan, test_site_dungeon_story, test_site_ladders, test_skirts, test_soles, test_soundscape_integrated, test_stables_falconry_integrated.
+
+- **test_db_bosses_e2e BE5: NOT cured on fe6863b680.** Same row, same cause (valley_hud.gd `_toast_waits` cuts the newest line when four wait; proved in RES_1229_222413_lead-core_gt9; INBOX_LEAD row V58): after a boss falls the player is not told what he left. Not repeated here: red on every commit since 6cde8006, green on 86ae59887d.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
