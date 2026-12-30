@@ -15,6 +15,18 @@ class Land extends RegionBiomeLook:
 		return {"meadow": 1.0, "fen": 1.0}
 
 
+class Works extends ValleyWorks:
+	var door := Door.new()
+
+	func _door_node(_key: String) -> WorksDoor:
+		return door
+
+
+class Door extends WorksDoor:
+	func toggle() -> void:
+		is_open = not is_open
+
+
 func _initialize() -> void:
 	_run.call_deferred()
 
@@ -41,19 +53,29 @@ func _run() -> void:
 	var asked := towns._here_ms
 	we._warm_at[0] = lv.play_ms()
 	we._warm[0] = 0.77
-	HandBars.knocks["a door"] = int(HandBars.clock_ms)
+	HandBars.clock_ms = 5000.0
+	HandBars._lane[HandBars.cell(Vector2.ZERO)] = "a door"
+	HandBars.knock(Vector2.ZERO, Vector2.ZERO)
+	var works := Works.new()
 	OS.delay_msec(1300)                       # the machine's clock runs on, nothing is played
 	var paused := lv._carry_weather_biome(land, Vector3.ZERO, "fen")
 	towns.here()
 	_ok("PC2", asked == 10000 and towns._here_ms == asked, "nothing played: the town is not looked up again (%d, %d)" % [asked, towns._here_ms])
 	_ok("PC3", is_equal_approx(ValleyWeRoads.insulation_of(lv, 0), 0.77), "nothing played: his clothes are not read again")
-	_ok("PC4", int(HandBars.clock_ms) - int(HandBars.knocks["a door"]) == 0, "nothing played: the knock is as fresh as it was")
+	works._doors()
+	_ok("PC4", works.door.is_open, "nothing played: the knock is as fresh as it was, and the door opens")
+	HandBars.clock_ms += 60000.0
+	works._doors()
+	_ok("PC4", not works.door.is_open and HandBars.knocks.is_empty(), "a minute played: the door is to again")
 	lv._play_s += 0.5
 	var played := lv._carry_weather_biome(land, Vector3.ZERO, "fen")
 	_ok("PC1", paused == "meadow" and played == "fen", "nothing played: still %s; half a second played: %s" % [paused, played])
 	towns.here()
 	_ok("PC2", towns._here_ms == 10500, "half a second played: the town is looked up again")
 	HandBars.knocks.clear()
+	HandBars._lane.clear()
+	works.door.free()
+	works.free()
 	lv.free()
 	print("PLAY CLOCK: %d failed" % fails)
 	quit(mini(fails, 1))
