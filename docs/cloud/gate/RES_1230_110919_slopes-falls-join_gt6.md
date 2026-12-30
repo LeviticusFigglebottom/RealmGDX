@@ -1,1 +1,10 @@
-taken by GT6, 2026-12-30 11:10 UTC
+# Result 1230_110919_slopes-falls-join_gt6 (part, 7 to come, by GT6)
+- branch: claude/prod-slopes-falls @ 91fdc23b; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
+- **0 pass, 0 red, 7 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+
+taken by GT6: suites test_home_plants, test_falls_footing, test_falls_rim, test_swim_and_needs, test_leap_out, test_kept_ground, test_valley_ground, 11:10 UTC. **What is not named here is free.**
+
+| suite | commit | verdict | s | peak GB | SCRIPT ERROR |
+|---|---|---|---|---|---|
+
+
