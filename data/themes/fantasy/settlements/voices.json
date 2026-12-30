@@ -1,7 +1,7 @@
 {
  "format": "realm-settlement-voices",
  "schema_version": 1,
- "doc": "What one person of a country town says as a talk opens (game/world/settlement/settlement_voice.gd): by age, calling, house, hour, weather and the town's own matter. who: age bands; job: role or calling (a word or a list); working: has a place of work; when: morning (before 9), evening (from 18), wet; past, saw: only where that happened (see past), said by those who were old enough then (saw) or by those who were not; {ago} how long since; shop: the kinds of shop it may name (town_life kinds), any without; matter: only while the town has that crisis (town_life.json crisis_order). A row is used only where each of its {tokens} is known: {mate} somebody of the same house, {folkn} how many live there, {home}, {age}, {work}, {place}, {centre}, {doors}, {goods}, {shop} {keeper} {shopdir}, {near} {neardir}, {wild} {wilddir} {wildfar}. Rows that name a shop, a neighbour town or a wild place are the ones that send him somewhere: at least see_share of what is said in a day is such a row, and while the town has a matter at least matter_share is of it. pride_share: how much of a day's talk may be of what the town is proud of, or of a neighbour's pride (towns/prides.json `say`, `near`), each line to him once. remember: what somebody says first to a player they have had to do with (TownMemory): kind; least, most: how many times; days: how long ago; tokens {what}, {n}, {ago}, {place}, {mate}. greet: how they say good day when the usual greeting has been heard in this place today. robbed: answered says whether he has paid or sat for it. loss: a theft nobody was named for, {what} the shop or stall. afar, road: a theft in another town, {what} its name. sore: over the counter from one he robbed and never made it good to. night: whether the loss happened by night. unanswered: from one who saw a deed the watch has stopped asking about, and he never paid for.",
+ "doc": "What one person of a country town says as a talk opens (game/world/settlement/settlement_voice.gd): by age, calling, house, hour, weather and the town's own matter. who: age bands; job: role or calling (a word or a list); working: has a place of work; when: morning (before 9), evening (from 18), wet; past, saw: only where that happened (see past), said by those who were old enough then (saw) or by those who were not; {ago} how long since; shop: the kinds of shop it may name (town_life kinds), any without; matter: only while the town has that crisis (town_life.json crisis_order). A row is used only where each of its {tokens} is known: {mate} somebody of the same house, {folkn} how many live there, {home}, {age}, {work}, {place}, {centre}, {doors}, {goods}, {shop} {keeper} {shopdir}, {near} {neardir}, {wild} {wilddir} {wildfar}. Rows that name a shop, a neighbour town or a wild place are the ones that send him somewhere: at least see_share of what is said in a day is such a row, and while the town has a matter at least matter_share is of it. pride_share: how much of a day's talk may be of what the town is proud of, or of a neighbour's pride (towns/prides.json `say`, `near`), each line to him once. remember: what somebody says first to a player they have had to do with (TownMemory): kind; least, most: how many times; days: how long ago; tokens {what}, {n}, {ago}, {place}, {mate}, {you} (his name, where they have asked it). greet: how they say good day when the usual greeting has been heard in this place today; new: only to one they have never had to do with. {burnt}: the house that burns today; fresh_share: matter_share on the day a matter comes over the place. robbed: answered says whether he has paid or sat for it. loss: a theft nobody was named for, {what} the shop or stall. afar, road: a theft in another town, {what} its name. sore: over the counter from one he robbed and never made it good to. night: whether the loss happened by night. unanswered: from one who saw a deed the watch has stopped asking about, and he never paid for.",
  "far": [
   [
    250,
@@ -878,6 +878,115 @@
    "matter": "fire"
   },
   {
+   "t": "It's {burnt}. You can see the smoke from anywhere, and you came and asked. Good. Have you two hands?",
+   "who": [
+    "adult"
+   ],
+   "matter": "fire"
+  },
+  {
+   "t": "They were handing things out of the windows at {burnt}. Somebody handed out the cat. The cat went back in.",
+   "who": [
+    "youth",
+    "adult"
+   ],
+   "matter": "fire"
+  },
+  {
+   "t": "{burnt_c}! I was past there this morning and it was a house.",
+   "who": [
+    "youth",
+    "adult"
+   ],
+   "matter": "fire"
+  },
+  {
+   "t": "I've soaked our own roof, and I'll soak it again. {burnt_c} is not so far off as I'd like.",
+   "who": [
+    "adult"
+   ],
+   "matter": "fire"
+  },
+  {
+   "t": "I knew who built {burnt}. He said it would see us all out.",
+   "who": [
+    "elder"
+   ],
+   "matter": "fire"
+  },
+  {
+   "t": "{burnt_c} is on fire! I saw it before {mate} did.",
+   "who": [
+    "child"
+   ],
+   "matter": "fire"
+  },
+  {
+   "t": "There'll be a bed for them tonight, the ones from {burnt}. Nobody has asked yet. Nobody has to.",
+   "who": [
+    "adult",
+    "elder"
+   ],
+   "matter": "fire"
+  },
+  {
+   "t": "I ran for a bucket and came back with a jug. It's all in the one well now.",
+   "who": [
+    "youth"
+   ],
+   "matter": "fire"
+  },
+  {
+   "t": "My arms are a foot longer than they were. Buckets. It's always buckets.",
+   "who": [
+    "adult"
+   ],
+   "matter": "fire"
+  },
+  {
+   "t": "Everybody's asking whose lamp it was. I've looked at mine four times.",
+   "who": [
+    "adult"
+   ],
+   "matter": "fire"
+  },
+  {
+   "t": "If you smell smoke, it's me. It's all of us.",
+   "who": [
+    "adult",
+    "youth"
+   ],
+   "matter": "fire"
+  },
+  {
+   "t": "We had a line from the water to the wall before anybody gave an order. I was proud, for about as long as it took to look up.",
+   "who": [
+    "adult"
+   ],
+   "matter": "fire"
+  },
+  {
+   "t": "That's the third I've seen in {place}. They get no smaller.",
+   "who": [
+    "elder"
+   ],
+   "matter": "fire"
+  },
+  {
+   "t": "I was on the roof with a wet sack. Me! {mate} saw it, you can ask.",
+   "who": [
+    "youth"
+   ],
+   "matter": "fire"
+  },
+  {
+   "t": "My eyes hurt and I'm not crying. It's the smoke.",
+   "who": [
+    "child"
+   ],
+   "matter": "fire"
+  },
+  {
    "t": "I carried buckets! {mate} said I was in the way, but I carried buckets.",
    "who": [
     "child"
@@ -1114,6 +1223,7 @@
  "see_share": 0.4,
  "pride_share": 0.25,
  "matter_share": 0.3,
+ "fresh_share": 1.0,
  "matter_first": ["siege"],
  "matter_share_first": 0.6,
  "past": {
@@ -1248,6 +1358,106 @@
     "youth",
     "adult",
     "elder"
+   ]
+  },
+  {
+   "kind": "drank",
+   "t": "{you}! I said I'd know you again, and there you are.",
+   "days": [
+    0,
+    40
+   ],
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "kind": "drank",
+   "t": "It's {you}, isn't it? I've been saying it to myself so I'd have it ready.",
+   "days": [
+    0,
+    40
+   ],
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "kind": "drank",
+   "t": "There's the hand that stood us the drink. Mine's empty, but I only mention it.",
+   "days": [
+    0,
+    0
+   ],
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "kind": "drank",
+   "t": "Still here? Good. I've told two people already that I know you.",
+   "days": [
+    0,
+    0
+   ],
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "kind": "drank",
+   "t": "You again, and welcome. I'd get up, but I drank your health and it went to my knees.",
+   "days": [
+    0,
+    0
+   ],
+   "who": [
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "kind": "drank",
+   "t": "Ah, it's you. We were just being nice about you.",
+   "days": [
+    0,
+    0
+   ],
+   "who": [
+    "youth",
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "kind": "drank",
+   "t": "I know that step. It comes with a round behind it.",
+   "days": [
+    0,
+    0
+   ],
+   "who": [
+    "adult",
+    "elder"
+   ]
+  },
+  {
+   "kind": "drank",
+   "t": "You're the one from the table! Nobody buys me a drink. They buy round me.",
+   "days": [
+    0,
+    0
+   ],
+   "who": [
+    "youth"
    ]
   },
   {
@@ -1799,6 +2009,7 @@
    ]
   },
   {
+   "new": true,
    "t": "Hello! Who are you?",
    "who": [
     "child"
@@ -1811,6 +2022,7 @@
    ]
   },
   {
+   "new": true,
    "t": "Are you from the road?",
    "who": [
     "child"
@@ -1871,18 +2083,21 @@
    ]
   },
   {
+   "new": true,
    "t": "Hey. You're new.",
    "who": [
     "youth"
    ]
   },
   {
+   "new": true,
    "t": "Hello there. Lost, or just passing?",
    "who": [
     "youth"
    ]
   },
   {
+   "new": true,
    "t": "All right? Nobody ever stops here.",
    "who": [
     "youth"
@@ -1895,18 +2110,21 @@
    ]
   },
   {
+   "new": true,
    "t": "You've come a way, by the look of your boots.",
    "who": [
     "youth"
    ]
   },
   {
+   "new": true,
    "t": "Hello. If you're looking for somebody, it isn't me.",
    "who": [
     "youth"
    ]
   },
   {
+   "new": true,
    "t": "What's the road like? Is it true about the inns?",
    "who": [
     "youth"
@@ -1919,12 +2137,14 @@
    ]
   },
   {
+   "new": true,
    "t": "Don't tell me. You want directions.",
    "who": [
     "youth"
    ]
   },
   {
+   "new": true,
    "t": "Hello. Is that how they wear it where you're from?",
    "who": [
     "youth"
@@ -1937,6 +2157,7 @@
    ]
   },
   {
+   "new": true,
    "t": "Road keep you, traveller. What do you need?",
    "who": [
     "adult"
@@ -1955,18 +2176,21 @@
    ]
   },
   {
+   "new": true,
    "t": "You're welcome in {place}, if you wipe your feet.",
    "who": [
     "adult"
    ]
   },
   {
+   "new": true,
    "t": "Hello, stranger. Stand where I can see you. There, that's friendly.",
    "who": [
     "adult"
    ]
   },
   {
+   "new": true,
    "t": "Good day. If you're selling, no. If you're buying, sit.",
    "who": [
     "adult"
@@ -1985,6 +2209,7 @@
    ]
   },
   {
+   "new": true,
    "t": "Good day. I was just saying we never see anyone.",
    "who": [
     "adult"
@@ -2009,6 +2234,7 @@
    ]
   },
   {
+   "new": true,
    "t": "Hello. You've a travelling face.",
    "who": [
     "adult"
@@ -2051,6 +2277,7 @@
    ]
   },
   {
+   "new": true,
    "t": "Ah. A new face. I'd nearly finished with the old ones.",
    "who": [
     "elder"
@@ -2069,6 +2296,7 @@
    ]
   },
   {
+   "new": true,
    "t": "Bless you for stopping. Most don't.",
    "who": [
     "elder"
@@ -2087,12 +2315,14 @@
    ]
   },
   {
+   "new": true,
    "t": "Good day. Let me look at you. No, I don't know you either.",
    "who": [
     "elder"
    ]
   },
   {
+   "new": true,
    "t": "You've your mother's eyes. I don't know your mother. It's a thing one says.",
    "who": [
     "elder"
