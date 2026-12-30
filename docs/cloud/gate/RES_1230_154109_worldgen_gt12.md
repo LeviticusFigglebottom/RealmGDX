@@ -1,6 +1,30 @@
-# Result 1230_154109_worldgen_gt12 (part, 6 to come, by GT12, 15:51 UTC)
+# Result 1230_154109_worldgen_gt12 (part, 6 to come, by GT12, 16:05 UTC)
 - branch: claude/prod-worldgen-four-try2 @ f32e8a6fbc; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
-- **0 pass, 0 not, 6 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **0 pass, 1 not, 6 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
-**GT12 holds: test_biome_looks, test_hamlet_book, test_map_rim, test_place_signs, test_player_words, test_quarter_edge_places.** What is not named here or below is free.
+**GT12 holds: test_hamlet_book, test_map_rim, test_place_signs, test_player_words, test_quarter_edge_places, test_biome_looks.again.** What is not named here or below is free.
 
+| suite | commit | verdict | s | peak GB | SCRIPT ERROR | beside at start |
+|---|---|---|---|---|---|---|
+| test_biome_looks | f32e8a6f | **FAIL** rc=1 | 273 | 3.2 | 0 | 2 |
+
+**test_biome_looks** @ f32e8a6f (rc=1, 273 s)
+```
+     seed 1 biomes ["alpine", "birch_hills", "blossom_vale", "deepwood", "fungal_forest", "highland_moor", "karst", "laurel_forest", "necropolis_plain", "pine_upland", "taiga", "temperate_meadow"], extent [P: (-4352.0, -4352.0), S: (8704.0, 8704.0)]
+     map 2176 x 2176 texels at 4.0 m, start (main thread) 11.2 ms, worker build 39689 ms
+FAIL the map builds on workers in 39689 ms
+     border blossom_vale -> highland_moor at (38, 539): change 0.272, 10-90 % width 70 m, biggest 1 m step 3 %, worst step back 2 %, patchy metres 50, a third land 0.00
+     border temperate_meadow -> blossom_vale at (-507, 695): change 0.134, 10-90 % width 49 m, biggest 1 m step 9 %, worst step back 8 %, patchy metres 18, a third land 0.00
+     border birch_hills -> pine_upland at (-486, 119): change 0.250, 10-90 % width 18 m, biggest 1 m step 7 %, worst step back 5 %, patchy metres 10, a third land 0.00
+     border birch_hills -> pine_upland at (-520, -257): change 0.263, 10-90 % width 111 m, biggest 1 m step 4 %, worst step back 3 %, patchy metres 66, a third land 0.00
+     border birch_hills -> pine_upland at (-376, -862): change 0.263, 10-90 % width 68 m, biggest 1 m step 11 %, worst step back 18 %, patchy metres 49, a third land 0.00
+     border highland_moor -> alpine at (752, -495): change 0.188, 10-90 % width 81 m, biggest 1 m step 3 %, worst step back 7 %, patchy metres 47, a third land 0.00
+FAIL every border changes colour over >= 20 m ([10, 14, 15, 16, 17, 18, 22, 25, 33, 34, 36, 37, 41, 41, 43, 45, 45, 47, 48, 48, 49, 49, 49, 50, 52, 52, 54, 58, 61, 63, 64, 66, 68, 70, 71, 73, 78, 79, 79, 80, 81, 82, 83, 90, 104, 105, 107, 108, 111, 113, 119, 120, 120, 122])
+     border highland_moor -> pine_upland at (551, -363): change 0.171, 10-90 % width 33 m, biggest 1 m step 3 %, worst step back 1 %, patchy metres 27, a third land 0.00
+     border fen -> deepwood at (457, 54): change 0.159, 10-90 % width 37 m, biggest 1 m step 3 %, worst step back 18 %, patchy metres 41, a third land 0.00
+     at (900.0, 0.0, -700.0): { "biome": "alpine", "weights": { "alpine": 1.0 }, "sky_tint": "#6aa8f0", "light_tint": "#f8f8ff", "fog_color": "#d8e0e8", "fog_density": 0.0003 }
+     ambience { "biome": "alpine", "day": { "cowbells": 1.0, "wind": 1.0, "marmot_whistle": 1.0 }, "night": { "wind_howl": 1.0, "ice_crack": 1.0 }, "music": { "alphorn": 1.0, "choir_bright": 1.0 }, "tags": { "majestic": 1.0, "open": 1.0 } }
+     fauna { "critters": { "marmot": 1.0, "alpine_salamander": 1.0 }, "game": { "ibex": 1.0, "chamois": 1.0 }, "birds": { "chough": 1.0, "golden_eagle": 1.0, "lammergeier": 1.0 } }
+     weather { "fronts": { "clear": 0.34782608695652, "cloudy": 0.26086956521739, "drizzle": 0.08695652173913, "rain": 0.17391304347826, "downpour": 0.04347826086957, "storm": 0.08695652173913 }, "specials": [{ "id": "whiteout", "weight": 0.4, "biome": "alpine" }, { "id": "alpenglow", "weight": 0.5, "biome": "alpine" }] }
+FAIL: 354 passed, 2 failed
+```
