@@ -30,7 +30,7 @@ GT5 is a test runner: no game code of its own. Every verdict is in `gate/RES_<re
 
 **(e) Who waits for me**: nobody.
 
-Heartbeat: 2026-12-30 16:07 UTC; running: test_first_evening_hall test_n_rv_words_e2e; 8 jobs queued or running
+Heartbeat: 2026-12-30 16:21 UTC; running: nothing; 1 jobs queued or running
 
 ## HANDOFF 25 December (pause, the owner's word)
 Written 20:35 UTC, brought up to date 22:07 UTC; GT5 has stopped, nothing is running or claimed. The next session starts from docs/cloud/STATE_1225.md. GT5 is a test runner: it owns no game code and has no unfinished work of its own. Every verdict of the day is in `gate/RES_<request>_gt5.md`; the reasons behind the reds are under "Notes" there and, in the order they were found, in the Log below.
@@ -421,3 +421,4 @@ Not GT5's any more: the nine suites of `1223_181003_nature` (GT3). Open and uncl
 - 2026-12-30 13:35 UTC: 1230_131428_perf-wake6_gt5: **test_sleep_frame SF1/SF1b: OLD, by chance, not of this commit.** Red here with 0xa4780baddcf317ef against 0x467ae27a7a4bd623; GT4 has the very same two hashes on 86ae5988 and on 6cde8006, there in either order (RES_1229_222413_lead-core), and GT8 has it red on 86ae5988 and green on a second run of perf-wake1. The section named is PLYR/0/road_life here and with GT8, spell_craft with GT4: a night's sleep ends in one of two states. It runs once more here.
 - 2026-12-30 15:10 UTC: 1230_145935_slopes-own2_gt5: test_own_ground: nothing new. The 73 red rows are the census (64 kinds lay earth, 10 water, 35 a bank), the same sums as on 35d0f674; GT6 compared the kinds by name with 8fa131d5 on this very commit and finds the same 73. Not run again.
 - 2026-12-30 15:21 UTC: 1230_145935_slopes-own2_gt5: test_place_bodies: the same two rows as GT6, so not by chance. PB2 waterhole, seed 2: it is the walls that are over the row's bound, 24,730 against 24,000 (near 59,126 of 140,000 and far 5,006 of 14,000 are well inside). PB16: GT6 has it in words. It runs once on 86ae5988 to see whether either is older than this branch.
+- 2026-12-30 16:07 UTC: 1230_160158_motion_gt5: test_bow_draw_pose: not run: green on 053dda5f5, nothing that reaches it changed. 
