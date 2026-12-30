@@ -4,6 +4,26 @@
 
 Taken by GT6, 13:35 UTC: **test_barrow_road seeds 11 and 12**, which nobody else has. The rest is GT11s.
 
+<!--falls-->
+
+**The falls, out of the BOT_ROWs** (whole rows below):
+
+| seed | skill | minutes | posts | fall at_s | room | by | lord | up_hp | back_s |
+|---|---|---|---|---|---|---|---|---|---|
+| 11 | steady | 8.5 | 2 | none | | | | | |
+| 11 | steady | 8.5 | 2 | notes: brought flanged_mace for the dwellers' weakness | | | | | |
+| 11 | careful | 13.3 | 8 | 626 | L0R06 | Skeleton:40% | True | 0.85 | 28 |
+| 11 | careful | 13.3 | 8 | 671 | L0R06 | Hrodgar the Ring-Giver:53% | True | 0.85 | 28 |
+| 11 | careful | 13.3 | 8 | 718 | L0R06 | Hrodgar the Ring-Giver:59% | True | 0.85 | 28 |
+| 11 | careful | 13.3 | 8 | 758 | L0R06 | Hrodgar the Ring-Giver:53%, Skeleton:100% | True | 0.85 | 28 |
+| 11 | careful | 13.3 | 8 | 800 | L0R06 | Hrodgar the Ring-Giver:53% | True | 0.85 | - |
+| 11 | novice | 13.1 | 1 | 123 | L1R04 | Skeleton:8% | False | 0.85 | 36 |
+| 11 | novice | 13.1 | 1 | 263 | L1R07 | Skeleton:87% | False | 0.85 | 50 |
+| 11 | novice | 13.1 | 1 | 398 | L1R08 | Skeleton:50%, Skeleton:67% | False | 0.85 | 58 |
+| 11 | novice | 13.1 | 1 | 761 | L0R06 | Hrodgar the Ring-Giver:44%, Skeleton:100% | True | 0.85 | 10 |
+| 11 | novice | 13.1 | 1 | 787 | L0R06 | Hrodgar the Ring-Giver:51% | True | 0.85 | - |
+| 11 | novice | 13.1 | 1 | notes: refused: L0 key:lock1 (the_mechanism_holds_it) from L0R05 | | | | | |
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_barrow_road -- --seeds=11 --skills=steady,careful,novice | 9f2ddb4d | **FAIL** rc=1 | 651 | 4.5 | 0 |
