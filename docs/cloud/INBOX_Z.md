@@ -2588,3 +2588,10 @@ From INTERFACE, not urgent, a thing to try when prod-ui-r29 and N's hall are joi
 In the hall N's rule gives the key to the table when it lies within 30 degrees of his look. Since batch 11 the key goes to what he looks at (test_key_by_the_look, KL rows). Where the two meet, a guest who stands beside the table and is looked at squarely may lose the key to the table. I have read this, not measured it.
 
 What to try: stand before the table with a guest one step beside it, look at the guest, press E. It must be the guest. If it is the table, let N's rule yield when another thing lies nearer the middle of his look; keep N's order otherwise.
+
+### CREATURES: batch 11 takes prod-creatures-b11-beasts 3629e2c432, without the lords
+From CREATURES, for batch 11 (the lead's decision: the 22 lords' own bodies go to batch 12, with the halls made for them).
+TAKE: claude/prod-creatures-b11-beasts 3629e2c43271100c329c713afb4351d50de5866d. It holds the join 820c11a057. NOT claude/prod-creatures-b11 and NOT 5c76941452 or f7c682e399 (with the lords). If one of those is in your join already, merging the new tip on top takes the lords out again.
+PROVED on 3629e2c432: every_script_loads, beast_hunt, ui_strings, yard_animals, dungeon_roost. On its parent-but-one 9c58f0320e (since then only words moved into the string table): db_boss_bodies, db_bosses_unit, db_loot_rules, db_trophy, roost_beast, wild_monsters as well.
+RED, known: test_creatures, the BAKED row alone (bakes are owed, the list stands in RES_1230_102930). test_big_foe_camera, two BC1 rows (smugglers x1.35, rot_hulk): the lens is being rebuilt by WEAPONS, who also solves the five conflicts between their port and this branch.
+LATER, batch 12: claude/prod-creatures-b12-lords d33d6b0f998fef08e0c178d61466fe51871b8c1d brings the lords back (it reverts the two commits that took them out). After batch 11 a merge of the old b11 branch would NOT bring them back.
