@@ -637,6 +637,8 @@ static func heavy_wrong(C: Dictionary) -> Array:
 	for tier in range(2, 7):
 		var l: Array = (C.heavy as Dictionary).get(str(tier), [])
 		for sp: String in DelveDanger.monsters().species:
+			if sp.begins_with("boss_") and not l.has(sp):        # a lord's own body: he is never one of a pack, so the list has nothing to say of him
+				continue
 			if (DelveNumbers.full_share(sp, tier) >= float(C.share)) != l.has(sp):
 				out.append("%d %s%s" % [tier, "+" if l.has(sp) else "-", sp])
 	return out
