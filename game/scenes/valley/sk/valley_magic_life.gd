@@ -122,6 +122,7 @@ static func left_hand(lv: Node, slot: int, recipe: Dictionary, from: Vector3, to
 	if String(recipe.get("substance", "")) == "rot":
 		c.note_rot(slot)
 	BodyMarks.on_cast(lv, slot, recipe, bool(res.get("matter", false)) and not bool(recipe.get("plain", false)))
+	res["overcast"] = Overcast.pay(lv, slot, String(recipe.get("substance", "")), res)      # what he had not the Will for
 	var judged := MagicLaw.on_cast(lv, slot, recipe, from, res, to)
 	var ml := of(lv)
 	if ml != null:

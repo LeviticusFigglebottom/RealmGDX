@@ -14,7 +14,25 @@
    "charge": "The hair stands on your arms. {name} has raised a hand."
   },
   "broken": "The blow scatters what {name} was gathering.",
-  "turned": "Your ward takes it."
+  "turned": "Your ward takes it.",
+  "holds": {
+   "nature": "{name} shows an open hand: \"Keep off. I would sooner not, but I can.\"",
+   "law": "{name} shows an open hand: \"They drown a man for what I know. Do not make me use it.\""
+  },
+  "roused": "{name} bares his teeth: \"You were told.\"",
+  "refuses": {
+   "nature": "{name} takes the staff in both fists: \"Not that. Not on a living man.\"",
+   "law": "{name} takes the staff in both fists: \"I will not. They drown a man for it here.\""
+  }
+ },
+ "overcast": {
+  "heat": "You had not the Will for it. The flame runs back up your sleeves.",
+  "cold": "You had not the Will for it. The frost goes up your own arms.",
+  "charge": "You had not the Will for it. The storm goes to ground through you.",
+  "water": "You had not the Will for it. The water knocks the breath out of you.",
+  "earth": "You had not the Will for it. The ground closes on your ankles.",
+  "rot": "You had not the Will for it. The rot turns and feeds on you.",
+  "sanctity": "You had not the Will for it. The light sears you, and goes quiet."
  },
  "places": {
   "table": {

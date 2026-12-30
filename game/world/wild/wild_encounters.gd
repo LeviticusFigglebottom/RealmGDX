@@ -1208,7 +1208,16 @@ func _spawn_fighters(lv: Node, slot: int, e: Dictionary, rows: Array = []) -> Ar
 	var ids: Array = []
 	var knobs := _JourneyKnobs.of_node(lv)
 	var cst := FoeCaster.on_road(fs, n, _fights_before(lv, slot), _seed(lv.get(&"session")), int(e["id"]), knobs)   # cloud SK magic
-	var caster := FoeCaster.make(String(cst["brain"]), _fighter_seed(lv, e, int(cst["at"])), _seed(lv.get(&"session")), knobs) if not cst.is_empty() else null
+	var caster: FoeCaster = null
+	if not cst.is_empty():                          # which of them, and whether he would (spec G121)
+		var whos := range(n).map(func(i: int) -> int: return _fighter_seed(lv, e, i))
+		var had := -1                                # a save says which: the one with a Will of his own
+		for i in mini(n, rows.size()):
+			if (rows[i] as Dictionary).has("will_m"):
+				had = i
+		var one := FoeCaster.of_band(cst, whos, int(e["id"]), _seed(lv.get(&"session")), knobs, MagicLaw.regimes(lv), had)
+		caster = one.get("caster")
+		cst = cst.merged({"at": int(one.get("at", -1))}, true)
 	for i in n:
 		var ang := TAU * float(i) / float(n)
 		var at := center + Vector3(cos(ang), 0.0, sin(ang)) * BODY_SPACING_M * 1.5
@@ -1243,6 +1252,8 @@ func _spawn_fighters(lv: Node, slot: int, e: Dictionary, rows: Array = []) -> Ar
 			if row.has("will_m"):
 				caster.will = clampf(float(row["will_m"]) / 1000.0, 0.0, caster.will_max)
 				caster.dry = bool(row.get("dry", false))
+				caster.warned = true                     # he said it before the save
+				caster.roused = float(f["hp"]) < float(f["max_hp"]) - 0.5
 		if row.get("spells") is Dictionary:
 			SpellField.of(lv).adopt(ce, f, row["spells"])
 		ids.append(fid)

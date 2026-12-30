@@ -290,3 +290,65 @@ static func ask_tutor(tree: SceneTree, v: LivingValley) -> bool:
 		ValleyLawLife.pass_minutes(v, 30)
 		await frames(tree, 6)
 	return false
+
+
+## Spec G121: the number of the next road encounter (from the slot's own on) whose own draws put a caster of this mind among
+## `count` men: "first" (every spell he has he throws unprovoked), "holds" or "refuses" (the best he would do).
+static func next_band(v: LivingValley, kind: String, want: String, count := 3, from := -1) -> int:
+	var fs: Dictionary = (WildEncounterDirector.doc().kinds as Dictionary)[kind].fighters
+	var wild := ValleyLife.of(v).provider("wild") as WildEncounters
+	var sd := WildEncounters._seed(v.session)
+	var id := from if from >= 0 else int(WildEncounterLog.of(v.session).slot(v.local_slot)["seq"])
+	for k in 4000:
+		var c := FoeCaster.on_road(fs, count, 1, sd, id + k, {})
+		if c.is_empty():
+			continue
+		var whos := range(count).map(func(i: int) -> int: return wild._fighter_seed(v, {"id": id + k}, i))
+		var one := FoeCaster.of_band(c, whos, id + k, sd, {}, MagicLaw.regimes(v))
+		if one.is_empty():
+			continue
+		var fc := one.caster as FoeCaster
+		if fc.stance() == want and (want != "first" or fc.spells.all(fc.dares)):
+			return id + k
+	return -1
+
+
+## Out on the longest road a band with such a caster stands ahead (one fight behind the player: the first is never against
+## one); he walks up, presses the key and "Fight them". {id, ids, f (the caster's record), caster}; f {} when none came.
+static func meet_caster(tree: SceneTree, v: LivingValley, want: String, count := 3, id := -1) -> Dictionary:
+	var slot := v.local_slot
+	var wild := ValleyLife.of(v).provider("wild") as WildEncounters
+	if not wild.live_of(slot).is_empty():
+		wild._clear(v, slot)
+	var roads := wild.roads(v)
+	var best := ""
+	for r: String in roads.keys():
+		if best == "" or float(roads[r].s1) > float(roads[best].s1):
+			best = r
+	var xz: Vector2 = wild._road_xz(roads[best], minf(150.0, float(roads[best].s1) - 40.0))
+	await LJ.walk_to(tree, v, LJ.ground(v, Vector3(xz.x, 0.0, xz.y)), 0.0)
+	if not wild.live_of(slot).is_empty():
+		wild._clear(v, slot)
+	var log := WildEncounterLog.of(v.session)
+	if wild._fights_before(v, slot) < 1:
+		log.record(slot, {"id": 0, "kind": "highwaymen", "tick": 0, "road": best, "choice": "fight", "outcome": "", "trace": "fought", "money_delta": 0}, WildEncounters._pacing())
+	var n := id if id >= 0 else next_band(v, "highwaymen", want, count)
+	log.slot(slot)["seq"] = n
+	var place := wild.place_info(v, v.player_actor.global_position)
+	var e := wild._make(v, "highwaymen", wild.read_world(v, place), place, {}, 9001, WildEncounters.now_min(v))
+	(e["cast"] as Dictionary)["count"] = count
+	wild._live[slot] = e
+	await LJ.walk_to(tree, v, e["pos"], 1.6)
+	await LJ.press(tree, v, &"interact")
+	LJ.press_card(v, "fight")
+	await frames(tree, 4)
+	return caster_of(v).merged({"id": n})
+
+
+static func caster_of(v: LivingValley) -> Dictionary:
+	var ids: Array = (ValleyLife.of(v).provider("wild") as WildEncounters).live_of(v.local_slot).get("fighters", [])
+	for i: Variant in ids:
+		var r: Dictionary = v.combat_encounters._targets_by_id.get(String(i), {})
+		if r.has("caster"):
+			return {"ids": ids, "f": r, "caster": FoeCaster.of(r), "seat": ids.find(i)}
+	return {"ids": ids, "f": {}, "caster": null, "seat": -1}
