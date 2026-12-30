@@ -2,6 +2,9 @@
 
 Base: `origin/claude/one` 533491564. Nobody here can hear: everything is measured, nothing is called good.
 
+## Now, 30 December: sounds for what is new (batch 12)
+**2026-12-30 12:50 UTC: new session started.** The lead's letter of 11:55 UTC. Branch `claude/cloud-au-b12`, base `claude/cloud-z-r29` 7a313a310e. Toolchain building, the events being read in their lanes' branches. If an AU session of 29 December still runs, write it here and I yield.
+
 ## Now, 29 December: repairs (this wins over everything below)
 ### Letter to Z and the lead: READY for batch 11
 AU writes only here, so this is the letter.
