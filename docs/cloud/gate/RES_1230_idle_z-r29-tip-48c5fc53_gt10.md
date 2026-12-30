@@ -1,6 +1,6 @@
-# Result 1230_idle_z-r29-tip-48c5fc53_gt10 (part, 4 to come, by GT10)
+# Result 1230_idle_z-r29-tip-48c5fc53_gt10 (part, 3 to come, by GT10)
 - branch: claude/cloud-z-r29 @ 48c5fc53; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **1 suites green, 1 red at the first run, 4 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 5
+- **1 suites green, 2 red at the first run, 3 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 6
 
 **Nobody asked for this; any request goes before it.** On the tip of claude/cloud-z-r29, 48c5fc5382, for the open questions of STATUS_Z and the lead (13:48 UTC): **test_struck_people five times** (is SP2b chance?), **test_sleep_frame four times** (SF1, SF1b: seed and hashes), test_every_script_loads once. When the kneeler is joined, a request for that tip goes before all of this.
 - **test_struck_people: green five times of five**, SP2b with Odile Vane each time ("begs", true). With Z's green runs: the red on ca5d25eadb looks like chance.
@@ -20,6 +20,7 @@
 | test_sleep_frame (probe_3) | 48c5fc53 | **FAIL** rc=1 | 253 | 4.9 | 0 |
 | test_sleep_frame (probe_4) | 48c5fc53 | **FAIL** rc=1 | 263 | 4.9 | 0 |
 | test_gt10_sleep (copy_1) | 48c5fc53 | **FAIL** rc=1 | 287 | 4.9 | 0 |
+| test_gt10_sleep (copy_2) | 48c5fc53 | **FAIL** rc=1 | 289 | 4.9 | 0 |
 
 test_struck_people (probe_1) @ 48c5fc53, lines asked for:
 ```
@@ -128,4 +129,11 @@ PASS SF10 zero script errors and zero orphan nodes  [errors=0 orphans=0 ]
 ```
 FAIL SF1b and the same save, section by section  [3:PLYR/0/road_life]
 FAIL SF3 no frame of the sleep, the wake, its save or the wait over 100 ms  [sleep 122 ms, wait 177 ms]
+```
+
+**test_gt10_sleep (copy_2)** @ 48c5fc53 (rc=1, 289 s)
+```
+FAIL SF1 sleeps and a wait behind the card leave the world the single call leaves  [3: { "hash": "0x467ae27a7a4bd623", "tick": 2879640, "purse": 609, "people": 4294678942, "rests": 3, "hp": 100.0 } WANT { "hash": "0xa4780baddcf317ef", "tick": 2879640, "purse": 609, "people": 4294678942, "rests": 3, "hp": 100.0 }]
+FAIL SF1b and the same save, section by section  [3:PLYR/0/road_life, 3:PLYR/0/spell_craft]
+FAIL SF3 no frame of the sleep, the wake, its save or the wait over 100 ms  [sleep 105 ms, wait 53 ms]
 ```
