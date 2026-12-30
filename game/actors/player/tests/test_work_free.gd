@@ -1,6 +1,14 @@
 extends SceneTree
 ## RigActor._work_free: who hangs between two faces too steep to stand on works himself out, and nobody climbs by it.
-##   WF1 in a notch whose lip is no higher than a jump, player and townsman alike get out; planted, without it: held
+##   WF1 a player in a notch whose lip is no higher than a jump: from where he came to rest he tries eight ways, each with and without
+##       jumping. He is free if within three seconds two neighbouring ways, one of them the open side, bring him to ground he stands on
+##       and can walk on from; one way out of eight is held. A townsman tries nothing: on the one way he goes he gets out within four
+##       seconds, or this frees him. Planted: the two shapes measured at the falls (ground of 58 and of 61 degrees against upright rock,
+##       90 and 94), without it: held
+##       What the row asked before (until 30 December, midday): that a player gets out on EACH of three fixed ways, jumping. Two of them led
+##       into the high wall and into the closed end: he had a floor there to jump from, was held by nothing and had only to turn round,
+##       and WF4 forbids that it comes over one who walks into a wall. So it was a wrong question, not one too hard: what was asked of one
+##       way is now asked of all, from the place of rest, and "out" is now ground to walk on, where 0.9 m aside was enough before.
 ##   WF2 out of a ring higher than a jump, out of a cleft that is shut all round, he does not get
 ##   WF4 it never comes over one who has ground he could walk away on: pressed into a wall, a corner, a gap too narrow for him, at a
 ##       doorpost, up a ledge, standing on a rim or on a beam, jumping there or not, for six seconds. Planted: a man in a notch among them, over him it comes
@@ -12,7 +20,7 @@ extends SceneTree
 
 const Lib := preload("res://tests/saves/home_land_lib.gd")
 const JUMP := 0.62                   # m a jump gains (RigActor.JUMP_V)
-const S := 0.125
+const S := RigActor.S                # metres to a voxel
 
 var _fails := 0
 var _host := Node3D.new()
@@ -40,8 +48,9 @@ func _box(at: Vector3, size: Vector3, turn := Basis.IDENTITY) -> void:
 
 
 ## A notch along z: two faces of `deg` that meet at the height 0; the one at -x ends `lip` over it, the other goes on up. Its ends are shut.
-func _notch(at: Vector3, deg: float, lip: float) -> void:
+func _notch(at: Vector3, low_deg: float, lip: float, high_deg := -1.0) -> void:
 	for side: float in [-1.0, 1.0]:
+		var deg := low_deg if side < 0.0 or high_deg < 0.0 else high_deg
 		var high := lip if side < 0.0 else maxf(4.0, lip + 1.0)
 		var turn := Basis(Vector3.BACK, side * deg_to_rad(deg))
 		var long := high / sin(deg_to_rad(deg))
@@ -89,6 +98,69 @@ func _go(at: PackedVector3Array, dirs: PackedVector3Array, ticks: int, player :=
 		men[i].free()
 	await physics_frame
 	return [far, high, how, freed]
+
+
+## Whether he stands on ground he can walk on from, away from `rest`: level under his middle, and half a metre on it goes on somewhere.
+func _walks_on(a: RigActor, rest: Vector3) -> bool:
+	if not a.is_on_floor() or Vector2(a.global_position.x - rest.x, a.global_position.z - rest.z).length() < RigActor.RADIUS * 2.0:
+		return false
+	var space := root.world_3d.direct_space_state
+	var least := cos(a.floor_max_angle)
+	var under := func(p: Vector3) -> bool:
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3.UP * 0.4, p + Vector3.DOWN * 0.4, 1))
+		return not hit.is_empty() and (hit["normal"] as Vector3).y > least
+	if not under.call(a.global_position):
+		return false
+	for k in 8:
+		var d := Vector3.LEFT.rotated(Vector3.UP, TAU * float(k) / 8.0) * 0.5
+		if not a.test_move(a.global_transform.translated(Vector3.UP * 0.05), d) and under.call(a.global_position + d):
+			return true
+	return false
+
+
+## A player let down at `drop` comes to rest without any help, then tries eight ways from there, the first the open side (-x), each with
+## and without jumping, three seconds: [free, the ways that brought him out, where he rested].
+func _tries(drop: Vector3, works: bool) -> Array:
+	RigActor.works_free = false
+	var one := RigWorld.spawn_actor(_host, drop, 0.0, _mat, _mat, RigParts.villager(), &"blade", 7800)
+	one.collision_mask = 1
+	one.collision_layer = 0
+	one.standalone = false
+	one.slot = 0
+	for _t in 90:
+		one.move_dir = Vector3.ZERO
+		one.tick(1.0 / 60.0)
+		await physics_frame
+	var rest := one.global_position
+	one.free()
+	RigActor.works_free = works
+	var men: Array[RigActor] = []
+	for i in 16:
+		var a := RigWorld.spawn_actor(_host, rest, 0.0, _mat, _mat, RigParts.villager(), &"blade", 7810 + i)
+		a.collision_mask = 1
+		a.collision_layer = 0
+		a.standalone = false
+		a.slot = 0
+		men.append(a)
+	var stood := PackedInt32Array()
+	stood.resize(16)
+	var out: Array[bool] = [false, false, false, false, false, false, false, false]
+	for t in 180:
+		for i in 16:
+			var a := men[i]
+			a.move_dir = Vector3.LEFT.rotated(Vector3.UP, TAU * float(i >> 1) / 8.0)
+			a.face_yaw = atan2(a.move_dir.x, a.move_dir.z)
+			a.want_jump = (i & 1) == 1 and t % 25 == 5
+			a.tick(1.0 / 60.0)
+			stood[i] = stood[i] + 1 if _walks_on(a, rest) else 0
+			if stood[i] >= 6:
+				out[i >> 1] = true
+		await physics_frame
+	for a in men:
+		a.free()
+	await physics_frame
+	RigActor.works_free = true
+	return [out[0] and (out[1] or out[7]), range(8).filter(func(k: int) -> bool: return out[k]), rest]
 
 
 ## Places before walls: every `step` metres of `box` where a man has room, up to `most`; [places, ways to the wall].
@@ -163,16 +235,29 @@ func _run() -> void:
 		var out: PackedFloat32Array = got[0]
 		var was: PackedFloat32Array = bare[0]
 		var low := range(9).filter(func(i: int) -> bool: return out[i] > 0.9).size()
-		var held := range(9).filter(func(i: int) -> bool: return was[i] < 0.9).size()
-		_ok(low == 9, "WF1 %s gets out of %d of 9 notches %s; planted, without it %d of them hold him" % [who, low, out.slice(0, 9), held])
-		_ok(held > 0, "WF1 planted: without it %s is held" % who)
+		if not player:
+			_ok(low == 9, "WF1 %s gets out of %d of 9 notches on his own way %s" % [who, low, out.slice(0, 9)])
 		for i in 9:
-			if out[i] <= 0.9:
+			if not player and out[i] <= 0.9:
 				print("FAIL-LIST ", who, " notch ", i / 3, " way ", i % 3, ": ", (got[2] as Array)[i])
 		var more := range(9, 12).filter(func(i: int) -> bool: return out[i] > maxf(was[i], 0.9) or (got[1] as PackedFloat32Array)[i] > maxf((bare[1] as PackedFloat32Array)[i], 0.0) + 0.7)
 		_ok(more.is_empty(), "WF2 %s gets out of a cleft whose lip is 7 m up no better by it: aside %s, highest %s; without it %s, %s" % [who, out.slice(9), (got[1] as PackedFloat32Array).slice(9), was.slice(9), (bare[1] as PackedFloat32Array).slice(9)])
+	for k in 3:
+		var tried: Array = await _tries(Vector3(float(k) * 14.0, 41.2, 0.0), true)
+		_ok(tried[0], "WF1 a player in the notch with a lip of %.2f: ways that bring him out (0 the open side) %s, he rested at %s" % [lips[k], tried[1], tried[2]])
 	for c: Node in _host.get_children():
 		c.free()
+	# WF1, the two shapes of the falls
+	for shape: Array in [[58.0, 90.0], [61.0, 94.0]]:
+		_notch(Vector3(0, 40, 0), shape[0], 0.6, shape[1])
+		_box(Vector3(-4.0, 40.1, 0.0) - Vector3(0.6 / tan(deg_to_rad(shape[0])), 0, 0), Vector3(8.0, 1.0, 4.0))
+		await physics_frame
+		var free: Array = await _tries(Vector3(-0.1, 41.2, 0.0), true)
+		var held: Array = await _tries(Vector3(-0.1, 41.2, 0.0), false)
+		_ok(free[0], "WF1 a player between ground of %d degrees and rock of %d: ways that bring him out %s, he rested at %s" % [shape[0], shape[1], free[1], free[2]])
+		_ok(not held[0], "WF1 planted: without it he is held there, ways out %s" % [held[1]])
+		for c: Node in _host.get_children():
+			c.free()
 	# WF4
 	_box(Vector3(0, 39.5, 0), Vector3(40, 1, 40))
 	_box(Vector3(-5.5, 41.5, 0), Vector3(1, 3, 12))                    # a wall, a corner
@@ -226,12 +311,9 @@ func _run() -> void:
 		var b := SiteDungeonBuilder.build_level(SiteDungeonPlanner.plan(rec, DungeonRoster.resolve_knobs({})), 0)
 		var vol: VoxelVolume = b["volume"]
 		var body := StaticBody3D.new()
-		var cs := CollisionShape3D.new()
-		var sh := ConcavePolygonShape3D.new()
 		var sz := vol.get_size()
-		sh.set_faces(vol.build_collision(Vector2i.ZERO, Vector2i(sz.x, sz.z), S, Vector3.ZERO))
-		cs.shape = sh
-		body.add_child(cs)
+		var skin := vol.build_collision(Vector2i.ZERO, Vector2i(sz.x, sz.z), S, Vector3.ZERO)
+		ValleySiteDungeons._as_shape(body, 0, skin)      # as the game mounts it
 		_host.add_child(body)
 		for _i in 3:
 			await physics_frame
@@ -251,7 +333,7 @@ func _run() -> void:
 			var seen: Array = []
 			for d: Vector3 in [Vector3.DOWN, Vector3.UP, Vector3.LEFT, Vector3.RIGHT, Vector3.BACK, Vector3.FORWARD]:
 				seen.append(space.intersect_ray(PhysicsRayQueryParameters3D.create(m0 + Vector3.UP * 0.8, m0 + Vector3.UP * 0.8 + d * 30.0, 1)).get("position", "nothing"))
-			print("FAIL-LIST %s: %d rooms, %d corners of the body, volume %s, from the first room's middle %s one sees %s" % [row[0], mids.size(), sh.get_faces().size(), sz, m0, seen])
+			print("FAIL-LIST %s: %d rooms, %d corners of the body, volume %s, from the first room's middle %s one sees %s" % [row[0], mids.size(), skin.size(), sz, m0, seen])
 		var up := await _climbers(places, sides)
 		_ok(up.is_empty() and places.size() > 60, "WF3 %s: %d times against its walls, nobody climbs one by it %s" % [row[0], places.size(), up.slice(0, 6)])
 		body.free()
