@@ -1307,3 +1307,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 19:34 UTC: GT3 takes of 1230_193129 (6284501f): quarter_edge_places, settlement_dress, hamlets_whole, the plans.
 - 2026-12-30 19:41 UTC: GT3 takes 1230_194001 (ba7d43f3) whole, before 1230_193129.
 - 2026-12-30 19:45 UTC: heartbeat (running: 1230_193129_worldgen_gt3 test_settlement_dress, 1230_193129_worldgen_gt3 test_hamlets_whole, 1230_193129_worldgen_gt3 test_quarter_edge_places; 19 waiting)
+- 2026-12-30 19:48 UTC: GT3 takes of 1230_194636 (6b783f08): every_script_loads, the plans, seat_in_reach.
