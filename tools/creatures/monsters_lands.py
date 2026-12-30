@@ -796,3 +796,134 @@ def bone_coyote():
         k.clips[c].setdefault("osc", []).extend([{"bone": "keep%d" % i, "ch": ch, "amp": r(q * a), "k": 2 if a > 1.2 else 1, "at": r(.21 * i + s)} for i in range(4) for ch, q, s in (("rx", 9, 0), ("rz", 6, .3))]
                                                 + [{"bone": "voice", "ch": "y", "amp": .7, "k": 1}, {"bone": "voice", "ch": "z", "amp": 1.0, "k": 1, "at": .25}, {"bone": "voice", "ch": "x", "amp": .4, "k": 2, "at": .1}])
     return k
+
+
+# ------------------------------------------------------------------ olive terraces: the dead man at the door
+
+@monster
+def vrykolakas():
+    """Not dry and not bones: he has swollen, his skin is as tight as a drum and as red, and he goes home at night in what they buried him in. He
+    carries his own door knocker and knocks once at each house. Who opens at the first knock is the next."""
+    k = Kit("vrykolakas", "A vrykolakas: a dead man who would not go to dust. He is swollen tight as a wineskin, livid and plum-dark where the blood has sunk, barefoot, his jaw still tied up with the burial cloth and his nails grown long, in the good clothes they buried him in. In his fist he has the bronze hand off his own front door. Looks: a shepherd in a shag cloak, a captain in a white pleated kilt, a bridegroom in a braided waistcoat, with the withered olive wreath still on his brow.", .22, 1.06)
+    biped(k, H=28.5, hip=.43, sh=4.7, shy=.755, fore=(.9, 2.3), chest=(4.1, 3.2), waist=(4.7, 4.3), hips=(4.0, 3.2), belly=(5.5, 5.2, 1.9), head=(1.95, 2.05, 1.9), neck_y=22.0, head_y=24.2, arm=.36, thick=1.32, splay=1.6, hand=1.45, claw=1.0, round=.5, toes=4, toe_claw=.5, hipx=2.2,
+          foot=(1.2, 2.7, .8), arm_r=(1.25, 1.02, 1.0, .72), leg_r=(1.5, 1.12, 1.05, .8))
+    std_mats(k, skin="#7f6a66", deep="#4a3338", light="#ab978c", inner="#4a1622", socket="#24141c", hair="#17120f", hair_deep="#080605", eye="#cfd3c4", pupil="#8e9a92", maw="#240809", tooth="#d9c9a0", claw="#b9a582")
+    k.colors.update(linen="#cfc4a8", linen_deep="#93866a", shag="#4d3f33", shag_deep="#2a211a", shag_light="#7c6a55", felt="#7d1f22", felt_deep="#45100f", vest="#22304a", vest_deep="#121a2a", braid="#b8923e", sash="#8a2b25", sash_deep="#4d1512", kilt="#ded6c2", kilt_deep="#9d927a", bronze="#8f7436", bronze_light="#cfae5e", verd="#5d8a72", earth="#6d5238", vein="#3a1c38", soot="#1d141b", leaf="#7c7a4c", leaf_dry="#4f4327", berry="#2c2030", coin="#c9a64a")
+    for m, kd in (("linen", "matte"), ("shag", "hair"), ("leaf", "matte"), ("berry", "matte"), ("vest", "matte"), ("braid", "metal"), ("sash", "matte"), ("kilt", "matte"), ("bronze", "metal")):
+        k.mat(m, kd)
+    g = k.geo
+    face(k, crown=1.0, nose="broad", nose_size=(.8, 1.0), ear="round", eye=(.44, .08, .19, .13), jaw=(.98, .40, 1.0), brow=(.80, .16, .10), cheek=1.16, round=.62)
+    hw, hh, hd, hy, hz = g["hw"], g["hh"], g["hd"], g["hy"], g["hz"]
+    hip, sy, fs, wy, cy = g["hip"], g["sy"], g["fs"], g["waist_y"], g["chest_y"]
+    for i in range(8):
+        x = (i - 3.5) * hw * .17
+        k.tube("grin%d" % i, "tooth", "head", [[x, hy - hh * .40, hz + hd * (1.12 - .10 * abs(i - 3.5) / 3.5), .15, .09], [x, hy - hh * .66, hz + hd * (1.14 - .10 * abs(i - 3.5) / 3.5), .12, .07]])
+    k.block("eyecoin", "braid", "head", [-hw * .44, hy + hh * .08, hz + hd * 1.04], (.46, .46, .08), dir=0, rot=[0, 0, 22], c=.2)       # one of the two coins has stayed
+    # the drum: he has no waist
+    k.slices("drum", "skin", "spine", [(cy + 1.2, 0, .9, 3.5, 3.0), (cy - 1.0, 0, 1.6, 4.9, 4.7), (wy + .4, 0, 2.0, 5.6, 5.6), (hip + .6, 0, 1.6, 5.0, 4.9), (hip - 1.0, 0, 1.0, 3.8, 3.6)], c=2.3)
+    k.block("navel", "socket", "spine", [0, wy + .1, 7.55], (.24, .34, .14), c=.1)
+    # the burial cloth round his jaw, knotted on the crown
+    k.tube("jawband_l", "linen", "head", [[.2, hy + hh * 1.10, hz - .1, .34, .10], [hw * .82, hy + hh * .72, hz - .1, .42, .10], [hw * 1.16, hy - hh * .1, hz, .46, .10], [hw * 1.05, hy - hh * .8, hz + .15, .46, .10], [0, hy - hh * 1.10, hz + .5, .5, .12]], up=[0, 0, 1], two_sided=True)
+    k.block("jawknot", "linen", "head", [.1, hy + hh * 1.16, hz], (.5, .34, .4), c=.15)
+    for i, (x, a) in enumerate(((.9, .5), (-1.0, -.2))):
+        k.tube("jawend%d" % i, "linen", "head", [[x * .3, hy + hh * 1.2, hz, .34, .08], [x, hy + hh * 1.42, hz + a, .4, .08], [x * 1.9, hy + hh * 1.1, hz + a * 1.8, .26, .05]], two_sided=True)
+    k.tube("whisker_l", "hair", "head", [[.1, hy - hh * .40, hz + hd * 1.16, .22, .26], [hw * .55, hy - hh * .46, hz + hd * 1.10, .26, .26], [hw * 1.05, hy - hh * .36, hz + hd * .92, .16, .18], [hw * 1.35, hy - hh * .16, hz + hd * .86, .03, .04]])
+    k.slices("crop", "hair", "head", [(hy + hh * 1.06, 0, hz - .3, hw * .66, hd * .66), (hy + hh * .62, 0, hz - .25, hw * 1.06, hd * .98), (hy - hh * .2, 0, hz - .75, hw * 1.06, hd * .66), (hy - hh * 1.2, 0, hz - 1.1, hw * .9, hd * .4)], c=.6)
+    k.cut("crop", z=[hz + hd * .34, 99], y=[0, hy + hh * .64])
+    # a grave shirt that no longer meets
+    k.slices("shirt", "linen", "chest", [(sy + 1.0, 0, fs, 3.0, 2.3, {"bone": "chest"}), (sy - .8, 0, fs, 4.7, 3.5, {"bone": "chest"}), (cy - .6, 0, 1.4, 5.1, 4.7, {"bone": "chest"}), (wy + .9, 0, 1.7, 6.0, 6.0, {"bone": "spine"}), (hip + .4, 0, 1.5, 5.9, 5.8, {"bone": "spine"}), (hip - 3.4, 0, .6, 5.3, 4.8, {"bone": "sway"})], c=1.9, two_sided=True, caps=[False, False])
+    k.bone("sway", [0, hip, 0], "body")
+    k.cut("shirt", z=[1.8, 99], ax=[0, 2.5], y=[hip - 9, cy + .6])
+    k.cut("shirt", z=[1.8, 99], ax=[0, 1.2], y=[cy, 99])
+    k.fringe("shirt", hip - 1.8, hip - 3.5)
+    ax, ay, az = g["shoulder"]
+    ex, ey, ez = g["elbow"]
+    ua, wz, wy1 = g["ua"], g["wrist"][2], g["wrist"][1]
+    k.slices("shirt_sleeve_l", "linen", "upper_arm_l", [(ay + ua * .72, ax - .35, az, ua * .62, ua * .8, {"bone": "upper_arm_l"}), (ay - ua * .5, ax, az, ua * 1.06, ua * 1.12, {"bone": "upper_arm_l"}), (ey + .4, ex, ez, ua * 1.0, ua * 1.06, {"bone": "upper_arm_l"}),
+             (lerp(ey, wy1, .55), ex + .05, lerp(ez, wz, .55), ua * 1.08, ua * 1.12, {"bone": "lower_arm_l"})], c=.6, two_sided=True, caps=[True, False])
+    k.fringe(["shirt_sleeve_*"], lerp(ey, wy1, .40), lerp(ey, wy1, .56))
+    k.slices("breeches_l", "vest", "leg_l0", [(hip + .6, 2.1, .1, 2.0, 2.4), (g["knee"] + 1.6, 2.4, .1, 1.9, 2.0), (g["knee"] - .6, 2.45, .1, 1.4, 1.5)], c=.5, two_sided=True)
+    # the shepherd's shag cloak, all goat hair, with a hood thrown back
+    rows = [(hip - 2.4, 5.6, 5.0, "sway"), (hip + 1.8, 6.0, 5.2, "spine"), (cy + .2, 6.0, 4.6, "chest"), (sy + 1.2, 5.2, 3.6, "chest")]
+    rng = random.Random(6)
+    for i, (y, w, d, b) in enumerate(rows):
+        k.slices("cape%d" % i, "shag", b, [(y + 1.4, 0, .5, w * (.62 if i == 3 else .94), d * (.62 if i == 3 else .94)), (y - .6, 0, .5, w, d), (y - 4.2, 0, .5, w * 1.06, d * 1.06)], c=1.8, two_sided=True, caps=[False, False])
+        k.cut("cape%d" % i, z=[1.0, 99], ax=[0, 3.0 if i < 3 else 1.3])
+        k.fringe("cape%d" % i, y - 2.2, y - 4.3)
+        for j in range(16):
+            a = (j + .5 * (i % 2)) / 16 * math.tau
+            c, s = math.sin(a), math.cos(a)
+            if s > .55:
+                continue
+            L = rng.uniform(3.6, 5.6)
+            k.tube("capelock%d_%d" % (i, j), "shag", b, [[c * w * .98, y + .2, .5 + s * d * .98, .5, .18], [c * w * 1.08, y - L * .5, .5 + s * d * 1.08, .42, .16], [c * w * (1.12 + rng.uniform(0, .05)), y - L, .5 + s * d * 1.14, .06, .05]], up=[r(c), .2, r(s)], two_sided=True)
+    k.slices("capehood", "shag", "chest", [(sy + 3.0, 0, fs - 2.6, 1.8, 1.3), (sy + 1.4, 0, fs - 2.9, 2.6, 1.9), (sy - .8, 0, fs - 3.2, 1.2, 1.0)], c=.9)
+    # the captain's kilt: forty pleats and a sash
+    k.slices("kiltband", "sash", "body", [(hip + 1.4, 0, 1.4, 5.35, 5.1), (hip - .9, 0, 1.2, 5.1, 4.8)], c=2.0, two_sided=True, caps=[False, False])
+    for j in range(26):
+        a = j / 26 * math.tau
+        c, s = math.sin(a), math.cos(a)
+        k.tube("pleat%d" % j, "kilt", "sway", [[c * 4.8, hip - .6, .9 + s * 4.5, .34, .62], [c * 5.9, hip - 3.0, .7 + s * 5.4, .42, .8], [c * 6.8, hip - 5.6 + .25 * (j % 3), .6 + s * 6.2, .5, .92]], up=[r(c), 0, r(s)], two_sided=True)
+    k.tube("sashend", "sash", "body", [[3.9, hip + .4, 4.1, .8, .14], [4.5, hip - 2.6, 4.7, .8, .12], [4.6, hip - 5.2, 4.8, .7, .08]], two_sided=True)
+    # waistcoat with braid, sprung open; and the red cap
+    k.slices("vest", "vest", "chest", [(sy + .9, 0, fs, 3.4, 2.5, {"bone": "chest"}), (sy - .8, 0, fs, 5.0, 3.75, {"bone": "chest"}), (cy - .6, 0, 1.3, 5.35, 4.95, {"bone": "chest"}), (wy, 0, 1.4, 6.2, 5.9, {"bone": "spine"})], c=1.9, two_sided=True, caps=[False, False])
+    k.cut("vest", z=[1.6, 99], ax=[0, 3.0], y=[0, sy - 2.6])
+    k.cut("vest", z=[1.6, 99], ax=[0, 1.7])
+    k.tint("braid", .9, ["vest"], z=[1.6, 99], ax=[3.0, 3.35])
+    k.tint("braid", .8, ["vest"], z=[1.2, 99], ax=[3.7, 5.0], spots={"scale": 1.1, "max": .2, "min": -1, "kind": "weave"})
+    for i in range(4):
+        k.block("button%d_l" % i, "braid", "chest", [3.25 - .1 * i, sy - 3.0 - i * 1.15, 3.9 + .3 * i], (.2, .2, .2), c=.08)
+    for j in range(22):
+        a = j / 22 * math.tau
+        c, s = math.sin(a), math.cos(a)
+        y = hy + hh * .62 + .3 * math.sin(a * 3)
+        p = [c * hw * 1.16, y, hz - .15 + s * hd * 1.12]
+        q = [p[0] + c * .5 + s * .9, y + (.75 if j % 2 else -.45), p[2] + s * .5 - c * .9]
+        k.tube("wreath_leaf%d" % j, "leaf", "head", [p + [.12, .08], [lerp(p[n], q[n], .55) for n in range(3)] + [.34, .06], q + [.03, .03]], up=[r(c), .3, r(s)], two_sided=True)
+        k.tube("wreath_twig%d" % j, "wood", "head", [p + [.12, .12], [math.sin(a + math.tau / 22) * hw * 1.16, y, hz - .15 + math.cos(a + math.tau / 22) * hd * 1.12, .12, .12]])
+        if j % 5 == 1:
+            k.block("wreath_olive%d" % j, "berry", "head", [p[0] + c * .3, y - .3, p[2] + s * .3], (.2, .27, .2), c=.1)
+    # the knocker: a woman's hand of bronze with an apple in it, and a piece of the door
+    x, y, z = grip_r(k)
+    k.tube("knock_ring", "bronze", "hand_r", [[x, y - 1.0, z - .2, .22, .22], [x, y, z + 1.6, .26, .26], [x, y + .3, z + 3.2, .42, .36]])
+    k.block("knock_palm", "bronze", "hand_r", [x, y + .3, z + 4.0], (.68, .42, .8), c=.2)
+    for i in range(4):
+        q = -.51 + i * .34
+        k.tube("knock_finger%d" % i, "bronze", "hand_r", [[x + q, y + .4, z + 4.7, .17, .17], [x + q, y + .3, z + 5.8, .16, .16], [x + q * .8, y - .5, z + 6.2, .12, .12]])
+    k.block("knock_apple", "bronze", "hand_r", [x, y - .75, z + 5.2], (.66, .62, .66), c=.32)
+    k.block("knock_plate", "wood", "hand_r", [x, y - 1.6, z - .4], (1.5, .35, 1.3), rot=[8, 14, 0], c=.05)
+    k.tube("knock_nail", "iron", "hand_r", [[x + .8, y - 1.3, z - .9, .16, .16], [x + .8, y - 2.8, z - 1.1, .05, .05]])
+    k.colors.setdefault("wood", "#5a4430")
+    k.colors.setdefault("iron", "#6e6a63")
+    k.mat("wood", "matte")
+    k.mat("iron", "metal")
+    # colour: taut, dark in the veins, grave earth on his feet and hems
+    k.tint("light", .55, ["drum", "skull", "cheek_*"], n=[0, .4, .9], nmin=.6, spots={"scale": 2.4, "min": .42, "seed": 4})
+    k.tint("deep", .6, mats=["skin"], spots={"scale": 1.5, "min": .56, "seed": 9})
+    k.tint("vein", .65, ["drum", "arm_*", "forearm_*", "skull", "leg_*"], spots={"scale": 1.5, "max": .09, "min": -1, "kind": "cells", "seed": 4})
+    k.tint("soot", .85, ["finger*", "claw*"], spots={"scale": .7, "min": .3, "seed": 3})
+    k.tint("vein", .7, ["skull"], ball={"at": [0, hy + hh * .05, hz + hd], "r": [hw * .95, hh * .42, hd * .6]}, soft=.4)
+    k.tint("leaf_dry", .6, ["wreath_leaf*"], spots={"scale": .5, "min": .5, "seed": 3})
+    k.tint("earth", .75, ["foot*", "toe*", "leg_*", "breeches_*"], y=[-9, 3.0], soft=2.2)
+    for m in ("linen", "shag", "vest", "sash", "kilt"):
+        k.tint(m + "_deep", .55, mats=[m], spots={"scale": .8, "min": .55, "seed": 5, "stretch": [1, .5, 1]})
+    k.tint("shag_light", .5, ["capelock*"], spots={"scale": 1.2, "min": .55, "seed": 8})
+    k.tint("earth", .6, ["shirt", "pleat*", "cape0", "capelock0*", "sashend"], y=[-9, hip - 2.0], soft=2.4, spots={"scale": .9, "min": .4, "seed": 2})
+    k.tint("bronze_light", .6, ["knock_*"], n=[0, 1, 0], nmin=.5)
+    k.tint("verd", .55, ["knock_*"], mats=["bronze"], spots={"scale": .5, "min": .58, "seed": 6})
+    k.looks({"shepherd": {"parts": ["cape*", "capelock*", "capehood", "breeches_*"], "colors": {"vest": "#4a4034", "vest_deep": "#2a241c"}},
+             "captain": {"parts": ["kiltband", "pleat*", "sashend", "vest", "button*", "whisker_*"], "colors": {"skin": "#6c6066", "deep": "#3a2c37", "light": "#968a8c"}},
+             "bridegroom": {"parts": ["vest", "button*", "wreath_*", "kiltband", "breeches_*"], "colors": {"skin": "#8a7570", "deep": "#553a42", "light": "#b7a59a", "vest": "#5a2030", "vest_deep": "#32101a", "hair": "#8d877c", "hair_deep": "#59544c"}}})
+    k.armed = True
+    biped_clips(k, "stiff", {"upper_arm_*": [4, 0, 20], "lower_arm_l": [-22, 0, 0], "lower_arm_r": [-50, 0, 0], "hand_r": [-20, 0, 0], "chest": [-7, 0, 0], "head": [6, 0, 0]}, ("slam", "sweep"), rest="tomb", feed="still", dead="back", roar=20)
+    # he stands before a door, and knocks: once. Then he waits, his head on one side.
+    u = k.u
+    base = k.clips["stand"]["pose"]
+    lift = mix(base, {"upper_arm_r": [-62, 0, 0], "lower_arm_r": [-58, 0, 0], "hand_r": [-20, 0, 0], "chest": [0, -10, 0]})
+    rap = mix(base, {"upper_arm_r": [-70, 0, 4], "lower_arm_r": [-6, 0, 0], "hand_r": [26, 0, 0], "chest": [3, 8, 0]})
+    wait = mix(base, {"head": [4, 6, 20], "chest": [2, 0, 0]})
+    k.once("knock", [(0, base), (.18, lift), (.26, rap), (.32, lift), (.5, wait), (.94, wait), (1, base)], 4.5)
+    belly = mix(base, {"body": [-12, 0, 0, 0, 0, -.6 * u], "chest": [-12, 0, 0], "head": [16, 0, 0], "upper_arm_*": [14, 0, 44], "lower_arm_*": [-20, 0, 0]})
+    k.loop("threat", belly, [{"bone": "spine", "ch": "rx", "amp": 3, "k": 4}, {"bone": "body", "ch": "ry", "amp": 6}, {"bone": "head", "ch": "rz", "amp": 5, "at": .2}, {"bone": "jaw", "ch": "rx", "amp": 6, "k": 2}], 2.6)
+    k.look = {"rim": .3, "eye_shine": .7}
+    return k

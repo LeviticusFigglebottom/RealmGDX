@@ -586,6 +586,18 @@
     "They freeze the wet. Keep dry."
    ]
   },
+  "vrykolakas": {
+   "name": "Vrykolakas",
+   "plural": "Vrykolakes",
+   "collective": "household",
+   "blurb": "A dead man who would not go to dust. He has swollen tight as a drum, and he walks home at night with the knocker off his own front door in his fist.",
+   "rumours": [
+    "He knocks once. A living man knocks twice. That is all you need to know to sleep here.",
+    "We buried my uncle thin. We opened the grave on Saturday, and the lid had split.",
+    "Salt on the sill, sir, and let them freeze who knock only once.",
+    "He was a good neighbour. He still goes round to every house in turn, you must give him that."
+   ]
+  },
   "ice_wight": {
    "name": "Ice Wight",
    "plural": "Ice Wights",

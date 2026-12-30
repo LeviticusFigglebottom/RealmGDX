@@ -3681,6 +3681,69 @@
         "frost touch"
       ]
     },
+    "vrykolakas": {
+      "archetype": "barrow_lord",
+      "tone": {
+        "whimsy": 0.4,
+        "dread": 0.75
+      },
+      "tier": 3,
+      "hooks": [
+        {
+          "kind": "knocks_once",
+          "doc": "knocks once at each door by night; whoever opens at the first knock is the next to fall ill"
+        },
+        {
+          "kind": "held_off_by",
+          "doc": "holy ground and salt bind it"
+        }
+      ],
+      "weak": {
+        "sanctity": 2.0,
+        "slash": 1.3
+      },
+      "resist": {
+        "crush": 0.6
+      },
+      "loot": [
+        {
+          "item": "victim_belongings",
+          "chance": 0.6,
+          "count": 1
+        },
+        {
+          "item": "barrow_gold",
+          "chance": 0.4,
+          "count": 1
+        }
+      ],
+      "tells": [
+        "one knock at the door, and no second",
+        "a grave with the earth pushed up from below"
+      ],
+      "marks": [
+        "scar"
+      ],
+      "palette": [
+        "grave"
+      ],
+      "sim_responses": [
+        "plague_scapegoat",
+        "murder_haunts"
+      ],
+      "family": "undead",
+      "habitat": {
+        "olive_terraces": 1
+      },
+      "lairs": [
+        "crypt",
+        "mausoleum_row"
+      ],
+      "night_only": true,
+      "biome_hook_text": [
+        "sanctity: holy ground and salt bind it"
+      ]
+    },
     "ice_wight": {
       "archetype": "barrow_lord",
       "tone": {
