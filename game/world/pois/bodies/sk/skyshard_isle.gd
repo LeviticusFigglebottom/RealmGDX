@@ -2,6 +2,7 @@ extends RefCounted
 ## The skyshard isle: a piece of land afloat over the hollow it was torn from, torn chains and roots hanging off it, stones of the
 ## same fall for a stair round it; on top a tree with ribbons, a hut, or a ruin, and what somebody carried up and did not carry down.
 
+const Green := preload("res://world/pois/bodies/poi_green.gd")
 const K := preload("res://world/pois/bodies/sk/shapes.gd")
 
 
@@ -88,10 +89,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 					K.taper(c, "bark", p9, p9 + Vector3(0, 0.4, 0), 0.24, 0.22)
 					K.taper(c, "bark", p9 + Vector3(0.3, 0.2, 0.7), p9 + Vector3(1.9, 0.25, 1.6), 0.2, 0.14)
 					continue
-				K.taper(c, "bark", p9 - Vector3(0, 0.3, 0), p9 + Vector3(0.1, 1.5, 0), 0.2, 0.14)
-				K.blob(c, "leaf", p9 + Vector3(0.1, 2.1, 0), Vector3(1.0, 0.8, 1.0), 0.45)
-				for f in 5:
-					K.blob(c, "accent", p9 + Vector3(cos(float(f) * 1.3) * 0.9, 2.0 + 0.2 * float(posmod(f, 2)), sin(float(f) * 1.3) * 0.9), Vector3(0.14, 0.14, 0.14), 0.0)
+				Green.put(c, "tree", p9.x, p9.z, 2.8 + 0.3 * float(q), p9.y)
 		5:
 			for q in 6:
 				var a10 := TAU * (float(q) + 0.5) / 6.0
@@ -123,17 +121,7 @@ static func draw(c: PoiCanvas, spec: Dictionary) -> void:
 
 
 static func _tree(c: PoiCanvas, p: Vector3) -> void:
-	K.taper(c, "bark", p - Vector3(0, 0.4, 0), p + Vector3(0.3, 2.3, 0.1), 0.42, 0.28)
-	for k in 6:
-		var a := K.GOLDEN * float(k)
-		var tip := p + Vector3(cos(a) * 1.5, 2.9 + 0.35 * float(posmod(k, 3)), sin(a) * 1.5)
-		K.taper(c, "bark", p + Vector3(0.25, 1.9, 0.1), tip, 0.18, 0.08)
-		K.blob(c, "leaf", tip + Vector3(0, 0.35, 0), Vector3(1.15, 0.85, 1.15), 0.5)
-	K.blob(c, "leaf", p + Vector3(0.2, 4.0, 0), Vector3(1.5, 1.0, 1.5), 0.45)
-	for k in 5:                                                       # ribbons of those who came up
-		var a2 := TAU * float(k) / 5.0
-		var o := K.at(c, p.x + 0.12 + cos(a2) * 0.45, p.y + 1.5, p.z + sin(a2) * 0.45)
-		c.fill(["cloth", "canvas", "accent"][posmod(k, 3)], int(o.x), int(o.y) - 4, int(o.z), int(o.x), int(o.y), int(o.z))
+	Green.tie(c, Green.put(c, "tree", p.x, p.z, 4.6, p.y), ["cloth", "canvas", "accent"], 7)      # ribbons of those who came up
 
 
 static func _hut(c: PoiCanvas, high: float) -> void:

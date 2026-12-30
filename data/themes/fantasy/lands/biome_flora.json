@@ -245,7 +245,7 @@
   "crystal_spire": {"form": "shards", "tree": true, "solid": true, "clear": false, "seed": 419, "groups": {"blade": "bluecrystal", "accent": "rosecrystal", "rock": "granite"}, "p": {"blades": 7, "height": 92, "thick": 8}},
   "serac": {"form": "ice", "tree": true, "solid": true, "clear": false, "seed": 433, "groups": {"blade": "glacierice", "cap": "snowcap"}, "p": {"blades": 9, "height": 62, "thick": 28}},
   "serac_low": {"form": "ice", "tree": true, "solid": true, "clear": false, "seed": 434, "groups": {"blade": "glacierice", "cap": "snowcap"}, "p": {"blades": 6, "height": 30, "thick": 32}},
-  "serac_tall": {"form": "ice", "tree": true, "solid": true, "clear": false, "seed": 436, "groups": {"blade": "glacierice", "cap": "snowcap"}, "p": {"blades": 5, "height": 88, "thick": 30}},
+  "serac_tall": {"form": "ice", "tree": true, "solid": true, "clear": false, "seed": 436, "groups": {"blade": "glacierice", "cap": "snowcap"}, "p": {"blades": 5, "height": 88, "thick": 30, "crack": 0.3}},
   "ice_ridge": {"form": "ice", "solid": true, "seed": 439, "groups": {"blade": "glacierice", "cap": "snowcap"}, "p": {"blades": 7, "height": 36, "thick": 8, "row": 64}},
   "crystal_bush": {"form": "shards", "solid": true, "seed": 421, "groups": {"blade": "rosecrystal", "accent": "bluecrystal"}, "p": {"blades": 6, "height": 22, "thick": 3, "core": 1.3}},
   "crystal_rocks": {"form": "shards", "solid": true, "seed": 431, "groups": {"blade": "bluecrystal", "rock": "granite"}, "p": {"blades": 5, "height": 26, "thick": 5, "core": 1.3}},

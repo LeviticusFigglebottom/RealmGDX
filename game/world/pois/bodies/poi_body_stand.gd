@@ -6,6 +6,7 @@ extends Node3D
 ## near by its own mesh is drawn, past NEAR_M the half-metre one, past `seen` none. It is solid within SOLID_M, with or without a
 ## display. What moves turns with the wind or while somebody works there; its people keep their hours.
 
+const Green := preload("res://world/pois/bodies/poi_green.gd")
 const NEAR_M := 110.0
 const FADE_M := 12.0
 const SOLID_M := 160.0
@@ -400,6 +401,7 @@ static func build(made: Dictionary, p_visuals: bool, mat: Material, glow: Materi
 	node.add_child(body)
 	out["body"] = body
 	_wall(body, made, Transform3D.IDENTITY)
+	Green.stand(node, made.get("plants", []), made.get("ribbons", []), fine, p_visuals, seen)
 	if p_visuals:
 		_meshes(node, made, fine if bool(made.get("fine", false)) and fine != null else mat, glow, seen)
 		for what: String in AIR:

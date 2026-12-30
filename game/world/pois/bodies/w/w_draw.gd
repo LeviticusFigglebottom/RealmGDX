@@ -2,6 +2,7 @@ extends RefCounted
 ## What the bodies of lane W's places are drawn with (docs/cloud/y/BODIES.md has the contract): metre-wise strokes over
 ## PoiCanvas and the things working places share. Every number is a draw of the canvas (c.rrange, c.rint, c.h).
 
+const Green := preload("res://world/pois/bodies/poi_green.gd")
 const METAL := "iron"          # theme-lint: ok (PoiStyle role)
 const BRIGHT := "gold"         # theme-lint: ok (PoiStyle role)
 const CART := "cart"           # theme-lint: ok (PoiSymbols symbol)
@@ -442,13 +443,7 @@ static func _thing(c: PoiCanvas, which: int, x: float, z: float) -> void:
 			box(c, "rust", x - 0.2, 1.65, z - 0.125, x + 0.25, 2.0, z + 0.25)
 			box(c, "cloth", x - 0.3, 0.375, z, x + 0.375, 0.75, z + 0.125)
 		8:                                                    # a tree hung with ribbons and small coins
-			rod(c, "bark", Vector3(x, 0.0, z), Vector3(x, 2.5, z), 3)
-			c.blob("leaf", Vector3(i, c.vy(3.4), k), Vector3(10.0, 9.0, 10.0), 0.4)
-			for q in 9:
-				var a3 := float(q) * 0.7
-				var ii := i + int(cos(a3) * 7.0)
-				var kk := k + int(sin(a3) * 7.0)
-				c.fill(["cloth", BRIGHT, "bone"][q % 3], ii, c.vy(2.0) + q % 3, kk, ii, c.vy(3.0), kk)
+			Green.tie(c, Green.put(c, "tree", x, z, 4.4), ["cloth", BRIGHT, "bone"], 9)
 		_:                                                    # a great snail's house, or what looks like one
 			for t5 in 30:
 				var a4 := float(t5) * 0.42

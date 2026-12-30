@@ -1078,6 +1078,9 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 			var river := fld.river_edge_at(x, z)
 			var hab := habitat(mat, river)
 			if hab == "":
+				# The wet rim of a stream bears nothing green, but its stones and roots lie there.
+				if ring == "mid" and mat == F.Mat.WET and by_banks and river < WATERLINE_M and river > -1.2:
+					_on_bank(out, "edge", fld, home, x, z, 0.0, float((subs[mini(int((z - oz) * 0.5), 3) * 4 + mini(int((x - ox) * 0.5), 3)] as Array)[7]) > 0.25, look, mb, gi, gj, sal, rects, circles, bare, snowy)
 				continue
 			if home and fld.height_at(x, z) < fld.water_level + 0.04:
 				continue
@@ -1086,6 +1089,9 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 				continue
 			var hb2: Dictionary = sub[0]
 			var g: Dictionary = hb2["grass"]
+			# A stream cuts the wood open: its banks have the light, whatever stands above them.
+			var bank := bank_at(river, mat)
+			var shut := float(sub[7]) * (1.0 - bank)
 			var rnd := NatureDesign.h2(gi, gj, sal + 2)
 			var roll := NatureDesign.h2(gi, gj, sal + 3)
 			var kind := ""
@@ -1098,6 +1104,12 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 					continue
 				kind = String(((_data.get("fields", {}) as Dictionary).get(_basin, {}) as Dictionary).get(hab, hab)) if home else hab
 			elif ring == "mid":
+				if by_banks and river < WATERLINE_M and (bank > 0.0 or hab == "shore"):
+					var wood := hab == "forest" or float(sub[7]) > 0.25
+					if _on_bank(out, "edge", fld, home, x, z, bank, wood, look, mb, gi, gj, sal, rects, circles, bare, snowy):
+						continue
+				if bank > 0.0 and river < WATERLINE_M:
+					hab = "shore"
 				var list: Array = hb2[hab]
 				# Each plant grows in drifts of its own; where drifts meet they mingle.
 				var acc := 0.0
@@ -1121,6 +1133,9 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 					continue
 				if tomb.y > 0.0 and hab != "shore" and NatureDesign.h2(gi, gj, sal + 11) < 0.55 * tomb.y:
 					kind = "asphodel"
+				# Where no flower stands on a steep bank, long grass hangs down over it.
+				if kind == "" and bank > 0.0 and not (home and _winter):
+					_on_bank(out, "slope", fld, home, x, z, bank, false, look, mb, gi, gj, sal, rects, circles, bare, snowy)
 				if kind == "" or (home and _winter and not _winter_kinds.has(kind)):
 					continue
 				if path2 < 0.9 and hab == "forest":
@@ -1131,7 +1146,7 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 				var fill := float(g["fill"])
 				var high := float(g["h"])
 				match hab:
-					"forest": fill *= (0.34 + 0.50 * float(sub[6])) * lerpf(1.0, 0.45, float(sub[7]))
+					"forest": fill *= lerpf((0.34 + 0.50 * float(sub[6])) * lerpf(1.0, 0.45, shut), 1.1, bank)
 					"dry": fill *= 0.72; high *= 0.85
 					"lush": high *= 1.18
 					"rock": fill *= 0.12; high *= 0.7
@@ -1179,7 +1194,7 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 						high *= 0.55
 						tall = 0.0
 					if road < 1.8 or hab == "forest":
-						tall *= 0.25
+						tall *= 0.25 if road < 1.8 else lerpf(0.25, 1.3, bank)
 					var is_tall := NatureDesign.h2(gi, gj, sal + 5) < tall
 					kind = ("tall" if is_tall else "grass") if ring == "near" else ("tall_far" if is_tall else "grass_far")
 					# Fewer tufts stand broader, so a thin preset is still a sward.
@@ -1203,7 +1218,7 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 			var hr := fld.surface_range(x, z, 0.14, 0.14)
 			if hr.y - hr.x > 0.3:
 				hr.x = fld.surface_at(x, z)                 # on a terrace's lip it leans out over the edge
-				if ring == "mid" and hr.y - hr.x > 0.2:
+				if ring == "mid" and hr.y - hr.x > (0.5 if bank > 0.0 and river < WATERLINE_M else 0.2):      # (what grows at a stream's edge grows on its bank)
 					continue
 			# In water stands only what grows in water, no deeper than its kind wades (data `wade`) and tall enough to be seen over it.
 			var deep := _water_over(fld, home, x, z, hr.x) if not wade.is_empty() else 0.0
@@ -1224,19 +1239,21 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 				if not (_winter_kinds.has(kind) or (straw and NatureDesign.h2(gi, gj, sal + 12) < SNOW_TUFTS)):
 					continue
 			var tints: Dictionary = sub[3]
-			if not tints.has(mat):
-				var base: Color = M.top_color(mat * 4 + 1)
-				var tc := look.ground_colour(x, hr.x, z, mat * 4 + 1, false) if is_instance_valid(look) else base
+			# Where a land's lush hollows are a shade in the straw and no lawn (data `mingle`), dry tufts stand all through them.
+			var tmat := F.Mat.MEADOW as int if mat == F.Mat.LUSH and NatureDesign.h2(gi, gj, sal + 14) < float(g.get("mingle", 0.0)) else mat
+			if not tints.has(tmat):
+				var base: Color = M.top_color(tmat * 4 + 1)
+				var tc := look.ground_colour(x, hr.x, z, tmat * 4 + 1, false) if is_instance_valid(look) else base
 				var tg: Array = g["tint"]
-				tints[mat] = [Color(tc.r * float(tg[0]), tc.g * float(tg[1]), tc.b * float(tg[2])), base]
-			var tt: Array = tints[mat]
-			var here := M.top_color(mb)
+				tints[tmat] = [Color(tc.r * float(tg[0]), tc.g * float(tg[1]), tc.b * float(tg[2])), base]
+			var tt: Array = tints[tmat]
+			var here := M.top_color(tmat * 4 + (mb & 3))
 			var b0: Color = tt[1]
 			var t2: Color = tt[0]
 			var tint := Color(t2.r * here.r / maxf(b0.r, 0.001), t2.g * here.g / maxf(b0.g, 0.001), t2.b * here.b / maxf(b0.b, 0.001))
 			if kind.begins_with("grass") or kind.begins_with("tall"):
 				if hab == "forest" or hab == "bare" or hab == "shore" or hab == "rock":
-					tint = tint.lerp(Plants.pc("mould", 0), 0.55)       # green over brown leaf mould, not brown grass
+					tint = tint.lerp(Plants.pc("mould", 0), 0.55 * (1.0 - 0.8 * bank))       # green over brown leaf mould, not brown grass
 				# No sward is of one green: whole reaches run to straw or to sap, and tuft beside tuft (data `spread`).
 				var dryer := float(g.get("spread", 0.16)) * ((float(sub[5]) - 0.5) * 1.6 + (float(sub[1]) - 0.5) * 0.7 + (NatureDesign.h2(gi, gj, sal + 10) - 0.5) * 0.9)
 				tint = Color(tint.r * (1.0 + dryer * 1.1), tint.g * (1.0 + dryer * 0.2), tint.b * (1.0 - dryer * 0.7))
@@ -1244,14 +1261,71 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 					tint = STRAW * lerpf(0.8, 1.15, rnd)
 					sy *= 0.8
 			if hab == "forest":                                      # the floor of a shut stand lies in deep shade
-				var dim := lerpf(1.0, 0.62, float(sub[7]))
+				var dim := lerpf(1.0, 0.62, shut)
 				tint = Color(tint.r * dim, tint.g * dim, tint.b * dim)
 			if not wades and (not bare.is_empty() or not let_near.is_empty()):
 				var low := _shorter(bare, let_near, x, z)
 				sy *= low
 				sc *= lerpf(1.0, low, 0.4)
-			_put(out, kind, x, hr.x - 0.012, z, NatureDesign.h2(gi, gj, sal + 8) * TAU, sc, sy, tint, rnd)
+			var yaw := NatureDesign.h2(gi, gj, sal + 8) * TAU if kind != "wind_ridge" else 0.6 + 0.35 * (NatureDesign.h2(gi, gj, sal + 8) - 0.5) + 0.5 * (float(sub[5]) - 0.5)
+			_put(out, kind, x, hr.x - 0.012, z, yaw, sc, sy, tint, rnd)
 	return out
+
+
+const BANK_M := Vector2(4.5, 10.0)     # metres from a stream's edge: all its light, none of it
+const STEEP := 0.45                   # a bank that falls more than this (m a metre) bears long grass that lies down over it
+
+const WATERLINE_M := 0.9              # so near the water lie its stones and roots, and stands what a shore bears
+
+static var by_banks := true           # a test alone turns it off, to see its row go red
+
+static func bank_at(river: float, mat: int) -> float:
+	if not by_banks or river >= BANK_M.y or not (mat == F.Mat.FOREST or mat == F.Mat.MOSS or mat == F.Mat.MEADOW or mat == F.Mat.LUSH or mat == F.Mat.DRY):
+		return 0.0
+	return 1.0 - smoothstep(BANK_M.x, BANK_M.y, river)
+
+
+## What a stream's green bank bears of its own. `where` "edge": stones and washed roots along the waterline; "slope": long grass that
+## hangs down where it is steep. True: this spot is taken.
+func _on_bank(out: Dictionary, where: String, fld: F, home: bool, x: float, z: float, bank: float, wood: bool, look: RegionBiomeLook, mb: int, gi: int, gj: int, sal: int,
+		rects: Array, circles: Array, bare: Array, snowy: bool) -> bool:
+	var u := NatureDesign.h2(gi, gj, sal + 21)
+	if u > (0.34 if where == "edge" else 0.7 * bank):
+		return false
+	var fall := Vector2(fld.surface_at(x - 0.4, z) - fld.surface_at(x + 0.4, z), fld.surface_at(x, z - 0.4) - fld.surface_at(x, z + 0.4)) / 0.8      # the way down
+	var steep := fall.length()
+	var kind := ""
+	if where == "slope":
+		kind = "bank_grass" if steep > STEEP and steep < 2.4 else ""
+	elif u < 0.20:
+		kind = "bank_stones"
+	elif wood and steep > 0.2:
+		kind = "bank_roots"
+	if kind == "":
+		return false
+	for rc: Rect2 in rects:
+		if rc.grow(0.3).has_point(Vector2(x, z)):
+			return false
+	for kc: Vector3 in circles:
+		if Vector2(x - kc.x, z - kc.y).length() < kc.z + 0.2:
+			return false
+	if not bare.is_empty() and NaturePlaces.in_bare(bare, x, z):
+		return false
+	var y := fld.surface_at(x, z)
+	var deep := _water_over(fld, home, x, z, y)
+	if deep > WET_M and (kind == "bank_grass" or deep > float((wade.get(kind, [0.0]) as Array)[0])):
+		return false
+	if snowy and y > look.snow_from and look.snow_at(x, y, z, mb | 1) > 0.3:
+		return false
+	var tint := look.ground_colour(x, y, z, mb, false) if is_instance_valid(look) else M.top_color(mb)
+	var v := NatureDesign.h2(gi, gj, sal + 22)
+	tint = Color(tint.r * lerpf(0.9, 1.16, v), tint.g * lerpf(0.95, 1.08, v), tint.b * lerpf(1.0, 0.85, v))
+	var down := atan2(-fall.y, fall.x) + (v - 0.5) * 0.7
+	if kind == "bank_grass":
+		_put(out, kind, x, y, z, down, lerpf(0.85, 1.3, v), clampf(steep, 0.6, 1.7) * lerpf(0.9, 1.1, u), tint, v)
+	else:
+		_put(out, kind, x, y - 0.02, z, down if kind == "bank_roots" else v * TAU, lerpf(0.75, 1.25, v), lerpf(0.75, 1.15, v), tint, v)
+	return true
 
 
 ## Round a place nothing stands high: short by its edge, longer by and by, the land's own height RISE_M off (QA AUDIT_8, the lead's

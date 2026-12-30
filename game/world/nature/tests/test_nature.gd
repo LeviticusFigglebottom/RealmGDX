@@ -63,6 +63,7 @@ func _run() -> void:
 	if rg != null and rg.places != null:
 		_places(rg)
 		_country(vw, rg)
+		_banks(vw, rg)
 		await _arrivals_and_year(vw)
 	vw.free()
 	_belorgards_trees(true)
@@ -338,6 +339,45 @@ func _places(rg: RegionPager) -> void:
 			x += 350.0
 		z += 350.0
 	_ok(dull == 0, "N4 every square kilometre holds 12 kinds or more (%d squares, %d with fewer)" % [spans, dull])
+
+
+## N16: a stream's bank in a wood is a green bank: at least three times the tufts it had as shut forest floor, long grass where it is steep,
+## stones at the waterline, and none of its own plants under deep water. Planted: with the rule off (GroundCarpet.by_banks) none of it.
+func _banks(vw: ValleyWorld, rg: RegionPager) -> void:
+	var cp := GroundCarpet.new()
+	cp.setup(vw.overworld, rg, rg.seed_val, "", 1.0)
+	var f: VoxelTerrainField = vw.landscape.voxel_field
+	var cells: Array[Vector2i] = []
+	for cj in range(-120, 120):
+		for ci in range(-120, 120):
+			var x := float(ci) * 2.0 + 1.0
+			var z := float(cj) * 2.0 + 1.0
+			var river := f.river_edge_at(x, z)
+			if river > 1.0 and river < 4.0 and f.cell_m(int(floor((x - f.x0) * 4.0)), int(floor((z - f.z0) * 4.0))) >> 2 == VoxelTerrainField.Mat.FOREST and not cells.has(Vector2i(floori(ci / 4.0), floori(cj / 4.0))):
+				cells.append(Vector2i(floori(ci / 4.0), floori(cj / 4.0)))
+	var tufts := [0, 0]
+	var own := [{}, {}]
+	var drowned := 0
+	for by: int in 2:
+		GroundCarpet.by_banks = by == 1
+		for c: Vector2i in cells.slice(0, 40):
+			for ring: String in ["near", "mid"]:
+				var got := cp.cell_plants(ring, c, f, true, 1.0)
+				for k: String in got:
+					var buf: PackedFloat32Array = got[k]
+					for q in range(0, buf.size(), 16):
+						if f.river_edge_at(buf[q + 3], buf[q + 11]) > 4.0:
+							continue
+						if k == "grass" or k == "tall":
+							tufts[by] += 1
+						elif k.begins_with("bank_"):
+							(own[by] as Dictionary)[k] = int((own[by] as Dictionary).get(k, 0)) + 1
+							drowned += 1 if cp._water_over(f, true, buf[q + 3], buf[q + 11], buf[q + 7]) > 0.35 else 0
+	GroundCarpet.by_banks = true
+	cp.free()
+	_ok(cells.size() >= 8 and tufts[1] > tufts[0] * 3, "N16 a stream's bank in the wood is green: %d tufts on %d cells, %d as shut forest floor" % [tufts[1], mini(cells.size(), 40), tufts[0]])
+	_ok(int((own[1] as Dictionary).get("bank_grass", 0)) > 20 and int((own[1] as Dictionary).get("bank_stones", 0)) > 3 and drowned == 0, "N16 what a bank bears of its own: %s, %d under deep water" % [own[1], drowned])
+	_ok((own[0] as Dictionary).is_empty(), "N16 ... and with the rule off nothing of it: %s" % [own[0]])
 
 
 func _country(vw: ValleyWorld, rg: RegionPager) -> void:

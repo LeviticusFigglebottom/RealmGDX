@@ -6,6 +6,7 @@ extends RefCounted
 ## Hooks are the contract's (act:<choice>, person:, beast:, inside, way, mouth) and one of ours: `dig`, bare ground the
 ## player's own spade can open: nothing is ever drawn there.
 
+const Green := preload("res://world/pois/bodies/poi_green.gd")
 const GILT := "gold"            # theme-lint: ok (a palette role of PoiStyle, no coin)
 const IRON := "iron"            # theme-lint: ok (a palette role of PoiStyle)
 static var _s: PoiSymbols = null
@@ -890,20 +891,7 @@ static func grave(c: PoiCanvas, x: float, z: float, fresh: bool, mark := 0) -> v
 
 ## A dead tree in few strokes, for crows.
 static func snag(c: PoiCanvas, x: float, z: float, hv: float) -> void:
-	var i := c.vi(x)
-	var k := c.vk(z)
-	var g := c.ground_at(i, k)
-	var n := c.vn(hv)
-	var lean := c.rrange(-3.0, 3.0)
-	line(c, "deadwood", Vector3(i - 1, g - 3, k - 1), Vector3(i - 1 + lean, g + n * 0.55, k - 1), 3)
-	line(c, "deadwood", Vector3(i + lean, g + n * 0.5, k), Vector3(i + lean * 2.0, g + n, k + c.rint(-2, 2)), 2)
-	for b in 4:
-		var t := 0.42 + float(b) * 0.14
-		var a := c.rrange(0.0, TAU)
-		var from := Vector3(i + lean * t * 1.8, g + float(n) * t, k)
-		var to := from + Vector3(cos(a) * float(n) * 0.3, float(n) * 0.22, sin(a) * float(n) * 0.3)
-		line(c, "deadwood", from, to, 1)
-		line(c, "deadwood", from.lerp(to, 0.6), from.lerp(to, 0.6) + Vector3(cos(a + 0.9) * 5.0, 4.0, sin(a + 0.9) * 5.0), 1)
+	Green.put(c, "snag", x, z, hv)
 	c.take(x, z, 0.7, 0.7)
 
 

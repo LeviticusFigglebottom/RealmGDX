@@ -44,6 +44,7 @@ static func way_in(c: PoiCanvas, points: Array) -> void:
 ## Draws a part of the place with its middle moved by (ox, oz) voxels: hooks, lights and what moves go with it.
 static func shifted(c: PoiCanvas, ox: int, oz: int, part: Callable) -> void:
 	var n := [c.hooks.size(), c.lights.size(), c.flames.size(), (c.get_meta(&"movers", []) as Array).size()]
+	var green := [c.plants.size(), c.ribbons.size()]
 	c.cx += ox
 	c.cz += oz
 	part.call()
@@ -52,6 +53,10 @@ static func shifted(c: PoiCanvas, ox: int, oz: int, part: Callable) -> void:
 	var by := Vector3(ox, 0, oz) * PoiCanvas.S
 	for i in range(int(n[0]), c.hooks.size()):
 		c.hooks[i]["pos"] += by
+	for i in range(int(green[0]), c.plants.size()):
+		c.plants[i]["at"] = Transform3D(Basis.IDENTITY, by) * (c.plants[i]["at"] as Transform3D)
+	for i in range(int(green[1]), c.ribbons.size()):
+		c.ribbons[i]["pos"] += by
 	for i in range(int(n[1]), c.lights.size()):
 		c.lights[i]["pos"] += by
 	for i in range(int(n[2]), c.flames.size()):
