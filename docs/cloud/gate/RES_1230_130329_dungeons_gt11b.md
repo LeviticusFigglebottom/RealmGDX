@@ -1,4 +1,4 @@
-# Result 1230_130329_dungeons_gt11b (whole, 13:21 UTC, by GT11's second session)
+# Result 1230_130329_dungeons_gt11b (whole, 13:23 UTC, by GT11's second session)
 - branch: claude/prod-dungeons-r29 @ 7cbf20d4de; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
 - first runs: **1 pass, 3 not**; SCRIPT ERROR lines, all runs: 0
 
@@ -109,3 +109,57 @@ SUMMARY: 5/9 PASS, 4 FAIL
   [PASS] BR3 steady: 0 falls to a blow nobody told of
 SUMMARY: 5/9 PASS, 4 FAIL
 ```
+
+## The road, seeds 13 and 14, as asked
+
+**seed 13, steady: gave_up, falls 4, before the lord True, lord slain False**
+- at_s 536, room L0R06, by ['Hrodgar Under-Lord:27%', 'Skeleton:100%'], lord True, up_hp 0.85, back_s 28
+- at_s 597, room L0R06, by ['Hrodgar Under-Lord:19%'], lord True, up_hp 0.85, back_s 28
+- at_s 657, room L0R06, by ['Hrodgar Under-Lord:23%', 'Skeleton:100%'], lord True, up_hp 0.85, back_s 28
+- at_s 772, room L0R06, by ['Hrodgar Under-Lord:9%'], lord True, up_hp 0.85, back_s None
+- posts: ["rest", "rest", "rest", "rest", "rest"]
+- notes: []
+
+**seed 13, careful: gave_up, falls 5, before the lord True, lord slain False**
+- at_s 238, room L1R08, by ['Skeleton:4%'], lord False, up_hp 0.85, back_s 58
+- at_s 510, room L0R06, by ['Hrodgar Under-Lord:29%', 'Skeleton:100%', 'Skeleton:100%'], lord True, up_hp 0.85, back_s 28
+- at_s 567, room L0R06, by ['Hrodgar Under-Lord:24%', 'Skeleton:40%'], lord True, up_hp 0.85, back_s 28
+- at_s 633, room L0R06, by ['Hrodgar Under-Lord:17%'], lord True, up_hp 0.85, back_s 28
+- at_s 681, room L0R06, by ['Hrodgar Under-Lord:24%'], lord True, up_hp 0.85, back_s None
+- posts: ["rest", "rest", "rest", "rest", "rest"]
+- notes: []
+
+**seed 13, novice: gave_up, falls 5, before the lord False, lord slain False**
+- at_s 112, room L1R02, by ['Skeleton:67%'], lord False, up_hp 0.85, back_s 93
+- at_s 318, room L1R04, by ['Skeleton:4%'], lord False, up_hp 0.85, back_s 35
+- at_s 431, room L1R08, by ['Mummy:5%', 'Skeleton:100%'], lord False, up_hp 0.85, back_s 58
+- at_s 544, room L1R08, by ['Skeleton:100%'], lord False, up_hp 0.85, back_s 58
+- at_s 657, room L1R08, by ['Skeleton:100%'], lord False, up_hp 0.85, back_s None
+- posts: []
+- notes: []
+
+**seed 14, steady: gave_up, falls 4, before the lord True, lord slain False**
+- at_s 607, room L0R06, by ['Hrodgar the Ring-Giver:27%', 'Skeleton:41%', 'Skeleton:100%'], lord True, up_hp 0.85, back_s 28
+- at_s 657, room L0R06, by ['Hrodgar the Ring-Giver:31%'], lord True, up_hp 0.85, back_s 28
+- at_s 693, room L0R06, by ['Hrodgar the Ring-Giver:28%', 'Skeleton:67%', 'Skeleton:100%'], lord True, up_hp 0.85, back_s 28
+- at_s 746, room L0R06, by ['Hrodgar the Ring-Giver:21%'], lord True, up_hp 0.85, back_s None
+- posts: ["rest", "rest", "rest", "rest", "rest"]
+- notes: []
+
+**seed 14, careful: cleared, falls 4, before the lord True, lord slain True**
+- at_s 504, room L0R06, by ['Hrodgar the Ring-Giver:38%', 'Skeleton:100%'], lord True, up_hp 0.85, back_s 28
+- at_s 545, room L0R06, by ['Hrodgar the Ring-Giver:53%', 'Skeleton:100%'], lord True, up_hp 0.85, back_s 28
+- at_s 582, room L0R06, by ['Hrodgar the Ring-Giver:38%'], lord True, up_hp 0.85, back_s 28
+- at_s 640, room L0R06, by ['Hrodgar the Ring-Giver:7%', 'Skeleton:54%', 'Skeleton:100%'], lord True, up_hp 0.85, back_s 28
+- posts: ["rest", "rest", "rest", "rest", "rest", "rest", "rest"]
+- notes: []
+
+**seed 14, novice: gave_up, falls 5, before the lord False, lord slain False**
+- at_s 150, room L1R07, by ['Skeleton:27%'], lord False, up_hp 0.85, back_s 50
+- at_s 264, room L1R08, by ['Skeleton:8%', 'Skeleton:100%'], lord False, up_hp 0.85, back_s 58
+- at_s 381, room L1R08, by ['Skeleton:86%'], lord False, up_hp 0.85, back_s 58
+- at_s 495, room L1R08, by ['Mummy:5%'], lord False, up_hp 0.85, back_s 58
+- at_s 613, room L1R08, by ['Skeleton:54%'], lord False, up_hp 0.85, back_s None
+- posts: []
+- notes: []
+
