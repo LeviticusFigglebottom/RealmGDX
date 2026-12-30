@@ -1,5 +1,7 @@
 # STATUS SP: the spec ledger and its gauges
 
+**2026-12-30 03:35 UTC: new session started.** I carry out the lead's order of 30 December: every row graded anew on `claude/cloud-z-r29` 2d2800f270, first those that were missing or out of reach, then the rest; then the owner's later words as rows, the twelve widest gaps, the gauges. My branch: `claude/cloud-sp-r29`. **Everything under "Now" below is of 23 December and on 818bd4e47, until this line says otherwise.**
+
 ## Now
 **READY for Z: `claude/cloud-sp-gauges` `fdccb01ae749c8b11d3d6a1d18ede2257bb09500`,** on `claude/one` 818bd4e47. It adds the ledger's data and five gauges with their results; only files under `game/tests/gauges/`, `tools/gauges/`, `tools/spec_ledger/` and rows in `tools/ci/`. No game file, no `chronicle/`, no golden, no knob, no DLL. Gates on it: `data_tools_ci` 103/103, `test_gauge_depth` green, op_lint, signal_fit, public_lint clean. **Not run on it:** the core profile, `chronicle_ci`, `overhaul_checks_ci`; the long self-tests of breadth, fun and depth ran on earlier commits.
 
