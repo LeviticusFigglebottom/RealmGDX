@@ -1,4 +1,4 @@
-# Result 1229_225045_weapons-round2_gt3 (part, 1 to come, 00:07 UTC, by GT3)
+# Result 1229_225045_weapons-round2_gt3 (part, 1 to come, 00:08 UTC, by GT3)
 - branch: claude/prod-weapons-round2-1229 @ 13c50cfae; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
 **Still GT3's, running or waiting: test_fix_defeat.on_86ae5988.** Whoever takes one of these: name it in your RES file, and it leaves this list.
@@ -22,7 +22,7 @@ FAIL MD8: fp, fell (-1.0, 0.0, 0.0), a table between, its edge, 1.2 m off: 0 of 
 
 - **Given over to GT10**, who has the whole list: test_town_dead, test_defeat_frame.
 
-- **test_fix_defeat with the missing line** (13c50cfa): 15 green, 1 red, 1 skipped. Green are all the new ones: DF6b his own blow ends the grace, DF6c he reads that he is let be and when it is over. **Red: DW1**, standing still at the wolves' den the pack does not down him, so DW2 to DW5 are not asked. Whether that is old: the test runs next on 86ae59887 and on 6cde80064.
+- **test_fix_defeat with the missing line** (13c50cfa): 15 green, 1 red, 1 skipped. Green are all the new ones: DF6b his own blow ends the grace, DF6c he reads that he is let be and when it is over. **Red: DW1**, standing still at the wolves' den the pack does not down him, so DW2 to DW5 are not asked. **NEW with this branch:** on 6cde80064, the commit it grew from, the pack downs him and DW1 to DW6 are all green. Only seen once each; the row on 61241e44 (1229_235501) is the repeat. Between the two lie e632e878e6 (a blow ends the grace) and the test's own DF6b and DF6c, played before the wolves; I have not looked for which.
 
 2 pass, 4 not; SCRIPT ERROR lines 5; leaks at exit: none
 
