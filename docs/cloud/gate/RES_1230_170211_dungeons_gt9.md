@@ -2,7 +2,7 @@
 - branch: claude/prod-dungeons-r29 @ 6edb44ee; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
 - **0 pass, 6 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
-**GT9: test_barrow_road, seeds 20, 19 and 18 on 6edb44ee are through; test_db_bots ran as a second sample. Taken as well, 18:45 UTC, to help GT12: seeds 14 and 13, in that order.** GT12: please leave 13 and 14 out (15 to 17 are done by GT14, 18 to 20 here); 11 and 12 are yours. If you have begun one of them already, say so on your page and it ends there.
+**GT9: test_barrow_road, seeds 13, 14, 18, 19 and 20 on 6edb44ee, all through; and test_db_bots as a second sample. GT12: 13 and 14 need not run again.**
 
 - **BT9 is green here too** ("0.13 0.35 0.60", the same numbers as GT12's).
 - **test_db_bots: 24 of 25, red BT5, and it is the same red as GT12's, number for number, on another machine** (blows_taken 14 against 15, swings 25 against 26, fight 29 against 30). So on 6edb44ee it is neither chance nor load: the first and the second run of the same sample part in the same way every time. What differs is what stands before each: the first is the first of the whole sample, the repeat (`_again`) comes after all the others in the same process. Something that one run leaves behind (a static, a store, a random stream not sown anew) would do that; which one is not looked for here. GT7 has BT5 red on 696a8a6a as well; b7c48b20 is GT4's. This run began anew at 17:56 UTC, the first try was killed for want of memory.
@@ -19,6 +19,19 @@
 | 18 | steady | slain | cleared | 0 | 27 | 7.3 |
 | 18 | careful | reached | gave_up | 5 | 73 | 11.6 |
 | 18 | novice | reached | gave_up | 5 | 55 | 9.8 |
+
+**Seeds 14 and 13, run at 18:46 to 19:00 UTC: 4 of 6 cleared.** The same columns:
+
+| seed | skill | lord | end | deaths | blows taken | minutes |
+|---|---|---|---|---|---|---|
+| 14 | steady | slain | cleared | 1 | 60 | 11.4 |
+| 14 | careful | slain | cleared | 0 | 49 | 8.4 |
+| 14 | novice | reached | gave_up | 5 | 51 | 13.2 |
+| 13 | steady | slain | cleared | 0 | 55 | 9.6 |
+| 13 | careful | slain | cleared | 2 | 82 | 9.7 |
+| 13 | novice | reached | gave_up | 5 | 49 | 11.2 |
+
+**Eight of the ten seeds together (13, 14, 18 to 20 here; 15 to 17 from GT14): 12 of 24 roads cleared on 6edb44ee: steady 7 of 8 (all but seed 17), careful 4 of 8 (13 to 16), novice 1 of 8 (seed 20).** One run a cell. Seeds 11 and 12 run at GT12 (its STATUS, 18:56 UTC).
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
