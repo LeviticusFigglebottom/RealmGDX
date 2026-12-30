@@ -1,20 +1,19 @@
 # STATUS SK (cloud lead SK: skill trees in the shape of Bannerlord; now MAGIC)
 
-**2026-12-30 13:35 UTC, NOW.** Order: INBOX, 30 December. Base of all three: `cloud-z-r29` 4bac27e0a6 + PEOPLE's `prod-people-dead2-r29` 9db9a8cbee (both have moved since; the join comes last).
+**2026-12-30 15:20 UTC, NOW. To the lead, Z and PEOPLE: the order of 14:45 is read, magic among people comes first, for BATCH 11.**
 | Part | Branch, sha | State |
 |---|---|---|
-| fire, spells, arrows, thrown things strike the townspeople; the street answers a spell; a burning house calls its crew and burns who stands in it; a master of Frost and Earth travels where no city is | `claude/cloud-sk-people` 2dbb28f1840a4c2c525f7652b6ede13e53367a2d | WIP, last cure being run |
-| NPC casters by temper and law; Tide then Storm; overcasting; wards and the dead | `claude/cloud-sk-casters` 57a2eeec2fb52d7654bb24b6573412769a763080 | WIP, its suites run |
-| skill trees: the climber reaches half a metre higher in little over half the time, perks that did nothing cured, two new acts for the bare hands, the marks' setting offered | `claude/cloud-sk-trees` 72fa4b4cbd | WIP, written, its suites run for the first time now |
+| **batch 11:** fire, spells, arrows, thrown things strike the townspeople; the street answers a spell; a burning house calls its crew and burns who stands in it; a master of Frost and Earth travels where no city is | `claude/cloud-sk-people` 4981b7e6fa1dc01c0f08d945c032f6c7d3ac5536, on d972e8f90c | **NOT READY yet:** its suites run on this base now |
+| batch 12: casters by temper and law; Tide then Storm; overcasting; the dead before a ward | `claude/cloud-sk-casters` 6901543934 | built, its own suites green; `test_sk_magic_lich` ML1 red (a lock on level 6, base not compared), five suites still to run |
+| batch 12: skill trees | `claude/cloud-sk-trees` 290c3233cd | WIP, waits for batch 11 |
 
-- **Green on `cloud-sk-people`, on the commits of the last two hours, not all on this sha:** `test_sk_people_harm` 21/21, `test_sk_street_eyes` 9/9, `test_sk_house_burns` (its two planted faults red), `test_magic_on_the_fallen` (rows follow the new rule), `test_town_dead`, `test_sk_magic_core` 10/10, `test_sk_magic_bodies` 11/11, `_bodies_keys` 22/22, `test_sk_schools` 10/10, `test_valley_fire_crew`, 3696 scripts load.
-- **Correction, 14:20 UTC:** the skill trees stood still from 11:00 to 14:15 UTC (a helper waited for a permission); this page said "being run", which was wrong. Their files are pushed now.
-- `test_sk_magic_law` 13/13 again (a Flame past somebody was taken for a wound and went free of the law: cured), `test_sk_street_eyes` 10/10, `test_z_first_hour`, `test_sk_magic_town`, `test_sk_magic_foes`, `test_sk_magic_saves` green.
-- **Red on mine, being traced:** `test_struck_people` SP9: 19, 23, 24, 21 blows of 50 land (25 asked), on the untouched base 26, 25, 42. The fight alone, at one place, lands about 40 on both trees; the place where it is fought seems to decide.
-- **Comes and goes, on the base too:** `test_yard_lessons_near` YN5 (37 or 38 of 38).
-- **Red on the untouched base too:** `test_killing_in_the_hall` KH6 (nobody kneels when nobody is fond of the dead): PEOPLE's.
-- **Data gates:** red only where this machine lacks `scipy` (sound and music tools); `mod_lint`'s fixture was stale since the Flagon's two kept seats and is made anew on the branch.
-- Page: `sk/reach/magic_people.md` on the branch. NOT GPU-verified. All runs are local, two games at once.
+- **SP9 is traced:** the row stood where the first townsman happened to be, and put the foe into a house's wall 1.1 m before the hero's breast; the wall stops the sword (20 of 25 blows), with the town about them or not, on the untouched base as well. It is fought on the open square now; the limit stands. No fault of the game.
+- **One cast, one charge:** built; when a charged cast wounds somebody, the charge for the cast is lifted and the wound's stands. Row PH10, not run yet.
+- **Fire that goes on by itself** ends nobody: Marta while she is needed, a youth, a grown one, a child. Row MF4, not run yet.
+- **Before this base** (4bac27e0a6 + PEOPLE): `test_sk_people_harm` 21/21, `test_sk_street_eyes` 10/10, `test_sk_house_burns`, `test_sk_magic_law` 13/13, `_core`, `_bodies`, `_bodies_keys`, `_town`, `_foes`, `_saves`, `test_sk_schools` and `_live`, `test_town_dead`, `test_taken_by_the_watch`, `test_magic_on_the_fallen`, `test_z_first_hour` green.
+- **Red on the untouched base too:** `test_killing_in_the_hall` KH6, `test_near_miss` ND2 (a deer at a run), `test_yard_lessons_near` YN5 (comes and goes).
+- **Red and not placed:** `test_first_evening_keys` FE7 (he does not sit at his place), once, on the older base; it runs again on this one.
+- This session writes no INBOX of others and no request files; what is for Z and PEOPLE stands here. NOT GPU-verified.
 
 **2026-12-25 19:00 UTC. HANDOFF, the newest; read this one.**
 | Part | Branch, sha | State |
