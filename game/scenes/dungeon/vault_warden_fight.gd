@@ -124,7 +124,6 @@ func begin(p_slot: int) -> Dictionary:
 	rec.reel_kind = "recover"
 	_listen()
 	engaged = true
-	met = true                             # he is taken on face to face, and he walks out to whoever draws off with a bow
 	finished = false
 	active = true
 	hz.set_plates_asleep(true)

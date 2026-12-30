@@ -43,7 +43,7 @@ static func in_it(it: ItemModel) -> int:
 
 static func carried(g: PlayerGear, what: String) -> Array[ItemModel]:
 	var out: Array[ItemModel] = []
-	for it: ItemModel in (g.ledger.list_items(g.slot) if g != null and g.active() else []):
+	for it: ItemModel in (g.ledger.list_items(g.slot) if is_instance_valid(g) and g.active() else []):
 		if it.base_id.trim_prefix("kit.") == what:
 			out.append(it)
 	return out
@@ -64,8 +64,8 @@ static func left(g: PlayerGear) -> int:
 ## A bow is not sold, given or found without arrows: the first time one is in the hand of somebody who has none, its quiver
 ## is there too. Once for each bow.
 func outfit() -> void:
-	var g := gear.gear
-	var w := g.in_hand() if g != null and g.active() else null
+	var g: PlayerGear = gear.get(&"gear")
+	var w: ItemModel = g.in_hand() if g != null and g.active() else null
 	var what := feeds(w.base_id) if w != null else ""
 	if what == "" or bool(w.craft_spec.get("outfitted", false)):
 		return

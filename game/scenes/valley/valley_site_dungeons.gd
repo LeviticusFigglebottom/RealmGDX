@@ -1370,6 +1370,15 @@ func sync_blockers(slot: int) -> Array:
 	return done
 
 
+## The chunks a voxel box (hi exclusive, the volume's own cells) touches.
+static func chunks_of(lo: Vector3i, hi: Vector3i) -> Array:
+	var out: Array = []
+	for cz in range(maxi(0, floori(float(lo.z - 1) / CHUNK)), floori(float(hi.z) / CHUNK) + 1):
+		for cx in range(maxi(0, floori(float(lo.x - 1) / CHUNK)), floori(float(hi.x) / CHUNK) + 1):
+			out.append(Vector2i(cx, cz))
+	return out
+
+
 func _rebuild_chunks(slot: int, chunks: Array) -> void:
 	var st: Dictionary = slots[slot]
 	var n: Node3D = st.node

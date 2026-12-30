@@ -240,6 +240,8 @@ func _run() -> void:
 		vf._process(DT)
 	_ok(not hero.is_down() and hero.global_position.distance_to(hz.get_warden_position()) > VaultWardenFight.YIELD_M and not wf.wake(0),
 		"VW12 he wakes where he came in, %.1f m from the Warden, once" % hero.global_position.distance_to(hz.get_warden_position()))
+	for i in int(VaultFight.WAKE_GRACE_S / DT) + 5:      # and nobody strikes him till his grace is over
+		vf._process(DT)
 	var slow := 0.0
 	var where := ""
 	var tried := 0
