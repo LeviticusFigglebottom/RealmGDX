@@ -1,6 +1,6 @@
-# Result 1229_222413_lead-core_gt4 (part, 03:23 UTC, 36 to come)
+# Result 1229_222413_lead-core_gt4 (part, 03:28 UTC, 35 to come)
 - branch: claude/cloud-z-r29; run on 6cde8006, 86ae5988, fed5ee5c; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 115 pass, 31 not green; SCRIPT ERROR 8
+- 116 pass, 31 not green; SCRIPT ERROR 8
 
 **Taken by GT4: part 2 of 6: rows 2, 8, 14 and so on to 1088 of the core list on 6cde8006 (182 rows).** Before all else I hold. **I go from the beginning (small ones slip ahead); whoever helps takes from row 1088 upwards: name your rows in a RES_1229_222413_lead-core page and I drop them at my next look.** A red runs once more alone and then on 86ae59887d.
 My orders let me push to RES pages and STATUS_GT4 only, not to INBOX_Z: **every red stands here at the top the moment it is known**, and in one line in STATUS_GT4.
@@ -172,6 +172,7 @@ Row 2, raw_rng_lint check (Python): pass: 0 errors; 0 global or unseeded uses in
 | row 416: test_life_property | - | PASS | 264 | 4.4 | 0 | - | 6cde8006 |
 | row 782: test_pages_ahead | - | PASS | 181 | 4.1 | 0 | - | 6cde8006 |
 | row 608: test_collector_absent | - | PASS | 718 | 4.8 | 0 | - | 6cde8006 |
+| row 548: test_war_stay | - | PASS | 566 | 4.5 | 0 | - | 6cde8006 |
 
 row 32: test_bare_foes_aim, the failing lines:
 ```
@@ -602,4 +603,4 @@ FAIL [OLD] ENVOY: their envoy walks up to the ruler, and the interact key opens 
 SCRIPT ERROR: Out of bounds get index '0' (on base: 'Array')
 ```
 
-To come: row 326: test_creator_rules, row 344: test_valley_vitality, row 446: test_sk_magic_core, row 452: test_sk_schools_live, row 464: test_sk_magic_saves, row 494: test_life_law_country, row 506: test_we_horse_e2e, row 524: test_town_home_journey, row 530: test_sleep_frame, row 548: test_war_stay, row 554: test_war_brought, row 578: test_trade_met, row 596: test_enlist_fell, row 614: test_plot_warned, row 644: test_town_work_time, row 650: test_town_givers, row 662: test_valley_memory_journey, row 668: test_wild_country_nests, row 698: test_country_horse, row 704: test_place_worth, row 716: test_wild_scenic_reach, row 722: test_villains_journey, row 734: test_pleas_chronicle, row 740: test_errands_walked, row 752: test_valley_matters_2, row 758: test_stories_journey, row 764: test_story_play_crown, row 770: test_story_play_war_2, row 806: test_dead_teachers, row 812: test_keys_come_back_pairs_3, row 818: test_keys_come_back_valley, row 824: test_keys_random_walk_4, row 830: test_keys_photo, row 836: test_rumours_journey, row 842: test_z_e_rule, row 854: test_z_one_teacher
+To come: row 326: test_creator_rules, row 344: test_valley_vitality, row 446: test_sk_magic_core, row 452: test_sk_schools_live, row 464: test_sk_magic_saves, row 494: test_life_law_country, row 506: test_we_horse_e2e, row 524: test_town_home_journey, row 530: test_sleep_frame, row 554: test_war_brought, row 578: test_trade_met, row 596: test_enlist_fell, row 614: test_plot_warned, row 644: test_town_work_time, row 650: test_town_givers, row 662: test_valley_memory_journey, row 668: test_wild_country_nests, row 698: test_country_horse, row 704: test_place_worth, row 716: test_wild_scenic_reach, row 722: test_villains_journey, row 734: test_pleas_chronicle, row 740: test_errands_walked, row 752: test_valley_matters_2, row 758: test_stories_journey, row 764: test_story_play_crown, row 770: test_story_play_war_2, row 806: test_dead_teachers, row 812: test_keys_come_back_pairs_3, row 818: test_keys_come_back_valley, row 824: test_keys_random_walk_4, row 830: test_keys_photo, row 836: test_rumours_journey, row 842: test_z_e_rule, row 854: test_z_one_teacher
