@@ -1,7 +1,7 @@
-# Result 1230_175815_worldgen_gt13 (part, 2 to come, 18:23 UTC, by GT13)
+# Result 1230_175815_worldgen_gt13 (part, 1 to come, 18:24 UTC, by GT13)
 - branch: claude/prod-worldgen-four-try7 @ 4ea6b4d342; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, run directly with the suite's own --fixed-fps, up to 3 other jobs beside
 - **Taken by GT13, 18:08 UTC: test_quarters, test_settlement_placement, test_quarter_edge_places, test_settlement_dress, test_hamlets_whole.** What is not named here is free.
-- **0 pass, 3 not, 2 to come**; SCRIPT ERROR lines: 0; runs with leaks or orphans at exit: 0
+- **0 pass, 4 not, 1 to come**; SCRIPT ERROR lines: 0; runs with leaks or orphans at exit: 0
 
 
 - **test_settlement_placement: still four faults, the same four settlements as on 2a0f84a22a.** The three squares have 5 stalls now (4 before), 6 are the least for a town, so the last cure reached them but not all the way. The common ground of hamlet_2 is unchanged, 2.21 m off its land. The lines whole:
@@ -31,13 +31,14 @@
 FAIL QP1 50 quarters, 33 with a line, 4796 m of it, 76 ways in, 25 open on a side; 10 faults: seed 2 q0: open at (-500.7, 440.2); seed 2 settlement_hamlet_3: q0: street 1 crosses its edge at (-626.6, -769.3) and is no way in; seed 2 q0: open at (-627.7, -766.7); seed 4 q0: nobody comes from its middle to the way in at (532.0, 60.1); seed 7 settlement_hamlet_2: q0: street 1 crosses its edge at (646.3, -195.9) and is no way in; seed 7 settlement_hamlet_2: q0: street 1 crosses its edge at (640.8, -202.5) and is no way in; seed 7 settlement_hamlet_2: q0: street 1 crosses its edge at (639.3, -196.6) and is no way in; seed 7 q0: nobody comes from its middle to the way in at (650.0, -193.6); seed 7 q0: nobody comes from its middle to the way in at (642.5, -199.3); seed 7 q0: nobody comes from its middle to the way in at (641.1, -201.4)
 ```
 
-Still to come: test_settlement_dress, test_hamlets_whole
+Still to come: test_hamlets_whole
 
 | suite | commit | verdict | seconds | peak GB | jobs beside | SCRIPT ERROR |
 |---|---|---|---|---|---|---|
 | test_settlement_placement | 4ea6b4d342 | **red** | 346 | 3.2 | 2 | 0 |
 | test_quarters | 4ea6b4d342 | **red** | 351 | 3.3 | 1 | 0 |
 | test_quarter_edge_places | 4ea6b4d342 | **red** | 697 | 3.2 | 2 | 0 |
+| test_settlement_dress | 4ea6b4d342 | **red** | 302 | 3.2 | 1 | 0 |
 
 ### test_settlement_placement
 ```
@@ -54,4 +55,10 @@ QUARTERS: 1 FAILED
 ### test_quarter_edge_places
 ```
 FAIL QP1 50 quarters, 33 with a line, 4796 m of it, 76 ways in, 25 open on a side; 10 faults: seed 2 q0: open at (-500.7, 440.2); seed 2 settlement_hamlet_3: q0: street 1 crosses its edge at (-626.6, -769.3) and is no way in; seed 2 q0: open at (-627.7, -766.7); seed 4 q0: nobody comes from its middle to the way in at (532.0, 60.1); seed 7 settlement_hamlet_2: q0: street 1 crosses its edge at (646
+```
+
+### test_settlement_dress
+```
+FAIL seed 2: the rule holds on 5 settlements (3 breaches)
+SETTLEMENT DRESS: 1 FAILED
 ```
