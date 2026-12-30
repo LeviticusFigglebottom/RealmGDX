@@ -61,6 +61,7 @@ TELLS = {
     "boss_den_mother": {"rear2": ["fore_l2", "fore_r2", "head", "jaw"]},
     "boss_deep_serpent": {"rear2": ["tail7", "head"]},
     "boss_flood_spirit": {"rear2": ["oar", "head"]},
+    "boss_rime_wight": {"rear2": ["sway_hand_r", "sway_fore_r2", "sway_fore_r1"]},        # the arm that strikes: before the hero's back the fist is lost, the long ice behind it is not
     "boss_ember_wyrm": {"rear2": ["arm2_l", "arm2_r", "head"]},
 }
 
