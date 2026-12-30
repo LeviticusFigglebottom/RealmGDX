@@ -1,13 +1,14 @@
 extends SceneTree
-## Lane prod-motion: a cloak while its wearer stands, walks, runs, stops, sits down, gets up and turns on the spot, from the side and
-## from behind at once. They really go over the ground, for the cloak hangs by how fast that is (VoxelRig._cloak_chain).
+## Lane prod-motion: a cloak while its wearer stands, walks, runs, stops, sits down, gets up, turns on the spot and goes up
+## and down a flight of stairs, from the side and from behind at once. They really go over the ground, for the cloak hangs by how fast that is (VoxelRig._cloak_chain).
 ##   godot --path game --fixed-fps 60 --script res://tools/motion/cloak_film.gd -- out=<dir> [only=townsman,least_girl,heavy,laden (shield and bow on his back)]
 ## <dir>/<who>/0000.jpg ...: thirty pictures a second.
 
 const Sheet := preload("res://tools/motion/stand_sheet.gd")
 const DT := 1.0 / 60.0
 const GAIN := 12.0
-const PLAY := [[&"stand", 1.0, 0.0], [&"walk", 3.0, 1.4], [&"run", 3.0, 4.6], [&"stop", 1.6, 0.0], [&"sit", 2.6, 0.0], [&"up", 1.4, 0.0], [&"turn", 3.2, 0.0]]
+const PLAY := [[&"stand", 1.0, 0.0], [&"walk", 3.0, 1.4], [&"run", 3.0, 4.6], [&"stop", 1.6, 0.0], [&"sit", 2.6, 0.0], [&"up", 1.4, 0.0], [&"turn", 3.2, 0.0], [&"stairs", 7.5, 1.4]]
+const STAIRS := Vector3(40.0, 0.0, 0.0)      # where the flight stands: seven risers up, a landing, seven down
 const SIZE := Vector2i(560, 640)
 
 
@@ -39,6 +40,11 @@ func _run() -> void:
 	for i in 40:                                       # tiles, so that one sees him go
 		_box(Vector3(0.0, -0.05, i * 1.0 - 4.0), Vector3(8.0, 0.1, 1.0), Color(0.45, 0.42, 0.34) * (1.0 if i % 2 == 0 else 0.88))
 	var stool := _box(Vector3.ZERO, Vector3(0.5, 0.06, 0.34), Color(0.4, 0.29, 0.2))
+	for i in 14:
+		var up := mini(i, 13 - i) + 1
+		_solid(STAIRS + Vector3(0.0, up * 0.125, 2.0 + 0.4 * i + (1.6 if i > 6 else 0.0)), Vector3(3.0, up * 0.25, 0.4), Color(0.50, 0.48, 0.45) * (1.0 if i % 2 == 0 else 0.88))
+	_solid(STAIRS + Vector3(0.0, 0.875, 5.4), Vector3(3.0, 1.75, 1.6), Color(0.47, 0.45, 0.42))
+	_solid(STAIRS + Vector3(0.0, -0.05, 6.0), Vector3(8.0, 0.1, 24.0), Color(0.45, 0.42, 0.34))
 	var views: Array[SubViewport] = []
 	var cams: Array[Camera3D] = []
 	for i in 2:
@@ -75,17 +81,27 @@ func _run() -> void:
 		for act: Array in PLAY:
 			a.anim.sit = &"sit" if act[0] == &"sit" else &""
 			stool.visible = act[0] in [&"sit", &"up"]
+			if act[0] == &"stairs":                    # (his own body with its collision walks here)
+				yaw = 0.0
+				a.global_position = STAIRS + Vector3(0.0, 0.05, 0.2)
+				a.rotation.y = 0.0
+				a.face_yaw = 0.0
+				a.velocity = Vector3.ZERO
 			for i in int(float(act[1]) / DT):
-				speed = move_toward(speed, float(act[2]) * k, GAIN * DT)
-				var spin := 2.6 if act[0] == &"turn" and i > 20 and i < 140 else 0.0
-				yaw += spin * DT
-				a.rotation.y = yaw
-				a.anim.yaw_rate = spin
-				a.anim.heading = yaw
-				a.anim.speed = speed
-				a.anim.local_vel = Vector3(0.0, 0.0, speed)
-				a.position.z += speed * DT
-				a._pose(a.anim.evaluate(DT))
+				if act[0] == &"stairs":
+					a.move_dir = Vector3(0.0, 0.0, 1.0)
+					a.tick(DT)
+				else:
+					speed = move_toward(speed, float(act[2]) * k, GAIN * DT)
+					var spin := 2.6 if act[0] == &"turn" and i > 20 and i < 140 else 0.0
+					yaw += spin * DT
+					a.rotation.y = yaw
+					a.anim.yaw_rate = spin
+					a.anim.heading = yaw
+					a.anim.speed = speed
+					a.anim.local_vel = Vector3(0.0, 0.0, speed)
+					a.position.z += speed * DT
+					a._pose(a.anim.evaluate(DT))
 				if act[0] == &"sit":
 					stool.position = Vector3(a.position.x, a.rig.drawn_bone(0).origin.y - 0.17 * k, a.position.z - 0.12 * k)
 				var at := a.position + Vector3(0.0, 0.88 * k, 0.0)
@@ -119,3 +135,13 @@ func _box(at: Vector3, size: Vector3, colour: Color) -> MeshInstance3D:
 	m.material_override = mt
 	root.add_child(m)
 	return m
+
+
+func _solid(at: Vector3, size: Vector3, colour: Color) -> void:
+	var b := StaticBody3D.new()
+	var c := CollisionShape3D.new()
+	var x := BoxShape3D.new()
+	x.size = size
+	c.shape = x
+	b.add_child(c)
+	_box(at, size, colour).add_child(b)

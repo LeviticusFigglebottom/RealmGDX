@@ -1147,7 +1147,7 @@ const KICK_PACE := 2.4                     # m/s, of the hem
 static var cloak_kicked := false           # a planted fault: the hem jumps with it (test_cloak_falls)
 var _cloak_kicks := PackedFloat32Array()   # how far out the cloth is carried by each point below the knees
 var _cloak_waits := 0                      # ticks since what is under it was last measured
-const CLOAK_PINNED := 2.0
+const CLOAK_PINNED := 2.2
 static var cloak_strapped := false         # a planted fault: a shield on his back holds the hem too (test_cloak_statures)
 var cloak_heavy := 0.0                     # 0 .. 1: it hangs plumb and is not lifted far by what swings under it (GettingOn)
 const CLOAK_HEAVY := 5.0                   # voxels: no further out than this then
@@ -1172,7 +1172,7 @@ const CLOAK_FLARES := Vector2(0.5, 0.16)  # for each rad his pace slants it, and
 ## that: stretched from the shoulders to what stands out furthest, and hanging on from there. So no link hangs steeper than the one
 ## under it, and between two of them it bends no more than CLOAK_BENDS.
 const CLOAK_BENDS := 0.30                  # rad
-const CLOAK_SLANTS := [Vector2(0.0, 0.0), Vector2(1.4, 0.08), Vector2(2.8, 0.28), Vector2(5.0, 0.44)]      # m/s -> rad
+const CLOAK_SLANTS := [Vector2(0.0, 0.0), Vector2(1.4, 0.05), Vector2(2.8, 0.28), Vector2(5.0, 0.44)]      # m/s -> rad
 const CLOAK_SLANT_K := 16.0                # 1/s ...
 const CLOAK_SLANT_MOST := 2.5              # ... and rad/s
 const CLOAK_LEFT := Vector2(0.07, 0.6)     # rad for each m/s2 with which he gets going, and at most: his cloak stays behind
