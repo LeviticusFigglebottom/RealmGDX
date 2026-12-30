@@ -1,6 +1,6 @@
-# Result 1230_005526_creatures_gt11b (part, 5 to come, 05:07 UTC, by GT11's second session)
+# Result 1230_005526_creatures_gt11b (part, 5 to come, 05:16 UTC, by GT11's second session)
 - branch: claude/prod-creatures-b11 @ 7a0e9e44eb; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **5 pass, 3 not**; SCRIPT ERROR lines, all runs: 2
+- first runs: **6 pass, 3 not**; SCRIPT ERROR lines, all runs: 2
 
 taken by GT11b, but for test_every_script_loads and test_lord_bodies, which GT13 runs on 22d835f6 (RES_1230_005526_creatures_gt13.md).
 
@@ -16,6 +16,7 @@ Still to come: test_creature_voices, test_creatures, test_db_boss_bodies, test_l
 | test_dungeon_roost | 7a0e9e44eb | pass | 91 | 3.9 | 0 | 0 | 2 |
 | test_wild_monsters | 7a0e9e44eb | RED (exit 0, but SCRIPT ERROR) | 70 | 3.3 | 2 | 0 | 2 |
 | test_vault_fire | 7a0e9e44eb | pass | 50 | 5.0 | 0 | 0 | 2 |
+| test_wild_monsters~base6cde8006 | 6cde800646 | pass | 67 | 3.1 | 0 | 0 | 2 |
 
 ### test_creatures, run 1: RED (exit 1)
 ```
