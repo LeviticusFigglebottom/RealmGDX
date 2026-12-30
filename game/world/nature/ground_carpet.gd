@@ -973,9 +973,10 @@ func _water_over(fld: F, home: bool, x: float, z: float, y: float) -> float:
 	if fld is RegionPageField:
 		var pf := fld as RegionPageField
 		var w := pf.water_at(x, z)
-		if w < -999.0 or w - y < WET_M or RegionPager.Water.top(pf, floori((x - pf.x0) * 2.0), floori((z - pf.z0) * 2.0)) < -999.0:
+		if w < -999.0 or RegionPager.Water.top(pf, floori((x - pf.x0) * 2.0), floori((z - pf.z0) * 2.0)) < -999.0:
 			return 0.0
-		return w - y
+		w = RegionPager.Water.drawn(pf.landscape as RegionDesign, x, z, w)      # (over a riffle the sheet slopes from level to level)
+		return w - y if w - y >= WET_M else 0.0
 	var top := fld.water_level
 	if home and is_instance_valid(region) and not region.design.bel_reach.is_empty():
 		top = maxf(top, RegionPager.Water.reach_top(region.design, fld, floori((x - fld.x0) * 2.0), floori((z - fld.z0) * 2.0)))

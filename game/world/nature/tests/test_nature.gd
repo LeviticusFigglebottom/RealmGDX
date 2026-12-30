@@ -455,7 +455,7 @@ func _country(vw: ValleyWorld, rg: RegionPager) -> void:
 	var home_list: Array = []
 	for hx in 6:
 		for hz in 6:
-			home_list.append(["near", Vector2i(int(130.0 / GroundCarpet.CELL) + hx * 3, int(-150.0 / GroundCarpet.CELL) + hz * 3), vw.overworld.field, true])
+			home_list.append(["near", Vector2i(int(130.0 / GroundCarpet.CELL) + hx * 3, int(-150.0 / GroundCarpet.CELL) + hz * 3), vw.overworld.field, true, []])
 	vw.overworld.set_meta(&"grass_to", {Vector3(130.0, -150.0, 12.0): 2.2})
 	cp._grass_to = vw.overworld.get_meta(&"grass_to")
 	var by_worker: Array = []
