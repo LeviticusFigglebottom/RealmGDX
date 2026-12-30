@@ -325,6 +325,17 @@ func still_wanted(slot: int, quest_id: String) -> String:
 	return String((r["goal"] as Dictionary).get("good", ""))
 
 
+## How many of `good` the errands in `slot`'s hands want together: at the counter he is told what he has of it.
+func asked_of(slot: int, good: String) -> int:
+	var n := 0
+	for e: Dictionary in session.quest_log.get_entries(slot, "active"):
+		var qid := String(e.get("quest_id", ""))
+		var r := row(qid.trim_prefix(ERRAND_PREFIX)) if is_errand_quest(qid) else {}
+		if not r.is_empty() and kind_of(r) == BRING and String((r["goal"] as Dictionary).get("good", "")) == good:
+			n += maxi(0, int((r["goal"] as Dictionary).get("count", 0)))
+	return n
+
+
 ## What the goal line says of the town's own work now: what is still to be bought and where, or where to hand it in ("" for any other
 ## errand, whose objective says it). The objective itself is the notice's sentence, too long for the line, and says "here" (S32).
 func line_now(slot: int, errand_id: String) -> String:
