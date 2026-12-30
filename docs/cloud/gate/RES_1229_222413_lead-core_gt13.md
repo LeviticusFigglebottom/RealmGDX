@@ -13,6 +13,7 @@ Part 6 of 6 (GT8's) from its END upwards, on the lead's word of 30 December, 00:
 - **test_rooms_kinds_4: 74 of 77 rooms; polder_hall 1 to 3 (`mend: 1 of 1 sets left out`, a table).** 86ae59887d has no such suite, so there is nothing to compare with; it runs once more alone. Not the row GT12 has on the rooms branch (that is anatomy_theatre, a stair's headroom); GT12's run on the later baae5ced is green.
   GT5 has the very same three polder_hall lines in RES_1229_200806_rooms_gt5, so the rooms lane has had this row before the join.
 - **test_l10n_pseudo_screens: OLD.** The same 5 red line(s) on 86ae59887d, with other numbers (both stand below).
+  Red again alone, the same three lines: a true red of this commit, for the rooms lane.
 
 Still to come: test_m_collectors_live, test_border_walk_1, test_review_loot_provenance_text, test_vault_way_up, test_vault_fight, test_inn_purse, test_w_place_trade_live, test_w_crafts_two_pays, test_ws9_census_hamlet, test_talk_face_valley, test_orientation_card_moves_on, test_ws3_valley_talk_live, test_z_stations_purse, test_q6_morning_errand, test_compass_goal, test_known_land, test_place_book, test_keys_random_walk_2, test_keys_come_back_over_1, test_keys_come_back_pairs_1, test_flagon_own_hall, test_tpose_detector, test_wind_mercy_lock, test_map_place_signs, test_story_play_guilds_2
 
