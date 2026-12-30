@@ -75,7 +75,7 @@ func setup(p_design: RegionDesign, p_look: RegionBiomeLook, p_seed: int, p_rules
 
 ## "day", "dusk" or "night" at an hour (0..24) of the valley clock.
 func phase_at(hour: float) -> String:
-	var h := fposmod(hour, 24.0)
+	var h := DayLight.sun_hour(hour)
 	for w: Variant in (_time.get("dusk", []) as Array):
 		var span := w as Array
 		if h >= float(span[0]) and h < float(span[1]):

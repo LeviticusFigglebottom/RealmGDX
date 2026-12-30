@@ -122,7 +122,7 @@ func is_market_day() -> bool:
 
 
 func is_night() -> bool:
-	var h := hour_f()
+	var h := DayLight.sun_hour(hour_f())
 	return h < 5.5 or h >= 20.0
 
 

@@ -600,7 +600,7 @@ func arrive_word(hours: float, pace := 1.0) -> String:
 static var planted_no_dark := false
 
 
-## Which of the words an arrival at minute `at` of the day gets. The sun is the sky's own (AtmosphereRig), the same all the year.
+## Which of the words an arrival at minute `at` of the day gets. The sun is the sky's own (AtmosphereRig), as it goes at this time of the year.
 static func arrive_key(at: int) -> String:
 	if AtmosphereRig.sun_altitude_deg_for(at / 60.0) < 0.5 and not planted_no_dark:
 		return "trip_arrive_dark"

@@ -2018,7 +2018,7 @@ func card_spec(slot: int, place_id: String) -> Dictionary:
 
 ## How well the fish bite at this hour (data fishing.bite_by_hour).
 func bite_mult() -> float:
-	var h := _hour()
+	var h := DayLight.sun_hour(_hour())
 	for r_v: Variant in (cfg("fishing").get("bite_by_hour", []) as Array):
 		var r: Array = r_v
 		if h >= float(r[0]) and h < float(r[1]):
@@ -2387,7 +2387,7 @@ func _hunt(slot: int) -> Dictionary:
 		return {"ok": false, "line": line("tired")}
 	var st: Dictionary = shared["stock"]
 	var left := int(st.get("hunt", 0))
-	var h := _hour()
+	var h := DayLight.sun_hour(_hour())
 	var p := float(hc.get("hit_chance", 0.55)) * (float(hc.get("night_mult", 0.5)) if (h < 5.0 or h >= 21.0) else 1.0)
 	pass_time(minutes_of("hunt"))
 	if left <= 0:

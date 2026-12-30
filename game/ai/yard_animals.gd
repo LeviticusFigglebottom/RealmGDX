@@ -506,7 +506,7 @@ func _in_pen(b: Beast, q: Vector2) -> bool:
 
 
 func _is_night() -> bool:
-	return clock != null and AiData.in_window(int(clock.minute_f()), int(_night[0]), int(_night[1]))
+	return clock != null and AiData.in_window(int(DayLight.sun_hour(clock.hour_f()) * 60.0), int(_night[0]), int(_night[1]))      # they sleep by the light
 
 
 ## Picks what to do next: one of its habits, by weight.

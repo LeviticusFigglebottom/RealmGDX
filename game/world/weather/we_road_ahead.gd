@@ -27,7 +27,9 @@ static func ground_trouble(g: PackedInt32Array, k: float, bid := "") -> StringNa
 	if float(g[1]) / 10000.0 >= num("snow_from", 0.35):
 		return SNOW
 	var c := WeatherActs.clings(bid) if bid != "" else 1.0
-	return NONE if mud_of(g) * c < num("mud_from", 0.5) else (CLAY if c > 1.0 else MUD)
+	if mud_of(g) * c < num("mud_from", 0.5) or WeatherActs.mire_of(mud_of(g), c) <= 0.0:      # what is told as mud is mud when he is in it
+		return NONE
+	return CLAY if c > 1.0 else MUD
 
 
 ## WeatherActs.mud01 for a ground that is not the one under him.
@@ -40,10 +42,8 @@ static func mud_of(g: PackedInt32Array) -> float:
 
 ## The share of his pace `who` keeps on the unpaved ways of such a ground (WeatherActs.pace).
 static func pace_of(g: PackedInt32Array, who: StringName, k: float, bid: String) -> float:
-	var p: Dictionary = WeatherActs.rules().get("pace", {})
-	var loss := maxf(minf(1.0, mud_of(g) * float((p.get("mud", {}) as Dictionary).get(String(who), 0.0)) * WeatherActs.clings(bid)),
-		clampf(float(g[1]) / 10000.0, 0.0, 1.0) * float((p.get("snow", {}) as Dictionary).get(String(who), 0.0)))
-	return maxf(float(p.get("floor", 0.4)), clampf(1.0 - loss * k, 0.0, 2.0))
+	var l := WeatherActs.losses(mud_of(g), clampf(float(g[1]) / 10000.0, 0.0, 1.0), who, WeatherActs.clings(bid))
+	return maxf(float((WeatherActs.rules().get("pace", {}) as Dictionary).get("floor", 0.4)), clampf(1.0 - maxf(l.x, l.y) * k, 0.0, 2.0))
 
 
 ## What stands on the ways of land `bid` now: SNOW, MUD, CLAY, MIST or NONE. The ground goes before the air: mist lifts by itself.
@@ -119,7 +119,7 @@ static func _state_at(turns: Array, tick: int) -> String:
 ## In how many hours the ways of land `bid` are good again and stay so for `hold_h`: -1 when that lies past the forecast.
 static func over_in_h(ws: WeatherClimateSim, bid: String, kind: StringName) -> float:
 	if kind == MIST:
-		var hrs: Array = WeOpenSky.rules("mist").get("hours", [4.0, 5.5, 8.0, 10.0])
+		var hrs: Array = WeOpenSky.mist_hours()
 		return maxf(0.0, (float(hrs[2]) + float(hrs[3])) * 0.5 - float(posmod(ws.current_tick, 1440)) / 60.0)
 	var k := WeatherActs.strength(ws)
 	return _good_from(ws, forecast(ws, bid, int(num("forecast_h", 72.0))), func(g: PackedInt32Array) -> bool: return ground_trouble(g, k, bid) == NONE)

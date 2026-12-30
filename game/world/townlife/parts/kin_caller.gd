@@ -169,7 +169,7 @@ func _draw(dt: float, a: Node3D) -> void:
 		_view.setup((ad as AiDirector).rigs, {"world_seed": (ad as AiDirector).world_seed, "culture": String(w.get(&"culture_id")) if w is Object else "hearthfolk",
 			"npc_mat": w.get(&"_npc_mat") if w is Object else null, "npc_glow": w.get(&"_npc_glow") if w is Object else null,
 			"ground": func(x: float, z: float) -> float: return _on_ground(Vector3(x, 0.0, z)).y})
-	var hour := TownLife.hour_of(host)
+	var hour := DayLight.sun_hour(TownLife.hour_of(host))
 	var still := state == "here" or state == "spot"
 	var rows: Array = [] if state == "" else [{"sid": "kin%d" % int(party.get("id", 0)), "id": 91000 + int(party.get("id", 0)), "kind": "courier",
 		"role": String(party.get("role", "commoner")), "names": [String(party.get("name", ""))], "people": 1, "pos": pos, "yaw": yaw,

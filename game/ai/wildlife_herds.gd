@@ -283,8 +283,9 @@ static func town_ring(rec: Dictionary, c: Vector2, radius_m: float, knobs: Dicti
 
 ## Dawn or dusk by the AI clock (wildlife.json placement.settlements.twilight_h).
 func twilight() -> bool:
+	var h := DayLight.sun_hour(hour)
 	for w: Variant in _twilight:
-		if hour >= float((w as Array)[0]) and hour < float((w as Array)[1]):
+		if h >= float((w as Array)[0]) and h < float((w as Array)[1]):
 			return true
 	return false
 

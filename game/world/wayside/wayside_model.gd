@@ -51,6 +51,8 @@ static func in_span(d: Dictionary, span: Variant, hour: float) -> bool:
 		sp = (d.get("hours", {}) as Dictionary).get(String(span), [0, 24])
 	if not (sp is Array) or (sp as Array).size() < 2:
 		return true
+	if span is String and String(span) in ["dawn", "dusk", "night"]:      # these three are the sun's, the rest is the clock's
+		hour = DayLight.sun_hour(hour)
 	var a := float(sp[0])
 	var b := float(sp[1])
 	if a <= b:

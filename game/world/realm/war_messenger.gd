@@ -482,11 +482,11 @@ func _draw(dt: float) -> void:
 			"npc_mat": w.get(&"_npc_mat") if w != null else null, "npc_glow": w.get(&"_npc_glow") if w != null else null,
 			"ground": func(x: float, z: float) -> float: return _on_ground(Vector3(x, 0.0, z)).y})
 	var a := _leader()
-	var hour := (campaign._now() / 60) % 24
+	var hour := DayLight.sun_hour(float(posmod(campaign._now(), 1440)) / 60.0)
 	var rows: Array = []
 	for p: Person in people:
 		rows.append({"sid": "messenger%d" % p.id, "id": 90000 + p.id, "kind": "courier", "role": String(ROLES[p.kind].role), "prop": String(ROLES[p.kind].prop), "people": 1, "pos": p.pos, "yaw": p.yaw,
-			"state": "halt" if p.state == "here" else "shelter" if p.state == "waiting" else "moving", "speed_mps": _pace(p, INF), "night": hour < 6 or hour >= 19, "lantern": true})
+			"state": "halt" if p.state == "here" else "shelter" if p.state == "waiting" else "moving", "speed_mps": _pace(p, INF), "night": hour < 6.0 or hour >= 19.0, "lantern": true})
 	_view.update(dt, rows, a.global_position if a != null else pos, _facing())
 
 

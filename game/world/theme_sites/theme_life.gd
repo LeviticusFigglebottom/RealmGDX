@@ -270,8 +270,8 @@ static func turn(session: Object, slot: int) -> Array:
 				if String(m.get("line", "")) != "":
 					out.append(fill(session, slot, String(m["line"])))
 	li["morning"] = today
-	var hour := posmod(t, 1440) / 60
-	if w != null and (hour >= 18 or hour < 5):
+	var hour := DayLight.sun_hour(float(posmod(t, 1440)) / 60.0)
+	if w != null and (hour >= 18.0 or hour < 5.0):
 		li["eve"] = {"state": sky(session), "n": int(w.get(&"transition_count"))}
 	return out
 

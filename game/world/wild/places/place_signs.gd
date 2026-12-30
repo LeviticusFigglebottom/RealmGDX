@@ -210,6 +210,7 @@ func tend(eyes: Array[Vector3], hour: float) -> void:
 func _what(id: String, r: Dictionary, hour: float) -> String:
 	if String(r["sign"]["sign"]) == "smoke" and _lived(id, r):
 		return "smoke"
+	hour = DayLight.sun_hour(hour)
 	return "birds" if hour >= float(part("birds").get("from_h", 5.5)) and hour < float(part("birds").get("to_h", 20.0)) else ""
 
 
