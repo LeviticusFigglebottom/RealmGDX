@@ -8,6 +8,7 @@ extends SceneTree
 ##   TW6 a line that is no longer so and had to wait is not said late; what waited with it is
 ##   TW7 planted: one taken back that comes all the same is seen
 ##   TW9 the same line never comes twice while a fight lasts, and may come again in the next
+##   TW11 the hour a wait has brought him to is told at once or never (TW12 planted: told an hour late, it is seen)
 ##   TW10 in a long fight with four lines waiting, what has just happened is told next, and what belongs to one moment in its order;
 ##        planted, as it was: the newest of all is never told
 ##   TW5 planted: without the waiting the long line is never seen again
@@ -173,6 +174,21 @@ func _run() -> void:
 		else:
 			_ok(not late and _all(p).contains("quiet again"), "TW6 what is no longer so is not said late; what waited beside it is", str(p))
 	HudT.planted_stale = false
+	for planted: bool in [false, true]:
+		HudT.planted_late = planted
+		hud.toasts_anew()
+		hud._status_toast_timer = 0.0
+		hud.show_toast_now("You wait 1 h. It is 19:01.")
+		var first := hud._status_toast_lbl.text.contains("19:01")
+		hud.tick_hud_effects(0.2)
+		hud.show_toast(long)
+		p = await _panels(hud)
+		var again := p.any(func(x: Array) -> bool: return String(x[0]).contains("19:01"))
+		if planted:
+			_ok(again, "TW12 planted: an hour told when it is past is seen", str(p))
+		else:
+			_ok(first and not again and _all(p).contains(long), "TW11 what is true only now is said at once or never", str(p))
+	HudT.planted_late = false
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [_good, _good + _bad, _bad])
 	hud.free()
 	quit(0 if _bad == 0 else 1)
