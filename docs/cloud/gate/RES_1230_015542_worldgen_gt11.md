@@ -55,6 +55,7 @@ seed 32 : place_hillfort_-2072_128 stands only 0.7 m over its land
 - test_site_puzzles_by_hand PH6, seeds 1 and 2: **80 of 80 places are played to their end with keys only.** The one red row in each is PH1, the plates.
 - PH6, seed 3: s3_site_28 (cult_shrine, 28 rooms) is not finished: its bell_chime pz1 on L2, room L2R06, stays unsolved. That place runs once more by itself.
 - **PH6, s3_site_28 fails every time (2 of 2):** the bell_chime pz1 in room L2R06 stays unsolved for the bot with keys. Seeds 4 and 5: 80 of 80. Seed 6 has one place that fails too; its name follows in the rows below.
+- **PH6, s6_site_31 (warren, 8 rooms) cannot be finished by the bot:** many_way_lock pz0 in L0R06, "not to be got at: L0 pz0/key0 (0 places near it)", "no way to it". The key seems to lie where nobody can stand near it, so a player may be held up as well. A place to look at by eye.
 
 Still to come: test_biome_looks (again, alone), test_poi_setpieces (again, 5400 s), test_site_puzzles_by_hand (PH6, seed 10), test_site_puzzles_by_hand (PH6, seed 11), test_site_puzzles_by_hand (PH6, seed 12), test_site_puzzles_by_hand (PH6, seed 9), test_site_puzzles_by_hand_b06, test_site_puzzles_by_hand_b07, test_site_puzzles_by_hand_b08, test_walk_smooth (again, alone), test_walk_smooth (base 62c9a3d8), test_we_settlement_sky (again, alone), test_wide_journey (again, alone)
 
