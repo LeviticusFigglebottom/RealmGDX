@@ -1,7 +1,7 @@
 # RES 1229_222413_lead-core_gt7
-- **in work, 25 to go**, GT7, 2026-12-30 02:37 UTC. claude/cloud-z-r29 **6cde80064**, the core list, **part 5 of 6: rows 5, 11, 17 and so on, 182 rows, taken by GT7, 22:36 UTC, before everything else.** Each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). A red runs once more alone, then on 86ae59887d.
+- **in work, 26 to go**, GT7, 2026-12-30 02:38 UTC. claude/cloud-z-r29 **6cde80064**, the core list, **part 5 of 6: rows 5, 11, 17 and so on, 182 rows, taken by GT7, 22:36 UTC, before everything else.** Each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). A red runs once more alone, then on 86ae59887d.
 - Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME per run, up to 3 jobs beside; extensions built from the branch's own sources.
-- **126 green, 17 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 19 suites.
+- **126 green, 18 red.** SCRIPT ERROR lines: 0. Orphan or leak lines: 19 suites.
 
 - My orders let me push to RES pages and STATUS_GT7 only, not to INBOX_Z: **every red stands here at the top the moment it is known.**
 - Runs from the beginning of the part. **Whoever helps from its end (inbox, 23:00 UTC): name the rows in your RES file of this request, GT7 reads them every 20 minutes and leaves them out.**
@@ -24,7 +24,8 @@
 - `test_town_fair_day` FD5 to FD10 (FD0 to FD4 and FD11 green): **new; green on fed5ee5cd (GT6, 29 December).** The fair stands and the traders sell, but where he should open the butts and the ring the card he gets is a person's talk ("It was green when I set out. That is how I know how long the road is.") or a keeper's: the key by the butts means whoever stands beside them. So no arrow, no bout, and FD6 to FD9 fall with it. FD10 (a week on the same four traders still stand) may be another matter: since this join the fair stands on the feast's own day. Lanes: ui or CT (the key's choice), U (the feast's day). Base run on 86ae59887d follows, the lone repeat only if that is green.
 - `test_pleas_left` LF2 (nobody tells the end of what he left): old, the same row red on batch 9 (GT7, 25 December, RES_1225_111441_z-b9-core_gt7). Not repeated.
 - `test_story_den` SW3 and SW4: old, both red on batch 9 (GT7, 25 December). Not repeated.
-- `test_place_bodies_stand` (running, slow): from the saddle, BS9 and BS11, red at EVERY kind of place; on 24 and 25 December at two or three kinds only. Either no words for a rider any more, or getting on takes longer than the 60 frames the test waits (at some kinds the words "Dismount at ..." come a moment later). A copy that waits until he is up runs on three kinds.
+- `test_place_bodies_stand`: **BS9 and BS11 (the words for a rider, red at every kind) are the test's patience.** Getting on takes longer now (motion), and while he climbs the prompt is empty on purpose (`valley_mounts.gd`, `prompt_for`); `is_mounted` is true before he is up. A copy that waits until `anim.mount_active()` is over has them green at both kinds tried ("Dismount at the fairy ring", "Rein in at gallows hill"). BS3 battlefield and BS0 (16 of the 77 kinds stand in this country) are the old ones. **BS5 caravanserai is open: after a load the place holds a "shelters" it had not before.** That kind and the battlefield run once more here and on 86ae59887d.
+- `test_struck_people` SP3: locked on at 1.32 m, the first blow does not land (reach 1.92 m). Base run and repeat follow.
 
 ## Red
 - `test_plant_bodies` rc 1, 763 s, 0 SCRIPT ERROR, peak 3132 MB, 1 beside at start
@@ -115,6 +116,9 @@
     - FAIL BS9 nomad_camp from the saddle he reads where he is  ['']
     - FAIL BS11 gallows_hill at a trot the key reins in and asks; the next one sets him down  ['' -> '', 0.3 m/s]
     - FAIL BS9 gallows_hill from the saddle he reads where he is  ['']
+    - 86ae59887d (the owner's build): still to run
+- `test_struck_people` rc 1, 179 s, 0 SCRIPT ERROR, peak 4574 MB, 1 beside at start
+    - FAIL SP3 locked on, the first blow lands  [[1.0, "resident:2862268188163151793", "idle", true, 1.32186424732208, { "hit": false, "skill_reach_add_m": 0.12, "reach_m": 1.92, "arc_deg": 140.0, "lunge_m": 0.3, "heavy": false, "profile": "tp", "archetype": "arming_sword", "target_id": "" }]]
     - 86ae59887d (the owner's build): still to run
 
 ## Green
