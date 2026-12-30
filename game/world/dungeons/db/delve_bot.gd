@@ -1881,7 +1881,17 @@ func _fight_on() -> void:
 			_tick(dt)
 			continue
 		if incoming == "" and not _blocking:
-			if _frac() < float(skill.get("drink_at", 0.0)) and _drink():
+			if _frac() < float(skill.get("drink_at", 0.0)) and _has_drink():
+				if not bool(skill.get("drinks_with_room", false)) or _room_to_drink(foes) or t > _wants_drink + 4.0:
+					_wants_drink = INF
+					_drink()
+					continue
+				_wants_drink = minf(_wants_drink, t)          # he gives ground until there is room for it, and strikes nobody meanwhile
+				var back := (hero.global_position - (tgt.feet as Vector3)) * Vector3(1, 0, 1)
+				if back.length() > 0.05:
+					_step_straight(hero.global_position + back.normalized() * 2.0, float(pace.get("walk_mps", 2.6)) * 1.3 * dt)
+				_tick(dt)
+				_land_swing()
 				continue
 			if _frac() < float(skill.get("retreat_at", 0.0)) and _supplies_left() == 0:
 				_go_back_up("retreat")
@@ -1964,6 +1974,8 @@ func _defend(id: String) -> void:
 ## May he start a blow now? One who fights by answering (skill `patient`) strikes a foe that reels or recovers from its
 ## own blow, and otherwise only when nobody near has wound up for a while; the rest strike whenever they can.
 func _opening(foes: Array, tgt: Dictionary) -> bool:
+	if bool(skill.get("keeps_a_roll", false)) and hero.vitals.stamina < 2.0 * float(CombatData.dodge().get("stamina", 18.0)):
+		return false                              # a blow costs about what a roll does: after it there is one left
 	if not bool(skill.get("patient", false)):
 		return true
 	for row: Dictionary in foes:
@@ -2105,6 +2117,23 @@ func _supplies_left() -> int:
 
 
 ## Drinks the strongest healing thing he carries (a draught), else binds; true when something was used.
+var _wants_drink := INF                  # since when he has been looking for room to drink
+
+func _has_drink() -> bool:
+	return kit.keys().any(func(id: String) -> bool: return int(kit[id]) > 0 and item_heal.has(id))
+
+
+## Nobody's blow is on its way to him, and whoever stands near has just struck, reels, or is some steps off.
+func _room_to_drink(foes: Array) -> bool:
+	for row: Dictionary in foes:
+		if DungeonBestiary.telegraph_shown(row) and int(row.get("target_slot", pslot)) == pslot:
+			return false
+		var d := ((row.feet as Vector3) - hero.global_position) * Vector3(1, 0, 1)
+		if d.length() < 3.0 and not String(row.get("state", "")) in ["staggered", "recover"]:
+			return false
+	return true
+
+
 func _drink() -> bool:
 	var best := ""
 	for id: String in kit.keys():

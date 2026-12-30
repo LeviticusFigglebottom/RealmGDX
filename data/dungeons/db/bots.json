@@ -25,7 +25,7 @@
    "doc": "Plays as a first evening: reads one tell in three, blocks late or not at all, never parries; wanders (picks rooms at random, walks back through rooms it has seen to look again), steps on plates, never searches walls, skims clues, skips puzzles, drinks only at death's door, never goes back up.",
    "read_tell": 0.35, "parry_share": 0.0, "choose_weapon": 0.0, "dodge_share": 0.2, "react_jitter_s": 0.25,
    "pick": "wander", "wander_back": 0.2, "peek_dead_ends": 0.0,
-   "drink_at": 0.2, "bind_at": 0.0, "breath": false, "retreat_at": 0.0,
+   "keeps_a_roll": true, "drinks_with_room": true, "drink_at": 0.2, "bind_at": 0.0, "breath": false, "retreat_at": 0.0,
    "read_clues": 0.3, "puzzle": ["force", "skip"], "max_puzzle_len": 0, "search": 0.1, "spot_traps": 0.2, "loot": 0.8,
    "swing_gap_s": 0.45,
    "posts": {"creep": 0.1, "pay": 0.3, "round": 0.2, "rest_at": 0.2, "den": 0.5, "riddle": 0.4}
@@ -34,7 +34,7 @@
    "doc": "Plays as most do: reads most tells and blocks them, sometimes parries; goes to the nearest room not seen, binds wounds after a fight, drinks at a third, catches breath before a known fight, goes back up at a tenth with nothing left; reads most clues, solves short puzzles and forces or skips the rest, searches walls that show a tell.",
    "read_tell": 0.7, "parry_share": 0.3, "choose_weapon": 0.6, "dodge_share": 0.2, "react_jitter_s": 0.12,
    "pick": "nearest", "wander_back": 0.0, "peek_dead_ends": 0.5,
-   "drink_at": 0.33, "bind_at": 0.7, "breath": true, "retreat_at": 0.12,
+   "keeps_a_roll": true, "drinks_with_room": true, "drink_at": 0.33, "bind_at": 0.7, "breath": true, "retreat_at": 0.12,
    "read_clues": 0.8, "puzzle": ["solve", "force", "skip"], "max_puzzle_len": 6, "search": 0.5, "spot_traps": 0.6, "loot": 1.0,
    "swing_gap_s": 0.3,
    "posts": {"creep": 0.5, "pay": 0.6, "round": 0.6, "rest_at": 0.5, "hearth_at": 0.9, "den": 0.8, "riddle": 0.75}
