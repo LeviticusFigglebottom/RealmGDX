@@ -2008,7 +2008,8 @@ func journal(s: int) -> Array:
 		var who: Dictionary = (run["cast"] as Dictionary).get(String(st.get("who", "")), {})
 		var e := {"line": lid, "title": String(def.get("title", lid)), "state": String(run["state"]), "stage": String(run["stage"]),
 			"act": int(st.get("act", 1)), "who": String(who.get("name", "")), "where": where_of(st), "hours": String(st.get("hours", "")),
-			"why": fmt(s, run, String(st.get("journal", ""))), "clock_days": days_open(run),
+			"cause": String(run.get("cause_text", "")),       # why it began when it did; it stands before the journal's own line too
+			"why": (String(run.get("cause_text", "")) + " " + fmt(s, run, String(st.get("journal", "")))).strip_edges(), "clock_days": days_open(run),
 			"waiting_days": maxi(0, due_day(run) - day), "ending": String(run.get("ending", "")), "notes": (run.get("notes", []) as Array).duplicate(true)}
 		var en: Dictionary = (def.get("endings", {}) as Dictionary).get(String(run.get("ending", "")), {})
 		if not en.is_empty():

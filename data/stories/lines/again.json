@@ -152,8 +152,8 @@
       "mark": {
         "at": "fountain",
         "off": [
-          2.6,
-          0.4
+          3.0,
+          -2.6
         ],
         "prop": "stool",
         "prompt": "Look at the stool by the fountain",
@@ -196,8 +196,8 @@
       "mark": {
         "at": "fountain",
         "off": [
-          2.6,
-          0.4
+          3.0,
+          -2.6
         ],
         "prop": "pail",
         "prompt": "Look at the pail by the fountain",
@@ -235,8 +235,8 @@
       "mark": {
         "at": "cottage",
         "off": [
-          2.2,
-          1.4
+          0.6,
+          -2.6
         ],
         "prop": "crate",
         "prompt": "Look at the box by the door",
@@ -274,8 +274,8 @@
       "mark": {
         "at": "flagon",
         "off": [
-          2.4,
-          1.6
+          2.0,
+          2.6
         ],
         "prop": "bench",
         "prompt": "Look at the bench",
@@ -309,8 +309,8 @@
       "mark": {
         "at": "fountain",
         "off": [
-          2.6,
-          0.4
+          3.0,
+          -2.6
         ],
         "prop": "left_bag",
         "prompt": "Look at the bag by the fountain",
