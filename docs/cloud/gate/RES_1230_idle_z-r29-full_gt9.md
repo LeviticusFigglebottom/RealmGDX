@@ -1,6 +1,6 @@
-# Result 1230_idle_z-r29-full_gt9 (part, 23 to come, by GT9)
+# Result 1230_idle_z-r29-full_gt9 (part, 24 to come, by GT9)
 - branch: claude/cloud-z-r29 @ fe6863b6; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **22 pass, 1 red, 23 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **22 pass, 2 red, 24 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 **Nobody asked for this; any request goes before it.** On claude/cloud-z-r29 fe6863b680: first GT9's two new reds of the core round (test_db_bosses_e2e BE5, test_n_water_e2e: cured or not?), then of what the profile `full` has beyond `core` (420 suites, by the alphabet) **rows 276 to 318, which stood on nobody's page.** Rows 319 to 360 (test_stall_manned to test_ui_reskin) and 235 (test_player_screens) are free still. A red runs once more, then on 86ae59887d.
 
@@ -32,10 +32,17 @@
 | test_site_dungeon_plan | fe6863b6 | pass | 1651 | 3.2 | 0 |
 | test_skirts | fe6863b6 | pass | 151 | 3.2 | 0 |
 | test_soles [--fixed-fps 60] | fe6863b6 | pass | 66 | 3.4 | 0 |
+| test_soundscape_integrated | fe6863b6 | **FAIL** rc=1 | 72 | 3.2 | 0 |
 | test_db_bosses_e2e (base 86ae5988) | 86ae5988 | pass | 209 | 5.0 | 0 |
 
 **test_db_bosses_e2e** @ fe6863b6 (rc=1, 345 s)
 ```
   [FAIL] BE5 what he kept is told on the screen: "The last page of a physician's notes: "It came up with the root, and I carried it from house to house in my own bag. The spring behind the wall is clean. Whoever reads this: wash the root there, and say the words I had no right to say." Learnt: a blessing burns the sickness out, and water from the clean spring would let Physician Maud Harrow lie down at last."
 SUMMARY: 11/12 PASS, 1 FAIL
+```
+
+**test_soundscape_integrated** @ fe6863b6 (rc=1, 72 s)
+```
+FAIL [biomes.count_37]: got 40
+FAIL [biomes.all_37_valid_acoustic_and_diurnal_profiles]: 40/37
 ```
