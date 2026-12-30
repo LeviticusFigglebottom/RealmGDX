@@ -10,7 +10,7 @@
 - **FAIL JC1 seed 9, country 3, 3 faults:** "settlement_hamlet_2: the inn settlement_hamlet_2_b6 has no hitching rail"; "settlement_hamlet_2: the plot of settlement_hamlet_2_b65 is bare (0 pieces)"; "settlement_hamlet_2 way hamlet_2: no paving 15 m inside the gate at (-580, -240)".
 - **FAIL JC1 seed 11, country 3, 2 faults:** "settlement_hamlet_1: the plot of settlement_hamlet_1_b29 is bare (0 pieces)"; "settlement_hamlet_1 wall hamlet_1: two pieces overlap at (298, -576)".
 - ok JC1: seeds 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, each 3 places, 0 faults.
-- The suite is not on A; seeds 9 and 11 are to run there with the suite copied in, to see whether these five are older.
+- **On A (7d0542feb, the suite copied in) the same two seeds are worse: seed 9 has 15 faults, now 3; seed 11 has 8, now 2.** So the three commits mended 18 and these five are left. Older for certain, there on A too: seed 9's inn b6 without a rail; seed 11's plot b29 and the wall's overlap at (298, -576). Not known for seed 9's plot b65 and the missing paving at (-580, -240): the suite prints only the first twelve of the fifteen, and these two are not among them.
 
 **Point 1: test_every_script_loads is green.** Point 5 is GT11b's.
 
