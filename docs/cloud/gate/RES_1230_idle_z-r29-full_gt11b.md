@@ -1,6 +1,6 @@
-# Result 1230_idle_z-r29-full_gt11b (part, 29 to come, 06:28 UTC, by GT11's second session)
+# Result 1230_idle_z-r29-full_gt11b (part, 29 to come, 06:29 UTC, by GT11's second session)
 - branch: claude/cloud-z-r29 @ 8622dc8d71; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **16 pass, 1 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **16 pass, 2 not**; SCRIPT ERROR lines, all runs: 0
 
 Nobody asked for this; any request goes before it. Of what the profile full has beyond core (420 suites): rows 150 to 194 by the alphabet, up to where GT8 begins. Rows 96 to 149 are free, and those after GT10's last (test_ripples_headless) up to GT13's. A red runs once more alone, then on 6cde8006 or 86ae5988.
 
@@ -25,6 +25,7 @@ Still to come: test_launcher, test_live_play_fixes_b, test_living_valley_integra
 | test_m4_structures_in_game | 8622dc8d71 | pass | 136 | 3.1 | 0 | 0 | 2 |
 | test_m4_surfaces_and_dungeon | 8622dc8d71 | pass | 117 | 3.5 | 0 | 0 | 2 |
 | test_m5_dungeons_integrated | 8622dc8d71 | pass | 112 | 3.5 | 0 | 0 | 2 |
+| test_m5_structures_integrated | 8622dc8d71 | RED | 220 | 3.1 | 0 | 0 | 2 |
 
 ### test_m14_ship_quality, run 1: RED (exit 1)
 ```
@@ -34,4 +35,15 @@ FAIL [a11y.gamepad_menu_13_of_13]
 MIN_SPEC_SUMMARY: chron=0.01ms/d vox_mesh=10.62ms vox_col=2.62ms sched1280=0.49ms skins13=45.4ms foley_avg=16.1ms orphans=0 rids=0
 M14_SHIP_QUALITY_DIGEST: 376680573778963ea590e2e1509f1811c7abc313fb50eb662a32b5ac18295943
 M14_SHIP_QUALITY_TESTS: passed=234 failed=1 master_digest=376680573778963ea590e2e1509f1811c7abc313fb50eb662a32b5ac18295943
+```
+
+### test_m5_structures_integrated, run 1: RED (exit 1)
+```
+[FAIL] S6: Chronicle SiteDescriptor (int culture 0..10, culture_map, plan_seed, gore_level) — culture=hearthfolk mapped=fjordfolk seed=987654 gore=full
+=== M5 STRUCTURES INTEGRATED SUMMARY: 120 passed, 1 failed (186816 ms) -> FAIL ===
+--- last lines
+  [PASS] S6: M4BiomeData static cache isolated from caller mutation — fresh_timber=oak
+  [PASS] S6 Static Lint: 0 singletons, 0 unseeded RNG & 0 var_to_bytes across 3 M5 structure scripts — 0 hits
+DETERMINISTIC_DIGEST=509122be2ebacf8e40bb18264dfb058491c0e95a2db2ad5006674ee59854fb20
+=== M5 STRUCTURES INTEGRATED SUMMARY: 120 passed, 1 failed (186816 ms) -> FAIL ===
 ```
