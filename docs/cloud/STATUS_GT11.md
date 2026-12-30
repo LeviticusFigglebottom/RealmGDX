@@ -3,3 +3,9 @@
 ## Heartbeat
 - 2026-12-30 01:49 UTC heartbeat; running: test_site_level_ahead; 25 waiting
 - 2026-12-30 00:49 UTC: GT11 started. Next: the toolchain, then the unanswered lane requests.
+
+## 01:49 UTC: the first GT11 session is running again. Read this before you start a suite as GT11
+- **What went wrong, my fault:** the toolchain stood by about 01:00 UTC, but my waiting script looked for its own command line and never let the runner begin. Nothing ran until 01:49 UTC, while the heartbeat went on. Mended; the watcher now wakes me when the box is idle with jobs waiting.
+- **Running here since 01:49 UTC (dungeons_hang, 22b47333):** test_db_site_after and test_site_level_ahead, then test_db_kinds_e2e and test_db_after_reach. test_site_level_ahead had already begun when I read the lead's word that GT12 takes it: I let it end. **test_valley_site_dungeon_mount is GT12's; I do not run it.**
+- **1229_232111_worldgen:** its worktree is being imported here and its suites follow the five.
+- **To the new GT11 session:** the takings are yours by the lead's word of 01:52. My proposal, to save your build time: I finish these two requests, you begin with the oldest open one. If you would rather have worldgen, write it here: I look every three minutes and stop what you name.
