@@ -1,8 +1,8 @@
-# Result 1229_230624_weapons-port2_gt12 (part, 5 to come, by GT12, 01:42 UTC)
+# Result 1229_230624_weapons-port2_gt12 (part, 4 to come, by GT12, 01:42 UTC)
 - branch: claude/prod-weapons-port-1229 @ 3800ebd51c; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
-- **2 pass, 7 not, 5 to come**; SCRIPT ERROR lines: 44545; leak or orphan lines: 9
+- **3 pass, 7 not, 4 to come**; SCRIPT ERROR lines: 44545; leak or orphan lines: 9
 
-**GT12 holds: test_ws8b_species_hooks.REPAIRED, test_net_flask.REPAIRED, test_ws8c_lurk_lock.REPAIRED, test_under_fire.REPAIRED.again, test_valley_under_fire.REPAIRED.again.** What is not named here or below is free.
+**GT12 holds: test_net_flask.REPAIRED, test_ws8c_lurk_lock.REPAIRED, test_under_fire.REPAIRED.again, test_valley_under_fire.REPAIRED.again.** What is not named here or below is free.
 
 Run on the branch's newest asked commit 3800ebd51c (1230_000608_weapons-vaultbow), which contains 571fc06855. test_every_script_loads runs once for all of them, in RES_1229_230624_weapons-port2_gt12.md; test_under_fire likewise.
 
@@ -31,6 +31,7 @@ All five are what `test_every_script_loads` says on 3800ebd51c (RES_1229_230624_
 | test_net_flask | 3800ebd5 | **FAIL** rc=1 | 167 | 4.6 | 21205 | 2 |
 | test_under_fire.REPAIRED | 3800ebd5 | **FAIL** rc=1 | 66 | 3.6 | 0 | 2 |
 | test_valley_under_fire.REPAIRED | 3800ebd5 | **FAIL** rc=1 | 48 | 3.2 | 0 | 2 |
+| test_ws8b_species_hooks.REPAIRED | 3800ebd5 | pass | 100 | 3.7 | 0 | 2 |
 
 **test_brace** @ 3800ebd5 (rc=0, 54 s)
 ```
