@@ -454,6 +454,13 @@ func _run() -> void:
 	var far_dir := Vector3(-hb.global_position.x, 0.0, -hb.global_position.z).normalized()
 	if far_dir.length() < 0.5:
 		far_dir = Vector3(1.0, 0.0, 0.0)
+	# Where she can stand and he can get up on her: by where the ride ended the spot lay in the river or not, and a swimmer mounts nobody.
+	for k in 24:
+		var way := far_dir.rotated(Vector3.UP, 0.13 * float((k + 1) / 2) * (1.0 if k % 2 == 0 else -1.0))
+		var there := hb.global_position + way * 232.0
+		if [Vector3.ZERO, Vector3(2.0, 0.0, 0.0), Vector3(3.3, 0.0, 0.0)].all(func(o: Vector3) -> bool: return not hb.refuses_at(there + o, 0.0, true)):
+			far_dir = way
+			break
 	await LJ.walk_to(self, v, hb.global_position + far_dir * 232.0, 0.0)
 	var far_at := v.player_actor.global_position
 	var d_far := hb.global_position.distance_to(far_at)
@@ -556,7 +563,7 @@ func _run() -> void:
 	while not bool(vm.can_mount(slot)["ok"]) and t < 10.0:      # (a blow or a stumble takes its time first)
 		await physics_frame
 		t += 1.0 / float(Engine.physics_ticks_per_second)
-	var by := "can %s, key at %s, state %d, hp %.0f" % [vm.can_mount(slot), v.interact_target(), v.player_actor.fsm.state, v.player_actor.hp]
+	var by := "can %s, key at %s, state %d, swims %s, hp %.0f" % [vm.can_mount(slot), v.interact_target(), v.player_actor.fsm.state, v.player_actor.is_swimming, v.player_actor.hp]
 	await _press(&"interact")
 	var up1 := vm.is_mounted(slot)
 	t = 0.0

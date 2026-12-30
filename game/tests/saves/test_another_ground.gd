@@ -126,20 +126,27 @@ func _run() -> void:
 			_ok(not RumourBook.register(lv.session).slot(lv.local_slot).has("planted"), "and nothing that was heard in the new one is known in it")
 			_ok(not MapKnowledge.register(lv.session).is_revealed(lv.local_slot, 120.0, -48.0), "nor is the ground uncovered that the new one has seen")
 			await _wait(90)
-			ValleyEarth.of(lv).settle()                  # what hands dug opens piece by piece (its _process): a machine under load had not done it in 90 ticks
-			await process_frame
+			await _earth(lv)
 			_judge(alone, _held(lv), before)
 		else:
 			await Lib.close(self, lv)
 			lv = await Lib.open(self, tmp, {"seed": int(want["seed"]), "save_path": p})
 			for _k in 2:                                 # what moves meanwhile is somebody's walk
 				await _wait(45)
-				ValleyEarth.of(lv).settle()
-				await process_frame
+				await _earth(lv)
 				alone.append(_held(lv))
 		await Lib.close(self, lv)
 	print("SUMMARY %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 	quit(0 if fails == 0 else 1)
+
+
+## All the earth that is to stand open here is open: what hands dug, and the bare stone of the lodes in his sight. The earth asks for those in every
+## twentieth frame only, and ninety ticks on a machine under load are fewer frames than that: whether it had asked was chance.
+func _earth(lv: LivingValley) -> void:
+	var e := ValleyEarth.of(lv)
+	e._want_outcrops()
+	e.settle()
+	await process_frame
 
 
 func _wait(n: int) -> void:
