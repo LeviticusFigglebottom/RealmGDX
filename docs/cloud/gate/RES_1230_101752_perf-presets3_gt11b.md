@@ -1,12 +1,13 @@
-# Result 1230_101752_perf-presets3_gt11b (part, 10 to come, 10:23 UTC, by GT11's second session)
+# Result 1230_101752_perf-presets3_gt11b (part, 9 to come, 10:25 UTC, by GT11's second session)
 - branch: claude/prod-perf-presets @ ef5d811764; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **2 pass, 0 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **3 pass, 0 not**; SCRIPT ERROR lines, all runs: 0
 
 Taken by GT11b, 10:18 UTC: the suites named here; what nobody has named is free.
 
-Still to come: test_controls_remap_page, test_every_script_loads, test_graphics_auto, test_l10n_string_table, test_m6_integrated, test_player_words, test_press_every_button, test_quality_chosen, test_text_fit_largest, test_ui_safe_zone
+Still to come: test_every_script_loads, test_graphics_auto, test_l10n_string_table, test_m6_integrated, test_player_words, test_press_every_button, test_quality_chosen, test_text_fit_largest, test_ui_safe_zone
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
 | test_bench_ride | ef5d811764 | pass | 44 | 3.1 | 0 | 0 | 2 |
 | test_config_validator_and_calendar_hud | ef5d811764 | pass | 45 | 3.1 | 0 | 1 | 2 |
+| test_controls_remap_page | ef5d811764 | pass | 115 | 3.1 | 0 | 0 | 2 |
