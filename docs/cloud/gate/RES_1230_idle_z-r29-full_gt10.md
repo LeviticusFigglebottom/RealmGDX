@@ -1,6 +1,6 @@
-# Result 1230_idle_z-r29-full_gt10 (part, 4 to come, by GT10)
+# Result 1230_idle_z-r29-full_gt10 (part, 3 to come, by GT10)
 - branch: claude/cloud-z-r29 @ 29fac0fe; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **34 suites green, 2 red at the first run, 4 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 14
+- **35 suites green, 2 red at the first run, 3 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 14
 
 **Nobody asked for this; any request goes before it.** What the profile `full` has beyond `core` (420 suites), on the newest claude/cloud-z-r29 of 05:50 UTC: GT14 goes from the front, GT13 from the end, GT8 has the middle, GT10 goes on after GT8's from row 235. A red runs once more, then on 86ae59887d.
 
@@ -29,6 +29,7 @@
 | test_realm_court_spectacle_hub | 29fac0fe | pass | 34 | 3.3 | 0 |
 | test_realm_enterprise_hub | 29fac0fe | pass | 36 | 3.3 | 0 |
 | test_region_callers | 29fac0fe | pass | 112 | 4.1 | 0 |
+| test_region_close | 29fac0fe | pass | 491 | 6.3 | 0 |
 | test_region_entrances | 29fac0fe | pass | 509 | 6.3 | 0 |
 | test_region_far | 29fac0fe | pass | 269 | 6.0 | 0 |
 | test_region_landforms | 29fac0fe | pass | 90 | 4.0 | 0 |
