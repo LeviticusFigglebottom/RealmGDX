@@ -1094,3 +1094,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 06:01 UTC: heartbeat (running: nothing; 0 waiting)
 - 2026-12-30 06:18 UTC: Queue empty: GT3 runs unasked, any request first, on cloud-z-r29 fe6863b68: its own reds again, then rows 96 to 149 (test_feelings to test_land_haze) of what full has beyond core, which GT11b named as free.
 - 2026-12-30 06:19 UTC: heartbeat (running: 1230_idle_z-r29-reds_gt3 test_bout_and_guard, 1230_idle_z-r29-reds_gt3 test_pad_reach_all_screens, 1230_idle_z-r29-reds_gt3 test_sk_magic_seat; 58 waiting)
+- 2026-12-30 06:29 UTC: On cloud-z-r29 fe6863b68, GT3's own reds again: CURED test_sk_finesse_keys, test_bout_and_guard, test_sk_magic_seat, test_world_key_receivers_below, test_ride_to_barrow. Still red, old: test_inn_town IT2. Also: test_killing_in_the_hall stands in no CI list, core or full.
