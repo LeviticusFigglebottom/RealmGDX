@@ -176,7 +176,7 @@ func next_choice() -> Dictionary:
 		return {}
 	var p: Dictionary = pend[0]
 	return {"skill": String(p["skill"]), "skill_name": b.word("skills", String(p["skill"])), "tier": int(p["tier"]),
-		"level": int(p["tier"]) * b.tier_step(), "a": _perk_row(b, String(p["a"])), "b": _perk_row(b, String(p["b"])),
+		"level": int(p["tier"]) * b.tier_step(), "a": _perk_row(b, String(p["a"]), true), "b": _perk_row(b, String(p["b"]), true),
 		"waiting": pend.size()}
 
 
