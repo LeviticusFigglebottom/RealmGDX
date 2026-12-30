@@ -1012,6 +1012,7 @@ func _move(dt: float) -> void:
 	if was_floor and not is_swimming and not leaping():
 		_slip_out(before, want, dt)
 	if not is_swimming:
+		_work_free(vy_before, dt)
 		_fall_guard(before)
 	if fsm.state == ActionFSM.State.DODGE:   # how far it has carried him and how far it will: his feet are set by it
 		var along := _dodge_v.normalized()
@@ -1633,6 +1634,66 @@ func _slip_out(before: Vector3, want: Vector3, dt: float) -> void:
 		_nowhere = 0
 		return
 	global_position += along * step.length()
+
+
+## Between two faces both too steep to stand on (a notch in a crag) nothing bears him and nothing lets him fall: not on a floor he cannot
+## jump either, and he hung there for good. So he works himself out of it: over the notch's lip, no higher than a jump, to where he comes
+## down lower than he hangs, or stands; hand over hand, not in a leap. Out of a true pit it is no way.
+const WEDGE_S := 0.35                # so long he hangs before he does something
+const WEDGE_LIFT := [0.12, 0.25, 0.4, 0.6]
+const WEDGE_FAR := [0.3, 0.6, 1.0, 1.4]
+const WEDGE_V := 1.4                 # m/s
+static var works_free := true        # tests plant the fault with it
+var _wedge_at := Vector3.INF
+var _wedge_t := 0.0
+var _wedge_way: Array[Vector3] = []
+
+func _work_free(vy: float, dt: float) -> void:
+	if not works_free or in_water or leaping() or climbing() or saddle != null or sitting != &"" or is_on_floor():
+		_wedge_at = Vector3.INF
+		_wedge_way.clear()
+		return
+	if not _wedge_way.is_empty():
+		var to: Vector3 = _wedge_way[0]
+		var step := (to - global_position).limit_length(WEDGE_V * dt)
+		if test_move(global_transform, step, null, 0.001):           # something has come into his way since
+			_wedge_way.clear()
+			return
+		global_position += step
+		velocity = Vector3.ZERO
+		_peak_fall_speed = 0.0
+		if global_position.distance_to(to) < 0.01:
+			_wedge_way.remove_at(0)
+		return
+	if vy > 0.0 or _wedge_at.distance_to(global_position) > 0.05:
+		_wedge_at = global_position if vy <= 0.0 else Vector3.INF
+		_wedge_t = 0.0
+		return
+	_wedge_t += dt
+	if _wedge_t < WEDGE_S:
+		return
+	_wedge_t = 0.0
+	var firm := cos(floor_max_angle)
+	var best := -0.08                                                # so much lower at least, or it is no way out
+	var kc := KinematicCollision3D.new()
+	for lift: float in WEDGE_LIFT:
+		var up := Vector3.UP * lift
+		if test_move(global_transform, up, null, 0.001):
+			break
+		for k in 16:
+			var dir := Vector3.RIGHT.rotated(Vector3.UP, TAU * float(k) / 16.0)
+			for far: float in WEDGE_FAR:
+				if test_move(global_transform.translated(up), dir * far, null, 0.001):
+					break
+				var ends := global_transform.translated(up + dir * far)
+				var lands := test_move(ends, Vector3.DOWN * 2.5, kc)
+				var dy := lift + (kc.get_travel().y if lands else -2.5)
+				var worth := dy - (1.0 if lands and kc.get_normal().y > firm else 0.0) + far * 0.1
+				if worth < best:
+					best = worth
+					_wedge_way = [global_position + up, ends.origin]
+		if not _wedge_way.is_empty():
+			return                                                   # the lowest lip that serves
 
 
 func _step_up(before: Vector3, want: Vector3, dt: float, was_floor: bool) -> void:

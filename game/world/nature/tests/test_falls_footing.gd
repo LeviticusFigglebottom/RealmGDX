@@ -3,7 +3,8 @@ extends SceneTree
 ## every quarter of a metre round the falls, on each floor there is, and each place asks where he gets to from it: a step or a jump up,
 ## any way down, out of deep water onto a bank as the game lifts him.
 ##   FF1 nobody is stuck: every place leads out of the box, or where that measure finds no way (a notch between two steep faces) the game's
-##       own man is put down there and works himself out, walking and jumping each way (planted: a pit with walls higher than a jump)
+##       own man is put down there and works himself out, walking and jumping each way (planted: a pit with walls higher than a jump;
+##       and a man who does not work himself free of a notch, RigActor._work_free)
 ##   FF2 the way up from the pool's bank to the stream above is there (planted: no jump and no step)
 ##   FF3 the rock is there to be stood on: feet rest on its beds, not in them (planted: without its body)
 ## godot --headless --path game --script res://world/nature/tests/test_falls_footing.gd
@@ -170,7 +171,7 @@ func _held(places: PackedVector3Array) -> PackedVector3Array:
 			var a := RigWorld.spawn_actor(world, p + Vector3.UP * 0.05, 0.0, mat, mat, RigParts.villager(), &"blade", 7900)
 			a.standalone = false
 			var dir := Vector3.RIGHT.rotated(Vector3.UP, TAU * float(turn) / 8.0)
-			for i in 90:
+			for i in 150:                      # (out of a notch he works himself hand over hand: a second and more)
 				a.move_dir = dir if i > 15 else Vector3.ZERO
 				a.face_yaw = atan2(dir.x, dir.z)
 				a.want_jump = i > 15 and i % 20 == 0
@@ -227,6 +228,9 @@ func _run() -> void:
 	var stuck := await _held(doubt)
 	for p in stuck:
 		print("     held at %s" % p)
+	RigActor.works_free = false
+	var wedged := await _held(doubt)
+	RigActor.works_free = true
 	var way := _way_up()
 	var stood := on_rock
 	rise = 0.02
@@ -254,6 +258,7 @@ func _run() -> void:
 			pitted.append(p)
 	var caught := await _held(pitted)
 	_ok(places > 40000 and stuck.is_empty() and caught.size() > 0, "FF1 %d of %d places round the falls hold a man %s (%d looked into); planted, a pit: %d of %d" % [stuck.size(), places, stuck.slice(0, 12), doubt.size(), caught.size(), pitted.size()])
+	_ok(wedged.size() > 0, "FF1 planted, he does not work himself free: %d of them hold him %s" % [wedged.size(), wedged.slice(0, 12)])
 	_ok(way[1] > 0 and way[1] * 10 > way[0] * 9, "FF2 %d of %d places at the pool get up to the stream; planted, no jump: %d" % [way[1], way[0], lame[1]])
 	_ok(is_instance_valid(rock) and stood > 500 and on_rock == 0, "FF3 %d places on the rock itself; planted, its body gone: %d" % [stood, on_rock])
 	await Lib.close(self, lv)

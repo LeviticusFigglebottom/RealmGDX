@@ -12,6 +12,7 @@ render_mode diffuse_lambert, specular_schlick_ggx;
 #include "res://shaders/include/ground_pool.gdshaderinc"
 #include "res://shaders/include/bloom_far.gdshaderinc"
 #include "res://shaders/include/deck_shade.gdshaderinc"
+#include "res://shaders/include/crag_stone.gdshaderinc"
 
 uniform float albedo_gain = 0.5;
 uniform float real_rock = 0.0;        // 1 where the crags have a body of rock (RegionPager, ground 4): painted joints step back behind its real ones
@@ -54,24 +55,6 @@ const int M_COBBLE_Z = 19;
 const int M_KERB = 20;
 const int M_WET = 21;
 
-float h1(float n) {
-	return fract(sin(n * 91.3458) * 47453.5453);
-}
-
-// The lattice is wrapped at 1024 cells before the sine: far out in the country a fine pattern asked it for the sine of millions,
-// which no card promises to know, and the finest grain and frayed rims went flat there.
-float h2(vec2 p) {
-	p -= 1024.0 * floor(p / 1024.0);
-	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
-}
-
-float vnoise(vec2 p) {
-	vec2 i = floor(p);
-	vec2 f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-	ivec2 c = ivec2(i);                       // the step in whole numbers: added as floats, a compiler folds it into the hash, and the pattern jumped at the lattice
-	return mix(mix(h2(vec2(c)), h2(vec2(c + ivec2(1, 0))), f.x), mix(h2(vec2(c + ivec2(0, 1))), h2(vec2(c + ivec2(1, 1))), f.x), f.y);
-}
 
 // Setts: stones 4 x 2 voxels with a one-voxel joint, rows offset; one stone in five is a double.
 // Returns (joint 0/1, stone tone -1..1, stone hash).
@@ -113,11 +96,6 @@ float pieces(vec2 v, float cell, vec2 size, float chance, float seed) {
 	return (l.x >= 0.0 && l.y >= 0.0 && l.x < size.x && l.y < size.y) ? 1.0 : 0.0;
 }
 
-float vnoise3(vec3 p) {
-	float k = floor(p.y);
-	float f = p.y - k;
-	return mix(vnoise(p.xz + k * vec2(17.3, 9.1)), vnoise(p.xz + (k + 1.0) * vec2(17.3, 9.1)), f * f * (3.0 - 2.0 * f));
-}
 
 // How bare a bank is at `p` (over 0: soil shows). Patches some metres long and half a metre high; `steep` = rise over run.
 float bank_bare(vec3 p, float steep) {
@@ -246,53 +224,6 @@ float crag_shows(vec3 p, float steep, float px) {
 	return min(steep, 1.9) - 1.0 + n;
 }
 
-// The stone of a hillside: beds that lie level through the hill but for a swell, no two of a thickness, dark under the lip where one
-// juts and run together where none does; cleft here and there by a joint through several beds, by finer ones that die out within one;
-// lichen on what is sound. Never courses and never blocks: those read as a wall. rgb = what the stone's colour is multiplied by,
-// a = lichen.
-// `wall` = 1 on the rock's own body (RockBody): it has real edges.
-vec4 crag_stone(vec3 p, vec3 nrm, float px, float wall) {
-	float near = 1.0 - smoothstep(0.08, 0.30, px);
-	float broad = 1.0 - smoothstep(0.35, 1.6, px);
-	vec3 q = floor(p * 16.0 + 0.002) / 16.0;
-	float y = q.y + (vnoise(q.xz * 0.06 + 19.0) - 0.5) * 2.4 + (vnoise(q.xz * 0.31 + vec2(-7.0, 3.0)) - 0.5) * 0.7 + q.x * 0.06;
-	y += (vnoise3(q * 1.3 + 2.0) - 0.5) * 0.22 * near;
-	float b = y * 0.72 + (vnoise(vec2(y * 0.62, 3.0)) - 0.5) * 1.7;
-	float id = floor(b);
-	float at = b - id;
-	float tone = mix(1.0, 0.62 + 0.46 * h1(id + 11.0), broad);
-	tone *= mix(1.0, 0.88 + 0.24 * vnoise(vec2(y * 4.1, q.x * 0.12 + q.z * 0.1)), 1.0 - smoothstep(0.12, 0.5, px));
-	float lip = smoothstep(0.42, 0.62, vnoise(vec2(q.x + q.z, q.x - q.z) * vec2(0.27, 0.21) + id * vec2(5.3, 3.1)));
-	float seam = (1.0 - smoothstep(0.0, 0.13 + px * 0.5, at)) * lip * broad;
-	float h = max(length(nrm.xz), 0.001);
-	float joint = 0.0;
-	if (near > 0.0) {
-		for (int k = 0; k < 2; k++) {
-			// Two sets of joints, each seen on the faces it runs down.
-			float fk = float(k);
-			float along = k == 0 ? q.x : q.z;
-			float faces = smoothstep(0.45, 0.85, abs(k == 0 ? nrm.z : nrm.x) / h);
-			float c = (along + (vnoise(vec2(q.y * 0.55 + 4.0, along * 0.12 + fk * 31.0)) - 0.5) * 1.5 + (vnoise(vec2(q.y * 2.6, along * 0.4 + 9.0)) - 0.5) * 0.32) / 4.3;
-			float cid = floor(c);
-			float off = abs(c - cid - 0.5 - (h2(vec2(cid, 3.0 + fk)) - 0.5) * 0.7) * 4.3;
-			float wid = 0.02 + 0.13 * vnoise(vec2(q.y * 0.9 + cid * 7.0, cid * 3.3 + fk)) * smoothstep(0.35, 0.6, vnoise(vec2(q.y * 0.35 + cid * 3.7, cid + fk * 9.0)));
-			joint = max(joint, (1.0 - smoothstep(wid * 0.6, wid + 0.04 + px * 0.5, off)) * step(0.035, wid) * faces);
-			float wide = 1.1 + 1.9 * h2(vec2(id, 7.0 + fk));
-			c = (along + h2(vec2(id, 21.0 + fk)) * 9.0 + (vnoise(vec2(y * 2.3, along * 0.4 + 9.0)) - 0.5) * 0.9) / wide;
-			cid = floor(c);
-			off = abs(c - cid - 0.5 - (h2(vec2(cid, id + 3.0)) - 0.5) * 0.6) * wide;
-			float reach = h2(vec2(cid + 9.0, id + 44.0));
-			joint = max(joint, (1.0 - smoothstep(0.02, 0.06 + px * 0.5, off)) * step(0.62, h2(vec2(cid, id + 50.0))) * smoothstep(reach - 0.1, reach, at) * 0.7 * faces);
-		}
-	}
-	tone *= 0.76 + 0.40 * vnoise3(q * vec3(0.75, 1.3, 0.75) + 5.0);
-	tone *= 0.92 + 0.16 * mix(0.5, vnoise3(q * vec3(5.1, 7.3, 5.1)), near);           // pitted by weather
-	tone *= 1.0 - 0.62 * max(seam * 0.8 * (1.0 - 0.55 * wall), joint * near * (1.0 - wall) * (1.0 - 0.7 * real_rock));      // ... and painted joints ran across them as on a cloth
-	tone *= 1.0 + 0.13 * smoothstep(0.90, 0.98, at) * lip * near;                     // the lip above takes the light
-	float lich = smoothstep(0.56, 0.68, vnoise3(q * vec3(0.8, 1.1, 0.8) + 37.0) * 0.7 + vnoise3(q * vec3(3.7, 3.9, 3.7) - 9.0) * 0.3);
-	vec3 tint = mix(vec3(1.0), vec3(1.06, 1.0, 0.91), h1(id + 29.0) * broad);        // a rusty bed, a grey one
-	return vec4(tone * tint, lich * near * (1.0 - joint * (1.0 - wall)));
-}
 
 int frayed(vec2 xz, int mat, int state, float px) {
 	vec2 q = floor(xz * 16.0 + 0.002) / 16.0;
@@ -739,7 +670,7 @@ void fragment() {
 	}
 	float body = region_look && fract(face_kind) > 0.05 && fract(face_kind) < 0.07 ? 1.0 : 0.0;      // RockBody.BODY_KIND; its overhangs look down
 	if (region_look && mat == M_ROCK && (world_nrm.y > 0.04 || (body > 0.5 && world_nrm.y < -0.04)) && steep > 0.3 && white < 0.9 && skin.w < 0.5) {
-		vec4 st = crag_stone(world_pos, world_nrm, px, body);
+		vec4 st = crag_stone(world_pos, world_nrm, px, body, real_rock);
 		float k = smoothstep(0.3, 0.55, steep) * (1.0 - white) * (1.0 - skin.w);
 		alb *= mix(vec3(1.0), st.rgb, k);
 		alb = mix(alb, vec3(dot(alb, vec3(0.36))) * vec3(1.04, 1.12, 0.78), st.a * 0.45 * k * skin.x);
@@ -754,14 +685,14 @@ void fragment() {
 		if (length(to) < 34.0 && mat == M_ROCK && (world_nrm.y > 0.04 || grown_rock)) {      // (a stone's plumb sides too: they stood dry and pale beside the water)
 			float off = length(to) - 3.0 * (1.0 - smoothstep(-1.0, 5.0, world_pos.y)) + (vnoise(world_pos.xz * 0.45 + 7.0) - 0.5) * 3.5 + (vnoise3(world_pos * vec3(1.7, 0.6, 1.7)) - 0.5) * 1.6;
 			if (!region_look) {
-				vec4 st = crag_stone(world_pos, world_nrm, px, grown_rock ? 0.45 : 0.0);
+				vec4 st = crag_stone(world_pos, world_nrm, px, grown_rock ? 0.45 : 0.0, real_rock);
 				st.rgb = pow(st.rgb, vec3(2.2));      // it has been washed for a thousand years: beds and joints stand deep
 				float k = max(smoothstep(0.25, 0.55, length(world_nrm.xz) / max(abs(world_nrm.y), 0.05)), 0.7);      // (level stone too: its tops and slants lay there blank)
 				alb *= mix(vec3(1.0), st.rgb, k);
 				alb = mix(alb, vec3(dot(alb, vec3(0.36))) * vec3(1.04, 1.12, 0.78), st.a * 0.18 * k);
 				NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(crag_turn(world_pos, px), 0.0)).xyz * 0.7 * k);
 			} else if (steep < 0.55 && world_nrm.y > 0.04) {
-				vec4 st = crag_stone(world_pos, world_nrm, px, grown_rock ? 0.45 : 0.0);      // level stone too: the tops and slants lay there blank
+				vec4 st = crag_stone(world_pos, world_nrm, px, grown_rock ? 0.45 : 0.0, real_rock);      // level stone too: the tops and slants lay there blank
 				alb *= mix(vec3(1.0), st.rgb, 0.8 * (1.0 - smoothstep(0.3, 0.55, steep)));
 			}
 			alb *= mix(0.56, 1.0, smoothstep(16.0, 30.0, length(to)));

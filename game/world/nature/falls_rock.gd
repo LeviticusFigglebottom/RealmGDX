@@ -17,19 +17,7 @@ const HALF := 256.0
 const KEEP: Array[Rect2] = [Rect2(-140, -240, 120, 48), Rect2(-140, -158, 120, 60), Rect2(-140, -240, 24, 140), Rect2(-48, -240, 30, 140), Rect2(-91, -240, 12.5, 140), Rect2(-95, -240, 20, 57)]
 
 ## Notches between two faces in which a man was held (test_falls_footing): where his feet came to rest. A fallen stone is wedged in each.
-const NOTCHES: Array[Vector4] = [
-	Vector4(-69.3, 11.2, -174.6, 0.95),
-	Vector4(-68.1, 10.85, -173.2, 0.8),
-	Vector4(-67.05, 12.05, -173.0, 0.7),
-	Vector4(-66.6, 11.4, -171.9, 0.9),
-	Vector4(-65.75, 11.3, -170.75, 0.75),
-	Vector4(-95.2, 14.2, -177.0, 0.95),
-	Vector4(-101.5, 12.69, -169.5, 0.8),
-	Vector4(-98.6, 7.25, -167.5, 0.9),
-	Vector4(-93.5, 0.0, -167.0, 0.85),
-	Vector4(-95.5, -0.5, -165.5, 0.95),
-	Vector4(-66.75, 2.25, -164.1, 0.95),
-]      # (w: half the stone's width)
+const NOTCHES: Array[Vector4] = []      # (w: half the stone's width)
 
 
 ## Whether this ground has it.
@@ -41,8 +29,8 @@ static func stands_in(f: F) -> bool:
 static func wedge(buf: RockBody.Buf, shapes: Array, k: int, all: Array[Vector4] = NOTCHES) -> void:
 	var n := all[k]
 	var half := Vector3(n.w, n.w * lerpf(0.7, 0.95, RockBody._h(k, 9, SEED)), n.w * lerpf(0.75, 1.0, RockBody._h(k, 10, SEED)))
-	var tip := Vector3(RockBody._h(k, 6, SEED) - 0.5, RockBody._h(k, 7, SEED) * TAU, RockBody._h(k, 8, SEED) - 0.5) * Vector3(0.4, 1.0, 0.4)
-	RockBody._stone(buf, shapes, Transform3D(Basis.from_euler(tip), Vector3(n.x, n.y - half.y + 0.12, n.z)), half, RockBody._cut(half, 0.7, k * 7, 23, SEED), false)
+	var tip := Vector3(RockBody._h(k, 6, SEED) - 0.5, RockBody._h(k, 7, SEED) * TAU, RockBody._h(k, 8, SEED) - 0.5) * Vector3(0.12, 1.0, 0.12)
+	RockBody._stone(buf, shapes, Transform3D(Basis.from_euler(tip), Vector3(n.x, n.y - half.y + 0.12, n.z)), half, RockBody._cut(half, 0.9, k * 7, 23, SEED), false)
 
 
 ## The height of the ground's nodes at (x, z), between them (m).
