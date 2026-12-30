@@ -810,6 +810,18 @@
     "Iron doesn't hurt it. Holy words do."
    ]
   },
+  "satyr_band": {
+   "name": "Satyr",
+   "plural": "Satyrs",
+   "collective": "revel",
+   "blurb": "Goat to the hip, vintner's ruin above it. One pipes, one carries the skin, one dances behind a laughing mask, and none of them will tell you whose wedding it was.",
+   "rumours": [
+    "They drank my cousin's whole pressing and left a dance in the yard. You can still see it in the dust.",
+    "Offer them the cup first. If they have to ask, they take the cask.",
+    "When one tips his head back to drink, get out from in front of him. That is not thirst.",
+    "Never carry lamp oil past the grove. They will drink anything once, and it makes them burn."
+   ]
+  },
   "huldra": {
    "name": "Huldra",
    "plural": "Huldras",

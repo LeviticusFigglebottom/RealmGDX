@@ -3700,7 +3700,7 @@
       ],
       "weak": {
         "sanctity": 2.0,
-        "slash": 1.3
+        "cut": 1.3
       },
       "resist": {
         "crush": 0.6
@@ -5070,6 +5070,64 @@
       "biome_hook_text": [
         "cruel",
         "dips cap in blood; cruel; gore-scaled"
+      ]
+    },
+    "satyr_band": {
+      "archetype": "trickster_fey",
+      "tone": {
+        "whimsy": 0.85,
+        "dread": 0.3
+      },
+      "tier": 2,
+      "hooks": [
+        {
+          "kind": "steals",
+          "doc": "wine first, lamp oil second; they are never quite sober"
+        },
+        {
+          "kind": "wine_soaked",
+          "doc": "soaked they stagger; with the oil on them they burn"
+        }
+      ],
+      "weak": {
+        "heat": 1.6
+      },
+      "loot": [
+        {
+          "item": "smuggled_goods",
+          "chance": 0.8,
+          "count": 1
+        },
+        {
+          "item": "fey_dust",
+          "chance": 0.3,
+          "count": 1
+        }
+      ],
+      "tells": [
+        "pipes in the olives at noon",
+        "hoofprints going round and round in a ring"
+      ],
+      "marks": [
+        "scar",
+        "torn_ear"
+      ],
+      "palette": [
+        "leaf"
+      ],
+      "sim_responses": [
+        "harvest_raids"
+      ],
+      "family": "fey",
+      "habitat": {
+        "olive_terraces": 1
+      },
+      "lairs": [
+        "glade"
+      ],
+      "night_only": false,
+      "biome_hook_text": [
+        "wine-soaked: they stagger in the soak and burn like the oil they steal"
       ]
     },
     "huldra": {

@@ -927,3 +927,163 @@ def vrykolakas():
     k.loop("threat", belly, [{"bone": "spine", "ch": "rx", "amp": 3, "k": 4}, {"bone": "body", "ch": "ry", "amp": 6}, {"bone": "head", "ch": "rz", "amp": 5, "at": .2}, {"bone": "jaw", "ch": "rx", "amp": 6, "k": 2}], 2.6)
     k.look = {"rim": .3, "eye_shine": .7}
     return k
+
+
+# ------------------------------------------------------------------ olive terraces: the ones who come for the wine
+
+@monster
+def satyr_band():
+    """A revel that never went home. Goat to the hip, and above it a fat-bellied, snub-nosed fellow stained with must. One pipes, one bears the skin,
+    one dances in somebody else's laughing face; none of them walks straight, and that is what makes them hard to hit."""
+    k = Kit("satyr_band", "One of a satyr band: shaggy goat's legs and hoofs, a wine-stained belly, a snub nose, curled horns in a wreath of vine and grapes, and a fennel staff with a pine cone on it. Looks: the piper with his double pipes, the bearer with a whole goat's skin of wine on his back, the dancer behind a laughing mask.", .22, .96)
+    biped(k, H=27.0, hip=.47, sh=3.5, shy=.755, fore=(.9, 2.2), chest=(2.7, 2.0), waist=(2.5, 2.1), hips=(2.7, 2.2), belly=(3.5, 3.3, 1.2), head=(1.75, 1.95, 1.8), arm=.335, thick=.94, splay=.8, hand=1.1, round=.46, toes=0, beast_legs=True, trouser="fur", foot_mat="hoof",
+          foot=(.8, 1.35, .95), leg_r=(1.62, 1.0, .82, .60), arm_r=(1.0, .78, .86, .6))
+    std_mats(k, skin="#b98a63", deep="#7f5639", light="#d9b189", inner="#9a4a44", hair="#3a271b", hair_deep="#1d130d", eye="#d9b04a", pupil="#1a120c", tooth="#d8c9a2", fur="#5b3f2a", fur_deep="#2f1f14", fur_light="#8a6847", hoof="#2c241f", hoof_light="#6e6052", horn="#b7a27a", horn_deep="#5f4e36", vine="#6f8f3a", vine_deep="#3f5a24",
+             grape="#4a2350", grape_light="#8a5a94", must="#5a1c38", staff="#a98f58", staff_deep="#6b5630", cone="#7a5230", cone_light="#b58a56", ribbon="#a8322e", reed="#cdb272", reed_deep="#8a6f3c", hide="#7d5a3c", hide_deep="#48301e", mask="#e4d3ae", mask_deep="#a07c50", paint="#a8322e", void="#160d0c")
+    for m, kd in (("hair", "hair"), ("fur", "hair"), ("hoof", "leather"), ("horn", "matte"), ("vine", "matte"), ("grape", "leather"), ("staff", "matte"), ("cone", "matte"), ("ribbon", "matte"), ("reed", "matte"), ("hide", "leather"), ("mask", "matte"), ("void", "matte")):
+        k.mat(m, kd)
+    g = k.geo
+    face(k, crown=.94, nose="broad", nose_size=(1.25, 1.3), ear=None, eye=(.44, .10, .19, .12), jaw=(.84, .38, 1.0), brow=(.88, .26, .22), cheek=1.12, round=.5)
+    hw, hh, hd, hy, hz, hip, sy, fs = (g[n] for n in ("hw", "hh", "hd", "hy", "hz", "hip", "sy", "fs"))
+    # goat's ears, let hang, and horns that go back and round
+    k.bone("ear_l", [hw * .95, hy + hh * .1, hz - .2], "head", True)
+    k.tube("ear_l", "skin", "ear_l", [[hw * .9, hy + hh * .12, hz - .2, .36, .18], [hw * 1.5, hy + hh * .05, hz - .35, .55, .16], [hw * 2.05, hy - hh * .28, hz - .4, .42, .12], [hw * 2.35, hy - hh * .62, hz - .3, .05, .05]], up=[0, 0, 1], two_sided=True)
+    H = [[.62, .78, .25, .50], [.80, 1.35, .10, .47], [1.02, 1.72, -.45, .42], [1.28, 1.66, -1.05, .36], [1.50, 1.28, -1.36, .29], [1.62, .84, -1.22, .22], [1.72, .60, -.80, .14], [1.82, .62, -.42, .05]]
+    k.tube("horn_l", "horn", "head", [[hw * a, hy + hh * b, hz + hd * c, w, w * 1.15] for a, b, c, w in H])
+    for i in range(6):
+        a, b = H[i], H[i + 1]
+        m = [(a[n] + b[n]) / 2 for n in range(4)]
+        k.tube("hornring%d_l" % i, "horn", "head", [[hw * lerp(m[0], a[0], .14), hy + hh * lerp(m[1], a[1], .14), hz + hd * lerp(m[2], a[2], .14), m[3] * 1.16, m[3] * 1.32], [hw * lerp(m[0], b[0], .14), hy + hh * lerp(m[1], b[1], .14), hz + hd * lerp(m[2], b[2], .14), m[3] * 1.16, m[3] * 1.32]])
+    # curls, a beard in locks, a snub-nosed moustache
+    rng = random.Random(4)
+    k.slices("scalp", "hair", "head", [(hy + hh * .98, 0, hz - .35, hw * .7, hd * .7), (hy + hh * .5, 0, hz - .4, hw * 1.06, hd * .94), (hy - hh * .45, 0, hz - .95, hw * 1.02, hd * .6)], c=.6)
+    for i in range(20):
+        a = rng.uniform(-2.5, 2.5)
+        y = rng.uniform(-.5, .85)
+        w = math.sqrt(max(.1, 1 - (y * .8) ** 2))
+        if abs(a) < .75 and y < .6:
+            continue
+        k.block("curl%d" % i, "hair", "head", [math.sin(a) * hw * w * 1.08, hy + hh * y, hz - .25 + math.cos(a) * hd * w * .98], (.42, .38, .42), rot=[rng.uniform(0, 80), rng.uniform(0, 80), 20], c=.18)
+    for i in range(9):
+        x = (i - 4) / 4
+        L = 2.7 - 1.3 * abs(x) + rng.uniform(-.2, .3)
+        y, z = hy - hh * (.80 - .42 * abs(x) ** 2), hz + hd * (1.0 - .78 * abs(x) ** 2)
+        k.tube("beard%d" % i, "hair", "jaw", [[x * hw * .98, y, z, .36, .32], [x * hw * .84, y - L * .5, z + .28, .32, .28], [x * hw * .62 + .15, y - L * .82, z + .12, .20, .18], [x * hw * .55 + .3, y - L, z + .3, .04, .04]])
+    k.tube("tache_l", "hair", "head", [[.12, hy - hh * .38, hz + hd * 1.10, .22, .2], [hw * .5, hy - hh * .5, hz + hd * 1.06, .24, .2], [hw * .82, hy - hh * .74, hz + hd * .92, .07, .07]])
+    # the wreath: vine leaves and, over each ear, a bunch
+    for j in range(16):
+        a = j / 16 * math.tau
+        c, s = math.sin(a), math.cos(a)
+        p = [c * hw * 1.12, hy + hh * (.62 + .05 * (j % 2)), hz - .1 + s * hd * 1.06]
+        for q, dx in enumerate((-.42, 0, .42)):
+            k.tube("vineleaf%d%d" % (j, q), "vine", "head", [p + [.10, .07], [p[0] + c * .4 + s * dx, p[1] + (.3 if j % 2 else -.1) + .15 * (q == 1), p[2] + s * .4 - c * dx, .28, .06], [p[0] + c * .55 + s * dx * 1.9, p[1] + (.7 if j % 2 else -.45) + .25 * (q == 1), p[2] + s * .55 - c * dx * 1.9, .03, .03]], up=[r(c), .4, r(s)], two_sided=True)
+    for i in range(9):
+        q, n = divmod(i, 3)
+        k.block("grape%d_l" % i, "grape", "head", [hw * 1.28 + (.3 * (n - 1) if q < 2 else 0), hy + hh * .42 - q * .46 - (n == 1) * .2, hz + .35 + .3 * (n % 2) - .1 * q], (.27, .27, .27), c=.12)
+    # shag of the hips and shanks, hoofs cloven, a scut
+    for i in range(3):
+        for j in range(9):
+            a = j / 9 * math.tau + i * .35
+            c, s = math.sin(a), math.cos(a)
+            y = hip + .9 - i * 1.1
+            k.tube("hiplock%d%d" % (i, j), "fur", "body", [[c * 2.5, y + .2, .1 + s * 2.05, .62, .22], [c * 2.95, y - 1.3, .1 + s * 2.4, .52, .2], [c * 2.85, y - 2.7 - .4 * (j % 2), .1 + s * 2.4, .05, .05]], up=[r(c), .2, r(s)], two_sided=True)
+    J = k.joints
+    for b, p, q, w, n in (("leg_l0", J[0], J[1], 1.42, 3), ("leg_l1", J[1], J[2], .95, 3), ("leg_l2", J[2], J[3], .72, 2)):
+        for i in range(n):
+            t = (i + .15) / n
+            m = [lerp(p[v], q[v], t) for v in range(3)]
+            for j in range(6):
+                a = j / 6 * math.tau + i * .5
+                c, s = math.sin(a), math.cos(a)
+                k.tube("shag_%s_%d%d_l" % (b, i, j), "fur", b, [[m[0] + c * w * .82, m[1] + .3, m[2] + s * w * .9, .48, .18], [m[0] + c * w * 1.16, m[1] - .9, m[2] + s * w * 1.25 - .15, .38, .16], [m[0] + c * w * 1.1, m[1] - 2.1, m[2] + s * w * 1.2 - .45, .05, .05]], up=[r(c), .2, r(s)], two_sided=True, mirror=True)
+    fx, fw, fl, fh = g["foot"]
+    k.parts = [q for q in k.parts if q["name"] != "foot_l"]
+    for i, x in enumerate((-.42, .42)):
+        k.slices("cloot%d_l" % i, "hoof", "leg_l3", [(1.75, fx + x * .7, -.15, .36, .62), (.8, fx + x, .2, .40, .82), (0, fx + x * 1.1, .45, .44, .98)], c=.18)
+    k.tube("scut", "fur", "body", [[0, hip + 1.2, -2.2, .5, .4], [0, hip + 2.0, -3.2, .72, .5], [0, hip + 1.6, -4.3, .5, .4], [0, hip + .8, -4.9, .05, .05]])
+    # the staff: a fennel stalk, a pine cone, a ribbon and ivy
+    x, y, z = grip_r(k)
+    k.tube("staff", "staff", "hand_r", [[x, y, z - 8.0, .26, .26], [x + .1, y, z, .30, .30], [x, y + .1, z + 8.6, .26, .26]])
+    for i in range(5):
+        k.tube("staffknot%d" % i, "staff", "hand_r", [[x, y, z - 6.0 + i * 3.1, .37, .37], [x, y, z - 5.7 + i * 3.1, .37, .37]])
+    k.along("cone", "cone", "hand_r", [(z + 8.4, x, y, .55, .55), (z + 9.4, x, y, .98, .98), (z + 10.8, x, y, .80, .80), (z + 12.2, x, y, .22, .22)], c=.3)
+    for i in range(24):
+        a, t = i * 2.4, i / 24
+        w = 1.0 * math.sin((.18 + .72 * t) * math.pi) ** .6
+        zz = z + 8.7 + 3.1 * t
+        k.tube("scale%d" % i, "cone", "hand_r", [[x + math.sin(a) * w * .8, y + math.cos(a) * w * .8, zz, .28, .16], [x + math.sin(a) * w * 1.22, y + math.cos(a) * w * 1.22, zz + .55, .16, .10]], up=[r(math.sin(a)), r(math.cos(a)), 0])
+    k.bone("ribbon", [x, y, z + 7.8], "hand_r")
+    for i, s in enumerate((-1, 1)):
+        k.tube("ribbon%d" % i, "ribbon", "ribbon", [[x, y, z + 7.8, .34, .08], [x + s * .9, y - .5, z + 6.6, .36, .06], [x + s * .8, y - .7, z + 4.6, .34, .06], [x + s * 1.5, y - .9, z + 3.0, .10, .04]], two_sided=True)
+    # the piper's two pipes, at his lips on their own band
+    lx, ly, lz = g["grip"]
+    for i, s in enumerate((-1, 1)):
+        k.tube("pipe%d" % i, "reed", "head", [[s * .18, hy - hh * .52, hz + hd * 1.05, .14, .14], [s * .46, hy - hh * 1.10, hz + hd * 1.05 + 2.0, .21, .21], [s * .80, hy - hh * 1.70, hz + hd * 1.05 + 4.1, .27, .27], [s * .84, hy - hh * 1.80, hz + hd * 1.05 + 4.5, .40, .40]])
+        for j in range(4):
+            t = .32 + .14 * j
+            k.tube("pipering%d%d" % (i, j), "reed", "head", [[s * lerp(.18, .80, t), hy - hh * lerp(.52, 1.70, t), hz + hd * 1.05 + 4.1 * t, .29, .29], [s * lerp(.18, .80, t + .02), hy - hh * lerp(.52, 1.70, t + .02), hz + hd * 1.05 + 4.1 * t + .15, .29, .29]])
+    # the bearer's skin: a goat entire, tied at the feet and neck, and full
+    k.bone("skin", [0, sy, fs - 2.2], "chest")
+    k.along("wineskin", "hide", "skin", [(-7.0, 0, sy - 2.6, 1.2, 1.7), (-5.6, 0, sy - 2.8, 2.6, 3.4), (-3.6, 0, sy - 2.6, 2.9, 3.6), (-1.7, 0, sy - 1.8, 1.7, 2.4)], c=1.4)
+    k.tube("skinneck", "hide", "skin", [[.2, sy + .4, -3.6, 1.1, 1.0], [.6, sy + 2.4, -3.9, .62, .6], [.9, sy + 3.2, -3.7, .30, .30], [1.0, sy + 3.9, -3.5, .46, .46]])
+    for n, (px, py, pz) in enumerate(((2.3, sy - .4, -3.6), (-2.3, sy - .4, -3.6), (2.2, sy - 5.6, -4.4), (-2.2, sy - 5.6, -4.4))):
+        s = 1 if px > 0 else -1
+        k.tube("skinleg%d" % n, "hide", "skin", [[px, py, pz, .7, .7], [px + s * 1.1, py - (.6 if n < 2 else 1.3), pz, .40, .40], [px + s * 1.7, py - (1.5 if n < 2 else 2.4), pz + .1, .30, .30]])
+        k.tube("skintie%d" % n, "ribbon", "skin", [[px + s * .95, py - (.5 if n < 2 else 1.1), pz, .48, .48], [px + s * 1.2, py - (.7 if n < 2 else 1.5), pz, .46, .46]])
+    k.tube("skinstrap_l", "hide", "chest", [[1.6, sy - 5.0, -1.9, .35, .1], [2.9, sy - 3.8, .2, .35, .1], [2.5, sy - .6, 2.4, .35, .1], [1.9, sy + 1.2, .8, .35, .1], [1.5, sy + .7, -1.8, .35, .1]], two_sided=True)
+    # the dancer's mask, off some stage: a round mouth laughing wide, and holes
+    mz = hz + hd * 1.42
+    k.slices("maskface", "mask", "head", [(hy + hh * 1.0, 0, mz - 1.0, hw * .8, hd * .40), (hy + hh * .5, 0, mz - .55, hw * 1.18, hd * .50), (hy - hh * .3, 0, mz - .45, hw * 1.22, hd * .52), (hy - hh * 1.0, 0, mz - .6, hw * .85, hd * .42)], c=.9)
+    k.block("maskmouth", "void", "head", [0, hy - hh * .46, mz + .42], (.92, .52, .2), c=.45)
+    k.tube("masklip_t", "paint", "head", [[-1.15, hy - hh * .22, mz + .42, .15, .2], [0, hy - hh * .16, mz + .58, .16, .22], [1.15, hy - hh * .22, mz + .42, .15, .2]])
+    k.tube("masklip_b", "paint", "head", [[-1.15, hy - hh * .25, mz + .42, .15, .2], [-.75, hy - hh * .74, mz + .5, .16, .2], [0, hy - hh * .86, mz + .54, .16, .2], [.75, hy - hh * .74, mz + .5, .16, .2], [1.15, hy - hh * .25, mz + .42, .15, .2]])
+    k.mat("paint", "matte")
+    k.block("maskeye_l", "void", "head", [.72, hy + hh * .24, mz + .46], (.34, .24, .16), rot=[0, 0, -18], c=.15)
+    k.tube("maskbrow_l", "mask", "head", [[.25, hy + hh * .50, mz + .34, .15, .24], [.85, hy + hh * .66, mz + .30, .17, .26], [1.45, hy + hh * .40, mz + .1, .10, .14]])
+    k.block("masknose", "mask", "head", [0, hy + hh * .06, mz + .55], (.34, .34, .36), c=.18)
+    k.block("maskcheek_l", "paint", "head", [1.22, hy - hh * .12, mz + .16], (.32, .28, .12), c=.18)
+    # colour
+    k.tint("must", .8, ["jaw", "maw", "tache_*"], y=[-9, hy - hh * .4], soft=.4)
+    k.tint("must", .62, ["torso"], z=[.5, 99], ax=[0, 1.7], spots={"scale": 1.0, "min": .46, "seed": 7, "stretch": [1, .25, 1]})
+    k.tint("must", .6, ["palm_*", "finger*", "beard*"], spots={"scale": .6, "min": .5, "seed": 2})
+    k.tint("inner", .5, ["nose", "cheek_*", "ear_*"], spots={"scale": .5, "min": .35, "seed": 8})
+    k.tint("deep", .5, mats=["skin"], spots={"scale": 1.2, "min": .57, "seed": 5})
+    k.tint("light", .4, ["torso", "arm_*"], n=[0, .5, .8], nmin=.6)
+    k.tint("fur", .42, ["torso"], z=[.8, 99], ax=[0, 1.7], y=[g["chest_y"] - .6, sy - .2], spots={"scale": .28, "min": .5, "seed": 3})
+    for m, a, b in (("fur", "fur_deep", "fur_light"), ("hair", "hair_deep", "fur")):
+        k.tint(a, .6, mats=[m], spots={"scale": .55, "min": .52, "seed": 5, "stretch": [1, .4, 1]})
+        k.tint(b, .45, mats=[m], spots={"scale": .5, "min": .58, "seed": 9, "stretch": [1, .4, 1]})
+    k.tint("horn_deep", .75, ["hornring*"])
+    k.tint("horn_deep", .5, ["horn_l"], spots={"scale": .4, "min": .5, "seed": 3})
+    k.tint("hoof_light", .5, ["cloot*"], y=[1.0, 2])
+    k.tint("vine_deep", .6, ["vineleaf*"], spots={"scale": .5, "min": .5, "seed": 3})
+    k.tint("must", .4, ["vineleaf*"], spots={"scale": .7, "min": .62, "seed": 6})
+    k.tint("grape_light", .6, ["grape*"], n=[.2, 1, .2], nmin=.6)
+    k.tint("staff_deep", .6, ["staffknot*"])
+    k.tint("cone_light", .6, ["scale*"], n=[0, 0, 1], nmin=.3)
+    k.tint("reed_deep", .7, ["pipering*"])
+    k.tint("hide_deep", .55, mats=["hide"], spots={"scale": 1.3, "min": .5, "seed": 4})
+    k.tint("must", .6, ["skinneck"], y=[sy + 2.2, 99])
+    k.tint("mask_deep", .5, ["mask*"], mats=["mask"], spots={"scale": .7, "min": .57, "seed": 3})
+    k.looks({"piper": {"parts": ["pipe*"], "colors": {"fur": "#4a3a30", "fur_deep": "#231a14", "fur_light": "#77604c"}},
+             "bearer": {"parts": ["wineskin", "skin*"], "colors": {"skin": "#a87650", "deep": "#6f482e", "light": "#c99a70", "fur": "#8d7a60", "fur_deep": "#54452f", "fur_light": "#bba884", "hair": "#8d8472", "hair_deep": "#544d40"}},
+             "dancer": {"parts": ["mask*"], "colors": {"skin": "#cda07a", "deep": "#93674a", "light": "#e8c7a2", "fur": "#7c4526", "fur_deep": "#472412", "fur_light": "#ab6d42", "hair": "#6b3218", "hair_deep": "#3a190b"}}})
+    k.armed = True
+    hold = {"upper_arm_l": [-12, 0, 26], "lower_arm_l": [-46, 0, 0], "upper_arm_r": [-14, 0, 16], "lower_arm_r": [-52, 0, 0], "hand_r": [-20, 0, 0], "chest": [-4, 0, 0], "head": [2, 0, 6]}
+    biped_clips(k, "beast", hold, ("slam", "sweep"), rest="sit", feed="work", dead="back", roar=26, look=12)
+    u = k.u
+    base = k.clips["stand"]["pose"]
+    # they sway where they stand, and no two steps go the same way
+    for c, a in (("stand", 1.0), ("walk", 1.7), ("run", 1.2)):
+        k.clips[c]["osc"] += [{"bone": "body", "ch": "rz", "amp": r(4.0 * a), "at": .1}, {"bone": "body", "ch": "x", "amp": r(.55 * a * u), "at": .1}, {"bone": "chest", "ch": "ry", "amp": r(7 * a), "at": .35}, {"bone": "head", "ch": "rz", "amp": r(7 * a), "at": .55}, {"bone": "ear_l", "ch": "rz", "amp": 8, "k": 2}, {"bone": "ear_r", "ch": "rz", "amp": 8, "k": 2, "at": .3},
+                              {"bone": "ribbon", "ch": "rx", "amp": 16, "k": 2}, {"bone": "skin", "ch": "rz", "amp": r(4 * a), "at": .2}]
+    # he drinks it off, staff planted, before he puts his head down
+    drink = mix(base, {"body": [-8, 0, 0, 0, 0, -.6 * u], "chest": [-22, 0, 0], "head": [-34, 0, -4], "jaw": [26, 0, 0], "upper_arm_l": [-112, 0, -16], "lower_arm_l": [-78, 0, 0], "hand_l": [-30, 0, 0]})
+    butt = {"body": [26, 0, 0, 0, r(-1.9 * u), r(3.0 * u)], "chest": [26, 0, 0], "neck": [16, 0, 0], "head": [22, 0, 0], "upper_arm_l": [36, 0, 30], "lower_arm_l": [-30, 0, 0], "upper_arm_r": [34, 0, 24], "lower_arm_r": [-40, 0, 0], "hand_r": [30, 0, 0]}
+    k.attack(1, drink, {"leg_l": [r(.6 * u), 0, r(1.0 * u)], "leg_r": [r(-.6 * u), 0, r(-1.0 * u)]}, butt, {"leg_l": [r(.5 * u), 0, r(2.6 * u)], "leg_r": [r(-.5 * u), 0, r(-1.8 * u)]}, .75, .4)
+    # the dance: round upon one hoof, the other knee high
+    a = mix(base, {"body": [0, 0, -8, 0, .6 * u, 0], "chest": [-8, -20, 0], "head": [-8, 14, 12], "upper_arm_l": [-140, 0, 34], "lower_arm_l": [-30, 0, 0]})
+    b = mix(base, {"body": [0, 0, 8, 0, .6 * u, 0], "chest": [-8, 20, 0], "head": [-8, -14, -12], "upper_arm_r": [-100, 0, 30], "lower_arm_r": [-30, 0, 0], "hand_r": [30, 0, 0]})
+    k.once("notice", [(0, base), (.2, a, {"leg_l": [0, r(3.6 * u), r(2.6 * u)]}), (.4, b, {"leg_r": [0, r(3.6 * u), r(2.6 * u)]}), (.6, a, {"leg_l": [0, r(3.6 * u), r(2.6 * u)]}), (.8, b, {"leg_r": [0, r(3.6 * u), r(2.6 * u)]}), (1, base)], 1.6)
+    k.look = {"rim": .35, "eye_shine": .3}
+    return k
