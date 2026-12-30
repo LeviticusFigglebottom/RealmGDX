@@ -640,7 +640,12 @@
   "judges_ring": "the ring the judge was paid with",
   "mothers_thimble": "a robber's mother's thimble",
   "sextons_sheet": "the sexton's sheet",
-  "tenth_pebble": "a tenth pebble"
+  "tenth_pebble": "a tenth pebble",
+  "captains_glove": "a captain's glove",
+  "changed_order": "an order from the wrong bag",
+  "double_seal": "a seal of two colours",
+  "last_buckle": "a buckle from the old field",
+  "marching_whistle": "a drummer boy's whistle"
  },
  "templates": {
   "shrine": {

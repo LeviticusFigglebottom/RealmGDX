@@ -1,0 +1,250 @@
+{
+ "doc": "The old battlefield, on its day (docs/cloud/y/GREAT_SIX.md 1). By day the pole is set in the stone; within `hours` both hosts rise when he is within rise_m of it. Each tale: words0, words1 (what may stand in the gap for the hill side and for the road side), right (which of the three each is), tells0, tells1 (what the captains say: the word can be found in it), paper 1: neither tells anything before he has brought the paper out of the pole's cap (waits0, waits1). Ends: home, finish, march. *_s: how long each lasts; tints: what the grass and the rain have left of each side's colours; road_m: so far down the way the column is seen.",
+ "hours": [
+  21.0,
+  3.0
+ ],
+ "rise_m": 26.0,
+ "rise_s": 5.0,
+ "away_s": 13.0,
+ "finish_s": 18.0,
+ "march_s": 30.0,
+ "road_m": 26.0,
+ "paper": 0,
+ "tints": [[0.95, 0.88, 0.82], [0.8, 0.88, 1.0]],
+ "shows": [
+  "home"
+ ],
+ "said": "People say that on some nights they stand up there again, all of them, and do nothing. They say that nothing is just what frightens one so.",
+ "words": {
+  "take": "Take up the pole in the grass",
+  "set": "Set the pole upright in the stone",
+  "read": "Read what is cut in the stone",
+  "order": "Give the order",
+  "cap": "Turn the brass cap of the pole",
+  "captain": "Speak to the captain",
+  "taken": "A banner pole, and all of the banner that the mice did not want. It is heavier than it looks. There is a stone by the way with a hole in it of just this width.",
+  "set_said": "It goes in with a knock, as if it had been out only for a moment. The rag lifts, though there is no wind.",
+  "stone_title": "The captains' stone",
+  "cut": "On the side towards the hill: \"{gap0}\" On the side towards the road: \"{gap1}\" In each line one word is gone, chipped out by somebody who took his time. Two watchwords. Below, quite small: AT NINE.",
+  "known": "It was in the year {year}, {sides}. The stone counts {dead}, and leaves some room.",
+  "nobody_knows": "Who fought here nobody has cut in, as if everybody would always know.",
+  "rise": "A drum, once, under the ground. Mist stands up between the mounds, and in the mist, shoulder by shoulder, so do they.",
+  "stand": "A hundred on the hill side, a hundred towards the road. They breathe. Nobody looks at you. Before each line one man stands alone.",
+  "dawn": "It gets light. Where they stood the grass is not even bent. They will be here tonight.",
+  "captain_title0": "The captain on the hill side",
+  "captain_title1": "The captain on the road's side",
+  "order_title": "Two hundred men are listening",
+  "order_text": "What is it to be? They will want to hear their watchwords first, one side after the other. Without them you are only somebody shouting in a field.",
+  "say_home": "\"Go home. It is over.\"",
+  "say_finish": "\"Finish it.\"",
+  "say_march": "\"Come with me, all of you.\"",
+  "say_nothing": "Say nothing yet",
+  "word_title0": "To the men on the hill side",
+  "word_title1": "To the men on the road's side",
+  "word_text": "Their watchword, as it stood on the stone:",
+  "no_word": "\"That is not our word,\" say a hundred men, not loudly, on the left. And on the right a hundred men say it too. It is the first thing on which they have ever agreed.",
+  "not_ours0": "\"That is not our word,\" say the men on the hill side. A shield is set down, hard. The others wait politely.",
+  "not_ours1": "\"That is not our word,\" say the men on the road's side. A shield is set down, hard. The others wait politely.",
+  "go_home": "Nobody moves. Then one man lets go his breath, and it goes along the line like wind in barley, and they turn about.",
+  "go_finish": "The captains look at each other, and nod, as two men do who have carried something heavy up a stair and see one more.",
+  "go_march": "\"With you,\" says one captain. \"Where to?\" says the other. Neither waits for an answer. They fall in.",
+  "cap_title": "In the brass cap",
+  "cap_text": "It is not even tight. Inside, rolled as thin as a finger, dry as on the first day, is a paper with two seals. It says in four lines that it is over: signed that morning, at eleven, by both. Somebody should bring this to the captains before one o'clock, it says.",
+  "cut_paper": "On the side towards the hill: \"{gap0}\" On the side towards the road: \"{gap1}\" In each line one word is gone. Two watchwords. You have the paper with the two seals in your belt."
+ },
+ "ends": [
+  {
+   "id": "home",
+   "title": "They turn about",
+   "text": "A hundred go up over the hill and a hundred down towards the road, and grow thin as they go, like breath on a pane. Halfway one stops, and comes back, and goes over to the other side, and is made room for. Then two more do. They have been looking at one another for a long time. The captain on the hill side is the last. He pulls off a glove, looks at his hand, and forgets the glove.",
+   "win": {
+    "item": "captains_glove",
+    "count": 1,
+    "boon": "quiet_dead",
+    "boon_days": 7
+   },
+   "after": "The pole stands in the captains' stone. Poppies have come up on both sides of it, and between them somebody mows. All the broken arms have gone out of the grass. Nobody carted them.",
+   "heard": "My mother opened the door in the night, to see who it was. There was nobody, she says, only a great many people going home. She left the door open till morning, in case one of them should be ours."
+  },
+  {
+   "id": "finish",
+   "title": "One side stands",
+   "text": "They go into one another without a cry. It is very quick, and tidy, and one hears nothing of it but the drum. Then there are fewer; then there is one line, with gaps. They look round for whoever was so dangerous to them. The captain who is left picks a buckle out of the grass and gives it to you, since there is nobody else to give it to. \"So it was us,\" he says. He does not sound as if he had wanted to know.",
+   "win": {
+    "item": "last_buckle",
+    "count": 1,
+    "boon": "deep_roots",
+    "boon_days": 3
+   },
+   "after": "The pole stands in the captains' stone. Poppies have come up on one side of it, thick as a carpet, and on the other side not one.",
+   "heard": "So now it's settled who won, up on the old field? Is it. My grandfather would have given his good leg to know that. We'll not tell him. He was so fond of not being sure."
+  },
+  {
+   "id": "march",
+   "title": "Past the wall",
+   "text": "They go by you four abreast, both hosts in one column, and it takes a long time. Each of them looks at you as he passes, so as to know you again. You had thought that you would lead them. It turns out that one cannot lead people who have waited so long; one can only get out of the way. The last is a boy with a whistle. He hands it to you without stopping. The road takes them.",
+   "win": {
+    "item": "marching_whistle",
+    "count": 1,
+    "boon": "safe_passage",
+    "boon_days": 7
+   },
+   "after": "The pole stands in the captains' stone. From it a beaten track goes down to the road, as if from a great many feet, and grass will not grow there.",
+   "heard": "They went by the wall in the night, four and four. I counted fifty rows, and then I stopped, for one of them wished me good evening. The watch had their eyes shut. All four. They say so themselves."
+  }
+ ],
+ "tales": [
+  {
+   "words0": [
+    "bread",
+    "rain",
+    "saddle"
+   ],
+   "words1": [
+    "sober",
+    "paid",
+    "married"
+   ],
+   "right": [
+    0,
+    1
+   ],
+   "words": {
+    "gap0": "The {word} is still warm.",
+    "gap1": "Home by Sunday, and {word}.",
+    "tells0": "He does not take his eyes off the other line. \"We were to stand here until the order came,\" he says. \"It will come. We left at five that morning. My wife had just had it out of the oven, and I burnt my fingers on it, and the whole line laughed. So they made a watchword of it.\" He breathes on his fingers. \"What is the time?\"",
+    "tells1": "\"Nobody told us to stop,\" he says, \"and nobody told us to begin. One stands.\" He is quite young. \"They had promised my lads their money, you know. By Sunday, every copper. They put it into the watchword, so that we should believe it.\" He thinks about that. \"Is it Sunday?\""
+   }
+  },
+  {
+   "said": "People say that the order did come that day. Both orders. They say that the messenger was a conscientious man, and had a cold, and only the one bag.",
+   "words0": [
+    "ferry",
+    "goats",
+    "lamps"
+   ],
+   "words1": [
+    "ferry",
+    "goats",
+    "lamps"
+   ],
+   "right": [
+    1,
+    0
+   ],
+   "words": {
+    "gap0": "Are the {word} in?",
+    "gap1": "The {word} is late.",
+    "tells0": "He holds a sheet of paper that has been folded and unfolded until it is mostly folds. \"We are hill people,\" he says. \"We have two hundred goats and no river. And here it says that our word is something about a ferry. We have stood here ever since, trying to understand what they mean by it. My lieutenant thinks that it is a figure of speech.\"",
+    "tells1": "\"Would you know what this means?\" he says, and holds out a sheet of paper, gone soft as cloth. \"We are from the river. My father had the ferry, and I had it after him. And they send us a watchword with goats in it. Goats! One does not attack on a thing like that. One asks. We have sent back to ask.\"",
+    "no_word": "\"That is what our paper says,\" say a hundred men on the hill side, disheartened. \"It has never been our word.\" And on the road's side they say it too, and both look at their papers.",
+    "not_ours0": "\"That was never our word,\" say the men on the hill side. The captain turns his paper over, in case it should be on the back.",
+    "not_ours1": "\"That was never our word,\" say the men on the road's side. The captain turns his paper over, in case it should be on the back.",
+    "go_home": "It is quite still. \"The goats,\" says somebody on the hill side, slowly, and somebody towards the road says \"The ferry,\" and then all two hundred of them understand it at once."
+   },
+   "ends": {
+    "home": {
+     "title": "The wrong bag",
+     "text": "There is a sound that you have never heard from the dead. They laugh. It begins on the hill side and jumps the grass, and men have to hold on to their spears. The two captains meet at the stone and change papers. Each reads his own order at last. You see him come to the end of it. \"Withdraw,\" it says, on both of them. After that nobody laughs. But they go, and they go together as far as the ditch. One paper is left on the stone.",
+     "win": {
+      "item": "changed_order",
+      "count": 1,
+      "boon": "quiet_dead",
+      "boon_days": 7
+     },
+     "after": "The pole stands in the captains' stone, with poppies on both sides of it. The broken arms have gone out of the grass. On still nights one hears laughter there, and then it stops.",
+     "heard": "Is it true, what they say about the papers? That it was only the wrong bag? My aunt has gone up there with flowers. For the messenger, she says. Nobody has ever thought of the messenger."
+    },
+    "finish": {
+     "text": "They have their words now, each side its own, and it does not help them. You have said it, and they do it, like men who sweep a yard that will be dirty tomorrow. When it is over one line stands there with its papers in its belts. The captain reads his order, his own, for the first time. He reads it twice. Then he gives you a buckle, and does not give you the paper, and does not say what was in it.",
+     "after": "The pole stands in the captains' stone. Poppies have come up on one side. On the other lies a sheet of paper that no rain softens, and nobody has picked it up to read.",
+     "heard": "They have fought it out, up there? With the right words, and all? I always thought that if somebody only explained it to them. Well. One does think that."
+    },
+    "march": {
+     "text": "They fall in as they come, hill men and river men mixed, and they are explaining goats to each other, and ferries. You hear it for as long as you hear anything. Each of them looks at you as he goes by, and some touch their helmets. The last is a boy with a bag over his shoulder, much too large. He is crying, and is being told by both captains that it can happen to anybody. He gives you his whistle.",
+     "after": "The pole stands in the captains' stone. A beaten track goes from it down to the road, and in it, pressed flat, lie small round droppings, as of goats.",
+     "heard": "There was talking on the road last night, all along the wall, hundreds of them. About goats. I am a woman of sixty, I know what I heard. One of them asked what one does when they won't come down from a roof."
+    }
+   }
+  },
+  {
+   "said": "People say that the war was over that morning. It had been signed. They say that there was only nobody left who had been told whom to tell.",
+   "paper": 1,
+   "words0": [
+    "snow",
+    "corn",
+    "moon"
+   ],
+   "words1": [
+    "hungry",
+    "asleep",
+    "afraid"
+   ],
+   "right": [
+    0,
+    1
+   ],
+   "words": {
+    "gap0": "First {word}, and then we talk.",
+    "gap1": "Are you {word}?",
+    "waits0": "\"There was to be a paper,\" he says. \"With two seals. We were told, before you do anything, wait for the paper. My eyes are good. I have looked down that road for it every minute.\" His look goes up the pole to its brass cap, and off again. \"The old banner men used to carry letters,\" he says. \"But he fell so early.\"",
+    "waits1": "\"I tell nobody my word without a paper,\" he says. \"It was promised us. Two seals.\" He has a kind face, and a hand on his sword. \"You will think that I am stubborn. If I am, I am the only one here who has nothing to be sorry for yet.\"",
+    "tells0": "He reads it with his finger under the line. \"At eleven,\" he says. \"We began at one.\" He looks up, and his eyes are quite clear. \"There was a white morning like this when I took them over. All the passes were shut, and we were so glad of it. As long as it lies nobody can march, we said. They made that the word.\" He gives you back the paper, and is careful not to crease it.",
+    "tells1": "He reads it, and then he looks across. \"The third from the left is my brother,\" he says. \"We had one bed. When the light was out I would whisper it through the dark, every night, and he would say yes. I had them take it for the watchword. I thought that if he heard it coming, over there, he would know that it was me.\"",
+    "go_home": "You hold up the paper, though it is dark. Nobody needs to read it. \"At eleven,\" one tells the next, along the one line and back along the other."
+   },
+   "ends": {
+    "home": {
+     "title": "At eleven",
+     "text": "They do not go at once. They cross the grass first, all of them, each to somebody. It is not a feast. They stand about in pairs and do not know what to do with their hands. The third from the left has found the captain from the road's side. \"Yes,\" you hear him say. Then there is only mist, and it has already begun to lift. The paper has gone from your belt. A seal is left, half red and half blue.",
+     "win": {
+      "item": "double_seal",
+      "count": 1,
+      "boon": "quiet_dead",
+      "boon_days": 7
+     },
+     "after": "The pole stands in the captains' stone, its cap screwed on tight. There are poppies on both sides, and in the middle, where nobody sowed any, they are thickest. No broken arms lie in the grass now.",
+     "heard": "They rang eleven, last night. In the church. At ten past four in the morning. The sexton went up with a stick and there was nobody, only the rope still going. He says that it sounded glad. He's a sober man, our sexton."
+    },
+    "finish": {
+     "text": "\"But there is the paper,\" says the captain from the road's side. You have said it, though, and with the right words, and that is an order. They do it. They do it very badly; many only stand and let their arms hang. One line is left in the end. You look for the third from the left, and cannot say which side he was on. The captain gives you a buckle. It is his brother's, or his own.",
+     "after": "The pole stands in the captains' stone, and its cap is gone. Poppies on one side of it. On the other somebody has lain down in the grass, by the look of it, two and two.",
+     "heard": "What did you want to do that for? No, I'm asking. They say it had been signed. They say that you had it in your hand."
+    },
+    "march": {
+     "text": "\"They ought to be told,\" says one captain. \"Everybody ought,\" says the other. So they take the paper down the road themselves, four abreast, both sides, at an easy step: to every gate where somebody might still be waiting. Each looks at you as he goes by. Two of them walk with their shoulders touching. The last, a boy, gives you his whistle, for he has been told that he will not need it now.",
+     "after": "The pole stands in the captains' stone. A beaten track goes from it down to the road, and at every gate along the way there is a scrap of red wax on the post.",
+     "heard": "Somebody knocked, last night, at every door in the street, one after the other. When my husband opened there was just a voice. It is over, it said. Pass it on. So he went and told the neighbours. What else could he do?"
+    }
+   }
+  }
+ ],
+ "items": {
+  "captains_glove": {
+   "name": "a captain's glove",
+   "desc": "The left one. The fingertips are scorched, as if somebody had taken a loaf out of the oven with it.",
+   "value": 16
+  },
+  "last_buckle": {
+   "name": "a buckle from the old field",
+   "desc": "It is bright, and will not stay polished on the other side.",
+   "value": 12
+  },
+  "marching_whistle": {
+   "name": "a drummer boy's whistle",
+   "desc": "Two notes. When one blows it on a road one walks in step for a while, and is not alone.",
+   "value": 14
+  },
+  "changed_order": {
+   "name": "an order from the wrong bag",
+   "desc": "\"Withdraw,\" it says, and a watchword about goats. The folds have worn through, and somebody has mended them.",
+   "value": 15
+  },
+  "double_seal": {
+   "name": "a seal of two colours",
+   "desc": "Red wax and blue, pressed together while they were warm. One cannot get them apart.",
+   "value": 18
+  }
+ }
+}

@@ -813,7 +813,12 @@
   "judges_ring": {"name": "Ring the judge was paid with", "desc": "Gold, thin, a lady's or a rich man's little finger's. It has a dent, as if somebody had tried to bite it back into money."},
   "mothers_thimble": {"name": "Robber's mother's thimble", "desc": "Silver, and worn through at the tip. It was wrapped up better than the money."},
   "sextons_sheet": {"name": "Sexton's sheet", "desc": "Five lines in a careful hand. The last one has been added to, in yours."},
-  "tenth_pebble": {"name": "Tenth pebble", "desc": "Flat, wet to the touch, and white with lime on one side. The other nine lie in a row by the plague pit, by size."}
+  "tenth_pebble": {"name": "Tenth pebble", "desc": "Flat, wet to the touch, and white with lime on one side. The other nine lie in a row by the plague pit, by size."},
+  "captains_glove": {"name": "Captain's glove", "desc": "The left one. The fingertips are scorched, as if somebody had taken a loaf out of the oven with it."},
+  "changed_order": {"name": "Order from the wrong bag", "desc": "\"Withdraw,\" it says, and a watchword about goats. The folds have worn through, and somebody has mended them."},
+  "double_seal": {"name": "Seal of two colours", "desc": "Red wax and blue, pressed together while they were warm. One cannot get them apart."},
+  "last_buckle": {"name": "Buckle from the old field", "desc": "It is bright, and will not stay polished on the other side."},
+  "marching_whistle": {"name": "Drummer boy's whistle", "desc": "Two notes. When one blows it on a road one walks in step for a while, and is not alone."}
  },
  "instance_grammar": {
   "victim_belongings": [

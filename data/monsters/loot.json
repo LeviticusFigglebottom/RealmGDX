@@ -2494,7 +2494,12 @@
   "judges_ring": {"tags": ["luxury"], "value": 22.0, "uses": ["trophy"], "doc": "Gold, thin, a lady's or a rich man's little finger's. It has a dent, as if somebody had tried to bite it back into money.", "stack": 20, "unique": true},
   "mothers_thimble": {"tags": ["luxury"], "value": 9.0, "uses": ["trophy"], "doc": "Silver, and worn through at the tip. It was wrapped up better than the money.", "stack": 20, "unique": true},
   "sextons_sheet": {"tags": ["luxury"], "value": 5.0, "uses": ["trophy"], "doc": "Five lines in a careful hand. The last one has been added to, in yours.", "stack": 20, "unique": true},
-  "tenth_pebble": {"tags": ["luxury"], "value": 4.0, "uses": ["trophy"], "doc": "Flat, wet to the touch, and white with lime on one side. The other nine lie in a row by the plague pit, by size.", "stack": 20, "unique": true}
+  "tenth_pebble": {"tags": ["luxury"], "value": 4.0, "uses": ["trophy"], "doc": "Flat, wet to the touch, and white with lime on one side. The other nine lie in a row by the plague pit, by size.", "stack": 20, "unique": true},
+  "captains_glove": {"tags": ["luxury"], "value": 16.0, "uses": ["trophy"], "doc": "The left one. The fingertips are scorched, as if somebody had taken a loaf out of the oven with it.", "stack": 20, "unique": true},
+  "changed_order": {"tags": ["luxury"], "value": 15.0, "uses": ["trophy"], "doc": "\"Withdraw,\" it says, and a watchword about goats. The folds have worn through, and somebody has mended them.", "stack": 20, "unique": true},
+  "double_seal": {"tags": ["luxury"], "value": 18.0, "uses": ["trophy"], "doc": "Red wax and blue, pressed together while they were warm. One cannot get them apart.", "stack": 20, "unique": true},
+  "last_buckle": {"tags": ["luxury"], "value": 12.0, "uses": ["trophy"], "doc": "It is bright, and will not stay polished on the other side.", "stack": 20, "unique": true},
+  "marching_whistle": {"tags": ["luxury"], "value": 14.0, "uses": ["trophy"], "doc": "Two notes. When one blows it on a road one walks in step for a while, and is not alone.", "stack": 20, "unique": true}
  },
  "hoards": {
   "none": {
