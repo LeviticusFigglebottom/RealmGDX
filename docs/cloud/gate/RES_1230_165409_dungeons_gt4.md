@@ -1,6 +1,6 @@
-# Result 1230_165409_dungeons_gt4 (part, 17:33 UTC, 2 to come)
+# Result 1230_165409_dungeons_gt4 (part, 17:36 UTC, 1 to come)
 - branch: claude/prod-dungeons-r29; run on 696a8a6a; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 0 pass, 1 not green; SCRIPT ERROR 0
+- 0 pass, 2 not green; SCRIPT ERROR 0
 
 **GT4: test_barrow_road seeds 11, 12 and 13 on 696a8a6a28** (GT7 has the short suites and seeds 14 and 15).
 
@@ -51,6 +51,7 @@ BOT_ROW {"armoured":true,"blows_blocked":8,"blows_parried":1,"blows_taken":51,"b
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_barrow_road seed 12 | --seeds=12 --skills=steady,careful,novice | RED (exit 1) | 771 | 4.3 | 0 | - | 696a8a6a |
+| test_barrow_road seed 11 | --seeds=11 --skills=steady,careful,novice | RED (exit 1) | 840 | 4.3 | 0 | - | 696a8a6a |
 
 test_barrow_road seed 12, the failing lines:
 ```
@@ -60,4 +61,11 @@ test_barrow_road seed 12, the failing lines:
 SUMMARY: 6/9 PASS, 3 FAIL
 ```
 
-To come: test_barrow_road seed 11, test_barrow_road seed 13
+test_barrow_road seed 11, the failing lines:
+```
+  [FAIL] BR4 novice, seed 11: seconds back to where he fell [36, 55, 55, 55, -1]
+  [FAIL] BR2 careful: 5 falls in 1 journeys
+SUMMARY: 7/9 PASS, 2 FAIL
+```
+
+To come: test_barrow_road seed 13
