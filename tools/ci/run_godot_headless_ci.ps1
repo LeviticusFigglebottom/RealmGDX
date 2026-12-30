@@ -322,6 +322,7 @@ $godotSuites = @(
     @{ Name = "test_input_prompt_words"; Script = "res://tests/ui/test_input_prompt_words.gd" },
     @{ Name = "test_toast_whole"; Script = "res://tests/ui/test_toast_whole.gd" },
     @{ Name = "test_room_words"; Script = "res://tests/ui/test_room_words.gd" },
+    @{ Name = "test_holdings_page"; Script = "res://tests/ui/test_holdings_page.gd" },
     @{ Name = "test_riddle_memory"; Script = "res://tests/ui/test_riddle_memory.gd" },
     # Controls words (cloud T): at every row of the interface scale's limit table (text 1.0 and 1.75, 1280x720) every Title page, Settings tab, creator page and Ledger page shows its words whole (TextFitAudit; planted fixed-width/ellipsis/mid-word/clipped labels caught).
     @{ Name = "test_text_fit_largest"; Script = "res://tests/ui/test_text_fit_largest.gd" },

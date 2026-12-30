@@ -542,6 +542,15 @@ func _wire_page(sid: StringName, scr: Control) -> void:
 					chronicle_screen.set_settlement(site)
 				open_screen(&"chronicle")
 			)
+		&"companions":
+			(scr as CompanionsPropertyScreen).show_on_map_requested.connect(func(_slot: int, r: Dictionary, at_cure: bool) -> void:
+				open_screen(&"map")
+				var at: Variant = r["cure_pos"] if at_cure else r["pos"]
+				if at is Vector3:
+					_mark_holdings(String(r["id"]))
+					map_screen.show_land(Vector2((at as Vector3).x, (at as Vector3).z))
+				else:
+					map_screen.select_site(HoldingsBook.settlement_of(String(r["sid"]))))
 		&"map":
 			(scr as MapScreen).close_asked.connect(close)
 		&"crafting":
@@ -807,8 +816,11 @@ func bind_m7_m8(
 		(s as CharacterScreen).sheet_fn = sheet_fn            # cloud SK: who he is and how he is, in words
 		(s as CharacterScreen).skill_trees_fn = trees_fn      # cloud SK: attribute points and perk choices
 		(s as CharacterScreen).bind(ps, progression_world, oc, dk, rs, bus, aid, extra_honours, promote_cb, seqp), "bind")
-	_defer(&"companions", func(s: Control) -> void: (s as CompanionsPropertyScreen).bind(
-		ps, progression_world, oc, dk, rs, bus, aid, stewardship, cbs, seqp), "bind")
+	var told_by: Object = extra_ctx.get("valley_session", null)
+	_holdings_of = [told_by, progression_world]
+	_defer(&"companions", func(s: Control) -> void:
+		(s as CompanionsPropertyScreen).session = told_by      # whose lanes tell what he owns
+		(s as CompanionsPropertyScreen).bind(ps, progression_world, oc, dk, rs, bus, aid, stewardship, cbs, seqp), "bind")
 	var realm_fn: Callable = extra_ctx.get("realm_treasury", Callable()) if extra_ctx.get("realm_treasury") is Callable else Callable()
 	_defer(&"council", func(s: Control) -> void:
 		(s as BankingCouncilScreen).realm_treasury_fn = realm_fn
@@ -817,6 +829,22 @@ func bind_m7_m8(
 		ps, cc_session, eff_jur, dk, rs, bus, aid, cbs, seqp), "bind")
 
 	_apply_all_skins()
+
+
+var _holdings_of: Array = [null, null]        # [session, ProgressionWorld]: who tells what he owns
+var holdings_book: HoldingsBook = null
+
+
+## What he owns stands on the map; `asked`: the one he came from the page to see, its name before the others'.
+func _mark_holdings(asked := "") -> void:
+	if holdings_book == null:
+		holdings_book = HoldingsBook.new()
+	var marks: Array[Dictionary] = []
+	if is_instance_valid(_holdings_of[0]):
+		for r: Dictionary in holdings_book.rows(_holdings_of[0], player_slot):
+			if r["pos"] is Vector3:
+				marks.append({"at": Vector2((r["pos"] as Vector3).x, (r["pos"] as Vector3).z), "label": ScreenWords.noun(String(r["name"])), "kind": "own", "asked": r["id"] == asked})
+	map_screen.own_marks = marks
 
 
 func set_player_slot(p_slot: int, p_actor_id: int = -1) -> void:
@@ -867,6 +895,8 @@ func open_screen(screen_id: StringName) -> bool:
 
 	_win.resize_to(MAP_MAX_SIZE if screen_id == &"map" else WINDOW_MAX_SIZE)
 	_restore_page_theme(screen_id)
+	if screen_id == &"map":
+		_mark_holdings()
 	(_screens[screen_id] as Control).call("refresh")
 	_adopt_page(screen_id)
 	_give_room()

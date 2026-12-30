@@ -40,6 +40,8 @@ static func pin(ci: CanvasItem, foot: Vector2, h: float, ink: Color, alpha := 1.
 
 
 const SIGNS := {
+	"house": [[Vector2(-0.62, -0.5), Vector2(0.0, -1.0), Vector2(0.62, -0.5)], [Vector2(-0.46, -0.42), Vector2(0.46, -0.42), Vector2(0.46, 0.0), Vector2(0.14, 0.0),
+		Vector2(0.14, -0.28), Vector2(-0.14, -0.28), Vector2(-0.14, 0.0), Vector2(-0.46, 0.0)]],
 	"mug": [[Vector2(-0.34, -0.92), Vector2(0.18, -0.92), Vector2(0.24, 0.0), Vector2(-0.4, 0.0)],
 		[Vector2(0.22, -0.74), Vector2(0.5, -0.74), Vector2(0.5, -0.22), Vector2(0.25, -0.22), Vector2(0.24, -0.36), Vector2(0.36, -0.36), Vector2(0.36, -0.6), Vector2(0.21, -0.6)]],
 	"craft": [[Vector2(-0.6, -0.8), Vector2(0.46, -0.8), Vector2(0.46, -0.5), Vector2(0.14, -0.38), Vector2(0.14, -0.22), Vector2(0.4, 0.0), Vector2(-0.4, 0.0), Vector2(-0.14, -0.22), Vector2(-0.14, -0.4), Vector2(-0.36, -0.52)]],

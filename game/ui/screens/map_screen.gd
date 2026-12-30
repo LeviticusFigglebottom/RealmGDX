@@ -180,6 +180,18 @@ func set_travel_callback(cb: Callable) -> void:
 
 ## Where the chart comes from: a Callable (sites: Array) -> Dictionary (ui/map/chart_source.gd). Without one (tests, no
 ## valley) the page shows blank vellum with its list of places.
+## What he owns, on the chart: [{at (metres), label, kind "own", asked (the one he came to see)}]; the hub hands it over when the page opens.
+var own_marks: Array[Dictionary] = []
+
+
+## Turns the chart to a place in the country that is no town: a holding of his, or where he settles what it owes.
+func show_land(at: Vector2) -> void:
+	_selected_site_id = 0
+	clear_error()
+	_render_all()
+	_map_canvas.bring(at)
+
+
 func set_chart_source(cb: Callable) -> void:
 	_chart_source = cb
 	_read_chart()
@@ -1072,6 +1084,7 @@ func _sync_canvas() -> void:
 		var pin_kind := String(p.get("kind", "pin"))
 		if pin_kind != "waypoint" and not (_chart.has("pins") and (pin_kind in ["pin", "note", "danger"] or pin_kind.begins_with("rumour_"))):      # the chart has those itself
 			pins.append({"at": p.get("at", ((p["pos"] as Vector2) - Vector2(0.5, 0.5)) * 2000.0), "label": String(p.get("label", "")), "kind": String(p.get("kind", "pin"))})
+	pins.append_array(own_marks)
 	_map_canvas.near = _zoom_mode == ZOOM_LOCAL
 	_map_canvas.ground = _chart.get("ground", null)
 	_map_canvas.finer = _chart.get("finer", Callable())
@@ -1114,7 +1127,7 @@ func _sync_legend() -> void:
 	_legend_box.set_meta(&"kinds", kinds)
 	_clear_box(_legend_box)
 	var u := Page.Metrics.font(16, text_scale, 14) / 16.0
-	for k: String in ["hero", "goal", "call", "pin", "mark", "town", "dungeon", "landmark", "been", "seen", "heard", "hint", "off"]:
+	for k: String in ["hero", "goal", "call", "pin", "mark", "own", "town", "dungeon", "landmark", "been", "seen", "heard", "hint", "off"]:
 		if not kinds.has(k):
 			continue
 		var row := HBoxContainer.new()

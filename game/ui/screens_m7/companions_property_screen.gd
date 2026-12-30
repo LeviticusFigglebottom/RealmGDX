@@ -17,6 +17,8 @@ signal companion_dismissed(player_slot: int, companion_id: String, result: Dicti
 signal property_hearth_changed(player_slot: int, building_id: int, result: Dictionary)
 signal property_leased(player_slot: int, building_id: int, lease_info: Dictionary)
 signal property_transferred(player_slot: int, building_id: int, to_slot: int, result: Dictionary)
+## `at_cure`: the place where what presses is settled, not the holding itself.
+signal show_on_map_requested(player_slot: int, holding: Dictionary, at_cure: bool)
 signal command_emitted(player_slot: int, cmd: GameCommand)
 
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
@@ -81,6 +83,11 @@ var _cached_party: Array[Dictionary] = []
 var _cached_departed: Dictionary = {}
 var _cached_deeds: Array[Dictionary] = []
 var _cached_coin: int = 0
+## The session whose lanes tell what he owns (HoldingsBook); null: his deeds alone.
+var session: Object = null
+var book: HoldingsBook = null
+var _rows: Array[Dictionary] = []
+var _selected_holding := ""
 
 var _ui_built: bool = false
 var _frame: PanelContainer
@@ -281,6 +288,16 @@ func select_property(building_id: int) -> bool:
 			return true
 	set_error(ScreenWords.w("screen.companions.building_is_not_owned_by_slot", {"building_id": building_id, "player_slot": player_slot}))
 	return false
+
+
+func get_holdings() -> Array[Dictionary]:
+	return _rows.duplicate(true)
+
+
+func select_holding(id: String) -> void:
+	_selected_holding = id
+	clear_error()
+	_render_current_view()
 
 
 ## Issues a companion order (`hold|follow|charge|wait_here|go_home`) via CommandBus + callback.
@@ -507,6 +524,7 @@ func refresh() -> void:
 	_cached_party.clear()
 	_cached_departed.clear()
 	_cached_deeds.clear()
+	_rows.clear()
 	_cached_coin = 0
 
 	if player_slot < 0:
@@ -536,6 +554,12 @@ func refresh() -> void:
 				break
 		if not deed_ok:
 			_selected_building_id = int(_cached_deeds[0]["building_id"]) if not _cached_deeds.is_empty() else -1
+
+	if book == null:
+		book = HoldingsBook.new()
+	_rows = book.rows(session, player_slot, _cached_deeds)
+	if not _rows.any(func(r: Dictionary) -> bool: return r["id"] == _selected_holding):
+		_selected_holding = String(_rows[0]["id"]) if not _rows.is_empty() else ""
 
 	_update_header_text()
 	_render_current_view()
@@ -773,7 +797,7 @@ func _update_header_text() -> void:
 	var cap: int = _prog.companion_party.companion_cap if _prog != null else CompanionParty.MAX_PARTY_SIZE
 	_eyebrow_lbl.text = ScreenWords.w("screen.companions.eyebrow", {"people": people})
 	_slot_badge_lbl.text = ScreenWords.w("screen.companions.badge", {
-		"party": _cached_party.size(), "cap": cap, "deeds": _cached_deeds.size(), "amount": _cached_coin,
+		"party": _cached_party.size(), "cap": cap, "deeds": _rows.size(), "amount": _cached_coin,
 	})
 
 
@@ -819,6 +843,8 @@ func _render_current_view() -> void:
 	for tid: StringName in TAB_ORDER:
 		var tb: Button = _tab_buttons[tid]
 		tb.theme_type_variation = "PrimaryButton" if tid == _active_tab else ""
+		if tid == &"properties":
+			tb.text = ("▲ " if HoldingsBook.pressing(_rows) > 0 else "") + tr_key("screen.companions.tab_properties")
 		_apply_compact_btn(tb, 6, 2)
 
 	_clear_container(_left_list)
@@ -908,63 +934,17 @@ func _render_companion_rows(include_orders: bool) -> void:
 func _render_overview_tab() -> void:
 	_render_companion_rows(true)
 
-	# Right panel: Owned Properties with upkeep, tenants/stewardship & transfer/lease actions
+	# On the right what he owns, the most pressing first; its book is on the tab Property.
 	var p_hdr := Label.new()
 	p_hdr.theme_type_variation = "SectionLabel"
-	p_hdr.text = "%s (%d)" % [tr_key("screen.companions.sec_properties"), _cached_deeds.size()]
+	p_hdr.text = "%s (%d)" % [tr_key("screen.companions.sec_properties"), _rows.size()]
 	_right_box.add_child(p_hdr)
-
-	if _cached_deeds.is_empty():
+	if _rows.is_empty():
 		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("empty.companions_properties"), "SubtitleLabel")))
 		return
-
-	var body_font: Font = _ui_theme().get_font("font", "Label") if _ui_theme() != null else null
-	var body_sz: int = maxi(12, _ui_theme().default_font_size - 2) if _ui_theme() != null else 13
-	var upkeep_mult: float = _prog.property_deeds.property_upkeep_mult
-
-	for d: Dictionary in _cached_deeds:
-		var bid := int(d["building_id"])
-		var is_sel := (bid == _selected_building_id)
-		var hearth_tag := ScreenWords.w("screen.companions.hearth") if bool(d.get("hearth_home", false)) else ""
-		var btn := Button.new()
-		btn.name = "DeedBtn_%d" % bid
-		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		btn.theme_type_variation = "PrimaryButton" if is_sel else ""
-		btn.text = "%s · %s%s" % [String(d["label"]), String(d["settlement_name"]), hearth_tag]
-		if body_font != null:
-			btn.add_theme_font_override("font", body_font)
-		btn.add_theme_font_size_override("font_size", body_sz)
-		_apply_compact_btn(btn, 7, 3)
-		btn.pressed.connect(select_property.bind(bid))
-		_right_box.add_child(btn)
-
-		var eff_upkeep := int(round(float(d.get("upkeep_cp", 0)) * upkeep_mult))
-		var tax_s := ScreenWords.w(TAX_BADGES.get(String(d.get("tax_status", "current")), ScreenWords.w("screen.companions.tax_current")))
-		var stw: Dictionary = get_property_stewardship(bid)
-		var ten_s := ScreenWords.w("screen.companions.tenant_mo", {"tenant": String(stw["tenant"]), "rent_cp": int(stw["rent_cp"]), "money": Page.money()}) if bool(stw["leased"]) else ScreenWords.w("screen.companions.stewardship", {"steward": String(stw["steward"])})
-		var stash_n: int = (d.get("stash", {}) as Dictionary).size()
-		var sub := ScreenWords.w("screen.companions.upkeep_mo_stash", {"eff_upkeep": eff_upkeep, "tax_s": tax_s, "ten_s": ten_s, "stash_n": stash_n, "money": Page.money()})
-		_right_box.add_child(_make_small_label(sub, "SubtitleLabel", -2))
-
-	var sel_d := _find_owned_deed(_selected_building_id)
-	if not sel_d.is_empty():
-		var arow := HBoxContainer.new()
-		arow.name = "PropActionRow"
-		arow.add_theme_constant_override("separation", 4)
-		_right_box.add_child(arow)
-
-		var hbtn := Button.new()
-		hbtn.name = "SetHearthBtn"
-		hbtn.text = tr_key("screen.companions.btn_hearth")
-		hbtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		_apply_compact_btn(hbtn, 4, 2)
-		hbtn.pressed.connect(set_selected_hearth.bind(_selected_building_id))
-		arow.add_child(hbtn)
-
-		# No Lease and no Transfer here (cloud X, LIFE_GAPS plan 2): the lease lived in the page and was never paid, and
-		# Transfer gave the house to the bailiff in one press, unpaid. A room is let at the house's own door (ValleyHomes).
-		# toggle_property_lease and transfer_property_deed stay for the callers that wire them.
+	_holding_buttons(_right_box, func(id: String) -> void:
+		_selected_holding = id
+		select_tab(&"properties"))
 
 
 func _render_companions_tab() -> void:
@@ -1007,53 +987,103 @@ func _render_companions_tab() -> void:
 
 
 func _render_properties_tab() -> void:
-	_left_sec_lbl.text = "%s (%d)" % [tr_key("screen.companions.sec_properties"), _cached_deeds.size()]
-	if _cached_deeds.is_empty():
+	_left_sec_lbl.text = "%s (%d)" % [tr_key("screen.companions.sec_properties"), _rows.size()]
+	if _rows.is_empty():
 		_left_list.add_child(Page.empty_state(_make_small_label(tr_key("empty.companions_properties"), "SubtitleLabel")))
 		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("empty.companions_properties"), "SubtitleLabel")))
 		return
+	_holding_buttons(_left_list, select_holding)
+	for r: Dictionary in _rows:
+		if r["id"] == _selected_holding:
+			_write_holding(r)
 
-	var body_font: Font = _ui_theme().get_font("font", "Label") if _ui_theme() != null else null
-	var body_sz: int = maxi(12, _ui_theme().default_font_size - 2) if _ui_theme() != null else 13
-	for d: Dictionary in _cached_deeds:
-		var bid := int(d["building_id"])
+
+## One button a holding, and under it what presses there, in the lane's own sentence.
+func _holding_buttons(box: VBoxContainer, chosen: Callable) -> void:
+	for r: Dictionary in _rows:
 		var btn := Button.new()
-		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		btn.theme_type_variation = "PrimaryButton" if bid == _selected_building_id else ""
-		btn.text = "%s · %s" % [String(d["label"]), String(d["settlement_name"])]
-		if body_font != null:
-			btn.add_theme_font_override("font", body_font)
-		btn.add_theme_font_size_override("font_size", body_sz)
-		_apply_compact_btn(btn, 7, 3)
-		btn.pressed.connect(select_property.bind(bid))
-		_left_list.add_child(btn)
+		btn.name = "Holding_" + String(r["id"]).validate_node_name()
+		Page.list_row(btn, _ui_theme(), text_scale, r["id"] == _selected_holding)
+		btn.text = "%s%s%s" % ["▲ " if _presses(r) else "", _name_and_town(r), tr_key("screen.companions.hearth") if r["hearth"] else ""]
+		btn.pressed.connect(chosen.bind(String(r["id"])))
+		box.add_child(btn)
+		if String(r["urgent"]) != "":
+			box.add_child(_make_small_label(String(r["urgent"]), "SubtitleLabel", -2))
 
-	var sel := _find_owned_deed(_selected_building_id)
-	if sel.is_empty():
-		return
+
+static func _presses(r: Dictionary) -> bool:
+	return String(r["urgent"]) != "" or int(r["lost_in_days"]) >= 0
+
+
+static func _name_and_town(r: Dictionary) -> String:
+	var called := ScreenWords.noun(String(r["name"]))
+	return called if String(r["town"]) == "" or called.contains(String(r["town"])) else "%s · %s" % [called, r["town"]]
+
+
+## The book of one holding: what presses and what stops it, the last settled week with its day, who works there, who lives there.
+func _write_holding(r: Dictionary) -> void:
 	var hdr := Label.new()
 	hdr.theme_type_variation = "SectionLabel"
-	hdr.text = "%s · %s" % [String(sel["label"]), String(sel["settlement_name"])]
+	hdr.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hdr.text = _name_and_town(r)
 	_right_box.add_child(hdr)
+	if String(r["urgent"]) != "":
+		var u := _make_small_label("▲ " + String(r["urgent"]))
+		u.name = "HoldingUrgent"
+		_right_box.add_child(u)
+	if String(r["where_text"]) != "":
+		_right_box.add_child(_make_small_label(String(r["where_text"])))
+	if int(r["owed"]) > 0:
+		_sum_line(tr_key("screen.holdings.owed"), int(r["owed"]))
+	if int(r["till"]) >= 0:
+		_sum_line(tr_key("screen.holdings.till"), int(r["till"]))
+	var week: Dictionary = r["week"]
+	if not week.is_empty():
+		_right_box.add_child(HSeparator.new())
+		_right_box.add_child(_make_small_label(ScreenWords.w("screen.holdings.week_to", {"day": ChronicleFormat.format_due_day(int(week.get("tick", 0)))}), "SubtitleLabel"))
+		for k: String in HoldingsBook.WEEK:
+			if int(week.get(k, 0)) != 0 or k in ["takings", "net"]:
+				_sum_line(tr_key("screen.holdings.week." + k), int(week.get(k, 0)))
+	elif int(r["till"]) >= 0:
+		_right_box.add_child(_make_small_label(tr_key("screen.holdings.no_week"), "SubtitleLabel"))
+	for h: Dictionary in r["hands"]:
+		_right_box.add_child(_make_small_label(ScreenWords.w("screen.holdings.hand" if String(h.get("trait", "")) != "" else "screen.holdings.hand_plain",
+			{"name": String(h.get("name", "")), "trait": String(h.get("trait", "")), "wage": int(h.get("wage", 0)), "money": Page.money()})))
+	if not (r["lives_here"] as Array).is_empty():
+		_right_box.add_child(_make_small_label(ScreenWords.w("screen.holdings.lives_here", {"names": ", ".join(PackedStringArray(r["lives_here"]))})))
+	var row := Page.WordRow.new()
+	row.name = "HoldingActions"
+	row.separation = 5
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_right_box.add_child(row)
+	if r["pos"] is Vector3 or HoldingsBook.settlement_of(String(r["sid"])) > 0:
+		_action(row, "ShowOnMapBtn", tr_key("screen.holdings.show_on_map"), func() -> void: show_on_map_requested.emit(player_slot, r, false))
+	if r["cure_pos"] is Vector3:
+		_action(row, "ShowCureBtn", tr_key("screen.holdings.show_cure"), func() -> void: show_on_map_requested.emit(player_slot, r, true))
+	if r["kind"] == "house" and int(r["building_id"]) >= 0 and not r["hearth"]:
+		_action(row, "SetHearthBtn", tr_key("screen.companions.btn_hearth"), func() -> void: set_selected_hearth(int(r["building_id"])))
 
-	var stw := get_property_stewardship(_selected_building_id)
-	_right_box.add_child(_make_small_label(
-		ScreenWords.w("screen.companions.type_storey_acquired_condition", {"building_type": String(sel["building_type"]).capitalize(), "storeys": int(sel["storeys"]), "acquisition": String(sel["acquisition"]).capitalize(), "condition": String(sel["condition"]).capitalize(), "deed_value": int(sel["deed_value"]), "money": Page.money()}), "", -1
-	))
-	_right_box.add_child(_make_small_label(
-		ScreenWords.w("screen.companions.upkeep_mo_tax_arrears", {"upkeep_cp": int(sel["upkeep_cp"]), "tax_status": String(sel["tax_status"]).capitalize(), "tax_arrears_cp": int(sel["tax_arrears_cp"]), "steward": String(stw["steward"]), "money": Page.money()}), "SubtitleLabel", -2
-	))
-	var stash: Dictionary = sel.get("stash", {})
-	var stash_parts: Array[String] = []
-	var skeys := stash.keys()
-	skeys.sort()
-	for k in skeys:
-		stash_parts.append("%s ×%d" % [String(k), int(stash[k])])
-	_right_box.add_child(_make_small_label(
-		ScreenWords.w("screen.companions.chest", {"storage_chest_id": String(sel["storage_chest_id"]), "join": ", ".join(stash_parts) if not stash_parts.is_empty() else ScreenWords.w("screen.companions.empty")}),
-		"", -2
-	))
+
+func _action(row: Container, node_name: String, text: String, does: Callable) -> void:
+	var btn := Button.new()
+	btn.name = node_name
+	btn.text = text
+	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_apply_compact_btn(btn, 8, 3)
+	btn.pressed.connect(does)
+	row.add_child(btn)
+
+
+## A name at the left and a sum at the right, as a reckoning is written.
+func _sum_line(what: String, sum: int) -> void:
+	var row := HBoxContainer.new()
+	var l := _make_small_label(what)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(l)
+	var n := _make_small_label("%d%s" % [sum, Page.money()], "", -1, false)
+	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	row.add_child(n)
+	_right_box.add_child(row)
 
 
 ## The theme the page's own widgets copy styles from: the page theme inside the hub, else the culture skin.

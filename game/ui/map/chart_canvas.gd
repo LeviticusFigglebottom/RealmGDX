@@ -362,6 +362,8 @@ func _lay_out() -> Array[Dictionary]:
 			want.append({"what": "pin", "at": pp, "h": 20.0 * k, "text": String(p.get("label", "")), "id": 0, "rank": -1 if String(p.get("kind", "")) == "waypoint" else 4})
 			if String(p.get("kind", "")) == "mark":
 				(want[-1] as Dictionary).merge({"what": "mark", "h": 16.0 * k, "sign": String(p.get("sign", ""))}, true)
+			elif String(p.get("kind", "")) == "own":
+				(want[-1] as Dictionary).merge({"what": "own", "h": 16.0 * k, "rank": 0 if bool(p.get("asked", false)) else 4}, true)
 	var wide := view().size.y
 	for p: Dictionary in places:
 		if String(p["kind"]) == "wild":
@@ -955,6 +957,8 @@ func draw_sign(ci: CanvasItem, what: String, at: Vector2, h: float, w := {}) -> 
 		"mark":
 			var kind := String(w.get("sign", ""))
 			GoalMark.place(ci, kind if GoalMark.SIGNS.has(kind) else "errand", at + Vector2(0, h * 0.42), h, Ground.colour("sign"))
+		"own":                                        # his: a house, a shop, a stall, a wood
+			GoalMark.place(ci, "house", at + Vector2(0, h * 0.42), h, Ground.colour("sign"))
 		"pin":
 			GoalMark.pin(ci, at, h, Ground.colour("sign"))
 		"goal":
