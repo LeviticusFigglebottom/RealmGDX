@@ -1,4 +1,4 @@
-# Result 1230_145935_slopes-own2_gt5 (partial, 15:18 UTC, by GT5; 2 of 3)
+# Result 1230_145935_slopes-own2_gt5 (final, 15:37 UTC, by GT5; 3 of 3)
 - taken by GT5, 2026-12-30 15:00 UTC
 - branch: claude/prod-slopes-ground @ 85a1fa87; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -6,8 +6,9 @@
 |---|---|---|---|---|---|
 | test_own_ground | **red** (exit 1) | 384 | 3.1 | 0 | 0 |
 | test_place_bodies | **red** (exit 1) | 948 | 3.5 | 0 | 0 |
+| test_place_bodies_on_base | **red** (exit 1) | 974 | 3.5 | 0 | 0 |
 
-Still to come: test_place_bodies_on_base
+
 
 
 
@@ -59,6 +60,11 @@ FAIL OG ct leper_colony, level on level, 840 m2: earth 24, of it heaped 23; wate
 ```
 FAIL PB2 waterhole: grows within its bounds  [seed 2: near 59126, far 5006, walls 24730, 625 ms]
 FAIL PB16 no earth is heaped into the water  [[29269, 29269]]
+```
+
+### test_place_bodies_on_base: failing lines
+```
+FAIL PB2 fossil_bed: grows within its bounds  [seed 1: near 18596, far 9240, walls 4665, 2718 ms]
 ```
 
 ## Notes
