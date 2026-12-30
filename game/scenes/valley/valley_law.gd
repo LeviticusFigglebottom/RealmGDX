@@ -26,6 +26,7 @@ const SCHEMA_VERSION := 1
 const TICKS_PER_DAY := 1440
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const Judge := preload("res://people/deed_judge.gd")
+const Hearing := preload("res://scenes/valley/valley_hearing.gd")
 const E := preload("res://people/people_enums.gd")
 
 ## A witness this close to the act sees the face under a hood (the guard too, on his rounds).
@@ -1998,17 +1999,33 @@ func court_witnesses(slot: int) -> Array:
 		var ids: Array = s.persons.keys()
 		ids.sort()
 		for id: int in ids:
-			if s.is_player(id) or seen.has(id):
+			if s.is_player(id) or seen.has(id) or not (int(s.persons[id].flags) & E.P_ALIVE):      # the dead are not called
 				continue
 			var r: Dictionary = s.info_row(id, ev)
 			if r.is_empty() or (not planted_court_deaf and PeopleSim.keeps_quiet(s, id, ev)):
 				continue
 			seen[id] = true
 			rows.append({"witness_id": id, "name": s.display_name(id), "hops": int(r.hops), "confidence": clampi(int(r.confidence), 0, 255),
-				"distortion": clampi(int(r.distortion), 0, 255), "credibility": 1.0})
+				"distortion": clampi(int(r.distortion), 0, 255), "credibility": Hearing.credit(self, slot, id, ev), "ev": ev, "slot": slot})
 	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return int(a.hops) < int(b.hops) or (int(a.hops) == int(b.hops) and int(a.witness_id) < int(b.witness_id)))
 	return rows.slice(0, 8)
+
+
+## What he has answered the witnesses with (valley_hearing.gd): {"<person>:<event>": 1 swayed, -1 surer, 0 let stand}.
+func hearing(slot: int) -> Dictionary:
+	return _st(slot).get("hearing", {})
+
+
+func note_hearing(slot: int, key: String, how: int) -> void:
+	var st := _st(slot)
+	if not st.has("hearing"):
+		st["hearing"] = {}
+	st["hearing"][key] = how
+
+
+func person(slot: int) -> int:
+	return int(deeds().call(&"person_of", slot))
 
 
 ## Tests only (test_life_silence, the planted fault): true lets the court hear those who were silenced.
@@ -2191,6 +2208,7 @@ func stand_trial(slot: int, guilty: bool) -> Dictionary:
 		return {"ok": false, "error": "serving"}
 	c.disguise.clear_disguise(slot)             # you give your name and show your face
 	var wit := court_witnesses(slot)
+	var said: Array = [] if guilty else Hearing.said(self, slot)
 	var before := reconcile(slot)
 	var cap := cap_of(slot)
 	var fires := mini(_grave_cp(charges), GRANARY_MAX_CP)
@@ -2231,6 +2249,7 @@ func stand_trial(slot: int, guilty: bool) -> Dictionary:
 		c.trials.bounty_by_slot[slot] = mini(int(c.trials.bounty_by_slot.get(slot, 0)), cap)
 	_unmark(slot)
 	var st := _st(slot)
+	st.erase("hearing")
 	st["trials"] = int(st["trials"]) + 1
 	var sent := {}
 	match verdict:
@@ -2253,7 +2272,7 @@ func stand_trial(slot: int, guilty: bool) -> Dictionary:
 		line += ScreenWords.w("valley.law.you_pay", {"money": VoiceWords.money(fine)})
 	_journal(slot, ScreenWords.w("valley.law.before_the_assize"), line)
 	return {"ok": true, "verdict": verdict, "docket": dk, "fine": fine, "charges": charges, "purse_before": before, "warrants_closed": closed,
-		"sentence": sent, "witnesses": wit.size(), "line": line}
+		"sentence": sent, "witnesses": wit.size(), "line": line, "said": said}
 
 
 ## Struck down by the watch, or by those before whom he killed, he is theirs: the bench hears it while he lies there, he pays what
@@ -2450,6 +2469,8 @@ func to_dict(slot: int = -1) -> Dictionary:
 		out["word_until"] = int(st["word_until"])      # cloud SK act: only when given
 	if st.has("atoned_day"):
 		out["atoned_day"] = int(st["atoned_day"])
+	if st.has("hearing"):
+		out["hearing"] = (st["hearing"] as Dictionary).duplicate()
 	return out
 
 
@@ -2512,6 +2533,10 @@ func from_dict(slot: Variant, d: Variant = null) -> Dictionary:
 		_slots[s]["word_until"] = int(dd["word_until"])
 	if dd.has("atoned_day"):      # optional: no penance yet
 		_slots[s]["atoned_day"] = int(dd["atoned_day"])
+	if dd.get("hearing") is Dictionary:      # optional: no witness answered
+		_slots[s]["hearing"] = {}
+		for hk: Variant in (dd["hearing"] as Dictionary).keys():
+			_slots[s]["hearing"][String(hk)] = clampi(int(dd["hearing"][hk]), -1, 1)
 	_blaze.erase(s)
 	_hue.erase(s)                # a cry of the evening that is undone reaches nobody
 	_known_sig.erase(s)

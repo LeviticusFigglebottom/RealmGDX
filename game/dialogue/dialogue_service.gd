@@ -1013,7 +1013,7 @@ func attitude_score(verb: String, player_id: int, npc: int, c: Dictionary, extra
 	if spec.is_empty():
 		return 0.0
 	var pl: Dictionary = store.persons[player_id]
-	var vars := {"speech": speech_of(player_id), "presence": float(pl.attributes[3]), "might": float(pl.attributes[0]),
+	var vars := {"speech": speech_of(player_id), "arms": skilled(player_id, ARMS), "sleight": skilled(player_id, SLEIGHT), "presence": float(pl.attributes[3]), "might": float(pl.attributes[0]),
 		"wits": float(pl.attributes[2]), "opinion": float(c.rel.opinion), "fame": float(c.listener.fame),
 		"infamy": float(c.listener.infamy), "armed": bool(c.listener.armed), "party_size": 0.0,
 		"familiarity": float(c.rel.familiarity), "r": float(extra.get("r", 1.0)),
@@ -1035,6 +1035,19 @@ func speech_of(player_id: int) -> float:
 	if sl < 0 or not skill_book.has_slot(sl):
 		return SPEECH_BASE
 	return clampf(SPEECH_BASE + (100.0 - SPEECH_BASE) * float(skill_book.level(sl, "charm")) / SPEECH_FULL_AT, SPEECH_BASE, 100.0)
+
+
+## What the threat and the bribe read beside it (0..100, the best of `skills`; 0 with no book): a threat is believed of somebody
+## who can plainly carry it out, a bribe taken from one who knows how it is done.
+const ARMS: Array[String] = ["blade", "heavy", "polearm", "short", "ranged", "unarmed"]
+const SLEIGHT: Array[String] = ["roguery"]
+
+
+func skilled(player_id: int, skills: Array[String]) -> float:
+	var sl := int(store.slot_of(player_id)) if skill_book != null and store.has_method(&"slot_of") else -1
+	if sl < 0 or not skill_book.has_slot(sl):
+		return 0.0
+	return clampf(100.0 * float(skills.map(func(k: String) -> int: return int(skill_book.level(sl, k))).max()) / SPEECH_FULL_AT, 0.0, 100.0)
 
 
 func _term(expr: String, vars: Dictionary, c: Dictionary) -> float:
