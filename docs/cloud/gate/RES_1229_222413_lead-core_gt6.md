@@ -1,6 +1,6 @@
-# Result 1229_222413_lead-core_gt6 (part, 1 to come, by GT6)
+# Result 1229_222413_lead-core_gt6 (part, 2 to come, by GT6)
 - branch: claude/cloud-z-r29 @ 6cde8006; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **117 pass, 24 red, 1 to come**; SCRIPT ERROR lines: 18; leak or orphan lines: 26
+- **117 pass, 24 red, 2 to come**; SCRIPT ERROR lines: 18; leak or orphan lines: 26
 
 <!--reds-->
 **Reds, each as it comes** (GT6 may push only to RES pages and its own status page, so they stand here and not in INBOX_Z):
@@ -30,6 +30,8 @@ Row 4, shortcut_clash_lint check (Python): pass, 0 errors.
 **Free for all again, 04:31 UTC (not begun here):** test_villains_hear_journey; test_grain_carts; test_pleas_play_2; test_story_marks; test_town_remembers; test_valley_matters_4; test_story_claim; test_story_play_faith; test_story_play_below_2; test_rumours_model; test_playtest3_wave1; test_fight_by_keys; test_people_rules_r29; test_rooms_kinds_2; test_keys_come_back; test_keys_come_back_pairs_5; test_keys_come_back_valley_rest; test_keys_owner; test_settled_line; test_chroniclers; test_z_view_kept; test_quest_where; test_first_morning; test_z_audit2; test_ws3_bribe_kept; test_orientation_never_sticks
 
 **The rows given back at 04:32 are GT10s** (named there before I named them; my mistake).
+
+**test_town_blessing_live BT3p: NEW, and a real fault of the game on 6cde8006.** Red three times there, green on 86ae5988 and on fed5ee5c, so it came with the joins after the ten commits. A probe: he walks to the temple's keeper and stands at (88.0, 4.5, -14.4), 1.4 m before the temple's place, and the key says "[E] Kneel at the wayside shrine", six times of six; the temple's own card (a prayer, the altar) cannot be opened from there. It is what INTERFACE's row KL7 of test_key_by_the_look asks; whether the second round cures it: row newest_join below.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
