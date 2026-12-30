@@ -33,6 +33,7 @@ const QUIRK_BARK_S := 2.5
 const BARK_S := 3.5
 ## So long after a blow, a threat or a killing nobody about talks of the day or shows a habit (QA T2: "Watch! ...Could murder a pint.").
 const GRAVE_S := 20.0
+const FRIGHT_S := 7.0              # so long after a blow somebody still screams over it: later they are out of the door and round the corner
 static var planted_tail := false    # tests only: a cry has its asides again ("Help! Fetch the watch! And nobody's paid me for saying so.")
 
 var store: Object
@@ -57,6 +58,7 @@ var log: Array = []                # [{t, speaker, text, kind, priority, hearer}
 var memory_of: Callable = Callable()
 
 
+var planted_old_fight := false     # tests only: what was still to be cried of the fight is cried over the dead too, as it was
 var planted_dead_cry := false      # tests only: whoever died with a cry on his lips still utters it, as it was (QA AUDIT_13, H1)
 
 
@@ -171,11 +173,14 @@ func on_deed(deed: Dictionary) -> void:
 		return
 	if kind in ["Assault", "Wound", "Threaten", "Kill"]:
 		_grave_until = t + GRAVE_S
+	var far := kind in ["Assault", "Wound", "Threaten", "Kill"]      # over blood they scream: it carries (`log`), a "Thief!" at a stall does not
 	var agent := int(deed.get("agent", 0))
 	var ws: Array = deed.get("witnesses", []).duplicate()
 	var tg: Array = deed.get("targets", [])
 	if tg.size() > 0 and int(tg[0]) != 0 and not (int(tg[0]) in ws) and pri >= 85:
 		ws.push_front(int(tg[0]))          # the victim shouts first
+	if kind == "Kill" and not planted_old_fight and ws.any(func(w: Variant) -> bool: return store.persons.has(int(w)) and not store.is_player(int(w)) and _alive(int(w)) and not (tg.size() > 0 and int(w) == int(tg[0]))):
+		_queue = _queue.filter(func(q: Dictionary) -> bool: return String(q.symbol) != "bark.crime.assault")      # one is dead, and it is cried: nobody goes on calling "Fight!"
 	var i := 0
 	for w in ws:
 		var wid := int(w)
@@ -191,10 +196,10 @@ func on_deed(deed: Dictionary) -> void:
 				"hearer": agent, "ttl": t + 12.0, "force": true})
 		else:
 			_queue.append({"speaker": wid, "symbol": _own_cry(kind, sym) if own else sym, "priority": pri, "kind": "crime", "due": t + 0.4 * i,
-				"hearer": agent, "ttl": t + 12.0, "force": true})
+				"hearer": agent, "ttl": t + (FRIGHT_S if far else 12.0), "force": true, "far": far})
 			if pri >= 85 and E.pole(tr, &"bold") < 60 and i < 2:
 				_queue.append({"speaker": wid, "symbol": "bark.crime.call_guard", "priority": 89, "kind": "crime",
-					"due": t + 1.6 + 0.4 * i, "hearer": agent, "ttl": t + 14.0, "force": true})
+					"due": t + 1.6 + 0.4 * i, "hearer": agent, "ttl": t + 2.0 + (FRIGHT_S if far else 12.0), "force": true, "far": far})
 		i += 1
 
 
@@ -272,6 +277,6 @@ func _drain(hearers: Array, speakers: Dictionary) -> void:
 		_active.append({"speaker": sid, "until": t + dur, "priority": int(q.priority)})
 		_speaker_last[sid] = t
 		_symbol_last[q.symbol] = t
-		log.append({"t": t, "speaker": sid, "text": text, "kind": String(q.kind), "priority": int(q.priority), "hearer": int(q.hearer)})
+		log.append({"t": t, "speaker": sid, "text": text, "kind": String(q.kind), "priority": int(q.priority), "hearer": int(q.hearer), "far": bool(q.get("far", false))})
 		bark.emit(sid, text, int(q.priority), String(q.kind), dur)
 	_queue = keep

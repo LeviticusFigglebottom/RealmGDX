@@ -166,11 +166,11 @@ func _toast_while(text: String, still: Callable) -> void:
 		_toast(text)
 
 
-## Heard now or not at all (ValleyHud.show_shout).
-func _shout(text: String) -> void:
+## Heard now, or within moments while `still` holds (ValleyHud.show_shout).
+func _shout(text: String, still := Callable()) -> void:
 	var hud: Variant = valley.get(&"hud") if valley != null else null
 	if hud != null and is_instance_valid(hud) and hud.has_method(&"show_shout"):
-		hud.call(&"show_shout", text)
+		hud.call(&"show_shout", text, 3.5, still)
 	else:
 		_toast(text)
 
@@ -1197,6 +1197,10 @@ func on_matter_deed(d: Dictionary) -> Dictionary:
 var shouts_dropped := 0
 ## Tests only (test_n_rv_words_e2e ASSIZE, the planted fault): true hears every shout anywhere, as before.
 var planted_hear_all := false
+## Over blood they scream, and whoever has been struck at sees them run: by the third cut the hall's fifteen are out of the door, 16 to 23 m
+## off, and at the 14 m of common talk nobody was heard over a killing (QA, 30 December).
+const SCREAM_M := 28.0
+static var planted_near_only := false        # tests only: a scream carries no farther than talk, as it was
 
 
 ## In a fight a notice waits its turn, and he who cried it may be dead by then: Orin called for the guards thirteen seconds after he
@@ -1217,9 +1221,20 @@ static func hush_the_dead(cries: Array, persons: Dictionary, hud: Object) -> Arr
 	return left
 
 
+## Whether `pid` is alive and has not gone back to their day: a cry that waits for room is still theirs to cry.
+func _yet_crying(pid: int) -> bool:
+	var st: Object = _deeds().store
+	if st == null or (int(((st.get(&"persons") as Dictionary).get(pid, {}) as Dictionary).get("flags", PeopleEnums.P_ALIVE)) & PeopleEnums.P_ALIVE) == 0:
+		return false
+	var tf := (valley as LivingValley).town_fighters() if valley is LivingValley else null
+	return tf == null or tf.is_up_in_arms(pid)
+
+
 func crime_shout_heard(l: Dictionary, speakers: Dictionary, pos: Vector3) -> bool:
 	var dl := _deeds()
 	var hear := float(dl.barks.get(&"hearing")) if dl != null and dl.barks != null else 14.0
+	if bool(l.get("far", false)) and not planted_near_only:
+		hear = maxf(hear, SCREAM_M)
 	var sp: Variant = speakers.get(int(l.get("speaker", 0)))
 	var life := ValleyLawLife.of(valley)
 	var ok := planted_hear_all or sp is Vector3 and pos != Vector3.INF and (sp as Vector3).distance_to(pos) <= hear \
@@ -1256,7 +1271,7 @@ func tick(dt: float) -> void:
 			var l: Dictionary = dl.barks.log.pop_front()
 			if String(l.get("kind", "")) == "crime" and crime_shout_heard(l, speakers, pos):
 				var cry := "%s: %s" % [dl.store.first_name(int(l.speaker)), String(l.text)]
-				_shout(cry)
+				_shout(cry, _yet_crying.bind(int(l.speaker)))
 				_cries.append([int(l.speaker), cry])
 		_cries = hush_the_dead(_cries, dl.store.persons, valley.get(&"hud") if valley != null else null)
 	# Cloud X B2 law: in a cell, before the court, or under a disguise the watch has not seen through, nobody comes.

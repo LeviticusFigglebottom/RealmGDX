@@ -1219,6 +1219,7 @@ $godotSuites = @(
     @{ Name = "test_flagon_look"; Script = "res://tests/world/test_flagon_look.gd" },
     @{ Name = "test_town_dead"; Script = "res://tests/playtest3/test_town_dead.gd" },
     @{ Name = "test_killing_in_the_hall"; Script = "res://tests/playtest3/test_killing_in_the_hall.gd" },
+    @{ Name = "test_hall_cries"; Script = "res://tests/playtest3/test_hall_cries.gd" },
     @{ Name = "test_taken_by_the_watch"; Script = "res://tests/playtest3/test_taken_by_the_watch.gd" },
     @{ Name = "test_magic_on_the_fallen"; Script = "res://tests/playtest3/test_magic_on_the_fallen.gd" },
     @{ Name = "test_dead_in_quests"; Script = "res://tests/playtest3/test_dead_in_quests.gd" },
@@ -1280,6 +1281,7 @@ $godotSuites = @(
     @{ Name = "test_z_opening_hour"; Script = "res://tests/z/test_z_opening_hour.gd" },
     # The owner's playtest of 23 December: the followed quest is always on the compass; whoever stands about stands at ease, arms put away.
     @{ Name = "test_compass_goal"; Script = "res://tests/ui/test_compass_goal.gd" },
+    @{ Name = "test_first_goal_unanswered"; Script = "res://tests/ui/test_first_goal_unanswered.gd" },
     @{ Name = "test_free_goal"; Script = "res://tests/z/test_free_goal.gd" },
     @{ Name = "test_goal_plate"; Script = "res://ui/tests/test_goal_plate.gd" },
     @{ Name = "test_no_template_words"; Script = "res://tests/ui/test_no_template_words.gd" },

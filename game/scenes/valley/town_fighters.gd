@@ -306,6 +306,17 @@ func is_floored(key: String) -> bool:
 	return not r.is_empty() and String(r["f"]["state"]) == "floored"
 
 
+## Whether the person `pid` fights, runs for their life, calls the watch or stands by the dead: not one who has gone back to their day.
+func is_up_in_arms(pid: int) -> bool:
+	for r: Dictionary in rows.values():
+		if _pid(r["a"]) == pid and String(r["f"]["state"]) != "floored":
+			return true
+	for y: Dictionary in runs.values():
+		if String(y["what"]) != "home" and _pid(y["a"]) == pid:
+			return true
+	return false
+
+
 ## Whose body in the fight this is ({} for nobody's).
 func row_by(body: Object) -> Dictionary:
 	for e: int in rows:

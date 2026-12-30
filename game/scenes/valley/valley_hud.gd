@@ -1134,6 +1134,7 @@ func show_alone(msg: String, secs := ALONE_S) -> void:
 func forget_toasts() -> void:
 	_while.clear()
 	_cries.clear()
+	_next_cry = {}
 	_stood.clear()
 	_came_back.clear()
 	_toasts_waiting.clear()
@@ -1159,22 +1160,57 @@ func drop_toast(msg: String, waiting_only := false) -> void:
 		_status_toast_timer = 0.0 if _toasts_waiting.is_empty() else 0.001      # (the next that waits is told by the tick)
 
 
-## A cry is heard now or not at all: it never waits its turn. What stands there unread steps back for it and is read on afterwards; a
-## second cry on the heels of the first is left to the voices.
+## A cry is heard now: it never waits its turn among the notices. What stands there unread steps back for it and is read on afterwards. Of
+## those on the heels of the first one waits, for CRY_WAITS_S at the most and only while `still` holds (who cries is alive and still runs);
+## the others are left to the voices.
 var _cries := {}                       # line -> true
 static var planted_cry_waits := false  # tests only: it waits like any other line
+const CRY_WAITS_S := 3.0
+var _next_cry := {}                    # {msg, duration, left, still}, {} for none
+static var planted_cry_drops := false  # tests only: a cry that finds no room is dropped at once
+static var planted_cry_stays := false  # tests only: it is not asked whether it still holds
 
 
-func show_shout(msg: String, duration := 3.5) -> void:
+func _cry_waits(msg: String, duration: float, still: Callable) -> void:
+	if _next_cry.is_empty() and still.is_valid() and not planted_cry_drops:
+		_next_cry = {"msg": msg, "duration": duration, "left": CRY_WAITS_S, "still": still}
+
+
+func _cry_goes_on(step: float) -> void:
+	if _next_cry.is_empty():
+		return
+	_next_cry["left"] = float(_next_cry["left"]) - step
+	var still: Callable = _next_cry["still"]
+	if float(_next_cry["left"]) <= 0.0 or not planted_cry_stays and not (still.is_valid() and bool(still.call())):
+		_next_cry = {}
+	elif _alone_s <= 0.0 and not _cry_unread():
+		var c := _next_cry
+		_next_cry = {}
+		show_shout(String(c["msg"]), float(c["duration"]))
+
+
+## A cry stands there and has not been read yet.
+func _cry_unread() -> bool:
+	return _status_toast_timer > 0.0 and _toast_dur - _status_toast_timer < TOAST_READ_S \
+		and Array(_status_toast_lbl.text.split("\n")).any(func(l: String) -> bool: return _cries.has(l))
+
+
+func show_shout(msg: String, duration := 3.5, still := Callable()) -> void:
 	if planted_cry_waits:
 		show_toast(msg, duration)
 		return
-	if _status_toast_panel == null or _alone_s > 0.0:
+	if _status_toast_panel == null:
+		return
+	if _alone_s > 0.0:
+		_cry_waits(msg, duration, still)
 		return
 	var text := VoiceWords.say(InputPrompt.fill(msg.strip_edges()))
 	var stands := Array(_status_toast_lbl.text.split("\n")) if _status_toast_timer > 0.0 else []
 	var unread := _toast_dur - _status_toast_timer < TOAST_READ_S
-	if stands.has(text) or in_the_thick() and (_said_in_fight.has(text) or unread and stands.any(func(l: String) -> bool: return _cries.has(l))):
+	if stands.has(text) or in_the_thick() and _said_in_fight.has(text):
+		return
+	if in_the_thick() and _cry_unread():
+		_cry_waits(msg, duration, still)
 		return
 	if not in_the_thick():
 		for l: String in _cries.keys():
@@ -1446,6 +1482,7 @@ func one_rows(text: String) -> Array[String]:
 func toasts_anew() -> void:
 	_while.clear()
 	_cries.clear()
+	_next_cry = {}
 	_stood.clear()
 	_came_back.clear()
 	_toasts_waiting.clear()
@@ -1463,6 +1500,7 @@ func tick_hud_effects(dt: float) -> void:
 	var step := maxf(0.0, dt)
 	_waits_t += step
 	_tick_stamina_vignette(step)
+	_cry_goes_on(step)
 	var waits := keep_waits and _toast_keep_s > 0.0          # he is set down and the ground still comes: the place's name is read after that
 	if not waits:
 		_toast_keep_s = maxf(0.0, _toast_keep_s - step)
