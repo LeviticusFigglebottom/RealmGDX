@@ -109,20 +109,20 @@ func _run() -> void:
 	wall.free()
 	_ok("PF8 felled before a wall he lies before it, not in it", float(into[true]) < 5.5 and float(into[false]) > 5.5, "his head at z %s, the wall's face at 5.5 (false: planted)" % [into])
 	# PF9
-	var her := PersonFoe.make(world, PersonFoe.rows().keys()[0], (PersonFoe.rows().values()[0] as Dictionary).keys()[0], 3, 11)
-	her._got[0] = PersonFoe._describe(her.row, int(her._got[1]))
-	her._raise()
-	var off := 0.0
-	var moved := 0.0
+	var far_her := PersonFoe.make(world, PersonFoe.rows().keys()[0], (PersonFoe.rows().values()[0] as Dictionary).keys()[0], 3, 11)
+	far_her._got[0] = PersonFoe._describe(far_her.row, int(far_her._got[1]))
+	far_her._raise()
+	var far_off := 0.0
+	var far_moved := 0.0
 	for act: String in ["chain", "pulled_up", "lets_go"]:
 		for i in 40:                         # a call every sixtieth of a second, posed at every sixth or so
 			var xf := Transform3D(Basis.IDENTITY, Vector3(5, 0, 5))
-			her.show(xf, act, i / 39.0, 0.55, 1.0 / 60.0, 0.0, 1, Vector3.ZERO, PersonFoe.FINE_M + 8.0)
+			far_her.show(xf, act, i / 39.0, 0.55, 1.0 / 60.0, 0.0, 1, Vector3.ZERO, PersonFoe.FINE_M + 8.0)
 			var want := PersonActs.placed(xf, StringName(act), i / 39.0)
-			off = maxf(off, her.rig.transform.origin.distance_to(want.origin) + her.rig.transform.basis.orthonormalized().z.distance_to(want.basis.z))
-			moved = maxf(moved, xf.origin.distance_to(want.origin))
-	her.free_all()
-	_ok("PF9 far off too he is where his act has carried him, between two poses as well", off < 0.01 and moved > 0.9, "%.3f m off, carried up to %.2f m" % [off, moved])
+			far_off = maxf(far_off, far_her.rig.transform.origin.distance_to(want.origin) + far_her.rig.transform.basis.orthonormalized().z.distance_to(want.basis.z))
+			far_moved = maxf(far_moved, xf.origin.distance_to(want.origin))
+	far_her.free_all()
+	_ok("PF9 far off too he is where his act has carried him, between two poses as well", far_off < 0.01 and far_moved > 0.9, "%.3f m off, carried up to %.2f m" % [far_off, far_moved])
 	# PF7
 	var strange: Array = []
 	for sp: String in PersonFoe.rows():
