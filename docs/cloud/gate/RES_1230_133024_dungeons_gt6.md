@@ -23,6 +23,24 @@ Taken by GT6, 13:35 UTC: **test_barrow_road seeds 11 and 12**, which nobody else
 | 11 | novice | 13.1 | 1 | 761 | L0R06 | Hrodgar the Ring-Giver:44%, Skeleton:100% | True | 0.85 | 10 |
 | 11 | novice | 13.1 | 1 | 787 | L0R06 | Hrodgar the Ring-Giver:51% | True | 0.85 | - |
 | 11 | novice | 13.1 | 1 | notes: refused: L0 key:lock1 (the_mechanism_holds_it) from L0R05 | | | | | |
+| 12 | steady | 12.1 | 6 | 473 | L0R06 | Wigmund the Oath-Keeper:29%, Skeleton:100%, Skeleton:100% | True | 0.85 | 28 |
+| 12 | steady | 12.1 | 6 | 536 | L0R06 | Wigmund the Oath-Keeper:16% | True | 0.85 | 28 |
+| 12 | steady | 12.1 | 6 | 592 | L0R06 | Wigmund the Oath-Keeper:17% | True | 0.85 | 28 |
+| 12 | steady | 12.1 | 6 | 662 | L0R06 | Wigmund the Oath-Keeper:4% | True | 0.85 | 28 |
+| 12 | steady | 12.1 | 6 | 725 | L0R06 | Wigmund the Oath-Keeper:16% | True | 0.85 | - |
+| 12 | steady | 12.1 | 6 | notes: brought flanged_mace for the dwellers' weakness; refused: L0 key:lock0 (the_mechanism_holds_it) from L0R02 | | | | | |
+| 12 | careful | 16.6 | 5 | 189 | L1R08 | Mummy:65% | False | 0.85 | 58 |
+| 12 | careful | 16.6 | 5 | 301 | L1R08 | Skeleton:87% | False | 0.85 | 58 |
+| 12 | careful | 16.6 | 5 | 892 | L0R06 | Skeleton:74% | True | 0.85 | 28 |
+| 12 | careful | 16.6 | 5 | 942 | L0R06 | Wigmund the Oath-Keeper:45% | True | 0.85 | 28 |
+| 12 | careful | 16.6 | 5 | 997 | L0R06 | Wigmund the Oath-Keeper:22%, Skeleton:67% | True | 0.85 | - |
+| 12 | careful | 16.6 | 5 | notes: refused: L0 key:lock0 (the_mechanism_holds_it) from L0R02 | | | | | |
+| 12 | novice | 10.7 | 0 | 156 | L1R03 | Skeleton:80% | False | 0.85 | - |
+| 12 | novice | 10.7 | 0 | 269 | L1R04 | Skeleton:8% | False | 0.85 | 37 |
+| 12 | novice | 10.7 | 0 | 361 | L1R04 | Skeleton:40% | False | 0.85 | 35 |
+| 12 | novice | 10.7 | 0 | 479 | L1R07 | Skeleton:67% | False | 0.85 | 50 |
+| 12 | novice | 10.7 | 0 | 600 | L1R08 | Skeleton:100% | False | 0.85 | - |
+| 12 | novice | 10.7 | 0 | notes: refused: L0 key:lock0 (the_mechanism_holds_it) from L0R02 | | | | | |
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
