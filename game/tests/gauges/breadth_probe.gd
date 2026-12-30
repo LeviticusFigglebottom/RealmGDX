@@ -11,6 +11,7 @@ extends SceneTree
 ## "no_shops" (no business stands).
 
 const LJ := preload("res://tests/life/life_journey.gd")
+const MJ := preload("res://tests/sk/sk_magic_journey.gd")
 const AP := preload("res://tests/gauges/as_player.gd")
 const Judge := preload("res://people/deed_judge.gd")
 const E := preload("res://people/people_enums.gd")
@@ -152,7 +153,7 @@ func _run() -> void:
 	_crimes()
 	_offices()
 	_villains()
-	_spells()
+	await _spells()
 	info["deeds_ms"] = Time.get_ticks_msec() - tm
 	info["all_ms"] = Time.get_ticks_msec() - t0
 	var f := FileAccess.open(_env("BR_OUT", "user://breadth.json"), FileAccess.WRITE)
@@ -388,7 +389,8 @@ func _shops() -> void:
 	info["wares"] = wares.size()
 	look["shops"] = rows
 	var gp := ValleyGroundedProps.of(v)
-	var spots := {"forge": v.world.smithy_pos + ValleyCraftStations.FORGE_OFFSET, "kitchen": _prop_at(gp, "flagon_kitchen"), "bench": _prop_at(gp, "wise_bench")}
+	var spots := {"forge": v.world.smithy_pos + ValleyCraftStations.FORGE_OFFSET, "kitchen": _prop_at(gp, "flagon_kitchen"), "bench": _prop_at(gp, "wise_bench"),
+		"loom": _prop_at(gp, "weavers_loom"), "wheel": _prop_at(gp, "potters_yard")}
 	for st: String in spots:
 		_add(present, "crafts", st)
 		if _answers(spots[st], func(t: Dictionary) -> bool: return str(t).contains("craft")):
@@ -461,7 +463,7 @@ func _spells() -> void:
 	_declare("spells of his own making", pairs)
 	var model := SpellComposerModel.new(sp.m9_bridge, SLOT)
 	var why := {}
-	var castable := _composed_is_cast(sp)
+	var castable := await _composed_is_cast(sp)
 	info["composed_castable"] = castable
 	for sc: String in M9SpellComposer.M9_SCHOOLS:
 		for f: String in M9SpellComposer.M9_FORMS:
@@ -477,26 +479,25 @@ func _spells() -> void:
 
 
 ## Writes a spell of his own into the book, takes a staff in hand and gives every cast the game's keys lead to
-## (LivingValley.action_press_cast, action_cast_spell, action_cast_spell_touch): does the composed one go off?
+## (the cast key, pressed): does the written one go off?
 func _composed_is_cast(sp: ValleySpellCaster) -> bool:
-	var rec := sp.compose_spell(SLOT, "cold", "bolt")
-	sp.select_composed_spell(SLOT, 0)
+	# As the game asks it since 24 December: the school learned, ink paid, written at a table (test_sk_magic_core goes the same way by keys).
+	var c := ValleyMagicLife.craft(v)
+	s.surfaces.credit_coin(SLOT, 100)
+	s.purse.reconcile(SLOT)
+	(c._st(SLOT)["schools"] as Array).append("cold")
+	var rec: Dictionary = c.write(SLOT, "cold", "bolt") if plant != "no_writing" else {"ok": false, "reason": "planted"}
+	info["composed_why"] = String(rec.get("reason", ""))
+	sp.select_spell(SLOT, sp.spells_of(SLOT).size() - 1)       # what the spell key does, pressed until the last one
 	v.action_equip_weapon_in_slot(1, "spell_staff")
 	v.action_select_weapon_slot(1)
 	info["staff_in_hand"] = v._active_archetype() == "spell_staff"
 	info["composed_ok"] = bool(rec.get("ok", false))
-	var said: Array = []                         # every cast the caster was asked for: a composed one names its `form`
-	var ear := func(_slot: int, out: Dictionary) -> void: said.append("composed" if out.has("form") else "readied")
-	sp.cast_submitted.connect(ear)
-	v.action_press_cast()
-	v.action_cast_spell(1.0)
-	v.action_cast_spell_touch()
-	info["casts_by_key"] = said.duplicate()
-	var by_key := said.has("composed")
-	said.clear()
-	v.action_cast_composed(0)                    # the control: the code behind it does cast, only no key asks for it
-	info["composed_casts_in_code"] = said.has("composed")
-	sp.cast_submitted.disconnect(ear)
+	for _i in 20:
+		await physics_frame
+	var out: Dictionary = await MJ.cast(self, v)
+	info["cast_by_key"] = [String(out.get("form", "")), bool(out.get("ok", false)), String(out.get("why", ""))]
+	var by_key := out.has("form") and bool(out.get("ok", false)) and bool(rec.get("ok", false))
 	return by_key
 
 
