@@ -4,6 +4,7 @@
 - **0 pass, 1 not, 3 to come**; SCRIPT ERROR lines: 0; runs with leaks or orphans at exit: 0
 
 Point 2 and test_db_posts, test_db_posts_e2e, test_db_kinds_e2e are GT7's; point 1 is GT4's and GT7's. Nothing of them was run here.
+- **test_delve_loops: there is no such suite on 38f7885541** (looked up in the commit itself: only test_delve_e2e and test_delve_settings). Forgotten in the commit, or another name?
 
 Still to come: test_life_dungeon_defeat, test_db_bosses_e2e, test_db_site_after
 
