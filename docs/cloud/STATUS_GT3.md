@@ -1230,3 +1230,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 16:21 UTC: GT3 takes of 1230_162014_motion (e50cf282): test_cloak_statures. Results in RES_1230_162014_motion_gt3.md.
 - 2026-12-30 16:22 UTC: GT3 takes of 1230_162137_wall2 (7c04ca0f): test_wall_camera test_big_foe_camera test_tight_camera. Results in RES_1230_162137_wall2_gt3.md.
 - 2026-12-30 16:27 UTC: GT3 takes of 1230_162616_motion (96648dca): test_cloak_statures. Results in RES_1230_162616_motion_gt3.md.
+- 2026-12-30 16:28 UTC: GT3 takes of 1230_162735_nature (15796c99): test_plant_bodies. Results in RES_1230_162735_nature_gt3.md.
