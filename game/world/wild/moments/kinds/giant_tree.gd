@@ -26,8 +26,14 @@ func gift() -> Vector3:                   # among the roots, on the way he comes
 	return at(1.3, 4.9)
 
 
+## Out there it is the land's own height: looked for from above it was the new tree's own trunk, 2.4 m up, and the key did not reach it.
 func place() -> Vector3:
-	return at(float(num("px")) * 0.1, float(num("pz")) * 0.1)
+	var x := float(num("px")) * 0.1
+	var z := float(num("pz")) * 0.1
+	if absf(x) < half.x and absf(z) < half.y:
+		return at(x, z)
+	var p := over(x, 0.0, z)
+	return Vector3(p.x, PlaceMoments.ground(lv, p), p.z)
 
 
 ## The old tree's shade: under its crown nothing comes up.

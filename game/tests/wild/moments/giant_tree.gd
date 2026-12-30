@@ -38,6 +38,7 @@ static func half(t: Variant, p: Variant, m: PlaceMoment) -> void:
 static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
 	await _next_day(t, p)
 	await p.frames(30)
+	t._gate("GT3", m.grown() == 3 and absf(m.place().y - PlaceMoments.ground(m.lv, m.place())) < 0.05, "the tree is a tree, and one stands at its foot, not on its trunk", "%.2f m over the land" % (m.place().y - PlaceMoments.ground(m.lv, m.place())))
 	await t.do(p, m, "tree")
 	await p.press_card("keep")
 
