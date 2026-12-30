@@ -1,6 +1,6 @@
-# Result 1230_150412_worldgen_gt4 (part, 15:24 UTC, 5 to come)
+# Result 1230_150412_worldgen_gt4 (part, 15:26 UTC, 4 to come)
 - branch: claude/prod-worldgen-four-try1; run on 3d268baf; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 1 pass, 3 not green; SCRIPT ERROR 0
+- 1 pass, 4 not green; SCRIPT ERROR 0
 
 **Taken by GT4: group A whole, all nine suites. In work.** Green so far: test_settlement_tiers. GT11 and GT12 have parts of B and C.
 
@@ -124,6 +124,7 @@ PASS seed 1: the viewer leaves: 0 animals, no nodes left
 | test_settlement_planner | - | RED (exit 1) | 839 | 3.2 | 0 | - | 3d268baf |
 | test_settlement_tiers | - | PASS | 818 | 3.2 | 0 | - | 3d268baf |
 | test_settlement_animals | - | RED (exit 1) | 249 | 3.2 | 0 | - | 3d268baf |
+| test_settlement_placement | - | RED (exit 1) | 506 | 3.2 | 0 | - | 3d268baf |
 
 test_settlement_looks, the failing lines:
 ```
@@ -145,4 +146,12 @@ FAIL seed 1: settlement_hamlet_4: after 8 s with a viewer circling, every animal
 SUMMARY 51/53
 ```
 
-To come: test_settlement_placement, test_settlement_voice, test_settlement_services, test_settlement_start, test_settlement_doors
+test_settlement_placement, the failing lines:
+```
+FAIL nothing loose, nothing askew: 19 faults { "hamlet_3": 16, "hamlet_2": 1, "hamlet_1": 2 }
+FAIL a well in the middle of the way is caught
+FAIL a missing run is caught
+SUMMARY 3 FAILED
+```
+
+To come: test_settlement_voice, test_settlement_services, test_settlement_start, test_settlement_doors
