@@ -282,6 +282,12 @@ func _hear(v: LivingValley, ct: ValleyCourt, verdict: String, prefer_kin: bool =
 			var cs := ct.case_by_id(int(id.substr(5)))
 			if case_id == "" or (prefer_kin and not cs.is_empty() and not ct.kin_of(int(cs["accused"])).is_empty()):
 				case_id = id
+	if prefer_kin and case_id != "" and ct.kin_of(int(ct.case_by_id(int(case_id.substr(5)))["accused"])).is_empty():      # HARNESS: this world's accused has nobody: a neighbour is fond of him
+		var acc := int(ct.case_by_id(int(case_id.substr(5)))["accused"])
+		for q: int in ct._store().persons.keys():
+			if q != acc and ct._alive_resident(ct._store(), q):
+				ct._store().set_rel(q, acc, 700, 500, 0)
+				break
 	if case_id == "":
 		ct.close_card()
 		await _frames(2)

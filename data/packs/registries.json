@@ -2934,6 +2934,17 @@
    ]
   },
   {
+   "id": "themes.monsters.light",
+   "match": "themes/*/monsters/light.json",
+   "collections": [
+    {
+     "path": "species",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
    "id": "themes.monsters.names",
    "match": "themes/*/monsters/names.json",
    "collections": []
@@ -3669,6 +3680,17 @@
     },
     {
      "path": "origin_kind",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "themes.dungeons.watch",
+   "match": "themes/*/dungeons/watch.json",
+   "collections": [
+    {
+     "path": "rhythms",
      "kind": "map",
      "required": []
     }
@@ -5055,6 +5077,30 @@
    "id": "themes.towns.rhythm",
    "match": "themes/*/towns/rhythm.json",
    "collections": []
+  },
+  {
+   "id": "themes.towns.saved_for",
+   "match": "themes/*/towns/saved_for.json",
+   "collections": [
+    {
+     "path": "things",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "price"
+     ]
+    },
+    {
+     "path": "gifts",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "worth"
+     ]
+    }
+   ]
   },
   {
    "id": "themes.towns.sizes",

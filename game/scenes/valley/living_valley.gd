@@ -3100,12 +3100,39 @@ func action_toggle_dungeon(restoring := false) -> void:
 func _pages_and_music(mood: StringName, why: String) -> void:
 	var here := _in_dungeon
 	var spread := (autosave_behind_play or _rising) and not is_automated_mode() and is_inside_tree()
+	_pages_round += 1
+	var round_no := _pages_round
+	_pages_laid = not spread
 	for part: Callable in [_dress_orchestrator.bind(0), _dress_orchestrator.bind(1), _fill_orchestrator_pages, _door_music.bind(mood, why)]:
 		if spread:
 			await get_tree().process_frame
 			if _torn_down or not is_inside_tree() or _in_dungeon != here:
+				if round_no == _pages_round:
+					_pages_laid = true             # another place, or none: no more of these are coming
 				return
 		part.call()
+	if round_no == _pages_round:
+		_pages_laid = true
+
+
+var _pages_round := 0
+var _pages_laid := true                # nothing of _pages_and_music is still to come
+
+
+## ValleyPassage asks this each frame behind its card once the wake has run: the pages' dress first, then everybody where the
+## new hour has them, then the lands' snow, then what is in reach where he lies. True while there is more. Underground they wait for him to come up, as their ticks do.
+func wake_settles() -> bool:
+	if _torn_down:
+		return false
+	if not _pages_laid:
+		return true
+	if _in_dungeon:
+		return false
+	if ai_director != null and is_instance_valid(ai_director) and ai_director.settle_hour():
+		return true
+	if ValleyLife.of(self).settle_hour(self):
+		return true
+	return hud != null and is_instance_valid(hud) and hud.settle_place()
 
 
 func _door_music(mood: StringName, why: String) -> void:

@@ -19,6 +19,11 @@ var _acc := 0.0
 var _of := 0                             # the look it was told to
 
 
+## Has the clock leapt since the last look, so that the next reckons every land at once (some 15 ms)?
+func leapt(look: Object, ws: WeatherClimateSim) -> bool:
+	return _of != int(look.get_instance_id()) or _tick < 0 or absi(ws.current_tick - _tick) >= LEAP_TICKS
+
+
 ## `look`: RegionBiomeLook (slot_ids, set_weather); `home`: the slot of the land home lies in, -1 where it is none of them: then
 ## `home_land` is told by itself, one slot past the last. True when something was sent.
 func tend(look: Object, ws: WeatherClimateSim, home: int, dt: float, home_land := "") -> bool:
@@ -32,7 +37,7 @@ func tend(look: Object, ws: WeatherClimateSim, home: int, dt: float, home_land :
 	var ids: Array = look.get(&"slot_ids")
 	if home < 0 and home_land != "":
 		ids = ids + [home_land]
-	var leap := _of != int(look.get_instance_id()) or _tick < 0 or absi(ws.current_tick - _tick) >= LEAP_TICKS
+	var leap := leapt(look, ws)
 	_of = int(look.get_instance_id())
 	_tick = ws.current_tick
 	@warning_ignore("integer_division")

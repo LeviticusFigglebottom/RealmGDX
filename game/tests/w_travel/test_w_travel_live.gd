@@ -688,6 +688,15 @@ func _the_bank() -> void:
 			rt.close_card()
 			await _frames(2)
 		# The loan's day passes unpaid: nights at the inn (the tavern door, the interact key).
+		if s.active_settlement_id != home_sid:      # the loan runs out at home: he sleeps at the Flagon
+			await _trip_via_waystone(v, _hamlet_idx_of(v, "hub_meadow"))
+			await _settle_road(v, rt, slot)
+			rt.close_card()
+			await _frames(2)
+			var stone := _wayfarer_use(v)      # the bridge's warden has asked him on the way: he is answered, else his card keeps every key
+			await _answer_the_official(v, stone)
+			await _esc_out(v)
+			await _frames(2)
 		var fines0 := (s.surfaces.player_state(slot).get("fines", []) as Array).size()
 		var nights := 0
 		for _n in 30:

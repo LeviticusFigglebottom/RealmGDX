@@ -674,10 +674,15 @@ func _give_cargo(slot: int, take: Dictionary) -> String:
 ## Then what is worth carrying there: the good that fetches most above what it costs at the stalls here, if any does
 ## (towns stand at different prices since the Chronicle's no longer all open at their ceiling; NOTE_W_PRICES). In a town of the
 ## country "here" is that town's own stalls, and only what one of them lays out and still has is worth a word.
+static var planted_deaf_post := false      # tests: the post names a load for a town whose market is shut, as before
+
+
 func price_word(slot: int, sid: int) -> String:
 	var s := _session()
 	if s == null or s.surfaces == null:
 		return ""
+	if s.besieged(sid) and not planted_deaf_post:      # cloud W: he bought ten beams for a town that was under siege, and found its market shut
+		return word("trip_siege_word")
 	var there := s.price_board(sid)
 	var here := s.price_board(_here(slot))
 	var land: ValleyLand = ValleyLand.of(host) if host != null else null
