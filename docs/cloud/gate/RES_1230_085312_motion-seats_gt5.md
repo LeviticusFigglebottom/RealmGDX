@@ -1,4 +1,4 @@
-# Result 1230_085312_motion-seats_gt5 (partial, 09:09 UTC, by GT5; 6 of 9)
+# Result 1230_085312_motion-seats_gt5 (partial, 09:10 UTC, by GT5; 6 of 8)
 - taken by GT5, 2026-12-30 08:54 UTC
 - branch: claude/prod-motion-seats-try @ b397343d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -11,7 +11,7 @@
 | test_sit_by_key | PASS | 380 | 4.6 | 0 | 0 |
 | test_n_fix_barrel_dog | PASS | 141 | 4.3 | 0 | 0 |
 
-Still to come: test_sit_in_inns_again, test_key_as_told, test_every_script_loads
+Still to come: test_key_as_told, test_every_script_loads
 
 ### test_sit_in_inns: failing lines
 ```
@@ -20,3 +20,4 @@ Still to come: test_sit_in_inns_again, test_key_as_told, test_every_script_loads
 
 ## Notes
 - test_sit_in_inns, 3 of 4: SI2 at Evebrook. The key offers him a seat within half a metre of Steinulf Fiskung, who sits there already: he would sit in the guest's lap. The other six guests there and the three at Belabrook are safe; SI1 is green at all 12 places. It runs once more, since who sits where may differ.
+- test_sit_in_inns: the lane's newer 36eebfd7 is asked (1230_090905_motion-inns), so no second run here.
