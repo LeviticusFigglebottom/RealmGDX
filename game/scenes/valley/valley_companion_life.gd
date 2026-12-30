@@ -76,6 +76,7 @@ var _root: Node3D = null
 var _cand: Dictionary = {}          # companion_id -> EncounterActor standing at its place
 var _place_cache: Dictionary = {}   # cid -> Vector3 for _place_world_id
 var _place_world_id := 0
+var _place_rev := -1               # EarthLedger.ground_rev they were asked at
 var _leaving: Array = []            # [{actor, t, dir}]
 var _fire: Node3D = null
 var _fire_t := 0.0
@@ -183,8 +184,9 @@ func _ground(lv: Node, x: float, z: float, fallback := 0.0) -> float:
 func place_of(lv: Node, cid: String) -> Vector3:
 	var w: Variant = lv.get(&"world") if lv != null else null
 	var wid := (w as Object).get_instance_id() if w != null and is_instance_valid(w) else 0
-	if wid != _place_world_id:
+	if wid != _place_world_id or _place_rev != EarthLedger.ground_rev:
 		_place_world_id = wid
+		_place_rev = EarthLedger.ground_rev
 		_place_cache.clear()
 	if wid != 0 and _place_cache.has(cid):
 		return _place_cache[cid] as Vector3

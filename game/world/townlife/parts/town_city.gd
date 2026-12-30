@@ -132,7 +132,7 @@ static func sid_of(tw: SettlementCrowd.Town) -> String:
 
 func _give(tl: TownLife, lv: Node, crowd: SettlementCrowd, tw: SettlementCrowd.Town, day: int) -> void:
 	var sid := sid_of(tw)
-	var crises := tl.crises_at(lv, sid)
+	var crises := dared(lv, tw, tl.crises_at(lv, sid))
 	var plan_key := tl._towns_key_of(lv)
 	if plan_key != _ctx_key:
 		_ctx_key = plan_key
@@ -158,6 +158,14 @@ func _give(tl: TownLife, lv: Node, crowd: SettlementCrowd, tw: SettlementCrowd.T
 	_given[tw.idx] = key
 	crowd.day_of_town(tw.idx, state(tl, lv, sid, day, crises).merged({"crier": not cries.is_empty(), "fire_at": String(burning.get("id", "")), "lost": lost, "lot": day,
 		"law_from": int(bell[0]), "law_until": int(bell[1])}), ctx)
+
+
+## The crises the people lay their day by: under a truce somebody bought at the siege lines they come out and the stalls are kept, as at home
+## (ValleySiegeLook), for the days it holds.
+static func dared(lv: Node, tw: SettlementCrowd.Town, crises: Array) -> Array:
+	if not crises.has("siege") or not ValleySiege.under_truce(lv.get(&"session"), int(tw.rec.get("settlement_id", 0))):
+		return crises
+	return crises.filter(func(c: Variant) -> bool: return String(c) != "siege")
 
 
 ## The hours of the curfew that the realm of settlement `sid` keeps by law (RealmLawBook), [-1, -1] for none. RealmLawLife stops the player by it in
@@ -225,7 +233,7 @@ func _give_village(tl: TownLife, lv: Node, crowd: SettlementCrowd, tw: Settlemen
 			crowd.day_of_town(tw.idx, {"absent": absent, "lost": lost0})
 		return
 	var sid := sid_of(tw)
-	var crises := tl.crises_at(lv, sid)
+	var crises := dared(lv, tw, tl.crises_at(lv, sid))
 	var hour := floori(TownLife.now_min(lv) / 60.0)
 	if int(_asked.get(tw.idx, -1)) != hour:
 		_asked[tw.idx] = hour

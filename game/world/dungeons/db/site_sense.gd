@@ -189,12 +189,12 @@ static func struck(best: DungeonBestiary, rec: Dictionary, slot: int, from_afar:
 	var n := 0
 	for o: Dictionary in best.occupants:
 		if o == rec or not bool(o.alive) or bool(o.awake) or bool(o.get("lurk", false)) or bool(o.get("asleep", false)) or int(o.get("called_slot", -1)) >= 0 \
-				or bool(o.get("db_held", false)) or bool(o.get("db_seated", false)) \
+				or bool(o.get("db_seated", false)) \
 				or Vector3(o.cell).distance_to(Vector3(rec.cell)) * S > STRUCK_SEEN_M or best.parted(Vector3(rec.cell), Vector3(o.cell)):
 			continue
 		if minds and not _faces(o, Vector3(rec.cell)):
 			continue
-		o["called_slot"] = slot
+		o["called_slot"] = slot                        # (one of a lord's household who is held back knows it, and comes when he is let go)
 		if o.has("sense"):
 			(o.sense as Dictionary)["known"] = best.sim_time
 		n += 1

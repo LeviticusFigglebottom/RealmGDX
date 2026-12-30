@@ -127,7 +127,9 @@ func tick(rec: Dictionary, who: Dictionary, now: float) -> void:
 		if not pieces.happens("wheel", "glass"):         # (held: this turn goes by, and the gate runs again)
 			turns += 1
 			live._cue(live.fight.phase, "glass")
+			by_deed = true
 			live._phases(live.fight.on_deed({"turns": turns}), maxi(0, int(rec.hurt_by_slot)))
+			by_deed = false
 	if live.fight.phase + 1 < live.fight.phases().size() and String(pieces.state.get("wheel", "")) == "runs":
 		if not live.points.has("wheel"):
 			live.points["wheel"] = {kind = "wheel", cell = _wheel_side()}

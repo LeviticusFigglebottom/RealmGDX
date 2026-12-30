@@ -386,9 +386,9 @@ func _hours_until(pred: Callable, cap: int) -> int:
 		if bool(pred.call()):
 			return h
 		await _flagon("wait_hour")
-		for _i in 10:
+		for _i in 90:                       # the hour passes over some frames, and what it brings asks after that
 			await _frames(1)
-			if _wc().is_card_open():
+			if _wc().is_card_open() or bool(pred.call()):
 				break
 		if bool(pred.call()):
 			return h + 1

@@ -204,7 +204,7 @@ func tick(rec: Dictionary, who: Dictionary, now: float) -> void:
 				mode = "breath_out"
 				_t = now + float(_B().get("for_s", 2.5))
 				_tick_at = now
-				rec["breathes"] = {from = now, s = _t - now}
+				rec["breathes"] = {from = now, s = _t - now, far = float(_B().get("far_m", 14.0)), deg = float(_B().get("cone_deg", 60.0))}      # (what is seen is what burns)
 				_show(rec, "breath_out", _t - now)
 				live._cue(live.fight.phase, "breath")
 		"breath_out":
@@ -385,6 +385,7 @@ func _comes_down(rec: Dictionary, _who: Dictionary, hurt: bool) -> void:
 
 ## Its fire is light: it grows in its throat while it draws breath, and fills the hall while it breathes (drawn places only).
 var _glow: OmniLight3D = null
+static var own_light := true              # false once the creatures' fire brings a light of its own
 
 func glow_at(now: float) -> float:
 	var left := _t - now
@@ -397,7 +398,7 @@ func glow_at(now: float) -> float:
 
 
 func _shines(rec: Dictionary, now: float) -> void:
-	if not pieces._drawn:
+	if not pieces._drawn or not own_light:
 		return
 	var k := glow_at(now)
 	if k <= 0.0:

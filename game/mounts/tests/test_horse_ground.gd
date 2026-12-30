@@ -10,7 +10,6 @@ extends SceneTree
 
 const VALLEY := "res://scenes/valley/living_valley.tscn"
 const DRAFT := 1.15
-const RC := preload("res://mounts/tests/test_horse_river_country.gd")
 
 var _bad := 0
 
@@ -110,6 +109,21 @@ func _sweep(w: ValleyWorld, t: HorseTerrain, pts: PackedVector2Array) -> Array[S
 	return bad
 
 
+## He is set down at `p`, and the ground round it is built.
+func _come(lv: LivingValley, p: Vector2) -> bool:
+	lv.world.teleport_player(lv.player_actor, Vector3(p.x, lv.world.stand_y_at(p.x, p.y), p.y))
+	lv.player_actor.velocity = Vector3.ZERO
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 240000:
+		await physics_frame
+		var up := not lv.world.is_held(lv.player_actor)
+		for c: Vector2 in [Vector2(-24, -24), Vector2(24, -24), Vector2(-24, 24), Vector2(24, 24), Vector2.ZERO]:
+			up = up and lv.world.region.page_field(p.x + c.x, p.y + c.y) != null
+		if up:
+			return true
+	return false
+
+
 ## HG5: the open country, where its ground stands built: over its bridges and their ends, a ford, a village.
 func _country(lv: LivingValley, w: ValleyWorld, t: HorseTerrain, rng: RandomNumberGenerator) -> void:
 	if w.region == null:
@@ -131,11 +145,13 @@ func _country(lv: LivingValley, w: ValleyWorld, t: HorseTerrain, rng: RandomNumb
 				break
 	if ford.is_finite():
 		at.append(["a ford", ford, {}])
+	for h: Dictionary in dz.hamlets:
+		at.append(["a village", h["pos"], {}])
 	var decks := 0
 	var wet := 0
 	for row: Array in at:
 		var p: Vector2 = row[1]
-		if not await RC.new()._come(lv, p):
+		if not await _come(lv, p):
 			_ok("HG5", false, "%s at %s: its ground was not built in time" % [row[0], p])
 			continue
 		var pts := PackedVector2Array()
@@ -147,7 +163,7 @@ func _country(lv: LivingValley, w: ValleyWorld, t: HorseTerrain, rng: RandomNumb
 			decks += int(dz.deck_y_at(q.x, q.y) > -INF)
 			wet += int(_wet(w, q.x, q.y) > -INF)
 		var bad := _sweep(w, t, pts)
-		_ok("HG5", bad.is_empty() and (decks > 20 if row[0] == "a bridge" else wet > 20), "%s at %s: %d places, %d on its deck, %d in water, %d differ: %s" % [row[0], p.snappedf(1.0), pts.size(), decks, wet, bad.size(), bad.slice(0, 3)])
+		_ok("HG5", bad.is_empty() and (decks > 20 if row[0] == "a bridge" else wet > 20 if row[0] == "a ford" else true), "%s at %s: %d places, %d on its deck, %d in water, %d differ: %s" % [row[0], p.snappedf(1.0), pts.size(), decks, wet, bad.size(), bad.slice(0, 3)])
 	_ok("HG5", at.size() >= 3, "%d places in the open country" % at.size())
 
 

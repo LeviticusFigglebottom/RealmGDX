@@ -27,6 +27,8 @@
      "combat_enemies.json",
      "earth.json",
      "earth_ways.json",
+     "flagon_hall.json",
+     "flagon_house.json",
      "horse_goods.json",
      "hunting_law.json",
      "land.json",
@@ -246,6 +248,8 @@
      "earth.json",
      "earth_ways.json",
      "example_pack_notes.json",
+     "flagon_hall.json",
+     "flagon_house.json",
      "horse_goods.json",
      "hunting_law.json",
      "land.json",
@@ -1123,6 +1127,8 @@
      "earth.json",
      "earth_ways.json",
      "example_pack_notes.json",
+     "flagon_hall.json",
+     "flagon_house.json",
      "horse_goods.json",
      "hunting_law.json",
      "land.json",
@@ -2000,6 +2006,8 @@
      "combat_enemies.json",
      "earth.json",
      "earth_ways.json",
+     "flagon_hall.json",
+     "flagon_house.json",
      "horse_goods.json",
      "hunting_law.json",
      "land.json",
@@ -2449,6 +2457,31 @@
         "real_attack": "strike",
         "rule": "a feint may never shorten the real windup: after a feint the strike still has its full windup"
        }
+      },
+      {
+       "id": "townsman",
+       "name": "One of the town",
+       "kind": "townsman",
+       "weapon": "unarmed",
+       "doc": "A townsman who strikes back (TownFighters). Fists, slow and wide: nobody here was taught.",
+       "behaviour": {
+        "strafe_m": [
+         1.5,
+         2.3
+        ]
+       },
+       "pattern": [
+        "strike"
+       ],
+       "attacks": [
+        {
+         "id": "strike",
+         "windup_s": 0.65,
+         "active_s": 0.14,
+         "recover_s": 0.7,
+         "token": "melee"
+        }
+       ]
       },
       {
        "id": "wolf_alpha",
@@ -3172,6 +3205,8 @@
      "combat_enemies.json",
      "earth.json",
      "earth_ways.json",
+     "flagon_hall.json",
+     "flagon_house.json",
      "horse_goods.json",
      "hunting_law.json",
      "land.json",
@@ -3327,6 +3362,8 @@
      "combat_enemies.json",
      "earth.json",
      "earth_ways.json",
+     "flagon_hall.json",
+     "flagon_house.json",
      "horse_goods.json",
      "hunting_law.json",
      "land.json",
@@ -3485,6 +3522,8 @@
      "combat_enemies.json",
      "earth.json",
      "earth_ways.json",
+     "flagon_hall.json",
+     "flagon_house.json",
      "horse_goods.json",
      "hunting_law.json",
      "land.json",
@@ -3767,6 +3806,8 @@
        "stable": "I'll rub her down and see she's fed. She'll be here when you want her.",
        "saddle": "Saddled and waiting. Off you go.",
        "asleep": "From the loft, thick with sleep: \"We're shut, whoever you are. Bramble's asleep, and so was I. Come back at first light; I open at half past five.\"",
+       "empty": "The yard is swept and nobody answers. Maud Harrow is dead, and the stable waits for somebody to take it. The horses are fed; your own you may lead out.",
+       "empty_hint": "Maud Harrow is dead; nobody trades here until the stable has a keeper.",
        "shut_hint": "Maud is asleep in the loft. She opens at half past five.",
        "war_saddle_hint": "A war saddle ({price} copper) lets you fight from her back. Bridles and barding too"
       },
@@ -4604,6 +4645,8 @@
      "combat_enemies.json",
      "earth.json",
      "earth_ways.json",
+     "flagon_hall.json",
+     "flagon_house.json",
      "horse_goods.json",
      "hunting_law.json",
      "land.json",
@@ -4947,6 +4990,8 @@
      "combat_enemies.json",
      "earth.json",
      "earth_ways.json",
+     "flagon_hall.json",
+     "flagon_house.json",
      "horse_goods.json",
      "hunting_law.json",
      "land.json",
@@ -5062,6 +5107,8 @@
      "combat_enemies.json",
      "earth.json",
      "earth_ways.json",
+     "flagon_hall.json",
+     "flagon_house.json",
      "horse_goods.json",
      "hunting_law.json",
      "land.json",
@@ -5177,6 +5224,8 @@
      "combat_enemies.json",
      "earth.json",
      "earth_ways.json",
+     "flagon_hall.json",
+     "flagon_house.json",
      "horse_goods.json",
      "hunting_law.json",
      "land.json",
@@ -5379,6 +5428,8 @@
      "combat_enemies.json",
      "earth.json",
      "earth_ways.json",
+     "flagon_hall.json",
+     "flagon_house.json",
      "horse_goods.json",
      "hostile_strings_ok.json",
      "hunting_law.json",
@@ -6022,65 +6073,8 @@
      "id": "belorgard_places",
      "version": 3,
      "doc": "Belorgard schedule zones (AI spec 2.2). Each zone names a landmark from valley_landscape_builder.gd and its (x, z); anchors and seats are offsets in metres from that point, turned by frame_yaw_rad (the building's own yaw) so they follow the building. Authored against the Phase 0 town (docs/visual-audit/ai/README.md has the top-down map). game/ai/belorgard_places.gd reads this, pushes any anchor out of a building's collision box, and builds a plain bench or table for every seat (AI-owned props until World's anchor contract, request W-1, supplies seats). When World moves a building, only this file changes.",
-     "zones": {
-      "forge": {
-       "landmark": "smithy",
-       "pos": [
-        22,
-        16
-       ],
-       "frame_yaw_rad": -2.35,
-       "frame_doc": "the smithy's yaw; local +z is the open front of the forge shed, the anvil is at local (1.2, 0.6), the hearth at (-2.6, -1.45), the trough at (3.1, -1.2)",
-       "anchors": {
-        "anvil": [
-         [
-          1.2,
-          1.55
-         ]
-        ],
-        "anvil_face": [
-         [
-          1.2,
-          0.6
-         ]
-        ],
-        "hearth": [
-         [
-          -2.4,
-          0.25
-         ]
-        ],
-        "hearth_face": [
-         [
-          -2.6,
-          -1.45
-         ]
-        ],
-        "quench_trough": [
-         [
-          3.1,
-          -0.15
-         ]
-        ],
-        "stand": [
-         [
-          -0.6,
-          2.6
-         ]
-        ]
-       },
-       "seats": [
-        {
-         "id": "forge_bench",
-         "kind": "bench",
-         "offset": [
-          -1.2,
-          5.0
-         ],
-         "yaw_deg": 0
-        }
-       ]
-      },
+     "zones_before_doc": "The Flagon's zones as journeys begun before the rooms were set out have them (VoxelCraft._taproom_before, BelorgardPlaces.data); they take the place of the zones of the same name.",
+     "zones_before": {
       "inn_bar": {
        "landmark": "tavern",
        "pos": [
@@ -6315,6 +6309,320 @@
         }
        ],
        "seats_doc": "12 seats on the taproom's six benches, two a bench, facing their table (yaw 0 = local +z). Ids unchanged from the forecourt layout.",
+       "furniture": "world"
+      }
+     },
+     "zones": {
+      "forge": {
+       "landmark": "smithy",
+       "pos": [
+        22,
+        16
+       ],
+       "frame_yaw_rad": -2.35,
+       "frame_doc": "the smithy's yaw; local +z is the open front of the forge shed, the anvil is at local (1.2, 0.6), the hearth at (-2.6, -1.45), the trough at (3.1, -1.2)",
+       "anchors": {
+        "anvil": [
+         [
+          1.2,
+          1.55
+         ]
+        ],
+        "anvil_face": [
+         [
+          1.2,
+          0.6
+         ]
+        ],
+        "hearth": [
+         [
+          -2.4,
+          0.25
+         ]
+        ],
+        "hearth_face": [
+         [
+          -2.6,
+          -1.45
+         ]
+        ],
+        "quench_trough": [
+         [
+          3.1,
+          -0.15
+         ]
+        ],
+        "stand": [
+         [
+          -0.6,
+          2.6
+         ]
+        ]
+       },
+       "seats": [
+        {
+         "id": "forge_bench",
+         "kind": "bench",
+         "offset": [
+          -1.2,
+          5.0
+         ],
+         "yaw_deg": 0
+        }
+       ]
+      },
+      "inn_bar": {
+       "landmark": "tavern",
+       "pos": [
+        -23.0,
+        -23.25
+       ],
+       "frame_yaw_rad": 0.0,
+       "frame_doc": "The Sunken Flagon is a walkable hall (World track round three, VoxelCraft._tavern_hall): 12 x 9 m, the door in the middle of the front wall at local (0, 4.5), the hearth on the back wall, the bar along the east side (barkeep behind it at x 3.6 to 4.7), the stair along the west wall, three trestle tables with a bench each side. The frame is the hall's centre with yaw 0: local +z is out of the front door. furniture 'world': the seats and tables here are World's craft, not AI stand-ins.",
+       "anchors": {
+        "bar": [
+         [
+          4.15,
+          0.4
+         ]
+        ],
+        "door": [
+         [
+          0.0,
+          3.9
+         ]
+        ],
+        "serve": [
+         [
+          -1.15,
+          -1.0
+         ],
+         [
+          -1.2,
+          1.75
+         ],
+         [
+          2.25,
+          -0.875
+         ],
+         [
+          -1.5,
+          0.4
+         ]
+        ],
+        "sweep": [
+         [
+          0.0,
+          2.6
+         ],
+         [
+          1.6,
+          1.4
+         ],
+         [
+          -1.4,
+          0.2
+         ]
+        ]
+       },
+       "seats": [],
+       "furniture": "world"
+      },
+      "inn_tables": {
+       "landmark": "tavern",
+       "pos": [
+        -23.0,
+        -23.25
+       ],
+       "frame_yaw_rad": 0.0,
+       "frame_doc": "The Sunken Flagon is a walkable hall (World track round three, VoxelCraft._tavern_hall): 12 x 9 m, the door in the middle of the front wall at local (0, 4.5), the hearth on the back wall, the bar along the east side (barkeep behind it at x 3.6 to 4.7), the stair along the west wall, three trestle tables with a bench each side. The frame is the hall's centre with yaw 0: local +z is out of the front door. furniture 'world': the seats and tables here are World's craft, not AI stand-ins.",
+       "anchors": {
+        "door": [
+         [
+          0.0,
+          3.9
+         ]
+        ],
+        "stand": [
+         [
+          -1.3,
+          3.2
+         ],
+         [
+          0.3,
+          1.3
+         ],
+         [
+          1.6,
+          -3.2
+         ],
+         [
+          -4.3,
+          3.3
+         ]
+        ]
+       },
+       "tables": [
+        {
+         "offset": [
+          -3.375,
+          -1.25
+         ],
+         "size": [
+          2.5,
+          0.8
+         ]
+        },
+        {
+         "offset": [
+          -3.375,
+          1.5
+         ],
+         "size": [
+          2.5,
+          0.8
+         ]
+        },
+        {
+         "offset": [
+          0.3125,
+          -0.875
+         ],
+         "size": [
+          0.8,
+          2.5
+         ]
+        }
+       ],
+       "seats": [
+        {
+         "id": "table_0",
+         "kind": "bench",
+         "offset": [
+          -4.0,
+          -2.0625
+         ],
+         "yaw_deg": 0
+        },
+        {
+         "id": "table_1",
+         "kind": "bench",
+         "offset": [
+          -4.0,
+          -0.4375
+         ],
+         "yaw_deg": 180
+        },
+        {
+         "id": "table_2",
+         "kind": "bench",
+         "offset": [
+          -2.75,
+          -2.0625
+         ],
+         "yaw_deg": 0
+        },
+        {
+         "id": "table_3",
+         "kind": "bench",
+         "offset": [
+          -2.75,
+          -0.4375
+         ],
+         "yaw_deg": 180
+        },
+        {
+         "id": "table_4",
+         "kind": "bench",
+         "offset": [
+          -4.0,
+          0.6875
+         ],
+         "yaw_deg": 0
+        },
+        {
+         "id": "table_5",
+         "kind": "bench",
+         "offset": [
+          -4.0,
+          2.3125
+         ],
+         "yaw_deg": 180
+        },
+        {
+         "id": "table_6",
+         "kind": "bench",
+         "offset": [
+          -2.75,
+          0.6875
+         ],
+         "yaw_deg": 0
+        },
+        {
+         "id": "table_7",
+         "kind": "bench",
+         "offset": [
+          -2.75,
+          2.3125
+         ],
+         "yaw_deg": 180
+        },
+        {
+         "id": "table_8",
+         "kind": "bench",
+         "offset": [
+          -0.5,
+          -1.5
+         ],
+         "yaw_deg": 90
+        },
+        {
+         "id": "table_9",
+         "kind": "bench",
+         "offset": [
+          1.125,
+          -1.5
+         ],
+         "yaw_deg": 270
+        },
+        {
+         "id": "table_10",
+         "kind": "bench",
+         "offset": [
+          -0.5,
+          -0.25
+         ],
+         "yaw_deg": 90
+        },
+        {
+         "id": "table_11",
+         "kind": "bench",
+         "offset": [
+          1.125,
+          -0.25
+         ],
+         "yaw_deg": 270
+        },
+        {
+         "id": "table_12",
+         "kind": "bench",
+         "offset": [
+          2.96875,
+          -3.15625
+         ],
+         "yaw_deg": 270
+        },
+        {
+         "id": "table_13",
+         "kind": "bench",
+         "offset": [
+          2.96875,
+          -2.59375
+         ],
+         "yaw_deg": 270
+        }
+       ],
+       "seats_doc": "14 seats: two on each of the taproom's six benches, facing their table, and two on the settle by the fire (table_12, table_13), turned to it; yaw 0 = local +z, 90 = +x. They stand where VoxelCraft.TAVERN_TABLES puts the benches: change both together (tests/world/test_tavern_interior.gd).",
        "furniture": "world"
       },
       "market": {
@@ -7467,6 +7775,8 @@
        "stable": "I'll rub her down and see she's fed. She'll be here when you want her.",
        "saddle": "Saddled and waiting. Off you go.",
        "asleep": "From the loft, thick with sleep: \"We're shut, whoever you are. Bramble's asleep, and so was I. Come back at first light; I open at half past five.\"",
+       "empty": "The yard is swept and nobody answers. Maud Harrow is dead, and the stable waits for somebody to take it. The horses are fed; your own you may lead out.",
+       "empty_hint": "Maud Harrow is dead; nobody trades here until the stable has a keeper.",
        "shut_hint": "Maud is asleep in the loft. She opens at half past five.",
        "war_saddle_hint": "A war saddle ({price} copper) lets you fight from her back. Bridles and barding too"
       },
@@ -8389,6 +8699,8 @@
      "combat_enemies.json",
      "earth.json",
      "earth_ways.json",
+     "flagon_hall.json",
+     "flagon_house.json",
      "horse_goods.json",
      "hunting_law.json",
      "land.json",
@@ -12289,6 +12601,8 @@
      "earth.json",
      "earth_ways.json",
      "example_pack_notes.json",
+     "flagon_hall.json",
+     "flagon_house.json",
      "horse_goods.json",
      "hunting_law.json",
      "land.json",
@@ -12740,6 +13054,31 @@
        }
       },
       {
+       "id": "townsman",
+       "name": "One of the town",
+       "kind": "townsman",
+       "weapon": "unarmed",
+       "doc": "A townsman who strikes back (TownFighters). Fists, slow and wide: nobody here was taught.",
+       "behaviour": {
+        "strafe_m": [
+         1.5,
+         2.3
+        ]
+       },
+       "pattern": [
+        "strike"
+       ],
+       "attacks": [
+        {
+         "id": "strike",
+         "windup_s": 0.65,
+         "active_s": 0.14,
+         "recover_s": 0.7,
+         "token": "melee"
+        }
+       ]
+      },
+      {
        "id": "wolf_alpha",
        "name": "Timber Wolf Alpha",
        "kind": "wolf",
@@ -13091,6 +13430,8 @@
        "stable": "I'll rub her down and see she's fed. She'll be here when you want her.",
        "saddle": "Saddled and waiting. Off you go.",
        "asleep": "From the loft, thick with sleep: \"We're shut, whoever you are. Bramble's asleep, and so was I. Come back at first light; I open at half past five.\"",
+       "empty": "The yard is swept and nobody answers. Maud Harrow is dead, and the stable waits for somebody to take it. The horses are fed; your own you may lead out.",
+       "empty_hint": "Maud Harrow is dead; nobody trades here until the stable has a keeper.",
        "shut_hint": "Maud is asleep in the loft. She opens at half past five.",
        "war_saddle_hint": "A war saddle ({price} copper) lets you fight from her back. Bridles and barding too"
       },
@@ -14256,6 +14597,8 @@
      "combat_enemies.json",
      "earth.json",
      "earth_ways.json",
+     "flagon_hall.json",
+     "flagon_house.json",
      "horse_goods.json",
      "hunting_law.json",
      "land.json",
@@ -14538,6 +14881,8 @@
        "stable": "I'll rub her down and see she's fed. She'll be here when you want her.",
        "saddle": "Saddled and waiting. Off you go.",
        "asleep": "From the loft, thick with sleep: \"We're shut, whoever you are. Bramble's asleep, and so was I. Come back at first light; I open at half past five.\"",
+       "empty": "The yard is swept and nobody answers. Maud Harrow is dead, and the stable waits for somebody to take it. The horses are fed; your own you may lead out.",
+       "empty_hint": "Maud Harrow is dead; nobody trades here until the stable has a keeper.",
        "shut_hint": "Maud is asleep in the loft. She opens at half past five.",
        "war_saddle_hint": "A war saddle ({price} copper) lets you fight from her back. Bridles and barding too"
       },
@@ -15770,6 +16115,8 @@
      "combat_enemies.json",
      "earth.json",
      "earth_ways.json",
+     "flagon_hall.json",
+     "flagon_house.json",
      "horse_goods.json",
      "hunting_law.json",
      "land.json",
@@ -16184,6 +16531,8 @@
      "combat_enemies.json",
      "earth.json",
      "earth_ways.json",
+     "flagon_hall.json",
+     "flagon_house.json",
      "horse_goods.json",
      "hostile_dupkeys_ok.json",
      "hunting_law.json",
@@ -17046,6 +17395,8 @@
        "stable": "I'll rub her down and see she's fed. She'll be here when you want her.",
        "saddle": "Saddled and waiting. Off you go.",
        "asleep": "From the loft, thick with sleep: \"We're shut, whoever you are. Bramble's asleep, and so was I. Come back at first light; I open at half past five.\"",
+       "empty": "The yard is swept and nobody answers. Maud Harrow is dead, and the stable waits for somebody to take it. The horses are fed; your own you may lead out.",
+       "empty_hint": "Maud Harrow is dead; nobody trades here until the stable has a keeper.",
        "shut_hint": "Maud is asleep in the loft. She opens at half past five.",
        "war_saddle_hint": "A war saddle ({price} copper) lets you fight from her back. Bridles and barding too"
       },
@@ -17871,6 +18222,8 @@
      "combat_enemies.json",
      "earth.json",
      "earth_ways.json",
+     "flagon_hall.json",
+     "flagon_house.json",
      "horse_goods.json",
      "hunting_law.json",
      "land.json",
@@ -18036,6 +18389,8 @@
      "combat_enemies.json",
      "earth.json",
      "earth_ways.json",
+     "flagon_hall.json",
+     "flagon_house.json",
      "horse_goods.json",
      "hunting_law.json",
      "land.json",
@@ -18557,6 +18912,8 @@
      "combat_enemies.json",
      "earth.json",
      "earth_ways.json",
+     "flagon_hall.json",
+     "flagon_house.json",
      "horse_goods.json",
      "hunting_law.json",
      "land.json",

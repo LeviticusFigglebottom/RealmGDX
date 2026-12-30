@@ -187,9 +187,11 @@ func happens(id: String, ev: String, fall_s := 1.2) -> bool:
 	if to == was:
 		return false
 	state[id] = to
-	_stand(id)
-	if to == DOWN and (specs[id] as Dictionary).has("roof"):
+	var over := to == DOWN and (specs[id] as Dictionary).has("roof")
+	if over:                                       # (before it is stood anew: until its roof has come there is a stump and no heap)
 		falls.append({id = id, at = live.best.sim_time + fall_s, roof = _rect((specs[id] as Dictionary).roof)})
+	_stand(id)
+	if over:
 		_shade(id, fall_s)
 	changed.emit(id, was, to)
 	return true
@@ -382,15 +384,22 @@ func _draw_piece(n: Node3D, p: Dictionary, st: String, b: Array) -> void:
 		if b.is_empty():
 			vol.fill_box(Vector3i(pad, 0, pad), Vector3i(pad + w.x - 1, STUMP - 1, pad + w.y - 1), int(rock[0]))
 		else:
-			for i in 46:                                       # slabs over one another, high in the middle
+			for x in range(0, w.x, 2):                         # a mound of small stuff, high in the middle and ragged at its foot
+				for z in range(0, w.y, 2):
+					var r := Vector2((x - w.x * 0.5) / (w.x * 0.5), (z - w.y * 0.5) / (w.y * 0.5)).length()
+					var lump := VoxelVolume.hash3(x / 8, 5, z / 8) * 0.6 + VoxelVolume.hash3(x / 4, 7, z / 4) * 0.4
+					var h := int((1.05 - r) * 30.0 * (0.45 + 0.8 * lump))
+					if h > 0:
+						vol.fill_box(Vector3i(pad + x, 0, pad + z), Vector3i(pad + x + 1, h - 1, pad + z + 1), int(rock[int(VoxelVolume.hash3(x / 6, h / 5, z / 6) * 0.999 * rock.size())]))
+			for i in 26:                                       # and what came down in one piece, half sunk in it
 				var h1 := VoxelVolume.hash3(i, 3, 7) * 0.999
 				var h2 := VoxelVolume.hash3(i, 11, 5) * 0.999
 				var h3 := VoxelVolume.hash3(i, 17, 2) * 0.999
-				var sz := Vector3i(8 + int(h1 * 14.0), 4 + int(h3 * 7.0), 8 + int(h2 * 14.0))
-				var at := Vector3i(pad + int(h1 * maxf(1.0, w.x - sz.x)), 0, pad + int(h2 * maxf(1.0, w.y - sz.z)))
-				var off := Vector2(at.x + sz.x * 0.5 - pad - w.x * 0.5, at.z + sz.z * 0.5 - pad - w.y * 0.5).length() / maxf(w.x, 1.0)
-				at.y = int(clampf(1.0 - off * 1.8, 0.0, 1.0) * h3 * 30.0)
-				vol.fill_box(Vector3i(at.x, 0 if i % 3 == 0 else at.y, at.z), at + sz - Vector3i.ONE, int(rock[i % rock.size()]))
+				var sz := Vector3i(5 + int(h1 * 8.0), 4 + int(h3 * 6.0), 5 + int(h2 * 8.0))
+				var at := Vector3i(pad + int(h2 * maxf(1.0, w.x - sz.x)), 0, pad + int(h3 * maxf(1.0, w.y - sz.z)))
+				var off := Vector2(at.x + sz.x * 0.5 - pad - w.x * 0.5, at.z + sz.z * 0.5 - pad - w.y * 0.5).length() / maxf(w.x * 0.5, 1.0)
+				at.y = int(clampf(1.0 - off, 0.0, 1.0) * 20.0)
+				vol.fill_box(Vector3i(at.x, maxi(0, at.y - 3), at.z), at + sz - Vector3i.ONE, int(rock[i % rock.size()]))
 	elif bool(p.get("figure", false)):                         # a great one on one knee, his arms up, and the roof on them
 		var r0 := int(rock[0])
 		var r1 := int(rock[1 % rock.size()])
@@ -429,6 +438,16 @@ func _draw_piece(n: Node3D, p: Dictionary, st: String, b: Array) -> void:
 	ValleySiteDungeons._dress_mesh(mi, live.sd.world.get(&"dungeon_view") if live.sd != null and live.sd.world != null else null)
 	n.add_child(mi)
 	_place(mi, Vector3(lo.x - pad, _floor, lo.y - pad))
+	if st == DOWN and not b.is_empty() and p.has("roof"):          # the roof over it is gone: the day comes in, and one sees where it lies
+		var day := SpotLight3D.new()
+		day.light_color = Color(0.74, 0.84, 1.0)                   # theme-lint: ok (the sky)
+		day.light_energy = 7.0
+		day.spot_range = (high + 24) * S
+		day.spot_angle = 34.0
+		day.shadow_enabled = false
+		day.rotation = Vector3(-PI * 0.5, 0.0, 0.0)
+		n.add_child(day)
+		_place(day, Vector3((b[0].x + b[1].x) * 0.5, _floor + high - 2, (b[0].y + b[1].y) * 0.5))
 
 
 ## A shade on the floor where the roof will come down, darker as it comes nearer.

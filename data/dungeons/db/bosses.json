@@ -176,14 +176,14 @@
     {
      "at": 1.0,
      "windup_k": 1.05,
-     "damage_k": 1.0,
+     "damage_k": 1.25,
      "sig": "sweep", "sig2": "heavy",
      "room": []
     },
     {
      "at": 0.6,
      "windup_k": 0.95,
-     "damage_k": 1.1,
+     "damage_k": 1.35,
      "sig": "heavy",
      "room": [
       "fire"
@@ -192,7 +192,7 @@
     {
      "at": 0.3,
      "windup_k": 0.9,
-     "damage_k": 1.2,
+     "damage_k": 1.4,
      "sig": "sweep", "sig2": "heavy",
      "feint": {"of": "heavy", "into": "sweep", "turns_s": 0.8}, "room": [
       "fire",
@@ -442,8 +442,8 @@
    "id": "hive_queen", "body": "boss_hive_queen", "band_k": 0.95, "kinds": ["insect_hive"], "factions": [], "bodies": ["wasp_queen", "giant_termite", "giant_spider", "ettercap", "gloom_moth"], "any_body": true,
    "named": false, "hp_k": 2.8, "poise": 35,
    "phases": [
-    {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "sweep", "sig2": "heavy", "room": ["adds"]},
-    {"at": 0.5, "windup_k": 0.88, "damage_k": 1.2, "sig": "heavy", "feint": {"of": "heavy", "into": "sweep", "turns_s": 0.8}, "room": ["dark"]}
+    {"at": 1.0, "windup_k": 1.0, "damage_k": 1.3, "sig": "sweep", "sig2": "heavy", "room": ["adds"]},
+    {"at": 0.5, "windup_k": 0.88, "damage_k": 1.45, "sig": "heavy", "feint": {"of": "heavy", "into": "sweep", "turns_s": 0.8}, "room": ["dark"]}
    ],
    "weakness": {"dtype": "heat", "open": false, "from": ["rumour"]},
    "endings": [{"id": "smoke_it_out", "kind": "starve", "needs_known": false, "forfeit_reward": false, "result": "sealed"}]
@@ -474,9 +474,9 @@
    "id": "rime_wight", "body": "boss_rime_wight", "kinds": ["ice_cavern"], "factions": ["great_beast", "beasts"], "bodies": ["ice_wight", "frost_giant", "yeti", "wendigo", "frost_wyrm"], "any_body": true,
    "named": false, "hp_k": 3.0, "poise": 80,
    "phases": [
-    {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "heavy", "room": []},
-    {"at": 0.6, "windup_k": 0.92, "damage_k": 1.15, "sig": "sweep", "sig2": "heavy", "room": ["collapse"]},
-    {"at": 0.3, "windup_k": 0.86, "damage_k": 1.25, "sig": "heavy", "feint": {"of": "heavy", "into": "sweep", "turns_s": 0.8, "reach_m": 2.41, "cone_deg": 150.0}, "room": ["dark"]}
+    {"at": 1.0, "windup_k": 1.0, "damage_k": 1.25, "sig": "heavy", "room": []},
+    {"at": 0.6, "windup_k": 0.92, "damage_k": 1.35, "sig": "sweep", "sig2": "heavy", "room": ["collapse"]},
+    {"at": 0.3, "windup_k": 0.86, "damage_k": 1.4, "sig": "heavy", "feint": {"of": "heavy", "into": "sweep", "turns_s": 0.8, "reach_m": 2.41, "cone_deg": 150.0}, "room": ["dark"]}
    ],
    "weakness": {"dtype": "heat", "open": false, "from": ["rumour"]},
    "endings": [{"id": "return_the_crown", "kind": "rest", "needs_known": true, "forfeit_reward": true, "result": "gone"}]
