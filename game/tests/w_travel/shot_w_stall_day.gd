@@ -34,6 +34,11 @@ func _run() -> void:
 		quit(1)
 		return
 	await p.frames(20)
+	for _i in 4000:                              # with a display the loading card stands until the land is there
+		var l := FlagonDoor.launcher_of(p.v)
+		if l == null or not l.has_method(&"is_veiled") or not bool(l.call(&"is_veiled")):
+			break
+		await p.frames(1)
 	tl = ValleyLife.of(p.v).provider("townlife") as TownLife
 	await _morning()
 	var host := _host("valley")

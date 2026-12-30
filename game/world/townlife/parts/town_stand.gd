@@ -543,7 +543,7 @@ func _day_page(tl: Object, lv: Node) -> Dictionary:
 		if int(w["said"]) == 0:
 			var pool: Array = words["lines"][w["kind"]][w["tell"]]
 			line = _fill(tl, lv, String(pool[int(w["line"]) % pool.size()]), v)
-		line = (line + "\n" + "[" + TownModel.fill(word("wants"), {"n": w["n"], "good": _good(tl, lv, w["good"])}) + "]").strip_edges()
+		line = (line + "\n" + "[" + _fill(tl, lv, word("wants"), {"n": w["n"], "good": w["good"]}) + "]").strip_edges()
 		for a: Dictionary in StallDay.answers(t):
 			choices.append(_choice("say:" + String(a["id"]), TownModel.fill(word(a["id"]), {"cp": a["cp"], "money": mw}), TownModel.fill(word(String(a["id"]) + "_hint"), v)))
 	choices.append(_choice("pack", word("pack"), word("pack_hint")))

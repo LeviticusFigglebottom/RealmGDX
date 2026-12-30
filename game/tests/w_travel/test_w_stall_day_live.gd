@@ -50,7 +50,10 @@ func _serve(most := 99) -> Dictionary:
 			pick = String(rows[-2])
 		var goods0 := _goods()
 		var purse0 := p.purse()
-		out["lines"][String(p.read_card().get("body", ""))] = true
+		var says := String(p.read_card().get("body", ""))
+		out["lines"][says] = true
+		if says == "" or says.contains("{") or (p.read_card().get("choices", []) as Array).any(func(c: Dictionary) -> bool: return String(c["text"]).contains("{") or String(c["hint"]).contains("{")):
+			(out["wrong"] as Array).append("a gap in the words: " + says)
 		await _click(pick)
 		out["n"] = int(out["n"]) + 1
 		var o := tl.last_outcome
