@@ -1,7 +1,5 @@
-# Result 1230_131949_worldgen_gt3 (part, 1 to come, 13:31 UTC, by GT3)
+# Result 1230_131949_worldgen_gt3 (final, 13:32 UTC, by GT3)
 - branch: claude/prod-country-b11-mend @ 169f77148; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
-
-**Still GT3's, running or waiting: test_journey_countries.SEEDS_6_9.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **Taken by GT3, 13:21 UTC: point 1 (the fixture) and point 5 (test_village_ground default and seed=2, test_journey_countries SEEDS=6,9).** Points 2, 3 and 4 are free.
 - The fixture file will lie on the branch claude/cloud-gt3-fences, not on the hub: on the hub a runner may write only its STATUS and RES pages. Path and commit follow here.
@@ -33,10 +31,11 @@ OLD_FENCES: PASS
 ```
 
 
-4 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
+5 pass, 0 not; SCRIPT ERROR lines 0; leaks at exit: none
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
+| test_journey_countries.SEEDS_6_9 | PASS | 140 | 3.2 | 1 |
 | test_old_fences.with_the_fixture | PASS | 139 | 4.5 | 1 |
 | test_old_fences_write.on_a73f4df054 | PASS | 118 | 4.2 | 1 |
 | test_village_ground | PASS | 120 | 3.3 | 1 |
