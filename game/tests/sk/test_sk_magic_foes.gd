@@ -5,7 +5,7 @@ extends SceneTree
 ## Seeded and placed, said here:
 ##   - the slot's road log is given one earlier fight (the first is never against a caster; MF1 checks that first);
 ##   - toll-takers are put ahead on the road as test_wild_encounters_journey does (the draw of what waits there is that
-##     test's), and the encounter's number is moved on to the next whose own draw has a caster among them;
+##     test's), and the encounter's number is moved on to the next whose own draws put one among them who casts unprovoked;
 ##   - once he is met, his friends are taken off the field, so what lands is his;
 ##   - the hero is healed between the parts, and all through MF6.
 ##   MF0  New Journey (hybrid) boots
@@ -162,14 +162,14 @@ func _meet() -> bool:
 	var log := WildEncounterLog.of(v.session)
 	var st := log.slot(slot)
 	var id := int(st["seq"])
-	while FoeCaster.on_road(fs, 4, 1, sd, id, {}).is_empty():
-		id += 1
+	id = J.next_band(v, "highwaymen", "first", 3, id)      # (one who throws whatever he has: who does not is test_sk_magic_temper_live's)
 	var never := FoeCaster.on_road(fs, 4, wild._fights_before(v, slot), sd, id, {}).is_empty() \
 		and FoeCaster.on_road(fs, 4, 1, sd, id, {"magic.npc_casters": "none"}).is_empty()
 	st["seq"] = id
 	log.record(slot, {"id": 0, "kind": "highwaymen", "tick": 0, "road": best, "choice": "fight", "outcome": "", "trace": "fought", "money_delta": 0}, WildEncounters._pacing())
 	var place := wild.place_info(v, v.player_actor.global_position)
 	var e := wild._make(v, "highwaymen", wild.read_world(v, place), place, {}, 9001, WildEncounters.now_min(v))
+	(e["cast"] as Dictionary)["count"] = 3
 	wild._live[slot] = e
 	await LJ.walk_to(self, v, e["pos"], 1.6)
 	await LJ.press(self, v, &"interact")

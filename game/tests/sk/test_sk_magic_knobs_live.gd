@@ -94,7 +94,8 @@ func _run() -> void:
 	await J.open_place(self, v, "table")
 	var rows: Array = (_spec().get("choices", []) as Array).map(func(r: Dictionary) -> String: return String(r.id))
 	var res := sp.cast_composed(slot, v.player_actor.global_position + Vector3.UP, v.player_actor.global_position + Vector3(0, 1, 1), 0)
-	_gate("KL3", not rows.has("write") and ValleyMagicLife.tutor_of(v).is_empty() and not bool(res.ok) and String(res.why) == ValleySpellCaster.NO_MAGIC,
+	var said := ValleySpellCaster.ScreenWords.w(ValleySpellCaster.NO_MAGIC)      # (the caster answers in the screen's own words; NO_MAGIC is their key)
+	_gate("KL3", not rows.has("write") and ValleyMagicLife.tutor_of(v).is_empty() and not bool(res.ok) and String(res.why) == said and said != ValleySpellCaster.NO_MAGIC,
 		"where there is no magic nothing teaches it and nothing answers", "%s %s" % [rows, res])
 	ml.close_card()
 

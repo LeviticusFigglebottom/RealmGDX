@@ -9,6 +9,10 @@ extends RefCounted
 ## Will, spells and landing. Every spell lands once, by `strike`: a ward is asked first (SpellField, when that part is
 ## there), then the body answers it (RigActor.receive_hit: dodge, parry, guard, armour), then the school leaves its touch.
 ##
+## Spec G121: not every man who can will. A road caster has a temper (eight traits, his own) and the realm a law for each
+## school; the two weigh which man of the band bears the staff, which spells he has, and for each whether he casts it
+## first, holds it back until he is hurt (he warns), or refuses it (he says so and comes with the staff). `of_band`.
+##
 ## One object a foe; no singletons; draws by RealmRng (MAG_NpcCaster) keyed by the foe.
 
 const FIELD_PATH := "res://magic/spell_field.gd"
@@ -16,6 +20,7 @@ const ELEMENTS := {"heat": "fire", "cold": "frost", "water": "water", "charge": 
 const CHEST_M := 1.1
 const HAND_UP_M := 1.35
 const HAND_OUT_M := 0.55
+const STICK_M := 2.6                  # one who will not cast keeps this far between the blows of his staff
 const TOUCH_MAX := 4
 const BURN_META := &"spell_burn"      # on whoever burns: {s, hp_per_s}, for the save (SpellField.pack_slot)
 const BEAT_S := 0.28                  # the wind-up's sound comes again this often, higher and louder each time
@@ -28,12 +33,19 @@ var will_max := 0.0
 var dry := false                      # could pay for nothing: he waits until wake_frac of his Will is back
 var casting: Dictionary = {}          # the spell his hand holds now
 var glow := 0.0                       # 0..1, the light at the hand
+var temper: Dictionary = {}           # his traits; {} for one who casts whatever anybody thinks of it (the lich, the tests' own)
+var stances: Dictionary = {}          # spell id -> {do: "first" | "holds" | "refuses", why: "" | "nature" | "law", w}; none: first
+var roused := false                   # he was hurt: what he held back is his to throw
+var warned := false                   # he has said his line, or has none
+var said: Array[String] = []          # what he has said aloud, in order
 var stats := {"begun": 0, "loosed": 0, "broken": 0, "beats": 0, "waited": 0, "ran_dry": 0}
 var _beat_t := 0.0
+var _say_t := 0.0
 var _touches: Array[Dictionary] = []  # burns he left: {actor, s, hp_per_s}
 var _fx: SpellFormVfx = null
 
 static var _words: Dictionary = {}
+static var planted_blind := false     # tests: the draw asks neither his nature nor the law (what it was before G121)
 
 
 # ------------------------------------------------------------------ the rules
@@ -71,7 +83,8 @@ static func allowed(knobs: Dictionary) -> bool:
 
 
 ## A caster of `p_archetype` for foe `who`, or null when the journey's knobs leave him no spell.
-static func make(p_archetype: String, who: int, seed_v: int, knobs: Dictionary = {}) -> FoeCaster:
+## `by`: school -> stance_of (of_band): what he dares weighs which pair is his. Without it he dares them all.
+static func make(p_archetype: String, who: int, seed_v: int, knobs: Dictionary = {}, by: Dictionary = {}) -> FoeCaster:
 	var r: Dictionary = (rules().get("casters", {}) as Dictionary).get(p_archetype, {})
 	if r.is_empty() or not allowed(knobs):
 		return null
@@ -81,12 +94,25 @@ static func make(p_archetype: String, who: int, seed_v: int, knobs: Dictionary =
 	var c := FoeCaster.new()
 	c.archetype = p_archetype
 	c.row = r
-	var pair: Array = pairs[RealmRng.draw_int_range(seed_v, who, RealmRng.STREAM_MAG_NPC_CASTER, 1, 0, 0, pairs.size() - 1)]
+	var k := 0
+	if by.is_empty():
+		k = RealmRng.draw_int_range(seed_v, who, RealmRng.STREAM_MAG_NPC_CASTER, 1, 0, 0, pairs.size() - 1)
+	else:
+		var likes: Dictionary = (rules().get("temper", {}) as Dictionary).get("pair", {})
+		var weights: Array = pairs.map(func(p: Array) -> float:
+			var w := 0.0
+			for id: Variant in p:
+				w += float(likes.get(String((by.get(String(spell(String(id)).get("school", "")), {}) as Dictionary).get("do", "first")), 1.0))
+			return w)
+		k = RealmRng.pick_weighted(weights, seed_v, who, RealmRng.STREAM_MAG_NPC_CASTER, 1)
+	var pair: Array = pairs[k]
 	for id: Variant in pair.slice(0, 2):
 		var sp := spell(String(id))
 		if sp.is_empty() or (knobs.has("magic.schools") and not (knobs["magic.schools"] as Array).has(String(sp.school))):
 			continue
 		c.spells.append(sp)
+		if by.has(String(sp.school)):
+			c.stances[String(id)] = by[String(sp.school)]
 	if c.spells.is_empty():
 		return null
 	c.will_max = float(r.get("will", 30.0))
@@ -107,6 +133,133 @@ static func on_road(fighters: Dictionary, count: int, fights: int, seed_v: int, 
 	return c
 
 
+# ------------------------------------------------------------------ who he is, and what the law makes of it (spec G121)
+
+## The man's own traits, -100 to 100: his seed's, bent by the trade.
+static func temper_of(p_archetype: String, who: int, seed_v: int) -> Dictionary:
+	var t: Dictionary = ((rules().get("casters", {}) as Dictionary).get(p_archetype, {}) as Dictionary).get("temper", {})
+	var out := {}
+	if t.is_empty():
+		return out
+	var spread := int(t.get("spread", 0))
+	var traits := ["bold", "kind", "honest", "greedy", "pious", "ambitious", "loyal", "hot"]
+	for i in traits.size():
+		var v := int((t.get("bias", {}) as Dictionary).get(traits[i], 0))
+		for n in 2:
+			v += RealmRng.draw_int_range(seed_v, who, RealmRng.STREAM_MAG_NPC_CASTER, 10 + i, n, -spread, spread)
+		out[traits[i]] = clampi(v, -100, 100)
+	return out
+
+
+## What a man of this temper does with a spell of `school` where the law of it is `regime`: {do, why, w}. The weighing is
+## M9CasterLawMorph's; "why" names what stays his hand: his own nature, or the law (without it he would).
+static func stance_of(judge: M9CasterLawMorph, p_temper: Dictionary, school: String, regime: String) -> Dictionary:
+	if p_temper.is_empty() or planted_blind or judge.npc_casters_knob == "anyone":
+		return {"do": "first", "why": "", "w": 1.0}
+	var t: Dictionary = rules().get("temper", {})
+	var sp := {"substance": school, "legality_class": String(t.get("class", "harmful"))}
+	var ask := func(threat: String) -> Dictionary:
+		return judge.evaluate_cast({"traits": p_temper}, sp, {"magic_law": regime, "witness_count": int(t.get("witnesses", 1)), "threat_level": threat})
+	var calm: Dictionary = ask.call("none")
+	if not bool(calm.get("ok", false)):
+		return {"do": "refuses", "why": "nature", "w": -1.0}
+	var hurt: Dictionary = ask.call("attacked")
+	var w := float(calm["willingness"])
+	if bool(calm["is_illegal"]) and bool(judge.normalize_caster({"traits": p_temper})["law_abiding"]):
+		return {"do": "refuses", "why": "law", "w": w}
+	if w > 0.0:
+		return {"do": "first", "why": "", "w": w}
+	var held := float(hurt["willingness"]) > 0.0
+	var law := float((calm["breakdown"] as Dictionary)["law"])
+	var by_law := regime != "free" and (w if held else float(hurt["willingness"])) - law > 0.0
+	return {"do": "holds" if held else "refuses", "why": "law" if by_law else "nature", "w": w}
+
+
+## The band's caster, once `on_road` has said it has one: {at, caster}, or {} when the knobs leave him no spell. `whos`:
+## each man's own seed, in the order they stand; the first speaks for them and never bears the staff. `law`: school ->
+## regime here. `seat`: a load knows already which of them it was.
+static func of_band(c: Dictionary, whos: Array, key: int, seed_v: int, knobs: Dictionary, law: Dictionary, seat := -1) -> Dictionary:
+	var brain := String(c.get("brain", ""))
+	var first := int(c.get("at", 0))
+	if whos.size() <= first:
+		return {}
+	var judge := M9CasterLawMorph.new()
+	judge.apply_knobs({"magic.npc_casters": String(knobs.get("magic.npc_casters", "personality"))})
+	var r: Dictionary = rules().get("temper", {})
+	var pairs: Array = ((rules().get("casters", {}) as Dictionary).get(brain, {}) as Dictionary).get("pairs", [])
+	var men: Array[Dictionary] = []
+	var weights: Array = []
+	for i in range(first, whos.size()):
+		var t := temper_of(brain, int(whos[i]), seed_v)
+		var by := {}
+		var best := -INF
+		for pair: Array in pairs:
+			for id: Variant in pair:
+				var school := String(spell(String(id)).get("school", ""))
+				if not by.has(school):
+					by[school] = stance_of(judge, t, school, String(law.get(school, "licensed")))
+					best = maxf(best, float(by[school].w))
+		men.append({"temper": t, "by": by})
+		weights.append(maxf(float(r.get("seat_min", 0.25)), float(r.get("seat_base", 0.8)) + best))
+	var k := seat - first if seat >= first and seat < whos.size() else 0 if planted_blind \
+		else RealmRng.pick_weighted(weights, seed_v, key, RealmRng.STREAM_MAG_NPC_CASTER, 3)
+	var out := make(brain, int(whos[first + k]), seed_v, knobs, men[k].by)
+	if out == null:
+		return {}
+	out.temper = men[k].temper
+	return {"at": first + k, "caster": out}
+
+
+## The best he would do with any of his spells: "first", "holds" or "refuses".
+func stance() -> String:
+	var best := "refuses"
+	for sp: Dictionary in spells:
+		var d := String((stances.get(sp.id, {}) as Dictionary).get("do", "first"))
+		if d == "first":
+			return d
+		if d == "holds":
+			best = d
+	return best
+
+
+## Would he throw this one now?
+func dares(sp: Dictionary) -> bool:
+	var d := String((stances.get(sp.id, {}) as Dictionary).get("do", "first"))
+	return d == "first" or (d == "holds" and roused)
+
+
+## His line for what he does with his craft: said once, a breath into the fight; and one more when he is hurt after all.
+func _speak(enc: ValleyCombatEncounters, f: Dictionary) -> void:
+	var st := stance()
+	if not roused and float(f["hp"]) < float(f["max_hp"]) - float((rules().get("temper", {}) as Dictionary).get("hurt_m", 0.5)):
+		roused = true
+		if st == "holds":
+			warned = true
+			_say(enc, f, "roused", "")
+	if warned:
+		return
+	if _say_t < float((rules().get("temper", {}) as Dictionary).get("say_after_s", 1.5)):
+		return
+	warned = true
+	if st != "first":
+		var why := ""
+		for sp: Dictionary in spells:
+			var s: Dictionary = stances.get(sp.id, {})
+			if String(s.get("do", "")) == st:
+				why = String(s.why)
+				break
+		_say(enc, f, st, why)
+
+
+func _say(enc: ValleyCombatEncounters, f: Dictionary, section: String, id: String) -> void:
+	var line := word(section, id, {"name": String(f["display_name"])})
+	said.append(line)
+	var lv := enc.get_parent()
+	var hud: Variant = lv.get(&"hud") if lv != null else null
+	if line != "" and is_instance_valid(hud) and (hud as Object).has_method(&"show_toast"):
+		(hud as Object).call(&"show_toast", line, 4.0)
+
+
 # ------------------------------------------------------------------ his Will and his choice
 
 func rest(dt: float) -> void:
@@ -121,7 +274,7 @@ func pick(dist: float) -> Dictionary:
 	if dry or not casting.is_empty():
 		return {}
 	for sp: Dictionary in spells:
-		if dist >= float(sp.near_m) and dist <= float(sp.far_m) and will >= float(sp.cost):
+		if dares(sp) and dist >= float(sp.near_m) and dist <= float(sp.far_m) and will >= float(sp.cost):
 			return sp
 	return {}
 
@@ -136,7 +289,8 @@ func begin(sp: Dictionary) -> bool:
 	stats.begun += 1
 	var least := INF
 	for s: Dictionary in spells:
-		least = minf(least, float(s.cost))
+		if dares(s):
+			least = minf(least, float(s.cost))
 	if will < least:
 		dry = true
 		stats.ran_dry += 1
@@ -178,13 +332,15 @@ func open_s() -> float:
 ## `ready`: past his pause after the last; `clear`: nobody of his and no wall between his hand and his mark.
 func decide(dist: float, ready: bool, clear: bool) -> Dictionary:
 	var keep: Array = row.get("keep_m", [6.5, 13.0])
+	if stance() == "refuses":                         # the staff is a stick to him: in to strike, a step off between blows
+		return {"do": "strike"} if ready else {"do": "back" if dist < STICK_M else "wait"}
 	var sp := pick(dist) if ready else {}
 	if not sp.is_empty():
 		if clear:
 			return {"do": "cast", "spell": sp}
 		stats.waited += 1
 		return {"do": "side"}
-	if ready and dry and dist <= float(row.get("strike_m", 1.9)):
+	if ready and (dry or not spells.any(dares)) and dist <= float(row.get("strike_m", 1.9)):
 		return {"do": "strike"}
 	if dist < float(keep[0]):
 		return {"do": "back"}
@@ -368,6 +524,9 @@ static func _hand(f: Dictionary) -> Vector3:
 func tick(enc: ValleyCombatEncounters, f: Dictionary, dt: float) -> void:
 	tick_touches(dt)
 	rest(dt)
+	if not stances.is_empty():
+		_say_t += dt
+		_speak(enc, f)
 	var actor := f.get("actor", null) as EncounterActor
 	if not casting.is_empty() and String(f["state"]) != "windup":
 		lose()                                            # knocked out of it before it flew

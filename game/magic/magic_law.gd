@@ -86,6 +86,14 @@ static func regime(lv: Node, school: String) -> String:
 	return regime_in(lv.get(&"session") as Object, school) if lv != null else "free"
 
 
+## Every school's law here, for whoever weighs it before he throws one (FoeCaster.of_band): school -> regime.
+static func regimes(lv: Node) -> Dictionary:
+	var out := {}
+	for school: String in (SpellCraft.rules().get("bodies", {}) as Dictionary).get("schools", {}):
+		out[school] = regime(lv, school)
+	return out
+
+
 static func regime_in(session: Object, school: String) -> String:
 	if session == null:
 		return "free"
