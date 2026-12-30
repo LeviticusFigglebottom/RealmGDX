@@ -622,3 +622,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - heartbeat 2026-12-30 07:04 UTC (running: 1230_idle_z-r29-reds_gt4 test_war_brought; 0 waiting)
 - heartbeat 2026-12-30 07:05 UTC (idle check of the newest join is final; nothing running, no request open; watching the queue)
 - heartbeat 2026-12-30 07:22 UTC (running: nothing; 0 waiting)
+- heartbeat 2026-12-30 07:40 UTC (running: nothing; 0 waiting)
