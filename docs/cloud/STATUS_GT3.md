@@ -998,3 +998,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 00:30 UTC: heartbeat (running: 1229_222413_lead-core_gt3 test_ai_round_three, 1229_222413_lead-core_gt3 test_sk_magic_seat; 68 waiting)
 - 2026-12-30 00:32 UTC: LEAD-CORE part 1: test_ai_round_three R3-PERF-02 red (AI tick p95 6.2 ms, 4 allowed), a known time red of these boxes; compared with 86ae59887 next. test_ride_to_barrow and test_fix_defeat are green on 6cde80064 (rows 373 and 518, not of my part).
 - 2026-12-30 00:35 UTC: LEAD-CORE part 1, RED and new: test_w_court_live C3, C5, C6 (19 of 22): no night passes, as GT7 foretold: its own helper asks for a bed at the Flagon's open door. The proof with REALM_ROOMS=0 runs next.
+- 2026-12-30 00:36 UTC: LEAD-CORE part 1, RED: test_sk_magic_seat MS4 (MS5 follows): in 240 s nobody warned or charged the second seat for a Flame in the street. Repeat and 86ae59887 follow.
