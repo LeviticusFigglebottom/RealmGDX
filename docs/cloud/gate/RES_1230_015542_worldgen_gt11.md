@@ -1,8 +1,14 @@
-# Result 1230_015542_worldgen_gt11 (part, 16 to come, 06:27 UTC, by GT11)
+# Result 1230_015542_worldgen_gt11 (part, 16 to come, 06:30 UTC, by GT11)
 - branch: claude/prod-worldgen-number4 @ 580f8a80; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
 - first runs: **26 pass, 25 not**; SCRIPT ERROR lines, all runs: 0
 
 taken by GT11, 02:07 UTC: the whole request, the six that decide first.
+
+**In short (reds here against the base 62c9a3d8; the reasons are below):**
+1. *Safe:* old journeys (test_country_kept, all green), test_two_countries, test_region_switch, test_country_holds, test_first_evening.
+2. *The country itself must be mended:* quarters whose streets cross their edge where no way in is (quarter_edge_places, settlement_dress, dress_countries, hamlets_whole); hillforts, and one tor, on ground not raised for them (place_ground, place_room); fields under 2 m wide, "Rect2 size is negative" at settlement_dress.gd:1301; hamlet pads off their level, 19 wet cells, the rise at the bounds, the highroads out (region_pages); the ground round site pads (region_sites); no way to many places off the road (place_signs PS2); biome borders of 6 to 13 m (biome_looks); one matter for two hamlets (hamlet_book); few people out by day (wide_journey WJ4, we_settlement_sky); two milestones (roadside); the map's rim (map_rim RI5).
+3. *The test must be mended, not the game:* wide_country (names no number for the old country), db_mouths MO8 (counts exactly one), we_water_unit (its planted faults no longer bite), post_rail Y (wants more yards than it finds).
+4. *Red on the base too:* we_hamlet_sky HS5, biome_flora, modkit_pack_e2e M5, puzzles PH1 (plates), we_roof_every_km (but 10 times worse here).
 
 **test_first_evening_hall is not on 580f8a80** (nor on 62c9a3d8): it came with the hall's rooms (rooms_rev, d270f6f789) on the people branches. Not run. In its place I run test_first_evening of game/tests/pr, which this branch has. The hall's evening with country number 4 can only be proved on the join: ask it there.
 
@@ -46,8 +52,9 @@ seed 32 : place_hillfort_-2072_128 stands only 0.7 m over its land
 - test_we_roof_every_km RK1: in all ten countries looked at, long roads have no roof within a kilometre (4.4 to 12.1 km bare in all): the wide country has longer roads and no more shelters. Base run follows.
 - test_we_roof_every_km RK1: red on the base as well, in all ten countries, but by far less: 29 to 1668 m bare there, 4382 to 12080 m here. Old, and made much worse by the switch.
 - test_site_puzzles_by_hand, all rows but PH6: 25 of 26. PH1: six pressure plates refuse a step (s1_site_31, s2_site_30, s3_site_3, _7, _12, _23): the same fault as the known one on the near country (s3_site_12 plate4), only met more often.
+- test_site_puzzles_by_hand PH6, seeds 1 and 2: **80 of 80 places are played to their end with keys only.** The one red row in each is PH1, the plates.
 
-Still to come: test_biome_looks (again, alone), test_poi_setpieces (again, 5400 s), test_site_puzzles_by_hand (PH6, seed 10), test_site_puzzles_by_hand (PH6, seed 11), test_site_puzzles_by_hand (PH6, seed 12), test_site_puzzles_by_hand (PH6, seed 3), test_site_puzzles_by_hand (PH6, seed 4), test_site_puzzles_by_hand (PH6, seed 5), test_site_puzzles_by_hand (PH6, seed 6), test_site_puzzles_by_hand (PH6, seed 7), test_site_puzzles_by_hand (PH6, seed 8), test_site_puzzles_by_hand (PH6, seed 9), test_walk_smooth (again, alone), test_walk_smooth (base 62c9a3d8), test_we_settlement_sky (again, alone), test_wide_journey (again, alone)
+Still to come: test_biome_looks (again, alone), test_poi_setpieces (again, 5400 s), test_site_puzzles_by_hand (PH6, seed 10), test_site_puzzles_by_hand (PH6, seed 11), test_site_puzzles_by_hand (PH6, seed 12), test_site_puzzles_by_hand (PH6, seed 6), test_site_puzzles_by_hand (PH6, seed 7), test_site_puzzles_by_hand (PH6, seed 8), test_site_puzzles_by_hand (PH6, seed 9), test_site_puzzles_by_hand_b03, test_site_puzzles_by_hand_b04, test_site_puzzles_by_hand_b05, test_walk_smooth (again, alone), test_walk_smooth (base 62c9a3d8), test_we_settlement_sky (again, alone), test_wide_journey (again, alone)
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
