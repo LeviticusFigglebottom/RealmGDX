@@ -3,6 +3,7 @@ extends SceneTree
 ##   SE1  each has its seat: one compound of its own people, and no common castle ward or palace court beside it
 ##   SE2  every house of the seat stands, in the body its row names, and rule, council, guard, holy and store are houses of the record
 ##   SE3  its wall closes: from outside one comes in by its gates alone; and from the front gate one walks to every door
+##   SE9  no tower stands in a gate
 ##   SE4  where the realm's arms hang nothing stands, and one gets there
 ##   SE5  no two peoples have the same line of wall or the same hall
 ##   SE6  no second castle in the town: palace, citadel and keep stand in the seat or nowhere
@@ -167,6 +168,9 @@ static func faults(rec: Dictionary, r: Dictionary) -> Array:
 			var door2: Vector2 = (hall["pos"] as Vector2) + SettlementPlanner.in_world(hall, Vector2(0, 1)) * (SettlementPlanner.own_half(hall).y + 0.7)
 			if w.near(w.reach(front, seat["gates"]), door2, 0.75):
 				out.append(["SE3", people + ": one walks in past its gates"])
+	for tw: Dictionary in seat["walls"]:
+		if String(tw["type"]).contains("tower") and (seat["gates"] as Array).any(func(g: Array) -> bool: return (g[0] as Vector2).distance_to(tw["pos"]) < SeatPlan.GATE_CLEAR_M - 0.5):
+			out.append(["SE9", "%s: a tower stands in its gate at %s" % [people, tw["pos"]]])
 	for a: Array in seat["arms"]:
 		if w.full[w.cell(a[0])] != 0:
 			out.append(["SE4", "%s: something stands where its arms hang, %s" % [people, a[0]]])
@@ -232,7 +236,7 @@ func _run() -> void:
 				var w := Walk.new(rec, seat)
 				var half: Array = SeatPlan.of(r, String(rec["culture"]), small)["half"]
 				print(w.drawn(w.reach((seat["rect"] as Rect2).get_center() + SettlementPlanner.SitePlan.turn(int(seat["rot"]), Vector2(0.0, float(half[1]) + 3.0)), seat["gates"])))
-	for row: String in ["SE1", "SE2", "SE3", "SE4", "SE6", "SE8"]:
+	for row: String in ["SE1", "SE2", "SE3", "SE4", "SE6", "SE8", "SE9"]:
 		var those := bad.filter(func(f: Array) -> bool: return f[0] == row).map(func(f: Array) -> String: return f[1])
 		_ok(row, those.is_empty() and n == some.size(), "%d of %d seats" % [n, some.size()], "; ".join(PackedStringArray(those)))
 	var lines := {}
@@ -270,6 +274,9 @@ func _planted(kept: Dictionary, r: Dictionary) -> void:
 	for g: Array in seat_of(shut)["gates"]:
 		(seat_of(shut)["walls"] as Array).append({"type": "curtain_wall", "pos": g[0], "dir": g[1], "sx": 1.2, "side": "ward", "gate": false})      # theme-lint: ok (id of a building type)
 	_ok("planted", says.call(shut, "SE3"), "a wall across the gates is seen")
+	var crowd := rec.duplicate(true)
+	(seat_of(crowd)["walls"] as Array).append({"type": "wall_tower", "pos": (seat_of(crowd)["gates"][0][0] as Vector2) + Vector2(3, 0), "dir": Vector2(0, 1), "sx": 1.0, "side": "ward", "gate": false})      # theme-lint: ok (id of a building type)
+	_ok("planted", says.call(crowd, "SE9"), "a tower in the gate is seen")
 	var arms := rec.duplicate(true)
 	var hall: Dictionary = (arms["buildings"] as Array).filter(func(b: Dictionary) -> bool: return String(b.get("compound", "")) == SeatPlan.ID)[0]
 	seat_of(arms)["arms"][0][0] = hall["pos"]

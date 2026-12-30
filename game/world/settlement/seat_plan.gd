@@ -139,6 +139,16 @@ static func gather(r: Dictionary, districts: Array, design: RegionDesign, seat: 
 			d["anchor"] = SettlementPlanner._snap(to)
 
 
+## Where the ring's towers stand: at its corners, but not beside a gate, which has towers of its own (a people's gate is up to 10.5 m wide).
+const GATE_CLEAR_M := 9.0
+
+
+static func corners(ring: Dictionary) -> Array:
+	var pts: Array = (ring.get("ring", []) as Array).map(func(q: Array) -> Vector2: return Vector2(float(q[0]), float(q[1])))
+	var gates: Array = (ring.get("gates", []) as Array).map(func(g: Variant) -> Vector2: return ((pts[int(g)] as Vector2) + (pts[(int(g) + 1) % pts.size()] as Vector2)) * 0.5)
+	return pts.filter(func(p: Vector2) -> bool: return not gates.any(func(g: Vector2) -> bool: return g.distance_to(p) < GATE_CLEAR_M))
+
+
 ## The walls of a ring as spans in the seat's own metres: [middle, outward, length, is a gate]. A gate stands in the middle of its edge.
 static func spans(ring: Dictionary, gate_m: float) -> Array:
 	var out: Array = []

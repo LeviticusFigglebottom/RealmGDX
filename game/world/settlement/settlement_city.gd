@@ -2508,8 +2508,7 @@ class Build:
 				wall_part(String(rule["wall"]), "plain", p + SitePlan.turn(rot, mid + along * run * (float(k) + 0.5 - float(n) * 0.5)), SitePlan.turn(rot, out_l), run / 8.0, 4.0, false, "ward", own, id, [4.0, 1.6], y)
 				id += 1
 		if String(rule.get("tower", "")) != "":
-			for q: Array in ring.get("ring", []):
-				var cn := Vector2(float(q[0]), float(q[1]))
+			for cn: Vector2 in SeatPlan.corners(ring):
 				wall_part(String(rule["tower"]), "", p + SitePlan.turn(rot, cn), SitePlan.turn(rot, Vector2(0, 1 if cn.y > 0.0 else -1)), 1.0, 4.0, false, "ward", own, id, [], y)
 				id += 1
 
