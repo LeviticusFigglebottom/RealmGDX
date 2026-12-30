@@ -255,8 +255,12 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 		_offer.erase(npc)
 		_ask.erase(npc)
 		_regard_opening(out, npc)
-		_consequence_line(out, npc)
-		if _is_giver(npc):
+		var owed := WishPleas.first_word(host, out, npc, _resident_key(npc))      # the map sent him for this word: it comes first, and nothing is asked after it
+		if not owed:
+			_consequence_line(out, npc)
+		if owed:
+			pass
+		elif _is_giver(npc):
 			var n := _hook_quest(npc)
 			if not n.is_empty():
 				_offer[npc] = n

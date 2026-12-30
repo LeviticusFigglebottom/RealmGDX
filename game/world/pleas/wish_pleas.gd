@@ -212,22 +212,45 @@ static func _business(lv: Node, key: String) -> Array:
 	return out
 
 
+## The one of the two his goal or a pin names now takes the key before the shop door they pass (as in the villages, GOAL_FIRST_DEG).
+const GOAL_FIRST_DEG := 90.0
+static var planted_door_first := false
+
+
+static func first_deg(lv: Node, key: String) -> float:
+	if planted_door_first:
+		return 0.0
+	for h: Dictionary in _business(lv, key):
+		if not (h["after"] as Dictionary).is_empty() or (String(h["run"]["state"]) == "asked" and String(PleaBook.goal(h["run"]).get("who", "")) == String(h["role"])):
+			return GOAL_FIRST_DEG
+	return 0.0
+
+
 ## A keeper at the stall has something of this to talk about (the stall's card has a row for it then).
 static func at_stall(lv: Node, key: String) -> bool:
 	return not _business(lv, key).is_empty()
 
 
-## ValleyPleas.talk_decorate: the word a week later on greeting, and the rows.
+## The word a week later, on greeting: his pin said so and so has one for him, so it is said before anything the day brings. True when
+## it was. (ValleyTalk._decorate; whatever else speaks on a greeting keeps still after it, OneVoice.spoken.)
+static func first_word(lv: Node, out: Dictionary, npc: int, key: String) -> bool:
+	var vl := ValleyLife.of(lv) if lv != null else null
+	var vp := vl.provider(ValleyPleas.NAME) as ValleyPleas if vl != null else null
+	if vp == null:
+		return false
+	for h: Dictionary in _business(lv, key):
+		if (h["after"] as Dictionary).is_empty():
+			continue
+		(out.get_or_add("lines", []) as Array).append({"who": npc, "text": String(h["after"]["body"]), "kind": "pleas", "wish": true})
+		vp._heard_out(lv, h["run"])
+		return true
+	return false
+
+
+## ValleyPleas.talk_decorate: the rows (the word a week later was said: first_word).
 static func decorate(lv: Node, vp: ValleyPleas, out: Dictionary, npc: int, key: String, opening: bool) -> Dictionary:
 	var here := _business(lv, key)
 	if opening:
-		for h: Dictionary in here:
-			if (h["after"] as Dictionary).is_empty() or OneVoice.spoken(out):
-				continue
-			var lines: Array = out.get("lines", [])
-			lines.append({"who": npc, "text": String(h["after"]["body"]), "kind": "pleas", "wish": true})
-			out["lines"] = lines
-			vp._heard_out(lv, h["run"])
 		if here.any(func(h: Dictionary) -> bool: return String(h["run"]["state"]) == "asked" and String(h["role"]) == "a"):      # he has given his word: it is not asked again
 			out["lines"] = (out.get("lines", []) as Array).filter(func(l: Dictionary) -> bool: return String(l.get("kind", "")) != "hook")
 	if not (out.get("menu", []) as Array).any(func(r: Dictionary) -> bool: return String(r.get("id", "")).begins_with(ROW)):

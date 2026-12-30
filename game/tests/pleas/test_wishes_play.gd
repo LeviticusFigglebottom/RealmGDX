@@ -91,7 +91,7 @@ func _find(words: String, who: String) -> String:
 		p.step("looked for %s at the pin '%s'" % [who, q["label"]], "not about; goal: %s" % p.goal())
 		for x: ValleyResidents.Agent in p.v.ai_director.residents.agents:
 			if x.speaker.contains(who):
-				print("  %s is %s, %s in %s at %s (%.0f m), kept '%s', summoned %s" % [who, x.phase, x.activity, x.zone, x.pos, x.pos.distance_to(p.pos()), x.kept, x.summoned])
+				print("  %s is %s, %s in %s at %s (%.0f m), summoned %s" % [who, x.phase, x.activity, x.zone, x.pos, x.pos.distance_to(p.pos()), x.summoned])
 		await p.sleep_flagon("(%s is not about)" % who)
 	return ""
 
@@ -177,7 +177,7 @@ func _run() -> void:
 			said = await _find("has a word for you", "Torwald")
 			break
 		await p.sleep_flagon("(a week on)")
-	_ok("WP4", said.contains("I slept. The whole night.") and p.day() - ended >= 6, "a week later Torwald says what came of it, on greeting", [ended, p.day(), said])
+	_ok("WP4", said.contains("I slept. The whole night.") and not said.contains("on the board") and p.day() - ended >= 6, "a week later Torwald says what came of it, on greeting", [ended, p.day(), said])
 	await p.close_all()
 
 
