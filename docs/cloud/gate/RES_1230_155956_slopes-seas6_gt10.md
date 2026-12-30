@@ -2,7 +2,9 @@
 - branch: claude/prod-slopes-seas @ 0eddb4ad; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
 - **0 suites green, 1 red at the first run, 1 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
-**Taken by GT10, 16:07 UTC: test_great_water.** What is not named here is free.
+**Taken by GT10, 16:07 UTC: test_great_water.** What is not named here is free. 
+
+**Three seas red:** frozen medium seed 1 (4 landings of 227 not walkable, 1 shut in above), temperate large seed 2 and hot large seed 2 (1 of 86 each, the same landing at (-1117, 2496)). The FAIL-LIST lines stand below, whole. Not repeated: geometry, no chance in it.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
