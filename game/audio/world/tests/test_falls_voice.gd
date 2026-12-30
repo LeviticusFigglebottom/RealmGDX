@@ -45,7 +45,7 @@ func _initialize() -> void:
 
 
 func _ok(id: String, cond: bool, what: String, got: Variant = "") -> void:
-	print("%5d ms" % Time.get_ticks_msec(), "  [%s] %s %s%s" % ["PASS" if cond else "FAIL", id, what, "" if str(got) == "" else ": " + str(got)])
+	print("  [%s] %s %s%s" % ["PASS" if cond else "FAIL", id, what, "" if str(got) == "" else ": " + str(got)])
 	_pass += int(cond)
 	_fail += int(not cond)
 
@@ -57,11 +57,11 @@ static func fall(id: String, foot: Vector3, half: float, height: float) -> Dicti
 func _run() -> void:
 	_where()
 	await _mount({})
-	_near_and_far()
-	_no_jump()
-	_hill()
-	_few()
-	_shut_in()
+	await _near_and_far()
+	await _no_jump()
+	await _hill()
+	await _few()
+	await _shut_in()
 	_unmount()
 	for i in 4:                                        # (the mixer lets go of what it still plays)
 		await process_frame
@@ -101,6 +101,8 @@ func _settle(pos: Vector3, s := 8.0) -> Array:
 	ws.facts.pos = pos
 	for i in int(s / 0.05):
 		layer.tick(0.05, ws.facts)
+		if i % 10 == 0:                                # a frame now and then: birds that sing by the hundred in one leave the mixer no end
+			await process_frame
 	return (layer.falls.row() as Dictionary).get("home", [-80.0, -80.0, 0.0])
 
 
@@ -141,7 +143,7 @@ func _near_and_far() -> void:
 	ws.facts.falls = [fall("home", Vector3.ZERO, 7.25, 12.5)] as Array[Dictionary]
 	var got := {}
 	for d: float in [4.0, 30.0, 80.0, 150.0, 220.0, 400.0]:
-		got[d] = _settle(Vector3(d, 0, 0))
+		got[d] = await _settle(Vector3(d, 0, 0))
 	_ok("FV2", float(got[4.0][0]) > -1.0 and float(got[4.0][0]) > float(got[4.0][1]) + 20.0, "at its foot the crash, no roar over the land", got)
 	_ok("FV2", float(got[150.0][1]) > -28.0 and float(got[150.0][1]) > float(got[150.0][0]) + 20.0, "at 150 m the roar alone")
 	_ok("FV2", float(got[30.0][0]) > -20.0 and float(got[30.0][1]) > -30.0, "between them both")
@@ -154,14 +156,14 @@ func _near_and_far() -> void:
 		"loudness by height, reach by its whole sheet", [fv.reach_of(great), fv.reach_of(step), fv.reach_of(small)])
 	_ok("FV2", not (fv.level(small, 150, 0).length() > 0.0), "(planted) the small one is not heard at 150 m")
 	ws.facts.falls = [] as Array[Dictionary]
-	_settle(Vector3.ZERO)
+	await _settle(Vector3.ZERO)
 
 
 ## Walks from far off up to the fall, along its foot, and away on the other side. -> [largest step of a loop in a frame, times the whole grew softer on the way up]
 func _walk() -> Array:
 	var way := PackedVector3Array([Vector3(330, 0, 20), Vector3(3, 0, 12), Vector3(3, 0, -12), Vector3(-200, 0, -40)])
 	ws.facts.falls = [fall("home", Vector3.ZERO, 7.25, 12.5)] as Array[Dictionary]
-	_settle(way[0])
+	await _settle(way[0])
 	var worst := 0.0
 	var softer := 0
 	var was := Vector2.ZERO
@@ -170,22 +172,24 @@ func _walk() -> Array:
 		for i in n:
 			ws.facts.pos = way[k].lerp(way[k + 1], float(i) / n)
 			layer.tick(DT, ws.facts)
+			if i % 30 == 0:
+				await process_frame
 			var v: FallsVoice.Voice = layer.falls.voices[0]
 			worst = maxf(worst, maxf(absf(v.amp.x - was.x), absf(v.amp.y - was.y)))
 			softer += 1 if k == 0 and v.amp.length() < was.length() - 0.0001 else 0
 			was = v.amp
 	ws.facts.falls = [] as Array[Dictionary]
-	_settle(Vector3.ZERO)
+	await _settle(Vector3.ZERO)
 	return [worst, softer]
 
 
 func _no_jump() -> void:
-	var fair := _walk()
+	var fair := await _walk()
 	_ok("FV3", float(fair[0]) < 0.02 and int(fair[1]) == 0, "at a run up to it, past it, away: the largest step of a loop in a frame, frames that grew softer on the way up", fair)
 	var cfg: Dictionary = layer.falls.cfg
 	var kept := cfg.duplicate()
 	cfg.merge({"passes": [3.0, 3.01], "follow_s": 0.0}, true)
-	var cut := _walk()
+	var cut := await _walk()
 	_ok("FV3", float(cut[0]) > 0.02, "(planted) a line where roar turns to crash is caught", cut)
 	cfg.merge(kept, true)
 
@@ -201,16 +205,16 @@ func _hill() -> void:
 	_ok("FV4", open == 0.0 and behind == 1.0, "a hill of 14 m between is seen, open ground is none", [open, behind])
 	_ok("FV4", FallsNear.hill_between(Vector3(12, 0, 0), f, ground) == 0.0, "(planted) one that is not between them does not count")
 	ws.facts.falls = [f] as Array[Dictionary]
-	var a := _settle(Vector3(40, 0, 0))
+	var a := await _settle(Vector3(40, 0, 0))
 	f["hill"] = 1.0
 	layer.tick(DT, ws.facts)
 	var at_once: Array = layer.falls.row()["home"]
-	var b := _settle(Vector3(40, 0, 0))
+	var b := await _settle(Vector3(40, 0, 0))
 	_ok("FV4", float(b[0]) < float(a[0]) - 15.0 and db_to_linear(b[0]) ** 2 + db_to_linear(b[1]) ** 2 < 0.5 * (db_to_linear(a[0]) ** 2 + db_to_linear(a[1]) ** 2), "at 40 m a hill takes the crash and some of the roar", [a, b])
 	_ok("FV4", absf(float(at_once[0]) - float(a[0])) < 0.5, "... not in one frame", at_once)
 	w.free()
 	ws.facts.falls = [] as Array[Dictionary]
-	_settle(Vector3.ZERO)
+	await _settle(Vector3.ZERO)
 
 
 func _playing() -> int:
@@ -225,7 +229,7 @@ func _few() -> void:
 	for i in 5:
 		five.append(fall("f%d" % i, Vector3(0, 0, 40.0 * i), 5.0, 8.0))
 	ws.facts.falls = five
-	_settle(Vector3(15, 0, 40))
+	await _settle(Vector3(15, 0, 40))
 	var two: Array[String] = layer.falls.heard()
 	_ok("FV5", two.size() == 2 and two.has("f1") and _playing() <= 4 and layer.falls.get_child_count() == 4, "of five, two", layer.falls.row())
 	# He walks to and fro at the foot of the third: the second and the fourth are alike far off: each voice changes its fall once a way, not at every step.
@@ -250,29 +254,29 @@ func _few() -> void:
 	cfg["stays"] = 1.3
 	cfg["fade_s"] = 2.5
 	ws.facts.falls = [] as Array[Dictionary]
-	_settle(Vector3.ZERO)
+	await _settle(Vector3.ZERO)
 
 
 func _shut_in() -> void:
 	var f := ws.facts
 	f.falls = [fall("home", Vector3.ZERO, 7.25, 12.5)] as Array[Dictionary]
-	var open := _settle(Vector3(20, 0, 0))
+	var open := await _settle(Vector3(20, 0, 0))
 	f.temp_c = -14.0
-	var frost := _settle(Vector3(20, 0, 0))
+	var frost := await _settle(Vector3(20, 0, 0))
 	f.temp_c = 12.0
 	f.roof = 1.0
 	f.walls = 1.0
 	f.place = SoundFacts.INSIDE
-	var room := _settle(Vector3(20, 0, 0))
+	var room := await _settle(Vector3(20, 0, 0))
 	_ok("FV6", float(room[0]) < float(open[0]) - 6.0 and layer._lpf.cutoff_hz < 900.0 and layer.falls.voices[0].near.bus == &"Ambience", "under a roof softer, on the bus whose highs the walls take", [open, room])
 	_ok("FV6", float(frost[0]) < float(open[0]) - 6.0, "in deep frost there is less of it", frost)
 	f.roof = 0.0
 	f.walls = 0.0
 	f.place = SoundFacts.OPEN
-	_ok("FV6", absf(float(_settle(Vector3(20, 0, 0))[0]) - float(open[0])) < 0.5, "(planted) out again and thawed it is as before")
+	_ok("FV6", absf(float((await _settle(Vector3(20, 0, 0)))[0]) - float(open[0])) < 0.5, "(planted) out again and thawed it is as before")
 	f.place = SoundFacts.DUNGEON
 	f.dungeon_kind = "sewer"
-	_settle(Vector3(20, 0, 0))
+	await _settle(Vector3(20, 0, 0))
 	_ok("FV6", layer.falls.heard().is_empty() and _playing() == 0, "under ground there is none, nothing plays on")
 	f.place = SoundFacts.OPEN
 	var loops := true
@@ -280,7 +284,7 @@ func _shut_in() -> void:
 		var s: Variant = (layer._streams as Dictionary).get(layer._path((layer.rule.layers[key] as PlacesRule.Row).cue))
 		loops = loops and s is AudioStreamOggVorbis and (s as AudioStreamOggVorbis).loop
 	_ok("FV6", loops, "both files are there and go round")
-	_settle(Vector3(20, 0, 0))
+	await _settle(Vector3(20, 0, 0))
 	var t0 := Time.get_ticks_usec()
 	for i in 3000:
 		layer.falls.tick(DT, f, Vector2.ONE, layer.falls.voices[0].near.stream, layer.falls.voices[0].far.stream)

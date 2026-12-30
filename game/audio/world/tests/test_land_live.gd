@@ -145,7 +145,7 @@ func _walk() -> void:
 		await _frames(100)
 		Input.action_release(&"move_forward")
 		await _frames(20)
-		var own := pv.said.filter(func(r: Dictionary) -> bool: return r["cls"] in [&"hero_step", &"pull"])
+		var own: Array = pv.said.filter(func(r: Dictionary) -> bool: return r["cls"] in [&"hero_step", &"pull"])
 		got[k] = own.map(func(r: Dictionary) -> String: return r["base"])
 	_ok("LL3", (got[&"mud"] as Array).any(func(b: String) -> bool: return b.begins_with("pe_step_mud") or b == "pe_run_mud") and (got[&"mud"] as Array).has("pe_pull_mud"), "with W held in mud: the step and the pull", got[&"mud"])
 	_ok("LL3", not (got[&""] as Array).is_empty() and not (got[&""] as Array).any(func(b: String) -> bool: return b.contains("mud")), "(planted) on the same way, dried, neither", got[&""])
