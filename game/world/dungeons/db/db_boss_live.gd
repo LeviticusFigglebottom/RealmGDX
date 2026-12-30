@@ -143,6 +143,8 @@ static func make(p_sd: ValleySiteDungeons, p_slot: int, prep: Dictionary, site: 
 		n.best = bestiary
 		n.finished = settled
 		n.event = LordEvent.make(n, not (prep.get("meshes", []) as Array).is_empty())
+		if n.event != null and n.event.H.has("circles_mps") and not n.boss_rec().is_empty():
+			n.boss_rec()["circles_mps"] = float(n.event.H.circles_mps)      # between two blows he goes round the hero on his guard (DungeonBestiary._circle)
 		_lap(p_sd, "event", t)
 	return n
 
@@ -251,8 +253,6 @@ func _take_body() -> void:
 	rec["db_boss"] = String(card.id)
 	rec["guard_k"] = float((DbBossBook.rules().get("body_band", {}) as Dictionary).get("guard_k", 1.0))
 	rec["taken_k"] = _taken_k
-	if def.has("circles_mps"):
-		rec["circles_mps"] = float(def.circles_mps)      # between two blows he goes round the hero on his guard (DungeonBestiary._circle)
 	rec["opens"] = _open_for
 	base_windup = float(rec.windup_s)
 	seen = DbBossBook.of_body("reach", String(rec.get("figure", rec.species)))

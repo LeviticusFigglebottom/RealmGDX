@@ -215,9 +215,27 @@ func _circles(bl: DbBossLive) -> void:
 	var way: Array = _round(bl)
 	_ok(pace > 0.0 and pace < 1.0 and float(way[0]) > pace * secs * 0.6 and float(way[0]) <= pace * secs * 1.05 and float(way[1]) < 0.2,
 		"SH10 he goes round the hero slowly, his eyes on him", "%.1f m in %.0f s, %.2f off" % [float(way[0]), secs, float(way[1])])
+	var round_him := _blows(bl, 40.0)
 	rec["circles_mps"] = 0.0
 	_ok(float(_round(bl)[0]) < 0.01, "SH10 planted: without the pace he stands")
+	var stood := _blows(bl, 40.0)
 	rec["circles_mps"] = pace
+	_ok(round_him >= 6 and absi(round_him - stood) <= 2, "SH10 and strikes as often as one who stands", "%d and %d wind-ups in 40 s" % [round_him, stood])
+
+
+## How often he winds up in `secs` at a hero who stands there.
+func _blows(bl: DbBossLive, secs: float) -> int:
+	var rec := bl.boss_rec()
+	rec.cell = bl.best.paths.roomy(_far(bl, 150.0))
+	_put(bl, (rec.cell as Vector3) + Vector3(0.0, 0.0, 26.0))
+	var n := [0, false]
+	_tick(bl, secs, func() -> bool:
+		hero.vitals.hp = hero.vitals.max_hp
+		var up := float(rec.hold_t) > 0.0
+		n[0] += int(up and not bool(n[1]))
+		n[1] = up
+		return false)
+	return n[0]
 
 
 func rec_away(bl: DbBossLive) -> void:
