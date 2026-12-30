@@ -9,7 +9,7 @@ Written at the lead's word of 15:09 ET. Nothing of W lives only in a container.
 | The coin (one price, things worth wanting, the coin's ends, the road post) joined with batch 11 | `claude/cloud-w-b11-coin` | 335baa641e34261c92a52f488649d8192cab2301 | Z's 1754151af9 | **IN batch 11**: Z has it in `cloud-z-b11`. The caches want the lead's bake (`settlement_rules.json`) |
 | A stall by the week, a hired hand behind it | `claude/cloud-w-own-pitch` | 77a67af97254c0dd93542a5599723f3b97967190 | aebaaa672b | READY for batch 13 or 14; X's `cloud-x-stall` holds it |
 | `holdings(session, slot)` for INTERFACE's page; late rent can be paid | `claude/cloud-w-holdings` | 7d169b4d6ff43f682738488d609d451156d4d7b0 | own-pitch | **READY for batch 13** |
-| **The stall he keeps himself, for a day** (the lead, 16:50 UTC, 2) | `claude/cloud-w-stall` | ff97eb250ffce9d5322338c82b5ec83bc79427db | holdings (so it holds all three) | **READY for batch 13 but for one gate:** the whole `data_tools_ci` on the last commits was stopped half way (82 passed, 0 red); on 200645b91c, some commits before, it was 112 of 112. Take this one sha for batch 13 |
+| **The stall he keeps himself, for a day** (the lead, 16:50 UTC, 2) | `claude/cloud-w-stall` | ff97eb250ffce9d5322338c82b5ec83bc79427db | holdings (so it holds all three) | **READY for batch 13 but for one gate:** the whole `data_tools_ci` on the last commits was stopped on the way (87 passed, 0 red); on 200645b91c, some commits before, it was 112 of 112. Take this one sha for batch 13 |
 
 No `chronicle/` in any of them, no place or road moves.
 
@@ -17,6 +17,7 @@ No `chronicle/` in any of them, no place or road moves.
 - `test_w_stall_day_live` 15 of 15 by keys (New Journey, seed 11): let, laid out, three served copper for copper, F5 and F9 in the middle of the day, the evening's count, fewer the next day, packed up when he walks off, his own place by the week for nothing, the warden and stolen goods, a day on a country square.
 - `test_w_stall_pays`: 48 to 54 a day over the six peoples' starts, 67 at the best, never over 75. `test_stall_day`: the rules; who reads the people earns 43, who takes every offer 18. Planted faults in all three.
 - `test_town_holdings`, `test_w_own_pitch_live` 9 of 9, `test_w_own_trade_live` 12 of 12, `test_town_own_trade`, town life journey 24 of 24, every script.
+- **On which commit:** ff97eb250f itself: town life journey. 84b4e5c84e, one line of a test driver before it: own pitch, own trade, every script, the rules of the day. A commit before that (it changed the basket and the page only): the 15 rows by keys. Older: `test_w_stall_pays`, before the warden took stolen pieces alone; the prices and the people have not changed since.
 - Seen by software (llvmpipe / NOT GPU-verified): the cards, the table, the people before it.
 
 **(c) Not proved:** Windows, a real card, two players at a stall; INTERFACE's page with W's real rows; `cloud-w-stall` joined with anything; the basket that stands for finery (it replaced a jug as tall as a man); whether ten minutes of it are fun, which only somebody who plays it can say.
