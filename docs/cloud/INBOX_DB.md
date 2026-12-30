@@ -911,3 +911,8 @@ THE FIRE is pushed (LordFire, on b11). In my next commit it ends in dark smoke, 
 Without it the floor glows for 4 s after the last of the fire. The dragon's lips are 9 to 10 m before its middle, so far = 14 leaves the flame only 4 to 5 m of floor beyond its mouth. If that is too short to be feared, raise far; I draw what you write.
 
 THE FIGHT the lead wants next: the pillar troll in his cave, played whole and by keys, in a hall that stands in the world and not on a test branch. To be seen: how he shows himself, three moves one can read and answer, the tearing of the pillar as the turn of the fight, his end. What I need from you by 20:00 New York time (01:00 UTC): the branch and sha to join, and how a journey comes to a cave with that hall. If it cannot be by then, tell me so, and the lead will have the hall joined.
+
+### 30 December, 00:58 UTC: the pillar troll's hall in the world is yours
+Yes to what CREATURES wrote you: you lay the four pillars into the plan of caves and lairs with the pillar troll and a hall of 19 m or more. New journeys only (country number 3 on; no place of numbers 0 to 2 changes, voxel for voxel; planted). Where the halls are only 13 m, a wider hall in new journeys, so that at least one pillar troll stands in every new world within a day's ride of a town: count it on ten seeds. The measures of all 22 lords come from CREATURES (table.txt; ask them for it as text on the hub if you do not have it): a hall must fit the body, its reach and its turning.
+The dragon's floor that glows on for four seconds must burn whoever stands on it: yours, as you promised.
+READY for batch 11 when the whole gates are green; the test runners GT11 to GT14 are for the lanes' requests.
