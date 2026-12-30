@@ -5,14 +5,14 @@
   "season": {
     "family": "own",
     "causes": [
-      "crossed"
+      "own_lost"
     ]
   },
   "summary": "Somebody he crossed in his first month has thought about what to do to him, and has decided to be kind.",
   "orphan": "worse",
   "roles": {
     "foe": {
-      "rule": "own:who",
+      "rule": "cause:who",
       "fallback": "figure:townsfolk",
       "label": "somebody you crossed"
     },
@@ -71,7 +71,8 @@
           "result": "\"As you like,\" says {foe}, and gets up, and tells the whole bar good night, by name, except you.",
           "next": "end:refused"
         }
-      ]
+      ],
+      "task": "ask {foe} why your bed is paid for"
     },
     "kind": {
       "act": 1,
@@ -119,7 +120,8 @@
         "days": 3,
         "next": "end:worse",
         "text": "The cakes have stopped. {foe}'s shutters are closed, and nobody has asked why."
-      }
+      },
+      "task": "hear what {friend} says about {foe}"
     },
     "wall": {
       "act": 2,
@@ -178,7 +180,8 @@
           "result": "You sit on the stones and eat it. It takes a while. Neither of you says that it's dry.",
           "next": "end:worse"
         }
-      ]
+      ],
+      "task": "see to {foe}'s wall"
     }
   },
   "endings": {
@@ -202,7 +205,22 @@
           "do": "mood",
           "by": 2
         }
-      ]
+      ],
+      "town": [
+        "Have you seen that wall? It doesn't go anywhere. My two want to live on it.",
+        "{foe}'s asleep up there again. In the sun. I went round."
+      ],
+      "mark": {
+        "at": "terraces",
+        "off": [
+          3.0,
+          -2.0
+        ],
+        "prop": "stone_stack",
+        "prompt": "Look at the bit of wall",
+        "title": "The Quits",
+        "look": "Four paces of it, quite straight, with a field on both sides. One stone near the end can be moved with a finger. Somebody has scratched into the top of it, small, so that you have to sit down to read it: STUPID PLACE FOR A WALL."
+      }
     },
     "said": {
       "title": "To the Well",
@@ -220,7 +238,22 @@
           "key": "owed.last",
           "value": "said"
         }
-      ]
+      ],
+      "town": [
+        "I had my shutter open. I wasn't listening. Every word, I heard.",
+        "So it was you, and you said so. Hm. I'd have kept quiet, me."
+      ],
+      "mark": {
+        "at": "green",
+        "off": [
+          4.0,
+          3.0
+        ],
+        "prop": "stool",
+        "prompt": "Look at the stool",
+        "title": "Where It Was Said",
+        "look": "Somebody has put a stool where you stood, facing the houses. It isn't meant kindly, or perhaps it is. A child is standing on it, telling the green that it was the cat."
+      }
     },
     "worse": {
       "title": "No More Cake",
@@ -242,8 +275,30 @@
           "do": "mood",
           "by": -1
         }
-      ]
+      ],
+      "town": [
+        "Good morning, {foe} says to you. Did you hear how? I'd sooner be spat at.",
+        "No cake today either? Pity. You might have thought of the rest of us."
+      ],
+      "mark": {
+        "at": "flagon",
+        "off": [
+          -3.0,
+          2.0
+        ],
+        "prop": "bench",
+        "prompt": "Look at the bench",
+        "title": "Very Smooth",
+        "look": "A heap of bark lies under the bench, peeled off in long strips, all one width. There's more of it than one stick would give."
+      }
     }
   },
-  "adapt": []
+  "adapt": [],
+  "hook": {
+    "call": "You! Your bed's paid for.",
+    "town": [
+      "{foe} asked me what you like to eat. I said I didn't know. It was written down, whatever I said next.",
+      "There's been a light at {foe}'s every night this week. It smells of honey."
+    ]
+  }
 }

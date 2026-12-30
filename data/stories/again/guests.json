@@ -6,7 +6,7 @@
     "family": "neighbour",
     "causes": [
       "feud",
-      "neighbour_at_war"
+      "their_war"
     ]
   },
   "summary": "A wedding is to end the quarrel of two houses, one here and one in {far}, and the guests are sitting on their trunks at the bridge and will not cross.",
@@ -90,7 +90,8 @@
           "result": "\"We've brought our own supper,\" says {aunt}.",
           "next": "end:refused"
         }
-      ]
+      ],
+      "task": "ask {aunt} why nobody crosses the bridge"
     },
     "missing": {
       "act": 2,
@@ -138,7 +139,8 @@
         "days": 2,
         "next": "end:home",
         "text": "They counted the guests at the feast. Fourteen, and a goose. By morning the trunks were gone from the inn."
-      }
+      },
+      "task": "hear what {aunt} won't say aloud"
     },
     "stones": {
       "act": 2,
@@ -177,7 +179,8 @@
           "result": "{bride} gives you the hat. \"So they've something to bury,\" says {bride}, and laughs, and then doesn't.",
           "next": "end:free"
         }
-      ]
+      ],
+      "task": "find {bride} among the stones"
     }
   },
   "endings": {
@@ -205,7 +208,22 @@
           "do": "price",
           "by": -300
         }
-      ]
+      ],
+      "town": [
+        "I was at that feast from the Tuesday. I couldn't tell you when it stopped being about them.",
+        "The horse was in the hall. In the hall! It was better behaved than some."
+      ],
+      "mark": {
+        "at": "bridge",
+        "off": [
+          2.5,
+          3.0
+        ],
+        "prop": "basket",
+        "prompt": "Look at the basket by the bridge",
+        "title": "For Whoever Waits",
+        "look": "A basket hangs at the near end of the bridge with a loaf in it, wrapped in a cloth. FOR ANYBODY WHO CAN'T CROSS WITHOUT, says a bit of wood. The loaf is today's. Somebody must be seeing to it."
+      }
     },
     "honest": {
       "title": "Said Before Supper",
@@ -227,7 +245,22 @@
           "do": "mood",
           "by": 1
         }
-      ]
+      ],
+      "town": [
+        "No wedding, but they let us have the pears. I've been to weddings where I got no pears.",
+        "Wool! Forty years of burning barns, and in the end it was about wool."
+      ],
+      "mark": {
+        "at": "hall",
+        "off": [
+          3.5,
+          1.5
+        ],
+        "prop": "ledger_desk",
+        "prompt": "Look at the paper on the desk",
+        "title": "Between the Fish and the Pears",
+        "look": "Eleven sheets on wool and tolls, with a ring on the third where a cup stood. At the bottom are two names, and between them, very small, somebody has drawn a horse going away."
+      }
     },
     "free": {
       "title": "Not Here Yet",
@@ -253,7 +286,22 @@
           "do": "price",
           "by": 300
         }
-      ]
+      ],
+      "town": [
+        "It's burning over there again. No, sit down. It's only a barn.",
+        "If I'd had a horse like that at that age, I'd not have been at my wedding either."
+      ],
+      "mark": {
+        "at": "bridge",
+        "off": [
+          2.5,
+          3.0
+        ],
+        "prop": "patrol_barrier",
+        "prompt": "Look at the pole",
+        "title": "Ours",
+        "look": "It's been painted since: red, white, and then the paint ran out. On the bare end somebody has cut a small hat."
+      }
     },
     "home": {
       "title": "Fourteen, and a Goose",
@@ -279,8 +327,30 @@
           "do": "price",
           "by": 400
         }
-      ]
+      ],
+      "town": [
+        "They counted them! At the table! I'd have counted afterwards.",
+        "It bit me. The goose. I said, you're a guest here, and it bit me again."
+      ],
+      "mark": {
+        "at": "bridge",
+        "off": [
+          3.0,
+          3.0
+        ],
+        "prop": "crate",
+        "prompt": "Look at the trunk",
+        "title": "The Fifteenth",
+        "look": "One trunk has been left behind. It isn't locked. There's a wedding shirt in it, folded with great care, and on top of that a horse-brush, and it's the brush that has been used."
+      }
     }
   },
-  "adapt": []
+  "adapt": [],
+  "hook": {
+    "call": "Do you people have bread?",
+    "town": [
+      "Fourteen of them, on trunks. I waved. They all looked at the one with the goose, and then they waved.",
+      "It's to be a wedding, and then no more barns. My uncle lost three. He says he'll believe it when he smells it."
+    ]
+  }
 }

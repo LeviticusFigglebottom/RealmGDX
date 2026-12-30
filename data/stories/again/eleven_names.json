@@ -86,7 +86,8 @@
           "result": "\"No,\" says {servant}. \"I didn't, either.\"",
           "next": "end:refused"
         }
-      ]
+      ],
+      "task": "hear what {servant} can't burn"
     },
     "offer": {
       "act": 1,
@@ -133,7 +134,8 @@
         "days": 2,
         "next": "seat",
         "text": "{heir} has heard about a letter. You're asked to come to the hall, by two people with spears, very politely."
-      }
+      },
+      "task": "hear what {rival} would pay for the letter"
     },
     "seat": {
       "act": 2,
@@ -193,7 +195,8 @@
             }
           ]
         }
-      ]
+      ],
+      "task": "take {late}'s letter to {heir}"
     },
     "door": {
       "act": 2,
@@ -221,7 +224,8 @@
           "result": "{last} puts it under the leg of the table, where it's been wanting something for years, and tries it. The table stands quite still.",
           "next": "end:carried"
         }
-      ]
+      ],
+      "task": "tell {last} what {late} wrote"
     }
   },
   "endings": {
@@ -249,7 +253,22 @@
           "do": "renown",
           "by": 1
         }
-      ]
+      ],
+      "town": [
+        "Eleven, there were. I've been going through my own family, to see who's not here.",
+        "{last} had the door open today! Wide open. You could see the kettle."
+      ],
+      "mark": {
+        "at": "cottage",
+        "off": [
+          2.5,
+          1.5
+        ],
+        "prop": "stool",
+        "prompt": "Look at the chair by the door",
+        "title": "Somebody Else's Name",
+        "look": "A kitchen chair, put out in the sun. On the seat lies a cushion that has been made for it, not very well, by somebody who has servants for that sort of thing. The crown is on it, upside down."
+      }
     },
     "kind_lie": {
       "title": "The Chair",
@@ -267,7 +286,22 @@
           "key": "eleven.last",
           "value": "kind_lie"
         }
-      ]
+      ],
+      "town": [
+        "Have you seen {heir} lately? Sits up like a candle. Something was in that letter.",
+        "The stool's gone from the hall. I asked for it. It's a good stool."
+      ],
+      "mark": {
+        "at": "hall",
+        "off": [
+          -3.0,
+          2.0
+        ],
+        "prop": "stool",
+        "prompt": "Look at the stool",
+        "title": "The Worn One",
+        "look": "It's been put out by the wall with the brooms. The seat is worn hollow, in the shape of one person, over a good many years. It looks more comfortable than a chair."
+      }
     },
     "sold": {
       "title": "In That Direction",
@@ -289,7 +323,22 @@
           "do": "mood",
           "by": -3
         }
-      ]
+      ],
+      "town": [
+        "Thirty names, I heard. My neighbour's on it. He says he isn't, but he would.",
+        "I served {late} for nine years. I never saw anything. I've been asked twice today what I never saw."
+      ],
+      "mark": {
+        "at": "flagon",
+        "off": [
+          3.0,
+          2.5
+        ],
+        "prop": "tax_notice",
+        "prompt": "Look at the list",
+        "title": "And Others",
+        "look": "Somebody has nailed up a copy. Eleven names in one hand, and then more, in others, in ink and in charcoal, as far down as a child can reach. The last one says: AND MY DOG."
+      }
     },
     "ash": {
       "title": "Ash",
@@ -307,8 +356,30 @@
           "key": "eleven.last",
           "value": "ash"
         }
-      ]
+      ],
+      "town": [
+        "There was a smell of burnt paper round the hall, and nobody's cooking anything.",
+        "{servant} was sitting on my step at noon. I said, no fires today? It was the wrong thing to say."
+      ],
+      "mark": {
+        "at": "hall",
+        "off": [
+          2.5,
+          2.5
+        ],
+        "prop": "pail",
+        "prompt": "Look at the ash pail",
+        "title": "The Last of It",
+        "look": "Cold ash, and on top of it a corner of paper as big as a thumbnail, brown at the edges. There's one letter on it. It could be the beginning of anybody."
+      }
     }
   },
-  "adapt": []
+  "adapt": [],
+  "hook": {
+    "call": "Can you keep a spoon?",
+    "town": [
+      "They're mending the old desk up at the hall. There's a drawer in it that was never opened, all these years.",
+      "{servant} came out of the hall with a face like a wet week, and asked me whether paper keeps."
+    ]
+  }
 }

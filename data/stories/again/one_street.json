@@ -5,7 +5,7 @@
   "season": {
     "family": "town",
     "causes": [
-      "bread_short"
+      "food_short"
     ]
   },
   "summary": "The baker has flour for one street for a week, or for the whole town till the day after tomorrow, and would like somebody else to say which.",
@@ -83,7 +83,8 @@
           "result": "\"Yes,\" says {baker}. \"That's what I was afraid of.\"",
           "next": "end:refused"
         }
-      ]
+      ],
+      "task": "ask {baker} about the last six sacks"
     },
     "queue": {
       "act": 1,
@@ -137,7 +138,8 @@
             "fair": 1
           }
         }
-      ]
+      ],
+      "task": "hand out the bread with {elder} looking on"
     },
     "crowd": {
       "act": 1,
@@ -183,7 +185,8 @@
             }
           ]
         }
-      ]
+      ],
+      "task": "hand out the thin bread, and mind {elder}"
     },
     "night": {
       "act": 2,
@@ -230,7 +233,8 @@
         "days": 2,
         "next": "end:barred",
         "text": "Somebody got in at the back of the bakehouse. {baker} has barred the door, and bakes for whoever knocks in a certain way."
-      }
+      },
+      "task": "see what {thief} is doing in the bakehouse"
     }
   },
   "endings": {
@@ -254,7 +258,22 @@
           "do": "mood",
           "by": 3
         }
-      ]
+      ],
+      "town": [
+        "{thief}? Bakes, now. I had one of the first ones. You could have shod a horse with it. They're better now.",
+        "There's somebody new at the bakehouse. Comes with a girl. She counts the sacks, and she's never wrong."
+      ],
+      "mark": {
+        "at": "granary",
+        "off": [
+          -2.0,
+          2.5
+        ],
+        "prop": "sack",
+        "prompt": "Look at the sack by the bakehouse",
+        "title": "Hers",
+        "look": "A flour sack with a dent in it the size of a sleeping child. Somebody has sewn a button on it, for no reason, or for company."
+      }
     },
     "thin": {
       "title": "Mice",
@@ -276,7 +295,22 @@
           "do": "mood",
           "by": 1
         }
-      ]
+      ],
+      "town": [
+        "I found a stone in mine. I was quite glad of it. It was something to chew.",
+        "Mice, says {baker}. I've had mice. They don't tie the sack up again."
+      ],
+      "mark": {
+        "at": "granary",
+        "off": [
+          -2.0,
+          2.5
+        ],
+        "prop": "pail",
+        "prompt": "Look at the saucer on the step",
+        "title": "Washed",
+        "look": "A saucer, quite clean, upside down on the bakehouse step, to dry. Beside it lies a button. Mice have never been known to pay."
+      }
     },
     "barred": {
       "title": "A Certain Knock",
@@ -302,8 +336,30 @@
           "do": "price",
           "by": 400
         }
-      ]
+      ],
+      "town": [
+        "Two, and then one. Everybody knew it. Nobody told anybody. That's what I can't get over.",
+        "I had bread that week. I'm only saying it because you'll hear it anyway."
+      ],
+      "mark": {
+        "at": "granary",
+        "off": [
+          -2.0,
+          2.5
+        ],
+        "prop": "patrol_barrier",
+        "prompt": "Look at the bar",
+        "title": "Two, and Then One",
+        "look": "The bar has been taken down and leaned on the wall. The door behind it is worn pale in one place, at the height of a knuckle, and lower down there's a second place, at the height of a small one."
+      }
     }
   },
-  "adapt": []
+  "adapt": [],
+  "hook": {
+    "call": "Can you count to six?",
+    "town": [
+      "{baker} walked past me with both hands in a sack that was empty. I said good morning. I don't think it was heard.",
+      "There's no smell from the bakehouse. You don't notice a smell like that until it's gone."
+    ]
+  }
 }

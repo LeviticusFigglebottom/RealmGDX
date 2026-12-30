@@ -1,11 +1,11 @@
 # The second month's first four matters (words: MQ; engine: PR). NOT READ BY THE GAME YET.
 
-In PR's form of 30 December 13:25 UTC (`season` {family, causes}, `own:who`, `{cause}`); they go to `../lines/` when the engine reads them.
-| File | Family | Hangs on | It needs of the engine |
+They stand in the engine's form of 30 December 17:35 UTC and pass `StoryEngine.validate_line` (short) but for what the engine brings with it: the role rules `cause:who` and `ruler_before`, the words `{cause}` and `{far}`. They go to `../lines/` when it reads them.
+| File | Family | Causes | |
 | --- | --- | --- | --- |
-| `owed` | own | somebody he crossed, met twice | `{cause}` is his deed in one sentence, said to him: "You swore the strip by the wall was somebody else's." |
-| `eleven_names` | court | an old ruler, one without an heir, or a long reign: true in nearly every world | the role rule `ruler_before`: who ruled before this one, out of the history; else a figure |
-| `guests` | neighbour | a feud between houses, a neighbour at war | `{far}`: the nearest other realm's or town's name |
-| `one_street` | town | bread for less than thirty days | nothing new |
+| `owed` | own | `own_lost` | `{cause}` is his deed in one sentence, said to him: "You swore the strip by the wall was somebody else's." |
+| `eleven_names` | court | `old_ruler`, `heirless`, `long_reign` | `ruler_before`: who ruled before this one |
+| `guests` | neighbour | `feud`, `their_war` | `{far}`: the cause's own place, else the nearest town of another realm |
+| `one_street` | town | `food_short` | |
 **One thing the stories lack:** a choice with `hands` {at, n, model, prompt, why, begin, steps}, work done by the key before the choice is through, as the villages' ways have (`HamletBook.hands`, `ValleyHamlets._work`). Until then its words may pass on the card.
-`town` (what is said in the streets) and the second theme's words follow when the shapes stand.
+The second theme's words lie in `data/themes/prehistoric/stories/again/`.
