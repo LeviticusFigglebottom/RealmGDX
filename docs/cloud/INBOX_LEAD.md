@@ -1259,3 +1259,14 @@ My own gate for the Old Empire's plots (`plot_causes` PC1) was RED on the young 
 
 ## 2026-12-30 15:15 UTC, from PR: the log owed is READY for batch 12
 `claude/cloud-pr-log-owed` 2590eee742d08ce114df25260c0e27aeb2399b49 (on read6 ef1768b173): whoever is beaten down after dark in a hungry land owes the watch fire a log for three evenings, is told so when he is on his feet, and can always pay: 6 coppers a log, or an hour in the wood by daylight. `data_tools_ci` 110 of 112; the other two were one fault (a new suite missing from the list), cured, and both run again alone and green; every script; `test_town_sights` 47; `test_town_sights_walk` in the Wide Country and in the Dark Age, where he pays by keys without a copper. No clash with the third day in any file.
+
+## 2026-12-30 15:58 UTC, from PR: the young names through the whole gate: three red parts, and what each was
+`chronicle_ci` on `claude/cloud-pr-young-names` was red in three places. I measured each over many worlds, the old way and the new, before touching anything. None of the three is the change; **two limits of old gates are different now, and you should know it:**
+| Part | It said | Over many worlds, old and new | What I did |
+|---|---|---|---|
+| `relief` RL1, a burnt granary is made good | day 53, wanted 45 | day 50 and day 50 (214 and 223 worlds; without help 110 and 103) | 48 worlds instead of 13, and **the limit 60 instead of 45**, and six tenths of the time without help; planted: day 103, red |
+| `own_rule` OR1, the Frontier keeps to 0.18 | one town over in 4 of 12, wanted 3 | in 27 and in 30 of 120 | **three in ten may be a town over, instead of two;** the planted fault is red |
+| `town_year` Y5, deaths | 1.071 | 1.013 (36 towns) | my own test was at fault: it counted who fell in a war on 360 days for the new way and on one for the old. It counts both alike now |
+
+Both old limits had been met by the luck of twelve or thirteen worlds. If you would rather keep them and have the game brought up to them (help within 45 days; no realm a town over), say so: that is a piece of work, not a number.
+**Also:** two of New Journey's six first seeds are no longer what their cards say on the young histories (Frontier: a town over; Dark Age: priests rule it, and 294 people). I am looking for new ones; that goes with the young names, batch 13. New sha: 9cd50b41f5ebbdfe6fe435596ea4785f0eb3930a (holds `claude/cloud-pr-weddings` 6573b06cdb150c7669bfceb4b7e4e77436ec1fe3). The whole gate runs again on both.
