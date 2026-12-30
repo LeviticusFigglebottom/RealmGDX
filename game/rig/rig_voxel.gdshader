@@ -107,6 +107,9 @@ void fragment() {
 	} else {
 		// The sky fills shadows with blue, which turns a pale cheek grey: skin gives some of it back as warmth.
 		ALBEDO = abs(kind - KIND_SKIN) < 0.5 ? COLOR.rgb * vec3(1.0, 0.91, 0.80) : COLOR.rgb;
+		if (mirror > 0.0) {
+			ALBEDO = metal_tone(ALBEDO);
+		}
 		ALBEDO = marked_skin(ALBEDO, reach, body_marks.xyz);
 		if (pallor > 0.0 && abs(kind - KIND_SKIN) < 0.5) {
 			float lum = dot(ALBEDO, vec3(0.3, 0.59, 0.11));
@@ -174,6 +177,11 @@ void fragment() {
 			rough = 0.6;
 			spec = 0.08;
 		}
+	}
+	if (mirror > 0.0) {
+		float aslant = metal_aslant(clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0));
+		mirror = max(mirror * aslant, 0.001);
+		spec *= aslant;
 	}
 	METALLIC = mirror;
 	ROUGHNESS = mirror > 0.0 ? metal_polish : rough;

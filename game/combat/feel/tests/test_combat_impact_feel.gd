@@ -338,7 +338,12 @@ func _run() -> void:
 	vfx.clear_all()
 	var n_imp := vfx.spawn_impact(Vector3(0, 1, -4), Vector3.UP, "sparks", cls["sparks"], 1.0, Vector3.ZERO, {}, "w_a")
 	var n_hb := vfx.spawn_heavy_burst(Vector3(0, 1, -4), Vector3.UP, cls["sparks"], float(f_rip.vfx.burst), "w_b")
-	var n_gr := vfx.spawn_ground_ring(Vector3(0, 0, -4), 0.85, Color("#a8987c"), 12, 0.5, 3.0, "w_c")
+	var n_gr := vfx.spawn_ground_ring(Vector3(0, 0, -4), 0.85, Color("#a8987c"), 30, 0.5, float((CombatImpactFeel.doc().vfx.ground_ring as Dictionary).size_vox), "w_c")
+	var grain := 0.0
+	for c: Dictionary in vfx._cubes:
+		if bool(c.get("matter", false)):
+			grain = maxf(grain, float(c["size"]) if bool(c.get("fine", false)) else 1.0)
+	_gate("FEEL-16b", grain > 0.0 and grain <= 0.02, "The dust at his feet is grains, not blocks", "%.3f m" % grain)
 	var n_none := vfx.spawn_heavy_burst(Vector3(0, 1, -4), Vector3.UP, cls["sparks"], float(f_lt.vfx.burst), "w_d")
 	vfx.clear_all()
 	var before_c := vfx.live_cube_count()
@@ -346,12 +351,24 @@ func _run() -> void:
 		"spark_pos": Vector3(0, 1, -3)}, {"archetype": "arming_sword", "riposte": false, "heavy": true, "dir": Vector3.FORWARD})
 	var hook_cubes := vfx.live_cube_count() - before_c
 	_gate("FEEL-16", float(f_rip.vfx.burst) > float(f_hvy.vfx.burst) and float(f_hvy.vfx.burst) > 1.0 and float(f_lt.vfx.burst) == 1.0
-			and n_hb > n_imp and n_hb <= CombatFeedbackVfx.MAX_HEAVY_CUBES and n_gr == 12 and n_none == 0
+			and n_hb > n_imp and n_hb <= CombatFeedbackVfx.MAX_HEAVY_CUBES and n_gr == 30 and n_none == 0
 			and (cues_of.call(f_hvy) as Array).has(heavy_cue) and (cues_of.call(f_rip) as Array).has(heavy_cue) and not (cues_of.call(f_lt) as Array).has(heavy_cue)
 			and hook_cubes > n_imp + 12,
 		"Heavy blows and ripostes: a second, larger burst, a ground dust ring on a hard knockback, and a deeper audio layer; a light blow has none",
 		"burst riposte %.2f heavy %.2f light %.2f; cubes impact %d, heavy burst %d, ground ring %d; heavy hook spawned %d" % [
 			float(f_rip.vfx.burst), float(f_hvy.vfx.burst), float(f_lt.vfx.burst), n_imp, n_hb, n_gr, hook_cubes])
+	# Sparks are metal on metal: a fist or a club on mail raises dust, and dust lies in the place's light.
+	var by := {}
+	for w: Array in [["unarmed", ""], ["club", "wpn.blunt.club"], ["arming_sword", ""]]:
+		vfx.clear_all()
+		hooks.on_player_hit({"hit": true, "target_id": "mail_" + String(w[0]), "damage": 10.0, "max_hp": 100.0, "hp": 60.0, "impact_material": "mail",
+			"spark_pos": Vector3(0, 1, -3)}, {"archetype": w[0], "weapon_id": w[1], "dir": Vector3.FORWARD})
+		var glows := 0
+		for c: Dictionary in vfx._cubes:
+			glows += 0 if bool(c.get("matter", false)) else 1
+		by[w[0]] = [glows, vfx._cubes.size()]
+	_gate("FEEL-17", int(by.unarmed[0]) == 0 and int(by.unarmed[1]) > 0 and int(by.club[0]) == 0 and int(by.club[1]) > 0 and int(by.arming_sword[0]) >= 3,
+		"On mail steel strikes sparks, a fist and a club raise dust that does not glow", str(by))
 	# Round two: caught mid-swing. A blow on the hero while his own attack runs does more and feels heavier.
 	var hero := FakeHero.new()
 	var m_idle := EncounterTuning.counter_mult(hero)

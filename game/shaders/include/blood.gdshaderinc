@@ -35,6 +35,19 @@ vec3 bloodied(vec3 c, float how, vec3 look) {
 	return how > 1.5 ? look * 0.38 : mix(c, look, 0.92 * min(how, 1.0));
 }
 
+// Steel under a noon sun. Its ramps are painted as light as white cloth, and a flat blade lit by sun and sky together went
+// to pure white: the bright shades are drawn in, the dark ones stay, and the hue with them.
+vec3 metal_tone(vec3 c) {
+	float l = dot(c, vec3(0.3, 0.59, 0.11));
+	return l > 0.25 ? c * (0.25 + (l - 0.25) * 0.25) / l : c;
+}
+
+// How much of a mirror metal still is, seen so far aslant (`ndv`: how squarely the eye meets it). A flat blade held out before
+// the eye mirrors the whole bright horizon from end to end, and no colour of its own is left.
+float metal_aslant(float ndv) {
+	return mix(0.12, 1.0, smoothstep(0.25, 0.85, ndv));
+}
+
 // The same on steel. `how` is how thick it lies: a thin smear lets the metal through and stains it, a thick clot is nearly black.
 vec3 bloodied_steel(vec3 c, float how, vec3 look) {
 	vec3 film = c * mix(vec3(1.0), look / max(look.r, 0.001), 0.8) * 0.42;

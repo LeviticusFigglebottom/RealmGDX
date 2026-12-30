@@ -437,8 +437,15 @@ func _run() -> void:
 	_hold_key(&"sprint", true)
 	var top0 := 0.0
 	var speed0 := 1.0
-	for _f in 300:
+	var stood := 0
+	for _f in 900:                            # riding is told by the 25 m: until he has 30, round whatever stops her
 		await physics_frame
+		if float(hk.get(&"ridden_m")) > m0 + 30.0:
+			break
+		stood = stood + 1 if _f > 60 and hb.speed < 1.0 else 0
+		if stood > 20:
+			stood = 0
+			v.player_ctrl.cam_yaw += 1.0
 		top0 = maxf(top0, hb.speed)
 		if vm.is_mounted(slot):
 			speed0 = hb.rider_speed
@@ -446,7 +453,7 @@ func _run() -> void:
 	_hold_key(&"move_forward", false)
 	await _frames(60)
 	var dx1 := b.xp(slot, "riding")
-	_gate("FIN3", saddled and mounted and float(hk.get(&"ridden_m")) > m0 + 20.0 and dx1 > dx0,
+	_gate("FIN3", saddled and mounted and float(hk.get(&"ridden_m")) > m0 + 25.0 and dx1 > dx0,
 		"mounted with the interact key, forward and sprint held: the metres ridden raise riding (riding:ride)",
 		"saddled=%s mounted=%s ridden %.1f -> %.1f m, top %.2f m/s, xp %.2f -> %.2f" % [str(saddled), str(mounted), m0, float(hk.get(&"ridden_m")), top0, dx0, dx1])
 	await _press(&"interact")                 # down from the saddle

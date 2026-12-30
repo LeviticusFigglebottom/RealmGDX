@@ -93,9 +93,13 @@ func _run() -> void:
 		_ok("DW3", good == "" and _beside(purse, body, was) != "", "his purse lies beside him", "%s; planted: %s" % [good, _beside(purse, body, was)])
 	lv._on_loot_dropped({"archetype": "arming_sword", "material_tier": "steel"})
 	var own := ""
-	for l: String in lv.hud._status_toast_lbl.text.split("\n"):      # (other news may stand above it by now)
-		if l.begins_with("You let the"):
-			own = l
+	for _k in 600:                                    # (the news waits its turn behind what is being read)
+		for l: String in lv.hud._status_toast_lbl.text.split("\n"):
+			if l.begins_with("You let the"):
+				own = l
+		if own != "":
+			break
+		await physics_frame
 	_ok("DW2", own.begins_with("You let the steel arming sword fall. Press ") and own.ends_with(" to take it up."), "the hero's own weapon is told as his, with its key", own)
 	lv.prepare_for_teardown()
 	root.remove_child(lv)

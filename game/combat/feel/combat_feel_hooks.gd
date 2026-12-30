@@ -120,6 +120,10 @@ func on_player_hit(hit_info: Dictionary, ctx: Dictionary = {}) -> Dictionary:
 		"hit_stop_scale": _hit_stop_scale(),
 	}
 	var feel := CombatImpactFeel.resolve(ev)
+	var soft: Array = (CombatImpactFeel.doc().get("vfx", {}) as Dictionary).get("not_metal", [])
+	if (source == "spell_bolt" or arch in soft or String(ctx.get("weapon_id", "")) in soft) and String((feel.vfx as Dictionary).get("class", "")) == "sparks":
+		feel.vfx = (feel.vfx as Dictionary).duplicate()
+		(feel.vfx as Dictionary)["class"] = "dust"
 	var tid := String(hit_info.get("target_id", ""))
 	var at: Vector3 = hit_info.get("spark_pos", Vector3.ZERO)
 	var dir: Vector3 = ctx.get("dir", hit_info.get("hit_dir", Vector3.FORWARD))
@@ -378,7 +382,7 @@ func _spawn_vfx(feel: Dictionary, at: Vector3, tid: String, swing_dir: Vector3) 
 	if float(feel.get("knock_m", 0.0)) >= float(gr.get("min_knock_m", INF)) and vfx.has_method(&"spawn_ground_ring"):
 		var row: Dictionary = _rows_by_id.get(tid, {})
 		var feet: Vector3 = row.get("feet", row.get("pos", at - Vector3(0.0, 1.0, 0.0)))
-		vfx.call("spawn_ground_ring", feet, float(gr.get("radius_m", 0.85)), Color.html(String(gr.get("color", "#a8987c"))),
+		vfx.call("spawn_ground_ring", feet, float(gr.get("radius_m", 0.85)), _ground_colour(feet, Color.html(String(gr.get("color", "#7f735c")))),
 			int(gr.get("cubes", 12)), float(gr.get("life_s", 0.5)), float(gr.get("size_vox", 3.0)), src)
 	var ring := String(v.get("ring", ""))
 	if ring != "" and cls == "sparks":
@@ -547,3 +551,11 @@ func _step_knocks(dt: float) -> void:
 		if float(k.left) > 0.001:
 			kept.append(k)
 	_knocks = kept
+
+
+## What the ground at `feet` is coloured there, a little lighter for being dust; `or_else` where the valley does not know it.
+func _ground_colour(feet: Vector3, or_else: Color) -> Color:
+	var world := host.get(&"world") as ValleyWorld if host != null else null
+	if world == null or world.in_dungeon(feet) or world.region == null or world.region.look == null:
+		return or_else
+	return world.region.look.ground_colour(feet.x, feet.y, feet.z, world.ground_mat_at(feet.x, feet.z) * 4 + 1, false, false).lightened(0.06)
