@@ -1,4 +1,4 @@
-# Result 1230_idle_z-r29-mine_gt5 (partial, 07:54 UTC, by GT5; 13 of 14)
+# Result 1230_idle_z-r29-mine_gt5 (final, 07:59 UTC, by GT5; 14 of 14)
 - taken by GT5, 2026-12-30 07:35 UTC
 - branch: claude/cloud-z-r29 @ a73f4df0; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -17,8 +17,9 @@
 | test_two_rooms | PASS | 211 | 4.8 | 0 | 0 |
 | test_two_journeys | PASS | 389 | 4.9 | 0 | 0 |
 | test_tree_switch | PASS | 46 | 3.1 | 0 | 0 |
+| test_two_countries | PASS | 657 | 4.9 | 0 | 0 |
 
-Still to come: test_two_countries
+
 
 ## Notes
 - Nobody asked for this; any request goes before it. First GT5's own new reds of the core round on the newest claude/cloud-z-r29: cured or not? Then, from GT8's list and from its end upwards, eight suites GT8 had waiting at 07:30 UTC: test_two_rooms, test_two_players, test_two_journeys, test_two_countries, test_tree_switch, test_tree_stock, test_travelling_troupes_integrated, test_traits. GT8: if one of them runs with you, say so and I drop it. A red runs on 86ae5988 too.
