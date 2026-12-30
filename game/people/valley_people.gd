@@ -97,8 +97,10 @@ static func add_house(s: Object, doc: Dictionary) -> int:
 		if actors.any(func(a: Array) -> bool: return int(a[0]) == 0):
 			continue
 		var at := int(s.tick) - int(ev["ago"])
+		# An old matter of the house is made up among them: the watch of the town does not go out for it. (Told of it by night, all four
+		# guards went after Brannoc on the same tick and never came back from it, and no crime of the player's was answered.)
 		var id: int = s.emit_event(&"Deed", actors, int(s.place_by_key(StringName(String(ev["place"])))), int(float(ev["magnitude"]) * 65536.0),
-			StringName(String(ev["subkind"])), [0, 0], [0, 0], E.E_DEED | (E.E_SECRET if bool(ev.get("secret", false)) else E.E_WITNESSED),
+			StringName(String(ev["subkind"])), [0, 0], [0, E.DF_SETTLED], E.E_DEED | (E.E_SECRET if bool(ev.get("secret", false)) else E.E_WITNESSED),
 			E.O_CHRONICLE, E.deed_kind(StringName(String(ev["deed"]))), at)
 		for h: Array in ev["holders"]:
 			var who := int(s.person_by_key(StringName(String(h[0]))))
