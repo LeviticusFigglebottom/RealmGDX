@@ -160,6 +160,7 @@ static var steps_ask := true  # _step_up takes only ground he can stand on (test
 static var bank_asks := true   # ... but the side of a low bank is a step all the same (tests set it false: he stood before two dungeon mouths in twelve)
 const BANK_M := 1.15           # so high a bank's side may be ...
 const BANK_REACH_M := 1.5      # ... and so far off its top
+static var others_ask := true  # ... and so does he who is no player (tests set it false: he leapt his way up a cleft)
 var ground_steps := 0         # how many times _step_up climbed from the floor (MAX_STEP branch)
 var wall_steps := 0           # cloud SK act: of those, how many only the climber could make
 var air_steps := 0            # how many times it mantled from the air (AIR_STEP branch)
@@ -1676,6 +1677,11 @@ func _step_up(before: Vector3, want: Vector3, dt: float, was_floor: bool) -> voi
 			global_position = was
 			continue
 		if player and landed and steps_ask and not _could_stand(kc, flat.normalized()):
+			global_position = was
+			continue
+		# Everybody else keeps the reference step (above), but he too wants ground under the foot he sets: a leap against a wall came
+		# down on nothing, or on a face nobody stands on, and the next one began there. So he went up a cleft of 66 degrees.
+		if not player and others_ask and (not landed and not was_floor or landed and not _could_stand(kc, flat.normalized())):
 			global_position = was
 			continue
 		if rise > 0.0:
