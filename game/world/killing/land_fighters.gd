@@ -194,13 +194,13 @@ func _in_hall(_at: Vector3) -> bool:
 	return false
 
 
-func _lifted_against(a: ValleyResidents.Agent, r: Dictionary, sure: bool) -> void:
+func _lifted_against(a: ValleyResidents.Agent, r: Dictionary, sure: bool, with := "", deadly := true) -> void:
 	if String(r["f"]["state"]) == "floored" and not TownDead.young(a.age) and dead.needed_by(a.key) == "":
 		var why := needed(a)
-		if why != "" and valley().fight_archetype(0) != "unarmed":
+		if why != "" and (deadly if with != "" else valley().fight_archetype(0) != "unarmed"):
 			_gets_away(a, r)
 			return
-	super._lifted_against(a, r, sure)
+	super._lifted_against(a, r, sure, with, deadly)
 
 
 ## Whom the world cannot do without yet: one of the Chronicle's own people, whose life and death are its to tell.

@@ -9,9 +9,14 @@ extends "res://tests/playtest3/test_town_dead.gd"
 ##   KH6  a friend of the dead who is no fighter kneels by them
 ##   KH8  a watchman who is struck, or lies on the floor, is not the one the cry goes to
 ##        On the open floor also when it took so long that all of them were back at their day; PLANTED: who is back at his day was never there
+##   KH9  whoever is dead calls nobody any more: from his death on no line of his comes to the screen, though the screen was busy when he
+##        cried; PLANTED: his cry waits its turn like any line
+##   KH11 what somebody cries while they live is heard, at once
+##   KH10 fog over the valley hides him from nobody who stands in the hall with him; PLANTED: it goes through the walls
 ##   KH4  a youth struck down there does not die
 ## Run: "$GODOT" --headless --path game --script res://tests/playtest3/test_killing_in_the_hall.gd
 
+const HudT := preload("res://scenes/valley/valley_hud.gd")
 const HEARS_M := 12.0
 var _c := Vector3.ZERO
 var _od := Vector3.ZERO
@@ -61,9 +66,13 @@ func _run() -> void:
 	tf.planted_forgets = true
 	await _one("planted: they forget")
 	tf.planted_forgets = false
+	for late: bool in [false, true]:
+		await _back()
+		await _calls_no_more(late)
 	await _back()
 	await _one("planted: her quirk")
 	await _back()
+	_fog_within()
 	await _youth()
 	LJ.finish(self, j)
 	print("KILLING IN THE HALL: %d failed" % fails)
@@ -229,7 +238,7 @@ func _one(where: String) -> void:
 	ok("KH3", cups.is_empty(), "nobody fights, runs or stands by with a tankard in the hand", cups)
 
 
-## KH9: one is struck down in the full hall and the others run: at the door they go one behind the other, and all get out.
+## KH12: one is struck down in the full hall and the others run: at the door they go one behind the other, and all get out.
 func _one_door(planted: bool) -> void:
 	TownFighters.planted_through_each_other = planted
 	var a: ValleyResidents.Agent = null
@@ -237,7 +246,7 @@ func _one_door(planted: bool) -> void:
 		if a == null and not tf._is_guard(x) and x.key != "marta_quillfeather":
 			a = x
 	if a == null or not await _fell(a):
-		ok("KH9", false, "struck down")
+		ok("KH12", false, "struck down")
 		return
 	var were := {}                     # pairs who have stood clear of each other once: two on one bench begin nearer
 	var nearest := INF
@@ -268,10 +277,83 @@ func _one_door(planted: bool) -> void:
 	var last: float = ran.values().max() if not ran.is_empty() else 0.0
 	var got := {"ran": ran.size(), "nearest_m": snappedf(nearest, 0.01), "who": who, "in_each_other_s": snappedf(inside_s, 0.1), "last_out_s": snappedf(last, 0.1)}
 	if planted:
-		ok("KH9", inside_s > 0.5, "PLANTED: they run through one another at the door", got)
+		ok("KH12", inside_s > 0.5, "PLANTED: they run through one another at the door", got)
 		return
-	ok("KH9", ran.size() >= 5 and inside_s < 0.15, "they run for the door and nobody is in the other", got)
-	ok("KH9", last < 12.0, "and all who run are out of the hall", got)
+	ok("KH12", ran.size() >= 5 and inside_s < 0.15, "they run for the door and nobody is in the other", got)
+	ok("KH12", last < 12.0, "and all who run are out of the hall", got)
+
+
+## Orin if he is there (QA's own evening), else whoever is. The screen has two lines to read when he is struck.
+func _calls_no_more(late: bool) -> void:
+	var all := _grown()
+	if all.is_empty():
+		ok("KH9", false, "somebody grown is in the hall")
+		return
+	var a: ValleyResidents.Agent = all[0]
+	for x: ValleyResidents.Agent in all:
+		if x.key.begins_with("orin"):
+			a = x
+	v.hud.set_blade(false, 99.0)                         # HARNESS: another fight. In one and the same no line comes twice, and _back() loads the same
+	v.hud.forget_toasts()                                # evening again: he cries the very words he cried in the half before
+	HudT.planted_cry_waits = late
+	ValleyDeedsPresenter.planted_dead_wait = late
+	var name_ := String(tf._store().call(&"first_name", tf._pid(a))) + ": "
+	var seen: Array = []                       # [line, whether he lived when it came]
+	var look := func() -> void:
+		var lbl: Label = v.hud._status_toast_lbl
+		var now := lbl.text if v.hud._status_toast_timer > 0.0 else ""
+		if now.contains(name_) and (seen.is_empty() or seen[-1][0] != now):
+			seen.append([now, _lives(a.key)])
+		elif not now.contains(name_) and not seen.is_empty() and seen[-1][0] != "":
+			seen.append(["", true])
+	process_frame.connect(look)
+	var dp := v._deeds_presenter()
+	var down := await _fell(a)
+	await _answered()
+	dp._cries.clear()
+	dp.struck_townsman(a.key)                            # he cries
+	for i in 600:                                        # HARNESS: a fight in which an unread line always stands, so that a line that can wait does
+		v.hud.set_blade(true, 0.0)
+		if v.hud._status_toast_timer <= 0.0 or v.hud._toast_dur - v.hud._status_toast_timer >= HudT.TOAST_READ_S:
+			v.hud.show_toast("HARNESS %d: something has happened." % i)
+		await _physics(1)
+		if dp._cries.any(func(c: Array) -> bool: return int(c[0]) == tf._pid(a)):
+			break
+	await process_frame
+	await process_frame
+	var lived := not seen.is_empty() and seen.any(func(s: Array) -> bool: return bool(s[1]) and cried_of(dp).any(func(c: String) -> bool: return String(s[0]).contains(c)))
+	var cried := dp._cries.duplicate(true)
+	if not late:
+		ok("KH11", lived, "what somebody cries while they live is heard, at once", [seen, cried])
+	if down:
+		tf.dead.died(tf.row_of(a.key))                   # HARNESS: the last cut falls in the next moment
+	var waits_on := false                      # a moment after his death it still waits (four lines at most do; what his death sets off pushes it out within half a second)
+	for i in 1800:
+		await _physics(1)
+		v.player_actor.vitals.hp = v.player_actor.vitals.max_hp
+		if i == 5:
+			waits_on = v.hud._toasts_waiting.any(func(l: String) -> bool: return l.contains(name_))
+	process_frame.disconnect(look)
+	HudT.planted_cry_waits = false
+	ValleyDeedsPresenter.planted_dead_wait = false
+	var dead_calls := seen.filter(func(s: Array) -> bool: return String(s[0]) != "" and not bool(s[1]))
+	ok("KH9", down and not _lives(a.key) and not cried.is_empty() and (dead_calls.is_empty() and not waits_on) != late, "%s%s" % ["PLANTED: the dead call: " if late else "who is dead calls nobody: ", a.key], [down, _lives(a.key), cried, seen, waits_on, v.hud._toasts_waiting])
+
+
+func _fog_within() -> void:
+	var here := v.player_actor.global_position
+	for planted: bool in [false, true]:
+		WeWeatherLife.planted_fog_within = planted
+		var we := WeWeatherLife.on(v)
+		var was := we._eyes
+		we._eyes = 0.3                          # HARNESS: thick fog over the valley
+		var rows := v._deeds_presenter().observers(false, true).filter(func(o: Dictionary) -> bool: return _inside(o.pos as Vector3))
+		var out := v._deeds_presenter().observers(false, true).filter(func(o: Dictionary) -> bool: return not _inside(o.pos as Vector3))
+		we._eyes = was
+		var dim := rows.filter(func(o: Dictionary) -> bool: return float(o.get("sight", 1.0)) < 0.99).size()
+		ok("KH10", _inside(here) and not rows.is_empty() and (dim == rows.size() if planted else dim == 0) and out.all(func(o: Dictionary) -> bool: return float(o.get("sight", 1.0)) < 0.5),
+			"PLANTED: the fog goes through the walls" if planted else "the fog hides him from nobody in the hall with him, and from those outside it does", [dim, rows.size(), out.size()])
+	WeWeatherLife.planted_fog_within = false
 
 
 func _youth() -> void:
@@ -360,3 +442,7 @@ func _drawn_kneeling() -> void:
 		TownFighters.planted_kneels_walking = false
 		return
 	ok("KH6", false, "somebody is on their knees by the dead, to be looked at")
+
+
+static func cried_of(dp: ValleyDeedsPresenter) -> Array:
+	return dp._cries.map(func(c: Array) -> String: return String(c[1]))

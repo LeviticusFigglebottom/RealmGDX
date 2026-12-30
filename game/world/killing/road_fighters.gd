@@ -230,8 +230,8 @@ func _in_hall(_at: Vector3) -> bool:
 	return false
 
 
-func _lifted_against(a: ValleyResidents.Agent, r: Dictionary, sure: bool) -> void:
-	if String(r["f"]["state"]) == "floored" and not TownDead.young(a.age) and valley().fight_archetype(0) != "unarmed" and needed(a):
+func _lifted_against(a: ValleyResidents.Agent, r: Dictionary, sure: bool, with := "", deadly := true) -> void:
+	if String(r["f"]["state"]) == "floored" and not TownDead.young(a.age) and (deadly if with != "" else valley().fight_archetype(0) != "unarmed") and needed(a):
 		var f: Dictionary = r["f"]           # the blow that would have been their death finds them rolled aside
 		f["meant"] = false
 		(f["actor"] as EncounterActor).set(&"mortal", false)
@@ -240,7 +240,7 @@ func _lifted_against(a: ValleyResidents.Agent, r: Dictionary, sure: bool) -> voi
 		r["wounded"] = true
 		valley().hud.show_toast(ScreenWords.w("valley.land_dead.gets_away", {"name": a.speaker}))
 		return
-	super._lifted_against(a, r, sure)
+	super._lifted_against(a, r, sure, with, deadly)
 
 
 ## Does a story still need them: a matter of the wider world that they carry (WorldErrands), or something in his journal that names them?

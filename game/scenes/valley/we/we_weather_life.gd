@@ -68,6 +68,23 @@ static func on(valley: Object) -> WeWeatherLife:
 	return (d as AiDirector).weather_life if d is AiDirector and is_instance_valid(d) else null
 
 
+## The town's lit room `p` is in ("" out of doors): the Flagon's hall and the council's.
+static func room_of(valley: Object, p: Vector3) -> String:
+	if planted_fog_within or not valley is Node or not is_instance_valid(valley):
+		return ""
+	var w: Variant = valley.get(&"world")
+	if not w is Node or not is_instance_valid(w):
+		return ""
+	var land: Variant = (w as Node).get(&"landscape")
+	if land is Object and is_instance_valid(land) and (land as Object).has_method(&"in_tavern") and bool((land as Object).call(&"in_tavern", p)):
+		return "hall"
+	var council := CouncilRoom.of(w as Node)
+	return "council" if council != null and council.holds(p) else ""
+
+
+static var planted_fog_within := false      # tests only (test_killing_in_the_hall KH10): the fog goes through the walls
+
+
 func bind(p_director: AiDirector) -> void:
 	director = p_director
 	hamlet = HamletSky.new()
