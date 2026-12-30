@@ -3,6 +3,9 @@
 - **Taken by GT13, 12:25 UTC: test_db_posts, test_last_procession, test_last_procession_live, test_db_bots.** What is not named here is free.
 - **1 pass, 1 not, 2 to come**; SCRIPT ERROR lines: 0; runs with leaks or orphans at exit: 0
 
+
+- **test_db_posts PO7, one row:** the new line `rest/filled` in posts_text.json ("... and it fills your flasks: {items}.") uses the token `{items}`, which the test's list of known tokens does not have yet.
+
 Still to come: test_last_procession_live, test_db_bots
 
 | suite | commit | verdict | seconds | peak GB | jobs beside | SCRIPT ERROR |
