@@ -58,12 +58,12 @@ func _run() -> void:
 	_ok(with_barrow == 12 and twice.is_empty(), "SM1 the barrow stands in every one of twelve new worlds, no place twice (%d)" % with_barrow, str(twice))
 	_ok(stray.is_empty(), "SM2 none in a journey of an older number", str(stray))
 	# where no mouth leads to a barrow (a journey begun among other towns): behind another one, a crypt's first; the others stay away
-	var bare := RegionDesign.make_plan(1, [], 0, {})
-	var its := _rows(bare)
+	var towers := RegionDesign.make_plan(1, [], 0, {})
+	var its := _rows(towers)
 	for r: Array in its:
 		(r[0] as Dictionary)["poi"] = "ruined_tower"
 	(its[4][0] as Dictionary)["poi"] = "crypt"
-	SiteMade.choose(its, bare, 3)
+	SiteMade.choose(its, towers, 3)
 	var got2: Array = its.filter(func(r: Array) -> bool: return String((r[0] as Dictionary).get("preset", "")) != "").map(func(r: Array) -> String: return "%s %s" % [r[0].poi, r[0].preset])
 	_ok(got2.size() == 1 and String(got2[0]).contains("bearers_fire"), "SM1 and where no mouth leads to one it stands behind another", str(got2))
 
