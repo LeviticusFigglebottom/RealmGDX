@@ -18,6 +18,8 @@ Cure, tried here: `var g: PlayerGear = gear.gear`, and `chunks_of` taken over fr
 
 All five are what `test_every_script_loads` says on 3800ebd51c (RES_1229_230624_weapons-port2_gt12.md). Points 3 to 5 stay red there with .REPAIRED as far as they are not mended.
 
+**test_under_fire BI2 (.REPAIRED):** the sling stone's hit on the dead does 10 where the row wants 26 (crush x1.3); steel 10, silver 25 and the beast's 20 are as the row wants them. The stone does the same 10 as the steel arrow. I found no line in the game's combat or dungeon code that gives `sling_stone` its own damage type, so that part of the port is probably missing (read, not proved). test_under_fire was changed since 571fc06855.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | beside at start |
 |---|---|---|---|---|---|---|
 | test_brace.REPAIRED | 3800ebd5 | pass | 62 | 3.1 | 0 | 2 |
