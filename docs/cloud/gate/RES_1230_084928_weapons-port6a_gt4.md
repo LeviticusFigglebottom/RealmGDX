@@ -1,4 +1,4 @@
-# Result 1230_084928_weapons-port6a_gt4 (part, 09:41 UTC, 3 to come)
+# Result 1230_084928_weapons-port6a_gt4 (part, 09:42 UTC, 4 to come)
 - branch: claude/prod-weapons-port-1229; run on 185da893, a5859c32, a5859nok; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 7 pass, 7 not green; SCRIPT ERROR 1
 
@@ -10,7 +10,10 @@
 - **NF12 "and it is hot there"** is the port's own older red (GT12 on 3800ebd5, twice): twenty looks, none warm, though the flask struck (731 cells).
 
 **Red: test_shut_door, 22 of 29**, six of the seven rows of one kind: what stands before a door shut by hand does nothing with it. SD2 the man never opens it and never comes on, SD9 not back at his post, and nobody is roused, SD7 is another thing: with the door OPEN the key offers the door and not the snare 1.3 m off just behind it (with it shut the row is as wanted), SD4 the great beast never beats it down. The hero's own key works (SD1 all green), and so do SD3, SD5, SD6 and SD8. The same kind of picture was seen on bd29cdc5 on 23 December, before the lane's cures of that day; later shas of that day are green. **Not the merge's: the very same seven rows are red on 185da893, the port's tip before the join was taken in**, which also has none of the four new lines in place_danger.keeps. So the port itself lost it, somewhere between the green runs of 23 December and 185da893.
-**Suspect for the six, on trial now:** dungeon_bestiary.gd:515, the block "it waits a few steps back" (a5a94a2537, 24 December, from the cloud's dungeon lane). It returns true before `_along` and `_work_door` are reached, whenever the hero is within 3.8 m behind the shut door, also for one whose very way is to that door to open or beat it. Trial: `and not w.has("door")` added to that condition, in a copy of mine, nothing pushed.
+**Cause of the six, tried: one condition cures them, 28 of 29 then** (SD2 opens after 2.0 s and comes on, SD9 at his post after 2.4 s and the other roused, SD4 down after 5.1 s; only SD7 stays). It is dungeon_bestiary.gd:515, the block "it waits a few steps back" (a5a94a2537, 24 December, the cloud's dungeon lane). It returns true before `_along` and `_work_door` are reached whenever the hero is within 3.8 m behind the shut door, also for one whose very way is to that door to open it or beat it down. The line that cured it, in a copy of mine, nothing pushed:
+`if stands_back and walled and not w.has("door") and not bool(w.get("later", false)) and ...`
+test_db_by_the_door, which guards that waiting back, is running with the same line to see that nothing is lost.
+**test_site_break is green, 32 of 32** (SB9, red on 9bdfbfcab7, is cured). It takes 1162 s and 7.3 GB here; on 23 December it was 4 GB. Best run with little beside it.
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
@@ -90,4 +93,4 @@ test_shut_door with one condition more in dungeon_bestiary (trial), the failing 
 SUMMARY: 28/29 PASS, 1 FAIL
 ```
 
-To come: test_tree_felling, test_net_flask on 185da893, before the merge, test_net_flask, once more
+To come: test_tree_felling, test_net_flask on 185da893, before the merge, test_net_flask, once more, test_db_by_the_door with the same one condition (trial)
