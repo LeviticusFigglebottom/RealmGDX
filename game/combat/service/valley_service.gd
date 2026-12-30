@@ -1058,7 +1058,7 @@ func near_post() -> bool:
 	if a == null or not is_instance_valid(a) or _in_dungeon():
 		return false
 	var d := ValleyBattle._flat(a.global_position, post_pos())
-	return d <= float(ServiceTerms.sub("post").get("reach_m", 2.4)) and not ValleyKeyGate.yields(host, d)
+	return d <= float(ServiceTerms.sub("post").get("reach_m", 2.4)) and not ValleyKeyGate.yields(host, d, "", false, ValleyKeyGate.looks_at(host, post_pos()))
 
 
 func _sync_prompt() -> void:

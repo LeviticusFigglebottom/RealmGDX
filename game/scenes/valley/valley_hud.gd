@@ -969,7 +969,8 @@ static func _goal_on_ribbon(g: Dictionary, actor: Node3D) -> Dictionary:
 		return {}
 	var d := (g["pos"] as Vector3) - actor.global_position
 	var flat := Vector2(d.x, d.z).length()
-	return {"bearing": compass_bearing(d), "dist_m": flat, "level": 0 if absf(d.y) < maxf(LEVEL_M, flat * 0.25) else int(signf(d.y))}
+	return {"bearing": compass_bearing(d), "dist_m": flat, "level": 0 if absf(d.y) < maxf(LEVEL_M, flat * 0.25) else int(signf(d.y)),
+		"out": String(g.get("way", "")) == "out", "leads": bool(g.get("leads", false))}
 
 
 ## The restrained sign in the world: the compass's banner, small, over the goal while he is near and can see it.
@@ -1176,6 +1177,11 @@ func show_toast(msg: String, duration := 3.5, keep := false) -> void:
 		unread = false
 	if in_the_thick() and _said_in_fight.has(text) and not planted_fight_again:
 		return
+	if in_the_thick() and unread and _hint != "" and _status_toast_lbl.text == _hint and text != "" and text != _hint and not planted_hint_stays:
+		_said_in_fight.erase(_hint)
+		_toast_waits(_hint, true)
+		_status_toast_timer = 0.0
+		unread = false
 	if in_the_thick() and _status_toast_timer > 0.0 and text != "" and _status_toast_lbl.text != text and (unread or planted_old_first):
 		_toast_waits(text)                       # (what stands there and has been read gives way, as it does in peace)
 		return
@@ -1264,21 +1270,31 @@ func _hero_at_work() -> bool:
 	return (a as RigActor).fsm.state in [ActionFSM.State.WINDUP, ActionFSM.State.ACTIVE, ActionFSM.State.RECOVER, ActionFSM.State.BLOCK, ActionFSM.State.SHOVE, ActionFSM.State.HITSTUN, ActionFSM.State.STAGGER]
 
 
+const ONE_MOMENT_S := 1.5
+var _waits_t := 0.0                          # the notices' own clock, and since when each waits
+var _waits_since := {}
+static var planted_old_first := false        # tests only: in a fight the last word waits behind all others, and with four waiting it is dropped
+
+
 ## A word that is true only now ("You wait 1 h. It is 19:01."): what pushes it off the panel ends it, for an hour later it is false.
 var _only_now := {}
 static var planted_late := false       # tests only: it waits its turn like any other
+
+
+## What can be seen of a place (a web across the way, a husk under the roof), said the common way right after this: with a blade at work it
+## steps back for whatever happens, and is told after that.
+var _hint := ""
+static var planted_hint_stays := false # tests only: it holds the panel until it is read, and his own deed waits behind it
+
+
+func note_hint(msg: String) -> void:
+	_hint = VoiceWords.say(InputPrompt.fill(msg.strip_edges()))
 
 
 func show_toast_now(msg: String, duration := 3.5) -> void:
 	_only_now.clear()                    # the one before is over with this one
 	_only_now[VoiceWords.say(InputPrompt.fill(msg.strip_edges()))] = true
 	show_toast(msg, duration)
-
-
-const ONE_MOMENT_S := 1.5
-var _waits_t := 0.0                          # the notices' own clock, and since when each waits
-var _waits_since := {}
-static var planted_old_first := false        # tests only: in a fight the last word waits behind all others, and with four waiting it is dropped
 
 
 func _toast_waits(line: String, first := false) -> void:
@@ -1335,6 +1351,11 @@ func room_words(room: String, more: Array[String]) -> void:
 		return
 	show_toast(_room_said)
 	_place_says = _room_said
+
+
+## Nothing is being said (what a place has to say of itself gives way) and no blade is at work: a line shown now stands alone.
+func free_to_say() -> bool:
+	return not in_the_thick() and _alone_s <= 0.0 and _toasts_waiting.is_empty() and (_status_toast_timer <= 0.0 or _status_toast_lbl.text == _place_says and _place_says != _room_said)
 
 
 func _place_goes_on() -> void:
@@ -1777,7 +1798,8 @@ func _banner_time_of_day(chronicle: Object) -> String:
 		if rig_o.has_method(&"get_time_of_day_label"):
 			var lbl := String(rig_o.call(&"get_time_of_day_label"))
 			if lbl.strip_edges() != "":
-				return lbl
+				var sky: Dictionary = rig_o.call(&"get_rig_telemetry") if rig_o.has_method(&"get_rig_telemetry") else {}
+				return under_the_sky(lbl, float(sky.get("hour_f", 12.0)), String(sky.get("weather_state", "clear")))
 		if rig_o.has_method(&"get_hour"):
 			return time_of_day_for_hour(float(rig_o.call(&"get_hour")))
 		if rig_o.has_method(&"get_rig_telemetry"):
@@ -1785,6 +1807,20 @@ func _banner_time_of_day(chronicle: Object) -> String:
 			if tel is Dictionary and (tel as Dictionary).has("hour"):
 				return time_of_day_for_hour(float((tel as Dictionary)["hour"]) + float((tel as Dictionary).get("minute", 0)) / 60.0)
 	return _poetic_time_of_day(chronicle)
+
+
+const SKIES: Array[String] = ["overcast", "fog", "rain", "storm", "snow", "blizzard"]
+
+
+## The hours' own titles tell of light (stars, gold, a high sun): under any other sky the plain hour and the weather stand there.
+static func under_the_sky(lbl: String, hour_f: float, state: String) -> String:
+	if not state in SKIES:
+		return lbl
+	var part := "night"
+	for p: Array in [[5.0, "dawn"], [8.0, "morning"], [12.0, "midday"], [15.0, "afternoon"], [17.5, "dusk"], [20.9, "night"]]:
+		if fposmod(hour_f + 0.0001, 24.0) >= float(p[0]):
+			part = p[1]
+	return ScreenWords.w("valley.hud.hour_and_sky", {"hour": ScreenWords.w("valley.hud.hour." + part), "sky": ScreenWords.w("valley.hud.sky." + state)})
 
 
 static func time_of_day_for_hour(hour_f: float) -> String:
@@ -2110,7 +2146,7 @@ func _apply_skins() -> void:
 	_goal_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/caption_pill", {modulate = wash_mod, content = Vector4(32, 10, 32, 10)}))      # its own quiet frame: over a house front the wash was part of the timbers
 	_fit_goal()
 	_compass_ribbon.apply(s, ink, gilt)
-	_goal_sign.gilt = gilt
+	_goal_sign.gilt = GILT                 # the task has one colour, below ground too
 	_goal_sign.h = 19.0 * s
 	_goal_sign.queue_redraw()
 	_crest.set_art_scale(0.9 * s)
@@ -2664,8 +2700,15 @@ class _CompassRibbon extends Control:
 	var pin: Dictionary = {}               # the player's own mark, the same
 	var goal_x := NAN                      # where the last drawing put the goal (tests), and whether it stood at the edge
 	var goal_at_edge := false
+	var said: Array[String] = []           # what the last drawing wrote under the blade (tests)
+	var letters: Dictionary = {}           # and the letters of the sky it drew: {label: from x to x}
+	static var planted_blue_task := false  # tests: the task takes a dark place's steel, as before
+	var pin_ink := Color.TRANSPARENT       # the colour his pin or the riddle's stone was drawn in last
 	const GOAL_H := 25.0
+	const PIN_H := 17.0
+	const OUT_H := 13.0                    # the way out, when his quest is not down here
 	const NEAR_MIDDLE_DEG := 34.0
+	const LOOKED_AT_DEG := 9.0             # the way out is named to him who looks towards it
 	var _font: Font = null
 	var _s: float = 1.0
 	var _ink: Color = Color("#f2e8d2")
@@ -2720,7 +2763,8 @@ class _CompassRibbon extends Control:
 	static func _moved(a: Dictionary, b: Dictionary) -> bool:
 		if a.is_empty() or b.is_empty():
 			return a.is_empty() != b.is_empty()
-		return absf(angle_difference(float(a["bearing"]), float(b["bearing"]))) > 0.003 or a["level"] != b["level"] \
+		return absf(angle_difference(float(a["bearing"]), float(b["bearing"]))) > 0.003 or a["level"] != b["level"] or a.get("out", false) != b.get("out", false) \
+			or a.get("leads", false) != b.get("leads", false) \
 			or distance_words(float(a["dist_m"])) != distance_words(float(b["dist_m"]))
 
 	## A pace is a metre here, as everywhere in the game; rounder the farther it is.
@@ -2736,23 +2780,54 @@ class _CompassRibbon extends Control:
 		var edge := -1 if x < lim else (1 if x > size.x - lim else 0)
 		return {"x": clampf(x, lim, size.x - lim), "edge": edge, "off": off}
 
+	## How tall the goal's mark stands; the way out is no goal, only a small sign.
+	func _goal_h() -> float:
+		return (OUT_H if bool(goal.get("out", false)) else GOAL_H) * _s
+
+	## How much of a letter or a small sign at `x`, `half` wide to each side, is seen beside the marks: 0 under one of them.
+	func _clear_of_marks(x: float, half: float, from: float, to: float) -> float:
+		var out := 1.0
+		for m: Array in [[goal, _goal_h()], [pin, PIN_H * _s]]:
+			if not (m[0] as Dictionary).is_empty():
+				out = minf(out, smoothstep(from * _s, to * _s, absf(x - float(_spot(float(m[0]["bearing"]))["x"])) - half - float(m[1]) * 0.55))
+		return out
+
+	## One mark leads, and the paces stand under that one: the stone a riddle speaks of, else his quest or his
+	## own pin, whichever is nearer to where he looks. The way out has its word only while he looks towards it.
+	func _paces_are_the_pins() -> bool:
+		if pin.is_empty() or goal.is_empty():
+			return goal.is_empty()
+		var to_pin := absf(float(_spot(float(pin["bearing"]))["off"]))
+		var to_goal := absf(float(_spot(float(goal["bearing"]))["off"]))
+		if bool(goal.get("out", false)):
+			return to_goal > LOOKED_AT_DEG or to_pin <= to_goal
+		return bool(pin.get("leads", false)) or to_pin < to_goal
+
 	func _draw_goal(g: Dictionary, blade_y: float, is_pin: bool) -> void:
 		var sp := _spot(float(g["bearing"]))
 		var foot := Vector2(float(sp["x"]), blade_y - 1.0 * _s)
-		var h := (GOAL_H if not is_pin else 17.0) * _s
+		var out := not is_pin and bool(g.get("out", false))
+		var h := (PIN_H * _s) if is_pin else _goal_h()
+		var col := _ink if out or (is_pin and not bool(g.get("leads", false))) else (_gilt if planted_blue_task else GILT)      # the task has one colour, below ground too
 		if is_pin:
-			_GoalMark.pin(self, foot, h, _ink)
+			pin_ink = col
+			_GoalMark.pin(self, foot, h, col)
 		else:
-			_GoalMark.goal(self, foot, h, _gilt)
+			if out:
+				_GoalMark.place(self, "arch", foot, h, _ink, 0.8)
+			else:
+				_GoalMark.goal(self, foot, h, col)
 			goal_x = foot.x
 			goal_at_edge = int(sp["edge"]) != 0
-		var col := _gilt if not is_pin else _ink
 		if int(sp["edge"]) != 0:
 			_GoalMark.arrow(self, foot + Vector2(19.0 * _s * int(sp["edge"]), -h * 0.5), Vector2(int(sp["edge"]), 0.0), 6.0 * _s, col)
 		elif int(g["level"]) != 0:
 			_GoalMark.arrow(self, foot + Vector2(17.0 * _s, -h * 0.5), Vector2(0.0, -float(g["level"])), 5.0 * _s, col)
-		if absf(float(sp["off"])) <= NEAR_MIDDLE_DEG and float(g["dist_m"]) > 3.0 and not no_distance:
+		if absf(float(sp["off"])) <= (LOOKED_AT_DEG if out else NEAR_MIDDLE_DEG) and float(g["dist_m"]) > 3.0 and not no_distance and is_pin == _paces_are_the_pins():
 			var words := distance_words(float(g["dist_m"]))
+			if out:
+				words = UiPanelModel.shared_strings().tr_key("hud.goal.way_out", {"far": words})
+			said.append(words)
 			var fsz := _Metrics.font(17.0, _s, _Metrics.FLOOR_HUD_NUMBER)
 			var tw := _font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz).x
 			var at := Vector2(foot.x - tw * 0.5, size.y + 23.0 * _s)      # clear of the heading notch
@@ -2765,6 +2840,8 @@ class _CompassRibbon extends Control:
 			return
 		goal_x = NAN
 		goal_at_edge = false
+		said.clear()
+		letters.clear()
 		var mid_x := sz.x * 0.5
 		_wash.draw(get_canvas_item(), Rect2(-18.0 * _s, -4.0 * _s, sz.x + 36.0 * _s, sz.y + 2.0 * _s))
 		_blade.draw(get_canvas_item(), Rect2(0.0, sz.y - 28.0 * _s, sz.x, 28.0 * _s))
@@ -2792,9 +2869,7 @@ class _CompassRibbon extends Control:
 			if x < edge or x > sz.x - edge:
 				continue
 			var fade := clampf(1.0 - absf(x - mid_x) / (sz.x * 0.47), 0.0, 1.0)
-			if not goal.is_empty():             # the banner stands before it
-				var clear := absf(x - float(_spot(float(goal["bearing"]))["x"])) - (GOAL_H * 0.55 + 8.0) * _s
-				fade *= smoothstep(0.0, 8.0 * _s, clear)
+			fade *= _clear_of_marks(x, 8.0 * _s, 0.0, 8.0)             # the marks stand before it
 			if lm.has("sign"):
 				var wh := 17.0 * _s
 				_PlaceSign.draw(self, String(lm["sign"]), Vector2(x, blade_y - wh * 0.42), wh, "seen", dark, _ink, fade * (0.6 if String(lm["state"]) == "heard" else 1.0))
@@ -2816,11 +2891,11 @@ class _CompassRibbon extends Control:
 				col = _gilt
 			col.a *= fade
 			var tw := f.get_string_size(lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz).x
-			if not goal.is_empty():             # a letter steps aside for the goal's banner
-				var gap := absf(x - float(_spot(float(goal["bearing"]))["x"])) - tw * 0.5 - GOAL_H * 0.55 * _s
-				var away := smoothstep(2.0 * _s, 12.0 * _s, gap)
-				fade *= away
-				col.a *= away
+			var away := _clear_of_marks(x, tw * 0.5, 2.0, 12.0)        # a letter steps aside for every mark
+			fade *= away
+			col.a *= away
+			if col.a > 0.05:
+				letters[lbl] = Vector2(x - tw * 0.5, x + tw * 0.5)
 			var pos := Vector2(x - tw * 0.5, blade_y - 10.5 * _s)
 			draw_string_outline(f, pos, lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, 4, Color(dark.r, dark.g, dark.b, 0.9 * fade))
 			draw_string(f, pos, lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, col)

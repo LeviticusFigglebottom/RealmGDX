@@ -668,6 +668,8 @@ func _on_choice(id: String) -> void:
 				RealmLawLife.open_page(valley)
 			elif id.begins_with("accept:"):
 				var res: Dictionary = _board().accept(player_slot, id.trim_prefix("accept:"))
+				if String(res.get("source", "")) == "story" and bool(res.get("ok", false)):
+					(ValleyLife.of(valley).provider("stories") as ValleyStories).sync(valley)      # in his journal now, as he is told, not at the stories' next look
 				_toast(ScreenWords.w("valley.deeds_presenter.the_notice_is_yours_it_is") if bool(res.get("ok", false)) else ScreenWords.w("valley.deeds_presenter.you_cannot_take_that_one"))
 				open_board()
 			elif id.begins_with("turn_in:"):

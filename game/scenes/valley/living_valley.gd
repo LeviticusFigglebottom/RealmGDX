@@ -26,6 +26,7 @@ const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const OldDeeds := preload("res://people/old_deeds.gd")
 const _DataRoot = preload("res://core/data_root.gd")
 const LandOf := preload("res://world/region/land_of.gd")
+const RiddleMemory := preload("res://ui/hud/riddle_memory.gd")
 const _ProcessPriority = preload("res://core/process_priority.gd")
 const _ValleyHUD = preload("res://scenes/valley/valley_hud.gd")
 const _ValleyPauseMenu = preload("res://scenes/valley/valley_pause_menu.gd")
@@ -2258,6 +2259,9 @@ func _tick_foes(df: DungeonBestiary, dt: float, frozen: bool) -> void:
 		df.notice.connect(func(t: String) -> void:
 			if hud != null:
 				hud.show_toast(t))
+		df.notice_hint.connect(func(t: String) -> void:           # what he can see of a trap steps back for what happens
+			if hud != null:
+				hud.note_hint(t))
 		df.notice_back.connect(func(t: String, waiting_only: bool) -> void:      # cloud DB: what is no longer so is not said late
 			if hud != null:
 				hud.drop_toast(t, waiting_only))
@@ -3255,6 +3259,9 @@ func at_way_out(pos: Vector3) -> bool:
 	return world.barrow_end == null or world.barrow_end.use_at(pos) == "way_out"
 
 
+var readings := SiteReadings.new()       # the page a stone or a note opens on
+
+
 ## Uses the key, lock, lever, secret, door, reward or stair in reach in a site level (its effect over the CommandBus).
 ## True when something was in reach.
 func site_dungeon_interact() -> bool:
@@ -3286,6 +3293,9 @@ func site_dungeon_interact() -> bool:
 	var heard := site_use_deed(String(u.id), res)
 	if heard != "":
 		WorldAudioBridge.told(self, heard)
+	RiddleMemory.looked(sd.puzzle_stage(slot), String(u.id), local_slot)
+	if bool(res.get("ok", false)) and readings.used(self, slot, String(u.id), String(res.get("text", ""))):
+		return true
 	if SitePostsLive.after_use(self, slot, String(u.id), res):
 		return true                # cloud DB: a price paid, a crawl, a rest by the fire: said and done there
 	var st: Dictionary = sd.slots[slot]
@@ -3363,6 +3373,8 @@ func site_dungeon_room_tick(dt: float) -> String:
 	if slot < 0:
 		return ""
 	world.site_dungeons.prefetch_links(slot, player_actor.global_position)   # the next level builds while they near its stair
+	RiddleMemory.tick(self, slot)
+	readings.tick(self)
 	var rid := world.site_dungeons.room_at(slot, player_actor.global_position)
 	if rid == "" or rid == _site_room:
 		return _site_room

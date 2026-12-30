@@ -14,12 +14,15 @@ extends SceneTree
 ##   W7  no word of the default theme and none for coin in any text drawn
 ##   W8  the other roads (the clan's racks, wolves, a fallen hut, a thin pot): every work is asked for by its own cause, every
 ##       end can be reached and changes something; the store never passes its bound, and a full one asks for nothing more
+##   W9  the work in hand is marked on the compass: where its good is to be had, then where it can be ended
 ##   Planted: with the day's memory off a sentence comes twice; a text with "yesterday" that waits for no hours is found; a
 ##       work nobody can reach is found; a store without a bound grows for ever
 ##   godot --headless --path game --script res://themes/tests/test_camp_days_e2e.gd   (exit = failures)
 
 const U := preload("res://people/tests/t_util.gd")
 const Drive := preload("res://themes/tests/camp_drive.gd")
+const Goal := preload("res://quests/quest_goal.gd")
+const Where := preload("res://quests/quest_where.gd")
 const Words := preload("res://themes/tests/default_words.gd")
 const HEARTH := "long_hearth"
 const PEOPLE: Array[String] = ["ser_aldric", "torwald_reed", "odile_vane", "tessa_road", "rowan_ash", "garren_pike", "lyra_fenwick", "maelis_coin", "dain_copper", "vela_loom", "orin_forge", "harl_tenpenny"]
@@ -130,6 +133,16 @@ func _note_lines(who: String) -> void:
 
 
 ## The day of his life here, the first being 1.
+## The site the followed work's mark stands at ("" for none).
+func _marked() -> String:
+	var g := Goal.goal(d.v, 0)
+	for t: Dictionary in ThemeSites.of(d.v).sites:
+		var at: Vector3 = ThemeSites.of(d.v).spot_of(t)
+		if not g.is_empty() and Vector2(at.x - g["pos"].x, at.z - g["pos"].z).length() < 0.1:
+			return String(t["id"])
+	return ""
+
+
 func _day_no() -> int:
 	return ThemeLife.mornings(int(ThemeLife.state(d.v.session, 0).flags.get("arrived", 0)), ThemeLife.now(d.v.session)) + 1
 
@@ -335,7 +348,13 @@ func _go() -> void:
 	_look_back(2, ["fed_outcasts"])
 	u.check(String(ThemeLife.asked_at(d.v.session, 0, "bone_lodge").get("id", "")) == "raise_roof", "W2: day 2 asks for a roof")
 	await _do("W2", "it is taken", "bone_lodge", ["take:raise_roof"])
+	var poles := _marked()
 	await _do("W2", "three bundles", "birch_stand", ["gather", "gather", "gather"])
+	var bring := _marked()
+	Where.planted_giver = true
+	var old := Goal.goal(d.v, 0)
+	Where.planted_giver = false
+	u.check(poles == "birch_stand" and bring in ["pit_dwelling", "outcast_fire"] and bool(old.get("person", false)), "W9: the work in hand has its mark: the poles, then where they go; planted, on whoever gave it", [poles, bring, old])
 	await _do("W2", "raised among the clan", "pit_dwelling", ["end:raise_in"])
 	await _talk(2)
 	var now_said: Array = heard.filter(func(x: Dictionary) -> bool: return int(x.day) == _day() and String(x.text).contains("for a day"))

@@ -8,9 +8,10 @@ extends SceneTree
 ##   TW6 a line that is no longer so and had to wait is not said late; what waited with it is
 ##   TW7 planted: one taken back that comes all the same is seen
 ##   TW9 the same line never comes twice while a fight lasts, and may come again in the next
-##   TW11 the hour a wait has brought him to is told at once or never (TW12 planted: told an hour late, it is seen)
 ##   TW10 in a long fight with four lines waiting, what has just happened is told next, and what belongs to one moment in its order;
 ##        planted, as it was: the newest of all is never told
+##   TW11 the hour a wait has brought him to is told at once or never (TW12 planted: told an hour late, it is seen)
+##   TW17 in a fight his own deed is told at once though a hint of the place has just come up, and the hint after it; TW18 planted: it waits
 ##   TW5 planted: without the waiting the long line is never seen again
 ## godot --headless --path game --script res://tests/ui/test_toast_whole.gd
 
@@ -189,6 +190,24 @@ func _run() -> void:
 		else:
 			_ok(first and not again and _all(p).contains(long), "TW11 what is true only now is said at once or never", str(p))
 	HudT.planted_late = false
+	for planted: bool in [false, true]:
+		HudT.planted_hint_stays = planted
+		hud.set_blade(false, 99.0)
+		hud.toasts_anew()
+		hud._status_toast_timer = 0.0
+		hud.set_blade(true, 0.05)
+		var husk := "A husk hangs from the roof in there, with bones on the floor under it. A thread runs from it down the wall beside the way in."
+		hud.note_hint(husk)
+		hud.show_toast(husk)
+		hud.tick_hud_effects(0.3)
+		hud.show_toast("The stone tears the web.")
+		var at_once := hud._status_toast_lbl.text == "The stone tears the web."
+		p = await _panels(hud)
+		if planted:
+			_ok(not at_once, "TW18 planted: his deed waits behind a hint", str(p))
+		else:
+			_ok(at_once and p.size() == 2 and String(p[1][0]) == husk, "TW17 his deed is told at once, the hint of the place after it", str(p))
+	HudT.planted_hint_stays = false
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [_good, _good + _bad, _bad])
 	hud.free()
 	quit(0 if _bad == 0 else 1)

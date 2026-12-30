@@ -291,7 +291,7 @@ func near_banner() -> bool:
 		return false
 	var p := field_pos()
 	var d := Vector2(a.global_position.x - p.x, a.global_position.z - p.z).length()
-	return d <= float(doc().get("reach_m", 2.6)) and not ValleyKeyGate.yields(host, d, "soldiers")   # cloud Z: one press, one owner
+	return d <= float(doc().get("reach_m", 2.6)) and not ValleyKeyGate.yields(host, d, "soldiers", false, ValleyKeyGate.looks_at(host, p))   # cloud Z: one press, one owner
 
 
 func _card_open() -> bool:

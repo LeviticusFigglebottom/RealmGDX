@@ -3014,12 +3014,12 @@ func _build_experience_row() -> void:
 	var hint := _label("", &"SubtitleLabel", true)
 	hint.name = "ExperiencePitch"
 	hint.text = ScreenWords.w("menu.choose_one_or_leave_it_you") if experience_id == "" \
-		else ScreenWords.w("menu.press_it_again_to_decide_when", {"label": String(JourneyExperiences.find(experience_id).get("label", ""))})
+		else ScreenWords.w("menu.press_it_again_to_decide_when", {"label": ScreenWords.row("new_game.way.%s.name" % experience_id, String(JourneyExperiences.find(experience_id).get("label", "")))})
 	_wizard_body.add_child(hint)
 	_wizard_body.add_child(row)
 	for e: Dictionary in exps:
 		var eid := String(e["id"])
-		row.add_child(CardButton.build("Experience_%s" % eid, String(e.get("label", eid)), [String(e.get("pitch", ""))], {
+		row.add_child(CardButton.build("Experience_%s" % eid, ScreenWords.row("new_game.way.%s.name" % eid, String(e.get("label", eid))), [ScreenWords.row("new_game.way.%s.line" % eid, String(e.get("pitch", "")))], {
 			"selected": eid == experience_id, "text_scale": _effective_text_scale(),
 			"on_press": func() -> void:
 				_play_menu_foley(&"button_click")
@@ -3207,7 +3207,7 @@ func _folk_group_row(town: Array) -> Control:
 			continue
 		var b := Button.new()
 		b.name = "Folk_%s" % gid
-		b.text = String(g["label"])
+		b.text = ScreenWords.row("new_game.folk." + gid, String(g["label"]))
 		b.toggle_mode = true
 		b.focus_mode = Control.FOCUS_ALL
 		b.set_pressed_no_signal(gid == _folk_group)

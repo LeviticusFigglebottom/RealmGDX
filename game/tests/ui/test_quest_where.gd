@@ -9,6 +9,7 @@ extends SceneTree
 ##   QW5  the shift promised to the watch: the checkpoint
 ##   QW6  every stage of the seven great lines meets at a place that has a point; a line that waits says so
 ##   QW7  the gate: day and night, every entry above has a place or a reason. Planted: a kind nobody knows is caught
+##   QW9  whoever is at home is marked by their own door, and the goal line says they are in; planted: as it was, no mark
 ##   QW8  planted: the old rule (whoever gave it) fails QW1 to QW3
 ##   godot --headless --path game --script res://tests/ui/test_quest_where.gd   (exit = failures)
 
@@ -75,7 +76,10 @@ func _at(qid: String) -> Vector3:
 func _is_one_of(qid: String, p: Vector3, keys: Array) -> bool:
 	var out := keys.filter(func(k: String) -> bool: return _agent(k) != null and not (_agent(k).phase in [ValleyResidents.PH_AWAY, ValleyResidents.PH_INDOORS]))
 	if out.is_empty():
-		return p == Vector3.INF and Where.why_none(v, 0, _entry(qid)) in ["away", "indoors"]
+		var home := keys.filter(func(k: String) -> bool: return _agent(k) != null and _agent(k).phase == ValleyResidents.PH_INDOORS)
+		if home.is_empty() or Where.planted_no_door:
+			return p == Vector3.INF and Where.why_none(v, 0, _entry(qid)) == "away"
+		return Where.why_none(v, 0, _entry(qid)) == "indoors" and home.any(func(k: String) -> bool: return _agent(k).pos.distance_to(p) < 0.01)
 	return out.any(func(k: String) -> bool: return _agent(k).pos.distance_to(p) < 0.01)
 
 
@@ -230,6 +234,17 @@ func _go() -> void:
 	clean.call()
 	var n1 := _errands(book)
 	u.check(n1.is_empty() and mute.is_empty(), "QW7 with everybody at home, their errands say so", [n1, mute])
+	clean.call()
+	book.take_asked(0, "the_slate")
+	s.quest_log.pin_quest(0, ValleyErrands.quest_id_of("the_slate"))
+	var g := Goal.goal(v, 0)
+	var says := Goal.sleeps(v, 0)
+	Where.planted_no_door = true
+	var old := Goal.goal(v, 0)
+	Where.planted_no_door = false
+	u.check(not g.is_empty() and not bool(g["person"]) and (g["pos"] as Vector3).distance_to(_agent("garren_pike").pos) < 0.01 and says.begins_with("Garren") and old.is_empty(),
+		"QW9 one at home: the mark at their door and the line says it; planted, no mark", [g, says, old])
+	clean.call()
 	s.quest_log.accept_quest(0, _quest("t_unknown", "a_kind_nobody_knows", home), 0)
 	_at("t_unknown")
 	u.check(mute == ["t_unknown"], "QW7 planted: a kind nobody knows is caught", mute)

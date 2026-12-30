@@ -13,7 +13,21 @@
     "thatch": "#b06f42",
     "leaf": "#737a45",
     "hero": "#db3d24",
-    "sign": "#f2e0b3"
+    "sign": "#f2e0b3",
+    "quarter_ink": "#6e4e2c"
+  },
+  "quarters": {
+    "market": "#d6963f",
+    "inns": "#c4604a",
+    "old_core": "#96785a",
+    "temple": "#788c96",
+    "castle": "#788c96",
+    "garrison": "#788c96",
+    "stores": "#aa965a",
+    "craft": "#966478",
+    "industry": "#966478",
+    "noble": "#a08c50",
+    "": "#96a05f"
   },
   "landmarks": [
     [

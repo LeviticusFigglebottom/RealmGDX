@@ -1380,7 +1380,8 @@ func interact_target(slot: int) -> Dictionary:
 		return {}
 	if _goes_to_it_in_the_hall(t):
 		return t
-	if not t.is_empty() and ValleyKeyGate.yields(host, float(t.get("distance_m", 0.0)), String(PACED_AS.get(String(t["kind"]), ""))):
+	if not t.is_empty() and ValleyKeyGate.yields(host, float(t.get("distance_m", 0.0)), String(PACED_AS.get(String(t["kind"]), "")),
+			false, ValleyKeyGate.looks_at(host, t["at"], 0.6 if String(t["kind"]) in ["table", "stage"] else 0.3)):
 		return {}
 	if String(t.get("kind", "")) == "pet" and not ValleyKeyGate.planted_off and _standing_use():
 		return {}
@@ -1474,7 +1475,7 @@ func _own_interact_target(slot: int) -> Dictionary:
 		var d := Vector2(p.x - at.x, p.z - at.z).length()
 		if d <= float(c[3]) and absf(p.y - at.y) < 2.5 and d < best_d:
 			best_d = d
-			best = {"kind": String(c[0]), "ref": String(c[1]), "distance_m": d}
+			best = {"kind": String(c[0]), "ref": String(c[1]), "distance_m": d, "at": at}
 	return best
 
 

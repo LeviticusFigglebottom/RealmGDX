@@ -1326,7 +1326,7 @@ func build_ui(parent: Control, opts := {}) -> Dictionary:
 		var head_lbl := _make_label(subject_label(gid), 17, Color("#e9c77e"))
 		head_lbl.theme_type_variation = &"SectionLabel"
 		head.add_child(head_lbl)
-		var gdoc := String(JourneyWords.subject(gid).get("line", _player_doc(String(gdef.get("doc", "")))))
+		var gdoc := ScreenWords.row("new_game.subject.%s.line" % gid.to_lower(), String(JourneyWords.subject(gid).get("line", _player_doc(String(gdef.get("doc", ""))))))
 		if gdoc != "" and not compact_mode:
 			head.add_child(_make_label(gdoc, 14, Color("#bfb4a0"), true))
 		list_vb.add_child(head)
@@ -1930,7 +1930,7 @@ const _LABEL_WORDS: Dictionary = {
 
 ## The heading a group of rules stands under.
 func subject_label(gid: String) -> String:
-	return String(JourneyWords.subject(gid).get("name", (groups_by_id.get(gid, {}) as Dictionary).get("label", gid.capitalize())))
+	return ScreenWords.row("new_game.subject.%s.name" % gid.to_lower(), String(JourneyWords.subject(gid).get("name", (groups_by_id.get(gid, {}) as Dictionary).get("label", gid.capitalize()))))
 
 
 ## The name a rule is shown by: a written one for the common rules, otherwise the key's own words in plain order
