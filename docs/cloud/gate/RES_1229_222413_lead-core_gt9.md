@@ -15,7 +15,8 @@
 - **NEW, row 1024 test_n_water_e2e, RETURN "the card offers the return", one row red: the TEST's fault, by reading.** The boatwright's card has a new first line, "Thank him", when he has had the player out of the water (`_to_thank`, valley_water.gd:406; not in 86ae59887d nor fed5ee5cde), and this test has just let him be pulled out. It asks `ch2[0]`. The next row is green: the return works and the deposit comes back (524 -> 544). Cure: look for the choice with the id "return" and not for the first. Not run again: the cause is plain.
 - row 1054 again: its part "crag" (parley and camp) is green, 295 s. Its part "careful" was cut at 1500 s, still on the road: that part looks for toll-takers too, so no verdict there.
 **Taken by GT9, 04:19 UTC: row 862, test_z_audit2.** It was the only row of the 1093 that stood on nobody's page (all RES pages of this request read together at that hour).
-- **row 916 test_vault_crypt_walk VK3, one row red: OLD, on GT3's list of reds that are the test's** (STATUS_GT3, handoff of 29 December): not to be chased. The hero is dead (health 0) on the way out. GT6 has it red on 86ae59887d as well, health 0 there too (RES_1229_172820_motion-r29i_gt6).
+- **row 916 test_vault_crypt_walk VK3: comes and goes (red, then PASS alone in 110 s). OLD, on GT3's list of reds that are the test's** (STATUS_GT3, handoff of 29 December): not to be chased. The hero is dead (health 0) on the way out. GT6 has it red on 86ae59887d as well, health 0 there too (RES_1229_172820_motion-r29i_gt6).
+- **row 880 test_health_and_minute HM4 "an old save wakes him whole, as before", 1 of 6 checks red:** after loading a save without the fields his health is 23.0, what he had at the save, not full; the clock is at 0:00 as it should be. Once more alone and 86ae59887d are running.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
