@@ -27,7 +27,7 @@ var love := ""
 
 func _run() -> void:
 	ValleyHousehold.planted = OS.get_environment("N_HOUSEHOLD_PLANT")
-	home = OS.get_cmdline_user_args().has("where=home")
+	home = home or OS.get_cmdline_user_args().has("where=home")
 	await super._run()
 
 
@@ -47,6 +47,13 @@ func again() -> void:
 	vf = ValleyFamily.of(v)
 	hh = ValleyHousehold.of(v)
 	await D.frames(60)
+	for i in 3000:
+		if home or (town(rec) != null and town(rec).live and not town(rec).ctx.is_empty()):
+			break
+		if i == 600:
+			print("NOTE the village sleeps after the load, he is at %s" % v.player_actor.global_position)
+			LJ.stand(v, Vector3((rec["pos"] as Vector2).x + 4.0, 0, (rec["pos"] as Vector2).y))
+		await physics_frame
 
 
 func shut() -> void:
@@ -91,7 +98,7 @@ func speak(key: String) -> bool:
 			if talk().is_open() and talk().talking_key == key:
 				print("SAYS %s | %s" % [seen(key).get("name", ""), str((talk().last_response.get("lines", []) as Array).map(func(l: Dictionary) -> String: return "[%s] %s" % [l.get("kind", ""), l["text"]])).left(400)])
 				return true
-			print("NOTE beside %s (%s): '%s' opens %s" % [seen(key).get("name", key), s["kind"], v.interact_prompt(), talk().talking_key if talk().is_open() else "nothing"])
+			print("NOTE beside %s (%s): '%s', HUD '%s', opens %s" % [seen(key).get("name", key), s["kind"], v.interact_prompt(), v.hud.prompt_text(), talk().talking_key if talk().is_open() else "nothing"])
 		await D.frames(40)
 	return false
 
@@ -486,6 +493,7 @@ func _death(slot: int) -> void:
 	await D.frames(300)
 	var left := purse() - had
 	var gone := spouse().is_empty() and not bool(seen(love).get("out", false))
+	print("NOTE the morning after: %s, spouse %s" % [seen(love), spouse()])
 	var feed := str(v.session.notice_feed.to_dict(slot))
 	await morrow(11.1 if home else 10.2)
 	await D.frames(1200)
@@ -506,9 +514,9 @@ func _death(slot: int) -> void:
 				await D.frames(10)
 				break
 	_ok("HD2", gone and left >= 40 and left <= 100 and feed.contains(name) and ring >= 3 and stood != "" and hh.mourning(slot),
-		"dead, and what is left to him; the next day they stand together, he with them", "left %d; %d there; '%s'" % [left, ring, stood])
+		"dead, and what is left to him; the next day they stand together, he with them", "gone %s, left %d, told %s; %d there; '%s'" % [gone, left, feed.contains(name), ring, stood])
 	await again()
-	await pass_to(maxf(12.4, TownLife.hour_of(v) + 0.05))
+	await pass_to(maxf(14.2, TownLife.hour_of(v) + 0.05))
 	await D.frames(300)
 	var one := ["", PackedStringArray()]
 	var court := false
@@ -523,7 +531,7 @@ func _death(slot: int) -> void:
 	if not kids().is_empty() and await speak(ValleyHousehold.child_key(slot, kids()[0])):
 		kid = said()
 	var words := (HouseholdDay.sec("child")["mourn"] as Array)
-	_ok("HD3", spouse().is_empty() and not hh.late(slot).is_empty() and one[0] != "" and not court and kid.size() == 1 and words.has(kid[0]) and not bool(seen(love).get("out", false)) or home and spouse().is_empty() and one[0] != "" and kid.size() == 1 and words.has(kid[0]),
+	_ok("HD3", spouse().is_empty() and not hh.late(slot).is_empty() and one[0] != "" and not court and kid.size() == 1 and words.has(kid[0]) and (home or not bool(seen(love).get("out", false))),      # (at home somebody else has the post and its key by then)
 		"after F5 and F9 he is widowed, and they are sorry", "%s; %s" % [one, kid])
 
 

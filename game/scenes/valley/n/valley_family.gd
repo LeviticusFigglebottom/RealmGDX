@@ -708,6 +708,8 @@ func _ensure_suitor(slot: int, npc: int) -> Dictionary:
 		return {}
 	var live: Dictionary = (_live_state(slot)["suitors"] as Dictionary).get(str(npc), {})
 	live["key"] = _npc_key(npc)
+	live["since_day"] = day()                       # for the Household page, and whose courting it was (an heir begins anew)
+	live["gen"] = int(state(slot).get("generation", 1))
 	var tw := town_of(String(live["key"]))
 	if tw != null:
 		live["town"] = int(tw.rec.get("settlement_id", 0))      # where they live, and where the wedding is; none for one of the home town

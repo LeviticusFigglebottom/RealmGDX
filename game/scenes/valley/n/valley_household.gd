@@ -15,8 +15,10 @@ const TICK_S := 0.5
 const SAY_S := 3.2
 
 ## Tests only: "alone" (nobody comes to the wedding), "unborn" (a child is a row in the book, as it was), "no_hours" (the family has no hours of
-## its own and does not count the days he is away), "behind" (in a village's house nobody stands in the room), "undying" (whoever is due to die gets up).
+## its own and does not count the days he is away), "behind" (in a village's house nobody stands in the room), "undying" (whoever is due to die gets up), "blabs" (the page tells what he has not heard).
 static var planted := ""
+
+static var _by_session := {}         # a journey's session -> the node that keeps its household (household() has only the session)
 
 var host: Node = null
 var fam: ValleyFamily = null
@@ -39,6 +41,9 @@ static func of(p_host: Node) -> ValleyHousehold:
 	h.host = p_host
 	h.fam = ValleyFamily.of(p_host)
 	p_host.add_child(h)
+	var s: Variant = p_host.get(&"session")
+	if s is Object:
+		_by_session[(s as Object).get_instance_id()] = weakref(h)
 	return h
 
 
@@ -75,6 +80,7 @@ func tick(slot: int, dt: float) -> void:
 		return
 	_accum = 0.0
 	_someone_died(slot)
+	_word_comes(slot)
 	_keep_children(slot)
 	_keep_hours(slot)
 	_draw_cradles(slot)
@@ -278,7 +284,10 @@ func _home_day(slot: int, wed: Dictionary, sp: Dictionary) -> Dictionary:
 	var sup: Array = HouseholdDay.sec("day")["supper"]
 	var dh: Array = HouseholdDay.sec("illness")["door_hours"]
 	if _ill_day(sp):
-		out[String(sp["key"])] = {"zone": "homes", "activity": "seated_home_door" if h >= int(dh[0]) and h < int(dh[1]) else "at_home"}
+		var up := h >= int(dh[0]) and h < int(dh[1])
+		# (who lives at the Flagon sits in its hall for those hours: on the stool outside, its door has the key)
+		out[String(sp["key"])] = {"zone": "inn_tables", "activity": "bench_sitting"} if up and fam.home_lot(slot) == String(ValleyFamily.sec("home").get("default_lot", "")) \
+			else {"zone": "homes", "activity": "seated_home_door" if up else "at_home"}
 	elif h >= int(sup[0]) and h < int(sup[1]):
 		out[String(sp["key"])] = {"zone": "homes", "activity": "at_home"}
 	return out
@@ -324,7 +333,7 @@ func guests(slot: int) -> Array:
 				hh = String(r["household"])
 		for r2: Dictionary in tw.cast["residents"]:
 			var k := String(r2["id"])
-			if k == String(wed["key"]) or r2.has("visitor") or r2.has("watch") or String(r2.get("role", "")) == "innkeep" or int(r2.get("age", 30)) < 5:
+			if k == String(wed["key"]) or r2.has("visitor") or r2.has("watch") or String(r2.get("role", "")) == "innkeep" or (String(r2.get("age_band", "")) == "child" and String(r2["household"]) != hh):
 				continue
 			var draw := HouseholdDay.draw(fam._seed(), k, int(wed["betrothed_day"]), 1, 0, 999)
 			rows.append([(3000 if String(r2["household"]) == hh else 0) + (1500 if mem != null and mem.knows(slot, sid, String(r2["name"])) >= 0 else 0) + draw, k])
@@ -800,9 +809,39 @@ func fall_ill(slot: int, d := -1) -> void:
 	var band := _band(int(sp["npc_id"]))
 	sp["ill"] = {"since": d if d >= 0 else fam.day(), "days": int((HouseholdDay.sec("illness")["days"] as Dictionary)[band]), "care": 0,
 		"kind": "fever" if "plague" in _crises(slot) else ("age" if band == "elder" else "lungs")}
-	var a := {"spouse": String(sp["name"])}
-	fam._toast(_word("toast_ill", a))
-	fam._notice(slot, "event.Illness", _word("notice_ill", a))
+
+
+## Whether what happens at home today comes to his ears by itself: he is in the town, or not far from it.
+func _near(slot: int, sid: int) -> bool:
+	var a := fam._actor(slot)
+	if a == null:
+		return false
+	var at := Vector2(fam.green_pos.x, fam.green_pos.z)
+	if sid != 0:
+		var tw := _town(sid)
+		if tw == null:
+			return false
+		at = tw.rec["pos"]
+	elif AwayTown.is_away(host):
+		return false
+	return at.distance_to(Vector2(a.global_position.x, a.global_position.z)) <= HouseholdDay.num("word", "near_m")
+
+
+## He hears of an illness or a death when he is near, else some days late, by whoever passes. Until then nothing says it: no notice, no purse, no page.
+func _word_comes(slot: int) -> void:
+	var late_days := int(HouseholdDay.num("word", "days"))
+	var sp := spouse(slot)
+	var ill: Dictionary = sp.get("ill", {})
+	if not ill.is_empty() and not bool(ill.get("told", false)):
+		var by := _near(slot, int(sp.get("town", 0)))
+		if by or fam.day() - int(ill["since"]) >= late_days:
+			ill["told"] = true
+			var a := {"spouse": String(sp["name"])}
+			fam._toast(_word("toast_ill" if by else "toast_ill_far", a))
+			fam._notice(slot, "event.Illness", _word("notice_ill", a))
+	var l := late(slot)
+	if not l.is_empty() and not bool(l.get("told_him", false)) and (_near(slot, int(l["sid"])) or fam.day() - int(l["day"]) >= late_days):
+		_tell_death(slot, l)
 
 
 func _illness_ends(slot: int) -> void:
@@ -811,7 +850,8 @@ func _illness_ends(slot: int) -> void:
 	sp.erase("ill")
 	sp["ill_last"] = fam.day()
 	if planted == "undying" or not HouseholdDay.dies(fam._seed(), int(sp["npc_id"]), ill, _band(int(sp["npc_id"]))):
-		fam._toast(_word("toast_well", {"spouse": String(sp["name"])}))
+		if bool(ill.get("told", false)):
+			fam._toast(_word("toast_well", {"spouse": String(sp["name"])}))
 		return
 	die(slot, String(ill["kind"]))
 
@@ -839,6 +879,16 @@ func die(slot: int, why: String) -> void:
 		# Belorgard buries its own (TownLives): the post stands empty and is filled, the burial is tomorrow at noon with whoever was near, the grave stays.
 		var cause: String = {"lungs": "sickness", "fever": "plague"}.get(why, why)
 		TownLives._die(store.get(&"lives"), store, fam._session().deeds.store_seed, String(sp["key"]), d, cause)
+		var r := fam._residents()
+		var a := r.agent(String(sp["key"])) if r != null else null
+		if a != null:                                  # behind the door at once: the empty post is no walk home
+			_widow(slot, why)
+			r.places.release_seat(a.key)
+			a.seated = false
+			a.seat_id = ""
+			a.phase = ValleyResidents.PH_INDOORS
+			a.pos = r.places.ground(r.places.home(String(a.person.get("home", "")))["door"] as Vector2)
+			return
 	else:
 		var p: Dictionary = (store.get(&"persons") as Dictionary)[npc]
 		p["flags"] = int(p["flags"]) & ~E.P_ALIVE
@@ -855,39 +905,47 @@ func _someone_died(slot: int) -> void:
 		return
 	var p: Dictionary = (store.get(&"persons") as Dictionary).get(int(sp["npc_id"]), {})
 	if not p.is_empty() and (int(p["flags"]) & E.P_ALIVE) == 0:
-		_widow(slot, "blade")
+		_widow(slot, "blade", int(p.get("death_tick", 0)) / 1440 if int(p.get("death_tick", 0)) > 0 else -1)
 
 
-func _widow(slot: int, why: String) -> void:
+func _widow(slot: int, why: String, on := -1) -> void:
 	var st := _live(slot)
 	var sp: Dictionary = st["spouse"]
 	var npc := int(sp["npc_id"])
 	var store := fam._store()
-	var sid := int(sp.get("town", 0))
 	var name := String(sp["name"])
-	var death := HouseholdDay.sec("death")
-	var seed := fam._seed()
-	var things: Array = (HouseholdDay.doc()["words"] as Dictionary)["keepsakes"]
-	var thing := String(things[HouseholdDay.draw(seed, String(sp["key"]), 0, 5, 0, things.size() - 1)])
-	var left := HouseholdDay.draw(seed, String(sp["key"]), 0, 6, int((death["savings"] as Array)[0]), int((death["savings"] as Array)[1]))
 	var suitors: Dictionary = st["suitors"]
 	var row: Dictionary = suitors.get_or_add(str(npc), {"npc_id": npc, "name": name, "approval": 0, "stage": "married", "gifts_given": 0, "married": true, "key": String(sp["key"])})
-	row["late"] = {"day": fam.day(), "key": String(sp["key"]), "sid": sid, "name": name, "why": why, "wed_day": int(sp.get("wed_day", 0)), "told": {}}
+	row["late"] = {"day": on if on >= 0 else fam.day(), "key": String(sp["key"]), "sid": int(sp.get("town", 0)), "name": name, "why": why, "wed_day": int(sp.get("wed_day", 0)),
+		"talk_day": int(sp.get("talk_day", fam.day())), "gen": int(st.get("generation", 1)), "told": {}}
 	st["spouse"] = {}
 	var pid := fam._player_person(slot)
 	if store != null and pid != 0:
 		((store.get(&"persons") as Dictionary)[pid] as Dictionary)["spouse"] = 0
 		store.call(&"_touch", "persons", pid)
 	fam._keep_spouse_home(slot)
+
+
+## He hears of it: the words, and what is left to him.
+func _tell_death(slot: int, l: Dictionary) -> void:
+	l["told_him"] = true
+	var death := HouseholdDay.sec("death")
+	var seed := fam._seed()
+	var key := String(l["key"])
+	var sid := int(l["sid"])
+	var things: Array = HouseholdDay.sec("words")["keepsakes"]
+	var thing := String(things[HouseholdDay.draw(seed, key, 0, 5, 0, things.size() - 1)])
+	var left := HouseholdDay.draw(seed, key, 0, 6, int((death["savings"] as Array)[0]), int((death["savings"] as Array)[1]))
 	var s := fam._session()
 	s.surfaces.credit_coin(slot, left)
 	s.purse.reconcile(slot)
-	fam._family().add_heirloom(slot, "keepsake_%d" % npc, thing, int(death["keepsake_cp"]))
-	var cause := String(((HouseholdDay.doc()["words"] as Dictionary)["cause"] as Dictionary)[why])
-	var a := {"spouse": name, "cause": cause, "coin": VoiceWords.money(left), "keepsake": thing, "town": SettlementServices.place_name(_town(sid).rec) if _town(sid) != null else ""}
-	fam._notice(slot, "event.Death", _word("notice_death" if sid != 0 else "notice_death_home", a))
+	fam._family().add_heirloom(slot, "keepsake_%s" % key, thing, int(death["keepsake_cp"]))
+	var fresh := fam.day() - int(l["day"]) <= 0
+	var a := {"spouse": String(l["name"]), "cause": String((HouseholdDay.sec("words")["cause"] as Dictionary)[String(l["why"])]), "coin": VoiceWords.money(left), "keepsake": thing,
+		"town": SettlementServices.place_name(_town(sid).rec) if _town(sid) != null else ""}
+	fam._notice(slot, "event.Death", _word(("notice_death" if sid != 0 else "notice_death_home") if fresh else "notice_death_past", a))
 	fam._notice(slot, "event.Inheritance", _word("notice_left", a))
-	fam._toast(_word("toast_death", a))
+	fam._toast(_word("toast_death" if fresh else "toast_death_past", a))
 	_say.append([SAY_S * 1.5, _word("notice_left", a)])
 
 
@@ -939,3 +997,166 @@ func stand_vigil(slot: int) -> void:
 	ValleyOrientation.pass_minutes(host, 60)
 	last_line = _word("vigil_done", {"late": HouseholdDay.first(String(l["name"]))})
 	fam._toast(last_line)
+
+
+# ------------------------------------------------------------------ for the page (INTERFACE's "Household")
+
+## Whom he has: {people: [...], wedding: {} or {tick, place, pos}, away_days}; {} until he has courted somebody. A person: {key, name, rel (suitor | spouse |
+## child), age (words), habit: {} or {text, pos, hour}, since_tick, ended_tick (0 while it lasts), ended (words), ill: {} or {since_tick, text, sat_today,
+## healer}, burial: {} or {tick, place, pos}}. Pure reading: nothing is made, drawn by lot or written. What he has not been told is not in it: until
+## word comes the ill are well and the dead at their work. `habit` is where they would be at this hour by their own custom, whatever has befallen them.
+static func household(session: Object, slot: int) -> Dictionary:
+	var ref: Variant = _by_session.get(session.get_instance_id()) if session != null and is_instance_valid(session) else null
+	var h := (ref as WeakRef).get_ref() as ValleyHousehold if ref is WeakRef else null
+	return h._book(slot) if h != null else {}
+
+
+func _book(slot: int) -> Dictionary:
+	var f := fam._family()
+	var st := f.state_of(slot) if f != null else {}
+	var gen := int(st.get("generation", 1))
+	var sp: Dictionary = st.get("spouse", {})
+	var people: Array = []
+	var ch: Object = fam._session().chronicle
+	var now := int(ch.call(&"get_tick")) if ch != null else 0
+	var today := now / 1440
+	var away := 0
+	var rows: Array = (st.get("suitors", {}) as Dictionary).values()
+	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["npc_id"]) < int(b["npc_id"]))
+	var firsts: Array = []
+	var others: Array = []
+	for s: Dictionary in rows:
+		var l: Dictionary = s.get("late", {})
+		if int(l.get("gen", s.get("gen", 1))) != gen:            # of the one whose road he took up
+			continue
+		var npc := int(s["npc_id"])
+		var key := String(s.get("key", ""))
+		var p := {"key": key, "name": String(s["name"]), "rel": "suitor", "age": String((HouseholdDay.sec("page")["age"] as Dictionary)[_band(npc)]), "habit": {},
+			"since_tick": int(s.get("since_day", 0)) * 1440, "ended_tick": 0, "ended": "", "ill": {}, "burial": {}}
+		var sid := int(s.get("town", 0))
+		if not sp.is_empty() and int(sp["npc_id"]) == npc:
+			var ill: Dictionary = sp.get("ill", {}) if planted == "blabs" or bool((sp.get("ill", {}) as Dictionary).get("told", false)) else {}
+			p["rel"] = "spouse"
+			p["since_tick"] = int(sp.get("wed_day", 0)) * 1440
+			p["habit"] = _habit(slot, key, sid, now, true, not ill.is_empty())
+			away = maxi(0, today - int(sp.get("talk_day", today)))
+			if not ill.is_empty():
+				p["ill"] = {"since_tick": int(ill["since"]) * 1440, "text": String((HouseholdDay.sec("page")["ill"] as Dictionary)[String(ill["kind"])]),
+					"sat_today": int(ill.get("sat", -1)) == today, "healer": bool(ill.get("healer", false))}
+			firsts.push_front(p)
+		elif not l.is_empty():
+			p["rel"] = "spouse"
+			p["since_tick"] = int(l.get("wed_day", 0)) * 1440
+			if planted == "blabs" or bool(l.get("told_him", false)):
+				p["ended_tick"] = int(l["day"]) * 1440
+				p["ended"] = HouseholdDay.fill(String(HouseholdDay.sec("page")["died"]), {"cause": String((HouseholdDay.sec("words")["cause"] as Dictionary)[String(l["why"])])})
+				p["burial"] = _burial_of(l)
+			else:
+				p["habit"] = _habit(slot, key, sid, now, true, false)
+				away = maxi(0, today - int(l.get("talk_day", today)))
+			firsts.append(p)
+		else:
+			if not sp.is_empty() or rows.any(func(o: Dictionary) -> bool: return o.has("late") and int((o["late"] as Dictionary)["wed_day"]) >= int(s.get("since_day", 0))):
+				p["ended_tick"] = int(sp["wed_day"]) * 1440 if not sp.is_empty() else int(late(slot)["wed_day"]) * 1440
+				p["ended"] = String(HouseholdDay.sec("page")["other"])
+			else:
+				p["habit"] = _habit(slot, key, sid, now, false, false)
+			others.append(p)
+	people = firsts + others
+	for c: Dictionary in st.get("children", []):
+		people.append({"key": child_key(slot, c), "name": "%s %s" % [c["given_name"], c["surname"]], "rel": "child", "age": String((HouseholdDay.sec("page")["age"] as Dictionary)[stage(c)]),
+			"habit": _habit(slot, child_key(slot, c), int(house(slot).get("sid", 0)), now, true, false, c), "since_tick": int(c.get("born_day", 0)) * 1440,
+			"ended_tick": 0, "ended": "", "ill": {}, "burial": {}})
+	if people.is_empty():
+		return {}
+	var wed := {}
+	var b := fam.betrothed(slot)
+	if not b.is_empty():
+		var from := int(HouseholdDay.num("wedding", "from"))
+		var d := maxi(int(b["betrothed_day"]) + 1, today if now % 1440 < int(HouseholdDay.num("wedding", "until")) * 60 else today + 1)
+		var wp := fam.wedding_place(slot)
+		wed = {"tick": d * 1440 + from * 60, "place": HouseholdDay.fill(String(HouseholdDay.sec("page")["wedding_home" if int(wp["id"]) == 0 else "wedding_town"]), {"town": String(wp["town"])}),
+			"pos": wp["pos"] if (wp["pos"] as Vector3).is_finite() else null}
+	return {"people": people, "wedding": wed, "away_days": away}
+
+
+## Where and when the dead of `l` are laid to rest; it stays, for the grave does.
+func _burial_of(l: Dictionary) -> Dictionary:
+	var sid := int(l["sid"])
+	var hrs: Array = HouseholdDay.sec("death")["burial"]
+	if sid != 0:
+		var tw := _town(sid)
+		if tw == null:
+			return {}
+		var at: Vector2 = tw.rec["pos"]
+		for b: Dictionary in tw.rec.get("buildings", []):
+			if String(b["id"]) == String(tw.ctx.get("mourn", "")):
+				at = b["door"]
+		return {"tick": (int(l["day"]) + 1) * 1440 + int(hrs[0]) * 60, "place": SettlementServices.place_name(tw.rec), "pos": Vector3(at.x, float(tw.rec.get("ground_y", 0.0)), at.y)}
+	var r := fam._residents()
+	var grave: Variant = null
+	for g: Dictionary in (fam._store().get(&"lives") as Dictionary).get("graves", []):
+		if String(g["key"]) == String(l["key"]) and String(g["name"]) == String(l["name"]) and r != null and r.places != null:
+			grave = r.places.ground(r.places.anchor("burying", "grave", int(g["at"])))
+	if grave == null and r != null and r.places != null:
+		grave = r.places.ground(r.places.zone_origin("burying"))
+	return {"tick": (int(l["day"]) + 1) * 1440 + 12 * 60, "place": String(HouseholdDay.sec("page")["burial_home"]), "pos": grave}
+
+
+## Where `key` would be at this hour by custom: {text, pos, hour}, {} when it cannot be said. `family`: with the household's own hours.
+func _habit(slot: int, key: String, sid: int, now: int, family: bool, ill: bool, c := {}) -> Dictionary:
+	var h := (now % 1440) / 60
+	var words: Dictionary = HouseholdDay.sec("page")["where"]
+	var sup: Array = HouseholdDay.sec("day")["supper"]
+	var at_home := ill or (family and h >= int(sup[0]) and h < int(sup[1])) or (not c.is_empty() and stage(c) == "cradle")
+	if sid == 0:
+		var r := fam._residents()
+		if r == null or r.places == null:
+			return {}
+		var zone := "homes"
+		var act := "at_home"
+		var lot := fam.home_lot(slot) if family else ""
+		var a := r.agent(key)
+		if a == null and c.is_empty():
+			return {}
+		if not family:
+			lot = String(a.person.get("home", ""))
+		if not at_home and a != null:
+			var plan := r.table.at(String(a.person["row_key"]), now % 1440, false, int(a.person.get("shift_min", 0)))
+			zone = String(plan["zone"])
+			act = String(plan["activity"])
+		if zone == "homes":
+			var door := r.places.home(lot)["door"] as Vector2
+			return {"text": String(words["step" if act in ["home_doors", "seated_home_door"] else "home"]), "pos": r.places.ground(door), "hour": h}
+		if zone == "patrol" or not r.places.zones.has(zone):
+			return {"text": String(words["round"]), "pos": null, "hour": h}
+		return {"text": String(words.get("zone_" + zone, words["about"])), "pos": r.places.ground(r.places.zone_origin(zone)), "hour": h}
+	var tw := _town(sid)
+	if tw == null:
+		return {}
+	var res: Array = tw.cast["residents"]
+	var plan2: Array = ["home", ""]
+	var home := String(house(slot).get("building", "")) if family else ""
+	var found := false
+	for ri in res.size():
+		if String(res[ri]["id"]) == key:
+			found = true
+			if not family:
+				home = String(res[ri]["home"])
+			plan2 = (CityDay.hours_of_day(res[ri], ri, tw.ctx, {}) as Array)[h]
+	if not c.is_empty() and stage(c) != "cradle":
+		var pieces := (tw.rec.get("centre_pieces", []) as Array).map(func(p: Dictionary) -> String: return String(p["type"]))
+		for row: Array in HouseholdDay.country_hours(stage(c), home, "", pieces, (tw.rec.get("fields", []) as Array).size()):
+			if h >= int(row[0]) and h < int(row[1]):
+				plan2 = [row[2], row[3]]
+	elif not found and c.is_empty():
+		return {}
+	var kind := "home" if at_home else String(plan2[0])
+	var id := home if kind in ["home", "step"] else String(plan2[1])
+	var spot: Vector2 = tw.rec["pos"]
+	for b: Dictionary in tw.rec.get("buildings", []):
+		if String(b["id"]) == id:
+			spot = b["door"]
+	if kind == "field" and int(id) < (tw.rec.get("fields", []) as Array).size():
+		spot = (tw.rec["fields"][int(id)] as Rect2).get_center()
+	return {"text": String(words.get(kind, words["about"])), "pos": Vector3(spot.x, float(tw.rec.get("ground_y", 0.0)), spot.y), "hour": h}

@@ -14,6 +14,18 @@
     "after_wed": 30, "gap": 90, "day_pm": {"adult": 2, "elder": 12}, "plague_x": 4, "days": {"adult": 6, "elder": 9}, "risk": {"adult": 0.3, "elder": 0.6}, "least": {"adult": 0.0, "elder": 0.1},
     "care_cut": 0.08, "healer_cut": 0.18, "healer_cp": 20, "sit_min": 60, "door_hours": [10, 12]},
   "death": {"doc": "mourn_days: nobody is courted. told_days: neighbours speak of it. The burial is the day after.", "mourn_days": 10, "told_days": 10, "burial": [10, 12], "savings": [40, 100], "keepsake_cp": 30, "kin_pm": 40, "country_reach_m": 9.0},
+  "word": {"doc": "How news of home reaches him: at once within near_m of the town's middle, else after so many days.", "near_m": 160, "days": 2},
+  "page": {
+    "doc": "Words of the Household page (ValleyHousehold.household). `where` is said of custom: 'at this hour usually {where}'.",
+    "age": {"cradle": "in the cradle", "small": "small still", "child": "a child", "youth": "half grown", "grown": "grown", "adult": "grown", "elder": "old"},
+    "ill": {"lungs": "Ill, with a cough that will not go.", "fever": "Ill of the fever.", "age": "Ill, and not young any more."},
+    "died": "Died {cause}.", "other": "You wed another.",
+    "wedding_home": "the green at Belorgard", "wedding_town": "the middle of {town}", "burial_home": "the shrine on the east road",
+    "where": {"home": "at home", "step": "before the door", "work": "at work", "inside": "at work", "inn": "at the inn", "field": "in the fields", "meal": "in the fields", "centre": "in the middle of the place", "yard": "in the yard",
+      "beasts": "with the beasts", "round": "on the round", "about": "about the place", "zone_forge": "at the forge", "zone_inn_bar": "behind the Flagon's bar", "zone_inn_tables": "at the Flagon", "zone_market": "at the market",
+      "zone_well": "by the well", "zone_yard": "in the drill yard", "zone_granary": "at the granary", "zone_fields": "in the fields", "zone_mill": "at the mill", "zone_jetty": "at the jetty", "zone_shrine": "at the shrine",
+      "zone_crossroads": "at the crossroads"}
+  },
   "words": {
     "invite": "Yes. Yes! Tomorrow morning, before everybody. I'll tell the neighbours, and they'll tell the rest.",
     "wedding_nobody": "{spouse} is waiting. Nobody else is here yet: they said they would come between nine and two.",
@@ -48,6 +60,8 @@
     "toast_death": "{spouse} has died {cause}. The burial is tomorrow.",
     "notice_death": "{spouse} has died {cause}. The burial is tomorrow in the forenoon, in {town}.",
     "notice_death_home": "{spouse} has died {cause}. The burial is tomorrow at noon, by the shrine on the east road.",
+    "toast_death_past": "Word reaches you: {spouse} has died {cause}. They are buried already.",
+    "notice_death_past": "{spouse} has died {cause}, and is buried.",
     "notice_left": "{spouse} left you {coin} put by in a stocking, and {keepsake}.",
     "dead_line": "{name} has died {cause}.",
     "cause": {"lungs": "of a sickness of the lungs", "fever": "of the fever", "age": "in the night, of old age", "blade": "by violence"},
