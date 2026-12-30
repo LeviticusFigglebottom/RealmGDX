@@ -2350,6 +2350,8 @@ func update_camera(dt: float = -1.0) -> void:
 		_tp_guard_query.transform = Transform3D(Basis.IDENTITY, pivot + cb.z * boom)
 		if space.intersect_shape(_tp_guard_query, 1).is_empty():
 			break
+		if wall_view and _big > 0.5 and _in_a_thing(pivot + cb.z * boom):
+			break                                # (a post that goes for the lens: the arm went through it as well)
 		boom = maxf(0.0, boom - 0.10)
 		if boom <= 0.0:
 			break
