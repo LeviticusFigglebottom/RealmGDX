@@ -56,7 +56,8 @@ static func _row(riddle: String, solved: bool, parts: Array[Dictionary]) -> Dict
 	return {"riddle": riddle, "solved": solved, "parts": parts, "text": "\n".join(parts.map(func(p: Dictionary) -> String: return String(p.text)))}
 
 
-## The journal's rows: [{site_id, title, texts}] of every place where he has read something, by name.
+## The journal's rows: [{site_id, title, texts, lord}] of every place where he has read something, or fought its lord, by name. `lord`: what
+## he has learnt of that one's strokes, {name, parts}, or {}.
 static func places(session: Object, who: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var save := ValleySiteDungeons.save_of(session)
@@ -67,9 +68,14 @@ static func places(session: Object, who: int) -> Array[Dictionary]:
 		return out
 	for sid: String in save.site_ids():
 		var plan: Dictionary = ((roster as Dictionary).get("plans_by_site_id", {}) as Dictionary).get(sid, {})
+		var near: Dictionary = ((roster as Dictionary).get("near_by_site_id", {}) as Dictionary).get(sid, {})
+		if plan.is_empty():                         # the barrow every journey has stands on no roster
+			plan = DbBarrow.plan_in(session, sid)
+			near = DbBarrow.near_in(session) if not plan.is_empty() else near
 		var rows := texts(plan, save.slot_state(who, sid).get("clues_read", []), save.site_state(sid).get("puzzles_solved", []))
-		if not rows.is_empty():
-			out.append({"site_id": sid, "title": SiteDungeonStory.title_name(plan, ((roster as Dictionary).get("near_by_site_id", {}) as Dictionary).get(sid, {})), "texts": rows})
+		var lord := BossLessons.learnt(plan, near, save, who, sid)
+		if not rows.is_empty() or not lord.is_empty():
+			out.append({"site_id": sid, "title": SiteDungeonStory.title_name(plan, near), "texts": rows, "lord": lord})
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return String(a.title) < String(b.title) if a.title != b.title else String(a.site_id) < String(b.site_id))
 	return out
 

@@ -3876,6 +3876,8 @@ func record_site_dungeon_progress(
 			res = DelveRecord.apply(save, player_slot, site_id, action, arg)
 		"boss_learn":   # cloud DB: the boss's weakness learnt (rumour, book, survivor) by this player
 			res = save.learn_boss(player_slot, site_id, String(arg))
+		"boss_stroke":  # what this player has learnt of one of the boss's strokes (BossLessons)
+			res = save.learn_stroke(player_slot, site_id, String(arg))
 		"boss_end":     # cloud DB: the boss settled another way (DbBossEnd: coin, deed, journal)
 			res = DbBossEnd.apply(self, save, player_slot, site_id, String(arg), plan, near)
 		"boss_phase":   # cloud DB: the phase a fight now on has come to, for a save made in it (0: he left it)

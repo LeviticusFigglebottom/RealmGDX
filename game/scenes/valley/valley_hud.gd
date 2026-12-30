@@ -1091,6 +1091,9 @@ const TOAST_STACK := 3
 const TOAST_LINES := 5
 const TOAST_WIDE_DU := 520.0
 const TOAST_ASIDE_DU := 340.0
+const TOAST_DU := 17.0
+const SIGN_DU := 28.0                    # two or three words at a blow, read in passing
+const SIGN_SHORT := 24
 const TOAST_LETTERS_PER_S := 20.0      # a long notice stands as long as it takes to read
 ## Tests only (test_z_long_play LP7, the planted fault): true replaces an unread toast, as before cloud Z.
 static var planted_no_stack := false
@@ -1240,6 +1243,10 @@ func show_toast(msg: String, duration := 3.5, keep := false) -> void:
 func _say_toast(text: String, duration: float) -> void:
 	_toast_dur = duration
 	_status_toast_lbl.text = text
+	var du := SIGN_DU if text == _sign and text.length() <= SIGN_SHORT else TOAST_DU
+	if float(_status_toast_lbl.get_meta(&"hud_font_base", 0.0)) != du:
+		_status_toast_lbl.set_meta(&"hud_font_base", du)
+		_status_toast_lbl.add_theme_font_size_override(&"font_size", _Metrics.font(du, _Metrics.text_scale(text_scale), _Metrics.FLOOR_BODY))
 	# Bounded wrap: the line is as wide as its words up to 520 du, then it wraps.
 	_status_toast_lbl.custom_minimum_size = Vector2(maxf(80.0, _snug(_status_toast_lbl, TOAST_ASIDE_DU if in_the_thick() else TOAST_WIDE_DU)), 0.0)
 	_status_toast_timer = duration
@@ -2077,7 +2084,7 @@ func _build_hud() -> void:
 	var ring := _ArtPiece.new("hud_iron/ring", 0.85, false)
 	ring.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	srow.add_child(ring)
-	_status_toast_lbl = _hud_label(17, _Art.FONT_BODY, _Metrics.FLOOR_BODY)
+	_status_toast_lbl = _hud_label(TOAST_DU, _Art.FONT_BODY, _Metrics.FLOOR_BODY)
 	_status_toast_lbl.name = "FeedbackWords"
 	_status_toast_lbl.set_meta(&"hud_font_full_scale", true)
 	_status_toast_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

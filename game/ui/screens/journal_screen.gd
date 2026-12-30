@@ -985,6 +985,12 @@ func _render_place_detail(place: Dictionary) -> void:
 		_right_box.add_child(Page.line(tr_key("screen.journal.read_" + part), "SectionLabel"))
 		for t: Dictionary in of:
 			_right_box.add_child(_reading(t))
+	var lord: Dictionary = place.get("lord", {})
+	if not lord.is_empty():
+		_right_box.add_child(HSeparator.new())
+		_right_box.add_child(Page.line(String(lord.name).left(1).to_upper() + String(lord.name).substr(1), "SectionLabel"))
+		for p: Dictionary in lord.parts:
+			_right_box.add_child(_reading({"solved": false, "parts": [p]}))
 
 
 const READING_GAP := 12                  # between one riddle's texts and the next one's
