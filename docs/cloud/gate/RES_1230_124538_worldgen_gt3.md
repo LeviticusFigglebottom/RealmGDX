@@ -1,2 +1,2 @@
-**Taken by GT3, 12:47 UTC: point 2 whole (test_journey_countries, twelve seeds in four runs), point 3 whole (test_village_ground default and seeds 1, 2, 3), point 6 (data_tools_ci.sh whole, with scipy).** Points 1, 4 and 5 are free.
+**GT3 has point 2 whole (test_journey_countries, twelve seeds in four runs) and point 6 (data_tools_ci.sh whole, with scipy).** Points 3 and 4 are GT11b's (named before me). **Points 1 and 5 are free.**
 
