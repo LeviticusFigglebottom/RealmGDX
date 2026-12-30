@@ -17,13 +17,27 @@ planner's own step (`SettlementCity`, a compound). The data: `data/themes/fantas
 | hedgefolk | **the Great Hedge**: no castle: a hedge in rings, one door in each, and a warm hall for whoever finds it | 10 corners, 1 gate, a second ring inside; 68 x 68 m | burrow long | burrow long | a round green hill of leaves, smoke coming out of the middle of it | dead ends between the rings |
 | forgefolk | **the Gate**: a hall whose back is the mountain: only a front, and nobody has seen how far it goes in | 4 corners, 1 gate, open at the back; 60 x 44 m | hold hall | vent house | one dark front against the hill, two smokes over it, a red door | the front itself, 24 m of it in the rock, with its bronze door |
 
+![The ten seats from above, great and small: a plan drawn from the data, not a render](seats_plan.png)
+
 ## Where a small realm's ruler sits
 
 Most realms a journey walks through are small: a colony's or a free city's ruler sits in a town or a village. There the same people's **small seat** stands:
 hall, guard and store in one ring, some 32 to 38 m across (`small` in the same file). Which place is a seat is the Chronicle's word: `SettlementPlanner.facts_from`
 writes `seat: true` for the capital of a living realm into the facts a journey keeps, so a country is laid the same at every opening. When a realm later moves its
 capital the walls stay where they are, as walls do; the court itself (`TownCourt`, branch `claude/cloud-ct-court`) goes by who rules today.
-`tools/seat_count.gd` counts how often a walked place is a capital.
+
+How often one is met (`tools/seat_count.gd`; the near country of New Journey as it stands, four seeds a preset: 1, 2, 3, 5):
+
+| Preset | Journeys that walk to a capital | Journeys whose home is one | Those walked to, by size |
+| --- | --- | --- | --- |
+| frontier_colonies | 3 of 4 | 2 | 2 towns, 4 villages |
+| free_cities | 3 of 4 | 4 | 3 cities, 1 village |
+| shattered_provinces | 3 of 4 | 4 | 2 cities, 1 village |
+| old_empire | 1 of 4 | 2 | 1 city |
+| daggerfall_classic | 1 of 4 | 4 | 1 village |
+| dark_age | 0 of 4 | 4 | none |
+
+So the small seat is met as often as the great one, and home itself (Belorgard, whose houses stand as they stand) is a seat in 20 of 24.
 
 ## For WORLDGEN: how it comes into number 5
 - One line where the rules of the number are made (`SettlementPlanner.towned_rules`): `r = SeatPlan.laid_over(r)`. Without it nothing changes: older
