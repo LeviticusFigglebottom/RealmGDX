@@ -1288,6 +1288,8 @@ func _cloak_chain(trunk: Transform3D, here: Transform3D, s: Dictionary, w: float
 	var lens := [joints[1] * long, (joints[2] - joints[1]) * long, (1.0 - joints[2]) * long]
 	var must := drape(_cloak_touch, lens, -INF)
 	var want := flared(drape(_cloak_touch, lens, _cloak_slant + lags + _cloak_lift / long), _cloak_touch, lens)
+	# (what is under it holds it out at once, but only so much of it as lies on that: the end below comes after, in its own time)
+	var held := lies_on(must, _cloak_touch, lens)
 	_cloak_touch.resize(_cloak_touch.size() - CLOAK_BACK.size())
 	var a := _cloak_a.duplicate()
 	if first or cloak_flaps or cloak_shelf:
@@ -1302,8 +1304,8 @@ func _cloak_chain(trunk: Transform3D, here: Transform3D, s: Dictionary, w: float
 			var k: float = CLOAK_SWINGS[i]
 			_cloak_v[i] = maxf(_cloak_v[i] + (k * k * (want[i] - a[i]) - 2.0 * CLOAK_DAMPS * k * _cloak_v[i]) * dt, -back_in)
 			a[i] += _cloak_v[i] * dt
-			if a[i] <= want[i]:
-				a[i] = want[i]
+			if a[i] <= held[i]:
+				a[i] = held[i]
 				_cloak_v[i] = maxf(-_cloak_v[i] * CLOAK_MEETS, 0.0)
 	if not cloak_shelf:
 		for i in [1, 2]:
@@ -1363,30 +1365,45 @@ static func drape(touch: PackedVector2Array, lens: Array, slant: float) -> Packe
 	return a
 
 
-## That chain as cloth hangs: where it goes down in one line, that line is bent, close at the shoulders and out at the hem, and then as
-## much further out as it takes to lie on all of `touch` again.
+## That chain as cloth hangs: where it goes down in one line, that line is bent, close at the shoulders and out at the hem.
 static func flared(a: PackedFloat32Array, touch: PackedVector2Array, lens: Array) -> PackedFloat32Array:
+	var c := _flare(a)
+	return a if c < 0.001 else _covers(PackedFloat32Array([a[0] - c, a[1], a[2] + c]), touch, lens, true)
+
+
+## The least of that which lies on all of `touch`: what hangs below the last of it is not held.
+static func lies_on(a: PackedFloat32Array, touch: PackedVector2Array, lens: Array) -> PackedFloat32Array:
 	if cloak_shelf or cloak_stiff:
 		return a
-	var c := clampf(a[1] * CLOAK_FLARES.x, 0.0, CLOAK_FLARES.y) * clampf(1.0 - (a[0] - a[2]) / 0.1, 0.0, 1.0)
-	if c < 0.001:
-		return a
-	var b := PackedFloat32Array([a[0] - c, a[1], a[2] + c])
-	for again in 2:
-		var short := 0.0                                  # rad
+	return _covers(PackedFloat32Array([a[0] - _flare(a), a[1], a[2]]), touch, lens, false)
+
+
+static func _flare(a: PackedFloat32Array) -> float:
+	if cloak_shelf or cloak_stiff:
+		return 0.0
+	return clampf(a[1] * CLOAK_FLARES.x, 0.0, CLOAK_FLARES.y) * clampf(1.0 - (a[0] - a[2]) / 0.1, 0.0, 1.0)
+
+
+## `b`, as much further out as it takes to lie on all of `touch`: all of it, or only the links down to what they lie on.
+static func _covers(b: PackedFloat32Array, touch: PackedVector2Array, lens: Array, whole: bool) -> PackedFloat32Array:
+	for again in 3:
+		var short := [0.0, 0.0, 0.0]                      # rad
 		for t in touch:
 			var x := 0.0
 			var y := 0.0
+			var on := 2
 			for i in 3:
-				var deep := cos(b[i]) * float(lens[i])
-				var goes := minf(deep, t.x - x) if i < 2 else t.x - x
+				var goes := t.x - x if i == 2 else minf(cos(b[i]) * float(lens[i]), t.x - x)
 				y += tan(b[i]) * goes
 				x += goes
-				if x >= t.x:
+				if x >= t.x - 0.0001:
+					on = i
 					break
-			short = maxf(short, (t.y - y) / maxf(t.x, 0.05))
+			var by := (t.y - y) / maxf(t.x, 0.05)
+			for i in (3 if whole else on + 1):
+				short[i] = maxf(short[i], by)
 		for i in 3:
-			b[i] = minf(b[i] + short, CLOAK_MOST)
+			b[i] = minf(b[i] + short[i], CLOAK_MOST)
 	return b
 
 

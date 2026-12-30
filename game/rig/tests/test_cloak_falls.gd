@@ -131,6 +131,24 @@ func _leap(a: RigActor) -> Dictionary:
 	return r
 
 
+## How far what is under it stands out through the line of its links (m). (Not the hem's way out against a straight cloak's: a bent one
+## ends higher up on the same line.)
+func _short_of(a: RigActor) -> float:
+	var s: Dictionary = a.rig._sway[VoxelRig.CLOAK_LOW]
+	var long := (s.tip as Vector3).distance_to(s.at)
+	var worst := 0.0
+	for t in a.rig._cloak_touch:
+		var at := Vector2.ZERO
+		for i in 3:
+			var l := long * ((FigureBody.CLOAK_JOINTS[i + 1] if i < 2 else 1.0) - FigureBody.CLOAK_JOINTS[i])
+			var end := at + Vector2(cos(a.rig._cloak_a[i]), sin(a.rig._cloak_a[i])) * l
+			if t.x <= end.x or i == 2:
+				worst = maxf(worst, t.y - (at.y + tan(a.rig._cloak_a[i]) * (t.x - at.x)))
+				break
+			at = end
+	return worst
+
+
 ## What pushes the cloth out furthest now: how far down the cloak and how far out it is, and how the links hang.
 func _pushes(a: RigActor) -> String:
 	var most := Vector3(0.0, 0.0, -INF)
@@ -198,7 +216,7 @@ func _go(a: RigActor, pace: float, eye: float) -> Dictionary:
 			# what is asked now, whoever's turn it is
 			a.rig._eye_m = 0.0
 			a.rig._cloak_hangs(0.0)
-			r.short = maxf(r.short, a.rig._cloak_want.x - hem)
+			r.short = maxf(r.short, _short_of(a))
 			a.rig._cloak_off = Vector2(hem, a.rig._cloak_off.y)
 		if f >= STAND + 30 + STEADY and speed == 0.0:
 			r.after.append(hem)
