@@ -1,11 +1,13 @@
-# Result 1230_122344_dungeons_gt13 (finished, 14:12 UTC, by GT13)
+# Result 1230_122344_dungeons_gt13 (finished, 14:13 UTC, by GT13)
 - branch: claude/prod-dungeons-r29 @ 884fbabc56; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, run directly with the suite's own --fixed-fps, up to 3 other jobs beside
 - **Taken by GT13, 12:25 UTC: test_db_posts, test_last_procession, test_last_procession_live, test_db_bots, test_db_bots again.** What is not named here is free.
 - **2 pass, 3 not, 0 to come**; SCRIPT ERROR lines: 0; runs with leaks or orphans at exit: 1
 
 
 - **test_db_posts PO7, one row:** the new line `rest/filled` in posts_text.json ("... and it fills your flasks: {items}.") uses the token `{items}`, which the test's list of known tokens does not have yet.
-- **test_db_bots BT5, FOR THE LANE AT ONCE: the same sample, seed and skill no longer play the same run.** The first of the two runs dies to the lord's room after 78 s (a mummy, with Wigmund at 17 %), the second does not die at all; 2.2 against 1.6 minutes, 16 blows taken against 18, and so on. Every other run of this suite on the hub is green, the last on 6cde8006 and 3a1efe52e. A second run is on its way (23 minutes); this comparison is made inside one process, so load alone should not do it. **Where I would look, not proved:** 021d04eab5, "the lord's place is looked for by the worker, not on the stair's frame": if what the worker finds arrives at another tick in the second run, everything after it is another draw.
+- **test_db_bots BT5: NEW on 884fbabc56, red twice of twice, FOR THE LANE FIRST OF ALL: the same sample, seed and skill do not play the same run twice in one process.** Every other run of this suite on the hub is green (last 6cde8006, 3a1efe52e).
+  - **Both processes gave the very same two runs, to the last number:** the first dies in the lord's room after 78 s and takes 2.2 minutes, the second, played again after the other 23, does not die and takes 1.6. So it is not the clock and not the load (I had guessed at the worker's timing here before: taken back). Something is left over from the runs in between, or is made the first time and found ready the second.
+  - Looked for in the diff since 38f7885541, nothing proved: what may differ between a level built and a level found ready is `near_cells` (db_boss_live.gd: with it in `prep` the places are taken nearest first, without it as before); what may be carried on are the new `bodies_slain` and the hearth's counts in the save, if the second run of the same place gets the first one's save.
 
 | suite | commit | verdict | seconds | peak GB | jobs beside | SCRIPT ERROR |
 |---|---|---|---|---|---|---|
