@@ -138,6 +138,12 @@ func _evening(rec: Dictionary, run: Dictionary) -> void:
 	for e: Dictionary in tl.towns(p.v):
 		if String(e["town"]["sid"]) == "s" + String(run["sid"]):
 			friends = (e["businesses"] as Array).map(func(b: Dictionary) -> int: return int(tl.state_of(p.v, b).get("friend", 0)))
+	# (the house of one he has made an enemy of is shut to him, whatever the others think)
+	var foe := HamletBook.shut(run)
+	var shut_n := friends.count(-100)
+	var foes: int = 0 if foe.is_empty() or n < 0 else (tl.towns(p.v).filter(func(e: Dictionary) -> bool: return String(e["town"]["sid"]) == "s" + String(run["sid"]))[0]["businesses"] as Array).filter(func(b: Dictionary) -> bool: return String(b.get("keeper", "")) == String(foe["name"])).size()
+	if shut_n == foes and foes > 0:
+		friends = friends.filter(func(f: int) -> bool: return f != -100)
 	if not HamletBook.known(run, p.chron()):
 		await p.wait_for(["wait_hour"])
 	var eve := HamletBook.says_of_it(run, String(rec["id"]), p.chron())
