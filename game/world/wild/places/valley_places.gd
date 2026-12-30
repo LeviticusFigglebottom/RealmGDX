@@ -832,17 +832,31 @@ var _facts_day := -1
 
 
 func _tend_bodies(lv: Node) -> void:
+	var _pt := Time.get_ticks_usec()
 	if not is_instance_valid(bodies):
 		return
+	LoadTrace.add("VB.835", _pt)
+	_pt = Time.get_ticks_usec()
 	var a := lv.get(&"player_actor") as Node3D
+	LoadTrace.add("VB.837", _pt)
+	_pt = Time.get_ticks_usec()
 	var eyes: Array[Vector3] = []
+	LoadTrace.add("VB.838", _pt)
+	_pt = Time.get_ticks_usec()
 	if a != null and is_instance_valid(a):
 		eyes.append(a.global_position)
+	LoadTrace.add("VB.839", _pt)
+	_pt = Time.get_ticks_usec()
 	bodies.tend(eyes, hour(lv), darkness(hour(lv)))
+	LoadTrace.add("VB.841", _pt)
+	_pt = Time.get_ticks_usec()
 	if is_instance_valid(signs):
 		signs.tend(eyes, hour(lv))
+	LoadTrace.add("VB.842", _pt)
+	_pt = Time.get_ticks_usec()
 	if not eyes.is_empty():
 		dens.tick(lv, self, eyes[0], hour(lv), season_now(lv))
+	LoadTrace.add("VB.844", _pt)
 
 
 ## One of a den's live beasts fell (BeastLairs): one fewer lives there; the last one leaves it empty.
@@ -855,13 +869,23 @@ func beast_fell(lv: Node, id: String) -> void:
 
 
 func _tend_scenic(lv: Node) -> void:
+	var _pt := Time.get_ticks_usec()
 	if not is_instance_valid(scenic):
 		return
+	LoadTrace.add("VS.872", _pt)
+	_pt = Time.get_ticks_usec()
 	var a := lv.get(&"player_actor") as Node3D
+	LoadTrace.add("VS.874", _pt)
+	_pt = Time.get_ticks_usec()
 	var eyes: Array[Vector3] = []
+	LoadTrace.add("VS.875", _pt)
+	_pt = Time.get_ticks_usec()
 	if a != null and is_instance_valid(a):
 		eyes.append(a.global_position)
+	LoadTrace.add("VS.876", _pt)
+	_pt = Time.get_ticks_usec()
 	scenic.tend(eyes, darkness(hour(lv)))
+	LoadTrace.add("VS.878", _pt)
 
 
 ## How dark it is out of doors, 0 to 1, for the lamps.
@@ -1224,27 +1248,61 @@ var _day_people: Array[String] = []     # StandIns ids of those who work or live
 
 
 func on_valley_tick(lv: Node, dt: float) -> void:
+	var _pt := Time.get_ticks_usec()
 	_lv = lv
+	LoadTrace.add("V.1227", _pt)
+	_pt = Time.get_ticks_usec()
 	_track_speed(lv, dt)
+	LoadTrace.add("V.1228", _pt)
+	_pt = Time.get_ticks_usec()
 	hunt.tick(lv, dt)
+	LoadTrace.add("V.1229", _pt)
+	_pt = Time.get_ticks_usec()
 	_acc += dt
+	LoadTrace.add("V.1230", _pt)
+	_pt = Time.get_ticks_usec()
 	if _acc < TICK_S:
 		return
+	LoadTrace.add("V.1231", _pt)
+	_pt = Time.get_ticks_usec()
 	_acc = 0.0
+	LoadTrace.add("V.1233", _pt)
+	_pt = Time.get_ticks_usec()
 	ensure_plan(lv)
+	LoadTrace.add("V.1234", _pt)
+	_pt = Time.get_ticks_usec()
 	live_to_today(lv)
+	LoadTrace.add("V.1235", _pt)
+	_pt = Time.get_ticks_usec()
 	_discover(lv)
+	LoadTrace.add("V.1236", _pt)
+	_pt = Time.get_ticks_usec()
 	_watch_wolves(lv)
+	LoadTrace.add("V.1237", _pt)
+	_pt = Time.get_ticks_usec()
 	_calm_pack(lv)
+	LoadTrace.add("V.1238", _pt)
+	_pt = Time.get_ticks_usec()
 	_send_pack(lv)
+	LoadTrace.add("V.1239", _pt)
+	_pt = Time.get_ticks_usec()
 	_tend_scenic(lv)
+	LoadTrace.add("V.1240", _pt)
+	_pt = Time.get_ticks_usec()
 	_tend_bodies(lv)
+	LoadTrace.add("V.1241", _pt)
+	_pt = Time.get_ticks_usec()
 	memory.tick(lv, self, darkness(hour(lv)))
+	LoadTrace.add("V.1242", _pt)
+	_pt = Time.get_ticks_usec()
 	var rig: Variant = lv.get(&"atmosphere_rig")
+	LoadTrace.add("V.1243", _pt)
+	_pt = Time.get_ticks_usec()
 	if _markers is StandIns and is_instance_valid(_markers) and rig is AtmosphereRig and is_instance_valid(rig):
 		var h := (rig as AtmosphereRig).get_hour()
 		for id: String in _day_people:
 			(_markers as StandIns).set_person_shown(id, h >= 6.0 and h < 19.5)
+	LoadTrace.add("V.1244", _pt)
 
 
 # ------------------------------------------------------------------ found
@@ -1255,22 +1313,51 @@ func _stands_at(me: Vector3, p: Dictionary) -> bool:
 
 
 func _discover(lv: Node) -> void:
+	var _pt := Time.get_ticks_usec()
 	var actor := lv.get(&"player_actor") as Node3D
+	LoadTrace.add("VD.1292", _pt)
+	_pt = Time.get_ticks_usec()
 	var st := store(lv)
+	LoadTrace.add("VD.1293", _pt)
+	_pt = Time.get_ticks_usec()
 	if actor == null or not is_instance_valid(actor) or st == null:
 		return
+	LoadTrace.add("VD.1294", _pt)
+	_pt = Time.get_ticks_usec()
 	_ensure_plan_index()
+	LoadTrace.add("VD.1296", _pt)
+	_pt = Time.get_ticks_usec()
 	var slot := _slot(lv)
+	LoadTrace.add("VD.1297", _pt)
+	_pt = Time.get_ticks_usec()
 	var found: Dictionary = st.slot(slot)["discovered"]
+	LoadTrace.add("VD.1298", _pt)
+	_pt = Time.get_ticks_usec()
 	var keen := discover_m(lv) - DISCOVER_M      # cloud SK: the scout's eye sees a place from farther off
+	LoadTrace.add("VD.1299", _pt)
+	_pt = Time.get_ticks_usec()
 	var we := WeWeatherLife.on(lv)
+	LoadTrace.add("VD.1300", _pt)
+	_pt = Time.get_ticks_usec()
 	var air := we.eyes() if we != null else 1.0          # cloud WE: fog, rain and the dark shorten the player's sight too
+	LoadTrace.add("VD.1301", _pt)
+	_pt = Time.get_ticks_usec()
 	var me := actor.global_position
+	LoadTrace.add("VD.1302", _pt)
+	_pt = Time.get_ticks_usec()
 	var px := me.x
+	LoadTrace.add("VD.1303", _pt)
+	_pt = Time.get_ticks_usec()
 	var py := me.y
+	LoadTrace.add("VD.1304", _pt)
+	_pt = Time.get_ticks_usec()
 	var pz := me.z
 	# Out of a town's streets nothing is found by looking: a mill over the roofs told him "Found" before his first step (Z, 25 December).
+	LoadTrace.add("VD.1305", _pt)
+	_pt = Time.get_ticks_usec()
 	var streets := bool(WildEncounters.town_at(lv, me)["in_town"])
+	LoadTrace.add("VD.1307", _pt)
+	_pt = Time.get_ticks_usec()
 	for i in plan_list.size():
 		var p: Dictionary = plan_list[i]
 		var pid := String(p["id"])
@@ -1293,7 +1380,11 @@ func _discover(lv: Node) -> void:
 		var tall := maxf(maxf(ScenicStand.tall_m(poi), PoiBody.tall_m(poi) * 0.8 if PoiBody.stands(p) else 0.0), ValleyMemory.tall_m(p))
 		if bool(sees(lv, at, sm, tall)["seen"]):
 			discover(lv, pid)
+	LoadTrace.add("VD.1308", _pt)
+	_pt = Time.get_ticks_usec()
 	var nose := felt(lv, slot, "nose")
+	LoadTrace.add("VD.1330", _pt)
+	_pt = Time.get_ticks_usec()
 	for i in nest_list.size():                     # a nest or a ground is found the same way (QA: the den's wolves
 		var n: Dictionary = nest_list[i]
 		var nid := String(n["id"])
@@ -1307,6 +1398,7 @@ func _discover(lv: Node) -> void:
 			continue
 		if bool(sees(lv, at, sm)["seen"]):   # bit first)
 			discover(lv, nid)
+	LoadTrace.add("VD.1331", _pt)
 
 
 ## How far off a place may be seen and found: a valley place within valley.sight.sight_m, a country place within
