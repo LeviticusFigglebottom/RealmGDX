@@ -1,4 +1,4 @@
-# Result 1230_134010_worldgen_gt11b (whole, 14:16 UTC, by GT11's second session)
+# Result 1230_134010_worldgen_gt11b (whole, 14:20 UTC, by GT11's second session)
 - branch: claude/prod-country-b11 @ 5877ce1b9c; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
 - first runs: **11 pass, 0 not**; SCRIPT ERROR lines, all runs: 0
 
@@ -37,6 +37,8 @@ DONE s9 r1: 9 places, 299 sites, 0 pages, 6316 sums
 LAID s9 r2: 1887 ms, 12 files read
 DONE s9 r2: 3 places, 106 sites, 0 pages, 2242 sums
 ```
+
+**Points 3 and 5 are green.** Beside the seven save suites named: test_rumours_model and test_country_rumours.
 
 **Point 5** (pages=0 ground=3; A = 7d0542fe, B = 5877ce1b): 20717 sums on A, 20717 on B; **0 differing**.
 
