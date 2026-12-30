@@ -340,6 +340,8 @@ func _rest() -> int:
 		if v.hud.prompt_text().contains("Rest at the tavern"):
 			break
 		await LJ.walk_to(self, v, door + od * dist, 0.0)
+	if FlagonDoor.of(v).own_hall():      # a journey of the town's own hall: the bed is asked for at the bar
+		await LJ.stand_for_rest(self, v)
 	await key(KEY_E)
 	await LJ.answer_inn(self, v)                 # the Flagon asks first (lane N time): "Take a room for the night"
 	await frames(6)

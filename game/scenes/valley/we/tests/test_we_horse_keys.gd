@@ -195,9 +195,11 @@ func _take_ride_tie() -> void:
 	var p: Object = vl.provider("horses")
 	var had := (vl.get(&"_order") as Array).find("horses")
 	(vl.get(&"_order") as Array).erase("horses")
+	vl.call(&"_rebuild_provider_lists")      # the key asks the lists made from it
 	await _frames(4)
 	_ok("PLANTED", "pulled out of the key's list, she has no words", not _words().contains("Crumb"), _words())
 	(vl.get(&"_order") as Array).insert(had, "horses")
+	vl.call(&"_rebuild_provider_lists")      # the key asks the lists made from it
 	await _frames(40)
 	_ok("PLANTED", "and has them again when it is back", vl.provider("horses") == p and _words().contains("Crumb"), _words())
 	await _key(&"interact")

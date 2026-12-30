@@ -35,6 +35,7 @@ const HEIGHT := 26.0 * S
 const CROUCH_HEIGHT := 17.0 * S
 const RADIUS := 4.5 * S
 const GRAVITY := 9.8
+const STOOP_SEC := 0.6                 # a stoop of his own under a low roof in the water lasts so long, or he bobs up at every pace
 const JUMP_V := 3.6           # m/s: about 0.65 m (10 voxels)
 const MAX_FALL := 15.0        # m/s terminal fall speed: 0.25 m a 60 Hz tick, under the capsule radius (fall-through fix)
 const MAX_STEP := 4           # voxels climbed without jumping (smoothly)
@@ -149,6 +150,8 @@ var _leap_from := Vector3.ZERO
 
 # ---- state ----
 var crouched := false
+var stoops := true                      # under a roof too low for him in the water he stoops by himself (_move); a test plants the fault here
+var _stoop_t := 0.0           # so long he stays stooped of himself
 var step_smooth := 0.0        # visual offset (m) that eases the body over steps
 var knock := Vector3.ZERO
 var last_hit := {}            # the last hit this actor took
@@ -436,6 +439,7 @@ func pick_fallen(beset: bool) -> RigActor:
 
 
 const UNDERFOOT_M := 0.95             # nearer than this to the fallen one's middle a long axe comes down beyond him,
+const FALLEN_NEAR_M := 1.25          # from farther off than this he steps in to strike him
 const UNDERFOOT_BLADE_M := 0.6       # and a one-handed weapon passes over him
 
 
@@ -618,6 +622,9 @@ func _press_attack(d: StringName) -> void:
 		if off.length() < room and is_on_floor() and not fsm.is_attack():
 			# He stands over him: a step back first.
 			knock -= (off.normalized() if off.length() > 0.05 else global_transform.basis.z) * (room - off.length()) / 0.19
+		elif off.length() > FALLEN_NEAR_M and is_on_floor() and not fsm.is_attack():
+			# He is looked at and a hand's breadth too far: a step in, as far as the room lets him.
+			knock += off.normalized() * minf(off.length() - FALLEN_NEAR_M, 0.6) / 0.19
 	_auto_swing = d == &"auto"
 	if _auto_swing:
 		var chain := CombatData.simple_chain(_chain_family())
@@ -860,7 +867,14 @@ func _move(dt: float) -> void:
 			if move_dir.length_squared() > 0.01:
 				anim.down_walks = true
 	var on_floor := is_on_floor()
-	_crouch(want_crouch and not is_down() and not is_swimming)
+	# Bed under his feet and a roof on his head (a jetty's boards where the river shoals): he stoops by himself, or no step and no
+	# stroke moves him. He stands up again where there is room (_crouch).
+	# So too before a step of the bed that he could climb but for the roof: in plate he stood there under the boards for good.
+	_stoop_t = maxf(0.0, _stoop_t - dt)
+	if stoops and in_water and on_floor and move_dir.length_squared() > 0.01 \
+			and (is_on_ceiling() or (is_on_wall() and test_move(global_transform, Vector3(0, MAX_STEP * S, 0)))):
+		_stoop_t = STOOP_SEC
+	_crouch(((_stoop_t > 0.0 and in_water) or (want_crouch and not is_swimming)) and not is_down())
 	var sm := CombatRules.stance_mods(stance)
 	var fwd := global_transform.basis.z
 	var md := move_dir.normalized() if move_dir.length_squared() > 0.0001 else Vector3.ZERO
@@ -3071,6 +3085,19 @@ static func swings_aside(from: Array, to: Array) -> float:
 	return maxf((from[0] as Vector3).distance_to(to[0]), (from[1] as Vector3).distance_to(to[1])) * 0.5 + 0.05
 
 
+static var over_tables := true      # (false: the test's planted fault)
+
+## One who lies beside a table or a bench: the line from the shoulder to him runs through its edge, but the arm goes over it and
+## the blade comes down before it. What counts is the way the weapon itself has: shoulder to hand, and hand to his body; or that
+## he sees the struck part with his own eyes, over the edge.
+func _reaches_over(space: PhysicsDirectSpaceState3D, shoulder: Vector3, hand: Vector3, hb: Hurtbox, at: Vector3) -> bool:
+	if not over_tables:
+		return false
+	var eye := (rig.bones[&"head"] as Node3D).global_position + Vector3(0.0, 0.1, 0.0)
+	return not HitSweeper.world_blocks(space, eye, hb.centre()) or not HitSweeper.world_blocks(space, eye, at) \
+			or (not HitSweeper.world_blocks(space, shoulder, hand) and not HitSweeper.world_blocks(space, hand, hb.centre()))
+
+
 func _try_hit(r: Dictionary, fam: Dictionary, seg: Array, space: PhysicsDirectSpaceState3D, prev_seg: Array = []) -> bool:
 	var hb: Hurtbox = r.hurtbox
 	var target := hb.actor as RigActor
@@ -3081,7 +3108,7 @@ func _try_hit(r: Dictionary, fam: Dictionary, seg: Array, space: PhysicsDirectSp
 		return false
 	# A swing does not cut through walls between the shoulder and the hit.
 	var shoulder := (rig.bones[&"upper_arm_r"] as Node3D).global_position
-	if HitSweeper.world_blocks(space, shoulder, r.point):
+	if HitSweeper.world_blocks(space, shoulder, r.point) and not (target.is_down() and _reaches_over(space, shoulder, seg[0], hb, r.point)):
 		return false
 	seen[target] = true
 	_hit_ids = {fsm.swing_id: seen}
@@ -3493,6 +3520,7 @@ func _topple(push: Vector3) -> void:
 		anim.lies_left = local.x < 0.0 if absf(local.x) > 0.15 * local.length() else bool(anim.lies_as >> 6 & 1)
 		anim.hips_drawn = (rig.bones[&"hips"] as Node3D).position - (rig.rest[&"hips"] as Vector3)
 		anim.begin_death(Vector3(local.x, 0, local.z).normalized() if local.length() > 0.01 else Vector3(0, 0, -1), w)
+		FallRoom.turn(anim, self)
 	collision_layer = 0                         # the body no longer blocks; the world still holds it up
 	if not finishable():
 		for hb in _hurt_areas():

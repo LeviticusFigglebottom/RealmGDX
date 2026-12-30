@@ -41,6 +41,8 @@ var slots := {}
 ## slot -> {level -> job}: levels on their way or standing by, none of them in the tree. A job is {task, out: [prep],
 ## slain (the packs it left out), steps (what is left to assemble, null until the worker is done), ctx, ready}.
 var _pending := {}
+var _let_be: Array[int] = []            # workers still at a level nobody wants any more: taken in when they are done
+static var planted_throw := false        # (tests: as it was, every kill throws the level ahead away and waits for its worker)
 ## Main-thread milliseconds of each assembly step so far, by name: [count, total, worst] (tests and the perf notes).
 var step_ms := {}
 var _roster_digest := ""
@@ -297,7 +299,7 @@ func prefetch(slot: int, level := -1) -> bool:
 	slain = SiteTrophy.with_alone(slain, save, String(site.site_id), site.plan)
 	var jobs: Dictionary = _pending.get_or_add(slot, {})
 	if jobs.has(lv):
-		if (jobs[lv].slain as Array) == slain and is_same(jobs[lv].plan, site.plan):
+		if _still_good(jobs[lv], site.plan, slain):
 			return true
 		_drop_job(slot, lv)                    # packs fell since: they must not stand up again; or the place has another plan now
 		jobs = _pending.get_or_add(slot, {})   # (dropping the last job lets go of the slot's list: a new one, or the job is lost)
@@ -311,6 +313,28 @@ func prefetch(slot: int, level := -1) -> bool:
 		true, "site dungeon level")
 	jobs[lv] = {level = lv, plan = plan, task = task, out = out, slain = slain, steps = null, ctx = {}, ready = false}
 	return true
+
+
+## Is level job `job` still what it would be, built now? A pack that fell on another level changes nothing in it, nor does the
+## copy of the plan that life after makes at the first kill, as long as the same bodies are in it. (Every kill near a stair threw
+## the level behind it away, and the frame waited until its worker had built it to the end: seconds, on a busy machine forty.)
+func _still_good(job: Dictionary, plan: Dictionary, slain: Array) -> bool:
+	var was: Dictionary = job.plan
+	if planted_throw:
+		return is_same(was, plan) and (job.slain as Array) == slain
+	if not is_same(was, plan) and not (is_same(was.get("levels"), plan.get("levels")) and is_same(was.get("rooms"), plan.get("rooms")) and is_same(was.get("occupants"), plan.get("occupants"))):
+		return false
+	return _of_level(int(job.level), job.slain) == _of_level(int(job.level), slain)
+
+
+## Those of the fallen packs `slain` that stood on level `lv` (SiteDungeonSave.pack_key begins with it).
+static func _of_level(lv: int, slain: Array) -> Array:
+	var out: Array = []
+	for k: Variant in slain:
+		if String(k).trim_prefix(SiteTrophy.ALONE).begins_with("%d/" % lv):
+			out.append(k)
+	out.sort()
+	return out
 
 
 func _level_of(slot: int, level: int, site: Dictionary) -> int:
@@ -334,6 +358,10 @@ func is_ready(slot: int, level := -1) -> bool:
 ## tree, a step at a time until `budget_us` is spent. The level enters the tree in mount().
 func advance(budget_us: int) -> void:
 	var t0 := Time.get_ticks_usec()
+	for i in range(_let_be.size() - 1, -1, -1):
+		if WorkerThreadPool.is_task_completed(_let_be[i]):
+			WorkerThreadPool.wait_for_task_completion(_let_be[i])
+			_let_be.remove_at(i)
 	for slot: Variant in _pending.keys():
 		for lv: Variant in (_pending[slot] as Dictionary).keys():
 			var job: Dictionary = _pending[slot][lv]
@@ -415,7 +443,10 @@ func _drop_job(slot: int, lv: int) -> void:
 		return
 	var job: Dictionary = jobs[lv]
 	if int(job.task) >= 0:
-		WorkerThreadPool.wait_for_task_completion(int(job.task))
+		if planted_throw:
+			WorkerThreadPool.wait_for_task_completion(int(job.task))
+		else:
+			_let_be.append(int(job.task))      # (never waited for here: this is a frame of play)
 	var n: Variant = (job.ctx as Dictionary).get("node", null)
 	if n is Node and is_instance_valid(n):
 		(n as Node).free()
@@ -792,6 +823,9 @@ func left(slot: int, fell := false) -> void:
 func clear() -> void:
 	for s: Variant in _pending.keys():
 		_drain(int(s))
+	for t: int in _let_be:
+		WorkerThreadPool.wait_for_task_completion(t)
+	_let_be.clear()
 	for s: Variant in slots.keys():
 		unmount(int(s))
 

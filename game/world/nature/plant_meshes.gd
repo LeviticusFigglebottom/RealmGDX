@@ -219,7 +219,7 @@ func arrays() -> Array:
 
 
 ## Every kind the carpet knows. The number is its seed.
-const KINDS := {"hang": 611, "hang_wood": 613, 
+const KINDS := {"hang": 611, "rim_stones": 612, "hang_wood": 613, 
 	"grass": 11, "grass_far": 12, "tall": 13, "tall_far": 14, "sedge": 15, "clover": 16, "fern": 17, "bracken": 18,
 	"heather": 19, "reed": 20, "cattail": 21, "wheat": 22, "crop": 23, "ivy": 24, "litter": 25, "needles": 26, "moss": 27,
 	"caps_brown": 28, "caps_red": 29, "caps_glow": 30, "dock": 31, "nettle": 32, "bramble": 33,
@@ -406,6 +406,28 @@ func _make(kind: String) -> void:
 				var p2 := p1 + Vector3(rr(-0.03, 0.05), -rr(0.10, 0.24), rr(-0.07, 0.07))
 				stem(p0, p1, 0.015, 0.010, pc("mould", 0), pc("mould", 0), 3, 0.0)
 				stem(p1, p2, 0.010, 0.004, pc("mould", 0), pc("mould", 0), 3, 0.0)
+		"rim_stones":
+			# Two or three stones sunk in the rim of a cut, one of them over its edge; the drop is toward +x. The rock's own colour.
+			for i in 3:
+				var half := Vector3(rr(0.10, 0.17), rr(0.07, 0.13), rr(0.11, 0.19)) * (1.0 if i == 0 else rr(0.55, 0.85))
+				var at := Vector3([0.03, -0.14, -0.05][i] + rr(-0.03, 0.03), half.y * rr(0.1, 0.45), [0.0, 0.30, -0.33][i] + rr(-0.05, 0.05))
+				var turn := Basis(Vector3(rr(-0.3, 0.3), 1.0, rr(-0.3, 0.3)).normalized(), rr(-0.5, 0.5))
+				var tone := rr(0.85, 1.05)
+				for q in 6:
+					var nrm := Vector3.ZERO
+					nrm[q >> 1] = 1.0 if q % 2 == 0 else -1.0
+					var e1 := Vector3.ZERO
+					e1[((q >> 1) + 1) % 3] = 1.0
+					var e2 := nrm.cross(e1)
+					var cor: Array[Vector3] = []
+					for s: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+						var w := nrm + e1 * s.x + e2 * s.y
+						var taper := 0.78 if w.y > 0.0 else 1.0          # broken, not sawn: narrower at its top
+						cor.append(at + turn * (Vector3(w.x * taper, w.y, w.z * taper) * half))
+					var g := tone * (1.0 if nrm.y > 0.5 else 0.8)
+					var col := Color(g, g, g, 1.0)
+					_tri(cor[0], cor[1], cor[2], turn * nrm, col, col, col, FLAT, 0.0)
+					_tri(cor[0], cor[2], cor[3], turn * nrm, col, col, col, FLAT, 0.0)
 		"grass":
 			_tuft(13, 0.27, 0.13, 0.34, 0.030, 0.55, g0, g1)
 		"grass_far":

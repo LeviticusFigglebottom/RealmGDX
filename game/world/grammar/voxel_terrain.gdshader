@@ -11,8 +11,10 @@ render_mode diffuse_lambert, specular_schlick_ggx;
 #include "res://shaders/include/region_look.gdshaderinc"
 #include "res://shaders/include/ground_pool.gdshaderinc"
 #include "res://shaders/include/bloom_far.gdshaderinc"
+#include "res://shaders/include/deck_shade.gdshaderinc"
 
 uniform float albedo_gain = 0.5;
+uniform float real_rock = 0.0;        // 1 where the crags have a body of rock (RegionPager, ground 4): painted joints step back behind its real ones
 global uniform vec3 sky_zenith;
 global uniform vec3 sun_dir;          // toward the sun
 global uniform vec3 sky_horizon;
@@ -28,6 +30,7 @@ varying float sunk;                    // 1 where far ground lies folded away un
 varying float v_gap;
 varying float v_spec;
 varying float v_rough;
+varying float v_back;                   // the light the lit side of a rock's step throws on the side the sun does not reach
 
 // Material ids: VoxelTerrainField.Mat.
 const int M_DIRT = 4;
@@ -215,8 +218,82 @@ float worn(vec2 xz, int own, float px) {
 	return sum;
 }
 
+// How far up the slope the cover at xz is rooted: turf hangs down over what lies under it, blade by blade, a hand long here and
+// two feet there. Without it a patch on a hillside ended in the covers' own quarter metres, a saw's teeth seen from thirty metres.
+vec2 hung(vec2 xz, vec3 nrm, float px) {
+	float h = length(nrm.xz);
+	float on = smoothstep(0.10, 0.35, h) * (1.0 - smoothstep(0.12, 0.4, px));
+	if (on <= 0.0) {
+		return vec2(0.0);
+	}
+	vec2 down = nrm.xz / h;
+	float u = floor(dot(xz, vec2(-down.y, down.x)) * 10.0) / 10.0;
+	float v = dot(xz, down);
+	float tuft = vnoise(vec2(u * 2.1, v * 0.7 + 7.0));
+	float blade = h2(vec2(floor(u * 10.0 + 0.5) + 5.0, floor(v * 1.3 + h1(floor(u * 10.0 + 0.5)) * 5.0)));
+	return down * -(tuft * 0.42 + blade * 0.20) * on;
+}
+
+// Over 0 where a hill shows its stone: on ground steeper than about 45 degrees, with turf left on its ledges, and here and there an
+// outcrop on a gentler back. Asked of the place in space, so that it neither runs down the slope in stripes nor ends at a cell.
+float crag_shows(vec3 p, float steep, float px) {
+	float mid = 1.0 - smoothstep(0.8, 3.0, px);
+	float n = (vnoise3(p * vec3(0.11, 0.34, 0.11) + 60.0) - 0.5) * 1.15;
+	n += (vnoise3(p * vec3(0.52, 1.15, 0.52) - 31.0) - 0.5) * 0.62 * mid;
+	n += (vnoise3(p * vec3(2.3, 3.6, 2.3) + 13.0) - 0.5) * 0.26 * (1.0 - smoothstep(0.12, 0.4, px));
+	return min(steep, 1.9) - 1.0 + n;
+}
+
+// The stone of a hillside: beds that lie level through the hill but for a swell, no two of a thickness, dark under the lip where one
+// juts and run together where none does; cleft here and there by a joint through several beds, by finer ones that die out within one;
+// lichen on what is sound. Never courses and never blocks: those read as a wall. rgb = what the stone's colour is multiplied by,
+// a = lichen.
+// `wall` = 1 on the rock's own body (RockBody): it has real edges.
+vec4 crag_stone(vec3 p, vec3 nrm, float px, float wall) {
+	float near = 1.0 - smoothstep(0.08, 0.30, px);
+	float broad = 1.0 - smoothstep(0.35, 1.6, px);
+	vec3 q = floor(p * 16.0 + 0.002) / 16.0;
+	float y = q.y + (vnoise(q.xz * 0.06 + 19.0) - 0.5) * 2.4 + (vnoise(q.xz * 0.31 + vec2(-7.0, 3.0)) - 0.5) * 0.7 + q.x * 0.06;
+	y += (vnoise3(q * 1.3 + 2.0) - 0.5) * 0.22 * near;
+	float b = y * 0.72 + (vnoise(vec2(y * 0.62, 3.0)) - 0.5) * 1.7;
+	float id = floor(b);
+	float at = b - id;
+	float tone = mix(1.0, 0.62 + 0.46 * h1(id + 11.0), broad);
+	tone *= mix(1.0, 0.88 + 0.24 * vnoise(vec2(y * 4.1, q.x * 0.12 + q.z * 0.1)), 1.0 - smoothstep(0.12, 0.5, px));
+	float lip = smoothstep(0.42, 0.62, vnoise(vec2(q.x + q.z, q.x - q.z) * vec2(0.27, 0.21) + id * vec2(5.3, 3.1)));
+	float seam = (1.0 - smoothstep(0.0, 0.13 + px * 0.5, at)) * lip * broad;
+	float h = max(length(nrm.xz), 0.001);
+	float joint = 0.0;
+	if (near > 0.0) {
+		for (int k = 0; k < 2; k++) {
+			// Two sets of joints, each seen on the faces it runs down.
+			float fk = float(k);
+			float along = k == 0 ? q.x : q.z;
+			float faces = smoothstep(0.45, 0.85, abs(k == 0 ? nrm.z : nrm.x) / h);
+			float c = (along + (vnoise(vec2(q.y * 0.55 + 4.0, along * 0.12 + fk * 31.0)) - 0.5) * 1.5 + (vnoise(vec2(q.y * 2.6, along * 0.4 + 9.0)) - 0.5) * 0.32) / 4.3;
+			float cid = floor(c);
+			float off = abs(c - cid - 0.5 - (h2(vec2(cid, 3.0 + fk)) - 0.5) * 0.7) * 4.3;
+			float wid = 0.02 + 0.13 * vnoise(vec2(q.y * 0.9 + cid * 7.0, cid * 3.3 + fk)) * smoothstep(0.35, 0.6, vnoise(vec2(q.y * 0.35 + cid * 3.7, cid + fk * 9.0)));
+			joint = max(joint, (1.0 - smoothstep(wid * 0.6, wid + 0.04 + px * 0.5, off)) * step(0.035, wid) * faces);
+			float wide = 1.1 + 1.9 * h2(vec2(id, 7.0 + fk));
+			c = (along + h2(vec2(id, 21.0 + fk)) * 9.0 + (vnoise(vec2(y * 2.3, along * 0.4 + 9.0)) - 0.5) * 0.9) / wide;
+			cid = floor(c);
+			off = abs(c - cid - 0.5 - (h2(vec2(cid, id + 3.0)) - 0.5) * 0.6) * wide;
+			float reach = h2(vec2(cid + 9.0, id + 44.0));
+			joint = max(joint, (1.0 - smoothstep(0.02, 0.06 + px * 0.5, off)) * step(0.62, h2(vec2(cid, id + 50.0))) * smoothstep(reach - 0.1, reach, at) * 0.7 * faces);
+		}
+	}
+	tone *= 0.76 + 0.40 * vnoise3(q * vec3(0.75, 1.3, 0.75) + 5.0);
+	tone *= 0.92 + 0.16 * mix(0.5, vnoise3(q * vec3(5.1, 7.3, 5.1)), near);           // pitted by weather
+	tone *= 1.0 - 0.62 * max(seam * 0.8 * (1.0 - 0.55 * wall), joint * near * (1.0 - wall) * (1.0 - 0.7 * real_rock));      // ... and painted joints ran across them as on a cloth
+	tone *= 1.0 + 0.13 * smoothstep(0.90, 0.98, at) * lip * near;                     // the lip above takes the light
+	float lich = smoothstep(0.56, 0.68, vnoise3(q * vec3(0.8, 1.1, 0.8) + 37.0) * 0.7 + vnoise3(q * vec3(3.7, 3.9, 3.7) - 9.0) * 0.3);
+	vec3 tint = mix(vec3(1.0), vec3(1.06, 1.0, 0.91), h1(id + 29.0) * broad);        // a rusty bed, a grey one
+	return vec4(tone * tint, lich * near * (1.0 - joint * (1.0 - wall)));
+}
+
 int frayed(vec2 xz, int mat, int state, float px) {
-	vec2 q = floor(xz * 8.0 + 0.002) / 8.0;
+	vec2 q = floor(xz * 16.0 + 0.002) / 16.0;
 	vec2 far_j = vec2(vnoise(q * 0.8 + 3.0), vnoise(q * 0.8 + vec2(41.0, -17.0))) - 0.5;
 	vec2 near_j = (vec2(vnoise(q * 2.9 - 5.0), vnoise(q * 2.9 + vec2(-23.0, 11.0))) - 0.5) * (1.0 - smoothstep(0.25, 1.0, px));
 	float reach = mat == M_DIRT || mat == M_RUT ? 0.4 : 1.0;
@@ -516,6 +593,9 @@ void vertex() {
 	}
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	world_nrm = NORMAL;
+	if (fract(UV.y) > 0.05 && fract(UV.y) < 0.07 && abs(NORMAL.y) < 0.06) {
+		world_nrm = normalize(vec3(NORMAL.x, 0.06, NORMAL.z));       // the rock's body (RockBody.BODY_KIND): a plumb face of it is no wall of voxels
+	}
 	mat_state = UV.x;
 	face_kind = UV.y;
 	corner = COLOR.rgb;
@@ -528,6 +608,7 @@ float hill_beds(vec3 p, float up) {
 }
 
 void fragment() {
+	v_back = 0.0;
 	vec3 alb = corner_shade(COLOR.rgb, corner, 0.45, 2.2);
 	float rough = 0.94;
 	float spec = 0.22;
@@ -553,8 +634,10 @@ void fragment() {
 		state = ms - mat * 4;
 		alb = lk_pal(look_def_row, ms).rgb;
 	}
+	vec2 root = vec2(0.0);               // from the pixel to where its cover is rooted
 	if (region_look && !far_ground && world_nrm.y > 0.04 && grown(mat)) {
-		int fr = frayed(world_pos.xz, mat, state, px);
+		root = hung(world_pos.xz, world_nrm, px);
+		int fr = frayed(world_pos.xz + root, mat, state, px);
 		if (fr != ms) {
 			alb *= lk_pal(look_def_row, fr).rgb / max(lk_pal(look_def_row, ms).rgb, vec3(0.004));
 			ms = fr;
@@ -574,6 +657,26 @@ void fragment() {
 		}
 		under_lip = bk.y > 0 ? 0.66 : 1.0;
 	}
+	if (region_look && world_nrm.y > 0.04 && skin.x > 0.6 && steep > 0.12 && (mat < 4 || mat == M_ROCK || mat == M_SCREE || mat == M_MOSS || mat == M_SOIL)) {
+		// Where turf grows it covers a hill's back, and stone shows where the hill is too steep to hold it.
+		vec3 at_root = world_pos + vec3(root.x, length(root) * steep, root.y);
+		float bare_rock = crag_shows(at_root, steep, px);
+		int now = ms;
+		if (bare_rock > 0.0) {
+			now = M_ROCK * 4 + 2;
+			under_lip = !far_ground && crag_shows(at_root + vec3(0.0, 0.25, 0.0), steep, px) <= 0.0 ? 0.72 : 1.0;
+		} else if (mat == M_ROCK || mat == M_SCREE) {
+			// Thin turf round the stone, greener the further from it.
+			now = (bare_rock > -0.08 ? 2 : 0) * 4 + clamp(int(vnoise(at_root.xz * 0.35 - 6.0) * 4.0), 0, 3);
+			under_lip = 1.0;
+		}
+		if (now != ms) {
+			alb *= lk_pal(look_def_row, now).rgb / max(lk_pal(look_def_row, ms).rgb, vec3(0.004));
+			ms = now;
+			mat = ms / 4;
+			state = ms - mat * 4;
+		}
+	}
 	if (region_look && mat == M_ROCK && world_nrm.y > 0.04 && steep > 0.45) {
 		// A crag's stone in one colour, its beds soft in it. Its cells' four tones lay side by side with a hard, spiked edge.
 		float bed = world_pos.y * 0.31 + (vnoise(world_pos.xz * 0.021 + vec2(7.0, -3.0)) - 0.5) * 4.0 + (vnoise3(world_pos * vec3(0.4, 0.8, 0.4)) - 0.5) * 0.6;
@@ -581,7 +684,7 @@ void fragment() {
 		ms = M_ROCK * 4 + 2;
 		state = 2;
 	}
-	if (region_look && mat == M_ROCK && world_nrm.y > 0.04 && skin.x > 0.6) {
+	if (region_look && mat == M_ROCK && world_nrm.y > 0.04 && skin.x > 0.3 && skin.x <= 0.6) {
 		// Turf and heather keep a hold on a crag, along its ledges: a whole hillside of bare stone read as one grey sheet.
 		vec3 q = floor(world_pos * 8.0 + 0.002) / 8.0;
 		float hold = vnoise(vec2(q.y * 0.55 + (vnoise(q.xz * 0.07) - 0.5) * 4.0, 21.0)) * 0.45 + vnoise(q.xz * 0.085 + 51.0) * 0.35 + vnoise(q.xz * 0.6 + 8.0) * 0.20;
@@ -612,6 +715,9 @@ void fragment() {
 	}
 	if (region_look) {
 		float trodden = world_nrm.y > 0.04 && !far_ground ? worn(world_pos.xz, mat, px) : lk_trodden(mat);
+		if (fract(face_kind) > 0.0635 && fract(face_kind) < 0.07) {
+			trodden = 1.0;                 // a strip of rock too narrow to hold snow (RockBody.BARE_KIND)
+		}
 		alb = look_ground(alb, ms, look_pos, world_nrm, face_kind, px, trodden, white) * under_lip;   // region pages only (RegionBiomeLook)
 		// A snowbank that faces a high sun got a third more light than the level snow and burnt out to one white patch without a shape:
 		// an eye that is used to the level snow holds it back.
@@ -620,6 +726,16 @@ void fragment() {
 		if (far_ground) {
 			// Snow in a hill's folds sees half the sky and lies blue; without it a white mountain is one flat sheet.
 			alb *= mix(vec3(1.0), vec3(0.66, 0.79, 0.98), white * smoothstep(0.02, 0.45, UV.x) * 0.8);
+		}
+	}
+	float body = region_look && fract(face_kind) > 0.05 && fract(face_kind) < 0.07 ? 1.0 : 0.0;      // RockBody.BODY_KIND; its overhangs look down
+	if (region_look && mat == M_ROCK && (world_nrm.y > 0.04 || (body > 0.5 && world_nrm.y < -0.04)) && steep > 0.3 && white < 0.9 && skin.w < 0.5) {
+		vec4 st = crag_stone(world_pos, world_nrm, px, body);
+		float k = smoothstep(0.3, 0.55, steep) * (1.0 - white) * (1.0 - skin.w);
+		alb *= mix(vec3(1.0), st.rgb, k);
+		alb = mix(alb, vec3(dot(alb, vec3(0.36))) * vec3(1.04, 1.12, 0.78), st.a * 0.45 * k * skin.x);
+		if (!far_ground) {
+			NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(crag_turn(world_pos, px), 0.0)).xyz * 0.7 * k);
 		}
 	}
 	if (region_look && abs(world_nrm.y) <= 0.04 && face_kind > 5.5 && face_kind < 6.5) {
@@ -742,6 +858,9 @@ void fragment() {
 			// On a level face whole cracks read as laid flags: there they open and close again, and most of the rock is sound.
 			float open = mix(1.0, smoothstep(0.50, 0.68, vnoise(g2 * 0.055 + 71.0)) * 0.8, smoothstep(0.75, 0.95, world_nrm.y));
 			if (mat == M_WET) open = max(open, 0.7);      // the falls' shelf is worn along its joints
+			if (region_look && mat == M_ROCK) {
+				open *= 1.0 - smoothstep(0.3, 0.55, steep);      // a hillside's stone has its beds and joints already (crag_stone)
+			}
 			alb = mix(alb, mix(face, alb * 0.70, s.x * open), fade);
 			alb *= hill_beds(world_pos, world_nrm.y);
 			if (mat == M_WET) {
@@ -859,7 +978,43 @@ void fragment() {
 		}
 		float joint = max(bed, mod(x, wide) < 1.0 ? 1.0 : 0.0);
 		float id = h2(vec2(floor(x / wide), row));
-		alb = mix(alb, mix(alb * (0.95 + 0.1 * id), alb * 0.72, joint), fade);
+		if (!region_look || look_layered(world_pos.xz)) {      // (stone without beds has joints of its own: lk_mass)
+			alb = mix(alb, mix(alb * (0.95 + 0.1 * id), alb * 0.72, joint), fade);
+		}
+	}
+	if (!region_look && abs(world_nrm.y) <= 0.04 && face_kind > 5.5 && face_kind < 10.5) {
+		// A step in the turf: the sod hangs ragged over the edge, bare earth shows under it, and both have the light of the ground beside
+		// them. One dark green band the height of a cell read as an open slot under the grass.
+		if (face_kind > 9.5) {
+			vec2 f = floor(vec2(world_pos.x + world_pos.z, world_pos.y) * 16.0 + 0.002);
+			float hangs = 1.0 + floor(h1(floor(f.x * 0.5) + 3.0) * 1.7) + step(0.8, h1(f.x + 17.0));
+			float below = 3.0 - mod(f.y, 4.0);
+			vec3 earth = vec3(0.150, 0.085, 0.036) * (0.88 + 0.24 * h2(floor(f / vec2(3.0, 2.0))));
+			alb = mix(alb, below < hangs ? alb * 1.25 : earth, fade);
+		}
+		vec3 up = (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
+		NORMAL = normalize(mix(NORMAL, up, 0.45));
+		v_back = 0.40 * length(sun_dir.xz) * smoothstep(0.02, 0.25, sun_dir.y);
+	}
+	if (!far_ground && abs(world_nrm.y) <= 0.04 && face_kind > 1.5 && face_kind < 2.1 && !(mat == M_FLAG || mat == M_COBBLE || mat == M_COBBLE_Z || mat == M_KERB)) {
+		// A wall of rock as high as a house was one flat sheet where it runs along the axes and a comb of black teeth where it does not. Its
+		// masses turn the light, blocks a stride wide stand in each bed with a joint between them, and the lit side of a step throws light
+		// on the side the sun does not reach: that is a shade darker, not black.
+		vec3 at_m = world_pos - vec3(world_nrm.x, 0.0, world_nrm.z) * 0.1;
+		vec3 turn = crag_turn(at_m, px);
+		NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(turn, 0.0)).xyz * 0.9);
+		v_back = 0.40 * length(sun_dir.xz) * smoothstep(0.02, 0.25, sun_dir.y);
+		if (!region_look || look_layered(world_pos.xz)) {
+		float run = floor((abs(world_nrm.x) > 0.5 ? at_m.z : at_m.x) * 4.0 + 0.01);
+		float bed = floor(at_m.y * 0.8 + (vnoise(floor(at_m.xz) * 0.13 + 5.0) - 0.5) * 1.5);
+		float wide = 5.0 + floor(h2(vec2(bed, 3.0)) * 4.0);
+		float on = run + floor(h2(vec2(bed, 9.0)) * 8.0);
+		float joint = step(mod(on, wide), 0.5) * step(0.45, h2(vec2(floor(on / wide), bed + 40.0)));
+		alb *= (0.86 + 0.30 * h2(vec2(floor(on / wide), bed))) * (1.0 - 0.30 * joint * fade);
+		}
+	}
+	if (region_look && !far_ground && abs(world_nrm.y) <= 0.04 && face_kind > 2.2 && face_kind < 2.3) {
+		v_back = 0.30 * length(sun_dir.xz) * smoothstep(0.02, 0.25, sun_dir.y);      // a low step of rock among the blocks of a crag: in shade it stood as a blue post between them
 	}
 	if (region_look && skin.w > 0.02 && abs(world_nrm.y) <= 0.04 && !far_ground) {
 		alb = ice_seam(alb, world_pos.xz, skin.w);
@@ -908,6 +1063,14 @@ void fragment() {
 	float pale = smoothstep(0.20, 0.42, dot(alb, vec3(0.2126, 0.7152, 0.0722)));
 	alb *= 1.0 - 0.75 * under * (1.0 - pale);
 	v_gap = under * pale;
+	float decked = under_deck(world_pos.xz);
+	EMISSION *= 1.0 - decked;
+	AO = 1.0 - 0.62 * decked;
+	if (mat < M_DIRT || mat == M_VERGE || mat == M_MOSS) {
+		// Turf has no polish: a bank that faced the eye and the sun had a sheen as strong as its own colour and stood khaki beside
+		// the level ground at its foot. Snow and chalk on it keep theirs.
+		spec *= mix(0.2, 1.0, pale);
+	}
 	ALBEDO = alb * albedo_gain;
 	ROUGHNESS = rough;
 	SPECULAR = spec;
@@ -927,7 +1090,8 @@ void light() {
 	if (LIGHT_IS_DIRECTIONAL) {
 		ndl *= smoothstep(0.0, 0.30, ndl);
 	}
-	DIFFUSE_LIGHT += ndl * lit * LIGHT_COLOR / PI * shade;
+	float back = LIGHT_IS_DIRECTIONAL ? v_back * (1.0 - smoothstep(0.0, 0.4, ndl * lit)) : 0.0;
+	DIFFUSE_LIGHT += (ndl * lit + back) * LIGHT_COLOR / PI * shade;
 	vec3 h = normalize(VIEW + LIGHT);
 	float sp = pow(clamp(dot(NORMAL, h), 0.0, 1.0), mix(8.0, 96.0, 1.0 - v_rough)) * v_spec * 0.35;
 	SPECULAR_LIGHT += sp * ndl * lit * LIGHT_COLOR / PI * shade;

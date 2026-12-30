@@ -120,9 +120,12 @@ static func plan(design: RegionDesign) -> void:
 	# The outlying settlements (cloud F, docs/slice/b1/SETTLEMENTS.md): their sites and pads join the farmstead's. They
 	# plan on the design's own heights (the pad index is still empty), and are indexed with the farmstead below.
 	design.settlement_recs = SettlementPlanner.plan_all(design, design.settlement_facts, design.settlement_knobs)
+	SettlementPlanner._Ctx.lap("last place joined")
 	design._setup_clearings()                 # the woods stand back from a town, before anything is set among them
 	LoadTrace.tick()
+	SettlementPlanner._Ctx.lap("all: clearings")
 	SettlementDress.plan_all(design)          # what stands round them (settlement/dress): yards, props, worn ground
+	SettlementPlanner._Ctx.lap("all: dress")
 	for rec: Dictionary in design.settlement_recs:
 		SettlementPlanner.assign_variants(design, rec)
 		var ruins := SettlementPlanner.ruin_marks(rec, float(design.ruined.get(int(rec.get("settlement_id", 0)), 0.0)), design.seed_val)
@@ -130,6 +133,7 @@ static func plan(design: RegionDesign) -> void:
 			SettlementPlanner.apply_marks(design, rec, func(sid: int, house: String) -> String:
 				var own := String(design.variant_of.call(sid, house)) if design.variant_of.is_valid() else ""
 				return own if own != "" else String(ruins.get(house, "")))
+	SettlementPlanner._Ctx.lap("all: variants, marks")
 	var own: Array[PackedVector2Array] = []
 	for rec2: Dictionary in design.settlement_recs:
 		if (rec2.get("own_ground", PackedVector2Array()) as PackedVector2Array).size() > 2:
@@ -143,13 +147,39 @@ static func plan(design: RegionDesign) -> void:
 	LoadTrace.tick()
 	if not own.is_empty():
 		design.give_ground(own, towns)
+	SettlementPlanner._Ctx.lap("all: gates, own ground")
 	# The places of interest (cloud L pois, docs/cloud/l/POIS.md): set pieces with a story, clear of all the above.
 	LoadTrace.tick()
 	PoiPlan.plan_into(design)
+	SettlementPlanner._Ctx.lap("all: places of interest")
+	# The 88 kinds of place, each on ground of its own (PlaceGround): last of all, clear of everything that stands.
+	# A journey keeps the ones it has found; the first country had none that needed ground.
+	if design.kept_places is Array:
+		lay_places(design, WildCountry.with_ground(design.kept_places))
+	elif design.country_rev >= RegionSwitch.GROUNDED:
+		lay_places(design, WildCountry.design_rows(design, design.place_why))
+	SettlementPlanner._Ctx.lap("all: wild places")
 	design.index_site_pads()
+	design.grounds()                                   # made here once: the blocks' workers only read it
 	if not gates.is_empty():
 		_ease_ways(design, _gate_ways(design, gates))
 		design.index_site_pads()
+	SettlementPlanner._Ctx.lap("all: pads indexed, gates' ways")
+
+
+## Gives the rows of wild places their ground: their pads, and a site for a body made of craft. Before the first block is built.
+static func lay_places(design: RegionDesign, rows: Array) -> void:
+	design.places.append_array(rows)
+	for row: Dictionary in rows:
+		var gr: Dictionary = row.get("ground", {})
+		if gr.is_empty():
+			continue
+		design.site_pads.append_array(gr["pads"])
+		for sg: Dictionary in row.get("grounds", []):  # a camp's other seasons
+			if String(sg["id"]) != String(gr["id"]):
+				design.site_pads.append_array(sg["pads"])
+		if not (gr["parts"] as Array).is_empty():      # a body made of craft is a site like any other: its block builds it
+			design.sites.append(gr)
 
 
 const GATE_FLAT_M := 2.5               # to either side of a gate the way lies level with its floor
@@ -307,7 +337,7 @@ static func _ease_ways(design: RegionDesign, pins: PackedInt32Array) -> void:
 	var at := PackedInt32Array()
 	var cells := {}
 	for p in range(0, pads.size(), 8):
-		if RegionPageField.is_way(pads, p):
+		if RegionPageField.is_way(pads, p) and pads[p + 4] - floorf(pads[p + 4]) < 0.8:      # (not RegionPageField.LAND)
 			(cells.get_or_add(Vector2i(floori(pads[p] / 6.5), floori(pads[p + 1] / 6.5)), []) as Array).append(at.size())
 			at.append(p)
 	var n := at.size()
@@ -513,6 +543,8 @@ static func _mouth_spot(design: RegionDesign, site_c: Vector2, piece: Dictionary
 			var n := 1 if ring == 0.0 else int(ceil(TAU * ring / MOUTH_SEEK_STEP_M))
 			for k in n:
 				var c := (site_c + Vector2.from_angle(TAU * float(k) / float(n)) * ring).snapped(Vector2(0.5, 0.5))
+				if not best.is_empty() and c.distance_to(site_c) * 0.3 > float(best["cost"]) + 0.01:      # no part of a cost is less than nothing: so far off it cannot be the better one
+					continue
 				var m := _mouth_at(design, c, piece, roads, dry)
 				if m.is_empty():
 					continue
@@ -619,6 +651,7 @@ static func digest(design: RegionDesign) -> String:
 	var c := HashingContext.new()
 	c.start(HashingContext.HASH_SHA256)
 	c.update(var_to_bytes(design.sites))
+	c.update(var_to_bytes(design.places))
 	c.update(design.site_pads.to_byte_array())
 	return c.finish().hex_encode().substr(0, 16)
 
@@ -1832,7 +1865,7 @@ static func _boundaries(st: Dictionary, craft: Craft, batch: Kit.Batch, faces: P
 		var wx2 := (float(c3.x) + 0.5) * 0.5
 		var wz2 := (float(c3.y) + 0.5) * 0.5
 		if is_instance_valid(batch):
-			batch.add_arrays(craft.boundary_piece("fence_post", 0), Transform3D(Basis.IDENTITY, Vector3(wx2, y, wz2)))
+			batch.add_arrays(craft.boundary_piece("rail_post", 0), Transform3D(Basis.IDENTITY, Vector3(wx2, y, wz2)))
 		VoxelOverworld._box_faces(faces, Vector3(wx2 - 0.25, y - 0.25, wz2 - 0.25), Vector3(wx2 + 0.25, y + 0.9, wz2 + 0.25))
 
 

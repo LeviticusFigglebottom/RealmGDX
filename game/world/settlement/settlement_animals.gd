@@ -332,6 +332,9 @@ static func matches(when: Dictionary, rec: Dictionary) -> bool:
 					any = any or (when[k] as Array).has(String(b["type"]))
 				if not any:
 					return false
+			"core":                                       # the middle of a village of quarters (Quarter)
+				if not (rec.get("quarters", []) as Array).any(func(q: Dictionary) -> bool: return bool(q.get("core", false))):
+					return false
 			"wealth_min":
 				if int(rec.get("wealth", 0)) < int(when[k]):
 					return false
