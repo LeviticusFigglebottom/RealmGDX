@@ -1923,31 +1923,46 @@ func _follow_the_night() -> void:
 ## glow shader (`within`: where it is, and how far it has come in, 0 to 1).
 const WITHIN_MAX := 4
 const WITHIN_FADE_S := 0.35
-const WITHIN_UP_M := 7.0
-const WITHIN_SIDE_M := 11.0
+const WITHIN_UP_M := 24.0          # over a stair one looks up to the rafters, in a temple higher still
+const WITHIN_SIDE_M := 11.0        # ... or once and a half the height over him: a great hall is wide
+const WITHIN_CUT_M := 1.2          # an eye that is so much further on in one frame has not walked there: the picture was cut
+static var within_planted := ""    # faults for test_panes_from_within: "slow" (a cut is seen a quarter second late), "low" (no rafters)
 var _within: Array[Vector4] = []
 var _within_goal: Array[float] = []
+var _within_far: Array[float] = []       # how far off a pane of the same room can be
+var _within_at: Array[Vector3] = []      # where each eye was a frame ago
 
 
 func _within_step(dt: float, look: bool) -> void:
-	if look:
-		var eyes: Array[Vector3] = []
-		if focus_fn.is_valid():
-			eyes = focus_fn.call()
-		var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
-		if eyes.is_empty() and cam != null:
-			eyes.append(cam.global_position)
-		var n := mini(eyes.size(), WITHIN_MAX)
-		while _within.size() > n:
-			_within.pop_back()
-			_within_goal.pop_back()
-		for i in n:
-			if i >= _within.size():
-				_within.append(Vector4.ZERO)
-				_within_goal.append(0.0)
-			_within[i] = Vector4(eyes[i].x, eyes[i].y, eyes[i].z, _within[i].w)
-			_within_goal[i] = 1.0 if under_roof(eyes[i]) else 0.0
-	var moved := look
+	var eyes: Array[Vector3] = []
+	if focus_fn.is_valid():
+		eyes = focus_fn.call()
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if eyes.is_empty() and cam != null:
+		eyes.append(cam.global_position)
+	var n := mini(eyes.size(), WITHIN_MAX)
+	var moved := look or _within.size() > n
+	while _within.size() > n:
+		_within.pop_back()
+		_within_goal.pop_back()
+		_within_far.pop_back()
+		_within_at.pop_back()
+	for i in n:
+		var cut := i >= _within.size() or (eyes[i].distance_to(_within_at[i]) > WITHIN_CUT_M and within_planted != "slow")
+		if i >= _within.size():
+			_within.append(Vector4.ZERO)
+			_within_goal.append(0.0)
+			_within_far.append(WITHIN_SIDE_M)
+			_within_at.append(eyes[i])
+		_within_at[i] = eyes[i]
+		if not (look or cut):
+			continue
+		var far := room_of(eyes[i])
+		_within_goal[i] = 1.0 if far > 0.0 else 0.0
+		if far > 0.0:
+			_within_far[i] = far
+		_within[i] = Vector4(eyes[i].x, eyes[i].y, eyes[i].z, _within_goal[i] if cut else _within[i].w)
+		moved = true
 	for i in _within.size():
 		var w := move_toward(_within[i].w, _within_goal[i], dt / WITHIN_FADE_S)
 		if w != _within[i].w:
@@ -1956,11 +1971,25 @@ func _within_step(dt: float, look: bool) -> void:
 	if moved and visuals:
 		var row := PackedVector4Array()
 		row.resize(WITHIN_MAX)
+		var reach := PackedFloat32Array()
+		reach.resize(WITHIN_MAX)
 		for i in _within.size():
 			row[i] = _within[i]
+			reach[i] = _within_far[i]
 		glow_material().set_shader_parameter(&"within", row)
+		glow_material().set_shader_parameter(&"within_far", reach)
 	if look and visuals:
 		_room_shadows()
+
+
+## How much a pane at `spot`, seen from `eye`, is a pane seen from its own room, 0 to 1: as voxel_glow.gdshader has it (`inside`).
+func pane_within(spot: Vector3, eye: Vector3) -> float:
+	var most := 0.0
+	for i in _within.size():
+		var w := _within[i]
+		if Vector3(w.x, w.y, w.z).distance_to(eye) <= 3.0:
+			most = maxf(most, w.w * (1.0 - smoothstep(_within_far[i], _within_far[i] + 3.0, spot.distance_to(eye))))
+	return most
 
 
 ## The lamps and the hearth of a finely worked room throw shadows while somebody is in it, or stands at its door: elsewhere they are light alone.
@@ -2001,16 +2030,28 @@ func _room_shadows() -> void:
 ## Whether an eye at `p` is in a room: something over it, and walls on six sides of eight at least. (Of four sides three were
 ## not enough: under a tavern's eaves its wall, a cottage over the way and a post made a room of the yard.)
 func under_roof(p: Vector3) -> bool:
+	return room_of(p) > 0.0
+
+
+## 0 where `p` is in no room, else how far off its furthest wall can be.
+func room_of(p: Vector3) -> float:
 	if not is_inside_tree():
-		return false
+		return 0.0
 	var space := get_world_3d().direct_space_state
-	if space == null or space.intersect_ray(PhysicsRayQueryParameters3D.create(p, p + Vector3(0.0, WITHIN_UP_M, 0.0), 1)).is_empty():
-		return false
+	if space == null:
+		return 0.0
+	var over := space.intersect_ray(PhysicsRayQueryParameters3D.create(p, p + Vector3(0.0, WITHIN_UP_M if within_planted != "low" else 7.0, 0.0), 1))
+	if over.is_empty():
+		return 0.0
+	var side := maxf(WITHIN_SIDE_M, 1.5 * ((over["position"] as Vector3).y - p.y))
 	var walls := 0
+	var far := WITHIN_SIDE_M
 	for k in 8:
 		var d := Vector3.RIGHT.rotated(Vector3.UP, TAU * float(k) / 8.0)
-		walls += 0 if space.intersect_ray(PhysicsRayQueryParameters3D.create(p, p + d * WITHIN_SIDE_M, 1)).is_empty() else 1
-	return walls >= 6
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(p, p + d * side, 1))
+		walls += 0 if hit.is_empty() else 1
+		far = maxf(far, (side if hit.is_empty() else p.distance_to(hit["position"] as Vector3)) * 1.25 + 1.0)
+	return far if walls >= 6 else 0.0
 
 
 ## Sets the lit windows for night factor `t` (0 day .. 1 night); a step under 0.02 is let be.

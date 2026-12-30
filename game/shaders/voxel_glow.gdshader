@@ -14,6 +14,7 @@ uniform float day = 0.0;
 uniform float day_pane = 0.22;
 
 uniform vec4 within[4];                  // the local cameras under a roof: where, and how far in (VoxelOverworld._within_step)
+uniform float within_far[4];             // and how far off a pane of the room he is in can be
 
 const float PANE = 13.0;
 const vec2 QUARRY = vec2(0.125, 0.17);   // a lozenge, metres across and high
@@ -46,9 +47,8 @@ void fragment() {
 		vec3 spot = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 		float inside = 0.0;
 		for (int i = 0; i < 4; i++) {
-			inside = max(inside, within[i].w * step(distance(within[i].xyz, eye), 3.0));
+			inside = max(inside, within[i].w * step(distance(within[i].xyz, eye), 3.0) * (1.0 - smoothstep(within_far[i], within_far[i] + 3.0, distance(spot, eye))));      // (VoxelOverworld.pane_within has the same)
 		}
-		inside *= 1.0 - smoothstep(11.0, 14.0, distance(spot, eye));
 		// From outside the leading is seen from across a square; past that a window is one calm dark pane.
 		float far = smoothstep(mix(0.14, 0.35, inside), mix(0.30, 0.9, inside), max(w.x, w.y));
 		float came = mix(max(cover.x, cover.y), 4.0 * half_w, far);
