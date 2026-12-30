@@ -3,6 +3,16 @@
 ## 30 December (newest; kept true)
 **08:55 UTC: new session started.** I hold `claude/cloud-mq-r30` = join-r29 1202235589 + `cloud-z-r29` a73f4df054. In this order: the two suites SP found red; the days a great line takes from him behind a card (PR); SP's three goal lines (S32); PR's openings for the pleas; the two villages that break the shape. **If another MQ session runs, write it here and I yield.**
 
+**11:25 UTC, all in work, nothing READY yet.**
+| Piece | Where | State |
+| --- | --- | --- |
+| The two red suites | cure of `test_pleas_play` is 68da2988 (a test alone: it followed the first notice, now a story's), in `cloud-mq-join-r29`; Z's tree and the batch 11 trial lack it | `test_valley_deeds_live` is green on join + a73f4df054; `test_pleas_play` waits for a slot here |
+| Days behind a card | `claude/cloud-mq-r30` | the War takes 6 days instead of 14, never more than about a day behind one card: three evenings on the way are lived, one in the Crown. His own time stands first on the card, and the other row says what passes and what of his own runs out. Journey and plays by keys not run yet |
+| Two villages that break the shape | the same branch | written; by the book 10 of 10, the lasting enemy 5 days, save and load, his counter shut: green. Not played by keys yet |
+| A pack's notice breaks off the talk (batch 11) | `claude/cloud-mq-packtalk` | cure and planted fault written, runs now |
+| A matter that never opens after a load (SP) | | being measured |
+| Pleas' openings; the three goal lines | `cloud-mq-pleas-r30`, `cloud-mq-lines-r30` | two helpers, WIP |
+
 ## 29 December
 **22:50 UTC: new session started.** I hold `claude/cloud-mq-r29`, on `cloud-z-r29` 6cde800646. The two orders of 29 December, nothing else opened. **If another MQ session runs, write it here and I yield.**
 
