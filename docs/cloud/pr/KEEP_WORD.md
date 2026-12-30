@@ -80,6 +80,6 @@ Coin in all crowns' chests, a head of all people, 200 years (8 worlds of each ki
 | battles a world | 2970 to 2885 | 715 to 669 | 619 to 634 | 406 to 386 | 154 to 138 | 226 to 230 |
 | coin in a crown's purse | 2071 to 1910 | 21172 to 10757 | 14483 to 5560 | 61221 to 17702 | 8470 to 3550 | 6562 to 4721 |
 
-- People, famines, wars and battles move by a tenth or less, but for **the Frontier's wars, 13 in 100 fewer** (106 to 92). I have not traced that; 16 worlds are few for it.
+- Nearly everything moves by less than a tenth. More than that: the Free Cities' famines (12 in 100 fewer), and the Frontier's wars and battles (13 and 10 in 100 fewer). I counted the Frontier again over 60 worlds: wars 106 to 93, battles 171 to 160. The wars lie 1.6 standard errors apart, so it may be chance; I have not traced it.
 - The fall in famines that I wrote of at 17:30 (a fifth to a third fewer in two worlds) is mostly gone again: it had been paid with the coin that now goes out.
 - Only `economy.model = living`. The goldens run without it.
