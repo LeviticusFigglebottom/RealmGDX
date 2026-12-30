@@ -216,6 +216,9 @@ var _respawns_seen := 0
 var talk_npc := 0                                # who the open conversation is with (presentation)
 var dialogue_cam: Camera3D                       # the two-shot camera while a conversation is open
 var _view_before_talk := &""              # palette id -> 1 if collision-solid (does not sway)
+var player_gear: PlayerGear = null               # canonical per-slot equipment authority (A4: no phantom Q axe)
+var weapon_loadout: WeaponLoadoutController = null
+var _lock_miss_ms := -10000                      # rate limit subtle feedback when lock-on finds no target
 
 
 func _ready() -> void:
@@ -486,10 +489,13 @@ func _build_steps() -> Array:
 		_sync_interior_clock()
 		bubble.people_hold = is_interior()
 		mview.stream.lockstep = is_interior() and not control_slowbuild   # TM09: the room's collision by sim frame, not by worker finish
-		_build_audio_bridge()
 		_col_split = staged_build
 		if not _col_split:
+			_build_audio_bridge()
 			_start_collision()])
+	st.append(["inn.p.audio_bridge", func() -> void:
+		if _col_split:
+			_build_audio_bridge()])
 	st.append(["inn.p.start_collision", func() -> void:
 		if _col_split:
 			_start_collision()])
@@ -1745,6 +1751,10 @@ func _blp_join_control() -> void:
 		"prefs_store": prefs.store,
 		"input_binder": input_binder,
 	})
+	pc.host_owns_weapon_swap = true
+	if pc.lock != null:
+		pc.lock.add_provider(Callable(self, &"_lock_on_candidates"))
+	pc.lock_on_missed.connect(_on_lock_on_missed)
 	bubble.players[local_slot].source = pc.source     # one CommandSource (one client_seq) per slot
 	pc.cam.make_current()
 	if prefs.camera == "third_person":
@@ -1825,7 +1835,7 @@ func _blp_talk_hud() -> void:
 		if pid == int(p.person):
 			talk_npc = int(resp.get("npc", talk_npc))
 			panel.text_scale = float(world_hud.text_scale) if world_hud != null else 1.0
-			panel.show_response(_with_room(ValleyStories.inn_decorate(self, ValleyErrandTalk.inn_decorate(self, resp)))))
+			panel.show_response(_with_room(ValleyStories.inn_decorate(self, ValleyErrandTalk.inn_decorate(self, ValleyWaysDown.inn_decorate(self, resp))))))
 	hud = HudT.new()
 	hud.text_scale = float(prefs.get_pref("accessibility.text_size")) if prefs != null else 1.0      # the player's, as in the valley
 	hud.scene = self
@@ -1895,6 +1905,7 @@ func _blp_binds() -> void:
 
 func _blp_finish() -> void:
 	var p: Dictionary = _blp_p
+	_sync_inn_gear_and_loadout()
 	_apply_prefs()
 	# the hook was captioned at join, before this HUD existed: pin it (with the dusk line) where tells can't push it
 	_realm_day0 = bubble.store.day_of(bubble.store.tick)
@@ -2051,6 +2062,7 @@ func _mwh_data(p: Dictionary) -> void:
 			"clock": {"clock_kind": "standard", "days_remaining": 1, "urgency_tier": "calm", "stage": "simmer", "urgency": 0.35},
 			"surfaces": {"title": ScreenWords.w("inn.evening.one_evening_at_the_sunken"), "objective": hook_txt},
 		}, cur_tick)
+	ValleyErrandTalk.sync_inn_quest_log(self)
 
 	crafting_data = CraftingData.new()
 	item_ledger = ItemLedger.new(crafting_data, 0x5EED, setl_id, cur_tick)
@@ -2231,6 +2243,7 @@ func _bind_hearth_activities(p: Dictionary) -> void:
 		"caption_strip": caption_strip,
 		"world_hud": world_hud,
 		"hud": hud,
+		"journey": journey_session,
 	})
 	hearth_activities.register_slot(local_slot, {
 		"person_id": int(p.get("person", 2000 + local_slot)),
@@ -2242,6 +2255,13 @@ func _bind_hearth_activities(p: Dictionary) -> void:
 		hearth_activities.activity_opened.connect(cb_open)
 	if not hearth_activities.activity_closed.is_connected(cb_close):
 		hearth_activities.activity_closed.connect(cb_close)
+
+
+## The journey this evening belongs to (its valley waits outside), null in an inn of its own.
+func journey_session() -> ValleySession:
+	var launcher := FlagonDoor.launcher_of(self) if is_interior() else null
+	var v: Variant = launcher.get(&"_parked_valley") if launcher != null else null
+	return (v as LivingValley).session if v is LivingValley and is_instance_valid(v) else null
 
 
 func action_open_inn_activity(station_id: String, slot_id: int = -1) -> Dictionary:
@@ -2295,12 +2315,13 @@ func _on_hearth_activity_opened(_sl: int, _station_id: String) -> void:
 
 func _on_hearth_activity_closed(_sl: int, _station_id: String) -> void:
 	_activity_modal_suppressed = false
+	var vp := get_viewport()
+	if vp != null:
+		vp.gui_release_focus()
 	var talking: bool = panel != null and bool(panel.visible)
 	var pause_open: bool = menu != null and bool(menu.visible)
-	var world_modal := world_hud != null and (world_hud.is_screens_open() or world_hud.is_dev_console_open())
+	var world_modal := _is_world_hud_modal_open()
 	if not talking and not pause_open and not world_modal and not is_inn_tales_gear_open():
-		if pc != null:
-			pc.input_enabled = not (bubble != null and bool(bubble.resting))
 		if caption_strip != null:
 			caption_strip.set_suppressed(false)
 		if hud != null:
@@ -2312,8 +2333,8 @@ func _on_hearth_activity_closed(_sl: int, _station_id: String) -> void:
 			if pc != null and is_instance_valid(pc.actor):
 				hud.update_from(pc.actor, 0.0)
 		BarkLabel.set_all_visible(true)
-		MouseCaptureOwner.hold(self, &"station", false)
 	_help_before_activity_modal = false
+	sync_modal_input_state()
 
 
 func _build_patron_tales_gear(visuals := true) -> void:
@@ -2405,12 +2426,13 @@ func _on_patron_tales_gear_opened(_sl: int, _station_id: String) -> void:
 
 func _on_patron_tales_gear_closed(_sl: int, _station_id: String) -> void:
 	_tales_modal_suppressed = false
+	var vp := get_viewport()
+	if vp != null:
+		vp.gui_release_focus()
 	var talking: bool = panel != null and bool(panel.visible)
 	var pause_open: bool = menu != null and bool(menu.visible)
-	var world_modal := world_hud != null and (world_hud.is_screens_open() or world_hud.is_dev_console_open())
+	var world_modal := _is_world_hud_modal_open()
 	if not talking and not pause_open and not world_modal and not is_inn_activity_open():
-		if pc != null:
-			pc.input_enabled = not (bubble != null and bool(bubble.resting))
 		if caption_strip != null:
 			caption_strip.set_suppressed(false)
 		if hud != null:
@@ -2422,8 +2444,8 @@ func _on_patron_tales_gear_closed(_sl: int, _station_id: String) -> void:
 			if pc != null and is_instance_valid(pc.actor):
 				hud.update_from(pc.actor, 0.0)
 		BarkLabel.set_all_visible(true)
-		MouseCaptureOwner.hold(self, &"tales_gear", false)
 	_help_before_tales_modal = false
+	sync_modal_input_state()
 
 
 func _enforce_activity_modal_hud_suppression() -> void:
@@ -2705,19 +2727,193 @@ func save_before_leaving() -> Dictionary:
 	return quicksave()
 
 
+func _is_world_hud_modal_open() -> bool:
+	return world_hud != null and (
+		world_hud.is_screens_open()
+		or world_hud.is_dev_console_open()
+		or world_hud.is_photo_mode_open()
+		or world_hud.is_codex_open()
+		or world_hud.is_notice_board_open()
+		or world_hud.is_atlas_open()
+		or world_hud.is_interaction_card_open()
+	)
+
+
+var _had_modal := false
+
+## KeysOwner's three questions, by method's name: it may outlive this room.
+func _page_stands(n: StringName) -> bool:
+	return world_hud == null or world_hud.page_stands(n)
+
+
+func _let_page_go(n: StringName) -> void:
+	if world_hud != null:
+		world_hud.forget_page(n)
+
+
+func _menu_stands() -> bool:
+	return menu != null and menu.visible
+
+
+## Single authoritative modal input & cursor sync for the inn (A9: prevents leaked capture holds or dead WASD/E).
+func sync_modal_input_state() -> void:
+	if pc == null:
+		return
+	var talking: bool = panel != null and bool(panel.visible)
+	var pause_open: bool = menu != null and bool(menu.visible)
+	var world_modal := _is_world_hud_modal_open()
+	var activity_open := is_inn_activity_open()
+	var tales_open := is_inn_tales_gear_open()
+	var resting_now := bubble != null and bool(bubble.resting)
+	var keys := KeysOwner.of(pc)
+	if not keys.stands.is_valid():
+		keys.stands = _page_stands
+		keys.let_go = _let_page_go
+		keys.stands_still = _menu_stands
+	var claims := {&"talk": talking, &"pause": pause_open, &"activity": activity_open, &"tales": tales_open, &"rest": resting_now}
+	if world_hud != null:
+		claims.merge(world_hud.pages_open())
+	var any_modal := keys.hold(claims)
+	MouseCaptureOwner.hold(self, &"dialogue", talking)
+	MouseCaptureOwner.hold(self, &"station", activity_open)
+	MouseCaptureOwner.hold(self, &"tales_gear", tales_open)
+	MouseCaptureOwner.hold(self, &"world_modal", world_modal)
+	if _had_modal and not any_modal and is_inside_tree():      # once, as the last page shuts: a window this list does not know keeps its focus
+		var vp := get_viewport()
+		if vp != null and vp.gui_get_focus_owner() != null:
+			vp.gui_release_focus()
+	_had_modal = any_modal
+
+
+## Canonical inn equipment sync (A4/A5): arms pc.actor + 1P viewmodel + HUD + InnDiscipline from PlayerGear.
+func _sync_inn_gear_and_loadout() -> void:
+	if pc == null or pc.actor == null or not is_instance_valid(pc.actor):
+		return
+	player_gear = SceneGear.for_slot(local_slot, item_ledger)
+	weapon_loadout = SceneGear.loadout(player_gear)
+	_apply_inn_loadout()
+
+
+func _apply_inn_loadout() -> void:
+	if pc == null or pc.actor == null or not is_instance_valid(pc.actor) or weapon_loadout == null:
+		return
+	var disc := pc.actor.get_node_or_null(^"InnDiscipline") as InnDiscipline
+	if disc != null:
+		disc.sync_from_loadout(weapon_loadout, pc)
+	else:
+		SceneGear.arm(pc.actor, pc, weapon_loadout)
+	if hud != null and is_instance_valid(hud):
+		hud._sync_weapons(pc.actor)
+
+
+## Cycles only among weapons the player actually carries in PlayerGear (never conjures a phantom axe).
+func action_cycle_weapon_slot(delta: int = 1) -> Dictionary:
+	if pc == null or pc.actor == null or pc.actor.fsm.is_busy():
+		return {}
+	if player_gear == null or weapon_loadout == null:
+		_sync_inn_gear_and_loadout()
+	if player_gear == null or weapon_loadout == null:
+		return {}
+	if player_gear.cycle(delta) != 0:
+		player_gear.sync_loadout(weapon_loadout)
+		_apply_inn_loadout()
+	return weapon_loadout.get_active_loadout()
+
+
+## A key of the quick bar: the thing in the cell; from the fifth on, with no thing there, the spell that stands there.
+func action_press_cell(cell: int) -> void:
+	if cell >= 5:
+		if player_gear == null:
+			_sync_inn_gear_and_loadout()
+		var e: Dictionary = player_gear.quick(cell) if player_gear != null else {}
+		if String(e.get("kind", "")) != "item":
+			spell = clampi(cell - 5, 0, SPELLS.size() - 1)
+			for i in SPELLS.size():
+				if String(SPELLS[i].name) == String(e.get("name", "")):
+					spell = i
+			if hud != null:
+				hud.add_caption(ScreenWords.w("inn.evening.spell", {"spells": SPELLS[spell].name}), "ui")
+			return
+	action_select_weapon_slot(cell)
+
+
+func action_select_weapon_slot(slot_num: int) -> Dictionary:
+	if pc == null or pc.actor == null or pc.actor.fsm.is_busy():
+		return {}
+	if player_gear == null or weapon_loadout == null:
+		_sync_inn_gear_and_loadout()
+	if player_gear == null or weapon_loadout == null:
+		return {}
+	var c := QuickBar.cell(player_gear, slot_num)
+	if c.is_empty():
+		return weapon_loadout.get_active_loadout()
+	var iid := int(c.get("item_id", 0))
+	if iid > 0 and bool(player_gear.equip(iid, "main_hand").get("ok", false)):
+		player_gear.sync_loadout(weapon_loadout)
+		_apply_inn_loadout()
+	return weapon_loadout.get_active_loadout()
+
+
+## Lock-on candidates inside the Sunken Flagon (A3): live present non-down patrons & watch; hostiles prioritized by LockOnTargeter.
+func _lock_on_candidates(_p_slot: int = 0) -> Array:
+	var rows: Array = []
+	if bubble == null or pc == null or pc.actor == null:
+		return rows
+	for id: int in bubble.npcs:
+		var n: RigActor = bubble.npcs[id]
+		if n == null or not is_instance_valid(n) or not n.is_present() or n.is_down():
+			continue
+		var n_mode: Variant = n.get(&"mode")
+		var n_foe: Variant = n.get(&"foe")
+		var hostile: bool = (n_mode is StringName and (n_mode as StringName) == &"fight") \
+			or (n_foe is RigActor and is_instance_valid(n_foe) and n_foe == pc.actor)
+		rows.append({
+			"id": "inn_npc:%d" % id,
+			"name": bubble.store.first_name(id) if bubble.store != null else n.name,
+			"point": n.global_position + Vector3(0.0, 1.05 if n.sitting != &"" else 1.35, 0.0),
+			"feet": n.global_position,
+			"height": 1.2 if n.sitting != &"" else 1.7,
+			"radius": RigActor.RADIUS,
+			"valid": true,
+			"hostile": hostile,
+			"aggro": hostile,
+			"bystander": not hostile,
+			"hp": n.vitals.hp if n.vitals != null else 100.0,
+			"max_hp": n.vitals.max_hp if n.vitals != null else 100.0,
+		})
+	return rows
+
+
+func _on_lock_on_missed(_sl: int) -> void:
+	var now_ms := Time.get_ticks_msec()
+	if now_ms - _lock_miss_ms < 600:
+		return
+	_lock_miss_ms = now_ms
+	if sound_bank != null:
+		sound_bank.play_ui(&"ui_refuse", 0x5EED, local_slot)
+
+
+var _inn_spike_frames := 0
+
+
 func _process(delta: float) -> void:
 	if pc == null:
 		return
+	_inn_spike_frames += 1
+	if _inn_spike_frames > 5:
+		var dt_ms := delta * 1000.0
+		if dt_ms >= ValleyPlayLog.SPIKE_MS and dt_ms <= float(ValleyPlayLog.AWAY_MS):
+			var cause := "talk" if (panel != null and bool(panel.visible)) else ("combat" if (pc.actor != null and pc.actor.fsm != null and pc.actor.fsm.is_busy()) else "roam")
+			ValleyPlayLog.note_spike(dt_ms, "inn", cause)
 	_unsaved_s += delta
 	OrientationInteriorCard.tick(self)  # prod-quest: the orientation's current step on this interior's card
 	var a := pc.actor
 	var talking: bool = panel != null and bool(panel.visible)
 	var pause_open: bool = menu != null and bool(menu.visible)
-	var world_modal := world_hud != null and (world_hud.is_screens_open() or world_hud.is_dev_console_open())
+	var world_modal := _is_world_hud_modal_open()
 	var activity_open := is_inn_activity_open()
 	var tales_open := is_inn_tales_gear_open()
-	pc.input_enabled = not talking and not pause_open and not world_modal and not activity_open and not tales_open and not bubble.resting
-	MouseCaptureOwner.hold(self, &"dialogue", talking or activity_open or tales_open)
+	sync_modal_input_state()
 	_dialogue_camera(talking)
 	if autosave_manager != null:
 		autosave_manager.set_slot_blocked(local_slot, AutosaveManager.BLOCK_DIALOGUE, talking)
@@ -2757,8 +2953,13 @@ const TALK_PANEL_TOP := 0.57                     # the panel's top edge down the
 const TALK_TURN_RAD_S := 4.5
 const SEATED_TURN := deg_to_rad(85.0)            # how far a seated speaker's face comes round (neck and waist)
 
+const SHOT_RECOMPOSE_M := 0.75                   # D4: distance hysteresis so idle sway never re-cuts the dialogue lens
+
 var _shot := {}                                  # TalkLens.compose's answer for the open conversation
 var _shot_key := ""
+var _shot_actor_id := 0
+var _shot_npc_pos := Vector3.INF
+var _shot_player_pos := Vector3.INF
 var _turned: RigActor = null                     # whose rig is turned for the talk
 var _put_down: StringName = &""                  # what their hands were at: the cup, the spoon, the pipe
 
@@ -2768,6 +2969,9 @@ func _dialogue_camera(talking: bool) -> void:
 	_turn_speakers(n)
 	if n == null:
 		_shot_key = ""
+		_shot_actor_id = 0
+		_shot_npc_pos = Vector3.INF
+		_shot_player_pos = Vector3.INF
 		_shot = {}
 		if dialogue_cam != null and dialogue_cam.current:
 			(dialogue_cam as TalkLens).leave(pc.cam)
@@ -2782,11 +2986,16 @@ func _dialogue_camera(talking: bool) -> void:
 		_view_before_talk = pc.view
 		pc.set_view(&"tp")                         # the player's own body is in the world, not a pair of hands
 		(dialogue_cam as TalkLens).enter(pc.cam, pc.actor)
-	var key := "%d %s %s" % [n.actor_id, n.global_position.snapped(Vector3.ONE * 0.4), pc.actor.global_position.snapped(Vector3.ONE * 0.4)]
-	if key != _shot_key:
-		_shot_key = key
+	var speaker_changed := _shot.is_empty() or _shot_actor_id != n.actor_id
+	var moved_far := speaker_changed or n.global_position.distance_to(_shot_npc_pos) > SHOT_RECOMPOSE_M or pc.actor.global_position.distance_to(_shot_player_pos) > SHOT_RECOMPOSE_M
+	if moved_far:
+		_shot_actor_id = n.actor_id
+		_shot_npc_pos = n.global_position
+		_shot_player_pos = pc.actor.global_position
+		_shot_key = "%d %s %s" % [n.actor_id, n.global_position.snapped(Vector3.ONE * 0.4), pc.actor.global_position.snapped(Vector3.ONE * 0.4)]
 		_shot = compose_shot(pc.actor, n)
-		(dialogue_cam as TalkLens).cut()
+		if speaker_changed:
+			(dialogue_cam as TalkLens).cut()
 	(dialogue_cam as TalkLens).frame(_shot.at, face_point(n), float(_shot.face_yaw), _panel_top(), head_top(n))
 
 
@@ -3199,6 +3408,7 @@ func reenter_interior(cfg: Dictionary) -> Dictionary:
 	var jp := InnJourneyPurse.find(self)
 	if jp != null and cfg.get("journey_purse") is Dictionary and not (cfg["journey_purse"] as Dictionary).is_empty():
 		jp.seed_from(cfg["journey_purse"] as Dictionary, item_ledger, bubble.store, jp.person, local_slot)
+	_sync_inn_gear_and_loadout()
 	OrientationInteriorCard.reset(self)
 	var a: RigActor = pc.actor if pc != null else null
 	if a != null and is_instance_valid(a):
@@ -3293,6 +3503,7 @@ var _marta_resp: Dictionary = {}
 func _with_room(resp: Dictionary) -> Dictionary:
 	if bool(resp.get("closed", false)) or not is_interior() or int(resp.get("npc", 0)) != int(bubble.store.person_by_key(&"marta")):
 		return resp
+	OrientationInteriorCard.marta_spoke(self)
 	var v: Variant = FlagonDoor.launcher_of(self).get(&"_parked_valley") if FlagonDoor.launcher_of(self) != null else null
 	if v is LivingValley and is_instance_valid(v):
 		resp = ValleyOrientation.marta_opens(v, resp, bubble.store)
@@ -3358,10 +3569,28 @@ func _quick_key_over_a_page(event: InputEvent) -> bool:
 var _over_page: OverPageLine = null
 
 
+## Playtest 3, A9: a rest ("Rest until evening" in the pause menu, or N beside the keys of the pages) held the keys until
+## the next evening with one line of text to say so, and stood still under every page he opened to find out why. Now any
+## key a player tries ends it: walking, E, jump, Esc, N.
+const REST_ENDS: Array[StringName] = [&"move_forward", &"move_back", &"move_left", &"move_right", &"jump", &"interact", &"pause", &"rest_wait"]
+
+func _rest_broken_by(event: InputEvent) -> bool:
+	if bubble == null or not bool(bubble.resting) or event.is_echo() or (menu != null and menu.visible) or _is_world_hud_modal_open():
+		return false
+	for a: StringName in REST_ENDS:
+		if InputMap.has_action(a) and event.is_action_pressed(a):
+			bubble.break_rest()
+			return true
+	return false
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if pc == null:
 		return
 	if _quick_key_over_a_page(event):
+		return
+	if _rest_broken_by(event):
+		get_viewport().set_input_as_handled()
 		return
 	if is_inn_activity_open():
 		var close_act := event.is_action_pressed(&"pause") \
@@ -3447,23 +3676,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif String(it.get("kind", "")) == "strongbox":
 			send(&"take_item", {"from": int(bubble.props.takings.owner), "item": "takings"})
 		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"swap_weapon"):
+		action_cycle_weapon_slot(1)
+		get_viewport().set_input_as_handled()
+	elif QuickBar.cell_of_event(event) != 0:
+		action_press_cell(QuickBar.cell_of_event(event))
+		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"cast_bolt"):
 		cast_readied()                  # one cast key: a touch at what is in reach, else the bolt (Stage 3)
-		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed(&"spell_slot_1"):
-		spell = 0
-		if hud != null:
-			hud.add_caption(ScreenWords.w("inn.evening.spell", {"spells": SPELLS[spell].name}), "ui")
-		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed(&"spell_slot_2"):
-		spell = 1
-		if hud != null:
-			hud.add_caption(ScreenWords.w("inn.evening.spell", {"spells": SPELLS[spell].name}), "ui")
-		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed(&"spell_slot_3"):
-		spell = 2
-		if hud != null:
-			hud.add_caption(ScreenWords.w("inn.evening.spell", {"spells": SPELLS[spell].name}), "ui")
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"spell_radial"):
 		spell = (spell + 1) % SPELLS.size()
@@ -3514,44 +3734,26 @@ func _actor_noise(kind: StringName, at: Vector3) -> void:
 			_audio.play(&"door_locked", at, -6.0)
 
 
-## content.gore (off / low / full): blood on a landed hit. Presentation only; nothing persists past a few seconds
-## at low (STYLE_RULES), drops stay on the floor for a while at full.
+## Blood on a landed hit (Blood: the same for the inn as for the valley and the dungeons; the setting is gameplay.gore).
+## What he has it from: the blow's own record (RigActor.receive_hit), so the wound is where the blade was.
 func _gore(a: RigActor, info: Dictionary) -> void:
-	if headless_mode() or prefs == null or prefs.gore == "off" or a.last_hit != info or float(info.get("damage", 0.0)) <= 0.0:
+	var dmg := float(info.get("damage", 0.0))
+	if a.last_hit != info or dmg <= 0.0 or info.get("result", &"hit") in [&"block", &"parry", &"parried"]:
 		return
-	var full: bool = prefs.gore == "full"
-	var at: Vector3 = info.get("point", a.global_position + Vector3(0, 1.1, 0))
-	var p := CPUParticles3D.new()
-	p.one_shot = true
-	p.emitting = true
-	p.amount = 28 if full else 8
-	p.lifetime = 0.9 if full else 0.45
-	p.explosiveness = 0.95
-	p.direction = (info.get("dir", Vector3.UP) as Vector3) + Vector3.UP * 0.6
-	p.spread = 50.0
-	p.initial_velocity_min = 0.8
-	p.initial_velocity_max = 2.6 if full else 1.4
-	p.gravity = Vector3(0, -9.0, 0)
-	var cube := BoxMesh.new()
-	cube.size = Vector3.ONE * S * 0.8
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color("#6e0f0c") if full else Color("#4a1612")
-	m.roughness = 0.4
-	cube.material = m
-	p.mesh = cube
-	p.top_level = true
-	add_child(p)
-	p.global_position = at
-	get_tree().create_timer(1.2).timeout.connect(p.queue_free)
-	if full:
-		var drop := MeshInstance3D.new()
-		var pm := BoxMesh.new()
-		pm.size = Vector3(0.18, 0.01, 0.14)
-		pm.material = m
-		drop.mesh = pm
-		add_child(drop)
-		drop.global_position = Vector3(at.x, a.global_position.y + 0.02, at.z)
-		get_tree().create_timer(30.0).timeout.connect(drop.queue_free)
+	var by := info.get("attacker") as RigActor
+	var held: Array = []
+	if by != null and is_instance_valid(by) and not (info.get("kind", &"swing") in [&"arrow", &"spell"]):
+		held.append(by.weapon)
+		if pc != null and by == pc.actor and pc.vm != null:
+			held.append(pc.vm.weapon)
+	var dir: Vector3 = info.get("push", info.get("dir", Vector3.FORWARD))
+	dir.y = 0.0
+	var side := {&"right": -1.0, &"left": 1.0}.get(info.get("swing", &""), 0.0) as float
+	Blood.on(self).blow({"at": info.get("point", a.global_position + Vector3(0.0, 1.1, 0.0)), "dir": dir,
+		"swing": dir.cross(Vector3.UP) * side if side != 0.0 else dir + Vector3.DOWN * 0.4,
+		"way": Blood.way_of("", String(info.get("dtype", "cut")), String(info.get("family", &""))), "species": "human", "share": dmg / maxf(1.0, a.vitals.max_hp),
+		"heavy": bool(info.get("heavy", false)), "kill": a.dead or a.vitals.hp <= 0.0, "zone": String(info.get("zone", &"torso")), "rig": a.rig, "weapon": held,
+		"by": by.rig if by != null and is_instance_valid(by) else null})
 
 
 func headless_mode() -> bool:

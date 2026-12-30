@@ -43,6 +43,9 @@ func _run() -> void:
 			one = a.trim_prefix("preset=")
 		elif a == "plant=unmarked":
 			SiteDungeonRoster.keeps_first = false
+	const Inputs := preload("res://world/region/region_plan_inputs.gd")
+	var free := Inputs.FIRST_MOUTHS.filter(func(m: String) -> bool: return not SiteDungeonRoster.FIRST_KINDS.has(m))
+	_ok(free.is_empty(), "every kind of mouth that country has keeps the dungeons it could lead to then %s" % [free])
 	var tmp := OS.get_user_data_dir().path_join("country_settings.rlmsav")
 	for file: String in was:
 		if one != "" and not file.contains(one):

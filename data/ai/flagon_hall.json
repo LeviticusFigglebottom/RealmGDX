@@ -1,0 +1,20 @@
+{
+  "_doc": "What the Sunken Flagon's own hall has besides its bar (game/scenes/valley/flagon_hall.gd). `at`: metres [out of the door, to the side], measured from the door (into the hall is negative; minus x of the hall is the plus side), of the thing itself.",
+  "reach_m": 1.7,
+  "things": {
+    "bed": {"at": [-2.9, -3.3]},
+    "kettle": {"at": [-8.25, 0.0]},
+    "cask": {"at": [-5.25, -3.28]},
+    "book": {"at": [-0.47, -1.72]}
+  },
+  "warm_min": 30,
+  "ale_cp": 3,
+  "ale_wind": 18,
+  "stew_mends": 15,
+  "round_cp": 12,
+  "round_goodwill_pm": 40,
+  "hall_m": 9.0,
+  "book_keeps": 40,
+  "book_shows": 3,
+  "lines": 4
+}

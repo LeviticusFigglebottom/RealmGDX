@@ -470,6 +470,7 @@ const MOVED_GROUND: Dictionary[int, Dictionary] = {
 	},
 	2: {},                               # the natural slopes: a journey begun before them keeps its cells (ValleySession.home_land_rev)
 	3: {},                               # the mill race no longer cut into the pond's own bed, the bank and the path by the stone bridge: the same
+	4: {},                               # how far the falls' spray blackens the rock (heights as they were): the same
 }
 const BARROW_STAIR_REV := 1            # the number the stair in the barrow's mouth came with
 
@@ -521,6 +522,8 @@ func pads() -> Array:
 func _structure(id: String, type: String, pos: Vector2, rot: int, sd: int, half: Vector2, mat := int(F.Mat.YARD)) -> void:
 	sites.append({"id": id, "kind": "structure", "type": type, "pos": pos.snapped(Vector2(0.25, 0.25)), "rot": rot, "seed": sd,
 		"radius": maxf(half.x, half.y), "half": half, "pad_mat": mat, "vignette": false})
+	if RoomsSwitch.for_site(type) != RoomsSwitch.OLD:
+		sites[-1]["rooms"] = RoomsSwitch.for_site(type)
 
 
 func _prop(id: String, type: String, pos: Vector2, rot: int, sd: int, radius: float, mat := -1, vignette := false) -> void:

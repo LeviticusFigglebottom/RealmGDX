@@ -105,7 +105,6 @@ var sim_ms := PackedFloat32Array()  # of that, MatterSim.step_once alone
 var step_keep := 1800
 var steps := 0
 var _acc := 0.0
-var _seq := {}                      # player_slot -> client_seq
 var _reported := {}                 # "agent:site" -> true (one Chronicle burn deed per player per building)
 var prewarm := true                 # live: build the nearest cottage's site on a worker thread (plan_sites set)
 var sync_build := false             # a cast at an unbuilt plan site builds it in place (tests); live starts it async
@@ -182,6 +181,12 @@ func bind_session(session: Object) -> void:
 		if qd == null or ch == null:
 			return {"ok": false, "error": "session not booted"}
 		return qd.call(&"submit_deed_for_slot", ch, player_slot, action, params, session.get("quest_log"))
+
+
+## The slot's own counter, as for every sender (CommandSource): one refused cast, or a body joined anew, used to leave this caster
+## ahead or behind for good, and every cast after it was refused.
+func _next_seq(player_slot: int) -> int:
+	return int(slots.row(player_slot).get("last_client_seq", 0)) + 1
 
 
 # ------------------------------------------------------------------ players and spell choice
@@ -707,8 +712,7 @@ func cast(player_slot: int, world_origin: Vector3, world_point: Vector3, touch :
 		out.why = ScreenWords.w("valley.spell_caster.still_waking") if not _pending.is_empty() else ScreenWords.w("valley.spell_caster.no_matter_here")
 		cast_submitted.emit(player_slot, out)
 		return out
-	var n := int(_seq.get(player_slot, 0)) + 1
-	_seq[player_slot] = n
+	var n := _next_seq(player_slot)
 	# cloud SK: the slot's backlash_mult for this school scales the overspend MagicSystem rolls backlash on.
 	var sk_over := float(out.will_over) * sk_school_fx(sk_book(), player_slot, String(data.spell(spell).get("substance", sp.school)), ".backlash_mult", 1.0)
 	var args := {spell = spell, point = site.to_local(world_point), origin = site.to_local(world_origin), site = site.site_id,
@@ -779,8 +783,7 @@ func cast_composed(
 		form_cast.emit(player_slot, sub, form, world_origin, world_point, out)
 		cast_submitted.emit(player_slot, out)
 		return out
-	var n := int(_seq.get(player_slot, 0)) + 1
-	_seq[player_slot] = n
+	var n := _next_seq(player_slot)
 	var args := {
 		"substance": sub,
 		"form": form,

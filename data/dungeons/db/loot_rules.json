@@ -21,6 +21,14 @@
   "ceiling_hoard_uniques": 2,
   "ceiling_goods_count": 16,
   "ceiling_site_cp": 900,
+  "bounty": {
+   "_doc": "What the town pays the first time a place is cleared, [for its lord, for its peace], by the size of the place (SiteLoot.bounty_cp; `other`: a place on no roster). It was 250 for every one, a den of three rooms like a deep delve: QA found one hold worth twelve trading days (qa/AUDIT_10.md row 9; a trading day clears 2 to 41, a good errand 75).",
+   "den": [30, 20],
+   "hold": [50, 40],
+   "delve": [90, 70],
+   "deep_delve": [150, 100],
+   "other": [150, 100]
+  },
   "room_cp_max_mult": 2.0,
   "keepsake_reward_max": 40
  },

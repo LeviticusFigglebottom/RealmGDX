@@ -17,6 +17,14 @@ extends Node
 ## timing; cue variants rotate by count).
 
 const HOOF_DB := {&"walk": -10.0, &"trot": -6.5, &"canter": -4.0, &"gallop": -2.0}
+const HOOF_CUES := {
+	&"turf": [&"hoof_turf_1", &"hoof_turf_2", &"hoof_turf_3"],
+	&"dirt": [&"hoof_dirt_1", &"hoof_dirt_2", &"hoof_dirt_3"],
+	&"stone": [&"hoof_stone_1", &"hoof_stone_2", &"hoof_stone_3"],
+	&"wood": [&"hoof_wood_1", &"hoof_wood_2", &"hoof_wood_3"],
+	&"water": [&"hoof_water_1", &"hoof_water_2", &"hoof_water_3"],
+}
+const BREATH_CUES: Array[StringName] = [&"horse_breath_1", &"horse_breath_2"]
 const HOOF_REACH_M := 30.0
 const NEIGH_REACH_M := 90.0
 const SNORT_NEAR_M := 14.0
@@ -33,6 +41,7 @@ const HOOVES := {
 
 var body: HorseBody = null
 var ctx: Object = null
+var _vm: ValleyMounts = null
 var slot := 0
 var world_seed := 1
 ## What was played, newest last (tests and the README's numbers read it): {cue, gait, beat, kind, wet, dust, t}.
@@ -57,6 +66,7 @@ var _neigh_cue := &""
 func setup(hb: HorseBody, p_ctx: Object, p_slot: int, p_seed: int = 1) -> void:
 	body = hb
 	ctx = p_ctx
+	_vm = p_ctx as ValleyMounts
 	slot = p_slot
 	world_seed = p_seed
 	name = "Voice"
@@ -77,7 +87,9 @@ func hoof_pos(beat: int, gait: StringName) -> Vector3:
 	var arr: Array = HOOVES.get(gait, [Vector3.ZERO])
 	var local: Vector3 = arr[clampi(beat, 0, arr.size() - 1)]
 	var p := body.global_transform * local
-	if body.terrain != null:
+	if body._step_vf != null:
+		p.y = body._step_vf.surface_at(p.x, p.z)
+	elif body.terrain != null:
 		p.y = body.terrain.ground_y(p.x, p.z)
 	return p
 
@@ -86,6 +98,8 @@ func hoof_pos(beat: int, gait: StringName) -> Vector3:
 func ground_kind(p: Vector3) -> StringName:
 	if body.water_depth > 0.05:
 		return &"water"
+	if _vm != null:
+		return _vm.ground_kind(p, body.on_road)
 	if ctx != null and ctx.has_method(&"ground_kind"):
 		return StringName(ctx.call(&"ground_kind", p, body.on_road))
 	return &"stone" if body.on_road else &"turf"
@@ -94,10 +108,15 @@ func ground_kind(p: Vector3) -> StringName:
 func _wet(p: Vector3, kind: StringName) -> bool:
 	if kind == &"water":
 		return true
+	if _vm != null:
+		return _vm.ground_wet(p, kind)
 	return ctx != null and ctx.has_method(&"ground_wet") and bool(ctx.call(&"ground_wet", p, kind))
 
 
 func _play(cue: StringName, p: Vector3, db: float, reach: float, pitch := 1.0) -> void:
+	if _vm != null:
+		_vm.play_mount(cue, p, slot, db, reach, pitch)
+		return
 	if ctx != null and ctx.has_method(&"play_mount"):
 		ctx.call(&"play_mount", cue, p, slot, db, reach, pitch)
 
@@ -110,30 +129,37 @@ func _note(d: Dictionary) -> void:
 
 
 func _on_footfall(beat: int, gait: StringName) -> void:
-	if body == null or not body.is_inside_tree():
+	if body == null or not body._in_tree:
 		return
 	var p := hoof_pos(beat, gait)
 	var kind := ground_kind(p)
 	var wet := _wet(p, kind)
 	hoofbeats += 1
-	var cue := StringName("hoof_%s_%d" % [kind, 1 + hoofbeats % 3])
+	var cues: Variant = HOOF_CUES.get(kind)
+	var cue: StringName = (cues as Array)[hoofbeats % 3] if cues is Array else StringName("hoof_%s_%d" % [kind, 1 + hoofbeats % 3])
 	var db := float(HOOF_DB.get(gait, -6.0)) + (-2.5 if kind == &"turf" else 0.0)
 	_play(cue, p, db, HOOF_REACH_M)
 	var puffed := 0
 	var fast := gait == &"canter" or gait == &"gallop"
-	if fast and not wet and (beat == 0 or beat == 2) and kind in [&"dirt", &"stone", &"turf"]:
-		var dust: Variant = ctx.call(&"dust") if (ctx != null and ctx.has_method(&"dust")) else null
+	var bf := Vector3.ZERO
+	var has_bf := false
+	if fast and not wet and (beat == 0 or beat == 2) and (kind == &"dirt" or kind == &"stone" or kind == &"turf"):
+		var dust: Variant = _vm.dust_node if _vm != null else (ctx.call(&"dust") if (ctx != null and ctx.has_method(&"dust")) else null)
 		if dust is HoofDust:
-			var strength := clampf(absf(body.speed) / maxf(MountData.gait_speed(&"gallop"), 0.1), 0.4, 1.2)
-			puffed = (dust as HoofDust).puff(p, -body.forward(), kind, strength)
+			bf = Vector3(sin(body.heading), 0.0, cos(body.heading))
+			has_bf = true
+			var strength := clampf(absf(body.speed) / maxf(MountData._speed[4], 0.1), 0.4, 1.2)
+			puffed = (dust as HoofDust).puff(p, -bf, kind, strength)
 			if puffed > 0:
 				dust_puffs += 1
 	_note({"cue": String(cue), "gait": String(gait), "beat": beat, "kind": String(kind), "wet": wet, "dust": puffed,
-		"frame": body.frame(), "phase": snappedf(fposmod(body.stride_phase(), 1.0), 0.001)})
+		"frame": body._frame, "phase": snappedf(fposmod(body._phase, 1.0), 0.001)})
 	if beat == 0 and fast:
 		breaths += 1
-		var bcue := StringName("horse_breath_%d" % (1 + breaths % 2))
-		_play(bcue, body.global_position + body.forward() * 1.3 + Vector3(0.0, 1.6, 0.0), -3.0 if gait == &"gallop" else -9.0, HOOF_REACH_M)
+		var bcue: StringName = BREATH_CUES[breaths % 2]
+		if not has_bf:
+			bf = Vector3(sin(body.heading), 0.0, cos(body.heading))
+		_play(bcue, body.global_position + bf * 1.3 + Vector3(0.0, 1.6, 0.0), -3.0 if gait == &"gallop" or body.winded else -9.0, HOOF_REACH_M)
 		_note({"cue": String(bcue), "gait": String(gait), "beat": beat})
 
 
@@ -185,7 +211,7 @@ func _process(dt: float) -> void:
 			_note({"cue": String(_neigh_cue), "gait": String(body.gait)})
 	var standing := (body.mode == &"idle" or body.mode == &"stabled") and absf(body.speed) < 0.05
 	# Blown (or nearly): she blows hard while she walks it off. Not in her stall: she is rubbed down there.
-	var winded := body.blown or body.stamina < 20.0
+	var winded := body.blown or body.winded or body.stamina < 20.0
 	if winded and body.mode != &"stabled" and (body.gait == &"halt" or body.gait == &"walk" or body.gait == &"trot"):
 		_blown_t += dt
 		if _blown_t >= BLOWN_BREATH_S:

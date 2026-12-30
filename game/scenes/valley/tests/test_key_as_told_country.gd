@@ -105,7 +105,8 @@ func _run() -> void:
 		if String(u.words) != "":
 			used[st[0]] = bool(used.get(st[0], false)) or bool(u.changed)
 			words[u.words] = u.changed
-		var sw := await _sweep([[st[0], st[1]]], NEAR_RINGS, 5)
+		# Seven to a ring, not five: with more people about the places fewer spots are empty (58 of the 61 asked for, none of them bad).
+		var sw := await _sweep([[st[0], st[1]]], NEAR_RINGS, 7)
 		silent += int(sw.silent)
 		bad.append_array(sw.bad as Array)
 		if not talked and String(st[0]) in ["stall", "bed"]:

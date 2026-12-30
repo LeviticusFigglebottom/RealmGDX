@@ -318,7 +318,7 @@ func _gather_keepouts() -> void:
 	for post: Vector3 in [ValleyDeeds.NOTICE_BOARD_POS, ValleyVillains.WANTED_POS]:
 		_keep.append(Vector3(post.x, post.z, 2.5))
 	# The residents' places (seats, tables, work spots) and the watch's patrol legs (data/ai/belorgard_places.json).
-	var places := AiData.load_doc("belorgard_places")
+	var places := BelorgardPlaces.data()
 	var zones: Dictionary = places.get("zones", {})
 	for zk: String in zones:
 		var z: Dictionary = zones[zk]
@@ -595,7 +595,7 @@ func sync_caravans() -> void:
 	var traffic := _traffic()
 	var raw: Array = traffic.roster() if traffic != null else []
 	var raided := {}
-	for p: Dictionary in cv.parties():
+	for p: Dictionary in (cv.parties() if cv.raid_or_unbound() else [] as Array[Dictionary]):
 		var tid := int(p["traffic_id"])
 		if String(p["status"]) != "raided":
 			continue

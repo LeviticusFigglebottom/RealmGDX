@@ -278,6 +278,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	var foliage_density := float(opts.get("foliage_density", 0.72))
 	if p_session != null:
 		RegionSwitch.play(p_session.country_rev)      # another journey may have been opened since this one was read
+		RoomsSwitch.play(p_session.rooms_rev)
 	var want_region := bool(opts.get("region", region_on()))
 	_drop_holds()
 	if want_region:
@@ -429,12 +430,16 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		overworld.built_ground = built
 		var ow_stats := overworld.build(landscape, landscape.voxel_field, {"seed": ground_seed, "visuals": build_visuals_enabled})
 		mill_wheel = overworld.mill_wheel
+		overworld.built_waters.session_fn = get.bind(&"session")
 		if region != null:
 			region.focus_fn = _region_focus_points
 			region.priority_fn = held_points
 			region.view_fn = _player_view
 			ValleyPlaces.hold_country(landscape, region, hamlet_places, session, self)   # cloud Y: the woods keep off the scenic places
 			region.bodies_fn = free_bodies
+			var lv := get_parent()
+			if lv != null and lv.has_method(&"_is_any_modal_open"):
+				region.modal_fn = Callable(lv, &"_is_any_modal_open")
 			_terrain_root.add_child(region)
 			region.start(self, overworld, build_visuals_enabled)
 		if build_visuals_enabled and GroundCarpet.on():
@@ -532,6 +537,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	if session != null and session.swim != null:
 		session.swim.water_query = query_water_y
 		session.swim.current_query = river_current
+		session.swim.drawn_ground = _drawn_ground_at
 	if build_visuals_enabled and DisplayServer.get_name() != "headless":
 		# The view from under the river: its murk, the shafts of light, silt drifting by the eye.
 		var under := Underwater.new()
@@ -737,10 +743,12 @@ func _populate_world_anchors_and_structures() -> void:
 	}
 
 
+var _ditch_active := false
+
 ## Authoritative walkable ground elevation at (x, z) across the 512 m x 512 m valley (including bridge deck!), with
 ## what hands have dug away or heaped up there (lane DG).
 func ground_y_at(x: float, z: float) -> float:
-	if is_instance_valid(earth):
+	if is_instance_valid(earth) and earth.ledger._has_tops:
 		var ey := earth.changed_y(x, z)
 		if not is_nan(ey):
 			return ey
@@ -749,7 +757,7 @@ func ground_y_at(x: float, z: float) -> float:
 
 ## `ground_y_at` as the world was made, whatever has been dug since.
 func natural_y_at(x: float, z: float) -> float:
-	if is_instance_valid(region) and not _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(x, z)):
+	if (x < -256.0 or x >= 256.0 or z < -256.0 or z >= 256.0) and is_instance_valid(region):
 		return region.ground_y(x, z)
 	if is_instance_valid(landscape):
 		return landscape.ground_y_at(x, z)
@@ -759,8 +767,21 @@ func natural_y_at(x: float, z: float) -> float:
 ## Cloud SK magic: what bears a body at (x, z): the ice a spell laid on the water, else the ground. For whoever walks
 ## without physics. Main thread only (ground_y_at is asked by workers, and they want the ground).
 func stand_y_at(x: float, z: float) -> float:
-	var top: float = ice.top_at(x, z) if is_instance_valid(ice) else -INF
-	return top if top > -INF else ground_y_at(x, z)
+	if ice != null and not ice._top.is_empty():
+		var top: float = ice.top_at(x, z)
+		if top > -INF:
+			return top
+	if earth != null and is_instance_valid(earth) and not earth.ledger.clear_at(x, z):
+		var ey := earth.changed_y(x, z)
+		if not is_nan(ey):
+			return ey
+	if x >= -256.0 and x < 256.0 and z >= -256.0 and z < 256.0:
+		if landscape != null:
+			return landscape.ground_y_at(x, z)
+		return float(GROUND_Y + 1) * S
+	if region != null and is_instance_valid(region):
+		return region.ground_y(x, z)
+	return landscape.ground_y_at(x, z) if landscape != null else float(GROUND_Y + 1) * S
 
 
 # B1 callers (docs/slice/b1/CALLERS.md): the voxel ground's answers by world position, right on any page. Inside
@@ -770,7 +791,7 @@ func stand_y_at(x: float, z: float) -> float:
 ## The voxel field that holds (x, z): Belorgard's inside it (or with the region off), the page's outside once its field
 ## is built; null where none is.
 func terrain_field_at(x: float, z: float) -> VoxelTerrainField:
-	if region != null and not _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(x, z)):
+	if region != null and (x < -256.0 or x >= 256.0 or z < -256.0 or z >= 256.0):
 		return region.page_field(x, z)
 	return landscape.voxel_field if landscape != null else null
 
@@ -789,10 +810,16 @@ func terrain_y_at(x: float, z: float) -> float:
 
 ## Distance (m) to the nearest road's edge, negative on its bed; 99 with no road near (the field's cap).
 func road_edge_at(x: float, z: float) -> float:
-	var f := terrain_field_at(x, z)
-	if f != null:
-		return f.road_edge_at(x, z)
-	return minf(region.design._query_road_info(x, z).x, 99.0) if region != null else 99.0
+	if x >= -256.0 and x < 256.0 and z >= -256.0 and z < 256.0:
+		if landscape != null and landscape.voxel_field != null:
+			return landscape.voxel_field.road_edge_at(x, z)
+		return 99.0
+	if region != null:
+		var f := region.page_field(x, z)
+		if f != null:
+			return f.road_edge_at(x, z)
+		return minf(region.design._query_road_info(x, z).x, 99.0)
+	return landscape.voxel_field.road_edge_at(x, z) if (landscape != null and landscape.voxel_field != null) else 99.0
 
 
 ## Distance (m) to open water's edge, negative in it; 60 with none near (the field's cap).
@@ -827,6 +854,9 @@ func ground_mat_at(x: float, z: float) -> int:
 
 ## `ground_mat_at` as the world was made, whatever stands there.
 func natural_mat_at(x: float, z: float) -> int:
+	if x >= -256.0 and x < 256.0 and z >= -256.0 and z < 256.0:
+		if landscape != null and landscape.voxel_field != null:
+			return landscape.voxel_field.mat_at(x, z)
 	var f := terrain_field_at(x, z)
 	if f != null:
 		return f.mat_at(x, z)
@@ -878,6 +908,11 @@ func is_walkable(pos: Vector3) -> bool:
 	return hr.y - hr.x <= 1.0
 
 
+## Rock that stands over the ground there (RegionPager.rock_at): no body moved without physics goes in.
+func rock_at(x: float, z: float) -> bool:
+	return region != null and region.rock_at(x, z)
+
+
 func get_landmarks() -> Dictionary:
 	return landscape.landmarks.duplicate(true) if landscape != null else {}
 
@@ -901,6 +936,8 @@ func get_district_at(pos: Vector3, prev: String = "") -> String:
 				for r: Variant in roster:
 					if nm == "" and sid != 0 and r is Dictionary and int((r as Dictionary).get("settlement_id", 0)) == sid:
 						nm = String((r as Dictionary).get("name", ""))
+				if h.has("of"):                          # an outlying hamlet of a village: "Draunbrook Mill"
+					nm = String(SettlementPlanner.record_at(region.design.settlement_recs, RegionPlaces.hamlet_pos(h)).get("name", nm))
 				hs.append({"pos": RegionPlaces.hamlet_pos(h), "radius_m": float(h.get("radius_m", 0.0)), "name": nm})
 			_region_names = RegionNames.new()
 			_region_names.setup(region.design, region.seed_val, hs)
@@ -1669,6 +1706,39 @@ func hamlet_arrival(idx: int) -> Vector3:
 	return Vector3(q.x, ground_y_at(q.x, q.y) + 0.3, q.y)
 
 
+## What the home land here is: its seed and number. The same object holds another journey's after a load.
+func home_ground() -> Vector2i:
+	return _home_ground
+
+
+static var planted_one_town := false      # a planted fault for tests/country: Belorgard is the only town there is, as it was
+
+
+## Metres past the last houses of the nearest other town of the country, 0 among them; INF where the journey has none. Belorgard's own
+## streets are each rule's own radius round its middle: who asks "is he in a town" asks both.
+func past_towns(p: Vector3) -> float:
+	var out := INF
+	if planted_one_town:
+		return out
+	for h: Dictionary in hamlet_places:
+		if (h["pos"] as Vector2).length() > 1.0:
+			out = minf(out, maxf(0.0, (h["pos"] as Vector2).distance_to(Vector2(p.x, p.z)) - float(h["radius_m"])))
+	return out
+
+
+## Where somebody who finds a beaten man at `p` brings him: the green of Belorgard, or the way in of the town of the country he lies
+## nearer to. (Struck down a field before the third town of the land he used to wake on Belorgard's green, half the country away.)
+func nearest_haven(p: Vector3) -> Vector3:
+	var best := player_spawn
+	if planted_one_town:
+		return best
+	for h: Dictionary in hamlet_places:
+		var at := hamlet_arrival(int(h["idx"])) if int(h["idx"]) != built_hamlet_idx else player_spawn
+		if at.is_finite() and Vector2(at.x - p.x, at.z - p.z).length() < Vector2(best.x - p.x, best.z - p.z).length():
+			best = at
+	return best
+
+
 ## cloud F (SETTLEMENTS.md step 6): where a new journey starts when New Journey's `start.place` asks for one of the
 ## region's settlements: "" or "hub" is Belorgard (Vector3.INF: the usual spawn), "hamlet_N" a plan hamlet's id,
 ## "any" a settlement chosen by the seed. The traveller arrives on the settlement's road, looking in.
@@ -1833,6 +1903,7 @@ func spot_ok(w: Vector3) -> bool:
 
 const LEVEL_RING := 6                  # firm spots remembered a body ...
 const LEVEL_STEP_M := 0.75             # ... this far apart
+static var planted_guard := false      # tests only: a climber is taken for one who fell
 var level_rescues := 0                 # bodies put back into their level (tests want none from walking)
 var _firm := {}                        # body instance id -> {ring: Array[Vector3], at, slot, last_put, frames}
 
@@ -1867,6 +1938,8 @@ func _keep_in_level(a: CharacterBody3D) -> void:
 		_firm[id] = k
 	k.at = at
 	k.frames = int(k.frames) + 1
+	if a.get(&"on_line") != null and not planted_guard:
+		return                             # on a ladder: its shaft goes down out of the level, and his hands hold him
 	var ring: Array[Vector3] = k.ring
 	var why := level_out_reason(at)
 	if why == "":
@@ -1911,41 +1984,95 @@ func _physics_process(dt: float) -> void:
 
 # ===================================================================== Unified Water Query (River/Millpond + Dungeon)
 
+## The ground as its blocks are drawn (SwimController.drawn_ground); -INF outside the valley.
+func _drawn_ground_at(x: float, z: float) -> float:
+	return landscape.sample_grid_height(x, z) if is_instance_valid(landscape) and _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(x, z)) else -INF
+
+
 ## Unified water surface query across the entire Valley River, Millpond & Flooded Reliquary dungeon!
 func query_water_y(w_pos: Vector3) -> float:
-	if not w_pos.is_finite() or (ice != null and ice.covers(w_pos)):
+	var wx := w_pos.x
+	var wz := w_pos.z
+	if wx >= -256.0 and wx < 256.0 and wz >= -256.0 and wz < 256.0 and is_finite(w_pos.y):
+		if ice != null and not ice._top.is_empty() and ice.covers(w_pos):
+			return -INF
+		if _ditch_active:
+			var dw := EarthWaysDitch.water_y(self, wx, wz)   # lane DG ways: a ditch the river has found
+			if dw > -INF:
+				return dw
+		if landscape == null:
+			return -INF
+		if region != null:
+			if region._bel_reach_design != region.design or (region._has_bel_reach and wx >= region._bel_reach_x0 and wx < region._bel_reach_x1 and wz >= region._bel_reach_z0 and wz < region._bel_reach_z1):
+				var reach := region.reach_water_y(wx, wz)
+				if reach > -INF:
+					return reach
+		var vf := landscape.voxel_field
+		if vf != null and not vf.d_river.is_empty():
+			if vf.d_river[int(wz + 256.0) * 513 + int(wx + 256.0)] > 3.5:
+				return -INF
+		var rinfo := landscape._query_river_info(wx, wz)
+		if rinfo.x > 1.5:
+			return -INF
+		var bed_y := vf.surface_at(wx, wz) if vf != null else landscape.sample_grid_height(wx, wz)
+		if wz < -176.0:
+			return 10.95 if bed_y < 10.9 else -INF
+		return water_level if bed_y < water_level - 0.08 else -INF
+	if not w_pos.is_finite():
 		return -INF
-	var dw := EarthWaysDitch.water_y(self, w_pos.x, w_pos.z)   # lane DG ways: a ditch the river has found
-	return dw if dw > -INF and not in_dungeon(w_pos) else natural_water_y(w_pos)
+	if ice != null and not ice._top.is_empty() and ice.covers(w_pos):
+		return -INF
+	if _ditch_active and wx < DUNGEON_WORLD_OFFSET.x - DUNGEON_SLOT_M * 0.5:
+		var dw2 := EarthWaysDitch.water_y(self, wx, wz)   # lane DG ways: a ditch the river has found
+		if dw2 > -INF:
+			return dw2
+	return natural_water_y(w_pos)
 
 
 ## `query_water_y` as the world was made, without the water in dug ground.
 func natural_water_y(w_pos: Vector3) -> float:
 	if not w_pos.is_finite():
 		return -INF
-	if in_dungeon(w_pos):
+	var wx := w_pos.x
+	var below := wx >= DUNGEON_WORLD_OFFSET.x - DUNGEON_SLOT_M * 0.5
+	if overworld != null and overworld.built_waters != null and not below:
+		var basin := overworld.built_waters.level_at(w_pos)
+		if basin > -INF:
+			return basin
+	if below:
 		var dslot := dungeon_slot_at(w_pos)
 		if site_dungeons != null and site_dungeons.has_site(dslot):
 			var swf: Variant = site_dungeons.state(dslot).get("water_field", null)   # a site level's own pools
 			return float((swf as RefCounted).call(&"query_world_y", w_pos - dungeon_origin(dslot))) if swf is RefCounted else -INF
 		if dungeon_water_field != null:
-			return float(dungeon_water_field.call(&"query_world_y", w_pos - dungeon_origin(dungeon_slot_at(w_pos))))
+			return float(dungeon_water_field.call(&"query_world_y", w_pos - dungeon_origin(dslot)))
 		return -INF
-	if landscape == null or not world_bounds.has_point(Vector2(w_pos.x, w_pos.z)):
+	if landscape == null:
 		return -INF
-	if region != null and not _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(w_pos.x, w_pos.z)):
-		return region.water_y(w_pos.x, w_pos.z)
+	var wz := w_pos.z
+	if wx < world_bounds.position.x or wx >= world_bounds.end.x or wz < world_bounds.position.y or wz >= world_bounds.end.y:
+		return -INF
 	if region != null:
+		if wx < -256.0 or wx >= 256.0 or wz < -256.0 or wz >= 256.0:
+			return region.water_y(wx, wz)
 		# The region's water in Belorgard's own upper channel (drawn by RegionPager._start_bel_reach).
-		var reach := region.reach_water_y(w_pos.x, w_pos.z)
+		var reach := region.reach_water_y(wx, wz)
 		if reach > -INF:
 			return reach
-	var rinfo := landscape._query_river_info(w_pos.x, w_pos.z)
+	# Exact 1-Lipschitz fast reject: d_river stores min(_query_river_info(i, j).x, 60) on the 1 m grid,
+	# so within one cell (diag <= 1.42 m) a node > 3.5 m cannot have _query_river_info.x <= 1.5 m.
+	var vf := landscape.voxel_field
+	if vf != null and not vf.d_river.is_empty():
+		var ix := clampi(int(wx - vf.dx0), 0, vf.dg - 1)
+		var iz := clampi(int(wz - vf.dz0), 0, vf.dg - 1)
+		if vf.d_river[iz * vf.dg + ix] > 3.5:
+			return -INF
+	var rinfo := landscape._query_river_info(wx, wz)
 	if rinfo.x > 1.5:
 		return -INF
-	if w_pos.z < -176.0:
-		return 10.95 if landscape.sample_grid_height(w_pos.x, w_pos.z) < 10.9 else -INF
-	var bed_y := landscape.sample_grid_height(w_pos.x, w_pos.z)
+	var bed_y := vf.surface_at(wx, wz) if vf != null else landscape.sample_grid_height(wx, wz)
+	if wz < -176.0:
+		return 10.95 if bed_y < 10.9 else -INF
 	if bed_y < water_level - 0.08:
 		return water_level
 	return -INF

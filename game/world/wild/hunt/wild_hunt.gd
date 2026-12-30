@@ -135,6 +135,8 @@ func _begin(lv: Node, land: ValleyLand, st: WildPlacesStore, w: WildlifeHerds) -
 		var x := float(l["x"])
 		var z := float(l["z"])
 		land.hunt.lay(int(l["id"]), String(l["species"]), Vector3(x, float(land.world.ground_y_at(x, z)), z), float(l["yaw"]), int(l["at"]))
+		if int(l.get("kept", 0)) == 1:
+			land.hunt.carcasses[int(l["id"])]["kept"] = true
 		_seen[int(l["id"])] = true
 
 
@@ -338,8 +340,8 @@ func _fallen(lv: Node, land: ValleyLand, st: WildPlacesStore) -> void:
 	for cid: int in ids:
 		var c: Dictionary = land.hunt.carcasses[cid]
 		var p: Vector3 = c["pos"]
-		lies.append({"id": cid, "species": String(c["species"]), "x": snappedf(p.x, 0.01), "z": snappedf(p.z, 0.01), "yaw": snappedf(float(c["yaw"]), 0.01), "at": int(c["at"])})
 		if _seen.has(cid):
+			lies.append(_lie(cid, c))
 			continue
 		_seen[cid] = true
 		if cid >= FIRST_ID and land.shared.has("culled"):      # this number is a herd's of today, not a beast's for good
@@ -347,7 +349,20 @@ func _fallen(lv: Node, land: ValleyLand, st: WildPlacesStore) -> void:
 		for id: String in herds:
 			if (herds[id]["kin"] as Dictionary).has(cid):
 				_taken(lv, id)
+				if ValleyHuntingLaw.of(lv) != null:
+					c["kept"] = ValleyHuntingLaw.kept(id)
+					ValleyHuntingLaw.of(lv).on_fallen(lv, ValleyPlaces._slot(lv), id, p)      # cloud WE: whose deer it was
+		lies.append(_lie(cid, c))
 	st.lies = lies
+
+
+## What the store keeps of one that lies there. `kept` (cloud WE): it was somebody's own, and that deed is done: dressing it is no second one.
+static func _lie(cid: int, c: Dictionary) -> Dictionary:
+	var p: Vector3 = c["pos"]
+	var out := {"id": cid, "species": String(c["species"]), "x": snappedf(p.x, 0.01), "z": snappedf(p.z, 0.01), "yaw": snappedf(float(c["yaw"]), 0.01), "at": int(c["at"])}
+	if bool(c.get("kept", false)):
+		out["kept"] = 1
+	return out
 
 
 func _taken(lv: Node, id: String) -> void:

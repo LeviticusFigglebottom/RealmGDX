@@ -30,6 +30,11 @@ const ID_PREFIX := "roadlife:"
 const TICK_S := 0.25
 ## How often the world's facts and the Chronicle's parties are read again (real seconds).
 const FACTS_S := 8.0
+## Who set out hangs on the world's facts: when one turns (dusk, a storm, a war), every road near him draws its people anew. The facts are
+## looked at this much ahead of that, and the drawing done road by road in the frames between; so are the roads he comes near.
+const AHEAD_S := 1.0
+const AHEAD_M := 60.0
+const AHEAD_US := 1000
 ## Roads further than this beyond the draw ring are not worked out at all.
 const ROAD_MARGIN_M := 40.0
 ## A party that was threatened by the player runs from him on sight within this many metres.
@@ -44,12 +49,19 @@ var _aside: Dictionary = {}          # sid -> the real second until which it wal
 var _place_plan: Array = []       # ValleyPlaces.plan_list the grounds below were worked out from
 var _place_grounds: Array = []
 var _roads: Dictionary = {}          # id -> road record (RoadParties fields + pts, cum, bearing)
+var _road_ids: Array[String] = []    # sorted keys of _roads (rebuilt in _ensure_roads)
 var _roads_for := ""                 # the world and town the roads were built for
 var _near: Array = []                # the parties near the player: RoadParties records + pos, yaw, vel
 var _t_acc := TICK_S
 var _real_t := 0.0
 var _facts: Dictionary = {}
 var _facts_t := -INF
+var _facts_ahead: Dictionary = {}    # the facts as they were AHEAD_S before the next reading ({}: not looked at yet)
+var _to_draw: Array = []             # [road id, direction, facts] still to be drawn ahead
+var _drawn: Dictionary = {}          # "road|direction|facts" drawn already
+var draws_ahead := true              # false: a test's plant
+var _doc_of: Dictionary = {}         # the document whose hash is `_doc_hash`
+var _doc_hash := 0
 var _chron: Dictionary = {}          # road id -> [chronicle party records]
 var _pauses: Array = []              # rain spells [[t0, t1]] seen this run (valley minutes)
 var _rain_open := -1.0
@@ -67,7 +79,20 @@ var _home_vox := Vector2.ZERO
 var _home_sid := 0
 var _names_by_sid: Dictionary = {}
 var _net: Dictionary = {}            # the country's roads as a net (RoadRoutes.graph); {} without the open country
+var _country_t := -INF               # the valley minute the country's parties were read for last
+const WATCHED_MIN := 30.0            # longer between two readings than this, and the hours went by unseen
 var _under_way: Dictionary = {}      # chronicle id -> its record on each road of its way
+var _errands: Dictionary = {}        # WorldErrands' id -> its record on each road of its way
+var _hear_t := 0.0
+var _errand_seed := 0
+var _errand_days: Dictionary = {}    # what WorldErrands.under_way keeps of the days
+var _lv: WeakRef = null              # the living valley the Chronicle was read for last
+var _trade_pairs: Array = []         # cloud U trade: TradeRuns.pairs of this country (who brings what to whom)
+var _trades: Dictionary = {}         # TradeRuns' id -> its record on each road of its way
+var _trade_kept: Dictionary = {}     # what TradeRuns.on_the_road keeps of the legs under way
+var _trade_said: Array = [-1, []]    # [the hour it was read in, trade_rows]
+var _places_by_name: Dictionary = {} # a town of this country by its name -> its settlement record
+var _way_told: Dictionary = {}       # sid -> how many he had asked the way before this one (SeatWays)
 var _world_names: Dictionary = {}    # WildWorldRead's words: realm, enemy, place, home
 
 
@@ -129,28 +154,45 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		if vel != Vector3.ZERO:
 			p["pos"] = (p["pos"] as Vector3) + vel * dt
 	# A party stopped by the player (on the card, or the player standing in its way) loses those minutes.
-	var mins := dt * RoadLifeMix.time_scale() / 60.0
-	var halt_m := float(_talk_doc().get("halt_m", 3.0))
-	for p: Dictionary in _near:
-		var sid := String(p["sid"])
-		var talking := (not _talk.is_empty() and String(_talk.get("sid", "")) == sid and _card_open()) or (held_sid != "" and sid == held_sid)
-		var bp := _body_pos(p)
-		var way := _in_its_way(p, bp, pos) if String(p.get("state", "")) == "moving" else Vector2(-1.0, 0.0)
-		var blocked := way.x >= 0.0 and way.x < halt_m and absf(way.y) < float(_talk_doc().get("halt_side_m", 1.2))
-		if way.x >= 0.0 and way.x < float(_talk_doc().get("aside_from_m", 14.0)) and absf(way.y) < 2.5:
-			_aside[sid] = _real_t + 2.0                # somebody comes towards it: it keeps to its right until he is by
-		if talking or blocked:
-			_halts[sid] = float(_halts.get(sid, 0.0)) + mins
-			_halts[sid + ":now"] = true
-		else:
-			_halts.erase(sid + ":now")
+	if not _near.is_empty():
+		var mins := dt * RoadLifeMix.time_scale() / 60.0
+		var td := _talk_doc()
+		var halt_m := float(td.get("halt_m", 3.0))
+		var halt_side_m := float(td.get("halt_side_m", 1.2))
+		var aside_from_m := float(td.get("aside_from_m", 14.0))
+		var talk_sid := String(_talk.get("sid", "")) if not _talk.is_empty() and _card_open() else ""
+		for p: Dictionary in _near:
+			var sid := String(p["sid"])
+			var talking := (talk_sid != "" and talk_sid == sid) or (held_sid != "" and sid == held_sid)
+			var bp := _body_pos(p)
+			var way := _in_its_way(p, bp, pos) if String(p.get("state", "")) == "moving" else Vector2(-1.0, 0.0)
+			var blocked := way.x >= 0.0 and way.x < halt_m and absf(way.y) < halt_side_m
+			if way.x >= 0.0 and way.x < aside_from_m and absf(way.y) < 2.5:
+				_aside[sid] = _real_t + 2.0                # somebody comes towards it: it keeps to its right until he is by
+			if talking or blocked:
+				_halts[sid] = float(_halts.get(sid, 0.0)) + mins
+				_halts[sid + ":now"] = true
+			else:
+				_halts.erase(sid + ":now")
 	_t_acc += dt
-	if _t_acc >= TICK_S:
+	if _t_acc < TICK_S:
+		_draw_ahead(lv, dt)
+	else:
 		_t_acc = 0.0
 		if _real_t - _facts_t >= FACTS_S:
 			_facts_t = _real_t
 			_read_world(lv, pos, T)
-		_near = parties_near(lv, pos, float(_view_doc().get("drop_ring_m", 190.0)) + 10.0)
+			_facts_ahead = {}
+			_drawn.clear()
+		_hear_t -= TICK_S
+		if _hear_t <= 0.0:
+			_hear_t = 1.0
+			_hear(lv, pos, T)
+		var reach := float(_view_doc().get("drop_ring_m", 190.0)) + 10.0
+		_near = parties_near(lv, pos, reach)
+		_look_ahead(lv, pos, T, reach)
+		if dt >= TICK_S:                               # frames so long that each of them is a tick: between them there is none to draw in
+			_draw_ahead(lv, dt)
 		_dangers(lv, pos, T)
 	_ensure_view(lv)
 	if view != null:
@@ -170,21 +212,118 @@ func parties_near(lv: Node, pos: Vector3, radius_m: float, at := -INF) -> Array:
 	_ensure_roads(lv)
 	var out: Array = []
 	var d := RoadLifeMix.doc()
-	var p2 := Vector2(pos.x, pos.z)
-	var ids: Array = _roads.keys()
-	ids.sort()
-	for id: String in ids:
+	var px := pos.x
+	var pz := pos.z
+	var p2 := Vector2(px, pz)
+	var r2 := radius_m * radius_m
+	var s: Object = lv.get(&"session")
+	var slot := _slot(lv)
+	var log := RoadLifeLog.of(s)
+	var T := at if at > -INF else now_min(lv)
+	var seed_v := _seed(s)
+	var knob := knob_of(s)
+	var doc_h := _hash_of_doc()
+	var clk := _clock(lv)
+	var m_every := clk.market_day_every if clk != null else 7
+	var m_off := clk.market_day_offset if clk != null else 6
+	var fl: Dictionary = log.slot(slot)["fled"]
+	var has_fled := not fl.is_empty()
+	var pauses := _pauses.duplicate() if _rain_open >= 0.0 else _pauses
+	if _rain_open >= 0.0:
+		pauses.append([_rain_open, INF, _hard_now])
+	if _road_ids.size() != _roads.size():
+		_sync_road_ids()
+	for id: String in _road_ids:
 		var r: Dictionary = _roads[id]
 		var bb: Rect2 = r["bbox"]
 		if not bb.grow(radius_m).has_point(p2):
 			continue
-		for p_v: Variant in RoadParties.parties_on(d, r, ctx_for(lv, r, at)):
+		var fled: Dictionary = {}
+		if has_fled:
+			for fsid: String in fl.keys():
+				if String((fl[fsid] as Dictionary).get("road", "")) == id:
+					fled[fsid] = fl[fsid]
+		var ctx := {"doc_hash": doc_h, "seed": seed_v, "T": T, "knob": knob, "facts": _facts,
+			"market_every": m_every, "market_offset": m_off, "danger": log.danger_reports(slot, id),
+			"pauses": pauses, "rain_now": _rain_now, "hard_now": _hard_now, "halts": _halts,
+			"fled": fled, "chronicle": _chron.get(id, [])}
+		for p_v: Variant in RoadParties.parties_on(d, r, ctx):
 			var p: Dictionary = p_v
 			_world_place(lv, r, p)
 			var pp: Vector3 = p["pos"]
-			if Vector2(pp.x - pos.x, pp.z - pos.z).length() <= radius_m:
+			var dx := pp.x - px
+			var dz := pp.z - pz
+			if dx * dx + dz * dz <= r2:
+				if String(p["kind"]) == "carter":
+					_load_carter(p)
 				out.append(p)
 	return out
+
+
+func _sync_road_ids() -> void:
+	_road_ids.clear()
+	var ks: Array = _roads.keys()
+	ks.sort()
+	for k: Variant in ks:
+		_road_ids.append(String(k))
+
+
+## What the next looks will ask for the first time: the roads he comes near, and near him all of them when the facts have turned.
+func _look_ahead(lv: Node, pos: Vector3, T: float, radius_m: float) -> void:
+	_to_draw.clear()
+	if not draws_ahead:
+		return
+	if _real_t - _facts_t < FACTS_S - AHEAD_S:
+		_facts_ahead = {}
+	elif _facts_ahead.is_empty():
+		_facts_ahead = _world_read(lv, T)["facts"]
+	var key := RoadParties.facts_key(RoadLifeMix.doc(), _hash_of_doc(), _facts)
+	var turned := RoadParties.facts_key(RoadLifeMix.doc(), _hash_of_doc(), _facts_ahead) if not _facts_ahead.is_empty() else key
+	var p2 := Vector2(pos.x, pos.z)
+	for id: String in _roads:
+		var bb: Rect2 = (_roads[id] as Dictionary)["bbox"]
+		if not bb.grow(radius_m + AHEAD_M).has_point(p2):
+			continue
+		var is_near := bb.grow(radius_m).has_point(p2)
+		for dir in 2:
+			if not is_near:
+				_ask_ahead(id, dir, key, _facts)
+			if turned != key:
+				_ask_ahead(id, dir, turned, _facts_ahead)
+
+
+func _ask_ahead(id: String, dir: int, key: int, facts: Dictionary) -> void:
+	var k := "%s|%d|%d" % [id, dir, key]
+	if not _drawn.has(k):
+		_to_draw.append([id, dir, facts, k])
+
+
+## AHEAD_US a frame; and when the facts are about to turn, never fewer than each frame left must take to be done by then: a machine
+## whose seconds hold few frames has the same share in each, not all of it in the one that turns.
+func _draw_ahead(lv: Node, dt: float) -> void:
+	var least := 0
+	if not _facts_ahead.is_empty():
+		least = ceili(_to_draw.size() * dt / maxf(FACTS_S - (_real_t - _facts_t), dt))
+	var until := Time.get_ticks_usec() + AHEAD_US
+	while not _to_draw.is_empty() and (least > 0 or Time.get_ticks_usec() < until):
+		least -= 1
+		var e: Array = _to_draw.pop_back()
+		if not _roads.has(e[0]):
+			continue
+		_drawn[e[3]] = true
+		var r: Dictionary = _roads[e[0]]
+		var ctx := ctx_for(lv, r)
+		ctx["facts"] = e[2]
+		RoadParties.came_on(RoadLifeMix.doc(), r, ctx, int(e[1]))
+
+
+## The mix's document is read once a run; its hash goes into every road's key at every look.
+func _hash_of_doc() -> int:
+	var d := RoadLifeMix.doc()
+	if not is_same(d, _doc_of):
+		_doc_of = d
+		_doc_hash = d.hash()
+	return _doc_hash
 
 
 ## Danger on the road nearest `pos` (0..1) from what travellers fled there lately.
@@ -218,7 +357,7 @@ func ctx_for(lv: Node, r: Dictionary, at := -INF) -> Dictionary:
 	if _rain_open >= 0.0:
 		pauses.append([_rain_open, INF, _hard_now])
 	var clk := _clock(lv)
-	return {"seed": _seed(s), "T": T, "knob": knob_of(s), "facts": _facts, "market_every": clk.market_day_every if clk != null else 7,
+	return {"doc_hash": _hash_of_doc(), "seed": _seed(s), "T": T, "knob": knob_of(s), "facts": _facts, "market_every": clk.market_day_every if clk != null else 7,
 		"market_offset": clk.market_day_offset if clk != null else 6, "danger": log.danger_reports(slot, String(r["id"])),
 		"pauses": pauses, "rain_now": _rain_now, "hard_now": _hard_now, "halts": _halts, "fled": fled, "chronicle": _chron.get(String(r["id"]), [])}
 
@@ -268,10 +407,13 @@ func set_rain(on: bool, t: float) -> void:
 
 # ------------------------------------------------------------------ the world
 
+func _world_read(lv: Node, T: float) -> Dictionary:
+	return WildWorldRead.read(lv.get(&"session"), _slot(lv), {"on_road": true, "klass": "arterial"}, {"hour": hour_of(lv), "now_min": T}, {}, WildEncounterDirector.doc())
+
+
 func _read_world(lv: Node, pos: Vector3, T: float) -> void:
 	var s: Object = lv.get(&"session")
-	var slot := _slot(lv)
-	var read := WildWorldRead.read(s, slot, {"on_road": true, "klass": "arterial"}, {"hour": hour_of(lv), "now_min": T}, {}, WildEncounterDirector.doc())
+	var read := _world_read(lv, T)
 	_facts = (read.get("facts", {}) as Dictionary).duplicate()
 	_world_names = ((read.get("ctx", {}) as Dictionary).get("names", {}) as Dictionary).duplicate()
 	set_sky(WeatherActs.shelter(s), T)
@@ -279,12 +421,14 @@ func _read_world(lv: Node, pos: Vector3, T: float) -> void:
 
 
 func _read_chronicle(lv: Node, T: float) -> void:
+	_lv = weakref(lv)
 	_chron.clear()
 	var s: Object = lv.get(&"session")
 	var ch: Object = s.get(&"chronicle") if s != null else null
 	if ch == null or not ch.has_method(&"get_settlements"):
 		return
 	_home_sid = _town_sid(lv)
+	_errand_seed = _seed(s)
 	var names: Dictionary = {0: String(_places_doc().get("fallback_settlement_words", ""))}
 	for st_v: Variant in ch.call(&"get_settlements"):
 		if st_v is Dictionary:
@@ -333,9 +477,11 @@ func _read_chronicle(lv: Node, T: float) -> void:
 func _country_parties(ch: Object, vw: Object, bound: Dictionary, names: Dictionary, T: float) -> void:
 	var d := RoadLifeMix.doc()
 	var seen := {}
-	for p: Dictionary in _near:
-		if bool(p.get("chronicle", false)):
-			seen[int(p.get("chronicle_id", 0))] = true
+	if absf(T - _country_t) < WATCHED_MIN:         # hours that passed at once (a night, a wait) he watched nobody through
+		for p: Dictionary in _near:
+			if bool(p.get("chronicle", false)):
+				seen[int(p.get("chronicle_id", 0))] = true
+	_country_t = T
 	var vox := {}
 	for st_v: Variant in ch.call(&"get_settlements"):
 		if st_v is Dictionary:
@@ -368,6 +514,14 @@ func _country_parties(ch: Object, vw: Object, bound: Dictionary, names: Dictiona
 			rec["load"] = load_words(cp.get("cargo_manifest", {}))
 			kept[id] = RoadRoutes.on_roads(rt, rec)
 	_under_way = kept
+	_errands = _read_errands(ch, vox, names, T)
+	_trades = TradeRuns.on_the_road(_trade_pairs, d, _net, _errand_seed, T, names, func(pr: Dictionary) -> String: return String(_stopped(pr)["why"]), _trade_kept)
+	for id: int in _trades:
+		for rec: Dictionary in _trades[id]:
+			(_chron.get_or_add(rec["road"], []) as Array).append(rec)
+	for id: int in _errands:
+		for rec: Dictionary in _errands[id]:
+			(_chron.get_or_add(rec["road"], []) as Array).append(rec)
 	var ids: Array = kept.keys()
 	ids.sort()
 	for id: int in ids:
@@ -375,6 +529,237 @@ func _country_parties(ch: Object, vw: Object, bound: Dictionary, names: Dictiona
 			if not _chron.has(rec["road"]):
 				_chron[rec["road"]] = []
 			(_chron[rec["road"]] as Array).append(rec)
+
+
+## Cloud U: those whom a matter of the wider world brings over this country's roads (WorldErrands).
+func _read_errands(ch: Object, vox: Dictionary, names: Dictionary, T: float) -> Dictionary:
+	var by := {}
+	var who := func(pid: int) -> String:
+		if by.is_empty() and pid != 0:
+			for n: Dictionary in ch.call(&"get_notables", 0):
+				by[int(n["id"])] = String(n["name"])
+		return String(by.get(pid, ""))
+	return WorldErrands.under_way(ch, RoadLifeMix.doc(), _net, vox, _home_vox, names, _errand_seed, T, who, _errand_days)
+
+
+## All of them on the roads now: {id: [its record on each road]}.
+func errands() -> Dictionary:
+	return _errands
+
+
+## Whoever he passes in a town tells him once of those on the roads, so that he knows somebody is there to be met.
+func _hear(lv: Node, pos: Vector3, T: float) -> void:
+	var r: Dictionary = WorldErrands.doc().get("hear", {})
+	var h := fposmod(T, 1440.0) / 60.0
+	if (_errands.is_empty() and _trades.is_empty()) or h < float(r.get("from_h", 8)) or h >= float(r.get("to_h", 19)) or not _somebody_by(lv, pos, float(r.get("reach_m", 9.0))):
+		return
+	var log := RoadLifeLog.of(lv.get(&"session"))
+	for id: int in _errands:
+		var recs: Array = _errands[id]
+		var told := (recs[0] as Dictionary).duplicate()
+		told["sid"] = String(told["sid"]) + ":heard"
+		var on := errand_on(id, T)
+		if on.is_empty() or not log.memory_of(_slot(lv), String(told["sid"])).is_empty() or not log.memory_of(_slot(lv), String((recs[0] as Dictionary)["sid"])).is_empty():
+			continue
+		log.remember(_slot(lv), told, "", T, int(_talk_doc().get("remember_cap", 64)))
+		ValleyFirstHour.tell(lv, _errand_word(on, "hear"), "story")
+		return
+	# A day without strangers: who brings what to this very town, or takes what it makes (one a day, each carter once).
+	var today := "trade:heard:%d" % floori(T / 1440.0)
+	var hr: Dictionary = TradeRuns.doc().get("hear", {})
+	if h < float(hr.get("from_h", 9)) or h >= float(hr.get("to_h", 17)) or not log.memory_of(_slot(lv), today).is_empty():
+		return
+	for id: int in _trades:
+		var tr: Dictionary = (_trades[id] as Array)[0]
+		var t: Dictionary = tr["trade"]
+		if bool(t["back"]) or not _town_sid(lv) in [int(t["maker"]), int(t["buyer"])] or not log.memory_of(_slot(lv), String(tr["sid"])).is_empty():
+			continue
+		var note := tr.duplicate()
+		note["sid"] = today
+		log.remember(_slot(lv), note, "", T, int(_talk_doc().get("remember_cap", 64)))
+		ValleyFirstHour.tell(lv, trade_word(tr, "hear"), "story")
+		return
+
+
+## Its record on the road it walks at `T`, with "s"; {} when it is on none.
+func errand_on(id: int, T: float) -> Dictionary:
+	for rec: Dictionary in _errands.get(id, []):
+		var on := RoadParties.moving_min(RoadLifeMix.doc(), float(rec["t_at"]), T, true, false, [], float(_halts.get(String(rec["sid"]), 0.0)))
+		var s := float(rec["s_at"]) + float(rec["heading"]) * RoadLifeMix.m_per_game_min(float(rec["speed_mps"])) * on
+		if s >= 0.0 and s <= float((_roads.get(String(rec["road"]), {}) as Dictionary).get("len", 0.0)):
+			var out := rec.duplicate()
+			out["s"] = s
+			return out
+	return {}
+
+
+func _errand_word(p: Dictionary, key: String) -> String:
+	var d := WorldErrands.doc()
+	var pw: Dictionary = d.get("people_words", {})
+	var v := vars_of(p)
+	v["people"] = String(pw.get("few" if int(p.get("people", 2)) <= 2 else "more", ""))
+	if key == "hear" and bool(p.get("over", false)):
+		return fill(String(d.get("hear_over", "")), v)
+	var said: Dictionary = (d["kinds"] as Dictionary)[String(p["errand"])]
+	return fill(String(said.get(key + "_none" if String(v.get("who", "")) == "" and said.has(key + "_none") else key, "")), v)
+
+
+## One of the townsfolk who is about within `reach` metres.
+static func _somebody_by(lv: Node, pos: Vector3, reach: float) -> bool:
+	var ai: Variant = lv.get(&"ai_director")
+	var res := (ai as Object).get(&"residents") as ValleyResidents if ai is Object and is_instance_valid(ai) else null
+	for a: ValleyResidents.Agent in res.agents if res != null else []:
+		if a.speaker != "" and a.phase in [ValleyResidents.PH_AT, ValleyResidents.PH_WALK] and a.pos.distance_to(pos) <= reach:
+			return true
+	var crowd := SettlementTalk.crowd_of(lv)
+	for tw: SettlementCrowd.Town in crowd.towns if crowd != null else []:
+		for c: SettlementCrowd.Agent in tw.agents if tw.live else []:
+			if c.phase != SettlementCrowd.PH_INDOORS and c.age != "child" and c.pos2.distance_to(Vector2(pos.x, pos.z)) <= reach:
+				return true
+	return false
+
+
+# ------------------------------------------------------------------ places that need each other (TradeRuns, docs/cloud/u/TRADE_ROADS.md)
+
+func _plan_trade(lv: Node) -> void:
+	var w: Object = lv.get(&"world")
+	var reg: Variant = w.get(&"region") if w != null else null
+	var dz: RegionDesign = (reg as Object).get(&"design") as RegionDesign if reg is Object and is_instance_valid(reg) else null
+	if dz == null:
+		return
+	var s: Object = lv.get(&"session")
+	var home := _town_sid(lv)
+	for r: Dictionary in dz.settlement_recs:
+		_places_by_name[String(r.get("name", ""))] = r
+	_trade_pairs = TradeRuns.pairs(dz.settlement_recs, {"settlement_id": home, "name": String(s.call(&"settlement_name", home)), "pos": Vector2.ZERO} if s != null and s.has_method(&"settlement_name") else {})
+	for p: Dictionary in _trade_pairs:
+		var bridge := false
+		for leg: Dictionary in RoadRoutes.way(_net, String((_net["sids"] as Dictionary).get(int(p["from"]), "")), String((_net["sids"] as Dictionary).get(int(p["to"]), ""))):
+			for b: Dictionary in dz.bridges:
+				var bp: Variant = b["pos"]
+				bridge = bridge or _dist_to_road(_roads[leg["road"]], Vector2(bp.x, bp.z) if bp is Vector3 else bp as Vector2) < 15.0
+		p["bridge"] = bridge
+
+
+## Why nobody sets out with this pair's load now, and where: {why: "" | a trouble of TownLife.crises_at | "flood", place}.
+func _stopped(p: Dictionary) -> Dictionary:
+	var lv: Node = _lv.get_ref() as Node if _lv != null else null
+	if lv == null:
+		return {"why": "", "place": ""}
+	if bool(p.get("bridge", false)) and WeatherActs.river_state(lv.get(&"session")) == &"flood":
+		return {"why": "flood", "place": ""}
+	var vl := ValleyLife.of(lv)
+	var tl := vl.provider("townlife") as TownLife if vl != null else null
+	if tl != null:
+		for side: Array in [["maker", "from"], ["buyer", "to"]]:
+			var sid := int(p[side[1]])
+			var here := tl.crises_at(lv, TownLife.VALLEY_SID if sid == _town_sid(lv) else "s%d" % sid)
+			for c: String in ((TradeRuns.doc().get("stops", {}) as Dictionary).get(side[0], []) as Array):
+				if c in here:
+					return {"why": c, "place": String(p[side[1] + "_name"])}
+	return {"why": "", "place": ""}
+
+
+## What there is to say of this country's trade now, read once an hour: [{pair, why, place, level}]: a load that does not come (why), or one
+## that is dear where it is lacked (level 1 to 3, by the very board the stalls sell from).
+func trade_rows(lv: Node) -> Array:
+	_ensure_roads(lv)
+	_lv = weakref(lv)
+	var s: Object = lv.get(&"session")
+	if s == null or _trade_pairs.is_empty() or not s.has_method(&"price_board"):
+		return []
+	var hour := floori(now_min(lv) / 60.0)
+	if int(_trade_said[0]) != hour:
+		var rows: Array = []
+		var boards := {}
+		for p: Dictionary in _trade_pairs:
+			var st := _stopped(p)
+			var to := int(p["to"])
+			if not boards.has(to):
+				boards[to] = {}
+				for g: Dictionary in (s.call(&"price_board", to) as Dictionary).get("goods", []):
+					boards[to][String(g["theme_id"])] = float(g["index_ratio"])
+			var lvl := TradeRuns.dear_level(float((boards[to] as Dictionary).get(p["good"], 1.0)))
+			if String(st["why"]) != "" or lvl > 0:
+				rows.append({"pair": p, "why": String(st["why"]), "place": String(st["place"]), "level": lvl})
+		_trade_said = [hour, rows]
+	return _trade_said[1]
+
+
+## A town of this country by its name: its settlement record, {} for none (the journey's home is none).
+func place_named(town: String) -> Dictionary:
+	return _places_by_name.get(town, {})
+
+
+## All carters of the country's trade who are on the roads now: {id: [its record on each road]}.
+func trades() -> Dictionary:
+	return _trades
+
+
+## The road's everyday carter between two places of this country has the one's goods on his mules, and he says so where the other lacks them.
+func _load_carter(p: Dictionary) -> void:
+	var a: Dictionary = _places_by_name.get(String(p.get("from", "")), {})
+	var goods: Array = a.get("makes", [])
+	if goods.is_empty():
+		return
+	p["load"] = TradeRuns.ware_of(a, String(goods[0]))
+	for q: Dictionary in _trade_pairs:
+		if int(q["from"]) == int(a["settlement_id"]) and String(q["to_name"]) == String(p.get("to", "")):
+			p["load"] = String(q["ware"])
+			p["trade"] = {"i": int(q["i"]), "n": 0, "back": false, "good": String(q["good"]), "ware": String(q["ware"]), "maker": int(q["from"]), "buyer": int(q["to"]),
+				"maker_name": String(q["from_name"]), "buyer_name": String(q["to_name"])}
+
+
+## What a carter with a load says of it: `key` "body", or "hear" for whoever tells of him in town.
+func trade_word(p: Dictionary, key: String) -> String:
+	var d := TradeRuns.doc()
+	var t: Dictionary = p["trade"]
+	var v := TradeRuns.with_cap(vars_of(p).merged({"ware": String(t["ware"]), "load": String(p.get("load", "")), "from": String(t["maker_name"]), "to": String(t["buyer_name"])}, true))
+	if key == "hear":
+		return fill(String(d.get("hear_line", "")), v)
+	var how := "out" if not bool(t["back"]) else ("back" if String(p.get("load", "")) != "" else "back_empty")
+	return fill(TradeRuns.pick((d["body"] as Dictionary)[how], absi(int(p.get("id", 0))), int(t["n"])), v)
+
+
+## The first time he asks a carter for news it is of his trade: why a load does not come, or where it is dear. "" when all is as it should be.
+func _trade_news(lv: Node, p: Dictionary) -> String:
+	if not p.has("trade") or "news" in (RoadLifeLog.of(lv.get(&"session")).memory_of(_slot(lv), String(p["sid"])).get("did", []) as Array):
+		return ""
+	var t: Dictionary = p["trade"]
+	var best: Dictionary = {}
+	for r: Dictionary in trade_rows(lv):
+		var own := int(r["pair"]["i"]) == int(t["i"])
+		if best.is_empty() or (own and int(best["pair"]["i"]) != int(t["i"])):
+			best = r
+	return trade_line(best, vars_of(p)) if not best.is_empty() else ""
+
+
+static func trade_line(r: Dictionary, vars := {}) -> String:
+	var n: Dictionary = TradeRuns.doc()["news"]
+	var pr: Dictionary = r["pair"]
+	var v := TradeRuns.with_cap(vars.merged({"ware": String(pr["ware"]), "from": String(pr["from_name"]), "to": String(pr["to_name"]), "place": String(r["place"])}, true))
+	return fill(String((n["held"] as Dictionary).get(r["why"], "")) if String(r["why"]) != "" else TradeRuns.pick((n["dear"] as Array)[int(r["level"])], int(pr["i"]), 0), v)
+
+
+## What a party sells: a trade carter his own load, at a price between the two towns' and never one that makes carrying it on for him pay.
+func _pack(s: Object, p: Dictionary, bought: Dictionary) -> Array:
+	if String(p.get("kind", "")) != "trade":
+		return RoadParties.pack_of(RoadLifeMix.doc(), _seed(s), absi(int(p.get("id", 0))), bought)
+	var t: Dictionary = p["trade"]
+	var good := String(t["good"])
+	var as_key := "%s@%d" % [good, int(t["n"])]          # his next trip is another load
+	var left := int(TradeRuns.doc().get("stock", 3)) - int(bought.get(as_key, 0))
+	if good == "" or left <= 0 or not s.has_method(&"price_board"):
+		return []
+	var cp: Array = []
+	for sid: int in [int(t["maker"]), int(t["buyer"])]:
+		for g: Dictionary in (s.call(&"price_board", sid) as Dictionary).get("goods", []):
+			if String(g["theme_id"]) == good:
+				cp.append(g)
+	if cp.size() < 2:
+		return []
+	var price := maxi((int(cp[0]["shop_buy_cp"]) + int(cp[1]["shop_buy_cp"]) + 1) / 2, maxi(int(cp[0]["shop_sell_cp"]), int(cp[1]["shop_sell_cp"])) + 1)
+	return [{"id": good, "words": String(p["load"]), "price": price, "stock": left, "bought_as": as_key}]
 
 
 ## What a caravan carries, the most of it first: "grain, cloth and salt"; "" when it goes empty.
@@ -489,11 +874,20 @@ func _ensure_roads(lv: Node) -> void:
 	RoadParties.forget()                             # another world, a load, a new journey: who set out is drawn anew
 	_roads_for = wid
 	_roads = build_roads(lv)
+	_sync_road_ids()
 	_net = {}
 	_under_way = {}
+	_errands = {}
+	_errand_days = {}
+	_trades = {}
+	_trade_kept = {}
+	_trade_said = [-1, []]
+	_trade_pairs = []
+	_places_by_name = {}
 	var plan := plan_of(lv)
 	if not plan.is_empty():
 		_net = RoadRoutes.graph(_roads, plan)
+		_plan_trade(lv)
 	_facts_t = -INF                                  # another town's roads: the Chronicle's parties are read anew
 
 
@@ -826,8 +1220,12 @@ func open_card(lv: Node, p: Dictionary) -> Dictionary:
 		body = String(td.get("body_again_harmed", ""))
 	elif bool(prior.get("helped", false)):
 		body = String(td.get("body_again_helped", ""))
+	elif p.has("trade"):
+		return _present_talk(lv, trade_word(p, "body"))
 	elif not prior.is_empty():
 		body = String(td.get("body_again_met", ""))
+	elif p.has("errand"):
+		return _present_talk(lv, _errand_word(p, "over" if bool(p.get("over", false)) else "body"))
 	return _present_talk(lv, fill(body, v))
 
 
@@ -906,7 +1304,7 @@ func _present_trade(lv: Node, body: String) -> Dictionary:
 	var v := vars_of(p)
 	_talk_mode = "trade"
 	var bought: Dictionary = RoadLifeLog.of(s).memory_of(slot, String(p["sid"])).get("bought", {}) as Dictionary
-	var pack := RoadParties.pack_of(RoadLifeMix.doc(), _seed(s), absi(int(p.get("id", 0))), bought)
+	var pack := _pack(s, p, bought)
 	var money := money_of(s, slot)
 	var choices: Array = []
 	for it: Dictionary in pack:
@@ -958,7 +1356,7 @@ func choose(lv: Node, choice_id: String) -> Dictionary:
 		var good := choice_id.trim_prefix("buy:")
 		var bought: Dictionary = log.memory_of(slot, String(p["sid"])).get("bought", {}) as Dictionary
 		var item: Dictionary = {}
-		for it: Dictionary in RoadParties.pack_of(d, _seed(s), absi(int(p.get("id", 0))), bought):
+		for it: Dictionary in _pack(s, p, bought):
 			if String(it["id"]) == good:
 				item = it
 		if item.is_empty():
@@ -973,7 +1371,7 @@ func choose(lv: Node, choice_id: String) -> Dictionary:
 		var sf: Object = s.get(&"surfaces")
 		var got := int(sf.call(&"credit_goods", slot, StringName(good), 1)) if sf != null else 0
 		out["goods"] = {good: got}
-		log.note_bought(slot, String(p["sid"]), good)
+		log.note_bought(slot, String(p["sid"]), String(item.get("bought_as", good)))
 		log.remember(slot, p, "trade", T, cap)
 		var vv := v.duplicate()
 		vv["good"] = String(item["words"])
@@ -989,7 +1387,8 @@ func choose(lv: Node, choice_id: String) -> Dictionary:
 				return {"ok": false, "error": "they will not talk to you"}
 			out["text"] = _news(lv, p, v)
 		"way":
-			out["text"] = fill(String(td.get("reply_way", "")), v)
+			var nth := int(_way_told.get_or_add(String(p["sid"]), _way_told.size()))      # who he asks next says it otherwise
+			out["text"] = SeatWays.way_line(fill(String(td.get("reply_way", "")), v), lv, p.get("pos", Vector3.ZERO), nth)
 		"sky":                                               # cloud WE: what truly comes, and over the land ahead
 			if harmed:
 				return {"ok": false, "error": "they will not talk to you"}
@@ -1045,10 +1444,18 @@ func choose(lv: Node, choice_id: String) -> Dictionary:
 
 
 func _news(lv: Node, p: Dictionary, v: Dictionary) -> String:
+	if p.has("errand") and not bool(p.get("over", false)):
+		return _errand_word(p, "news")
+	var tn := _trade_news(lv, p)
+	if tn != "":
+		return tn
 	var vl := ValleyLife.of(lv)
 	var hm := ValleyHamlets.road_line(lv, String(p["sid"]))      # cloud MQ: what came of a hamlet's matter
 	if hm != "":
 		return hm
+	var th := TownMemory.of(lv.get(&"session")).on_the_road(_slot(lv), String(p["sid"]), TownMemory.tick_of(lv.get(&"session")))      # cloud X: a theft in a town he comes from
+	if not th.is_empty() and SettlementVoice.road_line(th) != "":
+		return SettlementVoice.road_line(th)
 	var rum: Object = vl.provider("rumours") if vl != null else null
 	if rum != null and rum.has_method(&"tell"):
 		var teller := {"kind": String(p.get("teller", "traveller")), "id": PROVIDER + ":" + String(p["sid"]), "pos": p.get("pos", Vector3.ZERO),
@@ -1074,6 +1481,10 @@ func vars_of(p: Dictionary) -> Dictionary:
 	var d := RoadLifeMix.doc()
 	var td := _talk_doc()
 	var spec: Dictionary = RoadLifeMix.kinds(d).get(String(p.get("kind", "")), (d.get("chronicle", {}) as Dictionary).get(String(p.get("kind", "")), {}))
+	if String(p.get("kind", "")) == "trade":
+		spec = TradeRuns.doc()["party"]
+	if p.has("errand"):
+		spec = (WorldErrands.doc()["kinds"] as Dictionary)[String(p["errand"])]
 	var names: Array = p.get("names", []) as Array
 	var kw := String(spec.get("words", p.get("kind", "")))
 	var r: Dictionary = _roads.get(String(p.get("road", "")), {})
@@ -1083,7 +1494,7 @@ func vars_of(p: Dictionary) -> Dictionary:
 		var on_road := float(p.get("s", 0.0)) if float(p.get("heading", 1.0)) > 0.0 else float(r.get("len", 0.0)) - float(p.get("s", 0.0))
 		left = maxf(0.0, float((p["ends_m"] as Array)[1]) - float((p["ends_m"] as Array)[0]) - on_road)
 	var dw: Dictionary = td.get("distance_words", {}) as Dictionary
-	var dist := String(dw.get("near", "")) if left < 500.0 else fill(String(dw.get("far", "")), {"km": "%.1f" % (left / 1000.0)})
+	var dist := String(dw.get("near", "")) if left < 500.0 else String(dw.get("far", "")).replace("{km}", "%.1f" % (left / 1000.0))      # in the middle of a sentence: no capital
 	var greet := _greet_line(p)
 	var out := {"name": String(names[0]) if not names.is_empty() else "", "kind": kw, "kind_cap": kw.capitalize() if kw != "" else "",
 		"from": String(p.get("from", "")), "to": String(p.get("to", "")), "road": String(rn.get(String(p.get("road", "")), r.get("words", r.get("inner_words", "")))),
@@ -1093,6 +1504,9 @@ func vars_of(p: Dictionary) -> Dictionary:
 		out["road"] = String(rn.get("", ""))
 	for k: String in ["realm", "enemy", "place"]:
 		out[k] = String(_world_names.get(k, ""))
+	if p.has("errand"):
+		out["place"] = String(p.get("from", ""))
+		out["who"] = String(p.get("who", "")).trim_suffix(" of " + String(p.get("from", "")))
 	return out
 
 

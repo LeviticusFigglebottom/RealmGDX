@@ -21,7 +21,8 @@ static func doc() -> Dictionary:
 
 
 ## What everybody of a town may speak of. `shops` TownModel businesses, `wild` [{title, pos: Vector3}], `crises` the town's, `past` past_of's.
-static func town_facts(rec: Dictionary, cast: Dictionary, all_recs: Array, shops: Array, wild: Array, crises: Array, past := {}) -> Dictionary:
+## `prides`: TownPride.voices (what the town is proud of, and what is said of the neighbours').
+static func town_facts(rec: Dictionary, cast: Dictionary, all_recs: Array, shops: Array, wild: Array, crises: Array, past := {}, prides: Array = []) -> Dictionary:
 	var c: Vector2 = rec["pos"]
 	var houses := {}
 	for r: Dictionary in cast["residents"]:
@@ -32,7 +33,7 @@ static func town_facts(rec: Dictionary, cast: Dictionary, all_recs: Array, shops
 	var type_of := {}
 	for b: Dictionary in rec["buildings"]:
 		type_of[String(b["id"])] = b
-	var out := {"rec": rec, "houses": houses, "buildings": type_of, "crises": crises, "shops": [], "near": [], "wild": [], "work_name": {}, "past": past,
+	var out := {"rec": rec, "houses": houses, "buildings": type_of, "crises": crises, "fresh": int(past.get("fire", -1)) == 0, "shops": [], "near": [], "wild": [], "work_name": {}, "past": past, "prides": prides,
 		"doors": (rec["buildings"] as Array).size()}
 	for s: Dictionary in shops:
 		out["work_name"][String(s.get("building_id", ""))] = _the(String(s["name"]))
@@ -50,7 +51,24 @@ static func town_facts(rec: Dictionary, cast: Dictionary, all_recs: Array, shops
 	return out
 
 
+## The house `bid` burns today: whose it is, in words, for the rows with {burnt} (the shop's name, else the family's), and in the facts as `burnt`.
+static func burnt(facts: Dictionary, cast: Dictionary, bid: String) -> void:
+	facts["burnt"] = ""
+	facts["burnt_bid"] = bid
+	if bid == "":
+		return
+	facts["burnt"] = String((facts["work_name"] as Dictionary).get(bid, ""))
+	if String(facts["burnt"]) != "":
+		return
+	for r: Dictionary in cast["residents"]:
+		var fam := String(r["name"]).get_slice(" ", 1)
+		if String(r.get("home", "")) == bid and fam != "" and not String(r["name"]).contains(" of "):
+			facts["burnt"] = "the %s house" % fam
+			return
+
+
 const YEAR := 360
+const FRESH_DAYS := 2              # so long a fire is the matter of the day (rows with "matter"), and only then a thing of the past
 const SAW_AGE := 6                 # who was younger has it from others
 
 static var _read := {}             # the Chronicle's instance -> {n, last, rows}: read on from where it was read to
@@ -93,21 +111,35 @@ static func pick(facts: Dictionary, r: Dictionary, now: Dictionary, day: int, sa
 	var nth := int(said.get("n:" + String(r["id"]), 0))
 	var salt := day * 64 + nth
 	var asked := float(int(said.get("asked", 0)))
-	var matter := not (facts["crises"] as Array).is_empty() and float(int(said.get("matter", 0))) <= asked * float(d.get("matter_share", 0.3))
+	# Cloud U: a town with a host before its walls speaks of that first, and more than of any other matter.
+	var foremost := ""
+	for f: Variant in (d.get("matter_first", []) as Array):
+		if foremost == "" and (facts["crises"] as Array).has(String(f)):
+			foremost = String(f)
+	var matter := not (facts["crises"] as Array).is_empty() and float(int(said.get("matter", 0))) <= asked * float(d.get("fresh_share" if bool(facts.get("fresh", false)) else ("matter_share_first" if foremost != "" else "matter_share"), 0.3))
 	var see := float(int(said.get("see", 0))) <= asked * float(d.get("see_share", 0.4))
 	var own := _own(facts, r)
 	var rows: Array = []
 	var all: Array = d.get("rows", [])
+	var prides: Array = facts.get("prides", [])
+	var n_all := all.size()
+	all = all + prides
+	var proud := float(int(said.get("pride", 0))) <= asked * float(d.get("pride_share", 0.25))
 	for i in all.size():
 		var row: Dictionary = all[i]
+		if i >= n_all and (not proud or heard.has(String(row["t"]))):
+			continue                # their pride now and then, and each word of it to him once
 		if _fits(row, facts, r, now):
 			# What is wanted first: the town's matter, then a place to go to; what somebody said today comes last.
 			var k := RealmRng.draw_f01(seed, who, S_VOICE, salt, 10 + i)
 			k += 0.0 if row.has("matter") == matter else 4.0 if matter else 2.0
 			k += 0.0 if _sees(row) == see or (matter and row.has("matter")) else 1.0
+			k += 1.5 if foremost != "" and matter and String(row.get("matter", "")) != foremost else 0.0
 			k -= 0.9 if row.has("past") else 0.0
 			k -= 0.6 if row.has("job") or row.has("when") else 0.0
-			k += 0.9 if heard.has(int(i)) else 0.0
+			k += 0.9 if heard.has(int(i)) and i < n_all else 0.0
+			k -= 3.0 if i >= n_all else 0.0         # first of all, but for the town's trouble; and their own before the neighbours'
+			k -= 2.0 if bool(row.get("own", false)) and int(said.get("proud", 0)) < 2 else 0.0
 			k += 16.0 * float(int(said.get("r:%d" % i, 0))) + (8.0 if int(said.get("l:" + String(r["id"]), -1)) == i else 0.0)
 			rows.append([k, i])
 	rows.sort()
@@ -120,12 +152,70 @@ static func pick(facts: Dictionary, r: Dictionary, now: Dictionary, day: int, sa
 		said["r:%d" % int(q[1])] = int(said.get("r:%d" % int(q[1]), 0)) + 1
 		said["n:" + String(r["id"])] = nth + 1
 		said["l:" + String(r["id"])] = int(q[1])
-		heard[int(q[1])] = true
+		heard[int(q[1]) if int(q[1]) < n_all else String(row2["t"])] = true
+		said["pride"] = int(said.get("pride", 0)) + int(int(q[1]) >= n_all)
+		if bool(row2.get("own", false)):
+			said["proud"] = int(said.get("proud", 0)) + 1
 		said["asked"] = int(asked) + 1
 		said["see"] = int(said.get("see", 0)) + int(_sees(row2))
 		said["matter"] = int(said.get("matter", 0)) + int(row2.has("matter"))
 		return {"text": text, "see": _sees(row2), "id": int(q[1])}
 	return {}
+
+
+## What `r` says first to a player they have had to do with: `mem` one row of TownMemory.to_tell. "" when no line of voices.json "remember" fits
+## that has not been said here today.
+static func recall(facts: Dictionary, r: Dictionary, mem: Dictionary, day: int, said: Dictionary, seed: int, you := "") -> String:
+	var n := int(mem["n"])
+	var days := int(mem["days"])
+	var rows := (doc().get("remember", []) as Array).filter(func(x: Dictionary) -> bool:
+		var span: Array = x.get("days", [0, 1000000])
+		return String(x["kind"]) == String(mem["kind"]) and (x["who"] as Array).has(String(r["age_band"])) and n >= int(x.get("least", 1)) and n <= int(x.get("most", 1000000)) \
+			and days >= int(span[0]) and days <= int(span[1]) and (not x.has("answered") or bool(x["answered"]) == (String(mem["what"]) == TownMemory.ANSWERED)) \
+			and (not x.has("night") or bool(x["night"]) == bool(mem.get("night", false))) and not said.has("m:" + String(x["t"])))
+	return _first_unsaid(rows, facts, r, {"n": _number(n), "what": String(mem["what"]), "ago": _since(days)}.merged({"you": you} if you != "" else {}), day, said, seed)
+
+
+## What somebody on the road says of a theft in a town (`mem`: TownMemory.on_the_road), "" without words for it.
+static func road_line(mem: Dictionary) -> String:
+	var rows := (doc().get("remember", []) as Array).filter(func(x: Dictionary) -> bool: return String(x["kind"]) == "road")
+	return "" if rows.is_empty() else String(rows[posmod(int(mem["days"]) + int(mem["n"]), rows.size())]["t"]).format({"what": mem["what"], "ago": _since(int(mem["days"]))})
+
+
+## How one he robbed, and never made it good to, serves him.
+static func sore_line(turn: int) -> String:
+	var rows: Array = doc().get("sore", [])
+	return "" if rows.is_empty() else String(rows[posmod(turn, rows.size())])
+
+
+## How `r` says good day in their own way, "" when every such line has been heard here today (voices.json "greet"). To one they have had to do
+## with (`known`) nobody says what is said to a stranger ("new").
+static func greet(facts: Dictionary, r: Dictionary, now: Dictionary, day: int, said: Dictionary, seed: int, known := false) -> String:
+	var rows := (doc().get("greet", []) as Array).filter(func(x: Dictionary) -> bool: return _fits(x, facts, r, now) and not (known and bool(x.get("new", false))))
+	return _first_unsaid(rows, facts, r, {}, day, said, seed)
+
+
+static func _first_unsaid(rows: Array, facts: Dictionary, r: Dictionary, more: Dictionary, day: int, said: Dictionary, seed: int) -> String:
+	var own := _own(facts, r)
+	own.merge(more, true)
+	if rows.is_empty():
+		return ""
+	var who := RealmRng.hash_string(String(r["id"])) & 0x7FFFFFFF
+	var from := RealmRng.draw_int_range(seed, who, S_VOICE, day * 64 + 63, 5, 0, rows.size() - 1)
+	for i in rows.size():
+		var row: Dictionary = rows[(from + i) % rows.size()]
+		if String(row["t"]).contains("{what") and String(more.get("what", "")) == "":
+			continue
+		var text := _say(row, facts, own, seed, who, day * 64 + 63, said)
+		if text != "" and not said.has("t:" + text):
+			said["t:" + text] = true
+			said["m:" + String(row["t"])] = true      # one of them has said it: not the next child with another name in it
+			return text
+	return ""
+
+
+static func _since(days: int) -> String:
+	return ["earlier today", "yesterday", "two days ago"][maxi(days, 0)] if days <= 2 else TownFalls.ago(days)
 
 
 ## The next day's `said`: only what each of them said last is still remembered, so that they do not begin with it again.
@@ -138,7 +228,7 @@ static func next_day(said: Dictionary) -> Dictionary:
 
 
 static func _sees(row: Dictionary) -> bool:
-	return SEE.any(func(t: String) -> bool: return String(row["t"]).contains(t))
+	return bool(row.get("see", false)) or SEE.any(func(t: String) -> bool: return String(row["t"]).contains(t))
 
 
 static func _fits(row: Dictionary, facts: Dictionary, r: Dictionary, now: Dictionary) -> bool:
@@ -152,9 +242,11 @@ static func _fits(row: Dictionary, facts: Dictionary, r: Dictionary, now: Dictio
 		return false
 	if row.has("matter") and not (facts["crises"] as Array).has(String(row["matter"])):
 		return false
+	if String(row["t"]).contains("{burnt") and String(r["home"]) == String(facts.get("burnt_bid", "?")):
+		return false                # nobody tells of the own house as of another's
 	if row.has("past"):
 		var ago := int((facts["past"] as Dictionary).get(String(row["past"]), -1))
-		if ago < 0 or (float(int(r.get("age", 0))) - float(ago) / YEAR >= SAW_AGE) != bool(row["saw"]):
+		if ago < 0 or (ago < FRESH_DAYS and String(row["past"]) == "fire") or (float(int(r.get("age", 0))) - float(ago) / YEAR >= SAW_AGE) != bool(row["saw"]):
 			return false
 	var h := float(now.get("hour", 12.0))
 	match String(row.get("when", "")):
@@ -170,6 +262,8 @@ static func _own(facts: Dictionary, r: Dictionary) -> Dictionary:
 	var out := {"doors": _number(int(facts["doors"]))}
 	if String(rec.get("name", "")) != "":
 		out["place"] = String(rec["name"])
+	if String(facts.get("burnt", "")) != "":
+		out["burnt"] = facts["burnt"]
 	for k: String in ["centre", "goods"]:
 		var w := SettlementPeople._trade_name(rec, "centre") if k == "centre" else SettlementPeople._goods_name(rec)
 		if w != "":

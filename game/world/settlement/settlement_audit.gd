@@ -131,7 +131,7 @@ static func faults(design: RegionDesign, rec: Dictionary) -> Array:
 	# ---- the square's middle
 	var mid: Array = (rec["centre_pieces"] as Array).filter(func(q: Dictionary) -> bool: return not FACES_IN.has(String(q["type"])) and sq.grow(-0.5).has_point(q["pos"]))
 	if rec.has("quarters"):
-		out.append_array(Quarter.faults(rec).map(func(f1: String) -> String: return "%s %s" % [id, f1]))
+		out.append_array(Quarter.faults(rec, design).map(func(f1: String) -> String: return "%s %s" % [id, f1]))
 	if rec.has("space"):
 		out.append_array(MarketPlace.faults(rec, design).map(func(f0: String) -> String: return "%s %s" % [id, f0]))
 	elif mid.is_empty():

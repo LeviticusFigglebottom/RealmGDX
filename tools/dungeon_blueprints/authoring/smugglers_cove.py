@@ -8,9 +8,10 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _db_kit import Kind  # noqa: E402
 
-k = Kind("smugglers_cove", "the tide's caves, improved by free-traders with a quay, stores cut into the rock and a stair up to somewhere respectable",
+k = Kind("smugglers_cove", "free-traders in the tide's own caves, with a quay, stores cut into the rock and a stair up to somewhere respectable",
          {"smugglers": ["crate", "barrel"], "sea_raiders": ["weapon_rack", "cove_cask_stack"], "drowned": ["flood_weed", "bone_pile"]},
-         age_add="rubble", fragile=["lantern_post"], burnable=["cove_net_rack", "crate", "sack_pile"], soakable=["sack_pile"])
+         age_add="rubble", fragile=["lantern_post"], burnable=["cove_net_rack", "crate", "sack_pile"], soakable=["sack_pile"],
+         wild_origin="The tide cut these caves, and free-traders gave them a quay, stores in the rock and a stair up to somewhere respectable")
 k.prop("cove_cask_stack", [2.0, 1.0, 1.6], cover="high")
 k.prop("cove_net_rack", [2.4, 0.4, 1.8])
 k.prop("cove_mooring_post", [0.5, 0.5, 1.2], cover="low")

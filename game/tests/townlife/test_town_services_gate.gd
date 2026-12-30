@@ -267,13 +267,21 @@ func _witness(rec: Dictionary) -> Dictionary:
 			return {"ok": false, "how": "nothing to steal in sight of anybody"}
 		var store: Object = c.v.session.deeds.store
 		var saw := tw.agents.filter(func(a: SettlementCrowd.Agent) -> bool: return towns.what_saw(a.key) != "" and a.phase != SettlementCrowd.PH_INDOORS)
-		if saw.size() < 2:
+		# A quiet village may have one pair of eyes near its stalls all morning (Osustead: 15 of 114 out of doors, one within 14 m). From the
+		# fourth theft on that one is enough, and must say so.
+		var want := 2 if _t < 3 else 1
+		if saw.size() < want:
+			var at := Vector2(c.v.player_actor.global_position.x, c.v.player_actor.global_position.z)
+			var out_there := tw.agents.filter(func(a: SettlementCrowd.Agent) -> bool: return a.phase != SettlementCrowd.PH_INDOORS)
+			print("  WHY few saw it: %02d:%02d, theft %d; out of doors %d of %d, drawn %d, within 14 m %d, within 30 m %d; saw it %s" % [int(c.hour()), int(fposmod(c.hour(), 1.0) * 60.0), _t + 1, out_there.size(), tw.agents.size(),
+				tw.agents.filter(func(a: SettlementCrowd.Agent) -> bool: return a.drawn).size(), out_there.filter(func(a: SettlementCrowd.Agent) -> bool: return a.pos2.distance_to(at) < 14.0).size(),
+				out_there.filter(func(a: SettlementCrowd.Agent) -> bool: return a.pos2.distance_to(at) < 30.0).size(), str(saw.map(func(a: SettlementCrowd.Agent) -> String: return a.key))])
 			await c.seconds(4.0)
 			continue
 		var said: Array = []
 		var talk := SettlementTalk.of(c.v)
 		for a: SettlementCrowd.Agent in saw:
-			if said.size() >= 2:
+			if said.size() >= want:
 				break
 			for _k in 3:
 				await c.D.run_to(Vector3(a.pos2.x, 0.0, a.pos2.y), Vector3(a.pos2.x, 0.0, a.pos2.y), 1.1)
@@ -281,9 +289,11 @@ func _witness(rec: Dictionary) -> Dictionary:
 					await c.D.click("arrest:resist")
 				await c.D.press(&"interact")
 				await c.D.frames(3)
+				await c.D.click("talk")              # a keeper at their stall: "A word with ..."
 				if talk.is_open() or not c.tl().card_open() and (c.D.card_ids() as PackedStringArray).is_empty():
 					if talk.is_open():
 						break
+				_why("no talk with %s" % a.name, Vector3(a.pos2.x, 0.0, a.pos2.y))
 				await _leave()
 				SettlementServices.of(c.v).close_card()
 			if talk.is_open():
@@ -292,10 +302,10 @@ func _witness(rec: Dictionary) -> Dictionary:
 						said.append("%s: %s" % [talk.talking_key, l["text"]])
 				talk.close()
 				await c.D.frames(3)
-		if said.size() >= 2:
-			return {"ok": true, "how": "2 of %d say so" % saw.size(), "saw": str(said)}
+		if said.size() >= want:
+			return {"ok": true, "how": "%d of %d say so" % [said.size(), saw.size()], "saw": str(said)}
 		return {"ok": false, "how": "%d saw it, %d said so" % [saw.size(), said.size()], "saw": str(said) + str(store.extra.size())}
-	return {"ok": false, "how": "fewer than two saw six thefts"}
+	return {"ok": false, "how": "nobody saw six thefts"}
 
 
 func _court(rec: Dictionary, full: bool) -> Dictionary:
@@ -348,6 +358,8 @@ func _gaol(rec: Dictionary, full: bool) -> Dictionary:
 	await c.D.press(&"interact")
 	await c.D.frames(3)
 	var out: bool = await c.D.click("wait_out")
+	if jailed and not out:
+		_why("no way to sit it out (left %d min)" % (int(c.law().sentence(_slot()).get("release_tick", 0)) - c.tick() if c.law().has_method(&"sentence") else -1), pl.get("cell", Vector3.ZERO))
 	if not jailed:                     # he is where he was: whatever E opened there is put away
 		SettlementServices.of(c.v).close_card()
 	for _i in 600:

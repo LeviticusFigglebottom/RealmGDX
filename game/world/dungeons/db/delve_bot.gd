@@ -24,6 +24,7 @@ const MAX_ACTIONS := 4000           # a runaway guard: decisions per run
 var world: DelveBotWorld
 var sd: ValleySiteDungeons
 var session: ValleySession
+var _purse0 := 0                  # what he had on him before
 var save: SiteDungeonSave
 var slot := 1
 var site_id := ""
@@ -81,6 +82,7 @@ var _clear_goal := Vector3.INF    # where he goes to have a clear line at a foe 
 var to_the_last := false            # he goes on when the place is cleared, until nothing is left to do (the puzzles' gate)
 var doors_open := false             # the level stands with every door open (the boss duels: the way to him is won)
 var _open_until := -1.0           # sim time until which the foe that struck at nothing stands open
+var _last_blows: Array[String] = []      # the last ten that met him, for who reads how he fell
 var boss_done_at := -1.0           # sim time the boss fell or was settled
 var _flee_to := Vector3.INF        # where he runs from under a stone or off a fire, and until when he holds to it
 var _flee_until := -1.0
@@ -116,6 +118,7 @@ func _init(p_world: DelveBotWorld, p_site_id: String, p_skill_id: String, p_cfg:
 	skill = (cfg.get("skills", {}) as Dictionary).get(skill_id, {})
 	setting = p_setting
 	pslot = int(cfg.get("player_slot", 0))
+	_purse0 = session.purse.coin(pslot) if session.purse != null else 0
 	# the place is in the draw too: with the row's seed alone every place gave a skill the same luck (no steady bot
 	# ever brought the weapon the town had named)
 	R = SiteRng.new(seed_v ^ (RealmRng.hash_string("%s|%s|%d" % [String(plan.get("kind", "")), String(plan.get("size", "")), int(plan.get("tier", 0))]) & 0x3fffffff), RealmRng.hash_string("delve_bot:" + skill_id) & 0x7fffffff)
@@ -142,7 +145,7 @@ func _blank_result() -> Dictionary:
 		cleared = false, boss_reached = false, boss_slain = false, has_boss = false, minutes = 0.0, deaths = 0, retreats = 0,
 		downtime_h = 0.0, supplies_used = 0, supplies_found = 0, dead_ends = 0, longest_dead_end = 0, revisits = 0,
 		rooms_seen = 0, empty_in_a_row = 0, puzzles = 0, puzzles_solved = 0, puzzles_forced = 0, puzzles_skipped = 0, puzzles_far = 0, own_used = 0,
-		clues_read = 0, secrets_found = 0, traps_sprung = 0, traps_disarmed = 0, loot_found = 0, kill_loot = 0,
+		clues_read = 0, secrets_found = 0, traps_sprung = 0, traps_disarmed = 0, loot_found = 0, kill_loot = 0, purse_cp = 0,
 		blows_taken = 0, blows_parried = 0, blows_blocked = 0, untold_hits = 0, untold_deaths = 0, unexplained_hp = 0.0,
 		kills = 0, faction = "", packs = [], weapon = "", armoured = false, swings = 0, swing_hits = 0, ended = "", first_fight = {}, spent = {}, posts = [], notes = []}
 
@@ -464,7 +467,7 @@ func _fit_weapon() -> void:
 	var w := ""
 	var at := 0
 	for k: String in (cfg.get("fit", {}) as Dictionary).keys():
-		if k.is_valid_int() and int(k) <= int(plan.get("tier", 1)) and int(k) > at:
+		if k.is_valid_int() and int(k) <= int(plan.get("tier", 1)) + int(cfg.get("fit_up", 0)) and int(k) > at:
 			at = int(k)
 			w = String((cfg.fit[k] as Dictionary).get("weapon", ""))
 	if w != "":
@@ -478,7 +481,7 @@ func _fit_for_tier() -> void:
 	var fit: Dictionary = cfg.get("fit", {})
 	var row := {}
 	for k: String in fit.keys():
-		if k.is_valid_int() and int(k) <= int(plan.get("tier", 1)) and (row.is_empty() or int(k) > int(row.get("_t", 0))):
+		if k.is_valid_int() and int(k) <= int(plan.get("tier", 1)) + int(cfg.get("fit_up", 0)) and (row.is_empty() or int(k) > int(row.get("_t", 0))):
 			row = (fit[k] as Dictionary).duplicate()
 			row["_t"] = int(k)
 	if row.is_empty():
@@ -663,6 +666,9 @@ func _tick_now(dt: float) -> void:
 		explained += lost
 		if OS.get_environment("REALM_BOTS_VERBOSE") == "1":
 			print("     blow t=%.1f hp %.0f %s %s lost %.0f of %.0f" % [t, hero.hp, String(ev.get("attacker_id", "")), res, lost, float(ev.get("damage", 0.0))])
+		_last_blows.append("%s %s %.0f at %.1f" % [String(ev.get("attacker_id", "")).get_slice("#", 0).get_file(), res, lost, t])
+		if _last_blows.size() > 10:
+			_last_blows.pop_front()
 		out.blows_taken = int(out.blows_taken) + 1
 		if res == "parried":
 			out.blows_parried = int(out.blows_parried) + 1
@@ -1502,6 +1508,7 @@ func _pick_link() -> String:
 	var best_score := -INF
 	var reached: Array = _walk.get("reached_links", [])
 	var fl := _flood_from(_key_of(hero.global_position))
+	var door := _door_of_his_key()
 	for id: String in (built.get("link_points", {}) as Dictionary).keys():
 		var tg := sd.link_target(slot, id)
 		if tg.is_empty() or int(tg.level) == level or not reached.has(id):
@@ -1515,9 +1522,25 @@ func _pick_link() -> String:
 		# the next level by the way it was built first (a level not yet seen, the nearest in depth), not a shortcut
 		var score := (1000.0 if not mem.has(lv) else 0.0) + (500.0 if _work_left(lv) else 0.0) - float(absi(lv - level)) * 100.0 \
 			- float(lv) - float((fl.dist as Dictionary)[goal]) * 0.01
+		if door >= 0 and absi(lv - door) < absi(level - door):
+			score += 2000.0                       # with a key in his hand he goes to the door it belongs to
 		if score > best_score:
 			best_score = score
 			best = id
+	return best
+
+
+## The level of the nearest shut lock he holds the key of and has not stood at with it, else -1.
+func _door_of_his_key() -> int:
+	var best := -1
+	for lk: Dictionary in (plan.get("mission", {}) as Dictionary).get("locks", []):
+		var lv := int(lk.get("level", -1))
+		if lv < 0 or lv == level or String(lk.get("kind", "")) != "key" or save.is_lock_open(site_id, String(lk.id)) or not save.has_key(pslot, site_id, String(lk.id)):
+			continue
+		if mem.has(lv) and int((mem[lv] as Dictionary).get("seen_all_at", -1)) == _opened_count():
+			continue
+		if best < 0 or absi(lv - level) < absi(best - level):
+			best = lv
 	return best
 
 
@@ -1533,6 +1556,8 @@ func _worth(lv: int) -> bool:
 		if _work_left(x):
 			return true
 		for l: Dictionary in plan.get("links", []):
+			if bool(l.get("shortcut", false)) and int(l.from_level) != x:
+				continue                          # (a rope let down from the roof is no way up: he went to and fro below it)
 			if int(l.from_level) == x and int(l.to_level) >= 0:
 				q.append(int(l.to_level))
 			elif int(l.to_level) == x and int(l.from_level) >= 0:
@@ -1569,7 +1594,7 @@ func _learnt() -> int:
 func _opened_count() -> int:
 	var st := save.site_state(site_id)
 	return (st.locks_opened as Array).size() + (st.secrets_opened as Array).size() + (st.oneways_opened as Array).size() + \
-		(save.slot_state(pslot, site_id).get("keys", []) as Array).size()
+		(save.slot_state(pslot, site_id).get("keys_taken", []) as Array).size()
 
 
 func _take_link(id: String) -> void:
@@ -2032,6 +2057,12 @@ func _after_fight() -> void:
 ## fall story, when there is one: its hours and health); the place keeps what was done in it.
 func _fallen() -> void:
 	out.deaths = int(out.deaths) + 1
+	var b := _best()
+	var by: Array = _foes().map(func(f: Dictionary) -> String:
+		var ai: MonsterAI = b.find(String(f.get("id", ""))).get("ai") if b != null else null
+		return "%s:%d%%" % [String(f.get("species", f.get("name", ""))), roundi(100.0 * ai.hp / maxf(ai.max_hp, 1.0)) if ai != null else -1])
+	var bl := boss_live()
+	(out.get_or_add("falls", []) as Array).append({level = level, room = _cur_room, by = by, lord = bl != null and is_instance_valid(bl) and bl.engaged and not bl.finished, at_s = roundi(t), kit = kit.duplicate(), blows = _last_blows.duplicate()})
 	if _last_down_untold:
 		out.untold_deaths = int(out.untold_deaths) + 1
 	_last_down_untold = false
@@ -2045,6 +2076,11 @@ func _go_back_up(why: String) -> void:
 		var wake: Dictionary = (((cfg.get("_settings_doc", {}) as Dictionary).get("defeat", {}) as Dictionary).get("wake", {}) as Dictionary).get("found_by_passerby", {})
 		if not wake.is_empty():
 			hours = float(wake.get("hours", 6))
+		if bool(skill.get("mends_after_a_fall", false)):       # he sleeps it off in the town and buys what he had, before he goes down again
+			hours += 8.0
+			hp = 1.0
+			for id: String in (cfg.get("kit", {}) as Dictionary).keys():
+				kit[id] = maxi(int(kit.get(id, 0)), int(cfg.kit[id]))
 	else:
 		out.retreats = int(out.retreats) + 1
 		hp = 1.0                              # a night at the inn, then back, with what the town sells bought again
@@ -2109,6 +2145,7 @@ func _finish() -> void:
 	out.cleared = int(st.get("cleared", 0)) == 1
 	out.boss_slain = int(st.get("boss_slain", 0)) == 1
 	out.minutes = snappedf(t / 60.0, 0.1)
+	out.purse_cp = session.purse.coin(pslot) - _purse0 if session.purse != null else 0
 	for k: String in ["walk", "fight", "solve", "use", "look", "mend", "wait"]:
 		(out.spent as Dictionary)[k] = roundi(float(_spent.get(k, 0.0)))
 	out.loot_found = (save.slot_state(pslot, site_id).get("rewards_taken", []) as Array).size()   # chests and what puzzles gave

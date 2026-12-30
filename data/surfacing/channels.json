@@ -248,7 +248,7 @@
     "deed.Yield": {
       "channels": ["dialogue", "rumour", "on_screen_notice", "npc_behaviour"],
       "urgency": "now",
-      "example": "You threw down your sword. \"You live, and they took your purse.\" Word gets round that you can be beaten, and the bandits on that road grow bolder.",
+      "example": "You threw down your sword. \"You asked for quarter, and you live.\" Word gets round that you can be beaten, and the bandits on that road grow bolder.",
       "toast_when": "always: you yielded"
     },
     "deed.Poison": {

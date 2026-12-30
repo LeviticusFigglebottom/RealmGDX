@@ -139,6 +139,7 @@ var slots: Dictionary = {}          # player slot -> {grudge: {id: float}, evide
                                     #   levy_day: int, captive: id, bounty: {id: day}}
 var posted: Dictionary = {}         # "day:id:what" -> true once told (the board's proclamation is shared, told once)
 var log: Array[Dictionary] = []     # recent changes {day, id, what} for notices (the provider drains it)
+var noted := 0                     # how many were ever written: the list keeps 64, so its length says nothing of news
 var session: Object = null          # set by register(); never read by the pure model
 
 static var _words: Dictionary = {}
@@ -463,6 +464,7 @@ func _note(d: int, id: String, what: String, extra: Dictionary = {}) -> void:
 	var rec := {"day": d, "id": id, "what": what}
 	rec.merge(extra)
 	log.append(rec)
+	noted += 1
 	if log.size() > 64:
 		log = log.slice(log.size() - 64)
 

@@ -27,6 +27,8 @@ const CLERK := "clerk"
 
 ## The planted fault (tests): true counts the votes and seats nobody, as it was before there was a chair to win.
 static var planted_no_chair := false
+## The planted fault (tests): true holds the home town's election in whatever town of the country he stands in.
+static var planted_anywhere := false
 
 var look: Dictionary = {}         # what stands now, for tests and the PC's pictures: {id: {pos, yaw}}
 var _stands_key := ""
@@ -144,8 +146,10 @@ static func swing(sim: ElectionCampaignSim, c: Dictionary, slot: int) -> Diction
 
 # ------------------------------------------------------------------ the campaign
 
+## The people who stand and vote are the journey's home town's: nobody is chosen, cried or told of in another one. With the open country
+## on, nobody is "away" (AwayTown), but the town he stands in is another all the same (QA AUDIT_10: Belorgard's two in Gwynestead).
 static func _home(lv: Node) -> bool:
-	return not AwayTown.is_away(lv)
+	return not AwayTown.is_away(lv) and (planted_anywhere or AwayTown.sid_of(lv) == AwayTown.home_of(lv))
 
 
 static func _seat(s: Object) -> String:

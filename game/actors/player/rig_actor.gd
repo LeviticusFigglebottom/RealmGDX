@@ -35,6 +35,7 @@ const HEIGHT := 26.0 * S
 const CROUCH_HEIGHT := 17.0 * S
 const RADIUS := 4.5 * S
 const GRAVITY := 9.8
+const STOOP_SEC := 0.6                 # a stoop of his own under a low roof in the water lasts so long, or he bobs up at every pace
 const JUMP_V := 3.6           # m/s: about 0.65 m (10 voxels)
 const MAX_FALL := 15.0        # m/s terminal fall speed: 0.25 m a 60 Hz tick, under the capsule radius (fall-through fix)
 const MAX_STEP := 4           # voxels climbed without jumping (smoothly)
@@ -62,6 +63,7 @@ const JUMP_BUFFER_TIME := 0.12  # pre-landing jump input buffer window (s)
 const LANDING_ABSORB_SEC := 0.08 # brief horizontal velocity absorption after hard landings (s)
 const SLOPE_MAX_ANGLE_DEG := 48.0
 const FLOOR_SNAP_LEN := 0.35
+const STAIR_M := 0.56          # two steps: with a floor so near under him he goes down a stair, he does not fall
 const FRONT_ARC_COS := 0.5    # blocks cover a 120 degree front arc (vitals.guard.back_and_flanks)
 const STATE_VERSION := 1      # snapshot / delta encoder version
 const CHAIN_RESET := 1.2      # simple: idle this long and the family's cut chain starts over
@@ -109,6 +111,7 @@ var want_crouch := false
 var ahead := false           # the forward key, not the back key, asks for move_dir: a horse tells "turn round" from "back up" by it
 var face_yaw := 0.0           # the yaw the body turns toward (forward = +z rotated by yaw)
 var turn_rate := 12.0         # rad/s
+const SWIM_TURN := Vector2(7.0, 4.2)         # the fastest he comes round in the water, upright and lying flat (rad/s)
 var aim_pitch := 0.0
 var sitting := &""
 var carrier: Node = null:     # lane prod-mount: a mount carrying this body (HorseBody): it places the body, _move steps aside
@@ -126,6 +129,8 @@ const RIVAL_NEAR_M := 0.8
 ## The host says whether this press throws what is in his hand (LivingValley: nobody is near enough to strike). Unset: never.
 var throw_judge: Callable = Callable()
 var throwing := -1              # the swing_id of the throw in hand; -1 none
+var _throw_next := {}           # a throw asked for while the last blow ran: {held, t}; it waits for the next one like it in his hand
+const THROW_WAIT_S := 0.6
 var rival_at := Vector3.INF     # where the locked target stands (PlayerController, every tick); not finite = nobody is locked
 var _rival_seen := ""
 var _rival_clock := -INF
@@ -145,6 +150,8 @@ var _leap_from := Vector3.ZERO
 
 # ---- state ----
 var crouched := false
+var stoops := true                      # under a roof too low for him in the water he stoops by himself (_move); a test plants the fault here
+var _stoop_t := 0.0           # so long he stays stooped of himself
 var step_smooth := 0.0        # visual offset (m) that eases the body over steps
 var knock := Vector3.ZERO
 var last_hit := {}            # the last hit this actor took
@@ -152,6 +159,10 @@ var hits_log: Array = []      # every hit this actor dealt [{target, zone, dir, 
 var slip_look_m := 0.05       # _slip_out: so far the way must be free, more than the margin, or he would creep into every wall; 0: off (tests)
 var _nowhere := 0              # ticks in which he wanted to go and got nowhere
 const SLIP_AFTER := 10
+static var steps_ask := true  # _step_up takes only ground he can stand on (tests set it false to show what it was: he stepped his way up any hillside)
+static var bank_asks := true   # ... but the side of a low bank is a step all the same (tests set it false: he stood before two dungeon mouths in twelve)
+const BANK_M := 1.15           # so high a bank's side may be ...
+const BANK_REACH_M := 1.5      # ... and so far off its top
 var ground_steps := 0         # how many times _step_up climbed from the floor (MAX_STEP branch)
 var wall_steps := 0           # cloud SK act: of those, how many only the climber could make
 var air_steps := 0            # how many times it mantled from the air (AIR_STEP branch)
@@ -167,8 +178,11 @@ var _edge_tip := Vector3.ZERO  # the weapon tip (actor space) at the last posed 
 var _edge_ct := -1.0
 var _edge_clip := &""
 var _edge_dir := Vector3.ZERO  # actor space: where the tip travels through the live swing
-var _edge_side := 0            # a two-edged blade: which edge leads this cut (1 the near one at its start, -1 the other; 0 not yet chosen)
-var _edge_planning := false    # _plan_edge is posing ahead: no edge roll on those poses
+## The way of an edge is planned once a cut (24 poses of the whole body). The sub-steps begin by going back in clip time, twice a tick;
+## taken for a new cut, that had it planned anew each time: more than half of the 90 to 140 ms frame every sword's swing cost (test_swing_cost).
+static var slip_most := 0.0    # the most a blade has turned in the fist beyond what the wrist gives (swing_table)
+static var edge_once := true  # (false: as it was)
+var _edge_planning := false    # _plan_haft is posing ahead: no edge roll on those poses
 var _face_on := -1.0           # the war hammer: state_t (WINDUP) when this blow was known to be heavy; -1 not yet
 var _hit_ids := {}            # swing_id -> {actor: true}
 var _capsule: CapsuleShape3D
@@ -176,13 +190,19 @@ var _shape: CollisionShape3D
 var _prev_yaw := 0.0
 var _yaw_rate := 0.0
 var _dodge_v := Vector3.ZERO
+var _dodge_from := Vector3.ZERO
+var _dodge_room := INF           # m to what stands in this dodge's way
 var _fx_mat: StandardMaterial3D
 var _mat: Material
 var _glow: Material
 var _auto_swing := false      # simple style: this swing was an attack_press {dir: auto}
 var _chain := 0
 var _last_attack_clock := -10.0
+var _paid_swing := -1         # swing_id whose base light stamina cost was paid
 var _paid_heavy := -1         # swing_id whose heavy stamina surcharge was paid
+const MERCY_S := 0.6          # a body that fell this short a while ago is not struck again
+var finish_wear := 0.0        # what edged blows have done to him since he went down, and how many (finishing)
+var finish_cuts := 0
 ## B2 skills (cloud X): what this body's skill with the weapon in hand changes (WeaponSkills.felt_combat_mods, set by
 ## the host for its own player only; {} = untrained, nothing changes). Read here (stamina_mult) and by DungeonFight
 ## (reach_add_m, poise_mult, pierce_add).
@@ -217,6 +237,8 @@ var _pending_react := []      # [local_dir, strength] applied when the hit-stop 
 var _clock := 0.0             # local seconds (damage-share window)
 var _damage_by := {}          # attacker actor_id -> [[clock, dmg], ...]
 var _last_hitter := 0
+var _last_hitter_at := -1000000
+const YIELD_FOE_FRAMES := 1800         # half a minute: whoever struck him since is the one he yields to
 # ---- Phase 5 fluid locomotion, landing & damped turning state ----
 var sprint_ramp := 0.0        # linear 0..1 ramp between walk and sprint
 var sprint_blend := 0.0       # smoothstep-eased 0..1 sprint blend
@@ -231,7 +253,23 @@ var _jumped_this_air := false
 var work_pose := &""          # a ResidentPoses loop laid over the stance while he works at a place (the anvil); "" none
 var work_t := 0.0             # that loop's own time (s)
 var work_at := Vector3.INF    # what his hands work on, in the world (the iron on the anvil)
+var led: LedWalk = null        # he goes somewhere by himself (lead_to)
+var bench: BenchSeat = null    # on a bench, or on his way onto it or off it (take_seat)
 var held_still := false       # kept on its spot without move_and_slide (a seated regular): never "in the air"
+## In the air (the jump's and the fall's pose, arms out) is who jumped, or has come down further than a step's edge. The engine alone
+## calls it no floor too where a body is jammed on a bench's rim or against a man; its fall is asked for every tick there and never
+## comes, so his speed says nothing: only the way he has really gone does.
+const FALLS_M := 0.12          # m he has come down since a floor bore him
+const RESTS_S := 0.2           # held at one height so long, something bears him (at the top of a jump it is 0.13 s)
+const RESTS_M := 0.015
+const SET_DOWN_M := 0.27       # more in a tick than any fall or step: somebody put him there
+static var air_by := &""       # planted faults: &"floor" whatever the engine calls no floor is a fall; &"speed" by his speed, as on 26 December
+var aloft := false             # what _animate made of it last
+var _off_t := 0.0
+var _left_y := INF             # the highest he was since a floor bore him
+var _rest_y := INF
+var _rest_t := 0.0
+var _was_y := INF
 var _peak_fall_speed := 0.0
 var _landing_dip_v := 0.0
 var _landing_absorb_t := 0.0
@@ -272,6 +310,7 @@ func setup(rig_desc: Dictionary, s: RigStyle, mat: Material, glow: Material, wea
 	add_child(rig)
 	rig.build(rig_desc, mat, glow)
 	fsm = ActionFSM.new(s)
+	fsm.can_start_attack = _can_chain_attack
 	anim = RigAnimator.new(s, fsm)
 	anim.authored = rig_desc.get("authored_pose", {})
 	anim.fit(rig)
@@ -310,6 +349,8 @@ func set_family(f: StringName) -> void:
 	if f != &"":
 		weapon = WeaponKit.make(f, _mat, _glow)
 		rig.hold(&"weapon_r", weapon)
+	if rig != null:
+		rig.sling(&"heavy_2h" if f == &"heavy" else &"")
 	_seg_prev = []
 
 
@@ -335,6 +376,96 @@ func is_player() -> bool:
 
 func is_down() -> bool:
 	return dead or downed_t >= 0.0
+
+
+## Knocked out, alive, and at the mercy of a player's blade. Not a fellow player (DefeatRules has him), and not a body an
+## encounter runs (EncounterActor): whoever is struck down there, a companion above all, gets up again by its rules.
+func finishable() -> bool:
+	return downed_t >= 0.0 and not dead and not is_player() and may_die()
+
+
+## Whether a blow may be the death of him at all (InnNpc: whom the journey still needs is struck down and no more).
+func may_die() -> bool:
+	return true
+
+
+## A player's edge on him where he lies: what it does adds up. Whether he is dead of it: 30 past his health (15 on the head) as
+## defeat.json has it, or the second cut, however light.
+func finishing(damage: float, dtype: String, zone: StringName, fam: StringName) -> bool:
+	finish_wear += damage
+	finish_cuts += 1
+	return finish_cuts >= 2 or CombatRules.npc_falls(dtype, zone, finish_wear, fam, false) == &"dead"
+
+
+## Whether a blow of this body's may land on `t` at all. One who is down is struck only by a player, with an edge, once he
+## has lain a moment (the rest of the flurry that felled him is not meant for him); of several the one he means, and in the
+## midst of a fight nobody he does not look down at: else a cut at the next man would kill the one between them.
+func _may_strike(t: RigActor) -> bool:
+	if t.dead:
+		return false
+	if not t.is_down():
+		return true
+	return is_player() and t.finishable() and t.downed_t >= MERCY_S and fsm.state != ActionFSM.State.SHOVE \
+			and not (family in [&"", &"unarmed", &"blunt"]) and pick_fallen(_beset()) == t
+
+
+var fallen_judge := Callable()     # (body) -> how far from the middle of his view he lies, INF: not looked at (PlayerController)
+var _fallen_at := -1
+var _fallen: Array = [null, null]  # this tick: whom he looks down at, and who lies nearest
+
+
+## Who of those that lie at his mercy a cut is for: the one he looks down at; with `beset` false, looking at none, the nearest.
+func pick_fallen(beset: bool) -> RigActor:
+	if _fallen_at != Engine.get_physics_frames():
+		_fallen_at = Engine.get_physics_frames()
+		_fallen = [null, null]
+		var off := INF
+		var near := INF
+		if is_inside_tree():
+			for n: Node in get_tree().get_nodes_in_group(&"rig_actors"):
+				var a := n as RigActor
+				if a == null or a == self or not a.finishable() or a.downed_t < MERCY_S or a.global_position.distance_to(global_position) > 4.0:
+					continue
+				var o: float = fallen_judge.call(a) if fallen_judge.is_valid() else INF
+				if o < off:
+					off = o
+					_fallen[0] = a
+				for hb: Hurtbox in a._hurt_areas():
+					var d := hb.centre().distance_to(global_position)
+					if d < near:
+						near = d
+						_fallen[1] = a
+	return _fallen[0] if _fallen[0] != null or beset else _fallen[1]
+
+
+const UNDERFOOT_M := 0.95             # nearer than this to the fallen one's middle a long axe comes down beyond him,
+const FALLEN_NEAR_M := 1.25          # from farther off than this he steps in to strike him
+const UNDERFOOT_BLADE_M := 0.6       # and a one-handed weapon passes over him
+
+
+static func _middle_of(a: RigActor) -> Vector3:
+	for hb: Hurtbox in a._hurt_areas():
+		if hb.zone == &"torso":
+			return hb.centre()
+	return a.global_position
+
+
+## He looks down at one who lies at his mercy, with an edge in his hand.
+func _looks_at_fallen() -> bool:
+	if not is_player() or family in [&"", &"unarmed", &"blunt"]:
+		return false
+	pick_fallen(true)
+	return _fallen[0] != null
+
+
+## Somebody on his feet is fighting him within a sword's reach.
+func _beset() -> bool:
+	if is_inside_tree():
+		for n: Node in get_tree().get_nodes_in_group(&"rig_actors"):
+			var a := n as RigActor
+			if a != null and a != self and not a.is_down() and a.get(&"foe") == self and a.global_position.distance_to(global_position) < 2.6:
+				return true
+	return false
 
 
 func _build_hurtboxes() -> void:
@@ -368,15 +499,25 @@ func _physics_process(delta: float) -> void:
 ## Executes one command addressed to this actor (the bus already validated slot ownership and seq).
 func execute(cmd: GameCommand) -> void:
 	var a := cmd.args
+	if bench != null and (cmd.op in [&"jump", &"attack_press", &"dodge", &"shove"] or cmd.op == &"block" and bool(a.get("on", false)) or cmd.op == &"sit"):
+		leave_seat()                           # first onto his feet
+		executed.emit(cmd)
+		return
+	if anim.getting_on != null and carrier is HorseBody and cmd.op in [&"attack_press", &"dodge", &"shove"]:
+		(carrier as HorseBody).let_off.call()       # getting on, he is called to a fight: beside her first, then the act
+	if led != null and cmd.op in [&"jump", &"attack_press", &"dodge", &"shove", &"sit", &"block"]:
+		led = null                            # he thinks better of it
 	match cmd.op:
 		&"move":
 			var d: Vector3 = a.get("dir", Vector3.ZERO)
 			d.y = 0.0
 			move_dir = d.limit_length(1.0)
+			_asked_dir = move_dir
 			sprint = bool(a.get("sprint", false))
 			ahead = bool(a.get("ahead", false))
 		&"look":
 			face_yaw = float(a.get("yaw", face_yaw))
+			_asked_yaw = face_yaw
 			aim_pitch = clampf(float(a.get("pitch", aim_pitch)), -1.5, 1.5)
 			if saddle != null:
 				saddle.look(face_yaw, aim_pitch)      # (the horse says where he faces; this is where he looks)
@@ -394,6 +535,8 @@ func execute(cmd: GameCommand) -> void:
 			_press_attack(StringName(a.get("dir", &"auto")))
 		&"attack_release":
 			fsm.release_attack()
+			if not _throw_next.is_empty():
+				_throw_next["held"] = false
 		&"attack_retarget":
 			fsm.retarget(StringName(a.get("dir", fsm.dir)))
 		&"block":
@@ -411,7 +554,10 @@ func execute(cmd: GameCommand) -> void:
 			input_style = StringName(a.get("style", input_style))
 			guard_assist = float(a.get("assist", guard_assist))
 		&"yield":
-			yield_to(int(a.get("to", 0)))
+			if bool(a.get("rise", false)):
+				rise()
+			else:
+				yield_to(int(a.get("to", 0)))
 		&"spare":
 			spare(int(a.get("target", 0)))
 		&"finish":
@@ -431,16 +577,54 @@ func command(op: StringName, args := {}) -> void:
 	execute(GameCommand.make(actor_id, op, args))
 
 
+func _can_start_swing(d: StringName, _is_heavy := false) -> bool:
+	if is_down() or yielded or sitting != &"" or _stance_switch > 0.0 or vitals.is_winded() or climbing():
+		return false
+	if not fsm.tuning.is_empty():
+		var cost := fsm.tuned_stamina(false)
+		return vitals.can_start(cost, float(CombatProfiles.shared_value("stamina_gate_share", 0.5)))
+	return vitals.stamina > 0.0
+
+
+## A host that starts a swing itself (a cast from the staff) asks first; out of breath, the body shakes its head.
+func may_swing() -> bool:
+	return _can_chain_attack(&"thrust", false)
+
+
+func _can_chain_attack(d: StringName, is_heavy: bool) -> bool:
+	if not _can_start_swing(d, is_heavy):
+		anim.hit_react(Vector3(0.0, 0.0, -0.2), 0.25)
+		noise.emit(&"winded", global_position)
+		return false
+	return true
+
+
 func _press_attack(d: StringName) -> void:
-	if is_down() or yielded or sitting != &"" or _stance_switch > 0.0 or vitals.is_winded():
+	if is_down() or yielded or sitting != &"" or _stance_switch > 0.0 or vitals.is_winded() or climbing():
 		return
 	var throws := throw_judge.is_valid() and Throwing.model(weapon) != "" and bool(throw_judge.call())
+	if fsm.state in [ActionFSM.State.ACTIVE, ActionFSM.State.RECOVER] and (throws or throwing == fsm.swing_id):
+		# The empty hand strikes nobody: the press waits until the next one like it is in it. (Buffered as a blow, a second quick press
+		# made him stab the air with his javelins from there on, at full cost.)
+		_throw_next = {"held": true, "t": THROW_WAIT_S}
+		return
 	if throws:
 		d = &"overhead"
 	elif saddle != null:
 		if saddle.press():
 			return                             # the couched lance is braced
 		d = saddle.pick_dir(d)
+	elif _looks_at_fallen():
+		d = &"overhead"                        # every other cut goes over one who lies on the ground
+		var off: Vector3 = _middle_of(_fallen[0]) - global_position
+		off.y = 0.0
+		var room := UNDERFOOT_M if family == &"heavy" else UNDERFOOT_BLADE_M
+		if off.length() < room and is_on_floor() and not fsm.is_attack():
+			# He stands over him: a step back first.
+			knock -= (off.normalized() if off.length() > 0.05 else global_transform.basis.z) * (room - off.length()) / 0.19
+		elif off.length() > FALLEN_NEAR_M and is_on_floor() and not fsm.is_attack():
+			# He is looked at and a hand's breadth too far: a step in, as far as the room lets him.
+			knock += off.normalized() * minf(off.length() - FALLEN_NEAR_M, 0.6) / 0.19
 	_auto_swing = d == &"auto"
 	if _auto_swing:
 		var chain := CombatData.simple_chain(_chain_family())
@@ -449,20 +633,38 @@ func _press_attack(d: StringName) -> void:
 		d = chain[_chain % chain.size()] if not chain.is_empty() else &"right"
 		_chain += 1
 	var cost := CombatRules.attack_stamina(family, d, false, stance)
+	var starts_now := fsm.state in [ActionFSM.State.IDLE, ActionFSM.State.BLOCK] or (fsm.state == ActionFSM.State.RECOVER and fsm._chain_open())
 	if not fsm.tuning.is_empty():
 		# A profiles.json table is in use: its stamina, behind the 50% gate (spec 4.4 item 2).
 		cost = fsm.tuned_stamina(false)
-		if fsm.state in [ActionFSM.State.IDLE, ActionFSM.State.BLOCK] and not vitals.can_start(cost, float(CombatProfiles.shared_value("stamina_gate_share", 0.5))):
+		if starts_now and not vitals.can_start(cost, float(CombatProfiles.shared_value("stamina_gate_share", 0.5))):
 			anim.hit_react(Vector3(0.0, 0.0, -0.2), 0.25)      # the "winded" shake
 			noise.emit(&"winded", global_position)
 			return
+	elif starts_now and vitals.stamina <= 0.0:
+		anim.hit_react(Vector3(0.0, 0.0, -0.2), 0.25)
+		noise.emit(&"winded", global_position)
+		return
 	if fsm.begin_attack(d, true):
 		throwing = fsm.swing_id if throws else -1
 		fsm.patient = throws
+		_paid_swing = fsm.swing_id
 		vitals.spend(cost * float(skill_mods.get("stamina_mult", 1.0)))
 		_last_attack_clock = _clock
 	elif fsm.state in [ActionFSM.State.RECOVER, ActionFSM.State.ACTIVE]:
 		_last_attack_clock = _clock      # buffered into the combo window
+
+
+func _throw_on(dt: float) -> void:
+	_throw_next["t"] = float(_throw_next["t"]) - dt
+	var held := bool(_throw_next["held"])
+	if fsm.state != ActionFSM.State.IDLE or float(_throw_next["t"]) <= 0.0:
+		_throw_next = {}
+	elif Throwing.model(weapon) != "" and weapon.visible:
+		_throw_next = {}
+		_press_attack(&"auto")
+		if not held:
+			fsm.release_attack()
 
 
 ## Whose chain of simple blows the weapon in hand follows: a spear leads with the thrust (movesets.json, polearm), in
@@ -503,7 +705,7 @@ func _set_stance(s: StringName, instant := false) -> void:
 
 
 func _shove() -> void:
-	if is_down() or yielded or vitals.is_winded() or saddle != null:
+	if is_down() or yielded or vitals.is_winded() or climbing() or saddle != null:
 		return
 	if fsm.shove():
 		vitals.spend(float(CombatData.shove().get("stamina", 14.0)))
@@ -511,7 +713,7 @@ func _shove() -> void:
 
 ## Start a dodge toward a world direction (defaults to backwards).
 func dodge(dir: Vector3) -> bool:
-	if is_down() or yielded or vitals.is_winded() or saddle != null:
+	if is_down() or yielded or vitals.is_winded() or climbing() or saddle != null:
 		return false
 	var dodge_cost := float(CombatData.dodge().get("stamina", 18.0)) * float(CombatRules.stance_mods(stance).dodge_stamina)
 	if not fsm.tuning.is_empty():
@@ -532,6 +734,9 @@ func dodge(dir: Vector3) -> bool:
 	if fsm.tuned_dodge_distance() > 0.0:
 		dodge_speed = fsm.tuned_dodge_distance() / 0.336
 	_dodge_v = Vector3(dir.x, 0, dir.z).normalized() * dodge_speed
+	var hits := KinematicCollision3D.new()
+	_dodge_from = global_position
+	_dodge_room = hits.get_travel().length() if is_inside_tree() and test_move(global_transform.translated(Vector3.UP * 0.1), _dodge_v * 0.336, hits) else INF
 	noise.emit(&"dodge", global_position)
 	# The dodge's body (RigCombatMotion): a roll toward the dodge in third person, a sidestep or hop-back in first.
 	anim.begin_dodge(Vector3(local.x, 0.0, local.z))
@@ -541,7 +746,7 @@ func dodge(dir: Vector3) -> bool:
 ## One simulation step (public so hosts and tests can step deterministically).
 func tick(dt: float) -> void:
 	_clock += dt
-	vitals.tick(dt, float(CombatRules.stance_mods(stance).stamina_regen) * float(athletic_mods.get("wind_mult", 1.0)) * float(skill_mods.get("stamina_regen_mult", 1.0)) * heat_wind)  # cloud SK; X: Maren's bond; WE: heat
+	vitals.tick(dt, float(CombatRules.stance_mods(stance).stamina_regen) * float(athletic_mods.get("wind_mult", 1.0)) * float(skill_mods.get("stamina_regen_mult", 1.0)) * heat_wind * (swim_rest if is_swimming and slot >= 0 else 1.0))  # cloud SK; X: Maren's bond; WE: heat
 	_stance_switch = maxf(0.0, _stance_switch - dt)
 	_riposte = maxf(0.0, _riposte - dt)
 	if fsm.state == ActionFSM.State.BLOCK:
@@ -552,6 +757,15 @@ func tick(dt: float) -> void:
 	if _auto_swing and fsm.state == ActionFSM.State.WINDUP and fsm.charging and fsm.hold >= ActionFSM.HOLD_T:
 		fsm.retarget(CombatData.simple_heavy(_chain_family()))
 	fsm.tick(dt)
+	if not _throw_next.is_empty() and not fsm.is_attack():
+		_throw_on(dt)
+	if fsm.is_attack() and _paid_swing != fsm.swing_id:
+		_paid_swing = fsm.swing_id
+		if not (fsm.planted_free_chain and fsm._popped_queued):
+			var sk_l := float(skill_mods.get("stamina_mult", 1.0))
+			var base_cost := fsm.tuned_stamina(false) if not fsm.tuning.is_empty() else CombatRules.attack_stamina(family, fsm.dir, false, stance)
+			vitals.spend(base_cost * sk_l)
+		_last_attack_clock = _clock
 	if fsm.heavy and fsm.is_attack() and _paid_heavy != fsm.swing_id:
 		_paid_heavy = fsm.swing_id      # the heavy surcharge, once per swing
 		var sk_m := float(skill_mods.get("stamina_mult", 1.0))
@@ -576,18 +790,97 @@ func tick(dt: float) -> void:
 
 # ---------- movement ----------
 
+## He walks the `way` by himself; `then` is told whether he came to its end. The player's own step, an act or a blow ends it untold.
+func lead_to(way: Array[Vector3], then: Callable) -> void:
+	led = LedWalk.new(self, way, then) if not way.is_empty() else null
+
+
+## He sits down on a bench: `at` is the floor under the seat (the people's own origin there), `yaw` the way he looks. False
+## where he cannot now: down, riding, in the water, climbing, in the middle of a blow. By a seat that is not as high as the
+## people's (7 voxels), `at` is 7 voxels under its top and `floor_y` the floor's height: his legs bend to that.
+func take_seat(at: Vector3, yaw: float, floor_y := NAN) -> bool:
+	if is_down() or dead or yielded or is_riding() or is_swimming or climbing() or on_line != null or bench != null or not is_inside_tree() \
+			or fsm.state not in [ActionFSM.State.IDLE, ActionFSM.State.BLOCK]:
+		return false
+	if fsm.state == ActionFSM.State.BLOCK:
+		fsm.set_block(false)
+	sitting = &""
+	bench = BenchSeat.new(self, at, yaw, floor_y)
+	return true
+
+
+## Onto his feet again, where there is room. A step, a jump, a blow (his or one he takes), a dodge do it too.
+func leave_seat() -> void:
+	if bench != null:
+		bench.rise(self)
+
+
+func on_seat() -> bool:
+	return bench != null and bench.phase != BenchSeat.GOES
+
+
+## Where he stands, or would stand if he got up now: what a save writes.
+func stand_place() -> Vector3:
+	return bench.stand_place(self) if bench != null else global_position
+
+
+var _asked_dir := Vector3.ZERO     # what he was last told to do, while getting off holds him
+var _asked_yaw := 0.0
+var _held_down := false
+
+
 func _move(dt: float) -> void:
 	if carrier != null and is_instance_valid(carrier):
 		carrier.call(&"carry", self, dt)      # lane prod-mount: in the saddle the horse moves the body
 		knock = Vector3.ZERO                   # (a blow does not push him about up there, nor all at once when he gets down)
 		return
+	if on_line != null:
+		_line_step(dt)
+		return
+	if climbing():
+		_climb_step(dt)
+		return
+	if led != null:
+		if led.step(self, dt):
+			want_jump = false
+			return
+		led = null
+	if bench != null:
+		if bench.step(self, dt):
+			want_jump = false
+			_yaw_rate = 0.0
+			_prev_yaw = rotation.y
+			turn_velocity = 0.0
+			return
+		bench = null
+	if anim != null and anim.getting_down != null:      # one foot is in the iron yet
+		if anim.down_u() > GettingOn.LANDED:
+			move_dir = Vector3.ZERO
+			face_yaw = anim.getting_down.bearing      # (nor does he turn under it, wherever he looks)
+			want_jump = false
+			_held_down = true
+		else:
+			if _held_down:
+				_held_down = false
+				move_dir = _asked_dir            # (a key held all the way is told once, when it is pressed)
+				face_yaw = _asked_yaw
+			if move_dir.length_squared() > 0.01:
+				anim.down_walks = true
 	var on_floor := is_on_floor()
-	_crouch(want_crouch and not is_down() and not is_swimming)
+	# Bed under his feet and a roof on his head (a jetty's boards where the river shoals): he stoops by himself, or no step and no
+	# stroke moves him. He stands up again where there is room (_crouch).
+	# So too before a step of the bed that he could climb but for the roof: in plate he stood there under the boards for good.
+	_stoop_t = maxf(0.0, _stoop_t - dt)
+	if stoops and in_water and on_floor and move_dir.length_squared() > 0.01 \
+			and (is_on_ceiling() or (is_on_wall() and test_move(global_transform, Vector3(0, MAX_STEP * S, 0)))):
+		_stoop_t = STOOP_SEC
+	_crouch(((_stoop_t > 0.0 and in_water) or (want_crouch and not is_swimming)) and not is_down())
 	var sm := CombatRules.stance_mods(stance)
 	var fwd := global_transform.basis.z
 	var md := move_dir.normalized() if move_dir.length_squared() > 0.0001 else Vector3.ZERO
 	var forwardish := md.dot(fwd) > 0.3
-	var can_sprint := sprint and forwardish and not crouched and not vitals.is_winded() and not is_down() and sitting == &"" and move_dir.length_squared() > 0.01
+	var can_sprint := sprint and forwardish and not crouched and not vitals.is_winded() and not is_down() and sitting == &"" and move_dir.length_squared() > 0.01 \
+		and not (is_swimming and slot >= 0 and vitals.stamina < CRAWL_LEAVES * vitals.max_stamina)      # the last of his wind is for the bank
 	if can_sprint:
 		sprint_ramp = minf(1.0, sprint_ramp + dt / SPRINT_RAMP_SEC)
 	else:
@@ -618,9 +911,15 @@ func _move(dt: float) -> void:
 		var absorb_w := clampf(_landing_absorb_t / LANDING_ABSORB_SEC, 0.0, 1.0)
 		busy_slow *= lerpf(1.0, 1.0 - 0.28 * _landing_absorb_k, absorb_w)
 		_landing_absorb_t = maxf(0.0, _landing_absorb_t - dt)
-	var want := move_dir * move_speed * busy_slow
+	var way := move_dir
+	if slot >= 0 and goes_round():
+		way = _way.step(self, move_dir, move_speed, dt)
+	else:
+		_way.bend = 0.0
+	var want := way * move_speed * busy_slow
 	if is_swimming:
 		want *= float(athletic_mods.get("swim_mult", 1.0))  # cloud SK: the stroke
+		want *= lerpf(1.0, STROKE_PLATE, SwimController.load_of(float(_swim_info.get("armour_mass_kg", 0.0))))      # (on the bed as well)
 	else:
 		want *= ground_pace
 	# Dodge: a quick hop along the chosen direction, decaying.
@@ -653,11 +952,18 @@ func _move(dt: float) -> void:
 	if knock.length() < 0.02:
 		knock = Vector3.ZERO
 	var swim_info := {}
+	if is_swimming:
+		want *= _stroke(dt)
+	var vy_dry := velocity.y
 	if swim_controller != null:
 		var slot_key := SwimController.actor_key(slot, actor_id)
+		swim_controller.set_wind(slot_key, 0.0 if vitals.is_winded() else vitals.stamina / maxf(vitals.max_stamina, 1.0))
 		swim_info = swim_controller.step_actor(slot_key, self, want, swim_vertical, want_jump, dt)
 	in_water = bool(swim_info.get("in_water", false))
 	is_swimming = bool(swim_info.get("swimming", false))
+	if is_swimming and is_down():             # nothing bears him up any more: he goes down slowly, in plate faster
+		var sinks := lerpf(LIMP_SINK, LIMP_SINK_PLATE, smoothstep(15.0, 40.0, float(swim_info.get("armour_mass_kg", 0.0))))
+		velocity.y = lerpf(vy_dry, -sinks, 1.0 - exp(-2.5 * dt))
 	if _leap(md, want_jump or swim_vertical > 0.5, float(swim_info.get("water_y", -INF)), dt):
 		is_swimming = false                   # in the air above all: the jump's pose, and the water does not brake it
 		floor_snap_length = 0.0
@@ -666,6 +972,7 @@ func _move(dt: float) -> void:
 		_jumped_this_air = true
 		_peak_fall_speed = 0.0
 	elif is_swimming:
+		_swim_info = swim_info
 		_scramble(md, want_jump or swim_vertical > 0.5)
 		floor_snap_length = 0.0
 		coyote_t = 0.0
@@ -693,6 +1000,7 @@ func _move(dt: float) -> void:
 			velocity.y = maxf(velocity.y - GRAVITY * dt, -MAX_FALL)
 			_peak_fall_speed = maxf(_peak_fall_speed, maxf(0.0, -velocity.y))
 		jump_buffer_t = maxf(0.0, jump_buffer_t - dt)
+	var jumps := want_jump or swim_vertical > 0.5
 	want_jump = false
 	var before := global_position
 	var was_floor := on_floor
@@ -705,6 +1013,16 @@ func _move(dt: float) -> void:
 		_slip_out(before, want, dt)
 	if not is_swimming:
 		_fall_guard(before)
+	if fsm.state == ActionFSM.State.DODGE:   # how far it has carried him and how far it will: his feet are set by it
+		var along := _dodge_v.normalized()
+		var wide := maxf(rig.scale.y, 0.01)
+		anim.dodge_gone += (global_position - before).dot(along) / wide
+		var full := _dodge_v.length() * 0.336
+		var to_go := maxf(0.42 - fsm.state_t, 0.0)
+		var comes := maxf(velocity.dot(along), 0.0) * (to_go * 0.5 + 0.045)      # what is still to come, by his speed
+		if to_go > 0.29:
+			comes = maxf(comes, full - anim.dodge_gone * wide)
+		anim.dodge_left = clampf(comes, 0.0, maxf(_dodge_room - (global_position - _dodge_from).dot(along), 0.0)) / wide
 	# Undo the knock we added so it doesn't accumulate into the smoothed velocity.
 	velocity.x -= knock.x + drift.x
 	velocity.z -= knock.z + drift.z
@@ -717,6 +1035,13 @@ func _move(dt: float) -> void:
 		# stays a ground step rather than a mid-air mantle.
 		var grounded_step := was_floor or (not _jumped_this_air and coyote_t >= COYOTE_TIME - dt * 1.5 and absf(vy_before) < 0.25 and _floor_under_centre())
 		_step_up(before, want, dt, grounded_step)
+	if swim_controller != null and climb_out:
+		_seek_edge(before, want, jumps, dt)
+	if climb_ledges and slot >= 0 and not climbing():
+		_seek_ledge(want, jumps)
+	_line_wait = maxf(0.0, _line_wait - dt)
+	if slot >= 0 and _line_wait <= 0.0 and not climbing():
+		_seek_line()
 	# Floor snapping down a voxel step: ease the visible body instead of popping,
 	# while keeping feet glued smoothly on continuous sculpted rolling slopes.
 	var dy := global_position.y - before.y
@@ -757,6 +1082,10 @@ func _move(dt: float) -> void:
 		var c2 := turn_velocity + omega * x
 		var next_x := (c1 + c2 * dt) * e
 		var next_v := (c2 - omega * (c1 + c2 * dt)) * e
+		if is_swimming:                          # a body lying in the water comes round, it does not spin on the spot
+			var most := lerpf(SWIM_TURN.x, SWIM_TURN.y, anim.swim_flat)
+			next_x = x + clampf(next_x - x, -most * dt, most * dt)
+			next_v = clampf(next_v, -most, most)
 		rotation.y = wrapf(rotation.y + (next_x - x), -PI, PI)
 		turn_velocity = next_v
 		if absf(next_x) < 0.0005 and absf(turn_velocity) < 0.001:
@@ -786,6 +1115,394 @@ func _move(dt: float) -> void:
 	anim.vy = vy_before if not is_on_floor() else velocity.y
 	if is_on_floor() and not was_floor:
 		anim.vy = vy_before
+
+
+## Out of the water (lane prod-motion, 12-22): a body that goes at a bank, a wall, a landing or a jetty from the water and is
+## stopped pulls itself onto its edge, after a short push, or at once with jump (SwimController.edge_over says where one can).
+## From wading depth as well: most of the river's banks hold a man who already stands. The body goes up along the wall and
+## then over the edge, in the open and with its own collision all the way; what comes into the way ends the climb. Armour
+## makes it slower and costs wind; it never forbids it.
+const CLIMB_PUSH_S := 0.22
+const CLIMB_WET_M := 12.0            # so far from where he last was in the water its level still counts as his
+var climb_out := true               # false: only a test's planted case
+var _way := HeroWay.new()
+var climb_ledges := true             # he pulls himself onto a ledge on dry land (_seek_ledge)
+var climb := {}                      # {from, land, edge, dir, rise, t, dur, held}
+var _push_t := 0.0
+var _push_from := Vector3.ZERO      # where the push began, and the wall it goes against
+var _push_wall := Vector3.ZERO
+var _wet_level := -INF               # the water he is in, or came from and still stands lower than
+var _wet_at := Vector3.ZERO
+
+
+func climbing() -> bool:
+	return not climb.is_empty() or on_line != null
+
+
+## Somebody set him down elsewhere while he climbed (a wake, a load, a journey, a rescue): he is there, and has let go. The
+## edge or the ladder he was at used to draw him back to it, however far that was.
+const TAKEN_AWAY := 0.8              # m, more than a climb moves him in a tick
+var _climb_at := Vector3.INF         # where his last tick of climbing left him
+
+func _taken_away() -> bool:
+	return _climb_at.is_finite() and global_position.distance_to(_climb_at) > TAKEN_AWAY
+
+
+var on_line: LineClimb = null           # the ladder or the rope he is on
+var _line_wait := 0.0
+var _line_was: LineClimb = null
+var _line_fade := 0.0                  # what is left of his hold on the one he just left
+const LINE_FADE_S := 0.22
+
+
+func _seek_line() -> void:
+	if yielded or is_down() or saddle != null or sitting != &"" or fsm.is_attack() or fsm.state in [ActionFSM.State.BLOCK, ActionFSM.State.DODGE, ActionFSM.State.HITSTUN, ActionFSM.State.STAGGER]:
+		return
+	if move_dir.length_squared() < 0.01 and is_on_floor():
+		return
+	var l := LineClimb.seek(self, move_dir)
+	if l == null:
+		return
+	var leg := ((rig.rest[&"lower_leg_l"] as Vector3).length() + (rig.rest[&"foot_l"] as Vector3).length()) * rig.scale.y
+	l.stride = l.line.rung * maxf(1.0, floorf(0.9 * leg / l.line.rung)) if l.line.kind != &"rope" else 0.3
+	l.kg = swim_controller.armour_of(SwimController.actor_key(slot, actor_id)) if swim_controller != null else 0.0
+	on_line = l
+	velocity = Vector3.ZERO
+	knock = Vector3.ZERO
+	noise.emit(&"land", global_position)
+	_climb_at = global_position
+	l.line.taken.emit(self)
+
+
+func _line_step(dt: float) -> void:
+	var l := on_line
+	if _taken_away():
+		_leave_line(&"fell")
+		_line_fade = 0.0
+		return
+	var jumps := want_jump
+	want_jump = false
+	jump_buffer_t = 0.0
+	velocity = Vector3.ZERO
+	knock = Vector3.ZERO
+	if swim_controller != null:
+		in_water = bool(swim_controller.step_actor(SwimController.actor_key(slot, actor_id), self, Vector3.ZERO, 0.0, false, dt).get("in_water", false))
+		velocity = Vector3.ZERO
+	is_swimming = false
+	_peak_fall_speed = 0.0
+	if not is_instance_valid(l.line) or not l.line.is_inside_tree() or is_down() or dead or fsm.state == ActionFSM.State.STAGGER:
+		_leave_line(&"fell")
+		return
+	var out := Vector3(l.line.global_basis.z.x, 0.0, l.line.global_basis.z.z).normalized()
+	var push := -move_dir.dot(out) * 1.3
+	push = clampf(push, -1.0, 1.0) if absf(push) > 0.3 else 0.0
+	if jumps and l.t > 0.2:
+		_leave_line(&"let_go")
+		velocity = out * 1.8 + Vector3.UP * 2.0
+		return
+	var was := l.s
+	var ended := l.step(push, want_crouch, vitals.is_winded(), dt)
+	vitals.spend(minf(vitals.stamina, (maxf(l.s - was, 0.0) * float(LineClimb.WIND[l.line.kind]) + float(LineClimb.HOLD_WIND[l.line.kind]) * dt) * (1.0 + l.kg / 45.0)))
+	var to := l.where()
+	if l.held() < 1.0:
+		global_position = to
+	else:
+		move_and_collide(to - global_position)
+		if global_position.distance_to(to) > 0.05:       # something is in his way: he stays where he is
+			l.s = clampf(l.line.of(global_position).x, l.lowest(), l.highest())
+			l.goes = 0.0
+	rotation.y = lerp_angle(rotation.y, l.faces(), 1.0 - exp(-12.0 * dt))
+	turn_velocity = 0.0
+	_prev_yaw = rotation.y
+	_yaw_rate = 0.0
+	step_smooth *= exp(-14.0 * dt)
+	rig.position.y = step_smooth
+	_climb_at = global_position
+	if ended == &"top":
+		var e := SwimController.edge_over(self, -out, -INF, RADIUS)
+		if e.is_empty():
+			return                                   # a trapdoor shut, somebody standing there: he waits under it
+		_leave_line(&"top")
+		_begin_climb(e, -out)
+	elif ended != &"":
+		_leave_line(ended)
+
+
+func _leave_line(how: StringName) -> void:
+	var c := on_line.line
+	_line_was = on_line
+	_line_fade = on_line.held()
+	on_line = null
+	_line_wait = LineClimb.AGAIN_S if how in [&"let_go", &"fell"] else 0.2
+	if is_instance_valid(c):
+		c.left.emit(self, how)
+
+
+## A roll goes over the floor, not through it: whatever of him is lowest (sole, knee, seat, shoulder, hand) lies on it.
+const ROLL_CLEAR := {&"foot_l": 0.09, &"foot_r": 0.09, &"lower_leg_l": 0.08, &"lower_leg_r": 0.08, &"hips": 0.20, &"torso": 0.18,
+	&"head": 0.14, &"upper_arm_l": 0.10, &"upper_arm_r": 0.10, &"hand_l": 0.05, &"hand_r": 0.05}
+
+
+func _roll_on_floor() -> void:
+	var deep := 0.0
+	var inv := rig.global_transform.affine_inverse()
+	for b: StringName in ROLL_CLEAR:
+		deep = maxf(deep, float(ROLL_CLEAR[b]) - (inv * (rig.bones[b] as Node3D).global_position).y)
+	rig.raise_body(deep)
+
+
+## Each fist on its rung (or round the rope), where LineClimb says that hand is; it comes a hand's breadth off on its way.
+func _hands_on_line(l: LineClimb, w: float) -> void:
+	var c := l.line
+	var across := c.global_basis.x
+	for side: StringName in [&"_l", &"_r"]:
+		var turn := 0.5 if side == &"_l" else 0.0
+		var sgn := -1.0 if side == &"_l" else 1.0          # (he faces it: his left is at its -x)
+		var aside := sgn * clampf(c.wide * 0.5 - 0.07, 0.0, 0.2) if c.kind != &"rope" else 0.0
+		var on := c.at(l.s + l.hold(turn, 1.08), 0.03 + 0.07 * l.lifted(turn), aside)
+		var upper := rig.bones[StringName("upper_arm" + side)] as Node3D
+		var hand := rig.bones[StringName("hand" + side)] as Node3D
+		var now := hand.global_transform * Vector3(0.0, -2.0 * S, 0.0)
+		var sh := (upper.get_parent() as Node3D).global_transform * (rig.rest[StringName("upper_arm" + side)] as Vector3)
+		rig.reach(side, now.lerp(on, w), sh + across * sgn * 0.5 + c.global_basis.z * 0.4 - Vector3(0.0, 0.5, 0.0), 2.0 * S, GRIP_ROLL)
+
+
+func _seek_edge(before: Vector3, want: Vector3, jumps: bool, dt: float) -> void:
+	if in_water:
+		var key := SwimController.actor_key(slot, actor_id)
+		_wet_level = float((swim_controller.state_of(key) if slot >= 0 else swim_controller.npc_state_of(actor_id)).get("water_y", -INF))
+		_wet_at = global_position
+	elif _wet_level > -INF and (is_on_floor() and global_position.y > _wet_level + SwimController.CLIMB_EDGE or global_position.distance_to(_wet_at) > CLIMB_WET_M):
+		_wet_level = -INF
+	var flat := Vector3(want.x, 0.0, want.z)
+	var low := _wet_level > -INF and global_position.y < _wet_level + SwimController.CLIMB_EDGE
+	if not low or flat.length() < 0.1 or is_down() or swim_vertical < -0.05:
+		_push_t = 0.0
+		return
+	var dir := flat.normalized()
+	# What stands in his way: a wall, or a deck's edge that takes him at the shoulder or the head (the engine calls that a
+	# ceiling, and he would go on under the jetty).
+	var lip := false
+	for i in get_slide_collision_count():
+		var n := get_slide_collision(i).get_normal()
+		var flat_n := -Vector3(n.x, 0.0, n.z)
+		if n.y < 0.7 and flat_n.length() > 0.25 and flat_n.normalized().dot(dir) > 0.4:
+			_push_wall = flat_n.normalized()
+			lip = n.y < -0.3 and in_water
+			if _push_t <= 0.0:
+				_push_from = before
+				_push_t = 0.0001
+			break
+	# Against a steep bank he slides up and down and touches it only now and then: what counts is that he gets no further.
+	if _push_t <= 0.0 or (global_position - _push_from).dot(dir) > 0.15 or _push_wall.dot(dir) < 0.4:
+		_push_t = 0.0
+		return
+	_push_t += dt
+	var wall := _push_wall
+	if not jumps and not lip and _push_t < CLIMB_PUSH_S:     # a lip over the water: now, or he is under it
+		return
+	var e := SwimController.edge_over(self, wall, _wet_level, RADIUS)
+	if e.is_empty():
+		e = SwimController.edge_over(self, dir, _wet_level, RADIUS)
+		wall = dir
+	_push_t = 0.0
+	if e.is_empty():
+		return
+	_begin_climb(e, wall)
+
+
+func _begin_climb(e: Dictionary, wall: Vector3) -> void:
+	var kg := swim_controller.armour_of(SwimController.actor_key(slot, actor_id)) if swim_controller != null else 0.0
+	climb = e
+	climb.from = global_position
+	_climb_at = global_position
+	climb.dir = wall
+	climb.t = 0.0
+	climb.held = 0.0
+	climb.over = maxf((e.land as Vector3).y, (e.edge as Vector3).y) + 0.03
+	climb.dur = lerpf(0.75, 1.5, clampf(float(e.rise) / 1.6, 0.0, 1.0)) * (1.0 + minf(kg, 60.0) / 60.0)
+	vitals.spend(minf(vitals.stamina, float(e.rise) * (4.0 + 0.35 * kg)))
+	_find_grips()
+	velocity = Vector3.ZERO
+	knock = Vector3.ZERO
+	noise.emit(&"land", global_position)
+
+
+## Whether he goes round what he walks at (HeroWay): out of a fight, on his feet, on land.
+func goes_round() -> bool:
+	return not in_water and saddle == null and sitting == &"" and not yielded and not is_down() and not fsm.is_busy() and fsm.state != ActionFSM.State.BLOCK and not rival_at.is_finite()
+
+
+## On dry land the same climb, asked for with jump: at a wall he stands before he takes its edge at once, up to CLIMB_STAND
+## over his feet; a higher one he catches in the jump, as long as he keeps going at it. What a jump clears by itself is
+## jumped, and walking against a wall is never a climb. In a blow or behind his shield his hands are not free.
+const LEDGE_LOW := 0.68              # m over his feet: no higher is a jump (JUMP_V)
+const LEDGE_CATCH_V := 1.6           # m/s upward: still faster than that he is on his way up
+
+func _seek_ledge(want: Vector3, jumps: bool) -> void:
+	var flat := Vector3(want.x, 0.0, want.z)
+	if in_water or crouched or yielded or is_down() or saddle != null or flat.length() < 0.1 or fsm.is_attack() or fsm.state in [ActionFSM.State.BLOCK, ActionFSM.State.DODGE, ActionFSM.State.HITSTUN, ActionFSM.State.STAGGER]:
+		return
+	var catching := not is_on_floor() and _jumped_this_air and velocity.y < LEDGE_CATCH_V
+	if not jumps and not catching:
+		return
+	var dir := flat.normalized()
+	var wall := Vector3.ZERO
+	for i in get_slide_collision_count():
+		var n := get_slide_collision(i).get_normal()
+		var flat_n := -Vector3(n.x, 0.0, n.z)
+		if absf(n.y) < 0.3 and flat_n.normalized().dot(dir) > 0.6:
+			wall = flat_n.normalized()
+			break
+	if wall == Vector3.ZERO:
+		return
+	var e := SwimController.edge_over(self, wall, -INF, RADIUS)
+	if e.is_empty() or float(e.rise) < (0.35 if catching else LEDGE_LOW):
+		return
+	_begin_climb(e, wall)
+
+
+## Up along the wall first, over the edge when his feet are clear of it.
+func _climb_step(dt: float) -> void:
+	velocity = Vector3.ZERO
+	if _taken_away():
+		climb = {}
+		_peak_fall_speed = 0.0
+		return
+	var state := {}
+	if swim_controller != null:
+		state = swim_controller.step_actor(SwimController.actor_key(slot, actor_id), self, Vector3.ZERO, 0.0, false, dt)
+		velocity = Vector3.ZERO
+	in_water = bool(state.get("in_water", false))
+	is_swimming = false
+	want_jump = false
+	jump_buffer_t = 0.0
+	climb.t = float(climb.t) + dt
+	var u := clampf(float(climb.t) / float(climb.dur), 0.0, 1.0)
+	var from: Vector3 = climb.from
+	var land: Vector3 = climb.land
+	var over := smoothstep(0.6, 0.96, u)
+	if over > 0.0:
+		from += (climb.aside as Vector3) - (climb.dir as Vector3) * float(climb.lean)
+	var to := Vector3(lerpf(from.x, land.x, over), lerpf(from.y, float(climb.over), smoothstep(0.12, 0.62, u)), lerpf(from.z, land.z, over))
+	if over <= 0.0:
+		to += ((climb.aside as Vector3) - (climb.dir as Vector3) * float(climb.lean)) * smoothstep(0.0, 0.12, u)
+	move_and_collide(to - global_position)
+	_climb_at = global_position
+	climb.held = float(climb.held) + dt if global_position.distance_to(to) > 0.12 else 0.0
+	rotation.y = lerp_angle(rotation.y, atan2((climb.dir as Vector3).x, (climb.dir as Vector3).z), 1.0 - exp(-12.0 * dt))
+	turn_velocity = 0.0
+	_prev_yaw = rotation.y
+	_yaw_rate = 0.0
+	step_smooth *= exp(-14.0 * dt)
+	rig.position.y = step_smooth
+	if u >= 1.0 or float(climb.held) > 0.25 or is_down() or dead or fsm.state in [ActionFSM.State.STAGGER, ActionFSM.State.HITSTUN]:
+		climb = {}
+		_peak_fall_speed = 0.0
+		if u >= 1.0:
+			apply_floor_snap()
+
+
+static func _by_edge(at: Vector3, edge: Vector3, dir: Vector3) -> Vector2:
+	return Vector2((at - edge).dot(dir), at.y - edge.y)
+
+
+## Where each hand can lie on the edge, found once as he begins: the edge as it is drawn at that very place (a slanting bank's
+## edge is not as far off at the left hand as at the right; the ground's collider is smoother than its blocks), with room over
+## it for the fist and before it for the forearm. A hand that finds no such place does not grip.
+const GRIP_WIDE: Array[float] = [0.24, 0.17, 0.32]
+const GRIP_IN := Vector2(0.03, 0.035)        # the middle of the fist from the edge: over it, up
+const GRIP_ROLL := 1.0 * S                   # the most a shoulder gives toward a hold; what is further is not reached yet
+
+
+func _find_grips() -> void:
+	var dir: Vector3 = climb.dir
+	var across := Vector3.UP.cross(dir)
+	climb.grips = {}
+	for side: StringName in [&"_l", &"_r"]:
+		for wide in GRIP_WIDE:
+			var g := _grip_at((climb.edge as Vector3) + across * wide * (1.0 if side == &"_l" else -1.0), dir)
+			if g.is_finite():
+				climb.grips[side] = g
+				break
+
+
+func _top_at(p: Vector3, up := 0.22) -> float:
+	var h := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3.UP * up, p + Vector3.DOWN * 0.22, 1, [get_rid()]))
+	return (h.position as Vector3).y if not h.is_empty() and (h.normal as Vector3).y > 0.7 else -INF
+
+
+func _grip_at(near: Vector3, dir: Vector3) -> Vector3:
+	var at := Vector3.INF
+	for i in 15:
+		var p := near + dir * (0.05 * float(i) - 0.35)
+		if _top_at(p) == -INF:
+			continue
+		var clear := p - dir * 0.05
+		for _k in 4:
+			var mid := (clear + p) * 0.5
+			if _top_at(mid) == -INF:
+				clear = mid
+			else:
+				p = mid
+		at = Vector3(p.x, _top_at(p), p.z)
+		break
+	if not at.is_finite():
+		return Vector3.INF
+	var drawn: Callable = swim_controller.drawn_ground if swim_controller != null else Callable()
+	if drawn.is_valid() and absf(float(drawn.call(at.x + dir.x * 0.4, at.z + dir.z * 0.4)) - _top_at(at + dir * 0.4)) < 0.2:      # (a landing is drawn where it is hit)
+		var lip := Vector3.INF
+		for i in 28:
+			var p := at + dir * (0.04 * float(i) - 0.5)
+			if absf(float(drawn.call(p.x, p.z)) - at.y) >= 0.2:
+				continue
+			var clear := p - dir * 0.04
+			for _k in 3:
+				var mid := (clear + p) * 0.5
+				if absf(float(drawn.call(mid.x, mid.z)) - at.y) < 0.2:
+					p = mid
+				else:
+					clear = mid
+			lip = Vector3(p.x, float(drawn.call(p.x, p.z)), p.z)
+			break
+		if not lip.is_finite():
+			return Vector3.INF
+		at = lip
+	var room := PhysicsShapeQueryParameters3D.new()
+	var fist := SphereShape3D.new()
+	fist.radius = 0.05
+	room.shape = fist
+	room.collision_mask = 1
+	room.exclude = [get_rid()]
+	room.transform.origin = at + dir * GRIP_IN.x + Vector3(0.0, 0.09, 0.0)
+	var space := get_world_3d().direct_space_state
+	if not space.intersect_shape(room, 1).is_empty():
+		return Vector3.INF
+	var arm := PhysicsRayQueryParameters3D.create(at - dir * 0.09 + Vector3(0.0, 0.05, 0.0), at - dir * 0.16 + Vector3(0.0, -0.22, 0.0), 1, [get_rid()])
+	return at if space.intersect_ray(arm).is_empty() else Vector3.INF
+
+
+## Each fist on its place on the edge, as long as his arm reaches it from a shoulder that stays in its socket.
+func _hands_on_edge() -> void:
+	var u := float(climb.t) / float(climb.dur)
+	var w := smoothstep(0.0, 0.12, u) * (1.0 - smoothstep(0.7, 0.86, u)) * smoothstep(0.35, 0.8, float(climb.rise))
+	if w <= 0.0:
+		return
+	var dir: Vector3 = climb.dir
+	var across := Vector3.UP.cross(dir)
+	for side: StringName in climb.grips:
+		var sgn := 1.0 if side == &"_l" else -1.0
+		var upper := rig.bones[StringName("upper_arm" + side)] as Node3D
+		var hand := rig.bones[StringName("hand" + side)] as Node3D
+		var now := hand.global_transform * Vector3(0.0, -2.0 * S, 0.0)
+		var on := (climb.grips[side] as Vector3) + dir * GRIP_IN.x + Vector3(0.0, GRIP_IN.y, 0.0)
+		var sh := (upper.get_parent() as Node3D).global_transform * (rig.rest[StringName("upper_arm" + side)] as Vector3)
+		var arm := (rig.rest[StringName("lower_arm" + side)] as Vector3).length() + (rig.rest[StringName("hand" + side)] as Vector3).length() + 2.0 * S
+		var holds := w * (1.0 - smoothstep(0.0, 0.16, sh.distance_to(on) - arm - GRIP_ROLL))
+		if holds <= 0.0:
+			continue
+		var pole := sh + across * sgn * 0.6 - dir * 0.5 + Vector3(0.0, 0.1, 0.0)
+		rig.reach(side, now.lerp(on, holds), pole, 2.0 * S, GRIP_ROLL)
 
 
 ## Continuous-collision backstop for falls (fall-through fix): if this tick moved the feet down past a
@@ -818,8 +1535,8 @@ func _leap(dir: Vector3, asked: bool, water_y: float, dt: float) -> bool:
 			_leap_top = _edge_over(_leap_dir, water_y)
 			if _leap_top != INF:
 				break
-		if _leap_top == INF:
-			return false
+		if _leap_top == INF or climb_out and not SwimController.edge_over(self, _leap_dir, water_y, RADIUS).is_empty():
+			return false                      # (where his hands find an edge he climbs: _seek_edge, as he touches it)
 		_leap_left = LEAP_S
 		_leap_from = global_position
 		noise.emit(&"jump", global_position)
@@ -940,6 +1657,8 @@ func _step_up(before: Vector3, want: Vector3, dt: float, was_floor: bool) -> voi
 	# walks to the fire wedged at the stair foot and the door (gate_run G3: 0 throws in 90 s; 1 throw in 10 s
 	# with the reference step).
 	var player := slot >= 0 or step_over
+	if not player and steps_known and _barred(before, flat.normalized() * maxf(flat.length() * dt, 3.0 * S), reach):
+		return
 	for h in range(1, reach + 1):
 		var up := Vector3(0, h * S, 0)
 		if test_move(xf, up):
@@ -970,6 +1689,9 @@ func _step_up(before: Vector3, want: Vector3, dt: float, was_floor: bool) -> voi
 		if player and (not landed or (was_floor and rise < 0.25 * S) or (slid and not _floor_under_centre())):
 			global_position = was
 			continue
+		if player and landed and steps_ask and not _could_stand(kc, flat.normalized()):
+			global_position = was
+			continue
 		if rise > 0.0:
 			step_smooth -= rise
 		if velocity.y < 0.0:
@@ -983,6 +1705,45 @@ func _step_up(before: Vector3, want: Vector3, dt: float, was_floor: bool) -> voi
 				wall_steps += 1
 				vitals.spend(WALL_STAMINA)
 		return
+
+
+## Whether the `step` ends in something at every height up to `reach` voxels: what of his body is in the same place at all of them (the
+## capsule less the heights between) would stand in it. Two questions for up to eight moves tried in vain, each tick, by everybody who
+## presses against a wall, a table or another man: a third of what a brawl in the Flagon cost. Held in by more than the margins a tried
+## move is pushed out by; and who stands IN something is pushed out of it by a tried move, further than that, so for him it is false.
+## It bars no step that a tried move finds clear (test_brawl_cost). False: the heights are tried.
+const STEP_PUSHED := 0.01
+static var barred_in := 0.03
+static var steps_known := true        # (false: every height is tried, as it was: the tests hold the two against each other)
+var _bar_ask: PhysicsShapeQueryParameters3D = null
+
+
+func _barred(before: Vector3, step: Vector3, reach: int) -> bool:
+	var tall := _capsule.height - (reach - 1) * S - 2.0 * barred_in
+	var wide := _capsule.radius - barred_in
+	if wide <= 0.0 or tall <= 2.0 * wide:
+		return false
+	if _bar_ask == null:
+		_bar_ask = PhysicsShapeQueryParameters3D.new()
+		_bar_ask.shape = CapsuleShape3D.new()
+	_bar_ask.collision_mask = collision_mask
+	var but: Array[RID] = [get_rid()]
+	for b: PhysicsBody3D in get_collision_exceptions():
+		but.append(b.get_rid())
+	_bar_ask.exclude = but
+	var mid := before + Vector3.UP * (reach + 1) * 0.5 * S
+	return _stands_in(mid + step, wide, tall) and not _stands_in(before, _capsule.radius - STEP_PUSHED, _capsule.height - 2.0 * STEP_PUSHED)
+
+
+## Whether a capsule of this size would stand in something with his feet at `at`.
+func _stands_in(at: Vector3, wide: float, tall: float) -> bool:
+	var cap := _bar_ask.shape as CapsuleShape3D
+	cap.radius = minf(wide, cap.radius)              # (a capsule keeps its height over twice its radius: narrow first)
+	cap.height = tall
+	cap.radius = wide
+	var xf := Transform3D(global_transform.basis, at) * _shape.transform
+	_bar_ask.transform = xf
+	return not get_world_3d().direct_space_state.intersect_shape(_bar_ask, 1).is_empty()
 
 
 ## The horizontal move onto a step from a raised transform, or Vector3.INF if none is clear. Tries the
@@ -1018,11 +1779,35 @@ func _step_over(from: Transform3D, flat: Vector3, dt: float, slide_ok: bool) -> 
 	return Vector3.INF
 
 
+## Whether the ground a step came down on is no steeper than he can stand on. The touch itself does not tell: on a stair's edge
+## the round foot meets it as steeply as on a hillside. The face just past it does: a tread is level, a hillside is not.
+func _could_stand(kc: KinematicCollision3D, dir: Vector3) -> bool:
+	var least := cos(floor_max_angle + 0.01)
+	if kc.get_normal().y >= least:
+		return true
+	var at := kc.get_position() + dir * 0.04
+	var q := PhysicsRayQueryParameters3D.create(at + Vector3(0, 0.3, 0), at - Vector3(0, 0.2, 0), 1, [get_rid()])
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	return hit.is_empty() or (hit["normal"] as Vector3).y >= least or bank_asks and _low_bank(kc.get_position(), dir, least)
+
+
+## Whether the steep ground at `at` is only the side of a low bank: within BANK_REACH_M on, and no more than BANK_M up, lies ground he can
+## stand on. A hillside has none; the bank before a dungeon's mouth, a ditch's edge and a terrace have, and he goes up them as he did.
+func _low_bank(at: Vector3, dir: Vector3, least: float) -> bool:
+	var space := get_world_3d().direct_space_state
+	for k in range(1, 7):
+		var p := at + dir * (BANK_REACH_M / 6.0 * float(k))
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3(0, BANK_M, 0), p - Vector3(0, 0.2, 0), 1, [get_rid()]))
+		if not hit.is_empty() and (hit["normal"] as Vector3).y >= least:
+			return true
+	return false
+
+
 ## A walkable surface under the capsule's centre within a step and a bit below the feet (a stair tread
 ## or the tread just below it), not only under the rim (a wall's proud brace or a balustrade rail).
-func _floor_under_centre() -> bool:
+func _floor_under_centre(down := (MAX_STEP + 1.5) * S) -> bool:
 	var from := global_position + Vector3(0, S, 0)
-	var to := global_position - Vector3(0, (MAX_STEP + 1.5) * S, 0)
+	var to := global_position - Vector3(0, down, 0)
 	var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, 1))
 	return not hit.is_empty() and (hit.normal as Vector3).y > 0.7
 
@@ -1118,21 +1903,66 @@ func _on_anim_beat(kind: StringName, extra: Dictionary) -> void:
 
 # ---------- animation ----------
 
+func _in_the_air(stands: bool, dt: float) -> bool:
+	var y := global_position.y
+	var put := absf(y - _was_y) > SET_DOWN_M
+	_was_y = y
+	_off_t = 0.0 if stands else _off_t + dt
+	if air_by == &"floor":
+		return not stands
+	if air_by == &"speed":
+		return not stands and (velocity.y > 1.2 or velocity.y < -1.8 or (_off_t > 0.24 and absf(velocity.y) > 0.35))
+	if stands or put or absf(y - _rest_y) > RESTS_M:
+		_rest_y = y
+		_rest_t = 0.0
+	else:
+		_rest_t += dt
+	if stands or put or _rest_t >= RESTS_S:
+		_left_y = y
+		return false
+	_left_y = maxf(_left_y, y)
+	if aloft or _jumped_this_air or leaping():
+		return true
+	return _left_y - y > FALLS_M and not _floor_under_centre(STAIR_M)      # (over the edge of a stair the next steps are under him)
+
+
 func _animate(dt: float) -> void:
 	if fsm.hitstop > 0.0:
 		return
 	var hv := Vector3(velocity.x, 0, velocity.z)
-	anim.speed = hv.length() if is_on_floor() else 0.0
+	var borne := carrier != null or held_still or climbing() or is_swimming or sitting != &""
+	aloft = _in_the_air(borne or is_on_floor(), dt)
+	anim.speed = hv.length() if is_on_floor() or not (aloft or borne) else 0.0      # (over a step's edge his legs go on)
 	anim.local_vel = global_transform.basis.inverse() * hv
-	anim.on_floor = is_on_floor() or carrier != null or held_still
+	anim.on_floor = not aloft
+	_line_fade = maxf(0.0, _line_fade - dt / LINE_FADE_S)
+	anim.line_w = on_line.held() if on_line != null else smoothstep(0.0, 1.0, _line_fade)
+	if on_line != null:
+		var sc := maxf(rig.scale.y, 0.01)
+		anim.line_goes = on_line.goes
+		anim.line_sway = sin(on_line.s / on_line.stride * TAU)
+		for i in 2:                                  # the right foot goes with the left hand
+			var turn := 0.5 if i == 0 else 0.0
+			anim.line_soles[i] = Vector3((LineClimb.OFF - 0.13 - 0.06 * on_line.lifted(turn)) / sc, on_line.hold(turn, 0.12) / sc, -6.0)
+	anim.climb = float(climb.t) / float(climb.dur) if not climb.is_empty() else -1.0
+	if not climb.is_empty():
+		var edge: Vector3 = climb.edge
+		var dir: Vector3 = climb.dir
+		var k := maxf(rig.scale.y, 0.01)
+		anim.climb_rise = climb.rise
+		anim.climb_at = _by_edge(global_position, edge, dir) / k
+		anim.climb_from = _by_edge(climb.from as Vector3, edge, dir) / k
+		anim.climb_to = _by_edge(climb.land as Vector3, edge, dir) / k
 	anim.guard_side = block_dir if fsm.state == ActionFSM.State.BLOCK else &""
 	anim.crouch = crouched
 	anim.sit = sitting
+	anim.sit_to = bench.k if on_seat() else -1.0
 	anim.ride = is_riding()
 	_put_away(dt)
 	anim.saddle = saddle
 	anim.throwing = Throwing.row(Throwing.model(weapon)).get("pose", &"") if throwing == fsm.swing_id and fsm.is_attack() else &""
-	anim.yaw_rate = _yaw_rate if is_on_floor() else 0.0
+	anim.yaw_rate = _yaw_rate if is_on_floor() or is_swimming else 0.0
+	_swim_look(dt)
 	anim.aim_pitch = aim_pitch
 	_aim_along(dt)
 	anim.move_bank_rad = move_bank_rad
@@ -1147,6 +1977,8 @@ func _animate(dt: float) -> void:
 		ResidentPoses.apply(pose, work_pose, work_t, 0.5, iron)
 	if carrier != null and is_instance_valid(carrier):
 		carrier.call(&"rider_pose", pose)      # lane prod-mount: seated astride
+	if on_seat() and not is_down():           # (who dies on it falls from there: held to the seat a while longer, his hips leapt as it let go)
+		bench.lay(pose, rig)
 	_ill_pose(pose, dt)
 	_pose(pose)
 
@@ -1177,7 +2009,16 @@ var shot_dir := Vector3.ZERO          # ... or simply written here each tick (a 
 
 const AIM_TURN := 18.0                # rad/s: how fast a drawn shot is brought round: a flick of the lens is a swing of the bow, not a jump
 const AIM_ON := deg_to_rad(3.0)
+const AIM_SLIDE := deg_to_rad(60.0)   # rad/s, and AIM_EASE of what is left a tick: when the mark leaps (the edge of a trunk crosses
+const AIM_EASE := 0.10                # the crosshair) and the lens did not turn, the bow is swung over to it in a few frames, not thrown
+const AIM_DRAWN := Vector2(0.75, 0.95)      # ... once it is drawn: while he still raises it the lens comes over his shoulder, and it goes along
+static var aim_owes := false          # a planted fault: every turn of the lens stays owed until the bow is on the mark to a hair
+static var aim_leaps := false         # a planted fault: as it was, the whole leap in one frame (test_shot_as_drawn)
+var shot_look := Vector3.ZERO         # the way the lens looks as `shot_way` is asked: what it turns by, the bow follows at once
 var _aim_yaw := 0.0
+var _aim_up := 0.0
+var _aim_look := Vector2.ZERO
+var _aim_owed := Vector2.ZERO         # turned by the lens, not yet by the bow
 
 
 func _aim_along(dt: float) -> void:
@@ -1188,10 +2029,31 @@ func _aim_along(dt: float) -> void:
 		yaw = atan2(w.x, w.z)
 		up = asin(clampf(w.normalized().y, -1.0, 1.0))
 	var fp := String(fsm.tuning.get("profile", "tp")) == "fp"
-	_aim_yaw = yaw if anim.aim_w <= 0.0 or fp else rotate_toward(_aim_yaw, yaw, AIM_TURN * dt)
+	var turn := yaw if fp else rotate_toward(_aim_yaw, yaw, AIM_TURN * dt)
+	var look := Vector2(atan2(shot_look.x, shot_look.z), asin(clampf(shot_look.y, -1.0, 1.0)))
+	if anim.aim_w <= 0.0 or not shot_way.is_valid() or aim_leaps:
+		_aim_yaw = yaw if anim.aim_w <= 0.0 else turn
+		_aim_up = up
+		_aim_owed = Vector2.ZERO
+	else:
+		_aim_owed += Vector2(absf(angle_difference(_aim_look.x, look.x)), absf(look.y - _aim_look.y))
+		var left := Vector2(absf(angle_difference(_aim_yaw, yaw)), absf(up - _aim_up))
+		var drawn := smoothstep(AIM_DRAWN.x, AIM_DRAWN.y, anim.bow_draw_weight) if fsm.is_ranged_draw() else 0.0
+		var share := lerpf(1.0, AIM_EASE, drawn)
+		var slide := Vector2(maxf(AIM_SLIDE * dt, left.x * share), maxf(AIM_SLIDE * dt, left.y * share))
+		var was := _aim_yaw
+		_aim_yaw = rotate_toward(_aim_yaw, yaw, minf(absf(angle_difference(_aim_yaw, turn)), _aim_owed.x + slide.x))
+		_aim_up = move_toward(_aim_up, up, _aim_owed.y + slide.y)
+		_aim_owed.x = 0.0 if is_equal_approx(_aim_yaw, yaw) else maxf(0.0, _aim_owed.x + slide.x - absf(angle_difference(was, _aim_yaw)))
+		_aim_owed.y = 0.0
+		# no more is owed than he is behind by. (Turned across the north the bow's angle counts past PI and never equals the mark's: what was
+		# owed grew by a slide with every tick, and the next leap was paid at once.)
+		if not aim_owes:
+			_aim_owed.x = minf(_aim_owed.x, absf(angle_difference(_aim_yaw, yaw)))
+	_aim_look = look
 	# He looses when the arrow is on its way, never across it: the string waits the tenth of a second the bow needs.
-	fsm.astray = not fp and anim.aim_w > 0.0 and fsm.is_ranged_draw() and absf(angle_difference(_aim_yaw, yaw)) > AIM_ON
-	anim.aim_off = Vector2(angle_difference(global_rotation.y, _aim_yaw), up)
+	fsm.astray = anim.aim_w > 0.0 and fsm.is_ranged_draw() and maxf(absf(angle_difference(_aim_yaw, yaw)), absf(up - _aim_up)) > AIM_ON
+	anim.aim_off = Vector2(angle_difference(global_rotation.y, _aim_yaw), _aim_up)
 
 
 ## The room before the body for a blow's drawn step (VoxelRig.step_room): the capsule does not move with the lunge,
@@ -1221,6 +2083,199 @@ func is_riding() -> bool:
 	return carrier != null and is_instance_valid(carrier)
 
 
+# ---------- in the water ----------
+
+## The stroke's clock (SwimPose): it runs here, on the tick, because each stroke's push is felt in the speed; the pose, the
+## splash and the sound all read it. `stroked` tells the instant a hand goes in: where, and how hard (0..1).
+signal stroked(at: Vector3, strength: float)
+const STROKE_TREAD_S := 2.1
+const STROKE_BREAST_S := 1.35
+const STROKE_CRAWL_S := 0.95
+const STROKE_PLATE := 0.68           # what plate leaves of his way
+const STROKE_WIND := 4.5             # what one arm's stroke of the crawl costs
+var stroke_ph := 0.0
+var swims_lying := true              # false: the body stays as on land (test_swim_pose's planted fault)
+var stroke_n := 0                    # hands that went in so far; the last one's place and strength
+var stroke_at := Vector3.ZERO
+var stroke_k := 0.0
+var _swim_info := {}
+var swim_rest := 1.0             # how much of his wind comes back while he swims (the valley's rule: ValleyWater)
+var _beat_was := 0.0
+const CRAWL_LEAVES := 0.25
+var _wake: SwimWake = null
+
+
+## With little wind left in the water he is heard to fight for air, the less he has the faster.
+var _pant_t := 0.0
+
+func _pants(dt: float, spent: float) -> void:
+	_pant_t = maxf(0.0, _pant_t - dt)
+	if spent > 0.35 and _pant_t <= 0.0:
+		_pant_t = lerpf(3.4, 1.2, spent)
+		noise.emit(&"panting", global_position)
+
+
+func _stroke(dt: float) -> float:
+	var under := bool(_swim_info.get("head_under", false))
+	var going := smoothstep(0.3, 1.2, Vector3(velocity.x, velocity.y if under else 0.0, velocity.z).length())
+	var fast := smoothstep(0.35, 0.8, sprint_blend)
+	var kg := float(_swim_info.get("armour_mass_kg", 0.0))
+	var was := stroke_ph
+	stroke_ph += dt / lerpf(STROKE_TREAD_S * (1.0 - 0.28 * anim.swim_spent), lerpf(STROKE_BREAST_S, STROKE_CRAWL_S, fast), going) * (1.0 + 0.25 * smoothstep(15.0, 45.0, kg))
+	var crawls := fast > 0.5 and going > 0.5
+	var enters := SwimPose.ENTERS_CRAWL if crawls else SwimPose.ENTERS_BREAST
+	for i in enters.size():
+		if floorf(stroke_ph - enters[i]) <= floorf(was - enters[i]):
+			continue
+		var side := 1.0 - 2.0 * float(i) if crawls else 0.0
+		if crawls:
+			vitals.spend(minf(vitals.stamina, STROKE_WIND * (1.0 + SwimController.load_of(kg))))
+		if not under and anim.swim_drown < 0.5:
+			stroke_n += 1
+			stroke_k = lerpf(0.15, lerpf(0.55, 1.0, fast), going)
+			# where that hand is (treading water, the one that is further ahead): ring, drops and sound are one with it
+			var l := (rig.bones[&"hand_l"] as Node3D).global_position
+			var r := (rig.bones[&"hand_r"] as Node3D).global_position
+			if side == 0.0 and going <= 0.5:
+				side = signf((l - r).dot(global_transform.basis.z) + 1e-4)
+			var at := (l + r) * 0.5 if side == 0.0 else (l if side > 0.0 else r)
+			stroke_at = Vector3(at.x, float(_swim_info.get("water_y", global_position.y)), at.z)
+			stroked.emit(stroke_at, stroke_k)
+			if _wake != null and is_instance_valid(_wake):
+				_wake.hand_in(stroke_at, stroke_k)
+	_beats()
+	_surfaces(dt)
+	if _wake != null and is_instance_valid(_wake) and not under and going > 0.5:
+		_kicks(was, crawls)
+	stroke_ph = fposmod(stroke_ph, 1.0)
+	var away := smoothstep(0.2, 0.7, -global_transform.basis.z.dot(velocity))
+	return lerpf(1.0, lerpf(SwimPose.push(stroke_ph, fast), 0.82 + 0.36 * SwimPose.bump(stroke_ph, 0.36, 0.3), away), going)
+
+
+## One who goes under strikes the water with one hand after the other (SwimPose.beating): white water and noise at each blow.
+func _beats() -> void:
+	var was := _beat_was
+	_beat_was = anim.swim_beat
+	if anim.swim_drown < 0.5 or anim.swim_gone > 0.3:
+		return
+	for i in 2:
+		var at := SwimPose.BEAT_HITS + 0.5 * float(i)
+		if floorf(_beat_was - at) <= floorf(was - at):
+			continue
+		var p := (rig.bones[&"hand_l" if i == 0 else &"hand_r"] as Node3D).global_position
+		if p.y < float(_swim_info.get("water_y", global_position.y)) - 0.3:      # (too deep to reach the air)
+			continue
+		stroke_n += 1
+		stroke_k = lerpf(1.0, 0.45, anim.swim_fade)
+		stroke_at = Vector3(p.x, float(_swim_info.get("water_y", global_position.y)), p.z)
+		stroked.emit(stroke_at, stroke_k)
+		if _wake != null and is_instance_valid(_wake):
+			_wake.hand_in(stroke_at, stroke_k)
+			_wake.kick(stroke_at, stroke_k)
+
+
+## As he comes up the water breaks white round his shoulders, the faster he comes the more.
+var _surf_t := 0.0
+var _surf_n := 0
+
+func _surfaces(dt: float) -> void:
+	_surf_t = maxf(0.0, _surf_t - dt)
+	var level := float(_swim_info.get("water_y", global_position.y))
+	var deep := level - (rig.bones[&"head"] as Node3D).global_position.y
+	if _wake == null or not is_instance_valid(_wake) or _surf_t > 0.0 or velocity.y < 0.25 or deep < -0.25 or deep > 0.15:
+		return
+	_surf_t = 0.07
+	_surf_n += 1
+	var way := Vector2.from_angle(float(_surf_n) * 2.4) * (0.22 + 0.06 * float(_surf_n % 3))
+	_wake.kick(Vector3(global_position.x + way.x, level, global_position.z + way.y), clampf(velocity.y * 0.7, 0.3, 1.0))
+
+
+## Out of the water it runs off his hands and the hem of what he wears, fast at first, for half a minute.
+const DRIP_S := 30.0
+var _drip_left := 0.0
+var _drip_t := 0.0
+var _drip_n := 0
+
+func _drips(dt: float) -> void:
+	if is_swimming:
+		_drip_left = DRIP_S
+		return
+	if _drip_left <= 0.0 or not is_inside_tree() or DisplayServer.get_name() == "headless":
+		return
+	_drip_left -= dt
+	_drip_t -= dt
+	if _drip_t > 0.0:
+		return
+	_drip_t = lerpf(0.7, 0.05, _drip_left / DRIP_S)
+	_drip_n += 1
+	if _wake == null or not is_instance_valid(_wake):
+		_wake = SwimWake.of(get_parent())
+	var from: StringName = [&"hand_l", &"lower_leg_r", &"hand_r", &"lower_leg_l"][posmod(_drip_n, 4)]
+	var off := Vector2.from_angle(float(_drip_n) * 2.4) * (0.05 if posmod(_drip_n, 2) == 0 else 0.13)
+	_wake.drip((rig.bones[from] as Node3D).global_position + Vector3(off.x, -0.05, off.y))
+
+
+## Put on the bank by somebody who had him out: wet to the skin, as if he had walked out of it himself.
+func soaked_through() -> void:
+	rig.wetness = 1.0
+	rig.soak(false, 0.0)
+	_drip_left = DRIP_S
+
+
+## White water where the feet are: at each beat of the crawl, once behind the kick of the breast stroke and less of it.
+func _kicks(was: float, crawls: bool) -> void:
+	var beats := 6.0 if crawls else 1.0
+	var at := 0.0 if crawls else 0.62
+	var n := floorf(stroke_ph * beats - at)
+	if n <= floorf(was * beats - at):
+		return
+	var foot := rig.bones[&"foot_l" if fposmod(n, 2.0) < 0.5 or not crawls else &"foot_r"] as Node3D
+	var level := float(_swim_info.get("water_y", global_position.y))
+	var p := foot.global_position
+	if not crawls:                                       # both feet together
+		p = (p + (rig.bones[&"foot_r"] as Node3D).global_position) * 0.5
+	_wake.kick(Vector3(p.x, level, p.z), 1.0 if crawls else 0.35)
+
+
+func _swim_look(dt: float) -> void:
+	anim.swim = is_swimming and swims_lying and (not is_down() or anim.swim_limp > 0.0) or anim.swim_limp > 0.0 and in_water
+	anim.swim_bed = is_on_floor()
+	rig.cloth_wet = move_toward(rig.cloth_wet, 1.0 if anim.swim else 0.0, dt * 2.0)
+	if is_swimming or rig.wetness > 0.0:
+		rig.soak(is_swimming, dt)
+		_drips(dt)
+	if not anim.swim:
+		return
+	# the cloak lies along the water he goes through (his way, in the trunk's own frame), and each kick lifts it
+	rig.cloth_flow = velocity
+	rig.cloth_roof = float(_swim_info.get("water_y", INF))
+	rig.cloth_kick = SwimPose.bump(stroke_ph, 0.62, 0.2) if anim.swim_fast < 0.5 else 0.5 + 0.5 * sin(stroke_ph * TAU * 6.0)
+	anim.swim_v = global_transform.basis.inverse() * velocity
+	anim.swim_ph = stroke_ph
+	anim.swim_top = (float(_swim_info.get("water_y", global_position.y + 1.07)) - global_position.y) / maxf(rig.scale.y, 0.01)
+	anim.swim_fast = sprint_blend
+	anim.swim_low = SwimController.load_of(float(_swim_info.get("armour_mass_kg", 0.0)))
+	var air := float(_swim_info.get("breath", 100.0)) / maxf(float(_swim_info.get("max_breath", 100.0)), 1.0)
+	anim.swim_spent = maxf(1.0 if vitals.is_winded() else smoothstep(0.35, 0.05, vitals.stamina / maxf(vitals.max_stamina, 1.0)), smoothstep(0.5, 0.15, air))
+	var fight := float(_swim_info.get("fight", 0.0))
+	_pants(dt, anim.swim_spent if is_swimming and not is_down() and not bool(_swim_info.get("head_under", false)) else 0.0)
+	anim.swim_drown = maxf(smoothstep(0.12, 0.0, air), smoothstep(0.0, 0.08, fight))
+	anim.swim_fade = fight
+	anim.swim_gone = move_toward(anim.swim_gone, 1.0 if fight >= 1.0 else 0.0, dt / 1.6)
+	anim.swim_beat += dt * lerpf(1.7, 0.55, fight) * (1.0 - anim.swim_gone)
+	var hv := Vector3(velocity.x, 0.0, velocity.z)
+	if _wake == null and is_inside_tree() and DisplayServer.get_name() != "headless":
+		_wake = SwimWake.of(get_parent())
+	if _wake != null and is_instance_valid(_wake) and not bool(_swim_info.get("head_under", false)):
+		_wake.goes(get_instance_id(), Vector3(global_position.x, float(_swim_info.get("water_y", 0.0)), global_position.z) + hv.normalized() * 0.18, Vector2(hv.x, hv.z))
+	anim.swim_room = INF
+	if hv.length() > 0.3 and is_inside_tree():               # a bank before him: he comes upright to it
+		var from := global_position + Vector3.UP * HEIGHT * 0.6
+		var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + hv.normalized() * 1.3, 1, [get_rid()]))
+		if not hit.is_empty():
+			anim.swim_room = from.distance_to(hit.position as Vector3) - RADIUS
+
+
 ## Out of a fight his weapons are put away (the owner, 23 December: "by the side/put away"): the blade in its scabbard on
 ## the belt, the long thing across the back, the shield over it. The hand goes to the belt or over the shoulder for it, and
 ## again when a foe comes near (CombatReadiness says `ready`). A blow or a guard asked of him meanwhile has no time for
@@ -1232,6 +2287,16 @@ const AT_EASE_AFTER_S := 2.0         # on foot, after CombatReadiness has let go
 var rests_arms := false
 var _fought_t := INF
 var _armed_with: Node3D
+const LIMP_SINK := 0.30              # m/s a limp body goes down in cloth, and in plate
+const LIMP_SINK_PLATE := 1.1
+const DRY_HANDS_S := 0.45            # so long after the water his hands are still empty
+var _wet_s := 0.0
+
+
+## His hands are for the water: they swim, or they are on an edge or a ladder. Climbing out there is no hand to reach with, so
+## what was not put away yet simply is; he draws again once he stands on land.
+func hands_wet() -> bool:
+	return _wet_s > 0.0
 
 
 func _sheathes() -> bool:
@@ -1257,13 +2322,14 @@ func _put_away(dt: float) -> void:
 			_fought_t = 0.0
 		_armed_with = weapon
 	_fought_t = 0.0 if fighting else _fought_t + dt
+	_wet_s = DRY_HANDS_S if (is_swimming or climbing()) and not fighting else maxf(0.0, _wet_s - dt) if not fighting else 0.0
 	var at_ease := rests_arms and not anim.ready and not is_riding() and _fought_t > AT_EASE_AFTER_S \
 		and not (weapon != null and is_instance_valid(weapon) and carried_in_hand(weapon))
 	if rests_arms and anim.ready:
 		_fought_t = minf(_fought_t, 0.0)
-	var want := _sheathes() and not fighting and (at_ease or sitting == &"sit_ground" or is_riding() and _fought_t > PUT_AWAY_AFTER_S or anim.mount_active())
+	var want := _sheathes() and not fighting and (_wet_s > 0.0 or at_ease or sitting == &"sit_ground" or bench != null or is_riding() and _fought_t > PUT_AWAY_AFTER_S or anim.mount_active())
 	if want != rig.stowed:
-		if fighting or dt <= 0.0 or not _sheathes():
+		if fighting or climbing() or dt <= 0.0 or not _sheathes():
 			rig.stowed = want and dt > 0.0
 			anim.reach_t = -1.0
 		elif anim.reach_t < 0.0:
@@ -1283,16 +2349,48 @@ func _put_away(dt: float) -> void:
 ## Plays getting on or off a mount (RigAnimator.begin_mount) after the host has already moved the body: the hips
 ## start from `hips_world` (where they stood beside her, or sat in the saddle) and travel to their new place.
 ## `looked`: the way he faced (a body's yaw) until now; he turns with the clip, not in one frame.
-func begin_mount_clip(kind: StringName, hips_world: Vector3, looked := NAN) -> void:
+## `off`: the horse he gets off.
+func begin_mount_clip(kind: StringName, hips_world: Vector3, looked := NAN, off: HorseBody = null) -> void:
 	if rig == null or anim == null:
 		return
 	var hips := rig.bones[&"hips"] as Node3D
 	var from: Vector3 = (hips.get_parent() as Node3D).global_transform.affine_inverse() * hips_world - (rig.rest[&"hips"] as Vector3)
 	anim.begin_mount(kind, from, kind == &"mount" and _sheathes() and not rig.stowed, wrapf(looked - global_rotation.y, -PI, PI) if is_finite(looked) else 0.0)
+	if anim.getting_on != null:
+		_beside_her(anim.getting_on, hips.get_parent() as Node3D, carrier as HorseBody)
+	elif kind == &"dismount" and off != null and anim.begin_down() != null:
+		_beside_her(anim.getting_down, hips.get_parent() as Node3D, off)
+		anim.getting_down.bearing = rotation.y
+		_asked_dir = move_dir
+		_asked_yaw = face_yaw
+		_held_down = false
+		turn_velocity = 0.0
 	# The body is at its new place already: its pose with it, or one frame shows the old pose there (lane prod-motion).
 	_animate(0.0)
 	rig._tick_posed = -1
 	TickSmooth.reset(self)
+
+
+## What his feet have to know to get on her: the floor where he stood and by her side, and where her iron hangs.
+func _beside_her(on: GettingOn, body: Node3D, hb: HorseBody) -> void:
+	var hips: Vector3 = rig.rest[&"hips"]
+	var est := on.from.y + (anim.leg_at["_l"] as Vector3).y - (anim.leg_long.x + anim.leg_long.y) * 0.985
+	on.floor_from = est
+	on.floor_by = est
+	if hb == null:
+		return
+	var inv := body.global_transform.affine_inverse()
+	var floors: Array[float] = []
+	for q: Vector3 in [on.from, Vector3(on.near * GettingOn.BESIDE, 0.0, -GettingOn.BEHIND)]:
+		var at := body.global_transform * (q + hips + on.seat_at)
+		at.y = hb.foot_y(at.x, at.z)
+		floors.append((inv * at).y + anim.ankle_rest - hips.y - on.seat_at.y)
+	if absf(floors[0] - est) < 0.25:             # (a jetty, a stair: what he stood on is not her ground)
+		on.floor_from = floors[0]
+	on.floor_by = floors[1] if absf(floors[1] - est) < 0.6 else on.floor_from
+	if hb.rig != null:
+		var tread := inv * (hb.rig.global_transform * hb.iron_hangs("l" if on.near > 0.0 else "r"))
+		on.iron = tread - hips - on.seat_at + Vector3(0.0, anim.ankle_rest, -HorseBody.BALL * S)
 
 
 ## A one-off gesture on the body (`whistle`), relayed as the anim_event of the same name.
@@ -1306,9 +2404,19 @@ func _pose(pose: Dictionary) -> void:
 	anim.shooter = StringName(GearHolds.model(weapon)) if weapon != null and GearHolds.model(weapon) in ["crossbow", "sling"] else &""
 	rig.fists = anim.weapon_stance == &"fists" and maxf(anim.ready_w, maxf(anim.block_w, anim.attack_w)) > 0.5
 	rig.slide_l = anim.slide_l
+	if climbing():
+		pose.erase(&"gear_ik")                     # the hands are on the edge
 	rig.haft_out = saddle.haft_out() if saddle != null else 0.0
 	rig.slack((1.0 - anim.ready_w) * (1.0 - anim.block_w) * (1.0 - anim.attack_w))
 	rig.set_pose(pose)
+	if pose.has(&"root_rot") and fsm.state == ActionFSM.State.DODGE:
+		_roll_on_floor()
+	if on_line != null:
+		_hands_on_line(on_line, on_line.held())
+	elif _line_fade > 0.0 and is_instance_valid(_line_was.line):
+		_hands_on_line(_line_was, smoothstep(0.0, 1.0, _line_fade))
+	if on_line == null and climbing():
+		_hands_on_edge()
 	rig.set_thrust_grip(anim.thrust_grip)   # the weapons lane's hand side of the thrust grip (VoxelGear.grip_frame)
 	_face_turn()
 	_edge_roll()
@@ -1352,10 +2460,15 @@ const FACE_TURN_S := 0.3
 ## war hammer's haft is rolled half round in the hands as a heavy blow is wound up, and back as it is recovered: the hands
 ## stay as they are (no wrist turns), the head comes round. Against clip time, as the edge roll.
 func _face_turn() -> void:
+	if _slipped != null and not is_instance_valid(_slipped):
+		_slipped = null
 	if anim != null and anim.shooter == &"sling" and weapon != null:
 		# The cords hang from the hand at rest and stream round it as it is whirled: they turn, the hand does not.
 		GearHolds.stream(weapon, global_basis.orthonormalized(), anim.sling_out(), anim.whirl)
 		return
+	if _slipped != null and _slipped == weapon:
+		weapon.basis = weapon.basis * Basis(Vector3.UP, -_slip)         # a blade back to its own place in the fist
+	_slipped = null
 	if weapon == null or weapon.has_meta(&"in_hand") or not GearHolds.rolls(weapon):
 		return
 	if not weapon.has_meta(&"face_base"):
@@ -1405,14 +2518,15 @@ func _edge_roll() -> void:
 	if GearHolds.rolls(weapon):
 		_haft_roll()
 		return
+	if edge != &"one":
+		_blade_roll(sock)
+		return
 	var tip := global_transform.affine_inverse() * tip_n.global_position
 	var ct := fsm.clip_t
 	if _edge_clip == fsm.clip and _edge_ct >= 0.0 and absf(ct - _edge_ct) > 1e-5:
 		var v := (tip - _edge_tip) / (ct - _edge_ct)
 		if v.length() > 0.05:
 			_edge_dir = v.normalized()
-	if _edge_clip != fsm.clip or ct < _edge_ct - 1e-5:
-		_edge_side = 0                             # a new cut chooses anew
 	if absf(ct - _edge_ct) > 1e-5 or _edge_clip != fsm.clip:
 		_edge_tip = tip
 		_edge_ct = ct
@@ -1433,30 +2547,26 @@ func _edge_roll() -> void:
 	want = want.normalized()
 	var ang := b.z.signed_angle_to(want, axis)
 	var hand := rig.bones[&"hand_r"] as Node3D
-	if edge != &"one":
-		# Two edges: the one that leads is kept through the cut while the wrist can bring it on. Where it cannot (the
-		# keyed pose has the flat leading and the wrist at its limit), the other edge is taken if the wrist can bring
-		# that one nearer: choosing by the nearer angle alone left the flat leading for a tick at the tip's fastest.
-		# Round eleven (the lead: the arming sword changed edge after the peak, t18/t19): the edge is chosen as the cut's
-		# ramp begins by looking ahead through the live frames (_plan_edge): the edge the wrist can hold best to the arc's end.
-		if _edge_side == 0:
-			if _edge_planning:
-				return
-			_edge_side = _plan_edge(ct, a0, a1)
-			_pose_at(ct)                           # back to this tick's pose, rolled by the plan's edge (nested call)
-			return
-		# Where the held edge runs past what the wrist can give and the other edge is within it, the other is taken (the
-		# probe, round eleven: the backhand's end key holds the trailing edge forward with a natural wrist, and holding the
-		# planned edge there left the flat leading at 22 m/s and failed the longsword's heavy left, weapon_fit 10 -> 11).
-		var other := wrapf(ang - signf(ang) * PI, -PI, PI)
-		var mine := ang if _edge_side > 0 else other
-		var theirs := other if _edge_side > 0 else ang
-		var left_mine := absf(mine * w - _wrist_kept(hand, axis, mine * w))
-		if left_mine > deg_to_rad(15.0) and absf(theirs * w - _wrist_kept(hand, axis, theirs * w)) < left_mine - deg_to_rad(10.0):
-			_edge_side = -_edge_side
-			mine = theirs
-		ang = mine
-	var roll := _wrist_kept(hand, axis, ang * w)
+	_wrist_roll(hand, sock, axis, _wrist_kept(hand, axis, ang * w))
+
+
+## Two edges: either may lead, so the roll that lays one on the travel is planned as one unbroken turn through the cut (_planned_roll),
+## and never by more than a quarter from one place to the next. Chosen tick by tick, the edge that leads was changed two and three times
+## in a cut from the left, each time the wrist came to its end, and the blade was seen to flip. What the wrist lacks the grip gives: the
+## blade turns in the fist, as a haft does.
+func _blade_roll(sock: Node3D) -> void:
+	var ang := _planned_roll()
+	if is_nan(ang) or absf(ang) < 1e-5:
+		return
+	var hand := rig.bones[&"hand_r"] as Node3D
+	var axis := weapon.global_transform.basis.orthonormalized().y
+	var roll := _wrist_kept(hand, axis, ang)
+	slip_most = maxf(slip_most, absf(ang - roll))
+	_let_slip(ang - roll)
+	_wrist_roll(hand, sock, axis, roll)
+
+
+func _wrist_roll(hand: Node3D, sock: Node3D, axis: Vector3, roll: float) -> void:
 	if absf(roll) < 1e-5:
 		return
 	# The arm follows the hand (VoxelRig.arm_after_hand). What of the roll the wrist cannot make even so, the grip makes in the
@@ -1485,44 +2595,10 @@ func _edge_roll() -> void:
 			bad = share
 		share = good if i == 6 else (good + bad) * 0.5
 	if share < 1.0:
-		weapon.basis = weapon.basis * Basis(Vector3.UP, roll * (1.0 - share))      # (set anew from its base each pose, _face_turn)
+		_let_slip(roll * (1.0 - share))            # (taken back before the next pose, _face_turn: it was left, and blow by blow the blade lay further round)
 
 
-## The look-ahead for a two-edged blade's cut (round eleven): the body is posed at PLAN_STEPS clip times through the live
-## frames (no edge roll while planning); at each the tip's travel is read over a short step, and for each edge (+1 the
-## item's +Z, -1 its -Z) the roll it needs is measured against what the wrist can give (_wrist_kept). The edge with the
-## smaller sum wins, the later samples weighed more (the arc's end is where the wrist runs out). The caller re-poses the
-## current tick afterwards.
-const PLAN_STEPS := 9
 const PLAN_DT := 0.004
-
-
-func _plan_edge(ct: float, a0: float, a1: float) -> int:
-	_edge_planning = true
-	var cost := [0.0, 0.0]   # [+Z edge, -Z edge]
-	var tip_n := weapon.get_node("Tip") as Node3D
-	var hand := rig.bones[&"hand_r"] as Node3D
-	var t_from := maxf(ct, a0)
-	for i in PLAN_STEPS:
-		var u := float(i) / float(PLAN_STEPS - 1)
-		var t := lerpf(t_from, a1, u)
-		_pose_at(t + PLAN_DT)
-		var ahead := tip_n.global_position
-		_pose_at(t)
-		var v := ahead - tip_n.global_position
-		var b := weapon.global_transform.basis.orthonormalized()
-		var axis := b.y
-		var want := v - axis * v.dot(axis)
-		if want.length_squared() < 1e-8:
-			continue
-		want = want.normalized()
-		var ang := b.z.signed_angle_to(want, axis)
-		var other := wrapf(ang - signf(ang) * PI, -PI, PI)
-		var wt := 0.5 + u
-		cost[0] += absf(ang - _wrist_kept(hand, axis, ang)) * wt
-		cost[1] += absf(other - _wrist_kept(hand, axis, other)) * wt
-	_edge_planning = false
-	return 1 if float(cost[0]) <= float(cost[1]) else -1
 
 
 ## A round haft's roll through a blow, planned once and then followed (weapons, stage four: rolled tick by tick from the
@@ -1533,21 +2609,41 @@ func _plan_edge(ct: float, a0: float, a1: float) -> int:
 const HAFT_STEPS := 12
 var _haft_key := ""
 var _haft_plan := PackedFloat32Array()
+var _haft_ct := -1.0
+var _slipped: Node3D = null         # the blade that has turned in his fist this pose, and by how much
+var _slip := 0.0
+
+
+func _let_slip(by: float) -> void:
+	weapon.basis = weapon.basis * Basis(Vector3.UP, by)
+	if not GearHolds.rolls(weapon):
+		_slip = by + (_slip if _slipped == weapon else 0.0)
+		_slipped = weapon
 
 
 func _haft_roll() -> void:
+	var roll := _planned_roll()
+	if not is_nan(roll):
+		weapon.basis = weapon.basis * Basis(Vector3.UP, roll)              # (set anew from its base each pose, _face_turn)
+
+
+## The planned roll at this clip time; NAN when there is none, or when the plan was only just made and the body has been posed by it.
+func _planned_roll() -> float:
 	var c := style.clip(fsm.clip)
 	var a0 := float(c.active[0])
 	var a1 := float(c.active[1])
 	var ct := fsm.clip_t
 	var key := "%d|%s|%s" % [fsm.swing_id, fsm.clip, fsm.heavy]
-	if key != _haft_key:
+	var back := not edge_once and ct < _haft_ct - 1e-5
+	_haft_ct = ct
+	if key != _haft_key or back:
 		_haft_key = key
 		_haft_plan = _plan_haft(a0, a1)
+		_haft_ct = ct
 		_pose_at(ct)                           # back to this tick's pose, rolled by the plan (nested call)
-		return
+		return NAN
 	if _haft_plan.is_empty():
-		return
+		return NAN
 	var roll := 0.0
 	if ct <= a0:
 		roll = _haft_plan[0] * smoothstep(a0 * 0.3, a0, ct)
@@ -1557,7 +2653,7 @@ func _haft_roll() -> void:
 		roll = lerpf(_haft_plan[i], _haft_plan[i + 1], x - float(i))
 	else:
 		roll = _haft_plan[HAFT_STEPS - 1] * (1.0 - smoothstep(a1, lerpf(a1, float(c.length), 0.6), ct))
-	weapon.basis = weapon.basis * Basis(Vector3.UP, roll)              # (set anew from its base each pose, _face_turn)
+	return roll
 
 
 func _plan_haft(a0: float, a1: float) -> PackedFloat32Array:
@@ -1566,7 +2662,13 @@ func _plan_haft(a0: float, a1: float) -> PackedFloat32Array:
 	fsm.state = ActionFSM.State.ACTIVE             # (a held or telegraphed wind-up is posed by its own clock)
 	var fade := anim._xfade                        # the cross-fade out of the pose before the blow is over by its live frames
 	anim._xfade = 0.0
+	var reach := anim.reach_t                      # so is the hand that is still drawing it, or a gesture (planned with the hand at his hip,
+	var gesture := anim._gesture                   # a light blow just after the draw led with the flat)
+	anim.reach_t = -1.0
+	anim._gesture = &""
 	var tip_y := (weapon.get_node("Tip") as Node3D).position.y
+	var turn := PI if GearHolds.edge(weapon) != &"one" else TAU        # with two edges half a turn is none
+	var near := PI if GearHolds.rolls(weapon) else turn * 0.5
 	var raw: Array[float] = []
 	for i in HAFT_STEPS:
 		var t := clampf(lerpf(a0, a1, float(i) / float(HAFT_STEPS - 1)), a0 + PLAN_DT * 2.0, a1 - PLAN_DT * 2.0)
@@ -1574,12 +2676,14 @@ func _plan_haft(a0: float, a1: float) -> PackedFloat32Array:
 		var v := weapon.global_transform * Vector3(0.0, tip_y, 0.0)      # on the haft's own line: the roll does not move it
 		_pose_at(t - PLAN_DT)
 		v -= weapon.global_transform * Vector3(0.0, tip_y, 0.0)
-		var b := (weapon.get_parent() as Node3D).global_transform.basis.orthonormalized() * (weapon.get_meta(&"face_base") as Basis)
+		var b := (weapon.get_parent() as Node3D).global_transform.basis.orthonormalized() * (weapon.get_meta(&"face_base", weapon.basis) as Basis)
 		var want := v - b.y * v.dot(b.y)
 		var ang := b.z.signed_angle_to(want.normalized(), b.y) if want.length() > 0.004 else (raw[-1] if not raw.is_empty() else INF)
-		raw.append(ang if raw.is_empty() or raw[-1] == INF or ang == INF else raw[-1] + wrapf(ang - raw[-1], -PI, PI))
+		raw.append(ang if raw.is_empty() or raw[-1] == INF or ang == INF else raw[-1] + wrapf(ang - raw[-1], -near, near))
 	fsm.state = was
 	anim._xfade = fade
+	anim.reach_t = reach
+	anim._gesture = gesture
 	_edge_planning = false
 	for i in range(HAFT_STEPS - 2, -1, -1):
 		if raw[i] == INF:
@@ -1588,9 +2692,8 @@ func _plan_haft(a0: float, a1: float) -> PackedFloat32Array:
 	if raw[0] == INF:
 		return out
 	# A spear's leaf has two edges: the nearer one leads. Then the turn is counted the short way.
-	var turn := PI if GearHolds.edge(weapon) != &"one" else TAU
 	var shift := -roundf(raw[0] / turn) * turn
-	for pass_n in 2:
+	for pass_n in (2 if GearHolds.rolls(weapon) else 0):
 		var soft := raw.duplicate()
 		for i in range(1, HAFT_STEPS - 1):
 			soft[i] = (raw[i - 1] + 2.0 * raw[i] + raw[i + 1]) * 0.25
@@ -1630,9 +2733,13 @@ func _wrist_kept(hand: Node3D, axis: Vector3, roll: float) -> float:
 	return wrapf(clampf(t1, -room, room) - t0, -PI, PI)
 
 
+var poses_made := 0             # how often, for test_swing_cost
+
+
 ## Poses the body at clip time `ct` of the current clip without advancing anything (dt = 0), for the
 ## swing sub-steps and the contact freeze.
 func _pose_at(ct: float) -> void:
+	poses_made += 1
 	fsm.clip_t = ct
 	_pose(anim.evaluate(0.0))
 
@@ -1707,7 +2814,7 @@ func _sweep_legacy_tick(space: PhysicsDirectSpaceState3D) -> void:
 	for r: Dictionary in sweeper.sweep(space, prev[0], prev[1], seg[0], seg[1], radius, _hurt_rids):
 		var hb: Hurtbox = r.hurtbox
 		var tgt := hb.actor as RigActor
-		if tgt == null or tgt == self or tgt.is_down():
+		if tgt == null or tgt == self or not _may_strike(tgt):
 			continue
 		if (_hit_ids.get(fsm.swing_id, {}) as Dictionary).has(tgt):
 			continue
@@ -1865,7 +2972,31 @@ func _sweep_substeps(space: PhysicsDirectSpaceState3D, ta: float, tb: float, a1:
 	var n := clampi(int(ceil(tip_travel / 0.04)), 1, 32)
 	substeps_log.append(n)
 	var ct_prev := ta
-	for i in range(1, n + 1):
+	# Only where the way comes near a body is it gone through step by step: the whole tick is asked first, then WAY_STRETCH steps at a time.
+	# (Not where one tick holds a great part of the cut: then the blade may have gone round between.)
+	var live: Array = style.clip(fsm.clip).active
+	var fine := 0 if way_known and n > 3 and tb - ta <= (float(live[1]) - float(live[0])) * TICK_PART else n       # up to this step the way is gone through
+	if fine == 0 and not _somebody_in_way(space, prev, _segment(), radius):
+		_pose_at(lerpf(ta, tb, float(n - 1) / n))      # (the blade's own way at the end, for _edge_roll)
+		_pose_at(tb)
+		fsm.clip_t = t_end
+		return false
+	var i := 0
+	while i < n:
+		i += 1
+		if i > fine:
+			fine = mini(i - 1 + WAY_STRETCH, n)
+			var ct_far := lerpf(ta, tb, float(fine) / n)
+			_pose_at(ct_far)
+			var far := _segment()
+			if not _somebody_in_way(space, prev, far, radius):
+				if fine == n:
+					_pose_at(lerpf(ta, tb, float(n - 1) / n))
+					_pose_at(tb)
+				i = fine
+				prev = far
+				ct_prev = ct_far
+				continue
 		var ct := lerpf(ta, tb, float(i) / n)
 		_pose_at(ct)
 		var seg := _segment()
@@ -1873,7 +3004,7 @@ func _sweep_substeps(space: PhysicsDirectSpaceState3D, ta: float, tb: float, a1:
 		for r: Dictionary in sweeper.sweep(space, prev[0], prev[1], seg[0], seg[1], radius, _hurt_rids):
 			var hb: Hurtbox = r.hurtbox
 			var tgt := hb.actor as RigActor
-			if tgt == null or tgt == self or tgt.is_down():
+			if tgt == null or tgt == self or not _may_strike(tgt):
 				continue
 			if (_hit_ids.get(fsm.swing_id, {}) as Dictionary).has(tgt):
 				continue
@@ -1921,17 +3052,63 @@ func _sweep_substeps(space: PhysicsDirectSpaceState3D, ta: float, tb: float, a1:
 	return false
 
 
+## Whether anybody he may strike, and has not struck in this swing, could be met between two places of the weapon. The blade's ends go in
+## arcs between them, less far aside than half the way (a half circle's height; test_swing_cost measures it for every arm and blow): so
+## much wider is asked. Those who lie, the mounted and the beasts are bodies like any other here: whoever has hurtboxes.
+const WAY_STRETCH := 4
+const TICK_PART := 0.4
+static var wide_mult := 1.0         # (the test's planted fault)
+static var way_known := true         # (false: every step is gone through, as it was)
+
+
+func _somebody_in_way(space: PhysicsDirectSpaceState3D, from: Array, to: Array, radius: float) -> bool:
+	var wide := swings_aside(from, to) * wide_mult
+	var a := ((from[1] as Vector3) - (from[0] as Vector3)).normalized() * wide
+	var b := ((to[1] as Vector3) - (to[0] as Vector3)).normalized() * wide
+	var there := sweeper.sweep(space, (from[0] as Vector3) - a, (from[1] as Vector3) + a, (to[0] as Vector3) - b, (to[1] as Vector3) + b, (radius + wide) * 1.5, _hurt_rids)
+	if there.size() >= 32:
+		return true                                   # (more than a question tells of)
+	var seen: Dictionary = _hit_ids.get(fsm.swing_id, {})
+	var asked := {}
+	for r: Dictionary in there:
+		var tgt := (r.hurtbox as Hurtbox).actor as RigActor
+		if tgt == null or tgt == self or asked.has(tgt) or seen.has(tgt):
+			continue
+		asked[tgt] = true
+		if _may_strike(tgt):
+			return true
+	return false
+
+
+## How far aside of the straight way between two places the weapon may have been.
+static func swings_aside(from: Array, to: Array) -> float:
+	return maxf((from[0] as Vector3).distance_to(to[0]), (from[1] as Vector3).distance_to(to[1])) * 0.5 + 0.05
+
+
+static var over_tables := true      # (false: the test's planted fault)
+
+## One who lies beside a table or a bench: the line from the shoulder to him runs through its edge, but the arm goes over it and
+## the blade comes down before it. What counts is the way the weapon itself has: shoulder to hand, and hand to his body; or that
+## he sees the struck part with his own eyes, over the edge.
+func _reaches_over(space: PhysicsDirectSpaceState3D, shoulder: Vector3, hand: Vector3, hb: Hurtbox, at: Vector3) -> bool:
+	if not over_tables:
+		return false
+	var eye := (rig.bones[&"head"] as Node3D).global_position + Vector3(0.0, 0.1, 0.0)
+	return not HitSweeper.world_blocks(space, eye, hb.centre()) or not HitSweeper.world_blocks(space, eye, at) \
+			or (not HitSweeper.world_blocks(space, shoulder, hand) and not HitSweeper.world_blocks(space, hand, hb.centre()))
+
+
 func _try_hit(r: Dictionary, fam: Dictionary, seg: Array, space: PhysicsDirectSpaceState3D, prev_seg: Array = []) -> bool:
 	var hb: Hurtbox = r.hurtbox
 	var target := hb.actor as RigActor
-	if target == null or target == self or target.is_down():
+	if target == null or target == self or not _may_strike(target):
 		return false
 	var seen: Dictionary = _hit_ids.get(fsm.swing_id, {})
 	if seen.has(target):
 		return false
 	# A swing does not cut through walls between the shoulder and the hit.
 	var shoulder := (rig.bones[&"upper_arm_r"] as Node3D).global_position
-	if HitSweeper.world_blocks(space, shoulder, r.point):
+	if HitSweeper.world_blocks(space, shoulder, r.point) and not (target.is_down() and _reaches_over(space, shoulder, seg[0], hb, r.point)):
 		return false
 	seen[target] = true
 	_hit_ids = {fsm.swing_id: seen}
@@ -2020,6 +3197,29 @@ func caught_on() -> Dictionary:
 ## &"downed", &"killed", or &"dead" (already down).
 func receive_hit(info: Dictionary) -> StringName:
 	if is_down():
+		# B1: a player's edge on somebody who lies knocked out. What it does adds up, and the measure is the one that says
+		# who dies at 0 health (defeat.json: 30 past it, 15 on the head): one light cut that strays is not a killing, a
+		# second is. Nobody else's blow finishes him, nor lightning or a foe's spell that passes over him.
+		var att_d: RigActor = info.get("attacker")
+		var dtype_d := String(info.get("dtype", "cut"))
+		var fam_d: StringName = info.get("family", &"")
+		if finishable() and att_d != null and att_d.is_player() and info.get("kind", &"swing") != &"shove" \
+				and not (fam_d in [&"", &"unarmed", &"blunt"]) and dtype_d in ["cut", "pierce", "heat", "charge"]:
+			var ends := finishing(float(info.get("damage", 0.0)), dtype_d, info.get("zone", &"torso"), fam_d)
+			last_hit = info
+			var ag_d := att_d.actor_id
+			var push_d: Vector3 = info.get("push", Vector3.ZERO)
+			if not ends:
+				noise.emit(&"hit_" + String(info.get("zone", &"torso")), global_position)
+				hit_taken.emit(info)
+				return &"hit"
+			die(push_d)
+			var share_d := _damage_share(ag_d)
+			deeds.emit(CombatDeeds.KILL, ag_d, [actor_id], global_position, {witnesses = _witnesses([ag_d]), instruments = share_d,
+				attribution = &"DamageShare" if not share_d.is_empty() else &"Direct",
+				payload = [0, CombatDeeds.FLAG_DISHONOUR], magnitude = maxf(float(info.get("damage", 20.0)), 20.0)})
+			hit_taken.emit(info)
+			return &"killed"
 		return &"dead"
 	if fsm.invulnerable():
 		_guard_broken_row = 0
@@ -2110,6 +3310,7 @@ func receive_hit(info: Dictionary) -> StringName:
 		lst.append([_clock, minf(dmg, maxf(before, 0.0))])
 		_damage_by[attacker.actor_id] = lst
 		_last_hitter = attacker.actor_id
+		_last_hitter_at = Engine.get_physics_frames()
 	var local := global_transform.basis.inverse() * (push + (info.dir as Vector3) * 0.5)
 	_pending_react = [local, 0.6 if not info.heavy else 1.2]
 	_pending_knock += push * float(info.knock)
@@ -2173,7 +3374,7 @@ func _fall(info: Dictionary, push: Vector3, flags: int) -> StringName:
 		downed.emit({deed = d, preview = pv, victor_kind = vk, attacker_id = agent})
 		return &"downed"
 	var how := CombatRules.npc_falls(String(info.get("dtype", "cut")), info.zone, overkill + fall_wear, info.family, info.kind == &"shove")
-	if how == &"dead":
+	if how == &"dead" and may_die():
 		die(push)
 		var share := _damage_share(agent)
 		deeds.emit(CombatDeeds.KILL, agent, [actor_id], global_position, {witnesses = wits, instruments = share,
@@ -2230,14 +3431,27 @@ func find_actor(id: int) -> RigActor:
 
 # ---------- yield, spare, finish, down, die ----------
 
-## Asks for quarter (defeat.json yield_rules): kneel, weapon lowered; a Yield deed to `to` (the foe).
+## Asks for quarter (defeat.json yield_rules): kneel, weapon lowered; a Yield deed to `to` (the foe; 0: whoever struck him
+## last). Kneeling with no foe there is no fight lost: nobody hears of it.
 func yield_to(to: int) -> void:
 	if is_down() or yielded:
 		return
 	if fsm.yield_():
 		yielded = true
+		if to == 0 and Engine.get_physics_frames() - _last_hitter_at <= YIELD_FOE_FRAMES:
+			var foe := find_actor(_last_hitter)
+			to = _last_hitter if foe != null and not foe.is_down() else 0
+		if to == 0:
+			return
 		deeds.emit(CombatDeeds.YIELD, actor_id, [to] if to != 0 else [], global_position, {witnesses = _witnesses([to])})
 		noise.emit(&"yield", global_position)
+
+
+## Takes the surrender back: on his feet again, and whoever fought him may go on.
+func rise() -> void:
+	if yielded and not dead:
+		yielded = false
+		fsm.revive()
 
 
 ## Spares a downed or yielded actor: a Spared deed; a yielded one gets back up.
@@ -2266,9 +3480,16 @@ func _down(push := Vector3.ZERO) -> void:
 	if is_down():
 		return
 	downed_t = 0.0
+	finish_wear = 0.0
+	finish_cuts = 0
 	vitals.hp = 0.0
 	fsm.down()
 	_topple(push)
+
+
+## Struck down and not killed, by whoever keeps count of this body's health elsewhere (the encounters).
+func knock_down(push := Vector3.ZERO) -> void:
+	_down(push)
 
 
 func die(push := Vector3.ZERO) -> void:
@@ -2279,6 +3500,8 @@ func die(push := Vector3.ZERO) -> void:
 	fsm.die()
 	if downed_t < 0.0:
 		_topple(push)
+	for hb in _hurt_areas():
+		hb.monitorable = false
 	downed_t = -1.0
 	died.emit()
 
@@ -2290,10 +3513,18 @@ func _topple(push: Vector3) -> void:
 	var w := anim.last_hit_strength
 	if not last_hit.is_empty() and bool(last_hit.get("heavy", false)):
 		w = maxf(w, 1.2)
-	anim.begin_death(Vector3(local.x, 0, local.z).normalized() if local.length() > 0.01 else Vector3(0, 0, -1), w)
+	if is_swimming and swims_lying:
+		anim.swim_limp = 1.0                    # in the water nobody topples: he goes limp and sinks
+	else:
+		anim.lies_as = absi(hash(actor_id * 7919 + roundi(global_position.x * 4.0)))
+		anim.lies_left = local.x < 0.0 if absf(local.x) > 0.15 * local.length() else bool(anim.lies_as >> 6 & 1)
+		anim.hips_drawn = (rig.bones[&"hips"] as Node3D).position - (rig.rest[&"hips"] as Vector3)
+		anim.begin_death(Vector3(local.x, 0, local.z).normalized() if local.length() > 0.01 else Vector3(0, 0, -1), w)
+		FallRoom.turn(anim, self)
 	collision_layer = 0                         # the body no longer blocks; the world still holds it up
-	for hb in _hurt_areas():
-		hb.monitorable = false
+	if not finishable():
+		for hb in _hurt_areas():
+			hb.monitorable = false
 
 
 ## Back on the feet after being downed (the host / sim decides when: rescued, woke up, recovered).
@@ -2315,6 +3546,10 @@ func revive(at: Vector3, yaw: float) -> void:
 	swim_vertical = 0.0
 	is_swimming = false
 	in_water = false
+	climb = {}
+	if on_line != null:
+		_leave_line(&"fell")
+	_wet_level = -INF
 	_leap_left = 0.0
 	sprint_ramp = 0.0
 	sprint_blend = 0.0

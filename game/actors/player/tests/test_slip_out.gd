@@ -139,7 +139,9 @@ func _run() -> void:
 		var more: Array = (got[0] as Array).filter(func(w: String) -> bool: return not w in (bare[0] as Array) or not w.begins_with("slope"))
 		_ok(more.is_empty() and int(got[1]) == THINGS.size() * ASLANT.size(), "SO1 %s ten seconds against %d things from three sides, all %d reached them, none is through: %s (up the slope with it: %d, without: %d)" % ["running" if run else "walking", THINGS.size(), got[1], more, (got[0] as Array).size() - more.size(), (bare[0] as Array).size()])
 	# (A blind step of one tick's length the engine pushes out again by itself; one as long as he is wide it does not.)
+	RigActor.steps_ask = false                     # (nor may the step itself ask whether he could stand there)
 	var blind := await _press(false, 0.7)
+	RigActor.steps_ask = true
 	var held := THINGS.filter(func(t: String) -> bool: return not (blind[0] as Array).any(func(w: String) -> bool: return w.begins_with(t + ",")))
 	_ok(held.is_empty(), "SO2 planted: with the way not asked for %d are through, some at every kind of thing; not at: %s" % [(blind[0] as Array).size(), held])
 	# SO3: who stands and who walks freely never takes the finer step.

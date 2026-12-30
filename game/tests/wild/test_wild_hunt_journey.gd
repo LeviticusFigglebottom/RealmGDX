@@ -181,7 +181,15 @@ func _run() -> void:
 	land.pass_time(posmod(8 * 60 - int(ValleyPlaces.hour(v) * 60.0), 1440))      # code: the next morning
 	await p.frames(60)
 	_wind()
+	# HARNESS (cloud WE): the hollow's deer are Ser Aldric's, and since the hunt tells the law a man without a licence is wanted for them before
+	# noon and sells nothing in the village. This one hunts with leave; the poacher's day is test_we_poaching_e2e's.
+	ValleyHuntingLaw.of(v).page(v, v.local_slot)["licence_until"] = ValleyPlaces.today(v) + 30
 	_gate("HJ0", h != null and land.hunt != null and absf(ValleyPlaces.hour(v) - 8.0) < 1.0, "New Journey, a morning, the hunt at hand", p.clock_str())
+
+	# HARNESS: he hunts here with the clerk's licence. Stag Hollow is a kept ground: without one the watch takes him in for the second deer
+	# before the day is out (cloud WE, test_we_poaching_e2e), and the rows below are of the hunt and not of the law.
+	var hl := ValleyHuntingLaw.of(v)
+	hl.page(v, v.local_slot)["licence_until"] = ValleyPlaces.today(v) + 30
 
 	# The one way in.
 	await _use("hunt")

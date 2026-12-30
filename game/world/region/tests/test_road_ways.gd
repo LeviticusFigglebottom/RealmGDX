@@ -2,7 +2,7 @@ extends SceneTree
 ## Cloud W: the open country's towns are as far apart as its roads are long, and the road post's hours are the hours of that ground (RoadWays).
 ##   RW1  by hand: the shorter of two ways, a road that ends in a field joins nothing, no road at all counts as a winding path
 ##   RW2  three countries as they are planned: every two towns, both ways the same, never under the straight line, by the roads
-##   RW3  the hours follow the ground, the horse, the gait and the length of the day; ten hours in the saddle are not one at the post
+##   RW3  the hours follow the ground, the horse, the gait and the length of the day; a ride of hours in the saddle is not one hour at the post (FC's took ten on the old horse; since hers trots 6.4 m/s the post says 8)
 ##   RW4  planted: a road shorter than the line between its ends is caught; without its roads a country is all winding paths
 ##   godot --headless --path game --script res://world/region/tests/test_road_ways.gd
 const Planner := preload("res://world/region/region_planner.gd")
@@ -70,7 +70,7 @@ func _run() -> void:
 			short[x][(short[x] as Dictionary).keys()[0]] = 10.0
 			_ok(paths and not faults(plan, short).is_empty(), "RW4 planted: a way shorter than the straight line is caught; with no roads every way is a winding path")
 	var ride := RoadWays.hours(3840.0, true, 1.0, 30.0)
-	_ok(ride >= 10.0 and ride <= 14.0, "RW3 3840 m, ten hours in one's own saddle, are no single hour at the post", "%.1f h" % ride)
+	_ok(ride >= 6.0 and ride <= 10.0, "RW3 3840 m, some hours in one's own saddle, are no single hour at the post", "%.1f h" % ride)
 	_ok(RoadWays.hours(3840.0, false, 1.0, 30.0) > ride and RoadWays.hours(1920.0, true, 1.0, 30.0) < ride and RoadWays.hours(3840.0, true, 1.0, 60.0) < ride
 		and RoadWays.hours(3840.0, true, 1.2, 30.0) < ride and RoadWays.hours(1.0, true, 1.0, 30.0) == 0.5, "RW3 longer on foot; shorter for half the way, on a longer day, at a better gait")
 	print("ROAD WAYS: %d failed" % _bad)

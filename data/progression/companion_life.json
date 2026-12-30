@@ -287,7 +287,7 @@
   "repeat_all": "Your companions",
   "strained_toast": "%s is close to leaving you.",
   "walked_out_toast": "%s leaves your company.",
-  "dismissed_line": "%s nods once and walks off toward town.",
+  "dismissed_line": "%s nods once and sets off home.",
   "fallen_toast": "%s is dead. They will not rise again.",
   "grief": [
     "%s kneels by the body a moment, then rises without a word.",

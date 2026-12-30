@@ -5,7 +5,10 @@ extends SceneTree
 ##   HO2  the free goal line at home names that village and the compass has its place; no goal breaks off in the middle of a sentence
 ##   HO3  the board's card has a notice from a village among its five; clicked, the journal, the goal and the compass lead there
 ##   HO4  on the road and in the village the free goal line knows where he is
-##   HO5  whoever the notice names is met there and speaks of it
+##   HO4c on the road to the village that called, neither line nor compass turns to one that lies nearer (seed 2 has such places)
+##   HO4b in the village the line names one person, the compass leads there, and they begin of themselves; the counters have heard of it
+##   HO4d the card of a house whose keeper has a part in it has a row to speak with them, not about the shop
+##   HO5  met again they do not say the same piece twice; the row to ask is there when there is something new
 ##   HO6  a day later another notice; a small errand taken is done by a word to somebody of a village, paid once, and saved (F5, F9)
 ##   HO7  whoever a notice calls missing is cast for nothing and asks for nobody (planted: without the rule the first one is)
 ##   HO8  0 SCRIPT ERROR
@@ -117,6 +120,25 @@ func _all() -> void:
 	var who := String(HamletBook.goal(run)["who"])
 	var rec: Dictionary = ValleyHamlets.town(p.v, String(run["id"])).rec
 	var arr := Vector3(rec["arrival"].x, 0.0, rec["arrival"].y)
+	# from home to that village and round about: wherever another one lies nearer, the line and the compass keep to the one that called
+	var hero: Node3D = p.v.player_actor
+	var stood := hero.global_position
+	var others := 0
+	var turned: Array = []
+	var way: Vector2 = rec["pos"]
+	for k in range(4, 10):
+		for side: float in [-0.6, -0.4, -0.2, 0.0, 0.2, 0.4, 0.6]:
+			var q := way * float(k) / 10.0 + way.orthogonal() * side
+			if q.length() < ValleyHamlets.HOME_M or q.length() > way.length() or q.distance_to(way) < 200.0:
+				continue
+			hero.global_position = Vector3(q.x, stood.y, q.y)
+			others += int(String(ValleyHamlets._by_nearness(p.v, q)[0].rec["hamlet_id"]) != String(run["id"]))
+			var says := ValleyHamlets.free_goal(p.v)
+			var to := ValleyHamlets.free_point(p.v, says)
+			if not says.contains(village) or Vector2(to.x, to.z).distance_to(way) > float(rec["radius"]):
+				turned.append("(%.0f, %.0f) %s" % [q.x, q.y, says])
+	hero.global_position = stood
+	_gate("HO4c", turned.is_empty(), "%s keeps the line on the road, also at the %d places where another is nearer" % [village, others], "%d turned: %s" % [turned.size(), str(turned.slice(0, 3))])
 	await p.travel(arr * 0.6, 20.0, 400.0)
 	var road := ValleyHamlets.free_goal(p.v)
 	var road_at := ValleyHamlets.free_point(p.v, road)
@@ -125,15 +147,62 @@ func _all() -> void:
 	var here := ValleyHamlets.free_goal(p.v)
 	var here_at := ValleyHamlets.free_point(p.v, here)
 	var leads_in: bool = Vector2(road_at.x, road_at.z).distance_to(rec["pos"]) < float(rec["radius"])
-	_gate("HO4", leads_in and road_at.is_finite() and here_at.is_finite() and road_at != here_at and road != "" and road != free and here.contains(village) and here != road, "on the road: %s  In the village: %s" % [road, here])
+	var him := ValleyHamlets.agent(p.v, String(run["people"][HamletBook.first_of(run)]["key"]))      # (of an evening he may well stand in the very middle)
+	var by_him: bool = him == null or not him.drawn or him.phase == SettlementCrowd.PH_INDOORS or Vector2(him.pos.x - here_at.x, him.pos.z - here_at.z).length() < 2.0
+	_gate("HO4", leads_in and road_at.is_finite() and here_at.is_finite() and by_him and road != "" and road != free and here.contains(village) and here != road, "on the road: %s  In the village: %s" % [road, here], "leads in %s, on the road to %s, there to %s (in '%s'), before '%s', at %.1f h, he: %s" % [leads_in, str(road_at), str(here_at), p.hamlets()._in, free, WildEncounters.hour_of(p.v), _of(run)])
 	await p.to_daytime(8.5, 16.0)
+	# the compass there: to the one the line names, who begins of themselves, with no row to press first
+	var first := HamletBook.first_of(run)
+	var begins := ""
+	var line := ValleyHamlets.free_goal(p.v)
+	run["marks"] = (run["marks"] as Array).filter(func(m: String) -> bool: return m == "notice" or m == "rich" or m == "poor")
+	if await p.talk_with(String(run["people"][first]["key"])):
+		for l: Dictionary in SettlementTalk.of(p.v).last_response.get("lines", []):
+			if String(l.get("kind", "")) == "deed":
+				begins += String(l["text"])
+	await _leave()
+	var counter: Array = TownHamlet.new().about_more(null, p.v, "s" + String(run["sid"]))
+	_gate("HO4b", begins != "" and HamletBook.has(run, "met_" + first) and line.contains(String(HamletBook.args(run)[first])) and counter == [HamletBook.hint(run)],
+		"'%s' There the first word is theirs: %s" % [line, begins.left(150)], str(counter))
+	await _card(run)
+	if "arrive" in OS.get_cmdline_user_args():          # by hand: only as far as the first word there
+		return
 	await p.travel(ValleyHamlets.person_pos(p.v, run, who), 5.0, 120.0)
 	var met: bool = await p.talk_with(String(run["people"][who]["key"]))
-	var told: String = await p.say(ValleyHamlets.ASK + String(run["hid"])) if met else ""
+	var again: String = str(SettlementTalk.of(p.v).last_response.get("lines", []))
+	var row: bool = p.rows().has(ValleyHamlets.ASK + String(run["hid"]))
 	await _leave()
-	_gate("HO5", met and told != "" and HamletBook.has(run, "met_" + who), "%s, in %s: %s" % [run["people"][who]["name"], village, told.left(160)])
+	_gate("HO5", met and not again.contains(begins.left(60)) and row == HamletBook.has_news(run, who) and HamletBook.has(run, "met_" + who), "%s, in %s, has said it once and does not say it again" % [run["people"][who]["name"], village], "%s | %s %s" % [again, row, HamletBook.has_news(run, who)])
 	await _errand(b)
 	_missing()
+
+
+## The card of a house whose keeper has a part in it: a row to speak with them of it, which opens the talk (the keeper is put there by
+## hand: which of them keeps a house is the village's chance).
+func _card(run: Dictionary) -> void:
+	var tl := ValleyLife.of(p.v).provider("townlife") as TownLife
+	var x: Dictionary = run["people"][HamletBook.first_of(run)]
+	var biz: Dictionary = {}
+	for e: Dictionary in tl.towns(p.v):
+		if String(e["town"]["sid"]) == "s" + String(run["sid"]) and not (e["businesses"] as Array).is_empty():
+			biz = ((e["businesses"] as Array)[0] as Dictionary).duplicate()
+	var none := TownHamlet.part_of(p.v, biz.merged({"keeper": "Somebody Else"}, true)).is_empty()
+	biz["keeper"] = x["name"]
+	tl.open_card(p.v, biz)
+	await p.frames(10)
+	var id := "hamlet:" + String(x["key"])
+	var has: bool = p.card_ids().has(id)
+	await p.press_card(id)
+	await p.frames(10)
+	var talks: bool = SettlementTalk.of(p.v).is_open() and SettlementTalk.of(p.v).talking_key == String(x["key"])
+	await _leave()
+	_gate("HO4d", none and has and talks, "from the card of a house whose keeper has a part in it one speaks with them of it", "%s %s %s" % [none, has, talks])
+
+
+func _of(run: Dictionary) -> String:
+	var x: Dictionary = run["people"][HamletBook.first_of(run)]
+	var a := ValleyHamlets.agent(p.v, String(x["key"]))
+	return "%s hours %s; %s" % [x["name"], x["hours"], "not there" if a == null else "%s drawn %s at %s" % [a.phase, a.drawn, a.pos]]
 
 
 func _leave() -> void:

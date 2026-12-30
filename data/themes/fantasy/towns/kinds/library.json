@@ -46,7 +46,7 @@
    "hint": "Kings, wars and who betrayed whom. The town respects someone who knows its past.",
    "cost": 3,
    "once_per_day": true,
-   "effects": [{"buff": {"id": "lesson_history", "label": "Lesson: the realm's old wars and treaties", "hours": 120}}, {"fame": 1}, {"tire": 60.0}],
+   "effects": [{"skill": ["tactics", 400]}, {"buff": {"id": "lesson_history", "label": "Lesson: the realm's old wars and treaties", "hours": 120}}, {"fame": 1}, {"tire": 60.0}],
    "text": "Three hours with a chronicle as heavy as a door. You learn which of the old houses has a grudge older than the town."
   },
   {
@@ -55,7 +55,7 @@
    "hint": "The catalogue lists a bestiary nobody has seen in twenty years. Find it and the librarian will owe you; get lost and you'll miss supper.",
    "once_per_day": true,
    "chance": {"p": 0.35, "friend_bp": 30,
-    "win": [{"buff": {"id": "lesson_beasts", "label": "Lesson: the old bestiary's beasts and their weak places", "hours": 168}}, {"fame": 2}, {"friend": 6}, {"coin": 5}],
+    "win": [{"skill": ["scouting", 350]}, {"buff": {"id": "lesson_beasts", "label": "Lesson: the old bestiary's beasts and their weak places", "hours": 168}}, {"fame": 2}, {"friend": 6}, {"coin": 5}],
     "lose": [{"tire": 60.0}],
     "win_text": "Behind a row of tax rolls, wrapped in a shirt: the bestiary. The librarian actually smiles, and reads you the chapter on wyverns.",
     "lose_text": "Dust, mouse droppings, sixty volumes of tithe accounts. The bell rings and you have found nothing."}
@@ -101,7 +101,7 @@
    "cost": 24,
    "once_per_day": true,
    "chance": {"p": 0.65, "friend_bp": 20,
-    "win": [{"keep": "illuminated_copy"}, {"buff": {"id": "lesson_illuminated", "label": "Lesson: a fair copy, read slowly and remembered", "hours": 240}}, {"fame": 1}, {"tire": 120.0}],
+    "win": [{"skill": ["mysteries", 500]}, {"keep": "illuminated_copy"}, {"buff": {"id": "lesson_illuminated", "label": "Lesson: a fair copy, read slowly and remembered", "hours": 240}}, {"fame": 1}, {"tire": 120.0}],
     "lose": [{"keep": "spoiled_folio"}, {"friend": -1}, {"tire": 120.0}],
     "win_text": "Two days' work in an afternoon. The gold takes, the binding holds, and the librarian turns the pages with a clean cloth and says nothing, which is high praise.",
     "lose_text": "A breath at the wrong moment and the gold leaf lifts and folds. The capital looks like a squashed wasp. You keep the folio; nobody else would."}
@@ -145,7 +145,7 @@
   "hint": "For friends of the library: the books that are not in the catalogue.",
   "min_friend": 50,
   "once_per_day": true,
-  "effects": [{"buff": {"id": "lesson_lore", "label": "Lesson: the forbidden shelf's lore", "hours": 168}}, {"keep": "copied_secret"}, {"tire": 60.0}],
+  "effects": [{"skill": ["mysteries", 500]}, {"buff": {"id": "lesson_lore", "label": "Lesson: the forbidden shelf's lore", "hours": 168}}, {"keep": "copied_secret"}, {"tire": 60.0}],
   "text": "The key is on the librarian's own neck. \"You did not see these. Take notes. Small ones.\""
  },
  "wealth": [

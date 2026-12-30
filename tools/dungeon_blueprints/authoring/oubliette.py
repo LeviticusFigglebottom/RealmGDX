@@ -8,7 +8,7 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _db_kit import Kind  # noqa: E402
 
-k = Kind("oubliette", "a lord's gaol, to keep his enemies under his feet: cells off a grid of passages, and at the bottom the pit of forgetting",
+k = Kind("oubliette", "a lord, to keep his enemies under his feet: cells off a grid of passages, and at the bottom the pit of forgetting",
          {"gaolers": ["weapon_rack", "barrel"], "forgotten": ["bone_pile", "gaol_scratched_tally"], "vermin": ["bone_pile", "sack_pile"],
           "bandits": ["crate", "bedroll"]},
          age_add="rubble", fragile=["candles", "torch_sconce"], burnable=["straw_pile", "bedroll"], soakable=["straw_pile"])

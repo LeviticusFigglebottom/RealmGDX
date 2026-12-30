@@ -804,6 +804,7 @@ class _BuildState:
 		lot = ls
 		mats = pr.materials
 		host = InteriorHost.new(v, M4BiomeData.aliased_palette(p))
+		host.pieces = pl.get("pieces")
 		kit = M4StructureBuilder._M4Kit.new(host)
 		door_world_pos = o + Vector3i(ls.x / 2, 0, ls.z - 6)
 
@@ -821,6 +822,8 @@ class _BuildState:
 		var sz := vol.get_size()
 		if p.x < 0 or p.y < 0 or p.z < 0 or p.x >= sz.x or p.y >= sz.y or p.z >= sz.z:
 			return
+		if is_instance_valid(host.pieces):
+			host.pieces.note(p, vol.get_voxel(p.x, p.y, p.z), id)
 		vol.set_voxel(p.x, p.y, p.z, id)
 
 	func put_g(lx: int, ly: int, lz: int, group: StringName, idx := -1) -> void:
@@ -1301,6 +1304,7 @@ static func _build_two_storey_shell(st: _BuildState, x0: int, x1: int, z0: int, 
 
 
 static func _counter(st: _BuildState, lx: int, fy: int, lz: int, w: int, d: int, top_h := 12) -> void:
+	st.host.open(&"_counter")
 	var tg: StringName = st.mats.timber
 	var pg: StringName = st.mats.plank
 	for y in range(0, top_h):
@@ -1311,9 +1315,11 @@ static func _counter(st: _BuildState, lx: int, fy: int, lz: int, w: int, d: int,
 				if top or wall:
 					var grp := pg if (y == top_h - 1 and not (dx == 0 or dx == w - 1 or dz == 0 or dz == d - 1)) else tg
 					st.put_g(lx + dx, fy + y, lz + dz, grp, -1)
+	st.host.close()
 
 
 static func _pallet_bed(st: _BuildState, lx: int, fy: int, lz: int, along_x := true, rich := false) -> void:
+	st.host.open(&"_pallet_bed")
 	var frame_g: StringName = st.mats.timber
 	var mat_g: StringName = &"rug" if rich else &"quilt"
 	var pil_g: StringName = &"linen"
@@ -1330,14 +1336,17 @@ static func _pallet_bed(st: _BuildState, lx: int, fy: int, lz: int, along_x := t
 		st.fill_timber_box(Vector3i(lx, fy, lz), Vector3i(lx + 8, fy + 2, lz + 15), false, frame_g)
 		st.fill_box_g(Vector3i(lx + 1, fy + 3, lz + 1), Vector3i(lx + 7, fy + 4, lz + 14), mat_g, 0 if rich else 1)
 		st.fill_box_g(Vector3i(lx + 1, fy + 4, lz + 1), Vector3i(lx + 7, fy + 5, lz + 4), pil_g, 0)
+	st.host.close()
 
 
 static func _interior_hearth(st: _BuildState, lx: int, fy: int, lz: int, facing: Vector3i, top_h := 34, half_w := 5) -> void:
+	st.host.open(&"_interior_hearth")
 	var sg: StringName = st.mats.hearth_stone
 	var tg: StringName = st.mats.timber
 	var r := Vector3i(facing.z, 0, -facing.x)
 	var base := st.wp(lx, fy, lz)
 	var at := func(u: int, y: int, d: int) -> Vector3i:
+		st.host.close()
 		return base + r * u + Vector3i(0, y, 0) + facing * d
 	for y in range(-1, top_h):
 		for d in range(0, 6):
@@ -1359,6 +1368,7 @@ static func _interior_hearth(st: _BuildState, lx: int, fy: int, lz: int, facing:
 			if absi(u) <= half_w - 3 and d == 3 and h > 0.3:
 				st.put_w(at.call(u, 1, d), st.pal.groups[&"ember"][0 if h > 0.6 else 1])
 	st.add_light(Vector3(at.call(0, 6, 4)), &"FIRE", 1.7, 6.5)
+	st.host.close()
 
 
 static func _ceiling_lantern(st: _BuildState, lx: int, ceil_y: int, lz: int, floor_y: int) -> void:
@@ -1409,6 +1419,7 @@ static func _wall_window(st: _BuildState, cx: int, y0: int, y1: int, z0: int, z1
 
 
 static func _wall_shelf(st: _BuildState, lx: int, fy: int, lz: int, w: int, h := 24, items_ovr: Array = []) -> void:
+	st.host.open(&"_wall_shelf")
 	var tg: StringName = st.mats.timber
 	var pg: StringName = st.mats.plank
 	for y in range(0, h):
@@ -1426,9 +1437,11 @@ static func _wall_shelf(st: _BuildState, lx: int, fy: int, lz: int, w: int, h :=
 		for dx in range(2, w - 3, 4):
 			var ig: StringName = items[posmod(int(st.plan.seed) + dx + sy, items.size())]
 			st.fill_box_g(Vector3i(lx + dx, fy + sy, lz + 1), Vector3i(lx + dx + 2, fy + sy + 3, lz + 3), ig, 0)
+	st.host.close()
 
 
 static func _floor_rug(st: _BuildState, lx: int, fy: int, lz: int, w: int, d: int, primary := 0) -> void:
+	st.host.open(&"_floor_rug")
 	var rg: Array = st.pal.groups[&"rug"]
 	for dz in range(0, d):
 		for dx in range(0, w):
@@ -1436,6 +1449,7 @@ static func _floor_rug(st: _BuildState, lx: int, fy: int, lz: int, w: int, d: in
 			var pat := posmod(dx + dz, 4) == 0 and dx > 1 and dx < w - 2 and dz > 1 and dz < d - 2
 			var idx := 2 if edge else (1 if pat else primary)
 			st.put_w(st.wp(lx + dx, fy - 1, lz + dz), rg[idx % rg.size()])
+	st.host.close()
 
 
 static func _wall_torch(st: _BuildState, lx: int, ly: int, lz: int, out_z := 1) -> void:

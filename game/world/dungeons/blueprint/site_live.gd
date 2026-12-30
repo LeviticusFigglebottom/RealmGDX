@@ -207,10 +207,25 @@ static func use(plan: Dictionary, p: Dictionary, action: String, puzzle_state: D
 	return out
 
 
-## Where what riddle `pz` needs is to be looked for: the room by its name.
+## Where what riddle `pz` needs is to be looked for: the room by its name (and relative level when on another floor).
 static func elsewhere(plan: Dictionary, pz: Dictionary, rid: String) -> String:
 	var name := SiteDungeonStory.room_label(plan, rid)
+	var here_lvl := _room_level(plan, String(pz.get("room", "")))
+	var there_lvl := _room_level(plan, rid)
+	if here_lvl >= 0 and there_lvl >= 0 and there_lvl != here_lvl:
+		name = SitePuzzles.line("puzzle.far.below" if there_lvl > here_lvl else "puzzle.far.above", {room = name})
 	return SitePuzzles.line("puzzle.far.key" if String(pz.model) == "lock" else "puzzle.far.elsewhere", {room = name})
+
+
+static func _room_level(plan: Dictionary, rid: String) -> int:
+	if rid == "":
+		return -1
+	var levels: Array = plan.get("levels", [])
+	for i in levels.size():
+		var L_v: Variant = levels[i]
+		if L_v is Dictionary and ((L_v as Dictionary).get("rooms", {}) as Dictionary).has(rid):
+			return i
+	return -1
 
 
 static func _told_line(plan: Dictionary, pz: Dictionary, rid: String) -> String:

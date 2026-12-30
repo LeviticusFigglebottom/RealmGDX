@@ -24,6 +24,7 @@ const KEY := 0x0CC
 ## `b`: SiteDungeonBuilder.build_level(p, level). `reach`: the walk flood (volume-local stand cells).
 ## Returns {ok, occupants [{id, pack_key, species, role, boss, room_id, cell, yaw}], moved [{pack_key, to}] (bodies
 ## spilled to a neighbouring room), trimmed [body ids a tight level had no stand for; every pack keeps one], errors,
+## spared (bodies left out of a full pack of the heaviest: DelveNumbers.crowd),
 ## layout_hash}. `cell` is volume-local, like the flood.
 static func plan(p: Dictionary, level: int, b: Dictionary, reach: Dictionary) -> Dictionary:
 	var out := {ok = false, occupants = [], moved = [], trimmed = [], errors = [], layout_hash = ""}
@@ -54,6 +55,7 @@ static func plan(p: Dictionary, level: int, b: Dictionary, reach: Dictionary) ->
 	var R := SiteRng.new(int(p.get("seed", 0)), KEY).fork(level)
 	var placed: Array[Vector3] = []
 	var occ: Array = []
+	var spared := 0
 	for pi in packs.size():
 		var pk: Dictionary = packs[pi]
 		var pr := R.fork(pi)
@@ -101,12 +103,16 @@ static func plan(p: Dictionary, level: int, b: Dictionary, reach: Dictionary) ->
 				cell = _seat(pool, rooms[rid], origin, placed, cell)
 			got += 1
 			placed.append(Vector3(cell))
+			if bi >= DelveNumbers.crowd(pk, int(p.get("tier", 1))):
+				spared += 1                          # (his stand is kept, so everybody else stands where he stood before)
+				continue
 			occ.append({id = "%s#%d" % [key, bi], pack_key = key, species = String(bodies[bi]), role = String(pk.get("role", "")),
 				boss = String(pk.get("role", "")) == "boss" and bi == 0, room_id = at, cell = cell,
 				yaw = snappedf(lerpf(-PI, PI, pr.f()), 0.0001)})
 		if got == 0:
 			(out.errors as Array).append("unplaced:%s" % key)
 	out.occupants = occ
+	out["spared"] = spared
 	out.layout_hash = layout_hash(occ)
 	out.ok = (out.errors as Array).is_empty() and (packs.is_empty() or not occ.is_empty())
 	return out

@@ -111,6 +111,11 @@ static func stands(session: Object, t := -1) -> bool:
 	return t >= int(c["at"]) and t < int(c["until"]) if t >= 0 else now_of(session) < int(c["until"])      # (the Chronicle's tick lags the clock on the wall)
 
 
+## The town the curfew was proclaimed for: a country settlement's id, 0 the home valley's (and every older save's).
+static func town_of(session: Object) -> int:
+	return int((state(session).get("curfew", {}) as Dictionary).get("sid", 0))
+
+
 ## Whether the minute `t` is one of its nights' hours and the hour of grace is over.
 static func in_hours(session: Object, t: int) -> bool:
 	var c: Dictionary = state(session).get("curfew", {})
@@ -122,7 +127,8 @@ static func in_hours(session: Object, t: int) -> bool:
 
 ## One look at the town's troubles (`reasons`: TownPressure tokens): lifts a curfew that has run, proclaims one that is due.
 ## Returns {event: "proclaimed" | "lifted", text, title} or {}.
-static func step_curfew(session: Object, reasons: Array, now: int) -> Dictionary:
+## `sid`: the town whose troubles they are (0: the home valley's).
+static func step_curfew(session: Object, reasons: Array, now: int, sid := 0) -> Dictionary:
 	if not bool(cfg("curfew", "enabled", true)):
 		return {}
 	var st := state(session)
@@ -145,6 +151,8 @@ static func step_curfew(session: Object, reasons: Array, now: int) -> Dictionary
 	var first_morning := (now / DAY + (0 if h < until_hour() else 1)) * DAY + until_hour() * 60
 	var until := first_morning + (nights - 1) * DAY
 	st["curfew"] = {"reason": why, "at": now, "until": until}
+	if sid != 0:
+		st["curfew"]["sid"] = sid
 	return {"event": "proclaimed", "title": word("procl_title"), "text": proclamation(session)}
 
 

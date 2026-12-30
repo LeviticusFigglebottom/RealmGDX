@@ -20,7 +20,15 @@ const KIND := "life"
 
 var _providers: Dictionary = {}   # name -> Object
 var _order: Array[String] = []
+var _tick_list: Array[Object] = []
+var _cand_names: Array[String] = []
+var _cand_list: Array[Object] = []
+var _room_names: Array[String] = []
+var _room_list: Array[Object] = []
 var _passing_text := ""
+var _quiet_last_pos := Vector3.INF
+var _quiet_world_id := 0
+var _quiet_places_n := -1
 var quiet := RoadQuiet.new()      # cloud Y (G137): the road's everyday life does not ask at every step
 
 
@@ -67,8 +75,10 @@ func register_all(_lv: Node) -> void:
 	add_provider("realm_laws", RealmLawLife.new())  # cloud U laws: the laws' page, the watch at curfew (game/world/realm/realm_law_life.gd)
 	add_provider("roadlife", RoadLife.new())  # cloud U part 1: everyday traffic on every road (game/world/roadlife/)
 	add_provider("rumours", ValleyRumours.new())  # cloud U parts 4/5: rumours that lead somewhere, signposts, the map's knowledge (game/world/rumours)
+	add_provider("shelter", ValleyShelter.new())  # cloud WE: a roof as a reason to stop, and who else is under it (scenes/valley/we)
 	add_provider("skill_book", ValleySkillBookLife.new())  # cloud SK: skill trees, learning by doing, choices by the fire (game/scenes/valley/sk)
 	add_provider("skills", ValleySkillsLife.new())  # B2 skills: felt perks, skill toasts, forge trade, the drill-master
+	add_provider("schools", ValleySchools.new())  # cloud SK: who teaches in the country's places, and the drill he does before them (game/scenes/valley/sk/valley_schools.gd)
 	add_provider("teachers", ValleyTeachers.new())  # cloud SK: lessons in a skill from the people of the town, and books that teach (game/scenes/valley/sk/valley_teachers.gd)
 	add_provider("town_sights", ValleyTownSights.new())  # cloud PR: what the square holds because of the world it lies in, and its one custom (game/world/townlife/town_sights.gd)
 	add_provider("stealth", ValleyStealth.new())  # cloud X stealth: seen or not, and the eye on the HUD (x/valley_stealth.gd)
@@ -85,9 +95,41 @@ func register_all(_lv: Node) -> void:
 func add_provider(name: String, p: Object) -> void:
 	if p == null or name == "":
 		return
-	if not _providers.has(name) and ThemeTown.runs("life:" + name):   # B5: a theme's own town runs the systems it names
+	var existed := _providers.has(name)
+	if not existed and ThemeTown.runs("life:" + name):   # B5: a theme's own town runs the systems it names
 		_order.append(name)
 	_providers[name] = p
+	if existed:
+		_rebuild_provider_lists()
+	elif ThemeTown.runs("life:" + name):
+		if p.has_method(&"on_valley_tick"):
+			_tick_list.append(p)
+		if p.has_method(&"interact_candidates"):
+			_cand_names.append(name)
+			_cand_list.append(p)
+		if p.has_method(&"holds_player"):
+			_room_names.append(name)
+			_room_list.append(p)
+
+
+func _rebuild_provider_lists() -> void:
+	_tick_list.clear()
+	_cand_names.clear()
+	_cand_list.clear()
+	_room_names.clear()
+	_room_list.clear()
+	for n: String in _order:
+		var p: Object = _providers[n]
+		if p == null:
+			continue
+		if p.has_method(&"on_valley_tick"):
+			_tick_list.append(p)
+		if p.has_method(&"interact_candidates"):
+			_cand_names.append(n)
+			_cand_list.append(p)
+		if p.has_method(&"holds_player"):
+			_room_names.append(n)
+			_room_list.append(p)
 
 
 func provider(name: String) -> Object:
@@ -100,26 +142,33 @@ func provider_names() -> Array[String]:
 
 ## The provider whose own closed room `pos` is in ("" for none): the street above it is out of reach there.
 func room_of(lv: Node, pos: Vector3) -> String:
-	for n: String in _order:
-		var p: Object = _providers[n]
-		if p != null and p.has_method(&"holds_player") and bool(p.call(&"holds_player", lv, pos)):
-			return n
+	for i in _room_list.size():
+		if bool(_room_list[i].call(&"holds_player", lv, pos)):
+			return _room_names[i]
 	return ""
 
 
 func candidates(lv: Node, pos: Vector3, fwd: Vector3) -> Array:
 	var out: Array = []
 	var only := room_of(lv, pos)
-	for n: String in ([only] as Array[String] if only != "" else _order):
-		var p: Object = _providers[n]
-		if p == null or not p.has_method(&"interact_candidates"):
-			continue
-		for c: Variant in p.call(&"interact_candidates", lv, pos, fwd):
-			if c is Dictionary:
-				var d: Dictionary = c
-				d["kind"] = KIND
-				d["provider"] = n
-				out.append(d)
+	if only != "":
+		var p: Object = _providers.get(only, null)
+		if p != null and p.has_method(&"interact_candidates"):
+			for c: Variant in p.call(&"interact_candidates", lv, pos, fwd):
+				if c is Dictionary:
+					var d: Dictionary = c
+					d["kind"] = KIND
+					d["provider"] = only
+					out.append(d)
+	else:
+		for i in _cand_list.size():
+			var n := _cand_names[i]
+			for c: Variant in _cand_list[i].call(&"interact_candidates", lv, pos, fwd):
+				if c is Dictionary:
+					var d: Dictionary = c
+					d["kind"] = KIND
+					d["provider"] = n
+					out.append(d)
 	return quiet.filter(out, pos)
 
 
@@ -156,17 +205,26 @@ func _passing(lv: Node, text: String) -> bool:
 func tick(lv: Node, dt: float) -> void:
 	var a := lv.get(&"player_actor") as Node3D
 	if a != null and is_instance_valid(a):
-		quiet.tick(a.global_position, dt)
-		var ms := WildEncounters.town_edges_m(lv, a.global_position)
-		var wild := provider("wild") as WildEncounters
-		var places := provider("places") as ValleyPlaces
-		if wild != null and places != null and WildEncounters.is_country(lv):
-			ms.append_array(wild.place_edges_m(lv, places, a.global_position))
-		quiet.ahead(ms)
+		var pos := a.global_position
+		quiet.tick(pos, dt)
+		var w: Variant = lv.get(&"world")
+		var wid := (w as Object).get_instance_id() if w is Object and is_instance_valid(w) else 0
+		var wild := _providers.get("wild", null) as WildEncounters
+		var places := _providers.get("places", null) as ValleyPlaces
+		var country := wild != null and places != null and WildEncounters.is_country(lv)
+		var pn := places.plan_list.size() if country else 0
+		var dx := pos.x - _quiet_last_pos.x
+		var dz := pos.z - _quiet_last_pos.z
+		if not _quiet_last_pos.is_finite() or wid != _quiet_world_id or pn != _quiet_places_n or dx * dx + dz * dz > 0.0004 or (country and wild._by_road.size() < pn):
+			_quiet_last_pos = pos
+			_quiet_world_id = wid
+			_quiet_places_n = pn
+			var ms := WildEncounters.town_edges_m(lv, pos)
+			if country:
+				ms.append_array(wild.place_edges_m(lv, places, pos))
+			quiet.ahead(ms)
 		var hud: Variant = lv.get(&"hud")
 		if hud is ValleyHUD and (hud as ValleyHUD).is_prompt_visible():
 			quiet.heard(_passing(lv, (hud as ValleyHUD).prompt_text()))
-	for n: String in _order:
-		var p: Object = _providers[n]
-		if p != null and p.has_method(&"on_valley_tick"):
-			p.call(&"on_valley_tick", lv, dt)
+	for p: Object in _tick_list:
+		p.call(&"on_valley_tick", lv, dt)

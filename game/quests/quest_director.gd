@@ -423,6 +423,7 @@ func _resolve_notice_stage(sit_kind: String, preferred_stage: String) -> String:
 ## `ctx`: world_context(), when one is at hand (a caller that syncs place by place builds it once).
 func sync(chronicle: Object, quest_log: _PlayerQuestLog = null, settlement_id: int = 0, ctx: Dictionary = {}) -> Dictionary:
 	bind_world_seed(chronicle)
+	sync_rounds += 1
 	var view: Object = chronicle.view()
 	var tick: int = int(chronicle.get_tick())
 	_last_sync_tick = tick
@@ -440,119 +441,14 @@ func sync(chronicle: Object, quest_log: _PlayerQuestLog = null, settlement_id: i
 
 	# 1. Materialize / update all active Situations from view.get_active_situations()
 	for sit_v in active_sits:
-		if not (sit_v is Dictionary):
-			continue
-		var sit: Dictionary = sit_v
-		var sit_kind := String(sit.get("kind_token", ""))
-		if data.quest_kind_for_situation(sit_kind) == "":
-			continue
-		var sid := int(sit.get("id", 0))
-		var qid := "q_%d" % sid
-		var existing_q: Dictionary = _quests.get(qid, {})
-		var is_new := existing_q.is_empty()
-		var prev_stage := String((existing_q.get("clock", {}) as Dictionary).get("stage", "")) if not is_new else ""
-		var q := materialize_situation(sit, ctx, tick)
-		if q.is_empty():
-			continue
-		if not is_new:
-			_preserve_stable_ticks(q, existing_q)
-		_quests[qid] = q
-		_situation_index[sid] = qid
-		if is_new:
-			newly_materialized.append(qid)
-		var new_stage := String((q.get("clock", {}) as Dictionary).get("stage", ""))
-		var stage_changed := (not is_new) and (not prev_stage.is_empty()) and (new_stage != prev_stage)
-		if stage_changed:
-			stage_escalations.append({"quest_id": qid, "from": prev_stage, "to": new_stage})
-		if quest_log != null:
-			for slot_id: int in quest_log.slot_ids():
-				quest_log.update_active_quest_snapshot(slot_id, q)
-				if stage_changed and notice_feed != null:
-					var ent := quest_log.get_entry(slot_id, qid)
-					if not ent.is_empty() and String(ent.get("status", "")) == "active":
-						emit_quest_notice(slot_id, "stage_escalated", q, tick, {"stage": new_stage})
+		if sit_v is Dictionary:
+			_sync_one_active(sit_v as Dictionary, ctx, tick, quest_log, newly_materialized, stage_escalations)
 
 	# 2. Observe transitions to MOOT / RESOLVED / FAILED / CLOSED via view.get_all_situations()
 	if moot_sync_enabled:
 		for sit_v in all_sits:
-			if not (sit_v is Dictionary):
-				continue
-			var sit: Dictionary = sit_v
-			var sit_kind := String(sit.get("kind_token", ""))
-			if data.quest_kind_for_situation(sit_kind) == "":
-				continue
-			var state_tok := String(sit.get("state_token", "open"))
-			if state_tok == "open":
-				continue
-			var sid := int(sit.get("id", 0))
-			var qid := "q_%d" % sid
-			var existing_q: Dictionary = _quests.get(qid, {})
-			var prev_state := String(existing_q.get("state", "")) if not existing_q.is_empty() else ""
-			if skip_settled_closed and prev_state != "" and prev_state != "active" and prev_state == state_tok:
-				continue
-			if existing_q.is_empty() and _is_old_history(sit, tick):
-				continue
-			var q := materialize_situation(sit, ctx, tick)
-			if q.is_empty():
-				continue
-			if not existing_q.is_empty():
-				_preserve_stable_ticks(q, existing_q)
-			var close_ev := int(sit.get("close_event", 0))
-			var head_ev := close_ev if close_ev != 0 else int(sit.get("event", 0))
-			var why_chain: Array = view.why(head_ev) if head_ev != 0 else sit.get("why", [])
-			var why_events: Array = view.why_events(head_ev) if head_ev != 0 else []
-			var is_worldline: bool = bool(view.worldline(head_ev)) if head_ev != 0 else bool(sit.get("player_linked", false))
-			q["why"] = _copy_str_array(why_chain)
-			q["why_events"] = why_events
-			q["player_linked"] = is_worldline
-			var cause_summary := _extract_cause_summary(why_chain, state_tok, sit_kind, String(q.get("settlement_name", "")))
-			q["moot_cause"] = cause_summary if state_tok == "moot" else ""
-			q["close_cause"] = cause_summary
-
-			# Authoritative invariant closed_tick: never drift forward across subsequent sync() calls!
-			var closed_tick := tick
-			if prev_state != "" and prev_state != "active" and int(existing_q.get("closed_tick", -1)) >= 0:
-				closed_tick = int(existing_q["closed_tick"])
-			elif close_ev != 0 and not why_events.is_empty() and why_events[0] is Dictionary:
-				closed_tick = int((why_events[0] as Dictionary).get("tick", tick))
-			q["closed_tick"] = closed_tick
-
-			var resolver_slot := -1
-			var resolver_name := ""
-			if is_worldline and state_tok == "resolved":
-				var rinfo := _resolve_deed_actor_slot(chronicle, ctx, why_events)
-				resolver_slot = int(rinfo.get("slot", -1))
-				resolver_name = String(rinfo.get("name", ""))
-			q["resolved_by_slot"] = resolver_slot
-
-			_quests[qid] = q
-			_situation_index[sid] = qid
-
-			if prev_state == "active":
-				var surfaces: Dictionary = q.get("surfaces", {})
-				var surface_line := String(surfaces.get("giver_moot", "")) if state_tok == "moot" else String(surfaces.get("giver_thanks", ""))
-				var inferred_deed := String(SITUATION_DEFAULT_DEED.get(sit_kind, ""))
-				if state_tok == "moot":
-					newly_moot.append(qid)
-				elif state_tok == "resolved":
-					newly_resolved.append(qid)
-				else:
-					newly_failed.append(qid)
-				if quest_log != null:
-					var affected := quest_log.record_transition_for_subscribers(
-						qid, state_tok, closed_tick, cause_summary, surface_line, why_chain, is_worldline,
-						resolver_slot, resolver_name, shared_party_credit, String(surfaces.get("giver_moot", "")), inferred_deed
-					)
-					if notice_feed != null and quest_log.notice_feed != notice_feed:
-						for affected_slot: int in affected:
-							var ent := quest_log.get_entry(affected_slot, qid)
-							var est := String(ent.get("status", ""))
-							if est == "completed":
-								emit_quest_notice(affected_slot, "completed", q, closed_tick, {"deed_kind": inferred_deed, "text": surface_line})
-							elif est == "failed":
-								emit_quest_notice(affected_slot, "failed", q, closed_tick, {"text": cause_summary})
-							elif est == "moot":
-								emit_quest_notice(affected_slot, "moot", q, closed_tick, {"text": String(ent.get("moot_line", surface_line))})
+			if sit_v is Dictionary:
+				_sync_one_closed(chronicle, view, sit_v as Dictionary, ctx, tick, quest_log, newly_moot, newly_resolved, newly_failed)
 
 	return {
 		"active_count": get_quests_by_state("active").size(),
@@ -563,6 +459,224 @@ func sync(chronicle: Object, quest_log: _PlayerQuestLog = null, settlement_id: i
 		"newly_failed": newly_failed,
 		"stage_escalations": stage_escalations,
 	}
+
+
+var sync_rounds := 0                              # how often sync() has run
+static var planted_old_lists := false              # op_lint: static ok, a planted fault for test_quest_slice: a round keeps to the lists it began with
+
+## Prepares one world-wide incremental quest sync across frames (LivingClock._sync_quests): reads the situation lists and
+## world context once, including place==0 realm/caravan situations, so no frame dumps all situations at once.
+func sync_slice_begin(chronicle: Object) -> Dictionary:
+	bind_world_seed(chronicle)
+	var view: Object = chronicle.view()
+	var tick: int = int(chronicle.get_tick())
+	_last_sync_tick = tick
+	var active_sits: Array = view.get_active_situations(0)
+	var all_sits: Array = view.get_all_situations(0) if moot_sync_enabled else []
+	if active_sits.is_empty() and all_sits.is_empty():
+		return {}
+	return {
+		"view": view,
+		"tick": tick,
+		"ctx": _build_world_context(chronicle, view),
+		"active": active_sits,
+		"ai": 0,
+		"all": all_sits,
+		"ci": 0,
+		"at": _slice_stamp(chronicle),
+		"done": {},
+	}
+
+
+## What a slice's lists were read at. The realm moves on under a round of many frames (a deed, a journey, a night slept), and a
+## situation that closed meanwhile must not be worded as open again.
+func _slice_stamp(chronicle: Object) -> Array:
+	return [int(chronicle.get_tick()), int(chronicle.call(&"event_count")), sync_rounds]
+
+
+## Runs one bounded slice of a `sync_slice_begin` state; returns true when the whole round is complete.
+func sync_slice_step(chronicle: Object, quest_log: _PlayerQuestLog, state: Dictionary, budget_usec: int, max_items: int = 8) -> bool:
+	if state.is_empty():
+		return true
+	var us0 := Time.get_ticks_usec()
+	var at := _slice_stamp(chronicle)
+	if at != state["at"] and not planted_old_lists:
+		@warning_ignore("integer_division")
+		var new_day := int(at[0]) / 1440 != int((state["at"] as Array)[0]) / 1440
+		var done: Dictionary = {} if new_day else state["done"]      # another day: all of them again
+		var again := sync_slice_begin(chronicle)
+		if again.is_empty():
+			return true
+		state.assign(again)
+		state["done"] = done
+		return false                                                # (reading the lists is a frame's work)
+	var did: Dictionary = state["done"]
+	var view: Object = state["view"]
+	var tick: int = int(state["tick"])
+	var ctx: Dictionary = state["ctx"]
+	var active: Array = state["active"]
+	var all_sits: Array = state["all"]
+	var ai: int = int(state["ai"])
+	var ci: int = int(state["ci"])
+	var done_items := 0
+	var nm: Array[String] = []
+	var se: Array[Dictionary] = []
+	while ai < active.size():
+		var sv: Variant = active[ai]
+		ai += 1
+		if not (sv is Dictionary) or did.has("a%d" % int((sv as Dictionary).get("id", 0))):
+			continue
+		did["a%d" % int((sv as Dictionary).get("id", 0))] = true
+		if _sync_one_active(sv as Dictionary, ctx, tick, quest_log, nm, se):
+			done_items += 1
+			if done_items >= max_items or Time.get_ticks_usec() - us0 > budget_usec:
+				state["ai"] = ai
+				return false
+	state["ai"] = ai
+	var n_moot: Array[String] = []
+	var n_res: Array[String] = []
+	var n_fail: Array[String] = []
+	while ci < all_sits.size():
+		var sv: Variant = all_sits[ci]
+		ci += 1
+		if not (sv is Dictionary) or String((sv as Dictionary).get("state_token", "open")) == "open" or did.has("c%d" % int((sv as Dictionary).get("id", 0))):
+			continue
+		did["c%d" % int((sv as Dictionary).get("id", 0))] = true
+		if _sync_one_closed(chronicle, view, sv as Dictionary, ctx, tick, quest_log, n_moot, n_res, n_fail):
+			done_items += 1
+			if done_items >= max_items or Time.get_ticks_usec() - us0 > budget_usec:
+				state["ci"] = ci
+				return false
+	state["ci"] = ci
+	return true
+
+
+func _sync_one_active(
+	sit: Dictionary,
+	ctx: Dictionary,
+	tick: int,
+	quest_log: _PlayerQuestLog,
+	newly_materialized: Array[String],
+	stage_escalations: Array[Dictionary]
+) -> bool:
+	var sit_kind := String(sit.get("kind_token", ""))
+	if data.quest_kind_for_situation(sit_kind) == "":
+		return false
+	var sid := int(sit.get("id", 0))
+	var qid := "q_%d" % sid
+	var existing_q: Dictionary = _quests.get(qid, {})
+	var is_new := existing_q.is_empty()
+	var prev_stage := String((existing_q.get("clock", {}) as Dictionary).get("stage", "")) if not is_new else ""
+	var q := materialize_situation(sit, ctx, tick)
+	if q.is_empty():
+		return false
+	if not is_new:
+		_preserve_stable_ticks(q, existing_q)
+	_quests[qid] = q
+	_situation_index[sid] = qid
+	if is_new:
+		newly_materialized.append(qid)
+	var new_stage := String((q.get("clock", {}) as Dictionary).get("stage", ""))
+	var stage_changed := (not is_new) and (not prev_stage.is_empty()) and (new_stage != prev_stage)
+	if stage_changed:
+		stage_escalations.append({"quest_id": qid, "from": prev_stage, "to": new_stage})
+	if quest_log != null:
+		for slot_id: int in quest_log.slot_ids():
+			quest_log.update_active_quest_snapshot(slot_id, q)
+			if stage_changed and notice_feed != null:
+				var ent := quest_log.get_entry(slot_id, qid)
+				if not ent.is_empty() and String(ent.get("status", "")) == "active":
+					emit_quest_notice(slot_id, "stage_escalated", q, tick, {"stage": new_stage})
+	return true
+
+
+func _sync_one_closed(
+	chronicle: Object,
+	view: Object,
+	sit: Dictionary,
+	ctx: Dictionary,
+	tick: int,
+	quest_log: _PlayerQuestLog,
+	newly_moot: Array[String],
+	newly_resolved: Array[String],
+	newly_failed: Array[String]
+) -> bool:
+	var sit_kind := String(sit.get("kind_token", ""))
+	if data.quest_kind_for_situation(sit_kind) == "":
+		return false
+	var state_tok := String(sit.get("state_token", "open"))
+	if state_tok == "open":
+		return false
+	var sid := int(sit.get("id", 0))
+	var qid := "q_%d" % sid
+	var existing_q: Dictionary = _quests.get(qid, {})
+	var prev_state := String(existing_q.get("state", "")) if not existing_q.is_empty() else ""
+	if skip_settled_closed and prev_state != "" and prev_state != "active" and prev_state == state_tok:
+		return false
+	if existing_q.is_empty() and _is_old_history(sit, tick):
+		return false
+	var q := materialize_situation(sit, ctx, tick)
+	if q.is_empty():
+		return false
+	if not existing_q.is_empty():
+		_preserve_stable_ticks(q, existing_q)
+	var close_ev := int(sit.get("close_event", 0))
+	var head_ev := close_ev if close_ev != 0 else int(sit.get("event", 0))
+	var why_chain: Array = view.why(head_ev) if head_ev != 0 else sit.get("why", [])
+	var why_events: Array = view.why_events(head_ev) if head_ev != 0 else []
+	var is_worldline: bool = bool(view.worldline(head_ev)) if head_ev != 0 else bool(sit.get("player_linked", false))
+	q["why"] = _copy_str_array(why_chain)
+	q["why_events"] = why_events
+	q["player_linked"] = is_worldline
+	var cause_summary := _extract_cause_summary(why_chain, state_tok, sit_kind, String(q.get("settlement_name", "")))
+	q["moot_cause"] = cause_summary if state_tok == "moot" else ""
+	q["close_cause"] = cause_summary
+
+	# Authoritative invariant closed_tick: never drift forward across subsequent sync() calls!
+	var closed_tick := tick
+	if prev_state != "" and prev_state != "active" and int(existing_q.get("closed_tick", -1)) >= 0:
+		closed_tick = int(existing_q["closed_tick"])
+	elif close_ev != 0 and not why_events.is_empty() and why_events[0] is Dictionary:
+		closed_tick = int((why_events[0] as Dictionary).get("tick", tick))
+	q["closed_tick"] = closed_tick
+
+	var resolver_slot := -1
+	var resolver_name := ""
+	if is_worldline and state_tok == "resolved":
+		var rinfo := _resolve_deed_actor_slot(chronicle, ctx, why_events)
+		resolver_slot = int(rinfo.get("slot", -1))
+		resolver_name = String(rinfo.get("name", ""))
+	q["resolved_by_slot"] = resolver_slot
+
+	_quests[qid] = q
+	_situation_index[sid] = qid
+
+	if prev_state == "active":
+		var surfaces: Dictionary = q.get("surfaces", {})
+		var surface_line := String(surfaces.get("giver_moot", "")) if state_tok == "moot" else String(surfaces.get("giver_thanks", ""))
+		var inferred_deed := String(SITUATION_DEFAULT_DEED.get(sit_kind, ""))
+		if state_tok == "moot":
+			newly_moot.append(qid)
+		elif state_tok == "resolved":
+			newly_resolved.append(qid)
+		else:
+			newly_failed.append(qid)
+		if quest_log != null:
+			var affected := quest_log.record_transition_for_subscribers(
+				qid, state_tok, closed_tick, cause_summary, surface_line, why_chain, is_worldline,
+				resolver_slot, resolver_name, shared_party_credit, String(surfaces.get("giver_moot", "")), inferred_deed
+			)
+			if notice_feed != null and quest_log.notice_feed != notice_feed:
+				for affected_slot: int in affected:
+					var ent := quest_log.get_entry(affected_slot, qid)
+					var est := String(ent.get("status", ""))
+					if est == "completed":
+						emit_quest_notice(affected_slot, "completed", q, closed_tick, {"deed_kind": inferred_deed, "text": surface_line})
+					elif est == "failed":
+						emit_quest_notice(affected_slot, "failed", q, closed_tick, {"text": cause_summary})
+					elif est == "moot":
+						emit_quest_notice(affected_slot, "moot", q, closed_tick, {"text": String(ent.get("moot_line", surface_line))})
+	return true
 
 
 ## An affair the realm settled over a year ago, which no board here ever held and no player had a hand in, is history and not

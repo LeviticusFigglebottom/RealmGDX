@@ -14,11 +14,13 @@ const PART := "city"
 const _ThemeData = preload("res://themes/theme_data.gd")
 const _JourneyKnobs := preload("res://core/journey_knobs.gd")
 const DATA_SUB := "towns/city.json"
+const WALKERS_SUB := "towns/walkers.json"
 const LOOK_S := 0.5
 const SEASONS := ["spring", "summer", "autumn", "winter"]
 const NEAR_M := 150.0            # beyond the crowd's own LIVE_M: a town has its day before anybody in it is drawn
 
 static var _doc: Dictionary = {}
+static var _walk_words: Dictionary = {}
 
 var _wait := 0.0
 var _given: Dictionary = {}      # town index -> the key of the day it was given
@@ -29,8 +31,11 @@ var fire: CityFire = null        # the house in flames, when he is near one
 var _fire_town := -1
 var _fires: Dictionary = {}      # town index -> the building that burns there
 var _news: Dictionary = {}       # town index -> what its crier has (news)
+var _law: Dictionary = {}        # town index -> [from, until]: the curfew of the realm that holds it (law_bell)
 var _dead: Dictionary = {}       # town index -> whom a village has buried (dead_of)
+var _lost: Dictionary = {}       # town index -> [hour, whom nobody can meet] (lost_of)
 var _crowd_id := 0
+var _walk_day: Dictionary = {}   # town index -> the day its walkers were last asked for while it was far off
 var _held: Dictionary = {}       # "town|day|crises" -> whether its market is held (_give_village)
 var _last_min := -1.0
 var _rung: Dictionary = {}
@@ -63,6 +68,8 @@ func look(tl: TownLife, lv: Node) -> void:
 		_given.clear()
 		_ctx.clear()
 		_asked.clear()
+		_lost.clear()
+		_walk_day.clear()
 		_ctx_key = ""
 	var at := _where(lv)
 	if not at.is_finite():
@@ -71,8 +78,14 @@ func look(tl: TownLife, lv: Node) -> void:
 		fire.queue_free()                    # he has ridden away from it
 		fire = null
 	var day := day_index(TownLife.now_min(lv))
+	var ready := crowd.errands_ready()
+	var far_given := false                   # one far place a look: a day of the calendar and its context cost a few milliseconds
 	for tw: SettlementCrowd.Town in crowd.towns:
-		if not tw.live and at.distance_to(tw.rec["pos"]) - float(tw.rec.get("reach_m", 0.0)) > SettlementCrowd.LIVE_M + NEAR_M:
+		if not tw.live and at.distance_to(tw.rec["pos"]) - float(tw.rec.get("radius", 0.0)) > SettlementCrowd.LIVE_M + NEAR_M:
+			if ready and not far_given and int(_walk_day.get(tw.idx, -1)) != day and VillageDay.has_day(tw.rec):      # far off: but who of it is on the road today is to be met there
+				_walk_day[tw.idx] = day
+				far_given = true
+				_give_village(tl, lv, crowd, tw, day)
 			continue
 		if CityDay.has_day(tw.rec):
 			_give(tl, lv, crowd, tw, day)
@@ -119,7 +132,7 @@ static func sid_of(tw: SettlementCrowd.Town) -> String:
 
 func _give(tl: TownLife, lv: Node, crowd: SettlementCrowd, tw: SettlementCrowd.Town, day: int) -> void:
 	var sid := sid_of(tw)
-	var crises := tl.crises_at(lv, sid)
+	var crises := dared(lv, tw, tl.crises_at(lv, sid))
 	var plan_key := tl._towns_key_of(lv)
 	if plan_key != _ctx_key:
 		_ctx_key = plan_key
@@ -129,10 +142,13 @@ func _give(tl: TownLife, lv: Node, crowd: SettlementCrowd, tw: SettlementCrowd.T
 	if int(_asked.get(tw.idx, -1)) != hour:
 		_asked[tw.idx] = hour
 		_news[tw.idx] = news(lv, int(tw.rec.get("settlement_id", 0)))
+		_law[tw.idx] = law_bell(lv, int(tw.rec.get("settlement_id", 0)))
 	var cries: Array = _news[tw.idx]
 	var burning := burning_house(lv, tw, crises)
 	_see_fire(lv, crowd, tw, burning)
-	var key := "%d|%s|%s|%s" % [day, ",".join(PackedStringArray(crises)), "cry" if not cries.is_empty() else "", String(burning.get("id", ""))]
+	var lost := lost_of(lv, tw)
+	var bell: Array = _law.get(tw.idx, [-1, -1])
+	var key := "%d|%s|%s|%s|%s|%s" % [day, ",".join(PackedStringArray(crises)), "cry" if not cries.is_empty() else "", String(burning.get("id", "")), str(lost.keys()), str(bell)]
 	if _given.get(tw.idx, "") == key:
 		return
 	var ctx := {}
@@ -140,7 +156,30 @@ func _give(tl: TownLife, lv: Node, crowd: SettlementCrowd, tw: SettlementCrowd.T
 		_ctx[tw.idx] = CityDay.context(tw.rec, tw.cast, shops_of(tl, lv, sid), crowd.seed_val)
 		ctx = _ctx[tw.idx]
 	_given[tw.idx] = key
-	crowd.day_of_town(tw.idx, state(tl, lv, sid, day, crises).merged({"crier": not cries.is_empty(), "fire_at": String(burning.get("id", ""))}), ctx)
+	crowd.day_of_town(tw.idx, state(tl, lv, sid, day, crises).merged({"crier": not cries.is_empty(), "fire_at": String(burning.get("id", "")), "lost": lost, "lot": day,
+		"law_from": int(bell[0]), "law_until": int(bell[1])}), ctx)
+
+
+## The crises the people lay their day by: under a truce somebody bought at the siege lines they come out and the stalls are kept, as at home
+## (ValleySiegeLook), for the days it holds.
+static func dared(lv: Node, tw: SettlementCrowd.Town, crises: Array) -> Array:
+	if not crises.has("siege") or not ValleySiege.under_truce(lv.get(&"session"), int(tw.rec.get("settlement_id", 0))):
+		return crises
+	return crises.filter(func(c: Variant) -> bool: return String(c) != "siege")
+
+
+## The hours of the curfew that the realm of settlement `sid` keeps by law (RealmLawBook), [-1, -1] for none. RealmLawLife stops the player by it in
+## every town with a watch: the town's own people keep it as well.
+static func law_bell(lv: Node, sid: int) -> Array:
+	var s: Object = lv.get(&"session")
+	var b := RealmLawBook.of(s)
+	var ch: Variant = s.get(&"chronicle") if s != null else null
+	if b == null or sid == 0 or not (ch is Object) or ch == null:
+		return [-1, -1]
+	for t: Dictionary in (ch as Object).call(&"get_settlements"):
+		if int(t.get("id", 0)) == sid and int(t.get("owner", 0)) != 0 and b.stands("curfew", int(t["owner"])):
+			return [b.n_of("curfew", "from_hour", int(t["owner"])), b.n_of("curfew", "until_hour", int(t["owner"]))]
+	return [-1, -1]
 
 
 ## building id -> kind of business in it, as the town's cards have it.
@@ -187,20 +226,23 @@ func _give_village(tl: TownLife, lv: Node, crowd: SettlementCrowd, tw: Settlemen
 			absent.merge(of)
 	# Lane N, the villages by the hour (VillageDay): its season, its feast, and whom it has buried.
 	if not VillageDay.has_day(tw.rec):
-		var key0 := "%d|%d" % [day, absent.size()]
+		var lost0 := lost_of(lv, tw)
+		var key0 := "%d|%d|%s" % [day, absent.size(), str(lost0.keys())]
 		if _given.get(tw.idx, "") != key0:
 			_given[tw.idx] = key0
-			crowd.day_of_town(tw.idx, {"absent": absent})
+			crowd.day_of_town(tw.idx, {"absent": absent, "lost": lost0})
 		return
 	var sid := sid_of(tw)
-	var crises := tl.crises_at(lv, sid)
+	var crises := dared(lv, tw, tl.crises_at(lv, sid))
 	var hour := floori(TownLife.now_min(lv) / 60.0)
 	if int(_asked.get(tw.idx, -1)) != hour:
 		_asked[tw.idx] = hour
 		_news[tw.idx] = []
 		_dead[tw.idx] = dead_of(lv, int(tw.rec.get("settlement_id", 0)))
 	var dead: Array = _dead.get(tw.idx, [])
-	var key := "%d|%d|%s|%s" % [day, absent.size(), ",".join(PackedStringArray(crises)), str(dead)]
+	var lost := lost_of(lv, tw)
+	var ready := crowd.errands_ready()
+	var key := "%d|%s|%d|%s|%s|%s" % [day, ready, absent.size(), ",".join(PackedStringArray(crises)), str(dead), str(lost.keys())]
 	if _given.get(tw.idx, "") == key:
 		return
 	_given[tw.idx] = key
@@ -209,7 +251,17 @@ func _give_village(tl: TownLife, lv: Node, crowd: SettlementCrowd, tw: Settlemen
 	if tw.ctx.is_empty():
 		ctx = VillageDay.context(tw.rec, tw.cast, crowd.seed_val)
 	crowd.day_of_town(tw.idx, {"absent": absent, "season": maxi(0, SEASONS.find(String(rh.get("season", "summer")))), "feast": String(rh.get("feast", "")) != "",
-		"feast_name": String(rh.get("feast_name", "")), "sorrow": not dead.is_empty(), "dead": dead, "crises": crises.duplicate()}, ctx)
+		"feast_name": String(rh.get("feast_name", "")), "sorrow": not dead.is_empty(), "dead": dead, "lot": day,
+		"walkers": crowd.walkers_of(tw.idx, day) if ready else {}, "rest": bool(rh.get("rest_day", false)), "market": bool(rh.get("market_day", false)), "crises": crises.duplicate(), "lost": lost}, ctx)
+
+
+## Whom of its people nobody can meet now (LostPeople), read once an hour.
+func lost_of(lv: Node, tw: SettlementCrowd.Town) -> Dictionary:
+	var hour := floori(TownLife.now_min(lv) / 60.0)
+	if int((_lost.get(tw.idx, [-1]) as Array)[0]) != hour:
+		var s: Object = lv.get(&"session")
+		_lost[tw.idx] = [hour, LostPeople.of_cast(s.get(&"chronicle") if s != null else null, tw.cast["residents"])]
+	return _lost[tw.idx][1]
 
 
 ## Who of settlement `sid` has died of late (VillageDay "sorrow"), as the Chronicle tells it, the newest first: [{event, text}].
@@ -259,7 +311,7 @@ func _curfew(tl: TownLife, lv: Node, crowd: SettlementCrowd, at: Vector2) -> voi
 	var c := CityDay._r("stopped")
 	for tw: SettlementCrowd.Town in crowd.towns:
 		var from := int(tw.day.get("curfew_from", -1)) if tw.live else -1
-		if from < 0 or not CityDay._in(int(h), from, int(tw.day.get("curfew_until", 6))) or at.distance_to(tw.rec["pos"]) > float(tw.rec.get("reach_m", 0.0)) + 10.0:
+		if from < 0 or not CityDay._in(int(h), from, int(tw.day.get("curfew_until", 6))) or at.distance_to(tw.rec["pos"]) > float(tw.rec.get("radius", 0.0)) + 10.0:
 			continue
 		var who: SettlementCrowd.Agent = null
 		for a: SettlementCrowd.Agent in crowd.drawn_agents():
@@ -350,9 +402,13 @@ static func news(lv: Node, sid: int) -> Array:
 
 ## The crier of the town he stands in, while he cries: {agent, town index}, {} else.
 func _crier(lv: Node) -> Dictionary:
+	if _news.is_empty():
+		return {}
 	var crowd := SettlementTalk.crowd_of(lv)
+	if crowd == null:
+		return {}
 	for ti: int in _news.keys():
-		if crowd == null or (_news[ti] as Array).is_empty() or ti >= crowd.towns.size() or not (crowd.towns[ti] as SettlementCrowd.Town).live:
+		if (_news[ti] as Array).is_empty() or ti >= crowd.towns.size() or not (crowd.towns[ti] as SettlementCrowd.Town).live:
 			continue
 		var tw: SettlementCrowd.Town = crowd.towns[ti]
 		for a: SettlementCrowd.Agent in tw.agents:
@@ -440,8 +496,33 @@ func _cry(tl: TownLife, lv: Node, why: bool) -> void:
 
 # ------------------------------------------------------------------ a villager on market day
 
+## What one who walks to the next place says of it: where he is met, and why he goes (towns/walkers.json); "" while he is at home.
+static func walker_line(lv: Node, crowd: SettlementCrowd, a: SettlementCrowd.Agent) -> String:
+	var row: Dictionary = a.town.walks[a.key]
+	var there := a.place_kind == "abroad" and a.phase == SettlementCrowd.PH_AT
+	if not there and a.phase != SettlementCrowd.PH_WALK:
+		return ""
+	if _walk_words.is_empty():
+		var v: Variant = _ThemeData.load_json(WALKERS_SUB)
+		_walk_words = v if v is Dictionary else {}
+	var coming := a.place_kind == "home"
+	if coming and a.pos2.distance_to(a.town.rec["pos"]) < 60.0:      # among his own houses again
+		return ""
+	var s: Object = lv.get(&"session") if lv != null else null
+	var sf: Object = s.get(&"surfaces") if s != null else null
+	var thing := String(sf.call(&"display_name", StringName(String(row["thing"])))).to_lower() if sf != null and String(row["thing"]) != "" else String(doc()["guest_plain"])
+	var to := int(row["to"])
+	var vm: Variant = s.get(&"valley_map") if s != null else null
+	var home_name := String(s.call(&"settlement_name", int((vm as ValleyMap).hub_settlement_id()))) if vm is ValleyMap else ""
+	var fill := {"from": String(a.town.rec.get("name", "")), "to": home_name if to < 0 else String((crowd.towns[to] as SettlementCrowd.Town).rec.get("name", "")), "thing": thing}
+	var pick := func(l: Array) -> String: return TownModel.fill(String(l[posmod(a.eid, l.size())]), fill)
+	return "\"%s %s\"" % [pick.call(_walk_words["moments"]["there" if there else "home" if coming else "out"]), pick.call(_walk_words["why"][String(row["why"])])]
+
+
 ## What `a`, in from a village, says first when he is spoken to; "" for a townsman.
 static func guest_line(lv: Node, crowd: SettlementCrowd, a: SettlementCrowd.Agent) -> String:
+	if a != null and a.town.walks.has(a.key):
+		return walker_line(lv, crowd, a)
 	if a == null or not a.r.has("visitor"):
 		return ""
 	var goods := ""
@@ -466,7 +547,7 @@ func _bell(tl: TownLife, lv: Node, crowd: SettlementCrowd, at: Vector2) -> void:
 		return
 	var here: SettlementCrowd.Town = null
 	for tw: SettlementCrowd.Town in crowd.towns:
-		if at.distance_to(tw.rec["pos"]) <= maxf(float(tw.rec.get("reach_m", 0.0)), 40.0) + 20.0 and CityDay.has_day(tw.rec):
+		if at.distance_to(tw.rec["pos"]) <= maxf(float(tw.rec.get("radius", 0.0)), 40.0) + 20.0 and CityDay.has_day(tw.rec):
 			here = tw
 	var s: Object = lv.get(&"session")
 	if here == null or s == null or (TownLifeLog.of(s).slot(TownLife._slot(lv))["biz"] as Dictionary).is_empty():
@@ -479,7 +560,7 @@ func _bell(tl: TownLife, lv: Node, crowd: SettlementCrowd, at: Vector2) -> void:
 	if _rung.size() > 32:
 		_rung.clear()
 	var ring := TownRhythm.bells_crossed(TownLife._seed(s), town, was, now, crises, _rung)
-	if ring.is_empty():
+	if ring.is_empty() or now - float(ring["_m"]) > TownRhythm.BELL_LATE_MIN:
 		return
 	var line := String(ring.get("words", ""))
 	if String(ring["id"]) == "dusk" and market_held(tl, lv, sid, floori(now / 1440.0) + 1):

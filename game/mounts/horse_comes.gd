@@ -47,6 +47,22 @@ var _side := 0.0
 var _face := 0.0                     # what her look is off his when she stands: 0, or PI when she came from before him
 var _level := 0.0
 var _stuck := 0.0
+# No headway (a corner of houses, a fence between them: her feelers see 1.7 m): she looks for a way round, a few steps of it a tick.
+const SEEK_AFTER_S := 1.5
+const SEEK_STEP_M := 1.5
+const SEEK_A_TICK := 3
+const SEEK_MOST := 2500
+const SEEK_NEAR_M := 2.6
+static var seeks := true             # test_whistle_town plants false: she only feels her way, as before
+var _best := INF                     # the nearest she has been to him, where she was then, and how long she has stood about there
+var _best_t := 0.0
+var _from := Vector3.INF
+var _seek := {}                      # {from, goal, open, cost, prev, n, near: the cell nearest him so far}
+var _road := PackedVector3Array()
+var _road_at := 0
+var _road_goal := Vector3.INF
+var _road_end := false               # she has gone it to its end: nearer than this there is no way
+var _seeks_left := 4
 
 
 func _init(hb: HorseBody, target: Vector3, caller: Node3D) -> void:
@@ -101,9 +117,9 @@ func step(dt: float) -> void:
 		_go_with(p, dt)
 	elif not _way.is_empty():
 		_follow(p)
-	else:
+	elif not _round_about(p, h, far, dt):
 		_straight(p, h, far, dt, walks)
-	done = done or _t > MOST_S
+	done = done or _t > (MOST_S if _seeks_left == 4 else MOST_S * 2.0)
 	# Whoever stands or steps before her: she stops, whatever she had in mind.
 	var f := _hb.forward()
 	var v := maxf(_hb.speed, 0.0)
@@ -208,6 +224,142 @@ func _straight(p: Vector3, h: Vector3, far: float, dt: float, walks: bool) -> vo
 	speed = minf(sqrt(1.0 + 2.0 * SLOW_A * room) - 0.6, MountData.gait_speed(&"canter" if far < 25.0 else StringName(String(MountData.ride("call_speed_gait", "gallop")))))
 	if room < 3.0:
 		speed = minf(speed, MountData.gait_speed(&"walk"))
+
+
+## The way round, once she makes no headway; false: there is none in hand, and she goes on as she did.
+func _round_about(p: Vector3, h: Vector3, far: float, dt: float) -> bool:
+	if not seeks:
+		return false
+	if _road_goal.is_finite() and Vector2(h.x - _road_goal.x, h.z - _road_goal.z).length() > 3.0:      # he is elsewhere by now
+		_road.clear()
+		_seek = {}
+		_road_goal = Vector3.INF
+		_road_end = false
+		_best = INF
+	# No headway: no nearer to him, and no farther from where she was either (she who goes round a cliff needs no help).
+	if far < _best - 0.5 or not _from.is_finite() or Vector2(p.x - _from.x, p.z - _from.z).length() > 3.0:
+		_best = minf(_best, far)
+		_from = p
+		_best_t = 0.0
+	else:
+		_best_t += dt
+	if not _road.is_empty():
+		if _road_end or _stuck > 1.0:
+			if _road_end:
+				speed = 0.0
+				brake = 5.0
+				done = _hb.speed < 0.3
+				return true
+			_road.clear()                       # something stands in it that was not there: again, from here
+			_best_t = SEEK_AFTER_S
+			return false
+		while _road_at < _road.size() and Vector2(_road[_road_at].x - p.x, _road[_road_at].z - p.z).length() < 1.1:
+			_road_at += 1
+		if _road_at >= _road.size():
+			_road_end = true
+			return true
+		var to := _road[_road_at] - p
+		dir = Vector3(to.x, 0.0, to.z).normalized()
+		var on := _road[mini(_road_at + 3, _road.size() - 1)] - p
+		var bend := maxf(absf(dir.signed_angle_to(Vector3(on.x, 0.0, on.z).normalized(), Vector3.UP)) if Vector2(on.x, on.z).length() > 0.5 else 0.0, absf(_hb.forward().signed_angle_to(dir, Vector3.UP)))
+		speed = lerpf(MountData.gait_speed(&"trot"), 1.3, smoothstep(0.15, 0.8, bend))
+		if _road.size() - _road_at < 4:
+			speed = minf(speed, MountData.gait_speed(&"walk"))
+		brake = 6.0
+		return true
+	if _seek.is_empty():
+		if _best_t < SEEK_AFTER_S or _seeks_left <= 0:
+			return false
+		speed = 0.0                               # she stands and looks about her while she seeks: the way begins where she is
+		brake = 6.0
+		dir = _hb.forward()
+		if absf(_hb.speed) > 0.1:
+			return true
+		_seeks_left -= 1
+		_road_goal = h
+		_seek = {"from": p, "goal": h, "open": [[0.0, Vector2i.ZERO]], "cost": {Vector2i.ZERO: 0.0}, "prev": {}, "n": 0, "near": Vector2i.ZERO, "near_m": far}
+	speed = 0.0
+	dir = _hb.forward()
+	_search()
+	return true
+
+
+func _cell(c: Vector2i) -> Vector3:
+	var f: Vector3 = _seek["from"]
+	var x := f.x + float(c.x) * SEEK_STEP_M
+	var z := f.z + float(c.y) * SEEK_STEP_M
+	return Vector3(x, _hb.terrain.ground_y(x, z), z)
+
+
+## A few cells more of the shortest way (A*) on a grid laid from where she stood, each step asked of her own feelers. When it is
+## found, or when there is none, the way to the cell nearest him becomes her road.
+func _search() -> void:
+	var open: Array = _seek["open"]
+	var cost: Dictionary = _seek["cost"]
+	var prev: Dictionary = _seek["prev"]
+	var goal: Vector3 = _seek["goal"]
+	var g2 := Vector2(goal.x, goal.z)
+	var kept := [_hb._wet_at, _hb.balked, _hb._last_grade, _hb._last_front]
+	var found := false
+	for _i in SEEK_A_TICK:
+		if open.is_empty() or int(_seek["n"]) >= SEEK_MOST:
+			found = true
+			break
+		var c: Vector2i = (open.pop_back() as Array)[1]
+		_seek["n"] = int(_seek["n"]) + 1
+		var at := _cell(c)
+		var m := Vector2(at.x, at.z).distance_to(g2)
+		if m < float(_seek["near_m"]):
+			_seek["near_m"] = m
+			_seek["near"] = c
+		if m < SEEK_NEAR_M:
+			found = true
+			break
+		for k in 8:
+			var d := Vector2i(roundi(cos(TAU * float(k) / 8.0)), roundi(sin(TAU * float(k) / 8.0)))
+			var n := c + d
+			var long := Vector2(d).length()
+			var was: float = cost.get(n, INF)
+			var g: float = float(cost[c]) + long
+			if g >= was - 0.001:
+				continue
+			var yaw := atan2(float(d.x), float(d.y))
+			var way := Vector3(sin(yaw), 0.0, cos(yaw))
+			var to := _cell(n)
+			if _hb._blocked_along(way, 1.0, at) != &"" or c != Vector2i.ZERO and _hb.refuses_at(at, yaw, true) or _hb.refuses_at(to, yaw, true):
+				continue
+			cost[n] = g
+			prev[n] = c
+			var f := g + Vector2(to.x, to.z).distance_to(g2) / SEEK_STEP_M
+			var lo := 0
+			var hi := open.size()
+			while lo < hi:                          # the cheapest is the last
+				var half := (lo + hi) >> 1
+				if float((open[half] as Array)[0]) > f:
+					lo = half + 1
+				else:
+					hi = half
+			open.insert(lo, [f, n])
+	_hb._wet_at = kept[0]
+	_hb.balked = kept[1]
+	_hb._last_grade = kept[2]
+	_hb._last_front = kept[3]
+	if not found:
+		return
+	var c: Vector2i = _seek["near"]
+	var back: Array[Vector3] = []
+	while c != Vector2i.ZERO:
+		back.append(_cell(c))
+		c = prev[c]
+	back.reverse()
+	_road = PackedVector3Array(back)
+	_road_at = 0
+	_road_end = false
+	_seek = {}
+	_stuck = 0.0
+	if _road.is_empty():                              # nearer than she stands there is no way
+		_road = PackedVector3Array([_hb.global_position])
+		_road_end = true
 
 
 ## Along the way: the bend she is in, a little ahead of time, and back onto it from beside it.

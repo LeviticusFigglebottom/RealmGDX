@@ -351,8 +351,9 @@ func _ensure_ui() -> void:
 
 
 ## The page `sid`, built now if it is not yet (null for an unknown id).
-func _scr(sid: StringName) -> Control:
+func _scr(sid: StringName, opening := false) -> Control:
 	if _screens.has(sid):
+		_fill_held(sid, opening)
 		return _screens[sid] as Control
 	if not SCREEN_TYPES.has(sid):
 		return null
@@ -439,6 +440,13 @@ func prebuild_step() -> bool:
 	return true
 
 
+## The next piece now, whatever the clock says (RealmLauncher, in the frames the loading card waits for the ground).
+func build_one_more() -> void:
+	if prebuild_idle and not _pb_done and not planted_asleep:
+		_pb_left = PREBUILD_AFTER_S        # what is left when the card lifts waits as before, and never two in one frame
+		_pb_done = prebuild_step()
+
+
 const PREBUILD_AFTER_S := 30.0
 const PREBUILD_EVERY_S := 2.0
 const PREBUILD_FIRST: Array[StringName] = [&"journal", &"inventory", &"map"]
@@ -478,6 +486,40 @@ var _unkeyed := 0
 ## is made again and again: only its newest waits.
 func with_screen(sid: StringName, call: Callable, key: String = "") -> void:
 	_defer(sid, call, key)
+
+
+## Fills a page the player may not be looking at: now if he is, else when somebody next asks for the page (open_screen, or a
+## `*_screen` getter); only the newest call of a `key` waits. On a new day the map, the chronicle and the market were made again
+## behind his back, 0.7 s in one frame, and opening one makes it again in any case.
+func fill_screen(sid: StringName, call: Callable, key: String) -> void:
+	if not _screens.has(sid) or (_open and _active_screen_id == sid) or planted_fill_at_once:
+		_defer(sid, call, key)
+		return
+	if not _held.has(sid):
+		_held[sid] = {}
+	var waiting: Dictionary = _held[sid]
+	waiting.erase(key)
+	waiting[key] = call
+
+
+## `opening`: open_screen makes the page itself, once, when all of it lies there.
+func _fill_held(sid: StringName, opening := false) -> void:
+	if not _held.has(sid):
+		return
+	var calls: Array = (_held[sid] as Dictionary).values()
+	_held.erase(sid)
+	var page: Control = _screens[sid]
+	page.set(&"held", true)
+	for c: Callable in calls:
+		c.call(page)
+	page.set(&"held", false)
+	if not opening or not ThemeTown.offers("page:" + String(sid)):
+		page.call(&"refresh")
+
+
+var _held := {}                    # page -> key -> what fills it when it is next asked for
+## Tests only: closed pages are filled on the spot, as before.
+static var planted_fill_at_once := false
 
 
 ## True when the page has been built (tests, the perf probe).
@@ -812,7 +854,7 @@ func set_culture_context(
 
 func open_screen(screen_id: StringName) -> bool:
 	_ensure_ui()
-	if _scr(screen_id) == null or not ThemeTown.offers("page:" + String(screen_id)):   # B5: a page the theme's town has not
+	if _scr(screen_id, true) == null or not ThemeTown.offers("page:" + String(screen_id)):   # B5: a page the theme's town has not
 		return false
 	var was_open: bool = _open
 	_open = true
@@ -910,6 +952,11 @@ func close() -> void:
 	_active_screen_id = &""
 	for sid: StringName in _screens:
 		(_screens[sid] as Control).visible = false
+	var vp := get_viewport() if is_inside_tree() else null
+	if vp != null:
+		var fo := vp.gui_get_focus_owner()
+		if fo != null and (fo == self or is_ancestor_of(fo)):
+			fo.release_focus()
 	_sync_visibility()
 
 	MouseCaptureOwner.hold(self, &"screen", false, player_slot)

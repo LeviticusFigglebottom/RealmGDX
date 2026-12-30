@@ -435,7 +435,7 @@ func _env(slot: int, exertion: float) -> Dictionary:
 	if ValleyHouseInside.sheltered(host) and slot == _slot():      # V118: under his own roof, by his own fire
 		rain = 0.0
 		near_h = near_h or ValleyHouseInside.by_fire(host)
-	return {
+	return ValleyShelter.env(host, slot, {      # cloud WE: a roof, a wall, the open wind
 		"exertion": exertion,
 		"ambient_temp_c": amb,
 		"rain": rain,
@@ -448,7 +448,7 @@ func _env(slot: int, exertion: float) -> Dictionary:
 		"wet_cold_dt_sec": 0.0,        # NeedsSim's wet and cold are stepped by the frame (LivingValley._process)
 		"tick": _tick_now(),
 		"settlement_id": maxi(1, s.active_settlement_id),
-	}
+	})
 
 
 ## LivingClock.chronicle_advanced: the game minutes it moved wait for the next drain (only with needs full).
@@ -883,7 +883,7 @@ func interact_candidates(pos: Vector3) -> Array:
 		out.append(c)
 	var res := _residents()
 	var ed: ValleyResidents.Agent = res.by_key.get(HEALER_KEY) if res != null else null
-	if ed != null and (ed.phase == ValleyResidents.PH_AT or ed.phase == ValleyResidents.PH_WALK) \
+	if ed != null and not (host is LivingValley and (host as LivingValley).town_fighters().in_a_fight(ed)) and (ed.phase == ValleyResidents.PH_AT or ed.phase == ValleyResidents.PH_WALK) \
 			and Vector2(ed.pos.x - pos.x, ed.pos.z - pos.z).length() <= REACH_M + 0.5:
 		out.append({"id": "needs:healer", "kind": "needs", "ref": ref_h, "pos": Vector3(ed.pos.x, pos.y, ed.pos.z), "reach": REACH_M, "fixed": false,
 			"bias_deg": bias})
@@ -893,8 +893,13 @@ func interact_candidates(pos: Vector3) -> Array:
 		if Vector2(w.x - pos.x, w.z - pos.z).length() <= REACH_M + 0.5:
 			out.append({"id": "needs:town_well", "kind": "needs", "ref": "well", "pos": Vector3(w.x, pos.y, w.z), "reach": REACH_M + 0.5, "fixed": true})
 	var s := _session()
+	if world != null and world.overworld != null and world.overworld.built_waters != null:
+		var rim: Vector3 = world.overworld.built_waters.drink_at(pos)      # a fountain is a well with a wide mouth
+		if rim.is_finite():
+			out.append({"id": "needs:fountain", "kind": "needs", "ref": "well", "pos": Vector3(rim.x, pos.y, rim.z), "reach": REACH_M, "fixed": true})
 	if s != null and s.swim != null and bool(s.swim.state_of(_slot()).get("in_water", false)):
-		out.append({"id": "needs:wading", "kind": "needs", "ref": "river", "pos": pos, "reach": REACH_M, "fixed": true,
+		var basin: bool = world.overworld != null and world.overworld.built_waters != null and not world.overworld.built_waters.near(pos, 0.0).is_empty()
+		out.append({"id": "needs:wading", "kind": "needs", "ref": "well" if basin else "river", "pos": pos, "reach": REACH_M, "fixed": true,
 			"bias_deg": 0.0 if planted_wading_wins else -InteractPick.PRIORITY_DEG})     # the water is all around: anything that stands in it goes first
 	return out
 
@@ -973,6 +978,11 @@ func drink(slot: int, clean: bool, law_line := "") -> Dictionary:
 		return {"ok": false}
 	drain_to_now(slot, false)
 	var r := s.submit_sim_command(slot, &"needs_consume", {"kind": "water", "amount": 60.0 if clean else 50.0, "tainted": not clean})
+	var who := host.get(&"player_actor") as Node3D if host != null else null
+	if who != null and world != null and world.overworld != null and world.overworld.built_waters != null:
+		var rim: Vector3 = world.overworld.built_waters.drink_at(who.global_position)
+		if rim.is_finite():
+			world.overworld.built_waters.touch(rim, 0.6)                     # his hand in it
 	_toast((ScreenWords.w(L["drank_well"]) if clean else ScreenWords.w(L["drank_river"])) + (" " + law_line if law_line != "" else ""))
 	_after_drain(slot)
 	return r
@@ -1010,10 +1020,18 @@ func eat_meal(slot: int) -> bool:
 	if s == null or not active():
 		return false
 	drain_to_now(slot, false)
+	return serve_stew(slot)
+
+
+## The bowl itself, at every needs setting: with them off it still warms and gives wind for its hours.
+func serve_stew(slot: int) -> bool:
+	var s := _session()
+	if s == null:
+		return false
 	var r := s.submit_sim_command(slot, &"needs_consume", {"kind": "food", "nutrition": 70.0,
 		"cooked_buff": {"id": "hearty_stew", "label": ScreenWords.w("valley.needs.hearty_stew"), "stamina_bonus": 0.10, "warmth_bonus": 0.15, "remaining_hours": 6.0, "slot": TableRules.MEAL}})
 	s.submit_sim_command(slot, &"needs_consume", {"kind": "drink", "amount": 40.0})
-	_after_drain(slot)
+	after_meal(slot)
 	return bool(r.get("ok", false))
 
 
@@ -1029,6 +1047,7 @@ func after_sleep(slot: int, rest_count_before: int, hours := 8.0) -> Dictionary:
 		return {"ok": false, "reason": ScreenWords.w("valley.needs.no_rest")}
 	var d := drain_to_now(slot, true)
 	var r := s.submit_sim_command(slot, &"needs_rest", {"hours": hours, "bed_quality": 1.2, "near_hearth": true})
+	_dry_clothes(slot)
 	# cloud SK: medicine.night_cure: the sleeper doses their own felt sickness (night_cure_for), free.
 	var self_rem := night_cure_for(LoreSk.book(s), slot, _shown_diseases(_state(slot)))
 	if self_rem != "":
@@ -1050,7 +1069,16 @@ func lived_along(slot: int) -> void:
 	s.submit_sim_command(slot, &"needs_consume", {"kind": "food", "nutrition": 60.0})
 	s.submit_sim_command(slot, &"needs_consume", {"kind": "drink", "amount": 60.0})
 	s.submit_sim_command(slot, &"needs_rest", {"hours": 8.0, "bed_quality": 0.7, "near_hearth": false})
+	_dry_clothes(slot)
 	_after_drain(slot)
+
+
+## Slept in them or hung them by the bed: what he wears is dry in the morning (RigActor.soaked_through, VoxelRig.soak).
+func _dry_clothes(slot: int) -> void:
+	var a := _actor(slot)
+	if a != null and a.rig != null:
+		a.rig.wetness = 0.0
+		a.rig.soak(false, 0.0)
 
 
 func buy_remedy(slot: int, remedy_id: String) -> Dictionary:

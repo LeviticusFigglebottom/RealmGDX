@@ -8,7 +8,7 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _db_kit import Kind  # noqa: E402
 
-k = Kind("cult_shrine", "a saint's shrine with a cloister for pilgrims, built honestly, until a cult moved in beneath it and found another god",
+k = Kind("cult_shrine", "a saint and his pilgrims, honestly, until a cult moved in beneath the shrine and found another god",
          {"cult": ["idol", "candles"], "restless_dead": ["bone_pile", "candles"], "bandits": ["crate", "bedroll"]},
          age_add="rubble", fragile=["candles", "shrine_veil"], burnable=["shrine_veil", "pew", "scroll_rack", "bedroll"], soakable=["candles"])
 k.prop("shrine_veil", [3.0, 0.2, 3.0], blocks=False)

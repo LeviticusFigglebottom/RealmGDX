@@ -94,6 +94,7 @@ func _run() -> void:
 		quit(0 if _failed == 0 else 1)
 		return
 	_catalogue()
+	await _same_visit("pillar_troll")
 	for id: String in ["barrow_king", "pillar_troll", "roost_dragon"]:
 		await _boss(id)
 	await _endings()
@@ -129,6 +130,27 @@ func _catalogue() -> void:
 		spec.erase("trophy")
 	else:
 		spec["trophy"] = had
+
+
+## TR9: he cuts it off the body where he has just felled him: the line that it is left is taken back (QA AUDIT_11 row 8).
+func _same_visit(id: String) -> void:
+	var plan: Dictionary = Duels.plan_for(_def(id), 3, _knobs)
+	plan.site_id = "trophy_now_" + id
+	var vs := DelveBotRun.boot("")
+	var w := _world(vs, plan)
+	w.mount(SLOT, int(DbBossBook.boss_pack(plan).level))
+	var live := _live(w)
+	var said: Array = []
+	var back: Array = []
+	live.best.notice.connect(func(t: String) -> void: said.append(t))
+	live.best.notice_back.connect(func(t: String, waiting_only: bool) -> void: back.append([t, waiting_only]))
+	_strike_down(live)
+	live.step()
+	var left := said.filter(func(t: String) -> bool: return t.contains("by hand"))
+	var before := back.size()
+	var p := _press(w, live.use_points().get("trophy", Vector3.INF))
+	_ok(left.size() == 1 and before == 0 and bool(p.res.get("ok", false)) and back == [[left[0], false]], "TR9 %s: taken at once, and nobody is told any more that it is left: %s" % [id, str(back)])
+	_end(w)
 
 
 func _boss(id: String) -> void:

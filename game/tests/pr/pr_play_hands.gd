@@ -870,7 +870,7 @@ func screen_text(limit := 400) -> String:
 func _collect_text(n: Node, out: Array) -> void:
 	if out.size() > 80:
 		return
-	if n is CanvasItem and not (n as CanvasItem).visible:
+	if (n is CanvasItem and not (n as CanvasItem).visible) or (n is CanvasLayer and not (n as CanvasLayer).visible):      # a closed card is on no screen
 		return
 	if n is Label and (n as Label).text.strip_edges() != "":
 		out.append((n as Label).text.strip_edges().replace("\n", " ").left(80))

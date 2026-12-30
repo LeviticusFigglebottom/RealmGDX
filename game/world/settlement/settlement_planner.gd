@@ -67,6 +67,7 @@ static func shaped_rules() -> Dictionary:
 		return kept
 	var ov := VillageShape.over()
 	var r: Dictionary = RegionPlanInputs.laid_over(rules().duplicate(true), ov.get("settlement", {}))
+	r = RegionPlanInputs.laid_over(r, PlaceWorks.over().get("settlement", {}))      # cloud CT: which public houses, by people, trade and wealth
 	for t: Dictionary in r.get("trades", []):
 		if (ov.get("trade_needs", {}) as Dictionary).has(t["id"]):
 			t["needs"] = ov["trade_needs"][t["id"]]
@@ -235,26 +236,65 @@ static func facts_from(chronicle: Object, plan: Dictionary) -> Dictionary:
 	var want := {}
 	for i: Variant in ids:
 		want[int(i)] = true
-	for st: Variant in chronicle.call(&"get_settlements"):
+	var world: Array = chronicle.call(&"get_settlements")
+	for st: Variant in world:
 		if not (st is Dictionary) or not want.has(int((st as Dictionary).get("id", 0))):
 			continue
 		var d: Dictionary = st
 		var fr: Variant = d.get("founding_reason", "")
 		var f := {"prosperity": float(d.get("prosperity", 0.5)), "unrest": float(d.get("unrest", 0.0)),
-			"founding_reason": str(fr) if fr != null else ""}
+			"founding_reason": str(fr) if fr != null else "", "border": _at_border(d, world)}
 		# Worldgen v2: the settlement's own plan (kind, tier, structures, walls, districts, history), "null" on classic.
 		if chronicle.has_method(&"get_site_plan_json"):
 			var pj: Variant = JSON.parse_string(str(chronicle.call(&"get_site_plan_json", int(d["id"]))))
 			if pj is Dictionary:
 				f["plan"] = pj
-		if chronicle.has_method(&"get_site_descriptor"):
-			var sd: Variant = chronicle.call(&"get_site_descriptor", int(d["id"]))
-			if sd is Dictionary and (sd as Dictionary).has("culture"):
-				var ci := int((sd as Dictionary)["culture"])
-				if CultureRegistry.id_of(ci) != "":
-					f["culture"] = CultureRegistry.id_of(ci)
+		var folk := CultureRegistry.id_of(_culture_of(chronicle, d))
+		if folk != "":
+			f["culture"] = folk
 		out[int(d["id"])] = f
 	return out
+
+
+## Cloud W: does the nearest other settlement of the world answer to another realm?
+static func _at_border(d: Dictionary, world: Array) -> bool:
+	var best := 0
+	var other: Dictionary = {}
+	for o: Variant in world:
+		if o is Dictionary and int(o.get("id", 0)) != int(d["id"]):
+			var dx := int(o.get("x", 0)) - int(d.get("x", 0))
+			var dz := int(o.get("z", 0)) - int(d.get("z", 0))
+			var q := dx * dx + dz * dz
+			if other.is_empty() or q < best:
+				best = q
+				other = o
+	return int(d.get("owner", 0)) != 0 and int(other.get("owner", 0)) != 0 and int(d["owner"]) != int(other["owner"])
+
+
+static var _cultures := {}                      # chronicle, settlement and its name -> its people's number
+static var _cultures_mutex := Mutex.new()
+
+## The number of the people a settlement is of, -1 when nobody says. It is founded so and never changes: asked of the Chronicle
+## once, for the answer comes with the whole of the place written out (some 14 ms a town, for one number, at every arrival).
+static func _culture_of(chronicle: Object, row: Dictionary) -> int:
+	if not chronicle.has_method(&"get_site_descriptor"):
+		return -1
+	var key := "%d|%d|%s" % [chronicle.get_instance_id(), int(row["id"]), row.get("name", "")]
+	_cultures_mutex.lock()
+	var known := int(_cultures.get(key, -1))
+	_cultures_mutex.unlock()
+	if known >= 0:
+		return known
+	var sd: Variant = chronicle.call(&"get_site_descriptor", int(row["id"]))
+	if not (sd is Dictionary and (sd as Dictionary).has("culture")):
+		return -1
+	var ci := int((sd as Dictionary)["culture"])
+	_cultures_mutex.lock()
+	if _cultures.size() > 512:
+		_cultures.clear()
+	_cultures[key] = ci
+	_cultures_mutex.unlock()
+	return ci
 
 
 ## What RegionPager.prepare hands the design for a journey: {facts, knobs}.
@@ -336,7 +376,7 @@ static func plan_of(pf: Dictionary) -> Dictionary:
 static func plan_footprint(type: String) -> Array:
 	var kn := StringName(type)
 	var lot: Variant = null
-	for tbl: Dictionary in [CultureForms.LOT_SIZES, M7StructureBuilder.LOT_SIZES, M8TownStructureBuilder.LOT_SIZES, M8CityStructureBuilder.LOT_SIZES,
+	for tbl: Dictionary in [CultureForms.LOT_SIZES, CultureForms.THING_SIZES, M7StructureBuilder.LOT_SIZES, M8TownStructureBuilder.LOT_SIZES, M8CityStructureBuilder.LOT_SIZES,
 			M4StructureBuilder.LOT_SIZES, M5StructureBuilder.LOT_SIZES, M9Structures.LOT_SIZES, M12CraftCivicBuilder.LOT_SIZES,
 			M12GrandSacredBuilder.LOT_SIZES]:
 		if tbl.has(kn):
@@ -432,6 +472,23 @@ static func poly_at(poly: PackedVector2Array, s: float) -> Array:
 	if poly.size() >= 2:
 		return [poly[poly.size() - 1], (poly[poly.size() - 1] - poly[poly.size() - 2]).normalized()]
 	return [poly[0] if poly.size() > 0 else Vector2.ZERO, Vector2(1, 0)]
+
+
+## poly_at at 0, `step`, 2 * `step` ... to its end, in one walk along it.
+static func poly_steps(poly: PackedVector2Array, step: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	var length := poly_len(poly)
+	var acc := 0.0
+	var i := 1
+	var k := 0.0
+	while k <= length:
+		while i < poly.size() - 1 and acc + poly[i - 1].distance_to(poly[i]) < k:
+			acc += poly[i - 1].distance_to(poly[i])
+			i += 1
+		var l := poly[i - 1].distance_to(poly[i]) if i < poly.size() else 0.0
+		out.append(poly[i - 1] + (poly[i] - poly[i - 1]) * clampf((k - acc) / l, 0.0, 1.0) if l > 0.0 else poly_at(poly, k)[0])
+		k += step
+	return out
 
 
 static func poly_len(poly: PackedVector2Array) -> float:
@@ -578,7 +635,16 @@ static func profiles(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 		var fx: Dictionary = facts.get(int(hm.get("settlement_id", 0)), {})
 		if i < tool_facts.size():
 			fx = fx.merged(tool_facts[i], true)
+		if hm.has("of"):                                    # how its village fares, not what stands there: the hall, the smith and the ruins are the village's
+			var kept := {}
+			for k0: String in ["prosperity", "culture"]:
+				if fx.has(k0):
+					kept[k0] = fx[k0]
+			fx = kept
 		var fit := fit_of(design, hm, r)
+		if r.has("quarters"):
+			fit["wood"] = snappedf(Quarter.wood(design, hm["pos"]), 1.0 / 64.0)
+			fit["open"] = 1.0 - float(fit["wood"])
 		var bs := biome_settlement(String(hm.get("biome", "")))
 		var wl: Dictionary = r["wealth"]
 		var tb: Array = wl["tier_base"]
@@ -609,7 +675,10 @@ static func profiles(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 				if float(fit.get(k2, 0.0)) < float(needs[k2]):
 					gain = 0.0
 			var jitter := 1.0 + (RealmRng.draw_f01(s, ent, S_PROFILE, scores.size()) - 0.5) * 2.0 * float(r["fit"].get("draw", 0.12)) * chaos
-			scores.append(sc * gain * jitter)
+			if r.has("quarters"):
+				scores.append(Quarter.worth(r, sc, String(t["id"]), fit) * jitter * Quarter.digs(r, bs, String(t["id"])))
+			else:
+				scores.append(sc * gain * jitter)
 		out.append({"index": i, "hamlet": hm, "entity": ent, "fit": fit, "wealth": w, "scores": scores,
 			"culture": culture_of(hm, fx, s, ent), "layout_bias": String(bs.get("layout_bias", "")), "facts": fx})
 	# Trades: the best (hamlet, trade) pair first, each trade once while trades last.
@@ -620,18 +689,24 @@ static func profiles(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 		var bi := -1
 		var bt := -1
 		for i in left:
+			if (out[i]["hamlet"] as Dictionary).has("of") and left.any(func(o: int) -> bool: return not (out[o]["hamlet"] as Dictionary).has("of")):
+				continue                           # the villages choose first; their hamlets do what is left to do there
 			var sc: Array = out[i]["scores"]
 			for t in sc.size():
-				if taken_t.has(t) and taken_t.size() < trades.size():
+				if taken_t.has(t) and taken_t.size() < trades.size() and not r.has("quarters"):
 					continue
-				if float(sc[t]) > best:
-					best = float(sc[t])
+				var worth := float(sc[t])
+				if r.has("quarters"):
+					worth *= Quarter.beside(r, out, i, String(trades[t]["id"]))
+				if worth > best:
+					best = worth
 					bi = i
 					bt = t
 		out[bi]["trade"] = String(trades[bt]["id"])
 		out[bi]["trade_rec"] = trades[bt]
 		taken_t[bt] = true
 		left.erase(bi)
+	_niches(design, out, trades)
 	# Centre and pattern, hamlet by hamlet: centres differ, (pattern, centre) differs from the hub's and each other's.
 	var used_c := {}
 	var used_p := {}
@@ -720,6 +795,22 @@ static func profiles(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 					break
 		of_kin[0] = int(of_kin[0]) + 1
 	return out
+
+
+## Cloud W (docs/cloud/w/NICHES.md): what each place lives by. In a country of number TownNiches.FROM or later the niche comes first and
+## gives the trade and the goods; in an older one it is read out of the trade the place was built for, and nothing else changes.
+static func _niches(design: RegionDesign, out: Array, trades: Array) -> void:
+	var bound := design.country_rev < TownNiches.FROM
+	var got := TownNiches.plan(TownNiches.places_of(design, out, bound), design.seed_val)
+	for i in out.size():
+		var n: Dictionary = got[i]
+		(out[i] as Dictionary).merge(TownNiches.told(n, out), true)
+		if bound or n.is_empty():
+			continue
+		for t: Dictionary in trades:
+			if String(t["id"]) == String(n["trade"]):
+				out[i]["trade"] = String(t["id"])
+				out[i]["trade_rec"] = t.merged({"goods": n["goods"]}, true)
 
 
 ## The inn a settlement builds (rules.inns, SETTLEMENTS.md 18): one its wealth allows, not yet taken in this valley
@@ -858,6 +949,12 @@ static func _cut(poly: PackedVector2Array, length: float) -> PackedVector2Array:
 
 class _Ctx:
 	extends RefCounted
+	static var on_lap := Callable()        # told the name of each step as it ends: only tools/plan_times.gd sets it (a planner reads no clock)
+
+	static func lap(what: String) -> void:
+		if on_lap.is_valid():
+			on_lap.call(what)
+
 	var design: RegionDesign
 	var hm: Dictionary
 	var r: Dictionary
@@ -919,6 +1016,41 @@ class _Ctx:
 			x += minf(step, maxf(rc.size.x, 0.5))
 		return true
 
+	const ROADS_M := 500.0         # so far from the place its list of the country's roads reaches
+	var _road_parts: Array = []    # [box, points, half width]: the roads near here in lengths of sixteen segments
+	var _road_parts_made := false
+
+	## Lies `p` within `m` metres of the edge of any of the plan's roads? Only the lengths near the place are looked at, not the whole country's.
+	func by_road(p: Vector2, m: float) -> bool:
+		for rp: Array in _roads_here(p, m):
+			if (rp[0] as Rect2).grow(float(rp[2]) + m + 0.1).has_point(p) and SettlementPlanner.poly_dist(p, rp[1]) < float(rp[2]) + m:
+				return true
+		return false
+
+	## Metres from `p` to the middle of the nearest of those roads; `most` where none is nearer.
+	func road_m(p: Vector2, most: float) -> float:
+		var out := most
+		for rp: Array in _roads_here(p, most):
+			if (rp[0] as Rect2).grow(out + 0.1).has_point(p):
+				out = minf(out, SettlementPlanner.poly_dist(p, rp[1]))
+		return out
+
+	func _roads_here(p: Vector2, m: float) -> Array:
+		var c: Vector2 = hm["pos"]
+		if not _road_parts_made:
+			_road_parts_made = true
+			for rd: Dictionary in design.plan.get("roads", []):
+				var pts: PackedVector2Array = rd["points"]
+				for from in range(0, pts.size() - 1, 16):
+					var part := pts.slice(from, from + 17)
+					var box := Rect2(part[0], Vector2.ZERO)
+					for q in part:
+						box = box.expand(q)
+					if SettlementCity.rect_pt_dist(box, c) < ROADS_M:
+						_road_parts.append([box, part, float(rd["half_width"])])
+		assert(p.distance_to(c) + m < ROADS_M - 20.0, "asked too far from the place")
+		return _road_parts
+
 	## The level of ground under `rc`: the hamlet's own when inside its disc, else the mean (null when too rough).
 	## A pad whose apron could reach the hamlet's level disc takes the disc's level: the plan's pad stays level
 	## (test_region_pages) and the plot sits flush with the street.
@@ -950,9 +1082,12 @@ class _Ctx:
 	## compounds' levels (`flats`: [rect, y]) and the beds of the region's roads. Streets, houses and yards all take theirs from
 	## it, so where two meet they agree and no street climbs by more than the smoothed slope.
 	var smooth := false
+	var land_m := 0.0              # a quarter's ground is cut into its land or made up over it by no more than this (0: as the smoothing has it)
+	var dry_y := -INF              # a ground on a bank: never laid lower than this over the water beside it
 	var rows := false
 	var flats: Array = []
 	var _lay := {}
+	var _land := {}                # Vector2i (2 m) -> the country's height there, as long as this place is planned
 
 	func lay_y(p: Vector2) -> float:
 		var q := p * 0.5
@@ -969,7 +1104,12 @@ class _Ctx:
 		var h := 0.0
 		for a in range(-2, 3):
 			for b in range(-2, 3):
-				h += design.sample_height(p.x + float(a) * 4.0, p.y + float(b) * 4.0)
+				var at := Vector2i(i + a * 2, j + b * 2)      # its neighbours ask for most of the same points: each is sampled once
+				var y: float = _land.get(at, NAN)
+				if is_nan(y):
+					y = design.sample_height(p.x + float(a) * 4.0, p.y + float(b) * 4.0)
+					_land[at] = y
+				h += y
 		h /= 25.0
 		var o := PackedFloat64Array()
 		o.resize(RegionDesign.O_N)
@@ -983,13 +1123,17 @@ class _Ctx:
 		var far := p.distance_to(hm["pos"])
 		if far < level_r + 16.0:
 			h = lerpf(float(hm["ground_y"]), h, RegionDesign._ss(level_r + 3.0, level_r + 16.0, far))
+		if land_m > 0.0:
+			var land := design.design_height(p.x, p.y)
+			h = clampf(h, land - land_m, land + land_m)
+		h = maxf(h, dry_y)
 		_lay[k] = h
 		return h
 
 	func dry(rc: Rect2) -> bool:
 		var m := float(r["plots"]["river_clear_m"])
 		for p: Vector2 in [rc.position, rc.end, Vector2(rc.position.x, rc.end.y), Vector2(rc.end.x, rc.position.y), rc.get_center()]:
-			if design._query_river_info(p.x, p.y).x < m or design.water_at(p.x, p.y) > RegionDesign.NO_WATER:
+			if not design.is_dry(p.x, p.y, m):
 				return false
 		return true
 
@@ -1030,6 +1174,8 @@ static func _part(cx: _Ctx, group: String, pid: String, kind: String, type: Stri
 	var p := {"id": pid, "kind": kind, "type": type, "pos": pos, "rot": rot & 3, "seed": sd, "y": y}
 	if kind == "structure" and not style.is_empty():
 		p["style"] = style.duplicate()
+	if kind == "structure" and RoomsSwitch.for_site(type) != RoomsSwitch.OLD:
+		p["rooms"] = RoomsSwitch.for_site(type)
 	cx.items.append({"group": group, "part": p})
 	return p
 
@@ -1153,7 +1299,7 @@ static func finish_place(cx: _Ctx, pf: Dictionary, r: Dictionary, plan: Dictiona
 			else:
 				keep_clear.append(Vector3(pads2[q2], pads2[q2 + 1], rad + 0.5))
 		for fr2: Rect2 in fields:
-			if fr2.has_point(gc) or gc.distance_to(fr2.get_center()) < 40.0:
+			if cx.land_m <= 0.0 and (fr2.has_point(gc) or gc.distance_to(fr2.get_center()) < 40.0):      # (in a quarter the corn stands on it, and its earth keeps the wild off)
 				keep_rects.append(fr2)
 		var door2 := gc
 		for b: Dictionary in buildings:
@@ -1179,8 +1325,11 @@ static func finish_place(cx: _Ctx, pf: Dictionary, r: Dictionary, plan: Dictiona
 		"pattern": String(pf["pattern"]), "landmark": String(pf.get("landmark", "")), "inn": String(inn_v.get("id", "")), "fit": pf["fit"], "buildings": buildings, "centre_pieces": pieces,
 		"lamps": lamps, "streets": street_recs, "fields": fields, "sites": sites.map(func(x: Dictionary) -> String: return String(x["id"])),
 		"max_reach": max_reach, "misses": cx.why}
+	for k8: String in TownNiches.KEYS:
+		if pf.has(k8):
+			rec[k8] = pf[k8]
 	if bool(o["town"]):
-		for k9: String in ["tier", "layout", "net", "districts", "walls", "compounds", "square", "own_ground", "shape"] + (["space"] if not (o.get("space", {}) as Dictionary).is_empty() else []) + (["quarters"] if not (o.get("quarters", []) as Array).is_empty() else []):
+		for k9: String in ["tier", "layout", "net", "districts", "walls", "compounds", "square", "own_ground", "shape", "own_houses"] + (["space"] if not (o.get("space", {}) as Dictionary).is_empty() else []) + (["quarters"] if not (o.get("quarters", []) as Array).is_empty() else []):
 			rec[k9] = o[k9]
 	var arr := arrival
 	if not plan.is_empty():
@@ -1263,22 +1412,37 @@ static func plan_all(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 	var recs: Array = []
 	for pf: Dictionary in profiles(design, facts, knobs):
 		LoadTrace.tick()                 # the loading card moves on between two towns
+		if (pf["hamlet"] as Dictionary).has("of"):
+			var home_id := String(pf["hamlet"]["of"])
+			pf["parish"] = recs.filter(func(o: Dictionary) -> bool: return String(o["hamlet_id"]) == home_id or String(o.get("of", "")) == home_id)
 		var out := plan_one(design, pf, knobs)
 		# A town short of three quarters of its buildings (its lanes ran out on rough or wet ground: every pass walked,
 		# every frontage taken) is planned again reaching farther (x1.25, x1.5, then x2, its tier's reach_m stretched alike).
 		# Deterministic: the same draws, a longer reach. The fuller plan is kept.
 		for rk: float in [1.15, 1.35, 1.7]:
-			if not bool(out.get("town", false)) or int(out["built"]) * 4 >= int(out["target"]) * 3:
+			if not bool(out.get("town", false)) or int(out["built"]) * 4 >= int(out["target"]) * 3 or (out["record"] as Dictionary).has("quarters"):      # (a quarter is as large as its common ground)
 				break
 			var k2 := knobs.duplicate()
 			k2["_town_reach_k"] = rk
 			var out2 := plan_one(design, pf, k2)
 			if int(out2["built"]) > int(out["built"]):
 				out = out2
+		if (pf["hamlet"] as Dictionary).has("of"):
+			Quarter.name_it(rules_of(design), out["record"], pf["hamlet"], recs)
 		recs.append(out["record"])
+		var jt: Dictionary = ((out["record"] as Dictionary).get("space", {}) as Dictionary).get("jetty", {})
+		if not jt.is_empty():
+			design.jetties.append(jt)
 		for st: Dictionary in out["sites"]:
 			design.sites.append(st)
 			design.site_pads.append_array(st["pads"])
+		if not (out["sites"] as Array).is_empty():
+			var mended := MarketPlace.mend(out["record"], design)
+			var last: Dictionary = out["sites"][-1]
+			var its: PackedFloat64Array = last["pads"]
+			its.append_array(mended)
+			last["pads"] = its
+			design.site_pads.append_array(mended)
 	return recs
 
 
@@ -1326,7 +1490,7 @@ static func apply_marks(design: RegionDesign, rec: Dictionary, variant_of: Calla
 static func homes_of(design: RegionDesign, settlement_id: int) -> Array:
 	var out: Array = []
 	for rec: Dictionary in design.settlement_recs:
-		if int(rec.get("settlement_id", 0)) == settlement_id:
+		if int(rec.get("settlement_id", 0)) == settlement_id and not rec.has("of"):
 			for b: Dictionary in rec["buildings"]:
 				if String(b["role"]) == "home" or String(b.get("was", "")) == "home":
 					out.append(String(b["id"]))
@@ -1526,7 +1690,7 @@ static func record_at(recs: Array, pos: Vector2) -> Dictionary:
 ## The settlement a journey starts at (start.place): "" or "hub" none (Belorgard), "hamlet_N" that plan hamlet's,
 ## "any" one chosen by the seed. {} when there is none such.
 static func start_record(design: RegionDesign, want: String) -> Dictionary:
-	var recs := design.settlement_recs
+	var recs := design.settlement_recs.filter(func(r: Dictionary) -> bool: return not r.has("of") or String(r["hamlet_id"]) == want or String(r["id"]) == want)
 	if want == "" or want == "hub" or recs.is_empty():
 		return {}
 	if want == "any":

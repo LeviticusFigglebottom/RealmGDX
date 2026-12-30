@@ -518,7 +518,7 @@ func _skin(ring_m: float, moss: float) -> void:
 	stream(150)
 	if bark_skin == "lattice":
 		_lattice(ring_m, high, sides)
-	var count: int = {"furrow": 46, "plate": 38, "scar": 9, "dash": int(num("marks", 24.0) * 2.2)}.get(bark_skin, 0)
+	var count: int = {"furrow": 64, "plate": 38, "scar": 9, "dash": int(num("marks", 24.0) * 2.2)}.get(bark_skin, 0)
 	for i in count:
 		var s := int(r() * 0.999 * float(sides))
 		var at := rr(0.12, high)
@@ -535,11 +535,15 @@ func _skin(ring_m: float, moss: float) -> void:
 			var ink := col("mark", r(), 1.2)
 			_dash(s, u, round_m, at, lerpf(0.005, 0.015, low) * lerpf(0.6, 1.4, r()) / ring_m, Color(ink.r, ink.g, ink.b, 0.85))
 		elif bark_skin == "furrow":
-			var w := lerpf(0.10, 0.20, wide)
-			var u0 := lerpf(0.06, 0.94 - w, u)
-			var k := 0.46 if tone < 0.6 else 1.55
+			# A furrow is a narrow cleft that opens and closes again, never a painted bar with square ends.
+			var w := lerpf(0.05, 0.13, wide)
+			var u0 := lerpf(0.05, 0.95 - w, u)
+			var k := 0.56 if tone < 0.6 else 1.32
 			var cc := Color(base.r * k, base.g * k, base.b * k, 0.8)
-			_patch(s, Vector2(u0, u0 + w), Vector2(u0 + w * 0.25, u0 + w * 0.7), at, at + lerpf(0.30, 0.85, long) / ring_m, cc, cc, 0.010)
+			var tall := lerpf(0.30, 0.95, long) / ring_m
+			var open := at + tall * lerpf(0.30, 0.55, wide)
+			_patch(s, Vector2(u0 + w * 0.45, u0 + w * 0.55), Vector2(u0, u0 + w), at, open, cc, cc, 0.010)
+			_patch(s, Vector2(u0, u0 + w), Vector2(u0 + w * 0.62, u0 + w * 0.70), open, at + tall, cc, cc, 0.010)
 		elif bark_skin == "plate":
 			var w2 := lerpf(0.34, 0.62, wide)
 			var u1 := lerpf(0.04, 0.96 - w2, u)
@@ -556,24 +560,25 @@ func _skin(ring_m: float, moss: float) -> void:
 		return
 	stream(170)
 	for s in sides:
+		# One closed coat round the foot, and out of it tongues that run up and end in the bark's own colour. (Tongues from the ground up,
+		# with bare wood between them, striped a trunk green and black like a mattress.)
 		var shade := clampf(0.5 - _side_n[s].z * 0.7, 0.0, 1.0)
 		var cut := rr(0.36, 0.64)
+		var wood := _side_c[s]
+		var reach := moss * lerpf(0.55, 2.3, shade)
+		var coat := reach * rr(0.42, 0.56)
+		var g0 := col("moss", r(), 0.62)
+		var g1 := wood.lerp(col("moss", r(), 0.84), 0.62)
+		g0.a = 0.62
+		g1.a = 0.8
+		_patch(s, Vector2(0.0, 1.0), Vector2(0.0, 1.0), 0.0, coat / ring_m, g0, g1, 0.014)
 		for j in 2:
-			var up := moss * lerpf(0.55, 2.3, shade) * rr(0.45, 1.45)
 			var span := Vector2(0.0, cut) if j == 0 else Vector2(cut, 1.0)
-			var wood := _side_c[s]
-			var g0 := col("moss", r(), 0.62)
-			var g1 := col("moss", r(), 0.84)
-			var c0 := Color(g0.r, g0.g, g0.b, 0.62)
-			var c1 := wood.lerp(g1, 0.72)
-			c1.a = 0.8
-			var c4 := wood.lerp(g1, 0.42)
-			c4.a = 0.85
 			var wide_m := span.y - span.x
-			var mid_a := Vector2(span.x + wide_m * rr(0.02, 0.20), span.y - wide_m * rr(0.02, 0.20))
-			var tip := span.x + wide_m * rr(0.30, 0.70)
-			_patch(s, span, mid_a, 0.0, up * 0.52 / ring_m, c0, c1, 0.014)
-			_patch(s, mid_a, Vector2(tip - wide_m * 0.09, tip + wide_m * 0.09), up * 0.52 / ring_m, up / ring_m, c1, c4, 0.012)
+			var tip := span.x + wide_m * rr(0.25, 0.75)
+			var c4 := wood.lerp(g1, 0.25)
+			c4.a = 0.85
+			_patch(s, span, Vector2(tip - wide_m * 0.09, tip + wide_m * 0.09), coat / ring_m, (coat + reach * rr(0.20, 0.95)) / ring_m, g1, c4, 0.0138)
 
 
 ## Ash: ridges that part and meet again and leave upright hollows between them. The strands of two sides meet at their shared edge, each

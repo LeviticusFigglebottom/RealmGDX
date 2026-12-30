@@ -27,6 +27,11 @@ var last_t := 0.0
 var pace := 1.0                      # cloud WE: what mud or snow leaves of their pace; the way not made good is `lag`
 var lag := 0.0                       # seconds of the roster's clock lost so (they walk to and fro: only where they are changes)
 var _clock_was := -1.0
+var waits := false                   # cloud WE: hard weather. All but a patrol stand at the verge, their beasts by them, until it has gone by
+var _aside := {}                     # group id -> 0 on the road .. 1 at the verge
+var _stood := {}                     # group id -> seconds of the roster's clock it has stood so
+const VERGE_M := 2.6
+const VERGE_S := 5.0
 
 
 func setup(p_world: Object, p_clock: ValleyClock, roadside: Object, opts: Dictionary = {}) -> void:
@@ -56,6 +61,8 @@ func tick(dt: float, viewers: Array) -> void:
 	if tv == null:
 		return
 	var now_t := clock_seconds(clock)
+	var first := _clock_was < 0.0 or absf(now_t - _clock_was) > 5.0      # a load, or hours slept away: they stand there already
+	var gone_by := clampf(now_t - _clock_was, 0.0, 5.0) * pace if _clock_was >= 0.0 else 0.0
 	if _clock_was >= 0.0 and now_t > _clock_was and pace < 1.0:
 		lag += minf(now_t - _clock_was, 5.0) * (1.0 - pace)      # (hours slept away are not walked in the mud)
 	_clock_was = now_t
@@ -65,9 +72,19 @@ func tick(dt: float, viewers: Array) -> void:
 	drawn = []
 	var near: Array = []
 	for i in tv.roster.size():
-		var ms: Array = tv.members(i, last_t)
+		var gid := String((tv.roster[i] as Dictionary)["id"])
+		var stands := waits and String((tv.roster[i] as Dictionary)["kind"]) != "patrol"
+		if stands:
+			_stood[gid] = float(_stood.get(gid, 0.0)) + gone_by
+		var ms: Array = tv.members(i, last_t - float(_stood.get(gid, 0.0)))
 		if ms.is_empty():
 			continue
+		var side := move_toward(float(_aside.get(gid, 1.0 if stands and first else 0.0)), 1.0 if stands else 0.0, dt / VERGE_S)
+		_aside[gid] = side
+		if side > 0.0:
+			for m0: Dictionary in ms:
+				var fw: Vector2 = m0["fwd"]
+				m0["pos"] = (m0["pos"] as Vector2) + Vector2(-fw.y, fw.x) * VERGE_M * smoothstep(0.0, 1.0, side)
 		var p: Vector2 = ms[0]["pos"]
 		var d := INF
 		for v: Variant in viewers:
@@ -154,14 +171,17 @@ func _draw_people(keep: Dictionary, dt: float) -> void:
 		r.position = Vector3(p.x, _ground(p.x, p.y), p.y)
 		r.rotation.y = atan2(f.x, f.y)
 		var anim: RigAnimator = rec["anim"]
-		anim.speed = float(ag["speed"]) * pace
-		anim.local_vel = Vector3(0.0, 0.0, float(ag["speed"]) * pace)
+		var going := 0.0 if waits and String(ag["kind"]) != "patrol" else float(ag["speed"]) * pace
+		anim.speed = going
+		anim.local_vel = Vector3(0.0, 0.0, going)
 		anim.on_floor = true
 		var pose := anim.evaluate(dt)
 		if rec.get("look") is NpcLook:
 			pose = NpcAssembler.apply_posture(pose, rec["look"] as NpcLook, false, 7.0)
 		if String(ag["kind"]) == "patrol":
 			ResidentPoses.apply(pose, &"patrol", last_t)
+		elif going <= 0.0:
+			ResidentPoses.apply(pose, &"idle_look", last_t + float(int(m["n"])) * 2.3)
 		r.set_pose(pose)
 
 
@@ -201,7 +221,7 @@ func _draw_animals(herd: Array, dt: float) -> void:
 			_plays[key] = CreatureCrowd.Play.new()
 		var p: Vector2 = m["pos"]
 		var f: Vector2 = m["fwd"]
-		crowd.advance(_plays[key], "walk", dt, float(ag["speed"]) * dt, 0.3)
+		crowd.advance(_plays[key], "stand" if waits else "walk", dt, 0.0 if waits else float(ag["speed"]) * pace * dt, 0.3)
 		crowd.add(Transform3D(Basis(Vector3.UP, atan2(f.x, f.y)), Vector3(p.x, _ground(p.x, p.y), p.y)), _plays[key], int(m["n"]) % 2)
 	for c2: CreatureCrowd in _crowds.values():
 		c2.finish()

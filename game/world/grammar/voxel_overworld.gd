@@ -52,6 +52,8 @@ var keep_lanes: Array = []          # [[Vector2 a, Vector2 b, half width]] lanes
 var keep_rects: Array = []          # [Rect2] lots and yards flora and cover stay out of
 var mill_wheel: Node3D = null       # the watermill's wheel (ValleyWorld turns it)
 var fires: Array = []                # open flames: [place, size]
+const BuiltWaters := preload("res://world/water/built_waters.gd")
+var built_waters: BuiltWaters = null   # the living water in built things
 var chimneys: Array[Vector3] = []   # where smoke rises
 var visuals := true
 ## Region paging (RegionPager): the far ring's design and the open pages it leaves out. Empty: Belorgard alone.
@@ -108,6 +110,20 @@ func home_look() -> RegionBiomeLook:
 	return _home_look
 
 
+var _home_water: ShaderMaterial = null
+var _snow_look: RegionBiomeLook = null
+
+## The country's looks know the weather of every land: Belorgard's own ground and water take their snow from them too (the pager's start).
+func snow_by(look: RegionBiomeLook) -> void:
+	_snow_look = look
+	if home_look() != null:
+		look.home_twin = home_look()
+		return
+	look.dress_base(terrain_material())
+	if _home_water != null:
+		look.dress_base(_home_water)
+
+
 ## What Belorgard's own ground is drawn with: terrain_material(), in another climate with that land's colours.
 func home_ground_material() -> ShaderMaterial:
 	if home_look() == null:
@@ -123,7 +139,23 @@ func terrain_material() -> ShaderMaterial:
 		_terrain_mat = ShaderMaterial.new()
 		_terrain_mat.shader = load("res://world/grammar/voxel_terrain.gdshader")
 		_terrain_mat.set_shader_parameter(&"albedo_gain", ALBEDO_GAIN)
+		_lay_home_cover(_terrain_mat)
 	return _terrain_mat
+
+
+## The cover of every cell of the valley as one sheet of bytes (material * 4 + shade, 4 MB): the snow on a way is worn by what lies round a
+## place, not cell by cell. None without a screen.
+func _lay_home_cover(m: ShaderMaterial) -> void:
+	if not is_instance_valid(field) or field.tiles_m.size() != F.TILES * F.TILES or DisplayServer.get_name() == "headless":
+		return
+	var img := Image.create_empty(F.N, F.N, false, Image.FORMAT_R8)
+	for t in F.TILES * F.TILES:
+		if (field.tiles_m[t] as PackedByteArray).size() != F.TILE * F.TILE:
+			return
+		var one := Image.create_from_data(F.TILE, F.TILE, false, Image.FORMAT_R8, field.tiles_m[t] as PackedByteArray)
+		img.blit_rect(one, Rect2i(0, 0, F.TILE, F.TILE), Vector2i(t % F.TILES, t / F.TILES) * F.TILE)
+	m.set_shader_parameter(&"home_cover", ImageTexture.create_from_image(img))
+	m.set_shader_parameter(&"home_cover_on", true)
 
 
 func glow_material() -> ShaderMaterial:
@@ -1213,6 +1245,7 @@ func setup_page(p_design: ValleyLandscapeBuilder, p_field: F, from: VoxelOverwor
 	world_seed = p_seed
 	_page = true
 	flora_k = from.flora_k
+	kept = from.kept                        # an older journey's things lie in the country too
 	if is_instance_valid(bank) and p_design is RegionDesign and OS.get_environment("REALM_BIOME_FLORA") != "0":    # 0: A/B reports
 		page_flora = bank.region_flora(p_design as RegionDesign)
 
@@ -2124,6 +2157,39 @@ const TOWN_R := 58.0
 
 
 ## Craft is merged per 64 m cell; Belorgard is one chunk of its own (four cells meet at the crossroads).
+## Cloud WE: what of Belorgard answers the weather (HamletSky): the washing in one mesh of its own, and each house's windows.
+func _answer_sky(root: Node3D, sites: Array, prefab_of: Dictionary, xf_of: Array) -> void:
+	var hung := Kit.Batch.new()
+	for i in sites.size():
+		var st: Dictionary = sites[i]
+		var key := CraftJob.key_of(st)
+		var pf: Dictionary = prefab_of[key]
+		if pf.has("hung_out") and not (pf["hung_out"] as Array).is_empty():
+			hung.add_arrays(pf["hung_out"] as Array, xf_of[i] as Transform3D)
+		if String(st["kind"]) != "structure" or pf.is_empty():
+			continue
+		var wins: Array = []
+		HamletSky.set_at(HamletSky.learn(key, pf["surfaces"]), xf_of[i] as Transform3D, wins)
+		if wins.is_empty():
+			continue
+		var house := Node3D.new()
+		house.name = "Windows_" + String(st["id"])
+		house.set_meta(HamletSky.SITE, i)
+		HamletSky.mark(house, wins)
+		root.add_child(house)
+	if hung.is_empty():
+		return
+	var yards := Node3D.new()
+	yards.name = "Yards"
+	var mi := MeshInstance3D.new()
+	mi.name = HamletSky.WASHING
+	mi.mesh = hung.commit(material(), glow_material())
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	yards.add_child(mi)
+	HamletSky.mark(yards, [])
+	root.add_child(yards)
+
+
 func _cell_key(x: float, z: float) -> int:
 	if x * x + z * z < TOWN_R * TOWN_R:
 		return TOWN_KEY
@@ -2170,9 +2236,20 @@ func _stop_prefab_reads() -> void:
 	_reads_queue = []
 
 
+## Tells ground and water what lies under the jetty's boards (shaders/include/deck_shade.gdshaderinc); without decks, nothing.
+static func deck_shade(decks: Array) -> void:
+	for k in 2:
+		var at := Vector4.ZERO
+		if k < decks.size():
+			var r: Rect2 = (decks[k] as Dictionary)["rect"]
+			at = Vector4(r.position.x, r.position.y, r.end.x, r.end.y)
+		RenderingServer.global_shader_parameter_set([&"deck_a", &"deck_b"][k], at)
+
+
 ## `between`: main-thread work done while the chunks merge on the workers (build() passes the far ring and water).
 func _build_dressing(between := Callable()) -> void:
 	var plan: RefCounted = landscape.site_plan
+	deck_shade(plan.get("decks") if plan != null else [])
 	if plan == null:
 		_stop_prefab_reads()
 		if between.is_valid():
@@ -2233,6 +2310,10 @@ func _build_dressing(between := Callable()) -> void:
 					t_first_read = Time.get_ticks_msec() - tt   # P1 perf: the first read also runs the queued uploads
 		if read_all and not bool(pm.get("pf_cached", false)) and not surfs.is_empty():
 			pf_new.append([i, surfs])
+		if visuals and String(ukeys[i]).contains("|" + HamletSky.LINE + "|") and not surfs.is_empty():      # cloud WE: what hangs on a line comes in from the rain
+			var line := HamletSky.split_washing((surfs[0] as Array)[0] as Array)
+			pm["hung_out"] = line[1]
+			surfs = [[line[0], false]] + surfs.slice(1)
 		pm["surfaces"] = surfs if visuals else []
 	stats["t_read"] = Time.get_ticks_msec() - tt
 	stats["t_read_first"] = t_first_read
@@ -2278,6 +2359,8 @@ func _build_dressing(between := Callable()) -> void:
 				continue
 			for sf: Array in pf2["surfaces"]:
 				bt.add_arrays(sf[0] as Array, xf_of[si] as Transform3D, bool(sf[1]))
+			if visuals and String(st2["kind"]) == "structure":
+				HamletSky.learn(CraftJob.key_of(st2), pf2["surfaces"])      # cloud WE: its windows, for the shutters
 			var cf: PackedVector3Array = pf2["col"]
 			if not cf.is_empty():
 				faces.append_array((xf_of[si] as Transform3D) * cf)
@@ -2315,6 +2398,12 @@ func _build_dressing(between := Callable()) -> void:
 		glows[cell_keys[ci]] = cell_glow[ci]
 		meshes[cell_keys[ci]] = cell_mesh[ci]
 	var smokers: Array = plan.get("smoke")
+	if visuals:
+		_answer_sky(root, sites, prefab_of, xf_of)
+	built_waters = BuiltWaters.new()
+	built_waters.name = "BuiltWaters"
+	built_waters.overworld = self
+	add_child(built_waters)
 	for i in sites.size():
 		var st: Dictionary = sites[i]
 		var pos: Vector2 = st["pos"]
@@ -2362,6 +2451,8 @@ func _build_dressing(between := Callable()) -> void:
 			_mill_works(axle, float(spec["radius"]))
 		for fl: Dictionary in pf.get("flames", []):
 			fires.append([xf * (fl["pos"] as Vector3), float(fl["size"])])
+		for wa: Dictionary in pf.get("waters", []):
+			built_waters.add(BuiltWaters.at_world(wa, xf), visuals)
 		if visuals:
 			for l: Dictionary in pf["lights"]:
 				var ol := OmniLight3D.new()
@@ -2585,6 +2676,7 @@ static func fences_of(pts: PackedVector2Array, f: VoxelTerrainField, seen: Dicti
 	var cur := PackedVector2Array()
 	var mine := {}
 	var ground := func(x: float, z: float) -> float: return f.height_range(x, z, 0.25, 0.25).x
+	var stepped := 0
 	for i in pts.size() * 2 - 1:
 		var p := pts[i / 2] if i % 2 == 0 else (pts[i / 2] + pts[i / 2 + 1]) * 0.5
 		var c := Vector2i(int(floor(p.x * 2.0)), int(floor(p.y * 2.0)))
@@ -2593,7 +2685,11 @@ static func fences_of(pts: PackedVector2Array, f: VoxelTerrainField, seen: Dicti
 		if free:
 			var hr := f.height_range(p.x, p.y, 0.25, 0.25)
 			free = hr.x >= f.water_level + 0.2 and hr.y - hr.x < 0.75
+			if not free and hr.x >= f.water_level + 0.2 and not cur.is_empty() and stepped < RAIL_STEP and i < pts.size() * 2 - 2:
+				stepped += 1                      # one step of the ground is no end: no post on it, the rail goes over
+				continue
 		if free:
+			stepped = 0
 			seen[c] = true
 			mine[c] = true
 			cur.append(p)
@@ -2602,12 +2698,14 @@ static func fences_of(pts: PackedVector2Array, f: VoxelTerrainField, seen: Dicti
 			if not (laid["bays"] as Array).is_empty():
 				out.append(laid)
 			cur = PackedVector2Array()
+			stepped = 0
 	return out
 
 
 const DROP_M := 1.5                    # so far down within DROP_REACH_M of the rail, on the side away from the way: a man falls, a cart goes over
 const DROP_REACH_M := 3.0
 const RAIL_LEAST := 5                  # a rail's stretch in metres: less is a post by itself
+const RAIL_STEP := 3                   # half metres of a step in the ground a rail goes over
 const RAIL_BRIDGE := 6                 # ... and a break in the drop so short is railed too
 
 
@@ -2745,6 +2843,9 @@ func _build_fires(root: Node3D) -> void:
 const FALLS_TOP_Z := ValleyLandscapeBuilder.FALLS_LIP_Z
 const FALLS_FOOT_Z := ValleyLandscapeBuilder.FALLS_POOL_Z
 const UPPER_WATER_Y := 10.95
+const RUN_OUT_M := 4.5               # so far below the next line the rapid's foam goes on
+const UPPER_FOOT_Z := -184.0          # (ground 4) here the open country's river hands over to Belorgard's own water above the falls
+var _hands_over := DataRoot.country_on()
 const LEDGE_WATER := 0.3            # depth of the sheet running over each ledge (m)
 
 
@@ -2777,6 +2878,11 @@ func _build_water() -> void:
 	var wm := water_material(field.water_level)
 	if home_look() != null:
 		wm = home_look().water_material(wm)
+	_home_water = wm
+	if is_instance_valid(_snow_look):
+		snow_by(_snow_look)
+	wm.set_shader_parameter(&"home_woods", true)
+	wm.set_shader_parameter(&"stony", Vector3(ValleyLandscapeBuilder.WATERFALL_CENTER.x + 2.0, -160.0, 26.0))      # the plunge pool
 	var mi := MeshInstance3D.new()
 	mi.name = "VoxelWater"
 	mi.mesh = batch.commit(wm, wm)
@@ -2796,15 +2902,17 @@ func _ice_at(x: float, z: float) -> float:
 	return 0.5 * smoothstep(0.50, 0.56, u) + 0.5 * smoothstep(1.02, 1.08, u)
 
 
+var _has_ice := false
+
 ## Does the ice under a foot at `at` bear it? (Its slab's top, a hand over or under.)
 func on_ice(at: Vector3) -> bool:
-	return int(stats.get("ice_boxes", 0)) > 0 and absf(at.y - field.water_level) < 0.25 and _ice_at(at.x, at.z) > 0.7 \
+	return _has_ice and absf(at.y - field.water_level) < 0.25 and _ice_at(at.x, at.z) > 0.7 \
 			and field.height_at(at.x, at.z) < field.water_level
 
 
 ## Is what is drawn at (x, z) the thin shelf, that bears nobody for long? (ValleyWeIce lets it crack under him before it goes.)
 func thin_ice(x: float, z: float) -> bool:
-	if int(stats.get("ice_boxes", 0)) <= 0 or field.height_at(x, z) >= field.water_level:
+	if not _has_ice or field.height_at(x, z) >= field.water_level:
 		return false
 	var u := _ice_at(x, z)
 	return u > 0.3 and u <= 0.75
@@ -2838,6 +2946,7 @@ func _build_ice() -> void:
 			n += 1
 	_ice_rects = []
 	stats["ice_boxes"] = n
+	_has_ice = n > 0
 	add_child(body)
 
 
@@ -2882,6 +2991,7 @@ const FALLS_X0 := -92.0
 const FALLS_X1 := -77.5
 const FALLS_COL_M := 0.5
 const FALLS_ROW_M := 0.25
+const FALLS_BEND_M := 1.5            # so far before the lip the river begins to bend down
 ## The drops, upstream to downstream: [lip z, lip y, landing y, how far out it lands (m)]. The water then runs on over the
 ## ledge to the next lip. The ledges themselves are ValleyLandscapeBuilder.falls_bed's.
 const FALLS_DROPS: Array = [
@@ -2896,8 +3006,9 @@ const FALLS_DROPS: Array = [
 ## drawn: the rock under it, and everything that asks for heights, is the terrain's.
 func _falls_task(out: Array) -> void:
 	var cols := int((FALLS_X1 - FALLS_X0) / FALLS_COL_M) + 1
-	var z0: float = float(FALLS_DROPS[0][0]) - 0.35
-	var z1: float = float(FALLS_DROPS[2][0]) + float(FALLS_DROPS[2][3]) + 0.2
+	var bends := field.land_rev >= F.SPRAY_REV      # the river bends down over the lip in its last metres, its line uneven in depth and height
+	var z0: float = float(FALLS_DROPS[0][0]) - (FALLS_BEND_M + 1.9 if bends else 0.35)
+	var z1: float = float(FALLS_DROPS[2][0]) + float(FALLS_DROPS[2][3]) + (1.2 if bends else 0.2)
 	var rows := int(ceil((z1 - z0) / FALLS_ROW_M)) + 1
 	var y := PackedFloat32Array()
 	var steep := PackedFloat32Array()
@@ -2908,24 +3019,43 @@ func _falls_task(out: Array) -> void:
 	for i in cols:
 		var x := FALLS_X0 + float(i) * FALLS_COL_M
 		var wob := sin(x * 1.1) * 0.16 + sin(x * 2.7 + 1.0) * 0.09
+		var lip_z := (ValleyLandscapeBuilder._vnoise(x * 0.55 + 3.0, 8.0, 6301) - 0.5) * 1.3
+		var dip := 0.16 + 0.26 * ValleyLandscapeBuilder._vnoise(x * 0.8 - 5.0, 2.0, 6303) if bends else 0.0
+		var drops := FALLS_DROPS
+		if bends:                                    # no ledge is a ruled line: each drop starts nearer or farther, higher or lower, along its width
+			drops = FALLS_DROPS.duplicate(true)
+			for k in [1, 2]:
+				var far_n := ValleyLandscapeBuilder._vnoise(x * 0.42 + 9.0 * float(k), 31.0, 6305)
+				var high_n := ValleyLandscapeBuilder._vnoise(x * 0.60 - 7.0 * float(k), 17.0, 6307)
+				drops[k][0] = float(drops[k][0]) + (far_n - 0.35) * 1.5
+				drops[k][1] = float(drops[k][1]) + (high_n - 0.45) * 0.9
 		for j in rows:
 			var z := z0 + float(j) * FALLS_ROW_M - wob
 			var h: float = FALLS_DROPS[0][1]
 			var st := 0.0
+			if bends:
+				z -= lip_z * (1.0 - smoothstep(float(FALLS_DROPS[0][0]), float(FALLS_DROPS[0][0]) + 1.6, z))
+				var near_lip := clampf((z - float(FALLS_DROPS[0][0])) / FALLS_BEND_M + 1.0, 0.0, 1.0)
+				h -= dip * near_lip * near_lip
+				st = 0.3 * near_lip * near_lip
 			var la := 0.0
 			for k in 3:
-				var d: Array = FALLS_DROPS[k]
+				var d: Array = drops[k]
 				if z <= float(d[0]):
 					break
 				var t := (z - float(d[0])) / float(d[3])
 				if t < 1.0:
-					h = lerpf(float(d[1]), float(d[2]), t * t)
-					st = clampf(t * 2.2, 0.0, 1.0)
+					if bends and k == 0:
+						h = lerpf(float(d[1]) - dip, float(d[2]), t * (0.22 + 0.78 * t))      # it goes on falling as it came over the lip
+						st = clampf(0.3 + t * 1.8, 0.0, 1.0)
+					else:
+						h = lerpf(float(d[1]), float(d[2]), t * t)
+						st = clampf(t * 2.2, 0.0, 1.0)
 					la = smoothstep(0.72, 1.0, t)
 				else:
-					var run := (float(FALLS_DROPS[k + 1][0]) - float(d[0]) - float(d[3])) if k < 2 else 1.0
+					var run := (float(drops[k + 1][0]) - float(d[0]) - float(d[3])) if k < 2 else 1.0
 					var u := clampf((z - float(d[0]) - float(d[3])) / maxf(0.1, run), 0.0, 1.0)
-					h = lerpf(float(d[2]), float(FALLS_DROPS[k + 1][1]) if k < 2 else float(d[2]), u)
+					h = lerpf(float(d[2]), float(drops[k + 1][1]) if k < 2 else float(d[2]), u)
 					st = 0.0
 					la = 1.0 - 0.55 * u
 			# Over a rock standing in the stream: the water hides the rib and the ledges' broken edges.
@@ -2933,7 +3063,7 @@ func _falls_task(out: Array) -> void:
 			for di: int in [-2, -1, 0, 1, 2]:
 				for dk: int in [-1, 0, 1]:
 					ground = maxf(ground, float(field.cell_h(int(floor((x + 0.25 * di + 256.0) * 4.0)), int(floor((z0 + float(j + dk) * FALLS_ROW_M + 256.0) * 4.0)))) * 0.25)
-			if ground + 0.3 > h and ground - h < 5.0 and x > FALLS_X0 + 2.0 and x < FALLS_X1 - 3.0:
+			if ground + 0.3 > h and ground - h < 5.0 and not (bends and ground > UPPER_WATER_Y) and x > FALLS_X0 + 2.0 and x < FALLS_X1 - 3.0:
 				h = minf(ground + 0.3, float(FALLS_DROPS[0][1]))
 			y[j * cols + i] = h
 			steep[j * cols + i] = st
@@ -2967,7 +3097,8 @@ func _falls_task(out: Array) -> void:
 				var side := float(mini(i, cols - 1 - i)) * FALLS_COL_M
 				v.append(p + nr * (0.16 * float(layer)))
 				n.append(nr)
-				c.append(Color(steep[k], land[k], clampf(side / 1.5, 0.0, 1.0), float(layer)))
+				var comes := smoothstep(0.0, 1.9, float(j) * FALLS_ROW_M) if bends else 1.0      # it comes out of the river's own surface
+				c.append(Color(steep[k], land[k], clampf(side / 1.5, 0.0, 1.0) * comes, float(layer)))
 				uv.append(Vector2(p.x + 256.0 + 37.0 * float(layer), along))
 		for i in cols - 1:
 			for j in rows - 1:
@@ -3005,7 +3136,7 @@ static func water_material(level: float) -> ShaderMaterial:
 	wm.set_shader_parameter(&"pool_y", level)
 	wm.set_shader_parameter(&"fall_top_y", UPPER_WATER_Y)
 	M.ensure_tables()
-	for sh: Array in [[&"shore_sand", F.Mat.SAND], [&"shore_stone", F.Mat.GRAVEL], [&"shore_mud", F.Mat.SILT], [&"shore_turf", F.Mat.MEADOW]]:
+	for sh: Array in [[&"shore_sand", F.Mat.SAND], [&"shore_stone", F.Mat.GRAVEL], [&"shore_mud", F.Mat.SILT], [&"shore_turf", F.Mat.MEADOW], [&"shore_wood", F.Mat.FOREST]]:
 		wm.set_shader_parameter(sh[0], M._top[int(sh[1]) * 4 + 1].linear_to_srgb())
 	return wm
 
@@ -3034,6 +3165,8 @@ func _mill_works(axle: Vector3, rad: float) -> void:
 		for k in SitePlan.MILL_QUAY.size() - 1:
 			var qa: Vector2 = SitePlan.MILL_QUAY[k]
 			var qb: Vector2 = SitePlan.MILL_QUAY[k + 1]
+			if k == SitePlan.MILL_QUAY.size() - 2:
+				qb += (qb - qa).normalized() * 2.0            # two metres into the bank: the turf's edge ended in a zigzag beside the wall
 			var steps := int(ceil(qa.distance_to(qb) / 1.0))
 			var ang := atan2(-(qb - qa).y, (qb - qa).x)
 			for q in steps:
@@ -3234,6 +3367,8 @@ const FALLS_ROCKS: Array = [[-77.6, -164.7, 1.0, 0], [-79.3, -164.2, 0.62, 1], [
 
 
 func _build_falls_rocks() -> void:
+	if field.land_rev >= F.SPRAY_REV:         # the cliff's own blocks stand there: between them the round ones were cones with a lid of turf
+		return
 	var rock: Mesh = Craft.new().build_prop("falls_rock", 1)["mesh"]
 	for si in rock.get_surface_count():
 		rock.surface_set_material(si, material())
@@ -3294,8 +3429,15 @@ func water_top_at(x: float, z: float) -> float:
 	return _water_top(int(floor((x - field.x0) * 2.0)), int(floor((z - field.z0) * 2.0)))
 
 
+## The lip beside the falls is rock, for this water and for the open country's river above it (RegionWater.reach_top): the river's last
+## strip hung down the cliff there in blue rags.
+static func lip_rock(x: float, z: float) -> bool:
+	return z > FALLS_TOP_Z - 2.2 and z < FALLS_FOOT_Z and (x < FALLS_X0 - 0.5 or x > FALLS_X1 + 0.5) and absf(x - ValleyLandscapeBuilder.WATERFALL_CENTER.x) < 40.0
+
+
 ## Water top (m) of a lattice cell, or -1000 when dry. Lattice cell (li, lj) covers terrain cells 2li..2li+1.
-func _water_top(li: int, lj: int) -> float:
+## With the open country its river has the channel down to UPPER_FOOT_Z (RegionWater.reach): dry here, unless `beyond` asks for the level there.
+func _water_top(li: int, lj: int, beyond := false) -> float:
 	var lo := 1 << 30
 	var hi := -(1 << 30)
 	for dj in 2:
@@ -3309,6 +3451,8 @@ func _water_top(li: int, lj: int) -> float:
 	if z < FALLS_FOOT_Z and absf(x - ValleyLandscapeBuilder.WATERFALL_CENTER.x) < 40.0:
 		var re := field.river_edge_at(x, z)
 		if z < FALLS_TOP_Z:
+			if lip_rock(x, z) or (z < UPPER_FOOT_Z and _hands_over and not beyond and field.land_rev >= F.SPRAY_REV):
+				return -1000.0
 			return UPPER_WATER_Y if (re < 3.0 and ground_lo < UPPER_WATER_Y - 0.1) else -1000.0
 		var tier := ValleyLandscapeBuilder.falls_bed(z, x) + LEDGE_WATER
 		if re < 0.6 and float(hi) * 0.25 < tier - 0.05:
@@ -3337,12 +3481,35 @@ func _by_watering(p: Vector2, r: float) -> bool:
 
 ## How trodden the bank is at (x, z), 0..1: bare damp earth on the watering place and the path to it, no turf (WaterSurface.mesh `worn`).
 func _trodden(x: float, z: float) -> float:
+	var spit := SitePlan.FALLS_SPIT.distance_to(Vector2(x, z))
+	if spit < 8.0:                       # the turf thins out toward the bare stone before the falls: it ended there in a row of teeth
+		return 1.0 - smoothstep(5.2, 7.6, spit + (ValleyLandscapeBuilder._vnoise(x * 0.9, z * 0.9, 6197) - 0.5) * 1.6)
 	if x < -86.0 or x > -72.0 or z < 0.0 or z > 15.0:
 		return 0.0
 	var out := 0.0
 	for wp: Array in _watering:
 		out = maxf(out, 1.0 - smoothstep(float(wp[1]) + 0.1, float(wp[1]) + 0.9, (wp[0] as Vector2).distance_to(Vector2(x, z))))
 	return out
+
+
+## The rock of the falls' cliff keeps its hard edge (ground 4): the shore's soft skin hung over it like a cloth, and past the lip into the air.
+static func cliff_bare(f: VoxelTerrainField, x: float, z: float) -> bool:
+	if f.land_rev < F.SPRAY_REV or z < F.CLIFF_C.y - F.CLIFF_HALF.y - 2.0 or z > FALLS_FOOT_Z or absf(x - F.CLIFF_C.x) > F.CLIFF_HALF.x + 2.0:
+		return false
+	if z > FALLS_TOP_Z - 3.0:
+		return true
+	for dj: float in [-0.25, 0.25]:
+		for di: float in [-0.25, 0.25]:
+			var m := f.cell_m(int(floor((x + di - f.x0) * 4.0)), int(floor((z + dj - f.z0) * 4.0))) >> 2
+			if m == F.Mat.ROCK or m == F.Mat.MOSS or (m == F.Mat.WET and z > UPPER_FOOT_Z - 0.5):      # (damp earth above that is a bank like any other)
+				return true
+	return false
+
+
+## Where the shore's skin does not lie: along what is built, and round the plunge pool, whose own bank is stone (F._pool_bank): in soft green
+## patches it hung over the steps there, torn at its edge.
+func _shore_bare(x: float, z: float) -> bool:
+	return _mill_channel(x, z) or cliff_bare(field, x, z) or (field.land_rev >= F.SPRAY_REV and F.stone_at(x, z, 0.3) > -1000) or (field.land_rev >= F.SPRAY_REV and F._pool_shore(x, z + 5.0 * (ValleyLandscapeBuilder._vnoise(x * 0.35, z * 0.35, 6203) - 0.5)))
 
 
 ## The millrace is cut and walled, the spit before the falls is stone: no beach grows there (WaterSurface.mesh `bare`). On the spit the
@@ -3387,11 +3554,8 @@ func _water_task(t: int, out: Array) -> void:
 	var any := false
 	for j in L + W * 2:
 		for i in L + W * 2:
-			var li := ti * L + i - W
-			var lj := tj * L + j - W
-			var w := -1000.0
-			if li >= 0 and lj >= 0 and li < 1024 and lj < 1024:
-				w = _water_top(li, lj)
+			# Past the valley's border the river runs on: its last cells stand for it, or the border would be a bank, dark and foaming.
+			var w := _water_top(clampi(ti * L + i - W, 0, 1023), clampi(tj * L + j - W, 0, 1023), true)
 			tops[j * (L + W * 2) + i] = w
 			if w > -999.0:
 				any = true
@@ -3406,8 +3570,14 @@ func _water_task(t: int, out: Array) -> void:
 			# White where the sheet lands, thinning downstream and to the sides.
 			var aside := maxf(0.0, absf(x - falls_x) - falls_hw)
 			return (1.0 - smoothstep(FALLS_FOOT_Z + 1.0, FALLS_FOOT_Z + 14.0, z)) * 0.88 * (1.0 - smoothstep(0.0, 7.0, aside))
+		if _hands_over and z < UPPER_FOOT_Z + RUN_OUT_M and near_falls and field.land_rev >= F.SPRAY_REV:
+			# The rapid's white runs out where the stream lies level: it ended in a line straight across, where the two waters meet.
+			return lerpf(0.62, 0.25, smoothstep(0.0, RUN_OUT_M, z - UPPER_FOOT_Z + (ValleyLandscapeBuilder._vnoise(x * 0.45, 3.0, 6211) - 0.5) * 2.0))
 		return 0.25 if z < FALLS_TOP_Z and near_falls else 0.0
-	var skip := func(zc: float, w: float) -> bool:      # the falls' ledges: the curved sheet is drawn over them (_falls_task)
-		return (w > wl + 0.01 and w < UPPER_WATER_Y - 0.01) or (zc < FALLS_FOOT_Z and zc >= FALLS_TOP_Z and w > wl + 0.01)
+	var lip := FALLS_TOP_Z - (FALLS_BEND_M if field.land_rev >= F.SPRAY_REV else 0.0)
+	var skip := func(zc: float, w: float) -> bool:      # the falls' ledges and the last of the river: the curved sheet is drawn over them (_falls_task)
+		if _hands_over and zc < UPPER_FOOT_Z and w > wl + 0.01 and field.land_rev >= F.SPRAY_REV:
+			return true                       # the country's river, drawn by RegionWater.reach
+		return (w > wl + 0.01 and w < UPPER_WATER_Y - 0.01) or (zc < FALLS_FOOT_Z and zc >= lip and w > wl + 0.01)
 	var winter := is_instance_valid(_home_look) and bool(_home_look.wear.get("winter", false))
-	out[t] = WaterSurface.mesh(field, tops, ti * L, tj * L, L, L, _water_flow, churn_at, skip, _mill_channel, _mill_bank, _trodden, _ice_at if winter else Callable())
+	out[t] = WaterSurface.mesh(field, tops, ti * L, tj * L, L, L, _water_flow, churn_at, skip, _shore_bare, _mill_bank, _trodden, _ice_at if winter else Callable())

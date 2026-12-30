@@ -110,6 +110,9 @@ var last_trade_cp := 0
 ## A shut market (the walked town under siege, ValleySiege.apply_market): buy and sell are refused with this reason.
 ## Not saved: re-derived from the siege at every Chronicle price sync.
 var market_closed_reason := ""
+## Cloud U: what a siege does to the country's own markets, {settlement id: {food, other (price factors), keep (the share of the
+## stock), grain_in, shut (the reason, "" while they trade)}} (ValleySiege.apply_market; not saved, as market_closed_reason).
+var siege_press: Dictionary = {}
 var market: Dictionary = {
 	settlement_id = &"harrow_ford",
 	merchant_coin = 1000,          # as data/ai/land.json market.purse_mean_cp, to which it comes back
@@ -509,6 +512,13 @@ func market_of(market_id: StringName = &"") -> Dictionary:
 	return markets.get(market_id, {})
 
 
+## Why nobody trades at a market now, "" while it is open: the home market's own reason, or the siege of the town the market belongs to.
+func closed_reason(market_id: StringName = &"") -> String:
+	if market_id == &"":
+		return market_closed_reason
+	return String((siege_press.get(int(market_of(market_id).get("settlement", 0)), {}) as Dictionary).get("shut", ""))
+
+
 ## cloud F: opens (or re-prices) an outlying settlement's market. Stock and purse are set only the first time, so what
 ## players bought and sold stays; the price multipliers follow the place's prices every time.
 func open_market(market_id: StringName, p_name: String, mult_bp: Dictionary, stock: Dictionary, merchant_coin: int) -> Dictionary:
@@ -566,6 +576,8 @@ func load_places(d: Dictionary) -> void:
 			var m := open_market(StringName(str(mk)), String(md.get("name", "")), md.get("price_mult_bp", {}), md.get("stock", {}), int(md.get("merchant_coin", 0)))
 			if md.has("day"):
 				m["day"] = int(md["day"])
+			if md.has("visit_day"):
+				m["visit_day"] = int(md["visit_day"])
 			if String(md.get("settlement", "")).is_valid_int():
 				m["settlement"] = int(String(md["settlement"]))
 	if d.get("inns") is Dictionary:
@@ -924,8 +936,9 @@ func _apply(cmd: GameCommand) -> Dictionary:
 			return {ok = true}
 
 		&"buy":
-			if market_closed_reason != "" and str(a.get("market", "")) == "":
-				return {ok = false, reason = market_closed_reason}
+			var shut_for := closed_reason(StringName(str(a.get("market", ""))))
+			if shut_for != "":
+				return {ok = false, reason = shut_for}
 			var good := StringName(str(a.get("good", a.get("item", ""))))
 			var qty := int(a.get("qty", 1))
 			if qty <= 0 or qty > MAX_QTY:
@@ -962,8 +975,9 @@ func _apply(cmd: GameCommand) -> Dictionary:
 			return {ok = true}
 
 		&"sell":
-			if market_closed_reason != "" and str(a.get("market", "")) == "":
-				return {ok = false, reason = market_closed_reason}
+			var shut_for := closed_reason(StringName(str(a.get("market", ""))))
+			if shut_for != "":
+				return {ok = false, reason = shut_for}
 			var good := StringName(str(a.get("good", a.get("item", ""))))
 			var qty := int(a.get("qty", 1))
 			if qty <= 0 or qty > MAX_QTY:
@@ -1322,6 +1336,8 @@ func to_dict() -> Dictionary:
 			mk_out[String(mid)] = {"name": String(m.name), "merchant_coin": int(m.merchant_coin), "stock": st_o, "price_mult_bp": mu_o}
 			if m.has("day"):
 				(mk_out[String(mid)] as Dictionary)["day"] = int(m["day"])
+			if m.has("visit_day"):                        # cloud W: the day the long carts last unloaded there (RoadDays), so that a load does not fill the stalls again
+				(mk_out[String(mid)] as Dictionary)["visit_day"] = int(m["visit_day"])
 			if int(m.get("settlement", 0)) != 0:      # whose stock and whose glut: as words, for an id is longer than JSON's numbers
 				(mk_out[String(mid)] as Dictionary)["settlement"] = str(int(m["settlement"]))
 		out["markets"] = mk_out

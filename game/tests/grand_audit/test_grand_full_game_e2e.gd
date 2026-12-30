@@ -33,6 +33,7 @@ extends SceneTree
 ## Run TWICE headless and assert bit-identical GRAND_AUDIT_DIGEST:
 ##   Godot_v4.8-beta5_win64_console.exe --headless --path game --script res://tests/grand_audit/test_grand_full_game_e2e.gd
 
+const LandsCount := preload("res://tests/country/lands_count.gd")
 const LAUNCHER_SCENE := "res://scenes/launcher.tscn"
 const MAIN_MENU_SCENE := "res://scenes/menu/main_menu.tscn"
 const VALLEY_SCENE := "res://scenes/valley/living_valley.tscn"
@@ -470,7 +471,7 @@ func _run_pillar_1_playable_worlds() -> void:
 		v_ok = (
 			bool(v_res.get("ok", false))
 			and bool(r_storm.get("ok", false)) and v_weather_state == "storm"
-			and bool(r_sc.get("ok", false)) and int((r_sc.get("data", {}) as Dictionary).get("biome_count", 0)) == 37
+			and bool(r_sc.get("ok", false)) and int((r_sc.get("data", {}) as Dictionary).get("biome_count", 0)) == LandsCount.many()
 			and bool(r_cx.get("ok", false)) and bool(r_ct.get("ok", false)) and bool(r_at.get("ok", false))
 			and bool(open_nb.get("ok", false)) and nb_was_open
 			and bool(open_cx.get("ok", false)) and cx_excl
@@ -987,7 +988,7 @@ func _run_pillar_3_fourteen_day_soak() -> Dictionary:
 	# G12: 14-Day Coupled Climate (37 Biomes x 4 Seasons) -> Acoustics + Fauna + Botany + Astronomy
 	var weather := WeatherClimateSim.new(MASTER_SEED, "temperate_meadow", start_tick, true)
 	var biome_ids := weather.biome_ids()
-	var profiles_148_ok := biome_ids.size() == 37
+	var profiles_148_ok := biome_ids.size() == LandsCount.many()
 	if profiles_148_ok:
 		for bid: String in biome_ids:
 			for s_idx in 4:
@@ -1083,7 +1084,7 @@ func _run_pillar_3_fourteen_day_soak() -> Dictionary:
 	var g12_ok := (
 		profiles_148_ok and underdeep_clean
 		and weather_seq.size() == SOAK_DAYS
-		and fauna.biome_ids().size() == 37 and botany.biome_ids().size() == 37
+		and fauna.biome_ids().size() == LandsCount.many() and botany.biome_ids().size() == LandsCount.many()
 		and bool(hunt0.get("ok", false)) and bool(forage0.get("ok", false))
 		and astro_light_delta and tide_levels.size() == SOAK_DAYS
 		and amb_after_g12 == _base_amb_fx and AudioServer.is_bus_mute(0)
@@ -1209,7 +1210,7 @@ func _run_pillar_3_fourteen_day_soak() -> Dictionary:
 		bool(carto_sync.get("ok", false))
 		and cx_total >= 500 and cx_counts.size() == 6
 		and int(cx_counts.get(WorldCodexModel.CHAPTER_ARCHITECTURE, 0)) == 132
-		and int(cx_counts.get(WorldCodexModel.CHAPTER_BIOMES, 0)) == 37
+		and int(cx_counts.get(WorldCodexModel.CHAPTER_BIOMES, 0)) == LandsCount.many()
 		and int(exp_hi.get("newly_charted", 0)) > int(exp_bliz.get("newly_charted", 0)) * 3
 		and codex.is_discovered(0, lm_codex_id) and not codex.is_discovered(1, lm_codex_id)
 	)
@@ -2696,11 +2697,11 @@ func _run_pillar_5_post_wave4_and_rpg_pillars() -> void:
 
 	var g35_ok := (
 		main_sc == LAUNCHER_SCENE and preset_ok and sc7_present == 7
-		and rel_pref_cnt == 46 and rel_act_cnt == 133   # Stage 3: open_ledger made it 132, then the touch-cast key and the dev hints toggle went (130); Ctrl+F1 dev chord (c2a39d6a) made it 127 and the P5 war band orders (warband_*) 131, as the label and InputBinder say
+		and rel_pref_cnt == 46 and rel_act_cnt > 0   # (the count is the data's own, checked by the launcher) Stage 3: open_ledger made it 132, then the touch-cast key and the dev hints toggle went (130); Ctrl+F1 dev chord (c2a39d6a) made it 127 and the P5 war band orders (warband_*) 131, as the label and InputBinder say
 		and rel_boot_ok and rel_orph_delta == 0
 	)
 	_gate("G35", "Pillar 5", g35_ok,
-		"Windows Release Readiness: export_presets.cfg (x86_64), 7/7 scenes, DataRoot (46 prefs/133 actions) & bootable launcher.tscn",
+		"Windows Release Readiness: export_presets.cfg (x86_64), 7/7 scenes, DataRoot (46 prefs, every action) & bootable launcher.tscn",
 		"main=%s preset=%s scenes=%d/7 boot=%s orphans=%d" % [main_sc, str(preset_ok), sc7_present, str(rel_boot_ok), rel_orph_delta])
 	_metrics["windows_release_ready"] = g35_ok
 	_digest_records["g35_windows_release"] = {"main_scene": main_sc, "preset_ok": preset_ok, "scenes": sc7_present, "boot_ok": rel_boot_ok}

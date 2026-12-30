@@ -74,6 +74,9 @@ var last_gear: Dictionary = {}
 var _lv: Node = null
 var _root: Node3D = null
 var _cand: Dictionary = {}          # companion_id -> EncounterActor standing at its place
+var _place_cache: Dictionary = {}   # cid -> Vector3 for _place_world_id
+var _place_world_id := 0
+var _place_rev := -1               # EarthLedger.ground_rev they were asked at
 var _leaving: Array = []            # [{actor, t, dir}]
 var _fire: Node3D = null
 var _fire_t := 0.0
@@ -179,13 +182,20 @@ func _ground(lv: Node, x: float, z: float, fallback := 0.0) -> float:
 
 ## Where `cid` waits to be asked (on the ground), or Vector3.INF when the valley has no such place.
 func place_of(lv: Node, cid: String) -> Vector3:
+	var w: Variant = lv.get(&"world") if lv != null else null
+	var wid := (w as Object).get_instance_id() if w != null and is_instance_valid(w) else 0
+	if wid != _place_world_id or _place_rev != EarthLedger.ground_rev:
+		_place_world_id = wid
+		_place_rev = EarthLedger.ground_rev
+		_place_cache.clear()
+	if wid != 0 and _place_cache.has(cid):
+		return _place_cache[cid] as Vector3
 	var d := _cand_def(cid)
 	if d.is_empty():
 		return Vector3.INF
 	var base := Vector3.INF
 	match String(d.get("place", "")):
 		"yard":
-			var w: Variant = lv.get(&"world")
 			base = ValleyWarBand.YARD_FALLBACK
 			if w != null and is_instance_valid(w) and (w as Object).has_method(&"get_combat_anchors"):
 				var ty: Dictionary = ((w as Object).call(&"get_combat_anchors") as Dictionary).get("village_training_yard", {})
@@ -209,12 +219,16 @@ func place_of(lv: Node, cid: String) -> Vector3:
 					var w2 := side * float(fo[0]) + out * float(fo[1])
 					var pf := Vector3(base.x + w2.x, 0.0, base.z + w2.y)
 					pf.y = _ground(lv, pf.x, pf.z, base.y)
+					if wid != 0:
+						_place_cache[cid] = pf
 					return pf
 	if not base.is_finite():
 		return Vector3.INF
 	var off: Array = d.get("offset", [0.0, 0.0])
 	var p := Vector3(base.x + float(off[0]), 0.0, base.z + float(off[1]))
 	p.y = _ground(lv, p.x, p.z, base.y)
+	if wid != 0:
+		_place_cache[cid] = p
 	return p
 
 
@@ -400,29 +414,43 @@ var _pose_seen := {}                   # companion id -> whether the eye could s
 
 
 func _pose_candidates(lv: Node, dt: float) -> void:
+	if _cand.is_empty():
+		return
 	var cam: Camera3D = lv.get_viewport().get_camera_3d() if lv.is_inside_tree() else null
+	var cam_pos := cam.global_position if cam != null else Vector3.ZERO
+	var cam_fwd := -cam.global_basis.z if cam != null else Vector3.ZERO
 	var pa: Variant = lv.get(&"player_actor")
 	var pp: Vector3 = (pa as Node3D).global_position if pa != null and is_instance_valid(pa) else Vector3.ZERO
+	var px := pp.x
+	var pz := pp.z
+	const POSE_R2 := POSE_RADIUS_M * POSE_RADIUS_M
 	for cid: String in _cand:
 		var a := _cand[cid] as EncounterActor
 		if a == null or not is_instance_valid(a):
 			continue
-		var far := Vector2(a.global_position.x - pp.x, a.global_position.z - pp.z).length()
-		if far > POSE_RADIUS_M:
+		var ap := a.global_position
+		var dx := ap.x - px
+		var dz := ap.z - pz
+		var far2 := dx * dx + dz * dz
+		if far2 > POSE_R2:
 			continue
 		# Posed as often as every body that stands in the square (ValleyResidents.pose_step), and seldom while the eye cannot see him.
 		var due := float(_pose_due.get(cid, 0.0)) + dt
 		_pose_due[cid] = due
 		# "Seen" reaches well past the picture's edge (78 degrees off its middle), and whoever comes into it is posed in that same frame:
 		# the eye that turns to him finds him as he should stand.
-		var to := a.global_position + Vector3.UP - cam.global_position if cam != null else Vector3.ZERO
-		var shown := cam == null or to.length() < 4.0 or to.normalized().dot(-cam.global_basis.z) > 0.2
+		var shown := true
+		if cam != null:
+			var to := Vector3(ap.x - cam_pos.x, ap.y + 1.0 - cam_pos.y, ap.z - cam_pos.z)
+			var tl2 := to.length_squared()
+			shown = tl2 < 16.0 or to.dot(cam_fwd) > 0.2 * sqrt(tl2)
 		var came := shown and not bool(_pose_seen.get(cid, false))
 		_pose_seen[cid] = shown
-		if not came and due < (ValleyResidents.pose_step(far, false) if shown else ValleyResidents.OVERLOOKED_S):
+		if not came and due < (ValleyResidents.pose_step(sqrt(far2), false) if shown else ValleyResidents.OVERLOOKED_S):
 			continue
 		_pose_due[cid] = 0.0
-		a.targets = []
+		if not a.targets.is_empty():
+			a.targets = []
 		a.move_speed_now = 0.0
 		a.at_peace(true)                                 # at ease: nobody waits for work with a bare blade
 		a.encounter_tick(due)
@@ -916,6 +944,10 @@ func camp_check(lv: Node) -> Dictionary:
 			fresh = true
 	if not fresh:
 		return {"ok": false, "why": _line("card.camp_done_today")}
+	var roof := ValleyShelter.of(lv)       # cloud WE: no camp fire burns with the rain on it
+	var wet := roof.fire_refusal(lv) if roof != null else ""
+	if wet != "":
+		return {"ok": false, "why": wet}
 	return {"ok": true, "why": ""}
 
 
@@ -1322,9 +1354,12 @@ func _reconcile_departures(lv: Node, cp: CompanionParty, slot: int) -> void:
 	var b := _band(lv)
 	if b == null or cp == null:
 		return
+	var mems := b.members(slot)
+	if mems.is_empty() and _known.is_empty():
+		return
 	var dep := cp.get_departed(slot)
 	var wb := ValleyWarBand.of(lv)
-	for bm: Dictionary in b.members(slot).duplicate():
+	for bm: Dictionary in mems.duplicate():
 		if String(bm.get("source", "")) != "companion":
 			continue
 		var cid := String(bm.get("companion_id", ""))

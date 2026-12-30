@@ -56,7 +56,8 @@ func _open(b: Dictionary) -> String:
 		await D.frames(2)
 		if tl.card_open() and String((tl._talk as Dictionary).get("bid", "")) == String(b["bid"]):
 			return pr
-		await D.click("leave")
+		if not await D.click("leave"):
+			await D.click("close")       # somebody with a request of his own stands there: his card is shut otherwise
 		await D.frames(30)            # somebody stands in the way: a moment later
 	return ""
 
@@ -72,7 +73,8 @@ func _game(g: String) -> String:
 		await D.frames(2)
 		if tl.card_open() and String((tl._talk as Dictionary).get("bid", "")) == "fair:" + g:
 			return pr
-		await D.click("leave")
+		if not await D.click("leave"):
+			await D.click("close")       # somebody with a request of his own stands there: his card is shut otherwise
 		await D.frames(30)
 	return ""
 
@@ -88,7 +90,7 @@ func _night() -> void:
 	await D.to_dusk()
 	var inn := _inn()
 	await _open(inn)
-	await D.click("buy")
+	await D.click("beds")
 	for id: String in D.card_ids():
 		if id.begins_with("buy:") and (TownModel.row_of(inn, id.substr(4)).get("use", {}) as Dictionary).has("sleep") and await D.click(id):
 			break
@@ -202,7 +204,8 @@ func _fair() -> void:
 		await D.frames(3)
 		if pres.is_card_open():
 			break
-		await D.click("leave")
+		if not await D.click("leave"):
+			await D.click("close")       # somebody with a request of his own stands there: his card is shut otherwise
 		await D.frames(30)
 	var board := str(pres._card.card().get("_spec")) if pres.is_card_open() else ""
 	pres.close_card()
@@ -327,6 +330,8 @@ func _fair() -> void:
 	# ---- the next market
 	for _i in 7:
 		await _night()
+		if TownVisitors.is_market(int(v.session.world_seed), tl.town_of(v, TownLife.VALLEY_SID), TownLife.today(v)):
+			break
 	var next := _here()
 	_gate("FD10", next.size() == 3 and TownFair.here_on(tl, v, TownLife.today(v)).is_empty() and next.all(func(b: Dictionary) -> bool: return TownModel.row_of(b, String((TownCatalog.kind(String(b["kind"]))["rare"] as Dictionary)["id"])).is_empty()) and fa.look.is_empty(),
 		"a week on it is a market day like another", str(next.map(func(b: Dictionary) -> String: return b["name"])))

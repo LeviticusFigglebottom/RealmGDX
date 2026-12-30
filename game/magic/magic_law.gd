@@ -99,8 +99,12 @@ static func judge(c: SpellCraft, slot: int, recipe: Dictionary) -> Dictionary:
 	return {"regime": reg, "crime": verdict(reg, recipe, c.licensed(slot))}
 
 
+## Among people: in Belorgard, or between the houses of any other town of the country.
 static func in_town(lv: Node, pos: Vector3) -> bool:
-	return not bool(lv.get(&"_in_dungeon")) and Vector2(pos.x, pos.z).length() <= float(rules().get("town_radius_m", 62.0))
+	if bool(lv.get(&"_in_dungeon")):
+		return false
+	var w := lv.get(&"world") as ValleyWorld
+	return Vector2(pos.x, pos.z).length() <= float(rules().get("town_radius_m", 62.0)) or (w != null and w.past_towns(pos) <= 0.0)
 
 
 ## Practice: from within the yard, or from the line before it at what stands in it.
@@ -208,6 +212,7 @@ static func _seen(lv: Node, c: SpellCraft, slot: int, recipe: Dictionary, pos: V
 	var wit := CrimeWitness.witnesses(dl.store, dl.join_slot(slot), 0, pos, obs, los)
 	if wit.is_empty():
 		return
+	wit = ValleyDeeds.enter_guests(obs, wit, true)      # a country town's own people get their name in the store as they look
 	out["witnesses"] = wit
 	var near := _nearest(obs, wit, pos)
 	var who := String(dl.store.call(&"first_name", int(near[0]["id"])))

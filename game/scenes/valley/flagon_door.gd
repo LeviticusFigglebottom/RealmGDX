@@ -52,6 +52,11 @@ const IN_STEP_M := 1.05
 const _SitePlanT := preload("res://world/grammar/valley_site_plan.gd")
 const _LandscapeT := preload("res://scenes/valley/valley_landscape_builder.gd")
 
+## The Flagon of the town itself (lane people, 29 December): a journey with this mark walks through the open door into the
+## hall that stands there and is led nowhere else; a bed is asked for at the bar. The mark is the journey's rooms
+## (RoomsSwitch, saved with it), so a journey from before keeps the room it knows.
+const BAR_FRONT := Vector2(2.4, 1.6)               # the hall's own metres (+z out of the door): before the bar's end by the door, where the beds are let
+
 var host: Node = null
 ## The last door step this node made or received (tests and the README's numbers read it).
 var last_enter: Dictionary = {}
@@ -103,6 +108,26 @@ static func valley_day_tick(valley: Node) -> int:
 		var t := int((s as Object).get("chronicle").call(&"get_tick"))
 		return t - posmod(t, 1440)
 	return -1
+
+
+## Whether this journey's Flagon is the hall in the town. The valley's landscape must have it (World's walkable hall).
+func own_hall() -> bool:
+	return marked(host.get("session") if host != null else null) and String(entry().get("source", "")) == "world"
+
+
+static func marked(session: Variant) -> bool:
+	return session is ValleySession and (session as ValleySession).rooms_rev >= RoomsSwitch.FIRST_PASS and ThemeTown.offers("door:flagon")
+
+
+## The four who lived only in the old room are people of the town in a journey of the hall (AiDirector, before anybody is drawn).
+static func house_into(table: ResidentScheduleTable, valley: Object) -> int:
+	var s: Variant = valley.get("session") if valley != null else null
+	if table == null or not marked(s) or AwayTown.is_away(valley):
+		return 0
+	var doc := AiData.load_doc("flagon_house")
+	table.add_rows(doc.get("residents", []) as Array)
+	var dl: Variant = (s as Object).get("deeds")
+	return ValleyPeople.add_house((dl as ValleyDeeds).ensure(), doc) if dl is ValleyDeeds else 0
 
 
 # ------------------------------------------------------------------ the door contract
@@ -197,6 +222,8 @@ static var one_verb := true
 
 ## Where the door has the words and the key: in the doorway, or on its step outside.
 func on_step(p: Vector3) -> bool:
+	if own_hall():
+		return false                     # an open door: one walks in
 	if at_door(p):
 		return true
 	var e := entry()
@@ -225,6 +252,10 @@ static func door_test(e: Dictionary, p: Vector3, reach: float) -> bool:
 ## `legacy` (the old `tavern_door` anchor, which World leaves in place for the wave 7/8 station tests).
 func rest_point(legacy: Vector3) -> Vector3:
 	var e := entry()
+	if not e.is_empty() and own_hall():
+		var c: Vector3 = e["room_center"]
+		var in_room := _SitePlanT.turn(int(e["rot"]), BAR_FRONT)
+		return Vector3(c.x + in_room.x, float(e["floor_y"]), c.z + in_room.y)
 	return e["door"] as Vector3 if not e.is_empty() else legacy
 
 
@@ -273,7 +304,7 @@ func _physics_process(_dt: float) -> void:
 	if host.has_method(&"_is_any_modal_open") and bool(host.call(&"_is_any_modal_open")):
 		return
 	var a := actor as CharacterBody3D
-	if walking_in(a.global_position, a.velocity):
+	if walking_in(a.global_position, a.velocity) and not own_hall():
 		enter()
 
 
@@ -294,6 +325,8 @@ func enter() -> Dictionary:
 			host.get("hud").call(&"show_toast", ScreenWords.w("valley.flagon_door.barred"))
 			WorldSound.tell(host, "door:locked", (entry().get("door", Vector3.ZERO) as Vector3) + Vector3.UP)   # cloud AU
 		return {"ok": false, "reason": "no_launcher"}
+	if bool(launcher.get("_veiled_busy")) or bool(launcher.get("_transitioning")):
+		return {"ok": false, "reason": "busy"}      # it would not hear us, and the door would wait for good
 	_entering = true
 	WorldSound.tell(host, "door:open", (entry().get("door", Vector3.ZERO) as Vector3) + Vector3.UP)   # cloud AU
 	var slot := int(host.get("local_slot"))
@@ -387,7 +420,7 @@ func arrive_from_interior(entry_minute: int, elapsed_min: int) -> Dictionary:
 	res["ok"] = true
 	last_arrival = res
 	if elapsed_min > 0 and host is LivingValley:
-		(host as LivingValley)._unsaved_s += LeaveQuestion.NOTHING_LOST_S     # what he did inside is not in the last save
+		(host as LivingValley).add_unsaved_play(LeaveQuestion.NOTHING_LOST_S)     # what he did inside is not in the last save
 	ValleyOrientation.on_flagon_return(host, elapsed_min)
 	return res
 

@@ -15,7 +15,10 @@ const MOUNT := &"mount"
 const HAUL := &"haul"
 const HOST := &"host"
 
+const LandOf := preload("res://world/region/land_of.gd")
+
 static var _rules := {}
+static var _clings := {}             # land -> how its mud clings
 
 
 static func rules() -> Dictionary:
@@ -29,9 +32,13 @@ static func rules() -> Dictionary:
 static func sim_of(from: Variant) -> WeatherClimateSim:
 	if from is WeatherClimateSim:
 		return from as WeatherClimateSim
+	if from is ValleySession:
+		return (from as ValleySession).weather_sim
 	if not (from is Object) or not is_instance_valid(from):
 		return null
 	var ses: Variant = (from as Object).get(&"session")
+	if ses is ValleySession:
+		return (ses as ValleySession).weather_sim
 	if ses is Object and is_instance_valid(ses):
 		return sim_of(ses)
 	var ws: Variant = (from as Object).get(&"weather_sim")
@@ -215,7 +222,7 @@ static func lightning_chance_h(from: Variant) -> float:
 ## Mud on an unpaved way, 0..1 (0 until the ground is properly wet; frozen ground is hard).
 static func mud01(from: Variant) -> float:
 	var ws := sim_of(from)
-	if ws == null or strength(ws) <= 0.0 or ws.ground_ice_bps > 4000:
+	if ws == null or ws.ground_soak_bps <= 0 or strength(ws) <= 0.0 or ws.ground_ice_bps > 4000:
 		return 0.0
 	var lo := float(rules().get("mud_from", 0.25))
 	return clampf((float(ws.ground_soak_bps) / 10000.0 - lo) / maxf(0.01, 1.0 - lo), 0.0, 1.0)
@@ -227,13 +234,39 @@ static func snow01(from: Variant) -> float:
 	return clampf(float(ws.ground_snow_bps) / 10000.0, 0.0, 1.0) if ws != null else 0.0
 
 
+## Rain that falls half ice: the sky's own rain or storm in air hardly over freezing (docs/cloud/we/underfoot.md).
+static func sleet(from: Variant) -> bool:
+	var ws := sim_of(from)
+	return ws != null and ws.systems_weather_enabled and not ws.surface_precipitation_blocked and ws.weather_state in ["rain", "storm"] \
+		and float(ws.ambient_temp_dc) < float(rules().get("sleet_c", 3.0)) * 10.0
+
+
+## Lying snow that goes to water now: the air is over freezing and no new snow falls.
+static func thaws(from: Variant) -> bool:
+	var ws := sim_of(from)
+	return ws != null and ws.systems_weather_enabled and not ws.surface_precipitation_blocked and ws.ambient_temp_dc > 0 \
+		and not ws.weather_state in ["snow", "blizzard"] and snow01(ws) >= float(rules().get("thaw_from", 0.05))
+
+
+## How much more the mud of a land holds a foot, a hoof and a wheel than other mud: 1.0, more where the land's own data name a soil
+## that clings when it is wet (a quirk of data/biomes, `clay` in the numbers).
+static func clings(bid: String) -> float:
+	if not _clings.has(bid):
+		var most := 1.0
+		var by: Dictionary = rules().get("clay", {})
+		for q: String in (LandOf.said_of(bid)["quirks"] as Array):
+			most = maxf(most, float(by.get(q, 1.0)))
+		_clings[bid] = most
+	return float(_clings[bid])
+
+
 ## The share of his pace a traveller keeps on a way (`paved` or not): FOOT, MOUNT (a ridden beast), HAUL (goods on wheels), HOST.
 static func pace(from: Variant, who: StringName = FOOT, paved := false) -> float:
 	var k := strength(from)
 	if k <= 0.0:
 		return 1.0
 	var p: Dictionary = rules().get("pace", {})
-	var loss := maxf(mud01(from) * float((p.get("mud", {}) as Dictionary).get(String(who), 0.0)),
+	var loss := maxf(minf(1.0, mud01(from) * float((p.get("mud", {}) as Dictionary).get(String(who), 0.0)) * clings(land(from))),
 		snow01(from) * float((p.get("snow", {}) as Dictionary).get(String(who), 0.0)))
 	if paved:
 		loss *= float(p.get("paved_share", 0.2))
@@ -245,7 +278,7 @@ static func pace_why(from: Variant, who: StringName = FOOT) -> StringName:
 	if pace(from, who) > 0.95:
 		return &""
 	var p: Dictionary = rules().get("pace", {})
-	return &"mud" if mud01(from) * float((p["mud"] as Dictionary).get(String(who), 0.0)) \
+	return &"mud" if mud01(from) * float((p["mud"] as Dictionary).get(String(who), 0.0)) * clings(land(from)) \
 		>= snow01(from) * float((p["snow"] as Dictionary).get(String(who), 0.0)) else &"snow"
 
 

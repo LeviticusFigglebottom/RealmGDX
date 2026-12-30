@@ -49,6 +49,9 @@ class FakeHost:
 	func fight_loadout(_slot: int) -> WeaponLoadoutController:
 		return weapon_loadout
 
+	func fight_archetype(_s: int) -> String:
+		return String(weapon_loadout.get_active_loadout().get("archetype", "arming_sword"))
+
 
 class FakeEnc:
 	extends Node

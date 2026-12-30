@@ -21,6 +21,26 @@ func _ok(c: bool, what: String) -> void:
 		fails += 1
 
 
+## On a slope the fore and the hind feet are on the ground: the middle carried level (planted) is far off it.
+func _leans() -> void:
+	var worst := 0.0
+	var flat := 0.0
+	for grade: float in [0.0, 0.2, 0.35]:
+		var hill := func(_x: float, z: float) -> float: return z * grade
+		for sp: String in ["deer", "stag", "wild_antelope", "horse"]:
+			var r := CreatureGround.feet(sp)
+			for k in 8:
+				var yaw := TAU * float(k) / 8.0
+				var l := RegionFaunaView.lean(hill, Vector2(3, 5), yaw, r)
+				var fwd := Vector2(sin(yaw), cos(yaw))
+				for reach: float in [r.y * 0.85, -r.z * 0.85]:
+					var up := l.x - sin(l.y) * reach
+					var on := Vector2(3, 5) + fwd * reach * cos(l.y)
+					worst = maxf(worst, absf(up - float(hill.call(on.x, on.y))))
+					flat = maxf(flat, absf(5.0 * grade - float(hill.call(on.x, on.y))))
+	_ok(worst < 0.03 and flat > 0.1, "on a slope of up to 35 in 100 a herd's fore and hind feet are within %.0f mm of the ground (planted: carried level, %.0f mm)" % [worst * 1000.0, flat * 1000.0])
+
+
 func _initialize() -> void:
 	_run.call_deferred()
 
@@ -34,6 +54,8 @@ func _run() -> void:
 	if rg == null or rg.look == null:
 		quit(1)
 		return
+	CreatureSpec.add_dir(DataRoot.path(String(RegionFauna.load_rules()["creature_dir"])))
+	_leans()
 	var d := rg.design
 	var whole := Rect2(-d.half, -d.half, d.half * 2.0, d.half * 2.0)
 	# ---- 1 determinism

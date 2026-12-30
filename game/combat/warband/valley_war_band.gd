@@ -70,6 +70,11 @@ var _card_slot := 0
 var _prompt_owned := false
 var _frame := 0
 var _person_of_actor: Dictionary = {}  # RigActor.actor_id -> Person id in the valley's store
+var _vb_node: Node = null
+var _ss_node: Node = null
+var _mf_node: Node = null
+var _wc_node: Node = null
+var _vs_node: Node = null
 
 
 static func of(p_host: Node) -> ValleyWarBand:
@@ -397,13 +402,23 @@ func frame(dt: float) -> void:
 	if auto_tick:
 		tick(dt)
 	if host != null:
-		ValleyBattle.of(host).frame(dt)            # lane M: the instanced battle (its trigger and its field)
-	if host != null and ThemeTown.runs("musters"):
-		ValleySellswords.of(host).frame(dt)        # the sellsword company's camp by the yard (contracts)
-		ValleyMusterField.of(host).frame(dt)       # the realm's host gathering at the muster field
-	if host != null and ThemeTown.runs("war"):
-		ValleyWarCampaign.of(host).frame(dt)       # cloud U: the war as the player meets it (march, news, terms)
-		ValleyService.of(host).frame(dt)           # cloud U enlist: serving in a realm's host for a wage
+		if not is_instance_valid(_vb_node) or _vb_node.get_parent() != host:
+			_vb_node = ValleyBattle.of(host)
+		_vb_node.call(&"frame", dt)                # lane M: the instanced battle (its trigger and its field)
+		if ThemeTown.runs("musters"):
+			if not is_instance_valid(_ss_node) or _ss_node.get_parent() != host:
+				_ss_node = ValleySellswords.of(host)
+			_ss_node.call(&"frame", dt)            # the sellsword company's camp by the yard (contracts)
+			if not is_instance_valid(_mf_node) or _mf_node.get_parent() != host:
+				_mf_node = ValleyMusterField.of(host)
+			_mf_node.call(&"frame", dt)            # the realm's host gathering at the muster field
+		if ThemeTown.runs("war"):
+			if not is_instance_valid(_wc_node) or _wc_node.get_parent() != host:
+				_wc_node = ValleyWarCampaign.of(host)
+			_wc_node.call(&"frame", dt)            # cloud U: the war as the player meets it (march, news, terms)
+			if not is_instance_valid(_vs_node) or _vs_node.get_parent() != host:
+				_vs_node = ValleyService.of(host)
+			_vs_node.call(&"frame", dt)            # cloud U enlist: serving in a realm's host for a wage
 
 
 func tick(dt: float) -> void:
@@ -457,13 +472,15 @@ func _tick_slot(b: WarBand, slot: int, dt: float) -> void:
 	var live := b.living(slot)
 	if lead == null:
 		return
+	var shown := String(_morale_seen.get(slot, "steady"))
+	var now_state := b.morale_state(slot)
+	if live.is_empty() and now_state == "steady" and shown == "steady":
+		return
 	var lp := lead.global_position
 	var lyaw := lead.rotation.y
 	var order := b.order_of(slot)
 	var foes := _foes()
 	var routed := b.is_routed(slot)
-	var shown := String(_morale_seen.get(slot, "steady"))
-	var now_state := b.morale_state(slot)
 	if now_state != shown:
 		_morale_seen[slot] = now_state
 		if now_state == "routed":
@@ -481,6 +498,8 @@ func _tick_slot(b: WarBand, slot: int, dt: float) -> void:
 		_calm_t[slot] = 0.0
 		b.morale_restore(slot, String(WarBandData.morale().get("rest", "campfire_rest")))
 	var n := live.size()
+	if n == 0:
+		return
 	var spots := _spots(b, slot, order, n, lp, lyaw)
 	var allies: Array = []
 	for i in n:
@@ -730,6 +749,7 @@ func _tick_member(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, spot: Ar
 	var kept := WalkRound.of(bd)._clear_of(Vector2((bd["pos"] as Vector3).x, (bd["pos"] as Vector3).z), Vector2(pos.x, pos.z), dt) if WalkRound.on else Vector2(pos.x, pos.z)
 	pos = Vector3(kept.x, pos.y, kept.y)
 	pos.y = PathWalk.climb((bd["pos"] as Vector3).y, _ground(pos.x, pos.z, pos.y), moved, dt)
+	pos = actor.afloat(pos, dt)
 	bd["pos"] = pos
 	bd["yaw"] = yaw
 	bd["state"] = state
@@ -1179,6 +1199,9 @@ func _spawn_body(slot: int, m: Dictionary, at: Vector3, yaw: float) -> void:
 	actor.name = "WarBand_%d_%s" % [slot, String(m["id"])]
 	actor.set_meta(&"sex", String(ValleyCompanionLife.look_of(String(m["id"])).get("sex", "f" if (seed_i & 3) == 1 else "m")))   # his voice (cloud AU)
 	actor.encounter_id = String(m["id"])
+	var w: Variant = host.get(&"world") if host != null else null
+	if w is ValleyWorld:
+		actor.water_at = (w as ValleyWorld).query_water_y
 	add_child(actor)
 	actor.setup_fighter(NpcAssembler.build_rig_desc(look), _style, String(m["archetype"]), String(m["tier"]), String(m["shield"]),
 		AiData.key_id("warband:%d:%s" % [slot, String(m["id"])]))

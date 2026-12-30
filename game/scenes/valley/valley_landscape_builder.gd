@@ -56,6 +56,11 @@ var max_height: float = 0.0
 var voxel_field: _VoxelFieldT
 var land_rev := _VoxelFieldT.NEWEST_REV      # the ground number its cells are made by (ValleySession.home_land_rev)
 var site_plan: _SitePlanT = null
+var _has_decks := false
+var _decks_x0 := INF
+var _decks_x1 := -INF
+var _decks_z0 := INF
+var _decks_z1 := -INF
 var burnt: Array = []                          # site ids to stand burnt out; set before prepare()
 var craft_job: _CraftJobT = null       # prefabs growing on worker threads since prepare() (VoxelOverworld takes them)
 
@@ -144,6 +149,18 @@ func prepare(p_seed: int = 1, p_biome: StringName = &"temperate_meadow", grow_cr
 	lt = Time.get_ticks_usec()
 	site_plan = _SitePlanT.new()
 	site_plan.compute(self, seed_val)
+	_has_decks = not site_plan.decks.is_empty()
+	_decks_x0 = INF
+	_decks_x1 = -INF
+	_decks_z0 = INF
+	_decks_z1 = -INF
+	if _has_decks:
+		for d: Dictionary in site_plan.decks:
+			var r: Rect2 = d["rect"]
+			_decks_x0 = minf(_decks_x0, r.position.x)
+			_decks_x1 = maxf(_decks_x1, r.end.x)
+			_decks_z0 = minf(_decks_z0, r.position.y)
+			_decks_z1 = maxf(_decks_z1, r.end.y)
 	for st: Dictionary in site_plan.sites:         # houses a siege burnt (ValleySiege.burnt_sites): grown as shells
 		if burnt.has(String(st.get("id", ""))):
 			st["style"] = {"state": "burnt"}
@@ -539,7 +556,9 @@ func sample_height(x: float, z: float) -> float:
 		if z < -176.0:
 			# Upper mountain stream above Northern Waterfall Cliff.
 			var up_t := 1.0 - _smoothstep(-2.0, 8.0, r_edge)
-			h = lerpf(h, 10.2 + n_fine * 0.2, up_t * 0.85)
+			# (Before ground 4 its bed lay up to a metre higher than the lip, and the river came down to it over a straight step.)
+			var level := _smoothstep(-196.0, -181.0, z) if land_rev >= _VoxelFieldT.SPRAY_REV else 0.0
+			h = lerpf(h, 10.2 + n_fine * 0.2 * (1.0 - level), up_t * lerpf(0.85, 1.0, level))
 		elif z < -162.0:
 			# The falls: the river drops off the lip in three steps (two rock ledges, then the plunge pool), and two
 			# rock ribs stand out of the water and split it into three chutes.
@@ -693,13 +712,16 @@ func sample_bridge_deck_y(x: float, z: float) -> float:
 
 ## Authoritative walkable ground elevation at (x, z), accounting for the 3-Arch Stone Bridge deck.
 func ground_y_at(x: float, z: float) -> float:
-	var br_y := sample_bridge_deck_y(x, z)
-	var terr_y := sample_grid_height(x, z)
-	if is_finite(br_y):
-		return maxf(br_y, terr_y)
-	if is_instance_valid(site_plan):
+	var terr_y := voxel_field.surface_at(x, z) if is_instance_valid(voxel_field) else sample_grid_height(x, z)
+	var bdx := absf(x - BRIDGE_CENTER.x)
+	if bdx <= BRIDGE_HALF_LEN and absf(z - BRIDGE_CENTER.y) <= BRIDGE_HALF_W:
+		var u := clampf(bdx / BRIDGE_HALF_LEN, 0.0, 1.0)
+		var arch := cos(u * PI * 0.5)
+		return maxf(lerpf(BRIDGE_END_Y, BRIDGE_CROWN_Y, arch * arch), terr_y)
+	if _has_decks and x >= _decks_x0 and x < _decks_x1 and z >= _decks_z0 and z < _decks_z1 and is_instance_valid(site_plan):
 		for d: Dictionary in site_plan.decks:
-			if (d["rect"] as Rect2).has_point(Vector2(x, z)):
+			var r: Rect2 = d["rect"]
+			if x >= r.position.x and x < r.end.x and z >= r.position.y and z < r.end.y:
 				return maxf(float(d["y"]), terr_y)
 	return terr_y
 

@@ -647,7 +647,7 @@ func screen_text(limit := 400) -> String:
 func _collect_text(n: Node, out: Array) -> void:
 	if out.size() > 80:
 		return
-	if n is CanvasItem and not (n as CanvasItem).visible:
+	if (n is CanvasItem and not (n as CanvasItem).visible) or (n is CanvasLayer and not (n as CanvasLayer).visible):      # a closed card is on no screen
 		return
 	if n is Label and (n as Label).text.strip_edges() != "":
 		out.append((n as Label).text.strip_edges().replace("\n", " ").left(80))
@@ -683,6 +683,8 @@ func sleep_flagon(note := "") -> int:
 	var via := await go(door + od * 2.0, 0.6)   # under the rest's words: no words, no act (QA audit 1 item 3)
 	look_at(door + od * 10.0)
 	await frames(3)
+	if FlagonDoor.of(v).own_hall():      # a journey of the town's own hall: the bed is asked for at the bar
+		await LJ.stand_for_rest(tree, v)
 	var t0 := tick()
 	var p0 := purse()
 	var hp_s := hud_prompt()

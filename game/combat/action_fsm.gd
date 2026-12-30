@@ -55,6 +55,11 @@ var speed := 1.0              # attack speed (stance attack_speed x weapon speed
 var stagger_len := 0.85       # how long the current stagger lasts (guard break 0.9, recoil 0.45, ...)
 var next_windup := 1.0        # one-shot windup multiplier for the next attack (guard stance counter: 0.6)
 var _queued: Array = []       # [dir, heavy] started during a combo window
+var _queued_held := false     # ... and its button is still down: the next draw goes on for as long as it is
+var _popped_queued := false   # true when the current swing was started from _queued
+var can_start_attack: Callable = Callable()   # optional Callable(dir: StringName, is_heavy: bool) -> bool gate for queued chains
+## Tests only (planted fault for A1): true restores the old bug where queued follow-up swings bypass stamina checks and cost.
+var planted_free_chain := false
 var tuning: Dictionary = {}   # CombatProfiles.resolve() table in use; empty = clip timings (legacy)
 var tuning_key := ""          # "archetype|profile" of the table in use or pending
 var tuning_shared: Dictionary = {}   # profiles.json shared.<profile> (dodge cooldown and stamina, shove, swap)
@@ -65,6 +70,7 @@ var is_npc := false           # NPC actors: third-person table and the telegraph
 var telegraph_min := 0.0      # seconds; windups shorter than this are stretched (NPCs only)
 var patient := false          # the wind-up is held as long as the button is down (a throw being aimed)
 var stay := false             # hold the wound-up pose though the button is up (SaddleFight: the foe is not alongside yet)
+var haste := 1.0              # a wind-up cut short: 1 as the table has it, less is quicker (SaddleFight: the foe is alongside too soon)
 var astray := false           # ... or because the drawn arrow is still coming round to the mark after a sharp turn (RigActor._aim_along)
 var stance_speed := 1.0       # stance attack speed while a table is in use (weapon speed is in the table)
 var dodge_cd := 0.0           # seconds until the next dodge may start
@@ -240,11 +246,15 @@ func begin_attack(d: StringName, is_charging := false, is_heavy := false) -> boo
 	if state == State.RECOVER and _chain_open():
 		pass
 	elif state != State.IDLE and state != State.BLOCK:
-		if state == State.RECOVER or state == State.ACTIVE:
+		# (The arrow just let go is still on the string: the press that comes then is for the next one. It was lost, and he stood there
+		# with the button held.)
+		if state == State.RECOVER or state == State.ACTIVE or (state == State.WINDUP and not charging and is_ranged_draw()):
 			_queued = [d, is_heavy]          # buffered: starts when the combo window opens
+			_queued_held = is_charging
 			return false
 		return false
 	_queued = []
+	_popped_queued = false
 	dir = d
 	heavy = is_heavy
 	charging = is_charging
@@ -266,6 +276,7 @@ func retarget(d: StringName) -> void:
 
 
 func release_attack() -> void:
+	_queued_held = false
 	if state == State.WINDUP and charging:
 		charging = false
 		heavy = heavy or hold >= HOLD_T
@@ -383,7 +394,7 @@ func _scale() -> float:
 	if is_attack():
 		var c := style.clip(clip)
 		if state == State.WINDUP and clip_t < float(c.windup):
-			k *= next_windup
+			k *= next_windup * haste
 	if not heavy or not is_attack():
 		return k
 	var c := style.clip(clip)
@@ -403,7 +414,7 @@ func _tuned_scale() -> float:
 	var a1 := float(c.active[1])
 	var k := 1.0 / maxf(stance_speed, 0.05)
 	if clip_t < w - EPS:
-		return k * next_windup * maxf(float(row.get("w", 12)) * FRAME, telegraph_min) / maxf(w, 0.001)
+		return k * next_windup * haste * maxf(float(row.get("w", 12)) * FRAME, telegraph_min) / maxf(w, 0.001)
 	if clip_t < a1 - EPS:
 		return k * float(row.get("a", 6)) * FRAME / maxf(a1 - w, 0.001)
 	return k * float(row.get("r", 12)) * FRAME / maxf(float(c.length) - a1, 0.001)
@@ -415,6 +426,13 @@ func _heavy_min_hold() -> float:
 	if not tuning.is_empty():
 		return windup_sec() / maxf(stance_speed, 0.05) - EPS
 	return float(style.clip(clip).windup) * style.t(&"heavy_windup", 1.8) / maxf(speed, 0.05)
+
+
+## Seconds until the wind-up in hand is done, at the table's own pace.
+func windup_left() -> float:
+	if state != State.WINDUP:
+		return 0.0
+	return maxf((float(style.clip(clip).windup) - clip_t) * _scale() / maxf(haste, 0.05), _heavy_min_hold() - state_t)
 
 
 func tick(dt: float) -> void:
@@ -463,8 +481,10 @@ func tick(dt: float) -> void:
 					if not _queued.is_empty() and _chain_open():
 						var q: Array = _queued
 						_queued = []
-						_enter(State.IDLE)
-						begin_attack(q[0], false, q[1])
+						if planted_free_chain or not can_start_attack.is_valid() or bool(can_start_attack.call(q[0], q[1])):
+							_enter(State.IDLE)
+							if begin_attack(q[0], _queued_held and is_ranged_draw(), q[1]):
+								_popped_queued = true
 					elif clip_t >= float(c.length) - EPS:
 						_end_clip()
 						_enter(State.IDLE)

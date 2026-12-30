@@ -13,7 +13,9 @@ extends RefCounted
 ##
 ## Acquire: within 15 m of the hero, inside +/-35 degrees of the camera's flat forward, with a clear line
 ## on world collision (layer 1) from the camera. Score = angle in degrees + 2 x metres; lowest wins; ties
-## go to the smaller id, never to chance. Break: beyond 20 m, no line of sight for 1.5 s, target invalid
+## go to the smaller id, never to chance. A row with `bystander` (a townsman, a guest) is locked only when the button asks
+## for it: the lock never goes over to one from a foe that fell, a flick away from a foe never finds one,
+## and no shot is drawn onto one. Break: beyond 20 m, no line of sight for 1.5 s, target invalid
 ## (then the nearest valid one within 8 m is taken, else the lock drops), or the button again.
 
 signal target_changed(slot: int, target_id: String)
@@ -144,11 +146,15 @@ static func side_angle_deg(hero: Vector3, fwd: Vector3, point: Vector3) -> float
 
 
 ## The acquire rule. Returns the winning candidate or {}.
+## Hostile candidates (`hostile != false`) always take priority over peaceful bystanders when any hostile
+## is valid, in range, in cone, and in sight; otherwise the best peaceful candidate wins.
 func pick(rows: Array[Dictionary], hero: Vector3, cam_pos: Vector3, cam_fwd: Vector3,
 		space: PhysicsDirectSpaceState3D, exclude: Array[RID], max_range := ACQUIRE_RANGE_M,
 		half_angle_deg := ACQUIRE_HALF_ANGLE_DEG, skip_id := "") -> Dictionary:
-	var best: Dictionary = {}
-	var best_score := INF
+	var best_hostile: Dictionary = {}
+	var best_hostile_score := INF
+	var best_other: Dictionary = {}
+	var best_other_score := INF
 	for r: Dictionary in rows:
 		if not bool(r.get("valid", true)) or String(r["id"]) == skip_id:
 			continue
@@ -162,10 +168,15 @@ func pick(rows: Array[Dictionary], hero: Vector3, cam_pos: Vector3, cam_fwd: Vec
 		if not _in_sight(space, cam_pos, r, exclude):
 			continue
 		var score := ang + 2.0 * dist
-		if score < best_score - 0.0001 or (absf(score - best_score) <= 0.0001 and String(r["id"]) < String(best.get("id", "~"))):
-			best = r
-			best_score = score
-	return best
+		if bool(r.get("hostile", true)):
+			if score < best_hostile_score - 0.0001 or (absf(score - best_hostile_score) <= 0.0001 and String(r["id"]) < String(best_hostile.get("id", "~"))):
+				best_hostile = r
+				best_hostile_score = score
+		else:
+			if score < best_other_score - 0.0001 or (absf(score - best_other_score) <= 0.0001 and String(r["id"]) < String(best_other.get("id", "~"))):
+				best_other = r
+				best_other_score = score
+	return best_hostile if not best_hostile.is_empty() else best_other
 
 
 ## `lock_on` pressed with no target. True if something was locked.
@@ -208,8 +219,9 @@ func switch_target(tree: SceneTree, dir_sign: float, hero: Vector3, cam_pos: Vec
 		return false
 	var best: Dictionary = {}
 	var best_ang := INF
+	var from_foe := not bool(current().get("bystander", false))
 	for r: Dictionary in candidates(tree):
-		if not bool(r.get("valid", true)) or String(r["id"]) == target_id:
+		if not bool(r.get("valid", true)) or String(r["id"]) == target_id or (from_foe and bool(r.get("bystander", false))):
 			continue
 		var pt: Vector3 = r["point"]
 		if Vector2(pt.x - hero.x, pt.z - hero.z).length() > BREAK_RANGE_M:
@@ -218,6 +230,12 @@ func switch_target(tree: SceneTree, dir_sign: float, hero: Vector3, cam_pos: Vec
 		if ang * dir_sign <= 0.5 or absf(ang) > SWITCH_MAX_ANGLE_DEG:
 			continue                                  # the wrong side, or behind the hero
 		if not _in_sight(space, cam_pos, r, exclude):
+			continue
+		var aside := bool(r.get("bystander", false))
+		if not best.is_empty() and aside != bool(best.get("bystander", false)):
+			if not aside:
+				best = r
+				best_ang = absf(ang)
 			continue
 		if absf(ang) < best_ang - 0.0001 or (absf(absf(ang) - best_ang) <= 0.0001 and String(r["id"]) < String(best.get("id", "~"))):
 			best = r
@@ -282,7 +300,7 @@ func update(dt: float, tree: SceneTree, hero: Vector3, cam_pos: Vector3,
 		var near: Dictionary = {}
 		var near_d := INF
 		for r: Dictionary in rows:
-			if not bool(r.get("valid", true)) or String(r["id"]) == target_id:
+			if not bool(r.get("valid", true)) or String(r["id"]) == target_id or bool(r.get("bystander", false)):
 				continue
 			var pt: Vector3 = r["point"]
 			var d := Vector2(pt.x - hero.x, pt.z - hero.z).length()
@@ -318,7 +336,7 @@ func soft_lock(tree: SceneTree, origin: Vector3, forward: Vector3, space: Physic
 	var best_ang := deg
 	var f := forward.normalized()
 	for r: Dictionary in candidates(tree):
-		if not bool(r.get("valid", true)):
+		if not bool(r.get("valid", true)) or bool(r.get("bystander", false)):
 			continue
 		var to: Vector3 = (r["point"] as Vector3) - origin
 		var dist := to.length()

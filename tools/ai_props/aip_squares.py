@@ -456,6 +456,124 @@ def knot_rail():
     return s
 
 
+# ------------------------------------------------------------------ what two stories leave behind (lines petition, beams)
+
+def stone_stack():
+    """Squared blocks left over from forty loads: seven of them in a loose stack, moss on the tops that lay upward, a crown and a
+    number cut in each."""
+    s = _sq()
+    for k, (x, y, z) in enumerate(((-24, 0, -8), (-7, 0, -9), (10, 0, -7), (-22, 0, 5), (-15, 9, -7), (2, 9, -8), (-6, 18, -7))):
+        s.box(x, y, z, x + 14, y + 8, z + 11, "stone" if k % 2 else "marble_d")
+        for a in range(x, x + 15):
+            for b in range(z, z + 12):
+                if hash3(a // 2, y, b // 2, 5) % 3 == 0:
+                    s.put(a, y + 8, b, "moss")
+        f = z + 12
+        s.box(x + 3, y + 3, f, x + 7, y + 3, f, "ink")
+        for a in (3, 5, 7):
+            s.box(x + a, y + 4, f, x + a, y + 5, f, "ink")
+        s.box(x + 10, y + 2, f, x + 10, y + 5, f, "ink")
+    s.markers = {"use": (0, 0, 20)}
+    return s
+
+
+def ledger_desk():
+    """A writing desk out of doors: four legs, a slanted top with a great open book on it, a flower laid in the fold."""
+    s = _sq()
+    for x in (-11, 9):
+        for z in (-7, 5):
+            s.box(x, 0, z, x + 1, 15, z + 1, "wood_d")
+        s.box(x, 0, -8, x + 1, 1, 7, "wood_d")
+    s.box(-12, 1, -7, 11, 1, -6, "wood")
+    for z in range(-8, 8):
+        y = 16 + (7 - z) // 4
+        s.box(-13, y, z, 12, y, z, "wood" if z % 5 else "wood_d")
+    for z in range(-6, 6):
+        y = 17 + (7 - z) // 4
+        s.box(-10, y, z, 9, y, z, "wine_d")
+        s.box(-9, y + 1, z, -1, y + 1, z, "page")
+        s.box(0, y + 1, z, 8, y + 1, z, "page")
+        if z % 2 == 0 and -5 < z < 5:
+            s.box(-8, y + 1, z, -3, y + 1, z, "ink")
+            s.box(2, y + 1, z, 7 if z != 2 else 4, y + 1, z, "ink")
+    for z in range(-3, 2):
+        s.put(-1, 19 + (7 - z) // 4, z, "herb")
+    s.box(-2, 22, -4, 0, 22, -3, "flower")
+    s.markers = {"use": (0, 0, 16)}
+    return s
+
+
+def left_bag():
+    """A bag packed for a week and left on a low stone: canvas, a strap, a folded shirt showing under the flap."""
+    s = _sq()
+    s.box(-9, 0, -6, 8, 4, 5, "stone")
+    s.box(-9, 4, -6, 8, 4, 5, "stone_d")
+    s.rounded(-7, 5, -4, 6, 14, 3, "sack")
+    s.box(-7, 12, -5, 6, 15, 4, "canvas_d")
+    s.box(-7, 9, 4, 6, 12, 4, "canvas_d")
+    s.box(-4, 13, 5, 3, 14, 5, "page")
+    s.box(-3, 8, 5, -2, 12, 5, "wood_d")
+    s.box(1, 8, 5, 2, 12, 5, "wood_d")
+    s.line((-7.5, 14.5, 0.0), (0.0, 20.5, 0.0), "wood_d")
+    s.line((0.0, 20.5, 0.0), (6.5, 14.5, 0.0), "wood_d")
+    s.markers = {"use": (0, 0, 13)}
+    return s
+
+
+def empty_frame():
+    """The frame of a town bell without its bell: two braced posts, a beam with the worn iron hook, a rope's end, a paper."""
+    s = _sq()
+    s.box(-15, 0, -5, 14, 1, 4, "stone_d")
+    for x in (-13, 11):
+        s.box(x, 2, -1, x + 2, 38, 1, "wood_d")
+        s.box(x, 2, -4, x + 2, 3, 3, "wood")
+    s.box(-16, 39, -2, 15, 41, 1, "wood")
+    for k in range(5):
+        s.box(-10 + k, 34 + k, 0, -9 + k, 35 + k, 0, "wood")
+        s.box(8 - k, 34 + k, 0, 9 - k, 35 + k, 0, "wood")
+    s.box(-1, 35, 0, 0, 38, 0, "iron")
+    s.box(1, 35, 0, 1, 36, 0, "iron")
+    s.box(-1, 22, 0, -1, 35, 0, "rope")
+    s.box(11, 20, 2, 13, 25, 2, "page")
+    s.box(11, 22, 3, 12, 22, 3, "ink")
+    s.markers = {"use": (0, 0, 12)}
+    return s
+
+
+def gate_house():
+    """The house in the wall: a small house of new timber whose back is a piece of the palisade, sharpened logs to both sides, a
+    door and a shutter with light behind it to the town, a turf roof and a bit of chimney."""
+    s = _sq()
+    s.box(-44, 0, -14, 43, 0, 16, "earth")
+    for x in range(-44, 43, 5):                                            # the wall goes through it
+        h = 40 + hash3(x, 0, 0, 2) % 4
+        inside = -26 <= x <= 22
+        s.box(x, 1, -14, x + 3, h, -11, "raw_d" if inside else "bark")
+        s.box(x + 1, h + 1, -13, x + 2, h + 2, -12, "raw" if inside else "bark_d")
+        s.box(x + 4, 1, -13, x + 4, h - 3, -12, "bark_d")
+    s.box(-44, 18, -10, 43, 20, -10, "bark_d")
+    for y in range(1, 27):                                                 # the house: laid beams
+        m = "raw" if (y // 4) % 2 else "raw_d"
+        s.box(-24, y, -10, -22, y, 13, m)
+        s.box(21, y, -10, 23, y, 13, m)
+        s.box(-24, y, 11, 23, y, 13, m)
+    s.box(-4, 1, 11, 5, 21, 13, None)
+    s.box(-4, 1, 11, 5, 21, 11, "wood_d")                                  # the door, set back
+    s.box(-5, 22, 14, 6, 23, 14, "wood_l")
+    for k in range(8):
+        s.box(-4 + k, 22, 15, -4 + k, 22 + (k % 2), 15, "ink")
+    s.box(3, 10, 12, 3, 11, 12, "iron")
+    s.box(12, 11, 14, 17, 17, 14, "wood_d")                                # the shutter and the light in its seam
+    s.box(14, 12, 14, 14, 16, 14, "coal")
+    for k in range(13):                                                    # the roof
+        s.box(-26, 27 + k, 16 - k, 25, 28 + k, 17 - k, "turf" if k % 3 else "turf_d")
+        s.box(-26, 27 + k, -10 + max(0, k - 11), 25, 27 + k, 15 - k, "turf_d" if k == 12 else "raw_d")
+    s.box(-19, 30, -4, -14, 47, 1, "stone")
+    s.box(-18, 47, -3, -15, 47, 0, "dark")
+    s.markers = {"use": (0, 0, 24)}
+    return s
+
+
 def build():
     out = {
         "ruler_column": ruler_column(), "realm_milestone": realm_milestone(), "petition_box": petition_box(),
@@ -464,6 +582,7 @@ def build():
         "town_scales": town_scales(), "league_poles": league_poles(),
         "fresh_stump": fresh_stump(), "timber_stack": timber_stack(), "first_post": first_post(),
         "many_arms": many_arms(), "rope_rack": rope_rack(), "knot_rail": knot_rail(),
+        "stone_stack": stone_stack(), "ledger_desk": ledger_desk(), "left_bag": left_bag(), "empty_frame": empty_frame(), "gate_house": gate_house(),
     }
     return {k: _one_piece(s) for k, s in out.items()}
 
@@ -475,4 +594,6 @@ SHEETS = [
     ("sq_free", "Everybody's scales, the league's poles", ["town_scales", "league_poles"]),
     ("sq_first", "First comers: stump, timber, the first post", ["fresh_stump", "timber_stack", "first_post"]),
     ("sq_wide", "Too many roads: signpost, rope rack, rail of knots", ["many_arms", "rope_rack", "knot_rail"]),
+    ("sq_left_a", "What the petition leaves: stones, the register, a bag, the empty frame", ["stone_stack", "ledger_desk", "left_bag", "empty_frame"]),
+    ("sq_left_b", "What the twelve beams leave: the house in the wall", ["gate_house"]),
 ]

@@ -28,6 +28,8 @@ var _bytes := PackedByteArray()
 var _task := -1
 var _stop := false
 var _mats: Array[ShaderMaterial] = []
+var flowering := 1.0                  # how much of them the season leaves (GroundCarpet)
+var _laid := -1.0
 
 
 ## `habitats`: GroundCarpet's prepared lists by biome. `design`: null where no country lies round the valley.
@@ -141,11 +143,12 @@ func tick(dt: float, mats: Array) -> void:
 				(m as ShaderMaterial).set_shader_parameter(&"bloom_map", tex)
 				(m as ShaderMaterial).set_shader_parameter(&"bloom_on", true)
 				_mats.append(m)
-	elif shown >= 1.0 or _mats.is_empty():
+	elif (shown >= 1.0 and is_equal_approx(_laid, flowering)) or _mats.is_empty():
 		return
+	_laid = flowering
 	shown = minf(shown + dt / FADE_S, 1.0)
 	for m2 in _mats:
-		m2.set_shader_parameter(&"bloom_rect", Vector4(rect.position.x, rect.position.y, float(size) * CELL_M, shown))
+		m2.set_shader_parameter(&"bloom_rect", Vector4(rect.position.x, rect.position.y, float(size) * CELL_M, shown * flowering))
 
 
 ## True once the picture is whole.

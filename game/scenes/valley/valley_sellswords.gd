@@ -17,6 +17,9 @@ const NODE_NAME := "ValleySellswords"
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const E := preload("res://people/people_enums.gd")
 
+const SEEN_M := 150.0                 # farther off nobody sees a standing man move
+const UNSEEN_S := 0.25
+
 var host: Node = null
 var auto_tick := true
 var last_prompt := ""
@@ -31,6 +34,7 @@ var _card_slot := 0
 var _prompt_owned := false
 var _acc := 0.0
 var _bound: WarBand = null
+var _captain_owed := 0.0              # seconds he has not lived through yet
 
 
 static func of(p_host: Node) -> ValleySellswords:
@@ -72,12 +76,26 @@ func company() -> Dictionary:
 	return SellswordContract.company_for(int(seed_v) if seed_v != null else 1, int(s.get(&"active_settlement_id")))
 
 
+var _camp_ground := 0
+var _camp_rev := -1                   # EarthLedger.ground_rev when it was asked
+var _camp_at := Vector3.INF
+
+
 func camp_pos() -> Vector3:
+	var w: Variant = host.get(&"world") if host != null else null
+	var ls: Variant = (w as Object).get(&"landscape") if w != null and is_instance_valid(w) else null
+	var lid := (ls as Object).get_instance_id() if ls is Object else 0
+	if lid != 0 and lid == _camp_ground and _camp_rev == EarthLedger.ground_rev and _camp_at != Vector3.INF:
+		return _camp_at
 	var wb := _wb()
 	var yard := (wb._yard_pos() - ValleyWarBand.MUSTER_OFFSET) if wb != null else ValleyWarBand.YARD_FALLBACK
 	var off: Array = (SellswordContract.doc().get("camp", {}) as Dictionary).get("offset_from_yard", [-9.0, 0.0, 7.5])
 	var p := yard + Vector3(float(off[0]), float(off[1]), float(off[2]))
 	p.y = _ground(p.x, p.z, yard.y)
+	if lid != 0 and wb != null:
+		_camp_ground = lid
+		_camp_rev = EarthLedger.ground_rev
+		_camp_at = p
 	return p
 
 
@@ -112,14 +130,36 @@ func tick(dt: float) -> void:
 	if camp != null:
 		camp.visible = not in_dungeon
 	if captain != null and is_instance_valid(captain) and not in_dungeon:
-		captain.targets = []
-		captain.move_speed_now = 0.0
-		captain.encounter_tick(dt)
+		# Out of sight or far from every player he stands on in longer steps, catching up seamlessly on view.
+		if not _near_anyone(captain.global_position):
+			captain.targets = []
+			captain.move_speed_now = 0.0
+			_captain_owed += dt
+			if _captain_owed >= UNSEEN_S:
+				captain.encounter_tick(_captain_owed)
+				_captain_owed = 0.0
+		else:
+			if _captain_owed > 0.0:
+				captain.stand_tick(_captain_owed + dt)
+				_captain_owed = 0.0
+			else:
+				captain.stand_tick(dt)
 	_acc += dt
 	if _acc >= 0.2:
 		_acc = 0.0
 		_sync_camp()
 	_sync_prompt()              # every frame: the words never lag the key (ValleyKeyGate.put_words)
+
+
+## Whether a player stands where he could see a man's stance change.
+func _near_anyone(at: Vector3) -> bool:
+	var ad: Variant = host.get(&"ai_director") if host != null else null
+	if not (ad is AiDirector) or not is_instance_valid(ad):
+		return true
+	for a: Node3D in (ad as AiDirector)._players():
+		if a.global_position.distance_squared_to(at) < SEEN_M * SEEN_M:
+			return true
+	return false
 
 
 ## Another ground under the camp (ValleyWorld.ground_is_another): it is pitched again.

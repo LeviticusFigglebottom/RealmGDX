@@ -62,27 +62,27 @@ static func mount(player_actor: RigActor, slot_id: int) -> InnDiscipline:
 
 func equip(creator: Dictionary) -> void:
 	_loadout = SceneGear.loadout(SceneGear.for_slot(slot))
+	sync_from_loadout(_loadout, null)
+
+
+## Syncs this discipline driver with an externally managed WeaponLoadoutController (e.g. InnEvening Q / 1-4 swap).
+func sync_from_loadout(lo: WeaponLoadoutController, pc: PlayerController = null) -> void:
+	if lo == null or actor == null or not is_instance_valid(actor):
+		return
+	_loadout = lo
 	var st := _loadout.get_active_loadout()
 	var mv := _loadout.get_active_moveset()
 	archetype = String(st.get("archetype", ""))
 	tier = String(st.get("material_tier", "iron"))
 	shield = String(st.get("shield_kind", ""))
-	var fam := SceneGear.family_of(_loadout)
-	actor.family = fam
-	if actor.fsm != null:
-		actor.fsm.family = fam if fam != &"" else &"blade"
-	if actor.anim != null:
-		actor.anim.family = fam
-		actor.anim.bow_draw_weight = 0.0
-	actor.set_weapon_stance(StringName(String(mv.get("stance_id", "blade_1h"))))
-	if actor.weapon != null and is_instance_valid(actor.weapon):
-		actor.weapon.queue_free()
-	_wpn = _loadout.build_active_weapon_node()
-	var sh := _loadout.build_active_shield_node()
-	if actor.rig != null:
-		actor.rig.hold(&"weapon_r", _wpn)
-		actor.rig.hold(&"weapon_l", sh)
-	actor.weapon = _wpn
+	_wpn = SceneGear.arm(actor, pc, _loadout)
+	if pc != null and pc.vm != null and is_instance_valid(pc.vm):
+		vm_weapon = pc.vm.weapon
+		_vm_bound = true
+	else:
+		_vm_bound = false
+	_draw = 0.0
+	_set_draw(0.0)
 
 
 ## True while the discipline's weapon is the one in hand (Q to the inn's blade or axe ends it).
@@ -119,13 +119,15 @@ func _physics_process(dt: float) -> void:
 	if actor.anim != null:
 		actor.anim.casting = archetype == STAFF and fsm.is_attack()
 	if fsm.is_attack():
-		actor.shot_dir = _way(maxf(0.45, _draw), cam).velocity        # he draws along the way it will fly (RigAim)
+		actor.shot_dir = _way(_counted(), cam).velocity        # he draws along the way it will fly (RigAim)
 	if fsm.state == ActionFSM.State.WINDUP:
 		_draw = fsm.draw_amount() if fsm.is_ranged_draw() else clampf(_draw + dt * 1.8, 0.0, 1.0)
 		_set_draw(_draw)
+		if archetype == BOW:
+			BowDraw.hold(actor, dt)
 	elif fsm.state == ActionFSM.State.ACTIVE and fsm.swing_id != _last_swing:
 		_last_swing = fsm.swing_id
-		shoot(maxf(0.45, _draw), cam)
+		shoot(_counted(), cam)
 		_draw = 0.0
 		_set_draw(0.0)
 	elif fsm.state != ActionFSM.State.ACTIVE:
@@ -162,6 +164,10 @@ func _bind_vm() -> void:
 			return
 
 
+func _counted() -> float:
+	return BowDraw.counted(_draw) if archetype == BOW else maxf(0.45, _draw)
+
+
 ## Where a shot loosed now would leave, and how: {muzzle, velocity}. At the crosshair of `cam`, without one where he faces.
 func _way(amount: float, cam: Camera3D) -> Dictionary:
 	var bow := archetype == BOW
@@ -173,7 +179,7 @@ func _way(amount: float, cam: Camera3D) -> Dictionary:
 	if cam != null and cam.is_inside_tree():
 		aim = AimSolver.aim_point(space, cam.global_position, -cam.global_transform.basis.z, excl, chest).point
 	var muzzle := AimSolver.clear_muzzle(space, chest, chest + face * 0.55 + Vector3(0.0, 0.15, 0.0), excl)
-	return {"muzzle": muzzle, "velocity": AimSolver.launch_velocity(muzzle, aim, lerpf(28.0, BOW_SPEED, amount) if bow else BOLT_SPEED,
+	return {"muzzle": muzzle, "velocity": AimSolver.launch_velocity(muzzle, aim, BowDraw.speed_mps(amount, BOW_SPEED) if bow else BOLT_SPEED,
 		RangedArrowProjectile.GRAVITY if bow else BOLT_GRAVITY)}
 
 
@@ -182,11 +188,13 @@ func shoot(amount: float, cam: Camera3D = null) -> RangedArrowProjectile:
 	var bow := archetype == BOW
 	var grav := RangedArrowProjectile.GRAVITY if bow else BOLT_GRAVITY
 	var mv := _loadout.get_active_moveset() if _loadout != null else {}
-	var dmg := snappedf(float(mv.get("base_damage", 26.0 if bow else 24.0)) * lerpf(0.65 if bow else 0.8, 1.25, amount), 0.1)
+	var dmg := snappedf(float(mv.get("base_damage", 26.0 if bow else 24.0)) * (BowDraw.damage_mult(amount) if bow else lerpf(0.8, 1.25, amount)), 0.1)
 	var excl: Array[RID] = _exclude()
 	var way := _way(amount, cam)
 	var muzzle: Vector3 = way.muzzle
 	var vel: Vector3 = way.velocity
+	if bow:
+		vel = BowDraw.astray(vel, BowDraw.stray_deg(amount, BowDraw.over_s(actor.fsm), actor.vitals.stamina), hash([actor.actor_id, actor.fsm.swing_id]))
 	var proj := RangedArrowProjectile.create_launched(muzzle, vel, "arrow" if bow else "spell_bolt", tier, dmg,
 		0.25 if bow else 0.30, actor.actor_id, "fire" if not bow else "arcane")
 	proj.gravity = grav

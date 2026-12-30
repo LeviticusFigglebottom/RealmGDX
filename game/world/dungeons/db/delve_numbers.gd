@@ -41,6 +41,7 @@ static func packs_for(plan: Dictionary, profile: Dictionary, players := 1) -> Di
 		var pk: Dictionary = (pk_v as Dictionary).duplicate()
 		held["%d/%s" % [int(pk.get("level", 0)), String(pk.get("room", ""))]] = true
 		pk["count"] = scale_range(pk.get("count", [1, 1]), m)
+		pk["crowd_k"] = maxf(1.0, m)
 		if String(pk.get("role", "")) == "boss":
 			var e: Array = pk.get("escort", [0, 0])
 			pk["escort"] = [maxi(0, int(e[0]) + esc_add), maxi(0, int(e[1]) + esc_add)]
@@ -101,13 +102,37 @@ static func _wanderers(plan: Dictionary, n: int, held: Dictionary, m: float) -> 
 	return out
 
 
+static var keep_crowd := true    # (a test plants false)
+
+## How many the planner gives a hall of `tier` at the most.
+static func hall_top(tier: int) -> int:
+	return 2 + tier / 3 if tier >= 3 else 2 + tier / 2
+
+
+## What a full hall of `species` costs him, over what the tier's own measure allows (1: just that). Not for a worker.
+static func full_share(species: String, tier: int) -> float:
+	var band := _band_of(tier)
+	return pack_cost(species, hall_top(tier), tier) / maxf(_cost(hall_top(tier), band.x, band.y, 0.55, 0.8), 1.0)
+
+
+## How many of a pack come at the most: of those whose full pack takes from him all the tier allows, or nearly
+## (site_rules tier_rules.crowd: `share`, and who that is at each tier: `heavy`), one less than a full hall, and never fewer than two; more only as the setting and the
+## party grow the packs. The proof bots: three such at once beat the hero who fits the tier and the one two tiers better dressed
+## alike, four falls in one room (fire elementals, a kurgan's guardians, shard wraiths). The lord and his escort have their own numbers.
+static func crowd(pk: Dictionary, tier: int) -> int:
+	var C: Dictionary = (SiteDungeonPlanner.rules().get("tier_rules", {}) as Dictionary).get("crowd", {})
+	if not keep_crowd or C.is_empty() or String(pk.get("role", "")) == "boss" or not ((C.get("heavy", {}) as Dictionary).get(str(tier), []) as Array).has(String(pk.get("species", ""))):
+		return 1 << 20
+	return roundi(float(maxi(2, hall_top(tier) - 1)) * float(pk.get("crowd_k", 1.0)))
+
+
 ## Bodies a plan fields on `level` (the top of every count range, with escorts): what the reading counts.
 static func bodies_top(plan: Dictionary, level := -1) -> int:
 	var n := 0
 	for pk: Dictionary in (plan.get("occupants", {}) as Dictionary).get("packs", []):
 		if level >= 0 and int(pk.get("level", 0)) != level:
 			continue
-		n += int((pk.get("count", [1, 1]) as Array)[1])
+		n += mini(int((pk.get("count", [1, 1]) as Array)[1]), crowd(pk, int(plan.get("tier", 1))))
 		if String(pk.get("role", "")) == "boss":
 			n += int((pk.get("escort", [0, 0]) as Array)[1])
 	return n
@@ -236,9 +261,9 @@ static func _band_of(tier: int) -> Vector2:
 static func worst_pack(plan: Dictionary, arm := "") -> float:
 	var tier := int(plan.get("tier", 1))
 	var band := _band_of(tier)
-	var full := _cost(2 + tier / 3 if tier >= 3 else 2 + tier / 2, band.x, band.y, 0.55, 0.8)
+	var full := _cost(hall_top(tier), band.x, band.y, 0.55, 0.8)
 	var worst := 0.0
 	for pk: Dictionary in (plan.get("occupants", {}) as Dictionary).get("packs", []):
 		if String(pk.get("role", "")) != "boss":
-			worst = maxf(worst, pack_cost(String(pk.get("species", "")), int((pk.get("count", [1, 1]) as Array)[1]), tier, arm))
+			worst = maxf(worst, pack_cost(String(pk.get("species", "")), mini(int((pk.get("count", [1, 1]) as Array)[1]), crowd(pk, tier)), tier, arm))
 	return maxf(1.0, worst / maxf(full, 1.0))

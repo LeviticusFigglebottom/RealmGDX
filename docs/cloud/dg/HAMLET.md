@@ -32,13 +32,13 @@ Whoever is within 70 m of the hearth in that time meets them: two men and one mo
 - Nobody there, or nobody stopped: the raid stays as the Chronicle told it. The dead stay dead either way.
 - A journey saved in the middle of a raid finds them still there.
 
-## In work (lane DG perils, branch `claude/cloud-dg-perils`)
-Done in code, **not yet run**: 1. a fire of the place seen (`valley_hamlet_fire.gd`, his own bucket in `valley_works_fire.gd`, suite `test_dg_perils_fire_e2e`); 2. beasts met
-(`valley_hamlet_raid.gd` `_beasts_come`, `spawn_battle_beast` in the encounters: a pack of its own).
-Next, in order: run and mend 1; a suite for 2 (`test_dg_perils_beasts_e2e`); 3. the dead of a raid lie there and are buried (a part of the ways beside `earth_ways_grave.gd`);
-4. fit settlers fight (`spawn_battle_fighter`, side "a", `battle_rows_fn` as `ValleyBattle.rows_for`); then this page and `docs/SAVES.md`.
-Traps: `RegionPager.FAR_STEP` was gone after the last merge and `valley_earth.gd` did not compile (mended here). Settlers' names go by their place in the household's list: when the
-Chronicle takes a dead one out, those after him would change names. `ValleyPlaces` moves the wood's own pack every half hour: the place's pack must stay apart from it.
+## A fire, beasts, the dead, and who stands
+- **A fire of the place is seen** (`valley_hamlet_fire.gd`): when the Chronicle tells one, a house burns, and he can put it out with his bucket. `test_dg_perils_fire_e2e`.
+- **Beasts are met** (`valley_hamlet_raid.gd` `_beasts_come`, `spawn_battle_beast`): a pack of its own, apart from the wood's. Two hurt and it breaks. `test_dg_perils_beasts_e2e`.
+- **The dead lie there** (`valley_hamlet_fallen.gd`): the one who lies there is the one missing in the Chronicle's household. He is buried with the spade and the ways' own grave; whom he does not bury, the others bury the next day. `test_dg_perils_dead_e2e`.
+- **The fit stand with him** (`valley_hamlet_stand.gd`), when he is at the hearth himself. Nobody dies of it. Same suite.
+- A band looks for its way one a frame (`WalkRound._lets_another_first`): three searches in one frame cost 4 to 10 ms with the country on.
+- Known: settlers' names go by their place in the household's list. When somebody dies otherwise than in a raid or a fire, those behind him in the list change names.
 
 ## Proofs
 | Suite | Result | What |
@@ -50,12 +50,13 @@ Chronicle takes a dead one out, those after him would change names. `ValleyPlace
 
 ## Not proved, or not there
 - No frame: how the people look, whether tools sit in their hands, the name box, the card's length.
-- A fire or a siege of the place is told, not seen. Beasts that raid it are told, not met. The place's own watch and defence are a fence (it halves the raids).
+- A siege of the place is told, not seen. The place's own watch and defence are a fence (it halves the raids).
 - In the raid suite the men are struck down by the encounters' rule for a player's blow, called by the test, not by a hand on a key; the days pass by the clock's own call, not by sleeping.
 - Soldiers' raids (a hostile host near) use the same code with other kit and words; none came in the suite's two raids.
-- The settlers hide in a raid; they do not fight, and whoever the Chronicle says died in it lies nowhere to be seen.
+- When he is not at the hearth the settlers hide in a raid.
+- A settler's or a raider's body takes 25 to 45 ms of one frame to make on this box, one a frame; it is told by the suites, not judged.
 - Beaten men drop their loot (the encounters' own); the food they carried is not a thing in the grass, it is back in the store.
-- The people walk round houses, not round trees, fences or each other. At most 14 are drawn.
+- The people do not walk round trees or each other. At most 14 are drawn.
 - The store counts food only. Settlers do not trade with him, cannot be hired, and do not build.
 - The e2e uses a stand-in for ValleyWorks' records and puts the grain into the pack itself. Bricks laid by key, then this, is the bot's walk (brief item 7).
 - Region pages: the spot is measured from the nearest town of the page; never run on one.

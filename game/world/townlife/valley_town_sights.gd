@@ -60,6 +60,11 @@ func sync(lv: Node) -> void:
 	_stand(lv, rec)
 	if bool(lv.get(&"_in_dungeon")):
 		return
+	var f := TownSights.fall_due(s, _slot(lv)) if not lv is LivingValley or (lv as LivingValley)._downed_t < 0.0 else {}
+	if not f.is_empty():
+		last_text = String(f["text"])
+		WildEncounters._toast_to(lv, String(f["text"]), 7.0)
+		_journal(s, _slot(lv), String(f["title"]), last_text)
 	var a := TownSights.answer_due(s, _slot(lv))
 	if not a.is_empty():
 		last_text = String(a["text"])
@@ -227,11 +232,15 @@ func card_spec(lv: Node) -> Dictionary:
 	var left := TownSights.say(((r.get("story", {}) as Dictionary).get("said", {}) as Dictionary).get(end, []), args) if end != "" else ""
 	if left != "":
 		body = left + " " + body
+	var fell := TownSights.fall_words(s, rec, r)                       # the night they were one short, and it was he
+	if not fell.is_empty():
+		body = TownSights.say(fell, args)
+		rec["fell_said"] = String(rec.get("fell_said", "")) + String(r["id"]) + "|"
 	var ch: Array = []
 	if bool(r.get("custom", false)):
 		var c := TownSights.custom(rec)
 		var st := TownSights.state(rec, TownSights.today(s))
-		if st != "open" and (more.is_empty() or st != "done"):
+		if st != "open" and fell.is_empty() and (more.is_empty() or st != "done"):
 			body = TownSights.say(c.get(st + "_body_" + String(rec["did"]), c.get(st + "_body", "")), args)
 		var mn := ValleyManor.of(s)
 		var purse := mn.purse_of(_slot(lv)) if mn != null else -1
@@ -240,6 +249,9 @@ func card_spec(lv: Node) -> Dictionary:
 			ch.append({"id": String(x["id"]), "text": TownSights.say(String(x["text"]), args), "hint": VoiceWords.money(cost) if cost > 0 else TownSights.say(String(x.get("hint", "")), args),
 				"enabled": cost <= maxi(0, purse)})
 	ch.append(leave)
+	var seen := TownSights.below_words(s, _slot(lv), r.get("below", {}))      # and how the work below stands
+	if seen != "":
+		body = (body + " " + seen).strip_edges()
 	return out.merged({"body": body, "choices": ch})
 
 

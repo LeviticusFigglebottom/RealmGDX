@@ -85,7 +85,24 @@ static func reading_at(lv: Node, e: Dictionary) -> Dictionary:
 ## The line under the mouth's prompt ("" when the mouth has no planned dungeon).
 static func mouth_line(lv: Node, e: Dictionary) -> String:
 	var r := reading_at(lv, e)
-	return "\n" + String(r.line) if not r.is_empty() and String(r.get("line", "")) != "" else ""
+	var line := String(r.get("line", ""))
+	if line == "":
+		return ""
+	var host: Variant = lv.get(&"valley_gear")
+	var gear: Variant = (host as Object).get(&"gear") if is_instance_valid(host) else null
+	var larder := larder_word(gear as PlayerGear) if gear is PlayerGear else ""
+	return "\n" + line + ("; " + String((DelveSettings.text().get("larder", {}) as Dictionary).get(larder, "")) if larder != "" else "")
+
+
+## What the mouth says of his stores while he can still turn back: "none" (nothing that feeds or mends him), "in_pack" (he
+## has some and none of it on the quick bar, where one key would reach it), "" (all is well, nothing said).
+static func larder_word(gear: PlayerGear) -> String:
+	if not gear.active() or QuickBar.first_use(gear, true) != 0:
+		return ""
+	for s: Dictionary in gear.stacks():
+		if QuickBar.feeds_or_mends(s["item"] as ItemModel):
+			return "in_pack"
+	return "none"
 
 
 # ------------------------------------------------------------------ supplies

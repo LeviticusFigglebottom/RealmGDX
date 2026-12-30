@@ -99,6 +99,7 @@ func _go_to(lv: LivingValley, land: ValleyLand, id: String) -> void:
 	var stand := at + back
 	lv.world.teleport_player(lv.player_actor, Vector3(stand.x, lv.world.ground_y_at(stand.x, stand.z) + 0.05, stand.z))
 	lv.player_actor.face_yaw = atan2(-back.x, -back.z)
+	lv.player_ctrl.cam_yaw = lv.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 	await _frames(3)
 
 
@@ -310,6 +311,7 @@ func _play(lv: LivingValley) -> void:
 	var qp := land.place_pos("quarry")
 	await _stand(lv, qp.x, qp.z + 1.2)
 	lv.player_actor.face_yaw = PI
+	lv.player_ctrl.cam_yaw = lv.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 	await _frames(3)
 	await _tap(&"interact")
 	var names: Array = []
@@ -522,8 +524,16 @@ func _play(lv: LivingValley) -> void:
 	# BLOCK
 	await _wait_until(func() -> bool: return not lv.player_actor.fsm.is_busy(), 5.0)
 	var spoil0 := h.spoil
+	for k4 in 6:                            # on the hole's floor before him; the wall at his elbow would set it where he stands
+		await _look(lv, Vector3(qs.x + (float(k4 % 3) - 1.0) * 0.25, e.ground_y(qs.x, qs.y), qs.y - 0.25 * float(k4 / 3)))
+		if not h.target.is_empty() and (h.target["normal"] as Vector3).y > 0.5:
+			break
+	h.last_line = ""
 	await _tap(&"block")
-	_ok("BLOCK", "block puts a clod down before him", h.spoil == spoil0 - 1, "%d -> %d %s" % [spoil0, h.spoil, str(h.target)])
+	_ok("BLOCK", "block puts a clod down before him", h.spoil == spoil0 - 1, "%d -> %d %s '%s'" % [spoil0, h.spoil, str(h.target), h.last_line])
+	var fc: Vector3 = lv.player_actor.global_position
+	var his := e.set_block(lv.local_slot, Vector3i(floori(fc.x * 4.0), e.ledger.top(floori(fc.x * 4.0), floori(fc.z * 4.0)), floori(fc.z * 4.0)), EarthStrata.SET_EARTH)
+	_ok("BLOCK", "none where he stands himself, and he is told why", not bool(his["ok"]) and String(his["reason"]) == ValleyEarth.word("in_the_way"), str(his))
 	await _tap(&"dig_tool")
 	_ok("TOOL", "and once more puts it away", h.held == &"")
 	# The line that says what the tool would bite goes with the tool; left standing it would hold the interact key back.
@@ -531,6 +541,7 @@ func _play(lv: LivingValley) -> void:
 	_ok("TOOL", "and its words leave the HUD", h._hint == "" and not (lv.hud.prompt_is_manual() and lv.hud.prompt_text() == h._shown and h._shown != ""), "'%s'" % lv.hud.prompt_text())
 	await _stand(lv, qp.x, qp.z + 1.2)
 	lv.player_actor.face_yaw = PI
+	lv.player_ctrl.cam_yaw = lv.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 	lv.hud.show_prompt("Pick: stone")               # the fault: the line left behind
 	await _tap(&"interact")
 	var deaf := not land.card_open()
@@ -541,6 +552,7 @@ func _play(lv: LivingValley) -> void:
 		land.card().dismiss()
 		await _frames(4)
 	print("  (info) %s" % str(e.stats))
+	print("  (info) the engine's pool took a job in %d us at most (its own lock; told, not judged)" % int(e.stats["pool_us_max"]))
 	_ok("HITCH", "finished ground is put in place within 8 ms", int(e.stats["swap_us_max"]) < 8000 and int(e.stats["start_us_max"]) < 8000, "%d us, a job begun in %d us" % [int(e.stats["swap_us_max"]), int(e.stats["start_us_max"])])
 
 	# SAVE

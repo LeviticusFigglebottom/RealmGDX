@@ -50,9 +50,18 @@ func part_candidates(_tl: Object, lv: Node, pos: Vector3) -> Array:
 		_boards_of = d.get_instance_id()
 		_boards = boards(d)
 	var reach := float(doc().get("reach_m", 2.6))
-	var at := Vector2(pos.x, pos.z)
-	return _boards.filter(func(b: Dictionary) -> bool: return (b["pos"] as Vector2).distance_to(at) <= reach) \
-		.map(func(b: Dictionary) -> Dictionary: return {"id": b["sid"], "pos": Vector3(b["pos"].x, pos.y, b["pos"].y), "reach": reach, "bias_deg": 0.0})
+	var r2 := reach * reach
+	var px := pos.x
+	var py := pos.y
+	var pz := pos.z
+	var out: Array = []
+	for b: Dictionary in _boards:
+		var bp: Vector2 = b["pos"]
+		var dx := bp.x - px
+		var dz := bp.y - pz
+		if dx * dx + dz * dz <= r2:
+			out.append({"id": b["sid"], "pos": Vector3(bp.x, py, bp.y), "reach": reach, "bias_deg": 0.0})
+	return out
 
 
 func part_prompt(_tl: Object, _lv: Node, _id: String) -> String:
@@ -70,6 +79,8 @@ static func _choice(id: String, text: String, hint := "", on := true) -> Diction
 
 
 static func hours_words(h: Dictionary) -> String:
+	if bool(h.get("shut", false)):                 # the day of rest: its hours are another day's
+		return word("rest_day")
 	var o := float(h.get("open", 0))
 	var c := float(h.get("close", 24))
 	if fposmod(o, 24.0) == fposmod(c, 24.0):
@@ -136,6 +147,7 @@ func _read(tl: TownLife, lv: Node, who: Dictionary) -> void:
 	var law := house_for(_houses(tl, lv, sid), _row("law"))
 	var other := nearest_with(tl.towns(lv), town, _row("law")) if law.is_empty() else ""
 	facts.append({"k": word("fact_law"), "v": word("law", {"house": law["name"], "hours": hours_words(_hours(tl, lv, law))}) if not law.is_empty() else word("law_none" if other != "" else "law_nowhere", {"other": other})})
+	facts.append_array(SeatWays.board_facts(lv, sid))
 	var said := PackedStringArray([word("body")])
 	for c: Variant in tl.crises_at(lv, sid):
 		var cw := String((doc().get("crises", {}) as Dictionary).get(String(c), ""))
@@ -148,6 +160,11 @@ func _read(tl: TownLife, lv: Node, who: Dictionary) -> void:
 	tl.open_part_page(lv, who, PART, {"title": word("title", {"town": town["name"]}), "subtitle": word("sub", {"town": town["name"]}), "body": "\n\n".join(said), "facts": facts,
 		"choices": [_choice(PART + ":find", word("find"), word("find_hint", {"town": town["name"]})), _choice(PART + ":trade", word("trade"), word("trade_hint")),
 			_choice("leave", word("leave"))], "show_hints": true})
+
+
+## A keeper asked about the town knows where the realm sits and where the nearest city is (TownAbout); the board has it among its facts.
+func about_more(_tl: Object, lv: Node, sid: String) -> Array:
+	return SeatWays.keeper_lines(lv, sid)
 
 
 static func _hours(tl: TownLife, lv: Node, b: Dictionary) -> Dictionary:
@@ -200,7 +217,7 @@ static func prices(tl: TownLife, lv: Node, sid: String, good: StringName) -> Arr
 	return [sf.buy_price_for(slot, good), sf.sell_price_for(slot, good), int(sf.market.stock.get(good, 0))]
 
 
-## {cheap [labels], dear [labels], carry {}, bring {}}: `carry` and `bring` are {good, other, cost, fetch}, the load on which a small
+## {cheap [labels], dear [labels], wants [labels] (LandWorth.wants), carry {}, bring {}}: `carry` and `bring` are {good, other, cost, fetch}, the load on which a small
 ## purse earns most, at the prices the stalls ask and give the slot now; {} when none pays.
 static func trade_of(tl: TownLife, lv: Node, sid: String) -> Dictionary:
 	var s := lv.get(&"session") as ValleySession
@@ -219,7 +236,9 @@ static func trade_of(tl: TownLife, lv: Node, sid: String) -> Dictionary:
 			dear.append([-r, g])
 	cheap.sort()
 	dear.sort()
-	var out := {"cheap": cheap.slice(0, 3).map(_label), "dear": dear.slice(0, 3).map(_label), "carry": {}, "bring": {}}
+	var out := {"cheap": cheap.slice(0, 3).map(_label), "dear": dear.slice(0, 3).map(_label), "wants": [], "carry": {}, "bring": {}}
+	if sid != TownLife.VALLEY_SID:
+		out["wants"] = LandWorth.wants(int(sid.trim_prefix("s"))).map(func(g3: String) -> String: return ValleySurfaces.display_name(StringName(g3)).to_lower())
 	var most := {"carry": int(c.get("least", 12)) - 1, "bring": int(c.get("least", 12)) - 1}
 	for e: Dictionary in tl.towns(lv):
 		var t: Dictionary = e["town"]
@@ -244,7 +263,7 @@ static func _label(row: Array) -> String:
 
 static func trade_lines(t: Dictionary) -> Array:
 	var out: Array = []
-	for k: String in ["cheap", "dear"]:
+	for k: String in ["cheap", "dear", "wants"]:
 		if not (t.get(k, []) as Array).is_empty():
 			out.append(word(k, {"goods": ", ".join(PackedStringArray(t[k] as Array))}))
 	if out.is_empty():
@@ -259,6 +278,9 @@ static func trade_lines(t: Dictionary) -> Array:
 
 func _trade(tl: TownLife, lv: Node, who: Dictionary) -> Array:
 	var lines := trade_lines(trade_of(tl, lv, String(who["sid"])))
+	var carts := TownRoad.word_of(lv, String(who["sid"]))      # cloud W: where the long carts stand next
+	if carts != "":
+		lines.append(carts)
 	tl.show_page(lv, PART, {"title": word("trade_title"), "subtitle": String(who.get("keeper", "")), "body": "\n\n".join(PackedStringArray(lines)), "facts": [],
 		"choices": [_back(who)], "show_hints": false})
 	return lines

@@ -103,25 +103,31 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	var th := thread(lv)
 	if th.loads != _loads:
 		_after_load(lv, th)
+	var slot_i := _local(lv)
 	var lw := ValleyLaw.of(lv.get(&"session"))
-	var sits := lw != null and lw.serving(_local(lv))
+	var sits := lw != null and lw.serving(slot_i)
 	if _sat and not sits:                         # the guard has let him out: the Chronicle hears of it now, not in an hour
 		_tick = -1
 	_sat = sits
 	_quiet = _quiet + dt if quiet(lv) else 0.0
 	_look_t -= dt
 	var now := _now(lv)
-	if now != _tick or _look_t <= 0.0:
+	var need_sync := now != _tick or _look_t <= 0.0
+	if now != _tick:
+		_tick = now
+		look(lv)
+	var t := th.slot(slot_i)
+	var stage := String(t.stage)
+	if need_sync:
 		_look_t = LOOK_S
-		if now != _tick:
-			_tick = now
-			look(lv)
 		_sync_bodies(lv)
 		_watch_border(lv)
-	for p: WarMessenger.Person in bodies.duplicate():
-		_walk(lv, p, dt)
-	_draw(lv, dt)
-	if th.slot(_local(lv)).stage == "news" and String((th.slot(_local(lv)).news as Dictionary).get("fate", "")) != "" and _quiet >= QUIET_S:
+	if not bodies.is_empty():
+		for p: WarMessenger.Person in bodies.duplicate():
+			_walk(lv, p, dt)
+	if not bodies.is_empty() or (_view != null and is_instance_valid(_view)):
+		_draw(lv, dt)
+	if stage == "news" and String((t.news as Dictionary).get("fate", "")) != "" and _quiet >= QUIET_S:
 		open(lv, "fate")                          # the watch does not wait to be spoken to
 
 
@@ -211,10 +217,11 @@ func look(lv: Node) -> void:
 func _someone(lv: Node, s: int, th: PlotThread, now: int) -> void:
 	var plot := int(_st.plot)
 	var who := {}
+	var there := LostPeople.without(_ch(lv), _people, "person")
 	if bool(_st.get("is_ruler", false)):
-		who = PlotThread.warner(_people, _ch(lv).call(&"plot_targets", _desk(lv).person_of(s), 4, 0))
+		who = PlotThread.warner(there, LostPeople.without(_ch(lv), _ch(lv).call(&"plot_targets", _desk(lv).person_of(s), 4, 0), "person"))
 	else:
-		who = PlotThread.speaker(_people, int((lv.get(&"session") as Object).get(&"active_settlement_id")))
+		who = PlotThread.speaker(there, int((lv.get(&"session") as Object).get(&"active_settlement_id")))
 	if not who.is_empty():
 		th.send(s, "warn" if bool(_st.is_ruler) else "offer", plot, int(who.person), now)
 		var t := th.slot(s)
@@ -837,7 +844,7 @@ func _watch_border(lv: Node) -> void:
 		_border_told = false
 		return
 	var a := lv.get(&"player_actor") as Node3D
-	if a == null or Vector2(a.global_position.x, a.global_position.z).length() > TOWN_M:
+	if a == null or not _in_their_town(lv, a.global_position):
 		_border_told = false
 		return
 	if not _border_told:
@@ -850,6 +857,14 @@ func _watch_border(lv: Node) -> void:
 	if not g.is_empty():
 		_guard = String(g.name)
 		open(lv, "border")
+
+
+## In Belorgard, or in another town of the realm that banished him.
+func _in_their_town(lv: Node, at: Vector3) -> bool:
+	if Vector2(at.x, at.z).length() <= TOWN_M:
+		return true
+	var tw := RealmLawLife.country_town(lv)
+	return tw != null and RealmLawLife.realm_of(lv, int(tw.rec.get("settlement_id", 0))) == String(_st.get("sentence_realm_name", ""))
 
 
 ## A guard has a banished man by the collar: the border's card, not the arrest's. False when he is not banished.
@@ -891,6 +906,13 @@ func _put_out(lv: Node) -> void:
 	var a := lv.get(&"player_actor") as Node3D
 	var m := ValleyWarCampaign.of(lv).messenger
 	if a == null or m == null:
+		return
+	var tw := RealmLawLife.country_town(lv) if Vector2(a.global_position.x, a.global_position.z).length() > TOWN_M else null
+	if tw != null:                              # out of that town, by the side he was found on
+		var mid: Vector2 = tw.rec["pos"]
+		var side := (Vector2(a.global_position.x, a.global_position.z) - mid).normalized()
+		var far := mid + (side if side != Vector2.ZERO else Vector2(0.0, 1.0)) * (float(tw.rec.get("radius", 0.0)) + OUT_OF_TOWN_M)
+		(lv.get(&"world") as Object).call(&"teleport_player", a, m._on_ground(WalkRound.outside3(Vector3(far.x, 0.0, far.y))) + Vector3(0.0, 0.1, 0.0))
 		return
 	var road := m._road_in()
 	var off := Vector3(road.x, 0.0, road.z).normalized() * OUT_OF_TOWN_M
@@ -1009,6 +1031,8 @@ func _sync_bodies(lv: Node) -> void:
 		bodies.clear()
 		return
 	var stage := String(t.stage)
+	if stage in ["offer", "warn"] and LostPeople.is_lost(_ch(lv), int(t.by)):        # missing himself: another day
+		stage = ""
 	var walks := stage in ["offer", "warn"] or (stage == "news" and String((t.news as Dictionary).get("fate", "")) == "")
 	for p: WarMessenger.Person in bodies:
 		if p.state != "leaving" and p.kind != stage:
@@ -1035,12 +1059,12 @@ func _sync_bodies(lv: Node) -> void:
 				_desk(lv).pay(s, int(was.get("paid", 0)))
 				_news_card(was, "news", out)
 				_town_talk(lv, s, String(out.body), _tick)
-	elif stage == "task" and _body("task") == null and _tick >= int(t.due) and _tick < int(t.until) and PlotThread.in_hours(_tick, PlotThread.FROM_H, PlotThread.TO_H):
+	elif stage == "task" and _body("task") == null and not LostPeople.is_lost(_ch(lv), int(t.target)) and _tick >= int(t.due) and _tick < int(t.until) and PlotThread.in_hours(_tick, PlotThread.FROM_H, PlotThread.TO_H):
 		_stand(lv, "task", int(t.target), ValleyDeeds.NOTICE_BOARD_POS + BOARD_OFF, ValleyDeeds.NOTICE_BOARD_POS)
 	elif stage == "meet" and _body("meet") == null and _tick >= int(t.due) and PlotThread.in_hours(_tick, PlotThread.DARK_FROM_H, PlotThread.DARK_TO_H):
 		var road := m._road_in()
 		var i := 0
-		for p2: Dictionary in _people:
+		for p2: Dictionary in LostPeople.without(_ch(lv), _people, "person"):
 			if i < 3 and not bool(p2.player):
 				_stand(lv, "meet", int(p2.person), road + STONE_OFF + Vector3(1.4, 0.0, 0.0).rotated(Vector3.UP, TAU * i / 3.0), road + STONE_OFF)
 				i += 1
@@ -1084,7 +1108,7 @@ func _walk(lv: Node, p: WarMessenger.Person, dt: float) -> void:
 			return
 		p.turn_to("coming")
 	if p.path_t <= 0.0 or p.path.is_empty():
-		p.path = WalkRound.nav().find_path(here, Vector2(goal.x, goal.z))
+		p.path = WalkRound.nav(here).find_path(here, Vector2(goal.x, goal.z))
 		p.path_t = REPATH_S
 	while p.path.size() > 1 and here.distance_to(p.path[0]) < 0.6:
 		p.path.remove_at(0)
@@ -1127,7 +1151,7 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 		return out
 	for p: WarMessenger.Person in bodies:
 		if p.state in ["here", "coming", "waiting"] and p.pos.distance_to(pos) <= REACH_M + 1.0:
-			out.append({"id": "plot%d" % p.id, "pos": Vector3(p.pos.x, pos.y, p.pos.z), "reach": REACH_M, "fixed": false, "bias_deg": 200.0, "plot_kind": p.kind, "person": p.key.to_int()})
+			out.append({"id": "plot%d" % p.id, "pos": Vector3(p.pos.x, pos.y, p.pos.z), "reach": REACH_M, "fixed": false, "bias_deg": 120.0, "waits": true, "plot_kind": p.kind, "person": p.key.to_int()})
 	return out
 
 

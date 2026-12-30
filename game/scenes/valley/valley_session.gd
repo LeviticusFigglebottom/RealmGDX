@@ -79,6 +79,8 @@ var home_land_seed: int = HOME_LAND
 ## in the old valley. 0 = the near country of a few hamlets, 1 = the wide one with a real town and a real, far city
 ## (docs/slice/region/PLAN_FORMAT.md section 13).
 var country_rev: int = RegionSwitch.for_new()
+## Which rooms its houses have (RoomsSwitch): the same way.
+var rooms_rev: int = RoomsSwitch.for_new()
 ## What that ground wears in this world's climate (HomeLand): "" the temperate meadow it was made in, else a land's id. Decided when a
 ## journey is begun; a save without the field keeps the meadow it was played on.
 const HomeLandT := preload("res://world/region/home_land.gd")
@@ -163,6 +165,7 @@ var agrarian_hub: Object = null
 var court_spectacle_hub: Object = null
 var autosave_manager: AutosaveManager = null
 var before_save := Callable()              # set by the clock that runs this session
+var after_load := Callable()               # likewise: a journey was loaded into this session
 var prefs_store: ClientPrefsStore = null
 var input_binder: InputBinder = null
 var telemetry: BalanceTelemetryLog = null
@@ -775,6 +778,7 @@ func _register_session_subsystems() -> void:
 	OnwardLog.register(self)  # cloud Y: the threads of days two to four, per slot (PLYR, onward)
 	RoadLifeLog.register(self)  # cloud U: the road's people met, per slot (PLYR, road_life)
 	TownLifeLog.register(self)  # cloud CT: shelves, keepers' friendship and buffs at the towns' businesses, per slot (PLYR, town_life)
+	TownMemory.register(self)  # cloud X: what the country's townspeople remember of him, per slot (PLYR, town_memory)
 	WaysideLog.register(self)  # cloud U: life beside the road and animals seen, per slot (PLYR, wayside)
 	WarCampaignLog.register(self)  # cloud U war: what each slot was told of the realm's war, its march (PLYR, war_campaign)
 	ServiceLog.register(self)  # cloud U enlist: the slot's service in a realm's host (PLYR, war_service)
@@ -876,6 +880,8 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	# on stands on its own seed for now, because the country's plan meets the valley's rim by it.
 	country_rev = int(opts.get(RegionSwitch.KEY, RegionSwitch.for_new()))
 	RegionSwitch.play(country_rev)
+	rooms_rev = int(opts.get(RoomsSwitch.KEY, RoomsSwitch.for_new()))
+	RoomsSwitch.play(rooms_rev)
 	home_land_seed = int(opts.get("home_land_seed", world_seed if _DataRoot.country_on() and ThemeTown.country() else HOME_LAND))
 	home_land_rev = int(opts.get("home_land_rev", GROUND_REV))
 	var land_word := String(opts.get("home_land", HomeLandT.begin(preset_name, own_rules, overrides, world_seed)))
@@ -2624,7 +2630,8 @@ func _sync_market_prices_from_chronicle(settlement_id: int) -> void:
 		var tid := StringName(String(gd.get("theme_id", gd.get("core_token", ""))))
 		if not ValleySurfaces.BASE_PRICES.has(tid):
 			continue
-		var ratio := clampf(float(gd.get("index_ratio", 1.0)), 0.25, 4.0)
+		# Cloud U: a country town's page quotes what its stalls and price_board do (LandWorth), not the Chronicle's bare ratio beside them.
+		var ratio := clampf(LandWorth.place_ratio(self, settlement_id, String(tid), float(gd.get("index_ratio", 1.0))), 0.25, 4.0)
 		var mult_bp := clampi(int(round(ratio * float(ValleySurfaces.BP))), ValleySurfaces.MIN_PRICE_MULT_BP, ValleySurfaces.MAX_PRICE_MULT_BP)
 		surfaces.market.price_mult_bp[tid] = mult_bp
 		var st_units := clampi(int(round(float(gd.get("stock", 40.0)) / 50.0)), 4, 250)
@@ -3145,9 +3152,8 @@ static func _stamp_envelope_theme_id(raw_bytes: PackedByteArray, target_theme: S
 	}
 
 
-## Saves the complete integrated Living Valley session to ONE single Format-3 `.rlmsav` file via SaveGame.
-## Contains Chronicle binary chunks + PLYR (notice_feed, quest_log, swim, needs) + QDIR + TRVL + ECON + END_.
-func save_valley(path: String, voxel_summary: Dictionary = {}, opts: Dictionary = {}) -> Dictionary:
+## What comes before any save, whoever writes it: the hours lived, the day's work, the purses, the place's summary. {ok, path, opts}.
+func _before_writing(path: String, voxel_summary: Dictionary, opts: Dictionary) -> Dictionary:
 	if chronicle == null or not game_session.is_chronicle_ready():
 		return {"ok": false, "error": "Session not booted"}
 	if before_save.is_valid():
@@ -3166,6 +3172,66 @@ func save_valley(path: String, voxel_summary: Dictionary = {}, opts: Dictionary 
 		save_opts["label"] = "%s (%s)" % [settlement_name(active_settlement_id), preset_name]
 	if not save_opts.has("format"):
 		save_opts["format"] = SaveGame.FORMAT_VERSION
+	return {"ok": true, "path": save_path, "opts": save_opts}
+
+
+## save_valley behind play: the session as it stands now, read off here and written by `writer` on a worker. `done` is told
+## {ok, path, error} on the main thread once the file is on the disk. What it returns is only whether it was read off.
+func save_valley_behind(writer: AutosaveManager, path: String, voxel_summary: Dictionary, opts: Dictionary, done: Callable) -> Dictionary:
+	var ready := _before_writing(path, voxel_summary, opts)
+	if not bool(ready["ok"]):
+		return ready
+	var target := ProjectSettings.globalize_path(String(ready["path"]))
+	_behind_n += 1
+	var chron := "%s.%d.chron%s" % [target if not _has_non_ascii(target) else _ascii_stage_path("behind"), _behind_n, SaveGame.TMP_SUFFIX]
+	var held := last_voxel_state_summary        # its large parts may be held back for the writer (RealmRng.hold_encoding)
+	return writer.save_behind(game_session, target, ready["opts"], chron, _finish_written.bind(theme_id, held), func(r: Dictionary) -> void:
+		if is_same(last_voxel_state_summary, held):          # nothing has written another since: the same in plain words
+			last_voxel_state_summary = r["summary"] if r.has("summary") else plain_summary(held)
+		if bool(r.get("ok", false)) and telemetry != null and telemetry.enabled:
+			telemetry.flush_sidecar(target)
+		if done.is_valid():
+			done.call(r))
+
+
+static var _behind_n := 0
+
+
+## What the worker does once the file is written: the theme's stamp, and the place's summary as the plain way leaves it in the session.
+static func _finish_written(res: Dictionary, theme: String, held: Dictionary) -> Dictionary:
+	var out := _stamp_written(res, theme)
+	out["summary"] = plain_summary(held)
+	return out
+
+
+static func plain_summary(held: Dictionary) -> Dictionary:
+	var out := {}
+	for k: Variant in held:
+		var v: Variant = held[k]
+		out[k] = RealmRng.encode_json_safe(v, true) if v is Dictionary and (v as Dictionary).has(RealmRng.HELD) else v
+	return out
+
+
+## The written save `res` with the theme's name in its header, as the plain way leaves it. Any thread.
+static func _stamp_written(res: Dictionary, theme: String) -> Dictionary:
+	if theme == "" or String(((res.get("envelope", {}) as Dictionary).get("header", {}) as Dictionary).get("theme_id", "")).strip_edges().to_lower() == theme:
+		return res
+	var file := String(res["path"])
+	var stamped := _stamp_envelope_theme_id(FileAccess.get_file_as_bytes(file), theme)
+	if not bool(stamped.get("ok", false)) or not bool(stamped.get("changed", false)):
+		return res
+	return SaveGame.atomic_write(file, stamped["bytes"], false, "")      # (the save before this one is already the .bak)
+
+
+## Saves the complete integrated Living Valley session to ONE single Format-3 `.rlmsav` file via SaveGame.
+## Contains Chronicle binary chunks + PLYR (notice_feed, quest_log, swim, needs) + QDIR + TRVL + ECON + END_.
+func save_valley(path: String, voxel_summary: Dictionary = {}, opts: Dictionary = {}) -> Dictionary:
+	AutosaveManager.settle_all()       # a save being written behind play has its word first: this one is the later
+	var ready := _before_writing(path, voxel_summary, opts)
+	if not bool(ready["ok"]):
+		return ready
+	var save_path := String(ready["path"])
+	var save_opts: Dictionary = ready["opts"]
 
 	var abs_target := ProjectSettings.globalize_path(save_path) if (save_path.begins_with("res://") or save_path.begins_with("user://")) else save_path
 	var res: Dictionary
@@ -3467,10 +3533,12 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 		home_land = ""
 		lands_told = false
 		country_rev = RegionSwitch.UNSAID
+		rooms_rev = RoomsSwitch.OLD
 	if country_rev == RegionSwitch.UNSAID:
 		var lay := RegionLay.register(self)
 		country_rev = RegionSwitch.of_save(country_rev, lay != null and not lay.records.is_empty())
 	RegionSwitch.play(country_rev)
+	RoomsSwitch.play(rooms_rev)
 	var env: Dictionary = res.get("envelope", {})
 	var hdr_after: Dictionary = env.get("header", {})
 	if _valley_adapter.restored_theme_id != "":
@@ -3630,6 +3698,8 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	for ch_v in env.get("chunks", []):
 		if ch_v is Dictionary:
 			chunk_tags.append(String((ch_v as Dictionary).get("tag", "")))
+	if after_load.is_valid():
+		after_load.call()
 	return {
 		"ok": true,
 		"path": String(res.get("path", save_path)),
@@ -3995,6 +4065,7 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			"home_land_seed": _session.home_land_seed,
 			"home_land_rev": _session.home_land_rev,
 			RegionSwitch.KEY: _session.country_rev,
+			RoomsSwitch.KEY: _session.rooms_rev,
 			"ground_rev": _session.ground_rev,
 			"country_shape": RegionDesign.VERSION,
 			"plants_rev": _session.plants_rev,
@@ -4089,6 +4160,7 @@ class _ValleyStateSaveAdapter extends RefCounted:
 		_session.site_plans_rev = SiteKept.rev_of(vs)
 		_session.home_land_seed = int(vs.get("home_land_seed", _session.world_seed))
 		_session.country_rev = int(vs.get(RegionSwitch.KEY, RegionSwitch.UNSAID))
+		_session.rooms_rev = int(vs.get(RoomsSwitch.KEY, RoomsSwitch.OLD))      # a save from before the number
 		_session.home_land = HomeLandT.known(String(vs.get("home_land", "")))
 		_session.lands_told = vs.has("home_land")
 		_session.saved_ground_rev = int(vs.get("ground_rev", 0))
@@ -4275,7 +4347,7 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			return "TRVL.pack_preset must be a Dictionary"
 		if vs.has("journey") and not (vs["journey"] is Dictionary):
 			return "TRVL.journey must be a Dictionary"
-		for nk: String in ["world_seed", "home_land_seed", "home_land_rev", "country_rev", "ground_rev", "country_shape", "plants_rev", "jump_in_year", "active_settlement_id"]:
+		for nk: String in ["world_seed", "home_land_seed", "home_land_rev", "country_rev", "rooms_rev", "ground_rev", "country_shape", "plants_rev", "jump_in_year", "active_settlement_id"]:
 			if vs.has(nk) and not ValleySession._is_num(vs[nk]):
 				return "TRVL.%s must be numeric" % nk
 		var st: Variant = vs.get("structure_states", {})

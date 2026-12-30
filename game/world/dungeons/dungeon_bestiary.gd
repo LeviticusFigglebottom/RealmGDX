@@ -20,6 +20,7 @@ signal combat_hit(hit_info: Dictionary)
 signal enemy_attack_resolved(event_info: Dictionary)
 signal loot_rolled(drop_info: Dictionary)
 signal notice(text: String)
+signal notice_back(text: String, waiting_only: bool)   # cloud DB: a line that is no longer so (waiting_only: it may be read to its end where it stands)
 ## Lane scenes (the Sunken Vault): dormant bones begin to stir, STIR_S before they stand. For the scene's sound.
 ## A spider on the ceiling too, DROP_WARN_S before it may let go.
 signal stirring(id: String, world_pos: Vector3)
@@ -562,6 +563,14 @@ func _along(rec: Dictionary, w: Dictionary, mps: float) -> bool:
 		rec.yaw = atan2(next.x - at.x, next.z - at.z)
 		at = next
 		left -= STRIDE_CELLS
+	if at.distance_to(me) <= 0.05 and _wide(rec) > DungeonPaths.TIGHT and not bool(w.get("crept", false)) and not pts.is_empty() and not paths.room_at(me, _wide(rec)):
+		w["crept"] = true                    # in a nook, stepping to and fro: once a way it feels for a place with room, and goes on from there
+		var out := paths.creep(me, _wide(rec))
+		if not out.is_empty():
+			out.append_array(paths.way(out[-1], pts[-1], _wide(rec)))
+			w["way"] = out
+			w["i"] = 0
+			return true
 	rec.cell = at
 	return at.distance_to(me) > 0.05
 
@@ -1111,6 +1120,15 @@ func _height_of(rec: Dictionary) -> float:
 	return float(_rig_height.get(rec.species, 1.2))
 
 
+## Whose blood a blow on this one draws (CombatFeelHooks): {species, rig when he is drawn as a person, record}.
+func blood_of(target_id: String) -> Dictionary:
+	for rec: Dictionary in occupants:
+		if String(rec.id) == target_id:
+			var who := rec.get("person") as PersonFoe
+			return {"species": String(rec.species), "rig": who.rig if who != null and who.shown else null, "record": rec}
+	return {}
+
+
 func _impact_of(rec: Dictionary) -> String:
 	return String(IMPACT_MATERIAL.get(rec.species, MonsterLook.impact(String(rec.get("figure", "")))))
 
@@ -1241,6 +1259,21 @@ func apply_player_melee_hit(_origin: Vector3, forward: Vector3, moveset: Diction
 		float(moveset.get("poise_damage", 1.0)) * 18.0, moveset.get("contact_point", null))
 
 
+## An arrow finds a body that had noticed nobody: it cries out as one that has seen him does (it was awake at once, so it never
+## did), and those by it who can see it struck come too. Without this a room was shot empty one by one, the others standing by.
+const STRUCK_SEEN_M := 9.0
+static var planted_deaf := false      # (tests)
+
+func _struck_from_the_dark(rec: Dictionary, slot: int) -> void:
+	if planted_deaf:
+		return
+	DelveWits.call_for_help(occupants, rec, slot, S, "wake")
+	for o: Dictionary in occupants:
+		if o != rec and bool(o.alive) and not bool(o.awake) and not bool(o.get("lurk", false)) and int(o.get("called_slot", -1)) < 0 \
+				and (Vector3(o.cell) - Vector3(rec.cell)).length() * S <= STRUCK_SEEN_M and not parted(Vector3(rec.cell), Vector3(o.cell)):
+			o["called_slot"] = slot
+
+
 func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir: Vector3, hit_stop_ms: int, source: String, poise_dmg := 0.0, contact: Variant = null) -> Dictionary:
 	var ai: MonsterAI = rec.ai
 	if not ai.actors_by_slot.has(slot):
@@ -1255,6 +1288,8 @@ func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir
 			arow["hp"] = maxf(1.0, float(arow.get("hp", 1.0)))
 	if source != "melee" and source != "room" and source != "matter":
 		rec["shot_t"] = sim_time                       # cloud DB: struck from afar (_from_archer)
+		if not bool(rec.awake) and bool(rec.alive):
+			_struck_from_the_dark(rec, slot)
 	var tk: Variant = rec.get("taken_k", null)        # cloud DB: a boss's ward and known weakness (DbBossLive._taken_k)
 	if tk is Callable and (tk as Callable).is_valid():
 		raw *= float((tk as Callable).call(rec, dtype, slot))
@@ -1859,6 +1894,8 @@ func _blow(rec: Dictionary, target: RigActor, dmg: float, guard_break := false) 
 		dmg *= maxf(1.0, float(EncounterTuning.species(String(rec.species)).get("behind_mult", 1.0)))
 	if not guard_break and rec.has("guard_k") and target.fsm != null and target.fsm.state == ActionFSM.State.BLOCK and not behind:
 		dmg *= float(rec.guard_k)                      # cloud DB: a raised guard is an answer to a boss (bosses.json guard_k)
+	if rec.has("blow_max"):
+		dmg = minf(dmg, float(rec.blow_max))           # cloud DB: caught in mid-swing, and from behind, and in his last phase: one stroke is one stroke (bosses.json deal_k_max)
 	var info := {
 		attacker = null, attacker_id = 0, target = target, target_id = target.actor_id, zone = &"torso", bone = &"",
 		point = hit_pt, local_point = target.global_transform.affine_inverse() * hit_pt, zone_gap = 0.0, from = at,
@@ -3291,6 +3328,11 @@ func _sync_visuals(dt: float) -> void:
 		mmi.multimesh.set_instance_custom_data(int(rec.mm_index), posed[1])
 
 
+## How a body leans with the ground it stands on: a hall's floor is level (WildBestiary's is not).
+func _on_slope(_rec: Dictionary, _at: Vector3, _clip: String, _dt: float) -> Basis:
+	return Basis.IDENTITY
+
+
 ## Centre to centre distance to whoever the body is fighting (as of this tick's rows); INF when nobody.
 func _quarry_gap(rec: Dictionary) -> float:
 	var best := INF
@@ -3323,6 +3365,7 @@ func _sync_crowds(dt: float) -> void:
 			rec.drawn_at = pos
 			rec.drawn_yaw = float(rec.yaw)
 		var play: CreatureCrowd.Play = rec.play
+		play.blood = float(rec.get("blood", 0.0))
 		var lurking := bool(rec.alive) and bool(rec.lurk)
 		# The rules move it a cell at a time; the body follows smoothly and its feet go by what it covered.
 		var was: Vector3 = rec.drawn_at
@@ -3392,6 +3435,7 @@ func _sync_crowds(dt: float) -> void:
 		if absf(float(rec.turned)) > 0.001:
 			var way := sgn if sgn != 0.0 else signf(float(rec.turned))
 			basis = basis * Basis(Vector3.UP, SIDE_TURN * way * float(rec.turned)) * Basis(Vector3.BACK, SIDE_TIP * -way * float(rec.turned))
+		basis = basis * _on_slope(rec, at, clip, dt)
 		if lurking:
 			at.y += LURK_UP_M
 			basis = basis * Basis(Vector3.FORWARD, PI)      # clinging to the ceiling, belly up, until it drops

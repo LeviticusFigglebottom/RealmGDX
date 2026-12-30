@@ -310,10 +310,11 @@ func _run() -> void:
 	var twice := StoryEngine.new()
 	twice.join(0)
 	twice.advance(snap6)
-	_gate("SH6", round_n >= 3 and each.size() == round_n and h.runs(0).size() == 2 and untouched and took and not (taken in after_yes) and after_yes[0] != after_yes[1]
+	var asked_for := h.runs(0).keys().filter(func(l: String) -> bool: return not StoryEngine.beside(l)).size()   # the town's own story hangs beside, whoever asks
+	_gate("SH6", round_n >= 3 and each.size() == round_n and asked_for == 2 and untouched and took and not (taken in after_yes) and after_yes[0] != after_yes[1]
 		and String(h.run_of(0, taken)["state"]) == "active" and twice.ask(0, snap6) == twice.ask(0, snap6),
 		"asked again she names another, each once before the first comes round; nothing is refused, what he took up stays; planted: the plain question repeats itself",
-		"%s round=%d taken=%s(%s) after=%s runs=%d" % [str(named), round_n, taken, yes, str(after_yes), h.runs(0).size()])
+		"%s round=%d taken=%s(%s) after=%s runs=%d" % [str(named), round_n, taken, yes, str(after_yes), asked_for])
 	var rows := ValleyStories._with_ask([{"id": "topic:self"}, {"id": "farewell"}], true)
 	var twice_row := ValleyStories._with_ask(rows, true)
 	_gate("SH7", rows.size() == 3 and String((rows[1] as Dictionary)["id"]) == ValleyStories.ASK_ID and String((rows[1] as Dictionary)["label"]) == "Anyone else?" and twice_row.size() == 3,

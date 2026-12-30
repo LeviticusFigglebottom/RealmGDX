@@ -17,7 +17,7 @@ static var planted_blind := false
 ## himself. He may canter or run, so he is there sooner. `gait`: 1 = the post's own pace.
 static func hours(metres: float, mounted: bool, gait: float, day_min: float) -> float:
 	var c := ValleyRoadTravel.cfg("way")
-	var mps := float(c.get("ride_mps", 4.2) if mounted else c.get("walk_mps", 2.8)) * maxf(gait, 0.1)
+	var mps := float(c.get("ride_mps", 6.4) if mounted else c.get("walk_mps", 2.8)) * maxf(gait, 0.1)
 	return maxf(0.5, snappedf(metres / mps / 60.0 * 24.0 / maxf(day_min, 1.0), 0.5))
 
 
@@ -37,7 +37,7 @@ static func between(plan: Dictionary, off_road := 1.4) -> Dictionary:
 			(at[e[0]] as Array).append([e[1], e[2]])
 	var towns: Array[Dictionary] = []
 	for h: Dictionary in plan.get("hamlets", []):
-		if int(h.get("settlement_id", 0)) != 0:
+		if int(h.get("settlement_id", 0)) != 0 and not h.has("of"):
 			towns.append(h)
 	var out := {}
 	for h: Dictionary in towns:

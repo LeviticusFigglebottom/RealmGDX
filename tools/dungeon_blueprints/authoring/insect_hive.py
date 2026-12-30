@@ -7,9 +7,10 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _db_kit import Kind  # noqa: E402
 
-k = Kind("insect_hive", "chewed out of clay grain by grain and built back with wood-pulp, cell on cell, round a queen who has not moved in years",
+k = Kind("insect_hive", "a queen and her brood",
          {"swarm": ["hive_cell_wall", "hive_husk"], "beasts": ["web_mass", "egg_clutch"], "vermin": ["bone_pile", "sack_pile"]},
-         age_add="rubble", fragile=["hive_wax_drip"], burnable=["hive_cell_wall", "hive_paper_curtain"], soakable=["hive_wax_drip"])
+         age_add="rubble", fragile=["hive_wax_drip"], burnable=["hive_cell_wall", "hive_paper_curtain"], soakable=["hive_wax_drip"],
+         wild_origin="This was chewed out of clay grain by grain and built back with wood-pulp, cell on cell, round a queen who has not moved in years")
 k.prop("hive_cell_wall", [3.0, 0.5, 2.4])
 k.prop("hive_paper_curtain", [3.0, 0.2, 2.6], blocks=False)
 k.prop("hive_husk", [1.2, 1.0, 0.8], cover="low")

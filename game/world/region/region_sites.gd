@@ -120,9 +120,12 @@ static func plan(design: RegionDesign) -> void:
 	# The outlying settlements (cloud F, docs/slice/b1/SETTLEMENTS.md): their sites and pads join the farmstead's. They
 	# plan on the design's own heights (the pad index is still empty), and are indexed with the farmstead below.
 	design.settlement_recs = SettlementPlanner.plan_all(design, design.settlement_facts, design.settlement_knobs)
+	SettlementPlanner._Ctx.lap("last place joined")
 	design._setup_clearings()                 # the woods stand back from a town, before anything is set among them
 	LoadTrace.tick()
+	SettlementPlanner._Ctx.lap("all: clearings")
 	SettlementDress.plan_all(design)          # what stands round them (settlement/dress): yards, props, worn ground
+	SettlementPlanner._Ctx.lap("all: dress")
 	for rec: Dictionary in design.settlement_recs:
 		SettlementPlanner.assign_variants(design, rec)
 		var ruins := SettlementPlanner.ruin_marks(rec, float(design.ruined.get(int(rec.get("settlement_id", 0)), 0.0)), design.seed_val)
@@ -130,6 +133,7 @@ static func plan(design: RegionDesign) -> void:
 			SettlementPlanner.apply_marks(design, rec, func(sid: int, house: String) -> String:
 				var own := String(design.variant_of.call(sid, house)) if design.variant_of.is_valid() else ""
 				return own if own != "" else String(ruins.get(house, "")))
+	SettlementPlanner._Ctx.lap("all: variants, marks")
 	var own: Array[PackedVector2Array] = []
 	for rec2: Dictionary in design.settlement_recs:
 		if (rec2.get("own_ground", PackedVector2Array()) as PackedVector2Array).size() > 2:
@@ -143,20 +147,24 @@ static func plan(design: RegionDesign) -> void:
 	LoadTrace.tick()
 	if not own.is_empty():
 		design.give_ground(own, towns)
+	SettlementPlanner._Ctx.lap("all: gates, own ground")
 	# The places of interest (cloud L pois, docs/cloud/l/POIS.md): set pieces with a story, clear of all the above.
 	LoadTrace.tick()
 	PoiPlan.plan_into(design)
+	SettlementPlanner._Ctx.lap("all: places of interest")
 	# The 88 kinds of place, each on ground of its own (PlaceGround): last of all, clear of everything that stands.
 	# A journey keeps the ones it has found; the first country had none that needed ground.
 	if design.kept_places is Array:
 		lay_places(design, WildCountry.with_ground(design.kept_places))
 	elif design.country_rev >= RegionSwitch.GROUNDED:
 		lay_places(design, WildCountry.design_rows(design, design.place_why))
+	SettlementPlanner._Ctx.lap("all: wild places")
 	design.index_site_pads()
 	design.grounds()                                   # made here once: the blocks' workers only read it
 	if not gates.is_empty():
 		_ease_ways(design, _gate_ways(design, gates))
 		design.index_site_pads()
+	SettlementPlanner._Ctx.lap("all: pads indexed, gates' ways")
 
 
 ## Gives the rows of wild places their ground: their pads, and a site for a body made of craft. Before the first block is built.
@@ -329,7 +337,7 @@ static func _ease_ways(design: RegionDesign, pins: PackedInt32Array) -> void:
 	var at := PackedInt32Array()
 	var cells := {}
 	for p in range(0, pads.size(), 8):
-		if RegionPageField.is_way(pads, p):
+		if RegionPageField.is_way(pads, p) and pads[p + 4] - floorf(pads[p + 4]) < 0.8:      # (not RegionPageField.LAND)
 			(cells.get_or_add(Vector2i(floori(pads[p] / 6.5), floori(pads[p + 1] / 6.5)), []) as Array).append(at.size())
 			at.append(p)
 	var n := at.size()
@@ -431,6 +439,7 @@ const MOUTH_SEEK_M := 24.0             # how far from the site a calmer spot is 
 const MOUTH_SEEK_STEP_M := 2.0
 const MOUTH_WALK_M := 4.0              # and its forecourt likes a walk of about this length, so that who stands there is not in the road
 const CUT_APRON := 0.5                 # the wall of a cut under a stair, hidden in the piece's own earth
+const BODY_FORE_M := 4.0               # the forecourt before a body that holds a mouth
 const MOUTH_OFF_M := 1.5               # its ground keeps this far from a road's edge
 
 
@@ -448,6 +457,11 @@ static func roster_of(design: RegionDesign) -> Dictionary:
 ## a mine's adit, a temple's steps; its row also says where the mouth is and what ground is cut under its stair). Where the
 ## theme has no such pieces, Belorgard's barrow arch (the settlement rules' `entrances` give its size), one prefab for all.
 static func entrance_piece(spec: Dictionary, head := {}) -> Dictionary:
+	var poi := String(spec.get("poi", ""))
+	if bool(spec.get("in_body", false)) and PoiBody.holds_mouth(poi):       # (the plan says it: RegionDesign.make_plan)
+		# the place's own body has the mouth in it: nothing is built here, ValleyPlaces sets the body down
+		var bh := PoiBody.half_of(poi)
+		return {"type": "body/" + poi, "body": poi, "half": bh, "forecourt_m": BODY_FORE_M, "mouth_m": PoiBody.mouth_of(poi).y, "gate_m": bh.y + BODY_FORE_M * 0.5, "seed": 0}
 	if not head.is_empty():
 		var own := SiteMouths.piece(spec, head)
 		if not own.is_empty():
@@ -475,6 +489,8 @@ static func plan_mouths(design: RegionDesign) -> Array:
 		var ps: Dictionary = by_id.get(String(spec.id), {})
 		if ps.is_empty():
 			continue
+		if bool(ps.get("in_body", false)):
+			spec = spec.merged({"in_body": true})
 		var piece := entrance_piece(spec, heads.get(String(spec.id), {}))
 		var site_c: Vector2 = (ps["pos"] as Vector2).snapped(Vector2(0.5, 0.5))
 		var best := _mouth_spot(design, site_c, piece)
@@ -492,13 +508,19 @@ static func plan_mouths(design: RegionDesign) -> Array:
 		if piece.has("spec"):
 			part["kind"] = String(piece["kind"])
 			part["spec"] = piece["spec"]
+		var gate: Vector2 = best["gate"]
+		var clear: Array = [Vector3(gate.x, gate.y, fm)]
+		if gate != mouth:                       # the way through a body to the mouth in it
+			clear.append(Vector3(mouth.x, mouth.y, fm))
 		design.sites.append({"id": id, "kind": "entrance", "pos": c2, "rot": rot, "seed": sd, "y": y, "half": half,
-			"parts": [part], "hedge": PackedVector2Array(), "posts": PackedVector2Array(), "gate": mouth,
+			"parts": [] if piece.has("body") else [part], "hedge": PackedVector2Array(), "posts": PackedVector2Array(), "gate": gate,
 			"track": PackedVector2Array(), "door": mouth, "keep_rects": [Rect2(c2 - half - Vector2(1, 1), half * 2.0 + Vector2(2, 2))],
-			"keep_clear": [Vector3(mouth.x, mouth.y, fm)] + (best["walk"] as Array).map(func(w: Vector2) -> Vector3: return Vector3(w.x, w.y, TRACK_R + 0.5)), "pads": best["pads"], "road": "", "reach": half.length() + fm})
+			"keep_clear": clear + (best["walk"] as Array).map(func(w: Vector2) -> Vector3: return Vector3(w.x, w.y, TRACK_R + 0.5)), "pads": best["pads"], "road": "", "reach": half.length() + fm})
 		design.site_pads.append_array(best["pads"])
 		out.append({"id": id, "plan_site": String(spec.id), "poi": String(spec.get("poi", "")), "slot": int(spec.slot), "pos": c2,
 			"rot": rot, "y": y, "mouth": mouth, "out": SitePlan.turn(rot, Vector2(0, 1)), "seed": sd, "piece": String(piece["type"])})
+		if piece.has("body"):
+			(out[-1] as Dictionary)["body"] = String(piece["body"])
 		if piece.has("door"):                    # the foot of its way in: the prompt is there too, for who walks down
 			var dv: Vector3 = piece["door"]
 			var dw := c2 + SitePlan.turn(rot, Vector2(dv.x, dv.z))
@@ -521,6 +543,8 @@ static func _mouth_spot(design: RegionDesign, site_c: Vector2, piece: Dictionary
 			var n := 1 if ring == 0.0 else int(ceil(TAU * ring / MOUTH_SEEK_STEP_M))
 			for k in n:
 				var c := (site_c + Vector2.from_angle(TAU * float(k) / float(n)) * ring).snapped(Vector2(0.5, 0.5))
+				if not best.is_empty() and c.distance_to(site_c) * 0.3 > float(best["cost"]) + 0.01:      # no part of a cost is less than nothing: so far off it cannot be the better one
+					continue
 				var m := _mouth_at(design, c, piece, roads, dry)
 				if m.is_empty():
 					continue
@@ -571,7 +595,8 @@ static func _mouth_at(design: RegionDesign, c: Vector2, piece: Dictionary, roads
 		hi = maxf(hi, h)
 	var y := (lo + hi) * 0.5
 	var mouth := c + front * (float(piece["mouth_m"]) if piece.has("mouth_m") else half.y + fm * 0.5)
-	var near := _road_point(roads, mouth)
+	var gate := c + front * float(piece["gate_m"]) if piece.has("gate_m") else mouth      # where its walk ends: before the piece, or before the body the mouth is in
+	var near := _road_point(roads, gate)
 	var walk: Array = []
 	var cost := hi - lo + maxf(hi - lo - MOUTH_RELIEF_M, 0.0) * 10.0 + (1.0 - front.dot(look)) * 8.0
 	var bed := 0.0
@@ -588,11 +613,11 @@ static func _mouth_at(design: RegionDesign, c: Vector2, piece: Dictionary, roads
 		var steps := int(ceil(gap))
 		for k in range(steps, 0, -1):                       # the walk: an even slope from the road to the forecourt
 			var t := float(k) / float(steps)
-			var q := mouth + ((near[0] as Vector2) - mouth).normalized() * (gap * t)
+			var q := gate + ((near[0] as Vector2) - gate).normalized() * (gap * t)
 			walk.append(q)
 			pads.append_array(PackedFloat64Array([q.x, q.y, TRACK_R, snappedf(lerpf(y, bed, t), 0.25), float(F.Mat.DIRT), 0.0, 0.0, TRACK_APRON]))
 	pads.append_array(PackedFloat64Array([c.x, c.y, 0.0, y, -1.0, half.x, half.y, apron,
-		mouth.x, mouth.y, fm * 0.6, y, float(F.Mat.DIRT), 0.0, 0.0, maxf(2.0, apron * 0.75)]))
+		gate.x, gate.y, fm * 0.6, y, float(F.Mat.DIRT), 0.0, 0.0, maxf(2.0, apron * 0.75)]))
 	if (piece.get("dug", Rect2()) as Rect2).has_area():       # under its stair the land is cut away: the piece brings its own earth
 		var dg: Rect2 = piece["dug"]
 		var dm := c + SitePlan.turn(rot, dg.get_center())
@@ -601,7 +626,7 @@ static func _mouth_at(design: RegionDesign, c: Vector2, piece: Dictionary, roads
 	for p in range(0, pads.size(), 8):
 		if not pad_allowed(design, pads, p):
 			return {}
-	return {"pos": c, "rot": rot, "mouth": mouth, "y": y, "half": half, "relief": hi - lo, "pads": pads, "walk": walk, "cost": cost}
+	return {"pos": c, "rot": rot, "mouth": mouth, "gate": gate, "y": y, "half": half, "relief": hi - lo, "pads": pads, "walk": walk, "cost": cost}
 
 
 ## Every dungeon's mouth and farmstead that stands in a road's way, in words (none should: they belong beside it).
@@ -888,6 +913,8 @@ static func _try_farm(design: RegionDesign, centre: Vector2, rot: int, s: int, n
 	var parts: Array = []
 	var part := func(pid: String, kind: String, type: String, local: Vector2, lrot: int, sd: int) -> void:
 		parts.append({"id": id + "_" + pid, "kind": kind, "type": type, "pos": at.call(local), "rot": (rot + lrot) & 3, "seed": sd, "y": y})
+		if kind == "structure" and RoomsSwitch.for_site(type) != RoomsSwitch.OLD:
+			parts[-1]["rooms"] = RoomsSwitch.for_site(type)
 	part.call("house", "structure", "cottage", HOUSE_AT, 0, house_seed)
 	part.call("byre", "structure", "longhouse", BYRE_AT, 0, byre_seed)
 	part.call("woodpile", "prop", "woodpile", Vector2(-10.25, -4.5), 1 if not mirror else 3, 81)
@@ -1628,6 +1655,7 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 	var chimneys := PackedVector3Array()
 	var places: Array = []                # [prefab key, transform]: collision shared by its repeats
 	var stall_craft := Craft.new() if visuals and dressed and (st["parts"] as Array).any(SettlementStall.is_stall) else null
+	var wins: Array = []                  # cloud WE: its houses' windows, for the shutters (HamletSky)
 	for p: Dictionary in st["parts"]:
 		var pf := prefab(p)
 		if pf.is_empty():
@@ -1664,6 +1692,8 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 			var lit: Variant = (inst[ik]["solid"] as Array)[1]
 			if typeof(lit) != TYPE_NIL:                     # its few lit panes join the site's one glow mesh, not a draw a house
 				(sbatch if dressed else batch if merged else pbatch).add_arrays(lit as Array, xf, true)
+				if dressed and String(p["kind"]) == "structure":
+					HamletSky.set_at(HamletSky.windows_of(ik, [lit]), xf, wins)
 			for cf2: Array in inst[ik]["coarse"]:
 				if bool(cf2[1]):
 					fbatch.add_arrays(cf2[0] as Array, xf, true)
@@ -1674,8 +1704,11 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 			var into := batch
 			if dressed:
 				into = sbatch if String(p["kind"]) == "structure" else dbatch
-			for sf: Array in _surface_arrays(part_key(p)):
+			var own := _surface_arrays(part_key(p))
+			for sf: Array in own:
 				into.add_arrays(sf[0] as Array, xf, bool(sf[1]))
+			if dressed and String(p["kind"]) == "structure":
+				HamletSky.set_at(HamletSky.learn(part_key(p), own), xf, wins)
 		else:
 			var msh := _mesh_of(part_key(p), pf)
 			var mi := MeshInstance3D.new()
@@ -1727,6 +1760,8 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 		node.add_child(stmi)
 	if dressed:
 		faces = SettlementDress.build(st, self, node, faces, visuals, mat, glow_mat, craft, dbatch, chimneys, ups)
+		if visuals:
+			HamletSky.mark(node, wins)
 	var hedge := Kit.Batch.new() if not merged else batch
 	_boundaries(st, craft, hedge if visuals else null, faces)
 	if merged and not batch.is_empty():

@@ -282,7 +282,8 @@ PROPS = {
 }
 
 doc = {"format": "realm-dungeon-blueprints", "schema_version": 1, "kind": KIND, "props": PROPS,
-  "programme": {"built_for": "formed by an underground river hollowing the limestone; wellfolk cut pumps, shrines and a village on its ledges to draw its water, until the river rose and drowned them",
+  "programme": {"built_for": "the water under the limestone, with pumps, shrines and a village on its ledges, until the river rose and drowned them",
+  "wild_origin": "An underground river hollowed this out of the limestone, and then rose in it",
     "rooms": [
       {"purpose": "dripping_shaft", "count": [1, 1], "zone": "entry", "roles": ["entrance"], "required": True},
       {"purpose": "drowned_lake", "count": [1, 2], "zone": "any", "roles": ["hall"], "required": True},

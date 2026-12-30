@@ -6,7 +6,7 @@
   "breeds": {
     "doc": "What a breed does to a horse: speed and turn multiply every gait's, drain multiplies the stamina a gait costs (a lower number lasts longer), seat is how steady she stands under a blow (added to the rider's seat against a fall), load_kg what her saddlebags may weigh. The plain riding horse is the measure (all 1.0, 30 kg); each other breed gives something up for what it has.",
     "vale":   {"culture": "hearthfolk",    "speed": 1.0,  "drain": 1.0,  "turn": 1.0,  "seat": 0.0,  "load_kg": 30.0},
-    "runner": {"culture": "steppe_riders", "speed": 1.12, "drain": 0.95, "turn": 1.08, "seat": -8.0, "load_kg": 16.0},
+    "runner": {"culture": "steppe_riders", "speed": 1.12, "drain": 0.8, "turn": 1.08, "seat": -8.0, "load_kg": 16.0},
     "cob":    {"culture": "fjordfolk",     "speed": 0.9,  "drain": 0.8,  "turn": 0.92, "seat": 8.0,  "load_kg": 48.0},
     "courser":{"culture": "imperial",      "speed": 1.1,  "drain": 1.25, "turn": 1.0,  "seat": 3.0,  "load_kg": 24.0},
     "garron": {"culture": "clanfolk",      "speed": 0.94, "drain": 0.85, "turn": 1.1,  "seat": 4.0,  "load_kg": 38.0}

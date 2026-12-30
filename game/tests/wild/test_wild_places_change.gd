@@ -8,7 +8,7 @@ extends SceneTree
 ##   WC3  the wolf den: a drive that works puts meat in the pack and the pack lies low: standing by the den for ten
 ##        seconds, no wolf starts on him; a drive that fails costs health
 ##   WC4  the boar wallow: watching gives a tusk; the drive pays (or, failing, costs health)
-##   WC5  the grotto: the ledge behind the falls gives a pearl once, then is bare
+##   WC5  the grotto: the ledge behind the falls gives a pearl once, then is bare, and its shut button says so
 ##   WC6  the barrow's stone door, or where this world has none the picture stone: what it tells is a sentence, not a state line
 ##   WC7  no card told a state tag, a doubled article or an unfilled word; planted: the old words are caught
 ##   WC8  no SCRIPT ERROR
@@ -16,6 +16,7 @@ extends SceneTree
 ## Run: godot --headless --path game --script res://tests/wild/test_wild_places_change.gd   (a few minutes)
 
 const QP := preload("res://tests/qa/qa_play_lib.gd")
+const LJ := preload("res://tests/life/life_journey.gd")
 
 var checks := 0
 var fails := 0
@@ -142,9 +143,12 @@ func _run() -> void:
 		var n0 := _pack(v, "river_pearl")
 		var a := await _press(p, pl, "ledge")
 		var n1 := _pack(v, "river_pearl")
-		var b := await _press(p, pl, "ledge")
-		_gate("WC5", n1 == n0 + 1 and _pack(v, "river_pearl") == n1 and String(b.get("refused", "")) == "state",
-			"the grotto's ledge gives a pearl once, then is bare", "%s | %s" % [String(a.get("text", "")), String(b.get("text", ""))])
+		var why := LJ.hint_of(v, "ledge")
+		var lit: bool = await p.press_card("ledge")    # its button is shut now, and says why (cloud CT, S12)
+		pl.choose(v, "ledge")                          # planted: asked for directly it is refused all the same
+		var b: Dictionary = pl.last_outcome
+		_gate("WC5", not lit and n1 == n0 + 1 and _pack(v, "river_pearl") == n1 and String(b.get("refused", "")) == "state" and why == String(b.get("text", "?")),
+			"the grotto's ledge gives a pearl once, then is bare, and its shut button says so", "%s | %s" % [String(a.get("text", "")), String(b.get("text", ""))])
 	else:
 		_gate("WC5", false, "the grotto's card opens")
 	await p.close_all()

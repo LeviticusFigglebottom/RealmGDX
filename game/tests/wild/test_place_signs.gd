@@ -34,10 +34,13 @@ func _run() -> void:
 	ScenicStand.Forms.warm()
 	var wp := WildPlaces.new(WildPlaces.whole(WildPlaces.load_json(ValleyPlaces.ACTS_REL)))
 	var odd: Array = []
+	var mouth_kinds: Array = wp.places.keys().filter(func(k9: String) -> bool: return PlaceWord.doc()["places"].get(k9, {}).has("down"))
 	for k: String in PlaceSigns.part("kinds"):
-		if not (PoiBody.has_body(k) or ScenicStand.seen_m(k) > 0.0) or not String(PlaceSigns.part("kinds")[k]["sign"]) in ["birds", "smoke"]:
+		if not (PoiBody.has_body(k) or ScenicStand.seen_m(k) > 0.0 or k in mouth_kinds) or not String(PlaceSigns.part("kinds")[k]["sign"]) in ["birds", "smoke"]:
 			odd.append(k)
 	var ways := 0
+	var far := 0
+	var none: Array = []
 	var bad: Array = []
 	var sites := {}
 	var overgrown := 0
@@ -58,8 +61,11 @@ func _run() -> void:
 			var at := Vector2((r["pos"] as Vector3).x, (r["pos"] as Vector3).z)
 			var way := PlaceSigns.way_of(t, roads, r["pos"], PlaceSigns.salt_of(String(r["id"])))
 			if way.is_empty():
+				if t.road_edge(at.x, at.y) > 12.0:
+					none.append("%s %d m" % [r["poi"], roundi(t.road_edge(at.x, at.y))])
 				continue
 			ways += 1
+			far += int(way.size() > 80)
 			var fl := PlaceSigns.floors_of(way)
 			var long := 0.0
 			for i in way.size():
@@ -69,7 +75,7 @@ func _run() -> void:
 					bad.append("%s: a blade at %d of %d" % [r["id"], i, way.size()])
 				elif not NaturePlaces.in_bare([], way[i].x, way[i].y):
 					overgrown += 1
-				if t.river_edge(way[i].x, way[i].y) < 0.0:
+				if t.river_edge(way[i].x, way[i].y) < 0.0 or d.water_at(way[i].x, way[i].y) > t.height(way[i].x, way[i].y) + 0.05:
 					bad.append("%s: wet" % r["id"])
 			if way[-1].distance_to(at) > 0.01 or t.road_edge(way[0].x, way[0].y) > 2.5 or long > 2.0 * way[0].distance_to(at) + 1.0:
 				bad.append("%s: from %.1f m off the road, ends %.1f m short, %.0f m long" % [r["id"], t.road_edge(way[0].x, way[0].y), way[-1].distance_to(at), long])
@@ -77,7 +83,7 @@ func _run() -> void:
 			if NaturePlaces.in_bare(fl, way[way.size() / 2].x + side.x, way[way.size() / 2].y + side.y):
 				bad.append("%s: too broad" % r["id"])
 	_gate("PS1", odd.is_empty() and sites.size() == (PlaceSigns.part("sites") as Dictionary).size(), "every kind and site with a sign exists", "%s | %s" % [odd, sites.keys()])
-	_gate("PS2", ways >= 10 and bad.is_empty() and overgrown > 0, "a way leads from the road to the spot of what lies a little off it", "%d ways, %s" % [ways, bad.slice(0, 4)])
+	_gate("PS2", ways >= 10 and far >= 10 and none.size() * 8 < ways and bad.is_empty() and overgrown > 0, "a way leads from the road to the spot of what lies a little off it", "%d ways, %d of them far ones, %s; no way to %s" % [ways, far, bad.slice(0, 4), none])
 
 	var sg := PlaceSigns.new()
 	root.add_child(sg)

@@ -1,0 +1,629 @@
+{
+ "schema": "realm-story-words/1",
+ "id": "drum",
+ "_doc": "Prehistoric words for data/stories/lines/drum.json (StoryEngine.themed). Words only.",
+ "title": "Nine to a Row",
+ "summary": "the camp's own row is one short, and the drum beats tomorrow. Over the water stand nine others who used to be neighbours, and both chiefs want the weir. Offered only where the borders shift and no chief is large.",
+ "lead": {
+  "notice": {
+   "title": "Eight, and the drum beats tomorrow",
+   "text": "The camp's own row wants a ninth, for one day, at the crossing. No oath, no marching. {file} is by the stakes on the south trail, and would sooner not say more before everybody.",
+   "objective": "Hear what {file} wants a ninth for, by the stakes on the south trail."
+  }
+ },
+ "hook": {
+  "call": "Can you stand still?",
+  "town": {
+   "0": "They beat the drum tomorrow. My sister's man is over there. I've his sled. I've been thinking about it all day.",
+   "1": "Both of them want the weir. Nobody has asked what the weir wants."
+  }
+ },
+ "roles": {
+  "file": {
+   "label": "the one who leads the row"
+  },
+  "miller": {
+   "label": "the one who keeps the weir"
+  },
+  "drummer": {
+   "label": "the one who has the drum"
+  },
+  "across": {
+   "label": "the one who leads theirs"
+  },
+  "envoy": {
+   "label": "the chief's go-between"
+  },
+  "enemy": {
+   "label": "the next chief's land"
+  }
+ },
+ "stages": {
+  "d1": {
+   "title": "Eight",
+   "body": "There are eight of them in a row, by the stakes, and a gap. {file} walks along the row and stops at the gap each time, as if somebody had spoken. \"Nine to a row,\" says {file}. \"I don't know why it's nine. You only feel it when it's eight.\" The two on either side of the gap don't look at it. \"That was Colm. He didn't go anywhere. The border did; it went past his house in the spring, and now he's one of theirs. Tomorrow they beat the drum, and we go down and stand at the crossing. One day. If you want to be a soldier there's a war-leader with a painted hide for that. I only want somebody for the gap.\"",
+   "journal": "{home}'s own row is one short, and tomorrow the drum beats. {file} is by the stakes, and wants a ninth, for one day, at the crossing.",
+   "choices": {
+    "take": {
+     "text": "I'll stand in it.",
+     "hint": "One day at the crossing. The row eats at the long hearth tonight.",
+     "result": "You're pushed into it by both shoulders. The two on either side move their feet, to see how you fit. \"Nine,\" says {file}, and breathes out."
+    },
+    "why": {
+     "text": "What is it about, at the crossing?",
+     "hint": "The weir, on the other side of it. {miller} is there.",
+     "result": "\"The weir,\" says {file}. \"It's always the weir. Go and look at it. It's a very ordinary weir.\""
+    },
+    "later": {
+     "text": "I'll think about it."
+    },
+    "no": {
+     "text": "It's not my border.",
+     "hint": "The drum beats tomorrow, with eight. In three days it will be settled."
+    }
+   }
+  },
+  "d2": {
+   "title": "Two Bones",
+   "body": "{miller} has hung them up beside the way in, next to each other, so that nobody need ask. One bone says that the weir has given its due to {realm}. The other says that the weir has given its due to {enemy}. \"The same morning,\" says {miller}. \"They met on the bank. They were very civil. One held the hide open.\" Behind the stakes the water is talking in its sleep. \"I fish for both. It's the same fish. I put it in two kinds of basket, and that's the whole of the difference between them, if you want to know. Tomorrow they're coming down to settle whose it is.\"",
+   "journal": "{miller} keeps the weir beyond the crossing, and has given for it twice.",
+   "choices": {
+    "stand": {
+     "text": "I'll be in the line tomorrow. What should I know?",
+     "hint": "The row eats at the long hearth tonight.",
+     "result": "{miller} thinks. \"Somebody always throws the first stone,\" says {miller}. \"I've seen four of these. And afterwards it's never anybody. Stand where you can see behind you.\""
+    },
+    "sacks": {
+     "text": "Sell me one basket of each.",
+     "hint": "It is heavy, and it proves nothing. You would carry it into the line tomorrow.",
+     "result": "\"Don't mix them up,\" says {miller}, and has to hold on to a stake for laughing. It's some time since anybody has laughed there."
+    },
+    "stone": {
+     "text": "Take the great trap out tonight, and bury it.",
+     "hint": "Nobody fights over a weir that can't catch. Nobody eats fresh fish, either.",
+     "result": "{miller} goes and lays a hand on it, the way one does on an old dog. \"It came from my mother's,\" says {miller}. And then: \"You take that end.\""
+    }
+   },
+   "clock": {
+    "text": "The drum has beaten. They went down to the crossing with eight."
+   }
+  },
+  "d3": {
+   "title": "What They Sing Over There",
+   "body": "The row has the long side of the hearth, and there's room left on the log for one. {drummer} is outside, with the drum on both knees, rubbing fat into it with a thumb. \"It was a deer,\" says {drummer}. \"I knew the deer.\" Inside they're singing something with a great many verses. \"They sing that over there, too. My aunt does. We've all got somebody. {across} leads theirs, and {file} tied the knot at the joining.\" The thumb goes round. \"We used to do the chorus across the water, of an evening. They always came in late. You could hear how far it was.\"",
+   "journal": "The camp's row is at the long hearth, the evening before the drum. {drummer} is sitting outside with it.",
+   "choices": {
+    "learn": {
+     "text": "Teach me the chorus.",
+     "hint": "It has a great many verses. The chorus is only two lines.",
+     "result": "It's about a duck. {drummer} beats it for you with one finger. By the fourth time round you've got it, and by the sixth you can't get rid of it."
+    },
+    "round": {
+     "text": "A round for the row.",
+     "hint": "Eight people would rather stand beside somebody who has sat beside them.",
+     "result": "They move up. Somebody asks where you're from, and somebody else says, leave it, that's his seat now. It takes you a moment to see whose seat it was."
+    },
+    "bed": {
+     "text": "I'll be there in the morning.",
+     "hint": "It will be a long day, standing.",
+     "result": "\"I'll wake you,\" says {drummer}. \"I'll wake everybody.\""
+    }
+   },
+   "clock": {
+    "text": "The drum has beaten. They went down to the crossing with eight."
+   }
+  },
+  "d4": {
+   "title": "The Drum",
+   "body": "It isn't loud. It is only in every hut. Hides are pushed aside, and eight people come out of eight of them with fish in their mouths, and walk down to the water, and you're there. {file} looks along the row. \"Nine,\" says {file}. \"Good. Now listen. I put my hand up. As long as it's up, nobody does anything. When it comes down, you throw, and you go in after it.\" Over the water there are nine of them, with the sun in their eyes. One of them has begun to wave, and thinks better of it. \"Where do you want to be?\"",
+   "journal": "When the drum has beaten, the row goes down to the stone crossing. {file} wants all nine there in the morning.",
+   "choices": {
+    "front": {
+     "text": "In front, by you.",
+     "hint": "They'll look at you before they do anything.",
+     "result": "\"By me, then,\" says {file}, and shifts over, and is a little less pale."
+    },
+    "back": {
+     "text": "At the end, where I can see behind us.",
+     "hint": "Not every stone is thrown by the one who is blamed for it.",
+     "result": "\"What's behind us?\" says {file}. \"There's only people come to look.\" There are quite a lot of them."
+    },
+    "drum": {
+     "text": "By the drum.",
+     "hint": "If anybody can hear one thing over all of it, it's that.",
+     "result": "{drummer} gives you one stick, and keeps the other. \"In case,\" says {drummer}."
+    }
+   },
+   "clock": {
+    "text": "The drum has beaten, and the ninth place at the crossing was empty."
+   }
+  },
+  "d5": {
+   "title": "The Hand Is Up",
+   "body": "{file}'s hand is up. So is {across}'s, on the crossing, some ten steps off. It's quiet; one can hear the weir. Neither of them wants to be the one whose arm gets tired. Then there is a stone. It isn't a large one. It comes from somewhere behind you, and goes over, and takes one of theirs on the ear. He puts his fingers to it, and looks at them, and it's Colm. \"Who threw that?\" says {across}. Eighteen people are looking at two arms, and both of them have begun to shake.",
+   "journal": "Both hands are up at the stone crossing, and somebody has thrown a stone.",
+   "choices": {
+    "down": {
+     "text": "Lay your spear down on the stones.",
+     "hint": "Somebody has to be first. They'd sooner follow one they know.",
+     "check": {
+      "won": "It makes a small noise. Then there's another small noise beside you. Then a good many. On the far side Colm puts down his, and sits on it.",
+      "lost": "It makes a small noise. It's the only one. {across} looks at it, and at you, and seems truly sorry, and then somebody behind {across} isn't."
+     }
+    },
+    "sing": {
+     "text": "Start the chorus.",
+     "hint": "It's about a duck. They come in late, over there.",
+     "check": {
+      "won": "You're alone with it for one whole line, and it's the longest line that you've ever sung. Then they come in, over there. Late.",
+      "lost": "You're alone with it for one whole line, and then for the other one. It's a very silly song. Somebody shouts something, and it isn't the chorus."
+     }
+    },
+    "sacks": {
+     "text": "Carry the two baskets out into the middle.",
+     "hint": "Your back to one row, and your face to the other, and fish on both arms.",
+     "result": "You put them down on the stones, one of each. \"Which is yours?\" you ask {across}. {across} looks at the marks. Then somebody unties them both, and takes out a bit, and tastes it. It takes a long time, and nobody has thrown anything."
+    },
+    "stone": {
+     "text": "\"There's no trap in the weir. Send two and look.\"",
+     "hint": "It's true. You took one end of it.",
+     "result": "They send one from each side. One can hear them in there, splashing about between the stakes. They come out wet to the armpits, and both of them shrug at the same time."
+    },
+    "strike": {
+     "text": "Go in now, before they do.",
+     "hint": "You'd have the crossing, and the weir behind it. {across} is in your way, and you know by now who that is.",
+     "result": "{file}'s arm comes down, because you have gone. Everybody goes, because somebody has."
+    },
+    "run": {
+     "text": "Go home, by the back of the row.",
+     "hint": "Eight is a number too.",
+     "result": "It's quite easy. You take a step back, and the two on either side go on looking to the front. It's only when they lean that they'll notice."
+    }
+   },
+   "clock": {
+    "text": "You left the row while both hands were up. The rest of it was done by eight."
+   }
+  },
+  "d6": {
+   "title": "Straw",
+   "body": "There's straw on the crossing, and somebody's foot-wrap. {drummer} is sitting on the first stone of it, with the drum and no sticks. \"We were eight,\" says {drummer}. \"They could see that. One of them pointed. They came in at the gap. Well, you would.\" Nobody's dead. {drummer} says so twice, with some surprise. \"But they've got the weir, and {file} has one arm. And {file} wants to go over there again tonight, with a torch and a skin of fat. So that nobody has it. {file} says that's fair.\"",
+   "journal": "They stood at the crossing with eight, and lost it, and the weir. {drummer} is still down there.",
+   "choices": {
+    "talk": {
+     "text": "Not a torch. The trap. A weir that can't catch is nobody's.",
+     "hint": "{file} has only one arm, and is in no mood for sense.",
+     "check": {
+      "won": "{file} looks at you for some time. \"I'll need somebody for the other end of it,\" says {file}.",
+      "lost": "{file} hears you out. \"That's clever,\" says {file}, and picks up the skin."
+     }
+    },
+    "help": {
+     "text": "Carry the fat.",
+     "hint": "Nobody will have it then. Nor the fish.",
+     "result": "It has two good handles."
+    },
+    "leave": {
+     "text": "I was never one of the nine.",
+     "hint": "It's true.",
+     "result": "\"No,\" says {drummer}, and moves along a little on the stone, though there's room enough."
+    }
+   },
+   "clock": {
+    "text": "{file} went over in the night with a torch, and one arm."
+   }
+  },
+  "d7": {
+   "title": "It Has Never Got This Far",
+   "body": "Nobody knows what comes next. Eighteen people have walked down to the weir together, since that's what was there, and {miller} has put out everything that can be sat on. {file} and {across} have the two ends of the log, with a bowl each, and are being careful not to mention the joining. Colm has a wet moss on his ear, and is showing it to people. \"They'll have to send word of it,\" says {miller}, low. \"The both of them. There's two chiefs sitting at home and waiting to hear who won.\"",
+   "journal": "Both rows are at the weir, on the same log. {miller} says that word will have to go to two chiefs before tomorrow.",
+   "choices": {
+    "days": {
+     "text": "Say that it fishes one day for each.",
+     "hint": "It wants both marks on it, and both of the chiefs can count.",
+     "result": "It's cut on a flat bone, since that's what there is, once for each. Then it's found that there are seven days between one moon-quarter and the next. Colm proposes that on the seventh it should rest its feet."
+    },
+    "won": {
+     "text": "Let each of them say that he has won.",
+     "hint": "Nobody has to give up anything. They'll beat the drum again next summer for the same weir.",
+     "result": "It's quiet, and then {across} starts to laugh, and gets up, and comes all the way round the log to {file}. \"How many of us did you have to face?\" says {across}. \"I had forty of you.\""
+    },
+    "ring": {
+     "text": "Ask who tied the knot at that joining.",
+     "hint": "It costs nothing, and it may make some of them easier tomorrow.",
+     "result": "Nobody looks up. \"I dropped the bracelet,\" says {file}, after a time. \"It went down between the stakes,\" says {across}. \"In here. It's still in here.\" And then half of them are down on their knees with a torch."
+    }
+   },
+   "clock": {
+    "text": "They settled it without you, on a flat bone: one day for each."
+   }
+  },
+  "d8": {
+   "title": "One Name",
+   "body": "{envoy} has come from the chief, and has a string with knots in it, and something to stand on. \"A stone was thrown,\" says {envoy}. \"Good. And then you all ate together.\" {file} is there bareheaded, and the rest behind. Round about them some forty people are only passing, and have been since the sun was low. \"My chief isn't unreasonable. It may even be agreed, about the days. But somebody was the first to stop. I'm to bring one name home. One. For the string.\" The row looks straight ahead. It's what they're good at.",
+   "journal": "The chief's go-between is on the dancing ground, by day, and wants the name of the one who stopped the fight at the crossing.",
+   "choices": {
+    "me": {
+     "text": "\"Mine. Have you got it tied? I'll say it slowly.\"",
+     "hint": "A fine of 25 shells, and {realm} will remember how it's said.",
+     "result": "{envoy} ties it in, and is plainly relieved, and does it with great care. Behind you somebody lets out a long breath, and somebody else begins to count shells into a hood."
+    },
+    "nine": {
+     "text": "Step forward, and look round.",
+     "hint": "It may be only you.",
+     "check": {
+      "won": "There's a foot in the dust beside you, and then another. The last is {drummer}'s, who had to put down the drum first.",
+      "lost": "It's a long way to the front, two steps. When you look round they're all in the row, looking straight ahead. Then {file} says, quite kindly, \"Get back, you,\" and goes up there instead."
+     }
+    },
+    "sleeve": {
+     "text": "\"Ask first who threw the stone. I was at the back.\"",
+     "hint": "You saw an arm, with the chief's own braid on it. {envoy} has the same.",
+     "result": "It goes very quiet. {envoy} looks at the string, and then, before being able to help it, at one's own wrist."
+    },
+    "name": {
+     "text": "\"{file} did.\"",
+     "hint": "It's nearly true. {file} will lose the row, and perhaps more. The weir will have its days.",
+     "result": "{file} doesn't look round. The two on either side of you move their feet a little, away."
+    }
+   },
+   "clock": {
+    "text": "Nobody said anything for so long that {file} stepped forward, and that was the name."
+   }
+  }
+ },
+ "endings": {
+  "held": {
+   "title": "The Crossing Is Ours",
+   "text": "{across} sits down on the trail, quite slowly, with both hands held out in front, as if somebody had to be helped. They pull back after that, up past the weir, and somebody on your side is cheering and stops. {file} stands in the middle of the crossing with one foot on each of two stones. \"Well,\" says {file}. \"There it is.\" Then {file} goes over and picks up {across}'s hood, and doesn't seem to know what to do with it.",
+   "after": {
+    "title": "The Hood",
+    "body": "\"It'll mend, they say. The leg,\" says {file}. \"I sent the hood back. It came home again with somebody who was passing. There wasn't any message.\" {file} looks over the water. \"I get asked to sit at better fires now. They tell me what it was like. I had no idea that I'd shouted so much.\""
+   },
+   "town": {
+    "0": "We've got the crossing! And the weir. And nobody to dance with at midsummer, if you think about it.",
+    "1": "I gave back the sled. I left it in the middle of the crossing. It was gone in the morning."
+   },
+   "abroad": {
+    "0": "{home} took a crossing? We'll be getting their fish, then, I suppose. It used to come in the other basket.",
+    "1": "They're very proud in {home} just now. We say good morning to them carefully."
+   },
+   "mark": {
+    "prop": "old_spears",
+    "prompt": "Look at the spears",
+    "title": "The Crossing Is Ours",
+    "look": "Nine spears from the other side, tied up in a bundle, with a red cord on them. One has a duck scratched in the shaft, quite small. Somebody has turned that one to the back."
+   },
+   "effects": {
+    "6": {
+     "title": "Cried under the poles",
+     "text": "The crossing is held, and the weir with it. The row is to have a skin of berry-water."
+    },
+    "7": {
+     "text": "{home} has taken the stone crossing. The one who led the others will limp."
+    },
+    "8": {
+     "text": "Who tied the knot and who holds the stone? There's nobody dancing over there alone."
+    }
+   }
+  },
+  "broken": {
+   "title": "In at the Gap",
+   "text": "It's over before the drum can get out of the way. You remember a good many knees. When it stops, you're all back on the near side, and they are on the crossing, and look every bit as surprised as you do. Somebody is calling out the names, to see who answers. They all do, one or two of them rather thickly. Over the water Colm is holding up a foot-wrap, and shouting to ask whose it is.",
+   "after": {
+    "title": "One Stick",
+    "body": "\"I've still the one,\" says {drummer}, and shows it. \"They've got the other over there. They beat with it, evenings. Just the one. And I beat back.\" There's a small dry tap from over the water, as if somebody had been listening. \"It isn't friendly,\" says {drummer}. \"Don't tell {file} that it's friendly. It's only that you can't do anything with one stick.\""
+   },
+   "town": {
+    "0": "We came home with nineteen foot-wraps, for nine of us. I'd like to have that explained.",
+    "1": "They've got the weir. They're letting us have fish every fourth day. I'd sooner they were nasty about it."
+   },
+   "abroad": {
+    "0": "{home} lost its crossing, did it? You'll get it back. It goes round. We had it once.",
+    "1": "The weir's gone over to the others, we hear. The fish's the same. I looked for the difference."
+   },
+   "mark": {
+    "prop": "stone_stack",
+    "prompt": "Look at the foot-wraps",
+    "title": "In at the Gap",
+    "look": "Foot-wraps, in a row, on the edge of the dancing ground, with none of them making a pair. They may be fetched. Every morning there's one less, and sometimes there's one more."
+   },
+   "effects": {
+    "4": {
+     "title": "Cried under the poles",
+     "text": "The crossing is lost for now. Foot-wraps may be fetched from the dancing ground."
+    },
+    "5": {
+     "text": "They stood at the crossing, {home}, and they were pushed off it. Nobody's dead. There's a great question about some foot-wraps."
+    }
+   }
+  },
+  "stone": {
+   "title": "Nobody's Weir",
+   "text": "It's a good weir, with good stakes, and the water goes through it and through it and leaves nothing at all. Both sides have been in to look. Then they stood outside for a time, eighteen of them, with their spears, like people who have come on the wrong day. In the end somebody said something about the berries. It has rained since then on the place where the trap lies, behind the smoke hut, and the grass has begun to take.",
+   "after": {
+    "title": "Roots",
+    "body": "\"We eat roots,\" says {miller}. \"Both sides of the water. They hold it against me in just the same words.\" The water goes by behind the stakes. \"I still sweep the leaves out of it. It would think that it had done something wrong. Two people came, one from each chief, and each of them asked me, very quietly, what it would cost to find a trap. I said that I'd look.\" {miller} is standing on it."
+   },
+   "town": {
+    "0": "Roots again. But I had them at my sister's, over there. First time since the spring.",
+    "1": "You can hear the weir. All night. Like somebody pouring something out, and never done."
+   },
+   "abroad": {
+    "0": "{home} has a weir with no trap in it. So has nobody else, now. It's the talk of three chiefs.",
+    "1": "We fish for {home} just now, and for the others. They come in on the same trail."
+   },
+   "mark": {
+    "prop": "basket_goods",
+    "prompt": "Look at the two baskets",
+    "title": "Nobody's Weir",
+    "look": "Two empty fish baskets, one with this chief's mark and one with the other's. They hang on one stake. A child has made two holes in each, for the eyes, and by the look of it there have been battles, and both of them have won."
+   },
+   "effects": {
+    "5": {
+     "title": "Cried under the poles",
+     "text": "The weir catches nothing. Nobody knows why. Whoever finds a trap is to say so to the chief, and will be asked where it was."
+    },
+    "6": {
+     "text": "They stood in the row at the stone crossing, both sides of them, over a weir that had no trap in it."
+    }
+   }
+  },
+  "gap": {
+   "title": "The Place Where You Stood",
+   "text": "It holds for a time, a row with a gap in it. People lean in from both sides. {home} hears about it by noon, with the names of those who were hurt, and it's told quite fairly: that you were only a stranger, that you'd every right, that it was never your border. That's the worst of it. They move up for you at the long hearth, as they always did. They only move up a little further.",
+   "after": {
+    "title": "Eight Again",
+    "body": "\"I'm not angry,\" says {file}. \"I'd like you to know that. I've thought about it, and I'd have gone too, if I'd been at the end.\" There are eight of them by the stakes, one with a stick. {file} walks along the row and doesn't stop at the gap any more, but steps over it, like a stair. \"We keep it now. We've given up looking for a ninth. It's quite useful. One can see through.\""
+   },
+   "town": {
+    "0": "No, you'd every right. I said so. I said it several times.",
+    "1": "{file} doesn't stop at the gap any more. I don't know that I like that better."
+   },
+   "abroad": {
+    "0": "{home} went to the crossing with eight and a hole. We always send ten, for that reason.",
+    "1": "There was somebody went home from the middle of it, down at {home}. They tell it without the name. That's decent."
+   },
+   "mark": {
+    "prop": "stone_stack",
+    "prompt": "Look at the seat",
+    "title": "The Place Where You Stood",
+    "look": "A seat with a hareskin on it, a little apart from the others. It's the good one. It has been put there for you, since you must be tired. It's quite sincere."
+   },
+   "effects": {
+    "3": {
+     "title": "Cried under the poles",
+     "text": "The crossing was not held. The row thanks everybody who came."
+    },
+    "4": {
+     "text": "They stood nine in the line at {home}, and then they stood eight."
+    }
+   }
+  },
+  "burnt": {
+   "title": "So That Nobody Has It",
+   "text": "One can see it from the dancing ground. The stakes burn down to the water, all at once and with a sort of sigh, and the smoke hut with them. Both rows are there with water-skins, on both sides of the water, and get in each other's way. {miller} has carried out the two bones, and stands holding them. Towards morning the great trap comes loose and goes down the river by itself. There's a fish in it.",
+   "after": {
+    "title": "Fat Burns",
+    "body": "\"It isn't the wood that goes up,\" says {miller}. \"It's the fat. A hundred winters of smoked fish. It goes off like a clap of hands.\" The step is still there, and {miller} is sitting on it, with a birch broom. \"They came to see me, both of them. Each one brought a bone, to say that I needn't give this winter.\" The broom goes to and fro over the step. \"One of them held the hide open for the other. From habit. There wasn't any hide.\""
+   },
+   "town": {
+    "0": "It's fair, I suppose. Nobody has it. I've been saying that to myself since I got up, and there was nothing to eat.",
+    "1": "Fish comes from three days off now. You can taste the trail in it."
+   },
+   "abroad": {
+    "0": "We saw the light from here. We thought that it was a feast. Then we thought who it was.",
+    "1": "They've no weir, now, at {home}. Neither have the others. They're agreed upon that, at last."
+   },
+   "mark": {
+    "prop": "rubble",
+    "prompt": "Look at the black stones",
+    "title": "So That Nobody Has It",
+    "look": "Two halves of a cooking stone, cracked by the heat. They were fetched over by both rows, one half each, and laid here so that they nearly fit. There's fat in the crack still. It has baked."
+   },
+   "effects": {
+    "4": {
+     "title": "Cried under the poles",
+     "text": "The weir is burnt. Fish will be dear. It is nobody's fault, and {file} is to come to the chief's lodge about it."
+    },
+    "5": {
+     "text": "The weir by the stone crossing burnt down in the night. Both sides were there with water-skins."
+    },
+    "6": {
+     "text": "Whose is the trap that goes down to the sea? It isn't for you and it isn't for me."
+    }
+   }
+  },
+  "days": {
+   "title": "Said Slowly",
+   "text": "It's a very handsome bone. It has two chiefs' marks on it, side by side and exactly as large as each other; that took them most of a day. The weir will fish for the one and then for the other, and on the seventh day it rests its feet. Your mark is on it as well, further down, among the reasons. {file} has had it told aloud three times. In the hood there were twenty-six shells and a bead, and nobody will say who put in the bead.",
+   "after": {
+    "title": "The Seventh Day",
+    "body": "\"They come on each other's days,\" says {miller}. \"I tell them, it's not yours today. They say, no, no, I'm only here to help him carry.\" The log from that day is still out. \"On the seventh nobody fishes. So they all come. We've had half the stakes up. We found eleven beads and a tooth.\" {miller} holds out a flat hand. It's a very thin bracelet. \"I haven't told them yet. They're enjoying it so much, looking.\""
+   },
+   "town": {
+    "0": "Odd days are ours. I went down on an even one by mistake. They gave me a hand with the basket.",
+    "1": "That was a dear way to say your name. I put in for it. Not the bead. I know who the bead was."
+   },
+   "abroad": {
+    "0": "Is it true that they share a weir, down by you? Turn and turn about? And nobody comes to count?",
+    "1": "Somebody in {home} gave their own name to a chief's go-between, and said it slowly. We've been trying to think who we've got like that."
+   },
+   "mark": {
+    "prop": "carving",
+    "prompt": "Look at the bone",
+    "title": "Said Slowly",
+    "look": "The bone, hung up on a cord, with its two marks. Further down it shows who was the first to stop, and there you are. It has been touched so often that it's quite smooth in that one place."
+   },
+   "effects": {
+    "5": {
+     "title": "Cried under the poles",
+     "text": "The weir fishes one day for each, and rests on the seventh. The one who stopped first has been fined for it."
+    },
+    "6": {
+     "text": "They stopped, at the stone crossing. Somebody laid the thing down, and has been fined for it, and everybody has paid."
+    }
+   }
+  },
+  "nine": {
+   "title": "Nine Names",
+   "text": "\"One,\" says {envoy}. \"I asked for one.\" Nobody steps back. Then some of the forty who were only passing find that they were at the crossing as well, or as good as; there's an old woman who gives two names, one for her man, who's dead, but would have been. {envoy} ties and ties. The string runs out, and somebody gives a thong. \"I can't take this home,\" says {envoy}, in the end. \"Somebody would have to do something about it.\" And it's rolled up small, and put away in a pouch.",
+   "after": {
+    "title": "Nine",
+    "body": "\"There's been an answer,\" says {file}. \"It says that it was very good of us to stand there, and would we please not do it again. It doesn't say which.\" There are nine of them by the stakes. Two are Colm. That's to say: Colm has come over the water for the morning, and is standing in his old place, and nobody has said anything about it. \"You'll have to go in the second row,\" says {file} to you, and looks very pleased."
+   },
+   "town": {
+    "0": "I gave my name. I was at the drying racks the whole day. But I gave it!",
+    "1": "A chief can cast somebody out for stopping. I don't think you can cast out a whole camp."
+   },
+   "abroad": {
+    "0": "They all gave their names, in {home}. All of them. The go-between had to beg more string. That's how we heard.",
+    "1": "There's a weir down there that nobody fights about. Something to do with a string. I'd like to have seen the chief's face."
+   },
+   "mark": {
+    "prop": "carving",
+    "prompt": "Look at the long string",
+    "title": "Nine Names",
+    "look": "A string like the one that was sent. It begins with your knot, and then come eight tied by one hand, and then it goes on in every sort of knot, and a tuft of hair, and one paw-print on a bit of hide. It isn't finished. There's plenty of string left hanging."
+   },
+   "effects": {
+    "6": {
+     "title": "Cried under the poles",
+     "text": "The weir fishes one day for each. As for the name that was wanted: count them yourself."
+    },
+    "7": {
+     "text": "A chief sent to {home} for one name, and they sent him the whole town."
+    },
+    "8": {
+     "text": "Who was the first to lay it down? Tie it small, for it's all the ground."
+    }
+   }
+  },
+  "sleeve": {
+   "title": "The Chief's Own Braid",
+   "text": "Nobody says it aloud. It's only that forty people are looking at one wrist, and then at the man who carried the stone to stand on, who has a wrist like it, and is standing just where somebody would stand who was good at throwing. {envoy} rolls up the string. \"I think that we have all the names we need,\" says {envoy}. The standing-stone is forgotten. Half a moon later the bone about the days comes back, marked, without a word, and with rather a large present for Colm's ear.",
+   "after": {
+    "title": "What Is Behind Us",
+    "body": "\"I've never thought about it,\" says {file}. \"In eleven winters. I look to the front. That's what one does.\" The row by the stakes has been turned about. Four of them face down the trail, and four face the camp. It looks very odd. \"Somebody wanted a fight,\" says {file}. \"Somebody had given the skin for the drum. And I had my hand up, and I thought that I was the one who'd decide.\""
+   },
+   "town": {
+    "0": "One of his own men! And we'd have gone in. I had my foot off the ground.",
+    "1": "They look behind them now, the row. It makes one feel quite shy, walking past."
+   },
+   "abroad": {
+    "0": "We've started to look at the wrists, here, when there's a stone. You'd be surprised. No, I don't suppose you would.",
+    "1": "Something was said on the dancing ground at {home}, about some braid. Our chief's go-between goes about bare-armed now."
+   },
+   "mark": {
+    "prop": "stone_stack",
+    "prompt": "Look at the standing-stone",
+    "title": "The Chief's Own Braid",
+    "look": "The stone that the go-between stood on, left behind. On top of it lies another stone, not a large one. Somebody has tied a bit of shell braid round it, in a bow."
+   },
+   "effects": {
+    "6": {
+     "title": "Cried under the poles",
+     "text": "The weir fishes one day for each. No name is wanted any more."
+    },
+    "7": {
+     "text": "It was the chief's own man who threw the stone at the crossing. One doesn't say so. One says, mind your wrists."
+    }
+   }
+  },
+  "named": {
+   "title": "Bareheaded",
+   "text": "{file} goes up there and is tied in, and has to say it twice, since {envoy} didn't catch it the first time. Nobody is cast out. It's only the spear that has to be handed in, and the row, and the good hide, because the hide was the chief's. {file} folds it before giving it back. The bone about the weir is marked on the same spot. Then {file} walks home across the dancing ground with bare arms, and people hold their hides open, and don't know what for.",
+   "after": {
+    "title": "The New Hand",
+    "body": "\"I carry baskets,\" says {file}. \"Both kinds. {miller} says that I've the back for it.\" There are fish scales on everything, eyebrows too. \"{across} comes over on the fourth day. We don't talk about it. We dance about it: who takes the heavy end. They've a new one at the head of the row, did you see? Very keen. Stands there and counts to nine.\" {file} brushes off one arm, and it makes no difference. \"I always wanted to know how it worked inside.\""
+   },
+   "town": {
+    "0": "{file} has given back the hide. Folded. I can't get past that, that it was folded.",
+    "1": "We've got our days at the weir. I go down there, and {file} loads me up. I say thank you a good many times."
+   },
+   "abroad": {
+    "0": "The one who led the row in {home} carries fish now. For both sides. We've been told that it was a punishment.",
+    "1": "One name was wanted, and they got one. They're quiet about it in {home}. Don't ask whose."
+   },
+   "mark": {
+    "prop": "stone_stack",
+    "prompt": "Look at the hide",
+    "title": "Bareheaded",
+    "look": "A good hide, folded, on a stone, with the ties done up. The new leader of the row was to have it. It's the right size. It has been lying here since then, and it's brushed every morning, and nobody has seen by whom."
+   },
+   "effects": {
+    "5": {
+     "title": "Cried under the poles",
+     "text": "The weir fishes one day for each. {file} has laid down the row."
+    },
+    "6": {
+     "text": "The weir's shared out by days, at {home}. It cost them the one who had led the row."
+    }
+   }
+  },
+  "victory": {
+   "title": "Two Victories",
+   "text": "It's the finest battle that was ever cut on a flat bone. In one of them forty stood against nine, and in the other one ninety. Both have a sunset. By evening there's a great fire on each side of the water, and a skin of berry-water from each of the chiefs, and somebody on the far side has started on the duck. They come in late. Nobody has said anything about the weir, and on the way home it occurs to one or two of them that nobody has.",
+   "after": {
+    "title": "New Skin",
+    "body": "\"The chief has sent me a new skin for it,\" says {drummer}. \"For next summer. It's a very good one. So has theirs.\" It's stretched already, and {drummer} gives it one tap, and it hums for a long time. \"It was told at the great fire, you see. It gave such pleasure. It's thought that with a row like ours one could take the other bank as well.\" {drummer} lays a hand flat on it, to make it stop. \"I wish that we hadn't said ninety.\""
+   },
+   "town": {
+    "0": "We won! So did they. I've not had a better evening since the joining.",
+    "1": "Next summer, they say, the chief's coming to watch. It'll have to be something with mammoths."
+   },
+   "abroad": {
+    "0": "You're from {home}? Ninety, was it? They told it here with a hundred and twenty. And the sunset.",
+    "1": "They had a great victory down by you. The others had one too. We're thinking of having one."
+   },
+   "mark": {
+    "prop": "basket",
+    "prompt": "Look at the empty tub",
+    "title": "Two Victories",
+    "look": "An empty bark tub, with the chief's thanks burnt into the side. Next to it is a battle set out in carved bone, very finely done, with ninety of the enemy. If you look closely, they've all been given faces. One has a wrapped ear, and is laughing."
+   },
+   "effects": {
+    "3": {
+     "title": "Cried under the poles",
+     "text": "A great victory was won at the stone crossing. The row is thanked, all nine. The drum will be wanted again next summer."
+    },
+    "4": {
+     "text": "Forty against nine at the stone crossing! Or ninety. It depends which side of the water you ask."
+    },
+    "5": {
+     "text": "Ninety there were, by the setting sun, and nine there were, and everyone won."
+    }
+   }
+  },
+  "alone": {
+   "title": "Eight",
+   "text": "They went down with eight. It could be seen from over there, and somebody pointed. Nobody is dead; it's said to you several times on the dancing ground, and always with a look at the stakes. The weir fishes for {enemy} now. {file} went over that same night with a torch, and stood in front of it until the torch was half burnt, and then {miller} came out and gave {file} some broth.",
+   "after": {
+    "title": "Broth",
+    "body": "\"I said, if you must, then let me get the dog out,\" says {miller}. \"And then we couldn't find the dog. And then it was light.\" There's only one bone by the way in now, and a pale place next to it. \"I give to the one. It's less. I ought to be glad.\" {miller} looks at the pale place. \"They were so civil, you know, the both of them. I miss that. The one who comes now lets the hide drop.\""
+   },
+   "town": {
+    "0": "We were one short, that's all it was. One! You could have put my grandmother there.",
+    "1": "{file} walks up and down by the stakes. There's nobody in the row. It's just the walking."
+   },
+   "abroad": {
+    "0": "{home} was one short at the crossing, they say. We've gone through our own row. Twice.",
+    "1": "It's the others who have the weir now. The fish still comes. It has something else scratched on the basket."
+   },
+   "mark": {
+    "prop": "basket_goods",
+    "prompt": "Look at the basket",
+    "title": "Eight",
+    "look": "A fish basket with the other chief's mark on it. They've turned it inside out, so that it shan't be seen, and now it leaks."
+   },
+   "effects": {
+    "3": {
+     "title": "Cried under the poles",
+     "text": "The crossing was not held. The row wants a ninth."
+    },
+    "4": {
+     "text": "They went down to the stone crossing with eight, {home}. The others counted."
+    }
+   }
+  }
+ }
+}

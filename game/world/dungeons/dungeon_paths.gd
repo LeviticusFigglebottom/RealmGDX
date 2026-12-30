@@ -326,6 +326,41 @@ func _near(c: Vector3, w := TIGHT) -> int:
 	return graph.get_closest_point(c) if graph.get_point_count() > 0 else -1
 
 
+const CREEP := 900               # places it feels for at most
+
+## Out of a nook (shoved in there, or saved there): in a line where one leads out, else felt along the floor in steps of two cells, as narrow
+## as it can make itself, to the nearest place with room for a body of width `w`. Empty: there is none near.
+func creep(c: Vector3, w: int) -> PackedVector3Array:
+	var id := _near(c, w)
+	if id >= 0 and walk_clear(c, graph.get_point_position(id)):      # (it has come a little way since its way was sought)
+		return PackedVector3Array([graph.get_point_position(id)])
+	var from := Vector3i(roundi(c.x), _stand(roundi(c.x), roundi(c.y), roundi(c.z)), roundi(c.z))
+	if from.y < 0:
+		return PackedVector3Array()
+	var came := {Vector2i(from.x, from.z): from}
+	var q: Array[Vector3i] = [from]
+	var k := 0
+	while k < q.size() and k < CREEP:
+		var at := q[k]
+		k += 1
+		if k > 1 and room_at(Vector3(at), w):
+			var out: Array[Vector3] = []
+			while at != from:
+				out.push_front(Vector3(at))
+				at = came[Vector2i(at.x, at.z)]
+			return PackedVector3Array(out)
+		for d: Vector2i in [Vector2i(2, 0), Vector2i(-2, 0), Vector2i(0, 2), Vector2i(0, -2)]:
+			var to := Vector3i(at.x + d.x, 0, at.z + d.y)
+			if came.has(Vector2i(to.x, to.z)):
+				continue
+			to.y = _stand(to.x, at.y, to.z)
+			if to.y < 0 or not room_at(Vector3(to)) or (not shut.is_empty() and shut_between(Vector3(at), Vector3(to))):
+				continue
+			came[Vector2i(to.x, to.z)] = at
+			q.append(to)
+	return PackedVector3Array()
+
+
 ## The way from `a` to `b` (cells), or as near to `b` as there is a way. Empty: this level has no graph.
 func way(a: Vector3, b: Vector3, w := TIGHT) -> PackedVector3Array:
 	var ia := _near(a, w)

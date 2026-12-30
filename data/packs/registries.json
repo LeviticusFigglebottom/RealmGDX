@@ -430,6 +430,37 @@
    ]
   },
   {
+   "id": "themes.hamlets.matters",
+   "match": "themes/*/hamlets/matters.json",
+   "collections": [
+    {
+     "path": "errands",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "title",
+      "offer",
+      "pick",
+      "say"
+     ]
+    },
+    {
+     "path": "matters",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "trade",
+      "title",
+      "people",
+      "ways",
+      "ends"
+     ]
+    }
+   ]
+  },
+  {
    "id": "themes.stories.lines",
    "match": "themes/*/stories/lines/*.json",
    "collections": [
@@ -3627,7 +3658,13 @@
     {
      "path": "pieces",
      "kind": "map",
-     "required": ["half", "mouth", "door", "dug", "depth"]
+     "required": [
+      "half",
+      "mouth",
+      "door",
+      "dug",
+      "depth"
+     ]
     }
    ]
   },
@@ -3895,8 +3932,18 @@
    ]
   },
   {
+   "id": "surfacing.road_errands",
+   "match": "surfacing/road_errands.json",
+   "collections": []
+  },
+  {
    "id": "surfacing.road_quiet",
    "match": "surfacing/road_quiet.json",
+   "collections": []
+  },
+  {
+   "id": "surfacing.road_trade",
+   "match": "surfacing/road_trade.json",
    "collections": []
   },
   {
@@ -3929,6 +3976,17 @@
    "id": "surfacing.beast_places_life",
    "match": "surfacing/beast_places_life.json",
    "collections": []
+  },
+  {
+   "id": "surfacing.place_word",
+   "match": "surfacing/place_word.json",
+   "collections": [
+    {
+     "path": "places",
+     "kind": "map",
+     "required": []
+    }
+   ]
   },
   {
    "id": "surfacing.place_signs",
@@ -3977,9 +4035,9 @@
       "rites"
      ]
     }
-    ]
-   },
-   {
+   ]
+  },
+  {
    "id": "themes.chronicle.chroniclers",
    "match": "themes/*/chronicle/chroniclers.json",
    "collections": [
@@ -4739,6 +4797,11 @@
    "collections": []
   },
   {
+   "id": "themes.realm.seat_words",
+   "match": "themes/*/realm/seat_words.json",
+   "collections": []
+  },
+  {
    "id": "themes.realm.plot_words",
    "match": "themes/*/realm/plot_words.json",
    "collections": []
@@ -4891,8 +4954,53 @@
    "collections": []
   },
   {
+   "id": "themes.towns.fronts",
+   "match": "themes/*/towns/fronts.json",
+    "collections": []
+   },
+   {
+   "id": "themes.towns.walkers",
+   "match": "themes/*/towns/walkers.json",
+   "collections": []
+  },
+  {
+   "id": "themes.towns.table",
+   "match": "themes/*/towns/table.json",
+   "collections": []
+  },
+  {
+   "id": "themes.towns.prides",
+   "match": "themes/*/towns/prides.json",
+   "collections": [
+    {
+     "path": "prides",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "sort",
+      "known",
+      "thing",
+      "acts",
+      "say",
+      "near"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "themes.towns.road_days",
+   "match": "themes/*/towns/road_days.json",
+   "collections": []
+  },
+  {
    "id": "themes.towns.horses",
    "match": "themes/*/towns/horses.json",
+   "collections": []
+  },
+  {
+   "id": "themes.towns.evening",
+   "match": "themes/*/towns/evening.json",
    "collections": []
   },
   {
@@ -4954,6 +5062,81 @@
    "id": "combat.service",
    "match": "combat/service.json",
    "collections": []
+  },
+  {
+   "id": "combat.trade_weapons",
+   "match": "combat/trade_weapons.json",
+   "collections": []
+  },
+  {
+   "id": "ai.flagon_hall",
+   "match": "ai/flagon_hall.json",
+   "collections": []
+  },
+  {
+   "id": "ai.flagon_house",
+   "match": "ai/flagon_house.json",
+   "collections": []
+  },
+  {
+   "id": "progression.schools",
+   "match": "progression/schools.json",
+   "collections": [
+    {
+     "path": "schools",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "at",
+      "from",
+      "skills",
+      "ask"
+     ]
+    },
+    {
+     "path": "hamlet",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "skills",
+      "ask"
+     ]
+    },
+    {
+     "path": "steps",
+     "kind": "map",
+     "required": [
+      "key",
+      "value",
+      "drill"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "themes.progression.schools",
+   "match": "themes/*/progression/schools.json",
+   "collections": [
+    {
+     "path": "schools",
+     "kind": "map",
+     "required": [
+      "name",
+      "first",
+      "says",
+      "pupil",
+      "master"
+     ]
+    },
+    {
+     "path": "steps",
+     "kind": "map",
+     "required": [
+      "name",
+      "doc"
+     ]
+    }
+   ]
   },
   {
    "id": "progression.skill_teachers",
@@ -5109,6 +5292,11 @@
   {
    "id": "world.village_day",
    "match": "world/village_day.json",
+   "collections": []
+  },
+  {
+   "id": "world.quarter_edges",
+   "match": "world/quarter_edges.json",
    "collections": []
   },
   {

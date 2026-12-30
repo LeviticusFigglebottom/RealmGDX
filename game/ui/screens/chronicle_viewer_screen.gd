@@ -395,7 +395,16 @@ func select_entry_by_id(row_id: String) -> bool:
 	return false
 
 
+var refreshed := 0      # how often the book was made (test_pages_new_day)
+
+
+var held := false        # the host lays several things before it: it is made once, when all of them lie there (PlayerScreensHost._fill_held)
+
+
 func refresh() -> void:
+	if held:
+		return
+	refreshed += 1
 	_ensure_ui()
 	_book_data.clear()
 	_realms_summary.clear()

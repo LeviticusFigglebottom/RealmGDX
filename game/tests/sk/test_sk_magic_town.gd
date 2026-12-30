@@ -410,6 +410,9 @@ func _mends() -> void:
 		J.fill(v)
 		var h0 := _hp(m)
 		var me0 := hero.vitals.hp
+		var reach := float((SpellField.school_rule("sanctity")["mend"] as Dictionary)["aura_m"])
+		if SpellField._flat(body(m).global_position, here()) > reach - 0.6:      # where they come to a halt is the band's: he steps up to the hurt one, as a healer does
+			await LJ.walk_to(self, v, body(m).global_position, reach - 1.2)
 		var gap := SpellField._flat(body(m).global_position, here())
 		var c := await J.cast(self, v, 4000)
 		await _secs(7.5)

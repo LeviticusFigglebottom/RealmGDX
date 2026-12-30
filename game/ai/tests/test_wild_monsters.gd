@@ -193,6 +193,7 @@ func _run() -> void:
 		_ok("WILD-10 let go when he leaves; whom he killed does not get up again", gone and dead_still)
 	for w: WildMonsters in [a, again, off, none]:
 		w.free()
+	_hill(md)
 	world.region = null
 	_ok("WILD-08 no lair without a region", not _off(world))
 	b.free()
@@ -200,6 +201,41 @@ func _run() -> void:
 	world.free()
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [_pass, _pass + _fail, _fail])
 	quit(0 if _fail == 0 else 1)
+
+
+class Hill extends FakeWorld:
+	func ground_y_at(x: float, z: float) -> float:
+		return 2.0 + (x - 500.0) * 0.3 + (z - 500.0) * 0.2
+
+
+## WILD-24: on a hill a beast stands with it, whoever stands on two stands upright, and every dead one lies along it, head and side.
+func _hill(md: MonsterData) -> void:
+	var w := Hill.new()
+	root.add_child(w)
+	var up := Vector3(-0.3, 1.0, -0.2).normalized()          # square to the hill
+	var bad: Array = []
+	for sid: String in ["wolf", "dire_boar", "bandit", "ettercap"]:
+		for dead: bool in [false, true]:
+			var b := WildBestiary.new()
+			root.add_child(b)
+			b.setup_wild(w, "h_" + sid, [{"species": sid, "pos": Vector3(500, 2, 500), "yaw": 0.7, "leads": false}], Vector3(500, 2, 500), 7, true, md)
+			var rec: Dictionary = b.occupants[0]
+			rec.alive = not dead
+			if dead:
+				rec.corpse_t = 0.0
+			for i in 60:
+				b._sync_visuals(0.05)
+			var fours := WildBestiary._on_fours(String(rec.figure))
+			var drawn := Basis(Vector3.UP, float(rec.drawn_yaw))
+			if rec.has("leans"):
+				drawn = drawn * WildBestiary.GroundLean.turned((rec["leans"] as Dictionary)["lean"] as Vector2)
+			var off := rad_to_deg((drawn * Vector3.UP).angle_to(up))
+			var along := absf((drawn * Vector3.BACK).dot(up))
+			if dead and off > 4.0 or not dead and fours and along > 0.05 or not dead and not fours and rec.has("leans"):
+				bad.append("%s %s: %.0f degrees off the hill" % [sid, "dead" if dead else "standing", off])
+			b.free()
+	_ok("WILD-24 on a hill beasts stand along it, two legs stand upright, and the dead lie along it", bad.is_empty() and WildBestiary._on_fours("wolf") and not WildBestiary._on_fours("skeleton_risen"), str(bad))
+	w.free()
 
 
 func _wilds(world: Object, knobs: Dictionary, towns: Array) -> WildMonsters:

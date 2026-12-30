@@ -240,7 +240,7 @@ func compose(seed: int, teller: Dictionary, subjects: Array, known: Dictionary, 
 	if sb.is_empty():
 		return {}
 	var kind := String(teller.get("kind", "townsfolk"))
-	var hon := honesty(seed, teller, sb, day)
+	var hon := honesty(seed, teller, sb, day) if not bool(teller.get("honest", false)) else String(HONESTY[0])      # lane N: at the inn's table the others would laugh
 	var c := claim_of(seed, teller, sb, hon, day)
 	var name := String(sb.get("name", ""))
 	var text := claim_text(String(c["topic"]), int(c["level"]), name)

@@ -3,7 +3,7 @@
  "schema_version": 1,
  "kind": "sewer",
  "programme": {
-  "built_for": "a city's works, to carry its water and filth to the river",
+  "built_for": "a city, to carry its water and filth to the river",
   "rooms": [
    {
     "purpose": "street_grate",

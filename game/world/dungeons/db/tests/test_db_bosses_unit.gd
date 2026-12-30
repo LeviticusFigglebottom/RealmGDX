@@ -116,7 +116,7 @@ func _initialize() -> void:
 		"unknown_kind": func(d: Dictionary, _t: Dictionary) -> void: (d.bosses[0].kinds as Array).append("moon_base"),
 		"unknown_ending_kind": func(d: Dictionary, _t: Dictionary) -> void: d.bosses[0].endings[0]["kind"] = "duel_at_dawn",
 		"cost_over_cap": func(d: Dictionary, _t: Dictionary) -> void: d.bosses[2].endings[0]["cost_cp"] = 99999,
-		"from_phase_never_comes": func(d: Dictionary, _t: Dictionary) -> void: d.bosses[2].endings[1]["from_phase"] = 7,
+		"from_phase_never_comes": func(d: Dictionary, _t: Dictionary) -> void: (d.bosses as Array).filter(func(b: Dictionary) -> bool: return (b.endings as Array).size() > 1)[0].endings[1]["from_phase"] = 7,
 		"phase_1_threshold": func(d: Dictionary, _t: Dictionary) -> void: d.bosses[0].phases[1]["at"] = 1.5,
 		"text_no_tell": func(_d: Dictionary, t: Dictionary) -> void: (t.bosses.barrow_king.tells as Dictionary).erase("sweep"),
 		"text_no_weakness_line": func(_d: Dictionary, t: Dictionary) -> void: t.bosses.barrow_king.weakness["record"] = "",
@@ -536,6 +536,35 @@ func _initialize() -> void:
 	lsave.learn_boss(0, "mound", "survivor")
 	DbBossEnd.apply(ls, lsave, 0, "mound", "rest", bkp)
 	_ok(SiteLootBook.boss_taken(lsave, "mound"), "BU12 laying the king to rest forfeits his hoard: the loot part grants no boss hoard there")
+	# ---------------------------------------------------------------- BU17
+	var dw: Dictionary = (SiteDungeonPlanner.rules().tier_rules as Dictionary).dweller_band
+	var bb: Dictionary = DbBossBook.rules().body_band
+	var top := func(rows: Array) -> Array: return rows.map(func(r: Variant) -> float: return float(r[1]) if r is Array else float(r))
+	var steep: Array = cliffs(dw.health, 1.5) + cliffs(dw.damage, 1.34) + cliffs(top.call(bb.health), 1.5) + cliffs(top.call(bb.damage), 1.34)
+	_ok(steep.is_empty(), "BU17 from tier to tier dwellers and lords grow by a slope: at most half as much health again, a third more damage %s" % str(steep))
+	_ok(cliffs([80, 125, 160], 1.5).size() == 1 and cliffs([15, 24, 26], 1.34).size() == 1, "BU17 planted: the steps of before (80 to 125 health, a lord's 15 to 24) are told")
+	# ---------------------------------------------------------------- BU18
+	var hall := func(sp: String, role: String, setting := "") -> Array:
+		var q := {seed = 5, tier = 3, preset = "", occupants = {packs = [{level = 0, room = "boss", role = role, species = sp, count = [3, 3]}, {level = 0, room = "boss", role = "guard", species = "skeleton", count = [1, 1]}]}}
+		if setting != "":
+			q = DelveNumbers.packs_for(q, DelveSettings.profile(setting))
+		return SiteDungeonOccupants.plan(q, 0, wide.built, wide.reach).occupants
+	var big: Array = hall.call("kurgan_guardian", "guard")
+	var hard: Array = hall.call("kurgan_guardian", "guard", "no_quarter")
+	DelveNumbers.keep_crowd = false
+	var all3: Array = hall.call("kurgan_guardian", "guard")
+	DelveNumbers.keep_crowd = true
+	var kept := all3.filter(func(o: Dictionary) -> bool: return big.any(func(x: Dictionary) -> bool: return x.id == o.id and x.cell == o.cell and x.yaw == o.yaw))
+	_ok(big.size() == 3 and (hall.call("skeleton", "guard") as Array).size() == 4 and hard.size() > big.size(),
+		"BU18 of bodies a full pack of whom takes all the tier allows two come at once and not three (three small ones do, and more on a harder setting): %d, %d, %d" % [big.size() - 1, 3, hard.size() - 1])
+	var C: Dictionary = (SiteDungeonPlanner.rules().tier_rules as Dictionary).crowd
+	var wrong := heavy_wrong(C)
+	_ok(wrong.is_empty() and (C.heavy["3"] as Array).has("shard_wraith") and not (C.heavy["3"] as Array).has("redcap"), "BU18 the list of the heavy at each tier is what the sums say: by what they cost him, not by name %s" % str(wrong))
+	var less := C.duplicate(true)
+	(less.heavy["3"] as Array).erase("fire_elemental")
+	(less.heavy["4"] as Array).append("redcap")
+	_ok(heavy_wrong(less).size() == 2, "BU18 planted: one missing and one too many are told")
+	_ok(all3.size() == 4 and kept.size() == big.size(), "BU18 planted: without the rule all three come; whoever stays stands where he stood (%d of %d)" % [kept.size(), big.size()])
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [passes, passes + fails, fails])
 	quit(0 if fails == 0 else 1)
 
@@ -570,3 +599,23 @@ func _room_built(across: float, h: float, cluttered := false) -> Dictionary:
 				continue
 			reach[Vector3i(x, 10, z)] = true
 	return {built = {origin = Vector3i.ZERO, rooms = rooms}, reach = reach}
+
+
+## Who stands wrongly in site_rules tier_rules.crowd.heavy, or is missing there ("3 -fire_elemental").
+static func heavy_wrong(C: Dictionary) -> Array:
+	var out: Array = []
+	for tier in range(2, 7):
+		var l: Array = (C.heavy as Dictionary).get(str(tier), [])
+		for sp: String in DelveDanger.monsters().species:
+			if (DelveNumbers.full_share(sp, tier) >= float(C.share)) != l.has(sp):
+				out.append("%d %s%s" % [tier, "+" if l.has(sp) else "-", sp])
+	return out
+
+
+## The steps of `row` steeper than `most`.
+static func cliffs(row: Array, most: float) -> Array:
+	var out: Array = []
+	for i in range(1, row.size()):
+		if float(row[i]) > float(row[i - 1]) * most:
+			out.append("tier %d: %.0f to %.0f" % [i + 1, float(row[i - 1]), float(row[i])])
+	return out

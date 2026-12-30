@@ -14,5 +14,15 @@ the place stay under "Rumours?". A child no longer speaks of prices or proclamat
 - Nothing is saved: what was said today is forgotten when the journey is opened again.
 
 **Proved:** `test_settlement_voice` (nine places, two days, a famine; the old talk fails by the same measure) and `test_town_voices_live` (seed 1, the three places, 120 talks
-in the running game). **Not of this:** the greeting before it is the dialogue service's; 47 of 120 greetings came a second time.
+in the running game). The greeting: see below.
 **The past:** a fire, a sack, a conquest, a hungry year, a sickness, a flood, a raid, a lost caravan, a drought, ore, a battle: from the Chronicle's own events there within 70 years (`past_of`), told by those who were six or older then as their own, by the others as hearsay.
+
+## Who remembers him (`TownMemory`), and the greeting
+
+- **What is kept,** per player and town, by the person's name: met, bought (with what), sold, slept, paid, caught, helped; and by the whole place: the house he bought, the horse,
+  a trouble he saw to, grain he brought. Saved (`PLYR`, `town_memory`, docs/SAVES.md). Noted where it happens: the stalls' card, the inn's bed, `TownLife.buy` and `do_act`, the horse
+  market, a town's matter that ended well, the grain cart, a house bought. Anybody else calls `TownMemory.note(session, slot, sid, name or TownMemory.ALL, kind, what)`.
+- **What is said:** the next talk opens with it in place of the greeting, the weightiest first, a thing once a day and three times at most (lines: voices.json `remember`). A new
+  deal is worth a new word. Thefts seen stay `ValleyLawTowns.what_saw`'s.
+- **The greeting:** when a place has heard the usual one today, another in the speaker's own way (voices.json `greet`, by age, hour and rain); when those are used up they come to the point.
+- **A keeper at the stall** can be spoken to over it: the row "A word with ...", as at the home market. Since they stand there all day E gave only the wares.

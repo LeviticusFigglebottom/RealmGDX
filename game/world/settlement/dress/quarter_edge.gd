@@ -18,6 +18,9 @@ const DOOR_M := 1.0                    # half a door's path
 const SLIT_M := 0.4                    # between two houses so near nobody passes, and nothing is put
 const ALONG := 2.5                     # a street on the line for longer than so many times its width runs along it: no way in
 const DROP_M := 1.25                   # so much from one step to the next is a cliff: it closes the quarter itself
+const FIELD_M := 0.3                   # a field's fence so far outside its strips
+const BESIDE_M := 4.0                  # two fields nearer than that lie side by side: a track between them and no fence
+const WET_WAY_M := 1.0                 # half the gap where the path to the water goes through
 const HIGH := {"court": 2.1, "wall": 0.9, "hedge": 0.9, "wattle": 1.1, "fence": 0.9}
 
 static var _doc := {}
@@ -78,21 +81,136 @@ static func _in_house(b: Dictionary, p: Vector2, grow: float) -> bool:
 ## `dry`: Callable(Vector2) -> bool.
 ## {form, ring, runs: [PackedVector2Array], gates: [{a, b, mid, dir, width, street}], open: [PackedVector2Array], faults: [String]}
 ## `doors`: [[from, to]] the paths from the houses' doors: one that leaves by the line gets a gap of its own between two posts.
-static func plan(q: Dictionary, all: Array, streets: Array, height: Callable, dry: Callable, doors: Array = []) -> Dictionary:
+## `space`: rec["space"] where this quarter's common ground is described there: its fields (acres), what stands at its rim (edge_at, with
+## its half size in `edge_half`) and its path to the water (watering). The line goes round the one, over none of the others.
+static func plan(q: Dictionary, all: Array, streets: Array, height: Callable, dry: Callable, doors: Array = [], space := {}) -> Dictionary:
 	var form := form_of(String(q["kind"]), String(q.get("people", "")), String(q.get("lies", "")))
 	if String(form["line"]) == "none" and String(form["gate"]) == "none":
-		return {"form": form, "ring": PackedVector2Array(), "runs": [], "gates": [], "open": [], "faults": []}
+		return {"form": form, "ring": PackedVector2Array(), "runs": [], "gates": [], "open": [], "through": [], "fields": [], "faults": []}
 	var own := all.filter(func(b: Dictionary) -> bool: return String(b.get("quarter", "")) == String(q["id"]))
 	var ring := outline(q, own, float(form["out_m"]))
 	for i in streets.size():
 		if not (q.get("way_streets", []) as Array).has(i):
 			ring = _kept_off(ring, streets[i], q, own)
-	var out := _trace(q, form, ring, all, own, streets, height, dry, doors)
+	ring = _round_thing(ring, space)
+	var out := _trace(q, form, ring, all, own, streets, height, dry, doors, space)
 	if not (out["along"] as Array).is_empty():
 		for i: int in out["along"]:
 			ring = _taken_in(ring, streets[i])
-		out = _trace(q, form, ring, all, own, streets, height, dry, doors)
+		out = _trace(q, form, ring, all, own, streets, height, dry, doors, space)
 	out.erase("along")
+	out["fields"] = _field_runs(ring, all, streets, height, dry, space)
+	return out
+
+
+static func _box(at: Vector2, dir: Vector2, half: Vector2) -> PackedVector2Array:
+	var x := Vector2(-dir.y, dir.x) * half.x
+	var y := dir * half.y
+	return PackedVector2Array([at - x - y, at + x - y, at + x + y, at - x + y])
+
+
+static func _in_acre(ac: Dictionary, p: Vector2, grow: float) -> bool:
+	var d := p - (ac["pos"] as Vector2)
+	var dir: Vector2 = ac["dir"]
+	var h: Vector2 = ac["half"]
+	return absf(d.dot(Vector2(-dir.y, dir.x))) < h.x + grow and absf(d.dot(dir)) < h.y + grow
+
+
+static func _by_path(way: PackedVector2Array, p: Vector2) -> bool:
+	return way.size() > 1 and SettlementPlanner.poly_dist(p, way) < WET_WAY_M
+
+
+## What stands at the rim is inside: the outline goes out round it. One that stands clear of it (over the road) is left alone.
+static func _round_thing(ring: PackedVector2Array, space: Dictionary) -> PackedVector2Array:
+	var rim: Array = space.get("edge_at", [])
+	if rim.is_empty() or ring.is_empty() or not space.has("edge_half"):
+		return ring
+	var body := _box(rim[0], (rim[1] as Vector2).normalized(), (space["edge_half"] as Vector2) + Vector2(0.6, 0.6))
+	if Geometry2D.intersect_polygons(ring, body).is_empty():
+		return ring
+	var big := ring
+	for piece: PackedVector2Array in Geometry2D.merge_polygons(ring, body):
+		if _area(piece) >= _area(big):
+			big = piece
+	return big
+
+
+## The fence round the far ends of the fields: along the end of each and down the sides where no other field lies beside it. The side to
+## the road is open, for the plough; so is what a house, a road, the water, a cliff, the path to the water or the quarter's own line takes.
+static func _field_runs(ring: PackedVector2Array, all: Array, streets: Array, height: Callable, dry: Callable, space: Dictionary) -> Array:
+	var out: Array = []
+	var acres: Array = space.get("acres", [])
+	var path: PackedVector2Array = space.get("watering", PackedVector2Array())
+	for ac: Dictionary in acres:
+		var dir: Vector2 = ac["dir"]
+		var x := Vector2(-dir.y, dir.x)
+		var h := (ac["half"] as Vector2) + Vector2(FIELD_M, FIELD_M)
+		var mid: Vector2 = ac["pos"]
+		var beside := func(side: float) -> bool:
+			return acres.any(func(o: Dictionary) -> bool: return o != ac and _in_acre(o, mid + x * side * (h.x + BESIDE_M * 0.5), BESIDE_M * 0.5))
+		var line := PackedVector2Array([mid - x * h.x + dir * h.y, mid + x * h.x + dir * h.y])
+		if not beside.call(-1.0):
+			line.insert(0, mid - x * h.x - dir * (h.y - FIELD_M))
+		if not beside.call(1.0):
+			line.append(mid + x * h.x - dir * (h.y - FIELD_M))
+		var run := PackedVector2Array()
+		var last := Vector2.INF
+		var steps := PackedVector2Array()
+		for j in line.size() - 1:
+			var n := maxi(1, ceili(line[j].distance_to(line[j + 1]) / STEP_M))
+			for i in n:
+				steps.append(line[j].lerp(line[j + 1], float(i) / n))
+		steps.append(line[line.size() - 1])
+		var ways := _by(streets, steps)
+		for p in steps:
+			var free := bool(dry.call(p)) and not _by_path(path, p) \
+				and not all.any(func(b: Dictionary) -> bool: return _in_house(b, p, 0.4)) \
+				and not ways.any(func(runs: Array) -> bool: return _on_way(runs, p)) \
+				and not acres.any(func(o: Dictionary) -> bool: return o != ac and _in_acre(o, p, 0.2)) \
+				and (ring.is_empty() or not Geometry2D.is_point_in_polygon(p, ring) and at_least(ring, p) > 0.6) \
+				and (last == Vector2.INF or absf(float(height.call(p.x, p.y)) - float(height.call(last.x, last.y))) <= DROP_M)
+			last = p
+			if free:
+				run.append(p)
+				continue
+			if run.size() * STEP_M > 2.0:
+				out.append(PostRail.line_of(run))
+			run = PackedVector2Array()
+		if run.size() * STEP_M > 2.0:
+			out.append(PostRail.line_of(run))
+	return out
+
+
+## The fence round the fields as a plan of its own for build().
+static func field_plan(planned: Dictionary, lies := "") -> Dictionary:
+	var line := String((data().get("acres", {}) as Dictionary).get("line", "fence"))
+	var there: Dictionary = (data()["lies"] as Dictionary).get(lies, {})
+	if (there.get("instead_of", []) as Array).has(line):
+		line = there["line"]
+	return {"form": {"line": line, "gate": "none"}, "ring": planned["ring"], "runs": planned.get("fields", []), "gates": [], "open": [], "faults": []}
+
+
+## Where a line stands in a field, in what is at the rim, or across the path to the water.
+static func crossed(id: String, planned: Dictionary, space: Dictionary) -> Array:
+	var out: Array = []
+	var rim: Array = space.get("edge_at", [])
+	var body := PackedVector2Array() if rim.is_empty() or not space.has("edge_half") else _box(rim[0], (rim[1] as Vector2).normalized(), space["edge_half"])
+	var path: PackedVector2Array = space.get("watering", PackedVector2Array())
+	for run: PackedVector2Array in (planned["runs"] as Array) + (planned.get("fields", []) as Array):
+		for j in run.size() - 1:
+			var n := maxi(1, ceili(run[j].distance_to(run[j + 1]) / STEP_M))
+			for i in n + 1:
+				var p := run[j].lerp(run[j + 1], float(i) / n)
+				var why := ""
+				if (space.get("acres", []) as Array).any(func(ac: Dictionary) -> bool: return _in_acre(ac, p, 0.0)):
+					why = "in a field"
+				elif not body.is_empty() and Geometry2D.is_point_in_polygon(p, body):
+					why = "through what stands at the rim"
+				elif path.size() > 1 and SettlementPlanner.poly_dist(p, path) < WET_WAY_M - STEP_M:
+					why = "over the path to the water"
+				if why != "":
+					out.append("%s: its line goes %s at %s" % [id, why, p.snappedf(0.1)])
+					break
 	return out
 
 
@@ -145,7 +263,8 @@ static func _middle(q: Dictionary, ring: PackedVector2Array) -> Vector2:
 	var mid := Vector2.ZERO
 	for p in ring:
 		mid += p / ring.size()
-	return (q.get("common", {}) as Dictionary).get("pos", mid)
+	var at: Vector2 = (q.get("common", {}) as Dictionary).get("pos", mid)
+	return at if Geometry2D.is_point_in_polygon(at, ring) else mid       # (a common thing over the road is not its middle)
 
 
 ## The nearest of a house's four walls to `p`, from outside: a point on it.
@@ -181,8 +300,32 @@ static func _open_side(q: Dictionary, at: PackedVector2Array, own: Array, out_m:
 
 
 ## The edge along `ring`; `along`: the ways that run beside it instead of crossing it.
-static func _trace(q: Dictionary, form: Dictionary, ring: PackedVector2Array, all: Array, own: Array, streets: Array, height: Callable, dry: Callable, doors: Array) -> Dictionary:
-	var out := {"form": form, "ring": ring, "runs": [], "gates": [], "open": [], "faults": [], "along": []}
+## Of each street the stretches about these points: a road of the country is a street of the place too, and has hundreds of pieces.
+static func _by(streets: Array, pts: PackedVector2Array) -> Array:
+	var rc := Rect2(pts[0], Vector2.ZERO)
+	for p in pts:
+		rc = rc.expand(p)
+	return streets.map(func(st: Dictionary) -> Array: return MarketPlace.Stand._near([[st["points"], st["half_width"]]], rc.grow(float(st["half_width"]) + WAY_CLEAR_M + 1.0)))
+
+
+static func _on_way(runs: Array, p: Vector2) -> bool:
+	for w: Array in runs:
+		if SettlementPlanner.poly_dist(p, w[0]) < float(w[1]) + WAY_CLEAR_M:
+			return true
+	return false
+
+
+## The height at a step of the ring, asked once.
+static func _y(ys: Dictionary, height: Callable, at: PackedVector2Array, k: int) -> float:
+	if not ys.has(k):
+		ys[k] = float(height.call(at[k].x, at[k].y))
+	return ys[k]
+
+
+static func _trace(q: Dictionary, form: Dictionary, ring: PackedVector2Array, all: Array, own: Array, streets: Array, height: Callable, dry: Callable, doors: Array, space := {}) -> Dictionary:
+	var out := {"form": form, "ring": ring, "runs": [], "gates": [], "open": [], "through": [], "faults": [], "along": []}
+	var acres: Array = space.get("acres", [])
+	var path: PackedVector2Array = space.get("watering", PackedVector2Array())
 	var id := String(q["id"])
 	if ring.is_empty():
 		(out["faults"] as Array).append("%s: no house and no middle" % id)
@@ -196,13 +339,14 @@ static func _trace(q: Dictionary, form: Dictionary, ring: PackedVector2Array, al
 		for i in n:
 			at.append(a.lerp(b, float(i) / float(n)))
 	var why: Array[String] = []
+	var ways := _by(streets, at)
+	var ys := {}
 	var near := all.filter(func(b: Dictionary) -> bool: return Geometry2D.is_point_in_polygon(b["pos"], ring) or at[_nearest(at, b["pos"])].distance_to(b["pos"]) < 30.0)
 	for k in at.size():
 		var p := at[k]
 		var w := ""
 		for i in streets.size():
-			var st: Dictionary = streets[i]
-			if SettlementPlanner.poly_dist(p, st["points"]) < float(st["half_width"]) + WAY_CLEAR_M:
+			if _on_way(ways[i], p):
 				w = "street %d" % i
 				if (q.get("way_streets", []) as Array).has(i):      # where two meet, the one that leads in
 					break
@@ -213,7 +357,11 @@ static func _trace(q: Dictionary, form: Dictionary, ring: PackedVector2Array, al
 		for i in doors.size():
 			if w == "" and Geometry2D.get_closest_point_to_segment(p, doors[i][0], doors[i][1]).distance_to(p) < DOOR_M:
 				w = "door %d" % i
-		if w == "" and absf(float(height.call(p.x, p.y)) - float(height.call(at[k - 1].x, at[k - 1].y))) > DROP_M:
+		if w == "" and _by_path(path, p):
+			w = "door %d" % doors.size()
+		if w == "" and acres.any(func(ac: Dictionary) -> bool: return _in_acre(ac, p, 0.4)):
+			w = "field"
+		if w == "" and absf(_y(ys, height, at, k) - _y(ys, height, at, posmod(k - 1, at.size()))) > DROP_M:
 			w = "cliff"
 		why.append(w)
 	var side := _open_side(q, at, own, float(form["out_m"]))
@@ -252,9 +400,17 @@ static func _trace(q: Dictionary, form: Dictionary, ring: PackedVector2Array, al
 				if why[(e + 1) % why.size()] == "house":
 					run.append(run[run.size() - 1] + (at[(e + 1) % at.size()] - run[run.size() - 1]).normalized() * INTO_M)
 				(out["runs"] as Array).append(PostRail.line_of(run))
+		elif why[s] == "field":                       # the strips begin here: open, and they have a fence of their own
+			var gap := PackedVector2Array([at[posmod(s - 1, at.size())]])
+			for i in n + 1:
+				gap.append(at[(s + i) % at.size()])
+			(out["through"] as Array).append(gap)
 		elif why[s].begins_with("door"):
 			if String(form["line"]) != "none":
-				(out["gates"] as Array).append({"a": at[s], "b": at[e], "mid": at[s].lerp(at[e], 0.5), "dir": Vector2.ZERO, "width": at[s].distance_to(at[e]), "street": -1})
+				var gd := {"a": at[s], "b": at[e], "mid": at[s].lerp(at[e], 0.5), "dir": Vector2.ZERO, "width": at[s].distance_to(at[e]), "street": -1}
+				if int(why[s].get_slice(" ", 1)) < doors.size():
+					gd["door"] = doors[int(why[s].get_slice(" ", 1))][0]
+				(out["gates"] as Array).append(gd)
 		elif why[s].begins_with("street"):
 			var i := int(why[s].get_slice(" ", 1))
 			var st: Dictionary = streets[i]
@@ -265,6 +421,8 @@ static func _trace(q: Dictionary, form: Dictionary, ring: PackedVector2Array, al
 			elif a.distance_to(b) > 2.0 * (float(st["half_width"]) + WAY_CLEAR_M) * ALONG:
 				(out["along"] as Array).append(i)
 				(out["faults"] as Array).append("%s: street %d runs along its edge at %s for %.0f m" % [id, i, a.lerp(b, 0.5).snappedf(0.1), a.distance_to(b)])
+			elif a.distance_to(b) < SLIT_M:           # a road's end that only touches the line: no way in, and no gate for nobody
+				(out["through"] as Array).append(PackedVector2Array([at[posmod(s - 1, at.size())], a, at[(e + 1) % at.size()]]))
 			else:
 				var pts: PackedVector2Array = st["points"]
 				var way := Vector2.ZERO
@@ -322,6 +480,9 @@ static func leaks(q: Dictionary, planned: Dictionary, all: Array, height: Callab
 		for e: Vector2 in [gap[0], gap[gap.size() - 1]]:
 			var own := all.filter(func(b: Dictionary) -> bool: return String(b.get("quarter", "")) == id)
 			shut.append([e, _to_wall(own, e)])
+	for gap: PackedVector2Array in planned.get("through", []):
+		for j in range(1, gap.size()):
+			shut.append([gap[j - 1], gap[j]])
 	var near := all.filter(func(b: Dictionary) -> bool: return box.grow(20.0).has_point(b["pos"]))
 	var n := Vector2i(ceili(box.size.x * 2.0), ceili(box.size.y * 2.0))
 	var seen := PackedByteArray()
@@ -336,7 +497,20 @@ static func leaks(q: Dictionary, planned: Dictionary, all: Array, height: Callab
 				if c.x + w.x < n.x and c.y + w.y < n.y:
 					seen[(c.y + w.y) * n.x + c.x + w.x] = 1
 	var mid := _middle(q, ring)
-	var open: Array[Vector2i] = [Vector2i(((mid - box.position) * 2.0).floor())]
+	# (the middle of a bent ring can lie outside it, or in a house: one starts from the nearest spot inside where a man can stand)
+	var stands := func(c: Vector2i) -> bool:
+		var p0 := box.position + (Vector2(c) + Vector2(0.5, 0.5)) * 0.5
+		return seen[c.y * n.x + c.x] == 0 and Geometry2D.is_point_in_polygon(p0, ring) and bool(dry.call(p0)) and not near.any(func(b: Dictionary) -> bool: return _in_house(b, p0, 0.25))
+	var start := Vector2i(((mid - box.position) * 2.0).floor())
+	var least := 0.0 if stands.call(start) else INF
+	for cy in (n.y if least > 0.0 else 0):
+		for cx in n.x:
+			var p0 := box.position + (Vector2(cx, cy) + Vector2(0.5, 0.5)) * 0.5
+			var far := p0.distance_squared_to(mid)
+			if far < least and stands.call(Vector2i(cx, cy)):
+				least = far
+				start = Vector2i(cx, cy)
+	var open: Array[Vector2i] = [start]
 	var out: Array = []
 	var reached := {}
 	while not open.is_empty():
@@ -356,6 +530,8 @@ static func leaks(q: Dictionary, planned: Dictionary, all: Array, height: Callab
 		for w: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 			open.append(c + w)
 	for g in gates.size():
+		if gates[g].has("door") and not bars.any(func(r: Array) -> bool: return Geometry2D.segment_intersects_segment(r[0], r[1], gates[g]["door"], gates[g]["mid"]) != null):
+			continue                                 # a front door on the line has its gate to itself: from the door to the gate is all the way there is
 		if not reached.has(g):
 			out.append("%s: nobody comes from its middle to the way in at %s" % [id, (gates[g]["mid"] as Vector2).snappedf(0.1)])
 	return out
@@ -394,7 +570,8 @@ static func build(planned: Dictionary, height: Callable, craft: Craft, batch: Ki
 				Vector3(pt.origin.x, floorf(pt.origin.y * 4.0) * 0.25, pt.origin.z) - origin)
 			batch.add_arrays(court(craft, pick % 6) if line == "court" else craft.boundary_piece(line + "_cap" if line == "wall" and pick % 5 == 0 else line, pick % (6 if line == "wall" else 4)), xf)
 	for g: Dictionary in planned["gates"]:
-		_gate(String((planned["form"] as Dictionary)["gate"]) if int(g["street"]) >= 0 else "posts", g, height, craft, batch, faces, origin)
+		var gate := String((planned["form"] as Dictionary)["gate"]) if int(g["street"]) >= 0 else "posts"
+		_gate("piers" if gate == "posts" and (line == "wall" or line == "court") else gate, g, height, craft, batch, faces, origin)
 
 
 ## A way in stands square to its line, on the higher of its two feet; the lower one's goes a metre and a half down.
@@ -425,8 +602,8 @@ const POST_H := 1.6
 ## What of a gate one walks against, from its middle: x across the way.
 static func gate_boxes(form: String, wide: float) -> Array[AABB]:
 	var out: Array[AABB] = []
-	var thick := {"arch": 0.75, "portal": 0.375, "posts": 0.5}[form] as float
-	var high := {"arch": ARCH_FOOT, "portal": PORTAL_H, "posts": POST_H}[form] as float
+	var thick := {"arch": 0.75, "portal": 0.375, "posts": 0.5, "piers": 0.5}[form] as float
+	var high := {"arch": ARCH_FOOT, "portal": PORTAL_H, "posts": POST_H + 0.6, "piers": POST_H}[form] as float
 	for s: float in [-1.0, 1.0]:
 		var x := s * (wide + thick) * 0.5
 		out.append(AABB(Vector3(x - thick * 0.5, -1.5, -thick * 0.5), Vector3(thick, high + 1.5, thick)))
@@ -508,10 +685,34 @@ static func gate_piece(craft: Craft, form: String, wide: float) -> Array:
 				for k in 12:                                 # braces from post to beam
 					vol.fill_box(Vector3i(13 + k, head - 12 + k, 3), Vector3i(14 + k, head - 11 + k, 4), oak[1])
 					vol.fill_box(Vector3i(w + 11 - k, head - 12 + k, 3), Vector3i(w + 12 - k, head - 11 + k, 4), oak[1]))
-	return _made(craft, "posts%d" % w, Vector3i(w + 20, DEEP + 30, 12), func(vol: VoxelVolume, g: Dictionary) -> void:
-		var st: Array = g[&"cobble"]
+	if form == "piers":                              # by a wall: two piers of its own stone, the joints broken course by course
+		return _made(craft, "piers%d" % w, Vector3i(w + 20, DEEP + 30, 12), func(vol: VoxelVolume, g: Dictionary) -> void:
+			var st: Array = g[&"cobble"]
+			for s: int in [2, w + 10]:
+				for c in range(0, DEEP + 24, 3):
+					var cut := 2 + int(VoxelVolume.hash3(s, c, 4) * 4.0)
+					for half: Array in [[0, cut], [cut + 1, 7]]:
+						vol.fill_box(Vector3i(s + int(half[0]), c, 2), Vector3i(s + int(half[1]), c + 2, 9), st[int(VoxelVolume.hash3(s + int(half[0]), c, 3) * 97.0) % st.size()])
+				vol.fill_box(Vector3i(s - 1, DEEP + 24, 1), Vector3i(s + 8, DEEP + 25, 10), g[&"dstone"][0])
+				vol.fill_box(Vector3i(s + 1, DEEP + 26, 3), Vector3i(s + 6, DEEP + 28, 8), g[&"dstone"][0]))
+	# By a fence, a hurdle or a hedge: two oaks set deep in the earth, their edges hewn off, a band of notches cut round the neck
+	# and a beast's head looking down the way.
+	return _made(craft, "posts%d" % w, Vector3i(w + 20, DEEP + 42, 16), func(vol: VoxelVolume, g: Dictionary) -> void:
+		var oak: Array = g[&"plank"]
+		var dark: int = g[&"dark"][0]
 		for s: int in [2, w + 10]:
-			for c in range(0, DEEP + 24, 4):
-				vol.fill_box(Vector3i(s, c, 2), Vector3i(s + 7, c + 3, 9), st[int(VoxelVolume.hash3(s, c, 3) * 97.0) % st.size()])
-			vol.fill_box(Vector3i(s - 1, DEEP + 24, 1), Vector3i(s + 8, DEEP + 25, 10), g[&"dstone"][0])
-			vol.fill_box(Vector3i(s + 1, DEEP + 26, 3), Vector3i(s + 6, DEEP + 28, 8), g[&"dstone"][0]))
+			vol.fill_box(Vector3i(s + 1, 0, 5), Vector3i(s + 6, DEEP + 27, 10), oak[0])
+			vol.fill_box(Vector3i(s, 0, 6), Vector3i(s + 7, DEEP + 27, 9), oak[1 % oak.size()])
+			vol.fill_box(Vector3i(s + 2, 0, 4), Vector3i(s + 5, DEEP + 27, 11), oak[1 % oak.size()])
+			for k in 4:                                  # the notches
+				vol.fill_box(Vector3i(s + 2 + (k & 1) * 2, DEEP + 18 + k * 2, 4), Vector3i(s + 3 + (k & 1) * 2, DEEP + 18 + k * 2, 4), dark)
+				vol.fill_box(Vector3i(s + 2 + (k & 1) * 2, DEEP + 18 + k * 2, 11), Vector3i(s + 3 + (k & 1) * 2, DEEP + 18 + k * 2, 11), dark)
+			vol.fill_box(Vector3i(s, DEEP + 28, 4), Vector3i(s + 7, DEEP + 29, 11), oak[0])
+			vol.fill_box(Vector3i(s + 2, DEEP + 30, 5), Vector3i(s + 5, DEEP + 36, 10), oak[1 % oak.size()])      # neck and skull,
+			vol.fill_box(Vector3i(s + 2, DEEP + 32, 1), Vector3i(s + 5, DEEP + 35, 5), oak[0])                        # the snout,
+			vol.fill_box(Vector3i(s + 2, DEEP + 33, 1), Vector3i(s + 5, DEEP + 33, 3), dark)                          # its mouth,
+			for x: int in [s + 1, s + 6]:
+				vol.fill_box(Vector3i(x, DEEP + 36, 8), Vector3i(x, DEEP + 39, 10), oak[0])                        # the ears
+				vol.fill_box(Vector3i(x, DEEP + 35, 6), Vector3i(x, DEEP + 35, 6), dark)                           # and an eye on either side
+			for k2 in 3:                                 # a mane down the back
+				vol.fill_box(Vector3i(s + 3, DEEP + 30 + k2 * 3, 11), Vector3i(s + 4, DEEP + 31 + k2 * 3, 12), oak[0]))

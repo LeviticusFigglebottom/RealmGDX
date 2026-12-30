@@ -5,8 +5,8 @@ extends SceneTree
 ##   MK1  no mark stands in a wall, a stall or a tree, on a slope, on a meeting place or on another line's mark
 ##   MK2  the HUD names it to a man who stands before it and looks at it; E opens its words
 ##   MK3  planted: a mark put inside a house is seen by MK1
-##   godot --headless --path game --script res://tests/stories/test_story_marks.gd [-- find]   (exit = failures)
-##   find: for each line and place without a sound spot prints one that is ("OFF {...}")
+##   godot --headless --path game --script res://tests/stories/test_story_marks.gd [-- find [only=line,line]]   (exit = failures)
+##   find: for each line and place without a sound spot prints one that is ("OFF {...}"); only=: these lines alone, the others stay where they are
 
 const SP := preload("res://tests/stories/story_play_lib.gd")
 const LJ := preload("res://tests/life/life_journey.gd")
@@ -88,6 +88,10 @@ func _run() -> void:
 		return
 	await p.idle(2.0)
 	var find := "find" in OS.get_cmdline_user_args()
+	var only: PackedStringArray = []
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("only="):
+			only = a.trim_prefix("only=").split(",")
 	var e := StoryEngine.of(p.v.session)
 	var vs: ValleyStories = ValleyLife.of(p.v).provider(ValleyStories.NAME)
 	var bad: Array[String] = []
@@ -106,10 +110,12 @@ func _run() -> void:
 				models[k] = String(m["prop"])
 	var off := {}
 	for k: String in spots.keys():
+		if find and not only.is_empty() and not (k.get_slice(":", 0) in only):
+			continue
 		var a := ValleyStories.anchor_pos(k.get_slice(":", 1))
 		LJ.stand(p.v, Vector3(a.x, p.v.world.landscape.ground_y_at(a.x, a.z), a.z))
 		await p.idle(0.6)                                    # the ground and what stands on it are laid out round him
-		var others: Array = spots.keys().filter(func(o: String) -> bool: return o != k and (not find or off.has(o))).map(func(o: String) -> Vector3: return spots[o])
+		var others: Array = spots.keys().filter(func(o: String) -> bool: return o != k and (not find or off.has(o) or (not only.is_empty() and not (o.get_slice(":", 0) in only)))).map(func(o: String) -> Vector3: return spots[o])
 		var why := _fault(spots[k], models[k], others)
 		if find:
 			var got := Vector3.INF
@@ -136,6 +142,8 @@ func _run() -> void:
 	_gate("MK1", spots.size() > 20 and bad.is_empty(), "%d places, all on open ground" % spots.size(), bad)
 	var n := 0
 	for lid: String in StoryEngine.line_ids():
+		if find and not only.is_empty() and not (lid in only):
+			continue
 		for en: String in (StoryEngine.line(lid)["endings"] as Dictionary).keys():
 			var m: Dictionary = (StoryEngine.line(lid)["endings"][en] as Dictionary).get("mark", {})
 			if m.is_empty():

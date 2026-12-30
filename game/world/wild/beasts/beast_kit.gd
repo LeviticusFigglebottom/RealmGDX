@@ -257,7 +257,7 @@ func patch(x: float, z: float, rx: float, rz: float, role: String, lift := 0.03,
 	var pts := PackedVector3Array()
 	var cs := PackedColorArray()
 	for k in rings + 1:
-		var d := float(k) / float(rings) * 1.18
+		var d := float(k) / float(rings) * 1.08           # (further out lay a smooth band in the land's own shade, paler than its turf)
 		for i in sides:
 			var a := TAU * float(i) / float(sides)
 			var bay := 1.0 + rough * (0.95 * sin(a * 2.0 + p1) + 0.65 * sin(a * 3.0 + p2) + 0.45 * sin(a * 7.0 + p3))

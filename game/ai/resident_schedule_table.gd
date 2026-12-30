@@ -60,8 +60,15 @@ func _init(p_world_seed: int = 1, with_jitter: bool = true) -> void:
 	var ta: Dictionary = cast.get("town_acts", {}) as Dictionary
 	_town_rules = ta.get("rules", []) as Array
 	_ruin_lot = String(ta.get("ruin_lot", ""))
-	for r_v: Variant in (cast.get("residents", []) as Array):
+	add_rows(cast.get("residents", []) as Array, with_jitter)
+
+
+## People of the table from data rows (belorgard_residents.json `residents`), after those it has; a key it has is left alone.
+func add_rows(rows: Array, with_jitter := true) -> void:
+	for r_v: Variant in rows:
 		var r := r_v as Dictionary
+		if _rows.has(String(r["key"])):
+			continue
 		var key := String(r["key"])
 		_rows[key] = r
 		var spec := {
@@ -194,6 +201,8 @@ func at_person(person: Dictionary, minute: int, market_day: bool = false) -> Dic
 	if not absent.is_empty() and absent.has(String(person.get("key", ""))):
 		return {"zone": "crossroads", "activity": "road_traffic", "source": "absent",
 			"brain_state": String(absent[String(person["key"])]), "brain_zone": ""}
+	if _kept(String(person.get("key", ""))):
+		return {"zone": "homes", "activity": "asleep", "source": "kept", "brain_state": "", "brain_zone": ""}
 	var other := _lives_plan(person, minute, market_day)
 	if not other.is_empty():
 		return other
@@ -215,6 +224,15 @@ func at_person(person: Dictionary, minute: int, market_day: bool = false) -> Dic
 	if reasons.is_empty():
 		return res
 	return _town_act(person, res, reasons, posmod(minute - int(person.get("shift_min", 0)), 1440))
+
+
+## Held for the bench or in gaol: the law's one record (ValleyLaw.sentenced) says who and until when.
+func _kept(key: String) -> bool:
+	var src: Variant = town_source.get_ref() if town_source != null else null
+	if key == "" or not (src is ValleySession) or not is_instance_valid(src) or (ValleyCourt.state_of(src).get("sentences", []) as Array).is_empty():
+		return false
+	var law := ValleyLaw.of(src)
+	return law != null and ValleyLaw.is_kept(String(law.sentence_of_key(key).get("what", "")))
 
 
 ## The town's births and deaths (TownLives.plan): a post whose keeper died stands empty, the bereaved stand at the

@@ -49,7 +49,8 @@
   }
  },
  "programme": {
-  "built_for": "a pack's own digging under a bank of roots, widened litter by litter, the kills dragged in along one trail",
+  "built_for": "a pack's den",
+  "wild_origin": "A pack dug this under a bank of roots and widened it litter by litter, its kills dragged in along one trail",
   "rooms": [
    {
     "purpose": "scratched_hole",

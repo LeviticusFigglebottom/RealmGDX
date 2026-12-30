@@ -452,6 +452,7 @@ func _take(ctx: Dictionary, where: Dictionary, y: float, key := "") -> void:
 		var p := ice.freeze(int(ctx.slot), where, y, float(ctx.lasts), key)
 		if not p.is_empty():
 			ctx.log["froze"] = (p.cells as Dictionary).size()
+			SpellTraces.of(lv()).froze(int(ctx.slot), p.cells)
 	else:
 		ctx.log["thawed"] = int(ctx.log.get("thawed", 0)) + ice.thaw(where)
 
@@ -546,6 +547,8 @@ func _fly_one(f: Dictionary, dt: float) -> bool:
 		if over:
 			_bones(ctx, b, float(school_rule("sanctity").get("bones_m", 0.0)))
 			_matter_below(ctx, b, f.dir)
+			if String(ctx.school) == "heat" and row.is_empty() and String(ctx.form) == "bolt":
+				SpellTraces.of(lv()).burn(int(ctx.slot), "bolt", b, f.dir)
 	f.p = b
 	return over
 
@@ -606,6 +609,8 @@ func bolt_landed(slot: int, info: Dictionary) -> void:
 	ctx["log"] = last if String(last.get("school", "")) == school else ctx.log
 	var best := _struck(info)
 	if best.is_empty():
+		if school == "heat" and info.get("position") is Vector3:
+			SpellTraces.of(lv()).burn(slot, "bolt", info["position"], info.get("dir", Vector3.FORWARD))
 		return
 	(ctx.hit as Dictionary)[String(best.id)] = true
 	(ctx.log.hits as Array).append(String(best.id))

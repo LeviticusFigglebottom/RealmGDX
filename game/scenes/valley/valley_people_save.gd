@@ -22,7 +22,7 @@ const TAG := "$v"
 ## PersonStore fields that are data tables loaded by its constructor, not state.
 const STORE_SKIP := ["quirk_reg", "activities"]
 ## Fields of the dialogue and bark objects that point at other objects (rebuilt with them) or at the scene.
-const SVC_SKIP := ["store", "grammar", "witness_fn"]
+const SVC_SKIP := ["store", "grammar", "witness_fn", "skill_book"]      # (the skill book is the session's: SkHooksPresence hands it over)
 
 
 # ------------------------------------------------------------------ the codec

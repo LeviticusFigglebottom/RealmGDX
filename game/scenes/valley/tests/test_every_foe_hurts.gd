@@ -6,6 +6,8 @@ extends SceneTree
 ##   EF4  the barrow's foes too (they have no collider: the crosshair must know them), near by, before a wall where there
 ##        is one, with the aim assist off; EF5 and by the cut
 ##   EF3  planted: one whose health is given back is told apart
+## His Will is full before each spell (two bolts empty it), the wood's wolves do not turn away from him as they do by day in a calm
+## world, and who lurks under the ceiling is out of a blade's reach: it is named with those without an open side, and shot at like all.
 ## A foe without an open side is named, not counted as good. EF_TRACE=1: what every shot met.
 ## Run: godot --headless --fixed-fps 60 --path game --script res://scenes/valley/tests/test_every_foe_hurts.gd
 
@@ -87,6 +89,15 @@ func _take_up(lv: LivingValley, staff: bool) -> void:
 			return
 
 
+## Nothing but the blow is asked here: his Will is whole, and the wolves stand their ground.
+func _ready_him(lv: LivingValley) -> void:
+	var w: Dictionary = lv._valley_spells().will_of(lv.player_actor.actor_id)
+	w["cur"] = w["max"]
+	var pl := ValleyLife.of(lv).provider("places") as ValleyPlaces
+	if pl != null:                         # the pack's rest by day called off, as test_wolves_wary WW5 does
+		pl._rests = ["%d:%d:%d" % [lv.session.get_instance_id(), ValleyPlaces.today(lv), int(ValleyPlaces.hour(lv) * 2.0)], false]
+
+
 ## One blow at `id`; the health it took, or -1 without an open side.
 func _strike(lv: LivingValley, id: String, spell: bool, give_back := false) -> float:
 	var t := _row(lv, id)
@@ -101,6 +112,7 @@ func _strike(lv: LivingValley, id: String, spell: bool, give_back := false) -> f
 		lv.world.teleport_player(lv.player_actor, place)
 		lv.player_actor.velocity = Vector3.ZERO
 		lv.player_actor.vitals.reset()
+		_ready_him(lv)
 		await _both(3)
 		lv.last_projectile_fired = {}
 		for _i in 3:
@@ -117,6 +129,7 @@ func _strike(lv: LivingValley, id: String, spell: bool, give_back := false) -> f
 		var touch := false
 		for _i in 75:
 			lv.player_actor.vitals.reset()
+			_ready_him(lv)
 			if lv.last_projectile_fired.is_empty():
 				_lay_on(lv, _heart(t))
 				if OS.get_environment("EF_TRACE") != "" and spell:
@@ -179,6 +192,9 @@ func _barrow(lv: LivingValley) -> void:
 		for rec: Dictionary in b.occupants:
 			if not bool(rec.alive):
 				continue
+			if not spell and bool(rec.get("lurk", false)):
+				shut.append(rec.id)
+				continue
 			var ai: MonsterAI = rec.ai
 			ai.hp = ai.max_hp
 			var hp0 := ai.hp
@@ -192,6 +208,7 @@ func _barrow(lv: LivingValley) -> void:
 				lv.world.teleport_player(lv.player_actor, seen.at)
 				lv.player_actor.velocity = Vector3.ZERO
 				lv.player_actor.vitals.reset()
+				_ready_him(lv)
 				lv.last_projectile_fired = {}
 				var body := func() -> Vector3: return b._body_pos(rec) + Vector3(0.0, b._height_of(rec) * 0.45, 0.0)
 				for _i in 5:
@@ -249,6 +266,8 @@ func _run() -> void:
 	lv._ensure_gear()
 	lv.valley_gear.lend_practice_arms("Ser Aldric")
 	await _both(4)
+	_ready_him(lv)
+	await _both(60)
 	var foes: Array[String] = []
 	for t: Dictionary in lv.combat_encounters._all_targets():
 		if String(t.get("kind", "")) in (["dummy", "duelist", "stag"] if OS.get_environment("EF_STAGS") == "" else ["dummy", "duelist", "bandit", "wolf"]) or bool(t.get("friendly", false)) or not bool(t.get("alive", false)):

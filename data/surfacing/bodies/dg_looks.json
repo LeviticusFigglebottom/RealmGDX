@@ -1,0 +1,9 @@
+{
+ "doc": "Pictures by rule, not by hand: where the studio's camera stands in a grown body and what it looks at. `from` and `to`: a hook of the body by its name (`#n`: the n-th of that name) with metres added (x, y, z of the body; `mirror`: x counts toward the side the hook lies on). Read by game/world/pois/bodies/dg/tests/look_dg_bodies.gd until the common studio reads a `look` itself.",
+ "looks": {
+  "cliff_dwellings": [
+   {"name": "terrace", "from": "way#1", "add": [0.0, 1.65, 0.0], "to": "act:view", "to_add": [0.0, 0.2, -0.5], "fov": 75.0},
+   {"name": "room", "from": "inside", "add": [-0.7, 1.55, -1.0], "to": "inside", "to_add": [0.35, 1.1, 1.6], "mirror": true, "fov": 80.0}
+  ]
+ }
+}

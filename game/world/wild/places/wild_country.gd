@@ -46,6 +46,8 @@ class CountryTerrain extends WildPlaces.Terrain:
 		return []
 	func towns() -> Array:                       # [{pos: Vector2, radius: float, hub: bool}]
 		return []
+	func tilled() -> Array:                      # [PackedVector2Array] the ground of the places made of quarters, with their fields
+		return []
 	func keep_outs() -> Array:                   # [{pos, kind, id, gate, lane: Vector2 (a farmstead's gateway, its track's end on the lane)}]
 		return []
 	func stands() -> Array[Vector3]:             # (x, z, radius) of what is built out here: a ring of stones, a watchtower, a barrow's mouth
@@ -95,7 +97,9 @@ class RegionTerrain extends CountryTerrain:
 	func river_edge(x: float, z: float) -> float:
 		return (d.call(&"_query_river_info", x, z) as Vector2).x
 	func building_clear(x: float, z: float) -> bool:
-		return bool((d.call(&"sample_biome", x, z) as Dictionary).get("building_clear", true))
+		return (d as RegionDesign).pad_weight(x, z) < 0.5
+	func grounds(xs: PackedFloat64Array, zs: PackedFloat64Array) -> PackedFloat64Array:
+		return (d as RegionDesign).sample_heights(xs, zs)
 	func taken(mid: Vector2, half: Vector2, yaw: float) -> bool:
 		var box := PoiBody.corners(mid, half, yaw)
 		var far := half.length() + 90.0
@@ -133,6 +137,20 @@ class RegionTerrain extends CountryTerrain:
 		if _towns.is_empty():
 			_towns = _all_towns()
 		return _towns
+	var _tilled: Array = []
+	func tilled() -> Array:
+		if _tilled.is_empty() and d is RegionDesign:
+			for rec: Dictionary in (d as RegionDesign).settlement_recs:
+				for q: Dictionary in rec.get("quarters", []):
+					var all := (q["edge"] as PackedVector2Array).duplicate()
+					for ac: Dictionary in (q["space"] as Dictionary)["acres"]:
+						var h: Vector2 = ac["half"]
+						var along := (ac["dir"] as Vector2) * h.y
+						var across := (ac["dir"] as Vector2).orthogonal() * h.x
+						for c: Vector2 in [along + across, along - across, -along + across, -along - across]:
+							all.append((ac["pos"] as Vector2) + c)
+					_tilled.append_array(Geometry2D.offset_polygon(Geometry2D.convex_hull(all), 6.0))
+		return _tilled
 	func keep_outs() -> Array:
 		if _keep.is_empty():
 			_keep = _all_keep_outs()
@@ -313,6 +331,8 @@ func deck_of(biome: String) -> Array:
 		var row: Dictionary = row_v
 		var poi := String(row.get("poi", ""))
 		var e: Dictionary = wp.places.get(poi, {})
+		if first and row.has("since"):               # a kind this land has offered only since: not in the first country
+			continue
 		if e.is_empty() or String(e.get("template", "")) in skip or _known.has(poi) or (has_mouth(poi) and not first):
 			continue
 		by[poi] = float(by.get(poi, 0.0)) + float(row.get("weight", 1.0))
@@ -409,10 +429,14 @@ static func _apart(p: Vector2, m: float, out: Array) -> bool:
 	return not out.any(func(o: Dictionary) -> bool: return Vector2((o["pos"] as Vector3).x - p.x, (o["pos"] as Vector3).z - p.y).length() < m)
 
 
+func _deck_at(b: String) -> Array:
+	return deck_of(b if b != "" else String(_r("default_biome", "temperate_meadow")))
+
+
 ## The kind for a spot: drawn by weight from the biome's deck, the first that is not too near its own kind.
 func _pick(world_seed: int, t: CountryTerrain, at: Vector2, out: Array, key: int, tries := 6, land := "") -> String:
 	var b := t.biome(at.x, at.y) if land == "" else land
-	var deck := deck_of(b if b != "" else String(_r("default_biome", "temperate_meadow")))
+	var deck := _deck_at(b)
 	if deck.is_empty():
 		deck = deck_of(String(_r("default_biome", "temperate_meadow")))
 	for n in tries:
@@ -432,7 +456,7 @@ func _pick(world_seed: int, t: CountryTerrain, at: Vector2, out: Array, key: int
 ## A kind of the land's deck that finds its own ground near `at`, laid and added to `out`. The reach is the kind's own.
 func _settle(world_seed: int, t: CountryTerrain, at: Vector2, out: Array, key: int, how: String, extra := {}) -> bool:
 	var b := t.biome(at.x, at.y)
-	var deck := deck_of(b if b != "" else String(_r("default_biome", "temperate_meadow")))
+	var deck := _deck_at(b)
 	for n in DRAWS:
 		if deck.is_empty():
 			return false

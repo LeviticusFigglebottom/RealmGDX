@@ -67,6 +67,8 @@ func _run() -> void:
 	root.size = Vector2i(1600, 900)
 	tmp = OS.get_user_data_dir().path_join("controls_remap_journey")
 	DirAccess.make_dir_recursive_absolute(tmp)
+	for f: String in ["bindings_0.cfg", "prefs_0.cfg"]:          # what an earlier run here has saved: every key already moved, no clash left
+		DirAccess.remove_absolute(tmp.path_join("remap_prefs").path_join(f))
 	launcher = FD.make_launcher(self, tmp, "remap")
 	prefs_dir = tmp.path_join("remap_prefs")
 	await u.frames(6)
@@ -351,6 +353,7 @@ func _talk() -> void:
 		var y := float(v.world.landscape.ground_y_at(at.x, at.z)) + 0.1
 		v.world.teleport_player(v.player_actor, Vector3(at.x, y, at.z))
 		v.player_actor.face_yaw = atan2(a.pos.x - at.x, a.pos.z - at.z)
+		v.player_ctrl.cam_yaw = v.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 		await u.physics(2)
 		await u.tap("KEY_E", 1, 4)
 		old_opened = old_opened or talk.is_open() or orch.is_any_modal_open()

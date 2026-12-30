@@ -58,6 +58,9 @@ and of `towns/fair.json` (the season's fair, TownFair), when the folder has one:
     F05 no entry, a prize that is not bounded (sum 1..60, fame 1..6), or a skill that is no weapon skill
     F06 words: a game, mark, move, habit or wind without its words; a prop that is no model
 
+and of `lands/quarters.json` (what a quarter of a place is made of), when the theme has one: Q01 to Q06, see validate_quarters; Q07: a small village serves every need, see validate_small_place
+and of `towns/fronts.json` (signs and counters before the doors, TownFronts), when the folder has one: T01 to T03, see validate_fronts
+and of `towns/prides.json` (what a country town is proud of, TownPride), when the folder has one: H01 to H07, see validate_prides
 and of `towns/board.json` (a country square's notice board, TownBoard), when the folder has one:
     B01 a thing to look for with no name, or found by neither a duty of duties.json nor known kinds
     B02 a crisis of crisis_order with no line; a word the code asks for that is missing
@@ -96,8 +99,9 @@ THEME = ROOT / "data" / "themes" / "fantasy" / "towns"
 STRUCTURES = ROOT / "data" / "structures" / "_index.json"
 SETTLEMENT_RULES = ROOT / "data" / "world" / "settlement_rules.json"
 
+SKILLS = {p.stem for p in (ROOT / "data" / "progression" / "skill_trees").glob("*.json")} - {"rules", "bots"}
 EFFECT_KEYS = {"coin", "good", "eat", "drink", "sleep", "cure", "buff", "friend", "fame", "standing", "law", "rumour",
-               "toast", "steal", "till_take", "debt", "tire", "keep", "heal", "bless", "handler"}
+               "toast", "steal", "till_take", "debt", "tire", "keep", "heal", "bless", "handler", "skill"}
 TOP_REQ = ("kinds_order", "tiers", "words", "friend", "restock", "crisis_order")
 KIND_REQ = ("types", "tier_min", "words", "staff", "hours", "stock", "acts", "wealth", "crisis")
 
@@ -248,6 +252,8 @@ def _check_effects(kid: str, aid: str, lst) -> list[str]:
         k = next(iter(e))
         if k not in EFFECT_KEYS:
             out.append(f"C04 {kid}: act {aid} uses unknown effect {k}")
+        if k == "skill" and not (isinstance(e[k], list) and len(e[k]) == 2 and e[k][0] in SKILLS and 0 < float(e[k][1]) <= 900):
+            out.append(f"C04 {kid}: act {aid} teaches no skill of the skill trees, or more than a lesson")
     return out
 
 
@@ -692,6 +698,183 @@ def validate_board(d: dict, top: dict, duties: set[str], asked: set[str]) -> lis
     return out
 
 
+def signed_houses(path: Path = ROOT / "game/world/structures/culture_halls.gd") -> set[str]:
+    """The forms of CultureHalls that draw a sign over the street (their `board`)."""
+    out: set[str] = set()
+    for part in re.split(r"^func _", path.read_text(encoding="utf-8"), flags=re.M)[1:]:
+        name, body = part.split("(", 1)
+        if re.search(r"^\t+(_sign\(|_hung_sign\(|board = )", body, re.M) and not name.endswith("sign"):
+            out.add(name)
+    return out
+
+
+def validate_fronts(d: dict, kinds: dict, models: set[str]) -> list[str]:
+    """T01 a kind that is none, T02 a thing that is no model, T03 a trade that may live in a home and has nothing before its door,
+    T04 a house said to hang its own sign that draws none, or one that draws one and is not said to."""
+    out = [f"T01 {k}" for k in list(d.get("kinds", {})) + d.get("poor_for", []) if k not in kinds]
+    out += [f"T02 {k}: {m}" for k, r in d.get("kinds", {}).items() for m in r.values() if m not in models]
+    if d.get("poor") not in models:
+        out.append(f"T02 poor: {d.get('poor')}")
+    drawn = signed_houses()
+    said = {m for v in d.get("own_sign", {}).values() for m in v}
+    out += [f"T04 {m}" for m in sorted(said ^ drawn)] + [f"T01 {k}" for k in d.get("own_sign", {}) if k not in kinds]
+    top = json.loads((THEME / "town_life.json").read_text(encoding="utf-8"))
+    at_home = [k for k, v in kinds.items() if v.get("frontage", True) and k not in top.get("own_house_kinds", [])]
+    speaks = {"temple", "courthouse", "gaol", "guard_tower", "noble_house"}
+    return out + [f"T03 {k}" for k in at_home if k not in speaks and not d.get("kinds", {}).get(k, {}).get("sign") and not d.get("kinds", {}).get(k, {}).get("front")]
+
+
+PLAIN = {"cottage", "farmstead", "barn", "croft", "townhouse", "common_oven", "wash_house"}       # the planner's own houses, no builder's
+QUARTER_SIZES = {"hamlet", "village", "town", "city", "seat"}
+
+
+def quarter_types(q: dict) -> set[str]:
+    return {t for r in q.get("must", []) for t in r} | set(q.get("may", [])) | set(q.get("may+", [])) | {t for v in q.get("wealth", {}).values() for t in v}
+
+
+def validate_quarters(d: dict, kinds: dict, types: set[str]) -> list[str]:
+    """Q01 a type nobody raises, Q02 a house of a quarter none of its businesses lives in, Q03 a business in no quarter, or in one without its own house,
+    Q04 no common thing, purpose, place or sight, Q05 sizes, niches and peoples that name no quarter, Q06 a must that is also a never, Q08 a people whose quarters' gate nobody draws,
+    Q09 a thing of the middle, on a jetty or across the way that nobody draws."""
+    out: list[str] = []
+    qs = d.get("quarters", {})
+    raised = types | PLAIN | {"boat_longhouse"}
+    kept = {k: set(v.get("types", [])) for k, v in kinds.items()}
+    for qid, q in qs.items():
+        ts = quarter_types(q)
+        out += [f"Q01 {qid}: {t}" for t in sorted(ts - raised)]
+        out += [f"Q02 {qid}: nobody keeps the {t}" for t in sorted(ts - PLAIN) if not any(t in kept.get(k, ()) for k in q.get("kinds", []))]
+        out += [f"Q03 {qid}: {k}" for k in q.get("kinds", []) if k not in kinds or (not kinds[k].get("frontage", True) and not kept[k] & ts)]
+        if not q.get("common") or not all(q.get(x) for x in ("label", "purpose", "where", "seen")) or not 0 <= q.get("homes", -1) <= 1 or not q.get("sizes") or set(q["sizes"]) - QUARTER_SIZES:
+            out.append(f"Q04 {qid}")
+        if "jetty" in q and (not all(q["jetty"].get(x) for x in ("head", "along", "land")) or not 0.8 <= q["jetty"].get("free_m", 0) <= 2.0):
+            out.append(f"Q04 {qid}: its jetty")
+        if ts & set(q.get("never", [])):
+            out.append(f"Q06 {qid}: {sorted(ts & set(q['never']))}")
+    out += [f"Q03 {k} is in no quarter" for k in sorted(set(kinds) - {k for q in qs.values() for k in q.get("kinds", [])})]
+    for size in QUARTER_SIZES - set(d.get("sizes", {})):
+        out.append(f"Q05 no size {size}")
+    for size, r in d.get("sizes", {}).items():
+        out += [f"Q01 {size}: {t}" for row in r.get("must", []) for t in row if t not in raised]
+        out += [f"Q05 {size}: outlying {k}" for k in r.get("outlying_from", []) if k != "niche" and k not in qs]
+        if ("outlying" in r) != ("outlying_houses" in r) or ("outlying" in r and not 0 <= r["outlying"][0] <= r["outlying"][1]):
+            out.append(f"Q05 {size}: its outlying hamlets")
+    named = [x for s in d.get("sizes", {}).values() for x in s.get("always", []) + s.get("some", [])] + [x for v in d.get("niches", {}).values() for x in v] + [x for p in d.get("peoples", {}).values() for x in p]
+    out += [f"Q05 {x}" for x in sorted(set(named) - set(qs))]
+    for pid, p in d.get("peoples", {}).items():
+        if "clan" not in p:
+            out.append(f"Q05 {pid} has no quarter of its own")
+        for qid, q in p.items():
+            out += [f"Q01 {pid} {qid}: {t}" for t in sorted(quarter_types(q) - raised)]
+            out += [f"Q02 {pid} {qid}: nobody keeps the {t}" for t in sorted(quarter_types(q) - PLAIN) if not any(t in v for v in kept.values())]
+    pens = "".join((ROOT / "game/world" / f).read_text(encoding="utf-8") for f in ("grammar/voxel_craft.gd", "settlement/dress/dress_props.gd", "structures/culture_forms.gd"))
+    things = set(re.findall(r'&?"([a-z_]+)"\s*:', pens))
+    for qid, q in [*qs.items(), *((f"{pid} {k}", v) for pid, p in d.get("peoples", {}).items() for k, v in p.items())]:
+        named2 = q.get("common", []) + [t for k in ("head", "along", "land") for t in q.get("jetty", {}).get(k, [])] + [q[k] for k in ("across", "gate") if isinstance(q.get(k), str)]
+        out += [f"Q09 {qid}: nobody draws a {t}" for t in named2 if t not in things | raised]
+    drawn = set(re.findall(r"^func _(\w+)\(", (ROOT / "game/world/structures/culture_halls.gd").read_text(encoding="utf-8"), re.M))
+    out += [f"Q08 {pid} has no gate that is drawn: {d.get('gates', {}).get(pid)}" for pid in d.get("peoples", {}) if d.get("gates", {}).get(pid) not in drawn]
+    return out
+
+
+SMALL_PLACE = {"general_shop", "inn", "town_hall"}      # all that a village laid in quarters is sure to have (quarters.json, the lead's word)
+
+
+def validate_small_place(duties: dict, matters: dict) -> list[str]:
+    """Q07 a service or a town's matter that no house of a small village would take: it needs a smith, a healer or a stable the place may lack."""
+    return [f"Q07 service {r['id']}: {r['kinds']}" for r in duties.get("duties", []) if not SMALL_PLACE & set(r.get("kinds", []))] \
+        + [f"Q07 matter {m['id']}: {m.get('step', {}).get('at')}" for m in matters.get("matters", []) if not SMALL_PLACE & set(m.get("step", {}).get("at", []))]
+
+
+def wild_kinds(root: Path = ROOT) -> set[str]:
+    return set(json.loads((root / "data/surfacing/wild_places.json").read_text(encoding="utf-8"))["places"])
+
+
+def hamlet_matters(towns: Path) -> set[str]:
+    p = towns.parent / "hamlets" / "matters.json"
+    return {m["id"] for m in json.loads(p.read_text(encoding="utf-8"))["matters"]} if p.exists() else set()
+
+
+def sound_cues(root: Path = ROOT) -> set[str]:
+    """Every cue of the sound catalogues, its takes (`_1`, `_2`) folded into one name."""
+    out = set()
+    for f in sorted((root / "game/audio").glob("*sounds.json")):
+        for x in json.loads(f.read_text(encoding="utf-8"))["sounds"]:
+            out |= {x["name"], re.sub(r"_\d+$", "", x["name"])}
+    return out
+
+
+PRIDE_SORTS = {"trade": 5, "dish": 3, "house": 3, "saint": 3, "quarrel": 3, "beast": 3}
+PRIDE_TOKENS = {"known": set(), "say": {"town"}, "near": {"near"}, "wild": {"wild"}, "act": {"town", "neighbour", "keeper", "house"}, "body": {"town", "neighbour", "keeper", "house"}}
+
+
+def validate_prides(d: dict, top: dict, kinds: dict, poi: set[str], matters: set[str], models: set[str], cues: set[str]) -> list[str]:
+    """H01 ids and sorts, H02 needs and hosts, H03 the thing, H04 the acts, H05 what is said, H06 the place outside, H07 matters and tokens."""
+    out: list[str] = []
+    ps, seen = d.get("prides", []), set()
+    order = set(top.get("kinds_order", []))
+    for sort, least in PRIDE_SORTS.items():
+        if sum(p.get("sort") == sort for p in ps) < least:
+            out.append(f"H01 fewer than {least} of {sort}")
+    if sum(not p.get("needs") for p in ps) < 6:
+        out.append("H01 fewer than six that any town may have")
+    lines: dict[str, str] = {}
+
+    def text(pid: str, kind: str, t: str) -> None:
+        bad = set(re.findall(r"{(\w+)}", t or "")) - PRIDE_TOKENS[kind]
+        if not t or bad:
+            out.append(f"H07 {pid}: {kind} '{(t or '')[:40]}' {sorted(bad)}")
+
+    for p in ps:
+        pid = p.get("id", "?")
+        if pid in seen or p.get("sort") not in PRIDE_SORTS:
+            out.append(f"H01 {pid}: twice, or sort {p.get('sort')}")
+        seen.add(pid)
+        nd = p.get("needs", {})
+        named = set(nd.get("kinds", [])) | set(nd.get("not_kinds", [])) | set(p.get("host", []))
+        if set(nd) - {"trades", "families", "facts", "kinds", "not_kinds", "neighbour"} or named - order or not {"tavern", "inn"} & set(p.get("host", [])):
+            out.append(f"H02 {pid}: needs {sorted(nd)}, kinds {sorted(named - order)}, or no inn to look after it")
+        th = p.get("thing", {})
+        if th.get("model") not in models or not 0.3 <= th.get("half", 0) <= 3.2 or "[@interact]" not in th.get("prompt", "") or not th.get("title"):
+            out.append(f"H03 {pid}: {th.get('model')}")
+        if p.get("sound") and p["sound"][0] not in cues:
+            out.append(f"H03 {pid}: no sound {p['sound'][0]}")
+        text(pid, "body", th.get("body", ""))
+        text(pid, "known", p.get("known", ""))
+        acts = p.get("acts", [])
+        ids = {a.get("id") for a in acts}
+        if not acts or ids != set(p.get("after", {})) or (p.get("sort") == "quarrel" and len(acts) < 2):
+            out.append(f"H04 {pid}: acts {sorted(ids)}, after {sorted(p.get('after', {}))}")
+        for a in acts:
+            out += [f"H04 {x}" for x in _check_act(pid, a) + _check_time(pid, a, False)]
+            if not a.get("once_per_day") or not set(a.get("or", [])) <= ids or (len(acts) > 1 and not a.get("or")):
+                out.append(f"H04 {pid}: {a.get('id')} is not once a day, or its other side is missing")
+            c = a.get("chance", {})
+            for t in [a.get("label"), a.get("hint")] + ([c.get("win_text"), c.get("lose_text")] if c else [a.get("text")]):
+                text(pid, "act", t)
+        for t in p.get("after", {}).values():
+            text(pid, "body", t)
+        if len(p.get("say", [])) < 3 or len(p.get("near", [])) < 2 or {b for x in p.get("say", []) for b in x.get("who", ["child", "adult", "elder"])} < {"child", "adult", "elder"}:
+            out.append(f"H05 {pid}: too little is said of it, or not by every age")
+        for kind, ts in (("say", [x["t"] for x in p.get("say", [])]), ("near", p.get("near", []))):
+            for t in ts:
+                text(pid, kind, t)
+                if t in lines:
+                    out.append(f"H05 {pid}: '{t[:40]}' is {lines[t]}'s")
+                lines[t] = pid
+        if not all("{near}" in t for t in p.get("near", [])):
+            out.append(f"H05 {pid}: a neighbour does not say of whom")
+        w = p.get("wild", {})
+        if not w or not set(w.get("poi", [])) <= poi or not w.get("poi"):
+            out.append(f"H06 {pid}: {sorted(set(w.get('poi', [])) - poi)}")
+        else:
+            text(pid, "wild", w.get("t", ""))
+            text(pid, "say", w.get("there", ""))
+    if set(d.get("matters", {})) != matters:
+        out.append(f"H07 matters {sorted(set(d.get('matters', {})) ^ matters)}")
+    return out
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--check", action="store_true")
@@ -732,6 +915,17 @@ def main(argv=None) -> int:
         asked = set(re.findall(r'word\("([a-z_]+)"', code)) | set(re.findall(r'if [^"\n]* else "([a-z_]+)"', code)) | {"cheap", "dear", "carry", "bring"}
         found += validate_board(json.loads(dp.read_text(encoding="utf-8")), top,
                                 {r["id"] for r in json.loads((root / "duties.json").read_text(encoding="utf-8"))["duties"]}, asked)
+    qp = root / "fronts.json"
+    if qp.exists():
+        found += validate_fronts(json.loads(qp.read_text(encoding="utf-8")), kinds, prop_models())
+    zp = root.parent / "lands" / "quarters.json"
+    if zp.exists():
+        found += validate_quarters(json.loads(zp.read_text(encoding="utf-8")), kinds, structure_types() | {"exchange"})
+        if (root / "duties.json").exists() and (root / "matters.json").exists():
+            found += validate_small_place(*(json.loads((root / f).read_text(encoding="utf-8")) for f in ("duties.json", "matters.json")))
+    rp = root / "prides.json"
+    if rp.exists():
+        found += validate_prides(json.loads(rp.read_text(encoding="utf-8")), top, kinds, wild_kinds(), hamlet_matters(root), prop_models(), sound_cues())
     hp = root / "council_hall.json"
     if hp.exists():
         found += validate_hall(json.loads(hp.read_text(encoding="utf-8")), council_motions(), hall_words_asked(HALL_CODE.read_text(encoding="utf-8")))

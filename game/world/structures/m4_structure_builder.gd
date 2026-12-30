@@ -514,11 +514,12 @@ static func _compute_world_hash(vol: VoxelVolume, origin: Vector3i, lot: Vector3
 
 ## 6-connected overrides for the 4 BedroomKit/DungeonKit props tuned by M4 structures,
 ## keeping canonical game/world/{bedroom_kit,dungeon_kit}.gd untouched.
-class _M4Kit extends BedroomKit:
+class _M4Kit extends PieceKit:
 	func _init(host_in: InteriorHost) -> void:
 		super(host_in)
 
 	func cat(c: Vector3i, coat := &"fur") -> void:
+		(b as InteriorHost).open(&"cat")
 		for y in range(0, 5):
 			for dz in range(-5, 6):
 				for dx in range(-7, 8):
@@ -545,8 +546,10 @@ class _M4Kit extends BedroomKit:
 			var tz := int(sin(a) * 4.5) + 2
 			b.put(c.x + tx, c.y, c.z + tz, coat, 2 if k < 11 else 0)
 			b.put(c.x + tx, c.y, c.z + tz - 1, coat, 2)
+		(b as InteriorHost).close()
 
 	func table(o: Vector3i, len: int, width: int, top_h: int) -> void:
+		(b as InteriorHost).open(&"table")
 		for i in len:
 			for j in width:
 				var edge := i == 0 or i == len - 1 or j == 0 or j == width - 1
@@ -560,8 +563,10 @@ class _M4Kit extends BedroomKit:
 						b.put(o.x + i + 1, o.y + k, o.z + j, &"dtimber", 1)
 		for i in range(3, len - 3):
 			b.put(o.x + i, o.y + 4, o.z + width / 2, &"dtimber", 2)
+		(b as InteriorHost).close()
 
 	func washstand(o: Vector3i, a: Vector3i, d: Vector3i) -> void:
+		(b as InteriorHost).open(&"washstand")
 		for i in 12:
 			for j in 8:
 				vox(o, a, d, i, j, 12, &"dplank", 1 if i == 0 or j == 0 else 2)
@@ -591,8 +596,10 @@ class _M4Kit extends BedroomKit:
 				vox(o, a, d, -1, j, k, &"linen", 0 if posmod(j, 3) else 1)
 		vox(o, a, d, 3, 3, 5, &"wax", 1)
 		vox(o, a, d, 4, 3, 5, &"wax", 1)
+		(b as InteriorHost).close()
 
 	func chest(o: Vector3i, a: Vector3i, d: Vector3i, open_loot: bool) -> void:
+		(b as InteriorHost).open(&"chest")
 		var w := 14
 		var dep := 9
 		for i in w:
@@ -623,6 +630,7 @@ class _M4Kit extends BedroomKit:
 					vox(o, a, d, i, j, 8, &"dplank", 2)
 					vox(o, a, d, i, j, 9, &"dplank", 3 if j > 1 and j < dep - 2 else 2)
 		vox(o, a, d, w / 2, -1, 6, &"brass", 1)
+		(b as InteriorHost).close()
 
 
 ## M4 shell builder subclassing canonical CottageBuilder without modifying game/world/cottage_builder.gd.
@@ -1327,6 +1335,7 @@ class _BuildState:
 		lot = ls
 		mats = pr.materials
 		host = InteriorHost.new(v, M4BiomeData.aliased_palette(p))
+		host.pieces = pl.get("pieces")
 		kit = _M4Kit.new(host)
 		door_world_pos = o + Vector3i(ls.x / 2, 0, ls.z - 6)
 
@@ -1344,6 +1353,8 @@ class _BuildState:
 		var sz := vol.get_size()
 		if p.x < 0 or p.y < 0 or p.z < 0 or p.x >= sz.x or p.y >= sz.y or p.z >= sz.z:
 			return
+		if is_instance_valid(host.pieces):
+			host.pieces.note(p, vol.get_voxel(p.x, p.y, p.z), id)
 		vol.set_voxel(p.x, p.y, p.z, id)
 
 	func put_g(lx: int, ly: int, lz: int, group: StringName, idx := -1) -> void:
@@ -1701,6 +1712,7 @@ static func _build_boxed_stair(st: _BuildState, cb: CottageBuilder, foot_x: int,
 
 ## Solid 6-connected wooden counter/workbench (w along X, d along Z, top at y = top_h - 1).
 static func _counter(st: _BuildState, world_o: Vector3i, w: int, d: int, top_h := 12) -> void:
+	st.host.open(&"_counter")
 	var tg: StringName = st.mats.timber
 	var pg: StringName = st.mats.plank
 	for y in range(0, top_h):
@@ -1712,10 +1724,12 @@ static func _counter(st: _BuildState, world_o: Vector3i, w: int, d: int, top_h :
 					var grp := pg if (y == top_h - 1 and not (dx == 0 or dx == w - 1 or dz == 0 or dz == d - 1)) else tg
 					var p := world_o + Vector3i(dx, y, dz)
 					st.put_w(p, st.pal.pick(grp, p.x, p.y, p.z))
+	st.host.close()
 
 
 ## Solid 6-connected grounded tall wooden wall shelf unit (4 shelves, stocked with DungeonKit items!).
 static func _stocked_shelf(st: _BuildState, world_o: Vector3i, a: Vector3i, d: Vector3i, w: int, h: int, seed: int, items: Array) -> void:
+	st.host.open(&"_stocked_shelf")
 	var tg: StringName = st.mats.timber
 	var pg: StringName = st.mats.plank
 	var dep := 6
@@ -1743,6 +1757,7 @@ static func _stocked_shelf(st: _BuildState, world_o: Vector3i, a: Vector3i, d: V
 				iw = st.kit.item(kind, world_o + a * cur + d * 1 + Vector3i(0, sy, 0), a, d, seed + tier_idx * 17 + k)
 			cur += maxi(iw + 1, 4)
 			k += 1
+	st.host.close()
 
 
 ## Fixed-width row of standing books (guaranteed exact width `n`, zero overhang!).
@@ -1888,6 +1903,7 @@ static func _street_lantern_post(st: _BuildState, lx: int, ly: int, lz: int, arm
 
 ## Woven rug on a floor (replaces floor surface voxels at y - 1, zero obstacle!).
 static func _rug(st: _BuildState, x0: int, y_floor: int, z0: int, w: int, d: int, primary := 0, border := 2) -> void:
+	st.host.open(&"_rug")
 	var rg: Array = st.pal.groups[&"rug"]
 	for dz in range(0, d):
 		for dx in range(0, w):
@@ -1895,14 +1911,17 @@ static func _rug(st: _BuildState, x0: int, y_floor: int, z0: int, w: int, d: int
 			var pat := posmod(dx + dz, 4) == 0 and dx > 1 and dx < w - 2 and dz > 1 and dz < d - 2
 			var idx := border if edge else (1 if pat else primary)
 			st.put_w(Vector3i(x0 + dx, y_floor - 1, z0 + dz), rg[idx % rg.size()])
+	st.host.close()
 
 
 ## Simple grounded stone fireplace inglenook against west or north interior wall (6-connected, zero floaters).
 static func _interior_hearth(st: _BuildState, wx: int, g_y: int, wz: int, facing: Vector3i, top_h := 34, half_w := 6) -> void:
+	st.host.open(&"_interior_hearth")
 	var sg: StringName = st.mats.hearth_stone
 	var tg: StringName = st.mats.timber
 	var r := Vector3i(facing.z, 0, -facing.x)
 	var lp := func(lx: int, ly: int, lz: int) -> Vector3i:
+		st.host.close()
 		return Vector3i(wx, g_y, wz) + r * lx + Vector3i(0, ly, 0) + facing * lz
 	for y in range(-1, top_h):
 		for lz in range(0, 6):
@@ -1930,6 +1949,7 @@ static func _interior_hearth(st: _BuildState, wx: int, g_y: int, wz: int, facing
 			for dx in range(-1, 2):
 				st.put_w(lp.call(dx, y, 3 + dz), st.pal.groups[&"iron"][1 if y == 7 else 0])
 	st.add_light(Vector3(lp.call(0, 6, 4)), &"FIRE", 1.75, 6.5)
+	st.host.close()
 
 
 ## Stacked wood/lumber pile (strictly grounded on skids, 6-connected).
@@ -2534,10 +2554,11 @@ static func _build_trading_post(st: _BuildState) -> void:
 	_build_boxed_stair(st, cb, cb.x0 + 16, cb.z0 + 2, 1)
 
 	var cnt_o := Vector3i(cb.x1 - 28, g_y, cb.z0 + 20)
-	_counter(st, cnt_o, 10, 18, 12)
+	var cnt_d := 11 if int(st.plan.get("rooms", 0)) >= 1 else 18       # a metre round its end, for who sells behind it
+	_counter(st, cnt_o, 10, cnt_d, 12)
 	_scales6(st, cnt_o + Vector3i(2, 12, 1), Vector3i(1, 0, 0), Vector3i(0, 0, 1))
 	_open_ledger(st, cnt_o + Vector3i(1, 12, 6), Vector3i(0, 0, 1), Vector3i(1, 0, 0))
-	st.kit.candle(cnt_o + Vector3i(8, 12, 14), 3)
+	st.kit.candle(cnt_o + Vector3i(8, 12, cnt_d - 4), 3)
 
 	_stocked_shelf(st, Vector3i(cb.x1 - 6, g_y, cb.z0 + 20), Vector3i(0, 0, 1), Vector3i(1, 0, 0), 20, 28, int(st.plan.seed),
 			[&"bottle", &"jar", &"scrolls", &"box", &"clock", &"skull_candle"])
@@ -2636,16 +2657,11 @@ static func _build_tavern(st: _BuildState) -> void:
 	st.kit.table(tbl1, 16, 10, 13)
 	st.kit.bench(tbl1 + Vector3i(2, 0, -4), 12)
 	st.kit.bench(tbl1 + Vector3i(2, 0, 11), 12)
-	st.kit.plate(tbl1 + Vector3i(4, 13, 5), &"meat", 7)
-	st.kit.mug(tbl1 + Vector3i(10, 13, 4), true)
-	st.kit.candle(tbl1 + Vector3i(13, 13, 6), 3)
 
 	var tbl2 := Vector3i(cb.x0 + 58, g_y, cb.z1 - 14) if walk_in else Vector3i(cb.x0 + 52, g_y, cb.z1 - 14)   # its stool stood at the door lane's edge
 	st.kit.table(tbl2, 13, 9, 13)
 	st.kit.stool(tbl2 + Vector3i(-4, 0, 3))
 	st.kit.stool(tbl2 + Vector3i(14, 0, 3))
-	st.kit.plate(tbl2 + Vector3i(4, 13, 4), &"bread", 9)
-	st.kit.mug(tbl2 + Vector3i(9, 13, 5), true)
 
 	var chr_o := Vector3i(cb.x0 + 5, g_y, cb.z1 - 12)
 	_counter(st, chr_o, 15, 9, 12)
@@ -2760,10 +2776,11 @@ static func _build_chapel(st: _BuildState) -> void:
 	var dais_x := cb.x1 - 24
 	_rug(st, cb.x0 + 14, g_y, zc - 4, dais_x - (cb.x0 + 14), 9, 0, 2)
 
+	var aisle := 4 if int(st.plan.get("rooms", 0)) >= 1 else 0            # a metre and a half between the pews
 	for px: int in [cb.x0 + 36, cb.x0 + 47]:
-		for z in range(cb.z0 + 4, zc - 8):
+		for z in range(cb.z0 + 4, zc - 8 - aisle):
 			for y in range(0, 14):
-				if y <= 7 and (z == cb.z0 + 4 or z == zc - 9):
+				if y <= 7 and (z == cb.z0 + 4 or z == zc - 9 - aisle):
 					for dx in 4:
 						st.put_w(Vector3i(px + dx, g_y + y, z), st.pal.groups[st.mats.timber][0])
 				if y == 7:
@@ -2771,9 +2788,9 @@ static func _build_chapel(st: _BuildState) -> void:
 						st.put_w(Vector3i(px + dx, g_y + 7, z), st.pal.second(st.mats.plank))
 				if y >= 7:
 					st.put_w(Vector3i(px, g_y + y, z), st.pal.second(st.mats.timber))
-		for z in range(zc + 9, cb.z1 - 4):
+		for z in range(zc + 9 + aisle, cb.z1 - 4):
 			for y in range(0, 14):
-				if y <= 7 and (z == zc + 9 or z == cb.z1 - 5):
+				if y <= 7 and (z == zc + 9 + aisle or z == cb.z1 - 5):
 					for dx in 4:
 						st.put_w(Vector3i(px + dx, g_y + y, z), st.pal.groups[st.mats.timber][0])
 				if y == 7:

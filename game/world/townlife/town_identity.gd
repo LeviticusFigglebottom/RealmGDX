@@ -30,11 +30,13 @@ static func fill(t: String, vars: Dictionary) -> String:
 
 
 ## Decorates the planned towns in place: town["identity"] = {headline, mark2, specialty, host} for each generated town,
-## and the host business's `local_acts` = [the specialty's act]. Returns {sid: identity}.
-static func decorate(towns: Array) -> Dictionary:
+## and the host business's `local_acts` = [the specialty's act]. Returns {sid: identity}. A town with a pride (TownPride, towns/prides.json)
+## is known for that, and the things done only there are the pride's; the marks and specialties are for the towns left over.
+static func decorate(towns: Array, seed := 1, kept: Dictionary = {}) -> Dictionary:
 	var out: Dictionary = {}
 	var used_marks: Dictionary = {}
 	var used_specs: Dictionary = {}
+	var prides := TownPride.assign(towns, seed, kept)
 	for e_v: Variant in towns:
 		var e: Dictionary = e_v
 		var town: Dictionary = e["town"]
@@ -42,8 +44,9 @@ static func decorate(towns: Array) -> Dictionary:
 			continue
 		var bs: Array = e["businesses"]
 		var marks := marks_of(town, bs)
-		var head: Array = []
-		for m: Array in marks:
+		var pride: Dictionary = prides.get(String(town["sid"]), {})
+		var head: Array = ["pride", pride["id"], pride["known"]] if not pride.is_empty() else []
+		for m: Array in marks if head.is_empty() else []:
 			if not used_marks.has(String(m[2])):
 				head = m
 				break
@@ -51,13 +54,17 @@ static func decorate(towns: Array) -> Dictionary:
 			head = marks[0]
 		var second: Array = []
 		for m2: Array in marks:
+			if pride.get("sort", "") == m2[0]:          # "its smoked fish, and its catch" is one thing said twice
+				continue
 			if not head.is_empty() and String(m2[0]) != String(head[0]) and String(m2[2]) != String(head[2]):
 				second = m2
 				break
 		if not head.is_empty():
 			used_marks[String(head[2])] = true
-		var spec := _specialty(town, used_specs)
+		var spec := _specialty(town, used_specs) if pride.is_empty() else {"id": pride["id"], "host": pride["host"], "act": (pride["acts"] as Array)[0]}
 		var host: Dictionary = {}
+		var label := String((spec.get("act", {}) as Dictionary).get("label", ""))
+		var nb := neighbours(town, towns, 1)
 		if not spec.is_empty():
 			used_specs[String(spec["id"])] = true
 			host = _host(bs, spec.get("host", []) as Array)
@@ -65,9 +72,16 @@ static func decorate(towns: Array) -> Dictionary:
 				var act: Dictionary = (spec.get("act", {}) as Dictionary).duplicate(true)
 				act["local"] = true
 				host["local_acts"] = [act]
+				if not pride.is_empty():
+					host["local_acts"] = TownPride.acts_of(pride, {"town": town.get("name", ""), "keeper": host["keeper"], "house": host["name"],
+						"neighbour": (nb[0] as Dictionary).get("name", "") if not nb.is_empty() else ""})
+					label = String(host["local_acts"][0]["label"])
 		var idn := {"headline": String(head[2]) if not head.is_empty() else "", "mark2": String(second[2]) if not second.is_empty() else "",
 			"specialty": String(spec.get("id", "")), "host": String(host.get("bid", "")),
-			"specialty_label": String((spec.get("act", {}) as Dictionary).get("label", ""))}
+			"specialty_label": label}
+		if not pride.is_empty() and not host.is_empty():
+			idn["pride"] = String(pride["id"])
+			idn["neighbour"] = String((nb[0] as Dictionary).get("name", "")) if not nb.is_empty() else ""
 		town["identity"] = idn
 		out[String(town["sid"])] = idn
 	return out
@@ -169,7 +183,8 @@ static func about(town: Dictionary, all: Array, fame: int, trouble: bool, own :=
 		lines.append(fill(String(kf[1] if two else kf[0]), {"town": tn, "mark": String(idn["headline"]), "mark2": String(idn.get("mark2", ""))}))
 	lines.append(lacks(town, all))
 	for nb: Dictionary in neighbours(town, all, 2):
-		lines.append(opinion(town, nb))
+		var told := TownPride.near_line(nb, town)
+		lines.append(told if told != "" else opinion(town, nb))
 	lines.append(of_you(town, fame, trouble, own))
 	if String(idn.get("specialty_label", "")) != "":
 		lines.append(fill(String((d.get("ask", {}) as Dictionary).get("only", "")), {"label": String(idn["specialty_label"])}))

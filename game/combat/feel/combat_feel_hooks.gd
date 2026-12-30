@@ -129,6 +129,8 @@ func on_player_hit(hit_info: Dictionary, ctx: Dictionary = {}) -> Dictionary:
 	var yaw_sign := float(ctx.get("swing_side", 0.0))
 	_apply_camera(float(feel.kick_deg), float(feel.kick_deg) * 0.45 * yaw_sign, float(feel.shake), float(feel.fov_punch))
 	_spawn_vfx(feel, at, tid, ctx.get("swing_dir", dir) as Vector3)
+	if kind != "blocked_by_enemy":
+		_bleed(hit_info, arch, bool(ev.heavy), at, dir, ctx.get("swing_dir", dir) as Vector3)
 	_play(feel.audio, at, {"material": ev.material, "family": arch, "heavy": ev.heavy, "kind": kind, "weight": ev.weight} if source != "spell_bolt" else {})
 	if float(feel.knock_m) > 0.0 and tid != "" and not bool(ev.kill):
 		_knock(tid, dir, float(feel.knock_m))
@@ -223,6 +225,8 @@ func on_enemy_blow(event_info: Dictionary, at: Vector3, shield_material := "meta
 	if counter:
 		_show_word(String(event_info.get("attacker_name", "")), -1.0,
 			String((CombatImpactFeel.doc().get("words", {}) as Dictionary).get("counter", "Caught mid-swing!")))
+	if kind == "hit_taken":
+		_hero_bleeds(event_info, at, bool(ev.heavy))
 	_play(feel.audio, at, {"material": ev.material, "family": "blade", "heavy": ev.heavy, "kind": kind, "weight": weight,
 		"foe": attacker + " " + String(event_info.get("species", "")), "on_hero": kind == "hit_taken"} if kind != "parry" else {})
 	_note({"ev": "enemy_blow", "attacker": attacker, "result": res, "kind": kind, "weight": weight, "counter": counter,
@@ -384,6 +388,46 @@ func _spawn_vfx(feel: Dictionary, at: Vector3, tid: String, swing_dir: Vector3) 
 		var target_node := _target_node(tid)
 		if target_node != null:
 			vfx.call("flash_target", target_node, 0.07 if not bool(v.get("ring", "") == "riposte") else 0.12)
+
+
+## Blood of the one he struck (Blood): thrown, on the ground, on the body, on his blade. The foes' own record says whose
+## body it is (`blood_of`): a rig that shows the wound, or a beast of the crowd whose hide goes bloody.
+func _bleed(hit_info: Dictionary, arch: String, heavy: bool, at: Vector3, dir: Vector3, swing: Vector3) -> void:
+	var blood := Blood.on(host)
+	if blood == null:
+		return
+	var tid := String(hit_info.get("target_id", ""))
+	var foes: Variant = host.call(&"_melee_foes") if host.has_method(&"_melee_foes") else null
+	var of: Dictionary = foes.call(&"blood_of", tid) if foes is Object and (foes as Object).has_method(&"blood_of") else {}
+	var share := float(hit_info.get("damage", 0.0)) / maxf(1.0, float(hit_info.get("max_hp", 100.0)))
+	var pa := _prop("player_actor") as RigActor
+	var pc: Variant = _prop("player_ctrl")
+	var held: Array = []
+	if pa != null and is_instance_valid(pa) and String(hit_info.get("source", "melee")) == "melee":
+		held.append(pa.weapon)
+		var vm: Variant = (pc as Object).get(&"vm") if pc is Object and is_instance_valid(pc) else null
+		if vm is ViewModel and is_instance_valid(vm):
+			held.append((vm as ViewModel).weapon)
+	var made := blood.blow({"at": at, "dir": dir, "swing": swing, "way": Blood.way_of(arch), "share": share, "heavy": heavy,
+		"species": String(of.get("species", hit_info.get("target_kind", ""))), "kill": bool(hit_info.get("defeated", false)),
+		"zone": "head" if bool(hit_info.get("is_headshot", false)) else "torso",
+		"armoured": String(hit_info.get("impact_material", "flesh")) in ["metal", "plate", "mail", "iron", "steel"],
+		"rig": of.get("rig"), "weapon": held, "by": pa.rig if pa != null and is_instance_valid(pa) else null})
+	if made > 0 and of.get("record") is Dictionary:
+		var rec: Dictionary = of["record"]
+		rec["blood"] = minf(1.0, float(rec.get("blood", 0.0)) + 0.18 + share)
+
+
+func _hero_bleeds(event_info: Dictionary, at: Vector3, heavy: bool) -> void:
+	var blood := Blood.on(host)
+	var pa := _prop("player_actor") as RigActor
+	if blood == null or pa == null or not is_instance_valid(pa):
+		return
+	var from: Vector3 = event_info.get("attacker_pos", at + pa.global_basis.z)
+	var dir := pa.global_position - from
+	dir.y = 0.0
+	blood.blow({"at": at, "dir": dir, "way": String(event_info.get("way", "cut")), "species": "hero", "heavy": heavy, "rig": pa.rig, "zone": "torso",
+		"share": float(event_info.get("damage_applied", event_info.get("damage", 0.0))) / maxf(1.0, float(pa.vitals.max_hp))})
 
 
 func _target_node(tid: String) -> Node:

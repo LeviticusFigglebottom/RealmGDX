@@ -37,9 +37,10 @@ Found on the way, by the probe or by reading, and fixed too:
   is a walking pace at every day length.
 - **Hamlet**: bodies are still stepped seldom far off (the cost rule stands), the figure on them is drawn every frame on
   the way from its last step to this one (`HamletNpcActor.draw_between`).
-- **`rig/tick_smooth.gd` (TickSmooth)**: bodies on the physics tick are drawn between ticks by the engine's own
-  interpolation, switched on for those that ask (RigActor, HorseBody) and nobody else; VoxelRig and CreatureRig blend
-  their last two poses to match. Simulation, hit boxes and saves are untouched.
+- **`rig/tick_smooth.gd` (TickSmooth)**: bodies on the physics tick (RigActor, HorseBody) are drawn between ticks. Only the picture is
+  moved, in the rendering server, just before each draw; nodes, hit boxes and saves know nothing of it. Never through
+  `SceneTree.physics_interpolation`: that is one switch for the whole tree, and what was put up but not drawn yet when it is
+  thrown (MultiMeshes filled per instance, lamps) is lost in the picture (`tests/motion/test_tree_switch.gd`).
 - **The walk** (`RigAnimator._step_legs`, `VoxelRig.walk_legs`): the gait says where each foot is; a foot that stands goes
   back under the body exactly as fast as the body goes on, and the leg is bent to it from wherever posture and load have
   left the hips. Stride grows with the root of the speed and with the leg. Heel, sole, toe; the hip drops over the free

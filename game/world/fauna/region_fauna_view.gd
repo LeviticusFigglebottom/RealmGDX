@@ -64,6 +64,9 @@ var _scent: Array[float] = []           # per viewer: how well a beast finds him
 ## Cloud WE, a sign to read: with rain or worse on its way (weather_fn "foul_ahead") the flocks come down and fly low.
 const LOW_M := 7.0
 var _fly_low := false
+var _foul := false                      # it is upon them: they lie, or stand their heads down
+var _here := {}                         # ground group id -> [the weather it was asked in, whether it was out in that]
+var _pts: Array[Vector3] = []           # the viewers of this tick
 var _low := 0.0
 var _scan_at: Array[Vector3] = []      # where the viewers stood when the grid was last walked; empty = walk it
 var _near: Array = []                  # the groups within reach of a viewer, with LIST_MARGIN_M to spare (_near_groups)
@@ -174,6 +177,7 @@ func tick(dt: float, viewers: Array) -> void:
 			pts.append((v as Dictionary)["pos"] as Vector3)
 			gaits.append(String((v as Dictionary).get("gait", "run")))
 			_scent.append(float((v as Dictionary).get("scent", 1.0)))
+	_pts = pts
 	if hour_fn.is_valid():
 		phase = fauna.phase_at(float(hour_fn.call()))
 	_weather_wait -= dt
@@ -183,6 +187,7 @@ func tick(dt: float, viewers: Array) -> void:
 		if w is Dictionary:
 			weather = String((w as Dictionary).get("state", weather))
 			wind = (w as Dictionary).get("wind", wind) as Vector2
+			_foul = fauna.weather_share("ground", weather) < 0.6
 			_fly_low = bool((w as Dictionary).get("foul_ahead", false))
 	_low = move_toward(_low, 1.0 if _fly_low else 0.0, dt / 20.0)
 	_stream(pts)
@@ -241,6 +246,7 @@ func _stream(pts: Array[Vector3]) -> void:
 				_herds.erase(int(g["id"]))
 				_plays.erase(int(g["id"]))
 				_ys.erase(int(g["id"]))
+				_here.erase(int(g["id"]))
 			_cells.erase(k)
 			_near_at.clear()
 	counts["cells"] = _cells.size()
@@ -315,7 +321,7 @@ func _near_groups(pts: Array[Vector3], dt: float) -> Array:
 	_near = []
 	for k: int in _cells:
 		for g: Dictionary in (_cells[k] as Array):
-			if not fauna.group_shows(g, phase, weather):
+			if not _shows(g):
 				continue
 			var cd: Dictionary = fauna.classes.get(String(g["cls"]), {}) as Dictionary
 			var far := maxf(float(cd.get("draw_m", 120.0)), float(cd.get("drop_m", 140.0))) + LIST_MARGIN_M
@@ -341,11 +347,35 @@ func _pick(pts: Array[Vector3], dt: float) -> Array:
 	return out
 
 
+## Whether group `g` is out in this weather. Cloud WE: beasts on the ground do not come or go before his eyes when it turns: those he sees lie
+## down where they are and stay, and those it keeps away come again when he has been out of their reach.
+func _shows(g: Dictionary) -> bool:
+	if String(g["cls"]) != "ground":
+		return fauna.group_shows(g, phase, weather)
+	var id := int(g["id"])
+	if not (g["phases"] as Array).has(phase):
+		_here.erase(id)
+		return false
+	if not _here.has(id) or String(_here[id][0]) != weather and not _in_reach(g):
+		_here[id] = [weather, fauna.group_shows(g, phase, weather)]
+	return bool(_here[id][1])
+
+
+## Whether a viewer is so near that he would see it come or go.
+func _in_reach(g: Dictionary) -> bool:
+	var c: Vector2 = g["c"]
+	var hs: Variant = _herds.get(int(g["id"]))
+	if hs is Dictionary:
+		c += (hs as Dictionary)["off"] as Vector2
+	var far := float((fauna.classes.get("ground", {}) as Dictionary).get("drop_m", 140.0))
+	return _pts.any(func(p: Vector3) -> bool: return Vector2(p.x, p.z).distance_to(c) <= far)
+
+
 ## Of `groups` those to draw: those that show now, nearest a viewer first, within their class's reach and caps.
 func _choose(groups: Array, pts: Array[Vector3]) -> Array:
 	var cands: Array = []
 	for g: Dictionary in groups:
-		if not fauna.group_shows(g, phase, weather):
+		if not _shows(g):
 			continue
 		var cls := String(g["cls"])
 		var cd: Dictionary = fauna.classes.get(cls, {}) as Dictionary
@@ -467,6 +497,7 @@ func _crowd(creature: String) -> CreatureCrowd:
 		cap = maxi(cap, int((fauna.classes[cls] as Dictionary).get("max", 32)))
 	var c := CreatureCrowd.make("Fauna_" + creature, creature, [], mini(cap, 64), bool(_crowd_shadow.get(creature, false)))
 	add_child(c)
+	c.set_meta(&"creature", creature)
 	_crowds[creature] = c
 	return c
 
@@ -481,7 +512,14 @@ static func _first_clip(c: CreatureCrowd, names: Array) -> String:
 	return ""
 
 
+## The ground's beasts as they stand this frame, for whoever listens (CreatureVoices): [id, creature, place, runs].
+var heard: Array = []
+const HEARD_M := 90.0
+const LEAN_M := 45.0            # within this a beast stands along the slope it is on, hind feet and fore feet on the ground
+
+
 func _draw(picked: Array, dt: float) -> void:
+	heard.clear()
 	_built_this_tick = 0
 	for c: CreatureCrowd in _crowds.values():
 		c.begin()
@@ -516,7 +554,7 @@ func _draw(picked: Array, dt: float) -> void:
 		var coat := maxi(0, cr.model.coats.find(String(kd.get("coat", ""))))
 		var tint := Color(String(kd.get("tint", "#ffffff")))
 		if cls == "ground":
-			_draw_herd(g, kd, cr, plays, coat, tint, refresh, dt)
+			_draw_herd(g, kd, cr, plays, coat, tint, refresh, dt, float(e[0]))
 		else:
 			_draw_flock(g, kd, cr, plays, coat, tint, dt)
 	for c2: CreatureCrowd in _crowds.values():
@@ -550,7 +588,7 @@ func _member_ys(g: Dictionary, refresh: float, dt: float, at: Array) -> PackedFl
 	return rec[0] as PackedFloat32Array
 
 
-func _draw_herd(g: Dictionary, kd: Dictionary, cr: CreatureCrowd, plays: Array, coat: int, tint: Color, refresh: float, dt: float) -> void:
+func _draw_herd(g: Dictionary, kd: Dictionary, cr: CreatureCrowd, plays: Array, coat: int, tint: Color, refresh: float, dt: float, far: float) -> void:
 	var hs: Dictionary = _herds.get(int(g["id"]), {})
 	var off: Vector2 = hs.get("off", Vector2.ZERO)
 	var moving := bool(hs.get("moving", false))
@@ -563,6 +601,14 @@ func _draw_herd(g: Dictionary, kd: Dictionary, cr: CreatureCrowd, plays: Array, 
 	if moving:
 		_ys.erase(int(g["id"]))
 	var ys := _member_ys(g, refresh, dt, at)
+	var leans: Array = hs.get("lean", [])
+	var fresh := leans.size() != at.size() or moving or float((_ys[int(g["id"])] as Array)[1]) >= refresh
+	if far > LEAN_M or bird or hs.is_empty():
+		leans = []
+		hs.erase("lean")
+	elif leans.size() != at.size():
+		leans = at.map(func(_p: Vector2) -> Vector2: return Vector2.INF)
+		hs["lean"] = leans
 	var dir := ((hs.get("to", Vector2.ZERO) as Vector2) - (hs.get("from", Vector2.ZERO) as Vector2)).normalized()
 	var mem: Array = g["m"]
 	for i in mem.size():
@@ -581,10 +627,34 @@ func _draw_herd(g: Dictionary, kd: Dictionary, cr: CreatureCrowd, plays: Array, 
 			clip = _first_clip(cr, ALERT)
 			yaw = atan2(look.x - p.x, look.y - p.y)
 		else:
-			clip = _first_clip(cr, HUSHED if _fly_low else IDLE_A if fposmod(now_t * 0.06 + float(m["ph"]), 1.0) < 0.65 else IDLE_B)
+			clip = _first_clip(cr, HUSHED if _fly_low or _foul else IDLE_A if fposmod(now_t * 0.06 + float(m["ph"]), 1.0) < 0.65 else IDLE_B)
 		cr.advance(play, clip, dt, float(kd.get("speed", 7.0)) * dt if moving else 0.0, 0.25)
 		var s := float(m["s"])
-		cr.add(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(s, s, s)), Vector3(p.x, ys[i] + lift, p.y)), play, coat, tint)
+		var y := ys[i] + lift
+		var stand := Basis(Vector3.UP, yaw)
+		if not leans.is_empty():
+			var l: Vector2 = leans[i]
+			if fresh or l == Vector2.INF or wary:
+				var to := lean(_ground_at, p, yaw, CreatureGround.feet(String(cr.get_meta(&"creature"))) * s)
+				l = to if l == Vector2.INF or not moving else l.lerp(to, minf(1.0, dt * 9.0))
+				leans[i] = l
+			y = l.x
+			stand = stand * Basis(Vector3.RIGHT, l.y)
+		if far <= HEARD_M:
+			heard.append([int(g["id"]) * 32 + i, String(kd.get("voice", cr.get_meta(&"creature"))), Vector3(p.x, y, p.y), moving])
+		cr.add(Transform3D(stand.scaled(Vector3(s, s, s)), Vector3(p.x, y, p.y)), play, coat, tint)
+
+
+## How a beast stands on the ground under its fore and hind feet: (height of its middle, pitch). `reach`: CreatureGround.feet.
+static func lean(ground: Callable, p: Vector2, yaw: float, reach: Vector3) -> Vector2:
+	var fwd := Vector2(sin(yaw), cos(yaw))
+	var fore := p + fwd * reach.y * 0.85
+	var hind := p - fwd * reach.z * 0.85
+	var a := float(ground.call(fore.x, fore.y))
+	var b := float(ground.call(hind.x, hind.y))
+	var span := maxf(0.1, (reach.y + reach.z) * 0.85)
+	var pitch := clampf(-atan2(a - b, span), -0.45, 0.45)
+	return Vector2(lerpf(b, a, reach.z / maxf(0.1, reach.y + reach.z)), pitch)
 
 
 func _draw_flock(g: Dictionary, kd: Dictionary, cr: CreatureCrowd, plays: Array, coat: int, tint: Color, dt: float) -> void:

@@ -2,7 +2,8 @@ extends SceneTree
 ## Nobody can stand in the hero's room of the barrow where its leader sees him and does not come (cloud, 2026-12-23: ten
 ## minutes of spells into the headstone's edge, the skeleton on the bier's other side "stalking" without a step).
 ## In the live valley, places all round the bier and its stone and along the walls, the leader woken at its post each time:
-##   NS1  at every place it strikes him within 20 s
+##   NS1  at every place it strikes him within 20 s, or, where his step wakes the king on his seat and his people stand back
+##        from that duel, the king does within 20 s of rising
 ##   NS2  a staff aimed at it (as the hand does it: camera and body turned to it) has it on the crosshair, or something
 ##        solid the player sees there; printed, not judged
 ## godot --headless --fixed-fps 60 --path game --script res://scenes/valley/tests/test_barrow_nowhere_safe.gd -- [seed=11] [say=1]
@@ -56,11 +57,14 @@ func _run() -> void:
 	await _phys(20)
 	b = lv.world.dungeon_bestiary
 	var chief := {}
+	var lord := {}                       # the king on his seat, when the barrow has one
 	for rec: Dictionary in b.occupants:
 		if String(rec.species) == "skeleton" and bool(rec.get("leads", false)):
 			chief = rec
 		else:
 			rec.hold_t = 1e9
+			if bool(rec.get("db_seated", false)):
+				lord = rec
 	var hero: Dictionary = (lv.world.dungeon_built.plan as DungeonGrammar.Plan).rooms[&"hero_room"]
 	_ok("NS0", not chief.is_empty() and hero.has("bier"), "the leader at the hoard, and the bier")
 	var home := Vector3(chief.home)
@@ -82,6 +86,7 @@ func _run() -> void:
 		places[there] = b.cell_to_world(Vector3(there)) + Vector3(0.0, 0.05, 0.0)
 	var safe: Array[String] = []
 	var tried := 0
+	var woke := 0
 	var free := lv.world.get_world_3d().direct_space_state
 	var body := CapsuleShape3D.new()
 	body.radius = 0.28
@@ -116,10 +121,21 @@ func _run() -> void:
 		var hp0 := a.hp
 		var t := 0.0
 		var came := false
-		while t < WITHIN_S and not came:
+		var woke_at := -1.0
+		var lord_at := Vector3(lord.cell) if not lord.is_empty() else Vector3.ZERO
+		while t < WITHIN_S + maxf(woke_at, 0.0) and not came:
 			await physics_frame
 			t += 1.0 / Engine.physics_ticks_per_second
+			if woke_at < 0.0 and bool(chief.get("db_held", false)) and not lord.is_empty():      # this place wakes the king, and his people stand back from him: it is he who has to come
+				woke_at = t
+				lord.hold_t = 0.0
+				woke += 1
 			came = a.hp < hp0 - 0.1
+		if woke_at >= 0.0:                                       # he sits down again, for the next place
+			lord.hold_t = 1e9
+			lord.cell = lord_at
+			lord["db_seated"] = true
+			chief.erase("db_held")
 		if came:
 			continue
 		var him := b.cell_to_world(Vector3(chief.cell))
@@ -135,7 +151,7 @@ func _run() -> void:
 		print("  SAFE %s cell %s: leader %s cell %s %.1f m off, %s awake %s, blows %d | wall %s, clear %s, room for him %s, near nodes %s and %s, way %d points ends %s, still %.1f s | aims at %s on body %s, touch %s" % [me.snappedf(0.01), hc.snappedf(0.1), him.snappedf(0.01),
 			Vector3(chief.cell).snappedf(0.1), d.length(), (chief.ai as MonsterAI).state, chief.awake, int(chief.get("blows", 0)) + int(chief.swing_n) - n0, b.wall_between(Vector3(chief.cell), hc), b.paths.walk_clear(Vector3(chief.cell), hc), b.paths.room_at(hc),
 			b.paths._near(Vector3(chief.cell)), b.paths._near(hc), way.size(), way[-1] if not way.is_empty() else Vector3.INF, b.sim_time - float(chief.get("still_t", b.sim_time)), (shot["aim_point"] as Vector3).snappedf(0.1), shot["on_body"], lv.spell_touch_wanted()])
-	_ok("NS1", safe.is_empty() and tried > 20, "%d places tried round the bier; it never struck him at %d: %s" % [tried, safe.size(), ", ".join(safe)])
+	_ok("NS1", safe.is_empty() and tried > 20, "%d places tried round the bier (at %d of them the king himself rose and came); nobody struck him at %d: %s" % [tried, woke, safe.size(), ", ".join(safe)])
 	print("BARROW_NOWHERE_SAFE_SUMMARY: passed=%d failed=%d" % [_p, _f])
 	lv.queue_free()
 	await _phys(3)

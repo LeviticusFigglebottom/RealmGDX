@@ -43,6 +43,11 @@ func _sim(d: AiDirector, seconds: float, step := 0.1) -> void:
 		d.tick(step)
 
 
+## Where a player stands who comes close to somebody at `base`.
+func places_near(base: Vector2) -> Vector3:
+	return Vector3(base.x + 0.3, 0.0, base.y)
+
+
 func _scene_sig(d: AiDirector) -> String:
 	var parts: PackedStringArray = []
 	for r: Dictionary in d.residents.roster():
@@ -145,6 +150,35 @@ func _run() -> void:
 	_gate("LIFE-04", awake >= 12 and float(at_place) >= 0.9 * float(awake) and max_walking >= 5 and in_wall == 0,
 		"From 05:30 to 09:00 people leave their doors, walk to work and are at their stations (>= 90 %), none inside a wall",
 		"sim=%.0fs awake=%d at_place=%d peak_walking=%d in_wall=%d %s" % [t, awake, at_place, max_walking, in_wall, worst])
+
+	# ---- somebody who gave a player room goes back to his place, also when he is no longer among the nearest who look round ----
+	var aside := 0
+	var kept_off: PackedStringArray = []
+	d.set_hour(10.5, 0)
+	_sim(d, 4.0)
+	for a: ValleyResidents.Agent in d.residents.agents:
+		if a.phase != ValleyResidents.PH_AT or a.seat_id != "" or not is_finite(a.dwell_t) or aside >= 4:
+			continue
+		var by := places_near(a.base)
+		for _i in 24:
+			await process_frame
+			d.residents.tick(0.1, [by])
+		if a.tier != ValleyResidents.TIER_A or a.aside.at.length() < 0.4:
+			continue
+		while (Engine.get_process_frames() + a.eid) % 4 == 0:      # not in the very frame he looks round in: the player is gone before that
+			await process_frame
+		for _i in 6:
+			d.residents.tick(0.1, [by + Vector3(ValleyResidents.TIER_A_M + 20.0, 0.0, 0.0)])
+		if a.tier == ValleyResidents.TIER_A:
+			continue
+		aside += 1
+		for _i in 40:
+			await process_frame
+			d.residents.tick(0.1, [by + Vector3(ValleyResidents.TIER_A_M + 20.0, 0.0, 0.0)])
+		if a.aside.at.length() > 0.05:
+			kept_off.append("%s stands %.2f m beside his place" % [a.speaker, a.aside.at.length()])
+	_gate("LIFE-19", aside >= 2 and kept_off.is_empty(), "Who stepped aside for a player and is then out of the nearest twelve goes back to his place",
+		"asked=%d %s" % [aside, ", ".join(kept_off)])
 
 	# ---- a walked evening: 17:00 -> 19:30, the tavern forecourt fills, one person to a seat ----
 	d.set_hour(17.0, 0)

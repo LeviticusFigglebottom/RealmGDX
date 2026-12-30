@@ -411,14 +411,14 @@ func _sync_ambient_visibility() -> void:
 	if _location_banner != null:
 		# The place name and the target bar share one slot; the target wins. In a fight the place name is not
 		# news, and it would sit over the wind-up marker of the enemy in front of a first-person eye.
-		_location_banner.visible = (not hide_talk) and (not _almanac_open) and (_location_timer > 0.0) and not target_on and not _vitals_in_combat
+		_location_banner.visible = (not hide_talk) and (not _almanac_open) and _alone_s <= 0.0 and (_location_timer > 0.0) and not target_on and not _vitals_in_combat
 	if _status_toast_panel != null:
 		_status_toast_panel.visible = (not hide_talk) and (_status_toast_timer > 0.0)
 	if awareness_eye != null:
 		# it also stands beside a card that offers a wrong (a stall, the granary): that is when it is wanted most
-		awareness_eye.visible = awareness_eye.on and not _dialogue_open and not is_any_overlay_open() and (not _external_suppressed or awareness_eye.over_card)
+		awareness_eye.visible = awareness_eye.on and not in_the_thick() and not _dialogue_open and not is_any_overlay_open() and (not _external_suppressed or awareness_eye.over_card)
 	if _goal_panel != null:
-		_goal_panel.visible = (not hide_talk) and _goal_text != "" and not _goal_on_card
+		_goal_panel.visible = (not hide_talk) and _goal_text != "" and not _goal_on_card and _alone_s <= 0.0
 	if _crosshair != null:
 		_crosshair.visible = (not hide_talk) and _crosshair_style != CROSSHAIR_NONE
 	if _side_mark != null:
@@ -679,6 +679,13 @@ func set_crosshair_spread(spread: float) -> void:
 		_crosshair.set_spread(clampf(spread, 0.0, 1.0))
 
 
+## The string is at full draw and the arm steady: a gilt ring closes round the mark. It goes when the arm begins to shake.
+func set_crosshair_full(on: bool) -> void:
+	if _crosshair != null and _crosshair.full != on:
+		_crosshair.full = on
+		_crosshair.queue_redraw()
+
+
 ## Lock-on marker on a world point (the target's chest). The HUD projects it through the viewport's current
 ## Camera3D every frame and hides it while the point is behind the camera. Call clear_lock_on() to drop it.
 func set_lock_on_world(world_pos: Vector3) -> void:
@@ -809,6 +816,39 @@ static func corner_ground(box: Container) -> void:
 			wash.draw(box.get_canvas_item(), r.grow_individual(12, 5, 14, 5)))
 
 
+## A dark from the picture's edge that stays as long as something holds it, 0 to 1: the water closing over him
+## (ValleyWater). At 1 only what is right before him is left. Under every HUD piece, takes no input.
+const EDGE_S := 0.7                  # from nothing to all of it, and back
+var _edge := 0.0
+var _edge_want := 0.0
+var _edge_ph := 0.0
+var _edge_rect: TextureRect = null
+
+func _build_edge() -> void:
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.22, 0.62, 1.0])
+	g.colors = PackedColorArray([Color(0.01, 0.02, 0.03, 0.0), Color(0.01, 0.02, 0.03, 0.0), Color(0.01, 0.02, 0.03, 0.72), Color(0.01, 0.02, 0.03, 1.0)])
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 1.0)
+	tex.width = 256
+	tex.height = 256
+	_edge_rect = TextureRect.new()
+	_edge_rect.name = "WaterEdge"
+	_edge_rect.texture = tex
+	_edge_rect.stretch_mode = TextureRect.STRETCH_SCALE
+	_edge_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_edge_rect.set_anchors_preset(Control.PRESET_FULL_RECT)  # overhaul-ok: a dark at the screen's edge, drawn with no input
+	_edge_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(_edge_rect)
+	_root.move_child(_edge_rect, _stamina_vignette.get_index())
+
+func hold_edge(k: float) -> void:
+	_edge_want = clampf(k, 0.0, 1.0)
+
+
 func is_stamina_vignette_on() -> bool:
 	return _stamina_vignette != null and _stamina_vignette.visible and _stamina_vignette.modulate.a > 0.01
 
@@ -822,8 +862,16 @@ func _tick_stamina_vignette(step: float) -> void:
 	var k := _stamina_vignette_t / VIGNETTE_S
 	# Quick in (the first fifth), slow out.
 	var a := (1.0 - k) / 0.2 if k > 0.8 else k / 0.8
+	_edge = move_toward(_edge, _edge_want, step / EDGE_S)
+	_edge_ph = fposmod(_edge_ph + step * lerpf(1.1, 1.9, _edge), 1.0)
+	var held := _edge * (1.0 if steady_cues else 0.86 + 0.14 * cos(TAU * _edge_ph))      # it beats, as his blood does
 	_stamina_vignette.modulate.a = clampf(a, 0.0, 1.0) * VIGNETTE_PEAK
 	_stamina_vignette.visible = _stamina_vignette_t > 0.0
+	if _edge > 0.0 and _edge_rect == null:
+		_build_edge()
+	if _edge_rect != null:
+		_edge_rect.visible = _edge > 0.0
+		_edge_rect.modulate.a = held
 
 
 ## The hero's stamina, 0..1, every frame (RigActor vitals; P3: swings, guards and dodges spend it). The groove
@@ -1033,7 +1081,7 @@ func update_state(state: Dictionary) -> void:
 ## Cloud Z: toasts shown, and toasts that replaced another before it had been up TOAST_READ_S (a line nobody could
 ## read: two systems speaking at once, as a night's rest and the morning's notices did; test_z_long_play LP5). A
 ## toast that arrives while the last one is still unread is stacked above it (newest first, at most TOAST_STACK of them
-## and TOAST_LINES written lines: the oldest goes, whole; no notice is cut in its middle), and the panel stays up for
+## and TOAST_LINES written lines: the oldest goes, whole, and waits; no notice is cut in its middle), and the panel stays up for
 ## the longer of the two.
 const TOAST_READ_S := 1.0
 var _toast_keep_s := 0.0
@@ -1041,6 +1089,7 @@ var keep_waits := false                # he is held where he was set down
 const TOAST_STACK := 3
 const TOAST_LINES := 5
 const TOAST_WIDE_DU := 520.0
+const TOAST_ASIDE_DU := 340.0
 const TOAST_LETTERS_PER_S := 20.0      # a long notice stands as long as it takes to read
 ## Tests only (test_z_long_play LP7, the planted fault): true replaces an unread toast, as before cloud Z.
 static var planted_no_stack := false
@@ -1049,6 +1098,45 @@ var toasts_cut := 0
 var toasts_stacked := 0
 var toasts_cut_lines: Array[String] = []
 var _toast_dur := 0.0
+## A line that newer ones have pushed off the panel is not gone: it waits here and comes when what stands there has been
+## read. (test_toast_whole; one long line stands whole by itself, test_whole_notices)
+const TOAST_WAITING := 4
+static var planted_cut := false      # tests only: what is pushed off the panel is gone
+static var planted_stale := false    # tests only: a line taken back is said all the same when it had to wait
+var _toasts_waiting: Array[String] = []
+
+
+## One line that has the picture to itself for `secs`: what stood there and what comes meanwhile waits (the other lines in
+## _toasts_waiting, the place's name with its time unspent, the goal's line).
+const ALONE_S := 5.0
+var _alone_s := 0.0
+
+func show_alone(msg: String, secs := ALONE_S) -> void:
+	if _status_toast_panel == null or msg.strip_edges() == "":
+		return
+	if _status_toast_timer > 0.0:
+		for line: String in _status_toast_lbl.text.split("\n"):
+			_toast_waits(line)
+	_status_toast_timer = 0.0
+	_toast_keep_s = 0.0
+	_alone_s = 0.0
+	show_toast(msg, secs)
+	_alone_s = _status_toast_timer
+	_sync_ambient_visibility()
+
+
+## Takes back a line that is no longer so ("Saving ...", once it is saved), for what is said next to stand in its place.
+## `waiting_only`: what stands there may be read to its end, but it does not come again.
+func drop_toast(msg: String, waiting_only := false) -> void:
+	var told := VoiceWords.say(InputPrompt.fill(msg.strip_edges()))         # (as show_toast wrote it)
+	if not planted_stale:
+		_toasts_waiting.assign(_toasts_waiting.filter(func(l: String) -> bool: return l != told and l != msg))   # one that still waits is not said at all
+	if waiting_only or _status_toast_panel == null or _status_toast_timer <= 0.0:
+		return
+	var left := Array(_status_toast_lbl.text.split("\n")).filter(func(l: String) -> bool: return l != msg and l != told)
+	_status_toast_lbl.text = "\n".join(PackedStringArray(left))
+	if left.is_empty():
+		_status_toast_timer = 0.0 if _toasts_waiting.is_empty() else 0.001      # (the next that waits is told by the tick)
 
 
 ## `keep`: the name of a place he has just left or reached. For its whole time the next word stands beside it and not in its stead.
@@ -1056,12 +1144,25 @@ func show_toast(msg: String, duration := 3.5, keep := false) -> void:
 	if _status_toast_panel == null:
 		return
 	var text := VoiceWords.say(InputPrompt.fill(msg.strip_edges()))   # "[@interact]" in a toast reads as the key or pad button now
+	if _alone_s > 0.0:
+		_toast_waits(text)
+		return
 	toasts_shown += 1
 	var unread := _status_toast_timer > 0.0 and (_toast_dur - _status_toast_timer < TOAST_READ_S or _toast_keep_s > 0.0)
 	if keep:
 		_toast_keep_s = duration
 	elif not unread:
 		_toast_keep_s = 0.0
+	if _status_toast_timer > 0.0 and _status_toast_lbl.text == _place_says and text != _place_says and not planted_room_stack:
+		_place_words.push_front(_place_says)      # what a place has to say of itself steps back for anything that happens
+		_place_says = ""
+		_status_toast_timer = 0.0
+		unread = false
+	if in_the_thick() and _said_in_fight.has(text) and not planted_fight_again:
+		return
+	if in_the_thick() and _status_toast_timer > 0.0 and text != "" and _status_toast_lbl.text != text:
+		_toast_waits(text)
+		return
 	if unread and text != "" and not _status_toast_lbl.text.split("\n").has(text):
 		if planted_no_stack:
 			toasts_cut += 1
@@ -1071,22 +1172,30 @@ func show_toast(msg: String, duration := 3.5, keep := false) -> void:
 			toasts_stacked += 1
 			var lines := Array(_status_toast_lbl.text.split("\n"))
 			lines.push_front(text)
-			lines = lines.slice(0, TOAST_STACK)
-			while lines.size() > 1 and _toast_rows("\n".join(PackedStringArray(lines))) > TOAST_LINES:
-				lines.pop_back()
-			text = "\n".join(PackedStringArray(lines))
+			var top := lines.slice(0, TOAST_STACK)
+			while top.size() > 1 and _toast_rows("\n".join(PackedStringArray(top))) > TOAST_LINES:
+				var off := String(top.pop_back())
+				if not planted_cut:
+					_toast_waits(off, true)
+			text = "\n".join(PackedStringArray(top))
 			duration = maxf(duration, _status_toast_timer)
 	elif unread and text != "" and _status_toast_lbl.text.split("\n").has(text):
 		return                                   # the same line again while it is still up
 	duration = maxf(duration, 1.0 + text.length() / TOAST_LETTERS_PER_S)
-	_toast_dur = duration
-	_status_toast_lbl.text = text
+	if in_the_thick():
+		_said_in_fight[text] = true
 	if shown_hook.is_valid() and msg.strip_edges() != "":
 		shown_hook.call(msg.strip_edges())
-	# Bounded wrap: the line is as wide as its words up to 520 du, then it wraps.
-	_status_toast_lbl.custom_minimum_size = Vector2(maxf(80.0, _snug(_status_toast_lbl, TOAST_WIDE_DU)), 0.0)
-	_status_toast_timer = duration
+	_say_toast(text, duration)
 	_sync_ambient_visibility()
+
+
+func _say_toast(text: String, duration: float) -> void:
+	_toast_dur = duration
+	_status_toast_lbl.text = text
+	# Bounded wrap: the line is as wide as its words up to 520 du, then it wraps.
+	_status_toast_lbl.custom_minimum_size = Vector2(maxf(80.0, _snug(_status_toast_lbl, TOAST_ASIDE_DU if in_the_thick() else TOAST_WIDE_DU)), 0.0)
+	_status_toast_timer = duration
 
 
 ## How many written lines `text` takes in the toast's widest panel.
@@ -1099,19 +1208,153 @@ func _toast_rows(text: String) -> int:
 	return n
 
 
+## With a blade at work the lines stand in the quiet right column, one at a time, and not over the hero and his foe; the others wait.
+const ASIDE_S := 5.0
+var _aside_s := 0.0
+var _said_in_fight := {}                 # what this fight has said: the same line never comes twice while it lasts
+static var planted_fight_again := false  # tests only
+
+
+func in_the_thick() -> bool:
+	return _aside_s > 0.0
+
+
+## `at_work`: he strikes, guards or is struck now. Called each frame.
+func set_blade(at_work: bool, dt: float) -> void:
+	var was := in_the_thick()
+	_aside_s = ASIDE_S if at_work or _vitals_in_combat else maxf(0.0, _aside_s - dt)
+	if not in_the_thick():
+		_said_in_fight.clear()
+	if was == in_the_thick() or _status_toast_panel == null:
+		return
+	var id := _Layout.HELP if in_the_thick() and not is_help_visible() else _Layout.FEEDBACK      # (the help stands in that column)
+	_status_toast_panel.reparent(_holder(id), false)
+	_pin(_status_toast_panel, 1.0 if id == _Layout.HELP else 0.5, 0.0 if id == _Layout.HELP else 1.0, Vector2.ZERO)
+	_Layout.tag(_status_toast_panel, id)
+	_layout()
+	if in_the_thick() and _status_toast_timer > 0.0:
+		var lines := _status_toast_lbl.text.split("\n")
+		for i in range(lines.size() - 1, 0, -1):
+			_toast_waits(lines[i], true)
+		_said_in_fight[lines[0]] = true
+		_say_toast(lines[0], minf(_status_toast_timer, 1.0 + lines[0].length() / TOAST_LETTERS_PER_S))
+	_sync_ambient_visibility()
+
+
+func _hero_at_work() -> bool:
+	var a: Variant = get_parent().get("player_actor") if get_parent() != null else null
+	if not a is RigActor or not is_instance_valid(a) or (a as RigActor).fsm == null:
+		return false
+	return (a as RigActor).fsm.state in [ActionFSM.State.WINDUP, ActionFSM.State.ACTIVE, ActionFSM.State.RECOVER, ActionFSM.State.BLOCK, ActionFSM.State.SHOVE, ActionFSM.State.HITSTUN, ActionFSM.State.STAGGER]
+
+
+func _toast_waits(line: String, first := false) -> void:
+	if line == "" or _toasts_waiting.has(line):
+		return
+	if first:
+		_toasts_waiting.push_front(line)
+	else:
+		_toasts_waiting.append(line)
+	_toasts_waiting = _toasts_waiting.slice(0, TOAST_WAITING)
+
+
+## He walks into a room under ground: its name, one line and at once; what there is to tell of the place, `more`, comes after it line by
+## line, each no longer than one row, when nothing else is being said and no blade is at work. The name of the room before goes.
+var _place_words: Array[String] = []
+var _place_says := ""                 # the line of it that stands there now
+var _room_said := ""
+static var planted_room_stack := false      # tests only: all of it at once, as before
+
+
+func room_words(room: String, more: Array[String]) -> void:
+	if planted_room_stack:
+		show_toast(" ".join(PackedStringArray([room] + more)))
+		return
+	_place_words.erase(_room_said)
+	drop_toast(_room_said)
+	for t: String in more:
+		for row: String in one_rows(t):
+			if row != _place_says and not _place_words.has(row):
+				_place_words.append(row)
+	var rows := one_rows(room)
+	_room_said = rows[0] if not rows.is_empty() else ""
+	if _room_said == "":
+		return
+	if _status_toast_timer > 0.0 and _status_toast_lbl.text != _place_says or in_the_thick() or _alone_s > 0.0:
+		_place_words.push_front(_room_said)
+		return
+	show_toast(_room_said)
+	_place_says = _room_said
+
+
+func _place_goes_on() -> void:
+	if _place_words.is_empty() or _status_toast_timer > 0.0 or not _toasts_waiting.is_empty() or in_the_thick() or _alone_s > 0.0 or _status_toast_panel == null:
+		return
+	var line: String = _place_words.pop_front()
+	_place_says = ""
+	show_toast(line)
+	_place_says = _status_toast_lbl.text
+
+
+## `text` in pieces that each fill one row of the panel at the most: whole sentences where they fit, else broken at a comma, else at a word.
+func one_rows(text: String) -> Array[String]:
+	var out: Array[String] = []
+	var rest := VoiceWords.say(InputPrompt.fill(text.strip_edges()))
+	while rest != "":
+		if _status_toast_lbl == null or _toast_rows(rest) <= 1:
+			out.append(rest)
+			break
+		var at := {"stop": -1, "comma": -1, "word": -1}
+		var i := rest.find(" ")
+		while i > 0 and _toast_rows(rest.left(i)) <= 1:
+			var c := rest[i - 1]
+			at["word"] = i
+			if c in [".", "!", "?"]:
+				at["stop"] = i
+			elif c in [",", ";", ":"]:
+				at["comma"] = i
+			i = rest.find(" ", i + 1)
+		var cut: int = at["stop"] if int(at["stop"]) > 0 else (at["comma"] if int(at["comma"]) > 0 else at["word"])
+		if cut <= 0:
+			out.append(rest)
+			break
+		out.append(rest.left(cut).strip_edges())
+		rest = rest.substr(cut).strip_edges()
+	return out
+
+
+## He has come to another place: what was still to be said of the one before is not said here.
+func toasts_anew() -> void:
+	_toasts_waiting.clear()
+	_place_words.clear()
+	_place_says = ""
+	_room_said = ""
+	_alone_s = 0.0
+	_status_toast_timer = 0.0
+	if _status_toast_panel != null:
+		_status_toast_panel.visible = false
+
+
 func tick_hud_effects(dt: float) -> void:
 	var step := maxf(0.0, dt)
 	_tick_stamina_vignette(step)
 	var waits := keep_waits and _toast_keep_s > 0.0          # he is set down and the ground still comes: the place's name is read after that
 	if not waits:
 		_toast_keep_s = maxf(0.0, _toast_keep_s - step)
+	if _alone_s > 0.0 and not waits:
+		_alone_s = maxf(0.0, _alone_s - step)
+		if _alone_s <= 0.0:
+			_sync_ambient_visibility()
 	if _status_toast_timer > 0.0 and not waits:
 		_status_toast_timer = maxf(0.0, _status_toast_timer - step)
-		if _status_toast_timer <= 0.0 and _status_toast_panel != null:
+		if _status_toast_timer <= 0.0 and not _toasts_waiting.is_empty():
+			show_toast(_toasts_waiting.pop_front())
+		elif _status_toast_timer <= 0.0 and _status_toast_panel != null:
 			_status_toast_panel.visible = false
 
+	_place_goes_on()
 	var target_on := _target_timer > 0.0 or _target_locked
-	if _location_timer > 0.0 and _location_banner != null:
+	if _location_timer > 0.0 and _location_banner != null and _alone_s <= 0.0:
 		_location_timer = maxf(0.0, _location_timer - step)
 		if _location_timer <= 0.0:
 			_location_banner.visible = false
@@ -1164,7 +1407,7 @@ func tick_hud_effects(dt: float) -> void:
 
 ## A feedback line taller than its row (large text, two lines at once) grows upwards: the eye stands on top of it then.
 func _eye_over_feedback() -> void:
-	if awareness_eye == null or _status_toast_panel == null or not awareness_eye.visible:
+	if awareness_eye == null or _status_toast_panel == null or not awareness_eye.visible or in_the_thick():
 		return
 	var free := (_status_toast_panel.get_parent() as Control).position.y - (awareness_eye.get_parent() as Control).position.y - awareness_eye.size.y * 0.5 \
 		- (awareness_eye.get_parent() as Control).size.y * 0.5
@@ -1177,6 +1420,7 @@ func _eye_over_feedback() -> void:
 
 func _process(dt: float) -> void:
 	keep_waits = _toast_keep_s > 0.0 and _is_held()
+	set_blade(_hero_at_work(), dt)
 	tick_hud_effects(dt)
 	_eye_over_feedback()
 	_update_goal_sign()
@@ -1211,9 +1455,17 @@ func _moved_since_asked() -> bool:
 	var a: Variant = get_parent().get("player_actor") if get_parent() != null else null
 	if not (a is Node3D) or not is_instance_valid(a):
 		return false
-	var yaw: Variant = (a as Node3D).get("face_yaw")
 	return (a as Node3D).global_position.distance_squared_to(_ask_at) > ASK_STEP_M * ASK_STEP_M \
-		or (yaw is float and absf(angle_difference(float(yaw), _ask_yaw)) > ASK_TURN)
+		or absf(angle_difference(_look_yaw(get_parent(), a as Node3D), _ask_yaw)) > ASK_TURN
+
+
+## Where he looks (the key goes by it): the lens; in third person his body stands still while it turns.
+static func _look_yaw(host: Node, a: Node3D) -> float:
+	var pc: Variant = host.get("player_ctrl")
+	if pc is PlayerController and is_instance_valid(pc):
+		return (pc as PlayerController).cam_yaw
+	var yaw: Variant = a.get("face_yaw")
+	return float(yaw) if yaw is float else 0.0
 
 
 ## What changes the prompt's rule itself.
@@ -1316,12 +1568,14 @@ func _sync_prompt() -> void:
 	var actor := actor_v as Node3D
 	asked += 1
 	_ask_at = actor.global_position
-	var yaw_v: Variant = actor.get("face_yaw")
-	_ask_yaw = float(yaw_v) if yaw_v is float else 0.0
+	_ask_yaw = _look_yaw(p, actor)
 	# Auto proximity prompt (<= 3.0 m) when no explicit manual prompt override is set
 	if actor.has_method(&"is_down") and bool(actor.call(&"is_down")):
 		if _prompt_text != "":
 			_apply_prompt("")           # on the ground there is nothing to use until he is up
+	elif SettledLine.text(actor) != "":
+		if SettledLine.text(actor) != _prompt_text:
+			_apply_prompt(SettledLine.text(actor))
 	elif not _manual_prompt_active and not _in_dungeon:
 		var near_prompt := _resolve_parent_proximity_prompt(p, actor.global_position)
 		if near_prompt != _prompt_text:
@@ -2923,6 +3177,7 @@ class _WindMark extends Control:
 
 class _Crosshair extends Control:
 	var style: StringName = &"none"
+	var full := false
 	var _spread: float = 0.0
 	var _s: float = 1.0
 
@@ -2955,6 +3210,9 @@ class _Crosshair extends Control:
 		if style != &"aim":
 			return
 		var out := _spread * 9.0 * _s
+		if full:
+			draw_arc(c, 8.0 * _s, 0.0, TAU, 40, Color(0.05, 0.04, 0.03, 0.6), 3.2 * _s, true)
+			draw_arc(c, 8.0 * _s, 0.0, TAU, 40, Color(0.93, 0.78, 0.42, 0.95), 1.6 * _s, true)
 		# four ticks, each a 10 x 8 du strip of the art, pushed out by the spread
 		draw_texture_rect_region(tex, Rect2(c + Vector2(-4, -14) * _s + Vector2(0, -out), Vector2(8, 10) * _s), Rect2(Vector2(10, 0) * k, Vector2(8, 10) * k))
 		draw_texture_rect_region(tex, Rect2(c + Vector2(-4, 4) * _s + Vector2(0, out), Vector2(8, 10) * _s), Rect2(Vector2(10, 18) * k, Vector2(8, 10) * k))

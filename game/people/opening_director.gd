@@ -130,7 +130,7 @@ func register_player(slot: int, person_id: int, opening_res: Dictionary) -> Dict
 		"showcase_greeted": false,
 		"quirk_events": [],          # [{t, speaker_id, speaker_name, key, cue, text, kind}]
 		"distinct_quirk_ids": [],    # Array[int]
-		"tie_line_delivered": false,
+		"tie_line_delivered": partner_id == 0,
 		"tie_first_line": "",
 		"harl_hook_seen": false,
 		"harl_hook_line": "",
@@ -237,6 +237,8 @@ func step_slot(slot: int, dt: float, barks_obj: Object = null, _hearer_pos: Vect
 		return emitted
 	st["elapsed_s"] = float(st["elapsed_s"]) + dt
 	var t := float(st["elapsed_s"])
+	if t > QUIRK_WINDOW_S and t - dt <= QUIRK_WINDOW_S:
+		_refresh_horizon(slot)                  # the half minute of habits is over: the card goes on to the next step
 
 	# Beat A (~0.6 s): Showcase notable first greeting & tell.
 	if not bool(st["showcase_greeted"]) and t >= 0.6:
@@ -621,15 +623,19 @@ func _build_horizon_prompt(st: Dictionary) -> Dictionary:
 			"completed_count": 5,
 			"total_count": 5,
 		}
-	var p1 := (st["distinct_quirk_ids"] as Array).size() >= MIN_DISTINCT_QUIRK_BARKS
-	var p2 := bool(st["tie_line_delivered"])
-	var p3 := bool(st["harl_hook_seen"]) or bool(st["price_cause_seen"])
+	var tie: Dictionary = st["tie"]
+	# A step asks only for who can still be asked: the dead and those gone for good let go of theirs (29 December: with the
+	# old teacher or the carter killed, or nobody in the room, the card asked for them for ever).
+	var harl := _may_be_asked(&"harl")
+	var marta := _may_be_asked(&"marta")
+	var p1 := (st["distinct_quirk_ids"] as Array).size() >= MIN_DISTINCT_QUIRK_BARKS or float(st["elapsed_s"]) > QUIRK_WINDOW_S
+	var p2 := bool(st["tie_line_delivered"]) or not _lives(int(tie.get("partner", 0)))
+	var p3 := bool(st["harl_hook_seen"]) or bool(st["price_cause_seen"]) or not (harl or marta)
 	var p4 := bool(st["dark_poi_verified"]) and bool(st["matter_props_verified"])
 	var p5 := bool(st["first_deed_done"])
 	var done_n := (1 if p1 else 0) + (1 if p2 else 0) + (1 if p3 else 0) + (1 if p4 else 0) + (1 if p5 else 0)
 
-	var tie: Dictionary = st["tie"]
-	var pname := String(tie.get("partner_name", "a familiar face"))
+	var pname := String(store.first_name(int(tie["partner"]))) if not p2 else ""
 	if not p1:
 		return {
 			"visible": true,
@@ -656,7 +662,8 @@ func _build_horizon_prompt(st: Dictionary) -> Dictionary:
 			"pillar_id": "boiling_situation",
 			"eyebrow": _eyebrow("III"),
 			"title": "Dear Ale & an Overdue Caravan",
-			"text": "Ask Harl by the bar about the East Road, or ask Marta why the price of drink has climbed.",
+			"text": "Ask Harl by the bar about the East Road, or ask Marta why the price of drink has climbed." if harl and marta \
+				else ("Ask Harl by the bar about the East Road." if harl else "Ask Marta why the price of drink has climbed."),
 			"completed_count": done_n,
 			"total_count": 5,
 		}
@@ -689,6 +696,17 @@ func _build_horizon_prompt(st: Dictionary) -> Dictionary:
 		"completed_count": done_n,
 		"total_count": 5,
 	}
+
+
+func _may_be_asked(key: StringName) -> bool:
+	return store == null or _lives(int(store.person_by_key(key)))
+
+
+func _lives(id: int) -> bool:
+	if id == 0 or store == null or not store.persons.has(id):
+		return false
+	var f := int(store.persons[id].flags)
+	return (f & PeopleEnumsT.P_ALIVE) != 0 and (f & PeopleEnumsT.P_CAPTIVE) == 0
 
 
 ## The town the inn stands in: the journey's (`place`, by the door's config), else the people's own.

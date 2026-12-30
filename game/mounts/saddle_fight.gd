@@ -35,6 +35,7 @@ const BUTT_LEFT_M := 0.28        # of the shaft behind his fist, under the arm, 
 const LANCE_TOUCH_M := 0.05
 const SHOCK_SPEED := 0.62        # what is left of her speed after a lance has struck
 const WAIT_MAX_S := 0.9
+const HASTE := 0.5               # a wind-up is cut to no less than this share of itself, for a foe who is alongside too soon
 const WAIT_AHEAD_M := 0.45       # a cut meets a foe this far before the rider's own middle
 const JAB_REACH_M := 1.75        # from the rider to where a jab has gone home
 const SIDE_REACH_M := 2.6        # a foe further out to the side than this is not waited for
@@ -43,6 +44,9 @@ const TWIST_GUARD := Vector2(-0.7, 1.6)      # right, left: what a rider can tur
 const TWIST_BOW := Vector2(-0.35, 2.5)
 const TWIST_SHOT := Vector2(-2.3, 0.9)       # crossbow and sling, from the right hand
 const TWIST_CUT := Vector2(-0.5, 0.5)
+const LOW_MAX_M := 0.6           # a cut is bent down to a man who stands up to this much lower than her hooves
+
+static var bends := true         # (tests set it false to show what it was: every cut fell as if he stood on her own ground)
 
 var hb: HorseBody = null
 var rider: RigActor = null
@@ -63,6 +67,7 @@ var brace_t := 0.0               # seconds the lance is braced for yet
 var shock := 0.0                 # 1 as a lance strikes, gone in half a second
 var twist := 0.0                 # the trunk's turn in the saddle, now
 var side := &"right"             # the side of the cut in hand
+var low := 0.0                   # m: how much lower than her hooves the man stands whom it is meant for (RigAnimator bends the cut by it)
 var last := {}                   # what the last blow met
 var _seg := []                   # the shaft last tick [butt, point]
 var _announced := false
@@ -87,6 +92,7 @@ func drop() -> void:
 			rider.hit_taken.disconnect(_on_hit)
 		if rider.fsm != null:
 			rider.fsm.stay = false
+			rider.fsm.haste = 1.0
 	rider = null
 	hb = null
 
@@ -220,6 +226,7 @@ func tick(dt: float) -> void:
 	_tick_lance(dt)
 	# Let go too soon: the arm waits for him.
 	var hold := false
+	var haste := 1.0
 	if fsm.state == ActionFSM.State.WINDUP and not fsm.charging and not shoots() and not casts():
 		var row := mark()
 		if not row.is_empty() and hb.speed > 0.6:
@@ -231,9 +238,20 @@ func tick(dt: float) -> void:
 				ahead = sqrt(maxf(0.1, JAB_REACH_M * JAB_REACH_M - out * out))
 			var due := (to.z - ahead) / hb.speed      # until he is where the steel passes
 			hold = on_side and due > _mid_active_s() and due < WAIT_MAX_S
+			# Pressed late, or a slow blade at a fast pace: he winds up no longer than there is time for.
+			var needs := fsm.windup_left()
+			if on_side and wait and needs > 0.01:
+				haste = clampf((due - _mid_active_s()) / needs, HASTE, 1.0)
 		_wait_t = _wait_t + dt if hold else _wait_t
 	else:
 		_wait_t = 0.0
+	if fsm.is_attack() and bends:
+		var m := mark()
+		if not m.is_empty():
+			low = lerpf(low, clampf(hb.global_position.y - (m.get("feet", m.get("pos", hb.global_position)) as Vector3).y, 0.0, LOW_MAX_M), 1.0 - exp(-14.0 * dt))
+	else:
+		low = 0.0
+	fsm.haste = haste
 	fsm.stay = wait and hold and _wait_t < WAIT_MAX_S
 	# A cut that met nobody is told when it is over.
 	if fsm.state == ActionFSM.State.ACTIVE:

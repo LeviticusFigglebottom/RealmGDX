@@ -337,7 +337,7 @@ B.append(bp("spire_spiral", ["spiral_up", "spiral_down"], ["stair_up", "stair_do
   "A landing at the stair: a hatch and ladder in a corner, the stone newel winding up and down there where the tower is wide, a tapestry, a bench to catch your breath."))
 
 doc = {"format": "realm-dungeon-blueprints", "schema_version": 1, "kind": KIND,
-  "programme": {"built_for": "a mage's tower, raised for study, experiment and power",
+  "programme": {"built_for": "a mage, as a tower for study, experiment and power",
     "rooms": [
       {"purpose": "vestibule", "count": [1, 1], "zone": "entry", "roles": ["entrance"], "required": True},
       {"purpose": "guard_room", "count": [0, 2], "zone": "entry", "roles": ["room", "side"]},

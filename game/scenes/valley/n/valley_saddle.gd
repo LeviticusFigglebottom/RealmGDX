@@ -123,7 +123,20 @@ func owns_item(slot: int, item_id: String) -> bool:
 
 func can_fight(slot: int) -> bool:
 	# cloud SK: riding.saddle_fight lets a trained rider fight from any saddle
-	return bool(MountGear.stats(fitted.get(slot, {}) as Dictionary)["saddle_combat"]) or bool(rider_tree(_book(), slot)["fight"])
+	# (asked at every step of a ride: what the gear says is kept until another piece is fitted or the gear's rules are read anew)
+	var set_v: Dictionary = fitted.get(slot, {})
+	var now := set_v.hash()
+	var kept: Array = _fights.get(slot, [])
+	if kept.is_empty() or int(kept[0]) != now or not is_same(kept[1], MountGear.doc()):
+		kept = [now, MountGear.doc(), bool(MountGear.stats(set_v)["saddle_combat"])]
+		_fights[slot] = kept
+	if bool(kept[2]):
+		return true
+	var b := _book()
+	return b != null and b.fx_on(slot, "riding.saddle_fight")
+
+
+var _fights := {}          # slot -> [hash of its fitted set, the gear's rules it was read from, whether that set fights]
 
 
 func _apply_gear(slot: int) -> void:
@@ -144,7 +157,7 @@ func buy(slot: int, item_id: String) -> Dictionary:
 	if vm == null or not vm.owns_horse(slot):
 		return {"ok": false, "error": "no_horse", "line": MountGear.prompt("no_horse")}
 	if not vm.master_awake():
-		return {"ok": false, "error": "closed", "line": MountData.line("asleep")}
+		return {"ok": false, "error": "closed", "line": vm.closed_line()}
 	if owns_item(slot, item_id):
 		return fit(slot, item_id)
 	var price := int(it.get("price_cp", 0))

@@ -179,6 +179,8 @@ static func kinds_of(e: Dictionary) -> Dictionary:
 func click(id: String) -> bool:
 	var c: Control = v.hud_orchestrator.interaction_card if v.hud_orchestrator != null else null
 	var b: Button = c.call(&"choice_button", id) as Button if c != null and bool(c.call(&"is_open")) else null
+	if b == null and id == "leave" and c != null and bool(c.call(&"is_open")):
+		b = c.call(&"choice_button", "close") as Button      # the card of one with a request of his own is shut by that word
 	var ok := b != null and not b.disabled
 	if ok:
 		b.pressed.emit()

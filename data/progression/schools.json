@@ -1,0 +1,626 @@
+{
+ "schema": "realm-town-schools/1",
+ "doc": "Cloud SK: who teaches what in the country's places (game/progression/town_schools.gd, game/scenes/valley/sk/valley_schools.gd; docs/cloud/sk/reach/schools.md). Belorgard's own teachers are skill_teachers.json's. tiers: by size of place, most teachers at once, the level they know a skill to, price x100, and the schools no such place is without where their house stands (always). schools: at: kinds of business (towns/kinds), the first the place has keeps it; from: the least size; skills, magic (schools of data/magic/walked.json); ask: what he does once to be taken on: coin {cp}, work {minutes, tire}, flora {flora, count} or a proof {drill}; dark: by night only, unseen, apart from the count (most_dark). hamlet: the one person of a hamlet who knows one thing well; trades: only where the place lives by one of them. lessons: price, minutes and practice of the skills skill_teachers.json has no row for (xp: at most 0.6 of an hour of doing the thing). steps: what a teacher shows after lessons_for_step lessons: one value on an effect key of the skill trees, for good; drill: how it is shown. drills: by swing (heavy blows before them), loose (shots at draw or more), creep (metres crouched near somebody), use (sources of the skill trees: a stride is told each 5 m, a ride each 25), work (hours). watch_m: a drill before their eyes is done no farther from them.",
+ "lessons_for_step": 2,
+ "watch_m": 30.0,
+ "tiers": {
+  "hamlet": {
+   "most": 1,
+   "level": 45,
+   "price": 70
+  },
+  "village": {
+   "most": 2,
+   "level": 60,
+   "price": 90
+  },
+  "town": {
+   "most": 7,
+   "always": [
+    "yard",
+    "temple"
+   ],
+   "level": 90,
+   "price": 110
+  },
+  "city": {
+   "most": 12,
+   "always": [
+    "yard",
+    "temple",
+    "mages"
+   ],
+   "level": 130,
+   "price": 140
+  },
+  "metropolis": {
+   "most": 12,
+   "always": [
+    "yard",
+    "temple",
+    "mages"
+   ],
+   "level": 140,
+   "price": 150
+  },
+  "capital": {
+   "most": 12,
+   "always": [
+    "yard",
+    "temple",
+    "mages"
+   ],
+   "level": 150,
+   "price": 150
+  }
+ },
+ "most_dark": 1,
+ "dark": {
+  "from": 20,
+  "to": 5,
+  "price": 150,
+  "alone_m": 7.0
+ },
+ "schools": [
+  {
+   "id": "yard",
+   "at": [
+    "barracks",
+    "guard_tower"
+   ],
+   "from": "town",
+   "skills": [
+    "blade",
+    "heavy",
+    "polearm"
+   ],
+   "ask": {
+    "kind": "proof",
+    "drill": "blows"
+   }
+  },
+  {
+   "id": "butts",
+   "at": [
+    "bowyer"
+   ],
+   "from": "town",
+   "skills": [
+    "ranged"
+   ],
+   "ask": {
+    "kind": "proof",
+    "drill": "shots"
+   }
+  },
+  {
+   "id": "temple",
+   "at": [
+    "temple"
+   ],
+   "from": "village",
+   "skills": [
+    "mysteries"
+   ],
+   "magic": [
+    "sanctity"
+   ],
+   "ask": {
+    "kind": "work",
+    "minutes": 180,
+    "tire": 90.0
+   }
+  },
+  {
+   "id": "healer",
+   "at": [
+    "hospital",
+    "apothecary"
+   ],
+   "from": "village",
+   "skills": [
+    "medicine"
+   ],
+   "ask": {
+    "kind": "flora",
+    "flora": "herbs",
+    "count": 4
+   }
+  },
+  {
+   "id": "saddle",
+   "at": [
+    "stable"
+   ],
+   "from": "village",
+   "skills": [
+    "riding"
+   ],
+   "ask": {
+    "kind": "work",
+    "minutes": 120,
+    "tire": 90.0
+   }
+  },
+  {
+   "id": "forge",
+   "at": [
+    "smith",
+    "armourer"
+   ],
+   "from": "village",
+   "skills": [
+    "smithing"
+   ],
+   "ask": {
+    "kind": "work",
+    "minutes": 120,
+    "tire": 120.0
+   }
+  },
+  {
+   "id": "guild",
+   "at": [
+    "guildhall"
+   ],
+   "from": "town",
+   "skills": [
+    "engineering"
+   ],
+   "ask": {
+    "kind": "coin",
+    "cp": 30
+   }
+  },
+  {
+   "id": "counting",
+   "at": [
+    "bank",
+    "market_hall",
+    "money_changer"
+   ],
+   "from": "town",
+   "skills": [
+    "trade"
+   ],
+   "ask": {
+    "kind": "coin",
+    "cp": 25
+   }
+  },
+  {
+   "id": "hall",
+   "at": [
+    "town_hall",
+    "courthouse"
+   ],
+   "from": "town",
+   "skills": [
+    "stewardship",
+    "leadership"
+   ],
+   "ask": {
+    "kind": "coin",
+    "cp": 25
+   }
+  },
+  {
+   "id": "hearth",
+   "at": [
+    "tavern",
+    "inn"
+   ],
+   "from": "town",
+   "skills": [
+    "charm"
+   ],
+   "ask": {
+    "kind": "coin",
+    "cp": 10
+   }
+  },
+  {
+   "id": "ring",
+   "at": [
+    "bathhouse",
+    "arena"
+   ],
+   "from": "town",
+   "skills": [
+    "unarmed",
+    "athletics"
+   ],
+   "ask": {
+    "kind": "coin",
+    "cp": 15
+   }
+  },
+  {
+   "id": "mages",
+   "at": [
+    "academy"
+   ],
+   "from": "city",
+   "skills": [
+    "elements"
+   ],
+   "magic": [
+    "cold",
+    "earth"
+   ],
+   "ask": {
+    "kind": "coin",
+    "cp": 60
+   }
+  },
+  {
+   "id": "study",
+   "at": [
+    "library"
+   ],
+   "from": "town",
+   "skills": [
+    "tactics",
+    "scouting"
+   ],
+   "ask": {
+    "kind": "work",
+    "minutes": 120,
+    "tire": 40.0
+   }
+  },
+  {
+   "id": "back_room",
+   "at": [
+    "gaming_house",
+    "slum_lodging",
+    "pawnbroker"
+   ],
+   "from": "town",
+   "skills": [
+    "roguery",
+    "short"
+   ],
+   "magic": [
+    "rot"
+   ],
+   "dark": true,
+   "ask": {
+    "kind": "proof",
+    "drill": "lift"
+   }
+  }
+ ],
+ "hamlet": [
+  {
+   "id": "archer",
+   "skills": [
+    "ranged"
+   ],
+   "ask": {
+    "kind": "proof",
+    "drill": "shots"
+   }
+  },
+  {
+   "id": "herbs",
+   "skills": [
+    "medicine"
+   ],
+   "ask": {
+    "kind": "flora",
+    "flora": "herbs",
+    "count": 4
+   }
+  },
+  {
+   "id": "tracker",
+   "skills": [
+    "scouting"
+   ],
+   "trades": [
+    "timber",
+    "cloth",
+    "stone"
+   ],
+   "ask": {
+    "kind": "work",
+    "minutes": 120,
+    "tire": 60.0
+   }
+  },
+  {
+   "id": "breaker",
+   "skills": [
+    "riding"
+   ],
+   "trades": [
+    "grain",
+    "cloth",
+    "trade"
+   ],
+   "ask": {
+    "kind": "work",
+    "minutes": 120,
+    "tire": 90.0
+   }
+  },
+  {
+   "id": "carpenter",
+   "skills": [
+    "engineering"
+   ],
+   "trades": [
+    "timber",
+    "stone",
+    "fish"
+   ],
+   "ask": {
+    "kind": "work",
+    "minutes": 180,
+    "tire": 120.0
+   }
+  },
+  {
+   "id": "runner",
+   "skills": [
+    "athletics"
+   ],
+   "ask": {
+    "kind": "coin",
+    "cp": 8
+   }
+  },
+  {
+   "id": "wrestler",
+   "skills": [
+    "unarmed"
+   ],
+   "ask": {
+    "kind": "work",
+    "minutes": 120,
+    "tire": 90.0
+   }
+  }
+ ],
+ "lessons": {
+  "blade": {
+   "price_cp": 40,
+   "minutes": 90,
+   "xp": 840
+  },
+  "heavy": {
+   "price_cp": 40,
+   "minutes": 90,
+   "xp": 840
+  },
+  "polearm": {
+   "price_cp": 40,
+   "minutes": 90,
+   "xp": 840
+  },
+  "short": {
+   "price_cp": 40,
+   "minutes": 90,
+   "xp": 780
+  },
+  "ranged": {
+   "price_cp": 40,
+   "minutes": 90,
+   "xp": 720
+  },
+  "engineering": {
+   "price_cp": 35,
+   "minutes": 120,
+   "xp": 540
+  },
+  "elements": {
+   "price_cp": 50,
+   "minutes": 120,
+   "xp": 660
+  },
+  "mysteries": {
+   "price_cp": 45,
+   "minutes": 120,
+   "xp": 660
+  }
+ },
+ "drills": {
+  "blows": {
+   "by": "swing",
+   "heavy": true,
+   "n": 3,
+   "watched": true
+  },
+  "shots": {
+   "by": "loose",
+   "draw": 0.9,
+   "n": 3,
+   "watched": true
+  },
+  "cast": {
+   "by": "use",
+   "sources": [
+    "elements_cast",
+    "elements_cast_matter",
+    "mysteries_cast",
+    "mysteries_cast_matter"
+   ],
+   "n": 3
+  },
+  "creep": {
+   "by": "creep",
+   "near_m": 8.0,
+   "n": 20
+  },
+  "ride": {
+   "by": "use",
+   "sources": [
+    "riding:ride"
+   ],
+   "n": 6
+  },
+  "run": {
+   "by": "use",
+   "sources": [
+    "stride:run"
+   ],
+   "n": 40
+  },
+  "lift": {
+   "by": "use",
+   "sources": [
+    "lift_unseen"
+   ],
+   "n": 1
+  },
+  "forge": {
+   "by": "use",
+   "sources": [
+    "smithing:craft",
+    "smithing:shift"
+   ],
+   "n": 1
+  },
+  "forage": {
+   "by": "use",
+   "sources": [
+    "medicine_forage",
+    "medicine_brew"
+   ],
+   "n": 2
+  },
+  "bargain": {
+   "by": "use",
+   "sources": [
+    "market_sell",
+    "market_buy",
+    "station_sell"
+   ],
+   "n": 3
+  },
+  "talk": {
+   "by": "use",
+   "sources": [
+    "charm_attitude"
+   ],
+   "n": 2
+  },
+  "look": {
+   "by": "use",
+   "sources": [
+    "fog_cells",
+    "place_found"
+   ],
+   "n": 3
+  },
+  "hours": {
+   "by": "work",
+   "minutes": 180,
+   "tire": 60.0,
+   "n": 1
+  }
+ },
+ "steps": {
+  "blade": {
+   "key": "blade.stamina_mult",
+   "value": 0.9,
+   "drill": "blows"
+  },
+  "heavy": {
+   "key": "heavy.stagger_add_s",
+   "value": 0.2,
+   "drill": "blows"
+  },
+  "polearm": {
+   "key": "polearm.reach_add_m",
+   "value": 0.1,
+   "drill": "blows"
+  },
+  "short": {
+   "key": "short.backstab_arc_deg",
+   "value": 15.0,
+   "drill": "creep"
+  },
+  "ranged": {
+   "key": "ranged.draw_mult",
+   "value": 1.15,
+   "drill": "shots"
+  },
+  "riding": {
+   "key": "riding.drain_mult",
+   "value": 0.88,
+   "drill": "ride"
+  },
+  "unarmed": {
+   "key": "unarmed.stamina_mult",
+   "value": 0.9,
+   "drill": "blows"
+  },
+  "athletics": {
+   "key": "athletics.wind_mult",
+   "value": 1.15,
+   "drill": "run"
+  },
+  "smithing": {
+   "key": "smithing.hands_add",
+   "value": 5.0,
+   "drill": "forge"
+  },
+  "roguery": {
+   "key": "roguery.name_range_mult",
+   "value": 0.85,
+   "drill": "creep"
+  },
+  "scouting": {
+   "key": "scouting.find_m_add",
+   "value": 6.0,
+   "drill": "look"
+  },
+  "tactics": {
+   "key": "tactics.hold_add",
+   "value": 0.05,
+   "drill": "hours"
+  },
+  "engineering": {
+   "key": "engineering.wage_mult",
+   "value": 0.9,
+   "drill": "hours"
+  },
+  "charm": {
+   "key": "charm.persuade_add",
+   "value": 0.05,
+   "drill": "talk"
+  },
+  "leadership": {
+   "key": "leadership.shock_mult",
+   "value": 0.92,
+   "drill": "hours"
+  },
+  "trade": {
+   "key": "trade.sell_mult",
+   "value": 1.06,
+   "drill": "bargain"
+  },
+  "medicine": {
+   "key": "medicine.brew_potency_mult",
+   "value": 1.15,
+   "drill": "forage"
+  },
+  "stewardship": {
+   "key": "stewardship.upkeep_mult",
+   "value": 0.85,
+   "drill": "hours"
+  },
+  "elements": {
+   "key": "elements.will_cost_mult",
+   "value": 0.9,
+   "drill": "cast"
+  },
+  "mysteries": {
+   "key": "mysteries.regen_wait_mult",
+   "value": 0.75,
+   "drill": "cast"
+  }
+ }
+}

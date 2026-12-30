@@ -185,6 +185,7 @@ func _talk(lv: LivingValley) -> void:
 		var p := at + Vector3(0.0, 0.1, 1.2)
 		lv.player_actor.global_position = p
 		lv.player_actor.face_yaw = ResidentTalk.yaw_toward(p, at)
+		lv.player_ctrl.cam_yaw = lv.player_actor.face_yaw + PI       # and his eyes with him: the key goes by the look
 		await _settle(6)
 		if String(lv.interact_target().get("kind", "")) != "talk":
 			continue

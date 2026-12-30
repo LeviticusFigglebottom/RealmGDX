@@ -56,12 +56,12 @@ func setup_fighter(desc: Dictionary, p_style: RigStyle, arch: String, tier: Stri
 	_hurt_rids.clear()
 	figure_height = rig.height
 	var mv := WeaponLoadoutController.get_moveset_profile(arch, "", not shield_kind.is_empty(), tier)
-	var fam: StringName = &"heavy" if int(mv.get("hands", 1)) >= 2 else &"blade"
+	var fam: StringName = &"" if arch == "unarmed" else (&"heavy" if int(mv.get("hands", 1)) >= 2 else &"blade")
 	family = fam
-	fsm.family = fam
+	fsm.family = fam if fam != &"" else &"blade"       # (as RigActor.set_family: bare hands swing by the blade's clips)
 	anim.family = fam
 	# (items lane) the thing in his hand is his own kind of it: a pitchfork is fought with as a spear and looks like a fork
-	weapon = WeaponMeshFactory.build_item(WeaponMeshFactory.model_of(weapon_id, arch) if weapon_id != "" else "", arch, tier)
+	weapon = WeaponMeshFactory.build_item(WeaponMeshFactory.model_of(weapon_id, arch) if weapon_id != "" else "", arch, tier) if arch != "unarmed" else null
 	if weapon != null:
 		rig.hold(&"weapon_r", weapon)
 		ArmsWorn.hang(rig, [], weapon)
@@ -155,6 +155,67 @@ func place(pos: Vector3, yaw: float) -> void:
 	_prev_yaw = yaw
 
 
+const STAND_FULL_M := 60.0          # as near as this whoever sees him sees him move in every frame
+const STAND_FAR_S := 0.097          # further off ten times a second (ValleyResidents.pose_step)
+const STAND_NONE_M := 400.0         # a man is no more than a few dots there
+var stood := 0                      # how often he has been posed by stand_tick (tests)
+var _stand_due := 0.0
+var _stand_seen := false
+
+
+## encounter_tick for a body that only stands at its place (a camp's captain, a levy in line, a serjeant at his post): it fights nobody and
+## goes nowhere, so where no eye is on it, it lives on in longer breaths. Whoever turns to it finds it, in that same frame, as it should stand.
+func stand_tick(dt: float) -> void:
+	_stand_due += dt
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	var to := global_position + Vector3.UP - cam.global_position if cam != null else Vector3.ZERO
+	var far := to.length()
+	# (seen: well past the picture's edge, 78 degrees off its middle)
+	var seen := cam == null or far < 6.0 or (far < STAND_NONE_M and to.dot(-cam.global_basis.z) > 0.2 * far)
+	var came := seen and not _stand_seen
+	_stand_seen = seen
+	var every := (0.0 if far <= STAND_FULL_M else STAND_FAR_S) if seen else ValleyResidents.OVERLOOKED_S
+	if not came and _stand_due < every:
+		return
+	targets = []
+	move_speed_now = 0.0
+	stood += 1
+	encounter_tick(_stand_due)
+	_stand_due = 0.0
+
+
+## Water under him (set by whoever placed him in the world: func(world_pos) -> surface height, -INF dry). He is carried by
+## the encounter, not by his own legs, so the encounter asks `afloat` where he is to be: over deep water he swims, no
+## faster than a body can, with the hero's own strokes; dry, this is one test every eighth step.
+var water_at := Callable()
+const AFLOAT_M := 0.95                 # chest deep: his feet leave the bed
+const SWIM_MPS := 2.1
+var _wet_y := -INF
+var _wet_ask := 0
+
+
+func afloat(pos: Vector3, dt: float) -> Vector3:
+	if not water_at.is_valid():
+		return pos
+	_wet_ask += 1
+	if is_swimming or (_wet_ask + actor_id) % 8 == 0:
+		_wet_y = float(water_at.call(pos))
+	var bed := pos.y
+	if not is_finite(_wet_y) or _wet_y - bed < (AFLOAT_M - 0.15 if is_swimming else AFLOAT_M) or is_down():
+		is_swimming = false
+		if _wet_s <= 0.0:
+			return pos
+		pos.y = move_toward(maxf(global_position.y, bed), bed, 2.0 * dt)      # his feet find the bed again
+		return pos
+	if not is_swimming:
+		is_swimming = true
+		_swim_info = {"armour_mass_kg": 0.0, "breath": 100.0, "max_breath": 100.0, "head_under": false}
+	_swim_info["water_y"] = _wet_y
+	var from := Vector2(global_position.x, global_position.z)
+	var to := from + (Vector2(pos.x, pos.z) - from).limit_length(SWIM_MPS * SwimPose.push(stroke_ph, 0.0) * dt)
+	return Vector3(to.x, maxf(bed, move_toward(global_position.y, _wet_y - 1.07, 2.0 * dt)), to.y)
+
+
 ## One step: clocks, the FSM, the pose, then the swept hit. Returns the metres the swing stepped forward (the
 ## encounter adds it to where it keeps the fighter).
 func encounter_tick(dt: float) -> Vector3:
@@ -197,6 +258,18 @@ func encounter_tick(dt: float) -> Vector3:
 		anim.speed = _went.length() if _went.length() > 0.06 else 0.0
 		anim.local_vel = global_transform.basis.inverse() * _went
 		anim.on_floor = true
+		if is_swimming or _wet_s > 0.0:
+			velocity = _went
+			if is_swimming:
+				_stroke(dt)
+			_put_away(dt)
+			_swim_look(dt)
+			if is_swimming:
+				anim.speed = 0.0
+			else:
+				velocity = Vector3.ZERO
+		elif rig.wetness > 0.0:
+			rig.soak(false, dt)
 		if is_ranged():
 			var draw := fsm.draw_amount() if (fsm.state == ActionFSM.State.WINDUP and bool(spec.get("ranged", false))) else 0.0
 			anim.bow_draw_weight = draw
@@ -206,11 +279,48 @@ func encounter_tick(dt: float) -> Vector3:
 			_put_away(dt)
 		_aim_along(dt)
 		_pose(anim.evaluate(dt))
+		_ease_over(dt)
 	_was_at = global_position
 	if downed_t >= 0.0:
 		downed_t += dt
 	_combat(dt)
 	return step
+
+
+## Whoever they were a moment ago stands in this body now (TownFighters: a townsman whose drawn figure was a CrowdRig): it
+## starts in that figure's very pose and goes over into its own within TAKE_OVER_S.
+const TAKE_OVER_S := 0.3
+var _was_posed: Dictionary = {}        # bone -> Transform3D of the figure it took over from
+var _was_body := Transform3D.IDENTITY
+var _over_t := 0.0
+var _over_s := TAKE_OVER_S
+
+
+## `from` may be its own rig too: what it does next begins in the pose it has now (up from the ground, `secs` long).
+func take_over(from: VoxelRig, secs := TAKE_OVER_S) -> void:
+	_over_s = secs
+	_was_body = from._body.transform
+	_was_posed = {}
+	for b: Variant in from.bones:
+		_was_posed[b] = (from.bones[b] as Node3D).transform
+	_over_t = 0.0
+	if from != rig:
+		_ease_over(0.0)
+
+
+func _ease_over(dt: float) -> void:
+	if _was_posed.is_empty():
+		return
+	_over_t += dt
+	var k := smoothstep(0.0, _over_s, _over_t)
+	if k >= 1.0 or fsm.is_attack() or is_down():
+		_was_posed = {}
+		return
+	rig._body.transform = _was_body.interpolate_with(rig._body.transform, k)
+	for b: Variant in _was_posed:
+		var n := rig.bones.get(b) as Node3D
+		if n != null:
+			n.transform = (_was_posed[b] as Transform3D).interpolate_with(n.transform, k)
 
 
 ## A shield bash and a kick are the same FSM swing with the limb that strikes posed over the clip.
@@ -242,6 +352,15 @@ func _pose(pose: Dictionary) -> void:
 		for b: Variant in overlay.keys():
 			pose[b] = overlay[b]
 	rig.set_pose(pose)
+
+
+## Whether a player may kill him where he lies. The encounter says what becomes of its fallen (a companion or a hired blade gets
+## up again; an outlaw is dead), so nobody, unless its spec says `mortal`: a townsman who was struck down.
+var mortal := false
+
+
+func finishable() -> bool:
+	return mortal and super()
 
 
 func _segment() -> Array:
@@ -276,7 +395,9 @@ func _combat(_dt: float) -> void:
 		if t1 > t0 and t1 > a0 and t0 < a1:
 			if not _sweep_targets(maxf(t0, a0 - 0.0001), minf(t1, a1), a1):
 				_pose_at(t1)
-	_seg_prev = _segment()
+		_seg_prev = _segment()
+	elif fsm.state == ActionFSM.State.WINDUP:
+		_seg_prev = _segment()
 
 
 ## RigActor._sweep_substeps against the hurtboxes of `targets`: the blade's arc from clip time ta to tb in steps of at
@@ -307,7 +428,30 @@ func _sweep_targets(ta: float, tb: float, a1: float) -> bool:
 	if substeps_log.size() > 64:
 		substeps_log = substeps_log.slice(32)
 	var ct_prev := ta
-	for i in range(1, n + 1):
+	# As the hero's (RigActor._sweep_substeps): step by step only where the way comes near one of them.
+	var live: Array = style.clip(fsm.clip).active
+	var fine := 0 if way_known and n > 3 and tb - ta <= (float(live[1]) - float(live[0])) * TICK_PART else n
+	if fine == 0 and not _comes_near(cand, seen, prev, now, radius):
+		_pose_at(lerpf(ta, tb, float(n - 1) / n))
+		_pose_at(tb)
+		fsm.clip_t = t_end
+		return false
+	var i := 0
+	while i < n:
+		i += 1
+		if i > fine:
+			fine = mini(i - 1 + WAY_STRETCH, n)
+			var ct_far := lerpf(ta, tb, float(fine) / n)
+			_pose_at(ct_far)
+			var far := _segment()
+			if not _comes_near(cand, seen, prev, far, radius):
+				if fine == n:
+					_pose_at(lerpf(ta, tb, float(n - 1) / n))
+					_pose_at(tb)
+				i = fine
+				prev = far
+				ct_prev = ct_far
+				continue
 		var ct := lerpf(ta, tb, float(i) / n)
 		_pose_at(ct)
 		var seg := _segment()
@@ -346,6 +490,20 @@ func _sweep_targets(ta: float, tb: float, a1: float) -> bool:
 		prev = seg
 		ct_prev = ct
 	fsm.clip_t = t_end
+	return false
+
+
+## Whether the blade, between two places of it, can come as near to one of `cand` as _sweep_targets asks. On the straight way between them
+## it is never nearer than half of what both places are off, less the way; and it may swing aside of that (RigActor.swings_aside).
+func _comes_near(cand: Array, seen: Dictionary, from: Array, to: Array, radius: float) -> bool:
+	var way := maxf((from[0] as Vector3).distance_to(to[0]), (from[1] as Vector3).distance_to(to[1]))
+	var most := 0.62 + radius + swings_aside(from, to) * wide_mult
+	for cd: Array in cand:
+		if not seen.has(cd[0]):
+			var a := Geometry3D.get_closest_points_between_segments(from[0], from[1], cd[2], cd[3])
+			var b := Geometry3D.get_closest_points_between_segments(to[0], to[1], cd[2], cd[3])
+			if ((a[0] as Vector3).distance_to(a[1]) + (b[0] as Vector3).distance_to(b[1]) - way) * 0.5 <= most:
+				return true
 	return false
 
 

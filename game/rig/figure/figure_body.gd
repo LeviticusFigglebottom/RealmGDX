@@ -214,6 +214,12 @@ func _hem(bone: StringName, y: float, last: bool) -> void:
 	o.box(bone, -1, Vector3(0, y + 0.15, 0), Vector3(9, 0.22, 9), 0.0, {mode = FigureOps.PAINT, shade = 0.55})
 
 
+## An apron hangs well below the knee. Ending at the knee it had nothing to fall with when its wearer sat down: it stood out over
+## the lap like a board.
+func _apron_hem() -> float:
+	return maxf(knee - 2.2, 1.9)
+
+
 func _skirts() -> void:
 	var over: String = s.over
 	# two skirts, one over the other: the inner one hangs close and plain, or its folds come through
@@ -222,7 +228,7 @@ func _skirts() -> void:
 	var hang := 1.35 if ["dress", "robe"].has(str(s.garb)) else 0.6
 	match over:
 		"apron", "leather_apron":
-			var to := knee - (0.6 if over == "leather_apron" else 0.0)
+			var to := _apron_hem()
 			if str(s.garb) == "tunic":
 				# as steep as the tunic under it, or the tunic's hem comes through
 				var th: float = minf(float(piece("hem", ty - 2.1)), knee + 0.1 if fem else 99.0)
@@ -258,7 +264,7 @@ func _skirts() -> void:
 	if over in ["apron", "leather_apron", "tabard"]:
 		var on := m(&"over") if has(&"over") else m(&"linen")
 		var wide := 2.7 if over == "tabard" else 2.95
-		var low := _tabard_hem() if over == "tabard" else knee - (0.6 if over == "leather_apron" else 0.0)
+		var low := _tabard_hem() if over == "tabard" else _apron_hem()
 		for z: float in ([1.0, -1.0] if over == "tabard" else [1.0]):
 			o.box(SKIRT, on, Vector3(0, (ty + 1.0 + low + 0.5) * 0.5, z * 8.0), Vector3(wide, (ty + 1.0 - low - 0.5) * 0.5, 7.0), 0.0, {mode = FigureOps.PAINT})
 
@@ -545,6 +551,7 @@ func _cloak() -> void:
 	o.box(TORSO, -1, Vector3(0, low + 0.2, 0), Vector3(12, 0.3, 12), 0.0, {mode = FigureOps.PAINT, shade = 0.55})
 	o.hang(&"cloak_low", TORSO, Vector3(0, tt - 2.5, -1.6), Vector3(0, low, -3.2), Vector3(0, 0, -1), 34.0)
 	o.sway(TORSO, &"cloak_low", g, 1, tt - 4.5, lerpf(tt - 4.5, low, CLOAK_GOES), 1.0, Vector3(-99, -99, -99), Vector3(99, tt - 3.0, 99))
+	o.sway(TORSO, &"cloak_hem", g, 1, lerpf(tt - 4.5, low, CLOAK_GOES), low + 1.0, 6.0, Vector3(-99, -99, -99), Vector3(99, tt - 3.0, 99))
 
 
 ## A cloak lies over the shoulders and the arms come out from under it: its cloth goes on down each arm to its middle, over
@@ -601,7 +608,7 @@ func _overs() -> void:
 	match s.over as String:
 		"apron", "leather_apron":
 			var leather: bool = str(s.over) == "leather_apron"
-			apron(g, knee - (0.6 if leather else 0.0), leather)
+			apron(g, _apron_hem(), leather)
 		"coat", "wrap_coat":
 			_coat(g, str(s.over) == "wrap_coat")
 		"cloak", "fur_cloak":

@@ -68,6 +68,8 @@ func _run() -> void:
 		_end(s)
 		return
 	var snap := ValleyStories.snapshot(s)
+	snap["realms"] = (snap["realms"] as Array).duplicate(true)      # no realm holds half the land here: that land has a story of its own (petition), which
+	(snap["realms"] as Array).append({"id": -1, "name": "elsewhere", "alive": true, "settlements": 9999, "leader": 0, "at_war_with": [], "government": "monarchy"})   # is talked of beside these
 	_words(snap)
 	_hooks(snap)
 	_town(snap)

@@ -140,7 +140,7 @@ static func grow(spec: Dictionary) -> Dictionary:
 			_slot(c, syms, s2, mirror)
 	_hook_object(c, syms, spec)
 	_biome_pass(c, spec)
-	c.footing()
+	c.footing(String(def.get("place", "")) != "river_span")
 	c.clear_border()
 	c.sweep_floaters()
 	return {"canvas": c, "lost": c.lost, "sdigest": c.structure_digest(), "vdigest": c.voxel_digest(), "ms": (Time.get_ticks_usec() - t0) / 1000.0,
@@ -306,6 +306,8 @@ static func prefab(spec: Dictionary, surfaces_only := false) -> Dictionary:
 	var c: PoiCanvas = g["canvas"]
 	var off := Vector3(-float(c.cx), -float(c.gy), -float(c.cz))
 	var out := {}
+	if c.vol.has_method(&"mark_cover"):
+		c.vol.call(&"mark_cover")                         # no snow under its roofs
 	if surfaces_only and c.vol.has_method(&"mesh_surfaces"):       # merged into its site, never drawn by itself (VoxelCraft.surfaces_only)
 		out["surfaces"] = c.vol.call(&"mesh_surfaces", Vector2i.ZERO, Vector2i(c.sx, c.sz), Canvas.S, off, true)
 	else:

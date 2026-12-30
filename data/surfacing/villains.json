@@ -178,6 +178,14 @@
     "refuse_result": "You refuse. The sergeant writes your name down for {ruler}."
   },
   "resistance": {
+    "share": {
+      "none": "nothing yet",
+      "little": "a little",
+      "third": "a third",
+      "half": "half",
+      "most": "most",
+      "all": "all"
+    },
     "prompt": "[@interact] Speak with the quiet man by the well",
     "title": "A quiet word",
     "subtitle": "Those who would see {ruler} fall",

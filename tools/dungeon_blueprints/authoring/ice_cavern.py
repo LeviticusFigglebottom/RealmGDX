@@ -7,9 +7,10 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _db_kit import Kind  # noqa: E402
 
-k = Kind("ice_cavern", "meltwater under a glacier, running for a thousand winters: blue halls that groan as the ice moves, and keep what falls in",
+k = Kind("ice_cavern", "whatever falls in",
          {"frost_folk": ["ice_column", "ice_frozen_figure"], "beasts": ["bone_pile", "web_mass"], "restless_dead": ["ice_frozen_figure", "bone_pile"]},
-         age_add="ice_rubble", fragile=["ice_icicle_curtain"], burnable=["bedroll", "sack_pile"], soakable=["sack_pile"])
+         age_add="ice_rubble", fragile=["ice_icicle_curtain"], burnable=["bedroll", "sack_pile"], soakable=["sack_pile"],
+         wild_origin="Meltwater under a glacier cut these blue halls in a thousand winters; they groan as the ice moves, and keep what falls in")
 k.prop("ice_icicle_curtain", [3.0, 0.4, 2.6], blocks=False)
 k.prop("ice_rubble", [2.0, 1.4, 1.0], cover="low")
 k.prop("ice_frozen_figure", [1.0, 1.0, 2.0], cover="high")

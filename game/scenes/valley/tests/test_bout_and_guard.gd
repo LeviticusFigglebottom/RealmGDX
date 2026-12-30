@@ -4,6 +4,8 @@ extends SceneTree
 ##   BT1  the hero stands and loses: the bout ends the moment he is down, Aldric steps back, he gets up whole and is let be
 ##   BT2  a cut at Aldric after it starts no new bout and hurts nobody; asking does
 ##   BT3  a bout nobody wins ends by the clock; one the hero walks away from ends too
+##   BT4  while a lesson on the straw men is open, a shot that strikes him is no assault: he steps out of the line, and goes back
+##        to his post when it is learnt (planted: without a lesson the third cut calls the watch)
 ##   GD1  a whole bout's ten blows on a heater held to them cost at most 15 health, and stamina; the same on each shield
 ##   GD2  the sword alone lets more through than any shield; no guard takes them all
 ##   GD3  a guard with no stamina left breaks; a shield slung on the back stops nothing
@@ -40,6 +42,17 @@ func _aldric() -> Dictionary:
 	return ce._targets_by_id["duelist_ser_aldric"]
 
 
+## A cut at Ser Aldric from where he is struck at: within a step of him and toward him, wherever the bout has left the two. (It went to the
+## north whoever stood where, and reached him one time in two.)
+func _cut() -> Dictionary:
+	var to: Vector3 = _aldric()["pos"]
+	var way := Vector3(to.x - a.global_position.x, 0.0, to.z - a.global_position.z)
+	if way.length() > 1.3:
+		lv.world.teleport_player(a, to - way.normalized() * 1.2 + Vector3.UP * 0.05)
+	way = way.normalized() if way.length() > 0.01 else Vector3.FORWARD
+	return ce.apply_player_melee_hit(to + Vector3.UP, way, lv.weapon_loadout.get_active_moveset(), a.global_position)
+
+
 func _run() -> void:
 	OS.set_environment("REALM_REGION", "1")
 	var base := OS.get_user_data_dir().path_join("test_bout_and_guard")
@@ -58,6 +71,7 @@ func _run() -> void:
 	ce.set_duelist_present(true)
 	await _guards()
 	await _bouts()
+	await _pupil()
 	_names()
 	lv.prepare_for_teardown()
 	root.remove_child(lv)
@@ -72,6 +86,7 @@ func _stand() -> void:
 	var at: Vector3 = _aldric()["pos"]
 	lv.world.teleport_player(a, at + Vector3(0.0, 0.2, 1.7))
 	a.face_yaw = PI
+	lv.player_ctrl.cam_yaw = 0.0       # and his eyes with him: the key goes by the look
 	await _phys(5)
 
 
@@ -159,10 +174,32 @@ func _bouts() -> void:
 	foe["boss"] = false
 	foe["feet"] = a.global_position + (fd.get("out_dir", Vector3.FORWARD) as Vector3) * 2.0
 	foe["point"] = (foe["feet"] as Vector3) + Vector3.UP
+	# A journey from before the town's own hall has a door with a key: its words stand, foe or no foe.
+	var rooms := lv.session.rooms_rev
+	lv.session.rooms_rev = RoomsSwitch.OLD
 	await _phys(3)
 	await process_frame
 	var pick: Dictionary = lv.key_use().get("pick", {})
-	_ok("BT4", ValleyKeyGate.fight_on(lv) == &"foes" and String(pick.get("kind", "")) == "flagon_door" and lv.interact_prompt() != "", "with a foe two metres behind him the Flagon's door is no less a door (%s)" % lv.interact_prompt())
+	_ok("BT4", ValleyKeyGate.fight_on(lv) == &"foes" and String(pick.get("kind", "")) == "flagon_door" and lv.interact_prompt() != "", "an old journey: with a foe two metres behind him the Flagon's door is no less a door (%s)" % lv.interact_prompt())
+	# A journey of today walks in through an open doorway: no key, so no words, and nothing holds him back from it.
+	lv.session.rooms_rev = RoomsSwitch.NEW_JOURNEYS
+	await _phys(3)
+	await process_frame
+	var fought := ValleyKeyGate.fight_on(lv)
+	var od: Vector3 = fd["out_dir"]
+	var to: Vector3 = (fd["door"] as Vector3) - od * 2.0
+	for i in 240:
+		var way := Vector3(to.x - a.global_position.x, 0.0, to.z - a.global_position.z)
+		if way.length() < 0.3:
+			break
+		a.velocity = way.normalized() * 2.4 + Vector3.DOWN
+		a.move_and_slide()
+		foe["feet"] = a.global_position + od * 2.0
+		foe["point"] = (foe["feet"] as Vector3) + Vector3.UP
+		await physics_frame
+	_ok("BT4", FlagonDoor.of(lv).own_hall() and fought == &"foes" and bool(lv.world.landscape.call(&"in_tavern", a.global_position)),
+		"a new journey: with the foe at his back he walks in through the open door (%.1f m past it)" % ((fd["door"] as Vector3) - a.global_position).dot(od))
+	lv.session.rooms_rev = rooms
 	_ok("BT4", ValleyKeyGate.fight_keeps(lv, {"kind": "gear_heap"}) and not ValleyKeyGate.fight_keeps(lv, {"kind": "talk"}), "a weapon at his feet may be taken up, a neighbour is left alone")
 	a.global_position = stood
 	await _phys(3)
@@ -180,13 +217,13 @@ func _bouts() -> void:
 		swung = swung or String(_aldric()["state"]) in ["windup", "active"]
 	_ok("BT1", not (_aldric()["actor"] as RigActor).anim.ready, "and his blade and shield still hang")
 	_ok("BT1", least >= a.vitals.max_hp - 0.5 and not swung, "half a minute beside him: not one blow, health never under %.0f" % least)
-	var hit := ce.apply_player_melee_hit((_aldric()["pos"] as Vector3) + Vector3(0, 1.0, 0.3), Vector3(0, 0, -1), lv.weapon_loadout.get_active_moveset(), a.global_position)
+	var hit := _cut()
 	await _phys(60)
-	_ok("BT2", not bool(_aldric()["spar_active"]) and float(_aldric()["hp"]) >= float(_aldric()["max_hp"]) and not bool(hit.get("hit", false)), "a cut at him starts no bout and does him no harm (%s)" % hit.get("reason", "landed"))
+	_ok("BT2", not bool(_aldric()["spar_active"]) and float(_aldric()["hp"]) >= float(_aldric()["max_hp"]) and String(hit.get("reason", "")) == "no_bout", "a cut at him starts no bout and does him no harm (%s)" % hit.get("reason", "landed"))
 	var dl := lv.session.deeds as ValleyDeeds
 	var before := dl.log.size()
 	for i in 2:
-		ce.apply_player_melee_hit((_aldric()["pos"] as Vector3) + Vector3(0, 1.0, 0.3), Vector3(0, 0, -1), lv.weapon_loadout.get_active_moveset(), a.global_position)
+		_cut()
 		if i == 0:
 			_ok("BT2", dl.log.size() == before, "the second cut is a warning")
 	await _phys(5)
@@ -199,7 +236,10 @@ func _bouts() -> void:
 	_ok("BT2", not dl.arrest_goal(lv.local_slot).is_empty(), "and a watchman takes the warrant after %d minutes of the valley's day (%s)" % [minutes, dl.arrest_goal(lv.local_slot).get("guard_name", "nobody")])
 	lv.action_context_interact()
 	_ok("BT2", bool(_aldric()["spar_active"]), "asked, he fights again")
-	await _phys(3)
+	for _w in 30:
+		if (_aldric()["actor"] as RigActor).anim.ready:
+			break
+		await physics_frame
 	_ok("BT2", (_aldric()["actor"] as RigActor).anim.ready, "and is on his guard for it")
 	_aldric()["spar_t"] = ValleyCombatEncounters.SPAR_MAX_S - 0.05
 	await _phys(8)
@@ -233,6 +273,47 @@ func _bouts() -> void:
 			break
 		await physics_frame
 	_ok("BT3", off > 5.0 and (_aldric()["pos"] as Vector3).distance_to(_aldric()["home_pos"]) < 1.5, "and Ser Aldric walks back to his post (%.0f m off when it ended, %.1f m now)" % [off, (_aldric()["pos"] as Vector3).distance_to(_aldric()["home_pos"])])
+
+
+## Four shots along one line at Ser Aldric at his post: {watch: how often he called it, said, off: metres out of the line}.
+func _shots(pupil: bool) -> Dictionary:
+	var f := _aldric()
+	f["pos"] = f["home_pos"]
+	f["state"] = "idle"
+	f.erase("strays")
+	f.erase("aside_at")
+	ce.pupil_fn = func() -> bool: return pupil
+	var out := {"watch": 0, "said": []}
+	var hear := func(t: String, w: bool) -> void:
+		out["watch"] = int(out["watch"]) + int(w)
+		(out["said"] as Array).append(t)
+	ce.duelist_said.connect(hear)
+	var dir := Vector3(0.6, 0.0, 0.8)
+	for _i in 4:
+		if (Vector3((f["pos"] as Vector3) - (f["home_pos"] as Vector3)).cross(dir)).length() < 0.6:      # the shot flies where he stood
+			ce._apply_damage_to_target(f, {"raw_damage": 20.0, "source": "arrow", "hit_stop_ms": 0, "hit_dir": dir, "attacker_slot": lv.local_slot})
+		await _phys(60 * 2)
+	ce.duelist_said.disconnect(hear)
+	var gone := (f["pos"] as Vector3) - (f["home_pos"] as Vector3)
+	gone.y = 0.0
+	out["off"] = gone.cross(dir).length()
+	return out
+
+
+func _pupil() -> void:
+	var asks := ce.pupil_fn.is_valid()
+	var was := ce.pupil_fn
+	var planted := await _shots(false)
+	var got := await _shots(true)
+	ce.pupil_fn = func() -> bool: return false
+	for _k in 60 * 10:
+		if (_aldric()["pos"] as Vector3).distance_to(_aldric()["home_pos"]) < 1.2:
+			break
+		await physics_frame
+	var home := (_aldric()["pos"] as Vector3).distance_to(_aldric()["home_pos"])
+	ce.pupil_fn = was
+	_ok("BT4", asks and int(got["watch"]) == 0 and (got["said"] as Array).size() == 1 and float(got["off"]) > 2.0 and home < 1.2 and int(planted["watch"]) == 1,
+		"a shot of the lesson at him: %s; back at his post %.1f m; planted, no lesson: %s" % [got, home, planted])
 
 
 ## BLOWS of BLOW on the raised guard, one at a time with the wind back: {lost, stamina, results}.

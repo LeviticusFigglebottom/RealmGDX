@@ -205,6 +205,12 @@ func card_spec() -> Dictionary:
 	else:
 		title = word("wait_title")
 		body = word("wait_body")
+		var roof := ValleyShelter.of(host)       # cloud WE: how he sits here in this weather, and until it has gone by
+		var sky := roof.card_rows(host, now) if roof != null else {}
+		if not sky.is_empty():
+			body = body if String(sky["body"]) == "" else String(sky["body"])
+			facts.append_array(sky["facts"])
+			choices.append_array(sky["choices"])
 		for o: Dictionary in wait_options(now):
 			choices.append(_wait_choice(o, false))
 		choices.append_array(_meeting_choice(now))
@@ -254,6 +260,8 @@ func choose(id: String) -> Dictionary:
 			return {"ok": false, "error": why}
 		var r: Variant = host.call(&"action_rest_tavern") if host.has_method(&"action_rest_tavern") else {}
 		return {"ok": r is Dictionary and bool((r as Dictionary).get("ok", true)), "id": "sleep"}
+	if id == "shelter_fire" and ValleyShelter.of(host) != null:
+		return ValleyShelter.of(host).make_fire(host)
 	for c: Dictionary in card_choices:
 		if String(c["id"]) == id and c.has("minutes"):
 			return wait(int(c["minutes"]))
@@ -273,7 +281,12 @@ func wait(minutes: int) -> Dictionary:
 			broken["id"] = "wait"
 			return broken
 		m -= int(broken.get("passed", 0))
-	var res := ValleyOrientation.pass_then(host, m, ValleyOrientation.WAIT_TITLE, ValleyOrientation.WAIT_LINE, _waited.bind(minutes))
+	var roof := ValleyShelter.of(host) if _mode != "inn" else null      # cloud WE: what these hours do to him and his horse
+	var before := roof.before_hours(host, m) if roof != null else {}
+	var res := ValleyOrientation.pass_then(host, m, ValleyOrientation.WAIT_TITLE, ValleyOrientation.WAIT_LINE, func() -> void:
+		_waited(minutes)
+		if roof != null:
+			roof.after_hours(host, before))
 	res["id"] = "wait"
 	return res
 

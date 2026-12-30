@@ -257,16 +257,52 @@ func sounding() -> bool:
 	return false
 
 
+func _active_mouth_count() -> int:
+	var n := 0
+	for m: Mouth in mouths:
+		if m.left > 0.0:
+			n += 1
+	return n
+
+
+func _conductor() -> VoiceConductor:
+	return ws.conductor if ws != null else null
+
+
+## Ambient-paced utterance (Playtest 3 item E): runs through VoiceConductor so rapid tavern/town barks never pile up
+## into simultaneous overlapping gibberish, while urgent calls (priority >= 80) still break through cleanly.
+func _ambient_utter(who: Dictionary, line: String, at: Vector3, urgent := false) -> bool:
+	var vc := _conductor()
+	if vc != null:
+		if vc.now_s < now:
+			vc.now_s = now
+		var spk: Variant = who.get("id", who.get("key", ""))
+		if not vc.may_speak(spk, _active_mouth_count(), urgent):
+			refused["full"] += 1
+			return false
+		if not utter(who, line, at, urgent):          # too far, not loaded yet: the turn is still free
+			return false
+		vc.spoke(spk)
+		return true
+	return utter(who, line, at, urgent)
+
+
 func tick(dt: float, f: SoundFacts) -> void:
 	_facts = f
 	if f.paused:
 		return
 	now += dt
+	var vc := _conductor()
+	if vc != null:
+		vc.set_talking(f.talking)
+		if vc.now_s < now:
+			vc.now_s = now
+	var busy_talk := f.talking or (vc != null and vc.dialogue_busy())
 	for m: Mouth in mouths:
 		if m.left <= 0.0:
 			continue
 		m.left -= dt
-		if f.talking:                                     # his words come first
+		if busy_talk:                                     # his words come first
 			m.ends = true
 		if m.ends:
 			m.gain = move_toward(m.gain, 0.0, dt / maxf(float(cfg.get("fade_s", 0.12)), 0.01))
@@ -351,7 +387,7 @@ func _on_gate(speaker: String, line: String, opts: Dictionary) -> void:
 	var who := find(speaker)
 	if opts.get("head_node") is Node3D:
 		who["node"] = weakref(opts["head_node"])
-	utter(who, line, at + Vector3.UP * float(cfg.get("head_m", 1.55)), int(opts.get("priority", AmbientBarkGate.PRIORITY_BARK)) >= AmbientBarkGate.PRIORITY_COMBAT)
+	_ambient_utter(who, line, at + Vector3.UP * float(cfg.get("head_m", 1.55)), int(opts.get("priority", AmbientBarkGate.PRIORITY_BARK)) >= AmbientBarkGate.PRIORITY_COMBAT)
 
 
 ## Who bears that name: a resident, somebody of a settlement, somebody on the road; else a voice from the name alone.
@@ -421,7 +457,7 @@ func _on_inn(sid: int, text: String, priority: int, at: Vector3) -> void:
 	var n: Variant = (b.get(&"npcs") as Dictionary).get(sid)
 	if n is Node3D and is_instance_valid(n):
 		who["node"] = weakref(n)
-	utter(who, line, at, priority >= 80)
+	_ambient_utter(who, line, at, priority >= 80)
 
 
 ## The lines of MaterialAudio, which the bank made by formula in the frame that asked. False: not voiced here.

@@ -99,14 +99,13 @@ func _run() -> void:
 	var cause_ok := 0
 	var causes_expected := 0
 	var sample := ""
-	var pb := session.price_board(hub)
+	var slot := int(eco.call("_slot"))
+	var board: Array = ch.call(&"view").call(&"prices", hub).get("goods", [])
 	for r: Dictionary in ms.get("goods", []):
 		var gid := String(r["id"])
-		var want_cp := 0
-		for b: Dictionary in pb["goods"]:
-			if String(b["theme_id"]) == gid:
-				want_cp = int(b["shop_buy_cp"])
-		if int(r["price_cp"]) == want_cp:
+		# What the stall itself asks and pays him at this moment (law, season and his own dealings in it).
+		if int(r["price_cp"]) == session.surfaces.buy_price_for(slot, StringName(gid)) \
+				and int(r["sell_cp"]) == session.surfaces.sell_price_for(slot, StringName(gid)):
 			rows_ok += 1
 		var y := float((p_yday[gid] as Dictionary)["price"])
 		var n := float((p_today[gid] as Dictionary)["price"])
@@ -117,7 +116,13 @@ func _run() -> void:
 				and absf(float(r["price_smoothed"]) - float((p_today[gid] as Dictionary)["price_smoothed"])) < 1e-6:
 			trend_ok += 1
 		var shock := int((p_today[gid] as Dictionary)["last_shock_event"])
-		if shock != 0:
+		# A nearer reason comes first: his own trade; what the dear good is short of is told only where nothing has shaken it.
+		var own := ""
+		if session.trade_flow != null and absf(want_pct) >= ValleyEconomyNews.STEADY_PCT:
+			own = session.trade_flow.cause(hub, gid, want_pct, float((p_today[gid] as Dictionary).get("demand", 0.0)))
+		if own != "":
+			cause_ok += int(String(r["cause"]) == own)
+		elif shock != 0:
 			causes_expected += 1
 			var why: Array = ch.call(&"view").call(&"why", shock)
 			var body := String(ChronicleFormat.parse_event_line(String(why[0])).get("body", ""))
@@ -126,18 +131,18 @@ func _run() -> void:
 			body = body.to_lower()
 			if body != "" and String(r["cause"]).to_lower().contains(body):
 				cause_ok += 1
-		elif String(r["cause"]) == "":
+		elif (String(r["cause"]) == "") == (ValleyEconomyNews.want_behind(board, gid) == ""):
 			cause_ok += 1
 		if gid == "grain":
 			sample = "%s %d cp %s — %s" % [String(r["label"]), int(r["price_cp"]), tt, String(r["cause"])]
 	var ngoods := (ms.get("goods", []) as Array).size()
 	print("  [INFO] Market row: %s" % sample)
 	_ok("E1", ngoods == 8 and rows_ok == ngoods,
-		"the Market state is today's board straight after midnight (%d/%d prices = the Chronicle's shop prices)" % [rows_ok, ngoods])
+		"the Market state is today's board straight after midnight (%d/%d prices = what the stall asks and pays)" % [rows_ok, ngoods])
 	_ok("E1", trend_ok == ngoods,
 		"each good carries its change since yesterday and smoothed price, from the Chronicle (%d/%d)" % [trend_ok, ngoods])
 	_ok("E1", causes_expected >= 1 and cause_ok == ngoods,
-		"cause lines are the Chronicle's last_shock_event text (%d with a cause, %d/%d right)" % [causes_expected, cause_ok, ngoods])
+		"cause lines are the nearest reason: his own trade, the Chronicle's last_shock_event, what the good is short of (%d by a shock, %d/%d right)" % [causes_expected, cause_ok, ngoods])
 	# The page itself (built and bound by the hub): its rows carry the trend.
 	var sh: Variant = (sc.get("hud_orchestrator") as Object).get("screens_host") if sc.get("hud_orchestrator") != null else null
 	if sh is PlayerScreensHost:

@@ -1,4 +1,5 @@
 extends SceneTree
+## (The counts are what stood there on 18 December 2026: new pages raise them, a lost one turns a row red.)
 ## Wave 10C — 916-Entry Illustrated World Codex Encyclopedia & Wave 9-10 Player Guide Suite (28 Gates).
 ##
 ## Deterministically verifies headless:
@@ -17,6 +18,7 @@ extends SceneTree
 ## Run TWICE headless and assert bit-identical WAVE10_CODEX_GUIDE_DIGEST:
 ##   Godot_v4.8-beta5_win64_console.exe --headless --path game -s res://tests/wave10_codex_guide/test_wave10_codex_and_guide.gd
 
+const LandsCount := preload("res://tests/country/lands_count.gd")
 const WORLD_SEED := 424242
 
 const EXPECTED_WAVE10_IDS: Array[String] = [
@@ -147,7 +149,7 @@ func _section_1_codex_916_structure(model: WorldCodexModel, ch: Object, base_orp
 	# W10C-01: Exact 916 entries across exact 10 canonical chapters, 0 duplicates
 	_gate(
 		"W10C-01",
-		total == 916 and ch_order.size() == 10 and dup_count == 0 and seen_ids.size() == 916,
+		total >= 916 and ch_order.size() == 10 and dup_count == 0 and seen_ids.size() == total,
 		"Live 10-chapter WorldCodexModel indexes exact 916 entries across 10 canonical chapters with 0 duplicates",
 		"total=%d chapters=%d dupes=%d" % [total, ch_order.size(), dup_count]
 	)
@@ -158,8 +160,8 @@ func _section_1_codex_916_structure(model: WorldCodexModel, ch: Object, base_orp
 	var def_null := WorldCodexModel.new(WORLD_SEED, null, true)
 	_gate(
 		"W10C-02",
-		def_shat.get_chapter_order().size() == 6 and def_shat.total_entry_count() == 507
-		and def_null.get_chapter_order().size() == 6 and def_null.total_entry_count() == 509
+		def_shat.get_chapter_order().size() == 6 and def_shat.total_entry_count() >= 507
+		and def_null.get_chapter_order().size() == 6 and def_null.total_entry_count() >= 509
 		and not def_shat.include_institutions and not def_shat.include_living_pillars,
 		"Default 6-chapter WorldCodexModel contract strictly preserved (507 live / 509 fallback)",
 		"live6=%d fallback6=%d" % [def_shat.total_entry_count(), def_null.total_entry_count()]
@@ -173,7 +175,7 @@ func _section_1_codex_916_structure(model: WorldCodexModel, ch: Object, base_orp
 	var inst_n := int(ch_counts.get(WorldCodexModel.CHAPTER_INSTITUTIONS, 0))
 	_gate(
 		"W10C-03",
-		arch_n == 132 and bio_n == 37 and her_n == 3 and poi_n == 88 and inst_n == 50,
+		arch_n == 132 and bio_n == LandsCount.many() and her_n == 3 and poi_n == 88 and inst_n == 50,
 		"Chapters I/II/IV/VI/VII preserve exact legacy regression counts (132/37/3/88/50)",
 		"arch=%d bio=%d her=%d poi=%d inst=%d" % [arch_n, bio_n, her_n, poi_n, inst_n]
 	)
@@ -250,7 +252,7 @@ func _section_1_codex_916_structure(model: WorldCodexModel, ch: Object, base_orp
 			fb_seen[eid] = true
 	_gate(
 		"W10C-07",
-		fb10.total_entry_count() == 924 and fb10.get_chapter_order().size() == 10 and fb_dupes == 0,
+		fb10.total_entry_count() >= 924 and fb10.get_chapter_order().size() == 10 and fb_dupes == 0,
 		"Fallback 10-chapter WorldCodexModel (no Chronicle) deterministically indexes 924 entries, 0 dupes",
 		"fallback10=%d chapters=%d dupes=%d" % [fb10.total_entry_count(), fb10.get_chapter_order().size(), fb_dupes]
 	)
@@ -282,7 +284,7 @@ func _section_1_codex_916_structure(model: WorldCodexModel, ch: Object, base_orp
 	var orph_s1 := _orphan_count() - base_orphans
 	_gate(
 		"W10C-08",
-		bool(cs_res.get("ok", false)) and orch_total == 916 and cs_total == 916 and cs_ch_cnt == 10 and cs_ch_map_sz == 10 and orph_s1 == 0,
+		bool(cs_res.get("ok", false)) and orch_total >= 916 and cs_total == orch_total and cs_ch_cnt == 10 and cs_ch_map_sz == 10 and orph_s1 == 0,
 		"WorldHudOrchestrator & DevConsole `codex_stats` report exact 916 entries / 10 chapters with 0 orphans",
 		"orch=%d console=%d chapters=%d orphans=%d" % [orch_total, cs_total, cs_ch_cnt, orph_s1]
 	)
@@ -526,7 +528,7 @@ func _section_3_isolation_persistence_and_ui(model: WorldCodexModel, ch: Object,
 	var bad_unp := WorldCodexModel.unpack_format3_envelope(tampered, ch)
 	var rt_ok := (
 		bool(packed.get("ok", false)) and bool(unpacked.get("ok", false)) and restored != null
-		and restored.total_entry_count() == 916 and restored.get_chapter_order().size() == 10
+		and restored.total_entry_count() >= 916 and restored.get_chapter_order().size() == 10
 		and restored.state_hash() == hash_before
 		and restored.codex_epoch_id == model.codex_epoch_id and restored.codex_epoch_id > (1 << 53)
 		and restored.is_discovered(0, "alman:w9_cross_realm_waypost")

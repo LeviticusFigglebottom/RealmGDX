@@ -76,6 +76,22 @@ var finds := {}                     # each of them by its id (two may come at on
 
 var _lv: Node = null
 var _plan_key := ""
+var _plan_w_id := 0
+var _plan_day := -1
+var _plan_seed := 0
+var _plan_design_id := 0
+var _plan_hg := Vector2i.ZERO
+var _plan_digest := ""
+var _plan_by_id: Dictionary = {}
+var _plan_ref: Array = []
+var _plan_reach := PackedFloat32Array()
+var _plan_sight := PackedFloat32Array()
+var _nest_by_id: Dictionary = {}
+var _nest_ref: Array = []
+var _nest_reach := PackedFloat32Array()
+var _nest_sight := PackedFloat32Array()
+var _bodies_land := ""           # the land (_land_key) the bodies were laid on: another journey opened in this one brings another
+static var planted_old_ground := false      # a planted fault for test_another_ground: they stay on the ground of the journey he left
 var _acc := 0.0
 var _card: InteractionCardPresenter = null
 var _open: Dictionary = {}       # {type: place | nest | ground, id}
@@ -133,6 +149,12 @@ func _seed(lv: Node) -> int:
 	return int(s.world_seed) if s != null else 1
 
 
+## The town at the middle of this world: in the country the valley's own, wherever he is (the session's active settlement is the town he
+## was last in: with it, a visit to the next town moved that town's name, news and sites into the valley).
+static func home_sid(s: ValleySession) -> int:
+	return s.valley_map.hub_settlement_id() if ValleyWorld.region_on() and s.valley_map != null else int(s.active_settlement_id)
+
+
 func _settlement_row(lv: Node) -> Dictionary:
 	return _home_row(_session(lv))
 
@@ -141,7 +163,7 @@ static func _home_row(s: ValleySession) -> Dictionary:
 	if s == null or s.chronicle == null:
 		return {}
 	for r_v: Variant in s.chronicle.call(&"get_settlements"):
-		if r_v is Dictionary and int((r_v as Dictionary).get("id", 0)) == int(s.active_settlement_id):
+		if r_v is Dictionary and int((r_v as Dictionary).get("id", 0)) == home_sid(s):
 			return r_v
 	return {}
 
@@ -160,14 +182,46 @@ func world_facts(lv: Node) -> Dictionary:
 
 # ------------------------------------------------------------------ the plan
 
+## Which land stands round him: its seed, its home ground and its plan's digest. A load builds the new land into the world that stands, so by the world
+## alone a journey of the near country opened in one of the wide kept the wide one's places and dens. Asked of the land and not of the
+## session, which is the new one already while the old land still stands.
+func _land_key(lv: Node, w: ValleyWorld) -> String:
+	var region: Object = w.get(&"region")
+	var design: RegionDesign = region.get(&"design") if region != null else null
+	return "%d:%s:%d:%s" % [w.get_instance_id(), w.home_ground(), _seed(lv), String(design.plan.get("digest", "")) if design != null else "none"]
+
+
 func ensure_plan(lv: Node) -> void:
 	var w := _world(lv)
 	if w == null or w.landscape == null:
 		return
-	var key := "%d:%d" % [w.get_instance_id(), today(lv)]
+	var wid := w.get_instance_id()
+	var day := today(lv)
+	var sd := _seed(lv)
+	var region: Object = w.get(&"region")
+	var design: RegionDesign = region.get(&"design") if region != null else null
+	var did := design.get_instance_id() if design != null else 0
+	if _plan_key != "" and wid == _plan_w_id and day == _plan_day and sd == _plan_seed and did == _plan_design_id:
+		var hg: Vector2i = w.home_ground()
+		var dig := String(design.plan.get("digest", "")) if design != null else "none"
+		if hg == _plan_hg and dig == _plan_digest:
+			return
+	var key := "%s:%d" % [_land_key(lv, w), day]
 	if key == _plan_key:
+		_plan_w_id = wid
+		_plan_day = day
+		_plan_seed = sd
+		_plan_design_id = did
+		_plan_hg = w.home_ground()
+		_plan_digest = String(design.plan.get("digest", "")) if design != null else "none"
 		return
 	_plan_key = key
+	_plan_w_id = wid
+	_plan_day = day
+	_plan_seed = sd
+	_plan_design_id = did
+	_plan_hg = w.home_ground()
+	_plan_digest = String(design.plan.get("digest", "")) if design != null else "none"
 	plan_count += 1
 	var us0 := Time.get_ticks_usec()
 	var lay := layout(w.landscape, _session(lv))
@@ -181,12 +235,76 @@ func ensure_plan(lv: Node) -> void:
 	plan_list.append_array(_war_places(lv, w))
 	for r: Dictionary in country_nests:
 		nest_list.append({"id": String(r["id"]), "kind": String(r["kind"]), "pos": r["pos"]})
+	_sync_plan_index()
 	var us2 := Time.get_ticks_usec()
 	memory.refresh(lv, self)
+	_sync_plan_index()
 	_stand_bodies(lv, w)
 	var us3 := Time.get_ticks_usec()
 	_build_markers(lv)
 	plan_us = {"layout": us1 - us0, "country": us2 - us1, "memory": us3 - us2, "markers": Time.get_ticks_usec() - us3}
+
+
+func _ensure_plan_index() -> void:
+	if not is_same(_plan_ref, plan_list) or _plan_reach.size() != plan_list.size() or not is_same(_nest_ref, nest_list) or _nest_reach.size() != nest_list.size():
+		_sync_plan_index()
+
+
+func _sync_plan_index() -> void:
+	_plan_by_id.clear()
+	_plan_ref = plan_list
+	var pn := plan_list.size()
+	_plan_reach.resize(pn)
+	_plan_sight.resize(pn)
+	var rm: Dictionary = wp.valley.get("reach_m", {})
+	var rm_places: Dictionary = rm.get("places", {})
+	var rm_tpls: Dictionary = rm.get("templates", {})
+	var rm_def := float(rm.get("default", REACH_DEFAULT_M))
+	var ar: Dictionary = acts.get("reach_m", {})
+	var ar_def := float(ar.get("default", REACH_DEFAULT_M))
+	var c_bonus := float((wp.data.get("country", {}) as Dictionary).get("reach_bonus_m", 0.0))
+	var s_base := float((wp.valley.get("sight", {}) as Dictionary).get("sight_m", DISCOVER_M))
+	var c_sight := float((wp.data.get("country", {}) as Dictionary).get("sight_m", s_base))
+	for i in pn:
+		var p: Dictionary = plan_list[i]
+		var pid := String(p["id"])
+		if not _plan_by_id.has(pid):          # two of one id: the first is meant, as it always was
+			_plan_by_id[pid] = p
+		var poi := String(p["poi"])
+		if poi.begins_with(NAT_POI) or poi.begins_with("site:"):
+			_plan_reach[i] = maxf(float(ar.get(poi.trim_prefix(NAT_POI), ar.get(poi, ar_def))), float(p.get("radius", 0.0)) + 1.5)
+		else:
+			var tpl := String((wp.places.get(poi, {}) as Dictionary).get("template", ""))
+			var src := String(p.get("source", ""))
+			var bonus := c_bonus if (src == WildCountry.SOURCE or src == WarPlaces.SOURCE) else 0.0
+			_plan_reach[i] = bonus + float(rm_places.get(poi, rm_tpls.get(tpl, rm_def)))
+		var mem_s := ValleyMemory.seen_m(p)
+		if mem_s > 0.0:
+			_plan_sight[i] = mem_s
+		elif PoiBody.stands(p):
+			_plan_sight[i] = PoiBody.found_m(poi)
+		else:
+			var sc_s := ScenicStand.seen_m(poi)
+			if sc_s > 0.0:
+				_plan_sight[i] = sc_s
+			else:
+				var src2 := String(p.get("source", ""))
+				_plan_sight[i] = c_sight if (src2 == WildCountry.SOURCE or src2 == WarPlaces.SOURCE) else s_base
+	_nest_by_id.clear()
+	_nest_ref = nest_list
+	var nn := nest_list.size()
+	_nest_reach.resize(nn)
+	_nest_sight.resize(nn)
+	var wcn_sight := float(wcn.rules.get("sight_m", s_base))
+	for i in nn:
+		var n: Dictionary = nest_list[i]
+		var nid := String(n["id"])
+		if not _nest_by_id.has(nid):
+			_nest_by_id[nid] = n
+		var rec := wn.rec(nid)
+		var nr := float(rec.get("reach_m", rm_def)) if not rec.is_empty() else 0.0
+		_nest_reach[i] = nr
+		_nest_sight[i] = maxf(s_base, wcn_sight if wn.is_country(nid) else nr + 6.0)
 
 
 ## Where the places, nests and grounds stand on `landscape` for `s` (no side effects): {places, nests}. ValleyWorld
@@ -195,7 +313,7 @@ func layout(landscape: Object, s: ValleySession) -> Dictionary:
 	var t := WildPlaces.ValleyTerrain.new(landscape)
 	var rows: Array = s.chronicle.call(&"get_sites", "") if s != null and s.chronicle != null else []
 	var home := _home_row(s)
-	var sid := int(s.active_settlement_id) if s != null else 0
+	var sid := home_sid(s) if s != null else 0
 	# The day's plan is the day before's while nothing it hangs on is another: the ground, the town, and the Chronicle's sites by it.
 	var key := [t.ground_key(), int(s.world_seed) if s != null else 1, sid, float(home.get("x", 0)), float(home.get("z", 0)), s != null,
 		rows.filter(func(r: Variant) -> bool: return r is Dictionary and int((r as Dictionary).get("near", 0)) == sid and wp.chronicle_poi(r) != "")]
@@ -223,8 +341,8 @@ func _layout_new(t: WildPlaces.Terrain, landscape: Object, s: ValleySession, row
 			continue
 		nests.append({"id": id, "kind": String(r["kind"]), "pos": at})
 		reserved.append([Vector2(at.x, at.z), 30.0])
-	var places := wp.plan(int(s.world_seed) if s != null else 1, t, rows, int(s.active_settlement_id) if s != null else 0,
-		Vector2(float(home.get("x", 0)), float(home.get("z", 0))), reserved, ValleyMemory.own_places(int(s.active_settlement_id)) if s != null else [])
+	var places := wp.plan(int(s.world_seed) if s != null else 1, t, rows, home_sid(s) if s != null else 0,
+		Vector2(float(home.get("x", 0)), float(home.get("z", 0))), reserved, ValleyMemory.own_places(home_sid(s)) if s != null else [])
 	ValleyMemory.face_roads(places, landscape)
 	for p: Dictionary in places:                        # one with a body: the ground it takes, behind where one stands
 		if PoiBody.has_body(String(p["poi"])) and not bool(p.get("anchor", false)):
@@ -418,19 +536,17 @@ const ROOM_M: Array[float] = [12.0, 24.0, 36.0, 48.0]
 static func _give_room(c: WildCountry, t: WildCountry.CountryTerrain, list: Array) -> void:
 	for r: Dictionary in list:
 		var poi := String(r["poi"])
-		if not PoiBody.has_body(poi) or not PoiBody.planned(r).is_empty() or bool(PoiBody.site(t, poi, r)["clear"]):
-			continue
 		var at: Vector3 = r["pos"]
+		if not PoiBody.has_body(poi) or not PoiBody.planned(r).is_empty() or PoiBody.has_room(t, poi, Vector2(at.x, at.z)):
+			continue
 		var found := false
 		for m in ROOM_M:
 			for k in 12:
 				var q := Vector2(at.x, at.z) + Vector2.from_angle(TAU * float(k) / 12.0) * m
 				if c.ground_ok(t, q.x, q.y) != "":
 					continue
-				var tried := r.duplicate()
-				tried["pos"] = Vector3(q.x, t.height(q.x, q.y), q.y)
-				if bool(PoiBody.site(t, poi, tried)["clear"]):
-					r["pos"] = tried["pos"]
+				if PoiBody.has_room(t, poi, q):
+					r["pos"] = Vector3(q.x, t.height(q.x, q.y), q.y)
 					found = true
 					break
 			if found:
@@ -477,7 +593,7 @@ func _plan_country(lv: Node) -> void:
 		country_nests = []
 		wn.set_country([])
 		return
-	var key := "%d:%d" % [w.get_instance_id(), _seed(lv)]
+	var key := _land_key(lv, w)
 	if key == _country_key:
 		return
 	_country_key = key
@@ -583,7 +699,7 @@ func _set_signs(lv: Node, w: Object, region: Object, t: WildCountry.CountryTerra
 	signs.name = "PlaceSigns"
 	lv.add_child(signs)
 	signs.state_of = body_state.bind(lv)
-	signs.setup(w, t, country_list, (region.get(&"design") as Object).get(&"sites"), bool(w.get(&"build_visuals_enabled")) and StandIns.shown())
+	signs.setup(w, t, country_list, (region.get(&"design") as Object).get(&"sites"), (region.get(&"design") as Object).get(&"entrances"), bool(w.get(&"build_visuals_enabled")) and StandIns.shown())
 
 
 ## The scenic places' own forms (scenic_stand.gd), and the woods told to keep off their ground.
@@ -600,25 +716,41 @@ func _stand_scenic(lv: Node, w: Object, region: Object) -> void:
 func _stand_bodies(lv: Node, w: ValleyWorld) -> void:
 	var region: Object = w.get(&"region")
 	var d: Object = region.get(&"design") if region != null else null
-	if not is_instance_valid(bodies) or bodies.world != w:
+	var land := _land_key(lv, w)
+	if not is_instance_valid(bodies) or bodies.world != w or (land != _bodies_land and not planted_old_ground):
 		if is_instance_valid(bodies):
+			bodies.name = "PlaceBodiesBefore"          # it goes at the end of the frame: the next one takes the name now
 			bodies.queue_free()
 		bodies = PoiBodyStand.new()
 		bodies.name = "PlaceBodies"
+		_bodies_land = land
 		lv.add_child(bodies)
 		bodies.setup(w, _body_ground(w, d), _seed(lv), bool(w.get(&"build_visuals_enabled")) and StandIns.shown())
 		bodies.state_of = body_state.bind(lv)
-		bodies.sky_of = func(id: String) -> Dictionary: return sky_of_place(lv, plan_row(id))
+		bodies.sky_of = func(id: String) -> Dictionary: return sky_of_place(lv, body_row(id))
 	var ses := _session(lv)
-	var home := ses.settlement_culture(ses.active_settlement_id) if ses != null else ""
+	var home := ses.settlement_culture(home_sid(ses)) if ses != null else ""
 	var home_land := LandOf.home(ses) if ses != null else LandOf.MEADOW
 	var vt := WildPlaces.ValleyTerrain.new(w.landscape)
-	bodies.set_rows((plan_list + nest_bodies(wn, nest_list)).filter(func(p: Dictionary) -> bool: return not bool(p.get("anchor", false)) and not _at_mouth(d, p["pos"])),
+	_mouth_bodies = mouth_rows(d.get(&"entrances") if d != null and d.get(&"entrances") is Array else [])
+	bodies.set_rows((plan_list + nest_bodies(wn, nest_list)).filter(func(p: Dictionary) -> bool: return not bool(p.get("anchor", false)) and not _at_mouth(d, p["pos"])) + _mouth_bodies,
 		func(x: float, z: float) -> String: return PoiSetpiecePlan._culture(d as RegionDesign, Vector2(x, z), String(d.call(&"biome_at", x, z)), _seed(lv), hash(Vector2i(int(x), int(z)))) if d != null and not BASIN.has_point(Vector2(x, z)) else (home if home != "" else "hearthfolk"),
 		func(x: float, z: float) -> String: return String(d.call(&"biome_at", x, z)) if d != null and not BASIN.has_point(Vector2(x, z)) else _valley_biome(vt.district(x, z), home_land))
 
 
 ## The dens and nests whose record names a kind of place (`poi`) that has a body, as rows of the plan.
+## Every place, den and dungeon's mouth with a kind of its own, for what is told of them (PlaceWord): {id, poi, pos}.
+func told_rows(lv: Node = null) -> Array:
+	var out := plan_list.duplicate()
+	for n: Dictionary in nest_list:
+		var poi := String(wn.rec(String(n["id"])).get("poi", ""))
+		if poi != "":
+			out.append({"id": String(n["id"]), "poi": poi, "pos": n["pos"]})
+	for e: Dictionary in SettlementEntrances.entrances_of(lv):
+		out.append({"id": String(e["id"]), "poi": String(e["poi"]), "pos": Vector3((e["mouth"] as Vector2).x, float(e["y"]), (e["mouth"] as Vector2).y)})
+	return out
+
+
 static func nest_bodies(p_wn: WildNests, list: Array) -> Array:
 	var out: Array = []
 	for n: Dictionary in list:
@@ -630,6 +762,32 @@ static func nest_bodies(p_wn: WildNests, list: Array) -> Array:
 
 const BASIN := Rect2(-256, -256, 512, 512)
 const MOUTH_M := 20.0               # a dungeon's mouth has its own body (DB, SiteMouths): no second one there
+
+
+var _mouth_bodies: Array[Dictionary] = []      # the bodies that hold a dungeon's mouth, as rows of places
+
+
+## The dungeons' places whose own body has the mouth in it (PoiBody.holds_mouth), as rows for the stand: the region laid their ground
+## (RegionSites.plan_mouths), so they lie as `planned` ones do. They are no places of the plan: no card, the key there is the mouth's.
+static func mouth_rows(entrances: Array) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for e: Dictionary in entrances:
+		if e.has("body"):
+			var m: Vector2 = e["mouth"]
+			var o: Vector2 = e["out"]
+			out.append({"id": String(e["id"]), "poi": String(e["body"]), "pos": Vector3(m.x, float(e["y"]), m.y),
+				"ground": {"pos": e["pos"], "y": float(e["y"]), "yaw": atan2(o.x, o.y), "ground": "level"}})
+	return out
+
+
+## The row a body stands for: a place of the plan, or a dungeon's mouth.
+func body_row(id: String) -> Dictionary:
+	var p := plan_row(id)
+	if p.is_empty():
+		for r in _mouth_bodies:
+			if String(r["id"]) == id:
+				return r
+	return p
 
 
 static func _at_mouth(d: Object, at: Vector3) -> bool:
@@ -673,7 +831,7 @@ class BodyGround extends WildPlaces.Terrain:
 
 ## What a place's body is to show (PoiBody.spec_of): what was done to it, what the world does to it. The Chronicle and the store say it.
 func body_state(id: String, lv: Node) -> Dictionary:
-	var p := plan_row(id)
+	var p := body_row(id)
 	var day := today(lv)
 	if p.is_empty():
 		if wn.rec(id).is_empty():
@@ -775,16 +933,18 @@ func place_by_id(id: String) -> Dictionary:
 
 ## A planned place (the valley's or the country's), never a set piece.
 func plan_row(id: String) -> Dictionary:
-	for p: Dictionary in plan_list:
-		if String(p["id"]) == id:
-			return p
+	_ensure_plan_index()
+	var hit: Variant = _plan_by_id.get(id, null)
+	if hit is Dictionary:
+		return hit as Dictionary
 	return {}
 
 
 func nest_by_id(id: String) -> Dictionary:
-	for n: Dictionary in nest_list:
-		if String(n["id"]) == id:
-			return n
+	_ensure_plan_index()
+	var hit: Variant = _nest_by_id.get(id, null)
+	if hit is Dictionary:
+		return hit as Dictionary
 	return {}
 
 
@@ -847,7 +1007,7 @@ func history_den(lv: Node) -> Dictionary:
 	var best := {}
 	for r_v: Variant in s.chronicle.call(&"get_sites", "lair"):
 		var r: Dictionary = r_v
-		if r.has("beasts") and int(r.get("near", 0)) == int(s.active_settlement_id) and int(r["beasts"]) > int(best.get("beasts", 0)):
+		if r.has("beasts") and int(r.get("near", 0)) == home_sid(s) and int(r["beasts"]) > int(best.get("beasts", 0)):
 			best = r
 	return best
 
@@ -924,41 +1084,62 @@ func vantage_pos(lv: Node, id: String) -> Vector3:
 
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	ensure_plan(lv)
+	_ensure_plan_index()
 	var out: Array = []
+	var px := pos.x
+	var py := pos.y
+	var pz := pos.z
 	var run_m := float((wp.valley.get("reach_m", {}) as Dictionary).get("running", 0.0)) if _speed > RUN_MPS else 0.0
 	var at_thing := {}                                  # places at one of whose things he stands: there the key is the thing's, the place's own a step aside
 	if is_instance_valid(bodies):                       # an act of its card, at the thing itself
 		for h: Dictionary in bodies.acts_near(pos):
-			if _choice_open(lv, String(h["id"]), String(h["choice"])):
+			var hid := String(h["id"])
+			if not plan_row(hid).is_empty() and _choice_open(lv, hid, String(h["choice"])):
 				var hp: Vector3 = h["pos"]
-				out.append({"id": CAND + String(h["id"]) + ACT + String(h["choice"]), "pos": hp, "reach": PoiBodyStand.ACT_M, "fixed": true, "bias_deg": -20.0})
-				if Vector2(hp.x - pos.x, hp.z - pos.z).length() <= AT_THING_M:
-					at_thing[String(h["id"])] = true
-	for p: Dictionary in plan_list:
-		if at_thing.has(String(p["id"])):
-			continue
+				out.append({"id": CAND + hid + ACT + String(h["choice"]), "pos": hp, "reach": PoiBodyStand.ACT_M, "fixed": true, "bias_deg": -20.0})
+				var hdx := hp.x - px
+				var hdz := hp.z - pz
+				if hdx * hdx + hdz * hdz <= AT_THING_M * AT_THING_M:
+					at_thing[hid] = true
+	var has_thing := not at_thing.is_empty()
+	for i in plan_list.size():
+		var p: Dictionary = plan_list[i]
 		var at: Vector3 = p["pos"]
-		var reach := reach_of(String(p["id"]))
-		if run_m > 0.0:                             # running past is not asking: the words come when he slows or stops
-			reach = minf(reach, run_m)
-		if Vector2(at.x - pos.x, at.z - pos.z).length() <= reach:
-			out.append({"id": CAND + String(p["id"]), "pos": Vector3(at.x, pos.y, at.z), "reach": reach, "fixed": true,
+		var dx := at.x - px
+		var dz := at.z - pz
+		var reach := _plan_reach[i]
+		if run_m > 0.0 and run_m < reach:               # running past is not asking: the words come when he slows or stops
+			reach = run_m
+		if dx * dx + dz * dz <= reach * reach:
+			var pid := String(p["id"])
+			if has_thing and at_thing.has(pid):
+				continue
+			out.append({"id": CAND + pid, "pos": Vector3(at.x, py, at.z), "reach": reach, "fixed": true,
 				"everyday": String(p["poi"]) == "site:farmstead"})
-	for n: Dictionary in nest_list:
+	for i in nest_list.size():
+		var n: Dictionary = nest_list[i]
 		var at: Vector3 = n["pos"]
-		var reach := reach_of(String(n["id"]))
-		if Vector2(at.x - pos.x, at.z - pos.z).length() <= reach:
-			out.append({"id": CAND + String(n["id"]), "pos": Vector3(at.x, pos.y, at.z), "reach": reach, "fixed": true})
+		var dx := at.x - px
+		var dz := at.z - pz
+		var reach := _nest_reach[i]
+		if dx * dx + dz * dz <= reach * reach:
+			out.append({"id": CAND + String(n["id"]), "pos": Vector3(at.x, py, at.z), "reach": reach, "fixed": true})
 	for r: Dictionary in nature_near(lv, pos):
 		var at: Vector3 = r["pos"]
+		var dx := at.x - px
+		var dz := at.z - pz
 		var reach := reach_of(String(r["id"]))
-		if Vector2(at.x - pos.x, at.z - pos.z).length() <= reach:
-			out.append({"id": CAND + String(r["id"]), "pos": Vector3(at.x, pos.y, at.z), "reach": reach, "fixed": true, "everyday": true})
+		if dx * dx + dz * dz <= reach * reach:
+			out.append({"id": CAND + String(r["id"]), "pos": Vector3(at.x, py, at.z), "reach": reach, "fixed": true, "everyday": true})
 	for v_v: Variant in wp.valley.get("vantages", []):
 		var v: Dictionary = v_v
-		var at := Vector3(float(v["xz"][0]), pos.y, float(v["xz"][1]))
-		if Vector2(at.x - pos.x, at.z - pos.z).length() <= float(v.get("reach_m", REACH_DEFAULT_M)):
-			out.append({"id": CAND + VANTAGE_PREFIX + String(v["id"]), "pos": at, "reach": float(v.get("reach_m", REACH_DEFAULT_M)),
+		var vx := float(v["xz"][0])
+		var vz := float(v["xz"][1])
+		var vr := float(v.get("reach_m", REACH_DEFAULT_M))
+		var dx := vx - px
+		var dz := vz - pz
+		if dx * dx + dz * dz <= vr * vr:
+			out.append({"id": CAND + VANTAGE_PREFIX + String(v["id"]), "pos": Vector3(vx, py, vz), "reach": vr,
 				"fixed": true, "bias_deg": float(v.get("bias_deg", 0.0))})
 	return out
 
@@ -968,13 +1149,22 @@ const RIDER_M := 9.0
 
 func place_beside(lv: Node, pos: Vector3) -> String:
 	ensure_plan(lv)
-	var best := INF
+	_ensure_plan_index()
+	var best2 := INF
 	var out := ""
-	for p: Dictionary in plan_list:
+	var px := pos.x
+	var pz := pos.z
+	for i in plan_list.size():
+		var p: Dictionary = plan_list[i]
 		var at: Vector3 = p["pos"]
-		var d := Vector2(at.x - pos.x, at.z - pos.z).length()
-		if d < best and d <= reach_of(String(p["id"])) + RIDER_M:
-			best = d
+		var dx := at.x - px
+		var dz := at.z - pz
+		var d2 := dx * dx + dz * dz
+		if d2 >= best2:
+			continue
+		var lim := _plan_reach[i] + RIDER_M
+		if d2 <= lim * lim:
+			best2 = d2
 			out = String((wp.places.get(String(p["poi"]), {}) as Dictionary).get("title", ""))
 	return out
 
@@ -1039,6 +1229,7 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 
 
 func use_interact_target(lv: Node, t: Dictionary) -> bool:
+	ValleyLife.of(lv).quiet.heard()                      # to use it is a deed; to pass it by is none (road_quiet.json, passing)
 	var id := String(t.get("id", "")).trim_prefix(CAND)
 	if id.contains(ACT):                                 # done here and now; the card says how it went
 		var own := _magic_at(lv, id)
@@ -1125,22 +1316,54 @@ func _discover(lv: Node) -> void:
 	var st := store(lv)
 	if actor == null or not is_instance_valid(actor) or st == null:
 		return
-	var found: Dictionary = st.slot(_slot(lv))["discovered"]
+	_ensure_plan_index()
+	var slot := _slot(lv)
+	var found: Dictionary = st.slot(slot)["discovered"]
 	var keen := discover_m(lv) - DISCOVER_M      # cloud SK: the scout's eye sees a place from farther off
 	var we := WeWeatherLife.on(lv)
 	var air := we.eyes() if we != null else 1.0          # cloud WE: fog, rain and the dark shorten the player's sight too
+	var me := actor.global_position
+	var px := me.x
+	var py := me.y
+	var pz := me.z
 	# Out of a town's streets nothing is found by looking: a mill over the roofs told him "Found" before his first step (Z, 25 December).
-	var streets := bool(WildEncounters.town_at(lv, actor.global_position)["in_town"])
-	for p: Dictionary in plan_list:
-		if not found.has(String(p["id"])) and _stands_at(actor.global_position, p):      # where the key already offers it, it is found, whichever way he came
-			discover(lv, String(p["id"]))
-		elif streets:
+	var streets := bool(WildEncounters.town_at(lv, me)["in_town"])
+	for i in plan_list.size():
+		var p: Dictionary = plan_list[i]
+		var pid := String(p["id"])
+		if found.has(pid):
 			continue
-		elif not found.has(String(p["id"])) and bool(sees(lv, p["pos"], (sight_m_of(String(p["id"])) + keen) * air, maxf(maxf(ScenicStand.tall_m(String(p["poi"])), PoiBody.tall_m(String(p["poi"])) * 0.8 if PoiBody.stands(p) else 0.0), ValleyMemory.tall_m(p)))["seen"]):
-			discover(lv, String(p["id"]))
-	for n: Dictionary in nest_list:                     # a nest or a ground is found the same way (QA: the den's wolves
-		if not found.has(String(n["id"])) and bool(sees(lv, n["pos"], maxf(sight_m_of(String(n["id"])) * air * felt(lv, _slot(lv), "nose"), reach_of(String(n["id"])) + 2.0))["seen"]):   # bit first)
-			discover(lv, String(n["id"]))
+		var at: Vector3 = p["pos"]
+		var dx := at.x - px
+		var dz := at.z - pz
+		var d2 := dx * dx + dz * dz
+		var stand_r := minf(_plan_reach[i], 10.0)
+		if absf(at.y - py) < 5.0 and d2 <= stand_r * stand_r:      # where the key already offers it, it is found, whichever way he came
+			discover(lv, pid)
+			continue
+		if streets:
+			continue
+		var sm := (_plan_sight[i] + keen) * air
+		if sm <= 0.0 or d2 > sm * sm:
+			continue
+		var poi := String(p["poi"])
+		var tall := maxf(maxf(ScenicStand.tall_m(poi), PoiBody.tall_m(poi) * 0.8 if PoiBody.stands(p) else 0.0), ValleyMemory.tall_m(p))
+		if bool(sees(lv, at, sm, tall)["seen"]):
+			discover(lv, pid)
+	var nose := felt(lv, slot, "nose")
+	for i in nest_list.size():                     # a nest or a ground is found the same way (QA: the den's wolves
+		var n: Dictionary = nest_list[i]
+		var nid := String(n["id"])
+		if found.has(nid):
+			continue
+		var at: Vector3 = n["pos"]
+		var dx := at.x - px
+		var dz := at.z - pz
+		var sm := maxf(_nest_sight[i] * air * nose, _nest_reach[i] + 2.0)
+		if dx * dx + dz * dz > sm * sm:
+			continue
+		if bool(sees(lv, at, sm)["seen"]):   # bit first)
+			discover(lv, nid)
 
 
 ## How far off a place may be seen and found: a valley place within valley.sight.sight_m, a country place within
@@ -1179,13 +1402,15 @@ func sees(lv: Node, at: Vector3, sight_m: float, tall := 0.0) -> Dictionary:
 	var w := _world(lv)
 	if actor == null or w == null:
 		return {"seen": false, "why": "nobody"}
+	var pos := actor.global_position
+	var dx := at.x - pos.x
+	var dz := at.z - pos.z
+	if sight_m < 0.0 or dx * dx + dz * dz > sight_m * sight_m:
+		return {"seen": false, "why": "far"}
 	var rules: Dictionary = (wp.valley.get("sight", {}) as Dictionary).duplicate()
 	rules["sight_m"] = sight_m
 	if tall > 0.0:
 		rules["post_h"] = (WildSight.rule(rules, "post_h") as Array) + [tall]
-	var pos := actor.global_position
-	if Vector2(at.x - pos.x, at.z - pos.z).length() > sight_m:
-		return {"seen": false, "why": "far"}
 	var eye := pos + Vector3(0.0, float(rules.get("eye_h", 1.6)), 0.0)
 	var post := Vector3(at.x, float(w.ground_y_at(at.x, at.z)), at.z)
 	return WildSight.sees(eye, facing(lv), post, Callable(w, &"ground_y_at"), rules, _wall_ray.bind(actor))
@@ -1457,10 +1682,10 @@ func _news_towns(lv: Node) -> Array:
 	var names := {}
 	for r_v: Variant in s.chronicle.call(&"get_settlements"):
 		names[int((r_v as Dictionary).get("id", 0))] = String((r_v as Dictionary).get("name", ""))
-	out.append({"sid": int(s.active_settlement_id), "pos": Vector2.ZERO, "name": names.get(int(s.active_settlement_id), "")})
+	out.append({"sid": home_sid(s), "pos": Vector2.ZERO, "name": names.get(home_sid(s), "")})
 	for t: Dictionary in WildEncounters.towns(lv):
 		var sid := int(t.get("settlement_id", 0))
-		if sid != 0 and sid != int(s.active_settlement_id):
+		if sid != 0 and sid != home_sid(s):
 			var q: Variant = t["pos"]
 			out.append({"sid": sid, "pos": q if q is Vector2 else Vector2((q as Vector3).x, (q as Vector3).z), "name": names.get(sid, "")})
 	return out
@@ -1497,7 +1722,7 @@ static func event_words(ev: Dictionary) -> String:
 func _battle_years_ago(lv: Node, p: Dictionary, bat: Dictionary, year: int) -> int:
 	var s := _session(lv)
 	var own := String((p.get("site", {}) as Dictionary).get("kind", "")) == "battlefield"
-	var near_town := s != null and int(bat.get("near", 0)) == int(s.active_settlement_id)
+	var near_town := s != null and int(bat.get("near", 0)) == home_sid(s)
 	if own or (String(p.get("poi", "")) == "battlefield" and near_town):
 		return maxi(0, year - int(bat.get("year", year)))
 	return -1
@@ -1543,7 +1768,7 @@ static func _town_of(towns: Array, p: Dictionary, home: int) -> int:
 
 func _town_events(lv: Node, sid := 0) -> Array:
 	var s := _session(lv)
-	var of := sid if sid != 0 else int(s.active_settlement_id)
+	var of := sid if sid != 0 else home_sid(s)
 	var ch: Object = s.chronicle
 	var n := int(ch.call(&"event_count")) if ch.has_method(&"event_count") else 0
 	var out: Array = []
@@ -1671,9 +1896,11 @@ func _place_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 	var trade := PlaceTrade.choices(lv, _slot(lv), p)      # cloud W: a load of what is made here, for the market
 	choices = choices.slice(0, choices.size() - 1) + trade + choices.slice(choices.size() - 1)
 	choices = PlaceMagic.rows(lv, id, poi, choices)        # cloud SK magic: what is done at this place and nowhere else
+	var pride := TownPrides.told_at(lv, id)                # cloud CT: a town is proud of something that came from here, and here is where it is missing
 	var card := {"title": WildPlaces.cap(String(e.get("title", poi))), "subtitle": "" if String(e.get("title", poi)).to_lower().trim_prefix("the ") == String(wp.registry_row(poi).get("name", "")).to_lower() else String(wp.registry_row(poi).get("name", "")),
-		"body": String(e.get("line", "")), "facts": facts, "notice": notice, "choices": choices, "show_hints": true}
+		"body": (String(e.get("line", "")) + "\n" + PlaceWord.again(store(lv).slot(_slot(lv))["used"], wp, id, poi, int(ctx["day"]))).strip_edges() + ("\n" + pride if pride != "" else ""), "facts": facts, "notice": notice, "choices": choices, "show_hints": true}
 	OldRites.on_card(lv, self, id, card)                  # cloud SK magic: the one thing done here and nowhere else
+	SpellTraces.on_card(lv, p, card)                      # ... and what a fire on a high place is good for
 	return card
 
 
@@ -1816,6 +2043,9 @@ func _place_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 		var got := give(lv, [{"id": String(r["item"]), "count": int(r.get("count", 1))}])
 		if not bool(got.get("ok", false)):
 			r["text"] = String(r["text"]) + " " + String(w.get("no_pack", ""))
+	if String(r.get("find", "")) != "" and not bool(give(lv, [{"id": String(r["find"]), "count": 1}]).get("ok", false)):
+		(r["set"] as Dictionary).erase(WildPlaces.FIRST + choice_id)      # no pack: it lies there still
+		r["text"] = String(r["text"]) + " " + String(w.get("no_pack", ""))
 	_heal(lv, float(r.get("heal", 0.0)) - float(r.get("hurt", 0.0)))
 	if String(r.get("bless", "")) != "":                 # a prayer's own gift, one a day at whichever shrine (cloud CT, TownBlessing)
 		r["blessing"] = TownBlessing.pray(lv, String(r["bless"]))
@@ -1828,6 +2058,7 @@ func _place_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 	var told_now := String(((ctx["facts"] as Dictionary).get("rumour", {}) as Dictionary).get("told", ""))
 	if told_now != "" and String(r.get("text", "")).contains(told_now):
 		hear(st.slot(slot)["used"], told_now, day)
+	PlaceWord.note(st.slot(slot)["used"], wp, id, poi, choice_id, day)      # the next town speaks of it, and the place itself says later what became of it
 	var pst := st.place(id)
 	if PoiBody.has_body(poi) and is_instance_valid(bodies) and bodies.rows.has(id):      # its body shows it
 		pst[DID + choice_id] = day
@@ -1837,7 +2068,7 @@ func _place_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 	if String(r.get("rumour", "")) == "tended":
 		var tended := "tended_scenic" if poi.begins_with(WildPlaces.SCENIC) else ""
 		var line := WildPlaces.fill(String(w.get(tended, "")) if tended != "" else String(wp.rules.get("tended_rumour", "")), {"title": String((wp.places[poi] as Dictionary).get("title", poi)),
-			"town": String(s.settlement_name(int(s.active_settlement_id)))})
+			"town": String(s.settlement_name(home_sid(s)))})
 		st.add_log(day, "tended", id, line)
 		_rumour(lv, "wild_place:%s:tended:%d" % [id, day], line)
 	if bool(r.get("mark", false)) and s.surfaces != null:
@@ -2084,7 +2315,8 @@ func _nest_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 			choices.append({"id": String(c[0]), "text": String(w.get(String(c[1]), "")), "hint": String(w.get(String(c[2]), "")) if String(c[2]) != "" else "", "enabled": true})
 	var title_key := "ground_title" if String(wn.rec(id)["kind"]) == "ground" else "nest_title"
 	var body_key := "ground_body" if String(wn.rec(id)["kind"]) == "ground" else "nest_body"
-	var spec := {"title": WildPlaces.fill(String(w.get(title_key, "{Name}")), vars), "subtitle": "", "body": WildPlaces.fill(String(w.get(body_key, "{sign}")), vars),
+	var spec := {"title": WildPlaces.fill(String(w.get(title_key, "{Name}")), vars), "subtitle": "",
+		"body": (WildPlaces.fill(String(w.get(body_key, "{sign}")), vars) + "\n" + PlaceWord.again(store(lv).slot(_slot(lv))["used"], wp, id, String(wn.rec(id).get("poi", "")), day)).strip_edges(),
 		"facts": facts, "notice": notice, "choices": choices, "show_hints": true}
 	if ValleyHuntingLaw.of(lv) != null:
 		ValleyHuntingLaw.of(lv).on_spec(lv, id, spec)        # cloud WE: the law of the ground, the licence, the forester
@@ -2276,6 +2508,7 @@ func _nest_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 				out["text"] = WildPlaces.fill(String(w.get("drive_ok", "")), {"days": DRIVE_PAUSE_DAYS})
 				_leave_goods(lv, r.get("left", {}), out)
 				_calm_pack(lv)
+				PlaceWord.note(store(lv).slot(_slot(lv))["used"], wp, id, String(r.get("poi", "")), "drive", day)
 		_:
 			out["leave"] = true
 	return out
@@ -2356,6 +2589,8 @@ func clear_nest(lv: Node, id: String, by_player := true) -> void:
 	wn.clear(id, ns, day)
 	var st := store(lv)
 	st.add_log(day, "cleared", id, String((wn.rec(id).get("words", {}) as Dictionary).get("name", id)))
+	if by_player:
+		PlaceWord.note(st.slot(_slot(lv))["used"], wp, id, String(wn.rec(id).get("poi", "")), "clear", day)
 	var s := _session(lv)
 	var ref := int(wn.rec(id).get("lair_ref", 0))
 	if s != null and ref != 0:
