@@ -7,6 +7,8 @@ extends "res://actors/player/tests/test_take_seat.gd"
 ##   SA4  the people's other hand too as they drink and talk (ResidentPoses)
 ##   SA6  a hand on the table is a hand laid down: palm and finger pads on the wood (4 mm in it to 9 mm over it), the fingers level and
 ##        ahead, the wrist bent no more than WRIST degrees                                 (planted: the half closed hand it was)
+##   SA7  a bench is 22 to 25 cm from its board (InnRoom): at NEAR, in tunic and in a long skirt, his hands lie on the board as in SA1 and
+##        SA6, and nothing that is drawn of trunk, legs and clothes is in the board, sitting or on the way down and up      (planted: 12 cm)
 ##   SA5  planted: the arms as they were, and SA1 and SA2 are red
 ##   godot --headless --path game --script res://actors/player/tests/test_seated_arms.gd
 
@@ -14,6 +16,10 @@ const V := 1.0 / 16.0
 const TOP_Y := 0.875
 const EDGE_Z := 0.406
 const WRIST := 40.0
+const NEAR := [0.22, 0.235, 0.25]
+const BOARD := 0.08                        # m thick
+
+var _edge_z := EDGE_Z
 
 
 func _seat_room(table: bool) -> Vector3:
@@ -21,13 +27,13 @@ func _seat_room(table: bool) -> Vector3:
 	_box(Vector3(_at - 6, -1, -6), Vector3(_at + 6, 0, 6))
 	_box(Vector3(_at - 1.2, 0, -0.156), Vector3(_at + 1.2, 0.5, 0.156))
 	if table:
-		_box(Vector3(_at - 1.2, 0, EDGE_Z), Vector3(_at + 1.2, TOP_Y, 1.2))
+		_box(Vector3(_at - 1.2, 0, _edge_z), Vector3(_at + 1.2, TOP_Y, 1.2))
 	return Vector3(_at, 0.0625, 0)
 
 
-func _sit(table: bool, sword := true) -> RigActor:
+func _sit(table: bool, sword := true, gown := false) -> RigActor:
 	var at := _seat_room(table)
-	var a := _man(at + Vector3(0, -0.04, -0.75))
+	var a := _man(at + Vector3(0, -0.04, -0.75)) if not gown else _gowned(at + Vector3(0, -0.04, -0.75))
 	if not sword:
 		a.rig.hold(&"weapon_r", null)
 		a.weapon = null
@@ -59,16 +65,91 @@ func _by_table(a: RigActor, at: Vector3) -> PackedStringArray:
 	for s: String in ["r", "l"]:
 		var h := _hand(a.rig, s)
 		var over := h[0].y - TOP_Y
-		if h[0].z - at.z < EDGE_Z or over < 0.012 or over > 0.07:
-			bad.append("%s: %.3f m past the edge, %.3f over the board" % [s, h[0].z - at.z - EDGE_Z, over])
+		if h[0].z - at.z < _edge_z or over < 0.012 or over > 0.07:
+			bad.append("%s: %.3f m past the edge, %.3f over the board" % [s, h[0].z - at.z - _edge_z, over])
 		var arm := _drawn(a.rig, s)
 		var deep := 0.0
 		for p in arm:
-			if p.z > at.z + EDGE_Z:
-				deep = maxf(deep, minf(TOP_Y - p.y, p.z - at.z - EDGE_Z))
+			if p.z > at.z + _edge_z:
+				deep = maxf(deep, minf(TOP_Y - p.y, p.z - at.z - _edge_z))
 		if arm.size() < 50 or deep > 0.004:
 			bad.append("%s: the forearm or the hand %.4f m in the board (%d drawn corners)" % [s, deep, arm.size()])
 	return bad
+
+
+func _gowned(at: Vector3) -> RigActor:
+	_ids += 1
+	var mat := StandardMaterial3D.new()
+	for n in 60:
+		var desc := NpcAssembler.build_rig_desc({"role": ["priest", "healer", "merchant", "scholar"][n % 4], "sex": "mf"[n / 4 % 2], "person_seed": n, "lineage_seed": 5})
+		if String(FigureSpec.from_desc(desc, FigureOps.new()).get("garb", "")) in ["dress", "robe"]:
+			var a := RigWorld.spawn_actor(_root3, at, 0.0, mat, mat, desc, &"blade", _ids)
+			a.standalone = false
+			a.slot = _ids - 7400
+			return a
+	return null
+
+
+## How deep trunk, legs and clothes, as they are drawn, are in the board (m), and where from his place.
+func _belly(a: RigActor, at: Vector3) -> Array:
+	var arms := {}
+	for b: StringName in [&"upper_arm_r", &"upper_arm_l", &"lower_arm_r", &"lower_arm_l", &"hand_r", &"hand_l", &"head"]:
+		arms[FigureOps.bone_index(b)] = true
+		arms[FigureOps.bone_index(a.rig._shown.get(b, b))] = true
+	var put := {}
+	var deep := 0.0
+	var where := Vector3.ZERO
+	for sk in a.rig.skins:
+		if not sk.visible:
+			continue
+		var arr := sk.mesh.surface_get_arrays(0)
+		var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var on: PackedInt32Array = arr[Mesh.ARRAY_BONES]
+		var wt: PackedFloat32Array = arr[Mesh.ARRAY_WEIGHTS]
+		var per := on.size() / maxi(v.size(), 1)
+		for i in v.size():
+			if arms.has(on[i * per]):
+				continue
+			var p := Vector3.ZERO
+			for q in per:
+				if wt[i * per + q] > 0.0:
+					var c := on[i * per + q]
+					if not put.has(c):
+						put[c] = a.rig.global_transform * (a.rig._put.get(c, a.rig.drawn_bone(c)) as Transform3D)
+					p += (put[c] as Transform3D) * v[i] * wt[i * per + q]
+			var d := minf(p.z - at.z - _edge_z, minf(TOP_Y - p.y, p.y - (TOP_Y - BOARD)))
+			if d > deep:
+				deep = d
+				where = p - at
+	return [deep, where.snappedf(0.001)]
+
+
+## [as he sits, at the worst on the way down and up] of _belly(), for a board so near, and what is wrong with his hands there.
+func _near_board(near: float, gown: bool) -> Array:
+	_edge_z = near
+	var a := await _sit(true, true, gown)
+	var at := a.bench.at
+	var hands := _by_table(a, at)
+	hands.append_array(_lies(a.rig))
+	var sits := _belly(a, at)
+	var worst := [0.0, Vector3.ZERO]
+	a.leave_seat()
+	for i in 90:
+		a.tick(DT)
+		if i % 6 == 0 and a.bench != null and a.bench.k > 0.02:
+			var b := _belly(a, at)
+			worst = b if b[0] > worst[0] else worst
+		await physics_frame
+	a.take_seat(at, 0.0, 0.0)
+	for i in 280:
+		a.tick(DT)
+		if i % 6 == 0 and a.bench != null and a.bench.k > 0.02 and a.bench.k < 1.0:
+			var b := _belly(a, at)
+			worst = b if b[0] > worst[0] else worst
+		await physics_frame
+	_edge_z = EDGE_Z
+	a.queue_free()
+	return [sits, worst, hands]
 
 
 ## The corners of his forearm, sleeve and all, and of the hand he shows, as they are drawn (world).
@@ -93,7 +174,7 @@ func _in_board(a: RigActor, at: Vector3) -> int:
 		return 0
 	for s: String in ["r", "l"]:
 		for p: Vector3 in _hand(a.rig, s).slice(0, 3):
-			if p.z - at.z > EDGE_Z and p.y < TOP_Y and p.y > TOP_Y - 0.10:
+			if p.z - at.z > _edge_z and p.y < TOP_Y and p.y > TOP_Y - 0.10:
 				print("    %s in the board at %s, k %.2f, phase %d" % [s, (p - at).snappedf(0.001), a.bench.k, a.bench.phase])
 				return 1
 	return 0
@@ -151,7 +232,7 @@ func _run() -> void:
 	var laid := _lies(a.rig)
 	_ok("SA6", laid.is_empty() and a.rig._shown.get(&"hand_r") == &"hand_r_flat" and a.rig._shown.get(&"hand_l") == &"hand_l_flat", "both hands lie flat on it %s, drawn as %s, %s" % [laid, a.rig._shown.get(&"hand_r"), a.rig._shown.get(&"hand_l")])
 	_ok("SA6", _lies(a.rig, &"bow").size() == 2, "planted, the half closed hand")
-	var flat := func(p: Vector2) -> float: return TOP_Y if p.y >= EDGE_Z else 0.0
+	var flat := func(p: Vector2) -> float: return TOP_Y if p.y >= _edge_z else 0.0
 	var plan := TableSets.plan([{"key": "x", "pos": Vector3.ZERO, "yaw": 0.0}], flat, 12.5, "hearthfolk", 2, 4)
 	var hit := PackedStringArray()
 	for t: Dictionary in plan:
@@ -200,6 +281,12 @@ func _run() -> void:
 				c.rig.set_pose(ResidentPoses.apply(c.anim.evaluate(0.0).duplicate(), kind, 3.5))
 				var left := _on_thighs(c.rig)
 				_ok("SA4", not Array(left).any(func(x: String) -> bool: return x.begins_with("l")), "%s: the left hand on the thigh: %s" % [kind, left])
+	for near: float in NEAR:
+		for gown: bool in [false, true]:
+			var n := await _near_board(near, gown)
+			_ok("SA7", n[0][0] <= 0.004 and n[1][0] <= 0.004 and (n[2] as PackedStringArray).is_empty(), "%.1f cm from the board, %s: in it by %.1f mm sitting %s, %.1f on the way down and up %s; hands %s" % [near * 100.0, "in a long skirt" if gown else "in a tunic", n[0][0] * 1e3, n[0][1], n[1][0] * 1e3, n[1][1], n[2]])
+	var lap := await _near_board(0.12, false)
+	_ok("SA7", lap[0][0] > 0.004, "planted, 12 cm: in it by %.1f mm %s" % [lap[0][0] * 1e3, lap[0][1]])
 	SeatedArms.planted = true
 	var d := await _sit(true)
 	var e := await _sit(false)
