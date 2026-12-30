@@ -2202,6 +2202,7 @@ func _lock_on_candidates(p_slot: int = 0) -> Array:
 					"hostile": false,
 					"aggro": false,
 				})
+		rows.append_array(road_fighters().lock_rows(hero_pos))
 		var crowd := SettlementTalk.crowd_of(self)
 		if crowd != null:
 			for tw: SettlementCrowd.Town in crowd.towns:
@@ -3856,6 +3857,7 @@ func _cands_places(pos: Vector3, fwd: Vector3) -> Array:
 	out.append_array(ValleyHamlet.of(self).interact_candidates(pos))  # lane DG: the hearth of the player's place
 	out.append_array(town_fighters().dead.candidates(pos))           # who lies there: a hand up, or what is on the dead
 	out.append_array(land_fighters().dead.candidates(pos))
+	out.append_array(road_fighters().dead.candidates(pos))
 	out.append_array(FlagonHall.of(self).interact_candidates(pos))   # the pot, the cask and the guest book in the Flagon's hall
 	# A region settlement's inn bed or stall (region on only; worldgen: the start settlement's inn shows its prompt).
 	if SettlementServices.design_of(self) != null:
@@ -5300,6 +5302,8 @@ func town_fighters() -> TownFighters:
 ## Whose one who lies there is (`t`, a row of TownDead.candidates).
 func _fighters_of(t: Dictionary) -> TownFighters:
 	var key := String(t["ref"]).get_slice(":", 1)
+	if RoadFighters.of_the_road(key):
+		return road_fighters()
 	return land_fighters() if land_fighters().dead.fallen().has(key) or not land_fighters().row_of(key).is_empty() else town_fighters()
 
 
@@ -5308,6 +5312,16 @@ func land_fighters() -> LandFighters:
 	if _land_fighters == null:
 		_land_fighters = LandFighters.new(self)
 	return _land_fighters
+
+
+var _road_fighters: RoadFighters = null
+
+
+## The same for whoever is met on the roads (cloud U): the parties of RoadLife.
+func road_fighters() -> RoadFighters:
+	if _road_fighters == null:
+		_road_fighters = RoadFighters.new(self)
+	return _road_fighters
 
 
 ## Which encounter target a swing reaches (DungeonFight.pick_target). {} = the swing hits air.
@@ -6183,6 +6197,7 @@ func _tick_live_combat(dt: float) -> void:
 			var we := WeWeatherLife.on(self)
 			town_fighters().tick(dt)
 			land_fighters().tick(dt)
+			road_fighters().tick(dt)
 			combat_encounters.set_player_targets([{
 				"eyes": (we.eyes() if we != null else 1.0) * ValleyStealth.share(self), "scent": we.scent() if we != null else 1.0,
 				"slot": local_slot, "actor": player_actor, "sprinting": player_actor.sprint,

@@ -73,6 +73,8 @@ var _card: InteractionCardPresenter = null
 var _card_slot := -1
 var _talk: Dictionary = {}           # the party on the card
 var _talk_mode := ""
+var stopped: Dictionary = {}          # sid -> true: somebody has hold of one of them (RoadFighters), the party stands
+var broken: Dictionary = {}           # sid -> its record: struck down and scattered, no party any more, but its people and beasts are still in sight
 var held_sid := ""                    # lane N waking: the party standing over a sleeper stops while he answers it
 var _no_card := false                # answer(): the words come back, this lane's own card stays shut
 var _home_vox := Vector2.ZERO
@@ -109,7 +111,7 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 		if not e.is_empty() and String(e.get("state", "")) == "waiting" and Vector2((e["pos"] as Vector3).x - pos.x, (e["pos"] as Vector3).z - pos.z).length() < 8.0:
 			return out
 	for p: Dictionary in _near:
-		if String(p.get("state", "")) == "flee":
+		if String(p.get("state", "")) in ["flee", "broken"] or stopped.has(String(p["sid"])):
 			continue
 		var bp := _body_pos(p)
 		if Vector2(bp.x - pos.x, bp.z - pos.z).length() <= reach + 0.5:
@@ -131,7 +133,7 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 
 func use_interact_target(lv: Node, t: Dictionary) -> bool:
 	var p := _party_by_target(t)
-	if p.is_empty() or String(p.get("state", "")) == "flee":
+	if p.is_empty() or String(p.get("state", "")) in ["flee", "broken"]:
 		return false
 	open_card(lv, p)
 	return true
@@ -163,7 +165,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		var talk_sid := String(_talk.get("sid", "")) if not _talk.is_empty() and _card_open() else ""
 		for p: Dictionary in _near:
 			var sid := String(p["sid"])
-			var talking := (talk_sid != "" and talk_sid == sid) or (held_sid != "" and sid == held_sid)
+			var talking := (talk_sid != "" and talk_sid == sid) or (held_sid != "" and sid == held_sid) or stopped.has(sid)
 			var bp := _body_pos(p)
 			var way := _in_its_way(p, bp, pos) if String(p.get("state", "")) == "moving" else Vector2(-1.0, 0.0)
 			var blocked := way.x >= 0.0 and way.x < halt_m and absf(way.y) < halt_side_m
@@ -190,6 +192,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 			_hear(lv, pos, T)
 		var reach := float(_view_doc().get("drop_ring_m", 190.0)) + 10.0
 		_near = parties_near(lv, pos, reach)
+		_near.append_array(broken.values())
 		_look_ahead(lv, pos, T, reach)
 		if dt >= TICK_S:                               # frames so long that each of them is a tick: between them there is none to draw in
 			_draw_ahead(lv, dt)
@@ -228,6 +231,7 @@ func parties_near(lv: Node, pos: Vector3, radius_m: float, at := -INF) -> Array:
 	var m_off := clk.market_day_offset if clk != null else 6
 	var fl: Dictionary = log.slot(slot)["fled"]
 	var has_fled := not fl.is_empty()
+	var gone := LandDead.of(s).road if s != null else RoadDead.new()      # who was struck down walks no more, nor do those who were with them
 	var pauses := _pauses.duplicate() if _rain_open >= 0.0 else _pauses
 	if _rain_open >= 0.0:
 		pauses.append([_rain_open, INF, _hard_now])
@@ -249,6 +253,8 @@ func parties_near(lv: Node, pos: Vector3, radius_m: float, at := -INF) -> Array:
 			"fled": fled, "chronicle": _chron.get(id, [])}
 		for p_v: Variant in RoadParties.parties_on(d, r, ctx):
 			var p: Dictionary = p_v
+			if gone.has(String(p["sid"])):
+				continue
 			_world_place(lv, r, p)
 			var pp: Vector3 = p["pos"]
 			var dx := pp.x - px
@@ -821,7 +827,7 @@ func _dangers(lv: Node, pos: Vector3, T: float) -> void:
 	var sight := we.eyes() if we != null else 1.0        # cloud WE: fog, rain and the dark: they see him, and the danger, later
 	var radius := float(td.get("flee_radius_m", 70.0)) * sight
 	for p: Dictionary in _near:
-		if String(p.get("state", "")) == "flee":
+		if String(p.get("state", "")) in ["flee", "broken"]:
 			continue
 		var pp: Vector3 = p["pos"]
 		var mem := log.memory_of(slot, String(p["sid"]))
@@ -1443,9 +1449,20 @@ func choose(lv: Node, choice_id: String) -> Dictionary:
 	return out
 
 
+## Of one who was killed on the road (RoadDead): the first time he asks them for news. "" when there is nothing of that kind, or they have told it.
+func _killing_news(lv: Node, p: Dictionary) -> String:
+	var s: Object = lv.get(&"session")
+	if s == null or "news" in (RoadLifeLog.of(s).memory_of(_slot(lv), String(p["sid"])).get("did", []) as Array):
+		return ""
+	return LandDead.of(s).road.told(String(p["sid"]), String(p.get("road", "")), TownMemory.tick_of(s))
+
+
 func _news(lv: Node, p: Dictionary, v: Dictionary) -> String:
 	if p.has("errand") and not bool(p.get("over", false)):
 		return _errand_word(p, "news")
+	var kd := _killing_news(lv, p)
+	if kd != "":
+		return kd
 	var tn := _trade_news(lv, p)
 	if tn != "":
 		return tn

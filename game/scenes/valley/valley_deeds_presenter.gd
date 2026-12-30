@@ -1115,6 +1115,7 @@ func on_combat_hit(hit: Dictionary) -> void:
 	if String(hit.get("target_kind", "")) == ValleyCombatEncounters.TOWNSMAN and valley is LivingValley:
 		(valley as LivingValley).town_fighters().on_hit(hit)
 		(valley as LivingValley).land_fighters().on_hit(hit)
+		(valley as LivingValley).road_fighters().on_hit(hit)
 		return
 	if not bool(hit.get("defeated", false)) or String(hit.get("target_kind", "")) != "bandit":
 		return
@@ -1147,12 +1148,26 @@ func struck_townsman(key: String) -> Dictionary:
 
 ## One of the town killed (TownDead): Kill, whoever sees it.
 func killed_townsman(key: String) -> Dictionary:
+	if RoadFighters.of_the_road(key):
+		return (valley as LivingValley).road_fighters().deed(&"Kill", key)
 	var dl := _deeds()
 	if dl == null:
 		return {}
 	var rec: Dictionary = dl.record(player_slot, &"Kill", {"victim_key": key, "pos": _player_pos(), "observers": observers(), "los": _los,
 		"magnitude": 1.0, "place_key": "market"})
 	_done(rec)
+	return rec
+
+
+## Somebody of the road struck, killed or robbed (RoadFighters.deed): `whom` is in nobody's book, and those who travelled with them are not
+## asked here either: what they saw is known where one of them gets to (RoadDead). `place_key`: the town whose watch it is for.
+func road_deed(kind: StringName, whom: String, at: Vector3, place_key: String, magnitude: float) -> Dictionary:
+	var dl := _deeds()
+	if dl == null:
+		return {}
+	var rec: Dictionary = dl.record(player_slot, kind, {"whom": whom, "pos": at, "observers": observers(), "los": _los, "magnitude": magnitude,
+		"place_key": place_key, "subkind": "purse" if kind == &"Theft" else "", "by_stealth": kind == &"Theft"})
+	_done(rec, (rec.get("witnesses", []) as Array).is_empty())
 	return rec
 
 

@@ -10,6 +10,7 @@ extends RefCounted
 ##   heirs   {key: {of, name, sex, age, gen}}         who has the place, the post and the KEY of the dead `of` now
 ##   graves  [{rec, sid, name, sex, age, day, culture, key}]
 ##   hurt    {key: day}                               who got away wounded keeps to the house until that day
+##   road    {...}                                    whoever was met on the road (RoadDead; only when there is something in it)
 ##
 ## A row of the cast is only touched when it still bears the name that was written down: the Chronicle's own people move the cast's numbers.
 ## advance() walks by the clock and gives the same whenever it is asked; every draw is RealmRng by key.
@@ -31,6 +32,7 @@ var dead: Dictionary = {}
 var heirs: Dictionary = {}
 var graves: Array = []
 var hurt: Dictionary = {}
+var road := RoadDead.new()                  # the same for whoever was met on the road, in the same part of the save
 var rev := 0                                # counts what has changed: whoever has dressed a cast by it looks again
 
 
@@ -71,6 +73,7 @@ func _clear() -> void:
 	heirs = {}
 	graves = []
 	hurt = {}
+	road.clear()
 	rev += 1
 
 
@@ -265,8 +268,11 @@ func on_leave_slot(_s: int) -> void:
 
 
 func save_shared_dict() -> Dictionary:
-	return {"schema_version": SCHEMA_VERSION, "fallen": fallen.duplicate(true), "dead": dead.duplicate(true), "heirs": heirs.duplicate(true),
+	var out := {"schema_version": SCHEMA_VERSION, "fallen": fallen.duplicate(true), "dead": dead.duplicate(true), "heirs": heirs.duplicate(true),
 		"graves": graves.duplicate(true), "hurt": hurt.duplicate()}
+	if not road.is_empty():
+		out["road"] = road.to_save()
+	return out
 
 
 func load_shared_dict(v: Variant) -> Dictionary:
@@ -300,6 +306,7 @@ func load_shared_dict(v: Variant) -> Dictionary:
 				"day": int(g.get("day", 0)), "culture": String(g.get("culture", "")), "key": String(g.get("key", ""))})
 	for key: Variant in _part(src, "hurt"):
 		hurt[String(key)] = int(src["hurt"][key])
+	road.from_save(_part(src, "road"))
 	return {"ok": true, "error": ""}
 
 
