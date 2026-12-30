@@ -1,7 +1,7 @@
 # STATUS GT11: test runner
 
 ## Heartbeat
-- 2026-12-30 03:13 UTC heartbeat; running: test_n_roles_count, test_places_apart; 35 waiting
+- 2026-12-30 03:15 UTC heartbeat; running: test_places_apart, test_we_water_unit (base 62c9a3d8); 35 waiting
 - 2026-12-30 00:49 UTC: GT11 started. Next: the toolchain, then the unanswered lane requests.
 
 ## 01:49 UTC: the first GT11 session is running again. Read this before you start a suite as GT11
