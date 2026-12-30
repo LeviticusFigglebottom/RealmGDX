@@ -98,16 +98,18 @@ func _lay() -> void:
 	for q in int(rule("road_m") * 2.0):
 		slabs.append(Transform3D(Basis(Vector3.UP, face + 0.3 * sin(float(q) * 1.7)).scaled(Vector3(1.0, 0.35, 1.0)), road(0.3 + 0.5 * float(q)) - Vector3(0.0, 0.01, 0.0)))
 	many("road", slabs, Vector2(0.5, 0.4), 0.3, func(c: PoiCanvas) -> void:
-		c.disc("soil", c.cx, c.cz, 2.6, c.gy, c.gy))
+		c.disc("path", c.cx, c.cz, 2.6, c.gy, c.gy))
 	thing("branch", road(rule("road_m") + 0.9), face + 0.5, Vector2(1.2, 1.2), 1.2, func(c: PoiCanvas) -> void:
 		bar(c, "deadwood", Vector3(-1.0, 0.1, 0.1), Vector3(1.0, 0.25, -0.1), 2)
 		bar(c, "deadwood", Vector3(0.2, 0.2, 0.0), Vector3(0.6, 0.85, 0.5), 1))
-	thing("pile", pile(), face, Vector2(0.8, 0.8), 0.6, func(c: PoiCanvas) -> void:
-		_draw_pebbles(c, 11))
+	var heaped := thing("pile", pile(), face, Vector2(1.3, 1.3), 0.8, func(c: PoiCanvas) -> void:
+		_draw_pebbles(c, 16))
+	heaped.scale = Vector3.ONE * 0.55
 	var n := mini(num("cold"), 9)
 	if n > 0:
-		thing("heap", heap(), face, Vector2(0.8, 0.8), 0.6, func(c: PoiCanvas) -> void:
+		var thrown := thing("heap", heap(), face, Vector2(1.3, 1.3), 0.8, func(c: PoiCanvas) -> void:
 			_draw_pebbles(c, n), false, n)
+		thrown.scale = Vector3.ONE * 0.55
 	if over_:
 		var stays := String(end_row().get("stays", "stones"))
 		_small("stays", row_at(1), stays, 1.0 if stays in ["coats", "seats", "pole"] else 0.6)
@@ -128,10 +130,10 @@ func _small(name: String, p: Vector3, what: String, k: float) -> void:
 
 
 static func _draw_mound(c: PoiCanvas, up_x: float) -> void:
-	lump(c, "soil", Vector3(0.0, 0.3, -0.1), Vector3(1.25, 0.8, 1.1), 0.2)
-	lump(c, "soil", Vector3(0.1, 1.2, -0.2), Vector3(0.6, 1.1, 0.55), 0.2)
-	lump(c, "soil", Vector3(0.0, 2.2, -0.25), Vector3(0.28, 0.65, 0.26), 0.15)
-	lump(c, "soil", Vector3(-0.75, 0.8, -0.45), Vector3(0.26, 0.7, 0.26), 0.15)
+	lump(c, "rust", Vector3(0.0, 0.3, -0.1), Vector3(1.25, 0.8, 1.1), 0.2)
+	lump(c, "rust", Vector3(0.1, 1.2, -0.2), Vector3(0.6, 1.1, 0.55), 0.2)
+	lump(c, "rust", Vector3(0.0, 2.2, -0.25), Vector3(0.28, 0.65, 0.26), 0.15)
+	lump(c, "rust", Vector3(-0.75, 0.8, -0.45), Vector3(0.26, 0.7, 0.26), 0.15)
 	lump(c, "dark", Vector3(0.0, 0.2, 0.92), Vector3(0.36, 0.34, 0.2), 0.0)      # the door
 	lump(c, "dark", Vector3(up_x * 1.02, 0.55, -0.05), Vector3(0.16, 0.2, 0.22), 0.0)      # the upper hole
 
@@ -139,8 +141,9 @@ static func _draw_mound(c: PoiCanvas, up_x: float) -> void:
 static func _draw_pebbles(c: PoiCanvas, n: int) -> void:
 	for q in n:
 		var a := float(q) * 2.4
-		var r := 0.14 * sqrt(float(q))
-		lump(c, "bone" if q % 3 != 0 else "stone", Vector3(sin(a) * r, 0.06 + (0.12 if q < 4 else 0.0), cos(a) * r), Vector3(0.12, 0.1, 0.12), 0.0)
+		var r := 0.26 * sqrt(float(q))
+		var up := 0.2 if n > 9 and q < 7 else 0.0
+		lump(c, "bone" if q % 3 != 0 else "stone", Vector3(sin(a) * r, 0.08 + up, cos(a) * r), Vector3(0.17, 0.13, 0.14), 0.0)
 
 
 static func _draw_find(c: PoiCanvas, what: String) -> void:
@@ -167,8 +170,9 @@ static func _draw_find(c: PoiCanvas, what: String) -> void:
 			if what == "cap_stone":
 				lump(c, "stone", Vector3(0.0, 0.35, 0.0), Vector3(0.6, 0.45, 0.45), 0.1)
 				y = 0.75
-			lump(c, "canvas", Vector3(0.0, y + 0.1, 0.0), Vector3(0.3, 0.3, 0.3), 0.0)
-			box(c, "bone", Vector3(-0.36, y, -0.36), Vector3(0.36, y + 0.08, 0.36))
+			lump(c, "canvas", Vector3(0.0, y + 0.1, 0.0), Vector3(0.34, 0.36, 0.34), 0.0)
+			c.ring("bone", c.cx, c.cz, 3.0, 2.0, c.vy(y), c.vy(y))
+			lump(c, "bone", Vector3(0.0, y + 0.52, 0.0), Vector3(0.1, 0.1, 0.1), 0.0)
 		"flower":
 			box(c, "straw", Vector3(-0.04, 0.0, -0.6), Vector3(0.04, 0.05, 0.3))
 			lump(c, "accent", Vector3(0.0, 0.08, 0.42), Vector3(0.2, 0.1, 0.2), 0.0)
@@ -209,7 +213,7 @@ static func _draw_find(c: PoiCanvas, what: String) -> void:
 			bar(c, "timber", Vector3(-0.8, 0.05, 0.0), Vector3(0.7, 0.05, 0.1), 1)
 			lump(c, "timber", Vector3(0.75, 0.08, 0.1), Vector3(0.14, 0.12, 0.14), 0.0)
 		"pole":                                # the stick, on end, out of the clay
-			lump(c, "soil", Vector3(0.0, 0.05, 0.0), Vector3(0.4, 0.3, 0.4), 0.15)
+			lump(c, "rust", Vector3(0.0, 0.05, 0.0), Vector3(0.4, 0.3, 0.4), 0.15)
 			bar(c, "timber", Vector3(0.0, 0.1, 0.0), Vector3(0.12, 1.0, 0.0), 1)
 			lump(c, "timber", Vector3(0.12, 1.05, 0.0), Vector3(0.12, 0.1, 0.12), 0.0)
 		"coats":                               # two, folded, side by side

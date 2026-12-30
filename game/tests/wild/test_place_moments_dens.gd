@@ -28,7 +28,7 @@ func _run() -> void:
 	physics_frame.connect(_watch.bind(p))
 	var only := OS.get_environment("Y_MOMENTS").split(",", false)
 	for kind: String in (Array(only) if not only.is_empty() else ["termite_cathedral", "bone_pit"]):
-		await _beside(p, kind)
+		await _by_den(p, kind)
 	_gate("MD4", p.trap.count == 0, "no SCRIPT ERROR", "%d %s" % [p.trap.count, str(p.trap.lines.slice(0, 6))])
 	_done(p)
 
@@ -57,7 +57,7 @@ func _den_of(p: Variant, kind: String) -> Dictionary:
 	return {}
 
 
-func _beside(p: Variant, kind: String) -> void:
+func _by_den(p: Variant, kind: String) -> void:
 	var v: LivingValley = p.v
 	var pl := _pl(p)
 	var r := _den_of(p, kind)

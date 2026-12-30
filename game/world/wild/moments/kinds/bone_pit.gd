@@ -7,6 +7,7 @@ extends PlaceMoment
 
 enum {LIES, SHY, TALKS}
 
+const DOWN := Vector3(0.0, 0.09, 0.0)     # trodden ground lies level with the grass
 const SIGNS: Array[String] = ["stare", "lies", "goes", "bows"]
 
 var mode := LIES
@@ -62,17 +63,19 @@ func how() -> String:
 
 func _lay() -> void:
 	var face := atan2(_back.x, _back.z)
-	thing("carrion", carrion(), face + 0.6, Vector2(1.5, 1.2), 1.2, func(c: PoiCanvas) -> void:
+	thing("carrion", carrion() - DOWN, face + 0.6, Vector2(1.5, 1.2), 1.2, func(c: PoiCanvas) -> void:
 		_draw_carrion(c))
 	if ended() == 0:
-		thing("bed", bed, face, Vector2(1.3, 1.3), 0.6, func(c: PoiCanvas) -> void:
+		thing("bed", bed - DOWN, face, Vector2(1.3, 1.3), 0.6, func(c: PoiCanvas) -> void:
 			_draw_bed(c))
 		_prize(mode != SHY)
 		if num("kin") != 0 or sign_n > 2:
 			_scratched()
 	else:
-		thing("stays", bed, face, Vector2(1.5, 1.5), 2.4, func(c: PoiCanvas) -> void:
+		thing("stays", bed - DOWN, face, Vector2(1.5, 1.5), 2.4, func(c: PoiCanvas) -> void:
 			_draw_stays(c, String(end_row().get("stays", "leg"))))
+		if String(end_row().get("stays", "")) == "leg":
+			_prize(true)
 	if ended() == 0 or int(end_row().get("gone", 0)) == 0:
 		host_of("she", String(doc["species"]), [she], 80.0)
 
@@ -84,15 +87,16 @@ func _scratched() -> void:
 
 
 func _prize(on: bool) -> void:
-	if on:
-		thing("prize", bed + Vector3(0.0, 0.12, 0.0), atan2(_back.x, _back.z) + 0.5, Vector2(0.9, 0.9), 1.0, func(c: PoiCanvas) -> void:
-			_draw_prize(c, String(tale_row().get("prize", doc["prize"]))))
-	else:
+	if not on:
 		gone("prize")
+		return
+	var n := thing("prize", bed + Vector3(0.0, 0.03, 0.0), atan2(_back.x, _back.z) + 0.5, Vector2(1.4, 1.0), 1.4, func(c: PoiCanvas) -> void:
+		_draw_prize(c, String(tale_row().get("prize", doc["prize"]))))
+	n.scale = Vector3.ONE * 0.5              # drawn twice as large: a voxel of it is a finger wide
 
 
 static func _draw_carrion(c: PoiCanvas) -> void:      # what was a cow, or two
-	c.disc("dark", c.cx, c.cz, 8.0, c.gy, c.gy)
+	c.disc("soil", c.cx, c.cz, 8.0, c.gy, c.gy)
 	lump(c, "hide", Vector3(-0.1, 0.12, 0.0), Vector3(1.0, 0.24, 0.6), 0.3)
 	for q in 5:
 		var x := -0.6 + 0.26 * float(q)
@@ -111,18 +115,21 @@ static func _draw_bed(c: PoiCanvas) -> void:
 
 static func _draw_prize(c: PoiCanvas, what: String) -> void:
 	match what:
-		"leg":                                 # of ash wood, with a shoe
-			bar(c, "timber", Vector3(-0.6, 0.12, 0.0), Vector3(0.3, 0.12, 0.0), 2)
-			box(c, "hide", Vector3(-0.75, 0.0, -0.18), Vector3(-0.5, 0.36, 0.18))
-			box(c, "dark", Vector3(0.3, 0.0, -0.12), Vector3(0.45, 0.42, 0.14))
+		"leg":                                 # of ash wood, with a shoe and a strap
+			lump(c, "plank", Vector3(0.05, 0.24, 0.0), Vector3(0.62, 0.17, 0.17), 0.0)
+			lump(c, "plank", Vector3(0.55, 0.26, 0.0), Vector3(0.3, 0.24, 0.24), 0.0)
+			box(c, "hide", Vector3(0.75, 0.0, -0.28), Vector3(0.92, 0.55, 0.28))
+			box(c, "dark", Vector3(-0.85, 0.05, -0.15), Vector3(-0.55, 0.42, 0.15))
+			box(c, "dark", Vector3(-0.85, 0.4, -0.15), Vector3(-0.68, 0.85, 0.15))
 		"collar":
-			c.ring("cloth", c.cx, c.cz, 2.6, 1.6, c.gy, c.gy)
-			box(c, "straw", Vector3(-0.1, 0.0, 0.28), Vector3(0.1, 0.12, 0.4))
+			c.ring("cloth", c.cx, c.cz, 4.4, 3.2, c.gy, c.gy + 1)
+			box(c, "straw", Vector3(-0.15, 0.0, 0.5), Vector3(0.15, 0.24, 0.62))
 		"bone":
-			bar(c, "bone", Vector3(-0.4, 0.1, 0.0), Vector3(0.4, 0.1, 0.0), 1)
-			for x: float in [-0.45, 0.45]:
-				lump(c, "bone", Vector3(x, 0.12, 0.0), Vector3(0.12, 0.12, 0.18), 0.0)
-			box(c, "stone", Vector3(-0.08, 0.0, -0.1), Vector3(0.08, 0.24, 0.1))
+			bar(c, "bone", Vector3(-0.8, 0.2, 0.0), Vector3(0.8, 0.2, 0.0), 2)
+			for x: float in [-0.9, 0.9]:
+				for z: float in [-0.16, 0.16]:
+					lump(c, "bone", Vector3(x, 0.22, z), Vector3(0.2, 0.2, 0.19), 0.0)
+			box(c, "stone", Vector3(-0.15, 0.05, -0.16), Vector3(0.15, 0.4, 0.16))
 
 
 static func _draw_stays(c: PoiCanvas, what: String) -> void:
@@ -131,8 +138,7 @@ static func _draw_stays(c: PoiCanvas, what: String) -> void:
 		"seat":                                # a flat stone, and what he brings
 			lump(c, "stone", Vector3(-0.2, 0.2, 0.0), Vector3(0.6, 0.28, 0.4), 0.05)
 			bar(c, "bone", Vector3(0.6, 0.1, 0.3), Vector3(1.0, 0.12, 0.5), 1)
-		"leg":
-			_draw_prize(c, "leg")
+		"leg":                                 # (it lies there itself; beside it an old shoe)
 			box(c, "hide", Vector3(0.6, 0.0, 0.5), Vector3(1.0, 0.16, 0.66))
 			box(c, "hide", Vector3(0.6, 0.16, 0.5), Vector3(0.75, 0.4, 0.66))
 		"grass":

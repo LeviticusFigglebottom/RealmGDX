@@ -61,4 +61,4 @@ static func right(t: Variant, p: Variant, m: PlaceMoment) -> void:
 
 
 static func after(_t: Variant, _p: Variant, m: PlaceMoment) -> bool:
-	return m.has_thing("stays") and not m.has_thing("prize") and (m.host_rows("she").is_empty() == (int(m.end_row().get("gone", 0)) != 0))
+	return m.has_thing("stays") and not m.has_thing("bed") and (m.host_rows("she").is_empty() == (int(m.end_row().get("gone", 0)) != 0))
