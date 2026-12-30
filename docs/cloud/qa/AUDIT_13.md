@@ -92,3 +92,5 @@ The Flagon's door while the loading card is up: without a window the card is gon
 | **T4** | By the performer's barrel the words offer only the barrel, though the sit key does set him on the bench (`table_0`, `table_2`) | MOTION |
 
 **Not proved:** any picture, Windows, the taking to the cell in the town's own hall (my driver stops at the arrest page), the whole list on this tree: that waits for the named sha.
+
+**The same trial with N's crumbs d55976e399 and PERF's land words f8c51e0461 (8b01fb5fa6, 08:45 UTC), three more runs, no script error:** the journey made on 86ae59887d opens, is played ten minutes with F5 and F9 in between, saved, left for the title and continued twice: only the clock and the number of people about differ, he rides on. The newcomer's evening, night and morning are whole. After Wendel's death nothing more is said in his name (50 minutes of the town's clock). H6 is there as before. How much time the land words save was not measured here: three games shared the machine.
