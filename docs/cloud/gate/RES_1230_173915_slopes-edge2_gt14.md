@@ -1,8 +1,8 @@
-# Result 1230_173915_slopes-edge2_gt14 (part, 2 to come, 17:57 UTC, by GT14)
+# Result 1230_173915_slopes-edge2_gt14 (part, 2 to come, 17:58 UTC, by GT14)
 - branch: claude/prod-slopes-falls @ a36c35601; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, each suite with its own --fixed-fps as the CI runs it, at most 3 jobs on 4 cores
-- **0 pass, 1 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 0
+- **0 pass, 2 not**; SCRIPT ERROR lines: 0; suites with orphan or leak lines: 1
 
-**Taken by GT14, still to come:** test_falls_footing, test_falls_rim (again, alone). What is not named is free.
+**Taken by GT14, still to come:** test_falls_rim (again, alone), test_falls_footing (again, alone). What is not named is free.
 
 - **`test_falls_rim` RED: FR4 (still water ends in the air at 13 places; as many as with the planted cut) and FR5 (the planted row: every fourth stone, or all half a metre up, is not told apart).** FR1, FR2, FR3 are green. The FAIL-LIST map is the test's own print, whole below.
 
@@ -86,6 +86,7 @@ test_falls_rim: 2 FAILED
 | suite | commit | verdict | exit | seconds | peak MB | SCRIPT ERROR | leak lines | beside at start |
 |---|---|---|---|---|---|---|---|---|
 | test_falls_rim | a36c3560 | **red** | 1 | 120 | 4416 | 0 | 0 | 1 |
+| test_falls_footing | a36c3560 | **red** | 1 | 759 | 5039 | 0 | 1 | 1 |
 
 test_falls_rim  (a36c3560):
 ```
@@ -103,4 +104,15 @@ FAIL-LIST -194.75 #########################.....................################
 FAIL-LIST -194.25 #########################.....................######################################
 FAIL-LIST -193.75 ##########################....................######################################
 FAIL-LIST -193.25 ##########################....................######################################
+```
+
+test_falls_footing  (a36c3560):
+```
+FAIL-LIST (-69.0, 11.21971, -174.5) [(0.08, 0.12, 0.0) floor false, hangs 0.1 s, way [], air steps 0, touches ValleyTerrainCollision 61 deg ValleyTerrainCollision 61 deg ValleyTerrainCollision 61 deg ValleyTerrainCollision 61 deg ValleyTerrainCollision 61 deg ValleyTerrainCollision 61 deg] [(0.08, 0.12, -0.01) floor false, hangs 0.1 s, way [], air steps 0, touches ValleyTerrainCollision 61 deg ValleyTerrainCollision 
+FAIL-LIST (-66.5, 2.377387, -163.75) [(0.11, 0.17, 0.07) floor false, hangs 0.4 s, way [], air steps 1, touches ValleyTerrainCollision 58 deg ValleyTerrainCollision 58 deg ValleyTerrainCollision 58 deg ValleyTerrainCollision 58 deg ValleyTerrainCollision 58 deg ValleyTerrainCollision 58 deg] [(0.12, 0.4, -0.32) floor false, hangs 0.3 s, way [], air steps 0, touches FallsRockBody 90 deg FallsRockBody 90 deg FallsRockB
+FAIL-LIST (-60.25, 7.230211, -152.25) [(0.66, 0.35, 0.0) floor false, hangs 0.0 s, way [], air steps 0, touches @StaticBody3D@9945 90 deg @StaticBody3D@9945 90 deg] [(0.66, 0.41, -0.16) floor false, hangs 0.0 s, way [], air steps 0, touches @StaticBody3D@9945 90 deg] [(-0.12, 0.18, -0.16) floor false, hangs 0.0 s, way [(-60.36877, 7.440243, -152.4118), (-60.36877, 7.440243, -152.1118)], air steps 0, touches @StaticBo
+FAIL-LIST (-60.0, 7.376039, -152.25) [(0.41, 0.74, 0.0) floor false, hangs 0.3 s, way [], air steps 0, touches @StaticBody3D@9945 90 deg @StaticBody3D@9945 90 deg] [(-0.15, 0.46, 0.4) floor false, hangs 0.0 s, way [(-60.29773, 7.875788, -151.7023)], air steps 0, touches] [(-0.33, 0.3, -0.1) floor false, hangs 0.0 s, way [(-60.41874, 7.680481, -152.1346)], air steps 0, touches] [(-0.41, 0.04, 0.09) floor false, hangs 
+FAIL-LIST (-59.75, 7.499414, -152.25) [(0.16, 0.62, 0.0) floor false, hangs 0.3 s, way [], air steps 0, touches @StaticBody3D@9945 90 deg @StaticBody3D@9945 90 deg] [(0.06, 0.38, -0.08) floor false, hangs 0.1 s, way [], air steps 0, touches] [(-0.6, 0.27, -0.16) floor false, hangs 0.4 s, way [], air steps 0, touches @StaticBody3D@9945 90 deg @StaticBody3D@9945 90 deg] [(-0.66, -0.08, 0.09) floor false, hangs 0.1 s, w
+FAIL FF1 2 of 62801 places round the falls hold a man [(-69.0, 11.21971, -174.5), (-66.5, 2.377387, -163.75)] (35 looked into); planted, a pit: 9 of 9
+test_falls_footing: 1 FAILED
 ```
