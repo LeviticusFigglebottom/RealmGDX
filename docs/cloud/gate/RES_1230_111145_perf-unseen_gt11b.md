@@ -1,6 +1,6 @@
-# Result 1230_111145_perf-unseen_gt11b (part, 5 to come, 11:42 UTC, by GT11's second session)
+# Result 1230_111145_perf-unseen_gt11b (part, 5 to come, 11:43 UTC, by GT11's second session)
 - branch: claude/prod-perf-unseen @ b99b382799; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **6 pass, 4 not**; SCRIPT ERROR lines, all runs: 1
+- first runs: **6 pass, 5 not**; SCRIPT ERROR lines, all runs: 1
 
 Taken by GT11b, 11:12 UTC: the suites named here; what nobody has named is free.
 
@@ -18,6 +18,7 @@ Still to come: test_ai_round_three, test_room_sight, test_struck_people, test_va
 | test_tavern_interior | b99b382799 | pass | 112 | 3.9 | 0 | 0 | 2 |
 | test_town_dead | b99b382799 | pass | 181 | 4.4 | 0 | 0 | 2 |
 | test_struck_people | b99b382799 | RED (exit 0, but SCRIPT ERROR) | 216 | 4.5 | 1 | 0 | 2 |
+| test_valley_life | b99b382799 | RED | 223 | 4.2 | 0 | 3 | 2 |
 
 ### test_room_sight, run 1: RED (exit 1)
 ```
@@ -48,4 +49,16 @@ PASS SP2b caught up with and struck again, they give up  [["Rowan Ash", true, "b
 PASS SP2b let be, they run on home  [["home", "on_foot"]]
 INFO the last change of bodies took 28.6 ms
 RESULT 0 failed
+```
+
+### test_valley_life, run 1: RED (exit 1)
+```
+[FAIL] [LIFE-01] AiDirector is mounted with 19 residents and the old route-walkers are gone -- agents=23 legacy=0 clock_mode=follow
+[FAIL] [LIFE-02] At 06:00, 12:00, 18:00 and 00:00 every resident is in the zone and activity the schedule table gives -- checked=92 mismatches=0
+[FAIL] [LIFE-04] From 05:30 to 09:00 people leave their doors, walk to work and are at their stations (>= 90 %), none inside a wall -- sim=263s awake=16 at_place=16 peak_walking=10 in_wall=1 Brannoc Ashby(in wall)
+--- last lines
+  [PASS] [LIFE-11] Zero script errors and zero orphan nodes after teardown -- errors=0 (before teardown 0) orphans=0 
+AI_VALLEY_LIFE_SUMMARY: passed=16 failed=3 total=19
+WARNING: 12 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
 ```
