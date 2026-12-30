@@ -1,6 +1,6 @@
-# Result 1230_idle_z-r29-reds_gt4 (part, 06:12 UTC, 8 to come)
+# Result 1230_idle_z-r29-reds_gt4 (part, 06:16 UTC, 7 to come)
 - branch: claude/cloud-z-r29; run on 8622dc8d; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 5 pass, 2 not green; SCRIPT ERROR 0
+- 6 pass, 2 not green; SCRIPT ERROR 0
 
 **Nobody asked for this; any request goes before it.** GT4's reds of its rows of 1229_222413_lead-core, on the newest claude/cloud-z-r29 (8622dc8d): cured or not? First the four new ones (the watch, the horse at the rail, the fixtures, the river), then the old ones. **Taken by GT4: test_w_watch_comes, test_pad_first_hour, test_data_packs, test_sk_river_keys, test_news_has_words, test_pack_preset_off_e2e, test_world_key_receivers_saddle, test_town_own_card, test_pack_story_play, test_wild_country_nests, test_war_preset_old, test_valley_memory_journey, test_ws3_talk, test_war_brought.**
 - **CURED: test_w_watch_comes (the watch comes again), test_sk_river_keys, test_news_has_words, test_town_own_card.**
@@ -16,6 +16,7 @@
 | test_ws3_talk | - | RED (exit 1) | 66 | 3.1 | 0 | - | 8622dc8d |
 | test_data_packs | - | RED (exit 1) | 214 | 3.2 | 0 | - | 8622dc8d |
 | test_pad_first_hour | - | PASS | 355 | 5.2 | 0 | - | 8622dc8d |
+| test_pack_preset_off_e2e | - | PASS | 245 | 4.6 | 0 | - | 8622dc8d |
 
 test_ws3_talk, the failing lines:
 ```
@@ -28,4 +29,4 @@ test_data_packs, the failing lines:
 FAIL [cache.no_pack_still_hits_the_shipped_files]: inn='' key='32476c30'
 ```
 
-To come: test_pack_preset_off_e2e, test_world_key_receivers_saddle, test_pack_story_play, test_wild_country_nests, test_war_preset_old, test_valley_memory_journey, test_war_brought, test_town_services_gate, seed 6 place 2 (Ulilmund)
+To come: test_world_key_receivers_saddle, test_pack_story_play, test_wild_country_nests, test_war_preset_old, test_valley_memory_journey, test_war_brought, test_town_services_gate, seed 6 place 2 (Ulilmund)
