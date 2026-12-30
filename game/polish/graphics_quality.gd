@@ -22,6 +22,8 @@ enum Preset {
 	ULTRA = 3,
 }
 
+const _Card := preload("res://polish/graphics_card.gd")
+const KEY := "graphics.quality"      # a player's own choice; "auto": none was made
 const LOW := Preset.LOW
 const MEDIUM := Preset.MEDIUM
 const HIGH := Preset.HIGH
@@ -189,6 +191,17 @@ static func parse_preset(val: Variant, fallback: int = HIGH) -> int:
 static func get_preset(preset_id: int) -> Dictionary:
 	var cid := clamp_preset_id(preset_id)
 	return (PRESETS[cid] as Dictionary).duplicate(true)
+
+
+## The quality a player plays at: the one reader for the title menu, the settings and the valley.
+##   1. their own choice (KEY);
+##   2. High; Medium on a card with less than 6 GB of memory.
+## The draw distance has no say. (A file from before there was a KEY kept a choice as one: ClientPrefsStore.load_slot
+## reads it, once.)
+static func chosen(prefs: ClientPrefsStore, slot: int) -> int:
+	if prefs != null and prefs.has_pref(KEY) and String(prefs.get_pref(slot, KEY)) != "auto":
+		return parse_preset(prefs.get_pref(slot, KEY), HIGH)
+	return MEDIUM if _Card.is_small() else HIGH
 
 
 static func get_current_preset_name() -> String:

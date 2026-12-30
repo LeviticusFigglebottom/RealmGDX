@@ -16,10 +16,10 @@ Client preferences and host save-policy settings are intentionally separated fro
 
 | Scope | `per_player` | Count | Storage | Owner & Multiplayer Rule |
 |---|---|---|---|---|
-| `per_player` | `true` | 40 | `user://prefs_<slot>.cfg` | Local to each player slot; never broadcast as world config (`docs/MULTIPLAYER_READY.md` rule 10). |
+| `per_player` | `true` | 41 | `user://prefs_<slot>.cfg` | Local to each player slot; never broadcast as world config (`docs/MULTIPLAYER_READY.md` rule 10). |
 | `host` | `false` | 6 | `user://host_prefs.cfg` | Session-host policy (`docs/SAVES.md` §3 & §6 Q8). Single-player is its own host; in multiplayer only the host reads and applies it. |
 
-**Totals:** 46 preferences across 8 groups (40 `per_player`, 6 `host`; 4 mapped from legacy `player_prefs.gd`, 6 linked to `JOB-031` hold actions).
+**Totals:** 47 preferences across 9 groups (41 `per_player`, 6 `host`; 4 mapped from legacy `player_prefs.gd`, 6 linked to `JOB-031` hold actions).
 
 ---
 
@@ -67,6 +67,14 @@ Perspective, vertical field of view, and first-person camera bob (GAPS G-33, doc
 | `camera.tp_shoulder_offset_m` | `float` | `-0.4`..`0.4` (m) | `0.0` | `per_player` | `true` | step `0.05` | Third-person camera offset to the hero's right in metres (negative = left; 0.0 = centred behind the hero). Presentation only: shots are solved through the crosshair, so the offset never moves a hit (COMBAT_CONTROLS_AUDIT_SPEC 2.1, 7.3). |
 | `camera.tp_distance_m` | `float` | `2.0`..`4.5` (m) | `4.0` | `per_player` | `true` | step `0.1` | Third-person camera distance behind the hero in metres; the mouse wheel writes it (PlayerController.TP_DISTANCE = 4.0; COMBAT_CONTROLS_AUDIT_SPEC 7.3). |
 | `camera.lock_on_toggle` | `bool` | `true` / `false` | `true` | `per_player` | `true` | - | When true, lock_on toggles the target lock; when false the lock holds only while lock_on is held (COMBAT_CONTROLS_AUDIT_SPEC 2.5, 7.3). |
+
+### Graphics (`graphics`)
+
+How finely the world is drawn: one preset for the whole picture.
+
+| Key | Type | Range / Values | Default | Scope | `per_player` | Details | Description |
+|---|---|---|---|---|---|---|---|
+| `graphics.quality` | `enum` | `auto` \| `low` \| `medium` \| `high` \| `ultra` | `"auto"` | `per_player` | `true` | - | Preset for the whole picture. auto = nothing chosen yet: High, or Medium on a card with less than 6 GB of memory (GraphicsQuality.chosen). |
 
 ### Display (`display`)
 

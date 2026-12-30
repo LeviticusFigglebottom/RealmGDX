@@ -276,3 +276,17 @@ func _cries() -> void:
 	u.check([0, "bark.combat.hurt"] in got.Assault and not [0, "bark.crime.assault"] in got.Assault
 		and got.Assault.any(func(q: Array) -> bool: return int(q[0]) == 1), "PR10 the one struck cries for themselves, an onlooker for them", got.Assault)
 	u.check(got.Kill.size() > 0 and got.Kill.all(func(q: Array) -> bool: return int(q[0]) == 1), "PR10 the dead cry nothing", got.Kill)
+	# struck, and dead before his cry is out (QA AUDIT_13, H1: "Help! Fetch the watch!" from a dead man)
+	var said := {}
+	for plant: bool in [true, false]:
+		var b2: Object = Barks.new(s)
+		b2.planted_dead_cry = plant
+		var was := int(s.persons[ids[0]].flags)
+		b2.on_deed({"kind": "Assault", "agent": me, "targets": [ids[0]], "witnesses": [ids[0], ids[1]]})
+		s.persons[ids[0]].flags = was & ~PeopleEnums.P_ALIVE
+		b2.on_deed({"kind": "Assault", "agent": me, "targets": [ids[1]], "witnesses": [ids[0]]})
+		for _i in 80:
+			b2.update(0.25, [{"id": me, "pos": Vector3.ZERO}], {})
+		s.persons[ids[0]].flags = was
+		said[plant] = b2.log.filter(func(l: Dictionary) -> bool: return int(l["speaker"]) == ids[0]).size()
+	u.check(int(said[false]) == 0 and int(said[true]) > 0, "PR10 nor what was on their lips when they fell; planted: heard", said)
