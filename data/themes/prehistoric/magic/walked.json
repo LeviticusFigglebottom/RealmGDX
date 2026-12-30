@@ -248,7 +248,7 @@
   "broke": "You need {price} {coin}.",
   "known": "You know this already.",
   "book_full": "Your hide holds {max} spells. Rub one out first.",
-  "cast_rot_today": "Nothing answers. Your hand has done rot's work today.",
+  "cast_rot_today": "Nothing answers. Your hand has done rot's work today.", "cast_bowl": "Nothing answers. The hollow stone still has your blood.", "bowl": "Not with your blood in that stone. Keep a vigil at a standing stone first.",
   "rot_today": "Your hands still smell of rot. Come back tomorrow.",
   "not_here": "You cannot learn that here.",
   "unknown_school": "You have not learned that school.",
