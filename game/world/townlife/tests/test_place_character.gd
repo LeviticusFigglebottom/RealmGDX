@@ -2,7 +2,7 @@ extends SceneTree
 ## Cloud CT (the lead's order of 30 December, docs/cloud/ct/UNLIKE.md): no two places of a country alike. The near countries of New Journeys
 ## as the menu begins them (journey_places.gd), every preset; PlaceCharacter on each. The checker of the order.
 ##   PC1  no place of any size lacks its niche, form, landmark, custom, person or sight; no two of a country share landmark, custom, trait or
-##        sight; no two of a size have niche and form alike           planted: "alike", nobody asks what is taken; "bare", hamlets without a custom
+##        sight; no two of a size have niche and form alike           planted: "alike", nobody asks what is taken; "bare", places without a custom
 ##   PC2  what is said is there: the person lives there and keeps that house, and has that quirk in the talk the game builds; the thing they
 ##        gather at stands on the square, at least four come, and all of them live there; the sight stands in that direction, within reach
 ##   PC3  one sentence, no longer than 340 letters, no brace, in every place another
@@ -80,7 +80,7 @@ func _run() -> void:
 			c.done()
 			await process_frame
 	_ok("PC1", bad.is_empty() and countries > 0, "%d places of %d countries, none alike and none without" % [places, countries], str(bad))
-	_ok("PC1p", caught["alike"] >= many and caught["bare"] > 0, "planted: asked of nobody, %d of the %d countries with more than one place have two alike; %d have a hamlet without a custom" % [caught["alike"], many, caught["bare"]])
+	_ok("PC1p", caught["alike"] >= many and caught["bare"] == countries, "planted: asked of nobody, %d of the %d countries with more than one place have two alike; %d have a place without a custom" % [caught["alike"], many, caught["bare"]])
 	_ok("PC2", untrue.is_empty(), "everything said is there", str(untrue))
 	_ok("PC3", words.is_empty(), "one sentence a place, the longest of %d letters" % longest, str(words))
 	_ok("PC4", turned.is_empty() and caught["forgot"] > 0, "kept, whoever asks first and whatever turns (planted: without the record %d countries change)" % caught["forgot"], str(turned))

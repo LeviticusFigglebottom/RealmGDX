@@ -891,7 +891,7 @@ def validate_characters(d: dict, quirks: set[str], forms: set[str], middles: set
     U02 a custom at a thing no square has, off in no crisis there is, or that needs a thing and names none
     U03 its deed: a prompt without its key, a missing text, an effect that is not one, more than one copper, more fame or friendship than 3
     U04 a quirk of the country's people without words, or words for none
-    U05 a form or a middle a place may have without words
+    U05 a form a place may have without words, or a middle no square has
     U06 a kind of place no stranger is sent to that is none
     U07 a word the code asks for that is missing
     U08 two customs of one name, one hour with one clause, or fewer than five (a near country has up to four places)"""
@@ -912,7 +912,7 @@ def validate_characters(d: dict, quirks: set[str], forms: set[str], middles: set
             out.append(f"U03 {i}")
     out += [f"U04 {q}" for q in sorted(quirks ^ set(d.get("traits", {})))]
     out += [f"U05 form {f}" for f in sorted(forms - {k for k, v in d.get("forms", {}).items() if v})]
-    out += [f"U05 middle {f}" for f in sorted(middles - {k for k, v in d.get("middles", {}).items() if v})]
+    out += [f"U05 middle {k}" for k, v in d.get("middles", {}).items() if not v or k not in middles]
     out += [f"U06 {k}" for k in d.get("sight_not", []) if k not in poi]
     out += [f"U07 {w}" for w in sorted(asked) if not d.get("words", {}).get(w)]
     if len({r.get("id") for r in rows}) != len(rows) or len({r.get("clause") for r in rows}) != len(rows) or len(rows) < 5:
@@ -931,7 +931,7 @@ def validate_quarter_names(d: dict, kinds: set[str], outlying: set[str]) -> list
     prep = {"in", "at", "on", "by", "among", "under", "over", "down", "round", "up", "just", "outside"}
     rows = d.get("clan", []) + d.get("spare", []) + [r for g in ("kinds", "craft", "place") for l in d.get(g, {}).values() for r in l]
     for r in rows:
-        if set(r) != {"name", "in"} or r["in"].split(" ")[0] not in prep or len(r["name"].replace("{clan}", "Ashdown")) > d.get("letters", 0) or d["letters"] > 18:
+        if set(r) != {"name", "in"} or r["in"].split(" ")[0] not in prep or len(r["name"].replace("{clan}", "Ashdown")) > d.get("longest", 0) or d["longest"] > 18:
             out.append(f"V02 {r}")
     out += [f"V03 {k}" for k, l in d.get("asks", {}).items() if k not in kinds or not set(l) <= {"kinds", "clan", "craft", "place"}]
     out += [f"V03 lies {k}" for k, g in d.get("lies", {}).items() if g not in d.get("place", {})]
@@ -944,11 +944,11 @@ def characters_asked() -> tuple:
     """What validate_characters goes by: quirks, forms, middles, pieces of a square, wild places, crises, words the code asks for."""
     rules = json.loads((ROOT / "data/world/settlement_rules.json").read_text(encoding="utf-8"))
     shapes = json.loads((THEME.parent / "lands/village_shapes.json").read_text(encoding="utf-8"))["settlement"]["village_shapes"]["shapes"]
-    pieces = {p[0] for c in list(rules["centres"].values()) + list(shapes.values()) for p in c.get("pieces", [])} | {"village_well", "roadside_well", "market_fountain"}
+    pieces = set(re.findall(r'"([a-z_]+)"', json.dumps([rules, shapes])))      # every thing the planner's rules name
     code = "".join((ROOT / "game/world/townlife" / f).read_text(encoding="utf-8") for f in ("place_character.gd", "parts/town_character.gd"))
     asked = set(re.findall(r'word\("([a-z_]+)"', code)) | {"sentence", "sentence_short", "a", "an"}
     top = json.loads((THEME / "town_life.json").read_text(encoding="utf-8"))
-    return quirk_ids(), set(shapes) | set(rules["patterns"]), set(rules["centres"]), pieces, wild_kinds(), set(top["crisis_order"]), asked
+    return quirk_ids(), set(shapes) | set(rules["patterns"]) | (set(rules["styles"]) - {"doc"}), pieces | {"walls"}, pieces, wild_kinds(), set(top["crisis_order"]), asked
 
 
 def main(argv=None) -> int:

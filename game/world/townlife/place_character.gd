@@ -15,7 +15,7 @@ const SLOTS: Array[String] = ["niche", "form", "landmark", "custom", "trait", "s
 const K_CUSTOM := 0x7B40
 const K_WHO := 0x7B41
 
-## Planted faults (tests): "alike" asks nobody what is taken; "bare" gives a place without an inn no custom.
+## Planted faults (tests): "alike" asks nobody what is taken; "bare" gives no place a custom.
 static var planted := ""
 
 
@@ -69,12 +69,14 @@ static func _look(p: Dictionary, used: Dictionary) -> Dictionary:
 	var tier := String((p["town"] as Dictionary).get("tier", rec.get("tier", "hamlet")))
 	var c := {"tier": tier, "niche": String(rec.get("niche", "")), "form": form_of(rec), "middle": "", "landmark": String(((p["town"] as Dictionary).get("identity", {}) as Dictionary).get("pride", "")),
 		"custom": "", "who": "", "key": "", "house": "", "trait": "", "sight": "", "poi": "", "sight_title": "", "dir": ""}
-	var looks: Dictionary = used["looks"]
-	var key := "%s|%s|%s" % [size_of(tier), c["niche"], c["form"]]
-	if looks.has(key) and planted != "alike":            # the same trade in the same shape: what stands in its middle tells them apart
-		c["middle"] = String(rec.get("centre", ""))
-		key += "|" + String(c["middle"])
-	looks[key] = true
+	# The same trade in the same shape as one before it: something that stands in its middle, and not in the other's, tells them apart.
+	var rivals: Array = (used["looks"] as Dictionary).get_or_add("%s|%s|%s" % [size_of(tier), c["niche"], c["form"]], [])
+	var mine := marks_of(rec)
+	if not rivals.is_empty() and planted != "alike":
+		for m: String in mine:
+			if c["middle"] == "" and not rivals.any(func(o: Array) -> bool: return o.has(m)):
+				c["middle"] = m
+	rivals.append(mine)
 	return c
 
 
@@ -82,14 +84,23 @@ static func size_of(tier: String) -> String:
 	return String((doc().get("sizes", {}) as Dictionary).get(tier, tier))
 
 
-## The shape a village was given, else the pattern it was laid by, where the table has words for it.
+## The shape a village was given, else the net its streets were drawn in, else (a place of the older planner) the pattern it was laid by;
+## "" where the table has no words for it.
 static func form_of(rec: Dictionary) -> String:
-	var forms: Dictionary = doc().get("forms", {})
-	for k: String in ["shape", "pattern"]:
-		var f := String(rec.get(k, ""))
-		if f != "" and forms.has(f):
-			return f
-	return ""
+	var f := String(rec.get("shape", ""))
+	if f == "":
+		f = String(rec.get("net" if String(rec.get("net", "")) != "" else "pattern", ""))
+	return f if (doc().get("forms", {}) as Dictionary).has(f) else ""
+
+
+## What of the table's `middles` this place has, in the table's order: a wall round it, a thing on its square.
+static func marks_of(rec: Dictionary) -> Array:
+	var have := {}
+	for pc: Dictionary in rec.get("centre_pieces", []):
+		have[String(pc["type"])] = true
+	if rec.has("walls") and rec["walls"] != null and not rec["walls"].is_empty():
+		have["walls"] = true
+	return (doc().get("middles", {}) as Dictionary).keys().filter(func(k: String) -> bool: return have.has(k))
 
 
 # ------------------------------------------------------------------ what a journey had
@@ -131,7 +142,7 @@ static func piece(row: Dictionary, rec: Dictionary) -> Dictionary:
 
 
 static func _custom(p: Dictionary, seed_v: int, c: Dictionary, used: Dictionary) -> void:
-	if planted == "bare" and String(p["rec"].get("inn", "")) == "" or planted == "bare" and String(c["tier"]) == "hamlet":
+	if planted == "bare":
 		return
 	var best := ""
 	var most := -1.0

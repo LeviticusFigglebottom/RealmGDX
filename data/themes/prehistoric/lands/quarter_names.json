@@ -2,7 +2,7 @@
  "format": "realm-quarter-names",
  "schema_version": 1,
  "doc": "The names of quarters in this theme's own words: the same shape as the default theme's lands/quarter_names.json, which says what each group is. QuarterNames reads it whole.",
- "letters": 18,
+ "longest": 18,
  "lies": {"bank": "river", "stream": "river", "knoll": "hill", "climb": "hill", "clearing": "wood", "fields": "field", "goose": "field", "through": "road", "street": "road", "round": "green"},
  "asks": {
   "homes": ["place", "clan"],

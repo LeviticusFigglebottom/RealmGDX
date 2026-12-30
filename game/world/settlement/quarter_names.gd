@@ -143,7 +143,7 @@ static func _free(rows: Variant, turn: int, taken: Dictionary, d: Dictionary) ->
 	var list: Array = rows if rows is Array else []
 	for k in list.size():
 		var r: Dictionary = list[(turn + k) % list.size()]
-		if not taken.has(String(r["name"]).to_lower()) and (planted == "long" or String(r["name"]).length() <= int(d.get("letters", 18))):
+		if not taken.has(String(r["name"]).to_lower()) and (planted == "long" or String(r["name"]).length() <= int(d.get("longest", 18))):
 			return {"name": String(r["name"]), "in": String(r["in"])}
 	return {}
 

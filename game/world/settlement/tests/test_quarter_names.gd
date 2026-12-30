@@ -89,14 +89,14 @@ func _table(id: String, theme: String) -> void:
 		if (d["kinds"] as Dictionary).get(k, []).is_empty():
 			bad.append("no name for " + k)
 	for r: Dictionary in _rows(d):
-		if String(r.get("name", "")) == "" or String(r.get("in", "")) == "" or r.size() != 2 or String(r["name"]).format({"clan": "Ash"}).length() > int(d["letters"]):
+		if String(r.get("name", "")) == "" or String(r.get("in", "")) == "" or r.size() != 2 or String(r["name"]).format({"clan": "Ash"}).length() > int(d["longest"]):
 			bad.append(str(r))
 		if not String(r["in"]).split(" ")[0] in ["in", "at", "on", "by", "among", "under", "over", "down", "round", "up", "just", "outside"]:
 			bad.append("no way to say " + str(r))
 	for o: Variant in (d["outlying"] as Dictionary).values():
 		if (o as Array).is_empty() or not (o as Array).all(func(x: String) -> bool: return x.contains("{village}")):
 			bad.append(str(o))
-	_ok(id, bad.is_empty() and int(d["letters"]) <= 18, "the table of %s names every kind, with a phrase to each" % theme, str(bad))
+	_ok(id, bad.is_empty() and int(d["longest"]) <= 18, "the table of %s names every kind, with a phrase to each" % theme, str(bad))
 
 
 func _places(id: String, show: bool) -> void:

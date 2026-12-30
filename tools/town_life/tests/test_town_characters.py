@@ -39,7 +39,7 @@ def test_shipped_is_clean():
     ("U04", lambda d: d["traits"].pop("vain")),
     ("U04", lambda d: d["traits"].update(eats_hats="eats hats")),
     ("U05", lambda d: d["forms"].pop("quay")),
-    ("U05", lambda d: d["middles"].pop("fold")),
+    ("U05", lambda d: d["middles"].update(dragon="with a dragon")),
     ("U06", lambda d: d["sight_not"].append("moon")),
     ("U07", lambda d: d["words"].pop("sight")),
     ("U08", lambda d: d["customs"].append(copy.deepcopy(d["customs"][0]))),
