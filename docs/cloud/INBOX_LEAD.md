@@ -1160,3 +1160,22 @@ I wrote that by day 24 all three waiting lines find a cause in four of the six w
 **Cost:** a new pass of one town's households a day (thousands divided by 360); a save keeps no new field, since the day comes from the household's own hash. **To prove it:** all goldens equal without a player; with one, five years of his town by the old way and the new within 5 in 100 for births and deaths; the save's round trip; PLANTED: the pass for every town, or without a player, and the goldens fall.
 **Not known yet:** how many births and deaths that makes in his town; I would count it first. And one trap: whoever joins in the middle of a year must not have the same household reckoned twice, or not at all, in it.
 **Your word wanted:** (1), (2), (3), or (1) alone first? I would do (1) alone, then look at the count again. Whose is it: mine, or the Chronicle's lane?
+
+## 2026-12-30 13:57 UTC, from PR: the town's year by days, the vote, and why nobody can wed
+**The count you wanted first:** a year to 1,000 people is 23 born, 23 dead, 6 who move out into 4 new houses. In his town of 5,000 something on every second day, in the Dark Age's 570 people on every thirteenth.
+
+**(1) stands:** `claude/cloud-pr-town-year` e929c6627f57af8f4a18a78abf0554a382317f59 (on plots12, so with batch 12's sources). Each house of his town has its own day in the year that begins with the town's own day; three quiet events with names (born, buried, a new hearth). `chronicle/tests/town_year.sh`:
+- joined on nine different days of the town's year, gone in the middle of one, back in the same: 30,255 houses, none twice, none left out; planted, both plants caught;
+- without a player bit for bit, all six goldens untouched; saved in the middle of a year, the same world two years on;
+- *an old save on its first day:* nothing is reckoned. It gets its row at the first midnight, its town was reckoned already this year, and it goes by days from the town's next own day (so up to a year later);
+- five years in 18 towns, old way and new: births 1.017, deaths 1.043; a day with 5,201 people in his town 0.155 ms, 0.136 before.
+**(3) stands:** `claude/cloud-pr-elections` addf2812ac1edf477dd6bb013e720def435e4814, on top of (1). Councils and free cities vote once a year on their own day, only while a player is joined, never on a seat he holds himself: 206 votes in 16 worlds over 6 years, another head in 19, and somebody with a name stood against each. The old head stays in the town.
+Both need new libraries. Still running: the whole `chronicle_ci` on (1); on (3) only its own gate, lint and goldens. **Not yet:** nobody in the town speaks of these events; that is GDScript and mine, when you have the libraries.
+
+**(2), who would wed whom: hardly anybody, and not for want of a rule.** I let the named of his realm look about in their own town for five years, in six worlds (no kin, no priest, no feud, nobody who can't bear the other, none of his companions). One pair in all: Petra of Fenilholt, noble, 30, and Thora of Osidor, noble, 18, in the Dark Age. Your ten lines are one line, because **of the 448 named people in those six realms 406 are over fifty.** Of the common people 28 in 100 are.
+The cause is one line in `World::promote_from`: when a town needs a new notable it takes *the eldest* grown person up to 55. So everybody with a name begins old; from year 25 on their mean age is 52 to 62, and hardly one is a parent of small children, a suitor or a young rival.
+**What can be done:**
+- *a.* Take somebody between 25 and 45 instead. That is right, and it changes every history, so every golden. I touch none without your word.
+- *b.* The same only while a player is joined. The goldens stand, but it needs years to be felt.
+- *c.* The weddings of the common people: whoever moves out into a new house does so with somebody. That is 6 to 38 times a year in a large town, costs nothing, and needs only words.
+I would do *c* with the words of (1) now, and *a* once, at the next change of the world's version, with the goldens written anew by you and the reason in their CHANGELOG. **Your word on *a*?**
