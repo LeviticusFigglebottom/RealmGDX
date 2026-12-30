@@ -1,6 +1,6 @@
-# Result 1229_222413_lead-core_gt6 (part, 2 to come, by GT6)
+# Result 1229_222413_lead-core_gt6 (part, 1 to come, by GT6)
 - branch: claude/cloud-z-r29 @ 6cde8006; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **117 pass, 23 red, 2 to come**; SCRIPT ERROR lines: 18; leak or orphan lines: 26
+- **117 pass, 24 red, 1 to come**; SCRIPT ERROR lines: 18; leak or orphan lines: 26
 
 <!--reds-->
 **Reds, each as it comes** (GT6 may push only to RES pages and its own status page, so they stand here and not in INBOX_Z):
@@ -173,6 +173,7 @@ Row 4, shortcut_clash_lint check (Python): pass, 0 errors.
 | test_town_blessing_live (again) | 6cde8006 | **FAIL** rc=1 | 309 | 5.2 | 0 |
 | test_town_blessing_live (old_build) | 86ae5988 | pass | 283 | 5.1 | 0 |
 | test_town_blessing_live (ten_commits) | fed5ee5c | pass | 287 | 5.1 | 0 |
+| test_town_blessing_live (PROBE2) | 6cde8006 | **FAIL** rc=3 | 183 | 4.8 | 0 |
 
 **test_kin_greets_refused** @ 6cde8006 (rc=1, 372 s)
 ```
@@ -351,4 +352,40 @@ FAIL [FALL] a week under its new lord: remembered still, thought the less of, an
 **test_town_blessing_live (again)** @ 6cde8006 (rc=1, 309 s)
 ```
 FAIL BT3p the temple's prayer is off that day; planted: asked for directly it is refused, no money taken
+```
+
+**test_town_blessing_live (PROBE2)** @ 6cde8006 (rc=3, 183 s)
+```
+... last lines:
+GT6PROBE   after: card false, talk , places { "ok": true, "text": "", "refused": "", "choice": "leave", "poi": "wayshrine", "set": {  }, "leave": true }, toast <null>
+GT6PROBE at 1 of valley:temple: he (88.04537, 4.501078, -14.39926), business (88.0, 4.5, -13.0), prompt [[@interact] Kneel at the wayside shrine] goal <null>
+GT6PROBE   after: card false, talk , places { "ok": true, "text": "", "refused": "", "choice": "leave", "poi": "wayshrine", "set": {  }, "leave": true }, toast <null>
+GT6PROBE at 2 of valley:temple: he (88.04537, 4.501078, -14.39926), business (88.0, 4.5, -13.0), prompt [[@interact] Kneel at the wayside shrine] goal <null>
+GT6PROBE   after: card false, talk , places { "ok": true, "text": "", "refused": "", "choice": "leave", "poi": "wayshrine", "set": {  }, "leave": true }, toast <null>
+GT6PROBE at 3 of valley:temple: he (88.04537, 4.501078, -14.39926), business (88.0, 4.5, -13.0), prompt [[@interact] Kneel at the wayside shrine] goal <null>
+GT6PROBE   after: card false, talk , places { "ok": true, "text": "", "refused": "", "choice": "leave", "poi": "wayshrine", "set": {  }, "leave": true }, toast <null>
+GT6PROBE at 4 of valley:temple: he (88.04537, 4.501078, -14.39926), business (88.0, 4.5, -13.0), prompt [[@interact] Kneel at the wayside shrine] goal <null>
+GT6PROBE   after: card false, talk , places { "ok": true, "text": "", "refused": "", "choice": "leave", "poi": "wayshrine", "set": {  }, "leave": true }, toast <null>
+GT6PROBE at 5 of valley:temple: he (88.04537, 4.501078, -14.39926), business (88.0, 4.5, -13.0), prompt [[@interact] Kneel at the wayside shrine] goal <null>
+GT6PROBE   after: card false, talk , places { "ok": true, "text": "", "refused": "", "choice": "leave", "poi": "wayshrine", "set": {  }, "leave": true }, toast <null>
+GT6PROBE opened false hint [] pressed false forced { "ok": false, "text": "" } purse 250 -> 250 at 15.27 h; card {"body":"The Harvest Home Fair is in 2 days: traders with things seen on no other day, arrows at the butts and wrestling in the ring.\n\n\"Half the shelf went up with the street. I sell what I saved.\"","choices":[{"enabled":true,"hint":"See what is for sale.","id":"buy","text":"Buy"},{"enabled":true,"hint":"Offer your goods.","id":"sell","text":"Sell"},{"enabled":true,"harm":false,"hint":"A game of nerve: win and the keeper knocks a tenth off all day; push too hard and they cool.",
+```
+
+test_town_blessing_live (PROBE2) @ 6cde8006, lines asked for:
+```
+GT6PROBE at 0 of valley:general_shop: he (0.658559, 3.250195, -21.60901), business (0.5, 3.25, -23.0), prompt [[@interact] Shop at Cobb and Daughters] goal <null>
+GT6PROBE   after: card true, talk valley:general_shop, places {  }, toast <null>
+GT6PROBE at 0 of valley:temple: he (88.04537, 4.501078, -14.39926), business (88.0, 4.5, -13.0), prompt [[@interact] Kneel at the wayside shrine] goal <null>
+GT6PROBE   after: card false, talk , places { "ok": true, "text": "", "refused": "", "choice": "leave", "poi": "wayshrine", "set": {  }, "leave": true }, toast <null>
+GT6PROBE at 1 of valley:temple: he (88.04537, 4.501078, -14.39926), business (88.0, 4.5, -13.0), prompt [[@interact] Kneel at the wayside shrine] goal <null>
+GT6PROBE   after: card false, talk , places { "ok": true, "text": "", "refused": "", "choice": "leave", "poi": "wayshrine", "set": {  }, "leave": true }, toast <null>
+GT6PROBE at 2 of valley:temple: he (88.04537, 4.501078, -14.39926), business (88.0, 4.5, -13.0), prompt [[@interact] Kneel at the wayside shrine] goal <null>
+GT6PROBE   after: card false, talk , places { "ok": true, "text": "", "refused": "", "choice": "leave", "poi": "wayshrine", "set": {  }, "leave": true }, toast <null>
+GT6PROBE at 3 of valley:temple: he (88.04537, 4.501078, -14.39926), business (88.0, 4.5, -13.0), prompt [[@interact] Kneel at the wayside shrine] goal <null>
+GT6PROBE   after: card false, talk , places { "ok": true, "text": "", "refused": "", "choice": "leave", "poi": "wayshrine", "set": {  }, "leave": true }, toast <null>
+GT6PROBE at 4 of valley:temple: he (88.04537, 4.501078, -14.39926), business (88.0, 4.5, -13.0), prompt [[@interact] Kneel at the wayside shrine] goal <null>
+GT6PROBE   after: card false, talk , places { "ok": true, "text": "", "refused": "", "choice": "leave", "poi": "wayshrine", "set": {  }, "leave": true }, toast <null>
+GT6PROBE at 5 of valley:temple: he (88.04537, 4.501078, -14.39926), business (88.0, 4.5, -13.0), prompt [[@interact] Kneel at the wayside shrine] goal <null>
+GT6PROBE   after: card false, talk , places { "ok": true, "text": "", "refused": "", "choice": "leave", "poi": "wayshrine", "set": {  }, "leave": true }, toast <null>
+GT6PROBE opened false hint [] pressed false forced { "ok": false, "text": "" } purse 250 -> 250 at 15.27 h; card {"body":"The Harvest Home Fair is in 2 days: traders with things seen on no other day, arrows at the butts and wrestling in the ring.\n\n\"Half the shelf went up with the street. I sell what I saved.\"","choices":[{"enabled":true,"hint":"See what is for sale.","id":"buy","text":"Buy"},{"enabled":true,"hint":"Offer your goods.","id":"sell","text":"Sell"},{"enabled":true,"harm":false,"hint":"A game of nerve: win and the keeper knocks a tenth off all day; push too hard and they cool.","id":"act:haggle","text":"Haggle over the price of salt"},{"enabled":true,"harm":false,"hint":"The shop hears everything that comes up the road.","id":"act:gossip","text":"Lean on the counter and listen"},{"enabled":true,"harm":false,"hint":"Sweep, carry, stack. A few coppers and a better name. Takes an hour.","id":"act:odd_job","text":"Ask for an odd job (an hour's carrying)"},{"enabled":true,"harm":true,"hint":"Easier when the shop is busy. Get caught and the whole town hears.","id":"act:lift","text":"Pocket something from the shelf"},{"enabled":true,"hint":"What is cheap here, and who wants it.","id":"board:trade","text":"What sells where"},{"enabled":false,"hint":"Hard times: Kenric Cobb would part with it cheaply.","id":"own:buy:valley:general_shop","text":"Ask to buy the business (903 coppers)"},{"enabled":true,"hint":"Kenric Cobb keeps the walls, you keep the takings. 4 weeks paid now, then 19 a week out of the till.","id":"own:lease:valley:general_shop","text":"Ask to run it on lease (76 co
 ```
