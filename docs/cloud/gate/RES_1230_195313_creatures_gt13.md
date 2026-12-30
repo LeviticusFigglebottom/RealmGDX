@@ -3,6 +3,9 @@
 - **Taken by GT13, 19:57 UTC: test_creatures, test_every_script_loads, test_creature_model_turns.** What is not named here is free.
 - **0 pass, 1 not, 2 to come**; SCRIPT ERROR lines: 0; runs with leaks or orphans at exit: 1
 
+
+- **test_creatures: one row red, BAKED, 36 of 179 kinds stale** (named uncut above). Known, not new here: earlier runs of the lane had 33, 36, 39 and 43 stale. The other two BAKED rows hold: no number is too long to be read back alike, and one changed number is told. So the check itself works, and the bakes of these 36 want making again (tools/creatures/bake_creatures.gd) before a package is made of this commit. No repeat: it reads files, nothing in it hangs on time.
+
 Still to come: test_every_script_loads, test_creature_model_turns
 
 | suite | commit | verdict | seconds | peak GB | jobs beside | SCRIPT ERROR |
