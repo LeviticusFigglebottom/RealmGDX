@@ -568,8 +568,8 @@ func ground_kind(p: Vector3, on_road := false) -> StringName:
 	_last_surface = s
 	match s:
 		VoxelPalette.Surface.GRASS, VoxelPalette.Surface.LEAF, VoxelPalette.Surface.SOIL:
-			if snow >= ValleyWeRoads.SNOW_FELT:
-				return &"turf"                       # cloud WE: lying snow takes the ring out of a hoof
+			if snow >= ValleyWeRoads.SNOW_FELT or WeatherActs.lies(_session()) in [WeatherActs.LIES_SNOW, WeatherActs.LIES_DAMP]:
+				return &"turf"                       # cloud WE: lying snow and wet earth take the ring out of a hoof
 			return &"dirt" if on_road or s == VoxelPalette.Surface.SOIL else &"turf"
 		VoxelPalette.Surface.STONE, VoxelPalette.Surface.METAL, VoxelPalette.Surface.GLASS, VoxelPalette.Surface.PANE:
 			return &"stone"
@@ -577,6 +577,8 @@ func ground_kind(p: Vector3, on_road := false) -> StringName:
 			return &"wood"
 		VoxelPalette.Surface.SEEP:
 			return &"water"
+		VoxelPalette.Surface.MUD:
+			return &"mud"
 	return &"dirt"
 
 
