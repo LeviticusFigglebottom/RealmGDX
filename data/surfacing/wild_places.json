@@ -617,7 +617,22 @@
   "spice_chest": "a small chest of old spices",
   "two_hairs": "a grey hair and a red one",
   "white_antler": "a white antler",
-  "white_hide": "a white hide"
+  "white_hide": "a white hide",
+  "bell_clapper": "a bell's clapper",
+  "blue_ring": "a thin ring in blue stuff",
+  "bottle_your_turn": "a warm bottle with a slip in it",
+  "brine_lamp_glass": "a small green lamp glass",
+  "captains_ring": "the captain's ring",
+  "first_salt": "a pinch of the first salt",
+  "keepers_lead": "a strip of lead with a hand on it",
+  "keepers_letter": "a keeper's letter",
+  "nine_dry_chips": "a bundle of very dry chips",
+  "pilots_glass": "a dry pilot's glass",
+  "star_splinter": "a cold white splinter",
+  "two_spearheads": "two spearheads rusted into one",
+  "unpaid_bill": "an unpaid bill for an arch",
+  "watch_horn": "a horn of the old watch",
+  "watch_spearhead": "a leaf-bladed spearhead"
  },
  "templates": {
   "shrine": {

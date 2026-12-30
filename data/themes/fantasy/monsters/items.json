@@ -790,7 +790,22 @@
   "spice_chest": {"name": "Small chest of old spices", "desc": "Cloves, cardamom and something brown. It has been dinner time in there for a very long while."},
   "two_hairs": {"name": "Grey hair and a red one", "desc": "Wound round one another by the water. One was a wolf's."},
   "white_antler": {"name": "White antler", "desc": "White all through, like bread. It was left where somebody lay still."},
-  "white_hide": {"name": "White hide", "desc": "Without a mark on it, but one. Nobody will look at it for long."}
+  "white_hide": {"name": "White hide", "desc": "Without a mark on it, but one. Nobody will look at it for long."},
+  "bell_clapper": {"name": "Bell's clapper", "desc": "Iron, as long as your arm, worn flat on two sides. The bell is still down there."},
+  "blue_ring": {"name": "Thin ring in blue stuff", "desc": "\"If you come and I am not there.\" It has not been worn."},
+  "bottle_your_turn": {"name": "Warm bottle with a slip in it", "desc": "\"Your turn now.\" The ink is quite fresh."},
+  "brine_lamp_glass": {"name": "Small green lamp glass", "desc": "It was held up to you out of a salt pan. It fits no lamp that is made up here."},
+  "captains_ring": {"name": "Captain's ring", "desc": "Heavy, with a small ship on it going down with all her flags up. He held on."},
+  "first_salt": {"name": "Pinch of the first salt", "desc": "What it left in your hand. It tastes of the time before there were cooks."},
+  "keepers_lead": {"name": "Strip of lead with a hand on it", "desc": "Drawn round with a nail: the widow's hand, by judgment, for ever. It is smaller than yours."},
+  "keepers_letter": {"name": "Keeper's letter", "desc": "It smells of wax and pond. \"You were very rude today,\" it begins, \"and looked so well.\""},
+  "nine_dry_chips": {"name": "Bundle of very dry chips", "desc": "Nine generations have turned them so that they should not get damp. They catch if one so much as looks at them."},
+  "pilots_glass": {"name": "Dry pilot's glass", "desc": "Brass, in oiled silk. It has lain on the floor of the sea for thirty years and does not know it."},
+  "star_splinter": {"name": "Cold white splinter", "desc": "Too small to be anything. It is a little colder than whatever it lies beside."},
+  "two_spearheads": {"name": "Two spearheads rusted into one", "desc": "Of two makes, point to point. No smith will part them; one offered to, and then would not."},
+  "unpaid_bill": {"name": "Unpaid bill for an arch", "desc": "\"To one ARCH, natural. To making it look like nothing: forty silver.\" A chisel is wrapped in it."},
+  "watch_horn": {"name": "Horn of the old watch", "desc": "Ox horn, with a lip of bronze. Three times, if it is bad. Once, if you only want company."},
+  "watch_spearhead": {"name": "Leaf-bladed spearhead", "desc": "Polished every morning for a war that was over. It has never been used, and it is very sharp."}
  },
  "instance_grammar": {
   "victim_belongings": [
