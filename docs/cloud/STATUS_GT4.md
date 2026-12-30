@@ -664,3 +664,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - heartbeat 2026-12-30 17:17 UTC (running: 1230_165518_worldgen_gt4 test_town_inn_bed seed 2 let 1,1230_165409_dungeons_gt4 test_barrow_road seed 11,1230_162503_worldgen_gt4 test_post_rail; 5 waiting)
 - heartbeat 2026-12-30 17:35 UTC (running: 1230_165409_dungeons_gt4 test_barrow_road seed 11,1230_165518_worldgen_gt4 test_town_inn_bed; 4 waiting)
 - heartbeat 2026-12-30 17:53 UTC (running: 1230_165409_dungeons_gt4 test_barrow_road seed 13,1230_175015_worldgen_gt4 zz_survey first ten,1230_175015_worldgen_gt4 zz_survey last ten; 4 waiting)
+- heartbeat 2026-12-30 18:11 UTC (running: 1230_174647_dungeons_gt4 test_db_bots on b7c48b20,1230_180445_slopes-free6_gt4 test_work_free,1230_180823_worldgen_gt4 zz_survey of four; 7 waiting)
