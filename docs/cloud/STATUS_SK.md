@@ -11,7 +11,7 @@
 
 Nothing is only in a container. No `chronicle/`, no `gdx/`, no schema in any of them. **Nothing here is GPU-verified.**
 
-**Proved for batch 11** (details in the entry below): `test_sk_people_harm` 26/26 and `test_throwing` 36/36 on 557a9ec356 with magic12's work on it. On d972e8f90c, 8729b8354d alone (20:16 UTC): 25/26, with the javelin meeting him at all four distances; the one red is PH17's *planted* throw, which met him there too: on that older base the lens moves less and the old fault does not show at 6 m each time. So on d972e8f90c the row cannot prove the cure, on 557a9ec356 it does.
+**Proved for batch 11** (details in the entry below): `test_sk_people_harm` 26/26 and `test_throwing` 36/36 on 557a9ec356 with magic12's work on it. On d972e8f90c, 8729b8354d alone (20:16 UTC): 25/26, with the javelin meeting him at all four distances; the one red is PH17's *planted* throw, which met him too. It was held 0.48 s that time (0.32 to 0.37 s in the three runs where it went past), so most likely it reached the half second from which the old rule was right already. The row is unsteady by that; the cure's own throws met in both. To mend: give the planted throw up when it was held over 0.4 s, and throw it again.
 
 **Proved for batch 12, on magic12 while it grew** (18:37 to 20:13 UTC; the javelin's rule came last and only the two suites above ran after it): every script loads (3856), people_harm, magic_on_the_fallen, struck_people, street_eyes 10/10, climb 4/4, acts 10/10, acts_keys 11/11, acts_rules 12/12; magic: core 10/10, law 13/13, town 5/5, foes 9/9, foes_keys 21/21, bodies 11/11, bodies_keys 22/22, binding 10/10, binding_rules 11/11, binding_balance 4/4, saves 7/7, knobs 6/6, knobs_live 4/4 (the old red KL3 is cured), temper 6/6, temper_live 7/7, hallowed 5/5; the body: rig 179, ledge 17/17, stairs_walked, step_slopes, climb_out 52. op_lint and skill_trees_lint clean.
 
@@ -19,7 +19,7 @@ Nothing is only in a container. No `chronicle/`, no `gdx/`, no schema in any of 
 - `test_sk_magic_soaked` SO2 on magic12: the test held body against body, and Storm had struck another of the three first; the comparison is mended (866dce3c38), **not run since**.
 - `test_sk_perks_felt`: 7/8 in every run, each red traced to the test: PF2 took a post he walks round for a wall (mended, green on magic12), PF6's skill book was not marked as seeded (mended, green on the trees). **The two mendings together (both are in magic12) have not run.** One real fault was found by it and cured: with the climber's perk, an eave over a low wall kept him from climbing it.
 - `test_sk_magic_lich` ML1: red on its base too (the lock is on level 6). `tools/mod_lint` on 557a9ec356: two monster files without a registry, not mine.
-- Unsteady: `test_near_miss` (also on the untouched base), `test_first_evening_keys` FE7, `test_sk_magic_wilds`.
+- Unsteady: PH17's planted throw (above), `test_near_miss` (also on the untouched base), `test_first_evening_keys` FE7, `test_sk_magic_wilds`.
 
 **Not run on magic12:** magic_wilds, rain, pouch, no_will, house_burns, grit, grit_keys, lore, lore_keys, tree_page, points, book, trees_live, `config_live/test_config_menu_offer`, taken_by_the_watch, z_first_hour; the data gates as a whole.
 
