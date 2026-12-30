@@ -1,6 +1,6 @@
-# Result 1229_222413_lead-core_gt9 (part, 23 to come, by GT9)
+# Result 1229_222413_lead-core_gt9 (part, 24 to come, by GT9)
 - branch: claude/cloud-z-r29 @ 6cde8006; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **13 pass, 2 red, 23 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **13 pass, 3 red, 24 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 **Taken by GT9, 23:07 UTC, part 4 of 6 from its END upwards, rows 880 to 1090 of the whole list (every sixth, 36 suites):** test_dg_cellar_e2e, test_dg_ways_places, test_n_hands_unit, test_n_city_e2e, test_n_village_day, test_n_waking_unit, test_n_fights_e2e, test_n_siege_look_e2e, test_n_roles_count, test_stairs_walked, test_in_the_air, test_n_water_e2e, test_dg_alive_raid_e2e, test_hand_bars, test_n_home_unit, test_n_angling_e2e, test_dg_hamlet_e2e, test_db_trophy, test_db_loot_rules, test_db_bosses_e2e, test_db_boss_duels, test_wide_bodies, test_valley_site_dungeon_mount, test_settlement_doors, test_save_released_formats, test_hardship_imprint, test_hub_bridge_ridden, test_quit_while_loading, test_review_props_travel, test_vault_crypt_walk, test_hamlet_people_names, test_prop_solids, test_w_item_caps, test_w_smith_order_live, test_ws9_census_inn, test_health_and_minute. GT6 has it from the beginning; I name the next rows here before I begin them. Each row as the CI runs it (its own --fixed-fps; a SCRIPT ERROR counts as red, rc=99). A red runs once more alone, then on 86ae59887d. The toolchain is being built since 23:12 UTC; the first games start when it is done. My orders let me push to RES pages and STATUS_GT9 only, not to INBOX_Z: **every red stands here the moment it is known.**
 
@@ -20,6 +20,7 @@
 | test_n_city_e2e | 6cde8006 | pass | 634 | 4.9 | 0 |
 | test_n_village_day | 6cde8006 | pass | 135 | 3.3 | 0 |
 | test_n_waking_unit | 6cde8006 | pass | 64 | 3.3 | 0 |
+| test_n_fights_e2e | 6cde8006 | **CUT at 3001 s** | 3001 | 5.5 | 0 |
 | test_n_roles_count | 6cde8006 | pass | 582 | 3.3 | 0 |
 | test_in_the_air [--fixed-fps 60] | 6cde8006 | pass | 60 | 3.4 | 0 |
 | test_n_home_unit | 6cde8006 | pass | 44 | 3.3 | 0 |
@@ -29,6 +30,23 @@
 | test_hamlet_people_names | 6cde8006 | pass | 64 | 3.2 | 0 |
 | test_db_bosses_e2e (again) | 6cde8006 | **FAIL** rc=1 | 271 | 5.2 | 0 |
 | test_db_bosses_e2e (base 86ae5988) | 86ae5988 | pass | 253 | 5.4 | 0 |
+
+**test_n_fights_e2e** @ 6cde8006 (rc=-9, 3001 s)
+```
+... last lines:
+ValleyWorld arrival: a plant stands at (331.21, 24.98, 67.27); set down beside it at (331.96, 24.98, 67.27)
+ValleyWorld arrival: a plant stands at (331.28, 24.98, 67.28); set down beside it at (332.03, 24.99, 67.28)
+ValleyWorld arrival: a plant stands at (331.34, 24.99, 67.29); set down beside it at (332.09, 24.99, 67.29)
+ValleyWorld arrival: a plant stands at (331.41, 24.99, 67.31); set down beside it at (332.16, 24.99, 67.31)
+    TOAST [2864.2] Some people from Gwynenford are on the road to the pass with all they could carry. Raiders, they say.
+    TOAST [2869.6] Kenric Fenn is on the road to Belorgard with boards from Yruwyn.
+    TOAST [2873.9] Fen & Bog. A clear sky.
+    TOAST [2883.8] Your scouting improves: level 10.
+    TOAST [2889.4] Found: The farmstead
+    TOAST [2895.2] Mixed Forest. A clear sky.
+    TOAST [2907.8] Swallows hunt low over the grass. Rain soon.
+    TOAST [2927.0] Tap, tap, tap, behind you, for longer than so short a name should take.
+```
 
 **test_db_bosses_e2e** @ 6cde8006 (rc=1, 430 s)
 ```
