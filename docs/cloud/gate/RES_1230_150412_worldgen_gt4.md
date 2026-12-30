@@ -2,10 +2,11 @@
 - branch: claude/prod-worldgen-four-try1; run on 3d268baf; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
 - 1 pass, 3 not green; SCRIPT ERROR 0
 
-**Taken by GT4: group A whole, all nine suites. In work.** GT11 and GT12 have parts of B and C.
+**Taken by GT4: group A whole, all nine suites. In work.** Green so far: test_settlement_tiers. GT11 and GT12 have parts of B and C.
 
 - The planner's new line: `design setup with settlements 5555 ms; planner at most 442.5 ms a settlement` / `at most 310 places tried and 568 points looked at a settlement`. Its clock row says little on this box: the same commit swung between 225 and 456 ms alone (RES_1230_132037_worldgen_gt4). The other row of the planner is real: 40 faults, all of one kind, a house of the `quarters` standing on a lane or a road, on every one of the eight seeds.
 - test_settlement_looks prints only the first twelve of its 33; all twelve are an inn that grows a form of house its variant does not go with.
+- **test_settlement_animals, seed 1, two rows.** The list in brackets is what is ASKED (green seed 2 prints one too), not what is missing. By the flocks printed above it, what is missing is all in settlement_hamlet_5 (grain, green a fold): **no sheep and no oxen**; it has cockerel, dog, hens, horses, mule, pig. The inns all have their horses. The other row, settlement_hamlet_4: worst 0.00 m past the fence, so not the fence: one stands in a wall. Seed 2 is green throughout. All lines of seed 1 are at the end.
 
 Every FAIL line uncut, with the indented lines before it:
 
@@ -72,6 +73,49 @@ FAIL 40 places made of quarters over the same seeds: 40 faults in footprints, ro
      design setup with settlements 5555 ms; planner at most 442.5 ms a settlement
      at most 310 places tried and 568 points looked at a settlement
 FAIL the planner costs 442.5 ms a settlement at load (gate 400 ms)
+```
+
+### test_settlement_animals
+```
+FAIL seed 1: the trade and buildings call for their animals (settlement_hamlet_1 inn: horse/mule; settlement_hamlet_2 inn: horse/mule; settlement_hamlet_3 inn: horse/mule; settlement_hamlet_3 grain: oxen; settlement_hamlet_4 inn: horse/mule; settlement_hamlet_5: sheep; settlement_hamlet_5 inn: horse/mule; settlement_hamlet_5 grain: oxen)
+FAIL seed 1: settlement_hamlet_4: after 8 s with a viewer circling, every animal is inside its pen (worst 0.00 m past the fence) and out of the walls
+FAILED (2)
+```
+
+### test_settlement_animals, all lines of seed 1
+```
+PASS seed 1: the region design has 5 settlements
+  seed 1 settlement_hamlet_1 (trade, market, tavern, posting_house, trading_post, roundhouse, blackhouse, blackhouse): cat x1, cockerel x1, dog x1, hen x6, horse x2, mule x1
+  seed 1 settlement_hamlet_2 (iron, forge_yard, tavern, smithy, armourer, roundhouse, blackhouse, blackhouse): cat x1, dog x1, hen x7, horse x2
+  seed 1 settlement_hamlet_3 (grain, green, tavern, watermill, granary, villa, insula, insula): cat x2, cockerel x1, cow x5, dog x1, hen x6, horse x2, mule x1, pig x1
+  seed 1 settlement_hamlet_4 (timber, timber_yard, tavern, sawmill, burrow_long, hat_house, hat_house): cat x1, cockerel x1, dog x1, goat x2, hen x7, horse x2, mule x2, pig x1
+  seed 1 settlement_hamlet_5 (grain, fold, tavern, brewery, barn, burrow_long, burrow): cockerel x1, dog x1, hen x8, horse x2, mule x1, pig x1
+PASS seed 1: every flock comes from a rule of settlement_animals.json whose `when` the settlement meets
+PASS seed 1: settlements of 4 different trades (trade, iron, grain, timber) get different animals
+PASS seed 1: every settlement has animals, at most 24 animals and 8 species each
+FAIL seed 1: the trade and buildings call for their animals (settlement_hamlet_1 inn: horse/mule; settlement_hamlet_2 inn: horse/mule; settlement_hamlet_3 inn: horse/mule; settlement_hamlet_3 grain: oxen; settlement_hamlet_4 inn: horse/mule; settlement_hamlet_5: sheep; settlement_hamlet_5 inn: horse/mule; settlement_hamlet_5 grain: oxen)
+PASS seed 1: the AiDirector mounts SettlementAnimals over every settlement, following the crowd
+PASS seed 1: far viewer: 0 animals, 0 drawn, no nodes
+PASS seed 1: viewer at settlement_hamlet_1 (trade): 12 of 12 planned animals stand, 6 species, 4 crowds drawn (5 drawn animals)
+PASS seed 1: settlement_hamlet_1: after 8 s with a viewer circling, every animal is inside its pen (worst 0.00 m past the fence) and out of the walls
+PASS seed 1: settlement_hamlet_1: every animal stands on world.ground_y_at
+PASS seed 1: viewer at settlement_hamlet_2 (iron): 11 of 11 planned animals stand, 4 species, 4 crowds drawn (11 drawn animals)
+PASS seed 1: settlement_hamlet_2: after 8 s with a viewer circling, every animal is inside its pen (worst 0.00 m past the fence) and out of the walls
+PASS seed 1: settlement_hamlet_2: every animal stands on world.ground_y_at
+PASS seed 1: viewer at settlement_hamlet_3 (grain): 19 of 19 planned animals stand, 8 species, 6 crowds drawn (16 drawn animals)
+PASS seed 1: settlement_hamlet_3: after 8 s with a viewer circling, every animal is inside its pen (worst 0.00 m past the fence) and out of the walls
+PASS seed 1: settlement_hamlet_3: every animal stands on world.ground_y_at
+PASS seed 1: viewer at settlement_hamlet_4 (timber): 17 of 17 planned animals stand, 8 species, 8 crowds drawn (14 drawn animals)
+FAIL seed 1: settlement_hamlet_4: after 8 s with a viewer circling, every animal is inside its pen (worst 0.00 m past the fence) and out of the walls
+PASS seed 1: settlement_hamlet_4: every animal stands on world.ground_y_at
+PASS seed 1: viewer at settlement_hamlet_5 (grain): 14 of 14 planned animals stand, 6 species, 6 crowds drawn (14 drawn animals)
+PASS seed 1: settlement_hamlet_5: after 8 s with a viewer circling, every animal is inside its pen (worst 0.00 m past the fence) and out of the walls
+PASS seed 1: settlement_hamlet_5: every animal stands on world.ground_y_at
+PASS seed 1: draw calls of the animals at most 8 (cap 8 species x 2 settlements)
+  seed 1: slowest steady tick of the director with the crowd and animals 77.42 ms
+PASS seed 1: same seed, same flocks and the same 12 animals in the same places after 3 s
+PASS seed 1: a viewer in each of 5 settlements (own lod, no crowd): 5 live, at most 2 with animals (cap 2), 23 animals (cap 48), 8 crowds drawn (cap 16); a tick with only the animals 3.81 ms mean, 83.72 ms slowest (waking a settlement's animals 105.4 ms)
+PASS seed 1: the viewer leaves: 0 animals, no nodes left
 ```
 
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
