@@ -1,8 +1,8 @@
-# Result 1230_150412_worldgen_gt12 (part, 2 to come, by GT12, 16:15 UTC)
+# Result 1230_150412_worldgen_gt12 (part, 2 to come, by GT12, 16:22 UTC)
 - branch: claude/prod-worldgen-four-try1 @ 3d268baf0a; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly, with their own --fixed-fps
-- **2 pass, 2 not, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **2 pass, 3 not, 2 to come**; SCRIPT ERROR lines: 1; leak or orphan lines: 2
 
-**GT12 holds: test_region_places, test_we_water_unit.again.** What is not named here or below is free.
+**GT12 holds: test_region_places.again, test_we_water_unit.again.** What is not named here or below is free.
 
 **Skipped at the lane's word (1230_154109_worldgen):** test_place_signs and test_player_words, not begun here. They run on f32e8a6fbc.
 
@@ -12,9 +12,26 @@
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | beside at start |
 |---|---|---|---|---|---|---|
 | test_place_ground | 3d268baf | pass | 531 | 3.2 | 0 | 2 |
+| test_region_places | 3d268baf | **FAIL** rc=1 | 317 | 6.9 | 1 | 1 |
 | test_town_duties | 3d268baf | **FAIL** rc=1 | 310 | 3.2 | 0 | 1 |
 | test_town_pride | 3d268baf | pass | 165 | 3.1 | 0 | 2 |
 | test_we_water_unit | 3d268baf | **FAIL** rc=1 | 219 | 3.9 | 0 | 1 |
+
+**test_region_places** @ 3d268baf (rc=1, 317 s)
+```
+     plan settlements [216172782113783809, 216172782113783820, 216172782113783831, 216172782113783829, 216172782113783821, 216172782113783842, 216172782113783830, 216172782113783822, 216172782113783840, 216172782113783811, 216172782113783824, 216172782113783831, 216172782113783829, 216172782113783829, 216172782113783829, 216172782113783821, 216172782113783821, 216172782113783842, 216172782113783842, 216172782113783822, 216172782113783822, 216172782113783822, 216172782113783811, 216172782113783811, 216172782113783824] ["Draidor", "Fenunmere", "Evilmund", "Belofell", "Wilowyn", "Galormar", "Varuford", "Ulorford", "Lorithas", "Belildor", "Gwynuwyn", "Evilmund", "Belofell", "Belofell", "Belofell", "Wilowyn", "Wilowyn", "Galormar", "Galormar", "Ulorford", "Ulorford", "Ulorford", "Belildor", "Belildor", "Gwynuwyn"]; roster [216172782113783809, 216172782113783820, 216172782113783831, 216172782113783829, 216172782113783821, 216172782113783842, 216172782113783830, 216172782113783822, 216172782113783840, 216172782113783811, 216172782113783824]
+FAIL P1 the session's hamlets are the plan's 25 settlements, in its order, by plan id
+     plan settlements [216172782113783809, 216172782113783820, 216172782113783831, 216172782113783829, 216172782113783821, 216172782113783842, 216172782113783830, 216172782113783822, 216172782113783840, 216172782113783811, 216172782113783824, 216172782113783831, 216172782113783829, 216172782113783829, 216172782113783829, 216172782113783821, 216172782113783821, 216172782113783842, 216172782113783842, 216172782113783822, 216172782113783822, 216172782113783822, 216172782113783811, 216172782113783811, 216172782113783824] ["Draidor", "Fenunmere", "Evilmund", "Belofell", "Wilowyn", "Galormar", "Varuford", "Ulorford", "Lorithas", "Belildor", "Gwynuwyn", "Evilmund", "Belofell", "Belofell", "Belofell", "Wilowyn", "Wilowyn", "Galormar", "Galormar", "Ulorford", "Ulorford", "Ulorford", "Belildor", "Belildor", "Gwynuwyn"]; roster [216172782113783809, 216172782113783820, 216172782113783831, 216172782113783829, 216172782113783821, 216172782113783842, 216172782113783830, 216172782113783822, 216172782113783840, 216172782113783811, 216172782113783824]
+FAIL P1 the world's places are all of them ([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 2, 3, 3, 3, 4, 4, 5, 5, 7, 7, 7, 9, 9, 10])
+     hamlet_9: at (1040.0, 93.75014, -2220.0), containing 9, active 216172782113783811, name 'Belildor', district 'Belildor'
+     hamlet_10: at (2280.0, 103.5001, -1780.0), containing 10, active 216172782113783824, name 'Gwynuwyn', district 'Gwynuwyn'
+          at: _region_on (res://world/region/tests/test_region_places.gd:162)
+          GDScript backtrace (most recent call first):
+              [0] _region_on (res://world/region/tests/test_region_places.gd:162)
+              [1] _frames (res://world/region/tests/test_region_places.gd:52)
+     region off: landscape 493c4a3f3115d889e3ddc079c468649f0c3ddac0dd0b717ec8ca00469b6d1349, hamlet d8c60d74a012e0cff49f8563689d3826cb207f14ab1367df6865d2f87982ffc0, map 2a463901078fd1dcb6b0435a6dcca1c73497cc08dab7edeaea573de0e1ed7d58
+REGION PLACES: FAILED (52 passed, 2 failed)
+```
 
 **test_town_duties** @ 3d268baf (rc=1, 310 s)
 ```
