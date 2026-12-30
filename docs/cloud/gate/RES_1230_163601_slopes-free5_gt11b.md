@@ -1,6 +1,6 @@
-# Result 1230_163601_slopes-free5_gt11b (part, 4 to come, 17:24 UTC, by GT11's second session)
+# Result 1230_163601_slopes-free5_gt11b (part, 4 to come, 17:26 UTC, by GT11's second session)
 - branch: claude/prod-slopes-falls @ d2952a25bf; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **1 pass, 1 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **1 pass, 2 not**; SCRIPT ERROR lines, all runs: 0
 
 Taken by GT11b, 16:36 UTC: the suites named here; what nobody has named is free.
 
@@ -10,6 +10,7 @@ Still to come: test_falls_footing, test_plant_bodies, test_slip_out, test_work_f
 |---|---|---|---|---|---|---|---|
 | test_ledge | d2952a25bf | pass | 78 | 3.3 | 0 | 0 | 2 |
 | test_falls_footing | d2952a25bf | RED | 732 | 5.0 | 0 | 1 | 2 |
+| test_plant_bodies | d2952a25bf | RED | 663 | 3.1 | 0 | 0 | 2 |
 
 ### test_falls_footing, run 1: RED (exit 1)
 ```
@@ -25,4 +26,16 @@ ok   FF3 2310 places on the rock itself; planted, its body gone: 0
 test_falls_footing: 1 FAILED
 WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).
    at: cleanup (core/object/object.cpp:2609)
+```
+
+### test_plant_bodies, run 1: RED (exit 1)
+```
+FAIL PB1 no body reaches more than 0.15 m past what is drawn solid: ["serac 0.15", "serac_tall 0.22"]
+FAIL PB6 of 192 walks at them none ends held fast: ["hoodoo from side 0"] (only with a jump: [])
+PLANT BODIES FAIL, 2 fails
+--- last lines
+ok   PB7 of 96 walks at a prickly pear, each turned another way, 0 end held fast
+ok   PB7 planted: without the finer margin 5 do
+ok   PB6 planted: one shut in is seen to be held (-1)
+PLANT BODIES FAIL, 2 fails
 ```
