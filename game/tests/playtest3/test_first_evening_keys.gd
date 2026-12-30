@@ -81,12 +81,16 @@ func _face(to: Vector3) -> void:
 	pc.cam_pitch = 0.0
 
 
-## Down at the middle of one who lies there, as a player looks at whom he means.
-func _look_down(whom: RigActor) -> void:
+## Down at the middle of `body`, who lies there.
+func _look_down(body: RigActor) -> void:
 	var pc := inn.get(&"pc") as PlayerController
-	var to := RigActor._middle_of(whom) - pc.actor.global_position
-	pc.cam_yaw = atan2(-to.x, -to.z)
-	pc.cam_pitch = atan2(to.y - 1.6, Vector2(to.x, to.z).length())
+	var at := body.global_position
+	for hb: Hurtbox in body._hurt_areas():
+		if hb.zone == &"torso":
+			at = hb.centre()
+	_face(at)
+	var eye := pc.actor.global_position + Vector3.UP * 1.5
+	pc.cam_pitch = -atan2(eye.y - at.y, maxf(Vector2(at.x - eye.x, at.z - eye.z).length(), 0.2))
 
 
 ## The free floor nearest to his own side, `stop` from `at`: no table or bench in the body, none between the two.
@@ -916,7 +920,7 @@ func _killing() -> void:
 		if man.global_position.distance_to(pc.actor.global_position) > 1.6:
 			await _walk(man.global_position, 1.2)
 		_face(man.global_position)
-		if bool(man.call(&"is_down")):            # while another fights him a cut is for who lies there only when he looks down at them (RigActor.pick_fallen)
+		if bool(man.call(&"is_down")):    # with others at him a cut is for one who lies there only when he looks down at them
 			_look_down(man as RigActor)
 		var id0 := pc.actor.fsm.swing_id
 		await _click()

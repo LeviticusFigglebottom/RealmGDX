@@ -103,6 +103,22 @@ func _before(a: ValleyResidents.Agent, m := 1.25) -> void:
 	await _physics(2)
 
 
+## Before one who runs: where they will be when the blade comes down, not where they were when he lifted it.
+func _in_their_way(a: ValleyResidents.Agent) -> void:
+	var was := a.pos
+	await _physics(6)
+	var went := Vector3(a.pos.x - was.x, 0.0, a.pos.z - was.z)
+	if went.length() < 0.1:
+		await _before(a)
+		return
+	LJ.stand(v, a.pos + went.normalized() * (went.length() * 3.0 + 1.0), a.pos)
+	LJ.face(v, a.pos)
+	if v.player_ctrl != null:
+		v.player_ctrl.cam_yaw = v.player_actor.face_yaw + PI
+		v.player_ctrl.cam_pitch = 0.0
+	await _physics(1)
+
+
 func _blow(each := Callable()) -> void:
 	v.player_actor.vitals.stamina = v.player_actor.vitals.max_stamina
 	Input.action_press(&"attack")
@@ -489,7 +505,7 @@ func _beg() -> void:
 		for _i in 8:                     # they run faster than he turns: a cut at their back may miss
 			if bool(tf.row_of(d.key).get("begs", false)):
 				break
-			await _before(d)
+			await _in_their_way(d)
 			await _blow()
 			var hit: Dictionary = tf.row_of(d.key)
 			if not hit.is_empty():

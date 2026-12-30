@@ -335,9 +335,18 @@ func _after() -> void:
 	ok("TD5", not body.is_empty() and a.phase == ValleyResidents.PH_INDOORS and (a.rig == null or not a.rig.visible), "one body, and no figure of theirs in the town", a.phase)
 	if body.is_empty():
 		return
-	await _let_be()                  # while somebody is at his heels the key is the fight's; while the watch's page is open it is the page's
+	for _i in 40:                    # whoever is at his heels has given up first: while they are, the key is the fight's and the prompt says nothing
+		var chase: Array = tf.rows.values().filter(func(r: Dictionary) -> bool: return bool(r["f"]["aggro"]))
+		tf._blow_at = -1000.0        # (and the watch with its warrant finds no fight to step into)
+		if chase.is_empty():
+			break
+		for r: Dictionary in chase:
+			r["last_at"] = -1000.0
+		await _physics(10)
 	var at: Vector3 = body["pos"]
+	await _answered()                # the watch has come with the warrant by now, on a slow box: its page holds the keys, and what is asked here is the body
 	await _beside_the_box(body)
+	await _answered()
 	var said := v.interact_prompt()
 	_who_has_the_key("over the body")
 	var had := v.session.surfaces.coin_of(0)
