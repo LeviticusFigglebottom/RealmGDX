@@ -577,3 +577,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - heartbeat 2026-12-30 00:46 UTC (running: 1229_222413_lead-core_gt4 row 224: test_w_day_enough_live,1229_222413_lead-core_gt4 row 302: test_near_things; 116 waiting)
 - heartbeat 2026-12-30 01:04 UTC (running: 1229_222413_lead-core_gt4 row 308: test_db_riddle_reach,1229_222413_lead-core_gt4 row 422: test_life_betrayal,1229_222413_lead-core_gt4 row 518: test_fix_defeat; 113 waiting)
 - heartbeat 2026-12-30 01:22 UTC (running: 1229_222413_lead-core_gt4 row 308: test_db_riddle_reach,1229_222413_lead-core_gt4 row 374: test_horse_river,1229_222413_lead-core_gt4 row 1064: test_n_city_day; 99 waiting)
+- 2026-12-30 01:29 UTC, FOR THE LEAD, Z and PEOPLE: core row 512 test_w_watch_comes on 6cde8006, NEW: after a theft in plain sight the watch no longer comes for him (12 s on 86ae59887d, never in 150 s here, twice). The cause is being looked for, see RES_1229_222413_lead-core_gt4.
