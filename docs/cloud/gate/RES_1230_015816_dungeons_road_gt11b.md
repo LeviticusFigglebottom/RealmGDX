@@ -1,6 +1,6 @@
 # Result 1230_015816_dungeons_road_gt11b (part, 8 to come, 03:08 UTC, by GT11's second session)
 - branch: claude/prod-dungeons-r29 @ 974f45ac39; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **4 pass, 1 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **4 pass, 2 not**; SCRIPT ERROR lines, all runs: 0
 
 taken whole, together with 1230_001214_dungeons_r29 (6347eecd) and 1230_002523_dungeons_r29 (1b989dd7): both commits are in this one. test_site_level_ahead and test_valley_site_dungeon_mount were green today on 22b47333, but native code has changed since: run. From 03:01 UTC the tree stands on e21c6f22 (1230_025916_dungeons_made), which holds all of these; the commit column says where each row ran. test_site_composer is in that answer.
 
@@ -13,6 +13,7 @@ Still to come: test_barrow_road, test_db_bosses_e2e, test_db_posts, test_last_pr
 | test_db_posts | 974f45ac39 | killed (memory?) | 130 | 4.0 | 0 | 0 | 1 |
 | test_last_procession | e21c6f222a | pass | 52 | 3.7 | 0 | 0 | 2 |
 | test_site_late_ways | e21c6f222a | pass | 135 | 4.8 | 0 | 0 | 2 |
+| test_site_puzzles | e21c6f222a | RED | 195 | 3.3 | 0 | 0 | 2 |
 
 ### test_db_posts, run 1: killed (memory?) (exit -9)
 ```
@@ -22,6 +23,16 @@ Still to come: test_barrow_road, test_db_bosses_e2e, test_db_posts, test_last_pr
   [PASS] PO3 every one of 586 priced rooms holds a meant thing -- []
   [PASS] PO3 no site passes the caps of loot -- []
   [PASS] PO3 planted: rooms without a price are drawn as before, and 861 of them hold none
+```
+
+### test_site_puzzles, run 1: RED (exit 1)
+```
+[FAIL] [S3] every family appears -- missing ["bearers_fires"]
+--- last lines
+  [PASS] [F12] planted: two linked rings, one of them moved alone, are rejected (167 of the throws would be so) -- ["NO_LOGIC_WAY:t_dials"]
+  sample: The ancestors' niches | grade 2 | room L1R01 | clue in L1R00: An inscription: 'Seorric, child of Eachann, laid beside the one who bore them.' | clue in L1R00: An inscription: 'Ciaread, child of Somhairle, laid beside the one who bore them.' | clue in L1R00: An inscription: 'Eachann, child 
+  [PASS] [T1] the riddles' own runtime under 90 s -- 48850 ms, beside 95374 ms for the plans
+=== 26 passed, 1 failed ===
 ```
 
 test_db_posts, run 1: no verdict on the suite. The kernel killed it for memory because I imported a tree beside it; the run alone counts.
