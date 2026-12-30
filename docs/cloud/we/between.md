@@ -6,14 +6,28 @@ Branch `claude/cloud-we-between`, on `cloud-z-b11` 9c3435618a. The lead's order 
 Six journeys on foot and six on horseback between two places, W held, the weather set by hand and held. For each minute of play: who is met (30 m), what is seen (beasts 60 m, places 140 m), heard, told, asked. "Seen" is by distance, not by sight: it counts too much rather than too little.
 **What "an hour of his day" is:** an hour of his clock is 75 s of play, and the ways between two hamlets are 0.8 to 1.1 km, two minutes in the saddle and five to six on foot. So each journey is one whole way, however long it takes, and the minutes are minutes of play.
 
-(The table follows when all twelve are in.)
+| How | Sky | Seed, way | Length | People met | Told | Asked | Over 2 min with nothing to answer | Why the road's director set nobody down (checks) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| foot | clear | 5, hamlet_1 to hamlet_2 | 807 m, 288 s | 15 | 12 | 4 | 158 s | {"ahead": 9, "words": 32} |
+| foot | rain | 11, hamlet_1 to hamlet_3 | 843 m, 332 s | 8 | 17 | 3 | 318 s |  |
+| foot | fog | 5, hamlet_2 to hub | 1054 m, 385 s | 23 | 19 | 11 | none |  |
+| foot | frost | 11, hamlet_1 to hamlet_2 | 955 m, 420 s (not there yet) | 19 | 13 | 7 | 123 s, 225 s |  |
+| foot | storm | 5, hamlet_1 to hamlet_3 | 1132 m, 420 s (not there yet) | 20 | 17 | 6 | 170 s | {"ahead": 12, "words": 42} |
+| foot | night | 11, hamlet_1 to hub | 1116 m, 400 s | 21 | 18 | 4 | 318 s | {"ahead": 23, "quiet": 15, "words": 28} |
+| horse | clear | 5, hamlet_1 to hamlet_2 | 834 m, 88 s | 13 | 9 | 3 | none |  |
+| horse | rain | 11, hamlet_1 to hamlet_3 | 872 m, 93 s | 6 | 15 | 1 | none |  |
+| horse | fog | 5, hamlet_2 to hub | 1046 m, 118 s | 20 | 15 | 4 | none |  |
+| horse | frost | 11, hamlet_1 to hamlet_2 | 995 m, 105 s | 15 | 9 | 10 | none |  |
+| horse | storm | 5, hamlet_1 to hamlet_3 | 1448 m, 151 s | 24 | 11 | 6 | none |  |
+| horse | night | 11, hamlet_1 to hub | 1119 m, 112 s | 20 | 17 | 5 | none |  |
 
-First findings, from five journeys (fair, rain and fog ridden, rain on foot):
-- **It is not empty.** No minute without somebody or something new. In a minute in the saddle he passes six to ten people.
-- **There is hardly anything to answer.** In the rain on foot nothing asked for him from second 13 to second 331, five minutes and a quarter.
-- **Why** (counted on the stormy walk, 54 checks of the road's director): 42 times somebody's words had only just gone (it waits 110 s after any words, and on a road with 17 things told in seven minutes that is nearly always), 12 times a town was less than 380 m ahead. It never once came to a roll. Before I had counted I held the towns for the main cause; that was wrong.
-- **No road meeting stood on any of the journeys finished so far.**
-- **And the weather changes nothing in what happens,** only in who shelters and what he is told.
+**No stretch of two minutes with nothing at all, and no road meeting on any of the twelve.** Half a page:
+- **The road is not empty, it is mute.** He passes 8 to 24 people a way and is told 9 to 19 things, and hardly any of it wants an answer. "Asked" counts every prompt, "Talk to" and "Read the signpost" too.
+- **The emptiest: rain on foot (seed 11), over five minutes; the night on foot (seed 11), over five; frost on foot (seed 11), nearly four at one go; the storm on foot (seed 5), nearly three.** All on foot: in the saddle a way is over in two minutes and nothing falls out of it.
+- **Why** (counted on the last three walks only, the driver could not count before): mostly somebody's words had only just gone (the director waits 110 s after any), then a town less than 380 m ahead, then its own quiet of 210 s. In 12 km it never came to a roll that set somebody down. Before I had counted I held the towns for the main cause; that was wrong.
+- **The weather changes who shelters and what he is told, and nothing of what happens.**
+- **Of the 15 kinds of life beside the road he met four:** camp, a traveller's rest, field work, a shepherd (and traces). More than half of those stood without anybody at them.
+- "People met" is within 30 m whether he sees them or not. The driver prints at most seven of a class a minute, so a rare kind may be missing here.
 
 ## What is built (WIP)
 Rows in `data/surfacing/road_weather.json` for the road's own director (`WildEncounters`), offered by `game/scenes/valley/we/valley_way_meets.gd` when sky, ground and spot allow; rules in `game/world/wild/road_weather.gd`.
