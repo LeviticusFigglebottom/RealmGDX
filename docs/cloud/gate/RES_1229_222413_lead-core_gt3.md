@@ -1,7 +1,7 @@
-# Result 1229_222413_lead-core_gt3 (part, 3 to come, 04:55 UTC, by GT3)
+# Result 1229_222413_lead-core_gt3 (part, 2 to come, 04:59 UTC, by GT3)
 - branch: claude/cloud-z-r29 @ 6cde80064; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, at most 3 other jobs beside
 
-**Still GT3's, running or waiting: test_story_anchor_reach, test_story_play_past_2, test_wild_country_places.** Whoever takes one of these: name it in your RES file, and it leaves this list.
+**Still GT3's, running or waiting: test_story_anchor_reach, test_story_play_past_2.** Whoever takes one of these: name it in your RES file, and it leaves this list.
 
 **Part 1 of 6: 167 of 183 rows run, 154 green, 13 to look at.** 6cde80064, core profile, each row as the CI runs it (its own --fixed-fps, a SCRIPT ERROR counts as red). Not run yet: 16.
 
@@ -31,7 +31,7 @@ Of the old ones these are seen by a player: test_inn_town (nobody in the inn say
 - **Given over:** to GT10 test_stop_and_ask_tithe, test_envoys, test_war_march, test_life_births_deaths, test_life_law, test_life_friends (test_sk_magic_foes was in its fifth minute here and ends here); to GT13 the 13 it names in its file (04:12 UTC). None was begun here.
 - **Taken back from GT13, 04:49 UTC, as GT3 is free again: test_wild_country_places, test_story_anchor_reach, test_story_play_past_2, test_w_table_live.** test_war_march and test_stop_and_ask_tithe are done by GT10.
 
-162 pass, 26 not; SCRIPT ERROR lines 8; leaks at exit: test_ai_round_three, test_ai_round_three.again, test_ai_round_three.on_86ae5988, test_border_walk_2, test_bout_and_guard.on_86ae5988, test_days_pass, test_door_parking, test_free_goal, test_leaving_asks, test_n_weave_e2e, test_pad_reach_all_screens, test_pad_reach_all_screens.again, test_pad_reach_all_screens.on_86ae5988, test_shot_as_drawn, test_sk_magic_foes, test_sk_magic_seat.on_86ae5988, test_sk_traces_country, test_valley_mounts, test_valley_player_words.on_86ae5988, test_w_court_live.on_86ae5988, test_w_road_days_live, test_war_preset_bound, test_war_preset_bound.on_86ae5988, test_waystone_stones, test_we_open_sky_journey, test_wild_encounters_journey, test_world_furnished_inn, test_world_key_receivers_below, test_world_key_receivers_below.again, test_world_key_receivers_below.lines_again, test_world_key_receivers_below.on_86ae5988
+162 pass, 27 not; SCRIPT ERROR lines 8; leaks at exit: test_ai_round_three, test_ai_round_three.again, test_ai_round_three.on_86ae5988, test_border_walk_2, test_bout_and_guard.on_86ae5988, test_days_pass, test_door_parking, test_free_goal, test_leaving_asks, test_n_weave_e2e, test_pad_reach_all_screens, test_pad_reach_all_screens.again, test_pad_reach_all_screens.on_86ae5988, test_shot_as_drawn, test_sk_magic_foes, test_sk_magic_seat.on_86ae5988, test_sk_traces_country, test_valley_mounts, test_valley_player_words.on_86ae5988, test_w_court_live.on_86ae5988, test_w_road_days_live, test_war_preset_bound, test_war_preset_bound.on_86ae5988, test_waystone_stones, test_we_open_sky_journey, test_wild_country_places, test_wild_encounters_journey, test_world_furnished_inn, test_world_key_receivers_below, test_world_key_receivers_below.again, test_world_key_receivers_below.lines_again, test_world_key_receivers_below.on_86ae5988
 
 | suite | verdict | seconds | peak GB | jobs beside at start |
 |---|---|---|---|---|
@@ -209,6 +209,7 @@ Of the old ones these are seen by a player: test_inn_town (nobody in the inn say
 | test_we_sickness_journey | PASS | 268 | 4.7 | 1 |
 | test_we_water_unit | PASS | 119 | 3.9 | 2 |
 | test_weather_lands | PASS | 52 | 3.0 | 2 |
+| test_wild_country_places | **red** | 690 | 5.1 | 1 |
 | test_wild_encounters_journey | PASS | 291 | 4.5 | 1 |
 | test_wild_nests | PASS | 39 | 3.0 | 2 |
 | test_wild_scenic_lands | PASS | 126 | 3.2 | 2 |
@@ -366,6 +367,13 @@ FAIL [BOUND] the card says before the start that no war can be declared  (A Grea
 test_war_preset_bound.on_86ae5988:
 ```
 FAIL [BOUND] the card says before the start that no war can be declared  (A Great Crown / The Holy See of Rosilias, under Wynn of Elamund / 6 towns, 1,675 people, 1,194 in the treasury. / Your strongest neighbour, the Chiefdom of Evaford, can call out 120 men to your 120. A war between you could go either way.)
+```
+
+test_wild_country_places:
+```
+FAIL WC5 the farmstead: its prompt, its card, a button changes something  [{ "prompt": "", "target": "places:wc:farmstead:474_180", "card": "card:The farmstead", "pressed": "help(ok) ", "changed": ["purse 130 -> 135"], "text": "Hard, honest work. You are paid 5 copper and offered a seat by the fire.", "dist": 8.2, "at": "(476.0, 27.0, 172.0)", "id": "wc:farmstead:474_180" }]
+FAIL WC6 a nature set piece (cairn): prompt, E, card, a button changes something  [{ "prompt": "", "target": "places:nat:cairn:419835", "card": "card:The cairn", "pressed": "add(ok) ", "changed": ["boons {  } -> { \"careful_step\": 1996 }"], "text": "Your stone sits well. Whoever comes after you in the snow will count one more. (Careful step: mud and snow hold you half as much.)", "kind": "cairn",
+PASS WC7 no SCRIPT ERROR on the walk; walked by keys (no teleport); never fell through the world  [errors 0 [] | how { "keys": 80, "step": 4, "tp": 0, "code": 0 } | FallNet respawns 0]
 ```
 
 test_world_key_receivers_below:
