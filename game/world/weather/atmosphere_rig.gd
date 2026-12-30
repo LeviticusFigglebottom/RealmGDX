@@ -79,6 +79,14 @@ var _tint_to: Array = []
 var _tint_t := 0.0
 var _tint_s := 0.0
 var _tint_acc := 0.0
+## A turn of the weather he lives through (`turn_fade_s` on the snapshot; ValleyFront): the light, the sky and the fog go over from what
+## showed to the new weather's, and what falls comes thicker by degrees. 0: at once, as before.
+var _turn_from: Array = []
+var _turn_t := 0.0
+var _turn_s := 0.0
+var _turn_acc := 0.0
+var _turn_cov := Vector2.ZERO          # the cloud cover's shadow on the land, from and to
+var _air_shown: Array = []             # what the last light was made of, in the order of _apply_lighting's blend
 var _yaw_override_deg: float = NAN
 var _apply_globals: bool = true
 
@@ -122,6 +130,35 @@ func _process(delta: float) -> void:
 	advance_clock(delta)
 	if _tint_s > 0.0:
 		_step_tint_fade(delta)
+	if _turn_s > 0.0:
+		_step_turn_fade(delta)
+
+
+## One step of a turn of the weather, as often as the tints' own.
+func _step_turn_fade(delta: float) -> void:
+	_turn_t += delta
+	_turn_acc += delta
+	var k := turn_share()
+	if _turn_acc < TINT_STEP_S and k < 1.0:
+		return
+	_turn_acc = 0.0
+	_relight()
+	_thicken(k)
+	if _apply_globals:
+		RenderingServer.global_shader_parameter_set(&"cloud_coverage", lerpf(_turn_cov.x, _turn_cov.y, k))
+	if k >= 1.0:
+		_turn_s = 0.0
+
+
+## How far a turn of the weather has gone over, 0..1 (1: it is over).
+func turn_share() -> float:
+	return smoothstep(0.0, 1.0, clampf(_turn_t / _turn_s, 0.0, 1.0)) if _turn_s > 0.0 else 1.0
+
+
+func _thicken(k: float) -> void:
+	for mmi: MultiMeshInstance3D in [_rain_mmi, _snow_mmi, _sand_mmi, _mist_mmi]:
+		if mmi != null and is_instance_valid(mmi) and mmi.multimesh != null:
+			mmi.multimesh.visible_instance_count = -1 if k >= 1.0 else ceili(float(mmi.multimesh.instance_count) * k)
 
 
 ## One step of a biome air crossfade (see `tint_fade_s`): the tints and fog move along a smoothstep.
@@ -467,6 +504,18 @@ func apply_snapshot(snapshot: Dictionary, opts: Dictionary = {}) -> Dictionary:
 	var sky_tint_hex := String(snapshot.get("sky_tint", "#9cc8ee"))
 	var light_tint_hex := String(snapshot.get("light_tint", "#fff2d8"))
 
+	var cov_to := clampf(float(cloud_bps) / 10000.0, 0.0, 1.0)
+	var turn_s := float(snapshot.get("turn_fade_s", 0.0))
+	if turn_s > 0.0 and _has_weather and w_state != _w_state and not is_sub and not _is_sub and not _air_shown.is_empty():
+		_turn_cov = Vector2(lerpf(_turn_cov.x, _turn_cov.y, turn_share()), cov_to)
+		_turn_from = _air_shown.duplicate()       # from what shows now (mid-turn included)
+		_turn_t = 0.0
+		_turn_s = turn_s
+		_turn_acc = 0.0
+	elif turn_s <= 0.0 or is_sub:
+		_turn_s = 0.0
+	if _turn_s <= 0.0:
+		_turn_cov = Vector2(cov_to, cov_to)
 	_w_state = w_state
 	_season = season
 	_vis_m = clampi(int(snapshot.get("visibility_m", 800)), 12, 800)
@@ -501,7 +550,7 @@ func apply_snapshot(snapshot: Dictionary, opts: Dictionary = {}) -> Dictionary:
 	var az_rad := deg_to_rad(float(wind_az))
 	var wind_dir := Vector2(-sin(az_rad), cos(az_rad)).normalized()
 	var wind_str := clampf(float(wind_dkts) / 110.0, 0.12, 2.8)
-	var cloud_cov := clampf(float(cloud_bps) / 10000.0, 0.0, 1.0)
+	var cloud_cov := lerpf(_turn_cov.x, _turn_cov.y, turn_share())
 	Engine.set_meta(&"wind_strength", wind_str)      # what turns with the wind reads it there (PoiBodyStand)
 	if _apply_globals:
 		RenderingServer.global_shader_parameter_set(&"wind", Vector4(wind_dir.x, wind_dir.y, wind_str, float(day_i % 64) * 1.7 + float(hour) * 0.45))
@@ -519,6 +568,8 @@ func apply_snapshot(snapshot: Dictionary, opts: Dictionary = {}) -> Dictionary:
 	var phase_seed: int = int(opts.get("phase_seed", day_i * 24 + hour))
 	var dens_scale: float = clampf(float(opts.get("precip_density_scale", 1.0)), 0.0, 2.5)
 	var counts := _rebuild_precip_cues(w_state, season, precip_bps, wind_dir, wind_str, is_sub, center, radius, height, shelter_aabb, exclude_pos, exclude_rad, w_seed, phase_seed, dens_scale)
+	if _turn_s > 0.0:
+		_thicken(turn_share())
 
 	# The first fifteen keys keep their original order; `_write_clock_telemetry` fills the lighting ones and
 	# appends the clock ones.
@@ -535,7 +586,7 @@ func apply_snapshot(snapshot: Dictionary, opts: Dictionary = {}) -> Dictionary:
 		"volumetric_fog_density": 0.0,
 		"sky_top_hex": "",
 		"sky_horizon_hex": "",
-		"cloud_coverage": snappedf(cloud_cov, 0.01),
+		"cloud_coverage": snappedf(cov_to, 0.01),
 		"precip_counts": counts,
 		"subterranean": is_sub,
 	}
@@ -969,9 +1020,48 @@ func _apply_lighting(hour_f: float) -> void:
 				sky_top = sky_top.lerp(Color(minf(up.r, 1.0), minf(up.g, 1.0), minf(up.b, 1.0)).linear_to_srgb(), hides)
 				thick = hides
 
-		# Only touch the sky material when a value moved: every change re-renders the sky's radiance.
 		var sky_curve := 0.24 if (w_state == "clear" or w_state == "heatwave") else lerpf(0.32, 0.9, thick)
 		var sun_angle_max := 16.0 if w_state == "fog" else lerpf(8.0, 50.0, smoothstep(0.0, 1.0, golden_t))
+		# A turn of the weather he lives through goes over by degrees.
+		if not fog_on:
+			fog_dens = 0.0
+		if not vfog_on:
+			vfog_dens = 0.0
+		var air: Array = [sky_top, sky_hor, gnd_bot, sun_col, sun_energy, fill_col, fill_energy, amb_energy, exposure, glow_int, glow_bloom, fog_col, fog_dens, fog_sky_aff,
+			fog_scatter, fog_aerial, vfog_dens, vfog_albedo, vfog_emiss, vfog_aniso, sky_night_val, star_t, sky_curve, sun_angle_max, sun_elev_deg]
+		if _turn_s > 0.0 and _turn_from.size() == air.size():
+			var k := turn_share()
+			for i in air.size():
+				air[i] = (_turn_from[i] as Color).lerp(air[i] as Color, k) if air[i] is Color else lerpf(float(_turn_from[i]), float(air[i]), k)
+			sky_top = air[0]
+			sky_hor = air[1]
+			gnd_bot = air[2]
+			sun_col = air[3]
+			sun_energy = air[4]
+			fill_col = air[5]
+			fill_energy = air[6]
+			amb_energy = air[7]
+			exposure = air[8]
+			glow_int = air[9]
+			glow_bloom = air[10]
+			fog_col = air[11]
+			fog_dens = air[12]
+			fog_sky_aff = air[13]
+			fog_scatter = air[14]
+			fog_aerial = air[15]
+			vfog_dens = air[16]
+			vfog_albedo = air[17]
+			vfog_emiss = air[18]
+			vfog_aniso = air[19]
+			sky_night_val = air[20]
+			star_t = air[21]
+			sky_curve = air[22]
+			sun_angle_max = air[23]
+			sun_elev_deg = air[24]
+			fog_on = fog_on or fog_dens > 0.0
+			vfog_on = vfog_on or vfog_dens > 0.0001
+		_air_shown = air
+		# Only touch the sky material when a value moved: every change re-renders the sky's radiance.
 		var cover := Color(1.0, 1.0, 1.0, snappedf(star_t, 0.02))
 		if sky_mat.sky_cover_modulate != cover:
 			sky_mat.sky_cover_modulate = cover
