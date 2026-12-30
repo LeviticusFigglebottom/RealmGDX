@@ -1,10 +1,10 @@
-# Result 1230_084930_weapons-port6b_gt9 (part, 1 to come, by GT9)
+# Result 1230_084930_weapons-port6b_gt9 (complete, by GT9)
 - branch: claude/prod-weapons-port-1229 @ a5859c32; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **6 pass, 4 red, 1 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
+- **6 pass, 4 red, 0 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 2
 
 1 name(s) not on the branch, not run.
 
-**Taken by GT9, 08:50 UTC: test_big_foe_camera, test_brace, test_db_boss_answers, test_db_boss_duels, test_db_bosses_unit, test_quarter, test_throwing, test_under_fire, test_ws8b_species_hooks.** What is not named here is free.
+**Taken by GT9, 08:50 UTC: test_big_foe_camera, test_brace, test_db_boss_answers, test_db_bosses_unit, test_quarter, test_throwing, test_under_fire, test_ws8b_species_hooks.** What is not named here is free.
 
 - **test_big_foe_camera: still 53 of 58 red, the same count as on 9bdfbfca** (GT12, twice, 1230_030317), so nothing since has moved it. 51 are BC1, one BC3, one BC5 ("he is gone: 0.00, then 0.00, turn 0.00"). What fails is nearly always the same: the foe's left hand (`weapon_l`) in his `rear` and `rear2` poses is hidden from the lens at 0.6 to 1.0 m. Such figures 53 times over speak for one cause, the new rear poses or the lens itself, and not for 53. The suite is not on cloud-z-r29, so there is no base to compare with.
   - BC3 is the test's: it holds a shoulder of 0.00000000000032 against 0.0. `is_equal_approx` ends it.
@@ -15,6 +15,9 @@ test_valley_under_fire runs on your newer de995b3856 instead (1230_091105_weapon
   - 26 % is what his heavy blow takes in the first phase. Whether that blow comes along with the gaze or right behind it I have not traced.
   - His guard holds it at least (0 % health, 50 % wind).
   - 1119 s beside other games; the suite is not on cloud-z-r29, no base.
+
+- **test_db_boss_duels DD4, 14 of 15:** cult_hierophant against the one who parries, won in 13 s where 15 is the least: the same as on 9bdfbfca (GT12, twice), so no chance. On 6cde8006 the suite was green here (1196 s, 29 December). GT13 runs it on the join a73f4df054 for you (1230_092134). His rows: here `| cult_hierophant | serpent_cult | 2 | won 13 s, 66% left, 0 used | won 26 s, 77% left, 0 used | won 17 s, 53% left, 0 used | 3/3 | gaze | ward adds dark | 1 | fell 7 s, boss 54% |`; on 6cde8006 `| cult_hierophant | serpent_cult | 2 | won 19 s, 100% left, 0 used | won 39 s, 58% left, 0 used | won 21 s, 51% left, 0 used | 3/3 | heavy sweep | ward adds dark | 1 | fell 9 s, boss 54% |`.
+- **In all: 6 of 9 green.** Red: test_big_foe_camera (new test, 53 rows), test_db_bosses_unit BU12 (the row is behind your change), test_db_boss_answers BA2 (the lich's gaze), test_db_boss_duels DD4.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
