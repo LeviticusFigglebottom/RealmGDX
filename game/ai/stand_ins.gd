@@ -219,6 +219,7 @@ func _draw_person(id: String, w: Dictionary, dt: float, pp: Vector3) -> void:
 	w["owed"] = float(w.get("owed", 0.0)) + dt
 	if not rig.visible or (d > POSE_FAR_M and _tick % 3 != 0):
 		return
+	(w["anim"] as RigAnimator).heading = float(w["yaw"])
 	var pose: Dictionary = (w["anim"] as RigAnimator).evaluate(float(w["owed"]))
 	w["owed"] = 0.0
 	if w["look"] != null:

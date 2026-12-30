@@ -1376,6 +1376,91 @@ func set_pose_at(pose: Dictionary, dist_m: float) -> void:
 	set_pose(pose, dist_m > FAR_M)
 
 
+## Who carries a spear about his day (AiProps "spear": the watch, patrols, travellers) has it upright beside him, the butt over the ground,
+## whatever else his pose says: with an arm that merely hung it lay level at his hip, its point through whoever stood next to him.
+## A fighter's own weapon is no prop: his stance has it (RigStances polearm).
+static var spears_stand := true            # a planted fault (test_spear_stands)
+static var _spear_arm := {}
+var _spear: Node3D = null
+
+
+func _spear_stands(pose: Dictionary) -> void:
+	if pose.has(&"root_rot") or pose.has(&"gear_ik"):
+		return                                  # (he falls, or both his hands are at some work)
+	if _spear_arm.is_empty():
+		var hold_r := (RigStances.stance_spec(&"polearm", &"rest")["r"] as Dictionary).duplicate()
+		hold_r["fist"] = (hold_r["fist"] as Vector3) + Vector3(0.0, 1.5, 0.0)       # (it is a shorter shaft than a halberd's)
+		_spear_arm = RigPoseKit.pose({r = hold_r})
+	for b: StringName in _spear_arm:
+		var v: Vector3 = _spear_arm[b]
+		pose[b] = v / 16.0 if String(b).begins_with("shoulder_") else v * (PI / 180.0)
+
+
+## His fist hangs as low as he is tall and dips as he walks: the shaft goes up through it until its butt is clear of the ground, and stays.
+func _spear_clears() -> void:
+	var mi := _spear.get_node_or_null("Mesh") as MeshInstance3D
+	if mi == null or not mi.is_inside_tree() or absf(_spear.global_basis.y.normalized().y) < 0.9:
+		return
+	var box := mi.mesh.get_aabb()
+	var foot := box.get_center()
+	foot.z = box.position.z
+	var under := SPEAR_OVER_M - (global_transform.affine_inverse() * (mi.global_transform * foot)).y
+	if under > 0.0 and under < 0.6:
+		mi.position.y += under
+
+
+const SPEAR_OVER_M := 0.03
+
+
+## Each foot from where the stance has it back round the body's own upright by `by` (radians: right, left) and up by `lift` (metres): it
+## stands where it stood while he turns over it (RigAnimator._turn_round). The knee points half way between him and his foot.
+func _feet_stay(by: Vector3, lift: Vector3) -> void:
+	var hips := (bones[&"hips"] as Node3D).transform
+	for i in 2:
+		var a: float = by[i]
+		if absf(a) < 0.001 and lift[i] <= 0.0:
+			continue
+		var sd := "_r" if i == 0 else "_l"
+		var up := bones[StringName("upper_leg" + sd)] as Node3D
+		var lo := bones[StringName("lower_leg" + sd)] as Node3D
+		var ft := bones[StringName("foot" + sd)] as Node3D
+		var g_up := hips * up.transform
+		var g_lo := g_up * lo.transform
+		var g_ft := g_lo * ft.transform
+		var hip := g_up.origin
+		var thigh := g_lo.origin - hip
+		var shin := g_ft.origin - g_lo.origin
+		var l1 := thigh.length()
+		var l2 := shin.length()
+		var n := (g_ft.origin - hip).normalized()
+		var bow := thigh - n * thigh.dot(n)
+		if bow.length_squared() < 1e-6:
+			bow = Vector3.BACK - n * n.z
+		bow = bow.normalized()
+		var most := (l1 + l2) * 0.998
+		var to := Basis(Vector3.UP, a) * g_ft.origin + Vector3(0.0, lift[i], 0.0) - hip
+		var flat := Vector2(to.x, to.z).limit_length(most * 0.94)
+		to = Vector3(flat.x, maxf(to.y, -sqrt(most * most - flat.length_squared())), flat.y)      # (too far for him: up onto the toe)
+		var d := maxf(to.length(), 0.05)
+		var n2 := to / d
+		var bow2 := Basis(Vector3.UP, a * 0.5) * bow
+		bow2 = (bow2 - n2 * bow2.dot(n2)).normalized()
+		var ca := clampf((l1 * l1 + d * d - l2 * l2) / (2.0 * l1 * d), -1.0, 1.0)
+		var thigh2 := (n2 * ca + bow2 * sqrt(1.0 - ca * ca)) * l1
+		var side := bow.cross(n).normalized()
+		var side2 := bow2.cross(n2).normalized()
+		var b_up := _leg_frame(side2, thigh2) * _leg_frame(side, thigh).transposed() * g_up.basis
+		var b_lo := _leg_frame(side2, to - thigh2) * _leg_frame(side, shin).transposed() * g_lo.basis
+		up.basis = hips.basis.inverse() * b_up
+		lo.basis = b_up.inverse() * b_lo
+		ft.basis = b_lo.inverse() * (Basis(Vector3.UP, a) * g_ft.basis)
+
+
+static func _leg_frame(side: Vector3, along: Vector3) -> Basis:
+	var y := -along.normalized()
+	return Basis(side, y, side.cross(y))
+
+
 func set_pose(pose: Dictionary, far := false) -> void:
 	if Engine.is_in_physics_frame() and _tick_posed != Engine.get_physics_frames() and not _bone_list.is_empty() and TickSmooth.smooths(get_parent()):
 		if _fb != null:
@@ -1386,12 +1471,16 @@ func set_pose(pose: Dictionary, far := false) -> void:
 				_tick_was[i] = _bone_list[i].transform
 			_tick_was[_bone_list.size()] = _body.transform
 		_tick_posed = Engine.get_physics_frames()
+	if _spear != null and is_instance_valid(_spear) and spears_stand:
+		_spear_stands(pose)
 	if _fb != null:
 		_fb.call(&"pose", pose, far, step_room)
 	else:
 		_pose_script(pose, far)
 	if far:
 		return
+	if pose.has(&"foot_turn"):
+		_feet_stay(pose[&"foot_turn"], pose.get(&"foot_lift", Vector3.ZERO))
 	_hands_due = true
 	# A pose that carries gear_ik decides what the hands do with the gear; without it nothing changes.
 	reins = pose.has(&"reins")
@@ -1408,6 +1497,8 @@ func set_pose(pose: Dictionary, far := false) -> void:
 		_in_gear_ik = true
 		_gear_ik(pose[&"gear_ik"])
 		_in_gear_ik = false
+	if _spear != null and is_instance_valid(_spear) and spears_stand and not pose.has(&"root_rot"):
+		_spear_clears()
 	_sling_step()
 	_swing_hung()
 	_arm_off_hilt()
@@ -2570,6 +2661,8 @@ func hold(socket: StringName, item: Node3D) -> void:
 	for c in _slot_items(socket):
 		c.get_parent().remove_child(c)
 		c.queue_free()
+	if socket == &"weapon_r":
+		_spear = item if item != null and item.has_meta(&"stands") else null
 	if item:
 		var mount: StringName = item.get_meta(&"gear_mount", socket)
 		if not sockets.has(mount):

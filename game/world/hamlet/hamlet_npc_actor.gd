@@ -297,6 +297,7 @@ func _step_kinematic(dt: float) -> void:
 	anim.crouch = false
 	anim.sit = sitting
 	anim.yaw_rate = 0.0
+	anim.heading = rotation.y
 	anim.aim_pitch = 0.0
 	anim.move_bank_rad = 0.0
 	anim.torso_lead_rad = 0.0
