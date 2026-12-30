@@ -80,13 +80,23 @@ func steps() -> Array[Vector3]:
 
 ## The rail and the judge's stone: on free ground before the scaffold, well apart, and off the place's own spot.
 func _ground_places() -> void:
-	for tight: bool in [true, false]:
+	for wishes: int in [2, 1, 0]:                        # room and level ground; level ground; what there is
 		for what: String in ["rail", "seat"]:
 			for q: Array in GROUND:
 				var p := at(float(q[0]), float(q[1]))
-				if _where.has(what) or flat(p, spot()) < 2.2 or _where.has("rail") and flat(p, _where["rail"]) < 4.0 or absf(_right().dot(p - _deck)) < CLEAR and _back().dot(p - _deck) > -5.2 or tight and not _roomy(p):
+				if _where.has(what) or flat(p, spot()) < 2.2 or _where.has("rail") and flat(p, _where["rail"]) < 4.0 or absf(_right().dot(p - _deck)) < CLEAR and _back().dot(p - _deck) > -5.2 or wishes >= 1 and not _level(p) or wishes == 2 and not _roomy(p):
 					continue
 				_where[what] = p
+
+
+## Level with the scaffold's floor, and so the way from there to the steps: on uneven land there are dips beside it he does not climb out of.
+func _level(p: Vector3) -> bool:
+	var to := _deck - _back() * 4.4 - p
+	for t: float in [0.0, 0.2, 0.4, 0.6, 0.8, 1.0]:
+		var q := p + to * t
+		if absf(foot(Vector3(q.x, floor_y, q.z)).y - floor_y) > LEVEL_M:
+			return false
+	return true
 
 
 ## Room for himself and behind him, and not where one reads the sentence: he must get in between that post and the rail.
@@ -95,9 +105,6 @@ func _roomy(p: Vector3) -> bool:
 	if not h.is_empty() and flat(p, h["pos"]) < 3.0:
 		return false
 	var to := Vector3(_deck.x - p.x, 0.0, _deck.z - p.z).normalized()
-	for m: float in [0.0, 1.0, 1.9]:                     # level with the scaffold's floor: on uneven land there are dips beside it he cannot climb out of
-		if absf(foot(p - to * m).y - floor_y) > LEVEL_M:
-			return false
 	return _free(p) and _free(foot(p - to)) and _free(foot(p - to * 1.9))
 
 
