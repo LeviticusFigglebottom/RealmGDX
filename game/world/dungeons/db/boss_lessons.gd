@@ -6,6 +6,8 @@ extends RefCounted
 ##            The journal's hints: "none" shows none, "light" only until the first right answer.
 ##   lesson   once in a journey, when the blow has fallen, the whole sentence ("The troll raises both fists ... No guard will hold that."), as a
 ##            line that may wait; and it stands in the journal under the lord's name (SiteReadings).
+##   mark     the arc over his head that fills while he gathers his blow says nearly the same: it comes and goes by the same rule, so that in the
+##            end the body alone tells it (DungeonBestiary.mark_shown). A blow too quick for words still has it until it is learnt.
 ## Kept by player in SiteDungeonSave `boss_strokes`: "<lord>/<stroke>|told", "|answer" (told with the answer that
 ## was read of him somewhere: said once more when that is learnt later), "|right1", "|right2".
 
@@ -85,7 +87,12 @@ static func told(save: SiteDungeonSave, slot: int, k: String, what := "told") ->
 	return save != null and save.site_ids().any(func(sid: String) -> bool: return save.boss_strokes(slot, sid).has("%s|%s" % [k, what]))
 
 
+## "full", "light" or "none" (which the quests call "off").
 static func hints(session: Object) -> String:
+	return "none" if _hints(session) == "off" else _hints(session)
+
+
+static func _hints(session: Object) -> String:
 	if session == null:
 		return "full"
 	var ov := _JourneyKnobs.overrides_of(session)
@@ -141,10 +148,17 @@ func begins(st: String, read: String, slot: int, feint := false) -> void:
 		near = charge or far <= (14.0 if read == "turn" else float(rec.radius) + float(rec.reach_m) + float(rec.get("blow_reach_add_m", 0.0)) + NEAR_M), over = -1.0, res = "", feint = feint}
 	var session := live._session()
 	var words := short(live.card, st, read, bool(rec.get("guard_break_blow", false)), can_guard(a)) if not planted_long else sentence(live.card, st, read, false)
-	if shown(hints(session), rights(live._save(), slot, key(live.card, st))) and (planted_long or readable(words, s)):
+	var needs := shown(hints(session), rights(live._save(), slot, key(live.card, st)))
+	rec["mark_off"] = -1 if needs else slot
+	if needs and (planted_long or readable(words, s)):
 		live._say_tell(words)
 	else:
 		live._unsay_tell()
+
+
+## A new wind-up, before it is known for a stroke with a lesson: its mark is only the hints' affair.
+func unlearnt(rec: Dictionary, slot: int) -> void:
+	rec["mark_off"] = -1 if shown(hints(live._session()), 0) else slot
 
 
 func _blow(ev: Dictionary) -> void:

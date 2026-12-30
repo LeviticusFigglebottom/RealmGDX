@@ -6115,8 +6115,9 @@ func _tick_combat_feedback(dt: float) -> void:
 				continue
 			var id := String(row["id"])
 			winding[id] = true
-			combat_feedback_vfx.set_telegraph(id, feet, float(row.get("windup_frac", 0.0)), bool(row.get("heavy", false)),
-				float(row.get("height", 1.7)), row.get("node", null) as Node3D)
+			if DungeonBestiary.mark_shown(row):
+				combat_feedback_vfx.set_telegraph(id, feet, float(row.get("windup_frac", 0.0)), bool(row.get("heavy", false)),
+					float(row.get("height", 1.7)), row.get("node", null) as Node3D)
 			# One audio tell at the start of each windup (P3: CombatFeelHooks plays it, by the attack's weight).
 			if not _telegraph_cued.has(id):
 				CombatSysLiveBridge.telegraph(combat_sys, local_slot, row)

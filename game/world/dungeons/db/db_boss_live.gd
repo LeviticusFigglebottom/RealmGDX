@@ -489,6 +489,7 @@ func step() -> void:
 		_shape(rec, w)
 		rec["turns_s"] = float(w.turns_s)      # a false stroke is one from the start: its sign shows (0: it is what it seems)
 		rec["blow_yaw"] = float(rec.yaw)
+		lessons.unlearnt(rec, striker)
 		if String(w.stroke) != "":
 			_tell_stroke(String(w.stroke), String(w.read), striker)
 		if String(w.sig) != "":

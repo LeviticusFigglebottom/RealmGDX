@@ -6,6 +6,7 @@ extends "res://world/dungeons/db/tests/test_db_lord_event.gd"
 ##   TS4  each can be read while it stands: about 15 letters a second, 0.8 s at least; TS5 planted, the whole sentence as the sign, as it was
 ##   TS6  whoever steps out of a stroke rightly has its sign no more (light hints: once); planted: he has it for ever
 ##   TS7  the whole sentence of a stroke is said once in the journey, after its blow
+##   TS9  the arc over his head goes as the words do: there until the stroke is learnt, gone after it; with no hints neither word nor arc
 ##   TS8  the few words stand under the foe's name
 ##   TS3  planted, a notice like any other: one comes late, or stands after its blow, or never comes
 ## godot --headless --path game --script res://tests/ui/test_troll_signs.gd   (exit = failures)
@@ -15,6 +16,7 @@ const FIGHT_S := 150.0
 
 var hud: ValleyHUD
 var said: Array[String] = []      # every line of the last fight
+var arcs := {}                     # {stroke: [wind-ups with the arc, without it]} of the last fight
 var parts := 0              # the part of his fight the last one came to
 
 
@@ -68,14 +70,24 @@ func _learns() -> void:
 		var over: Array = by.keys().filter(func(st: String) -> bool: return int(by[st]) > most + 1)      # (one more: a blow he was too far from, or was struck by)
 		var learnt: Array = save.site_ids().map(func(sid: String) -> Array: return save.boss_strokes(0, sid)).filter(func(a: Array) -> bool: return not a.is_empty())
 		print("  hints %s; signs by stroke %s; %s" % [BossLessons.hints(vs), by, learnt])
+		print("  arcs [with, without] %s" % arcs)
 		if planted:
+			_ok(arcs.values().all(func(a: Array) -> bool: return a[1] == 0), "TS9 planted: the arc is there for ever", str(arcs))
 			_ok(not over.is_empty(), "TS6 planted: he is told for ever", str(by))
 		else:
+			_ok(by.keys().all(func(st: String) -> bool: return arcs[st][0] >= 1 and arcs[st][0] <= most + 1 and arcs[st][1] >= 1), "TS9 the arc is there until the stroke is learnt, and then no more", str(arcs))
 			_ok(not by.is_empty() and over.is_empty() and str(learnt).contains("|right1"), "TS6 a stroke he has answered is not told any more", str(by))
 			var twice: Array = said.filter(func(l: String) -> bool: return said.count(l) > 1 and l.contains("Get clear"))
 			var lessons: Array = said.filter(func(l: String) -> bool: return by.keys().any(func(st: String) -> bool: return l.begins_with(DbBossBook.line(DbBossBook.card(plan), "tells/%s" % st))))
 			_ok(twice.is_empty() and lessons.size() == by.size(), "TS7 the whole sentence of each, once", str(said))
 	BossLessons.planted_always = false
+	for sid: String in save.site_ids():
+		(save.slots.get(0, {}) as Dictionary).erase(sid)
+	var was := BossLessons.hints(vs)
+	vs.quest_director.apply_knobs({"quests.journal_hints": "none"})
+	var none := _fight(true, 20.0).filter(func(s: Dictionary) -> bool: return bool(s.blow))
+	_ok(BossLessons.hints(vs) == "none" and none.is_empty() and not arcs.is_empty() and arcs.values().all(func(a: Array) -> bool: return a[0] == 0), "TS9 with no hints neither word nor arc", "%s %s" % [none, arcs])
+	vs.quest_director.apply_knobs({"quests.journal_hints": was})
 
 
 ## [{text, at, lands, blow (of a wind-up, not of a roof), seen, last, ends}]: every sign of one fight, in seconds of the fight.
@@ -95,6 +107,8 @@ func _fight(evades := false, secs := FIGHT_S) -> Array[Dictionary]:
 			"stroke": String(bl.boss_rec().get("stroke", "")), "seen": INF, "last": -INF, "ends": INF}))
 	bl.best.notice_back.connect(func(l: String, waiting_only: bool) -> void: hud.drop_toast(l, waiting_only))
 	said.clear()
+	arcs.clear()
+	var wound := [-1.0]
 	bl.said.connect(func(l: String) -> void: said.append(l))
 	_tick(bl, secs, func() -> bool:
 		var rec := bl.boss_rec()
@@ -103,6 +117,14 @@ func _fight(evades := false, secs := FIGHT_S) -> Array[Dictionary]:
 		t[0] = float(t[0]) + DT
 		var now := float(t[0])
 		var step := int(now / DT)
+		if float(rec.hold_t) > 0.0 and float(rec.windup_at) != float(wound[0]):
+			for row: Dictionary in bl.best.get_lock_on_candidates(0, false):
+				if String(row.id) == bl.boss_id and DungeonBestiary.telegraph_shown(row):
+					wound[0] = float(rec.windup_at)
+					var st := String(rec.get("stroke", ""))
+					if not arcs.has(st):
+						arcs[st] = [0, 0]
+					arcs[st][0 if DungeonBestiary.mark_shown(row) else 1] += 1
 		var gap := (bl.best.cell_to_world(rec.cell as Vector3) - hero.global_position) * Vector3(1, 0, 1)
 		if evades:                                              # he steps out of every blow just before it falls, and strikes nobody
 			var hold := float(rec.hold_t)
