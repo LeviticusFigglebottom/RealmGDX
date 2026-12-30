@@ -15,6 +15,25 @@
   - made_undermining_2: level 0, room L0R07, 62 of 64: two short.
   - Against 9f2ddb4d (1230_133024): there both made_bearers_fire had L1R03 at 94 of 96 and a link nobody can reach (K02 at (445, 24, 94)); all of that is gone. made_bearers_fire_1 is right now; NEW is the 36 of 64 of made_bearers_fire_2 in L1R02. The 62 of made_undermining_2 stands as it did.
 
+- **test_db_bosses_e2e: 11 of 12, red BE5, KNOWN and not this commit's.** The line of the find is cut because four notices wait already (`valley_hud.gd` `_toast_waits`, proved in RES_1229_222413_lead-core_gt9). INTERFACE's cure 0e7cd518c5 is not in this branch.
+- **test_site_late_ways: 10 of 11, red LW1; preset_check: faults=4.** Two of the four are one shut door in `last_procession`: `walk: ["L1 DOOR_BLOCKED_W:L1E08:L1R07:1", "L1 DOOR_BLOCKED_H:L1E08:L1R07:18"]`, and LW1's line says `walk false`. GT7 found the same. The other two are the tight fight rooms above (L1R02 36 of 64, L0R07 62 of 64). `last_procession` is ok in plan, play, space, shortcut and view.
+- **test_db_bosses_unit, test_last_procession_live, test_db_lord_sluice (9 of 9), test_db_lord_roost (11 of 11), test_slain_stay_down (15 of 15): green.**
+- **test_barrow_road, seeds 11 to 13, one run each: roads cleared 3 of 9 with the old bots (b1495e93), 2 of 9 with the new (3cd6d29b).** Cell: lord / deaths of the bot / of these by the lord / blows taken. All 18 BOT_ROW lines stand whole below.
+
+| seed | skill | b1495e93, old bots | 3cd6d29b, new bots |
+|---|---|---|---|
+| 11 | steady | reached, 4 / 4 / 98 | **slain**, 0 / 0 / 44 |
+| 11 | careful | reached, 5 / 4 / 110 | reached, 5 / 3 / 98 |
+| 11 | novice | not reached, 5 / 0 / 41 | reached, 5 / 1 / 67 |
+| 12 | steady | **slain**, 0 / 0 / 38 | **slain**, 0 / 0 / 36 |
+| 12 | careful | reached, 5 / 4 / 101 | reached, 5 / 4 / 100 |
+| 12 | novice | not reached, 5 / 0 / 46 | not reached, 5 / 0 / 51 |
+| 13 | steady | **slain**, 0 / 0 / 84 | reached, 4 / 4 / 156 |
+| 13 | careful | **slain**, 2 / 1 / 80 | reached, 5 / 4 / 116 |
+| 13 | novice | reached, 5 / 1 / 70 | reached, 5 / 1 / 59 |
+
+  With one run a cell this does not show that the new bots are better or worse: seed 11 steady turned one way, seed 13 steady and careful the other.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_db_lord_ship | b1495e93 | pass | 150 | 4.4 | 0 |
