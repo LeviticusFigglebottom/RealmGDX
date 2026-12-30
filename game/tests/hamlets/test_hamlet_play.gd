@@ -12,7 +12,7 @@ extends SceneTree
 ##   HP7  a week after somebody has a word for him; whoever has gone away is not met
 ##   HP8  the neighbour hamlet, which he rode through and let be, has come to its own end
 ##   HP9  0 SCRIPT ERROR
-## godot --headless --path game --script res://tests/hamlets/test_hamlet_play.gd [-- seed=5]     (about 15 min; keep 6 GB free)
+## godot --headless --path game --script res://tests/hamlets/test_hamlet_play.gd [-- seed=5] [trade=trade]     (about 15 min; keep 6 GB free)
 
 const HL := preload("res://tests/hamlets/hamlet_play_lib.gd")
 
@@ -59,6 +59,9 @@ func _run() -> void:
 	var recs: Array = p.recs().duplicate()
 	recs.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return (a["pos"] as Vector2).distance_to(Vector2(me.x, me.z)) < (b["pos"] as Vector2).distance_to(Vector2(me.x, me.z)))
 	var rec: Dictionary = recs[0]
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("trade="):                    # a matter no near seed has at its nearest village: this one lives by that trade, before he has been there
+			rec["trade"] = a.trim_prefix("trade=")
 	var hid := String(rec["hamlet_id"])
 	var none: bool = p.runs().is_empty()
 	await p.to_daytime(7.0, 13.0)
