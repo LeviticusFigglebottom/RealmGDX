@@ -1,6 +1,6 @@
 # Result 1230_150412_worldgen_gt11 (part, 6 to come, 15:51 UTC, by GT11)
 - branch: claude/prod-worldgen-four-try1 @ 3d268baf; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
-- first runs: **1 pass, 10 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **1 pass, 11 not**; SCRIPT ERROR lines, all runs: 0
 
 **Taken by GT11, 15:12 UTC: test_map_rim, test_wide_country, test_region_sites, test_roadside, test_quarter_edge_places, test_settlement_dress, test_hamlets_whole, test_hamlet_book, test_quarters, test_dress_countries, test_biome_looks, test_post_rail, test_we_settlement_sky, test_db_mouths, test_region_pages, test_we_water_unit, test_walk_smooth.** What is not named here is free.
 
@@ -195,7 +195,7 @@ test_post_rail
 FAIL Y 2 yards and paddocks: 29 posts, 27 bays, 47 m: 0 rails without two posts, 0 pairs of posts nearer than half a bay, 0 bays too long, 0 left out on a steep step, 0 posts alone, 0 places buried, 0 hanging high; 0 of them begin or end elsewhere than their cells
 ```
 
-Still to come: test_db_mouths, test_dress_countries, test_region_pages, test_walk_smooth, test_we_settlement_sky, test_we_water_unit
+Still to come: test_biome_looks (again), test_db_mouths, test_dress_countries, test_region_pages, test_walk_smooth, test_we_water_unit
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -210,6 +210,7 @@ Still to come: test_db_mouths, test_dress_countries, test_region_pages, test_wal
 | test_quarters | 3d268baf | **FAIL** rc=1 | 323 | 3.3 | 0 | 0 | 2 |
 | test_post_rail | 3d268baf | **FAIL** rc=1 | 113 | 3.8 | 0 | 0 | 2 |
 | test_biome_looks | 3d268baf | **FAIL** rc=1 | 222 | 3.1 | 0 | 0 | 2 |
+| test_we_settlement_sky | 3d268baf | **FAIL** rc=1 | 112 | 3.2 | 0 | 1 | 2 |
 
 **test_map_rim** @ 3d268baf (rc=1, 71 s)
 ```
@@ -275,4 +276,10 @@ FAIL Y 2 yards and paddocks: 29 posts, 27 bays, 47 m: 0 rails without two posts,
 FAIL the map builds on workers in 44882 ms
 FAIL every border changes colour over >= 20 m ([6, 10, 11, 13, 21, 25, 33, 34, 34, 36, 37, 41, 41, 43, 45, 45, 47, 48, 48, 49, 49, 49, 50, 51, 52, 52, 54, 58, 61, 63, 64, 66, 68, 70, 71, 73, 78, 79, 79, 80, 81, 82, 83, 90, 104, 105, 107, 108, 111, 113, 119, 120, 120, 122])
 FAIL: 354 passed, 2 failed
+```
+
+**test_we_settlement_sky** @ 3d268baf (rc=1, 112 s)
+```
+FAIL SS1 seed 4: fair: everybody by their own day  [12 people, 3 out at 11:00]
+FAIL SS2 seed 4: a storm: they leave one by one, and within two hours all are under a roof  [3 out as it breaks, 0 at 12:59]
 ```
