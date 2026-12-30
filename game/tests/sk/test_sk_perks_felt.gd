@@ -61,6 +61,7 @@ func _book() -> SkillBook:
 func _learn(skill: String, tier: int, side := "") -> void:
 	var b := _book()
 	b._slots[slot] = b._blank()                  # (a choice once made stands: without this "without" was still "with")
+	b._slots[slot]["seeded"] = true              # (or the start's own levels are laid over it at the next tick)
 	b.seed_slot(slot, {"levels": {skill: tier * b.tier_step()}, "choices": {skill: {tier: side}} if side != "" else {}})
 	await _frames(20)
 
@@ -91,7 +92,12 @@ func _walls(high: Vector2, most: int) -> Array:
 					var t := _down(x + d.x * m, z + d.z * m, g + 8.0, g - 1.0)
 					if not t.is_empty() and (t["normal"] as Vector3).y > 0.95:
 						tops.append((t["position"] as Vector3).y - g)
-				if tops.size() == 3 and tops.min() >= high.x and tops.max() <= high.y and tops.max() - tops.min() < 0.05:
+				# (a wall before him from side to side: under a beam he walks through, round a post he goes)
+				var solid := true
+				for side: float in [-0.7, 0.0, 0.7]:
+					var from := Vector3(x, g + 0.6, z) + Vector3(d.z, 0.0, -d.x) * side
+					solid = solid and not v.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + d * 1.0, 1, [v.player_actor.get_rid()])).is_empty()
+				if solid and tops.size() == 3 and tops.min() >= high.x and tops.max() <= high.y and tops.max() - tops.min() < 0.05:
 					out.append({"foot": Vector3(x, g, z), "dir": d, "rise": tops[0]})
 					break
 			if out.size() >= most:
@@ -130,6 +136,12 @@ func _climb(w: Dictionary) -> Dictionary:
 		elif a.is_on_floor():
 			out["up"] = maxf(float(out["up"]), a.global_position.y - foot.y)
 		had = a.vitals.stamina
+	if int(out["ticks"]) == 0:
+		var met: Array[String] = []
+		for i in a.get_slide_collision_count():
+			met.append("%s %s" % [a.get_slide_collision(i).get_collider(), a.get_slide_collision(i).get_normal()])
+		print("INFO no climb at %s: he stands at %s (%.2f before the foot, %.2f aside), meets %s, state %d, edge %s, edge as others %s" % [str(foot), str(a.global_position), (foot - a.global_position).dot(dir),
+			(foot - a.global_position).dot(Vector3(dir.z, 0.0, -dir.x)), str(met), a.fsm.state, str(SwimController.edge_over(a, dir, -INF, RigActor.RADIUS, RigActor.WALL_MORE_M)), str(SwimController.edge_over(a, dir, -INF, RigActor.RADIUS))])
 	_key(&"move_forward", false)
 	await _frames(5)
 	return out
@@ -237,11 +249,12 @@ func _the_healing() -> void:
 func _the_card() -> void:
 	var b := _book()
 	b._slots[slot] = b._blank()                  # (a choice once made stands: without this "without" was still "with")
+	b._slots[slot]["seeded"] = true              # (or the start's own levels are laid over it at the next tick)
 	b.seed_slot(slot, {"levels": {"athletics": 8 * b.tier_step()}, "choices": {"athletics": {1: "a", 2: "a", 3: "a", 4: "b", 5: "a", 6: "a", 7: "a"}}})
 	await _frames(10)
 	var opened := ValleySkillBookLife.of(v).open_choice_card(v)
 	await _frames(10)
-	print("INFO card opened %s: %s" % [opened, str(ValleySkillBookLife.of(v).last_card)])
+	print("INFO card opened %s: athletics %d of %d a tier, waiting %s, points %s" % [opened, b.level(slot, "athletics"), b.tier_step(), str(b.pending(slot)), str(b.free_points(slot))])
 	var full := LJ.hint_of(v, "perk:athletics_8a")
 	var other := LJ.hint_of(v, "perk:athletics_8b")
 	LJ.press_card(v, "later")
