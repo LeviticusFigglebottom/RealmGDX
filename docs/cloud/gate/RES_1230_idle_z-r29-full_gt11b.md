@@ -1,6 +1,6 @@
 # Result 1230_idle_z-r29-full_gt11b (part, 32 to come, 06:24 UTC, by GT11's second session)
 - branch: claude/cloud-z-r29 @ 8622dc8d71; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red); a red runs once more alone
-- first runs: **13 pass, 0 not**; SCRIPT ERROR lines, all runs: 0
+- first runs: **13 pass, 1 not**; SCRIPT ERROR lines, all runs: 0
 
 Nobody asked for this; any request goes before it. Of what the profile full has beyond core (420 suites): rows 150 to 194 by the alphabet, up to where GT8 begins. Rows 96 to 149 are free, and those after GT10's last (test_ripples_headless) up to GT13's. A red runs once more alone, then on 6cde8006 or 86ae5988.
 
@@ -21,3 +21,14 @@ Still to come: test_launcher, test_live_play_fixes_b, test_living_valley_integra
 | test_m12_grand_sacred_integrated | 8622dc8d71 | pass | 276 | 3.2 | 0 | 0 | 2 |
 | test_m12_landplan_integrated | 8622dc8d71 | pass | 80 | 3.1 | 0 | 0 | 2 |
 | test_m13_depth_integrated | 8622dc8d71 | pass | 42 | 3.1 | 0 | 0 | 2 |
+| test_m14_ship_quality | 8622dc8d71 | RED | 37 | 3.1 | 0 | 1 | 2 |
+
+### test_m14_ship_quality, run 1: RED (exit 1)
+```
+FAIL [a11y.gamepad_menu_13_of_13]
+--- last lines
+FAIL [a11y.gamepad_menu_13_of_13]
+MIN_SPEC_SUMMARY: chron=0.01ms/d vox_mesh=10.62ms vox_col=2.62ms sched1280=0.49ms skins13=45.4ms foley_avg=16.1ms orphans=0 rids=0
+M14_SHIP_QUALITY_DIGEST: 376680573778963ea590e2e1509f1811c7abc313fb50eb662a32b5ac18295943
+M14_SHIP_QUALITY_TESTS: passed=234 failed=1 master_digest=376680573778963ea590e2e1509f1811c7abc313fb50eb662a32b5ac18295943
+```
