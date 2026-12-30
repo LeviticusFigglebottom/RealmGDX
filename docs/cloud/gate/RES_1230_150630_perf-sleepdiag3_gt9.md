@@ -4,6 +4,11 @@
 
 **Taken by GT9, 15:08 UTC: test_sleep_diag.** What is not named here is free.
 
+- **Run once (355 s; test_ai_round_three beside it for a part of the time). 17 lines hold SLEEPDIAG; all stand below, whole.** What differs in the long pairs, read letter by letter:
+  - **"call", frame 10, and "card", frame 17, both at minute 2878980: one and the same change.** In `lives` the list `spare` goes from `["marta_quillfeather"]` to `["marta_quillfeather","edyth_barrow"]` (28993 to 29008 letters). It comes some frames AFTER the waking, on both ways, only not at the same frame.
+  - **"card", frame 1: a resident is added** who is there already on the way of the call: `72057594037927957`, adult, merchant, key `kin_720575940379280...` (28270 to 28993 letters).
+  - The people's sums are the same on both ways at the first two ticks, after frame 1 and frame 17 of the card (1589093461, 2525396239), and at the end (tick 2879640: 526870023). So by reading nothing is lost: the two ways do the same things some frames apart, and a sum taken in between differs.
+
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
 | test_sleep_diag | 5345f03d | **FAIL** rc=1 | 355 | 4.7 | 0 |
