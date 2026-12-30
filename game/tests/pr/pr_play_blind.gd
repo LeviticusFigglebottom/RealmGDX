@@ -27,12 +27,13 @@ extends SceneTree
 ## stuck at a wall or a crowd), "tp" (set down). He is SET DOWN: before the notice board, a stall or the Flagon's door when he
 ## stands more than 45 m off (the walk was done once already), and back in the market at a road walk's end by night when the
 ## hour is past. Every other metre is walked. Cards are answered by their buttons (`pressed`), as a click does.
-## He never goes into the Flagon: he asks for his bed on the step, speaks to nobody who stands within 5 m of its door, and the
-## threshold is held shut for him (FlagonDoor's walking in; twice a man he followed led him through it, and the run was over).
+## The Flagon is the hall in the town (RoomsSwitch): he goes in by its open door, asks for his bed at the bar's end, and speaks with
+## whoever sits there. In a journey with the old rooms he asks on the step and the threshold is held shut for him.
 ## Real time: about 20 minutes a run; 1.25 s a game minute.
 
 const QP := preload("res://tests/pr/pr_play_hands.gd")
 const FD := preload("res://tests/slice_ws2/test_flagon_door.gd")
+const ScreenWordsT := preload("res://ui/kit/screen_words.gd")
 const DOWN_S := 420.0
 const QUESTIONS := ["ruler", "rumours", "town", "work", "prices", "self"]
 
@@ -362,6 +363,8 @@ func _panel() -> Node:
 
 ## Would the straight way to `to` bring him to the Flagon's threshold?
 func _by_the_door(to: Vector3) -> bool:
+	if FlagonDoor.of(v).own_hall():
+		return false                       # an open door into a hall of the town: there is no other place behind it
 	var door: Vector3 = FlagonDoor.of(v).entry()["door"]
 	var at := v.player_actor.global_position
 	var near := Geometry2D.get_closest_point_to_segment(Vector2(door.x, door.z), Vector2(at.x, at.z), Vector2(to.x, to.z))
@@ -913,6 +916,20 @@ func _at_flagon() -> bool:
 	var e := FlagonDoor.of(v).entry()
 	var door: Vector3 = e["door"]
 	var od: Vector3 = e["out_dir"]
+	if FlagonDoor.of(v).own_hall():      # in by the open door; the bed is asked for at the bar's end
+		if (v.player_actor.global_position - door).dot(od) > -0.5:
+			await come(door + od * 2.0, 0.6)
+			await p.walk_keys(door - od * 1.4, 0.4, 5.0)
+		var bar := FlagonDoor.of(v).rest_point(Vector3.ZERO)
+		var words: String = String(ScreenWordsT.w("valley.hall.prompt_bed")).to_lower()
+		for _t in 3:
+			await p.walk_keys(bar, 0.4, 6.0)
+			p.look_at(FlagonHall.of(v).at("bed"))
+			await p.frames(45)
+			if p.hud_prompt().to_lower().contains(words):
+				return true
+		p.how["step"] += 1
+		return await QP.LJ.stand_for_rest(self, v, 4)      # a crowd in the way: the driver's own steps
 	await come(door + od * 2.0, 0.6)
 	for k in 10:
 		p.look_at(door + od * 10.0)
@@ -1005,7 +1022,9 @@ func _boot() -> bool:
 	var tmp := OS.get_user_data_dir().path_join("blind_" + String(opt.tag))
 	DirAccess.make_dir_recursive_absolute(tmp)
 	ValleyArrival.ask_without_window = true
+	FD.rooms = RoomsSwitch.NEW_JOURNEYS      # what a journey of today gets: the evening in the town's own hall
 	var launcher: RealmLauncher = FD.make_launcher(self, tmp, String(opt.tag))
+	FlagonDoor.one_verb = true
 	await _raw(4)
 	var menu := launcher.menu_node
 	(menu.find_child("NewGameButton", true, false) as Button).pressed.emit()
@@ -1037,7 +1056,8 @@ func _boot() -> bool:
 	p.j = {"ok": true, "launcher": launcher, "v": v, "tmp": tmp}
 	p.t0_tick = p.tick()
 	process_frame.connect(_ears)
-	FlagonDoor.of(v).set_physics_process(false)
+	if not FlagonDoor.of(v).own_hall():
+		FlagonDoor.of(v).set_physics_process(false)
 	var t1 := Time.get_ticks_msec()
 	while not ValleyOrientation.is_asking(v) and Time.get_ticks_msec() - t1 < 60000:
 		await p.frames(1)
