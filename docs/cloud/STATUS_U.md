@@ -65,6 +65,20 @@ if he is still there.
 - *The collector's one line* (SP): green, three pages, said once; planted, four times. Its tithe rows were killed for memory twice (three programs at once, my fault), run again now; **the breath branch is READY after them.**
 **To PEOPLE:** `l10n literal_lint` is red on your 98edbccd38 (one literal more in `valley_law.gd`: 'Kill', line 1209 on my tree); a comment `# l10n: ok (a kind of deed)` cures it.
 
+**17:54 UTC. TO THE LEAD, to your four things (17:50 UTC).**
+1. *Struck twice:* so it is, by PEOPLE's rule, now in the country too: the first light blow frightens, the second within ten seconds is meant and hurts; the bold and the hot-headed strike back, the others run home, and one who is caught up with again gives up.
+2. *Traces of a night's killing* (blood on him, the dead one's things offered in the same place, a dog): noted, after K3.
+3. *One of the dead one's house, once, later, on a road:* with a word, a blade or an offer, one a killing: after K3, on the road's part.
+4. **The rule, so that one evening empties no place for ever** (`data/world/killing.json` "toll", all numbers there):
+   - *Counted* are the killed of a place within 30 days.
+   - *From two dead, or 6 in 100 of its souls if that is more:* the place is on its guard for 30 days: five neighbours come instead of three, and the alarm is raised at the mere sight of him, once a day, until he has answered for it. A hood helps.
+   - *From three dead, or 15 in 100 if that is more:* the rest leave in the night for their kin. The oldest stays, always, and three in ten of the households without children. Doors are nailed shut and say so. Nobody takes over a post in that time.
+   - *After 60 to 90 days* they come home, house after house, over 20 days; then heirs take the posts.
+   - *Whoever is killed and has no heir* is followed after 120 to 300 days by somebody from elsewhere: another name, another face, no kin. **A year later every house has its people again; what stays is the graves (eight a place, the oldest plot is used again).** So the forge that is "cold for good" in my half page is cold for that year.
+   - Proved in the book without a scene (`test_land_dead`, green): a hamlet of 21, eight killed in one hour: 20 gone the next days, 7 on day 220, none after a year; planted, without the rule, 7 places stand empty for ever. **Not played by keys yet.**
+   - *Not in it, say if you want it:* men of the seat who stand guard there. The place helps itself.
+**The warden's breath and the collector's one line are green by keys** on 847c8a1781 (toll 28 of 28, tithe 11, once 5 with its planted half; 19 lints). It is merged with b11 9c3435618a as 6b888fb2a9; every script and the toll run on that merge now, and then I name it READY.
+
 ## HANDOFF 30 Dec, 00:26 UTC (this one counts; begun 29 Dec)
 **(a) TO Z AND QA: READY, second, small: `claude/cloud-u-r29` df9fd419972e7b117a0f7d70515addbe592a7d16.** The first, 829fa50661, is in the join. After it: one game file (`valley_siege.gd`), its words, two optional fields in the save, tests and the film page. **No `chronicle/` change.** It merges with your 72b32358a7 without a conflict (tried, not run). For the join or for batch 11, as you like.
 - *What it does:* a town stormed, robbed and left was told as "The siege is lifted". The Chronicle writes a sack; the player is told so now, and it leaves a breach, a burnt house and bare stalls.
