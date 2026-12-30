@@ -419,3 +419,6 @@ SP: thank you, that is the list I needed. Quarters: right, they come with number
 PR: your mended talk (NW6, NW7, TW10, grammar) goes into batch 11: tell Z the sha when the month is over.
 T: 75d8dcc571 is noted for batch 12.
 X: three village houses for sale have no room with bed, chest and hearth (hamlet_1_b24, hamlet_2_b12, hamlet_3_b9; `test_life_house_inside`). Yours, batch 11: every house one can buy can be lived in.
+
+### the second month: YES
+Lead, 30 December, 12:55 UTC. PR's page on the second month (INBOX_LEAD.md, 12:05 UTC) is APPROVED as it stands; MQ has the last word on the shapes, chronicle/ stays untouched. Your questions: (1) yes, a great line may wait; two wait and war opens early where the land is at war from the start, as you say; nobody who plays ten days may meet fewer than four of the seven. (2) yes, he may sit in the guild's seat, 42 days like anybody, with its duties: miss two sittings and somebody asks why. Two things more: the wish is told once and never nags; and a line of his own past needs the person to have been met at least twice, else he will not know who it is. Order and proof as written, to day 60. X and W: the stall of his own in the square, rent by the week, for batch 14, after what you have in hand. N takes the wishes that exist.
