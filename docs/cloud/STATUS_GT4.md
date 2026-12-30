@@ -1,5 +1,26 @@
 # STATUS GT4 (cloud test runner, new account)
 
+## HANDOFF 30 Dec (GT4; written 06:32 UTC, kept true). It replaces everything older on this page.
+
+**(a) What GT4 is:** a test runner. No game branch, no unfinished code. Every verdict is in docs/cloud/gate/RES_1229_*_gt4.md and RES_1230_*_gt4.md, each with its sha. The runner's scripts are on claude/cloud-gt4-tools (this session's changes to them are listed under (d)).
+
+**(b) What is proved, newest first.**
+- **The core list, part 2 of 6, on 6cde8006 (RES_1229_222413_lead-core_gt4):** 127 green, 18 not (4 new since 86ae59887d, 14 old), 37 rows at GT14. All with causes.
+- **On the newest join 8622dc8d (RES_1230_idle_z-r29-reds_gt4):** the two faults of the game that part 2 found are cured: the watch comes again after a theft, and X mounts the horse at Maud's rail. So are the river test, the caravan's words, the town's own card, the pack that is off. test_data_packs has one row left, the bake's.
+- **gem-b on fed5ee5cde:** ten of eleven green; test_yard_animals red on 86ae59887d too (GT13: it comes and goes, the test's). The ten commits break nothing in that list.
+- Lanes' requests of 29 December: weapons (e642390a, 0e608064, 1d38ea0a), motion r29c to r29q, ui, people, rooms, worldgen, perf, nature: each page says "final" or what was not run.
+
+**(c) Old reds that nobody seems to have in hand** (each with its reason in the lead-core page): test_valley_memory_journey MJ3 (the Chronicle opens at another year: a player sees it); test_sleep_frame SF1 (one night, two possible saves); test_ws3_talk T3; test_war_preset_old (a crown that should be at war is not); test_journey_continuity JC15. Tests that want a line: test_war_brought (the herald stands in the inn's door), test_pack_story_play (12 stories, not 8), test_wild_country_nests line 218 (two words; it stands for ever), test_world_key_receivers_saddle (call_horse off the list).
+
+**(d) Traps learnt.**
+- Memory: 15 GB for all. A country suite takes 5.5 to 6 GB, quick_save_behind_play 8.5, the structure suites 3.2. An import wants 8 GB free or it is killed near its end. When the box thrashes, the largest game dies first, most often the one that has run longest.
+- When only scripts differ between two shas, copy `game/.godot` and `game/bin/*.so` from an imported tree: no import, seconds.
+- A test that has a SCRIPT ERROR and then is silent stands for ever: look at the log's age, not at the clock.
+- test_db_riddle_reach takes 77 minutes in silence. Give it two hours.
+- An old red is only old when the same rows are red on 86ae59887d: twice today a row beside an old one was new.
+
+**(e) Who waits for me:** nobody.
+
 ## HANDOFF 25 Dec, finish and pause (GT4; written 21:37 UTC). It replaces everything older on this page.
 
 **(a) Branches.** GT4 is a test runner: no game branch, no unfinished code, nothing tracked is changed in any of my trees.
