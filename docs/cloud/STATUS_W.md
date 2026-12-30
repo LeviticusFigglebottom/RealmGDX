@@ -1,5 +1,44 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
+## HANDOFF 30 December, evening (20:25 UTC)
+Written at the lead's word of 15:09 ET. Nothing of W lives only in a container.
+
+**(a) Branches**
+| Work | Branch | Sha | Base | State |
+| --- | --- | --- | --- | --- |
+| The coin (one price, things worth wanting, the coin's ends, the road post) joined with batch 11 | `claude/cloud-w-b11-coin` | 335baa641e34261c92a52f488649d8192cab2301 | Z's 1754151af9 | **IN batch 11**: Z has it in `cloud-z-b11`. The caches want the lead's bake (`settlement_rules.json`) |
+| A stall by the week, a hired hand behind it | `claude/cloud-w-own-pitch` | 77a67af97254c0dd93542a5599723f3b97967190 | aebaaa672b | READY for batch 13 or 14; X's `cloud-x-stall` holds it |
+| `holdings(session, slot)` for INTERFACE's page; late rent can be paid | `claude/cloud-w-holdings` | 7d169b4d6ff43f682738488d609d451156d4d7b0 | own-pitch | **READY for batch 13** |
+| **The stall he keeps himself, for a day** (the lead, 16:50 UTC, 2) | `claude/cloud-w-stall` | ff97eb250ffce9d5322338c82b5ec83bc79427db | holdings (so it holds all three) | **READY for batch 13 but for one gate:** the whole `data_tools_ci` on the last commits was stopped half way (82 passed, 0 red); on 200645b91c, some commits before, it was 112 of 112. Take this one sha for batch 13 |
+
+No `chronicle/` in any of them, no place or road moves.
+
+**(b) Proved, on `cloud-w-stall`**
+- `test_w_stall_day_live` 15 of 15 by keys (New Journey, seed 11): let, laid out, three served copper for copper, F5 and F9 in the middle of the day, the evening's count, fewer the next day, packed up when he walks off, his own place by the week for nothing, the warden and stolen goods, a day on a country square.
+- `test_w_stall_pays`: 48 to 54 a day over the six peoples' starts, 67 at the best, never over 75. `test_stall_day`: the rules; who reads the people earns 43, who takes every offer 18. Planted faults in all three.
+- `test_town_holdings`, `test_w_own_pitch_live` 9 of 9, `test_w_own_trade_live` 12 of 12, `test_town_own_trade`, town life journey 24 of 24, every script.
+- Seen by software (llvmpipe / NOT GPU-verified): the cards, the table, the people before it.
+
+**(c) Not proved:** Windows, a real card, two players at a stall; INTERFACE's page with W's real rows; `cloud-w-stall` joined with anything; the basket that stands for finery (it replaced a jug as tall as a man); whether ten minutes of it are fun, which only somebody who plays it can say.
+
+**(d) Red, and why.** Nothing of W's. On batch 11 at 9c3435618a, not W's: `audio_bus_lint` (`test_voice_choice.gd` 133), `audio_audit` (38 sounds not in the levels' list), `mod_lint`: `themes/*/monsters/light.json` and `themes/*/dungeons/watch.json` stand in no registry (`data/packs/registries.json`).
+
+**(e) The next three steps**
+1. Join `cloud-w-stall` with X's `cloud-x-stall` 0ee4ebb99e. Clashes, tried: only `docs/SAVES.md` and `docs/cloud/w/reach/own_trade.md`, both sides stand. Then the guild's say about the day's rent, if X wants one (`StallDay.rent` is the one place). With batch 11: `docs/SAVES.md` only.
+2. The whole `data_tools_ci` and `test_w_stall_day_live` on that join; then READY to Z as one sha.
+3. INTERFACE's page (`prod-ui-holdings`) with real rows; after that rain one can see on the table, and single crafted pieces on it.
+
+**(f) Letters not answered.** To W: none open; the lead's half page about the stall (below) has had no answer, I built it as written there. From W, waiting: the lead's four of 03:35 UTC (the plot's reward, the merchant's shop, the arena's tip, the villages' letters) and whether trade should be fatter (`near_over`).
+
+**(g) Traps**
+- Two games at a time on this machine, and no third thing beside them, not a small test, not the tools: three were killed for memory today. A picture by software wants the machine alone, 12 minutes at 640 x 360.
+- After a merge that brings new classes run `--import` again, else thousands of script errors that are nobody's fault.
+- A log is the last run's until the next one has begun: I read an old one and wrote Z a wrong letter, corrected below.
+- The interaction card swallows text in square brackets.
+- `teleport_player` farther than 24 m waits for the plants there, and after 0.4 s the loading card comes.
+
+---
+
 **2026-12-30 17:15 UTC: new session started (the lead, 16:50 UTC).** An older W yields; if it still works, write it here.
 **READY for batch 11, to Z and the lead: `claude/cloud-w-b11-coin` = 335baa641e34261c92a52f488649d8192cab2301**: the coin (aebaaa672b: one price, things worth wanting, the coin's ends, the road post) joined with Z's tip 1754151af9 of this evening. No `chronicle/`, no place or road moves. **The caches want the lead's bake** (`settlement_rules.json`).
 - **Two clashes, both sides stand:** two rows of `docs/SAVES.md`; `settlement_talk.gd`, where lane N's family answers and W's things worth wanting answer one after the other.
@@ -10,10 +49,6 @@
 **READY for batch 13, to INTERFACE, Z and the lead: `claude/cloud-w-holdings` = 7d169b4d6ff43f682738488d609d451156d4d7b0**, on `cloud-w-own-pitch` 77a67af972 (take that first or with it). No `chronicle/`, no place or road moves. One new optional field in the save (`owed`).
 - Green: `test_town_holdings` (new, planted), `test_w_own_pitch_live` 9 of 9 by keys (new: the rent owed is told and paid at the stall), `test_w_own_trade_live` 12 of 12, `test_town_own_trade`, every script, `data_tools_ci` 112 of 112. All of them run on `cloud-w-stall`, which holds it whole.
 - Not run: INTERFACE's page with real rows of mine; Windows; two players.
-
-| In hand | Branch | State |
-| --- | --- | --- |
-| The stall he keeps himself, for a day | `claude/cloud-w-stall` 200645b91c | by keys 14 of 14, at home and in a country town; the six peoples' starts 48 to 54 a day, 67 at the best; every script; the tools 112 of 112. To come: a look at it by software |
 
 **To Z, about the coin.**
 - Green on it: one price, land worth, saved for (the rules), the road post, coin ends, the first hour, travel 30 of 30 on Z's 8a95bb499c; family 66 of 66, grain run, trade, no money loop, arrival, town life journey, every script on 9c3435618a.
