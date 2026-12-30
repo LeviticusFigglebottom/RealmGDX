@@ -235,6 +235,8 @@ func _defeat(after := 60) -> Dictionary:
 	var n := 0
 	var left := after
 	var ran := false
+	var wholes := 0
+	var gone := -1
 	var settled := -1                      # -1 the card has not gone, 1 when it went nothing of the wake was still to come, 0 it was
 	while n < 2000 and left > 0:
 		var f := await _frame()
@@ -248,6 +250,11 @@ func _defeat(after := 60) -> Dictionary:
 		if settled < 0 and ran and not ValleyPassage.is_running(v):
 			settled = int(v._pages_laid and not v.ai_director.clock.jumped() and absi(ValleyOpenSky.of(v)._land_snow._tick - tick()) < WeLandSnow.LEAP_TICKS
 				and absf(v.ai_director.clock.day() * 1440.0 + v.ai_director.clock.minute_f() - v.ai_director.weather_life._clock_at) < 45.0)
+			gone = n
+		if ValleyPassage.is_running(v):
+			wholes = v.hud.wholes
+		elif gone >= 0 and n == gone + 2 and v.hud.wholes != wholes:
+			settled = 0                       # the first frame he saw had to ask for all that is in reach
 		ran = ran or ValleyPassage.is_running(v)
 	return {"settled": settled, "ok": left == 0 and up() and not paused, "wall": worst["wall"], "cpu": worst["cpu"], "frames": n, "at": at,
 		"hours_ms": int(v.living_clock.perf_report()["max_step_usec"]) / 1000.0, "minutes": tick() - t0}
@@ -420,7 +427,7 @@ func _run() -> void:
 		_worse(worst, best)
 	_gate("DF3", ok and under(worst), "no frame of the defeat or the wake over %.0f ms" % LIMIT_MS,
 		"longest, best of up to %d: cpu %.0f ms, clock %.0f ms, an hour's step %.1f ms" % [REPEATS, worst["cpu"], worst["wall"], worst["hours"]])
-	_gate("DF6", settled.size() >= 2 and not settled.has(0) and not settled.has(-1), "when the card goes the pages are dressed, everybody stands where the new hour has them and the snow lies as it does then", str(settled))
+	_gate("DF6", settled.size() >= 2 and not settled.has(0) and not settled.has(-1), "when the card goes the pages are dressed, everybody stands where the new hour has them, the snow lies as it does then and the words for what is in reach are asked", str(settled))
 	planted["hours"] = 0.0
 	_gate("DF4", not under(planted), "PLANTED FAULT: a save let go in the wake is over the limit",
 		"cpu %.0f ms, clock %.0f ms" % [planted["cpu"], planted["wall"]])

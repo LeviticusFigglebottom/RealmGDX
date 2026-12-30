@@ -1459,6 +1459,7 @@ func _process(dt: float) -> void:
 	var now := _prompt_state()
 	if now != _ask_state or _moved_since_asked(ASK_LEAP_M, ASK_LEAP_TURN):
 		_ask_state = now
+		wholes += 1
 		_sync_prompt()
 	elif _asking or _ask_t >= ASK_EVERY_S or _moved_since_asked():
 		_ask_on()
@@ -1475,6 +1476,7 @@ const ASK_STEP_M := 0.5
 const ASK_TURN := 0.2
 const ASK_LEAP_M := 1.5               # so far since the last asking (set down elsewhere, or the frames are slow): the whole at once
 const ASK_LEAP_TURN := 1.2
+var wholes := 0                        # how often a frame had to ask the whole at once (test_defeat_frame DF6)
 var asked := 0                         # how often the world was asked (test_key_as_told KT8)
 var _ask_t := ASK_EVERY_S
 var _ask_state := -1
@@ -1523,6 +1525,17 @@ func _is_held() -> bool:
 func _sync_compass_and_prompt_from_parent() -> void:
 	_sync_heading()
 	_sync_prompt()
+
+
+## Behind a card, when he has been set down elsewhere: the whole asking and the ribbon there, which the first frame he sees would
+## have to make (30 ms). True when there was something to ask; the frame after finds it done.
+func settle_place() -> bool:
+	var now := _prompt_state()
+	if now == _ask_state and not _moved_since_asked(ASK_LEAP_M, ASK_LEAP_TURN):
+		return false
+	_ask_state = now
+	_sync_compass_and_prompt_from_parent()
+	return true
 
 
 ## The prompt as the world stands now, without waiting for the next asking.
