@@ -2,8 +2,9 @@ extends SceneTree
 ## SPEC_LEDGER S08: what climbing teaches is the same at any frame rate. The hero's real body (RigActor) goes up and down
 ## a stair and over a wall in a yard of the test's own, stepped at 30, 60 and 120 ticks a second; the grit hook reads him
 ## as the valley does, four times a second, and its credit is what is held against the other rates.
-##   CLB1  a rough stair, up and down again three times: the credit at 30 and at 120 is that at 60, within SAME
-##   CLB2  planted fault: counted by the step, as it was, it is not
+##   CLB1  a rough stair, a fine one and one with treads twice as deep as high, up and down again: a metre up teaches FOOT_CLIMB_PER_M,
+##         and at 30 and at 120 what it teaches at 60, within SAME (the low treads taught nothing until 30 December: no step is made)
+##   CLB2  planted fault: counted by the step, as it was, the fine stair teaches by the frame rate
 ##   CLB3  a ledge taken by hand teaches as well (it taught nothing), by its height, the same at each rate
 ##   CLB4  level ground teaches no climbing
 ## Run: godot --headless --path game --script res://tests/sk/test_sk_climb.gd
@@ -12,6 +13,7 @@ const GH := preload("res://scenes/valley/sk/hooks/sk_hooks_grit.gd")
 const RATES: Array[int] = [30, 60, 120]
 const SAME := 0.04
 const S := 1.0 / 16.0
+const STAIRS_X: Array[float] = [0.0, 40.0, 50.0]      # rough, fine (a voxel up, a voxel deep), a voxel up and two deep
 
 var checks := 0
 var fails := 0
@@ -121,18 +123,30 @@ func _run() -> void:
 		y += rise[i] * S
 		_box(Vector3(-2.0, -0.5, z), Vector3(2.0, y, 14.0))
 		z += deep[i] * S
+	for k in 2:
+		y = 0.0
+		z = 2.0
+		while z < 7.0:
+			y += S
+			_box(Vector3(STAIRS_X[k + 1] - 2.0, -0.5, z), Vector3(STAIRS_X[k + 1] + 2.0, y, 14.0))
+			z += (k + 1) * S
 	_box(Vector3(10.0, 0.0, 2.0), Vector3(14.0, 1.4, 6.0))
 	await physics_frame
 	var up_down := func(t: float) -> Vector3: return Vector3(0.0, 0.0, 1.0 if fmod(t, 6.0) < 3.0 else -1.0)
 	var on := func(_t: float) -> Vector3: return Vector3(0.0, 0.0, 1.0)
 
-	var stair := await _all(Vector3(0.0, 0.02, 0.5), 18.0, up_down, -1.0, true)
-	_gate("CLB1", absf(float(stair[60]) - GH.FOOT_CLIMB_PER_M) < 0.2 and _apart(stair) < SAME, "a metre of a stair teaches the same at 30, 60 and 120 ticks a second", str(stair))
+	var by := {}
+	var good := true
+	for x: float in STAIRS_X:
+		var stair := await _all(Vector3(x, 0.02, 0.5), 6.0, up_down, -1.0, true)
+		by[x] = stair
+		good = good and absf(float(stair[60]) - GH.FOOT_CLIMB_PER_M) < 0.1 and _apart(stair) < SAME
+	_gate("CLB1", good, "a metre of any stair teaches the same at 30, 60 and 120 ticks a second", str(by))
 
 	GH.planted_by_steps = true
-	var old := await _all(Vector3(0.0, 0.02, 0.5), 18.0, up_down, -1.0, true)
+	var old := await _all(Vector3(STAIRS_X[1], 0.02, 0.5), 6.0, up_down, -1.0, true)
 	GH.planted_by_steps = false
-	_gate("CLB2", float(old[60]) > 0.0 and _apart(old) > SAME, "planted fault: counted by the step it hangs on the frames", str(old))
+	_gate("CLB2", float(old[60]) > 0.0 and _apart(old) > SAME * 2.0, "planted fault: counted by the step it hangs on the frames", str(old))
 
 	var wall := await _all(Vector3(12.0, 0.02, 1.0), 3.0, on, 0.8)
 	_gate("CLB3", absf(float(wall[60]) - 1.4 * GH.HAND_CLIMB_PER_M) < 0.3 and _apart(wall) < SAME, "a wall of 1.4 m taken by hand teaches by its height, the same at each rate", str(wall))

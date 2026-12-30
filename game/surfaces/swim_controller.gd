@@ -214,7 +214,8 @@ static func edge_over(body: CharacterBody3D, dir: Vector3, level: float, radius:
 			var e := _edge_from(body, dir, level, radius, lean, aside, more)
 			if not e.is_empty():
 				return e
-	return {}
+	# He who reaches higher looks from higher, and an eave or a beam over the wall hides it from there: then as anybody else.
+	return edge_over(body, dir, level, radius) if more > 0.0 else {}
 
 
 static func _edge_from(body: CharacterBody3D, dir: Vector3, level: float, radius: float, lean: float, aside: float, more := 0.0) -> Dictionary:
