@@ -1034,3 +1034,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-30 02:29 UTC: 1230_020909_ui-told3 (b7bd3dea) COMPLETE, all GREEN: test_key_as_told, test_key_as_told_country, test_every_script_loads, test_n_fights_e2e part crag twice. The last open suites of the second round are answered. Back on LEAD-CORE part 1, 47 jobs left.
 - 2026-12-30 02:37 UTC: LEAD-CORE part 1: test_dg_perils_beasts_e2e COST red (a body 34.0 ms, 4 allowed), OLD: 27.3 and 32.7 ms on earlier states.
 - 2026-12-30 02:38 UTC: heartbeat (running: 1229_222413_lead-core_gt3 test_wild_encounters_journey, 1229_222413_lead-core_gt3 test_pleas_live; 45 waiting)
+- 2026-12-30 02:49 UTC: GT3 takes of 1230_024912_people (ca231694): test_ws3_talk test_ws3_bribe_kept test_voice_names test_voice_lines test_valley_town_voices test_town_acts test_said_gestures test_road_meet test_road_breaks. Results in RES_1230_024912_people_gt3.md.
