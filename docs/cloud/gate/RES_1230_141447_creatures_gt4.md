@@ -7,6 +7,8 @@
 - **FAIL WA2 planted: ... nobody comes round so far (2.48).** Follows from the first: without the art they do come round to 2.48 rad, and that must be less than with it.
 - **FAIL WA3 he goes to the doors and knocks once at each:** one knock in 230 s, at (36.7, 0, 0), the first house with somebody at home, as wanted; the second one, at x 47, is never knocked at. The empty house was rightly passed by.
 
+**test_wild_monsters: green, 30 of 30. FINAL.**
+
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_wild_arts | - | RED (exit 1) | 54 | 3.1 | 0 | - | 05e4dc94 |
