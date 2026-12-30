@@ -1,10 +1,13 @@
-# Result 1230_idle_z-r29-reds_gt10 (part, 2 to come, by GT10)
+# Result 1230_idle_z-r29-reds_gt10 (part, 7 to come, by GT10)
 - branch: claude/cloud-z-r29 @ 110e3c59; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 suites green, 2 red at the first run, 2 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 1
+- **4 suites green, 2 red at the first run, 7 runs to come** (repeats and base runs are not counted); SCRIPT ERROR lines: 0; leak or orphan lines: 1
 
 **Nobody asked for this: with the queue empty GT10 runs the reds of its rows of 1229_222413_lead-core on the newest cloud-z-r29 (110e3c59cd, 121 commits later, the second round in it).** So the lead sees which of them the round has cured. Any request goes before it.
 - **test_town_plans: green here** (red on 6cde800646).
 - **test_pleas_play: still red, the test's**: it follows the first notice, which is now a story's and no plea (see RES_1229_222413_lead-core_gt10, row 735).
+- **test_playtest3_owner_route: green here** (red twice on 6cde800646).
+- **test_first_evening_keys: green here**; it came and went on 6cde800646, so three more runs follow to see how steady it is now, and two of test_life_law (the same question).
+- **test_pleas_play_2: still red, the test's**, like its sister.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
