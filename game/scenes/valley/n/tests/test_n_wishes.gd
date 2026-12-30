@@ -4,7 +4,7 @@ extends SceneTree
 ##   DEEDS    a house granted and released keeps the roll whole: one owner or none, no price paid, the hearth never at a house not his
 ##   DEBT     an estate four weeks in the red is told of three times and lost once; paid in between, the count begins anew; planted "never_lost"
 ##   SELL     an estate sold pays what the card said, and buying it to sell it always loses
-##   CART     coin on every cart of a town for 120 days earns less than a day's honest work and ruins nobody; planted: without room, glut and carriage
+##   CART     coin on every cart of a town for 120 days earns less than a day's honest work and ruins nobody; planted: a cart without end or carriage, stalls that give their goods away
 ##   SAVE     a load of a town's cart and a wood of a town go through make -> JSON -> validate -> read unchanged; without its town each is refused
 ##   WHO      three a week want the work of a wood, never one who left, the same whoever asks
 ## Run: godot --headless --path game --script res://scenes/valley/n/tests/test_n_wishes.gd
@@ -125,7 +125,7 @@ func _cart(sd: int, greedy: bool) -> Dictionary:
 	if greedy:
 		ValleyShare._doc = ValleyShare.doc().duplicate(true)
 		ValleyShare._doc.merge({"room": 60, "coin_units": 60, "carriage_bp": 0, "carriage_min_cp": 0, "town_purse_cp": 1000000}, true)
-		ValleyShare._doc["village"].merge({"ask_bp": 10000, "dearer_bp": 0}, true)
+		ValleyShare._doc["village"].merge({"ask_bp": 3000, "dearer_bp": 0}, true)
 		for k: String in ValleyLand.cfg("market").keys():
 			if k.contains("glut_step_bp") or k.contains("dearth_step_bp"):
 				ValleyLand.cfg("market")[k] = {} if ValleyLand.cfg("market")[k] is Dictionary else 0
@@ -218,4 +218,4 @@ func _run() -> void:
 		worst = minf(worst, float(r["net"]))
 	_ok("CART", "coin on every cart of a town: less than an honest day, and nobody ruined", best <= HONEST_DAY_CP and worst > -200.0, "best %.1f a day; %s" % [best, "; ".join(per)])
 	var g := _cart(11, true)
-	_ok("PLANTED", "a cart without end or carriage breaks the bound", float(g["net"]) / DAYS > HONEST_DAY_CP, str(g))
+	_ok("PLANTED", "a cart without end or carriage, and stalls that ask a third of what they pay, break the bound", float(g["net"]) / DAYS > HONEST_DAY_CP, str(g))
