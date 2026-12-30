@@ -13,6 +13,7 @@
   - **A cure to consider (not tried):** when the fight ends, take back the fight's own lines; when the list is full, drop the oldest of those and never a find; or let the hoard's line stand first. test_db_bosses_e2e is the proof.
 - **row 1054 test_n_fights_e2e: NO VERDICT, cut at 3000 s.** Four journeys (seeds 12 to 15) and no two toll-takers on the road: the test's search, known to swing (GT14 had 2577 s and the same on 160fd36d, GT10 and GT6 as well). Not run whole again; its parts that need no road, "crag" and "careful", follow alone. (An earlier try was killed for memory.)
 - **NEW, row 1024 test_n_water_e2e, RETURN "the card offers the return", one row red: the TEST's fault, by reading.** The boatwright's card has a new first line, "Thank him", when he has had the player out of the water (`_to_thank`, valley_water.gd:406; not in 86ae59887d nor fed5ee5cde), and this test has just let him be pulled out. It asks `ch2[0]`. The next row is green: the return works and the deposit comes back (524 -> 544). Cure: look for the choice with the id "return" and not for the first. Not run again: the cause is plain.
+- row 1054 again: its part "crag" (parley and camp) is green, 295 s. Its part "careful" was cut at 1500 s, still on the road: that part looks for toll-takers too, so no verdict there.
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR |
 |---|---|---|---|---|---|
