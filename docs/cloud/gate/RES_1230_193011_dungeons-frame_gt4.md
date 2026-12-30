@@ -1,6 +1,6 @@
-# Result 1230_193011_dungeons-frame_gt4 (part, 19:38 UTC, 3 to come)
+# Result 1230_193011_dungeons-frame_gt4 (part, 19:42 UTC, 2 to come)
 - branch: claude/cloud-db-preview-next; run on bbe864cb; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4, session of 29 Dec)
-- 0 pass, 1 not green; SCRIPT ERROR 0
+- 0 pass, 2 not green; SCRIPT ERROR 0
 
 **DF3 is red on the base bbe864cbe7 too, so it is not of e92107fb2a's making:** 116 ms (cpu and clock alike, best of up to 3), alone on the box, limit 100. test_sleep_frame on the base runs now, alone; then both on e92107fb2a on this same machine, for the times side by side.
 
@@ -30,6 +30,7 @@ DEFEAT FRAME: 18/19 passed
 | suite | run with | verdict | seconds | peak GB | SCRIPT ERROR | leaked at exit | commit |
 |---|---|---|---|---|---|---|---|
 | test_defeat_frame on bbe864cb, alone | - | RED (exit 1) | 256 | 4.8 | 0 | - | bbe864cb |
+| test_sleep_frame on bbe864cb, alone | - | RED (exit 1) | 278 | 5.0 | 0 | - | bbe864cb |
 
 test_defeat_frame on bbe864cb, alone, the failing lines:
 ```
@@ -37,4 +38,10 @@ FAIL DF3 no frame of the defeat or the wake over 100 ms  [longest, best of up to
 DEFEAT FRAME: 18/19 passed
 ```
 
-To come: test_sleep_frame on bbe864cb, alone, test_defeat_frame on e92107fb, alone, test_sleep_frame on e92107fb, alone
+test_sleep_frame on bbe864cb, alone, the failing lines:
+```
+FAIL SF3 no frame of the sleep, the wake, its save or the wait over 100 ms  [sleep 116 ms, wait 75 ms]
+SLEEP FRAME: 14/15 passed
+```
+
+To come: test_defeat_frame on e92107fb, alone, test_sleep_frame on e92107fb, alone
