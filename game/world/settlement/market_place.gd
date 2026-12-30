@@ -25,6 +25,9 @@ const HOLE_S := 0.75
 static var tool_off := false            # square_plans: the same places with an older country's squares
 
 
+const WEDGE_M2 := 440.0                # so much ground a town's market in a fork of two ways has at least
+
+
 static func rule(r: Dictionary, tier: String) -> Dictionary:
 	return ((r.get("squares", {}) as Dictionary).get("tiers", {}) as Dictionary).get(tier, {})
 
@@ -85,6 +88,8 @@ static func space(g: SettlementCity.Ground, tier: String, sh: Dictionary, r: Dic
 		"wedge":
 			var half_a := acos(clampf(float(wedge[2]), -1.0, 1.0)) * 0.5
 			var deep := clampf((wide + 4.0) / (2.0 * tan(half_a)), wide * 0.7, long * 1.15)
+			if ru.has("stalls_least") and g.cx.design.country_rev >= RegionSwitch.QUARTERED:      # room for its row of stalls, however sharp or blunt the corner
+				deep = minf(maxf(deep, sqrt(WEDGE_M2 / tan(half_a))), wide * 2.0)
 			var pa := _cut_at(wedge[0][2], g.c, deep / cos(half_a))
 			var pb := _cut_at(wedge[1][2], g.c, deep / cos(half_a))
 			var poly := pa.duplicate()
@@ -934,7 +939,7 @@ static func faults(rec: Dictionary, design: RegionDesign = null) -> Array:
 				var a := pts[k - 1] - at
 				var c := pts[k] - at
 				on_way = minf(on_way, SettlementCity.rect_seg_dist(own, Vector2(a.dot(x), a.dot(d)), Vector2(c.dot(x), c.dot(d))) - float(st["half_width"]))
-		if near > 0.0 and on_way > NEAR_WAY and String(p["by"]) != "worn":      # (that one stands by a line trodden to it: Quarter.on_green)
+		if near > 0.0 and on_way > NEAR_WAY and not ["worn", "quarter"].has(String(p["by"])):      # (that one stands by a line trodden to it: Quarter.on_green; or in the middle of its quarter's yard)
 			out.append("square: %s at %s stands alone, %.1f m from any way" % [p["type"], at, on_way])
 		if on_way < -0.8:
 			out.append("square: %s at %s stands in a way" % [p["type"], at])
