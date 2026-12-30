@@ -402,10 +402,13 @@ func _session() -> Object:
 	return sd.world.get(&"session") if sd != null and sd.world != null else null
 
 
+const TURN_K := 0.2                      # while he turns the face of a new part to them he is whole, and hardly hurt: he is to be looked at then,
+                                         # not hewn at (two lords fell to one who only swings, 30 December)
+
 func _taken_k(rec: Dictionary, dtype: String, striker: int) -> float:
 	if fight == null:
 		return 1.0
-	return fight.taken_k(dtype, float(rec.hold_t) > 0.0 and float(rec.hold_t) < 50.0, known(striker)) * (event.guard_k() if event != null else 1.0)
+	return fight.taken_k(dtype, float(rec.hold_t) > 0.0 and float(rec.hold_t) < 50.0, known(striker)) * (event.guard_k() if event != null else 1.0) * (TURN_K if best.sim_time < turns_until else 1.0)
 
 
 
