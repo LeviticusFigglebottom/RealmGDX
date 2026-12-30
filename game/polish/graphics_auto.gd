@@ -6,6 +6,7 @@ extends RefCounted
 ## the hardware, so another card or screen asks afresh; Settings' "Detect Again" forgets it.
 ## The choosing (choose, verdict, parse_video_mb) is pure: no display, no files (game/polish/tests/test_graphics_auto.gd).
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const DATA_REL := "config/graphics_auto.json"
 const STORE := "user://graphics_auto.json"
 const TIERS: Array[String] = ["low", "medium", "high", "ultra"]
