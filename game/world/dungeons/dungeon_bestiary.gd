@@ -3761,7 +3761,7 @@ func _sync_crowds(dt: float) -> void:
 		elif kit and int(rec.swing_n) % 2 == 0 and clip in ["rear", "strike"] and crowd.has_clip(clip + "2"):
 			clip += "2"
 		if bool(rec.alive) and float(rec.hold_t) > OccupantBody.STRIKE_S:
-			phase = LordShow.wound(shows, clip, phase, _cur_windup(rec) - OccupantBody.STRIKE_S)
+			phase = LordShow.wound(clip, phase, _cur_windup(rec) - OccupantBody.STRIKE_S)
 		if not crowd.has_clip(clip):
 			clip = "stand"
 		# It glides back from the lunge rather than snapping home.

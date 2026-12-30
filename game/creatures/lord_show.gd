@@ -50,64 +50,32 @@ static func stroke(spec: Dictionary, tell: String, turns_s: float, clip: String,
 
 
 ## A quick blow is told by the body alone: no word on the screen can be read in that time. So where the wind-up is short the body goes
-## up at once and stands there, clear, CLEAR_S before it strikes; the blow falls when it always did. As far as there is time: it is
-## never up in less than QUICKEST_S, or it would jump. A longer wind-up is played as it was made. `wind_s`: the wind-up without the
-## stroke itself. The false strokes keep their own time (`stroke`).
+## up at once, the whole way, and stands there, clear, CLEAR_S before it strikes; the blow falls when it always did. As far as there is
+## time: it is never up in less than QUICKEST_S, or it would jump. A longer wind-up is played as it was made. `wind_s`: the wind-up
+## without the stroke itself. The false strokes keep their own time (`stroke`).
 const CLEAR_S := 0.4
-const QUICKEST_S := 0.16
+const QUICKEST_S := 0.14
 const WINDS := {"rear": 1.0, "rear2": 1.0, "rear_2h": 1.0, "rear_c": 1.0, "rear2_c": 1.0, "blow": 0.5, "gaze": 0.8}      # how far of the clip it is
 static var planted_slow := false         # (test: every wind-up spread over its time, as it was)
-static var _up_at := {}
 
+## (He is as good as up a little after the middle of it, so it may last longer than what CLEAR_S leaves.)
 static func raise_s(wind_s: float) -> float:
-	return maxf(2.0 * (wind_s - CLEAR_S), QUICKEST_S)
+	return maxf(1.7 * (wind_s - CLEAR_S), QUICKEST_S)
 
 
-static func wound(spec: Dictionary, clip: String, phase: float, wind_s: float) -> float:
+static func wound(clip: String, phase: float, wind_s: float) -> float:
 	if planted_slow or not WINDS.has(clip) or wind_s < 0.05:
 		return phase
 	var top := float(WINDS[clip])
-	var up := _is_up(spec, clip, top)
 	var quick := raise_s(wind_s)
-	if up / top * wind_s <= quick:
+	if wind_s <= quick:
 		return phase
-	var t := clampf(phase / top, 0.0, 1.0) * wind_s
-	if t >= quick:
-		return lerpf(up, top, (t - quick) / maxf(wind_s - quick, 0.01))
-	return up * (1.0 - pow(1.0 - t / quick, 2.0))
+	return top * (1.0 - pow(1.0 - clampf(phase / top * wind_s / quick, 0.0, 1.0), 3.0))
 
 
 ## By which part of a wind-up a blow from a side has turned the body.
 static func turned_by(wind_s: float) -> float:
 	return 0.5 if planted_slow else minf(0.5, raise_s(wind_s) / maxf(wind_s, 0.05))
-
-
-## From which key on the wind-up only holds: the first after which nothing is far from how it ends.
-static func _is_up(spec: Dictionary, clip: String, top: float) -> float:
-	var id := "%s/%s" % [spec.get("id", spec.get("name", spec.get("doc", ""))), clip]
-	if _up_at.has(id):
-		return float(_up_at[id])
-	var keys: Array = (((spec.get("clips", {}) as Dictionary).get(clip, {}) as Dictionary).get("keys", []) as Array).filter(func(k: Dictionary) -> bool: return float(k["t"]) <= top + 0.001)
-	var at := top
-	if keys.size() > 1:
-		var end := (keys[-1] as Dictionary).get("pose", {}) as Dictionary
-		var all := _apart((keys[0] as Dictionary).get("pose", {}), end)
-		for i in range(keys.size() - 1, 0, -1):
-			if _apart((keys[i] as Dictionary).get("pose", {}), end) > all * 0.15:
-				break
-			at = float(keys[i]["t"])
-	_up_at[id] = at
-	return at
-
-
-static func _apart(a: Dictionary, b: Dictionary) -> float:
-	var sum := 0.0
-	for bone: String in b.keys() + a.keys().filter(func(k: String) -> bool: return not b.has(k)):
-		var p: Array = a.get(bone, [])
-		var q: Array = b.get(bone, [])
-		for i in 3:
-			sum += absf((float(p[i]) if i < p.size() else 0.0) - (float(q[i]) if i < q.size() else 0.0))
-	return sum
 
 
 ## How high the blow of that shape comes, metres, for a body `size_k` times its own size (its file's `needs.tall`, measured from
