@@ -1,6 +1,6 @@
-# Result 1230_015542_worldgen_gt9 (part, 3 to come, by GT9)
+# Result 1230_015542_worldgen_gt9 (part, 2 to come, by GT9)
 - branch: claude/prod-worldgen-number4 @ 580f8a80; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, up to 4 jobs on 4 cores; suites run directly
-- **4 pass, 4 red, 3 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
+- **5 pass, 4 red, 2 to come**; SCRIPT ERROR lines: 0; leak or orphan lines: 0
 
 **GT12, so that nothing runs twice (05:36 UTC): done here on BOTH commits: test_town_pride, test_town_duties, test_settlement_services; test_street_net is green here on 580f8a80. test_settlement_voice's base, test_settlement_tiers and test_settlement_planner run here now. test_settlement_start is yours.**
 
@@ -19,6 +19,7 @@
 | test_settlement_services (base) | 62c9a3d8 | pass | 102 | 3.4 | 0 |
 | test_town_pride (base 62c9a3d8) | 62c9a3d8 | pass | 150 | 3.3 | 0 |
 | test_town_duties (base 62c9a3d8) | 62c9a3d8 | pass | 245 | 3.3 | 0 |
+| test_settlement_voice (base 62c9a3d8) | 62c9a3d8 | pass | 120 | 3.4 | 0 |
 
 **test_town_pride** @ 580f8a80 (rc=1, 544 s)
 ```
