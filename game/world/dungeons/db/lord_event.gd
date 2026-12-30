@@ -948,7 +948,8 @@ func _scrape(rec: Dictionary, who: Dictionary, now: float) -> void:
 ## The sign of stroke `st` is on him from now (outside the bestiary's own rhythm of blows).
 func _wind_up(rec: Dictionary, st: String, now: float) -> void:
 	var sh := live.fight.shape(st)
-	var s := clampf(live.base_windup * float(live.fight.phase_row().get("windup_k", 1.0)) * float(sh.windup_k), 0.6, 2.6)
+	var band: Array = DbBossBook.rules().get("tell_s", [0.63, 2.6])      # (one number for every stroke of every lord: BU19)
+	var s := clampf(live.base_windup * float(live.fight.phase_row().get("windup_k", 1.0)) * float(sh.windup_k), float(band[0]), float(band[1]))
 	rec.hold_t = s
 	rec.windup_s = s
 	rec.windup_at = now

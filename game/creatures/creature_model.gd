@@ -67,7 +67,7 @@ func _material(crowd: bool, through := false) -> ShaderMaterial:
 	m.set_shader_parameter(&"crisp_cut", spec.has("stature"))      # a monster: far off, a cut hat left specks over the head
 	m.set_shader_parameter(&"fine", typeof(arrays[Mesh.ARRAY_CUSTOM0]) != TYPE_NIL)
 	m.set_shader_parameter(&"span", float((spec.get("stature", {}) as Dictionary).get("height", 1.4)))
-	var hot := 0
+	var hot: int = 0
 	for i in clip_names.size():
 		if String(clip_names[i]) in ["rear", "strike", "rear2", "strike2", "breath", "signature"] or (spec.get("hot", []) as Array).has(String(clip_names[i])):
 			hot |= 1 << i

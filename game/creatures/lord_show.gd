@@ -49,6 +49,35 @@ static func stroke(spec: Dictionary, tell: String, turns_s: float, clip: String,
 	return [clip, phase]
 
 
+## A quick blow is told by the body alone: no word on the screen can be read in that time. So where the wind-up is short the body goes
+## up at once, the whole way, and stands there, clear, CLEAR_S before it strikes; the blow falls when it always did. As far as there is
+## time: it is never up in less than QUICKEST_S, or it would jump. A longer wind-up is played as it was made. `wind_s`: the wind-up
+## without the stroke itself. The false strokes keep their own time (`stroke`).
+const CLEAR_S := 0.4
+const QUICKEST_S := 0.14
+const WINDS := {"rear": 1.0, "rear2": 1.0, "rear_2h": 1.0, "rear_c": 1.0, "rear2_c": 1.0, "blow": 0.5, "gaze": 0.8}      # how far of the clip it is
+static var planted_slow := false         # (test: every wind-up spread over its time, as it was)
+
+## (He is as good as up a little after the middle of it, so it may last longer than what CLEAR_S leaves.)
+static func raise_s(wind_s: float) -> float:
+	return maxf(1.7 * (wind_s - CLEAR_S), QUICKEST_S)
+
+
+static func wound(clip: String, phase: float, wind_s: float) -> float:
+	if planted_slow or not WINDS.has(clip) or wind_s < 0.05:
+		return phase
+	var top := float(WINDS[clip])
+	var quick := raise_s(wind_s)
+	if wind_s <= quick:
+		return phase
+	return top * (1.0 - pow(1.0 - clampf(phase / top * wind_s / quick, 0.0, 1.0), 3.0))
+
+
+## By which part of a wind-up a blow from a side has turned the body.
+static func turned_by(wind_s: float) -> float:
+	return 0.5 if planted_slow else minf(0.5, raise_s(wind_s) / maxf(wind_s, 0.05))
+
+
 ## How high the blow of that shape comes, metres, for a body `size_k` times its own size (its file's `needs.tall`, measured from
 ## the clips); `lies`: a false stroke; `with_it`: with a piece of the hall in his hand (`carrying`), which goes far higher.
 ## 0 when nobody measured it.

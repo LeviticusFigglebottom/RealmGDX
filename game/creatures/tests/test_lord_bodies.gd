@@ -17,10 +17,30 @@ extends SceneTree
 ##   EVENT   what the hall makes of a lord is shown (LordShow.event): once and held, or going on; before a stagger, not after
 ##           death, but for the way he ends; with the pillar in his hand he goes and strikes with it and wears it, live in a
 ##           bestiary (planted: the same body with nothing told shows none of it)
+##   NAMED   every body a boss is given by name is there, so that no join loses one unseen (planted: a name nobody has)
 ## Run: godot --headless --path game --script res://creatures/tests/test_lord_bodies.gd
 
 var _passed := 0
 var _failed := 0
+
+
+## Which lords' own bodies (`body` in data/dungeons/db/bosses.json) are not all there: the figure's file, its bake, or its row among
+## the species, without which the game gives him a borrowed one. NOT_MADE: named there already, not made yet.
+const NOT_MADE := ["boss_smuggler_queen", "boss_gaoler", "boss_sapper_captain"]
+
+static func gone(bosses: Array, species: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	for b: Dictionary in bosses:
+		var id := String(b.get("body", ""))
+		if id == "" or id in NOT_MADE:
+			continue
+		if not FileAccess.file_exists(DataRoot.path("creatures/%s.json" % id)):
+			out.append(id + ": no figure")
+		elif not ResourceLoader.exists("res://creatures/baked/%s.res" % id):
+			out.append(id + ": no bake")
+		elif not species.has(id):
+			out.append(id + ": no row among the species")
+	return out
 
 
 func _initialize() -> void:
@@ -37,6 +57,12 @@ func _ok(gate: String, label: String, cond: bool, detail := "") -> void:
 
 
 func _run() -> void:
+	var bosses: Array = DbBossBook.data().get("bosses", [])
+	var named := bosses.filter(func(b: Dictionary) -> bool: return String(b.get("body", "")) != "" and not String(b.body) in NOT_MADE).size()
+	var gone_now := gone(bosses, DbBossBook.species_ids())
+	var fault := gone(bosses + [{"body": "boss_nobody"}], DbBossBook.species_ids())
+	_ok("NAMED", "every lord has the body he is given", named >= 22 and gone_now.is_empty(), "%d named; gone: %s" % [named, gone_now])
+	_ok("NAMED", "planted: a body that is not there is named", fault.has("boss_nobody: no figure"), str(fault))
 	var lords: Array[String] = []
 	for id: String in CreatureSpec.species_ids():
 		if LordShow.is_lord(CreatureLibrary.spec_of(id)):
@@ -50,6 +76,7 @@ func _run() -> void:
 		_ends(id)
 		_lies(id)
 	_far_planted()
+	_told_in_time(lords)
 	_phases(lords)
 	_after_the_fall()
 	_rows()
@@ -61,6 +88,65 @@ func _run() -> void:
 	_gives_ground()
 	print("SUMMARY %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
+
+
+## A quick blow is told by the body alone (LordShow.wound). How long it stands in the shape of its stroke before it strikes: from when
+## three quarters of the way from how it stood are behind it, by its joints, in a wind-up of `whole` seconds.
+func _stands_clear(id: String, clip: String, top: float, whole: float) -> float:
+	var sp := CreatureLibrary.spec_of(id)
+	var m := CreatureMotion.new(sp)
+	var wind := whole - OccupantBody.STRIKE_S
+	var first := _joints(m, clip, 0.0)
+	var end := _joints(m, clip, top)
+	var all := _off(first, end)
+	var clear := wind
+	for i in range(240, -1, -1):
+		if _off(_joints(m, clip, LordShow.wound(clip, top * i / 240.0, wind)), end) > all * 0.25:
+			break
+		clear = wind * i / 240.0
+	return wind - clear
+
+
+func _joints(m: CreatureMotion, clip: String, phase: float) -> PackedVector3Array:
+	m.begin()
+	m.add(m.clips[clip], phase)
+	m.solve()
+	var out := PackedVector3Array()
+	for x: Transform3D in m.xf:
+		out.append(x * Vector3.ZERO)
+		out.append(x * Vector3(0.0, 2.0, 1.0))
+	return out
+
+
+func _off(a: PackedVector3Array, b: PackedVector3Array) -> float:
+	var sum := 0.0
+	for i in a.size():
+		sum += a[i].distance_to(b[i])
+	return sum
+
+
+## The six of game/tests/ui/test_boss_signs.gd that fall too quickly for words, at the time they have there, and every lord's strokes at
+## the shortest any lord's stroke may have (`tell_s` in data/dungeons/db/bosses.json).
+func _told_in_time(lords: Array[String]) -> void:
+	var rows: Array = [["smugglers", "rear", 1.0, 0.66], ["smugglers", "rear2", 1.0, 0.66], ["boss_goblin_warchief", "rear2", 1.0, 0.74], ["boss_den_mother", "rear2", 1.0, 0.70], ["boss_thorn_queen", "rear2", 1.0, 0.69]]
+	var least := float((DbBossBook.rules().tell_s as Array)[0])
+	for id in lords:
+		for c: Array in [["rear", 1.0], ["rear2", 1.0], ["blow", 0.5]]:
+			if (CreatureLibrary.spec_of(id)["clips"] as Dictionary).has(c[0]):
+				rows.append([id, c[0], c[1], least])
+	var short: Array = []
+	var was := 0
+	for r: Array in rows:
+		var s := _stands_clear(r[0], r[1], r[2], r[3])
+		if s < LordShow.CLEAR_S - 0.011:
+			short.append("%s %s of %.2f s: %.2f" % [r[0], r[1], r[3], s])
+		LordShow.planted_slow = true
+		was += int(_stands_clear(r[0], r[1], r[2], r[3]) < LordShow.CLEAR_S - 0.011)
+		LordShow.planted_slow = false
+	_ok("TOLD", "a quick blow is told by the body: it stands clear %.1f s before it strikes" % LordShow.CLEAR_S, short.is_empty(), "%d strokes; %s" % [rows.size(), short])
+	_ok("TOLD", "planted: spread over its time, most are not", was > rows.size() / 4, "%d of %d" % [was, rows.size()])
+	var quicker := _stands_clear("boss_thorn_queen", "rear2", 1.0, least - 0.1)
+	_ok("TOLD", "planted: a tenth of a second less than that and it is not", quicker < LordShow.CLEAR_S - 0.011, "%.2f s" % quicker)
 
 
 ## {top, left, right}: metres, over all of a body at one moment; the sides only above the knee of a man.
