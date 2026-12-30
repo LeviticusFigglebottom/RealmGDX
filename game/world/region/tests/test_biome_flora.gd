@@ -41,6 +41,12 @@ const BEL_DIGEST := "a02d0c922049fc0a/11064"
 ## The six clearings and the way to the wallow, as above: 46 fewer.
 const LIVE_DIGEST := "eac46e3a7b81416c/6150"
 
+## An OLD journey: ground 3 and the near country of twelve mouths (RegionSwitch.MOUTHS). Every plant stands where it stood when the journey was
+## begun, whatever newer ground, rail or rule there is. Taken on a8dd8c4863, before ground 4 and before post and rail; never to be moved.
+const OLD_GROUND := 3
+const OLD_BEL := "31a8341e1807426e/11057"
+const OLD_LIVE := "ba6f48882afd83e9/6146"
+
 var fails := 0
 
 
@@ -101,6 +107,18 @@ static func bel_digest(ow: VoxelOverworld, meshes := true) -> String:
 	return "%s/%d" % [ctx.finish().hex_encode().substr(0, 16), n]
 
 
+## Belorgard as a journey begun before ground 4 and before post and rail has it.
+func old_journey() -> ValleyWorld:
+	var s := ValleySession.new()
+	s.home_land_rev = OLD_GROUND
+	s.country_rev = RegionSwitch.MOUTHS
+	RegionSwitch.play(RegionSwitch.MOUTHS)
+	var w := ValleyWorld.new()
+	root.add_child(w)
+	w.build_valley(s, 0, {"region": false, "build_visuals": false, "build_dungeon": false, "build_nav": false})
+	return w
+
+
 func _run() -> void:
 	var digest_only := false
 	for a: String in OS.get_cmdline_user_args():
@@ -126,6 +144,14 @@ func _run() -> void:
 		quit(0)
 		return
 	_ok(ld == LIVE_DIGEST, "A the woods the game plants in Belorgard unchanged (%s, expected %s)" % [ld, LIVE_DIGEST])
+	for fine: Array in [["0", OLD_BEL, "voxel plants"], ["", OLD_LIVE, "woods the game plants"]]:
+		OS.set_environment("REALM_FINE_FLORA", fine[0])
+		var before := old_journey()
+		var od := bel_digest(before.overworld, fine[0] == "0")
+		before.free()
+		_ok(od == fine[1], "A an old journey keeps every one of its %s (%s, expected %s)" % [fine[2], od, fine[1]])
+	OS.set_environment("REALM_FINE_FLORA", "")
+	RegionSwitch.play(RegionSwitch.for_new())
 	_climates(live.overworld)
 	live.free()
 	if not OS.get_cmdline_user_args().has("skip_b=1"):
