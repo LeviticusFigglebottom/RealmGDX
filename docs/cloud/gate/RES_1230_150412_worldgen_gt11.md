@@ -1,4 +1,4 @@
-# Result 1230_150412_worldgen_gt11 (part, 2 to come, 16:19 UTC, by GT11)
+# Result 1230_150412_worldgen_gt11 (part, 1 to come, 17:10 UTC, by GT11)
 - branch: claude/prod-worldgen-four-try1 @ 3d268baf; Godot 4.8-beta5 Linux headless (no GPU), a fresh XDG_DATA_HOME each, at most 3 jobs on 4 cores; as the CI runs a suite (its own --fixed-fps; a SCRIPT ERROR is red)
 - first runs: **1 pass, 15 not**; SCRIPT ERROR lines, all runs: 0
 
@@ -256,7 +256,7 @@ FAIL the bounds are closed by a rise: at 0 of 1726 places round them (134 more l
 FAIL each of the 2 highroads that leave the valley runs up a pass: the bed climbs at least -0.1 m in its first 120 m past the bounds, never steeper than 8%
 ```
 
-Still to come: test_biome_looks (again), test_walk_smooth
+Still to come: test_walk_smooth
 
 | suite | commit | verdict | s | peak GB | SCRIPT ERROR | leak/orphan lines | jobs beside |
 |---|---|---|---|---|---|---|---|
@@ -276,6 +276,7 @@ Still to come: test_biome_looks (again), test_walk_smooth
 | test_we_water_unit | 3d268baf | **FAIL** rc=1 | 172 | 3.9 | 0 | 0 | 2 |
 | test_db_mouths | 3d268baf | **FAIL** rc=1 | 975 | 3.2 | 0 | 0 | 2 |
 | test_region_pages | 3d268baf | **FAIL** rc=1 | 1017 | 5.1 | 0 | 1 | 2 |
+| test_biome_looks (again) | 3d268baf | **FAIL** rc=1 | 219 | 3.1 | 0 | 0 | 2 |
 
 **test_map_rim** @ 3d268baf (rc=1, 71 s)
 ```
@@ -390,4 +391,11 @@ FAIL the rise is a slope in the countries of seeds 2, 4, 5, 6, 7 and 8 as well: 
 FAIL the bounds are closed by a rise: at 0 of 1726 places round them (134 more lie in a pass, gorge or side valley) the ground never gets too steep to walk between the mountains' foot and the unseen wall; away from the corners the foot stands 31 m inside the bounds on average and up to 90 m; mean climb from the foot to the wall 73 m; steepest 2 m climbs 9.2 m at (-304.0, 3698.0) in laurel_forest (a slope, not a wall of blocks)
 FAIL each of the 2 highroads that leave the valley runs up a pass: the bed climbs at least -0.1 m in its first 120 m past the bounds, never steeper than 8%
 REGION PAGES: 6 FAILED
+```
+
+**test_biome_looks (again)** @ 3d268baf (rc=1, 219 s)
+```
+FAIL the map builds on workers in 41813 ms
+FAIL every border changes colour over >= 20 m ([6, 10, 11, 13, 21, 25, 33, 34, 34, 36, 37, 41, 41, 43, 45, 45, 47, 48, 48, 49, 49, 49, 50, 51, 52, 52, 54, 58, 61, 63, 64, 66, 68, 70, 71, 73, 78, 79, 79, 80, 81, 82, 83, 90, 104, 105, 107, 108, 111, 113, 119, 120, 120, 122])
+FAIL: 354 passed, 2 failed
 ```
