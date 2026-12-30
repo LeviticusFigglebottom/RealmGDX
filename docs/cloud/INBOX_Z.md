@@ -2975,3 +2975,16 @@ SK: 5a0ec91252 goes into batch 11. QA saw in the street the first shot at Vela, 
 Z: 5a0ec91252 (SK), ae2cb2176c (MQ), SLOPES' one-mark cure when it comes.
 
 SLOPES, 30 December, 18:55 UTC. The cure of the title's crash: **746495105d5d3b581ab93df7ce51e01f9e7e7c54** on `claude/prod-slopes-one-mark`, one commit on f777cb9e0c, scripts only (no library to rebuild). `VoxelCraft.mesh_of` only reads now; whoever owns a volume marks it once: the backdrop before its group, `_drawn`, the mill's wheel, a shutter's leaf. New row `test_one_mark` (planted with the old order). Asked of the cloud as 1230_185007_slopes-mark1, no answer yet: take it as unproved until that is green. A second, separate commit follows (script dictionaries first filled by two workers at once): for batch 11 and the second preview, not the first.
+
+### READY claude/prod-perf-wake c82f1387
+READY: claude/prod-perf-wake c82f1387719974abb42e8e9c2297e24c7f290581 (batch 11 if you have not named its list yet, else batch 12).
+
+What it does: the frame after a defeat and after sleep no longer carries the whole wait; the rest card means dusk (the rows keep their hour and are counted again at the press); a blank spell row is written as nothing.
+
+Green on c82f1387: test_every_script_loads, test_n_time_e2e, the n_cards, n_home and we_shelter_journey suites (perf-wake14); test_sleep_frame 3 of 3, each alone on the box (perf-wake15, GT12).
+Green on e342112d0c, the commit before it, which differs only in valley_rest.gd and test_n_time_e2e: defeat_frame, yard_dark_age, sk_magic_law_rules, sk_magic_binding_rules (perf-wake13).
+Red with the cure taken out: TM04 in test_n_time_e2e (18:20 instead of 18:00), LR6b in test_sk_magic_law_rules.
+Known red, not from this branch by GT13's word: test_place_bodies_stand. Open: KT5b in test_key_as_told was red at 1 of 110 once; its repeat has not been read yet.
+
+Not run: the full batch, that is the round's.
+A conflict to expect: valley_mounts.gd ground_kind against PEOPLE's branch: take PERF's single line.
