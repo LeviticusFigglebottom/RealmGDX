@@ -636,3 +636,4 @@ Every verdict is in docs/cloud/gate/RES_*_gt4.md, each with the sha it ran on.
 - heartbeat 2026-12-30 10:05 UTC (running: 1230_100232_perf-r29e_gt4 test_read_once,1230_100232_perf-r29e_gt4 test_sound_and_parking,1230_100232_perf-r29e_gt4 test_story_fight_fall; 6 waiting)
 - heartbeat 2026-12-30 10:23 UTC (running: 1230_101246_rooms_gt4 test_every_script_loads,1230_101246_rooms_gt4 test_flagon_door,1230_101246_rooms_gt4 test_table_sets; 2 waiting)
 - heartbeat 2026-12-30 10:41 UTC (running: 1230_103331_weapons-port8_gt4 test_shut_door,1230_103522_worldgen_gt4 country_sums A seed 1,1230_103522_worldgen_gt4 country_sums B seed 1; 16 waiting)
+- heartbeat 2026-12-30 10:59 UTC (running: 1230_103522_worldgen_gt4 test_journey_countries SEEDS=3_4_7_8,1230_103522_worldgen_gt4 test_journey_countries SEEDS=9_10_11_12,1230_103522_worldgen_gt4 test_every_script_loads; 9 waiting)
