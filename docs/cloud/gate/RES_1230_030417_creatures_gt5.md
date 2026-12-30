@@ -1,4 +1,4 @@
-# Result 1230_030417_creatures_gt5 (partial, 04:32 UTC, by GT5; 8 of 9)
+# Result 1230_030417_creatures_gt5 (final, 04:34 UTC, by GT5; 9 of 9)
 - taken by GT5, 2026-12-30 03:06 UTC
 - branch: claude/prod-creatures-fight @ fbd0a74b; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, direct runs, up to 2 other jobs beside
 
@@ -12,8 +12,9 @@
 | test_lord_bodies | PASS | 55 | 3.2 | 0 | 0 |
 | test_db_boss_bodies_on_db_form_da4db07f | PASS | 56 | 3.1 | 0 | 0 |
 | test_dungeon_watch | PASS | 432 | 4.4 | 0 | 0 |
+| test_db_lord_event_on_db_form_da4db07f | PASS | 382 | 3.9 | 0 | 0 |
 
-Still to come: test_db_lord_event_on_db_form_da4db07f
+
 
 ### test_db_trophy: failing lines
 ```
