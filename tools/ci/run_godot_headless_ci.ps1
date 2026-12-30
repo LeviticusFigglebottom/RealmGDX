@@ -601,6 +601,7 @@ $godotSuites = @(
     @{ Name = "test_esc_hamlet_inn"; Script = "res://tests/ui/test_esc_hamlet_inn.gd" },
     # P1 perf: the Flagon's door parks the valley and keeps the inn warm (no rebuild either way), 0 orphans.
     @{ Name = "test_door_parking"; Script = "res://tests/prod_perf/test_door_parking.gd" },
+    @{ Name = "test_sound_and_parking"; Script = "res://tests/prod_perf/test_sound_and_parking.gd" },
     @{ Name = "test_journey_card"; Script = "res://tests/prod_perf/test_journey_card.gd" },
     @{ Name = "test_continue_there"; Script = "res://tests/prod_perf/test_continue_there.gd" },
     # P1 perf: the caches shipped in the package (manifest, hashes, export filter, lookups, a mod misses), and a
@@ -1772,6 +1773,8 @@ if ($Profile -eq "full") {
         @{ Name = "test_quest_sync_place"; Script = "res://tests/world/test_quest_sync_place.gd" },
         @{ Name = "test_quest_slice"; Script = "res://tests/world/test_quest_slice.gd" },
         @{ Name = "test_ground_shortcuts"; Script = "res://tests/world/test_ground_shortcuts.gd" },
+        @{ Name = "test_kept_news_and_fairs"; Script = "res://tests/world/test_kept_news_and_fairs.gd" },
+        @{ Name = "test_read_once"; Script = "res://tests/world/test_read_once.gd" },
         @{ Name = "test_places_after_digging"; Script = "res://tests/world/test_places_after_digging.gd" },
     @{ Name = "test_place_shortcuts"; Script = "res://tests/world/test_place_shortcuts.gd" },
         @{ Name = "test_brawl_cost"; Script = "res://tests/world/test_brawl_cost.gd" },

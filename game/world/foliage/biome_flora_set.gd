@@ -42,8 +42,14 @@ var _helpers := -1
 var _t0 := 0
 
 
+static var _reading := Mutex.new()      # each of the helpers of a load makes a set: the first reads the table, the others wait for it
+
+
+## `data` and `variants` are everybody's: read, never changed.
 func _init() -> void:
-	var raw: Variant = DataRoot.load_json(REL)
+	_reading.lock()
+	var raw: Variant = DataRoot.shared_json(REL)
+	_reading.unlock()
 	if raw is Dictionary:
 		data = raw
 		variants = data.get("variants", {})
