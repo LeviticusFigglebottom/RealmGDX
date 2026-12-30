@@ -49,7 +49,8 @@ static func _put(parts: Array[Dictionary], plan: Dictionary, room: String, text:
 		if String(p.room) == room:
 			p.text = "%s\n%s" % [p.text, text]
 			return
-	parts.append({"room": room, "at": SiteDungeonStory.room_label(plan, room) if room != "" else "", "text": text})
+	var at := SiteDungeonStory.room_label(plan, room) if room != "" else ""
+	parts.append({"room": room, "at": at.left(1).to_upper() + at.substr(1), "text": text})      # ("the walk of pillars", at the head of a line)
 
 
 static func _row(riddle: String, solved: bool, parts: Array[Dictionary]) -> Dictionary:

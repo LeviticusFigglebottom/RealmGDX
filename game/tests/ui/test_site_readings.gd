@@ -99,7 +99,8 @@ func _journal() -> void:
 	u.check(texts.size() == 1 and String(texts[0].text).contains(one) and String(texts[0].text).contains(two) and bool(texts[0].solved), "RP1 both, together, and solved", texts)
 	var rooms := {}
 	for c: Dictionary in [pz.clues[0], pz.clues[1]]:
-		rooms[String(c.room)] = SiteDungeonStory.room_label(plan, String(c.room))
+		var label := SiteDungeonStory.room_label(plan, String(c.room))
+		rooms[String(c.room)] = label.left(1).to_upper() + label.substr(1)
 	u.check((texts[0].parts as Array).map(func(p: Dictionary) -> String: return p.at) == rooms.values() and not rooms.values().has(""), "RP6 each text under the name of the room it was read in", texts[0].parts)
 	var kept: Array = JSON.parse_string(JSON.stringify(SiteDungeonSave.of(lv.session).slot_state(0, sid)["clues_read"]))
 	u.check(SiteReadings.texts(plan, kept, [pid])[0].text == texts[0].text, "RP1 the same words from what the save holds")
