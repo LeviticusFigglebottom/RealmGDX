@@ -268,7 +268,9 @@ func _fine(b: DungeonBestiary, from: Vector3, to: Vector3, w: int) -> String:
 			return ""
 		if t % 300 == 299:                        # five seconds: 18 m of steps
 			if Vector3(rec.cell).distance_to(was) * S < 0.6:
-				return "%.1f m before its end, at %s" % [Vector3(rec.cell).distance_to(to) * S, Vector3i(rec.cell)]
+				var pts: PackedVector3Array = way.way
+				return "%.1f m before its end, at %s (place %d of %d: %s; fro %.0f, anew %d, room %s)" % [Vector3(rec.cell).distance_to(to) * S, Vector3i(rec.cell), way.i, pts.size(),
+					Vector3i(pts[int(way.i)]) if not pts.is_empty() else null, way.get("fro", 0.0), way.get("anew", 0), b.paths.room_at(Vector3(rec.cell), w)]
 			was = rec.cell
 	return ""
 

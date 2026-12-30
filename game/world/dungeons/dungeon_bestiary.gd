@@ -608,12 +608,25 @@ func _along(rec: Dictionary, w: Dictionary, mps: float) -> bool:
 	if _wide(rec) > DungeonPaths.TIGHT and not pts.is_empty() and not planted_to_and_fro:
 		var off := Vector2(pts[int(w.i)].x - at.x, pts[int(w.i)].z - at.z).length()
 		if int(w.get("near_i", -1)) != int(w.i) or off < float(w.near_d) - 0.5:
-			if int(w.get("near_i", -1)) != int(w.i) or float(w.fro) <= TO_AND_FRO:
+			if int(w.get("near_i", -1)) != int(w.i) and int(w.get("anew", 0)) < 4 or float(w.get("fro", 0.0)) <= TO_AND_FRO:
 				w["fro"] = 0.0
+			elif int(w.get("near_i", -1)) != int(w.i):
+				w["fro"] = TO_AND_FRO + 0.1
 			w["near_i"] = int(w.i)
 			w["near_d"] = off
 		else:
 			w["fro"] = float(w.fro) + left
+			if float(w.fro) > TO_AND_FRO * 2.0 and int(w.get("anew", 0)) < 8:
+				# squeezing did not do it either: the place he makes for is no longer one he can go straight to. He looks for the way
+				# again from where he has come to, and in the end for one a man would take
+				w["anew"] = int(w.get("anew", 0)) + 1
+				var again := paths.way(at, pts[-1], _wide(rec) if int(w.anew) < 4 else DungeonPaths.TIGHT)
+				if not again.is_empty():
+					w["way"] = again
+					w["i"] = 0
+					w["near_i"] = -1
+					w["fro"] = TO_AND_FRO + 0.1 if int(w.anew) >= 4 else 0.0
+					pts = again
 		squeezes = float(w.fro) > TO_AND_FRO
 	while left > 0.01 and not pts.is_empty():
 		if int(w.i) < pts.size() - 1 and at.distance_to(pts[int(w.i)]) < 1.5:
