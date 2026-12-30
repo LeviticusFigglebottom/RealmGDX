@@ -473,3 +473,47 @@ func aim(at: Vector3) -> void:
 		pc.cam_yaw += wrapf(atan2(-to.x, -to.z) - atan2(-f.x, -f.z), -PI, PI)
 		pc.cam_pitch += atan2(to.y, Vector2(to.x, to.z).length()) - asin(clampf(f.normalized().y, -1.0, 1.0))
 		await p.frames(3)
+
+
+# ------------------------------------------------------------------ who has called his name, beside the horse (AUDIT_13 row 6)
+func do_called() -> void:
+	var m := ValleyMounts.of(p.v)
+	m.grant_horse(0, "bramble", "earned")                     # HARNESS
+	m.saddle_horse(0)
+	var hb := m.body(0)
+	var a := p.v.player_actor
+	await p.teleport(hb.global_position + hb.forward().rotated(Vector3.UP, deg_to_rad(90.0)) * 2.4)
+	await p.walk_keys(hb.global_position, 1.35, 4.0)
+	var k := KinCaller.of(p.v)
+	var t := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t < 90000 and not (k.state == "here" and k.pos.distance_to(a.global_position) < 3.0):
+		p.look_at(hb.global_position)
+		await p.idle(0.3)
+	o_("who calls him: '%s', %.1f m off, after %d s" % [k.state, k.pos.distance_to(a.global_position), (Time.get_ticks_msec() - t) / 1000])
+	if k.state != "here":
+		return
+	var right := 0
+	var n := 0
+	for deg: float in [90.0, 135.0, 225.0, 270.0, 90.0]:
+		await p.teleport(hb.global_position + hb.forward().rotated(Vector3.UP, deg_to_rad(deg)) * 2.4)
+		await p.walk_keys(hb.global_position, 1.35, 4.0)
+		p.look_at(hb.global_position)
+		var t2 := Time.get_ticks_msec()
+		while Time.get_ticks_msec() - t2 < 9000 and k.pos.distance_to(a.global_position) > 2.6:
+			await p.idle(0.3)                                             # she comes after him
+		p.look_at(hb.global_position)
+		await p.idle(0.8)
+		var at_her := p.hud_prompt()
+		p.look_at(k.pos)
+		await p.idle(0.8)
+		var at_caller := p.hud_prompt()
+		var ok1 := at_her.containsn("mount")
+		var ok2 := at_caller.containsn("called your name")
+		n += 2
+		right += int(ok1) + int(ok2)
+		o_("%d deg: the horse %.1f m, the caller %.1f m (%s). Eyes on the horse: '%s'%s; eyes on the caller: '%s'%s" % [deg, a.global_position.distance_to(hb.global_position), k.pos.distance_to(a.global_position), k.state, at_her, "" if ok1 else " <<<<<", at_caller, "" if ok2 else " <<<<<"])
+	p.look_at(hb.global_position)
+	await p.idle(0.8)
+	await p.key("E")
+	await p.idle(3.5)
+	o_("the words follow his eyes %d of %d; E with his eyes on the horse: mounted %s, panel '%s'" % [right, n, m.is_mounted(0), p.panel()])
