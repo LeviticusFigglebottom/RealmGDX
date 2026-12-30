@@ -62,6 +62,12 @@ func _run() -> void:
 	a.global_position = home + Vector3(1.6, 0.05, 1.6)
 	dung.call("notify_body_teleported", a, a.global_position)
 	pc.set_view(StringName(String(_args.view)))
+	await _film(dung, vf, wf, hz, a, pc)
+	OS.kill(OS.get_process_id())
+
+
+func _film(dung: Node3D, vf: VaultFight, wf: VaultWardenFight, hz: DungeonHazardsWarden, a: RigActor, pc: PlayerController) -> void:
+	var home := hz.get_warden_position()
 	for i in 240:                              # the hall's light, the loading card's going
 		_look(a, pc, home)
 		await physics_frame
@@ -102,7 +108,6 @@ func _run() -> void:
 		if i % 10 == 0:
 			await _save()
 	print("film done, %d pictures, done=%s" % [_shot, wf.done])
-	OS.kill(OS.get_process_id())
 
 
 func _look(a: RigActor, pc: PlayerController, at: Vector3) -> void:

@@ -81,6 +81,87 @@ func _exit_tree() -> void:
 		hz.live_choice = Callable()
 
 
+const STEP_CLEAR_M := 1.9
+## Where he comes down off the plinth: before the hero, but beside the line to him when the hero stands close under it.
+func _step_off(home: Vector3, hero: Vector3) -> Vector3i:
+	var to := (hero - home) * Vector3(1.0, 0.0, 1.0)
+	var way := to.normalized() if to.length() > 0.1 else Vector3.BACK
+	var best_at := Vector3i(-1, -1, -1)
+	var most := 0.0
+	for turn: float in [0.0, 0.9, -0.9, 1.4, -1.4, 2.0, -2.0]:
+		var at := vault.stand_near(home + way.rotated(Vector3.UP, turn) * STEP_OFF_M, home, STEP_OFF_M * 0.8)
+		if at.x < 0:
+			continue
+		var off := ((vault.bestiary.cell_to_world(at) - hero) * Vector3(1.0, 0.0, 1.0)).length()
+		if off > most + 0.05:
+			most = off
+			best_at = at
+		if off >= STEP_CLEAR_M:
+			break
+	return best_at
+
+
+## His watch-fires: as he wakes a pale fire catches in every brazier nobody has lit, one after another from him outward, and
+## sinks when the fight is over. They are light to see him by and no more: only a fire the hero lit himself counts against him.
+const FIRES_FROM_S := 0.5
+const FIRES_EACH_S := 0.45
+const FIRE_ENERGY := 1.9
+var _fires: Array[Dictionary] = []       # {id, node, light, at, u}
+var _fires_s := -1.0
+
+func _light_fires() -> void:
+	_put_out()
+	var ids: Array = DungeonHazardsWarden.BRAZIER_ORDER.filter(func(id: String) -> bool: return not hz.is_brazier_lit(id))
+	var from := hz.get_warden_position()
+	ids.sort_custom(func(a: String, b: String) -> bool:
+		return hz.get_brazier_position(a).distance_squared_to(from) < hz.get_brazier_position(b).distance_squared_to(from))
+	for i in ids.size():
+		var root := Node3D.new()
+		root.name = "WatchFire_%s" % ids[i]
+		root.position = hz.get_brazier_position(ids[i]) + Vector3(0.0, 1.05, 0.0)
+		var fl := VoxelFlame.new()
+		fl.cold = true
+		fl.size = 1.4
+		root.add_child(fl)
+		var l := OmniLight3D.new()
+		l.light_color = VISOR_COLOR.cold
+		l.omni_range = 9.0
+		l.light_energy = 0.0
+		l.shadow_enabled = false
+		l.position = Vector3(0.0, 0.45, 0.0)
+		root.add_child(l)
+		root.visible = false
+		hz._world_root.add_child(root)
+		_fires.append({"id": ids[i], "node": root, "light": l, "at": FIRES_FROM_S + FIRES_EACH_S * i, "u": 0.0})
+	_fires_s = 0.0
+
+
+func _tend_fires(dt: float) -> void:
+	if _fires.is_empty():
+		return
+	_fires_s += dt
+	var burn := active or _kneel >= 0.0
+	var left := 0.0
+	for f: Dictionary in _fires:
+		var on := burn and _fires_s >= float(f.at) and not hz.is_brazier_lit(f.id)
+		if on and not (f.node as Node3D).visible:
+			hz._play_3d_cue(&"matter_ignite", (f.node as Node3D).global_position, _striker, "", "")
+		f.u = move_toward(float(f.u), 1.0 if on else 0.0, dt / (0.35 if on else 1.5))
+		(f.node as Node3D).visible = float(f.u) > 0.0
+		(f.node as Node3D).scale = Vector3.ONE * maxf(float(f.u), 0.05)
+		(f.light as OmniLight3D).light_energy = FIRE_ENERGY * float(f.u) * (0.94 + 0.06 * sin(_fires_s * 9.0 + float(f.at) * 7.0))
+		left += float(f.u)
+	if not burn and left <= 0.0:
+		_put_out()
+
+
+func _put_out() -> void:
+	for f: Dictionary in _fires:
+		if is_instance_valid(f.node):
+			(f.node as Node3D).queue_free()
+	_fires.clear()
+
+
 ## `slot` takes him on: he steps down and the fight is on. {ok, error}.
 func begin(p_slot: int) -> Dictionary:
 	if active:
@@ -96,7 +177,7 @@ func begin(p_slot: int) -> Dictionary:
 	var home := hz.get_warden_position()
 	var to := hero.global_position - home
 	to.y = 0.0
-	var at := vault.stand_near(home + (to.normalized() if to.length() > 0.1 else Vector3.BACK) * STEP_OFF_M, home, STEP_OFF_M * 0.8)
+	var at := _step_off(home, hero.global_position)
 	if at.x < 0:
 		return {"ok": false, "error": "no_ground"}
 	_make_card()
@@ -138,6 +219,7 @@ func begin(p_slot: int) -> Dictionary:
 	_was = best.cell_to_world(rec.cell)
 	_say(DbBossBook.line(card, "intro"))
 	_cue(0)
+	_light_fires()
 	return {"ok": true}
 
 
@@ -360,6 +442,7 @@ func _process(dt: float) -> void:
 	if is_instance_valid(hz) and is_instance_valid(hz._warden_body_pivot):
 		_draw(dt)
 		_show(dt)
+		_tend_fires(dt)
 
 
 func _run(dt: float) -> void:

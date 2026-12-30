@@ -230,7 +230,21 @@ func _run() -> void:
 	_ok(bool(again.ok) and not wf.active and hz.get_warden_duel_state(0).status == "retreated" and vf.bestiary.find(VaultWardenFight.BODY_ID).is_empty(), "VW7 walking away yields: he is home, no body left behind")
 	hero.global_position = hz.get_warden_position() + Vector3(1.6, 0.05, 1.6)
 	var third: Dictionary = wf.begin(0)
-	_tick(30)
+	var clear := ((vf.bestiary.cell_to_world(wf.boss_rec().cell) - hero.global_position) * Vector3(1.0, 0.0, 1.0)).length()
+	_ok(clear >= VaultWardenFight.STEP_CLEAR_M, "VW21 he steps down where the hero is not: %.2f m from him" % clear)
+	var lit_before := hz.get_lit_brazier_count()
+	var caught: Array[float] = []
+	for i in 180:
+		_tick(1)
+		hero.vitals.reset()
+		hero.hp = hero.vitals.hp
+		var burning := wf._fires.filter(func(f: Dictionary) -> bool: return (f.node as Node3D).visible)
+		if burning.size() > caught.size():
+			caught.append(((burning[-1].node as Node3D).global_position - hz.get_warden_position()).length())
+	var outward := caught.duplicate()
+	outward.sort()
+	_ok(caught.size() == DungeonHazardsWarden.BRAZIER_ORDER.size() - lit_before and caught.size() > 0 and caught == outward and hz.get_lit_brazier_count() == lit_before,
+		"VW22 his watch-fires catch one after another from him outward, and are none of the hero's: at %s m" % [caught])
 	hero.hp = 0.0
 	hero.vitals.hp = 0.0
 	hero.receive_hit({attacker = null, attacker_id = 0, target = hero, target_id = hero.actor_id, zone = &"torso", bone = &"", point = hero.global_position + Vector3.UP,
@@ -239,6 +253,8 @@ func _run() -> void:
 		riposte = false, clip_t = 0.0, counter = false, attack_id = "t", attacker_name = "t"})
 	_tick(5)
 	_ok(bool(third.ok) and hero.is_down() and not wf.active and hz.get_warden_duel_state(0).status == "defeat" and not bool(hz.get_slot_profile(0).get("iron_seal_awarded", false)), "VW7 a hero who falls has lost, and no seal")
+	_tick(120)
+	_ok(wf._fires.is_empty(), "VW22 and they are out when it is over")
 	# ---------------------------------------------------------------- VW12: struck down, he is carried out; VW13: who draws off is come for
 	for i in 260:
 		vf._process(DT)
@@ -352,6 +368,7 @@ func _tick(n: int) -> void:
 		wf._run(DT) if wf.active else null
 		wf._draw(DT)
 		wf._show(DT)
+		wf._tend_fires(DT)
 		if wf._body != null:
 			seen[String(wf.moment(wf.boss_rec() if wf.active else {}, false)[0])] = true
 

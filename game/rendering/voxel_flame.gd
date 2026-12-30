@@ -11,6 +11,7 @@ const HEAT: Array[Color] = [Color(1.25, 0.70, 0.20), Color(1.20, 0.42, 0.06), Co
 
 var size := 1.0
 var cubes := 12
+var cold := false                    # a pale blue fire, the watch-fire of something dead (a lone flame only)
 var voxel := 1.0 / 16.0
 var _seeds: PackedFloat32Array
 var _t := 0.0
@@ -63,6 +64,8 @@ func _process(delta: float) -> void:
 		var at: Vector3 = posed[0]
 		var x := Transform3D(Basis.from_scale(Vector3.ONE * maxf(float(posed[1]) * size, 0.02)), at * voxel * size)
 		var c := heat(posed[2])
+		if cold:
+			c = Color(c.r * 0.22, c.g * 0.8 + c.r * 0.3, c.r * 0.95)
 		last_xform = x
 		last_color = c
 		multimesh.set_instance_transform(i, x)

@@ -12,6 +12,7 @@ extends SceneTree
 ##   FT13 out of breath he is open: a blow does more; by the journey he has more or less wind
 ##   FT14 below ground: after how many blows, and who
 ##   FT10 in a dungeon a man's stance is in his pace, his rest and his blow
+##   FT15 a hero who walks into him does not stand in his body: he gives ground, reeling and out of breath too
 ##   PF   planted: with FoeTemper off the same checks tell nobody apart
 ## Run: godot --headless --path game --script res://ai/tests/test_foe_temper.gd
 
@@ -181,6 +182,7 @@ func _run() -> void:
 	_telegraphs()
 	_opened()
 	_four()
+	_breast()
 	_dungeon()
 	for i in 3:
 		await process_frame
@@ -459,6 +461,28 @@ func _four() -> void:
 		var lives := float(sum.life[1]) / maxf(float(sum.life[0]), 0.01)
 		print("      %-22s before %5.2f after %5.2f   before %5.1f after %5.1f" % [id, sum.dps[0], sum.dps[1], sum.life[0], sum.life[1]])
 		_ok("FT9", hit <= 1.15 and hit >= 0.6 and lives >= 0.65 and lives <= 1.4 and hit * lives <= 1.25 and float(sum.dps[0]) > 0.3, "%s hits x%.2f and lives x%.2f" % [id, hit, lives])
+
+
+func _breast() -> void:
+	var got := {}
+	for how: String in ["staggered", "blown", "windup"]:
+		var enc := _field()
+		var f := _man(enc, "breast", {})
+		var hero := Vector3(200, 0, 203.5)
+		var nearest := 9.0
+		for i in 90:
+			if how == "staggered":
+				f["state"] = how
+				f["stagger_t"] = 1.0
+			elif how == "blown":
+				f["blown_t"] = 1.0
+			hero = hero.move_toward((f["pos"] as Vector3) * Vector3(1, 0, 1) + Vector3(0, hero.y, 0), 2.6 * DT)
+			enc.tick_encounters(DT, hero, false, false, false)
+			nearest = minf(nearest, _flat(f["pos"], hero))
+		got[how] = snappedf(nearest, 0.01)
+		_clear(enc)
+	_ok("FT15", got.values().all(func(d: float) -> bool: return d >= 0.7), "a hero who walks at him for a second and a half never stands in him: nearest %s m" % got)
+	_ok("FT15", ValleyCombatEncounters.give_ground(Vector3(0, 0, 1.0), Vector3.ZERO, DT) == Vector3.ZERO, "one who stands clear is not pushed")
 
 
 func _dungeon() -> void:

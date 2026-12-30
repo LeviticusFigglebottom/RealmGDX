@@ -2612,6 +2612,18 @@ const _ATTACK_DAMAGE_MULT := {
 }
 ## A fighter never walks into the body it is fighting: it stops this far from its target's feet.
 const _MIN_GAP_M := 1.45
+const _BREAST_M := 0.8                # two people breast to breast, middle to middle
+const _GIVES_MPS := 3.0
+const BLOWN_PACE := 0.6               # who is out of breath drags his feet
+
+## How far one at `pos` is pushed off by one at `other` who has walked into him, this step.
+static func give_ground(pos: Vector3, other: Vector3, dt: float) -> Vector3:
+	var off := Vector3(pos.x - other.x, 0.0, pos.z - other.z)
+	var d := off.length()
+	if d >= _BREAST_M or d < 0.01 or absf(pos.y - other.y) > 1.2:
+		return Vector3.ZERO
+	return off / d * minf(_BREAST_M - d, _GIVES_MPS * dt)
+
 ## A nip is a short snap forward from the flank (the lunge's 2.5 m is in combat_enemies.json).
 const _NIP_HOP_M := 0.7
 const PURSE_CELL_M := 1.0 / 64.0     # the purse by a fallen man is 12 cm wide
@@ -2933,7 +2945,7 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 	var dir_p := to_p.normalized() if to_p.length_squared() > 1e-5 else Vector3(sin(float(f["yaw"])), 0.0, cos(float(f["yaw"])))
 	var yaw_to_p := atan2(dir_p.x, dir_p.z)
 	FoeTemper.look(f, dt, sim_time, engaged, rows, _fighters)
-	var speed := float(f["move_speed"]) * FoeTemper.mod(f, "move_speed") * (float(f.get("slow_k", 1.0)) if sim_time < float(f.get("slow_until", -1.0)) else 1.0)
+	var speed := float(f["move_speed"]) * FoeTemper.mod(f, "move_speed") * (BLOWN_PACE if FoeTemper.blown(f) else 1.0) * (float(f.get("slow_k", 1.0)) if sim_time < float(f.get("slow_until", -1.0)) else 1.0)
 	var closing := false
 
 	if _set_spear(f, actor, rows, dt):
@@ -3209,6 +3221,10 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 		elif kind == "duelist":
 			if has_target and to_p.length() <= 10.0 and to_p.length() > 0.1:
 				f["yaw"] = _lerp_angle_step(float(f["yaw"]), yaw_to_p, 4.0 * dt)
+
+	# Nor does the one it fights walk into it: breast to breast it gives ground, winded or reeling too.
+	if has_target and state in ["chase", "windup", "active", "recover", "staggered"]:
+		pos += give_ground(pos, player_pos, dt)
 
 	# Round tents, engines and houses, not through them.
 	var was: Vector3 = f["pos"]
@@ -3508,8 +3524,9 @@ func _fighter_overlay(f: Dictionary) -> Dictionary:
 			return {&"torso": Vector3(24.0, 0.0, 0.0) * D, &"head": Vector3(18.0, 0.0, 0.0) * D}
 		"chase":
 			if FoeTemper.blown(f):               # out of wind: bent over his weapon, his shoulders going
-				var heave := sin(sim_time * 7.0) * 4.0
-				return {&"torso": Vector3(20.0 + heave, 0.0, 0.0) * D, &"head": Vector3(6.0 - heave, 0.0, 0.0) * D}
+				var heave := sin(sim_time * 7.0) * 6.0
+				return {&"torso": Vector3(34.0 + heave, 0.0, 0.0) * D, &"head": Vector3(4.0 - heave, 0.0, 0.0) * D,
+					&"upper_arm_l": Vector3(-14.0 - heave, 0.0, 0.0) * D, &"upper_arm_r": Vector3(-24.0 - heave, 0.0, 0.0) * D}
 	return {}
 
 
