@@ -6,7 +6,21 @@
 
 **2026-12-25 20:15 UTC: new session started; it ended with the handoff below at 21:05 UTC.**
 
-**2026-12-30 08:55 UTC: new session started.** First: `test_db_trophy` with CREATURES' bodies (their a2747b614c) and the troll (form + fight) joined on `cloud-z-r29`, one READY sha for batch 12. Then: each lord's fall told, shown and remembered.
+## NOW, 30 December, from 08:55 UTC (a new session; it wins over everything below)
+| Branch | Sha | State |
+|---|---|---|
+| `claude/cloud-db-troll` | 72e33a340b | **form + fight + CREATURES' bodies (b11 a2747b614c) on `cloud-z-r29` f51a79d239, conflicts solved.** Gates running, READY follows here |
+| `claude/cloud-db-fall` | on top of troll | each lord's fall told, shown and remembered. Works, its suites are running. Not READY |
+
+**The trophy (the lead's first point).** What differed: CREATURES' bodies draw the thing themselves, and the test asked for our stand-in beside them. Both hold together now: their a2747b614c is in, and TR10 asks what is seen, on him or lying by him, with one lord more whose thing we still draw. TR2, TR4 and TR10 were green for the king, the troll and the dragon in the first run here; the run was killed for memory before its end and is repeated.
+
+**What the join of their bodies with my halls brought to light, all mended on `-troll`:**
+- With his own body every lord stands 2.6 s to be looked at when a new part begins. The dragon did that in the air, and the troll before he tore out his pillar. Who begins with a move of his own makes it at once now (RO7).
+- `creature_model.gd` `_material` had an open operator in worker code (op_lint): typed.
+- 38 beast voices had no loudness (`audio_audit`): measured.
+- LE15 and the list of heavy bodies (BU18) counted the lords' own bodies: they come alone, never as a pack.
+
+**Red and not from this join:** `test_lord_roofs`, 147 of 588, the same number as GT11 found on CREATURES' own 7a0e9e44eb: many generated halls are lower than the blow their lord raises. Those halls are mine to fit, for new journeys only (country 3 on).
 
 ## NOW and HANDOFF, 30 December, last written at the end of this session (it wins over everything below)
 | Branch | Sha | State |
