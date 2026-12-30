@@ -11,6 +11,9 @@ extends "res://world/settlement/tools/settlement_photos.gd"
 ## place as he comes in (what the picture costs is not counted). Without it he takes the road ridden least.
 ## parts=1: a frame over `long` ms names whose turn it was. An unseen child behind every node that works each frame looks at the time;
 ## what lies between two looks is the later one's (and the engine's own nodes before it), or the drawing's, the physics', the wait's.
+## pipes=1: no pipeline may be built while a frame is drawn, on the road, at the first spells, in the first fight and behind the first dungeon's
+## door (pipe_namer.gd names what was; pipe_after.gd): GUARD, and exit 1 when one was. The word msaa_untold is its planted fault: the renderer
+## not told the view's samples, 67 on this tour. land=N rides the world of seed N.
 ## plant=1 proves the instrument: at 20 s the game's own thread stands still for 300 ms, at 40 s a place near him is taken for one
 ## that did not stand. The run says at its end whether both were told.
 ##   REALM_REGION=1 godot --path game --script res://tools/perf/long_ride.gd -- normalprio out=<dir> --saves-root=<dir> --prefs-dir=<dir> [minutes=60] [long=50] [near=140] [tour=1] [parts=1] [shots=1] [pid=<file>] [plant=1]
@@ -141,7 +144,7 @@ func _xz(p: Vector3) -> Vector2:
 
 
 func _run() -> void:
-	var opt := {"minutes": 60.0, "long": 50.0, "near": 140.0, "plant": 0.0, "tour": 0.0, "parts": 0.0, "shots": 0.0, "skip": 0.0}
+	var opt := {"minutes": 60.0, "long": 50.0, "near": 140.0, "plant": 0.0, "tour": 0.0, "parts": 0.0, "shots": 0.0, "skip": 0.0, "pipes": 0.0, "land": 0.0}
 	for a: String in OS.get_cmdline_user_args():
 		if opt.has(a.get_slice("=", 0)):
 			opt[a.get_slice("=", 0)] = a.get_slice("=", 1).to_float()
@@ -156,6 +159,8 @@ func _run() -> void:
 	await _seconds(3.0)
 	_menu().call("start_new_game_flow", 1)
 	await _seconds(1.0)
+	if opt["land"] > 0.0:
+		_menu().call(&"set_world_seed", int(opt["land"]))
 	_menu().call("launch_new_world")
 	await _until(func() -> bool: return _valley() != null, 90.0)
 	await _until(func() -> bool: return not bool(_launcher.call(&"is_veiled")), 300.0)      # the loading card is down, as for a player
@@ -244,6 +249,7 @@ func _run() -> void:
 	var card_most := 0
 	var worst := {}                          # whose turn -> [times over `long`, ms together, the longest, where]
 	var unhorsed := 0
+	var namer: Node = (load("res://tools/perf/pipe_namer.gd") as GDScript).put(self) if opt["pipes"] > 0.0 else null
 	print("RIDE BEGINS %.3f" % Time.get_unix_time_from_system())
 	while Time.get_ticks_usec() - t0 < int(opt["minutes"] * 60.0e6):
 		own.append((Time.get_ticks_usec() - tool_from) / 1000.0)
@@ -392,8 +398,12 @@ func _run() -> void:
 	await _seconds(20.0)
 	if opt["plant"] > 0.0:
 		print("LONG RIDE planted: the stop %s, the place %s" % ["told as ours" if plants["stop"] == 3 else "NOT TOLD", "told" if plants["place"] == 3 else "NOT TOLD"])
+	var built := 0
+	if namer != null:
+		await (load("res://tools/perf/pipe_after.gd") as GDScript).run(self, lv, slot, namer)
+		built = int(namer.call(&"built"))
 	print("LONG RIDE END %.1f km, helped %d times, %d places out of nothing, memory at rest %d MB (highest %d)" % [far / 1000.0, helped, popped, OS.get_static_memory_usage() >> 20, OS.get_static_memory_peak_usage() >> 20])
-	quit(0)
+	quit(mini(built, 1))
 
 
 ## One way's line; what the card holds now, in MB.
