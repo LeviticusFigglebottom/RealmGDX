@@ -109,10 +109,18 @@ func _run() -> void:
 		((d["stages"]["s2"]["choices"][1] as Dictionary)["check"] as Dictionary).erase("lost"), "the dice say nothing")
 	_caught("SL4n", "a way to go along where there is nothing to wait for", func(d: Dictionary) -> void:
 		d["stages"]["s4"]["along"] = {"text": "Go", "note": "n"}, "nothing to wait for")
-	_caught("SL4o", "a meeting whose goal line says no deed", func(d: Dictionary) -> void:
+	_caught("SL4q", "a meeting whose goal line says no deed", func(d: Dictionary) -> void:
 		(d["stages"]["s3"] as Dictionary).erase("task"), "has no task")
-	_caught("SL4p", "a deed that does not say with whom", func(d: Dictionary) -> void:
+	_caught("SL4r", "a deed that does not say with whom", func(d: Dictionary) -> void:
 		d["stages"]["s3"]["task"] = "go and see", "does not name whom he meets")
+	_caught("SL4o", "three days gone behind one card", func(d: Dictionary) -> void:
+		d["stages"]["s4"]["along"] = {"text": "Go", "note": "n"}
+		d["stages"]["s4"]["wait_days"] = 3, "put a halt between")
+	_caught("SL4p", "an evening on the way that waits for him for ever", func(d: Dictionary) -> void:
+		d["stages"]["s4"]["halt"] = true
+		d["stages"]["s4"]["along"] = {"text": "Go", "note": "n"}
+		d["stages"]["s4"]["wait_days"] = 1
+		(d["stages"]["s4"] as Dictionary).erase("clock"), "wants an along and a clock")
 	_caught("SL4j", "a dead-end stage", func(d: Dictionary) -> void:
 		d["stages"]["s9"]["choices"] = [{"id": "loop", "text": "Loop", "next": "s9"}]
 		(d["stages"]["s9"] as Dictionary).erase("clock")

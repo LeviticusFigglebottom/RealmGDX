@@ -142,6 +142,7 @@ func enter(lv: Node, hid: String) -> Dictionary:
 		have["day"] = today(lv)
 		log.append({"day": have["day"], "hid": hid, "what": "seen", "matter": have["matter"]})
 	if not have.is_empty():
+		_shut_out(lv, have)
 		return have
 	var ctx := context(lv, hid)
 	if ctx.is_empty():
@@ -604,6 +605,16 @@ static func decorate(lv: Node, slot: int, rec_id: String, key: String, resp: Dic
 				rows.append_array(_way_rows(run, role))
 			if (role != "" and HamletBook.has_news(run, role) and (int(run["people"][role]["far"]) == 0 or String(run["state"]) == "asked")) or (role == "" and String(run["id"]) == rec_id):
 				rows.append({"id": ASK + String(run["hid"]), "label": HamletBook.word("ask", HamletBook.args(run))})
+		elif HamletBook.over(run) and HamletBook.ever(run, role, day) != "" and String(HamletBook.after(run, day).get("role", "")) != role:
+			# one who never comes round: that, and nothing else; whose door is shut to him has no more to say than that
+			if opening:
+				lines = [{"who": int(resp.get("npc", 0)), "text": HamletBook.ever(run, role, day), "kind": "deed"}]
+				resp["grave"] = true
+				vh.log.append({"day": day, "hid": run["hid"], "what": "ever", "role": role, "text": lines[0]["text"]})
+			if not HamletBook.shut(run).is_empty():
+				resp["lines"] = lines
+				resp["menu"] = menu.filter(func(m: Dictionary) -> bool: return String(m.get("id", "")) == "farewell")
+				return resp
 		elif opening and HamletBook.over(run):
 			if vh._speaks_of_it(lv, run, rec_id, key, day, lines, int(resp.get("npc", 0))):
 				resp["grave"] = true
@@ -757,6 +768,22 @@ func _done(lv: Node, run: Dictionary, hours: int) -> void:
 ## Every house of the village thinks better or worse of him for the end (TownLifeLog: "They think of you").
 func _regard(lv: Node, run: Dictionary) -> void:
 	think(lv, "s" + String(run["sid"]), int(HamletBook.end_of(run).get("regard", 0)))
+	_shut_out(lv, run)
+
+
+## The house of one he has made an enemy of serves him no more, whatever time and money mend elsewhere (TownLife.banned).
+func _shut_out(lv: Node, run: Dictionary) -> void:
+	var p := HamletBook.shut(run)
+	var tl := ValleyLife.of(lv).provider("townlife") as TownLife
+	if p.is_empty() or tl == null:
+		return
+	var sid := "s" + String(run["other_sid" if int(p["far"]) == 1 else "sid"])
+	for e: Dictionary in tl.towns(lv):
+		for b: Dictionary in (e["businesses"] as Array if String((e["town"] as Dictionary).get("sid", "")) == sid else []):
+			if String(b.get("keeper", "")) == String(p["name"]):
+				var st := tl.state_of(lv, b)
+				tl._friend(st, -200)
+				TownLifeLog.of(_session(lv)).set_biz(_slot(lv), String(b["bid"]), st)
 
 
 static func think(lv: Node, sid: String, n: int) -> void:

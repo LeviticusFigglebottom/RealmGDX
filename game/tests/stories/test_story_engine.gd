@@ -18,6 +18,9 @@ extends SceneTree
 ##   SE8  deterministic: the same snapshots and choices give the same digest
 ##   SE9  planted faults: a forged choice and a choice at a stage not offered are refused and change nothing; a save
 ##        with a bad state or an unknown line is refused
+##   SE10 whoever takes the first answer of the War and goes along every time is never gone longer than 28 hours behind
+##        one card, and is met by somebody at the end of each; left alone, an evening on the way goes on without him
+##        (planted: the three days' march of before)
 ##   godot --headless --path game --script res://tests/stories/test_story_engine.gd   (exit = failures)
 
 const SL := preload("res://tests/stories/test_story_lines.gd")
@@ -330,7 +333,63 @@ func _run() -> void:
 	var rb2 := StoryEngine.new().from_dict(0, bad2)
 	_gate("SE9", not bool(forged.get("ok", true)) and not bool(wrong.get("ok", true)) and ea.digest() == before and not bool(rb.get("ok", true)) and not bool(rb2.get("ok", true)),
 		"planted: a forged choice, a choice from another stage, a bad state and an unknown line are refused; nothing moves", "%s %s %s" % [str(forged), str(rb), str(rb2)])
+
+	# ---- SE10 the days a great line takes from him
+	var w := _marched(snap)
+	var stages: Array = w["at"]
+	_gate("SE10", int(w["longest"]) <= 28 * 60 and str(stages).contains("tentless") and str(stages).contains("fires") and stages.size() >= 6 and int(w["days"]) <= 8,
+		"the War by the first answer, always along: no card holds more than 28 hours", w)
+	var war := StoryEngine.line("war")
+	war["stages"]["march"]["wait_days"] = 3
+	var w2 := _marched(snap)
+	war["stages"]["march"]["wait_days"] = 1
+	_gate("SE10p", int(w2["longest"]) > 28 * 60, "planted: a march of three days in one piece is caught", w2)
+	var el := StoryEngine.new()
+	el.join(0)
+	_base = snap
+	el.advance(snap)
+	el.runs(0)["war"] = _enlisted(el, snap)
+	_play(el, "war", ["drill"])
+	var left := String(el.run_of(0, "war")["stage"])
+	el.advance(_at(snap, el.day + 1))
+	var on := String(el.run_of(0, "war")["stage"])
+	_gate("SE10b", left == "tentless" and on == "march" and String(el.run_of(0, "war")["state"]) == "active" and StoryEngine.last_note(el.run_of(0, "war")).contains("went on without you"),
+		"he stays at home: the levy goes on to the farm without him, and he is told so", [left, on, StoryEngine.last_note(el.run_of(0, "war"))])
 	_end(s)
+
+
+func _enlisted(e: StoryEngine, snap: Dictionary) -> Dictionary:
+	var cast := e.cast_line(snap, "war")
+	return {"line": "war", "state": "active", "stage": "camp", "cast": cast, "vars": {}, "started": e.day, "stage_day": e.day, "clock_due": -1,
+		"history": [], "ending": "", "notes": [], "world": e._watch_state(snap, cast), "seen": e.day}
+
+
+## The War from the camp, the first open answer each time, going along with them each time: {longest: minutes behind one card, days, at: stages met}.
+func _marched(snap: Dictionary) -> Dictionary:
+	var e := StoryEngine.new()
+	e.join(0)
+	e.advance(snap)
+	e.runs(0)["war"] = _enlisted(e, snap)
+	e._enter(0, e.runs(0)["war"], "camp", e.day)          # as when he signs, whatever the hour
+	var out := {"longest": 0, "days": 0, "at": []}
+	for _n in 12:
+		var run := e.run_of(0, "war")
+		if String(run.get("state", "")) != "active":
+			break
+		var m := e.minutes_to_meeting(run)
+		out["longest"] = maxi(int(out["longest"]), m)
+		var sn := _at(snap, (e.now_min + m) / StoryEngine.TICKS_PER_DAY)
+		sn["tick"] = e.now_min + m
+		e.advance(sn)
+		(out["at"] as Array).append("%s %s h" % [e.run_of(0, "war")["stage"], snappedf(m / 60.0, 0.1)])
+		if String(e.run_of(0, "war")["stage"]) in ["wall", "lost"]:      # the march out is over; what the dice bring after it is another matter
+			break
+		var done := false
+		for c: Dictionary in e.choices_of(0, e.run_of(0, "war"), {"purse": 9999}):
+			if bool(c["enabled"]) and not done:
+				done = bool(e.choose(0, "war", String(c["id"]), {"purse": 9999}).get("ok", false))
+	out["days"] = e.day - int(snap["day"])
+	return out
 
 
 func _end(s: ValleySession) -> void:

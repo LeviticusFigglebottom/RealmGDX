@@ -11,6 +11,7 @@ extends SceneTree
 ##   HB7  the work of his own hands: every matter has some, no two the same; begun, half done and saved, done to the last piece, it comes to
 ##        the same end as the way it belongs to; the village speaks of it from an hour after, and one it is about does not say it
 ##   HB8  saved and read back it is the same; one of a matter that is no more is let go
+##   HB10 one who never comes round (`ever`): the next line each day, the last for good, kept in the save
 ##   HB9  planted: a run whose marks are taken away has no way to that end
 ## godot --headless --path game --script res://tests/hamlets/test_hamlet_book.gd
 
@@ -20,6 +21,7 @@ const SEEDS: Array[int] = [2, 3, 5, 7, 11]
 
 var fails := 0
 var checks := 0
+var evers := 0
 
 
 func _gate(id: String, ok: bool, what: String, more := "") -> void:
@@ -152,6 +154,7 @@ func _run() -> void:
 		for e: String in ends:
 			_after_all(ends[e], b, wrong)
 	_gate("HB4", wrong.is_empty(), "all %d matters, and the one of the road: every end by word is reached, and every end has its look, its words here, next door and on the road, and a word a week later; the journal alone leads by way of the neighbours to one" % trades.size(), str(wrong))
+	_gate("HB10", evers >= 4, "%d ends leave somebody who never comes round: a line a day, the last of them for good" % evers)
 	_board(ds2, casts2)
 	_work(ds2, casts2)
 	_left(all.values()[0])
@@ -207,6 +210,7 @@ func _after_all(run: Dictionary, b: HamletBook, wrong: Array) -> void:
 			wrong.append(at + ": " + t)
 	if not HamletBook.after(run, int(run["end_day"]) + 6).is_empty() or HamletBook.folk(run, "elsewhere") != "":
 		wrong.append(at + ": too soon, or somebody it does not concern")
+	_never_round(run.duplicate(true), at, wrong)
 	b._slots[0] = {String(run["hid"]): run}
 	var hours := b.bidden(0, int(run["end_day"]) + 7)
 	for role: String in run["people"]:
@@ -216,6 +220,29 @@ func _after_all(run: Dictionary, b: HamletBook, wrong: Array) -> void:
 			wrong.append("%s: %s gone %s" % [at, role, gone])
 		if role == String(HamletBook.after(run, int(run["end_day"]) + 7)["role"]) and (not hours.has(key) or HamletBook.away(hours[key])):
 			wrong.append("%s: %s has a word and is not to be met" % [at, role])
+
+
+## One who never comes round: another line each day he meets them, the same all day, the last of them for good, through a save too.
+func _never_round(run: Dictionary, at: String, wrong: Array) -> void:
+	var ev: Dictionary = HamletBook.end_of(run).get("ever", {})
+	if ev.is_empty():
+		return
+	evers += 1
+	var who := String(ev["who"])
+	var said: Array = []
+	for i in 5:
+		said.append(HamletBook.ever(run, who, 20 + i * 3))
+		if HamletBook.ever(run, who, 20 + i * 3) != said[i] or String(said[i]).contains("{") or said[i] == "":
+			wrong.append("%s: %s says %s" % [at, who, said[i]])
+		if i == 1:
+			run = PleaBook._whole(JSON.parse_string(JSON.stringify(run)))
+	if said[0] == said[1] or said[1] == said[2] or said[2] != said[4]:
+		wrong.append("%s: %s does not go on to the last line and stay there: %s" % [at, who, said])
+	for role: String in run["people"]:
+		if role != who and HamletBook.ever(run, role, 40) != "":
+			wrong.append("%s: %s is no part of it" % [at, role])
+	if HamletBook.shut(run).is_empty() == bool(ev.get("shut", false)):
+		wrong.append("%s: whose door is shut" % at)
 
 
 func _work(d: RegionDesign, casts: Dictionary) -> void:
@@ -366,6 +393,10 @@ func _planted(d: Dictionary, props: Array) -> void:
 			for w: Dictionary in m["ways"]:
 				w["label"] = String(w["label"]).replace("{pay}", "").replace("{cost}", ""),
 		"a word from one who left": func(m: Dictionary) -> void: (m["ends"].values()[0] as Dictionary)["gone"] = [(m["ends"].values()[0] as Dictionary)["week"]["who"]],
+		"an enemy with one line": func(m: Dictionary) -> void: (m["ends"].values()[0] as Dictionary)["ever"] = {"who": (m["people"] as Dictionary).keys()[0], "say": ["No."]},
+		"an enemy who has gone away": func(m: Dictionary) -> void:
+			(m["ends"].values()[0] as Dictionary)["ever"] = {"who": (m["people"] as Dictionary).keys()[0], "say": ["No.", "No.", "No."]}
+			(m["ends"].values()[0] as Dictionary)["gone"] = [(m["people"] as Dictionary).keys()[0]],
 		"too long for the street": func(m: Dictionary) -> void: m["overheard"][0][0] = "This is by far too much to be called over a street"}
 	for k: String in spoil:
 		var c: Dictionary = d.duplicate(true)

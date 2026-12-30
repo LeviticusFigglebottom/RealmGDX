@@ -23,7 +23,7 @@
       "journal": "The war band is called against {enemy}. {sergeant} keeps the hand-rock at the spear ground.",
       "choices": {
         "sign": {"text": "Press your red hand on the rock.",
-                 "hint": "You walk with the band. A share of the meat, and the cold road if you run.",
+                 "hint": "Seven sleeps of it, about, on the trail and in the open. You may go home between, if you're back when they need you. A share of the meat, and the cold road if you run.",
                  "result": "\"Lovely. Another hero.\" {sergeant} blows on the ochre till it dries. \"We go at first light. Bring a bowl.\""},
         "blade": {"text": "Join as a wandering spear. Name your price.",
                   "hint": "A bigger share and the old spear's respect. The band will hate the hired arm.",
@@ -36,7 +36,7 @@
     },
     "camp": {
       "title": "Band Meat",
-      "body": "{recruit} has been fighting a strip of dried meat with a flint and losing. \"Fourteen days of this. They say {enemy}'s lot eat worse. Can't see how.\" Raw palms from the throwing pole, a scratched message-stick in the shirt that nobody at this fire can read. \"The old spear drills again at dusk. Anyone who wants to live, the old spear says. The rest of us are throwing knucklebones for a dead man's boots.\"",
+      "body": "{recruit} has been fighting a strip of dried meat with a flint and losing. \"Seven sleeps of this. They say {enemy}'s lot eat worse. Can't see how.\" Raw palms from the throwing pole, a scratched message-stick in the shirt that nobody at this fire can read. \"The old spear drills again at dusk. Anyone who wants to live, the old spear says. The rest of us are throwing knucklebones for a dead man's boots.\"",
       "task": "spend the day in camp with {recruit}",
       "journal": "The band camps at the spear ground. {recruit} shares your fire and your meat.",
       "choices": {
@@ -52,9 +52,32 @@
       },
       "along": {"text": "Sleep at the band's fire.", "note": "There are eleven of you round a fire for eight. Somebody talks all night, about marrow."}
     },
+    "tentless": {
+      "title": "The First Night Out",
+      "body": "No hides to sleep under. The sledge with the hides went after a different band. {recruit} is sitting on a stone with both foot-wraps off, looking at two feet the colour of fresh liver. \"I thought it'd be the fighting that got me.\" Down the bank they are drawing grass stalks for the watch. By the fire somebody rattles knucklebones in a bowl, and a pair of good fur boots stands beside it that nobody is in. \"Gatherers' camp tomorrow, {sergeant} says. Says it like it's a treat.\"",
+      "task": "camp by the road with {recruit}",
+      "journal": "The band sleeps by the east trail tonight. {recruit} is keeping you a dry bit of the bank.",
+      "choices": {
+        "pack": {"text": "Carry {recruit}'s bundle on top of your own tomorrow.",
+                 "hint": "Your back pays for it. {recruit} will stand beside you when it counts.",
+                 "result": "\"I'm not letting you,\" says {recruit}, and hands it over. It clacks. \"That's a grinding stone. My mother said there'd be somewhere to use it.\""},
+        "watch": {"text": "Take the worst watch, with {sergeant}.",
+                  "hint": "No sleep to speak of. You'll learn what to listen for, from somebody who is still alive.",
+                  "result": "A long stretch of nothing. Then {sergeant} says, \"Hear that?\" You don't. \"Fox. If it stops, that's a man.\" You listen to the fox until it gets light."},
+        "dice": {"text": "Throw knucklebones for the good boots.",
+                 "hint": "Ten shells in the bowl, and it's anyone's throw. Good boots are worth more than a good spear.",
+                 "check": {"won": "All four land standing. The boots fit. Nobody will tell you whose they were, and they all look at your feet when you walk by.",
+                           "lost": "All four fall flat. \"Ooh,\" says everybody, very kindly. The one who minds the meat wins the boots, and has only the one foot."}},
+        "sleep": {"text": "Sleep while you can.",
+                  "hint": "Nothing gained, nothing owed.",
+                  "result": "You are asleep before you've finished lying down."}
+      },
+      "clock": {"text": "The band went on without you from the first camp. {recruit} told {sergeant} you were behind a thorn."},
+      "along": {"text": "Walk with the band.", "note": "Out by the east trail, four abreast. By the first bend it's two abreast. A dog comes along as far as the second."}
+    },
     "march": {
       "title": "The Camp by the Trail",
-      "body": "Three days of trail dust. {sergeant} works the band like a dog works reindeer. At a gatherers' camp by {village} the word comes down from the war leader: strip it. The nut store, the goat, the hut poles for firewood. A woman stands by her fire holding a digging stick she has never once swung at a person. {sergeant} looks at you. \"Orders. Unless you'd like to tell the war leader the band eats moss.\"",
+      "body": "Two days of trail dust. {sergeant} works the band like a dog works reindeer. At a gatherers' camp by {village} the word comes down from the war leader: strip it. The nut store, the goat, the hut poles for firewood. A woman stands by her fire holding a digging stick she has never once swung at a person. {sergeant} looks at you. \"Orders. Unless you'd like to tell the war leader the band eats moss.\"",
       "task": "speak to {sergeant} about the gatherers' camp",
       "journal": "The band has come as far as {village}. There is an order to strip a gatherers' camp there.",
       "choices": {
@@ -72,7 +95,26 @@
                 "hint": "Running. The old spear will come looking, and the old spear finds people.",
                 "result": "Nobody stops you. That is worse, somehow."}
       },
-      "along": {"text": "Walk with the band.", "note": "You eat what the band eats and sleep where it stops. By the second day you have stopped asking where that is."}
+      "along": {"text": "Lie down where the band lies.", "note": "You sleep where it stops. Somebody's elbow is in your back all night, and in the morning you miss it."}
+    },
+    "fires": {
+      "title": "Somebody Counting",
+      "body": "{sergeant} has somebody by the neck-fur: a boy of nine winters or so, with a basket on his arm and one egg in it. \"Found this in the gully. Swapping eggs, he says. He's swapped eleven, and he's looked at every fire we've got.\" The boy is folding down his fingers. He has been round them nearly twice. \"He's theirs. He'll be home before the moon's down, and by first light {foe} knows how many we are. So.\" {sergeant} looks at you, not at the boy. \"I've had my meat. You think of something.\"",
+      "task": "ask {sergeant} about the boy who counts the fires",
+      "journal": "The band lies by the south trail tonight. {sergeant} has caught somebody counting the fires.",
+      "choices": {
+        "twice": {"text": "Walk him round the fires twice, by different ways. Then let him go.",
+                  "hint": "He'll count everybody double. {foe} may lose heart in the morning, if anybody believes a boy.",
+                  "result": "He runs out of fingers, and goes white. You swap a bead for the last egg. He runs so hard he leaves the basket."},
+        "ask": {"text": "Sit him down and get out of him what he's seen over there.",
+                "hint": "He'll tell you where their line is thin. He's nine winters old, and he'll know that he told.",
+                "result": "It takes no time at all. He draws it in the mud with a stick, the dogs and the gap by the willow. Then he asks if his father is by the willow, and nobody has an answer ready."},
+        "keep": {"text": "Keep him by the fire till it's over. Feed him.",
+                 "hint": "Nobody over there learns anything, and nobody here does. The band likes having him about.",
+                 "result": "He eats like a grown man and falls asleep on {recruit}. {recruit} doesn't move until morning, and then can't, both legs have gone to sleep."}
+      },
+      "clock": {"text": "They caught a boy counting the band's fires. You weren't there. {sergeant} let him go, and won't say what he had counted."},
+      "along": {"text": "Walk on with them.", "note": "South, then. The songs go first. Somebody starts the one about the goose, and before long nobody remembers the goose."}
     },
     "eve": {
       "title": "The Night Before",
@@ -81,7 +123,7 @@
       "journal": "The bands face each other on the south trail. {captain} wants a line that holds.",
       "choices": {
         "hold": {"text": "Stand in the line and hold.",
-                 "hint": "Drill, a good hide coat, a friend beside you and hired spears on the flank all make it likelier. Lose, and everyone runs.",
+                 "hint": "Drill, a good hide coat, a friend beside you, hired spears on the flank and what {foe} believes all make it likelier. Lose, and everyone runs.",
                  "result": "The horns blow. Then everything goes.", "check": {"won": "When you can see again, you are still standing on the trail. So is most of your line.", "lost": "When you can see again, there isn't a line. There are only people, and they are all running the same way."}},
         "flank": {"text": "Go round the ridge, the wanderer's way.",
                   "hint": "The old trick: it wins outright or it gets the whole flank killed.",
@@ -93,7 +135,7 @@
                 "hint": "Alive tomorrow, and hunted. The line has one gap more.",
                 "result": "You leave your spear stuck in the ground so it looks like someone is still there."}
       },
-      "along": {"text": "Walk on with them.", "note": "South, then. The songs go first, then the talk. On the last day you can hear forty people breathing."}
+      "along": {"text": "Walk the last of it with them.", "note": "Nobody sings today. After noon nobody talks. You can hear forty people breathing."}
     },
     "won": {
       "title": "The Trail Held",
@@ -114,9 +156,28 @@
       },
       "along": {"text": "Stay on the trail tonight.", "note": "You sleep where you stood. In the morning you find you were using somebody's shoulder-fur."}
     },
+    "ditch": {
+      "title": "Digging In",
+      "body": "You are digging a ditch round somebody else's hill. {recruit} digs beside you and talks to the stakes. \"There's one up there in a red cap. Four winters, five. Waves every time I stand up straight. Is that allowed, waving?\" A basket comes over the stakes on a cord. There is a pair of felt foot-wraps in it, and a lump of clay with a finger-mark licked into it. \"That means salt. There's an old woman on the other end. She does it all day. Foot-wraps for salt. {captain} says anyone who swaps gets the switch. {captain}'s wearing the foot-wraps.\"",
+      "task": "dig the ditch with {recruit}",
+      "journal": "The band digs in before {enemy}'s stakes. {recruit} has found out that people live there.",
+      "choices": {
+        "salt": {"text": "Put salt in the basket. Take the foot-wraps.",
+                 "hint": "Five shells' worth of salt. You'll see by what they still give away how long they can hold out. That is worth a word at the chief's fire.",
+                 "result": "The basket goes up. A small cheer. It comes over again with a second pair, and a smoked fish. Nobody who is starving gives away a fish."},
+        "dig": {"text": "Dig. Bring the ditch closer to the stakes.",
+                "hint": "If it comes to a rush, there'll be less far to run. You'll have less far to look.",
+                "result": "By evening the ditch is so close that you can hear them eat. Somebody up there drops a bowl and says a word you know."},
+        "wave": {"text": "Wave back.",
+                 "hint": "It does nothing for the war. {recruit} will be glad of it.",
+                 "result": "The red cap vanishes. Then there are six caps. {recruit} waves until {sergeant} asks if there is something wrong with that arm."}
+      },
+      "clock": {"text": "The band dug in before {enemy}'s stakes without you. {recruit} says they wave."},
+      "along": {"text": "Walk to their stakes.", "note": "You see the smoke of it first, ordinary smoke, somebody's morning meat. Then the stakes. Then heads along the top, a good many of them small."}
+    },
     "wall": {
       "title": "Outside Their Palisade",
-      "body": "Five days outside their ring of stakes on the hill. Under a white hide, {foe} comes out to talk: alone, thin, very calm. \"Your war leader wants to rush us. You'll lose half your people in the ditch, then do things among our huts your songs leave out.\" A glance at the red stripe on your arm. \"Or you carry terms back to your chief. Ours are honest. Yours, I'm told, are not.\"",
+      "body": "Three days outside their ring of stakes on the hill. Under a white hide, {foe} comes out to talk: alone, thin, very calm. \"Your war leader wants to rush us. You'll lose half your people in the ditch, then do things among our huts your songs leave out.\" A glance at the red stripe on your arm. \"Or you carry terms back to your chief. Ours are honest. Yours, I'm told, are not.\"",
       "task": "hear {foe}'s terms",
       "journal": "Outside {enemy}'s palisade, {foe} has come out under a white hide to talk.",
       "choices": {
@@ -133,7 +194,7 @@
                  "hint": "A heavy pouch. Your own side dead in the ditch. Betrayal has a long memory.",
                  "result": "{foe} counts the shells into your palm without a flicker. \"I won't remember your face. Others will.\""}
       },
-      "along": {"text": "Walk to their stakes.", "note": "Two days to get there. Three to dig in. Their children climb up behind the stakes to look at you, and wave."}
+      "along": {"text": "Stay in the ditch with the rest.", "note": "You dig, you sleep in what you dug, you dig. Behind the stakes somebody is learning the bone pipe. By morning they know half a tune."}
     },
     "lost": {
       "title": "The Rout",
@@ -194,7 +255,7 @@
                   "hint": "A hedge trick. {sergeant} will swear nobody crossed the stones, and never sleep well after.",
                   "result": "{sergeant} blinks at the river for a long time. When the old spear turns back, the crossing is empty."}
       },
-      "along": {"text": "Keep to the thickets.", "note": "You sleep in a hollow, and then in a better hollow. You eat roots, raw. Twice you hear a dog."}
+      "along": {"text": "Keep to the thickets.", "note": "You sleep in a hollow. You eat roots, raw. Twice you hear a dog."}
     },
     "envoy": {
       "title": "The Peace Fire",
@@ -215,7 +276,7 @@
                   "hint": "The war goes on. You might even be right. You won't live to find out either way.",
                   "result": "{envoy} lays the talking stick down very gently, as if it might break. \"Then we're done here.\""}
       },
-      "along": {"text": "See it through to the lodge.", "note": "Two days, while they find the right words. You sleep across the lodge flap, and everybody who steps over you asks if it's peace yet."}
+      "along": {"text": "See it through to the lodge.", "note": "It takes them all night to find the right words. You sleep across the lodge flap, and everybody who steps over you asks if it's peace yet."}
     },
     "ruler": {
       "title": "The Chief's Hand",

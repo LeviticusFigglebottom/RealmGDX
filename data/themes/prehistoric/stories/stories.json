@@ -33,8 +33,15 @@
     "told": "{who} is looking for you: {where}.",
     "subtitle": "{title} - seven sleeps on"
   },
-  "along_hint_one": "You go with them and are there after the next sleep. They feed you.",
-  "along_hint": "You go with them and are there in {days} sleeps. They feed you. The camp gets on without you.",
+  "stay_until": "Go your own trail until then.",
+  "stay_hint": "{where}{when}. Somebody will tell you when it's time.",
+  "along_gone": {
+    "day": "The rest of the light goes by, and you are there. They share their meat.",
+    "night": "One sleep goes by, and you are there. They share their meat.",
+    "both": "A sleep and a day go by, and you are there. They share their meat."
+  },
+  "along_lost": "What won't keep till you're back: {things}.",
+  "along_and": ", and ",
   "board_clock": {
     "one": "It will be settled by tomorrow",
     "many": "{days} sleeps until it is settled, with you or without",

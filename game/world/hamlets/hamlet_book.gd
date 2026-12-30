@@ -605,6 +605,25 @@ static func after(run: Dictionary, day: int) -> Dictionary:
 		"sid": String(run["other_sid" if String(g.get("in", "here")) == "other" else "sid"]).to_int(), "by": String(args(run).get(String(g.get("by", "")), "")), "say": text_of(run, g["say"])}} if not w.is_empty() else {}
 
 
+## Whoever never comes round again after the end (`ever`: one who lies on, one he has made an enemy of): what `role` says to him on `day`,
+## the next of their lines each day they meet, the last of them for good. "" for anybody else, and while a word of the week is due.
+static func ever(run: Dictionary, role: String, day: int) -> String:
+	var ev: Dictionary = end_of(run).get("ever", {}) if over(run) else {}
+	if role == "" or String(ev.get("who", "")) != role:
+		return ""
+	var at: Array = run.get("ever", [-1, -1])             # [which line, on what day]
+	if int(at[1]) != day:
+		at = [mini(int(at[0]) + 1, (ev["say"] as Array).size() - 1), day]
+		run["ever"] = at
+	return fill(run, String((ev["say"] as Array)[int(at[0])]))
+
+
+## The one whose door and talk stay shut to him after the end: {key, name, far}, {} for none.
+static func shut(run: Dictionary) -> Dictionary:
+	var ev: Dictionary = end_of(run).get("ever", {}) if over(run) else {}
+	return (run["people"] as Dictionary).get(String(ev.get("who", "")), {}) if bool(ev.get("shut", false)) else {}
+
+
 ## The props before the workhouse of the hamlet `rec_id`, as the data has them.
 static func look(run: Dictionary, rec_id: String) -> Array:
 	if String(run["id"]) == rec_id:
@@ -778,6 +797,10 @@ static func validate(d: Dictionary, props: Array = []) -> Array[String]:
 			for k: String in ["sum", "look", "greet", "bark", "folk", "other", "road", "week"]:
 				if not ed.has(k):
 					errs.append("%s/%s: no %s" % [id, e, k])
+			if ed.has("ever"):
+				var ev: Dictionary = ed["ever"]
+				if not people.has(String(ev.get("who", ""))) or String(ev["who"]) in (ed.get("gone", []) as Array) or (ev.get("say", []) as Array).size() < 3:
+					errs.append("%s/%s: who never comes round is nobody there, or has fewer than three lines" % [id, e])
 			var sig := JSON.stringify(ed.get("look", []))
 			if looks.has(sig) or sig == JSON.stringify(m["sight"]):
 				errs.append("%s/%s: the village looks as it did" % [id, e])

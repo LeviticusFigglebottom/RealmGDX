@@ -33,8 +33,15 @@
     "told": "{who} is looking for you: {where}.",
     "subtitle": "{title} - a week on"
   },
-  "along_hint_one": "You go with them and are there tomorrow. They feed you.",
-  "along_hint": "You go with them and are there in {days} days. They feed you. The town gets on without you.",
+  "stay_until": "Go your own way until then.",
+  "stay_hint": "{where}{when}. You'll be told when it's time.",
+  "along_gone": {
+    "day": "The rest of the day goes by, and you are there. They feed you.",
+    "night": "The night goes by, and you are there. They feed you.",
+    "both": "A night and a day go by, and you are there. They feed you."
+  },
+  "along_lost": "What won't wait till you're back: {things}.",
+  "along_and": " and ",
   "board_clock": {
     "one": "It will be settled by tomorrow",
     "many": "{days} days until it is settled, with you or without",

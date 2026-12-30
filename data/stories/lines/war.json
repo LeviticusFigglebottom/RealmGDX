@@ -34,7 +34,7 @@
       "journal": "The levy is called against {enemy}. {sergeant} keeps the roll at the training yard.",
       "choices": [
         {"id": "sign", "text": "Make your mark on the roll.",
-         "hint": "You march with the levy. A copper a day, and the rope if you run.",
+         "hint": "About a week of it, on the road and in the field. You may go home between, if you're back when they need you. A copper a day, and the rope if you run.",
          "result": "\"Lovely. Another hero.\" {sergeant} blows on the ink. \"Camp at dawn. Bring a spoon.\"",
          "next": "camp", "set": {"soldier": 1}, "effects": [{"do": "purse", "by": 5}]},
         {"id": "blade", "text": "Sign as a free blade. Name your price.",
@@ -52,66 +52,118 @@
     "camp": {
       "act": 1, "at": "yard", "hours": "day", "who": "recruit", "wait_days": 1,
       "title": "Camp Bread",
-      "body": "{recruit} has been fighting the camp bread with a knife and losing. \"Fourteen days of this. They say {enemy}'s lot eat worse. Can't see how.\" Raw palms from the drill pole, a folded letter in the shirt that nobody in this tent can read. \"Sergeant drills again at dusk. Anyone who wants to live, the sergeant says. The rest of us are dicing for a dead man's boots.\"",
+      "body": "{recruit} has been fighting the camp bread with a knife and losing. \"A week of this. They say {enemy}'s lot eat worse. Can't see how.\" Raw palms from the drill pole, a folded letter in the shirt that nobody in this tent can read. \"Sergeant drills again at dusk. Anyone who wants to live, the sergeant says. The rest of us are dicing for a dead man's boots.\"",
       "task": "spend the day in camp with {recruit}",
       "journal": "Camp at the training yard. {recruit} shares your tent and your bread.",
       "choices": [
         {"id": "drill", "text": "Drill at dusk with the sergeant.",
          "hint": "A week of aching. Steadier in the line when it counts. Nobody in the tent gets to know you.",
          "result": "{sergeant} knocks you down nine times and on the tenth says nothing at all. Praise, from that one.",
-         "next": "march", "set": {"drilled": 1}},
+         "next": "tentless", "set": {"drilled": 1}},
         {"id": "letter", "text": "Read {recruit} the letter.",
          "hint": "A friend at your shoulder in the line. Your sword arm learns nothing.",
          "result": "It is from a mother, and mostly about a goat. {recruit} makes you read it three times and pretends not to cry.",
-         "next": "march", "set": {"trusted": 1}},
+         "next": "tentless", "set": {"trusted": 1}},
         {"id": "kit", "text": "Buy real boots and a padded coat.",
          "hint": "Your coin, gone for good. Your feet and ribs will thank you on the road.",
          "result": "The quartermaster sells you a dead man's coat. It fits. You try not to think about why it's for sale.",
-         "next": "march", "cost": 30, "set": {"kitted": 1}}
+         "next": "tentless", "cost": 30, "set": {"kitted": 1}}
       ],
       "along": {"text": "Sleep in the tent with the rest.", "note": "There are eleven of you in a tent for eight. Somebody talks all night, about pie."}
     },
+    "tentless": {
+      "halt": true, "act": 1, "at": "highroad", "who": "recruit", "wait_days": 0, "hours": "dusk",
+      "title": "The First Night Out",
+      "body": "No tents. The cart with the tents went to a different war. {recruit} is sitting on a milestone with both boots off, looking at two feet the colour of ham. \"I thought it'd be the fighting that got me.\" Down the bank they are drawing straws for the watch. By the cook's fire somebody rattles dice in a helmet, and a pair of good boots stands beside it that nobody is in. \"Farm tomorrow, {sergeant} says. Says it like it's a treat.\"",
+      "task": "camp by the road with {recruit}",
+      "journal": "The levy sleeps by the east highroad tonight. {recruit} is keeping you a dry bit of the bank.",
+      "choices": [
+        {"id": "pack", "text": "Take {recruit}'s pack on top of your own tomorrow.",
+         "hint": "Your back pays for it. {recruit} will stand beside you when it counts.",
+         "result": "\"I'm not letting you,\" says {recruit}, and hands it over. It clanks. \"That's a flat iron. My mother said there'd be somewhere to use it.\"",
+         "next": "march", "set": {"trusted": 1}},
+        {"id": "watch", "text": "Take the worst watch, with {sergeant}.",
+         "hint": "No sleep to speak of. You'll learn what to listen for, from somebody who is still alive.",
+         "result": "An hour of nothing. Then {sergeant} says, \"Hear that?\" You don't. \"Fox. If it stops, that's a man.\" You listen to the fox until it gets light.",
+         "next": "march", "set": {"drilled": 1}},
+        {"id": "dice", "text": "Dice for the good boots.",
+         "hint": "Ten copper in the helmet, and it's anyone's throw. Good boots are worth more than a good sword.",
+         "cost": 10, "hidden": true, "needs": {"not_var": {"kitted": 1}},
+         "check": {"base": 0.5, "win": "march", "lose": "march",
+           "won": "Two sixes. The boots fit. Nobody will tell you whose they were, and they all look at your feet when you walk by.",
+           "lost": "A two and a one. \"Ooh,\" says everybody, very kindly. The cook wins the boots. The cook has a wooden leg."}},
+        {"id": "sleep", "text": "Sleep while you can.",
+         "hint": "Nothing gained, nothing owed.",
+         "result": "You are asleep before you've finished lying down.",
+         "next": "march"}
+      ],
+      "clock": {"days": 1, "next": "march", "text": "The levy went on without you from the first camp. {recruit} told {sergeant} you were behind a hedge."},
+      "along": {"text": "Fall in with the column.", "note": "Out by the east gate, four abreast. By the first milestone it's two abreast. A dog comes along as far as the second."}
+    },
     "march": {
-      "act": 1, "at": "out_village", "who": "sergeant", "wait_days": 3,
+      "act": 1, "at": "out_village", "who": "sergeant", "wait_days": 1,
       "title": "The Farm by the Road",
-      "body": "Three days of road dust. {sergeant} works the column like a dog works sheep. At a farm by {village} the order comes down from the captain: strip it. Grain, the goat, the door for firewood. A woman stands in the yard holding a hayfork she has never once swung at a person. {sergeant} looks at you. \"Orders. Unless you'd like to tell the captain the army eats grass.\"",
+      "body": "Two days of road dust. {sergeant} works the column like a dog works sheep. At a farm by {village} the order comes down from the captain: strip it. Grain, the goat, the door for firewood. A woman stands in the yard holding a hayfork she has never once swung at a person. {sergeant} looks at you. \"Orders. Unless you'd like to tell the captain the army eats grass.\"",
       "task": "speak to {sergeant} about the order for the farm",
       "journal": "The levy has come as far as {village}. There is an order to forage a farm there.",
       "choices": [
         {"id": "strip", "text": "Take everything. Orders are orders.", "harm": true,
          "hint": "The column eats tonight. The farm does not eat this winter, and the road remembers.",
          "result": "You take the door last. The woman watches the whole time. She never once puts the hayfork down.",
-         "next": "eve", "set": {"hard": 1},
+         "next": "fires", "set": {"hard": 1},
          "effects": [{"do": "mood", "by": -2}, {"do": "rumour", "text": "A farm by {village} was stripped to the walls by {realm}'s levy. They took the door."},
            {"do": "village", "by": -25, "text": "You were with the levy. She has hung a blanket where the door was. When it's windy she stands and holds it."}]},
         {"id": "half", "text": "Take half. Leave the seed corn.", "harm": true,
          "hint": "A thinner supper for the column. {sergeant} sees, and says nothing yet.",
          "result": "\"Half,\" {sergeant} repeats. \"Half's a number the captain can't count. Lucky you.\"",
-         "next": "eve", "set": {"merciful": 1},
+         "next": "fires", "set": {"merciful": 1},
          "effects": [{"do": "village", "by": -5, "text": "Half, you left her. She's told everybody. She can't make up her mind whether she's telling it for you or against you."}]},
         {"id": "pay", "text": "Pay her for it out of your purse.",
          "hint": "Your own coin buys the army's supper. The farm will speak kindly of you, and the captain needn't know.",
          "result": "She takes the coin like it might bite. Then she gives you the goat's cheese too, which you did not pay for.",
-         "next": "eve", "cost": 25, "set": {"merciful": 1, "trusted": 1},
+         "next": "fires", "cost": 25, "set": {"merciful": 1, "trusted": 1},
          "effects": [{"do": "village", "by": 25, "text": "You're the soldier who paid! We don't believe it either. She keeps the coins on the shelf, so that people can come and look."}]},
         {"id": "run", "text": "Walk into the trees tonight.",
          "hint": "Desertion. The sergeant will come looking, and the sergeant finds people.",
          "result": "Nobody stops you. That is worse, somehow.",
          "next": "hunted"}
       ],
-      "along": {"text": "Fall in with the column.", "note": "You eat what the levy eats and sleep where it stops. By the second day you have stopped asking where that is."}
+      "along": {"text": "Lie down where the column lies.", "note": "You sleep where it stops. Somebody's elbow is in your back all night, and in the morning you miss it."}
+    },
+    "fires": {
+      "halt": true, "act": 2, "at": "south_road", "who": "sergeant", "wait_days": 0, "hours": "dusk",
+      "title": "Somebody Counting",
+      "body": "{sergeant} has somebody by the collar: a boy of nine or so, with a basket on his arm and one egg in it. \"Found this in the ditch. Selling eggs, he says. He's sold eleven, and he's looked at every fire we've got.\" The boy's lips are moving. He has got to nineteen. \"He's theirs. He'll be home by midnight, and by morning {foe} knows how many we are. So.\" {sergeant} looks at you, not at the boy. \"I've had my supper. You think of something.\"",
+      "task": "ask {sergeant} about the boy who counts the fires",
+      "journal": "The levy lies by the south road tonight. {sergeant} has caught somebody counting the fires.",
+      "choices": [
+        {"id": "twice", "text": "Walk him round the fires twice, by different ways. Then let him go.",
+         "hint": "He'll count everybody double. {foe} may lose heart in the morning, if anybody believes a boy.",
+         "result": "\"Fifty-one,\" he whispers at the end of it, and goes white. You buy the last egg. He runs so hard he leaves the basket.",
+         "next": "eve", "set": {"counted": 1}},
+        {"id": "ask", "text": "Sit him down and get out of him what he's seen over there.", "harm": true,
+         "hint": "He'll tell you where their line is thin. He's nine, and he'll know that he told.",
+         "result": "It takes no time at all. He draws it in the mud with a stick, the horses and the gap by the willow. Then he asks if his father is by the willow, and nobody has an answer ready.",
+         "next": "eve", "set": {"hard": 1, "counted": 1}},
+        {"id": "keep", "text": "Keep him by the fire till it's over. Feed him.",
+         "hint": "Nobody over there learns anything, and nobody here does. The levy likes having him about.",
+         "result": "He eats like a grown man and falls asleep on {recruit}. {recruit} doesn't move until morning, and then can't, both legs have gone to sleep.",
+         "next": "eve", "set": {"trusted": 1}}
+      ],
+      "clock": {"days": 1, "next": "eve", "text": "They caught a boy counting the levy's fires. You weren't there. {sergeant} let him go, and won't say what he had counted."},
+      "along": {"text": "March on with them.", "note": "South, then. The songs go first. Somebody starts the one about the goose, and by the second verse nobody remembers the goose."}
     },
     "eve": {
-      "act": 2, "at": "south_road", "hours": "night", "who": "captain", "wait_days": 3,
+      "act": 2, "at": "south_road", "hours": "night", "who": "captain", "wait_days": 1,
       "title": "The Night Before",
       "body": "Fires along the south road; theirs on the far ridge, and more of them. {captain} has a map pinned flat with daggers and a cup of something that is not water. \"At first light {foe} comes down that slope, and we hold this road or we don't. I need a line that doesn't break when the horns go.\" The captain studies you like stock at a fair. \"Will yours?\"",
       "task": "tell {captain} how you will fight",
       "journal": "The armies face each other on the south road. {captain} wants a line that holds.",
       "choices": [
         {"id": "hold", "text": "Stand in the line and hold.",
-         "hint": "Drill, good kit, a friend beside you and hired blades on the flank all make it likelier. Lose, and it's a rout.",
+         "hint": "Drill, good kit, a friend beside you, hired blades on the flank and what {foe} believes all make it likelier. Lose, and it's a rout.",
          "result": "The horns go. Then everything goes.",
-         "check": {"base": 0.3, "vars": {"drilled": 0.15, "kitted": 0.1, "trusted": 0.1, "men": 0.15}, "win": "won", "lose": "lost", "won": "When you can see again, you are still standing on the road. So is most of your line.", "lost": "When you can see again, there isn't a line. There are only people, and they are all running the same way."}},
+         "check": {"base": 0.3, "vars": {"drilled": 0.15, "kitted": 0.1, "trusted": 0.1, "men": 0.15, "counted": 0.1}, "win": "won", "lose": "lost", "won": "When you can see again, you are still standing on the road. So is most of your line.", "lost": "When you can see again, there isn't a line. There are only people, and they are all running the same way."}},
         {"id": "flank", "text": "Go round the ridge, free-company style.",
          "hint": "The old trick: it wins outright or it gets the whole flank killed.",
          "result": "You take twenty men up a goat track in the dark. Nobody coughs. Mostly.",
@@ -126,7 +178,7 @@
          "result": "You leave your spear stuck in the ground so it looks like someone is still there.",
          "next": "hunted"}
       ],
-      "along": {"text": "March on with them.", "note": "South, then. The songs go first, then the talk. On the last day you can hear forty people breathing."}
+      "along": {"text": "March the last of it with them.", "note": "Nobody sings today. After noon nobody talks. You can hear forty people breathing."}
     },
     "won": {
       "act": 2, "at": "south_road", "who": "captain", "wait_days": 1,
@@ -138,32 +190,55 @@
         {"id": "obey", "text": "See to it. Quietly.", "harm": true,
          "hint": "The prisoners never reach {enemy}. Neither will any mercy you might want later.",
          "result": "It takes until dark. Nobody in your file speaks to you that night, and nobody needs to.",
-         "next": "wall", "set": {"hard": 1, "promoted": 1},
+         "next": "ditch", "set": {"hard": 1, "promoted": 1},
          "effects": [{"do": "mood", "by": -3}, {"do": "rumour", "text": "They say the levy dug a long trench by the south road, and filled it."}]},
         {"id": "spare", "text": "Refuse. Let them walk home unarmed.",
          "hint": "{captain} will remember this against you. {foe} may remember it for you.",
          "result": "{captain} hears you out, then says, very evenly, \"Noted.\" The prisoners walk. One of them looks back.",
-         "next": "wall", "set": {"merciful": 1, "spared": 1, "promoted": 1},
+         "next": "ditch", "set": {"merciful": 1, "spared": 1, "promoted": 1},
          "effects": [{"do": "deed", "kind": "SPARED", "on": "foe"}]},
         {"id": "ransom", "text": "Sell them back to {enemy}, for a cut.",
          "hint": "Coin in your purse, and the name of someone who trades in men.",
          "result": "A trader in grey takes them away in a string. Your cut is heavy and smells of other people's fear.",
-         "next": "wall", "set": {"promoted": 1},
+         "next": "ditch", "set": {"promoted": 1},
          "effects": [{"do": "purse", "by": 40}]}
       ],
       "along": {"text": "Stay on the field tonight.", "note": "You sleep where you stood. In the morning you find you were using somebody's hat."}
     },
+    "ditch": {
+      "halt": true, "act": 2, "at": "south_road", "who": "recruit", "wait_days": 1, "hours": "day",
+      "title": "Digging In",
+      "body": "You are digging a ditch round somebody else's town. {recruit} digs beside you and talks to the wall. \"There's one up there in a red hat. Four, five years old. Waves every time I stand up straight. Is that allowed, waving?\" A basket comes down the wall on a rope. There is a pair of wool socks in it, and a note with a drawing of salt. \"There's an old woman on the other end of that. She does it all day. Socks for salt. {captain} says anyone who trades gets the lash. {captain}'s wearing the socks.\"",
+      "task": "dig the ditch with {recruit}",
+      "journal": "The levy digs in before {enemy}'s wall. {recruit} has found out that people live there.",
+      "choices": [
+        {"id": "salt", "text": "Put salt in the basket. Take the socks.",
+         "hint": "Five copper of salt. You'll see by what they still give away how long they can hold out. That is worth a word in the hall.",
+         "result": "The basket goes up. A small cheer. It comes down again with a second pair, and an onion. Nobody who is starving gives away an onion.",
+         "cost": 5, "next": "wall", "set": {"salt": 1}},
+        {"id": "dig", "text": "Dig. Bring the ditch closer to the wall.",
+         "hint": "If it comes to ladders, they'll have less far to run. You'll have less far to look.",
+         "result": "By evening the ditch is so close that you can hear them wash up. Somebody up there drops a plate and says a word you know.",
+         "next": "wall", "set": {"dug": 1}},
+        {"id": "wave", "text": "Wave back.",
+         "hint": "It does nothing for the war. {recruit} will be glad of it.",
+         "result": "The red hat vanishes. Then there are six hats. {recruit} waves until {sergeant} asks if there is something wrong with that arm.",
+         "next": "wall", "set": {"trusted": 1}}
+      ],
+      "clock": {"days": 2, "next": "wall", "text": "The levy dug in before {enemy}'s wall without you. {recruit} says they wave."},
+      "along": {"text": "March on their wall.", "note": "You see the smoke of it first, ordinary smoke, breakfast. Then the wall. Then heads along the top of it, a good many of them small."}
+    },
     "wall": {
-      "act": 2, "at": "south_road", "who": "foe", "wait_days": 5,
+      "act": 2, "at": "south_road", "who": "foe", "wait_days": 1,
       "title": "Outside Their Wall",
-      "body": "Five days outside their palisade. Under a white rag, {foe} comes out to talk: alone, thin, very calm. \"Your captain wants to storm us. You'll lose half your people in the ditch, then do things in our streets your songs leave out.\" A glance at your rank cord. \"Or you carry terms back to your ruler. Ours are honest. Yours, I'm told, are not.\"",
+      "body": "Three days outside their palisade. Under a white rag, {foe} comes out to talk: alone, thin, very calm. \"Your captain wants to storm us. You'll lose half your people in the ditch, then do things in our streets your songs leave out.\" A glance at your rank cord. \"Or you carry terms back to your ruler. Ours are honest. Yours, I'm told, are not.\"",
       "task": "hear {foe}'s terms",
       "journal": "Outside {enemy}'s wall, {foe} has come out under a white rag to talk.",
       "choices": [
         {"id": "storm", "text": "Tell {foe} the answer is the ditch.",
          "hint": "Their town falls and burns, and a lot of your friends with it. Lose, and you run home with them on your heels.",
          "result": "{foe} nods as if you'd mentioned the weather, and walks back inside.",
-         "check": {"base": 0.4, "vars": {"drilled": 0.1, "men": 0.15, "hard": 0.1}, "win": "end:sacked", "lose": "lost", "won": "The first ladder goes over backward. The second one holds.", "lost": "The first ladder goes over backward. So does the second. By noon there is nobody left who wants to carry the third."}},
+         "check": {"base": 0.4, "vars": {"drilled": 0.1, "men": 0.15, "hard": 0.1, "dug": 0.15}, "win": "end:sacked", "lose": "lost", "won": "The first ladder goes over backward. The second one holds.", "lost": "The first ladder goes over backward. So does the second. By noon there is nobody left who wants to carry the third."}},
         {"id": "terms", "text": "Carry the terms to the hall.",
          "hint": "A long walk back to {home}, and an argument with people above you.",
          "result": "{foe} hands you a folded paper sealed with candle wax. \"Don't lose it. We only have the one candle.\"",
@@ -178,10 +253,10 @@
          "result": "{foe} counts the coin into your palm without a flicker. \"I won't remember your face. Others will.\"",
          "next": "end:turncoat", "effects": [{"do": "purse", "by": 120}]}
       ],
-      "along": {"text": "March on their wall.", "note": "Two days to get there. Three to dig in. Their children come up on the wall to look at you, and wave."}
+      "along": {"text": "Stay in the ditch with the rest.", "note": "You dig, you sleep in what you dug, you dig. On the wall somebody is learning the pipe. By morning they know half a tune."}
     },
     "lost": {
-      "act": 2, "at": "bridge", "who": "recruit", "wait_days": 2,
+      "act": 2, "at": "bridge", "who": "recruit", "wait_days": 1,
       "title": "The Rout",
       "body": "{recruit} comes over the stone bridge on a stranger's shoulder, one leg wrapped in a cloak that used to be someone's. \"They broke us. Just like that. A line, and then...\" A shrug that hurts. \"They're three days behind. {home} hasn't a wall worth the name. Someone has to get the grain in. And someone,\" a grin with no joy in it, \"has to carry me.\"",
       "task": "help {recruit}, who has a bad leg",
@@ -234,7 +309,7 @@
                 "effects": [{"do": "mood", "by": -4}]}
     },
     "hunted": {
-      "act": 2, "at": "bridge", "who": "sergeant", "wait_days": 2,
+      "act": 2, "at": "bridge", "who": "sergeant", "wait_days": 1,
       "title": "The Sergeant Finds People",
       "body": "You get as far as the stone bridge. {sergeant} is sitting on the parapet eating an apple, sword across both knees. \"Told you. I find people.\" Another bite. \"The captain wants you hanged, for the look of it. I want you back in the line, because I'm short. You want to go home. We can't all have what we want.\"",
       "task": "answer {sergeant} for running away",
@@ -257,10 +332,10 @@
          "result": "{sergeant} blinks at the river for a long time. When the sergeant turns back, the bridge is empty.",
          "next": "end:deserter", "hidden": true, "needs": {"var": {"past": "hedge_witch"}}}
       ],
-      "along": {"text": "Keep to the hedges.", "note": "You sleep in a ditch, and then in a better ditch. You eat somebody's turnips. Twice you hear a horse."}
+      "along": {"text": "Keep to the hedges.", "note": "You sleep in a ditch. You eat somebody's turnips. Twice you hear a horse."}
     },
     "envoy": {
-      "act": 3, "at": "hall", "who": "envoy", "wait_days": 2,
+      "act": 3, "at": "hall", "who": "envoy", "wait_days": 1,
       "title": "The Peace Table",
       "body": "{envoy} has ink on both cuffs and a face like a shut ledger. \"They give back the south road farms and a hostage. We give up the meadow claim and a hostage. Nobody wins. That is how you know it's a peace.\" The pen is held out, not to you. \"I need a soldier to stand in the hall and say the army wants this. Or say it doesn't, and we all go on dying. Which are you?\"",
       "task": "speak for the soldiers before {envoy}",
@@ -283,7 +358,7 @@
          "result": "{envoy} puts the pen down very gently, as if it might break. \"Then we're done here.\"",
          "next": "end:endless"}
       ],
-      "along": {"text": "See it through to the hall.", "note": "Two days, while they find the right words. You sleep on a bench with your boots in the way, and everybody who steps over you asks if it's peace yet."}
+      "along": {"text": "See it through to the hall.", "note": "It takes them all night to find the right words. You sleep on a bench with your boots in the way, and everybody who steps over you asks if it's peace yet."}
     },
     "ruler": {
       "act": 3, "at": "hall", "who": "ruler", "wait_days": 1,
@@ -293,9 +368,9 @@
       "journal": "{ruler} holds the seal and the last word on the peace with {enemy}.",
       "choices": [
         {"id": "truth", "text": "Tell {ruler} who is still alive because of it.",
-         "hint": "A ruler's pride against a soldier's word. Friends in the ranks, mercy shown and an oath sworn all count. Fail, and the war goes on.",
+         "hint": "A ruler's pride against a soldier's word. Friends in the ranks, mercy shown, what you saw at their wall and an oath sworn all count. Fail, and the war goes on.",
          "result": "You name them. Every one you can remember, and a few you can't.",
-         "check": {"base": 0.35, "vars": {"trusted": 0.15, "merciful": 0.1, "sworn": 0.3, "public": 0.15}, "win": "end:peace_made", "lose": "end:endless", "won": "{ruler} says nothing for so long that somebody changes the candle. Then a hand goes out, not quite steady, for the wax.", "lost": "{ruler} hears every name. \"And the others?\" {ruler} says. \"The dead ones? You tell them it was for a piece of paper. I can't.\""}},
+         "check": {"base": 0.35, "vars": {"trusted": 0.15, "merciful": 0.1, "sworn": 0.3, "public": 0.15, "salt": 0.1}, "win": "end:peace_made", "lose": "end:endless", "won": "{ruler} says nothing for so long that somebody changes the candle. Then a hand goes out, not quite steady, for the wax.", "lost": "{ruler} hears every name. \"And the others?\" {ruler} says. \"The dead ones? You tell them it was for a piece of paper. I can't.\""}},
         {"id": "lean", "text": "Remind {ruler} who the army follows now.",
          "hint": "It works. No ruler forgets being threatened in their own hall.",
          "result": "{ruler} goes white, then signs. The pen tears the paper.",

@@ -1979,6 +1979,7 @@ if ($Profile -eq "full") {
         @{ Name = "test_hamlet_play"; Script = "res://tests/hamlets/test_hamlet_play.gd" },
         # Cloud MQ: the villages that thank with a thing (a mantle, a knife, a bed for life), and the coin where it cannot be given (about 2 min).
         @{ Name = "test_hamlet_gifts"; Script = "res://tests/hamlets/test_hamlet_gifts.gd" },
+        @{ Name = "test_hamlet_ever"; Script = "res://tests/hamlets/test_hamlet_ever.gd" },
         @{ Name = "test_hamlet_road"; Script = "res://tests/hamlets/test_hamlet_road.gd" },
         @{ Name = "test_place_troubles_journey_2"; Script = "res://tests/wild/test_place_troubles_journey_2.gd" },
         @{ Name = "test_town_crisis_over"; Script = "res://tests/townlife/test_town_crisis_over.gd" },
